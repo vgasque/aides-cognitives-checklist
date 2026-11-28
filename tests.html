@@ -1147,6 +1147,20 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('A786 : mdTableAt — la ligne des colonnes appartient au tableau (étendue, parts)', [SRC.slice(t.from,t.to).split('\n').pop(),t.cw], ['{widths="40 60"}',[40,60]]);
    eq('A786 : mdTableMd — la ligne des colonnes réécrite ; sans parts, rien', [A.mdTableMd({head:['a','b'],rows:[['1','2']],align:['',''],hh:true,cw:[40,60]}).split('\n').pop(),A.mdTableMd({head:['a','b'],rows:[['1','2']],align:['',''],hh:true}).indexOf('widths')], ['{widths="40 60"}',-1]);
    ok('A786 : ajouter un média dans une case garde la ligne des colonnes', /\{widths="40 60"\}/.test(A.mdTblCellAdd('| a | b |\n|---|---|\n| 1 | 2 |\n{widths="40 60"}',1,0,'![](img:x)')||''));
+   { // A847 — mettre des médias dans un tableau, retirer leur occurrence d'origine
+     const T='| Fémorale | Poplitée |\n|---|---|\n| Normal | ![](img:a) |\n| Thrombose |  |';
+     ok('A847 : mdTblPlace — le média rejoint la case visée, sans largeur', /\| Normal<br>!\[Écho\]\(img:x\) \|/.test(A.mdTblPlace(T,1,0,['![Écho](img:x){width=50%}'])||''));
+     const P=A.mdTblPlace(T,2,1,['![](img:x)','![Cap 2](img:y)','![](vid:z)'])||'';
+     ok('A847 : mdTblPlace — les suivants remplissent les cases sans média, une ligne s’ajoute, la légende devient le libellé', /\| Thrombose +\| !\[\]\(img:x\) \|\n\| Cap 2<br>!\[Cap 2\]\(img:y\) \| !\[\]\(vid:z\) \|$/.test(P),P);
+     ok('A847 : mdTblPlace — « ＋ Ligne » : une ligne neuve', /\n\| !\[\]\(img:x\) +\| +\|$/.test(A.mdTblPlace(T,0,0,['![](img:x)'],'row')||''));
+     ok('A847 : mdTblPlace — « ＋ Colonne » : une colonne neuve, 1ʳᵉ case de données', /\| Normal +\| !\[\]\(img:a\) \| !\[\]\(img:x\) \|/.test(A.mdTblPlace(T,0,0,['![](img:x)'],'col')||''));
+     eq('A847 : mdRefNet — la ligne d’un média sans largeur ni alignement', A.mdRefNet(' ![Cap](vid:v1){width=50% align=center} ')&&A.mdRefNet(' ![Cap](vid:v1){width=50% align=center} ').ref, '![Cap](vid:v1)');
+     eq('A847 : mdTblPlace — pas de tableau : rien', A.mdTblPlace('texte',0,0,['![](img:x)']), null);
+     eq('A847 : mdMedOte — un bloc image part, avec sa ligne vide', A.mdMedOte('## T\n\nAvant.\n\n![a](img:x){width=50%}\n\nAprès.','img','x').v, '## T\n\nAvant.\n\nAprès.');
+     eq('A847 : mdMedOte — le média d’un élément de liste part', A.mdMedOte('- un\n  ![](img:x)\n- deux','img','x').v, '- un\n- deux');
+     eq('A847 : mdMedOte — hors des lignes gardées : la case d’un autre tableau', A.mdMedOte('| a<br>![](img:x) | b |\n|---|---|\n| c | ![](img:x)<br>d |','img','x',[0,1]).v, '| a<br>![](img:x) | b |\n|---|---|\n| c | d |');
+     eq('A847 : mdMedOte — jamais dans un bloc de code', A.mdMedOte('```\n![](img:x)\n```','img','x').ok, false);
+   }
    ok('A786 : la colonne d’en-tête collée est activée par défaut', A.tblColLibre()===false);}
 
   /* A787 — lot 3 : la taille du modèle devient une largeur écrite ; l'import HTML de Notion garde les largeurs. */

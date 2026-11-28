@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [5.169.0] — 2026-11-28
+Mettre une image du texte dans un tableau (A847). Aucune mise à jour du serveur.
+- **« ＋ Image » d'une case déplace l'image choisie** : chaque image dit où elle est (« dans le texte · sous « Technique » »,
+  « déjà dans ce tableau »…) ; choisie, elle quitte sa place au lieu de rester en double. « Copier plutôt que
+  déplacer… » reste possible.
+- **En déplaçant une image** (⠿ glissé au bureau, ou « Déplacer »), une case de tableau est une destination : le bandeau
+  nomme la case visée, un clic ou un lâcher l'y pose.
+- **« Mettre dans un tableau… »** dans la barre de sélection : on choisit le tableau, puis la case ; les images suivantes
+  remplissent les cases vides, une ligne s'ajoute si besoin. Au téléphone, toucher choisit la case, « Mettre ici »
+  confirme.
+- Dans une case, l'image devient une vignette ; une case sans libellé prend sa légende. Un seul ↶ annule le tout.
+
 ## [5.168.0] — 2026-11-28
 Trouver un PDF parmi des centaines pour le lier ou le joindre (A846). Aucune mise à jour du serveur.
 - **Une recherche dans le choix d'un document** : par le nom du PDF, par l'aide ou le protocole qui le porte, et dans le
@@ -235,23 +247,3 @@ Les blocs d'une aide se réordonnent depuis la liste « Structure » (A808). Auc
 - Le bloc posé reste sous le doigt. ✕, Échap, toucher à côté ou retoucher la rangée annulent, comme ailleurs.
 - **La poignée ⠿ d'un bloc ouvert reste** : elle montre toujours tous les blocs dépliés, pour placer un bloc en voyant
   le contenu de ses voisins.
-
-## [5.154.0] — 2026-11-22
-L'éditeur d'aide, plus léger au téléphone : des aides d'une ligne, et des listes vides qui disent quoi ajouter (A806,
-A807). Aucune mise à jour du serveur.
-- **Une aide d'une ligne, le détail quand on est dans le champ** (A806). Les explications sous les intitulés faisaient
-  jusqu'à six lignes. Elles tiennent maintenant en quelques mots (« Discriminant · deux ou trois mots », « Code ·
-  facultatif », « Repères posologiques · classés selon le bloc en cours »…). La phrase complète apparaît sous le champ
-  dès qu'on le touche, et les lecteurs d'écran la lisent toujours. Même chose pour « Nom court » et « À l'échéance »
-  d'un minuteur. Vaut aussi pour l'identité d'un protocole.
-- **Une liste vide invite** (A807). Plus de rangée « … » ni de « + Ajouter une ligne » : « Ne pas oublier », les
-  critères de la condition d'entrée et les références montrent une seule invitation qui dit ce qu'on ajoute et où ça
-  s'affiche (« ＋ Ajouter un rappel — affiché en haut de l'aide, 4 au plus »). La toucher ouvre la première ligne,
-  curseur dedans. Avec du contenu, le bouton dit aussi ce qu'il ajoute : « ＋ Ajouter un critère », « un repère »,
-  « une surveillance »…
-- **Le schéma attend deux blocs** : au téléphone, une aide d'un seul bloc ne montre plus de schéma.
-- **« ＋ Lier une aide ou un protocole » tient sur une ligne**, le nombre disponible dans une pastille à droite.
-- **Correctif : le détail d'un repère posologique passe sous sa ligne.** Il s'affichait à côté, et la dose comme le
-  détail étaient coupés.
-- Complications : l'aide devient « 1 à 3, à tout moment », avec une ligne fixe sous les rangées, « Chaque bouton de plus
-  dilue les autres. »

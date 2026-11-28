@@ -1020,6 +1020,8 @@ l'avant ; le glisser est éprouvé par événements de glisser-déposer).
 
 ## A549 — Déplacer un bloc d'une référence : « Prendre / Poser », le geste de l'éditeur d'aide (v5.78.0)
 
+> **Amendé par A847** (lot v5.169) : en déplaçant des médias seuls, les cases des tableaux sont aussi des destinations (clic ou lâcher).
+
 *Renverse la poignée de glisser d'A548 et retire Monter / Descendre d'A547. Demande de l'auteur : « reprends le
 déplacement comme lorsqu'on modifie une aide et qu'on déplace des blocs, pour être cohérent ».*
 
