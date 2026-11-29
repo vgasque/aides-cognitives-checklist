@@ -11789,6 +11789,78 @@ await sec('A845 · « À faire » se range par urgence : le retard et l’échu 
   await page.close();
 });
 
+await sec('A850-A856 · les écarts avec les maquettes et la relecture : porte qui compte, filtre par élément, « Tout marquer lu », groupes qui restent ouverts, « Veille et IA », ordre juste, lecture gardée', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  const cors={'access-control-allow-origin':'*'},PUB={501:['Guideline one','Resuscitation',['Practice Guideline']],502:['Guideline two','Circulation',['Guideline']],503:['Guideline three','Resuscitation',['Practice Guideline']],504:['Trial A','Circulation',['Randomized Controlled Trial']],505:['A case','Resuscitation',['Case Reports']]};
+  await page.route('https://eutils.ncbi.nlm.nih.gov/**',route=>{const u=decodeURIComponent(route.request().url());
+    if(/esearch\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{idlist:/anaphylaxis/.test(u)?['501','504']:Object.keys(PUB)}})});
+    if(/esummary\.fcgi/.test(u)){const R={};Object.keys(PUB).forEach(id=>{R[id]={uid:id,title:PUB[id][0],source:PUB[id][1],sortpubdate:'2025/10/01 00:00',pubtype:PUB[id][2]};});return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({result:R})});}
+    return route.fulfill({status:404,headers:cors,body:'nf'});});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const mesure=sel=>page.evaluate(sel=>{const L=e=>{const r=document.createRange(),ys=new Set(),w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;
+      while((n=w.nextNode())){if(!n.nodeValue.trim())continue;r.selectNodeContents(n);[...r.getClientRects()].forEach(c=>{if(c.width>1)ys.add(Math.round(c.top/4));});}return ys.size;};
+    const V=document.querySelector(sel),bs=[...V.querySelectorAll('button,summary')].filter(b=>b.getBoundingClientRect().width>0&&!b.classList.contains('vl-el'));
+    return {multi:bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)),deb:V.scrollWidth>V.clientWidth+1};},sel);
+  const net=m=>!m.multi.length&&!m.petits.length&&!m.deb;
+  const a=await page.evaluate(async()=>{const o={};const f=fiches[0],g=fiches[1];[f,g].forEach(x=>{x.status='validated';x.validatedAt='2024-03';});
+    veille.els[f.id]={m:'man',t:['heart arrest']};veille.els[g.id]={m:'man',t:['anaphylaxis']};veilleSave();await veilleRun(true);
+    o.porte=veilleDoorHtml().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+    veilleOpenView();await __acCalme(400);const V=document.getElementById('veilleView');
+    o.regl=!!V.querySelector('.vl-st [data-vlset]')&&V.querySelector('.vl-st [data-vlset]').textContent==='Réglages';o.filtre=(V.querySelector('[data-vlfel]')||{}).textContent;
+    o.tout=(V.querySelector('[data-vlall="reco"]')||{}).textContent;o.remettreAvant=veilleItems().filter(it=>veilleTab(it,'ecart')).map(it=>it.k).join();
+    // un groupe replié que l'on ouvre reste ouvert après un geste
+    const d=V.querySelector('details.su-fold');d.open=true;d.dispatchEvent(new Event('toggle'));veilleStar('pm:504');await __acCalme(200);
+    o.ouvert=!!document.querySelector('#veilleView details.su-fold[open]');o.avant=[...document.querySelectorAll('#veilleView [data-vltab]')].map(b=>b.textContent).join('|');
+    // filtre par élément : par le vrai menu
+    document.querySelector('#veilleView [data-vlfel]').click();await __acCalme(300);
+    const opt=[...document.querySelectorAll('[role="option"],.popmenu button,.mm-opt')].find(b=>b.textContent.includes(String(g.title).slice(0,10)));o.menu=!!opt;if(opt)opt.click();await __acCalme(300);
+    o.filtree=document.querySelectorAll('#veilleView .vl-row').length;o.chip=document.querySelector('#veilleView [data-vlfel]').textContent===g.title+'▾';
+    _vlv.el='';veilleRepaint();await __acCalme(200);
+    // tout marquer lu, puis « Lues » par mois ; « Remettre » un cas clinique écarté d'office
+    document.querySelector('#veilleView [data-vlall="reco"]').click();await __acCalme(300);o.lu=['pm:501','pm:502','pm:503'].every(k=>veilleSt(k).s==='lu');
+    document.querySelector('#veilleView [data-vltab="lues"]').click();await __acCalme(200);o.mois=[...document.querySelectorAll('#veilleView .su-gh')].map(x=>x.textContent).join('|');
+    document.querySelector('#veilleView [data-vltab="ecart"]').click();await __acCalme(200);document.querySelector('#veilleView [data-vlre="pm:505"]').click();await __acCalme(200);
+    o.remis=veilleSt('pm:505').s==='re'&&veilleItems().some(it=>it.k==='pm:505'&&veilleTab(it,'lire'));
+    // la ligne de veille d'un élément mène à SES parutions
+    veille.st['pm:501'].s='';veilleSave();o.ligne=/data-vlvoir/.test(veilleLineHtml(g));return o;});
+  const mV=await mesure('#veilleView');
+  t('A851 · la porte dit « n à lire, dont n recommandations » ; « Réglages » est dans la ligne d’état ; « En avant » compte ; un filtre par élément (menu réel) ne garde que ses parutions',
+    /^Veille 4 à lire, dont 3 recommandations$/.test(a.porte)&&a.regl&&a.filtre==='Tous les éléments▾'&&/En avant · 1/.test(a.avant)&&a.menu&&a.filtree===2&&a.chip&&a.ligne&&net(mV),JSON.stringify({a,mV}));
+  t('A852 · « Tout marquer lu · 3 » sous un groupe de trois ; « Lues » se range par mois ; un groupe ouvert reste ouvert après un geste (A850) ; « Remettre » ramène à lire un cas clinique écarté d’office (A850)',
+    a.tout==='Tout marquer lu · 3'&&a.lu&&/^(Janvier|Février|Mars|Avril|Mai|Juin|Juillet|Août|Septembre|Octobre|Novembre|Décembre) \d{4} · 3/.test(a.mois)&&a.ouvert&&a.remettreAvant==='pm:505'&&a.remis,JSON.stringify(a));
+  // « Veille et IA » : une fenêtre, des interrupteurs, tout en pause ; la section de Moi
+  const b=await page.evaluate(async()=>{const o={};document.getElementById('veilleModal').classList.remove('on');setHomeTab('me');await __acCalme(400);
+    const sec=[...document.querySelectorAll('.auth-stats-h')].find(x=>x.textContent==='Veille et IA');o.moi=!!sec&&/Recherche des parutions : active · Aide par une IA : éteinte/.test(sec.nextElementSibling.textContent);
+    sec.nextElementSibling.querySelector('[data-iaset]').click();await __acCalme(300);const B=document.getElementById('iaSetBody');
+    o.titre=document.getElementById('iaSetTitle').textContent;o.sw=[...B.querySelectorAll('[role="switch"]')].map(x=>x.getAttribute('aria-label')+':'+x.getAttribute('aria-checked')).join('|');
+    B.querySelector('[data-iaon] [role="switch"]').click();await __acCalme(200);o.sw2=document.querySelectorAll('#iaSetBody [role="switch"]').length;
+    const dt=document.querySelector('#iaSetBody details');dt.open=true;const ta=dt.querySelector('[data-iacons]');ta.value='Ma consigne.';ta.dispatchEvent(new Event('change',{bubbles:true}));await __acCalme(200);
+    o.resteOuvert=!!document.querySelector('#iaSetBody details[open] [data-iareset]');
+    document.querySelector('#iaSetBody [data-viall]').click();await __acCalme(200);o.pause=veillePaused()&&!ia.on&&/Tout est en pause/.test(document.getElementById('iaSetBody').textContent)&&!document.querySelector('#iaSetBody [data-viall]');
+    document.querySelector('#iaSetBody [data-vlpause=""]').click();await __acCalme(200);o.repris=!veillePaused();
+    document.querySelector('#iaSetBody [data-vlset]').click();await __acCalme(200);o.reglages=document.getElementById('veilleSetModal').classList.contains('on')&&!document.getElementById('iaSetModal').classList.contains('on')&&!!document.querySelector('#veilleSetBody [data-vlrun]');
+    document.getElementById('veilleSetModal').classList.remove('on');return o;});
+  await page.evaluate(()=>iaSetOpen());await calme(page,300);const mS=await mesure('#iaSetBody');await page.evaluate(()=>document.getElementById('iaSetModal').classList.remove('on'));
+  t('A853 · Moi porte une section « Veille et IA » ; la fenêtre a un interrupteur par fonction, la consigne ouverte le reste après un changement, « Tout mettre en pause » coupe la veille ET l’IA, « Réglages de veille » passe devant',
+    b.moi&&b.titre==='Veille et IA'&&b.sw==='Recherche des parutions:true|Aide par une IA:false'&&b.sw2===5&&b.resteOuvert&&b.pause&&b.repris&&b.reglages&&net(mS),JSON.stringify({b,mS}));
+  // Apprendre : un menu à champ de recherche, l'ordre juste, la remarque ; la lecture gardée en note
+  const c=await page.evaluate(async()=>{const o={};apprOpenView();await __acCalme(300);const V=document.getElementById('apprView');
+    V.querySelector('[data-appick]').click();await __acCalme(300);o.champ=!!document.querySelector('.popmenu input,.mm-filter input,[role="listbox"] input,input[type="search"].mm-q,input.pick-q');
+    const opt=[...document.querySelectorAll('[role="option"]')][0];o.opt=!!opt;if(opt)opt.click();await __acCalme(300);o.run=_ap.v==='run';
+    const i=_ap.exos.findIndex(x=>x.k==='ordre');o.i=i;if(i<0)return o;_ap.i=i;_ap.st=null;apprRepaint();await __acCalme(200);
+    V.querySelector('[data-apcheck]').click();await __acCalme(200);o.voir=!!V.querySelector('[data-apsol]');V.querySelector('[data-apsol]').click();await __acCalme(200);
+    o.ordre=[...V.querySelectorAll('.ap-rev .ap-l')].map(l=>l.lastElementChild.textContent).join('|')===_ap.exos[i].steps.join('|');
+    const el=_ap.el;_ap.v='fin';apprRepaint();await __acCalme(200);o.noter=!!V.querySelector('[data-apnoter]');V.querySelector('[data-apnoter]').click();await __acCalme(300);
+    o.note=document.getElementById('suiviEdModal').classList.contains('on')&&!document.getElementById('apprModal').classList.contains('on');document.getElementById('suiviEdModal').classList.remove('on');
+    const f=fiches[0],n0=suivi.filter(x=>x.k==='note'&&!x.del).length;
+    o.garde=iaGarde({acces:'resume',points:[{cite:'x',effet:'contredit',note:''}],absents:[]},{ent:f.id,titre:'Guideline one',ref:'PMID 501'})&&suivi.filter(x=>x.k==='note'&&!x.del).length===n0+1&&/^Lecture par une IA de « Guideline one »/.test(suivi[suivi.length-1].body);
+    o.aucun=iaGarde({acces:'aucun',points:[],absents:[]},{ent:f.id,titre:'x'})===false;return o;});
+  t('A854-A856 · « Réviser un autre élément » ouvre un menu (A626) et démarre ; « Voir l’ordre de l’aide » montre l’ordre juste ; « Écrire une remarque » ouvre la note du suivi ; une lecture se garde en note, jamais sans accès',
+    c.opt&&c.run&&c.i>=0&&c.voir&&c.ordre&&c.noter&&c.note&&c.garde&&c.aucun,JSON.stringify(c));
+  await page.close();
+});
+
 await sec('A849 · le cas clinique fictif : écrit d’après le texte, refusé s’il porte une dose, joué comme une question ouverte', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
@@ -11890,7 +11962,7 @@ await sec('A848 · l’IA par copier-coller : éteinte au départ, demande copi�
   const d=await page.evaluate(async()=>{const o={};document.getElementById('apprModal').classList.remove('on');_ap={v:'home',el:null,exos:[],i:0,st:null,sco:[]};
     const f=fiches[0];f.status='validated';f.validatedAt='2024-03';veille.els[f.id]={m:'man',t:['heart arrest']};veilleSave();await veilleRun(true);veilleOpenView();await __acCalme(400);
     const lk=document.querySelector('#veilleView [data-ialire]');o.lien=!!lk&&lk.parentNode.classList.contains('vl-main')&&document.querySelectorAll('#veilleView .vl-row:first-child .vl-acts button').length===3;
-    o.porte=/^Aide par une IA$/.test(document.querySelector('#veilleView [data-iaset]').textContent.trim());lk.click();await __acCalme(300);
+    o.porte=/^Veille et IA$/.test(document.querySelector('#veilleView [data-iaset]').textContent.trim());lk.click();await __acCalme(300);
     o.demande=document.getElementById('iaPrompt').textContent;o.texte=iaTexte(f);o.ligne=o.texte.split('\n').find(l=>/^- /.test(l)&&l.length>12).slice(2);return o;});
   const mVl=await mesure('#veilleView');
   await page.fill('#iaAns',JSON.stringify({acces:'aucun',points:[{cite:d.ligne,effet:'contredit',note:'inventé'}]}));await page.click('#iaModal [data-iaread]');await calme(page,300);
@@ -11926,7 +11998,7 @@ await sec('A847 · apprendre : la révision sans IA — texte à trous, ordre de
       deb:V.scrollWidth>V.clientWidth+1,champs:[...V.querySelectorAll('input,textarea')].filter(i=>parseFloat(getComputedStyle(i).fontSize)<16).length};});
   const a=await page.evaluate(async()=>{const o={};apprOpenView();await __acCalme(400);const V=document.getElementById('apprView');
     o.ouvert=document.getElementById('apprModal').classList.contains('on');o.semaine=!!V.querySelector('.su-gh.p1')&&/Cette semaine/.test(V.textContent);
-    o.rangees=V.querySelectorAll('[data-apstart]').length;o.note=/sans IA et hors ligne/.test(V.textContent);
+    o.rangees=V.querySelectorAll('[data-apstart]').length+V.querySelectorAll('[data-appick]').length;o.note=/sans IA et hors ligne/.test(V.textContent);
     o.porte=typeof apprDoorHtml()==='string'&&/data-apdoor/.test(apprDoorHtml());return o;});
   const m0=await mesure();
   t('A847 · 390 px : la page s’ouvre (fenêtre-page), « Cette semaine » en tête, les deux exemples révisables, la note « sans IA et hors ligne »',a.ouvert&&a.semaine&&a.rangees>=2&&a.note&&a.porte,JSON.stringify(a));
@@ -11971,7 +12043,7 @@ await sec('A847 · apprendre : la révision sans IA — texte à trous, ordre de
   await page.evaluate(()=>document.getElementById('apprModal').classList.remove('on'));
   await page.setViewportSize({width:1280,height:900});await calme(page,500);
   const d=await page.evaluate(async()=>{const o={};const row=document.querySelector('.home-side [data-apdoor]');o.row=!!row&&/Apprendre/.test(row.textContent);row.click();await __acCalme(400);
-    o.page=!!document.getElementById('apprPage')&&document.querySelectorAll('#apprPage [data-apstart]').length>=2;o.modal=document.getElementById('apprModal').classList.contains('on');
+    o.page=!!document.getElementById('apprPage')&&document.querySelectorAll('#apprPage [data-apstart],#apprPage [data-appick]').length>=2;o.modal=document.getElementById('apprModal').classList.contains('on');
     o.cur=document.querySelector('.home-side [data-apdoor]').getAttribute('aria-current');o.h=document.querySelector('.hv-title').textContent;return o;});
   t('A847 · 1280 px : « Apprendre » est une rangée de la colonne et une page (pas de fenêtre), marquée courante',d.row&&d.page&&!d.modal&&d.cur==='page'&&d.h==='Apprendre',JSON.stringify(d));
   await page.close();

@@ -559,7 +559,7 @@ la demande ne porte que le texte d'une aide ou d'un protocole et la référence 
 n'y ajouter aucune donnée de patient ; (2) l'application ne **déduit** rien : elle **filtre** — une remarque n'est
 montrée que si sa citation est mot pour mot dans le texte de l'utilisateur, une note qui porte une valeur chiffrée
 n'est jamais affichée, et sans accès déclaré à la parution rien n'est affiché ; (3) elle ne **modifie** rien : aucune
-aide, aucun protocole n'est écrit par l'IA, et la lecture n'est pas conservée ; (4) rien n'est proposé pendant une
+aide, aucun protocole n'est écrit par l'IA ; la lecture n'est gardée que sur un geste, en note de suivi étiquetée (v5.171) ; (4) rien n'est proposé pendant une
 session. La relecture d'une réponse de révision ne produit ni note ni score. La ligne à ne pas franchir : le jour où
 une sortie d'IA serait affichée **pendant un soin**, écrirait **dans une aide validée**, ou porterait une **dose**, la
 qualification serait à rouvrir — et chacun de ces trois points est aujourd'hui fermé par le code, pas par la consigne.
@@ -861,7 +861,11 @@ L'application n'émet **aucune requête** vers un service d'IA et ne détient au
 révision et sa réponse, ou la référence publique d'une parution — vers le service de son choix, sous les conditions de
 ce service et sous sa responsabilité. Le texte d'une aide est un contenu de service, sans donnée de patient ; la fenêtre
 rappelle de n'en ajouter aucune. Les réglages (état, consignes personnelles) restent sur l'appareil (`ac-ia`, par
-espace) ; la réponse collée n'est ni conservée ni transmise.
+espace) ; la réponse collée n'est ni conservée ni transmise. **Depuis la v5.171**, l'utilisateur peut GARDER la lecture d'une
+parution (« Garder en note », « À confronter ») : elle devient une note du suivi de l'élément, qui dit « Lecture par une
+IA », ce que l'IA a déclaré avoir lu, et ne contient que ce qui a passé le contrôle (extraits du texte de l'utilisateur,
+phrases de l'IA sans aucun chiffre). Cette note suit le régime des notes de suivi (§ 3) : privée, ou partagée avec la
+bibliothèque de l'élément.
 
 ## 4. Modèle — conditions d'utilisation
 

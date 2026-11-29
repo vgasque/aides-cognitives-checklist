@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## [5.171.0] — 2026-11-29
+Veille, Apprendre et IA rapprochées de leurs maquettes ; douze défauts corrigés après relecture (A850-A856). Aucune
+mise à jour du serveur.
+- **Veille.** La porte dit ce qui attend (« 12 à lire, dont 2 recommandations »). « Réglages » est en tête de la
+  page. « En avant » dit son compte. Un filtre par élément. « Tout marquer lu » sous un groupe. « Lues » et
+  « Écartées » se rangent par mois et se cherchent.
+- **« Veille et IA » : une seule fenêtre** (dans Moi, et au pied de « Veille » et de « Apprendre ») avec « Tout mettre
+  en pause » et un interrupteur par fonction.
+- **Apprendre.** « Réviser un autre élément » ouvre un menu avec sa recherche. « Mes séances ». « Voir l'ordre de
+  l'aide » après une erreur d'ordre. « Écrire une remarque dans son suivi » à la fin.
+- **IA.** La relecture dit « Présent · Manque · Diffère », et ce qui est hors de votre texte, sans le juger. La
+  lecture d'une parution se garde en note du suivi (« Garder en note », ou « À confronter »).
+- **Corrigé.** « 1 000 mL » et « 10 000 UI » dans le texte à trous. « Remettre » sur un cas clinique écarté d'office.
+  Les groupes repliés ne se referment plus à chaque geste. La veille ne cherche jamais pendant une session, même hors
+  de l'écran. Une note de l'IA qui porte un chiffre n'est jamais affichée. La saisie en cours survit à une synchro.
+  « Hb 9 g/dL » ne fait plus refuser un cas. La page « Apprendre » s'ouvre vite, même avec 300 protocoles.
+
 ## [5.170.0] — 2026-11-29
 Un cas clinique sur l'élément de la semaine, écrit par l'IA de votre choix (A849). Aucune mise à jour du serveur.
 - **Dans « Apprendre », quand l'aide par une IA est activée** : la carte « Un cas clinique sur cet élément » et
@@ -254,12 +271,3 @@ Les intitulés des cartes de l'éditeur d'aide ont tous la même graisse. Aucune
 - **« Minuteurs & compteurs », « Complications » et « Voir aussi »** passent au même gras que « Repères posologiques »,
   « Références » et les champs de l'Identité. Les intertitres posés au-dessus d'un groupe (« Ne pas oublier »,
   « Condition d'entrée ») restent plus légers, comme avant.
-
-## [5.155.1] — 2026-11-22
-Correctifs d'alignement dans l'éditeur d'aide, après revue des changements depuis la 5.154 (rectificatif d'A808). Aucune
-mise à jour du serveur.
-- **Colonne « Structure » du bureau, en mode « Réordonner »** : le numéro de chaque bloc était plus bas que son titre et
-  que la poignée ⠿. Les trois sont maintenant sur la même ligne.
-- **Intitulés des cartes alignés sur leur contenu** : « Minuteurs & compteurs », « Complications » et « Voir aussi »
-  étaient décalés de 16 px vers la droite, contrairement à « Références » ou « Repères posologiques ». La ligne « Chaque
-  bouton de plus dilue les autres. » des Complications suit.

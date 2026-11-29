@@ -3081,7 +3081,7 @@
   .vl-t:hover{text-decoration:underline}
   .vl-t:focus-visible,.vl-a:focus-visible,.vl-up:focus-visible,.vl-el:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:var(--r-2)}
   .vl-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
-  .vl-acts .linkbtn{margin-left:4px;min-height:32px}
+  .vl-acts .linkbtn{margin-left:0;min-height:32px}   /* sans retrait : à la ligne (texte agrandi), « Écarter » s'aligne sur « Lu » */
   .vl-up{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0;padding:0;border:1px solid var(--line-strong);border-radius:50%;background:none;color:var(--ink-2);font-size:var(--t-item);font-weight:700;cursor:pointer}
   .vl-up.on{border-color:var(--ink);background:var(--ink);color:var(--work)}
   .vl-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 4px 0}
@@ -3106,6 +3106,7 @@
   @media (pointer:coarse){.ap-in,.ap-ta{font-size:16px}}
   .ap-in:focus-visible,.ap-ta:focus-visible,.ap-mv:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .ap-val{white-space:nowrap}.ap-val.ok,.ap-ok{color:var(--ok);font-weight:700}.ap-val.ko{color:var(--warn)}
+  .ap-rev:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .ap-rev{margin:0 0 4px;padding:4px 14px;border-radius:var(--r-3);background:var(--work)}
   .ap-l{display:flex;align-items:baseline;gap:8px;padding:6px 0;font-size:var(--t-body);font-weight:600;line-height:1.4;overflow-wrap:anywhere}
   .ap-l+.ap-l{border-top:1px solid var(--line)}
@@ -3133,6 +3134,21 @@
   .ia-card{display:flex;flex-direction:column;gap:8px;padding-top:12px;padding-bottom:12px}
   .ia-card .linkbtn{align-self:flex-start;margin-left:0;min-height:32px}
   .vl-ia{align-self:flex-start;margin:4px 0 0;min-height:32px}
+  /* A851-A853 — les écarts avec les maquettes. Le champ de recherche des parutions lues (`.vl-q`), le filtre par élément
+     (son « ▾ », `.vl-car`), « Tout marquer lu » sous un groupe (`.vl-all`) ; la rangée d'un interrupteur de « Veille et
+     IA » (`.vi-row` : le libellé prend la place, l'interrupteur de l'app reste à droite). */
+  .vl-list{min-width:0}
+  .vl-q{display:block;width:100%;min-height:40px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item)}
+  @media (pointer:coarse){.vl-q{font-size:16px}}
+  .vl-q:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .vl-car{margin-left:2px;font-size:var(--t-cap)}
+  .vl-all{margin:0 4px 12px}
+  .vi-row{display:flex;align-items:center;gap:12px;min-height:44px}
+  .vi-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
+  .vi-task{display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
+  .vi-fold{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-top:4px}
+  .vi-fold>.ap-ta,.vi-fold>.ia-pre{align-self:stretch;margin:0}
+  .ap-pick{flex-direction:row;align-items:center;gap:12px}
   .su-conv{margin:24px 0 8px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:var(--r-3)}
   .su-conv-r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-weight:600}
   .su-door{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0 0 16px;padding:8px 16px;border:0;border-radius:var(--r-3);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item);font-weight:700;text-align:left;cursor:pointer}

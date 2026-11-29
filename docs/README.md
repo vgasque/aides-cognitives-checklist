@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A849** à la v5.170.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A856** à la v5.171.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -471,6 +471,13 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A847 | `lot-v5-168.md` | Apprendre, la révision sans IA : exercices tirés du texte d'une aide ou d'un protocole (`apprExos` : texte à trous, ordre des étapes, question ouverte) ; comparaison à la lettre, jamais de conversion (`apprMatch`) ; le manqué revient en premier (`apprPick`) ; résultats sur l'appareil (`ac-appr`), rien en session ni sur un poste partagé |
 | A848 | `lot-v5-169.md` | L'IA par copier-coller : aucune requête, aucune clé ; `iaAsk` (demande copiée, réponse collée) ; contrôle dans l'app — format fermé (`iaParse`, `iaRelire`, `iaLire`), citation mot pour mot (`iaCite`), aucune valeur chiffrée écrite par l'IA, rien sans accès à la parution ; réglages « Aide par une IA » : éteinte au départ, pause par tâche, consigne modifiable, règles en lecture seule (`iaPrompt`) ; jamais en session |
 | A849 | `lot-v5-170.md` | Le cas clinique fictif : tâche « cas » de l'IA par copier-coller, sur l'élément de la semaine et dans un lieu (`APPR_LIEUX`) ; `iaCas` — deux champs bornés, cas refusé en entier s'il porte une dose ou un volume (`IA_DOSE_RX`), constantes permises ; joué comme une question ouverte d'« Apprendre », débriefé par le texte de l'utilisateur ; hors de l'historique des révisions |
+| A850 | `lot-v5-171.md` | Les douze défauts de la relecture indépendante (nombre à espace de milliers `APPR_N`, unités de biologie, « Remettre » un écarté d'office — état `re`, recherche relancée après revalidation, groupes qui restent ouverts `_foldOpen`, veille jamais en session vive, note de l'IA sans aucun chiffre, saisie gardée `_ap.dr`, cache des parutions citées, étapes de même texte, délai de requête) ; cache des exercices (`apprExosDe`) ; focus après chaque état |
+| A851 | `lot-v5-171.md` | La page « Veille » rapprochée de sa maquette : la porte dit « n à lire, dont n recommandations », « Réglages » dans la ligne d'état, « En avant · n », filtre par élément (`veilleFiltre`, `data-vlfel`), la ligne de veille d'un élément mène à ses parutions ; écarts gardés et dits |
+| A852 | `lot-v5-171.md` | « Lues » et « Écartées » par mois de la décision, champ de recherche au-delà de six (`veilleListHtml`), « Tout marquer lu » sous un groupe de trois parutions ou plus |
+| A853 | `lot-v5-171.md` | « Veille et IA » : une seule fenêtre (section de Moi), « Tout mettre en pause », un interrupteur par fonction (`swHtml`), consigne repliée sous sa rangée (`iaSetHtml`, `iaSetPaint`) |
+| A854 | `lot-v5-171.md` | « Apprendre » rapprochée de sa maquette : « Réviser un autre élément » en menu à recherche (A626), « Mes séances », « Voir l'ordre de l'aide », « Écrire une remarque dans son suivi » |
+| A855 | `lot-v5-171.md` | La relecture par l'IA dit « Présent · Manque · Diffère de votre texte », et « Hors de votre texte, non jugé » (`iaRelire`, `hors` : des mots de la réponse) |
+| A856 | `lot-v5-171.md` | La lecture d'une parution se garde en note du suivi de l'élément (`iaLireNote`, `iaGarde`) : « Garder en note », « À confronter » ; rien sans geste ni sans accès déclaré |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |
