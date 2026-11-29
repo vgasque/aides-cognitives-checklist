@@ -551,6 +551,19 @@ l'utilisateur lui-même, aucun score ne quitte l'appareil, et l'écran ne prése
 de compétence. La ligne à ne pas franchir : le jour où la révision **produirait** une dose (conversion, calcul au
 poids) ou **attesterait** d'un niveau auprès d'un tiers, la qualification serait à rouvrir.
 
+#### Le cas de l'IA par copier-coller (v5.169.0)
+
+L'application **n'appelle aucune IA** : elle rédige une demande que l'utilisateur copie lui-même dans le service de son
+choix, puis elle lit la réponse qu'il colle. Passé à la grille : (1) rien de ce qui s'affiche ne concerne un patient —
+la demande ne porte que le texte d'une aide ou d'un protocole et la référence d'une parution, et la fenêtre rappelle de
+n'y ajouter aucune donnée de patient ; (2) l'application ne **déduit** rien : elle **filtre** — une remarque n'est
+montrée que si sa citation est mot pour mot dans le texte de l'utilisateur, une note qui porte une valeur chiffrée
+n'est jamais affichée, et sans accès déclaré à la parution rien n'est affiché ; (3) elle ne **modifie** rien : aucune
+aide, aucun protocole n'est écrit par l'IA, et la lecture n'est pas conservée ; (4) rien n'est proposé pendant une
+session. La relecture d'une réponse de révision ne produit ni note ni score. La ligne à ne pas franchir : le jour où
+une sortie d'IA serait affichée **pendant un soin**, écrirait **dans une aide validée**, ou porterait une **dose**, la
+qualification serait à rouvrir — et chacun de ces trois points est aujourd'hui fermé par le code, pas par la consigne.
+
 ## 3. Modèle — fiche de registre des activités de traitement (RGPD, art. 30)
 
 > Modèle à adapter puis à intégrer au registre de votre établissement. À faire valider par votre
@@ -834,6 +847,15 @@ n'a pas répondu » et rien ne part.
 Les résultats de la révision (dernier résultat par exercice, trente dernières séances : identifiant de l'élément,
 date, nombre d'exercices réussis) sont enregistrés **sur l'appareil seulement** (`ac-appr`, par espace), effacés avec
 l'espace. Aucun n'est envoyé au serveur ni partagé avec une bibliothèque ; la révision n'émet aucune requête.
+
+### 3.6 Aide par une IA, par copier-coller (v5.169)
+
+L'application n'émet **aucune requête** vers un service d'IA et ne détient aucune clé. Quand l'utilisateur active
+« Aide par une IA », c'est **lui** qui copie la demande — le texte d'une aide ou d'un protocole, une question de
+révision et sa réponse, ou la référence publique d'une parution — vers le service de son choix, sous les conditions de
+ce service et sous sa responsabilité. Le texte d'une aide est un contenu de service, sans donnée de patient ; la fenêtre
+rappelle de n'en ajouter aucune. Les réglages (état, consignes personnelles) restent sur l'appareil (`ac-ia`, par
+espace) ; la réponse collée n'est ni conservée ni transmise.
 
 ## 4. Modèle — conditions d'utilisation
 

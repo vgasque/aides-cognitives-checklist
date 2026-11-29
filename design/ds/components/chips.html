@@ -3064,7 +3064,7 @@
   .su-aff{font-size:var(--t-body);font-weight:700;color:var(--act)}
   .su-aff::after{content:'Afficher'}
   .su-fold[open]>summary .su-aff::after{content:'Masquer'}
-  .su-foot{display:flex;margin:16px 4px 0}
+  .su-foot{display:flex;flex-wrap:wrap;gap:4px 16px;margin:16px 4px 0}
   .su-foot .linkbtn{margin-left:0;min-height:32px}
   /* A846 — LA VEILLE. Elle reprend le dessin de « À faire » (groupes, cartes, replis) ; ne sont à elle que : la ligne
      d'état (`.vl-st`, ambre seulement en pause ou en panne — le registre de l'échéance, règle 8), la rangée d'une
@@ -3120,6 +3120,18 @@
   .ap-mv:disabled{opacity:.4;cursor:default}
   .ap-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:16px 0 0}
   .ap-juge{display:flex;flex-direction:column;gap:6px;margin:12px 0 0}
+  /* A848 — L'IA PAR COPIER-COLLER. Rien à elle que : la demande montrée (`.ia-pre`, en mono — c'est du texte à copier),
+     la rangée du bouton « Copier » et de son accusé (`.ia-row`), l'erreur de lecture (`.ia-err`), et la note que l'IA
+     a écrite (`.ia-note`, toujours en gris et précédée de « Selon l'IA » : ce n'est pas votre texte). */
+  .ia-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:8px 0}
+  .ia-pre{margin:0 0 8px;padding:8px 12px;max-height:240px;overflow:auto;border-radius:var(--r-2);background:var(--work);color:var(--ink-2);font-family:var(--f-mono);font-size:var(--t-meta);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+  .ia-pre:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .ia-err{margin:8px 0 0;font-size:var(--t-body);font-weight:600;line-height:1.4;color:var(--ink)}
+  .ia-res{margin:12px 0 0}
+  .ia-note{display:block;margin-top:2px;font-weight:500;color:var(--ink-2)}
+  .ia-card{display:flex;flex-direction:column;gap:8px;padding-top:12px;padding-bottom:12px}
+  .ia-card .linkbtn{align-self:flex-start;margin-left:0;min-height:32px}
+  .vl-ia{align-self:flex-start;margin:4px 0 0;min-height:32px}
   .su-conv{margin:24px 0 8px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:var(--r-3)}
   .su-conv-r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-weight:600}
   .su-door{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0 0 16px;padding:8px 16px;border:0;border-radius:var(--r-3);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item);font-weight:700;text-align:left;cursor:pointer}

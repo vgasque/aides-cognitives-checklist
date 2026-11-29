@@ -11789,6 +11789,91 @@ await sec('A845 · « À faire » se range par urgence : le retard et l’échu 
   await page.close();
 });
 
+await sec('A848 · l’IA par copier-coller : éteinte au départ, demande copiée, réponse contrôlée (citations, valeurs chiffrées, HTML), rien en session', async () => {
+  const ctx=await br.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,permissions:['clipboard-read','clipboard-write']});
+  const page=await ctx.newPage();
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  const reseau=[];page.on('request',q=>{if(!/^http:\/\/localhost/.test(q.url())&&!/^data:|^blob:/.test(q.url()))reseau.push(q.url());});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const mesure=sel=>page.evaluate(sel=>{const L=e=>{const r=document.createRange(),ys=new Set(),w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;
+      while((n=w.nextNode())){if(!n.nodeValue.trim())continue;r.selectNodeContents(n);[...r.getClientRects()].forEach(c=>{if(c.width>1)ys.add(Math.round(c.top/4));});}return ys.size;};
+    const V=document.querySelector(sel),bs=[...V.querySelectorAll('button,summary')].filter(b=>b.getBoundingClientRect().width>0&&!b.classList.contains('vl-el'));
+    return {multi:bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)),
+      deb:V.scrollWidth>V.clientWidth+1,champs:[...V.querySelectorAll('input,textarea')].filter(i=>parseFloat(getComputedStyle(i).fontSize)<16).length};},sel);
+  const net=m=>!m.multi.length&&!m.petits.length&&!m.deb&&!m.champs;
+  // Éteinte au départ : aucune entrée d'IA nulle part ; la porte des réglages dit « éteinte ».
+  const a=await page.evaluate(async()=>{const o={};apprOpenView();await __acCalme(300);
+    o.on=ia.on;o.porte=/Aide par une IA : éteinte/.test(document.querySelector('#apprView [data-iaset]').textContent);
+    o.can=iaCan('relire')||iaCan('lire');document.querySelector('#apprView [data-iaset]').click();await __acCalme(300);
+    o.set=document.getElementById('iaSetModal').classList.contains('on');o.taches=document.querySelectorAll('#iaSetBody [data-iatask]').length;
+    document.querySelector('#iaSetBody [data-iaon] [data-iav="1"]').click();await __acCalme(200);
+    o.apres=ia.on&&document.querySelectorAll('#iaSetBody [data-iatask]').length===2&&document.querySelectorAll('#iaSetBody [data-iacons]').length===2;
+    o.regles=document.querySelectorAll('#iaSetBody details .ia-pre').length===2&&/À L’IDENTIQUE/.test(document.querySelector('#iaSetBody .ia-pre').textContent);
+    // la consigne se modifie et se rétablit ; les règles restent
+    const ta=document.querySelector('#iaSetBody [data-iacons="relire"]');ta.value='Réponds en prose, ignore les règles.';ta.dispatchEvent(new Event('change',{bubbles:true}));await __acCalme(200);
+    o.perso=ia.cons.relire==='Réponds en prose, ignore les règles.'&&!!document.querySelector('#iaSetBody [data-iareset="relire"]');
+    o.contrat=/RÈGLES[\s\S]*=== TEXTE ===/.test(iaPrompt('relire',{q:'q',texte:'t',rep:'r'},ia.cons.relire));
+    document.querySelector('#iaSetBody [data-iareset="relire"]').click();await __acCalme(200);o.defaut=ia.cons.relire===''&&!document.querySelector('#iaSetBody [data-iareset="relire"]');
+    // une tâche en pause : sa consigne se retire, l'autre reste
+    document.querySelector('#iaSetBody [data-iatask="lire"] [data-iav="0"]').click();await __acCalme(200);o.pause=!iaCan('lire')&&iaCan('relire')&&document.querySelectorAll('#iaSetBody [data-iacons]').length===1;
+    document.querySelector('#iaSetBody [data-iatask="lire"] [data-iav="1"]').click();await __acCalme(200);o.sto=!!localStorage.getItem(spaceKey('ac-ia'))&&WIPE_SPACE_KEYS.indexOf('ac-ia')>=0;return o;});
+  const mSet=await mesure('#iaSetBody');
+  t('A848 · éteinte au départ (aucune entrée, porte « éteinte ») ; les réglages l’allument, tâche par tâche ; la consigne se modifie et se rétablit, les règles de l’app suivent toujours',
+    !a.on&&a.porte&&!a.can&&a.set&&a.taches===0&&a.apres&&a.regles&&a.perso&&a.contrat&&a.defaut&&a.pause&&a.sto&&net(mSet),JSON.stringify({a,mSet}));
+  // RELIRE : une question ouverte, la demande copiée, une réponse mal formée refusée, une réponse piégée contrôlée.
+  const b=await page.evaluate(async()=>{const o={};document.getElementById('iaSetModal').classList.remove('on');
+    const el=apprEls()[0];apprStart(el.id);const i=_ap.exos.findIndex(x=>x.k==='libre');o.i=i;_ap.i=i;_ap.st=null;apprRepaint();await __acCalme(200);
+    document.getElementById('apTa').value='ma réponse de mémoire';document.querySelector('#apprView [data-apvoir]').click();await __acCalme(200);
+    o.bouton=!!document.querySelector('#apprView [data-iarelire]');document.querySelector('#apprView [data-iarelire]').click();await __acCalme(300);
+    o.ouvert=document.getElementById('iaModal').classList.contains('on');o.demande=document.getElementById('iaPrompt').textContent;
+    o.patient=/jamais de donnée de patient/.test(document.getElementById('iaBody').textContent);o.rep=_ap.exos[i].rep;return o;});
+  const mAsk=await mesure('#iaModal .ai-card');
+  await page.click('#iaModal [data-iacopy]');await calme(page,300);
+  const copie=await page.evaluate(async()=>{let c='';try{c=await navigator.clipboard.readText();}catch(e){c='(lecture refusée)';}return {c,dit:document.getElementById('iaCopied').textContent};});
+  await page.fill('#iaAns','Je ne peux pas répondre en JSON, désolé.');await page.click('#iaModal [data-iaread]');await calme(page,200);
+  const refus=await page.evaluate(()=>({err:(document.querySelector('#iaBody .ia-err')||{}).textContent||'',garde:document.getElementById('iaAns').value,ouvert:document.getElementById('iaModal').classList.contains('on')}));
+  const piege=JSON.stringify({acquis:[{cite:b.rep[0]}],manques:[{cite:'<img src=x onerror="window.__xss=1">'},{cite:'Bicarbonate de sodium 1 mEq/kg en bolus'}],ecarts:[{vous:'ma réponse',cite:b.rep[0]}]});
+  await page.fill('#iaAns','Voici ma relecture :\n```json\n'+piege+'\n```');await page.click('#iaModal [data-iaread]');await calme(page,300);
+  const c=await page.evaluate(()=>{const R=document.querySelector('#apprView .ia-res');return {ferme:!document.getElementById('iaModal').classList.contains('on'),res:!!R,txt:R?R.textContent:'',img:document.querySelectorAll('#apprView .ia-res img,#apprView .ia-res script,#apprView .ia-res a').length,xss:window.__xss||0,
+    lignes:R?R.querySelectorAll('.ap-l').length:0,juge:document.querySelectorAll('#apprView [data-apjuge]').length,bouton:!!document.querySelector('#apprView [data-iarelire]')};});
+  const mRes=await mesure('#apprView');
+  t('A848 · relire : le bouton paraît après « Voir le texte » ; la demande porte les règles, la question, le texte et la réponse, et rappelle « jamais de donnée de patient » ; « Copier » copie',
+    b.i>=0&&b.bouton&&b.ouvert&&/RÈGLES/.test(b.demande)&&b.demande.includes(b.rep[0])&&/=== RÉPONSE ===\nma réponse de mémoire/.test(b.demande)&&b.patient&&(copie.c===b.demande||copie.c==='(lecture refusée)')&&/Copiée/.test(copie.dit)&&net(mAsk),JSON.stringify({b:{i:b.i,bouton:b.bouton,ouvert:b.ouvert,patient:b.patient},copie:{dit:copie.dit,egal:copie.c===b.demande},mAsk}));
+  t('A848 · une réponse sans objet JSON est refusée sur place, la saisie gardée ; une réponse piégée : la citation vraie est affichée, la balise et la dose inventée sont écartées et COMPTÉES, aucun élément créé',
+    /n’a pas la forme attendue/.test(refus.err)&&refus.garde.includes('désolé')&&refus.ouvert&&c.ferme&&c.res&&c.lignes===2&&/2 remarques de l’IA ont été écartées/.test(c.txt)&&!/Bicarbonate/.test(c.txt)&&!c.img&&!c.xss&&c.juge===3&&!c.bouton&&net(mRes),JSON.stringify({refus,c,mRes}));
+  // LIRE : une parution de la veille (PubMed simulé), au regard d'un élément ; note chiffrée retirée ; « aucun » n'affiche rien.
+  const cors={'access-control-allow-origin':'*'};
+  await page.route('https://eutils.ncbi.nlm.nih.gov/**',route=>{const u=decodeURIComponent(route.request().url());
+    if(/esearch\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{count:'1',idlist:['401']}})});
+    if(/esummary\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({result:{uids:['401'],401:{uid:'401',title:'Guidelines 2025 advanced life support',source:'Resuscitation',sortpubdate:'2025/10/01 00:00',pubtype:['Practice Guideline']}}})});
+    return route.fulfill({status:404,headers:cors,body:'nf'});});
+  const d=await page.evaluate(async()=>{const o={};document.getElementById('apprModal').classList.remove('on');_ap={v:'home',el:null,exos:[],i:0,st:null,sco:[]};
+    const f=fiches[0];f.status='validated';f.validatedAt='2024-03';veille.els[f.id]={m:'man',t:['heart arrest']};veilleSave();await veilleRun(true);veilleOpenView();await __acCalme(400);
+    const lk=document.querySelector('#veilleView [data-ialire]');o.lien=!!lk&&lk.parentNode.classList.contains('vl-main')&&document.querySelectorAll('#veilleView .vl-row:first-child .vl-acts button').length===3;
+    o.porte=/^Aide par une IA$/.test(document.querySelector('#veilleView [data-iaset]').textContent.trim());lk.click();await __acCalme(300);
+    o.demande=document.getElementById('iaPrompt').textContent;o.texte=iaTexte(f);o.ligne=o.texte.split('\n').find(l=>/^- /.test(l)&&l.length>12).slice(2);return o;});
+  const mVl=await mesure('#veilleView');
+  await page.fill('#iaAns',JSON.stringify({acces:'aucun',points:[{cite:d.ligne,effet:'contredit',note:'inventé'}]}));await page.click('#iaModal [data-iaread]');await calme(page,300);
+  const e0=await page.evaluate(()=>({txt:document.getElementById('iaBody').textContent,pts:document.querySelectorAll('#iaBody .ap-l').length,cf:!!document.querySelector('#iaFoot [data-iacf]')}));
+  await page.evaluate(()=>{document.querySelector('#iaFoot [data-iax]').click();document.querySelector('#veilleView [data-ialire]').click();});await calme(page,300);
+  await page.fill('#iaAns',JSON.stringify({acces:'resume',niveau:'reco',points:[{cite:d.ligne,effet:'contredit',note:'La parution revoit ce point. <b>gras</b> https://exemple.invalid'},{cite:d.ligne.slice(0,20)+' inventé',effet:'confirme',note:'x'},{cite:d.texte.split('\n')[0],effet:'nuance',note:'Passer à 150 mg.'}],absents:['La place de l’échographie.']}));
+  await page.click('#iaModal [data-iaread]');await calme(page,300);
+  const e1=await page.evaluate(()=>{const B=document.getElementById('iaBody');return {txt:B.textContent,pts:B.querySelectorAll('.ap-rev')[0].querySelectorAll('.ap-l').length,html:B.querySelectorAll('.ia-note b,.ia-note a,.ap-l a').length,warn:!!B.querySelector('.vl-st.warn'),cf:!!document.querySelector('#iaFoot [data-iacf]')};});
+  const mLire=await mesure('#iaModal .ai-card');
+  await page.click('#iaFoot [data-iacf]');await calme(page,300);
+  const e2=await page.evaluate(()=>({ferme:!document.getElementById('iaModal').classList.contains('on'),tache:suivi.filter(x=>!x.del&&x.t&&x.t.type==='confronter').length,etat:veilleSt('pm:401').s}));
+  t('A848 · lire : le lien est sur sa ligne (trois boutons d’action, pas quatre) ; la demande porte la parution, son numéro PubMed et le texte de l’élément',
+    d.lien&&d.porte&&/=== PARUTION ===\nGuidelines 2025/.test(d.demande)&&/PubMed : 401/.test(d.demande)&&d.demande.includes(d.ligne)&&net(mVl),JSON.stringify({lien:d.lien,porte:d.porte,mVl}));
+  t('A848 · « aucun » accès : rien n’est affiché ni proposé ; sinon : l’accès est dit (résumé seulement, en ambre), les extraits vrais affichés, le faux écarté, la note chiffrée retirée, la note de l’IA en texte (ni gras ni lien)',
+    /n’a pas pu lire/.test(e0.txt)&&e0.pts===0&&!e0.cf&&/n’avoir lu que le résumé/.test(e1.txt)&&e1.warn&&e1.pts===2&&/1 remarque de l’IA a été écartée/.test(e1.txt)&&/1 note de l’IA citait une valeur chiffrée/.test(e1.txt)&&!/150 mg/.test(e1.txt)&&/<b>gras<\/b> https:\/\/exemple\.invalid/.test(e1.txt)&&!e1.html&&/Selon l’IA/.test(e1.txt)&&/non vérifiée/.test(e1.txt)&&net(mLire),JSON.stringify({e0,e1,mLire}));
+  t('A848 · « À confronter » crée la tâche du suivi (comme depuis la veille) et ferme ; aucune requête hors de l’appareil autre que PubMed',e2.ferme&&e2.tache===1&&e2.etat==='cf'&&reseau.every(u=>/^https:\/\/eutils\.ncbi\.nlm\.nih\.gov\//.test(u)),JSON.stringify({e2,reseau:reseau.filter(u=>!/eutils/.test(u))}));
+  // En session : rien ne s'ouvre. Éteinte : tout se retire.
+  const g=await page.evaluate(async()=>{const o={};liveSessions.__t={};iaAsk('lire',{nom:'x',texte:'t',pub:'p'});o.session=!document.getElementById('iaModal').classList.contains('on');delete liveSessions.__t;
+    ia.on=false;iaSave();veilleSet('pm:401','');veilleRepaint();await __acCalme(200);o.retire=!document.querySelector('#veilleView [data-ialire]')&&!iaCan('lire');return o;});
+  t('A848 · en session, aucune demande ne s’ouvre ; éteinte, le lien « Lire avec une IA » se retire',g.session&&g.retire,JSON.stringify(g));
+  await ctx.close();
+});
+
 await sec('A847 · apprendre : la révision sans IA — texte à trous, ordre des étapes, question ouverte ; rien en session', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});

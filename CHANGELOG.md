@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## [5.169.0] — 2026-11-29
+L'aide par une IA, par copier-coller (A848). Éteinte au départ. Aucune mise à jour du serveur.
+- **L'application n'appelle aucune IA.** Elle rédige une demande, que vous copiez dans l'IA de votre choix (Claude,
+  Mistral, Gemini, ChatGPT ou une autre) ; vous collez sa réponse, et l'application la contrôle avant de l'afficher.
+- **« Faire relire par une IA »** dans « Apprendre », après une question ouverte : ce que vous avez dit, ce que le
+  texte dit aussi, ce qui est dit autrement — en extraits de votre texte.
+- **« Lire avec une IA »** dans « Veille », sous chaque parution : les passages de votre aide que la parution
+  confirme, nuance ou remet en question, et ce que l'IA dit avoir pu lire (texte entier, résumé, rien).
+- **Ce qui est contrôlé** : une remarque dont la citation n'est pas mot pour mot dans votre texte est écartée, et
+  comptée à l'écran ; l'IA n'affiche aucune valeur chiffrée ; sans accès à la parution, rien n'est affiché.
+- **Réglages « Aide par une IA »** (au pied de « Apprendre » et de « Veille ») : tout ou chaque usage en pause,
+  votre consigne modifiable, retour au texte par défaut ; les règles ajoutées par l'app se lisent, sans se modifier.
+- Rien n'est proposé pendant une session. Vous copiez vous-même le texte de votre aide vers l'IA : n'y ajoutez
+  jamais de donnée de patient (registre § 3.6).
+
 ## [5.168.0] — 2026-11-29
 Apprendre : réviser une aide ou un protocole, sans IA et hors ligne (A847). Aucune mise à jour du serveur.
 - **Une page « Apprendre »** (porte dans l'onglet Moi, rangée de la colonne au bureau) liste ce qui se révise, avec
@@ -245,23 +260,3 @@ Les blocs d'une aide se réordonnent depuis la liste « Structure » (A808). Auc
 - Le bloc posé reste sous le doigt. ✕, Échap, toucher à côté ou retoucher la rangée annulent, comme ailleurs.
 - **La poignée ⠿ d'un bloc ouvert reste** : elle montre toujours tous les blocs dépliés, pour placer un bloc en voyant
   le contenu de ses voisins.
-
-## [5.154.0] — 2026-11-22
-L'éditeur d'aide, plus léger au téléphone : des aides d'une ligne, et des listes vides qui disent quoi ajouter (A806,
-A807). Aucune mise à jour du serveur.
-- **Une aide d'une ligne, le détail quand on est dans le champ** (A806). Les explications sous les intitulés faisaient
-  jusqu'à six lignes. Elles tiennent maintenant en quelques mots (« Discriminant · deux ou trois mots », « Code ·
-  facultatif », « Repères posologiques · classés selon le bloc en cours »…). La phrase complète apparaît sous le champ
-  dès qu'on le touche, et les lecteurs d'écran la lisent toujours. Même chose pour « Nom court » et « À l'échéance »
-  d'un minuteur. Vaut aussi pour l'identité d'un protocole.
-- **Une liste vide invite** (A807). Plus de rangée « … » ni de « + Ajouter une ligne » : « Ne pas oublier », les
-  critères de la condition d'entrée et les références montrent une seule invitation qui dit ce qu'on ajoute et où ça
-  s'affiche (« ＋ Ajouter un rappel — affiché en haut de l'aide, 4 au plus »). La toucher ouvre la première ligne,
-  curseur dedans. Avec du contenu, le bouton dit aussi ce qu'il ajoute : « ＋ Ajouter un critère », « un repère »,
-  « une surveillance »…
-- **Le schéma attend deux blocs** : au téléphone, une aide d'un seul bloc ne montre plus de schéma.
-- **« ＋ Lier une aide ou un protocole » tient sur une ligne**, le nombre disponible dans une pastille à droite.
-- **Correctif : le détail d'un repère posologique passe sous sa ligne.** Il s'affichait à côté, et la dose comme le
-  détail étaient coupés.
-- Complications : l'aide devient « 1 à 3, à tout moment », avec une ligne fixe sous les rangées, « Chaque bouton de plus
-  dilue les autres. »

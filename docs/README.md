@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A847** à la v5.168.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A848** à la v5.169.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -469,6 +469,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A845 | `lot-v5-166.md` | « À faire » par urgence : « △ En retard ou échu » en tête (tâches en retard et validations échues), « Plus tard » et « Fait » repliés (`su-fold`), la rangée mène à l'élément et un crayon modifie la tâche (`o.af`), une seule rangée de filtres, le compte de la porte inclut les validations (`suiviDoorN`) — amende A613, A625, A630, A698 |
 | A846 | `lot-v5-167.md` | La veille sans IA : pour chaque élément validé, ce qui est paru depuis sa validation (PubMed, `veilleQuery`), groupé par type de publication (`veilleTier`) ; « Lu », « À confronter » (tâche du suivi), « Écarter », « ↑ » ; réglage automatique par numéro d'article ou à la main, « Pas de veille » ; dix sociétés (`VEILLE_SOCS`) ; pause ; état par appareil (`ac-veille`, `sanitizeVeille`) ; CSP ouverte au chemin de l'API |
 | A847 | `lot-v5-168.md` | Apprendre, la révision sans IA : exercices tirés du texte d'une aide ou d'un protocole (`apprExos` : texte à trous, ordre des étapes, question ouverte) ; comparaison à la lettre, jamais de conversion (`apprMatch`) ; le manqué revient en premier (`apprPick`) ; résultats sur l'appareil (`ac-appr`), rien en session ni sur un poste partagé |
+| A848 | `lot-v5-169.md` | L'IA par copier-coller : aucune requête, aucune clé ; `iaAsk` (demande copiée, réponse collée) ; contrôle dans l'app — format fermé (`iaParse`, `iaRelire`, `iaLire`), citation mot pour mot (`iaCite`), aucune valeur chiffrée écrite par l'IA, rien sans accès à la parution ; réglages « Aide par une IA » : éteinte au départ, pause par tâche, consigne modifiable, règles en lecture seule (`iaPrompt`) ; jamais en session |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |
