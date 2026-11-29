@@ -3046,13 +3046,26 @@
   #suiviEdModal textarea,#suiviEdModal select,#suiviEdModal input{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item)}
   @media (pointer:coarse){#suiviEdModal textarea,#suiviEdModal select,#suiviEdModal input{font-size:16px}}
   #suiviEdModal textarea{resize:vertical;line-height:1.45}
-  .su-meta{margin:0 0 12px;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
   .su-bar{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 16px}
   .su-gh{margin:16px 4px 6px;font-size:var(--t-body);font-weight:700;color:var(--ink-2)}.su-gh.p1{font-weight:800;color:var(--ink)}
   .su-card{margin:0 0 12px;padding:4px 14px;border-radius:var(--r-3);background:var(--work)}
   .su-card-h{display:flex;align-items:flex-start;gap:12px;padding:10px 0 6px}
   .su-card-h>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-  .su-hist{margin-top:16px}
+  /* A845 — « À FAIRE » PAR URGENCE. `.su-val` : le △ d'une validation échue, dans la colonne des cases (32 px, même axe
+     que le rond d'une tâche). `.su-ed` : le crayon qui modifie la tâche — la rangée, elle, mène à l'élément. `.su-fold` :
+     un groupe replié dont le TITRE est le bouton (« Afficher / Masquer » à droite), au lieu du triangle natif. */
+  .su-val{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;font-size:var(--t-item)}
+  .su-ed{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0;padding:0;border:0;border-radius:var(--r-2);background:none;color:var(--ink-2);cursor:pointer}
+  .su-ed:hover{background:var(--amb-2);color:var(--ink)}
+  .su-ed:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .su-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;cursor:pointer;list-style:none}
+  .su-fold>summary::-webkit-details-marker{display:none}
+  .su-fold>summary:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:var(--r-2)}
+  .su-aff{font-size:var(--t-body);font-weight:700;color:var(--act)}
+  .su-aff::after{content:'Afficher'}
+  .su-fold[open]>summary .su-aff::after{content:'Masquer'}
+  .su-foot{display:flex;margin:16px 4px 0}
+  .su-foot .linkbtn{margin-left:0;min-height:32px}
   .su-conv{margin:24px 0 8px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:var(--r-3)}
   .su-conv-r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-weight:600}
   .su-door{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0 0 16px;padding:8px 16px;border:0;border-radius:var(--r-3);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item);font-weight:700;text-align:left;cursor:pointer}

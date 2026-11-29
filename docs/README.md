@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A843** à la v5.165.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A845** à la v5.166.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -465,6 +465,8 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A841 | `lot-v5-165.md` | Un glisser parti d'un mot sélectionne du texte et la sélection reste : le clic qui suit n'ouvre pas le bloc (complète A634) |
 | A842 | `lot-v5-165.md` | Plus de rangée sous le bloc ouvert : « ⋯ » (le bloc) et « ✓ Terminé » dans la barre, « ＋ Insérer » gardé ; au téléphone les outils défilent, « ＋ » et « ✓ » fixes (C1 ; amende A834) |
 | A843 | `lot-v5-165.md` | Le bloc ouvert garde la taille et la graisse de son titre, et la prend en tapant « ## » (`taKind`) ; « ## » reste dans le cadre |
+| A844 | `lot-v5-166.md` | La cible « veille, IA, apprendre » (décidée ; par lots) : veille depuis la date de validation, tableau de bord par importance (lue, à confronter, écartée, ★), sources au-delà de PubMed, IA au choix par une fonction Supabase, réponse libre relue par l'IA, cas hebdomadaires, création avec tableaux et arbres ; neuf garde-fous ; décisions déléguées par l'auteur |
+| A845 | `lot-v5-166.md` | « À faire » par urgence : « △ En retard ou échu » en tête (tâches en retard et validations échues), « Plus tard » et « Fait » repliés (`su-fold`), la rangée mène à l'élément et un crayon modifie la tâche (`o.af`), une seule rangée de filtres, le compte de la porte inclut les validations (`suiviDoorN`) — amende A613, A625, A630, A698 |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |

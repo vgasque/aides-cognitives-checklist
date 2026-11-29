@@ -11753,6 +11753,42 @@ await sec('A625 · une échéance passée : « △ en retard depuis le… », en
   await page.close();
 });
 
+await sec('A845 · « À faire » se range par urgence : le retard et l’échu en tête, une rangée mène à son élément', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const r=await page.evaluate(async()=>{const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],o={},f=fiches[0],g=fiches[1];
+    f.validatedAt='2020-01';
+    suiviPut({id:'u1',ent:g.id,k:'task',lib:null,body:'en retard',t:{type:'revoir',prio:3,due:'2020-01-15'}});
+    suiviPut({id:'u2',ent:g.id,k:'task',lib:null,body:'pressée',t:{type:'revoir',prio:1}});
+    suiviPut({id:'u3',ent:g.id,k:'task',lib:null,body:'plus tard',t:{type:'completer',prio:3}});
+    render();await __acCalme(200);
+    o.porte=suiviDoorN();
+    suiviOpenView();await __acCalme(300);
+    o.titres=qa('#suiviView .su-gh').map(x=>x.textContent.trim()).join('|');
+    const c0=q('#suiviView .su-card');o.tete=/en retard depuis le 15\/01/.test(c0.textContent)&&!!c0.querySelector('.su-val')&&/Revalider/.test(c0.textContent);
+    o.prioGardee=suivi.find(x=>x.id==='u1').t.prio===3;
+    const fold=q('#suiviView details.su-fold');o.replie=!!fold&&!fold.open&&/Plus tard · 1/.test(fold.textContent);
+    o.sansResume=!q('#suiviView .su-meta')&&qa('#suiviView .su-bar .mdb-chip').length===3;
+    const row=()=>qa('#suiviView .su-row').find(x=>/pressée/.test(x.textContent));
+    o.sous=!/D’abord|Moi/.test((row().querySelector('.su-s')||{textContent:''}).textContent);
+    // Les cibles : la case, la rangée (vers l'élément), le crayon (la tâche) — toutes à 32 px au moins.
+    o.cibles=qa('#suiviView .su-ck,#suiviView .su-ed,#suiviView .su-fold>summary,#suiviView .su-foot .linkbtn').every(b=>{const x=b.getBoundingClientRect();return x.height>=31.5&&x.width>=31.5;});
+    row().querySelector('.su-ed').click();await __acCalme(300);o.crayon=q('#suiviEdModal').classList.contains('on');
+    q('#suiviEdFoot [data-suedx="x"]').click();await __acCalme(200);
+    q('#suiviView [data-suby="ent"]').click();await __acCalme(200);
+    o.parEl=!!q('#suiviView .su-card-h')&&/À revalider · 1/.test(qa('#suiviView .su-gh').map(x=>x.textContent).join('|'))&&!!q('#suiviView [data-suby="prio"]');
+    q('#suiviView [data-suby="prio"]').click();await __acCalme(200);
+    row().querySelector('.su-tx[data-sugo]').click();await __acCalme(500);o.ouvre=state.view==='read'&&state.fiche&&state.fiche.id===g.id;
+    return o;});
+  t('A845 · le retard et la validation échue en tête, toutes natures mêlées ; la priorité de la tâche n’est pas changée',r.titres==='△ En retard ou échu · 2|D’abord · 1|Plus tard · 1'&&r.tete&&r.prioGardee,JSON.stringify(r));
+  t('A845 · « Plus tard » est replié ; plus de phrase-résumé, une seule rangée de filtres',r.replie&&r.sansResume,JSON.stringify(r));
+  t('A845 · la sous-ligne ne répète ni la priorité ni « Moi » ; le crayon modifie la tâche, la rangée mène à l’élément',r.sous&&r.crayon&&r.ouvre,JSON.stringify(r));
+  t('A845 · « Regrouper par élément » en pied, et retour ; les validations échues y restent en tête',r.parEl,JSON.stringify(r));
+  t('A845 · le compte de la porte inclut les validations échues ; toutes les cibles tiennent 32 px',r.porte===4&&r.cibles,JSON.stringify(r));
+  await page.close();
+});
+
 await sec('A626 · tout choix d’une aide ou d’un protocole a son champ de recherche, dès le premier élément', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
@@ -11811,7 +11847,7 @@ await sec('A627-A631 · catalogue sans chevauchement, « À faire » en page, me
     return o;});
   await page.goBack().catch(()=>{});
   t('A628 · au bureau, « À faire » est une page de la colonne (rangée marquée), pas une fenêtre',r.page,JSON.stringify(r));
-  t('A630 · une tâche de « À faire » mène à son aide (« Ouvrir › »)',r.ouvre,JSON.stringify(r));
+  t('A630 · une tâche de « À faire » mène à son aide (la rangée elle-même, A845)',r.ouvre,JSON.stringify(r));
   t('A629 · ancré dans une fenêtre basse (1280×600), le menu ne passe pas sous le bas de la fenêtre : tout ce qu’il montre se touche',r.rogne,JSON.stringify(r));
   t('A631 · au bureau, le menu de la barre de sélection se déroule au-dessus d’elle (plus de feuille du bas)',r.sel,JSON.stringify(r));
   await page.close();

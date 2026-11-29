@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-UV4fyKOkk67+y0PZ0M0I3K2hrEf8hYUPIcDOqhP9AM0='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-4The7yCL5U22nRkjuGjvrhU3W8ey/6suAujPKHlLFZs='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3447,13 +3447,26 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   #suiviEdModal textarea,#suiviEdModal select,#suiviEdModal input{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item)}
   @media (pointer:coarse){#suiviEdModal textarea,#suiviEdModal select,#suiviEdModal input{font-size:16px}}
   #suiviEdModal textarea{resize:vertical;line-height:1.45}
-  .su-meta{margin:0 0 12px;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
   .su-bar{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 16px}
   .su-gh{margin:16px 4px 6px;font-size:var(--t-body);font-weight:700;color:var(--ink-2)}.su-gh.p1{font-weight:800;color:var(--ink)}
   .su-card{margin:0 0 12px;padding:4px 14px;border-radius:var(--r-3);background:var(--work)}
   .su-card-h{display:flex;align-items:flex-start;gap:12px;padding:10px 0 6px}
   .su-card-h>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-  .su-hist{margin-top:16px}
+  /* A845 — « À FAIRE » PAR URGENCE. `.su-val` : le △ d'une validation échue, dans la colonne des cases (32 px, même axe
+     que le rond d'une tâche). `.su-ed` : le crayon qui modifie la tâche — la rangée, elle, mène à l'élément. `.su-fold` :
+     un groupe replié dont le TITRE est le bouton (« Afficher / Masquer » à droite), au lieu du triangle natif. */
+  .su-val{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;font-size:var(--t-item)}
+  .su-ed{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0;padding:0;border:0;border-radius:var(--r-2);background:none;color:var(--ink-2);cursor:pointer}
+  .su-ed:hover{background:var(--amb-2);color:var(--ink)}
+  .su-ed:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .su-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;cursor:pointer;list-style:none}
+  .su-fold>summary::-webkit-details-marker{display:none}
+  .su-fold>summary:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:var(--r-2)}
+  .su-aff{font-size:var(--t-body);font-weight:700;color:var(--act)}
+  .su-aff::after{content:'Afficher'}
+  .su-fold[open]>summary .su-aff::after{content:'Masquer'}
+  .su-foot{display:flex;margin:16px 4px 0}
+  .su-foot .linkbtn{margin-left:0;min-height:32px}
   .su-conv{margin:24px 0 8px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:var(--r-3)}
   .su-conv-r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-weight:600}
   .su-door{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0 0 16px;padding:8px 16px;border:0;border-radius:var(--r-3);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item);font-weight:700;text-align:left;cursor:pointer}
@@ -11416,7 +11429,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='5.165.0';
+const APP_VERSION='5.166.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -13770,14 +13783,20 @@ const suiviToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.get
 const suiviLate=x=>x.k==='task'&&!x.t.done&&!!x.t.due&&x.t.due<suiviToday();
 const suiviEntTitle=id=>{const e=suiviEnt(id);return e?(String(e.title||'').trim()||'Sans titre'):'Élément supprimé';};
 function suiviTaskRowHtml(x,o){o=o||{};const can=suiviCanEdit(x),t=x.t,d=t.done;
-  const late=suiviLate(x),sub=[d?'Fait'+(t.by?' par '+t.by:'')+' le '+suiviDay(t.done):SUIVI_PRIO[t.prio],suiviWho(x)].filter(Boolean).join(' · ');
+  /* A845 — DANS « À FAIRE » (`o.af`), UNE RANGÉE MÈNE À SON ÉLÉMENT (amende A630). Le groupe dit déjà la priorité, et
+     « Moi » ne s'écrit pas : la sous-ligne ne garde que l'équipe et l'échéance. Le texte ouvre l'aide ou le protocole
+     (c'est là qu'on fait le travail) ; le crayon, à droite, modifie la tâche. Deux cibles, deux formes : avant, le
+     texte modifiait et « Ouvrir › » ouvrait, sans que rien ne dise lequel était lequel (audit sur capture, v5.165). */
+  const late=suiviLate(x),va=!!o.af&&!!suiviEnt(x.ent),sub=[d?'Fait'+(t.by?' par '+t.by:'')+' le '+suiviDay(t.done):(o.af?'':SUIVI_PRIO[t.prio]),o.af&&!x.lib?'':suiviWho(x)].filter(Boolean).join(' · ');
   const ech=!d&&t.due?(late?`<span class="su-late">△ en retard depuis le ${esc(suiviDue(t.due))}</span>`:esc('△ avant le '+suiviDue(t.due))):'';
-  const tx=`<span class="su-l${t.prio===1&&!d?' p1':''}">${esc(suiviTaskLabel(x))}</span>${o.ent?`<span class="su-e">${esc(suiviEntTitle(x.ent))}</span>`:''}<span class="su-s">${esc(sub)}${ech?' · '+ech:''}</span>`;
-  return `<div class="su-row${d?' done':''}"><button type="button" class="su-ck${d?' on':''}" data-sudone="${esc(x.id)}" aria-pressed="${d?'true':'false'}" aria-label="${d?'Rouvrir':'Marquer fait'} : ${esc(suiviTaskLabel(x))}"${can?'':' disabled'}>${uiIcon('check',13,{sw:3})}</button>`
+  const tx=`<span class="su-l${t.prio===1&&!d?' p1':''}">${esc(suiviTaskLabel(x))}</span>${o.ent?`<span class="su-e">${esc(suiviEntTitle(x.ent))}${va?'<span aria-hidden="true"> ›</span>':''}</span>`:''}${sub||ech?`<span class="su-s">${esc(sub)}${sub&&ech?' · ':''}${ech}</span>`:''}`;
+  const ck=`<button type="button" class="su-ck${d?' on':''}" data-sudone="${esc(x.id)}" aria-pressed="${d?'true':'false'}" aria-label="${d?'Rouvrir':'Marquer fait'} : ${esc(suiviTaskLabel(x))}"${can?'':' disabled'}>${uiIcon('check',13,{sw:3})}</button>`;
+  if(va)return `<div class="su-row${d?' done':''}">${ck}<button type="button" class="su-tx" data-sugo="${esc(x.ent)}">${tx}</button>`
+    +(can?`<button type="button" class="su-ed" data-suedit="${esc(x.id)}" aria-label="${esc('Modifier la tâche : '+suiviTaskLabel(x))}">${uiIcon('pen',16)}</button>`:'')+`</div>`;
+  return `<div class="su-row${d?' done':''}">${ck}`
     +(can?`<button type="button" class="su-tx" data-suedit="${esc(x.id)}">${tx}</button>`:`<span class="su-tx">${tx}</span>`)
-    /* A630 — UNE TÂCHE MÈNE À SON ÉLÉMENT (signalé : dans « À faire », toucher une tâche n'ouvrait que sa fenêtre — aucun
-       moyen d'aller à l'aide ou au protocole). Là où la ligne nomme l'élément (`o.ent` : « À faire » par priorité, tâches
-       liées), un « Ouvrir › » à droite y mène ; la ligne elle-même garde la modification. */
+    /* A630 — UNE TÂCHE MÈNE À SON ÉLÉMENT : hors de « À faire », là où la ligne nomme un AUTRE élément (tâches liées,
+       A624), un « Ouvrir › » à droite y mène ; la ligne elle-même garde la modification. */
     +(o.ent&&suiviEnt(x.ent)?`<button type="button" class="linkbtn su-go" data-sugo="${esc(x.ent)}" aria-label="${esc('Ouvrir « '+suiviEntTitle(x.ent)+' »')}">Ouvrir<span aria-hidden="true"> ›</span></button>`:'')+`</div>`;}
 function suiviNoteHtml(x){const can=suiviCanEdit(x);
   return `<div class="su-note"><div class="su-who${x.lib?' eq':''}">${uiIcon(x.lib?'users':'user',13)}<span>${esc(suiviWho(x)+(x.lib?'':' · privée'))}</span>${x.author&&x.lib?`<span class="su-s">· ${esc(x.author)}, ${suiviDay(x.at)}</span>`:''}${can?`<button type="button" class="linkbtn su-mod" data-suedit="${esc(x.id)}">Modifier</button>`:''}</div><div class="su-body">${esc(x.body)}</div></div>`;}
@@ -13878,9 +13897,10 @@ suiviEdModal.addEventListener('click',async e=>{const b=e.target.closest('button
   if(k==='ok')return suiviEdSave();
   if(k==='del'&&E.old&&await confirmDlg(E.k==='task'?'La tâche disparaît'+(E.old.lib?' pour toute l’équipe':'')+'.':'La note disparaît'+(E.old.lib?' pour toute l’équipe':'')+'.',{title:E.k==='task'?'Supprimer la tâche ?':'Supprimer la note ?',yes:'Supprimer',danger:true})){
     suiviDel(E.old);suiviEdClose();suiviRepaint();toast('Supprimé.',2500,true);}});
-/* « À FAIRE » : toutes les tâches, PAR PRIORITÉ (que faire maintenant) ou PAR ÉLÉMENT (où en est chaque aide),
-   filtrées Moi · Équipe · Tout ; l'HISTORIQUE « Fait » replié en bas ; les collections qui ressemblent à une liste de
-   travail se convertissent en tâches (A613 §4 — la collection reste). */
+/* « À FAIRE » (A613, redessinée par A845) : UNE liste rangée PAR URGENCE — en retard ou échu d'abord, toutes natures
+   mêlées (tâches en retard ET validations échues), puis D'abord, Ensuite, « Plus tard » replié ; filtrée Moi · Équipe ·
+   Tout ; l'HISTORIQUE « Fait » replié en bas ; « Regrouper par élément » en pied (où en est chaque aide) ; les
+   collections qui ressemblent à une liste de travail se convertissent en tâches (A613 §4 — la collection reste). */
 let _svv={by:'prio',who:'all'};
 const SUIVI_CONV_RX=/revoir|relire|fusion|compl[eé]t|priorit|à faire|a faire|todo|bosser|finir|travail/i;
 function suiviConvType(n){return /fusion/i.test(n)?'fusion':/compl[eé]t/i.test(n)?'completer':/revoir|relire/i.test(n)?'revoir':'autre';}
@@ -13888,25 +13908,35 @@ function suiviConvert(c){const ty=suiviConvType(c.name),prio=/priorit|d.abord|ur
   ids.forEach(id=>{if(suivi.some(x=>x.ent===id&&!x.lib&&suiviVisible(x)&&suiviOpen(x)&&x.t.type===ty&&(ty!=='autre'||x.body===c.name)))return;
     suivi.push(sanitizeSuiviItem({id:uid('s'),ent:id,k:'task',lib:null,body:ty==='autre'?c.name:'',author:suiviAuthor(),t:{type:ty,prio},at:Date.now(),dirty:true}));n++;});
   suiviSave();return n;}
+/* A698 : les validations ÉCHUES sont CALCULÉES à l'affichage — jamais stockées ni synchronisées (une tâche créée
+   d'office naîtrait une fois par appareil). Seulement ce que l'on peut modifier. `who` : le filtre de « À faire ». */
+const suiviDueEls=who=>fiches.concat(protocols).filter(e=>!e.deletedAt&&reviewDue(e)&&canEditFiche(e)&&(!who||who==='all'||(who==='me'?!e.library:!!e.library))).sort((a,b)=>String(a.validatedAt).localeCompare(String(b.validatedAt)));
+// A845 : le compte de la porte et de la rangée « À faire » dit TOUT ce qui attend — tâches ouvertes ET validations échues.
+const suiviDoorN=()=>suivi.filter(x=>x.k==='task'&&suiviVisible(x)&&suiviOpen(x)&&suiviEnt(x.ent)).length+suiviDueEls().length;
+function suiviDueRowHtml(e){return `<div class="su-row"><span class="su-val su-late" aria-hidden="true">△</span><button type="button" class="su-tx" data-sugo="${esc(e.id)}"><span class="su-l">Revalider</span><span class="su-e">${esc(String(e.title||'').trim()||'Sans titre')}<span aria-hidden="true"> ›</span></span><span class="su-s">${fiches.indexOf(e)>=0?'Aide':'Protocole'} · ${esc(e.library?(libName(e.library)||'Partagée'):'Perso')} · ${esc(fmtDate(e.validatedAt))} · délai ${reviewSpan(e.reviewEvery)}</span></button></div>`;}
 function suiviViewHtml(){const W=_svv,keep=x=>x.k==='task'&&suiviVisible(x)&&!!suiviEnt(x.ent)&&(W.who==='all'||(W.who==='me'?!x.lib:!!x.lib));
   const all=suivi.filter(keep),open=all.filter(suiviOpen).sort(suiviOrd),done=all.filter(x=>x.t.done).sort((a,b)=>b.t.done-a.t.done);
   const seg=(attr,cur,opts)=>`<div class="su-chips" role="group">${opts.map(([v,l])=>`<button type="button" class="mdb-chip${cur===v?' on':''}" ${attr}="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
   const nMe=suivi.filter(x=>x.k==='task'&&suiviVisible(x)&&suiviOpen(x)&&!x.lib&&suiviEnt(x.ent)).length,nEq=suivi.filter(x=>x.k==='task'&&suiviVisible(x)&&suiviOpen(x)&&x.lib&&suiviEnt(x.ent)).length;
-  const nLate=open.filter(suiviLate).length;
-  const nDue=fiches.concat(protocols).filter(e=>!e.deletedAt&&reviewDue(e)&&canEditFiche(e)&&(W.who==='all'||(W.who==='me'?!e.library:!!e.library))).length;   // A698
-  let h=`<p class="su-meta">${open.length?nb(open.length,'tâche')+' · '+open.filter(x=>x.t.prio===1).length+' d’abord'+(nLate?` · <span class="su-late">△ ${nLate} en retard</span>`:''):nDue?'Aucune tâche':'Rien à faire'}${nDue?` · <span class="su-late">△ ${nDue} à revérifier</span>`:''}${done.length?' · '+done.length+' faite'+(done.length>1?'s':''):''}</p>`
-    +`<div class="su-bar">${seg('data-suby',W.by,[['prio','Par priorité'],['ent','Par élément']])}${seg('data-suwho',W.who,[['me','Moi · '+nMe],['team','Équipe · '+nEq],['all','Tout']])}</div>`;
-  if(!open.length&&!nDue)h+=`<div class="empty"><b>Rien à faire</b>Une tâche s’ajoute depuis une aide ou un protocole : « Suivi » › « ＋ Tâche ».</div>`;
-  else if(!open.length){}
-  else if(W.by==='prio')[1,2,3].forEach(p=>{const g=open.filter(x=>x.t.prio===p);if(g.length)h+=`<div class="su-gh${p===1?' p1':''}">${SUIVI_PRIO[p]} · ${g.length}</div><div class="su-card">${g.map(x=>suiviTaskRowHtml(x,{ent:true})).join('')}</div>`;});
+  const due=suiviDueEls(W.who).slice(0,200);
+  /* Un repli au dessin de la page : le titre de groupe EST le bouton, « Afficher / Masquer » à droite (le triangle
+     natif de <details> sortait du dessin — constat 8 de l'audit). */
+  const fold=(label,n,inner)=>`<details class="su-fold"><summary class="su-gh"><span>${label} · ${n}</span><span class="su-aff" aria-hidden="true"></span></summary><div class="su-card">${inner}</div></details>`;
+  let h=`<div class="su-bar">${seg('data-suwho',W.who,[['me','Moi · '+nMe],['team','Équipe · '+nEq],['all','Tout']])}</div>`;
+  if(!open.length&&!due.length)h+=`<div class="empty"><b>Rien à faire</b>Une tâche s’ajoute depuis une aide ou un protocole : « Suivi » › « ＋ Tâche ».</div>`;
+  else if(W.by==='prio'){
+    /* A845 (amende A625 et A698 pour CETTE page) : ce qui a dépassé sa date passe EN TÊTE, quelle que soit sa
+       nature. Une tâche en retard ne change pas de priorité (A625 : le suivi ne décide rien) — elle change de place. */
+    const late=open.filter(suiviLate).sort((a,b)=>a.t.due.localeCompare(b.t.due)),rest=open.filter(x=>!suiviLate(x));
+    if(late.length||due.length)h+=`<div class="su-gh"><span class="su-late">△ En retard ou échu</span> · ${late.length+due.length}</div><div class="su-card">${late.map(x=>suiviTaskRowHtml(x,{ent:true,af:true})).join('')}${due.map(suiviDueRowHtml).join('')}</div>`;
+    [1,2].forEach(p=>{const g=rest.filter(x=>x.t.prio===p);if(g.length)h+=`<div class="su-gh${p===1?' p1':''}">${SUIVI_PRIO[p]} · ${g.length}</div><div class="su-card">${g.map(x=>suiviTaskRowHtml(x,{ent:true,af:true})).join('')}</div>`;});
+    {const g=rest.filter(x=>x.t.prio===3);if(g.length)h+=fold(SUIVI_PRIO[3],g.length,g.map(x=>suiviTaskRowHtml(x,{ent:true,af:true})).join(''));}}
   else{const by=new Map();open.forEach(x=>{if(!by.has(x.ent))by.set(x.ent,[]);by.get(x.ent).push(x);});
+    if(due.length)h+=`<div class="su-gh"><span class="su-late">△ À revalider</span> · ${due.length}</div><div class="su-card">${due.map(suiviDueRowHtml).join('')}</div>`;
     h+=[...by.entries()].map(([id,g])=>{const e=suiviEnt(id);
       return `<div class="su-card"><div class="su-card-h"><span><b>${esc(suiviEntTitle(id))}</b><span class="su-s">${fiches.indexOf(e)>=0?'Aide':'Protocole'} · ${esc(e&&e.library?(libName(e.library)||'Partagée'):'Perso')} · ${nb(g.length,'tâche')}</span></span><button type="button" class="linkbtn" data-sugo="${esc(id)}">Ouvrir ›</button></div>${g.map(x=>suiviTaskRowHtml(x)).join('')}</div>`;}).join('');}
-  /* A698 : les validations ÉCHUES se lisent ici, CALCULÉES à l'affichage — jamais stockées ni synchronisées (une
-     tâche créée d'office naîtrait une fois par appareil). Seulement ce que l'on peut modifier. */
-  {const due=fiches.concat(protocols).filter(e=>!e.deletedAt&&reviewDue(e)&&canEditFiche(e)&&(W.who==='all'||(W.who==='me'?!e.library:!!e.library))).sort((a,b)=>String(a.validatedAt).localeCompare(String(b.validatedAt)));
-   if(due.length)h+=`<div class="su-gh"><span class="su-late">△ À revérifier</span> — validation échue · ${due.length}</div><div class="su-card">${due.slice(0,200).map(e=>`<div class="su-card-h"><span><b>${esc(String(e.title||'').trim()||'Sans titre')}</b><span class="su-s">${fiches.indexOf(e)>=0?'Aide':'Protocole'} · ${esc(e.library?(libName(e.library)||'Partagée'):'Perso')} · ${esc(fmtDate(e.validatedAt))} · délai ${reviewSpan(e.reviewEvery)}</span></span><button type="button" class="linkbtn" data-sugo="${esc(e.id)}">Ouvrir ›</button></div>`).join('')}</div>`;}
-  if(done.length)h+=`<details class="su-done su-hist"><summary>Fait · ${done.length}</summary><div class="su-card">${done.slice(0,200).map(x=>suiviTaskRowHtml(x,{ent:true})).join('')}</div></details>`;
+  if(done.length)h+=fold('Fait',done.length,done.slice(0,200).map(x=>suiviTaskRowHtml(x,{ent:true,af:true})).join(''));
+  if(open.length)h+=`<p class="su-foot"><button type="button" class="linkbtn" data-suby="${W.by==='prio'?'ent':'prio'}">${W.by==='prio'?'Regrouper par élément':'Ranger par urgence'}</button></p>`;
   const conv=colls.filter(c=>SUIVI_CONV_RX.test(c.name)&&collItems(c).length);
   if(conv.length)h+=`<div class="su-conv"><div class="su-fl">Des collections qui ressemblent à une liste de travail</div>${conv.map(c=>`<div class="su-conv-r"><span>« ${esc(c.name)} » · ${nb(collItems(c).length,'élément')}</span><button type="button" class="btn sm" data-suconv="${esc(c.id)}">Convertir en tâches</button></div>`).join('')}<p class="hint">Chaque élément reçoit une tâche « ${'À revoir'} », « À fusionner », « À compléter »… selon le nom ; la collection reste — supprimez-la ensuite si elle ne sert plus.</p></div>`;
   return h;}
@@ -13924,7 +13954,7 @@ function suiviRepaint(){
     const old=m.querySelector('.su-pill'),h=suiviPillHtml(suiviEnt(id));if(old){if(h)old.outerHTML=h;else old.remove();}else if(h)m.insertAdjacentHTML('beforeend',h);});   // A615 : la pastille suit
   {const r=document.querySelector('#main .etab-page .ed-sech-row'),id=state.view==='protocolEdit'&&state.pdraft?state.pdraft.id:null;   // A636 : la pastille de l'établi suit
    if(r&&id){const old=r.querySelector('.su-pill'),h=suiviEdPillHtml(suiviEnt(id));if(old){if(h)old.outerHTML=h;else old.remove();}else if(h)r.insertAdjacentHTML('beforeend',h);}}
-  document.querySelectorAll('[data-sudoor]').forEach(b=>{const n=suivi.filter(x=>x.k==='task'&&suiviVisible(x)&&suiviOpen(x)&&suiviEnt(x.ent)).length;const c=b.querySelector('.hs-n,.su-dn');if(c)c.textContent=n?String(n):'';});
+  document.querySelectorAll('[data-sudoor]').forEach(b=>{const n=suiviDoorN();const c=b.querySelector('.hs-n,.su-dn');if(c)c.textContent=n?String(n):'';});
   if(state.view==='library'&&homeTab()==='biblio')render();}
 bindModalDismiss(suiviModal,()=>suiviModal.classList.remove('on'));
 // UN écouteur délégué pour tout le suivi (bloc de lecture, « À faire », portes) : les vues se re-rendent, lui reste.
@@ -18300,7 +18330,7 @@ function homeSideHtml(){
       <nav class="hs-nav" aria-label="Sections">
         ${hsRow({on:tab==='aides',cls:'hs-navrow',label:'Accueil',mark:uiIcon('home',16),attrs:'data-navaides'+cur('aides')})}${''/* A606 : l'accueil est un lanceur, il n'a plus de compte */}${''/* A534 : les sections disent leur compte (maquette) */}
         ${hsRow({on:tab==='biblio',cls:'hs-navrow',label:'Bibliothèques',mark:uiIcon('book',16),tail:`<span class="hs-n">${bibGroups(homeVis(),true).filter(g=>g.key!=null).length}</span>`,attrs:'data-navbiblio'+cur('biblio')})}
-        ${(()=>{const n=suivi.filter(x=>x.k==='task'&&suiviVisible(x)&&suiviOpen(x)&&suiviEnt(x.ent)).length;return hsRow({on:tab==='todo',cls:'hs-navrow',label:'À faire',mark:uiIcon('task',16),tail:`<span class="hs-n">${n||''}</span>`,attrs:'data-sudoor'+cur('todo')});})()}
+        ${(()=>{const n=suiviDoorN();return hsRow({on:tab==='todo',cls:'hs-navrow',label:'À faire',mark:uiIcon('task',16),tail:`<span class="hs-n">${n||''}</span>`,attrs:'data-sudoor'+cur('todo')});})()}
         ${hsRow({on:tab==='sessions',cls:'hs-navrow',label:'Sessions',mark:uiIcon('history',16),tail:liveDot+(sessions.length?`<span class="hs-n">${sessions.length}</span>`:''),attrs:'data-sesshist'+cur('sessions')})}
         ${hsRow({on:tab==='me'||tab==='admin',cls:'hs-navrow',label:'Moi',mark:acct.ini?`<span class="hs-avatar" aria-hidden="true">${acct.ini}<span class="acct-dot ${esc(_syncUi.state||'ok')}"></span></span>`:uiIcon('user',16),/* A500 : la pastille suit l'avatar, repeinte par setSyncChip */attrs:'data-navme'+cur(tab==='admin'?'admin':'me')})}
       </nav>
@@ -19356,7 +19386,7 @@ function bindSelLongPress(cfg){
 /* La colonne principale en vue Sessions ou Moi (A365) : même gabarit que la page-fenêtre (720,
    titre 24/800), même corps — `renderSessHist`/`renderAuth` visent la vue si elle est rendue. */
 // A613 : la porte « À faire » de l'onglet Moi (au téléphone ; au bureau, la rangée de la colonne).
-function suiviDoorHtml(){const n=suivi.filter(x=>x.k==='task'&&suiviVisible(x)&&suiviOpen(x)&&suiviEnt(x.ent)).length;
+function suiviDoorHtml(){const n=suiviDoorN();
   return `<button type="button" class="su-door" data-sudoor>${uiIcon('task',20)}<span class="su-door-t">À faire<span class="su-s">${n?'les tâches de vos aides et protocoles':'notes et tâches de travail'}</span></span><span class="su-dn">${n||''}</span>${uiIcon('chev',16)}</button>`;}
 function renderHomeTab(cfg){const t=homeTab();
   rescueFooter();   // A606 : le pied vit dans la colonne — le mettre à l'abri AVANT d'écraser `main` (cf. rescueFooter)
