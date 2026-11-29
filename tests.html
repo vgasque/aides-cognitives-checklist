@@ -1160,6 +1160,16 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
      eq('A847 : mdMedOte — le média d’un élément de liste part', A.mdMedOte('- un\n  ![](img:x)\n- deux','img','x').v, '- un\n- deux');
      eq('A847 : mdMedOte — hors des lignes gardées : la case d’un autre tableau', A.mdMedOte('| a<br>![](img:x) | b |\n|---|---|\n| c | ![](img:x)<br>d |','img','x',[0,1]).v, '| a<br>![](img:x) | b |\n|---|---|\n| c | d |');
      eq('A847 : mdMedOte — jamais dans un bloc de code', A.mdMedOte('```\n![](img:x)\n```','img','x').ok, false);
+     // A848 — sortir des médias d'un tableau
+     const S='| Fémorale | Poplitée |\n|---|---|\n| Normal<br>![Écho](img:a) | Thrombose<br>![](img:b)<br>![](vid:c) |';
+     const o=A.mdTblCellOte(S,1,1,0)||{};
+     ok('A848 : mdTblCellOte — le média visé quitte sa case, les autres restent', /\| Thrombose<br>!\[\]\(vid:c\) \|/.test(o.v||'')&&o.ref==='![](img:b)'&&o.id==='b', JSON.stringify(o));
+     eq('A848 : mdTblCellOte — rang hors de la case : rien', A.mdTblCellOte(S,1,0,3), null);
+     const T2=A.mdTblSortir(S)||{};
+     ok('A848 : mdTblSortir — tous les médias en blocs sous le tableau, dans l’ordre de lecture ; le texte reste', T2.n===3&&/\| Normal +\| Thrombose +\|\n\n!\[Écho\]\(img:a\)\n\n!\[\]\(img:b\)\n\n!\[\]\(vid:c\)$/.test(T2.v||''), JSON.stringify(T2));
+     eq('A848 : mdTblSortir — une grille d’images sans texte redevient des images', (A.mdTblSortir('| ![](img:a) | ![](img:b) |\n|---|---|\n| ![](img:c) |  |')||{}).v, '![](img:a)\n\n![](img:b)\n\n![](img:c)');
+     ok('A848 : mdTblSortir — une ligne de données vidée disparaît', !/\|\s+\|\s+\|\n\n/.test((A.mdTblSortir('| A | B |\n|---|---|\n| x | y |\n| ![](img:z) |  |')||{}).v||'x')&&/\| x +\| y +\|\n\n!\[\]\(img:z\)$/.test((A.mdTblSortir('| A | B |\n|---|---|\n| x | y |\n| ![](img:z) |  |')||{}).v||''));
+     eq('A848 : mdTblSortir — rien à sortir : null', A.mdTblSortir('| a |\n|---|\n| b |'), null);
    }
    ok('A786 : la colonne d’en-tête collée est activée par défaut', A.tblColLibre()===false);}
 

@@ -9067,6 +9067,7 @@ const prep=async page=>{await page.goto(`http://localhost:${port}/index.html`);a
  t('A772-A776 · 1C · le choix : depuis l’appareil, ou une image du protocole',mo==='+,i_a,i_b',mo);
  await page.click('.popmenu [data-pickopt="i_b"]');await calme(page,250);
  await page.click('#mdToolModal .mdg-c[data-r="0"][data-c="0"] [data-mdgrm="0"]');await calme(page,200);
+ await page.click('.popmenu [data-pickopt="rm"]');await calme(page,200);   // A848 : le ✕ propose « Sortir » ou « Retirer »
  await page.click('#mdToolModal #mdToolFoot [data-mdtw="ok"]');await calme(page,400);
  const g2=await page.evaluate(()=>state.pdraft.body);
  t('A772-A776 · 1C · A847 · écrit : vignette retirée de la 1ʳᵉ case ; l’image prise dans une autre case CHANGE de case (ligne 2)',/\| Fémoral +\| Normal +\|\n\|[-| ]+\|\n\| !\[\]\(img:i_b\) +\|/.test(g2)&&(g2.match(/img:i_b/g)||[]).length===1,g2.slice(g2.indexOf('## Écho'),g2.indexOf('## Écho')+200));
@@ -9750,7 +9751,7 @@ await page.tap('#mdToolModal .ai-top [data-mdtw="x"]');await calme(page,400);
 await page.evaluate(async()=>{document.querySelectorAll('#mdDoc table')[1].closest('.mdb').querySelector('.md-tw').click();await __acCalme(500);});
 await page.tap('#mdToolModal .mdg-thumb [data-mdtw="plus"]');await calme(page,400);
 const f=await page.evaluate(()=>({n:document.querySelectorAll('.popmenu [data-pickopt]').length,filtre:!!document.querySelector('.popmenu .catmenu-filter'),cell:!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('input,textarea'))}));
-t('A793 · téléphone · « ⋯ » d’une grille d’images (9 rangées) : pas de champ « Filtrer », rien qui ouvre le clavier',f.n===9&&!f.filtre&&!f.cell,JSON.stringify(f));
+t('A793 · A848 · téléphone · « ⋯ » d’une grille d’images (10 rangées, « Sortir les médias » compris) : pas de champ « Filtrer », rien qui ouvre le clavier',f.n===10&&!f.filtre&&!f.cell,JSON.stringify(f));
 await ctx.close();
 });
 
@@ -13977,6 +13978,89 @@ await sec('Éditeur · A847 mettre une image du texte dans un tableau : ＋ Imag
       tb==='Tableau sous « Écho veineuse »|Tableau sous « Doses »'&&ti==='Choisir la case'&&(!tel||st==='Dans la case Ligne 1, Tibiale')
       &&/\| Écho fémorale<br>!\[Écho fémorale\]\(img:iA\) \|\n\| !\[\]\(img:iB\) +\|/.test(b4)&&!/^!\[/m.test(b4),JSON.stringify([tb,ti,st,b4]));
     await page.close();}
+});
+
+/* ══ A848 — SORTIR UNE IMAGE D'UN TABLEAU ══════════════════════════════════════════════════════════════════════════
+   Le ✕ d'une vignette de la grille propose « Sortir sous le tableau » ou « Retirer de la case » ; le menu ⠿ du tableau
+   (au téléphone : « ⋯ » de la grille) sort tous ses médias ; au bureau, une vignette se glisse hors du tableau (entre deux
+   blocs, ou dans une case d'un autre tableau). Une écriture, un ↶ ; la légende suit. */
+await sec('Éditeur · A848 sortir une image d’un tableau : ✕ de la vignette, tout sortir, glisser', async () => {
+  const corps='## Technique\n\nSonde linéaire.\n\n## Écho veineuse\n\n| Fémorale | Poplitée |\n|---|---|\n| Normal<br>![](img:iA) | Thrombose<br>![](img:iB) |\n\n## Doses\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\nFin.';
+  const ouvrir=async page=>page.evaluate(async c=>{try{localStorage.removeItem('ac-mdlive');}catch(e){}const cv=document.createElement('canvas');cv.width=40;cv.height=30;cv.getContext('2d').fillRect(0,0,40,30);const d=cv.toDataURL('image/png');
+    const id='p848'+Math.random().toString(36).slice(2,6);protocols.push(migrateProtocol({id,title:'Témoin A848',body:c,images:['iA','iB'].map((x,i)=>({id:x,data:d,w:40,h:30,caption:['Écho fémorale',''][i]}))}));await openProtocolEdit(id);await __acCalme(500);},corps);
+  const B=page=>page.evaluate(()=>state.pdraft.body);
+  const grille=async page=>page.evaluate(async()=>{document.querySelector('#mdDoc table').closest('.mdb').click();await __acCalme(400);});
+  for(const tel of [false,true]){
+    const page=await br.newPage(tel?{viewport:{width:390,height:844},hasTouch:true,isMobile:true}:{viewport:{width:1280,height:900}});
+    page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    const L=tel?'téléphone':'bureau';
+    // ✕ de la vignette : le choix ; « Sortir sous le tableau » à « Mettre à jour » ; un seul ↶
+    await ouvrir(page);await grille(page);
+    await page.evaluate(()=>document.querySelector('#mdToolModal .mdg-c[data-r="1"][data-c="0"] [data-mdgrm="0"]').click());await calme(page,300);
+    const m=await page.evaluate(()=>[...document.querySelectorAll('.popmenu [data-pickopt]')].map(x=>x.dataset.pickopt).join(',')+'|'+((document.querySelector('.popmenu .mm-title')||{}).textContent||'')+'|'+!!document.querySelector('.popmenu.sheet'));
+    await page.click('.popmenu [data-pickopt="out"]');await calme(page,250);
+    await page.evaluate(()=>document.querySelector('#mdToolModal [data-mdtw="ok"]').click());await calme(page,500);
+    const b1=await B(page);
+    t('A848 · '+L+' · ✕ d’une vignette : « Sortir sous le tableau » puis « Retirer de la case »'+(tel?' (feuille du bas)':'')+' ; sortie, l’image redevient un bloc sous le tableau, avec sa légende',
+      m==='out,rm|Image · Ligne 1, Fémorale|'+tel&&/\| Normal +\| Thrombose<br>!\[\]\(img:iB\) \|\n\n!\[Écho fémorale\]\(img:iA\)\n\n## Doses/.test(b1),JSON.stringify([m,b1]));
+    await page.evaluate(async()=>{document.getElementById('hdrUndo').click();await __acCalme(400);});
+    t('A848 · '+L+' · un seul ↶ rend le tableau d’avant',(await B(page))===corps,await B(page));
+    if(tel){
+      // ⋯ de la grille : tout sortir (la poignée ⠿ n'existe pas au téléphone)
+      await ouvrir(page);await grille(page);
+      await page.evaluate(()=>document.querySelector('#mdToolModal [data-mdtw="plus"]').click());await calme(page,300);
+      const o=await page.evaluate(()=>[...document.querySelectorAll('.popmenu [data-pickopt]')].some(x=>x.dataset.pickopt==='sortir'));
+      await page.click('.popmenu [data-pickopt="sortir"]');await calme(page,300);
+      await page.evaluate(()=>document.querySelector('#mdToolModal [data-mdtw="ok"]').click());await calme(page,500);const b2=await B(page);
+      t('A848 · téléphone · « ⋯ » de la grille : « Sortir les 2 médias sous le tableau », à « OK »',o&&/\| Normal +\| Thrombose \|\n\n!\[Écho fémorale\]\(img:iA\)\n\n!\[\]\(img:iB\)\n\n## Doses/.test(b2),b2);
+    } else {
+      // ⠿ du tableau : « Sortir les 2 images du tableau »
+      await ouvrir(page);
+      const g=await page.evaluate(async()=>{const b=document.querySelector('#mdDoc table').closest('.mdb');b.querySelector('[data-mdbgrab]').click();await __acCalme(300);
+        return [...document.querySelectorAll('.popmenu [data-pickopt="tout"] .mm-lb')].map(x=>x.textContent).join('');});
+      await page.click('.popmenu [data-pickopt="tout"]');await calme(page,400);const b2=await B(page);
+      t('A848 · ⠿ du tableau : « Sortir les 2 images du tableau » — en blocs, dans l’ordre de lecture, le texte des cases reste',g==='Sortir les 2 images du tableau'&&/\| Normal +\| Thrombose \|\n\n!\[Écho fémorale\]\(img:iA\)\n\n!\[\]\(img:iB\)\n\n## Doses/.test(b2),JSON.stringify([g,b2]));
+      // glisser une vignette : entre deux blocs, puis dans une case d'un autre tableau
+      await ouvrir(page);
+      const r3=await page.evaluate(async()=>{const f=document.querySelector('#mdDoc table td figure');const dt=new DataTransfer();(f.querySelector('img')||f).dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));await __acCalme(250);
+        const o={h:(document.querySelector('.ed-grab .eg-l')||{}).textContent};
+        const d=document.querySelector('#mdDoc [data-mdbdrop="2"]');d.dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:dt}));d.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));await __acCalme(300);
+        o.body=state.pdraft.body;return o;});
+      t('A848 · glisser une vignette sur « Poser ici » : elle quitte sa case et devient un bloc, nommée par sa légende',/Déplacement : « Écho fémorale » du tableau/.test(r3.h||'')&&/Sonde linéaire\.\n\n!\[Écho fémorale\]\(img:iA\)\n\n## Écho veineuse/.test(r3.body)&&/\| Normal +\| Thrombose<br>!\[\]\(img:iB\) \|/.test(r3.body),JSON.stringify(r3));
+      await ouvrir(page);
+      const r4=await page.evaluate(async()=>{const f=document.querySelectorAll('#mdDoc table td figure')[1];const dt=new DataTransfer();(f.querySelector('img')||f).dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));await __acCalme(250);
+        const td=[...document.querySelectorAll('#mdDoc .mdb:not(.grabbed) table')].pop().querySelector('tbody td:nth-child(2)');td.dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:dt}));await __acCalme(50);
+        const lbl=(document.querySelector('.ed-grab .eg-h')||{}).textContent;td.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));await __acCalme(300);return {lbl,body:state.pdraft.body};});
+      t('A848 · glisser une vignette sur une case d’un autre tableau : la case est nommée, l’image y change de tableau',r4.lbl==='→ Dans la case Ligne 1, b'&&/\| 1 +\| 2<br>!\[\]\(img:iB\) \|/.test(r4.body)&&/\| Normal<br>!\[\]\(img:iA\) \| Thrombose +\|/.test(r4.body),JSON.stringify(r4));
+    }
+    await page.close();}
+});
+
+/* ══ A849 — UN GLISSER NÉ DANS LA PAGE N'EST PAS UN DÉPÔT DE FICHIER ════════════════════════════════════════════════
+   Chromium joint l'image tirée comme un fichier : elle était admise en double. Une image seule tirée se déplace comme son
+   bloc ; un média d'une liste ne se glisse pas ; un dépôt pendant un glisser de la page n'ajoute aucune image. */
+await sec('Éditeur · A849 glisser une image de la page : la déplacer, jamais la recopier', async () => {
+  const page=await br.newPage({viewport:{width:1280,height:900}});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const r=await page.evaluate(async c=>{try{localStorage.removeItem('ac-mdlive');}catch(e){}const cv=document.createElement('canvas');cv.width=40;cv.height=30;cv.getContext('2d').fillRect(0,0,40,30);const d=cv.toDataURL('image/png');
+    protocols.push(migrateProtocol({id:'p849',title:'Témoin A849',body:c,images:['iA','iB'].map(x=>({id:x,data:d,w:40,h:30}))}));await openProtocolEdit('p849');await __acCalme(500);
+    const o={};const img=[...document.querySelectorAll('#mdDoc .mdb')].find(b=>!b.querySelector('li')&&b.querySelector('figure img')).querySelector('img');
+    const dt=new DataTransfer();dt.items.add(new File([new Uint8Array([137,80,78,71])],'image.png',{type:'image/png'}));
+    img.dispatchEvent(new DragEvent('dragstart',{bubbles:true,cancelable:true,dataTransfer:dt}));await __acCalme(250);
+    o.mode=!!document.querySelector('.ed-grab');
+    const tgt=document.querySelector('#mdDoc');tgt.dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:dt}));
+    tgt.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));await __acCalme(400);o.n1=state.pdraft.images.length;
+    const dz=[...document.querySelectorAll('#mdDoc [data-mdbdrop]')].pop();if(dz)dz.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));
+    img.dispatchEvent(new DragEvent('dragend',{bubbles:true}));await __acCalme(300);
+    o.body=state.pdraft.body;o.n2=state.pdraft.images.length;
+    const li=document.querySelector('#mdDoc li img');const ds=new DragEvent('dragstart',{bubbles:true,cancelable:true,dataTransfer:new DataTransfer()});li.dispatchEvent(ds);o.li=ds.defaultPrevented;
+    li.dispatchEvent(new DragEvent('dragend',{bubbles:true}));return o;},'## Technique\n\nSonde linéaire.\n\n![Écho](img:iA)\n\n- Un\n  ![](img:iB)\n- Deux\n\n## Fin\n\nTexte.');
+  t('A849 · une image seule tirée ouvre le « Déplacement » de son bloc ; un dépôt pendant ce glisser n’ajoute AUCUNE image',r.mode&&r.n1===2&&r.n2===2,JSON.stringify(r));
+  t('A849 · posée, elle a changé de place (une seule fois dans le texte)',/Texte\.\n\n!\[Écho\]\(img:iA\)$/.test(r.body)&&(r.body.match(/img:iA/g)||[]).length===1,r.body);
+  t('A849 · une image d’élément de liste ne se glisse pas (jamais de copie)',r.li,JSON.stringify(r));
+  await page.close();
 });
 
 const bilanSec=sec.bilan();
