@@ -3043,8 +3043,8 @@
   .su-fl{font-size:var(--t-meta);font-weight:700;color:var(--ink-2)}
   .su-chips{display:flex;flex-wrap:wrap;gap:6px}
   .su-sur{margin:0 0 12px}
-  #suiviEdModal textarea,#suiviEdModal select,#suiviEdModal input{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item)}
-  @media (pointer:coarse){#suiviEdModal textarea,#suiviEdModal select,#suiviEdModal input{font-size:16px}}
+  #suiviEdModal textarea,#suiviEdModal select,#suiviEdModal input,#veilleElModal input{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item)}
+  @media (pointer:coarse){#suiviEdModal textarea,#suiviEdModal select,#suiviEdModal input,#veilleElModal input{font-size:16px}}
   #suiviEdModal textarea{resize:vertical;line-height:1.45}
   .su-bar{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 16px}
   .su-gh{margin:16px 4px 6px;font-size:var(--t-body);font-weight:700;color:var(--ink-2)}.su-gh.p1{font-weight:800;color:var(--ink)}
@@ -3066,6 +3066,31 @@
   .su-fold[open]>summary .su-aff::after{content:'Masquer'}
   .su-foot{display:flex;margin:16px 4px 0}
   .su-foot .linkbtn{margin-left:0;min-height:32px}
+  /* A846 — LA VEILLE. Elle reprend le dessin de « À faire » (groupes, cartes, replis) ; ne sont à elle que : la ligne
+     d'état (`.vl-st`, ambre seulement en pause ou en panne — le registre de l'échéance, règle 8), la rangée d'une
+     parution (`.vl-row` : un titre qui est un LIEN vers PubMed, ses gestes dessous), « ↑ » qui met en avant (`.vl-up`,
+     neutre : une importance n'est pas un danger), et la rangée d'un élément dans les réglages (`.vl-el`). */
+  .vl-st{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin:0 0 12px;padding:8px 12px;border-radius:var(--r-2);background:var(--work);font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
+  .vl-st.warn{background:var(--warn-soft);color:var(--ink)}
+  .vl-st.warn b{color:var(--warn)}
+  .vl-st .linkbtn{flex:none;min-height:32px;white-space:nowrap}
+  .vl-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+  .su-card .vl-row:first-child{border-top:0}
+  .vl-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .vl-t{font-size:var(--t-item);font-weight:700;line-height:1.3;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+  .vl-t:hover{text-decoration:underline}
+  .vl-t:focus-visible,.vl-a:focus-visible,.vl-up:focus-visible,.vl-el:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:var(--r-2)}
+  .vl-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
+  .vl-acts .linkbtn{margin-left:4px;min-height:32px}
+  .vl-up{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0;padding:0;border:1px solid var(--line-strong);border-radius:50%;background:none;color:var(--ink-2);font-size:var(--t-item);font-weight:700;cursor:pointer}
+  .vl-up.on{border-color:var(--ink);background:var(--ink);color:var(--work)}
+  .vl-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 4px 0}
+  .vl-a{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;padding:0 4px;font-size:var(--t-body);font-weight:700;color:var(--act)}
+  .vl-el{display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;margin:0;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .su-card .vl-el:first-child{border-top:0}
+  .vl-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 6px}
+  .vl-line>.su-s{flex:1;min-width:0}
+  .vl-line .linkbtn{margin-left:0;min-height:32px}
   .su-conv{margin:24px 0 8px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:var(--r-3)}
   .su-conv-r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-weight:600}
   .su-door{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0 0 16px;padding:8px 16px;border:0;border-radius:var(--r-3);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item);font-weight:700;text-align:left;cursor:pointer}

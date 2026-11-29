@@ -11789,6 +11789,58 @@ await sec('A845 · « À faire » se range par urgence : le retard et l’échu 
   await page.close();
 });
 
+await sec('A846 · la veille sans IA : ce qui est paru depuis la validation, par importance ; lu, à confronter, écarter', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  // PubMed SIMULÉ (formats de la documentation E-utilities) : la porte de commit ne dépend jamais du réseau.
+  const appels=[],cors={'access-control-allow-origin':'*'};
+  await page.route('https://eutils.ncbi.nlm.nih.gov/**',route=>{const u=decodeURIComponent(route.request().url());appels.push(u);
+    if(/esearch\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{count:'3',idlist:['401','402','403']}})});
+    if(/esummary\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({result:{uids:['401','402','403'],
+      401:{uid:'401',title:'Guidelines <i>2025</i> &amp; advanced life support',source:'Resuscitation',sortpubdate:'2025/10/01 00:00',pubtype:['Journal Article','Practice Guideline']},
+      402:{uid:'402',title:'A randomized trial',source:'Circulation',sortpubdate:'2025/06/01 00:00',pubtype:['Randomized Controlled Trial']},
+      403:{uid:'403',title:'A case',source:'Resuscitation',sortpubdate:'2025/05/01 00:00',pubtype:['Case Reports']}}})});
+    return route.fulfill({status:404,headers:cors,body:'nf'});});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const r=await page.evaluate(async()=>{const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],o={},f=fiches[0];
+    f.status='validated';f.validatedAt='2024-03';veille.els[f.id]={m:'man',t:['heart arrest']};veilleSave();
+    await veilleRun(true);
+    o.n=veilleN();
+    veilleOpenView();await __acCalme(400);
+    const V='#veilleView ';
+    o.titres=qa(V+'.su-gh').map(x=>x.textContent.trim()).join('|');
+    const l=q(V+'.vl-t');o.titre=l.textContent;o.lien=l.getAttribute('href');o.rel=l.getAttribute('rel');
+    o.essaiReplie=(()=>{const d=q(V+'details.su-fold');return !!d&&!d.open&&/Essais · 1/.test(d.textContent);})();
+    // Aucun bouton sur deux lignes, aucune cible sous 32 px.
+    const lignes=el=>{const tops=new Set(),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);for(const b of rg.getClientRects())if(b.width>1)tops.add(Math.round(b.top/4));}return tops.size;};   // le TEXTE seul : l'icône d'un bouton a sa propre boîte
+    const bs=qa(V+'.vl-acts .btn,'+V+'.vl-acts .linkbtn,'+V+'.mdb-chip,'+V+'.vl-up,'+V+'.vl-st .linkbtn');
+    o.uneLigne=bs.every(b=>lignes(b)<=1);o.cibles=bs.every(b=>{const x=b.getBoundingClientRect();return x.height>=31.5&&x.width>=31.5;});
+    o.large=document.documentElement.scrollWidth<=document.documentElement.clientWidth;
+    q(V+'[data-vllu="pm:401"]').click();await __acCalme(200);o.lu=veille.st['pm:401'].s==='lu'&&veilleN()===1;
+    q(V+'[data-vltab="lues"]').click();await __acCalme(200);o.lues=/Guidelines 2025/.test(q(V).textContent)&&!!q(V+'[data-vlre="pm:401"]');
+    q(V+'[data-vlre="pm:401"]').click();await __acCalme(200);o.remis=!veille.st['pm:401']&&veilleN()===2;
+    q(V+'[data-vltab="ecart"]').click();await __acCalme(200);o.office=/A case/.test(q(V).textContent)&&/Écartée d’office/.test(q(V).textContent);
+    q(V+'[data-vltab="lire"]').click();await __acCalme(200);
+    q(V+'[data-vlstar="pm:401"]').click();await __acCalme(200);o.avant=veille.st['pm:401'].star===true&&q(V+'[data-vlstar="pm:401"]').getAttribute('aria-pressed')==='true';
+    q(V+'[data-vlcf="pm:401"]').click();await __acCalme(300);
+    const tk=suivi.find(x=>x.id==='vw401x'+f.id);o.tache=!!tk&&tk.t.type==='confronter'&&/PMID 401/.test(tk.t.refTxt)&&/Guidelines 2025/.test(tk.body)&&veille.st['pm:401'].s==='cf';
+    q(V+'[data-vlset]').click();await __acCalme(300);
+    o.reglages=qa('#veilleSetBody [data-vlsoc]').length===10&&/par lien/.test(q('#veilleSetBody').textContent)&&!!q('#veilleSetBody [data-vlel="'+f.id+'"]');
+    q('#veilleSetBody [data-vlpause="inf"]').click();await __acCalme(300);
+    o.pause=veilleN()===0&&/En pause/.test(q(V+'.vl-st').textContent);
+    q('#veilleSetBody [data-vlpause=""]').click();await __acCalme(300);o.reprise=!veillePaused();
+    return o;});
+  const rech=appels.find(u=>/esearch/.test(u))||'';
+  t('A846 · la recherche part vers PubMed avec les termes de l’élément, depuis sa date de validation, bornée aux revues suivies',/"heart arrest"\[MeSH Terms\]/.test(rech)&&/mindate=2024\/03\/01/.test(rech)&&/"Resuscitation"\[ta\]/.test(rech)&&appels.length===2,JSON.stringify({rech,n:appels.length}));
+  t('A846 · les parutions sont groupées par importance (recommandations ouvertes, essais repliés) ; un cas clinique est écarté d’office',r.titres==='Recommandations · 1|Essais · 1'&&r.essaiReplie&&r.n===2&&r.office,JSON.stringify(r));
+  t('A846 · un titre reçu est du texte (balises et entités retirées) ; le lien est reconstruit depuis le numéro d’article',r.titre==='Guidelines 2025 & advanced life support'&&r.lien==='https://pubmed.ncbi.nlm.nih.gov/401/'&&/noopener/.test(r.rel),JSON.stringify(r));
+  t('A846 · « Lu » retire la parution de « À lire », « Lues » la garde, « Remettre » défait',r.lu&&r.lues&&r.remis,JSON.stringify(r));
+  t('A846 · « ↑ » met en avant ; « À confronter » crée la tâche du suivi (identifiant déterministe, référence, titre)',r.avant&&r.tache,JSON.stringify(r));
+  t('A846 · réglages : dix sociétés, celles sans revue « par lien », la pause arrête tout et se lève',r.reglages&&r.pause&&r.reprise,JSON.stringify(r));
+  t('A846 · à 390 px : aucun bouton sur deux lignes, cibles à 32 px au moins, pas de défilement horizontal',r.uneLigne&&r.cibles&&r.large,JSON.stringify(r));
+  await page.close();
+});
+
 await sec('A626 · tout choix d’une aide ou d’un protocole a son champ de recherche, dès le premier élément', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
@@ -13543,11 +13595,11 @@ await page.keyboard.press(process.platform==='darwin'?'Meta+z':'Control+z');awai
 t('A829 · paragraphe coupé au curseur : « Sec » reste, « ond paragraphe. » s’ouvre dessous, curseur en tête ; ⌘Z rend « Second paragraphe. » d’un coup',
   b2.includes('Sec\n\nond paragraphe.')&&e2.v==='ond paragraphe.'&&e2.c===0&&b2u.includes('Second paragraphe.')&&!b2u.includes('Sec\n\nond'),JSON.stringify({e2,b2u}));
 // Maj+Entrée : à la ligne, même paragraphe ; « ↵ À la ligne » : pareil
-await ouvre('Premier',-1);const nb=await page.evaluate(()=>document.querySelectorAll('#mdDoc .mdb').length);await page.keyboard.press('Shift+Enter');await page.keyboard.type('maj');await calme(page,200);
+await ouvre('Premier',-1);const nb=await page.evaluate(()=>document.querySelectorAll('#mdDoc .mdb').length);await page.keyboard.press('Shift+Enter');await page.keyboard.type('ma');await page.keyboard.down('j');await calme(page,200);   // A846 (rectificatif) : mesuré TOUCHE ENCORE ENFONCÉE — la frappe d'un bloc ne doit pas éteindre « ↵ »
 const tb=await page.evaluate(()=>{const b=document.querySelector('.md-toolbar'),x=b.querySelector('[data-mdtool="br"]');return {para:b.classList.contains('in-para'),vis:!!x&&x.getBoundingClientRect().width>0,aria:x&&x.getAttribute('aria-label'),title:x&&x.title};});
-if(tb.vis)await page.click('[data-mdtool="br"]');await page.keyboard.type('bouton');await calme(page,200);const b3=await B();
+await page.keyboard.up('j');if(tb.vis)await page.click('[data-mdtool="br"]');await page.keyboard.type('bouton');await calme(page,200);const b3=await B();
 const nb2=await page.evaluate(()=>document.querySelectorAll('#mdDoc .mdb').length);await page.keyboard.press('Escape');await calme(page,200);
-t('A829 · Maj+Entrée et « ↵ À la ligne » vont à la ligne DANS le paragraphe (aucun bloc de plus) ; le bouton n’est montré que dans un paragraphe, nommé',
+t('A829 · Maj+Entrée et « ↵ À la ligne » vont à la ligne DANS le paragraphe (aucun bloc de plus) ; le bouton n’est montré que dans un paragraphe, nommé — et le reste touche enfoncée',
   b3.includes('Premier paragraphe.\nmaj\nbouton')&&nb===nb2&&tb.para&&tb.vis&&/même paragraphe/.test(tb.aria||'')&&/Maj\+Entrée/.test(tb.title||''),JSON.stringify({b3,nb,nb2,tb}));
 // Titre : Entrée valide, un paragraphe vide dessous ; quitté vide, le texte ne change pas
 const b4a=await B();await ouvre('Titre',-1);await page.keyboard.press('Enter');await calme(page,200);const e4=await etat();await page.keyboard.press('Escape');await calme(page,200);const b4=await B();

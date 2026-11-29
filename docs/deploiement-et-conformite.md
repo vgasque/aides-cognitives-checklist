@@ -523,6 +523,15 @@ posologiques que l'auteur a liés à ses étapes et leur accole un mot qui vient
 inchangée : support de contenu, communication d'un état. Ligne à ne pas franchir : un rappel que le
 logiciel déclencherait de lui-même (« causes non revues depuis n minutes ») serait une inférence.
 
+#### Le cas de la veille bibliographique (v5.167.0)
+La veille liste des **références** parues depuis la validation d'une aide : titre, revue, date, type de publication,
+tels que PubMed les donne. C'est une **recherche simple** au sens du MDCG 2019-11, sur le contenu de l'auteur et non
+sur un patient. Le logiciel ne lit pas les articles, ne dit pas ce qu'ils changent, ne modifie aucune aide et ne
+conseille aucune conduite : il range par type de publication et laisse l'auteur lire, classer ou créer une tâche.
+Qualification inchangée. Lignes à ne pas franchir sans réévaluation : un texte **rédigé par le logiciel ou par une IA**
+sur ce qu'une parution change (prévu au lot « lecture par l'IA » de la cible A844 : à évaluer AVANT ce lot), et toute
+mise à jour d'une aide que l'auteur n'aurait pas écrite lui-même.
+
 ### Bonnes pratiques à conserver pour rester dans ce cadre
 - Ne jamais introduire de saisie de données patient.
 - Garder les minuteurs/compteurs génériques (non liés à un patient).
@@ -782,6 +791,32 @@ redemande le téléphone du titulaire.
 jusqu'à l'heure de fin (≤ 28 h, prolongeable d'heure en heure depuis le téléphone dans cette
 limite), puis conservée 7 jours (droit de dépôt des sessions), puis purgée 30 min après. Purge
 auto-exécutoire en tête de chaque appel, comme le partage de session.
+
+### 3.4 Veille bibliographique (v5.167) — ce qui sort de l'appareil
+
+La veille interroge **PubMed** (National Library of Medicine, NIH, États-Unis) depuis l'appareil, pour les aides et
+les protocoles validés que l'utilisateur peut modifier.
+
+**Ce qui part.** Pour chaque élément suivi : les **termes de recherche** (ceux que l'auteur a écrits, ou ceux tirés
+des articles cités dans les sources), l'abréviation des revues suivies, la date de validation de l'élément, et le nom
+de l'outil (« aides-cognitives »). Le fournisseur voit aussi l'**adresse IP** de l'appareil, comme tout site consulté.
+Pour le réglage automatique : les **numéros d'article (PMID)** écrits dans les sources.
+
+**Ce qui ne part jamais.** Le contenu d'une aide ou d'un protocole, son titre, le nom de l'utilisateur, son compte,
+ses notes. Aucun identifiant de compte ni cookie n'accompagne la requête (`credentials: omit`, sans référent).
+
+**Ce qui est gardé, et où.** Sur l'appareil seulement (`ac-veille`, par espace) : les réglages de veille, le titre, la
+revue, la date et le type des parutions trouvées, et l'état de lecture (lue, à confronter, écartée, mise en avant).
+Rien de cela n'est synchronisé à ce stade ; « Se déconnecter et effacer » l'efface avec le reste. Une parution « à
+confronter » devient une tâche du suivi (§ 3) : elle suit alors les règles du suivi.
+
+**Cadence et arrêt.** Au plus une recherche par semaine et par élément, jamais pendant une session, jamais sur un
+poste partagé. La veille se met en pause ou se coupe par élément (Veille › Réglages de veille).
+
+**Base légale et information.** Intérêt légitime de l'utilisateur à tenir sa documentation à jour ; l'écran de veille
+le rappelle (« La recherche envoie à PubMed les termes de veille et l'adresse IP de cet appareil »). Un établissement
+qui interdit toute requête sortante hors de son hébergeur retire PubMed de la CSP : la veille affiche alors « PubMed
+n'a pas répondu » et rien ne part.
 
 
 ## 4. Modèle — conditions d'utilisation

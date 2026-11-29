@@ -773,6 +773,21 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('suiviMerge : rien de plus récent → inchangé', A.suiviMerge([{id:'a',at:500}],[{id:'a',at:100}]).changed, false);}
   eq('suiviTaskLabel : « À confronter à » + reco tapée + précision', A.suiviTaskLabel({k:'task',body:'transfusion',t:{type:'confronter',ref:'',refTxt:'RFE SFAR 2025'}}), 'À confronter à RFE SFAR 2025 — transfusion');
   eq('suiviTaskLabel : « Autre » prend la précision après deux-points', A.suiviTaskLabel({k:'task',body:'schéma du circuit',t:{type:'autre',ref:'',refTxt:''}}), 'Autre : schéma du circuit');
+
+  group('A846 — veille bibliographique');
+  eq('veilleTier : la recommandation gagne sur le reste', A.veilleTier(['Journal Article','Practice Guideline']), 'reco');
+  eq('veilleTier : méta-analyse, essai, cas clinique, étude, rien', [A.veilleTier(['Meta-Analysis']),A.veilleTier(['Randomized Controlled Trial']),A.veilleTier(['Case Reports']),A.veilleTier(['Journal Article']),A.veilleTier(null)].join('|'), 'meta|essai|reste|etude|etude');
+  eq('veillePmids : PMID écrit ou adresse PubMed, sans doublon', A.veillePmids({sources:['ERC 2021. PMID: 33773825','https://pubmed.ncbi.nlm.nih.gov/33773825/ et PMID 12345678','sans numéro']}).join(','), '33773825,12345678');
+  eq('veilleQuery : revues suivies — seules celles qui ont une revue dans PubMed', A.veilleQuery(['heart arrest'],'soc',['erc','sfmu']), '("heart arrest"[MeSH Terms] OR "heart arrest"[Title/Abstract]) AND ("Resuscitation"[ta])');
+  eq('veilleQuery : toutes les revues — bornée aux types qui comptent, sans revue', /Practice Guideline\[pt\]/.test(A.veilleQuery(['sepsis'],'all',['erc']))&&!/\[ta\]/.test(A.veilleQuery(['sepsis'],'all',['erc'])), true);
+  eq('veilleQuery : aucune revue cochée — la même borne', /Meta-Analysis\[pt\]/.test(A.veilleQuery(['sepsis'],'soc',['sfmu','has'])), true);
+  eq('veilleSince : depuis le mois de validation', A.veilleSince({validatedAt:'2024-03'}), '2024/03/01');
+  {const V=A.sanitizeVeille(JSON.parse('{"scope":"x","socs":["erc","erc","pirate"],"pause":"demain","els":{"a1":{"m":"man","t":["heart \\"arrest\\"[ta] OR"," "]},"__proto__":{"m":"off"},"a2":{"m":"off"},"a3":{"m":"man","t":[]}},"st":{"pm:12":{"s":"lu","at":5},"pm:x":{"s":"lu"},"pm:13":{"s":"pirate","star":true},"pm:14":{"s":""}},"pub":{"pm:12":{"t":"T","j":"J","d":"2025-10","ty":"reco"},"pm:13":{"t":"U","d":"hier","ty":"zzz"}},"ca":{"a1":{"at":9,"k":"q","ids":["pm:12","pm:99","x"],"a":["Sepsis"]}}}'));
+    eq('sanitizeVeille : portée et pause fermées, sociétés du catalogue sans doublon', [V.scope,V.pause,V.socs.join(',')].join('|'), 'soc||erc');
+    eq('sanitizeVeille : un terme ne peut ni fermer ni ouvrir une clause de recherche', V.els.a1.t.join('|'), 'heart arrest ta OR');
+    eq('sanitizeVeille : « pas de veille » gardé, réglage vide retiré, clé piégée refusée', [V.els.a2.m,Object.keys(V.els).sort().join(',')].join('|'), 'off|a1,a2');
+    eq('sanitizeVeille : états fermés ; une marque seule est gardée ; un état vide part', [V.st['pm:12'].s,'pm:x' in V.st,V.st['pm:13'].s+'/'+V.st['pm:13'].star,'pm:14' in V.st].join('|'), 'lu|false|/true|false');
+    eq('sanitizeVeille : date et niveau fermés ; le cache ne cite que des parutions connues', [V.pub['pm:13'].d,V.pub['pm:13'].ty,V.ca.a1.ids.join(',')].join('|'), '|etude|pm:12');}
   group('mini-Markdown — mdInline() : XSS et balisage');
   ok('esc() d\'abord : balise HTML neutralisée', A.mdInline('<img onerror=alert(1)>').indexOf('<img')<0);
   eq('gras', A.mdInline('a **b** c'), 'a <b>b</b> c');

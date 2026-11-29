@@ -1,5 +1,25 @@
 # Journal des modifications
 
+## [5.167.0] — 2026-11-29
+La veille : ce qui est paru depuis la validation de vos aides et protocoles (A846). Aucune mise à jour du serveur.
+- **Une page « Veille »** (porte dans « À faire » et dans l'onglet Moi, rangée de la colonne au bureau) liste les
+  parutions de PubMed depuis la date de validation de chaque élément, rangées par importance : recommandations,
+  méta-analyses et revues, essais, autres études. Les cas cliniques et les lettres sont écartés d'office.
+- **Trois gestes par parution** : « Lu », « À confronter » (crée une tâche dans le suivi de l'aide), « Écarter ».
+  « ↑ » la met en avant. Rien n'est supprimé : « Lues » et « Écartées » se consultent, « Remettre » défait.
+- **Le réglage se fait par élément** : automatique quand ses sources portent un numéro d'article (PMID), à la main
+  avec vos termes, ou « Pas de veille ». Une ligne « Veille » le rappelle dans le suivi de l'élément.
+- **Dix sociétés au départ** : SFMU, SFAR, SRLF, SFC, HAS, ERC, ESC, AHA, EUSEM, ESICM. La SFMU et la HAS, absentes de
+  PubMed, se suivent par un lien vers leur site.
+- **La veille se met en pause** (une semaine, ou jusqu'à nouvel ordre) dans « Réglages de veille ».
+- La recherche envoie à PubMed les termes de veille et l'adresse IP de l'appareil, jamais le contenu d'une aide
+  (registre § 3.4). Elle ne tourne ni en session, ni sur un poste partagé. Réglages et états de lecture restent sur
+  l'appareil pour l'instant.
+- Corrigé au passage, dans l'éditeur de protocole : « ↵ À la ligne » ne s'éteint plus pendant la frappe (il
+  disparaissait à chaque caractère jusqu'au relâchement, et restait éteint touche maintenue).
+- À essayer sur appareil : PubMed n'a pas pu être joint depuis l'environnement de développement. S'il refuse l'appel
+  du navigateur, l'écran affiche « PubMed n'a pas répondu ».
+
 ## [5.166.0] — 2026-11-29
 « À faire » se range par urgence (A845), et la cible « veille, IA, apprendre » est écrite (A844). Aucune mise à jour du serveur.
 - **Ce qui a dépassé sa date passe en tête** : les tâches en retard et les validations échues sont réunies dans
@@ -239,8 +259,3 @@ jour du serveur.
 - **Protocole vide : une seule chose à faire** (A805). La carte montre « Écrire le contenu » en pleine largeur, avec en dessous ce qu'on peut écrire (titres, listes, tableaux, images). L'interrupteur « Mise en forme en direct » et la consigne « touchez un passage pour le modifier » n'apparaissent qu'au premier bloc : avant, ils n'avaient rien à régler ni à toucher.
 - **« Coller du Markdown… »** sous l'invitation ouvre directement le champ de texte brut, pour coller un long texte d'un coup. C'est le même mode que l'interrupteur coupé.
 - **Avec du contenu, la tête tient sur une ligne** : « Contenu rédigé facultatif » et l'interrupteur côte à côte, le Plan dessous au téléphone. L'interrupteur dit « Mise en forme » au téléphone ; les lecteurs d'écran entendent toujours le nom complet. La consigne « Touchez un passage pour le modifier » a sa propre petite ligne.
-
-## [5.152.0] — 2026-11-20
-Dans les menus, les définitions ne s'affichent plus en bandeau bleu (A804). Aucune mise à jour du serveur.
-- **Une définition devient une note grise** (A804). Dans « Choisir la catégorie » (« Une seule par aide, avec sa couleur… ») et « Ajouter à une collection » (« Vos collections sont à vous seul… »), la phrase reste à sa place, sous le titre, mais sans cadre ni fond bleu. Elle ne se confond plus avec le choix en cours, l'anneau de sélection ou le bouton « Terminé », qui sont bleus eux aussi. Au téléphone, les catégories montent d'une trentaine de pixels.
-- **Ce qui dit la conséquence d'un geste reste en bleu** : quand on range des éléments de deux bibliothèques à la fois, l'avertissement « 2 bibliothèques différentes… » garde son bandeau. C'est lui qu'il faut lire avant de choisir.
