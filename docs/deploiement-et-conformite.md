@@ -540,6 +540,17 @@ mise à jour d'une aide que l'auteur n'aurait pas écrite lui-même.
 
 ---
 
+#### Le cas de la révision (v5.168.0)
+
+« Apprendre » pose à l'utilisateur des exercices tirés du texte qu'il a lui-même rédigé et validé : une valeur masquée
+à retrouver, des étapes à remettre dans l'ordre, une question ouverte. Passé à la grille : l'application **cite** et
+**compare des chaînes de caractères** ; elle ne calcule rien, ne convertit aucune unité (un nombre juste dans une autre
+unité est montré tel quel, « à vous de juger »), n'invente aucune question et ne s'adresse à aucun patient. Elle ne
+tourne jamais pendant une session. Ce n'est pas non plus une évaluation : la question ouverte est jugée par
+l'utilisateur lui-même, aucun score ne quitte l'appareil, et l'écran ne présente jamais la révision comme un contrôle
+de compétence. La ligne à ne pas franchir : le jour où la révision **produirait** une dose (conversion, calcul au
+poids) ou **attesterait** d'un niveau auprès d'un tiers, la qualification serait à rouvrir.
+
 ## 3. Modèle — fiche de registre des activités de traitement (RGPD, art. 30)
 
 > Modèle à adapter puis à intégrer au registre de votre établissement. À faire valider par votre
@@ -818,6 +829,11 @@ le rappelle (« La recherche envoie à PubMed les termes de veille et l'adresse 
 qui interdit toute requête sortante hors de son hébergeur retire PubMed de la CSP : la veille affiche alors « PubMed
 n'a pas répondu » et rien ne part.
 
+### 3.5 Révision (v5.168)
+
+Les résultats de la révision (dernier résultat par exercice, trente dernières séances : identifiant de l'élément,
+date, nombre d'exercices réussis) sont enregistrés **sur l'appareil seulement** (`ac-appr`, par espace), effacés avec
+l'espace. Aucun n'est envoyé au serveur ni partagé avec une bibliothèque ; la révision n'émet aucune requête.
 
 ## 4. Modèle — conditions d'utilisation
 

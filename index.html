@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-WwB7S9enRTlmvBbEvptt/KofnuJEY1vHYvo0Xl/tOGk='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-VIXEhXa5jUebZWn84e52c/39hf3ZPHKSBTp9ApdkSRU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3492,6 +3492,35 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .vl-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 6px}
   .vl-line>.su-s{flex:1;min-width:0}
   .vl-line .linkbtn{margin-left:0;min-height:32px}
+  /* A847 — APPRENDRE. Les groupes, les cartes et la rangée d'un élément sont ceux de « À faire » et de la veille ; ne
+     sont à elle que : la question (`.ap-q`, au corps d'une étape), le blanc d'un texte à trous (`.ap-in`, dans la
+     ligne), la rangée d'une étape à ordonner (`.ap-st`, ses deux flèches à 36 px), la relecture (`.ap-rev`). Le vert
+     dit « comme dans le texte », l'ambre « là où l'on s'est trompé » (règle 8) — toujours avec ✓ ou △ et une phrase. */
+  .ap-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin:0 0 8px}
+  .ap-top .linkbtn{flex:none;margin-left:0;min-height:32px}
+  .ap-top .su-s{min-width:0;text-align:right;overflow-wrap:anywhere}
+  .ap-q{margin:8px 0 12px;font-size:var(--t-item);font-weight:600;line-height:1.7;color:var(--ink);overflow-wrap:anywhere}
+  .ap-in{width:7em;max-width:100%;min-height:32px;margin:2px 4px;padding:2px 8px;border:1px solid var(--line-strong);border-radius:var(--r-1);background:var(--work);color:var(--ink);font:inherit;font-weight:700}
+  .ap-ta{display:block;width:100%;min-height:88px;margin:0;padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item);line-height:1.4;resize:vertical}
+  .ap-ta[readonly]{color:var(--ink-2)}
+  @media (pointer:coarse){.ap-in,.ap-ta{font-size:16px}}
+  .ap-in:focus-visible,.ap-ta:focus-visible,.ap-mv:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .ap-val{white-space:nowrap}.ap-val.ok,.ap-ok{color:var(--ok);font-weight:700}.ap-val.ko{color:var(--warn)}
+  .ap-rev{margin:0 0 4px;padding:4px 14px;border-radius:var(--r-3);background:var(--work)}
+  .ap-l{display:flex;align-items:baseline;gap:8px;padding:6px 0;font-size:var(--t-body);font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+  .ap-l+.ap-l{border-top:1px solid var(--line)}
+  .ap-l>span:first-child{flex:none;width:16px;text-align:center}
+  .ap-l>span:last-child{flex:1;min-width:0}
+  .ap-ord{padding-top:0;padding-bottom:0}
+  .ap-st{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 0;border-top:1px solid var(--line)}
+  .ap-st:first-child{border-top:0}
+  .ap-n{flex:none;width:20px;font-size:var(--t-body);font-weight:800;color:var(--ink-2);text-align:center;font-variant-numeric:tabular-nums}
+  .ap-tx{flex:1;min-width:0;font-size:var(--t-item);font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+  .ap-st>.su-late,.ap-st>.ap-ok{flex:none;font-size:var(--t-meta);white-space:nowrap}
+  .ap-mv{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0;padding:0;border:1px solid var(--line-strong);border-radius:50%;background:none;color:var(--ink);font-size:var(--t-item);font-weight:700;cursor:pointer}
+  .ap-mv:disabled{opacity:.4;cursor:default}
+  .ap-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:16px 0 0}
+  .ap-juge{display:flex;flex-direction:column;gap:6px;margin:12px 0 0}
   .su-conv{margin:24px 0 8px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:var(--r-3)}
   .su-conv-r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-weight:600}
   .su-door{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0 0 16px;padding:8px 16px;border:0;border-radius:var(--r-3);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item);font-weight:700;text-align:left;cursor:pointer}
@@ -11248,6 +11277,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   <div class="ai-body" id="veilleElBody"></div>
   <div class="mdw-foot" id="veilleElFoot"></div>
 </div></div>
+<!-- A847 : la révision. Une fenêtre-page au téléphone, une page de la colonne au bureau (comme « À faire », A628). -->
+<div class="ai-modal page" id="apprModal" role="dialog" aria-modal="true" aria-labelledby="apprModalTitle"><div class="ai-card">
+  <div class="ai-top"><h3 id="apprModalTitle">Apprendre</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-body" id="apprView"></div>
+</div></div>
 <div class="ai-modal page" id="admModal" role="dialog" aria-modal="true" aria-labelledby="admModalTitle"><div class="ai-card">
   <div class="ai-top"><div class="adm-ttl"><button type="button" class="adm-back" id="admBack" hidden></button><h3 id="admModalTitle">Administration</h3></div><button class="ai-x" aria-label="Fermer">×</button></div>
   <div id="admBody" class="ai-body"></div>
@@ -11469,7 +11503,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='5.167.0';
+const APP_VERSION='5.168.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14253,6 +14287,146 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
   if((b=cl('[data-vlelx]'))){if(b.dataset.vlelx==='ok')veilleElSave();else{_vlEl=null;veilleElModal.classList.remove('on');}return;}});
 // Première recherche : quand l'app est au calme, puis à chaque retour du réseau. Rien si rien n'est réglé.
 setTimeout(()=>{veilleRun(false);},8000);window.addEventListener('online',()=>{veilleRun(false);});
+/* ===== APPRENDRE — LA RÉVISION SANS IA (A847 — lot 3 de la cible A844) =====
+   Des exercices tirés du TEXTE d'une aide ou d'un protocole, par le code seul : rien n'est inventé, rien ne part de
+   l'appareil, tout marche hors ligne. Trois formes, aucune ne souffle la réponse (un QCM la montre, et ses mauvaises
+   propositions affichent des valeurs fausses qu'on risque de retenir — il viendra en option avec l'IA, jamais sur une
+   dose) :
+   · TROU — une valeur chiffrée d'une étape est masquée ; on la tape ; l'app compare le nombre et l'unité À LA LETTRE,
+     sans rien convertir (« ne rien transformer », A844) ;
+   · ORDRE — les étapes d'un bloc, mélangées, à remettre dans l'ordre ;
+   · LIBRE — une question (un bloc, une étape et sa réponse attendue, une section) ; on répond, on compare au texte,
+     on se note soi-même. Aucune note n'est calculée ni partagée.
+   Les résultats restent sur l'appareil (`ac-appr`, par espace). Jamais pendant une session (règle 11). */
+const APPR_KEY='ac-appr';
+const APPR_UNITS='mg/kg/h|µg/kg/min|μg/kg/min|mg/kg|µg/kg|μg/kg|mL/kg|ml/kg|J/kg|UI/kg|mmol/L|mmol/l|g/L|g/l|L/min|l/min|mL/h|ml/h|mmHg|mmol|mcg|mg|µg|μg|mL|ml|UI|kPa|bpm|/min|min|mois|ans|kg|cm|mm|°C|g|L|J|G|h|H|s|%';
+/* Un nombre (ou une fourchette « 3 à 5 ») suivi d'une unité du jeu fermé. SANS lookbehind : sur un Safari ancien une
+   regex à lookbehind est une erreur de syntaxe, qui arrêterait le seul script de l'application — le caractère d'avant
+   est donc capturé et retranché. */
+const APPR_NUM_RX=new RegExp('(^|[^A-Za-zÀ-ÿ0-9.,/])(\\d+(?:[.,]\\d+)?(?:\\s?(?:à|-|–)\\s?\\d+(?:[.,]\\d+)?)?\\s?(?:'+APPR_UNITS+'))(?![A-Za-zÀ-ÿ0-9])','g');
+// Les valeurs chiffrées d'un texte, avec leur unité, telles qu'écrites (PURE, testée).
+function apprNums(s){const out=[];String(s||'').replace(APPR_NUM_RX,(m,pre,v,i)=>{out.push({v,at:i+pre.length});return m;});return out;}
+// Le texte troué : la PREMIÈRE valeur (deux au plus) remplacée par un blanc — null si le texte n'en porte aucune (PURE, testée).
+function apprTrou(s){s=String(s||'');const ns=apprNums(s).slice(0,2);if(!ns.length)return null;
+  const parts=[];let p=0;ns.forEach(n=>{parts.push(s.slice(p,n.at));p=n.at+n.v.length;});parts.push(s.slice(p));return {parts,vals:ns.map(n=>n.v)};}
+/* La comparaison (PURE, testée) : 'ok' si nombre ET unité sont ceux de l'aide (aux espaces, à la casse et à la virgule
+   décimale près) ; 'unite' si le nombre est le bon mais l'unité autre — l'app montre alors les deux et laisse juger,
+   elle ne convertit JAMAIS ; 'non' sinon. */
+function apprMatch(attendu,donne){const n=x=>String(x||'').toLowerCase().replace(/\s+/g,'').replace(/,/g,'.').replace(/–|à/g,'-').replace(/μ/g,'µ');
+  const a=n(attendu),d=n(donne);if(!d)return 'non';if(a===d)return 'ok';
+  const num=x=>(x.match(/^\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)?/)||[''])[0];return num(a)&&num(a)===num(d)?'unite':'non';}
+// Le texte d'une étape ou d'un titre, sans ses marques de mise en forme (gras, surligné) : on révise des mots.
+const apprTxt=s=>mdStrip(String(s||'')).replace(/\s+/g,' ').trim();
+// Les exercices qu'un élément permet (PURE quant à l'élément, testée). `id` : stable, pour retrouver un exercice manqué.
+function apprExos(e){const out=[];if(!e)return out;
+  if(Array.isArray(e.blocks)){const pool=Object.create(null),pris=Object.create(null);(Array.isArray(e.items)?e.items:[]).forEach(it=>{if(it&&typeof it.id==='string')pool[it.id]=it;});
+    const ligne=it=>apprTxt(it.do)+(apprTxt(it.expect)?' : '+apprTxt(it.expect):'');
+    e.blocks.forEach(b=>{if(!b||b.kind==='decision')return;const ctx=apprTxt(b.title),
+        its=(Array.isArray(b.items)?b.items:[]).map(x=>(x&&typeof x==='object')?x:pool[x]).filter(it=>it&&apprTxt(it.do));
+      its.forEach(it=>{pris[it.id]=1;});
+      its.forEach(it=>{const t=apprTrou(ligne(it));
+        if(t)out.push({k:'trou',id:'t'+it.id,ctx,parts:t.parts,vals:t.vals});
+        else if(apprTxt(it.expect))out.push({k:'libre',id:'r'+it.id,ctx,q:'«\u00a0'+apprTxt(it.do)+'\u00a0»\u00a0: quelle réponse attendez-vous\u00a0?',rep:[apprTxt(it.expect)]});});
+      if(its.length>=3&&b.kind!=='review')out.push({k:'ordre',id:'o'+b.id,ctx,tr:its.length>7,steps:its.slice(0,7).map(it=>apprTxt(it.do))});
+      if(its.length>=2&&ctx)out.push({k:'libre',id:'l'+b.id,ctx:'',q:'«\u00a0'+ctx+'\u00a0»\u00a0: que faites-vous\u00a0?',rep:its.slice(0,12).map(ligne)});});
+    // Les repères posologiques (items de rôle « dose », hors de tout bloc) : le cœur du texte à trous.
+    (Array.isArray(e.items)?e.items:[]).forEach(it=>{if(!it||it.role!=='dose'||pris[it.id]||!apprTxt(it.do))return;
+      const t=apprTrou(ligne(it));if(t)out.push({k:'trou',id:'t'+it.id,ctx:'Repères posologiques',parts:t.parts,vals:t.vals});});}
+  else if(typeof e.body==='string'){let titre='',lignes=[],n=0;const clos=()=>{const L=lignes.map(l=>mdStrip(l).trim()).filter(Boolean);
+      if(titre&&L.length)out.push({k:'libre',id:'s'+n,ctx:'',q:'«\u00a0'+titre+'\u00a0»\u00a0: que retenez-vous\u00a0?',rep:L.slice(0,12)});
+      L.forEach((l,i)=>{const t=apprTrou(l);if(t&&l.length<=220)out.push({k:'trou',id:'t'+n+'_'+i,ctx:titre,parts:t.parts,vals:t.vals});});lignes=[];};
+    e.body.split('\n').forEach(l=>{const m=l.match(/^#{1,3}\s+(.+)$/);if(m){clos();n++;titre=mdStrip(m[1]).trim();}else lignes.push(l);});clos();}
+  return out;}
+// Un tirage reproductible (même semaine, même élément → même séance sur tous les appareils) : générateur à graine.
+function apprRng(seed){let h=2166136261;String(seed).split('').forEach(c=>{h^=c.charCodeAt(0);h=Math.imul(h,16777619);});return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return ((h>>>0)%100000)/100000;};}
+/* La séance (PURE, testée) : ce qui a été manqué d'abord, puis un mélange des trois formes, huit exercices au plus.
+   Le mélange d'ORDRE est gardé avec l'exercice (`mix`), et n'est jamais l'ordre juste. */
+function apprPick(exos,res,seed,max){const R=apprRng(seed),sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const rate=x=>{const r=res&&res[x.id];return r&&r.r==='no'?0:r&&r.r==='part'?1:r?3:2;};
+  const tri=sh(exos).sort((a,b)=>rate(a)-rate(b)),parK={trou:0,ordre:0,libre:0},out=[];
+  tri.forEach(x=>{if(out.length>=(max||8))return;const cap=x.k==='ordre'?2:4;if(parK[x.k]>=cap)return;parK[x.k]++;
+    if(x.k==='ordre'){let m=sh(x.steps.map((s,i)=>i));if(m.every((v,i)=>v===i))m=m.slice(1).concat(m[0]);out.push(Object.assign({},x,{mix:m}));}else out.push(x);});
+  return out;}
+function sanitizeAppr(x){x=(x&&typeof x==='object')?x:{};const o={res:Object.create(null),his:[]};
+  if(x.res&&typeof x.res==='object'&&!Array.isArray(x.res))Object.keys(x.res).slice(-4000).forEach(k=>{const v=x.res[k],m=k.match(/^([A-Za-z0-9_-]{1,64})\|([A-Za-z0-9_-]{1,80})$/);
+    if(m&&!badKey(m[1])&&v&&typeof v==='object'&&['ok','part','no'].indexOf(v.r)>=0)o.res[k]={r:v.r,at:(typeof v.at==='number'&&isFinite(v.at)&&v.at>0)?v.at:0};});
+  (Array.isArray(x.his)?x.his:[]).slice(-30).forEach(h=>{if(h&&typeof h==='object'&&safeMetaId(h.el))o.his.push({el:h.el,at:(typeof h.at==='number'&&isFinite(h.at)&&h.at>0)?h.at:0,n:Math.max(0,Math.min(99,Math.floor(+h.n||0))),ok:Math.max(0,Math.min(99,Math.floor(+h.ok||0)))});});
+  return o;}
+let appr=sanitizeAppr(null);try{appr=sanitizeAppr(JSON.parse(localStorage.getItem(spaceKey(APPR_KEY))||'null'));}catch(e){}
+function apprSave(){try{localStorage.setItem(spaceKey(APPR_KEY),JSON.stringify(appr));}catch(e){}}
+const apprOn=()=>!linkShared();   // pas sur un poste partagé : les résultats sont personnels, et restent sur l'appareil
+const apprLive=()=>Object.keys(liveSessions).length>0||document.body.classList.contains('crisis-live');
+// Ce qui se révise : ce que l'on peut LIRE (un lecteur aussi), hors brouillons, et qui porte au moins deux exercices.
+const apprEls=()=>homeVis().filter(e=>e&&!e.deletedAt&&e.status!=='draft'&&apprExos(e).length>=2).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+const apprWeek=()=>{const d=new Date(),j=new Date(d.getFullYear(),0,1);return d.getFullYear()+'-'+Math.ceil(((d-j)/864e5+j.getDay()+1)/7);};
+// Le sujet de la semaine : tiré par ROTATION (même élément pour toute l'équipe la même semaine, sans serveur).
+function apprSujet(){const els=apprEls();if(!els.length)return null;const w=apprWeek().split('-');return els[((+w[0])*53+(+w[1]))%els.length];}
+const apprResOf=el=>{const o=Object.create(null);Object.keys(appr.res).forEach(k=>{const i=k.indexOf('|');if(k.slice(0,i)===el)o[k.slice(i+1)]=appr.res[k];});return o;};
+let _ap={v:'home',el:null,exos:[],i:0,st:null,sco:[]};
+function apprStart(id){const e=suiviEnt(id);if(!e||apprLive()||!apprOn())return;const exos=apprPick(apprExos(e),apprResOf(e.id),apprWeek()+e.id,8);if(!exos.length)return;
+  _ap={v:'run',el:e.id,exos,i:0,st:null,sco:[]};apprRepaint();}
+function apprNote(r){const x=_ap.exos[_ap.i];if(!x)return;appr.res[_ap.el+'|'+x.id]={r,at:Date.now()};_ap.sco[_ap.i]=r;apprSave();
+  if(_ap.i+1<_ap.exos.length){_ap.i++;_ap.st=null;}else{_ap.v='fin';appr.his.push({el:_ap.el,at:Date.now(),n:_ap.exos.length,ok:_ap.sco.filter(v=>v==='ok').length});appr.his=appr.his.slice(-30);apprSave();}
+  apprRepaint();}
+function apprExoHtml(x){const st=_ap.st,ctx=x.ctx?`<div class="su-s">${esc(x.ctx)}</div>`:'';
+  const suite=()=>`<div class="ap-foot"><button type="button" class="btn primary" data-apnext data-dlgdef>${_ap.i+1<_ap.exos.length?'Suivant':'Terminer'}</button></div>`;
+  const juge=()=>`<div class="ap-juge"><span class="su-fl">Vous l’aviez ?</span><div class="su-chips" role="group">${[['ok','Je l’avais'],['part','En partie'],['no','Non']].map(([v,l])=>`<button type="button" class="mdb-chip" data-apjuge="${v}">${l}</button>`).join('')}</div></div>`;
+  if(x.k==='trou'){const fait=!!st;
+    const txt=x.parts.map((p,i)=>esc(p)+(i<x.vals.length?(fait?`<b class="ap-val ${st.r[i]==='ok'?'ok':'ko'}">${esc(x.vals[i])}</b>`:`<input type="text" class="ap-in" data-apin="${i}" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="${esc('Valeur manquante '+(i+1))}">`):'')).join('');
+    return ctx+`<div class="ap-q">${txt}</div>`
+      +(fait?`<div class="ap-rev">${st.r.map((r,i)=>`<div class="ap-l"><span class="${r==='ok'?'ap-ok':'su-late'}">${r==='ok'?'✓':'△'}</span><span>${r==='ok'?'« '+esc(x.vals[i])+' », comme dans le texte.':r==='unite'?'Le nombre est le bon, l’unité diffère : vous avez écrit « '+esc(st.g[i])+' », le texte dit « '+esc(x.vals[i])+' ». À vous de juger.':'Le texte dit « '+esc(x.vals[i])+' »'+(st.g[i]?' ; vous avez écrit « '+esc(st.g[i])+' ».':'.')}</span></div>`).join('')}</div>`+suite()
+        :`<div class="ap-foot"><button type="button" class="btn primary" data-apcheck data-dlgdef>Vérifier</button></div>`);}
+  if(x.k==='ordre'){const ord=st?st.ord:x.mix,fait=!!(st&&st.vu);
+    return ctx+`<div class="ap-q">${x.tr?'Remettez les sept premières étapes dans l’ordre de l’aide.':'Remettez ces étapes dans l’ordre de l’aide.'}</div><div class="su-card ap-ord">${ord.map((si,pos)=>{const bon=fait?(si===pos):null;
+      return `<div class="ap-st"><span class="ap-n">${pos+1}</span><span class="ap-tx">${esc(x.steps[si])}</span>`+(fait?`<span class="${bon?'ap-ok':'su-late'}">${bon?'✓':si<pos?'△ plus haut':'△ plus bas'}</span>`
+        :`<button type="button" class="ap-mv" data-apup="${pos}" aria-label="${esc('Monter : '+x.steps[si])}"${pos===0?' disabled':''}>↑</button><button type="button" class="ap-mv" data-apdown="${pos}" aria-label="${esc('Descendre : '+x.steps[si])}"${pos===ord.length-1?' disabled':''}>↓</button>`)+`</div>`;}).join('')}</div>`
+      +(fait?suite():`<div class="ap-foot"><button type="button" class="btn primary" data-apcheck data-dlgdef>Vérifier</button></div>`);}
+  const vu=!!(st&&st.vu);
+  return ctx+`<div class="ap-q">${esc(x.q)}</div><textarea class="ap-ta" id="apTa" rows="3" maxlength="2000" placeholder="Votre réponse, de mémoire"${vu?' readonly':''}>${esc(st&&st.txt||'')}</textarea>`
+    +(vu?`<div class="su-sub">Le texte</div><div class="ap-rev">${x.rep.map(l=>`<div class="ap-l">${esc(l)}</div>`).join('')}</div>`+juge()
+      :`<div class="ap-foot"><button type="button" class="btn primary" data-apvoir data-dlgdef>Voir le texte</button></div>`);}
+function apprViewHtml(){
+  if(apprLive())return `<div class="empty"><b>Une session est en cours</b>La révision reprend quand elle est terminée.</div>`;
+  if(_ap.v==='run'){const x=_ap.exos[_ap.i],e=suiviEnt(_ap.el);if(!x||!e){_ap.v='home';return apprViewHtml();}
+    return `<div class="ap-top"><button type="button" class="linkbtn" data-apquit>Arrêter</button><span class="su-s">${esc(String(e.title||'').trim()||'Sans titre')} · ${_ap.i+1} sur ${_ap.exos.length}</span></div>`+apprExoHtml(x);}
+  if(_ap.v==='fin'){const e=suiviEnt(_ap.el),rate=_ap.exos.map((x,i)=>({x,r:_ap.sco[i]})).filter(o=>o.r!=='ok');
+    const quoi=x=>x.k==='trou'?x.parts.map((p,i)=>esc(p)+(i<x.vals.length?`<b>${esc(x.vals[i])}</b>`:'')).join(''):x.k==='ordre'?esc((x.ctx?x.ctx+' : ':'')+'l’ordre des étapes'):esc(x.q);
+    return `<div class="ap-q">Révision terminée · ${_ap.sco.filter(v=>v==='ok').length} sur ${_ap.exos.length}</div>`
+      +(rate.length?`<div class="su-gh">À revoir · ${rate.length}</div><div class="ap-rev">${rate.map(o=>`<div class="ap-l"><span class="su-late" aria-hidden="true">△</span><span>${quoi(o.x)}</span></div>`).join('')}</div><p class="hint">Ces points reviendront en premier à la prochaine révision de cet élément.</p>`:`<p class="hint">Rien à revoir.</p>`)
+      +`<div class="ap-foot">${e?`<button type="button" class="btn" data-apopen="${esc(e.id)}">Ouvrir ${Array.isArray(e.blocks)?'l’aide':'le protocole'}</button>`:''}<button type="button" class="btn primary" data-aphome data-dlgdef>Terminé</button></div>`;}
+  const els=apprEls(),suj=apprSujet(),nom=e=>String(e.title||'').trim()||'Sans titre';
+  if(!els.length)return `<div class="empty"><b>Rien à réviser pour l’instant</b>La révision tire ses exercices du texte d’une aide ou d’un protocole validé : il en faut au moins un.</div>`;
+  const ligne=e=>{const h=appr.his.filter(x=>x.el===e.id).slice(-1)[0];return `<button type="button" class="vl-el" data-apstart="${esc(e.id)}"><span class="su-l">${esc(nom(e))}</span><span class="su-s">${Array.isArray(e.blocks)?'Aide':'Protocole'} · ${nb(apprExos(e).length,'exercice')}${h?' · dernière révision le '+suiviDay(h.at)+', '+h.ok+' sur '+h.n:''}</span></button>`;};
+  return `<div class="su-gh p1">Cette semaine</div><div class="su-card">${ligne(suj)}</div>`
+    +(els.length>1?`<div class="su-gh">Réviser un autre élément · ${els.length-1}</div><div class="su-card">${els.filter(e=>e!==suj).sort(byTitle).slice(0,200).map(ligne).join('')}</div>`:'')
+    +`<p class="hint">Les exercices sont tirés du texte de vos aides et protocoles, sans IA et hors ligne. Les résultats restent sur cet appareil.</p>`;}
+function apprDoorHtml(){if(!apprOn())return '';return `<button type="button" class="su-door" data-apdoor>${uiIcon('bulb',20)}<span class="su-door-t">Apprendre<span class="su-s">réviser une aide ou un protocole</span></span>${uiIcon('chev',16)}</button>`;}
+const apprModal=document.getElementById('apprModal');
+function apprOpenView(){if(!apprOn())return;if(homeTabsOn()&&mqHomeWide.matches){setHomeTab('appr');return;}
+  document.getElementById('apprView').innerHTML=apprViewHtml();apprModal.classList.add('on');}
+function apprRepaint(){if(apprModal.classList.contains('on'))document.getElementById('apprView').innerHTML=apprViewHtml();
+  const v=document.getElementById('apprPage');if(v)v.innerHTML=apprViewHtml();
+  const f=document.querySelector('#apprView .ap-in,#apprPage .ap-in');if(f&&window.matchMedia('(pointer:fine)').matches)f.focus();}
+bindModalDismiss(apprModal,()=>apprModal.classList.remove('on'));
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;const cl=s=>t.closest(s);let b;
+  if(cl('[data-apdoor]')){e.preventDefault();apprOpenView();return;}
+  if((b=cl('[data-apstart]'))){apprStart(b.dataset.apstart);return;}
+  if(cl('[data-apquit]')||cl('[data-aphome]')){_ap={v:'home',el:null,exos:[],i:0,st:null,sco:[]};apprRepaint();return;}
+  if((b=cl('[data-apopen]'))){const id=b.dataset.apopen;apprModal.classList.remove('on');if(fiches.some(x=>x.id===id))openRead(id);else openProtocolRead(id);return;}
+  const x=_ap.v==='run'?_ap.exos[_ap.i]:null;if(!x)return;
+  if(cl('[data-apcheck]')){
+    if(x.k==='trou'){const root=cl('#apprView,#apprPage'),g=x.vals.map((v,i)=>{const inp=root&&root.querySelector('[data-apin="'+i+'"]');return inp?inp.value.trim():'';});_ap.st={g,r:x.vals.map((v,i)=>apprMatch(v,g[i]))};}
+    else if(x.k==='ordre')_ap.st={ord:(_ap.st?_ap.st.ord:x.mix).slice(),vu:true};
+    apprRepaint();return;}
+  if((b=cl('[data-apup]'))||(b=cl('[data-apdown]'))){const up=b.dataset.apup!=null,p=+(up?b.dataset.apup:b.dataset.apdown),o=(_ap.st?_ap.st.ord:x.mix).slice(),q=up?p-1:p+1;
+    if(q>=0&&q<o.length){[o[p],o[q]]=[o[q],o[p]];_ap.st={ord:o,vu:false};apprRepaint();}return;}
+  if(cl('[data-apvoir]')){const ta=document.getElementById('apTa');_ap.st={vu:true,txt:ta?ta.value:''};apprRepaint();return;}
+  if((b=cl('[data-apjuge]'))){apprNote(['ok','part','no'].indexOf(b.dataset.apjuge)>=0?b.dataset.apjuge:'no');return;}
+  if(cl('[data-apnext]')){apprNote(x.k==='trou'?(_ap.st.r.every(r=>r==='ok')?'ok':_ap.st.r.some(r=>r==='ok'||r==='unite')?'part':'no'):((_ap.st.ord.every((v,i)=>v===i))?'ok':_ap.st.ord.filter((v,i)=>v===i).length*2>=_ap.st.ord.length?'part':'no'));return;}});
+// Entrée dans un blanc = « Vérifier » (la page large n'est pas une fenêtre : `data-dlgdef` n'y joue pas).
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!e.target||!e.target.matches||!e.target.matches('.ap-in'))return;
+  const r=e.target.closest('#apprView,#apprPage'),b=r&&r.querySelector('[data-apcheck]');if(b){e.preventDefault();b.click();}});
+
 // ----- FRECENCY (v4.4.6) : fréquence + récence d'OUVERTURE par fiche/protocole. N'ordonne QUE
 // les résultats de RECHERCHE (liste par défaut ALPHABÉTIQUE, décision v4.3.2 ; épingles
 // premières) ; score STABLE pendant la frappe (calme sous stress). Synchronisée v4.4.7 :
@@ -18156,6 +18330,7 @@ function syncHomeTabs(){if(state.view!=='library')return;const t=homeTab();
   if(tabNavOn()&&t==='admin'){state.homeTab='me';render();admModal.classList.add('on');renderAdm();return;}   // A517
   if(!mqHomeWide.matches&&t==='todo'){state.homeTab=tabNavOn()?'me':'aides';render();document.getElementById('suiviView').innerHTML=suiviViewHtml();suiviModal.classList.add('on');return;}   // A628 : au téléphone, la fenêtre-page
   if(!mqHomeWide.matches&&t==='veille'){state.homeTab=tabNavOn()?'me':'aides';render();document.getElementById('veilleView').innerHTML=veilleViewHtml();veilleModal.classList.add('on');return;}   // A846 : de même pour la veille
+  if(!mqHomeWide.matches&&t==='appr'){state.homeTab=tabNavOn()?'me':'aides';render();document.getElementById('apprView').innerHTML=apprViewHtml();apprModal.classList.add('on');return;}   // A847 : et pour la révision
   if(!mqHomeWide.matches&&!tabNavOn()){if(t==='aides')return;state.homeTab='aides';render();if(t==='sessions')openSessHist();else openAuth();
     if(t==='admin'){admModal.classList.add('on');renderAdm();}return;}
   let t2=null;
@@ -18166,6 +18341,7 @@ function syncHomeTabs(){if(state.view!=='library')return;const t=homeTab();
   if(!tabNavOn()&&admModal.classList.contains('on')){admModal.classList.remove('on');t2='admin';}   // A494 : la section ouverte survit
   if(mqHomeWide.matches&&suiviModal.classList.contains('on')){suiviModal.classList.remove('on');t2='todo';}   // A628
   if(mqHomeWide.matches&&veilleModal.classList.contains('on')){veilleModal.classList.remove('on');t2='veille';}   // A846
+  if(mqHomeWide.matches&&apprModal.classList.contains('on')){apprModal.classList.remove('on');t2='appr';}   // A847
   if(t2)setHomeTab(t2);}
 const _onHomeBp=()=>{if(state.view!=='library')return;syncHomeTabs();render();};
 if(mqHomeWide.addEventListener)mqHomeWide.addEventListener('change',_onHomeBp);else if(mqHomeWide.addListener)mqHomeWide.addListener(_onHomeBp);
@@ -18593,6 +18769,7 @@ function homeSideHtml(){
         ${hsRow({on:tab==='biblio',cls:'hs-navrow',label:'Bibliothèques',mark:uiIcon('book',16),tail:`<span class="hs-n">${bibGroups(homeVis(),true).filter(g=>g.key!=null).length}</span>`,attrs:'data-navbiblio'+cur('biblio')})}
         ${(()=>{const n=suiviDoorN();return hsRow({on:tab==='todo',cls:'hs-navrow',label:'À faire',mark:uiIcon('task',16),tail:`<span class="hs-n">${n||''}</span>`,attrs:'data-sudoor'+cur('todo')});})()}
         ${veilleOn()?(()=>{const n=veilleN();return hsRow({on:tab==='veille',cls:'hs-navrow',label:'Veille',mark:uiIcon('doc',16),tail:`<span class="hs-n">${n||''}</span>`,attrs:'data-vldoor'+cur('veille')});})():''}
+        ${apprOn()?hsRow({on:tab==='appr',cls:'hs-navrow',label:'Apprendre',mark:uiIcon('bulb',16),attrs:'data-apdoor'+cur('appr')}):''}
         ${hsRow({on:tab==='sessions',cls:'hs-navrow',label:'Sessions',mark:uiIcon('history',16),tail:liveDot+(sessions.length?`<span class="hs-n">${sessions.length}</span>`:''),attrs:'data-sesshist'+cur('sessions')})}
         ${hsRow({on:tab==='me'||tab==='admin',cls:'hs-navrow',label:'Moi',mark:acct.ini?`<span class="hs-avatar" aria-hidden="true">${acct.ini}<span class="acct-dot ${esc(_syncUi.state||'ok')}"></span></span>`:uiIcon('user',16),/* A500 : la pastille suit l'avatar, repeinte par setSyncChip */attrs:'data-navme'+cur(tab==='admin'?'admin':'me')})}
       </nav>
@@ -19656,16 +19833,18 @@ function renderHomeTab(cfg){const t=homeTab();
   const tn=tabNavOn();
   main.innerHTML=(tn?'':homeSideHtml())+`<div class="home-main"><section class="hv-page${t==='admin'?' adm-page':''}">`
     +(tn&&t!=='admin'?pgHeadHtml(t==='sessions'?'Sessions':'Moi'):'')
-    +(tn&&t==='me'?suiviDoorHtml()+veilleDoorHtml():'')
+    +(tn&&t==='me'?suiviDoorHtml()+veilleDoorHtml()+apprDoorHtml():'')
     +(tn&&t!=='admin'?(t==='sessions'?'<div id="sessView"></div>':'<div id="meView"></div>'):
      t==='todo'?`<h2 class="hv-title">À faire</h2><div id="suiviPage"></div>`   // A628
       :t==='veille'?`<h2 class="hv-title">Veille</h2><div id="veillePage"></div>`   // A846
+      :t==='appr'?`<h2 class="hv-title">Apprendre</h2><div id="apprPage"></div>`   // A847
       :t==='sessions'?`<h2 class="hv-title">Sessions</h2><div id="sessView"></div>`
       :t==='admin'?`<button type="button" class="adm-back" data-admmoi>${uiIcon('chev',18)}Moi</button><h2 class="hv-title">Administration</h2><div id="admView"></div>`   // A494 : une page ouverte depuis Moi, pas une entrée de la colonne
       :`<h2 class="hv-title">Moi</h2><div id="meView"></div>`)
     +`</section></div>`;
   if(t==='todo'){const v=document.getElementById('suiviPage');if(v)v.innerHTML=suiviViewHtml();}
   else if(t==='veille'){const v=document.getElementById('veillePage');if(v)v.innerHTML=veilleViewHtml();veilleRun(false);}
+  else if(t==='appr'){const v=document.getElementById('apprPage');if(v)v.innerHTML=apprViewHtml();}
   else if(t==='sessions'){_sessFiche='*';renderSessHist();}
   else if(t==='admin'){main.querySelector('[data-admmoi]').onclick=()=>setHomeTab('me');renderAdm();if(!_admD)admRefresh();}
   else renderAuth();
@@ -37190,7 +37369,7 @@ let _authStep={mode:'email',email:'',msg:'',msgcls:''};let _authDelete=false;
    que wipeCurrentSpace la retirait — sa forme nue échappe aussi à la boucle générique, qui exige
    un `@`. Prouvé à la sonde deux moteurs, corrigé par construction (A290, v5.20.3). */
 const TEMP_PENDING_KEY='ac-temp-pending';   // A672
-const WIPE_SPACE_KEYS=['ac-veille','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-img-up','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
+const WIPE_SPACE_KEYS=['ac-appr','ac-veille','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-img-up','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
   'ac-tags','ac-sync-sessions','ac-sync-cursor-sess','ac-sync-first-pending','ac-sess-backfilled','ac-accent','ac-read-mode','ac-home-group','ac-wake','ac-fold','ac-boot-log','ac-att-split'];   // A660 : quatre clés lues par `spaceKey`, oubliées ; A671 : dix autres (dont `ac-tags`, du texte saisi)
 async function wipeLocal(){
   // SCELLÉ : la reprise automatique d'IDB (_try) ne doit surtout pas rouvrir — elle recréerait la
@@ -43099,7 +43278,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
   window.__ac_test__={mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
-    txNorm,ficheHaystack,protocolHaystack,sanitizePins,sanitizeColls,sanitizeSuivi,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
+    txNorm,ficheHaystack,protocolHaystack,sanitizePins,sanitizeColls,sanitizeSuivi,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
     pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,monPick,reviewNotes,stepNote,stepShortcut,carryParts,

@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [5.168.0] — 2026-11-29
+Apprendre : réviser une aide ou un protocole, sans IA et hors ligne (A847). Aucune mise à jour du serveur.
+- **Une page « Apprendre »** (porte dans l'onglet Moi, rangée de la colonne au bureau) liste ce qui se révise, avec
+  en tête l'élément de la semaine — le même pour toute l'équipe.
+- **Trois formes d'exercice, tirées de votre texte** : le texte à trous (une dose, un débit, un délai à retrouver),
+  les étapes d'un bloc à remettre dans l'ordre, la question ouverte (on écrit de mémoire, on relit le texte, on se
+  juge soi-même). Pas de QCM : il souffle la réponse et affiche des valeurs fausses.
+- **L'app compare à la lettre et ne convertit rien** : bon nombre mais autre unité, elle montre les deux et vous
+  laisse juger.
+- **Ce qui a été manqué revient en premier** à la révision suivante du même élément.
+- Les résultats restent sur l'appareil ; rien n'est envoyé, ni au serveur ni à l'équipe. La révision ne démarre ni
+  pendant une session, ni sur un poste partagé.
+
 ## [5.167.0] — 2026-11-29
 La veille : ce qui est paru depuis la validation de vos aides et protocoles (A846). Aucune mise à jour du serveur.
 - **Une page « Veille »** (porte dans « À faire » et dans l'onglet Moi, rangée de la colonne au bureau) liste les
@@ -252,10 +265,3 @@ A807). Aucune mise à jour du serveur.
   détail étaient coupés.
 - Complications : l'aide devient « 1 à 3, à tout moment », avec une ligne fixe sous les rangées, « Chaque bouton de plus
   dilue les autres. »
-
-## [5.153.0] — 2026-11-20
-La carte « Contenu rédigé » d'un protocole, plus claire au téléphone, surtout quand elle est vide (A805). Aucune mise à
-jour du serveur.
-- **Protocole vide : une seule chose à faire** (A805). La carte montre « Écrire le contenu » en pleine largeur, avec en dessous ce qu'on peut écrire (titres, listes, tableaux, images). L'interrupteur « Mise en forme en direct » et la consigne « touchez un passage pour le modifier » n'apparaissent qu'au premier bloc : avant, ils n'avaient rien à régler ni à toucher.
-- **« Coller du Markdown… »** sous l'invitation ouvre directement le champ de texte brut, pour coller un long texte d'un coup. C'est le même mode que l'interrupteur coupé.
-- **Avec du contenu, la tête tient sur une ligne** : « Contenu rédigé facultatif » et l'interrupteur côte à côte, le Plan dessous au téléphone. L'interrupteur dit « Mise en forme » au téléphone ; les lecteurs d'écran entendent toujours le nom complet. La consigne « Touchez un passage pour le modifier » a sa propre petite ligne.

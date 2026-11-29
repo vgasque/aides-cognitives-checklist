@@ -11789,6 +11789,69 @@ await sec('A845 · « À faire » se range par urgence : le retard et l’échu 
   await page.close();
 });
 
+await sec('A847 · apprendre : la révision sans IA — texte à trous, ordre des étapes, question ouverte ; rien en session', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  const reseau=[];page.on('request',q=>{if(!/^http:\/\/localhost/.test(q.url())&&!/^data:|^blob:/.test(q.url()))reseau.push(q.url());});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const mesure=()=>page.evaluate(()=>{const L=e=>{const r=document.createRange(),ys=new Set(),w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;
+      while((n=w.nextNode())){if(!n.nodeValue.trim())continue;r.selectNodeContents(n);[...r.getClientRects()].forEach(c=>{if(c.width>1)ys.add(Math.round(c.top/4));});}return ys.size;};
+    const V=document.getElementById('apprView'),bs=[...V.querySelectorAll('button')].filter(b=>b.getBoundingClientRect().width>0&&!b.classList.contains('vl-el'));
+    return {multi:bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)+' '+Math.round(b.getBoundingClientRect().width)+'×'+Math.round(b.getBoundingClientRect().height)),
+      deb:V.scrollWidth>V.clientWidth+1,champs:[...V.querySelectorAll('input,textarea')].filter(i=>parseFloat(getComputedStyle(i).fontSize)<16).length};});
+  const a=await page.evaluate(async()=>{const o={};apprOpenView();await __acCalme(400);const V=document.getElementById('apprView');
+    o.ouvert=document.getElementById('apprModal').classList.contains('on');o.semaine=!!V.querySelector('.su-gh.p1')&&/Cette semaine/.test(V.textContent);
+    o.rangees=V.querySelectorAll('[data-apstart]').length;o.note=/sans IA et hors ligne/.test(V.textContent);
+    o.porte=typeof apprDoorHtml()==='string'&&/data-apdoor/.test(apprDoorHtml());return o;});
+  const m0=await mesure();
+  t('A847 · 390 px : la page s’ouvre (fenêtre-page), « Cette semaine » en tête, les deux exemples révisables, la note « sans IA et hors ligne »',a.ouvert&&a.semaine&&a.rangees>=2&&a.note&&a.porte,JSON.stringify(a));
+  // Une révision entière : chaque forme jouée par ses VRAIS contrôles, la bonne réponse lue dans l'exercice.
+  const vus={trou:0,ordre:0,libre:0},pb=[];let tours=0;
+  await page.evaluate(()=>{document.querySelector('#apprView [data-apstart]').click();});await calme(page,300);
+  for(;;){const k=await page.evaluate(()=>_ap.v==='run'?_ap.exos[_ap.i].k:_ap.v);if(k==='fin'||k==='home'||++tours>12)break;vus[k]++;
+    const m=await mesure();if(m.multi.length||m.petits.length||m.deb||m.champs)pb.push(k+' '+JSON.stringify(m));
+    if(k==='trou'){const faux=vus.trou===1;   // le premier trou : une réponse fausse d'unité, pour lire la phrase
+      await page.evaluate(faux=>{const x=_ap.exos[_ap.i];document.querySelectorAll('#apprView .ap-in').forEach((inp,i)=>{inp.value=faux?x.vals[i].replace(/[^\d.,à–\s-].*$/,'')+' zz':x.vals[i];});},faux);
+      await page.click('#apprView [data-apcheck]');await calme(page,200);
+      const rv=await page.evaluate(()=>({txt:document.querySelector('#apprView .ap-rev').textContent,ok:document.querySelectorAll('#apprView .ap-val.ok').length,ko:document.querySelectorAll('#apprView .ap-val.ko').length}));
+      if(faux){if(!/l’unité diffère/.test(rv.txt)||rv.ok)pb.push('trou faux '+JSON.stringify(rv));}else if(rv.ko||!/comme dans le texte/.test(rv.txt))pb.push('trou juste '+JSON.stringify(rv));
+      const m2=await mesure();if(m2.multi.length||m2.petits.length||m2.deb)pb.push('trou relu '+JSON.stringify(m2));
+      await page.click('#apprView [data-apnext]');}
+    else if(k==='ordre'){   // remettre dans l'ordre par les flèches (tri à bulles sur les vrais boutons)
+      for(let g=0;g<40;g++){const pos=await page.evaluate(()=>{const o=(_ap.st?_ap.st.ord:_ap.exos[_ap.i].mix);for(let i=0;i<o.length-1;i++)if(o[i]>o[i+1])return i;return -1;});if(pos<0)break;
+        await page.click(`#apprView [data-apdown="${pos}"]`);await calme(page,80);}
+      await page.click('#apprView [data-apcheck]');await calme(page,200);
+      const ok=await page.evaluate(()=>document.querySelectorAll('#apprView .ap-st .ap-ok').length===_ap.exos[_ap.i].steps.length&&!document.querySelector('#apprView .ap-mv'));
+      if(!ok)pb.push('ordre non reconnu juste');await page.click('#apprView [data-apnext]');}
+    else{await page.fill('#apTa','ma réponse');await page.click('#apprView [data-apvoir]');await calme(page,200);
+      const rv=await page.evaluate(()=>({ro:document.getElementById('apTa').readOnly,v:document.getElementById('apTa').value,n:document.querySelectorAll('#apprView .ap-rev .ap-l').length,j:document.querySelectorAll('#apprView [data-apjuge]').length}));
+      if(!rv.ro||rv.v!=='ma réponse'||!rv.n||rv.j!==3)pb.push('libre '+JSON.stringify(rv));
+      const m2=await mesure();if(m2.multi.length||m2.petits.length||m2.deb)pb.push('libre relu '+JSON.stringify(m2));
+      await page.click('#apprView [data-apjuge="part"]');}
+    await calme(page,200);}
+  const fin=await page.evaluate(()=>({v:_ap.v,his:appr.his.length,res:Object.keys(appr.res).length,sto:!!localStorage.getItem(spaceKey('ac-appr')),txt:document.getElementById('apprView').textContent.slice(0,60),revoir:document.querySelectorAll('#apprView .ap-rev .ap-l').length}));
+  const m3=await mesure();
+  t('A847 · une révision entière par ses vrais contrôles : trou (faux d’unité dit « l’unité diffère », juste dit « comme dans le texte »), ordre aux flèches, question relue puis jugée',!pb.length&&vus.trou>0&&vus.libre>0&&fin.v==='fin',JSON.stringify({vus,pb,fin}));
+  t('A847 · la fin : le score, « À revoir » pour ce qui n’était pas acquis, un historique et des résultats gardés sur l’appareil',fin.his===1&&fin.res>=3&&fin.sto&&/Révision terminée/.test(fin.txt)&&fin.revoir>=1,JSON.stringify(fin));
+  t('A847 · 390 px : aucun bouton sur deux lignes, aucune cible sous 32 px, aucun débord, champs à 16 px (liste, exercices, relectures, fin)',!m0.multi.length&&!m0.petits.length&&!m0.deb&&!m3.multi.length&&!m3.petits.length&&!m3.deb,JSON.stringify({m0,m3}));
+  // Le manqué revient en premier ; rien n'est parti de l'appareil ; rien pendant une session ; rien sur un poste partagé.
+  const b=await page.evaluate(async()=>{const o={};document.querySelector('#apprView [data-aphome]').click();await __acCalme(200);
+    const el=appr.his[0].el;o.dernier=/dernière révision le/.test(document.getElementById('apprView').textContent);
+    const k=Object.keys(appr.res).find(x=>x.indexOf(el+'|')===0);appr.res[k].r='no';apprStart(el);o.premier=_ap.exos[0].id===k.slice(el.length+1);
+    document.querySelector('#apprView [data-apquit]').click();await __acCalme(200);o.retour=_ap.v==='home';
+    liveSessions.__t={};o.session=/Une session est en cours/.test(apprViewHtml());apprStart(el);o.pasDemarre=_ap.v==='home';delete liveSessions.__t;
+    o.wipe=WIPE_SPACE_KEYS.indexOf('ac-appr')>=0;return o;});
+  t('A847 · le manqué revient en premier, « Arrêter » rend la liste ; en session : rien ne démarre, la page le dit ; `ac-appr` dans WIPE_SPACE_KEYS ; aucune requête hors de l’appareil',b.dernier&&b.premier&&b.retour&&b.session&&b.pasDemarre&&b.wipe&&!reseau.length,JSON.stringify({b,reseau}));
+  // Bureau : une rangée de la colonne, une page — pas de fenêtre.
+  await page.evaluate(()=>document.getElementById('apprModal').classList.remove('on'));
+  await page.setViewportSize({width:1280,height:900});await calme(page,500);
+  const d=await page.evaluate(async()=>{const o={};const row=document.querySelector('.home-side [data-apdoor]');o.row=!!row&&/Apprendre/.test(row.textContent);row.click();await __acCalme(400);
+    o.page=!!document.getElementById('apprPage')&&document.querySelectorAll('#apprPage [data-apstart]').length>=2;o.modal=document.getElementById('apprModal').classList.contains('on');
+    o.cur=document.querySelector('.home-side [data-apdoor]').getAttribute('aria-current');o.h=document.querySelector('.hv-title').textContent;return o;});
+  t('A847 · 1280 px : « Apprendre » est une rangée de la colonne et une page (pas de fenêtre), marquée courante',d.row&&d.page&&!d.modal&&d.cur==='page'&&d.h==='Apprendre',JSON.stringify(d));
+  await page.close();
+});
+
 await sec('A846 · la veille sans IA : ce qui est paru depuis la validation, par importance ; lu, à confronter, écarter', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});

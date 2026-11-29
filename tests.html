@@ -788,6 +788,31 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('sanitizeVeille : « pas de veille » gardé, réglage vide retiré, clé piégée refusée', [V.els.a2.m,Object.keys(V.els).sort().join(',')].join('|'), 'off|a1,a2');
     eq('sanitizeVeille : états fermés ; une marque seule est gardée ; un état vide part', [V.st['pm:12'].s,'pm:x' in V.st,V.st['pm:13'].s+'/'+V.st['pm:13'].star,'pm:14' in V.st].join('|'), 'lu|false|/true|false');
     eq('sanitizeVeille : date et niveau fermés ; le cache ne cite que des parutions connues', [V.pub['pm:13'].d,V.pub['pm:13'].ty,V.ca.a1.ids.join(',')].join('|'), '|etude|pm:12');}
+
+  group('A847 — apprendre, la révision sans IA');
+  eq('apprNums : nombre + unité, fourchette, décimale à virgule', A.apprNums('Adrénaline 1 mg IV toutes les 3 à 5 min, puis 0,1 µg/kg/min').map(x=>x.v).join('|'), '1 mg|3 à 5 min|0,1 µg/kg/min');
+  eq('apprNums : ni un indice (SpO2, B12, T4), ni un mot qui commence par une unité', A.apprNums('SpO2 94 %, vitamine B12, T4, 2 sachets, 3e choc, 1/2 dose').map(x=>x.v).join('|'), '94 %');
+  eq('apprTrou : la valeur est retirée, le reste est rendu tel quel', JSON.stringify(A.apprTrou('Amiodarone 300 mg après le 3e choc')), '{"parts":["Amiodarone "," après le 3e choc"],"vals":["300 mg"]}');
+  eq('apprTrou : deux valeurs au plus ; aucune valeur → pas d’exercice', [A.apprTrou('1 mg puis 2 mg puis 3 mg').vals.length, A.apprTrou('Appeler de l’aide')].join('|'), '2|');
+  eq('apprMatch : espaces, casse, virgule et « à »/tiret ne comptent pas', [A.apprMatch('300 mg','300mg'),A.apprMatch('0,5 mL','0.5 ml'),A.apprMatch('3 à 5 min','3-5 min')].join('|'), 'ok|ok|ok');
+  eq('apprMatch : bon nombre, autre unité → « unite » (jamais de conversion) ; sinon « non »', [A.apprMatch('300 mg','300 µg'),A.apprMatch('1 mg','1000 µg'),A.apprMatch('300 mg','150 mg'),A.apprMatch('1 mg','')].join('|'), 'unite|non|non|non');
+  {const f={items:[{id:'i1',role:'do',do:'Adrénaline 1 mg',expect:''},{id:'i2',role:'do',do:'Appeler',expect:'Aide arrivée'},{id:'i3',role:'do',do:'Masser',expect:''},{id:'d1',role:'dose',do:'Amiodarone 300 mg',expect:''},{id:'w1',role:'watch',do:'SpO2 94 %',expect:''}],
+      blocks:[{id:'b1',kind:'do',title:'RCP',items:['i1','i2','i3','fantome']},{id:'b2',kind:'decision',title:'Rythme ?',items:[]}]};
+    const X=A.apprExos(f);
+    eq('apprExos (aide) : un trou par valeur, une question par réponse attendue, l’ordre et le bloc ; les repères posologiques', X.map(x=>x.k+':'+x.id).join('|'), 'trou:ti1|libre:ri2|ordre:ob1|libre:lb1|trou:td1');
+    eq('apprExos (aide) : la question du bloc cite son texte, étape par étape', X[3].rep.join('|'), 'Adrénaline 1 mg|Appeler : Aide arrivée|Masser');
+    eq('apprExos (aide) : les marques de mise en forme ne sont pas révisées', A.apprExos({items:[{id:'i1',role:'dose',do:'**ADRÉNALINE** ==IM== 0,5 mg',expect:''}],blocks:[]})[0].parts.join('_'), 'ADRÉNALINE IM _');
+    eq('apprExos (aide) : la question d’une étape dit ce qu’elle demande', X[1].q.replace(/\u00a0/g,' '), '« Appeler » : quelle réponse attendez-vous ?');
+    const P=A.apprExos({body:'# Sepsis\n\nRemplissage **30 mL/kg** en 3 h.\n\n- Antibiotiques dans l’heure\n\n## Suite\n\nRien'});
+    eq('apprExos (protocole) : une question par section, un trou par ligne chiffrée, le Markdown retiré', P.map(x=>x.k+':'+x.id).join('|')+'§'+P[1].vals.join(',')+'§'+P[0].rep.join('|'), 'libre:s1|trou:t1_0|libre:s2§30 mL/kg,3 h§Remplissage 30 mL/kg en 3 h.|Antibiotiques dans l’heure');
+    eq('apprExos : rien à tirer d’un élément vide', A.apprExos({blocks:[],items:[]}).length+A.apprExos({body:''}).length+A.apprExos(null).length, 0);
+    const big=[];for(let i=0;i<30;i++)big.push({k:i%3===0?'ordre':i%3===1?'trou':'libre',id:'x'+i,ctx:'',steps:['a','b','c'],parts:['',''],vals:['1 mg'],q:'q',rep:['r']});
+    const S1=A.apprPick(big,{x7:{r:'no',at:1},x4:{r:'ok',at:1}},'2026-48a',8),S2=A.apprPick(big,{x7:{r:'no',at:1},x4:{r:'ok',at:1}},'2026-48a',8);
+    eq('apprPick : huit au plus, le manqué en premier, le réussi jamais avant le neuf, même graine → même séance', [S1.length,S1[0].id,S1.some(x=>x.id==='x4'),S1.map(x=>x.id).join()===S2.map(x=>x.id).join()].join('|'), '8|x7|false|true');
+    eq('apprPick : deux « ordre » au plus, et leur mélange n’est jamais l’ordre juste', [S1.filter(x=>x.k==='ordre').length<=2,S1.filter(x=>x.k==='ordre').every(x=>x.mix.length===3&&!x.mix.every((v,i)=>v===i))].join('|'), 'true|true');}
+  {const V=A.sanitizeAppr(JSON.parse('{"res":{"a1|ti1":{"r":"ok","at":5},"a1|x":{"r":"pirate"},"__proto__|t":{"r":"ok"},"sans-barre":{"r":"ok"},"a2|o1":{"r":"no"}},"his":[{"el":"a1","at":9,"n":8,"ok":999},{"el":"__proto__","n":1},"x"]}'));
+    eq('sanitizeAppr : résultats fermés, clé piégée ou mal formée refusée', Object.keys(V.res).sort().join(',')+'§'+V.res['a2|o1'].r+V.res['a2|o1'].at, 'a1|ti1,a2|o1§no0');
+    eq('sanitizeAppr : historique borné, élément piégé refusé', JSON.stringify(V.his), '[{"el":"a1","at":9,"n":8,"ok":99}]');}
   group('mini-Markdown — mdInline() : XSS et balisage');
   ok('esc() d\'abord : balise HTML neutralisée', A.mdInline('<img onerror=alert(1)>').indexOf('<img')<0);
   eq('gras', A.mdInline('a **b** c'), 'a <b>b</b> c');
