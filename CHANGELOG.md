@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## [5.170.0] — 2026-11-29
+Sortir une image d'un tableau (A848) ; glisser une image sans la recopier (A849). Aucune mise à jour du serveur.
+- **Dans la grille, le ✕ d'une vignette propose « Sortir sous le tableau »** : l'image redevient un bloc juste après le
+  tableau, avec sa légende. « Retirer de la case » reste dessous.
+- **« Sortir les images du tableau »** dans le menu ⠿ du tableau (au téléphone, dans « ⋯ » de la grille) : toutes les
+  images deviennent des blocs sous le tableau ; le texte des cases reste.
+- **Au bureau, une vignette se glisse hors du tableau** : entre deux blocs, ou dans une case d'un autre tableau.
+- Un seul ↶ annule le tout.
+- **Corrigé : glisser une image d'un endroit à l'autre de la page la recopiait** (le navigateur la prenait pour un fichier
+  déposé). Une image seule se déplace désormais comme son bloc ; une image dans une liste ne se glisse plus.
+
 ## [5.169.0] — 2026-11-28
 Mettre une image du texte dans un tableau (A847). Aucune mise à jour du serveur.
 - **« ＋ Image » d'une case déplace l'image choisie** : chaque image dit où elle est (« dans le texte · sous « Technique » »,
@@ -238,12 +249,3 @@ mise à jour du serveur.
 - **Intitulés des cartes alignés sur leur contenu** : « Minuteurs & compteurs », « Complications » et « Voir aussi »
   étaient décalés de 16 px vers la droite, contrairement à « Références » ou « Repères posologiques ». La ligne « Chaque
   bouton de plus dilue les autres. » des Complications suit.
-
-## [5.155.0] — 2026-11-22
-Les blocs d'une aide se réordonnent depuis la liste « Structure » (A808). Aucune mise à jour du serveur.
-- **« Réordonner »** à droite de « Structure · n blocs » (au téléphone dans la liste, au bureau dans la colonne de
-  gauche). Chaque bloc devient une rangée d'une ligne : touchez celle à déplacer, puis « Poser ici » à l'endroit
-  voulu. Tout tient sur un écran, et l'on peut enchaîner plusieurs déplacements avant « Terminé ».
-- Le bloc posé reste sous le doigt. ✕, Échap, toucher à côté ou retoucher la rangée annulent, comme ailleurs.
-- **La poignée ⠿ d'un bloc ouvert reste** : elle montre toujours tous les blocs dépliés, pour placer un bloc en voyant
-  le contenu de ses voisins.
