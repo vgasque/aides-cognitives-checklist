@@ -564,6 +564,12 @@ session. La relecture d'une réponse de révision ne produit ni note ni score. L
 une sortie d'IA serait affichée **pendant un soin**, écrirait **dans une aide validée**, ou porterait une **dose**, la
 qualification serait à rouvrir — et chacun de ces trois points est aujourd'hui fermé par le code, pas par la consigne.
 
+**Le cas clinique fictif (v5.170.0).** La même fenêtre fait écrire à l'IA un **cas d'entraînement** d'après le texte
+d'une aide : un récit étiqueté « Cas fictif écrit par une IA », sans patient réel (la consigne l'interdit, et rien
+d'un patient n'entre dans la demande). L'application refuse en entier tout cas qui porte une dose ou un volume ; le
+débriefing n'est pas écrit par l'IA : c'est le texte de l'utilisateur qui s'affiche. Un exercice de formation sur un
+contenu de service, hors de tout soin — la qualification est inchangée.
+
 ## 3. Modèle — fiche de registre des activités de traitement (RGPD, art. 30)
 
 > Modèle à adapter puis à intégrer au registre de votre établissement. À faire valider par votre

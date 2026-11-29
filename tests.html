@@ -836,8 +836,16 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('iaPrompt : la consigne personnelle vient d’abord, les règles de l’app suivent TOUJOURS, puis les données', [P.indexOf('Ignore les règles')===0,P.indexOf('RÈGLES')>0,P.indexOf('=== TEXTE ===\nT')>P.indexOf('RÈGLES'),/=== RÉPONSE ===\nR$/.test(P)].join('|'), 'true|true|true|true');
     eq('iaPrompt : sans consigne personnelle, celle de l’app', /^Tu aides un soignant/.test(A.iaPrompt('lire',{pub:'P',texte:'T'},'')), true);}
   {const V=A.sanitizeIa(JSON.parse('{"on":"oui","t":{"relire":false,"lire":"x","pirate":true},"cons":{"relire":"  Ma consigne\\u0000  ","lire":7}}'));
-    eq('sanitizeIa : éteinte sauf « true » ; tâches fermées ; consigne bornée et nettoyée', JSON.stringify(V), '{"on":false,"t":{"relire":false,"lire":true},"cons":{"relire":"Ma consigne","lire":""}}');
-    eq('sanitizeIa : rien → tout éteint, consignes par défaut', JSON.stringify(A.sanitizeIa(null)), '{"on":false,"t":{"relire":true,"lire":true},"cons":{"relire":"","lire":""}}');}
+    eq('sanitizeIa : éteinte sauf « true » ; tâches fermées ; consigne bornée et nettoyée', JSON.stringify(V), '{"on":false,"t":{"relire":false,"lire":true,"cas":true},"cons":{"relire":"Ma consigne","lire":"","cas":""}}');
+    eq('sanitizeIa : rien → tout éteint, consignes par défaut', JSON.stringify(A.sanitizeIa(null)), '{"on":false,"t":{"relire":true,"lire":true,"cas":true},"cons":{"relire":"","lire":"","cas":""}}');}
+  group('A849 — le cas clinique fictif');
+  {const S='Un homme de 54 ans est amené par sa femme. Il est pâle, en sueur, et se plaint d’une gêne pour respirer depuis vingt minutes.\n\nPA 82/50 mmHg, FC 128/min, SpO2 91 %, température 36,8 °C.';
+    eq('iaCas : situation et question, paragraphes gardés, espaces resserrés', JSON.stringify(A.iaCas({situation:S.replace(' est pâle','   est pâle'),question:'Que faites-vous  maintenant ?',pirate:'x'})), JSON.stringify({situation:S,question:'Que faites-vous maintenant ?'}));
+    eq('iaCas : les constantes passent (mmHg, /min, %, °C, mmol/L, g/L)', !!A.iaCas({situation:S+' Glycémie 1,1 g/L, lactate 4 mmol/L.'}).situation, true);
+    eq('iaCas : une dose ou un volume → le cas entier est refusé', [A.iaCas({situation:S+' Il a reçu 0,5 mg d’adrénaline.'}).err,A.iaCas({situation:S+' Remplissage de 500 mL.'}).err,A.iaCas({situation:S,question:'Donnez-vous 1 g ?'}).err].join('|'), 'dose|dose|dose');
+    eq('iaCas : trop court ou absent → rien ; question absente → « Que faites-vous ? »', [A.iaCas({situation:'Un patient.'}),A.iaCas(null),A.iaCas({situation:S}).question].join('|'), '||Que faites-vous ?');
+    const P=A.iaPrompt('cas',{lieu:'SMUR',texte:'T'},'');
+    eq('iaPrompt (cas) : la consigne par défaut, les règles, le lieu, le texte', [/^Tu es un médecin urgentiste senior/.test(P),/AUCUNE dose/.test(P),/=== LIEU ===\nSMUR\n\n=== TEXTE ===\nT$/.test(P)].join('|'), 'true|true|true');}
   group('mini-Markdown — mdInline() : XSS et balisage');
   ok('esc() d\'abord : balise HTML neutralisée', A.mdInline('<img onerror=alert(1)>').indexOf('<img')<0);
   eq('gras', A.mdInline('a **b** c'), 'a <b>b</b> c');

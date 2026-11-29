@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [5.170.0] — 2026-11-29
+Un cas clinique sur l'élément de la semaine, écrit par l'IA de votre choix (A849). Aucune mise à jour du serveur.
+- **Dans « Apprendre », quand l'aide par une IA est activée** : la carte « Un cas clinique sur cet élément » et
+  trois lieux — Urgences, Régulation, SMUR. Vous copiez la demande, vous collez le cas.
+- **Le cas est fictif et le dit** (« Cas fictif écrit par une IA »). Il est écrit d'après le texte de votre aide ou
+  de votre protocole, sans nommer le diagnostic.
+- **Un cas qui cite une dose ou un volume est refusé en entier.** Les constantes (pression, fréquence, saturation)
+  sont permises.
+- **Il se joue comme une question ouverte** : vous répondez de mémoire, « Voir le texte » montre votre texte,
+  « Faire relire par une IA » en désigne des extraits, vous vous jugez vous-même. L'IA n'écrit pas de débriefing.
+- La consigne du cas se modifie dans « Aide par une IA » (vos propres gabarits par lieu) ; ses règles non.
+
 ## [5.169.0] — 2026-11-29
 L'aide par une IA, par copier-coller (A848). Éteinte au départ. Aucune mise à jour du serveur.
 - **L'application n'appelle aucune IA.** Elle rédige une demande, que vous copiez dans l'IA de votre choix (Claude,
@@ -251,12 +263,3 @@ mise à jour du serveur.
 - **Intitulés des cartes alignés sur leur contenu** : « Minuteurs & compteurs », « Complications » et « Voir aussi »
   étaient décalés de 16 px vers la droite, contrairement à « Références » ou « Repères posologiques ». La ligne « Chaque
   bouton de plus dilue les autres. » des Complications suit.
-
-## [5.155.0] — 2026-11-22
-Les blocs d'une aide se réordonnent depuis la liste « Structure » (A808). Aucune mise à jour du serveur.
-- **« Réordonner »** à droite de « Structure · n blocs » (au téléphone dans la liste, au bureau dans la colonne de
-  gauche). Chaque bloc devient une rangée d'une ligne : touchez celle à déplacer, puis « Poser ici » à l'endroit
-  voulu. Tout tient sur un écran, et l'on peut enchaîner plusieurs déplacements avant « Terminé ».
-- Le bloc posé reste sous le doigt. ✕, Échap, toucher à côté ou retoucher la rangée annulent, comme ailleurs.
-- **La poignée ⠿ d'un bloc ouvert reste** : elle montre toujours tous les blocs dépliés, pour placer un bloc en voyant
-  le contenu de ses voisins.

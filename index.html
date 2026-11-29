@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-4qlG4Wc9zryHCWzhz8U1ILvSu4nl7NT8Xkd1fGhCYm0='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-8eW3GrqCy87/HgKccezrTLam4SfnxqWcfnAWpl59wyM='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3499,7 +3499,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ap-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin:0 0 8px}
   .ap-top .linkbtn{flex:none;margin-left:0;min-height:32px}
   .ap-top .su-s{min-width:0;text-align:right;overflow-wrap:anywhere}
-  .ap-q{margin:8px 0 12px;font-size:var(--t-item);font-weight:600;line-height:1.7;color:var(--ink);overflow-wrap:anywhere}
+  .ap-q{margin:8px 0 12px;font-size:var(--t-item);font-weight:600;line-height:1.7;color:var(--ink);overflow-wrap:anywhere;white-space:pre-line}   /* pre-line : les paragraphes d'un cas (A849) */
+  .ap-cas{font-weight:500;line-height:1.6}   /* A849 : un cas est un récit, pas un énoncé d'une ligne */
   .ap-in{width:7em;max-width:100%;min-height:32px;margin:2px 4px;padding:2px 8px;border:1px solid var(--line-strong);border-radius:var(--r-1);background:var(--work);color:var(--ink);font:inherit;font-weight:700}
   .ap-ta{display:block;width:100%;min-height:88px;margin:0;padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item);line-height:1.4;resize:vertical}
   .ap-ta[readonly]{color:var(--ink-2)}
@@ -11525,7 +11526,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='5.169.0';
+const APP_VERSION='5.170.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14389,7 +14390,7 @@ let _ap={v:'home',el:null,exos:[],i:0,st:null,sco:[]};
 function apprStart(id){const e=suiviEnt(id);if(!e||apprLive()||!apprOn())return;const exos=apprPick(apprExos(e),apprResOf(e.id),apprWeek()+e.id,8);if(!exos.length)return;
   _ap={v:'run',el:e.id,exos,i:0,st:null,sco:[]};apprRepaint();}
 function apprNote(r){const x=_ap.exos[_ap.i];if(!x)return;appr.res[_ap.el+'|'+x.id]={r,at:Date.now()};_ap.sco[_ap.i]=r;apprSave();
-  if(_ap.i+1<_ap.exos.length){_ap.i++;_ap.st=null;}else{_ap.v='fin';appr.his.push({el:_ap.el,at:Date.now(),n:_ap.exos.length,ok:_ap.sco.filter(v=>v==='ok').length});appr.his=appr.his.slice(-30);apprSave();}
+  if(_ap.i+1<_ap.exos.length){_ap.i++;_ap.st=null;}else{_ap.v='fin';if(x.id!=='cas'){appr.his.push({el:_ap.el,at:Date.now(),n:_ap.exos.length,ok:_ap.sco.filter(v=>v==='ok').length});appr.his=appr.his.slice(-30);}apprSave();}   // A849 : un cas n'est pas une révision de l'élément
   apprRepaint();}
 function apprExoHtml(x){const st=_ap.st,ctx=x.ctx?`<div class="su-s">${esc(x.ctx)}</div>`:'';
   const suite=()=>`<div class="ap-foot"><button type="button" class="btn primary" data-apnext data-dlgdef>${_ap.i+1<_ap.exos.length?'Suivant':'Terminer'}</button></div>`;
@@ -14405,7 +14406,7 @@ function apprExoHtml(x){const st=_ap.st,ctx=x.ctx?`<div class="su-s">${esc(x.ctx
         :`<button type="button" class="ap-mv" data-apup="${pos}" aria-label="${esc('Monter : '+x.steps[si])}"${pos===0?' disabled':''}>↑</button><button type="button" class="ap-mv" data-apdown="${pos}" aria-label="${esc('Descendre : '+x.steps[si])}"${pos===ord.length-1?' disabled':''}>↓</button>`)+`</div>`;}).join('')}</div>`
       +(fait?suite():`<div class="ap-foot"><button type="button" class="btn primary" data-apcheck data-dlgdef>Vérifier</button></div>`);}
   const vu=!!(st&&st.vu);
-  return ctx+`<div class="ap-q">${esc(x.q)}</div><textarea class="ap-ta" id="apTa" rows="3" maxlength="2000" placeholder="Votre réponse, de mémoire"${vu?' readonly':''}>${esc(st&&st.txt||'')}</textarea>`
+  return ctx+`<div class="ap-q${x.id==='cas'?' ap-cas':''}">${esc(x.q)}</div><textarea class="ap-ta" id="apTa" rows="3" maxlength="2000" placeholder="Votre réponse, de mémoire"${vu?' readonly':''}>${esc(st&&st.txt||'')}</textarea>`
     +(vu?`<div class="su-sub">Le texte</div><div class="ap-rev">${x.rep.map(l=>`<div class="ap-l">${esc(l)}</div>`).join('')}</div>`
         +(st.ia?iaRelireHtml(st.ia):iaCan('relire')?`<div class="ia-row"><button type="button" class="btn" data-iarelire>Faire relire par une IA</button></div>`:'')+juge()   // A848
       :`<div class="ap-foot"><button type="button" class="btn primary" data-apvoir data-dlgdef>Voir le texte</button></div>`);}
@@ -14414,7 +14415,7 @@ function apprViewHtml(){
   if(_ap.v==='run'){const x=_ap.exos[_ap.i],e=suiviEnt(_ap.el);if(!x||!e){_ap.v='home';return apprViewHtml();}
     return `<div class="ap-top"><button type="button" class="linkbtn" data-apquit>Arrêter</button><span class="su-s">${esc(String(e.title||'').trim()||'Sans titre')} · ${_ap.i+1} sur ${_ap.exos.length}</span></div>`+apprExoHtml(x);}
   if(_ap.v==='fin'){const e=suiviEnt(_ap.el),rate=_ap.exos.map((x,i)=>({x,r:_ap.sco[i]})).filter(o=>o.r!=='ok');
-    const quoi=x=>x.k==='trou'?x.parts.map((p,i)=>esc(p)+(i<x.vals.length?`<b>${esc(x.vals[i])}</b>`:'')).join(''):x.k==='ordre'?esc((x.ctx?x.ctx+' : ':'')+'l’ordre des étapes'):esc(x.q);
+    const quoi=x=>x.k==='trou'?x.parts.map((p,i)=>esc(p)+(i<x.vals.length?`<b>${esc(x.vals[i])}</b>`:'')).join(''):x.k==='ordre'?esc((x.ctx?x.ctx+' : ':'')+'l’ordre des étapes'):esc(x.id==='cas'?'Le cas clinique':x.q);
     return `<div class="ap-q">Révision terminée · ${_ap.sco.filter(v=>v==='ok').length} sur ${_ap.exos.length}</div>`
       +(rate.length?`<div class="su-gh">À revoir · ${rate.length}</div><div class="ap-rev">${rate.map(o=>`<div class="ap-l"><span class="su-late" aria-hidden="true">△</span><span>${quoi(o.x)}</span></div>`).join('')}</div><p class="hint">Ces points reviendront en premier à la prochaine révision de cet élément.</p>`:`<p class="hint">Rien à revoir.</p>`)
       +`<div class="ap-foot">${e?`<button type="button" class="btn" data-apopen="${esc(e.id)}">Ouvrir ${Array.isArray(e.blocks)?'l’aide':'le protocole'}</button>`:''}<button type="button" class="btn primary" data-aphome data-dlgdef>Terminé</button></div>`;}
@@ -14422,6 +14423,7 @@ function apprViewHtml(){
   if(!els.length)return `<div class="empty"><b>Rien à réviser pour l’instant</b>La révision tire ses exercices du texte d’une aide ou d’un protocole validé : il en faut au moins un.</div>`;
   const ligne=e=>{const h=appr.his.filter(x=>x.el===e.id).slice(-1)[0];return `<button type="button" class="vl-el" data-apstart="${esc(e.id)}"><span class="su-l">${esc(nom(e))}</span><span class="su-s">${Array.isArray(e.blocks)?'Aide':'Protocole'} · ${nb(apprExos(e).length,'exercice')}${h?' · dernière révision le '+suiviDay(h.at)+', '+h.ok+' sur '+h.n:''}</span></button>`;};
   return `<div class="su-gh p1">Cette semaine</div><div class="su-card">${ligne(suj)}</div>`
+    +(iaCan('cas')?`<div class="su-gh">Un cas clinique sur cet élément</div><div class="su-card ia-card"><span class="su-s">Un cas fictif, écrit par l’IA de votre choix d’après votre texte. Où se passe-t-il ?</span><div class="su-chips" role="group">${APPR_LIEUX.map(l=>`<button type="button" class="mdb-chip" data-apcas="${esc(l)}">${esc(l)}</button>`).join('')}</div></div>`:'')   // A849
     +(els.length>1?`<div class="su-gh">Réviser un autre élément · ${els.length-1}</div><div class="su-card">${els.filter(e=>e!==suj).sort(byTitle).slice(0,200).map(ligne).join('')}</div>`:'')
     +`<p class="hint">Les exercices sont tirés du texte de vos aides et protocoles, sans IA et hors ligne. Les résultats restent sur cet appareil.</p>`
     +`<p class="su-foot"><button type="button" class="linkbtn" data-iaset>Aide par une IA${ia.on?'':' : éteinte'}</button></p>`;}   // A848
@@ -14467,7 +14469,12 @@ const IA_TASKS={
   relire:{nom:'Relire ma réponse',ou:'Dans « Apprendre », après une question ouverte.',
     cons:'Tu relis la réponse d’un soignant qui révise un texte de référence de son service. Compare sa réponse au texte, sans juger la personne. Sois exact et bref.'},
   lire:{nom:'Lire une parution',ou:'Dans « Veille », sous chaque parution à lire.',
-    cons:'Tu aides un soignant à faire sa veille. Une parution vient de sortir : dis ce qu’elle pourrait remettre en question dans le texte de son service. Tu ne corriges rien et tu ne recommandes rien : tu signales ce qui mérite d’être relu.'}};
+    cons:'Tu aides un soignant à faire sa veille. Une parution vient de sortir : dis ce qu’elle pourrait remettre en question dans le texte de son service. Tu ne corriges rien et tu ne recommandes rien : tu signales ce qui mérite d’être relu.'},
+  /* A849 : le cas clinique FICTIF, écrit d'après le texte de l'élément. La consigne par défaut porte les trois lieux ;
+     chacun y met ses propres gabarits (elle se modifie dans les réglages). */
+  cas:{nom:'Écrire un cas clinique',ou:'Dans « Apprendre », sous l’élément de la semaine.',
+    cons:'Tu es un médecin urgentiste senior et tu prépares un cas clinique pour un confrère. Le cas est réaliste, concret, sans indice sur le diagnostic. Aux urgences : le motif d’admission, le contexte, les constantes à l’accueil, l’examen. En régulation : l’appel tel qu’il arrive, les mots de l’appelant, ce que l’on entend. En SMUR : ce que l’on trouve en arrivant, les lieux, les témoins, les premières constantes.'}};
+const APPR_LIEUX=['Urgences','Régulation','SMUR'];
 const IA_CONTRAT={
   relire:['RÈGLES',
     '- Appuie-toi UNIQUEMENT sur le TEXTE ci-dessous. N’ajoute aucune connaissance extérieure, aucune dose, aucun conseil.',
@@ -14481,10 +14488,17 @@ const IA_CONTRAT={
     '- « note » : une phrase, 200 caractères au plus, SANS valeur chiffrée (ni dose, ni débit, ni délai) : le lecteur les lira dans la parution.',
     '- « absents » : ce que la parution apporte et que le texte ne traite pas (une phrase chacun, sans valeur chiffrée).',
     '- Réponds par UN objet JSON, sans rien avant ni après :',
-    '{"acces":"texte|resume|aucun","niveau":"reco|meta|essai|etude|inconnu","points":[{"cite":"…","effet":"confirme|nuance|contredit","note":"…"}],"absents":["…"]}'].join('\n')};
+    '{"acces":"texte|resume|aucun","niveau":"reco|meta|essai|etude|inconnu","points":[{"cite":"…","effet":"confirme|nuance|contredit","note":"…"}],"absents":["…"]}'].join('\n'),
+  cas:['RÈGLES',
+    '- Écris un cas clinique FICTIF, dans le LIEU indiqué, pour réviser le TEXTE ci-dessous. Le diagnostic et la conduite attendus sont ceux du TEXTE : ne les nomme pas, ne donne aucun indice.',
+    '- « situation » : 600 à 1 200 caractères, au présent, telle qu’elle se présente au soignant. Aucun nom réel, rien qui vienne d’un vrai patient.',
+    '- N’écris AUCUNE dose, aucun volume, aucun médicament administré : seulement ce que l’on constate (les constantes sont permises).',
+    '- « question » : une seule question ouverte.',
+    '- Réponds par UN objet JSON, sans rien avant ni après :',
+    '{"situation":"…","question":"…"}'].join('\n')};
 function sanitizeIa(x){x=(x&&typeof x==='object')?x:{};const t=(x.t&&typeof x.t==='object')?x.t:{},c=(x.cons&&typeof x.cons==='object')?x.cons:{};
-  const o={on:x.on===true,t:{relire:t.relire!==false,lire:t.lire!==false},cons:{relire:'',lire:''}};
-  ['relire','lire'].forEach(k=>{if(typeof c[k]==='string')o.cons[k]=c[k].replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').slice(0,2000).trim();});return o;}
+  const o={on:x.on===true,t:{},cons:{}};
+  Object.keys(IA_TASKS).forEach(k=>{o.t[k]=t[k]!==false;o.cons[k]=typeof c[k]==='string'?c[k].replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').slice(0,2000).trim():'';});return o;}
 let ia=sanitizeIa(null);try{ia=sanitizeIa(JSON.parse(localStorage.getItem(spaceKey(IA_KEY))||'null'));}catch(e){}
 function iaSave(){try{localStorage.setItem(spaceKey(IA_KEY),JSON.stringify(ia));}catch(e){}}
 const iaCan=k=>ia.on&&ia.t[k]===true&&apprOn();
@@ -14511,6 +14525,17 @@ function iaLire(o,texte){if(!o)return null;const jeu=(v,l,d)=>l.indexOf(v)>=0?v:
   iaArr(o.points).forEach(x=>{const c=iaStr(x&&x.cite,320);if(!c)return;if(!iaCite(c,texte)){out.rej++;return;}if(out.points.length<12)out.points.push({cite:c,effet:jeu(x&&x.effet,['confirme','nuance','contredit'],'nuance'),note:note(x&&x.note)});});
   iaArr(o.absents).forEach(x=>{const n=note(x);if(n&&out.absents.length<8)out.absents.push(n);});
   return out;}
+/* UN CAS (PURE, testée) : deux champs, bornés ; les retours à la ligne de la situation sont gardés. Un cas qui porte une
+   DOSE ou un VOLUME (mg, µg, mL, UI, J, g) est REFUSÉ en entier — l'IA n'écrit aucune dose à l'écran ; les constantes
+   (mmHg, /min, %, °C, mmol/L, g/L…) passent : c'est ce que l'on constate, pas ce que l'on prescrit. */
+// La ponctuation double d'un texte reçu ne commence jamais une ligne (A621) : espaces insécables, à l'affichage seulement.
+const iaTypo=s=>String(s||'').replace(/ ([?!:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0');
+const IA_DOSE_RX=/^(?:mg|µg|μg|mcg|mL|ml|UI|J)(?:\/|$)|^g$/;
+function iaCas(o){if(!o)return null;
+  const txt=v=>typeof v==='string'?v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g,' ').replace(/[ \t\u00a0]+/g,' ').replace(/ ?\n ?/g,'\n').replace(/\n{3,}/g,'\n\n').trim():'';
+  const sit=txt(o.situation).slice(0,1800),q=iaStr(o.question,240)||'Que faites-vous ?';if(sit.length<80)return null;
+  if(apprNums(sit+' '+q).some(n=>IA_DOSE_RX.test(n.v.replace(/^[\d.,\sà–-]+/,''))))return {err:'dose'};
+  return {situation:sit,question:q};}
 // Le texte d'un élément tel qu'il est remis à l'IA — et tel que les citations y sont cherchées (PURE quant à l'élément, testée).
 function iaTexte(e){if(!e)return '';const L=[apprTxt(e.title)];
   if(Array.isArray(e.blocks)){const pool=Object.create(null),pris=Object.create(null);(Array.isArray(e.items)?e.items:[]).forEach(it=>{if(it&&typeof it.id==='string')pool[it.id]=it;});
@@ -14524,7 +14549,7 @@ function iaTexte(e){if(!e)return '';const L=[apprTxt(e.title)];
   return L.join('\n').slice(0,24000);}
 // La demande : la consigne (celle de l'utilisateur, sinon celle de l'app), PUIS les règles — toujours, non modifiables (PURE, testée).
 function iaPrompt(k,d,cons){const sec=(t,v)=>'=== '+t+' ===\n'+String(v||'').trim();
-  return [(String(cons||'').trim()||IA_TASKS[k].cons),IA_CONTRAT[k]].concat(k==='relire'?[sec('QUESTION',d.q),sec('TEXTE',d.texte),sec('RÉPONSE',d.rep)]:[sec('PARUTION',d.pub),sec('TEXTE',d.texte)]).join('\n\n');}
+  return [(String(cons||'').trim()||IA_TASKS[k].cons),IA_CONTRAT[k]].concat(k==='relire'?[sec('QUESTION',d.q),sec('TEXTE',d.texte),sec('RÉPONSE',d.rep)]:k==='cas'?[sec('LIEU',d.lieu),sec('TEXTE',d.texte)]:[sec('PARUTION',d.pub),sec('TEXTE',d.texte)]).join('\n\n');}
 // ----- la demande et la réponse : une fenêtre, deux temps -----
 const iaModal=document.getElementById('iaModal'),iaSetModal=document.getElementById('iaSetModal');
 let _ia=null;
@@ -14543,7 +14568,7 @@ function iaLireHtml(r,d){const acc=r.acces==='texte'?'L’IA dit avoir lu le tex
   const niv=(VEILLE_TIERS.find(t=>t[0]===r.niveau)||[])[1];
   let h=`<div class="vl-st${r.acces==='texte'?'':' warn'}"><span>${r.acces==='texte'?esc(acc):'<b>'+esc(acc)+'</b>'}${niv&&r.acces!=='aucun'?' Type selon elle : '+esc(niv.toLowerCase())+'.':''}</span></div>`;
   if(r.acces==='aucun')return h+`<p class="hint">Rien n’est affiché : une lecture sans accès à la parution serait une invention. Ouvrez-la vous-même.</p>`;
-  h+=r.points.length?`<div class="su-gh">Dans « ${esc(d.nom)} » · ${r.points.length}</div><div class="ap-rev">${r.points.map(p=>`<div class="ap-l"><span class="${p.effet==='contredit'?'su-late':'su-s'}" aria-hidden="true">${p.effet==='contredit'?'△':p.effet==='confirme'?'✓':'≈'}</span><span><b class="${p.effet==='contredit'?'su-late':''}">${iaMot[p.effet]}</b> « ${esc(p.cite)} »${p.note?`<span class="ia-note">Selon l’IA : ${esc(p.note)}</span>`:''}</span></div>`).join('')}</div>`
+  h+=r.points.length?`<div class="su-gh">Dans « ${esc(d.nom)} » · ${r.points.length}</div><div class="ap-rev">${r.points.map(p=>`<div class="ap-l"><span class="${p.effet==='contredit'?'su-late':'su-s'}" aria-hidden="true">${p.effet==='contredit'?'△':p.effet==='confirme'?'✓':'≈'}</span><span><b class="${p.effet==='contredit'?'su-late':''}">${iaMot[p.effet]}</b> « ${esc(p.cite)} »${p.note?`<span class="ia-note">Selon l’IA : ${esc(iaTypo(p.note))}</span>`:''}</span></div>`).join('')}</div>`
     :`<p class="hint">L’IA ne désigne aucun passage de votre texte.</p>`;
   if(r.absents.length)h+=`<div class="su-gh">Ce que votre texte ne traite pas, selon l’IA · ${r.absents.length}</div><div class="ap-rev">${r.absents.map(a=>`<div class="ap-l">${esc(a)}</div>`).join('')}</div>`;
   return h+iaEcartes(r)+`<p class="hint">Lecture par une IA, non vérifiée : seuls les extraits entre guillemets viennent de votre texte. Elle n’est pas conservée et ne modifie rien.</p>`;}
@@ -14563,9 +14588,10 @@ async function iaCopy(){const s=document.getElementById('iaCopied');let ok=false
   catch(e){try{const d=document.getElementById('iaPrompt').closest('details');d.open=true;const r=document.createRange();r.selectNodeContents(document.getElementById('iaPrompt'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);ok=document.execCommand('copy');}catch(_){}}
   if(s)s.textContent=ok?'✓ Copiée':'Copie impossible : sélectionnez le texte de la demande.';}
 function iaRead(){const a=document.getElementById('iaAns'),raw=a?a.value:'',o=iaParse(raw);
-  const res=!o?null:_ia.k==='relire'?iaRelire(o,_ia.d.texte,_ia.d.rep):iaLire(o,_ia.d.texte);
+  const res=!o?null:_ia.k==='relire'?iaRelire(o,_ia.d.texte,_ia.d.rep):_ia.k==='cas'?iaCas(o):iaLire(o,_ia.d.texte);
+  if(res&&res.err){_ia.err='Ce cas cite une dose ou un volume : il n’est pas affiché. Redemandez-le à l’IA.';iaRender();const b=document.getElementById('iaAns');if(b)b.value=raw;return;}   // A849
   if(!res){_ia.err=raw.trim()?'Cette réponse n’a pas la forme attendue. Collez la réponse entière, ou redemandez à l’IA de ne répondre que par l’objet JSON.':'Collez d’abord la réponse de l’IA.';iaRender();const b=document.getElementById('iaAns');if(b)b.value=raw;return;}
-  if(_ia.k==='relire'){const cb=_ia.cb;_ia=null;iaModal.classList.remove('on');if(cb)cb(res);return;}
+  if(_ia.k==='relire'||_ia.k==='cas'){const cb=_ia.cb;_ia=null;iaModal.classList.remove('on');if(cb)cb(res);return;}
   _ia.res=res;iaRender();}
 // ----- les réglages : tout, ou tâche par tâche ; la consigne se modifie, les règles non -----
 function iaSetHtml(){const chips=(attr,on)=>`<div class="su-chips" role="group">${[['1','Activée'],['0','En pause']].map(([v,l])=>`<button type="button" class="mdb-chip${(on?'1':'0')===v?' on':''}" ${attr}="${v}" aria-pressed="${(on?'1':'0')===v}">${l}</button>`).join('')}</div>`;
@@ -14594,6 +14620,10 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
   // « Apprendre » : faire relire la réponse à la question ouverte en cours
   if(cl('[data-iarelire]')){const x=_ap.v==='run'?_ap.exos[_ap.i]:null,en=x&&suiviEnt(_ap.el);if(!x||x.k!=='libre'||!en||!_ap.st)return;
     iaAsk('relire',{nom:String(en.title||'').trim()||'Sans titre',q:x.q,texte:x.rep.join('\n'),rep:_ap.st.txt||''},res=>{if(_ap.st){_ap.st.ia=res;apprRepaint();}});return;}
+  // A849 — « Apprendre » : un cas fictif sur l'élément de la semaine ; il se joue comme une question ouverte, relue sur le texte entier
+  if((b=cl('[data-apcas]'))){const l=APPR_LIEUX.indexOf(b.dataset.apcas)>=0?b.dataset.apcas:APPR_LIEUX[0],en=apprSujet();if(!en||apprLive())return;const texte=iaTexte(en);
+    iaAsk('cas',{nom:String(en.title||'').trim()||'Sans titre',texte,lieu:l},res=>{
+      _ap={v:'run',el:en.id,i:0,st:null,sco:[],exos:[{k:'libre',id:'cas',ctx:'Cas fictif écrit par une IA · '+l,q:iaTypo(res.situation)+'\n\n'+iaTypo(res.question),rep:texte.split('\n').slice(1).map(x=>x.replace(/^- /,'').trim()).filter(Boolean).slice(0,60)}]};apprRepaint();});return;}
   // « Veille » : faire lire une parution au regard d'un élément
   if((b=cl('[data-ialire]'))){const x=veilleItems().find(y=>y.k===b.dataset.ialire);if(!x)return;
     const go=en=>iaAsk('lire',{nom:String(en.title||'').trim()||'Sans titre',texte:iaTexte(en),cf:()=>veilleConfront(x,en),
@@ -43451,7 +43481,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
   window.__ac_test__={mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
-    txNorm,ficheHaystack,protocolHaystack,sanitizePins,sanitizeColls,sanitizeSuivi,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
+    txNorm,ficheHaystack,protocolHaystack,sanitizePins,sanitizeColls,sanitizeSuivi,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaCas,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
     pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,monPick,reviewNotes,stepNote,stepShortcut,carryParts,
