@@ -564,6 +564,11 @@ session. La relecture d'une réponse de révision ne produit ni note ni score. L
 une sortie d'IA serait affichée **pendant un soin**, écrirait **dans une aide validée**, ou porterait une **dose**, la
 qualification serait à rouvrir — et chacun de ces trois points est aujourd'hui fermé par le code, pas par la consigne.
 
+**Le grade d'une recommandation (v5.172.0).** Quand l'IA dit avoir lu un grade dans la parution, l'application
+l'affiche tel quel, dans l'échelle de la source, signé « selon l'IA » et suivi de « vérifiez-le dans la parution ». Elle
+ne le déduit pas, ne le convertit pas et ne s'en sert pour rien classer : c'est une citation attribuée, pas une
+évaluation par le logiciel.
+
 **Le cas clinique fictif (v5.170.0).** La même fenêtre fait écrire à l'IA un **cas d'entraînement** d'après le texte
 d'une aide : un récit étiqueté « Cas fictif écrit par une IA », sans patient réel (la consigne l'interdit, et rien
 d'un patient n'entre dans la demande). L'application refuse en entier tout cas qui porte une dose ou un volume ; le
@@ -847,6 +852,9 @@ poste partagé. La veille se met en pause ou se coupe par élément (Veille › 
 le rappelle (« La recherche envoie à PubMed les termes de veille et l'adresse IP de cet appareil »). Un établissement
 qui interdit toute requête sortante hors de son hébergeur retire PubMed de la CSP : la veille affiche alors « PubMed
 n'a pas répondu » et rien ne part.
+
+**Ajouter une revue (v5.172).** « ＋ Ajouter » envoie à PubMed le nom de la revue cherchée, rien d'autre. Les sources
+ajoutées (nom, abréviation, adresse du site) restent sur l'appareil.
 
 ### 3.5 Révision (v5.168)
 

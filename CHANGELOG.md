@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## [5.172.0] — 2026-11-30
+Veille, « Veille et IA », Apprendre et la lecture par une IA reprises au dessin des maquettes (A857-A863). Aucune mise
+à jour du serveur.
+- **« ＋ Ajouter » une revue ou une société**, dans « Réglages de veille » : vous donnez un nom et la revue, PubMed
+  répond avec son abréviation et son nombre d'articles. Sans revue, une adresse : elle est suivie par lien.
+- **La rangée d'une parution** : deux boutons, « Lu » et « À confronter ». « Mettre en avant » et « Écarter » sont
+  écrits en mots ; la flèche « ↑ » est retirée. « Lues » et « Écartées » sont allégées.
+- **« Veille et IA »** : des rangées à interrupteur, sans paragraphe. Les consignes sont à part, chacune sur son écran.
+  « Révision » a son interrupteur.
+- **Apprendre** : « Revue par l'IA · Sans IA » en tête, « Cette semaine », puis trois rangées.
+- **Dans l'ordre** : une poignée à glisser par étape (flèches au clavier). La correction est l'ordre de l'aide, avec
+  la place où vous aviez mis chaque étape.
+- **« Alors, vous l'aviez ? »** : trois grands boutons, à la place du bouton principal.
+- **Relecture par une IA** : une seule carte — Présent, Diffère, Manque, Hors de votre texte.
+- **Lecture d'une parution** : où est le passage dans votre aide, le grade que l'IA dit avoir lu, et trois issues —
+  Écarter, Lu, À confronter.
+
 ## [5.171.0] — 2026-11-29
 Veille, Apprendre et IA rapprochées de leurs maquettes ; douze défauts corrigés après relecture (A850-A856). Aucune
 mise à jour du serveur.
@@ -265,9 +282,3 @@ serveur.
   les 10 Mo). Le curseur est dans une puce : l'image va dans la puce. Ailleurs : un bloc image. Un texte copié avec une
   image (Word, Excel, une page web) se colle toujours en texte. Sur iPhone, selon la version de Safari, une photo
   copiée depuis Photos peut ne pas arriver au collage : « Insérer › Image » reste là.
-
-## [5.155.2] — 2026-11-22
-Les intitulés des cartes de l'éditeur d'aide ont tous la même graisse. Aucune mise à jour du serveur.
-- **« Minuteurs & compteurs », « Complications » et « Voir aussi »** passent au même gras que « Repères posologiques »,
-  « Références » et les champs de l'Identité. Les intertitres posés au-dessus d'un groupe (« Ne pas oublier »,
-  « Condition d'entrée ») restent plus légers, comme avant.

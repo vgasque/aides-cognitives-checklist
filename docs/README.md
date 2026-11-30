@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A856** à la v5.171.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A863** à la v5.172.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -478,6 +478,13 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A854 | `lot-v5-171.md` | « Apprendre » rapprochée de sa maquette : « Réviser un autre élément » en menu à recherche (A626), « Mes séances », « Voir l'ordre de l'aide », « Écrire une remarque dans son suivi » |
 | A855 | `lot-v5-171.md` | La relecture par l'IA dit « Présent · Manque · Diffère de votre texte », et « Hors de votre texte, non jugé » (`iaRelire`, `hors` : des mots de la réponse) |
 | A856 | `lot-v5-171.md` | La lecture d'une parution se garde en note du suivi de l'élément (`iaLireNote`, `iaGarde`) : « Garder en note », « À confronter » ; rien sans geste ni sans accès déclaré |
+| A857 | `lot-v5-172.md` | « ＋ Ajouter » une revue ou une société : recherche `[Journal]` dans PubMed, qui écrit l'abréviation ; saisie telle quelle si PubMed est muet ; suivi par lien sans revue (`veille.socx`, `veilleSocs`, adresse https seulement) |
+| A858 | `lot-v5-172.md` | La rangée d'une parution : « ✓ Lu », « À confronter », puis des liens en mots (« Mettre en avant », « Écarter », « Lire avec une IA ») ; « ↑ » purgé, étiquette « En avant » ; « Lues » et « Écartées » allégées |
+| A859 | `lot-v5-172.md` | « Veille et IA » au dessin de la maquette : rangées à interrupteur (Sans IA, Avec votre IA), consignes à part sur leur écran, « Révision » a son interrupteur (`ia.rev`) — amende A853 |
+| A860 | `lot-v5-172.md` | « Apprendre » au dessin de la maquette (segmenté « Revue par l'IA · Sans IA », `appr.mode` ; trois rangées) ; « Dans l'ordre » à la poignée ⠿ (glisser, flèches du clavier), correction en une liste — amende A847, A854 |
+| A861 | `lot-v5-172.md` | « Alors, vous l'aviez ? » : trois boutons de 44 px à la place du bouton principal |
+| A862 | `lot-v5-172.md` | La relecture par une IA en une carte : Présent, Diffère de votre texte, Manque, Hors de votre texte — amende A855 |
+| A863 | `lot-v5-172.md` | La lecture d'une parution : où est le passage (`iaOu`), le grade que l'IA dit avoir lu (`iaGrade`, dans l'échelle de la source), « Citation retrouvée », trois issues Écarter · Lu · À confronter — amende A856 |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |
