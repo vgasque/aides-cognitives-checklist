@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## [5.172.1] — 2026-11-30
+Veille : « Mettre en avant » redevient un bouton (A864).
+- Un bouton rond à drapeau, en tête de chaque parution, à la place du lien en mots. La flèche « ↑ » ne revient pas.
+- La rangée retrouve ses trois gestes : « Lu », « À confronter », « Écarter ».
+
 ## [5.172.0] — 2026-11-30
 Veille, « Veille et IA », Apprendre et la lecture par une IA reprises au dessin des maquettes (A857-A863). Aucune mise
 à jour du serveur.
@@ -260,25 +265,3 @@ du serveur.
 - **Correctif — sélectionner des blocs au cadre, à la souris** : le cadre fait maintenant défiler la page quand on
   approche du bas (ou du haut) de l'écran, et la molette ou le trackpad pendant le geste étend la sélection. On peut
   enfin prendre des blocs qui n'étaient pas à l'écran.
-
-## [5.156.0] — 2026-11-26
-Listes plus faciles à manier dans l'éditeur de protocole, et les images se collent (A809, A810). Aucune mise à jour du
-serveur.
-- **Remonter d'un niveau, enfin facile** :
-  - **Entrée sur une sous-puce vide** la remonte d'un niveau, au lieu de terminer toute la liste. Au premier niveau,
-    Entrée termine la liste, comme avant. Une sous-puce qui remonte sous « 1. » devient « 2. ».
-  - **Effacer juste après le « - »** (ou « 1. », ou la case) remonte la puce d'un niveau ; au premier niveau, la ligne
-    redevient du texte.
-  - **Deux boutons ⇤ ⇥ dans la barre d'outils**, quand le curseur est dans une liste. Ils prennent la place
-    d'« Encadré » (et de « Titre » sur les petits téléphones), qui n'ont pas de sens dans une puce. Indispensables au
-    téléphone, où il n'y a pas de touche Tab.
-  - Au clavier, Maj+Tab au premier niveau rend aussi la ligne au texte. Une sélection de plusieurs puces monte ou
-    descend d'un niveau en gardant sa structure. ⌘Z annule.
-- **Les niveaux se voient mieux** : Tab et ⇥ écrivent maintenant 4 espaces par niveau au lieu de 2 — deux fois plus de
-  retrait dans le bloc ouvert de la mise en forme en direct. Vos protocoles ne changent pas : un niveau se lit par
-  rapport à la puce parente, qu'il soit écrit avec 2, 3 ou 4 espaces, et ⇤ retire toujours un niveau entier. L'import
-  HTML de Notion et le collage depuis Word écrivent aussi 4 espaces.
-- **Coller une photo ou une capture d'écran** l'ajoute au protocole, comme « Insérer › Image » (réduite, comptée dans
-  les 10 Mo). Le curseur est dans une puce : l'image va dans la puce. Ailleurs : un bloc image. Un texte copié avec une
-  image (Word, Excel, une page web) se colle toujours en texte. Sur iPhone, selon la version de Safari, une photo
-  copiée depuis Photos peut ne pas arriver au collage : « Insérer › Image » reste là.

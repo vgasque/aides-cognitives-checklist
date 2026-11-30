@@ -3068,7 +3068,7 @@
   .su-foot .linkbtn{margin-left:0;min-height:32px}
   /* A846 — LA VEILLE. Elle reprend le dessin de « À faire » (groupes, cartes, replis) ; ne sont à elle que : la ligne
      d'état (`.vl-st`, ambre seulement en pause ou en panne — le registre de l'échéance, règle 8), la rangée d'une
-     parution (`.vl-row` : un titre qui est un LIEN vers PubMed, ses gestes dessous), la mise en avant (le rond « ↑ », `.vl-up`, est PURGÉ en A858 : il prêtait à confusion — c'est un lien en mots, et l'étiquette `.vl-tag`), et la rangée d'un élément dans les réglages (`.vl-el`). */
+     parution (`.vl-row` : un titre qui est un LIEN vers PubMed, ses gestes dessous), la mise en avant (le rond « ↑ », `.vl-up`, est PURGÉ en A858 : la flèche prêtait à confusion ; A864 : un rond à drapeau, `.vl-flag`, et l'étiquette `.vl-tag`), et la rangée d'un élément dans les réglages (`.vl-el`). */
   .vl-st{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin:0 0 12px;padding:8px 12px;border-radius:var(--r-2);background:var(--work);font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
   .vl-st.warn{background:var(--warn-soft);color:var(--ink)}
   .vl-st.warn b{color:var(--warn)}
@@ -3158,6 +3158,9 @@
   .ap-jq{font-size:var(--t-item);font-weight:800;color:var(--ink)}
   .ap-hand{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0;padding:0;border:0;border-radius:var(--r-2);background:none;color:var(--ink-2);font-size:var(--t-step);line-height:1;cursor:grab;touch-action:none}
   .ap-st.drag{position:relative;z-index:1;border-radius:var(--r-2);background:var(--work);box-shadow:var(--shadow-work)}
+  .vl-flag{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0;padding:0;border:1px solid var(--line-strong);border-radius:50%;background:none;color:var(--ink-2);cursor:pointer}
+  .vl-flag.on{border-color:var(--ink);background:var(--ink);color:var(--work)}
+  .vl-flag:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .vl-tag{display:inline-block;margin-right:6px;padding:0 6px;border:1px solid var(--line-strong);border-radius:var(--r-1);font-size:var(--t-cap);font-weight:800;color:var(--ink)}
   .vl-more{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:2px}
   .vl-more .linkbtn{margin-left:0;min-height:32px}

@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-VUIddKXA33+zGP0//I4/Qj2jIbaWXF7zhqjFwicdhLc='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-b8Ga68PLTo78UarTxho1zXuzdt2kOR/hn5JDGKIegBs='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3469,7 +3469,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .su-foot .linkbtn{margin-left:0;min-height:32px}
   /* A846 — LA VEILLE. Elle reprend le dessin de « À faire » (groupes, cartes, replis) ; ne sont à elle que : la ligne
      d'état (`.vl-st`, ambre seulement en pause ou en panne — le registre de l'échéance, règle 8), la rangée d'une
-     parution (`.vl-row` : un titre qui est un LIEN vers PubMed, ses gestes dessous), la mise en avant (le rond « ↑ », `.vl-up`, est PURGÉ en A858 : il prêtait à confusion — c'est un lien en mots, et l'étiquette `.vl-tag`), et la rangée d'un élément dans les réglages (`.vl-el`). */
+     parution (`.vl-row` : un titre qui est un LIEN vers PubMed, ses gestes dessous), la mise en avant (le rond « ↑ », `.vl-up`, est PURGÉ en A858 : la flèche prêtait à confusion ; A864 : un rond à drapeau, `.vl-flag`, et l'étiquette `.vl-tag`), et la rangée d'un élément dans les réglages (`.vl-el`). */
   .vl-st{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin:0 0 12px;padding:8px 12px;border-radius:var(--r-2);background:var(--work);font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
   .vl-st.warn{background:var(--warn-soft);color:var(--ink)}
   .vl-st.warn b{color:var(--warn)}
@@ -3559,6 +3559,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ap-jq{font-size:var(--t-item);font-weight:800;color:var(--ink)}
   .ap-hand{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0;padding:0;border:0;border-radius:var(--r-2);background:none;color:var(--ink-2);font-size:var(--t-step);line-height:1;cursor:grab;touch-action:none}
   .ap-st.drag{position:relative;z-index:1;border-radius:var(--r-2);background:var(--work);box-shadow:var(--shadow-work)}
+  .vl-flag{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0;padding:0;border:1px solid var(--line-strong);border-radius:50%;background:none;color:var(--ink-2);cursor:pointer}
+  .vl-flag.on{border-color:var(--ink);background:var(--ink);color:var(--work)}
+  .vl-flag:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .vl-tag{display:inline-block;margin-right:6px;padding:0 6px;border:1px solid var(--line-strong);border-radius:var(--r-1);font-size:var(--t-cap);font-weight:800;color:var(--ink)}
   .vl-more{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:2px}
   .vl-more .linkbtn{margin-left:0;min-height:32px}
@@ -11556,7 +11559,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='5.172.0';
+const APP_VERSION='5.172.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14268,8 +14271,8 @@ function veilleConfront(it,e){const p=it.p,pm=it.k.slice(3),id='vw'+pm+'x'+Strin
   veilleSet(it.k,'cf');suiviRepaint();toast('Tâche « À confronter » créée dans le suivi de « '+(String(e.title||'').trim()||'Sans titre')+' ».',3500,true);}
 const veilleDate=d=>d?(d.slice(5,7)?d.slice(5,7)+'/':'')+d.slice(0,4):'';
 /* A858 — LA RANGÉE D'UNE PARUTION. Deux boutons, comme la maquette : « ✓ Lu », « À confronter ». Le reste est en MOTS,
-   sur une ligne de liens : « Mettre en avant » (la flèche « ↑ » prêtait à confusion — retour de l'auteur — et l'étoile dit
-   déjà l'Accès direct, A598), « Écarter », « Lire avec une IA ». Une parution mise en avant porte l'étiquette « En avant ».
+   sur une ligne de liens : « Écarter », et « Lire avec une IA » sur sa ligne. « Mettre en avant » est le rond à drapeau en tête de rangée
+   (A864 : la flèche « ↑ » prêtait à confusion, l'étoile dit déjà l'Accès direct — A598 —, le signet les collections). Une parution mise en avant porte l'étiquette « En avant ».
    Lue ou écartée, la rangée se resserre : le titre, une ligne, « Remettre » à droite. */
 function veilleRowHtml(it){const p=it.p,s=veilleSt(it.k),k=esc(it.k),lire=veilleTab(it,'lire');
   const titre=`<a class="vl-t" href="https://pubmed.ncbi.nlm.nih.gov/${esc(it.k.slice(3))}/" target="_blank" rel="noopener noreferrer">${esc(p.t||'Sans titre')}</a>`;
@@ -14277,9 +14280,10 @@ function veilleRowHtml(it){const p=it.p,s=veilleSt(it.k),k=esc(it.k),lire=veille
     return `<div class="vl-row"><div class="vl-main">${titre}<span class="su-s">${esc([p.j,veilleDate(p.d),etat].filter(Boolean).join(' · '))}</span></div><button type="button" class="linkbtn vl-re" data-vlre="${k}">Remettre</button></div>`;}
   const meta=[p.j,veilleDate(p.d)].filter(Boolean).join(' · '),ents=it.ents.slice(0,2).map(e=>String(e.title||'').trim()||'Sans titre').join(' · ')+(it.ents.length>2?' et '+nb(it.ents.length-2,'autre'):'');
   return `<div class="vl-row"><div class="vl-main">${titre}<span class="su-s">${s.star?'<span class="vl-tag">En avant</span>':''}${esc(meta)}</span><span class="su-e">${esc(ents)}</span>`
-    +`<div class="vl-acts"><button type="button" class="btn sm" data-vllu="${k}">${uiIcon('check',14,{sw:2.6})}Lu</button><button type="button" class="btn sm" data-vlcf="${k}">À confronter</button></div>`
-    +`<div class="vl-more"><button type="button" class="linkbtn" data-vlstar="${k}" aria-pressed="${s.star?'true':'false'}">${s.star?'Ne plus mettre en avant':'Mettre en avant'}</button><button type="button" class="linkbtn" data-vlec="${k}">Écarter</button>`
-    +(iaCan('lire')?`<button type="button" class="linkbtn" data-ialire="${k}">Lire avec une IA</button>`:'')+`</div></div></div>`;}
+    +`<div class="vl-acts"><button type="button" class="btn sm" data-vllu="${k}">${uiIcon('check',14,{sw:2.6})}Lu</button><button type="button" class="btn sm" data-vlcf="${k}">À confronter</button><button type="button" class="linkbtn" data-vlec="${k}">Écarter</button></div>`
+    +(iaCan('lire')?`<div class="vl-more"><button type="button" class="linkbtn" data-ialire="${k}">Lire avec une IA</button></div>`:'')+`</div>`
+    /* A864 : « mettre en avant » redevient un BOUTON rond, en tête de rangée — c'était la flèche « ↑ » qui gênait l'auteur, pas le bouton. Un drapeau. */
+    +`<button type="button" class="vl-flag${s.star?' on':''}" data-vlstar="${k}" aria-pressed="${s.star?'true':'false'}" aria-label="${esc((s.star?'Ne plus mettre en avant : ':'Mettre en avant : ')+(p.t||'cette parution'))}" title="${s.star?'Ne plus mettre en avant':'Mettre en avant'}">${uiIcon('flag',16,{sw:2})}</button></div>`;}
 /* A851-A852 — LA PAGE, RAPPROCHÉE DE SA MAQUETTE. « Réglages » est en tête, dans la ligne d'état (il était au pied d'une
    liste qui peut être longue) ; « En avant » dit son compte ; un filtre par ÉLÉMENT dès qu'il y en a deux ; « Tout
    marquer lu » sous un groupe de trois parutions ou plus ; « Lues » et « Écartées » se rangent par MOIS de la décision et
@@ -24872,6 +24876,7 @@ function uiIcon(name,size,opts){opts=opts||{};const P={
   book:'<path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/>',
   // Signet (v5.50, A475) : une COLLECTION — le rangement personnel, distinct du livre de la bibliothèque.
   bookmark:'<path d="M6 3.5h12v17l-6-4-6 4z"/>',
+  flag:'<path d="M5 21V4"/><path d="M5 4.5h12.5l-2.5 4 2.5 4H5"/>',   // A864 : « mettre en avant » une parution (le signet dit les collections, l'étoile l'Accès direct)
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01" stroke-linecap="round"/>',
   list:'<path d="M4 6h16M4 12h16M4 18h16"/>',
   /* `table` — la Page. MÊME TRACÉ que le bouton « Tableau » de la barre markdown : un second
