@@ -42,8 +42,11 @@
 // `IA_KEY_SECRET` N'EST PAS DANS LA BASE : une copie de la base ne livre aucune clé. LE CHANGER REND TOUTES
 // LES CLÉS ILLISIBLES — chacun ressaisit la sienne (l'app le dit : « clé à ressaisir »). Sans lui, ou sans
 // `APP_ORIGIN`, la fonction REFUSE (`config`), comme `link-claim` (A663) : jamais de repli silencieux.
-// `--no-verify-jwt` : la passerelle ne sait pas lire les clés publishable, et la vérification qui compte
-// est faite plus bas — un jeton invalide est refusé par PostgREST au premier appel, avant tout travail.
+// `--no-verify-jwt` N'EST PAS OBLIGATOIRE ICI (rectifié le 30/11/2026, mesuré sur deux projets) : la vérification qui
+// compte est faite plus bas — un jeton invalide est refusé par PostgREST au premier appel, avant tout travail. Avec la
+// vérification de la passerelle ACTIVÉE, une vraie session (jeton signé ES256) passe, la clé publishable aussi, et un
+// jeton à la signature fausse est arrêté par la passerelle avant la fonction : les deux réglages marchent, l'activé
+// ajoute une barrière. (`link-claim`, lui, exige `--no-verify-jwt` : son appelant n'a pas encore de compte.)
 // SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY et SUPABASE_ANON_KEY sont fournies par la plateforme.
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { claudeAsk, claudeModels } from './claude.ts';

@@ -207,7 +207,8 @@ Durée : ~30 min. Aucune compétence serveur avancée requise.
    peut pas limiter le NOMBRE d'appels qu'elle reçoit — une limite par adresse se règle, si besoin, à
    la passerelle du projet Supabase.
 5bis. (Pour brancher une IA, v5.178 — facultatif) Déployer la fonction serveur
-   [`supabase/functions/ia`](../supabase/functions/ia/index.ts) : `supabase functions deploy ia --no-verify-jwt`,
+   [`supabase/functions/ia`](../supabase/functions/ia/index.ts) : `supabase functions deploy ia` (avec ou sans
+   `--no-verify-jwt` : les deux réglages marchent, mesuré le 30/11/2026 — la fonction vérifie le jeton elle-même),
    puis, UNE FOIS, `supabase secrets set IA_KEY_SECRET="$(openssl rand -base64 32)"`. `APP_ORIGIN` est celui de
    l'étape 5. Ce secret chiffre les clés d'IA des comptes et **n'est pas dans la base** : le garder comme un mot de
    passe d'administration. **Le changer rend toutes les clés illisibles** — chacun ressaisit la sienne (l'app le
