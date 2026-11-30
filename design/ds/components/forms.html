@@ -3051,7 +3051,7 @@
   .su-card{margin:0 0 12px;padding:4px 14px;border-radius:var(--r-3);background:var(--work)}
   .su-card-h{display:flex;align-items:flex-start;gap:12px;padding:10px 0 6px}
   .su-card-h>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-  /* A845 — « À FAIRE » PAR URGENCE. `.su-val` : le △ d'une validation échue, dans la colonne des cases (32 px, même axe
+  /* A851 — « À FAIRE » PAR URGENCE. `.su-val` : le △ d'une validation échue, dans la colonne des cases (32 px, même axe
      que le rond d'une tâche). `.su-ed` : le crayon qui modifie la tâche — la rangée, elle, mène à l'élément. `.su-fold` :
      un groupe replié dont le TITRE est le bouton (« Afficher / Masquer » à droite), au lieu du triangle natif. */
   .su-val{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;font-size:var(--t-item)}
@@ -3066,9 +3066,9 @@
   .su-fold[open]>summary .su-aff::after{content:'Masquer'}
   .su-foot{display:flex;flex-wrap:wrap;gap:4px 16px;margin:16px 4px 0}
   .su-foot .linkbtn{margin-left:0;min-height:32px}
-  /* A846 — LA VEILLE. Elle reprend le dessin de « À faire » (groupes, cartes, replis) ; ne sont à elle que : la ligne
+  /* A852 — LA VEILLE. Elle reprend le dessin de « À faire » (groupes, cartes, replis) ; ne sont à elle que : la ligne
      d'état (`.vl-st`, ambre seulement en pause ou en panne — le registre de l'échéance, règle 8), la rangée d'une
-     parution (`.vl-row` : un titre qui est un LIEN vers PubMed, ses gestes dessous), la mise en avant (le rond « ↑ », `.vl-up`, est PURGÉ en A858 : la flèche prêtait à confusion ; A864 : un rond à drapeau, `.vl-flag`, et l'étiquette `.vl-tag`), et la rangée d'un élément dans les réglages (`.vl-el`). */
+     parution (`.vl-row` : un titre qui est un LIEN vers PubMed, ses gestes dessous), la mise en avant (le rond « ↑ », `.vl-up`, est PURGÉ en A864 : la flèche prêtait à confusion ; A870 : un rond à drapeau, `.vl-flag`, et l'étiquette `.vl-tag`), et la rangée d'un élément dans les réglages (`.vl-el`). */
   .vl-st{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin:0 0 12px;padding:8px 12px;border-radius:var(--r-2);background:var(--work);font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
   .vl-st.warn{background:var(--warn-soft);color:var(--ink)}
   .vl-st.warn b{color:var(--warn)}
@@ -3088,15 +3088,15 @@
   .vl-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 6px}
   .vl-line>.su-s{flex:1;min-width:0}
   .vl-line .linkbtn{margin-left:0;min-height:32px}
-  /* A847 — APPRENDRE. Les groupes, les cartes et la rangée d'un élément sont ceux de « À faire » et de la veille ; ne
+  /* A853 — APPRENDRE. Les groupes, les cartes et la rangée d'un élément sont ceux de « À faire » et de la veille ; ne
      sont à elle que : la question (`.ap-q`, au corps d'une étape), le blanc d'un texte à trous (`.ap-in`, dans la
      ligne), la rangée d'une étape à ordonner (`.ap-st`, ses deux flèches à 36 px), la relecture (`.ap-rev`). Le vert
      dit « comme dans le texte », l'ambre « là où l'on s'est trompé » (règle 8) — toujours avec ✓ ou △ et une phrase. */
   .ap-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin:0 0 8px}
   .ap-top .linkbtn{flex:none;margin-left:0;min-height:32px}
   .ap-top .su-s{min-width:0;text-align:right;overflow-wrap:anywhere}
-  .ap-q{margin:8px 0 12px;font-size:var(--t-item);font-weight:600;line-height:1.7;color:var(--ink);overflow-wrap:anywhere;white-space:pre-line}   /* pre-line : les paragraphes d'un cas (A849) */
-  .ap-cas{font-weight:500;line-height:1.6}   /* A849 : un cas est un récit, pas un énoncé d'une ligne */
+  .ap-q{margin:8px 0 12px;font-size:var(--t-item);font-weight:600;line-height:1.7;color:var(--ink);overflow-wrap:anywhere;white-space:pre-line}   /* pre-line : les paragraphes d'un cas (A855) */
+  .ap-cas{font-weight:500;line-height:1.6}   /* A855 : un cas est un récit, pas un énoncé d'une ligne */
   .ap-in{width:7em;max-width:100%;min-height:32px;margin:2px 4px;padding:2px 8px;border:1px solid var(--line-strong);border-radius:var(--r-1);background:var(--work);color:var(--ink);font:inherit;font-weight:700}
   .ap-ta{display:block;width:100%;min-height:88px;margin:0;padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item);line-height:1.4;resize:vertical}
   .ap-ta[readonly]{color:var(--ink-2)}
@@ -3116,7 +3116,7 @@
   .ap-tx{flex:1;min-width:0;font-size:var(--t-item);font-weight:600;line-height:1.3;overflow-wrap:anywhere}
   .ap-st>.su-late,.ap-st>.ap-ok{flex:none;font-size:var(--t-meta);white-space:nowrap}
   .ap-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:16px 0 0}
-  /* A848 — L'IA PAR COPIER-COLLER. Rien à elle que : la demande montrée (`.ia-pre`, en mono — c'est du texte à copier),
+  /* A854 — L'IA PAR COPIER-COLLER. Rien à elle que : la demande montrée (`.ia-pre`, en mono — c'est du texte à copier),
      la rangée du bouton « Copier » et de son accusé (`.ia-row`), l'erreur de lecture (`.ia-err`), et la note que l'IA
      a écrite (`.ia-note`, toujours en gris et précédée de « Selon l'IA » : ce n'est pas votre texte). */
   .ia-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:8px 0}
@@ -3125,17 +3125,17 @@
   .ia-err{margin:8px 0 0;font-size:var(--t-body);font-weight:600;line-height:1.4;color:var(--ink)}
   .ia-res{margin:12px 0 0}
   .ia-note{display:block;margin-top:2px;font-weight:500;color:var(--ink-2)}
-  /* A851-A853 — les écarts avec les maquettes. Le champ de recherche des parutions lues (`.vl-q`), le filtre par élément
+  /* A857-A859 — les écarts avec les maquettes. Le champ de recherche des parutions lues (`.vl-q`), le filtre par élément
      (son « ▾ »), « Tout marquer lu » sous un groupe (`.vl-all`) ; la rangée d'un interrupteur de « Veille et
      IA » (`.vi-row` : le libellé prend la place, l'interrupteur de l'app reste à droite). */
   .vl-list{min-width:0}
   .vl-q,.ia-in{display:block;width:100%;min-height:40px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item)}
   @media (pointer:coarse){.vl-q,.ia-in{font-size:16px}}
   .vl-q:focus-visible,.ia-in:focus-visible{outline:2px solid var(--act);outline-offset:2px}
-  /* A865-A867 — l'IA branchée. Le champ de la clé et les deux listes (fournisseur, modèle) ont le dessin du champ de
+  /* A871-A873 — l'IA branchée. Le champ de la clé et les deux listes (fournisseur, modèle) ont le dessin du champ de
      recherche des parutions (`.ia-in`) ; l'attente d'un envoi (`.ia-wait`) est une ligne grise précédée de la roue de l'app. */
   .ia-in{min-height:44px}
-  /* A868 : la clé est masquée par le DESSIN, pas par un champ « mot de passe » — un gestionnaire de mots de passe
+  /* A874 : la clé est masquée par le DESSIN, pas par un champ « mot de passe » — un gestionnaire de mots de passe
      proposerait de l'enregistrer, et elle irait dormir dans le trousseau synchronisé du navigateur. */
   .ia-secret{-webkit-text-security:disc}
   .ia-row>.linkbtn{min-height:32px}
@@ -3145,7 +3145,7 @@
   .ia-wait{display:flex;align-items:flex-start;min-height:24px;margin:8px 0 0;font-size:var(--t-body);line-height:1.4;color:var(--ink-2)}
   .ia-wait>.spin{flex:none;margin-top:2px}   /* sur deux lignes, la roue reste ronde et sur la première */
   .vl-all{margin:0 4px 12px}
-  /* A858-A863 — la reprise d'après les maquettes. LA CARTE À RANGÉES (`.vi-card`) : un bord, des rangées de 52 px séparées
+  /* A864-A869 — la reprise d'après les maquettes. LA CARTE À RANGÉES (`.vi-card`) : un bord, des rangées de 52 px séparées
      d'un filet ; une rangée porte un interrupteur, une valeur à droite (`.vi-val`), ou un chevron quand elle mène
      ailleurs (`.vi-nav`). Les rubriques d'une relecture ou d'une lecture (`.ia-sec`) vivent dans la même carte. */
   .vi-card{margin:0 0 12px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--work)}
@@ -9355,14 +9355,7 @@
     background:var(--work);font:inherit;font-size:var(--t-body);font-weight:700;color:var(--ink);cursor:pointer}
   .mdb-chip:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .mdb-chip svg{width:14px;height:14px}
-  .mdb-chip.on{border-color:var(--act);background:var(--primary-soft);color:var(--act)}
-  .mdb-chip.crit.on{border-color:var(--crit-line);background:var(--crit-soft);color:var(--crit)}
-  .mdb-chip.vig.on{border-color:var(--warn-line);background:var(--warn-soft);color:var(--warn)}
-  .mdb-chip.ok.on{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
   .mdb-imgv{margin:0 0 8px}
-  /* A772 : le bloc liste ouvert — « Dans l'élément n : » puis Image · Vidéo (le libellé suit le curseur). */
-  .mdb-lctx{align-self:center;font-size:var(--t-meta);font-weight:700;color:var(--ink-2)}
-  .mdb-chip:disabled{opacity:.45;cursor:default}
   @media (pointer:coarse){.mdb-tools .mdb-chip{min-height:36px}}
   /* A772-A773 : la vignette d'une image dans un choix de média (menu ou feuille). */
   .mm-thumb{display:block;width:40px;height:30px;object-fit:cover;border-radius:3px;border:1px solid var(--line)}
@@ -9884,6 +9877,23 @@
   /* Badge « binaire pas encore sur cet appareil » (v4.4.6) : registre ATTENTION, glyphe + texte. */
   .att-cloud{flex:none;font-size:11px;font-weight:700;color:var(--warn);white-space:nowrap}
   .att-cloud.rx-in{color:var(--ink-2)}   /* A781 : en cours de réception — neutre, rien n'est à faire */
+  /* A847 : mettre un média dans un tableau — les cases cibles du mode « Déplacement », la fenêtre « Choisir la case ». */
+  .md-doc:has(.ed-grab.eg-med) .mdb:not(.grabbed) :is(td,th){cursor:pointer}
+  .md-doc:has(.ed-grab.eg-med) .mdb:not(.grabbed) :is(td,th):hover,.md-doc .mdb :is(td,th).cel-on{outline:2px dashed var(--act);outline-offset:-3px;background:var(--primary-soft)}
+  .mdch-ctx{margin:0 0 12px;color:var(--ink-2);font-size:var(--t-body)}
+  .mdch-sc{overflow-x:auto}
+  .mdch-g{border-collapse:separate;border-spacing:0;width:100%;font-size:var(--t-body)}
+  .mdch-g td{border:1px solid var(--line);padding:8px;vertical-align:top;min-width:96px;height:64px;cursor:pointer}
+  .mdch-g td b{display:block;font-weight:600;margin-bottom:4px}
+  .mdch-g td.mdch-h b{font-weight:800}
+  .mdch-g td:hover,.mdch-g td.on,.mdch-g td:focus-visible{outline:2px dashed var(--act);outline-offset:-3px;background:var(--primary-soft)}
+  .mdch-th{display:inline-flex;align-items:center;justify-content:center;width:40px;height:28px;object-fit:cover;border-radius:3px;margin:0 4px 4px 0;background:var(--work);color:var(--ink-2);vertical-align:top}
+  .mdch-add{display:flex;gap:8px;margin-top:12px}
+  .mdch-st{margin:12px 0 0;font-weight:700;color:var(--act);font-size:var(--t-body)}
+  .mdch-ok{width:100%;margin-top:12px;min-height:44px}
+  .mm-res{display:contents}   /* A846 : la zone que la recherche d'un menu réécrit */
+  .popmenu .mm-note{white-space:normal;margin:8px 10px;font-size:var(--t-meta)}
+  .att-box{display:contents}   /* A845 : l'emplacement de la carte « Documents », repeinte sur place */
   .att-erow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
   .att-erow input[type="text"]{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--work);color:var(--ink)}
   /* Étroit (v5.44) : le nom garde toute la ligne, index · taille · outils passent dessous, à droite. */

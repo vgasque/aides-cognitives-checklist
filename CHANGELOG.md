@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## [5.178.3] — 2026-11-30
+Fusion de la branche principale, et renumérotation. Aucun changement de fonction.
+- La branche principale avait publié entre-temps les versions 5.166.0 à 5.170.0 (éditeur : images, tableaux, liens vers
+  un PDF) et les décisions A844 à A849. Les mêmes numéros avaient servi ici pour la veille, « Apprendre » et l'IA.
+- La branche principale fait foi. Ce travail-ci glisse : versions 5.166–5.173 → **5.171–5.178**, décisions A844–A868 →
+  **A850–A874**. Ces numéros n'avaient jamais atteint la branche principale ; aucune adresse publiée ne change.
+- Les deux travaux avaient corrigé le même défaut de l'éditeur (« ↵ À la ligne » qui s'éteignait à la frappe) : le
+  correctif de la branche principale est gardé.
+
 ## [5.178.2] — 2026-11-30
 Fenêtre « Demander à une IA » : deux défauts de mise en page, vus sur capture à 360 px et 130 % de taille de texte.
 - Le guillemet ouvrant ne reste plus seul en fin de ligne devant le nom de l'élément (A621).
@@ -145,6 +154,63 @@ La veille : ce qui est paru depuis la validation de vos aides et protocoles (A85
 - Rien d'autre ne change pour l'instant : la veille, l'IA et « Apprendre » arriveront par lots (plan dans
   `docs/decisions/lot-v5-171.md`).
 
+## [5.170.0] — 2026-11-29
+Sortir une image d'un tableau (A848) ; glisser une image sans la recopier (A849). Aucune mise à jour du serveur.
+- **Dans la grille, le ✕ d'une vignette propose « Sortir sous le tableau »** : l'image redevient un bloc juste après le
+  tableau, avec sa légende. « Retirer de la case » reste dessous.
+- **« Sortir les images du tableau »** dans le menu ⠿ du tableau (au téléphone, dans « ⋯ » de la grille) : toutes les
+  images deviennent des blocs sous le tableau ; le texte des cases reste.
+- **Au bureau, une vignette se glisse hors du tableau** : entre deux blocs, ou dans une case d'un autre tableau.
+- Un seul ↶ annule le tout.
+- **Corrigé : glisser une image d'un endroit à l'autre de la page la recopiait** (le navigateur la prenait pour un fichier
+  déposé). Une image seule se déplace désormais comme son bloc ; une image dans une liste ne se glisse plus.
+
+## [5.169.0] — 2026-11-28
+Mettre une image du texte dans un tableau (A847). Aucune mise à jour du serveur.
+- **« ＋ Image » d'une case déplace l'image choisie** : chaque image dit où elle est (« dans le texte · sous « Technique » »,
+  « déjà dans ce tableau »…) ; choisie, elle quitte sa place au lieu de rester en double. « Copier plutôt que
+  déplacer… » reste possible.
+- **En déplaçant une image** (⠿ glissé au bureau, ou « Déplacer »), une case de tableau est une destination : le bandeau
+  nomme la case visée, un clic ou un lâcher l'y pose.
+- **« Mettre dans un tableau… »** dans la barre de sélection : on choisit le tableau, puis la case ; les images suivantes
+  remplissent les cases vides, une ligne s'ajoute si besoin. Au téléphone, toucher choisit la case, « Mettre ici »
+  confirme.
+- Dans une case, l'image devient une vignette ; une case sans libellé prend sa légende. Un seul ↶ annule le tout.
+
+## [5.168.0] — 2026-11-28
+Trouver un PDF parmi des centaines pour le lier ou le joindre (A846). Aucune mise à jour du serveur.
+- **Une recherche dans le choix d'un document** : par le nom du PDF, par l'aide ou le protocole qui le porte, et dans le
+  texte des PDF déjà sur l'appareil — avec la page : choisir un résultat lie directement vers cette page. Une faute de
+  frappe est corrigée, et c'est dit.
+- **Sans rien taper** : « Joindre un PDF… » en tête, les documents de l'élément, les cinq derniers utilisés, puis une
+  rangée par bibliothèque (et Perso) avec son nombre de documents, qui s'ouvre de A à Z.
+- **Les PDF des autres bibliothèques sont proposés** (« sera copié ») : choisi, le document est copié dans la
+  bibliothèque de l'élément.
+- Le même choix sert à « Lien vers un document », à « Ajouter › Document (PDF) » et à « Joindre un document existant ».
+
+## [5.167.0] — 2026-11-28
+Lier un document PDF déjà présent dans la bibliothèque (A845). Aucune mise à jour du serveur.
+- **« ＋ Insérer › Lien vers un document » propose tous les documents utiles** : ceux du protocole, ceux des autres
+  aides et protocoles de la même bibliothèque (avec leur provenance), et « Joindre un PDF… » — même quand le protocole a
+  déjà un document. Choisir un document d'ailleurs le joint au protocole et le lie, d'un geste.
+- **« Ajouter › Document (PDF) » propose aussi les documents de la bibliothèque**, dans une aide comme dans un protocole.
+- **Corrigé : en mise en forme en direct, joindre un PDF depuis le texte posait le lien au mauvais endroit**, au milieu
+  d'un autre paragraphe. Le lien va désormais sur le mot sélectionné, et le bloc reste ouvert.
+- **Corrigé : « ↵ À la ligne » disparaissait de la barre dès la première lettre tapée dans un paragraphe** (Chrome
+  récent).
+
+## [5.166.0] — 2026-11-27
+Ouvrir un titre, une liste ou un encadré ne fait plus descendre la suite (A844). Aucune mise à jour du serveur.
+- **Plus de boutons sous un titre, une liste ou un encadré ouverts** (niveau du titre ; « Dans l'élément : Image ·
+  Vidéo » ; Alerte · Attention · Information · Confirmation). Ils ajoutaient 40 px sous le bloc ; la barre de mise en forme
+  fait le même travail.
+- **« Titre » et « Encadré » cochent l'état en cours** : le niveau du titre, le registre de l'encadré. Un menu de choix
+  s'ouvre sur l'option cochée.
+- **Corrigé : changer le registre d'un encadré par « Encadré » le remplace.** Avant, un second marqueur s'ajoutait sous le
+  premier (« > [!WARNING] » puis « > [!NOTE] »), en mise en forme en direct comme en mode Texte.
+- **« ＋ Insérer › Image › Dans l'élément » propose aussi les images déjà dans le protocole**, comme le bouton retiré.
+- **« Sortir les images de la liste »** est dans « ⋯ » du bloc ouvert.
+
 ## [5.165.0] — 2026-11-27
 Écrire un protocole sans que le bloc saute (A841-A843). Aucune mise à jour du serveur.
 - **Plus de rangée de boutons sous le bloc ouvert** : « ⋯ » (bloc après ou avant, déplacer, sélectionner, dupliquer,
@@ -176,66 +242,3 @@ serveur.
 - **Sélectionner plusieurs blocs à la souris** : le cadre part aussi de l'espace vide à droite d'une ligne (comme dans
   Notion), en plus de la marge droite. Un simple clic au même endroit ouvre toujours le bloc.
 - Témoins : `audit-doctrine` « A837-A839 » ; A552, A634, A805 et A816 mis à jour.
-
-## [5.163.1] — 2026-11-27
-Une seule poignée, bien alignée (A836, amende A833). Aucune mise à jour du serveur.
-- **Au bureau, une seule poignée « ⠿ » au survol d'un bloc, centrée sur sa première ligne** — titre, paragraphe, puce ou
-  encadré. Les deux boutons empilés de la v5.163.0 mettaient ⠿ en face du bloc SUIVANT pour tout bloc d'une ligne, et
-  la colonne était 3 à 5 px trop haute sur les titres.
-- **Cliquer ⠿ ouvre « Ajouter dessous »** : les dix types de bloc en pastilles (Texte, les trois titres, Encadré, Liste,
-  Cases, Tableau, Image, Filet) — deux clics pour ajouter, comme avant ; puis « Bloc dessus… », « Déplacer »,
-  « Sélectionner », « Dupliquer », « Supprimer ». **Glisser ⠿** déplace le bloc, comme avant.
-- Le texte de l'éditeur ne recule toujours que de 20 px.
-
-## [5.163.0] — 2026-11-27
-Modifier un protocole sans que la page saute (A833-A835). Aucune mise à jour du serveur.
-- **Au bureau, un clic sur un bloc l'ouvre toujours.** Les « ＋ » qui paraissaient au survol mordaient sur le haut et le
-  bas du texte, et la poignée ⠿ (invisible) sur la fin de la première ligne : un clic pour écrire ouvrait « Ajouter un
-  bloc » ou prenait le bloc. « ＋ » (un bloc dessous ; ⌥ : dessus) et « ⠿ » vivent maintenant dans une colonne étroite à
-  gauche du bloc survolé ; le texte ne recule que de 20 px. Rien n'est plus posé sur le texte. Le crayon ne paraît plus
-  qu'au clavier (Tab). En fenêtre étroite (moins de 560 px), comme au téléphone : les boutons du bloc ouvert.
-- **Les boutons d'un bloc ouvert tiennent sur une ligne**, au téléphone aussi (ils en faisaient trois, ≈ 140 px) :
-  « ⠿ Déplacer », « ＋ Bloc », « ⋯ » (Bloc avant, Sélectionner, Dupliquer, Supprimer) et « Terminé ». Au bureau large, tous
-  restent visibles. Après Entrée, le premier caractère ne fait plus descendre la suite de 92 px.
-- **La barre de mise en forme tient sur une ligne**, y compris au-dessus du clavier et à 375 px (iPhone mini, SE) :
-  « ↵ À la ligne » ne change plus de taille en cours de frappe.
-- **Le Plan suit le bloc qu'on écrit** (il disait la dernière section du protocole pendant la frappe).
-- Témoins : `audit-doctrine` (section A833-A835 ; témoins A610 et A829 mis à jour ; témoin A552 réparé : au téléphone il
-  touchait « Retour » de l'en-tête), vérifiés capables d'échouer.
-
-## [5.162.0] — 2026-11-27
-- **Effacer au tout début d'un bloc ouvert ramène au bloc précédent** (mise en forme en direct, convention de Notion et Gutenberg, A832) : un bloc vide — celui qu'Entrée vient d'ouvrir — disparaît et le bloc précédent s'ouvre, curseur à sa fin ; un titre, une citation ou une puce redevient d'abord un paragraphe ; un paragraphe rejoint la fin du paragraphe, du titre, de la dernière puce ou de la citation qui le précède (jonction stricte, sans espace ajoutée). Un geste, une annulation (⌘Z ou ↶).
-- **Écarts assumés, pour un protocole** : rien ne se passe devant une image, une vidéo, un tableau, un séparateur, un encadré ou du code (jamais de bloc sélectionné puis supprimé au second appui) ; un encadré ou du code ne se convertit jamais ; **la touche maintenue s'arrête à la frontière** — seul un appui neuf passe au bloc précédent, le texte de celui-ci n'est jamais entamé.
-- Témoins : `tests.html` (groupe A832) et `audit-doctrine` (section A832, 1280 et 390 px), vérifiés capables d'échouer.
-
-## [5.161.0] — 2026-11-27
-Le trait des sous-listes, en essai (A831). Aucune mise à jour du serveur.
-- **En lecture, plus de trait vertical à gauche des sous-puces** : le retrait et la puce ronde suffisent à montrer le
-  niveau. Dans l'éditeur, le trait reste : c'est là qu'on construit la structure. C'est un essai, à revoir à l'usage.
-- **Une image collée ou insérée au bout d'un paragraphe ne laisse plus deux lignes vides** dans le texte avant le bloc
-  suivant (rien ne changeait à l'écran ; le Markdown est propre).
-
-## [5.160.0] — 2026-11-26
-La touche Entrée en mise en forme en direct (A829), et une correction de l'insertion des images (A830). Aucune mise à
-jour du serveur.
-- **Entrée termine le bloc et ouvre le suivant.** Dans un paragraphe, Entrée le coupe au curseur et ouvre la suite
-  dessous ; au bout, un paragraphe vide s'ouvre, prêt à écrire. Un titre se valide et un paragraphe s'ouvre dessous.
-  Une liste garde son Entrée (nouvelle puce) ; sur une puce vide, on sort vers un paragraphe. Un encadré ou un bloc de
-  code vont à la ligne, et on en sort par deux Entrée au bout. ⌘ Entrée ou Échap ferment le bloc, comme avant.
-- **Aller à la ligne dans le même paragraphe** : Maj+Entrée au clavier, et le bouton « ↵ À la ligne » de la barre (au
-  téléphone surtout), visible quand le curseur est dans un paragraphe.
-- **Les raccourcis s'affichent dans les boutons** à la souris : « Échap » sur « Terminé », « ⇧⏎ » sur « ↵ À la ligne ».
-  Rien n'ajoute de hauteur : si la place manque, ils se taisent.
-- Un paragraphe vide qu'on quitte sans rien écrire ne laisse aucune ligne vide dans le texte. ↶ défait une coupe d'un
-  seul coup.
-- **Corrigé** : une image insérée, collée ou une vidéo ajoutée depuis un paragraphe ouvert au milieu d'un mot coupait le
-  paragraphe en deux ; elle se pose désormais après le paragraphe.
-- Le Markdown entier ne change pas : Entrée y reste un retour à la ligne.
-
-## [5.159.0] — 2026-11-26
-Les titres de troisième niveau, redessinés (A828). Aucune mise à jour du serveur.
-- **Un titre `###` devient une rubrique** : en capitales espacées, sans le trait qu'il avait dessous depuis la
-  v5.157. Il ne se confond plus avec une ligne en gras (« **Mesure** : … »), et le trait ne coupe plus le titre de
-  son contenu. Seul le `#` garde son trait, au-dessus : il sépare deux grandes sections. En lecture comme dans
-  l'éditeur. Le texte écrit ne change pas (le Plan, le sommaire et la recherche gardent la casse) ; une unité
-  écrite dans un `###` (« mL ») s'y affiche en capitales.

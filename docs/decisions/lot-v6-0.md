@@ -998,6 +998,8 @@ bureau ; vérifié capable d'échouer : 7 rouges sur l'avant), « Éditeur · A5
 
 ## A548 — Le bloc ouvert se règle sur place ; glisser un bloc (v5.77.0)
 
+> **Amendé par A844** (lot v5.166) : les pastilles de registre de l'encadré ouvert sont retirées : « Encadré ▾ » de la barre coche le registre et le remplace.
+
 *Suite d'A547 (« pas encore fait ») et de la planche B (B2, B4). Demande de l'auteur : « poursuis ».*
 
 - **Encadré ouvert** : ses quatre registres en pastilles au-dessus du champ (`[data-mdbreg]`, `role="radio"`) —
@@ -1017,6 +1019,8 @@ Témoins : `tests.html` (`mdBlkMoveTo`) ; `audit-doctrine` « Éditeur · A548 �
 l'avant ; le glisser est éprouvé par événements de glisser-déposer).
 
 ## A549 — Déplacer un bloc d'une référence : « Prendre / Poser », le geste de l'éditeur d'aide (v5.78.0)
+
+> **Amendé par A847** (lot v5.169) : en déplaçant des médias seuls, les cases des tableaux sont aussi des destinations (clic ou lâcher).
 
 *Renverse la poignée de glisser d'A548 et retire Monter / Descendre d'A547. Demande de l'auteur : « reprends le
 déplacement comme lorsqu'on modifie une aide et qu'on déplace des blocs, pour être cohérent ».*
