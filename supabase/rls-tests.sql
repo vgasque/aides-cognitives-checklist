@@ -59,6 +59,10 @@ declare
   xav   uuid := 'a7960000-0000-0000-0000-000000000001';   -- administrateur de la bibliothèque (son créateur)
   yan   uuid := 'a7960000-0000-0000-0000-000000000002';   -- lecteur
   zoe   uuid := 'a7960000-0000-0000-0000-000000000003';   -- hors de la bibliothèque
+  -- §24 (A865), comptes et session dédiés
+  abe   uuid := 'a8650000-0000-0000-0000-000000000001';
+  bea   uuid := 'a8650000-0000-0000-0000-000000000002';
+  v_s24 uuid := 'a8650000-0000-0000-0000-0000000000a1';
   -- §22 (A771), comptes dédiés
   vic   uuid := 'a7710000-0000-0000-0000-000000000001';   -- administrateur de l'instance
   wes   uuid := 'a7710000-0000-0000-0000-000000000002';   -- compte ordinaire, propriétaire des fichiers
@@ -2722,6 +2726,98 @@ begin
   select count(*) into v_cnt from public.protocols where id='p796-dra';
   if v_cnt <> 0 then raise exception 'ÉCHEC 23.6 : repassé en brouillon, le protocole reste lisible par le lecteur'; end if;
   reset role;
+
+  ------------------------------------------------------------------ 24. L'IA branchée (A865)
+  reset role;
+  insert into auth.users (id, email, email_confirmed_at) values (abe,'abe@test.local',now()),(bea,'bea@test.local',now());
+  insert into public.user_status(user_id,email,status) values (abe,'abe@test.local','approved'),(bea,'bea@test.local','approved')
+    on conflict (user_id) do update set status='approved';
+  insert into auth.sessions(id, user_id) values (v_s24, abe);
+  -- 24.1 Aucun appareil ne lit les deux tables, ni n'y écrit.
+  perform set_config('request.jwt.claims', json_build_object('sub',abe,'role','authenticated')::text, true);
+  set local role authenticated;
+  begin perform 1 from public.ai_keys limit 1;
+    raise exception 'ÉCHEC 24.1 : un compte lit ai_keys';
+  exception when insufficient_privilege then null; end;
+  begin insert into public.ai_keys(user_id,provider,key_enc) values (abe,'claude',repeat('x',60));
+    raise exception 'ÉCHEC 24.1 : un compte écrit ai_keys';
+  exception when insufficient_privilege then null; end;
+  begin perform 1 from public.ai_usage limit 1;
+    raise exception 'ÉCHEC 24.1 : un compte lit ai_usage';
+  exception when insufficient_privilege then null; end;
+  begin perform public.ia_key_put_srv(abe,'claude',repeat('x',60),'abcd',null);
+    raise exception 'ÉCHEC 24.1 : un compte appelle ia_key_put_srv';
+  exception when insufficient_privilege then null; end;
+  -- 24.2 Sans clé : rien de branché, et aucun envoi.
+  v_j := public.ia_me();
+  if (v_j->>'ok')::boolean is not true or jsonb_array_length(v_j->'keys') <> 0 then raise exception 'ÉCHEC 24.2 : ia_me sans clé (%)', v_j; end if;
+  v_j := public.ia_take();
+  if v_j->>'err' is distinct from 'cle' then raise exception 'ÉCHEC 24.2 : un envoi sans clé (%)', v_j; end if;
+  reset role;
+  -- 24.3 La clé posée par la fonction (clé de service) : ce qui en sort n'est jamais la clé.
+  perform public.ia_key_put_srv(abe,'claude','v1.'||repeat('A',60),'wxyz','claude-opus-5-5');
+  perform public.ia_key_put_srv(abe,'mistral','v1.'||repeat('B',60),'1234',null);
+  if (select count(*) from public.ai_keys where user_id = abe and active) <> 1 then raise exception 'ÉCHEC 24.3 : plus d''une clé sert'; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub',abe,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.ia_me();
+  if jsonb_array_length(v_j->'keys') <> 2 or v_j::text like '%v1.%' or v_j::text like '%key_enc%' then
+    raise exception 'ÉCHEC 24.3 : ia_me laisse sortir la clé, ou ne rend pas les deux fournisseurs (%)', v_j; end if;
+  -- la dernière posée sert, mais elle n'a pas de modèle : l'envoi le dit
+  v_j := public.ia_take();
+  if v_j->>'err' is distinct from 'modele' then raise exception 'ÉCHEC 24.3 : un envoi sans modèle (%)', v_j; end if;
+  v_j := public.ia_use('claude', null);
+  if (select (x->>'active')::boolean from jsonb_array_elements(v_j->'keys') x where x->>'provider'='claude') is not true then
+    raise exception 'ÉCHEC 24.3 : ia_use ne fait pas servir le fournisseur choisi (%)', v_j; end if;
+  begin perform public.ia_use('claude', 'modèle; drop');
+    raise exception 'ÉCHEC 24.3 : un nom de modèle hors forme est accepté';
+  exception when others then if sqlerrm not like '%invalid model%' then raise; end if; end;
+  begin perform public.ia_use('gemini', null);
+    raise exception 'ÉCHEC 24.3 : un fournisseur sans clé est choisi';
+  exception when others then if sqlerrm not like '%no key%' then raise; end if; end;
+  -- 24.4 L'envoi : compté, rendu avec l'identité de l'appelant, plafonné.
+  v_j := public.ia_take();
+  if (v_j->>'ok')::boolean is not true or (v_j->>'uid')::uuid <> abe or v_j->>'provider' <> 'claude'
+     or v_j->>'model' <> 'claude-opus-5-5' or (v_j->>'n')::int <> 1 then raise exception 'ÉCHEC 24.4 : ia_take (%)', v_j; end if;
+  reset role;
+  update public.ai_usage set n = public.ia_max() where user_id = abe;
+  perform set_config('request.jwt.claims', json_build_object('sub',abe,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.ia_take();
+  if v_j->>'err' is distinct from 'plafond' then raise exception 'ÉCHEC 24.4 : le plafond ne retient pas (%)', v_j; end if;
+  reset role;
+  if (select n from public.ai_usage where user_id = abe) <> public.ia_max() then raise exception 'ÉCHEC 24.4 : un envoi refusé a été compté'; end if;
+  -- 24.5 Un autre compte ne voit rien de celui-ci.
+  perform set_config('request.jwt.claims', json_build_object('sub',bea,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.ia_me();
+  if jsonb_array_length(v_j->'keys') <> 0 or (v_j->>'used')::int <> 0 then raise exception 'ÉCHEC 24.5 : un compte voit l''IA d''un autre (%)', v_j; end if;
+  reset role;
+  -- 24.6 Un appareil temporaire : rien à voir, rien à brancher, rien à envoyer.
+  perform set_config('request.jwt.claims', json_build_object('sub',abe,'role','authenticated','session_id',v_s24)::text, true);
+  set local role authenticated;
+  v_j := public.link_self(encode(extensions.digest('cle-24-0123456789abcdef', 'sha256'), 'hex'), 'Chrome · Windows', now() + interval '5 hours');
+  if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 24.6 : la session ne se déclare pas poste (%)', v_j; end if;
+  v_j := public.ia_me();
+  if (v_j->>'poste')::boolean is not true or jsonb_array_length(v_j->'keys') <> 0 then raise exception 'ÉCHEC 24.6 : un poste voit ce qui est branché (%)', v_j; end if;
+  v_j := public.ia_take();
+  if v_j->>'err' is distinct from 'refuse' then raise exception 'ÉCHEC 24.6 : un poste envoie à l''IA (%)', v_j; end if;
+  begin perform public.ia_use('claude', null);
+    raise exception 'ÉCHEC 24.6 : un poste choisit l''IA du compte';
+  exception when others then if sqlerrm not like '%not allowed%' then raise; end if; end;
+  begin perform public.ia_forget('claude');
+    raise exception 'ÉCHEC 24.6 : un poste retire une clé';
+  exception when others then if sqlerrm not like '%not allowed%' then raise; end if; end;
+  reset role;
+  -- 24.7 Retirer : la ligne part ; supprimer le compte : tout part avec lui.
+  perform set_config('request.jwt.claims', json_build_object('sub',abe,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.ia_forget('mistral');
+  if jsonb_array_length(v_j->'keys') <> 1 then raise exception 'ÉCHEC 24.7 : ia_forget ne retire pas la clé (%)', v_j; end if;
+  reset role;
+  delete from auth.users where id = abe;
+  if exists (select 1 from public.ai_keys where user_id = abe) or exists (select 1 from public.ai_usage where user_id = abe) then
+    raise exception 'ÉCHEC 24.7 : la clé ou le compte d''envois survit au compte'; end if;
 
   ------------------------------------------------------------------ FIN
   reset role;

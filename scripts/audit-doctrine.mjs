@@ -11789,6 +11789,151 @@ await sec('A845 · « À faire » se range par urgence : le retard et l’échu 
   await page.close();
 });
 
+await sec('A865-A867 · l’IA branchée : la clé ne revient jamais, le réglage « Votre IA », l’envoi par le serveur, la lecture sur le résumé, les refus dans les mots de l’app, le copier-coller toujours là', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  // LE FAUX SERVEUR : ce que la fonction `ia` et les trois fonctions SQL répondent (éprouvées, elles, sur un vrai projet).
+  const cors={'access-control-allow-origin':'*'},srv={keys:[],used:0,max:60,ko:false},vus=[],MODS=['claude-haiku-5-5','claude-opus-5-5','claude-sonnet-5-5'];
+  let rep={body:{ok:false,err:'fournisseur'},status:502,wait:0};
+  const me=()=>({ok:true,poste:false,uid:'u1',max:srv.max,used:srv.used,keys:srv.keys});
+  await page.route(/\/functions\/v1\/ia/,async route=>{const q=route.request();if(q.method()!=='POST')return route.fulfill({status:200,headers:cors,body:'ok'});
+    const b=JSON.parse(q.postData()||'{}'),J=(o,s=200)=>route.fulfill({status:s,contentType:'application/json',headers:cors,body:JSON.stringify(o)});vus.push(b);
+    if(b.a==='key'){if(/fausse/.test(b.key))return J({ok:false,err:'cle'},409);
+      srv.keys=srv.keys.filter(k=>k.provider!==b.provider).map(k=>({...k,active:false}));srv.keys.push({provider:b.provider,hint:b.key.slice(-4),model:b.provider==='claude'?'claude-opus-5-5':null,active:true,key_enc:'v1.NE-DOIT-JAMAIS-ETRE-GARDE'});
+      return J({ok:true,hint:b.key.slice(-4),model:b.provider==='claude'?'claude-opus-5-5':null,models:MODS});}
+    if(b.a==='models')return J({ok:true,models:MODS.concat(['<img src=x onerror=alert(1)>'])});
+    if(b.a==='ask'){if(rep.wait)await new Promise(r=>setTimeout(r,rep.wait));if(rep.body.ok)srv.used++;return J(rep.body,rep.status||200);}
+    return J({ok:false,err:'bad_request'},400);});
+  await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const q=route.request(),m=q.url().match(/rpc\/([a-z_]+)/),J=(o,s=200)=>route.fulfill({status:s,contentType:'application/json',headers:cors,body:JSON.stringify(o)});
+    let b={};try{b=JSON.parse(q.postData()||'{}');}catch(e){}
+    if(m&&m[1]==='ia_me')return srv.ko?J({message:'not found'},404):J(me());
+    if(m&&m[1]==='ia_use'){vus.push({rpc:'ia_use',...b});srv.keys=srv.keys.map(k=>({...k,active:k.provider===b.p_provider,model:(k.provider===b.p_provider&&b.p_model)?b.p_model:k.model}));return J(me());}
+    if(m&&m[1]==='ia_forget'){vus.push({rpc:'ia_forget',...b});srv.keys=srv.keys.filter(k=>k.provider!==b.p_provider);return J(me());}
+    J([]);});
+  await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const mesure=sel=>page.evaluate(sel=>{const L=e=>{const r=document.createRange(),ys=new Set(),w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;
+      while((n=w.nextNode())){if(!n.nodeValue.trim())continue;r.selectNodeContents(n);[...r.getClientRects()].forEach(c=>{if(c.width>1)ys.add(Math.round(c.top/4));});}return ys.size;};
+    const V=document.querySelector(sel),bs=[...V.querySelectorAll('button,summary')].filter(b=>b.getBoundingClientRect().width>0&&!b.classList.contains('vi-nav'));
+    return {multi:bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)),deb:V.scrollWidth>V.clientWidth+1,champs:[...V.querySelectorAll('input,textarea,select')].filter(i=>parseFloat(getComputedStyle(i).fontSize)<16).length};},sel);
+  const net=m=>!m.multi.length&&!m.petits.length&&!m.deb&&!m.champs;
+  // 1. Sans compte : le copier-coller, et rien à brancher. Connecté : la rangée qui mène à l'écran de la clé.
+  const a=await page.evaluate(async()=>{const o={},s=Auth.session;Auth.session=null;const h0=iaSetHtml();Auth.session=s;
+    o.sansCompte=/Par copier-coller/.test(h0)&&!/data-iasrv/.test(h0)&&/Avec un compte/.test(h0);
+    iaSetOpen();await __acCalme(400);const B=document.getElementById('iaSetBody'),r=B.querySelector('[data-iasrv]');
+    o.rangee=!!r&&/Brancher votre IA/.test(r.textContent)&&/Sinon, par copier-coller/.test(r.textContent)&&!r.querySelector('.vi-val');
+    o.premiere=!!r&&r===r.closest('.vi-card').firstElementChild&&r.closest('.vi-card').previousElementSibling.textContent==='Avec votre IA';
+    o.pied=/l’application n’appelle aucune IA/.test(B.textContent);o.off=iaSrvOn()===false;
+    r.click();await __acCalme(400);const M=document.getElementById('iaBody'),k=document.getElementById('iaKey'),p=document.getElementById('iaProv');
+    o.titre=document.getElementById('iaModalTitle').textContent;o.four=[...p.options].map(x=>x.textContent).join('|');
+    o.champ=!!k&&k.type==='password'&&k.autocomplete==='off'&&k.maxLength===300;
+    o.dit=/vos demandes partent chez Anthropic/.test(M.textContent)&&/Jamais pendant une session, jamais de donnée de patient/.test(M.textContent)&&/la garde chiffrée sur son serveur/.test(M.textContent);
+    o.pied2=[...document.querySelectorAll('#iaFoot .btn')].map(b=>b.textContent).join('|');return o;});
+  const m1=await mesure('#iaModal .ai-card');
+  t('A867 · sans compte, « Par copier-coller » et rien à brancher ; connecté, « Brancher votre IA » est la première rangée de « Avec votre IA » ; l’écran : quatre fournisseurs, un champ de clé masqué, et ce qui partira écrit avant d’enregistrer',
+    a.sansCompte&&a.rangee&&a.premiere&&a.pied&&a.off&&a.titre==='Votre IA'&&a.four==='Claude · Anthropic|Mistral · Mistral AI|Gemini · Google|ChatGPT · OpenAI'&&a.champ&&a.dit&&a.pied2==='Fermer|Enregistrer la clé'&&net(m1),JSON.stringify({a,m1}));
+  // 2. Une clé hors forme n'est pas envoyée ; une clé refusée par le fournisseur n'est pas rangée ; une clé reçue ne revient jamais.
+  await page.fill('#iaKey','trop court');await page.click('#iaFoot [data-iakey]');await calme(page,200);
+  const b0=await page.evaluate(()=>({err:(document.querySelector('#iaBody .ia-err')||{}).textContent||'',vide:document.getElementById('iaKey').value===''}));
+  const n0=vus.length;
+  await page.fill('#iaKey','sk-cle-fausse-0123456789');await page.click('#iaFoot [data-iakey]');await calme(page,500);
+  const b1=await page.evaluate(()=>({err:(document.querySelector('#iaBody .ia-err')||{}).textContent||'',vide:document.getElementById('iaKey').value==='',srv:ia.srv}));
+  await page.fill('#iaKey','sk-ant-vraie-0123456789-WXYZ');await page.click('#iaFoot [data-iakey]');await calme(page,600);
+  const b2=await page.evaluate(()=>{const M=document.getElementById('iaBody'),s=document.getElementById('iaModel'),tout=document.documentElement.outerHTML+JSON.stringify(Object.assign({},localStorage))+JSON.stringify(_iaSrv)+JSON.stringify(ia);
+    return {dit:/Clé enregistrée/.test(M.textContent)&&/Elle se termine par « WXYZ »/.test(M.textContent),champ:!document.getElementById('iaKey'),modeles:s?[...s.options].map(x=>x.value).join('|'):'',choisi:s&&s.value,
+      fuite:/sk-ant-vraie/.test(tout)||/NE-DOIT-JAMAIS/.test(tout),srv:JSON.stringify(ia.srv),sto:JSON.stringify(JSON.parse(localStorage.getItem(spaceKey('ac-ia'))).srv),
+      rangee:document.querySelector('#iaSetBody [data-iasrv]').textContent,on:iaSrvOn(),pied:[...document.querySelectorAll('#iaFoot .btn')].map(x=>x.textContent).join('|')};});
+  const m2=await mesure('#iaModal .ai-card');
+  t('A865 · une clé hors forme n’est pas envoyée, une clé refusée n’est pas rangée, et dans les deux cas le champ est vidé ; une clé reçue ne revient sous aucune forme (ni dans la page, ni dans le stockage, ni même chiffrée) : l’écran dit ses 4 derniers caractères',
+    /n’a pas la forme attendue/.test(b0.err)&&b0.vide&&n0===0&&/Claude refuse votre clé/.test(b1.err)&&b1.vide&&b1.srv===null&&b2.dit&&b2.champ&&!b2.fuite&&b2.srv==='{"p":"claude","m":"claude-opus-5-5","h":"WXYZ"}'&&b2.sto===b2.srv&&b2.on&&b2.pied==='Fermer'&&net(m2),JSON.stringify({b0,n0,b1,b2,m2}));
+  t('A867 · la liste des modèles est celle que la clé ouvre (un nom hors forme n’y entre pas), le modèle par défaut y est choisi ; « Veille et IA » dit « Claude », le modèle et « Branchée »',
+    b2.modeles===MODS.join('|')&&b2.choisi==='claude-opus-5-5'&&/Claude/.test(b2.rangee)&&/claude-opus-5-5/.test(b2.rangee)&&/Branchée/.test(b2.rangee),JSON.stringify(b2));
+  // 3. Changer de modèle : écrit au serveur, relu, sans recharger.
+  await page.selectOption('#iaModel','claude-sonnet-5-5');await calme(page,600);
+  const c=await page.evaluate(()=>({m:ia.srv&&ia.srv.m,sel:document.getElementById('iaModel').value,foc:document.activeElement&&document.activeElement.id,rangee:document.querySelector('#iaSetBody [data-iasrv]').textContent}));
+  const use=vus.find(x=>x.rpc==='ia_use');
+  t('A867 · choisir un modèle l’écrit au serveur (`ia_use`) ; l’écran et « Veille et IA » suivent, le focus reste sur la liste',
+    use&&use.p_provider==='claude'&&use.p_model==='claude-sonnet-5-5'&&c.m==='claude-sonnet-5-5'&&c.sel==='claude-sonnet-5-5'&&c.foc==='iaModel'&&/claude-sonnet-5-5/.test(c.rangee),JSON.stringify({use,c}));
+  // 4. L'envoi : « Faire relire » part par le serveur, sans champ à coller ; la réponse passe par le même contrôle.
+  await page.evaluate(()=>{document.querySelectorAll('.ai-modal.on').forEach(m=>m.classList.remove('on'));_ia=null;ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});iaSave();});
+  rep={body:{ok:true,text:'Voici : {"acquis":[{"cite":"Adrénaline 1 mg"}],"manques":[{"cite":"phrase absente du texte"}],"ecarts":[],"hors":[]}',provider:'claude',model:'claude-sonnet-5-5',n:1,max:60},wait:500};
+  const d0=await page.evaluate(async()=>{window.__res=null;iaAsk('relire',{nom:'ACR',q:'Que faire ?',texte:'Adrénaline 1 mg toutes les 3 à 5 min',rep:'adré'},r=>{window.__res=r;});await __acCalme(150);
+    const B=document.getElementById('iaBody');return {titre:document.getElementById('iaModalTitle').textContent,attente:!!B.querySelector('.ia-wait .spin')&&/Envoi en cours/.test(B.textContent),sansChamp:!document.getElementById('iaAns'),
+      dit:/Le texte de « ACR » et votre réponse partent chez Anthropic/.test(B.textContent)&&/Jamais de donnée de patient/.test(B.textContent),pied:[...document.querySelectorAll('#iaFoot .btn')].map(x=>x.textContent).join('|')};});
+  await calme(page,900);
+  const d1=await page.evaluate(()=>({res:JSON.stringify(window.__res),ferme:!document.getElementById('iaModal').classList.contains('on'),used:_iaSrv&&_iaSrv.used}));
+  const ask=vus.filter(x=>x.a==='ask').pop();
+  t('A865 · « Faire relire » part par le serveur : « Demander à Claude », une attente (pas de champ à coller), ce qui part est dit ; la demande est celle du copier-coller, la réponse passe par le même contrôle (une citation absente du texte est écartée)',
+    d0.titre==='Demander à Claude'&&d0.attente&&d0.sansChamp&&d0.dit&&d0.pied==='Annuler'&&ask&&ask.task==='relire'&&/=== TEXTE ===\nAdrénaline 1 mg/.test(ask.prompt)&&!('pmid' in ask)&&d1.res==='{"acquis":["Adrénaline 1 mg"],"manques":[],"ecarts":[],"hors":[],"rej":1}'&&d1.ferme&&d1.used===1,JSON.stringify({d0,d1,ask:ask&&{task:ask.task,n:ask.prompt.length}}));
+  // 5. La lecture d'une parution : le résumé joint par le serveur, la phrase retrouvée, le grade écrit dans le résumé.
+  const ABS='BACKGROUND : Epinephrine dosing intervals remain debated. RESULTS : A longer interval between epinephrine doses was not associated with worse survival. CONCLUSIONS : Strong recommendation to keep the current interval.';
+  const e=await page.evaluate(async ABS=>{const f=fiches[0],tx=iaTexte(f),li=tx.split('\n').find(l=>/^- /.test(l)&&l.length>14).slice(2);window.__li=li;
+    return {li,nom:f.title,id:f.id};},ABS);
+  rep={body:{ok:true,text:JSON.stringify({acces:'texte',niveau:'reco',points:[
+      {cite:e.li,effet:'nuance',src:'A longer interval between epinephrine doses was not associated with worse survival.',grade:'Strong recommendation',note:'À relire.'},
+      {cite:e.li,effet:'contredit',src:'This sentence is not in the abstract.',note:'inventé'},
+      {cite:e.li,effet:'confirme',src:'Epinephrine dosing intervals remain debated.',grade:'Grade 1+',note:'<b>gras</b> à relire'}],absents:[]}),abs:ABS,provider:'claude',model:'claude-sonnet-5-5',n:2,max:60},wait:0};
+  const e1=await page.evaluate(async e=>{const o={};iaAsk('lire',{nom:e.nom,texte:iaTexte(fiches[0]),ent:e.id,k:'pm:401',pmid:'401',cf:()=>{},titre:'Guidelines 2025',pub:'Guidelines 2025\nResuscitation'});await __acCalme(700);
+    const B=document.getElementById('iaBody');o.lu=B.querySelector('.vl-st').textContent;o.src=/Parution\s: «\sA longer interval between epinephrine doses was not associated with worse survival\.\s»/.test(B.textContent);
+    o.points=_ia.res.points.length;o.rej=_ia.res.rej;o.grades=[...B.querySelectorAll('.ia-grade')].map(x=>x.textContent).join('|');o.retrouve=/Retrouvées mot pour mot/.test(B.textContent);
+    o.html=!B.querySelector('.ia-note b')&&/<b>gras<\/b> à relire/.test(B.textContent);o.ecarte=/sa phrase n’est pas dans le résumé/.test(B.textContent);o.gradeDit=/Le grade est écrit tel quel dans le résumé/.test(B.textContent);
+    o.issues=[...document.querySelectorAll('#iaFoot .ia-3 .btn')].map(x=>x.textContent).join('|');o.note=iaLireNote(_ia.res,_ia.d);return o;},e);
+  const ask2=vus.filter(x=>x.a==='ask').pop(),m5=await mesure('#iaModal .ai-card');
+  t('A866 · la lecture par le serveur : le numéro PubMed part avec la demande, le contrat demande la phrase du résumé ; « Texte lu : le résumé de PubMed » (quoi que dise l’IA), chaque point porte sa phrase retrouvée, un point à la phrase inventée est écarté et compté',
+    ask2&&ask2.task==='lire'&&ask2.pmid==='401'&&/« src »/.test(ask2.prompt)&&!/accès au web/.test(ask2.prompt)&&/Texte lu : le résumé de PubMed, joint par l’application/.test(e1.lu)&&e1.src&&e1.points===2&&e1.rej===1&&e1.retrouve&&e1.ecarte&&e1.issues==='Écarter|Lu|À confronter'&&net(m5),JSON.stringify({e1,m5,pmid:ask2&&ask2.pmid}));
+  t('A866 · un grade n’est affiché que s’il est écrit dans le résumé (« Strong recommendation » oui, « Grade 1+ » non) ; une note de l’IA qui porte du HTML est du texte ; la note gardée cite la phrase',
+    e1.grades==='Strong recommendation'&&e1.gradeDit&&e1.html&&/Lu sur le résumé de PubMed/.test(e1.note)&&/— parution : « A longer interval/.test(e1.note),JSON.stringify(e1));
+  // 6. Les refus : dans les mots de l'app, jamais ceux du serveur ; « Par copier-coller » rouvre la voie d'avant.
+  await page.evaluate(()=>{document.querySelectorAll('.ai-modal.on').forEach(m=>m.classList.remove('on'));_ia=null;});
+  rep={body:{ok:false,err:'plafond',max:60},status:429,wait:0};
+  const f1=await page.evaluate(async e=>{iaAsk('lire',{nom:e.nom,texte:iaTexte(fiches[0]),ent:e.id,k:'pm:401',pmid:'401',cf:()=>{},titre:'G',pub:'Guidelines 2025'});await __acCalme(500);
+    return {err:(document.querySelector('#iaBody .ia-err')||{}).textContent||'',pied:[...document.querySelectorAll('#iaFoot .btn')].map(x=>x.textContent).join('|'),alerte:!!document.querySelector('#iaBody .ia-err[role="alert"]')};},e);
+  const m6=await mesure('#iaModal .ai-card');
+  rep={body:{ok:false,err:'<img src=x onerror=alert(1)> le serveur dit'},status:500,wait:0};
+  await page.click('#iaFoot [data-iaretry]');await calme(page,500);
+  const f2=await page.evaluate(()=>({err:(document.querySelector('#iaBody .ia-err')||{}).textContent||'',img:!!document.querySelector('#iaBody img')}));
+  await page.click('#iaFoot [data-iacc]');await calme(page,200);
+  const f3=await page.evaluate(()=>({champ:!!document.getElementById('iaAns'),titre:document.getElementById('iaModalTitle').textContent,web:/accès au web/.test(_ia.prompt)&&!/« src »/.test(_ia.prompt),copier:!!document.querySelector('#iaBody [data-iacopy]')}));
+  t('A865 · un refus se dit dans les mots de l’app (« Le plafond du jour est atteint (60 envois) »), avec « Par copier-coller » et « Réessayer » ; un texte écrit par le serveur n’est jamais affiché ; « Par copier-coller » rouvre la demande à copier, avec le contrat du copier-coller',
+    /Le plafond du jour est atteint \(60 envois\)\. Il repart demain\./.test(f1.err)&&f1.alerte&&f1.pied==='Par copier-coller|Réessayer'&&net(m6)&&/Pas de réponse du serveur de l’application/.test(f2.err)&&!/le serveur dit/.test(f2.err)&&!f2.img&&f3.champ&&f3.titre==='Demander à une IA'&&f3.web&&f3.copier,JSON.stringify({f1,m6,f2,f3}));
+  // 7. Annuler coupe l'appel ; la réponse qui arrive après n'est lue par personne. En session, sur un appareil temporaire : rien ne part.
+  await page.evaluate(()=>{document.querySelectorAll('.ai-modal.on').forEach(m=>m.classList.remove('on'));_ia=null;});
+  rep={body:{ok:true,text:'{"acquis":[{"cite":"Adrénaline 1 mg"}]}',n:3,max:60},wait:1200};
+  const g=await page.evaluate(async()=>{const o={};window.__res=null;iaAsk('relire',{nom:'ACR',q:'Q',texte:'Adrénaline 1 mg',rep:'x'},r=>{window.__res=r;});await __acCalme(150);
+    document.querySelector('#iaFoot [data-iax]').click();o.ferme=!document.getElementById('iaModal').classList.contains('on')&&_ia===null;await new Promise(r=>setTimeout(r,1600));   // horloge : la réponse simulée arrive à 1 200 ms
+    o.lu=window.__res;o.toujoursFerme=!document.getElementById('iaModal').classList.contains('on');return o;});
+  const n1=vus.filter(x=>x.a==='ask').length;
+  const g2=await page.evaluate(async()=>{const o={};liveSessions.__t={};iaAsk('relire',{nom:'x',q:'q',texte:'t',rep:'r'});o.session=!document.getElementById('iaModal').classList.contains('on');delete liveSessions.__t;
+    localStorage.setItem('ac-shared',JSON.stringify({id:'11111111-1111-4111-8111-111111111111',key:'k'.repeat(43),uid:'u1',endsAt:Date.now()+3600000}));o.poste=!!linkShared();o.posteOff=iaSrvOn()===false;localStorage.removeItem('ac-shared');o.retour=iaSrvOn();return o;});
+  t('A865 · « Annuler » ferme et coupe l’appel : la réponse arrivée après n’est lue par personne ; en session, aucune demande ne part ; sur un appareil temporaire, la voie serveur est éteinte',
+    g.ferme&&g.lu===null&&g.toujoursFerme&&g2.session&&vus.filter(x=>x.a==='ask').length===n1&&(!g2.poste||g2.posteOff)&&g2.retour,JSON.stringify({g,g2}));
+  // 8. Retirer la clé (en deux temps) ; un serveur pas à jour le dit, et le copier-coller reste.
+  const h=await page.evaluate(async()=>{const o={};iaSetOpen();await __acCalme(300);document.querySelector('#iaSetBody [data-iasrv]').click();await __acCalme(500);
+    document.querySelector('#iaBody [data-iaforget]').click();await __acCalme(150);o.demande=/Retirer cette clé\s\?/.test(document.getElementById('iaBody').textContent)&&!!document.querySelector('#iaBody .btn.danger[data-iaforget="1"]');return o;});
+  const m8=await mesure('#iaModal .ai-card');
+  await page.click('#iaBody [data-iaforget="1"]');await calme(page,600);
+  const h2=await page.evaluate(()=>({srv:ia.srv,champ:!!document.getElementById('iaKey'),rangee:document.querySelector('#iaSetBody [data-iasrv]').textContent,on:iaSrvOn(),pied:/l’application n’appelle aucune IA/.test(document.getElementById('iaSetBody').textContent)}));
+  srv.ko=true;
+  const h3=await page.evaluate(async()=>{document.querySelector('#iaFoot [data-iax]').click();await __acCalme(100);document.querySelector('#iaSetBody [data-iasrv]').click();await __acCalme(500);const B=document.getElementById('iaBody');
+    return {dit:/n’est pas encore installée sur le serveur de l’application\. Le copier-coller reste disponible/.test(B.textContent),champ:!!document.getElementById('iaKey'),pied:[...document.querySelectorAll('#iaFoot .btn')].map(x=>x.textContent).join('|')};});
+  t('A867 · « Retirer » demande une confirmation, puis la clé part du serveur (`ia_forget`) : plus rien n’est branché, l’écran revient au champ, « Veille et IA » au copier-coller ; un serveur pas à jour le dit, sans champ de clé',
+    h.demande&&net(m8)&&vus.some(x=>x.rpc==='ia_forget'&&x.p_provider==='claude')&&h2.srv===null&&h2.champ&&/Brancher votre IA/.test(h2.rangee)&&!h2.on&&h2.pied&&h3.dit&&!h3.champ&&h3.pied==='Fermer',JSON.stringify({h,m8,h2,h3}));
+  // 9. Aux autres largeurs : 360 px à 130 %, 1280 px.
+  srv.ko=false;srv.keys=[{provider:'mistral',hint:'abcd',model:null,active:true}];
+  await page.evaluate(async()=>{document.querySelector('#iaFoot [data-iax]').click();await __acCalme(100);});
+  await page.setViewportSize({width:360,height:740});
+  await page.evaluate(async()=>{applyZoom(130);await __acCalme(200);document.querySelector('#iaSetBody [data-iasrv]').click();await __acCalme(600);});
+  const i1=await page.evaluate(()=>({sel:document.getElementById('iaProv').value,choisir:(document.getElementById('iaModel')||{options:[{textContent:''}]}).options[0].textContent,rangee:document.querySelector('#iaSetBody [data-iasrv]').textContent}));
+  const m9=await mesure('#iaModal .ai-card'),m9b=await mesure('#iaSetModal .ai-card');
+  const pied9=await page.evaluate(()=>{const f=document.querySelector('#iaFoot .btn').getBoundingClientRect();return f.bottom<=innerHeight+1&&f.top>=0;});
+  await page.evaluate(()=>{applyZoom(100);});
+  await page.setViewportSize({width:1280,height:800});await calme(page,300);
+  const m10=await mesure('#iaModal .ai-card');
+  t('A867 · un fournisseur branché sans modèle : la liste commence par « Choisir un modèle », « Veille et IA » dit « Modèle à choisir » et la voie serveur attend ; à 360 px et 130 % comme à 1280 px, aucun bouton sur deux lignes, aucune cible sous 32 px, aucun débordement, aucun champ sous 16 px',
+    i1.sel==='mistral'&&i1.choisir==='Choisir un modèle'&&/Mistral/.test(i1.rangee)&&/Modèle à choisir/.test(i1.rangee)&&!/Branchée/.test(i1.rangee)&&net(m9)&&net(m9b)&&pied9&&net(m10),JSON.stringify({i1,m9,m9b,pied9,m10}));
+  await page.close();
+});
+
 await sec('A857-A863 · la reprise d’après les retours : « ＋ Ajouter » une revue, la poignée à glisser, le mode de révision, le grade, les trois issues d’une lecture', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});

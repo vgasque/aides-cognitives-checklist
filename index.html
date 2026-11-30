@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-b8Ga68PLTo78UarTxho1zXuzdt2kOR/hn5JDGKIegBs='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-u0oBIU6fX6UgBxzpBYBb0sWguCt4Xaz/vxrZwJLvcsw='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3530,9 +3530,16 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      (son « ▾ »), « Tout marquer lu » sous un groupe (`.vl-all`) ; la rangée d'un interrupteur de « Veille et
      IA » (`.vi-row` : le libellé prend la place, l'interrupteur de l'app reste à droite). */
   .vl-list{min-width:0}
-  .vl-q{display:block;width:100%;min-height:40px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item)}
-  @media (pointer:coarse){.vl-q{font-size:16px}}
-  .vl-q:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .vl-q,.ia-in{display:block;width:100%;min-height:40px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item)}
+  @media (pointer:coarse){.vl-q,.ia-in{font-size:16px}}
+  .vl-q:focus-visible,.ia-in:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  /* A865-A867 — l'IA branchée. Le champ de la clé et les deux listes (fournisseur, modèle) ont le dessin du champ de
+     recherche des parutions (`.ia-in`) ; l'attente d'un envoi (`.ia-wait`) est une ligne grise précédée de la roue de l'app. */
+  .ia-in{min-height:44px}
+  .vi-row>.linkbtn{flex:none;min-height:32px;padding:0 4px}
+  .ia-conf{flex-wrap:wrap}.ia-conf>.vi-t{flex:1 1 150px}   /* la question garde sa ligne : à 360 px et 130 %, les deux boutons passent dessous */
+  .ia-in:disabled{opacity:.55}
+  .ia-wait{display:flex;align-items:center;min-height:24px;margin:8px 0 0;font-size:var(--t-body);line-height:1.4;color:var(--ink-2)}
   .vl-all{margin:0 4px 12px}
   /* A858-A863 — la reprise d'après les maquettes. LA CARTE À RANGÉES (`.vi-card`) : un bord, des rangées de 52 px séparées
      d'un filet ; une rangée porte un interrupteur, une valeur à droite (`.vi-val`), ou un chevron quand elle mène
@@ -11559,7 +11566,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='5.172.1';
+const APP_VERSION='5.173.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14648,8 +14655,10 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!e.ta
   const r=e.target.closest('#apprView,#apprPage'),b=r&&r.querySelector('[data-apcheck]');if(b){e.preventDefault();b.click();}});
 
 /* ===== L'IA PAR COPIER-COLLER (A848 — lot 4 de la cible A844) =====
-   L'application n'appelle AUCUNE IA et ne détient aucune clé : elle rédige une DEMANDE, que l'on copie dans l'IA de son
-   choix, puis elle lit la RÉPONSE que l'on colle. Tout le contrôle est ici, dans l'app — pas dans la consigne :
+   L'application ne parle à AUCUN fournisseur d'IA et ne détient aucune clé : elle rédige une DEMANDE, que l'on copie dans
+   l'IA de son choix, puis elle lit la RÉPONSE que l'on colle. Depuis A865, un compte peut BRANCHER son IA : la même
+   demande part alors par le serveur de l'application (bloc « L'IA BRANCHÉE », plus bas), et la réponse revient ici.
+   Tout le contrôle est ici, dans l'app — pas dans la consigne, et pas sur le serveur :
    · la réponse est un objet JSON au format FERMÉ (`iaRelire`, `iaLire`) ; tout ce qui n'y entre pas est ignoré ;
    · une remarque n'est affichée que si sa citation est, mot pour mot, dans le texte de l'élément (`iaCite`) — sinon
      elle est écartée, et COMPTÉE à l'écran ;
@@ -14690,12 +14699,78 @@ const IA_CONTRAT={
     '- « question » : une seule question ouverte.',
     '- Réponds par UN objet JSON, sans rien avant ni après :',
     '{"situation":"…","question":"…"}'].join('\n')};
-function sanitizeIa(x){x=(x&&typeof x==='object')?x:{};const t=(x.t&&typeof x.t==='object')?x.t:{},c=(x.cons&&typeof x.cons==='object')?x.cons:{};
-  const o={on:x.on===true,t:{},cons:{},rev:x.rev!==false};
+/* A866 — LA LECTURE SUR LE RÉSUMÉ. Par la voie serveur, l'IA n'a pas le web : elle reçoit le résumé que le serveur a lu
+   sur PubMed, et doit donner pour chaque point la PHRASE DU RÉSUMÉ qui le fonde (« src »). L'app la retrouve à la lettre
+   dans ce résumé, comme elle retrouve « cite » dans le texte de l'élément : un point sans phrase vraie n'est pas affiché. */
+const IA_CONTRAT_SRV={
+  lire:['RÈGLES',
+    '- Tu ne disposes que du RÉSUMÉ DE LA PARUTION donné plus bas (celui de PubMed). N’utilise rien d’autre et n’ajoute aucune connaissance extérieure. Si le résumé ne permet pas de conclure, laisse les listes vides.',
+    '- Chaque « cite » est un extrait copié À L’IDENTIQUE du TEXTE du service (10 à 200 caractères) : le passage que la parution confirme, nuance ou contredit.',
+    '- Chaque « src » est la phrase du RÉSUMÉ qui fonde ce point, copiée À L’IDENTIQUE et dans sa langue (10 à 300 caractères). Un point sans « src » ne sera pas affiché.',
+    '- « note » : une phrase en français, 200 caractères au plus, SANS valeur chiffrée (ni dose, ni débit, ni délai) : le lecteur les lira dans la parution.',
+    '- « grade » : le grade ou le niveau de preuve de CE point, COPIÉ tel que le RÉSUMÉ l’écrit. Laisse vide s’il n’y est pas écrit : n’en déduis aucun.',
+    '- « absents » : ce que la parution apporte et que le texte ne traite pas (une phrase chacun, sans valeur chiffrée).',
+    '- Réponds par UN objet JSON, sans rien avant ni après :',
+    '{"niveau":"reco|meta|essai|etude|inconnu","points":[{"cite":"…","effet":"confirme|nuance|contredit","src":"…","grade":"…","note":"…"}],"absents":["…"]}'].join('\n')};
+/* ===== L'IA BRANCHÉE (A865-A867 — lot 5 de la cible A844) =====
+   Chaque compte peut brancher l'IA de son choix, avec SA clé. L'app ne parle à AUCUN fournisseur : elle appelle la
+   fonction `ia` du serveur de l'application (supabase/functions/ia), qui garde la clé chiffrée, s'en sert le temps d'un
+   appel et rend la réponse telle quelle. Ce qui ne change pas : la demande est celle du copier-coller (`iaPrompt`) et
+   la réponse passe par LE MÊME contrôle (`iaTake` : format fermé, citations retrouvées, aucune valeur chiffrée de l'IA).
+   Ce que le serveur apporte à la lecture d'une parution (A866) : le RÉSUMÉ de PubMed, joint à la demande et rendu avec
+   la réponse — l'app y retrouve, à la lettre, la phrase que l'IA dit fonder chaque point.
+   Sans compte, sans clé, sur un appareil temporaire, ou serveur pas à jour : le copier-coller reste, inchangé.
+   Ajouter un fournisseur : une entrée ici ET côté serveur (cf. supabase/functions/ia/autres.ts). */
+const IA_FOURN={claude:['Claude','Anthropic'],mistral:['Mistral','Mistral AI'],gemini:['Gemini','Google'],openai:['ChatGPT','OpenAI']};
+const IA_MODEL_RX=/^[A-Za-z0-9._:\/-]{1,80}$/;
+// Une clé branchée, telle que l'app la connaît : fournisseur (jeu fermé), modèle, 4 derniers caractères — JAMAIS la clé (PURE, testée).
+function iaSrvKey(k){k=(k&&typeof k==='object')?k:{};const p=typeof k.p==='string'?k.p:k.provider;
+  if(typeof p!=='string'||!Object.prototype.hasOwnProperty.call(IA_FOURN,p))return null;
+  const m=k.m!=null?k.m:k.model,h=k.h!=null?k.h:k.hint;
+  return {p,m:(typeof m==='string'&&IA_MODEL_RX.test(m))?m:'',h:typeof h==='string'?h.replace(/[^\x21-\x7e]/g,'').slice(0,4):'',a:k.a===true||k.active===true};}
+function sanitizeIa(x){x=(x&&typeof x==='object')?x:{};const t=(x.t&&typeof x.t==='object')?x.t:{},c=(x.cons&&typeof x.cons==='object')?x.cons:{},sv=iaSrvKey(x.srv);
+  const o={on:x.on===true,t:{},cons:{},rev:x.rev!==false,srv:sv?{p:sv.p,m:sv.m,h:sv.h}:null};
   Object.keys(IA_TASKS).forEach(k=>{o.t[k]=t[k]!==false;o.cons[k]=typeof c[k]==='string'?c[k].replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').slice(0,2000).trim():'';});return o;}
 let ia=sanitizeIa(null);try{ia=sanitizeIa(JSON.parse(localStorage.getItem(spaceKey(IA_KEY))||'null'));}catch(e){}
 function iaSave(){try{localStorage.setItem(spaceKey(IA_KEY),JSON.stringify(ia));}catch(e){}}
 const iaCan=k=>ia.on&&ia.t[k]===true&&apprOn();
+const iaNom=p=>Object.prototype.hasOwnProperty.call(IA_FOURN,p)?IA_FOURN[p][0]:'une IA';
+const iaSoc=p=>Object.prototype.hasOwnProperty.call(IA_FOURN,p)?IA_FOURN[p][1]:'son fournisseur';
+// La voie serveur sert quand une IA est branchée (fournisseur ET modèle), sur un compte connecté, hors appareil temporaire.
+const iaSrvOn=()=>!!(ia.srv&&ia.srv.m&&Auth.signedIn()&&!linkShared());
+let _iaSrv=null,_iaSrvEtat='';   // ce que dit le serveur ({keys,used,max}) ; '' pas encore lu · 'ok' · 'ko' (injoignable, ou pas à jour)
+async function iaSrvSync(){if(!Auth.signedIn()||linkShared()){_iaSrv=null;_iaSrvEtat='';return null;}
+  let j=null;try{j=await rest('POST','/rest/v1/rpc/ia_me',{});}catch(e){j=null;}
+  if(!j||j.ok!==true){_iaSrvEtat='ko';return null;}
+  const num=v=>Math.max(0,Math.min(9999,Math.floor(Number(v))||0)),keys=(Array.isArray(j.keys)?j.keys:[]).slice(0,8).map(iaSrvKey).filter(Boolean);
+  _iaSrv={keys,used:num(j.used),max:num(j.max)};_iaSrvEtat='ok';
+  const a=keys.find(k=>k.a),nv=a?{p:a.p,m:a.m,h:a.h}:null;
+  if(JSON.stringify(nv)!==JSON.stringify(ia.srv)){ia.srv=nv;iaSave();}
+  return _iaSrv;}
+// Un appel à la fonction `ia`. Rend TOUJOURS un objet {ok, err…} : un refus du serveur, un 404 (fonction pas installée) ou le réseau.
+async function iaSrvCall(body,signal){
+  try{await Auth.ensureFresh();
+    const r=await fetch(SUPA.url+'/functions/v1/ia',{method:'POST',headers:Auth.headers(),body:JSON.stringify(body),signal,credentials:'omit',cache:'no-store'});
+    const j=await r.json().catch(()=>null);
+    if(j&&typeof j==='object'&&(j.ok===true||typeof j.err==='string'))return j;
+    return {ok:false,err:r.status===404?'config':'reseau'};
+  }catch(e){return {ok:false,err:(e&&e.name==='AbortError')?'annule':'reseau'};}}
+// Le message d'un refus, dans les mots de l'app (PURE, testée). Un code inconnu rend le message du réseau : rien de ce qu'écrit le serveur n'est affiché.
+function iaErrMsg(err,p,max){const n=iaNom(p),M={
+  cle:n+' refuse votre clé, ou elle est à ressaisir : ouvrez « Veille et IA ».',
+  modele:'Aucun modèle n’est choisi, ou '+n+' ne le connaît plus : ouvrez « Veille et IA ».',
+  plafond:'Le plafond du jour est atteint'+(max>0?' ('+Math.floor(max)+' envois)':'')+'. Il repart demain.',
+  resume:'PubMed ne donne pas de résumé pour cette parution, ou n’a pas répondu. Ouvrez-la vous-même, ou passez par copier-coller.',
+  debit:n+' refuse pour l’instant : trop de demandes, ou crédit épuisé chez lui.',
+  refus:n+' a décliné cette demande.',
+  coupe:'La réponse a été coupée avant sa fin.',
+  demande:n+' n’a pas accepté cette demande : elle est peut-être trop longue pour ce modèle.',
+  fournisseur:n+' n’a pas répondu.',
+  refuse:'Cet envoi n’est pas permis depuis cet appareil ou ce compte.',
+  config:'L’IA branchée n’est pas encore installée sur le serveur de l’application.',
+  forme:'La réponse de '+n+' n’a pas la forme attendue.',
+  bad_request:'Cette demande n’a pas été acceptée par le serveur de l’application.'};
+  return Object.prototype.hasOwnProperty.call(M,err)?M[err]:'Pas de réponse du serveur de l’application. Vérifiez la connexion.';}
 // La forme comparable d'un texte : casse, espaces, apostrophes, guillemets et marques de mise en forme ne comptent pas.
 const iaNorm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[’‘ʼ`]/g,"'").replace(/[«»“”]/g,'"').replace(/[*_=]/g,'').replace(/[\s  ]+/g,' ').replace(/" | "/g,'"').trim();
 // Une citation n'est reçue que si elle est, mot pour mot, dans le texte (PURE, testée). `min` : longueur plancher.
@@ -14728,10 +14803,14 @@ function iaOu(e,cite){const n=iaNorm(cite);if(!e||!n)return '';
     return '';}
   let titre='';for(const l of String(e.body||'').split('\n')){const m=l.match(/^#{1,3}\s+(.+)$/);if(m){titre=apprTxt(m[1]);continue;}if(iaNorm(mdStrip(l)).indexOf(n)>=0)return titre;}
   return '';}
-function iaLire(o,texte){if(!o)return null;const jeu=(v,l,d)=>l.indexOf(v)>=0?v:d,out={acces:jeu(o.acces,['texte','resume','aucun'],'aucun'),niveau:jeu(o.niveau,['reco','meta','essai','etude'],''),points:[],absents:[],rej:0,chif:0};
+/* A866 — `abs` (le résumé rendu par le serveur) : l'accès est alors CONNU (« resume », quoi que dise l'IA), chaque point
+   doit porter une phrase du résumé retrouvée à la lettre (`src`), et un grade n'est gardé que s'il y est écrit. */
+function iaLire(o,texte,abs){if(!o)return null;const srv=typeof abs==='string'&&abs.trim().length>0,jeu=(v,l,d)=>l.indexOf(v)>=0?v:d,out={acces:srv?'resume':jeu(o.acces,['texte','resume','aucun'],'aucun'),niveau:jeu(o.niveau,['reco','meta','essai','etude'],''),points:[],absents:[],rej:0,chif:0,srv};
   const note=v=>{const n=iaStr(v,280);if(n&&/\d/.test(n)){out.chif++;return '';}return n;};   // A850 : tout chiffre — « 2 ampoules », « 300 puis 150 », « 5 ng/mL » passaient le motif des unités
   if(out.acces==='aucun')return out;
-  iaArr(o.points).forEach(x=>{const c=iaStr(x&&x.cite,320);if(!c)return;if(!iaCite(c,texte)){out.rej++;return;}if(out.points.length<12)out.points.push({cite:c,effet:jeu(x&&x.effet,['confirme','nuance','contredit'],'nuance'),grade:iaGrade(x&&x.grade),note:note(x&&x.note)});});
+  iaArr(o.points).forEach(x=>{const c=iaStr(x&&x.cite,320);if(!c)return;if(!iaCite(c,texte)){out.rej++;return;}let g=iaGrade(x&&x.grade),src='';
+    if(srv){src=iaStr(x&&x.src,320);if(!src||!iaCite(src,abs,10)){out.rej++;return;}if(g&&iaNorm(abs).indexOf(iaNorm(g))<0)g='';}
+    if(out.points.length<12)out.points.push(Object.assign({cite:c,effet:jeu(x&&x.effet,['confirme','nuance','contredit'],'nuance'),grade:g,note:note(x&&x.note)},srv?{src}:{}));});
   iaArr(o.absents).forEach(x=>{const n=note(x);if(n&&out.absents.length<8)out.absents.push(n);});
   return out;}
 /* UN CAS (PURE, testée) : deux champs, bornés ; les retours à la ligne de la situation sont gardés. Un cas qui porte une
@@ -14757,22 +14836,36 @@ function iaTexte(e){if(!e)return '';const L=[apprTxt(e.title)];
   else L.push('',String(e.body||'').split('\n').map(l=>mdStrip(l).trim()).join('\n').replace(/\n{3,}/g,'\n\n').trim());   // ligne à ligne : `mdStrip` d'un bloc entier recolle les lignes
   return L.join('\n').slice(0,24000);}
 // La demande : la consigne (celle de l'utilisateur, sinon celle de l'app), PUIS les règles — toujours, non modifiables (PURE, testée).
-function iaPrompt(k,d,cons){const sec=(t,v)=>'=== '+t+' ===\n'+String(v||'').trim();
-  return [(String(cons||'').trim()||IA_TASKS[k].cons),IA_CONTRAT[k]].concat(k==='relire'?[sec('QUESTION',d.q),sec('TEXTE',d.texte),sec('RÉPONSE',d.rep)]:k==='cas'?[sec('LIEU',d.lieu),sec('TEXTE',d.texte)]:[sec('PARUTION',d.pub),sec('TEXTE',d.texte)]).join('\n\n');}
+function iaPrompt(k,d,cons,srv){const sec=(t,v)=>'=== '+t+' ===\n'+String(v||'').trim();   // `srv` : la voie serveur (A866) — le contrat de la lecture sur résumé
+  return [(String(cons||'').trim()||IA_TASKS[k].cons),(srv&&Object.prototype.hasOwnProperty.call(IA_CONTRAT_SRV,k))?IA_CONTRAT_SRV[k]:IA_CONTRAT[k]].concat(k==='relire'?[sec('QUESTION',d.q),sec('TEXTE',d.texte),sec('RÉPONSE',d.rep)]:k==='cas'?[sec('LIEU',d.lieu),sec('TEXTE',d.texte)]:[sec('PARUTION',d.pub),sec('TEXTE',d.texte)]).join('\n\n');}
 /* A856 — LA LECTURE SE GARDE. Elle « n'était pas conservée » faute de serveur : le suivi (A613) est déjà synchronisé, et
    une note y a toute sa place. Le texte dit d'où il vient (« Lecture par une IA »), ce que l'IA a pu lire, et ne porte
    que ce qui a passé le contrôle (PURE, testée). */
 function iaLireNote(r,d){const mot={confirme:'✓ Confirme',nuance:'≈ Nuance',contredit:'△ Remet en question'};
-  return sstr(['Lecture par une IA de « '+String(d.titre||'').trim()+' »'+(d.ref?' ('+d.ref+')':'')+'. '+(r.acces==='texte'?'L’IA dit avoir lu le texte entier.':'L’IA dit n’avoir lu que le résumé.')]
-    .concat(r.points.map(p=>mot[p.effet]+' : « '+p.cite+' »'+(p.grade?' ['+p.grade+', selon l’IA]':'')+(p.note?' — selon l’IA : '+p.note:'')),r.absents.map(a=>'Non traité par votre texte, selon l’IA : '+a)).join('\n'),2000);}
+  return sstr(['Lecture par une IA de « '+String(d.titre||'').trim()+' »'+(d.ref?' ('+d.ref+')':'')+'. '+(r.srv?'Lu sur le résumé de PubMed.':r.acces==='texte'?'L’IA dit avoir lu le texte entier.':'L’IA dit n’avoir lu que le résumé.')]
+    .concat(r.points.map(p=>mot[p.effet]+' : « '+p.cite+' »'+(p.src?' — parution : « '+p.src+' »':'')+(p.grade?' ['+p.grade+(r.srv?']':', selon l’IA]'):'')+(p.note?' — selon l’IA : '+p.note:'')),r.absents.map(a=>'Non traité par votre texte, selon l’IA : '+a)).join('\n'),2000);}
 function iaGarde(r,d){const e=d&&d.ent&&suiviEnt(d.ent);if(!e||!r||r.acces==='aucun')return false;
   suiviPut({id:uid('s'),ent:e.id,k:'note',lib:(e.library&&canEditScope(e.library))?e.library:null,body:iaLireNote(r,d),author:suiviAuthor()});suiviRepaint();return true;}
 // ----- la demande et la réponse : une fenêtre, deux temps -----
 const iaModal=document.getElementById('iaModal'),iaSetModal=document.getElementById('iaSetModal');
 let _ia=null;
-function iaAsk(k,d,cb){if(!iaCan(k)||apprLive())return;_ia={k,d,prompt:iaPrompt(k,d,ia.cons[k]),cb,err:'',res:null};iaRender();iaModal.classList.add('on');}
+function iaAsk(k,d,cb){if(!iaCan(k)||apprLive())return;const srv=iaSrvOn()&&(k!=='lire'||/^[0-9]{1,9}$/.test(String(d.pmid||'')));
+  _ia={k,d,prompt:iaPrompt(k,d,ia.cons[k],srv),cb,err:'',res:null,srv,etat:''};iaRender();iaModal.classList.add('on');if(srv)iaSend();}
+/* A865 — L'ENVOI. Une demande, une réponse ; « Annuler » ou fermer la fenêtre coupe l'appel, et une réponse qui
+   arriverait après n'est lue par personne (`_ia!==me`). Un refus se dit dans les mots de l'app (`iaErrMsg`), avec
+   « Réessayer » et « Par copier-coller » : la voie d'avant reste toujours ouverte. */
+async function iaSend(){const me=_ia;if(!me||!me.srv)return;me.etat='envoi';me.err='';me.ac=(typeof AbortController==='function')?new AbortController():null;iaRender();
+  const tm=setTimeout(()=>{try{if(me.ac)me.ac.abort();}catch(e){}},150000);   // horloge : au-delà, le serveur de l'application a lui-même abandonné
+  const j=await iaSrvCall(Object.assign({a:'ask',task:me.k,prompt:me.prompt},me.k==='lire'?{pmid:String(me.d.pmid||'')}:{}),me.ac?me.ac.signal:undefined);clearTimeout(tm);
+  if(_ia!==me)return;const p=ia.srv&&ia.srv.p;
+  if(j.ok!==true||typeof j.text!=='string'){me.etat='err';me.err=iaErrMsg(j.err==='annule'?'fournisseur':j.err,p,Number(j.max));iaRender();return;}
+  if(_iaSrv&&Number.isFinite(j.n))_iaSrv.used=Math.max(0,Math.min(9999,Math.floor(j.n)));
+  const abs=typeof j.abs==='string'?j.abs.slice(0,12000):'';
+  if(me.k==='lire'&&!abs.trim()){me.etat='err';me.err=iaErrMsg('resume',p);iaRender();return;}
+  iaTake(j.text,abs);}
+function iaClose(){if(_ia&&_ia.ac){try{_ia.ac.abort();}catch(e){}}iaModal.classList.remove('on');_ia=null;}
 const iaMot={confirme:'Confirme',nuance:'Nuance',contredit:'Remet en question'};
-const iaEcartes=r=>(r.rej?`<p class="hint">${nb(r.rej,'remarque')} de l’IA ${r.rej>1?'ont été écartées : leur':'a été écartée : sa'} citation n’est pas dans votre texte.</p>`:'')
+const iaEcartes=r=>(r.rej?`<p class="hint">${nb(r.rej,'remarque')} de l’IA ${r.rej>1?'ont été écartées : leur':'a été écartée : sa'} citation n’est pas dans votre texte${r.srv?', ou sa phrase n’est pas dans le résumé':''}.</p>`:'')
   +(r.chif?`<p class="hint">${nb(r.chif,'note')} de l’IA ${r.chif>1?'portaient':'portait'} un chiffre : ${r.chif>1?'elles ne sont pas affichées':'elle n’est pas affichée'}. Lisez les valeurs dans la parution.</p>`:'');
 /* A862 — LA RELECTURE, AU DESSIN DE LA MAQUETTE : UNE carte, quatre rubriques qui se lisent d'un trait — « ✓ Présent »
    (en une ligne), « △ Diffère de votre texte » (vos mots, puis le texte), « Manque », « Hors de votre texte, non jugé ».
@@ -14789,16 +14882,17 @@ function iaRelireHtml(r){const q=c=>'« '+esc(c)+' »',vide=!r.acquis.length&&!r
    OÙ il est dans l'élément (`iaOu`), l'effet et l'extrait, le grade s'il est écrit, « ✓ Citation retrouvée », la phrase
    de l'IA. Trois issues de même largeur au pied : Écarter · Lu · À confronter. */
 function iaLireHtml(r,d){const e=d.ent&&suiviEnt(d.ent),niv=(VEILLE_TIERS.find(t=>t[0]===r.niveau)||[])[1];
-  const lu=r.acces==='texte'?'Texte lu : le texte entier, dit l’IA.':r.acces==='resume'?'Texte lu : le résumé seulement, dit l’IA.':'L’IA n’a pas pu lire cette parution.';
-  let h=`<div class="vl-st${r.acces==='texte'?'':' warn'}"><span>${r.acces==='texte'?esc(lu):'<b>'+esc(lu)+'</b>'}${niv&&r.acces!=='aucun'?' Type, selon elle : '+esc(niv.toLowerCase())+'.':''}</span></div>`;
+  const lu=r.srv?'Texte lu : le résumé de PubMed, joint par l’application.':r.acces==='texte'?'Texte lu : le texte entier, dit l’IA.':r.acces==='resume'?'Texte lu : le résumé seulement, dit l’IA.':'L’IA n’a pas pu lire cette parution.';
+  let h=`<div class="vl-st${r.acces==='texte'?'':' warn'}"><span>${r.acces==='texte'?esc(lu):'<b>'+esc(lu)+'</b>'}${niv&&r.acces!=='aucun'?(r.srv?' Type, selon l’IA : ':' Type, selon elle : ')+esc(niv.toLowerCase())+'.':''}</span></div>`;
   if(r.acces==='aucun')return h+`<p class="hint">Rien n’est affiché : une lecture sans accès à la parution serait une invention. Ouvrez-la vous-même.</p>`;
   h+=`<div class="su-sub">Lecture par une IA, à vérifier</div>`+(r.points.length?`<div class="vi-card">${r.points.map(p=>`<div class="ia-sec ia-it"><span class="su-l">${esc((e&&iaOu(e,p.cite))||d.nom)}</span>`
-      +`<span class="ia-ln"><b class="${p.effet==='contredit'?'su-late':''}">${p.effet==='contredit'?'△ ':p.effet==='confirme'?'✓ ':''}${iaMot[p.effet]}</b>&nbsp;· « ${esc(p.cite)} »${p.grade?`<span class="ia-grade" title="Selon l’IA">${esc(p.grade)}</span>`:''}</span>`
-      +`<span class="su-s">✓ Citation retrouvée dans votre texte</span>${p.note?`<span class="su-s ia-note">Selon l’IA : ${esc(iaTypo(p.note))}</span>`:''}</div>`).join('')}</div>`
+      +`<span class="ia-ln"><b class="${p.effet==='contredit'?'su-late':''}">${p.effet==='contredit'?'△ ':p.effet==='confirme'?'✓ ':''}${iaMot[p.effet]}</b>&nbsp;· «&nbsp;${esc(p.cite)}&nbsp;»${p.grade?`<span class="ia-grade" title="Selon l’IA">${esc(p.grade)}</span>`:''}</span>`
+      +(p.src?`<span class="ia-ln">Parution&nbsp;: «&nbsp;${esc(p.src)}&nbsp;»</span><span class="su-s">✓ Retrouvées mot pour mot : l’extrait dans votre texte, la phrase dans le résumé</span>`:`<span class="su-s">✓ Citation retrouvée dans votre texte</span>`)+`${p.note?`<span class="su-s ia-note">Selon l’IA : ${esc(iaTypo(p.note))}</span>`:''}</div>`).join('')}</div>`
     :`<p class="hint">L’IA ne désigne aucun passage de votre texte.</p>`);
   if(r.absents.length)h+=`<div class="su-sub">Ce que votre texte ne traite pas, selon l’IA</div><div class="vi-card">${r.absents.map(a=>`<div class="ia-sec"><span class="ia-ln">${esc(iaTypo(a))}</span></div>`).join('')}</div>`;
-  return h+iaEcartes(r)+`<p class="hint">« Lu » : j’en ai pris connaissance, rien à modifier. « À confronter » crée la tâche et garde cette lecture en note.${r.points.some(p=>p.grade)?' Le grade est celui que l’IA dit avoir lu : vérifiez-le dans la parution.':''}</p>`;}
+  return h+iaEcartes(r)+`<p class="hint">« Lu » : j’en ai pris connaissance, rien à modifier. « À confronter » crée la tâche et garde cette lecture en note.${r.points.some(p=>p.grade)?(r.srv?' Le grade est écrit tel quel dans le résumé.':' Le grade est celui que l’IA dit avoir lu : vérifiez-le dans la parution.'):''}</p>`;}
 function iaRender(){if(!_ia)return;const B=document.getElementById('iaBody'),F=document.getElementById('iaFoot'),T=document.getElementById('iaModalTitle');
+  if(_ia.mode==='cle'){iaCleRender(B,F,T);return;}
   if(_ia.mode==='cons'){const k=_ia.k,D=IA_TASKS[k];T.textContent=D.nom;
     B.innerHTML=`<label class="su-sub" for="iaConsTa">Ma consigne</label><textarea class="ap-ta" id="iaConsTa" rows="6" maxlength="2000">${esc(_ia.txt)}</textarea>`
       +(_ia.txt.trim()!==D.cons?`<div class="ia-row"><button type="button" class="linkbtn" data-iaorig>Revenir à la consigne d’origine</button></div>`:'')
@@ -14807,6 +14901,12 @@ function iaRender(){if(!_ia)return;const B=document.getElementById('iaBody'),F=d
   if(_ia.res){T.textContent=IA_TASKS[_ia.k].nom;B.innerHTML=iaLireHtml(_ia.res,_ia.d);
     F.innerHTML=_ia.d.cf&&_ia.res.acces!=='aucun'?`<div class="ia-3"><button type="button" class="btn" data-iaec>Écarter</button><button type="button" class="btn primary" data-ialu data-dlgdef>Lu</button><button type="button" class="btn" data-iacf>À confronter</button></div>`
       :`<button type="button" class="btn" data-iax>Fermer</button>`;return;}
+  if(_ia.srv){const p=ia.srv&&ia.srv.p,quoi=_ia.k==='relire'?'et votre réponse partent':_ia.k==='lire'?'et le titre de la parution partent':'part';T.textContent='Demander à '+iaNom(p);
+    B.innerHTML=`<p class="hint">Le texte de « ${esc(_ia.d.nom)} » ${quoi} chez ${esc(iaSoc(p))}, par le serveur de l’application et avec votre clé. Jamais de donnée de patient.</p>`
+      +(_ia.etat==='err'?`<p class="ia-err" role="alert"><span class="su-late" aria-hidden="true">△</span> ${esc(_ia.err)}</p>`:`<p class="ia-wait" role="status"><span class="spin" aria-hidden="true"></span>Envoi en cours. La réponse peut prendre une minute.</p>`)
+      +`<details class="su-fold"><summary class="su-gh">Voir la demande<span class="su-aff"></span></summary>${_ia.k==='lire'?'<p class="hint">Le serveur y joint le résumé de la parution, lu sur PubMed.</p>':''}<pre class="ia-pre" id="iaPrompt" tabindex="0"></pre></details>`;
+    document.getElementById('iaPrompt').textContent=_ia.prompt;
+    F.innerHTML=_ia.etat==='err'?`<button type="button" class="btn" data-iacc>Par copier-coller</button><button type="button" class="btn primary" data-iaretry data-dlgdef>Réessayer</button>`:`<button type="button" class="btn" data-iax>Annuler</button>`;return;}
   T.textContent='Demander à une IA';
   B.innerHTML=`<div class="su-sub">1 · Copiez la demande</div><p class="hint">Collez-la dans l’IA de votre choix. Elle contient le texte de « ${esc(_ia.d.nom)} » : n’y ajoutez jamais de donnée de patient.</p>
     <div class="ia-row"><button type="button" class="btn primary" data-iacopy>Copier la demande</button><span class="su-s" id="iaCopied" role="status"></span></div>
@@ -14819,33 +14919,77 @@ async function iaCopy(){const s=document.getElementById('iaCopied');let ok=false
   try{await navigator.clipboard.writeText(_ia.prompt);ok=true;}
   catch(e){try{const d=document.getElementById('iaPrompt').closest('details');d.open=true;const r=document.createRange();r.selectNodeContents(document.getElementById('iaPrompt'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);ok=document.execCommand('copy');}catch(_){}}
   if(s)s.textContent=ok?'✓ Copiée':'Copie impossible : sélectionnez le texte de la demande.';}
-function iaRead(){const a=document.getElementById('iaAns'),raw=a?a.value:'',o=iaParse(raw);
-  const res=!o?null:_ia.k==='relire'?iaRelire(o,_ia.d.texte,_ia.d.rep):_ia.k==='cas'?iaCas(o):iaLire(o,_ia.d.texte);
-  if(res&&res.err){_ia.err='Ce cas cite une dose ou un volume : il n’est pas affiché. Redemandez-le à l’IA.';iaRender();const b=document.getElementById('iaAns');if(b){b.value=raw;b.focus();}return;}   // A849
-  if(!res){_ia.err=raw.trim()?'Cette réponse n’a pas la forme attendue. Collez la réponse entière, ou redemandez à l’IA de ne répondre que par l’objet JSON.':'Collez d’abord la réponse de l’IA.';iaRender();const b=document.getElementById('iaAns');if(b){b.value=raw;b.focus();}return;}
+// La réponse — collée à la main, ou rendue par le serveur — passe par LE MÊME contrôle (A865).
+function iaTake(raw,abs){raw=String(raw||'');const o=iaParse(raw),echec=m=>{_ia.err=m;if(_ia.srv){_ia.etat='err';iaRender();return;}iaRender();const b=document.getElementById('iaAns');if(b){b.value=raw;b.focus();}};
+  const res=!o?null:_ia.k==='relire'?iaRelire(o,_ia.d.texte,_ia.d.rep):_ia.k==='cas'?iaCas(o):iaLire(o,_ia.d.texte,_ia.srv?abs:undefined);
+  if(res&&res.err){echec('Ce cas cite une dose ou un volume : il n’est pas affiché. '+(_ia.srv?'Réessayez.':'Redemandez-le à l’IA.'));return;}   // A849
+  if(!res){echec(_ia.srv?iaErrMsg('forme',ia.srv&&ia.srv.p):raw.trim()?'Cette réponse n’a pas la forme attendue. Collez la réponse entière, ou redemandez à l’IA de ne répondre que par l’objet JSON.':'Collez d’abord la réponse de l’IA.');return;}
   if(_ia.k==='relire'||_ia.k==='cas'){const cb=_ia.cb;_ia=null;iaModal.classList.remove('on');if(cb)cb(res);return;}
   _ia.res=res;iaRender();}
+function iaRead(){const a=document.getElementById('iaAns');iaTake(a?a.value:'','');}
+/* A867 — BRANCHER SON IA : un écran, dans la fenêtre des demandes. Le fournisseur (un jeu fermé), puis soit le champ de
+   la clé, soit — clé enregistrée — ses 4 derniers caractères, « Retirer », et le modèle, à choisir dans la liste que
+   CETTE clé ouvre chez le fournisseur. La clé ne revient jamais : le champ est vidé dès l'envoi, et le serveur ne la
+   rend sous aucune forme. Ce qui partira est écrit sur l'écran, avant d'enregistrer. */
+function iaCleRender(B,F,T){const me=_ia,p=me.p,keys=(_iaSrv&&_iaSrv.keys)||[],key=keys.find(k=>k.p===p)||null,nom=iaNom(p),soc=iaSoc(p),ae=document.activeElement,fid=(ae&&/^ia(Prov|Model|Key)$/.test(ae.id))?ae.id:(me.foc||''),dis=me.busy?' disabled':'';
+  const att=m=>`<p class="ia-wait" role="status"><span class="spin" aria-hidden="true"></span>${m}</p>`;T.textContent='Votre IA';
+  let h=`<label class="su-sub" for="iaProv">Fournisseur</label><select class="ia-in" id="iaProv"${dis}>${Object.keys(IA_FOURN).map(x=>`<option value="${x}"${x===p?' selected':''}>${esc(IA_FOURN[x][0]+' · '+IA_FOURN[x][1])}${keys.some(k=>k.p===x)?' ✓':''}</option>`).join('')}</select>`;
+  if(_iaSrvEtat==='ko')h+=`<p class="ia-err" role="alert"><span class="su-late" aria-hidden="true">△</span> ${esc(iaErrMsg('config'))} Le copier-coller reste disponible.</p>`;
+  else if(_iaSrvEtat!=='ok')h+=att('Lecture de vos réglages…');
+  else if(key){
+    h+=`<div class="su-sub">Clé</div><div class="vi-card"><div class="vi-row"><span class="vi-t"><span class="su-l">Clé enregistrée${key.a?'':', pas utilisée'}</span><span class="su-s">Elle se termine par « ${esc(key.h)} ». Elle n’est plus jamais montrée.</span></span>${me.conf?'':`<button type="button" class="linkbtn" data-iaforget${dis}>Retirer</button>`}</div>`
+      +(me.conf?`<div class="vi-row ia-conf"><span class="vi-t"><span class="su-l">Retirer cette clé&nbsp;?</span></span><button type="button" class="btn" data-iaforget="0">Non</button><button type="button" class="btn danger" data-iaforget="1">Retirer</button></div>`:'')+`</div>`
+      +`<label class="su-sub" for="iaModel">Modèle</label>`
+      +(me.models?`<select class="ia-in" id="iaModel"${dis}>${key.m&&me.models.indexOf(key.m)>=0?'':`<option value="">${key.m?esc(key.m)+', plus proposé':'Choisir un modèle'}</option>`}${me.models.map(m=>`<option value="${esc(m)}"${m===key.m?' selected':''}>${esc(m)}</option>`).join('')}</select>`
+        :me.busy?att('Lecture des modèles…'):'');}
+  else h+=`<label class="su-sub" for="iaKey">Votre clé ${esc(soc)}</label><input class="ia-in" id="iaKey" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="300" placeholder="Collez la clé"${dis}>`
+    +`<p class="hint">Elle se crée dans votre compte ${esc(soc)}, qui vous facture ses envois. L’application la fait vérifier par ${esc(soc)}, puis la garde chiffrée sur son serveur.</p>`+(me.busy?att('Vérification de la clé…'):'');
+  if(me.err)h+=`<p class="ia-err" role="alert"><span class="su-late" aria-hidden="true">△</span> ${esc(me.err)}</p>`;
+  h+=`<div class="notice">${uiIcon('info',15)}<div>Une fois ${esc(nom)} branché, vos demandes partent chez ${esc(soc)} : le texte de l’aide ou du protocole, votre réponse à une question, le titre et le résumé d’une parution. Jamais pendant une session, jamais de donnée de patient.</div></div>`;
+  B.innerHTML=h;
+  F.innerHTML=`<button type="button" class="btn" data-iax>Fermer</button>`+((_iaSrvEtat==='ok'&&!key)?`<button type="button" class="btn primary" data-iakey data-dlgdef${dis}>Enregistrer la clé</button>`:(key&&!key.a)?`<button type="button" class="btn primary" data-iause${dis}>Utiliser ${esc(nom)}</button>`:'');
+  if(fid){const el=document.getElementById(fid);if(el&&!el.disabled){el.focus();me.foc='';}else me.foc=fid;}}   // une liste désactivée le temps d'un appel perd le focus : il lui revient à la fin
+const iaModelsOk=l=>(Array.isArray(l)?l:[]).filter(m=>typeof m==='string'&&IA_MODEL_RX.test(m)).slice(0,80);
+async function iaCleModeles(){const me=_ia;if(!me||me.mode!=='cle'||me.busy)return;const p=me.p;if(!((_iaSrv&&_iaSrv.keys)||[]).some(k=>k.p===p))return;
+  me.busy=true;me.models=null;iaRender();const j=await iaSrvCall({a:'models',provider:p});if(_ia!==me)return;me.busy=false;if(me.p!==p){iaRender();iaCleModeles();return;}
+  if(j.ok===true)me.models=iaModelsOk(j.models);else{me.models=[];me.err=iaErrMsg(j.err,p);}iaRender();}
+async function iaCleOpen(){if(linkShared()||!Auth.signedIn())return;const me=_ia={mode:'cle',p:(ia.srv&&ia.srv.p)||'claude',models:null,busy:false,err:'',conf:false};iaRender();iaModal.classList.add('on');
+  await iaSrvSync();if(_ia!==me)return;if(ia.srv&&!me.touche)me.p=ia.srv.p;iaRender();iaSetPaint();iaCleModeles();}   // ce qui SERT d'abord : un autre appareil a pu le changer
+async function iaCleSave(){const me=_ia,a=document.getElementById('iaKey');if(!me||me.mode!=='cle'||me.busy||!a)return;const cle=String(a.value||'').trim(),p=me.p;a.value='';
+  if(!/^[\x21-\x7e]{16,300}$/.test(cle)){me.err='Cette clé n’a pas la forme attendue : collez-la entière, sans espace.';iaRender();return;}
+  me.busy=true;me.err='';iaRender();const j=await iaSrvCall({a:'key',provider:p,key:cle});if(_ia!==me)return;
+  if(j.ok!==true){me.busy=false;me.err=iaErrMsg(j.err,p);iaRender();return;}
+  me.models=iaModelsOk(j.models);await iaSrvSync();if(_ia!==me)return;me.busy=false;iaRender();iaSetPaint();}
+async function iaCleRpc(fn,args){const me=_ia;if(!me||me.mode!=='cle'||me.busy)return;me.busy=true;me.err='';me.conf=false;iaRender();
+  let ok=true;try{await rest('POST','/rest/v1/rpc/'+fn,args);}catch(e){ok=false;}
+  await iaSrvSync();if(_ia!==me)return;me.busy=false;if(!ok)me.err='Ce réglage n’a pas été enregistré. Vérifiez la connexion.';iaRender();iaSetPaint();if(!me.models)iaCleModeles();}
 // ----- « Veille et IA » : tout se coupe ici -----
 /* A859 — AU DESSIN DE LA MAQUETTE « Moi › Veille et IA ». « Tout mettre en pause », puis deux cartes de rangées à
    interrupteur (`swHtml`) : SANS IA — la recherche des parutions, la révision ; AVEC VOTRE IA — une rangée par usage.
    Les consignes sont À PART (maquette « Moi › IA ») : une rangée par consigne, son état à droite (« Personnalisée »,
    « D'origine »), qui ouvre son écran. Plus de paragraphe en tête, plus de consigne dépliée au milieu des réglages —
    l'auteur trouvait la maquette plus claire. Il n'y a pas d'interrupteur général de l'IA : allumer un usage l'allume. */
-function iaSetHtml(){const vOn=veilleOn()&&!veillePaused(),tOn=k=>ia.on&&ia.t[k]===true,rev=ia.rev!==false;
+function iaSetHtml(){const vOn=veilleOn()&&!veillePaused(),tOn=k=>ia.on&&ia.t[k]===true,rev=ia.rev!==false,s=ia.srv;
+  // A867 : la première rangée de « Avec votre IA » dit COMMENT les demandes voyagent — branchée (et chez qui), ou par copier-coller
+  const voie=Auth.signedIn()?`<button type="button" class="vi-row vi-nav" data-iasrv><span class="vi-t"><span class="su-l">${s?esc(iaNom(s.p)):'Brancher votre IA'}</span><span class="su-s">${s?(s.m?esc(s.m):'Modèle à choisir'):'Sinon, par copier-coller'}</span></span>${s&&s.m?'<span class="vi-val">Branchée</span>':''}${uiIcon('chev',16)}</button>`
+    :`<div class="vi-row"><span class="vi-t"><span class="su-l">Par copier-coller</span><span class="su-s">Avec un compte, vous pourrez brancher votre IA.</span></span></div>`;
   const row=(t,sub,sw)=>`<div class="vi-row"><span class="vi-t"><span class="su-l">${t}</span>${sub?`<span class="su-s">${sub}</span>`:''}</span>${sw}</div>`;
   let h=`<button type="button" class="btn vi-all" data-viall${vOn||ia.on?'':' disabled'}>${vOn||ia.on?'Tout mettre en pause':'Tout est en pause'}</button><div class="su-sub">Sans IA</div><div class="vi-card">`
     +(veilleOn()?row('Recherche des parutions',veillePaused()?(veille.pause!=='inf'?'En pause jusqu’au '+esc(suiviDue(veille.pause)):'En pause'):'Chaque semaine, sur PubMed',swHtml(vOn,`data-vlpause="${vOn?'inf':''}" aria-label="Recherche des parutions"`)):'')
     +row('Révision','La page « Apprendre »',swHtml(rev,`data-virev="${rev?'0':'1'}" aria-label="Révision"`))+`</div>`
-    +`<div class="su-sub">Avec votre IA</div><div class="vi-card">${Object.keys(IA_TASKS).map(k=>`<div data-iatask="${k}">${row(esc(IA_TASKS[k].nom),esc(IA_TASKS[k].ou),swHtml(tOn(k),`data-iav="${tOn(k)?'0':'1'}" aria-label="${esc(IA_TASKS[k].nom)}"`))}</div>`).join('')}</div>`
+    +`<div class="su-sub">Avec votre IA</div><div class="vi-card">${voie}${Object.keys(IA_TASKS).map(k=>`<div data-iatask="${k}">${row(esc(IA_TASKS[k].nom),esc(IA_TASKS[k].ou),swHtml(tOn(k),`data-iav="${tOn(k)?'0':'1'}" aria-label="${esc(IA_TASKS[k].nom)}"`))}</div>`).join('')}</div>`
     +`<div class="su-sub">Consignes</div><div class="vi-card">${Object.keys(IA_TASKS).map(k=>`<button type="button" class="vi-row vi-nav" data-iaedit="${k}"><span class="vi-t"><span class="su-l">${esc(IA_TASKS[k].nom)}</span></span><span class="vi-val">${ia.cons[k]?'Personnalisée':'D’origine'}</span>${uiIcon('chev',16)}</button>`).join('')}</div>`
     +(veilleOn()?`<div class="vi-card"><button type="button" class="vi-row vi-nav" data-vlset><span class="vi-t"><span class="su-l">Réglages de veille</span><span class="su-s">les revues, les sociétés, chaque élément</span></span>${uiIcon('chev',16)}</button></div>`:'')
-    +`<p class="hint">Par copier-coller : l’application n’appelle aucune IA, vous lui portez la demande et rapportez sa réponse. Rien n’est proposé pendant une session.</p>`;
+    +`<p class="hint">${iaSrvOn()?`Vos demandes partent chez ${esc(iaSoc(s.p))}, par le serveur de l’application et avec votre clé${_iaSrv&&_iaSrv.max?' : '+nb(_iaSrv.used,'envoi')+' aujourd’hui, '+_iaSrv.max+' au plus':''}. Rien n’est proposé pendant une session.`:'Par copier-coller : l’application n’appelle aucune IA, vous lui portez la demande et rapportez sa réponse. Rien n’est proposé pendant une session.'}</p>`;
   return h;}
 function iaSetPaint(){const m=document.getElementById('iaSetModal'),v=document.getElementById('iaSetBody');if(!m||!v||!m.classList.contains('on'))return;const y=v.scrollTop;v.innerHTML=iaSetHtml();v.scrollTop=y;}
-function iaSetOpen(){if(linkShared())return;document.getElementById('iaSetBody').innerHTML=iaSetHtml();iaSetModal.classList.add('on');}
+function iaSetOpen(){if(linkShared())return;document.getElementById('iaSetBody').innerHTML=iaSetHtml();iaSetModal.classList.add('on');iaSrvSync().then(()=>iaSetPaint());}   // A867 : ce qui est branché se relit à l'ouverture (un autre appareil a pu le changer)
 function iaSetRepaint(){apprRepaint();veilleRepaint();if(state.view==='library'&&homeTabsOn())render();}   // `veilleRepaint` repeint aussi cette fenêtre ; la porte « Apprendre » suit l'interrupteur « Révision »
-bindModalDismiss(iaModal,()=>{iaModal.classList.remove('on');_ia=null;});
+bindModalDismiss(iaModal,iaClose);
 bindModalDismiss(iaSetModal,()=>iaSetModal.classList.remove('on'));
+document.addEventListener('change',e=>{const t=e.target;if(!t||!_ia||_ia.mode!=='cle')return;
+  if(t.id==='iaProv'){if(Object.prototype.hasOwnProperty.call(IA_FOURN,t.value)&&!_ia.busy){_ia.p=t.value;_ia.touche=true;_ia.foc='iaProv';_ia.models=null;_ia.err='';_ia.conf=false;iaRender();iaCleModeles();}return;}
+  if(t.id==='iaModel'){if(IA_MODEL_RX.test(t.value)){_ia.foc='iaModel';iaCleRpc('ia_use',{p_provider:_ia.p,p_model:t.value});}}});
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;const cl=s=>t.closest(s);let b;
   if(cl('[data-iaset]')){iaSetOpen();return;}
   if(cl('[data-viall]')){veille.pause='inf';veilleSave();ia.on=false;iaSave();iaSetRepaint();suiviRepaint();return;}   // A853
@@ -14856,7 +15000,14 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
   if((b=cl('[data-iaedit]'))){const k=b.dataset.iaedit;if(!IA_TASKS[k])return;_ia={k,mode:'cons',txt:ia.cons[k]||IA_TASKS[k].cons};iaRender();iaModal.classList.add('on');return;}
   if(cl('[data-iaorig]')){if(_ia&&_ia.mode==='cons'){_ia.txt=IA_TASKS[_ia.k].cons;iaRender();}return;}
   if(cl('[data-iasave]')){if(_ia&&_ia.mode==='cons'){const a=document.getElementById('iaConsTa'),v=String(a?a.value:'').trim().slice(0,2000);ia.cons[_ia.k]=(v&&v!==IA_TASKS[_ia.k].cons)?v:'';iaSave();iaModal.classList.remove('on');_ia=null;iaSetPaint();}return;}
-  if(cl('[data-iax]')){iaModal.classList.remove('on');_ia=null;return;}
+  if(cl('[data-iax]')){iaClose();return;}
+  // A865-A867 : la voie serveur
+  if(cl('[data-iasrv]')){iaCleOpen();return;}
+  if(cl('[data-iakey]')){iaCleSave();return;}
+  if(cl('[data-iause]')){if(_ia&&_ia.mode==='cle')iaCleRpc('ia_use',{p_provider:_ia.p,p_model:null});return;}
+  if((b=cl('[data-iaforget]'))){if(_ia&&_ia.mode==='cle'){const v=b.dataset.iaforget;if(v==='1')iaCleRpc('ia_forget',{p_provider:_ia.p});else{_ia.conf=v!=='0';iaRender();}}return;}
+  if(cl('[data-iaretry]')){if(_ia&&_ia.srv&&_ia.etat==='err')iaSend();return;}
+  if(cl('[data-iacc]')){if(_ia&&_ia.srv){_ia.srv=false;_ia.etat='';_ia.err='';_ia.prompt=iaPrompt(_ia.k,_ia.d,ia.cons[_ia.k]);iaRender();}return;}
   if(cl('[data-iacopy]')){if(_ia&&_ia.prompt)iaCopy();return;}
   if(cl('[data-iaread]')){if(_ia&&_ia.prompt)iaRead();return;}
   if((b=cl('[data-ialu]'))||(b=cl('[data-iaec]'))){if(_ia&&_ia.res&&_ia.d.k){const k=_ia.d.k,lu=b.dataset.ialu!=null;iaModal.classList.remove('on');_ia=null;veilleSet(k,lu?'lu':'ec');}return;}
@@ -14866,7 +15017,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
     iaAsk('relire',{nom:String(en.title||'').trim()||'Sans titre',q:x.q,texte:x.rep.join('\n'),rep:_ap.st.txt||''},res=>{if(_ap.st){_ap.st.ia=res;apprRepaint();}});return;}
   // « Veille » : faire lire une parution au regard d'un élément
   if((b=cl('[data-ialire]'))){const x=veilleItems().find(y=>y.k===b.dataset.ialire);if(!x)return;
-    const go=en=>iaAsk('lire',{nom:String(en.title||'').trim()||'Sans titre',texte:iaTexte(en),cf:()=>veilleConfront(x,en),k:x.k,ent:en.id,titre:x.p.t,ref:[x.p.j,veilleDate(x.p.d),'PMID '+x.k.slice(3)].filter(Boolean).join(' · '),
+    const go=en=>iaAsk('lire',{nom:String(en.title||'').trim()||'Sans titre',texte:iaTexte(en),cf:()=>veilleConfront(x,en),k:x.k,pmid:x.k.slice(3),ent:en.id,titre:x.p.t,ref:[x.p.j,veilleDate(x.p.d),'PMID '+x.k.slice(3)].filter(Boolean).join(' · '),
       pub:[x.p.t,[x.p.j,veilleDate(x.p.d)].filter(Boolean).join(' · '),'PubMed : '+x.k.slice(3)+' — https://pubmed.ncbi.nlm.nih.gov/'+x.k.slice(3)+'/'].filter(Boolean).join('\n')});
     if(x.ents.length===1){go(x.ents[0]);return;}
     openPickMenu(b.parentNode,Object.assign({aria:'Lire au regard de quel élément',title:'Au regard de quel élément ?',trigger:b,value:'',seuilFiltre:99,options:x.ents.map(en=>({val:en.id,name:String(en.title||'').trim()||'Sans titre',ic:uiIcon(fiches.indexOf(en)>=0?'list':'doc',16)})),onPick:v=>{const en=x.ents.find(y=>y.id===v);if(en)go(en);}},deskFlot()));return;}});
@@ -43728,7 +43879,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
   window.__ac_test__={mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
-    txNorm,ficheHaystack,protocolHaystack,sanitizePins,sanitizeColls,sanitizeSuivi,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
+    txNorm,ficheHaystack,protocolHaystack,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
     pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,monPick,reviewNotes,stepNote,stepShortcut,carryParts,

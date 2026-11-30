@@ -206,6 +206,14 @@ Durée : ~30 min. Aucune compétence serveur avancée requise.
    nouveau schéma s'entendent, et l'inverse aussi) : schéma d'abord, fonction ensuite. La fonction ne
    peut pas limiter le NOMBRE d'appels qu'elle reçoit — une limite par adresse se règle, si besoin, à
    la passerelle du projet Supabase.
+5bis. (Pour brancher une IA, v5.173 — facultatif) Déployer la fonction serveur
+   [`supabase/functions/ia`](../supabase/functions/ia/index.ts) : `supabase functions deploy ia --no-verify-jwt`,
+   puis, UNE FOIS, `supabase secrets set IA_KEY_SECRET="$(openssl rand -base64 32)"`. `APP_ORIGIN` est celui de
+   l'étape 5. Ce secret chiffre les clés d'IA des comptes et **n'est pas dans la base** : le garder comme un mot de
+   passe d'administration. **Le changer rend toutes les clés illisibles** — chacun ressaisit la sienne (l'app le
+   dit : « clé à ressaisir »). Sans la fonction ou sans le secret, rien ne casse : l'app dit que l'IA branchée n'est
+   pas installée, et le copier-coller reste. Aucune clé d'IA n'est à poser ici : chaque compte saisit la sienne dans
+   *Moi → Veille et IA → Brancher votre IA*.
 6. **Aucun mot de passe** (v5.111.1, A648) — rien à faire : c'est dans `schema.sql`. L'app ne se
    connecte que par code e-mail (et par le téléphone) ; le déclencheur `forbid_passwords` sur
    `auth.users` interdit qu'un compte porte un mot de passe — sans lui, toute session valide (celle
@@ -575,6 +583,28 @@ d'un patient n'entre dans la demande). L'application refuse en entier tout cas q
 débriefing n'est pas écrit par l'IA : c'est le texte de l'utilisateur qui s'affiche. Un exercice de formation sur un
 contenu de service, hors de tout soin — la qualification est inchangée.
 
+#### Le cas de l'IA branchée (v5.173.0)
+
+Ce qui change par rapport au copier-coller : ce n'est plus l'utilisateur qui porte la demande, c'est **l'application
+qui la transmet**, par son serveur, au fournisseur que le compte a choisi et avec la clé que le compte a saisie.
+Repassé à la grille : (1) rien de ce qui part ne concerne un patient — la demande est la même que celle du
+copier-coller (le texte d'une aide ou d'un protocole, une réponse de révision, la référence d'une parution), et les
+deux écrans où l'on branche et où l'on envoie le rappellent ; (2) l'application ne **déduit** toujours rien : elle
+**filtre**, et plus étroitement — pour une parution, le serveur joint le résumé de PubMed, et un point n'est montré
+que si son extrait est dans le texte de l'utilisateur **et** sa phrase dans le résumé, mot pour mot ; un grade n'est
+affiché que s'il est écrit dans ce résumé ; (3) elle ne **modifie** rien : aucune aide, aucun protocole n'est écrit ;
+(4) rien n'est envoyé ni affiché pendant une session, ni depuis un appareil temporaire ; (5) rien ne part sans un
+geste : il n'y a pas, dans cette version, de lecture automatique. Le serveur ne choisit pas le modèle à la place de
+l'utilisateur, ne garde ni la demande ni la réponse, et ne contrôle pas la réponse : le contrôle reste dans
+l'application, identique par les deux voies.
+
+**Les lignes à ne pas franchir** restent celles du copier-coller (une sortie d'IA pendant un soin, dans une aide
+validée, ou portant une dose). **Une de plus est à surveiller** : le jour où l'application lirait des parutions
+d'elle-même, en fond (cible A844), ce ne serait plus un geste de l'utilisateur — la qualification sera à repasser à
+ce moment-là, avant le code. **À faire relire par l'auteur** : ce paragraphe, et la position de l'application au
+regard du règlement européen sur l'intelligence artificielle (elle transmet à un modèle d'usage général choisi par
+l'utilisateur ; elle n'en est pas le fournisseur).
+
 ## 3. Modèle — fiche de registre des activités de traitement (RGPD, art. 30)
 
 > Modèle à adapter puis à intégrer au registre de votre établissement. À faire valider par votre
@@ -874,6 +904,41 @@ parution (« Garder en note », « À confronter ») : elle devient une note du 
 IA », ce que l'IA a déclaré avoir lu, et ne contient que ce qui a passé le contrôle (extraits du texte de l'utilisateur,
 phrases de l'IA sans aucun chiffre). Cette note suit le régime des notes de suivi (§ 3) : privée, ou partagée avec la
 bibliothèque de l'élément.
+
+### 3.7 IA branchée (v5.173) — ce qui sort de l'appareil
+
+Facultatif, éteint au départ, et jamais automatique : rien ne part tant qu'un compte n'a pas enregistré une clé, puis
+à chaque demande qu'il fait lui-même (« Faire relire », « Lire avec une IA », un cas clinique). Jamais pendant une
+session, jamais depuis un appareil temporaire. Sans compte ou sans clé, le § 3.6 (copier-coller) s'applique seul.
+
+| Ce qui part | De | Vers | Quand |
+|---|---|---|---|
+| La clé du fournisseur d'IA | l'appareil | le serveur de l'application (fonction `ia`) | une fois, à l'enregistrement |
+| La même clé | le serveur | le fournisseur choisi (Anthropic, Mistral AI, Google ou OpenAI) | à chaque appel, pour l'authentifier |
+| La demande : la consigne, les règles, le texte de l'aide ou du protocole (24 000 caractères au plus) et, selon l'usage, la question et **la réponse de révision écrite par l'utilisateur**, ou le titre, la revue, la date et le numéro PubMed d'une parution, ou le lieu d'un cas | l'appareil | le serveur, qui la transmet telle quelle au fournisseur | à chaque demande |
+| Le numéro PubMed de la parution | le serveur (pas l'appareil : PubMed ne voit pas son adresse) | PubMed (NCBI, États-Unis) | à chaque lecture d'une parution |
+| Le résumé public de la parution | PubMed | le serveur, puis le fournisseur et l'appareil | idem |
+| Fournisseur, modèle choisi, 4 derniers caractères de la clé | le serveur | l'appareil | à l'ouverture de « Veille et IA » |
+
+**Ce que le serveur conserve.** Par compte et par fournisseur : la clé **chiffrée** (AES-GCM ; le secret de
+chiffrement n'est pas dans la base ; la ligne est liée au compte), ses 4 derniers caractères, le modèle, la date
+(`ai_keys`). Par compte et par jour : un **nombre** d'envois, effacé après 7 jours (`ai_usage`). **Il ne conserve ni
+la demande, ni la réponse, ni le titre de l'élément**, et ses journaux n'en portent rien. Aucun appareil ne peut
+relire la clé, même chiffrée. « Retirer » efface la ligne ; la suppression du compte efface tout.
+
+**Ce que l'appareil conserve.** Le fournisseur, le modèle et les 4 caractères (`ac-ia`, par espace), pour savoir sans
+réseau s'il faut proposer l'envoi. La réponse d'une IA n'est gardée que sur un geste, en note de suivi (§ 3.6).
+
+**Le fournisseur d'IA.** C'est le compte qui le choisit et qui fournit sa clé, donc son contrat avec lui : la durée
+de conservation et l'usage des demandes chez le fournisseur dépendent des conditions de CE contrat, que
+l'application ne connaît pas. **À arbitrer par l'établissement avant d'ouvrir cette fonction à une équipe** : quels
+fournisseurs sont admis, le transfert hors de l'Union européenne (trois des quatre sont établis aux États-Unis), et
+si une clé personnelle est acceptable pour un contenu de service. Le texte d'une aide ou d'un protocole est un
+contenu de service, sans donnée de patient ; la réponse de révision est un texte libre de l'utilisateur — les écrans
+rappellent de n'y mettre aucune donnée de patient, mais l'application ne peut pas le vérifier.
+
+**Ce qui ne part jamais.** Une session, un compte-rendu, un repère, une note de suivi, l'adresse e-mail, le nom de
+l'établissement, une image ou un document joint.
 
 ## 4. Modèle — conditions d'utilisation
 

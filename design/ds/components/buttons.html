@@ -3129,9 +3129,16 @@
      (son « ▾ »), « Tout marquer lu » sous un groupe (`.vl-all`) ; la rangée d'un interrupteur de « Veille et
      IA » (`.vi-row` : le libellé prend la place, l'interrupteur de l'app reste à droite). */
   .vl-list{min-width:0}
-  .vl-q{display:block;width:100%;min-height:40px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item)}
-  @media (pointer:coarse){.vl-q{font-size:16px}}
-  .vl-q:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .vl-q,.ia-in{display:block;width:100%;min-height:40px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item)}
+  @media (pointer:coarse){.vl-q,.ia-in{font-size:16px}}
+  .vl-q:focus-visible,.ia-in:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  /* A865-A867 — l'IA branchée. Le champ de la clé et les deux listes (fournisseur, modèle) ont le dessin du champ de
+     recherche des parutions (`.ia-in`) ; l'attente d'un envoi (`.ia-wait`) est une ligne grise précédée de la roue de l'app. */
+  .ia-in{min-height:44px}
+  .vi-row>.linkbtn{flex:none;min-height:32px;padding:0 4px}
+  .ia-conf{flex-wrap:wrap}.ia-conf>.vi-t{flex:1 1 150px}   /* la question garde sa ligne : à 360 px et 130 %, les deux boutons passent dessous */
+  .ia-in:disabled{opacity:.55}
+  .ia-wait{display:flex;align-items:center;min-height:24px;margin:8px 0 0;font-size:var(--t-body);line-height:1.4;color:var(--ink-2)}
   .vl-all{margin:0 4px 12px}
   /* A858-A863 — la reprise d'après les maquettes. LA CARTE À RANGÉES (`.vi-card`) : un bord, des rangées de 52 px séparées
      d'un filet ; une rangée porte un interrupteur, une valeur à droite (`.vi-val`), ou un chevron quand elle mène

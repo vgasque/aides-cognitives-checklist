@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## [5.173.0] — 2026-11-30
+L'IA branchée : chaque compte peut brancher son IA, avec sa clé (A865-A867). **Serveur à rejouer, et une fonction à
+déployer** : `supabase/schema.sql`, `supabase functions deploy ia --no-verify-jwt`, puis le secret `IA_KEY_SECRET`
+(`docs/deploiement-et-conformite.md` § 1.2). Tant que ce n'est pas fait, l'app le dit et le copier-coller reste.
+- Moi › Veille et IA › « Brancher votre IA » : Claude, Mistral, Gemini ou ChatGPT. La clé est vérifiée auprès du
+  fournisseur, gardée chiffrée sur le serveur de l'application, et n'est plus jamais montrée (ses 4 derniers
+  caractères seulement). Le modèle se choisit dans la liste que la clé ouvre.
+- Une fois l'IA branchée, « Faire relire », « Lire avec une IA » et le cas clinique partent seuls ; la réponse revient
+  dans la même fenêtre, par le même contrôle. À chaque refus : « Réessayer » ou « Par copier-coller ».
+- Lire une parution : le serveur joint le résumé de PubMed. Chaque point montre la phrase du résumé qui le fonde,
+  retrouvée mot pour mot ; un grade n'est affiché que s'il y est écrit.
+- 60 envois par compte et par jour. Rien en session, rien sur un appareil temporaire. Le serveur ne garde ni la
+  demande ni la réponse.
+- Registre mis à jour : ce qui sort de l'appareil (§ 3.7), et le § 2 (« Le cas de l'IA branchée »), à faire relire.
+- Non vérifié : la réponse réelle d'un fournisseur (aucune clé à l'essai), Safari sur iPhone.
+
 ## [5.172.1] — 2026-11-30
 Veille : « Mettre en avant » redevient un bouton (A864).
 - Un bouton rond à drapeau, en tête de chaque parution, à la place du lien en mots. La flèche « ↑ » ne revient pas.
@@ -239,29 +255,3 @@ avez signalées (A819-A825). Aucune mise à jour du serveur.
   sous-puce : il part maintenant de la puce, et s'arrête au milieu de la première ligne de la dernière sous-puce.
 - **Corrigé — au téléphone, le bouton « Ajouter » recouvrait « Supprimer »** sous un passage ouvert : il s'efface tant
   qu'un passage est ouvert.
-
-## [5.157.0] — 2026-11-26
-Les protocoles se lisent mieux, et l'éditeur en mise en forme en direct ne « saute » plus (A811-A818). Aucune mise à jour
-du serveur.
-- **La structure se voit en lisant** :
-  - Un titre colle à son contenu : de l'air au-dessus, peu dessous, et un sous-titre posé juste sous son titre s'en
-    rapproche. L'interligne passe de 1,7 à 1,55 : les groupes se lisent.
-  - **Un « ### » porte maintenant un filet fin dessous.** Il ne se confond plus avec une ligne en gras.
-  - **Un trait fin relie une sous-liste à sa puce** : on voit d'un coup d'œil ce qui dépend de quoi.
-- **L'éditeur et la lecture ont le même dessin** : interligne, marges, puces et titres sont identiques. Ce qu'on voit en
-  écrivant est ce qu'on lira.
-- **Toucher un passage l'ouvre sur place** : le texte ne bouge plus (le cadre est dessiné autour, plus dedans), le
-  curseur se pose là où l'on a touché, et la ligne touchée reste sous le doigt. Les pastilles du bloc passent sous le
-  texte. Au bureau, le bloc ouvert a la même coloration que le Markdown entier (marqueurs grisés, titre et gras plus
-  noirs).
-- **« Physiopathologie : » en gras devient un vrai titre si vous le voulez** : la relecture repère une ligne faite
-  seulement de gras et propose « En faire un titre » (« ## Physiopathologie »). Elle apparaît alors dans le Plan et le
-  sommaire, et se replie. Une ligne à la fois ; une phrase qui commence en gras n'est pas concernée.
-- **Le Plan suit le défilement** : une fois le titre du protocole sorti de l'écran, l'en-tête écrit la section où vous
-  êtes (avec la grande section au-dessus, dans la ligne « Édition »). Le toucher ouvre le Plan. Aucune place prise, et
-  rien quand le clavier est ouvert.
-- **Passer de la mise en forme en direct au Markdown entier (et retour) garde la même section à l'écran** : avant, on
-  se retrouvait ailleurs, parfois au début.
-- **Correctif — sélectionner des blocs au cadre, à la souris** : le cadre fait maintenant défiler la page quand on
-  approche du bas (ou du haut) de l'écran, et la molette ou le trackpad pendant le geste étend la sélection. On peut
-  enfin prendre des blocs qui n'étaient pas à l'écran.

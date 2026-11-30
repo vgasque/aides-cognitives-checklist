@@ -3186,6 +3186,130 @@ drop policy if exists att_link_dead on storage.objects;
 create policy att_link_dead on storage.objects as restrictive for all to authenticated
   using (not (select public.link_dead())) with check (not (select public.link_dead()));
 
+-- ============================================================================================
+-- ---------- 11. L'IA BRANCHÉE (v5.173, A865) -------------------------------------------------
+-- ============================================================================================
+-- Chaque compte branche l'IA DE SON CHOIX, avec SA clé (Claude, Mistral, Gemini, ChatGPT). L'app ne parle
+-- jamais à un fournisseur : elle appelle la fonction `ia` (supabase/functions/ia), qui seule détient la
+-- clé le temps d'un appel. Trois choses vivent ici :
+--   · `ai_keys`  — une ligne par compte et par fournisseur : la clé CHIFFRÉE par la fonction (AES-GCM,
+--     secret `IA_KEY_SECRET` qui n'est PAS dans la base — une copie de la base ne livre aucune clé), ses
+--     4 derniers caractères (pour la reconnaître à l'écran), le modèle choisi, et laquelle sert ;
+--   · `ai_usage` — le compte des envois du jour, par compte (une borne d'abus, pas une comptabilité) ;
+--   · quatre fonctions pour le compte connecté : `ia_me` (ce qui est branché — JAMAIS la clé, même
+--     chiffrée), `ia_use` (choisir fournisseur et modèle), `ia_forget` (retirer une clé), `ia_take`
+--     (prendre un envoi : la fonction `ia` l'appelle AVEC LE JETON DE L'APPELANT, c'est elle qui dit qui
+--     il est et s'il en a le droit).
+-- LES DEUX TABLES N'ONT NI POLITIQUE NI GRANT CLIENT : aucun appareil ne les lit, par aucun chemin REST.
+-- La clé chiffrée n'est lue que par la clé de service, dans la fonction.
+-- UN APPAREIL TEMPORAIRE (A647) ne voit rien de ce qui est branché, ne branche rien et n'envoie rien.
+-- CE QUE LE SERVEUR NE GARDE PAS : ni la demande, ni la réponse, ni le titre de l'élément — un compte par jour.
+create table if not exists public.ai_keys (
+  user_id    uuid not null references auth.users on delete cascade,
+  provider   text not null check (provider in ('claude','mistral','gemini','openai')),
+  key_enc    text not null check (length(key_enc) between 40 and 1024),
+  hint       text not null default '' check (length(hint) <= 4),
+  model      text check (model is null or model ~ '^[A-Za-z0-9._:/-]{1,80}$'),
+  active     boolean not null default false,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, provider)
+);
+create unique index if not exists ai_keys_one_active on public.ai_keys (user_id) where active;
+alter table public.ai_keys enable row level security;
+revoke all on public.ai_keys from public, anon, authenticated;
+grant select on public.ai_keys to service_role;   -- la fonction `ia` lit la clé chiffrée ; elle écrit par `ia_key_put_srv`
+
+create table if not exists public.ai_usage (
+  user_id uuid not null references auth.users on delete cascade,
+  day     date not null,
+  n       int  not null default 0 check (n >= 0),
+  primary key (user_id, day)
+);
+alter table public.ai_usage enable row level security;
+revoke all on public.ai_usage from public, anon, authenticated;
+
+-- Le plafond d'envois par compte et par jour (jour UTC). Une constante : le réglage par l'établissement
+-- viendra avec ses règles (cible A844, lot 7).
+create or replace function public.ia_max()
+returns int language sql immutable set search_path = public, pg_temp as $$ select 60 $$;
+
+-- CE QUI EST BRANCHÉ, pour le compte connecté. La clé n'en sort sous AUCUNE forme.
+create or replace function public.ia_me()
+returns jsonb language plpgsql stable security definer set search_path = public, pg_temp as $$
+declare v_uid uuid := auth.uid();
+begin
+  if v_uid is null or not public.is_approved() or public.link_dead() then return jsonb_build_object('ok', false); end if;
+  if public.link_is_poste() then return jsonb_build_object('ok', true, 'poste', true, 'keys', '[]'::jsonb); end if;
+  return jsonb_build_object('ok', true, 'poste', false, 'uid', v_uid, 'max', public.ia_max(),
+    'used', coalesce((select n from public.ai_usage where user_id = v_uid and day = (now() at time zone 'utc')::date), 0),
+    'keys', coalesce((select jsonb_agg(jsonb_build_object('provider', provider, 'hint', hint, 'model', model,
+                                                           'active', active) order by provider)
+                        from public.ai_keys where user_id = v_uid), '[]'::jsonb));
+end; $$;
+grant execute on function public.ia_me() to authenticated;
+
+-- CHOISIR le fournisseur qui sert, et son modèle (nul : garder celui qui est noté).
+create or replace function public.ia_use(p_provider text, p_model text)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_uid uuid := auth.uid();
+begin
+  if v_uid is null or not public.is_approved() or public.link_dead() or public.link_is_poste() then
+    raise exception 'not allowed'; end if;
+  if p_provider is null or p_provider not in ('claude','mistral','gemini','openai') then raise exception 'invalid provider'; end if;
+  if p_model is not null and p_model !~ '^[A-Za-z0-9._:/-]{1,80}$' then raise exception 'invalid model'; end if;
+  if not exists (select 1 from public.ai_keys where user_id = v_uid and provider = p_provider) then raise exception 'no key'; end if;
+  update public.ai_keys set active = false where user_id = v_uid and provider <> p_provider and active;
+  update public.ai_keys set active = true, model = coalesce(p_model, model), updated_at = now()
+   where user_id = v_uid and provider = p_provider;
+  return public.ia_me();
+end; $$;
+grant execute on function public.ia_use(text, text) to authenticated;
+
+-- RETIRER une clé. Si c'était celle qui servait, plus rien ne sert : l'app revient au copier-coller.
+create or replace function public.ia_forget(p_provider text)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_uid uuid := auth.uid();
+begin
+  if v_uid is null or public.link_dead() or public.link_is_poste() then raise exception 'not allowed'; end if;
+  delete from public.ai_keys where user_id = v_uid and provider = p_provider;
+  return public.ia_me();
+end; $$;
+grant execute on function public.ia_forget(text) to authenticated;
+
+-- PRENDRE UN ENVOI. Appelée par la fonction `ia` avec le jeton de l'appelant : dit QUI il est (la fonction
+-- ne lit aucune identité dans le corps de la requête), vérifie qu'il en a le droit, compte l'envoi et rend
+-- le fournisseur et le modèle qui servent. Un compte qui l'appellerait lui-même n'userait que son plafond.
+create or replace function public.ia_take()
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_uid uuid := auth.uid(); v_day date := (now() at time zone 'utc')::date; v_n int; k record;
+begin
+  if v_uid is null or not public.is_approved() or public.link_dead() or public.link_is_poste() then
+    return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
+  select provider, model into k from public.ai_keys where user_id = v_uid and active limit 1;
+  if not found then return jsonb_build_object('ok', false, 'err', 'cle'); end if;
+  if k.model is null then return jsonb_build_object('ok', false, 'err', 'modele'); end if;
+  insert into public.ai_usage as u (user_id, day, n) values (v_uid, v_day, 1)
+    on conflict (user_id, day) do update set n = u.n + 1 where u.n < public.ia_max()
+    returning n into v_n;
+  if v_n is null then return jsonb_build_object('ok', false, 'err', 'plafond', 'max', public.ia_max()); end if;
+  delete from public.ai_usage where user_id = v_uid and day < v_day - 7;   -- purge auto-exécutoire, les siens seulement
+  return jsonb_build_object('ok', true, 'uid', v_uid, 'provider', k.provider, 'model', k.model, 'n', v_n, 'max', public.ia_max());
+end; $$;
+grant execute on function public.ia_take() to authenticated;
+
+-- ÉCRIRE UNE CLÉ — la clé de service seule (la fonction `ia`, après avoir chiffré). Elle devient celle qui sert.
+create or replace function public.ia_key_put_srv(p_uid uuid, p_provider text, p_enc text, p_hint text, p_model text)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if p_uid is null then raise exception 'invalid'; end if;
+  update public.ai_keys set active = false where user_id = p_uid and provider <> p_provider and active;
+  insert into public.ai_keys as k (user_id, provider, key_enc, hint, model, active, updated_at)
+    values (p_uid, p_provider, p_enc, left(coalesce(p_hint, ''), 4), p_model, true, now())
+    on conflict (user_id, provider) do update
+      set key_enc = excluded.key_enc, hint = excluded.hint, model = coalesce(excluded.model, k.model),
+          active = true, updated_at = now();
+end; $$;
+
 -- ---------- 10bis. AUCUN MOT DE PASSE (v5.111.1, A648) ---------------------------------------
 -- L'app ne se connecte QUE par code e-mail (et, depuis v5.111, par le téléphone). Or GoTrue laisse
 -- toute session valide se DÉFINIR un mot de passe (`PUT /auth/v1/user`) : une session de poste
@@ -3310,6 +3434,10 @@ revoke execute on function public.temp_guard_row()              from public, ano
 revoke execute on function public.session_is_poste()            from public, anon, authenticated;
 revoke execute on function public.admin_reads()                 from public, anon, authenticated;
 revoke execute on function public.forbid_passwords()            from public, anon, authenticated;   -- A648 : fonction de déclencheur
+-- A865 : aides internes de l'IA branchée — `ia_max` (lue par les fonctions definer) et l'écriture d'une clé.
+revoke execute on function public.ia_max()                      from public, anon, authenticated;
+revoke execute on function public.ia_key_put_srv(uuid,text,text,text,text) from public, anon, authenticated;
+grant  execute on function public.ia_key_put_srv(uuid,text,text,text,text) to service_role;
 grant  execute on function public.link_claim_srv(uuid,text)     to service_role;
 grant  execute on function public.link_bind_srv(uuid,text,uuid) to service_role;
 
