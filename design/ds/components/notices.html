@@ -3135,6 +3135,10 @@
   /* A865-A867 — l'IA branchée. Le champ de la clé et les deux listes (fournisseur, modèle) ont le dessin du champ de
      recherche des parutions (`.ia-in`) ; l'attente d'un envoi (`.ia-wait`) est une ligne grise précédée de la roue de l'app. */
   .ia-in{min-height:44px}
+  /* A868 : la clé est masquée par le DESSIN, pas par un champ « mot de passe » — un gestionnaire de mots de passe
+     proposerait de l'enregistrer, et elle irait dormir dans le trousseau synchronisé du navigateur. */
+  .ia-secret{-webkit-text-security:disc}
+  .ia-row>.linkbtn{min-height:32px}
   .vi-row>.linkbtn{flex:none;min-height:32px;padding:0 4px}
   .ia-conf{flex-wrap:wrap}.ia-conf>.vi-t{flex:1 1 150px}   /* la question garde sa ligne : à 360 px et 130 %, les deux boutons passent dessous */
   .ia-in:disabled{opacity:.55}

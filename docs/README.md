@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A867** à la v5.173.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A868** à la v5.173.1 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -489,6 +489,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A865 | `lot-v5-173.md` | L'IA branchée : la fonction `ia` (`key`, `models`, `ask`) est la seule pièce qui parle à un fournisseur ; clé chiffrée (AES-GCM, `IA_KEY_SECRET` hors de la base, liée au compte et au fournisseur), jamais relue ; `ai_keys`, `ai_usage` sans politique ; `ia_me`, `ia_use`, `ia_forget`, `ia_take` ; 60 envois par jour ; rien sur un appareil temporaire ; rien gardé de la demande — serveur à rejouer |
 | A866 | `lot-v5-173.md` | Par le serveur, une parution se lit sur le résumé de PubMed joint à la demande ; chaque point cite la phrase du résumé (`src`), retrouvée à la lettre ; un grade n'est affiché que s'il y est écrit (`iaLire` avec `abs`, `IA_CONTRAT_SRV`) |
 | A867 | `lot-v5-173.md` | « Votre IA » : première rangée de « Avec votre IA », écran de la clé (fournisseur, clé masquée, 4 derniers caractères, « Retirer », modèle) ; la demande part seule (`iaSend`), même contrôle (`iaTake`), refus dans les mots de l'app (`iaErrMsg`), « Par copier-coller » toujours là |
+| A868 | `lot-v5-173-1.md` | L'IA branchée après la relecture indépendante : la demande porte le fournisseur et le modèle affichés, `ia_take` refuse (`change`) si ce n'est plus ce qui sert ; `ia_tick` compte les vérifications de clé ; `req.signal` ; Claude lu au fil de l'eau ; `.ia-secret` ; exposants gardés dans le résumé ; points laissés ouverts (plafond de sortie des trois autres fournisseurs, filtre des listes de modèles) |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |

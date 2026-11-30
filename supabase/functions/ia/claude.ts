@@ -8,6 +8,9 @@
 //   · un refus qui reste un refus (`stop_reason: 'refusal'`) est rendu comme tel — jamais un texte vide
 //     présenté comme une réponse ;
 //   · les erreurs se lisent par leur CLASSE (jamais par le texte du message).
+//   · la réponse est lue AU FIL DE L'EAU (`stream` puis `finalMessage`) : un modèle qui réfléchit longtemps
+//     ne laisse pas la connexion muette, et l'abandon de l'appareil (`signal`) coupe l'appel ;
+//   · l'hôte est écrit ici : une variable d'environnement de la fonction ne peut pas le déplacer (A868).
 // Le modèle est celui que le compte a choisi dans la liste que SA clé lui ouvre.
 import Anthropic from 'npm:@anthropic-ai/sdk@1.14.0';
 
@@ -15,28 +18,28 @@ export type Rep = { ok: true; text: string } | { ok: false; err: string };
 export type RepModeles = { ok: true; models: string[] } | { ok: false; err: string };
 
 // Aucun rejeu automatique : un délai dépassé rejoué dépasserait la durée de vie de la fonction.
-const client = (cle: string) => new Anthropic({ apiKey: cle, maxRetries: 0, timeout: 120_000 });
+const client = (cle: string) => new Anthropic({ apiKey: cle, authToken: null, baseURL: 'https://api.anthropic.com', maxRetries: 0, timeout: 120_000 });
 
 function echec(e: unknown): { ok: false; err: string } {
   if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return { ok: false, err: 'cle' };
   if (e instanceof Anthropic.NotFoundError) return { ok: false, err: 'modele' };
   if (e instanceof Anthropic.RateLimitError) return { ok: false, err: 'debit' };
-  if (e instanceof Anthropic.BadRequestError) return { ok: false, err: 'demande' };
+  if (e instanceof Anthropic.BadRequestError || e instanceof Anthropic.UnprocessableEntityError) return { ok: false, err: 'demande' };
   if (e instanceof Anthropic.APIConnectionError) return { ok: false, err: 'fournisseur' };   // délai dépassé compris
   if (e instanceof Anthropic.APIError) return { ok: false, err: e.status === 402 ? 'debit' : e.status === 413 ? 'demande' : 'fournisseur' };
   console.error('ia : erreur inattendue (claude)');
   return { ok: false, err: 'fournisseur' };
 }
 
-export async function claudeAsk(cle: string, model: string, prompt: string): Promise<Rep> {
+export async function claudeAsk(cle: string, model: string, prompt: string, signal: AbortSignal): Promise<Rep> {
   try {
-    const r = await client(cle).beta.messages.create({
+    const r = await client(cle).beta.messages.stream({
       model,
       max_tokens: 16000,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
       messages: [{ role: 'user', content: prompt }],
-    });
+    }, { signal }).finalMessage();
     if (r.stop_reason === 'refusal') return { ok: false, err: 'refus' };
     if (r.stop_reason === 'max_tokens') return { ok: false, err: 'coupe' };
     let text = '';
@@ -45,10 +48,10 @@ export async function claudeAsk(cle: string, model: string, prompt: string): Pro
   } catch (e) { return echec(e); }
 }
 
-export async function claudeModels(cle: string): Promise<RepModeles> {
+export async function claudeModels(cle: string, signal: AbortSignal): Promise<RepModeles> {
   try {
     const models: string[] = [];
-    for await (const m of client(cle).models.list()) { models.push(m.id); if (models.length >= 80) break; }
+    for await (const m of client(cle).models.list(undefined, { signal })) { models.push(m.id); if (models.length >= 80) break; }
     return { ok: true, models };
   } catch (e) { return echec(e); }
 }

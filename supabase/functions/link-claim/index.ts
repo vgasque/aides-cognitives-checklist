@@ -1,6 +1,7 @@
 // link-claim — CONNEXION PAR LE TÉLÉPHONE (v5.111, A643)
 //
-// LA SEULE PIÈCE DU PROJET QUI TIENT LA CLÉ DE SERVICE. Elle existe parce que GoTrue ne crée pas de
+// L'UNE DES DEUX PIÈCES DU PROJET QUI TIENNENT LA CLÉ DE SERVICE (l'autre : `ia`, v5.173, A865 — en-tête corrigé
+// en v5.173.1, commentaire seul, rien à redéployer). Elle existe parce que GoTrue ne crée pas de
 // session depuis SQL : une fois la demande approuvée sur le téléphone, il faut une session NEUVE
 // pour le poste — jamais celle du téléphone (son jeton de rafraîchissement tourne à chaque usage :
 // deux appareils sur le même se déconnecteraient l'un l'autre, et le poste ne serait plus

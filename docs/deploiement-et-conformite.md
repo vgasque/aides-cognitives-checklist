@@ -594,7 +594,8 @@ deux écrans où l'on branche et où l'on envoie le rappellent ; (2) l'applicati
 que si son extrait est dans le texte de l'utilisateur **et** sa phrase dans le résumé, mot pour mot ; un grade n'est
 affiché que s'il est écrit dans ce résumé ; (3) elle ne **modifie** rien : aucune aide, aucun protocole n'est écrit ;
 (4) rien n'est envoyé ni affiché pendant une session, ni depuis un appareil temporaire ; (5) rien ne part sans un
-geste : il n'y a pas, dans cette version, de lecture automatique. Le serveur ne choisit pas le modèle à la place de
+geste : il n'y a pas, dans cette version, de lecture automatique ; (6) **rien ne part chez un fournisseur que
+l'écran ne nomme pas** (v5.173.1) : la demande porte le fournisseur affiché, et le serveur refuse s'il ne sert plus. Le serveur ne choisit pas le modèle à la place de
 l'utilisateur, ne garde ni la demande ni la réponse, et ne contrôle pas la réponse : le contrôle reste dans
 l'application, identique par les deux voies.
 
@@ -915,14 +916,14 @@ session, jamais depuis un appareil temporaire. Sans compte ou sans clé, le § 3
 |---|---|---|---|
 | La clé du fournisseur d'IA | l'appareil | le serveur de l'application (fonction `ia`) | une fois, à l'enregistrement |
 | La même clé | le serveur | le fournisseur choisi (Anthropic, Mistral AI, Google ou OpenAI) | à chaque appel, pour l'authentifier |
-| La demande : la consigne, les règles, le texte de l'aide ou du protocole (24 000 caractères au plus) et, selon l'usage, la question et **la réponse de révision écrite par l'utilisateur**, ou le titre, la revue, la date et le numéro PubMed d'une parution, ou le lieu d'un cas | l'appareil | le serveur, qui la transmet telle quelle au fournisseur | à chaque demande |
+| La demande : le fournisseur et le modèle affichés à l'écran (v5.173.1 : le serveur refuse s'ils ne servent plus), la consigne, les règles, le texte de l'aide ou du protocole (24 000 caractères au plus) et, selon l'usage, la question et **la réponse de révision écrite par l'utilisateur**, ou le titre, la revue, la date et le numéro PubMed d'une parution, ou le lieu d'un cas | l'appareil | le serveur, qui la transmet telle quelle au fournisseur | à chaque demande |
 | Le numéro PubMed de la parution | le serveur (pas l'appareil : PubMed ne voit pas son adresse) | PubMed (NCBI, États-Unis) | à chaque lecture d'une parution |
 | Le résumé public de la parution | PubMed | le serveur, puis le fournisseur et l'appareil | idem |
 | Fournisseur, modèle choisi, 4 derniers caractères de la clé | le serveur | l'appareil | à l'ouverture de « Veille et IA » |
 
 **Ce que le serveur conserve.** Par compte et par fournisseur : la clé **chiffrée** (AES-GCM ; le secret de
 chiffrement n'est pas dans la base ; la ligne est liée au compte), ses 4 derniers caractères, le modèle, la date
-(`ai_keys`). Par compte et par jour : un **nombre** d'envois, effacé après 7 jours (`ai_usage`). **Il ne conserve ni
+(`ai_keys`). Par compte et par jour : un **nombre** d'envois et un nombre de vérifications de clé, effacés après 7 jours (`ai_usage`). **Il ne conserve ni
 la demande, ni la réponse, ni le titre de l'élément**, et ses journaux n'en portent rien. Aucun appareil ne peut
 relire la clé, même chiffrée. « Retirer » efface la ligne ; la suppression du compte efface tout.
 

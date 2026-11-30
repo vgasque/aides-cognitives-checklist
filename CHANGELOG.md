@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [5.173.1] — 2026-11-30
+L'IA branchée, après une relecture de sécurité indépendante (A868). Aucun défaut grave ; un défaut de transparence
+corrigé. **Serveur à rejouer et fonction `ia` à redéployer** (un serveur resté en 5.173.0 refuserait les demandes).
+- Rien ne part chez un fournisseur que l'écran ne nomme pas : si un autre de vos appareils a changé d'IA, la demande
+  est refusée avant tout envoi, la fenêtre se redessine avec le bon nom, et vous choisissez de réessayer.
+- La fenêtre d'envoi dit tout ce qui part : la consigne, le texte, et selon l'usage la question et la réponse, le
+  titre et le numéro de la parution, ou le lieu du cas.
+- « Annuler » coupe aussi l'appel chez le fournisseur. Vérifier une clé est compté (30 par jour).
+- La clé est masquée sans champ « mot de passe » : le navigateur ne propose plus de l'enregistrer.
+- Un serveur qui ne répond pas n'est plus dit « pas installé ». Le compte du jour suit aussi les envois refusés.
+- Le résumé d'une parution garde ses exposants (« 10^9/L », plus « 109/L »).
+- Laissé ouvert, à régler avec une vraie clé : la longueur de réponse demandée à Mistral, Gemini et ChatGPT, et le
+  filtre de leurs listes de modèles.
+
 ## [5.173.0] — 2026-11-30
 L'IA branchée : chaque compte peut brancher son IA, avec sa clé (A865-A867). **Serveur à rejouer, et une fonction à
 déployer** : `supabase/schema.sql`, `supabase functions deploy ia --no-verify-jwt`, puis le secret `IA_KEY_SECRET`
@@ -228,30 +242,3 @@ Correctifs trouvés à la revue visuelle et à l'audit complet de la v5.158.0 (A
   encore : elle attendait 110 px de défilement. Elle reprend maintenant le titre dès qu'il est à moitié caché.
 - **Au téléphone, la barre de mise en forme monte au-dessus du clavier dès qu'un bloc s'ouvre**, sans le court délai
   qui pouvait la laisser en haut de page quand on passait d'un bloc à un autre clavier ouvert (A827).
-
-## [5.158.0] — 2026-11-26
-Aligner une image ou une vidéo, lui écrire une légende depuis l'éditeur ; et les corrections de la v5.157.0 que vous
-avez signalées (A819-A825). Aucune mise à jour du serveur.
-- **Aligner une image ou une vidéo : à gauche, au centre ou à droite.** Touchez-la en mise en forme en direct : au
-  bureau, trois boutons dans sa barre ; au téléphone, « Gauche · Centre · Droite » dans la barre du bas. Dans le texte,
-  l'alignement s'écrit avec la largeur : `![](img:ID){width=45% align=center}`. Il vaut pour une image seule sur sa
-  ligne ; dans une liste ou un tableau, l'image suit sa puce ou sa colonne. En pleine largeur, les boutons sont grisés :
-  il n'y a rien à aligner. Une image centrée a une poignée de largeur de chaque côté.
-  ⚠ Un appareil resté sur une version antérieure n'affiche pas une image alignée (la ligne s'y lit en texte) : mettez
-  tous les appareils à jour.
-- **Écrire une légende depuis l'image** : « Légende » dans sa barre, ou l'invite « Ajouter une légende » sous l'image
-  sélectionnée. La légende s'écrit entre les crochets de cet emplacement (`![Masque haute concentration](img:…)`) et
-  s'affiche sous l'image, alignée comme elle. Pareil pour une vidéo.
-- **Corrigé — un grand vide au-dessus du passage ouvert** quand on touchait directement un passage sous un autre déjà
-  ouvert. La page défile pour garder la ligne touchée sous le doigt ; la mise en page ne bouge plus.
-- **Corrigé — « En faire un titre » proposait toujours « ## »** : sous « ## Intoxication au CO », « Physiopathologie »
-  devenait sa sœur. La relecture propose maintenant « Titre ## » ou « Sous-titre ### », le bon niveau mis en avant, et
-  deux lignes converties à la suite deviennent sœurs.
-- **« Tout convertir en titres (n) » et « Tout corriger l'écriture des doses (n) »** dans la relecture d'un protocole,
-  dès deux points du même genre : un seul geste, un seul ↶ pour tout défaire. L'éditeur d'aide garde « une par une ».
-- **Corrigé — la lecture et la mise en forme en direct avaient encore des écarts différents autour des titres** (4 à
-  11 px) : ils sont maintenant identiques, mesurés, au téléphone comme au bureau.
-- **Corrigé — le trait des sous-listes** tombait à droite de la puce et faisait un petit « | » isolé sous une seule
-  sous-puce : il part maintenant de la puce, et s'arrête au milieu de la première ligne de la dernière sous-puce.
-- **Corrigé — au téléphone, le bouton « Ajouter » recouvrait « Supprimer »** sous un passage ouvert : il s'efface tant
-  qu'un passage est ouvert.

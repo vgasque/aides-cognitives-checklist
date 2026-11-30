@@ -7,11 +7,11 @@
 // `ai_keys.provider` et dans les deux listes de `ia_use` (schema.sql), et dans `IA_FOURN` (index.html).
 import type { Rep, RepModeles } from './claude.ts';
 
-const DELAI = 120_000;
 type J = Record<string, any> | null;
-async function appel(url: string, init: RequestInit): Promise<{ status: number; j: J }> {
+// `redirect: 'error'` (A868) : une clé ne suit jamais une redirection vers un autre hôte.
+async function appel(url: string, init: RequestInit, signal: AbortSignal): Promise<{ status: number; j: J }> {
   try {
-    const r = await fetch(url, { ...init, signal: AbortSignal.timeout(DELAI) });
+    const r = await fetch(url, { ...init, signal, redirect: 'error' });
     let j: J = null;
     try { j = await r.json(); } catch { j = null; }
     return { status: r.status, j };
@@ -24,7 +24,7 @@ function echec(status: number, j: J): { ok: false; err: string } {
   if (status === 401 || status === 403 || raisons.includes('API_KEY_INVALID')) return { ok: false, err: 'cle' };
   if (status === 404) return { ok: false, err: 'modele' };
   if (status === 429 || status === 402) return { ok: false, err: 'debit' };
-  if (status === 0 || status >= 500) return { ok: false, err: 'fournisseur' };
+  if (status === 0 || status >= 500 || status === 200) return { ok: false, err: 'fournisseur' };   // 200 : une réponse « réussie » illisible
   return { ok: false, err: 'demande' };
 }
 
@@ -34,9 +34,9 @@ const porteur = (cle: string) => ({ 'Authorization': 'Bearer ' + cle, 'content-t
 // ChatGPT liste aussi ses modèles d'image, de voix et d'indexation : on ne propose que ceux qui conversent.
 const OPENAI_OUI = /^(gpt-|o[0-9]|chatgpt-)/, OPENAI_NON = /(embedding|audio|realtime|tts|transcribe|image|whisper|moderation|search|instruct)/;
 
-async function compatAsk(p: string, cle: string, model: string, prompt: string): Promise<Rep> {
+async function compatAsk(p: string, cle: string, model: string, prompt: string, signal: AbortSignal): Promise<Rep> {
   const { status, j } = await appel(BASE[p] + '/chat/completions', { method: 'POST', headers: porteur(cle),
-    body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }] }) });
+    body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }] }) }, signal);
   if (status !== 200 || !j) return echec(status, j);
   const c = Array.isArray(j.choices) ? j.choices[0] : null;
   if (!c) return { ok: false, err: 'fournisseur' };
@@ -46,8 +46,8 @@ async function compatAsk(p: string, cle: string, model: string, prompt: string):
   const text = typeof m === 'string' ? m : Array.isArray(m) ? m.map((x: any) => (x?.type === 'text' && typeof x.text === 'string') ? x.text : '').join('') : '';
   return text.trim() ? { ok: true, text } : { ok: false, err: 'refus' };
 }
-async function compatModels(p: string, cle: string): Promise<RepModeles> {
-  const { status, j } = await appel(BASE[p] + '/models', { method: 'GET', headers: porteur(cle) });
+async function compatModels(p: string, cle: string, signal: AbortSignal): Promise<RepModeles> {
+  const { status, j } = await appel(BASE[p] + '/models', { method: 'GET', headers: porteur(cle) }, signal);
   if (status !== 200 || !j || !Array.isArray(j.data)) return echec(status, j);
   const ids: string[] = j.data.filter((m: any) => m && typeof m.id === 'string'
       && (p === 'openai' ? OPENAI_OUI.test(m.id) && !OPENAI_NON.test(m.id) : m.capabilities?.completion_chat !== false))
@@ -58,10 +58,10 @@ async function compatModels(p: string, cle: string): Promise<RepModeles> {
 // ----- Gemini -----
 const GEM = 'https://generativelanguage.googleapis.com/v1beta/models';
 const GEM_REFUS = ['SAFETY', 'RECITATION', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII'];
-async function geminiAsk(cle: string, model: string, prompt: string): Promise<Rep> {
+async function geminiAsk(cle: string, model: string, prompt: string, signal: AbortSignal): Promise<Rep> {
   const { status, j } = await appel(GEM + '/' + encodeURIComponent(model) + ':generateContent', { method: 'POST',
     headers: { 'x-goog-api-key': cle, 'content-type': 'application/json' },
-    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] }) });
+    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] }) }, signal);
   if (status !== 200 || !j) return echec(status, j);
   const c = Array.isArray(j.candidates) ? j.candidates[0] : null;
   if (!c) return { ok: false, err: j.promptFeedback?.blockReason ? 'refus' : 'fournisseur' };
@@ -70,15 +70,15 @@ async function geminiAsk(cle: string, model: string, prompt: string): Promise<Re
   const text = Array.isArray(c.content?.parts) ? c.content.parts.map((x: any) => typeof x?.text === 'string' ? x.text : '').join('') : '';
   return text.trim() ? { ok: true, text } : { ok: false, err: 'refus' };
 }
-async function geminiModels(cle: string): Promise<RepModeles> {
-  const { status, j } = await appel(GEM + '?pageSize=200', { method: 'GET', headers: { 'x-goog-api-key': cle } });
+async function geminiModels(cle: string, signal: AbortSignal): Promise<RepModeles> {
+  const { status, j } = await appel(GEM + '?pageSize=200', { method: 'GET', headers: { 'x-goog-api-key': cle } }, signal);
   if (status !== 200 || !j || !Array.isArray(j.models)) return echec(status, j);
   return { ok: true, models: j.models.filter((m: any) => m && typeof m.name === 'string'
       && Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
     .map((m: any) => m.name.replace(/^models\//, '')).sort() };
 }
 
-export const autreAsk = (p: string, cle: string, model: string, prompt: string): Promise<Rep> =>
-  p === 'gemini' ? geminiAsk(cle, model, prompt) : BASE[p] ? compatAsk(p, cle, model, prompt) : Promise.resolve({ ok: false, err: 'modele' });
-export const autreModels = (p: string, cle: string): Promise<RepModeles> =>
-  p === 'gemini' ? geminiModels(cle) : BASE[p] ? compatModels(p, cle) : Promise.resolve({ ok: false, err: 'modele' });
+export const autreAsk = (p: string, cle: string, model: string, prompt: string, signal: AbortSignal): Promise<Rep> =>
+  p === 'gemini' ? geminiAsk(cle, model, prompt, signal) : BASE[p] ? compatAsk(p, cle, model, prompt, signal) : Promise.resolve({ ok: false, err: 'modele' });
+export const autreModels = (p: string, cle: string, signal: AbortSignal): Promise<RepModeles> =>
+  p === 'gemini' ? geminiModels(cle, signal) : BASE[p] ? compatModels(p, cle, signal) : Promise.resolve({ ok: false, err: 'modele' });

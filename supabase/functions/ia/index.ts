@@ -9,7 +9,8 @@
 //                CHIFFRE (AES-GCM, secret `IA_KEY_SECRET`, liée au compte et au fournisseur) et la range.
 //                Elle rend les 4 derniers caractères et la liste des modèles — jamais la clé ;
 //   · `models` : relit la liste des modèles d'un fournisseur déjà branché ;
-//   · `ask`    : prend un envoi (`ia_take` : qui appelle, en a-t-il le droit, plafond du jour), déchiffre la
+//   · `ask`    : prend un envoi (`ia_take` : qui appelle, en a-t-il le droit, plafond du jour — et CE QUI SERT
+//                est-il encore ce que l'appareil a affiché, A868), déchiffre la
 //                clé, envoie la demande au fournisseur et rend sa réponse TELLE QUELLE. Pour la tâche `lire`,
 //                elle va chercher le RÉSUMÉ de la parution sur PubMed, l'ajoute à la demande et le rend avec
 //                la réponse : c'est l'app qui retrouvera, à la lettre, chaque phrase citée.
@@ -26,8 +27,13 @@
 //
 // UN APPAREIL TEMPORAIRE (A647) est refusé par `ia_me` et `ia_take` : il ne branche rien et n'envoie rien.
 //
-// BORNES : corps de 200 Kio, demande de 120 000 caractères, réponse rendue de 60 000, 60 envois par compte
-// et par jour (`ia_max`, en SQL : la fonction n'a pas d'état), 120 s par appel au fournisseur.
+// BORNES : corps de 200 Kio, demande de 120 000 caractères, réponse de 60 000 (au-delà : `coupe`, jamais une
+// réponse tronquée en silence), 60 envois et 30 vérifications de clé par compte et par jour (`ia_take`,
+// `ia_tick`, en SQL : la fonction n'a pas d'état), 120 s par envoi, 20 s par liste de modèles. Un appel que
+// l'appareil abandonne (« Annuler », fenêtre fermée) est coupé chez le fournisseur (`req.signal`).
+// CE QUI N'EST PAS BORNÉ ICI (A868, à éprouver avec une vraie clé) : la longueur de la réponse demandée à Mistral,
+// Gemini et ChatGPT — chacun a son propre plafond par modèle, et un nombre écrit ici sans pouvoir l'essayer aurait
+// pu rendre un modèle inutilisable.
 //
 // DÉPLOIEMENT (une fois, puis à chaque modification de ce dossier) :
 //     supabase functions deploy ia --no-verify-jwt
@@ -67,19 +73,21 @@ const MAX_BODY = 200_000, MAX_PROMPT = 120_000, MAX_REP = 60_000;
 // Le modèle proposé d'office à qui branche Claude ; pour les autres, l'app fait choisir dans la liste.
 const DEFAUT: Record<string, string> = { claude: 'claude-opus-5-5' };
 
-const modeles = (provider: string, cle: string): Promise<RepModeles> =>
-  provider === 'claude' ? claudeModels(cle) : autreModels(provider, cle);
-const demander = (provider: string, cle: string, model: string, prompt: string): Promise<Rep> =>
-  provider === 'claude' ? claudeAsk(cle, model, prompt) : autreAsk(provider, cle, model, prompt);
+const modeles = (provider: string, cle: string, signal: AbortSignal): Promise<RepModeles> =>
+  provider === 'claude' ? claudeModels(cle, signal) : autreModels(provider, cle, signal);
+const demander = (provider: string, cle: string, model: string, prompt: string, signal: AbortSignal): Promise<Rep> =>
+  provider === 'claude' ? claudeAsk(cle, model, prompt, signal) : autreAsk(provider, cle, model, prompt, signal);
+// L'appareil qui abandonne coupe l'appel au fournisseur ; au-delà du délai, la fonction abandonne d'elle-même.
+const jusqua = (req: Request, ms: number) => AbortSignal.any([req.signal, AbortSignal.timeout(ms)]);
 // Le statut HTTP d'un refus : l'app lit `err`, le statut sert aux journaux et aux outils.
-const STATUT: Record<string, number> = { refuse: 403, cle: 409, modele: 409, plafond: 429, resume: 424, debit: 429,
+const STATUT: Record<string, number> = { refuse: 403, cle: 409, modele: 409, change: 409, plafond: 429, resume: 424, debit: 429,
   refus: 422, coupe: 422, demande: 422, fournisseur: 502 };
 
 Deno.serve(async (req: Request) => {
   const CORS = corsFor(req);
   const json = (o: unknown, status = 200) =>
     new Response(JSON.stringify(o), { status, headers: { ...CORS, 'content-type': 'application/json' } });
-  const non = (err: string) => json({ ok: false, err }, STATUT[err] ?? 400);
+  const non = (err: string, plus: Record<string, unknown> = {}) => json({ ok: false, err, ...plus }, STATUT[err] ?? 400);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json({ ok: false, err: 'method' }, 405);
   const anon = Deno.env.get('SUPABASE_ANON_KEY'), k = await coffre();
@@ -110,19 +118,20 @@ Deno.serve(async (req: Request) => {
 
   if (a === 'key' || a === 'models') {
     if (!PROVIDERS.includes(provider)) return json({ ok: false, err: 'bad_request' }, 400);
-    const me = await moi.rpc('ia_me');
-    if (me.error || me.data?.ok !== true) return json({ ok: false, err: 'refuse' }, 401);
-    if (me.data.poste === true || !me.data.uid) return non('refuse');
+    // A868 : `ia_tick` dit qui appelle ET compte la vérification — avant tout appel à un fournisseur.
+    const me = await moi.rpc('ia_tick');
+    if (me.error) return json({ ok: false, err: 'refuse' }, 401);
+    if (me.data?.ok !== true || !me.data.uid) return non(String(me.data?.err ?? 'refuse'));
     const uid = String(me.data.uid);
     if (a === 'models') {
       const cle = await cleDe(uid, provider);
       if (!cle) return non('cle');
-      const m = await modeles(provider, cle);
+      const m = await modeles(provider, cle, jusqua(req, 20_000));
       return m.ok ? json({ ok: true, models: m.models.filter((x) => MODEL.test(x)).slice(0, 80) }) : non(m.err);
     }
     const cle = String(body.key ?? '').trim();
     if (!KEY.test(cle)) return json({ ok: false, err: 'bad_request' }, 400);
-    const m = await modeles(provider, cle);   // le fournisseur dit si la clé vaut — avant de rien ranger
+    const m = await modeles(provider, cle, jusqua(req, 20_000));   // le fournisseur dit si la clé vaut — avant de rien ranger
     if (!m.ok) return non(m.err);
     const liste = m.models.filter((x) => MODEL.test(x)).slice(0, 80);
     const model = liste.includes(DEFAUT[provider]) ? DEFAUT[provider] : null;
@@ -134,20 +143,24 @@ Deno.serve(async (req: Request) => {
 
   if (a === 'ask') {
     const task = String(body.task ?? ''), prompt = typeof body.prompt === 'string' ? body.prompt : '';
-    const pmid = String(body.pmid ?? '');
-    if (!TASKS.includes(task) || !prompt.trim() || prompt.length > MAX_PROMPT || (task === 'lire' && !PMID.test(pmid)))
+    const pmid = String(body.pmid ?? ''), vu = String(body.model ?? '');
+    if (!TASKS.includes(task) || !prompt.trim() || prompt.length > MAX_PROMPT || (task === 'lire' && !PMID.test(pmid))
+        || !PROVIDERS.includes(provider) || !MODEL.test(vu))
       return json({ ok: false, err: 'bad_request' }, 400);
-    const tk = await moi.rpc('ia_take');
+    // A868 : `provider` et `model` sont ce que L'APPAREIL A AFFICHÉ (« part chez … ») ; s'ils ne servent plus : `change`.
+    const tk = await moi.rpc('ia_take', { p_provider: provider, p_model: vu });
     if (tk.error) return json({ ok: false, err: 'refuse' }, 401);
     if (tk.data?.ok !== true) return non(String(tk.data?.err ?? 'refuse'));
     const uid = String(tk.data.uid), p = String(tk.data.provider), model = String(tk.data.model);
+    const compte = { n: tk.data.n, max: tk.data.max };   // l'envoi est PRIS : tout refus qui suit le dit, l'app tient son compte
     const cle = PROVIDERS.includes(p) && MODEL.test(model) ? await cleDe(uid, p) : null;
-    if (!cle) return non('cle');
+    if (!cle) return non('cle', compte);
     let abs = '';
-    if (task === 'lire') { abs = await resume(pmid); if (!abs) return non('resume'); }
-    const r = await demander(p, cle, model, abs ? prompt + '\n\n=== RÉSUMÉ DE LA PARUTION (PubMed) ===\n' + abs : prompt);
-    if (!r.ok) return non(r.err);
-    return json({ ok: true, text: r.text.slice(0, MAX_REP), provider: p, model, n: tk.data.n, max: tk.data.max, ...(abs ? { abs } : {}) });
+    if (task === 'lire') { abs = await resume(pmid); if (!abs) return non('resume', compte); }
+    const r = await demander(p, cle, model, abs ? prompt + '\n\n=== RÉSUMÉ DE LA PARUTION (PubMed) ===\n' + abs : prompt, jusqua(req, 120_000));
+    if (!r.ok) return non(r.err, compte);
+    if (r.text.length > MAX_REP) return non('coupe', compte);
+    return json({ ok: true, text: r.text, provider: p, model, ...compte, ...(abs ? { abs } : {}) });
   }
   return json({ ok: false, err: 'bad_request' }, 400);
 });

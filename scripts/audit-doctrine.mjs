@@ -11802,7 +11802,8 @@ await sec('A865-A867 · l’IA branchée : la clé ne revient jamais, le réglag
       srv.keys=srv.keys.filter(k=>k.provider!==b.provider).map(k=>({...k,active:false}));srv.keys.push({provider:b.provider,hint:b.key.slice(-4),model:b.provider==='claude'?'claude-opus-5-5':null,active:true,key_enc:'v1.NE-DOIT-JAMAIS-ETRE-GARDE'});
       return J({ok:true,hint:b.key.slice(-4),model:b.provider==='claude'?'claude-opus-5-5':null,models:MODS});}
     if(b.a==='models')return J({ok:true,models:MODS.concat(['<img src=x onerror=alert(1)>'])});
-    if(b.a==='ask'){if(rep.wait)await new Promise(r=>setTimeout(r,rep.wait));if(rep.body.ok)srv.used++;return J(rep.body,rep.status||200);}
+    if(b.a==='ask'){const act=srv.keys.find(k=>k.active);if(!act||act.provider!==b.provider||act.model!==b.model)return J({ok:false,err:'change'},409);   // A868 : ce qui sert n'est plus ce que l'appareil affichait
+      if(rep.wait)await new Promise(r=>setTimeout(r,rep.wait));if(rep.body.ok)srv.used++;return J(rep.body,rep.status||200);}
     return J({ok:false,err:'bad_request'},400);});
   await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const q=route.request(),m=q.url().match(/rpc\/([a-z_]+)/),J=(o,s=200)=>route.fulfill({status:s,contentType:'application/json',headers:cors,body:JSON.stringify(o)});
     let b={};try{b=JSON.parse(q.postData()||'{}');}catch(e){}
@@ -11826,7 +11827,7 @@ await sec('A865-A867 · l’IA branchée : la clé ne revient jamais, le réglag
     o.pied=/l’application n’appelle aucune IA/.test(B.textContent);o.off=iaSrvOn()===false;
     r.click();await __acCalme(400);const M=document.getElementById('iaBody'),k=document.getElementById('iaKey'),p=document.getElementById('iaProv');
     o.titre=document.getElementById('iaModalTitle').textContent;o.four=[...p.options].map(x=>x.textContent).join('|');
-    o.champ=!!k&&k.type==='password'&&k.autocomplete==='off'&&k.maxLength===300;
+    o.champ=!!k&&k.type==='text'&&getComputedStyle(k).webkitTextSecurity==='disc'&&k.autocomplete==='off'&&k.maxLength===300;
     o.dit=/vos demandes partent chez Anthropic/.test(M.textContent)&&/Jamais pendant une session, jamais de donnée de patient/.test(M.textContent)&&/la garde chiffrée sur son serveur/.test(M.textContent);
     o.pied2=[...document.querySelectorAll('#iaFoot .btn')].map(b=>b.textContent).join('|');return o;});
   const m1=await mesure('#iaModal .ai-card');
@@ -11859,12 +11860,12 @@ await sec('A865-A867 · l’IA branchée : la clé ne revient jamais, le réglag
   rep={body:{ok:true,text:'Voici : {"acquis":[{"cite":"Adrénaline 1 mg"}],"manques":[{"cite":"phrase absente du texte"}],"ecarts":[],"hors":[]}',provider:'claude',model:'claude-sonnet-5-5',n:1,max:60},wait:500};
   const d0=await page.evaluate(async()=>{window.__res=null;iaAsk('relire',{nom:'ACR',q:'Que faire ?',texte:'Adrénaline 1 mg toutes les 3 à 5 min',rep:'adré'},r=>{window.__res=r;});await __acCalme(150);
     const B=document.getElementById('iaBody');return {titre:document.getElementById('iaModalTitle').textContent,attente:!!B.querySelector('.ia-wait .spin')&&/Envoi en cours/.test(B.textContent),sansChamp:!document.getElementById('iaAns'),
-      dit:/Le texte de « ACR » et votre réponse partent chez Anthropic/.test(B.textContent)&&/Jamais de donnée de patient/.test(B.textContent),pied:[...document.querySelectorAll('#iaFoot .btn')].map(x=>x.textContent).join('|')};});
+      dit:/Cette demande part chez Anthropic, par le serveur de l’application et avec votre clé : votre consigne, le texte de « ACR », la question et votre réponse\./.test(B.textContent)&&/Jamais de donnée de patient/.test(B.textContent),pied:[...document.querySelectorAll('#iaFoot .btn')].map(x=>x.textContent).join('|')};});
   await calme(page,900);
   const d1=await page.evaluate(()=>({res:JSON.stringify(window.__res),ferme:!document.getElementById('iaModal').classList.contains('on'),used:_iaSrv&&_iaSrv.used}));
   const ask=vus.filter(x=>x.a==='ask').pop();
   t('A865 · « Faire relire » part par le serveur : « Demander à Claude », une attente (pas de champ à coller), ce qui part est dit ; la demande est celle du copier-coller, la réponse passe par le même contrôle (une citation absente du texte est écartée)',
-    d0.titre==='Demander à Claude'&&d0.attente&&d0.sansChamp&&d0.dit&&d0.pied==='Annuler'&&ask&&ask.task==='relire'&&/=== TEXTE ===\nAdrénaline 1 mg/.test(ask.prompt)&&!('pmid' in ask)&&d1.res==='{"acquis":["Adrénaline 1 mg"],"manques":[],"ecarts":[],"hors":[],"rej":1}'&&d1.ferme&&d1.used===1,JSON.stringify({d0,d1,ask:ask&&{task:ask.task,n:ask.prompt.length}}));
+    d0.titre==='Demander à Claude'&&d0.attente&&d0.sansChamp&&d0.dit&&d0.pied==='Annuler'&&ask&&ask.task==='relire'&&ask.provider==='claude'&&ask.model==='claude-sonnet-5-5'&&/=== TEXTE ===\nAdrénaline 1 mg/.test(ask.prompt)&&!('pmid' in ask)&&d1.res==='{"acquis":["Adrénaline 1 mg"],"manques":[],"ecarts":[],"hors":[],"rej":1}'&&d1.ferme&&d1.used===1,JSON.stringify({d0,d1,ask:ask&&{task:ask.task,n:ask.prompt.length}}));
   // 5. La lecture d'une parution : le résumé joint par le serveur, la phrase retrouvée, le grade écrit dans le résumé.
   const ABS='BACKGROUND : Epinephrine dosing intervals remain debated. RESULTS : A longer interval between epinephrine doses was not associated with worse survival. CONCLUSIONS : Strong recommendation to keep the current interval.';
   const e=await page.evaluate(async ABS=>{const f=fiches[0],tx=iaTexte(f),li=tx.split('\n').find(l=>/^- /.test(l)&&l.length>14).slice(2);window.__li=li;
@@ -11896,6 +11897,27 @@ await sec('A865-A867 · l’IA branchée : la clé ne revient jamais, le réglag
   const f3=await page.evaluate(()=>({champ:!!document.getElementById('iaAns'),titre:document.getElementById('iaModalTitle').textContent,web:/accès au web/.test(_ia.prompt)&&!/« src »/.test(_ia.prompt),copier:!!document.querySelector('#iaBody [data-iacopy]')}));
   t('A865 · un refus se dit dans les mots de l’app (« Le plafond du jour est atteint (60 envois) »), avec « Par copier-coller » et « Réessayer » ; un texte écrit par le serveur n’est jamais affiché ; « Par copier-coller » rouvre la demande à copier, avec le contrat du copier-coller',
     /Le plafond du jour est atteint \(60 envois\)\. Il repart demain\./.test(f1.err)&&f1.alerte&&f1.pied==='Par copier-coller|Réessayer'&&net(m6)&&/Pas de réponse du serveur de l’application/.test(f2.err)&&!/le serveur dit/.test(f2.err)&&!f2.img&&f3.champ&&f3.titre==='Demander à une IA'&&f3.web&&f3.copier,JSON.stringify({f1,m6,f2,f3}));
+  // 6bis. (A868) Un AUTRE appareil a branché Mistral : la demande affichée « chez Anthropic » ne part pas ; l'écran se redessine.
+  await page.evaluate(()=>{document.querySelectorAll('.ai-modal.on').forEach(m=>m.classList.remove('on'));_ia=null;});
+  const avant=srv.keys.map(k=>({...k}));srv.keys=[{provider:'mistral',hint:'mmmm',model:'mistral-large',active:true}];
+  rep={body:{ok:true,text:'{"acquis":[{"cite":"Adrénaline 1 mg"}]}',n:9,max:60},wait:0};
+  const k1=await page.evaluate(async()=>{const o={};window.__res=null;o.affiche=ia.srv.p;iaAsk('relire',{nom:'ACR',q:'Q',texte:'Adrénaline 1 mg',rep:'x'},r=>{window.__res=r;});await __acCalme(600);
+    const B=document.getElementById('iaBody');o.err=(B.querySelector('.ia-err')||{}).textContent||'';o.res=window.__res;o.titre=document.getElementById('iaModalTitle').textContent;o.chez=/part chez Mistral AI/.test(B.textContent);o.srv=JSON.stringify(ia.srv);return o;});
+  const parti=vus.filter(x=>x.a==='ask').pop();
+  await page.click('#iaFoot [data-iaretry]');await calme(page,500);
+  const k2=await page.evaluate(()=>({res:JSON.stringify(window.__res),ferme:!document.getElementById('iaModal').classList.contains('on')}));
+  const reparti=vus.filter(x=>x.a==='ask').pop();
+  t('A868 · un autre appareil a changé de fournisseur : la demande affichée « chez Anthropic » est refusée avant tout envoi, l’app relit son réglage, la fenêtre dit « Demander à Mistral — part chez Mistral AI », et rien ne repart sans « Réessayer » (qui porte alors le bon fournisseur)',
+    k1.affiche==='claude'&&parti.provider==='claude'&&/a été changée depuis un autre appareil : rien n’est parti/.test(k1.err)&&k1.res===null&&k1.titre==='Demander à Mistral'&&k1.chez&&k1.srv==='{"p":"mistral","m":"mistral-large","h":"mmmm"}'&&reparti.provider==='mistral'&&reparti.model==='mistral-large'&&/acquis/.test(k2.res)&&k2.ferme,JSON.stringify({k1,k2,parti:parti&&parti.provider,reparti:reparti&&reparti.provider}));
+  srv.keys=avant;await page.evaluate(async()=>{await iaSrvSync();});
+  // 6ter. (A868) Le serveur ne répond pas : l'écran de la clé ne dit pas « pas installée » ; une clé collée pendant la lecture des réglages n'est pas effacée.
+  const k3=await page.evaluate(async()=>{const o={},r0=rest;rest=async()=>{throw new Error('NET timeout 25000 ms');};await iaSrvSync();o.net=_iaSrvEtat;
+    rest=async()=>{throw new Error('REST 404 {}');};await iaSrvSync();o.ko=_iaSrvEtat;rest=async()=>({ok:false});await iaSrvSync();o.non=_iaSrvEtat;
+    let lache;rest=()=>new Promise(r=>{lache=()=>r({ok:true,poste:false,uid:'u1',max:60,used:0,keys:[]});});const s0=ia.srv;ia.srv=null;_iaSrv={keys:[],used:0,max:60};_iaSrvEtat='ok';   // l'écran a déjà été ouvert une fois : le champ est là pendant la relecture
+    iaCleOpen();await __acCalme(100);const k=document.getElementById('iaKey');o.champAvant=!!k;if(k)k.value='sk-collee-pendant-la-lecture';lache();await __acCalme(300);
+    o.garde=(document.getElementById('iaKey')||{}).value==='sk-collee-pendant-la-lecture';document.getElementById('iaKey').value='';rest=r0;ia.srv=s0;document.querySelector('#iaFoot [data-iax]').click();await __acCalme(300);return o;});
+  t('A868 · un serveur muet n’est pas dit « pas installé » (trois états : 404, pas de réponse, compte refusé) ; une clé collée pendant que l’écran relit ses réglages reste dans le champ',
+    k3.net==='net'&&k3.ko==='ko'&&k3.non==='non'&&k3.champAvant&&k3.garde,JSON.stringify(k3));
   // 7. Annuler coupe l'appel ; la réponse qui arrive après n'est lue par personne. En session, sur un appareil temporaire : rien ne part.
   await page.evaluate(()=>{document.querySelectorAll('.ai-modal.on').forEach(m=>m.classList.remove('on'));_ia=null;});
   rep={body:{ok:true,text:'{"acquis":[{"cite":"Adrénaline 1 mg"}]}',n:3,max:60},wait:1200};

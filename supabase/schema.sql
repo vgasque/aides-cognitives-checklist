@@ -3196,10 +3196,10 @@ create policy att_link_dead on storage.objects as restrictive for all to authent
 --     secret `IA_KEY_SECRET` qui n'est PAS dans la base — une copie de la base ne livre aucune clé), ses
 --     4 derniers caractères (pour la reconnaître à l'écran), le modèle choisi, et laquelle sert ;
 --   · `ai_usage` — le compte des envois du jour, par compte (une borne d'abus, pas une comptabilité) ;
---   · quatre fonctions pour le compte connecté : `ia_me` (ce qui est branché — JAMAIS la clé, même
+--   · cinq fonctions pour le compte connecté : `ia_me` (ce qui est branché — JAMAIS la clé, même
 --     chiffrée), `ia_use` (choisir fournisseur et modèle), `ia_forget` (retirer une clé), `ia_take`
---     (prendre un envoi : la fonction `ia` l'appelle AVEC LE JETON DE L'APPELANT, c'est elle qui dit qui
---     il est et s'il en a le droit).
+--     (prendre un envoi) et `ia_tick` (prendre une vérification de clé, A868) : la fonction `ia` appelle ces
+--     deux dernières AVEC LE JETON DE L'APPELANT, ce sont elles qui disent qui il est et s'il en a le droit.
 -- LES DEUX TABLES N'ONT NI POLITIQUE NI GRANT CLIENT : aucun appareil ne les lit, par aucun chemin REST.
 -- La clé chiffrée n'est lue que par la clé de service, dans la fonction.
 -- UN APPAREIL TEMPORAIRE (A647) ne voit rien de ce qui est branché, ne branche rien et n'envoie rien.
@@ -3227,11 +3227,23 @@ create table if not exists public.ai_usage (
 );
 alter table public.ai_usage enable row level security;
 revoke all on public.ai_usage from public, anon, authenticated;
+-- A868 : `k` compte les VÉRIFICATIONS de clé et les lectures de la liste des modèles (`ia_tick`). Sans lui, la
+-- fonction `ia` servait à qui voulait d'oracle « cette clé vaut-elle ? », sans borne, depuis l'adresse du projet.
+alter table public.ai_usage add column if not exists k int not null default 0 check (k >= 0);
 
 -- Le plafond d'envois par compte et par jour (jour UTC). Une constante : le réglage par l'établissement
 -- viendra avec ses règles (cible A844, lot 7).
 create or replace function public.ia_max()
 returns int language sql immutable set search_path = public, pg_temp as $$ select 60 $$;
+
+-- A868 — UNE SEULE ÉCRITURE À LA FOIS SUR LES CLÉS D'UN COMPTE. `ia_use` et `ia_key_put_srv` éteignent une ligne puis
+-- en allument une autre : deux appels simultanés pour deux fournisseurs butaient sur l'index « une seule sert » (une
+-- erreur brute, après que le fournisseur avait déjà validé la clé). Verrou consultatif, tenu jusqu'à la fin de la
+-- transaction, propre au compte.
+create or replace function public.ia_lock(p_uid uuid)
+returns void language sql set search_path = public, pg_temp as $$
+  select pg_advisory_xact_lock(hashtextextended('ia:' || p_uid::text, 0));
+$$;
 
 -- CE QUI EST BRANCHÉ, pour le compte connecté. La clé n'en sort sous AUCUNE forme.
 create or replace function public.ia_me()
@@ -3257,6 +3269,7 @@ begin
     raise exception 'not allowed'; end if;
   if p_provider is null or p_provider not in ('claude','mistral','gemini','openai') then raise exception 'invalid provider'; end if;
   if p_model is not null and p_model !~ '^[A-Za-z0-9._:/-]{1,80}$' then raise exception 'invalid model'; end if;
+  perform public.ia_lock(v_uid);
   if not exists (select 1 from public.ai_keys where user_id = v_uid and provider = p_provider) then raise exception 'no key'; end if;
   update public.ai_keys set active = false where user_id = v_uid and provider <> p_provider and active;
   update public.ai_keys set active = true, model = coalesce(p_model, model), updated_at = now()
@@ -3279,7 +3292,13 @@ grant execute on function public.ia_forget(text) to authenticated;
 -- PRENDRE UN ENVOI. Appelée par la fonction `ia` avec le jeton de l'appelant : dit QUI il est (la fonction
 -- ne lit aucune identité dans le corps de la requête), vérifie qu'il en a le droit, compte l'envoi et rend
 -- le fournisseur et le modèle qui servent. Un compte qui l'appellerait lui-même n'userait que son plafond.
-create or replace function public.ia_take()
+-- A868 — L'APPAREIL DIT CE QU'IL A AFFICHÉ (`p_provider`, `p_model`). L'écran « Demander à Claude — part chez
+-- Anthropic » se lit d'un réglage gardé sur l'appareil ; un AUTRE appareil a pu brancher Mistral entre-temps, et le
+-- texte partait alors chez un fournisseur que l'écran ne nommait pas. Si ce qui sert n'est plus ce que l'appareil a
+-- affiché : `change`, rien n'est compté, rien ne part — l'app relit son réglage et le redit avant tout nouvel envoi.
+-- Ce qui est compté : l'envoi PRIS, qu'il aboutisse ou non (une borne d'abus, pas une comptabilité).
+drop function if exists public.ia_take();
+create or replace function public.ia_take(p_provider text, p_model text)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_uid uuid := auth.uid(); v_day date := (now() at time zone 'utc')::date; v_n int; k record;
 begin
@@ -3288,6 +3307,8 @@ begin
   select provider, model into k from public.ai_keys where user_id = v_uid and active limit 1;
   if not found then return jsonb_build_object('ok', false, 'err', 'cle'); end if;
   if k.model is null then return jsonb_build_object('ok', false, 'err', 'modele'); end if;
+  if p_provider is distinct from k.provider or p_model is distinct from k.model then
+    return jsonb_build_object('ok', false, 'err', 'change'); end if;
   insert into public.ai_usage as u (user_id, day, n) values (v_uid, v_day, 1)
     on conflict (user_id, day) do update set n = u.n + 1 where u.n < public.ia_max()
     returning n into v_n;
@@ -3295,13 +3316,30 @@ begin
   delete from public.ai_usage where user_id = v_uid and day < v_day - 7;   -- purge auto-exécutoire, les siens seulement
   return jsonb_build_object('ok', true, 'uid', v_uid, 'provider', k.provider, 'model', k.model, 'n', v_n, 'max', public.ia_max());
 end; $$;
-grant execute on function public.ia_take() to authenticated;
+grant execute on function public.ia_take(text, text) to authenticated;
+
+-- A868 — VÉRIFIER UNE CLÉ, LIRE UNE LISTE DE MODÈLES : compté aussi (30 par compte et par jour, à part des envois).
+-- Appelée par la fonction `ia`, avec le jeton de l'appelant, AVANT tout appel à un fournisseur.
+create or replace function public.ia_tick()
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_uid uuid := auth.uid(); v_day date := (now() at time zone 'utc')::date; v_k int;
+begin
+  if v_uid is null or not public.is_approved() or public.link_dead() or public.link_is_poste() then
+    return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
+  insert into public.ai_usage as u (user_id, day, n, k) values (v_uid, v_day, 0, 1)
+    on conflict (user_id, day) do update set k = u.k + 1 where u.k < 30
+    returning k into v_k;
+  if v_k is null then return jsonb_build_object('ok', false, 'err', 'plafond'); end if;
+  return jsonb_build_object('ok', true, 'uid', v_uid);
+end; $$;
+grant execute on function public.ia_tick() to authenticated;
 
 -- ÉCRIRE UNE CLÉ — la clé de service seule (la fonction `ia`, après avoir chiffré). Elle devient celle qui sert.
 create or replace function public.ia_key_put_srv(p_uid uuid, p_provider text, p_enc text, p_hint text, p_model text)
 returns void language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if p_uid is null then raise exception 'invalid'; end if;
+  perform public.ia_lock(p_uid);
   update public.ai_keys set active = false where user_id = p_uid and provider <> p_provider and active;
   insert into public.ai_keys as k (user_id, provider, key_enc, hint, model, active, updated_at)
     values (p_uid, p_provider, p_enc, left(coalesce(p_hint, ''), 4), p_model, true, now())
@@ -3434,8 +3472,9 @@ revoke execute on function public.temp_guard_row()              from public, ano
 revoke execute on function public.session_is_poste()            from public, anon, authenticated;
 revoke execute on function public.admin_reads()                 from public, anon, authenticated;
 revoke execute on function public.forbid_passwords()            from public, anon, authenticated;   -- A648 : fonction de déclencheur
--- A865 : aides internes de l'IA branchée — `ia_max` (lue par les fonctions definer) et l'écriture d'une clé.
+-- A865, A868 : aides internes de l'IA branchée — `ia_max` et `ia_lock` (appelées par les fonctions definer) et l'écriture d'une clé.
 revoke execute on function public.ia_max()                      from public, anon, authenticated;
+revoke execute on function public.ia_lock(uuid)                 from public, anon, authenticated;
 revoke execute on function public.ia_key_put_srv(uuid,text,text,text,text) from public, anon, authenticated;
 grant  execute on function public.ia_key_put_srv(uuid,text,text,text,text) to service_role;
 grant  execute on function public.link_claim_srv(uuid,text)     to service_role;

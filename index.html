@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-u0oBIU6fX6UgBxzpBYBb0sWguCt4Xaz/vxrZwJLvcsw='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-QnBSO/bMCJaEfizw5XO9liLpBvbAI0T1Iu2IDMO7dtE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3536,6 +3536,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A865-A867 — l'IA branchée. Le champ de la clé et les deux listes (fournisseur, modèle) ont le dessin du champ de
      recherche des parutions (`.ia-in`) ; l'attente d'un envoi (`.ia-wait`) est une ligne grise précédée de la roue de l'app. */
   .ia-in{min-height:44px}
+  /* A868 : la clé est masquée par le DESSIN, pas par un champ « mot de passe » — un gestionnaire de mots de passe
+     proposerait de l'enregistrer, et elle irait dormir dans le trousseau synchronisé du navigateur. */
+  .ia-secret{-webkit-text-security:disc}
+  .ia-row>.linkbtn{min-height:32px}
   .vi-row>.linkbtn{flex:none;min-height:32px;padding:0 4px}
   .ia-conf{flex-wrap:wrap}.ia-conf>.vi-t{flex:1 1 150px}   /* la question garde sa ligne : à 360 px et 130 %, les deux boutons passent dessous */
   .ia-in:disabled{opacity:.55}
@@ -11566,7 +11570,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='5.173.0';
+const APP_VERSION='5.173.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14738,23 +14742,29 @@ const iaNom=p=>Object.prototype.hasOwnProperty.call(IA_FOURN,p)?IA_FOURN[p][0]:'
 const iaSoc=p=>Object.prototype.hasOwnProperty.call(IA_FOURN,p)?IA_FOURN[p][1]:'son fournisseur';
 // La voie serveur sert quand une IA est branchée (fournisseur ET modèle), sur un compte connecté, hors appareil temporaire.
 const iaSrvOn=()=>!!(ia.srv&&ia.srv.m&&Auth.signedIn()&&!linkShared());
-let _iaSrv=null,_iaSrvEtat='';   // ce que dit le serveur ({keys,used,max}) ; '' pas encore lu · 'ok' · 'ko' (injoignable, ou pas à jour)
+let _iaSrv=null,_iaSrvEtat='';   // ce que dit le serveur ({keys,used,max}) ; '' pas encore lu · 'ok' · 'ko' (pas installé : 404) · 'net' (pas de réponse) · 'non' (compte ou appareil refusé) — A868
 async function iaSrvSync(){if(!Auth.signedIn()||linkShared()){_iaSrv=null;_iaSrvEtat='';return null;}
-  let j=null;try{j=await rest('POST','/rest/v1/rpc/ia_me',{});}catch(e){j=null;}
-  if(!j||j.ok!==true){_iaSrvEtat='ko';return null;}
+  let j=null;try{j=await rest('POST','/rest/v1/rpc/ia_me',{});}catch(e){_iaSrvEtat=/^REST 404\b/.test(String(e&&e.message))?'ko':'net';return null;}
+  if(!j||j.ok!==true){_iaSrvEtat='non';return null;}
   const num=v=>Math.max(0,Math.min(9999,Math.floor(Number(v))||0)),keys=(Array.isArray(j.keys)?j.keys:[]).slice(0,8).map(iaSrvKey).filter(Boolean);
   _iaSrv={keys,used:num(j.used),max:num(j.max)};_iaSrvEtat='ok';
   const a=keys.find(k=>k.a),nv=a?{p:a.p,m:a.m,h:a.h}:null;
   if(JSON.stringify(nv)!==JSON.stringify(ia.srv)){ia.srv=nv;iaSave();}
   return _iaSrv;}
 // Un appel à la fonction `ia`. Rend TOUJOURS un objet {ok, err…} : un refus du serveur, un 404 (fonction pas installée) ou le réseau.
-async function iaSrvCall(body,signal){
+// A868 : chaque appel a SON délai (une vérification de clé sur une connexion figée laissait l'écran « occupé » sans fin), et
+// un jeton expiré se rattrape une fois par un rafraîchissement, comme `rest` (A710).
+async function iaSrvCall(body,signal,_rejeu){const ac=(typeof AbortController==='function')?new AbortController():null,stop=()=>{try{if(ac)ac.abort();}catch(e){}};
+  const tm=setTimeout(stop,150000);   // au-delà, le serveur de l'application a lui-même abandonné
+  if(signal){if(signal.aborted)stop();else signal.addEventListener('abort',stop,{once:true});}
   try{await Auth.ensureFresh();
-    const r=await fetch(SUPA.url+'/functions/v1/ia',{method:'POST',headers:Auth.headers(),body:JSON.stringify(body),signal,credentials:'omit',cache:'no-store'});
+    const r=await fetch(SUPA.url+'/functions/v1/ia',{method:'POST',headers:Auth.headers(),body:JSON.stringify(body),signal:ac?ac.signal:undefined,credentials:'omit',cache:'no-store'});
+    if(r.status===401&&!_rejeu&&Auth.signedIn()&&Auth.session.refresh_token&&await Auth.refresh()){clearTimeout(tm);return iaSrvCall(body,signal,true);}
     const j=await r.json().catch(()=>null);
     if(j&&typeof j==='object'&&(j.ok===true||typeof j.err==='string'))return j;
     return {ok:false,err:r.status===404?'config':'reseau'};
-  }catch(e){return {ok:false,err:(e&&e.name==='AbortError')?'annule':'reseau'};}}
+  }catch(e){return {ok:false,err:(e&&e.name==='AbortError')?'annule':'reseau'};}
+  finally{clearTimeout(tm);if(signal)signal.removeEventListener('abort',stop);}}
 // Le message d'un refus, dans les mots de l'app (PURE, testée). Un code inconnu rend le message du réseau : rien de ce qu'écrit le serveur n'est affiché.
 function iaErrMsg(err,p,max){const n=iaNom(p),M={
   cle:n+' refuse votre clé, ou elle est à ressaisir : ouvrez « Veille et IA ».',
@@ -14767,6 +14777,7 @@ function iaErrMsg(err,p,max){const n=iaNom(p),M={
   demande:n+' n’a pas accepté cette demande : elle est peut-être trop longue pour ce modèle.',
   fournisseur:n+' n’a pas répondu.',
   refuse:'Cet envoi n’est pas permis depuis cet appareil ou ce compte.',
+  change:'Votre IA a été changée depuis un autre appareil : rien n’est parti. Vérifiez ci-dessus chez qui part la demande, puis réessayez.',
   config:'L’IA branchée n’est pas encore installée sur le serveur de l’application.',
   forme:'La réponse de '+n+' n’a pas la forme attendue.',
   bad_request:'Cette demande n’a pas été acceptée par le serveur de l’application.'};
@@ -14850,20 +14861,29 @@ function iaGarde(r,d){const e=d&&d.ent&&suiviEnt(d.ent);if(!e||!r||r.acces==='au
 const iaModal=document.getElementById('iaModal'),iaSetModal=document.getElementById('iaSetModal');
 let _ia=null;
 function iaAsk(k,d,cb){if(!iaCan(k)||apprLive())return;const srv=iaSrvOn()&&(k!=='lire'||/^[0-9]{1,9}$/.test(String(d.pmid||'')));
+  if(_ia&&_ia.ac){try{_ia.ac.abort();}catch(e){}}   // A868 : une demande encore en vol ne survit pas à la suivante
   _ia={k,d,prompt:iaPrompt(k,d,ia.cons[k],srv),cb,err:'',res:null,srv,etat:''};iaRender();iaModal.classList.add('on');if(srv)iaSend();}
 /* A865 — L'ENVOI. Une demande, une réponse ; « Annuler » ou fermer la fenêtre coupe l'appel, et une réponse qui
    arriverait après n'est lue par personne (`_ia!==me`). Un refus se dit dans les mots de l'app (`iaErrMsg`), avec
    « Réessayer » et « Par copier-coller » : la voie d'avant reste toujours ouverte. */
-async function iaSend(){const me=_ia;if(!me||!me.srv)return;me.etat='envoi';me.err='';me.ac=(typeof AbortController==='function')?new AbortController():null;iaRender();
-  const tm=setTimeout(()=>{try{if(me.ac)me.ac.abort();}catch(e){}},150000);   // horloge : au-delà, le serveur de l'application a lui-même abandonné
-  const j=await iaSrvCall(Object.assign({a:'ask',task:me.k,prompt:me.prompt},me.k==='lire'?{pmid:String(me.d.pmid||'')}:{}),me.ac?me.ac.signal:undefined);clearTimeout(tm);
-  if(_ia!==me)return;const p=ia.srv&&ia.srv.p;
-  if(j.ok!==true||typeof j.text!=='string'){me.etat='err';me.err=iaErrMsg(j.err==='annule'?'fournisseur':j.err,p,Number(j.max));iaRender();return;}
+/* A868 — L'APPAREIL DIT CE QU'IL AFFICHE. « Demander à Claude — part chez Anthropic » se lit d'un réglage gardé ici
+   (`ia.srv`) ; un autre appareil a pu brancher un autre fournisseur depuis. La demande porte donc le fournisseur et le
+   modèle AFFICHÉS : si ce n'est plus ce qui sert, le serveur refuse avant tout envoi (`change`), l'app relit son
+   réglage, l'écran se redessine avec le bon nom, et rien ne repart sans « Réessayer ». Le compte du jour suit tout
+   envoi pris, abouti ou non. Plus rien de branché : la fenêtre revient au copier-coller. */
+function iaCopierColler(){if(!_ia||_ia.mode)return;_ia.srv=false;_ia.etat='';_ia.err='';_ia.prompt=iaPrompt(_ia.k,_ia.d,ia.cons[_ia.k]);iaRender();}
+async function iaSend(){const me=_ia;if(!me||!me.srv)return;if(!iaSrvOn()){iaCopierColler();return;}
+  const p=ia.srv.p,m=ia.srv.m;me.etat='envoi';me.err='';me.ac=(typeof AbortController==='function')?new AbortController():null;iaRender();
+  const j=await iaSrvCall(Object.assign({a:'ask',task:me.k,prompt:me.prompt,provider:p,model:m},me.k==='lire'?{pmid:String(me.d.pmid||'')}:{}),me.ac?me.ac.signal:undefined);
   if(_iaSrv&&Number.isFinite(j.n))_iaSrv.used=Math.max(0,Math.min(9999,Math.floor(j.n)));
+  if(j.err==='change'||j.err==='cle'||j.err==='modele')await iaSrvSync();   // ce qui sert a changé : l'écran se redessine d'après le serveur
+  if(_ia!==me)return;
+  if(j.ok!==true||typeof j.text!=='string'){me.etat='err';me.err=iaErrMsg(j.err==='annule'?'fournisseur':j.err,p,Number(j.max));iaRender();return;}
   const abs=typeof j.abs==='string'?j.abs.slice(0,12000):'';
   if(me.k==='lire'&&!abs.trim()){me.etat='err';me.err=iaErrMsg('resume',p);iaRender();return;}
   iaTake(j.text,abs);}
-function iaClose(){if(_ia&&_ia.ac){try{_ia.ac.abort();}catch(e){}}iaModal.classList.remove('on');_ia=null;}
+function iaClose(){const cle=_ia&&_ia.mode==='cle';if(_ia&&_ia.ac){try{_ia.ac.abort();}catch(e){}}iaModal.classList.remove('on');_ia=null;
+  if(cle)iaSrvSync().then(()=>iaSetPaint());}   // A868 : fermée pendant une vérification, la clé a pu être rangée quand même — le réglage se relit
 const iaMot={confirme:'Confirme',nuance:'Nuance',contredit:'Remet en question'};
 const iaEcartes=r=>(r.rej?`<p class="hint">${nb(r.rej,'remarque')} de l’IA ${r.rej>1?'ont été écartées : leur':'a été écartée : sa'} citation n’est pas dans votre texte${r.srv?', ou sa phrase n’est pas dans le résumé':''}.</p>`:'')
   +(r.chif?`<p class="hint">${nb(r.chif,'note')} de l’IA ${r.chif>1?'portaient':'portait'} un chiffre : ${r.chif>1?'elles ne sont pas affichées':'elle n’est pas affichée'}. Lisez les valeurs dans la parution.</p>`:'');
@@ -14901,8 +14921,8 @@ function iaRender(){if(!_ia)return;const B=document.getElementById('iaBody'),F=d
   if(_ia.res){T.textContent=IA_TASKS[_ia.k].nom;B.innerHTML=iaLireHtml(_ia.res,_ia.d);
     F.innerHTML=_ia.d.cf&&_ia.res.acces!=='aucun'?`<div class="ia-3"><button type="button" class="btn" data-iaec>Écarter</button><button type="button" class="btn primary" data-ialu data-dlgdef>Lu</button><button type="button" class="btn" data-iacf>À confronter</button></div>`
       :`<button type="button" class="btn" data-iax>Fermer</button>`;return;}
-  if(_ia.srv){const p=ia.srv&&ia.srv.p,quoi=_ia.k==='relire'?'et votre réponse partent':_ia.k==='lire'?'et le titre de la parution partent':'part';T.textContent='Demander à '+iaNom(p);
-    B.innerHTML=`<p class="hint">Le texte de « ${esc(_ia.d.nom)} » ${quoi} chez ${esc(iaSoc(p))}, par le serveur de l’application et avec votre clé. Jamais de donnée de patient.</p>`
+  if(_ia.srv){const p=ia.srv&&ia.srv.p,quoi=_ia.k==='relire'?', la question et votre réponse':_ia.k==='lire'?', le titre et le numéro de la parution':' et le lieu du cas';T.textContent='Demander à '+iaNom(p);
+    B.innerHTML=`<p class="hint">Cette demande part chez ${esc(iaSoc(p))}, par le serveur de l’application et avec votre clé : votre consigne, le texte de « ${esc(_ia.d.nom)} »${quoi}. Jamais de donnée de patient.</p>`
       +(_ia.etat==='err'?`<p class="ia-err" role="alert"><span class="su-late" aria-hidden="true">△</span> ${esc(_ia.err)}</p>`:`<p class="ia-wait" role="status"><span class="spin" aria-hidden="true"></span>Envoi en cours. La réponse peut prendre une minute.</p>`)
       +`<details class="su-fold"><summary class="su-gh">Voir la demande<span class="su-aff"></span></summary>${_ia.k==='lire'?'<p class="hint">Le serveur y joint le résumé de la parution, lu sur PubMed.</p>':''}<pre class="ia-pre" id="iaPrompt" tabindex="0"></pre></details>`;
     document.getElementById('iaPrompt').textContent=_ia.prompt;
@@ -14934,31 +14954,32 @@ function iaRead(){const a=document.getElementById('iaAns');iaTake(a?a.value:'','
 function iaCleRender(B,F,T){const me=_ia,p=me.p,keys=(_iaSrv&&_iaSrv.keys)||[],key=keys.find(k=>k.p===p)||null,nom=iaNom(p),soc=iaSoc(p),ae=document.activeElement,fid=(ae&&/^ia(Prov|Model|Key)$/.test(ae.id))?ae.id:(me.foc||''),dis=me.busy?' disabled':'';
   const att=m=>`<p class="ia-wait" role="status"><span class="spin" aria-hidden="true"></span>${m}</p>`;T.textContent='Votre IA';
   let h=`<label class="su-sub" for="iaProv">Fournisseur</label><select class="ia-in" id="iaProv"${dis}>${Object.keys(IA_FOURN).map(x=>`<option value="${x}"${x===p?' selected':''}>${esc(IA_FOURN[x][0]+' · '+IA_FOURN[x][1])}${keys.some(k=>k.p===x)?' ✓':''}</option>`).join('')}</select>`;
-  if(_iaSrvEtat==='ko')h+=`<p class="ia-err" role="alert"><span class="su-late" aria-hidden="true">△</span> ${esc(iaErrMsg('config'))} Le copier-coller reste disponible.</p>`;
+  if(_iaSrvEtat==='ko'||_iaSrvEtat==='net'||_iaSrvEtat==='non')h+=`<p class="ia-err" role="alert"><span class="su-late" aria-hidden="true">△</span> ${esc(iaErrMsg(_iaSrvEtat==='ko'?'config':_iaSrvEtat==='non'?'refuse':'reseau'))} Le copier-coller reste disponible.</p>`;
   else if(_iaSrvEtat!=='ok')h+=att('Lecture de vos réglages…');
   else if(key){
     h+=`<div class="su-sub">Clé</div><div class="vi-card"><div class="vi-row"><span class="vi-t"><span class="su-l">Clé enregistrée${key.a?'':', pas utilisée'}</span><span class="su-s">Elle se termine par « ${esc(key.h)} ». Elle n’est plus jamais montrée.</span></span>${me.conf?'':`<button type="button" class="linkbtn" data-iaforget${dis}>Retirer</button>`}</div>`
       +(me.conf?`<div class="vi-row ia-conf"><span class="vi-t"><span class="su-l">Retirer cette clé&nbsp;?</span></span><button type="button" class="btn" data-iaforget="0">Non</button><button type="button" class="btn danger" data-iaforget="1">Retirer</button></div>`:'')+`</div>`
       +`<label class="su-sub" for="iaModel">Modèle</label>`
-      +(me.models?`<select class="ia-in" id="iaModel"${dis}>${key.m&&me.models.indexOf(key.m)>=0?'':`<option value="">${key.m?esc(key.m)+', plus proposé':'Choisir un modèle'}</option>`}${me.models.map(m=>`<option value="${esc(m)}"${m===key.m?' selected':''}>${esc(m)}</option>`).join('')}</select>`
-        :me.busy?att('Lecture des modèles…'):'');}
-  else h+=`<label class="su-sub" for="iaKey">Votre clé ${esc(soc)}</label><input class="ia-in" id="iaKey" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="300" placeholder="Collez la clé"${dis}>`
+      +(me.models&&me.models.length?`<select class="ia-in" id="iaModel"${dis}>${key.m&&me.models.indexOf(key.m)>=0?'':`<option value="">${key.m?esc(key.m)+', plus proposé':'Choisir un modèle'}</option>`}${me.models.map(m=>`<option value="${esc(m)}"${m===key.m?' selected':''}>${esc(m)}</option>`).join('')}</select>`
+        :me.busy?att('Lecture des modèles…'):`<div class="ia-row"><span class="su-s">${key.m?esc(key.m):'Aucun modèle choisi'}</span><button type="button" class="linkbtn" data-iamod>Relire la liste</button></div>`);}
+  else h+=`<label class="su-sub" for="iaKey">Votre clé ${esc(soc)}</label><input class="ia-in ia-secret" id="iaKey" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="300" placeholder="Collez la clé"${dis}>`
     +`<p class="hint">Elle se crée dans votre compte ${esc(soc)}, qui vous facture ses envois. L’application la fait vérifier par ${esc(soc)}, puis la garde chiffrée sur son serveur.</p>`+(me.busy?att('Vérification de la clé…'):'');
   if(me.err)h+=`<p class="ia-err" role="alert"><span class="su-late" aria-hidden="true">△</span> ${esc(me.err)}</p>`;
   h+=`<div class="notice">${uiIcon('info',15)}<div>Une fois ${esc(nom)} branché, vos demandes partent chez ${esc(soc)} : le texte de l’aide ou du protocole, votre réponse à une question, le titre et le résumé d’une parution. Jamais pendant une session, jamais de donnée de patient.</div></div>`;
-  B.innerHTML=h;
+  const kv=(document.getElementById('iaKey')||{}).value||'';B.innerHTML=h;
+  if(kv){const ki=document.getElementById('iaKey');if(ki)ki.value=kv;}   // A868 : une clé collée pendant que l'écran relit ses réglages n'est pas effacée par le redessin
   F.innerHTML=`<button type="button" class="btn" data-iax>Fermer</button>`+((_iaSrvEtat==='ok'&&!key)?`<button type="button" class="btn primary" data-iakey data-dlgdef${dis}>Enregistrer la clé</button>`:(key&&!key.a)?`<button type="button" class="btn primary" data-iause${dis}>Utiliser ${esc(nom)}</button>`:'');
   if(fid){const el=document.getElementById(fid);if(el&&!el.disabled){el.focus();me.foc='';}else me.foc=fid;}}   // une liste désactivée le temps d'un appel perd le focus : il lui revient à la fin
 const iaModelsOk=l=>(Array.isArray(l)?l:[]).filter(m=>typeof m==='string'&&IA_MODEL_RX.test(m)).slice(0,80);
 async function iaCleModeles(){const me=_ia;if(!me||me.mode!=='cle'||me.busy)return;const p=me.p;if(!((_iaSrv&&_iaSrv.keys)||[]).some(k=>k.p===p))return;
   me.busy=true;me.models=null;iaRender();const j=await iaSrvCall({a:'models',provider:p});if(_ia!==me)return;me.busy=false;if(me.p!==p){iaRender();iaCleModeles();return;}
-  if(j.ok===true)me.models=iaModelsOk(j.models);else{me.models=[];me.err=iaErrMsg(j.err,p);}iaRender();}
-async function iaCleOpen(){if(linkShared()||!Auth.signedIn())return;const me=_ia={mode:'cle',p:(ia.srv&&ia.srv.p)||'claude',models:null,busy:false,err:'',conf:false};iaRender();iaModal.classList.add('on');
+  if(j.ok===true)me.models=iaModelsOk(j.models);else{me.models=[];me.err=iaErrMsg(j.err==='annule'?'reseau':j.err,p);}iaRender();}
+async function iaCleOpen(){if(linkShared()||!Auth.signedIn())return;if(_iaSrvEtat!=='ok')_iaSrvEtat='';const me=_ia={mode:'cle',p:(ia.srv&&ia.srv.p)||'claude',models:null,busy:false,err:'',conf:false};iaRender();iaModal.classList.add('on');
   await iaSrvSync();if(_ia!==me)return;if(ia.srv&&!me.touche)me.p=ia.srv.p;iaRender();iaSetPaint();iaCleModeles();}   // ce qui SERT d'abord : un autre appareil a pu le changer
 async function iaCleSave(){const me=_ia,a=document.getElementById('iaKey');if(!me||me.mode!=='cle'||me.busy||!a)return;const cle=String(a.value||'').trim(),p=me.p;a.value='';
   if(!/^[\x21-\x7e]{16,300}$/.test(cle)){me.err='Cette clé n’a pas la forme attendue : collez-la entière, sans espace.';iaRender();return;}
   me.busy=true;me.err='';iaRender();const j=await iaSrvCall({a:'key',provider:p,key:cle});if(_ia!==me)return;
-  if(j.ok!==true){me.busy=false;me.err=iaErrMsg(j.err,p);iaRender();return;}
+  if(j.ok!==true){me.busy=false;me.err=iaErrMsg(j.err==='annule'?'reseau':j.err,p);iaRender();return;}
   me.models=iaModelsOk(j.models);await iaSrvSync();if(_ia!==me)return;me.busy=false;iaRender();iaSetPaint();}
 async function iaCleRpc(fn,args){const me=_ia;if(!me||me.mode!=='cle'||me.busy)return;me.busy=true;me.err='';me.conf=false;iaRender();
   let ok=true;try{await rest('POST','/rest/v1/rpc/'+fn,args);}catch(e){ok=false;}
@@ -14988,7 +15009,7 @@ function iaSetRepaint(){apprRepaint();veilleRepaint();if(state.view==='library'&
 bindModalDismiss(iaModal,iaClose);
 bindModalDismiss(iaSetModal,()=>iaSetModal.classList.remove('on'));
 document.addEventListener('change',e=>{const t=e.target;if(!t||!_ia||_ia.mode!=='cle')return;
-  if(t.id==='iaProv'){if(Object.prototype.hasOwnProperty.call(IA_FOURN,t.value)&&!_ia.busy){_ia.p=t.value;_ia.touche=true;_ia.foc='iaProv';_ia.models=null;_ia.err='';_ia.conf=false;iaRender();iaCleModeles();}return;}
+  if(t.id==='iaProv'){if(Object.prototype.hasOwnProperty.call(IA_FOURN,t.value)&&!_ia.busy){const ki=document.getElementById('iaKey');if(ki)ki.value='';_ia.p=t.value;_ia.touche=true;_ia.foc='iaProv';_ia.models=null;_ia.err='';_ia.conf=false;iaRender();iaCleModeles();}return;}
   if(t.id==='iaModel'){if(IA_MODEL_RX.test(t.value)){_ia.foc='iaModel';iaCleRpc('ia_use',{p_provider:_ia.p,p_model:t.value});}}});
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;const cl=s=>t.closest(s);let b;
   if(cl('[data-iaset]')){iaSetOpen();return;}
@@ -15007,7 +15028,8 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
   if(cl('[data-iause]')){if(_ia&&_ia.mode==='cle')iaCleRpc('ia_use',{p_provider:_ia.p,p_model:null});return;}
   if((b=cl('[data-iaforget]'))){if(_ia&&_ia.mode==='cle'){const v=b.dataset.iaforget;if(v==='1')iaCleRpc('ia_forget',{p_provider:_ia.p});else{_ia.conf=v!=='0';iaRender();}}return;}
   if(cl('[data-iaretry]')){if(_ia&&_ia.srv&&_ia.etat==='err')iaSend();return;}
-  if(cl('[data-iacc]')){if(_ia&&_ia.srv){_ia.srv=false;_ia.etat='';_ia.err='';_ia.prompt=iaPrompt(_ia.k,_ia.d,ia.cons[_ia.k]);iaRender();}return;}
+  if(cl('[data-iacc]')){if(_ia&&_ia.srv)iaCopierColler();return;}
+  if(cl('[data-iamod]')){if(_ia&&_ia.mode==='cle'){_ia.err='';iaCleModeles();}return;}
   if(cl('[data-iacopy]')){if(_ia&&_ia.prompt)iaCopy();return;}
   if(cl('[data-iaread]')){if(_ia&&_ia.prompt)iaRead();return;}
   if((b=cl('[data-ialu]'))||(b=cl('[data-iaec]'))){if(_ia&&_ia.res&&_ia.d.k){const k=_ia.d.k,lu=b.dataset.ialu!=null;iaModal.classList.remove('on');_ia=null;veilleSet(k,lu?'lu':'ec');}return;}

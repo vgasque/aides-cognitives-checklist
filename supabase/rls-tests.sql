@@ -2751,7 +2751,7 @@ begin
   -- 24.2 Sans clé : rien de branché, et aucun envoi.
   v_j := public.ia_me();
   if (v_j->>'ok')::boolean is not true or jsonb_array_length(v_j->'keys') <> 0 then raise exception 'ÉCHEC 24.2 : ia_me sans clé (%)', v_j; end if;
-  v_j := public.ia_take();
+  v_j := public.ia_take('claude','claude-opus-5-5');
   if v_j->>'err' is distinct from 'cle' then raise exception 'ÉCHEC 24.2 : un envoi sans clé (%)', v_j; end if;
   reset role;
   -- 24.3 La clé posée par la fonction (clé de service) : ce qui en sort n'est jamais la clé.
@@ -2764,7 +2764,7 @@ begin
   if jsonb_array_length(v_j->'keys') <> 2 or v_j::text like '%v1.%' or v_j::text like '%key_enc%' then
     raise exception 'ÉCHEC 24.3 : ia_me laisse sortir la clé, ou ne rend pas les deux fournisseurs (%)', v_j; end if;
   -- la dernière posée sert, mais elle n'a pas de modèle : l'envoi le dit
-  v_j := public.ia_take();
+  v_j := public.ia_take('mistral', null);
   if v_j->>'err' is distinct from 'modele' then raise exception 'ÉCHEC 24.3 : un envoi sans modèle (%)', v_j; end if;
   v_j := public.ia_use('claude', null);
   if (select (x->>'active')::boolean from jsonb_array_elements(v_j->'keys') x where x->>'provider'='claude') is not true then
@@ -2776,17 +2776,40 @@ begin
     raise exception 'ÉCHEC 24.3 : un fournisseur sans clé est choisi';
   exception when others then if sqlerrm not like '%no key%' then raise; end if; end;
   -- 24.4 L'envoi : compté, rendu avec l'identité de l'appelant, plafonné.
-  v_j := public.ia_take();
+  -- A868 : l'appareil dit ce qu'il a affiché ; si ce qui sert a changé, rien ne part et rien n'est compté
+  v_j := public.ia_take('mistral','mistral-x');
+  if v_j->>'err' is distinct from 'change' then raise exception 'ÉCHEC 24.4 : un envoi vers un fournisseur que l''écran ne nommait pas (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-autre');
+  if v_j->>'err' is distinct from 'change' then raise exception 'ÉCHEC 24.4 : un envoi sur un modèle que l''écran ne nommait pas (%)', v_j; end if;
+  if coalesce((public.ia_me()->>'used')::int, 0) <> 0 then raise exception 'ÉCHEC 24.4 : un envoi refusé pour changement a été compté'; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5');
   if (v_j->>'ok')::boolean is not true or (v_j->>'uid')::uuid <> abe or v_j->>'provider' <> 'claude'
      or v_j->>'model' <> 'claude-opus-5-5' or (v_j->>'n')::int <> 1 then raise exception 'ÉCHEC 24.4 : ia_take (%)', v_j; end if;
   reset role;
   update public.ai_usage set n = public.ia_max() where user_id = abe;
   perform set_config('request.jwt.claims', json_build_object('sub',abe,'role','authenticated')::text, true);
   set local role authenticated;
-  v_j := public.ia_take();
+  v_j := public.ia_take('claude','claude-opus-5-5');
   if v_j->>'err' is distinct from 'plafond' then raise exception 'ÉCHEC 24.4 : le plafond ne retient pas (%)', v_j; end if;
   reset role;
   if (select n from public.ai_usage where user_id = abe) <> public.ia_max() then raise exception 'ÉCHEC 24.4 : un envoi refusé a été compté'; end if;
+  -- 24.4b (A868) Les vérifications de clé sont comptées à part, et plafonnées.
+  perform set_config('request.jwt.claims', json_build_object('sub',abe,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.ia_tick();
+  if (v_j->>'ok')::boolean is not true or (v_j->>'uid')::uuid <> abe then raise exception 'ÉCHEC 24.4b : ia_tick (%)', v_j; end if;
+  reset role;
+  if (select k from public.ai_usage where user_id = abe) <> 1 or (select n from public.ai_usage where user_id = abe) <> public.ia_max() then
+    raise exception 'ÉCHEC 24.4b : une vérification de clé n''est pas comptée à part des envois'; end if;
+  update public.ai_usage set k = 30 where user_id = abe;
+  perform set_config('request.jwt.claims', json_build_object('sub',abe,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.ia_tick();
+  if v_j->>'err' is distinct from 'plafond' then raise exception 'ÉCHEC 24.4b : les vérifications de clé ne sont pas plafonnées (%)', v_j; end if;
+  begin perform public.ia_lock(abe);
+    raise exception 'ÉCHEC 24.4b : un compte appelle ia_lock';
+  exception when insufficient_privilege then null; end;
+  reset role;
   -- 24.5 Un autre compte ne voit rien de celui-ci.
   perform set_config('request.jwt.claims', json_build_object('sub',bea,'role','authenticated')::text, true);
   set local role authenticated;
@@ -2800,8 +2823,10 @@ begin
   if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 24.6 : la session ne se déclare pas poste (%)', v_j; end if;
   v_j := public.ia_me();
   if (v_j->>'poste')::boolean is not true or jsonb_array_length(v_j->'keys') <> 0 then raise exception 'ÉCHEC 24.6 : un poste voit ce qui est branché (%)', v_j; end if;
-  v_j := public.ia_take();
+  v_j := public.ia_take('claude','claude-opus-5-5');
   if v_j->>'err' is distinct from 'refuse' then raise exception 'ÉCHEC 24.6 : un poste envoie à l''IA (%)', v_j; end if;
+  v_j := public.ia_tick();
+  if v_j->>'err' is distinct from 'refuse' then raise exception 'ÉCHEC 24.6 : un poste fait vérifier une clé (%)', v_j; end if;
   begin perform public.ia_use('claude', null);
     raise exception 'ÉCHEC 24.6 : un poste choisit l''IA du compte';
   exception when others then if sqlerrm not like '%not allowed%' then raise; end if; end;
