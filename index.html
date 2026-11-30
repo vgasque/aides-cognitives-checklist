@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-QnBSO/bMCJaEfizw5XO9liLpBvbAI0T1Iu2IDMO7dtE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-U6wwBUJRLj+kJq8OVG1g5fmUDK6qPKfWBV3dnM1NwHU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3543,7 +3543,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .vi-row>.linkbtn{flex:none;min-height:32px;padding:0 4px}
   .ia-conf{flex-wrap:wrap}.ia-conf>.vi-t{flex:1 1 150px}   /* la question garde sa ligne : à 360 px et 130 %, les deux boutons passent dessous */
   .ia-in:disabled{opacity:.55}
-  .ia-wait{display:flex;align-items:center;min-height:24px;margin:8px 0 0;font-size:var(--t-body);line-height:1.4;color:var(--ink-2)}
+  .ia-wait{display:flex;align-items:flex-start;min-height:24px;margin:8px 0 0;font-size:var(--t-body);line-height:1.4;color:var(--ink-2)}
+  .ia-wait>.spin{flex:none;margin-top:2px}   /* sur deux lignes, la roue reste ronde et sur la première */
   .vl-all{margin:0 4px 12px}
   /* A858-A863 — la reprise d'après les maquettes. LA CARTE À RANGÉES (`.vi-card`) : un bord, des rangées de 52 px séparées
      d'un filet ; une rangée porte un interrupteur, une valeur à droite (`.vi-val`), ou un chevron quand elle mène
@@ -11570,7 +11571,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='5.173.1';
+const APP_VERSION='5.173.2';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14922,13 +14923,13 @@ function iaRender(){if(!_ia)return;const B=document.getElementById('iaBody'),F=d
     F.innerHTML=_ia.d.cf&&_ia.res.acces!=='aucun'?`<div class="ia-3"><button type="button" class="btn" data-iaec>Écarter</button><button type="button" class="btn primary" data-ialu data-dlgdef>Lu</button><button type="button" class="btn" data-iacf>À confronter</button></div>`
       :`<button type="button" class="btn" data-iax>Fermer</button>`;return;}
   if(_ia.srv){const p=ia.srv&&ia.srv.p,quoi=_ia.k==='relire'?', la question et votre réponse':_ia.k==='lire'?', le titre et le numéro de la parution':' et le lieu du cas';T.textContent='Demander à '+iaNom(p);
-    B.innerHTML=`<p class="hint">Cette demande part chez ${esc(iaSoc(p))}, par le serveur de l’application et avec votre clé : votre consigne, le texte de « ${esc(_ia.d.nom)} »${quoi}. Jamais de donnée de patient.</p>`
+    B.innerHTML=`<p class="hint">Cette demande part chez ${esc(iaSoc(p))}, par le serveur de l’application et avec votre clé&nbsp;: votre consigne, le texte de «&nbsp;${esc(_ia.d.nom)}&nbsp;»${quoi}. Jamais de donnée de patient.</p>`
       +(_ia.etat==='err'?`<p class="ia-err" role="alert"><span class="su-late" aria-hidden="true">△</span> ${esc(_ia.err)}</p>`:`<p class="ia-wait" role="status"><span class="spin" aria-hidden="true"></span>Envoi en cours. La réponse peut prendre une minute.</p>`)
       +`<details class="su-fold"><summary class="su-gh">Voir la demande<span class="su-aff"></span></summary>${_ia.k==='lire'?'<p class="hint">Le serveur y joint le résumé de la parution, lu sur PubMed.</p>':''}<pre class="ia-pre" id="iaPrompt" tabindex="0"></pre></details>`;
     document.getElementById('iaPrompt').textContent=_ia.prompt;
     F.innerHTML=_ia.etat==='err'?`<button type="button" class="btn" data-iacc>Par copier-coller</button><button type="button" class="btn primary" data-iaretry data-dlgdef>Réessayer</button>`:`<button type="button" class="btn" data-iax>Annuler</button>`;return;}
   T.textContent='Demander à une IA';
-  B.innerHTML=`<div class="su-sub">1 · Copiez la demande</div><p class="hint">Collez-la dans l’IA de votre choix. Elle contient le texte de « ${esc(_ia.d.nom)} » : n’y ajoutez jamais de donnée de patient.</p>
+  B.innerHTML=`<div class="su-sub">1 · Copiez la demande</div><p class="hint">Collez-la dans l’IA de votre choix. Elle contient le texte de «&nbsp;${esc(_ia.d.nom)}&nbsp;» : n’y ajoutez jamais de donnée de patient.</p>
     <div class="ia-row"><button type="button" class="btn primary" data-iacopy>Copier la demande</button><span class="su-s" id="iaCopied" role="status"></span></div>
     <details class="su-fold"><summary class="su-gh">Voir la demande<span class="su-aff"></span></summary><pre class="ia-pre" id="iaPrompt" tabindex="0"></pre></details>
     <div class="su-sub">2 · Collez sa réponse</div><textarea class="ap-ta" id="iaAns" rows="5" maxlength="60000" placeholder="La réponse de l’IA, en entier" aria-label="La réponse de l’IA"></textarea>`

@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## [5.173.2] — 2026-11-30
+Fenêtre « Demander à une IA » : deux défauts de mise en page, vus sur capture à 360 px et 130 % de taille de texte.
+- Le guillemet ouvrant ne reste plus seul en fin de ligne devant le nom de l'élément (A621).
+- La roue d'attente reste ronde quand le message passe sur deux lignes.
+
 ## [5.173.1] — 2026-11-30
 L'IA branchée, après une relecture de sécurité indépendante (A868). Aucun défaut grave ; un défaut de transparence
 corrigé. **Serveur à rejouer et fonction `ia` à redéployer** (un serveur resté en 5.173.0 refuserait les demandes).
@@ -234,11 +239,3 @@ Les titres de troisième niveau, redessinés (A828). Aucune mise à jour du serv
   son contenu. Seul le `#` garde son trait, au-dessus : il sépare deux grandes sections. En lecture comme dans
   l'éditeur. Le texte écrit ne change pas (le Plan, le sommaire et la recherche gardent la casse) ; une unité
   écrite dans un `###` (« mL ») s'y affiche en capitales.
-
-## [5.158.1] — 2026-11-26
-Correctifs trouvés à la revue visuelle et à l'audit complet de la v5.158.0 (A826-A827). Aucune mise à jour du serveur.
-- **Dans un éditeur, la barre du haut ne reste plus vide.** Après un petit défilement, le titre de la page (« Modifier
-  l'aide », ou la rangée « Titre » d'un protocole) était déjà passé sous la barre, mais la barre ne l'affichait pas
-  encore : elle attendait 110 px de défilement. Elle reprend maintenant le titre dès qu'il est à moitié caché.
-- **Au téléphone, la barre de mise en forme monte au-dessus du clavier dès qu'un bloc s'ouvre**, sans le court délai
-  qui pouvait la laisser en haut de page quand on passait d'un bloc à un autre clavier ouvert (A827).

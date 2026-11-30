@@ -11860,7 +11860,7 @@ await sec('A865-A867 · l’IA branchée : la clé ne revient jamais, le réglag
   rep={body:{ok:true,text:'Voici : {"acquis":[{"cite":"Adrénaline 1 mg"}],"manques":[{"cite":"phrase absente du texte"}],"ecarts":[],"hors":[]}',provider:'claude',model:'claude-sonnet-5-5',n:1,max:60},wait:500};
   const d0=await page.evaluate(async()=>{window.__res=null;iaAsk('relire',{nom:'ACR',q:'Que faire ?',texte:'Adrénaline 1 mg toutes les 3 à 5 min',rep:'adré'},r=>{window.__res=r;});await __acCalme(150);
     const B=document.getElementById('iaBody');return {titre:document.getElementById('iaModalTitle').textContent,attente:!!B.querySelector('.ia-wait .spin')&&/Envoi en cours/.test(B.textContent),sansChamp:!document.getElementById('iaAns'),
-      dit:/Cette demande part chez Anthropic, par le serveur de l’application et avec votre clé : votre consigne, le texte de « ACR », la question et votre réponse\./.test(B.textContent)&&/Jamais de donnée de patient/.test(B.textContent),pied:[...document.querySelectorAll('#iaFoot .btn')].map(x=>x.textContent).join('|')};});
+      dit:/Cette demande part chez Anthropic, par le serveur de l’application et avec votre clé\s: votre consigne, le texte de «\sACR\s», la question et votre réponse\./.test(B.textContent)&&(s=>{const c=s.getBoundingClientRect();return Math.abs(c.width-c.height)<1;})(B.querySelector('.ia-wait .spin'))&&/Jamais de donnée de patient/.test(B.textContent),pied:[...document.querySelectorAll('#iaFoot .btn')].map(x=>x.textContent).join('|')};});
   await calme(page,900);
   const d1=await page.evaluate(()=>({res:JSON.stringify(window.__res),ferme:!document.getElementById('iaModal').classList.contains('on'),used:_iaSrv&&_iaSrv.used}));
   const ask=vus.filter(x=>x.a==='ask').pop();

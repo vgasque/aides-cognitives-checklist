@@ -3142,7 +3142,8 @@
   .vi-row>.linkbtn{flex:none;min-height:32px;padding:0 4px}
   .ia-conf{flex-wrap:wrap}.ia-conf>.vi-t{flex:1 1 150px}   /* la question garde sa ligne : à 360 px et 130 %, les deux boutons passent dessous */
   .ia-in:disabled{opacity:.55}
-  .ia-wait{display:flex;align-items:center;min-height:24px;margin:8px 0 0;font-size:var(--t-body);line-height:1.4;color:var(--ink-2)}
+  .ia-wait{display:flex;align-items:flex-start;min-height:24px;margin:8px 0 0;font-size:var(--t-body);line-height:1.4;color:var(--ink-2)}
+  .ia-wait>.spin{flex:none;margin-top:2px}   /* sur deux lignes, la roue reste ronde et sur la première */
   .vl-all{margin:0 4px 12px}
   /* A858-A863 — la reprise d'après les maquettes. LA CARTE À RANGÉES (`.vi-card`) : un bord, des rangées de 52 px séparées
      d'un filet ; une rangée porte un interrupteur, une valeur à droite (`.vi-val`), ou un chevron quand elle mène
