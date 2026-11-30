@@ -1,4 +1,4 @@
-// ia — L'IA BRANCHÉE (v5.173, A865)
+// ia — L'IA BRANCHÉE (v5.178, A871)
 //
 // LA SEULE PIÈCE DU PROJET QUI PARLE À UN FOURNISSEUR D'IA. L'app ne le fait jamais : sa CSP ne s'ouvre à
 // aucun d'eux (une origine de plus dans `connect-src` serait une sortie de plus pour des données volées),
@@ -10,7 +10,7 @@
 //                Elle rend les 4 derniers caractères et la liste des modèles — jamais la clé ;
 //   · `models` : relit la liste des modèles d'un fournisseur déjà branché ;
 //   · `ask`    : prend un envoi (`ia_take` : qui appelle, en a-t-il le droit, plafond du jour — et CE QUI SERT
-//                est-il encore ce que l'appareil a affiché, A868), déchiffre la
+//                est-il encore ce que l'appareil a affiché, A874), déchiffre la
 //                clé, envoie la demande au fournisseur et rend sa réponse TELLE QUELLE. Pour la tâche `lire`,
 //                elle va chercher le RÉSUMÉ de la parution sur PubMed, l'ajoute à la demande et le rend avec
 //                la réponse : c'est l'app qui retrouvera, à la lettre, chaque phrase citée.
@@ -31,7 +31,7 @@
 // réponse tronquée en silence), 60 envois et 30 vérifications de clé par compte et par jour (`ia_take`,
 // `ia_tick`, en SQL : la fonction n'a pas d'état), 120 s par envoi, 20 s par liste de modèles. Un appel que
 // l'appareil abandonne (« Annuler », fenêtre fermée) est coupé chez le fournisseur (`req.signal`).
-// CE QUI N'EST PAS BORNÉ ICI (A868, à éprouver avec une vraie clé) : la longueur de la réponse demandée à Mistral,
+// CE QUI N'EST PAS BORNÉ ICI (A874, à éprouver avec une vraie clé) : la longueur de la réponse demandée à Mistral,
 // Gemini et ChatGPT — chacun a son propre plafond par modèle, et un nombre écrit ici sans pouvoir l'essayer aurait
 // pu rendre un modèle inutilisable.
 //
@@ -118,7 +118,7 @@ Deno.serve(async (req: Request) => {
 
   if (a === 'key' || a === 'models') {
     if (!PROVIDERS.includes(provider)) return json({ ok: false, err: 'bad_request' }, 400);
-    // A868 : `ia_tick` dit qui appelle ET compte la vérification — avant tout appel à un fournisseur.
+    // A874 : `ia_tick` dit qui appelle ET compte la vérification — avant tout appel à un fournisseur.
     const me = await moi.rpc('ia_tick');
     if (me.error) return json({ ok: false, err: 'refuse' }, 401);
     if (me.data?.ok !== true || !me.data.uid) return non(String(me.data?.err ?? 'refuse'));
@@ -147,7 +147,7 @@ Deno.serve(async (req: Request) => {
     if (!TASKS.includes(task) || !prompt.trim() || prompt.length > MAX_PROMPT || (task === 'lire' && !PMID.test(pmid))
         || !PROVIDERS.includes(provider) || !MODEL.test(vu))
       return json({ ok: false, err: 'bad_request' }, 400);
-    // A868 : `provider` et `model` sont ce que L'APPAREIL A AFFICHÉ (« part chez … ») ; s'ils ne servent plus : `change`.
+    // A874 : `provider` et `model` sont ce que L'APPAREIL A AFFICHÉ (« part chez … ») ; s'ils ne servent plus : `change`.
     const tk = await moi.rpc('ia_take', { p_provider: provider, p_model: vu });
     if (tk.error) return json({ ok: false, err: 'refuse' }, 401);
     if (tk.data?.ok !== true) return non(String(tk.data?.err ?? 'refuse'));

@@ -1,4 +1,4 @@
-// ia/autres.ts — Mistral, Gemini, ChatGPT : l'API de chacun, sans bibliothèque (A865).
+// ia/autres.ts — Mistral, Gemini, ChatGPT : l'API de chacun, sans bibliothèque (A871).
 //
 // Même contrat que `claude.ts` : une demande, une réponse, rien de gardé. Trois hôtes écrits ici en dur —
 // aucune adresse ne vient de l'appelant ; le nom du modèle, validé par l'appelant de ce module
@@ -8,7 +8,7 @@
 import type { Rep, RepModeles } from './claude.ts';
 
 type J = Record<string, any> | null;
-// `redirect: 'error'` (A868) : une clé ne suit jamais une redirection vers un autre hôte.
+// `redirect: 'error'` (A874) : une clé ne suit jamais une redirection vers un autre hôte.
 async function appel(url: string, init: RequestInit, signal: AbortSignal): Promise<{ status: number; j: J }> {
   try {
     const r = await fetch(url, { ...init, signal, redirect: 'error' });

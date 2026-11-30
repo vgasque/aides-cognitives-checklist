@@ -1,4 +1,4 @@
-// ia/claude.ts — Claude, par le SDK officiel d'Anthropic (A865).
+// ia/claude.ts — Claude, par le SDK officiel d'Anthropic (A871).
 //
 // Une demande, une réponse : pas d'outil, pas d'accès au web, pas de conversation. La demande est le
 // texte que l'app aurait fait copier ; la réponse est rendue telle quelle, l'app la contrôle.
@@ -10,7 +10,7 @@
 //   · les erreurs se lisent par leur CLASSE (jamais par le texte du message).
 //   · la réponse est lue AU FIL DE L'EAU (`stream` puis `finalMessage`) : un modèle qui réfléchit longtemps
 //     ne laisse pas la connexion muette, et l'abandon de l'appareil (`signal`) coupe l'appel ;
-//   · l'hôte est écrit ici : une variable d'environnement de la fonction ne peut pas le déplacer (A868).
+//   · l'hôte est écrit ici : une variable d'environnement de la fonction ne peut pas le déplacer (A874).
 // Le modèle est celui que le compte a choisi dans la liste que SA clé lui ouvre.
 import Anthropic from 'npm:@anthropic-ai/sdk@1.14.0';
 

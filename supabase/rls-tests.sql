@@ -59,7 +59,7 @@ declare
   xav   uuid := 'a7960000-0000-0000-0000-000000000001';   -- administrateur de la bibliothèque (son créateur)
   yan   uuid := 'a7960000-0000-0000-0000-000000000002';   -- lecteur
   zoe   uuid := 'a7960000-0000-0000-0000-000000000003';   -- hors de la bibliothèque
-  -- §24 (A865), comptes et session dédiés
+  -- §24 (A871), comptes et session dédiés
   abe   uuid := 'a8650000-0000-0000-0000-000000000001';
   bea   uuid := 'a8650000-0000-0000-0000-000000000002';
   v_s24 uuid := 'a8650000-0000-0000-0000-0000000000a1';
@@ -2727,7 +2727,7 @@ begin
   if v_cnt <> 0 then raise exception 'ÉCHEC 23.6 : repassé en brouillon, le protocole reste lisible par le lecteur'; end if;
   reset role;
 
-  ------------------------------------------------------------------ 24. L'IA branchée (A865)
+  ------------------------------------------------------------------ 24. L'IA branchée (A871)
   reset role;
   insert into auth.users (id, email, email_confirmed_at) values (abe,'abe@test.local',now()),(bea,'bea@test.local',now());
   insert into public.user_status(user_id,email,status) values (abe,'abe@test.local','approved'),(bea,'bea@test.local','approved')
@@ -2776,7 +2776,7 @@ begin
     raise exception 'ÉCHEC 24.3 : un fournisseur sans clé est choisi';
   exception when others then if sqlerrm not like '%no key%' then raise; end if; end;
   -- 24.4 L'envoi : compté, rendu avec l'identité de l'appelant, plafonné.
-  -- A868 : l'appareil dit ce qu'il a affiché ; si ce qui sert a changé, rien ne part et rien n'est compté
+  -- A874 : l'appareil dit ce qu'il a affiché ; si ce qui sert a changé, rien ne part et rien n'est compté
   v_j := public.ia_take('mistral','mistral-x');
   if v_j->>'err' is distinct from 'change' then raise exception 'ÉCHEC 24.4 : un envoi vers un fournisseur que l''écran ne nommait pas (%)', v_j; end if;
   v_j := public.ia_take('claude','claude-autre');
@@ -2793,7 +2793,7 @@ begin
   if v_j->>'err' is distinct from 'plafond' then raise exception 'ÉCHEC 24.4 : le plafond ne retient pas (%)', v_j; end if;
   reset role;
   if (select n from public.ai_usage where user_id = abe) <> public.ia_max() then raise exception 'ÉCHEC 24.4 : un envoi refusé a été compté'; end if;
-  -- 24.4b (A868) Les vérifications de clé sont comptées à part, et plafonnées.
+  -- 24.4b (A874) Les vérifications de clé sont comptées à part, et plafonnées.
   perform set_config('request.jwt.claims', json_build_object('sub',abe,'role','authenticated')::text, true);
   set local role authenticated;
   v_j := public.ia_tick();

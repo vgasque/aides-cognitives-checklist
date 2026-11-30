@@ -206,7 +206,7 @@ Durée : ~30 min. Aucune compétence serveur avancée requise.
    nouveau schéma s'entendent, et l'inverse aussi) : schéma d'abord, fonction ensuite. La fonction ne
    peut pas limiter le NOMBRE d'appels qu'elle reçoit — une limite par adresse se règle, si besoin, à
    la passerelle du projet Supabase.
-5bis. (Pour brancher une IA, v5.173 — facultatif) Déployer la fonction serveur
+5bis. (Pour brancher une IA, v5.178 — facultatif) Déployer la fonction serveur
    [`supabase/functions/ia`](../supabase/functions/ia/index.ts) : `supabase functions deploy ia --no-verify-jwt`,
    puis, UNE FOIS, `supabase secrets set IA_KEY_SECRET="$(openssl rand -base64 32)"`. `APP_ORIGIN` est celui de
    l'étape 5. Ce secret chiffre les clés d'IA des comptes et **n'est pas dans la base** : le garder comme un mot de
@@ -531,13 +531,13 @@ posologiques que l'auteur a liés à ses étapes et leur accole un mot qui vient
 inchangée : support de contenu, communication d'un état. Ligne à ne pas franchir : un rappel que le
 logiciel déclencherait de lui-même (« causes non revues depuis n minutes ») serait une inférence.
 
-#### Le cas de la veille bibliographique (v5.167.0)
+#### Le cas de la veille bibliographique (v5.172.0)
 La veille liste des **références** parues depuis la validation d'une aide : titre, revue, date, type de publication,
 tels que PubMed les donne. C'est une **recherche simple** au sens du MDCG 2019-11, sur le contenu de l'auteur et non
 sur un patient. Le logiciel ne lit pas les articles, ne dit pas ce qu'ils changent, ne modifie aucune aide et ne
 conseille aucune conduite : il range par type de publication et laisse l'auteur lire, classer ou créer une tâche.
 Qualification inchangée. Lignes à ne pas franchir sans réévaluation : un texte **rédigé par le logiciel ou par une IA**
-sur ce qu'une parution change (prévu au lot « lecture par l'IA » de la cible A844 : à évaluer AVANT ce lot), et toute
+sur ce qu'une parution change (prévu au lot « lecture par l'IA » de la cible A850 : à évaluer AVANT ce lot), et toute
 mise à jour d'une aide que l'auteur n'aurait pas écrite lui-même.
 
 ### Bonnes pratiques à conserver pour rester dans ce cadre
@@ -548,7 +548,7 @@ mise à jour d'une aide que l'auteur n'aurait pas écrite lui-même.
 
 ---
 
-#### Le cas de la révision (v5.168.0)
+#### Le cas de la révision (v5.173.0)
 
 « Apprendre » pose à l'utilisateur des exercices tirés du texte qu'il a lui-même rédigé et validé : une valeur masquée
 à retrouver, des étapes à remettre dans l'ordre, une question ouverte. Passé à la grille : l'application **cite** et
@@ -559,7 +559,7 @@ l'utilisateur lui-même, aucun score ne quitte l'appareil, et l'écran ne prése
 de compétence. La ligne à ne pas franchir : le jour où la révision **produirait** une dose (conversion, calcul au
 poids) ou **attesterait** d'un niveau auprès d'un tiers, la qualification serait à rouvrir.
 
-#### Le cas de l'IA par copier-coller (v5.169.0)
+#### Le cas de l'IA par copier-coller (v5.174.0)
 
 L'application **n'appelle aucune IA** : elle rédige une demande que l'utilisateur copie lui-même dans le service de son
 choix, puis elle lit la réponse qu'il colle. Passé à la grille : (1) rien de ce qui s'affiche ne concerne un patient —
@@ -567,23 +567,23 @@ la demande ne porte que le texte d'une aide ou d'un protocole et la référence 
 n'y ajouter aucune donnée de patient ; (2) l'application ne **déduit** rien : elle **filtre** — une remarque n'est
 montrée que si sa citation est mot pour mot dans le texte de l'utilisateur, une note qui porte une valeur chiffrée
 n'est jamais affichée, et sans accès déclaré à la parution rien n'est affiché ; (3) elle ne **modifie** rien : aucune
-aide, aucun protocole n'est écrit par l'IA ; la lecture n'est gardée que sur un geste, en note de suivi étiquetée (v5.171) ; (4) rien n'est proposé pendant une
+aide, aucun protocole n'est écrit par l'IA ; la lecture n'est gardée que sur un geste, en note de suivi étiquetée (v5.176) ; (4) rien n'est proposé pendant une
 session. La relecture d'une réponse de révision ne produit ni note ni score. La ligne à ne pas franchir : le jour où
 une sortie d'IA serait affichée **pendant un soin**, écrirait **dans une aide validée**, ou porterait une **dose**, la
 qualification serait à rouvrir — et chacun de ces trois points est aujourd'hui fermé par le code, pas par la consigne.
 
-**Le grade d'une recommandation (v5.172.0).** Quand l'IA dit avoir lu un grade dans la parution, l'application
+**Le grade d'une recommandation (v5.177.0).** Quand l'IA dit avoir lu un grade dans la parution, l'application
 l'affiche tel quel, dans l'échelle de la source, signé « selon l'IA » et suivi de « vérifiez-le dans la parution ». Elle
 ne le déduit pas, ne le convertit pas et ne s'en sert pour rien classer : c'est une citation attribuée, pas une
 évaluation par le logiciel.
 
-**Le cas clinique fictif (v5.170.0).** La même fenêtre fait écrire à l'IA un **cas d'entraînement** d'après le texte
+**Le cas clinique fictif (v5.175.0).** La même fenêtre fait écrire à l'IA un **cas d'entraînement** d'après le texte
 d'une aide : un récit étiqueté « Cas fictif écrit par une IA », sans patient réel (la consigne l'interdit, et rien
 d'un patient n'entre dans la demande). L'application refuse en entier tout cas qui porte une dose ou un volume ; le
 débriefing n'est pas écrit par l'IA : c'est le texte de l'utilisateur qui s'affiche. Un exercice de formation sur un
 contenu de service, hors de tout soin — la qualification est inchangée.
 
-#### Le cas de l'IA branchée (v5.173.0)
+#### Le cas de l'IA branchée (v5.178.0)
 
 Ce qui change par rapport au copier-coller : ce n'est plus l'utilisateur qui porte la demande, c'est **l'application
 qui la transmet**, par son serveur, au fournisseur que le compte a choisi et avec la clé que le compte a saisie.
@@ -595,13 +595,13 @@ que si son extrait est dans le texte de l'utilisateur **et** sa phrase dans le r
 affiché que s'il est écrit dans ce résumé ; (3) elle ne **modifie** rien : aucune aide, aucun protocole n'est écrit ;
 (4) rien n'est envoyé ni affiché pendant une session, ni depuis un appareil temporaire ; (5) rien ne part sans un
 geste : il n'y a pas, dans cette version, de lecture automatique ; (6) **rien ne part chez un fournisseur que
-l'écran ne nomme pas** (v5.173.1) : la demande porte le fournisseur affiché, et le serveur refuse s'il ne sert plus. Le serveur ne choisit pas le modèle à la place de
+l'écran ne nomme pas** (v5.178.1) : la demande porte le fournisseur affiché, et le serveur refuse s'il ne sert plus. Le serveur ne choisit pas le modèle à la place de
 l'utilisateur, ne garde ni la demande ni la réponse, et ne contrôle pas la réponse : le contrôle reste dans
 l'application, identique par les deux voies.
 
 **Les lignes à ne pas franchir** restent celles du copier-coller (une sortie d'IA pendant un soin, dans une aide
 validée, ou portant une dose). **Une de plus est à surveiller** : le jour où l'application lirait des parutions
-d'elle-même, en fond (cible A844), ce ne serait plus un geste de l'utilisateur — la qualification sera à repasser à
+d'elle-même, en fond (cible A850), ce ne serait plus un geste de l'utilisateur — la qualification sera à repasser à
 ce moment-là, avant le code. **À faire relire par l'auteur** : ce paragraphe, et la position de l'application au
 regard du règlement européen sur l'intelligence artificielle (elle transmet à un modèle d'usage général choisi par
 l'utilisateur ; elle n'en est pas le fournisseur).
@@ -858,7 +858,7 @@ jusqu'à l'heure de fin (≤ 28 h, prolongeable d'heure en heure depuis le tél�
 limite), puis conservée 7 jours (droit de dépôt des sessions), puis purgée 30 min après. Purge
 auto-exécutoire en tête de chaque appel, comme le partage de session.
 
-### 3.4 Veille bibliographique (v5.167) — ce qui sort de l'appareil
+### 3.4 Veille bibliographique (v5.172) — ce qui sort de l'appareil
 
 La veille interroge **PubMed** (National Library of Medicine, NIH, États-Unis) depuis l'appareil, pour les aides et
 les protocoles validés que l'utilisateur peut modifier.
@@ -884,29 +884,29 @@ le rappelle (« La recherche envoie à PubMed les termes de veille et l'adresse 
 qui interdit toute requête sortante hors de son hébergeur retire PubMed de la CSP : la veille affiche alors « PubMed
 n'a pas répondu » et rien ne part.
 
-**Ajouter une revue (v5.172).** « ＋ Ajouter » envoie à PubMed le nom de la revue cherchée, rien d'autre. Les sources
+**Ajouter une revue (v5.177).** « ＋ Ajouter » envoie à PubMed le nom de la revue cherchée, rien d'autre. Les sources
 ajoutées (nom, abréviation, adresse du site) restent sur l'appareil.
 
-### 3.5 Révision (v5.168)
+### 3.5 Révision (v5.173)
 
 Les résultats de la révision (dernier résultat par exercice, trente dernières séances : identifiant de l'élément,
 date, nombre d'exercices réussis) sont enregistrés **sur l'appareil seulement** (`ac-appr`, par espace), effacés avec
 l'espace. Aucun n'est envoyé au serveur ni partagé avec une bibliothèque ; la révision n'émet aucune requête.
 
-### 3.6 Aide par une IA, par copier-coller (v5.169)
+### 3.6 Aide par une IA, par copier-coller (v5.174)
 
 L'application n'émet **aucune requête** vers un service d'IA et ne détient aucune clé. Quand l'utilisateur active
 « Aide par une IA », c'est **lui** qui copie la demande — le texte d'une aide ou d'un protocole, une question de
 révision et sa réponse, ou la référence publique d'une parution — vers le service de son choix, sous les conditions de
 ce service et sous sa responsabilité. Le texte d'une aide est un contenu de service, sans donnée de patient ; la fenêtre
 rappelle de n'en ajouter aucune. Les réglages (état, consignes personnelles) restent sur l'appareil (`ac-ia`, par
-espace) ; la réponse collée n'est ni conservée ni transmise. **Depuis la v5.171**, l'utilisateur peut GARDER la lecture d'une
+espace) ; la réponse collée n'est ni conservée ni transmise. **Depuis la v5.176**, l'utilisateur peut GARDER la lecture d'une
 parution (« Garder en note », « À confronter ») : elle devient une note du suivi de l'élément, qui dit « Lecture par une
 IA », ce que l'IA a déclaré avoir lu, et ne contient que ce qui a passé le contrôle (extraits du texte de l'utilisateur,
 phrases de l'IA sans aucun chiffre). Cette note suit le régime des notes de suivi (§ 3) : privée, ou partagée avec la
 bibliothèque de l'élément.
 
-### 3.7 IA branchée (v5.173) — ce qui sort de l'appareil
+### 3.7 IA branchée (v5.178) — ce qui sort de l'appareil
 
 Facultatif, éteint au départ, et jamais automatique : rien ne part tant qu'un compte n'a pas enregistré une clé, puis
 à chaque demande qu'il fait lui-même (« Faire relire », « Lire avec une IA », un cas clinique). Jamais pendant une
@@ -916,7 +916,7 @@ session, jamais depuis un appareil temporaire. Sans compte ou sans clé, le § 3
 |---|---|---|---|
 | La clé du fournisseur d'IA | l'appareil | le serveur de l'application (fonction `ia`) | une fois, à l'enregistrement |
 | La même clé | le serveur | le fournisseur choisi (Anthropic, Mistral AI, Google ou OpenAI) | à chaque appel, pour l'authentifier |
-| La demande : le fournisseur et le modèle affichés à l'écran (v5.173.1 : le serveur refuse s'ils ne servent plus), la consigne, les règles, le texte de l'aide ou du protocole (24 000 caractères au plus) et, selon l'usage, la question et **la réponse de révision écrite par l'utilisateur**, ou le titre, la revue, la date et le numéro PubMed d'une parution, ou le lieu d'un cas | l'appareil | le serveur, qui la transmet telle quelle au fournisseur | à chaque demande |
+| La demande : le fournisseur et le modèle affichés à l'écran (v5.178.1 : le serveur refuse s'ils ne servent plus), la consigne, les règles, le texte de l'aide ou du protocole (24 000 caractères au plus) et, selon l'usage, la question et **la réponse de révision écrite par l'utilisateur**, ou le titre, la revue, la date et le numéro PubMed d'une parution, ou le lieu d'un cas | l'appareil | le serveur, qui la transmet telle quelle au fournisseur | à chaque demande |
 | Le numéro PubMed de la parution | le serveur (pas l'appareil : PubMed ne voit pas son adresse) | PubMed (NCBI, États-Unis) | à chaque lecture d'une parution |
 | Le résumé public de la parution | PubMed | le serveur, puis le fournisseur et l'appareil | idem |
 | Fournisseur, modèle choisi, 4 derniers caractères de la clé | le serveur | l'appareil | à l'ouverture de « Veille et IA » |

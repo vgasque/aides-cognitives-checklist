@@ -3187,7 +3187,7 @@ create policy att_link_dead on storage.objects as restrictive for all to authent
   using (not (select public.link_dead())) with check (not (select public.link_dead()));
 
 -- ============================================================================================
--- ---------- 11. L'IA BRANCHÉE (v5.173, A865) -------------------------------------------------
+-- ---------- 11. L'IA BRANCHÉE (v5.178, A871) -------------------------------------------------
 -- ============================================================================================
 -- Chaque compte branche l'IA DE SON CHOIX, avec SA clé (Claude, Mistral, Gemini, ChatGPT). L'app ne parle
 -- jamais à un fournisseur : elle appelle la fonction `ia` (supabase/functions/ia), qui seule détient la
@@ -3198,7 +3198,7 @@ create policy att_link_dead on storage.objects as restrictive for all to authent
 --   · `ai_usage` — le compte des envois du jour, par compte (une borne d'abus, pas une comptabilité) ;
 --   · cinq fonctions pour le compte connecté : `ia_me` (ce qui est branché — JAMAIS la clé, même
 --     chiffrée), `ia_use` (choisir fournisseur et modèle), `ia_forget` (retirer une clé), `ia_take`
---     (prendre un envoi) et `ia_tick` (prendre une vérification de clé, A868) : la fonction `ia` appelle ces
+--     (prendre un envoi) et `ia_tick` (prendre une vérification de clé, A874) : la fonction `ia` appelle ces
 --     deux dernières AVEC LE JETON DE L'APPELANT, ce sont elles qui disent qui il est et s'il en a le droit.
 -- LES DEUX TABLES N'ONT NI POLITIQUE NI GRANT CLIENT : aucun appareil ne les lit, par aucun chemin REST.
 -- La clé chiffrée n'est lue que par la clé de service, dans la fonction.
@@ -3227,16 +3227,16 @@ create table if not exists public.ai_usage (
 );
 alter table public.ai_usage enable row level security;
 revoke all on public.ai_usage from public, anon, authenticated;
--- A868 : `k` compte les VÉRIFICATIONS de clé et les lectures de la liste des modèles (`ia_tick`). Sans lui, la
+-- A874 : `k` compte les VÉRIFICATIONS de clé et les lectures de la liste des modèles (`ia_tick`). Sans lui, la
 -- fonction `ia` servait à qui voulait d'oracle « cette clé vaut-elle ? », sans borne, depuis l'adresse du projet.
 alter table public.ai_usage add column if not exists k int not null default 0 check (k >= 0);
 
 -- Le plafond d'envois par compte et par jour (jour UTC). Une constante : le réglage par l'établissement
--- viendra avec ses règles (cible A844, lot 7).
+-- viendra avec ses règles (cible A850, lot 7).
 create or replace function public.ia_max()
 returns int language sql immutable set search_path = public, pg_temp as $$ select 60 $$;
 
--- A868 — UNE SEULE ÉCRITURE À LA FOIS SUR LES CLÉS D'UN COMPTE. `ia_use` et `ia_key_put_srv` éteignent une ligne puis
+-- A874 — UNE SEULE ÉCRITURE À LA FOIS SUR LES CLÉS D'UN COMPTE. `ia_use` et `ia_key_put_srv` éteignent une ligne puis
 -- en allument une autre : deux appels simultanés pour deux fournisseurs butaient sur l'index « une seule sert » (une
 -- erreur brute, après que le fournisseur avait déjà validé la clé). Verrou consultatif, tenu jusqu'à la fin de la
 -- transaction, propre au compte.
@@ -3292,7 +3292,7 @@ grant execute on function public.ia_forget(text) to authenticated;
 -- PRENDRE UN ENVOI. Appelée par la fonction `ia` avec le jeton de l'appelant : dit QUI il est (la fonction
 -- ne lit aucune identité dans le corps de la requête), vérifie qu'il en a le droit, compte l'envoi et rend
 -- le fournisseur et le modèle qui servent. Un compte qui l'appellerait lui-même n'userait que son plafond.
--- A868 — L'APPAREIL DIT CE QU'IL A AFFICHÉ (`p_provider`, `p_model`). L'écran « Demander à Claude — part chez
+-- A874 — L'APPAREIL DIT CE QU'IL A AFFICHÉ (`p_provider`, `p_model`). L'écran « Demander à Claude — part chez
 -- Anthropic » se lit d'un réglage gardé sur l'appareil ; un AUTRE appareil a pu brancher Mistral entre-temps, et le
 -- texte partait alors chez un fournisseur que l'écran ne nommait pas. Si ce qui sert n'est plus ce que l'appareil a
 -- affiché : `change`, rien n'est compté, rien ne part — l'app relit son réglage et le redit avant tout nouvel envoi.
@@ -3318,7 +3318,7 @@ begin
 end; $$;
 grant execute on function public.ia_take(text, text) to authenticated;
 
--- A868 — VÉRIFIER UNE CLÉ, LIRE UNE LISTE DE MODÈLES : compté aussi (30 par compte et par jour, à part des envois).
+-- A874 — VÉRIFIER UNE CLÉ, LIRE UNE LISTE DE MODÈLES : compté aussi (30 par compte et par jour, à part des envois).
 -- Appelée par la fonction `ia`, avec le jeton de l'appelant, AVANT tout appel à un fournisseur.
 create or replace function public.ia_tick()
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
@@ -3472,7 +3472,7 @@ revoke execute on function public.temp_guard_row()              from public, ano
 revoke execute on function public.session_is_poste()            from public, anon, authenticated;
 revoke execute on function public.admin_reads()                 from public, anon, authenticated;
 revoke execute on function public.forbid_passwords()            from public, anon, authenticated;   -- A648 : fonction de déclencheur
--- A865, A868 : aides internes de l'IA branchée — `ia_max` et `ia_lock` (appelées par les fonctions definer) et l'écriture d'une clé.
+-- A871, A874 : aides internes de l'IA branchée — `ia_max` et `ia_lock` (appelées par les fonctions definer) et l'écriture d'une clé.
 revoke execute on function public.ia_max()                      from public, anon, authenticated;
 revoke execute on function public.ia_lock(uuid)                 from public, anon, authenticated;
 revoke execute on function public.ia_key_put_srv(uuid,text,text,text,text) from public, anon, authenticated;

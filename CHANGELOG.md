@@ -1,13 +1,13 @@
 # Journal des modifications
 
-## [5.173.2] — 2026-11-30
+## [5.178.2] — 2026-11-30
 Fenêtre « Demander à une IA » : deux défauts de mise en page, vus sur capture à 360 px et 130 % de taille de texte.
 - Le guillemet ouvrant ne reste plus seul en fin de ligne devant le nom de l'élément (A621).
 - La roue d'attente reste ronde quand le message passe sur deux lignes.
 
-## [5.173.1] — 2026-11-30
-L'IA branchée, après une relecture de sécurité indépendante (A868). Aucun défaut grave ; un défaut de transparence
-corrigé. **Serveur à rejouer et fonction `ia` à redéployer** (un serveur resté en 5.173.0 refuserait les demandes).
+## [5.178.1] — 2026-11-30
+L'IA branchée, après une relecture de sécurité indépendante (A874). Aucun défaut grave ; un défaut de transparence
+corrigé. **Serveur à rejouer et fonction `ia` à redéployer** (un serveur resté en 5.178.0 refuserait les demandes).
 - Rien ne part chez un fournisseur que l'écran ne nomme pas : si un autre de vos appareils a changé d'IA, la demande
   est refusée avant tout envoi, la fenêtre se redessine avec le bon nom, et vous choisissez de réessayer.
 - La fenêtre d'envoi dit tout ce qui part : la consigne, le texte, et selon l'usage la question et la réponse, le
@@ -19,8 +19,8 @@ corrigé. **Serveur à rejouer et fonction `ia` à redéployer** (un serveur res
 - Laissé ouvert, à régler avec une vraie clé : la longueur de réponse demandée à Mistral, Gemini et ChatGPT, et le
   filtre de leurs listes de modèles.
 
-## [5.173.0] — 2026-11-30
-L'IA branchée : chaque compte peut brancher son IA, avec sa clé (A865-A867). **Serveur à rejouer, et une fonction à
+## [5.178.0] — 2026-11-30
+L'IA branchée : chaque compte peut brancher son IA, avec sa clé (A871-A873). **Serveur à rejouer, et une fonction à
 déployer** : `supabase/schema.sql`, `supabase functions deploy ia --no-verify-jwt`, puis le secret `IA_KEY_SECRET`
 (`docs/deploiement-et-conformite.md` § 1.2). Tant que ce n'est pas fait, l'app le dit et le copier-coller reste.
 - Moi › Veille et IA › « Brancher votre IA » : Claude, Mistral, Gemini ou ChatGPT. La clé est vérifiée auprès du
@@ -35,13 +35,13 @@ déployer** : `supabase/schema.sql`, `supabase functions deploy ia --no-verify-j
 - Registre mis à jour : ce qui sort de l'appareil (§ 3.7), et le § 2 (« Le cas de l'IA branchée »), à faire relire.
 - Non vérifié : la réponse réelle d'un fournisseur (aucune clé à l'essai), Safari sur iPhone.
 
-## [5.172.1] — 2026-11-30
-Veille : « Mettre en avant » redevient un bouton (A864).
+## [5.177.1] — 2026-11-30
+Veille : « Mettre en avant » redevient un bouton (A870).
 - Un bouton rond à drapeau, en tête de chaque parution, à la place du lien en mots. La flèche « ↑ » ne revient pas.
 - La rangée retrouve ses trois gestes : « Lu », « À confronter », « Écarter ».
 
-## [5.172.0] — 2026-11-30
-Veille, « Veille et IA », Apprendre et la lecture par une IA reprises au dessin des maquettes (A857-A863). Aucune mise
+## [5.177.0] — 2026-11-30
+Veille, « Veille et IA », Apprendre et la lecture par une IA reprises au dessin des maquettes (A863-A869). Aucune mise
 à jour du serveur.
 - **« ＋ Ajouter » une revue ou une société**, dans « Réglages de veille » : vous donnez un nom et la revue, PubMed
   répond avec son abréviation et son nombre d'articles. Sans revue, une adresse : elle est suivie par lien.
@@ -57,8 +57,8 @@ Veille, « Veille et IA », Apprendre et la lecture par une IA reprises au dessi
 - **Lecture d'une parution** : où est le passage dans votre aide, le grade que l'IA dit avoir lu, et trois issues —
   Écarter, Lu, À confronter.
 
-## [5.171.0] — 2026-11-29
-Veille, Apprendre et IA rapprochées de leurs maquettes ; douze défauts corrigés après relecture (A850-A856). Aucune
+## [5.176.0] — 2026-11-29
+Veille, Apprendre et IA rapprochées de leurs maquettes ; douze défauts corrigés après relecture (A856-A862). Aucune
 mise à jour du serveur.
 - **Veille.** La porte dit ce qui attend (« 12 à lire, dont 2 recommandations »). « Réglages » est en tête de la
   page. « En avant » dit son compte. Un filtre par élément. « Tout marquer lu » sous un groupe. « Lues » et
@@ -74,8 +74,8 @@ mise à jour du serveur.
   de l'écran. Une note de l'IA qui porte un chiffre n'est jamais affichée. La saisie en cours survit à une synchro.
   « Hb 9 g/dL » ne fait plus refuser un cas. La page « Apprendre » s'ouvre vite, même avec 300 protocoles.
 
-## [5.170.0] — 2026-11-29
-Un cas clinique sur l'élément de la semaine, écrit par l'IA de votre choix (A849). Aucune mise à jour du serveur.
+## [5.175.0] — 2026-11-29
+Un cas clinique sur l'élément de la semaine, écrit par l'IA de votre choix (A855). Aucune mise à jour du serveur.
 - **Dans « Apprendre », quand l'aide par une IA est activée** : la carte « Un cas clinique sur cet élément » et
   trois lieux — Urgences, Régulation, SMUR. Vous copiez la demande, vous collez le cas.
 - **Le cas est fictif et le dit** (« Cas fictif écrit par une IA »). Il est écrit d'après le texte de votre aide ou
@@ -86,8 +86,8 @@ Un cas clinique sur l'élément de la semaine, écrit par l'IA de votre choix (A
   « Faire relire par une IA » en désigne des extraits, vous vous jugez vous-même. L'IA n'écrit pas de débriefing.
 - La consigne du cas se modifie dans « Aide par une IA » (vos propres gabarits par lieu) ; ses règles non.
 
-## [5.169.0] — 2026-11-29
-L'aide par une IA, par copier-coller (A848). Éteinte au départ. Aucune mise à jour du serveur.
+## [5.174.0] — 2026-11-29
+L'aide par une IA, par copier-coller (A854). Éteinte au départ. Aucune mise à jour du serveur.
 - **L'application n'appelle aucune IA.** Elle rédige une demande, que vous copiez dans l'IA de votre choix (Claude,
   Mistral, Gemini, ChatGPT ou une autre) ; vous collez sa réponse, et l'application la contrôle avant de l'afficher.
 - **« Faire relire par une IA »** dans « Apprendre », après une question ouverte : ce que vous avez dit, ce que le
@@ -101,8 +101,8 @@ L'aide par une IA, par copier-coller (A848). Éteinte au départ. Aucune mise à
 - Rien n'est proposé pendant une session. Vous copiez vous-même le texte de votre aide vers l'IA : n'y ajoutez
   jamais de donnée de patient (registre § 3.6).
 
-## [5.168.0] — 2026-11-29
-Apprendre : réviser une aide ou un protocole, sans IA et hors ligne (A847). Aucune mise à jour du serveur.
+## [5.173.0] — 2026-11-29
+Apprendre : réviser une aide ou un protocole, sans IA et hors ligne (A853). Aucune mise à jour du serveur.
 - **Une page « Apprendre »** (porte dans l'onglet Moi, rangée de la colonne au bureau) liste ce qui se révise, avec
   en tête l'élément de la semaine — le même pour toute l'équipe.
 - **Trois formes d'exercice, tirées de votre texte** : le texte à trous (une dose, un débit, un délai à retrouver),
@@ -114,8 +114,8 @@ Apprendre : réviser une aide ou un protocole, sans IA et hors ligne (A847). Auc
 - Les résultats restent sur l'appareil ; rien n'est envoyé, ni au serveur ni à l'équipe. La révision ne démarre ni
   pendant une session, ni sur un poste partagé.
 
-## [5.167.0] — 2026-11-29
-La veille : ce qui est paru depuis la validation de vos aides et protocoles (A846). Aucune mise à jour du serveur.
+## [5.172.0] — 2026-11-29
+La veille : ce qui est paru depuis la validation de vos aides et protocoles (A852). Aucune mise à jour du serveur.
 - **Une page « Veille »** (porte dans « À faire » et dans l'onglet Moi, rangée de la colonne au bureau) liste les
   parutions de PubMed depuis la date de validation de chaque élément, rangées par importance : recommandations,
   méta-analyses et revues, essais, autres études. Les cas cliniques et les lettres sont écartés d'office.
@@ -134,8 +134,8 @@ La veille : ce qui est paru depuis la validation de vos aides et protocoles (A84
 - À essayer sur appareil : PubMed n'a pas pu être joint depuis l'environnement de développement. S'il refuse l'appel
   du navigateur, l'écran affiche « PubMed n'a pas répondu ».
 
-## [5.166.0] — 2026-11-29
-« À faire » se range par urgence (A845), et la cible « veille, IA, apprendre » est écrite (A844). Aucune mise à jour du serveur.
+## [5.171.0] — 2026-11-29
+« À faire » se range par urgence (A851), et la cible « veille, IA, apprendre » est écrite (A850). Aucune mise à jour du serveur.
 - **Ce qui a dépassé sa date passe en tête** : les tâches en retard et les validations échues sont réunies dans
   « △ En retard ou échu », au lieu d'être cachées dans leur priorité ou tout en bas de la page.
 - **Toucher une tâche ouvre son aide ou son protocole.** Un crayon, à droite, modifie la tâche.
@@ -143,7 +143,7 @@ La veille : ce qui est paru depuis la validation de vos aides et protocoles (A84
 - **« Plus tard » et « Fait » sont repliés**, avec « Afficher » à droite de leur titre.
 - **Le compte de « À faire »** (onglet Moi et colonne de gauche) inclut les validations échues.
 - Rien d'autre ne change pour l'instant : la veille, l'IA et « Apprendre » arriveront par lots (plan dans
-  `docs/decisions/lot-v5-166.md`).
+  `docs/decisions/lot-v5-171.md`).
 
 ## [5.165.0] — 2026-11-27
 Écrire un protocole sans que le bloc saute (A841-A843). Aucune mise à jour du serveur.

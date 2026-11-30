@@ -1,4 +1,4 @@
-// ia/outils.ts — le coffre des clés et le résumé d'une parution (A865). Deux outils sans état, exportés
+// ia/outils.ts — le coffre des clés et le résumé d'une parution (A871). Deux outils sans état, exportés
 // pour que la fonction `ia` les compose — et pour qu'on puisse les éprouver seuls.
 const MAX_ABS = 12_000;
 
@@ -27,7 +27,7 @@ export async function ouvrir(k: CryptoKey, uid: string, provider: string, s: str
 }
 
 // ----- le résumé d'une parution, sur PubMed (l'hôte est écrit ici ; seul le numéro vient de l'appelant, des chiffres) -----
-// A868 : un exposant garde sa marque (« 10<sup>9</sup>/L » se lisait « 109/L » : un autre nombre) ; un indice se
+// A874 : un exposant garde sa marque (« 10<sup>9</sup>/L » se lisait « 109/L » : un autre nombre) ; un indice se
 // colle, comme on l'écrit sans mise en forme (CO2). Un code de caractère hors plage vaut une espace, jamais une erreur.
 const car = (n: number) => (n > 0 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff)) ? String.fromCodePoint(n) : ' ';
 const texte = (s: string) => s.replace(/<sup\b[^>]{0,200}>/gi, '^').replace(/<[^>]{0,200}>/g, '')
