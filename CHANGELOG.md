@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [5.179.0] — 2026-11-30
+La veille et les réglages d'IA suivent votre compte ; la relecture par l'IA en un geste (A875-A876). **Serveur à
+rejouer** (`supabase/schema.sql`) pour la synchronisation ; sans cela rien ne casse, tout reste sur l'appareil.
+- Avec un compte : vos réglages de veille, ce que vous avez lu, mis de côté, écarté ou mis en avant, et vos réglages
+  d'IA (usages, consignes) se retrouvent sur vos autres appareils. Un « Lu » fait sur un appareil n'est jamais perdu
+  par l'autre.
+- Vos résultats de révision restent sur l'appareil. Sans compte, tout reste sur l'appareil, comme avant. Sur un
+  appareil connecté temporairement, rien de tout cela n'est lu ni écrit.
+- Apprendre, mode « Revue par l'IA » : le bouton principal d'une question ouverte est « Faire relire par l'IA ». La
+  relecture part aussitôt et s'affiche avant le texte ; « Voir le texte » reste en second.
+- Registre mis à jour (§ 3.8 : ce qui sort de l'appareil).
+- Non vérifié : Safari sur iPhone.
+
 ## [5.178.3] — 2026-11-30
 Fusion de la branche principale, et renumérotation. Aucun changement de fonction.
 - La branche principale avait publié entre-temps les versions 5.166.0 à 5.170.0 (éditeur : images, tableaux, liens vers
@@ -227,18 +240,3 @@ Le Plan s'affiche correctement (A840). Aucune mise à jour du serveur.
   bas à gauche de la fenêtre.
 - **Au téléphone, l'arbre du Plan est lisible** : le trait qui relie les sections passe à gauche, il ne coupe plus « H2 »
   ni le début des sous-titres.
-
-## [5.164.0] — 2026-11-27
-Modifier un protocole : une tête qui ne saute plus, et la sélection à la souris rendue (A837-A839). Aucune mise à jour du
-serveur.
-- **La tête du contenu rédigé ne fait plus sauter la page.** Ouvrir un bloc remplace la tête (« Contenu rédigé ·
-  facultatif », le Plan, le mode) par les outils, à la même place ; le refermer la rend. Avant, la barre d'outils
-  apparaissait au-dessus du document, qui remontait de 46 px à chaque fermeture.
-- **Une seule taille de texte dans cette tête** (plus de capitales, de 12 et de 13,5 mêlés), alignée sur le texte au
-  bureau, sur une ligne au téléphone. La ligne « Touchez un passage pour le modifier » est retirée.
-- **Le Plan reste à portée quand un bloc est ouvert** : l'en-tête de la page l'affiche, même en haut de page.
-- **Au bureau, la poignée ⠿ paraît dès que la souris est dans la marge**, à hauteur du bloc (il fallait passer sur le
-  texte).
-- **Sélectionner plusieurs blocs à la souris** : le cadre part aussi de l'espace vide à droite d'une ligne (comme dans
-  Notion), en plus de la marge droite. Un simple clic au même endroit ouvre toujours le bloc.
-- Témoins : `audit-doctrine` « A837-A839 » ; A552, A634, A805 et A816 mis à jour.

@@ -942,6 +942,25 @@ rappellent de n'y mettre aucune donnée de patient, mais l'application ne peut p
 **Ce qui ne part jamais.** Une session, un compte-rendu, un repère, une note de suivi, l'adresse e-mail, le nom de
 l'établissement, une image ou un document joint.
 
+### 3.8 Veille et réglages d'IA synchronisés (v5.179) — ce qui sort de l'appareil
+
+Seulement avec un compte, et jamais depuis un appareil connecté temporairement. Sans compte, rien de ce qui suit ne
+quitte l'appareil.
+
+| Ce qui part | Vers | Contenu |
+|---|---|---|
+| Les réglages de veille | le serveur de l'application (`user_state`, clé `veille`) | le périmètre, les sociétés et revues suivies (dont celles ajoutées : nom, abréviation, adresse), la pause, et pour chaque aide ou protocole suivi son identifiant et ses termes de recherche |
+| Les lectures | idem | pour chaque parution vue : son numéro PubMed, son état (lue, à confronter, écartée, remise à lire, mise en avant) et deux dates |
+| Les réglages d'IA | idem (clé `ia`) | les usages allumés, l'interrupteur « Révision », et les **consignes personnelles** (un texte libre de l'utilisateur, 2 000 caractères au plus par usage) |
+
+**Qui les lit.** Le compte lui-même, sur ses appareils. Aucune fonction de l'application ne les montre à un autre
+compte, à une bibliothèque ou à un administrateur de l'instance ; un appareil temporaire ne les lit ni ne les écrit.
+**Durée.** Tant que le compte existe ; sa suppression les efface. **Ce qui ne part pas** : les **résultats de
+révision** (ils restent sur l'appareil, par règle — § 2, « Le cas de la révision »), les parutions trouvées et les
+recherches gardées, la clé d'IA (§ 3.7), le texte des aides (sinon par la synchronisation ordinaire, § 3).
+**Ce que cela dit d'une personne** : ce qu'elle a lu de la littérature de son métier, et quand. C'est une donnée
+personnelle de l'utilisateur, tenue pour lui seul ; elle n'est ni agrégée ni comparée.
+
 ## 4. Modèle — conditions d'utilisation
 
 > Modèle court à adapter et faire valider (référent qualité / juridique).

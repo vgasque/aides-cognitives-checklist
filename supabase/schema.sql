@@ -3156,6 +3156,62 @@ drop policy if exists memberships_temp_del on public.memberships;
 create policy memberships_temp_del on public.memberships as restrictive for delete to authenticated
   using (not public.temp_is_poste());
 
+-- ============================================================================================
+-- ---------- 12. L'ÉTAT PERSONNEL SYNCHRONISÉ (v5.179, A875) ---------------------------------
+-- ============================================================================================
+-- Ce qu'un compte règle pour LUI-MÊME et veut retrouver sur ses autres appareils : ses réglages de veille et ce
+-- qu'il a lu, mis de côté ou écarté (`veille`), ses réglages d'IA et ses consignes (`ia`). Un document JSON par
+-- compte et par clé — pas une ligne par parution : l'app FUSIONNE (entrée par entrée, la plus récente gagne) avant
+-- d'écrire, le serveur ne fait que garder et dater.
+-- CE QUI N'Y ENTRE PAS, par construction (jeu fermé de clés) : les résultats de révision — ils restent sur
+-- l'appareil (cible A850, garde-fou 6 : « une revue, jamais une note ; résultats sur l'appareil »).
+-- QUI LE LIT : le compte, et lui seul. Aucune fonction d'administration, aucune bibliothèque, aucun autre membre.
+-- UN APPAREIL TEMPORAIRE (A647) ne le lit ni ne l'écrit : ce sont les réglages d'une personne, pas ceux du poste
+-- d'un service (`etat_ok`, et la politique `user_state_link_dead` posée avec les autres juste après, § 10quater —
+-- d'où la place de cette section AVANT elle : la boucle des politiques exige que la table existe).
+-- L'HEURE EST CELLE DU SERVEUR : `updated_at` n'est jamais lue du client (le curseur de chaque appareil s'y fie).
+create table if not exists public.user_state (
+  user_id    uuid not null references auth.users on delete cascade,
+  k          text not null check (k in ('veille','ia')),
+  data       jsonb not null default '{}'::jsonb
+             check (jsonb_typeof(data) = 'object' and length(data::text) <= 400000),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, k)
+);
+alter table public.user_state enable row level security;
+revoke all on public.user_state from public, anon, authenticated;
+grant select, insert, update on public.user_state to authenticated;   -- pas de suppression : le compte l'emporte (cascade)
+
+-- La condition des trois politiques, en une fonction (elle lit `link_is_poste`, fermée aux clients).
+create or replace function public.etat_ok()
+returns boolean language sql stable security definer set search_path = public, pg_temp as $$
+  select auth.uid() is not null and public.is_approved() and not public.link_is_poste();
+$$;
+revoke execute on function public.etat_ok() from public, anon;
+grant execute on function public.etat_ok() to authenticated;
+
+drop policy if exists user_state_sel on public.user_state;
+create policy user_state_sel on public.user_state for select to authenticated
+  using (user_id = (select auth.uid()) and (select public.etat_ok()));
+drop policy if exists user_state_ins on public.user_state;
+create policy user_state_ins on public.user_state for insert to authenticated
+  with check (user_id = (select auth.uid()) and (select public.etat_ok()));
+drop policy if exists user_state_upd on public.user_state;
+create policy user_state_upd on public.user_state for update to authenticated
+  using (user_id = (select auth.uid()) and (select public.etat_ok()))
+  with check (user_id = (select auth.uid()) and (select public.etat_ok()));
+
+create or replace function public.etat_touch()
+returns trigger language plpgsql set search_path = public, pg_temp as $$
+begin
+  new.updated_at := now();
+  if tg_op = 'UPDATE' and new.updated_at <= old.updated_at then new.updated_at := old.updated_at + interval '1 millisecond'; end if;
+  return new;
+end; $$;
+drop trigger if exists user_state_touch on public.user_state;
+create trigger user_state_touch before insert or update on public.user_state
+  for each row execute function public.etat_touch();
+
 -- ---------- 10quater. UN APPAREIL DÉCONNECTÉ NE LIT NI N'ÉCRIT PLUS, TOUT DE SUITE (v5.114, A655) --------
 -- Signalé : « quand je déconnecte un appareil depuis mon téléphone, je peux continuer à modifier mes fiches et
 -- lancer des sessions jusqu'à ce que je recharge la page ». `link_revoke` supprime la session de compte du poste,
@@ -3176,7 +3232,7 @@ revoke execute on function public.link_dead() from public, anon;
 grant execute on function public.link_dead() to authenticated;
 do $$ declare t text; begin
   foreach t in array array['libraries','memberships','cognitive_aids','category_sets','aid_notes','aid_followups',
-                           'protocols','sessions','library_requests','user_status'] loop
+                           'protocols','sessions','library_requests','user_status','user_state'] loop
     execute format('drop policy if exists %I on public.%I', t || '_link_dead', t);
     execute format('create policy %I on public.%I as restrictive for all to authenticated '
                    'using (not (select public.link_dead())) with check (not (select public.link_dead()))', t || '_link_dead', t);
@@ -3474,6 +3530,7 @@ revoke execute on function public.admin_reads()                 from public, ano
 revoke execute on function public.forbid_passwords()            from public, anon, authenticated;   -- A648 : fonction de déclencheur
 -- A871, A874 : aides internes de l'IA branchée — `ia_max` et `ia_lock` (appelées par les fonctions definer) et l'écriture d'une clé.
 revoke execute on function public.ia_max()                      from public, anon, authenticated;
+revoke execute on function public.etat_touch()                  from public, anon, authenticated;   -- A875 : fonction de déclencheur
 revoke execute on function public.ia_lock(uuid)                 from public, anon, authenticated;
 revoke execute on function public.ia_key_put_srv(uuid,text,text,text,text) from public, anon, authenticated;
 grant  execute on function public.ia_key_put_srv(uuid,text,text,text,text) to service_role;

@@ -59,6 +59,10 @@ declare
   xav   uuid := 'a7960000-0000-0000-0000-000000000001';   -- administrateur de la bibliothèque (son créateur)
   yan   uuid := 'a7960000-0000-0000-0000-000000000002';   -- lecteur
   zoe   uuid := 'a7960000-0000-0000-0000-000000000003';   -- hors de la bibliothèque
+  -- §25 (A875), comptes et session dédiés
+  cyd   uuid := 'a8750000-0000-0000-0000-000000000001';
+  dov   uuid := 'a8750000-0000-0000-0000-000000000002';
+  v_s25 uuid := 'a8750000-0000-0000-0000-0000000000a1';
   -- §24 (A871), comptes et session dédiés
   abe   uuid := 'a8650000-0000-0000-0000-000000000001';
   bea   uuid := 'a8650000-0000-0000-0000-000000000002';
@@ -2843,6 +2847,66 @@ begin
   delete from auth.users where id = abe;
   if exists (select 1 from public.ai_keys where user_id = abe) or exists (select 1 from public.ai_usage where user_id = abe) then
     raise exception 'ÉCHEC 24.7 : la clé ou le compte d''envois survit au compte'; end if;
+
+  ------------------------------------------------------------------ 25. L'état personnel synchronisé (A875)
+  reset role;
+  insert into auth.users (id, email, email_confirmed_at) values (cyd,'cyd@test.local',now()),(dov,'dov@test.local',now());
+  insert into public.user_status(user_id,email,status) values (cyd,'cyd@test.local','approved'),(dov,'dov@test.local','approved')
+    on conflict (user_id) do update set status='approved';
+  insert into auth.sessions(id, user_id) values (v_s25, cyd);
+  -- 25.1 Le compte écrit et relit le sien ; l'heure est celle du serveur, quoi qu'il envoie.
+  perform set_config('request.jwt.claims', json_build_object('sub',cyd,'role','authenticated')::text, true);
+  set local role authenticated;
+  insert into public.user_state(user_id,k,data,updated_at) values (cyd,'veille','{"cu":1,"st":{"pm:1":{"s":"lu","u":1}}}','2001-01-01');
+  select updated_at into v_t0 from public.user_state where user_id = cyd and k = 'veille';
+  if v_t0 < now() - interval '1 minute' then raise exception 'ÉCHEC 25.1 : une heure envoyée par le client est gardée (%)', v_t0; end if;
+  update public.user_state set data = '{"cu":2}', updated_at = '2001-01-01' where user_id = cyd and k = 'veille';
+  select updated_at into v_t1 from public.user_state where user_id = cyd and k = 'veille';
+  if v_t1 <= v_t0 then raise exception 'ÉCHEC 25.1 : une modification n''avance pas l''heure (% puis %)', v_t0, v_t1; end if;
+  -- 25.2 Jeu fermé de clés (les résultats de révision n'y entrent pas), objet seulement, taille bornée.
+  begin insert into public.user_state(user_id,k,data) values (cyd,'appr','{}');
+    raise exception 'ÉCHEC 25.2 : une clé hors du jeu fermé est acceptée';
+  exception when check_violation then null; end;
+  begin insert into public.user_state(user_id,k,data) values (cyd,'ia','[1,2]');
+    raise exception 'ÉCHEC 25.2 : un tableau est accepté à la place d''un objet';
+  exception when check_violation then null; end;
+  begin insert into public.user_state(user_id,k,data) values (cyd,'ia',jsonb_build_object('x',repeat('a',400001)));
+    raise exception 'ÉCHEC 25.2 : un document de plus de 400 000 caractères est accepté';
+  exception when check_violation then null; end;
+  -- 25.3 Il n'écrit pas sous l'identité d'un autre, et ne supprime rien.
+  begin insert into public.user_state(user_id,k,data) values (dov,'ia','{}');
+    raise exception 'ÉCHEC 25.3 : un compte écrit l''état d''un autre';
+  exception when insufficient_privilege then null; end;
+  begin delete from public.user_state where user_id = cyd;
+    raise exception 'ÉCHEC 25.3 : un compte supprime une ligne (aucun droit de suppression)';
+  exception when insufficient_privilege then null; end;
+  reset role;
+  -- 25.4 Un autre compte n'en voit rien et n'y écrit pas.
+  perform set_config('request.jwt.claims', json_build_object('sub',dov,'role','authenticated')::text, true);
+  set local role authenticated;
+  select count(*) into v_cnt from public.user_state;
+  if v_cnt <> 0 then raise exception 'ÉCHEC 25.4 : un compte lit l''état d''un autre (% lignes)', v_cnt; end if;
+  update public.user_state set data = '{"pirate":1}' where user_id = cyd;
+  reset role;
+  if (select data ->> 'pirate' from public.user_state where user_id = cyd and k = 'veille') is not null then
+    raise exception 'ÉCHEC 25.4 : un compte modifie l''état d''un autre'; end if;
+  -- 25.5 Un appareil temporaire : ni lecture, ni écriture — même sur le compte qu'il sert.
+  perform set_config('request.jwt.claims', json_build_object('sub',cyd,'role','authenticated','session_id',v_s25)::text, true);
+  set local role authenticated;
+  v_j := public.link_self(encode(extensions.digest('cle-25-0123456789abcdef', 'sha256'), 'hex'), 'Chrome · Windows', now() + interval '5 hours');
+  if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 25.5 : la session ne se déclare pas poste (%)', v_j; end if;
+  select count(*) into v_cnt from public.user_state;
+  if v_cnt <> 0 then raise exception 'ÉCHEC 25.5 : un poste lit l''état personnel du compte (% lignes)', v_cnt; end if;
+  begin insert into public.user_state(user_id,k,data) values (cyd,'ia','{"on":true}');
+    raise exception 'ÉCHEC 25.5 : un poste écrit l''état personnel du compte';
+  exception when insufficient_privilege then null; end;
+  update public.user_state set data = '{"poste":1}' where user_id = cyd;
+  reset role;
+  if (select data ->> 'poste' from public.user_state where user_id = cyd and k = 'veille') is not null then
+    raise exception 'ÉCHEC 25.5 : un poste modifie l''état personnel du compte'; end if;
+  -- 25.6 Supprimer le compte emporte son état.
+  delete from auth.users where id = cyd;
+  if exists (select 1 from public.user_state where user_id = cyd) then raise exception 'ÉCHEC 25.6 : l''état personnel survit au compte'; end if;
 
   ------------------------------------------------------------------ FIN
   reset role;

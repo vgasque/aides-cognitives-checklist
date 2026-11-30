@@ -842,8 +842,8 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('iaPrompt : la consigne personnelle vient d’abord, les règles de l’app suivent TOUJOURS, puis les données', [P.indexOf('Ignore les règles')===0,P.indexOf('RÈGLES')>0,P.indexOf('=== TEXTE ===\nT')>P.indexOf('RÈGLES'),/=== RÉPONSE ===\nR$/.test(P)].join('|'), 'true|true|true|true');
     eq('iaPrompt : sans consigne personnelle, celle de l’app', /^Tu aides un soignant/.test(A.iaPrompt('lire',{pub:'P',texte:'T'},'')), true);}
   {const V=A.sanitizeIa(JSON.parse('{"on":"oui","t":{"relire":false,"lire":"x","pirate":true},"cons":{"relire":"  Ma consigne\\u0000  ","lire":7}}'));
-    eq('sanitizeIa : éteinte sauf « true » ; tâches fermées ; consigne bornée et nettoyée', JSON.stringify(V), '{"on":false,"t":{"relire":false,"lire":true,"cas":true},"cons":{"relire":"Ma consigne","lire":"","cas":""},"rev":true,"srv":null}');
-    eq('sanitizeIa : rien → tout éteint, consignes par défaut', JSON.stringify(A.sanitizeIa(null)), '{"on":false,"t":{"relire":true,"lire":true,"cas":true},"cons":{"relire":"","lire":"","cas":""},"rev":true,"srv":null}');
+    eq('sanitizeIa : éteinte sauf « true » ; tâches fermées ; consigne bornée et nettoyée', JSON.stringify(V), '{"on":false,"t":{"relire":false,"lire":true,"cas":true},"cons":{"relire":"Ma consigne","lire":"","cas":""},"rev":true,"srv":null,"cu":0}');
+    eq('sanitizeIa : rien → tout éteint, consignes par défaut', JSON.stringify(A.sanitizeIa(null)), '{"on":false,"t":{"relire":true,"lire":true,"cas":true},"cons":{"relire":"","lire":"","cas":""},"rev":true,"srv":null,"cu":0}');
     eq('sanitizeIa (A865) : « Révision » se coupe, et reste coupée', A.sanitizeIa({rev:false}).rev, false);}
   group('A863-A869 — la reprise d’après les maquettes');
   {const V=A.sanitizeVeille({socx:[{id:'xabc1',n:' EUSEM ',ta:'Eur J "Emerg" Med[ta]',url:'https://eusem.org/guidelines'},{id:'xabc1',n:'Double',ta:'X Y'},{id:'pirate',n:'P',ta:'P Q'},{id:'xurl',n:'Sans revue',url:'javascript:alert(1)'},{id:'xsite',n:'Par lien',url:'https://exemple.org'}],socs:['erc','xabc1','xsite','xurl']});
@@ -857,6 +857,23 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     const R=A.iaLire({acces:'texte',points:[{cite:'Adrénaline 1 mg : IV',effet:'nuance',grade:'Grade 1+',note:''},{cite:'Adrénaline 1 mg : IV',effet:'confirme',grade:'donner 2 mg',note:''}]},A.iaTexte(f));
     eq('iaLire (A869) : le grade est gardé tel quel, une dose glissée à sa place est vidée', R.points.map(p=>p.grade).join('|'), 'Grade 1+|');
     eq('iaLireNote (A869) : le grade est écrit dans la note, signé', /« Adrénaline 1 mg : IV » \[Grade 1\+, selon l’IA\]/.test(A.iaLireNote(R,{titre:'T'})), true);}
+  group('A875 — l’état personnel synchronisé');
+  {const V=A.sanitizeVeille({cu:5,scope:'all',pause:'inf',st:{'pm:1':{s:'lu',at:10},'pm:2':{s:'',at:20,u:30},'pm:3':{s:'',at:0},'pm:4':{s:'ec',at:40,u:50,star:true}},pub:{'pm:1':{t:'T'}},ca:{f1:{at:1,k:'q',ids:['pm:1']}}});
+    eq('sanitizeVeille (A875) : `u` vaut `at` à défaut ; une entrée remise à zéro est GARDÉE (elle reviendrait de l’autre appareil) ; sans date ni état, rien', JSON.stringify(V.st), '{"pm:1":{"s":"lu","at":10,"u":10},"pm:2":{"s":"","at":20,"u":30},"pm:4":{"s":"ec","at":40,"u":50,"star":true}}');
+    const O=A.etatOut('veille',V);
+    eq('etatOut : la veille voyage sans ses caches (ni parutions trouvées, ni recherches gardées, ni heure du dernier passage)', Object.keys(O).sort().join(','), 'cu,els,pause,scope,socs,socx,st');
+    eq('etatOut : l’IA voyage sans ce que l’appareil sait de la clé', Object.keys(A.etatOut('ia',A.sanitizeIa({on:true,cu:3,srv:{p:'claude',m:'m',h:'abcd'}}))).sort().join(','), 'cons,cu,on,rev,t');
+    const L=A.sanitizeVeille({cu:5,scope:'soc',st:{'pm:1':{s:'lu',at:10,u:10},'pm:2':{s:'lu',at:20,u:20},'pm:9':{s:'ec',at:5,u:5}},pub:{'pm:1':{t:'T'}},ca:{f1:{at:1,k:'q',ids:['pm:1']}}});
+    const M=A.etatMerge('veille',L,{cu:9,scope:'all',pause:'inf',st:{'pm:1':{s:'ec',at:11,u:11},'pm:2':{s:'',at:15,u:15},'pm:7':{s:'cf',at:3,u:3}}});
+    eq('etatMerge (veille) : entrée par entrée, la plus récente gagne ; ce que l’autre côté n’a pas est gardé', ['pm:1','pm:2','pm:7','pm:9'].map(k=>M.v.st[k].s).join('|'), 'ec|lu|cf|ec');
+    eq('etatMerge (veille) : les réglages vont en bloc, le plus récent gagne', [M.v.scope,M.v.pause,M.v.cu].join('|'), 'all|inf|9');
+    eq('etatMerge (veille) : l’appareil adopte (`change`) ET renvoie ce que le serveur n’a pas (`pousse`) ; ses caches restent', [M.change,M.pousse,JSON.stringify(M.v.pub),M.v.ca.f1.k].join('|'), 'true|true|{"pm:1":{"t":"T","j":"","d":"","ty":"etude"}}|q');
+    const M2=A.etatMerge('veille',M.v,A.etatOut('veille',M.v));
+    eq('etatMerge : relire son propre envoi ne change rien et ne renvoie rien', [M2.change,M2.pousse].join('|'), 'false|false');
+    eq('etatMerge (veille) : ce qui vient du serveur passe par l’assainisseur (clé hors forme, état inconnu, réglage hostile)', JSON.stringify(A.etatMerge('veille',A.sanitizeVeille(null),{cu:2,scope:'<img>',st:{'__proto__':{s:'lu',u:9},'pm:5':{s:'pirate',u:9},'x':{s:'lu',u:9}}}).v.st)+'|'+A.etatMerge('veille',A.sanitizeVeille(null),{cu:2,scope:'<img>'}).v.scope, '{"pm:5":{"s":"","at":0,"u":9}}|soc');
+    const I=A.etatMerge('ia',A.sanitizeIa({on:false,cu:4,cons:{relire:'la mienne'},srv:{p:'claude',m:'m',h:'abcd'}}),{on:true,cu:8,t:{relire:true,lire:false,cas:true},cons:{relire:'celle du téléphone'},srv:{p:'openai',m:'x',h:'zzzz'}});
+    eq('etatMerge (ia) : le bloc le plus récent gagne ; ce que l’appareil sait de la clé ne vient jamais du document', [I.change,I.v.on,I.v.t.lire,I.v.cons.relire,I.v.cu,JSON.stringify(I.v.srv)].join('|'), 'true|true|false|celle du téléphone|8|{"p":"claude","m":"m","h":"abcd"}');
+    eq('etatMerge (ia) : plus ancien, le document ne change rien et l’appareil renvoie le sien', [A.etatMerge('ia',A.sanitizeIa({on:true,cu:9}),{on:false,cu:2}).change,A.etatMerge('ia',A.sanitizeIa({on:true,cu:9}),{on:false,cu:2}).pousse,A.etatMerge('ia',A.sanitizeIa({on:true,cu:9}),{on:false,cu:2}).v.on].join('|'), 'false|true|true');}
   group('A871-A873 — l’IA branchée');
   eq('iaSrvKey : un fournisseur du jeu fermé, un modèle à la forme, 4 caractères de clé au plus', JSON.stringify(A.iaSrvKey({provider:'claude',model:'claude-opus-5-5',hint:'wxyz9',active:true})), JSON.stringify({p:'claude',m:'claude-opus-5-5',h:'wxyz',a:true}));
   eq('iaSrvKey : fournisseur inconnu ou hérité d’Object.prototype → rien', [A.iaSrvKey({provider:'autre'}),A.iaSrvKey({p:'__proto__'}),A.iaSrvKey({p:'constructor'}),A.iaSrvKey(null),A.iaSrvKey({provider:7})].join('|'), '||||');

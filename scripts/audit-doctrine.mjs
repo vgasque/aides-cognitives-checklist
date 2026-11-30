@@ -11799,6 +11799,91 @@ await sec('A851 · « À faire » se range par urgence : le retard et l’échu 
   await page.close();
 });
 
+await sec('A875-A876 · l’état personnel synchronisé (réglages de veille, lectures, réglages d’IA) : fusion sans perte, rien sans compte ni sur un appareil temporaire, serveur muet ; la relecture par l’IA en geste principal', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  // LE FAUX SERVEUR : la table `user_state` (une ligne par clé, heure posée par lui), et la fonction `ia` pour la relecture.
+  const cors={'access-control-allow-origin':'*'},srv={rows:{},t:0,ko:false,keys:[{provider:'claude',hint:'WXYZ',model:'claude-opus-5-5',active:true}]},vus=[];
+  const heure=()=>'2026-12-01T10:00:'+String(++srv.t).padStart(2,'0')+'.000000+00:00';
+  await page.route(/\/functions\/v1\/ia/,route=>{const b=JSON.parse(route.request().postData()||'{}');vus.push({fn:b.a,task:b.task});
+    route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify({ok:true,text:'{"acquis":[],"manques":[],"ecarts":[],"hors":[]}',n:1,max:60})});});
+  await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const q=route.request(),u=decodeURIComponent(q.url()),J=(o,s=200)=>route.fulfill({status:s,contentType:'application/json',headers:cors,body:JSON.stringify(o)});
+    if(/rpc\/ia_me/.test(u))return J({ok:true,poste:false,uid:'u1',max:60,used:0,keys:srv.keys});
+    if(/\/rest\/v1\/user_state/.test(u)){if(srv.ko)return J({message:'not found'},404);
+      if(q.method()==='GET'){const m=u.match(/updated_at=gt\.([^&]+)/),cur=m?m[1]:'';vus.push({get:cur});return J(Object.keys(srv.rows).map(k=>srv.rows[k]).filter(r=>!cur||r.updated_at>cur).sort((a,b)=>a.updated_at<b.updated_at?-1:1));}
+      const b=JSON.parse(q.postData()||'[]');vus.push({post:b.map(r=>r.k),corps:b});b.forEach(r=>{srv.rows[r.k]={k:r.k,data:r.data,updated_at:heure()};});return route.fulfill({status:201,headers:cors,body:''});}
+    J([]);});
+  await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  // Le décor : la synchro générale est tenue à l'écart (`Sync.running`), l'étape est appelée seule, comme elle l'est dans `full`.
+  await page.evaluate(async()=>{for(let i=0;i<50&&Sync.running;i++)await __acCalme(100);Sync.running=true;
+    veille.pub['pm:401']={t:'Guidelines 2025',j:'Resuscitation',d:'2025-10',ty:'reco'};veille.pub['pm:402']={t:'Essai',j:'NEJM',d:'2025-09',ty:'essai'};
+    veille.ca[fiches[0].id]={at:Date.now(),k:'x',e:'',ids:['pm:401','pm:402'],a:[],ak:''};veilleSave();});
+  // 1. Marquer « Lu » date l'entrée et la marque ; l'étape envoie le document SANS ses caches ; relire son envoi ne renvoie rien.
+  const a=await page.evaluate(async()=>{const o={};veilleSet('pm:401','lu');o.u=veille.st['pm:401'].u>0;o.marque=JSON.stringify(etatDirtyGet());
+    await Sync._syncEtat();o.propre=JSON.stringify(etatDirtyGet());await Sync._syncEtat();o.curseur=!!localStorage.getItem(spaceKey('ac-etat-cursor'));return o;});
+  const p1=vus.filter(x=>x.post),c1=p1.length?p1[0].corps[0]:{};
+  t('A875 · « Lu » date l’entrée et la marque à envoyer ; l’étape envoie le document de la veille sans ses caches (ni parutions, ni recherches) et sous l’identité du compte ; relire son propre envoi ne renvoie rien',
+    a.u&&a.marque==='{"veille":1}'&&a.propre==='{}'&&a.curseur&&p1.length===1&&c1.user_id==='u1'&&c1.k==='veille'&&c1.data.st['pm:401'].s==='lu'&&!('pub' in c1.data)&&!('ca' in c1.data)&&!('at' in c1.data),JSON.stringify({a,n:p1.length,cles:Object.keys(c1.data||{})}));
+  // 2. Un autre appareil a écarté 402 et, plus tôt, mis 401 « à confronter » : 402 arrive, 401 reste « Lu » (plus récent ici).
+  const b=await page.evaluate(async()=>{veilleOpenView();await __acCalme(300);return {vue:!!document.querySelector('#veilleView,#veilleModal.on')};});
+  srv.rows.veille={k:'veille',data:{...srv.rows.veille.data,st:{'pm:401':{s:'cf',at:5,u:5},'pm:402':{s:'ec',at:Date.now()+60000,u:Date.now()+60000}}},updated_at:heure()};
+  const n2=vus.filter(x=>x.post).length;
+  const b2=await page.evaluate(async()=>{const o={};await Sync._syncEtat();await __acCalme(200);o.s401=veille.st['pm:401'].s;o.s402=veille.st['pm:402'].s;o.onglet=veilleTab({k:'pm:402',p:veille.pub['pm:402']},'ecart');
+    o.sto=JSON.parse(localStorage.getItem(spaceKey('ac-veille'))).st['pm:402'].s;o.caches=!!veille.pub['pm:401']&&!!veille.ca[fiches[0].id];return o;});
+  const p2=vus.filter(x=>x.post).slice(n2);
+  t('A875 · ce qu’un autre appareil a fait arrive entrée par entrée : son « Écarter » plus récent est adopté (et enregistré), son état plus ancien ne défait pas le « Lu » d’ici — et l’appareil renvoie alors ce que le serveur n’a pas ; les caches restent',
+    b.vue&&b2.s401==='lu'&&b2.s402==='ec'&&b2.onglet&&b2.sto==='ec'&&b2.caches&&p2.length===1&&p2[0].corps[0].data.st['pm:401'].s==='lu'&&p2[0].corps[0].data.st['pm:402'].s==='ec',JSON.stringify({b,b2,n:p2.length}));
+  // 3. « Remettre » ne retire pas l'entrée : elle voyage vide, et l'autre appareil la voit revenir « à lire ».
+  const c=await page.evaluate(async()=>{const o={};veilleSet('pm:402','');o.garde=!!veille.st['pm:402']&&veille.st['pm:402'].s===''&&veille.st['pm:402'].u>0;o.alire=veilleTab({k:'pm:402',p:veille.pub['pm:402']},'lire');await Sync._syncEtat();return o;});
+  const p3=vus.filter(x=>x.post).pop();
+  t('A875 · une parution remise « à lire » garde une entrée vide et datée, qui voyage : retirée, elle serait revenue « Écartée » de l’autre appareil',
+    c.garde&&c.alire&&p3.corps[0].data.st['pm:402'].s===''&&p3.corps[0].data.st['pm:402'].u>0,JSON.stringify(c));
+  // 4. Les réglages vont en bloc : ceux d'un autre appareil, plus récents, sont adoptés ; un changement d'ici les date et part.
+  srv.rows.veille={k:'veille',data:{...srv.rows.veille.data,cu:Date.now()+120000,scope:'all',pause:'inf'},updated_at:heure()};
+  srv.rows.ia={k:'ia',data:{cu:Date.now()+120000,on:true,t:{relire:true,lire:false,cas:true},cons:{relire:'Consigne écrite sur le téléphone',lire:'',cas:''},rev:true},updated_at:heure()};
+  const d=await page.evaluate(async()=>{const o={};await Sync._syncEtat();await __acCalme(200);o.scope=veille.scope;o.pause=veille.pause;o.ia=[ia.on,ia.t.lire,ia.cons.relire].join('|');o.srv=JSON.stringify(ia.srv);
+    o.marque=JSON.stringify(etatDirtyGet());const cu0=ia.cu;ia.cons.lire='Ma consigne d’ici';iaSave();o.date=ia.cu>cu0;o.marque2=JSON.stringify(etatDirtyGet());await Sync._syncEtat();return o;});
+  const p4=vus.filter(x=>x.post).pop();
+  t('A875 · les réglages vont en bloc, le plus récent gagne : périmètre, pause et consignes d’un autre appareil sont adoptés sans rien renvoyer ; un changement fait ici date le bloc, le marque et part — sans ce que l’appareil sait de la clé d’IA',
+    d.scope==='all'&&d.pause==='inf'&&d.ia==='true|false|Consigne écrite sur le téléphone'&&d.marque==='{}'&&d.date&&d.marque2==='{"ia":1}'&&p4.post.join()==='ia'&&p4.corps[0].data.cons.lire==='Ma consigne d’ici'&&!('srv' in p4.corps[0].data),JSON.stringify({d,cles:Object.keys(p4.corps[0].data)}));
+  // 5. Rien sans compte, rien sur un appareil temporaire, rien pendant un soin ; un serveur sans la table fait taire l'étape.
+  const n5=vus.filter(x=>x.get!==undefined||x.post).length;
+  const e=await page.evaluate(async()=>{const o={},s=Auth.session;veilleSet('pm:401','cf');
+    Auth.session=null;await Sync._syncEtat();o.sansCompte=/Sans compte, tout ceci reste sur cet appareil/.test(iaSetHtml());Auth.session=s;
+    localStorage.setItem('ac-shared',JSON.stringify({id:'11111111-1111-4111-8111-111111111111',key:'k'.repeat(43),uid:'u1',endsAt:Date.now()+3600000}));o.poste=!!linkShared();await Sync._syncEtat();localStorage.removeItem('ac-shared');
+    liveSessions.__t={};await Sync._syncEtat();delete liveSessions.__t;o.marque=JSON.stringify(etatDirtyGet());
+    o.dit=/suivent votre compte, sur vos autres appareils\. Vos résultats de révision restent sur cet appareil/.test(iaSetHtml());return o;});
+  const n5b=vus.filter(x=>x.get!==undefined||x.post).length;
+  srv.ko=true;
+  const e2=await page.evaluate(async()=>{const o={};await Sync._syncEtat();o.tu=Sync._etatKo===true;await Sync._syncEtat();o.marque=JSON.stringify(etatDirtyGet());Sync._etatKo=false;return o;});
+  const n5c=vus.filter(x=>x.get!==undefined||x.post).length;srv.ko=false;
+  t('A875 · sans compte, sur un appareil temporaire, pendant un soin : aucune requête, et ce qui est marqué attend ; « Veille et IA » dit où vont les réglages (et que les résultats de révision restent sur l’appareil) ; un serveur sans la table fait taire l’étape pour la session, sans erreur',
+    e.sansCompte&&e.poste&&n5b===n5&&e.marque==='{"veille":1}'&&e.dit&&e2.tu&&e2.marque==='{"veille":1}'&&n5c===n5b,JSON.stringify({e,e2,n5,n5b,n5c}));
+  // 6. Les résultats de révision ne voyagent pas : rien d'eux dans aucun envoi.
+  const f=await page.evaluate(async()=>{appr.res[fiches[0].id+'|x1']={r:'ok',at:Date.now()};appr.his.push({el:fiches[0].id,at:Date.now(),n:3,ok:2});apprSave();await Sync._syncEtat();return {marque:JSON.stringify(etatDirtyGet())};});
+  const tout=JSON.stringify(vus.filter(x=>x.post));
+  t('A875 · les résultats de révision restent sur l’appareil : ils ne marquent rien, et aucun envoi n’en porte',
+    f.marque==='{}'&&!/"res"|"his"|x1/.test(tout)&&vus.filter(x=>x.post).every(x=>x.post.every(k=>k==='veille'||k==='ia')),JSON.stringify(f));
+  // 7. (A876) En mode « Revue par l'IA », le bouton plein de la question ouverte lance la relecture, affichée avant le texte.
+  const g=await page.evaluate(async()=>{const o={};Sync.running=false;ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});ia.srv={p:'claude',m:'claude-opus-5-5',h:'WXYZ'};iaSave();appr.mode='ia';apprSave();
+    apprOpenView();const el=apprEls().find(x=>apprTirage(x).length);apprStart(el.id);await __acCalme(300);const V=document.querySelector('#apprView,#apprPage');
+    const pied=[...V.querySelectorAll('.ap-foot .btn')];o.pied=pied.map(x=>x.textContent+(x.classList.contains('primary')?'*':'')).join('|');
+    o.ligne=pied.length===2&&Math.abs(pied[0].getBoundingClientRect().top-pied[1].getBoundingClientRect().top)<2&&pied.every(x=>x.getBoundingClientRect().height>=31.5);
+    V.querySelector('[data-aprelire]').click();await __acCalme(150);o.vide=!_ap.st&&document.activeElement===document.getElementById('apTa')&&!document.getElementById('iaModal').classList.contains('on');
+    document.getElementById('apTa').value='Ma réponse de mémoire';return o;});
+  await page.click('#apprView [data-aprelire], #apprPage [data-aprelire]');await calme(page,900);
+  const g2=await page.evaluate(()=>{const V=document.querySelector('#apprView,#apprPage'),r=V.querySelector('.ia-res'),tx=V.querySelector('.ap-rev');
+    return {relu:!!(_ap.st&&_ap.st.ia),avant:!!r&&!!tx&&!!(r.compareDocumentPosition(tx)&Node.DOCUMENT_POSITION_FOLLOWING),ferme:!document.getElementById('iaModal').classList.contains('on'),
+      juge:V.querySelectorAll('.ap-j3 [data-apjuge]').length,sansBouton:!V.querySelector('[data-iarelire]'),fige:document.getElementById('apTa').readOnly&&_ap.st.txt==='Ma réponse de mémoire'};});
+  const env=vus.filter(x=>x.fn==='ask').pop();
+  await page.evaluate(async()=>{appr.mode='sans';apprSave();apprHome();const el=apprEls().find(x=>apprExosDe(x).some(y=>y.k==='libre'));apprStart(el.id);_ap.i=_ap.exos.findIndex(y=>y.k==='libre');_ap.st=null;apprRepaint();await __acCalme(200);});
+  const g3=await page.evaluate(()=>[...document.querySelectorAll('#apprView .ap-foot .btn, #apprPage .ap-foot .btn')].map(x=>x.textContent+(x.classList.contains('primary')?'*':'')).join('|'));
+  t('A876 · en mode « Revue par l’IA », le bouton plein d’une question ouverte est « Faire relire par l’IA » (« Voir le texte » en second, sur la même ligne) ; sans réponse écrite, rien ne part et le champ reprend la main ; avec une réponse, la relecture part, s’affiche AVANT le texte, puis vient « Alors, vous l’aviez ? » ; hors de ce mode, « Voir le texte » reste le bouton plein',
+    g.pied==='Voir le texte|Faire relire par l’IA*'&&g.ligne&&g.vide&&env&&env.task==='relire'&&g2.relu&&g2.avant&&g2.ferme&&g2.juge===3&&g2.sansBouton&&g2.fige&&g3==='Voir le texte*',JSON.stringify({g,g2,g3,env}));
+  await page.close();
+});
+
 await sec('A871-A873 · l’IA branchée : la clé ne revient jamais, le réglage « Votre IA », l’envoi par le serveur, la lecture sur le résumé, les refus dans les mots de l’app, le copier-coller toujours là', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
@@ -12326,7 +12411,7 @@ await sec('A852 · la veille sans IA : ce qui est paru depuis la validation, par
     o.large=document.documentElement.scrollWidth<=document.documentElement.clientWidth;
     q(V+'[data-vllu="pm:401"]').click();await __acCalme(200);o.lu=veille.st['pm:401'].s==='lu'&&veilleN()===1;
     q(V+'[data-vltab="lues"]').click();await __acCalme(200);o.lues=/Guidelines 2025/.test(q(V).textContent)&&!!q(V+'[data-vlre="pm:401"]');
-    q(V+'[data-vlre="pm:401"]').click();await __acCalme(200);o.remis=!veille.st['pm:401']&&veilleN()===2;
+    q(V+'[data-vlre="pm:401"]').click();await __acCalme(200);o.remis=veille.st['pm:401'].s===''&&veilleN()===2;   // A875 : l'entrée reste, vide et datée
     q(V+'[data-vltab="ecart"]').click();await __acCalme(200);o.office=/A case/.test(q(V).textContent)&&/Écartées d’office · 1/.test(q(V).textContent);
     q(V+'[data-vltab="lire"]').click();await __acCalme(200);
     q(V+'[data-vlstar="pm:401"]').click();await __acCalme(200);o.avant=veille.st['pm:401'].star===true&&q(V+'[data-vlstar="pm:401"]').getAttribute('aria-pressed')==='true';
