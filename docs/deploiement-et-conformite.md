@@ -898,7 +898,8 @@ revue, la date et le type des parutions trouvées, et l'état de lecture (lue, �
 Rien de cela n'est synchronisé à ce stade ; « Se déconnecter et effacer » l'efface avec le reste. Une parution « à
 confronter » devient une tâche du suivi (§ 3) : elle suit alors les règles du suivi.
 
-**Cadence et arrêt.** Au plus une recherche par semaine et par élément, jamais pendant une session, jamais sur un
+**Cadence et arrêt.** Au plus une recherche par semaine et par élément (depuis la v5.181, deux requêtes : celle de
+la portée choisie, puis les seules recommandations dans tout PubMed — les mêmes termes, rien de plus), jamais pendant une session, jamais sur un
 poste partagé. La veille se met en pause ou se coupe par élément (Veille › Réglages de veille).
 
 **Base légale et information.** Intérêt légitime de l'utilisateur à tenir sa documentation à jour ; l'écran de veille

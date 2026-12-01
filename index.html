@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-8GebaDL1yqrv2iii9hZKyyLm5QeNfaa3MQJZuj/sgeQ='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Si97AVfp4bwK3NAvQUq95P5TJl/xEzlg9vckTQZZE7k='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3486,6 +3486,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .vl-a{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;padding:0 4px;font-size:var(--t-body);font-weight:700;color:var(--act)}
   .vl-el{display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;margin:0;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
   .su-card .vl-el:first-child{border-top:0}
+  .vl-ed{display:flex;align-items:center;gap:12px}.vl-ed>.su-s{flex:1;min-width:0}.vl-ed>.btn{flex:none}   /* A881 */
   .vl-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 6px}
   .vl-line>.su-s{flex:1;min-width:0}
   .vl-line .linkbtn{margin-left:0;min-height:32px}
@@ -7672,6 +7673,30 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* Zone structurante de la fenêtre Compte (« Cet appareil », « Administration ») : frontière
      nette entre gérer MON COMPTE et gérer CET APPAREIL (audit v4.5). */
   .acct-zone{margin-top:18px}
+  /* A880 — « MOI » AU TÉLÉPHONE. `.ms` n'est une boîte nulle part (les sections d'une même zone restent sœurs au bureau) ;
+     `#meView[data-sec]` n'existe qu'au téléphone : la racine ne montre que ses groupes, une page que sa section. Ce qui n'a
+     pas dit sa section est caché des deux côtés (une zone repeinte par `outerHTML` garde son nom : il vient du rendu). */
+  .ms{display:contents}
+  #meView[data-sec="root"]>:not(.me-grp):not(#meAdmSlot):not([data-ms~="root"]){display:none}
+  #meView[data-sec="compte"]>:not([data-ms~="compte"]),#meView[data-sec="link"]>:not([data-ms~="link"]),#meView[data-sec="libs"]>:not([data-ms~="libs"]),
+  #meView[data-sec="colls"]>:not([data-ms~="colls"]),#meView[data-sec="links"]>:not([data-ms~="links"]),#meView[data-sec="aff"]>:not([data-ms~="aff"]),
+  #meView[data-sec="al"]>:not([data-ms~="al"]),#meView[data-sec="sess"]>:not([data-ms~="sess"]),#meView[data-sec="dev"]>:not([data-ms~="dev"]){display:none}
+  #meView[data-sec="aff"] .ms:not([data-ms="aff"]),#meView[data-sec="al"] .ms:not([data-ms="al"]),#meView[data-sec="sess"] .ms:not([data-ms="sess"]),#meView[data-sec="dev"] .ms:not([data-ms="dev"]){display:none}
+  #meView[data-sec]:not([data-sec="root"]) :is(.me-h1,#acctGuide){display:none}   /* le grand titre de la page le dit ; « Prendre en main » a sa rangée à la racine */
+  #meView[data-sec]:not([data-sec="root"])>.acct-zone,#meView[data-sec="root"]>.me-grp:first-child{margin-top:0}
+  #meView[data-sec="sess"] .auth-stats-h:first-child{margin-top:0!important}
+  .me-sh{margin:0 4px 12px}
+  #meAdmSlot{margin-top:12px}#meAdmSlot .adm-door{margin:0}
+  .me-v{flex:none;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
+  .me-grp .mm-sub{white-space:normal}   /* une sous-ligne de la racine se lit en entier (comme en Administration) : à 277 px utiles elle passe sur deux lignes, jamais « … » */
+  .me-av{width:36px;height:36px;border-radius:var(--r-2);font-size:var(--t-body)}
+  .me-id{min-height:56px}
+  .me-st{margin:0;font-size:var(--t-body);font-weight:500;line-height:1.3;min-width:0}
+  /* Les trois portes gardent leur balisage (leurs repeints et leurs écouteurs le visent) et prennent le dessin d'une rangée. */
+  .me-doors .su-door{margin:0;min-height:52px;padding:6px 0;border-radius:0;background:none;font-weight:600}
+  .me-doors .su-door:not(:first-child){border-top:1px solid var(--work-line)}
+  .me-doors .su-door>svg:first-child{color:var(--act)}.me-doors .su-door>svg:last-child{color:var(--ink-3)}
+  .me-doors .su-door .su-s{font-weight:500}
   /* A520 (lot 8) — Moi, même grammaire que l'accueil (A516) : intertitres en phrase 13,5/600 au-dessus de groupes
      sans ombre ; la sous-phrase reste en encre secondaire. */
   .auth-stats-h{font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none;padding:0 16px;margin:0 0 6px}
@@ -11582,7 +11607,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='5.180.0';
+const APP_VERSION='5.181.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14231,7 +14256,7 @@ function sanitizeVeille(x){x=(x&&typeof x==='object')?x:{};
      aveugle de 800 faisait perdre leurs parutions aux éléments les plus anciens au-delà d'une trentaine. */
   const cite=new Set();each(x.ca,600,(k,v)=>{(Array.isArray(v.ids)?v.ids:[]).slice(0,25).forEach(i=>cite.add(i));});let nPub=0;
   each(x.pub,20000,(k,v)=>{if(VEILLE_PUB_RX.test(k)&&cite.has(k)&&nPub++<3000)o.pub[k]={t:sstr(v.t,220),j:sstr(v.j,90),d:/^\d{4}(-\d{2})?$/.test(String(v.d||''))?String(v.d):'',ty:tiers.indexOf(v.ty)>=0?v.ty:'etude'};});
-  each(x.ca,600,(k,v)=>{if(safeMetaId(k))o.ca[k]={at:num(v.at),k:sstr(v.k,1200),e:v.e==='net'?'net':'',ids:(Array.isArray(v.ids)?v.ids:[]).filter(i=>VEILLE_PUB_RX.test(i)&&o.pub[i]).slice(0,25),a:terms(v.a),ak:sstr(v.ak,80)};});
+  each(x.ca,600,(k,v)=>{if(safeMetaId(k))o.ca[k]={at:num(v.at),k:sstr(v.k,1200),e:v.e==='net'?'net':'',ids:(Array.isArray(v.ids)?v.ids:[]).filter(i=>VEILLE_PUB_RX.test(i)&&o.pub[i]).slice(0,50),a:terms(v.a),ak:sstr(v.ak,80),n:num(v.n)};});
   return o;}
 let veille=sanitizeVeille(null);try{veille=sanitizeVeille(JSON.parse(localStorage.getItem(spaceKey(VEILLE_KEY))||'null'));}catch(e){}
 const veilleSocs=()=>VEILLE_SOCS.concat(veille.socx||[]);
@@ -14258,6 +14283,14 @@ function veilleTermsOf(e){const s=veille.els[e.id];if(s&&s.m==='off')return null
 /* LA REQUÊTE (PURE, testée). Chaque terme est cherché comme descripteur ET dans le titre ou le résumé. « Revues
    suivies » restreint aux revues des sociétés cochées ; « Toutes les revues » restreint aux types qui comptent — sans
    l'une de ces deux bornes, la liste serait illisible. */
+/* A882 — LES RECOMMANDATIONS SE CHERCHENT À PART, DANS TOUT PUBMED. Mesuré le 01/12/2026 sur douze mois : « Heart Arrest »
+   ramène 186 parutions dans les revues suivies, « Sepsis » 571 parmi les types forts — et la recherche n'en garde que les
+   25 plus récentes : une recommandation de huit mois en sortait sans un mot. À l'inverse « Anaphylaxis » n'en ramène que 4
+   dans les revues suivies (aucune revue d'allergologie n'y est) alors que 7 recommandations sont parues ailleurs. Une
+   seconde requête, bornée aux seules recommandations (2 à 18 par an et par terme), ne peut pas être tronquée. PURE, testée. */
+const VEILLE_RECO='(Practice Guideline[pt] OR Guideline[pt] OR Consensus Development Conference[pt])';
+function veilleRecoQuery(terms){return terms.map(t=>'("'+t+'"[MeSH Terms] OR "'+t+'"[Title/Abstract])').join(' AND ')+' AND '+VEILLE_RECO;}
+const veilleCle=(q,since)=>q+'|'+since+'|r1';   // `r1` : la recherche à deux requêtes — un cache d'avant se refait une fois
 function veilleQuery(terms,scope,socs,cat){const T=terms.map(t=>'("'+t+'"[MeSH Terms] OR "'+t+'"[Title/Abstract])').join(' AND ');
   const J=scope==='all'?[]:(cat||VEILLE_SOCS).filter(s=>s.ta&&socs.indexOf(s.id)>=0).map(s=>'"'+s.ta+'"[ta]');
   return J.length?T+' AND ('+J.join(' OR ')+')':T+' AND (Practice Guideline[pt] OR Guideline[pt] OR Consensus Development Conference[pt] OR Meta-Analysis[pt] OR Systematic Review[pt] OR Randomized Controlled Trial[pt])';}
@@ -14304,19 +14337,22 @@ async function veilleFetchEl(e){const c=veille.ca[e.id]||{at:0,k:'',e:'',ids:[],
   const terms=veilleTermsOf(e)||[];c.e='';
   if(!terms.length){c.ids=[];c.k='';c.at=Date.now();return;}
   const q=veilleQuery(terms,veille.scope,veille.socs,veilleSocs()),since=veilleSince(e);
-  const r=await (await veilleGet('esearch.fcgi?db=pubmed&retmode=json&retmax=25&sort=pub+date&datetype=edat&mindate='+since+'&maxdate=3000&term='+encodeURIComponent(q))).json();
-  const ids=((r&&r.esearchresult&&Array.isArray(r.esearchresult.idlist))?r.esearchresult.idlist:[]).map(String).filter(x=>/^\d{1,9}$/.test(x)).slice(0,25);
+  const lire=async qq=>{const r=await (await veilleGet('esearch.fcgi?db=pubmed&retmode=json&retmax=25&sort=pub+date&datetype=edat&mindate='+since+'&maxdate=3000&term='+encodeURIComponent(qq))).json(),er=(r&&r.esearchresult&&typeof r.esearchresult==='object')?r.esearchresult:{};
+    return {ids:(Array.isArray(er.idlist)?er.idlist:[]).map(String).filter(x=>/^\d{1,9}$/.test(x)).slice(0,25),n:Math.max(0,Math.min(999999,Math.floor(+er.count)||0))};};
+  const A=await lire(q);await new Promise(z=>setTimeout(z,350));   // horloge : la cadence demandée par PubMed
+  const B=await lire(veilleRecoQuery(terms));   // A882 : les recommandations, d'où qu'elles viennent
+  const ids=B.ids.concat(A.ids).filter((x,i,l)=>l.indexOf(x)===i).slice(0,50);c.n=Math.max(A.n,A.ids.length);
   const need=ids.filter(id=>!veille.pub['pm:'+id]);
   if(need.length){const s=await (await veilleGet('esummary.fcgi?db=pubmed&retmode=json&id='+need.join(','))).json(),R=(s&&s.result&&typeof s.result==='object')?s.result:{};
     need.forEach(id=>{const v=Object.prototype.hasOwnProperty.call(R,id)?R[id]:null;if(!v||typeof v!=='object')return;const d=String(v.sortpubdate||'').match(/^(\d{4})\/(\d{2})/);
       veille.pub['pm:'+id]={t:veilleTxt(v.title),j:sstr(v.source||v.fulljournalname,90),d:d?d[1]+'-'+d[2]:'',ty:veilleTier(v.pubtype)};});}
-  c.ids=ids.map(id=>'pm:'+id).filter(k=>veille.pub[k]);c.k=q+'|'+since;c.at=Date.now();}
+  c.ids=ids.map(id=>'pm:'+id).filter(k=>veille.pub[k]);c.k=veilleCle(q,since);c.at=Date.now();}
 /* LA RECHERCHE : au plus une fois par semaine et par élément, une requête à la fois (PubMed tolère trois appels par
    seconde), JAMAIS en session (règle 11), ni hors ligne, ni en pause. `force` : « Vérifier » touché par l'utilisateur. */
 async function veilleRun(force){if(_vlBusy||!veilleOn()||veillePaused()||!navigator.onLine||apprLive())return;   // A856 : `apprLive` — une session vive HORS de l'écran compte aussi (registre § 3.4)
   const todo=veilleEls().filter(e=>veilleMode(e)!=='off').filter(e=>{const c=veille.ca[e.id];if(force||!c||!c.at||Date.now()-c.at>VEILLE_AGE)return true;
     if(veilleMode(e)==='auto'&&veilleAutoCle(e)!==c.ak)return true;   // A856 : un numéro d'article ajouté aux sources ; A877 : ou un titre changé
-    const t=veilleTermsOf(e)||[];return t.length?c.k!==veilleQuery(t,veille.scope,veille.socs,veilleSocs())+'|'+veilleSince(e):!!c.k;}).slice(0,40);   // … ou une revalidation
+    const t=veilleTermsOf(e)||[];return t.length?c.k!==veilleCle(veilleQuery(t,veille.scope,veille.socs,veilleSocs()),veilleSince(e)):!!c.k;}).slice(0,40);   // … ou une revalidation
   if(!todo.length)return;
   _vlBusy=true;_vlErr=false;veilleRepaint();let fail=0;
   try{for(const e of todo){if(apprLive())break;
@@ -14395,6 +14431,9 @@ function veilleViewHtml(){const suivis=veilleSuivis(),regles=suivis.filter(e=>(v
   if(veilleArch())return h;   // A864 : une archive ne porte que sa liste
   const liens=veilleSocs().filter(x=>!x.ta&&x.url&&veille.socs.indexOf(x.id)>=0),aRegler=suivis.length-regles.length;
   if(liens.length)h+=`<p class="vl-links"><span class="su-s">Hors de PubMed, à consulter sur leur site :</span>${liens.map(x=>`<a class="vl-a" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.n)}</a>`).join('')}</p>`;
+  /* A882 : une recherche qui ramène plus qu'elle ne montre LE DIT — jamais une coupe muette. */
+  {const tr=T==='lire'?regles.filter(e=>{const c=veille.ca[e.id];return c&&c.n>25&&(!F||F===e.id);}).slice(0,3):[];
+   if(tr.length)h+=`<p class="hint">${tr.map(e=>`«\u00a0${esc(String(e.title||'').trim()||'Sans titre')}\u00a0» : ${veille.ca[e.id].n} parutions depuis sa validation, les 25 plus récentes sont listées.`).join(' ')} Les recommandations sont cherchées à part. Pour resserrer : «\u00a0Réglages\u00a0», puis l’élément.</p>`;}
   h+=(aRegler?`<p class="su-foot"><button type="button" class="linkbtn" data-vlset>${nb(aRegler,'élément')} à régler</button></p>`:'')
     +`<p class="hint">La recherche envoie à PubMed (NIH, États-Unis) les termes de veille, les numéros d’article cités dans vos sources (à défaut, les mots du titre de l’élément) et l’adresse IP de cet appareil. Le contenu de vos aides ne part pas.</p>`;
   return h;}
@@ -14403,7 +14442,7 @@ function veilleSetHtml(){const els=veilleEls().sort(byTitle).slice(0,300);
   const etat=e=>{const m=veilleMode(e),t=veilleTermsOf(e)||[];return m==='off'?'Pas de veille':t.length?(m==='man'?'À la main : ':'Automatique : ')+t.join(', '):m==='man'?'À régler':(veille.ca[e.id]&&veille.ca[e.id].ak===veilleAutoCle(e))?'À régler : aucun terme trouvé d’après son titre':'Automatique : à la prochaine recherche';};
   return `<div class="su-f"><span class="su-fl">Veille</span>${chips('data-vlpause',veillePaused()?(veille.pause==='inf'?'inf':'sem'):'',[['','Active'],['sem','En pause une semaine'],['inf','En pause']])}</div>`
     +`<div class="ia-row"><button type="button" class="btn sm" data-vlrun${veillePaused()||_vlBusy?' disabled':''}>Vérifier maintenant</button><span class="su-s">${_vlBusy?'Recherche en cours…':veille.at?'Dernière recherche le '+suiviDay(veille.at):'Pas encore de recherche'}</span></div>`   // A857 : « Réglages » a pris sa place en tête de la page
-    +`<div class="su-f"><span class="su-fl">Où chercher</span>${chips('data-vlscope',veille.scope,[['soc','Revues suivies'],['all','Toutes les revues']])}<p class="hint">« Toutes les revues » cherche dans tout PubMed, limité aux recommandations, méta-analyses et essais.</p></div>`
+    +`<div class="su-f"><span class="su-fl">Où chercher</span>${chips('data-vlscope',veille.scope,[['soc','Revues suivies'],['all','Toutes les revues']])}<p class="hint">Les recommandations sont cherchées dans tout PubMed, quel que soit ce choix. «\u00a0Toutes les revues\u00a0» y ajoute les méta-analyses et les essais de toutes les revues.</p></div>`
     +`<div class="su-sub">Sociétés suivies</div><div class="su-card">${veilleSocs().map(s=>{const on=veille.socs.indexOf(s.id)>=0;return `<div class="su-row"><button type="button" class="su-ck${on?' on':''}" data-vlsoc="${esc(s.id)}" aria-pressed="${on?'true':'false'}" aria-label="${esc('Suivre '+s.n)}">${uiIcon('check',13,{sw:3})}</button><span class="su-tx"><span class="su-l">${esc(s.n)}</span><span class="su-s">${s.ta?esc('Revue : '+s.ta+', par PubMed'):'Pas de revue dans PubMed : par lien'}</span></span>${s.url?`<a class="vl-a" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc('Ouvrir le site de '+s.n)}">Site</a>`:''}${s.id.charAt(0)==='x'?`<button type="button" class="linkbtn" data-vlsocdel="${esc(s.id)}" aria-label="${esc('Retirer '+s.n)}">Retirer</button>`:''}</div>`;}).join('')}</div>`
     +`<p class="su-foot"><button type="button" class="linkbtn" data-vladd>${uiIcon('plus',14,{sw:2.4})}Ajouter une revue ou une société</button></p>`   // A863
     +`<div class="su-sub">Éléments · ${els.length}</div>`+(els.length?`<div class="su-card">${els.map(e=>`<button type="button" class="vl-el" data-vlel="${esc(e.id)}"><span class="su-l">${esc(String(e.title||'').trim()||'Sans titre')}</span><span class="su-s">${esc(etat(e))}</span></button>`).join('')}</div>`:`<p class="hint">La veille suit les aides et les protocoles validés que vous pouvez modifier. Il n’y en a pas encore.</p>`);}
@@ -14414,6 +14453,7 @@ function veilleElRender(){const E=_vlEl;if(!E)return;const e=suiviEnt(E.id);if(!
     +(E.m==='man'?`<div class="su-f"><label class="su-fl" for="vlTerms">Termes de recherche <span class="su-s">(en anglais, séparés par une virgule)</span></label><input type="text" id="vlTerms" maxlength="300" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="heart arrest, resuscitation" value="${esc(E.t)}"></div>`
       :E.m==='auto'?`<p class="hint">${auto.length?(pm.length?'Termes tirés des articles cités dans vos sources : ':'Termes trouvés par PubMed d’après le titre : ')+esc(auto.join(', '))+'. S’ils ne conviennent pas, passez « À la main ».':pm.length?'Les termes seront tirés des articles cités dans vos sources, à la prochaine recherche.':(veille.ca[e.id]&&veille.ca[e.id].ak===veilleAutoCle(e))?'PubMed n’a rien trouvé d’après le titre de cet élément. Passez « À la main », ou ajoutez un numéro d’article (PMID) à une source.':'Les termes seront cherchés d’après le titre de cet élément, à la prochaine recherche.'}</p>`
       :`<p class="hint">Cet élément ne reçoit aucune parution. Son échéance de revérification reste.</p>`)
+    +(e.status==='draft'&&E.m!=='off'?`<p class="hint">Cet élément est un brouillon : le réglage est gardé, la recherche commencera quand il sera validé.</p>`:'')
     +(t.length?`<p class="vl-links"><a class="vl-a" href="${esc(veilleWebUrl(veilleQuery(t,veille.scope,veille.socs,veilleSocs()),veilleSince(e)))}" target="_blank" rel="noopener noreferrer">Voir cette recherche sur PubMed</a><span class="su-s">depuis ${esc(e.validatedAt?fmtDateShort(e.validatedAt):'douze mois')}</span></p>`:'');
   document.getElementById('veilleElFoot').innerHTML=`<button type="button" class="btn" data-vlelx="x">Annuler</button><button type="button" class="btn primary" data-vlelx="ok" data-dlgdef>Enregistrer</button>`;}
 /* A863 — « ＋ AJOUTER » UNE REVUE OU UNE SOCIÉTÉ. On donne un nom, et le nom (ou l'abréviation) de sa revue : l'app la
@@ -14458,6 +14498,13 @@ function veilleElSave(){const E=_vlEl;if(!E)return;const inp=document.getElement
 function veilleDoorHtml(){if(!veilleOn())return '';const its=veillePaused()?[]:veilleItems().filter(it=>veilleTab(it,'lire')),n=its.length,r=its.filter(it=>it.p.ty==='reco').length;
   const sous=veillePaused()?'en pause':n?n+' à lire'+(r?', dont '+nb(r,'recommandation'):''):veille.at?'rien à lire · vérifiée le '+suiviDay(veille.at):'les parutions sur vos aides et protocoles';
   return `<button type="button" class="su-door" data-vldoor>${uiIcon('doc',20)}<span class="su-door-t">Veille<span class="su-s">${esc(sous)}</span></span>${uiIcon('chev',16)}</button>`;}
+/* A881 — LA VEILLE SE RÈGLE AUSSI LÀ OÙ L'ON ÉCRIT L'ÉLÉMENT (question de l'auteur : « possibilité de décider de la veille
+   lors de l'édition ou de la création ? dans Identité ? »). Une rangée sous « À revérifier » : l'état en une ligne et
+   « Régler », qui ouvre LA fenêtre du réglage (`veilleElOpen` — une seule adresse). Elle vaut pour un brouillon : le
+   réglage est gardé, la recherche commence à la validation (`veilleEls` ne suit que ce qui est validé). */
+function veilleEdHtml(d){const m=veilleMode(d),t=veilleTermsOf(d)||[],c=veille.ca[d.id];
+  const txt=m==='off'?'Pas de veille':m==='man'?(t.length?'À la main : '+t.join(', '):'À régler'):t.length?'Automatique : '+t.join(', '):(c&&c.ak===veilleAutoCle(d))?'Automatique : aucun terme trouvé d’après le titre':'Automatique : d’après les sources, sinon le titre';
+  return `<span class="su-s">${esc(txt)}${d.status==='draft'&&m!=='off'?' · commencera à la validation':''}</span><button type="button" class="btn sm" data-vlel="${esc(d.id)}">Régler</button>`;}
 // La ligne de veille dans le bloc « Suivi » d'un élément que l'on peut modifier : ses termes, ce qui l'attend, « Régler ».
 function veilleLineHtml(e){if(!veilleOn()||!e||e.status==='draft'||e.deletedAt||!canEditFiche(e))return '';
   const m=veilleMode(e),t=veilleTermsOf(e)||[],n=veillePaused()?0:veilleItems().filter(it=>veilleTab(it,'lire')&&it.ents.some(x=>x.id===e.id)).length;
@@ -14466,6 +14513,7 @@ const veilleModal=document.getElementById('veilleModal'),veilleSetModal=document
 function veilleOpenView(){if(!veilleOn())return;if(homeTabsOn()&&mqHomeWide.matches){suiviModal.classList.remove('on');setHomeTab('veille');return;}
   document.getElementById('veilleView').innerHTML=veilleViewHtml();veilleModal.classList.add('on');veilleRun(false);}
 function veilleRepaint(){
+  {const v=document.getElementById('edVeille'),d=state.view==='edit'?state.draft:state.view==='protocolEdit'?state.pdraft:null;if(v&&d)v.innerHTML=veilleEdHtml(d);}   // A881
   if(veilleModal.classList.contains('on')){const v=document.getElementById('veilleView'),y=v.scrollTop;v.innerHTML=veilleViewHtml();v.scrollTop=y;}
   {const v=document.getElementById('veillePage');if(v)v.innerHTML=veilleViewHtml();}
   if(veilleSetModal.classList.contains('on')){const v=document.getElementById('veilleSetBody'),y=v.scrollTop;v.innerHTML=veilleSetHtml();v.scrollTop=y;}
@@ -16988,7 +17036,7 @@ async function load(){
   // compte » depuis la confirmation de déconnexion (passés par un reload, cf. doSignOut et
   // returnLocalDataToAnon) : rouvrir l'écran de connexion, pour arriver au même endroit que
   // sans effacement (la fenêtre Compte restait alors ouverte sur le formulaire de connexion).
-  try{if(localStorage.getItem('ac-reopen-auth')){localStorage.removeItem('ac-reopen-auth');openAuth();}}catch(e){}
+  try{if(localStorage.getItem('ac-reopen-auth')){localStorage.removeItem('ac-reopen-auth');openAuth(true);}}catch(e){}
   // Transfert « Les emporter dans ce compte » échoué avant le reload (cf. connexion) : expliquer.
   try{if(localStorage.getItem('ac-move-failed')){localStorage.removeItem('ac-move-failed');
     toast('⚠ Le transfert des données locales vers le compte a échoué : elles restent « hors compte », accessibles via le lien de l\'écran de connexion.',12000);}}catch(e){}
@@ -17035,7 +17083,7 @@ function openWelcome(){closeAuth();
  /* v5.30 (maquette v5) : trois portes — les exemples, créer, se connecter / rejoindre. */
  document.getElementById('welcomeSeed').onclick=()=>{done();addSeedFiches();};
  document.getElementById('welcomeGo').onclick=()=>{done();openCreateDlg();};
- document.getElementById('welcomeLogin').onclick=()=>{done();openAuth();};
+ document.getElementById('welcomeLogin').onclick=()=>{done();openAuth(true);};
  document.getElementById('welcomeJoin').onclick=()=>{done();openJoinScreen();};}
 // Au chargement, on reconstruit les sessions VIVES (live=true) en runtimes (minuteurs en pause :
 // le temps app fermée n'est pas rattrapé). Elles réapparaissent dans « Sessions en cours ».
@@ -19102,6 +19150,7 @@ const homeTabsOn=()=>state.view==='library'&&(mqHomeWide.matches||tabNavOn());
    Un téléphone tourné garde son en-tête (A513 : la colonne gauche y viendra). */
 const tabNavOn=()=>state.view==='library'&&!mqHomeWide.matches;
 function setHomeTab(t){if(homeTab()===t&&state.view==='library')return;
+  if(t!=='me')state.meSec=null;   // A880 : quitter « Moi » referme sa page
   state.homeTab=t;if(state.selOn)selEnd();render();
   const s=main.querySelector('.home-main');if(s)s.scrollTop=0;}
 function syncHomeTabs(){if(state.view!=='library')return;const t=homeTab();
@@ -20108,7 +20157,8 @@ function pgHeadHtml(title,opts){opts=opts||{};
   /* A617 : une COLLECTION ouverte depuis l'accueil a son « ‹ Accueil » (le patron du catalogue, `data-ctgback`) — il
      n'y avait que « Tout afficher », DANS la carte de la collection, pour en sortir ; le geste retour du système y
      mène aussi (`_hViewLevels`). */
-  const bk=opts.sel&&state.coll?`<button type="button" class="pg-btn" data-collback aria-label="Accueil">${uiIcon('chev',14,{sw:2.6,cls:'tic ctg-bk'})}<span class="pg-bk-t">Accueil</span></button>`:'';
+  const bk=opts.meback?`<button type="button" class="pg-btn" data-meback aria-label="Moi">${uiIcon('chev',14,{sw:2.6,cls:'tic ctg-bk'})}<span class="pg-bk-t">Moi</span></button>`   // A880
+    :opts.sel&&state.coll?`<button type="button" class="pg-btn" data-collback aria-label="Accueil">${uiIcon('chev',14,{sw:2.6,cls:'tic ctg-bk'})}<span class="pg-bk-t">Accueil</span></button>`:'';
   return `<div class="pg-top"><span class="pg-l">${bk}${opts.sel?selTogHtml():''}</span>`
     +`<span class="pg-tt" aria-hidden="true">${esc(pk?pk.t:title)}</span><span class="pg-r">${nw}</span></div>`
     +(pk?pgPickHtml(pk):`<h1 class="pg-ttl">${esc(title)}</h1>`);}
@@ -20268,6 +20318,7 @@ function syncTabBar(){const n=document.getElementById('tabNav');if(!n)return;
     n.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;
       if(homeTab()===t||(t==='me'&&homeTab()==='admin')){const s=main.querySelector('.home-main');window.scrollTo(0,0);if(s)s.scrollTop=0;if(homeTab()==='admin')setHomeTab('me');
         if(t==='biblio'&&state.cnav&&Object.keys(state.cnav).length){state.cnav={};render();}   // A601 : retaper l'onglet remonte à la racine du catalogue
+        if(t==='me'&&state.meSec){state.meSec=null;render();}   // A880 : et à la racine de « Moi »
         return;}
       setHomeTab(t);window.scrollTo(0,0);});
     n.querySelector('#tbSrch').onclick=tbSearchOpen;}
@@ -20609,9 +20660,9 @@ function renderHomeTab(cfg){const t=homeTab();
   rescueFooter();   // A606 : le pied vit dans la colonne — le mettre à l'abri AVANT d'écraser `main` (cf. rescueFooter)
   if(t==='biblio'){renderCatalogue(cfg);return;}   // A601 : le catalogue
   const tn=tabNavOn();
-  main.innerHTML=(tn?'':homeSideHtml())+`<div class="home-main"><section class="hv-page${t==='admin'?' adm-page':''}">`
-    +(tn&&t!=='admin'?pgHeadHtml(t==='sessions'?'Sessions':'Moi'):'')
-    +(tn&&t==='me'?suiviDoorHtml()+veilleDoorHtml()+apprDoorHtml():'')
+  const ms=tn&&t==='me'?meSecCur():'';   // A880 : au téléphone, « Moi » est une racine de rangées, et chaque section sa page
+  main.innerHTML=(tn?'':homeSideHtml())+`<div class="home-main"><section class="hv-page${t==='admin'?' adm-page':''}"${tn&&t==='me'?` data-mesec="${ms}"`:''}>`
+    +(tn&&t!=='admin'?(ms?pgHeadHtml(ME_SECS[ms][0],{meback:true}):pgHeadHtml(t==='sessions'?'Sessions':'Moi')):'')
     +(tn&&t!=='admin'?(t==='sessions'?'<div id="sessView"></div>':'<div id="meView"></div>'):
      t==='todo'?`<h2 class="hv-title">À faire</h2><div id="suiviPage"></div>`   // A628
       :t==='veille'?`<h2 class="hv-title">Veille</h2><div id="veillePage"></div>`   // A852
@@ -25058,6 +25109,7 @@ function editorMetaFieldsHtml(d,prefix,L){
       <div class="field"><label for="${prefix}-validation">Date de validation <span class="hint">mois/année</span></label><input type="text" id="${prefix}-validation" inputmode="numeric" autocapitalize="off" value="${esc(valToDisplay(d.validatedAt))}" placeholder="MM/AAAA"></div></div>
     <div class="field"><label for="${prefix}-review">À revérifier <span class="hint">après la validation</span></label>
       <select id="${prefix}-review" aria-describedby="${prefix}-review-more">${REVIEW_MONTHS.map(m=>`<option value="${m}" ${d.reviewEvery===m?'selected':''}>${m===12?'tous les ans':'tous les '+(m/12)+' ans'}</option>`).join('')}</select><p class="hint-more" id="${prefix}-review-more">Passé ce délai, l’accueil affiche « À revérifier ».</p></div>
+    ${veilleOn()?`<div class="field"><label id="${prefix}-vl">Veille <span class="hint">ce qui paraît depuis la validation</span></label><div class="vl-ed" id="edVeille" role="group" aria-labelledby="${prefix}-vl">${veilleEdHtml(d)}</div></div>`:''}
     <div class="field"><label>État</label>${statusSegHtml(d.status,L.fem,!!d.library)}</div></details>`;}
 /* Sélecteur de catégorie « une sélectionnée + Autre… » (SPEC crise §2, v4.3.0).
    catPickerHtml : chip teinté de la catégorie COURANTE (ou « Sans catégorie », neutre) + bouton
@@ -38062,7 +38114,7 @@ const Link={
     this.close();
     await refreshAccountStatus();renderAuth();setSyncChip();Sync.full();linkPaintBand();},
   /* LE TÉLÉPHONE — viseur, puis feuille de confirmation. */
-  async scan(){if(!Auth.signedIn())return openAuth();this.close();const run=++this._run;
+  async scan(){if(!Auth.signedIn())return openAuth(true);this.close();const run=++this._run;
     try{await slScanOverlay({title:'Connecter un appareil',hint:'Visez le code de l’écran que vous avez devant vous',
       help:'<span class="sc-hk">Le code n’est pas affiché ?</span>Sur l’appareil à connecter : <b>Moi › Se connecter › Temporaire › Avec un appareil connecté</b>.',
       onText:(txt,bin,ui)=>{const L=linkParse(txt);if(!L){ui.hint('Ce n’est pas un code de connexion d’appareil');return;}
@@ -38140,7 +38192,7 @@ const Link={
   async loadDevs(force){if(!force&&Date.now()-this._devAt<20000)return;this._devAt=Date.now();
     let L;try{L=await rpc('link_list',{});}catch(e){L=null;}
     _linkDevs=Array.isArray(L)?L:false;
-    const z=document.getElementById('lkDevs');if(z){z.outerHTML=linkDevsHtml();linkBindCard(document.getElementById('lkDevs').parentNode);}},
+    const z=document.getElementById('lkDevs');if(z){z.outerHTML=linkDevsHtml();linkBindCard(document.getElementById('lkDevs').parentNode);meLinkN();}},
   /* Toucher un appareil : l'heure de fin en grand, le temps restant, prolonger (＋ 1 h, ou jusqu'à la prochaine fin de
      garde), déconnecter et effacer. */
   manage(id){const d=(_linkDevs||[]).find(x=>x.id===id);if(!d)return;this.close();const run=++this._run;
@@ -38174,7 +38226,7 @@ const Link={
       <div class="pp-frow"><label class="pp-fl"><span>Première heure</span><input type="time" class="pp-time" id="lkF1" value="${esc(fins[0])}"></label><label class="pp-fl"><span>Seconde heure</span><input type="time" class="pp-time" id="lkF2" value="${esc(fins[1])}"></label></div>
       <div class="pp-acts pp-stack"><button type="button" class="btn primary" data-lkclose>Terminé</button></div>`;
     const saveF=()=>{linkFinsSet([body.querySelector('#lkF1').value,body.querySelector('#lkF2').value]);schedulePrefsPush();
-      const z=document.getElementById('lkDevs');if(z){z.outerHTML=linkDevsHtml();linkBindCard(document.getElementById('lkDevs').parentNode);}};
+      const z=document.getElementById('lkDevs');if(z){z.outerHTML=linkDevsHtml();linkBindCard(document.getElementById('lkDevs').parentNode);meLinkN();}};
     body.querySelector('#lkF1').onchange=saveF;body.querySelector('#lkF2').onchange=saveF;
     body.querySelector('[data-lkclose]').onclick=()=>this.close();},
   /* LA VEILLE DU POSTE — toutes les minutes, au retour au premier plan et au retour du réseau. */
@@ -38336,7 +38388,7 @@ function linkDevsHtml(){const chev=`<span class="mm-chev" aria-hidden="true">${u
         ic:uiIcon(linkDevIcon(d.label),20),cls:'pp-devrow'+(soon?' soon':''),attrs:`data-lkdev="${esc(d.id)}"`,tail:chev});}).join('')
     :`<div class="mm-row inert pp-devwait"><span class="mm-tx"><span class="mm-sub">${L===false?'Liste indisponible hors ligne.':'Chargement…'}</span></span></div>`;
   const n=Array.isArray(L)?L.length:0,f=linkFins();
-  return `<div class="acct-zone" id="lkDevs"><div class="auth-stats-h pp-devh">Connexions temporaires${n?`<span class="acct-hs">${n} en cours</span>`:''}</div>
+  return `<div class="acct-zone" id="lkDevs" data-ms="link"><div class="auth-stats-h pp-devh me-h1">Connexions temporaires${n?`<span class="acct-hs">${n} en cours</span>`:''}</div>
     <div class="acct-card acct-list">${rows}${menuRowHtml({label:'Connecter un appareil',sub:'viser le code affiché sur l’écran devant vous',ic:uiIcon('camera',20),cls:'pp-scanrow',attrs:'data-lkscan'})}</div>
     <div class="acct-card acct-list pp-finsc">${menuRowHtml({label:'Mes fins de garde',sub:'à chaque connexion',ic:uiIcon('clock',20),attrs:'data-lkfins',tail:`<span class="pp-mono pp-fv">${esc(f[0])} · ${esc(f[1])}</span>`+chev})}</div>
     <p class="pp-note pp-devf">Une connexion temporaire se termine seule à son heure, puis l’appareil s’efface. Au plus ${linkRules().dur} h, règle de votre administration.</p></div>`;}
@@ -38379,6 +38431,7 @@ function setSyncChip(state,text){
   // Fenêtre Compte ouverte : sa ligne d'état ET le bouton « Synchroniser maintenant » suivent
   // en DIRECT (mises à jour in-place, sans re-rendre la fenêtre — on ne casse pas une saisie).
   {const as=document.getElementById('authState');if(as)as.outerHTML=authStateHtml();}
+  {const ms=document.getElementById('meAcctSt');if(ms)ms.outerHTML=meAcctStHtml();}   // A880 : la rangée du compte, à la racine de « Moi »
   syncBtnRefresh();
   // Pastille d'état sur l'icône Compte de l'en-tête (présence + état de synchro), discrète.
   const dot=document.getElementById('acctDot'),top=document.getElementById('acctTop');
@@ -39018,7 +39071,78 @@ async function wipeGuard(){
   return !!(await confirmDlg((quoi?quoi+' n’'+(n+ns>1?'ont':'a')+' pas rejoint votre espace en ligne'+(on?' (synchronisation incomplète)':' (hors ligne)')+'. Effacé'+(n+ns>1?'s':'')+' maintenant, '+(n+ns>1?'ils seraient perdus':'il serait perdu')+' : exportez d’abord vos données, ou attendez le réseau.'
       :'Hors ligne : impossible de vérifier que tout a rejoint votre espace en ligne. Rien n’est marqué en attente sur cet appareil.'),
     {title:'Effacer quand même cet appareil ?',yes:'Effacer quand même',danger:true}));}
-function renderAuth(){const body=document.getElementById('meView')||document.getElementById('authBody');if(!body)return;
+/* ===== « MOI » AU TÉLÉPHONE : LE COMPTE, CE QUI EST À SUIVRE, PUIS DES RANGÉES (A880) =====
+   La page avait reçu trois portes en six semaines sans être repensée : 3 510 px à 390 de large (4,2 écrans), les portes
+   AVANT le compte et au-dessus de « Saisissez le code », 83 % de la hauteur en réglages déroulés sur place. Option A de la
+   planche, choisie par l'auteur : les quatre onglets restent ; « Moi » devient une RACINE de rangées — le compte, « À
+   suivre », puis des groupes — et chaque rangée ouvre SA page (« ‹ Moi », le grand titre, le retour du système).
+   LE CONTENU N'EST PAS RÉÉCRIT : `renderAuth0` rend tout comme avant, chaque section dit son nom (`data-ms`), et la feuille
+   de style ne montre que la section ouverte. Les identifiants, les écouteurs et les repeints partiels (`#lkDevs`,
+   `#authState`, `#acctLibs`) restent ceux du bureau ; au bureau et dans la fenêtre « Moi » d'une aide, rien ne change.
+   Une connexion en cours (code attendu, suppression du compte) EST la page « Compte » : rien d'autre à l'écran. */
+const ME_SECS={compte:['Compte',''],link:['Connexions temporaires','Le temps d’une garde, sur un autre appareil.'],libs:['Bibliothèques','Où vivent les aides, et qui y a accès.'],
+  colls:['Mes collections','Votre rangement, à vous seul.'],links:['Liens et raccourcis','Vers une page de l’application, depuis une autre app.'],
+  aff:['Affichage',''],al:['Alarmes',''],sess:['Sessions et journal',''],dev:['Données et dépannage','Ce qui est gardé sur cet appareil.']};
+let _meWas,_meY=0;
+function meSecCur(){if(state.view!=='library'||!tabNavOn()||homeTab()!=='me'||linkLocked())return '';
+  if(!linkShared()&&(_authDelete||(!Auth.signedIn()&&_authStep.mode!=='email')))return 'compte';
+  const k=state.meSec;return (typeof k==='string'&&Object.prototype.hasOwnProperty.call(ME_SECS,k))?k:'';}
+function meGo(k){if(!meSecCur())_meY=window.scrollY||0;state.meSec=k;render();window.scrollTo(0,0);const m=main.querySelector('.home-main');if(m)m.scrollTop=0;}
+function meBack(){let y=0;
+  if(_authDelete){_authDelete=false;state.meSec='compte';}
+  else if(!Auth.signedIn()&&_authStep.mode!=='email'){_authStep={mode:'email',email:'',msg:'',msgcls:''};state.meSec='compte';}
+  else{state.meSec=null;y=_meY;}
+  render();window.scrollTo(0,y);}
+function meAcctStHtml(){const st=myAccountStatus==='pending'?'En attente de validation':myAccountStatus==='rejected'?'Compte refusé':'';
+  if(st)return `<span class="mm-sub" id="meAcctSt">${st}</span>`;
+  const cls=_syncUi.state==='err'?' err':_syncUi.state==='off'?' off':_syncUi.state==='busy'?' pending':'',when=(_syncUi.state==='ok'&&_lastSyncT)?' · '+fmtHMS(_lastSyncT).slice(0,5):'';
+  return `<span class="auth-state me-st${cls}" id="meAcctSt"><span class="auth-dot"></span>${esc(_syncUi.text)}${esc(when)}</span>`;}
+// La rangée « Connecter un appareil » suit la liste des appareils, relue en asynchrone (`Link.loadDevs` ne repeint que `#lkDevs`).
+function meLinkN(){const r=document.querySelector('#meView [data-mesec="link"]');if(!r)return;const n=Array.isArray(_linkDevs)?_linkDevs.length:0;let v=r.querySelector('.me-v');
+  if(!n){if(v)v.remove();return;}
+  if(!v){v=document.createElement('span');v.className='me-v';r.insertBefore(v,r.querySelector('.mm-chev'));}v.textContent=n+' en cours';}
+function meRootHtml(body){const chev=`<span class="mm-chev" aria-hidden="true">${uiIcon('chev',18)}</span>`,si=Auth.signedIn(),sh=linkShared(),u=Auth.user()||{};
+  const a=k=>!!body.querySelector(':scope>[data-ms~="'+k+'"]');
+  const row=(k,label,sub,val,attrs)=>menuRowHtml({label,sub,attrs:attrs||`data-mesec="${k}"`,tail:(val?`<span class="me-v">${esc(val)}</span>`:'')+chev});
+  const grp=(t,rows,cls)=>rows?`<div class="acct-zone me-grp">${t?`<div class="auth-stats-h">${t}</div>`:''}<div class="acct-card acct-list${cls?' '+cls:''}">${rows}</div></div>`:'';
+  let h='';
+  if(!sh){const nd=Array.isArray(_linkDevs)?_linkDevs.length:0;
+    h+=grp('',si?`<button type="button" class="mm-row me-id" data-mesec="compte" aria-label="${esc('Compte '+(u.email||''))}"><span class="auth-avatar me-av" aria-hidden="true">${esc(((u.email||'?').trim().slice(0,2)||'?').toUpperCase())}</span><span class="mm-tx"><span class="mm-lb">${esc(u.email||'')}</span>${meAcctStHtml()}</span>${chev}</button>`
+        +(a('link')?row('link','Connecter un appareil','viser le code affiché sur son écran',nd?nd+' en cours':''):'')
+      :row('compte','Se connecter','pour retrouver vos aides sur vos autres appareils','facultatif'));}
+  h+=`<div id="meAdmSlot"></div>`;
+  h+=grp('À suivre',suiviDoorHtml()+veilleDoorHtml()+apprDoorHtml(),'me-doors');
+  {const np=myLibraries.length,ni=myInvites.length;
+   h+=grp('Rangement',(a('libs')?row('libs','Bibliothèques','Perso'+(np?' et '+nb(np,'partagée'):''),ni?nb(ni,'invitation'):''):'')
+     +row('colls','Mes collections',nb(colls.length+1,'collection'))+row('links','Liens et raccourcis','partager un lien vers une page de l’app'));}
+  {const th={auto:'automatique',light:'clair',dark:'sombre'}[_themeMode()]||'automatique',z=currentZoom(),np=('Notification'in window)?Notification.permission:'';
+   h+=grp('Réglages',row('aff','Affichage','thème '+th+' · texte à '+z+' %')
+     +row('al','Alarmes',np==='granted'?'notifications autorisées':np==='denied'?'notifications refusées':np?'notifications à autoriser':'son, vibration, écran')
+     +(sh?'':row('','Veille et IA','recherche '+(veillePaused()?'en pause':'active')+' · IA '+(ia.on?(iaSrvOn()?'branchée':'par copier-coller'):'éteinte'),'','data-iaset'))
+     +row('sess','Sessions et journal',nb(myTags().length,'étiquette')+(si&&!sh?' · historique '+(sessSyncOn()?'synchronisé':'sur cet appareil'):'')));}
+  h+=grp('Cet appareil',row('dev','Données et dépannage',nb(fiches.length,'aide')+' · '+nb(protocols.length,'protocole'))
+    +row('','Prendre en main','les gestes, le glossaire, l’exercice guidé','','data-meguide'));
+  return h;}
+function meApply(){const body=document.getElementById('meView');if(!body)return;const pg=body.closest('.hv-page');
+  if(_meWas===false&&Auth.signedIn()&&state.meSec==='compte')state.meSec=null;_meWas=Auth.signedIn();   // connecté à l'instant : on retrouve la racine, son compte en tête
+  const sec=meSecCur();
+  if(pg&&pg.hasAttribute('data-mesec')!==tabNavOn()||(pg&&tabNavOn()&&pg.getAttribute('data-mesec')!==sec)){render();return;}   // la tête de page (grand titre, « ‹ Moi ») ne dit plus la section : on redessine
+  if(!tabNavOn()||linkLocked()){body.removeAttribute('data-sec');return;}
+  [...body.children].forEach(c=>{if(!c.hasAttribute('data-ms')&&c.id!=='admDoor')c.setAttribute('data-ms',sh0(c));});
+  if(sec&&!body.querySelector(':scope>[data-ms~="'+sec+'"]')){state.meSec=null;render();return;}   // une section qui n'existe pas ici (plus de compte, poste partagé)
+  body.setAttribute('data-sec',sec||'root');
+  if(sec){const t=ME_SECS[sec][1];if(t)body.insertAdjacentHTML('afterbegin',`<p class="st-hint me-sh" data-ms="${sec}">${esc(t)}</p>`);return;}
+  const carte=body.querySelector(':scope>[data-ms~="root"]');
+  if(carte)carte.insertAdjacentHTML('afterend',meRootHtml(body));else body.insertAdjacentHTML('afterbegin',meRootHtml(body));
+  {const ad=body.querySelector(':scope>#admDoor'),sl=body.querySelector('#meAdmSlot');if(ad&&sl)sl.appendChild(ad);else if(sl)sl.remove();}}
+// Ce qui n'a pas dit sa section appartient au compte ; sur un poste partagé, sa carte (une seule sortie, A651) reste en tête de la racine.
+const sh0=c=>linkShared()&&c.classList.contains('pp-card')?'root compte':'compte';
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;let b;
+  if(t.closest('[data-meback]')){e.preventDefault();meBack();return;}
+  if((b=t.closest('#meView [data-mesec]'))){e.preventDefault();meGo(b.dataset.mesec);return;}
+  if(t.closest('#meView [data-meguide]')){e.preventDefault();openGuide();return;}});
+function renderAuth(){renderAuth0();meApply();}
+function renderAuth0(){const body=document.getElementById('meView')||document.getElementById('authBody');if(!body)return;
   /* A372 : le champ ACTIF se relâche AVANT que le DOM ne soit remplacé — un champ retiré sous le
      clavier ne fait pas de blur, donc pas de focusout, donc pas de recollage (`unpan`) : sur iOS 27
      la fenêtre restait décalée hors écran après « Recevoir le code » (signalé, non reproduit au
@@ -39261,13 +39385,13 @@ function acctLibsHtml(){
          portait le bouton : un lecteur ou un éditeur n'avait aucune porte. */
       return menuRowHtml({label:l.name||'Bibliothèque partagée',sub:(ROLE_FR[l.role]||'Lecteur')+' · '+n(cnt(l.id)),ic:uiIcon('book',20),
         attrs:admin?`data-libedit="${esc(l.id)}" aria-label="Modifier la bibliothèque « ${esc(l.name||'')} »"`:`data-libleave="${esc(l.id)}" aria-haspopup="dialog" aria-label="Quitter la bibliothèque « ${esc(l.name||'')} »…"`,tail:chev});}));
-  return `<div class="acct-zone" id="acctLibs"><div class="auth-stats-h">Bibliothèques <span class="acct-hs">où vivent les aides, et qui y a accès</span></div><div class="acct-card acct-list">${inviteRowsHtml()}${rows.join('')}${libReqRowsHtml()}${libNewOn()?`<button type="button" class="catmenu-new" data-newlib>＋ ${esc(libNewLbl())}</button>`:''}</div></div>`;}
+  return `<div class="acct-zone" id="acctLibs" data-ms="libs"><div class="auth-stats-h me-h1">Bibliothèques <span class="acct-hs">où vivent les aides, et qui y a accès</span></div><div class="acct-card acct-list">${inviteRowsHtml()}${rows.join('')}${libReqRowsHtml()}${libNewOn()?`<button type="button" class="catmenu-new" data-newlib>＋ ${esc(libNewLbl())}</button>`:''}</div></div>`;}
 /* A475 : MES COLLECTIONS dans Moi, connecté ou non (elles vivent sur l'appareil, et suivent le compte s'il y en a un).
    Une rangée mène à la collection depuis l'accueil ; ailleurs elle informe (on ne quitte pas une aide ouverte par Moi). */
 function acctCollsHtml(){const go=state.view==='library';
   const rows=[collById(COLL_PIN)].concat(colls).map(c=>menuRowHtml({label:c.name,sub:(c.id===COLL_PIN?'en tête de l’accueil · ':'')+nb(collItems(c).length,'élément'),
     ic:c.id===COLL_PIN?pinIcon(true):uiIcon('bookmark',20),inert:!go,attrs:go?`data-collgo="${esc(c.id)}"`:'',tail:go?`<span class="mm-chev" aria-hidden="true">${uiIcon('chev',18)}</span>`:''}));
-  return `<div class="acct-zone" id="acctColls"><div class="auth-stats-h">Mes collections <span class="acct-hs">votre rangement, à vous seul</span></div><div class="acct-card acct-list">${rows.join('')}`
+  return `<div class="acct-zone" id="acctColls" data-ms="colls"><div class="auth-stats-h me-h1">Mes collections <span class="acct-hs">votre rangement, à vous seul</span></div><div class="acct-card acct-list">${rows.join('')}`
     +`<button type="button" class="catmenu-new" data-collnew>＋ Nouvelle collection</button></div></div>`;}
 /* A586 — LIENS ET RACCOURCIS dans Moi, connecté ou non : chaque destination stable de `APP_LINKS`, puis une rangée par
    bibliothèque (s'il y en a une partagée) et par collection. Toucher une rangée DONNE le lien (feuille de partage, sinon
@@ -39280,7 +39404,7 @@ function acctLinksHtml(){
     attrs:`data-applink="${esc(frag)}" data-applinkn="${esc(name)}" aria-label="${esc('Partager le lien « '+name+' »')}"`,tail:`<span class="mm-chev" aria-hidden="true">${uiIcon('share',18)}</span>`});
   const libs=myLibraries.length?[row('Perso',appLinkFrag('lib',''),'user')].concat(sortedLibraries().map(l=>row(l.name||'Bibliothèque partagée',appLinkFrag('lib',l.id),'book'))):[];
   const cs=colls.map(c=>row(c.name,appLinkFrag('coll',c.id),'bookmark'));
-  return `<div class="acct-zone" id="acctLinks"><div class="auth-stats-h">Liens et raccourcis <span class="acct-hs">vers une autre app</span></div><div class="acct-card acct-list">`
+  return `<div class="acct-zone" id="acctLinks" data-ms="links"><div class="auth-stats-h me-h1">Liens et raccourcis <span class="acct-hs">vers une autre app</span></div><div class="acct-card acct-list">`
     +APP_LINK_ROWS.map(([go,name,ic])=>row(name,appLinkFrag(go),ic)).join('')+libs.join('')+cs.join('')+`</div>`
     +`<div class="st-hint" style="margin-bottom:4px">Touchez une rangée pour partager ou copier son lien.<details class="acct-more"><summary>En savoir plus</summary>Dans l’app <b>Raccourcis</b> d’Apple, l’action « Ouvrir les URL » suivie du lien crée un raccourci « Créer une aide » ou « Accès direct », à lancer par Siri, depuis l’écran d’accueil ou un widget. Le lien ne transporte <b>aucune donnée</b> : il ouvre l’endroit, et ce qu’on y voit vient de l’appareil qui l’ouvre. Sur iPhone et iPad, iOS ouvre parfois un lien venu d’une autre app dans Safari plutôt que dans l’app installée, et Safari n’a pas les mêmes données : essayez-le une fois avant d’en dépendre.</details></div></div>`;}
 function accountPrefsHtml(slot){
@@ -39289,7 +39413,7 @@ function accountPrefsHtml(slot){
   const z=currentZoom();
   const nl=myLibraries.length+1; // + Perso
   const HINT={100:'M · 100 %',115:'L · 115 %',130:'XL · 130 %'};
-  return `${acctCollsHtml()}${acctLinksHtml()}<div class="acct-zone"><div class="auth-stats-h">Sur cet appareil</div>
+  return `${acctCollsHtml()}${acctLinksHtml()}<div class="acct-zone" data-ms="dev al aff sess"><div class="ms" data-ms="dev"><div class="auth-stats-h me-h1">Sur cet appareil</div>
     <div class="acct-card"><p class="dev-line"><b>${fiches.length}</b> aide${fiches.length>1?'s':''} · <b>${protocols.length}</b> protocole${protocols.length>1?'s':''} · <b>${nl}</b> bibliothèque${nl>1?'s':''}</p>
     ${''/* Un SEUL conteneur pour les trois boutons : deux `.auth-actions` collés donnaient 0 px entre « Exporter
        mes données » et « Prendre en main », 12 entre les deux suivants (signalé). */}
@@ -39297,14 +39421,14 @@ function accountPrefsHtml(slot){
     ${''/* A659 — LES ALARMES SE RÈGLENT AU CALME. La permission de notification se demandait à la première
       coche d'une session (une boîte du navigateur sur la check-list : règle 11) ; elle se donne ici, sur un
       geste. « Tester » fait entendre et voir l'alarme AVANT d'en dépendre (son, vibration, flash). */}
-    ${!linkShared()?`<div class="auth-stats-h">Veille et IA</div>
+    </div>${!linkShared()?`<div class="ms" data-ms="ia"><div class="auth-stats-h">Veille et IA</div>
     <div class="acct-card"><p class="dev-line">Recherche des parutions : ${veillePaused()?'en pause':'active'} · Aide par une IA : ${ia.on?'activée':'éteinte'}${ia.rev===false?' · Révision : coupée':''}</p>
-    <div class="auth-actions"><button type="button" class="btn" data-iaset>Régler</button></div></div>`:''}   ${''/* A859 */}
-    <div class="auth-stats-h">Alarmes</div>
+    <div class="auth-actions"><button type="button" class="btn" data-iaset>Régler</button></div></div></div>`:''}   ${''/* A859 */}
+    <div class="ms" data-ms="al"><div class="auth-stats-h me-h1">Alarmes</div>
     <div class="acct-card"><p class="dev-line" id="alNotifLine">${alNotifTxt()}</p>
     <div class="auth-actions"><button type="button" class="btn" id="alTest">Tester l’alarme</button>${('Notification'in window&&Notification.permission==='default')?'<button type="button" class="btn" id="alNotif">Autoriser les notifications</button>':''}</div></div>
-    <div class="st-hint" style="margin-bottom:4px">Un minuteur échu sonne, vibre et fait clignoter l’écran. La notification prévient quand l’application est en arrière-plan.</div>
-    <div class="auth-stats-h">Affichage</div>
+    <div class="st-hint" style="margin-bottom:4px">Un minuteur échu sonne, vibre et fait clignoter l’écran. La notification prévient quand l’application est en arrière-plan.</div></div>
+    <div class="ms" data-ms="aff"><div class="auth-stats-h me-h1">Affichage</div>
     ${''/* ⚠ LE THÈME REJOINT LES RÉGLAGES (7a, « Points ouverts ») : il vivait dans l'en-tête de
       l'accueil, où il occupait une des quatre rangées collantes les plus disputées du produit
       pour un geste qu'on fait une fois. C'est un RÉGLAGE de personne, comme la taille du texte
@@ -39337,8 +39461,8 @@ function accountPrefsHtml(slot){
     ${Auth.signedIn()?`<div class="set-row" style="margin-top:12px"><span class="set-l" id="acLbl">Couleur d'accent</span>
     <div class="accent-row" role="radiogroup" aria-labelledby="acLbl">${ACCENT_IDS.map(a=>`<button type="button" class="acc-sw a-${a||'clinique'}${currentAccent()===a?' on':''}" data-accent="${a}" role="radio" aria-checked="${currentAccent()===a?'true':'false'}" title="${ACCENT_LBL[a]}" aria-label="Accent ${ACCENT_LBL[a]}"><span aria-hidden="true">${acctIniTxt()}</span></button>`).join('')}</div></div>
     <div class="st-hint" style="margin-bottom:4px">Colore <b>vos initiales</b> — le bouton de votre compte, en haut ou dans la colonne de gauche — et rien d'autre.<details class="acct-more"><summary>En savoir plus</summary>Sur un appareil partagé, il dit d'un coup d'œil à quel compte appartient cette fenêtre. L'accent s'arrête là : dans cette application une couleur porte toujours un sens — rouge ce qui tue si on l'oublie, ambre là où l'on se trompe, vert ce qui est confirmé — et une teinte répandue sur l'écran entrerait en concurrence avec eux.</details></div>`:''}
-    ${Auth.signedIn()?sessSyncPrefHtml():''}
-    ${tagsPrefHtml()}</div>`;}
+    </div><div class="ms" data-ms="sess">${Auth.signedIn()?sessSyncPrefHtml():''}
+    ${tagsPrefHtml()}</div></div>`;}
 /* ═══ HISTORIQUE SYNCHRONISÉ — LA BASCULE, ET CE QU'ELLE DIT ══════════════════════════════════
    Elle LÈVE un invariant écrit du projet : jusqu'ici les sessions ne quittaient jamais l'appareil.
    Une bascule qui inverse une promesse doit donc DIRE ce qu'elle change, pas seulement s'allumer —
@@ -39628,14 +39752,16 @@ function renderAuthLogin(body){
       Sync.full();};
   }}
 const authModal=document.getElementById('authModal');
-function openAuth(){_authDelete=false;
+function openAuth(conn){_authDelete=false;
+  if(conn===true&&!Auth.signedIn())state.meSec='compte';   // A880 : qui vient SE CONNECTER (un bouton le dit) arrive sur la connexion ; « Moi » tout court ouvre la racine
   if(homeTabsOn())setHomeTab('me');else{authModal.classList.add('on');renderAuth();}
   if(Auth.signedIn()){refreshAccountStatus().then(renderAuth).catch(()=>{}); // rafraîchit un statut potentiellement périmé, sans bloquer l'ouverture
     confirmHeldEdits();}   // re-propose les modifications hors connexion laissées en attente (✕ à la question précédente)
 }
 function closeAuth(){authModal.classList.remove('on');}
 // A389 : « Gérer » des bibliothèques (colonne de l'accueil) — Moi, posé sur sa section Bibliothèques.
-function openMoiZone(id){openAuth();requestAnimationFrame(()=>{const z=document.getElementById(id);if(z)z.scrollIntoView({block:'start'});});}
+function openMoiZone(id){{const k={acctColls:'colls',acctLibs:'libs',acctLinks:'links'}[id];if(k)state.meSec=k;}   // A880 : au téléphone, la zone est une page
+  openAuth();if(state.meSec&&!meSecCur())state.meSec=null;requestAnimationFrame(()=>{const z=document.getElementById(id);if(z)z.scrollIntoView({block:'start'});});}
 const openLibMgr=()=>openMoiZone('acctLibs');
 document.getElementById('acctTop').onclick=openAuth;
 bindModalDismiss(authModal,closeAuth);
@@ -39683,7 +39809,7 @@ function renderStorageInfo(){const body=document.getElementById('storageBody');i
     :`<button class="btn primary auth-full" id="stgConnect">Créer un compte / se connecter</button>`)
     +`<div class="stg-repair"><button class="btn sm" id="repairAppBtn">Réparer l'application</button>
       <p class="stg-repair-hint">Recharge une copie neuve de l'application — utile si elle semble bloquée sur une ancienne version. Vos fiches, notes et sessions ne sont pas touchées.</p></div>`;
-  const c=body.querySelector('#stgConnect');if(c)c.onclick=()=>{closeStorageInfo();openAuth();};
+  const c=body.querySelector('#stgConnect');if(c)c.onclick=()=>{closeStorageInfo();openAuth(true);};
   const rb=body.querySelector('#repairAppBtn');
   if(rb)rb.onclick=async()=>{if(rb.disabled)return;rb.disabled=true;rb.textContent='Réparation…';
     const ok=await repairApp();   // false = refus hors connexion (l'app recharge sinon)
@@ -44284,7 +44410,7 @@ const _hOn=id=>{const e=_hEl(id);return !!e&&e.classList.contains('on');};
 function collUp(){state.coll=null;if(state.selOn)selEnd();render();const s=main.querySelector('.home-main');window.scrollTo(0,0);if(s)s.scrollTop=0;}
 function _hViewLevels(){const v=state.view,rs=(state.readStack||[]).length;
   if(v==='library'){const t=homeTab(),c=t==='biblio'?ctgDepth():(t==='aides'&&state.coll?1:0);   // A602 : un niveau du catalogue est un niveau du retour ; A617 : une collection ouverte aussi
-    if(tabNavOn())return c;   // A517 (A510 §2) : un onglet n'est pas un niveau (Administration y est une fenêtre)
+    if(tabNavOn())return c+(t==='me'&&meSecCur()?1:0);   // A517 (A510 §2) : un onglet n'est pas un niveau (Administration y est une fenêtre) ; A880 : une page de « Moi » en est un
     return t==='admin'?2:t!=='aides'?1+c:c;}   // A494 : Administration s'ouvre depuis Moi
   const ed=w=>{const d=w==='edit'?state.draft:state.pdraft;return d&&(w==='edit'?fiches:protocols).some(x=>x.id===d.id)?2+rs:1;};
   if(v==='edit'||v==='protocolEdit')return ed(v);
@@ -44305,7 +44431,7 @@ const _H_LAYERS=[
   [()=>_hOn('flowFull')?1:0,()=>closeFlowFull],
   [()=>_hOn('lightbox')?1:0,()=>closeLightbox],
   [()=>edFocusOn()?1:0,()=>()=>edFocusSet(null)],   // A521 : la page d'un bloc est un niveau
-  [_hViewLevels,()=>state.view==='library'?(homeTab()==='biblio'&&ctgDepth()?ctgUp:homeTab()==='aides'&&state.coll?collUp:()=>setHomeTab(homeTab()==='admin'?'me':'aides')):()=>_hEl('hdrBack').click()]];
+  [_hViewLevels,()=>state.view==='library'?(homeTab()==='biblio'&&ctgDepth()?ctgUp:homeTab()==='aides'&&state.coll?collUp:tabNavOn()&&homeTab()==='me'&&meSecCur()?meBack:()=>setHomeTab(homeTab()==='admin'?'me':'aides')):()=>_hEl('hdrBack').click()]];
 const _histLevels=()=>_H_LAYERS.reduce((t,[n])=>t+n(),0);
 function _histBackAction(){const l=_H_LAYERS.find(([n])=>n()>0);return l?l[1]():null;}
 const _hDepth=()=>{const s=history.state;return s&&s.ac===_H_ID?s.d:-1;};
@@ -44378,7 +44504,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
   window.__ac_test__={mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
-    txNorm,ficheHaystack,protocolHaystack,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
+    txNorm,ficheHaystack,protocolHaystack,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
     pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,monPick,reviewNotes,stepNote,stepShortcut,carryParts,

@@ -3085,6 +3085,7 @@
   .vl-a{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;padding:0 4px;font-size:var(--t-body);font-weight:700;color:var(--act)}
   .vl-el{display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;margin:0;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
   .su-card .vl-el:first-child{border-top:0}
+  .vl-ed{display:flex;align-items:center;gap:12px}.vl-ed>.su-s{flex:1;min-width:0}.vl-ed>.btn{flex:none}   /* A881 */
   .vl-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 6px}
   .vl-line>.su-s{flex:1;min-width:0}
   .vl-line .linkbtn{margin-left:0;min-height:32px}
@@ -7271,6 +7272,30 @@
   /* Zone structurante de la fenêtre Compte (« Cet appareil », « Administration ») : frontière
      nette entre gérer MON COMPTE et gérer CET APPAREIL (audit v4.5). */
   .acct-zone{margin-top:18px}
+  /* A880 — « MOI » AU TÉLÉPHONE. `.ms` n'est une boîte nulle part (les sections d'une même zone restent sœurs au bureau) ;
+     `#meView[data-sec]` n'existe qu'au téléphone : la racine ne montre que ses groupes, une page que sa section. Ce qui n'a
+     pas dit sa section est caché des deux côtés (une zone repeinte par `outerHTML` garde son nom : il vient du rendu). */
+  .ms{display:contents}
+  #meView[data-sec="root"]>:not(.me-grp):not(#meAdmSlot):not([data-ms~="root"]){display:none}
+  #meView[data-sec="compte"]>:not([data-ms~="compte"]),#meView[data-sec="link"]>:not([data-ms~="link"]),#meView[data-sec="libs"]>:not([data-ms~="libs"]),
+  #meView[data-sec="colls"]>:not([data-ms~="colls"]),#meView[data-sec="links"]>:not([data-ms~="links"]),#meView[data-sec="aff"]>:not([data-ms~="aff"]),
+  #meView[data-sec="al"]>:not([data-ms~="al"]),#meView[data-sec="sess"]>:not([data-ms~="sess"]),#meView[data-sec="dev"]>:not([data-ms~="dev"]){display:none}
+  #meView[data-sec="aff"] .ms:not([data-ms="aff"]),#meView[data-sec="al"] .ms:not([data-ms="al"]),#meView[data-sec="sess"] .ms:not([data-ms="sess"]),#meView[data-sec="dev"] .ms:not([data-ms="dev"]){display:none}
+  #meView[data-sec]:not([data-sec="root"]) :is(.me-h1,#acctGuide){display:none}   /* le grand titre de la page le dit ; « Prendre en main » a sa rangée à la racine */
+  #meView[data-sec]:not([data-sec="root"])>.acct-zone,#meView[data-sec="root"]>.me-grp:first-child{margin-top:0}
+  #meView[data-sec="sess"] .auth-stats-h:first-child{margin-top:0!important}
+  .me-sh{margin:0 4px 12px}
+  #meAdmSlot{margin-top:12px}#meAdmSlot .adm-door{margin:0}
+  .me-v{flex:none;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
+  .me-grp .mm-sub{white-space:normal}   /* une sous-ligne de la racine se lit en entier (comme en Administration) : à 277 px utiles elle passe sur deux lignes, jamais « … » */
+  .me-av{width:36px;height:36px;border-radius:var(--r-2);font-size:var(--t-body)}
+  .me-id{min-height:56px}
+  .me-st{margin:0;font-size:var(--t-body);font-weight:500;line-height:1.3;min-width:0}
+  /* Les trois portes gardent leur balisage (leurs repeints et leurs écouteurs le visent) et prennent le dessin d'une rangée. */
+  .me-doors .su-door{margin:0;min-height:52px;padding:6px 0;border-radius:0;background:none;font-weight:600}
+  .me-doors .su-door:not(:first-child){border-top:1px solid var(--work-line)}
+  .me-doors .su-door>svg:first-child{color:var(--act)}.me-doors .su-door>svg:last-child{color:var(--ink-3)}
+  .me-doors .su-door .su-s{font-weight:500}
   /* A520 (lot 8) — Moi, même grammaire que l'accueil (A516) : intertitres en phrase 13,5/600 au-dessus de groupes
      sans ombre ; la sous-phrase reste en encre secondaire. */
   .auth-stats-h{font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none;padding:0 16px;margin:0 0 6px}

@@ -11799,6 +11799,105 @@ await sec('A851 · « À faire » se range par urgence : le retard et l’échu 
   await page.close();
 });
 
+await sec('A880-A882 · « Moi » au téléphone : le compte, « À suivre », des rangées qui ouvrent leur page ; la veille dans Identité ; les recommandations cherchées à part', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  const appels=[],cors={'access-control-allow-origin':'*'};
+  await page.route('https://eutils.ncbi.nlm.nih.gov/**',route=>{const u=decodeURIComponent(route.request().url());appels.push(u);
+    if(/esearch\.fcgi/.test(u)&&/\[tt\]/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{count:'0',idlist:[]}})});
+    if(/esearch\.fcgi/.test(u)&&!/\[ta\]/.test(u)&&/Consensus Development Conference\[pt\]\)$/.test((u.match(/term=([^&]*)/)||[])[1]||''))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{count:'1',idlist:['777']}})});
+    if(/esearch\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{count:'186',idlist:['401','402']}})});
+    if(/esummary\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({result:{uids:['777','401','402'],
+      777:{uid:'777',title:'A guideline published elsewhere',source:'Allergy',sortpubdate:'2025/01/01 00:00',pubtype:['Practice Guideline']},
+      401:{uid:'401',title:'A recent study',source:'Resuscitation',sortpubdate:'2025/10/01 00:00',pubtype:['Journal Article']},
+      402:{uid:'402',title:'A randomized trial',source:'Circulation',sortpubdate:'2025/06/01 00:00',pubtype:['Randomized Controlled Trial']}}})});
+    return route.fulfill({status:404,headers:cors,body:'nf'});});
+  await page.route(/\/rest\/v1\/|\/auth\/v1\/|\/functions\/v1\//,route=>route.fulfill({status:200,contentType:'application/json',headers:cors,body:'[]'}));
+  await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const vu=`(s=>{const e=document.querySelector(s);return !!e&&e.getBoundingClientRect().width>0;})`;
+  // 1. La racine : le compte d'abord, « À suivre » en un groupe, puis des rangées ; rien de déroulé.
+  const a=await page.evaluate(async()=>{const o={},V=s=>{const e=document.querySelector(s);return !!e&&e.getBoundingClientRect().width>0;},y=s=>document.querySelector(s).getBoundingClientRect().top;
+    setHomeTab('me');await __acCalme(400);const m=document.getElementById('meView');
+    o.sec=m.getAttribute('data-sec');o.titre=document.querySelector('.pg-ttl').textContent;
+    o.groupes=[...m.querySelectorAll(':scope>.me-grp>.auth-stats-h')].map(x=>x.textContent).join('|');
+    o.compte=V('#meView .me-id')&&/moi@x\.fr/.test(document.querySelector('#meView .me-id').textContent)&&V('#meAcctSt');
+    o.ordre=y('#meView .me-id')<y('#meView .me-doors')&&y('#meView .me-doors')<y('#meView [data-mesec="aff"]');
+    o.portes=m.querySelectorAll('.me-doors>.su-door').length;o.horsGroupe=[...document.querySelectorAll('#main .su-door')].filter(d=>!d.closest('.me-doors')).length;
+    o.replie=!V('#authSync')&&!V('#themeSeg')&&!V('#alTest')&&!V('#authOut')&&!V('#acctGuide');
+    o.h=document.documentElement.scrollHeight;
+    const rs=[...m.querySelectorAll('.mm-row,.su-door')].filter(r=>r.getBoundingClientRect().width>0);
+    o.rangees=rs.length;o.petites=rs.filter(r=>r.getBoundingClientRect().height<43.5).length;o.coupees=rs.filter(r=>[...r.querySelectorAll('.mm-lb')].some(l=>l.scrollWidth>l.clientWidth+1)).length;
+    o.deb=document.documentElement.scrollWidth>document.documentElement.clientWidth+1;o.niv=_histLevels();return o;});
+  t('A880 · la racine de « Moi » : le compte en tête (adresse, état), « À suivre » en un groupe de trois rangées, puis Rangement, Réglages, Cet appareil ; rien n’est déroulé sur place ; moins de deux écrans ; aucune rangée sous 44 px, aucun libellé coupé',
+    a.sec==='root'&&a.titre==='Moi'&&a.groupes==='À suivre|Rangement|Réglages|Cet appareil'&&a.compte&&a.ordre&&a.portes===3&&a.horsGroupe===0&&a.replie&&a.h<1600&&a.rangees>=13&&a.petites===0&&a.coupees===0&&!a.deb,JSON.stringify(a));
+  // 2. Une rangée ouvre SA page : « ‹ Moi », le grand titre, sa seule section ; le retour du système la referme et rend la place.
+  const b=await page.evaluate(async()=>{const o={},V=s=>{const e=document.querySelector(s);return !!e&&e.getBoundingClientRect().width>0;};
+    window.scrollTo(0,300);await __acCalme(100);const y0=window.scrollY;
+    document.querySelector('#meView [data-mesec="aff"]').click();await __acCalme(400);
+    o.titre=document.querySelector('.pg-ttl').textContent;o.retour=V('[data-meback]')&&/Moi/.test(document.querySelector('[data-meback]').textContent);
+    o.seule=V('#themeSeg')&&V('#zoomSeg')&&!V('#alTest')&&!V('#authSync')&&!V('#tgAdd')&&!V('#meView .me-grp')&&!V('#meView .me-h1');o.haut=window.scrollY===0;o.niv=_histLevels();
+    document.querySelector('#themeSeg .seg-btn:nth-of-type(3)').click();await __acCalme(300);o.regle=document.documentElement.getAttribute('data-theme')==='dark'&&document.querySelector('.pg-ttl').textContent==='Affichage';
+    document.querySelector('#themeSeg .seg-btn:nth-of-type(1)').click();await __acCalme(300);
+    _histBackAction()();await __acCalme(400);o.racine=document.getElementById('meView').getAttribute('data-sec')==='root'&&document.querySelector('.pg-ttl').textContent==='Moi';o.place=Math.abs(window.scrollY-y0)<2;o.niv2=_histLevels();
+    const P={};for(const k of ['compte','link','libs','colls','links','al','sess','dev']){meGo(k);await __acCalme(300);
+      P[k]=[document.querySelector('.pg-ttl').textContent,['#authSync','#lkDevs','#acctLibs','#acctColls','#acctLinks','#alTest','#tgAdd','#acctTrouble','#themeSeg','#authDelete'].filter(V).join(',')].join(':');meBack();await __acCalme(200);}
+    o.pages=P;return o;});
+  t('A880 · « Affichage » ouvre sa page : « ‹ Moi », le grand titre, ses seuls réglages, en haut ; un réglage s’y change sans en sortir ; le retour du système ramène à la racine, à la place quittée ; un niveau de retour, pas deux',
+    b.titre==='Affichage'&&b.retour&&b.seule&&b.haut&&b.niv===a.niv+1&&b.regle&&b.racine&&b.place&&b.niv2===a.niv,JSON.stringify({b:{...b,pages:0},a:a.niv}));
+  t('A880 · chaque page ne montre que sa section : Compte (synchroniser, zone sensible), Connexions temporaires, Bibliothèques, Mes collections, Liens et raccourcis, Alarmes, Sessions et journal, Données et dépannage',
+    b.pages.compte==='Compte:#authSync,#authDelete'&&b.pages.link==='Connexions temporaires:#lkDevs'&&b.pages.libs==='Bibliothèques:#acctLibs'&&b.pages.colls==='Mes collections:#acctColls'&&b.pages.links==='Liens et raccourcis:#acctLinks'&&b.pages.al==='Alarmes:#alTest'&&b.pages.sess==='Sessions et journal:#tgAdd'&&b.pages.dev==='Données et dépannage:#acctTrouble',JSON.stringify(b.pages));
+  // 3. L'administrateur : sa porte sous le compte, avant « À suivre » ; quitter l'onglet referme la page ; retaper l'onglet aussi.
+  const c=await page.evaluate(async()=>{const o={},y=s=>document.querySelector(s).getBoundingClientRect().top;
+    myIsAppAdmin=true;render();await __acCalme(400);const d=document.getElementById('admDoor');
+    o.porte=!!d&&d.getBoundingClientRect().width>0&&d.parentNode.id==='meAdmSlot'&&y('#meView .me-id')<y('#admDoor')&&y('#admDoor')<y('#meView .me-doors')&&/Administration/.test(d.textContent);
+    o.sansSuppr=(()=>{meGo('compte');const r=!document.getElementById('authDelete');meBack();return r;})();
+    d.click&&document.getElementById('admDoor').click();await __acCalme(400);o.adm=admModal.classList.contains('on');admModal.classList.remove('on');myIsAppAdmin=false;render();await __acCalme(300);
+    meGo('al');await __acCalme(200);setHomeTab('sessions');await __acCalme(200);setHomeTab('me');await __acCalme(300);o.quitte=document.getElementById('meView').getAttribute('data-sec')==='root';
+    meGo('al');await __acCalme(200);document.querySelector('#tabNav [data-tab="me"]').click();await __acCalme(300);o.retape=document.getElementById('meView').getAttribute('data-sec')==='root';return o;});
+  t('A880 · un administrateur a sa porte « Administration » sous le compte, avant « À suivre », et elle ouvre l’administration ; son compte ne porte pas « Supprimer » ; quitter l’onglet, ou le retaper, ramène à la racine',
+    c.porte&&c.sansSuppr&&c.adm&&c.quitte&&c.retape,JSON.stringify(c));
+  // 4. Sans compte : l'invite est une rangée, en tête ; « À suivre » reste ; une connexion en cours est seule à l'écran.
+  const d=await page.evaluate(async()=>{const o={},V=s=>{const e=document.querySelector(s);return !!e&&e.getBoundingClientRect().width>0;},m=()=>document.getElementById('meView');
+    Auth.session=null;render();await __acCalme(400);const r=m().querySelector('.me-grp .mm-row');
+    o.invite=/Se connecter/.test(r.textContent)&&/facultatif/.test(r.textContent)&&r.dataset.mesec==='compte';o.suivre=m().querySelectorAll('.me-doors>.su-door').length;
+    o.sansBib=!m().querySelector('[data-mesec="libs"]')&&!m().querySelector('[data-mesec="link"]');
+    r.click();await __acCalme(400);o.page=document.querySelector('.pg-ttl').textContent==='Compte'&&V('#meView .auth-privacy')&&!V('#main .su-door')&&!V('#meView .me-grp');
+    _authStep={mode:'code',email:'moi@x.fr',msg:'',msgcls:''};state.meSec=null;render();await __acCalme(400);
+    o.code=meSecCur()==='compte'&&V('#authCode')&&!V('#main .su-door')&&!V('#meView .me-grp')&&V('[data-meback]');
+    document.querySelector('[data-meback]').click();await __acCalme(300);o.r1=meSecCur()==='compte'&&_authStep.mode==='email'&&!V('#authCode');
+    document.querySelector('[data-meback]').click();await __acCalme(300);o.r2=m().getAttribute('data-sec')==='root';return o;});
+  t('A880 · sans compte : « Se connecter · facultatif » est la première rangée, « À suivre » reste dessous, ni bibliothèques ni appareils ; pendant la saisie du code, la page ne montre que la connexion (aucune porte, aucun réglage) ; « ‹ Moi » revient au choix, puis à la racine',
+    d.invite&&d.suivre===3&&d.sansBib&&d.page&&d.code&&d.r1&&d.r2,JSON.stringify(d));
+  // 5. Au bureau, rien ne change : tout est à l'écran, aucune racine.
+  await page.evaluate(()=>{Auth.session={access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}};});
+  await page.setViewportSize({width:1280,height:800});await calme(page,500);
+  const e=await page.evaluate(async()=>{const V=s=>{const x=document.querySelector(s);return !!x&&x.getBoundingClientRect().width>0;};setHomeTab('me');render();await __acCalme(400);const m=document.getElementById('meView');
+    return {sec:m.hasAttribute('data-sec'),tout:V('#authSync')&&V('#themeSeg')&&V('#alTest')&&V('#acctGuide')&&V('#acctColls'),racine:!!m.querySelector('.me-grp'),ms:getComputedStyle(m.querySelector('.ms')).display,titres:[...m.querySelectorAll('.me-h1')].every(h=>h.getBoundingClientRect().width>0)};});
+  t('A880 · au bureau, « Moi » est inchangé : toutes les sections à l’écran, aucune racine, les sections d’une zone restent sœurs (`display:contents`)',!e.sec&&e.tout&&!e.racine&&e.ms==='contents'&&e.titres,JSON.stringify(e));
+  // 6. A881 — la veille se règle dans Identité, même pour un brouillon ; A882 — les recommandations cherchées à part, la coupe dite.
+  await page.setViewportSize({width:390,height:844});await calme(page,400);
+  const f=await page.evaluate(async()=>{const o={},fi=fiches[0];fiches.concat(protocols).forEach(x=>{if(x!==fi)veille.els[x.id]={m:'off',t:[]};});
+    fi.status='draft';veille.els[fi.id]={m:'man',t:['heart arrest']};veilleSave();await openEdit(fi.id);await __acCalme(500);
+    const tg=document.querySelector('[data-identtgl]');if(tg&&tg.getAttribute('aria-expanded')==='false'){tg.click();await __acCalme(300);}
+    const v=document.getElementById('edVeille');o.rangee=!!v&&v.getBoundingClientRect().width>0&&/À la main : heart arrest · commencera à la validation/.test(v.textContent);
+    const bt=v.querySelector('[data-vlel]'),c=bt.getBoundingClientRect();o.bouton=bt.textContent==='Régler'&&c.height>=31.5&&c.width>=31.5;
+    bt.click();await __acCalme(300);o.fenetre=veilleElModal.classList.contains('on')&&/brouillon : le réglage est gardé/.test(document.getElementById('veilleElBody').textContent);
+    document.querySelector('#veilleElBody [data-vlmode="off"]').click();await __acCalme(200);document.querySelector('#veilleElFoot [data-vlelx="ok"]').click();await __acCalme(300);
+    o.ecrit=veille.els[fi.id].m==='off'&&document.getElementById('edVeille').textContent.replace(/Régler$/,'')==='Pas de veille'&&state.view==='edit';
+    veille.els[fi.id]={m:'man',t:['heart arrest']};fi.status='validated';fi.validatedAt='2024-03';veilleSave();return o;});
+  t('A881 · l’éditeur porte une rangée « Veille » dans Identité : l’état en une ligne, « Régler » ouvre le réglage de l’élément (un brouillon y est dit : la recherche commencera à la validation), et la rangée se relit sans quitter l’éditeur',f.rangee&&f.bouton&&f.fenetre&&f.ecrit,JSON.stringify(f));
+  appels.length=0;
+  const g=await page.evaluate(async()=>{const o={},fi=fiches[0];state.draft=null;state.view='library';render();await veilleRun(true);const c=veille.ca[fi.id];
+    o.ids=c.ids.join(',');o.n=c.n;_vlv.tab='lire';_vlv.el=null;veilleOpenView();await __acCalme(400);const V=document.getElementById('veilleView');
+    o.reco=/A guideline published elsewhere/.test(V.textContent);o.dit=/186 parutions depuis sa validation, les 25 plus récentes sont listées\. Les recommandations sont cherchées à part\./.test(V.textContent.replace(/ /g,' '));
+    veilleModal.classList.remove('on');return o;});
+  const es=appels.filter(u=>/esearch/.test(u)),q1=(es[0]||'').match(/term=([^&]*)/),q2=(es[1]||'').match(/term=([^&]*)/);
+  t('A882 · deux recherches par élément : celle des revues suivies, puis les seules recommandations dans tout PubMed (sans revue) ; une recommandation parue ailleurs arrive, en tête ; une recherche qui ramène plus qu’elle ne montre le dit',
+    es.length===2&&q1&&/"Resuscitation"\[ta\]/.test(q1[1])&&q2&&!/\[ta\]/.test(q2[1])&&/Practice Guideline\[pt\] OR Guideline\[pt\] OR Consensus Development Conference\[pt\]\)$/.test(q2[1])&&g.ids==='pm:777,pm:401,pm:402'&&g.n===186&&g.reco&&g.dit,JSON.stringify({g,n:es.length,q2:q2&&q2[1]}));
+  await page.close();
+});
+
 await sec('A877-A879 · la veille d’après le titre, les questions écrites par l’IA (et leur repli), la relecture qui juge le sens', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
@@ -12507,7 +12606,7 @@ await sec('A852 · la veille sans IA : ce qui est paru depuis la validation, par
     q('#veilleSetBody [data-vlpause=""]').click();await __acCalme(300);o.reprise=!veillePaused();
     return o;});
   const hors=appels.filter(u=>!/\[tt\]/.test(u)),rech=hors.find(u=>/esearch/.test(u))||'';
-  t('A852 · la recherche part vers PubMed avec les termes de l’élément, depuis sa date de validation, bornée aux revues suivies',/"heart arrest"\[MeSH Terms\]/.test(rech)&&/mindate=2024\/03\/01/.test(rech)&&/"Resuscitation"\[ta\]/.test(rech)&&hors.length===2,JSON.stringify({rech,n:hors.length}));
+  t('A852 · la recherche part vers PubMed avec les termes de l’élément, depuis sa date de validation, bornée aux revues suivies',/"heart arrest"\[MeSH Terms\]/.test(rech)&&/mindate=2024\/03\/01/.test(rech)&&/"Resuscitation"\[ta\]/.test(rech)&&hors.length===3&&hors.filter(u=>/esearch/.test(u)).length===2,JSON.stringify({rech,n:hors.length}));   // A882 : deux recherches (les revues, puis les recommandations) et un résumé
   t('A852 · les parutions sont groupées par importance (recommandations ouvertes, essais repliés) ; un cas clinique est écarté d’office',r.titres==='Recommandations · 1|Essais · 1'&&r.essaiReplie&&r.n===2&&r.office,JSON.stringify(r));
   t('A852 · un titre reçu est du texte (balises et entités retirées) ; le lien est reconstruit depuis le numéro d’article',r.titre==='Guidelines 2025 & advanced life support'&&r.lien==='https://pubmed.ncbi.nlm.nih.gov/401/'&&/noopener/.test(r.rel),JSON.stringify(r));
   t('A852 · « Lu » retire la parution de « À lire », « Lues » la garde, « Remettre » défait',r.lu&&r.lues&&r.remis,JSON.stringify(r));

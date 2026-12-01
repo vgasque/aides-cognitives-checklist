@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A879** à la v5.180.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A882** à la v5.181.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -501,6 +501,9 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A877 | `lot-v5-180.md` | Sans numéro d'article, la veille part du titre : mots du titre (`veilleMotsTitre`) cherchés dans le titre traduit de PubMed (`[tt]`), descripteurs MeSH des articles trouvés ; clé de cache `veilleAutoCle` ; rien d'inventé si PubMed ne trouve rien ; des mots du titre sortent de l'appareil (registre § 3.4) — amende A852, A856 |
 | A878 | `lot-v5-180.md` | Apprendre : question de protocole avec sa section parente, section courte sans question ; « Un cas clinique » seulement en « Revue par l'IA » ; IA branchée : questions écrites par l'IA (tâche `quiz`, `iaQuiz` : sans chiffre, réponse attendue en extraits retrouvés), repli sur le texte en cas de panne ; résultat non gardé ; trois boutons empilés sous 360 px utiles — fonction `ia` à redéployer |
 | A879 | `lot-v5-180.md` | La relecture juge le sens, pas les mots ; rubrique « ≈ En partie » (`partiel:[{vous,cite}]`, les deux retrouvés à la lettre) — amende A861, A868 |
+| A880 | `lot-v5-181.md` | « Moi » au téléphone : une racine (le compte, Connecter un appareil, Administration ; À suivre ; Rangement ; Réglages ; Cet appareil) dont chaque rangée ouvre sa page (« ‹ Moi », grand titre, un niveau de retour) ; une connexion en cours est seule à l'écran ; sans compte, « Se connecter » en tête et « À suivre » dessous ; le contenu n'est pas réécrit (`data-ms`, `.ms`), bureau et fenêtre d'une aide inchangés — amende A613, A520, A859 |
+| A881 | `lot-v5-181.md` | L'Identité des éditeurs porte une rangée « Veille » (`veilleEdHtml`) : l'état, « Régler » ; vaut pour un brouillon, la recherche commence à la validation ; le réglage reste hors du modèle (`veille.els`) |
+| A882 | `lot-v5-181.md` | Les recommandations sont cherchées à part, dans tout PubMed (`veilleRecoQuery`) : jamais coupées par les 25 plus récentes, et reçues même hors des revues suivies ; au-delà de 25, « À lire » dit combien et comment resserrer (`c.n`) ; mesures par terme — amende A852 |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |

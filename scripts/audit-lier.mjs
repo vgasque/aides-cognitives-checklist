@@ -264,7 +264,9 @@ await ctx.close();
   const D1 = '1b6f3a2e-9c1d-4e5f-8a7b-1c2d3e4f5a6b';
   st2.devs = [{ id: LID, label: 'Chrome · Windows', since: new Date(Date.now() - 3600e3).toISOString(), ends_at: new Date(Date.now() + 9 * 3600e3).toISOString() },
     { id: D1, label: 'Safari · iPad', since: new Date(Date.now() - 7200e3).toISOString(), ends_at: new Date(Date.now() + 30 * 60e3).toISOString() }];
+  // A880 : au téléphone, les connexions temporaires sont une PAGE de « Moi » — la rangée « Connecter un appareil » y mène.
   await ph.evaluate(() => { Link.close(); Link._devAt = 0; openAuth(); });
+  await ph.waitForSelector('#meView [data-mesec="link"]');await ph.click('#meView [data-mesec="link"]');
   await ph.waitForSelector('#lkDevs [data-lkdev]');
   const m = await ph.evaluate(() => ({ rows: [...document.querySelectorAll('#lkDevs [data-lkdev]')].map(b => ({ t: b.textContent, soon: b.classList.contains('soon') })),
     scan: !!document.querySelector('#lkDevs [data-lkscan]'), fins: !!document.querySelector('#lkDevs [data-lkfins]'), menu2: !!document.querySelector('[data-lkdevs]') }));

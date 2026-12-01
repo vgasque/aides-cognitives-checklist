@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## [5.181.0] — 2026-12-01
+« Moi » rangé au téléphone, la veille réglée depuis l'éditeur, les recommandations jamais coupées (A880-A882).
+Ni schéma ni fonction à redéployer.
+- Téléphone, onglet « Moi » : le compte est en tête, puis « À suivre » (À faire, Veille, Apprendre), puis des rangées
+  groupées — Rangement, Réglages, Cet appareil. Chaque rangée ouvre sa page et dit son état. La page passe de 4,2
+  écrans à 1,5.
+- Pendant une connexion (saisie du code), la page ne montre que la connexion. Sans compte, « Se connecter » est la
+  première rangée.
+- Administrateur : la porte « Administration » est sous le compte.
+- Au bureau, et dans la fenêtre « Moi » ouverte depuis une aide, rien ne change.
+- Éditeurs d'aide et de protocole, « Identité » : une rangée « Veille » avec « Régler ». Elle vaut pour un brouillon ;
+  la recherche commence à la validation.
+- Veille : les recommandations sont cherchées à part, dans tout PubMed. Une recommandation parue dans une revue non
+  suivie arrive, et aucune n'est écartée par la limite des 25 parutions les plus récentes.
+- Veille : quand une recherche trouve plus de 25 parutions, « À lire » le dit et indique comment resserrer.
+- Non vérifié : Safari sur iPhone (retour par glissement, clavier sur la page « Compte »).
+
 ## [5.180.0] — 2026-12-01
 La veille sans réglage, des questions auxquelles on peut répondre, une relecture qui juge le sens (A877-A879).
 **Fonction `ia` à redéployer** pour les questions écrites par l'IA ; sans cela rien ne casse (les questions viennent
@@ -243,13 +260,3 @@ Ouvrir un titre, une liste ou un encadré ne fait plus descendre la suite (A844)
   premier (« > [!WARNING] » puis « > [!NOTE] »), en mise en forme en direct comme en mode Texte.
 - **« ＋ Insérer › Image › Dans l'élément » propose aussi les images déjà dans le protocole**, comme le bouton retiré.
 - **« Sortir les images de la liste »** est dans « ⋯ » du bloc ouvert.
-
-## [5.165.0] — 2026-11-27
-Écrire un protocole sans que le bloc saute (A841-A843). Aucune mise à jour du serveur.
-- **Plus de rangée de boutons sous le bloc ouvert** : « ⋯ » (bloc après ou avant, déplacer, sélectionner, dupliquer,
-  supprimer) et « ✓ Terminé » sont au bout de la barre de mise en forme, à côté de « ＋ Insérer ». Ouvrir un paragraphe ne
-  fait plus descendre la suite que d'environ 18 px au bureau (66 avant).
-- **Au téléphone, les outils de la barre défilent** sous le doigt ; « ＋ » et « ✓ » restent fixes au bout.
-- **Un titre ouvert garde sa taille et sa graisse** ; « ## » reste visible dans le cadre. Taper « ## » au début d'un
-  paragraphe le fait aussitôt passer en titre.
-- **Glisser sur des mots les sélectionne** (pour les copier) sans ouvrir le bloc ; un simple clic l'ouvre toujours.
