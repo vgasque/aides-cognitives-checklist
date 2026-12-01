@@ -1,5 +1,24 @@
 # Journal des modifications
 
+## [5.190.0] — 2026-12-01
+La veille app fermée (A897). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à redéployer. Pour avoir
+la tâche, jouer ensuite `supabase/veille-cron.sql` à la main, une fois** (ses trois étapes sont écrites en tête).
+Sans cette dernière étape, tout marche comme en 5.189.
+- Réglages détaillés : une section « App fermée ». Chaque semaine, le serveur peut ne rien faire, chercher les
+  parutions (sans IA), chercher et lire les recommandations, ou chercher et lire tout ce qui compte.
+- « Normal » lit les recommandations app fermée, « Soutenu » tout ce qui compte. « Limité » ne fait rien.
+- À l'ouverture, la liste est déjà là. La page de veille dit « Préparée par le serveur le … ».
+- Les lectures du serveur comptent dans vos lectures d'office du jour, sous vos plafonds. L'app contrôle chaque
+  réponse en la relisant, comme toute lecture ; rien n'est marqué « lu ».
+- Ce que le serveur garde pour cela : vos mots de recherche et, pour lire, le texte de chaque élément suivi et les
+  réponses de votre IA (quarante au plus). « Ne rien faire » ou « Tout mettre en pause » efface tout.
+- La tâche s'arrête si aucun de vos appareils n'ouvre l'app pendant 60 jours.
+- Si la tâche n'est pas installée sur le serveur, la rangée le dit et rien ne part.
+- Qui avait choisi « Normal » ou « Soutenu » en 5.189 garde son niveau, donc la lecture app fermée dès que la tâche
+  est installée.
+- Non vérifié sur un projet Supabase, planification comprise : le serveur est éprouvé ici par un banc d'essai et
+  une base locale. Pas de notification dans ce lot.
+
 ## [5.189.0] — 2026-12-01
 Le niveau d'usage de l'IA (A896). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à redéployer — dans
 cet ordre.** En attendant, tout marche : le plafond est tenu par l'app, seule la semaine de « Consommation » manque.
@@ -223,20 +242,3 @@ déployer** : `supabase/schema.sql`, `supabase functions deploy ia --no-verify-j
 Veille : « Mettre en avant » redevient un bouton (A870).
 - Un bouton rond à drapeau, en tête de chaque parution, à la place du lien en mots. La flèche « ↑ » ne revient pas.
 - La rangée retrouve ses trois gestes : « Lu », « À confronter », « Écarter ».
-
-## [5.177.0] — 2026-11-30
-Veille, « Veille et IA », Apprendre et la lecture par une IA reprises au dessin des maquettes (A863-A869). Aucune mise
-à jour du serveur.
-- **« ＋ Ajouter » une revue ou une société**, dans « Réglages de veille » : vous donnez un nom et la revue, PubMed
-  répond avec son abréviation et son nombre d'articles. Sans revue, une adresse : elle est suivie par lien.
-- **La rangée d'une parution** : deux boutons, « Lu » et « À confronter ». « Mettre en avant » et « Écarter » sont
-  écrits en mots ; la flèche « ↑ » est retirée. « Lues » et « Écartées » sont allégées.
-- **« Veille et IA »** : des rangées à interrupteur, sans paragraphe. Les consignes sont à part, chacune sur son écran.
-  « Révision » a son interrupteur.
-- **Apprendre** : « Revue par l'IA · Sans IA » en tête, « Cette semaine », puis trois rangées.
-- **Dans l'ordre** : une poignée à glisser par étape (flèches au clavier). La correction est l'ordre de l'aide, avec
-  la place où vous aviez mis chaque étape.
-- **« Alors, vous l'aviez ? »** : trois grands boutons, à la place du bouton principal.
-- **Relecture par une IA** : une seule carte — Présent, Diffère, Manque, Hors de votre texte.
-- **Lecture d'une parution** : où est le passage dans votre aide, le grade que l'IA dit avoir lu, et trois issues —
-  Écarter, Lu, À confronter.

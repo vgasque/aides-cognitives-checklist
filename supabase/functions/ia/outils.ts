@@ -30,7 +30,7 @@ export async function ouvrir(k: CryptoKey, uid: string, provider: string, s: str
 // A874 : un exposant garde sa marque (« 10<sup>9</sup>/L » se lisait « 109/L » : un autre nombre) ; un indice se
 // colle, comme on l'écrit sans mise en forme (CO2). Un code de caractère hors plage vaut une espace, jamais une erreur.
 const car = (n: number) => (n > 0 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff)) ? String.fromCodePoint(n) : ' ';
-const texte = (s: string) => s.replace(/<sup\b[^>]{0,200}>/gi, '^').replace(/<[^>]{0,200}>/g, '')
+export const texte = (s: string) => s.replace(/<sup\b[^>]{0,200}>/gi, '^').replace(/<[^>]{0,200}>/g, '')
   .replace(/&#x([0-9a-f]{1,6});/gi, (_, h) => car(parseInt(h, 16)))
   .replace(/&#([0-9]{1,7});/g, (_, n) => car(Number(n)))
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&')

@@ -206,6 +206,12 @@ Durée : ~30 min. Aucune compétence serveur avancée requise.
    nouveau schéma s'entendent, et l'inverse aussi) : schéma d'abord, fonction ensuite. La fonction ne
    peut pas limiter le NOMBRE d'appels qu'elle reçoit — une limite par adresse se règle, si besoin, à
    la passerelle du projet Supabase.
+5quinquies. (v5.190 — facultatif) Pour la veille app fermée : rejouer `supabase/schema.sql`, redéployer la fonction
+   `ia`, puis jouer **une fois, à la main**, [`supabase/veille-cron.sql`](../supabase/veille-cron.sql) en suivant les
+   trois étapes écrites en tête du fichier (activer `pg_cron` et `pg_net`, poser `VEILLE_SECRET` sur la fonction,
+   remplacer les trois valeurs entre chevrons). Vérifier après dix minutes : `select at from public.veille_tick;`
+   doit rendre une heure récente. Pour arrêter : `select cron.unschedule('veille-app-fermee');`. NON VÉRIFIÉ sur un
+   projet par l'auteur de ce lot : la planification est écrite d'après la documentation de Supabase.
 5quater. (v5.189) Pour le plafond du jour choisi par le compte et le compte des tokens : **rejouer
    `supabase/schema.sql` d'abord, redéployer la fonction `ia` ensuite**. Dans l'intervalle rien ne s'arrête : devant
    un schéma d'avant, la fonction rejoue la demande sans plafond choisi et l'app tient le sien ; les tokens ne sont
@@ -624,6 +630,12 @@ défaut, plafonnée par l'utilisateur. **La ligne à ne pas franchir** : une lec
 aide, qui hiérarchiserait les aides « à risque », ou qui s'afficherait pendant un soin — la qualification serait à
 rouvrir.
 
+**Faite par le serveur, app fermée (v5.190.0).** Repassé avant le code : la sortie, son étiquette et son contrôle
+sont les mêmes — la réponse de l'IA revient brute, l'app lui applique à l'ouverture le contrôle de toute lecture,
+sur le texte d'aujourd'hui. Seul le lieu d'exécution change (le serveur, sans appareil ouvert). Le serveur ne
+construit ni la recherche ni la demande, et n'interprète pas la réponse : il exécute ce que l'app a préparé. La
+qualification ne bouge pas ; le registre, lui, change (§ 3.10).
+
 #### Le cas de l'IA branchée (v5.178.0)
 
 Ce qui change par rapport au copier-coller : ce n'est plus l'utilisateur qui porte la demande, c'est **l'application
@@ -998,7 +1010,8 @@ en ces termes.
 **Ce que le serveur conserve.** Par compte et par fournisseur : la clé **chiffrée** (AES-GCM ; le secret de
 chiffrement n'est pas dans la base ; la ligne est liée au compte), ses 4 derniers caractères, le modèle, la date
 (`ai_keys`). Par compte et par jour : un **nombre** d'envois, un nombre de vérifications de clé, depuis la v5.187 un nombre de lectures d'office et, depuis la v5.189, deux nombres de tokens (texte envoyé, texte reçu, tels que le fournisseur les rend avec sa réponse), effacés après 7 jours (`ai_usage`). L'appareil du compte relit ces nombres pour la page « Consommation » ; personne d'autre. **Il ne conserve ni
-la demande, ni la réponse, ni le titre de l'élément**, et ses journaux n'en portent rien. Aucun appareil ne peut
+la demande, ni la réponse, ni le titre de l'élément**, et ses journaux n'en portent rien — **sauf pour la veille app
+fermée, si le compte l'a choisie (v5.190, § 3.10)**. Aucun appareil ne peut
 relire la clé, même chiffrée. « Retirer » efface la ligne ; la suppression du compte efface tout.
 
 **Ce que l'appareil conserve.** Le fournisseur, le modèle et les 4 caractères (`ac-ia`, par espace), pour savoir sans
@@ -1054,6 +1067,34 @@ ni un appareil temporaire. **Durée** : trois ans au plus par ligne ; la suppres
 **Ce que cela ne permet pas** : savoir qui lit, combien ont lu, ou comparer des personnes — l'application ne le
 calcule pas et ne pourrait pas le reconstituer de cette table. La mise en avant d'une parution et les lectures
 d'éléments personnels restent celles du § 3.8.
+
+### 3.10 Veille app fermée (v5.190) — ce que le serveur garde et ce qu'il envoie seul
+
+Facultatif à deux titres : il faut que la tâche soit installée sur le serveur (`supabase/veille-cron.sql`), et que
+le compte choisisse un palier (Veille et IA › Réglages détaillés › App fermée, ou un niveau « Normal » ou
+« Soutenu »). Sinon rien de ce paragraphe n'existe. Jamais depuis un appareil temporaire, jamais sans compte.
+
+| Ce qui part | De | Vers | Quand |
+|---|---|---|---|
+| La demande préparée : pour chaque élément suivi (40 au plus) son identifiant, sa date de validation et ses deux requêtes PubMed (des termes de veille, des mots de son titre, des abréviations de revues) | l'appareil | le serveur (`veille_jobs.plan`) | à l'ouverture de l'app, quand elle a changé |
+| Pour un palier qui lit seulement : la demande à l'IA de chaque élément (consigne, règles, **texte de l'élément**, 24 000 caractères au plus), le fournisseur et le modèle affichés, les plafonds choisis, et les numéros des parutions déjà traitées (lues, écartées, confrontées, ou lues par une IA) | l'appareil | le serveur | idem |
+| Les deux requêtes de chaque élément | **le serveur, sans appareil ouvert** | PubMed (NCBI, États-Unis) | une fois par semaine |
+| Pour un palier qui lit : la demande de l'app, la parution et son résumé | **le serveur, sans appareil ouvert** | le fournisseur d'IA du compte, avec sa clé | pour chaque parution nouvelle du type choisi, dans la limite des lectures d'office du jour |
+| Le résultat : numéros, titres, revues, dates et types des parutions ; la réponse brute de l'IA et le résumé de PubMed | le serveur | les appareils du compte | à l'ouverture |
+
+**Ce que le serveur conserve**, par compte, tant que le réglage est allumé : la demande préparée (donc, pour un
+palier qui lit, **le texte des éléments suivis — une seconde fois**, à côté de la synchronisation ordinaire), les
+numéros des parutions qu'il a lues (400 au plus), le dernier résultat et **les réponses de l'IA** (40 au plus). Il
+n'en tire rien : pas de statistique, pas de rapprochement entre comptes. Ses journaux ne portent ni requête, ni
+titre, ni réponse.
+
+**Durées.** La ligne est supprimée quand le compte choisit « Ne rien faire », met la veille en pause ou supprime son
+compte. La tâche cesse de servir un compte qu'aucun appareil n'a ouvert depuis 60 jours, ou qui n'est plus approuvé
+(la ligne reste alors, inerte, jusqu'à l'un des trois cas précédents).
+
+**Bornes.** Une lecture faite par le serveur compte comme une lecture d'office du compte (§ 3.7) : même plafond par
+jour, même plafond de demandes, refus avant tout fournisseur au-delà. Une erreur arrête la série jusqu'à la semaine
+suivante.
 
 ## 4. Modèle — conditions d'utilisation
 

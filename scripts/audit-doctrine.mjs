@@ -12043,6 +12043,112 @@ await sec('A896 · le niveau d’usage de l’IA : un interrupteur, trois niveau
   await page.close();
 });
 
+await sec('A897 · la veille app fermée : la demande préparée, le résultat du serveur relu avec méfiance, rien sans la tâche, rien en session', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  const cors={'access-control-allow-origin':'*'},srv={tick:true,tier:0,prep:null,prepAt:0,puts:[],offs:0,mes:0,preps:0};
+  const ABS='BACKGROUND : Early defibrillation remains the cornerstone. RESULTS : A shorter delay to the first shock was associated with better survival.';
+  await page.route(/^https:\/\/(?:www\.has-sante\.fr|api\.crossref\.org)\//,r=>r.abort());
+  await page.route('https://eutils.ncbi.nlm.nih.gov/**',route=>{const u=decodeURIComponent(route.request().url());
+    if(/esearch\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{count:'1',idlist:['401']}})});
+    if(/esummary\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({result:{uids:['401'],401:{uid:'401',title:'Guidelines 2025',source:'Resuscitation',sortpubdate:'2025/10/01 00:00',pubtype:['Practice Guideline']}}})});
+    return route.fulfill({status:404,headers:cors,body:'nf'});});
+  await page.route(/\/functions\/v1\/ia/,route=>route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify({ok:false,err:'plafond',n:60,max:60})}));
+  await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const q=route.request(),m=q.url().match(/rpc\/([a-z_]+)/),J=o=>route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify(o)});
+    if(m&&m[1]==='ia_me')return J({ok:true,poste:false,uid:'u1',max:60,used:0,auto:0,keys:[{provider:'claude',hint:'WXYZ',model:'claude-sonnet-5-5',active:true}]});
+    if(m&&m[1]==='veille_job_me'){srv.mes++;return J({ok:true,poste:false,tick:srv.tick?Date.now()-60000:null,tier:srv.tier,prep_at:srv.prepAt||null,next_at:Date.now()+864e5,cours:false});}
+    if(m&&m[1]==='veille_job_put'){const b=JSON.parse(q.postData()||'{}');srv.puts.push(b);srv.tier=b.p_tier;return J({ok:true});}
+    if(m&&m[1]==='veille_job_off'){srv.offs++;srv.tier=0;return J({ok:true});}
+    if(m&&m[1]==='veille_prep'){srv.preps++;return J(srv.prep);}
+    J([]);});
+  await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const calmeJob=()=>page.waitForFunction(()=>!_vjBusy&&!_vlBusy&&!_iaAuto,null,{timeout:30000}).catch(()=>{});
+  // Le décor : un élément suivi, validé ; une IA branchée ; la recherche de l'app faite.
+  const e0=await page.evaluate(async()=>{const f=fiches[0];for(let i=0;i<50&&Sync.running;i++)await __acCalme(100);Sync.running=true;
+    fiches.concat(protocols).forEach(e=>{if(e!==f)veille.els[e.id]={m:'off',t:[]};});f.status='validated';f.validatedAt='2024-03';veille.els[f.id]={m:'man',t:['heart arrest']};veilleSave();
+    await iaSrvSync();for(let i=0;i<100&&_vlBusy;i++)await __acCalme(100);await veilleRun(true);
+    return {id:f.id,q:veilleQuery(['heart arrest'],veille.scope,veille.socs,veilleSocs()),r:veilleRecoQuery(['heart arrest']),s:veilleSince(f),li:iaTexte(f).split('\n').find(l=>/^- /.test(l)&&l.length>14).slice(2),texte:iaTexte(f)};});
+  await calmeJob();
+  // 1. La tâche tourne, rien n'est choisi : la rangée s'ouvre, rien n'est déposé.
+  const a=await page.evaluate(async()=>{iaSetOpen('det');await __acCalme(400);const B=document.getElementById('iaSetBody'),r=B.querySelector('[data-iabg]');
+    return {dispo:vjobDispo(),bouton:!!r,dit:r?r.querySelector('.su-s').textContent:'',bg:ia.bg,tier:vjobTier()};});
+  t('A897 · rien n’est choisi d’office : la rangée « Chaque semaine » dit « le serveur ne fait rien », aucune demande n’est déposée',a.dispo&&a.bouton&&a.dit==='le serveur ne fait rien'&&a.bg===0&&a.tier===0&&srv.puts.length===0,JSON.stringify({a,puts:srv.puts.length}));
+  // 2. « Normal » : le serveur cherche et lit les recommandations — la demande déposée est celle de l'app, à la lettre.
+  await page.evaluate(async()=>{document.querySelector('#iaSetBody [data-iapg="root"]').click();await __acCalme(200);document.querySelector('#iaSetBody [data-iaon]').click();await __acCalme(200);document.querySelector('#iaSetBody [data-ianiv="nor"]').click();await __acCalme(300);});
+  await calmeJob();
+  const b=await page.evaluate(()=>({bg:ia.bg,tier:vjobTier(),dit:document.getElementById('iaNivDit').textContent.replace(/ /g,' '),sou:document.querySelector('#iaSetBody [data-ianiv="sou"] .su-s').textContent,niv:iaNiveau(ia)}));
+  const P=(srv.puts[srv.puts.length-1]||{}),pl=P.p_plan||{els:[{}]},el=pl.els[0]||{};
+  t('A897 · « Normal » dépose une demande de palier 2 : les deux requêtes de l’app à la lettre, la date de l’élément, la demande à l’IA coupée autour de la parution (le texte de l’élément y est), le fournisseur et le modèle affichés, les plafonds du niveau, les recommandations seulement',
+    b.bg===2&&b.tier===2&&b.niv==='nor'&&P.p_tier===2&&pl.els.length===1&&el.id===e0.id&&el.q===e0.q&&el.r===e0.r&&el.s===e0.s&&/=== PARUTION ===\n$/.test(el.pa||'')&&(el.pb||'').includes(e0.texte.slice(0,60))&&pl.p==='claude'&&pl.m==='claude-sonnet-5-5'&&pl.n===5&&pl.cap===30&&JSON.stringify(pl.ty)==='["reco"]',JSON.stringify({b,tier:P.p_tier,el:{...el,pa:(el.pa||'').slice(-30),pb:(el.pb||'').slice(0,40)},p:pl.p,n:pl.n,cap:pl.cap,ty:pl.ty}));
+  t('A897 · la racine le dit : « Le serveur cherche et lit aussi app fermée » ; « Soutenu » ajoute « même app fermée » — seulement parce que la tâche tourne',/Le serveur cherche et lit aussi app fermée\.$/.test(b.dit)&&/même app fermée$/.test(b.sou),JSON.stringify(b));
+  // 3. Une demande inchangée n'est pas redéposée ; un geste de lecture la change (le serveur ne relira pas ce qui est traité).
+  const n1=srv.puts.length;await page.evaluate(()=>vjobSync());await calmeJob();const n2=srv.puts.length;
+  await page.evaluate(()=>{veilleSet('pm:401','lu');return vjobSync();});await calmeJob();
+  const skip=((srv.puts[srv.puts.length-1]||{}).p_plan||{}).skip||[];
+  t('A897 · une demande inchangée n’est pas renvoyée ; une parution marquée « lue » y entre dans ce que le serveur ne relira pas',n2===n1&&srv.puts.length===n1+1&&skip.join()==='401',JSON.stringify({n1,n2,n3:srv.puts.length,skip}));
+  // 4. Le résultat du serveur : relu sous la requête qui est encore la nôtre, les lectures contrôlées comme toute lecture.
+  srv.prep={v:1,at:Date.now()+500,tier:2,els:{[e0.id]:{ids:['pm:601','pm:602','pm:603','pas:une:cle'],n:3,q:e0.q,s:e0.s},'__proto__':{ids:['pm:999'],q:e0.q,s:e0.s}},
+    pub:{'pm:601':{t:'Server guideline',j:'Resuscitation',d:'2025-11',ty:'reco'},'pm:602':{t:'<img src=x onerror=alert(1)>A trial',j:'Lancet',d:'2025-10',ty:'pirate'},'pm:603':{t:'Another guideline',j:'Circulation',d:'2025-09',ty:'reco'}},
+    lec:{'pm:601':{e:e0.id,at:Date.now(),text:JSON.stringify({acces:'texte',niveau:'reco',points:[{cite:e0.li,effet:'contredit',src:'A shorter delay to the first shock was associated with better survival.',note:'À relire.'}],absents:[]}),abs:ABS},
+         'pm:603':{e:e0.id,at:Date.now(),text:JSON.stringify({acces:'texte',niveau:'reco',points:[{cite:'Une phrase que votre texte ne porte pas du tout.',effet:'contredit',src:'A shorter delay to the first shock was associated with better survival.',note:'x'}],absents:[]}),abs:ABS},
+         'pm:602':{e:'un-autre-element',at:Date.now(),text:'{}',abs:ABS}},arret:'debit'};
+  await page.waitForTimeout(700);   // horloge : le résultat du serveur doit être daté APRÈS la recherche de l'appareil
+  srv.prepAt=Date.now();await page.evaluate(()=>vjobSync());await calmeJob();
+  const c=await page.evaluate(async id=>{const o={};veilleOpenView();await __acCalme(400);const V=document.getElementById('veilleView')||document.getElementById('veillePage');
+    o.ids=veille.ca[id].ids.join();o.ty=veille.pub['pm:602']&&veille.pub['pm:602'].ty;o.img=!!V.querySelector('img');o.titre=/A trial/.test(V.textContent);
+    o.ia601=(veilleSt('pm:601').ia||{}).v;o.lec601=!!veille.lec['pm:601']&&veille.lec['pm:601'].r.points.length;o.ia603=(veilleSt('pm:603').ia||{}).v;o.lec603=veille.lec['pm:603']?veille.lec['pm:603'].r.points.length:-1;o.ia602=!!veilleSt('pm:602').ia;
+    o.etats=['pm:601','pm:602','pm:603'].map(k=>veilleSt(k).s).join('|');o.proto=!veille.ca['__proto__']&&!veille.pub['pm:999'];
+    const L=V.querySelector('.vj-l');o.ligne=L?L.textContent.replace(/ /g,' '):'';const rg=V.querySelector('[data-vllu="pm:601"]');o.rangee=rg?rg.closest('.vl-row').textContent:'';return o;},e0.id);
+  t('A897 · le résultat du serveur entre dans la liste : les parutions de l’élément, un titre hostile rendu en texte, un type inconnu ramené à « étude », une clé hors forme et un identifiant piégé écartés',
+    c.ids==='pm:601,pm:602,pm:603'&&c.ty==='etude'&&!c.img&&c.titre&&c.proto,JSON.stringify(c));
+  t('A897 · une lecture du serveur passe le contrôle de toute lecture : l’extrait retrouvé à la lettre est gardé (« remis en question »), celui que le texte ne porte pas est écarté, une lecture pour un autre élément est ignorée — et rien n’est marqué « lu »',
+    c.ia601==='contredit'&&c.lec601===1&&c.ia603==='rien'&&c.lec603<=0&&!c.ia602&&c.etats==='||'&&/remis en question/.test(c.rangee),JSON.stringify(c));
+  t('A897 · la page de veille le dit : « Préparée par le serveur le … », et pourquoi la lecture s’est arrêtée',/^Préparée par le serveur le .+ à \d{1,2} h\. La lecture par votre IA s’est arrêtée : votre fournisseur a refusé .+\. Elle reprendra la semaine suivante\.$/.test(c.ligne),c.ligne);
+  // 5. Un résultat cherché avec une requête qui n'est plus la nôtre est ignoré.
+  srv.prep={v:1,at:Date.now()+500,tier:2,els:{[e0.id]:{ids:['pm:701'],n:1,q:e0.q+' AND autre',s:e0.s}},pub:{'pm:701':{t:'Stale',j:'X',d:'2025-11',ty:'reco'}},lec:{}};
+  await page.waitForTimeout(600);srv.prepAt=Date.now();   // horloge : idem
+  await page.evaluate(()=>vjobSync());await calmeJob();
+  const d=await page.evaluate(id=>({ids:veille.ca[id].ids.join(),p:!!veille.pub['pm:701'],arret:vjob.arret}),e0.id);
+  t('A897 · un résultat obtenu avec une requête qui n’est plus celle de l’app est ignoré (la liste ne change pas)',d.ids==='pm:601,pm:602,pm:603'&&!d.p&&d.arret==='',JSON.stringify(d));
+  // 6. Le palier se choisit seul ; sans lecture d'office, lire n'est pas proposé et le palier retombe à « chercher ».
+  await page.evaluate(async()=>{document.getElementById('veilleModal').classList.remove('on');iaSetOpen('det');await __acCalme(400);document.querySelector('#iaSetBody [data-iabg]').click();await __acCalme(300);});
+  const f0=await page.evaluate(()=>[...document.querySelectorAll('[data-pickopt]')].map(x=>x.dataset.pickopt).join());
+  await page.click('[data-pickopt="1"]');await calmeJob();
+  const f=await page.evaluate(async()=>{const o={bg:ia.bg,niv:iaNiveau(ia),dit:document.querySelector('#iaSetBody [data-iabg] .su-s').textContent};
+    document.querySelector('#iaSetBody [data-iaauto]').click();await __acCalme(300);document.querySelector('#iaSetBody [data-iabg]').click();await __acCalme(300);
+    o.sansLire=[...document.querySelectorAll('[data-pickopt]')].map(x=>x.dataset.pickopt).join();document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(200);
+    o.aide=/Pour faire lire app fermée, allumez « Lire d’office les nouvelles parutions »/.test(document.getElementById('iaSetBody').textContent.replace(/ /g,' '));return o;});
+  await calmeJob();const P1=srv.puts[srv.puts.length-1]||{},pl1=P1.p_plan||{els:[{}]};
+  t('A897 · les quatre paliers au choix ; « Chercher les parutions » dépose une demande SANS texte d’élément, sans fournisseur, sans rien de ce qui a été lu ; le niveau devient « Personnalisé »',
+    f0==='0,1,2,3'&&f.bg===1&&f.niv==='perso'&&f.dit==='le serveur cherche les parutions'&&P1.p_tier===1&&!('pa' in pl1.els[0])&&!('p' in pl1)&&!('skip' in pl1)&&pl1.els[0].q===e0.q,JSON.stringify({f0,f,tier:P1.p_tier,k:Object.keys(pl1),e:Object.keys(pl1.els[0])}));
+  t('A897 · lecture d’office éteinte : lire app fermée n’est plus proposé (deux paliers), et l’écran dit comment l’obtenir',f.sansLire==='0,1'&&f.aide,JSON.stringify(f));
+  // 7. « Tout mettre en pause » arrête la tâche ; en session, rien ne part ; sans la tâche sur le serveur, la rangée le dit.
+  const o0=srv.offs;await page.evaluate(async()=>{document.querySelector('#iaSetBody [data-iapg="root"]').click();await __acCalme(200);document.querySelector('#iaSetBody [data-viall]').click();await __acCalme(300);});await calmeJob();
+  const g=await page.evaluate(()=>({tier:vjob.tier,h:vjob.h,palier:vjobTier()}));
+  t('A897 · « Tout mettre en pause » arrête la tâche du serveur (la ligne part là-bas), et l’appareil l’oublie',srv.offs===o0+1&&srv.tier===0&&g.tier===0&&g.h===''&&g.palier===0,JSON.stringify({offs:srv.offs-o0,g}));
+  const m0=srv.mes;const s=await page.evaluate(async()=>{liveSessions.__t={};await vjobSync();delete liveSessions.__t;return true;});
+  t('A897 · en session, rien : ni question au serveur, ni demande, ni résultat relu',s&&srv.mes===m0,JSON.stringify({mes:srv.mes-m0}));
+  srv.tick=false;await page.evaluate(async()=>{document.querySelector('#iaSetBody [data-vlpause=""]').click();await __acCalme(300);});await calmeJob();
+  const n9=srv.puts.length;
+  const i=await page.evaluate(async()=>{const o={};document.querySelector('#iaSetBody [data-iaon]').click();await __acCalme(200);document.querySelector('#iaSetBody [data-ianiv="sou"]').click();await __acCalme(400);for(let k=0;k<50&&_vjBusy;k++)await __acCalme(100);
+    o.dispo=vjobDispo();o.bg=ia.bg;o.tier=vjobTier();o.sou=document.querySelector('#iaSetBody [data-ianiv="sou"] .su-s').textContent;o.dit=document.getElementById('iaNivDit').textContent;
+    document.querySelector('#iaSetBody [data-iapg="det"]').click();await __acCalme(300);const B=document.getElementById('iaSetBody');o.bouton=!!B.querySelector('[data-iabg]');o.texte=/Pas installé sur le serveur de l’application\./.test(B.textContent);return o;});
+  await calmeJob();
+  t('A897 · un serveur sans la tâche : « Soutenu » ne promet pas « même app fermée », la rangée dit « Pas installé sur le serveur de l’application » et ne s’ouvre pas, rien n’est déposé',
+    !i.dispo&&i.bg===3&&i.tier===0&&i.sou==='Lit tout ce qui compte'&&!/app fermée/.test(i.dit)&&!i.bouton&&i.texte&&srv.puts.length===n9,JSON.stringify({i,puts:srv.puts.length-n9}));
+  // 8. Le dessin de la page de détail avec sa section « App fermée » : 390 px, 130 %, 360 px à 130 %.
+  srv.tick=true;await page.evaluate(()=>vjobSync());await calmeJob();
+  const mes=async z=>page.evaluate(async z=>{const lignes=el=>{const tops=new Set(),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);for(const b of rg.getClientRects())if(b.width>1)tops.add(Math.round(b.top/4));}return tops.size;};applyZoom(z);render();await __acCalme(300);iaSetOpen('det');await __acCalme(400);const B=document.getElementById('iaSetBody'),bs=[...B.querySelectorAll('button')].filter(b=>b.getBoundingClientRect().width>0),r=B.querySelector('[data-iabg]');
+    const o={rangee:!!r,titre:r?lignes(r.querySelector('.su-l')):0,multi:bs.filter(b=>!b.classList.contains('vi-nav')&&lignes(b)>1).length,petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).length,
+      sort:[...B.querySelectorAll('.vi-row')].filter(x=>{const X=x.getBoundingClientRect();return [...x.children].some(c=>{const C=c.getBoundingClientRect();return C.right>X.right+.5;});}).length,deb:document.documentElement.scrollWidth>document.documentElement.clientWidth+1||B.scrollWidth>B.clientWidth+1};
+    applyZoom(100);render();return o;},z).catch(e=>({err:String(e).slice(0,120)}));
+  const net=m=>m&&m.rangee&&m.titre===1&&!m.multi&&!m.petits&&!m.sort&&!m.deb;
+  const z1=await mes(100),z2=await mes(130);await page.setViewportSize({width:360,height:740});const z3=await mes(130);
+  t('A897 · « Réglages détaillés » avec « App fermée » — 390 px à 100 % et 130 %, 360 px à 130 % : l’intitulé de la rangée sur une ligne, aucun bouton sur deux lignes, aucune cible sous 32 px, rien qui sorte de sa rangée, aucun débord',net(z1)&&net(z2)&&net(z3),JSON.stringify({z1,z2,z3}));
+  await page.close();
+});
+
 await sec('A892 · « Lu » partagé avec la bibliothèque : l’état d’une parution voyage entre éditeurs, jamais qui l’a lue', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});

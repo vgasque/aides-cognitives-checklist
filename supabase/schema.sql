@@ -922,6 +922,7 @@ begin
   delete from public.category_sets  where owner = p_uid and library_id is null;
   delete from public.aid_followups  where owner = p_uid and library_id is null;   -- A613 : le suivi perso
   delete from public.aid_notes      where user_id = p_uid;
+  delete from public.veille_jobs    where user_id = p_uid;   -- A897 : la veille app fermée (demande, résultat, réponses gardées)
   -- PARTAGES DE SESSION — suppression EXPLICITE, et non « par cascade ». Deux raisons, chacune
   -- suffisante : (1) `session_participants.user_id` référence `auth.users`, donc sans cette ligne
   -- la cascade partirait de l'utilisateur et pourrait laisser des partages orphelins dont
@@ -3442,12 +3443,14 @@ drop function if exists public.ia_take(text, text, int);   -- A896 : puis `p_cap
 -- A896 — `p_cap` : le plafond de demandes par jour que l'utilisateur a choisi avec son niveau d'usage (jeu fermé :
 -- 15, 30, 60), tous usages et tous appareils confondus. NUL : le plafond général seul (`ia_max`). Il ne peut que
 -- RESSERRER : c'est le plus petit des deux qui retient. Refus `plafond`, avec le plafond qui a retenu.
-create or replace function public.ia_take(p_provider text, p_model text, p_auto int default null, p_cap int default null)
+-- A897 : le corps de `ia_take`, pour un compte DONNÉ. Il n'est appelable par aucun appareil : `ia_take` le sert au
+-- compte connecté (après ses gardes), `ia_take_srv` à la tâche de veille du serveur (clé de service). Une seule
+-- écriture du compte et des plafonds, donc : la lecture faite app fermée compte comme les autres.
+create or replace function public.ia_take_core(p_uid uuid, p_provider text, p_model text, p_auto int, p_cap int)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
-declare v_uid uuid := auth.uid(); v_day date := (now() at time zone 'utc')::date; v_n int; v_a int; v_max int; k record;
+declare v_uid uuid := p_uid; v_day date := (now() at time zone 'utc')::date; v_n int; v_a int; v_max int; k record;
 begin
-  if v_uid is null or not public.is_approved() or public.link_dead() or public.link_is_poste() then
-    return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
+  if v_uid is null then return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
   if p_auto is not null and p_auto not in (3, 5, 10, 20) then return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
   if p_cap is not null and p_cap not in (15, 30, 60) then return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
   v_max := least(public.ia_max(), coalesce(p_cap, public.ia_max()));
@@ -3473,6 +3476,15 @@ begin
   end if;
   delete from public.ai_usage where user_id = v_uid and day < v_day - 7;   -- purge auto-exécutoire, les siens seulement
   return jsonb_build_object('ok', true, 'uid', v_uid, 'provider', k.provider, 'model', k.model, 'n', v_n, 'max', v_max, 'a', v_a);
+end; $$;
+revoke execute on function public.ia_take_core(uuid, text, text, int, int) from public, anon, authenticated;
+
+create or replace function public.ia_take(p_provider text, p_model text, p_auto int default null, p_cap int default null)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if auth.uid() is null or not public.is_approved() or public.link_dead() or public.link_is_poste() then
+    return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
+  return public.ia_take_core(auth.uid(), p_provider, p_model, p_auto, p_cap);
 end; $$;
 grant execute on function public.ia_take(text, text, int, int) to authenticated;
 
@@ -3516,6 +3528,153 @@ begin
       set key_enc = excluded.key_enc, hint = excluded.hint, model = coalesce(excluded.model, k.model),
           active = true, updated_at = now();
 end; $$;
+
+-- ---------- 14. LA VEILLE APP FERMÉE (v5.190, A897) -----------------------------------------
+-- Une fois par semaine, le serveur refait pour un compte les recherches que son app ferait à l'ouverture, et — si le
+-- compte l'a choisi — fait lire par SON IA les parutions qui comptent. L'app relit le résultat à l'ouverture.
+-- CE QUE LA TABLE GARDE, par compte : la DEMANDE PRÉPARÉE par l'app (`plan` : pour chaque élément suivi, la requête
+-- PubMed telle que l'app l'écrit et, pour lire, la demande à l'IA telle que l'app l'aurait envoyée — donc le texte de
+-- l'élément), où en est le passage (`state`), ce que le serveur a déjà lu (`lus`), et le dernier résultat (`prep` :
+-- des numéros et des titres de parutions, et la RÉPONSE BRUTE de l'IA, que l'app contrôle à l'ouverture comme toute
+-- autre). Rien n'est interprété ici : le serveur exécute, il ne décide rien.
+-- AUCUN ACCÈS DIRECT : ni politique ni grant. Le compte passe par quatre fonctions, la tâche par trois autres, que
+-- seule la clé de service appelle. Un appareil temporaire n'y touche pas. Le compte supprimé emporte sa ligne.
+-- LA TÂCHE S'ARRÊTE D'ELLE-MÊME pour un compte qu'aucun appareil n'a ouvert depuis 60 jours (`seen_at`) : personne ne
+-- relit, rien ne doit continuer à partir — ni vers PubMed, ni surtout vers une IA payée par ce compte.
+create table if not exists public.veille_jobs (
+  user_id    uuid primary key references auth.users on delete cascade,
+  tier       smallint not null check (tier between 1 and 3),   -- 1 chercher · 2 chercher et lire les recommandations · 3 … et tout ce qui compte
+  plan       jsonb not null,
+  rev        int not null default 1,          -- change à chaque demande préparée : un passage parti d'une demande périmée n'écrit pas
+  state      jsonb,
+  lus        jsonb not null default '[]'::jsonb,
+  prep       jsonb,
+  prep_at    timestamptz,
+  next_at    timestamptz not null default now(),
+  lock_until timestamptz,
+  seen_at    timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.veille_jobs enable row level security;
+revoke all on public.veille_jobs from public, anon, authenticated;
+create index if not exists veille_jobs_due on public.veille_jobs (next_at);
+-- L'heure du dernier passage de la tâche, tous comptes confondus : c'est elle qui dit à l'app que la tâche TOURNE sur
+-- ce serveur (elle s'installe à part — `supabase/veille-cron.sql` — et un serveur peut ne pas l'avoir).
+create table if not exists public.veille_tick (id boolean primary key default true check (id), at timestamptz not null default now());
+alter table public.veille_tick enable row level security;
+revoke all on public.veille_tick from public, anon, authenticated;
+
+-- DÉPOSER LA DEMANDE PRÉPARÉE. Bornée (40 éléments, 1,5 Mo) ; un palier qui lit exige une IA branchée.
+create or replace function public.veille_job_put(p_tier int, p_plan jsonb)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_uid uuid := auth.uid();
+begin
+  if v_uid is null or not public.is_approved() or public.link_dead() or public.link_is_poste() then
+    return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
+  if p_tier is null or p_tier not in (1, 2, 3) or p_plan is null or jsonb_typeof(p_plan) <> 'object'
+     or jsonb_typeof(p_plan->'els') is distinct from 'array' or jsonb_array_length(p_plan->'els') not between 1 and 40
+     or octet_length(p_plan::text) > 1500000 then
+    return jsonb_build_object('ok', false, 'err', 'bad'); end if;
+  if p_tier > 1 and not exists (select 1 from public.ai_keys where user_id = v_uid and active and model is not null) then
+    return jsonb_build_object('ok', false, 'err', 'cle'); end if;
+  insert into public.veille_jobs as j (user_id, tier, plan) values (v_uid, p_tier, p_plan)
+    on conflict (user_id) do update set
+      -- un palier changé repart tout de suite ; une demande seulement rafraîchie garde son rendez-vous
+      next_at = case when j.tier <> excluded.tier then now() else j.next_at end,
+      tier = excluded.tier, plan = excluded.plan, rev = j.rev + 1, state = null, lock_until = null,
+      seen_at = now(), updated_at = now();
+  return jsonb_build_object('ok', true);
+end; $$;
+grant execute on function public.veille_job_put(int, jsonb) to authenticated;
+
+-- ARRÊTER : la ligne part, avec la demande, le résultat et les réponses gardées.
+create or replace function public.veille_job_off()
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_uid uuid := auth.uid();
+begin
+  if v_uid is null or public.link_dead() or public.link_is_poste() then return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
+  delete from public.veille_jobs where user_id = v_uid;
+  return jsonb_build_object('ok', true);
+end; $$;
+grant execute on function public.veille_job_off() to authenticated;
+
+-- OÙ EN EST-ON. Dit aussi si la tâche tourne sur ce serveur (`tick`), et note qu'un appareil est passé (`seen_at`).
+create or replace function public.veille_job_me()
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_uid uuid := auth.uid(); j record; ms constant numeric := 1000;
+begin
+  if v_uid is null or not public.is_approved() or public.link_dead() then return jsonb_build_object('ok', false); end if;
+  if public.link_is_poste() then return jsonb_build_object('ok', true, 'poste', true, 'tier', 0); end if;
+  update public.veille_jobs set seen_at = now() where user_id = v_uid
+    returning tier, prep_at, next_at, (state is not null) as cours into j;
+  return jsonb_build_object('ok', true, 'poste', false,
+    'tick', (select floor(extract(epoch from at) * ms) from public.veille_tick where id),
+    'tier', coalesce(j.tier, 0), 'prep_at', floor(extract(epoch from j.prep_at) * ms),
+    'next_at', floor(extract(epoch from j.next_at) * ms), 'cours', coalesce(j.cours, false));
+end; $$;
+grant execute on function public.veille_job_me() to authenticated;
+
+-- LE DERNIER RÉSULTAT, pour le compte connecté.
+create or replace function public.veille_prep()
+returns jsonb language plpgsql stable security definer set search_path = public, pg_temp as $$
+declare v_uid uuid := auth.uid();
+begin
+  if v_uid is null or not public.is_approved() or public.link_dead() or public.link_is_poste() then return null; end if;
+  return (select prep from public.veille_jobs where user_id = v_uid);
+end; $$;
+grant execute on function public.veille_prep() to authenticated;
+
+-- LA TÂCHE PREND SON TRAVAIL — la clé de service seule. Elle marque l'heure, puis réserve dix minutes les comptes dont
+-- le rendez-vous est passé (un second passage simultané ne les reprend pas). Un compte non approuvé, ou qu'aucun
+-- appareil n'a ouvert depuis 60 jours, n'est pas servi.
+create or replace function public.veille_due_srv(p_n int)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_out jsonb;
+begin
+  insert into public.veille_tick (id, at) values (true, now()) on conflict (id) do update set at = now();
+  with c as (
+    select j.user_id from public.veille_jobs j
+     where j.next_at <= now() and (j.lock_until is null or j.lock_until < now())
+       and j.seen_at > now() - interval '60 days'
+       and (not coalesce((select require_approval from public.app_settings limit 1), true)
+            or exists (select 1 from public.app_admins a where a.user_id = j.user_id)
+            or coalesce((select status from public.user_status u where u.user_id = j.user_id), 'approved') = 'approved')
+     order by j.next_at limit greatest(1, least(coalesce(p_n, 1), 5)) for update skip locked),
+  u as (
+    update public.veille_jobs j set lock_until = now() + interval '10 minutes' from c where j.user_id = c.user_id
+    returning j.user_id, j.tier, j.plan, j.rev, j.state, j.lus, j.prep)
+  select coalesce(jsonb_agg(jsonb_build_object('uid', user_id, 'tier', tier, 'plan', plan, 'rev', rev, 'state', state,
+                                              'lus', lus, 'prep', prep)), '[]'::jsonb) into v_out from u;
+  return v_out;
+end; $$;
+revoke execute on function public.veille_due_srv(int) from public, anon, authenticated;
+
+-- LA TÂCHE REND SON TRAVAIL. Elle n'écrit que si la demande n'a pas changé depuis qu'elle l'a prise (`rev`) ; sinon
+-- elle ne fait que rendre la main. `p_prep` nul : le résultat gardé ne change pas.
+create or replace function public.veille_save_srv(p_uid uuid, p_rev int, p_state jsonb, p_prep jsonb, p_lus jsonb, p_next timestamptz)
+returns boolean language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if p_uid is null or p_next is null then raise exception 'invalid'; end if;
+  update public.veille_jobs set state = p_state, prep = coalesce(p_prep, prep),
+      prep_at = case when p_prep is not null then now() else prep_at end,
+      lus = case when p_lus is not null and jsonb_typeof(p_lus) = 'array' then p_lus else lus end,
+      next_at = p_next, lock_until = null
+    where user_id = p_uid and rev = p_rev;
+  if found then return true; end if;
+  update public.veille_jobs set lock_until = null where user_id = p_uid;
+  return false;
+end; $$;
+revoke execute on function public.veille_save_srv(uuid, int, jsonb, jsonb, jsonb, timestamptz) from public, anon, authenticated;
+
+-- UNE LECTURE FAITE PAR LA TÂCHE compte comme une lecture d'office du compte : mêmes plafonds, même jour, même refus
+-- avant tout fournisseur. `p_auto` est obligatoire — la tâche ne fait JAMAIS une demande « à la main ».
+create or replace function public.ia_take_srv(p_uid uuid, p_provider text, p_model text, p_auto int, p_cap int)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if p_uid is null or p_auto is null then return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
+  return public.ia_take_core(p_uid, p_provider, p_model, p_auto, p_cap);
+end; $$;
+revoke execute on function public.ia_take_srv(uuid, text, text, int, int) from public, anon, authenticated;
 
 -- ---------- 10bis. AUCUN MOT DE PASSE (v5.111.1, A648) ---------------------------------------
 -- L'app ne se connecte QUE par code e-mail (et, depuis v5.111, par le téléphone). Or GoTrue laisse

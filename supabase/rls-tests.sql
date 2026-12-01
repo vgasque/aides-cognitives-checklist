@@ -65,6 +65,10 @@ declare
   gus   uuid := 'a8920000-0000-0000-0000-000000000003';
   hal   uuid := 'a8920000-0000-0000-0000-000000000004';
   v_s26 uuid := 'a8920000-0000-0000-0000-0000000000a1';
+  gil   uuid := 'a8970000-0000-0000-0000-000000000001';
+  hal   uuid := 'a8970000-0000-0000-0000-000000000002';
+  v_s27 uuid := 'a8970000-0000-0000-0000-0000000000a1';
+  v_ok  boolean;
   -- §25 (A875), comptes et session dédiés
   cyd   uuid := 'a8750000-0000-0000-0000-000000000001';
   dov   uuid := 'a8750000-0000-0000-0000-000000000002';
@@ -3060,6 +3064,142 @@ begin
   if exists (select 1 from public.veille_lu where pub = 'pm:1') then raise exception 'ÉCHEC 26.8 : une ligne de plus de trois ans est gardée'; end if;
   delete from public.libraries where id = 'lib-a892';
   if exists (select 1 from public.veille_lu where library_id = 'lib-a892') then raise exception 'ÉCHEC 26.8 : l''état de veille survit à la bibliothèque'; end if;
+
+  ------------------------------------------------------------------ 27. La veille app fermée (A897)
+  reset role;
+  insert into auth.users (id, email, email_confirmed_at) values (gil,'gil@test.local',now()),(hal,'hal@test.local',now());
+  insert into public.user_status(user_id,email,status) values (gil,'gil@test.local','approved'),(hal,'hal@test.local','approved')
+    on conflict (user_id) do update set status='approved';
+  insert into auth.sessions(id, user_id) values (v_s27, gil);
+  -- 27.1 Déposer une demande : chercher sans IA est accepté ; lire sans IA branchée est refusé ; une demande hors forme aussi.
+  perform set_config('request.jwt.claims', json_build_object('sub',gil,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.veille_job_put(1, '{"els":[{"id":"a1","s":"2024/03/01","q":"x","r":"y"}]}'::jsonb);
+  if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 27.1 : une demande de recherche est refusée (%)', v_j; end if;
+  v_j := public.veille_job_put(2, '{"els":[{"id":"a1","s":"2024/03/01","q":"x","r":"y"}]}'::jsonb);
+  if v_j->>'err' is distinct from 'cle' then raise exception 'ÉCHEC 27.1 : lire sans IA branchée est accepté (%)', v_j; end if;
+  v_j := public.veille_job_put(4, '{"els":[{"id":"a1"}]}'::jsonb);
+  if v_j->>'err' is distinct from 'bad' then raise exception 'ÉCHEC 27.1 : un palier inconnu est accepté (%)', v_j; end if;
+  v_j := public.veille_job_put(1, '{"els":[]}'::jsonb);
+  if v_j->>'err' is distinct from 'bad' then raise exception 'ÉCHEC 27.1 : une demande vide est acceptée (%)', v_j; end if;
+  v_j := public.veille_job_put(1, '[1]'::jsonb);
+  if v_j->>'err' is distinct from 'bad' then raise exception 'ÉCHEC 27.1 : une demande qui n''est pas un objet est acceptée (%)', v_j; end if;
+  v_j := public.veille_job_put(1, jsonb_build_object('els', (select jsonb_agg(jsonb_build_object('id', 'e' || g)) from generate_series(1, 41) g)));
+  if v_j->>'err' is distinct from 'bad' then raise exception 'ÉCHEC 27.1 : plus de quarante éléments sont acceptés (%)', v_j; end if;
+  v_j := public.veille_job_me();
+  if (v_j->>'tier')::int <> 1 or (v_j->>'cours')::boolean or v_j->>'prep_at' is not null then raise exception 'ÉCHEC 27.1 : veille_job_me (%)', v_j; end if;
+  -- 27.2 Aucun accès direct : ni la table, ni les fonctions de la tâche, ni le compte des lectures pour un autre.
+  begin perform 1 from public.veille_jobs limit 1;
+    raise exception 'ÉCHEC 27.2 : un compte lit veille_jobs';
+  exception when insufficient_privilege then null; end;
+  begin perform 1 from public.veille_tick limit 1;
+    raise exception 'ÉCHEC 27.2 : un compte lit veille_tick';
+  exception when insufficient_privilege then null; end;
+  begin perform public.veille_due_srv(1);
+    raise exception 'ÉCHEC 27.2 : un compte appelle veille_due_srv';
+  exception when insufficient_privilege then null; end;
+  begin perform public.veille_save_srv(gil, 1, null, '{}'::jsonb, null, now());
+    raise exception 'ÉCHEC 27.2 : un compte appelle veille_save_srv';
+  exception when insufficient_privilege then null; end;
+  begin perform public.ia_take_srv(hal, 'claude', 'm', 5, 15);
+    raise exception 'ÉCHEC 27.2 : un compte appelle ia_take_srv';
+  exception when insufficient_privilege then null; end;
+  begin perform public.ia_take_core(hal, 'claude', 'm', 5, 15);
+    raise exception 'ÉCHEC 27.2 : un compte appelle ia_take_core';
+  exception when insufficient_privilege then null; end;
+  reset role;
+  -- 27.3 La tâche prend son travail une fois : le compte est réservé, un second passage ne le reprend pas.
+  update public.veille_jobs set next_at = 'epoch' where user_id = gil;   -- en tête, quoi que porte la base où ce test est joué
+  v_j := public.veille_due_srv(1);
+  if jsonb_array_length(v_j) <> 1 or v_j->0->>'uid' <> gil::text or (v_j->0->>'tier')::int <> 1 or v_j->0->'plan'->'els'->0->>'id' <> 'a1' or (v_j->0->>'rev')::int < 1 then
+    raise exception 'ÉCHEC 27.3 : la tâche ne reçoit pas la demande (%)', v_j; end if;
+  if (select at from public.veille_tick where id) is null then raise exception 'ÉCHEC 27.3 : le passage de la tâche n''est pas noté'; end if;
+  v_cnt := (v_j->0->>'rev')::int;
+  v_j := public.veille_due_srv(5);
+  if exists (select 1 from jsonb_array_elements(v_j) e where e->>'uid' = gil::text) then raise exception 'ÉCHEC 27.3 : un compte réservé est repris'; end if;
+  -- 27.4 Rendre : le résultat est écrit et le compte libéré ; un passage parti d'une demande périmée n'écrit rien.
+  v_ok := public.veille_save_srv(gil, v_cnt, null, '{"v":1,"els":{"a1":{"ids":["pm:401"]}}}'::jsonb, '["401"]'::jsonb, now() + interval '7 days');
+  if not v_ok or (select prep_at from public.veille_jobs where user_id = gil) is null or (select lock_until from public.veille_jobs where user_id = gil) is not null
+     or (select lus from public.veille_jobs where user_id = gil) <> '["401"]'::jsonb then raise exception 'ÉCHEC 27.4 : le résultat n''est pas rendu'; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub',gil,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.veille_job_put(1, '{"els":[{"id":"a2","s":"2024/03/01","q":"x","r":"y"}]}'::jsonb);   -- la demande change : `rev` avance
+  reset role;
+  update public.veille_jobs set lock_until = now() + interval '10 minutes' where user_id = gil;
+  v_ok := public.veille_save_srv(gil, v_cnt, '{"ph":"c"}'::jsonb, '{"v":9}'::jsonb, null, now());
+  if v_ok or (select prep->>'v' from public.veille_jobs where user_id = gil) <> '1' or (select state from public.veille_jobs where user_id = gil) is not null
+     or (select lock_until from public.veille_jobs where user_id = gil) is not null then
+    raise exception 'ÉCHEC 27.4 : un passage périmé écrit, ou garde le compte réservé'; end if;
+  if (select next_at from public.veille_jobs where user_id = gil) < now() + interval '6 days' then
+    raise exception 'ÉCHEC 27.4 : une demande seulement rafraîchie perd son rendez-vous'; end if;
+  -- 27.5 Le compte relit SON résultat ; un autre compte ne voit rien.
+  perform set_config('request.jwt.claims', json_build_object('sub',gil,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.veille_prep();
+  if v_j->'els'->'a1'->'ids'->>0 is distinct from 'pm:401' then raise exception 'ÉCHEC 27.5 : le compte ne relit pas son résultat (%)', v_j; end if;
+  v_j := public.veille_job_me();
+  if v_j->>'prep_at' is null or v_j->>'tick' is null then raise exception 'ÉCHEC 27.5 : veille_job_me ne dit ni le résultat ni le passage de la tâche (%)', v_j; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub',hal,'role','authenticated')::text, true);
+  if public.veille_prep() is not null then raise exception 'ÉCHEC 27.5 : un compte lit le résultat d''un autre'; end if;
+  v_j := public.veille_job_me();
+  if (v_j->>'tier')::int <> 0 or v_j->>'prep_at' is not null then raise exception 'ÉCHEC 27.5 : un compte voit la tâche d''un autre (%)', v_j; end if;
+  reset role;
+  -- 27.6 Une lecture faite par la tâche compte comme une lecture d'office du compte ; jamais « à la main » ; jamais pour une IA qui a changé.
+  insert into public.ai_keys(user_id,provider,key_enc,hint,model,active) values (gil,'claude',repeat('x',60),'WXYZ','claude-opus-5-5',true);
+  v_j := public.ia_take_srv(gil, 'claude', 'claude-opus-5-5', null, 15);
+  if v_j->>'err' is distinct from 'refuse' then raise exception 'ÉCHEC 27.6 : la tâche prend une demande qui n''est pas une lecture d''office (%)', v_j; end if;
+  v_j := public.ia_take_srv(gil, 'claude', 'claude-opus-5-5', 5, 15);
+  if (v_j->>'ok')::boolean is not true or (v_j->>'n')::int <> 1 or (v_j->>'a')::int <> 1 or (v_j->>'max')::int <> 15 then raise exception 'ÉCHEC 27.6 : la lecture de la tâche n''est pas comptée (%)', v_j; end if;
+  v_j := public.ia_take_srv(gil, 'mistral', 'mistral-large', 5, 15);
+  if v_j->>'err' is distinct from 'change' then raise exception 'ÉCHEC 27.6 : la tâche lit avec une IA qui n''est plus celle du compte (%)', v_j; end if;
+  update public.ai_usage set a = 5 where user_id = gil;
+  v_j := public.ia_take_srv(gil, 'claude', 'claude-opus-5-5', 5, 15);
+  if v_j->>'err' is distinct from 'plafond_auto' then raise exception 'ÉCHEC 27.6 : la tâche dépasse le plafond de lectures d''office (%)', v_j; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub',gil,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.ia_take('claude', 'claude-opus-5-5', null, 15);
+  if (v_j->>'ok')::boolean is not true or (v_j->>'n')::int <> 2 then raise exception 'ÉCHEC 27.6 : le compte ne partage pas son compte du jour avec la tâche (%)', v_j; end if;
+  v_j := public.veille_job_put(2, '{"els":[{"id":"a1","s":"2024/03/01","q":"x","r":"y"}]}'::jsonb);
+  if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 27.6 : lire avec une IA branchée est refusé (%)', v_j; end if;
+  reset role;
+  if (select next_at from public.veille_jobs where user_id = gil) > now() then raise exception 'ÉCHEC 27.6 : un palier changé ne repart pas tout de suite'; end if;
+  -- 27.7 La tâche s'arrête d'elle-même : soixante jours sans appareil, ou un compte qui n'est plus approuvé.
+  update public.veille_jobs set next_at = 'epoch', lock_until = null, seen_at = now() - interval '61 days' where user_id = gil;
+  v_j := public.veille_due_srv(5);
+  if exists (select 1 from jsonb_array_elements(v_j) e where e->>'uid' = gil::text) then raise exception 'ÉCHEC 27.7 : un compte qu''aucun appareil n''ouvre plus est encore servi'; end if;
+  update public.veille_jobs set seen_at = now() where user_id = gil;
+  update public.app_settings set require_approval = true;
+  update public.user_status set status = 'rejected' where user_id = gil;
+  v_j := public.veille_due_srv(5);
+  if exists (select 1 from jsonb_array_elements(v_j) e where e->>'uid' = gil::text) then raise exception 'ÉCHEC 27.7 : un compte refusé est encore servi'; end if;
+  update public.user_status set status = 'approved' where user_id = gil;
+  -- 27.8 Un appareil temporaire : ni demande, ni résultat, ni arrêt — même sur le compte qu'il sert.
+  perform set_config('request.jwt.claims', json_build_object('sub',gil,'role','authenticated','session_id',v_s27)::text, true);
+  set local role authenticated;
+  v_j := public.link_self(encode(extensions.digest('cle-27-0123456789abcdef', 'sha256'), 'hex'), 'Chrome · Windows', now() + interval '5 hours');
+  if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 27.8 : la session ne se déclare pas poste (%)', v_j; end if;
+  v_j := public.veille_job_put(1, '{"els":[{"id":"a9","s":"2024/03/01","q":"x","r":"y"}]}'::jsonb);
+  if v_j->>'err' is distinct from 'refuse' then raise exception 'ÉCHEC 27.8 : un poste dépose une demande (%)', v_j; end if;
+  if public.veille_prep() is not null then raise exception 'ÉCHEC 27.8 : un poste lit le résultat du compte'; end if;
+  v_j := public.veille_job_me();
+  if (v_j->>'poste')::boolean is not true or (v_j->>'tier')::int <> 0 then raise exception 'ÉCHEC 27.8 : un poste voit la tâche du compte (%)', v_j; end if;
+  v_j := public.veille_job_off();
+  if v_j->>'err' is distinct from 'refuse' then raise exception 'ÉCHEC 27.8 : un poste arrête la tâche du compte (%)', v_j; end if;
+  reset role;
+  if not exists (select 1 from public.veille_jobs where user_id = gil) then raise exception 'ÉCHEC 27.8 : la tâche a été arrêtée depuis un poste'; end if;
+  -- 27.9 Arrêter emporte la demande, le résultat et les réponses gardées ; supprimer le compte aussi.
+  perform set_config('request.jwt.claims', json_build_object('sub',gil,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.veille_job_off();
+  if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 27.9 : le compte n''arrête pas sa tâche (%)', v_j; end if;
+  reset role;
+  if exists (select 1 from public.veille_jobs where user_id = gil) then raise exception 'ÉCHEC 27.9 : la tâche arrêtée garde sa ligne'; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub',gil,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.veille_job_put(1, '{"els":[{"id":"a1","s":"2024/03/01","q":"x","r":"y"}]}'::jsonb);
+  reset role;
+  delete from auth.users where id = gil;
+  if exists (select 1 from public.veille_jobs where user_id = gil) then raise exception 'ÉCHEC 27.9 : la tâche survit au compte'; end if;
 
   ------------------------------------------------------------------ FIN
   reset role;

@@ -417,3 +417,9 @@ demande une version de Node que la CI ne garantit pas. À lancer à la main apr�
 `globalThis.__rpc` (`qui` : `moi`, le client de l'appelant, ou `admin`, celui de la clé de service). Une nouvelle
 fonction Edge se branche de la même façon : importer son `index.ts` après avoir posé `globalThis.Deno`.
 
+**La veille app fermée y est aussi (v5.190.0, A897)** : `scripts/fn/veille.test.mjs` exécute `veille.ts` devant un
+faux PubMed (`fetch` remplacé — tout hôte autre que PubMed fait échouer le test), une fausse base et un faux
+fournisseur, avec une horloge et une pause injectées (`Deps.maintenant`, `Deps.pause`) : aucun test n'attend.
+`typeDe` y est gardée sur les mêmes cas que `veilleTier` dans `tests.html` — ce sont deux copies de la même règle,
+la seule duplication admise entre l'app et le serveur.
+

@@ -53,6 +53,7 @@ import { claudeAsk, claudeModels } from './claude.ts';
 import { autreAsk, autreModels } from './autres.ts';
 import type { Rep, RepModeles } from './claude.ts';
 import { coffre, sceller, ouvrir, resume } from './outils.ts';
+import { tic } from './veille.ts';
 
 const ORIGINS = (Deno.env.get('APP_ORIGIN') ?? '').split(',')
   .map((o) => o.trim().replace(/\/+$/, '')).filter((o) => o && o !== '*');
@@ -88,6 +89,14 @@ const jusqua = (req: Request, ms: number) => AbortSignal.any([req.signal, AbortS
 const STATUT: Record<string, number> = { refuse: 403, cle: 409, modele: 409, change: 409, plafond: 429, plafond_auto: 429, resume: 424, debit: 429,
   refus: 422, coupe: 422, demande: 422, fournisseur: 502 };
 
+// Deux chaînes sont-elles égales — sans que la durée de la réponse dise où elles diffèrent.
+function memes(a: string, b: string): boolean {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  let d = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) d |= (x[i % (x.length || 1)] ?? 0) ^ (y[i % (y.length || 1)] ?? 0);
+  return d === 0;
+}
+
 Deno.serve(async (req: Request) => {
   const CORS = corsFor(req);
   const json = (o: unknown, status = 200) =>
@@ -99,6 +108,27 @@ Deno.serve(async (req: Request) => {
   if (!ORIGINS.length || !anon || !k) {
     console.error('ia : configuration incomplète —', !ORIGINS.length ? 'APP_ORIGIN manquant' : !anon ? 'SUPABASE_ANON_KEY manquante' : 'IA_KEY_SECRET absent ou mal formé (32 octets en base64)');
     return json({ ok: false, err: 'config' }, 503);
+  }
+  // A897 — LA TÂCHE DE VEILLE (app fermée). Ce n'est pas un compte qui appelle : c'est la base, à heure fixe, avec un
+  // secret que seuls elle et cette fonction connaissent (`VEILLE_SECRET`, 32 caractères au moins). Sans ce secret posé,
+  // la porte n'existe pas. La comparaison ne dit rien par sa durée. La tâche répond tout de suite et travaille ensuite
+  // (`EdgeRuntime.waitUntil`) : l'appelant n'attend pas, et un passage dure ce que dure une fonction.
+  const sv = req.headers.get('x-veille-secret');
+  if (sv !== null) {
+    const attendu = Deno.env.get('VEILLE_SECRET') ?? '';
+    if (attendu.length < 32 || !memes(sv, attendu)) return json({ ok: false, err: 'refuse' }, 401);
+    const adm = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, OPTS);
+    const travail = tic({
+      rpc: (fn, args) => adm.rpc(fn, args),
+      cleDe: async (uid, p) => {
+        const { data } = await adm.from('ai_keys').select('key_enc').eq('user_id', uid).eq('provider', p).maybeSingle();
+        return data?.key_enc ? await ouvrir(k, uid, p, data.key_enc) : null;
+      },
+      demander,
+    }, Date.now() + 110_000).catch(() => { console.error('veille : le passage a échoué'); return { faits: ['erreur'] }; });
+    const bord = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+    if (bord?.waitUntil) { bord.waitUntil(travail); return json({ ok: true }, 202); }
+    return json({ ok: true, n: (await travail).faits.length });
   }
   const auth = req.headers.get('authorization') ?? '';
   if (!BEARER.test(auth)) return json({ ok: false, err: 'refuse' }, 401);
