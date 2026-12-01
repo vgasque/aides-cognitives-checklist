@@ -642,6 +642,61 @@ sur le texte d'aujourd'hui. Seul le lieu d'exécution change (le serveur, sans a
 construit ni la recherche ni la demande, et n'interprète pas la réponse : il exécute ce que l'app a préparé. La
 qualification ne bouge pas ; le registre, lui, change (§ 3.10).
 
+#### Le cas de la création d'un protocole avec une IA, et du contrôle des valeurs — SOUMIS À L'AUTEUR, NON TRANCHÉ (01/12/2026)
+
+> Ce paragraphe est une ANALYSE PRÉALABLE, écrite avant tout code comme la grille l'exige. Rien de ce qu'il décrit
+> n'existe dans l'application. Il attend la décision de l'auteur, qui porte la qualification.
+
+**Ce que ferait le lot** (maquettes « Réglages d'IA en entonnoir », lot 4, validées sur leur dessin).
+1. *Créer › avec une IA* proposerait « Protocole » à côté de « Aide ». L'application rédige une demande que
+   l'utilisateur porte lui-même à l'IA de son choix, avec le document source qu'il veut mettre en forme (une
+   recommandation, un protocole de service) ; il rapporte la réponse, qui entre dans l'atelier d'import et devient
+   un **brouillon** (A660) — jamais un élément validé. C'est, pour les protocoles, ce que « Créer avec une IA » fait
+   déjà pour les aides depuis la v5.9.
+2. *Le contrôle des valeurs.* Si le document source est joint au brouillon (un PDF de l'application), l'application
+   cherche chaque valeur chiffrée du brouillon — le nombre et son unité, tels qu'ils sont écrits — dans le texte de ce
+   document. Une valeur qu'elle n'y retrouve pas est marquée « à vérifier : absente du document ». Elle ne calcule
+   rien, ne convertit rien (1 mg et 1000 µg sont deux écritures différentes : la seconde est « absente »), et ne
+   corrige rien.
+
+**Passé à la grille.**
+- *Aucune donnée de patient, aucune sortie individualisée* : le contrôle porte sur un texte de service et un document
+  de référence, hors de tout soin. Inchangé.
+- *Contenu sous la responsabilité de l'utilisateur* : le brouillon n'est pas validé par l'application ; le valider
+  reste un geste humain, daté. Inchangé — mais c'est ici que le lot pèse : **un texte écrit par une IA, portant des
+  doses, entre dans l'application**. C'est déjà vrai pour une aide importée d'une IA ; c'est le premier écran où
+  l'application elle-même se prononce sur ces doses.
+- *Recherche simple* (MDCG 2019-11) : le contrôle est une recherche à l'identique d'une chaîne dans un texte. Il ne
+  déduit rien.
+
+**Le risque propre de ce lot : la fausse assurance.** Une valeur « retrouvée dans le document » n'est pas une valeur
+juste : elle peut y figurer pour un autre médicament, une autre voie, un autre âge. Un contrôle qui cocherait en
+vert les valeurs retrouvées dirait plus qu'il ne sait, et pourrait se lire comme une validation par le logiciel —
+ce que la qualification ne supporte pas. À l'inverse, ne rien contrôler laisse passer sans un mot une dose inventée
+par l'IA, qui est le défaut le plus connu de ces outils.
+
+**Garde-fous proposés** (tous par le code, aucun par la consigne) :
+1. le contrôle ne marque QUE l'absence (« à vérifier : absente du document ») ; une valeur retrouvée ne reçoit ni
+   coche ni couleur — seulement un compte en tête (« 14 valeurs sur 17 retrouvées telles quelles dans le
+   document ; cela ne dit pas qu'elles sont justes ») ;
+2. aucune conversion, aucun calcul, aucune plage « plausible », aucune correction proposée ;
+3. le résultat est un brouillon, étiqueté « Mis en forme par une IA, à relire » tant qu'il n'a pas été validé ; la
+   validation reste le geste daté de l'utilisateur, et l'application ne la propose pas à la fin du contrôle ;
+4. sans document source joint, pas de contrôle — et l'écran le dit, au lieu de se taire ;
+5. jamais en session ; le contrôle n'existe que dans l'éditeur et l'atelier d'import ;
+6. par copier-coller seulement dans ce lot : l'application n'envoie pas le document à une IA.
+
+**Les lignes à ne pas franchir.** Convertir une unité ; comparer une dose à une référence qui ne soit pas le
+document joint ; marquer une valeur « correcte » ; valider, ou proposer de valider, à l'issue du contrôle ; afficher
+ce contrôle pendant un soin.
+
+**Ce que l'auteur doit trancher.**
+- (A) Faire le lot entier, avec les six garde-fous — la proposition de cette analyse : le contrôle réduit un risque
+  réel (la dose inventée) et ne dit que ce qu'il sait.
+- (B) Faire la création seule, sans contrôle des valeurs : même nature que pour les aides aujourd'hui ; aucune
+  affirmation de l'application sur une dose, mais une dose inventée passe sans signal.
+- (C) Ne pas faire le lot.
+
 #### Le cas de l'IA branchée (v5.178.0)
 
 Ce qui change par rapport au copier-coller : ce n'est plus l'utilisateur qui porte la demande, c'est **l'application
