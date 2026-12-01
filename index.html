@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-TBWlrkH/8CgeVFjgm+nRrfw9ceJmCq2GXEa1ls3ZmjU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-rfs6H22Oe+P97wdjDXpIAHKPY5qI6WU7JMqORs6uRYU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3558,7 +3558,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .vi-val{flex:none;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
   /* A896 : la coche du niveau choisi (bleu d'action : c'est un choix, pas un état « fait ») ; les barres de la semaine. */
   .vi-ck{flex:none;display:grid;place-items:center;color:var(--act)}
-  .vi-dis .su-l{color:var(--ink-2)}   /* A898 : un niveau que l'établissement n'ouvre pas — grisé, avec sa raison écrite dessous ; pas un bouton */
+  .vi-dis .su-l{color:var(--ink-2)}
+  .lib-ia{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:var(--t-body);font-weight:600}   /* A899 : l'interrupteur « L'IA peut lire cette bibliothèque », dans « Gérer la bibliothèque » */   /* A898 : un niveau que l'établissement n'ouvre pas — grisé, avec sa raison écrite dessous ; pas un bouton */
   .vj-l{margin:0 0 12px}   /* A897 : la ligne « Préparée par le serveur… », sous la ligne d'état de la veille */
   .vi-bars{display:flex;align-items:flex-end;gap:8px;height:72px;padding:12px 0 4px}
   .vi-bar{flex:1;min-width:0;border-radius:var(--r-1) var(--r-1) 0 0;background:var(--primary-soft);border:1px solid var(--act);border-bottom:0}
@@ -11623,7 +11624,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='5.191.0';
+const APP_VERSION='5.192.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -12081,7 +12082,13 @@ function resetAuthState(){myLibraries=[];myIsAppAdmin=false;myCanCreateLib=false
 // JAMAIS écrasé par un simple échec réseau. Ergonomie uniquement : les droits réels restent
 // arbitrés par la RLS côté serveur (un rôle périmé du cache ne donne aucun accès).
 const LIB_ROLES=['viewer','editor','admin'];
-const sanitizeLibs=a=>(Array.isArray(a)?a:[]).slice(0,200).map(l=>({id:safeMetaId(l&&l.id),name:sstr(l&&l.name,120),role:LIB_ROLES.indexOf(l&&l.role)>=0?l.role:'viewer'})).filter(l=>l.id);
+const sanitizeLibs=a=>(Array.isArray(a)?a:[]).slice(0,200).map(l=>Object.assign({id:safeMetaId(l&&l.id),name:sstr(l&&l.name,120),role:LIB_ROLES.indexOf(l&&l.role)>=0?l.role:'viewer'},l&&l.noia===true?{noia:true}:{})).filter(l=>l.id);   // A899 : `noia` — la bibliothèque est fermée à l'IA
+/* A899 — « L'IA PEUT LIRE CETTE BIBLIOTHÈQUE ». Un interrupteur par bibliothèque, tenu par son administrateur. Éteint, AUCUN
+   élément de cette bibliothèque ne part vers une IA, quel que soit le réglage de ses membres : l'app ne construit plus de
+   demande pour eux (`iaAsk`, la lecture d'office, la demande préparée de la veille app fermée, les cas cliniques), par la
+   voie serveur comme par copier-coller. Le serveur le redit (`ia_take(…, p_lib)`). Ce n'est pas une barrière contre un
+   membre décidé, qui peut copier un texte où il veut : c'est une règle que l'application tient pour tous. */
+const libIaOk=id=>!id||!(myLibraries.find(x=>x.id===id)||{}).noia,entIaOk=e=>!!e&&libIaOk(e.library);
 function profileCacheKey(){const u=Auth.user();return (u&&u.id)?('ac-profile-'+u.id):null;}
 function saveProfileCache(){const k=profileCacheKey();if(!k)return;try{localStorage.setItem(k,JSON.stringify({libraries:myLibraries,isAppAdmin:myIsAppAdmin,canCreate:myCanCreateLib,libReqs:myLibReqs,invites:myInvites}));}catch(e){}}
 function loadProfileCache(){const k=profileCacheKey();if(!k)return;try{const p=JSON.parse(localStorage.getItem(k)||'null');if(!p)return;myLibraries=sanitizeLibs(p.libraries);myIsAppAdmin=p.isAppAdmin===true;myCanCreateLib=p.canCreate===true||myIsAppAdmin;
@@ -14567,7 +14574,7 @@ function veilleRowHtml(it){const p=it.p,s=veilleEff(it),k=esc(it.k),lire=veilleT
   const meta=[p.j,veilleDate(p.d)].filter(Boolean).join(' · '),ents=it.ents.slice(0,2).map(e=>String(e.title||'').trim()||'Sans titre').join(' · ')+(it.ents.length>2?' et '+nb(it.ents.length-2,'autre'):'');
   return `<div class="vl-row"><div class="vl-main">${titre}<span class="su-s">${s.star?'<span class="vl-tag">En avant</span>':''}${esc(meta)}</span>${ents?`<span class="su-e">${esc(ents)}</span>`:''}`
     +`<div class="vl-acts"><button type="button" class="btn sm" data-vllu="${k}">${uiIcon('check',14,{sw:2.6})}Lu</button><button type="button" class="btn sm" data-vlcf="${k}">À confronter</button><button type="button" class="linkbtn" data-vlec="${k}">Écarter</button></div>`
-    +iaAutoLineHtml(it)+(iaCan('lire')&&it.k.slice(0,3)==='pm:'&&it.ents.length&&!veille.lec[it.k]?`<div class="vl-more"><button type="button" class="linkbtn" data-ialire="${k}">Lire avec une IA</button></div>`:'')+`</div>`   // A889 : la lecture s'appuie sur le résumé de PubMed — une parution de la HAS ou de la revue de la SFMU n'en a pas
+    +iaAutoLineHtml(it)+(iaCan('lire')&&it.k.slice(0,3)==='pm:'&&it.ents.some(entIaOk)&&!veille.lec[it.k]?`<div class="vl-more"><button type="button" class="linkbtn" data-ialire="${k}">Lire avec une IA</button></div>`:'')+`</div>`   // A889 : la lecture s'appuie sur le résumé de PubMed — une parution de la HAS ou de la revue de la SFMU n'en a pas
     /* A870 : « mettre en avant » redevient un BOUTON rond, en tête de rangée — c'était la flèche « ↑ » qui gênait l'auteur, pas le bouton. Un drapeau. */
     +`<button type="button" class="vl-flag${s.star?' on':''}" data-vlstar="${k}" aria-pressed="${s.star?'true':'false'}" aria-label="${esc((s.star?'Ne plus mettre en avant : ':'Mettre en avant : ')+(p.t||'cette parution'))}" title="${s.star?'Ne plus mettre en avant':'Mettre en avant'}">${uiIcon('flag',16,{sw:2})}</button></div>`;}
 /* A857-A858 — LA PAGE, RAPPROCHÉE DE SA MAQUETTE. « Réglages » est en tête, dans la ligne d'état (il était au pied d'une
@@ -14785,12 +14792,12 @@ const vjobTier=()=>vjobPalier(ia.bg,{compte:Auth.signedIn(),poste:linkShared(),p
 const vjobHash=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);};
 /* LA DEMANDE PRÉPARÉE (PURE sur ses entrées, testée). `els` : [{id,s,q,r,p}] — `p` la demande à l'IA où la parution est
    remplacée par U+0001 (le serveur y mettra la sienne). 40 éléments au plus, comme une recherche de l'app. */
-function vjobPlanDe(els,tier,o){const lit=tier>1,out={v:1,els:els.slice(0,40).map(e=>{const x={id:e.id,s:e.s,q:e.q,r:e.r};
+function vjobPlanDe(els,tier,o){const lit=tier>1,out={v:1,els:els.slice(0,40).map(e=>{const x={id:e.id,s:e.s,q:e.q,r:e.r};if(typeof e.lib==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(e.lib))x.lib=e.lib;   // A899 : le serveur tient la règle de la bibliothèque seul, app fermée
     if(lit){const c=String(e.p||'').split('\u0001');if(c.length===2&&c[0].trim()&&c[1].trim()){x.pa=c[0];x.pb=c[1];}}return x;})};
   if(lit)Object.assign(out,{p:o.p,m:o.m,n:o.n,cap:o.cap,ty:tier===2?['reco']:IA_AUTO_TY.slice(),skip:(o.skip||[]).slice(-3000)});
   return out;}
 function vjobPlan(tier){const els=veilleSuivis().map(e=>{const t=veilleTermsOf(e)||[];if(!t.length)return null;
-    return {id:e.id,s:veilleSince(e),q:veilleQuery(t,veille.scope,veille.socs,veilleSocs()),r:veilleRecoQuery(t),p:tier>1?iaPrompt('lire',{pub:'\u0001',texte:iaTexte(e)},ia.cons.lire,true):''};}).filter(Boolean);
+    return {id:e.id,s:veilleSince(e),q:veilleQuery(t,veille.scope,veille.socs,veilleSocs()),r:veilleRecoQuery(t),lib:e.library||'',p:tier>1&&entIaOk(e)?iaPrompt('lire',{pub:'\u0001',texte:iaTexte(e)},ia.cons.lire,true):''};}).filter(Boolean);   // A899 : pas de demande à l'IA pour un élément d'une bibliothèque fermée
   // ce que le compte a déjà traité (lu, écarté, confronté, ou lu par une IA) : le serveur ne le relira pas
   const skip=Object.keys(veille.st).filter(k=>k.slice(0,3)==='pm:'&&(veille.st[k].ia||['lu','ec','cf'].indexOf(veille.st[k].s)>=0)).map(k=>k.slice(3));
   return vjobPlanDe(els,tier,{p:ia.srv&&ia.srv.p,m:ia.srv&&ia.srv.m,n:ia.auto.n,cap:ia.cap,skip});}
@@ -14939,7 +14946,7 @@ function apprCasScore(e){if(!e||typeof e!=='object')return 0;const t=iaTexte(e),
   if(t.length<300||L<6)return 0;
   return 1+(aide?2:0)+(aide&&e.blocks.some(b=>b&&b.kind==='decision')?1:0)+(L>=14?1:0)+(t.length>=1200?1:0);}
 // Ce qui peut porter un cas, du plus riche au moins riche ; l'ordre est stable (PURE sur ses entrées).
-const apprCasEls=()=>apprEls().map(e=>({e,sc:apprCasScore(e)})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc||String(a.e.id).localeCompare(String(b.e.id)));
+const apprCasEls=()=>apprEls().filter(entIaOk).map(e=>({e,sc:apprCasScore(e)})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc||String(a.e.id).localeCompare(String(b.e.id)));
 function apprCasChoix(L,non,vus,tour){const C=L.filter(x=>!non(x.e.id));if(!C.length)return null;   // PURE, testée
   const haut=C.slice(0,Math.max(3,Math.ceil(C.length/3))),frais=haut.filter(x=>vus.slice(-2).indexOf(x.e.id)<0),P=frais.length?frais:haut;
   return P[((tour%P.length)+P.length)%P.length].e;}
@@ -14971,14 +14978,14 @@ const apprTirage=e=>apprModeIa()?apprExosDe(e).filter(x=>x.k==='libre'):apprExos
 const apprQuizIa=()=>apprModeIa()&&iaSrvOn()&&iaCan('quiz');
 function apprStart(id){const e=suiviEnt(id);if(!e||apprLive()||!apprOn())return;
   if(apprQuizIa()){const repli=()=>apprStartTexte(e);
-    iaAsk('quiz',{nom:String(e.title||'').trim()||'Sans titre',texte:iaTexte(e),repli},res=>{
+    iaAsk('quiz',{nom:String(e.title||'').trim()||'Sans titre',texte:iaTexte(e),repli,lib:e.library||''},res=>{
       _ap={v:'run',el:e.id,exos:res.slice(0,4).map((x,i)=>({k:'libre',id:'qia'+i,ia:true,ctx:'Question écrite par votre IA',q:x.q,rep:x.rep})),i:0,st:null,sco:[]};apprRepaint();});return;}
   apprStartTexte(e);}
 function apprStartTexte(e){if(!e||apprLive()||!apprOn())return;const exos=apprPick(apprTirage(e),apprResOf(e.id),apprWeek()+e.id,8);if(!exos.length)return;
   _ap={v:'run',el:e.id,exos,i:0,st:null,sco:[]};apprRepaint();}
 // Un cas fictif sur un élément (A855 ; A891 : celui qu'on a choisi) : il se joue comme une question ouverte, relue sur le texte entier.
 function apprCas(l,en,hebdo){if(!en||apprLive()||APPR_LIEUX.indexOf(l)<0)return;const texte=iaTexte(en);
-  iaAsk('cas',{nom:String(en.title||'').trim()||'Sans titre',texte,lieu:l},res=>{
+  iaAsk('cas',{nom:String(en.title||'').trim()||'Sans titre',texte,lieu:l,lib:en.library||''},res=>{
     appr.cas.push(en.id);appr.cas=appr.cas.slice(-6);apprSave();
     _ap={v:'run',el:en.id,i:0,st:null,sco:[],sem:hebdo?l:'',exos:[{k:'libre',id:'cas',ctx:'Cas fictif écrit par une IA · '+l,q:iaTypo(res.situation)+'\n\n'+iaTypo(res.question),rep:texte.split('\n').slice(1).map(x=>x.replace(/^- /,'').trim()).filter(Boolean).slice(0,60)}]};apprRepaint();});}
 function apprNote(r){const x=_ap.exos[_ap.i];if(!x)return;if(!x.ia)appr.res[_ap.el+'|'+x.id]={r,at:Date.now()};   // A878 : une question écrite par l'IA ne revient jamais — son résultat n'est pas gardé (la séance, si)
@@ -15016,7 +15023,7 @@ function apprExoHtml(x){const st=_ap.st,ctx=x.ctx?`<div class="su-s">${esc(x.ctx
        rien ne change (« Voir le texte », puis la relecture sur demande). */
     +(vu?(st.ia?iaRelireHtml(st.ia):'')+`<div class="su-sub" id="apRevT">Votre texte</div><div class="ap-rev" tabindex="-1" role="group" aria-labelledby="apRevT">${x.rep.map(l=>`<div class="ap-l">${esc(l)}</div>`).join('')}</div>`
         +(!st.ia&&iaCan('relire')?`<div class="ia-row"><button type="button" class="btn" data-iarelire>Faire relire par une IA</button></div>`:'')+juge()   // A854
-      :apprModeIa()?`<div class="ap-foot"><button type="button" class="btn" data-apvoir>Voir le texte</button><button type="button" class="btn primary" data-aprelire data-dlgdef>Faire relire par l’IA</button></div>`
+      :apprModeIa()&&entIaOk(suiviEnt(_ap.el))?`<div class="ap-foot"><button type="button" class="btn" data-apvoir>Voir le texte</button><button type="button" class="btn primary" data-aprelire data-dlgdef>Faire relire par l’IA</button></div>`
       :`<div class="ap-foot"><button type="button" class="btn primary" data-apvoir data-dlgdef>Voir le texte</button></div>`);}
 /* A866 — LA PAGE, AU DESSIN DE LA MAQUETTE : le mode (si la relecture par IA est activée), « Cette semaine », puis une
    carte à trois rangées — réviser un autre élément, un cas clinique, mes séances. Une phrase au pied. */
@@ -15465,6 +15472,7 @@ function iaGarde(r,d){const e=d&&d.ent&&suiviEnt(d.ent);if(!e||!r||r.acces==='au
    par jour, tous usages). Toute erreur ARRÊTE la série : jamais de boucle qui consomme. Jamais en session (règle 11),
    ni hors ligne, ni en pause, ni sur un appareil temporaire. */
 const IA_AUTO_TY=['reco','meta','essai'];
+const iaLibArg=l=>(typeof l==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(l))?{lib:l}:{};   // A899 : la bibliothèque de l'élément, déclarée au serveur
 const iaAutoOn=()=>ia.auto.on&&iaSrvOn()&&iaCan('lire')&&veilleOn()&&!veillePaused();
 const iaJour=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 /* A894 — LE COMPTE DU JOUR EST CELUI DU SERVEUR, TOUS APPAREILS CONFONDUS (accord de l'auteur : « Oui pour lecture d'office
@@ -15480,20 +15488,21 @@ const iaAutoFait=()=>Math.max(iaAutoSrv()?_iaSrv.auto:0,ia.aj.d===iaJour()?ia.aj
 // Ce qu'une lecture dit, en un mot (PURE, testée) : le plus fort l'emporte ; « rien » = aucun passage de votre texte n'est désigné.
 function iaVerdict(r){if(!r||r.acces==='aucun')return 'vide';const P=r.points||[];return P.some(p=>p.effet==='contredit')?'contredit':P.some(p=>p.effet==='nuance')?'nuance':P.length?'confirme':'rien';}
 // La file d'attente (PURE sur ses entrées, testée) : à lire, de PubMed, rapprochée d'un élément, d'un type qui le vaut, jamais déjà lue d'office.
+const iaAutoListe=()=>iaAutoFile(veilleItems(),veilleSt,it=>veilleTab(it,'lire')).filter(it=>it.ents.some(entIaOk));   // A899 : jamais pour un élément d'une bibliothèque fermée à l'IA
 function iaAutoFile(items,st,aLire){return items.filter(it=>it.k.slice(0,3)==='pm:'&&it.ents.length&&IA_AUTO_TY.indexOf(it.p.ty)>=0&&aLire(it)&&!(st(it.k)||{}).ia);}
-const iaLireD=(x,en)=>({nom:String(en.title||'').trim()||'Sans titre',texte:iaTexte(en),cf:()=>veilleConfront(x,en),k:x.k,pmid:x.k.slice(3),ent:en.id,titre:x.p.t,ref:[x.p.j,veilleDate(x.p.d),'PMID '+x.k.slice(3)].filter(Boolean).join(' · '),
+const iaLireD=(x,en)=>({lib:en.library||'',nom:String(en.title||'').trim()||'Sans titre',texte:iaTexte(en),cf:()=>veilleConfront(x,en),k:x.k,pmid:x.k.slice(3),ent:en.id,titre:x.p.t,ref:[x.p.j,veilleDate(x.p.d),'PMID '+x.k.slice(3)].filter(Boolean).join(' · '),
   pub:[x.p.t,[x.p.j,veilleDate(x.p.d)].filter(Boolean).join(' · '),'PubMed : '+x.k.slice(3)+' — https://pubmed.ncbi.nlm.nih.gov/'+x.k.slice(3)+'/'].filter(Boolean).join('\n')});
 let _iaAuto=false;
 async function iaAuto(){if(_iaAuto||!iaAutoOn()||apprLive()||!navigator.onLine)return;
   const j0=iaJour();if(ia.aj.d!==j0)ia.aj={d:j0,n:0};
-  if(!iaAutoFile(veilleItems(),veilleSt,it=>veilleTab(it,'lire')).length)return;   // rien à lire : rien n'est demandé, pas même le compte
+  if(!iaAutoListe().length)return;   // rien à lire : rien n'est demandé, pas même le compte
   _iaAuto=true;
   try{await iaSrvSync();   // A894 : le compte du jour, tel que le serveur le tient (un autre appareil a pu lire)
     if(iaAutoFait()>=ia.auto.n||iaCapAtteint()||!iaAutoOn()||apprLive())return;
-    const file=iaAutoFile(veilleItems(),veilleSt,it=>veilleTab(it,'lire'));veilleRepaint();
+    const file=iaAutoListe();veilleRepaint();
     for(const it of file){if(iaAutoFait()>=ia.auto.n||iaCapAtteint()||!iaAutoOn()||apprLive()||!navigator.onLine)break;
-      const en=it.ents[0],d=iaLireD(it,en),p=ia.srv.p,m=ia.srv.m;
-      const j=await iaSrvCall({a:'ask',task:'lire',prompt:iaPrompt('lire',d,ia.cons.lire,true),provider:p,model:m,pmid:d.pmid,auto:ia.auto.n,cap:ia.cap});
+      const en=it.ents.find(entIaOk),d=iaLireD(it,en),p=ia.srv.p,m=ia.srv.m;
+      const j=await iaSrvCall(Object.assign({a:'ask',task:'lire',prompt:iaPrompt('lire',d,ia.cons.lire,true),provider:p,model:m,pmid:d.pmid,auto:ia.auto.n,cap:ia.cap},iaLibArg(d.lib)));
       if(_iaSrv&&Number.isFinite(j.n))_iaSrv.used=Math.max(0,Math.min(9999,Math.floor(j.n)));
       if(_iaSrv&&Number.isFinite(j.a))_iaSrv.auto=Math.max(0,Math.min(9999,Math.floor(j.a)));   // A894 : pris ou refusé au plafond, le serveur dit où en est le jour
       if(j.err==='change'||j.err==='cle'||j.err==='modele')await iaSrvSync();
@@ -15512,7 +15521,10 @@ function iaAutoLineHtml(it){const m=veilleSt(it.k).ia;if(!m||!Object.prototype.h
 // ----- la demande et la réponse : une fenêtre, deux temps -----
 const iaModal=document.getElementById('iaModal'),iaSetModal=document.getElementById('iaSetModal');
 let _ia=null;
-function iaAsk(k,d,cb){if(!iaCan(k)||apprLive())return;const srv=iaSrvOn()&&(k!=='lire'||/^[0-9]{1,9}$/.test(String(d.pmid||'')));
+function iaAsk(k,d,cb){if(!iaCan(k)||apprLive())return;
+  /* A899 : un élément d'une bibliothèque fermée à l'IA ne part pas — ni par le serveur, ni par copier-coller. Les questions
+     d'une révision retombent sur celles du texte ; ailleurs, on dit pourquoi (les entrées qui y mènent sont déjà retirées). */
+  if(d&&d.lib&&!libIaOk(d.lib)){if(k==='quiz'&&typeof d.repli==='function'){d.repli();return;}toast('△ L’IA ne lit pas la bibliothèque « '+(libName(d.lib)||'partagée')+' » : son administrateur l’a fermée à l’IA.',6000,true);return;}const srv=iaSrvOn()&&(k!=='lire'||/^[0-9]{1,9}$/.test(String(d.pmid||'')));
   if(_ia&&_ia.ac){try{_ia.ac.abort();}catch(e){}}   // A874 : une demande encore en vol ne survit pas à la suivante
   _ia={k,d,prompt:iaPrompt(k,d,ia.cons[k],srv,srv?'':iaEtabCons(k)),cb,err:'',res:null,srv,etat:''};iaRender();iaModal.classList.add('on');if(srv)iaSend();}
 /* A871 — L'ENVOI. Une demande, une réponse ; « Annuler » ou fermer la fenêtre coupe l'appel, et une réponse qui
@@ -15529,7 +15541,7 @@ async function iaSend(){const me=_ia;if(!me||!me.srv)return;if(!iaSrvOn()){iaCop
   /* A896 : le plafond du jour est le VÔTRE (votre niveau). L'app le tient avant d'envoyer — après avoir relu le compte du
      serveur, un autre appareil ou un nouveau jour ayant pu le changer — et le serveur le tient de son côté (`cap`). */
   if(iaCapAtteint()){await iaSrvSync();if(_ia!==me)return;if(iaCapAtteint()){me.etat='err';me.err=iaErrMsg('plafond',p,ia.cap);iaRender();return;}}
-  const j=await iaSrvCall(Object.assign({a:'ask',task:me.k,prompt:me.prompt,provider:p,model:m,cap:ia.cap},me.k==='lire'?{pmid:String(me.d.pmid||'')}:{}),me.ac?me.ac.signal:undefined);
+  const j=await iaSrvCall(Object.assign({a:'ask',task:me.k,prompt:me.prompt,provider:p,model:m,cap:ia.cap},me.k==='lire'?{pmid:String(me.d.pmid||'')}:{},iaLibArg(me.d.lib)),me.ac?me.ac.signal:undefined);
   if(_iaSrv&&Number.isFinite(j.n))_iaSrv.used=Math.max(0,Math.min(9999,Math.floor(j.n)));
   if(j.err==='change'||j.err==='cle'||j.err==='modele')await iaSrvSync();   // ce qui sert a changé : l'écran se redessine d'après le serveur
   if(_ia!==me)return;
@@ -15789,15 +15801,15 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
     if(!ta.value.trim()){ta.placeholder='Écrivez d’abord votre réponse';ta.focus();return;}
     _ap.st={vu:true,txt:ta.value};apprRepaint();}
   if(cl('[data-iarelire]')||cl('[data-aprelire]')){const x=_ap.v==='run'?_ap.exos[_ap.i]:null,en=x&&suiviEnt(_ap.el);if(!x||x.k!=='libre'||!en||!_ap.st)return;
-    iaAsk('relire',{nom:String(en.title||'').trim()||'Sans titre',q:x.q,texte:x.rep.join('\n'),rep:_ap.st.txt||''},res=>{if(_ap.st){_ap.st.ia=res;apprRepaint();}});return;}
+    iaAsk('relire',{nom:String(en.title||'').trim()||'Sans titre',q:x.q,texte:x.rep.join('\n'),rep:_ap.st.txt||'',lib:en.library||''},res=>{if(_ap.st){_ap.st.ia=res;apprRepaint();}});return;}
   // « Veille » : faire lire une parution au regard d'un élément
   /* A893 : « Voir la lecture » rouvre CE QUI A ÉTÉ CONTRÔLÉ à la lecture d'office — aucun nouvel envoi. Mêmes trois issues. */
   if((b=cl('[data-ialec]'))){const x=veilleItems().find(y=>y.k===b.dataset.ialec),L=x&&veille.lec[x.k],en=L&&x.ents.find(y=>y.id===L.e);if(!x||!L||!en||apprLive())return;
     if(_ia&&_ia.ac){try{_ia.ac.abort();}catch(e){}}_ia={k:'lire',d:iaLireD(x,en),prompt:'',cb:null,err:'',res:L.r,srv:true,etat:'',auto:true};iaRender();iaModal.classList.add('on');return;}
   if((b=cl('[data-ialire]'))){const x=veilleItems().find(y=>y.k===b.dataset.ialire);if(!x)return;
-    const go=en=>iaAsk('lire',iaLireD(x,en));
-    if(x.ents.length===1){go(x.ents[0]);return;}
-    openPickMenu(b.parentNode,Object.assign({aria:'Lire au regard de quel élément',title:'Au regard de quel élément ?',trigger:b,value:'',seuilFiltre:99,options:x.ents.map(en=>({val:en.id,name:String(en.title||'').trim()||'Sans titre',ic:uiIcon(fiches.indexOf(en)>=0?'list':'doc',16)})),onPick:v=>{const en=x.ents.find(y=>y.id===v);if(en)go(en);}},deskFlot()));return;}});
+    const go=en=>iaAsk('lire',iaLireD(x,en)),ents=x.ents.filter(entIaOk);   // A899
+    if(!ents.length)return;if(ents.length===1){go(ents[0]);return;}
+    openPickMenu(b.parentNode,Object.assign({aria:'Lire au regard de quel élément',title:'Au regard de quel élément ?',trigger:b,value:'',seuilFiltre:99,options:ents.map(en=>({val:en.id,name:String(en.title||'').trim()||'Sans titre',ic:uiIcon(fiches.indexOf(en)>=0?'list':'doc',16)})),onPick:v=>{const en=ents.find(y=>y.id===v);if(en)go(en);}},deskFlot()));return;}});
 // A858 : la recherche dans « Lues » et « Écartées » ne repeint que la LISTE — le champ garde son focus et son curseur.
 document.addEventListener('input',e=>{const t=e.target&&e.target.closest?e.target.closest('[data-vlq]'):null;if(!t)return;_vlv.q=String(t.value||'').slice(0,80);
   const L=t.parentNode.querySelector('.vl-list');if(L)L.innerHTML=veilleListHtml(veilleFiltre(),1);});
@@ -42398,10 +42410,11 @@ const Sync={
     const enAttente=new Set(myInvites.map(x=>x.id));
     // ⚠ FILTRÉ sur SOI (A483) : la politique mem_select rend à l'administrateur TOUTES les adhésions — sans filtre,
     // les bibliothèques des autres entraient dans « mes bibliothèques », vides et avec le rôle d'un autre.
-    try{const rows=await rest('GET','/rest/v1/memberships?select=role,library_id,libraries(id,name)&user_id=eq.'+encodeURIComponent((Auth.user()||{}).id||''))||[];
+    try{const qm=c=>rest('GET','/rest/v1/memberships?select=role,library_id,libraries('+c+')&user_id=eq.'+encodeURIComponent((Auth.user()||{}).id||''));
+      let rows;try{rows=await qm('id,name,ai_ok')||[];}catch(e){rows=await qm('id,name')||[];}   // A899 : `ai_ok` — un serveur d'avant ne connaît pas la colonne, on redemande sans elle
       // Déduplication par id (robustesse) : si une biblio remonte plusieurs fois, on garde le rôle le plus élevé.
       const rank={viewer:1,editor:2,admin:3},by={};
-      rows.filter(r=>r.libraries&&!enAttente.has(r.library_id)).forEach(r=>{const id=r.library_id,cur=by[id];if(!cur||rank[r.role]>rank[cur.role])by[id]={id,name:r.libraries.name,role:r.role};});
+      rows.filter(r=>r.libraries&&!enAttente.has(r.library_id)).forEach(r=>{const id=r.library_id,cur=by[id];if(!cur||rank[r.role]>rank[cur.role])by[id]=Object.assign({id,name:r.libraries.name,role:r.role},r.libraries.ai_ok===false?{noia:true}:{});});
       myLibraries=Object.values(by).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
     }catch(e){ok=false;}
     try{myIsAppAdmin=(await rpc('is_app_admin'))===true;}catch(e){ok=false;}
@@ -44655,6 +44668,8 @@ async function renderMembers(){const body=document.getElementById('membersBody')
   body.innerHTML='<p class="auth-msg"><span class="spin" aria-hidden="true"></span>Chargement des membres…</p>';
   let list=[];try{list=await rpc('list_members',{p_library:_memLib})||[];}catch(e){body.innerHTML='<p class="auth-msg err">Erreur de chargement des membres.</p>';return;}
   const me=Auth.user()&&Auth.user().id;const isAdmin=(roleOf(_memLib)==='admin')||myIsAppAdmin;const n=list.length;
+  // A899 : l'état de « L'IA peut lire cette bibliothèque », relu du serveur (un serveur d'avant n'a pas la colonne : le bloc ne s'affiche pas)
+  let iaCol=false,aiOk=true;try{const r=await rest('GET','/rest/v1/libraries?select=ai_ok&id=eq.'+encodeURIComponent(_memLib));if(Array.isArray(r)&&r[0]&&typeof r[0].ai_ok==='boolean'){iaCol=true;aiOk=r[0].ai_ok;}}catch(e){}
   const seulMembre=!list.some(m=>m&&!m.pending&&m.user_id!==me);   // A718 : personne d'autre n'a accepté d'en être
   const canRename=(roleOf(_memLib)==='admin'||myIsAppAdmin);
   // Dialogue au gabarit SPEC gestion §3 : NOM (champ pré-rempli) -> Annuler / Enregistrer
@@ -44676,6 +44691,8 @@ async function renderMembers(){const body=document.getElementById('membersBody')
     <p class="auth-msg" id="libMsg"></p>
     ${canRename?`<div class="dlg-actions"><button class="btn" id="libCancel">Annuler</button><button class="btn primary" id="libSave">Enregistrer</button></div>`:''}
     <div class="share-note" style="margin-top:10px">Bibliothèque partagée : les droits d'accès sont appliqués <strong>côté serveur</strong> ; elle reste consultable hors ligne une fois synchronisée.</div>
+    ${iaCol?`<div class="field-label">IA</div>${isAdmin?`<div class="lib-ia"><span id="libIaL">L’IA peut lire cette bibliothèque</span>${swHtml(aiOk,'id="libIaSw" aria-labelledby="libIaL"')}</div>`:''}
+    <p class="roles-caption" id="libIaDit">${aiOk?(isAdmin?'Éteint : aucun élément de cette bibliothèque n’est envoyé à une IA, quel que soit le réglage de ses membres.':'L’IA de chaque membre peut lire ses éléments, selon ses propres réglages.'):'Aucun élément de cette bibliothèque n’est envoyé à une IA, quel que soit le réglage de ses membres.'+(isAdmin?'':' Réglé par son administrateur.')}</p>`:''}
     <div class="field-label">Membres <span class="fl-n">· ${n}</span></div>
     <div class="mem-list">${n?list.map(m=>`<div class="mem-row"><div class="mem-avatar">${esc(emailIni(m.email))}</div><div class="mem-info"><span class="mem-email">${esc(m.email)}${m.user_id===me?' <span class="mem-you">(vous)</span>':''}${m.pending?' <span class="mem-you">· invitation en attente</span>':''}</span></div><div class="mem-act">${m.user_id===me?`<span class="ro-badge">${ROLE_FR[m.role]||esc(m.role)}</span>`:`<select data-role="${esc(m.user_id)}" aria-label="Rôle de ${esc(m.email)}">${roleOptions(m.role)}</select><button class="mini del" data-remove="${esc(m.user_id)}" title="Retirer de la bibliothèque" aria-label="Retirer ${esc(m.email)}">×</button>`}</div></div>`).join(''):emptyLine('Aucun membre pour le moment.')}</div>
     ${isAdmin?`<div class="invite-row"><input id="memEmail" type="email" inputmode="email" autocomplete="off" placeholder="email@exemple.fr"><select id="memNewRole" aria-label="Rôle du nouveau membre">${roleOptions('editor')}</select><button class="btn-add" id="memInvite" title="Inviter (la personne doit s'être connectée une fois à l'app)" aria-label="Inviter ce membre">＋</button></div>
@@ -44690,6 +44707,14 @@ async function renderMembers(){const body=document.getElementById('membersBody')
     ${isAdmin?`<div class="mem-danger"><p class="mem-section-h danger-h">Zone sensible</p>${''/* A720 : l'administrateur de la bibliothèque la supprime aussi (il pouvait déjà en retirer tous les membres) */}
       <button class="btn outline-danger" id="libDelete">Supprimer la bibliothèque…</button>
       <p class="danger-caption">${(nFi||nPr)?`Supprime ${nFi} aide${nFi>1?'s':''} et ${nPr} protocole${nPr>1?'s':''} pour tous les membres. `:''}Action irréversible — confirmation demandée.</p></div>`:''}`;
+  /* A899 : fermer demande une confirmation (cela vaut pour tous les membres) ; rouvrir, non. Écrit par l'administrateur de la
+     bibliothèque (politique `lib_update`) ; les autres appareils l'apprennent à leur prochaine synchronisation. */
+  {const sw=document.getElementById('libIaSw');if(sw)sw.addEventListener('click',async()=>{const lib=_memLib,nv=!aiOk;
+    if(!nv&&!await confirmDlg('Fermer « '+(libName(lib)||'cette bibliothèque')+' » à l’IA ? Plus aucun de ses éléments ne sera envoyé à une IA, pour aucun de ses membres.',{yes:'Fermer à l’IA'}))return;
+    try{await rest('PATCH','/rest/v1/libraries?id=eq.'+encodeURIComponent(lib),{ai_ok:nv},{'Prefer':'return=minimal'});}
+    catch(e){const m=document.getElementById('memMsg');if(m){m.textContent='⚠ Le réglage n’a pas été enregistré. Vérifiez la connexion.';m.className='auth-msg err';}return;}
+    const L=myLibraries.find(x=>x.id===lib);if(L){if(nv)delete L.noia;else L.noia=true;saveProfileCache();}
+    if(_memLib===lib)renderMembers();veilleRepaint();apprRepaint();vjobSync();toast(nv?'✓ L’IA peut de nouveau lire cette bibliothèque.':'✓ Bibliothèque fermée à l’IA, pour tous ses membres.');});}
   // CTA verrouillé (jamais muet) tant que le nom est vide ; garde d'abandon armée par _libNameOrig.
   {const inp=document.getElementById('libNameField'),sv=document.getElementById('libSave');
    const syncLock=()=>{if(!sv||!inp)return;const empty=!(inp.value||'').trim();sv.classList.toggle('is-locked',empty);sv.title=empty?'Donnez d\u2019abord un nom à la bibliothèque':'';};

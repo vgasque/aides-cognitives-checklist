@@ -3215,7 +3215,7 @@ begin
   delete from public.ai_org_key;
   -- 28.0 Ce que la fonction appelle par la clé de service lui est accordé ; rien de tout cela n'est appelable par un compte.
   if not has_function_privilege('service_role', 'public.ia_tok_srv(uuid,int,int,boolean)', 'execute')
-     or not has_function_privilege('service_role', 'public.ia_take_srv(uuid,text,text,int,int)', 'execute')
+     or not has_function_privilege('service_role', 'public.ia_take_srv(uuid,text,text,int,int,text)', 'execute')
      or not has_function_privilege('service_role', 'public.veille_due_srv(int)', 'execute')
      or not has_function_privilege('service_role', 'public.veille_save_srv(uuid,int,jsonb,jsonb,jsonb,timestamptz)', 'execute')
      or not has_function_privilege('service_role', 'public.ia_etab_put_srv(text,text,text,text)', 'execute')
@@ -3388,6 +3388,50 @@ begin
   reset role;
   v_j := public.ia_take_srv(jan, 'mistral', 'mistral-large', 5, 30);
   if (v_j->>'ok')::boolean is not true or v_j->>'src' <> 'etab' then raise exception 'ÉCHEC 28.8 : la tâche ne lit pas avec la clé de l''établissement (%)', v_j; end if;
+
+  ------------------------------------------------------------------ 29. « L'IA peut lire cette bibliothèque » (A899)
+  reset role;
+  insert into public.libraries(id, name, created_by) values ('lib-a899','Réa',ivo),('lib-a899b','SMUR',ivo) on conflict do nothing;
+  insert into public.memberships(user_id, library_id, role) values (ivo,'lib-a899','admin'),(jan,'lib-a899','editor'),(ivo,'lib-a899b','admin') on conflict (user_id, library_id) do update set role = excluded.role;
+  if (select ai_ok from public.libraries where id = 'lib-a899') is not true then raise exception 'ÉCHEC 29.0 : une bibliothèque n''est pas ouverte à l''IA par défaut'; end if;
+  -- 29.1 Un éditeur ne change pas le réglage ; l'administrateur de la bibliothèque, si.
+  perform set_config('request.jwt.claims', json_build_object('sub',jan,'role','authenticated')::text, true);
+  set local role authenticated;
+  update public.libraries set ai_ok = false where id = 'lib-a899';
+  reset role;
+  if (select ai_ok from public.libraries where id = 'lib-a899') is not true then raise exception 'ÉCHEC 29.1 : un éditeur ferme la bibliothèque à l''IA'; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub',ivo,'role','authenticated')::text, true);
+  set local role authenticated;
+  update public.libraries set ai_ok = false where id = 'lib-a899';
+  reset role;
+  if (select ai_ok from public.libraries where id = 'lib-a899') is not false then raise exception 'ÉCHEC 29.1 : l''administrateur de la bibliothèque ne peut pas la fermer à l''IA'; end if;
+  -- 29.2 Une demande qui déclare une bibliothèque fermée est refusée AVANT d'être comptée ; ouverte, ou sans bibliothèque, elle passe.
+  update public.app_settings set ia_rules = '{}'::jsonb;
+  delete from public.ai_usage where user_id = jan;
+  perform set_config('request.jwt.claims', json_build_object('sub',jan,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.ia_take('mistral','mistral-large', null, null, 'lib-a899');
+  if v_j->>'err' is distinct from 'bibliotheque' then raise exception 'ÉCHEC 29.2 : une demande part pour une bibliothèque fermée à l''IA (%)', v_j; end if;
+  if coalesce((public.ia_me()->>'used')::int, 0) <> 0 then raise exception 'ÉCHEC 29.2 : une demande refusée pour sa bibliothèque a été comptée'; end if;
+  v_j := public.ia_take('mistral','mistral-large', null, null, 'lib-a899b');
+  if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 29.2 : une bibliothèque ouverte est refusée (%)', v_j; end if;
+  v_j := public.ia_take('mistral','mistral-large');
+  if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 29.2 : une demande sans bibliothèque (Perso) est refusée (%)', v_j; end if;
+  v_j := public.ia_take('mistral','mistral-large', null, null, 'une-bibliotheque-inconnue');
+  if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 29.2 : une bibliothèque inconnue du serveur bloque la demande (%)', v_j; end if;
+  begin perform public.ia_lib_ok('lib-a899');
+    raise exception 'ÉCHEC 29.2 : un compte appelle ia_lib_ok';
+  exception when insufficient_privilege then null; end;
+  reset role;
+  -- 29.3 La tâche de veille aussi : la demande préparée porte la bibliothèque, le serveur tient la règle seul.
+  v_j := public.ia_take_srv(jan, 'mistral', 'mistral-large', 5, 30, 'lib-a899');
+  if v_j->>'err' is distinct from 'bibliotheque' then raise exception 'ÉCHEC 29.3 : la tâche lit un élément d''une bibliothèque fermée à l''IA (%)', v_j; end if;
+  v_j := public.ia_take_srv(jan, 'mistral', 'mistral-large', 5, 30, null);
+  if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 29.3 : la tâche ne lit plus sans bibliothèque (%)', v_j; end if;
+  -- 29.4 Rouverte, la bibliothèque repasse.
+  update public.libraries set ai_ok = true where id = 'lib-a899';
+  v_j := public.ia_take_srv(jan, 'mistral', 'mistral-large', 5, 30, 'lib-a899');
+  if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 29.4 : une bibliothèque rouverte reste fermée (%)', v_j; end if;
 
   ------------------------------------------------------------------ FIN
   reset role;

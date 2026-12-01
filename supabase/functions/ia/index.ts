@@ -75,6 +75,7 @@ const MODEL = /^[A-Za-z0-9._:\/-]{1,80}$/;
 const KEY = /^[\x21-\x7e]{16,300}$/;          // imprimable, sans espace : la forme de toute clé d'API
 const BEARER = /^Bearer [A-Za-z0-9._-]{20,4000}$/;
 const PMID = /^[0-9]{1,9}$/;
+const LIB = /^[A-Za-z0-9_-]{1,64}$/;   // A899 : l'identifiant d'une bibliothèque, tel que l'app l'écrit
 const MAX_BODY = 200_000, MAX_PROMPT = 120_000, MAX_REP = 60_000;
 // Le modèle proposé d'office à qui branche Claude ; pour les autres, l'app fait choisir dans la liste.
 const DEFAUT: Record<string, string> = { claude: 'claude-opus-5-5' };
@@ -86,7 +87,7 @@ const demander = (provider: string, cle: string, model: string, prompt: string, 
 // L'appareil qui abandonne coupe l'appel au fournisseur ; au-delà du délai, la fonction abandonne d'elle-même.
 const jusqua = (req: Request, ms: number) => AbortSignal.any([req.signal, AbortSignal.timeout(ms)]);
 // Le statut HTTP d'un refus : l'app lit `err`, le statut sert aux journaux et aux outils.
-const STATUT: Record<string, number> = { refuse: 403, regle: 403, niveau: 403, cle: 409, modele: 409, change: 409, plafond: 429, plafond_auto: 429, resume: 424, debit: 429,
+const STATUT: Record<string, number> = { refuse: 403, regle: 403, niveau: 403, bibliotheque: 403, cle: 409, modele: 409, change: 409, plafond: 429, plafond_auto: 429, resume: 424, debit: 429,
   refus: 422, coupe: 422, demande: 422, fournisseur: 502 };
 
 // A898 — LA CLÉ QUI SERT : celle du compte (liée au compte et au fournisseur) ou celle de l'établissement (liée à
@@ -209,7 +210,12 @@ Deno.serve(async (req: Request) => {
     const args: Record<string, unknown> = { p_provider: provider, p_model: vu };
     if (auto !== null) args.p_auto = auto;
     if (cap !== null) args.p_cap = cap;
+    // A899 : la bibliothèque de l'élément, quand l'app la déclare — la base refuse si elle est fermée à l'IA.
+    const lib = typeof body.lib === 'string' && LIB.test(body.lib) ? body.lib : null;
+    if (body.lib !== undefined && body.lib !== null && lib === null) return json({ ok: false, err: 'bad_request' }, 400);
+    if (lib !== null) args.p_lib = lib;
     let tk = await moi.rpc('ia_take', args);
+    if (tk.error && lib !== null) { delete args.p_lib; tk = await moi.rpc('ia_take', args); }   // un schéma d'avant : la règle n'y existe pas encore
     if (tk.error && cap !== null) tk = await moi.rpc('ia_take', { p_provider: provider, p_model: vu, ...(auto !== null ? { p_auto: auto } : {}) });
     if (tk.error) return json({ ok: false, err: 'refuse' }, 401);
     if (tk.data?.ok !== true) return non(String(tk.data?.err ?? 'refuse'), { ...(Number.isFinite(tk.data?.a) ? { a: tk.data.a } : {}), ...(Number.isFinite(tk.data?.max) ? { max: tk.data.max } : {}), ...(Number.isFinite(tk.data?.n) ? { n: tk.data.n } : {}) });   // A894 : le compte des lectures d'office, quand c'est lui qui refuse

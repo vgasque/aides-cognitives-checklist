@@ -12298,6 +12298,76 @@ await sec('A898 · l’IA de l’établissement : ce que voit un membre (clé fo
   await T.close();
 });
 
+await sec('A899 · « L’IA peut lire cette bibliothèque » : fermée, aucun de ses éléments ne part vers une IA ; son administrateur a l’interrupteur', async () => {
+  const cors={'access-control-allow-origin':'*'},me='00000000-0000-0000-0000-0000000000aa';
+  const srv={ai:{'lib-1':false,'lib-2':true},role:'editor',asks:[],patch:[],puts:[]};
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.route(/^https:\/\/(?:www\.has-sante\.fr|api\.crossref\.org|eutils\.ncbi\.nlm\.nih\.gov)\//,r=>r.abort());
+  await page.route(/\/functions\/v1\/ia/,route=>{const q=route.request();if(q.method()!=='POST')return route.fulfill({status:200,headers:cors,body:'ok'});const b=JSON.parse(q.postData()||'{}');srv.asks.push(b);
+    route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify({ok:true,text:JSON.stringify({verdict:'juste',present:[],manque:[],differe:[],hors:[]}),provider:'claude',model:'claude-sonnet-5-5',n:1,max:60})});});
+  await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const q=route.request(),u=decodeURIComponent(q.url()),m=u.match(/rpc\/([a-z_]+)/),J=(o,s)=>route.fulfill({status:s||200,contentType:'application/json',headers:cors,body:JSON.stringify(o)});
+    if(/\/rest\/v1\/memberships\?/.test(u))return J([{role:srv.role,library_id:'lib-1',libraries:Object.assign({id:'lib-1',name:'SMUR 49'},/ai_ok/.test(u)?{ai_ok:srv.ai['lib-1']}:{})},{role:srv.role,library_id:'lib-2',libraries:Object.assign({id:'lib-2',name:'Réa'},/ai_ok/.test(u)?{ai_ok:srv.ai['lib-2']}:{})}]);
+    if(/\/rest\/v1\/libraries\?/.test(u)){const id=(u.match(/id=eq\.([a-z0-9-]+)/)||[])[1];if(q.method()==='PATCH'){const b=JSON.parse(q.postData()||'{}');srv.patch.push({id,b});srv.ai[id]=b.ai_ok;return J(null,204);}return J([{ai_ok:srv.ai[id]}]);}
+    if(m&&m[1]==='ia_me')return J({ok:true,poste:false,uid:me,max:60,used:0,auto:0,keys:[{provider:'claude',hint:'WXYZ',model:'claude-sonnet-5-5',active:true}]});
+    if(m&&m[1]==='veille_job_me')return J({ok:true,poste:false,tick:Date.now()-60000,tier:0,prep_at:null,next_at:Date.now()+864e5,cours:false});
+    if(m&&m[1]==='veille_job_put'){srv.puts.push(JSON.parse(q.postData()||'{}'));return J({ok:true});}
+    if(m&&m[1]==='list_members')return J([{user_id:me,email:'moi@x.fr',role:srv.role,pending:false},{user_id:'00000000-0000-0000-0000-0000000000bb',email:'autre@x.fr',role:'editor',pending:false}]);
+    J(m?null:[]);});
+  await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'00000000-0000-0000-0000-0000000000aa',email:'moi@x.fr'}}));});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const calmeJob=()=>page.waitForFunction(()=>!_vjBusy&&!_vlBusy&&!_iaAuto,null,{timeout:30000}).catch(()=>{});
+  // Le décor : deux éléments suivis, l'un dans une bibliothèque FERMÉE à l'IA, l'autre dans une bibliothèque ouverte ; une parution que les deux rejoignent.
+  const a=await page.evaluate(async()=>{const o={};for(let i=0;i<50&&Sync.running;i++)await __acCalme(100);Sync.running=true;await Sync.loadProfile();
+    o.libs=JSON.stringify(myLibraries.map(l=>[l.id,!!l.noia]));o.cache=/"noia":true/.test(localStorage.getItem(profileCacheKey())||'');
+    const f=fiches[0],g=fiches[1];f.library='lib-1';g.library='lib-2';[f,g].forEach(e=>{e.status='validated';e.validatedAt='2024-03';veille.els[e.id]={m:'man',t:['heart arrest']};});
+    fiches.concat(protocols).forEach(e=>{if(e!==f&&e!==g)veille.els[e.id]={m:'off',t:[]};});
+    const q=e=>veilleCle(veilleQuery(['heart arrest'],veille.scope,veille.socs,veilleSocs()),veilleSince(e));
+    veille.pub['pm:801']={t:'Guidelines for the closed library',j:'Resuscitation',d:'2025-10',ty:'reco'};veille.pub['pm:802']={t:'Guidelines for both',j:'Resuscitation',d:'2025-09',ty:'reco'};
+    veille.ca[f.id]={at:Date.now(),k:q(f),e:'',ids:['pm:801','pm:802'],a:[],ak:''};veille.ca[g.id]={at:Date.now(),k:q(g),e:'',ids:['pm:802'],a:[],ak:''};veilleSave();
+    await iaSrvSync();ia.on=true;iaNivPose(ia,'nor');iaSave();o.ok=[entIaOk(f),entIaOk(g),entIaOk({library:null})].join();o.f=f.id;o.g=g.id;return o;});
+  await calmeJob();
+  t('A899 · l’app apprend l’état de chaque bibliothèque avec ses adhésions (et le garde hors ligne) : fermée → ses éléments ne sont plus lisibles par une IA ; « Perso » et une bibliothèque ouverte le restent',
+    a.libs==='[["lib-2",false],["lib-1",true]]'&&a.cache&&a.ok==='false,true,true',JSON.stringify(a));
+  // 1. La veille : pas de « Lire avec une IA » sur une parution qui ne rejoint QUE l'élément fermé ; sur l'autre, l'élément fermé n'est pas proposé.
+  // (la lecture d'office, allumée par le niveau « Normal », a pu partir pendant le décor : ses demandes comptent aussi — aucune ne doit viser l'élément fermé)
+  await page.evaluate(()=>{delete veille.lec['pm:802'];});
+  const b=await page.evaluate(async()=>{const o={};veilleOpenView();await __acCalme(500);const V=document.getElementById('veilleView')||document.getElementById('veillePage');
+    o.b801=!!V.querySelector('[data-ialire="pm:801"]');o.b802=!!V.querySelector('[data-ialire="pm:802"]');
+    V.querySelector('[data-ialire="pm:802"]').click();await __acCalme(700);o.menu=document.querySelectorAll('[data-pickopt]').length;iaClose();
+    document.getElementById('veilleModal').classList.remove('on');return o;});
+  await calmeJob();const lire=srv.asks.filter(x=>x.task==='lire');
+  t('A899 · la veille : aucun « Lire avec une IA » sur la parution qui ne rejoint que l’élément fermé ; sur celle qui rejoint les deux, la demande part pour l’élément OUVERT seul (sans menu), et déclare sa bibliothèque ; la lecture d’office suit la même règle',
+    !b.b801&&b.b802&&b.menu===0&&lire.length>=1&&lire.every(x=>x.lib==='lib-2'&&x.pmid==='802')&&lire.some(x=>x.auto===5)&&lire.some(x=>x.auto==null),JSON.stringify({b,lire:lire.map(x=>[x.pmid,x.lib,x.auto])}));
+  // 2. Une demande pour un élément fermé ne part par aucune voie : le serveur, le copier-coller, les questions d'une révision.
+  srv.asks.length=0;
+  const c=await page.evaluate(async id=>{const o={},f=fiches.find(x=>x.id===id);let repli=0;
+    iaAsk('lire',iaLireD({k:'pm:801',p:veille.pub['pm:801']},f));await __acCalme(300);o.modal=document.getElementById('iaModal').classList.contains('on');o.toast=(document.querySelector('.toast,[role="status"].on,#toast')||{textContent:''}).textContent;
+    iaAsk('lire',{nom:'x',texte:'t',pub:'p',lib:'lib-1'});await __acCalme(200);o.cc=document.getElementById('iaModal').classList.contains('on');
+    iaAsk('quiz',{nom:'x',texte:'t',lib:'lib-1',repli:()=>{repli++;}});await __acCalme(200);o.repli=repli;o.cas=apprCasEls().some(x=>x.e.id===id);o.casAutre=apprEls().some(e=>e.id===id);return o;},a.f);
+  t('A899 · un élément d’une bibliothèque fermée : la demande ne s’ouvre pas (ni par le serveur, ni par copier-coller) et l’app dit pourquoi ; les questions d’une révision retombent sur celles du texte ; il n’est plus proposé pour un cas clinique — mais reste révisable sans IA',
+    !c.modal&&!c.cc&&/L’IA ne lit pas la bibliothèque « SMUR 49 »/.test(c.toast)&&c.repli===1&&!c.cas&&c.casAutre&&srv.asks.length===0,JSON.stringify({c,n:srv.asks.length}));
+  // 3. La veille app fermée : la demande préparée porte la bibliothèque, et AUCUNE demande à l'IA pour l'élément fermé.
+  const d=await page.evaluate(async()=>{const P=vjobPlan(2);return P.els.map(e=>[e.lib||'','pa' in e]);});
+  t('A899 · la demande préparée de la veille app fermée : chaque élément déclare sa bibliothèque ; celui de la bibliothèque fermée n’emporte pas de demande à l’IA (il est seulement cherché)',
+    JSON.stringify(d.sort())==='[["lib-1",false],["lib-2",true]]',JSON.stringify(d));
+  // 4. « Gérer la bibliothèque » : un éditeur lit l'état ; l'administrateur a l'interrupteur, fermer se confirme.
+  const e=await page.evaluate(async()=>{const o={};await openMembers('lib-1');await __acCalme(300);const B=document.getElementById('membersBody');o.sw=!!B.querySelector('#libIaSw');o.dit=(B.querySelector('#libIaDit')||{textContent:''}).textContent.replace(/ /g,' ');membersModal.classList.remove('on');return o;});
+  srv.role='admin';
+  const f=await page.evaluate(async()=>{const o={};await Sync.loadProfile();await openMembers('lib-2');await __acCalme(300);const B=document.getElementById('membersBody'),s=B.querySelector('#libIaSw');
+    o.sw=!!s&&s.getAttribute('aria-checked')==='true'&&s.getAttribute('role')==='switch';o.label=(B.querySelector('#libIaL')||{textContent:''}).textContent;o.dit=B.querySelector('#libIaDit').textContent.replace(/ /g,' ');
+    const r=s.getBoundingClientRect();o.cible=r.width>=31.5&&r.height>=31.5;o.deb=B.scrollWidth>B.clientWidth+1;s.click();await __acCalme(400);o.confirme=document.getElementById('confirmModal').classList.contains('on');o.q=document.getElementById('confirmModal').textContent.replace(/\s+/g,' ');return o;});
+  const n0=srv.patch.length;await page.click('#confirmModal .btn.primary, #confirmModal [data-yes], #confirmYes').catch(()=>{});
+  await page.waitForFunction(()=>(myLibraries.find(x=>x.id==='lib-2')||{}).noia===true,null,{timeout:6000}).catch(()=>{});await calme(page,400);
+  const g=await page.evaluate(()=>{const B=document.getElementById('membersBody'),s=B.querySelector('#libIaSw');return {sw:s&&s.getAttribute('aria-checked'),dit:B.querySelector('#libIaDit').textContent.replace(/ /g,' '),noia:(myLibraries.find(x=>x.id==='lib-2')||{}).noia===true,ok:entIaOk(fiches[1])};});
+  t('A899 · un éditeur lit l’état sans interrupteur (« … Réglé par son administrateur ») ; l’administrateur a l’interrupteur, avec ce qu’éteindre veut dire',
+    !e.sw&&/Aucun élément de cette bibliothèque n’est envoyé à une IA.*Réglé par son administrateur\./.test(e.dit)&&f.sw&&f.label==='L’IA peut lire cette bibliothèque'&&/^Éteint : aucun élément de cette bibliothèque n’est envoyé à une IA, quel que soit le réglage de ses membres\.$/.test(f.dit)&&f.cible&&!f.deb,JSON.stringify({e,f}));
+  t('A899 · fermer se confirme (« pour aucun de ses membres ») ; confirmé, le réglage part au serveur, l’interrupteur s’éteint, et les éléments de la bibliothèque cessent aussitôt d’être lisibles par une IA sur cet appareil',
+    n0===0&&f.confirme&&/Fermer « Réa » à l’IA \?.*pour aucun de ses membres/.test(f.q)&&JSON.stringify(srv.patch)==='[{"id":"lib-2","b":{"ai_ok":false}}]'&&g.sw==='false'&&g.noia&&!g.ok&&/^Aucun élément de cette bibliothèque/.test(g.dit),JSON.stringify({n0,q:f.q.slice(0,90),p:srv.patch,g}));
+  await page.click('#libIaSw');await page.waitForFunction(()=>(myLibraries.find(x=>x.id==='lib-2')||{}).noia!==true,null,{timeout:6000}).catch(()=>{});
+  t('A899 · rouvrir ne demande pas de confirmation : un toucher, et l’IA peut de nouveau lire',srv.patch.length===2&&srv.patch[1].b.ai_ok===true&&await page.evaluate(()=>entIaOk(fiches[1])&&!document.getElementById('confirmModal').classList.contains('on')),JSON.stringify(srv.patch));
+  await page.close();
+});
+
 await sec('A892 · « Lu » partagé avec la bibliothèque : l’état d’une parution voyage entre éditeurs, jamais qui l’a lue', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});

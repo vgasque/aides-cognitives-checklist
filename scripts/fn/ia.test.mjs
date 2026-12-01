@@ -63,6 +63,15 @@ r = await call({ a: 'key', provider: 'mistral', key: 'une-cle-mistral-de-test-00
 globalThis.__db = (qui, nom) => nom === 'ia_tick' ? { data: { ok: true, uid: 'u1' } } : nom === 'ia_me' ? { data: { etab: { perso: true, four: ['mistral'] } } } : { data: null };
 r = await call({ a: 'key', provider: 'openai', key: 'une-cle-openai-de-test-00000' }); t('clé personnelle : refusée pour un fournisseur que l’établissement n’admet pas', r.j.err === 'regle' && !r.rpc.some(x => /put/.test(x.nom)), r);
 r = await call({ a: 'key', provider: 'mistral', key: 'une-cle-mistral-de-test-0000' }); t('clé personnelle : acceptée pour un fournisseur admis', r.j.ok === true && r.rpc.some(x => x.nom === 'ia_key_put_srv'), r);
+// 7. A899 — la bibliothèque de l'élément voyage avec la demande ; fermée à l'IA, la base refuse avant tout fournisseur.
+globalThis.__vuClaude = null; globalThis.__db = (qui, nom, a) => nom === 'ia_take' ? (a.p_lib === 'lib-fermee' ? { data: { ok: false, err: 'bibliotheque' } } : { data: { ok: true, uid: 'u1', provider: 'claude', model: 'claude-sonnet-5-5', n: 1, max: 60, src: 'perso' } }) : { data: null };
+globalThis.__claude = { stop_reason: 'end_turn', content: [{ type: 'text', text: 'ok' }] };
+r = await call(ask({ lib: 'lib-fermee' })); t('bibliothèque fermée à l’IA : refusée (403, « bibliotheque ») avant tout fournisseur', r.s === 403 && r.j.err === 'bibliotheque' && r.rpc[0].args.p_lib === 'lib-fermee' && globalThis.__vuClaude === null, r);
+r = await call(ask({ lib: 'lib-ouverte' })); t('bibliothèque ouverte : la demande part, la bibliothèque a été déclarée à la base', r.j.ok && r.rpc[0].args.p_lib === 'lib-ouverte', r);
+r = await call(ask({})); t('sans bibliothèque (Perso) : rien n’est déclaré', r.j.ok && !('p_lib' in r.rpc[0].args), r.rpc);
+r = await call(ask({ lib: 'un id; drop' })); t('un identifiant de bibliothèque hors forme est refusé avant la base', r.s === 400 && r.rpc.length === 0, r);
+globalThis.__db = (qui, nom, a) => nom === 'ia_take' ? ('p_lib' in a ? { error: { message: 'function does not exist' } } : { data: { ok: true, uid: 'u1', provider: 'claude', model: 'claude-sonnet-5-5', n: 1, max: 60 } }) : { data: null };
+r = await call(ask({ lib: 'lib-ouverte' })); t('schéma d’avant (sans p_lib) : la demande est rejouée sans la bibliothèque', r.j.ok && r.rpc.filter(x => x.nom === 'ia_take').length === 2 && !('p_lib' in r.rpc[1].args), r.rpc);
 // 5. Les autres fournisseurs : les champs d'usage de chacun.
 const autres = await import(R + 'autres.ts'), sig = AbortSignal.timeout(5000);
 globalThis.fetch = async () => new Response(JSON.stringify({ choices: [{ message: { content: 'salut' }, finish_reason: 'stop' }], usage: { prompt_tokens: 900, completion_tokens: 40 } }), { status: 200, headers: { 'content-type': 'application/json' } });

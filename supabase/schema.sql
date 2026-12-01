@@ -3636,14 +3636,29 @@ begin
 end; $$;
 revoke execute on function public.ia_take_core(uuid, text, text, int, int) from public, anon, authenticated;
 
-create or replace function public.ia_take(p_provider text, p_model text, p_auto int default null, p_cap int default null)
+-- A899 — « L'IA PEUT LIRE CETTE BIBLIOTHÈQUE ». Un interrupteur par bibliothèque, tenu par son administrateur (ou celui
+-- de l'application) : éteint, aucun élément de cette bibliothèque ne doit partir vers une IA, quel que soit le réglage
+-- de ses membres. L'APP s'y range (elle ne construit plus de demande pour ces éléments) ; le SERVEUR le redit : une
+-- demande qui déclare sa bibliothèque (`p_lib`) est refusée ici, avant d'être comptée. CE N'EST PAS une barrière contre
+-- un membre décidé — qui peut copier un texte où il veut : c'est une règle que l'application et le serveur tiennent
+-- ensemble, et que le serveur tient seul pour la veille app fermée (la demande préparée porte la bibliothèque).
+alter table public.libraries add column if not exists ai_ok boolean not null default true;
+create or replace function public.ia_lib_ok(p_lib text)
+returns boolean language sql stable security definer set search_path = public, pg_temp as $$
+  select p_lib is null or not exists (select 1 from public.libraries where id = p_lib and not ai_ok);
+$$;
+revoke execute on function public.ia_lib_ok(text) from public, anon, authenticated;
+
+drop function if exists public.ia_take(text, text, int, int);   -- A899 : la signature a reçu `p_lib`
+create or replace function public.ia_take(p_provider text, p_model text, p_auto int default null, p_cap int default null, p_lib text default null)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if auth.uid() is null or not public.is_approved() or public.link_dead() or public.link_is_poste() then
     return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
+  if not public.ia_lib_ok(p_lib) then return jsonb_build_object('ok', false, 'err', 'bibliotheque'); end if;
   return public.ia_take_core(auth.uid(), p_provider, p_model, p_auto, p_cap);
 end; $$;
-grant execute on function public.ia_take(text, text, int, int) to authenticated;
+grant execute on function public.ia_take(text, text, int, int, text) to authenticated;
 
 -- A896 — COMPTER LES TOKENS D'UNE RÉPONSE — la clé de service seule (la fonction `ia`, après que le fournisseur a
 -- répondu). Bornés : un fournisseur qui rendrait un nombre absurde n'écrit pas n'importe quoi.
@@ -3829,13 +3844,15 @@ revoke execute on function public.veille_save_srv(uuid, int, jsonb, jsonb, jsonb
 
 -- UNE LECTURE FAITE PAR LA TÂCHE compte comme une lecture d'office du compte : mêmes plafonds, même jour, même refus
 -- avant tout fournisseur. `p_auto` est obligatoire — la tâche ne fait JAMAIS une demande « à la main ».
-create or replace function public.ia_take_srv(p_uid uuid, p_provider text, p_model text, p_auto int, p_cap int)
+drop function if exists public.ia_take_srv(uuid, text, text, int, int);   -- A899 : la signature a reçu `p_lib`
+create or replace function public.ia_take_srv(p_uid uuid, p_provider text, p_model text, p_auto int, p_cap int, p_lib text default null)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if p_uid is null or p_auto is null then return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
+  if not public.ia_lib_ok(p_lib) then return jsonb_build_object('ok', false, 'err', 'bibliotheque'); end if;   -- A899
   return public.ia_take_core(p_uid, p_provider, p_model, p_auto, p_cap);
 end; $$;
-revoke execute on function public.ia_take_srv(uuid, text, text, int, int) from public, anon, authenticated;
+revoke execute on function public.ia_take_srv(uuid, text, text, int, int, text) from public, anon, authenticated;
 
 -- ---------- 10bis. AUCUN MOT DE PASSE (v5.111.1, A648) ---------------------------------------
 -- L'app ne se connecte QUE par code e-mail (et, depuis v5.111, par le téléphone). Or GoTrue laisse
@@ -3970,7 +3987,8 @@ revoke execute on function public.ia_tok_srv(uuid, int, int, boolean) from publi
 -- appelables que par les privilèges par défaut du projet — vrais sur un projet Supabase ordinaire, mais ce fichier ne
 -- doit pas en dépendre (cf. la limite dite au bloc 5quater). Le bloc 28 des tests le vérifie au catalogue.
 grant  execute on function public.ia_tok_srv(uuid, int, int, boolean)   to service_role;
-grant  execute on function public.ia_take_srv(uuid, text, text, int, int) to service_role;
+grant  execute on function public.ia_take_srv(uuid, text, text, int, int, text) to service_role;
+revoke execute on function public.ia_lib_ok(text)               from public, anon, authenticated;
 grant  execute on function public.veille_due_srv(int)                   to service_role;
 grant  execute on function public.veille_save_srv(uuid, int, jsonb, jsonb, jsonb, timestamptz) to service_role;
 grant  execute on function public.ia_etab_put_srv(text, text, text, text) to service_role;

@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [5.192.0] — 2026-12-01
+« L'IA peut lire cette bibliothèque » (A899). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à
+redéployer.**
+- Modifier la bibliothèque : un bloc « IA ». Son administrateur peut la fermer à l'IA ; fermer se confirme, rouvrir
+  non. Les autres membres lisent l'état.
+- Fermée : aucun de ses éléments n'est envoyé à une IA, quel que soit le réglage de ses membres — ni lecture d'une
+  parution, ni lecture d'office, ni relecture, ni cas clinique, ni veille app fermée, ni copier-coller.
+- Ces éléments restent cherchés dans PubMed, lus et révisés sans IA.
+- Le serveur refuse aussi une demande pour une bibliothèque fermée, avant de la compter.
+- Ouverte par défaut : rien ne change pour les bibliothèques existantes.
+- Limite : un autre appareil l'apprend à sa synchronisation suivante.
+
 ## [5.191.0] — 2026-12-01
 L'IA de l'établissement (A898). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à redéployer.**
 - Administration › Règles : « IA de l'établissement ». Une clé pour tous les comptes approuvés ; le niveau le plus
@@ -239,19 +251,3 @@ corrigé. **Serveur à rejouer et fonction `ia` à redéployer** (un serveur res
 - Le résumé d'une parution garde ses exposants (« 10^9/L », plus « 109/L »).
 - Laissé ouvert, à régler avec une vraie clé : la longueur de réponse demandée à Mistral, Gemini et ChatGPT, et le
   filtre de leurs listes de modèles.
-
-## [5.178.0] — 2026-11-30
-L'IA branchée : chaque compte peut brancher son IA, avec sa clé (A871-A873). **Serveur à rejouer, et une fonction à
-déployer** : `supabase/schema.sql`, `supabase functions deploy ia --no-verify-jwt`, puis le secret `IA_KEY_SECRET`
-(`docs/deploiement-et-conformite.md` § 1.2). Tant que ce n'est pas fait, l'app le dit et le copier-coller reste.
-- Moi › Veille et IA › « Brancher votre IA » : Claude, Mistral, Gemini ou ChatGPT. La clé est vérifiée auprès du
-  fournisseur, gardée chiffrée sur le serveur de l'application, et n'est plus jamais montrée (ses 4 derniers
-  caractères seulement). Le modèle se choisit dans la liste que la clé ouvre.
-- Une fois l'IA branchée, « Faire relire », « Lire avec une IA » et le cas clinique partent seuls ; la réponse revient
-  dans la même fenêtre, par le même contrôle. À chaque refus : « Réessayer » ou « Par copier-coller ».
-- Lire une parution : le serveur joint le résumé de PubMed. Chaque point montre la phrase du résumé qui le fonde,
-  retrouvée mot pour mot ; un grade n'est affiché que s'il y est écrit.
-- 60 envois par compte et par jour. Rien en session, rien sur un appareil temporaire. Le serveur ne garde ni la
-  demande ni la réponse.
-- Registre mis à jour : ce qui sort de l'appareil (§ 3.7), et le § 2 (« Le cas de l'IA branchée »), à faire relire.
-- Non vérifié : la réponse réelle d'un fournisseur (aucune clé à l'essai), Safari sur iPhone.

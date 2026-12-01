@@ -490,6 +490,9 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
 
   group('sanitizeLibs() — cache de profil hors-ligne');
   eq('lib valide conservée', A.sanitizeLibs([{id:'lib-rea',name:'Réa',role:'editor'}]), [{id:'lib-rea',name:'Réa',role:'editor'}]);
+  eq('sanitizeLibs (A899) : « fermée à l’IA » est gardé s’il est vrai, et seulement vrai', JSON.stringify(A.sanitizeLibs([{id:'lib-a',name:'A',role:'admin',noia:true},{id:'lib-b',name:'B',role:'viewer',noia:'oui'}])), '[{"id":"lib-a","name":"A","role":"admin","noia":true},{"id":"lib-b","name":"B","role":"viewer"}]');
+  { const E=[{id:'a1',s:'2024/03/01',q:'Q',r:'R',lib:'lib-rea',p:''},{id:'a2',s:'2024/03/01',q:'Q',r:'R',lib:'un id; drop',p:'x\u0001y'},{id:'a3',s:'2024/03/01',q:'Q',r:'R',lib:'',p:'x\u0001y'}],P=A.vjobPlanDe(E,2,{p:'claude',m:'m',n:5,cap:30,skip:[]});
+    eq('vjobPlanDe (A899) : la bibliothèque de l’élément voyage avec la demande préparée (un identifiant, sinon rien) ; un élément sans demande à l’IA n’est que cherché', JSON.stringify(P.els.map(e=>[e.lib||'','pa' in e])), '[["lib-rea",false],["",true],["",true]]'); }
   eq('rôle inconnu → viewer', A.sanitizeLibs([{id:'lib-x',name:'X',role:'root'}])[0].role, 'viewer');
   eq('id invalide → lib écartée', A.sanitizeLibs([{id:'bad id',name:'X',role:'admin'}]), []);
   eq('non-tableau → []', A.sanitizeLibs('x'), []);

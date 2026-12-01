@@ -206,6 +206,8 @@ Durée : ~30 min. Aucune compétence serveur avancée requise.
    nouveau schéma s'entendent, et l'inverse aussi) : schéma d'abord, fonction ensuite. La fonction ne
    peut pas limiter le NOMBRE d'appels qu'elle reçoit — une limite par adresse se règle, si besoin, à
    la passerelle du projet Supabase.
+5septies. (v5.192) Pour fermer une bibliothèque à l'IA : **rejouer `supabase/schema.sql`, puis redéployer la fonction
+   `ia`** (dans cet ordre). Le réglage est dans « Modifier la bibliothèque », pour son administrateur.
 5sexies. (v5.191) Pour l'IA de l'établissement : **rejouer `supabase/schema.sql` d'abord, redéployer la fonction `ia`
    ensuite.** Puis, dans l'app, Administration › Règles › IA de l'établissement. Le rejeu accorde aussi nommément au
    rôle de service les fonctions que la fonction `ia` appelle (celles des versions 5.189 et 5.190 ne l'étaient que
@@ -1096,6 +1098,12 @@ l'écran n'en rend que la somme. Qui administre la base peut lire la table. Elle
 ni usage, ni titre d'élément.
 
 **Durées.** La clé et les règles : jusqu'à ce que l'administrateur les retire. Les nombres : 7 jours.
+
+**Une bibliothèque peut être fermée à l'IA (v5.192).** Son administrateur éteint « L'IA peut lire cette
+bibliothèque » : l'application ne construit alors plus aucune demande à une IA pour ses éléments, par aucune voie,
+pour aucun de ses membres ; une demande déclare la bibliothèque de son élément (un identifiant) et le serveur
+refuse celles d'une bibliothèque fermée. C'est une règle d'usage tenue par l'application et redite par le serveur,
+pas une mesure technique contre l'extraction : un membre peut toujours copier un texte qu'il a le droit de lire.
 
 ### 3.10 Veille app fermée (v5.190) — ce que le serveur garde et ce qu'il envoie seul
 

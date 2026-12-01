@@ -30,7 +30,7 @@ export type Deps = {
   pause?: (ms: number) => Promise<void>;                            // le banc d'essai la remplace
   maintenant?: () => number;
 };
-type El = { id: string; s: string; q: string; r: string; pa?: string; pb?: string };
+type El = { id: string; s: string; q: string; r: string; pa?: string; pb?: string; lib?: string };   // A899 : `lib` — la bibliothèque de l'élément
 type Plan = { p: string; m: string; n: number; cap: number; ty: string[]; els: El[]; skip: Set<string> };
 type Pub = { t: string; j: string; d: string; ty: string };
 type Etat = { ph: 'c' | 'l'; i: number; els: Record<string, { ids: string[]; n: number; q: string; s: string }>; pub: Record<string, Pub>; file: { k: string; e: string }[]; sat: number; ko: number };
@@ -63,7 +63,8 @@ export function lirePlan(x: unknown, tier: number): Plan | null {
     const e = v as Record<string, unknown>, id = String(e.id ?? ''), s = String(e.s ?? ''), q = String(e.q ?? ''), r = String(e.r ?? '');
     if (!ID.test(id) || !SINCE.test(s) || !REQ.test(q) || !REQ.test(r) || els.some((y) => y.id === id)) continue;
     const pa = typeof e.pa === 'string' ? e.pa : '', pb = typeof e.pb === 'string' ? e.pb : '';
-    els.push(lit && pa.trim() && pb.trim() && pa.length + pb.length <= 100_000 ? { id, s, q, r, pa, pb } : { id, s, q, r });
+    const lib = typeof e.lib === 'string' && ID.test(e.lib) ? { lib: e.lib } : {};
+    els.push(lit && pa.trim() && pb.trim() && pa.length + pb.length <= 100_000 ? { id, s, q, r, pa, pb, ...lib } : { id, s, q, r, ...lib });
   }
   if (!els.length) return null;
   const p = String(o.p ?? ''), m = String(o.m ?? ''), n = Number(o.n), cap = Number(o.cap);
@@ -175,12 +176,14 @@ export async function passe(job: Job, deps: Deps, limite: number): Promise<strin
   const reste = { ...st, file: st.file.slice(1) }, apres = (f: { file: unknown[] }) => (f.file.length ? t() : Math.max(fin, t() + 3600_000));
   if (!e || !e.pa || !e.pb || !p || job.tier < 2) { await rendre(reste.file.length ? reste : null, null, lus, apres(reste)); return 'saute'; }
   if (limite - t() < 50_000) { await rendre(st, null, null, t()); return 'suite'; }
-  const tk = await deps.rpc('ia_take_srv', { p_uid: job.uid, p_provider: plan.p, p_model: plan.m, p_auto: plan.n, p_cap: plan.cap });
+  const tk = await deps.rpc('ia_take_srv', { p_uid: job.uid, p_provider: plan.p, p_model: plan.m, p_auto: plan.n, p_cap: plan.cap, ...(e.lib ? { p_lib: e.lib } : {}) });
   const d = (tk.data && typeof tk.data === 'object' ? tk.data : {}) as Record<string, unknown>;
   if (tk.error) return await arret('refuse');
   if (d.ok !== true) {
     const err = String(d.err ?? 'refuse');
     if (err === 'plafond' || err === 'plafond_auto') { await rendre(st, null, null, demain(t())); return err; }   // le jour est plein : la file attend demain
+    // A899 : la bibliothèque de cet élément est fermée à l'IA — cette parution est passée, la file continue (rien n'est parti, rien n'est compté)
+    if (err === 'bibliotheque') { await rendre(reste.file.length ? reste : null, null, lus, apres(reste)); return err; }
     return await arret(err);                                                                                      // `change`, `cle`, `modele`, `refuse` : la série s'arrête
   }
   const src = d.src === 'etab' ? 'etab' : 'perso';

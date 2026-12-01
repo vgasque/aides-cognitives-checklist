@@ -82,6 +82,13 @@ base.take = () => ({ data: { ok: true, uid: 'u1', provider: 'claude', model: 'cl
 r = await V.passe(job({ state: etatL, prep: prepL }), { ...deps, cleDe: async (u, p, src) => { srcVu = src; return 'sk-etab'; } }, horloge + 110_000);
 t('établissement : la tâche lit avec la clé que la base désigne (« etab »), ajoute la consigne de l’établissement avant le résumé, et compte les tokens à sa part', r === 'lu' && srcVu === 'etab' && ia.vus[0].cle === 'sk-etab' && /3 à 5 min\n\n=== CONSIGNE DE L’ÉTABLISSEMENT ===\nCitez la source\.\n\n=== RÉSUMÉ/.test(ia.vus[0].prompt) && !/autre/.test(ia.vus[0].prompt) && base.toks[0].p_etab === true, { r, srcVu, p: ia.vus[0] && ia.vus[0].prompt.slice(-260), tok: base.toks[0] });
 t('consigne : rien si l’établissement n’en a pas écrit pour cet usage ; bornée ; un objet piégé ne donne rien', V.consigne({ lire: '  ' }, 'lire') === '' && V.consigne(null, 'lire') === '' && V.consigne({ lire: 'x'.repeat(3000) }, 'lire').length < 2100 && V.consigne({}, 'constructor') === '' && V.consigne({ lire: 7 }, 'lire') === '');
+// A899 : la bibliothèque de l'élément
+{ const P = V.lirePlan({ ...planOk, els: [el('a1', { lib: 'lib-1' }), el('a2', { lib: 'un id; drop' })] }, 2);
+  t('lirePlan : la bibliothèque d’un élément est gardée si elle a la forme d’un identifiant, ignorée sinon', P.els[0].lib === 'lib-1' && !('lib' in P.els[1])); }
+base.saves.length = 0; ia.vus.length = 0; base.prise = null; base.take = (a) => a.p_lib === 'lib-fermee' ? { data: { ok: false, err: 'bibliotheque' } } : { data: { ok: true, uid: 'u1', provider: 'claude', model: 'claude-sonnet-5-5', n: 1, max: 30, a: 1 } };
+r = await V.passe(job({ plan: { ...planOk, els: [el('a1', { lib: 'lib-fermee' }), el('a2')] }, state: { ...etatL, file: [{ k: 'pm:401', e: 'a1' }, { k: 'pm:402', e: 'a2' }] }, prep: { ...prepL, pub: { ...prepL.pub } } }), deps, horloge + 110_000);
+t('bibliothèque fermée à l’IA : la tâche la déclare à la base, qui refuse — aucun fournisseur appelé, cette parution est passée et la file CONTINUE (la série ne s’arrête pas)', r === 'bibliotheque' && base.prise.p_lib === 'lib-fermee' && ia.vus.length === 0 && dernier().p_state.file.length === 1 && dernier().p_state.file[0].e === 'a2' && dernier().p_prep === null && new Date(dernier().p_next).getTime() === horloge, { r, p: base.prise, d: dernier() });
+base.take = () => ({ data: { ok: true, uid: 'u1', provider: 'claude', model: 'claude-sonnet-5-5', n: 1, max: 30, a: 1 } });
 // le plafond du jour
 base.saves.length = 0; ia.vus.length = 0; base.take = () => ({ data: { ok: false, err: 'plafond_auto', a: 5 } });
 r = await V.passe(job({ state: etatL, prep: prepL }), deps, horloge + 110_000);
