@@ -373,3 +373,27 @@ La purge d'A844 (v5.166) a retiré `.mdb-chip.on` alors que six gabarits l'émet
 chacune une règle, le contrôle « une classe émise a une règle » restait vert. Le troisième contrôle part des états
 conditionnels des gabarits (`${cond?' on':''}`, `sel`, `open`) et exige une règle qui vise la classe AVEC l'état. Un état
 sans dessin propre s'inscrit dans `ETAT_EXEMPT`, avec sa raison. Vérifié capable d'échouer sur le défaut d'origine.
+
+## Trois témoins qui lisaient un mot-clé calculé (01/12/2026)
+
+Trois contrôles d'`audit-doctrine` étaient rouges à chaque passe complète depuis de nombreuses versions, et cités
+comme « connus » dans chaque message de commit : A753 « feuille du bas » et les deux de « LA PAGE · un seul axe
+vertical ». Enquête menée à part, à la demande de l'auteur : **les trois témoins étaient périmés, l'application
+saine.** Le Chromium de l'environnement d'audit (158) ne sérialise plus les valeurs calculées comme celui sur lequel
+ils avaient été écrits — vérifié sur une page vierge, hors de l'application :
+
+- `align-items:flex-end` se lit « flow-end » : le témoin d'A753 comparait à `'flex-end'`. Il **mesure** désormais
+  (le bas de la carte est le bas de la fenêtre, pleine largeur, à 1 px).
+- `overflow-y:clip` avec l'autre axe en `auto` se lit `clip`, plus `hidden` (ce que `lot-v5-28.md` avait mesuré, en
+  le disant : « c'est ce que `clip` devient »). Le témoin accepte `clip` ou `hidden` ; `auto`, `scroll` et `visible`
+  restent rouges.
+
+Chaque témoin corrigé a été prouvé capable d'échouer (défaut réintroduit dans le CSS → rouge → fichier restauré).
+**La règle qui en sort** (reprise dans `AGENTS.md`, « Écrire ou modifier un harnais ») : un témoin mesure, il ne
+compare pas un mot-clé calculé. Et un rouge « connu » qu'on cite de commit en commit est une dette : il masque le
+suivant.
+
+Dans le même commit : une recherche de veille forcée par un harnais attend désormais celle du démarrage (à 8 s, elle
+tient le verrou et `veilleRun` rend la main sans rien faire) — la section A854 échouait une fois sur quatre sous
+charge.
+

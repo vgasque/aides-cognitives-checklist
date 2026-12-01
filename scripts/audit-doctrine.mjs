@@ -11271,11 +11271,15 @@ await sec('LA PAGE · un seul axe vertical, dans main comme dans la fenêtre « 
     document.getElementById('allBtn').click();await __acCalme(500);
     const sc=main.querySelector('.sv-scroll');
     return {mode:state.readMode,main:sc?{oy:getComputedStyle(sc).overflowY,ox:getComputedStyle(sc).overflowX}:null};});
+  // « Fermé » = `clip` (ce que la feuille déclare, A343/C87) ou `hidden` (ce que `clip` DEVENAIT au calcul quand
+  // l'autre axe défile : c'était la valeur mesurée en v5.28). Un Chromium récent (158) rend `clip` tel quel ; les
+  // deux retirent l'axe au doigt. `auto`, `scroll` et `visible` restent rouges.
+  const ferme=v=>v==='clip'||v==='hidden';
   t('témoin : le régime TACTILE est bien émulé (pointer:coarse)',r.coarse===true);
   t('témoin : « Tableau » ouvre bien la fenêtre, et c\'est elle qui défile',r.fenetre===true&&r.fenAxe==='auto',JSON.stringify([r.fenetre,r.fenAxe]));
-  t('fenêtre : l\'axe vertical de la feuille est FERMÉ, l\'horizontal conservé',!!r.fen&&r.fen.oy==='hidden'&&r.fen.ox==='auto',JSON.stringify(r.fen));
+  t('fenêtre : l\'axe vertical de la feuille est FERMÉ, l\'horizontal conservé',!!r.fen&&ferme(r.fen.oy)&&r.fen.ox==='auto',JSON.stringify(r.fen));
   t('fenêtre : l\'échelle fait grandir la FENÊTRE, jamais un axe interne',r.zoom.apres>r.zoom.avant+40&&r.zoom.interne<=2,JSON.stringify(r.zoom));
-  t('main : le même axe fermé (statique, tactile)',r2.mode==='static'&&!!r2.main&&r2.main.oy==='hidden'&&r2.main.ox==='auto',JSON.stringify(r2));
+  t('main : le même axe fermé (statique, tactile)',r2.mode==='static'&&!!r2.main&&ferme(r2.main.oy)&&r2.main.ox==='auto',JSON.stringify(r2));
   await page.close();
 });
 
@@ -11942,7 +11946,7 @@ await sec('A888-A889 · la cause d’un « À régler » ; la HAS et la revue de
     fiches.concat(protocols).forEach(e=>{if(e!==f&&e!==g)veille.els[e.id]={m:'off',t:[]};});
     f.status='validated';f.validatedAt='2024-03';f.sources=[];f.title='ACR et ACR réfractaires';delete veille.els[f.id];
     g.status='validated';g.validatedAt='2024-03';g.sources=[];g.title='Zzzz qqqq';delete veille.els[g.id];veilleSave();
-    await veilleRun(true);
+    for(let i=0;i<100&&_vlBusy;i++)await __acCalme(100);/* la recherche d'office du démarrage (8 s) peut être en cours : `veilleRun` rendrait la main sans rien faire */await veilleRun(true);
     o.ids=veille.fx.ids.join(',');o.at=veille.fx.at>0;o.n=veilleN();o.lienNu=veilleLien('fx:has:p_3425009',veille.pub['fx:has:p_3425009']);
     // A888 : la cause, dans l'élément
     o.cause=veilleCause(g);o.causeF=veilleCause(f);o.r=veille.ca[g.id].r;o.ligne=veilleLineHtml(g).replace(/<[^>]+>/g,'');
@@ -12112,7 +12116,7 @@ await sec('A880-A882 · « Moi » au téléphone : le compte, « À suivre », d
     veille.els[fi.id]={m:'man',t:['heart arrest']};fi.status='validated';fi.validatedAt='2024-03';veilleSave();return o;});
   t('A881 · l’éditeur porte une rangée « Veille » dans Identité : l’état en une ligne, « Régler » ouvre le réglage de l’élément (un brouillon y est dit : la recherche commencera à la validation), et la rangée se relit sans quitter l’éditeur',f.rangee&&f.bouton&&f.fenetre&&f.ecrit,JSON.stringify(f));
   appels.length=0;
-  const g=await page.evaluate(async()=>{const o={},fi=fiches[0];state.draft=null;state.view='library';render();await veilleRun(true);const c=veille.ca[fi.id];
+  const g=await page.evaluate(async()=>{const o={},fi=fiches[0];state.draft=null;state.view='library';render();for(let i=0;i<100&&_vlBusy;i++)await __acCalme(100);/* la recherche d'office du démarrage (8 s) peut être en cours : `veilleRun` rendrait la main sans rien faire */await veilleRun(true);const c=veille.ca[fi.id];
     o.ids=c.ids.join(',');o.n=c.n;_vlv.tab='lire';_vlv.el=null;veilleOpenView();await __acCalme(400);const V=document.getElementById('veilleView');
     o.reco=/A guideline published elsewhere/.test(V.textContent);
     {const on=V.querySelector('[data-vltab].on'),off=V.querySelector('[data-vltab]:not(.on)'),a=on&&getComputedStyle(on),b=off&&getComputedStyle(off);o.onglet=!!a&&!!b&&on.dataset.vltab==='lire'&&a.backgroundColor!==b.backgroundColor&&a.color!==b.color&&a.borderTopColor!==b.borderTopColor;}   /* A884 */
@@ -12153,7 +12157,7 @@ await sec('A877-A879 · la veille d’après le titre, les questions écrites pa
   // 1. A877 — un élément validé SANS numéro d'article : les mots de son titre trouvent ses termes, la veille tourne sans réglage.
   const v=await page.evaluate(async()=>{const o={},f=fiches[0];fiches.concat(protocols).forEach(e=>{if(e!==f)veille.els[e.id]={m:'off',t:[]};});
     f.status='validated';f.validatedAt='2024-03';f.sources=[];f.title='Anaphylaxie de l’adulte (prise en charge)';delete veille.els[f.id];veilleSave();
-    o.mode=veilleMode(f);o.cle=veilleAutoCle(f);await veilleRun(true);
+    o.mode=veilleMode(f);o.cle=veilleAutoCle(f);for(let i=0;i<100&&_vlBusy;i++)await __acCalme(100);/* la recherche d'office du démarrage (8 s) peut être en cours : `veilleRun` rendrait la main sans rien faire */await veilleRun(true);
     const c=veille.ca[f.id];o.a=c.a.join('|');o.ak=c.ak;o.n=veilleN();o.termes=(veilleTermsOf(f)||[]).join('|');
     veilleElOpen(f.id);await __acCalme(300);o.dit=document.getElementById('veilleElModal').textContent.replace(/\s+/g,' ');document.getElementById('veilleElModal').classList.remove('on');
     o.id=f.id;return o;});
@@ -12548,7 +12552,7 @@ await sec('A856-A862 · les écarts avec les maquettes et la relecture : porte q
     return {multi:bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)),deb:V.scrollWidth>V.clientWidth+1};},sel);
   const net=m=>!m.multi.length&&!m.petits.length&&!m.deb;
   const a=await page.evaluate(async()=>{const o={};const f=fiches[0],g=fiches[1];[f,g].forEach(x=>{x.status='validated';x.validatedAt='2024-03';});
-    veille.els[f.id]={m:'man',t:['heart arrest']};veille.els[g.id]={m:'man',t:['anaphylaxis']};veilleSave();await veilleRun(true);
+    veille.els[f.id]={m:'man',t:['heart arrest']};veille.els[g.id]={m:'man',t:['anaphylaxis']};veilleSave();for(let i=0;i<100&&_vlBusy;i++)await __acCalme(100);/* la recherche d'office du démarrage (8 s) peut être en cours : `veilleRun` rendrait la main sans rien faire */await veilleRun(true);
     o.porte=veilleDoorHtml().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
     veilleOpenView();await __acCalme(400);const V=document.getElementById('veilleView');
     o.regl=!!V.querySelector('.vl-st [data-vlset]')&&V.querySelector('.vl-st [data-vlset]').textContent==='Réglages';o.filtre=(V.querySelector('[data-vlfel]')||{}).textContent;
@@ -12740,7 +12744,7 @@ await sec('A854 · l’IA par copier-coller : éteinte au départ, demande copi�
     return route.fulfill({status:404,headers:cors,body:'nf'});});
   const d=await page.evaluate(async()=>{const o={};document.getElementById('apprModal').classList.remove('on');_ap={v:'home',el:null,exos:[],i:0,st:null,sco:[]};
     const f=fiches[0];fiches.concat(protocols).forEach(e=>{if(e!==f)veille.els[e.id]={m:'off',t:[]};});   // A885 : l'exemple « Arrêt cardiaque (ACR) » aurait sa veille par son sigle — une parution à deux éléments ouvre un choix
-    f.status='validated';f.validatedAt='2024-03';veille.els[f.id]={m:'man',t:['heart arrest']};veilleSave();await veilleRun(true);veilleOpenView();await __acCalme(400);
+    f.status='validated';f.validatedAt='2024-03';veille.els[f.id]={m:'man',t:['heart arrest']};veilleSave();for(let i=0;i<100&&_vlBusy;i++)await __acCalme(100);/* la recherche d'office du démarrage (8 s) peut être en cours : `veilleRun` rendrait la main sans rien faire */await veilleRun(true);veilleOpenView();await __acCalme(400);
     const lk=document.querySelector('#veilleView [data-ialire]');o.lien=!!lk&&lk.parentNode.classList.contains('vl-more')&&document.querySelectorAll('#veilleView .vl-row:first-child .vl-acts button').length===3;
     {const fl=document.querySelector('#veilleView [data-vlstar]'),c=fl.getBoundingClientRect();o.porte=fl.classList.contains('vl-flag')&&/^Mettre en avant : /.test(fl.getAttribute('aria-label'))&&fl.title==='Mettre en avant'&&!!fl.querySelector('svg')&&c.width>=32&&c.height>=32&&!document.querySelector('#veilleView .vl-up');}lk.click();await __acCalme(300);
     o.demande=document.getElementById('iaPrompt').textContent;o.texte=iaTexte(f);o.ligne=o.texte.split('\n').find(l=>/^- /.test(l)&&l.length>12).slice(2);return o;});
@@ -12847,7 +12851,7 @@ await sec('A852 · la veille sans IA : ce qui est paru depuis la validation, par
   const r=await page.evaluate(async()=>{const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],o={},f=fiches[0];
     fiches.concat(protocols).forEach(e=>{if(e!==f)veille.els[e.id]={m:'off',t:[]};});   // A885 : l'exemple « Arrêt cardiaque (ACR) » aurait sa veille par son sigle — ce décor n'en suit qu'un
     f.status='validated';f.validatedAt='2024-03';veille.els[f.id]={m:'man',t:['heart arrest']};veilleSave();
-    await veilleRun(true);
+    for(let i=0;i<100&&_vlBusy;i++)await __acCalme(100);/* la recherche d'office du démarrage (8 s) peut être en cours : `veilleRun` rendrait la main sans rien faire */await veilleRun(true);
     o.n=veilleN();
     veilleOpenView();await __acCalme(400);
     const V='#veilleView ';
@@ -13192,7 +13196,11 @@ await sec('A753 · l’atelier d’import : liste groupée au téléphone, colon
     await page.waitForSelector('#impList .imp-row');await calme(page,300);
     const r=await page.evaluate(async()=>{const o={};const card=impModal.querySelector('.ai-card');
       o.cols=impModal.classList.contains('imp-cols');
-      o.feuille=getComputedStyle(impModal).alignItems==='flex-end';
+      // « Feuille du bas » se MESURE : la carte touche le bas de la fenêtre et en prend toute la largeur. Le mot-clé
+      // calculé d'`align-items` n'est pas un témoin — un Chromium récent (158) sérialise `flex-end` en « flow-end »,
+      // la feuille étant bien en bas : le contrôle était rouge sur une application saine.
+      {const cb=card.getBoundingClientRect();o.geo=[Math.round(cb.left),Math.round(cb.width),Math.round(cb.bottom),innerWidth,innerHeight];
+        o.feuille=Math.abs(cb.bottom-innerHeight)<=1&&Math.abs(cb.left)<=1&&Math.abs(cb.width-innerWidth)<=1;}
       o.groupes=[...document.querySelectorAll('#impList [data-impgn]')].map(x=>x.textContent);
       o.anciens=!!document.getElementById('impNone');
       document.querySelector('#impList [data-impgrp="f"]').click();await __acCalme(150);

@@ -474,6 +474,11 @@ dans [`docs/decisions/garde-fous-et-audits.md`](docs/decisions/garde-fous-et-aud
   de pauses fixes courtes d'un harnais ne peut que baisser (`check-pauses`, cliquet A567 ;
   `--maj` après en avoir retiré) ; en fin de passe complète, `△ poids à re-mesurer` ou
   `△ à découper` se corrigent par une ligne de `HARNAIS` (A567) ;
+- un témoin **mesure** (une géométrie, un défilement), il ne compare pas un **mot-clé calculé** : `getComputedStyle`
+  ne rend pas le même mot d'un moteur à l'autre (`align-items:flex-end` → « flow-end », `overflow-y:clip` gardé ou
+  rendu « hidden ») — trois contrôles sont restés rouges des dizaines de versions sur une application saine ;
+- une action **gardée par un verrou** (`veilleRun` rend la main si une recherche tourne déjà, et celle du démarrage
+  part à 8 s) s'attend avant d'être forcée, sinon la section échoue une fois sur quatre sous charge ;
 - une manœuvre = une section (une propriété nouvelle sur un décor déjà dressé rejoint sa section ;
   autre largeur : `setViewportSize`, pas de rechargement) ;
 - sondes jetables à la racine en `.nom.mjs` (gitignorées) ; seuls les harnais qui restent vivent
