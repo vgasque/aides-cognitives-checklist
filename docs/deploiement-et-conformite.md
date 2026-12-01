@@ -905,9 +905,20 @@ poste partagé. La veille se met en pause ou se coupe par élément (Veille › 
 
 **Base légale et information.** Intérêt légitime de l'utilisateur à tenir sa documentation à jour ; l'écran de veille
 le rappelle (« La recherche envoie à PubMed […] les termes de veille, les numéros d'article cités dans vos sources (à
-défaut, les mots du titre de l'élément) et l'adresse IP de cet appareil »). Un établissement
+défaut, les mots du titre de l'élément) et l'adresse IP de cet appareil. La HAS et Crossref (revue de la SFMU) ne
+reçoivent que cette adresse : leurs listes sont les mêmes pour tous »). Un établissement
 qui interdit toute requête sortante hors de son hébergeur retire PubMed de la CSP : la veille affiche alors « PubMed
 n'a pas répondu » et rien ne part.
+
+**Sources lues hors de PubMed (v5.183).** Quand la HAS ou la SFMU est suivie et qu'au moins un élément l'est, l'app
+lit, une fois par jour au plus, le flux « Recommandations et guides » de la **HAS** (`www.has-sante.fr`, France) et la
+liste des articles des *Annales françaises de médecine d'urgence* chez **Crossref** (`api.crossref.org`, États-Unis).
+**Ce qui part : rien de l'utilisateur.** L'adresse demandée est fixe et la même pour tous (aucun terme, aucun titre,
+aucun identifiant, `credentials: omit`, sans référent) ; ces deux services voient l'**adresse IP** de l'appareil,
+comme tout site consulté. Le rapprochement entre ces publications et les éléments se fait sur l'appareil. Ce qui est
+gardé : le titre, la date et l'identifiant des publications reçues, avec le reste de la veille (`ac-veille`). Pour ne
+rien demander : décocher la HAS et la SFMU dans Veille › Réglages de veille ; un établissement peut aussi retirer ces
+deux adresses de la CSP. Le site de la SFMU, qui refuse les lecteurs automatiques, n'est jamais lu.
 
 **Ajouter une revue (v5.177).** « ＋ Ajouter » envoie à PubMed le nom de la revue cherchée, rien d'autre. Les sources
 ajoutées (nom, abréviation, adresse du site) restent sur l'appareil.

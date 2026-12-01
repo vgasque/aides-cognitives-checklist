@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## [5.183.0] — 2026-12-01
+La HAS et la revue de la SFMU dans la veille ; la cause d'un « À régler » ; l'accueil plus tôt (A887-A889).
+Ni schéma ni fonction à redéployer.
+- Veille : les recommandations et guides de la HAS, et les articles des Annales françaises de médecine d'urgence
+  (revue de la SFMU), sont lus une fois par jour. L'app demande la même liste pour tous : rien de vos éléments ne part.
+- Veille : une publication dont le titre rejoint un de vos éléments arrive dans « À lire ». Un nouvel onglet
+  « Sociétés » les montre toutes, par source.
+- Veille : « Lu », « À confronter », « Écarter » et le drapeau valent pour ces publications. « Lire avec une IA »
+  n'y est pas proposé (pas de résumé PubMed).
+- Le site de la SFMU refuse les lecteurs automatiques : il reste un lien. Le site de la SFAR n'est pas lu (il
+  faudrait un serveur) ; sa revue est suivie par PubMed, comme avant.
+- Veille : un élément « À régler » dit pourquoi — titre sans mot à chercher, trop peu d'articles, ou articles de
+  sujets différents — dans les réglages, dans son bloc « Suivi » et dans l'éditeur.
+- Premier chargement d'un compte : l'accueil s'affiche dès que les aides et les protocoles sont arrivés, sans
+  attendre la fin de la synchronisation.
+- Non vérifié : les deux nouvelles sources depuis un vrai navigateur, et Safari.
+
 ## [5.182.0] — 2026-12-01
 « Moi » rangé sur tablette et au bureau, comme au téléphone (A886).
 - Tablette et bureau : « Moi » montre le compte, « Connecter un appareil », puis des rangées groupées (Rangement,
@@ -238,15 +255,3 @@ Sortir une image d'un tableau (A848) ; glisser une image sans la recopier (A849)
 - Un seul ↶ annule le tout.
 - **Corrigé : glisser une image d'un endroit à l'autre de la page la recopiait** (le navigateur la prenait pour un fichier
   déposé). Une image seule se déplace désormais comme son bloc ; une image dans une liste ne se glisse plus.
-
-## [5.169.0] — 2026-11-28
-Mettre une image du texte dans un tableau (A847). Aucune mise à jour du serveur.
-- **« ＋ Image » d'une case déplace l'image choisie** : chaque image dit où elle est (« dans le texte · sous « Technique » »,
-  « déjà dans ce tableau »…) ; choisie, elle quitte sa place au lieu de rester en double. « Copier plutôt que
-  déplacer… » reste possible.
-- **En déplaçant une image** (⠿ glissé au bureau, ou « Déplacer »), une case de tableau est une destination : le bandeau
-  nomme la case visée, un clic ou un lâcher l'y pose.
-- **« Mettre dans un tableau… »** dans la barre de sélection : on choisit le tableau, puis la case ; les images suivantes
-  remplissent les cases vides, une ligne s'ajoute si besoin. Au téléphone, toucher choisit la case, « Mettre ici »
-  confirme.
-- Dans une case, l'image devient une vignette ; une case sans libellé prend sa légende. Un seul ↶ annule le tout.

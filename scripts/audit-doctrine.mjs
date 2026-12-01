@@ -7232,6 +7232,37 @@ await sec('Accueil · A733 le compte se charge jusqu’au bout (aides avant prot
   await page.close();
 });
 
+/* ══ A887 — L'ACCUEIL SE MONTRE DÈS QUE LES AIDES ET LES PROTOCOLES SONT LÀ ═════════════════════════════════════
+   Signalé : « Chargement de votre compte… » plus long qu'avant. L'état ne se levait qu'à la fin du passage ENTIER
+   (sessions, images, envois, catégories, notes, suivi, fichiers). Ici aides et protocoles répondent tout de suite et
+   les NOTES, tirées bien après, sont retenues au réseau : la liste doit déjà être là. */
+await sec('Accueil · A887 la liste se montre dès que les aides et les protocoles sont arrivés', async () => {
+  const UIDc='abababab-abab-abab-abab-abababababab';let lacher,vuNotes=false;const porte=new Promise(r=>lacher=r);
+  const ts=new Date(Date.now()-60000).toISOString();
+  const aides=[1,2,3].map(i=>({id:'fA887'+i,owner:UIDc,library_id:null,data:{title:'Aide arrivée '+i},updated_at:ts,deleted_at:null}));
+  const page=await br.newPage({viewport:{width:1280,height:820}});
+  await page.route('**/*.supabase.co/**',async route=>{const u=new URL(route.request().url());
+    const J=o=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(o)});
+    if(u.pathname.endsWith('my_status'))return J('approved');
+    if(u.pathname.endsWith('/cognitive_aids')&&route.request().method()==='GET')return J(u.search.includes('limit=1&')||/limit=1$/.test(u.search)?[aides[0]]:aides);
+    if(u.pathname.endsWith('/aid_notes')&&route.request().method()==='GET'){vuNotes=true;await porte;return J([]);}
+    return route.request().method()==='GET'?J([]):J(null);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  await page.evaluate(u=>{Auth._setSession({access_token:'at',refresh_token:'rt',expires_in:3600,user:{id:u,email:'k@t.l'}});localStorage.setItem('ac-space',u);},UIDc);
+  await page.reload();
+  await page.waitForFunction(()=>typeof state!=='undefined'&&!document.querySelector('.boot-load')&&state.view==='library');
+  await page.waitForFunction(()=>!document.querySelector('.acc-load')&&/Aide arrivée/.test((document.querySelector('.home-main')||document.body).innerText),null,{timeout:8000}).catch(()=>{});
+  for(let i=0;i<50&&!vuNotes;i++)await new Promise(r=>setTimeout(r,100));   // horloge : on attend que le passage atteigne les notes, retenues au réseau
+  const a=await page.evaluate(()=>({load:!!document.querySelector('.acc-load'),la:/Aide arrivée/.test((document.querySelector('.home-main')||document.body).innerText),fini:_syncDoneOnce,arrive:_accArrive}));
+  t('A887 : aides et protocoles arrivés, le passage encore en cours (notes retenues) — la liste est déjà à l’écran, plus de « Chargement de votre compte… »',vuNotes&&!a.load&&a.la&&a.arrive&&!a.fini,JSON.stringify({a,vuNotes}));
+  lacher();
+  await page.waitForFunction(()=>_syncDoneOnce,null,{timeout:8000}).catch(()=>{});
+  const b=await page.evaluate(()=>({load:!!document.querySelector('.acc-load'),la:/Aide arrivée/.test((document.querySelector('.home-main')||document.body).innerText),fini:_syncDoneOnce}));
+  t('A887 : le passage fini, la liste est toujours là',b.fini&&!b.load&&b.la,JSON.stringify(b));
+  await page.close();
+});
+
 /* ══ A734 — UN PREMIER CHARGEMENT INTERROMPU : repris, dit, jamais masqué ══════════════════════════════════════
    « Il faut quelque chose de résilient : et si le chargement s'interrompt ? » Trois interruptions, une manœuvre
    chacune : l'onglet fermé entre les aides et les protocoles (rouvert : « Chargement… » à nouveau, pas la liste
@@ -11799,10 +11830,101 @@ await sec('A851 · « À faire » se range par urgence : le retard et l’échu 
   await page.close();
 });
 
+await sec('A888-A889 · la cause d’un « À régler » ; la HAS et la revue de la SFMU dans la veille, lues sans serveur', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  const appels=[],fx=[],cors={'access-control-allow-origin':'*'};
+  // LES DEUX SOURCES SIMULÉES, aux formats mesurés le 01/12/2026 (flux RSS de la HAS, réponse de Crossref).
+  const item=(id,ch,ti,d)=>`<item><title>${ti}</title><link>https://www.has-sante.fr/jcms/${id}/fr/${ch}</link><guid>https://www.has-sante.fr/jcms/${id}/fr/${ch}</guid><pubDate>${d}</pubDate></item>`;
+  await page.route(/^https:\/\/www\.has-sante\.fr\//,route=>{fx.push(route.request().url());return route.fulfill({contentType:'application/rss+xml',headers:cors,body:'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>HAS</title>'
+    +item('p_3425934','prise-en-charge-de-l-arret-cardiaque','Prise en charge de l&apos;arrêt cardiaque extrahospitalier','Mon, 16 Nov 2026 10:00:00 +0100')
+    +item('p_3425001','insuffisance-cardiaque-parcours','Insuffisance cardiaque : parcours de soins','Tue, 10 Nov 2026 10:00:00 +0100')
+    +item('p_3425002','obesite-de-l-enfant','Obésité de l&apos;enfant : dépistage','Mon, 02 Nov 2026 10:00:00 +0100')
+    +item('p_3425003','arret-cardiaque-ancien','Arrêt cardiaque : une recommandation d&apos;avant la validation','Mon, 02 Jan 2023 10:00:00 +0100')
+    +'<item><title>Adresse étrangère</title><link>https://ailleurs.example/jcms/p_9/fr/x</link></item></channel></rss>'});});
+  await page.route(/^https:\/\/api\.crossref\.org\//,route=>{fx.push(route.request().url());return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({message:{items:[
+    {DOI:'10.1684/afmu.2026.0783',title:['Refractory cardiac arrest: a <i>randomized</i> trial'],published:{'date-parts':[[2026,11]]}},
+    {DOI:'10.1684/afmu.2026.0700',title:['Point-of-care ultrasound in the emergency department'],published:{'date-parts':[[2026,9]]}},
+    {DOI:'10.9999/autre.1',title:['Une autre revue'],published:{'date-parts':[[2026,9]]}}]}})});});
+  await page.route('https://eutils.ncbi.nlm.nih.gov/**',route=>{const u=decodeURIComponent(route.request().url());appels.push(u);
+    if(/esearch\.fcgi/.test(u)&&/\[tt\]/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{count:'0',idlist:[]}})});
+    if(/esearch\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{count:'1',idlist:['401']}})});
+    if(/esummary\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({result:{uids:['401'],401:{uid:'401',title:'A recent guideline',source:'Resuscitation',sortpubdate:'2025/10/01 00:00',pubtype:['Practice Guideline']}}})});
+    return route.fulfill({status:404,headers:cors,body:'nf'});});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const r=await page.evaluate(async()=>{const o={},q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],f=fiches[0],g=fiches[1];
+    fiches.concat(protocols).forEach(e=>{if(e!==f&&e!==g)veille.els[e.id]={m:'off',t:[]};});
+    f.status='validated';f.validatedAt='2024-03';f.sources=[];f.title='ACR et ACR réfractaires';delete veille.els[f.id];
+    g.status='validated';g.validatedAt='2024-03';g.sources=[];g.title='Zzzz qqqq';delete veille.els[g.id];veilleSave();
+    await veilleRun(true);
+    o.ids=veille.fx.ids.join(',');o.at=veille.fx.at>0;o.n=veilleN();
+    // A888 : la cause, dans l'élément
+    o.cause=veilleCause(g);o.causeF=veilleCause(f);o.r=veille.ca[g.id].r;o.ligne=veilleLineHtml(g).replace(/<[^>]+>/g,'');
+    veilleOpenView();await __acCalme(400);const V='#veilleView ';
+    o.onglets=qa(V+'[data-vltab]').map(x=>x.textContent.trim()).join('|');
+    o.lire=qa(V+'.vl-t').map(x=>x.textContent.trim()).join('|');
+    o.liens=qa(V+'.vl-t').map(x=>x.getAttribute('href')).join(' ');
+    q(V+'[data-vltab="soc"]').click();await __acCalme(300);
+    o.socOn=q(V+'[data-vltab="soc"]').classList.contains('on');
+    o.groupes=qa(V+'.su-gh').map(x=>x.textContent.trim()).join('|');
+    o.soc=qa(V+'.vl-t').map(x=>x.textContent.trim()).join('|');
+    const rg=k=>q(V+'[data-vllu="'+k+'"]').closest('.vl-row,.su-row');
+    o.sansEl=!rg('fx:has:p_3425001').querySelector('.su-e')&&/ACR et ACR/.test((rg('fx:has:p_3425934').querySelector('.su-e')||{}).textContent||'');
+    o.tout=!!q(V+'[data-vlallfx="has"]')&&!q(V+'[data-vlallfx="afmu"]');
+    return o;});
+  t('A889 · les deux sources sont lues à leur adresse FIXE, une fois chacune — rien de l’utilisateur n’y figure (ni titre, ni terme)',
+    fx.length===2&&fx[0]==='https://www.has-sante.fr/feed/Rss2.jsp?id=p_3081452'&&/^https:\/\/api\.crossref\.org\/journals\/2108-6591\/works\?rows=60&sort=published&order=desc&select=DOI,title,published&filter=from-pub-date:\d{4}$/.test(fx[1])&&!fx.some(u=>/acr|arr|heart|card|zzzz/i.test(u)),JSON.stringify(fx));
+  t('A889 · seules les parutions au format de la source entrent (adresse étrangère, autre revue : refusées)',r.ids==='fx:has:p_3425934,fx:has:p_3425001,fx:has:p_3425002,fx:has:p_3425003,fx:afmu:2026.0783,fx:afmu:2026.0700'&&r.at,JSON.stringify(r));
+  t('A889 · « À lire » reçoit ce dont le titre rejoint un élément, paru depuis sa validation — la HAS par les mots du sigle (ACR → arrêt cardiaque), la revue par le terme de veille (Heart Arrest → cardiac arrest) ; « insuffisance cardiaque » et la recommandation d’avant la validation n’y sont pas ; la pastille compte les trois',
+    r.lire==='Prise en charge de l\'arrêt cardiaque extrahospitalier|A recent guideline|Refractory cardiac arrest: a randomized trial'&&r.n===3,JSON.stringify(r));
+  t('A889 · les liens sont reconstruits (PubMed, identifiant de la HAS, DOI de la revue)',r.liens==='https://www.has-sante.fr/jcms/p_3425934/fr/prise-en-charge-de-l-arret-cardiaque https://pubmed.ncbi.nlm.nih.gov/401/ https://doi.org/10.1684/afmu.2026.0783',r.liens);
+  t('A889 · l’onglet « Sociétés » montre TOUT ce que publient les deux sources, par source, rapproché ou non (l’élément rejoint est nommé, sinon rien) ; « Tout marquer lu » à partir de trois',
+    r.onglets==='À lire · 3|Sociétés · 6|En avant|Lues|Écartées'&&r.socOn&&r.groupes.replace(/\u00a0/g,' ')==='HAS · Recommandations et guides · 4|SFMU · Annales françaises de médecine d’urgence · 2'&&r.sansEl&&r.tout,JSON.stringify(r));
+  t('A888 · un élément sans terme dit POURQUOI, dans l’élément : « trop peu d’articles » pour un titre inconnu de PubMed ; rien pour celui qui a son terme ; la ligne du suivi le reprend',
+    r.r==='rare'&&/trop peu d’articles/.test(r.cause)&&r.causeF===''&&/Veille : à régler — PubMed connaît trop peu d’articles/.test(r.ligne),JSON.stringify({r:r.r,cause:r.cause,ligne:r.ligne}));
+  // Les gestes sur une parution hors PubMed ; la mise en page.
+  const m=await page.evaluate(async()=>{const o={},q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],V='#veilleView ',f=fiches[0],g=fiches[1];
+    const L=el=>{const tops=new Set(),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);for(const b of rg.getClientRects())if(b.width>1)tops.add(Math.round(b.top/4));}return tops.size;};
+    const mes=()=>{const bs=qa(V+'.vl-acts .btn,'+V+'.vl-acts .linkbtn,'+V+'.mdb-chip,'+V+'.vl-flag,'+V+'.vl-all .linkbtn').filter(b=>b.getBoundingClientRect().width>0);
+      return {multi:bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,24)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,24)),deb:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,n:bs.length};};
+    o.m390=mes();
+    applyZoom(130);render();await __acCalme(300);o.m130=mes();o.zw=document.documentElement.className;applyZoom(100);render();await __acCalme(300);
+    // « À confronter » sur une parution qu'aucun élément ne rejoint : on choisit l'élément.
+    q(V+'[data-vlcf="fx:has:p_3425001"]').click();await __acCalme(400);
+    const opt=document.querySelector('[data-pickopt="'+g.id+'"]');o.choix=!!opt;if(opt)opt.click();await __acCalme(400);
+    const tk=suivi.find(x=>x.id==='vwfxhasp3425001x'+g.id);o.tache=!!tk&&tk.t.type==='confronter'&&/Insuffisance cardiaque/.test(tk.body)&&/^HAS · 2026$/.test(tk.t.refTxt)&&veille.st['fx:has:p_3425001'].s==='cf';
+    // Une parution rapprochée d'un seul élément se confronte à lui, sans question.
+    q(V+'[data-vlcf="fx:afmu:2026.0783"]').click();await __acCalme(300);
+    const tk2=suivi.find(x=>x.id==='vwfxafmu20260783x'+f.id);o.tache2=!!tk2&&/DOI 10\.1684\/afmu\.2026\.0783/.test(tk2.t.refTxt);
+    q(V+'[data-vllu="fx:has:p_3425934"]').click();await __acCalme(300);o.lu=veille.st['fx:has:p_3425934'].s==='lu'&&veilleN()===1;
+    q(V+'[data-vltab="lues"]').click();await __acCalme(300);o.lues=/arrêt cardiaque extrahospitalier/.test(q(V).textContent);
+    q(V+'[data-vltab="soc"]').click();await __acCalme(300);o.reste=qa(V+'.vl-t').length;
+    return o;});
+  t('A889 · aucun bouton sur deux lignes, aucune cible sous 32 px, aucun débord — à 390 px et à 130 %',m.m390.n>6&&!m.m390.multi.length&&!m.m390.petits.length&&!m.m390.deb&&!m.m130.multi.length&&!m.m130.petits.length&&!m.m130.deb,JSON.stringify({a:m.m390,b:m.m130,zw:m.zw}));
+  t('A889 · « À confronter » : une parution qu’aucun élément ne rejoint demande lequel ; rapprochée d’un seul, elle crée la tâche sans question (référence : la source, le DOI)',m.choix&&m.tache&&m.tache2,JSON.stringify(m));
+  t('A889 · « Lu » vaut pour une parution hors PubMed : elle quitte « À lire » et « Sociétés », « Lues » la garde',m.lu&&m.lues&&m.reste===3,JSON.stringify(m));
+  // Une fois par jour ; une société qu'on ne suit plus n'est plus demandée ni montrée.
+  const n0=fx.length;
+  const z=await page.evaluate(async()=>{const o={},q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],V='#veilleView ';
+    await veilleRun(false);o.calme=true;
+    veille.socs=veille.socs.filter(x=>x!=='has');veilleSave();veilleRepaint();await __acCalme(300);
+    q(V+'[data-vltab="soc"]')&&q(V+'[data-vltab="soc"]').click();await __acCalme(300);o.groupes=qa(V+'.su-gh').map(x=>x.textContent.trim()).join('|');
+    veille.fx.at=0;await veilleRun(false);
+    veille.socs=veille.socs.filter(x=>x!=='sfmu');veilleSave();veilleRepaint();await __acCalme(300);
+    o.onglets=qa(V+'[data-vltab]').map(x=>x.dataset.vltab).join('|');o.n=veilleN();
+    // Ce qui est gardé passe par le nettoyage : la liste et les parutions survivent à un rechargement.
+    const v2=sanitizeVeille(JSON.parse(JSON.stringify(veille)));o.garde=v2.fx.ids.length>0&&v2.fx.ids.every(k=>!!v2.pub[k]);
+    return o;});
+  t('A889 · rien n’est redemandé dans la journée ; la HAS quittée, seule la revue de la SFMU est relue (une requête, à Crossref) et montrée ; les deux quittées, l’onglet disparaît et la pastille ne compte plus que PubMed',
+    fx.length===n0+1&&/crossref/.test(fx[n0])&&z.groupes.replace(/\u00a0/g,' ')==='SFMU · Annales françaises de médecine d’urgence · 1'&&z.onglets==='lire|star|lues|ecart'&&z.n===1&&z.garde,JSON.stringify({z,fx:fx.slice(n0)}));
+  await page.close();
+});
+
 await sec('A880-A882 · « Moi » au téléphone : le compte, « À suivre », des rangées qui ouvrent leur page ; la veille dans Identité ; les recommandations cherchées à part', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   const appels=[],cors={'access-control-allow-origin':'*'};
+  await page.route(/^https:\/\/(?:www\.has-sante\.fr|api\.crossref\.org)\//,r=>r.abort());   // A889 : les sources lues à part ne répondent pas dans ce décor
   await page.route('https://eutils.ncbi.nlm.nih.gov/**',route=>{const u=decodeURIComponent(route.request().url());appels.push(u);
     if(/esearch\.fcgi/.test(u)&&/\[tt\]/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{count:'0',idlist:[]}})});
     if(/esearch\.fcgi/.test(u)&&!/\[ta\]/.test(u)&&/Consensus Development Conference\[pt\]\)$/.test((u.match(/term=([^&]*)/)||[])[1]||''))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{count:'1',idlist:['777']}})});
@@ -11919,6 +12041,7 @@ await sec('A877-A879 · la veille d’après le titre, les questions écrites pa
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   // PubMed SIMULÉ : la recherche par mots du titre, les descripteurs des articles trouvés, puis la recherche datée.
   const appels=[],cors={'access-control-allow-origin':'*'};
+  await page.route(/^https:\/\/(?:www\.has-sante\.fr|api\.crossref\.org)\//,r=>r.abort());   // A889 : les sources lues à part ne répondent pas dans ce décor
   await page.route('https://eutils.ncbi.nlm.nih.gov/**',route=>{const u=decodeURIComponent(route.request().url());appels.push(u);
     if(/esearch\.fcgi/.test(u)&&/\[tt\]/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{idlist:/zzzz/.test(u)?[]:/adulte\[tt\]/.test(u)?['901','902']:['901','902','903','904','905']}})});
     if(/efetch\.fcgi/.test(u))return route.fulfill({contentType:'text/xml',headers:cors,body:'<PubmedArticleSet>'+['901','902','903','904','905'].map(i=>'<PubmedArticle><MedlineCitation><MeshHeadingList><MeshHeading><DescriptorName MajorTopicYN="Y">Anaphylaxis</DescriptorName></MeshHeading><MeshHeading><DescriptorName MajorTopicYN="N">Humans</DescriptorName></MeshHeading>'+(i==='901'?'<MeshHeading><DescriptorName MajorTopicYN="N">Epinephrine</DescriptorName></MeshHeading>':'')+'</MeshHeadingList></MedlineCitation></PubmedArticle>').join('')+'</PubmedArticleSet>'});
@@ -11955,7 +12078,7 @@ await sec('A877-A879 · la veille d’après le titre, les questions écrites pa
     f.title='Anaphylaxie de l’adulte';return o;});
   const tt2=appels.slice(n1).filter(u=>/\[tt\]/.test(u)).length;
   t('A877 · rien n’est redemandé tant que le titre n’a pas changé ; un titre changé relance la recherche ; un titre que PubMed ne connaît pas le dit, sans rien inventer (« À la main » reste la sortie)',
-    tt2===2&&v2.a===0&&v2.ak==='t2:zzzz qqqq'&&v2.n===0&&/PubMed n’a rien trouvé d’après le titre/.test(v2.dit),JSON.stringify({v2:{...v2,dit:v2.dit.slice(0,260)},tt2}));
+    tt2===2&&v2.a===0&&v2.ak==='t2:zzzz qqqq'&&v2.n===0&&/À régler : PubMed connaît trop peu d’articles avec les mots de son titre/.test(v2.dit),JSON.stringify({v2:{...v2,dit:v2.dit.slice(0,260)},tt2}));
   // A885 — un sigle d'urgence a son terme, sans rien demander à PubMed ; un terme porté par trop peu d'articles n'est pas retenu.
   const n3=appels.length;
   const v3=await page.evaluate(async()=>{const o={},f=fiches[0];f.title='ACR et ACR réfractaires';await veilleRun(false);const c=veille.ca[f.id];o.a=c.a.join('|');o.ak=c.ak;o.n=veilleN();
@@ -12259,6 +12382,7 @@ await sec('A863-A869 · la reprise d’après les retours : « ＋ Ajouter » un
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   const cors={'access-control-allow-origin':'*'},vus=[];
+  await page.route(/^https:\/\/(?:www\.has-sante\.fr|api\.crossref\.org)\//,r=>r.abort());   // A889 : les sources lues à part ne répondent pas dans ce décor
   await page.route('https://eutils.ncbi.nlm.nih.gov/**',route=>{const u=decodeURIComponent(route.request().url());vus.push(u);
     if(/esearch\.fcgi/.test(u)&&/\[Journal\]/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:/Inconnue/.test(u)?{count:'0',idlist:[]}:{count:'4120',idlist:['777']}})});
     if(/esearch\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{idlist:['401']}})});
@@ -12323,6 +12447,7 @@ await sec('A856-A862 · les écarts avec les maquettes et la relecture : porte q
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   const cors={'access-control-allow-origin':'*'},PUB={501:['Guideline one','Resuscitation',['Practice Guideline']],502:['Guideline two','Circulation',['Guideline']],503:['Guideline three','Resuscitation',['Practice Guideline']],504:['Trial A','Circulation',['Randomized Controlled Trial']],505:['A case','Resuscitation',['Case Reports']]};
+  await page.route(/^https:\/\/(?:www\.has-sante\.fr|api\.crossref\.org)\//,r=>r.abort());   // A889 : les sources lues à part ne répondent pas dans ce décor
   await page.route('https://eutils.ncbi.nlm.nih.gov/**',route=>{const u=decodeURIComponent(route.request().url());
     if(/esearch\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{idlist:/anaphylaxis/.test(u)?['501','504']:Object.keys(PUB)}})});
     if(/esummary\.fcgi/.test(u)){const R={};Object.keys(PUB).forEach(id=>{R[id]={uid:id,title:PUB[id][0],source:PUB[id][1],sortpubdate:'2025/10/01 00:00',pubtype:PUB[id][2]};});return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({result:R})});}
@@ -12493,6 +12618,7 @@ await sec('A854 · l’IA par copier-coller : éteinte au départ, demande copi�
     /n’a pas la forme attendue/.test(refus.err)&&refus.garde.includes('désolé')&&refus.ouvert&&c.ferme&&c.res&&c.lignes===2&&/2 remarques de l’IA ont été écartées/.test(c.txt)&&!/Bicarbonate/.test(c.txt)&&!c.img&&!c.xss&&c.juge===3&&!c.bouton&&net(mRes),JSON.stringify({refus,c,mRes}));
   // LIRE : une parution de la veille (PubMed simulé), au regard d'un élément ; note chiffrée retirée ; « aucun » n'affiche rien.
   const cors={'access-control-allow-origin':'*'};
+  await page.route(/^https:\/\/(?:www\.has-sante\.fr|api\.crossref\.org)\//,r=>r.abort());   // A889 : les sources lues à part ne répondent pas dans ce décor
   await page.route('https://eutils.ncbi.nlm.nih.gov/**',route=>{const u=decodeURIComponent(route.request().url());
     if(/esearch\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{count:'1',idlist:['401']}})});
     if(/esummary\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({result:{uids:['401'],401:{uid:'401',title:'Guidelines 2025 advanced life support',source:'Resuscitation',sortpubdate:'2025/10/01 00:00',pubtype:['Practice Guideline']}}})});
@@ -12517,7 +12643,7 @@ await sec('A854 · l’IA par copier-coller : éteinte au départ, demande copi�
     d.lien&&d.porte&&/=== PARUTION ===\nGuidelines 2025/.test(d.demande)&&/PubMed : 401/.test(d.demande)&&d.demande.includes(d.ligne)&&net(mVl),JSON.stringify({lien:d.lien,porte:d.porte,mVl}));
   t('A854 · « aucun » accès : rien n’est affiché ni proposé ; sinon : l’accès est dit (résumé seulement, en ambre), les extraits vrais affichés, le faux écarté, la note chiffrée retirée, la note de l’IA en texte (ni gras ni lien)',
     /n’a pas pu lire/.test(e0.txt)&&e0.pts===0&&!e0.cf&&/le résumé seulement/.test(e1.txt)&&e1.warn&&e1.pts===2&&/1 remarque de l’IA a été écartée/.test(e1.txt)&&/1 note de l’IA portait un chiffre/.test(e1.txt)&&!/150 mg/.test(e1.txt)&&/<b>gras<\/b> https:\/\/exemple\.invalid/.test(e1.txt)&&!e1.html&&/Selon l’IA/.test(e1.txt)&&/à vérifier/.test(e1.txt)&&net(mLire),JSON.stringify({e0,e1,mLire}));
-  t('A854 · « À confronter » crée la tâche du suivi (comme depuis la veille) et ferme ; aucune requête hors de l’appareil autre que PubMed',e2.ferme&&e2.tache===1&&e2.etat==='cf'&&reseau.every(u=>/^https:\/\/eutils\.ncbi\.nlm\.nih\.gov\//.test(u)),JSON.stringify({e2,reseau:reseau.filter(u=>!/eutils/.test(u))}));
+  t('A854 · « À confronter » crée la tâche du suivi (comme depuis la veille) et ferme ; aucune requête hors de l’appareil autre que PubMed',e2.ferme&&e2.tache===1&&e2.etat==='cf'&&reseau.every(u=>/^https:\/\/(?:eutils\.ncbi\.nlm\.nih\.gov|www\.has-sante\.fr\/feed|api\.crossref\.org\/journals)\//.test(u)),JSON.stringify({e2,reseau:reseau.filter(u=>!/eutils/.test(u))}));   // A889 : PubMed, et les deux listes fixes de la veille
   // En session : rien ne s'ouvre. Éteinte : tout se retire.
   const g=await page.evaluate(async()=>{const o={};liveSessions.__t={};iaAsk('lire',{nom:'x',texte:'t',pub:'p'});o.session=!document.getElementById('iaModal').classList.contains('on');delete liveSessions.__t;
     ia.on=false;iaSave();veilleSet('pm:401','');veilleRepaint();await __acCalme(200);o.retire=!document.querySelector('#veilleView [data-ialire]')&&!iaCan('lire');return o;});
@@ -12593,6 +12719,7 @@ await sec('A852 · la veille sans IA : ce qui est paru depuis la validation, par
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   // PubMed SIMULÉ (formats de la documentation E-utilities) : la porte de commit ne dépend jamais du réseau.
   const appels=[],cors={'access-control-allow-origin':'*'};
+  await page.route(/^https:\/\/(?:www\.has-sante\.fr|api\.crossref\.org)\//,r=>r.abort());   // A889 : les sources lues à part ne répondent pas dans ce décor
   await page.route('https://eutils.ncbi.nlm.nih.gov/**',route=>{const u=decodeURIComponent(route.request().url());appels.push(u);
     if(/esearch\.fcgi/.test(u)&&/\[tt\]/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{count:'0',idlist:[]}})});   // A877 : la recherche par titre des AUTRES éléments ne trouve rien ici
     if(/esearch\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{count:'3',idlist:['401','402','403']}})});
@@ -12626,7 +12753,7 @@ await sec('A852 · la veille sans IA : ce qui est paru depuis la validation, par
     q(V+'[data-vlcf="pm:401"]').click();await __acCalme(300);
     const tk=suivi.find(x=>x.id==='vw401x'+f.id);o.tache=!!tk&&tk.t.type==='confronter'&&/PMID 401/.test(tk.t.refTxt)&&/Guidelines 2025/.test(tk.body)&&veille.st['pm:401'].s==='cf';
     q(V+'[data-vlset]').click();await __acCalme(300);
-    o.reglages=qa('#veilleSetBody [data-vlsoc]').length===10&&/par lien/.test(q('#veilleSetBody').textContent)&&!!q('#veilleSetBody [data-vlel="'+f.id+'"]');
+    o.reglages=qa('#veilleSetBody [data-vlsoc]').length===10&&/par son flux/.test(q('#veilleSetBody').textContent)&&/par Crossref/.test(q('#veilleSetBody').textContent)&&!!q('#veilleSetBody [data-vlel="'+f.id+'"]');
     q('#veilleSetBody [data-vlpause="inf"]').click();await __acCalme(300);
     o.pause=veilleN()===0&&/En pause/.test(q(V+'.vl-st').textContent);
     q('#veilleSetBody [data-vlpause=""]').click();await __acCalme(300);o.reprise=!veillePaused();
@@ -12637,7 +12764,7 @@ await sec('A852 · la veille sans IA : ce qui est paru depuis la validation, par
   t('A852 · un titre reçu est du texte (balises et entités retirées) ; le lien est reconstruit depuis le numéro d’article',r.titre==='Guidelines 2025 & advanced life support'&&r.lien==='https://pubmed.ncbi.nlm.nih.gov/401/'&&/noopener/.test(r.rel),JSON.stringify(r));
   t('A852 · « Lu » retire la parution de « À lire », « Lues » la garde, « Remettre » défait',r.lu&&r.lues&&r.remis,JSON.stringify(r));
   t('A852 · « ↑ » met en avant ; « À confronter » crée la tâche du suivi (identifiant déterministe, référence, titre)',r.avant&&r.tache,JSON.stringify(r));
-  t('A852 · réglages : dix sociétés, celles sans revue « par lien », la pause arrête tout et se lève',r.reglages&&r.pause&&r.reprise,JSON.stringify(r));
+  t('A852 · réglages : dix sociétés, la HAS « par son flux » et la SFMU « par Crossref » (A889), la pause arrête tout et se lève',r.reglages&&r.pause&&r.reprise,JSON.stringify(r));
   t('A852 · à 390 px : aucun bouton sur deux lignes, cibles à 32 px au moins, pas de défilement horizontal',r.uneLigne&&r.cibles&&r.large,JSON.stringify(r));
   await page.close();
 });
