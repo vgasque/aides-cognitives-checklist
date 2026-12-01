@@ -2803,6 +2803,37 @@ begin
   if v_j->>'err' is distinct from 'plafond' then raise exception 'ÉCHEC 24.4 : le plafond ne retient pas (%)', v_j; end if;
   reset role;
   if (select n from public.ai_usage where user_id = abe) <> public.ia_max() then raise exception 'ÉCHEC 24.4 : un envoi refusé a été compté'; end if;
+  -- 24.4c (A894) La lecture d'office : son plafond est compté ICI, tous appareils confondus, et dans le plafond général.
+  update public.ai_usage set n = 0, a = 0 where user_id = abe;
+  perform set_config('request.jwt.claims', json_build_object('sub',abe,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.ia_take('claude','claude-opus-5-5', 7);
+  if v_j->>'err' is distinct from 'refuse' then raise exception 'ÉCHEC 24.4c : un plafond hors du jeu fermé (3, 5, 10, 20) est accepté (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5', 3);
+  if (v_j->>'ok')::boolean is not true or (v_j->>'a')::int <> 1 or (v_j->>'n')::int <> 1 then raise exception 'ÉCHEC 24.4c : une lecture d''office n''est pas comptée dans les deux comptes (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5');
+  if (v_j->>'ok')::boolean is not true or (v_j->>'a')::int <> 1 or (v_j->>'n')::int <> 2 then raise exception 'ÉCHEC 24.4c : une demande faite par un geste compte comme une lecture d''office (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5', 3);
+  v_j := public.ia_take('claude','claude-opus-5-5', 3);
+  if (v_j->>'ok')::boolean is not true or (v_j->>'a')::int <> 3 then raise exception 'ÉCHEC 24.4c : la troisième lecture d''office est refusée (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5', 3);
+  if v_j->>'err' is distinct from 'plafond_auto' or (v_j->>'a')::int <> 3 then raise exception 'ÉCHEC 24.4c : le plafond de la lecture d''office ne retient pas (%)', v_j; end if;
+  if (public.ia_me()->>'auto')::int <> 3 or (public.ia_me()->>'used')::int <> 4 then raise exception 'ÉCHEC 24.4c : une lecture d''office refusée a été comptée, ou ia_me ne rend pas le compte (%)', public.ia_me(); end if;
+  v_j := public.ia_take('claude','claude-opus-5-5', 5);
+  if (v_j->>'ok')::boolean is not true or (v_j->>'a')::int <> 4 then raise exception 'ÉCHEC 24.4c : un plafond relevé par l''utilisateur ne rouvre pas la série (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5');
+  if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 24.4c : le plafond de la lecture d''office retient une demande faite par un geste (%)', v_j; end if;
+  reset role;
+  update public.ai_usage set n = public.ia_max(), a = 0 where user_id = abe;
+  perform set_config('request.jwt.claims', json_build_object('sub',abe,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.ia_take('claude','claude-opus-5-5', 3);
+  if v_j->>'err' is distinct from 'plafond' then raise exception 'ÉCHEC 24.4c : le plafond général ne retient pas une lecture d''office (%)', v_j; end if;
+  reset role;
+  if (select a from public.ai_usage where user_id = abe) <> 0 then raise exception 'ÉCHEC 24.4c : une lecture d''office refusée au plafond général a été comptée'; end if;
+  update public.ai_usage set n = 0, a = 0, k = 0 where user_id = abe;
+  perform set_config('request.jwt.claims', json_build_object('sub',abe,'role','authenticated')::text, true);
+  set local role authenticated;
   -- 24.4b (A874) Les vérifications de clé sont comptées à part, et plafonnées.
   perform set_config('request.jwt.claims', json_build_object('sub',abe,'role','authenticated')::text, true);
   set local role authenticated;

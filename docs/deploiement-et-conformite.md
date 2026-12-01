@@ -206,6 +206,9 @@ Durée : ~30 min. Aucune compétence serveur avancée requise.
    nouveau schéma s'entendent, et l'inverse aussi) : schéma d'abord, fonction ensuite. La fonction ne
    peut pas limiter le NOMBRE d'appels qu'elle reçoit — une limite par adresse se règle, si besoin, à
    la passerelle du projet Supabase.
+5ter. (v5.187) Pour le plafond de lecture d'office compté par le serveur : **rejouer `supabase/schema.sql` d'abord,
+   redéployer la fonction `ia` ensuite**. Dans l'ordre inverse, la lecture d'office est refusée (sans rien dépenser)
+   jusqu'au rejeu du schéma ; les demandes faites par un geste ne sont pas touchées.
 5bis. (Pour brancher une IA, v5.178 — facultatif) Déployer la fonction serveur
    [`supabase/functions/ia`](../supabase/functions/ia/index.ts) : `supabase functions deploy ia` (avec ou sans
    `--no-verify-jwt` : les deux réglages marchent, mesuré le 30/11/2026 — la fonction vérifie le jeton elle-même),
@@ -971,8 +974,10 @@ session, jamais depuis un appareil temporaire. Sans compte ou sans clé, le § 3
 **Une seule demande peut partir sans geste : la lecture d'office (v5.186).** Elle est éteinte tant que le compte ne
 l'a pas allumée (Veille et IA, « Sans que vous le demandiez »). Allumée, l'appareil envoie de lui-même, pour les
 recommandations, méta-analyses et essais nouveaux de la veille, la même demande que « Lire avec une IA » : le texte de
-l'élément concerné, le titre et le numéro de la parution — au plus 3, 5, 10 ou 20 fois par jour selon le réglage,
-jamais deux fois pour la même parution, jamais pendant une session. L'écran du réglage le dit en ces termes.
+l'élément concerné, le titre et le numéro de la parution — au plus 3, 5, 10 ou 20 fois par jour selon le réglage
+(depuis la v5.187 ce nombre est tenu par le serveur pour le compte, tous appareils confondus, et la demande porte
+le plafond réglé), jamais deux fois pour la même parution, jamais pendant une session. L'écran du réglage le dit
+en ces termes.
 
 | Ce qui part | De | Vers | Quand |
 |---|---|---|---|
@@ -985,7 +990,7 @@ jamais deux fois pour la même parution, jamais pendant une session. L'écran du
 
 **Ce que le serveur conserve.** Par compte et par fournisseur : la clé **chiffrée** (AES-GCM ; le secret de
 chiffrement n'est pas dans la base ; la ligne est liée au compte), ses 4 derniers caractères, le modèle, la date
-(`ai_keys`). Par compte et par jour : un **nombre** d'envois et un nombre de vérifications de clé, effacés après 7 jours (`ai_usage`). **Il ne conserve ni
+(`ai_keys`). Par compte et par jour : un **nombre** d'envois, un nombre de vérifications de clé et, depuis la v5.187, un nombre de lectures d'office, effacés après 7 jours (`ai_usage`). **Il ne conserve ni
 la demande, ni la réponse, ni le titre de l'élément**, et ses journaux n'en portent rien. Aucun appareil ne peut
 relire la clé, même chiffrée. « Retirer » efface la ligne ; la suppression du compte efface tout.
 

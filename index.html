@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-/7VNWnk4kTMqPWInldhfdYijG4aX8fUmixCu6xSLNlw='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-kUDR2dyqCciY2MEzG2+mAPapeGFDNSbZsekYQxQ9WVw='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11611,7 +11611,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='5.186.0';
+const APP_VERSION='5.187.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -15161,7 +15161,7 @@ async function iaSrvSync(){if(!Auth.signedIn()||linkShared()){_iaSrv=null;_iaSrv
   let j=null;try{j=await rest('POST','/rest/v1/rpc/ia_me',{});}catch(e){_iaSrvEtat=/^REST 404\b/.test(String(e&&e.message))?'ko':'net';return null;}
   if(!j||j.ok!==true){_iaSrvEtat='non';return null;}
   const num=v=>Math.max(0,Math.min(9999,Math.floor(Number(v))||0)),keys=(Array.isArray(j.keys)?j.keys:[]).slice(0,8).map(iaSrvKey).filter(Boolean);
-  _iaSrv={keys,used:num(j.used),max:num(j.max)};_iaSrvEtat='ok';
+  _iaSrv={keys,used:num(j.used),max:num(j.max),auto:Number.isFinite(Number(j.auto))&&j.auto!==null?num(j.auto):null};_iaSrvEtat='ok';   // A894 : `auto` — les lectures d'office du jour, comptées par le serveur (nul : serveur d'avant)
   const a=keys.find(k=>k.a),nv=a?{p:a.p,m:a.m,h:a.h}:null;
   if(JSON.stringify(nv)!==JSON.stringify(ia.srv)){ia.srv=nv;iaSave();}
   return _iaSrv;}
@@ -15298,7 +15298,14 @@ function iaGarde(r,d){const e=d&&d.ent&&suiviEnt(d.ent);if(!e||!r||r.acces==='au
 const IA_AUTO_TY=['reco','meta','essai'];
 const iaAutoOn=()=>ia.auto.on&&iaSrvOn()&&iaCan('lire')&&veilleOn()&&!veillePaused();
 const iaJour=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
-const iaAutoFait=()=>ia.aj.d===iaJour()?ia.aj.n:0;
+/* A894 — LE COMPTE DU JOUR EST CELUI DU SERVEUR, TOUS APPAREILS CONFONDUS (accord de l'auteur : « Oui pour lecture d'office
+   comptée par serveur »). Compté sur l'appareil, deux appareils allumés faisaient deux fois le plafond. La demande porte
+   `auto` (le plafond réglé) ; le serveur ne prend l'envoi que si son compte est dessous, et rend le compte. Un serveur
+   d'avant ne rend rien : on retombe sur le compte de l'appareil (`ia.aj`), comme en v5.186. */
+const iaAutoSrv=()=>!!(_iaSrv&&_iaSrv.auto!==null&&_iaSrv.auto!==undefined);
+// Le plus grand des deux comptes : celui du serveur (tous appareils) et celui de cet appareil. Si le schéma est rejoué mais
+// la fonction `ia` pas encore redéployée, le serveur rend un compte qui ne monte jamais : celui de l'appareil retient quand même.
+const iaAutoFait=()=>Math.max(iaAutoSrv()?_iaSrv.auto:0,ia.aj.d===iaJour()?ia.aj.n:0);
 // Ce qu'une lecture dit, en un mot (PURE, testée) : le plus fort l'emporte ; « rien » = aucun passage de votre texte n'est désigné.
 function iaVerdict(r){if(!r||r.acces==='aucun')return 'vide';const P=r.points||[];return P.some(p=>p.effet==='contredit')?'contredit':P.some(p=>p.effet==='nuance')?'nuance':P.length?'confirme':'rien';}
 // La file d'attente (PURE sur ses entrées, testée) : à lire, de PubMed, rapprochée d'un élément, d'un type qui le vaut, jamais déjà lue d'office.
@@ -15308,13 +15315,16 @@ const iaLireD=(x,en)=>({nom:String(en.title||'').trim()||'Sans titre',texte:iaTe
 let _iaAuto=false;
 async function iaAuto(){if(_iaAuto||!iaAutoOn()||apprLive()||!navigator.onLine)return;
   const j0=iaJour();if(ia.aj.d!==j0)ia.aj={d:j0,n:0};
-  if(ia.aj.n>=ia.auto.n)return;
-  const file=iaAutoFile(veilleItems(),veilleSt,it=>veilleTab(it,'lire'));if(!file.length)return;
-  _iaAuto=true;veilleRepaint();
-  try{for(const it of file){if(ia.aj.n>=ia.auto.n||!iaAutoOn()||apprLive()||!navigator.onLine)break;
+  if(!iaAutoFile(veilleItems(),veilleSt,it=>veilleTab(it,'lire')).length)return;   // rien à lire : rien n'est demandé, pas même le compte
+  _iaAuto=true;
+  try{await iaSrvSync();   // A894 : le compte du jour, tel que le serveur le tient (un autre appareil a pu lire)
+    if(iaAutoFait()>=ia.auto.n||!iaAutoOn()||apprLive())return;
+    const file=iaAutoFile(veilleItems(),veilleSt,it=>veilleTab(it,'lire'));veilleRepaint();
+    for(const it of file){if(iaAutoFait()>=ia.auto.n||!iaAutoOn()||apprLive()||!navigator.onLine)break;
       const en=it.ents[0],d=iaLireD(it,en),p=ia.srv.p,m=ia.srv.m;
-      const j=await iaSrvCall({a:'ask',task:'lire',prompt:iaPrompt('lire',d,ia.cons.lire,true),provider:p,model:m,pmid:d.pmid});
+      const j=await iaSrvCall({a:'ask',task:'lire',prompt:iaPrompt('lire',d,ia.cons.lire,true),provider:p,model:m,pmid:d.pmid,auto:ia.auto.n});
       if(_iaSrv&&Number.isFinite(j.n))_iaSrv.used=Math.max(0,Math.min(9999,Math.floor(j.n)));
+      if(_iaSrv&&Number.isFinite(j.a))_iaSrv.auto=Math.max(0,Math.min(9999,Math.floor(j.a)));   // A894 : pris ou refusé au plafond, le serveur dit où en est le jour
       if(j.err==='change'||j.err==='cle'||j.err==='modele')await iaSrvSync();
       if(j.ok!==true||typeof j.text!=='string')break;   // un refus, une panne, le plafond du serveur : la série s'arrête, rien n'est retenté d'office
       ia.aj.n++;iaSave();
@@ -15475,7 +15485,7 @@ function iaSetHtml(){const vOn=veilleOn()&&!veillePaused(),tOn=k=>ia.on&&ia.t[k]
     +`<div class="su-sub">Avec votre IA</div><div class="vi-card">${voie}${Object.keys(IA_TASKS).map(k=>`<div data-iatask="${k}">${row(esc(IA_TASKS[k].nom),esc(IA_TASKS[k].ou),swHtml(tOn(k),`data-iav="${tOn(k)?'0':'1'}" aria-label="${esc(IA_TASKS[k].nom)}"`))}</div>`).join('')}</div>`
     /* A893 : la lecture d'office — seulement IA branchée et « Lire une parution » allumé ; éteinte au départ ; son plafond. */
     +(iaSrvOn()&&tOn('lire')&&veilleOn()?`<div class="su-sub">Sans que vous le demandiez</div><div class="vi-card">${row('Lire d’office les nouvelles parutions','Recommandations, méta-analyses, essais',swHtml(ia.auto.on,`data-iaauto="${ia.auto.on?'0':'1'}" aria-label="Lire d’office les nouvelles parutions"`))}`
-      +(ia.auto.on?`<button type="button" class="vi-row vi-nav" data-iaauton aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Au plus par jour</span><span class="su-s">${iaAutoFait()?nb(iaAutoFait(),'lecture')+' aujourd’hui sur cet appareil':'aucune lecture aujourd’hui sur cet appareil'}</span></span><span class="vi-val">${ia.auto.n}</span>${uiIcon('chev',16)}</button>`:'')
+      +(ia.auto.on?`<button type="button" class="vi-row vi-nav" data-iaauton aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Au plus par jour</span><span class="su-s">${(iaAutoFait()?nb(iaAutoFait(),'lecture'):'aucune lecture')+' aujourd’hui'+(iaAutoSrv()?', tous appareils confondus':' sur cet appareil')}</span></span><span class="vi-val">${ia.auto.n}</span>${uiIcon('chev',16)}</button>`:'')
       +`</div><p class="hint">${ia.auto.on?`Allumée : le texte de l’élément concerné part chez ${esc(iaSoc(s.p))} sans geste de votre part, au plus ${ia.auto.n} fois par jour, comptées sur votre clé.`:`Éteinte. Allumée, chaque lecture est une demande à ${esc(iaNom(s.p))}, comptée sur votre clé.`} L’IA ne marque rien « lu » et n’écarte rien : elle ajoute sa lecture sous la parution.</p>`:'')
     +`<div class="su-sub">Consignes</div><div class="vi-card">${Object.keys(IA_TASKS).map(k=>`<button type="button" class="vi-row vi-nav" data-iaedit="${k}"><span class="vi-t"><span class="su-l">${esc(IA_TASKS[k].nom)}</span></span><span class="vi-val">${ia.cons[k]?'Personnalisée':'D’origine'}</span>${uiIcon('chev',16)}</button>`).join('')}</div>`
     +(veilleOn()?`<div class="vi-card"><button type="button" class="vi-row vi-nav" data-vlset><span class="vi-t"><span class="su-l">Réglages de veille</span><span class="su-s">les revues, les sociétés, chaque élément</span></span>${uiIcon('chev',16)}</button></div>`:'')

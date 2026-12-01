@@ -11837,13 +11837,14 @@ await sec('A851 · « À faire » se range par urgence : le retard et l’échu 
 await sec('A893 · la lecture d’office par l’IA branchée : éteinte au départ, un plafond par jour, jamais deux fois, rien de décidé à votre place', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
-  const cors={'access-control-allow-origin':'*'},vus=[],srv={refus:null,n:0,li:'',sansCle:false};
+  const cors={'access-control-allow-origin':'*'},vus=[],srv={refus:null,n:0,li:'',sansCle:false,compte:false,auto:0};   // `compte` : un serveur à jour (A894), qui tient le compte des lectures d'office
   const ABS='BACKGROUND : Early defibrillation remains the cornerstone. RESULTS : A shorter delay to the first shock was associated with better survival. CONCLUSIONS : Guidelines should stress early defibrillation.';
   // LE FAUX SERVEUR de l'IA branchée : il rend, pour chaque demande, un point dont l'extrait est une ligne du texte reçu.
   await page.route(/\/functions\/v1\/ia/,async route=>{const q=route.request();if(q.method()!=='POST')return route.fulfill({status:200,headers:cors,body:'ok'});
     const b=JSON.parse(q.postData()||'{}');vus.push(b);if(srv.refus)return route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify({ok:false,err:srv.refus,n:srv.n,max:60})});
-    const li=srv.li;
-    route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify({ok:true,text:JSON.stringify({acces:'texte',niveau:'reco',points:[{cite:li,effet:b.pmid==='402'?'confirme':'contredit',src:'A shorter delay to the first shock was associated with better survival.',note:'À relire.'}],absents:[]}),abs:ABS,provider:'claude',model:'claude-sonnet-5-5',n:++srv.n,max:60})});});
+    if(srv.compte&&!srv.mixte&&b.auto!=null){if(srv.auto>=b.auto)return route.fulfill({status:429,contentType:'application/json',headers:cors,body:JSON.stringify({ok:false,err:'plafond_auto',a:srv.auto})});srv.auto++;}
+    const li=srv.li,plus=srv.compte&&!srv.mixte?{a:srv.auto}:{};
+    route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify({ok:true,text:JSON.stringify({acces:'texte',niveau:'reco',points:[{cite:li,effet:b.pmid==='402'?'confirme':'contredit',src:'A shorter delay to the first shock was associated with better survival.',note:'À relire.'}],absents:[]}),abs:ABS,provider:'claude',model:'claude-sonnet-5-5',n:++srv.n,max:60,...plus})});});
   await page.route(/^https:\/\/(?:www\.has-sante\.fr|api\.crossref\.org)\//,r=>r.abort());
   await page.route('https://eutils.ncbi.nlm.nih.gov/**',route=>{const u=decodeURIComponent(route.request().url());
     if(/esearch\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{count:'5',idlist:['401','402','403','404','405']}})});
@@ -11853,7 +11854,7 @@ await sec('A893 · la lecture d’office par l’IA branchée : éteinte au dép
       405:{uid:'405',title:'A case',source:'Resuscitation',sortpubdate:'2025/04/01 00:00',pubtype:['Case Reports']}}})});
     return route.fulfill({status:404,headers:cors,body:'nf'});});
   await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const m=route.request().url().match(/rpc\/([a-z_]+)/),J=o=>route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify(o)});
-    if(m&&m[1]==='ia_me')return J({ok:true,poste:false,uid:'u1',max:60,used:srv.n,keys:srv.sansCle?[]:[{provider:'claude',hint:'WXYZ',model:'claude-sonnet-5-5',active:true}]});J([]);});
+    if(m&&m[1]==='ia_me')return J(Object.assign({ok:true,poste:false,uid:'u1',max:60,used:srv.n,keys:srv.sansCle?[]:[{provider:'claude',hint:'WXYZ',model:'claude-sonnet-5-5',active:true}]},srv.compte?{auto:srv.mixte?0:srv.meAuto!=null?srv.meAuto:srv.auto}:{}));J([]);});
   await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
   await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
   srv.li=await page.evaluate(()=>iaTexte(fiches[0]).split('\n').find(l=>/^- /.test(l)&&l.length>14).slice(2));   // une ligne du texte de l'élément : l'extrait que l'IA « cite »
@@ -11879,7 +11880,7 @@ await sec('A893 · la lecture d’office par l’IA branchée : éteinte au dép
     o.ligne402=rg('pm:402').querySelector('.vl-ia').textContent.replace(/\s+/g,' ');
     o.etude=!rg('pm:404').querySelector('.vl-ia')&&!!rg('pm:404').querySelector('[data-ialire]');return o;});
   t('A893 · allumée : trois demandes — recommandation, méta-analyse, essai, dans cet ordre ; l’étude et le cas clinique ne sont pas lus ; la même demande que « Lire avec une IA » (usage, numéro PubMed, fournisseur affiché)',
-    vus.length===3&&vus.map(x=>x.pmid).join()==='401,402,403'&&vus.every(x=>x.a==='ask'&&x.task==='lire'&&x.provider==='claude'&&x.model==='claude-sonnet-5-5'&&/=== TEXTE ===/.test(x.prompt))&&b.marques==='contredit,confirme,contredit,-,-'&&b.jour==='3'&&b.reglage,JSON.stringify({pm:vus.map(x=>x.pmid),b}));
+    vus.length===3&&vus.map(x=>x.pmid).join()==='401,402,403'&&vus.every(x=>x.a==='ask'&&x.task==='lire'&&x.provider==='claude'&&x.model==='claude-sonnet-5-5'&&x.auto===5&&/=== TEXTE ===/.test(x.prompt))&&b.marques==='contredit,confirme,contredit,-,-'&&b.jour==='3'&&b.reglage,JSON.stringify({pm:vus.map(x=>x.pmid),b}));
   t('A893 · RIEN n’est décidé : aucune parution n’est marquée lue ni écartée, aucune tâche n’est créée, la pastille ne bouge pas ; la marque part avec l’état de lecture (elle suit le compte), la lecture reste sur l’appareil',
     b.etats==='||'&&b.n===4&&b.taches===0&&b.sale&&b.lec==='pm:401,pm:402,pm:403',JSON.stringify({etats:b.etats,n:b.n,t:b.taches,sale:b.sale,lec:b.lec}));
   t('A893 · sous la parution, une ligne ÉTIQUETÉE dit ce que la lecture a trouvé (un glyphe et des mots) et « Voir la lecture » remplace « Lire avec une IA » ; une parution non lue d’office garde « Lire avec une IA »',
@@ -11908,6 +11909,33 @@ await sec('A893 · la lecture d’office par l’IA branchée : éteinte au dép
   t('A893 · jamais en session ; la marque venue d’un autre appareil suffit (rien n’est redemandé, la ligne s’affiche sans « Voir la lecture ») ; sans IA branchée, ni réglage ni demande',
     vus.length===n5&&f.autre&&f.sansBranche,JSON.stringify({n:vus.length-n5,f}));
   srv.sansCle=false;
+  // A894 — un serveur à jour tient le compte du jour, TOUS APPAREILS CONFONDUS : c'est lui qui fait foi, pas l'appareil.
+  srv.compte=true;srv.auto=4;const n6=vus.length;
+  const g=await page.evaluate(async()=>{const o={},raz=()=>{['pm:401','pm:402','pm:403'].forEach(k=>{veille.st[k]={s:'',at:0,u:20};delete veille.lec[k];});};
+    await iaSrvSync();ia.on=true;ia.auto.on=true;ia.auto.n=5;ia.aj={d:iaJour(),n:0};raz();   // l'appareil croit n'avoir rien lu ; le serveur en compte quatre (un autre appareil)
+    await iaAuto();o.fait=iaAutoFait();o.m=['pm:401','pm:402','pm:403'].map(k=>(veilleSt(k).ia||{}).v||'-').join();
+    await iaAuto();o.srv=iaAutoSrv();
+    iaSetOpen();await __acCalme(400);o.dit=/5 lectures aujourd’hui, tous appareils confondus/.test(document.getElementById('iaSetBody').textContent);document.getElementById('iaSetModal').classList.remove('on');return o;});
+  const asks6=vus.slice(n6);
+  t('A894 · serveur à jour : la demande porte le plafond réglé (« auto ») ; le compte du jour est celui du serveur — quatre lectures faites ailleurs, une seule part d’ici, puis plus rien ; le réglage dit « tous appareils confondus »',
+    asks6.length===1&&asks6[0].auto===5&&asks6[0].pmid==='401'&&g.fait===5&&g.m==='contredit,-,-'&&g.srv&&g.dit,JSON.stringify({n:asks6.length,g}));
+  // … et si un autre appareil a pris la dernière entre-temps, le serveur refuse AVANT tout fournisseur : rien n'est marqué.
+  const n7=vus.length;
+  const h=await page.evaluate(async()=>{const o={};_iaSrv.auto=3;   // ce que cet appareil croit (dépassé)
+    await iaAuto();o.fait=iaAutoFait();o.m=['pm:402','pm:403'].map(k=>(veilleSt(k).ia||{}).v||'-').join();return o;});
+  t('A894 · le compte relu au serveur avant la série évite la demande ; rien n’est marqué',vus.length===n7&&h.fait===5&&h.m==='-,-',JSON.stringify({n:vus.length-n7,h}));
+  // Deux appareils qui se croisent : le compte relu disait 3, un autre a pris les deux dernières avant la demande — le serveur refuse.
+  srv.meAuto=3;const n8=vus.length;
+  const h2=await page.evaluate(async()=>{const o={};await iaAuto();o.fait=iaAutoFait();o.m=['pm:402','pm:403'].map(k=>(veilleSt(k).ia||{}).v||'-').join();o.local=ia.aj.n;return o;});
+  t('A894 · deux appareils qui se croisent : la demande part, le serveur la refuse au plafond (avant tout fournisseur) — une seule demande, rien de marqué, et l’appareil adopte le compte du serveur',
+    vus.length===n8+1&&h2.fait===5&&h2.m==='-,-',JSON.stringify({n:vus.length-n8,h2}));
+  // Schéma rejoué, fonction `ia` pas encore redéployée : le serveur rend un compte qui ne monte pas — celui de l'appareil retient.
+  srv.meAuto=null;srv.mixte=true;const n9=vus.length;
+  const h3=await page.evaluate(async()=>{const o={};['pm:401','pm:402','pm:403'].forEach(k=>{veille.st[k]={s:'',at:0,u:30};delete veille.lec[k];});
+    ia.auto.n=3;ia.aj={d:iaJour(),n:2};await iaAuto();o.srv=_iaSrv.auto;o.local=ia.aj.n;o.fait=iaAutoFait();await iaAuto();return o;});
+  t('A894 · serveur à moitié à jour (schéma rejoué, fonction non redéployée) : son compte reste à zéro, celui de l’appareil retient quand même — une demande, pas trois',
+    vus.length===n9+1&&h3.srv===0&&h3.local===3&&h3.fait===3,JSON.stringify({n:vus.length-n9,h3}));
+  srv.mixte=false;srv.compte=false;
   const z=await page.evaluate(async()=>{const o={},L=el=>{const tops=new Set(),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);for(const b of rg.getClientRects())if(b.width>1)tops.add(Math.round(b.top/4));}return tops.size;};
     await iaSrvSync();veille.st['pm:402']={s:'',at:0,u:14,ia:{e:fiches[0].id,v:'contredit',at:5}};ia.auto.on=true;
     const mes=sel=>{const bs=[...document.querySelectorAll(sel+' button')].filter(b=>b.getBoundingClientRect().width>0&&!b.classList.contains('vl-el')&&!b.classList.contains('vi-nav'));

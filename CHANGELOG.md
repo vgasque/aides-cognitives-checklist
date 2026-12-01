@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [5.187.0] — 2026-12-01
+Le plafond de la lecture d'office est compté par le serveur, tous appareils confondus (A894). **Serveur à rejouer
+(`supabase/schema.sql`), PUIS fonction `ia` à redéployer — dans cet ordre.**
+- Lecture d'office : le nombre de lectures du jour est tenu par le serveur pour votre compte. Deux appareils allumés
+  ne dépassent plus le plafond que vous avez réglé.
+- Veille et IA : « N lectures aujourd'hui, tous appareils confondus ».
+- Au plafond, le serveur refuse avant d'appeler votre IA : rien n'est dépensé.
+- Tant que le serveur n'est pas mis à jour, le compte reste par appareil, comme en 5.186. Si la fonction est
+  redéployée avant le schéma, la lecture d'office s'arrête (sans rien dépenser) jusqu'au rejeu du schéma.
+- Le jour du serveur est en temps universel : le compte repart vers 1 h ou 2 h du matin en France.
+- Non vérifié sur un projet Supabase : le schéma, ses tests et la fonction sont à jouer par vous ; le nouveau SQL a
+  été éprouvé dans une base locale.
+
 ## [5.186.0] — 2026-12-01
 La lecture d'office par votre IA, éteinte au départ (A893). Ni schéma ni fonction à redéployer (la fonction `ia`
 de la v5.178 suffit).
@@ -230,18 +243,3 @@ Un cas clinique sur l'élément de la semaine, écrit par l'IA de votre choix (A
 - **Il se joue comme une question ouverte** : vous répondez de mémoire, « Voir le texte » montre votre texte,
   « Faire relire par une IA » en désigne des extraits, vous vous jugez vous-même. L'IA n'écrit pas de débriefing.
 - La consigne du cas se modifie dans « Aide par une IA » (vos propres gabarits par lieu) ; ses règles non.
-
-## [5.174.0] — 2026-11-29
-L'aide par une IA, par copier-coller (A854). Éteinte au départ. Aucune mise à jour du serveur.
-- **L'application n'appelle aucune IA.** Elle rédige une demande, que vous copiez dans l'IA de votre choix (Claude,
-  Mistral, Gemini, ChatGPT ou une autre) ; vous collez sa réponse, et l'application la contrôle avant de l'afficher.
-- **« Faire relire par une IA »** dans « Apprendre », après une question ouverte : ce que vous avez dit, ce que le
-  texte dit aussi, ce qui est dit autrement — en extraits de votre texte.
-- **« Lire avec une IA »** dans « Veille », sous chaque parution : les passages de votre aide que la parution
-  confirme, nuance ou remet en question, et ce que l'IA dit avoir pu lire (texte entier, résumé, rien).
-- **Ce qui est contrôlé** : une remarque dont la citation n'est pas mot pour mot dans votre texte est écartée, et
-  comptée à l'écran ; l'IA n'affiche aucune valeur chiffrée ; sans accès à la parution, rien n'est affiché.
-- **Réglages « Aide par une IA »** (au pied de « Apprendre » et de « Veille ») : tout ou chaque usage en pause,
-  votre consigne modifiable, retour au texte par défaut ; les règles ajoutées par l'app se lisent, sans se modifier.
-- Rien n'est proposé pendant une session. Vous copiez vous-même le texte de votre aide vers l'IA : n'y ajoutez
-  jamais de donnée de patient (registre § 3.6).

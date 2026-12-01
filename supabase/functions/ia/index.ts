@@ -68,6 +68,7 @@ const corsFor = (req: Request) => {
 const OPTS = { auth: { persistSession: false, autoRefreshToken: false } };
 const PROVIDERS = ['claude', 'mistral', 'gemini', 'openai'];
 const TASKS = ['relire', 'lire', 'cas', 'quiz'];   // `quiz` : A878 (les questions d'une révision)
+const AUTO = [3, 5, 10, 20];   // A894 : les plafonds de lecture d'office qu'un utilisateur peut régler (le même jeu que l'app et que `ia_take`)
 const MODEL = /^[A-Za-z0-9._:\/-]{1,80}$/;
 const KEY = /^[\x21-\x7e]{16,300}$/;          // imprimable, sans espace : la forme de toute clé d'API
 const BEARER = /^Bearer [A-Za-z0-9._-]{20,4000}$/;
@@ -83,7 +84,7 @@ const demander = (provider: string, cle: string, model: string, prompt: string, 
 // L'appareil qui abandonne coupe l'appel au fournisseur ; au-delà du délai, la fonction abandonne d'elle-même.
 const jusqua = (req: Request, ms: number) => AbortSignal.any([req.signal, AbortSignal.timeout(ms)]);
 // Le statut HTTP d'un refus : l'app lit `err`, le statut sert aux journaux et aux outils.
-const STATUT: Record<string, number> = { refuse: 403, cle: 409, modele: 409, change: 409, plafond: 429, resume: 424, debit: 429,
+const STATUT: Record<string, number> = { refuse: 403, cle: 409, modele: 409, change: 409, plafond: 429, plafond_auto: 429, resume: 424, debit: 429,
   refus: 422, coupe: 422, demande: 422, fournisseur: 502 };
 
 Deno.serve(async (req: Request) => {
@@ -147,15 +148,18 @@ Deno.serve(async (req: Request) => {
   if (a === 'ask') {
     const task = String(body.task ?? ''), prompt = typeof body.prompt === 'string' ? body.prompt : '';
     const pmid = String(body.pmid ?? ''), vu = String(body.model ?? '');
+    // A894 : `auto` = une lecture D'OFFICE (l'appareil l'envoie sans geste) ; sa valeur est le plafond du jour réglé par
+    // l'utilisateur. Jeu fermé, et seulement pour l'usage « lire » : toute autre forme est une requête mal faite.
+    const auto = body.auto === undefined || body.auto === null ? null : Number(body.auto);
     if (!TASKS.includes(task) || !prompt.trim() || prompt.length > MAX_PROMPT || (task === 'lire' && !PMID.test(pmid))
-        || !PROVIDERS.includes(provider) || !MODEL.test(vu))
+        || !PROVIDERS.includes(provider) || !MODEL.test(vu) || (auto !== null && (task !== 'lire' || !AUTO.includes(auto))))
       return json({ ok: false, err: 'bad_request' }, 400);
     // A874 : `provider` et `model` sont ce que L'APPAREIL A AFFICHÉ (« part chez … ») ; s'ils ne servent plus : `change`.
-    const tk = await moi.rpc('ia_take', { p_provider: provider, p_model: vu });
+    const tk = await moi.rpc('ia_take', auto === null ? { p_provider: provider, p_model: vu } : { p_provider: provider, p_model: vu, p_auto: auto });
     if (tk.error) return json({ ok: false, err: 'refuse' }, 401);
-    if (tk.data?.ok !== true) return non(String(tk.data?.err ?? 'refuse'));
+    if (tk.data?.ok !== true) return non(String(tk.data?.err ?? 'refuse'), Number.isFinite(tk.data?.a) ? { a: tk.data.a } : {});   // A894 : le compte des lectures d'office, quand c'est lui qui refuse
     const uid = String(tk.data.uid), p = String(tk.data.provider), model = String(tk.data.model);
-    const compte = { n: tk.data.n, max: tk.data.max };   // l'envoi est PRIS : tout refus qui suit le dit, l'app tient son compte
+    const compte = { n: tk.data.n, max: tk.data.max, ...(Number.isFinite(tk.data.a) ? { a: tk.data.a } : {}) };   // l'envoi est PRIS : tout refus qui suit le dit, l'app tient son compte
     const cle = PROVIDERS.includes(p) && MODEL.test(model) ? await cleDe(uid, p) : null;
     if (!cle) return non('cle', compte);
     let abs = '';
