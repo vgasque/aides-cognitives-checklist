@@ -25,7 +25,7 @@ import { resume, texte } from './outils.ts';
 type Rpc = (fn: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }>;
 export type Deps = {
   rpc: Rpc;                                                         // la clé de SERVICE
-  cleDe: (uid: string, provider: string) => Promise<string | null>;
+  cleDe: (uid: string, provider: string, src: string) => Promise<string | null>;   // A898 : `src` — la clé du compte, ou celle de l'établissement
   demander: (provider: string, cle: string, model: string, prompt: string, signal: AbortSignal) => Promise<Rep>;
   pause?: (ms: number) => Promise<void>;                            // le banc d'essai la remplace
   maintenant?: () => number;
@@ -97,6 +97,13 @@ async function decrire(ids: string[], pub: Record<string, Pub>): Promise<void> {
     pub['pm:' + id] = { t: texte(String(v.title ?? '')).slice(0, 220), j: String(v.source ?? v.fulljournalname ?? '').slice(0, 90),
       d: d ? d[1] + '-' + d[2] : '', ty: typeDe(v.pubtype) };
   }
+}
+// A898 — LA CONSIGNE DE L'ÉTABLISSEMENT, pour un usage : ajoutée par le serveur à la fin de la demande de l'app (un
+// membre ne peut pas la retirer). Un texte borné ; rien si l'établissement n'en a pas écrit pour cet usage.
+export function consigne(cons: unknown, usage: string): string {
+  const c = cons && typeof cons === 'object' && Object.prototype.hasOwnProperty.call(cons, usage) ? (cons as Record<string, unknown>)[usage] : '';
+  const t = typeof c === 'string' ? c.trim().slice(0, 2000) : '';
+  return t ? '\n\n=== CONSIGNE DE L’ÉTABLISSEMENT ===\n' + t : '';
 }
 // La parution, telle que l'app la décrit dans sa demande (`iaLireD` : titre, revue et date, numéro et adresse).
 const dateFr = (d: string) => d ? (d.slice(5, 7) ? d.slice(5, 7) + '/' : '') + d.slice(0, 4) : '';
@@ -176,18 +183,19 @@ export async function passe(job: Job, deps: Deps, limite: number): Promise<strin
     if (err === 'plafond' || err === 'plafond_auto') { await rendre(st, null, null, demain(t())); return err; }   // le jour est plein : la file attend demain
     return await arret(err);                                                                                      // `change`, `cle`, `modele`, `refuse` : la série s'arrête
   }
-  const cle = await deps.cleDe(job.uid, plan.p);
+  const src = d.src === 'etab' ? 'etab' : 'perso';
+  const cle = await deps.cleDe(job.uid, plan.p, src);
   if (!cle) return await arret('cle');
   const id = it.k.slice(3), abs = await resume(id);
   if (!abs) {   // pas de résumé : rien à lire — la parution est notée, la file continue
     prep.lec = { ...prep.lec, [it.k]: { e: it.e, at: t(), vide: true } }; lus.push(id);
     await rendre(reste.file.length ? reste : null, borner(prep), lus.slice(-400), apres(reste)); return 'resume';
   }
-  const r = await deps.demander(plan.p, cle, plan.m, e.pa + parution(it.k, p) + e.pb + '\n\n=== RÉSUMÉ DE LA PARUTION (PubMed) ===\n' + abs,
+  const r = await deps.demander(plan.p, cle, plan.m, e.pa + parution(it.k, p) + e.pb + consigne(d.cons, 'lire') + '\n\n=== RÉSUMÉ DE LA PARUTION (PubMed) ===\n' + abs,
     AbortSignal.timeout(Math.max(10_000, Math.min(120_000, limite - t() - 5_000))));
   if (!r.ok) return await arret(r.err);
   const tin = Number.isFinite(r.tin) ? Math.max(0, Math.floor(r.tin as number)) : 0, tout = Number.isFinite(r.tout) ? Math.max(0, Math.floor(r.tout as number)) : 0;
-  if (tin || tout) { try { await deps.rpc('ia_tok_srv', { p_uid: job.uid, p_in: tin, p_out: tout }); } catch { /* compte non tenu */ } }
+  if (tin || tout) { try { await deps.rpc('ia_tok_srv', { p_uid: job.uid, p_in: tin, p_out: tout, ...(src === 'etab' ? { p_etab: true } : {}) }); } catch { /* compte non tenu */ } }
   if (r.text.length > MAX_TXT) return await arret('coupe');
   prep.lec = { ...prep.lec, [it.k]: { e: it.e, at: t(), text: r.text, abs } }; lus.push(id);
   delete prep.arret;

@@ -53,7 +53,7 @@ import { claudeAsk, claudeModels } from './claude.ts';
 import { autreAsk, autreModels } from './autres.ts';
 import type { Rep, RepModeles } from './claude.ts';
 import { coffre, sceller, ouvrir, resume } from './outils.ts';
-import { tic } from './veille.ts';
+import { tic, consigne } from './veille.ts';
 
 const ORIGINS = (Deno.env.get('APP_ORIGIN') ?? '').split(',')
   .map((o) => o.trim().replace(/\/+$/, '')).filter((o) => o && o !== '*');
@@ -86,9 +86,20 @@ const demander = (provider: string, cle: string, model: string, prompt: string, 
 // L'appareil qui abandonne coupe l'appel au fournisseur ; au-delà du délai, la fonction abandonne d'elle-même.
 const jusqua = (req: Request, ms: number) => AbortSignal.any([req.signal, AbortSignal.timeout(ms)]);
 // Le statut HTTP d'un refus : l'app lit `err`, le statut sert aux journaux et aux outils.
-const STATUT: Record<string, number> = { refuse: 403, cle: 409, modele: 409, change: 409, plafond: 429, plafond_auto: 429, resume: 424, debit: 429,
+const STATUT: Record<string, number> = { refuse: 403, regle: 403, niveau: 403, cle: 409, modele: 409, change: 409, plafond: 429, plafond_auto: 429, resume: 424, debit: 429,
   refus: 422, coupe: 422, demande: 422, fournisseur: 502 };
 
+// A898 — LA CLÉ QUI SERT : celle du compte (liée au compte et au fournisseur) ou celle de l'établissement (liée à
+// « etab » et au fournisseur : une ligne recopiée d'une table à l'autre ne s'ouvre pas).
+// deno-lint-ignore no-explicit-any
+async function cleQuiSert(adm: any, k: CryptoKey, uid: string, p: string, src: string): Promise<string | null> {
+  if (src === 'etab') {
+    const { data } = await adm.from('ai_org_key').select('key_enc').eq('provider', p).maybeSingle();
+    return data?.key_enc ? await ouvrir(k, 'etab', p, data.key_enc) : null;
+  }
+  const { data } = await adm.from('ai_keys').select('key_enc').eq('user_id', uid).eq('provider', p).maybeSingle();
+  return data?.key_enc ? await ouvrir(k, uid, p, data.key_enc) : null;
+}
 // Deux chaînes sont-elles égales — sans que la durée de la réponse dise où elles diffèrent.
 function memes(a: string, b: string): boolean {
   const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
@@ -120,10 +131,7 @@ Deno.serve(async (req: Request) => {
     const adm = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, OPTS);
     const travail = tic({
       rpc: (fn, args) => adm.rpc(fn, args),
-      cleDe: async (uid, p) => {
-        const { data } = await adm.from('ai_keys').select('key_enc').eq('user_id', uid).eq('provider', p).maybeSingle();
-        return data?.key_enc ? await ouvrir(k, uid, p, data.key_enc) : null;
-      },
+      cleDe: (uid, p, src) => cleQuiSert(adm, k, uid, p, src),
       demander,
     }, Date.now() + 110_000).catch(() => { console.error('veille : le passage a échoué'); return { faits: ['erreur'] }; });
     const bord = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
@@ -146,32 +154,39 @@ Deno.serve(async (req: Request) => {
   // DEUX clients : celui de L'APPELANT (son jeton — PostgREST dit qui il est) et celui de la clé de service.
   const moi = createClient(url, anon, { ...OPTS, global: { headers: { Authorization: auth } } });
   const admin = createClient(url, svc, OPTS);
-  const cleDe = async (uid: string, p: string): Promise<string | null> => {
-    const { data } = await admin.from('ai_keys').select('key_enc').eq('user_id', uid).eq('provider', p).maybeSingle();
-    return data?.key_enc ? await ouvrir(k, uid, p, data.key_enc) : null;
-  };
+  const cleDe = (uid: string, p: string, src = 'perso') => cleQuiSert(admin, k, uid, p, src);
+  // A898 : `scope: 'etab'` — la clé de L'ÉTABLISSEMENT. Les mêmes gestes (vérifier, ranger, relire les modèles), pour
+  // l'administrateur de l'application seul : `ia_etab_tick` le dit, avec SON jeton.
+  const etab = body.scope === 'etab';
+  if (body.scope !== undefined && body.scope !== 'etab') return json({ ok: false, err: 'bad_request' }, 400);
 
   if (a === 'key' || a === 'models') {
     if (!PROVIDERS.includes(provider)) return json({ ok: false, err: 'bad_request' }, 400);
     // A874 : `ia_tick` dit qui appelle ET compte la vérification — avant tout appel à un fournisseur.
-    const me = await moi.rpc('ia_tick');
+    const me = await moi.rpc(etab ? 'ia_etab_tick' : 'ia_tick');
     if (me.error) return json({ ok: false, err: 'refuse' }, 401);
     if (me.data?.ok !== true || !me.data.uid) return non(String(me.data?.err ?? 'refuse'));
     const uid = String(me.data.uid);
     if (a === 'models') {
-      const cle = await cleDe(uid, provider);
+      const cle = await cleDe(uid, provider, etab ? 'etab' : 'perso');
       if (!cle) return non('cle');
       const m = await modeles(provider, cle, jusqua(req, 20_000));
       return m.ok ? json({ ok: true, models: m.models.filter((x) => MODEL.test(x)).slice(0, 80) }) : non(m.err);
     }
     const cle = String(body.key ?? '').trim();
     if (!KEY.test(cle)) return json({ ok: false, err: 'bad_request' }, 400);
+    if (!etab) {   // A898 : l'établissement peut ne pas permettre la clé personnelle, ou ne pas admettre ce fournisseur — refusé avant de la faire vérifier
+      const r = await moi.rpc('ia_me'), E = (r.data?.etab ?? null) as { perso?: boolean; four?: unknown } | null;
+      if (E && (E.perso === false || (Array.isArray(E.four) && !E.four.includes(provider)))) return non('regle');
+    }
     const m = await modeles(provider, cle, jusqua(req, 20_000));   // le fournisseur dit si la clé vaut — avant de rien ranger
     if (!m.ok) return non(m.err);
     const liste = m.models.filter((x) => MODEL.test(x)).slice(0, 80);
     const model = liste.includes(DEFAUT[provider]) ? DEFAUT[provider] : null;
-    const put = await admin.rpc('ia_key_put_srv', { p_uid: uid, p_provider: provider,
-      p_enc: await sceller(k, uid, provider, cle), p_hint: cle.slice(-4), p_model: model });
+    const put = etab
+      ? await admin.rpc('ia_etab_put_srv', { p_provider: provider, p_enc: await sceller(k, 'etab', provider, cle), p_hint: cle.slice(-4), p_model: model })
+      : await admin.rpc('ia_key_put_srv', { p_uid: uid, p_provider: provider,
+        p_enc: await sceller(k, uid, provider, cle), p_hint: cle.slice(-4), p_model: model });
     if (put.error) { console.error('ia : écriture de la clé refusée'); return json({ ok: false, err: 'serveur' }, 500); }
     return json({ ok: true, hint: cle.slice(-4), model, models: liste });
   }
@@ -200,18 +215,22 @@ Deno.serve(async (req: Request) => {
     if (tk.data?.ok !== true) return non(String(tk.data?.err ?? 'refuse'), { ...(Number.isFinite(tk.data?.a) ? { a: tk.data.a } : {}), ...(Number.isFinite(tk.data?.max) ? { max: tk.data.max } : {}), ...(Number.isFinite(tk.data?.n) ? { n: tk.data.n } : {}) });   // A894 : le compte des lectures d'office, quand c'est lui qui refuse
     const uid = String(tk.data.uid), p = String(tk.data.provider), model = String(tk.data.model);
     const compte = { n: tk.data.n, max: tk.data.max, ...(Number.isFinite(tk.data.a) ? { a: tk.data.a } : {}) };   // l'envoi est PRIS : tout refus qui suit le dit, l'app tient son compte
-    const cle = PROVIDERS.includes(p) && MODEL.test(model) ? await cleDe(uid, p) : null;
+    // A898 : la clé qui sert est celle que la base a désignée (`src`) — celle du compte, ou celle de l'établissement.
+    const src = tk.data.src === 'etab' ? 'etab' : 'perso';
+    const cle = PROVIDERS.includes(p) && MODEL.test(model) ? await cleDe(uid, p, src) : null;
     if (!cle) return non('cle', compte);
+    // LA CONSIGNE DE L'ÉTABLISSEMENT est ajoutée ICI, par le serveur : l'appareil ne peut pas l'omettre.
+    const cons = consigne(tk.data.cons, task);
     let abs = '';
     if (task === 'lire') { abs = await resume(pmid); if (!abs) return non('resume', compte); }
-    const r = await demander(p, cle, model, abs ? prompt + '\n\n=== RÉSUMÉ DE LA PARUTION (PubMed) ===\n' + abs : prompt, jusqua(req, 120_000));
+    const r = await demander(p, cle, model, prompt + cons + (abs ? '\n\n=== RÉSUMÉ DE LA PARUTION (PubMed) ===\n' + abs : ''), jusqua(req, 120_000));
     if (!r.ok) return non(r.err, compte);
     // A896 : les tokens de cette réponse, tels que le fournisseur les rend — additionnés au jour du compte. Un échec ici
     // ne prive pas de la réponse (le compte des tokens est une information, pas une barrière).
     const tin = Number.isFinite(r.tin) ? Math.max(0, Math.floor(r.tin as number)) : 0, tout = Number.isFinite(r.tout) ? Math.max(0, Math.floor(r.tout as number)) : 0;
-    if (tin || tout) { try { await admin.rpc('ia_tok_srv', { p_uid: uid, p_in: tin, p_out: tout }); } catch { /* compte non tenu */ } }
+    if (tin || tout) { try { await admin.rpc('ia_tok_srv', { p_uid: uid, p_in: tin, p_out: tout, ...(src === 'etab' ? { p_etab: true } : {}) }); } catch { /* compte non tenu */ } }
     if (r.text.length > MAX_REP) return non('coupe', compte);
-    return json({ ok: true, text: r.text, provider: p, model, ...compte, ...(tin || tout ? { tin, tout } : {}), ...(abs ? { abs } : {}) });
+    return json({ ok: true, text: r.text, provider: p, model, src, ...compte, ...(tin || tout ? { tin, tout } : {}), ...(abs ? { abs } : {}) });
   }
   return json({ ok: false, err: 'bad_request' }, 400);
 });

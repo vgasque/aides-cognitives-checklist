@@ -37,6 +37,32 @@ r = await call(ask({ task: 'lire', pmid: '401', auto: 5, cap: 30 })); t('schéma
 globalThis.__claude = { stop_reason: 'end_turn', content: [{ type: 'text', text: 'ok' }] };
 globalThis.__db = (qui, nom) => nom === 'ia_take' ? { data: { ok: true, uid: 'u1', provider: 'claude', model: 'claude-sonnet-5-5', n: 1, max: 30 } } : { data: null };
 r = await call(ask({ cap: 30 })); t('sans `usage` : la réponse arrive, rien n’est écrit ni rendu en tokens', r.j.ok && !('tin' in r.j) && r.rpc.length === 1, r);
+// 6. A898 — l'IA de l'établissement : la clé qui sert, la consigne ajoutée par le serveur, la part comptée à part.
+globalThis.__encEtab = await outils.sceller(k, 'etab', 'mistral', 'cle-de-l-etablissement-0000');
+let vuAutre = null; globalThis.fetch = async (u, o) => { vuAutre = { u: String(u), auth: o && o.headers && (o.headers.Authorization || o.headers.authorization), body: o && o.body ? JSON.parse(o.body) : null };
+  return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' }, finish_reason: 'stop' }], usage: { prompt_tokens: 300, completion_tokens: 20 } }), { status: 200, headers: { 'content-type': 'application/json' } }); };
+globalThis.__tables = []; globalThis.__db = (qui, nom) => nom === 'ia_take' ? { data: { ok: true, uid: 'u1', provider: 'mistral', model: 'mistral-large', n: 1, max: 30, src: 'etab', cons: { relire: '  Citez toujours la source.  ', lire: 'x' } } } : { data: null };
+r = await call(ask({ provider: 'mistral', model: 'mistral-large', cap: 30 }));
+t('établissement : la clé qui sert est celle de l’établissement (sa table, sa liaison), envoyée au bon fournisseur', r.j.ok && r.j.src === 'etab' && globalThis.__tables.join() === 'ai_org_key' && /mistral\.ai/.test(vuAutre.u) && vuAutre.auth === 'Bearer cle-de-l-etablissement-0000', { j: r.j, t: globalThis.__tables, vuAutre });
+t('établissement : sa consigne pour CET usage est ajoutée par le serveur à la fin de la demande ; celle d’un autre usage ne l’est pas', JSON.stringify(vuAutre.body).includes('Bonjour\\n\\n=== CONSIGNE DE L’ÉTABLISSEMENT ===\\nCitez toujours la source.') && !/CONSIGNE[^"]*\\nx/.test(JSON.stringify(vuAutre.body)), vuAutre.body);
+t('établissement : les tokens sont comptés avec la part de l’établissement', r.rpc[1] && r.rpc[1].nom === 'ia_tok_srv' && r.rpc[1].args.p_etab === true && r.rpc[1].args.p_in === 300, r.rpc);
+globalThis.__encEtab = await outils.sceller(k, 'u1', 'mistral', 'cle-recopiee-d-un-compte-0000');
+r = await call(ask({ provider: 'mistral', model: 'mistral-large' })); t('une clé de compte recopiée dans la table de l’établissement ne s’ouvre pas (« cle »), rien ne part', r.j.err === 'cle', r.j);
+// la clé de l'établissement se range par l'administrateur seul ; une clé personnelle respecte les règles
+globalThis.fetch = async () => new Response(JSON.stringify({ data: [{ id: 'mistral-large' }, { id: 'mistral-small' }] }), { status: 200, headers: { 'content-type': 'application/json' } });
+globalThis.__db = (qui, nom) => nom === 'ia_etab_tick' ? { data: { ok: false, err: 'refuse' } } : { data: null };
+r = await call({ a: 'key', scope: 'etab', provider: 'mistral', key: 'une-cle-mistral-de-test-0000' });
+t('clé d’établissement : un compte qui n’est pas administrateur est refusé avant tout fournisseur, rien n’est rangé', r.s === 403 && r.j.err === 'refuse' && r.rpc.length === 1 && r.rpc[0].nom === 'ia_etab_tick' && r.rpc[0].qui === 'moi', r);
+globalThis.__db = (qui, nom) => nom === 'ia_etab_tick' ? { data: { ok: true, uid: 'adm' } } : { data: null };
+r = await call({ a: 'key', scope: 'etab', provider: 'mistral', key: 'une-cle-mistral-de-test-0000' });
+{ const put = r.rpc.find(x => x.nom === 'ia_etab_put_srv'), ouverte = put ? await outils.ouvrir(k, 'etab', 'mistral', put.args.p_enc) : null, autre = put ? await outils.ouvrir(k, 'adm', 'mistral', put.args.p_enc) : 'x';
+  t('clé d’établissement : vérifiée chez le fournisseur, chiffrée liée à « etab » (pas au compte de l’administrateur), rangée par la clé de service ; la réponse n’en rend que 4 caractères', r.j.ok && r.j.hint === '0000' && !!put && put.qui === 'admin' && ouverte === 'une-cle-mistral-de-test-0000' && autre === null && !JSON.stringify(r.j).includes('une-cle') && !('p_uid' in put.args), { j: r.j, put: put && Object.keys(put.args) }); }
+r = await call({ a: 'key', scope: 'autre', provider: 'mistral', key: 'une-cle-mistral-de-test-0000' }); t('une portée inconnue est refusée', r.s === 400, r);
+globalThis.__db = (qui, nom) => nom === 'ia_tick' ? { data: { ok: true, uid: 'u1' } } : nom === 'ia_me' ? { data: { etab: { perso: false, four: ['mistral'] } } } : { data: null };
+r = await call({ a: 'key', provider: 'mistral', key: 'une-cle-mistral-de-test-0000' }); t('clé personnelle : refusée (« regle ») quand l’établissement ne la permet pas — avant de la faire vérifier, rien n’est rangé', r.j.err === 'regle' && r.s === 403 && !r.rpc.some(x => /put/.test(x.nom)), r);
+globalThis.__db = (qui, nom) => nom === 'ia_tick' ? { data: { ok: true, uid: 'u1' } } : nom === 'ia_me' ? { data: { etab: { perso: true, four: ['mistral'] } } } : { data: null };
+r = await call({ a: 'key', provider: 'openai', key: 'une-cle-openai-de-test-00000' }); t('clé personnelle : refusée pour un fournisseur que l’établissement n’admet pas', r.j.err === 'regle' && !r.rpc.some(x => /put/.test(x.nom)), r);
+r = await call({ a: 'key', provider: 'mistral', key: 'une-cle-mistral-de-test-0000' }); t('clé personnelle : acceptée pour un fournisseur admis', r.j.ok === true && r.rpc.some(x => x.nom === 'ia_key_put_srv'), r);
 // 5. Les autres fournisseurs : les champs d'usage de chacun.
 const autres = await import(R + 'autres.ts'), sig = AbortSignal.timeout(5000);
 globalThis.fetch = async () => new Response(JSON.stringify({ choices: [{ message: { content: 'salut' }, finish_reason: 'stop' }], usage: { prompt_tokens: 900, completion_tokens: 40 } }), { status: 200, headers: { 'content-type': 'application/json' } });

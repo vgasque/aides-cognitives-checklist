@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A897** à la v5.190.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A898** à la v5.191.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -519,6 +519,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A895 | `lot-v5-188.md` | « Cas de la semaine » dans « Apprendre » : un cas fictif par lieu, sur trois éléments différents tirés sans répétition (`apprCasSemaine`, calcul commun à l'équipe) ; un toucher lance, rien n'est écrit d'avance ; « ✓ fait cette semaine » sur l'appareil ; formes écartées — étend A855, A891 |
 | A896 | `lot-v5-189.md` | « Veille et IA » en entonnoir : un interrupteur « Utiliser l'IA », trois niveaux d'usage (Limité 15 · Normal 30 · Soutenu 60 demandes par jour) calculés d'après les réglages (`iaNiveau`), « Personnalisé » seulement quand un réglage détaillé s'en écarte ; pages « Réglages détaillés » et « Consommation » (demandes, sept jours, tokens du fournisseur, aucun prix) ; plafond du jour `ia.cap` tenu par le serveur (`ia_take(…, p_cap)`) et par l'app ; formes écartées — amende A859, A865, A871 |
 | A897 | `lot-v5-190.md` | La veille app fermée : `ia.bg` (0 à 3, part du niveau), section « App fermée » des réglages détaillés ; l'app dépose une demande préparée (`vjobPlan` : ses requêtes, et pour lire sa demande à l'IA), le serveur l'exécute (`veille.ts`, `veille_jobs`), l'app contrôle le résultat à l'ouverture (`vjobMerge`) ; lectures comptées comme lectures d'office (`ia_take_srv`) ; arrêt après 60 jours sans appareil ; rien sans la tâche installée (`veille-cron.sql`, `vjobDispo`) ; formes écartées |
+| A898 | `lot-v5-191.md` | L'IA de l'établissement (C′) : `ai_org_key` (une clé, liée à « etab »), `ia_rules` (niveau le plus haut, demandes par jour, clé personnelle, fournisseurs admis, consigne par usage), `ia_sert` (ce qui sert : la clé du compte si permise, sinon celle de l'établissement) ; limites tenues par `ia_take_core` pour toute clé ; consigne ajoutée par le serveur ; consommation en totaux (`ia_etab_usage`) ; membre : « Fournie par votre établissement », niveau réservé grisé (`iaNivOuvert`, `iaEtabBorne`) ; Administration › Règles ; fenêtre de l'IA après Administration ; déroulant flottant et défilement sans déplacement ; formes écartées |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |

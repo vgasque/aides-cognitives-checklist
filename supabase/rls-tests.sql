@@ -68,6 +68,9 @@ declare
   gil   uuid := 'a8970000-0000-0000-0000-000000000001';
   hal   uuid := 'a8970000-0000-0000-0000-000000000002';
   v_s27 uuid := 'a8970000-0000-0000-0000-0000000000a1';
+  ivo   uuid := 'a8980000-0000-0000-0000-000000000001';
+  jan   uuid := 'a8980000-0000-0000-0000-000000000002';
+  v_s28 uuid := 'a8980000-0000-0000-0000-0000000000a1';
   v_ok  boolean;
   -- §25 (A875), comptes et session dédiés
   cyd   uuid := 'a8750000-0000-0000-0000-000000000001';
@@ -3200,6 +3203,191 @@ begin
   reset role;
   delete from auth.users where id = gil;
   if exists (select 1 from public.veille_jobs where user_id = gil) then raise exception 'ÉCHEC 27.9 : la tâche survit au compte'; end if;
+
+  ------------------------------------------------------------------ 28. L'IA de l'établissement (A898)
+  reset role;
+  insert into auth.users (id, email, email_confirmed_at) values (ivo,'ivo@test.local',now()),(jan,'jan@test.local',now());
+  insert into public.user_status(user_id,email,status) values (ivo,'ivo@test.local','approved'),(jan,'jan@test.local','approved')
+    on conflict (user_id) do update set status='approved';
+  insert into public.app_admins(user_id) values (ivo) on conflict do nothing;
+  insert into auth.sessions(id, user_id) values (v_s28, ivo);
+  update public.app_settings set ia_rules = '{}'::jsonb;
+  delete from public.ai_org_key;
+  -- 28.0 Ce que la fonction appelle par la clé de service lui est accordé ; rien de tout cela n'est appelable par un compte.
+  if not has_function_privilege('service_role', 'public.ia_tok_srv(uuid,int,int,boolean)', 'execute')
+     or not has_function_privilege('service_role', 'public.ia_take_srv(uuid,text,text,int,int)', 'execute')
+     or not has_function_privilege('service_role', 'public.veille_due_srv(int)', 'execute')
+     or not has_function_privilege('service_role', 'public.veille_save_srv(uuid,int,jsonb,jsonb,jsonb,timestamptz)', 'execute')
+     or not has_function_privilege('service_role', 'public.ia_etab_put_srv(text,text,text,text)', 'execute')
+     or not has_function_privilege('service_role', 'public.ia_key_put_srv(uuid,text,text,text,text)', 'execute') then
+    raise exception 'ÉCHEC 28.0 : une fonction de la clé de service ne lui est pas accordée'; end if;
+  if has_function_privilege('authenticated', 'public.ia_etab_put_srv(text,text,text,text)', 'execute')
+     or has_function_privilege('authenticated', 'public.ia_rules()', 'execute') or has_function_privilege('authenticated', 'public.ia_sert(uuid)', 'execute')
+     or has_function_privilege('anon', 'public.set_ia_rules(jsonb)', 'execute') then
+    raise exception 'ÉCHEC 28.0 : une fonction interne de l''IA de l''établissement est appelable par un compte'; end if;
+  -- 28.1 Sans règle écrite : tout est ouvert, comme avant. Un compte sans clé n'a rien qui serve.
+  perform set_config('request.jwt.claims', json_build_object('sub',jan,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.ia_me();
+  if v_j->'etab'->>'niv' <> 'sou' or (v_j->'etab'->>'cap')::int <> 60 or (v_j->'etab'->>'perso')::boolean is not true
+     or jsonb_array_length(v_j->'etab'->'four') <> 4 or v_j->'etab'->'key' <> 'null'::jsonb or v_j->'sert' <> 'null'::jsonb then
+    raise exception 'ÉCHEC 28.1 : les règles par défaut ne sont pas « tout ouvert » (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5');
+  if v_j->>'err' is distinct from 'cle' then raise exception 'ÉCHEC 28.1 : un envoi sans aucune clé (%)', v_j; end if;
+  -- 28.2 Un membre n'écrit ni les règles, ni la clé, ni le modèle ; il ne lit pas la consommation ; il ne touche pas la table.
+  begin perform public.set_ia_rules('{"niv":"lim"}'::jsonb);
+    raise exception 'ÉCHEC 28.2 : un membre écrit les règles de l''établissement';
+  exception when others then if sqlerrm not like '%not allowed%' then raise; end if; end;
+  v_j := public.ia_etab_tick();
+  if v_j->>'err' is distinct from 'refuse' then raise exception 'ÉCHEC 28.2 : un membre fait vérifier une clé d''établissement (%)', v_j; end if;
+  begin perform public.ia_etab_use('m');
+    raise exception 'ÉCHEC 28.2 : un membre choisit le modèle de l''établissement';
+  exception when others then if sqlerrm not like '%not allowed%' then raise; end if; end;
+  begin perform public.ia_etab_forget();
+    raise exception 'ÉCHEC 28.2 : un membre retire la clé de l''établissement';
+  exception when others then if sqlerrm not like '%not allowed%' then raise; end if; end;
+  if public.ia_etab_usage() is not null then raise exception 'ÉCHEC 28.2 : un membre lit la consommation de l''établissement'; end if;
+  begin perform 1 from public.ai_org_key limit 1;
+    raise exception 'ÉCHEC 28.2 : un membre lit ai_org_key';
+  exception when insufficient_privilege then null; end;
+  begin perform public.ia_etab_put_srv('claude', repeat('x',60), 'abcd', null);
+    raise exception 'ÉCHEC 28.2 : un compte appelle ia_etab_put_srv';
+  exception when insufficient_privilege then null; end;
+  reset role;
+  -- 28.3 La clé de l'établissement sert un compte qui n'en a pas ; l'administrateur en voit 4 caractères, un membre aucun.
+  perform public.ia_etab_put_srv('mistral', repeat('x',60), 'wxyz9', 'mistral-large');
+  if (select hint from public.ai_org_key) <> 'wxyz' then raise exception 'ÉCHEC 28.3 : les caractères gardés de la clé ne sont pas bornés à 4'; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub',jan,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.ia_me();
+  if v_j->'sert'->>'src' <> 'etab' or v_j->'sert'->>'provider' <> 'mistral' or v_j->'etab'->'key'->>'model' <> 'mistral-large' or v_j->'etab'->'key' ? 'hint' or v_j::text like '%xxxxxxxx%' then
+    raise exception 'ÉCHEC 28.3 : un membre ne voit pas ce qui sert, ou voit trop de la clé (%)', v_j; end if;
+  v_j := public.ia_take('mistral','mistral-large');
+  if (v_j->>'ok')::boolean is not true or v_j->>'src' <> 'etab' or (v_j->>'n')::int <> 1 then raise exception 'ÉCHEC 28.3 : la clé de l''établissement ne sert pas (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5');
+  if v_j->>'err' is distinct from 'change' then raise exception 'ÉCHEC 28.3 : un envoi vers un autre fournisseur que celui qui sert (%)', v_j; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub',ivo,'role','authenticated')::text, true);
+  v_j := public.ia_me();
+  if v_j->'etab'->'key'->>'hint' <> 'wxyz' then raise exception 'ÉCHEC 28.3 : l''administrateur ne voit pas les 4 caractères (%)', v_j; end if;
+  reset role;
+  if (select en from public.ai_usage where user_id = jan) <> 1 then raise exception 'ÉCHEC 28.3 : la demande servie par l''établissement n''est pas comptée à part'; end if;
+  -- 28.4 Les règles : jeux fermés ; elles bornent TOUT compte, que la clé soit la sienne ou celle de l'établissement.
+  perform set_config('request.jwt.claims', json_build_object('sub',ivo,'role','authenticated')::text, true);
+  set local role authenticated;
+  begin perform public.set_ia_rules('{"niv":"max"}'::jsonb); raise exception 'ÉCHEC 28.4 : un niveau inconnu est accepté';
+  exception when others then if sqlerrm not like '%invalid rules%' then raise; end if; end;
+  begin perform public.set_ia_rules('{"cap":45}'::jsonb); raise exception 'ÉCHEC 28.4 : un plafond hors du jeu fermé est accepté';
+  exception when others then if sqlerrm not like '%invalid rules%' then raise; end if; end;
+  begin perform public.set_ia_rules('{"four":["claude","claude"]}'::jsonb); raise exception 'ÉCHEC 28.4 : un fournisseur en double est accepté';
+  exception when others then if sqlerrm not like '%invalid rules%' then raise; end if; end;
+  begin perform public.set_ia_rules('{"four":["autre"]}'::jsonb); raise exception 'ÉCHEC 28.4 : un fournisseur inconnu est accepté';
+  exception when others then if sqlerrm not like '%invalid rules%' then raise; end if; end;
+  begin perform public.set_ia_rules(jsonb_build_object('cons', jsonb_build_object('lire', repeat('x', 2001)))); raise exception 'ÉCHEC 28.4 : une consigne démesurée est acceptée';
+  exception when others then if sqlerrm not like '%invalid rules%' then raise; end if; end;
+  begin perform public.set_ia_rules('{"cons":{"autre":"x"}}'::jsonb); raise exception 'ÉCHEC 28.4 : une consigne pour un usage inconnu est acceptée';
+  exception when others then if sqlerrm not like '%invalid rules%' then raise; end if; end;
+  begin perform public.set_ia_rules('{"pirate":1}'::jsonb); raise exception 'ÉCHEC 28.4 : une règle inconnue est acceptée';
+  exception when others then if sqlerrm not like '%invalid rules%' then raise; end if; end;
+  perform public.set_ia_rules('{"niv":"nor","cap":15,"cons":{"lire":"  Citez la source.  "}}'::jsonb);
+  perform public.set_ia_rules('{"cons":{"cas":"Pas de pédiatrie."}}'::jsonb);
+  v_j := public.ia_me();
+  if v_j->'etab'->>'niv' <> 'nor' or (v_j->'etab'->>'cap')::int <> 15 or v_j->'etab'->'cons'->>'lire' <> 'Citez la source.' or v_j->'etab'->'cons'->>'cas' <> 'Pas de pédiatrie.' then
+    raise exception 'ÉCHEC 28.4 : les règles ne sont pas gardées (une consigne ajoutée efface l''autre ?) (%)', v_j; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub',jan,'role','authenticated')::text, true);
+  v_j := public.ia_take('mistral','mistral-large', 10, 60);
+  if v_j->>'err' is distinct from 'niveau' then raise exception 'ÉCHEC 28.4 : une lecture d''office au-delà du niveau ouvert (%)', v_j; end if;
+  v_j := public.ia_take('mistral','mistral-large', 5, 60);
+  if (v_j->>'ok')::boolean is not true or (v_j->>'max')::int <> 15 or v_j->'cons'->>'lire' <> 'Citez la source.' then raise exception 'ÉCHEC 28.4 : le plafond de l''établissement ne borne pas, ou la consigne ne suit pas (%)', v_j; end if;
+  reset role;
+  update public.ai_usage set n = 15 where user_id = jan;
+  perform set_config('request.jwt.claims', json_build_object('sub',jan,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.ia_take('mistral','mistral-large', null, 60);
+  if v_j->>'err' is distinct from 'plafond' or (v_j->>'max')::int <> 15 then raise exception 'ÉCHEC 28.4 : un compte dépasse le plafond de l''établissement en demandant plus (%)', v_j; end if;
+  reset role;
+  update public.app_settings set ia_rules = ia_rules || '{"niv":"lim","cap":60}'::jsonb;
+  update public.ai_usage set n = 0, a = 0 where user_id = jan;
+  perform set_config('request.jwt.claims', json_build_object('sub',jan,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.ia_take('mistral','mistral-large', 3, 60);
+  if v_j->>'err' is distinct from 'niveau' then raise exception 'ÉCHEC 28.4 : au niveau « Limité », une lecture d''office part (%)', v_j; end if;
+  v_j := public.ia_take('mistral','mistral-large', null, 60);
+  if (v_j->>'ok')::boolean is not true or (v_j->>'max')::int <> 15 then raise exception 'ÉCHEC 28.4 : au niveau « Limité », le plafond n''est pas 15 (%)', v_j; end if;
+  reset role;
+  update public.app_settings set ia_rules = ia_rules || '{"niv":"sou"}'::jsonb;
+  -- 28.5 Sa propre clé : elle sert si l'établissement la permet ET admet son fournisseur ; sinon c'est celle de l'établissement.
+  perform public.ia_key_put_srv(jan, 'claude', repeat('y',60), 'abcd', 'claude-opus-5-5');
+  v_cnt := (select en from public.ai_usage where user_id = jan);
+  perform set_config('request.jwt.claims', json_build_object('sub',jan,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.ia_me();
+  if v_j->'sert'->>'src' <> 'perso' or v_j->'sert'->>'provider' <> 'claude' then raise exception 'ÉCHEC 28.5 : la clé personnelle permise ne sert pas (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5');
+  if (v_j->>'ok')::boolean is not true or v_j->>'src' <> 'perso' then raise exception 'ÉCHEC 28.5 : ia_take avec la clé personnelle (%)', v_j; end if;
+  reset role;
+  if (select en from public.ai_usage where user_id = jan) <> v_cnt then raise exception 'ÉCHEC 28.5 : une demande servie par la clé personnelle est comptée à l''établissement'; end if;
+  update public.app_settings set ia_rules = ia_rules || '{"four":["mistral"]}'::jsonb;
+  perform set_config('request.jwt.claims', json_build_object('sub',jan,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.ia_me();
+  if v_j->'sert'->>'src' <> 'etab' then raise exception 'ÉCHEC 28.5 : un fournisseur non admis sert encore (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5');
+  if v_j->>'err' is distinct from 'change' then raise exception 'ÉCHEC 28.5 : un envoi par un fournisseur non admis (%)', v_j; end if;
+  begin perform public.ia_use('claude', null); raise exception 'ÉCHEC 28.5 : choisir un fournisseur non admis est accepté';
+  exception when others then if sqlerrm not like '%not allowed by rules%' then raise; end if; end;
+  reset role;
+  update public.app_settings set ia_rules = ia_rules || '{"four":["claude","mistral"],"perso":false}'::jsonb;
+  perform set_config('request.jwt.claims', json_build_object('sub',jan,'role','authenticated')::text, true);
+  set local role authenticated;
+  if public.ia_me()->'sert'->>'src' <> 'etab' then raise exception 'ÉCHEC 28.5 : la clé personnelle sert alors que l''établissement ne la permet pas'; end if;
+  reset role;
+  -- 28.6 Les tokens : la part de l'établissement est comptée à part ; la consommation est rendue en TOTAUX, sans nom ni identifiant.
+  perform public.ia_tok_srv(jan, 1000, 100, true);
+  perform public.ia_tok_srv(jan, 500, 50, false);
+  if (select eti from public.ai_usage where user_id = jan) <> 1000 or (select ti from public.ai_usage where user_id = jan) <> 1500 or (select etw from public.ai_usage where user_id = jan) <> 100 then
+    raise exception 'ÉCHEC 28.6 : la part de l''établissement dans les tokens'; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub',ivo,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.ia_etab_usage();
+  if jsonb_typeof(v_j) <> 'array' or v_j::text like '%' || jan::text || '%' or v_j::text like '%test.local%'
+     or not exists (select 1 from jsonb_array_elements(v_j) e where (e->>'n')::int >= 1 and (e->>'ti')::bigint >= 1000 and (e->>'c')::int >= 1)
+     or exists (select 1 from jsonb_array_elements(v_j) e, jsonb_object_keys(e) k where k not in ('d','n','ti','tw','c')) then
+    raise exception 'ÉCHEC 28.6 : la consommation de l''établissement (%)', v_j; end if;
+  -- 28.7 L'administrateur choisit le modèle et retire la clé ; un poste partagé d'administrateur ne fait rien de tout cela.
+  v_j := public.ia_etab_use('mistral-small');
+  if v_j->'etab'->'key'->>'model' <> 'mistral-small' then raise exception 'ÉCHEC 28.7 : ia_etab_use (%)', v_j; end if;
+  begin perform public.ia_etab_use('un modèle; drop'); raise exception 'ÉCHEC 28.7 : un modèle hors forme est accepté';
+  exception when others then if sqlerrm not like '%invalid model%' then raise; end if; end;
+  v_j := public.ia_etab_tick();
+  if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 28.7 : l''administrateur ne peut pas faire vérifier une clé (%)', v_j; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub',ivo,'role','authenticated','session_id',v_s28)::text, true);
+  v_j := public.link_self(encode(extensions.digest('cle-28-0123456789abcdef', 'sha256'), 'hex'), 'Chrome · Windows', now() + interval '5 hours');
+  if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 28.7 : la session ne se déclare pas poste (%)', v_j; end if;
+  begin perform public.set_ia_rules('{"niv":"lim"}'::jsonb); raise exception 'ÉCHEC 28.7 : un poste écrit les règles';
+  exception when others then if sqlerrm not like '%not allowed%' then raise; end if; end;
+  begin perform public.ia_etab_forget(); raise exception 'ÉCHEC 28.7 : un poste retire la clé de l''établissement';
+  exception when others then if sqlerrm not like '%not allowed%' then raise; end if; end;
+  if (public.ia_etab_tick())->>'err' is distinct from 'refuse' then raise exception 'ÉCHEC 28.7 : un poste fait vérifier une clé d''établissement'; end if;
+  if public.ia_etab_usage() is not null then raise exception 'ÉCHEC 28.7 : un poste lit la consommation'; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub',ivo,'role','authenticated')::text, true);
+  v_j := public.ia_etab_forget();
+  if v_j->'etab'->'key' <> 'null'::jsonb then raise exception 'ÉCHEC 28.7 : la clé de l''établissement n''est pas retirée (%)', v_j; end if;
+  reset role;
+  -- 28.8 La veille app fermée : lire exige une clé qui sert — la sienne, ou celle de l'établissement.
+  delete from public.ai_keys where user_id = jan;
+  perform set_config('request.jwt.claims', json_build_object('sub',jan,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.veille_job_put(2, '{"els":[{"id":"a1","s":"2024/03/01","q":"x","r":"y"}]}'::jsonb);
+  if v_j->>'err' is distinct from 'cle' then raise exception 'ÉCHEC 28.8 : lire app fermée sans aucune clé (%)', v_j; end if;
+  reset role;
+  perform public.ia_etab_put_srv('mistral', repeat('x',60), 'wxyz', 'mistral-large');
+  perform set_config('request.jwt.claims', json_build_object('sub',jan,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.veille_job_put(2, '{"els":[{"id":"a1","s":"2024/03/01","q":"x","r":"y"}]}'::jsonb);
+  if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 28.8 : lire app fermée avec la clé de l''établissement est refusé (%)', v_j; end if;
+  reset role;
+  v_j := public.ia_take_srv(jan, 'mistral', 'mistral-large', 5, 30);
+  if (v_j->>'ok')::boolean is not true or v_j->>'src' <> 'etab' then raise exception 'ÉCHEC 28.8 : la tâche ne lit pas avec la clé de l''établissement (%)', v_j; end if;
 
   ------------------------------------------------------------------ FIN
   reset role;

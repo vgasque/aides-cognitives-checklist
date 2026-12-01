@@ -206,6 +206,10 @@ Durée : ~30 min. Aucune compétence serveur avancée requise.
    nouveau schéma s'entendent, et l'inverse aussi) : schéma d'abord, fonction ensuite. La fonction ne
    peut pas limiter le NOMBRE d'appels qu'elle reçoit — une limite par adresse se règle, si besoin, à
    la passerelle du projet Supabase.
+5sexies. (v5.191) Pour l'IA de l'établissement : **rejouer `supabase/schema.sql` d'abord, redéployer la fonction `ia`
+   ensuite.** Puis, dans l'app, Administration › Règles › IA de l'établissement. Le rejeu accorde aussi nommément au
+   rôle de service les fonctions que la fonction `ia` appelle (celles des versions 5.189 et 5.190 ne l'étaient que
+   par les réglages par défaut du projet).
 5quinquies. (v5.190 — facultatif) Pour la veille app fermée : rejouer `supabase/schema.sql`, redéployer la fonction
    `ia`, puis jouer **une fois, à la main**, [`supabase/veille-cron.sql`](../supabase/veille-cron.sql) en suivant les
    trois étapes écrites en tête du fichier (activer `pg_cron` et `pg_net`, poser `VEILLE_SECRET` sur la fonction,
@@ -1067,6 +1071,31 @@ ni un appareil temporaire. **Durée** : trois ans au plus par ligne ; la suppres
 **Ce que cela ne permet pas** : savoir qui lit, combien ont lu, ou comparer des personnes — l'application ne le
 calcule pas et ne pourrait pas le reconstituer de cette table. La mise en avant d'une parution et les lectures
 d'éléments personnels restent celles du § 3.8.
+
+### 3.11 IA de l'établissement (v5.191) — qui reçoit, ce qui est gardé
+
+Facultatif : rien de ce paragraphe n'existe tant que l'administrateur de l'application n'a pas branché de clé dans
+Administration › Règles › IA de l'établissement.
+
+**Ce qui change pour un compte.** Sans clé personnelle (ou si l'établissement ne la permet pas), ses demandes
+partent chez le fournisseur de l'établissement, **avec la clé et sur le compte de l'établissement chez ce
+fournisseur** : c'est l'établissement qui est alors client du fournisseur, et qui doit avoir vérifié ses conditions
+(lieu de traitement, durée de conservation, entraînement). L'écran le dit avant toute demande : « Fournie par votre
+établissement », le nom du fournisseur, et la fenêtre de chaque demande (« part chez … avec la clé de votre
+établissement »). Le contenu d'une demande est celui du § 3.7 ; il n'y a toujours aucune donnée de patient.
+
+| Ce qui part ou se garde | Où | Qui le voit |
+|---|---|---|
+| La clé de l'établissement, chiffrée (AES-GCM, secret hors de la base, liée à « etab » et au fournisseur) | le serveur (`ai_org_key`) | personne : aucun appareil ne la relit ; l'administrateur en voit 4 caractères |
+| Les règles : niveau le plus haut, demandes par jour, clé personnelle permise, fournisseurs admis | le serveur (`app_settings.ia_rules`) | tous les comptes (elles bornent leur écran) |
+| **La consigne de l'établissement** : un texte libre écrit par l'administrateur, 2 000 caractères par usage | le serveur, puis **le fournisseur d'IA**, à la fin de chaque demande de l'usage | tous les comptes, en lecture |
+| Par compte et par jour : le nombre de demandes servies par la clé de l'établissement, et leurs tokens | le serveur (`ai_usage`, 7 jours) | l'administrateur de l'application, **en totaux tous comptes confondus**, avec le nombre de comptes du jour — jamais un nom ni un identifiant |
+
+**Ce que l'écran ne montre pas, mais que la base contient.** Les nombres ci-dessus sont tenus par compte : seul
+l'écran n'en rend que la somme. Qui administre la base peut lire la table. Elle ne contient ni demande, ni réponse,
+ni usage, ni titre d'élément.
+
+**Durées.** La clé et les règles : jusqu'à ce que l'administrateur les retire. Les nombres : 7 jours.
 
 ### 3.10 Veille app fermée (v5.190) — ce que le serveur garde et ce qu'il envoie seul
 

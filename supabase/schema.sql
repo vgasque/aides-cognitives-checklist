@@ -3364,6 +3364,147 @@ alter table public.ai_usage add column if not exists a int not null default 0 ch
 -- fonction `ia` seule (`ia_tok_srv`, clé de service) : un appareil ne peut pas se donner un compte flatteur.
 alter table public.ai_usage add column if not exists ti bigint not null default 0 check (ti >= 0);
 alter table public.ai_usage add column if not exists tw bigint not null default 0 check (tw >= 0);
+-- A898 : `en`, `eti`, `etw` — la part du jour servie par LA CLÉ DE L'ÉTABLISSEMENT (demandes, tokens envoyés, reçus).
+-- C'est ce que l'administrateur relit, additionné sur tous les comptes, sans nom (`ia_etab_usage`).
+alter table public.ai_usage add column if not exists en  int    not null default 0 check (en  >= 0);
+alter table public.ai_usage add column if not exists eti bigint not null default 0 check (eti >= 0);
+alter table public.ai_usage add column if not exists etw bigint not null default 0 check (etw >= 0);
+
+-- ---------- L'IA DE L'ÉTABLISSEMENT (v5.191, A898) — situation « C′ » -------------------------
+-- L'administrateur de l'application branche UNE clé pour tous les comptes approuvés, et fixe quatre limites. Chacun
+-- peut préférer sa propre clé si l'établissement le permet.
+-- LA CLÉ : une seule ligne, chiffrée comme celle d'un compte (AES-GCM, secret hors de la base, liée à « etab » et au
+-- fournisseur). Aucun appareil ne la relit, pas même celui de l'administrateur : il n'en voit que les 4 derniers
+-- caractères. Ni politique ni grant : la fonction `ia` la lit par la clé de service.
+create table if not exists public.ai_org_key (
+  id         boolean primary key default true check (id),
+  provider   text not null check (provider in ('claude','mistral','gemini','openai')),
+  key_enc    text not null check (length(key_enc) between 20 and 2000),
+  hint       text not null default '' check (length(hint) <= 4),
+  model      text check (model is null or model ~ '^[A-Za-z0-9._:/-]{1,80}$'),
+  updated_at timestamptz not null default now()
+);
+alter table public.ai_org_key enable row level security;
+revoke all on public.ai_org_key from public, anon, authenticated;
+grant select on public.ai_org_key to service_role;
+-- LES RÈGLES : le niveau le plus haut qu'un compte peut choisir, ses demandes par jour, le droit de brancher sa
+-- propre clé, les fournisseurs admis pour elle, et la consigne de l'établissement (par usage, ajoutée par le serveur
+-- à chaque demande : un membre ne peut pas la retirer). Sans règle écrite : tout est ouvert, comme avant ce lot.
+alter table public.app_settings add column if not exists ia_rules jsonb not null default '{}'::jsonb;
+create or replace function public.ia_rules()
+returns jsonb language sql stable security definer set search_path = public, pg_temp as $$
+  select jsonb_build_object(
+    'niv',   case when r->>'niv' in ('lim','nor','sou') then r->>'niv' else 'sou' end,
+    'cap',   case when r->>'cap' in ('15','30','60') then (r->>'cap')::int else 60 end,
+    'perso', case when jsonb_typeof(r->'perso') = 'boolean' then (r->>'perso')::boolean else true end,
+    'four',  case when jsonb_typeof(r->'four') = 'array' then r->'four' else '["claude","mistral","gemini","openai"]'::jsonb end,
+    'cons',  case when jsonb_typeof(r->'cons') = 'object' then r->'cons' else '{}'::jsonb end)
+  from (select coalesce((select ia_rules from public.app_settings where id = true), '{}'::jsonb) as r) x;
+$$;
+revoke execute on function public.ia_rules() from public, anon, authenticated;
+
+-- ÉCRIRE LES RÈGLES — l'administrateur de l'application, jamais depuis un poste partagé. Jeux fermés ; une consigne
+-- est un texte borné (2 000 caractères par usage), sans caractère de contrôle.
+create or replace function public.set_ia_rules(p jsonb)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare v jsonb := '{}'::jsonb; k text; c text; vc jsonb := '{}'::jsonb;
+begin
+  if not public.is_app_admin() or public.link_is_poste() then raise exception 'not allowed'; end if;
+  if p is null or jsonb_typeof(p) <> 'object' or p = '{}'::jsonb then raise exception 'invalid rules'; end if;
+  for k in select jsonb_object_keys(p) loop
+    if k = 'niv' then
+      if jsonb_typeof(p->k) <> 'string' or p->>k not in ('lim','nor','sou') then raise exception 'invalid rules'; end if;
+      v := v || jsonb_build_object(k, p->>k);
+    elsif k = 'cap' then
+      if jsonb_typeof(p->k) <> 'number' or p->>k not in ('15','30','60') then raise exception 'invalid rules'; end if;
+      v := v || jsonb_build_object(k, (p->>k)::int);
+    elsif k = 'perso' then
+      if jsonb_typeof(p->k) <> 'boolean' then raise exception 'invalid rules'; end if;
+      v := v || jsonb_build_object(k, (p->>k)::boolean);
+    elsif k = 'four' then
+      if jsonb_typeof(p->k) <> 'array' or jsonb_array_length(p->k) > 4
+         or exists (select 1 from jsonb_array_elements(p->k) e where jsonb_typeof(e) <> 'string' or e #>> '{}' not in ('claude','mistral','gemini','openai'))
+         or (select count(distinct e #>> '{}') from jsonb_array_elements(p->k) e) <> jsonb_array_length(p->k) then raise exception 'invalid rules'; end if;
+      v := v || jsonb_build_object(k, p->k);
+    elsif k = 'cons' then
+      if jsonb_typeof(p->k) <> 'object' then raise exception 'invalid rules'; end if;
+      for c in select jsonb_object_keys(p->k) loop
+        if c not in ('relire','lire','cas','quiz') or jsonb_typeof(p->k->c) <> 'string' or length(p->k->>c) > 2000
+           or p->k->>c ~ '[\x01-\x08\x0b\x0c\x0e-\x1f]' then raise exception 'invalid rules'; end if;
+        vc := vc || jsonb_build_object(c, btrim(p->k->>c));
+      end loop;
+      v := v || jsonb_build_object(k, coalesce((select ia_rules->'cons' from public.app_settings where id = true), '{}'::jsonb) || vc);
+    else raise exception 'invalid rules';
+    end if;
+  end loop;
+  update public.app_settings set ia_rules = ia_rules || v where id = true;
+end; $$;
+grant execute on function public.set_ia_rules(jsonb) to authenticated;
+
+-- CE QUI SERT pour un compte : sa propre clé, si l'établissement la permet et admet son fournisseur ; sinon la clé de
+-- l'établissement ; sinon rien. Une seule écriture de cette règle, pour `ia_me` (ce que l'écran affiche) et pour
+-- `ia_take_core` (ce qui part) : l'écran ne peut pas promettre autre chose que ce qui part.
+create or replace function public.ia_sert(p_uid uuid)
+returns jsonb language plpgsql stable security definer set search_path = public, pg_temp as $$
+declare R jsonb := public.ia_rules(); k record;
+begin
+  select provider, model into k from public.ai_keys where user_id = p_uid and active limit 1;
+  if found and (R->>'perso')::boolean and (R->'four') ? k.provider then
+    return jsonb_build_object('src', 'perso', 'provider', k.provider, 'model', k.model); end if;
+  select provider, model into k from public.ai_org_key where id;
+  if found then return jsonb_build_object('src', 'etab', 'provider', k.provider, 'model', k.model); end if;
+  return null;
+end; $$;
+revoke execute on function public.ia_sert(uuid) from public, anon, authenticated;
+
+-- LA CLÉ DE L'ÉTABLISSEMENT — vérifier (compté comme toute vérification de clé), écrire (clé de service), choisir le
+-- modèle, retirer. Les trois gestes de l'administrateur seul, jamais depuis un poste partagé.
+create or replace function public.ia_etab_tick()
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if not public.is_app_admin() or public.link_is_poste() then return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
+  return public.ia_tick();
+end; $$;
+grant execute on function public.ia_etab_tick() to authenticated;
+create or replace function public.ia_etab_put_srv(p_provider text, p_enc text, p_hint text, p_model text)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  insert into public.ai_org_key as k (id, provider, key_enc, hint, model, updated_at)
+    values (true, p_provider, p_enc, left(coalesce(p_hint, ''), 4), p_model, now())
+    on conflict (id) do update set key_enc = excluded.key_enc, hint = excluded.hint, updated_at = now(),
+      model = case when k.provider = excluded.provider then coalesce(excluded.model, k.model) else excluded.model end,
+      provider = excluded.provider;
+end; $$;
+revoke execute on function public.ia_etab_put_srv(text, text, text, text) from public, anon, authenticated;
+create or replace function public.ia_etab_use(p_model text)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if not public.is_app_admin() or public.link_is_poste() then raise exception 'not allowed'; end if;
+  if p_model is null or p_model !~ '^[A-Za-z0-9._:/-]{1,80}$' then raise exception 'invalid model'; end if;
+  update public.ai_org_key set model = p_model, updated_at = now() where id;
+  if not found then raise exception 'no key'; end if;
+  return public.ia_me();
+end; $$;
+grant execute on function public.ia_etab_use(text) to authenticated;
+create or replace function public.ia_etab_forget()
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if not public.is_app_admin() or public.link_is_poste() then raise exception 'not allowed'; end if;
+  delete from public.ai_org_key where id;
+  return public.ia_me();
+end; $$;
+grant execute on function public.ia_etab_forget() to authenticated;
+
+-- LA CONSOMMATION DE L'ÉTABLISSEMENT, pour l'administrateur : sept jours de TOTAUX — demandes servies par la clé de
+-- l'établissement, tokens, et le nombre de comptes qui s'en sont servis ce jour-là. Aucun nom, aucun identifiant.
+create or replace function public.ia_etab_usage()
+returns jsonb language sql stable security definer set search_path = public, pg_temp as $$
+  select case when not public.admin_reads() then null else
+    coalesce((select jsonb_agg(jsonb_build_object('d', day, 'n', n, 'ti', ti, 'tw', tw, 'c', c) order by day)
+                from (select day, sum(en)::int as n, sum(eti)::bigint as ti, sum(etw)::bigint as tw, count(*) filter (where en > 0)::int as c
+                        from public.ai_usage where day > (now() at time zone 'utc')::date - 7 group by day) x), '[]'::jsonb) end;
+$$;
+grant execute on function public.ia_etab_usage() to authenticated;
 
 -- Le plafond d'envois par compte et par jour (jour UTC). Une constante : le réglage par l'établissement
 -- viendra avec ses règles (cible A850, lot 7).
@@ -3394,7 +3535,14 @@ begin
                         from public.ai_usage where user_id = v_uid and day > (now() at time zone 'utc')::date - 7), '[]'::jsonb),
     'keys', coalesce((select jsonb_agg(jsonb_build_object('provider', provider, 'hint', hint, 'model', model,
                                                            'active', active) order by provider)
-                        from public.ai_keys where user_id = v_uid), '[]'::jsonb));
+                        from public.ai_keys where user_id = v_uid), '[]'::jsonb),
+    -- A898 : ce qui SERT (la même règle que l'envoi), les règles de l'établissement, et sa clé — fournisseur et modèle
+    -- pour tous (c'est chez lui que part la demande), les 4 derniers caractères pour l'administrateur seul.
+    'sert', public.ia_sert(v_uid),
+    'etab', public.ia_rules() || jsonb_build_object('key',
+      (select jsonb_build_object('provider', provider, 'model', model) ||
+              case when public.is_app_admin() then jsonb_build_object('hint', hint) else '{}'::jsonb end
+         from public.ai_org_key where id)));
 end; $$;
 grant execute on function public.ia_me() to authenticated;
 
@@ -3407,6 +3555,8 @@ begin
     raise exception 'not allowed'; end if;
   if p_provider is null or p_provider not in ('claude','mistral','gemini','openai') then raise exception 'invalid provider'; end if;
   if p_model is not null and p_model !~ '^[A-Za-z0-9._:/-]{1,80}$' then raise exception 'invalid model'; end if;
+  -- A898 : l'établissement peut ne pas permettre la clé personnelle, ou ne pas admettre ce fournisseur
+  if not (public.ia_rules()->>'perso')::boolean or not (public.ia_rules()->'four') ? p_provider then raise exception 'not allowed by rules'; end if;
   perform public.ia_lock(v_uid);
   if not exists (select 1 from public.ai_keys where user_id = v_uid and provider = p_provider) then raise exception 'no key'; end if;
   update public.ai_keys set active = false where user_id = v_uid and provider <> p_provider and active;
@@ -3448,24 +3598,30 @@ drop function if exists public.ia_take(text, text, int);   -- A896 : puis `p_cap
 -- écriture du compte et des plafonds, donc : la lecture faite app fermée compte comme les autres.
 create or replace function public.ia_take_core(p_uid uuid, p_provider text, p_model text, p_auto int, p_cap int)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
-declare v_uid uuid := p_uid; v_day date := (now() at time zone 'utc')::date; v_n int; v_a int; v_max int; k record;
+declare v_uid uuid := p_uid; v_day date := (now() at time zone 'utc')::date; v_n int; v_a int; v_max int;
+        R jsonb := public.ia_rules(); S jsonb; v_e int; v_lmax int; v_amax int;
 begin
   if v_uid is null then return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
   if p_auto is not null and p_auto not in (3, 5, 10, 20) then return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
   if p_cap is not null and p_cap not in (15, 30, 60) then return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
-  v_max := least(public.ia_max(), coalesce(p_cap, public.ia_max()));
-  select provider, model into k from public.ai_keys where user_id = v_uid and active limit 1;
-  if not found then return jsonb_build_object('ok', false, 'err', 'cle'); end if;
-  if k.model is null then return jsonb_build_object('ok', false, 'err', 'modele'); end if;
-  if p_provider is distinct from k.provider or p_model is distinct from k.model then
+  -- A898 : le niveau le plus haut que l'établissement ouvre borne tout compte, quelle que soit la clé qui sert.
+  v_lmax := case R->>'niv' when 'lim' then 15 when 'nor' then 30 else 60 end;
+  v_amax := case R->>'niv' when 'lim' then 0 when 'nor' then 5 else 20 end;
+  if p_auto is not null and p_auto > v_amax then return jsonb_build_object('ok', false, 'err', 'niveau'); end if;
+  v_max := least(public.ia_max(), v_lmax, (R->>'cap')::int, coalesce(p_cap, public.ia_max()));
+  S := public.ia_sert(v_uid);
+  if S is null then return jsonb_build_object('ok', false, 'err', 'cle'); end if;
+  if S->>'model' is null then return jsonb_build_object('ok', false, 'err', 'modele'); end if;
+  if p_provider is distinct from S->>'provider' or p_model is distinct from S->>'model' then
     return jsonb_build_object('ok', false, 'err', 'change'); end if;
+  v_e := case when S->>'src' = 'etab' then 1 else 0 end;
   if p_auto is null then
-    insert into public.ai_usage as u (user_id, day, n) values (v_uid, v_day, 1)
-      on conflict (user_id, day) do update set n = u.n + 1 where u.n < v_max
+    insert into public.ai_usage as u (user_id, day, n, en) values (v_uid, v_day, 1, v_e)
+      on conflict (user_id, day) do update set n = u.n + 1, en = u.en + v_e where u.n < v_max
       returning n, a into v_n, v_a;
   else
-    insert into public.ai_usage as u (user_id, day, n, a) values (v_uid, v_day, 1, 1)
-      on conflict (user_id, day) do update set n = u.n + 1, a = u.a + 1 where u.n < v_max and u.a < p_auto
+    insert into public.ai_usage as u (user_id, day, n, a, en) values (v_uid, v_day, 1, 1, v_e)
+      on conflict (user_id, day) do update set n = u.n + 1, a = u.a + 1, en = u.en + v_e where u.n < v_max and u.a < p_auto
       returning n, a into v_n, v_a;
   end if;
   if v_n is null then
@@ -3475,7 +3631,8 @@ begin
     return jsonb_build_object('ok', false, 'err', 'plafond', 'max', v_max, 'n', coalesce(v_n, 0));
   end if;
   delete from public.ai_usage where user_id = v_uid and day < v_day - 7;   -- purge auto-exécutoire, les siens seulement
-  return jsonb_build_object('ok', true, 'uid', v_uid, 'provider', k.provider, 'model', k.model, 'n', v_n, 'max', v_max, 'a', v_a);
+  return jsonb_build_object('ok', true, 'uid', v_uid, 'provider', S->>'provider', 'model', S->>'model', 'n', v_n, 'max', v_max, 'a', v_a,
+    'src', S->>'src', 'cons', R->'cons');   -- A898 : d'où vient la clé, et la consigne de l'établissement (la fonction l'ajoute)
 end; $$;
 revoke execute on function public.ia_take_core(uuid, text, text, int, int) from public, anon, authenticated;
 
@@ -3490,14 +3647,18 @@ grant execute on function public.ia_take(text, text, int, int) to authenticated;
 
 -- A896 — COMPTER LES TOKENS D'UNE RÉPONSE — la clé de service seule (la fonction `ia`, après que le fournisseur a
 -- répondu). Bornés : un fournisseur qui rendrait un nombre absurde n'écrit pas n'importe quoi.
-create or replace function public.ia_tok_srv(p_uid uuid, p_in int, p_out int)
+drop function if exists public.ia_tok_srv(uuid, int, int);
+create or replace function public.ia_tok_srv(p_uid uuid, p_in int, p_out int, p_etab boolean default false)
 returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_i bigint := greatest(0, least(coalesce(p_in, 0), 2000000)); v_o bigint := greatest(0, least(coalesce(p_out, 0), 2000000));
 begin
   if p_uid is null then raise exception 'invalid'; end if;
-  update public.ai_usage set ti = ti + greatest(0, least(coalesce(p_in, 0), 2000000)),
-                             tw = tw + greatest(0, least(coalesce(p_out, 0), 2000000))
+  update public.ai_usage set ti = ti + v_i, tw = tw + v_o,
+      eti = eti + case when coalesce(p_etab, false) then v_i else 0 end,     -- A898 : la part servie par la clé de l'établissement
+      etw = etw + case when coalesce(p_etab, false) then v_o else 0 end
     where user_id = p_uid and day = (now() at time zone 'utc')::date;
 end; $$;
+revoke execute on function public.ia_tok_srv(uuid, int, int, boolean) from public, anon, authenticated;
 
 -- A874 — VÉRIFIER UNE CLÉ, LIRE UNE LISTE DE MODÈLES : compté aussi (30 par compte et par jour, à part des envois).
 -- Appelée par la fonction `ia`, avec le jeton de l'appelant, AVANT tout appel à un fournisseur.
@@ -3575,7 +3736,7 @@ begin
      or jsonb_typeof(p_plan->'els') is distinct from 'array' or jsonb_array_length(p_plan->'els') not between 1 and 40
      or octet_length(p_plan::text) > 1500000 then
     return jsonb_build_object('ok', false, 'err', 'bad'); end if;
-  if p_tier > 1 and not exists (select 1 from public.ai_keys where user_id = v_uid and active and model is not null) then
+  if p_tier > 1 and coalesce(public.ia_sert(v_uid)->>'model', '') = '' then   -- A898 : la sienne, ou celle de l'établissement
     return jsonb_build_object('ok', false, 'err', 'cle'); end if;
   insert into public.veille_jobs as j (user_id, tier, plan) values (v_uid, p_tier, p_plan)
     on conflict (user_id) do update set
@@ -3803,7 +3964,19 @@ revoke execute on function public.forbid_passwords()            from public, ano
 -- A871, A874 : aides internes de l'IA branchée — `ia_max` et `ia_lock` (appelées par les fonctions definer) et l'écriture d'une clé.
 revoke execute on function public.ia_max()                      from public, anon, authenticated;
 revoke execute on function public.etat_touch()                  from public, anon, authenticated;   -- A875 : fonction de déclencheur
-revoke execute on function public.ia_tok_srv(uuid, int, int)    from public, anon, authenticated;   -- A896 : la clé de service seule
+revoke execute on function public.ia_tok_srv(uuid, int, int, boolean) from public, anon, authenticated;   -- A896 : la clé de service seule
+-- A898 : CE QUE LA FONCTION `ia` APPELLE PAR LA CLÉ DE SERVICE LUI EST ACCORDÉ NOMMÉMENT. Jusqu'ici `ia_tok_srv` (v5.189)
+-- et les trois fonctions de la veille app fermée (v5.190) n'étaient que RÉVOQUÉES aux comptes : elles ne restaient
+-- appelables que par les privilèges par défaut du projet — vrais sur un projet Supabase ordinaire, mais ce fichier ne
+-- doit pas en dépendre (cf. la limite dite au bloc 5quater). Le bloc 28 des tests le vérifie au catalogue.
+grant  execute on function public.ia_tok_srv(uuid, int, int, boolean)   to service_role;
+grant  execute on function public.ia_take_srv(uuid, text, text, int, int) to service_role;
+grant  execute on function public.veille_due_srv(int)                   to service_role;
+grant  execute on function public.veille_save_srv(uuid, int, jsonb, jsonb, jsonb, timestamptz) to service_role;
+grant  execute on function public.ia_etab_put_srv(text, text, text, text) to service_role;
+revoke execute on function public.ia_take_core(uuid, text, text, int, int) from public, anon, authenticated;
+revoke execute on function public.ia_rules()                    from public, anon, authenticated;
+revoke execute on function public.ia_sert(uuid)                 from public, anon, authenticated;
 revoke execute on function public.veille_lu_touch()             from public, anon, authenticated;   -- A892 : fonction de déclencheur
 revoke execute on function public.ia_lock(uuid)                 from public, anon, authenticated;
 revoke execute on function public.ia_key_put_srv(uuid,text,text,text,text) from public, anon, authenticated;

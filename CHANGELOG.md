@@ -1,5 +1,23 @@
 # Journal des modifications
 
+## [5.191.0] — 2026-12-01
+L'IA de l'établissement (A898). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à redéployer.**
+- Administration › Règles : « IA de l'établissement ». Une clé pour tous les comptes approuvés ; le niveau le plus
+  haut, les demandes par jour et par compte, le droit de brancher sa propre clé et les fournisseurs admis ; une
+  consigne par usage ; la consommation en totaux, sans nom.
+- Un membre n'a rien à saisir : « Utiliser l'IA — Fournie par votre établissement ». Le niveau que l'établissement
+  n'ouvre pas est grisé, avec sa raison.
+- « Utiliser ma propre clé » n'apparaît que si l'établissement le permet. Sa propre clé sert alors avant celle de
+  l'établissement.
+- Les limites valent pour tous les comptes, quelle que soit leur clé. Elles sont tenues par le serveur.
+- La consigne de l'établissement est ajoutée par le serveur à chaque demande. Chacun peut la lire ; personne ne peut
+  la retirer.
+- Corrigé : au téléphone, une fenêtre de l'IA ouverte depuis Administration s'ouvrait derrière elle.
+- Corrigé : dans Administration › Règles, un menu de choix se refermait dans le geste qui l'ouvrait.
+- Serveur : les fonctions appelées par la fonction `ia` sont accordées explicitement au rôle de service — celles
+  des versions 5.189 et 5.190 ne l'étaient que par les réglages par défaut du projet.
+- Non vérifié sur un projet Supabase ni avec une vraie clé d'établissement.
+
 ## [5.190.0] — 2026-12-01
 La veille app fermée (A897). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à redéployer. Pour avoir
 la tâche, jouer ensuite `supabase/veille-cron.sql` à la main, une fois** (ses trois étapes sont écrites en tête).
@@ -237,8 +255,3 @@ déployer** : `supabase/schema.sql`, `supabase functions deploy ia --no-verify-j
   demande ni la réponse.
 - Registre mis à jour : ce qui sort de l'appareil (§ 3.7), et le § 2 (« Le cas de l'IA branchée »), à faire relire.
 - Non vérifié : la réponse réelle d'un fournisseur (aucune clé à l'essai), Safari sur iPhone.
-
-## [5.177.1] — 2026-11-30
-Veille : « Mettre en avant » redevient un bouton (A870).
-- Un bouton rond à drapeau, en tête de chaque parution, à la place du lien en mots. La flèche « ↑ » ne revient pas.
-- La rangée retrouve ses trois gestes : « Lu », « À confronter », « Écarter ».

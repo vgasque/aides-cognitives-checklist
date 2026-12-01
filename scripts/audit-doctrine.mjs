@@ -12149,6 +12149,155 @@ await sec('A897 · la veille app fermée : la demande préparée, le résultat d
   await page.close();
 });
 
+await sec('A898 · l’IA de l’établissement : ce que voit un membre (clé fournie, niveau réservé, sa propre clé), et Administration › Règles', async () => {
+  const cors={'access-control-allow-origin':'*'},me='00000000-0000-0000-0000-0000000000aa';
+  const srv={admin:false,keys:[],etab:{niv:'nor',cap:30,perso:true,four:['mistral','claude'],cons:{lire:'Citez toujours la source.'},key:{provider:'mistral',model:'mistral-large',hint:'wxyz'}},asks:[],regles:[],fn:[],usage:[{d:new Date().toISOString().slice(0,10),n:12,ti:40000,tw:3000,c:4}]};
+  const sert=()=>{const k=srv.keys.find(x=>x.active);if(k&&srv.etab.perso&&srv.etab.four.includes(k.provider))return {src:'perso',provider:k.provider,model:k.model};return srv.etab.key?{src:'etab',provider:srv.etab.key.provider,model:srv.etab.key.model}:null;};
+  const routes=async page=>{
+    await page.route(/^https:\/\/(?:www\.has-sante\.fr|api\.crossref\.org|eutils\.ncbi\.nlm\.nih\.gov)\//,r=>r.abort());
+    await page.route(/\/functions\/v1\/ia/,route=>{const q=route.request();if(q.method()!=='POST')return route.fulfill({status:200,headers:cors,body:'ok'});const b=JSON.parse(q.postData()||'{}');srv.fn.push(b);
+      const J=(o,s)=>route.fulfill({status:s||200,contentType:'application/json',headers:cors,body:JSON.stringify(o)});
+      if(b.a==='ask'){srv.asks.push(b);return J({ok:true,text:JSON.stringify({verdict:'juste',present:[],manque:[],differe:[],hors:[]}),provider:b.provider,model:b.model,n:1,max:30,src:sert().src});}
+      if(b.a==='models')return J({ok:true,models:['mistral-large','mistral-small']});
+      if(b.a==='key'){if(b.scope==='etab'){if(!srv.admin)return J({ok:false,err:'refuse'},403);srv.etab.key={provider:b.provider,model:null,hint:String(b.key).slice(-4)};return J({ok:true,hint:String(b.key).slice(-4),model:null,models:['mistral-large','mistral-small']});}
+        if(!srv.etab.perso||!srv.etab.four.includes(b.provider))return J({ok:false,err:'regle'},403);srv.keys=[{provider:b.provider,hint:String(b.key).slice(-4),model:'claude-sonnet-5-5',active:true}];return J({ok:true,hint:String(b.key).slice(-4),model:'claude-sonnet-5-5',models:['claude-sonnet-5-5']});}
+      J({ok:false,err:'bad_request'},400);});
+    await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const q=route.request(),m=q.url().match(/rpc\/([a-z_]+)/),J=o=>route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify(o)}),b=()=>JSON.parse(q.postData()||'{}');
+      const moi=()=>({ok:true,poste:false,uid:me,max:60,used:2,auto:0,keys:srv.keys,sert:sert(),etab:Object.assign({},srv.etab,{key:srv.etab.key?Object.assign({provider:srv.etab.key.provider,model:srv.etab.key.model},srv.admin?{hint:srv.etab.key.hint}:{}):null})});
+      if(!m)return J([]);const f=m[1];
+      if(f==='ia_me')return J(moi());
+      if(f==='set_ia_rules'){const p=b().p;srv.regles.push(p);Object.keys(p).forEach(k=>{if(k==='cons')srv.etab.cons=Object.assign({},srv.etab.cons,p.cons);else srv.etab[k]=p[k];});return J(null);}
+      if(f==='ia_etab_use'){srv.etab.key.model=b().p_model;return J(moi());}
+      if(f==='ia_etab_forget'){srv.etab.key=null;return J(moi());}
+      if(f==='ia_forget'){srv.keys=[];return J(moi());}
+      if(f==='ia_etab_usage')return J(srv.usage);
+      const RPC={is_app_admin:srv.admin,list_all_libraries:[],list_accounts:[{user_id:me,email:'moi@x.fr',status:'approved',is_admin:true,libraries:0}],get_instance_stats:{users:1},get_approval_required:true,get_library_creation:'creators',list_users:[],list_library_requests:[],list_orphan_attachments:[]};
+      J(RPC[f]===undefined?null:RPC[f]);});
+    await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'00000000-0000-0000-0000-0000000000aa',email:'moi@x.fr'}}));});};
+  // ───── UN MEMBRE, au téléphone ─────
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await routes(page);await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const lire=()=>page.evaluate(()=>{const B=document.getElementById('iaSetBody'),R=[...B.querySelectorAll('[role="radio"]')],T=B.textContent.replace(/\u00a0/g,' ');
+    return {sub:(B.querySelector('[data-iaon]')||{closest:()=>({textContent:''})}).closest('.vi-row').textContent,niv:R.map(r=>r.querySelector('.su-l').textContent+':'+(r.tagName==='BUTTON'?'b':'d')+':'+r.getAttribute('aria-checked')+':'+r.querySelector('.su-s').textContent).join('|'),
+      etabRangee:/Mistral.*mistral-large.*Établissement/.test(T),maCle:!!B.querySelector('[data-iasrv]')&&/Utiliser ma propre clé/.test(T),srv:JSON.stringify(ia.srv),on:iaSrvOn(),cap:ia.cap,auto:JSON.stringify(ia.auto),bg:ia.bg,pied:/avec la clé de votre établissement/.test(T)};});
+  // 1. Des réglages « Soutenu » d'avant la règle : à l'ouverture ils se rangent sous « Normal ».
+  await page.evaluate(async()=>{for(let i=0;i<50&&Sync.running;i++)await __acCalme(100);Sync.running=true;iaNivPose(ia,'sou');iaSave();await iaSrvSync();iaSetOpen();await __acCalme(400);});
+  const a=await lire();
+  t('A898 · un membre sans clé : « Utiliser l’IA — Fournie par votre établissement », la rangée dit chez qui (Mistral, son modèle, « Établissement »), aucune clé à saisir ; ce qui sert est noté comme la clé de l’établissement',
+    /Fournie par votre établissement/.test(a.sub)&&a.etabRangee&&a.on&&a.srv==='{"p":"mistral","m":"mistral-large","h":"","e":true}'&&a.pied,JSON.stringify(a));
+  t('A898 · le niveau que l’établissement n’ouvre pas est grisé avec sa raison (« Réservé par votre établissement »), et n’est pas un bouton ; des réglages au-dessus de la règle se sont rangés d’eux-mêmes (30 demandes, 5 lectures)',
+    /Soutenu:d:false:Réservé par votre établissement/.test(a.niv)&&/Limité:b:/.test(a.niv)&&/Normal:b:/.test(a.niv)&&a.cap===30&&a.auto==='{"on":true,"n":5}',JSON.stringify(a));
+  // 2. Une demande : elle part chez le fournisseur de l'établissement ; la fenêtre dit avec quelle clé et quelle consigne.
+  const b=await page.evaluate(async()=>{const o={};document.querySelector('#iaSetBody [data-ianiv="nor"]').click();await __acCalme(300);document.getElementById('iaSetModal').classList.remove('on');
+    iaAsk('lire',{nom:'ACR',texte:'Adrénaline 1 mg',pmid:'401',k:'pm:401',pub:'Guidelines'},()=>{});await __acCalme(60);o.dit=document.getElementById('iaBody').textContent.replace(/\u00a0/g,' ');await __acCalme(600);iaClose();
+    iaAsk('cas',{nom:'ACR',texte:'Adrénaline 1 mg',lieu:'SMUR'},()=>{});await __acCalme(60);o.cas=document.getElementById('iaBody').textContent.replace(/\u00a0/g,' ');await __acCalme(400);iaClose();return o;});
+  const q0=srv.asks[0]||{};
+  t('A898 · la demande part chez le fournisseur de l’établissement (Mistral, son modèle, le plafond du niveau) ; la fenêtre dit « avec la clé de votre établissement » et, pour l’usage qui en a une, « celle de votre établissement » — la consigne n’est PAS ajoutée par l’app (le serveur le fait)',
+    q0.provider==='mistral'&&q0.model==='mistral-large'&&q0.cap===30&&!/CONSIGNE DE L’ÉTABLISSEMENT/.test(q0.prompt||'')&&/part chez Mistral AI.*avec la clé de votre établissement : votre consigne, celle de votre établissement,/.test(b.dit)&&!/celle de votre établissement/.test(b.cas),JSON.stringify({q:{p:q0.provider,m:q0.model,cap:q0.cap},b}));
+  // 3. Par copier-coller, la demande copiée redit la consigne de l'établissement ; l'éditeur de consigne la montre, en lecture.
+  const c=await page.evaluate(async()=>{const o={};iaAsk('lire',{nom:'ACR',texte:'Adrénaline 1 mg',pub:'Guidelines'},()=>{});await __acCalme(300);o.cc=/=== CONSIGNE DE L’ÉTABLISSEMENT ===\nCitez toujours la source\.$/.test(_ia.prompt)&&!_ia.srv;iaClose();
+    iaSetOpen('det');await __acCalme(300);const B=document.getElementById('iaSetBody');o.rangee=/avec celle de votre établissement/.test(B.querySelector('[data-iaedit="lire"]').textContent)&&!/votre établissement/.test(B.querySelector('[data-iaedit="cas"]').textContent);
+    B.querySelector('[data-iaedit="lire"]').click();await __acCalme(300);const M=document.getElementById('iaBody');o.lue=/Consigne de votre établissement, ajoutée à chaque demande/.test(M.textContent)&&[...M.querySelectorAll('.ia-fixe')].some(x=>x.textContent==='Citez toujours la source.')&&M.querySelectorAll('textarea').length===1;
+    document.querySelector('#iaFoot [data-iax]').click();await __acCalme(200);return o;});
+  t('A898 · sans voie serveur (une parution sans numéro PubMed), la demande copiée redit la consigne de l’établissement à la fin ; dans « Réglages détaillés » la consigne de cet usage dit « avec celle de votre établissement », et son écran la montre en lecture seule',c.cc&&c.rangee&&c.lue,JSON.stringify(c));
+  // 4. Les menus se bornent à ce que l'établissement ouvre.
+  const d=await page.evaluate(async()=>{const o={},B=document.getElementById('iaSetBody'),opts=()=>[...document.querySelectorAll('[data-pickopt]')].map(x=>x.dataset.pickopt).join(),esc=async()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(200);};
+    B.querySelector('[data-iacap]').click();await __acCalme(300);o.cap=opts();await esc();return o;});
+  t('A898 · « Demandes par jour » ne propose que ce que l’établissement ouvre (15, 30)',d.cap==='15,30',JSON.stringify(d));
+  // 5. Sa propre clé : l'écran ne propose que les fournisseurs admis ; branchée, elle sert ; l'établissement la retire, elle ne sert plus.
+  const e=await page.evaluate(async()=>{const o={};document.querySelector('#iaSetBody [data-iapg="root"]').click();await __acCalme(200);document.querySelector('#iaSetBody [data-iasrv]').click();await __acCalme(700);
+    for(let i=0;i<60&&(!_ia||_ia.busy);i++)await __acCalme(100);o.four=[...document.querySelectorAll('#iaProv option')].map(x=>x.value).join();o.titre=document.getElementById('iaModalTitle').textContent;o.dit=/Sans clé personnelle, c’est l’IA de votre établissement \(Mistral\) qui sert/.test(document.getElementById('iaBody').textContent);
+    const s=document.getElementById('iaProv');s.value='claude';s.dispatchEvent(new Event('change',{bubbles:true}));await __acCalme(300);document.getElementById('iaKey').value='sk-ant-une-cle-de-test-0000';document.querySelector('#iaFoot [data-iakey]').click();
+    for(let i=0;i<80&&(!_ia||_ia.busy||!ia.srv||ia.srv.e);i++)await __acCalme(100);o.srv=JSON.stringify(ia.srv);iaClose();await __acCalme(300);
+    const B=document.getElementById('iaSetBody');o.racine=/Avec votre clé/.test(B.textContent)&&/Claude/.test(B.querySelector('[data-iasrv]').textContent)&&!/Établissement/.test(B.textContent.replace(/votre établissement/g,''));return o;});
+  t('A898 · « Utiliser ma propre clé » : l’écran ne propose que les fournisseurs admis (Mistral, Claude), rappelle que sans elle c’est l’IA de l’établissement ; branchée, c’est elle qui sert (« Avec votre clé »)',
+    e.four==='claude,mistral'&&e.titre==='Votre IA'&&e.dit&&e.srv==='{"p":"claude","m":"claude-sonnet-5-5","h":"0000"}'&&e.racine,JSON.stringify(e));
+  srv.etab.perso=false;
+  const f=await page.evaluate(async()=>{const o={};await iaSrvSync();iaSetPaint();await __acCalme(300);const B=document.getElementById('iaSetBody');o.srv=JSON.stringify(ia.srv);o.pasDeRangee=!B.querySelector('[data-iasrv]');o.etab=/Fournie par votre établissement/.test(B.textContent);return o;});
+  srv.etab.key=null;
+  const f2=await page.evaluate(async()=>{const o={};await iaSrvSync();iaSetPaint();await __acCalme(300);const B=document.getElementById('iaSetBody');o.on=iaSrvOn();o.dit=/Votre établissement n’a pas branché d’IA, et ne permet pas de clé personnelle\./.test(B.textContent);o.bouton=!!B.querySelector('[data-iasrv]');o.niv=!!B.querySelector('[data-ianiv]');return o;});
+  t('A898 · l’établissement ne permet plus la clé personnelle : elle ne sert plus, c’est la sienne qui sert, et « Utiliser ma propre clé » disparaît ; sans clé d’établissement non plus : le copier-coller, avec la raison, et rien à brancher',
+    f.srv==='{"p":"mistral","m":"mistral-large","h":"","e":true}'&&f.pasDeRangee&&f.etab&&!f2.on&&f2.dit&&!f2.bouton&&!f2.niv,JSON.stringify({f,f2}));
+  // 6. Niveau le plus haut « Limité » : la lecture d'office est réservée (pas d'interrupteur), seule « Limité » se choisit.
+  srv.etab=Object.assign(srv.etab,{niv:'lim',cap:60,perso:true,key:{provider:'mistral',model:'mistral-large',hint:'wxyz'}});srv.keys=[];
+  const g=await page.evaluate(async()=>{const o={};veille.els[fiches[0].id]={m:'man',t:['heart arrest']};veilleSave();await iaSrvSync();iaSetOpen('det');await __acCalme(400);const B=document.getElementById('iaSetBody'),T=B.textContent;
+    o.reserve=/Lire d’office les nouvelles parutionsRéservé par votre établissement/.test(T)&&!B.querySelector('[data-iaauto]');o.auto=ia.auto.on;o.cap=ia.cap;
+    B.querySelector('[data-iapg="root"]').click();await __acCalme(300);o.niv=[...B.querySelectorAll('[role="radio"]')].map(r=>r.tagName==='BUTTON'?'b':'d').join('');return o;});
+  t('A898 · niveau le plus haut « Limité » : la lecture d’office est « Réservé par votre établissement » (aucun interrupteur), elle s’est éteinte, le plafond est 15, et seul « Limité » se choisit',g.reserve&&g.auto===false&&g.cap===15&&g.niv.slice(0,3)==='bdd',JSON.stringify(g));
+  // 7. Le dessin du premier écran d'un membre — 390 px, 130 %, 360 px à 130 %.
+  srv.etab=Object.assign(srv.etab,{niv:'nor',cap:30});
+  const mes=async z=>page.evaluate(async z=>{const lignes=el=>{const tops=new Set(),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);for(const b of rg.getClientRects())if(b.width>1)tops.add(Math.round(b.top/4));}return tops.size;};
+    applyZoom(z);render();await iaSrvSync();await __acCalme(300);iaSetOpen();await __acCalme(400);const B=document.getElementById('iaSetBody'),bs=[...B.querySelectorAll('button')].filter(b=>b.getBoundingClientRect().width>0);
+    const o={gris:B.querySelectorAll('.vi-dis').length,noms:[...B.querySelectorAll('[role="radio"] .su-l, .vi-val')].filter(x=>lignes(x)>1).map(x=>x.textContent),multi:bs.filter(b=>!b.classList.contains('vi-nav')&&lignes(b)>1).length,petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).length,
+      sort:[...B.querySelectorAll('.vi-row')].filter(x=>{const X=x.getBoundingClientRect();return [...x.children].some(c=>c.getBoundingClientRect().right>X.right+.5);}).length,deb:document.documentElement.scrollWidth>document.documentElement.clientWidth+1||B.scrollWidth>B.clientWidth+1};applyZoom(100);render();return o;},z);
+  const net=m=>m.gris===1&&!m.noms.length&&!m.multi&&!m.petits&&!m.sort&&!m.deb;
+  const z1=await mes(100),z2=await mes(130);await page.setViewportSize({width:360,height:740});const z3=await mes(130);
+  t('A898 · le premier écran d’un membre — 390 px à 100 % et 130 %, 360 px à 130 % : le nom d’un niveau et « Établissement » sur une ligne, aucun bouton sur deux lignes, aucune cible sous 32 px, aucun débord',net(z1)&&net(z2)&&net(z3),JSON.stringify({z1,z2,z3}));
+  await page.close();
+  // ───── L'ADMINISTRATEUR, au bureau ─────
+  srv.admin=true;srv.keys=[];srv.regles.length=0;srv.fn.length=0;srv.etab={niv:'sou',cap:60,perso:true,four:['claude','mistral','gemini','openai'],cons:{},key:null};
+  const P=await br.newPage({viewport:{width:1280,height:900}});P.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await routes(P);await P.goto(`http://localhost:${port}/index.html`);await amorce(P);
+  const pret=()=>P.waitForFunction(()=>!!_admD&&!_admBusy&&!!admRoot()&&!!admRoot().querySelector('[data-admiakey]'),null,{timeout:10000}).catch(()=>{});
+  await P.evaluate(()=>{openAdmin('regles');});await pret();
+  const R=()=>P.evaluate(()=>{const X=admRoot(),g=s=>X.querySelector(s),tx=s=>(g(s)||{textContent:''}).textContent.replace(/\s+/g,' ').trim();
+    return {cle:tx('[data-admiakey]'),niv:tx('[data-admian="niv"]'),cap:tx('[data-admian="cap"]'),perso:(g('[data-admiasw]')||{getAttribute:()=>''}).getAttribute('aria-checked'),four:[...X.querySelectorAll('[data-admiaf]')].map(b=>b.dataset.admiaf+':'+b.getAttribute('aria-checked')).join(),cons:[...X.querySelectorAll('[data-admiacons]')].map(b=>b.textContent.replace(/\s+/g,' ').trim()).join('|'),ask:tx('.adm-ask span'),conso:!!g('[data-admiaconso]')};});
+  const h0=await R();
+  t('A898 · Administration › Règles › IA de l’établissement : la clé (« À brancher »), le niveau le plus haut, les demandes par jour, « Brancher sa propre clé » et ses quatre fournisseurs, une consigne par usage, la consommation',
+    /^Clé ?Aucune.*À brancher/.test(h0.cle)&&/^Soutenu/.test(h0.niv)&&/^60/.test(h0.cap)&&h0.perso==='true'&&h0.four==='claude:true,mistral:true,gemini:true,openai:true'&&(h0.cons.match(/Aucune/g)||[]).length===4&&h0.conso,JSON.stringify(h0));
+  // un changement se DEMANDE, puis se confirme
+  // On amène la rangée à l'écran avant de la toucher (un déroulant flottant se referme quand son déclencheur défile, A801).
+  const voir=sel=>P.evaluate(async q=>{admRoot().querySelector(q).scrollIntoView({block:'center'});await __acCalme(300);},sel);
+  await voir('[data-admian="niv"]');
+  await P.click('[data-admian="niv"]');await calme(P,300);const o1=await P.evaluate(()=>[...document.querySelectorAll('[data-pickopt]')].map(x=>x.dataset.pickopt).join());
+  await P.click('[data-pickopt="nor"]');await calme(P,300);const h1=await R(),n1=srv.regles.length;
+  await P.click('[data-admyes="ia"]');await P.waitForFunction(()=>!document.querySelector('.adm-ask'),null,{timeout:5000}).catch(()=>{});await calme(P,200);const h2=await R();
+  t('A898 · « Niveau le plus haut » : trois niveaux au choix ; le tap DEMANDE (rien n’est écrit, la confirmation dit ce que ça change pour tous), « Confirmer » applique',
+    o1==='lim,nor,sou'&&n1===0&&/Niveau le plus haut : « Normal ».*à tous les comptes, quelle que soit leur clé/.test(h1.ask)&&JSON.stringify(srv.regles)==='[{"niv":"nor"}]'&&/^Normal/.test(h2.niv)&&h2.ask==='',JSON.stringify({o1,n1,h1:h1.ask,r:srv.regles,h2:h2.niv}));
+  await voir('[data-admiaf="openai"]');
+  await P.click('[data-admiaf="openai"]');await calme(P,300);const h3=await R();await P.click('[data-admyes="ia"]');await P.waitForFunction(()=>!document.querySelector('.adm-ask'),null,{timeout:5000}).catch(()=>{});
+  await P.click('[data-admiasw]');await calme(P,300);const h4=await R();await P.click('[data-admno="ia"]');await calme(P,300);const h5=await R();
+  t('A898 · retirer un fournisseur se confirme et part en liste entière ; « Brancher sa propre clé » éteint se demande aussi — et « Annuler » ne change rien',
+    /Ne plus admettre ChatGPT.*Fournisseurs admis ensuite : Claude, Mistral, Gemini\./.test(h3.ask)&&JSON.stringify(srv.regles[1])==='{"four":["claude","mistral","gemini"]}'&&/Ne plus permettre de clé personnelle/.test(h4.ask)&&srv.regles.length===2&&h5.perso==='true'&&h5.ask==='',JSON.stringify({h3:h3.ask,r:srv.regles,h4:h4.ask,h5:h5.perso}));
+  // la clé de l'établissement : son écran, sa portée, ses 4 caractères
+  await P.click('[data-admiakey]');await calme(P,600);
+  const k1=await P.evaluate(async()=>{for(let i=0;i<60&&(!_ia||_ia.busy);i++)await __acCalme(100);const B=document.getElementById('iaBody'),o={titre:document.getElementById('iaModalTitle').textContent,four:[...document.querySelectorAll('#iaProv option')].map(x=>x.value).join(),champ:(B.querySelector('label[for="iaKey"]')||{textContent:''}).textContent,dit:/les demandes de tous les comptes approuvés partent chez/.test(B.textContent.replace(/\u00a0/g,' '))};
+    const s=document.getElementById('iaProv');s.value='mistral';s.dispatchEvent(new Event('change',{bubbles:true}));await __acCalme(300);document.getElementById('iaKey').value='une-cle-mistral-de-test-9876';document.querySelector('#iaFoot [data-iakey]').click();
+    for(let i=0;i<80&&(!_ia||_ia.busy||!iaEtab()||!iaEtab().key);i++)await __acCalme(100);await __acCalme(300);o.apres=document.getElementById('iaBody').textContent.replace(/\s+/g,' ');o.models=[...document.querySelectorAll('#iaModel option')].map(x=>x.value).join();return o;});
+  const kq=srv.fn.find(x=>x.a==='key')||{};
+  await P.evaluate(async()=>{const s=document.getElementById('iaModel');s.value='mistral-large';s.dispatchEvent(new Event('change',{bubbles:true}));for(let i=0;i<60&&(_ia.busy||!iaEtab().key.m);i++)await __acCalme(100);iaClose();await __acCalme(400);});
+  const h6=await R();
+  t('A898 · la clé de l’établissement : son écran (« IA de l’établissement », les quatre fournisseurs, « les demandes de tous les comptes approuvés »), l’envoi porte la portée « etab », la clé n’est plus montrée (4 caractères), le modèle se choisit, et la page le redit (« Mistral · mistral-large — Branchée »)',
+    k1.titre==='IA de l’établissement'&&k1.four==='claude,mistral,gemini,openai'&&/de l’établissement/.test(k1.champ)&&k1.dit&&kq.scope==='etab'&&kq.provider==='mistral'&&/Elle se termine par « 9876 »/.test(k1.apres)&&!/une-cle-mistral/.test(k1.apres)&&/mistral-large/.test(k1.models)&&/Mistral · mistral-large.*Branchée/.test(h6.cle),JSON.stringify({k1:{...k1,apres:k1.apres.slice(0,120)},kq:{s:kq.scope,p:kq.provider},h6:h6.cle}));
+  // la consigne de l'établissement, et la consommation en totaux
+  await P.click('[data-admiacons="lire"]');await calme(P,300);
+  const c1=await P.evaluate(async()=>{const o={titre:document.getElementById('iaModalTitle').textContent,label:document.querySelector('label[for="iaConsTa"]').textContent,dit:/Un membre la lit, il ne peut pas la retirer/.test(document.getElementById('iaBody').textContent)};
+    document.getElementById('iaConsTa').value='  Citez toujours la source.  ';document.querySelector('#iaFoot [data-iasave]').click();for(let i=0;i<60&&document.getElementById('iaModal').classList.contains('on');i++)await __acCalme(100);await __acCalme(300);return o;});
+  const h7=await R();
+  await P.click('[data-admiaconso]');await calme(P,600);
+  const u1=await P.evaluate(()=>{const B=document.getElementById('iaBody'),T=B.textContent.replace(/[\u00a0\u202f]/g,' ');return {titre:document.getElementById('iaModalTitle').textContent,barres:B.querySelectorAll('.vi-bar').length,jour:/Aujourd’hui.*12 demandes/.test(T),comptes:/Comptes, le jour le plus chargé.*4/.test(T),tok:/Texte envoyé\s*40 000 tokens/.test(T),sansNom:/sans nom/.test(T)&&!/moi@x\.fr|00000000-0000/.test(T),dit:/ne garde ni ne montre qui a demandé quoi/.test(T)};});
+  t('A898 · la consigne de l’établissement s’écrit par usage (« Enregistrer » est la confirmation), part nettoyée, et la page dit « Écrite » ; la consommation est en totaux — demandes, tokens, un nombre de comptes — sans aucun nom',
+    c1.titre==='Lire une parution'&&c1.label==='Consigne de l’établissement'&&c1.dit&&JSON.stringify(srv.regles[srv.regles.length-1])==='{"cons":{"lire":"Citez toujours la source."}}'&&/Lire une parution ?Écrite/.test(h7.cons)&&u1.titre==='Consommation de l’établissement'&&u1.barres===7&&u1.jour&&u1.comptes&&u1.tok&&u1.sansNom&&u1.dit,JSON.stringify({c1,r:srv.regles[srv.regles.length-1],h7:h7.cons,u1}));
+  await P.evaluate(()=>iaClose());
+  const mA=await P.evaluate(()=>{const X=admRoot(),bs=[...X.querySelectorAll('[data-admiakey],[data-admian],[data-admiasw],[data-admiaf],[data-admiacons],[data-admiaconso]')];
+    return {n:bs.length,petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).length,deb:document.documentElement.scrollWidth>document.documentElement.clientWidth+1};});
+  t('A898 · la page des règles au bureau : treize commandes, aucune sous 32 px, aucun débord',mA.n===13&&!mA.petits&&!mA.deb,JSON.stringify(mA));
+  await P.close();
+  // Au téléphone, Administration est une FENÊTRE : l'écran de la clé, la consigne et la consommation s'ouvrent AU-DESSUS d'elle.
+  const T=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});T.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await routes(T);await T.goto(`http://localhost:${port}/index.html`);await amorce(T);
+  await T.evaluate(()=>{openAdmin('regles');});await T.waitForFunction(()=>!!_admD&&!_admBusy&&!!admRoot()&&!!admRoot().querySelector('[data-admiakey]'),null,{timeout:10000}).catch(()=>{});
+  const dessus=async sel=>T.evaluate(async q=>{admRoot().querySelector(q).click();await __acCalme(700);const c=document.querySelector('#iaModal .ai-card').getBoundingClientRect(),e=document.elementFromPoint(c.left+c.width/2,c.top+c.height/2);
+    const o={fenetre:document.getElementById('admModal').classList.contains('on'),ouvert:document.getElementById('iaModal').classList.contains('on'),devant:!!e&&!!e.closest('#iaModal'),titre:document.getElementById('iaModalTitle').textContent};iaClose();await __acCalme(200);return o;},sel);
+  const d1=await dessus('[data-admiakey]'),d2=await dessus('[data-admiacons="lire"]'),d3=await dessus('[data-admiaconso]');
+  const mT=await T.evaluate(async()=>{const X=admRoot(),lignes=el=>{const tops=new Set(),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);for(const b of rg.getClientRects())if(b.width>1)tops.add(Math.round(b.top/4));}return tops.size;};
+    const bs=[...X.querySelectorAll('[data-admian],.adm-ask .btn')],lb=[...X.querySelectorAll('[data-admiakey] .mm-lb,[data-admiacons] .mm-lb,[data-admiaconso] .mm-lb')];
+    return {multi:bs.filter(b=>lignes(b)>1).length,coupe:lb.filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>x.textContent),deb:X.scrollWidth>X.clientWidth+1};});
+  t('A898 · au téléphone (Administration en fenêtre), l’écran de la clé, la consigne et la consommation s’ouvrent AU-DESSUS d’elle ; aucun intitulé de rangée n’est coupé, aucun bouton de valeur sur deux lignes, aucun débord',
+    [d1,d2,d3].every(d=>d.fenetre&&d.ouvert&&d.devant)&&d1.titre==='IA de l’établissement'&&d3.titre==='Consommation de l’établissement'&&!mT.multi&&!mT.coupe.length&&!mT.deb,JSON.stringify({d1,d2,d3,mT}));
+  await T.close();
+});
+
 await sec('A892 · « Lu » partagé avec la bibliothèque : l’état d’une parution voyage entre éditeurs, jamais qui l’a lue', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
