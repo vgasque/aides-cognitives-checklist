@@ -9380,6 +9380,7 @@
   .mdb-tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
   .mdb-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid var(--line-strong);border-radius:999px;
     background:var(--work);font:inherit;font-size:var(--t-body);font-weight:700;color:var(--ink);cursor:pointer}
+  .mdb-chip.on{border-color:var(--act);background:var(--primary-soft);color:var(--act)}   /* A884 : rétablie — purgée en v5.166 (A844) avec les pastilles du bloc ouvert, alors que le suivi, « À faire » et la veille l'émettent toujours ; gardée par `check-classes` (un état émis a sa règle) */
   .mdb-chip:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .mdb-chip svg{width:14px;height:14px}
   .mdb-imgv{margin:0 0 8px}

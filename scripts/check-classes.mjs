@@ -148,6 +148,41 @@ if (sansEpitaphe.length) {
   process.exit(1);
 }
 
+/* ── TROISIÈME CONTRÔLE (v5.181.2, A884) : UN ÉTAT ÉMIS A SA RÈGLE ────────────────────────────────────────────────
+   La purge d'A844 (v5.166) a retiré `.mdb-chip.on` avec les pastilles du bloc ouvert, alors que six gabarits émettent
+   encore `class="mdb-chip${…?' on':''}"` (suivi, « À faire », veille) : l'onglet choisi ne se voyait plus, et rien ne
+   rougissait — `mdb-chip` et `on` gardaient chacune une règle. On part donc des ÉTATS CONDITIONNELS écrits dans les
+   gabarits (`${cond?' on':''}` accolé à une classe littérale) et l'on exige une règle qui vise la classe ET l'état dans
+   le même composé (`.x.on`, `.x:not(.on)`, `:is(.x,.y).on`). Un état sans dessin propre s'inscrit ici, avec sa raison. */
+const ETAT_EXEMPT = new Map([
+  ['bo-pill.on', 'liste « minuteur du bloc » : l\'état est lu, jamais peint (aucune règle depuis l\'origine)'],
+  ['sst-sel.on', 'listes des réglages d\'une étape : idem'],
+  ['ov-runline.open', 'le repli se lit sur `aria-expanded` et son chevron (`.ov-chev.open`)'],
+  ['pb-row.open', 'le repli se lit sur `aria-expanded` et son chevron (`.pb-chev.open`)'],
+  ['sess-row.open', 'le détail est un élément voisin ; l\'état sert de crochet'],
+]);
+const etats = new Map();
+for (const mm of body.matchAll(/class="([A-Za-z0-9_ -]+?)\$\{[^}]*?\?\s*'\s+(on|sel|open)'\s*:\s*''\s*\}/g))
+  etats.set(mm[1].trim() + '|' + mm[2], (etats.get(mm[1].trim() + '|' + mm[2]) || 0) + 1);
+const esc2 = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const etatsNus = [];
+for (const [k, n] of etats) {
+  const [bases, st] = k.split('|'), L = bases.split(/\s+/);
+  const vise = b => new RegExp('\\.' + esc2(b) + '(?![\\w-])[^\\s,{>+~]*\\.' + st + '(?![\\w-])').test(css)
+    || new RegExp('\\.' + st + '(?![\\w-])[^\\s,{>+~]*\\.' + esc2(b) + '(?![\\w-])').test(css)
+    || new RegExp(':is\\([^)]*\\.' + esc2(b) + '(?![\\w-])[^)]*\\)[^\\s,{>+~]*\\.' + st + '(?![\\w-])').test(css);
+  if (L.some(vise) || L.some(b => ETAT_EXEMPT.has(b + '.' + st))) continue;
+  etatsNus.push(`.${L.join('.')}.${st}   (${n} gabarit(s))`);
+}
+if (etatsNus.length) {
+  console.error(`✗ ${etatsNus.length} ÉTAT(S) émis sans règle qui le peigne :`);
+  for (const e of etatsNus) console.error('    ' + e);
+  console.error('  -> le gabarit pose l\'état (« on », « sel », « open ») mais aucune règle ne vise la classe AVEC lui :');
+  console.error('     le choix en cours ne se voit pas (cf. `.mdb-chip.on`, purgée en v5.166 avec des pastilles voisines).');
+  console.error('     Rétablir la règle, ou inscrire l\'état dans ETAT_EXEMPT avec sa raison.');
+  process.exit(1);
+}
+
 if (orphans.length) {
   console.error(`✗ ${orphans.length} classe(s) ÉMISE(S) sans aucune règle CSS :`);
   for (const c of orphans) console.error(`    .${c}   (${emitted.get(c)} émission(s) dans les gabarits)`);
@@ -157,4 +192,5 @@ if (orphans.length) {
   process.exit(1);
 }
 console.log(`✓ check-classes : ${emitted.size} classe(s) émise(s) surveillée(s), toutes stylées ;`
-  + ` ${styled.size} classe(s) stylée(s), toutes émises (${CONCAT.size} familles concaténées exemptées).`);
+  + ` ${styled.size} classe(s) stylée(s), toutes émises (${CONCAT.size} familles concaténées exemptées) ;`
+  + ` ${etats.size} état(s) conditionnel(s), tous peints (${ETAT_EXEMPT.size} crochets exemptés).`);

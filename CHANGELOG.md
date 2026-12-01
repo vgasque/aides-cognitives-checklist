@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## [5.181.2] — 2026-12-01
+La pastille choisie se voit de nouveau ; la veille automatique ne retient plus un terme douteux (A884-A885).
+- Veille, « À faire », notes et tâches : la pastille choisie (« À lire », « Lues », « Moi », une priorité…) est de
+  nouveau en bleu. Le défaut datait de la v5.166.0.
+- Veille automatique : un terme tiré du titre n'est retenu que si la plupart des articles trouvés le portent. Sinon
+  l'élément est « À régler » au lieu de recevoir des parutions sans rapport.
+- Les sigles d'urgence écrits en capitales dans un titre ont leur terme (ACR, AVC, SCA, EME, OAP, EP, HPP, BPCO…).
+- Les recommandations cherchées dans tout PubMed ne sont gardées que si le terme en est le sujet.
+- Les termes et les parutions déjà trouvés sous l'ancienne règle se recalculent à la prochaine recherche.
+
 ## [5.181.1] — 2026-12-01
 « Connecter un appareil » en un toucher depuis « Moi » (A883).
 - Téléphone, onglet « Moi » : la rangée « Connecter un appareil » ouvre directement le viseur.
@@ -243,14 +253,3 @@ Trouver un PDF parmi des centaines pour le lier ou le joindre (A846). Aucune mis
 - **Les PDF des autres bibliothèques sont proposés** (« sera copié ») : choisi, le document est copié dans la
   bibliothèque de l'élément.
 - Le même choix sert à « Lien vers un document », à « Ajouter › Document (PDF) » et à « Joindre un document existant ».
-
-## [5.167.0] — 2026-11-28
-Lier un document PDF déjà présent dans la bibliothèque (A845). Aucune mise à jour du serveur.
-- **« ＋ Insérer › Lien vers un document » propose tous les documents utiles** : ceux du protocole, ceux des autres
-  aides et protocoles de la même bibliothèque (avec leur provenance), et « Joindre un PDF… » — même quand le protocole a
-  déjà un document. Choisir un document d'ailleurs le joint au protocole et le lie, d'un geste.
-- **« Ajouter › Document (PDF) » propose aussi les documents de la bibliothèque**, dans une aide comme dans un protocole.
-- **Corrigé : en mise en forme en direct, joindre un PDF depuis le texte posait le lien au mauvais endroit**, au milieu
-  d'un autre paragraphe. Le lien va désormais sur le mot sélectionné, et le bloc reste ouvert.
-- **Corrigé : « ↵ À la ligne » disparaissait de la barre dès la première lettre tapée dans un paragraphe** (Chrome
-  récent).

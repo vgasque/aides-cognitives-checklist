@@ -885,8 +885,9 @@ les protocoles validés que l'utilisateur peut modifier.
 des articles cités dans les sources), l'abréviation des revues suivies, la date de validation de l'élément, et le nom
 de l'outil (« aides-cognitives »). Le fournisseur voit aussi l'**adresse IP** de l'appareil, comme tout site consulté.
 Pour le réglage automatique : les **numéros d'article (PMID)** écrits dans les sources ; et, **depuis la v5.180, quand
-aucune source n'en cite, des mots du titre de l'élément** (quatre au plus, de quatre lettres au moins, sans accent,
-sans chiffre ni signe) — PubMed les cherche dans les titres d'articles pour proposer les termes de veille.
+aucune source n'en cite, des mots du titre de l'élément** (quatre au plus, de quatre lettres au moins ou un sigle en capitales, sans
+accent, sans chiffre ni signe ; depuis la v5.181.2, rien ne part pour un titre dont le sigle est dans la table de
+l'application) — PubMed les cherche dans les titres d'articles pour proposer les termes de veille.
 
 **Ce qui ne part jamais.** Le contenu d'une aide ou d'un protocole, le nom de l'utilisateur, son compte, ses notes.
 Le titre ne part pas en entier, et pas du tout pour un élément réglé « À la main », réglé « Pas de veille », ou dont

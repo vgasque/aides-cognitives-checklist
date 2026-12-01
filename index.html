@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-xtOWh3ojsQjQ4Kta9K/tFELMWiLIGzux6PObPPJLP14='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-P4dDFJdXOOSMmtAdU7UJYtILQEj3roVBjgAqPy9Jezk='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -9781,6 +9781,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .mdb-tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
   .mdb-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid var(--line-strong);border-radius:999px;
     background:var(--work);font:inherit;font-size:var(--t-body);font-weight:700;color:var(--ink);cursor:pointer}
+  .mdb-chip.on{border-color:var(--act);background:var(--primary-soft);color:var(--act)}   /* A884 : rétablie — purgée en v5.166 (A844) avec les pastilles du bloc ouvert, alors que le suivi, « À faire » et la veille l'émettent toujours ; gardée par `check-classes` (un état émis a sa règle) */
   .mdb-chip:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .mdb-chip svg{width:14px;height:14px}
   .mdb-imgv{margin:0 0 8px}
@@ -11608,7 +11609,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='5.181.1';
+const APP_VERSION='5.181.2';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14290,8 +14291,8 @@ function veilleTermsOf(e){const s=veille.els[e.id];if(s&&s.m==='off')return null
    dans les revues suivies (aucune revue d'allergologie n'y est) alors que 7 recommandations sont parues ailleurs. Une
    seconde requête, bornée aux seules recommandations (2 à 18 par an et par terme), ne peut pas être tronquée. PURE, testée. */
 const VEILLE_RECO='(Practice Guideline[pt] OR Guideline[pt] OR Consensus Development Conference[pt])';
-function veilleRecoQuery(terms){return terms.map(t=>'("'+t+'"[MeSH Terms] OR "'+t+'"[Title/Abstract])').join(' AND ')+' AND '+VEILLE_RECO;}
-const veilleCle=(q,since)=>q+'|'+since+'|r1';   // `r1` : la recherche à deux requêtes — un cache d'avant se refait une fois
+function veilleRecoQuery(terms){return terms.map(t=>'("'+t+'"[MeSH Major Topic] OR "'+t+'"[Title])').join(' AND ')+' AND '+VEILLE_RECO;}   // A885 : sans revue pour la borner, le terme doit être le SUJET (descripteur majeur, ou dans le titre) — pas un mot du résumé
+const veilleCle=(q,since)=>q+'|'+since+'|r2';   // `r1` : la recherche à deux requêtes — un cache d'avant se refait une fois
 function veilleQuery(terms,scope,socs,cat){const T=terms.map(t=>'("'+t+'"[MeSH Terms] OR "'+t+'"[Title/Abstract])').join(' AND ');
   const J=scope==='all'?[]:(cat||VEILLE_SOCS).filter(s=>s.ta&&socs.indexOf(s.id)>=0).map(s=>'"'+s.ta+'"[ta]');
   return J.length?T+' AND ('+J.join(' OR ')+')':T+' AND (Practice Guideline[pt] OR Guideline[pt] OR Consensus Development Conference[pt] OR Meta-Analysis[pt] OR Systematic Review[pt] OR Randomized Controlled Trial[pt])';}
@@ -14307,7 +14308,7 @@ async function veilleGet(path){const ac=new AbortController(),tm=setTimeout(()=>
   try{const r=await fetch(VEILLE_API+path+'&tool=aides-cognitives',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:ac.signal});
     if(!r.ok)throw new Error('http '+r.status);return r;}finally{clearTimeout(tm);}}
 // Réglage automatique : les descripteurs sous lesquels PubMed a classé les articles cités (les descripteurs MAJEURS pèsent triple).
-const VEILLE_MESH_STOP=/^(humans|animals|male|female|adult|aged|middle aged|young adult|adolescent|child|infant|aged, 80 and over|child, preschool|infant, newborn)$/i;
+const VEILLE_MESH_STOP=/^(humans|animals|male|female|adult|aged|middle aged|young adult|adolescent|child|infant|aged, 80 and over|child, preschool|infant, newborn|acute disease|diagnosis, differential|emergencies|severity of illness index|drug therapy, combination|practice guidelines as topic|guideline adherence|treatment outcome|risk factors|time factors|retrospective studies|prospective studies|follow-up studies|prognosis|algorithms|societies, medical)$/i;   // A885 : et les descripteurs passe-partout, qui ne disent pas un sujet
 /* A877 — LE RÉGLAGE AUTOMATIQUE NE DEMANDE PLUS DE NUMÉRO D'ARTICLE. L'auteur : « pourquoi je dois mettre un PMID pour que la
    veille automatique se fasse ? L'idée, c'est que ce soit sans couture. » Sans PMID dans les sources, les termes se tirent
    du TITRE de l'élément : PubMed garde le titre d'origine des articles écrits en français (`[tt]`) — on y cherche les mots
@@ -14316,25 +14317,60 @@ const VEILLE_MESH_STOP=/^(humans|animals|male|female|adult|aged|middle aged|youn
    Epilepticus, « Hyperkaliémie » → Hyperkalemia…). Sans IA, sans rien d'autre que PubMed. Les mots sont relâchés un à un
    jusqu'à cinq articles ; sous trois, on ne conclut pas (le terme serait du bruit) : l'élément reste « à régler ».
    Un seul terme, ou deux quand ils pèsent presque autant (ils se croisent dans la requête) ; d'après des PMID, deux. */
-const VEILLE_TT_STOP=/^(de|du|des|la|le|les|un|une|et|en|au|aux|sous|sur|par|pour|chez|avec|sans|dans|ou|the|of|and|prise|charge|conduite|tenir|protocole|aide)$/;
-// Les mots d'un titre qui valent une recherche (PURE, testée) : sans accent, sans chiffre ni signe, quatre lettres au moins, quatre mots au plus.
-function veilleMotsTitre(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]+/g,' ').split(/\s+/).filter((w,i,l)=>w.length>=4&&!VEILLE_TT_STOP.test(w)&&l.indexOf(w)===i).slice(0,4);}
+const VEILLE_TT_STOP=/^(de|du|des|la|le|les|un|une|et|en|au|aux|sous|sur|par|pour|chez|avec|sans|dans|ou|the|of|and|or|not|prise|charge|conduite|tenir|protocole|aide)$/;
+/* A885 — UN TITRE NE DONNE UN TERME QUE S'IL EST SÛR (rectifie A877 ; signalé par l'auteur : « ACR et ACR réfractaires »
+   recevait une parution de chirurgie bariatrique). Le sigle de trois lettres était écarté, il ne restait que
+   « réfractaires », et le descripteur le plus fréquent d'articles sans rapport entre eux devenait le terme de veille.
+   Mesuré sur quatorze titres (01/12/2026), trois règles :
+   1. un SIGLE en capitales du titre compte comme un mot (« AVC : thrombolyse » → Stroke, Thrombolytic Therapy) ;
+   2. on ne lâche jamais plus de la moitié des mots pour trouver des articles (« SAMU 49 - Tips régulation » ne devient
+      pas « samu ») ;
+   3. le terme doit être porté par 60 % au moins des articles trouvés, trois au moins (« acr » : Rheumatology, 6 sur 22
+      → rien ; « anaphylaxie » : Anaphylaxis, 13 sur 13). Un second terme seulement s'il passe aussi ce seuil et pèse
+      les trois quarts du premier. Sinon : AUCUN terme, et l'élément le dit (« À régler »). */
+// Les mots d'un titre qui valent une recherche (PURE, testée) : sans accent, sans chiffre ni signe, quatre lettres au moins — ou un sigle en capitales —, quatre mots au plus.
+function veilleMotsTitre(s){s=String(s||'');const plat=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z ]+/g,' ');
+  const sig=(s.match(/(?:^|[^A-Za-zÀ-ÿ])[A-ZÀ-Ý]{2,6}(?![A-Za-zÀ-ÿ])/g)||[]).map(x=>plat(x).trim());
+  return plat(s).split(/\s+/).filter((w,i,l)=>(w.length>=4||(w.length>=2&&sig.indexOf(w)>=0))&&!VEILLE_TT_STOP.test(w)&&l.indexOf(w)===i).slice(0,4);}
+/* A885 §4 — LES SIGLES D'URGENCE FRANÇAIS ONT LEUR TERME (question de l'auteur : « ACR est un terme assez fréquent, comment
+   fais-tu pour le chercher ? »). PubMed est en anglais : « ACR » y est d'abord l'American College of Rheumatology (mesuré :
+   6 articles sur 22). Une table FERMÉE, des seuls sigles sans ambiguïté en médecine d'urgence, donne le descripteur ; chaque
+   terme a été vérifié dans PubMed (descripteur majeur, 01/12/2026). Elle passe AVANT la recherche par mots, s'affiche dans
+   le réglage de l'élément et se corrige « À la main ». Renverse, pour les seuls sigles, la forme écartée d'A877 (« un
+   dictionnaire embarqué ») : trente lignes stables, pas un lexique à tenir. Sans virgule : `veilleTerm` les retire. */
+const VEILLE_SIGLES={acr:'Heart Arrest',rcp:'Cardiopulmonary Resuscitation',mce:'Heart Massage',cee:'Electric Countershock',ecmo:'Extracorporeal Membrane Oxygenation',
+  avc:'Stroke',ait:'Ischemic Attack Transient',hsa:'Subarachnoid Hemorrhage',htic:'Intracranial Hypertension',tc:'Craniocerebral Trauma',eme:'Status Epilepticus',
+  sca:'Acute Coronary Syndrome',idm:'Myocardial Infarction',fa:'Atrial Fibrillation',acfa:'Atrial Fibrillation',tv:'Tachycardia Ventricular',fv:'Ventricular Fibrillation',bav:'Atrioventricular Block',hta:'Hypertension',
+  oap:'Pulmonary Edema',ep:'Pulmonary Embolism',tvp:'Venous Thrombosis',bpco:'Pulmonary Disease Chronic Obstructive',aag:'Status Asthmaticus',sdra:'Respiratory Distress Syndrome',
+  iot:'Intubation Intratracheal',isr:'Rapid Sequence Induction and Intubation',vni:'Noninvasive Ventilation',hpp:'Postpartum Hemorrhage',acd:'Diabetic Ketoacidosis',avp:'Accidents Traffic'};
+// Les termes que les sigles d'un titre désignent (PURE, testée) : en capitales seulement, deux au plus, dans l'ordre du titre.
+function veilleSigles(s){const out=[];(String(s||'').match(/(?:^|[^A-Za-zÀ-ÿ])[A-ZÀ-Ý]{2,6}(?![A-Za-zÀ-ÿ])/g)||[]).forEach(x=>{const k=x.replace(/[^A-Za-z]/g,'').toLowerCase();
+  if(Object.prototype.hasOwnProperty.call(VEILLE_SIGLES,k)&&out.indexOf(VEILLE_SIGLES[k])<0&&out.length<2)out.push(VEILLE_SIGLES[k]);});return out;}
 // Ce dont part le réglage automatique d'un élément : ses numéros d'article, à défaut les mots de son titre (PURE, testée).
-function veilleAutoCle(e){const pm=veillePmids(e);return pm.length?pm.join(','):'t:'+veilleMotsTitre(e&&e.title).join(' ');}
+const VEILLE_TT='t2:';   // `t2` : la règle d'A885 — un terme tiré d'un titre sous l'ancienne règle se recalcule
+function veilleAutoCle(e){const pm=veillePmids(e);return pm.length?pm.join(','):VEILLE_TT+veilleMotsTitre(e&&e.title).join(' ');}
 async function veilleMesh(ids,deux){if(!ids.length)return [];
-  const doc=new DOMParser().parseFromString(await (await veilleGet('efetch.fcgi?db=pubmed&retmode=xml&id='+ids.join(','))).text(),'text/xml'),cnt=Object.create(null);
+  const doc=new DOMParser().parseFromString(await (await veilleGet('efetch.fcgi?db=pubmed&retmode=xml&id='+ids.join(','))).text(),'text/xml');
+  if(!deux){const pres=Object.create(null);let n=0;   // A885 : d'après un titre, on compte les ARTICLES qui portent le descripteur
+    doc.querySelectorAll('PubmedArticle').forEach(a=>{const vus=Object.create(null);let any=false;
+      a.querySelectorAll('MeshHeading>DescriptorName').forEach(d=>{const t=veilleTerm(d.textContent);if(t.length<2||VEILLE_MESH_STOP.test(t))return;any=true;if(!vus[t]){vus[t]=1;pres[t]=(pres[t]||0)+1;}});if(any)n++;});
+    return veilleTitreTermes(pres,n);}
+  const cnt=Object.create(null);
   doc.querySelectorAll('MeshHeading>DescriptorName').forEach(d=>{const t=veilleTerm(d.textContent);if(t.length<2||VEILLE_MESH_STOP.test(t))return;cnt[t]=(cnt[t]||0)+(d.getAttribute('MajorTopicYN')==='Y'?3:1);});
-  const L=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b));
-  return deux?L.slice(0,2):L.slice(0,1).concat(L[1]&&cnt[L[1]]>=cnt[L[0]]*0.75?[L[1]]:[]);}
+  return Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b)).slice(0,2);}
+// Le terme qu'un lot d'articles désigne SANS AMBIGUÏTÉ (PURE, testée) : `pres` = nombre d'articles par descripteur, `n` = articles indexés.
+function veilleTitreTermes(pres,n){if(!(n>=3))return [];const L=Object.keys(pres).sort((a,b)=>pres[b]-pres[a]||a.localeCompare(b)),ok=t=>pres[t]>=Math.ceil(n*0.6);
+  if(!L.length||!ok(L[0]))return [];return [L[0]].concat(L[1]&&ok(L[1])&&pres[L[1]]>=pres[L[0]]*0.75?[L[1]]:[]);}
 async function veilleAuto(e){const ids=veillePmids(e);if(ids.length)return veilleMesh(ids,true);
+  {const sg=veilleSigles(e&&e.title);if(sg.length)return sg;}   // A885 §4 : un sigle connu a son terme, sans rien demander
   const w=veilleMotsTitre(e&&e.title);let best=[];
-  for(let k=w.length;k>=1&&best.length<5;k--){
+  for(let k=w.length;k>=Math.max(1,Math.ceil(w.length/2))&&best.length<5;k--){   // A885 : jamais moins de la moitié des mots
     const j=await (await veilleGet('esearch.fcgi?db=pubmed&retmode=json&retmax=25&sort=relevance&term='+encodeURIComponent(w.slice(0,k).map(x=>x+'[tt]').join(' AND ')))).json();
     const l=((j&&j.esearchresult&&Array.isArray(j.esearchresult.idlist))?j.esearchresult.idlist:[]).map(String).filter(x=>/^\d{1,9}$/.test(x));if(l.length>best.length)best=l;
     await new Promise(r=>setTimeout(r,350));}   // PubMed tolère trois appels par seconde
   return best.length>=3?veilleMesh(best,false):[];}
 async function veilleFetchEl(e){const c=veille.ca[e.id]||{at:0,k:'',e:'',ids:[],a:[],ak:''},mode=veilleMode(e);veille.ca[e.id]=c;
-  if(mode==='auto'){const ak=veilleAutoCle(e);if(ak!==c.ak||(ak!=='t:'&&!c.a.length)){c.a=ak!=='t:'?await veilleAuto(e):[];c.ak=ak;}}   // A877 : à défaut de PMID, d'après le titre
+  if(mode==='auto'){const ak=veilleAutoCle(e);if(ak!==c.ak||(ak!==VEILLE_TT&&ak.slice(0,3)!==VEILLE_TT&&!c.a.length)){c.a=ak!==VEILLE_TT?await veilleAuto(e):[];c.ak=ak;}}   // A877 : à défaut de PMID, d'après le titre
   const terms=veilleTermsOf(e)||[];c.e='';
   if(!terms.length){c.ids=[];c.k='';c.at=Date.now();return;}
   const q=veilleQuery(terms,veille.scope,veille.socs,veilleSocs()),since=veilleSince(e);
@@ -14452,7 +14488,7 @@ function veilleElRender(){const E=_vlEl;if(!E)return;const e=suiviEnt(E.id);if(!
   document.getElementById('veilleElTitle').textContent='Veille · '+(String(e.title||'').trim()||'Sans titre');
   document.getElementById('veilleElBody').innerHTML=`<div class="su-f"><span class="su-fl">Réglage</span><div class="su-chips" role="group">${[['auto','Automatique'],['man','À la main'],['off','Pas de veille']].map(([v,l])=>`<button type="button" class="mdb-chip${E.m===v?' on':''}" data-vlmode="${v}" aria-pressed="${E.m===v}">${l}</button>`).join('')}</div></div>`
     +(E.m==='man'?`<div class="su-f"><label class="su-fl" for="vlTerms">Termes de recherche <span class="su-s">(en anglais, séparés par une virgule)</span></label><input type="text" id="vlTerms" maxlength="300" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="heart arrest, resuscitation" value="${esc(E.t)}"></div>`
-      :E.m==='auto'?`<p class="hint">${auto.length?(pm.length?'Termes tirés des articles cités dans vos sources : ':'Termes trouvés par PubMed d’après le titre : ')+esc(auto.join(', '))+'. S’ils ne conviennent pas, passez « À la main ».':pm.length?'Les termes seront tirés des articles cités dans vos sources, à la prochaine recherche.':(veille.ca[e.id]&&veille.ca[e.id].ak===veilleAutoCle(e))?'PubMed n’a rien trouvé d’après le titre de cet élément. Passez « À la main », ou ajoutez un numéro d’article (PMID) à une source.':'Les termes seront cherchés d’après le titre de cet élément, à la prochaine recherche.'}</p>`
+      :E.m==='auto'?`<p class="hint">${auto.length?(pm.length?'Termes tirés des articles cités dans vos sources : ':'Termes trouvés d’après le titre : ')+esc(auto.join(', '))+'. S’ils ne conviennent pas, passez « À la main ».':pm.length?'Les termes seront tirés des articles cités dans vos sources, à la prochaine recherche.':(veille.ca[e.id]&&veille.ca[e.id].ak===veilleAutoCle(e))?'PubMed n’a rien trouvé d’après le titre de cet élément. Passez « À la main », ou ajoutez un numéro d’article (PMID) à une source.':'Les termes seront cherchés d’après le titre de cet élément, à la prochaine recherche.'}</p>`
       :`<p class="hint">Cet élément ne reçoit aucune parution. Son échéance de revérification reste.</p>`)
     +(e.status==='draft'&&E.m!=='off'?`<p class="hint">Cet élément est un brouillon : le réglage est gardé, la recherche commencera quand il sera validé.</p>`:'')
     +(t.length?`<p class="vl-links"><a class="vl-a" href="${esc(veilleWebUrl(veilleQuery(t,veille.scope,veille.socs,veilleSocs()),veilleSince(e)))}" target="_blank" rel="noopener noreferrer">Voir cette recherche sur PubMed</a><span class="su-s">depuis ${esc(e.validatedAt?fmtDateShort(e.validatedAt):'douze mois')}</span></p>`:'');
@@ -44508,7 +44544,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
   window.__ac_test__={mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
-    txNorm,ficheHaystack,protocolHaystack,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
+    txNorm,ficheHaystack,protocolHaystack,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
     pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,monPick,reviewNotes,stepNote,stepShortcut,carryParts,

@@ -11894,11 +11894,14 @@ await sec('A880-A882 · « Moi » au téléphone : le compte, « À suivre », d
   appels.length=0;
   const g=await page.evaluate(async()=>{const o={},fi=fiches[0];state.draft=null;state.view='library';render();await veilleRun(true);const c=veille.ca[fi.id];
     o.ids=c.ids.join(',');o.n=c.n;_vlv.tab='lire';_vlv.el=null;veilleOpenView();await __acCalme(400);const V=document.getElementById('veilleView');
-    o.reco=/A guideline published elsewhere/.test(V.textContent);o.dit=/186 parutions depuis sa validation, les 25 plus récentes sont listées\. Les recommandations sont cherchées à part\./.test(V.textContent.replace(/ /g,' '));
+    o.reco=/A guideline published elsewhere/.test(V.textContent);
+    {const on=V.querySelector('[data-vltab].on'),off=V.querySelector('[data-vltab]:not(.on)'),a=on&&getComputedStyle(on),b=off&&getComputedStyle(off);o.onglet=!!a&&!!b&&on.dataset.vltab==='lire'&&a.backgroundColor!==b.backgroundColor&&a.color!==b.color&&a.borderTopColor!==b.borderTopColor;}   /* A884 */
+    o.dit=/186 parutions depuis sa validation, les 25 plus récentes sont listées\. Les recommandations sont cherchées à part\./.test(V.textContent.replace(/ /g,' '));
     veilleModal.classList.remove('on');return o;});
   const es=appels.filter(u=>/esearch/.test(u)),q1=(es[0]||'').match(/term=([^&]*)/),q2=(es[1]||'').match(/term=([^&]*)/);
   t('A882 · deux recherches par élément : celle des revues suivies, puis les seules recommandations dans tout PubMed (sans revue) ; une recommandation parue ailleurs arrive, en tête ; une recherche qui ramène plus qu’elle ne montre le dit',
-    es.length===2&&q1&&/"Resuscitation"\[ta\]/.test(q1[1])&&q2&&!/\[ta\]/.test(q2[1])&&/Practice Guideline\[pt\] OR Guideline\[pt\] OR Consensus Development Conference\[pt\]\)$/.test(q2[1])&&g.ids==='pm:777,pm:401,pm:402'&&g.n===186&&g.reco&&g.dit,JSON.stringify({g,n:es.length,q2:q2&&q2[1]}));
+    es.length===2&&q1&&/"Resuscitation"\[ta\]/.test(q1[1])&&q2&&!/\[ta\]/.test(q2[1])&&/Practice Guideline\[pt\] OR Guideline\[pt\] OR Consensus Development Conference\[pt\]\)$/.test(q2[1])&&g.ids==='pm:777,pm:401,pm:402'&&g.n===186&&g.reco&&g.dit&&/\[MeSH Major Topic\]/.test(q2[1]),JSON.stringify({g,n:es.length,q2:q2&&q2[1]}));
+  t('A884 · l’onglet choisi de la veille (« À lire ») se distingue des autres : fond, encre et bord',g.onglet,JSON.stringify(g));
   await page.close();
 });
 
@@ -11935,7 +11938,7 @@ await sec('A877-A879 · la veille d’après le titre, les questions écrites pa
     o.id=f.id;return o;});
   const tt=appels.filter(u=>/\[tt\]/.test(u)).map(u=>(u.match(/term=([^&]*)/)||[])[1]);
   t('A877 · sans numéro d’article, la veille part du TITRE : PubMed est interrogé sur ses mots (d’abord tous, puis moins s’il trouve trop peu), les articles trouvés donnent le terme, la recherche datée suit et une parution arrive — sans aucun réglage',
-    v.mode==='auto'&&v.cle==='t:anaphylaxie adulte'&&tt.join('|')==='anaphylaxie[tt] AND adulte[tt]|anaphylaxie[tt]'&&v.a==='Anaphylaxis'&&v.ak===v.cle&&v.termes==='Anaphylaxis'&&v.n===1&&/Termes trouvés par PubMed d’après le titre : Anaphylaxis/.test(v.dit),JSON.stringify({v:{...v,dit:v.dit.slice(0,260)},tt}));
+    v.mode==='auto'&&v.cle==='t2:anaphylaxie adulte'&&tt.join('|')==='anaphylaxie[tt] AND adulte[tt]|anaphylaxie[tt]'&&v.a==='Anaphylaxis'&&v.ak===v.cle&&v.termes==='Anaphylaxis'&&v.n===1&&/Termes trouvés d’après le titre : Anaphylaxis/.test(v.dit),JSON.stringify({v:{...v,dit:v.dit.slice(0,260)},tt}));
   const n1=appels.length;
   const v2=await page.evaluate(async()=>{const o={},f=fiches[0];await veilleRun(false);o.calme=true;
     f.title='Zzzz qqqq';await veilleRun(false);const c=veille.ca[f.id];o.a=c.a.length;o.ak=c.ak;o.n=veilleN();
@@ -11943,7 +11946,15 @@ await sec('A877-A879 · la veille d’après le titre, les questions écrites pa
     f.title='Anaphylaxie de l’adulte';return o;});
   const tt2=appels.slice(n1).filter(u=>/\[tt\]/.test(u)).length;
   t('A877 · rien n’est redemandé tant que le titre n’a pas changé ; un titre changé relance la recherche ; un titre que PubMed ne connaît pas le dit, sans rien inventer (« À la main » reste la sortie)',
-    tt2===2&&v2.a===0&&v2.ak==='t:zzzz qqqq'&&v2.n===0&&/PubMed n’a rien trouvé d’après le titre/.test(v2.dit),JSON.stringify({v2:{...v2,dit:v2.dit.slice(0,260)},tt2}));
+    tt2===2&&v2.a===0&&v2.ak==='t2:zzzz qqqq'&&v2.n===0&&/PubMed n’a rien trouvé d’après le titre/.test(v2.dit),JSON.stringify({v2:{...v2,dit:v2.dit.slice(0,260)},tt2}));
+  // A885 — un sigle d'urgence a son terme, sans rien demander à PubMed ; un terme porté par trop peu d'articles n'est pas retenu.
+  const n3=appels.length;
+  const v3=await page.evaluate(async()=>{const o={},f=fiches[0];f.title='ACR et ACR réfractaires';await veilleRun(false);const c=veille.ca[f.id];o.a=c.a.join('|');o.ak=c.ak;o.n=veilleN();
+    veilleElOpen(f.id);await __acCalme(300);o.dit=document.getElementById('veilleElModal').textContent.replace(/\s+/g,' ');document.getElementById('veilleElModal').classList.remove('on');
+    o.flou=veilleTitreTermes({Rheumatology:6,Europe:4},22).length;f.title='Anaphylaxie de l’adulte';return o;});
+  const reco3=appels.slice(n3).filter(u=>/esearch/.test(u)).map(u=>(u.match(/term=([^&]*)/)||[])[1]).find(q=>!/\[ta\]/.test(q))||'';
+  t('A885 · « ACR et ACR réfractaires » : le sigle donne « Heart Arrest » sans recherche par mots ; le réglage le montre ; les recommandations sont cherchées là où le terme est le SUJET (descripteur majeur ou titre) ; un terme porté par 6 articles sur 22 n’est pas retenu',
+    v3.a==='Heart Arrest'&&v3.ak==='t2:acr refractaires'&&!appels.slice(n3).some(u=>/\[tt\]/.test(u))&&/Termes trouvés d’après le titre : Heart Arrest/.test(v3.dit)&&/^\("Heart Arrest"\[MeSH Major Topic\] OR "Heart Arrest"\[Title\]\) AND \(Practice Guideline/.test(reco3)&&v3.flou===0,JSON.stringify({v3:{...v3,dit:v3.dit.slice(0,160)},reco3}));
   // 2. A878 — « Revue par l'IA », IA branchée : les questions sont écrites par l'IA, contrôlées, et la séance ne reste jamais en panne.
   const T=await page.evaluate(async()=>{await iaSrvSync();ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});iaSave();appr.mode='ia';apprSave();const f=fiches[0];appr.sujet=null;
     apprOpenView();await __acCalme(300);const tx=iaTexte(f),L=tx.split('\n').filter(l=>/^- /.test(l)&&l.length>14).map(l=>l.slice(2));
@@ -12582,6 +12593,7 @@ await sec('A852 · la veille sans IA : ce qui est paru depuis la validation, par
     return route.fulfill({status:404,headers:cors,body:'nf'});});
   await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
   const r=await page.evaluate(async()=>{const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],o={},f=fiches[0];
+    fiches.concat(protocols).forEach(e=>{if(e!==f)veille.els[e.id]={m:'off',t:[]};});   // A885 : l'exemple « Arrêt cardiaque (ACR) » aurait sa veille par son sigle — ce décor n'en suit qu'un
     f.status='validated';f.validatedAt='2024-03';veille.els[f.id]={m:'man',t:['heart arrest']};veilleSave();
     await veilleRun(true);
     o.n=veilleN();

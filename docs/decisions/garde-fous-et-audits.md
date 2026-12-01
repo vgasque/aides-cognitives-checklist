@@ -367,3 +367,9 @@ Versionnage sémantique : correctif → patch (Z), nouvelle fonctionnalité → 
 Versionnage sémantique : correctif → patch (Z), nouvelle fonctionnalité → mineure (Y).
 Ne jamais pousser (`git push`) sans demande explicite de l'utilisateur.
 
+### `check-classes`, troisième contrôle — un état émis a sa règle (v5.181.2, A884)
+
+La purge d'A844 (v5.166) a retiré `.mdb-chip.on` alors que six gabarits l'émettaient encore : `mdb-chip` et `on` gardant
+chacune une règle, le contrôle « une classe émise a une règle » restait vert. Le troisième contrôle part des états
+conditionnels des gabarits (`${cond?' on':''}`, `sel`, `open`) et exige une règle qui vise la classe AVEC l'état. Un état
+sans dessin propre s'inscrit dans `ETAT_EXEMPT`, avec sa raison. Vérifié capable d'échouer sur le défaut d'origine.

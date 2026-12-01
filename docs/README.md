@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A883** à la v5.181.1 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A885** à la v5.181.2 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -505,6 +505,8 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A881 | `lot-v5-181.md` | L'Identité des éditeurs porte une rangée « Veille » (`veilleEdHtml`) : l'état, « Régler » ; vaut pour un brouillon, la recherche commence à la validation ; le réglage reste hors du modèle (`veille.els`) |
 | A882 | `lot-v5-181.md` | Les recommandations sont cherchées à part, dans tout PubMed (`veilleRecoQuery`) : jamais coupées par les 25 plus récentes, et reçues même hors des revues suivies ; au-delà de 25, « À lire » dit combien et comment resserrer (`c.n`) ; mesures par terme — amende A852 |
 | A883 | `lot-v5-181-1.md` | Racine de « Moi » au téléphone : « Connecter un appareil » ouvre le viseur en un toucher (`data-mescan`) ; « Connexions temporaires » dit « n en cours · fins de garde » et mène à la page (appareils, heures) ; un libellé de la racine passe à la ligne plutôt que d'être coupé — amende A880 |
+| A884 | `lot-v5-181-2.md` | `.mdb-chip.on` rétablie (purge asymétrique d'A844, v5.166 : suivi, « À faire », veille sans pastille choisie) ; `check-classes` : un état conditionnel émis a une règle qui le vise (`ETAT_EXEMPT` pour cinq crochets) |
+| A885 | `lot-v5-181-2.md` | Veille d'après le titre, rectifiée : table fermée des sigles d'urgence (`VEILLE_SIGLES`), sigle en capitales compté comme mot, jamais plus de la moitié des mots lâchés, terme porté par 60 % des articles (`veilleTitreTermes`), sinon « À régler » ; recommandations de tout PubMed au sujet seulement (`[MeSH Major Topic]`, `[Title]`) ; mesures sur quatorze titres — rectifie A877, amende A882 |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |
