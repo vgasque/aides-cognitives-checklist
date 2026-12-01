@@ -601,6 +601,22 @@ ne rien conclure : le score reste celui que l'utilisateur se donne.
 **La veille.** Chercher des termes d'après le titre reste une **recherche simple** sur le contenu de l'auteur : le
 logiciel propose des mots-clés, affichés et corrigeables, et ne dit toujours rien de ce qu'une parution change.
 
+#### Le cas de la lecture d'office par l'IA (v5.186.0)
+
+Un compte peut demander à son IA branchée de lire, **sans geste**, les parutions nouvelles de sa veille. Repassé à
+la grille avant le code : (1) **la sortie est la même** que celle de « Lire avec une IA » (ci-dessous et § « IA par
+copier-coller ») : des extraits du texte de l'utilisateur et des phrases du résumé de la parution, retrouvés à la
+lettre par le code, avec un mot de l'IA sur leur rapport (confirme, nuance, remet en question) — une lecture
+documentaire, rien d'individualisé, aucune donnée de patient, aucune valeur chiffrée écrite par l'IA ; (2) **ce qui
+change est l'absence de geste**, donc l'affichage d'un contenu que l'utilisateur n'a ni rédigé ni demandé à
+l'instant : il est **étiqueté** partout où il paraît (« Lu d'office par votre IA », « Lecture par une IA, à
+vérifier »), et placé SOUS la parution, jamais dans une aide ; (3) **l'IA ne décide rien** : elle ne marque rien
+« lu », n'écarte rien, ne crée aucune tâche et n'écrit dans aucun contenu — la conséquence d'une lecture reste un
+geste humain (les trois issues) ; (4) **jamais en session**, jamais dans l'écran d'une aide ; (5) éteinte par
+défaut, plafonnée par l'utilisateur. **La ligne à ne pas franchir** : une lecture d'office qui modifierait une
+aide, qui hiérarchiserait les aides « à risque », ou qui s'afficherait pendant un soin — la qualification serait à
+rouvrir.
+
 #### Le cas de l'IA branchée (v5.178.0)
 
 Ce qui change par rapport au copier-coller : ce n'est plus l'utilisateur qui porte la demande, c'est **l'application
@@ -946,11 +962,17 @@ bibliothèque de l'élément.
 
 ### 3.7 IA branchée (v5.178) — ce qui sort de l'appareil
 
-Facultatif, éteint au départ, et jamais automatique : rien ne part tant qu'un compte n'a pas enregistré une clé, puis
+Facultatif et éteint au départ : rien ne part tant qu'un compte n'a pas enregistré une clé, puis
 à chaque demande qu'il fait lui-même (« Faire relire », « Lire avec une IA », un cas clinique, et depuis la v5.180
 une révision en mode « Revue par l'IA », dont la carte annonce « Questions écrites par votre IA » : le texte de
 l'élément part alors, sans réponse ni question de l'utilisateur). Jamais pendant une
 session, jamais depuis un appareil temporaire. Sans compte ou sans clé, le § 3.6 (copier-coller) s'applique seul.
+
+**Une seule demande peut partir sans geste : la lecture d'office (v5.186).** Elle est éteinte tant que le compte ne
+l'a pas allumée (Veille et IA, « Sans que vous le demandiez »). Allumée, l'appareil envoie de lui-même, pour les
+recommandations, méta-analyses et essais nouveaux de la veille, la même demande que « Lire avec une IA » : le texte de
+l'élément concerné, le titre et le numéro de la parution — au plus 3, 5, 10 ou 20 fois par jour selon le réglage,
+jamais deux fois pour la même parution, jamais pendant une session. L'écran du réglage le dit en ces termes.
 
 | Ce qui part | De | Vers | Quand |
 |---|---|---|---|
@@ -968,7 +990,10 @@ la demande, ni la réponse, ni le titre de l'élément**, et ses journaux n'en p
 relire la clé, même chiffrée. « Retirer » efface la ligne ; la suppression du compte efface tout.
 
 **Ce que l'appareil conserve.** Le fournisseur, le modèle et les 4 caractères (`ac-ia`, par espace), pour savoir sans
-réseau s'il faut proposer l'envoi. La réponse d'une IA n'est gardée que sur un geste, en note de suivi (§ 3.6).
+réseau s'il faut proposer l'envoi. La réponse d'une IA n'est gardée que sur un geste, en note de suivi (§ 3.6) —
+sauf les lectures d'office (v5.186) : les 40 dernières sont gardées sur l'appareil qui les a faites (`ac-veille`),
+et une marque par parution (l'élément, le verdict en un mot, l'heure) suit le compte avec l'état de lecture (§ 3.8),
+pour qu'un autre appareil ne refasse pas la demande.
 
 **Le fournisseur d'IA.** C'est le compte qui le choisit et qui fournit sa clé, donc son contrat avec lui : la durée
 de conservation et l'usage des demandes chez le fournisseur dépendent des conditions de CE contrat, que

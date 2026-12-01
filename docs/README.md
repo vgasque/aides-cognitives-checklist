@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A892** à la v5.185.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A893** à la v5.186.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -514,6 +514,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A890 | `lot-v5-183-1.md` | Vérifié sur les vraies réponses (HAS 49/50, Crossref 60/60) : une parution de la HAS n'est plus refusée pour son chemin (facultatif, adresse reconstruite de l'identifiant) ; « Sociétés » : les parutions rapprochées en tête de chaque source, le reste replié sous « Autres sujets » — rectifie A889 |
 | A891 | `lot-v5-184.md` | « Un cas clinique » demande sur quel élément : le proposé (`apprCasScore` : aide à étapes et embranchements d'abord, texte trop mince exclu ; jamais l'un des deux derniers joués), « Au hasard », ou la liste ; « Ne plus me le proposer » en fin de séance (`appr.non`) écarte des propositions, pas du choix ; sur l'appareil seulement — amende A855, A853 |
 | A892 | `lot-v5-185.md` | « Lu » partagé avec la bibliothèque : lu, à confronter, écartée, remise à lire valent pour ses éditeurs (`veille_lu`, `Sync._syncVlu`) ; l'état effectif est le geste le plus récent (`veilleEff`) ; une parution qui rejoint un élément de « Perso » n'est pas couverte ; la table n'a aucune colonne de compte — « où, jamais qui » ; serveur à rejouer ; formes écartées |
+| A893 | `lot-v5-186.md` | Lecture d'office des nouvelles parutions par l'IA branchée (`iaAuto`) : éteinte au départ, plafond par jour au choix, types forts seulement, jamais deux fois (la marque `st[k].ia` suit le compte), toute erreur arrête la série, jamais en session ; elle ne décide rien — une ligne étiquetée et « Voir la lecture » ; § 2 et registre § 3.7 mis à jour ; formes écartées |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |

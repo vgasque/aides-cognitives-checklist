@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [5.186.0] — 2026-12-01
+La lecture d'office par votre IA, éteinte au départ (A893). Ni schéma ni fonction à redéployer (la fonction `ia`
+de la v5.178 suffit).
+- Veille et IA : un réglage « Lire d'office les nouvelles parutions », sous « Sans que vous le demandiez ». Il est
+  éteint tant que vous ne l'allumez pas, et n'existe que si votre IA est branchée.
+- Un plafond par jour : 3, 5, 10 ou 20 lectures. Chaque lecture est une demande comptée sur votre clé.
+- Seules les recommandations, méta-analyses et essais « à lire » sont lus, dans cet ordre. Une publication n'est
+  jamais lue deux fois, même depuis un autre appareil.
+- L'IA ne décide rien : elle ne marque rien « lu », n'écarte rien, ne crée aucune tâche. Elle ajoute une ligne
+  sous la publication (« Lu d'office par votre IA · … ») et « Voir la lecture ».
+- Une erreur arrête la série ; rien ne tourne pendant une session.
+- Le libellé de « Écrire un cas clinique » dit « sur l'élément que vous choisissez ».
+- Non vérifié : avec une vraie clé chez un vrai fournisseur.
+
 ## [5.185.0] — 2026-12-01
 « Lu » partagé avec la bibliothèque (A892). **Serveur à rejouer** (`supabase/schema.sql`) ; sans cela rien ne
 casse, chaque « Lu » reste personnel.
@@ -231,16 +245,3 @@ L'aide par une IA, par copier-coller (A854). Éteinte au départ. Aucune mise à
   votre consigne modifiable, retour au texte par défaut ; les règles ajoutées par l'app se lisent, sans se modifier.
 - Rien n'est proposé pendant une session. Vous copiez vous-même le texte de votre aide vers l'IA : n'y ajoutez
   jamais de donnée de patient (registre § 3.6).
-
-## [5.173.0] — 2026-11-29
-Apprendre : réviser une aide ou un protocole, sans IA et hors ligne (A853). Aucune mise à jour du serveur.
-- **Une page « Apprendre »** (porte dans l'onglet Moi, rangée de la colonne au bureau) liste ce qui se révise, avec
-  en tête l'élément de la semaine — le même pour toute l'équipe.
-- **Trois formes d'exercice, tirées de votre texte** : le texte à trous (une dose, un débit, un délai à retrouver),
-  les étapes d'un bloc à remettre dans l'ordre, la question ouverte (on écrit de mémoire, on relit le texte, on se
-  juge soi-même). Pas de QCM : il souffle la réponse et affiche des valeurs fausses.
-- **L'app compare à la lettre et ne convertit rien** : bon nombre mais autre unité, elle montre les deux et vous
-  laisse juger.
-- **Ce qui a été manqué revient en premier** à la révision suivante du même élément.
-- Les résultats restent sur l'appareil ; rien n'est envoyé, ni au serveur ni à l'équipe. La révision ne démarre ni
-  pendant une session, ni sur un poste partagé.
