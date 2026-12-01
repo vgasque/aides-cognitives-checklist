@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Hgp0N+5QU9V9UGnWEGtzsmr5kQ1qSbGU5Dl9i6ZoiXM='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-d9+wBB4PuRUq9VUW5kYbLtjpfCGM0Wma6GiO6gXXYKQ='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11609,7 +11609,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='5.183.1';
+const APP_VERSION='5.184.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14777,7 +14777,9 @@ function apprPick(exos,res,seed,max){const R=apprRng(seed),sh=a=>{a=a.slice();fo
   tri.forEach(x=>{if(out.length>=(max||8))return;const cap=x.k==='ordre'?2:4;if(parK[x.k]>=cap)return;parK[x.k]++;
     if(x.k==='ordre'){let m=sh(x.steps.map((s,i)=>i));if(m.every((v,i)=>v===i))m=m.slice(1).concat(m[0]);out.push(Object.assign({},x,{mix:m}));}else out.push(x);});
   return out;}
-function sanitizeAppr(x){x=(x&&typeof x==='object')?x:{};const o={res:Object.create(null),his:[],mode:x.mode==='ia'?'ia':'sans'};
+function sanitizeAppr(x){x=(x&&typeof x==='object')?x:{};const o={res:Object.create(null),his:[],mode:x.mode==='ia'?'ia':'sans',non:Object.create(null),cas:[]};
+  if(x.non&&typeof x.non==='object'&&!Array.isArray(x.non))Object.keys(x.non).slice(0,500).forEach(k=>{if(safeMetaId(k)&&!badKey(k))o.non[k]=1;});   // A891 : ce qu'on ne veut plus se voir proposer
+  (Array.isArray(x.cas)?x.cas:[]).slice(-6).forEach(k=>{if(safeMetaId(k)&&!badKey(k))o.cas.push(k);});   // A891 : les derniers cas joués, pour ne pas reproposer le même
   if(x.res&&typeof x.res==='object'&&!Array.isArray(x.res))Object.keys(x.res).slice(-4000).forEach(k=>{const v=x.res[k],m=k.match(/^([A-Za-z0-9_-]{1,64})\|([A-Za-z0-9_-]{1,80})$/);
     if(m&&!badKey(m[1])&&v&&typeof v==='object'&&['ok','part','no'].indexOf(v.r)>=0)o.res[k]={r:v.r,at:(typeof v.at==='number'&&isFinite(v.at)&&v.at>0)?v.at:0};});
   (Array.isArray(x.his)?x.his:[]).slice(-30).forEach(h=>{if(h&&typeof h==='object'&&safeMetaId(h.el))o.his.push({el:h.el,at:(typeof h.at==='number'&&isFinite(h.at)&&h.at>0)?h.at:0,n:Math.max(0,Math.min(99,Math.floor(+h.n||0))),ok:Math.max(0,Math.min(99,Math.floor(+h.ok||0)))});});
@@ -14790,7 +14792,28 @@ const apprLive=()=>Object.keys(liveSessions).length>0||document.body.classList.c
 const apprEls=()=>homeVis().filter(e=>e&&!e.deletedAt&&e.status!=='draft'&&apprExosDe(e).length>=2).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
 const apprWeek=()=>{const d=new Date(),j=new Date(d.getFullYear(),0,1);return d.getFullYear()+'-'+Math.ceil(((d-j)/864e5+j.getDay()+1)/7);};
 // Le sujet de la semaine : tiré par ROTATION (même élément pour toute l'équipe la même semaine, sans serveur).
-function apprSujet(){const els=apprEls();if(!els.length)return null;const w=apprWeek().split('-');return els[((+w[0])*53+(+w[1]))%els.length];}
+function apprSujet(){const els=apprEls();if(!els.length)return null;const w=apprWeek().split('-'),i0=((+w[0])*53+(+w[1]))%els.length;
+  for(let k=0;k<els.length;k++){const e=els[(i0+k)%els.length];if(!apprNon(e.id))return e;}return null;}   // A891 : la rotation saute ce qu'on a écarté
+/* A891 — UN CAS CLINIQUE SUR L'ÉLÉMENT QU'ON VEUT, ET CE QU'ON NE VEUT PLUS SE VOIR PROPOSER (demande de l'auteur :
+   « possibilité de choisir un autre aide/protocole, ou aléatoire, ou bien choisi ? des fois le protocole n'est pas très
+   utile en mode quiz »). Trois entrées dans un seul menu : l'élément PROPOSÉ, « Au hasard », ou la liste.
+   « Bien choisi » se mesure sur le texte même que l'IA recevra (`iaTexte`), sans IA : une aide à étapes vaut mieux
+   qu'un tableau de référence, un embranchement donne une décision à prendre, un texte trop mince ne porte pas un cas.
+   Le proposé tourne parmi le tiers le plus riche, et n'est jamais l'un des deux derniers cas joués.
+   `appr.non` : ce qu'on écarte des PROPOSITIONS (le sujet de la semaine, le proposé, le hasard) — jamais du choix à la
+   main, et réversible au même endroit. Comme le reste de la révision, cela reste sur l'appareil. */
+const apprNon=id=>Object.prototype.hasOwnProperty.call(appr.non,id);
+// La richesse d'un élément pour un cas (PURE, testée) : 0 = trop mince pour en porter un.
+function apprCasScore(e){if(!e||typeof e!=='object')return 0;const t=iaTexte(e),L=t.split('\n').filter(x=>x.trim()).length,aide=Array.isArray(e.blocks);
+  if(t.length<300||L<6)return 0;
+  return 1+(aide?2:0)+(aide&&e.blocks.some(b=>b&&b.kind==='decision')?1:0)+(L>=14?1:0)+(t.length>=1200?1:0);}
+// Ce qui peut porter un cas, du plus riche au moins riche ; l'ordre est stable (PURE sur ses entrées).
+const apprCasEls=()=>apprEls().map(e=>({e,sc:apprCasScore(e)})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc||String(a.e.id).localeCompare(String(b.e.id)));
+function apprCasChoix(L,non,vus,tour){const C=L.filter(x=>!non(x.e.id));if(!C.length)return null;   // PURE, testée
+  const haut=C.slice(0,Math.max(3,Math.ceil(C.length/3))),frais=haut.filter(x=>vus.slice(-2).indexOf(x.e.id)<0),P=frais.length?frais:haut;
+  return P[((tour%P.length)+P.length)%P.length].e;}
+const apprCasSujet=()=>{const w=apprWeek().split('-');return apprCasChoix(apprCasEls(),apprNon,appr.cas,(+w[0])*53+(+w[1])+appr.cas.length);};
+function apprCasHasard(){const C=apprCasEls().filter(x=>!apprNon(x.e.id)),d=appr.cas.slice(-1)[0],P=C.filter(x=>x.e.id!==d);const L=P.length?P:C;return L.length?L[Math.floor(Math.random()*L.length)].e:null;}
 const apprResOf=el=>{const o=Object.create(null);Object.keys(appr.res).forEach(k=>{const i=k.indexOf('|');if(k.slice(0,i)===el)o[k.slice(i+1)]=appr.res[k];});return o;};
 let _ap={v:'home',el:null,exos:[],i:0,st:null,sco:[]};
 // A866 : le mode « Revue par l'IA » ne tire que des questions ouvertes (la maquette : « 5 questions, réponse libre »).
@@ -14810,9 +14833,10 @@ function apprStart(id){const e=suiviEnt(id);if(!e||apprLive()||!apprOn())return;
   apprStartTexte(e);}
 function apprStartTexte(e){if(!e||apprLive()||!apprOn())return;const exos=apprPick(apprTirage(e),apprResOf(e.id),apprWeek()+e.id,8);if(!exos.length)return;
   _ap={v:'run',el:e.id,exos,i:0,st:null,sco:[]};apprRepaint();}
-// Un cas fictif sur l'élément de la semaine (A855) : il se joue comme une question ouverte, relue sur le texte entier.
-function apprCas(l){const en=apprSujet();if(!en||apprLive()||APPR_LIEUX.indexOf(l)<0)return;const texte=iaTexte(en);
+// Un cas fictif sur un élément (A855 ; A891 : celui qu'on a choisi) : il se joue comme une question ouverte, relue sur le texte entier.
+function apprCas(l,en){if(!en||apprLive()||APPR_LIEUX.indexOf(l)<0)return;const texte=iaTexte(en);
   iaAsk('cas',{nom:String(en.title||'').trim()||'Sans titre',texte,lieu:l},res=>{
+    appr.cas.push(en.id);appr.cas=appr.cas.slice(-6);apprSave();
     _ap={v:'run',el:en.id,i:0,st:null,sco:[],exos:[{k:'libre',id:'cas',ctx:'Cas fictif écrit par une IA · '+l,q:iaTypo(res.situation)+'\n\n'+iaTypo(res.question),rep:texte.split('\n').slice(1).map(x=>x.replace(/^- /,'').trim()).filter(Boolean).slice(0,60)}]};apprRepaint();});}
 function apprNote(r){const x=_ap.exos[_ap.i];if(!x)return;if(!x.ia)appr.res[_ap.el+'|'+x.id]={r,at:Date.now()};   // A878 : une question écrite par l'IA ne revient jamais — son résultat n'est pas gardé (la séance, si)
   _ap.sco[_ap.i]=r;apprSave();
@@ -14861,17 +14885,18 @@ function apprViewHtml(){
     return `<div class="ap-q">Révision terminée · ${_ap.sco.filter(v=>v==='ok').length} sur ${_ap.exos.length}</div>`
       +(rate.length?`<div class="su-sub">À revoir · ${rate.length}</div><div class="ap-rev">${rate.map(o=>`<div class="ap-l"><span class="su-late" aria-hidden="true">△</span><span>${quoi(o.x)}</span></div>`).join('')}</div><p class="hint">Ces points reviendront en premier à la prochaine révision de cet élément.</p>`:`<p class="hint">Rien à revoir.</p>`)
       +(e?`<p class="su-foot"><button type="button" class="linkbtn" data-apnoter="${esc(e.id)}">Écrire une remarque dans son suivi</button></p>`:'')   // A860
+      +(e?`<p class="su-foot"><button type="button" class="linkbtn" data-apnon="${esc(e.id)}">${apprNon(e.id)?'Me le proposer de nouveau':'Ne plus me le proposer'}</button></p>`:'')   // A891
       +`<div class="ap-foot">${e?`<button type="button" class="btn" data-apopen="${esc(e.id)}">Ouvrir ${Array.isArray(e.blocks)?'l’aide':'le protocole'}</button>`:''}<button type="button" class="btn primary" data-aphome data-dlgdef>Terminé</button></div>`;}
   if(_ap.v==='his')return `<div class="ap-top"><button type="button" class="linkbtn" data-aphome>${uiIcon('chev',14,{cls:'ap-back'})}Apprendre</button><span class="su-s">Mes séances · ${appr.his.length}</span></div>`
     +(appr.his.length?`<div class="vi-card">${appr.his.slice().reverse().map(x=>`<div class="vi-row"><span class="vi-t"><span class="su-l">${esc(suiviEntTitle(x.el))}</span><span class="su-s">le ${suiviDay(x.at)}</span></span><span class="vi-val">${x.ok} sur ${x.n}</span></div>`).join('')}</div><p class="hint">Le score est celui que vous vous êtes donné. Il reste sur cet appareil.</p>`
       :`<div class="empty"><b>Aucune séance</b>Une révision menée à son terme s’inscrit ici.</div>`);
   const els=apprEls(),suj=apprSujet(),chev=uiIcon('chev',16);
   if(!els.length)return `<div class="empty"><b>Rien à réviser pour l’instant</b>La révision tire ses exercices du texte d’une aide ou d’un protocole validé : il en faut au moins un.</div>`;
-  const mIa=apprModeIa(),nq=Math.min(mIa?4:8,apprTirage(suj).length),h=appr.his.filter(x=>x.el===suj.id).slice(-1)[0];
+  const mIa=apprModeIa(),nq=suj?Math.min(mIa?4:8,apprTirage(suj).length):0,h=suj?appr.his.filter(x=>x.el===suj.id).slice(-1)[0]:null;
   return (iaCan('relire')?`<div class="ap-mode">${apSegHtml('Manière de réviser','data-apmode',mIa?'ia':'sans',[['ia','Revue par l’IA'],['sans','Sans IA']])}</div>`:'')
-    +`<div class="su-sub">Cette semaine</div><div class="vi-card"><button type="button" class="vi-row vi-nav" data-apstart="${esc(suj.id)}"><span class="vi-t"><span class="su-l">Révision · ${esc(String(suj.title||'').trim()||'Sans titre')}</span><span class="su-s">${mIa?(apprQuizIa()?'Questions écrites par votre IA, réponse libre':nb(nq,'question')+', réponse libre'):nb(nq,'exercice')}${h?' · révisé le '+suiviDay(h.at):''}</span></span>${chev}</button></div>`
+    +(!suj?'':`<div class="su-sub">Cette semaine</div><div class="vi-card"><button type="button" class="vi-row vi-nav" data-apstart="${esc(suj.id)}"><span class="vi-t"><span class="su-l">Révision · ${esc(String(suj.title||'').trim()||'Sans titre')}</span><span class="su-s">${mIa?(apprQuizIa()?'Questions écrites par votre IA, réponse libre':nb(nq,'question')+', réponse libre'):nb(nq,'exercice')}${h?' · révisé le '+suiviDay(h.at):''}</span></span>${chev}</button></div>`)
     +`<div class="vi-card"><button type="button" class="vi-row vi-nav" data-appick aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Réviser une aide ou un protocole</span></span>${chev}</button>`
-    +(iaCan('cas')&&(mIa||!iaCan('relire'))?`<button type="button" class="vi-row vi-nav" data-apcasm aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Un cas clinique</span><span class="su-s">fictif, écrit par votre IA d’après l’élément de la semaine</span></span>${chev}</button>`:'')
+    +(iaCan('cas')&&(mIa||!iaCan('relire'))&&apprCasEls().length?`<button type="button" class="vi-row vi-nav" data-apcasm aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Un cas clinique</span><span class="su-s">fictif, écrit par votre IA d’après l’élément que vous choisissez</span></span>${chev}</button>`:'')
     +`<button type="button" class="vi-row vi-nav" data-aphis><span class="vi-t"><span class="su-l">Mes séances</span></span><span class="vi-val">${appr.his.length||''}</span>${chev}</button></div>`
     +`<p class="hint">Indisponible pendant une session en cours. Les résultats restent sur cet appareil.</p>`;}
 function apprDoorHtml(){if(!apprOn())return '';return `<button type="button" class="su-door" data-apdoor>${uiIcon('bulb',20)}<span class="su-door-t">Apprendre<span class="su-s">réviser une aide ou un protocole</span></span>${uiIcon('chev',16)}</button>`;}
@@ -14896,11 +14921,22 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
   if(cl('[data-apquit]')||cl('[data-aphome]')){apprHome();return;}
   if((b=cl('[data-apmode]'))){appr.mode=b.dataset.apmode==='ia'?'ia':'sans';apprSave();apprRepaint();return;}
   if(cl('[data-aphis]')){_ap.v='his';apprRepaint();return;}
-  if((b=cl('[data-appick]'))){const els=apprEls().sort(byTitle);
+  if((b=cl('[data-appick]'))){const els=apprEls().sort(byTitle),prop=els.filter(e=>!apprNon(e.id));
     openPickMenu(b.parentNode,Object.assign({aria:'Réviser quel élément',title:'Réviser quel élément ?',trigger:b,value:'',
-      options:els.map(e=>{const h=appr.his.filter(y=>y.el===e.id).slice(-1)[0];return {val:e.id,name:String(e.title||'').trim()||'Sans titre',sub:nb(apprTirage(e).length,apprModeIa()?'question':'exercice')+(h?' · révisé le '+suiviDay(h.at):''),ic:uiIcon(Array.isArray(e.blocks)?'list':'doc',16)};}),
-      onPick:v=>apprStart(v)},deskFlot()));return;}
-  if((b=cl('[data-apcasm]'))){openPickMenu(b.parentNode,Object.assign({aria:'Où se passe le cas',title:'Où se passe-t-il ?',trigger:b,value:'',seuilFiltre:99,options:APPR_LIEUX.map(l=>({val:l,name:l})),onPick:v=>apprCas(v)},deskFlot()));return;}
+      options:(prop.length>1?[{val:'?',name:'Au hasard',sub:'parmi '+nb(prop.length,'élément'),ic:uiIcon('shuffle',16)}]:[]).concat(els.map(e=>{const h=appr.his.filter(y=>y.el===e.id).slice(-1)[0];return {val:e.id,name:String(e.title||'').trim()||'Sans titre',sub:nb(apprTirage(e).length,apprModeIa()?'question':'exercice')+(h?' · révisé le '+suiviDay(h.at):'')+(apprNon(e.id)?' · plus proposé':''),ic:uiIcon(Array.isArray(e.blocks)?'list':'doc',16)};})),
+      onPick:v=>apprStart(v==='?'?prop[Math.floor(Math.random()*prop.length)].id:v)},deskFlot()));return;}
+  /* A891 : « Sur quel élément ? » (le proposé, au hasard, ou la liste), puis « Où se passe-t-il ? ». */
+  if((b=cl('[data-apcasm]'))){const L=apprCasEls(),sug=apprCasSujet(),nProp=L.filter(x=>!apprNon(x.e.id)).length,T=e=>String(e.title||'').trim()||'Sans titre';
+    const lieu=en=>{if(!en)return;openPickMenu(b.parentNode,Object.assign({aria:'Où se passe le cas',title:'Où se passe-t-il ?',ctx:T(en),trigger:b,value:'',seuilFiltre:99,options:APPR_LIEUX.map(l=>({val:l,name:l})),onPick:v=>apprCas(v,en)},deskFlot()));};
+    if(L.length===1){lieu(L[0].e);return;}
+    openPickMenu(b.parentNode,Object.assign({aria:'Un cas sur quel élément',title:'Un cas sur quel élément ?',trigger:b,value:'',
+      options:(sug?[{val:'*',name:T(sug),sub:'Proposé',ic:uiIcon('bulb',16)}]:[]).concat(nProp>1?[{val:'?',name:'Au hasard',sub:'parmi '+nb(nProp,'élément'),ic:uiIcon('shuffle',16)}]:[],[{head:'Choisir'}],
+        L.map(x=>x.e).sort(byTitle).map(e=>({val:e.id,name:T(e),sub:(Array.isArray(e.blocks)?'Aide':'Protocole')+(apprNon(e.id)?' · plus proposé':''),ic:uiIcon(Array.isArray(e.blocks)?'list':'doc',16)}))),
+      onPick:v=>lieu(v==='*'?sug:v==='?'?apprCasHasard():(L.find(x=>x.e.id===v)||{}).e)},deskFlot()));return;}
+  if((b=cl('[data-apnon]'))){const id=b.dataset.apnon,en=suiviEnt(id);if(!en)return;
+    if(apprNon(id)){delete appr.non[id];toast('« '+(String(en.title||'').trim()||'Sans titre')+' » sera de nouveau proposé.',3000,true);}
+    else{appr.non[id]=1;toast('« '+(String(en.title||'').trim()||'Sans titre')+' » ne sera plus proposé. Vous pouvez toujours le choisir.',4000,true);}
+    apprSave();apprRepaint();return;}
   if((b=cl('[data-apnoter]'))){const id=b.dataset.apnoter;apprModal.classList.remove('on');apprHome();suiviEdOpen({ent:id,k:'note'});return;}   // la fenêtre de la note est déclarée AVANT « Apprendre » (A616) : on la ferme
   if((b=cl('[data-apopen]'))){const id=b.dataset.apopen;apprModal.classList.remove('on');if(fiches.some(x=>x.id===id))openRead(id);else openProtocolRead(id);return;}
   const x=_ap.v==='run'?_ap.exos[_ap.i]:null;if(!x)return;
@@ -25693,6 +25729,7 @@ function uiIcon(name,size,opts){opts=opts||{};const P={
   // « affiner ce qu'on voit ». (Le SVG en dur du bouton #filtTog qui le dupliquait est parti avec lui, A556.)
   // A556 : « Trier et présenter » — deux flèches opposées, la convention du tri.
   sort:'<path d="M7 4v16M3.5 7.5 7 4l3.5 3.5M17 20V4M13.5 16.5 17 20l3.5-3.5"/>',
+  shuffle:'<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',   // A891 : « Au hasard »
   filter:'<path d="M4 6h2.6M11.4 6H20M4 12h8.6M17.4 12H20M4 18h1.6M10.4 18H20"/><circle cx="9" cy="6" r="2.4"/><circle cx="15" cy="12" r="2.4"/><circle cx="8" cy="18" r="2.4"/>',
   // Échelle des blocs (v4.28.0 — remplace l'ex-icône « plan », quasi identique à « flow » :
   // deux dessins à nœud + deux branches côte à côte dans le menu se confondaient) : un RAIL
@@ -44662,7 +44699,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
   window.__ac_test__={mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
-    txNorm,ficheHaystack,protocolHaystack,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
+    txNorm,ficheHaystack,protocolHaystack,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
     pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,monPick,reviewNotes,stepNote,stepShortcut,carryParts,

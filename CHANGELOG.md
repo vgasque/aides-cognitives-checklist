@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## [5.184.0] — 2026-12-01
+Un cas clinique sur l'élément de votre choix (A891). Ni schéma ni fonction à redéployer.
+- Apprendre, « Un cas clinique » : vous choisissez l'élément — celui que l'app propose, « Au hasard », ou un autre
+  dans la liste — puis le lieu.
+- L'élément proposé est pris parmi les plus riches (une aide à étapes et à embranchements d'abord) et n'est jamais
+  l'un des deux derniers cas joués. Un texte trop court n'est pas proposé pour un cas.
+- En fin de séance, « Ne plus me le proposer » écarte un élément des propositions (sujet de la semaine, cas proposé,
+  hasard). Il reste dans les listes et se remet au même endroit.
+- « Réviser une aide ou un protocole » offre aussi « Au hasard ».
+- Ces choix restent sur l'appareil, comme les résultats de révision.
+
 ## [5.183.1] — 2026-12-01
 Les deux nouvelles sources de la veille, vérifiées sur leurs vraies réponses (A890).
 - Veille, HAS : une publication dont l'adresse sort du format habituel n'est plus écartée (une sur cinquante le
@@ -241,14 +252,3 @@ La veille : ce qui est paru depuis la validation de vos aides et protocoles (A85
   disparaissait à chaque caractère jusqu'au relâchement, et restait éteint touche maintenue).
 - À essayer sur appareil : PubMed n'a pas pu être joint depuis l'environnement de développement. S'il refuse l'appel
   du navigateur, l'écran affiche « PubMed n'a pas répondu ».
-
-## [5.171.0] — 2026-11-29
-« À faire » se range par urgence (A851), et la cible « veille, IA, apprendre » est écrite (A850). Aucune mise à jour du serveur.
-- **Ce qui a dépassé sa date passe en tête** : les tâches en retard et les validations échues sont réunies dans
-  « △ En retard ou échu », au lieu d'être cachées dans leur priorité ou tout en bas de la page.
-- **Toucher une tâche ouvre son aide ou son protocole.** Un crayon, à droite, modifie la tâche.
-- **Une seule rangée de filtres** (Moi · Équipe · Tout). « Regrouper par élément » est en bas de la liste.
-- **« Plus tard » et « Fait » sont repliés**, avec « Afficher » à droite de leur titre.
-- **Le compte de « À faire »** (onglet Moi et colonne de gauche) inclut les validations échues.
-- Rien d'autre ne change pour l'instant : la veille, l'IA et « Apprendre » arriveront par lots (plan dans
-  `docs/decisions/lot-v5-171.md`).

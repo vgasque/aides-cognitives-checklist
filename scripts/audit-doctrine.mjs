@@ -12540,12 +12540,20 @@ await sec('A855 · le cas clinique fictif : écrit d’après le texte, refusé 
     ia.on=true;iaSave();appr.mode='sans';apprRepaint();await __acCalme(200);o.sansIa=!document.querySelector('#apprView [data-apcasm]');   // A878 : « Sans IA » ne propose rien qui passe par l'IA
     appr.mode='ia';apprRepaint();await __acCalme(200);
     ia.t.cas=false;apprRepaint();o.pause=!document.querySelector('#apprView [data-apcasm]');ia.t.cas=true;apprRepaint();await __acCalme(200);
-    document.querySelector('#apprView [data-apcasm]').click();await __acCalme(300);const ops=[...document.querySelectorAll('[role="option"]')];o.lieux=ops.map(b=>b.textContent.trim()).join('|');
+    // A891 : « Sur quel élément ? » d'abord — le proposé, « Au hasard », puis la liste ; on en choisit un AUTRE que le proposé.
+    document.querySelector('#apprView [data-apcasm]').click();await __acCalme(300);
+    const L=apprCasEls(),sug=apprCasSujet(),e1=[...document.querySelectorAll('[data-pickopt]')];o.nEls=L.length;o.sugId=sug.id;
+    o.menu1=e1.map(b=>b.dataset.pickopt).slice(0,2).join('|');o.liste=e1.length-2===L.length;o.prop=e1[0].textContent.replace(/\s+/g,' ').trim();o.propOk=o.prop.includes(String(sug.title).trim())&&/Proposé/.test(o.prop);o.hasard=/Au hasard/.test(e1[1].textContent);
+    const autre=L.map(x=>x.e).find(e=>e.id!==sug.id);o.suj=autre.title;o.autreId=autre.id;
+    document.querySelector('[data-pickopt="'+autre.id+'"]').click();await __acCalme(300);
+    const ops=[...document.querySelectorAll('[role="option"]')];o.lieux=ops.map(b=>b.textContent.trim()).join('|');o.ctx=(document.querySelector('.mm-ctxl')||{}).textContent||'';
     ops.find(b=>/SMUR/.test(b.textContent)).click();await __acCalme(300);o.ouvert=document.getElementById('iaModal').classList.contains('on');
-    o.demande=document.getElementById('iaPrompt').textContent;o.suj=apprSujet().title;o.his=appr.his.length;return o;});
+    o.demande=document.getElementById('iaPrompt').textContent;o.his=appr.his.length;return o;});
   const m0=await mesure('#apprView');
-  t('A855 · éteinte : aucune rangée ; « Sans IA » : aucune non plus (A878) ; en « Revue par l’IA » : « Un cas clinique » ouvre le choix de trois lieux ; la tâche en pause la retire ; la demande porte les règles (« AUCUNE dose »), le lieu et le texte',
+  t('A855 · éteinte : aucune rangée ; « Sans IA » : aucune non plus (A878) ; en « Revue par l’IA » : « Un cas clinique » mène au choix de trois lieux ; la tâche en pause la retire ; la demande porte les règles (« AUCUNE dose »), le lieu et le texte',
     a.eteinte&&a.sansIa&&a.lieux==='Urgences|Régulation|SMUR'&&a.pause&&a.ouvert&&/AUCUNE dose/.test(a.demande)&&/=== LIEU ===\nSMUR/.test(a.demande)&&a.demande.includes(a.suj)&&net(m0),JSON.stringify({eteinte:a.eteinte,sansIa:a.sansIa,lieux:a.lieux,pause:a.pause,ouvert:a.ouvert,m0}));
+  t('A891 · « Un cas clinique » demande d’abord SUR QUEL ÉLÉMENT : le proposé en tête (son titre, « Proposé »), « Au hasard », puis la liste de ce qui peut porter un cas ; l’élément choisi — un autre que le proposé — est rappelé au choix du lieu et c’est SON texte qui part',
+    a.nEls>=2&&a.menu1==='*|?'&&a.liste&&a.propOk&&a.hasard&&a.ctx===String(a.suj).trim()&&a.demande.includes(a.suj),JSON.stringify({n:a.nEls,menu1:a.menu1,liste:a.liste,prop:a.prop,ctx:a.ctx,suj:a.suj}));
   const S='Vous arrivez au domicile d’une femme de 34 ans. Elle est assise au bord du lit, <b>rouge</b>, les lèvres gonflées, et parle par mots hachés.\n\nPA 78/45 mmHg, FC 132/min, SpO2 89 %. Son mari dit qu’elle venait de dîner.';
   await page.fill('#iaAns',JSON.stringify({situation:S+' Elle a reçu 0,5 mg d’adrénaline.',question:'Que faites-vous ?'}));await page.click('#iaModal [data-iaread]');await calme(page,200);
   const r1=await page.evaluate(()=>({err:(document.querySelector('#iaBody .ia-err')||{}).textContent||'',ouvert:document.getElementById('iaModal').classList.contains('on'),run:_ap.v}));
@@ -12561,7 +12569,25 @@ await sec('A855 · le cas clinique fictif : écrit d’après le texte, refusé 
   const d=await page.evaluate(async()=>{const o={};const V=document.getElementById('apprView');o.ctx=/Cas fictif écrit par une IA · SMUR/.test(V.textContent);
     document.getElementById('apTa').value='Adrénaline IM, allonger, oxygène.';V.querySelector('[data-apvoir]').click();await __acCalme(200);
     o.rep=V.querySelectorAll('.ap-rev .ap-l').length;o.relire=!!V.querySelector('[data-iarelire]');V.querySelector('[data-apjuge="part"]').click();await __acCalme(200);
-    o.fin=_ap.v==='fin'&&/Le cas clinique/.test(V.textContent);o.his=appr.his.length;o.res=!!appr.res[_ap.el+'|cas'];return o;});
+    o.fin=_ap.v==='fin'&&/Le cas clinique/.test(V.textContent);o.his=appr.his.length;o.res=!!appr.res[_ap.el+'|cas'];
+    // A891 : le cas joué est noté (il ne sera pas reproposé) ; « Ne plus me le proposer » l'écarte des propositions, pas du choix.
+    const id=_ap.el;o.joue=appr.cas.slice(-1)[0]===id;o.pasRepropose=apprCasEls().length<3||apprCasSujet().id!==id;
+    const bn=V.querySelector('[data-apnon="'+id+'"]');o.lien=bn?bn.textContent.trim():'';bn.click();await __acCalme(300);
+    o.ecarte=apprNon(id)&&(apprSujet()||{}).id!==id&&(apprCasSujet()||{}).id!==id&&V.querySelector('[data-apnon="'+id+'"]').textContent.trim()==='Me le proposer de nouveau';
+    o.garde=JSON.parse(localStorage.getItem(spaceKey(APPR_KEY))).non[id]===1;
+    apprHome();await __acCalme(200);document.querySelector('#apprView [data-apcasm]').click();await __acCalme(300);
+    const rg=document.querySelector('[data-pickopt="'+id+'"]');o.choisissable=!!rg&&/plus proposé/.test(rg.textContent);document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(200);
+    delete appr.non[id];apprSave();
+    // Beaucoup d'éléments : le menu porte un filtre texte (au-delà de huit rangées), insensible aux accents.
+    const n0=fiches.length;['Hémorragie du post-partum','Choc septique','Asthme aigu grave','Noyade','Brûlure grave','Embolie pulmonaire','Hyperkaliémie','Traumatisme crânien'].forEach((ti,i)=>{const c=migrate(JSON.parse(JSON.stringify(fiches[i%2])));c.id='fA891x'+i;c.title=ti;c.status='validated';fiches.push(c);});
+    apprRepaint();await __acCalme(200);document.querySelector('#apprView [data-apcasm]').click();await __acCalme(300);
+    const inp=document.querySelector('.catmenu-filter');o.filtre=!!inp;o.avant=document.querySelectorAll('[data-pickopt]').length;
+    if(inp){inp.value='hemorr';inp.dispatchEvent(new Event('input',{bubbles:true}));await __acCalme(300);}
+    o.apres=[...document.querySelectorAll('[data-pickopt]')].filter(x=>x.getBoundingClientRect().height>0).map(x=>x.textContent.replace(/\s+/g,' ').trim()).join('|');
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(200);fiches.length=n0;apprRepaint();return o;});
+  t('A891 · avec beaucoup d’éléments, le menu porte un filtre texte : « hemorr » ne laisse que « Hémorragie du post-partum » (accents ignorés ; sa rangée de la liste, et « Proposé » si c’est lui)',d.filtre&&d.avant===12&&d.apres.split('|').length<=2&&d.apres.split('|').every(x=>/^Hémorragie du post-partum/.test(x))&&/Aide$/.test(d.apres),JSON.stringify({f:d.filtre,avant:d.avant,apres:d.apres}));
+  t('A891 · le cas joué n’est pas reproposé ; « Ne plus me le proposer » écarte l’élément du sujet de la semaine et du proposé, le garde dans la liste (« plus proposé ») et se défait au même endroit',
+    d.joue&&d.pasRepropose&&d.lien==='Ne plus me le proposer'&&d.ecarte&&d.garde&&d.choisissable,JSON.stringify({joue:d.joue,pr:d.pasRepropose,lien:d.lien,ecarte:d.ecarte,garde:d.garde,ch:d.choisissable}));
   const m2=await mesure('#apprView');
   t('A855 · « Voir le texte » montre le texte de l’élément, « Faire relire par une IA » est offert, on se juge ; un cas n’entre pas dans l’historique des révisions ; aucune requête',
     d.ctx&&d.rep>=4&&d.relire&&d.fin&&d.his===a.his&&d.res&&net(m2)&&!reseau.length,JSON.stringify({d,m2,reseau}));

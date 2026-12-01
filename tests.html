@@ -847,6 +847,18 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   {const V=A.sanitizeAppr(JSON.parse('{"res":{"a1|ti1":{"r":"ok","at":5},"a1|x":{"r":"pirate"},"__proto__|t":{"r":"ok"},"sans-barre":{"r":"ok"},"a2|o1":{"r":"no"}},"his":[{"el":"a1","at":9,"n":8,"ok":999},{"el":"__proto__","n":1},"x"]}'));
     eq('sanitizeAppr : résultats fermés, clé piégée ou mal formée refusée', Object.keys(V.res).sort().join(',')+'§'+V.res['a2|o1'].r+V.res['a2|o1'].at, 'a1|ti1,a2|o1§no0');
     eq('sanitizeAppr : historique borné, élément piégé refusé', JSON.stringify(V.his), '[{"el":"a1","at":9,"n":8,"ok":99}]');}
+  // A891 — un cas clinique sur l'élément de son choix ; ce qu'on ne veut plus se voir proposer
+  {const V=A.sanitizeAppr(JSON.parse('{"non":{"a1":1,"__proto__":1,"constructor":1,"a b":1},"cas":["a1","__proto__","x y","a2",7]}'));
+    eq('sanitizeAppr (A891) : éléments écartés et derniers cas — identifiants sûrs seulement, clés héritées refusées', JSON.stringify([Object.keys(V.non),V.cas]), '[["a1"],["a1","a2"]]');
+    eq('sanitizeAppr : un réglage d’avant garde des listes vides', JSON.stringify([Object.keys(A.sanitizeAppr({}).non),A.sanitizeAppr(null).cas]), '[[],[]]');}
+  {const it=n=>Array.from({length:n},(_,i)=>({id:'i'+i,do:'Faire le geste numéro '+i+' sans attendre',expect:'le résultat attendu numéro '+i}));
+    const aide=(n,dec)=>({title:'Aide',items:it(n),blocks:[{id:'b1',title:'Premier temps',kind:'steps',items:it(n).map(x=>x.id)}].concat(dec?[{id:'b2',kind:'decision',title:'Et ensuite',question:'Le patient répond-il ?',options:[{label:'Oui'},{label:'Non'}]}]:[])});
+    const prot=t=>({title:'Protocole',body:t});
+    const s=[A.apprCasScore(aide(12,true)),A.apprCasScore(aide(12,false)),A.apprCasScore(aide(2,false)),A.apprCasScore(prot(('Une ligne de texte assez longue pour compter dans le protocole.\n').repeat(30))),A.apprCasScore(prot('Trois mots.')),A.apprCasScore(null)];
+    eq('apprCasScore (A891) : une aide à étapes vaut plus qu’un protocole, un embranchement ajoute, un texte trop mince vaut 0 (pas de cas)', [s[0]>s[1],s[1]>s[3],s[3]>0,s[2],s[4],s[5]].join(), 'true,true,true,0,0,0');}
+  {const L=['a','b','c','d','e','f','g'].map(id=>({e:{id},sc:1})),non=id=>id==='a',ids=(vus,t)=>(A.apprCasChoix(L,non,vus,t)||{}).id;
+    eq('apprCasChoix (A891) : le proposé tourne parmi le tiers le plus riche (trois au moins), saute ce qu’on a écarté et les deux derniers cas joués', [ids([],0),ids([],1),ids([],2),ids([],3),ids(['b','c'],0),ids(['x','b','c','d'],0),A.apprCasChoix(L,()=>true,[],0),A.apprCasChoix([],non,[],0)].join(), 'b,c,d,b,d,b,,');
+    eq('apprCasChoix : avec un seul élément, c’est lui, même s’il vient d’être joué', ids.call(null,[],0)&&(A.apprCasChoix([{e:{id:'z'},sc:1}],()=>false,['z'],5)||{}).id, 'z');}
 
   group('A854 — l’IA par copier-coller : le contrôle est dans l’app');
   {const T='Arrêt cardiaque\n\nRCP\n- Adrénaline 1 mg toutes les 3 à 5 min\n- Amiodarone 300 mg après le 3e choc\n- Rechercher les causes réversibles';
