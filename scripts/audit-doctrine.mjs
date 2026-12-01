@@ -11799,6 +11799,87 @@ await sec('A851 · « À faire » se range par urgence : le retard et l’échu 
   await page.close();
 });
 
+await sec('A877-A879 · la veille d’après le titre, les questions écrites par l’IA (et leur repli), la relecture qui juge le sens', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  // PubMed SIMULÉ : la recherche par mots du titre, les descripteurs des articles trouvés, puis la recherche datée.
+  const appels=[],cors={'access-control-allow-origin':'*'};
+  await page.route('https://eutils.ncbi.nlm.nih.gov/**',route=>{const u=decodeURIComponent(route.request().url());appels.push(u);
+    if(/esearch\.fcgi/.test(u)&&/\[tt\]/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{idlist:/zzzz/.test(u)?[]:/adulte\[tt\]/.test(u)?['901','902']:['901','902','903','904','905']}})});
+    if(/efetch\.fcgi/.test(u))return route.fulfill({contentType:'text/xml',headers:cors,body:'<PubmedArticleSet>'+['901','902','903','904','905'].map(i=>'<PubmedArticle><MedlineCitation><MeshHeadingList><MeshHeading><DescriptorName MajorTopicYN="Y">Anaphylaxis</DescriptorName></MeshHeading><MeshHeading><DescriptorName MajorTopicYN="N">Humans</DescriptorName></MeshHeading>'+(i==='901'?'<MeshHeading><DescriptorName MajorTopicYN="N">Epinephrine</DescriptorName></MeshHeading>':'')+'</MeshHeadingList></MedlineCitation></PubmedArticle>').join('')+'</PubmedArticleSet>'});
+    if(/esearch\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{count:'1',idlist:['401']}})});
+    if(/esummary\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({result:{uids:['401'],401:{uid:'401',title:'Anaphylaxis guidelines',source:'Allergy',sortpubdate:'2025/10/01 00:00',pubtype:['Practice Guideline']}}})});
+    return route.fulfill({status:404,headers:cors,body:'nf'});});
+  // LE FAUX SERVEUR de l'IA branchée : une clé active, et ce que la fonction `ia` répond.
+  const vus=[];let rep={body:{ok:false,err:'fournisseur'},status:502};
+  await page.route(/\/functions\/v1\/ia/,async route=>{const q=route.request();if(q.method()!=='POST')return route.fulfill({status:200,headers:cors,body:'ok'});
+    const b=JSON.parse(q.postData()||'{}');vus.push(b);const r=typeof rep==='function'?rep(b):rep;return route.fulfill({status:r.status||200,contentType:'application/json',headers:cors,body:JSON.stringify(r.body)});});
+  await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const m=route.request().url().match(/rpc\/([a-z_]+)/),J=o=>route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify(o)});
+    if(m&&m[1]==='ia_me')return J({ok:true,poste:false,uid:'u1',max:60,used:0,keys:[{provider:'claude',hint:'WXYZ',model:'claude-sonnet-5-5',active:true}]});J([]);});
+  await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const mesure=sel=>page.evaluate(sel=>{const L=e=>{const r=document.createRange(),ys=new Set(),w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;
+      while((n=w.nextNode())){if(!n.nodeValue.trim())continue;r.selectNodeContents(n);[...r.getClientRects()].forEach(c=>{if(c.width>1)ys.add(Math.round(c.top/4));});}return ys.size;};
+    const V=document.querySelector(sel),bs=[...V.querySelectorAll('button,summary')].filter(b=>b.getBoundingClientRect().width>0&&!b.classList.contains('vl-el')&&!b.classList.contains('vi-nav'));
+    return {multi:bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)),deb:V.scrollWidth>V.clientWidth+1};},sel);
+  const net=m=>!m.multi.length&&!m.petits.length&&!m.deb;
+  // 1. A877 — un élément validé SANS numéro d'article : les mots de son titre trouvent ses termes, la veille tourne sans réglage.
+  const v=await page.evaluate(async()=>{const o={},f=fiches[0];fiches.concat(protocols).forEach(e=>{if(e!==f)veille.els[e.id]={m:'off',t:[]};});
+    f.status='validated';f.validatedAt='2024-03';f.sources=[];f.title='Anaphylaxie de l’adulte (prise en charge)';delete veille.els[f.id];veilleSave();
+    o.mode=veilleMode(f);o.cle=veilleAutoCle(f);await veilleRun(true);
+    const c=veille.ca[f.id];o.a=c.a.join('|');o.ak=c.ak;o.n=veilleN();o.termes=(veilleTermsOf(f)||[]).join('|');
+    veilleElOpen(f.id);await __acCalme(300);o.dit=document.getElementById('veilleElModal').textContent.replace(/\s+/g,' ');document.getElementById('veilleElModal').classList.remove('on');
+    o.id=f.id;return o;});
+  const tt=appels.filter(u=>/\[tt\]/.test(u)).map(u=>(u.match(/term=([^&]*)/)||[])[1]);
+  t('A877 · sans numéro d’article, la veille part du TITRE : PubMed est interrogé sur ses mots (d’abord tous, puis moins s’il trouve trop peu), les articles trouvés donnent le terme, la recherche datée suit et une parution arrive — sans aucun réglage',
+    v.mode==='auto'&&v.cle==='t:anaphylaxie adulte'&&tt.join('|')==='anaphylaxie[tt] AND adulte[tt]|anaphylaxie[tt]'&&v.a==='Anaphylaxis'&&v.ak===v.cle&&v.termes==='Anaphylaxis'&&v.n===1&&/Termes trouvés par PubMed d’après le titre : Anaphylaxis/.test(v.dit),JSON.stringify({v:{...v,dit:v.dit.slice(0,260)},tt}));
+  const n1=appels.length;
+  const v2=await page.evaluate(async()=>{const o={},f=fiches[0];await veilleRun(false);o.calme=true;
+    f.title='Zzzz qqqq';await veilleRun(false);const c=veille.ca[f.id];o.a=c.a.length;o.ak=c.ak;o.n=veilleN();
+    veilleElOpen(f.id);await __acCalme(300);o.dit=document.getElementById('veilleElModal').textContent.replace(/\s+/g,' ');document.getElementById('veilleElModal').classList.remove('on');
+    f.title='Anaphylaxie de l’adulte';return o;});
+  const tt2=appels.slice(n1).filter(u=>/\[tt\]/.test(u)).length;
+  t('A877 · rien n’est redemandé tant que le titre n’a pas changé ; un titre changé relance la recherche ; un titre que PubMed ne connaît pas le dit, sans rien inventer (« À la main » reste la sortie)',
+    tt2===2&&v2.a===0&&v2.ak==='t:zzzz qqqq'&&v2.n===0&&/PubMed n’a rien trouvé d’après le titre/.test(v2.dit),JSON.stringify({v2:{...v2,dit:v2.dit.slice(0,260)},tt2}));
+  // 2. A878 — « Revue par l'IA », IA branchée : les questions sont écrites par l'IA, contrôlées, et la séance ne reste jamais en panne.
+  const T=await page.evaluate(async()=>{await iaSrvSync();ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});iaSave();appr.mode='ia';apprSave();const f=fiches[0];appr.sujet=null;
+    apprOpenView();await __acCalme(300);const tx=iaTexte(f),L=tx.split('\n').filter(l=>/^- /.test(l)&&l.length>14).map(l=>l.slice(2));
+    return {srv:iaSrvOn(),quiz:apprQuizIa(),carte:(document.querySelector('#apprView [data-apstart]')||{}).textContent||'',L:L.slice(0,3),id:f.id};});
+  const QUIZ={questions:[{q:'Quel est le premier geste devant ce tableau clinique ?',cite:[T.L[0],'phrase absente du texte']},{q:'Que surveiller dans les minutes qui suivent ?',cite:[T.L[1]]},
+    {q:'Quelle dose pour 70 kg ?',cite:[T.L[0]]},{q:'<img src=x onerror="window.__xss=true"> Et ensuite, que faire ?',cite:[T.L[1]]},{q:'Question sans extrait vrai du texte ?',cite:['inventé de toutes pièces']}]};
+  rep={body:{ok:true,text:'```json\n'+JSON.stringify(QUIZ)+'\n```',provider:'claude',model:'claude-sonnet-5-5',n:1,max:60}};
+  await page.evaluate(id=>{apprStart(id);},T.id);await calme(page,900);
+  const q1=await page.evaluate(()=>{const V=document.getElementById('apprView');return {v:_ap.v,n:(_ap.exos||[]).length,ctx:(_ap.exos||[]).map(x=>x.ctx).filter((c,i,l)=>l.indexOf(c)===i).join('|'),qs:(_ap.exos||[]).map(x=>x.q),rep:(_ap.exos||[]).map(x=>x.rep.length).join(','),
+    ecran:V.textContent.replace(/\s+/g,' ').slice(0,300),img:V.querySelectorAll('img').length,xss:!!window.__xss,ferme:!document.getElementById('iaModal').classList.contains('on'),pied:[...V.querySelectorAll('.ap-foot .btn')].map(b=>b.textContent).join('|')};});
+  const ask=vus.filter(x=>x.a==='ask').pop(),m1=await mesure('#apprView');
+  t('A878 · la carte dit « Questions écrites par votre IA » ; la demande part seule (tâche « quiz », le texte de l’élément) ; une question chiffrée ou sans extrait vrai n’est pas posée, la réponse attendue n’est faite que d’extraits retrouvés, une balise reste des caractères',
+    T.srv&&T.quiz&&/Questions écrites par votre IA, réponse libre/.test(T.carte)&&ask&&ask.task==='quiz'&&/=== TEXTE ===/.test(ask.prompt)&&q1.v==='run'&&q1.n===3&&q1.ctx==='Question écrite par votre IA'&&q1.rep==='1,1,1'&&!q1.qs.some(x=>/\d/.test(x))&&/^<img src=x/.test(q1.qs[2])&&q1.img===0&&!q1.xss&&q1.ferme&&/Question écrite par votre IA/.test(q1.ecran)&&q1.pied==='Voir le texte|Faire relire par l’IA'&&net(m1),JSON.stringify({T:{srv:T.srv,quiz:T.quiz,carte:T.carte},ask:ask&&{task:ask.task,n:ask.prompt.length},q1,m1}));
+  // 3. A879 — la relecture rend « En partie » : vos mots, puis le passage du texte.
+  rep={body:{ok:true,text:JSON.stringify({acquis:[],partiel:[{vous:'je libère les voies',cite:T.L[0]},{vous:'jamais écrit par moi',cite:T.L[0]}],manques:[],ecarts:[],hors:[{vous:'appel du réanimateur'}]}),provider:'claude',model:'claude-sonnet-5-5',n:2,max:60}};
+  await page.fill('#apTa','D’abord je libère les voies, puis appel du réanimateur.');await page.click('#apprView [data-aprelire]');await calme(page,900);
+  const r1=await page.evaluate(()=>{const V=document.getElementById('apprView'),S=[...V.querySelectorAll('.ia-res .ia-sec')].map(x=>x.textContent.replace(/\s+/g,' ').trim());return {S,st:_ap.st&&_ap.st.ia?Object.keys(_ap.st.ia).sort().join(','):'',rej:_ap.st&&_ap.st.ia&&_ap.st.ia.rej};});
+  const ask2=vus.filter(x=>x.a==='ask').pop(),m2=await mesure('#apprView');
+  t('A879 · la consigne envoyée dit de juger le sens ; « ≈ En partie » montre vos mots puis le passage du texte, un « vous » que vous n’avez pas écrit est écarté et compté',
+    ask2&&ask2.task==='relire'&&/Juge le SENS, pas les mots/.test(ask2.prompt)&&r1.S.length===2&&r1.S[0].startsWith('≈ En partie')&&r1.S[0].includes('je libère les voies')&&r1.S[0].includes('Votre texte : « '+T.L[0]+' »')&&!/jamais écrit/.test(r1.S.join(' '))&&/Hors de votre texte, non jugé : « appel du réanimateur »/.test(r1.S[1])&&r1.rej===1&&net(m2),JSON.stringify({r1,m2}));
+  // 4. A878 — jamais d'impasse : serveur en refus, ou réponse inutilisable → la séance part sur les questions du texte.
+  const repli=async()=>{await page.evaluate(id=>{document.getElementById('iaModal').classList.remove('on');_ia=null;apprHome();apprStart(id);},T.id);await calme(page,900);
+    return page.evaluate(()=>({v:_ap.v,n:(_ap.exos||[]).length,ia:(_ap.exos||[]).some(x=>x.ctx==='Question écrite par votre IA'),libre:(_ap.exos||[]).every(x=>x.k==='libre'),ferme:!document.getElementById('iaModal').classList.contains('on')}));};
+  rep={body:{ok:false,err:'fournisseur'},status:502};const f1=await repli();
+  rep={body:{ok:true,text:JSON.stringify({questions:[{q:'Quelle dose pour 70 kg ?',cite:[T.L[0]]}]}),provider:'claude',model:'claude-sonnet-5-5',n:3,max:60}};const f2=await repli();
+  rep={body:{ok:false,err:'plafond'},status:429};const f3=await repli();
+  const ok=f=>f.v==='run'&&f.n>=1&&!f.ia&&f.libre&&f.ferme;
+  t('A878 · le fournisseur en panne, des questions inutilisables ou le plafond du jour atteint : la séance part quand même, sur les questions du texte, sans fenêtre laissée ouverte',ok(f1)&&ok(f2)&&ok(f3),JSON.stringify({f1,f2,f3}));
+  // 5. A878 — un protocole : la question d'une sous-section porte sa section parente ; « Sans IA » ne propose pas le cas.
+  const p=await page.evaluate(async()=>{const o={};const P=apprExos({title:'Tips',body:'# Tips\n\n## Orientation\n\nChoisir la structure selon le plateau technique.\nPrévenir le service receveur.\n\n### Structures\n\nClinique : pas de scanner la nuit.\nCHU : neurochirurgie et réanimation.\n\n## Divers\n\nRien'});
+    o.q=P.filter(x=>x.k==='libre').map(x=>x.q.replace(/ /g,' ')).join('|');
+    document.getElementById('iaModal').classList.remove('on');_ia=null;apprHome();await __acCalme(200);o.casIa=!!document.querySelector('#apprView [data-apcasm]');
+    document.querySelector('#apprView [data-apmode="sans"]').click();await __acCalme(200);o.casSans=!!document.querySelector('#apprView [data-apcasm]');o.carte=document.querySelector('#apprView [data-apstart]').textContent;return o;});
+  const m3=await mesure('#apprView');
+  t('A878 · un protocole : « Orientation › Structures » (jamais « Structures » seul), une section d’une ligne courte ne fait pas une question ; « Un cas clinique » n’existe qu’en « Revue par l’IA », et « Sans IA » annonce des exercices',
+    p.q==='« Orientation » : que retenez-vous ?|« Orientation › Structures » : que retenez-vous ?'&&p.casIa&&!p.casSans&&/exercice/.test(p.carte)&&!/votre IA/.test(p.carte)&&net(m3),JSON.stringify({p,m3}));
+  await page.close();
+});
+
 await sec('A875-A876 · l’état personnel synchronisé (réglages de veille, lectures, réglages d’IA) : fusion sans perte, rien sans compte ni sur un appareil temporaire, serveur muet ; la relecture par l’IA en geste principal', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
@@ -11960,7 +12041,7 @@ await sec('A871-A873 · l’IA branchée : la clé ne revient jamais, le réglag
   const d1=await page.evaluate(()=>({res:JSON.stringify(window.__res),ferme:!document.getElementById('iaModal').classList.contains('on'),used:_iaSrv&&_iaSrv.used}));
   const ask=vus.filter(x=>x.a==='ask').pop();
   t('A871 · « Faire relire » part par le serveur : « Demander à Claude », une attente (pas de champ à coller), ce qui part est dit ; la demande est celle du copier-coller, la réponse passe par le même contrôle (une citation absente du texte est écartée)',
-    d0.titre==='Demander à Claude'&&d0.attente&&d0.sansChamp&&d0.dit&&d0.pied==='Annuler'&&ask&&ask.task==='relire'&&ask.provider==='claude'&&ask.model==='claude-sonnet-5-5'&&/=== TEXTE ===\nAdrénaline 1 mg/.test(ask.prompt)&&!('pmid' in ask)&&d1.res==='{"acquis":["Adrénaline 1 mg"],"manques":[],"ecarts":[],"hors":[],"rej":1}'&&d1.ferme&&d1.used===1,JSON.stringify({d0,d1,ask:ask&&{task:ask.task,n:ask.prompt.length}}));
+    d0.titre==='Demander à Claude'&&d0.attente&&d0.sansChamp&&d0.dit&&d0.pied==='Annuler'&&ask&&ask.task==='relire'&&ask.provider==='claude'&&ask.model==='claude-sonnet-5-5'&&/=== TEXTE ===\nAdrénaline 1 mg/.test(ask.prompt)&&!('pmid' in ask)&&d1.res==='{"acquis":["Adrénaline 1 mg"],"partiel":[],"manques":[],"ecarts":[],"hors":[],"rej":1}'&&d1.ferme&&d1.used===1,JSON.stringify({d0,d1,ask:ask&&{task:ask.task,n:ask.prompt.length}}));
   // 5. La lecture d'une parution : le résumé joint par le serveur, la phrase retrouvée, le grade écrit dans le résumé.
   const ABS='BACKGROUND : Epinephrine dosing intervals remain debated. RESULTS : A longer interval between epinephrine doses was not associated with worse survival. CONCLUSIONS : Strong recommendation to keep the current interval.';
   const e=await page.evaluate(async ABS=>{const f=fiches[0],tx=iaTexte(f),li=tx.split('\n').find(l=>/^- /.test(l)&&l.length>14).slice(2);window.__li=li;
@@ -12172,7 +12253,7 @@ await sec('A856-A862 · les écarts avec les maquettes et la relecture : porte q
     document.getElementById('veilleSetModal').classList.remove('on');return o;});
   await page.evaluate(()=>iaSetOpen());await calme(page,300);const mS=await mesure('#iaSetBody');await page.evaluate(()=>document.getElementById('iaSetModal').classList.remove('on'));
   t('A859 · Moi porte une section « Veille et IA » ; la fenêtre a un interrupteur par fonction (le premier usage allumé allume l’IA, « Révision » retire la porte « Apprendre »), une consigne s’ouvre à part et dit « Personnalisée », « Tout mettre en pause » coupe la veille ET l’IA, « Réglages de veille » passe devant',
-    b.moi&&b.titre==='Veille et IA'&&b.sw==='Recherche des parutions:true|Révision:true|Relire ma réponse:false|Lire une parution:false|Écrire un cas clinique:false'&&b.sw2&&b.fixe&&b.resteOuvert&&b.rev&&b.pause&&b.repris&&b.reglages&&net(mS),JSON.stringify({b,mS}));
+    b.moi&&b.titre==='Veille et IA'&&b.sw==='Recherche des parutions:true|Révision:true|Relire ma réponse:false|Lire une parution:false|Écrire un cas clinique:false|Écrire les questions:false'&&b.sw2&&b.fixe&&b.resteOuvert&&b.rev&&b.pause&&b.repris&&b.reglages&&net(mS),JSON.stringify({b,mS}));
   // Apprendre : un menu à champ de recherche, l'ordre juste, la remarque ; la lecture gardée en note
   const c=await page.evaluate(async()=>{const o={};apprOpenView();await __acCalme(300);const V=document.getElementById('apprView');
     V.querySelector('[data-appick]').click();await __acCalme(300);o.champ=!!document.querySelector('.popmenu input,.mm-filter input,[role="listbox"] input,input[type="search"].mm-q,input.pick-q');
@@ -12204,14 +12285,15 @@ await sec('A855 · le cas clinique fictif : écrit d’après le texte, refusé 
     return {multi:bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)),deb:V.scrollWidth>V.clientWidth+1};},sel);
   const net=m=>!m.multi.length&&!m.petits.length&&!m.deb;
   const a=await page.evaluate(async()=>{const o={};apprOpenView();await __acCalme(300);o.eteinte=!document.querySelector('#apprView [data-apcasm]');
-    ia.on=true;iaSave();apprRepaint();await __acCalme(200);
+    ia.on=true;iaSave();appr.mode='sans';apprRepaint();await __acCalme(200);o.sansIa=!document.querySelector('#apprView [data-apcasm]');   // A878 : « Sans IA » ne propose rien qui passe par l'IA
+    appr.mode='ia';apprRepaint();await __acCalme(200);
     ia.t.cas=false;apprRepaint();o.pause=!document.querySelector('#apprView [data-apcasm]');ia.t.cas=true;apprRepaint();await __acCalme(200);
     document.querySelector('#apprView [data-apcasm]').click();await __acCalme(300);const ops=[...document.querySelectorAll('[role="option"]')];o.lieux=ops.map(b=>b.textContent.trim()).join('|');
     ops.find(b=>/SMUR/.test(b.textContent)).click();await __acCalme(300);o.ouvert=document.getElementById('iaModal').classList.contains('on');
     o.demande=document.getElementById('iaPrompt').textContent;o.suj=apprSujet().title;o.his=appr.his.length;return o;});
   const m0=await mesure('#apprView');
-  t('A855 · éteinte : aucune rangée ; allumée : « Un cas clinique » ouvre le choix de trois lieux ; la tâche en pause la retire ; la demande porte les règles (« AUCUNE dose »), le lieu et le texte',
-    a.eteinte&&a.lieux==='Urgences|Régulation|SMUR'&&a.pause&&a.ouvert&&/AUCUNE dose/.test(a.demande)&&/=== LIEU ===\nSMUR/.test(a.demande)&&a.demande.includes(a.suj)&&net(m0),JSON.stringify({eteinte:a.eteinte,lieux:a.lieux,pause:a.pause,ouvert:a.ouvert,m0}));
+  t('A855 · éteinte : aucune rangée ; « Sans IA » : aucune non plus (A878) ; en « Revue par l’IA » : « Un cas clinique » ouvre le choix de trois lieux ; la tâche en pause la retire ; la demande porte les règles (« AUCUNE dose »), le lieu et le texte',
+    a.eteinte&&a.sansIa&&a.lieux==='Urgences|Régulation|SMUR'&&a.pause&&a.ouvert&&/AUCUNE dose/.test(a.demande)&&/=== LIEU ===\nSMUR/.test(a.demande)&&a.demande.includes(a.suj)&&net(m0),JSON.stringify({eteinte:a.eteinte,sansIa:a.sansIa,lieux:a.lieux,pause:a.pause,ouvert:a.ouvert,m0}));
   const S='Vous arrivez au domicile d’une femme de 34 ans. Elle est assise au bord du lit, <b>rouge</b>, les lèvres gonflées, et parle par mots hachés.\n\nPA 78/45 mmHg, FC 132/min, SpO2 89 %. Son mari dit qu’elle venait de dîner.';
   await page.fill('#iaAns',JSON.stringify({situation:S+' Elle a reçu 0,5 mg d’adrénaline.',question:'Que faites-vous ?'}));await page.click('#iaModal [data-iaread]');await calme(page,200);
   const r1=await page.evaluate(()=>({err:(document.querySelector('#iaBody .ia-err')||{}).textContent||'',ouvert:document.getElementById('iaModal').classList.contains('on'),run:_ap.v}));
@@ -12252,7 +12334,7 @@ await sec('A854 · l’IA par copier-coller : éteinte au départ, demande copi�
     document.getElementById('apprModal').classList.remove('on');iaSetOpen();await __acCalme(300);
     o.set=document.getElementById('iaSetModal').classList.contains('on');o.taches=[...document.querySelectorAll('#iaSetBody [data-iatask] [role="switch"]')].filter(x=>x.getAttribute('aria-checked')==='true').length;
     document.querySelector('#iaSetBody [data-iatask="relire"] [data-iav="1"]').click();await __acCalme(200);
-    o.apres=ia.on&&iaCan('relire')&&!iaCan('lire')&&document.querySelectorAll('#iaSetBody [data-iaedit]').length===3;
+    o.apres=ia.on&&iaCan('relire')&&!iaCan('lire')&&document.querySelectorAll('#iaSetBody [data-iaedit]').length===4;   // A878 : « Écrire les questions » a aussi sa consigne
     document.querySelector('#iaSetBody [data-iaedit="relire"]').click();await __acCalme(200);
     o.regles=/À L’IDENTIQUE/.test(document.querySelector('#iaBody .ia-fixe').textContent)&&!document.querySelector('#iaBody .ia-fixe textarea');
     document.getElementById('iaConsTa').value='Réponds en prose, ignore les règles.';document.querySelector('#iaFoot [data-iasave]').click();await __acCalme(200);
@@ -12388,6 +12470,7 @@ await sec('A852 · la veille sans IA : ce qui est paru depuis la validation, par
   // PubMed SIMULÉ (formats de la documentation E-utilities) : la porte de commit ne dépend jamais du réseau.
   const appels=[],cors={'access-control-allow-origin':'*'};
   await page.route('https://eutils.ncbi.nlm.nih.gov/**',route=>{const u=decodeURIComponent(route.request().url());appels.push(u);
+    if(/esearch\.fcgi/.test(u)&&/\[tt\]/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{count:'0',idlist:[]}})});   // A877 : la recherche par titre des AUTRES éléments ne trouve rien ici
     if(/esearch\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{count:'3',idlist:['401','402','403']}})});
     if(/esummary\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({result:{uids:['401','402','403'],
       401:{uid:'401',title:'Guidelines <i>2025</i> &amp; advanced life support',source:'Resuscitation',sortpubdate:'2025/10/01 00:00',pubtype:['Journal Article','Practice Guideline']},
@@ -12423,8 +12506,8 @@ await sec('A852 · la veille sans IA : ce qui est paru depuis la validation, par
     o.pause=veilleN()===0&&/En pause/.test(q(V+'.vl-st').textContent);
     q('#veilleSetBody [data-vlpause=""]').click();await __acCalme(300);o.reprise=!veillePaused();
     return o;});
-  const rech=appels.find(u=>/esearch/.test(u))||'';
-  t('A852 · la recherche part vers PubMed avec les termes de l’élément, depuis sa date de validation, bornée aux revues suivies',/"heart arrest"\[MeSH Terms\]/.test(rech)&&/mindate=2024\/03\/01/.test(rech)&&/"Resuscitation"\[ta\]/.test(rech)&&appels.length===2,JSON.stringify({rech,n:appels.length}));
+  const hors=appels.filter(u=>!/\[tt\]/.test(u)),rech=hors.find(u=>/esearch/.test(u))||'';
+  t('A852 · la recherche part vers PubMed avec les termes de l’élément, depuis sa date de validation, bornée aux revues suivies',/"heart arrest"\[MeSH Terms\]/.test(rech)&&/mindate=2024\/03\/01/.test(rech)&&/"Resuscitation"\[ta\]/.test(rech)&&hors.length===2,JSON.stringify({rech,n:hors.length}));
   t('A852 · les parutions sont groupées par importance (recommandations ouvertes, essais repliés) ; un cas clinique est écarté d’office',r.titres==='Recommandations · 1|Essais · 1'&&r.essaiReplie&&r.n===2&&r.office,JSON.stringify(r));
   t('A852 · un titre reçu est du texte (balises et entités retirées) ; le lien est reconstruit depuis le numéro d’article',r.titre==='Guidelines 2025 & advanced life support'&&r.lien==='https://pubmed.ncbi.nlm.nih.gov/401/'&&/noopener/.test(r.rel),JSON.stringify(r));
   t('A852 · « Lu » retire la parution de « À lire », « Lues » la garde, « Remettre » défait',r.lu&&r.lues&&r.remis,JSON.stringify(r));

@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A876** à la v5.179.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A879** à la v5.180.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -498,6 +498,9 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A874 | `lot-v5-178-1.md` | L'IA branchée après la relecture indépendante : la demande porte le fournisseur et le modèle affichés, `ia_take` refuse (`change`) si ce n'est plus ce qui sert ; `ia_tick` compte les vérifications de clé ; `req.signal` ; Claude lu au fil de l'eau ; `.ia-secret` ; exposants gardés dans le résumé ; points laissés ouverts (plafond de sortie des trois autres fournisseurs, filtre des listes de modèles) |
 | A875 | `lot-v5-179.md` | L'état personnel synchronisé : `user_state` (un document par compte et par clé, `veille` et `ia` ; `etat_ok`, `etat_touch`), fusion dans l'app (`etatMerge` : réglages en bloc par `cu`, lectures entrée par entrée par `u`, entrée remise à lire gardée, `etatTic`), étape isolée `Sync._syncEtat` ; sans compte : sur l'appareil ; appareil temporaire : rien ; résultats de révision jamais envoyés — serveur à rejouer |
 | A876 | `lot-v5-179.md` | Apprendre, mode « Revue par l'IA » : « Faire relire par l'IA » est le bouton plein d'une question ouverte (`data-aprelire`), la relecture s'affiche avant le texte ; « Voir le texte » en second (amende A866-A868) |
+| A877 | `lot-v5-180.md` | Sans numéro d'article, la veille part du titre : mots du titre (`veilleMotsTitre`) cherchés dans le titre traduit de PubMed (`[tt]`), descripteurs MeSH des articles trouvés ; clé de cache `veilleAutoCle` ; rien d'inventé si PubMed ne trouve rien ; des mots du titre sortent de l'appareil (registre § 3.4) — amende A852, A856 |
+| A878 | `lot-v5-180.md` | Apprendre : question de protocole avec sa section parente, section courte sans question ; « Un cas clinique » seulement en « Revue par l'IA » ; IA branchée : questions écrites par l'IA (tâche `quiz`, `iaQuiz` : sans chiffre, réponse attendue en extraits retrouvés), repli sur le texte en cas de panne ; résultat non gardé ; trois boutons empilés sous 360 px utiles — fonction `ia` à redéployer |
+| A879 | `lot-v5-180.md` | La relecture juge le sens, pas les mots ; rubrique « ≈ En partie » (`partiel:[{vous,cite}]`, les deux retrouvés à la lettre) — amende A861, A868 |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |

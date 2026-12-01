@@ -67,7 +67,7 @@ const corsFor = (req: Request) => {
 };
 const OPTS = { auth: { persistSession: false, autoRefreshToken: false } };
 const PROVIDERS = ['claude', 'mistral', 'gemini', 'openai'];
-const TASKS = ['relire', 'lire', 'cas'];
+const TASKS = ['relire', 'lire', 'cas', 'quiz'];   // `quiz` : A878 (les questions d'une révision)
 const MODEL = /^[A-Za-z0-9._:\/-]{1,80}$/;
 const KEY = /^[\x21-\x7e]{16,300}$/;          // imprimable, sans espace : la forme de toute clé d'API
 const BEARER = /^Bearer [A-Za-z0-9._-]{20,4000}$/;

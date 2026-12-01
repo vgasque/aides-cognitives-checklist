@@ -1,5 +1,25 @@
 # Journal des modifications
 
+## [5.180.0] — 2026-12-01
+La veille sans réglage, des questions auxquelles on peut répondre, une relecture qui juge le sens (A877-A879).
+**Fonction `ia` à redéployer** pour les questions écrites par l'IA ; sans cela rien ne casse (les questions viennent
+du texte). Pas de schéma à rejouer.
+- Veille : un élément validé sans numéro d'article (PMID) est suivi quand même. Ses termes sont cherchés par PubMed
+  d'après les mots de son titre ; le réglage de l'élément les montre et permet de les corriger. Si PubMed ne trouve
+  rien, l'élément le dit.
+- Ce qui sort de l'appareil change : des mots du titre d'un élément validé partent vers PubMed quand aucune source ne
+  cite de numéro d'article. L'écran de veille et le registre (§ 3.4) le disent.
+- Apprendre, protocoles : une question porte sa section parente (« Orientation › Structures »), et une section d'une
+  ligne courte ne fait plus une question.
+- Apprendre, « Revue par l'IA » avec votre IA branchée : les questions sont écrites par l'IA d'après le texte. Une
+  question n'est posée que si sa réponse attendue est faite d'extraits retrouvés dans votre texte ; aucune ne porte de
+  chiffre. En cas de panne ou de plafond atteint, la séance part sur les questions du texte.
+- « Un cas clinique » n'est plus proposé en mode « Sans IA ».
+- Relecture par l'IA : la consigne demande de juger le sens, pas les mots. Nouvelle rubrique « En partie » : vos mots,
+  puis le passage de votre texte.
+- Les trois boutons « Alors, vous l'aviez ? » ne passent plus sur deux lignes à 360 px avec le texte agrandi.
+- Non vérifié : une vraie réponse de fournisseur pour les questions écrites par l'IA ; Safari sur iPhone.
+
 ## [5.179.0] — 2026-11-30
 La veille et les réglages d'IA suivent votre compte ; la relecture par l'IA en un geste (A875-A876). **Serveur à
 rejouer** (`supabase/schema.sql`) pour la synchronisation ; sans cela rien ne casse, tout reste sur l'appareil.
@@ -233,10 +253,3 @@ Ouvrir un titre, une liste ou un encadré ne fait plus descendre la suite (A844)
 - **Un titre ouvert garde sa taille et sa graisse** ; « ## » reste visible dans le cadre. Taper « ## » au début d'un
   paragraphe le fait aussitôt passer en titre.
 - **Glisser sur des mots les sélectionne** (pour les copier) sans ouvrir le bloc ; un simple clic l'ouvre toujours.
-
-## [5.164.1] — 2026-11-27
-Le Plan s'affiche correctement (A840). Aucune mise à jour du serveur.
-- **Au bureau, le Plan ouvert depuis le titre de l'en-tête s'ouvre juste en dessous**, comme un menu ; il s'affichait en
-  bas à gauche de la fenêtre.
-- **Au téléphone, l'arbre du Plan est lisible** : le trait qui relie les sections passe à gauche, il ne coupe plus « H2 »
-  ni le début des sous-titres.

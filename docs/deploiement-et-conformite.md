@@ -584,6 +584,23 @@ d'un patient n'entre dans la demande). L'application refuse en entier tout cas q
 débriefing n'est pas écrit par l'IA : c'est le texte de l'utilisateur qui s'affiche. Un exercice de formation sur un
 contenu de service, hors de tout soin — la qualification est inchangée.
 
+#### Le cas des questions écrites par l'IA, et de la veille d'après le titre (v5.180.0)
+
+**Les questions.** En mode « Revue par l'IA », IA branchée, les questions d'une révision sont écrites par l'IA d'après
+le texte de l'élément. Repassé à la grille : (1) aucune donnée de patient — la demande ne porte que le texte de
+l'utilisateur ; (2) rien d'individualisé : une question de révision n'est pas une conduite à tenir pour un cas ;
+(3) **l'IA n'écrit aucune valeur** : une question portant un chiffre n'est pas posée ; (4) **la réponse montrée est le
+texte de l'utilisateur** : chaque question arrive avec des extraits, et n'est posée que si ces extraits sont retrouvés
+à la lettre dans le texte — la « bonne réponse » n'est jamais une phrase de l'IA ; (5) rien pendant une session.
+Qualification inchangée. Ligne à ne pas franchir : une question dont la correction serait rédigée par l'IA.
+
+**La relecture.** La consigne demande désormais de juger le sens ; la rubrique « En partie » montre les mots de
+l'utilisateur et le passage de son texte, tous deux retrouvés à la lettre. L'application continue de **filtrer** et de
+ne rien conclure : le score reste celui que l'utilisateur se donne.
+
+**La veille.** Chercher des termes d'après le titre reste une **recherche simple** sur le contenu de l'auteur : le
+logiciel propose des mots-clés, affichés et corrigeables, et ne dit toujours rien de ce qu'une parution change.
+
 #### Le cas de l'IA branchée (v5.178.0)
 
 Ce qui change par rapport au copier-coller : ce n'est plus l'utilisateur qui porte la demande, c'est **l'application
@@ -867,10 +884,14 @@ les protocoles validés que l'utilisateur peut modifier.
 **Ce qui part.** Pour chaque élément suivi : les **termes de recherche** (ceux que l'auteur a écrits, ou ceux tirés
 des articles cités dans les sources), l'abréviation des revues suivies, la date de validation de l'élément, et le nom
 de l'outil (« aides-cognitives »). Le fournisseur voit aussi l'**adresse IP** de l'appareil, comme tout site consulté.
-Pour le réglage automatique : les **numéros d'article (PMID)** écrits dans les sources.
+Pour le réglage automatique : les **numéros d'article (PMID)** écrits dans les sources ; et, **depuis la v5.180, quand
+aucune source n'en cite, des mots du titre de l'élément** (quatre au plus, de quatre lettres au moins, sans accent,
+sans chiffre ni signe) — PubMed les cherche dans les titres d'articles pour proposer les termes de veille.
 
-**Ce qui ne part jamais.** Le contenu d'une aide ou d'un protocole, son titre, le nom de l'utilisateur, son compte,
-ses notes. Aucun identifiant de compte ni cookie n'accompagne la requête (`credentials: omit`, sans référent).
+**Ce qui ne part jamais.** Le contenu d'une aide ou d'un protocole, le nom de l'utilisateur, son compte, ses notes.
+Le titre ne part pas en entier, et pas du tout pour un élément réglé « À la main », réglé « Pas de veille », ou dont
+une source cite un numéro d'article. **Un titre peut nommer un service ou un lieu** (« SAMU 49 ») : les chiffres en
+sont retirés, les mots restent — à savoir avant de valider un élément dont le titre ne doit pas sortir. Aucun identifiant de compte ni cookie n'accompagne la requête (`credentials: omit`, sans référent).
 
 **Ce qui est gardé, et où.** Sur l'appareil seulement (`ac-veille`, par espace) : les réglages de veille, le titre, la
 revue, la date et le type des parutions trouvées, et l'état de lecture (lue, à confronter, écartée, mise en avant).
@@ -881,7 +902,8 @@ confronter » devient une tâche du suivi (§ 3) : elle suit alors les règles d
 poste partagé. La veille se met en pause ou se coupe par élément (Veille › Réglages de veille).
 
 **Base légale et information.** Intérêt légitime de l'utilisateur à tenir sa documentation à jour ; l'écran de veille
-le rappelle (« La recherche envoie à PubMed les termes de veille et l'adresse IP de cet appareil »). Un établissement
+le rappelle (« La recherche envoie à PubMed […] les termes de veille, les numéros d'article cités dans vos sources (à
+défaut, les mots du titre de l'élément) et l'adresse IP de cet appareil »). Un établissement
 qui interdit toute requête sortante hors de son hébergeur retire PubMed de la CSP : la veille affiche alors « PubMed
 n'a pas répondu » et rien ne part.
 
@@ -910,7 +932,9 @@ bibliothèque de l'élément.
 ### 3.7 IA branchée (v5.178) — ce qui sort de l'appareil
 
 Facultatif, éteint au départ, et jamais automatique : rien ne part tant qu'un compte n'a pas enregistré une clé, puis
-à chaque demande qu'il fait lui-même (« Faire relire », « Lire avec une IA », un cas clinique). Jamais pendant une
+à chaque demande qu'il fait lui-même (« Faire relire », « Lire avec une IA », un cas clinique, et depuis la v5.180
+une révision en mode « Revue par l'IA », dont la carte annonce « Questions écrites par votre IA » : le texte de
+l'élément part alors, sans réponse ni question de l'utilisateur). Jamais pendant une
 session, jamais depuis un appareil temporaire. Sans compte ou sans clé, le § 3.6 (copier-coller) s'applique seul.
 
 | Ce qui part | De | Vers | Quand |
