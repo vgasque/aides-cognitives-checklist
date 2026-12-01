@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## [5.181.1] — 2026-12-01
+« Connecter un appareil » en un toucher depuis « Moi » (A883).
+- Téléphone, onglet « Moi » : la rangée « Connecter un appareil » ouvre directement le viseur.
+- Une rangée « Connexions temporaires » rappelle les appareils en cours et les fins de garde, et mène à leur page.
+- Avec le texte agrandi sur un petit écran, un libellé de « Moi » passe sur deux lignes au lieu d'être coupé.
+
 ## [5.181.0] — 2026-12-01
 « Moi » rangé au téléphone, la veille réglée depuis l'éditeur, les recommandations jamais coupées (A880-A882).
 Ni schéma ni fonction à redéployer.
@@ -248,15 +254,3 @@ Lier un document PDF déjà présent dans la bibliothèque (A845). Aucune mise �
   d'un autre paragraphe. Le lien va désormais sur le mot sélectionné, et le bloc reste ouvert.
 - **Corrigé : « ↵ À la ligne » disparaissait de la barre dès la première lettre tapée dans un paragraphe** (Chrome
   récent).
-
-## [5.166.0] — 2026-11-27
-Ouvrir un titre, une liste ou un encadré ne fait plus descendre la suite (A844). Aucune mise à jour du serveur.
-- **Plus de boutons sous un titre, une liste ou un encadré ouverts** (niveau du titre ; « Dans l'élément : Image ·
-  Vidéo » ; Alerte · Attention · Information · Confirmation). Ils ajoutaient 40 px sous le bloc ; la barre de mise en forme
-  fait le même travail.
-- **« Titre » et « Encadré » cochent l'état en cours** : le niveau du titre, le registre de l'encadré. Un menu de choix
-  s'ouvre sur l'option cochée.
-- **Corrigé : changer le registre d'un encadré par « Encadré » le remplace.** Avant, un second marqueur s'ajoutait sous le
-  premier (« > [!WARNING] » puis « > [!NOTE] »), en mise en forme en direct comme en mode Texte.
-- **« ＋ Insérer › Image › Dans l'élément » propose aussi les images déjà dans le protocole**, comme le bouton retiré.
-- **« Sortir les images de la liste »** est dans « ⋯ » du bloc ouvert.

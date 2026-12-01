@@ -11851,12 +11851,16 @@ await sec('A880-A882 · « Moi » au téléphone : le compte, « À suivre », d
   const c=await page.evaluate(async()=>{const o={},y=s=>document.querySelector(s).getBoundingClientRect().top;
     myIsAppAdmin=true;render();await __acCalme(400);const d=document.getElementById('admDoor');
     o.porte=!!d&&d.getBoundingClientRect().width>0&&d.parentNode.id==='meAdmSlot'&&y('#meView .me-id')<y('#admDoor')&&y('#admDoor')<y('#meView .me-doors')&&/Administration/.test(d.textContent);
+    {const sc=document.querySelector('#meView [data-mescan]'),lk=document.querySelector('#meView [data-mesec="link"]'),s0=Link.scan;let n=0;Link.scan=()=>{n++;};sc.click();Link.scan=s0;
+     o.scan=n===1&&document.getElementById('meView').getAttribute('data-sec')==='root'&&y('#meView .me-id')<y('#meView [data-mescan]')&&y('#meView [data-mescan]')<y('#meView [data-mesec="link"]')&&/fins de garde \d\d:\d\d · \d\d:\d\d/.test(lk.textContent)&&!sc.querySelector('.mm-chev')
+       &&Math.abs(sc.querySelector('.mm-lb').getBoundingClientRect().left-document.querySelector('#meView .me-id .mm-lb').getBoundingClientRect().left)<1.5;}
     o.sansSuppr=(()=>{meGo('compte');const r=!document.getElementById('authDelete');meBack();return r;})();
     d.click&&document.getElementById('admDoor').click();await __acCalme(400);o.adm=admModal.classList.contains('on');admModal.classList.remove('on');myIsAppAdmin=false;render();await __acCalme(300);
     meGo('al');await __acCalme(200);setHomeTab('sessions');await __acCalme(200);setHomeTab('me');await __acCalme(300);o.quitte=document.getElementById('meView').getAttribute('data-sec')==='root';
     meGo('al');await __acCalme(200);document.querySelector('#tabNav [data-tab="me"]').click();await __acCalme(300);o.retape=document.getElementById('meView').getAttribute('data-sec')==='root';return o;});
   t('A880 · un administrateur a sa porte « Administration » sous le compte, avant « À suivre », et elle ouvre l’administration ; son compte ne porte pas « Supprimer » ; quitter l’onglet, ou le retaper, ramène à la racine',
     c.porte&&c.sansSuppr&&c.adm&&c.quitte&&c.retape,JSON.stringify(c));
+  t('A883 · « Connecter un appareil » agit depuis la racine : un toucher ouvre le viseur, sans quitter la page ; « Connexions temporaires » dit les fins de garde et mène à leur page ; les libellés partent du même bord que l’adresse du compte',c.scan,JSON.stringify(c));
   // 4. Sans compte : l'invite est une rangée, en tête ; « À suivre » reste ; une connexion en cours est seule à l'écran.
   const d=await page.evaluate(async()=>{const o={},V=s=>{const e=document.querySelector(s);return !!e&&e.getBoundingClientRect().width>0;},m=()=>document.getElementById('meView');
     Auth.session=null;render();await __acCalme(400);const r=m().querySelector('.me-grp .mm-row');
