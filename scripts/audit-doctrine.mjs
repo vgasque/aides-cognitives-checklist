@@ -11873,12 +11873,21 @@ await sec('A880-A882 · « Moi » au téléphone : le compte, « À suivre », d
     document.querySelector('[data-meback]').click();await __acCalme(300);o.r2=m().getAttribute('data-sec')==='root';return o;});
   t('A880 · sans compte : « Se connecter · facultatif » est la première rangée, « À suivre » reste dessous, ni bibliothèques ni appareils ; pendant la saisie du code, la page ne montre que la connexion (aucune porte, aucun réglage) ; « ‹ Moi » revient au choix, puis à la racine',
     d.invite&&d.suivre===3&&d.sansBib&&d.page&&d.code&&d.r1&&d.r2,JSON.stringify(d));
-  // 5. Au bureau, rien ne change : tout est à l'écran, aucune racine.
+  // 5. A886 — tablette et bureau : la même racine (sans « À suivre », qui est dans la colonne) et les mêmes pages.
   await page.evaluate(()=>{Auth.session={access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}};});
-  await page.setViewportSize({width:1280,height:800});await calme(page,500);
-  const e=await page.evaluate(async()=>{const V=s=>{const x=document.querySelector(s);return !!x&&x.getBoundingClientRect().width>0;};setHomeTab('me');render();await __acCalme(400);const m=document.getElementById('meView');
-    return {sec:m.hasAttribute('data-sec'),tout:V('#authSync')&&V('#themeSeg')&&V('#alTest')&&V('#acctGuide')&&V('#acctColls'),racine:!!m.querySelector('.me-grp'),ms:getComputedStyle(m.querySelector('.ms')).display,titres:[...m.querySelectorAll('.me-h1')].every(h=>h.getBoundingClientRect().width>0)};});
-  t('A880 · au bureau, « Moi » est inchangé : toutes les sections à l’écran, aucune racine, les sections d’une zone restent sœurs (`display:contents`)',!e.sec&&e.tout&&!e.racine&&e.ms==='contents'&&e.titres,JSON.stringify(e));
+  const large=async(w,h)=>{await page.setViewportSize({width:w,height:h});await calme(page,500);
+    return page.evaluate(async()=>{const o={},V=s=>{const x=document.querySelector(s);return !!x&&x.getBoundingClientRect().width>0;};state.meSec=null;setHomeTab('me');render();await __acCalme(400);const m=document.getElementById('meView');
+      o.sec=m.getAttribute('data-sec');o.titre=document.querySelector('.hv-page>.hv-title').textContent;o.groupes=[...m.querySelectorAll(':scope>.me-grp>.auth-stats-h')].map(x=>x.textContent).join('|');
+      o.compte=V('#meView .me-id')&&V('#meView [data-mescan]');o.replie=!V('#authSync')&&!V('#themeSeg')&&!V('#alTest');o.colonne=V('.home-side')||V('[data-navme]');o.niv=_histLevels();
+      document.querySelector('#meView [data-mesec="aff"]').click();await __acCalme(400);
+      o.page=document.querySelector('.hv-page>.hv-title').textContent==='Affichage'&&V('.hv-page>.adm-back[data-meback]')&&V('#themeSeg')&&!V('#alTest')&&!V('#authSync')&&!V('#meView .me-grp')&&!V('#meView .me-h1');o.niv2=_histLevels();
+      o.ms=getComputedStyle(document.querySelector('#meView .ms[data-ms="aff"]')).display;
+      document.querySelector('[data-meback]').click();await __acCalme(300);o.retour=document.getElementById('meView').getAttribute('data-sec')==='root';
+      meGo('al');await __acCalme(200);document.querySelector('[data-navme]').click();await __acCalme(300);o.retouche=document.getElementById('meView').getAttribute('data-sec')==='root';
+      o.deb=document.documentElement.scrollWidth>document.documentElement.clientWidth+1;return o;});};
+  const e1=await large(1280,800),e2=await large(820,1180);
+  const okL=e=>e.sec==='root'&&e.titre==='Moi'&&e.groupes==='Rangement|Réglages|Cet appareil'&&e.compte&&e.replie&&e.colonne&&e.page&&e.niv2===e.niv+1&&e.ms==='contents'&&e.retour&&e.retouche&&!e.deb;
+  t('A886 · au bureau (1280) et sur tablette (820), « Moi » est la même racine — sans « À suivre », qui est dans la colonne — et « Affichage » ouvre sa page (« ‹ Moi », titre, ses seuls réglages, un niveau de retour) ; retoucher « Moi » dans la colonne ramène à la racine',okL(e1)&&okL(e2),JSON.stringify({e1,e2}));
   // 6. A881 — la veille se règle dans Identité, même pour un brouillon ; A882 — les recommandations cherchées à part, la coupe dite.
   await page.setViewportSize({width:390,height:844});await calme(page,400);
   const f=await page.evaluate(async()=>{const o={},fi=fiches[0];fiches.concat(protocols).forEach(x=>{if(x!==fi)veille.els[x.id]={m:'off',t:[]};});
@@ -12489,7 +12498,8 @@ await sec('A854 · l’IA par copier-coller : éteinte au départ, demande copi�
     if(/esummary\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({result:{uids:['401'],401:{uid:'401',title:'Guidelines 2025 advanced life support',source:'Resuscitation',sortpubdate:'2025/10/01 00:00',pubtype:['Practice Guideline']}}})});
     return route.fulfill({status:404,headers:cors,body:'nf'});});
   const d=await page.evaluate(async()=>{const o={};document.getElementById('apprModal').classList.remove('on');_ap={v:'home',el:null,exos:[],i:0,st:null,sco:[]};
-    const f=fiches[0];f.status='validated';f.validatedAt='2024-03';veille.els[f.id]={m:'man',t:['heart arrest']};veilleSave();await veilleRun(true);veilleOpenView();await __acCalme(400);
+    const f=fiches[0];fiches.concat(protocols).forEach(e=>{if(e!==f)veille.els[e.id]={m:'off',t:[]};});   // A885 : l'exemple « Arrêt cardiaque (ACR) » aurait sa veille par son sigle — une parution à deux éléments ouvre un choix
+    f.status='validated';f.validatedAt='2024-03';veille.els[f.id]={m:'man',t:['heart arrest']};veilleSave();await veilleRun(true);veilleOpenView();await __acCalme(400);
     const lk=document.querySelector('#veilleView [data-ialire]');o.lien=!!lk&&lk.parentNode.classList.contains('vl-more')&&document.querySelectorAll('#veilleView .vl-row:first-child .vl-acts button').length===3;
     {const fl=document.querySelector('#veilleView [data-vlstar]'),c=fl.getBoundingClientRect();o.porte=fl.classList.contains('vl-flag')&&/^Mettre en avant : /.test(fl.getAttribute('aria-label'))&&fl.title==='Mettre en avant'&&!!fl.querySelector('svg')&&c.width>=32&&c.height>=32&&!document.querySelector('#veilleView .vl-up');}lk.click();await __acCalme(300);
     o.demande=document.getElementById('iaPrompt').textContent;o.texte=iaTexte(f);o.ligne=o.texte.split('\n').find(l=>/^- /.test(l)&&l.length>12).slice(2);return o;});

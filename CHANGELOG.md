@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## [5.182.0] — 2026-12-01
+« Moi » rangé sur tablette et au bureau, comme au téléphone (A886).
+- Tablette et bureau : « Moi » montre le compte, « Connecter un appareil », puis des rangées groupées (Rangement,
+  Réglages, Cet appareil). Chaque rangée ouvre sa page, avec « ‹ Moi » pour revenir.
+- À faire, Veille et Apprendre restent dans la colonne de gauche ; ils ne sont pas répétés dans la page.
+- Sans compte, la connexion s'ouvre par « Se connecter », en tête de « Moi ».
+- La fenêtre « Moi » ouverte depuis une aide ne change pas.
+
 ## [5.181.2] — 2026-12-01
 La pastille choisie se voit de nouveau ; la veille automatique ne retient plus un terme douteux (A884-A885).
 - Veille, « À faire », notes et tâches : la pastille choisie (« À lire », « Lues », « Moi », une priorité…) est de
@@ -242,14 +250,3 @@ Mettre une image du texte dans un tableau (A847). Aucune mise à jour du serveur
   remplissent les cases vides, une ligne s'ajoute si besoin. Au téléphone, toucher choisit la case, « Mettre ici »
   confirme.
 - Dans une case, l'image devient une vignette ; une case sans libellé prend sa légende. Un seul ↶ annule le tout.
-
-## [5.168.0] — 2026-11-28
-Trouver un PDF parmi des centaines pour le lier ou le joindre (A846). Aucune mise à jour du serveur.
-- **Une recherche dans le choix d'un document** : par le nom du PDF, par l'aide ou le protocole qui le porte, et dans le
-  texte des PDF déjà sur l'appareil — avec la page : choisir un résultat lie directement vers cette page. Une faute de
-  frappe est corrigée, et c'est dit.
-- **Sans rien taper** : « Joindre un PDF… » en tête, les documents de l'élément, les cinq derniers utilisés, puis une
-  rangée par bibliothèque (et Perso) avec son nombre de documents, qui s'ouvre de A à Z.
-- **Les PDF des autres bibliothèques sont proposés** (« sera copié ») : choisi, le document est copié dans la
-  bibliothèque de l'élément.
-- Le même choix sert à « Lien vers un document », à « Ajouter › Document (PDF) » et à « Joindre un document existant ».

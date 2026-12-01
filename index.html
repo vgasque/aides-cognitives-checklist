@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-P4dDFJdXOOSMmtAdU7UJYtILQEj3roVBjgAqPy9Jezk='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-9ihDX97NG/kigD9bbJcCctiwBbhjf2ULPHgLePYpxpw='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11609,7 +11609,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='5.181.2';
+const APP_VERSION='5.182.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -19835,7 +19835,7 @@ function bindHomeChrome(rerender){
   qsa('[data-navaides]').forEach(b=>b.onclick=()=>setHomeTab('aides'));
   qsa('[data-navbiblio]').forEach(b=>b.onclick=()=>{if(homeTab()==='biblio'){state.cnav={};render();}else setHomeTab('biblio');});   // A601
   qsa('[data-sesshist]').forEach(b=>b.onclick=()=>openSessHist());
-  qsa('[data-navme]').forEach(b=>b.onclick=()=>openAuth());
+  qsa('[data-navme]').forEach(b=>b.onclick=()=>{if(homeTab()==='me'&&state.meSec){state.meSec=null;render();return;}openAuth();});   // A886 : retoucher « Moi » ramène à sa racine
   qsa('[data-libmgr]').forEach(b=>b.onclick=openLibMgr);
   qsa('[data-collmgr]').forEach(b=>b.onclick=()=>openMoiZone('acctColls'));
   qsa('[data-collsel]').forEach(b=>b.onclick=()=>{collSel(b.dataset.collsel);rr();});
@@ -20697,8 +20697,8 @@ function renderHomeTab(cfg){const t=homeTab();
   rescueFooter();   // A606 : le pied vit dans la colonne — le mettre à l'abri AVANT d'écraser `main` (cf. rescueFooter)
   if(t==='biblio'){renderCatalogue(cfg);return;}   // A601 : le catalogue
   const tn=tabNavOn();
-  const ms=tn&&t==='me'?meSecCur():'';   // A880 : au téléphone, « Moi » est une racine de rangées, et chaque section sa page
-  main.innerHTML=(tn?'':homeSideHtml())+`<div class="home-main"><section class="hv-page${t==='admin'?' adm-page':''}"${tn&&t==='me'?` data-mesec="${ms}"`:''}>`
+  const ms=t==='me'?meSecCur():'';   // A880, A886 : « Moi » est une racine de rangées, et chaque section sa page — au téléphone comme en large
+  main.innerHTML=(tn?'':homeSideHtml())+`<div class="home-main"><section class="hv-page${t==='admin'?' adm-page':''}"${t==='me'?` data-mesec="${ms}"`:''}>`
     +(tn&&t!=='admin'?(ms?pgHeadHtml(ME_SECS[ms][0],{meback:true}):pgHeadHtml(t==='sessions'?'Sessions':'Moi')):'')
     +(tn&&t!=='admin'?(t==='sessions'?'<div id="sessView"></div>':'<div id="meView"></div>'):
      t==='todo'?`<h2 class="hv-title">À faire</h2><div id="suiviPage"></div>`   // A628
@@ -20706,7 +20706,7 @@ function renderHomeTab(cfg){const t=homeTab();
       :t==='appr'?`<h2 class="hv-title">Apprendre</h2><div id="apprPage"></div>`   // A853
       :t==='sessions'?`<h2 class="hv-title">Sessions</h2><div id="sessView"></div>`
       :t==='admin'?`<button type="button" class="adm-back" data-admmoi>${uiIcon('chev',18)}Moi</button><h2 class="hv-title">Administration</h2><div id="admView"></div>`   // A494 : une page ouverte depuis Moi, pas une entrée de la colonne
-      :`<h2 class="hv-title">Moi</h2><div id="meView"></div>`)
+      :(ms?`<button type="button" class="adm-back" data-meback>${uiIcon('chev',18)}Moi</button><h2 class="hv-title">${esc(ME_SECS[ms][0])}</h2>`:`<h2 class="hv-title">Moi</h2>`)+`<div id="meView"></div>`)   // A886 : le patron de la page Administration
     +`</section></div>`;
   if(t==='todo'){const v=document.getElementById('suiviPage');if(v)v.innerHTML=suiviViewHtml();}
   else if(t==='veille'){const v=document.getElementById('veillePage');if(v)v.innerHTML=veilleViewHtml();veilleRun(false);}
@@ -39115,21 +39115,27 @@ async function wipeGuard(){
    suivre », puis des groupes — et chaque rangée ouvre SA page (« ‹ Moi », le grand titre, le retour du système).
    LE CONTENU N'EST PAS RÉÉCRIT : `renderAuth0` rend tout comme avant, chaque section dit son nom (`data-ms`), et la feuille
    de style ne montre que la section ouverte. Les identifiants, les écouteurs et les repeints partiels (`#lkDevs`,
-   `#authState`, `#acctLibs`) restent ceux du bureau ; au bureau et dans la fenêtre « Moi » d'une aide, rien ne change.
+   `#authState`, `#acctLibs`) restent les mêmes ; la fenêtre « Moi » d'une aide ne change pas (le bureau a suivi : A886).
    Une connexion en cours (code attendu, suppression du compte) EST la page « Compte » : rien d'autre à l'écran. */
 const ME_SECS={compte:['Compte',''],link:['Connexions temporaires','Le temps d’une garde, sur un autre appareil.'],libs:['Bibliothèques','Où vivent les aides, et qui y a accès.'],
   colls:['Mes collections','Votre rangement, à vous seul.'],links:['Liens et raccourcis','Vers une page de l’application, depuis une autre app.'],
   aff:['Affichage',''],al:['Alarmes',''],sess:['Sessions et journal',''],dev:['Données et dépannage','Ce qui est gardé sur cet appareil.']};
-let _meWas,_meY=0;
-function meSecCur(){if(state.view!=='library'||!tabNavOn()||homeTab()!=='me'||linkLocked())return '';
+let _meWas,_meY=[0,0];
+/* A886 — LA MÊME PAGE PARTOUT (demande de l'auteur : « déploie ce nouvel affichage aux tablettes et desktop également »).
+   La racine et ses pages valent dès que « Moi » est une vue de l'accueil : onglet du téléphone OU entrée de la colonne.
+   Seule différence en large : pas de groupe « À suivre » — À faire, Veille et Apprendre y sont des entrées de la colonne.
+   La fenêtre « Moi » ouverte depuis une aide (`#authBody`) garde la page longue. */
+const meOn=()=>state.view==='library'&&homeTabsOn()&&homeTab()==='me';
+function meSecCur(){if(!meOn()||linkLocked())return '';
   if(!linkShared()&&(_authDelete||(!Auth.signedIn()&&_authStep.mode!=='email')))return 'compte';
   const k=state.meSec;return (typeof k==='string'&&Object.prototype.hasOwnProperty.call(ME_SECS,k))?k:'';}
-function meGo(k){if(!meSecCur())_meY=window.scrollY||0;state.meSec=k;render();window.scrollTo(0,0);const m=main.querySelector('.home-main');if(m)m.scrollTop=0;}
-function meBack(){let y=0;
+const meScroller=()=>main.querySelector('.home-main');
+function meGo(k){if(!meSecCur()){const m=meScroller();_meY=[window.scrollY||0,m?m.scrollTop:0];}state.meSec=k;render();window.scrollTo(0,0);const m=meScroller();if(m)m.scrollTop=0;}
+function meBack(){let y=[0,0];
   if(_authDelete){_authDelete=false;state.meSec='compte';}
   else if(!Auth.signedIn()&&_authStep.mode!=='email'){_authStep={mode:'email',email:'',msg:'',msgcls:''};state.meSec='compte';}
-  else{state.meSec=null;y=_meY;}
-  render();window.scrollTo(0,y);}
+  else{state.meSec=null;y=Array.isArray(_meY)?_meY:[0,0];}
+  render();window.scrollTo(0,y[0]);{const m=meScroller();if(m)m.scrollTop=y[1];}}
 function meAcctStHtml(){const st=myAccountStatus==='pending'?'En attente de validation':myAccountStatus==='rejected'?'Compte refusé':'';
   if(st)return `<span class="mm-sub" id="meAcctSt">${st}</span>`;
   const cls=_syncUi.state==='err'?' err':_syncUi.state==='off'?' off':_syncUi.state==='busy'?' pending':'',when=(_syncUi.state==='ok'&&_lastSyncT)?' · '+fmtHMS(_lastSyncT).slice(0,5):'';
@@ -39150,7 +39156,7 @@ function meRootHtml(body){const chev=`<span class="mm-chev" aria-hidden="true">$
           +menuRowHtml({label:'Connexions temporaires',sub:meLinkTxt(),ic:uiIcon('clock',20),attrs:'data-mesec="link"',tail:chev}):'')
       :row('compte','Se connecter','pour retrouver vos aides sur vos autres appareils','facultatif'));}
   h+=`<div id="meAdmSlot"></div>`;
-  h+=grp('À suivre',suiviDoorHtml()+veilleDoorHtml()+apprDoorHtml(),'me-doors');
+  if(tabNavOn())h+=grp('À suivre',suiviDoorHtml()+veilleDoorHtml()+apprDoorHtml(),'me-doors');   // A886 : en large, ces trois entrées sont dans la colonne
   {const np=myLibraries.length,ni=myInvites.length;
    h+=grp('Rangement',(a('libs')?row('libs','Bibliothèques','Perso'+(np?' et '+nb(np,'partagée'):''),ni?nb(ni,'invitation'):''):'')
      +row('colls','Mes collections',nb(colls.length+1,'collection'))+row('links','Liens et raccourcis','partager un lien vers une page de l’app'));}
@@ -39165,8 +39171,9 @@ function meRootHtml(body){const chev=`<span class="mm-chev" aria-hidden="true">$
 function meApply(){const body=document.getElementById('meView');if(!body)return;const pg=body.closest('.hv-page');
   if(_meWas===false&&Auth.signedIn()&&state.meSec==='compte')state.meSec=null;_meWas=Auth.signedIn();   // connecté à l'instant : on retrouve la racine, son compte en tête
   const sec=meSecCur();
-  if(pg&&pg.hasAttribute('data-mesec')!==tabNavOn()||(pg&&tabNavOn()&&pg.getAttribute('data-mesec')!==sec)){render();return;}   // la tête de page (grand titre, « ‹ Moi ») ne dit plus la section : on redessine
-  if(!tabNavOn()||linkLocked()){body.removeAttribute('data-sec');return;}
+  const on=meOn();
+  if(pg&&(pg.hasAttribute('data-mesec')!==on||(on&&pg.getAttribute('data-mesec')!==sec))){render();return;}   // la tête de page (grand titre, « ‹ Moi ») ne dit plus la section : on redessine
+  if(!on||linkLocked()){body.removeAttribute('data-sec');return;}
   [...body.children].forEach(c=>{if(!c.hasAttribute('data-ms')&&c.id!=='admDoor')c.setAttribute('data-ms',sh0(c));});
   if(sec&&!body.querySelector(':scope>[data-ms~="'+sec+'"]')){state.meSec=null;render();return;}   // une section qui n'existe pas ici (plus de compte, poste partagé)
   body.setAttribute('data-sec',sec||'root');
@@ -44451,7 +44458,7 @@ function collUp(){state.coll=null;if(state.selOn)selEnd();render();const s=main.
 function _hViewLevels(){const v=state.view,rs=(state.readStack||[]).length;
   if(v==='library'){const t=homeTab(),c=t==='biblio'?ctgDepth():(t==='aides'&&state.coll?1:0);   // A602 : un niveau du catalogue est un niveau du retour ; A617 : une collection ouverte aussi
     if(tabNavOn())return c+(t==='me'&&meSecCur()?1:0);   // A517 (A510 §2) : un onglet n'est pas un niveau (Administration y est une fenêtre) ; A880 : une page de « Moi » en est un
-    return t==='admin'?2:t!=='aides'?1+c:c;}   // A494 : Administration s'ouvre depuis Moi
+    return t==='admin'?2:t!=='aides'?1+c+(t==='me'&&meSecCur()?1:0):c;}   // A494 : Administration s'ouvre depuis Moi
   const ed=w=>{const d=w==='edit'?state.draft:state.pdraft;return d&&(w==='edit'?fiches:protocols).some(x=>x.id===d.id)?2+rs:1;};
   if(v==='edit'||v==='protocolEdit')return ed(v);
   return state.previewFrom?ed(state.previewFrom)+1:1+rs;}
@@ -44471,7 +44478,7 @@ const _H_LAYERS=[
   [()=>_hOn('flowFull')?1:0,()=>closeFlowFull],
   [()=>_hOn('lightbox')?1:0,()=>closeLightbox],
   [()=>edFocusOn()?1:0,()=>()=>edFocusSet(null)],   // A521 : la page d'un bloc est un niveau
-  [_hViewLevels,()=>state.view==='library'?(homeTab()==='biblio'&&ctgDepth()?ctgUp:homeTab()==='aides'&&state.coll?collUp:tabNavOn()&&homeTab()==='me'&&meSecCur()?meBack:()=>setHomeTab(homeTab()==='admin'?'me':'aides')):()=>_hEl('hdrBack').click()]];
+  [_hViewLevels,()=>state.view==='library'?(homeTab()==='biblio'&&ctgDepth()?ctgUp:homeTab()==='aides'&&state.coll?collUp:homeTab()==='me'&&meSecCur()?meBack:()=>setHomeTab(homeTab()==='admin'?'me':'aides')):()=>_hEl('hdrBack').click()]];
 const _histLevels=()=>_H_LAYERS.reduce((t,[n])=>t+n(),0);
 function _histBackAction(){const l=_H_LAYERS.find(([n])=>n()>0);return l?l[1]():null;}
 const _hDepth=()=>{const s=history.state;return s&&s.ac===_H_ID?s.d:-1;};
