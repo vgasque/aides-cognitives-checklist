@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## [5.189.0] — 2026-12-01
+Le niveau d'usage de l'IA (A896). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à redéployer — dans
+cet ordre.** En attendant, tout marche : le plafond est tenu par l'app, seule la semaine de « Consommation » manque.
+- Veille et IA : un interrupteur « Utiliser l'IA », puis un niveau d'usage — Limité, Normal ou Soutenu. Une phrase
+  dit ce que le niveau fait. Rien d'autre à régler.
+- Limité : 15 demandes par jour, seulement quand vous le demandez. Normal : 30, et l'app lit d'elle-même les
+  nouvelles recommandations (5 par jour). Soutenu : 60, et 20 lectures par jour.
+- « Réglages détaillés » garde chaque usage, la lecture d'office, la limite du jour et les consignes. En changer un
+  fait passer le niveau à « Personnalisé ».
+- « Consommation » : les demandes du jour, les sept derniers jours, et le texte envoyé et reçu en tokens, comme
+  votre fournisseur les compte. L'app ne calcule pas de prix.
+- Le plafond du jour est le vôtre : au-delà, rien ne part, et le message dit qu'un niveau plus haut le relève.
+- Qui n'a jamais allumé l'IA commence au niveau « Limité ». Qui l'utilisait garde ses réglages (60 demandes).
+- Le refus au plafond dit « demandes » (plus « envois »).
+- Non vérifié sur un projet Supabase ni avec une vraie réponse d'IA : le compte des tokens lit les champs que
+  chaque fournisseur documente ; s'il en manquait un, la réponse arriverait quand même.
+
 ## [5.188.0] — 2026-12-01
 Les cas de la semaine (A895). Ni schéma ni fonction à redéployer.
 - Apprendre : une carte « Cas de la semaine » propose jusqu'à trois cas fictifs — Urgences, Régulation, SMUR — sur
@@ -223,20 +240,3 @@ Veille, « Veille et IA », Apprendre et la lecture par une IA reprises au dessi
 - **Relecture par une IA** : une seule carte — Présent, Diffère, Manque, Hors de votre texte.
 - **Lecture d'une parution** : où est le passage dans votre aide, le grade que l'IA dit avoir lu, et trois issues —
   Écarter, Lu, À confronter.
-
-## [5.176.0] — 2026-11-29
-Veille, Apprendre et IA rapprochées de leurs maquettes ; douze défauts corrigés après relecture (A856-A862). Aucune
-mise à jour du serveur.
-- **Veille.** La porte dit ce qui attend (« 12 à lire, dont 2 recommandations »). « Réglages » est en tête de la
-  page. « En avant » dit son compte. Un filtre par élément. « Tout marquer lu » sous un groupe. « Lues » et
-  « Écartées » se rangent par mois et se cherchent.
-- **« Veille et IA » : une seule fenêtre** (dans Moi, et au pied de « Veille » et de « Apprendre ») avec « Tout mettre
-  en pause » et un interrupteur par fonction.
-- **Apprendre.** « Réviser un autre élément » ouvre un menu avec sa recherche. « Mes séances ». « Voir l'ordre de
-  l'aide » après une erreur d'ordre. « Écrire une remarque dans son suivi » à la fin.
-- **IA.** La relecture dit « Présent · Manque · Diffère », et ce qui est hors de votre texte, sans le juger. La
-  lecture d'une parution se garde en note du suivi (« Garder en note », ou « À confronter »).
-- **Corrigé.** « 1 000 mL » et « 10 000 UI » dans le texte à trous. « Remettre » sur un cas clinique écarté d'office.
-  Les groupes repliés ne se referment plus à chaque geste. La veille ne cherche jamais pendant une session, même hors
-  de l'écran. Une note de l'IA qui porte un chiffre n'est jamais affichée. La saisie en cours survit à une synchro.
-  « Hb 9 g/dL » ne fait plus refuser un cas. La page « Apprendre » s'ouvre vite, même avec 300 protocoles.

@@ -44,7 +44,7 @@ async function compatAsk(p: string, cle: string, model: string, prompt: string, 
   if (c.finish_reason === 'content_filter' || c.message?.refusal) return { ok: false, err: 'refus' };
   const m = c.message?.content;
   const text = typeof m === 'string' ? m : Array.isArray(m) ? m.map((x: any) => (x?.type === 'text' && typeof x.text === 'string') ? x.text : '').join('') : '';
-  return text.trim() ? { ok: true, text } : { ok: false, err: 'refus' };
+  return text.trim() ? { ok: true, text, tin: Number(j.usage?.prompt_tokens), tout: Number(j.usage?.completion_tokens) } : { ok: false, err: 'refus' };   // A896
 }
 async function compatModels(p: string, cle: string, signal: AbortSignal): Promise<RepModeles> {
   const { status, j } = await appel(BASE[p] + '/models', { method: 'GET', headers: porteur(cle) }, signal);
@@ -68,7 +68,7 @@ async function geminiAsk(cle: string, model: string, prompt: string, signal: Abo
   if (c.finishReason === 'MAX_TOKENS') return { ok: false, err: 'coupe' };
   if (GEM_REFUS.includes(c.finishReason)) return { ok: false, err: 'refus' };
   const text = Array.isArray(c.content?.parts) ? c.content.parts.map((x: any) => typeof x?.text === 'string' ? x.text : '').join('') : '';
-  return text.trim() ? { ok: true, text } : { ok: false, err: 'refus' };
+  return text.trim() ? { ok: true, text, tin: Number(j.usageMetadata?.promptTokenCount), tout: Number(j.usageMetadata?.candidatesTokenCount) } : { ok: false, err: 'refus' };   // A896
 }
 async function geminiModels(cle: string, signal: AbortSignal): Promise<RepModeles> {
   const { status, j } = await appel(GEM + '?pageSize=200', { method: 'GET', headers: { 'x-goog-api-key': cle } }, signal);

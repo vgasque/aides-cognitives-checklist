@@ -3155,6 +3155,13 @@
   .vi-nav:focus-visible{border-radius:var(--r-2)}
   .vi-card>*+*{border-top:1px solid var(--line)}
   .vi-val{flex:none;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
+  /* A896 : la coche du niveau choisi (bleu d'action : c'est un choix, pas un état « fait ») ; les barres de la semaine. */
+  .vi-ck{flex:none;display:grid;place-items:center;color:var(--act)}
+  .vi-bars{display:flex;align-items:flex-end;gap:8px;height:72px;padding:12px 0 4px}
+  .vi-bar{flex:1;min-width:0;border-radius:var(--r-1) var(--r-1) 0 0;background:var(--primary-soft);border:1px solid var(--act);border-bottom:0}
+  .vi-bar.on{background:var(--act)}
+  .vi-bl{display:flex;gap:8px;padding:0 0 8px;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
+  .vi-bl>span{flex:1;text-align:center}
   .vi-all{width:100%;justify-content:center;margin:0 0 4px}
   .ap-mode{margin:0 0 4px}
   .ap-back{transform:rotate(180deg)}

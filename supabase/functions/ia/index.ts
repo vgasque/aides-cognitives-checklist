@@ -68,6 +68,7 @@ const corsFor = (req: Request) => {
 const OPTS = { auth: { persistSession: false, autoRefreshToken: false } };
 const PROVIDERS = ['claude', 'mistral', 'gemini', 'openai'];
 const TASKS = ['relire', 'lire', 'cas', 'quiz'];   // `quiz` : A878 (les questions d'une révision)
+const CAP = [15, 30, 60];        // A896 : les plafonds de demandes par jour qu'un niveau d'usage peut choisir
 const AUTO = [3, 5, 10, 20];   // A894 : les plafonds de lecture d'office qu'un utilisateur peut régler (le même jeu que l'app et que `ia_take`)
 const MODEL = /^[A-Za-z0-9._:\/-]{1,80}$/;
 const KEY = /^[\x21-\x7e]{16,300}$/;          // imprimable, sans espace : la forme de toute clé d'API
@@ -151,13 +152,22 @@ Deno.serve(async (req: Request) => {
     // A894 : `auto` = une lecture D'OFFICE (l'appareil l'envoie sans geste) ; sa valeur est le plafond du jour réglé par
     // l'utilisateur. Jeu fermé, et seulement pour l'usage « lire » : toute autre forme est une requête mal faite.
     const auto = body.auto === undefined || body.auto === null ? null : Number(body.auto);
+    // A896 : `cap` = le plafond de demandes par jour choisi par le compte (son niveau d'usage). Jeu fermé.
+    const cap = body.cap === undefined || body.cap === null ? null : Number(body.cap);
     if (!TASKS.includes(task) || !prompt.trim() || prompt.length > MAX_PROMPT || (task === 'lire' && !PMID.test(pmid))
-        || !PROVIDERS.includes(provider) || !MODEL.test(vu) || (auto !== null && (task !== 'lire' || !AUTO.includes(auto))))
+        || !PROVIDERS.includes(provider) || !MODEL.test(vu) || (auto !== null && (task !== 'lire' || !AUTO.includes(auto)))
+        || (cap !== null && !CAP.includes(cap)))
       return json({ ok: false, err: 'bad_request' }, 400);
     // A874 : `provider` et `model` sont ce que L'APPAREIL A AFFICHÉ (« part chez … ») ; s'ils ne servent plus : `change`.
-    const tk = await moi.rpc('ia_take', auto === null ? { p_provider: provider, p_model: vu } : { p_provider: provider, p_model: vu, p_auto: auto });
+    // Les arguments facultatifs ne partent que s'ils servent : devant un schéma d'avant (sans `p_cap`), la demande est
+    // rejouée sans plafond choisi — l'app tient le sien de son côté ; le plafond de la lecture d'office reste tenu.
+    const args: Record<string, unknown> = { p_provider: provider, p_model: vu };
+    if (auto !== null) args.p_auto = auto;
+    if (cap !== null) args.p_cap = cap;
+    let tk = await moi.rpc('ia_take', args);
+    if (tk.error && cap !== null) tk = await moi.rpc('ia_take', { p_provider: provider, p_model: vu, ...(auto !== null ? { p_auto: auto } : {}) });
     if (tk.error) return json({ ok: false, err: 'refuse' }, 401);
-    if (tk.data?.ok !== true) return non(String(tk.data?.err ?? 'refuse'), Number.isFinite(tk.data?.a) ? { a: tk.data.a } : {});   // A894 : le compte des lectures d'office, quand c'est lui qui refuse
+    if (tk.data?.ok !== true) return non(String(tk.data?.err ?? 'refuse'), { ...(Number.isFinite(tk.data?.a) ? { a: tk.data.a } : {}), ...(Number.isFinite(tk.data?.max) ? { max: tk.data.max } : {}), ...(Number.isFinite(tk.data?.n) ? { n: tk.data.n } : {}) });   // A894 : le compte des lectures d'office, quand c'est lui qui refuse
     const uid = String(tk.data.uid), p = String(tk.data.provider), model = String(tk.data.model);
     const compte = { n: tk.data.n, max: tk.data.max, ...(Number.isFinite(tk.data.a) ? { a: tk.data.a } : {}) };   // l'envoi est PRIS : tout refus qui suit le dit, l'app tient son compte
     const cle = PROVIDERS.includes(p) && MODEL.test(model) ? await cleDe(uid, p) : null;
@@ -166,8 +176,12 @@ Deno.serve(async (req: Request) => {
     if (task === 'lire') { abs = await resume(pmid); if (!abs) return non('resume', compte); }
     const r = await demander(p, cle, model, abs ? prompt + '\n\n=== RÉSUMÉ DE LA PARUTION (PubMed) ===\n' + abs : prompt, jusqua(req, 120_000));
     if (!r.ok) return non(r.err, compte);
+    // A896 : les tokens de cette réponse, tels que le fournisseur les rend — additionnés au jour du compte. Un échec ici
+    // ne prive pas de la réponse (le compte des tokens est une information, pas une barrière).
+    const tin = Number.isFinite(r.tin) ? Math.max(0, Math.floor(r.tin as number)) : 0, tout = Number.isFinite(r.tout) ? Math.max(0, Math.floor(r.tout as number)) : 0;
+    if (tin || tout) { try { await admin.rpc('ia_tok_srv', { p_uid: uid, p_in: tin, p_out: tout }); } catch { /* compte non tenu */ } }
     if (r.text.length > MAX_REP) return non('coupe', compte);
-    return json({ ok: true, text: r.text, provider: p, model, ...compte, ...(abs ? { abs } : {}) });
+    return json({ ok: true, text: r.text, provider: p, model, ...compte, ...(tin || tout ? { tin, tout } : {}), ...(abs ? { abs } : {}) });
   }
   return json({ ok: false, err: 'bad_request' }, 400);
 });

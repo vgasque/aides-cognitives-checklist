@@ -206,6 +206,10 @@ Durée : ~30 min. Aucune compétence serveur avancée requise.
    nouveau schéma s'entendent, et l'inverse aussi) : schéma d'abord, fonction ensuite. La fonction ne
    peut pas limiter le NOMBRE d'appels qu'elle reçoit — une limite par adresse se règle, si besoin, à
    la passerelle du projet Supabase.
+5quater. (v5.189) Pour le plafond du jour choisi par le compte et le compte des tokens : **rejouer
+   `supabase/schema.sql` d'abord, redéployer la fonction `ia` ensuite**. Dans l'intervalle rien ne s'arrête : devant
+   un schéma d'avant, la fonction rejoue la demande sans plafond choisi et l'app tient le sien ; les tokens ne sont
+   simplement pas comptés.
 5ter. (v5.187) Pour le plafond de lecture d'office compté par le serveur : **rejouer `supabase/schema.sql` d'abord,
    redéployer la fonction `ia` ensuite**. Dans l'ordre inverse, la lecture d'office est refusée (sans rien dépenser)
    jusqu'au rejeu du schéma ; les demandes faites par un geste ne sont pas touchées.
@@ -988,10 +992,12 @@ en ces termes.
 | Le numéro PubMed de la parution | le serveur (pas l'appareil : PubMed ne voit pas son adresse) | PubMed (NCBI, États-Unis) | à chaque lecture d'une parution |
 | Le résumé public de la parution | PubMed | le serveur, puis le fournisseur et l'appareil | idem |
 | Fournisseur, modèle choisi, 4 derniers caractères de la clé | le serveur | l'appareil | à l'ouverture de « Veille et IA » |
+| Le plafond de demandes par jour choisi par le compte (15, 30 ou 60 — v5.189) | l'appareil | le serveur | avec chaque demande |
+| Les nombres de tokens d'une réponse (v5.189) | le fournisseur | le serveur, qui les additionne au jour du compte | avec chaque réponse |
 
 **Ce que le serveur conserve.** Par compte et par fournisseur : la clé **chiffrée** (AES-GCM ; le secret de
 chiffrement n'est pas dans la base ; la ligne est liée au compte), ses 4 derniers caractères, le modèle, la date
-(`ai_keys`). Par compte et par jour : un **nombre** d'envois, un nombre de vérifications de clé et, depuis la v5.187, un nombre de lectures d'office, effacés après 7 jours (`ai_usage`). **Il ne conserve ni
+(`ai_keys`). Par compte et par jour : un **nombre** d'envois, un nombre de vérifications de clé, depuis la v5.187 un nombre de lectures d'office et, depuis la v5.189, deux nombres de tokens (texte envoyé, texte reçu, tels que le fournisseur les rend avec sa réponse), effacés après 7 jours (`ai_usage`). L'appareil du compte relit ces nombres pour la page « Consommation » ; personne d'autre. **Il ne conserve ni
 la demande, ni la réponse, ni le titre de l'élément**, et ses journaux n'en portent rien. Aucun appareil ne peut
 relire la clé, même chiffrée. « Retirer » efface la ligne ; la suppression du compte efface tout.
 
@@ -1021,7 +1027,7 @@ quitte l'appareil.
 |---|---|---|
 | Les réglages de veille | le serveur de l'application (`user_state`, clé `veille`) | le périmètre, les sociétés et revues suivies (dont celles ajoutées : nom, abréviation, adresse), la pause, et pour chaque aide ou protocole suivi son identifiant et ses termes de recherche |
 | Les lectures | idem | pour chaque parution vue : son numéro PubMed, son état (lue, à confronter, écartée, remise à lire, mise en avant) et deux dates |
-| Les réglages d'IA | idem (clé `ia`) | les usages allumés, l'interrupteur « Révision », et les **consignes personnelles** (un texte libre de l'utilisateur, 2 000 caractères au plus par usage) |
+| Les réglages d'IA | idem (clé `ia`) | les usages allumés, l'interrupteur « Révision », la lecture d'office et son nombre par jour, le plafond de demandes par jour (v5.189), et les **consignes personnelles** (un texte libre de l'utilisateur, 2 000 caractères au plus par usage) |
 
 **Qui les lit.** Le compte lui-même, sur ses appareils. Aucune fonction de l'application ne les montre à un autre
 compte, à une bibliothèque ou à un administrateur de l'instance ; un appareil temporaire ne les lit ni ne les écrit.

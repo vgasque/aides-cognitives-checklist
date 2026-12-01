@@ -3358,6 +3358,11 @@ alter table public.ai_usage add column if not exists k int not null default 0 ch
 -- le réglage de l'utilisateur (3, 5, 10 ou 20) : compté ICI, il vaut pour tous ses appareils ensemble — compté sur
 -- l'appareil, deux appareils allumés faisaient deux fois le plafond. Elles comptent AUSSI dans `n` (le plafond général).
 alter table public.ai_usage add column if not exists a int not null default 0 check (a >= 0);
+-- A896 : `ti` et `tw` additionnent les TOKENS du jour tels que le fournisseur les rend avec chaque réponse (texte
+-- envoyé, texte reçu). Deux nombres par compte et par jour : ni la demande, ni la réponse, ni l'usage. Écrits par la
+-- fonction `ia` seule (`ia_tok_srv`, clé de service) : un appareil ne peut pas se donner un compte flatteur.
+alter table public.ai_usage add column if not exists ti bigint not null default 0 check (ti >= 0);
+alter table public.ai_usage add column if not exists tw bigint not null default 0 check (tw >= 0);
 
 -- Le plafond d'envois par compte et par jour (jour UTC). Une constante : le réglage par l'établissement
 -- viendra avec ses règles (cible A850, lot 7).
@@ -3383,6 +3388,9 @@ begin
   return jsonb_build_object('ok', true, 'poste', false, 'uid', v_uid, 'max', public.ia_max(),
     'used', coalesce((select n from public.ai_usage where user_id = v_uid and day = (now() at time zone 'utc')::date), 0),
     'auto', coalesce((select a from public.ai_usage where user_id = v_uid and day = (now() at time zone 'utc')::date), 0),   -- A894
+    -- A896 : les sept derniers jours (demandes, lectures d'office, tokens envoyés et reçus), pour l'écran « Consommation »
+    'days', coalesce((select jsonb_agg(jsonb_build_object('d', day, 'n', n, 'a', a, 'ti', ti, 'tw', tw) order by day)
+                        from public.ai_usage where user_id = v_uid and day > (now() at time zone 'utc')::date - 7), '[]'::jsonb),
     'keys', coalesce((select jsonb_agg(jsonb_build_object('provider', provider, 'hint', hint, 'model', model,
                                                            'active', active) order by provider)
                         from public.ai_keys where user_id = v_uid), '[]'::jsonb));
@@ -3427,17 +3435,22 @@ grant execute on function public.ia_forget(text) to authenticated;
 -- affiché : `change`, rien n'est compté, rien ne part — l'app relit son réglage et le redit avant tout nouvel envoi.
 -- Ce qui est compté : l'envoi PRIS, qu'il aboutisse ou non (une borne d'abus, pas une comptabilité).
 drop function if exists public.ia_take();
-drop function if exists public.ia_take(text, text);   -- A894 : la signature reçoit `p_auto` (facultatif : une fonction `ia` d'avant appelle toujours à deux arguments)
+drop function if exists public.ia_take(text, text);        -- A894 : la signature a reçu `p_auto`
+drop function if exists public.ia_take(text, text, int);   -- A896 : puis `p_cap` (les deux facultatifs : une fonction `ia` d'avant appelle toujours avec moins d'arguments)
 -- A894 — `p_auto` : NUL pour une demande faite par un geste ; sinon le plafond de lecture d'office que l'utilisateur
--- a réglé (jeu fermé : 3, 5, 10, 20). L'envoi n'est pris que si les DEUX plafonds tiennent, dans la même écriture :
--- le général (`ia_max`) et celui-ci. Refus `plafond_auto` : rien n'est compté, aucun fournisseur n'est appelé.
-create or replace function public.ia_take(p_provider text, p_model text, p_auto int default null)
+-- a réglé (jeu fermé : 3, 5, 10, 20). Refus `plafond_auto` : rien n'est compté, aucun fournisseur n'est appelé.
+-- A896 — `p_cap` : le plafond de demandes par jour que l'utilisateur a choisi avec son niveau d'usage (jeu fermé :
+-- 15, 30, 60), tous usages et tous appareils confondus. NUL : le plafond général seul (`ia_max`). Il ne peut que
+-- RESSERRER : c'est le plus petit des deux qui retient. Refus `plafond`, avec le plafond qui a retenu.
+create or replace function public.ia_take(p_provider text, p_model text, p_auto int default null, p_cap int default null)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
-declare v_uid uuid := auth.uid(); v_day date := (now() at time zone 'utc')::date; v_n int; v_a int; k record;
+declare v_uid uuid := auth.uid(); v_day date := (now() at time zone 'utc')::date; v_n int; v_a int; v_max int; k record;
 begin
   if v_uid is null or not public.is_approved() or public.link_dead() or public.link_is_poste() then
     return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
   if p_auto is not null and p_auto not in (3, 5, 10, 20) then return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
+  if p_cap is not null and p_cap not in (15, 30, 60) then return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
+  v_max := least(public.ia_max(), coalesce(p_cap, public.ia_max()));
   select provider, model into k from public.ai_keys where user_id = v_uid and active limit 1;
   if not found then return jsonb_build_object('ok', false, 'err', 'cle'); end if;
   if k.model is null then return jsonb_build_object('ok', false, 'err', 'modele'); end if;
@@ -3445,23 +3458,34 @@ begin
     return jsonb_build_object('ok', false, 'err', 'change'); end if;
   if p_auto is null then
     insert into public.ai_usage as u (user_id, day, n) values (v_uid, v_day, 1)
-      on conflict (user_id, day) do update set n = u.n + 1 where u.n < public.ia_max()
+      on conflict (user_id, day) do update set n = u.n + 1 where u.n < v_max
       returning n, a into v_n, v_a;
   else
     insert into public.ai_usage as u (user_id, day, n, a) values (v_uid, v_day, 1, 1)
-      on conflict (user_id, day) do update set n = u.n + 1, a = u.a + 1 where u.n < public.ia_max() and u.a < p_auto
+      on conflict (user_id, day) do update set n = u.n + 1, a = u.a + 1 where u.n < v_max and u.a < p_auto
       returning n, a into v_n, v_a;
   end if;
   if v_n is null then
-    select a into v_a from public.ai_usage where user_id = v_uid and day = v_day;
+    select n, a into v_n, v_a from public.ai_usage where user_id = v_uid and day = v_day;
     if p_auto is not null and coalesce(v_a, 0) >= p_auto then
       return jsonb_build_object('ok', false, 'err', 'plafond_auto', 'a', coalesce(v_a, 0)); end if;
-    return jsonb_build_object('ok', false, 'err', 'plafond', 'max', public.ia_max());
+    return jsonb_build_object('ok', false, 'err', 'plafond', 'max', v_max, 'n', coalesce(v_n, 0));
   end if;
   delete from public.ai_usage where user_id = v_uid and day < v_day - 7;   -- purge auto-exécutoire, les siens seulement
-  return jsonb_build_object('ok', true, 'uid', v_uid, 'provider', k.provider, 'model', k.model, 'n', v_n, 'max', public.ia_max(), 'a', v_a);
+  return jsonb_build_object('ok', true, 'uid', v_uid, 'provider', k.provider, 'model', k.model, 'n', v_n, 'max', v_max, 'a', v_a);
 end; $$;
-grant execute on function public.ia_take(text, text, int) to authenticated;
+grant execute on function public.ia_take(text, text, int, int) to authenticated;
+
+-- A896 — COMPTER LES TOKENS D'UNE RÉPONSE — la clé de service seule (la fonction `ia`, après que le fournisseur a
+-- répondu). Bornés : un fournisseur qui rendrait un nombre absurde n'écrit pas n'importe quoi.
+create or replace function public.ia_tok_srv(p_uid uuid, p_in int, p_out int)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if p_uid is null then raise exception 'invalid'; end if;
+  update public.ai_usage set ti = ti + greatest(0, least(coalesce(p_in, 0), 2000000)),
+                             tw = tw + greatest(0, least(coalesce(p_out, 0), 2000000))
+    where user_id = p_uid and day = (now() at time zone 'utc')::date;
+end; $$;
 
 -- A874 — VÉRIFIER UNE CLÉ, LIRE UNE LISTE DE MODÈLES : compté aussi (30 par compte et par jour, à part des envois).
 -- Appelée par la fonction `ia`, avec le jeton de l'appelant, AVANT tout appel à un fournisseur.
@@ -3620,6 +3644,7 @@ revoke execute on function public.forbid_passwords()            from public, ano
 -- A871, A874 : aides internes de l'IA branchée — `ia_max` et `ia_lock` (appelées par les fonctions definer) et l'écriture d'une clé.
 revoke execute on function public.ia_max()                      from public, anon, authenticated;
 revoke execute on function public.etat_touch()                  from public, anon, authenticated;   -- A875 : fonction de déclencheur
+revoke execute on function public.ia_tok_srv(uuid, int, int)    from public, anon, authenticated;   -- A896 : la clé de service seule
 revoke execute on function public.veille_lu_touch()             from public, anon, authenticated;   -- A892 : fonction de déclencheur
 revoke execute on function public.ia_lock(uuid)                 from public, anon, authenticated;
 revoke execute on function public.ia_key_put_srv(uuid,text,text,text,text) from public, anon, authenticated;

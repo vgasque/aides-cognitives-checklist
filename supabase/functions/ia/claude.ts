@@ -14,7 +14,7 @@
 // Le modèle est celui que le compte a choisi dans la liste que SA clé lui ouvre.
 import Anthropic from 'npm:@anthropic-ai/sdk@1.14.0';
 
-export type Rep = { ok: true; text: string } | { ok: false; err: string };
+export type Rep = { ok: true; text: string; tin?: number; tout?: number } | { ok: false; err: string };   // A896 : `tin`, `tout` — les tokens que le fournisseur compte pour cette réponse
 export type RepModeles = { ok: true; models: string[] } | { ok: false; err: string };
 
 // Aucun rejeu automatique : un délai dépassé rejoué dépasserait la durée de vie de la fonction.
@@ -44,7 +44,7 @@ export async function claudeAsk(cle: string, model: string, prompt: string, sign
     if (r.stop_reason === 'max_tokens') return { ok: false, err: 'coupe' };
     let text = '';
     for (const b of r.content) if (b.type === 'text') text += b.text;
-    return text.trim() ? { ok: true, text } : { ok: false, err: 'refus' };
+    return text.trim() ? { ok: true, text, tin: Number(r.usage?.input_tokens), tout: Number(r.usage?.output_tokens) } : { ok: false, err: 'refus' };
   } catch (e) { return echec(e); }
 }
 

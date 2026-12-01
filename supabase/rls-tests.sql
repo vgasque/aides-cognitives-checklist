@@ -2831,6 +2831,33 @@ begin
   if v_j->>'err' is distinct from 'plafond' then raise exception 'ÉCHEC 24.4c : le plafond général ne retient pas une lecture d''office (%)', v_j; end if;
   reset role;
   if (select a from public.ai_usage where user_id = abe) <> 0 then raise exception 'ÉCHEC 24.4c : une lecture d''office refusée au plafond général a été comptée'; end if;
+  -- 24.4d (A896) Le plafond du jour choisi par le compte (15, 30, 60) : il ne peut que resserrer ; les tokens sont écrits par le service seul.
+  update public.ai_usage set n = 14, a = 0 where user_id = abe;
+  perform set_config('request.jwt.claims', json_build_object('sub',abe,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.ia_take('claude','claude-opus-5-5', null, 20);
+  if v_j->>'err' is distinct from 'refuse' then raise exception 'ÉCHEC 24.4d : un plafond hors du jeu fermé (15, 30, 60) est accepté (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5', null, 15);
+  if (v_j->>'ok')::boolean is not true or (v_j->>'n')::int <> 15 or (v_j->>'max')::int <> 15 then raise exception 'ÉCHEC 24.4d : la quinzième demande est refusée, ou le plafond rendu n''est pas le sien (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5', null, 15);
+  if v_j->>'err' is distinct from 'plafond' or (v_j->>'max')::int <> 15 then raise exception 'ÉCHEC 24.4d : le plafond choisi ne retient pas (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5', 3, 15);
+  if v_j->>'err' is distinct from 'plafond' then raise exception 'ÉCHEC 24.4d : une lecture d''office passe au-delà du plafond choisi (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5', null, 30);
+  if (v_j->>'ok')::boolean is not true or (v_j->>'n')::int <> 16 then raise exception 'ÉCHEC 24.4d : un niveau relevé ne rouvre pas la journée (%)', v_j; end if;
+  begin perform public.ia_tok_srv(abe, 999999, 999999);
+    raise exception 'ÉCHEC 24.4d : un compte écrit son propre compte de tokens';
+  exception when insufficient_privilege then null; end;
+  reset role;
+  perform public.ia_tok_srv(abe, 1200, 300); perform public.ia_tok_srv(abe, -5, 2100000000);
+  if (select ti from public.ai_usage where user_id = abe) <> 1200 or (select tw from public.ai_usage where user_id = abe) <> 2000300 then
+    raise exception 'ÉCHEC 24.4d : les tokens ne sont pas additionnés et bornés (% / %)', (select ti from public.ai_usage where user_id = abe), (select tw from public.ai_usage where user_id = abe); end if;
+  perform set_config('request.jwt.claims', json_build_object('sub',abe,'role','authenticated')::text, true);
+  set local role authenticated;
+  v_j := public.ia_me();
+  if jsonb_array_length(v_j->'days') <> 1 or (v_j->'days'->0->>'n')::int <> 16 or (v_j->'days'->0->>'ti')::bigint <> 1200 then
+    raise exception 'ÉCHEC 24.4d : ia_me ne rend pas la consommation du jour (%)', v_j; end if;
+  reset role;
   -- On rend l'état laissé par 24.4 (le plafond général atteint), que 24.4b attend : ce bloc a été inséré entre les deux.
   update public.ai_usage set n = public.ia_max(), a = 0, k = 0 where user_id = abe;
   perform set_config('request.jwt.claims', json_build_object('sub',abe,'role','authenticated')::text, true);

@@ -397,3 +397,23 @@ Dans le même commit : une recherche de veille forcée par un harnais attend dé
 tient le verrou et `veilleRun` rend la main sans rien faire) — la section A854 échouait une fois sur quatre sous
 charge.
 
+## Le banc d'essai de la fonction serveur `ia` (v5.189.0, A896)
+
+`npm run test:fn` exécute `supabase/functions/ia/index.ts` ENTIER sous Node (types retirés à la volée, Node ≥ 22.18),
+devant une fausse base et un faux fournisseur : `scripts/fn/hooks.mjs` remplace les deux imports `npm:` par des
+doublures, `ia.test.mjs` remplace `fetch` et `Deno`. Aucun réseau, aucune dépendance.
+
+**Pourquoi.** Jusqu'à la v5.188 le code de la fonction n'était que relu : ni Deno ni projet Supabase de test ne sont
+joignables d'ici, et un outil de compilation à télécharger n'est pas une option. Le banc ferme la moitié du trou : il
+prouve que le chemin écrit fait ce qu'on en attend (arguments passés à la base, refus avant le fournisseur, replis
+devant un schéma d'avant).
+
+**Ce qu'il ne dit pas.** Que Deno accepte le fichier ; qu'un vrai fournisseur répond dans la forme attendue ; que le
+SQL appelé existe (c'est `supabase/rls-tests.sql`, à rejouer sur le projet). Il n'est PAS dans `npm run check` : il
+demande une version de Node que la CI ne garantit pas. À lancer à la main après toute édition de
+`supabase/functions/ia/`.
+
+**Pour l'étendre.** Une doublure rend ce que `globalThis.__db(qui, nom, args)` décide et note chaque appel dans
+`globalThis.__rpc` (`qui` : `moi`, le client de l'appelant, ou `admin`, celui de la clé de service). Une nouvelle
+fonction Edge se branche de la même façon : importer son `index.ts` après avoir posé `globalThis.Deno`.
+
