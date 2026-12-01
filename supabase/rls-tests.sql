@@ -2831,7 +2831,8 @@ begin
   if v_j->>'err' is distinct from 'plafond' then raise exception 'ÉCHEC 24.4c : le plafond général ne retient pas une lecture d''office (%)', v_j; end if;
   reset role;
   if (select a from public.ai_usage where user_id = abe) <> 0 then raise exception 'ÉCHEC 24.4c : une lecture d''office refusée au plafond général a été comptée'; end if;
-  update public.ai_usage set n = 0, a = 0, k = 0 where user_id = abe;
+  -- On rend l'état laissé par 24.4 (le plafond général atteint), que 24.4b attend : ce bloc a été inséré entre les deux.
+  update public.ai_usage set n = public.ia_max(), a = 0, k = 0 where user_id = abe;
   perform set_config('request.jwt.claims', json_build_object('sub',abe,'role','authenticated')::text, true);
   set local role authenticated;
   -- 24.4b (A874) Les vérifications de clé sont comptées à part, et plafonnées.
