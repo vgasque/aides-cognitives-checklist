@@ -11830,6 +11830,91 @@ await sec('A851 · « À faire » se range par urgence : le retard et l’échu 
   await page.close();
 });
 
+await sec('A892 · « Lu » partagé avec la bibliothèque : l’état d’une parution voyage entre éditeurs, jamais qui l’a lue', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  // LE FAUX SERVEUR : la table `veille_lu` (une ligne par bibliothèque et par parution, heure posée par lui).
+  const cors={'access-control-allow-origin':'*'},srv={rows:{},t:0,ko:false,refus:false},vus=[];
+  const heure=()=>new Date(Date.now()+(++srv.t)*1000).toISOString().replace('Z','000+00:00');
+  await page.route(/^https:\/\/(?:www\.has-sante\.fr|api\.crossref\.org|eutils\.ncbi\.nlm\.nih\.gov)\//,r=>r.abort());
+  await page.route(/\/rest\/v1\/|\/auth\/v1\/|\/functions\/v1\//,route=>{const q=route.request(),u=decodeURIComponent(q.url()),J=(o,st=200)=>route.fulfill({status:st,contentType:'application/json',headers:cors,body:JSON.stringify(o)});
+    if(/\/rest\/v1\/veille_lu/.test(u)){if(srv.ko){vus.push({ko:1});return J({message:'not found'},404);}
+      if(q.method()==='GET'){const m=u.match(/updated_at=gt\.([^&]+)/),cur=m?m[1]:'';vus.push({get:cur,url:u});return J(Object.keys(srv.rows).map(k=>srv.rows[k]).filter(r=>!cur||r.updated_at>cur).sort((x,y)=>x.updated_at<y.updated_at?-1:1));}
+      const b=JSON.parse(q.postData()||'[]');vus.push({post:b,url:u,pref:q.headers()['prefer']||''});if(srv.refus)return J({message:'refusé'},403);
+      b.forEach(r=>{srv.rows[r.library_id+'|'+r.pub]={library_id:r.library_id,pub:r.pub,s:r.s,updated_at:heure()};});return route.fulfill({status:201,headers:cors,body:''});}
+    J([]);});
+  await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  // Le décor : la synchro générale tenue à l'écart, l'étape appelée seule. Une aide dans une bibliothèque où j'écris, une en « Perso ».
+  await page.evaluate(async()=>{for(let i=0;i<50&&Sync.running;i++)await __acCalme(100);Sync.running=true;
+    myLibraries=[{id:'lib-e',name:'Équipe SMUR',role:'editor'},{id:'lib-l',name:'Lecture',role:'viewer'}];
+    const f=fiches[0],g=fiches[1];fiches.concat(protocols).forEach(e=>{if(e!==f&&e!==g)veille.els[e.id]={m:'off',t:[]};});
+    f.status='validated';f.validatedAt='2024-03';f.library='lib-e';veille.els[f.id]={m:'man',t:['heart arrest']};
+    g.status='validated';g.validatedAt='2024-03';g.library=null;veille.els[g.id]={m:'man',t:['anaphylaxis']};
+    [['pm:401','Guidelines 2025','reco'],['pm:402','Une méta-analyse','meta'],['pm:403','Sur deux éléments','reco'],['pm:404','Une autre','reco']].forEach(x=>{veille.pub[x[0]]={t:x[1],j:'Resuscitation',d:'2025-10',ty:x[2]};});
+    veille.ca[f.id]={at:Date.now(),k:'x',e:'',ids:['pm:401','pm:402','pm:403','pm:404'],a:[],ak:''};veille.ca[g.id]={at:Date.now(),k:'y',e:'',ids:['pm:403'],a:[],ak:''};veille.at=Date.now();veilleSave();});
+  // 1. Mon « Lu » part vers la bibliothèque de l'élément : la parution, son état — rien d'autre.
+  const a=await page.evaluate(async()=>{const o={};veilleOpenView();await __acCalme(300);o.n0=veilleN();
+    document.querySelector('#veilleView [data-vllu="pm:401"]').click();await __acCalme(200);
+    o.local=JSON.stringify(vlu.st['lib-e']&&vlu.st['lib-e']['pm:401']&&vlu.st['lib-e']['pm:401'].s);o.attente=Object.keys(vlu.d).join();
+    await Sync._syncVlu();o.propre=Object.keys(vlu.d).length;o.garde=!!JSON.parse(localStorage.getItem(spaceKey('ac-vlu'))).st['lib-e']['pm:401'];o.n1=veilleN();
+    o.wipe=WIPE_SPACE_KEYS.indexOf('ac-vlu')>=0;return o;});
+  const p1=vus.filter(x=>x.post),c1=p1.length?p1[0].post:[];
+  t('A892 · mon « Lu » sur une parution d’un élément de bibliothèque est gardé ici, puis envoyé : la bibliothèque, la parution, l’état — AUCUN autre champ (ni compte, ni nom, ni heure du client)',
+    a.local==='"lu"'&&a.attente==='lib-e|pm:401'&&a.propre===0&&a.garde&&a.wipe&&p1.length===1&&c1.length===1&&Object.keys(c1[0]).sort().join()==='library_id,pub,s'&&c1[0].library_id==='lib-e'&&c1[0].pub==='pm:401'&&c1[0].s==='lu'&&/on_conflict=library_id,pub/.test(p1[0].url)&&/merge-duplicates/.test(p1[0].pref)&&a.n1===a.n0-1,JSON.stringify({a,c1,url:p1[0]&&p1[0].url}));
+  // 2. Ce qu'un autre éditeur a décidé arrive : la parution quitte « À lire », « Lues » dit OÙ elle a été lue — jamais par qui.
+  srv.rows['lib-e|pm:402']={library_id:'lib-e',pub:'pm:402',s:'lu',updated_at:heure()};srv.rows['lib-e|pm:403']={library_id:'lib-e',pub:'pm:403',s:'lu',updated_at:heure()};
+  srv.rows['lib-l|pm:404']={library_id:'lib-l',pub:'pm:404',s:'lu',updated_at:heure()};   // une bibliothèque où je ne suis que lecteur : le serveur ne l'enverrait pas ; l'app l'ignore de toute façon
+  const b=await page.evaluate(async()=>{const o={},V='#veilleView ';await Sync._syncVlu();await __acCalme(300);
+    const its=veilleItems(true),I=k=>its.find(x=>x.k===k);
+    o.e402=veilleEff(I('pm:402')).s;o.lire402=veilleTab(I('pm:402'),'lire');o.e403=veilleEff(I('pm:403')).s;o.lire403=veilleTab(I('pm:403'),'lire');o.lire404=veilleTab(I('pm:404'),'lire');o.ignore=!vlu.st['lib-l'];
+    o.perso=!veille.st['pm:402'];o.n=veilleN();
+    document.querySelector(V+'[data-vltab="lues"]').click();await __acCalme(300);
+    const rg=[...document.querySelectorAll(V+'.vl-row')].find(r=>/méta-analyse/.test(r.textContent));o.dit=rg?rg.textContent.replace(/\s+/g,' '):'';o.tout=document.querySelector(V).textContent;return o;});
+  t('A892 · le curseur avance avec ce qui est tiré : la relecture suivante ne redemande que le neuf',vus.filter(x=>x.get!==undefined).length>=2&&vus.filter(x=>x.get!==undefined)[0].get===''&&await page.evaluate(()=>/^2\d{3}-/.test(vlu.cu)),JSON.stringify(vus.filter(x=>x.get!==undefined).map(x=>x.get)));
+  t('A892 · le « Lu » d’un autre éditeur arrive : la parution quitte « À lire » sans que mon état personnel change ; « Lues » dit « lue dans « Équipe SMUR » le … » — où, jamais qui',
+    b.e402==='lu'&&!b.lire402&&b.perso&&/lue dans « Équipe SMUR » le \d/.test(b.dit.replace(/ /g,' '))&&!/moi@x\.fr|par /.test(b.dit),JSON.stringify({e:b.e402,l:b.lire402,p:b.perso,dit:b.dit}));
+  t('A892 · une parution qui rejoint AUSSI un élément de « Perso » reste à lire (l’équipe ne décide pas pour ce qui est à moi) ; une bibliothèque où je ne suis que lecteur est ignorée',
+    b.e403===''&&b.lire403&&b.lire404&&b.ignore&&b.n===2,JSON.stringify({e403:b.e403,l403:b.lire403,l404:b.lire404,ign:b.ignore,n:b.n}));
+  // 3. Le geste le plus récent gagne, dans les deux sens ; « Remettre » remet à lire pour l'équipe.
+  const n3=vus.filter(x=>x.post).length;
+  const c=await page.evaluate(async()=>{const o={},V='#veilleView ',I=k=>veilleItems(true).find(x=>x.k===k);
+    document.querySelector(V+'[data-vlre="pm:402"]').click();await __acCalme(200);o.remis=veilleTab(I('pm:402'),'lire')&&vlu.st['lib-e']['pm:402'].s===''&&!!vlu.d['lib-e|pm:402'];
+    await Sync._syncVlu();o.envoye=Object.keys(vlu.d).length===0;return o;});
+  const p3=vus.filter(x=>x.post).slice(n3);
+  srv.rows['lib-e|pm:401']={library_id:'lib-e',pub:'pm:401',s:'',updated_at:heure()};   // un collègue remet à lire ce que j'avais lu
+  const c2=await page.evaluate(async()=>{const o={},I=k=>veilleItems(true).find(x=>x.k===k);await Sync._syncVlu();await __acCalme(200);
+    o.revenu=veilleTab(I('pm:401'),'lire')&&veille.st['pm:401'].s==='lu';   // mon état personnel n'est pas réécrit : c'est le plus récent qui est montré
+    veilleSet('pm:401','ec');o.mien=veilleEff(I('pm:401')).s==='ec'&&!veilleEff(I('pm:401')).lib;return o;});
+  t('A892 · « Remettre » remet à lire pour l’équipe (un état vide part, jamais une suppression) ; la remise à lire d’un collègue, plus récente que mon « Lu », ramène la parution ; mon geste suivant reprend la main',
+    c.remis&&c.envoye&&p3.length===1&&p3[0].post[0].pub==='pm:402'&&p3[0].post[0].s===''&&c2.revenu&&c2.mien,JSON.stringify({c,c2,p3:p3.map(x=>x.post)}));
+  // 4. Rôle perdu : ce que la bibliothèque avait décidé est retiré d'ici ; lecteur : rien ne part ; serveur pas à jour ou refus : le geste reste à moi.
+  const n4=vus.length;
+  const d=await page.evaluate(async()=>{const o={},I=k=>veilleItems(true).find(x=>x.k===k);
+    await Sync._syncVlu();
+    myLibraries=[{id:'lib-e',name:'Équipe SMUR',role:'viewer'}];await Sync._syncVlu();o.retire=!vlu.st['lib-e']&&!Object.keys(vlu.d).length&&vlu.cu==='';
+    myLibraries=[{id:'lib-e',name:'Équipe SMUR',role:'editor'}];await Sync._syncVlu();o.relu=!!vlu.st['lib-e']&&!!vlu.st['lib-e']['pm:402'];return o;});
+  const g4=vus.slice(n4).filter(x=>x.get!==undefined);
+  srv.refus=true;
+  const e=await page.evaluate(async()=>{const o={};veilleSet('pm:404','lu');o.att=!!vlu.d['lib-e|pm:404'];await Sync._syncVlu();o.lache=!vlu.d['lib-e|pm:404']&&veille.st['pm:404'].s==='lu';return o;});
+  srv.refus=false;srv.ko=true;const n5=vus.length;
+  const f=await page.evaluate(async()=>{const o={};Sync._vluKo=false;vlu.cu='';await Sync._syncVlu();o.ko=Sync._vluKo===true;veilleSet('pm:404','');await Sync._syncVlu();o.perso=veille.st['pm:404'].s==='';
+    // sans compte, ou sur un appareil temporaire : l'étape ne fait rien
+    return o;});
+  t('A892 · rôle perdu : ce que la bibliothèque avait décidé est retiré de l’appareil et plus rien n’est demandé pour elle ; rôle retrouvé : tout est relu depuis le début (curseur remis à zéro)',
+    d.retire&&d.relu&&g4.length>=2&&g4[g4.length-1].get==='',JSON.stringify({d,g:g4.map(x=>x.get)}));
+  t('A892 · un envoi refusé par le serveur n’est pas renvoyé sans fin (le geste reste à moi) ; serveur pas à jour (404) : l’étape s’arrête pour la session, mes gestes restent personnels',
+    e.att&&e.lache&&f.ko&&f.perso&&vus.slice(n5).length===1,JSON.stringify({e,f,n:vus.slice(n5).length}));
+  const z=await page.evaluate(async()=>{const o={},V='#veilleView ';document.querySelector(V+'[data-vltab="lire"]').click();await __acCalme(300);
+    o.note=/valent pour ses éditeurs/.test(document.querySelector(V).textContent.replace(/ /g,' '))&&/pas qui l’a lue/.test(document.querySelector(V).textContent);
+    const L=el=>{const tops=new Set(),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);for(const b of rg.getClientRects())if(b.width>1)tops.add(Math.round(b.top/4));}return tops.size;};
+    document.querySelector(V+'[data-vltab="lues"]').click();await __acCalme(300);
+    const bs=[...document.querySelectorAll(V+'button')].filter(b=>b.getBoundingClientRect().width>0&&!b.classList.contains('vl-el'));
+    o.multi=bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,24));o.deb=document.documentElement.scrollWidth>document.documentElement.clientWidth+1;return o;});
+  t('A892 · la page de veille dit la règle (« valent pour ses éditeurs », « pas qui l’a lue ») ; « Lues » : aucun bouton sur deux lignes, aucun débord',z.note&&!z.multi.length&&!z.deb,JSON.stringify(z));
+  await page.close();
+});
+
 await sec('A888-A889 · la cause d’un « À régler » ; la HAS et la revue de la SFMU dans la veille, lues sans serveur', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});

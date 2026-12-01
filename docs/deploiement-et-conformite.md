@@ -1000,6 +1000,24 @@ recherches gardées, la clé d'IA (§ 3.7), le texte des aides (sinon par la syn
 **Ce que cela dit d'une personne** : ce qu'elle a lu de la littérature de son métier, et quand. C'est une donnée
 personnelle de l'utilisateur, tenue pour lui seul ; elle n'est ni agrégée ni comparée.
 
+### 3.9 « Lu » partagé avec la bibliothèque (v5.185) — ce qui sort de l'appareil
+
+Seulement avec un compte, pour un élément d'une **bibliothèque partagée** dont l'utilisateur est éditeur ou
+administrateur, et jamais depuis un appareil connecté temporairement.
+
+| Ce qui part | Vers | Contenu |
+|---|---|---|
+| L'état d'une parution | le serveur de l'application (`veille_lu`) | l'identifiant de la bibliothèque, la clé de la parution (numéro PubMed, identifiant de la HAS, DOI de la revue de la SFMU) et son état : lue, à confronter, écartée, remise à lire |
+
+**Ce qui n'est pas enregistré : qui.** La table n'a pas de colonne pour un compte, un nom ou une adresse ; le
+serveur date la ligne lui-même. Un éditeur apprend qu'une parution a été « lue dans » sa bibliothèque et quand,
+jamais par qui. Les journaux techniques de l'hébergeur (adresse IP, heure des requêtes) restent ceux du § 3.
+**Qui lit ces lignes** : les éditeurs et administrateurs de la bibliothèque. Ni ses lecteurs, ni un autre compte,
+ni un appareil temporaire. **Durée** : trois ans au plus par ligne ; la suppression de la bibliothèque les efface.
+**Ce que cela ne permet pas** : savoir qui lit, combien ont lu, ou comparer des personnes — l'application ne le
+calcule pas et ne pourrait pas le reconstituer de cette table. La mise en avant d'une parution et les lectures
+d'éléments personnels restent celles du § 3.8.
+
 ## 4. Modèle — conditions d'utilisation
 
 > Modèle court à adapter et faire valider (référent qualité / juridique).

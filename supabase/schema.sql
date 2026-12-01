@@ -3212,6 +3212,74 @@ drop trigger if exists user_state_touch on public.user_state;
 create trigger user_state_touch before insert or update on public.user_state
   for each row execute function public.etat_touch();
 
+-- ============================================================================================
+-- ---------- 13. « LU » PARTAGÉ AVEC LA BIBLIOTHÈQUE (v5.185, A892) ---------------------------
+-- ============================================================================================
+-- La veille d'un élément d'une bibliothèque partagée est l'affaire de ses ÉDITEURS : quand l'un a lu une
+-- parution (ou l'a mise « à confronter », ou écartée), les autres n'ont pas à la relire. Une ligne par
+-- bibliothèque et par parution : son état, et l'heure du serveur.
+-- CE QUE LA TABLE NE DIT PAS, PAR CONSTRUCTION : QUI. Aucune colonne ne porte un compte ; « lu dans la
+-- bibliothèque le … » est tout ce qu'un membre peut apprendre. C'est la condition posée à la v5.179 (« il rend
+-- visible à une équipe qui a lu quoi — registre d'abord ») : la table ne peut pas servir à savoir qui lit.
+-- QUI LA LIT ET L'ÉCRIT : les éditeurs et administrateurs de la bibliothèque (la veille ne suit que ce qu'on peut
+-- modifier). Pas un lecteur. Pas un appareil temporaire (A647 : la veille n'y existe pas).
+-- `s` : 'lu', 'cf' (à confronter), 'ec' (écartée), '' (remise à lire). Jamais de suppression : « remettre à
+-- lire » est un état, pour que la synchro incrémentale le propage. Le dernier geste gagne.
+-- `pub` : la clé d'une parution au format fermé de l'app (numéro PubMed, identifiant de la HAS, DOI de la revue
+-- de la SFMU) — jamais un texte libre.
+create table if not exists public.veille_lu (
+  library_id text not null references public.libraries on delete cascade,
+  pub        text not null check (pub ~ '^(pm:[0-9]{1,9}|fx:(has|afmu):[A-Za-z0-9_.]{3,24})$'),
+  s          text not null default 'lu' check (s in ('lu','cf','ec','')),
+  updated_at timestamptz not null default now(),
+  primary key (library_id, pub)
+);
+create index if not exists veille_lu_updated_idx on public.veille_lu (updated_at);
+alter table public.veille_lu enable row level security;
+revoke all on public.veille_lu from public, anon, authenticated;
+grant select, insert, update on public.veille_lu to authenticated;   -- pas de suppression : la bibliothèque l'emporte (cascade)
+
+create or replace function public.veille_lu_ok(lib text)
+returns boolean language sql stable security definer set search_path = public, pg_temp as $$
+  select auth.uid() is not null and public.is_approved() and not public.link_is_poste()
+         and public.member_role(lib) in ('editor','admin');
+$$;
+revoke execute on function public.veille_lu_ok(text) from public, anon;
+grant execute on function public.veille_lu_ok(text) to authenticated;
+
+drop policy if exists veille_lu_sel on public.veille_lu;
+create policy veille_lu_sel on public.veille_lu for select to authenticated
+  using ((select public.veille_lu_ok(library_id)));
+drop policy if exists veille_lu_ins on public.veille_lu;
+create policy veille_lu_ins on public.veille_lu for insert to authenticated
+  with check ((select public.veille_lu_ok(library_id)));
+drop policy if exists veille_lu_upd on public.veille_lu;
+create policy veille_lu_upd on public.veille_lu for update to authenticated
+  using ((select public.veille_lu_ok(library_id)))
+  with check ((select public.veille_lu_ok(library_id)));
+
+-- L'heure est celle du serveur (comme `user_state`, A875), et une bibliothèque ne garde pas ces lignes sans fin :
+-- au-delà de trois ans une ligne est retirée à la prochaine écriture de sa bibliothèque ; 20 000 lignes au plus
+-- (une écriture de plus est refusée — l'app garde alors l'état pour soi).
+create or replace function public.veille_lu_touch()
+returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  new.updated_at := now();
+  if tg_op = 'UPDATE' then
+    if new.library_id <> old.library_id or new.pub <> old.pub then raise exception 'veille_lu : clé non modifiable' using errcode = '42501'; end if;
+    if new.updated_at <= old.updated_at then new.updated_at := old.updated_at + interval '1 millisecond'; end if;
+  else
+    delete from public.veille_lu where library_id = new.library_id and updated_at < now() - interval '3 years';
+    if (select count(*) from public.veille_lu where library_id = new.library_id) >= 20000 then
+      raise exception 'veille_lu : bibliothèque pleine' using errcode = '23514';
+    end if;
+  end if;
+  return new;
+end; $$;
+drop trigger if exists veille_lu_touch on public.veille_lu;
+create trigger veille_lu_touch before insert or update on public.veille_lu
+  for each row execute function public.veille_lu_touch();
+
 -- ---------- 10quater. UN APPAREIL DÉCONNECTÉ NE LIT NI N'ÉCRIT PLUS, TOUT DE SUITE (v5.114, A655) --------
 -- Signalé : « quand je déconnecte un appareil depuis mon téléphone, je peux continuer à modifier mes fiches et
 -- lancer des sessions jusqu'à ce que je recharge la page ». `link_revoke` supprime la session de compte du poste,
@@ -3232,7 +3300,7 @@ revoke execute on function public.link_dead() from public, anon;
 grant execute on function public.link_dead() to authenticated;
 do $$ declare t text; begin
   foreach t in array array['libraries','memberships','cognitive_aids','category_sets','aid_notes','aid_followups',
-                           'protocols','sessions','library_requests','user_status','user_state'] loop
+                           'protocols','sessions','library_requests','user_status','user_state','veille_lu'] loop
     execute format('drop policy if exists %I on public.%I', t || '_link_dead', t);
     execute format('create policy %I on public.%I as restrictive for all to authenticated '
                    'using (not (select public.link_dead())) with check (not (select public.link_dead()))', t || '_link_dead', t);
@@ -3531,6 +3599,7 @@ revoke execute on function public.forbid_passwords()            from public, ano
 -- A871, A874 : aides internes de l'IA branchée — `ia_max` et `ia_lock` (appelées par les fonctions definer) et l'écriture d'une clé.
 revoke execute on function public.ia_max()                      from public, anon, authenticated;
 revoke execute on function public.etat_touch()                  from public, anon, authenticated;   -- A875 : fonction de déclencheur
+revoke execute on function public.veille_lu_touch()             from public, anon, authenticated;   -- A892 : fonction de déclencheur
 revoke execute on function public.ia_lock(uuid)                 from public, anon, authenticated;
 revoke execute on function public.ia_key_put_srv(uuid,text,text,text,text) from public, anon, authenticated;
 grant  execute on function public.ia_key_put_srv(uuid,text,text,text,text) to service_role;

@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-d9+wBB4PuRUq9VUW5kYbLtjpfCGM0Wma6GiO6gXXYKQ='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-hZhDxAa8EVuRSvQmnKioeC7HzT5rYNVmmEhJsKfoYxc='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11609,7 +11609,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='5.184.0';
+const APP_VERSION='5.185.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14487,11 +14487,41 @@ function veilleFxItems(){const sv=veilleSuivis(),sig=veille.fx.at+'|'+veille.fx.
   const L=[];veille.fx.ids.forEach(k=>{const p=veille.pub[k],src=k.split(':')[1];if(!p||!Object.prototype.hasOwnProperty.call(VEILLE_FX,src)||!veilleFxSuivi(src))return;L.push({k,p,src,ents:sv.filter(e=>veilleFxPour(e,k,p))});});
   _fxMemo={sig,L};return L;}
 const veilleSt=k=>veille.st[k]||{s:'',at:0};
+/* ===== A892 — « LU » PARTAGÉ AVEC LA BIBLIOTHÈQUE =====
+   La veille d'un élément d'une bibliothèque partagée est l'affaire de ses éditeurs : ce que l'un a lu, mis « à
+   confronter » ou écarté n'a pas à être relu par les autres (cible A850 : « "Lu" vaut pour la bibliothèque » ; accord
+   de l'auteur le 01/12/2026). Le serveur garde une ligne par bibliothèque et par parution — son état, l'heure —
+   et RIEN qui dise QUI : la table n'a pas de colonne pour cela (`veille_lu`).
+   L'ÉTAT EFFECTIF d'une parution est le geste le plus RÉCENT, le mien ou celui de l'équipe (`veilleEff`). L'équipe
+   ne « couvre » une parution que si TOUS les éléments qu'elle rejoint sont dans une bibliothèque qui a statué : un
+   élément de « Perso » reste à moi. « Remettre » la remet à lire pour tous. La mise en avant reste personnelle.
+   Local-first : le geste est gardé ici (`ac-vlu`), envoyé à la synchro suivante ; sans réseau, rien n'attend. */
+const VLU_KEY='ac-vlu',VLU_S=['lu','cf','ec',''];
+function sanitizeVlu(x){x=(x&&typeof x==='object')?x:{};const o={st:Object.create(null),d:Object.create(null),cu:(typeof x.cu==='string'&&/^[0-9T:.+Z-]{10,40}$/.test(x.cu))?x.cu:'',libs:sstr(x.libs,6000)};
+  if(x.st&&typeof x.st==='object'&&!Array.isArray(x.st))Object.keys(x.st).slice(0,80).forEach(l=>{const src=x.st[l];if(!safeMetaId(l)||badKey(l)||!src||typeof src!=='object'||Array.isArray(src))return;const m=Object.create(null);
+    Object.keys(src).slice(-3000).forEach(k=>{const v=src[k];if(VEILLE_PUB_RX.test(k)&&v&&typeof v==='object'&&VLU_S.indexOf(v.s)>=0)m[k]={s:v.s,at:(typeof v.at==='number'&&isFinite(v.at)&&v.at>0)?v.at:0};});o.st[l]=m;});
+  if(x.d&&typeof x.d==='object'&&!Array.isArray(x.d))Object.keys(x.d).slice(0,2000).forEach(k=>{const i=k.indexOf('|'),l=k.slice(0,i),pb=k.slice(i+1);if(i>0&&o.st[l]&&o.st[l][pb])o.d[k]=1;});
+  return o;}
+let vlu=sanitizeVlu(null);try{vlu=sanitizeVlu(JSON.parse(localStorage.getItem(spaceKey(VLU_KEY))||'null'));}catch(e){}
+function vluSave(){try{localStorage.setItem(spaceKey(VLU_KEY),JSON.stringify(vlu));}catch(e){}}
+const vluOn=()=>Auth.signedIn()&&!linkShared();
+// Les bibliothèques des éléments d'une parution (PURE, testée) ; null dès qu'un élément est en « Perso » ou qu'il n'y en a aucun.
+function vluLibs(ents){const L=[];for(const e of (Array.isArray(ents)?ents:[])){const l=e&&e.library;if(!l)return null;if(L.indexOf(l)<0)L.push(l);}return L.length?L:null;}
+// Ce que l'équipe a décidé d'une parution (PURE, testée) : null tant qu'une de ses bibliothèques n'a pas statué.
+function vluAgg(st,libs,k){if(!libs)return null;let at=0,vide=false,cf=false,ec=0;
+  for(const l of libs){const r=st[l]&&st[l][k];if(!r)return null;at=Math.max(at,r.at);if(r.s==='')vide=true;else if(r.s==='cf')cf=true;else if(r.s==='ec')ec++;}
+  return {s:vide?'':cf?'cf':ec===libs.length?'ec':'lu',at,lib:libs[0]};}
+function veilleEff(it){const p=veilleSt(it.k),a=vluOn()?vluAgg(vlu.st,vluLibs(it.ents),it.k):null;return a&&a.at>(p.at||0)?Object.assign({},p,{s:a.s,at:a.at,lib:a.lib}):p;}
+// Mon geste vaut aussi pour les bibliothèques des éléments que la parution rejoint (celles où j'écris : la veille ne suit que cela).
+function vluPart(it,st,at){if(!it||!vluOn())return false;const L=[];it.ents.forEach(e=>{const l=e&&e.library;if(l&&canEditScope(l)&&L.indexOf(l)<0)L.push(l);});if(!L.length)return false;
+  const v=st==='re'?'':st;if(VLU_S.indexOf(v)<0)return false;
+  L.forEach(l=>{if(!safeMetaId(l)||badKey(l))return;(vlu.st[l]||(vlu.st[l]=Object.create(null)))[it.k]={s:v,at:at||Date.now()};vlu.d[l+'|'+it.k]=1;});return true;}
+const vluGo=()=>{vluSave();if(vluOn())Sync.schedule();};
 // Dans quel onglet range-t-on une parution (PURE quant à l'état). « Le reste » est écarté d'office, et retrouvable.
-function veilleTab(it,tab){const s=veilleSt(it.k);
+function veilleTab(it,tab){const s=veilleEff(it);   // A892 : le geste le plus récent, le mien ou celui de l'équipe
   return tab==='star'?!!s.star&&s.s!=='ec':tab==='lues'?(s.s==='lu'||s.s==='cf'):tab==='ecart'?(s.s==='ec'||(!s.s&&it.p.ty==='reste')):(s.s==='re'||(!s.s&&it.p.ty!=='reste'));}   // A856 : « re » = remise à lire à la main (un cas clinique écarté d'office y revenait aussitôt)
 const veilleN=()=>(!veilleOn()||veillePaused())?0:veilleItems().filter(it=>veilleTab(it,'lire')).length;
-function veilleSet(k,s){const p=veilleSt(k);veille.st[k]=Object.assign({},p,{s,at:Date.now(),u:etatTic(p.u)});etatDirty('veille');veilleSave();veilleRepaint();}   // A875 : jamais retirée (cf. `sanitizeVeille`)
+function veilleSet(k,s){const p=veilleSt(k),at=Date.now();veille.st[k]=Object.assign({},p,{s,at,u:etatTic(p.u)});if(vluPart(veilleItems(true).find(x=>x.k===k),s,at))vluGo();etatDirty('veille');veilleSave();veilleRepaint();}   // A875 : jamais retirée (cf. `sanitizeVeille`)
 function veilleStar(k){const o=Object.assign({},veilleSt(k));if(o.star)delete o.star;else o.star=true;o.at=o.at||Date.now();o.u=etatTic(o.u);veille.st[k]=o;etatDirty('veille');veilleSave();veilleRepaint();}
 /* « À CONFRONTER » : la parution devient une tâche du SUIVI de l'élément (type « À confronter à… », A613) — pour
    l'équipe si l'élément est partagé et que l'on y est éditeur. Identifiant DÉTERMINISTE (parution + élément) : deux
@@ -14505,9 +14535,10 @@ const veilleDate=d=>d?(d.slice(5,7)?d.slice(5,7)+'/':'')+d.slice(0,4):'';
    sur une ligne de liens : « Écarter », et « Lire avec une IA » sur sa ligne. « Mettre en avant » est le rond à drapeau en tête de rangée
    (A870 : la flèche « ↑ » prêtait à confusion, l'étoile dit déjà l'Accès direct — A598 —, le signet les collections). Une parution mise en avant porte l'étiquette « En avant ».
    Lue ou écartée, la rangée se resserre : le titre, une ligne, « Remettre » à droite. */
-function veilleRowHtml(it){const p=it.p,s=veilleSt(it.k),k=esc(it.k),lire=veilleTab(it,'lire');
+function veilleRowHtml(it){const p=it.p,s=veilleEff(it),k=esc(it.k),lire=veilleTab(it,'lire');
   const titre=`<a class="vl-t" href="${esc(veilleLien(it.k,p))}" target="_blank" rel="noopener noreferrer">${esc(p.t||'Sans titre')}</a>`;
-  if(!lire){const etat=s.s==='lu'?'lue le '+suiviDay(s.at):s.s==='cf'?'à confronter depuis le '+suiviDay(s.at):s.s==='ec'?'écartée le '+suiviDay(s.at):'cas clinique, lettre ou éditorial';
+  if(!lire){const ou=s.lib?' dans « '+(libName(s.lib)||'une bibliothèque')+' »':'';   // A892 : décidé par un éditeur de la bibliothèque — on dit où, jamais qui
+    const etat=s.s==='lu'?'lue'+ou+' le '+suiviDay(s.at):s.s==='cf'?'à confronter'+ou+' depuis le '+suiviDay(s.at):s.s==='ec'?'écartée'+ou+' le '+suiviDay(s.at):'cas clinique, lettre ou éditorial';
     return `<div class="vl-row"><div class="vl-main">${titre}<span class="su-s">${esc([p.j,veilleDate(p.d),etat].filter(Boolean).join(' · '))}</span></div><button type="button" class="linkbtn vl-re" data-vlre="${k}">Remettre</button></div>`;}
   const meta=[p.j,veilleDate(p.d)].filter(Boolean).join(' · '),ents=it.ents.slice(0,2).map(e=>String(e.title||'').trim()||'Sans titre').join(' · ')+(it.ents.length>2?' et '+nb(it.ents.length-2,'autre'):'');
   return `<div class="vl-row"><div class="vl-main">${titre}<span class="su-s">${s.star?'<span class="vl-tag">En avant</span>':''}${esc(meta)}</span>${ents?`<span class="su-e">${esc(ents)}</span>`:''}`
@@ -14533,7 +14564,7 @@ function veilleListHtml(all,nReg){const T=_vlv.tab,arch=veilleArch(),q=arch?txNo
     :!nReg?`<b>Aucun élément suivi</b>Réglez la veille d’une aide ou d’un protocole validé : « Réglages », ci-dessus.`
     :`<b>Rien à lire</b>${veille.at?'Aucune parution nouvelle depuis la validation de vos éléments.':'La première recherche se lance seule, dans quelques secondes.'}`)+`</div>`;
   let h='';
-  if(arch){const by=new Map();list.slice().sort((a,b)=>(veilleSt(b.k).at||0)-(veilleSt(a.k).at||0)).forEach(it=>{const at=veilleSt(it.k).at,d=at?new Date(at):null,k=d?VEILLE_MOIS[d.getMonth()]+' '+d.getFullYear():'Écartées d’office';if(!by.has(k))by.set(k,[]);by.get(k).push(it);});
+  if(arch){const by=new Map();list.slice().sort((a,b)=>(veilleEff(b).at||0)-(veilleEff(a).at||0)).forEach(it=>{const at=veilleEff(it).at,d=at?new Date(at):null,k=d?VEILLE_MOIS[d.getMonth()]+' '+d.getFullYear():'Écartées d’office';if(!by.has(k))by.set(k,[]);by.get(k).push(it);});
     by.forEach((g,k)=>{h+=`<div class="su-gh">${esc(k)} · ${g.length}</div><div class="su-card">${g.map(veilleRowHtml).join('')}</div>`;});
     return h+`<p class="hint">Rien n’est supprimé.</p>`;}
   const fold=(label,n,inner)=>`<details class="su-fold" ${foldAttr('vl'+label)}><summary class="su-gh"><span>${label} · ${n}</span><span class="su-aff" aria-hidden="true"></span></summary>${inner}</details>`;
@@ -14574,7 +14605,7 @@ function veilleViewHtml(){const suivis=veilleSuivis(),regles=suivis.filter(e=>(v
   {const tr=T==='lire'?regles.filter(e=>{const c=veille.ca[e.id];return c&&c.n>25&&(!F||F===e.id);}).slice(0,3):[];
    if(tr.length)h+=`<p class="hint">${tr.map(e=>`«\u00a0${esc(String(e.title||'').trim()||'Sans titre')}\u00a0» : ${veille.ca[e.id].n} parutions depuis sa validation, les 25 plus récentes sont listées.`).join(' ')} Les recommandations sont cherchées à part. Pour resserrer : «\u00a0Réglages\u00a0», puis l’élément.</p>`;}
   h+=(aRegler?`<p class="su-foot"><button type="button" class="linkbtn" data-vlset>${nb(aRegler,'élément')} à régler</button></p>`:'')
-    +`<p class="hint">La recherche envoie à PubMed (NIH, États-Unis) les termes de veille, les numéros d’article cités dans vos sources (à défaut, les mots du titre de l’élément) et l’adresse IP de cet appareil. La HAS et Crossref (revue de la SFMU) ne reçoivent que cette adresse : leurs listes sont les mêmes pour tous. Le contenu de vos aides ne part pas.</p>`;
+    +`<p class="hint">La recherche envoie à PubMed (NIH, États-Unis) les termes de veille, les numéros d’article cités dans vos sources (à défaut, les mots du titre de l’élément) et l’adresse IP de cet appareil. La HAS et Crossref (revue de la SFMU) ne reçoivent que cette adresse : leurs listes sont les mêmes pour tous. Le contenu de vos aides ne part pas.</p>${vluOn()&&veilleSuivis().some(e=>e.library)?'<p class="hint">Pour un élément d’une bibliothèque partagée, « Lu », « À confronter » et « Écarter » valent pour ses éditeurs : l’app enregistre l’état de la publication, pas qui l’a lue.</p>':''}`;
   return h;}
 function veilleSetHtml(){const els=veilleEls().sort(byTitle).slice(0,300);
   const chips=(attr,cur,opts)=>`<div class="su-chips" role="group">${opts.map(([v,l])=>`<button type="button" class="mdb-chip${cur===v?' on':''}" ${attr}="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
@@ -14681,10 +14712,10 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
       options:[{val:'*',name:'Tous les éléments'}].concat(sv.map(en=>{const k=its.filter(y=>y.ents.some(z=>z.id===en.id)).length;return {val:en.id,name:String(en.title||'').trim()||'Sans titre',sub:k?k+' à lire':'rien à lire',ic:uiIcon(fiches.indexOf(en)>=0?'list':'doc',16)};})),
       onPick:v=>{_vlv.el=v==='*'?'':v;veilleRepaint();}},deskFlot()));return;}
   if((b=cl('[data-vlall]'))){const ty=b.dataset.vlall;if(!VEILLE_TIERS.some(x=>x[0]===ty))return;const g=veilleFiltre().filter(y=>veilleTab(y,'lire')&&y.p.ty===ty),now=Date.now();
-    g.forEach(y=>{const p=veilleSt(y.k);veille.st[y.k]=Object.assign({},p,{s:'lu',at:now,u:etatTic(p.u)});});etatDirty('veille');veilleSave();veilleRepaint();
+    g.forEach(y=>{const p=veilleSt(y.k);veille.st[y.k]=Object.assign({},p,{s:'lu',at:now,u:etatTic(p.u)});vluPart(y,'lu',now);});vluGo();etatDirty('veille');veilleSave();veilleRepaint();
     toast(nb(g.length,'parution')+' marquée'+(g.length>1?'s':'')+' « Lu ». Vous les retrouvez dans « Lues ».',4000,true);return;}
   if((b=cl('[data-vlallfx]'))){const src=b.dataset.vlallfx;if(!Object.prototype.hasOwnProperty.call(VEILLE_FX,src))return;const g=veilleItems(true).filter(y=>y.fx===src&&veilleTab(y,'lire')),now=Date.now();
-    g.forEach(y=>{const o=veilleSt(y.k);veille.st[y.k]=Object.assign({},o,{s:'lu',at:now,u:etatTic(o.u)});});etatDirty('veille');veilleSave();veilleRepaint();toast(nb(g.length,'publication')+' marquée'+(g.length>1?'s':'')+' lue'+(g.length>1?'s':'')+'.',3000,true);return;}
+    g.forEach(y=>{const o=veilleSt(y.k);veille.st[y.k]=Object.assign({},o,{s:'lu',at:now,u:etatTic(o.u)});vluPart(y,'lu',now);});vluGo();etatDirty('veille');veilleSave();veilleRepaint();toast(nb(g.length,'publication')+' marquée'+(g.length>1?'s':'')+' lue'+(g.length>1?'s':'')+'.',3000,true);return;}
   if((b=cl('[data-vllu]'))){veilleSet(b.dataset.vllu,'lu');return;}
   if((b=cl('[data-vlec]'))){veilleSet(b.dataset.vlec,'ec');return;}
   if((b=cl('[data-vlre]'))){const x=it(b.dataset.vlre);veilleSet(b.dataset.vlre,x&&x.p.ty==='reste'?'re':'');return;}
@@ -38679,7 +38710,7 @@ let _authStep={mode:'email',email:'',msg:'',msgcls:''};let _authDelete=false;
    que wipeCurrentSpace la retirait — sa forme nue échappe aussi à la boucle générique, qui exige
    un `@`. Prouvé à la sonde deux moteurs, corrigé par construction (A290, v5.20.3). */
 const TEMP_PENDING_KEY='ac-temp-pending';   // A672
-const WIPE_SPACE_KEYS=['ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-img-up','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
+const WIPE_SPACE_KEYS=['ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-img-up','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
   'ac-tags','ac-sync-sessions','ac-sync-cursor-sess','ac-sync-first-pending','ac-sess-backfilled','ac-accent','ac-read-mode','ac-home-group','ac-wake','ac-fold','ac-boot-log','ac-att-split'];   // A660 : quatre clés lues par `spaceKey`, oubliées ; A671 : dix autres (dont `ac-tags`, du texte saisi)
 async function wipeLocal(){
   // SCELLÉ : la reprise automatique d'IDB (_try) ne doit surtout pas rouvrir — elle recréerait la
@@ -41239,6 +41270,7 @@ const Sync={
       await etape('notes',()=>this._syncNotes());if(fin())return;
       try{await this._syncSuivi();}catch(e){}
       try{await this._syncEtat();}catch(e){}   // A875 : isolée — son échec ne prive rien d'autre
+      try{await this._syncVlu();}catch(e){}    // A892 : isolée de même
       if(fin())return;   // A613 : un échec du suivi ne prive pas le reste de la synchro
       // Documents PDF (bucket Storage) : suppressions distantes en attente, upload des blobs
       // modifiés, puis téléchargement en arrière-plan des documents manquants. Un échec Storage
@@ -41863,6 +41895,31 @@ const Sync={
      qu'on vient de lire. Le curseur n'avance que sur ce qui a été LU : notre propre envoi revient au passage suivant,
      et sa fusion est sans effet. Si un autre appareil écrit entre notre lecture et notre envoi, ses entrées manquent au
      serveur — mais pas à lui : sa prochaine fusion voit qu'il a plus que le serveur, et renvoie. */
+  /* A892 — « LU » PARTAGÉ : on tire ce que les éditeurs de mes bibliothèques ont décidé depuis mon curseur, puis on envoie
+     mes gestes en attente. Un geste en attente n'est jamais écrasé par ce qu'on tire (il part juste après, et gagne).
+     Une bibliothèque rejointe, ou un rôle monté : tout est relu (le curseur ne connaît pas ses anciennes lignes, A796).
+     Serveur pas à jour (404) : on n'y revient pas de la session, les gestes restent à moi. Jamais en soin. */
+  async _syncVlu(){if(!vluOn()||this._vluKo||apprLive())return;
+    const mes=myLibraries.map(l=>l.id).filter(l=>canEditScope(l)&&safeMetaId(l)&&!badKey(l)).sort(),sig=mes.join(',');let change=false;
+    Object.keys(vlu.st).forEach(l=>{if(mes.indexOf(l)<0){delete vlu.st[l];change=true;}});Object.keys(vlu.d).forEach(k=>{if(mes.indexOf(k.slice(0,k.indexOf('|')))<0)delete vlu.d[k];});
+    if(!mes.length){if(change||vlu.libs!==sig){vlu.libs=sig;vlu.cu='';vluSave();}return;}
+    if(vlu.libs!==sig){vlu.libs=sig;vlu.cu='';}
+    let cur=vlu.cu;
+    for(let pg=0;pg<20;pg++){let rows;
+      try{rows=await rest('GET','/rest/v1/veille_lu?select=library_id,pub,s,updated_at&order=updated_at.asc,library_id.asc,pub.asc&limit=1000&offset='+(pg*1000)+(vlu.cu?'&updated_at=gt.'+encodeURIComponent(vlu.cu):''))||[];}
+      catch(e){if(/^REST 404\b/.test(String(e&&e.message)))this._vluKo=true;return;}
+      (Array.isArray(rows)?rows:[]).forEach(r=>{if(!r||mes.indexOf(r.library_id)<0||!VEILLE_PUB_RX.test(String(r.pub))||VLU_S.indexOf(r.s)<0)return;
+        if(typeof r.updated_at==='string'&&r.updated_at>cur)cur=r.updated_at;
+        if(vlu.d[r.library_id+'|'+r.pub])return;const at=Date.parse(r.updated_at)||0,m=vlu.st[r.library_id]||(vlu.st[r.library_id]=Object.create(null)),o=m[r.pub];
+        if(!o||o.s!==r.s||o.at!==at){m[r.pub]={s:r.s,at};change=true;}});
+      if(!Array.isArray(rows)||rows.length<1000)break;}
+    vlu.cu=cur;
+    const d=Object.keys(vlu.d).slice(0,500).map(k=>{const i=k.indexOf('|'),l=k.slice(0,i),pb=k.slice(i+1),v=vlu.st[l]&&vlu.st[l][pb];return v?{k,library_id:l,pub:pb,s:v.s}:null;}).filter(Boolean);
+    if(d.length){let refus=false;
+      try{await rest('POST','/rest/v1/veille_lu?on_conflict=library_id,pub',d.map(x=>({library_id:x.library_id,pub:x.pub,s:x.s})),{'Prefer':'resolution=merge-duplicates,return=minimal'});}
+      catch(e){if(/^REST 40[0139]\b/.test(String(e&&e.message)))refus=true;else{vluSave();if(change)veilleRepaint();throw e;}}   // refusé (rôle perdu, bibliothèque pleine) : le geste reste à moi, on ne le renvoie pas
+      d.forEach(x=>{const v=vlu.st[x.library_id]&&vlu.st[x.library_id][x.pub];if(refus||(v&&v.s===x.s))delete vlu.d[x.k];});}
+    vluSave();if(change)veilleRepaint();},
   async _syncEtat(){if(!Auth.signedIn()||linkShared()||this._etatKo||apprLive())return;
     const uidv=(Auth.user()||{}).id||'',curK=spaceKey(ETAT_CUR);let cur='';try{cur=localStorage.getItem(curK)||'';}catch(e){}
     let rows;try{rows=await rest('GET','/rest/v1/user_state?select=k,data,updated_at&order=updated_at.asc'+(cur?'&updated_at=gt.'+encodeURIComponent(cur):''))||[];}
@@ -44699,7 +44756,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
   window.__ac_test__={mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
-    txNorm,ficheHaystack,protocolHaystack,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
+    txNorm,ficheHaystack,protocolHaystack,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,sanitizeVlu,vluLibs,vluAgg,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
     pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,monPick,reviewNotes,stepNote,stepShortcut,carryParts,

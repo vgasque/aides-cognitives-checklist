@@ -59,6 +59,12 @@ declare
   xav   uuid := 'a7960000-0000-0000-0000-000000000001';   -- administrateur de la bibliothèque (son créateur)
   yan   uuid := 'a7960000-0000-0000-0000-000000000002';   -- lecteur
   zoe   uuid := 'a7960000-0000-0000-0000-000000000003';   -- hors de la bibliothèque
+  -- §26 (A892), comptes et session dédiés
+  eda   uuid := 'a8920000-0000-0000-0000-000000000001';
+  fil   uuid := 'a8920000-0000-0000-0000-000000000002';
+  gus   uuid := 'a8920000-0000-0000-0000-000000000003';
+  hal   uuid := 'a8920000-0000-0000-0000-000000000004';
+  v_s26 uuid := 'a8920000-0000-0000-0000-0000000000a1';
   -- §25 (A875), comptes et session dédiés
   cyd   uuid := 'a8750000-0000-0000-0000-000000000001';
   dov   uuid := 'a8750000-0000-0000-0000-000000000002';
@@ -2907,6 +2913,94 @@ begin
   -- 25.6 Supprimer le compte emporte son état.
   delete from auth.users where id = cyd;
   if exists (select 1 from public.user_state where user_id = cyd) then raise exception 'ÉCHEC 25.6 : l''état personnel survit au compte'; end if;
+
+  ------------------------------------------------------------------ 26. « Lu » partagé avec la bibliothèque (A892)
+  reset role;
+  insert into auth.users (id, email, email_confirmed_at) values (eda,'eda@test.local',now()),(fil,'fil@test.local',now()),(gus,'gus@test.local',now()),(hal,'hal@test.local',now());
+  insert into public.user_status(user_id,email,status) values (eda,'eda@test.local','approved'),(fil,'fil@test.local','approved'),(gus,'gus@test.local','approved'),(hal,'hal@test.local','approved')
+    on conflict (user_id) do update set status='approved';
+  insert into public.libraries(id,name,created_by) values ('lib-a892','Veille',eda),('lib-a892b','Ailleurs',hal);
+  insert into public.memberships(user_id,library_id,role) values (eda,'lib-a892','admin'),(fil,'lib-a892','editor'),(gus,'lib-a892','viewer'),(hal,'lib-a892b','admin')
+    on conflict (user_id,library_id) do update set role = excluded.role;
+  insert into auth.sessions(id, user_id) values (v_s26, fil);
+  -- 26.1 Un éditeur écrit ; l'heure est celle du serveur ; un autre éditeur lit et change l'état ; l'heure avance.
+  perform set_config('request.jwt.claims', json_build_object('sub',fil,'role','authenticated')::text, true);
+  set local role authenticated;
+  insert into public.veille_lu(library_id,pub,s,updated_at) values ('lib-a892','pm:401','lu','2001-01-01'),('lib-a892','fx:has:p_3425934','ec','2001-01-01'),('lib-a892','fx:afmu:2026.0783','cf','2001-01-01');
+  reset role;
+  select updated_at into v_t0 from public.veille_lu where library_id = 'lib-a892' and pub = 'pm:401';
+  if v_t0 < now() - interval '1 minute' then raise exception 'ÉCHEC 26.1 : une heure envoyée par le client est gardée (%)', v_t0; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub',eda,'role','authenticated')::text, true);
+  set local role authenticated;
+  select count(*) into v_cnt from public.veille_lu where library_id = 'lib-a892';
+  if v_cnt <> 3 then raise exception 'ÉCHEC 26.1 : un autre éditeur ne lit pas l''état de la bibliothèque (% lignes)', v_cnt; end if;
+  update public.veille_lu set s = '', updated_at = '2001-01-01' where library_id = 'lib-a892' and pub = 'pm:401';
+  reset role;
+  select updated_at into v_t1 from public.veille_lu where library_id = 'lib-a892' and pub = 'pm:401';
+  if v_t1 <= v_t0 then raise exception 'ÉCHEC 26.1 : une modification n''avance pas l''heure (% puis %)', v_t0, v_t1; end if;
+  if (select s from public.veille_lu where library_id = 'lib-a892' and pub = 'pm:401') <> '' then raise exception 'ÉCHEC 26.1 : « remise à lire » n''est pas gardée'; end if;
+  -- 26.2 Aucune colonne ne dit QUI : la table n'a que la bibliothèque, la parution, l'état et l'heure.
+  select count(*) into v_cnt from information_schema.columns where table_schema = 'public' and table_name = 'veille_lu';
+  if v_cnt <> 4 then raise exception 'ÉCHEC 26.2 : la table porte % colonnes au lieu de 4 (une colonne dirait-elle qui a lu ?)', v_cnt; end if;
+  -- 26.3 Format fermé : une parution hors format, un état inconnu sont refusés ; la clé ne se modifie pas.
+  perform set_config('request.jwt.claims', json_build_object('sub',fil,'role','authenticated')::text, true);
+  set local role authenticated;
+  begin insert into public.veille_lu(library_id,pub,s) values ('lib-a892','un texte libre','lu');
+    raise exception 'ÉCHEC 26.3 : une clé de parution hors format est acceptée';
+  exception when check_violation then null; end;
+  begin insert into public.veille_lu(library_id,pub,s) values ('lib-a892','pm:402','vu par fil');
+    raise exception 'ÉCHEC 26.3 : un état hors du jeu fermé est accepté';
+  exception when check_violation then null; end;
+  begin update public.veille_lu set pub = 'pm:999' where library_id = 'lib-a892' and pub = 'pm:401';
+    raise exception 'ÉCHEC 26.3 : la clé d''une ligne se modifie';
+  exception when insufficient_privilege then null; end;
+  begin delete from public.veille_lu where library_id = 'lib-a892';
+    raise exception 'ÉCHEC 26.3 : un éditeur supprime une ligne (aucun droit de suppression)';
+  exception when insufficient_privilege then null; end;
+  -- 26.4 Il n'écrit pas dans une bibliothèque dont il n'est pas éditeur.
+  begin insert into public.veille_lu(library_id,pub,s) values ('lib-a892b','pm:401','lu');
+    raise exception 'ÉCHEC 26.4 : un compte écrit l''état d''une bibliothèque qui n''est pas la sienne';
+  exception when insufficient_privilege then null; end;
+  reset role;
+  -- 26.5 Un LECTEUR de la bibliothèque : ni lecture, ni écriture.
+  perform set_config('request.jwt.claims', json_build_object('sub',gus,'role','authenticated')::text, true);
+  set local role authenticated;
+  select count(*) into v_cnt from public.veille_lu;
+  if v_cnt <> 0 then raise exception 'ÉCHEC 26.5 : un lecteur lit l''état de veille de la bibliothèque (% lignes)', v_cnt; end if;
+  begin insert into public.veille_lu(library_id,pub,s) values ('lib-a892','pm:403','lu');
+    raise exception 'ÉCHEC 26.5 : un lecteur écrit l''état de veille';
+  exception when insufficient_privilege then null; end;
+  update public.veille_lu set s = 'ec' where library_id = 'lib-a892';
+  reset role;
+  if (select count(*) from public.veille_lu where library_id = 'lib-a892' and s = 'ec') <> 1 then raise exception 'ÉCHEC 26.5 : un lecteur modifie l''état de veille'; end if;
+  -- 26.6 Un membre d'une AUTRE bibliothèque n'en voit rien.
+  perform set_config('request.jwt.claims', json_build_object('sub',hal,'role','authenticated')::text, true);
+  set local role authenticated;
+  select count(*) into v_cnt from public.veille_lu;
+  if v_cnt <> 0 then raise exception 'ÉCHEC 26.6 : un compte étranger à la bibliothèque lit son état de veille (% lignes)', v_cnt; end if;
+  reset role;
+  -- 26.7 Un appareil temporaire : ni lecture, ni écriture — même pour un éditeur.
+  perform set_config('request.jwt.claims', json_build_object('sub',fil,'role','authenticated','session_id',v_s26)::text, true);
+  set local role authenticated;
+  v_j := public.link_self(encode(extensions.digest('cle-26-0123456789abcdef', 'sha256'), 'hex'), 'Chrome · Windows', now() + interval '5 hours');
+  if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 26.7 : la session ne se déclare pas poste (%)', v_j; end if;
+  select count(*) into v_cnt from public.veille_lu;
+  if v_cnt <> 0 then raise exception 'ÉCHEC 26.7 : un poste lit l''état de veille (% lignes)', v_cnt; end if;
+  begin insert into public.veille_lu(library_id,pub,s) values ('lib-a892','pm:404','lu');
+    raise exception 'ÉCHEC 26.7 : un poste écrit l''état de veille';
+  exception when insufficient_privilege then null; end;
+  reset role;
+  -- 26.8 Une ligne de plus de trois ans part à la prochaine écriture de sa bibliothèque ; supprimer la bibliothèque emporte tout.
+  alter table public.veille_lu disable trigger veille_lu_touch;
+  insert into public.veille_lu(library_id,pub,s,updated_at) values ('lib-a892','pm:1','lu', now() - interval '4 years');
+  alter table public.veille_lu enable trigger veille_lu_touch;
+  perform set_config('request.jwt.claims', json_build_object('sub',eda,'role','authenticated')::text, true);
+  set local role authenticated;
+  insert into public.veille_lu(library_id,pub,s) values ('lib-a892','pm:405','lu');
+  reset role;
+  if exists (select 1 from public.veille_lu where pub = 'pm:1') then raise exception 'ÉCHEC 26.8 : une ligne de plus de trois ans est gardée'; end if;
+  delete from public.libraries where id = 'lib-a892';
+  if exists (select 1 from public.veille_lu where library_id = 'lib-a892') then raise exception 'ÉCHEC 26.8 : l''état de veille survit à la bibliothèque'; end if;
 
   ------------------------------------------------------------------ FIN
   reset role;

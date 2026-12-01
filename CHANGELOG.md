@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [5.185.0] — 2026-12-01
+« Lu » partagé avec la bibliothèque (A892). **Serveur à rejouer** (`supabase/schema.sql`) ; sans cela rien ne
+casse, chaque « Lu » reste personnel.
+- Veille : pour un élément d'une bibliothèque partagée, « Lu », « À confronter », « Écarter » et « Remettre »
+  valent pour tous ses éditeurs. Une publication lue par un collègue quitte votre « À lire ».
+- « Lues » et « Écartées » disent où la décision a été prise (« lue dans « SMUR 49 » le 30/11 »), jamais par qui :
+  le serveur n'enregistre pas qui a lu.
+- Le geste le plus récent l'emporte, le vôtre ou celui de l'équipe. La mise en avant (le drapeau) reste personnelle.
+- Une publication qui concerne aussi un élément de « Perso » reste à lire pour vous.
+- Les lecteurs d'une bibliothèque et les appareils connectés temporairement n'y ont pas accès.
+- Non vérifié : deux appareils réels en production (le serveur y est à rejouer), Safari.
+
 ## [5.184.0] — 2026-12-01
 Un cas clinique sur l'élément de votre choix (A891). Ni schéma ni fonction à redéployer.
 - Apprendre, « Un cas clinique » : vous choisissez l'élément — celui que l'app propose, « Au hasard », ou un autre
@@ -232,23 +244,3 @@ Apprendre : réviser une aide ou un protocole, sans IA et hors ligne (A853). Auc
 - **Ce qui a été manqué revient en premier** à la révision suivante du même élément.
 - Les résultats restent sur l'appareil ; rien n'est envoyé, ni au serveur ni à l'équipe. La révision ne démarre ni
   pendant une session, ni sur un poste partagé.
-
-## [5.172.0] — 2026-11-29
-La veille : ce qui est paru depuis la validation de vos aides et protocoles (A852). Aucune mise à jour du serveur.
-- **Une page « Veille »** (porte dans « À faire » et dans l'onglet Moi, rangée de la colonne au bureau) liste les
-  parutions de PubMed depuis la date de validation de chaque élément, rangées par importance : recommandations,
-  méta-analyses et revues, essais, autres études. Les cas cliniques et les lettres sont écartés d'office.
-- **Trois gestes par parution** : « Lu », « À confronter » (crée une tâche dans le suivi de l'aide), « Écarter ».
-  « ↑ » la met en avant. Rien n'est supprimé : « Lues » et « Écartées » se consultent, « Remettre » défait.
-- **Le réglage se fait par élément** : automatique quand ses sources portent un numéro d'article (PMID), à la main
-  avec vos termes, ou « Pas de veille ». Une ligne « Veille » le rappelle dans le suivi de l'élément.
-- **Dix sociétés au départ** : SFMU, SFAR, SRLF, SFC, HAS, ERC, ESC, AHA, EUSEM, ESICM. La SFMU et la HAS, absentes de
-  PubMed, se suivent par un lien vers leur site.
-- **La veille se met en pause** (une semaine, ou jusqu'à nouvel ordre) dans « Réglages de veille ».
-- La recherche envoie à PubMed les termes de veille et l'adresse IP de l'appareil, jamais le contenu d'une aide
-  (registre § 3.4). Elle ne tourne ni en session, ni sur un poste partagé. Réglages et états de lecture restent sur
-  l'appareil pour l'instant.
-- Corrigé au passage, dans l'éditeur de protocole : « ↵ À la ligne » ne s'éteint plus pendant la frappe (il
-  disparaissait à chaque caractère jusqu'au relâchement, et restait éteint touche maintenue).
-- À essayer sur appareil : PubMed n'a pas pu être joint depuis l'environnement de développement. S'il refuse l'appel
-  du navigateur, l'écran affiche « PubMed n'a pas répondu ».
