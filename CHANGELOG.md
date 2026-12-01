@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## [5.183.1] — 2026-12-01
+Les deux nouvelles sources de la veille, vérifiées sur leurs vraies réponses (A890).
+- Veille, HAS : une publication dont l'adresse sort du format habituel n'est plus écartée (une sur cinquante le
+  1er décembre).
+- Veille, onglet « Sociétés » : les publications qui rejoignent un de vos éléments sont en tête de chaque source ;
+  les autres sont repliées sous « Autres sujets ».
+- Non vérifié : la lecture depuis Safari.
+
 ## [5.183.0] — 2026-12-01
 La HAS et la revue de la SFMU dans la veille ; la cause d'un « À régler » ; l'accueil plus tôt (A887-A889).
 Ni schéma ni fonction à redéployer.
@@ -244,14 +252,3 @@ La veille : ce qui est paru depuis la validation de vos aides et protocoles (A85
 - **Le compte de « À faire »** (onglet Moi et colonne de gauche) inclut les validations échues.
 - Rien d'autre ne change pour l'instant : la veille, l'IA et « Apprendre » arriveront par lots (plan dans
   `docs/decisions/lot-v5-171.md`).
-
-## [5.170.0] — 2026-11-29
-Sortir une image d'un tableau (A848) ; glisser une image sans la recopier (A849). Aucune mise à jour du serveur.
-- **Dans la grille, le ✕ d'une vignette propose « Sortir sous le tableau »** : l'image redevient un bloc juste après le
-  tableau, avec sa légende. « Retirer de la case » reste dessous.
-- **« Sortir les images du tableau »** dans le menu ⠿ du tableau (au téléphone, dans « ⋯ » de la grille) : toutes les
-  images deviennent des blocs sous le tableau ; le texte des cases reste.
-- **Au bureau, une vignette se glisse hors du tableau** : entre deux blocs, ou dans une case d'un autre tableau.
-- Un seul ↶ annule le tout.
-- **Corrigé : glisser une image d'un endroit à l'autre de la page la recopiait** (le navigateur la prenait pour un fichier
-  déposé). Une image seule se déplace désormais comme son bloc ; une image dans une liste ne se glisse plus.

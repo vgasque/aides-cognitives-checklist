@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A889** à la v5.183.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A890** à la v5.183.1 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -511,6 +511,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A887 | `lot-v5-183.md` | L'accueil se montre dès que les aides ET les protocoles sont arrivés (`_accArrive` dans `Sync.full`, lu par `accLoading`), sans attendre la fin du passage de synchro ; jamais de liste partielle (A733 gardé) — amende A733, A734 |
 | A888 | `lot-v5-183.md` | Un élément en veille automatique sans terme dit pourquoi (`veilleCause`, `c.r` : mots, rare, flou) dans les réglages, la fenêtre de l'élément, son bloc « Suivi » et l'Identité de l'éditeur |
 | A889 | `lot-v5-183.md` | La HAS (flux « Recommandations et guides ») et la revue de la SFMU (Crossref) lues par l'app, sans serveur, une fois par jour, à une adresse fixe (rien de l'utilisateur ne part) ; rapprochement des titres sur l'appareil ; rapprochées dans « À lire », toutes dans l'onglet « Sociétés » ; liens reconstruits ; site de la SFMU non lu (refus), SFAR hors lot ; formes écartées |
+| A890 | `lot-v5-183-1.md` | Vérifié sur les vraies réponses (HAS 49/50, Crossref 60/60) : une parution de la HAS n'est plus refusée pour son chemin (facultatif, adresse reconstruite de l'identifiant) ; « Sociétés » : les parutions rapprochées en tête de chaque source, le reste replié sous « Autres sujets » — rectifie A889 |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |
