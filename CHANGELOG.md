@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## [5.188.0] — 2026-12-01
+Les cas de la semaine (A895). Ni schéma ni fonction à redéployer.
+- Apprendre : une carte « Cas de la semaine » propose jusqu'à trois cas fictifs — Urgences, Régulation, SMUR — sur
+  trois éléments différents. Un toucher lance le cas.
+- D'une semaine à l'autre les éléments changent ; aucun ne revient avant que tous y soient passés.
+- Un cas n'est écrit par votre IA que lorsque vous le touchez : rien n'est dépensé d'avance.
+- « ✓ fait cette semaine » marque le cas joué jusqu'au bout.
+- « Un autre cas clinique » garde le choix libre de l'élément.
+
 ## [5.187.0] — 2026-12-01
 Le plafond de la lecture d'office est compté par le serveur, tous appareils confondus (A894). **Serveur à rejouer
 (`supabase/schema.sql`), PUIS fonction `ia` à redéployer — dans cet ordre.**
@@ -231,15 +240,3 @@ mise à jour du serveur.
   Les groupes repliés ne se referment plus à chaque geste. La veille ne cherche jamais pendant une session, même hors
   de l'écran. Une note de l'IA qui porte un chiffre n'est jamais affichée. La saisie en cours survit à une synchro.
   « Hb 9 g/dL » ne fait plus refuser un cas. La page « Apprendre » s'ouvre vite, même avec 300 protocoles.
-
-## [5.175.0] — 2026-11-29
-Un cas clinique sur l'élément de la semaine, écrit par l'IA de votre choix (A855). Aucune mise à jour du serveur.
-- **Dans « Apprendre », quand l'aide par une IA est activée** : la carte « Un cas clinique sur cet élément » et
-  trois lieux — Urgences, Régulation, SMUR. Vous copiez la demande, vous collez le cas.
-- **Le cas est fictif et le dit** (« Cas fictif écrit par une IA »). Il est écrit d'après le texte de votre aide ou
-  de votre protocole, sans nommer le diagnostic.
-- **Un cas qui cite une dose ou un volume est refusé en entier.** Les constantes (pression, fréquence, saturation)
-  sont permises.
-- **Il se joue comme une question ouverte** : vous répondez de mémoire, « Voir le texte » montre votre texte,
-  « Faire relire par une IA » en désigne des extraits, vous vous jugez vous-même. L'IA n'écrit pas de débriefing.
-- La consigne du cas se modifie dans « Aide par une IA » (vos propres gabarits par lieu) ; ses règles non.

@@ -871,6 +871,15 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   { const V=A.sanitizeVlu(JSON.parse('{"cu":"2026-12-01T10:00:00.123456+00:00","libs":"L1,L2","st":{"L1":{"pm:1":{"s":"lu","at":5},"pm:2":{"s":"vu par Paul","at":5},"un texte":{"s":"lu","at":1},"fx:has:p_1":{"s":"","at":-3}},"__proto__":{"pm:1":{"s":"lu","at":1}},"a b":{"pm:1":{"s":"lu","at":1}},"L2":"x"},"d":{"L1|pm:1":1,"L1|pm:9":1,"L9|pm:1":1,"sans-barre":1}}'));
     eq('sanitizeVlu (A892) : bibliothèques et parutions au format fermé, états du jeu fermé (jamais un texte), clés héritées refusées ; un geste en attente n’est gardé que s’il a son état', JSON.stringify([V.cu,Object.keys(V.st),V.st.L1,Object.keys(V.d)]), JSON.stringify(['2026-12-01T10:00:00.123456+00:00',['L1'],{'pm:1':{s:'lu',at:5},'fx:has:p_1':{s:'',at:0}},['L1|pm:1']]));
     eq('sanitizeVlu : rien de gardé donne un état vide ; un curseur qui n’est pas une heure est refusé', JSON.stringify([A.sanitizeVlu(null).cu,Object.keys(A.sanitizeVlu({cu:'x\'; drop'}).st),A.sanitizeVlu({cu:'<script>'}).cu]), '["",[],""]'); }
+  // A895 — les cas de la semaine
+  { const L=['Urgences','Régulation','SMUR'],ids=['a','b','c','d','e','f','g'],S=(I,t)=>A.apprCasSemaine(I,t,L).map(c=>c.l[0]+c.id).join(' ');
+    eq('apprCasSemaine (A895) : un cas par lieu, sur des éléments différents ; la semaine suivante prend les suivants — aucun ne revient avant que tous y soient passés', [S(ids,0),S(ids,1),S(ids,2),S(ids,3)].join(' | '), 'Ua Rb Sc | Ud Re Sf | Ug Ra Sb | Uc Rd Se');
+    eq('apprCasSemaine : moins de trois éléments, autant de cas que d’éléments ; aucun élément, aucun cas ; un rang négatif ne casse rien', [S(['a','b'],0),S(['a','b'],1),S(['a'],5),S([],3),S(ids,-1)].join(' | '), 'Ua Rb | Ua Rb | Ua |  | Ue Rf Sg');
+    const vu=new Set();for(let t=0;t<7;t++)A.apprCasSemaine(['a','b','c','d','e','f','g','h','i'],t,L).slice(0,3).forEach(c=>vu.add(t+c.id));
+    eq('apprCasSemaine : sur neuf éléments, trois semaines font le tour sans répétition', [0,1,2].map(t=>A.apprCasSemaine(['a','b','c','d','e','f','g','h','i'],t,L).map(c=>c.id).join('')).join(), 'abc,def,ghi'); }
+  { const V=A.sanitizeAppr(JSON.parse('{"sem":{"w":"2026-49","f":{"Urgences":"a1","Bloc":"a2","SMUR":"__proto__","Régulation":"a b"}}}'));
+    eq('sanitizeAppr (A895) : les cas de la semaine joués — la semaine au format fermé, les trois lieux seulement, identifiants sûrs', JSON.stringify([V.sem.w,Object.keys(V.sem.f),V.sem.f.Urgences]), '["2026-49",["Urgences"],"a1"]');
+    eq('sanitizeAppr : une semaine hors format vide ce qui a été joué ; rien de gardé donne un état vide', JSON.stringify([A.sanitizeAppr({sem:{w:"<x>",f:{Urgences:"a1"}}}).sem,A.sanitizeAppr(null).sem]), '[{"w":"","f":{}},{"w":"","f":{}}]'); }
   // A891 — un cas clinique sur l'élément de son choix ; ce qu'on ne veut plus se voir proposer
   {const V=A.sanitizeAppr(JSON.parse('{"non":{"a1":1,"__proto__":1,"constructor":1,"a b":1},"cas":["a1","__proto__","x y","a2",7]}'));
     eq('sanitizeAppr (A891) : éléments écartés et derniers cas — identifiants sûrs seulement, clés héritées refusées', JSON.stringify([Object.keys(V.non),V.cas]), '[["a1"],["a1","a2"]]');

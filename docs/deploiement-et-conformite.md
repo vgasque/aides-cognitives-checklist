@@ -948,7 +948,8 @@ Les résultats de la révision (dernier résultat par exercice, trente dernière
 date, nombre d'exercices réussis) sont enregistrés **sur l'appareil seulement** (`ac-appr`, par espace), effacés avec
 l'espace. Aucun n'est envoyé au serveur ni partagé avec une bibliothèque ; la révision n'émet aucune requête.
 Depuis la v5.184 s'y ajoutent, au même endroit et aux mêmes conditions : les éléments que l'utilisateur ne veut plus
-se voir proposer, et les identifiants des six derniers cas cliniques joués.
+se voir proposer, les identifiants des six derniers cas cliniques joués et, depuis la v5.188, ceux des cas de la
+semaine déjà faits.
 
 ### 3.6 Aide par une IA, par copier-coller (v5.174)
 

@@ -12793,6 +12793,30 @@ await sec('A855 · le cas clinique fictif : écrit d’après le texte, refusé 
   const m2=await mesure('#apprView');
   t('A855 · « Voir le texte » montre le texte de l’élément, « Faire relire par une IA » est offert, on se juge ; un cas n’entre pas dans l’historique des révisions ; aucune requête',
     d.ctx&&d.rep>=4&&d.relire&&d.fin&&d.his===a.his&&d.res&&net(m2)&&!reseau.length,JSON.stringify({d,m2,reseau}));
+  // A895 — les cas de la semaine : un par lieu, sur trois éléments différents ; un toucher lance ; « fait cette semaine ».
+  const w=await page.evaluate(async()=>{const o={},V=document.getElementById('apprView');
+    ['Hémorragie du post-partum','Choc septique','Asthme aigu grave','Noyade'].forEach((ti,i)=>{const c=migrate(JSON.parse(JSON.stringify(fiches[i%2])));c.id='fA895x'+i;c.title=ti;c.status='validated';fiches.push(c);});
+    appr.sem={w:'',f:Object.create(null)};apprHome();await __acCalme(300);
+    const rows=[...V.querySelectorAll('[data-apsem]')],H=apprCasHebdo();o.lieux=rows.map(r=>r.dataset.apsem).join('|');o.distincts=new Set(H.map(c=>c.e.id)).size;
+    o.titres=rows.length===3&&rows.every((r,i)=>r.textContent.includes(H[i].l)&&r.textContent.includes(String(H[i].e.title).trim())&&/quand vous le touchez/.test(r.textContent));
+    o.avant=!!V.querySelector('.su-sub')&&[...V.querySelectorAll('.su-sub')].some(x=>/Cas de la semaine/.test(x.textContent));o.autre=/Un autre cas clinique/.test(V.querySelector('[data-apcasm]').textContent);
+    o.id=H[1].e.id;o.titre=String(H[1].e.title).trim();rows[1].click();await __acCalme(400);
+    o.ouvert=document.getElementById('iaModal').classList.contains('on');o.demande=document.getElementById('iaPrompt').textContent;return o;});
+  await page.fill('#iaAns','```json\n'+JSON.stringify({situation:S,question:'Que faites-vous dans les deux premières minutes ?'})+'\n```');await page.click('#iaModal [data-iaread]');await calme(page,300);
+  const w2=await page.evaluate(async id=>{const o={},V=document.getElementById('apprView');o.ctx=/Cas fictif écrit par une IA · Régulation/.test(V.textContent);
+    document.getElementById('apTa').value='Je régule.';V.querySelector('[data-apvoir]').click();await __acCalme(200);V.querySelector('[data-apjuge="ok"]').click();await __acCalme(200);
+    o.fin=_ap.v==='fin';o.note=appr.sem.w===apprWeek()&&appr.sem.f['Régulation']===id&&Object.keys(appr.sem.f).length===1;o.garde=JSON.parse(localStorage.getItem(spaceKey(APPR_KEY))).sem.f['Régulation']===id;
+    apprHome();await __acCalme(300);const rows=[...V.querySelectorAll('[data-apsem]')];o.faits=rows.map(r=>/fait cette semaine/.test(r.textContent)?'✓':'·').join('');
+    const L=el=>{const tops=new Set(),wk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=wk.nextNode())){if(!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);for(const b of rg.getClientRects())if(b.width>1)tops.add(Math.round(b.top/4));}return tops.size;};
+    o.petits=rows.filter(r=>r.getBoundingClientRect().height<43.5).length;o.deb=document.documentElement.scrollWidth>document.documentElement.clientWidth+1;
+    ia.t.cas=false;apprRepaint();await __acCalme(200);o.pause=!V.querySelector('[data-apsem]');ia.t.cas=true;
+    fiches.length=fiches.findIndex(f=>/^fA895x/.test(f.id));apprRepaint();await __acCalme(200);o.deux=V.querySelectorAll('[data-apsem]').length;return o;},w.id);
+  t('A895 · « Cas de la semaine » : trois rangées — Urgences, Régulation, SMUR — sur trois éléments différents ; rien n’est écrit d’avance (« quand vous le touchez ») ; « Un autre cas clinique » reste',
+    w.lieux==='Urgences|Régulation|SMUR'&&w.distincts===3&&w.titres&&w.avant&&w.autre,JSON.stringify({l:w.lieux,d:w.distincts,t:w.titres,av:w.avant,au:w.autre}));
+  t('A895 · un toucher lance le cas du lieu et de l’élément de la semaine (aucun menu) : la demande porte ce lieu et ce texte',
+    w.ouvert&&/=== LIEU ===\nRégulation/.test(w.demande)&&w.demande.includes(w.titre),JSON.stringify({o:w.ouvert,titre:w.titre}));
+  t('A895 · joué jusqu’au bout, ce cas est « fait cette semaine » (lui seul), gardé sur l’appareil ; l’usage en pause retire la carte ; avec deux éléments capables, deux cas',
+    w2.ctx&&w2.fin&&w2.note&&w2.garde&&w2.faits==='·✓·'&&w2.pause&&w2.deux===2&&w2.petits===0&&!w2.deb,JSON.stringify(w2));
   await page.close();
 });
 

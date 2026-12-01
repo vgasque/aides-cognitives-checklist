@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-kUDR2dyqCciY2MEzG2+mAPapeGFDNSbZsekYQxQ9WVw='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-JIn2+HqGTH32sIZbxzksEpyvm3J/TlsFJKSKQPFG6FY='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11611,7 +11611,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='5.187.0';
+const APP_VERSION='5.188.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14821,9 +14821,11 @@ function apprPick(exos,res,seed,max){const R=apprRng(seed),sh=a=>{a=a.slice();fo
   tri.forEach(x=>{if(out.length>=(max||8))return;const cap=x.k==='ordre'?2:4;if(parK[x.k]>=cap)return;parK[x.k]++;
     if(x.k==='ordre'){let m=sh(x.steps.map((s,i)=>i));if(m.every((v,i)=>v===i))m=m.slice(1).concat(m[0]);out.push(Object.assign({},x,{mix:m}));}else out.push(x);});
   return out;}
-function sanitizeAppr(x){x=(x&&typeof x==='object')?x:{};const o={res:Object.create(null),his:[],mode:x.mode==='ia'?'ia':'sans',non:Object.create(null),cas:[]};
+function sanitizeAppr(x){x=(x&&typeof x==='object')?x:{};const o={res:Object.create(null),his:[],mode:x.mode==='ia'?'ia':'sans',non:Object.create(null),cas:[],sem:null};
   if(x.non&&typeof x.non==='object'&&!Array.isArray(x.non))Object.keys(x.non).slice(0,500).forEach(k=>{if(safeMetaId(k)&&!badKey(k))o.non[k]=1;});   // A891 : ce qu'on ne veut plus se voir proposer
   (Array.isArray(x.cas)?x.cas:[]).slice(-6).forEach(k=>{if(safeMetaId(k)&&!badKey(k))o.cas.push(k);});   // A891 : les derniers cas joués, pour ne pas reproposer le même
+  o.sem={w:/^\d{4}-\d{1,2}$/.test(String(x.sem&&x.sem.w||''))?String(x.sem.w):'',f:Object.create(null)};   // A895 : les cas de la semaine déjà joués (la semaine, puis par lieu l'élément)
+  if(o.sem.w&&x.sem.f&&typeof x.sem.f==='object'&&!Array.isArray(x.sem.f))['Urgences','Régulation','SMUR'].forEach(l=>{const v=x.sem.f[l];if(safeMetaId(v)&&!badKey(v))o.sem.f[l]=v;});
   if(x.res&&typeof x.res==='object'&&!Array.isArray(x.res))Object.keys(x.res).slice(-4000).forEach(k=>{const v=x.res[k],m=k.match(/^([A-Za-z0-9_-]{1,64})\|([A-Za-z0-9_-]{1,80})$/);
     if(m&&!badKey(m[1])&&v&&typeof v==='object'&&['ok','part','no'].indexOf(v.r)>=0)o.res[k]={r:v.r,at:(typeof v.at==='number'&&isFinite(v.at)&&v.at>0)?v.at:0};});
   (Array.isArray(x.his)?x.his:[]).slice(-30).forEach(h=>{if(h&&typeof h==='object'&&safeMetaId(h.el))o.his.push({el:h.el,at:(typeof h.at==='number'&&isFinite(h.at)&&h.at>0)?h.at:0,n:Math.max(0,Math.min(99,Math.floor(+h.n||0))),ok:Math.max(0,Math.min(99,Math.floor(+h.ok||0)))});});
@@ -14857,6 +14859,18 @@ function apprCasChoix(L,non,vus,tour){const C=L.filter(x=>!non(x.e.id));if(!C.le
   const haut=C.slice(0,Math.max(3,Math.ceil(C.length/3))),frais=haut.filter(x=>vus.slice(-2).indexOf(x.e.id)<0),P=frais.length?frais:haut;
   return P[((tour%P.length)+P.length)%P.length].e;}
 const apprCasSujet=()=>{const w=apprWeek().split('-');return apprCasChoix(apprCasEls(),apprNon,appr.cas,(+w[0])*53+(+w[1])+appr.cas.length);};
+/* A895 — LES CAS DE LA SEMAINE (cible A850 : « trois cas cliniques fictifs par semaine — SAU, régulation, SMUR —, pathologie
+   jamais répétée »). Chaque semaine, un cas par LIEU, sur des éléments DIFFÉRENTS, tirés en marchant le long d'une liste
+   mêlée une fois par an : aucun élément ne revient tant que tous n'y sont pas passés. Le tirage est un CALCUL (la semaine,
+   la liste) : la même semaine propose les mêmes éléments à toute l'équipe, sans serveur — sauf ce que chacun a écarté.
+   RIEN n'est écrit d'office : un cas n'est demandé à l'IA que lorsqu'on le touche (la dépense reste un geste, A893).
+   Moins de trois éléments capables de porter un cas : autant de cas que d'éléments. */
+function apprCasSemaine(ids,tour,lieux){const n=ids.length,k=Math.min(lieux.length,n),out=[];   // PURE, testée
+  for(let i=0;i<k;i++)out.push({l:lieux[i],id:ids[(((tour*k+i)%n)+n)%n]});return out;}
+function apprCasListe(){const w=apprWeek().split('-'),R=apprRng('cas'+w[0]),a=apprCasEls().map(x=>x.e).filter(e=>!apprNon(e.id)).sort((x,y)=>String(x.id).localeCompare(String(y.id)));
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return {a,tour:+w[1]||0};}
+function apprCasHebdo(){const L=apprCasListe(),par=Object.create(null);L.a.forEach(e=>{par[e.id]=e;});
+  return apprCasSemaine(L.a.map(e=>e.id),L.tour,APPR_LIEUX).map(c=>({l:c.l,e:par[c.id],fait:appr.sem.w===apprWeek()&&appr.sem.f[c.l]===c.id}));}
 function apprCasHasard(){const C=apprCasEls().filter(x=>!apprNon(x.e.id)),d=appr.cas.slice(-1)[0],P=C.filter(x=>x.e.id!==d);const L=P.length?P:C;return L.length?L[Math.floor(Math.random()*L.length)].e:null;}
 const apprResOf=el=>{const o=Object.create(null);Object.keys(appr.res).forEach(k=>{const i=k.indexOf('|');if(k.slice(0,i)===el)o[k.slice(i+1)]=appr.res[k];});return o;};
 let _ap={v:'home',el:null,exos:[],i:0,st:null,sco:[]};
@@ -14878,13 +14892,14 @@ function apprStart(id){const e=suiviEnt(id);if(!e||apprLive()||!apprOn())return;
 function apprStartTexte(e){if(!e||apprLive()||!apprOn())return;const exos=apprPick(apprTirage(e),apprResOf(e.id),apprWeek()+e.id,8);if(!exos.length)return;
   _ap={v:'run',el:e.id,exos,i:0,st:null,sco:[]};apprRepaint();}
 // Un cas fictif sur un élément (A855 ; A891 : celui qu'on a choisi) : il se joue comme une question ouverte, relue sur le texte entier.
-function apprCas(l,en){if(!en||apprLive()||APPR_LIEUX.indexOf(l)<0)return;const texte=iaTexte(en);
+function apprCas(l,en,hebdo){if(!en||apprLive()||APPR_LIEUX.indexOf(l)<0)return;const texte=iaTexte(en);
   iaAsk('cas',{nom:String(en.title||'').trim()||'Sans titre',texte,lieu:l},res=>{
     appr.cas.push(en.id);appr.cas=appr.cas.slice(-6);apprSave();
-    _ap={v:'run',el:en.id,i:0,st:null,sco:[],exos:[{k:'libre',id:'cas',ctx:'Cas fictif écrit par une IA · '+l,q:iaTypo(res.situation)+'\n\n'+iaTypo(res.question),rep:texte.split('\n').slice(1).map(x=>x.replace(/^- /,'').trim()).filter(Boolean).slice(0,60)}]};apprRepaint();});}
+    _ap={v:'run',el:en.id,i:0,st:null,sco:[],sem:hebdo?l:'',exos:[{k:'libre',id:'cas',ctx:'Cas fictif écrit par une IA · '+l,q:iaTypo(res.situation)+'\n\n'+iaTypo(res.question),rep:texte.split('\n').slice(1).map(x=>x.replace(/^- /,'').trim()).filter(Boolean).slice(0,60)}]};apprRepaint();});}
 function apprNote(r){const x=_ap.exos[_ap.i];if(!x)return;if(!x.ia)appr.res[_ap.el+'|'+x.id]={r,at:Date.now()};   // A878 : une question écrite par l'IA ne revient jamais — son résultat n'est pas gardé (la séance, si)
   _ap.sco[_ap.i]=r;apprSave();
-  _ap.dr=null;if(_ap.i+1<_ap.exos.length){_ap.i++;_ap.st=null;}else{_ap.v='fin';if(x.id!=='cas'){appr.his.push({el:_ap.el,at:Date.now(),n:_ap.exos.length,ok:_ap.sco.filter(v=>v==='ok').length});appr.his=appr.his.slice(-30);}apprSave();}   // A855 : un cas n'est pas une révision de l'élément
+  _ap.dr=null;if(_ap.i+1<_ap.exos.length){_ap.i++;_ap.st=null;}else{_ap.v='fin';if(x.id==='cas'&&_ap.sem){const w=apprWeek();if(appr.sem.w!==w)appr.sem={w,f:Object.create(null)};appr.sem.f[_ap.sem]=_ap.el;}   // A895 : ce cas de la semaine est fait
+    if(x.id!=='cas'){appr.his.push({el:_ap.el,at:Date.now(),n:_ap.exos.length,ok:_ap.sco.filter(v=>v==='ok').length});appr.his=appr.his.slice(-30);}apprSave();}   // A855 : un cas n'est pas une révision de l'élément
   apprRepaint();}
 function apprExoHtml(x){const st=_ap.st,ctx=x.ctx?`<div class="su-s">${esc(x.ctx)}</div>`:'';
   const suite=()=>`<div class="ap-foot"><button type="button" class="btn primary" data-apnext data-dlgdef>${_ap.i+1<_ap.exos.length?'Suivant':'Terminer'}</button></div>`;
@@ -14936,11 +14951,12 @@ function apprViewHtml(){
       :`<div class="empty"><b>Aucune séance</b>Une révision menée à son terme s’inscrit ici.</div>`);
   const els=apprEls(),suj=apprSujet(),chev=uiIcon('chev',16);
   if(!els.length)return `<div class="empty"><b>Rien à réviser pour l’instant</b>La révision tire ses exercices du texte d’une aide ou d’un protocole validé : il en faut au moins un.</div>`;
-  const mIa=apprModeIa(),nq=suj?Math.min(mIa?4:8,apprTirage(suj).length):0,h=suj?appr.his.filter(x=>x.el===suj.id).slice(-1)[0]:null;
+  const mIa=apprModeIa(),casOn=iaCan('cas')&&(mIa||!iaCan('relire'))&&apprCasEls().length>0,hebdo=casOn?apprCasHebdo():[],nq=suj?Math.min(mIa?4:8,apprTirage(suj).length):0,h=suj?appr.his.filter(x=>x.el===suj.id).slice(-1)[0]:null;
   return (iaCan('relire')?`<div class="ap-mode">${apSegHtml('Manière de réviser','data-apmode',mIa?'ia':'sans',[['ia','Revue par l’IA'],['sans','Sans IA']])}</div>`:'')
     +(!suj?'':`<div class="su-sub">Cette semaine</div><div class="vi-card"><button type="button" class="vi-row vi-nav" data-apstart="${esc(suj.id)}"><span class="vi-t"><span class="su-l">Révision · ${esc(String(suj.title||'').trim()||'Sans titre')}</span><span class="su-s">${mIa?(apprQuizIa()?'Questions écrites par votre IA, réponse libre':nb(nq,'question')+', réponse libre'):nb(nq,'exercice')}${h?' · révisé le '+suiviDay(h.at):''}</span></span>${chev}</button></div>`)
+    +(casOn&&hebdo.length?`<div class="su-sub">Cas de la semaine</div><div class="vi-card">${hebdo.map(c=>`<button type="button" class="vi-row vi-nav" data-apsem="${esc(c.l)}"><span class="vi-t"><span class="su-l">${esc(c.l)} · ${esc(String(c.e.title||'').trim()||'Sans titre')}</span><span class="su-s">${c.fait?'<span class="ap-ok" aria-hidden="true">✓</span> fait cette semaine':'cas fictif, écrit par votre IA quand vous le touchez'}</span></span>${chev}</button>`).join('')}</div>`:'')
     +`<div class="vi-card"><button type="button" class="vi-row vi-nav" data-appick aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Réviser une aide ou un protocole</span></span>${chev}</button>`
-    +(iaCan('cas')&&(mIa||!iaCan('relire'))&&apprCasEls().length?`<button type="button" class="vi-row vi-nav" data-apcasm aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Un cas clinique</span><span class="su-s">fictif, écrit par votre IA d’après l’élément que vous choisissez</span></span>${chev}</button>`:'')
+    +(casOn?`<button type="button" class="vi-row vi-nav" data-apcasm aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">${hebdo.length?'Un autre cas clinique':'Un cas clinique'}</span><span class="su-s">fictif, écrit par votre IA d’après l’élément que vous choisissez</span></span>${chev}</button>`:'')
     +`<button type="button" class="vi-row vi-nav" data-aphis><span class="vi-t"><span class="su-l">Mes séances</span></span><span class="vi-val">${appr.his.length||''}</span>${chev}</button></div>`
     +`<p class="hint">Indisponible pendant une session en cours. Les résultats restent sur cet appareil.</p>`;}
 function apprDoorHtml(){if(!apprOn())return '';return `<button type="button" class="su-door" data-apdoor>${uiIcon('bulb',20)}<span class="su-door-t">Apprendre<span class="su-s">réviser une aide ou un protocole</span></span>${uiIcon('chev',16)}</button>`;}
@@ -14969,6 +14985,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
     openPickMenu(b.parentNode,Object.assign({aria:'Réviser quel élément',title:'Réviser quel élément ?',trigger:b,value:'',
       options:(prop.length>1?[{val:'?',name:'Au hasard',sub:'parmi '+nb(prop.length,'élément'),ic:uiIcon('shuffle',16)}]:[]).concat(els.map(e=>{const h=appr.his.filter(y=>y.el===e.id).slice(-1)[0];return {val:e.id,name:String(e.title||'').trim()||'Sans titre',sub:nb(apprTirage(e).length,apprModeIa()?'question':'exercice')+(h?' · révisé le '+suiviDay(h.at):'')+(apprNon(e.id)?' · plus proposé':''),ic:uiIcon(Array.isArray(e.blocks)?'list':'doc',16)};})),
       onPick:v=>apprStart(v==='?'?prop[Math.floor(Math.random()*prop.length)].id:v)},deskFlot()));return;}
+  if((b=cl('[data-apsem]'))){const c=apprCasHebdo().find(x=>x.l===b.dataset.apsem);if(c)apprCas(c.l,c.e,true);return;}   // A895 : un toucher, le lieu et l'élément sont ceux de la semaine
   /* A891 : « Sur quel élément ? » (le proposé, au hasard, ou la liste), puis « Où se passe-t-il ? ». */
   if((b=cl('[data-apcasm]'))){const L=apprCasEls(),sug=apprCasSujet(),nProp=L.filter(x=>!apprNon(x.e.id)).length,T=e=>String(e.title||'').trim()||'Sans titre';
     const lieu=en=>{if(!en)return;openPickMenu(b.parentNode,Object.assign({aria:'Où se passe le cas',title:'Où se passe-t-il ?',ctx:T(en),trigger:b,value:'',seuilFiltre:99,options:APPR_LIEUX.map(l=>({val:l,name:l})),onPick:v=>apprCas(v,en)},deskFlot()));};
@@ -44837,7 +44854,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
   window.__ac_test__={mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
-    txNorm,ficheHaystack,protocolHaystack,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
+    txNorm,ficheHaystack,protocolHaystack,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
     pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,monPick,reviewNotes,stepNote,stepShortcut,carryParts,
