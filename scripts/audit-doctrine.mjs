@@ -12368,6 +12368,91 @@ await sec('A899 · « L’IA peut lire cette bibliothèque » : fermée, aucun d
   await page.close();
 });
 
+await sec('A900 · créer un protocole avec une IA (copier-coller) ; le contrôle des valeurs contre le document joint : seule l’absence est dite', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  const reseau=[];page.on('request',q=>{const u=q.url();if(!/^http:\/\/localhost:/.test(u)&&!/^data:|^blob:/.test(u))reseau.push(u);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  // 1. Créer › avec une IA : « Aide » ou « Protocole » ; la consigne du protocole, le champ où coller.
+  const a=await page.evaluate(async()=>{const o={};openCreateDlg();await __acCalme(300);document.getElementById('crtIA').click();await __acCalme(300);const B=document.getElementById('createBody');
+    o.seg=[...B.querySelectorAll('[data-crtia]')].map(b=>b.textContent+':'+b.getAttribute('aria-checked')).join('|');o.aide=/elle renverra un fichier JSON/.test(B.textContent);
+    B.querySelector('[data-crtia="proto"]').click();await __acCalme(300);
+    o.seg2=[...B.querySelectorAll('[data-crtia]')].map(b=>b.textContent+':'+b.getAttribute('aria-checked')).join('|');const P=document.getElementById('crtPrompt').textContent;
+    o.consigne=/RECOPIÉE À L'IDENTIQUE/.test(P)&&/Tu ne convertis pas/.test(P)&&/\[à compléter\]/.test(P)&&/^RÔLE\nTu mets en forme un document médical/.test(P);
+    o.dit=/L’application n’envoie rien elle-même/.test(B.textContent)&&/mis en forme par une IA/.test(B.textContent);o.go=document.getElementById('crtPasteGo').disabled;o.copier=document.getElementById('crtCopy').textContent;
+    const bs=[...B.querySelectorAll('button')].filter(b=>b.getBoundingClientRect().width>0);o.petits=bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20));
+    o.deb=B.scrollWidth>B.clientWidth+1||document.documentElement.scrollWidth>document.documentElement.clientWidth+1;return o;});
+  t('A900 · Créer › avec une IA propose « Aide » (choisi) et « Protocole » ; « Protocole » montre SA consigne (recopier chaque valeur à l’identique, ne rien convertir, « [à compléter] »), un champ où coller, et dit que l’application n’envoie rien',
+    a.seg==='Aide:true|Protocole:false'&&a.aide&&a.seg2==='Aide:false|Protocole:true'&&a.consigne&&a.dit&&a.go===true&&a.copier==='Copier la consigne'&&!a.petits.length&&!a.deb,JSON.stringify(a));
+  // 2. Coller la réponse (avec la clôture de code et la phrase d'intro qu'une IA ajoute) → l'atelier → un BROUILLON étiqueté.
+  const TXT='Voici le protocole demandé :\n\n```markdown\n# Sepsis de l’adulte\n\n## Remplissage\n- Cristalloïdes : 30 mL/kg en 3 à 5 min\n- Noradrénaline : 0,5 µg/kg/min\n\n## Objectifs\n- PAM ≥ 65 mmHg ; lactate < 2 mmol/L\n- Hydrocortisone 200 mg/j\n\n## Sources\nRecommandations 2025\n```';
+  await page.fill('#crtPaste',TXT);
+  const b0=await page.evaluate(()=>document.getElementById('crtPasteGo').disabled);
+  await page.click('#crtPasteGo');await page.waitForSelector('#impGo',{state:'visible',timeout:8000}).catch(()=>{});await calme(page,300);
+  await page.click('#impGo');await page.waitForFunction(()=>protocols.some(x=>x.title==='Sepsis de l’adulte'),null,{timeout:8000}).catch(()=>{});await calme(page,600);
+  const b=await page.evaluate(async()=>{const o={},p=protocols.find(x=>x.title==='Sepsis de l’adulte');if(!p)return {absent:true};
+    o.ai=p.ai;o.status=p.status;o.body=p.body.slice(0,40);o.fence=/```/.test(p.body);o.vue=state.view;
+    o.puce=dirStateHtml(p,false,false).replace(/<[^>]+>/g,'');o.lecture=/mis en forme par une IA, à relire/.test((document.querySelector('.read-meta')||{textContent:''}).textContent);o.badge=(document.getElementById('hdrBadge')||{textContent:''}).textContent;o.id=p.id;return o;});
+  t('A900 · le texte collé entre par l’atelier d’import et devient un BROUILLON marqué « mis en forme par une IA » : la clôture de code et la phrase d’introduction sont parties, le titre est celui du texte, l’étiquette se lit dans la liste et en lecture — pas dans l’en-tête, où elle était coupée au téléphone',
+    b0===false&&b.ai===true&&b.status==='draft'&&!b.fence&&/^## Remplissage/.test(b.body)&&b.puce==='○ Brouillon · avec une IA'&&b.lecture&&!/avec une IA/.test(b.badge),JSON.stringify(b));
+  // 3. L'éditeur : l'étiquette, et SANS document joint le contrôle ne se tait pas.
+  const c=await page.evaluate(async id=>{const o={};openProtocolEdit(id);await __acCalme(700);const V=main.querySelector('.val-box');o.box=!!V;if(!V)return o;const T=V.textContent.replace(/ /g,' ');
+    o.ia=/Mis en forme par une IA, à relire\. Chaque valeur se vérifie dans le document source avant de valider\./.test(T);o.sans=/6 valeurs dans ce texte, non contrôlées\. Joignez le document source \(un PDF\)/.test(T);o.bouton=!!V.querySelector('[data-valrun]');o.pdfjs=typeof _pdfjs!=='undefined'&&!!_pdfjs;
+    {const p=state.pdraft;delete p.ai;valPaint(p);o.main=V.textContent.trim();p.ai=true;valPaint(p);}   // le même texte, écrit à la main : rien à dire
+    return o;},b.id);
+  t('A900 · dans l’éditeur : « Mis en forme par une IA, à relire » ; sans document joint le contrôle le DIT (« 6 valeurs … non contrôlées. Joignez le document source ») au lieu de se taire — et pdf.js n’est pas chargé ; le même texte SANS l’étiquette (écrit à la main) n’affiche rien',
+    c.box&&c.ia&&c.sans&&!c.bouton&&!c.pdfjs&&c.main==='',JSON.stringify(c));
+  // 4. Le document source joint (un vrai PDF, écrit à la main) : le contrôle part sur un GESTE, et ne dit que l'absence.
+  await page.evaluate(async()=>{const p=state.pdraft;
+    const L=['Fluid resuscitation : 30 mL / kg of crystalloids over 5 min.','Norepinephrine 0.05 ug/kg/min ; target MAP 65 mmHg.','Hydrocortisone 200 mg/j ; 15 mg ; lactate 2 mmol/L'];
+    const st='BT /F1 12 Tf 72 700 Td '+L.map(x=>'('+x.replace(/[()\\]/g,'\\$&')+') Tj 0 -18 Td').join(' ')+' ET';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',`<< /Length ${st.length} >>\nstream\n${st}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let s='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(s.length);s+=`${i+1} 0 obj\n${x}\nendobj\n`;});const xr=s.length;
+    s+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const buf=new TextEncoder().encode(s).buffer;await attPut({id:'a900src',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});
+    p.docs=[safeAttachment({id:'a900src',name:'reco-sepsis.pdf',size:buf.byteLength,type:'application/pdf'})].filter(Boolean);renderProtocolEdit();await __acCalme(500);});
+  const d=await page.evaluate(()=>{const V=main.querySelector('.val-box'),b=V.querySelector('[data-valrun]');return {docs:state.pdraft.docs.length,bouton:b?b.textContent:'',dit:V.textContent.replace(/ /g,' '),resultat:!!V.querySelector('#valBox'),pdfjs:typeof _pdfjs!=='undefined'&&!!_pdfjs};});
+  await page.click('.val-box [data-valrun]');await page.waitForSelector('#valBox',{timeout:20000}).catch(()=>{});await calme(page,300);
+  const e=await page.evaluate(()=>{const V=main.querySelector('.val-box'),B=V.querySelector('#valBox'),T=B?B.textContent.replace(/\s+/g,' '):'';
+    return {sommaire:B?B.querySelector('summary').textContent.replace(/\s+/g,' ').trim():'',abs:[...V.querySelectorAll('.md-lint-r')].map(r=>r.querySelector('.md-lint-c').textContent+' — '+r.querySelector('.md-lint-t > span').textContent).join(' | '),
+      compte:/5 valeurs sur 6 sont écrites telles quelles dans le document\. Cela ne dit pas qu’elles sont justes : une valeur peut y figurer pour un autre médicament, une autre voie, un autre âge\./.test(T.replace(/ /g,' ')),
+      regle:/sans rien calculer ni convertir : « 1 mg » et « 1000 µg » sont deux écritures/.test(T.replace(/ /g,' ')),
+      coche:!!V.querySelector('.vi-ck')||/✓/.test(V.textContent),proche:/0[.,]05|le document écrit|corrig|suggér/i.test(V.textContent),valider:/valider le protocole|✓ Valid/.test(V.textContent)||!!V.querySelector('[data-status]'),calme:B&&B.classList.contains('calme'),voir:V.querySelectorAll('[data-valgo]').length};});
+  t('A900 · avec le document joint, RIEN ne part sans geste (un bouton « Chercher les valeurs dans le document joint ») ; le geste lit le PDF et liste les SEULES valeurs absentes, avec leur ligne',
+    d.docs===1&&/^Chercher les valeurs dans le document joint$/.test(d.bouton)&&/6 valeurs · sans rien calculer ni convertir/.test(d.dit)&&!d.resultat
+    &&e.sommaire==='△1 valeur absente du document joint'&&e.abs==='0,5 µg/kg/min — ligne 3'&&e.voir===1,JSON.stringify({d,e}));
+  t('A900 · une valeur RETROUVÉE ne reçoit ni coche ni couleur : seul un compte le dit, avec sa réserve (« cela ne dit pas qu’elles sont justes ») ; aucune valeur « proche » n’est proposée (le document écrit « 0.05 ug/kg/min » : rien n’en est dit — ni la valeur voisine, ni l’autre écriture de l’unité), aucune correction, aucune validation offerte',
+    e.compte&&e.regle&&!e.coche&&!e.proche&&!e.valider&&!e.calme,JSON.stringify(e));
+  // 5. « Voir » mène à la valeur ; corriger le texte met le contrôle à jour à la frappe, sans relire le PDF ; tout retrouvé : la boîte devient neutre, jamais verte.
+  const f=await page.evaluate(async()=>{const o={},V=main.querySelector('.val-box'),ta=document.getElementById('p-body');V.querySelector('[data-valgo="0"]').click();await __acCalme(500);
+    const act=document.activeElement,sel=(act&&act.tagName==='TEXTAREA')?act.value.slice(act.selectionStart,act.selectionEnd):'';o.voir=/0,5 µg\/kg\/min/.test(sel)||/0,5 µg\/kg\/min/.test((act&&act.value)||'')||!!document.querySelector('.mdb.open,[data-mdbopen].on,.mdl .open');
+    const n0=_valSrc.size;state.pdraft.body=state.pdraft.body.replace('0,5 µg/kg/min','15 mg');ta.value=state.pdraft.body;valPaint(state.pdraft);await __acCalme(200);
+    const B=main.querySelector('#valBox');o.neutre=B.classList.contains('calme');o.somm=B.querySelector('summary').textContent.trim();o.rangees=B.querySelectorAll('.md-lint-r').length;o.relu=_valSrc.size===n0;
+    const bg=getComputedStyle(B).backgroundColor;o.fond=bg;o.vert=/✓/.test(B.textContent);return o;});
+  t('A900 · « Voir » mène à la valeur dans le texte ; le texte corrigé, le contrôle se rejoue seul (sans relire le PDF) ; quand plus rien n’est absent la boîte devient NEUTRE (« Aucune valeur absente du document joint »), sans coche — retrouvée n’est pas juste',
+    f.voir&&f.neutre&&f.somm==='Aucune valeur absente du document joint'&&f.rangees===0&&f.relu&&!f.vert,JSON.stringify(f));
+  // 6. Validé, l'étiquette « mis en forme par une IA » s'efface (le marquage reste dans les données) ; un PDF sans texte le dit.
+  const g=await page.evaluate(async id=>{const o={},p=state.pdraft;p.status='';o.edit=!/Mis en forme par une IA/.test(valHtml(p));o.liste=dirStateHtml(Object.assign({},p,{status:'draft'}),false,false).replace(/<[^>]+>/g,'')+'/'+(protoIa(Object.assign({},p,{status:''}))?'dit':'tu');o.garde=p.ai===true;p.status='draft';
+    const buf=new TextEncoder().encode('%PDF-1.4\ntrailer<</Root 1 0 R>>').buffer;await attPut({id:'a900scan',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});
+    p.docs=[safeAttachment({id:'a900scan',name:'scan.pdf',size:buf.byteLength,type:'application/pdf'})].filter(Boolean);renderProtocolEdit();await __acCalme(400);main.querySelector('.val-box [data-valrun]').click();
+    for(let i=0;i<100&&valEtat(p).e==='busy';i++)await __acCalme(100);for(let i=0;i<50&&!valEtat(p).src;i++)await __acCalme(100);await __acCalme(200);
+    o.scan=main.querySelector('.val-box').textContent.replace(/ /g,' ');return o;},b.id);
+  t('A900 · validé, l’étiquette « mis en forme par une IA » ne s’affiche plus (le marquage reste dans les données) ; un document sans texte lisible le dit (« Les valeurs ne sont pas contrôlées »), au lieu d’afficher toutes les valeurs comme absentes',
+    g.edit&&g.liste==='○ Brouillon · avec une IA/tu'&&g.garde&&/Les valeurs ne sont pas contrôlées\. 1 document sans texte lisible \(numérisé \?\), non lu\. Le contrôle demande un PDF dont le texte se lit\./.test(g.scan)&&!/absente/.test(g.scan),JSON.stringify(g));
+  // 7. Rien n'est parti nulle part : ni la consigne, ni le texte, ni le document.
+  t('A900 · aucune requête hors de l’application pendant tout le parcours : ni IA, ni document envoyé (copier-coller seulement)',reseau.length===0,JSON.stringify(reseau.slice(0,3)));
+  // 8. Le dessin de la boîte — 390 px, puis 360 px à 130 %.
+  const mes=async z=>page.evaluate(async z=>{const lignes=el=>{const tops=new Set(),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);for(const b of rg.getClientRects())if(b.width>1)tops.add(Math.round(b.top/4));}return tops.size;};
+    const p=state.pdraft;p.docs=[safeAttachment({id:'a900src',name:'reco-sepsis.pdf',size:10,type:'application/pdf'})].filter(Boolean);p.body=p.body.replace('Noradrénaline : 15 mg','Noradrénaline : 0,5 µg/kg/min');applyZoom(z);renderProtocolEdit();await __acCalme(500);
+    const r=main.querySelector('.val-box [data-valrun]');const o={run:r?lignes(r):0};if(r)r.click();for(let i=0;i<100&&!main.querySelector('#valBox');i++)await __acCalme(100);await __acCalme(200);
+    const V=main.querySelector('.val-box'),bs=[...V.querySelectorAll('button')];o.multi=bs.filter(b=>lignes(b)>1).length;o.petits=bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).length;
+    o.sort=[...V.querySelectorAll('.md-lint-r')].filter(x=>{const X=x.getBoundingClientRect();return [...x.children].some(c=>c.getBoundingClientRect().right>X.right+.5);}).length;o.deb=document.documentElement.scrollWidth>document.documentElement.clientWidth+1;o.n=V.querySelectorAll('.md-lint-r').length;applyZoom(100);return o;},z);
+  const net=m=>m.run<=1&&!m.multi&&!m.petits&&!m.sort&&!m.deb&&m.n===1;
+  const z1=await mes(100);await page.setViewportSize({width:360,height:740});const z2=await mes(130);
+  t('A900 · la boîte du contrôle — 390 px, et 360 px à 130 % : aucun bouton sur deux lignes, aucune cible sous 32 px, rien qui sorte de sa rangée, aucun débord',net(z1)&&net(z2),JSON.stringify({z1,z2}));
+  await page.close();
+});
+
 await sec('A892 · « Lu » partagé avec la bibliothèque : l’état d’une parution voyage entre éditeurs, jamais qui l’a lue', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});

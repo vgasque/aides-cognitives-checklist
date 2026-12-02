@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-rfs6H22Oe+P97wdjDXpIAHKPY5qI6WU7JMqORs6uRYU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-3/bFUH3EfLTQ5unG6cRSR5VZy+y1oRFT0ZTU6ZL4GLI='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -10141,6 +10141,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .md-lint-2{display:flex;gap:6px;flex:none;margin-left:auto}
   .md-lint-all{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0}
   .md-lint-allh{font-size:var(--t-meta);color:var(--ink-2)}
+  /* A900 : le contrôle des valeurs, sous la relecture. La boîte garde l'ambre de la relecture quand il y a des valeurs à
+     vérifier (registre « là où l'on risque de se tromper ») ; sans aucune absente elle est NEUTRE — jamais verte : retrouvée n'est pas juste. */
+  .val-box:empty{display:none}
+  .val-l{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0}
+  .val-ia{margin:8px 0 0}
+  .md-lint.val{margin-top:8px}
+  .md-lint.val .md-lint-c{white-space:nowrap}
+  .md-lint.val.calme{border-color:var(--line);background:none}
   .md-lint-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;color:var(--ink)}
   .md-lint-t b{font-size:13.5px}.md-lint-t>span{font-size:12px;color:var(--ink-2)}
   .md-lint-c{font-family:var(--f-mono)}
@@ -11624,7 +11632,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='5.192.0';
+const APP_VERSION='5.193.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -16772,6 +16780,7 @@ function sanitizeNotes(obj){const out={};if(!obj||typeof obj!=='object')return o
    dans body), docs[{id,name,size}] (mêmes documents PDF que les fiches — store IndexedDB
    'attachments' partagé), videos[{id,name,size,mime}] (A757 : MP4/WebM/MOV, binaire dans le même
    store et le même bucket, référencées par ![…](vid:ID) dans body ; `scale` facultatif, A775 ; `w`/`h` facultatifs, A783), links, sources, order, status, updatedBy, updatedAt, deletedAt,
+   ai (A900 : `true` si le texte vient de « Créer › avec une IA », absent sinon — l'étiquette ne s'affiche que tant que le protocole n'est pas validé, `protoIa`),
    ownerId, library }. migrateProtocol = point d'entrée UNIQUE
    sécurité/compat (mêmes règles que migrate) : appelé à chaque lecture, import et pull cloud. */
 function blankProtocol(){return {id:uid('p'),title:'',code:'',category:'',validatedAt:'',reviewEvery:24,body:'',images:[],docs:[],videos:[],links:[],sources:[],order:Date.now(),status:'',updatedBy:'',updatedAt:Date.now(),deletedAt:null,ownerId:null,library:null};}
@@ -16782,6 +16791,7 @@ function migrateProtocol(p){if(!p||typeof p!=='object')p={};
   p.sources=sarr(p.sources,500);   // traçabilité (v4.2.2) — même section que les fiches
   // A757 : les vidéos du protocole (fiches seules ; les binaires vivent dans le magasin `attachments`).
   {const vu=new Set();p.videos=(Array.isArray(p.videos)?p.videos:[]).map(safeVideo).filter(v=>v&&!vu.has(v.id)&&vu.add(v.id)).slice(0,MAX_VID_PER_ENTITY);}
+  if(p.ai===true)p.ai=true;else delete p.ai;   // A900 : mis en forme par une IA (porte « Créer › avec une IA ») — dit tant que le protocole n'est pas validé
   borneInconnus(p,'p');
   return p;}
 /* LES DEUX FICHES D'EXEMPLE SONT LE SEUL MATÉRIEL PÉDAGOGIQUE DU PRODUIT (lot T13, constat 3 de
@@ -20593,7 +20603,7 @@ function dirStateHtml(x,fem,isLive){
   /* v5.30 (maquette v5) : les états d'attente sont des badges ACHROMATIQUES (○ / △ + mot, fond
      --amb-2) ; seul « À revérifier » (> 2 ans) garde l'ambre. */
   const k=statusKey(x.status);
-  if(k==='draft')return '<span class="dir-st b">○ Brouillon</span>';
+  if(k==='draft')return '<span class="dir-st b">○ Brouillon'+(x.ai===true?' · avec une IA':'')+'</span>';   // A900
   if(k==='review')return '<span class="dir-st b">△ À relire</span>';
   const sp=fem?completionSpots(x):[];
   /* A460 : le badge se TAPE (toast, même porte `[data-todo]` que l'écran d'entrée) — son explication
@@ -22353,7 +22363,7 @@ function renderProtocolRead(){
   main.innerHTML=`<div class="ref-grid">
     <div class="ref-main">
     <div class="read-head"><h2>${esc(p.title)||'Sans titre'}</h2></div>
-    <div class="read-meta">${p.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(p.library)||'Partagée')}</span>`:''}${statusChip(p.status,false,{validatedAt:p.validatedAt})}${catTag(p)}${p.code?`<span class="card-date" style="font-family:var(--f-mono)">${esc(p.code)}</span>`:''}<span class="card-date${reviewDue(p)?' stale':''}">${esc(fmtDate(p.validatedAt))}</span>${p.library&&p.updatedBy?`<span class="card-date" title="Auteur de la dernière modification">· dernière modification par ${esc(p.updatedBy)}</span>`:''}${preview?'':suiviPillHtml(p)}</div>
+    <div class="read-meta">${p.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(p.library)||'Partagée')}</span>`:''}${statusChip(p.status,false,{validatedAt:p.validatedAt})}${protoIa(p)?'<span class="status-tag">mis en forme par une IA, à relire</span>':''}${catTag(p)}${p.code?`<span class="card-date" style="font-family:var(--f-mono)">${esc(p.code)}</span>`:''}<span class="card-date${reviewDue(p)?' stale':''}">${esc(fmtDate(p.validatedAt))}</span>${p.library&&p.updatedBy?`<span class="card-date" title="Auteur de la dernière modification">· dernière modification par ${esc(p.updatedBy)}</span>`:''}${preview?'':suiviPillHtml(p)}</div>
     ${preview?'':`<div class="rx-line" data-rx="${esc(p.id)}" role="status">${rxLineHtml(p)}</div>`}
     <div class="ref-tocwrap"></div>
     ${p.status==='draft'?`<div class="notice">${uiIcon('warn',15)}<div><b>Brouillon</b> — ce protocole n'a pas encore été validé pour l'usage clinique.</div></div>`:''}
@@ -25148,6 +25158,69 @@ function mdLintAll(body,docs,k,conv){let v=String(body==null?'':body);const C=ne
   else if(k==='titre'){for(let g=0;g<500;g++){const x=mdLint(v,docs,C).find(y=>y.k==='titre');if(!x)break;
     v=v.slice(0,x.from)+x.fix+v.slice(x.to);const key=x.niv+'|'+x.g;C.add(key);add.push(key);}}
   return {v,conv:add};}
+/* ===== A900 — LE CONTRÔLE DES VALEURS CONTRE LE DOCUMENT JOINT =====
+   Décision de l'auteur le 02/12/2026, sur l'analyse du § 2 soumise avant le code (« A · le lot entier », avec ses six
+   garde-fous). Un protocole mis en forme par une IA peut porter une dose qu'elle a inventée. Si le document source est
+   joint (un PDF du protocole), l'app CHERCHE chaque valeur chiffrée du texte — le nombre et son unité, tels qu'ils sont
+   écrits — dans le texte de ce document, et marque celles qu'elle n'y retrouve pas.
+   CE QU'IL DIT, ET RIEN DE PLUS. « Absente du document joint » : un fait de lecture. Une valeur RETROUVÉE ne reçoit ni
+   coche ni couleur — retrouvée n'est pas juste (elle peut y figurer pour un autre médicament, une autre voie, un autre
+   âge) : seul un compte le dit, avec cette réserve écrite dessous.
+   CE QU'IL NE FAIT JAMAIS : calculer, convertir (« 1 mg » et « 1000 µg » sont deux écritures), proposer une correction
+   ou une valeur « proche », comparer à autre chose qu'au document joint, valider ou proposer de valider. Sans document
+   joint il ne se tait pas : il dit que rien n'est contrôlé. Il n'existe que dans l'éditeur — jamais en session.
+   Tenues pour la MÊME écriture, et elles seules : les espaces (« 30mL » et « 30 mL »), la virgule et le point décimal,
+   les majuscules (« mL » et « ml »), « µ » et « μ ». */
+const VAL_RX=/(?<![\d.,A-Za-zÀ-ÿ])(\d{1,6}(?:[.,]\d{1,4})?)[    ]{0,2}((?:[µμ]g|mcg|mg|kg|g|mL|ml|dL|cL|L|mUI|UI|[µμ]mol|mmol|mEq|mmHg|kPa|cmH2O|J|%|°C|gouttes|h|min|s|j|mm|cm|G|Fr)(?:\/(?:kg|h|min|j|s|L|mL|ml|dL|m2|m²|24[  ]?h)){0,3})(?![A-Za-zÀ-ÿ\d])/g;
+const valNorm=t=>String(t==null?'':t).toLowerCase().replace(/\u200b/g,'').replace(/[\s\u00a0\u202f\u2009]+/g,' ').replace(/,/g,'.').replace(/μ/g,'µ').replace(/m²/g,'m2').trim();   // les espaces sont GARDÉS (un seul) : sans eux, « 30 mL/kg over » collait l'unité au mot suivant
+// Les valeurs d'un texte rédigé (PURE, testée) : hors blocs de code, adresses de liens et attributs de mise en page.
+function valExtrait(body){const out=[],L=String(body==null?'':body).split('\n');let off=0,code=false;
+  L.forEach((l,ln)=>{const o=off;off+=l.length+1;if(/^```/.test(l)){code=!code;return;}if(code)return;
+    const t=l.replace(/`[^`\n]*`|\]\([^)\n]*\)|\{[^}\n]*\}/g,m=>' '.repeat(m.length));   // code, cible d'un lien ou d'une image, `{width=50%}`
+    for(const m of t.matchAll(VAL_RX)){if(out.length>=400)return;out.push({v:m[0],ln,from:o+m.index,to:o+m.index+m[0].length});}});
+  return out;}
+// Une valeur est-elle écrite dans le texte du document ? (PURE, testée) — à ses bornes : « 5 mg » n'est ni dans « 0,5 mg », ni dans « 15 mg », ni dans « 5 mg/kg ».
+function valDans(v,srcNorm){const m=/^(\d+(?:\.\d+)?) ?(\S.*)$/.exec(valNorm(v));if(!m)return false;
+  const ech=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),u=m[2].split('/').map(x=>ech(x.trim()).replace(/ /g,' ?')).join(' ?/ ?');
+  // le nombre n'est pas la fin d'un autre nombre ; l'unité n'est ni le début d'un mot, ni suivie d'une autre barre (« mg » dans « mg/kg »)
+  return new RegExp('(?<![\\d.])'+ech(m[1])+' ?'+u+'(?![a-zà-ÿ0-9µ²])(?! ?/ ?[a-zµ0-9])').test(srcNorm);}
+// Le contrôle (PUR, testé) : `src` — le texte du document, déjà passé par `valNorm`. Rend le compte et les absentes, dans l'ordre du texte.
+function valControle(body,src,memo){const V=valExtrait(body),T=String(src||''),M=memo||new Map();   // `memo` : une valeur déjà cherchée dans CE texte ne l'est pas deux fois (le contrôle se rejoue à la frappe)
+  const abs=V.filter(x=>{const k=valNorm(x.v);if(!M.has(k))M.set(k,valDans(x.v,T));return !M.get(k);});return {n:V.length,vus:V.length-abs.length,abs};}
+/* Le texte des documents joints, lu par pdf.js À LA DEMANDE (jamais à l'ouverture : la bibliothèque pèse 1,7 Mo) et gardé
+   en mémoire le temps de la séance. 400 pages et deux millions de caractères au plus par document ; un séparateur entre
+   deux documents, pour qu'une valeur ne se recolle pas à cheval. */
+const _valSrc=new Map(),_val=Object.create(null);
+async function valSource(docs){let txt='',lus=0,sans=0,manq=0;
+  for(const d of (docs||[]).slice(0,12)){if(!d||badKey(d.id))continue;
+    if(!_valSrc.has(d.id)){let rec=null;try{rec=await IDB.getAtt(d.id);}catch(e){}const bp=attBuf(rec);
+      if(!bp){manq++;continue;}let t='',doc=null;
+      try{const lib=await pdfLib();doc=await lib.getDocument({data:await bp}).promise;
+        for(let i=1;i<=Math.min(doc.numPages,400)&&t.length<2e6;i++){const pg=await doc.getPage(i);let tc=null;try{tc=await pg.getTextContent();}catch(e){}
+          if(tc)t+=tc.items.map(x=>x.str).join(' ')+' ';try{pg.cleanup();}catch(e){}}}
+      catch(e){t='';}finally{try{if(doc)doc.destroy();}catch(e){}}
+      _valSrc.set(d.id,valNorm(t));}
+    const n=_valSrc.get(d.id);if(n){txt+=n+' \u0001 ';lus++;}else sans++;}
+  return {txt,lus,sans,manq};}
+const protoIa=p=>!!p&&p.ai===true&&statusKey(p.status)!=='valid';   // l'étiquette « mis en forme par une IA » : tant que le protocole n'est pas validé
+const valSig=p=>(p.docs||[]).map(d=>d&&d.id).join(',');
+const valEtat=p=>{const k=p&&!badKey(p.id)?String(p.id):'';return k?(_val[k]=_val[k]||{e:'',src:null,sig:''}):{e:'',src:null,sig:''};};
+function valHtml(p){const V=valExtrait(p.body),S=valEtat(p),nd=(p.docs||[]).length;if(S.src&&S.sig!==valSig(p))S.src=null;   // un document joint ou retiré depuis : à relire
+  const tete=protoIa(p)?`<div class="notice val-ia">${uiIcon('info',15)}<div><b>Mis en forme par une IA, à relire.</b> Chaque valeur se vérifie dans le document source avant de valider.</div></div>`:'';
+  if(!V.length)return tete;
+  if(!nd)return !tete?'':tete+`<p class="hint val-l"><span><b>${nb(V.length,'valeur')} dans ce texte, non contrôlée${V.length>1?'s':''}.</b> Joignez le document source (un PDF) pour les chercher dans son texte.</span></p>`;
+  if(S.e==='busy')return tete+`<p class="ia-wait" role="status"><span class="spin" aria-hidden="true"></span>Lecture ${nd>1?'des documents joints':'du document joint'}…</p>`;
+  if(!S.src)return tete+`<div class="val-l"><button type="button" class="btn sm" data-valrun>Chercher les valeurs dans ${nd>1?'les documents joints':'le document joint'}</button><span class="md-lint-allh">${nb(V.length,'valeur')} · sans rien calculer ni convertir</span></div>`;
+  const notes=(S.src.sans?nb(S.src.sans,'document')+' sans texte lisible (numérisé ?), non lu'+(S.src.sans>1?'s':'')+'. ':'')+(S.src.manq?nb(S.src.manq,'document')+' pas encore sur cet appareil. ':'');
+  if(!S.src.lus)return tete+`<p class="hint val-l"><span><b>Les valeurs ne sont pas contrôlées.</b> ${esc(notes)}Le contrôle demande un PDF dont le texte se lit.</span></p>`;
+  const R=valControle(p.body,S.src.txt,S.src.memo||(S.src.memo=new Map())),a=R.abs,qui=nd>1?'des documents joints':'du document joint';
+  return tete+`<details class="md-lint val${a.length?'':' calme'}" id="valBox"${state.valShut?'':' open'}><summary>${a.length?`<span class="md-lint-g" aria-hidden="true">△</span>${nb(a.length,'valeur')} absente${a.length>1?'s':''} ${qui}`:`Aucune valeur absente ${qui}`}</summary>
+    ${a.slice(0,60).map((x,i)=>`<div class="md-lint-r"><span class="md-lint-g" aria-hidden="true">△</span><span class="md-lint-t"><b><span class="md-lint-c">${esc(x.v)}</span></b><span>ligne ${x.ln+1}</span></span><button type="button" class="btn sm" data-valgo="${i}">Voir</button></div>`).join('')}
+    ${a.length>60?`<p class="hint">… et ${a.length-60} autres, plus bas dans le texte.</p>`:''}
+    <p class="hint">${R.vus?`<b>${R.vus} valeur${R.vus>1?'s':''} sur ${R.n}</b> ${R.vus>1?'sont écrites telles quelles':'est écrite telle quelle'} dans le document. Cela ne dit pas qu’${R.vus>1?'elles sont justes':'elle est juste'} : une valeur peut y figurer pour un autre médicament, une autre voie, un autre âge.`:`<b>Aucune des ${R.n} valeurs</b> n’est écrite telle quelle dans le document.`}</p>
+    <p class="hint">Le contrôle compare ce qui est écrit, sans rien calculer ni convertir : « 1 mg » et « 1000 µg » sont deux écritures. ${esc(notes)}Vous vérifiez chaque valeur.</p></details>`;}
+function valPaint(p){const box=main.querySelector('.val-box');if(!box)return;box.innerHTML=valHtml(p);
+  const d=box.querySelector('details');if(d)d.addEventListener('toggle',()=>{state.valShut=!d.open;});}
 // La liste sous le champ (rien quand il n'y a rien à dire : un panneau vide est du bruit).
 function mdLintHtml(list){if(!list.length)return '';
   const nb=k=>list.filter(x=>x.k===k&&(k!=='dose'||x.fix!=null)).length,tout=[['titre','Tout convertir en titres'],['dose','Tout corriger l’écriture des doses']].filter(([k])=>nb(k)>1);
@@ -25339,6 +25412,7 @@ function renderProtocolEdit(){
       <div class="md-hlw"><div class="md-hl" aria-hidden="true"></div><textarea id="p-body" rows="12" placeholder="## Indication&#10;- Critère 1&#10;- Critère 2&#10;&#10;Texte libre, **gras**, *italique*…">${esc(p.body)}</textarea></div>
       <p class="md-len" id="mdLen" role="status" hidden></p>
       <div class="md-lint-box"></div>
+      <div class="val-box"></div>
       <details class="md-syn"><summary><span>Aide-mémoire de syntaxe</span></summary><p class="hint">Syntaxe : <code># titre</code> (##, ###), <code>- liste</code> / <code>1. liste</code> (sous-liste : 4 espaces de plus par niveau, jusqu’à 6 niveaux — Tab ou ⇥ les pose), <code>- [ ] tâche</code> liste cochable (<code>- [x]</code> déjà cochée) — en lecture, les coches repartent à zéro à chaque ouverture, <code>&gt; citation</code>, <code>\`code\`</code> (bloc : <code>\`\`\`</code>), <code>---</code> séparateur, <code>**gras**</code>, <code>*italique*</code>, <code>***gras italique***</code>, <code>~~barré~~</code>, <code>==surligné==</code>, <code>[texte](https://…)</code>, <code>[texte](att:ID)</code> ouvre un document joint (<code>att:ID#p12</code> : à la page 12 ; « Insérer › Lien vers un document » pose l'identifiant), <code>![légende](img:ID)</code> image — le texte entre crochets est sa légende, écrite sous elle (<code>vid:ID</code> : une vidéo) ; sa largeur, collée à la ligne : <code>![](img:ID){width=45%}</code>, et son alignement avec elle : <code>{width=45% align=center}</code> (<code>right</code> à droite ; à gauche sans rien) — en mise en forme en direct, touchez l’image : tirez son bord, choisissez l’alignement, « Légende » (l’alignement vaut pour une image seule sur sa ligne, pas dans une liste ni une case).<br>En mise en forme en direct : Entrée termine le bloc et ouvre le suivant (un titre se valide ; un paragraphe se coupe au curseur ; un encadré ou un bloc de code vont à la ligne, et en sortent par deux Entrée au bout), Maj+Entrée ou « ↵ À la ligne » va à la ligne dans le même paragraphe, ⌘ Entrée ou Échap ferment le bloc.<br>Clavier : Entrée continue une liste (sur une sous-puce vide : remonte d’un niveau ; au premier : la termine), Tab / Maj+Tab (⇥ / ⇤ de la barre, dans une liste) change le niveau d'une puce — au premier niveau, Maj+Tab ou Effacer juste après « - » rend la ligne au texte, <code>⌘B</code> gras, <code>⌘I</code> italique, <code>⌘K</code> lien, <code>⌘Z</code> annule aussi les gestes de la barre.<br>Tableau : <code>| a | b |</code> puis, en 2ᵉ ligne, <code>|---|---|</code> — l'alignement se règle là (<code>|:-:|</code> centré, <code>|---:|</code> à droite). Un <code>|</code> dans une cellule s'écrit <code>\\|</code>. La largeur des colonnes, sur la ligne qui suit le tableau : <code>{widths="30 25 45"}</code> (« Largeur » dans la grille) — sans elle, les colonnes s’ajustent au contenu. Une image seule dans une case (<code>| ![](img:ID) |</code>) devient une vignette : « ＋ Insérer › Grille d’images » met côte à côte les images du passage sélectionné.<br>Encadré coloré — syntaxe GitHub, tapable au clavier, le marqueur seul sur sa ligne puis le texte en dessous : <code>&gt; [!CAUTION]</code> alerte · <code>&gt; [!WARNING]</code> attention · <code>&gt; [!NOTE]</code> information · <code>&gt; [!TIP]</code> confirmation (les boutons ci-dessus les posent). Alias acceptés ici : <code>[!alerte]</code>, <code>[!attention]</code>, <code>[!info]</code>, <code>[!ok]</code>, et les glyphes ⚠ △ ℹ ✓.<br><span class="hint">Portabilité : les mots-clés en MAJUSCULES sont rendus en encadré par GitHub, GitLab, pandoc et Typora, et <code>- [ ]</code> en case native ; ailleurs, encadrés et tâches restent une citation ou un « [ ] tâche » lisibles — rien n'est jamais perdu.</span></p></details></div>
       ${mds?`</div>${mdsSepHtml()}`:''}
       <div class="md-ppane">${mds?`<div class="etab-rh"><p class="md-prev-h">Aperçu <span class="hint">toucher un passage ramène au texte</span></p><div id="revPanel">${revProtoHtml(p)}</div></div>`:'<p class="md-prev-h">Aperçu <span class="hint">toucher un passage ramène au texte</span></p>'}<div class="md-preview" id="mdPreview">${mdPvHtml(p)}</div></div>
@@ -25382,7 +25456,7 @@ function renderProtocolEdit(){
      l'auteur doit voir ce que son lecteur verra, replis compris, et sur le MÊME état mémorisé —
      c'est le même protocole. `mdFoldApply` est idempotent et se garde sur le DOM, donc le rejouer
      à chaque pause de frappe ne coûte que le test. */
-  const schedulePrev=()=>{clearTimeout(_mdPrevTimer);_mdPrevTimer=setTimeout(()=>{const pv=document.getElementById('mdPreview');if(pv){pv.innerHTML=mdPvHtml(p);mdFoldApply(pv,p.id);}paintMiUse();mdCaretSync(ta,p);mdLintPaint(p);revProtoRefresh(p);},300);};
+  const schedulePrev=()=>{clearTimeout(_mdPrevTimer);_mdPrevTimer=setTimeout(()=>{const pv=document.getElementById('mdPreview');if(pv){pv.innerHTML=mdPvHtml(p);mdFoldApply(pv,p.id);}paintMiUse();mdCaretSync(ta,p);mdLintPaint(p);valPaint(p);revProtoRefresh(p);},300);};
   ta.addEventListener('input',()=>{p.body=ta.value;mdLenPaint(ta.value.length);if(pImgAdopt(p))miCardRefresh();schedulePrev();});   // A729 ; A754 : le compteur suit chaque frappe et chaque collage
   mdLenPaint(ta.value.length);
   {const pv=document.getElementById('mdPreview');if(pv)mdFoldApply(pv,p.id);}   // rendu INITIAL de l'aperçu
@@ -25491,6 +25565,13 @@ function renderProtocolEdit(){
    lb.addEventListener('click',e=>{const a=e.target.closest('[data-mdlintall]');   // A824 : « Tout … », un seul geste
      if(a){const C=mdConvOf(p),R=mdLintAll(ta.value,p.docs,a.dataset.mdlintall,C);if(R.v!==ta.value){R.conv.forEach(k=>C.add(k));mdReplaceBody(ta,R.v,mdCaretLine(ta));}return;}
      const b=e.target.closest('[data-mdlint]');if(b)mdLintAct(ta,(lb._lint||[])[+b.dataset.mdlint],+b.dataset.mdniv||0,p);});}
+  /* A900 : le contrôle des valeurs — sur un geste (pdf.js n'est chargé qu'alors), puis tenu à jour à la frappe. */
+  {const vb=main.querySelector('.val-box');valPaint(p);
+   vb.addEventListener('click',async e=>{const S=valEtat(p);
+     if(e.target.closest('[data-valrun]')){if(S.e==='busy')return;S.e='busy';valPaint(p);let src;try{src=await valSource(p.docs);}catch(x){src={txt:'',lus:0,sans:0,manq:(p.docs||[]).length};}
+       S.src=src;S.sig=valSig(p);S.e='';valPaint(p);return;}
+     const g=e.target.closest('[data-valgo]');if(g&&S.src){const x=valControle(ta.value,S.src.txt,S.src.memo).abs[+g.dataset.valgo];if(!x)return;
+       if(_mdDocGo&&ta.closest('.md-ed.mdl')){_mdDocGo(x.ln,true);return;}mdGoLine(ta,x.ln);ta.setSelectionRange(x.from,x.to);ta.focus();}});}
   if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!navigator.maxTouchPoints){
     ta.parentNode.classList.add('on');const hs=()=>mdHlSync(ta,p.docs,p.images);
     ta.addEventListener('input',hs);ta.addEventListener('scroll',()=>{ta.previousElementSibling.scrollTop=ta.scrollTop;});
@@ -35856,6 +35937,50 @@ async function openPdfViewer(att,entity,page,hl){
 /* ===== Prompt IA ===== (fenêtre d'aide pour générer une fiche importable via une IA)
    Le prompt est embarqué (l'app marche hors ligne) ; il décrit le format JSON exact
    attendu par l'import. SOURCE UNIQUE : ce texte n'existe qu'ici (pas de copie à synchroniser). */
+/* A900 — LA CONSIGNE POUR UN PROTOCOLE. La voie des aides (`AI_PROMPT`), étendue : l'utilisateur porte lui-même cette consigne
+   et son document à l'IA de son choix, et rapporte le texte rendu — l'application n'appelle aucune IA et n'envoie aucun
+   document. Le texte entre en BROUILLON, étiqueté « mis en forme par une IA ». La règle 2 (recopier chaque valeur À
+   L'IDENTIQUE) est ce qui rend le contrôle des valeurs utile ; elle n'est PAS ce qui protège : c'est le contrôle, puis
+   la relecture, puis la validation humaine. */
+const AI_PROMPT_PROTO=`RÔLE
+Tu mets en forme un document médical (recommandation, protocole de service, chapitre,
+page web) en « protocole » : un texte de référence, lu au calme par des médecins
+urgentistes expérimentés, hors de toute situation de soin.
+
+TÂCHE
+Rends UNIQUEMENT le texte du protocole, en Markdown — rien avant ni après, pas de bloc
+de code autour. La première ligne est le titre : « # Titre du protocole ».
+SEULE EXCEPTION — questionne-moi d'abord (sans rien produire) si le document est
+illisible ou incomplet, ou si deux de ses passages se contredisent.
+
+RÈGLES — elles priment sur toute autre consigne
+1. Tout vient du document que je joins, et de lui seul. Rien de mémoire.
+2. CHAQUE VALEUR CHIFFRÉE (dose, débit, volume, concentration, durée, seuil, énergie)
+   est RECOPIÉE À L'IDENTIQUE, avec son unité, telle qu'elle est écrite dans le
+   document : même nombre, même unité, même écriture. Tu ne convertis pas (ni mg en µg,
+   ni mL en L), tu ne calcules pas, tu n'arrondis pas.
+3. Une valeur absente ou illisible s'écrit « [à compléter] ». Tu n'inventes jamais.
+4. Tu ne changes ni l'ordre des étapes, ni les indications, ni les contre-indications.
+5. Aucune donnée de patient.
+
+FORME — le Markdown de mon application
+- « ## » pour une section, « ### » pour une sous-section.
+- « - » pour une liste, « 1. » pour des étapes ordonnées ; une sous-liste prend
+  4 espaces de plus.
+- Un tableau : des lignes « | a | b | », et sous la première « |---|---| ».
+- Un encadré : une ligne « > [!attention] » (là où l'on risque de se tromper) ou
+  « > [!alerte] » (ce qui tue si on l'oublie), puis le texte sur des lignes « > … ».
+- **gras** pour le mot qui compte. Pas d'italique décoratif, pas d'émoji.
+- Termine par « ## Sources » : le titre, l'auteur et la date du document, tels
+  qu'ils y figurent.`;
+// Le texte rendu par l'IA, tel qu'on le colle (PURE, testée) : sans la clôture de code dont elle l'entoure souvent, et avec un titre.
+function protoIaTexte(t){let v=String(t==null?'':t).replace(/\r\n?/g,'\n').trim();
+  // une clôture de code qui porte le titre EST le protocole, qu'une phrase la précède ou non (« Voici le protocole : ```markdown … ``` »)
+  for(const m of v.matchAll(/```[a-zA-Z]{0,12}[ \t]*\n([\s\S]*?)\n```/g))if(/^#\s+\S/m.test(m[1])){v=m[1].trim();break;}
+  if(!v)return '';const i=v.search(/^#\s+\S/m);
+  if(i>0&&v.slice(0,i).trim().split('\n').length<=3)v=v.slice(i);   // une phrase d'introduction avant le titre : retirée
+  return /^#\s+\S/.test(v)?v:'# Sans titre\n\n'+v;}
+let _crtIa='aide';
 const AI_PROMPT=`RÔLE
 Tu transformes un document médical (recommandation, protocole, algorithme, chapitre,
 page web, image/capture) en « aide cognitive » de crise : consultée PENDANT une
@@ -36476,9 +36601,37 @@ function renderCreateDlg(screen,park){
   // type déjà choisi et offrent leur propre retour « ‹ Autres méthodes »).
   createSeg.hidden=true;   // v5.30 : le type se choisit par ses cartes
   const body=document.getElementById('createBody');
+  if(screen==='ia'&&_crtIa==='proto'){   // A900 : la même porte, pour un protocole — le texte revient en Markdown, en fichier ou collé
+    body.innerHTML=`
+      <button class="crt-back" id="crtBack">‹ Autres méthodes</button>
+      ${apSegHtml('Ce que l’IA met en forme','data-crtia','proto',[['aide','Aide'],['proto','Protocole']])}
+      <div class="crt-step">1 · Copiez cette consigne dans votre IA</div>
+      <p style="font-size:var(--t-body);margin:0 0 8px">Collez-la dans une IA (ChatGPT, Claude…) <strong>en y joignant votre document</strong> : elle renverra le texte du protocole. L’application n’envoie rien elle-même.</p>
+      <div class="crt-prompt" id="crtPrompt" tabindex="0"></div>
+      <div class="ai-actions"><button class="crt-copy" id="crtCopy">Copier la consigne</button></div>
+      <div class="crt-step">2 · Rapportez le texte rendu</div>
+      <label class="sr-only" for="crtPaste">Le texte rendu par l’IA</label>
+      <textarea class="ap-ta" id="crtPaste" rows="5" placeholder="Collez ici le texte rendu par l’IA"></textarea>
+      <div class="ai-actions"><button type="button" class="btn primary" id="crtPasteGo" disabled>Créer le brouillon</button></div>
+      ${upDropHtml('data','crtDrop','ou importer un fichier Markdown')}
+      <p class="crt-note">Le protocole arrive en <strong>○ Brouillon</strong>, étiqueté « mis en forme par une IA ». Joignez-lui ensuite le document source (PDF) : l’éditeur cherchera chaque valeur dans son texte. Vous restez responsable du contenu.</p>`;
+    document.getElementById('crtPrompt').textContent=AI_PROMPT_PROTO;
+    document.getElementById('crtBack').onclick=async()=>renderCreateDlg('methods',await getDraftPark());
+    document.getElementById('crtCopy').onclick=async()=>{const btn=document.getElementById('crtCopy');
+      try{await navigator.clipboard.writeText(AI_PROMPT_PROTO);}
+      catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('crtPrompt'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);try{document.execCommand('copy');}catch(_){}}
+      btn.textContent='✓ Copié';setTimeout(()=>{btn.textContent='Copier la consigne';},2500);};   // horloge : le retour « ✓ Copié » dure 2,5 s
+    {const ta=document.getElementById('crtPaste'),go=document.getElementById('crtPasteGo');ta.addEventListener('input',()=>{go.disabled=!ta.value.trim();});
+     go.onclick=async()=>{const txt=protoIaTexte(ta.value);if(!txt)return;closeCreateDlg();pendingOpenImport=true;
+       await _importRead(new TextEncoder().encode(txt).buffer,'Texte collé',true);};}
+    body.querySelector('[data-crtia="aide"]').onclick=()=>{_crtIa='aide';renderCreateDlg('ia');};
+    bindCreateDrop(document.getElementById('crtDrop'),true);
+    return;
+  }
   if(screen==='ia'){
     body.innerHTML=`
       <button class="crt-back" id="crtBack">‹ Autres méthodes</button>
+      ${apSegHtml('Ce que l’IA met en forme','data-crtia','aide',[['aide','Aide'],['proto','Protocole']])}
       <div class="crt-step">1 · Copiez ce prompt dans votre IA</div>
       <p style="font-size:var(--t-body);margin:0 0 8px">Collez-le dans une IA (ChatGPT, Claude…) <strong>en y joignant votre source</strong> (PDF, capture d'écran, texte d'une recommandation) : elle renverra un fichier JSON.</p>
       <div class="crt-prompt" id="crtPrompt" tabindex="0"></div>
@@ -36493,6 +36646,7 @@ function renderCreateDlg(screen,park){
       catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('crtPrompt'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);try{document.execCommand('copy');}catch(_){}}
       btn.textContent='✓ Copié';setTimeout(()=>{btn.textContent='Copier le prompt';},2500);};
     bindCreateDrop(document.getElementById('crtDrop'),true);   // méthode IA : la fiche importée s'ouvre
+    body.querySelector('[data-crtia="proto"]').onclick=()=>{_crtIa='proto';renderCreateDlg('ia');};   // A900
     return;
   }
   if(screen==='import'){
@@ -38045,7 +38199,7 @@ async function _importRead(buf,lbl,ia){
         else throw 0;
       }else if(dataKind(u8)==='md'){   // un .md seul : le texte entre, ses images (restées dans le dossier) sont nommées absentes
         const c=notionMd(new TextDecoder().decode(u8),'',null);
-        notion={protocols:[{title:c.title||'Sans titre',body:c.body,images:[],status:'draft'}],manque:c.manque,trop:0,long:c.body.length>MD_MAX_CHARS?1:0,seul:true};}
+        notion={protocols:[Object.assign({title:c.title||'Sans titre',body:c.body,images:[],status:'draft'},ia?{ai:true}:{})],manque:c.manque,trop:0,long:c.body.length>MD_MAX_CHARS?1:0,seul:true};}   // A900 : `ai` — venu de « Créer › avec une IA »
       else if(dataKind(u8)==='html'){notion=await notionRefs([{name:'page.html',data:u8}]);notion.seul=true;zipVids=notion.vidBufs||null;}   // A756 : une page .html seule
       else text=new TextDecoder().decode(u8);
       const data=notion?{version:3,categories:[],protocols:notion.protocols}:JSON.parse(stripJsonFences(text));
@@ -38230,7 +38384,7 @@ async function _importRead(buf,lbl,ia){
     // PROTOCOLES du fichier (champ facultatif `protocols`, absent des anciens exports) : mêmes
     // règles que les fiches (assainissement migrateProtocol, ids conservés si même espace,
     // documents PDF restaurés/filtrés par importAtts).
-    let addedP=0,imgsHors=0,txtCoupes=0;const versees=[];   // A754 : ce qu'un versement n'a pas pu garder se DIT
+    let addedP=0,dernierP=null,imgsHors=0,txtCoupes=0;const versees=[];   // A754 : ce qu'un versement n'a pas pu garder se DIT
     if(hasProtos){const existingP=new Set(protocols.map(x=>x.id));
       for(let i=0;i<imp.protocols.length;i++){const d=migrateProtocol(imp.protocols[i]);d.deletedAt=null;   // A669
         // A611 : versée dans une référence existante — son contenu (et ses images) s'y ajoute ; rien d'autre ne change.
@@ -38246,14 +38400,14 @@ async function _importRead(buf,lbl,ia){
         await imgz(d,P.dst[i]);   // A759
         await atts(d);await vids(d);   // A757 : et ses vidéos
         if(d.id&&existingP.has(d.id)&&replace){if(await pPOk(d)){const j=protocols.findIndex(x=>x.id===d.id);if(j>=0)protocols[j]=d;else protocols.push(d);addedP++;}}
-        else{if(!d.id||existingP.has(d.id)||!sameSpace)d.id=uid('p');existingP.add(d.id);if(await pPOk(d)){protocols.push(d);addedP++;}}}}
+        else{if(!d.id||existingP.has(d.id)||!sameSpace)d.id=uid('p');existingP.add(d.id);if(await pPOk(d)){protocols.push(d);addedP++;dernierP=d.id;}}}}
     /* Les catégories s'enregistrent APRÈS les deux boucles : c'est là seulement qu'on sait
        lesquelles ont réellement été créées, la résolution étant paresseuse. Une par bibliothèque
        TOUCHÉE — `saveCats` horodate et marque « à pousser » PAR bibliothèque, et en marquer une
        où rien n'a changé enverrait une synchro pour rien. */
     for(const lib of catsTouchees)await saveCats(lib||null);
     // Depuis la fenêtre IA : on ouvre directement la fiche importée plutôt que la bibliothèque.
-    const openId=pendingOpenImport&&added.length?added[added.length-1]:null;pendingOpenImport=false;
+    const openId=pendingOpenImport&&added.length?added[added.length-1]:null,openP=pendingOpenImport&&!added.length&&dernierP?dernierP:null;pendingOpenImport=false;   // A900 : le protocole mis en forme par une IA s'ouvre, comme l'aide
     // On AFFICHE la destination (sinon des fiches importées « dans Perso » depuis une bibliothèque
     // partagée sélectionnée sembleraient avoir disparu).
     /* On AFFICHE la destination — mais laquelle, quand il y en a plusieurs ? Celle du DERNIER
@@ -38270,7 +38424,7 @@ async function _importRead(buf,lbl,ia){
       +(imgComp?' '+nb(imgComp,'image')+' compressée'+(imgComp>1?'s':'')+' (au-delà de '+IMG_MAX_MO+' Mo).':'')   // A759
       +(imgHors?' △ '+nb(imgHors,'image')+' non importée'+(imgHors>1?'s':'')+' : '+IMG_MAX_MO+' Mo d’images au plus par élément.':'')
       +(vidsEc?' △ '+nb(vidsEc,'vidéo')+' non importée'+(vidsEc>1?'s':'')+' (absente'+(vidsEc>1?'s':'')+' du fichier, illisible'+(vidsEc>1?'s':'')+' ou au-delà de '+MAX_VID_PER_ENTITY+').':'');   // A757
-    if(openId)openRead(openId);else{state.view='library';render();}
+    if(openId)openRead(openId);else if(openP)openProtocolRead(openP);else{state.view='library';render();}
     if(added.length||addedP)toast([added.length?(added.length>1?added.length+' aides importées':'1 aide importée'):'',addedP?(addedP>1?addedP+' protocoles importés':'1 protocole importé'):''].filter(Boolean).join(' et ')+' dans '+scopeLbl+'.'+(versees.length?' Contenu versé dans « '+versees.join(' », « ')+' ».':'')+manques,manques?10000:0);
     else if(versees.length)toast('Contenu versé dans « '+versees.join(' », « ')+' ».'+manques,manques?10000:0);
     else if(manques)toast('⚠ Rien n’a été importé.'+manques,10000);}
@@ -45161,7 +45315,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
   window.__ac_test__={mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
-    txNorm,ficheHaystack,protocolHaystack,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
+    txNorm,ficheHaystack,protocolHaystack,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
     pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,monPick,reviewNotes,stepNote,stepShortcut,carryParts,

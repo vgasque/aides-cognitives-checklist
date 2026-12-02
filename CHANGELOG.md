@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [5.193.0] — 2026-12-02
+Créer un protocole avec une IA, et chercher ses valeurs dans le document joint (A900). Rien à faire sur le serveur.
+- Créer › avec une IA : « Aide » ou « Protocole ». Pour un protocole : copier la consigne, la donner à une IA avec
+  son document, coller le texte rendu. L'application n'envoie rien elle-même.
+- Le texte devient un brouillon, étiqueté « mis en forme par une IA, à relire » jusqu'à sa validation.
+- Éditeur de protocole : « Chercher les valeurs dans le document joint ». Chaque nombre avec son unité est cherché
+  dans le texte des PDF joints, tel qu'il est écrit.
+- Seules les valeurs absentes du document sont listées, avec leur ligne. Une valeur retrouvée n'est pas marquée :
+  retrouvée ne veut pas dire juste.
+- Aucun calcul, aucune conversion : « 1 mg » et « 1000 µg » sont deux écritures. Aucune valeur n'est proposée ni
+  corrigée.
+- Le contrôle vaut pour tout protocole qui a un PDF joint. Il n'existe que dans l'éditeur, jamais en session.
+- Limite : un PDF numérisé, sans texte, ne peut pas être lu ; l'écran le dit.
+
 ## [5.192.0] — 2026-12-01
 « L'IA peut lire cette bibliothèque » (A899). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à
 redéployer.**
@@ -237,17 +251,3 @@ Fusion de la branche principale, et renumérotation. Aucun changement de fonctio
 Fenêtre « Demander à une IA » : deux défauts de mise en page, vus sur capture à 360 px et 130 % de taille de texte.
 - Le guillemet ouvrant ne reste plus seul en fin de ligne devant le nom de l'élément (A621).
 - La roue d'attente reste ronde quand le message passe sur deux lignes.
-
-## [5.178.1] — 2026-11-30
-L'IA branchée, après une relecture de sécurité indépendante (A874). Aucun défaut grave ; un défaut de transparence
-corrigé. **Serveur à rejouer et fonction `ia` à redéployer** (un serveur resté en 5.178.0 refuserait les demandes).
-- Rien ne part chez un fournisseur que l'écran ne nomme pas : si un autre de vos appareils a changé d'IA, la demande
-  est refusée avant tout envoi, la fenêtre se redessine avec le bon nom, et vous choisissez de réessayer.
-- La fenêtre d'envoi dit tout ce qui part : la consigne, le texte, et selon l'usage la question et la réponse, le
-  titre et le numéro de la parution, ou le lieu du cas.
-- « Annuler » coupe aussi l'appel chez le fournisseur. Vérifier une clé est compté (30 par jour).
-- La clé est masquée sans champ « mot de passe » : le navigateur ne propose plus de l'enregistrer.
-- Un serveur qui ne répond pas n'est plus dit « pas installé ». Le compte du jour suit aussi les envois refusés.
-- Le résumé d'une parution garde ses exposants (« 10^9/L », plus « 109/L »).
-- Laissé ouvert, à régler avec une vraie clé : la longueur de réponse demandée à Mistral, Gemini et ChatGPT, et le
-  filtre de leurs listes de modèles.

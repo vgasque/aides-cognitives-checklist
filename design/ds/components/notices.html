@@ -9740,6 +9740,14 @@
   .md-lint-2{display:flex;gap:6px;flex:none;margin-left:auto}
   .md-lint-all{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0}
   .md-lint-allh{font-size:var(--t-meta);color:var(--ink-2)}
+  /* A900 : le contrôle des valeurs, sous la relecture. La boîte garde l'ambre de la relecture quand il y a des valeurs à
+     vérifier (registre « là où l'on risque de se tromper ») ; sans aucune absente elle est NEUTRE — jamais verte : retrouvée n'est pas juste. */
+  .val-box:empty{display:none}
+  .val-l{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0}
+  .val-ia{margin:8px 0 0}
+  .md-lint.val{margin-top:8px}
+  .md-lint.val .md-lint-c{white-space:nowrap}
+  .md-lint.val.calme{border-color:var(--line);background:none}
   .md-lint-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;color:var(--ink)}
   .md-lint-t b{font-size:13.5px}.md-lint-t>span{font-size:12px;color:var(--ink-2)}
   .md-lint-c{font-family:var(--f-mono)}

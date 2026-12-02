@@ -642,10 +642,11 @@ sur le texte d'aujourd'hui. Seul le lieu d'exécution change (le serveur, sans a
 construit ni la recherche ni la demande, et n'interprète pas la réponse : il exécute ce que l'app a préparé. La
 qualification ne bouge pas ; le registre, lui, change (§ 3.10).
 
-#### Le cas de la création d'un protocole avec une IA, et du contrôle des valeurs — SOUMIS À L'AUTEUR, NON TRANCHÉ (01/12/2026)
+#### Le cas de la création d'un protocole avec une IA, et du contrôle des valeurs (v5.193.0) — tranché par l'auteur le 02/12/2026 : option A
 
-> Ce paragraphe est une ANALYSE PRÉALABLE, écrite avant tout code comme la grille l'exige. Rien de ce qu'il décrit
-> n'existe dans l'application. Il attend la décision de l'auteur, qui porte la qualification.
+> L'analyse ci-dessous a été écrite AVANT tout code, comme la grille l'exige, et soumise à l'auteur le 01/12/2026.
+> Il a choisi l'option A le 02/12/2026 : le lot entier, avec les six garde-fous. Elle est gardée telle qu'elle lui a
+> été soumise ; ce qui a été construit, et ce qui s'en écarte, est dit à la fin (décision A900).
 
 **Ce que ferait le lot** (maquettes « Réglages d'IA en entonnoir », lot 4, validées sur leur dessin).
 1. *Créer › avec une IA* proposerait « Protocole » à côté de « Aide ». L'application rédige une demande que
@@ -696,6 +697,19 @@ ce contrôle pendant un soin.
 - (B) Faire la création seule, sans contrôle des valeurs : même nature que pour les aides aujourd'hui ; aucune
   affirmation de l'application sur une dose, mais une dose inventée passe sans signal.
 - (C) Ne pas faire le lot.
+
+**Ce qui a été construit (v5.193.0, A900).** Les six garde-fous, par le code. Trois précisions par rapport à
+l'analyse : (1) le contrôle n'existe que dans l'éditeur de protocole — pas dans l'atelier d'import, où le document
+source n'est pas encore joint ; (2) il est offert à tout protocole qui a un PDF joint, qu'une IA l'ait mis en forme
+ou non — c'est la même recherche à l'identique, et elle ne dit rien de plus ; (3) la maquette validée cochait les
+valeurs retrouvées et écrivait, sous une valeur absente, la valeur voisine lue dans le document : les deux ont été
+retirés, parce qu'ils franchissaient les lignes ci-dessus (marquer une valeur « correcte » ; rapprocher deux
+nombres, qui est déjà une déduction). Sont tenus pour identiques les espaces, la virgule et le point décimal, la
+casse et les deux caractères « µ » — rien d'autre : « µg », « ug » et « mcg » restent trois écritures.
+
+**Ce qui rouvrirait la qualification.** Tout ce qui ferait dire au contrôle plus que « cette suite de caractères
+n'est pas dans le document joint » : une tolérance d'unité, un intervalle, une valeur proposée, une pastille
+« contrôlé » sur le protocole, le contrôle montré en lecture ou pendant un soin.
 
 #### Le cas de l'IA branchée (v5.178.0)
 
@@ -1040,6 +1054,12 @@ parution (« Garder en note », « À confronter ») : elle devient une note du 
 IA », ce que l'IA a déclaré avoir lu, et ne contient que ce qui a passé le contrôle (extraits du texte de l'utilisateur,
 phrases de l'IA sans aucun chiffre). Cette note suit le régime des notes de suivi (§ 3) : privée, ou partagée avec la
 bibliothèque de l'élément.
+
+**Depuis la v5.193**, « Créer › avec une IA » propose aussi un protocole : l'utilisateur copie une consigne, la
+donne avec son document au service de son choix, et colle le texte rendu. Là encore l'application n'émet aucune
+requête : ni la consigne, ni le document, ni le texte ne partent par elle. Le contrôle des valeurs lit le PDF joint
+**sur l'appareil** (pdf.js) et ne transmet rien. Le protocole ainsi créé porte un indicateur (`ai`, vrai ou absent)
+qui le suit là où il va déjà — synchronisation du compte, export — et rien d'autre de nouveau.
 
 ### 3.7 IA branchée (v5.178) — ce qui sort de l'appareil
 

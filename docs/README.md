@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A899** à la v5.192.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A900** à la v5.193.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -521,6 +521,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A897 | `lot-v5-190.md` | La veille app fermée : `ia.bg` (0 à 3, part du niveau), section « App fermée » des réglages détaillés ; l'app dépose une demande préparée (`vjobPlan` : ses requêtes, et pour lire sa demande à l'IA), le serveur l'exécute (`veille.ts`, `veille_jobs`), l'app contrôle le résultat à l'ouverture (`vjobMerge`) ; lectures comptées comme lectures d'office (`ia_take_srv`) ; arrêt après 60 jours sans appareil ; rien sans la tâche installée (`veille-cron.sql`, `vjobDispo`) ; formes écartées |
 | A898 | `lot-v5-191.md` | L'IA de l'établissement (C′) : `ai_org_key` (une clé, liée à « etab »), `ia_rules` (niveau le plus haut, demandes par jour, clé personnelle, fournisseurs admis, consigne par usage), `ia_sert` (ce qui sert : la clé du compte si permise, sinon celle de l'établissement) ; limites tenues par `ia_take_core` pour toute clé ; consigne ajoutée par le serveur ; consommation en totaux (`ia_etab_usage`) ; membre : « Fournie par votre établissement », niveau réservé grisé (`iaNivOuvert`, `iaEtabBorne`) ; Administration › Règles ; fenêtre de l'IA après Administration ; déroulant flottant et défilement sans déplacement ; formes écartées |
 | A899 | `lot-v5-192.md` | « L'IA peut lire cette bibliothèque » (`libraries.ai_ok`, `#libIaSw` dans « Modifier la bibliothèque ») : fermée, l'app ne construit plus de demande pour ses éléments (`entIaOk`, garde dans `iaAsk`, `iaAutoListe`, `vjobPlan`, `apprCasEls`), le serveur le redit (`ia_take(…, p_lib)`) et le tient seul pour la veille app fermée ; une règle tenue pour tous, pas une barrière ; formes écartées |
+| A900 | `lot-v5-193.md` | Créer › avec une IA › « Protocole » (`AI_PROMPT_PROTO`, `protoIaTexte`, copier-coller, brouillon `ai:true` étiqueté jusqu'à sa validation : `protoIa`) ; le contrôle des valeurs dans l'éditeur (`valExtrait`, `valDans`, `valControle`, `valSource`, `valHtml`) : sur un geste, contre les PDF joints, seule l'absence est dite — ni coche, ni conversion, ni valeur voisine ; deux écarts voulus avec la maquette ; § 2 tranché par l'auteur (A) avant le code |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |
