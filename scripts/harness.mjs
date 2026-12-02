@@ -299,17 +299,35 @@ export async function amorce(page) {
   if (parExemples) {
     await page.waitForFunction(() => typeof fiches !== 'undefined' && fiches.length >= 2
       && !!document.querySelector('.card-open'));
+    await repertoire(page);
     return;
   }
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll('button')].some(x => x.id==='seedAdd')
-    || document.querySelector('.card-open'));
+  /* A908 : l'accueil n'a plus de bandeau « Besoin d'exemples ? » (#seedAdd). Le vrai point d'entrée qui reste, hors
+     premier lancement, est Moi › « Revoir l'accueil » : on rouvre la bienvenue et on prend sa porte des exemples. */
   await page.evaluate(() => {
-    const s = [...document.querySelectorAll('button')].find(x => x.id==='seedAdd');
-    if (s) s.click();
+    if (document.querySelector('.card-open')) return;
+    if (typeof openWelcome === 'function') openWelcome();
+    const s = document.getElementById('welcomeSeed');
+    if (s && !s.hidden) s.click();
   });
   await page.waitForFunction(() => typeof fiches !== 'undefined' && fiches.length > 0
     && !!document.querySelector('.card-open'));
+  await repertoire(page);
+}
+
+/* A911 — L'ACCUEIL EST LE LANCEUR DÈS LE PREMIER ÉLÉMENT (`LANCEUR_SEUIL` = 0). Les témoins écrits contre
+   l'accueil-RÉPERTOIRE (rangées, rangement, feuille « Affichage », sélection, collections) le mesuraient sur les deux
+   exemples, sous l'ancien seuil de 20. Ils gardent leur objet : le répertoire existe toujours, il se montre dès que le
+   seuil est relevé — ce que A606 faisait déjà pour les grands jeux (`LANCEUR_SEUIL=1e9`). L'amorçage le relève donc ;
+   le lanceur PAR DÉFAUT a son témoin propre, hors `amorce()` (audit-doctrine, section T13), et les sections qui
+   mesurent le lanceur le posent elles-mêmes à 0. */
+async function repertoire(page) {
+  /* … et ils partent d'un accueil SANS épingle : depuis A911 les exemples arrivent à l'Accès direct, et un témoin qui
+     épingle pour mesurer (étoiles, tuiles, comptes de rangées) les désépinglerait. L'état réel du premier jour —
+     lanceur, deux exemples épinglés — a son témoin propre, hors `amorce()`. */
+  await page.evaluate(() => { LANCEUR_SEUIL = 1e9; pins = []; try { localStorage.setItem(spaceKey('ac-pins'), '[]'); } catch (e) {}
+    if (state.view === 'library' || state.view === 'home') render(); });
+  await page.waitForFunction(() => !!document.querySelector('.card-open'));
 }
 
 /* Ouvrir une fiche par son bouton-titre `.card-open` — le sélecteur que la doctrine protège

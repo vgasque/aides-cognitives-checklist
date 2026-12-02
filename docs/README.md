@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A907** à la v6.2.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A912** à la v6.3.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -529,6 +529,11 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A905 | `lot-v6-1.md` | « Votre texte » : le texte de l'exercice dessiné comme en lecture (`mdRender`, médias retirés, liens inertes ; une aide par ses blocs, `apprMdDeTexte`), chaque ligne citée marquée au bout (« manque », « △ diffère », « ≈ en partie » ; jamais de vert), replié en forme B (rubriques sans marque repliées avec leur compte, voisines derrière « + n autres lignes ») ; la relecture réduite à un compte, la liste « Manque » ne garde que le non retrouvé — amende A868 |
 | A906 | `lot-v6-2.md` | Par défaut, un cas porte sur TOUT le protocole, même titré en `#` (l'auteur en met dans ses protocoles d'un seul sujet) ; « Choisir un chapitre » fait passer ce protocole en « un chapitre à la fois », retenu (`appr.ch[id].t='c'`), « Tout le protocole » l'y ramène — amende A904 |
 | A907 | `lot-v6-2.md` | Sous la correction : « Voir sur la Page » (une aide) ouvre la feuille de la Page au-dessus de la séance, pinçable (A554), l'aide prêtée puis rendue (`_pmPret`) ; « Ouvrir l'aide » / « Ouvrir le protocole » une fois le texte montré, la séance gardée et retrouvée dans « Apprendre » — amende A905 |
+| A908 | `lot-v6-3.md` | La bienvenue à trois portes : exemples, « Me connecter » (sous-titré « facultatif »), puis en liens « Partir de zéro » · « Rejoindre une session » ; plus aucun bandeau sur l'accueil (notice d'auteur, « Besoin d'exemples ? », « exemples ajoutés ») — `noticeHidden`, `seedsHidden`, `sysBannerOn` et le crochet `notices` purgés |
+| A909 | `lot-v6-3.md` | Menu ⋯ : plus de « Complication » avant la session (`cxOpenFromMenu` purgée) ; la gestion repliée sous « L'aide › » avant la session aussi (amende A337) ; « Répéter en exercice » seulement hors session réelle (elle porte la date du dernier exercice) ; Moniteur · Se repérer · Schéma et Thème restent |
+| A910 | `lot-v6-3.md` | « Tout voir » : Page · Schéma au sélecteur segmenté `.seg` ; ni contexte local ni liste des repères sous la vue d'ensemble (la bande des doses du pied de la feuille reste, pour le papier) ; `--hover-dk-hi` purgé |
+| A911 | `lot-v6-3.md` | Un seul accueil : le lanceur dès le premier élément (`LANCEUR_SEUIL` = 0, amende A606 § 2) ; « Découvrir avec 2 exemples » les épingle à l'Accès direct ; un Accès direct vide se dit en note grise (`.lan-vide`) |
+| A912 | `lot-v6-3.md` | L'éditeur d'aide dans l'ordre de l'écran de lecture (rétablit la règle v4.4.1) et un sommaire collant (`edSecsHtml`, `.ed-secs`) : une pastille par section présente, saut sous la rangée (`edSecsOff`), suivi au défilement (`edSecsSpy`), clavier ouvert la rangée redevient du flux (C11) |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |

@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-j2BZAbrk8zBUU9lEsJyids9m0rCzNdDyueKQq0SLsBg='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-+U/B615fiBjaFTYnCF+UqRzIkgbMVeaiLnp+lVsLxl8='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -629,10 +629,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   --critical-line:#3a1f1c;--verify-line:#3a2f12;--done-line:#1e3a28;--on-primary:#0d0f13;
   --scrim-soft:rgba(0,0,0,.5);--scrim:rgba(0,0,0,.62);--scrim-full:rgba(0,0,0,.94);
   --gd-veil:rgba(13,15,19,.42);
-  --hover-dk:#1c1d21;--hover-dk-hi:#26282e;--flow-hl-dk:#4e8fd9;
+  --hover-dk:#1c1d21;--flow-hl-dk:#4e8fd9;
   }
-  /* --hover-dk(-hi) : survols du thème sombre (générique / sur surface élevée, ex-hex en dur des
-     règles de survol) ; --flow-hl-dk : trait de contre-inversion du SVG sombre (la couleur est
+  /* --hover-dk : survol du thème sombre (ex-hex en dur des règles de survol ; --hover-dk-hi, sur surface élevée, est
+     parti avec l'onglet souligné de « Tout voir », son seul lecteur — A910) ; --flow-hl-dk : trait de contre-inversion du SVG sombre (la couleur est
      choisie pour rendre juste APRÈS le filtre invert+hue-rotate). v4.31.0 : plus AUCUN hex hors
      déclaration de token — garde-fou scripts/check-colors.mjs (npm run check). */
   html[data-theme="dark"]{color-scheme:dark;}
@@ -2408,7 +2408,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      d'invitation à recharger depuis un écran de soin). Pleine largeur HORS de `main`, donc sous le
      rail A→Z : z 16 — au-dessus du rail (15), toujours SOUS l'en-tête (20) ; sans `position` un
      z-index est inerte, les deux vont ensemble. ⚠ EXEMPTÉ D'A11 (audit 9d) : A11 vise la surface
-     de CRISE — et la notice d'auteur ATTEND son acquittement (`sysBannerOn()`). Détail : doctrine-css.md C35. */
+     de CRISE. (La notice d'auteur qui attendait son acquittement a quitté l'accueil, A908.) Détail : doctrine-css.md C35. */
   /* v5.30 (A353) : une BULLE posée sur l'ambiance — l'en-tête blanc auquel la bande s'attachait n'existe plus. */
   .sys-banner{position:relative;z-index:16;display:flex;align-items:center;gap:8px;margin:4px 12px 12px;padding:8px 14px;background:var(--primary-soft);border:1px solid var(--primary-200);border-radius:var(--r-4);color:var(--ink);font-size:12px;line-height:1.35}
   .sys-banner[hidden]{display:none}
@@ -2596,6 +2596,22 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      des rangées suffisent, et une section de plus retardait la liste (seuil via html.zw1200,
      jamais une media query — règle 10). */
   .qa-sec{margin:0 0 24px}   /* A517 : le même pas qu'entre deux groupes (gap de .dir-book) */
+  /* A912 : le sommaire collant de l'éditeur d'aide — sous l'en-tête, sur l'ambiance, une ligne qui défile de côté.
+     Pastilles de 32 px (règle 9, hors crise) ; clavier ouvert, il redevient du flux comme tout le chrome (C11). */
+  .ed-secs{position:sticky;top:var(--stick-top,60px);z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
+    margin:0 0 12px;padding:8px 0;background:var(--amb);border-bottom:1px solid var(--line)}
+  .ed-secs::-webkit-scrollbar{display:none}
+  .ed-secs [data-edsecs]{flex:none;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--work);
+    font-family:inherit;font-size:var(--t-body);font-weight:700;color:var(--ink);white-space:nowrap;cursor:pointer;touch-action:manipulation}
+  .ed-secs [data-edsecs].on{background:var(--act);border-color:var(--act);color:var(--on-primary)}
+  .ed-secs [data-edsecs]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  html.kbd .ed-secs{position:static}
+  /* Un champ qui prend le focus ne doit pas se loger SOUS la rangée : la marge de défilement la compte — seulement quand
+     elle est AFFICHÉE : un bloc ouvert sur sa page (`ed-focus`, A521) masque tout le reste, la rangée comprise. */
+  html:not(.kbd):has(body.view-edit:not(.ed-focus) .ed-secs){scroll-padding-top:calc(var(--stick-top,64px) + 56px)}
+  /* A911 : l'Accès direct vide, en note grise sur le lanceur (registre MÉMO, A804) — l'étoile est celle des rangées. */
+  .lan-vide{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:var(--t-body);line-height:1.4;color:var(--ink-2)}
+  .lan-vi{flex:none;display:inline-flex;color:var(--ink-2)}
   /* ══ COLLECTIONS (A475) ══ La rangée du téléphone reprend les puces de catégorie ; l'en-tête d'une
      collection ouverte dit « à vous seul » avant son nom ; le signet (`bookmark`) les distingue du livre. */
   .coll-rail .dir-h{margin-top:12px}
@@ -4403,16 +4419,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      texte de l'étape. A383 : dans un bloc, la réponse passe SOUS l'étape (plus de flèche). */
   .li .li-exp{flex:0 1 34%;min-width:0;font-size:12px;color:var(--ink-soft)}
   .li .li-exp:focus{color:var(--ink)}
-  .all-tabs{display:flex;gap:4px;margin:0 0 10px;border-bottom:1px solid var(--line)}
-  .at-b{appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;
-    padding:0 12px;min-height:44px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink-soft);
-    cursor:pointer;touch-action:manipulation;border-radius:8px 8px 0 0}
-  .at-b.on{color:var(--act);border-bottom-color:var(--act);font-weight:600}
-  .at-b:focus-visible{outline:2px solid var(--act);outline-offset:2px}
-  /* `--hover` n'existait pas (cf. .rt-lnk) ; surface ÉLEVÉE → `-hi` la nuit, `--hover-dk` nu
-     (#1c1d21) serait indiscernable de la matière de travail (#1e232b). */
-  @media (pointer:fine){.at-b:not(.on):hover{background:var(--amb-2)}
-    html[data-theme="dark"] .at-b:not(.on):hover{background:var(--hover-dk-hi)}}
+  /* A910 : Page · Schéma au SÉLECTEUR SEGMENTÉ de l'app (`.seg` : piste --amb-2, pastille --work) — l'onglet
+     souligné qu'il remplace était la seule manette de l'app dessinée ainsi. Largeur bornée : deux mots, pas une barre. */
+  .all-tabs{margin:0 0 10px;max-width:300px}
+  .at-b{touch-action:manipulation}
   .all-svg{margin:0 0 10px}
   .care-flat{margin:0 0 6px}
   .cf-stage{padding:0 0 20px}
@@ -8752,6 +8762,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .wl-btn{min-height:56px;border-radius:var(--r-4);font-size:var(--t-step);font-weight:800;box-shadow:var(--shadow-cur)}
   .wl-sec{min-height:56px;background:var(--work);border:1px solid var(--work-line);color:var(--ink);font-weight:700;box-shadow:var(--shadow-up)}
   .wl-links{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;color:var(--ink-2);font-size:var(--t-item)}
+  /* A908 : la porte « Me connecter » porte sa précision sur une seconde ligne, sans changer la hauteur de 56 px. */
+  .wl-sec#welcomeLogin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2}
+  .wl-sub{font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   .wl-lnk{min-height:44px;padding:0 10px;border:0;background:none;font-family:inherit;font-size:var(--t-item);font-weight:700;color:var(--act);cursor:pointer}
   .wl-lnk:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   /* A460 : rouvert depuis Moi, l'accueil efface les portes devenues sans objet (et le point qui les sépare). */
@@ -11537,8 +11550,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   <p class="wl-p wl-p2"><strong>Vous rédigez, vous validez.</strong> L'app ne contient aucun protocole imposé : vous restez responsable du contenu clinique. <strong>Sans compte, rien ne quitte cet appareil.</strong></p>
   <div class="wl-act">
     <button class="btn primary wl-btn" id="welcomeSeed">Découvrir avec 2 exemples</button>
-    <button class="btn wl-btn wl-sec" id="welcomeGo">Créer une aide…</button>
-    <div class="wl-links"><button type="button" class="wl-lnk" id="welcomeLogin">Me connecter</button><span aria-hidden="true">·</span><button type="button" class="wl-lnk" id="welcomeJoin">Rejoindre une session</button></div>
+    <!-- A908 : « Me connecter » devient la deuxième porte, et dit qu'elle est facultative — sans ce mot, un bouton plein
+         laisserait croire qu'un compte est exigé, contre « Sans compte, rien ne quitte cet appareil » juste au-dessus. -->
+    <button class="btn wl-btn wl-sec" id="welcomeLogin">Me connecter<span class="wl-sub">facultatif · retrouver mes aides et mon équipe</span></button>
+    <div class="wl-links"><button type="button" class="wl-lnk" id="welcomeGo">Partir de zéro</button><span aria-hidden="true">·</span><button type="button" class="wl-lnk" id="welcomeJoin">Rejoindre une session</button></div>
   </div>
 </div></div>
 <!-- Aperçu de compte-rendu de session : visualisation DANS l'app, puis sortie PDF ou fichier .html.
@@ -11644,7 +11659,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.2.0';
+const APP_VERSION='6.3.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -13321,23 +13336,9 @@ function paintJalons(){
     if(on.length>avant){const tx=on[on.length-1].querySelector('.jl-tx');
       announce('Jalon atteint — '+((tx&&tx.textContent)||'').trim());}
   }catch(e){}}
-/* ⚠ LA FENÊTRE `#cxModal` EST PURGÉE (règle 14) : l'index vit dans la carte. Le menu ⋯ y mène en
-   OUVRANT le dépliant et en amenant la carte courante à l'écran — c'est une navigation DEMANDÉE
-   par un tap, pas un défilement autonome (la règle 11 vise ce qui arrive sans qu'on l'ait
-   demandé ; `jumpToBlock` et les renvois du plan défilent déjà pour la même raison). */
-function cxOpenFromMenu(f){
-  const list=cxAll(f);if(!list.length)return;
-  /* ⚠ EN « TOUTE LA FICHE », L'INDEX N'EXISTE PAS — les complications y vivent dans la section
-     « ⚡ À tout moment » du tableau, et l'on y entre en tapant une cellule. Le menu ⋯ n'avait donc
-     AUCUN effet dans cette vue (`renderOvOnly` n'y rend rien) : il amène désormais à la section,
-     ce qui est la seule chose qu'il puisse faire d'utile là. C'est une navigation demandée par un
-     tap, pas un défilement autonome. */
-  if(state.readMode==='static'){
-    const el=list.map(c=>main.querySelector('.sv-wrap [data-svgo="'+CSS.escape(c.target)+'"]')).find(Boolean);
-    if(el){ovScrollEl(el);el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),900);}
-    return;}
-  state.cxOpen=true;renderOvOnly();
-  const cur=main.querySelector('.ov-block.cur');if(cur)ovScrollEl(cur);}
+/* A909 : `cxOpenFromMenu` est PURGÉE (règle 14) — la rangée « Complication » du menu d'avant la session était son
+   seul appelant. En session, la touche ⚡ du quai (`#cxKey`) entre dans la complication ; en « Tout voir », on y
+   entre en tapant sa cellule « ⚡ À tout moment ». (`#cxModal` l'était déjà : l'index vit dans la carte.) */
 /* MODE EXERCICE (v4.27.0 — pilier EMIC « se familiariser », gap n°2 de l'audit doctrinal).
    Un drapeau de SESSION, rien de plus : les sessions sont locales (jamais dans l'export v3,
    jamais synchronisées). L'écran reste STRICTEMENT identique au réel (fidélité = condition du
@@ -16131,14 +16132,9 @@ function catMgrScopes(){const scp=activeCatScope();
   return (scp===CAT_ALL?[null].concat(sortedLibraries().map(l=>l.id)):[scp]).filter(canEditScope);}
 // Rien à gérer -> la commande n'existe pas (règle 14), à ses trois portes comme au pouce.
 const catMgrOn=()=>catMgrScopes().length>0;
-function noticeHidden(){try{return localStorage.getItem('ac-notice-hidden')==='1';}catch(e){return false;}}
-/* UN SEUL CRÉNEAU DE MESSAGE SYSTÈME À LA FOIS (audit v5.0.10, direction A) : mesuré à 390×844,
-   le bandeau système ET la notice auteur s'empilaient au premier lancement — premier contenu
-   clinique à 39 % de l'écran, et les deux textes disaient la même chose (la responsabilité
-   éditoriale). Tant que #sysBanner est visible, la notice attend son tour ; l'acquittement du
-   bandeau re-rend l'accueil pour la laisser paraître. */
-function sysBannerOn(){const b=document.getElementById('sysBanner');return !!(b&&!b.hidden);}
-function seedsHidden(){try{return localStorage.getItem(spaceKey('ac-seeds-hidden'))==='1';}catch(e){return false;}}
+/* A908 : la notice d'auteur et l'invitation aux exemples ont quitté l'accueil — `noticeHidden`, `seedsHidden` et
+   `sysBannerOn` (le créneau unique qu'elles se disputaient avec #sysBanner) n'ont plus de lecteur. Les clés
+   `ac-notice-hidden` et `ac-seeds-hidden` restent dans les listes d'effacement : des appareils les portent encore. */
 // id de catégorie : déterministe (par nom) pour le Perso (cohérence multi-appareils des défauts) ;
 // aléatoire pour une bibliothèque (le jeu de catégories est un document synchronisé unique -> pas
 // besoin de déterminisme, et on évite toute collision d'id avec le Perso ou une autre bibliothèque).
@@ -17069,21 +17065,12 @@ async function addSeedFichesOnce(){
      demande de les valider, le badge disait « À compléter » et l'éditeur « ✓ Validée » : trois
      messages pour une seule fiche. Valider reste le geste de l'utilisateur, qui en a la charge (§ 2). */
   for(const f of [seed(catUrg),seed2(catSmur)]){f.status='review';if(await persist(f))fiches.push(f);}
-  /* J0-D6 (lot T13) — CE MESSAGE N'EST PAS UNE SNACKBAR, ET LA MESURE l'a montré : elle
-     recouvrait **60,7 % du bouton d'action primaire** au moment précis où un nouveau venu vient
-     de le presser. Une snackbar est un accusé FUGACE ; ceci est un AVERTISSEMENT qui doit tenir
-     jusqu'à ce qu'on ait lu les fiches. Le bandeau système est exactement ce canal — « information
-     persistante, visible sur l'accueil seulement » (v4.20.0) — et il vit AU-DESSUS du contenu au
-     lieu de le couvrir. */
-  {const b=document.getElementById('sysBanner');
-   /* Texte FUSIONNÉ avec la notice auteur (un seul créneau, cf. sysBannerOn) : les deux messages
-      énonçaient la même responsabilité éditoriale en deux formulations. L'acquittement re-rend
-      l'accueil pour que la notice, si elle n'est pas masquée, prenne le créneau libéré. */
-   if(b){b.querySelector('.sb-txt').textContent='2 aides d’exemple ajoutées, « À relire ». Adaptez-les à votre service puis validez-les : vous êtes responsable du contenu clinique.';
-     const a=document.getElementById('sbReload');
-     a.textContent='J’ai compris';a.onclick=()=>{b.hidden=true;if(document.body.classList.contains('view-home'))render();};
-     b.hidden=false;}
-   else toast('2 aides d’exemple ajoutées, « À relire ». Adaptez-les à votre service puis validez-les : vous êtes responsable du contenu clinique.',8000);}
+  /* A911 : les deux exemples entrent à l'Accès direct — le lanceur du premier jour montre des aides, pas une porte.
+     « À relire » n'est pas un brouillon (K5), l'épingle est permise ; on ne touche pas à une épingle déjà posée. */
+  for(const f of fiches.filter(x=>x&&SEED_TITLES.indexOf(x.title)>=0).reverse())if(!isPinned(f.id))togglePin(f.id);
+  /* A908 : plus de message après l'ajout (ni bandeau système, ni snackbar — J0-D6 avait déjà chassé la snackbar).
+     Chaque exemple arrive « △ À relire » sur sa rangée, et la bienvenue qu'on vient de quitter disait la
+     responsabilité du contenu : le bandeau en faisait une troisième formulation. */
   render();}
 // Identifiant de catégorie DÉTERMINISTE, dérivé du nom : deux appareils qui créent « Anesthésie »
 // obtiennent le MÊME id -> les fiches conservent leur catégorie après synchro (des ids aléatoires
@@ -17778,9 +17765,11 @@ function openWelcome(){closeAuth();
   welcomeModal.classList.add('on');}
 {const done=()=>{try{localStorage.setItem('ac-onboarded','1');}catch(e){}welcomeModal.classList.remove('on');};
  bindModalDismiss(welcomeModal,done);
- /* v5.30 (maquette v5) : trois portes — les exemples, créer, se connecter / rejoindre. */
+ /* v5.30 (maquette v5) : trois portes — les exemples, créer, se connecter / rejoindre.
+    A908 : les exemples, se connecter (facultatif), puis en liens « Partir de zéro » (ferme, comme ×) et rejoindre.
+    « Créer une aide… » quitte la bienvenue : l'accueil vide porte « ＋ Créer » et le dialogue y explique les deux natures. */
  document.getElementById('welcomeSeed').onclick=()=>{done();addSeedFiches();};
- document.getElementById('welcomeGo').onclick=()=>{done();openCreateDlg();};
+ document.getElementById('welcomeGo').onclick=()=>{done();};
  document.getElementById('welcomeLogin').onclick=()=>{done();openAuth(true);};
  document.getElementById('welcomeJoin').onclick=()=>{done();openJoinScreen();};}
 // Au chargement, on reconstruit les sessions VIVES (live=true) en runtimes (minuteurs en pause :
@@ -20711,7 +20700,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)azrAim(fals
              remainLbl(n) (accord du « Afficher plus »),
              kinds (types créables ICI : ['fiches'] | ['protocols'] | les deux),
              empty:{title,libRead},
-             topHtml()? / notices()? (sections propres à la vue), bind()? (écouteurs en plus) } */
+             topHtml()? (sections propres à la vue), bind()? (écouteurs en plus) } */
 /* LE CHRONO D'UNE SESSION EN COURS, DANS LA RANGÉE (v5.0.0, V2) : remplace la date de validation
    (coût de largeur nul, règle 8 tenue) ; PEINT SUR PLACE par `tickAll` — jamais de re-rendu
    chaque seconde (leçon du quai : détruire le DOM sous le doigt). Détail : doctrine-js.md J83. */
@@ -21569,7 +21558,7 @@ function tbDragBind(tabs){if(!tabs)return;let st=null,just=false;
   tabs.addEventListener('click',e=>{if(just&&e.isTrusted){e.stopPropagation();e.preventDefault();}},true);}
 /* A606 — le bas du lanceur : les éléments ouverts le plus récemment (`_frecency`, déjà tenu par `bumpUsage` à chaque
    ouverture — aucune donnée nouvelle), puis la porte vers « Tout » du catalogue. */
-let LANCEUR_SEUIL=20;   // `let` : un harnais qui mesure le RÉPERTOIRE sur un grand jeu le relève (le répertoire ne dépend pas de la taille)
+let LANCEUR_SEUIL=0;   // A911 : le lanceur dès le premier élément (amende A606 § 2). `let` : un harnais qui mesure le RÉPERTOIRE le relève
 function lanceurBasHtml(list,listR,rowsIn){
   const byId=new Map(listR.map(x=>[x.id,x]));
   const rec=Object.keys(_frecency).filter(id=>(_frecency[id].t||0)>0&&byId.has(id)).sort((a,b)=>_frecency[b].t-_frecency[a].t).slice(0,5).map(id=>byId.get(id));
@@ -21584,9 +21573,10 @@ function renderHomeList(cfg){
   /* A606 — LOT 2 D'A600 : AU REPOS (ni recherche, ni filtre, ni collection ouverte, ni sélection), L'ACCUEIL EST UN
      LANCEUR — En cours, Accès direct, Vos collections, Ouvertes récemment, et une porte « Toutes les aides et
      protocoles » vers le catalogue. Le répertoire (liste complète, rangement, filtres) a déménagé dans « Tout » (A601).
-     EN DEÇÀ DE `LANCEUR_SEUIL` ÉLÉMENTS, L'ACCUEIL RESTE LA LISTE : tout tient sur un écran ou deux, un lanceur n'y
-     ajouterait qu'un tap — et un premier lancement (deux aides d'exemple, rien d'épinglé ni d'ouvert) ne montrerait
-     qu'une porte. */
+     A911 (amende A606 § 2) : PLUS DE SEUIL — deux accueils selon le nombre d'éléments déroutaient (relevé par
+     l'auteur). `LANCEUR_SEUIL` vaut 0 : la liste vide garde son état vide (« ＋ Créer »), tout le reste est le lanceur.
+     L'objection d'A606 (« un premier lancement ne montrerait qu'une porte ») est levée à la source : les exemples
+     arrivent ÉPINGLÉS à l'Accès direct (`addSeedFichesOnce`), et un Accès direct vide dit comment s'y prendre. */
   const selR=state.selOn&&state.selRepos&&!filtersList().length;   // A619 : sélection sur l'accueil au repos
   const lanceur=!q&&(!state.selOn||selR)&&!filtersList().length&&homeVis().length>LANCEUR_SEUIL;
   if(!state.selOn)_accueilRepos=!q&&!filtersList().length;
@@ -21759,6 +21749,9 @@ function renderHomeList(cfg){
       +(state.selOn?'':filtersBarHtml())
       +enCours
       +(tiles.length&&(!state.selOn||selR)&&!state.coll?`<div class="qa-sec"><div class="dir-book pinned"><div class="dir-g"><div class="dir-l"><span class="dir-ll">Accès direct</span><span class="dir-lr"></span><span class="dir-ln">${tiles.length}</span></div><div class="dir-grid">${rowsIn(tiles,{tile:true})}</div></div></div></div>`:'')
+      /* A911 : un Accès direct VIDE se dit sur le lanceur — c'est la porte de l'urgence, et la seule façon de la remplir
+         est l'étoile d'une rangée (« Tout », recherche). Une note grise, pas un bandeau : rien à fermer. */
+      +(lanceur&&!tiles.length&&!state.selOn&&!state.coll?`<div class="qa-sec lan-vide"><span class="lan-vi" aria-hidden="true">${pinIcon(false)}</span><span>Épinglez une aide ou un protocole pour l’ouvrir d’ici, en un toucher.</span></div>`:'')
       +collSec+toutHead
       +(lanceur?lanceurBasHtml(list,listR,rowsIn):
        (!wide&&!state.selOn&&!tabNavOn()?collRailHtml():'')+(state.selOn?'':collHeadHtml())
@@ -21794,7 +21787,6 @@ function renderHomeList(cfg){
     ${state.selOn?'':homeJoinHtml()}
     <div class="notice" id="syncErrNotice" hidden></div>
     <div class="pp-band" id="linkBand" hidden></div>
-    ${state.selOn?'':(cfg.notices?cfg.notices():'')}
     ${listHtml}
     </div>${railHtml}`;
   const _repose=(sel,y)=>{if(!y)return;const s=main.querySelector(sel);
@@ -21916,9 +21908,10 @@ function _homeCfgF(){return {rerender:renderFiches,crossKind:'protocols',create:
           +`<span class="ls-t">${esc(sharedTitle()||'Sans titre')}</span></div>`
           +`<button class="btn sm primary" data-openshared>Reprendre</button></div></div>`:'';
       return recapH+shH;},   // A523 : les sessions vives sont le groupe « En cours » de la liste
-    notices:()=>`
-      ${(!homeScope()&&!noticeHidden()&&!sysBannerOn())?`<div class="notice">${uiIcon('info',15)}<div>Vous êtes l'auteur et le responsable du contenu. Validez chaque aide et tenez la date à jour.</div><button class="notice-x" id="noticeX" aria-label="Masquer">×</button></div>`:''}
-      ${(!homeScope()&&!fiches.some(f=>!f.library)&&!seedsHidden()&&!accLoading())?`<div class="notice">${uiIcon('bulb',15)}<div><b>Besoin d'exemples pour commencer ?</b> Ajoutez les deux aides d’exemple (Anaphylaxie, Arrêt cardiaque) pour découvrir l'application — à relire et adapter avant tout usage clinique.<div style="margin-top:9px"><button class="btn sm primary" id="seedAdd">Ajouter les aides d’exemple</button></div></div><button class="notice-x" id="seedX" aria-label="Masquer">×</button></div>`:''}`,
+    /* A908 : l'accueil ne porte plus de bandeau. La notice d'auteur (« Vous êtes l'auteur et le responsable du
+       contenu… ») et l'invitation « Besoin d'exemples ? » redisaient, l'une la responsabilité que la bienvenue énonce,
+       l'autre la porte « Découvrir avec 2 exemples » que Moi › « Revoir l'accueil » rouvre (A460 § 10). Une aide non
+       validée le dit sur sa rangée (« △ À relire »). Le crochet `notices` de la configuration est purgé avec elles. */
     /* RANGÉE du répertoire (v4.56.0 — remplace la carte ; décisions utilisateur : épingle,
        date de validation et « À compléter » CONSERVÉES, compte de sessions retiré — l'historique
        global de la sidebar prend le relais). Pastille + NOM de catégorie en toutes lettres dans
@@ -21945,9 +21938,6 @@ function _homeCfgF(){return {rerender:renderFiches,crossKind:'protocols',create:
     /* `cfg` : la configuration COURANTE — jamais `renderFiches` en dur, cf. le commentaire de
        `renderHomeList`. Ce binder sert AUSSI la vue « Tout », qui doit se re-rendre en « Tout ». */
     bind:(cfg)=>{const redo=(cfg&&cfg.rerender)||renderFiches;
-      {const nx=document.getElementById('noticeX');if(nx)nx.onclick=()=>{try{localStorage.setItem('ac-notice-hidden','1');}catch(e){}redo();};}
-      {const sa=document.getElementById('seedAdd');if(sa)sa.onclick=addSeedFiches;}
-      {const sx=document.getElementById('seedX');if(sx)sx.onclick=()=>{try{localStorage.setItem(spaceKey('ac-seeds-hidden'),'1');}catch(e){}redo();};}
       main.querySelectorAll('[data-openshared]').forEach(el=>{el.onclick=backToShared;
         el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();backToShared();}};});
       main.querySelectorAll('[data-pin]').forEach(b=>b.onclick=e=>{e.stopPropagation();pinTap(b.dataset.pin,redo);});
@@ -21992,7 +21982,7 @@ function renderAll(){
       const sc=x=>q?frecencyScore(_frecency[x.id],now):0;
       return A.sort(q?qCmp(homeCmp(sc)):homeCmp(sc));},   // A735 : les scores posés par les deux listes (`_qSc`)
     row:x=>est(x)==='p'?cfgP.row(x):cfgF.row(x),
-    topHtml:cfgF.topHtml,notices:cfgF.notices,bind:cfgF.bind,
+    topHtml:cfgF.topHtml,bind:cfgF.bind,
     /* LES DEUX TYPES SONT CRÉABLES ICI, donc les deux cartes — c'est le seul endroit du produit
        où l'on peut les montrer côte à côte, et c'est ce qui les rend comparables. */
     kinds:['fiches','protocols'],
@@ -29255,7 +29245,10 @@ function renderRead(){
      ?(preLad?preLinksHtml(f)+preSessionHtml(f,true)+carryLineHtml(f):'')
      :agirDabord
      ?navHtml+sessFoldH+(wideRead||state.rtOpen==='dock'?'':rtH)+(wideRead?'':tkH)+(localH?`<div class="tout-grp"><div class="tout-gh" role="heading" aria-level="2">Contexte local</div>${localH}</div>`:'')+algH   // A571 : la note prend le nom que lui donne l'éditeur
-     :(wideRead||state.rtOpen==='dock'?'':rtH)+algH+navHtml+(wideRead?'':tkH)+localH+(wideRead?'':posH);
+     /* A910 : en « Tout voir » (`useSv`, onglets Page et Schéma), ni le contexte local ni la liste des repères ne
+        s'ajoutent sous la vue d'ensemble — ils la rallongeaient d'une seconde lecture. Ils restent en « Un bloc », sur
+        l'écran d'entrée et dans le rail ; la feuille garde sa bande « Repères posologiques » en pied (sortie papier). */
+     :(wideRead||state.rtOpen==='dock'?'':rtH)+algH+navHtml+(wideRead?'':tkH)+(useSv?'':localH+(wideRead?'':posH));
    /* v5.30 (maquette v5) : en voie étroite, « Parcours » est une carte dépliable au même en-tête que
       « Quand l'utiliser » (état par fiche, ouvert par défaut) ; le cockpit garde le chapitre (A330). */
    const flowOpen=preFoldOpen(f,'flow'),nDec=(f.blocks||[]).filter(b=>b.kind==='decision').length,nBl=(f.blocks||[]).length-nDec-revBlocks(f).length;
@@ -29476,7 +29469,7 @@ function bindReadEvents(f,blk,cur){
     {label:'Quitter le partage…',ic:uiIcon('stop',16),danger:true,sub:'vous ne suivrez plus la session',act:quitShare}
   ]);
   else if(state.previewFrom)_moreBuild=()=>setMoreMenu([   // A390 : l'essai garde ce qui sert à le dérouler, rien de gestion ni de partage
-    ...(!started&&cxAll(f).length?[{label:'Complication'+(cxAll(f).length>1?'s ('+cxAll(f).length+')':''),ic:boltIcon(15),sub:'à tout moment',act:()=>cxOpenFromMenu(f)}]:[]),
+    /* A909 : plus de « Complication » avant la session, ici comme dans l'app (A390 : l'essai est fidèle). */
     ...conduiteTiles()]);
   else _moreBuild=()=>setMoreMenu([
     /* L'invité qui consulte UNE AUTRE aide garde un chemin de RETOUR à position constante —
@@ -29485,7 +29478,8 @@ function bindReadEvents(f,blk,cur){
       ? [{label:'Revenir à la session partagée',ic:'⇄',
           sub:sharedTitle(),act:backToShared},'sep']
       : []),
-    ...(!started&&cxAll(f).length?[{label:'Complication'+(cxAll(f).length>1?'s ('+cxAll(f).length+')':''),ic:boltIcon(15),sub:'à tout moment',act:()=>cxOpenFromMenu(f)}]:[]),
+    /* A909 : « Complication » quitte le menu d'AVANT la session. Elle y entrait sans session démarrée ; dès le
+       démarrage (un toucher), la touche ⚡ du quai la porte à position constante — c'est sa seule porte. */
     ...conduiteTiles(),
     themeMenuRow(),
     {head:'Session'},
@@ -29511,18 +29505,22 @@ function bindReadEvents(f,blk,cur){
         : [{label:'Partager la session…',ic:'⇄',
           sub:started?'un collègue suit en direct':'démarre la session, puis partage',
           act:()=>startShare(f)}])),
-    {label:'Répéter en exercice',ic:'▲',disabled:started&&!Runtime.exercise,
-      sub:started&&!Runtime.exercise?'session en cours':(()=>{const ts=sessions.reduce((m,x)=>(x.ficheId===f.id&&x.exercise&&x.savedAt>m)?x.savedAt:m,0);
-      return ts?'dernier : '+new Date(ts).toLocaleDateString('fr-FR'):'aucune trace clinique';})(),act:()=>startExercise(f)},
+    /* A909 : en session réelle la rangée n'était qu'une ligne grisée (« session en cours ») — elle n'existe plus.
+       Avant la session elle reste : elle porte la date du dernier exercice (« dernier : … », v4.29.0), que le
+       bouton « Exercice » du quai ne dit pas. */
+    ...(started&&!Runtime.exercise?[]:[{label:'Répéter en exercice',ic:'▲',
+      sub:(()=>{const ts=sessions.reduce((m,x)=>(x.ficheId===f.id&&x.exercise&&x.savedAt>m)?x.savedAt:m,0);
+      return ts?'dernier : '+new Date(ts).toLocaleDateString('fr-FR'):'aucune trace clinique';})(),act:()=>startExercise(f)}]),
     ...(!started&&guideFor(f)?[{label:'Exercice guidé',ic:'▲',sub:'pas à pas, sur cette aide d’exemple',act:()=>guideStart(f)}]:[]),
     // A337 : rien à recommencer avant le premier geste — la rangée n'existe qu'en session.
     ...(started&&hasFlow(f)?[{label:'Recommencer le parcours',ic:uiIcon('undo',16),sub:'repart du début',act:()=>restartCourse(f)}]:[]),
     ...(()=>{const n=sessions.filter(s=>s.ficheId===f.id&&s.id!==Runtime.sessionId).length;
       return n?[{label:'Historique des sessions ('+n+')',ic:uiIcon('archive',16),act:()=>openSessHist(f.id)}]:[];})(),
-    /* A337 : la GESTION de l'aide est À PLAT avant la session (c'est là qu'on l'édite) et se
-       REPLIE en session derrière une rangée « L'aide › » — à un tap de plus, jamais absente ;
-       « Modifier » et « Versions » y gardent leur mention « session en cours ». */
-    ...(started?['sep',{label:'L’aide',ic:uiIcon('doc',16),sub:'modifier, versions, exporter',fold:aideRows}]:[{head:'L’aide'},...aideRows]),
+    /* A337 : la GESTION de l'aide se REPLIE en session derrière une rangée « L'aide › » — à un tap de plus, jamais
+       absente ; « Modifier » et « Versions » y gardent leur mention « session en cours ». A909 (amende A337) : elle se
+       replie AUSSI avant la session — sept rangées à plat faisaient un menu de quatorze lignes ; le même geste vaut
+       des deux côtés. */
+    'sep',{label:'L’aide',ic:uiIcon('doc',16),sub:started?'modifier, versions, exporter':'modifier, versions, collection, lien, export',fold:aideRows},
     ...(started?['sep',{label:Runtime.exercise?'Terminer l’exercice…':'Terminer la session…',ic:uiIcon('stop',16),danger:true,act:endCurrentSession}]:[]),
   ]);
   /* Les rangées de GESTION et d'EXPORT, une seule liste pour les deux états (à plat / pliée). */
@@ -31919,8 +31917,10 @@ function staticSection(f){
      plan : on reperdrait flèches mesurées, contre-inversion, cache, navigation par nœud). La PAGE
      reste le défaut ; onglet jamais persisté (consultation, pas réglage). Détail : doctrine-js.md J172. */
   const tab=allTabCur();
-  const onglets=`<div class="all-tabs" role="tablist" aria-label="Façon de regarder l'aide entière">`
-    +ALL_TABS.map(k=>`<button type="button" role="tab" class="at-b${k===tab?' on':''}" aria-selected="${k===tab?'true':'false'}" data-alltab="${k}">${ALL_TAB_LBL[k]}</button>`).join('')
+  /* A910 : les onglets prennent le SÉLECTEUR SEGMENTÉ de l'app (piste et pastille, `.seg`) au lieu du soulignement
+     — la même manette que thème, texte et Affichage ; `.all-tabs`/`.at-b` restent les poignées des témoins. */
+  const onglets=`<div class="seg all-tabs" role="tablist" aria-label="Façon de regarder l'aide entière" style="--seg-n:${ALL_TABS.length};--seg-i:${Math.max(0,ALL_TABS.indexOf(tab))}"><span class="seg-pill" aria-hidden="true"></span>`
+    +ALL_TABS.map(k=>`<button type="button" role="tab" class="seg-btn at-b${k===tab?' on':''}" aria-selected="${k===tab?'true':'false'}" data-alltab="${k}">${ALL_TAB_LBL[k]}</button>`).join('')
     +`</div>`
     /* ⚠ LOT B — CHERCHER DANS L'AIDE, PENDANT LE SOIN (retour d'usage). Composant de la lecture de
        référence, racine variable — aucun second parseur. Trois garde-fous : elle ne FILTRE pas
@@ -34196,6 +34196,53 @@ function edStructListHtml(f,fp){const bs=f.blocks||[];if(!bs.length)return '';
       return `<button type="button" class="esl-row exc"${bb?` data-edgo="${esc(bb.id)}"`:' disabled'}><span class="esl-n">${boltIcon(13)}</span>`
         +`<span class="esl-tx"><b>${esc(c.label||'Complication')}</b><span>À tout moment · ${bb?'bloc':'autre aide'}</span></span>${bb?chevHtml(false,'esl-chev'):''}</button>`;}).join('');
   return `<section class="ed-slist">${tete}<div class="esl-grp">${rows}</div>${fp||''}</section>`;}
+/* A912 — LE SOMMAIRE COLLANT DE L'ÉDITEUR D'AIDE. Une rangée de pastilles sous l'en-tête : chacune amène à SA section,
+   dans l'ordre de la lecture, et la pastille de la section à l'écran s'allume au fil du défilement (`edSecsSpy`).
+   Elle ne montre que les sections présentes (une section vide est masquée dans l'éditeur, « présent dans la porte ⇔
+   masqué quand vide »). Les mots sont ceux des intitulés de l'éditeur — pas un troisième nom.
+   ⚠ CLAVIER : aucune pastille ne prend le focus d'un champ (on défile, on n'écrit pas) ; clavier ouvert, la rangée
+   redevient du flux (`html.kbd`, règle C11) : elle ne poursuit pas le viewport visuel et rien ne saute.
+   ⚠ DÉFILEMENT HORIZONTAL DE LA RANGÉE : par `scrollLeft` seulement — `scrollIntoView` remonterait tous les ancêtres
+   défilables et ferait bouger la PAGE (leçon de `scrollWithin`). */
+const ED_SECS=[
+  ['entry','Condition d’entrée',()=>main.querySelector('.ed-entry')],
+  ['forget','Ne pas oublier',()=>main.querySelector('.ed-forget')],
+  ['struct','Structure',()=>main.querySelector('.ed-slist')||main.querySelector('.ed-pec')],
+  ['verify','À vérifier',()=>{const b=main.querySelector('[data-add="verify"]');return b&&b.closest('fieldset');}],
+  ['poso','Repères',()=>{const b=main.querySelector('[data-add="posology"]');return b&&b.closest('fieldset');}],
+  ['refs','Références',()=>{const b=main.querySelector('[data-add="sources"]');return b&&b.closest('fieldset');}],
+  ['local','Contexte local',()=>{const t=document.getElementById('f-localInfo');return t&&t.closest('.field');}],
+  ['tools','Minuteurs & compteurs',()=>main.querySelector('[data-edsec="tools"]')]];
+function edSecsHtml(f){
+  const has={verify:listOf(f,'verify').length,poso:listOf(f,'posology').length,refs:(f.sources||[]).length,
+    tools:(f.timers||[]).length||(f.counters||[]).length};
+  const k=ED_SECS.filter(([id])=>!(id in has)||has[id]);
+  return `<nav class="ed-secs" id="edSecs" aria-label="Sections de l’aide">${k.map(([id,l],i)=>`<button type="button" data-edsecs="${id}"${i?'':' class="on" aria-current="true"'}>${esc(l)}</button>`).join('')}</nav>`;}
+let _edSecsHold=0;   // pendant un saut demandé, le suivi ne repeint pas les pastilles traversées
+/* Le bas de la rangée UNE FOIS COLLÉE (en-tête + sa hauteur) — pas sa position du moment : avant d'être collée elle est
+   plus bas, et un saut calculé sur elle posait la section 300 px trop bas (mesuré au premier toucher). */
+function edSecsOff(){const t=document.getElementById('edSecs');return stickBase()+(t?t.getBoundingClientRect().height:0);}
+function edSecsMark(id){const t=document.getElementById('edSecs');if(!t)return;let on=null;
+  t.querySelectorAll('[data-edsecs]').forEach(b=>{const o=b.dataset.edsecs===id;b.classList.toggle('on',o);if(o){b.setAttribute('aria-current','true');on=b;}else b.removeAttribute('aria-current');});
+  if(on){const l=on.offsetLeft,r=l+on.offsetWidth;   // la pastille allumée reste dans la rangée, sans toucher à la page
+    if(l<t.scrollLeft+8)t.scrollLeft=Math.max(0,l-16);else if(r>t.scrollLeft+t.clientWidth-8)t.scrollLeft=r-t.clientWidth+16;}}
+function edSecsSpy(){if(Date.now()<_edSecsHold||!document.body.classList.contains('view-edit'))return;
+  const t=document.getElementById('edSecs');if(!t||document.documentElement.classList.contains('kbd'))return;
+  const lim=edSecsOff()+12;let cur=null;
+  t.querySelectorAll('[data-edsecs]').forEach(b=>{const d=ED_SECS.find(x=>x[0]===b.dataset.edsecs),el=d&&d[2]();
+    if(el&&el.getClientRects().length&&el.getBoundingClientRect().top<=lim)cur=b.dataset.edsecs;});
+  if(!cur){const b=t.querySelector('[data-edsecs]');cur=b&&b.dataset.edsecs;}
+  /* Au bas de la page, la dernière section ne peut plus monter jusqu'au seuil : c'est elle qu'on lit. */
+  if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4){const bs=t.querySelectorAll('[data-edsecs]');if(bs.length)cur=bs[bs.length-1].dataset.edsecs;}
+  if(cur)edSecsMark(cur);}
+let _edSecsRaf=0;
+window.addEventListener('scroll',()=>{if(_edSecsRaf)return;_edSecsRaf=requestAnimationFrame(()=>{_edSecsRaf=0;edSecsSpy();});},{passive:true});
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#edSecs [data-edsecs]');if(!b)return;
+  const d=ED_SECS.find(x=>x[0]===b.dataset.edsecs),el=d&&d[2]();if(!el)return;
+  edSecsMark(b.dataset.edsecs);
+  let doux=true;try{doux=!matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(x){}
+  _edSecsHold=Date.now()+(doux?900:200);
+  window.scrollTo({top:Math.max(0,Math.round(window.scrollY+el.getBoundingClientRect().top-edSecsOff()-8)),behavior:doux?'smooth':'auto'});});
 /* A521 : UN BLOC S'OUVRE SUR SA PAGE. Le DOM reste celui de l'éditeur entier (glisser, porte, relecture ne
    bougent pas) : deux classes sur <body> masquent le reste — `ed-ov` (vue d'ensemble : les blocs sont dans
    la liste) et `ed-focus` (un bloc, `.ed-cur`). Un mode « prendre / poser » montre TOUT (on pose ailleurs).
@@ -34333,17 +34380,17 @@ function renderEditor(){_renderN++;
     ${editorMetaFieldsHtml(f,'f',{titleLabel:'Titre de la situation',titlePh:'ex. Intoxication aux anesthésiques locaux',scopeHint:'où ranger cette aide',codePh:'ex. URG-ANA-01',fem:true})}
     ${''/* v4.4.1 : les champs suivent l'ORDRE DE LECTURE du parcours de soin (chapeau « Ne pas
     oublier », ① confirmation, ② prise en charge + minuteurs + contexte local + posologie,
-    ③ à vérifier + différentiels, puis annexes) — on rédige dans l'ordre où l'équipe lira. */}
-    ${''/* ⚠ SIGNALÉ À L'USAGE (v5.0.0) : une étoile ★ posée sur une étape de bloc n'apparaissait
-    PAS dans le chapeau de l'ÉDITEUR, alors qu'elle y apparaît en LECTURE (`forgetAll` agrège les
-    deux depuis le lot T7). L'auteur ne pouvait donc pas voir ce qu'il livrait — ni savoir que son
-    plafond de 4 était atteint. Les rangées sont LECTURE SEULE et renvoient au bloc : le texte
-    d'un memory item se modifie là où il vit, dans son étape, sinon on aurait deux endroits pour
-    écrire la même ligne (et le chapeau n'est PAS le propriétaire de cette ligne — l'étape l'est). */}
-    ${forgetEditorHtml(f)}
-    ${edStructListHtml(f,wideEdit?'':(()=>{const n=(f.blocks||[]).length;if(n<2)return '';   // A807 : un bloc seul n'a pas de parcours à dessiner
-      const ouv=(()=>{try{return !!localStorage.getItem('ac-flowprev-open');}catch(e){return false;}})();
-      return `<div class="flow-prev${ouv?' on':''}"><button type="button" class="fp-tgl" id="fpTgl" aria-expanded="${ouv?'true':'false'}"><span class="flow-prev-h">Schéma — aperçu automatique</span><span class="fp-n">${n} bloc${n>1?'s':''}</span>${chevHtml(ouv,'fp-chev')}</button><div class="fp-box">${flowBlock(f)}</div></div>`;})())}
+    ③ à vérifier + différentiels, puis annexes) — on rédige dans l'ordre où l'équipe lira. A912 : la règle est
+    rétablie sur l'écran de lecture d'aujourd'hui, ci-dessous. */}
+    ${''/* A912 — L'ÉDITEUR SUIT DE NOUVEAU L'ORDRE DE LA LECTURE. La règle de la v4.4.1 (« on rédige dans l'ordre où
+    l'équipe lira ») tenait pour l'écran de l'époque ; l'écran « Avant la session » a changé depuis (v5.25 : « Quand
+    l'utiliser », « Ne pas oublier », Parcours, « À vérifier », diagnostics, repères, références, contexte local), pas
+    l'éditeur — mesuré sur l'ACR d'exemple au téléphone, « À vérifier », 4ᵉ à l'écran, était au 8ᵉ écran de l'éditeur.
+    Les MÊMES composants, déplacés : condition d'entrée (critères et diagnostics, B4), « Ne pas oublier », structure et
+    prise en charge, complications, revues, « À vérifier », repères, images · documents · références · voir aussi,
+    contexte local ; puis les OUTILS de session (minuteurs et compteurs), qui n'ont pas de place dans la lecture.
+    Le sommaire collant (`edSecsHtml`) saute à chacune. */}
+    ${edSecsHtml(f)}
     ${''/* B4 (v5.0.0, lot M3, maquettes proto-large) — « CONDITION D'ENTRÉE » RÉUNIT LES DEUX
     MOITIÉS D'UNE MÊME DÉCISION. Les critères de confirmation et les diagnostics à éliminer
     vivaient dans deux sections éloignées de ~1 200 px, alors qu'ils répondent à UNE question et
@@ -34358,17 +34405,17 @@ function renderEditor(){_renderN++;
     ${listEditor('Critères','ce qui confirme le tableau','confirmation',listOf(f,'confirmation'),false,{shell:'bare'})}
     ${listOf(f,'differentials').length?listEditor('Diagnostics à éliminer','si le tableau ne colle pas','differentials',listOf(f,'differentials'),false,{shell:'bare',more:'Carte « Diagnostics différentiels », sous le bloc.'}):''}
     </fieldset>
+    ${''/* ⚠ SIGNALÉ À L'USAGE (v5.0.0) : une étoile ★ posée sur une étape de bloc n'apparaissait
+    PAS dans le chapeau de l'ÉDITEUR, alors qu'elle y apparaît en LECTURE (`forgetAll` agrège les
+    deux depuis le lot T7). L'auteur ne pouvait donc pas voir ce qu'il livrait — ni savoir que son
+    plafond de 4 était atteint. Les rangées sont LECTURE SEULE et renvoient au bloc : le texte
+    d'un memory item se modifie là où il vit, dans son étape, sinon on aurait deux endroits pour
+    écrire la même ligne (et le chapeau n'est PAS le propriétaire de cette ligne — l'étape l'est). */}
+    ${forgetEditorHtml(f)}
+    ${edStructListHtml(f,wideEdit?'':(()=>{const n=(f.blocks||[]).length;if(n<2)return '';   // A807 : un bloc seul n'a pas de parcours à dessiner
+      const ouv=(()=>{try{return !!localStorage.getItem('ac-flowprev-open');}catch(e){return false;}})();
+      return `<div class="flow-prev${ouv?' on':''}"><button type="button" class="fp-tgl" id="fpTgl" aria-expanded="${ouv?'true':'false'}"><span class="flow-prev-h">Schéma — aperçu automatique</span><span class="fp-n">${n} bloc${n>1?'s':''}</span>${chevHtml(ouv,'fp-chev')}</button><div class="fp-box">${flowBlock(f)}</div></div>`;})())}
     <fieldset class="field ed-pec"><label>Prise en charge <span class="hint">listes d'étapes + décisions conditionnelles</span></label>${critGuideHtml()}${f.blocks.map((b,bi)=>b.kind==='review'?'':((state.edGrab&&state.edGrab.kind==='b')?edDrop('B:'+bi,bi===0?'Poser avant le bloc 1':'Poser ici'):'')+blockEditor(b,blocks)).join('')}${(state.edGrab&&state.edGrab.kind==='b')?edDrop('B:'+f.blocks.length,'Poser en fin d’aide'):''}</fieldset>
-    ${''/* UNE SECTION VIDE N'ENSEIGNE PLUS RIEN (signalé à l'usage : « lorsque la liste minuteurs
-    & compteurs, et complications est vide, ça fait bizarre »). Depuis la porte unique « ＋ » de
-    la v4.65.0, c'est ELLE qui présente les types disponibles, avec leur glyphe et leur phrase :
-    ces deux fieldsets ne portaient donc plus qu'un titre au-dessus du néant. C'est la même règle
-    que le volet de relecture (« un panneau vide qui affirme 0 remarque est du bruit permanent »)
-    et que le pied de l'accueil (« masqués à zéro session : aucun bouton mort »). Rien n'est
-    perdu : la capacité vit dans la porte, la section réapparaît au premier objet créé. */}
-    ${(f.timers||[]).length||(f.counters||[]).length?`<fieldset class="field ed-card"><label>Minuteurs & compteurs <span class="hint">en session</span></label>
-      ${(f.timers||[]).length?`<p class="sub2">Minuteurs</p>${edGrabRows('timers',f.timers,(t,i)=>timerEditorRow(t,i,(f.timers||[]).length))}`:''}
-      ${(f.counters||[]).length?`<p class="sub2"${(f.timers||[]).length?' style="margin-top:14px"':''}>Compteurs</p>${edGrabRows('counters',f.counters,(c,i)=>counterEditorRow(c,i,f.timers,(f.counters||[]).length))}`:''}</fieldset>`:''}
     ${(f.excursions||[]).length?`<fieldset class="field ed-card"><label>${boltIcon(14)} Complications <span class="hint">1 à 3, à tout moment</span></label>
       ${''/* B5 (v5.0.0, lot M3) — LES COMPLICATIONS SE RÉORDONNENT COMME TOUT LE RESTE. Le lot 2
       de la v4.75.0 avait étendu « prendre / poser » à HUIT listes en les adressant par la clé du
@@ -34381,7 +34428,7 @@ function renderEditor(){_renderN++;
       <p class="le-foot">Chaque bouton de plus dilue les autres.</p>${''/* A806 : une ligne FIXE, pas une note au focus — paraître au focus changeait la hauteur de la carte sous le doigt : au-dessus des rangées, le menu de cible se décollait (A641) ; au-dessous, la complication créée remontait de 43 px */}
 </fieldset>`:''}
     ${revBlocks(f).length?`<fieldset class="field ed-card"><label>${uiIcon('grid',14)} Revues — à tout moment <span class="hint">une liste cochable pendant la session, dans sa boîte ; posée dans un bloc par les Réglages d’une étape</span></label>${revBlocks(f).map(b=>blockEditor(b,blocks)).join('')}</fieldset>`:''}
-    <div class="field"><div class="lab-row"><label for="f-localInfo">Contexte local <span class="hint">numéros utiles, particularités</span></label>${boldBtnHtml()}</div><textarea id="f-localInfo" rows="2" placeholder="Réanimateur de garde, pharmacie…">${esc(f.local)}</textarea></div>
+    ${listOf(f,'verify').length?listEditor('À vérifier','surveillances et pièges','verify',listOf(f,'verify'),false,{shell:'ed-card',more:'Carte « À vérifier », sous le bloc.'}):''}
     ${''/* LE CLASSEMENT AUTOMATIQUE SE DIT (demande utilisateur, et c'est exact) : `posoRank` /
     `posoSplit` RÉORDONNENT les repères selon le bloc courant du parcours, et ne FILTRENT jamais —
     c'est cette garantie qui autorise un rapprochement volontairement permissif. Un auteur qui
@@ -34390,7 +34437,6 @@ function renderEditor(){_renderN++;
     « présent dans la porte ⇔ masqué quand vide »). Le chapeau et la confirmation diagnostique, eux,
     RESTENT : ce ne sont pas des extras, ce sont la condition d'entrée et les memory items. */}
     ${listOf(f,'posology').length?listEditor('Repères posologiques','classés selon le bloc en cours','posology',listOf(f,'posology'),false,{crit:true,shell:'ed-card',note:true,more:'Classés en lecture selon le bloc en cours, jamais masqués. △ : carte ambre (dose à vérifier) ; le rouge reste à « Ne pas oublier ». **gras** possible ; le détail sous la ligne s’ouvre d’un second geste.'}):''}
-    ${listOf(f,'verify').length?listEditor('À vérifier','surveillances et pièges','verify',listOf(f,'verify'),false,{shell:'ed-card',more:'Carte « À vérifier », sous le bloc.'}):''}
     ${''/* L'IMAGE S'ASSOCIE À UN BLOC DEPUIS LA GALERIE (demande utilisateur). On ne pouvait
     joindre une image QUE depuis un bloc : partir de l'image était impossible, alors que c'est
     l'ordre naturel quand on vient d'en importer trois d'un coup. Le sélecteur liste les blocs de la
@@ -34404,6 +34450,17 @@ function renderEditor(){_renderN++;
     ${(f.docs||[]).length?attFieldsetHtml(f):''}
     ${(f.sources||[]).length?listEditor('Références','sources','sources',f.sources,false,{shell:'ed-card'}):''}
     ${relFieldsetHtml(f)}
+    <div class="field"><div class="lab-row"><label for="f-localInfo">Contexte local <span class="hint">numéros utiles, particularités</span></label>${boldBtnHtml()}</div><textarea id="f-localInfo" rows="2" placeholder="Réanimateur de garde, pharmacie…">${esc(f.local)}</textarea></div>
+    ${''/* UNE SECTION VIDE N'ENSEIGNE PLUS RIEN (signalé à l'usage : « lorsque la liste minuteurs
+    & compteurs, et complications est vide, ça fait bizarre »). Depuis la porte unique « ＋ » de
+    la v4.65.0, c'est ELLE qui présente les types disponibles, avec leur glyphe et leur phrase :
+    ces deux fieldsets ne portaient donc plus qu'un titre au-dessus du néant. C'est la même règle
+    que le volet de relecture (« un panneau vide qui affirme 0 remarque est du bruit permanent »)
+    et que le pied de l'accueil (« masqués à zéro session : aucun bouton mort »). Rien n'est
+    perdu : la capacité vit dans la porte, la section réapparaît au premier objet créé. */}
+    ${(f.timers||[]).length||(f.counters||[]).length?`<fieldset class="field ed-card" data-edsec="tools"><label>Minuteurs & compteurs <span class="hint">en session</span></label>
+      ${(f.timers||[]).length?`<p class="sub2">Minuteurs</p>${edGrabRows('timers',f.timers,(t,i)=>timerEditorRow(t,i,(f.timers||[]).length))}`:''}
+      ${(f.counters||[]).length?`<p class="sub2"${(f.timers||[]).length?' style="margin-top:14px"':''}>Compteurs</p>${edGrabRows('counters',f.counters,(c,i)=>counterEditorRow(c,i,f.timers,(f.counters||[]).length))}`:''}</fieldset>`:''}
     ${(notes[f.id]&&notes[f.id].t)||state.noteEdit?noteBlockHtml(f.id):''}${''/* A614 : une note s'ajoute par « Suivi », ici comme en lecture */}
     ${wideEdit?'':suiviBlockHtml(f,false)}
     ${''/* LA PORTE VIT ICI, à la fin du formulaire et COLLANTE sur toute sa hauteur : elle
@@ -45445,7 +45502,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,
+  window.__ac_test__={edSecsHtml,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     txNorm,ficheHaystack,protocolHaystack,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,

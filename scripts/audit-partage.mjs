@@ -3026,7 +3026,7 @@ await sec('v5.14.17 · retour de l\'invité + menu sans export sur l\'aide reçu
     /Revenir à la session partagée/.test(r.m2), r.m2.slice(0, 160));
   t('… sans « Partager la session » (un invité ne devient pas hôte)',
     !/Partager la session/.test(r.m2), r.m2.slice(0, 160));
-  t('… et l\'export de SA propre aide reste là', /Exporter l’aide/.test(r.m2), '');
+  t('… et l\'export de SA propre aide reste là (sous « L’aide › », A909)', /L’aide/.test(r.m2), r.m2.slice(0, 200));
   t('l\'accueil porte la carte de la session reçue', r.carte && /Miroir|partagée/.test(r.carteTxt),
     r.carteTxt.slice(0, 80));
   t('« Reprendre » ramène sur l\'aide reçue', r.retourVue === 'read' && r.partagee

@@ -29,9 +29,10 @@ const clic = (page, sel) => page.evaluate(s => { const e = document.querySelecto
 { // Avant la session, au téléphone : l'écran de démarrage (A330) avec son parcours à plat.
   const page = await br.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await page.goto(`http://localhost:${port}/index.html`); await amorce(page);
-  await page.evaluate(() => { const b = [...document.querySelectorAll('.notice-x')]; b.forEach(x => x.click()); }); await W(300);
+  // A908 : l'accueil n'a plus de notice à fermer.
   save('entete-accueil', await grab(page, 'header.bar', true));
-  await page.evaluate(() => { togglePin(fiches[1].id); collNew('Garde SMUR', fiches.map(f => f.id)); collNew('Bloc pédia', [fiches[0].id]); render(); }); await W(400);
+  // A911 : l'accueil réel est le LANCEUR dès le premier élément — `amorce()` relève le seuil pour les témoins du répertoire.
+  await page.evaluate(() => { LANCEUR_SEUIL = 0; togglePin(fiches[1].id); collNew('Garde SMUR', fiches.map(f => f.id)); collNew('Bloc pédia', [fiches[0].id]); render(); }); await W(400);
   save('accueil', await grab(page, '.dir-wrap'));
   await ouvrirFiche(page, /Arrêt cardiaque/); await W(400);
   save('demarrage', await grab(page, '.care-flat'));

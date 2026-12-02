@@ -228,10 +228,10 @@
   --critical-line:#3a1f1c;--verify-line:#3a2f12;--done-line:#1e3a28;--on-primary:#0d0f13;
   --scrim-soft:rgba(0,0,0,.5);--scrim:rgba(0,0,0,.62);--scrim-full:rgba(0,0,0,.94);
   --gd-veil:rgba(13,15,19,.42);
-  --hover-dk:#1c1d21;--hover-dk-hi:#26282e;--flow-hl-dk:#4e8fd9;
+  --hover-dk:#1c1d21;--flow-hl-dk:#4e8fd9;
   }
-  /* --hover-dk(-hi) : survols du thème sombre (générique / sur surface élevée, ex-hex en dur des
-     règles de survol) ; --flow-hl-dk : trait de contre-inversion du SVG sombre (la couleur est
+  /* --hover-dk : survol du thème sombre (ex-hex en dur des règles de survol ; --hover-dk-hi, sur surface élevée, est
+     parti avec l'onglet souligné de « Tout voir », son seul lecteur — A910) ; --flow-hl-dk : trait de contre-inversion du SVG sombre (la couleur est
      choisie pour rendre juste APRÈS le filtre invert+hue-rotate). v4.31.0 : plus AUCUN hex hors
      déclaration de token — garde-fou scripts/check-colors.mjs (npm run check). */
   [data-theme="dark"]{color-scheme:dark;}
@@ -2007,7 +2007,7 @@
      d'invitation à recharger depuis un écran de soin). Pleine largeur HORS de `main`, donc sous le
      rail A→Z : z 16 — au-dessus du rail (15), toujours SOUS l'en-tête (20) ; sans `position` un
      z-index est inerte, les deux vont ensemble. ⚠ EXEMPTÉ D'A11 (audit 9d) : A11 vise la surface
-     de CRISE — et la notice d'auteur ATTEND son acquittement (`sysBannerOn()`). Détail : doctrine-css.md C35. */
+     de CRISE. (La notice d'auteur qui attendait son acquittement a quitté l'accueil, A908.) Détail : doctrine-css.md C35. */
   /* v5.30 (A353) : une BULLE posée sur l'ambiance — l'en-tête blanc auquel la bande s'attachait n'existe plus. */
   .sys-banner{position:relative;z-index:16;display:flex;align-items:center;gap:8px;margin:4px 12px 12px;padding:8px 14px;background:var(--primary-soft);border:1px solid var(--primary-200);border-radius:var(--r-4);color:var(--ink);font-size:12px;line-height:1.35}
   .sys-banner[hidden]{display:none}
@@ -2195,6 +2195,22 @@
      des rangées suffisent, et une section de plus retardait la liste (seuil via html.zw1200,
      jamais une media query — règle 10). */
   .qa-sec{margin:0 0 24px}   /* A517 : le même pas qu'entre deux groupes (gap de .dir-book) */
+  /* A912 : le sommaire collant de l'éditeur d'aide — sous l'en-tête, sur l'ambiance, une ligne qui défile de côté.
+     Pastilles de 32 px (règle 9, hors crise) ; clavier ouvert, il redevient du flux comme tout le chrome (C11). */
+  .ed-secs{position:sticky;top:var(--stick-top,60px);z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
+    margin:0 0 12px;padding:8px 0;background:var(--amb);border-bottom:1px solid var(--line)}
+  .ed-secs::-webkit-scrollbar{display:none}
+  .ed-secs [data-edsecs]{flex:none;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--work);
+    font-family:inherit;font-size:var(--t-body);font-weight:700;color:var(--ink);white-space:nowrap;cursor:pointer;touch-action:manipulation}
+  .ed-secs [data-edsecs].on{background:var(--act);border-color:var(--act);color:var(--on-primary)}
+  .ed-secs [data-edsecs]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  html.kbd .ed-secs{position:static}
+  /* Un champ qui prend le focus ne doit pas se loger SOUS la rangée : la marge de défilement la compte — seulement quand
+     elle est AFFICHÉE : un bloc ouvert sur sa page (`ed-focus`, A521) masque tout le reste, la rangée comprise. */
+  html:not(.kbd):has(body.view-edit:not(.ed-focus) .ed-secs){scroll-padding-top:calc(var(--stick-top,64px) + 56px)}
+  /* A911 : l'Accès direct vide, en note grise sur le lanceur (registre MÉMO, A804) — l'étoile est celle des rangées. */
+  .lan-vide{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:var(--t-body);line-height:1.4;color:var(--ink-2)}
+  .lan-vi{flex:none;display:inline-flex;color:var(--ink-2)}
   /* ══ COLLECTIONS (A475) ══ La rangée du téléphone reprend les puces de catégorie ; l'en-tête d'une
      collection ouverte dit « à vous seul » avant son nom ; le signet (`bookmark`) les distingue du livre. */
   .coll-rail .dir-h{margin-top:12px}
@@ -4002,16 +4018,10 @@
      texte de l'étape. A383 : dans un bloc, la réponse passe SOUS l'étape (plus de flèche). */
   .li .li-exp{flex:0 1 34%;min-width:0;font-size:12px;color:var(--ink-soft)}
   .li .li-exp:focus{color:var(--ink)}
-  .all-tabs{display:flex;gap:4px;margin:0 0 10px;border-bottom:1px solid var(--line)}
-  .at-b{appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;
-    padding:0 12px;min-height:44px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink-soft);
-    cursor:pointer;touch-action:manipulation;border-radius:8px 8px 0 0}
-  .at-b.on{color:var(--act);border-bottom-color:var(--act);font-weight:600}
-  .at-b:focus-visible{outline:2px solid var(--act);outline-offset:2px}
-  /* `--hover` n'existait pas (cf. .rt-lnk) ; surface ÉLEVÉE → `-hi` la nuit, `--hover-dk` nu
-     (#1c1d21) serait indiscernable de la matière de travail (#1e232b). */
-  @media (pointer:fine){.at-b:not(.on):hover{background:var(--amb-2)}
-    [data-theme="dark"] .at-b:not(.on):hover{background:var(--hover-dk-hi)}}
+  /* A910 : Page · Schéma au SÉLECTEUR SEGMENTÉ de l'app (`.seg` : piste --amb-2, pastille --work) — l'onglet
+     souligné qu'il remplace était la seule manette de l'app dessinée ainsi. Largeur bornée : deux mots, pas une barre. */
+  .all-tabs{margin:0 0 10px;max-width:300px}
+  .at-b{touch-action:manipulation}
   .all-svg{margin:0 0 10px}
   .care-flat{margin:0 0 6px}
   .cf-stage{padding:0 0 20px}
@@ -8351,6 +8361,9 @@
   .wl-btn{min-height:56px;border-radius:var(--r-4);font-size:var(--t-step);font-weight:800;box-shadow:var(--shadow-cur)}
   .wl-sec{min-height:56px;background:var(--work);border:1px solid var(--work-line);color:var(--ink);font-weight:700;box-shadow:var(--shadow-up)}
   .wl-links{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;color:var(--ink-2);font-size:var(--t-item)}
+  /* A908 : la porte « Me connecter » porte sa précision sur une seconde ligne, sans changer la hauteur de 56 px. */
+  .wl-sec#welcomeLogin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2}
+  .wl-sub{font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   .wl-lnk{min-height:44px;padding:0 10px;border:0;background:none;font-family:inherit;font-size:var(--t-item);font-weight:700;color:var(--act);cursor:pointer}
   .wl-lnk:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   /* A460 : rouvert depuis Moi, l'accueil efface les portes devenues sans objet (et le point qui les sépare). */
@@ -10623,36 +10636,14 @@
       <div class="dir-row has-av" style="--catcol:#905a39">
         <span class="dir-av" aria-hidden="true"></span>
         <div class="dir-main">
-          <button class="card-open" data-open="fmwb85edhsfgk0kun"><span class="dir-t">Arrêt cardiaque (ACR) — algorithme</span></button>
+          <button class="card-open" data-open="fmx68kpr61p9p81a1"><span class="dir-t">Arrêt cardiaque (ACR) — algorithme</span></button>
           <span class="dir-sub"><span class="dir-id"><span class="dir-cat m-dur"><span class="cat-dot" style="--catcol:#905a39"></span>SMUR</span><b class="dir-disc">adulte</b></span><span class="dir-st b">△ À relire</span></span>
           
           
         </div>
-        <button class="pinbtn on" data-pin="fmwb85edhsfgk0kun" aria-label="Désépingler" title="Désépingler"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.6-4.7 4.2 1.3 6.2L12 16.6 6.4 19.8l1.3-6.2L3 9.4l6.3-.6L12 3z"></path></svg></button>
+        <button class="pinbtn on" data-pin="fmx68kpr61p9p81a1" aria-label="Désépingler" title="Désépingler"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.6-4.7 4.2 1.3 6.2L12 16.6 6.4 19.8l1.3-6.2L3 9.4l6.3-.6L12 3z"></path></svg></button>
         
-      </div></div></div></div></div><section class="hc-sec" aria-labelledby="hcT"><h2 class="hc-sh" data-grptt="Vos collections">Vos collections<span class="hc-hint">pour vous</span><span class="hc-shn">2</span></h2><div class="dir-book hc-book"><div class="dir-g"><div class="dir-grid"><button type="button" class="hc-row" data-hcoll="kmwb85en61rk6yw5i" data-grptt="Bloc pédia" aria-expanded="false"><span class="hc-ic" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"></path></svg></span><span class="hc-n">Bloc pédia</span><span class="hc-cnt">1</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button><button type="button" class="hc-row" data-hcoll="kmwb85en61mb3zh1d" data-grptt="Garde SMUR" aria-expanded="false"><span class="hc-ic" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"></path></svg></span><span class="hc-n">Garde SMUR</span><span class="hc-cnt">2</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div></div></div></section><h2 class="hc-sh hc-tout" data-grptt="Tout">Tout<span class="hc-hint">par catégorie</span><span class="hc-shn">2</span></h2><div class="dir-book tout by-cat"><div class="dir-g" data-azg="SMUR"><div class="dir-l" data-grptt="SMUR"><button type="button" class="dir-lt" data-gfold="cat:SMUR" aria-expanded="true"><span class="dir-dot" style="--catcol:#905a39" aria-hidden="true"></span><span class="dir-ll">SMUR</span><span class="dir-lr"></span><span class="dir-ln">1</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div><div class="dir-grid">
-      <div class="dir-row has-av" style="--catcol:#905a39">
-        <span class="dir-av" aria-hidden="true"></span>
-        <div class="dir-main">
-          <button class="card-open" data-open="fmwb85edhsfgk0kun"><span class="dir-t">Arrêt cardiaque (ACR) — algorithme</span></button>
-          <span class="dir-sub"><span class="dir-id"><span class="dir-cat m-dur"><span class="cat-dot" style="--catcol:#905a39"></span>SMUR</span><b class="dir-disc">adulte</b></span><span class="dir-st b">△ À relire</span></span>
-          
-          
-        </div>
-        <button class="pinbtn on" data-pin="fmwb85edhsfgk0kun" aria-label="Désépingler" title="Désépingler"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.6-4.7 4.2 1.3 6.2L12 16.6 6.4 19.8l1.3-6.2L3 9.4l6.3-.6L12 3z"></path></svg></button>
-        
-      </div></div></div><div class="dir-g" data-azg="Urgences"><div class="dir-l" data-grptt="Urgences"><button type="button" class="dir-lt" data-gfold="cat:Urgences" aria-expanded="true"><span class="dir-dot" style="--catcol:#7a2f6b" aria-hidden="true"></span><span class="dir-ll">Urgences</span><span class="dir-lr"></span><span class="dir-ln">1</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div><div class="dir-grid">
-      <div class="dir-row has-av" style="--catcol:#7a2f6b">
-        <span class="dir-av" aria-hidden="true"></span>
-        <div class="dir-main">
-          <button class="card-open" data-open="fmwb85edc1bnv005i"><span class="dir-t">Anaphylaxie (choc anaphylactique)</span></button>
-          <span class="dir-sub"><span class="dir-id"><span class="dir-cat"><span class="cat-dot" style="--catcol:#7a2f6b"></span>Urgences</span><b class="dir-disc">adulte</b></span><span class="dir-st b">△ À relire</span></span>
-          
-          
-        </div>
-        <button class="pinbtn" data-pin="fmwb85edc1bnv005i" aria-label="Épingler en accès direct" title="Épingler en accès direct"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.6-4.7 4.2 1.3 6.2L12 16.6 6.4 19.8l1.3-6.2L3 9.4l6.3-.6L12 3z"></path></svg></button>
-        
-      </div></div></div></div></div></div>
+      </div></div></div></div></div><section class="hc-sec" aria-labelledby="hcT"><h2 class="hc-sh" data-grptt="Vos collections">Vos collections<span class="hc-hint">pour vous</span><span class="hc-shn">2</span></h2><div class="dir-book hc-book"><div class="dir-g"><div class="dir-grid"><button type="button" class="hc-row" data-hcoll="kmx68kpsd10o9o8a1" data-grptt="Bloc pédia" aria-expanded="false"><span class="hc-ic" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"></path></svg></span><span class="hc-n">Bloc pédia</span><span class="hc-cnt">1</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button><button type="button" class="hc-row" data-hcoll="kmx68kpsd19vceti7" data-grptt="Garde SMUR" aria-expanded="false"><span class="hc-ic" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"></path></svg></span><span class="hc-n">Garde SMUR</span><span class="hc-cnt">2</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div></div></div></section><div class="dir-book hc-book"><div class="dir-g"><div class="dir-grid"><button type="button" class="hc-row hc-all" data-gotout=""><span class="hc-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z"></path><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"></path></svg></span><span class="hc-n">Toutes les aides et protocoles</span><span class="hc-cnt">2</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div></div></div></div></div>
 <p class="ds-cap">Capture réelle, accueil au téléphone (A347, A389, A475) : tuiles d’Accès direct (liseré de catégorie 6 px), rangée « Mes collections · à vous seul », ligne de COMPTE qui porte « Sélectionner », puis les cartes rangées par catégorie — identité à gauche (nature · discriminant · ● catégorie · bibliothèque), UN état en mots à droite (A338, A422), étoile d’épinglage. La couleur de catégorie ne vit que dans le liseré et la pastille.</p></div>
 <div class="ds-scope" data-theme="dark"><p class="ds-lab">Thème sombre</p>
 
@@ -10660,35 +10651,13 @@
       <div class="dir-row has-av" style="--catcol:#905a39">
         <span class="dir-av" aria-hidden="true"></span>
         <div class="dir-main">
-          <button class="card-open" data-open="fmwb85edhsfgk0kun"><span class="dir-t">Arrêt cardiaque (ACR) — algorithme</span></button>
+          <button class="card-open" data-open="fmx68kpr61p9p81a1"><span class="dir-t">Arrêt cardiaque (ACR) — algorithme</span></button>
           <span class="dir-sub"><span class="dir-id"><span class="dir-cat m-dur"><span class="cat-dot" style="--catcol:#905a39"></span>SMUR</span><b class="dir-disc">adulte</b></span><span class="dir-st b">△ À relire</span></span>
           
           
         </div>
-        <button class="pinbtn on" data-pin="fmwb85edhsfgk0kun" aria-label="Désépingler" title="Désépingler"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.6-4.7 4.2 1.3 6.2L12 16.6 6.4 19.8l1.3-6.2L3 9.4l6.3-.6L12 3z"></path></svg></button>
+        <button class="pinbtn on" data-pin="fmx68kpr61p9p81a1" aria-label="Désépingler" title="Désépingler"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.6-4.7 4.2 1.3 6.2L12 16.6 6.4 19.8l1.3-6.2L3 9.4l6.3-.6L12 3z"></path></svg></button>
         
-      </div></div></div></div></div><section class="hc-sec" aria-labelledby="hcT"><h2 class="hc-sh" data-grptt="Vos collections">Vos collections<span class="hc-hint">pour vous</span><span class="hc-shn">2</span></h2><div class="dir-book hc-book"><div class="dir-g"><div class="dir-grid"><button type="button" class="hc-row" data-hcoll="kmwb85en61rk6yw5i" data-grptt="Bloc pédia" aria-expanded="false"><span class="hc-ic" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"></path></svg></span><span class="hc-n">Bloc pédia</span><span class="hc-cnt">1</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button><button type="button" class="hc-row" data-hcoll="kmwb85en61mb3zh1d" data-grptt="Garde SMUR" aria-expanded="false"><span class="hc-ic" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"></path></svg></span><span class="hc-n">Garde SMUR</span><span class="hc-cnt">2</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div></div></div></section><h2 class="hc-sh hc-tout" data-grptt="Tout">Tout<span class="hc-hint">par catégorie</span><span class="hc-shn">2</span></h2><div class="dir-book tout by-cat"><div class="dir-g" data-azg="SMUR"><div class="dir-l" data-grptt="SMUR"><button type="button" class="dir-lt" data-gfold="cat:SMUR" aria-expanded="true"><span class="dir-dot" style="--catcol:#905a39" aria-hidden="true"></span><span class="dir-ll">SMUR</span><span class="dir-lr"></span><span class="dir-ln">1</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div><div class="dir-grid">
-      <div class="dir-row has-av" style="--catcol:#905a39">
-        <span class="dir-av" aria-hidden="true"></span>
-        <div class="dir-main">
-          <button class="card-open" data-open="fmwb85edhsfgk0kun"><span class="dir-t">Arrêt cardiaque (ACR) — algorithme</span></button>
-          <span class="dir-sub"><span class="dir-id"><span class="dir-cat m-dur"><span class="cat-dot" style="--catcol:#905a39"></span>SMUR</span><b class="dir-disc">adulte</b></span><span class="dir-st b">△ À relire</span></span>
-          
-          
-        </div>
-        <button class="pinbtn on" data-pin="fmwb85edhsfgk0kun" aria-label="Désépingler" title="Désépingler"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.6-4.7 4.2 1.3 6.2L12 16.6 6.4 19.8l1.3-6.2L3 9.4l6.3-.6L12 3z"></path></svg></button>
-        
-      </div></div></div><div class="dir-g" data-azg="Urgences"><div class="dir-l" data-grptt="Urgences"><button type="button" class="dir-lt" data-gfold="cat:Urgences" aria-expanded="true"><span class="dir-dot" style="--catcol:#7a2f6b" aria-hidden="true"></span><span class="dir-ll">Urgences</span><span class="dir-lr"></span><span class="dir-ln">1</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div><div class="dir-grid">
-      <div class="dir-row has-av" style="--catcol:#7a2f6b">
-        <span class="dir-av" aria-hidden="true"></span>
-        <div class="dir-main">
-          <button class="card-open" data-open="fmwb85edc1bnv005i"><span class="dir-t">Anaphylaxie (choc anaphylactique)</span></button>
-          <span class="dir-sub"><span class="dir-id"><span class="dir-cat"><span class="cat-dot" style="--catcol:#7a2f6b"></span>Urgences</span><b class="dir-disc">adulte</b></span><span class="dir-st b">△ À relire</span></span>
-          
-          
-        </div>
-        <button class="pinbtn" data-pin="fmwb85edc1bnv005i" aria-label="Épingler en accès direct" title="Épingler en accès direct"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.6-4.7 4.2 1.3 6.2L12 16.6 6.4 19.8l1.3-6.2L3 9.4l6.3-.6L12 3z"></path></svg></button>
-        
-      </div></div></div></div></div></div>
+      </div></div></div></div></div><section class="hc-sec" aria-labelledby="hcT"><h2 class="hc-sh" data-grptt="Vos collections">Vos collections<span class="hc-hint">pour vous</span><span class="hc-shn">2</span></h2><div class="dir-book hc-book"><div class="dir-g"><div class="dir-grid"><button type="button" class="hc-row" data-hcoll="kmx68kpsd10o9o8a1" data-grptt="Bloc pédia" aria-expanded="false"><span class="hc-ic" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"></path></svg></span><span class="hc-n">Bloc pédia</span><span class="hc-cnt">1</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button><button type="button" class="hc-row" data-hcoll="kmx68kpsd19vceti7" data-grptt="Garde SMUR" aria-expanded="false"><span class="hc-ic" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"></path></svg></span><span class="hc-n">Garde SMUR</span><span class="hc-cnt">2</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div></div></div></section><div class="dir-book hc-book"><div class="dir-g"><div class="dir-grid"><button type="button" class="hc-row hc-all" data-gotout=""><span class="hc-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z"></path><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"></path></svg></span><span class="hc-n">Toutes les aides et protocoles</span><span class="hc-cnt">2</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div></div></div></div></div>
 <p class="ds-cap">Capture réelle, accueil au téléphone (A347, A389, A475) : tuiles d’Accès direct (liseré de catégorie 6 px), rangée « Mes collections · à vous seul », ligne de COMPTE qui porte « Sélectionner », puis les cartes rangées par catégorie — identité à gauche (nature · discriminant · ● catégorie · bibliothèque), UN état en mots à droite (A338, A422), étoile d’épinglage. La couleur de catégorie ne vit que dans le liseré et la pastille.</p></div>
 </body></html>
