@@ -119,6 +119,13 @@ dans l'ordre de l'écran coûtait l'équivalent de 21 écrans de défilement, co
   (`scroll-padding-top`) : un champ qui prend le focus ne se loge pas dessous (mesuré : champ à 370 px, rangée à
   307 px). Pastilles de 32 px (règle 9, hors crise).
 
+- **Le titre d'une section reste à l'écran** quand la porte « ＋ » y ajoute une ligne (`edListTitre`). La ligne est
+  centrée (J186) ; le centrage seul ne garantissait pas que le titre passe SOUS les couches collantes, dont le
+  sommaire fait désormais partie (la CI l'a pris à 667 px : ligne à 229 px, « Repères posologiques » hors de l'écran ;
+  reproduit au banc en allongeant la section : 231 px). La page remonte juste assez pour poser le titre sous la pile,
+  sans faire sortir la ligne par le bas (la porte collante y occupe ~64 px) : quand la section est plus haute que
+  l'écran, la ligne où l'on écrit l'emporte.
+
 **Témoins.** `tests.html` : `edSecsHtml` sur une aide vide (les sections toujours présentes, dans l'ordre) et pleine
 (chaque section présente a sa pastille, les outils en dernier, la première allumée). Mesuré au banc (Chromium,
 iPhone 13 et 1366 px) : saut juste sous la rangée (117 px), suivi au défilement, focus visible. **Non vérifié** :
