@@ -7450,7 +7450,10 @@ for (const H of [844, 667]) {
       out.cas[kind]={cree:l.length>n0,haut:Math.round(bb.top),barre:barre(),
         focus:c===document.activeElement,
         ligneVisible:bb.top>=0&&bb.bottom<=innerHeight,
-        titreSection:!!lb&&lb.top>=0&&lb.bottom<=innerHeight};}
+        titreSection:!!lb&&lb.top>=0&&lb.bottom<=innerHeight,
+        /* De quoi lire un échec sans le banc qui l'a produit (rouge en CI à 667 px, vert au banc). */
+        diag:{tag:c.tagName,h:Math.round(bb.height),titre:lb?Math.round(lb.top):null,section:fs?Math.round(fs.getBoundingClientRect().height):null,
+          y:Math.round(scrollY),vh:innerHeight,sous:Math.round((document.getElementById('edSecs')||document.body).getBoundingClientRect().bottom)}};}
     return out;});
   const P=`${H}`;
   // TÉMOIN : sans pointeur grossier, le défaut d'origine ne peut PAS se produire — un vert
@@ -7470,7 +7473,7 @@ for (const H of [844, 667]) {
    t(`${P} · « poso » : la ligne est visible ET focalisée`,
      c.ligneVisible===true&&c.focus===true, JSON.stringify(c));
    t(`${P} · « poso » : son TITRE DE SECTION reste à l'écran (centrage tenu)`,
-     c.titreSection===true, `haut de ligne = ${c.haut} px`);}
+     c.titreSection===true, `haut de ligne = ${c.haut} px · ${JSON.stringify(c.diag||{})}`);}
   await page.close();
 }
 });
