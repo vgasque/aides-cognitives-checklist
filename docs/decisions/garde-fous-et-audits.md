@@ -227,6 +227,15 @@
     l'époque comptait les `$$` et vérifiait la PARITÉ — or un `$$` amputé ne matche plus le
     motif, il disparaît du compte des deux côtés et la parité reste vraie. Un contrôle aveugle au
     défaut qu'il prétend couvrir ne vaut rien (leçon v4.31.1, redite ici au prix fort).
+    **UNE VARIABLE DÉCLARÉE DEUX FOIS (02/12/2026).** `rls-tests.sql` est un seul bloc `do $$` à 74 variables. À la
+    v5.190, le bloc 27 a redéclaré `hal`, déjà pris par le bloc 26 : PostgreSQL refuse alors le bloc ENTIER à la
+    lecture (« 42601: duplicate declaration »), avant sa première ligne. Le fichier est resté inexécutable trois
+    versions (5.190 à 5.192) et c'est l'auteur qui l'a trouvé, en le collant. La cause de méthode : les blocs neufs
+    étaient rejoués dans une base locale par un montage qui RECONSTRUISAIT le `declare` au lieu de lire celui du
+    fichier — on vérifiait donc autre chose que ce qui était livré. Deux remèdes : `check-sql` relève toute
+    variable déclarée deux fois (vérifié capable d'échouer : `hal` remis → rouge) ; et la vérification locale joue
+    désormais `schema.sql` ENTIER (deux fois, pour le rejeu) puis `rls-tests.sql` ENTIER, tels quels, devant un
+    faux Supabase minimal (rôles, `auth`, `storage`, `pgcrypto`). Ce montage n'est pas dans le dépôt.
   `check-upload.mjs` (v5.0.0) tient la porte des ENTRÉES DE FICHIER : un seul
   `<input type="file">` dans tout le fichier (il y en avait cinq), aucun `accept` écrit à la main
   (il vient de `UP_KINDS`, sur la même ligne que la signature qui sera vérifiée), aucun `accept`

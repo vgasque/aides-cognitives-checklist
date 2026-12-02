@@ -66,7 +66,7 @@ declare
   hal   uuid := 'a8920000-0000-0000-0000-000000000004';
   v_s26 uuid := 'a8920000-0000-0000-0000-0000000000a1';
   gil   uuid := 'a8970000-0000-0000-0000-000000000001';
-  hal   uuid := 'a8970000-0000-0000-0000-000000000002';
+  hugo  uuid := 'a8970000-0000-0000-0000-000000000002';
   v_s27 uuid := 'a8970000-0000-0000-0000-0000000000a1';
   ivo   uuid := 'a8980000-0000-0000-0000-000000000001';
   jan   uuid := 'a8980000-0000-0000-0000-000000000002';
@@ -3070,8 +3070,8 @@ begin
 
   ------------------------------------------------------------------ 27. La veille app fermée (A897)
   reset role;
-  insert into auth.users (id, email, email_confirmed_at) values (gil,'gil@test.local',now()),(hal,'hal@test.local',now());
-  insert into public.user_status(user_id,email,status) values (gil,'gil@test.local','approved'),(hal,'hal@test.local','approved')
+  insert into auth.users (id, email, email_confirmed_at) values (gil,'gil@test.local',now()),(hugo,'hugo@test.local',now());
+  insert into public.user_status(user_id,email,status) values (gil,'gil@test.local','approved'),(hugo,'hugo@test.local','approved')
     on conflict (user_id) do update set status='approved';
   insert into auth.sessions(id, user_id) values (v_s27, gil);
   -- 27.1 Déposer une demande : chercher sans IA est accepté ; lire sans IA branchée est refusé ; une demande hors forme aussi.
@@ -3104,10 +3104,10 @@ begin
   begin perform public.veille_save_srv(gil, 1, null, '{}'::jsonb, null, now());
     raise exception 'ÉCHEC 27.2 : un compte appelle veille_save_srv';
   exception when insufficient_privilege then null; end;
-  begin perform public.ia_take_srv(hal, 'claude', 'm', 5, 15);
+  begin perform public.ia_take_srv(hugo, 'claude', 'm', 5, 15);
     raise exception 'ÉCHEC 27.2 : un compte appelle ia_take_srv';
   exception when insufficient_privilege then null; end;
-  begin perform public.ia_take_core(hal, 'claude', 'm', 5, 15);
+  begin perform public.ia_take_core(hugo, 'claude', 'm', 5, 15);
     raise exception 'ÉCHEC 27.2 : un compte appelle ia_take_core';
   exception when insufficient_privilege then null; end;
   reset role;
@@ -3142,7 +3142,7 @@ begin
   if v_j->'els'->'a1'->'ids'->>0 is distinct from 'pm:401' then raise exception 'ÉCHEC 27.5 : le compte ne relit pas son résultat (%)', v_j; end if;
   v_j := public.veille_job_me();
   if v_j->>'prep_at' is null or v_j->>'tick' is null then raise exception 'ÉCHEC 27.5 : veille_job_me ne dit ni le résultat ni le passage de la tâche (%)', v_j; end if;
-  perform set_config('request.jwt.claims', json_build_object('sub',hal,'role','authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub',hugo,'role','authenticated')::text, true);
   if public.veille_prep() is not null then raise exception 'ÉCHEC 27.5 : un compte lit le résultat d''un autre'; end if;
   v_j := public.veille_job_me();
   if (v_j->>'tier')::int <> 0 or v_j->>'prep_at' is not null then raise exception 'ÉCHEC 27.5 : un compte voit la tâche d''un autre (%)', v_j; end if;
