@@ -1,5 +1,26 @@
 # Journal des modifications
 
+## [6.3.0] — 2026-12-02
+Après une revue d'usage : une bienvenue sans bandeau, des menus plus courts, un seul accueil, l'éditeur dans l'ordre
+de la lecture (A908-A912). Rien à faire sur le serveur ; aucun changement du modèle.
+- La bienvenue propose « Découvrir avec 2 exemples », puis « Me connecter » (facultatif), puis en liens « Partir de
+  zéro » et « Rejoindre une session ». La responsabilité du contenu y est dite une fois.
+- L'accueil n'affiche plus de bandeau : ni « Vous êtes l'auteur… », ni « Besoin d'exemples ? », ni « 2 aides
+  d'exemple ajoutées ». Une aide à valider le dit sur sa rangée (« △ À relire »). Les exemples restent dans Moi ›
+  « Revoir l'accueil ».
+- Un seul accueil, le lanceur, dès la première aide : Accès direct, collections, ouvertes récemment et « Toutes les
+  aides et protocoles ». Les deux exemples arrivent épinglés à l'Accès direct ; un Accès direct vide dit comment le
+  remplir. Le tri et les filtres sont dans « Toutes les aides et protocoles ».
+- Menu ⋯ d'une aide : « Complication » n'y est plus avant la session (elle est au quai dès le démarrage) ; modifier,
+  versions, collection, lien et export sont sous « L'aide › », avant comme pendant la session ; « Répéter en
+  exercice » ne s'affiche plus, grisée, pendant une session réelle.
+- « Tout voir » : Page et Schéma au sélecteur de l'app ; le contexte local et la liste des repères ne s'ajoutent plus
+  sous la vue d'ensemble (ils restent en « Un bloc »). La bande des repères en pied de la Page reste, pour le papier.
+- L'éditeur d'une aide suit l'ordre de l'écran de lecture : condition d'entrée, « Ne pas oublier », structure,
+  complications, revues, « À vérifier », repères, références, contexte local, puis minuteurs et compteurs. Une rangée
+  de pastilles, collée sous l'en-tête, amène à chaque section et suit le défilement ; clavier ouvert, elle défile
+  avec la page.
+
 ## [6.2.0] — 2026-12-02
 Par défaut tout le protocole ; la Page et l'élément depuis la correction (A906-A907). Rien à faire sur le serveur.
 - Un cas porte de nouveau sur tout le protocole par défaut, même titré en « # ». « Choisir un chapitre » le fait
@@ -234,20 +255,3 @@ La pastille choisie se voit de nouveau ; la veille automatique ne retient plus u
 - Téléphone, onglet « Moi » : la rangée « Connecter un appareil » ouvre directement le viseur.
 - Une rangée « Connexions temporaires » rappelle les appareils en cours et les fins de garde, et mène à leur page.
 - Avec le texte agrandi sur un petit écran, un libellé de « Moi » passe sur deux lignes au lieu d'être coupé.
-
-## [5.181.0] — 2026-12-01
-« Moi » rangé au téléphone, la veille réglée depuis l'éditeur, les recommandations jamais coupées (A880-A882).
-Ni schéma ni fonction à redéployer.
-- Téléphone, onglet « Moi » : le compte est en tête, puis « À suivre » (À faire, Veille, Apprendre), puis des rangées
-  groupées — Rangement, Réglages, Cet appareil. Chaque rangée ouvre sa page et dit son état. La page passe de 4,2
-  écrans à 1,5.
-- Pendant une connexion (saisie du code), la page ne montre que la connexion. Sans compte, « Se connecter » est la
-  première rangée.
-- Administrateur : la porte « Administration » est sous le compte.
-- Au bureau, et dans la fenêtre « Moi » ouverte depuis une aide, rien ne change.
-- Éditeurs d'aide et de protocole, « Identité » : une rangée « Veille » avec « Régler ». Elle vaut pour un brouillon ;
-  la recherche commence à la validation.
-- Veille : les recommandations sont cherchées à part, dans tout PubMed. Une recommandation parue dans une revue non
-  suivie arrive, et aucune n'est écartée par la limite des 25 parutions les plus récentes.
-- Veille : quand une recherche trouve plus de 25 parutions, « À lire » le dit et indique comment resserrer.
-- Non vérifié : Safari sur iPhone (retour par glissement, clavier sur la page « Compte »).

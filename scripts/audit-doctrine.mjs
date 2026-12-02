@@ -1829,32 +1829,40 @@ await sec('T13 · les fiches d\'exemple exercent la doctrine qu\'elles enseignen
   await page.close();
 }
 
-/* LOT T13 — J0-D6 : LE MESSAGE DES EXEMPLES N'EST PAS UNE SNACKBAR. Mesuré à l'audit J0, elle
-   recouvrait 60,7 % du bouton d'action primaire à l'instant où un nouveau venu venait de le
-   presser. Une snackbar accuse un geste ; ceci AVERTIT, et doit tenir. */
+/* LOT T13 — J0-D6 : LE MESSAGE DES EXEMPLES N'EST PAS UNE SNACKBAR — et, depuis A908, il n'y a plus de message du
+   tout : la bienvenue vient de dire la responsabilité du contenu, et chaque exemple arrive « △ À relire » sur sa
+   rangée. Le témoin garde ce que J0-D6 protégeait (rien ne recouvre l'écran qu'on vient d'obtenir) et mesure la
+   bienvenue A908 : trois portes, la deuxième « Me connecter » dit qu'elle est facultative. */
 {
   const page = await br.newPage({viewport:{width:390,height:844},hasTouch:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);
   await page.waitForFunction(()=>!document.querySelector('.boot-load'));
-  const r = await page.evaluate(async()=>{const w=m=>new Promise(x=>setTimeout(x,m));
-    /* PAS `amorce()` ici, à dessein : cette sonde MESURE le trajet d'accueil lui-même (nombre de
-       paragraphes, position du CTA, bandeau) — l'amorçage est son SUJET, pas sa mise en condition. */
+  /* PAS `amorce()` ici, à dessein : cette sonde MESURE le trajet d'accueil lui-même (paragraphes, portes,
+     ce qui suit l'ajout) — l'amorçage est son SUJET, pas sa mise en condition. */
+  const r0 = await page.evaluate(()=>{
     const m=document.getElementById('welcomeModal');
-    const paras=m.querySelectorAll('p').length;
-    const b=[...document.querySelectorAll('button')].find(x=>/Commencer/.test(x.textContent))||document.querySelector('#welcomeModal.on .ai-x');
-    if(b)b.click(); await __acCalme(300);
-    const cta=[...document.querySelectorAll('button')].find(x=>x.id==='seedAdd');
-    const av=cta?cta.getBoundingClientRect():null;
-    if(cta)cta.click(); await w(900);
-    const ban=document.getElementById('sysBanner');
-    const rec=(()=>{if(!ban||ban.hidden||!av)return 0;const r2=ban.getBoundingClientRect();
-      return Math.round(Math.max(0,Math.min(r2.bottom,av.bottom)-Math.max(r2.top,av.top))/av.height*100);})();
-    return {paras,bandeau:!!ban&&!ban.hidden,toasts:document.querySelectorAll('.toast').length,rec};});
+    const sec=document.getElementById('welcomeLogin');
+    const o={paras:m.querySelectorAll('p').length,portes:{login:sec?sec.textContent.replace(/\s+/g,' ').trim():'',
+      liens:[...m.querySelectorAll('.wl-lnk')].map(x=>x.textContent.trim())}};
+    document.getElementById('welcomeSeed').click();return o;});
+  await page.waitForFunction(()=>typeof fiches!=='undefined'&&fiches.length>=2);
+  await calme(page, 400);
+  const r = await page.evaluate((r0)=>{const ban=document.getElementById('sysBanner');
+    return {...r0,bandeau:!!ban&&!ban.hidden,toasts:document.querySelectorAll('.toast').length,
+      notices:document.querySelectorAll('main .notice:not([hidden])').length,
+      relire:(document.querySelector('main').textContent.match(/À relire/g)||[]).length,
+      lanceur:!!document.querySelector('[data-gotout]'),
+      acces:[...document.querySelectorAll('.dir-book.pinned .card-open')].map(x=>x.textContent.trim().slice(0,12)),
+      repertoire:!!document.querySelector('.dir-book.tout')};},r0);
   t(`l'écran de bienvenue ne fait plus le tour du produit (≤ 2 paragraphes)`, r.paras<=2, `${r.paras}`);
-  t(`les exemples s'annoncent par le BANDEAU, pas par une snackbar`, r.bandeau===true && r.toasts===0,
-    `bandeau=${r.bandeau}, snackbars=${r.toasts}`);
-  t(`… et il ne recouvre plus le bouton d'action (0 %)`, r.rec===0, `${r.rec} %`);
+  t(`A908 : la deuxième porte est « Me connecter », et elle se dit facultative`, /^Me connecter/.test(r.portes.login)&&/facultatif/.test(r.portes.login), JSON.stringify(r.portes));
+  t(`A908 : « Partir de zéro » et « Rejoindre une session » en liens`, r.portes.liens.join('|')==='Partir de zéro|Rejoindre une session', JSON.stringify(r.portes.liens));
+  t(`A908 : après l'ajout des exemples, ni bandeau, ni snackbar, ni notice sur l'accueil`, r.bandeau===false&&r.toasts===0&&r.notices===0,
+    `bandeau=${r.bandeau}, snackbars=${r.toasts}, notices=${r.notices}`);
+  t(`… et l'état « À relire » se lit sur les aides elles-mêmes`, r.relire>=2, `${r.relire}`);
+  t(`A911 : avec deux aides, l'accueil est déjà le lanceur — pas le répertoire`, r.lanceur&&!r.repertoire, JSON.stringify({l:r.lanceur,r:r.repertoire}));
+  t(`A911 : … et les deux exemples y sont, épinglés à l'Accès direct`, r.acces.length===2, JSON.stringify(r.acces));
   await page.close();
 }
 });
@@ -2968,32 +2976,16 @@ await sec('ACCUEIL · un geste de chrome ne change pas de vue', async () => {
   const ap=await etat();
   t('épingler ne bascule pas sur les aides seules',
     ap.section==='all'&&ap.rangees===av.rangees&&ap.natures.length===2, JSON.stringify(ap));
-  /* Et la croix d'un bandeau, le geste EXACT qui a été signalé.
-     VOIX SYSTÈME UNIQUE (direction A) : l'amorçage a laissé le bandeau « 2 fiches d'exemple »
-     visible, et tant qu'il l'est la notice auteur ATTEND son créneau. Le témoin passe par le
-     VRAI geste — on acquitte le bandeau, la notice paraît — plutôt que d'exiger un état que
-     l'application ne produit plus (leçon T9 : « un contrôle qui mesure ce que font les crans
-     doit passer par le vrai geste »). */
-  await page.evaluate(()=>{fiches.length=0;protocols.length=0;
-    try{localStorage.removeItem('ac-notice-hidden');}catch(e){}
-    const sb=document.getElementById('sysBanner');
-    if(sb&&!sb.hidden)document.getElementById('sbX').click();
-    state.section='all';render();});
+  /* Et la croix d'un bandeau, le geste EXACT qui avait été signalé (fermer un bandeau effaçait l'invite).
+     A908 : l'accueil n'a plus de bandeau à fermer — le témoin garde la propriété qui reste vraie : sur une
+     bibliothèque vide, l'invite « ＋ Créer » est là, seule, et aucune notice ne la précède. */
+  await page.evaluate(()=>{fiches.length=0;protocols.length=0;state.section='all';render();});
   await calme(page, 450);
-  /* v5.19.1 : UN bandeau qui présente les DEUX natures (elles y sont comparées) — la propriété
-     gardée reste la même, mais elle se compte sur les invites, pas sur les bandeaux. */
   const c0=await page.evaluate(()=>({n:document.querySelectorAll('.emp-intro').length,
-    k:document.querySelectorAll('[data-emptynew]').length}));
-  const x=await page.$('#noticeX');
-  if(!x)t('témoin : un bandeau fermable est présent', false, 'aucune croix');
-  else{
-    t('témoin : un bandeau fermable est présent, et l\'invite « ＋ Créer » est là',   /* v5.30 (A353) : une seule */
-      c0.n===1&&c0.k===1, JSON.stringify(c0));
-    await x.click();await calme(page, 500);
-    const c1=await page.evaluate(()=>({n:document.querySelectorAll('.emp-intro').length,
-      k:document.querySelectorAll('[data-emptynew]').length,s:state.section}));
-    t('fermer un bandeau n\'efface pas l\'invite',
-      c1.n===1&&c1.k===1&&c1.s==='all', JSON.stringify(c1));}
+    k:document.querySelectorAll('[data-emptynew]').length,notices:document.querySelectorAll('main .notice:not([hidden])').length,
+    x:!!document.getElementById('noticeX')}));
+  t('A908 : bibliothèque vide — aucune notice, aucune croix de bandeau, l\'invite « ＋ Créer » est là',
+    c0.n===1&&c0.k===1&&c0.notices===0&&!c0.x, JSON.stringify(c0));
   await page.close();
 }
 });
@@ -7211,6 +7203,7 @@ await sec('Accueil · A733 le compte se charge jusqu’au bout (aides avant prot
   await page.evaluate(u=>{Auth._setSession({access_token:'at',refresh_token:'rt',expires_in:3600,user:{id:u,email:'k@t.l'}});localStorage.setItem('ac-space',u);},UIDc);
   await page.reload();
   await page.waitForFunction(()=>typeof state!=='undefined'&&!document.querySelector('.boot-load')&&state.view==='library');
+  await page.evaluate(()=>{LANCEUR_SEUIL=1e9;});   // A911 : on mesure la LISTE du compte (le répertoire) ; le rechargement a remis le lanceur
   await page.waitForFunction(()=>typeof fiches!=='undefined'&&fiches.some(f=>/^fA733/.test(f.id)),null,{timeout:8000}).catch(()=>{});
   await calme(page,600);
   const lire=()=>page.evaluate(()=>({load:!!document.querySelector('.acc-load'),
@@ -7252,6 +7245,7 @@ await sec('Accueil · A887 la liste se montre dès que les aides et les protocol
   await page.evaluate(u=>{Auth._setSession({access_token:'at',refresh_token:'rt',expires_in:3600,user:{id:u,email:'k@t.l'}});localStorage.setItem('ac-space',u);},UIDc);
   await page.reload();
   await page.waitForFunction(()=>typeof state!=='undefined'&&!document.querySelector('.boot-load')&&state.view==='library');
+  await page.evaluate(()=>{LANCEUR_SEUIL=1e9;});   // A911 : on mesure la LISTE du compte (le répertoire) ; le rechargement a remis le lanceur
   await page.waitForFunction(()=>!document.querySelector('.acc-load')&&/Aide arrivée/.test((document.querySelector('.home-main')||document.body).innerText),null,{timeout:8000}).catch(()=>{});
   for(let i=0;i<50&&!vuNotes;i++)await new Promise(r=>setTimeout(r,100));   // horloge : on attend que le passage atteigne les notes, retenues au réseau
   const a=await page.evaluate(()=>({load:!!document.querySelector('.acc-load'),la:/Aide arrivée/.test((document.querySelector('.home-main')||document.body).innerText),fini:_syncDoneOnce,arrive:_accArrive}));
@@ -7289,6 +7283,7 @@ await sec('Accueil · A734 un premier chargement interrompu (repris, dit, jamais
       if(pre.pending)localStorage.setItem(spaceKeyFor('ac-sync-first-pending',u,o),'1');},[UIDc,pre,ts]);
     await page.reload();
     await page.waitForFunction(()=>typeof state!=='undefined'&&!document.querySelector('.boot-load')&&state.view==='library');
+    await page.evaluate(()=>{LANCEUR_SEUIL=1e9;});   // A911 : on mesure la LISTE du compte (le répertoire) ; le rechargement a remis le lanceur
     await calme(page,600);
     return page;};
   const lire=page=>page.evaluate(()=>({load:!!document.querySelector('.acc-load'),
@@ -7417,8 +7412,13 @@ for (const H of [844, 667]) {
     /* LE VRAI POINT D'ENTRÉE (doctrine v4.40.0) : `openEdit` pose le brouillon, la sauvegarde de
        version et l'état de restauration — un `state.view='edit'` à la main sauterait tout cela. */
     await openEdit(f.id);await __acCalme(500);
+    /* A912 : le sommaire des sections (`#edSecs`) est une couche collante de plus, sous l'en-tête — l'objet créé se pose
+       sous LUI. `--stick-top` ne le compte pas (la rangée s'y cale elle-même : la compter serait circulaire). */
+    const secs=document.getElementById('edSecs'),secsH=secs?Math.round(secs.getBoundingClientRect().height):0;
     const stick=Math.round(parseFloat(getComputedStyle(document.documentElement)
       .getPropertyValue('--stick-top'))||0);
+    /* … sauf quand l'objet créé ouvre son bloc SUR SA PAGE (A521) : tout le reste se retire, la rangée comprise. */
+    const barre=()=>{const e=document.getElementById('edSecs');return e&&e.getClientRects().length?secsH:0;};
     const out={coarse:matchMedia('(pointer:coarse)').matches,stick,vh:innerHeight,cas:{}};
     const ouvrir=async kind=>{
       window.scrollTo(0,1200);await __acCalme(150);
@@ -7437,7 +7437,7 @@ for (const H of [844, 667]) {
       for(let k=0;k<20&&document.querySelectorAll(sel).length<=n0;k++)await __acCalme(100);
       const l=[...document.querySelectorAll(sel)];const c=l[l.length-1];if(!c){out.cas[kind]={absent:true,attendu:sel};continue;}
       const bb=c.getBoundingClientRect();
-      out.cas[kind]={cree:l.length>n0,haut:Math.round(bb.top),
+      out.cas[kind]={cree:l.length>n0,haut:Math.round(bb.top),barre:barre(),
         focusDedans:c.contains(document.activeElement)};}
     /* LIGNE DE LISTE : on exige le CENTRAGE — la ligne visible ET son titre de section avec elle. */
     for(const [kind,key] of [['poso','posology']]){
@@ -7447,10 +7447,13 @@ for (const H of [844, 667]) {
       const bb=c.getBoundingClientRect();
       const fs=c.closest('.list-edit');const lab=fs?fs.querySelector('label'):null;
       const lb=lab?lab.getBoundingClientRect():null;
-      out.cas[kind]={cree:l.length>n0,haut:Math.round(bb.top),
+      out.cas[kind]={cree:l.length>n0,haut:Math.round(bb.top),barre:barre(),
         focus:c===document.activeElement,
         ligneVisible:bb.top>=0&&bb.bottom<=innerHeight,
-        titreSection:!!lb&&lb.top>=0&&lb.bottom<=innerHeight};}
+        titreSection:!!lb&&lb.top>=0&&lb.bottom<=innerHeight,
+        /* De quoi lire un échec sans le banc qui l'a produit (rouge en CI à 667 px, vert au banc). */
+        diag:{tag:c.tagName,h:Math.round(bb.height),titre:lb?Math.round(lb.top):null,section:fs?Math.round(fs.getBoundingClientRect().height):null,
+          y:Math.round(scrollY),vh:innerHeight,sous:Math.round((document.getElementById('edSecs')||document.body).getBoundingClientRect().bottom)}};}
     return out;});
   const P=`${H}`;
   // TÉMOIN : sans pointeur grossier, le défaut d'origine ne peut PAS se produire — un vert
@@ -7462,15 +7465,15 @@ for (const H of [844, 667]) {
     t(`${P} · « ${k} » : l'objet est bien créé`, c.cree===true, JSON.stringify(c));
     // ANCRÉ EN HAUT : sous les couches collantes, et pas 120 px plus bas non plus.
     t(`${P} · « ${k} » : son DÉBUT se pose sous les couches collantes`,
-      typeof c.haut==='number'&&c.haut>=r.stick&&c.haut<=r.stick+24,
-      `haut = ${c.haut} px (attendu entre ${r.stick} et ${r.stick+24})`);
+      typeof c.haut==='number'&&c.haut>=r.stick+(c.barre||0)&&c.haut<=r.stick+(c.barre||0)+24,
+      `haut = ${c.haut} px (attendu entre ${r.stick+(c.barre||0)} et ${r.stick+(c.barre||0)+24} ; sommaire ${c.barre?'affiché':'retiré'})`);
     t(`${P} · « ${k} » : le focus est DANS l'objet créé`, c.focusDedans===true);}
   {const c=r.cas.poso||{};
    t(`${P} · « poso » : la ligne est bien créée`, c.cree===true, JSON.stringify(c));
    t(`${P} · « poso » : la ligne est visible ET focalisée`,
      c.ligneVisible===true&&c.focus===true, JSON.stringify(c));
    t(`${P} · « poso » : son TITRE DE SECTION reste à l'écran (centrage tenu)`,
-     c.titreSection===true, `haut de ligne = ${c.haut} px`);}
+     c.titreSection===true, `haut de ligne = ${c.haut} px · ${JSON.stringify(c.diag||{})}`);}
   await page.close();
 }
 });
@@ -7796,6 +7799,8 @@ for (const W of [390, 1280]) {
     document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(250);
     openRead('ro1');await __acCalme(400);
     document.getElementById('hdrMore').click();await __acCalme(250);
+    /* A909 : la gestion vit sous « L’aide › », avant la session comme pendant. */
+    {const fo=[...document.querySelectorAll('#moreMenu .mm-row, .mm-row')].find(x=>/^L’aide/.test(x.textContent.trim()));if(fo)fo.click();await __acCalme(250);}
     const rows=[...document.querySelectorAll('#moreMenu .mm-row, .mm-row')];
     const mod=rows.find(x=>/^Modifier/.test(x.textContent)),col=rows.find(x=>/Ajouter à une collection/.test(x.textContent));
     out.modOff=!!mod&&mod.disabled;out.colOn=!!col&&!col.disabled;out.colSub=col?col.textContent:'';
@@ -14917,6 +14922,7 @@ await sec('Catalogue · A800 la colonne plus haute que l’écran défile seule'
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
   const r=await page.evaluate(async()=>{const b=document.getElementById('sysBanner');if(b)b.hidden=true;fiches.length=0;protocols.length=0;
+    LANCEUR_SEUIL=0;   // A911 : on entre au catalogue par la porte du LANCEUR (l'amorçage avait relevé le seuil)
     for(let k=0;k<26;k++){const c=await catNew('Catégorie '+(k+1),null);for(let i=0;i<3;i++)protocols.push(migrateProtocol({title:'P '+k+'.'+i,category:c.id}));}
     render();await __acCalme(300);document.querySelector('[data-gotout]').click();await __acCalme(300);document.querySelector('[data-ctglib]').click();await __acCalme(400);
     const v=document.querySelector('.ctg-v1'),hm=document.querySelector('.home-main');
