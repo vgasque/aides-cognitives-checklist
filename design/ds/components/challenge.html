@@ -2205,9 +2205,11 @@
   .ed-secs [data-edsecs].on{background:var(--act);border-color:var(--act);color:var(--on-primary)}
   .ed-secs [data-edsecs]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   html.kbd .ed-secs{position:static}
-  /* Un champ qui prend le focus ne doit pas se loger SOUS la rangée : la marge de défilement la compte — seulement quand
-     elle est AFFICHÉE : un bloc ouvert sur sa page (`ed-focus`, A521) masque tout le reste, la rangée comprise. */
-  html:not(.kbd):has(body.view-edit:not(.ed-focus) .ed-secs){scroll-padding-top:calc(var(--stick-top,64px) + 56px)}
+  /* Un champ qui prend le focus ne doit pas se loger SOUS la rangée : chaque CHAMP de l'éditeur porte sa hauteur en marge
+     de défilement — sauf bloc ouvert sur sa page (`ed-focus`, A521 : la rangée est masquée avec le reste) et clavier
+     ouvert (la rangée est du flux). ⚠ PAS de `scroll-padding-top` sur `html` : mesuré, il faisait défiler la page de
+     141 px à chaque `focus({preventScroll:true})` (Chromium, tactile ou non), et le titre d'une liste sortait de l'écran. */
+  html:not(.kbd) body.view-edit:not(.ed-focus) #main :is(input,textarea,select){scroll-margin-top:48px}
   /* A911 : l'Accès direct vide, en note grise sur le lanceur (registre MÉMO, A804) — l'étoile est celle des rangées. */
   .lan-vide{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:var(--t-body);line-height:1.4;color:var(--ink-2)}
   .lan-vi{flex:none;display:inline-flex;color:var(--ink-2)}

@@ -115,16 +115,20 @@ dans l'ordre de l'écran coûtait l'équivalent de 21 écrans de défilement, co
   `scrollLeft` seulement, jamais `scrollIntoView` (qui ferait bouger la page).
 - **Le clavier** : aucune pastille ne prend le focus d'un champ ; clavier ouvert, la rangée redevient du flux
   (`html.kbd .ed-secs{position:static}`, règle C11) — elle ne poursuit pas le viewport visuel et rien ne saute, son
-  emplacement dans le flux n'ayant jamais changé. Clavier fermé, la marge de défilement compte la rangée
-  (`scroll-padding-top`) : un champ qui prend le focus ne se loge pas dessous (mesuré : champ à 370 px, rangée à
-  307 px). Pastilles de 32 px (règle 9, hors crise).
+  emplacement dans le flux n'ayant jamais changé. Clavier fermé, chaque CHAMP de l'éditeur porte la hauteur de la
+  rangée en marge de défilement (`scroll-margin-top:48px`) : un champ qui prend le focus au Tab ne se loge pas dessous
+  (mesuré : champ à 372 px, rangée à 309 px). Pastilles de 32 px (règle 9, hors crise).
+  **Forme écartée, mesurée : `scroll-padding-top` agrandi sur `html`.** C'était la première version ; sous Chromium,
+  la page défilait de 141 px APRÈS chaque `focus({preventScroll:true})` de la porte « ＋ » (tactile ou non), et le
+  titre de la section sortait de l'écran (la CI l'a pris à 667 px : ligne à 229 px). Retirée, le défilement est
+  calculé à la main : `edVoirHaut` (objet à titre posé sous la pile, rangée comprise quand elle est affichée,
+  `edSousPile`) et `edListVoir` (ligne d'une liste).
 
-- **Le titre d'une section reste à l'écran** quand la porte « ＋ » y ajoute une ligne (`edListTitre`). La ligne est
-  centrée (J186) ; le centrage seul ne garantissait pas que le titre passe SOUS les couches collantes, dont le
-  sommaire fait désormais partie (la CI l'a pris à 667 px : ligne à 229 px, « Repères posologiques » hors de l'écran ;
-  reproduit au banc en allongeant la section : 231 px). La page remonte juste assez pour poser le titre sous la pile,
-  sans faire sortir la ligne par le bas (la porte collante y occupe ~64 px) : quand la section est plus haute que
-  l'écran, la ligne où l'on écrit l'emporte.
+- **Le titre d'une section reste à l'écran** quand la porte « ＋ » y ajoute une ligne (`edListVoir`). La page se pose
+  pour que le titre de la section passe SOUS les couches collantes, dont le sommaire fait désormais partie, sans
+  faire sortir la ligne par le bas (la porte collante y occupe ~64 px) ; quand la section est plus haute que l'écran,
+  la ligne où l'on écrit l'emporte, centrée (J186). Mesuré au banc (390 × 667 et 844, tactile) : ligne à 330 px,
+  titre à 117 px, rangée à 109 px ; section allongée de quatre repères : ligne à 199 px, centrée.
 
 **Témoins.** `tests.html` : `edSecsHtml` sur une aide vide (les sections toujours présentes, dans l'ordre) et pleine
 (chaque section présente a sa pastille, les outils en dernier, la première allumée). Mesuré au banc (Chromium,

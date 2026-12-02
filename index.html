@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-MQQJMhQcUE5EZqHjWtWIQsiU/tYmfZ/scKsWNC9Tq58='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-guRgB+IobuhpvOKZtgdzMkoff2rn7gqn/1E6rYeeIUM='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -2606,9 +2606,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ed-secs [data-edsecs].on{background:var(--act);border-color:var(--act);color:var(--on-primary)}
   .ed-secs [data-edsecs]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   html.kbd .ed-secs{position:static}
-  /* Un champ qui prend le focus ne doit pas se loger SOUS la rangée : la marge de défilement la compte — seulement quand
-     elle est AFFICHÉE : un bloc ouvert sur sa page (`ed-focus`, A521) masque tout le reste, la rangée comprise. */
-  html:not(.kbd):has(body.view-edit:not(.ed-focus) .ed-secs){scroll-padding-top:calc(var(--stick-top,64px) + 56px)}
+  /* Un champ qui prend le focus ne doit pas se loger SOUS la rangée : chaque CHAMP de l'éditeur porte sa hauteur en marge
+     de défilement — sauf bloc ouvert sur sa page (`ed-focus`, A521 : la rangée est masquée avec le reste) et clavier
+     ouvert (la rangée est du flux). ⚠ PAS de `scroll-padding-top` sur `html` : mesuré, il faisait défiler la page de
+     141 px à chaque `focus({preventScroll:true})` (Chromium, tactile ou non), et le titre d'une liste sortait de l'écran. */
+  html:not(.kbd) body.view-edit:not(.ed-focus) #main :is(input,textarea,select){scroll-margin-top:48px}
   /* A911 : l'Accès direct vide, en note grise sur le lanceur (registre MÉMO, A804) — l'étoile est celle des rangées. */
   .lan-vide{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:var(--t-body);line-height:1.4;color:var(--ink-2)}
   .lan-vi{flex:none;display:inline-flex;color:var(--ink-2)}
@@ -33657,20 +33659,28 @@ function edAdd(f,kind,pre){
   const CIBLE={steps:'.blk',decision:'.blk.blk-dec',interval:'.tmedit[data-ti]',
     stopwatch:'.tmedit[data-ti]',counter:'.tmedit[data-ci]',cx:'.cx-edit-row',review:'.blk.blk-rev'};
   if(ED_ADD_LIST[kind]){const r=main.querySelectorAll('[data-key="'+ED_ADD_LIST[kind]+'"]');
-    const c=r[r.length-1];if(c){edReveal(c);c.scrollIntoView({block:'center'});edListTitre(c);c.focus({preventScroll:true});}return;}
+    const c=r[r.length-1];if(c){edReveal(c);edListVoir(c);c.focus({preventScroll:true});}return;}
   if(CIBLE[kind]){const r=main.querySelectorAll(CIBLE[kind]);const c=r[r.length-1];
-    if(c){edReveal(c);c.scrollIntoView({block:'start'});
+    if(c){edReveal(c);edVoirHaut(c);
       const f2=c.querySelector('input,textarea,select');if(f2)f2.focus({preventScroll:true});}}}
-/* A912 — LE TITRE DE LA SECTION RESTE À L'ÉCRAN. Une ligne de liste ajoutée par la porte est centrée (elle prend son sens
-   du titre au-dessus, J186) ; le centrage seul ne garantissait pas que ce titre passe SOUS les couches collantes, et le
-   sommaire des sections en est une de plus (mesuré en CI à 667 px : ligne à 229 px, titre hors de l'écran). Si le titre
-   est caché, la page remonte juste assez pour le poser sous la pile — jamais au point de faire sortir la ligne par le
-   bas (la porte collante « Ajouter » y occupe ~64 px). Pas de défilement doux : ancrage direct, comme le reste d'`edAdd`. */
-function edListTitre(c){
-  const fs=c.closest('.list-edit'),lab=fs&&fs.querySelector('label');if(!lab)return;
-  const haut=edSecsOff()+8,lt=lab.getBoundingClientRect().top;if(lt>=haut)return;
-  const marge=window.innerHeight-64-c.getBoundingClientRect().bottom;
-  const d=Math.min(haut-lt,Math.max(0,marge));if(d>0)window.scrollBy(0,-Math.round(d));}
+/* A912 — LA LIGNE AJOUTÉE, ET LE TITRE DE SA SECTION. Une ligne de liste prend son sens du titre au-dessus (J186 : c'est
+   pourquoi les listes étaient centrées). Le centrage seul ne garantissait pas que ce titre passe SOUS les couches
+   collantes, dont le sommaire des sections fait partie (CI, 667 px : ligne à 229 px, titre à −2 px), et un ajustement
+   APRÈS `scrollIntoView` n'y tenait pas. La position se CALCULE donc une fois, en un seul `scrollTo` : le titre juste
+   sous la pile si la ligne tient encore au-dessus de la porte collante « Ajouter » (~64 px) ; sinon la ligne au milieu
+   de la zone libre. Ancrage direct, comme le reste d'`edAdd`. */
+/* L'objet à titre (bloc, minuteur, compteur, complication) se pose sous les couches collantes — la rangée des sections
+   comprise quand elle est affichée (masquée avec le reste quand le bloc s'ouvre sur sa page, A521). Calcul explicite :
+   c'était `scrollIntoView({block:'start'})` + la marge de défilement globale, retirée (cf. `.ed-secs`). */
+function edSousPile(){const t=document.getElementById('edSecs');return (t&&t.getClientRects().length?edSecsOff():stickBase())+8;}
+function edVoirHaut(c){window.scrollTo(0,Math.max(0,Math.round(window.scrollY+c.getBoundingClientRect().top-edSousPile())));}
+function edListVoir(c){
+  const haut=edSousPile(),bas=window.innerHeight-64,y0=window.scrollY,cr=c.getBoundingClientRect();
+  const fs=c.closest('.list-edit'),lab=fs&&fs.querySelector('label');
+  let cible=null;
+  if(lab){const d=lab.getBoundingClientRect().top-haut;if(cr.bottom-d<=bas)cible=y0+d;}
+  if(cible==null)cible=y0+cr.top-((haut+bas)/2-cr.height/2);
+  window.scrollTo(0,Math.max(0,Math.round(cible)));}
 /* LA PORTE D'UNE RÉFÉRENCE (v5.0.0, refonte des protocoles). Même composant que la porte des
    aides mais AUTRE liste (corps, documents, renvois, sources — pas de bloc/étape/minuteur) ; même
    règle « présent dans la porte ⇔ masqué quand vide ». ⚠ MÊME REGISTRE D'ÉCRITURE que les aides :
