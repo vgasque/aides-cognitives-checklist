@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-B0XAjui1rDaLw3OjHfvM08DZe6+6lpCY9Qh2r9tKxME='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-9yIbKm3sAZM9XkJuOnF6/8Q6E9CSIwGJ71us/XVeIZI='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3507,6 +3507,17 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ap-val{white-space:nowrap}.ap-val.ok,.ap-ok{color:var(--ok);font-weight:700}.ap-val.ko{color:var(--warn)}
   .ap-rev:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .ap-rev{margin:0 0 4px;padding:4px 14px;border-radius:var(--r-3);background:var(--work)}
+  /* A905 : « Votre texte » au dessin de la lecture, dans la carte de la correction ; marques au bout de la ligne */
+  .ap-md{padding:6px 14px 10px}
+  .ap-md .ap-tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:var(--r-1);font-size:var(--t-meta);font-weight:800;line-height:18px;vertical-align:1px;white-space:nowrap;background:var(--amb-2);color:var(--ink-2)}
+  .ap-md .ap-tag.dif{background:var(--warn-soft);color:var(--warn)}
+  .ap-md .ap-mk-dif{background:var(--warn-soft);border-radius:var(--r-1)}
+  .ap-md .ap-cache{display:none}
+  .ap-md .ap-more{display:flex;align-items:center;min-height:32px;margin:0 0 6px}   /* règle 9 : 32 px hors session */
+  .ap-md .ap-fn{margin-left:auto;padding-left:10px;font-size:var(--t-meta);font-weight:600;color:var(--ink-2);white-space:nowrap}
+  .ap-chap{margin:-4px 0 6px}
+  .ap-chap .linkbtn{display:inline-flex;align-items:center;min-height:32px}
+  .ia-tot{margin:0;padding:10px 0 2px;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   .ap-l{display:flex;align-items:baseline;gap:8px;padding:6px 0;font-size:var(--t-body);font-weight:600;line-height:1.4;overflow-wrap:anywhere}
   .ap-l+.ap-l{border-top:1px solid var(--line)}
   .ap-l>span:first-child{flex:none;width:16px;text-align:center}
@@ -11632,7 +11643,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.0.1';
+const APP_VERSION='6.1.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14900,7 +14911,7 @@ function apprExos(e){const out=[];if(!e)return out;
         if(t)out.push({k:'trou',id:'t'+it.id,ctx,parts:t.parts,vals:t.vals});
         else if(apprTxt(it.expect))out.push({k:'libre',id:'r'+it.id,ctx,q:'«\u00a0'+apprTxt(it.do)+'\u00a0»\u00a0: quelle réponse attendez-vous\u00a0?',rep:[apprTxt(it.expect)]});});
       if(its.length>=3&&b.kind!=='review')out.push({k:'ordre',id:'o'+b.id,ctx,tr:its.length>7,steps:its.slice(0,7).map(it=>apprTxt(it.do))});
-      if(its.length>=2&&ctx)out.push({k:'libre',id:'l'+b.id,ctx:'',q:'«\u00a0'+ctx+'\u00a0»\u00a0: que faites-vous\u00a0?',rep:its.slice(0,12).map(ligne)});});
+      if(its.length>=2&&ctx)out.push({k:'libre',id:'l'+b.id,ctx:'',q:'«\u00a0'+ctx+'\u00a0»\u00a0: que faites-vous\u00a0?',rep:its.slice(0,12).map(ligne),md:its.slice(0,12).map(it=>'- '+ligne(it)).join('\n')});});   // `md` : A905
     // Les repères posologiques (items de rôle « dose », hors de tout bloc) : le cœur du texte à trous.
     (Array.isArray(e.items)?e.items:[]).forEach(it=>{if(!it||it.role!=='dose'||pris[it.id]||!apprTxt(it.do))return;
       const t=apprTrou(ligne(it));if(t)out.push({k:'trou',id:'t'+it.id,ctx:'Repères posologiques',parts:t.parts,vals:t.vals});});}
@@ -14908,7 +14919,7 @@ function apprExos(e){const out=[];if(!e)return out;
      section seul ne dit pas de quoi l'on parle. La question porte la section PARENTE (« Orientation › Structures »), et
      une section d'une ligne courte ne fait pas une question — elle garde ses textes à trous. */
   else if(typeof e.body==='string'){let titre='',lignes=[],n=0;const niv=['','',''],doc=apprTxt(e.title);const clos=()=>{const L=lignes.map(l=>mdStrip(l).trim()).filter(Boolean);
-      if(titre&&L.length&&(L.length>=2||L.join(' ').length>=60))out.push({k:'libre',id:'s'+n,ctx:'',q:'«\u00a0'+titre+'\u00a0»\u00a0: que retenez-vous\u00a0?',rep:L.slice(0,12)});
+      if(titre&&L.length&&(L.length>=2||L.join(' ').length>=60))out.push({k:'libre',id:'s'+n,ctx:'',q:'«\u00a0'+titre+'\u00a0»\u00a0: que retenez-vous\u00a0?',rep:L.slice(0,12),md:lignes.join('\n').trim().slice(0,8000)});   // `md` : A905
       L.forEach((l,i)=>{const t=apprTrou(l);if(t&&l.length<=220)out.push({k:'trou',id:'t'+n+'_'+i,ctx:titre,parts:t.parts,vals:t.vals});});lignes=[];};
     e.body.split('\n').forEach(l=>{const m=l.match(/^(#{1,3})\s+(.+)$/);if(!m){lignes.push(l);return;}clos();n++;const d=m[1].length,tx=mdStrip(m[2]).trim();
       niv[d-1]=tx;for(let i=d;i<3;i++)niv[i]='';const par=d>1?niv.slice(0,d-1).reverse().find(x=>x&&x!==doc):'';titre=(par?par+' › ':'')+tx;});clos();}
@@ -14929,7 +14940,9 @@ function apprPick(exos,res,seed,max){const R=apprRng(seed),sh=a=>{a=a.slice();fo
   tri.forEach(x=>{if(out.length>=(max||8))return;const cap=x.k==='ordre'?2:4;if(parK[x.k]>=cap)return;parK[x.k]++;
     if(x.k==='ordre'){let m=sh(x.steps.map((s,i)=>i));if(m.every((v,i)=>v===i))m=m.slice(1).concat(m[0]);out.push(Object.assign({},x,{mix:m}));}else out.push(x);});
   return out;}
-function sanitizeAppr(x){x=(x&&typeof x==='object')?x:{};const o={res:Object.create(null),his:[],mode:x.mode==='ia'?'ia':'sans',non:Object.create(null),cas:[],sem:null};
+function sanitizeAppr(x){x=(x&&typeof x==='object')?x:{};const o={res:Object.create(null),his:[],mode:x.mode==='ia'?'ia':'sans',non:Object.create(null),cas:[],sem:null,ch:Object.create(null)};
+  if(x.ch&&typeof x.ch==='object'&&!Array.isArray(x.ch))Object.keys(x.ch).slice(-300).forEach(k=>{const v=x.ch[k];if(!safeMetaId(k)||badKey(k)||!v||typeof v!=='object')return;   // A904 : par élément, « tout le protocole » retenu et les derniers chapitres joués
+    o.ch[k]={t:v.t==='*'?'*':'',j:(Array.isArray(v.j)?v.j:[]).filter(t=>typeof t==='string'&&t.trim()).map(t=>t.slice(0,120)).slice(-4)};});
   if(x.non&&typeof x.non==='object'&&!Array.isArray(x.non))Object.keys(x.non).slice(0,500).forEach(k=>{if(safeMetaId(k)&&!badKey(k))o.non[k]=1;});   // A891 : ce qu'on ne veut plus se voir proposer
   (Array.isArray(x.cas)?x.cas:[]).slice(-6).forEach(k=>{if(safeMetaId(k)&&!badKey(k))o.cas.push(k);});   // A891 : les derniers cas joués, pour ne pas reproposer le même
   o.sem={w:/^\d{4}-\d{1,2}$/.test(String(x.sem&&x.sem.w||''))?String(x.sem.w):'',f:Object.create(null)};   // A895 : les cas de la semaine déjà joués (la semaine, puis par lieu l'élément)
@@ -14996,20 +15009,94 @@ function apprStart(id,lu){const e=suiviEnt(id);if(!e||apprLive()||!apprOn())retu
   if(!lu&&apprModeIa()&&_iaSrvEtat===''&&Auth.signedIn()&&!linkShared()){iaSrvSync().catch(()=>{}).then(()=>apprStart(id,true));return;}   // A903 : les questions de l'IA ne se choisissent qu'une fois connu ce qui est branché
   if(apprQuizIa()){const repli=()=>apprStartTexte(e);
     iaAsk('quiz',{nom:String(e.title||'').trim()||'Sans titre',texte:iaTexte(e),repli,lib:e.library||''},res=>{
-      _ap={v:'run',el:e.id,exos:res.slice(0,4).map((x,i)=>({k:'libre',id:'qia'+i,ia:true,ctx:'Question écrite par votre IA',q:x.q,rep:x.rep})),i:0,st:null,sco:[]};apprRepaint();});return;}
+      _ap={v:'run',el:e.id,exos:res.slice(0,4).map((x,i)=>({k:'libre',id:'qia'+i,ia:true,ctx:'Question écrite par votre IA',q:x.q,rep:x.rep,md:(x.rep||[]).map(l=>'- '+l).join('\n')})),i:0,st:null,sco:[]};apprRepaint();});return;}
   apprStartTexte(e);}
 function apprStartTexte(e){if(!e||apprLive()||!apprOn())return;const exos=apprPick(apprTirage(e),apprResOf(e.id),apprWeek()+e.id,8);if(!exos.length)return;
   _ap={v:'run',el:e.id,exos,i:0,st:null,sco:[]};apprRepaint();}
 // Un cas fictif sur un élément (A855 ; A891 : celui qu'on a choisi) : il se joue comme une question ouverte, relue sur le texte entier.
-function apprCas(l,en,hebdo){if(!en||apprLive()||APPR_LIEUX.indexOf(l)<0)return;const texte=iaTexte(en);
-  iaAsk('cas',{nom:String(en.title||'').trim()||'Sans titre',texte,lieu:l,lib:en.library||''},res=>{
-    appr.cas.push(en.id);appr.cas=appr.cas.slice(-6);apprSave();
-    _ap={v:'run',el:en.id,i:0,st:null,sco:[],sem:hebdo?l:'',exos:[{k:'libre',id:'cas',ctx:'Cas fictif écrit par une IA · '+l,q:iaTypo(res.situation)+'\n\n'+iaTypo(res.question),rep:texte.split('\n').slice(1).map(x=>x.replace(/^- /,'').trim()).filter(Boolean).slice(0,60)}]};apprRepaint();});}
+/* A904 — UN CAS SUR UN CHAPITRE (l'auteur : « un protocole traumatologie du membre inférieur avec la hanche, la cheville,
+   le genou… si je suis interrogé sur la cheville, pas nécessaire d'afficher la hanche »). Le cas était écrit ET relu
+   d'après le texte ENTIER : un cas sur la cheville comptait la hanche en « manque ». Un protocole à plusieurs chapitres
+   (titres « # », au moins deux, chacun d'au moins trois lignes) donne un cas sur UN chapitre — l'IA ne reçoit que lui,
+   la relecture ne compare qu'à lui, « Votre texte » ne montre que lui. L'app le propose (un chapitre pas joué
+   récemment) et on en change ; « Tout le protocole » reste au choix, et il est RETENU pour cet élément : « ce n'est
+   pas une règle absolue, un protocole peut n'être que sur un seul sujet ». Une aide forme un tout : rien ne change.
+   Le choix et les chapitres joués restent sur l'appareil (`appr.ch`), comme le reste de la révision. */
+function apprChapitres(md){const out=[];let cur=null,code=false;   // PURE, testée
+  String(md||'').replace(/\r\n?/g,'\n').split('\n').forEach(l=>{if(/^\s*```/.test(l))code=!code;const m=!code&&l.match(/^#\s+(.+)$/);
+    if(m){cur={t:apprTxt(m[1]).slice(0,120)||'Sans titre',L:[]};out.push(cur);return;}if(cur)cur.L.push(l);});
+  const C=out.map(c=>({t:c.t,md:c.L.join('\n').trim()})).filter(c=>c.md.split('\n').filter(x=>apprTxt(x)).length>=3);
+  return C.length>=2?C:[];}
+// Le chapitre proposé (PURE, testée) : le premier qui n'a pas été joué récemment, sinon le plus anciennement joué.
+function apprChapPropose(C,j){j=Array.isArray(j)?j:[];const i=C.findIndex(c=>j.indexOf(c.t)<0);if(i>=0)return i;
+  let best=0,bi=Infinity;C.forEach((c,k)=>{const p=j.indexOf(c.t);if(p>=0&&p<bi){bi=p;best=k;}});return best;}
+// Le texte d'un chapitre, à la forme de `iaTexte` : son titre (celui de l'élément, puis le chapitre), puis ses lignes.
+const iaTexteMd=(titre,md)=>[apprTxt(titre),''].concat(String(md||'').split('\n').map(l=>mdStrip(l).trim())).join('\n').replace(/\n{3,}/g,'\n\n').trim().slice(0,24000);
+/* A905 : le texte d'une AIDE, au format de `iaTexte`, rendu en Markdown — un bloc devient un titre « ## », ses étapes des
+   puces, la question d'une décision un paragraphe (PURE, testée). Les mots sont ceux de la Page. */
+function apprMdDeTexte(t){const out=[];let vide=true;
+  String(t||'').split('\n').slice(1).forEach(l=>{const x=l.trim();if(!x){vide=true;out.push('');return;}out.push(/^- /.test(x)?x:vide?'## '+x:x);vide=false;});
+  return out.join('\n').trim();}
+function apprCas(l,en,hebdo,chap){if(!en||apprLive()||APPR_LIEUX.indexOf(l)<0)return;
+  const aide=Array.isArray(en.blocks),C=aide?[]:apprChapitres(en.body),m=appr.ch[en.id];let ci=-1;
+  if(C.length){if(chap==='*')ci=-1;else if(typeof chap==='number'&&C[chap])ci=chap;else if(m&&m.t==='*')ci=-1;else ci=apprChapPropose(C,m&&m.j);}
+  const c=ci>=0?C[ci]:null,nom=String(en.title||'').trim()||'Sans titre',texte=c?iaTexteMd(nom+' — '+c.t,c.md):iaTexte(en);
+  const md=aide?apprMdDeTexte(texte):c?c.md:String(en.body||'');
+  iaAsk('cas',{nom:c?nom+' — '+c.t:nom,texte,lieu:l,lib:en.library||''},res=>{
+    appr.cas.push(en.id);appr.cas=appr.cas.slice(-6);
+    if(C.length){const k=appr.ch[en.id]||(appr.ch[en.id]={t:'',j:[]});if(chap==='*')k.t='*';else if(typeof chap==='number')k.t='';if(c)k.j=k.j.filter(t=>t!==c.t).concat(c.t).slice(-4);}
+    apprSave();
+    _ap={v:'run',el:en.id,i:0,st:null,sco:[],sem:hebdo?l:'',ch:C.length?{i:ci,l,hebdo:!!hebdo}:null,exos:[{k:'libre',id:'cas',ctx:'Cas fictif écrit par une IA · '+l+(C.length?' · '+(c?c.t:'tout le protocole'):''),q:iaTypo(res.situation)+'\n\n'+iaTypo(res.question),rep:texte.split('\n').slice(1).map(x=>x.replace(/^- /,'').trim()).filter(Boolean).slice(0,60),md}]};apprRepaint();});}
 function apprNote(r){const x=_ap.exos[_ap.i];if(!x)return;if(!x.ia)appr.res[_ap.el+'|'+x.id]={r,at:Date.now()};   // A878 : une question écrite par l'IA ne revient jamais — son résultat n'est pas gardé (la séance, si)
   _ap.sco[_ap.i]=r;apprSave();
   _ap.dr=null;if(_ap.i+1<_ap.exos.length){_ap.i++;_ap.st=null;}else{_ap.v='fin';if(x.id==='cas'&&_ap.sem){const w=apprWeek();if(appr.sem.w!==w)appr.sem={w,f:Object.create(null)};appr.sem.f[_ap.sem]=_ap.el;}   // A895 : ce cas de la semaine est fait
     if(x.id!=='cas'){appr.his.push({el:_ap.el,at:Date.now(),n:_ap.exos.length,ok:_ap.sco.filter(v=>v==='ok').length});appr.his=appr.his.slice(-30);}apprSave();}   // A855 : un cas n'est pas une révision de l'élément
   apprRepaint();}
+/* A905 — « VOTRE TEXTE », DESSINÉ COMME EN LECTURE (l'auteur : « ça fait liste, et quand il y a 50 lignes c'est
+   illisible » ; « pourquoi ne pas réutiliser ce qui existe déjà dans les aides et les protocoles ? »). Le texte de
+   l'exercice passe par le rendu de la lecture (`mdRender`) : titres, puces, encadrés, tableaux. Les médias en sont
+   retirés (on compare des mots ; une vidéo ne se rejoue pas ici) et les liens rendus inertes (on ne quitte pas la
+   séance). Une réponse attendue d'une seule ligne garde sa rangée. Le marquage et le repli : `apprMarquer`. */
+const APPR_MEDIA_RX=/!\[[^\]\n]{0,300}\]\((?:img|vid):[^)\s]{1,80}\)(?:\{[^}\n]{0,200}\})?/g;
+function apprTexteHtml(x){if(!x.md)return `<div class="ap-rev" tabindex="-1" role="group" aria-labelledby="apRevT">${x.rep.map(l=>`<div class="ap-l">${esc(l)}</div>`).join('')}</div>`;
+  return `<section class="ap-rev ap-md md-body" tabindex="-1" role="group" aria-labelledby="apRevT">${mdRender(String(x.md).replace(APPR_MEDIA_RX,'').slice(0,20000),{images:[]})}</section>`;}
+// Une ligne, telle qu'on la compare à une citation de la relecture (PURE, testée) : sans Markdown, guillemets ni casse.
+const apprNormCite=s=>apprTxt(s).toLowerCase().replace(/[\u2018\u2019\u02bc]/g,"'").replace(/[«»"\u201c\u201d]/g,'').replace(/\s*\|\s*/g,' ').replace(/\s+/g,' ').replace(/[\s.;:,]+$/,'').trim();
+/* A905 — LE MARQUAGE, PUIS LE REPLI (la forme « B » choisie par l'auteur : « A pas trop long ? »). Chaque ligne que la
+   relecture cite porte sa marque au bout — « manque » (neutre), « △ diffère » (ambre), « ≈ en partie » (neutre) ; une
+   ligne PRÉSENTE n'en porte aucune (retrouvée n'est pas juste, et rien n'est vert). Les rubriques sans marque sont
+   repliées avec leur compte (le repli de la lecture, A171, sans mémoire ici) ; dans une rubrique ouverte, seules les
+   lignes marquées se voient, les voisines derrière « + n autres lignes ». Sans relecture, le texte est montré entier :
+   on se juge seul. Un manque que l'app ne retrouve pas dans le texte reste listé dans la relecture. */
+function apprMarquer(R){const T=R&&R.querySelector('.ap-md');if(!T)return;
+  T.querySelectorAll('a').forEach(a=>{const s=document.createElement('span');s.textContent=a.textContent;a.replaceWith(s);});
+  T.querySelectorAll('.md-tl input,input[type="checkbox"]').forEach(i=>{i.disabled=true;i.tabIndex=-1;});
+  const st=_ap.st,r=st&&st.ia,units=[...T.querySelectorAll('li,p,tr')].filter(u=>u.tagName!=='P'||!u.closest('li'));
+  const own=u=>{if(u.tagName==='TR')return apprNormCite([...u.cells].map(c=>c.textContent).join(' '));let t='';u.childNodes.forEach(n=>{if(n.nodeType===3)t+=n.textContent;else if(n.nodeType===1&&!/^(UL|OL|TABLE)$/.test(n.tagName))t+=n.textContent;});return apprNormCite(t);};
+  const tx=units.map(own),cpt={man:0,dif:0,par:0},rang={man:1,par:2,dif:3};
+  const poser=(cite,k)=>{const n=apprNormCite(cite);if(!n)return false;let i=tx.findIndex(t=>t&&t.includes(n));if(i<0)i=tx.findIndex(t=>t&&t.length>=12&&n.includes(t));if(i<0)return false;
+    const u=units[i],d=u._apk;if(d&&rang[d]>=rang[k])return true;
+    if(d){const o=u.querySelector(':scope>.ap-tag');if(o)o.remove();cpt[d]--;}
+    u._apk=k;cpt[k]++;u.classList.add('ap-mk');u.classList.toggle('ap-mk-dif',k==='dif');const tg=document.createElement('span');tg.className='ap-tag '+k;tg.textContent=k==='dif'?'△ diffère':k==='par'?'≈ en partie':'manque';
+    u.insertBefore(tg,[...u.children].find(c=>/^(UL|OL)$/.test(c.tagName))||null);return true;};
+  if(r){(r.ecarts||[]).forEach(x=>poser(x.cite,'dif'));(r.partiel||[]).forEach(x=>poser(x.cite,'par'));
+    (r.manques||[]).forEach((c,i)=>{if(poser(c,'man')){const el=R.querySelector('[data-apman="'+i+'"]');if(el)el.hidden=true;}});
+    const sec=R.querySelector('[data-apmans]');if(sec&&![...sec.querySelectorAll('[data-apman]')].some(e=>!e.hidden))sec.hidden=true;
+    const tot=R.querySelector('[data-aptot]'),mots=[cpt.man?(cpt.man>1?cpt.man+' manquent':'1 manque'):'',cpt.dif?(cpt.dif>1?cpt.dif+' diffèrent':'1 diffère'):'',cpt.par?cpt.par+' en partie':''].filter(Boolean);
+    if(tot&&mots.length){tot.textContent=mots.join(' · ')+' : marqué'+(cpt.man+cpt.dif+cpt.par>1?'s':'')+' dans votre texte, plus bas.';tot.hidden=false;}}
+  mdFoldApply(T,null);if(!r)return;
+  const lignes=z=>[...z.querySelectorAll('li,p,tr')].filter(u=>(u.tagName!=='P'||!u.closest('li'))&&(u.closest('.md-sect')||T)===z);
+  T.querySelectorAll('.md-fold').forEach(h=>{if(!h._sec)return;const L=[...h._sec.querySelectorAll('li,p,tr')].filter(u=>u.tagName!=='P'||!u.closest('li')),c={man:0,dif:0,par:0};
+    L.forEach(u=>{if(u._apk)c[u._apk]++;});const n=c.man+c.dif+c.par;
+    const t=n?[c.dif?(c.dif>1?c.dif+' diffèrent':'1 diffère'):'',c.par?c.par+' en partie':'',c.man?(c.man>1?c.man+' manquent':'1 manque'):''].filter(Boolean).join(' · '):nb(L.length,'ligne');
+    const b=h.querySelector('.md-fbtn');if(b)b.insertAdjacentHTML('beforeend',`<span class="ap-fn">${esc(t)}</span>`);mdFoldPaint(h,n>0);});
+  const aucune=!(cpt.man+cpt.dif+cpt.par);   // rien de marqué : les rubriques se replient, le texte sans rubrique reste entier
+  [T,...T.querySelectorAll('.md-sect')].forEach((z,zi)=>{const L=lignes(z),cache=L.filter(u=>!u._apk&&!u.querySelector('.ap-mk'));if(!cache.length||(aucune&&z===T))return;
+    if(z!==T&&cache.length===L.length)return;   // une rubrique sans marque est déjà repliée
+    cache.forEach(u=>{u.classList.add('ap-cache');u.dataset.apz=zi;});
+    const bt=document.createElement('button');bt.type='button';bt.className='linkbtn ap-more';bt.dataset.apmore=zi;
+    bt.textContent='+ '+cache.length+(cache.length===L.length?(cache.length>1?' lignes':' ligne'):(cache.length>1?' autres lignes':' autre ligne'));
+    const sous=[...z.children].find(c=>c.classList.contains('md-fold'));z.insertBefore(bt,sous||null);});}
 function apprExoHtml(x){const st=_ap.st,ctx=x.ctx?`<div class="su-s">${esc(x.ctx)}</div>`:'';
   const suite=()=>`<div class="ap-foot"><button type="button" class="btn primary" data-apnext data-dlgdef>${_ap.i+1<_ap.exos.length?'Suivant':'Terminer'}</button></div>`;
   /* A867 : « Vous l'aviez ? » EST l'action de l'écran — trois boutons de pleine largeur, à la place du bouton principal,
@@ -15032,13 +15119,13 @@ function apprExoHtml(x){const st=_ap.st,ctx=x.ctx?`<div class="su-s">${esc(x.ctx
     return ctx+`<div class="ap-q">${faux?`<span class="su-late">△</span> ${nb(faux,'étape')} ${faux>1?'n’étaient pas à leur place':'n’était pas à sa place'}. Voici l’ordre de l’aide.`:'<span class="ap-ok">✓</span> Dans l’ordre.'}</div><div class="su-card ap-ord">${x.steps.map((t,i)=>{const pu=ord.indexOf(i);
         return `<div class="ap-st"><span class="ap-n">${i+1}</span><span class="ap-tx">${esc(t)}</span><span class="${juste(i)?'ap-ok':'su-late'}">${juste(i)?'✓':'△ vous : n° '+(pu+1)}</span></div>`;}).join('')}</div>`+suite();}
   const vu=!!(st&&st.vu);
-  return ctx+`<div class="ap-q${x.id==='cas'?' ap-cas':''}">${esc(x.q)}</div><textarea class="ap-ta" id="apTa" rows="3" maxlength="2000" placeholder="Votre réponse, de mémoire"${vu?' readonly':''}>${esc((st&&st.txt)||(_ap.dr&&_ap.dr.t)||'')}</textarea>`
+  return ctx+(x.id==='cas'&&_ap.ch&&!vu?`<div class="ap-chap"><button type="button" class="linkbtn" data-apchap aria-haspopup="listbox" aria-expanded="false">Changer de chapitre</button></div>`:'')+`<div class="ap-q${x.id==='cas'?' ap-cas':''}">${esc(x.q)}</div><textarea class="ap-ta" id="apTa" rows="3" maxlength="2000" placeholder="Votre réponse, de mémoire"${vu?' readonly':''}>${esc((st&&st.txt)||(_ap.dr&&_ap.dr.t)||'')}</textarea>`
     /* A876 — EN MODE « REVUE PAR L'IA », LA RELECTURE EST LE GESTE PRINCIPAL. L'auteur : « je demande relecture par IA
        mais il ne le fait pas ; il me propose de voir les éléments du protocole, je dois appuyer sur un bouton ». Le
        bouton plein de la question ouverte est alors « Faire relire par l'IA » : il révèle le texte ET lance la relecture,
        qui s'affiche AVANT le texte. « Voir le texte » reste, en second, pour qui veut se juger seul. Hors de ce mode,
        rien ne change (« Voir le texte », puis la relecture sur demande). */
-    +(vu?(st.ia?iaRelireHtml(st.ia):'')+`<div class="su-sub" id="apRevT">Votre texte</div><div class="ap-rev" tabindex="-1" role="group" aria-labelledby="apRevT">${x.rep.map(l=>`<div class="ap-l">${esc(l)}</div>`).join('')}</div>`
+    +(vu?(st.ia?iaRelireHtml(st.ia):'')+`<div class="su-sub" id="apRevT">Votre texte</div>${apprTexteHtml(x)}`
         +(!st.ia&&iaCan('relire')?`<div class="ia-row"><button type="button" class="btn" data-iarelire>Faire relire par une IA</button></div>`:'')+juge()   // A854
       :apprModeIa()&&entIaOk(suiviEnt(_ap.el))?`<div class="ap-foot"><button type="button" class="btn" data-apvoir>Voir le texte</button><button type="button" class="btn primary" data-aprelire data-dlgdef>Faire relire par l’IA</button></div>`
       :`<div class="ap-foot"><button type="button" class="btn primary" data-apvoir data-dlgdef>Voir le texte</button></div>`);}
@@ -15080,6 +15167,7 @@ function apprRepaint(){const act=document.activeElement,dans=!!(act&&act.closest
   if(apprModal.classList.contains('on'))document.getElementById('apprView').innerHTML=apprViewHtml();
   const v=document.getElementById('apprPage');if(v)v.innerHTML=apprViewHtml();
   const R=apprModal.classList.contains('on')?document.getElementById('apprView'):v;if(!R)return;
+  try{apprMarquer(R);}catch(e){}   // A905 ; un défaut du marquage laisse le texte entier, jamais un écran vide
   const f=R.querySelector('.ap-in');if(f&&window.matchMedia('(pointer:fine)').matches){f.focus();return;}
   if(dans){const b=R.querySelector('[data-dlgdef]')||R.querySelector('.ap-rev[tabindex]')||R.querySelector('button');if(b)b.focus({preventScroll:true});}}
 bindModalDismiss(apprModal,()=>apprModal.classList.remove('on'));
@@ -15094,6 +15182,11 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
     openPickMenu(b.parentNode,Object.assign({aria:'Réviser quel élément',title:'Réviser quel élément ?',trigger:b,value:'',
       options:(prop.length>1?[{val:'?',name:'Au hasard',sub:'parmi '+nb(prop.length,'élément'),ic:uiIcon('shuffle',16)}]:[]).concat(els.map(e=>{const h=appr.his.filter(y=>y.el===e.id).slice(-1)[0];return {val:e.id,name:String(e.title||'').trim()||'Sans titre',sub:nb(apprTirage(e).length,apprModeIa()?'question':'exercice')+(h?' · révisé le '+suiviDay(h.at):'')+(apprNon(e.id)?' · plus proposé':''),ic:uiIcon(Array.isArray(e.blocks)?'list':'doc',16)};})),
       onPick:v=>apprStart(v==='?'?prop[Math.floor(Math.random()*prop.length)].id:v)},deskFlot()));return;}
+  if((b=cl('[data-apmore]'))){const R=cl('#apprView,#apprPage');if(R)R.querySelectorAll('[data-apz="'+b.dataset.apmore+'"]').forEach(u=>u.classList.remove('ap-cache'));b.remove();return;}   // A905
+  if((b=cl('[data-apchap]'))&&_ap.ch){const en=suiviEnt(_ap.el),C=en&&!Array.isArray(en.blocks)?apprChapitres(en.body):[],ch=_ap.ch;if(!C.length)return;   // A904
+    openPickMenu(b.parentNode,Object.assign({aria:'Sur quel chapitre',title:'Sur quel chapitre ?',ctx:String(en.title||'').trim()||'Sans titre',trigger:b,value:ch.i<0?'*':String(ch.i),seuilFiltre:12,
+      options:[{val:'*',name:'Tout le protocole',sub:'retenu pour ce protocole'}].concat(C.map((c,i)=>({val:String(i),name:c.t}))),
+      onPick:v=>apprCas(ch.l,en,ch.hebdo,v==='*'?'*':+v)},deskFlot()));return;}
   if((b=cl('[data-apsem]'))){const c=apprCasHebdo().find(x=>x.l===b.dataset.apsem);if(c)apprCas(c.l,c.e,true);return;}   // A895 : un toucher, le lieu et l'élément sont ceux de la semaine
   /* A891 : « Sur quel élément ? » (le proposé, au hasard, ou la liste), puis « Où se passe-t-il ? ». */
   if((b=cl('[data-apcasm]'))){const L=apprCasEls(),sug=apprCasSujet(),nProp=L.filter(x=>!apprNon(x.e.id)).length,T=e=>String(e.title||'').trim()||'Sans titre';
@@ -15584,11 +15677,11 @@ const iaEcartes=r=>(r.rej?`<p class="hint">${nb(r.rej,'remarque')} de l’IA ${r
    Ce ne sont que des extraits : l'IA n'y écrit pas un mot. */
 function iaRelireHtml(r){const q=c=>'« '+esc(c)+' »',vide=!r.acquis.length&&!r.partiel.length&&!r.manques.length&&!r.ecarts.length&&!r.hors.length;
   return `<div class="ia-res"><div class="su-sub">Relu par une IA, d’après votre texte</div>`
-    +(vide?`<p class="hint">Rien d’exploitable dans cette réponse.</p>`:`<div class="vi-card">`
+    +(vide?`<p class="hint">Rien d’exploitable dans cette réponse.</p>`:`<div class="vi-card"><p class="ia-tot" data-aptot hidden></p>`
       +(r.acquis.length?`<div class="ia-sec"><span class="ia-h ap-ok">✓ Présent</span>${r.acquis.map(c=>`<span class="su-s ia-it">${q(c)}</span>`).join('')}</div>`:'')
       +(r.partiel.length?`<div class="ia-sec"><span class="ia-h">≈ En partie</span>${r.partiel.map(x=>`<span class="ia-v ia-it">${esc(x.vous)}</span><span class="su-s">Votre texte : ${q(x.cite)}</span>`).join('')}</div>`:'')
       +(r.ecarts.length?`<div class="ia-sec"><span class="ia-h su-late">△ Diffère de votre texte</span>${r.ecarts.map(x=>`<span class="ia-v ia-it">${esc(x.vous)}</span><span class="su-s">Votre texte : ${q(x.cite)}</span>`).join('')}</div>`:'')
-      +(r.manques.length?`<div class="ia-sec"><span class="ia-h">Manque</span>${r.manques.map(c=>`<span class="ia-v ia-it">${esc(c)}</span>`).join('')}</div>`:'')
+      +(r.manques.length?`<div class="ia-sec" data-apmans><span class="ia-h">Manque</span>${r.manques.map((c,i)=>`<span class="ia-v ia-it" data-apman="${i}">${esc(c)}</span>`).join('')}</div>`:'')
       +(r.hors.length?`<div class="ia-sec"><span class="su-s">Hors de votre texte, non jugé : ${r.hors.map(q).join(', ')}</span></div>`:'')+`</div>`)
     +iaEcartes(r)+`</div>`;}
 /* A869 — LA LECTURE D'UNE PARUTION, AU DESSIN DE LA MAQUETTE : ce qui a été lu, puis une carte — pour chaque passage,
@@ -45336,7 +45429,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
   window.__ac_test__={mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
-    txNorm,ficheHaystack,protocolHaystack,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
+    txNorm,ficheHaystack,protocolHaystack,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
     pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,monPick,reviewNotes,stepNote,stepShortcut,carryParts,

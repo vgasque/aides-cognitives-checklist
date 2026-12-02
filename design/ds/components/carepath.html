@@ -3106,6 +3106,17 @@
   .ap-val{white-space:nowrap}.ap-val.ok,.ap-ok{color:var(--ok);font-weight:700}.ap-val.ko{color:var(--warn)}
   .ap-rev:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .ap-rev{margin:0 0 4px;padding:4px 14px;border-radius:var(--r-3);background:var(--work)}
+  /* A905 : « Votre texte » au dessin de la lecture, dans la carte de la correction ; marques au bout de la ligne */
+  .ap-md{padding:6px 14px 10px}
+  .ap-md .ap-tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:var(--r-1);font-size:var(--t-meta);font-weight:800;line-height:18px;vertical-align:1px;white-space:nowrap;background:var(--amb-2);color:var(--ink-2)}
+  .ap-md .ap-tag.dif{background:var(--warn-soft);color:var(--warn)}
+  .ap-md .ap-mk-dif{background:var(--warn-soft);border-radius:var(--r-1)}
+  .ap-md .ap-cache{display:none}
+  .ap-md .ap-more{display:flex;align-items:center;min-height:32px;margin:0 0 6px}   /* règle 9 : 32 px hors session */
+  .ap-md .ap-fn{margin-left:auto;padding-left:10px;font-size:var(--t-meta);font-weight:600;color:var(--ink-2);white-space:nowrap}
+  .ap-chap{margin:-4px 0 6px}
+  .ap-chap .linkbtn{display:inline-flex;align-items:center;min-height:32px}
+  .ia-tot{margin:0;padding:10px 0 2px;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   .ap-l{display:flex;align-items:baseline;gap:8px;padding:6px 0;font-size:var(--t-body);font-weight:600;line-height:1.4;overflow-wrap:anywhere}
   .ap-l+.ap-l{border-top:1px solid var(--line)}
   .ap-l>span:first-child{flex:none;width:16px;text-align:center}

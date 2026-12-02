@@ -13284,6 +13284,80 @@ await sec('A856-A862 · les écarts avec les maquettes et la relecture : porte q
   await page.close();
 });
 
+await sec('A904 A905 · un cas sur un chapitre (proposé, changé, « tout le protocole » retenu) ; « Votre texte » dessiné comme en lecture, marqué, replié', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  const reseau=[];page.on('request',q=>{if(!/^http:\/\/localhost/.test(q.url())&&!/^data:|^blob:/.test(q.url()))reseau.push(q.url());});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const TR='# Hanche\n\n- Rotation externe et raccourcissement du membre\n- Radiographie du bassin de face\n- Antalgie selon l’échelle\n\n# Cheville\n\n## Examen\n\n- Critères d’Ottawa à la recherche d’une douleur osseuse\n- Appui impossible sur quatre pas\n- Palpation de la base du cinquième métatarsien\n\n## Traitement\n\n- Glaçage et surélévation du membre\n- Botte de résine si fracture\n- Consultation orthopédique sous huit jours\n\n# Genou\n\n- Recherche d’un épanchement\n- Mobilité active contre résistance\n- Radiographie selon les critères d’Ottawa du genou';
+  const ids=await page.evaluate(async(TR)=>{const mk=(t,b)=>{const p=migrateProtocol(Object.assign(blankProtocol(),{title:t,body:b,status:'validated',validatedAt:'2026-01'}));protocols.push(p);return p.id;};
+    const a=mk('Trauma du membre inférieur',TR),b=mk('Sujet unique','## Mesures\n\n- Monitorage complet du patient\n- Voie veineuse périphérique de bon calibre\n- Bilan biologique standard\n\n## Suite\n\n- Surveillance clinique horaire\n- Réévaluation de la douleur\n- Information du patient et de sa famille\n\nUne phrase qui complète le texte pour qu’il porte un cas.');
+    ia.on=true;ia.t.cas=true;ia.t.relire=true;appr.mode='ia';appr.ch=Object.create(null);iaSave();apprSave();apprOpenView();await __acCalme(300);return {a,b};},TR);
+  const prompt=()=>page.evaluate(()=>(document.getElementById('iaPrompt')||{}).textContent||'');
+  const CAS=s=>JSON.stringify({situation:'Un homme de 40 ans a glissé dans un escalier. '+s+' Il ne peut pas reprendre l’appui et désigne la zone douloureuse.',question:'Que faites-vous ?'});
+  // 1. Proposé : le premier chapitre jamais joué ; l'IA ne reçoit QUE lui.
+  await page.evaluate(id=>apprCas('Urgences',suiviEnt(id)),ids.a);await calme(page,300);
+  const p1=await prompt();
+  await page.fill('#iaAns',CAS('Il se plaint de la hanche droite.'));await page.click('#iaModal [data-iaread]');await calme(page,300);
+  const a=await page.evaluate(()=>{const V=document.getElementById('apprView');return {ctx:([...V.querySelectorAll('.su-s')].map(x=>x.textContent).find(x=>/Cas fictif/.test(x))||''),chg:!!V.querySelector('[data-apchap]'),run:_ap.v,j:(appr.ch[_ap.el]||{}).j||[]};});
+  t('A904 · un protocole à plusieurs chapitres (« # ») donne un cas sur UN chapitre : le proposé, jamais joué — l’IA ne reçoit que lui ; l’en-tête le nomme ; « Changer de chapitre » est offert',
+    /Rotation externe/.test(p1)&&!/Critères d’Ottawa/.test(p1)&&!/épanchement/.test(p1)&&/Trauma du membre inférieur — Hanche/.test(p1)&&a.run==='run'&&/· Urgences · Hanche$/.test(a.ctx.trim())&&a.chg&&a.j.join('|')==='Hanche',JSON.stringify({a,p1:p1.slice(-400)}));
+  // 2. On change : le menu propose « Tout le protocole » puis les chapitres ; la cheville seule part.
+  await page.click('#apprView [data-apchap]');await calme(page,300);
+  const m=await page.evaluate(()=>[...document.querySelectorAll('[role="option"]')].map(b=>b.textContent.replace(/\s+/g,' ').trim()));
+  await page.evaluate(()=>{const o=[...document.querySelectorAll('[role="option"]')].find(b=>/^Cheville/.test(b.textContent.trim()));if(o)o.click();});await calme(page,300);
+  const p2=await prompt();
+  await page.fill('#iaAns',CAS('Il se plaint de la cheville gauche.'));await page.click('#iaModal [data-iaread]');await calme(page,300);
+  const b=await page.evaluate(()=>({ctx:([...document.querySelectorAll('#apprView .su-s')].map(x=>x.textContent).find(x=>/Cas fictif/.test(x))||''),j:(appr.ch[_ap.el]||{}).j||[],t:(appr.ch[_ap.el]||{}).t}));
+  t('A904 · « Changer de chapitre » : « Tout le protocole » en tête, puis chaque chapitre ; la cheville choisie, seule la cheville part, et l’en-tête suit',
+    /^Tout le protocole/.test(m[0]||'')&&m.slice(1).join('|')==='Hanche|Cheville|Genou'&&/Critères d’Ottawa/.test(p2)&&!/Rotation externe/.test(p2)&&!/épanchement/.test(p2)&&/· Cheville$/.test(b.ctx.trim())&&b.j.join('|')==='Hanche|Cheville'&&b.t==='',JSON.stringify({m,b,p2:p2.slice(-300)}));
+  // 3. La relecture : deux manques, un écart ; le texte se dessine, se marque, se replie.
+  await page.evaluate(()=>{document.getElementById('apTa').value='Je fais une radio de la cheville et je mets une attelle.';});
+  await page.click('#apprView [data-aprelire]');await calme(page,300);
+  await page.fill('#iaAns',JSON.stringify({acquis:[],manques:[{cite:'Critères d’Ottawa à la recherche d’une douleur osseuse'},{cite:'Appui impossible sur quatre pas'}],ecarts:[{vous:'je mets une attelle',cite:'Botte de résine si fracture'}],hors:[]}));
+  await page.click('#iaModal [data-iaread]');await calme(page,400);
+  const c=await page.evaluate(()=>{const V=document.getElementById('apprView'),T=V.querySelector('.ap-md'),vis=e=>!!e&&e.getClientRects().length>0;if(!T)return {md:false};
+    const mk=[...T.querySelectorAll('.ap-mk')].map(e=>(e.querySelector('.ap-tag')||{}).textContent+':'+e.textContent.slice(0,22)),
+      heads=[...T.querySelectorAll('.md-fold')].map(h=>h.textContent.replace(/\s+/g,' ').trim()+(h.classList.contains('closed')?' [replié]':'')),
+      vus=[...T.querySelectorAll('li')].filter(vis).map(l=>l.textContent.slice(0,22)),more=[...T.querySelectorAll('[data-apmore]')].map(x=>x.textContent);
+    return {md:true,mk,heads,vus,more,tot:(V.querySelector('[data-aptot]')||{}).textContent||'',totVu:vis(V.querySelector('[data-aptot]')),manVu:vis(V.querySelector('[data-apmans]')),hanche:/Rotation externe|épanchement/.test(V.textContent),
+      dif:T.querySelector('.ap-mk-dif')?getComputedStyle(T.querySelector('.ap-mk-dif')).backgroundColor:'',liens:T.querySelectorAll('a').length};});
+  t('A905 · « Votre texte » : le chapitre dessiné comme en lecture (ses titres « ## ») ; chaque ligne citée porte sa marque au bout (« manque », « △ diffère ») ; rien de la hanche ni du genou',
+    c.md&&c.mk.length===3&&c.mk.filter(x=>/^manque:/.test(x)).length===2&&c.mk.some(x=>/^△ diffère:Botte/.test(x))&&!c.hanche&&c.liens===0&&c.dif&&c.dif!=='rgba(0, 0, 0, 0)',JSON.stringify(c));
+  t('A905 · le repli (forme B) : chaque rubrique marquée est ouverte et ne montre que ses lignes marquées, les voisines derrière « + n autre(s) ligne(s) » ; la rubrique dit son compte',
+    c.heads.length===2&&/Examen.*2 manquent/.test(c.heads[0])&&!/replié/.test(c.heads[0])&&/Traitement.*1 diffère/.test(c.heads[1])&&c.vus.length===3&&c.more.join('|')==='+ 1 autre ligne|+ 2 autres lignes',JSON.stringify(c));
+  t('A905 · la relecture dit un compte (« 2 manquent · 1 diffère : marqués dans votre texte ») ; la liste « Manque » disparaît, chaque manque étant marqué dans le texte',
+    c.totVu&&/^2 manquent · 1 diffère : marqués dans votre texte/.test(c.tot)&&!c.manVu,JSON.stringify(c));
+  const d=await page.evaluate(async()=>{const V=document.getElementById('apprView'),b=V.querySelector('[data-apmore]');const avant=[...V.querySelectorAll('.ap-md li')].filter(l=>l.getClientRects().length).length;b.click();await __acCalme(150);
+    return {avant,apres:[...V.querySelectorAll('.ap-md li')].filter(l=>l.getClientRects().length).length,reste:V.querySelectorAll('[data-apmore]').length};});
+  t('A905 · « + n autres lignes » montre les lignes voisines sur place, sans quitter la séance',d.apres>d.avant&&d.reste===1,JSON.stringify(d));
+  // 4. Un manque que le texte ne porte pas mot pour mot : il reste dans la liste de la relecture.
+  const e=await page.evaluate(()=>{const st=_ap.st;st.ia=Object.assign({},st.ia,{manques:st.ia.manques.concat(['Une ligne qui n’est pas dans ce chapitre'])});apprRepaint();const V=document.getElementById('apprView'),vis=x=>!!x&&x.getClientRects().length>0;
+    return {liste:[...V.querySelectorAll('[data-apman]')].filter(vis).map(x=>x.textContent),manVu:vis(V.querySelector('[data-apmans]'))};});
+  t('A905 · un manque que l’app ne retrouve pas dans le texte reste listé dans la relecture (rien ne se perd)',e.manVu&&e.liste.length===1&&/pas dans ce chapitre/.test(e.liste[0]),JSON.stringify(e));
+  // 5. « Tout le protocole » choisi : retenu pour cet élément — le cas suivant part sur le texte entier.
+  await page.evaluate(()=>{iaModal.classList.remove('on');_ia=null;apprHome();});
+  await page.evaluate(id=>apprCas('SMUR',suiviEnt(id),false,'*'),ids.a);await calme(page,300);
+  await page.fill('#iaAns',CAS('Il a mal partout.'));await page.click('#iaModal [data-iaread]');await calme(page,300);
+  const f1=await page.evaluate(()=>({t:(appr.ch[_ap.el]||{}).t,ctx:([...document.querySelectorAll('#apprView .su-s')].map(x=>x.textContent).find(x=>/Cas fictif/.test(x))||'')}));
+  await page.evaluate(()=>apprHome());await page.evaluate(id=>apprCas('Régulation',suiviEnt(id)),ids.a);await calme(page,300);const p3=await prompt();
+  await page.evaluate(()=>{iaModal.classList.remove('on');_ia=null;});
+  t('A904 · « Tout le protocole » est retenu pour cet élément : le cas suivant, sans rien choisir, part sur le texte entier — « ce n’est pas une règle absolue »',
+    f1.t==='*'&&/· tout le protocole$/.test(f1.ctx.trim())&&/Rotation externe/.test(p3)&&/Critères d’Ottawa/.test(p3)&&/épanchement/.test(p3),JSON.stringify({f1,p3:p3.slice(-200)}));
+  // 6. Un protocole d'un seul sujet (titres « ## ») : pas de chapitres, le texte entier, rien à changer.
+  await page.evaluate(id=>{apprHome();apprCas('Urgences',suiviEnt(id));},ids.b);await calme(page,300);const p4=await prompt();
+  await page.fill('#iaAns',CAS('Il est stable.'));await page.click('#iaModal [data-iaread]');await calme(page,300);
+  const g=await page.evaluate(()=>({chg:!!document.querySelector('#apprView [data-apchap]'),ctx:([...document.querySelectorAll('#apprView .su-s')].map(x=>x.textContent).find(x=>/Cas fictif/.test(x))||''),ch:_ap.ch}));
+  t('A904 · un protocole d’un seul sujet (titres « ## » seulement) : le cas porte sur tout, sans « Changer de chapitre » ni mention de chapitre',
+    /Monitorage complet/.test(p4)&&/Surveillance clinique/.test(p4)&&!g.chg&&g.ch===null&&/· Urgences$/.test(g.ctx.trim()),JSON.stringify({g}));
+  // 7. Sans relecture (« Voir le texte ») : le texte entier, sans marque ni repli.
+  const h=await page.evaluate(async()=>{const V=document.getElementById('apprView');document.getElementById('apTa').value='Je surveille.';V.querySelector('[data-apvoir]').click();await __acCalme(250);
+    const T=V.querySelector('.ap-md');return {md:!!T,li:T?[...T.querySelectorAll('li')].filter(l=>l.getClientRects().length).length:0,mk:T?T.querySelectorAll('.ap-mk').length:-1,replie:T?T.querySelectorAll('.md-fold.closed').length:-1,more:V.querySelectorAll('[data-apmore]').length};});
+  t('A905 · sans relecture (on se juge seul) : le texte entier, dessiné comme en lecture, sans marque ni repli',h.md&&h.li===6&&h.mk===0&&h.replie===0&&h.more===0,JSON.stringify(h));
+  t('A904 A905 · aucune requête hors de l’application pendant tout le parcours (copier-coller)',reseau.length===0,JSON.stringify(reseau.slice(0,3)));
+  await page.close();
+});
+
 await sec('A855 · le cas clinique fictif : écrit d’après le texte, refusé s’il porte une dose, joué comme une question ouverte', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
@@ -13326,7 +13400,7 @@ await sec('A855 · le cas clinique fictif : écrit d’après le texte, refusé 
     c.ferme&&c.run==='run'&&/<b>rouge<\/b>/.test(c.q)&&c.b===0&&c.pre==='pre-line'&&/78\/45 mmHg/.test(c.q)&&/deux premières minutes/.test(c.q)&&c.ta&&net(m1),JSON.stringify({c,m1}));
   const d=await page.evaluate(async()=>{const o={};const V=document.getElementById('apprView');o.ctx=/Cas fictif écrit par une IA · SMUR/.test(V.textContent);
     document.getElementById('apTa').value='Adrénaline IM, allonger, oxygène.';V.querySelector('[data-apvoir]').click();await __acCalme(200);
-    o.rep=V.querySelectorAll('.ap-rev .ap-l').length;o.relire=!!V.querySelector('[data-iarelire]');V.querySelector('[data-apjuge="part"]').click();await __acCalme(200);
+    o.rep=V.querySelectorAll('.ap-rev .ap-l, .ap-md li, .ap-md p').length;o.relire=!!V.querySelector('[data-iarelire]');V.querySelector('[data-apjuge="part"]').click();await __acCalme(200);
     o.fin=_ap.v==='fin'&&/Le cas clinique/.test(V.textContent);o.his=appr.his.length;o.res=!!appr.res[_ap.el+'|cas'];
     // A891 : le cas joué est noté (il ne sera pas reproposé) ; « Ne plus me le proposer » l'écarte des propositions, pas du choix.
     const id=_ap.el;o.joue=appr.cas.slice(-1)[0]===id;o.pasRepropose=apprCasEls().length<3||apprCasSujet().id!==id;
@@ -13498,12 +13572,12 @@ await sec('A853 · apprendre : la révision sans IA — texte à trous, ordre de
       const ok=await page.evaluate(()=>document.querySelectorAll('#apprView .ap-st .ap-ok').length===_ap.exos[_ap.i].steps.length&&!document.querySelector('#apprView [data-aphand]'));
       if(!ok)pb.push('ordre non reconnu juste');await page.click('#apprView [data-apnext]');}
     else{await page.fill('#apTa','ma réponse');await page.click('#apprView [data-apvoir]');await calme(page,200);
-      const rv=await page.evaluate(()=>({ro:document.getElementById('apTa').readOnly,v:document.getElementById('apTa').value,n:document.querySelectorAll('#apprView .ap-rev .ap-l').length,j:document.querySelectorAll('#apprView [data-apjuge]').length}));
+      const rv=await page.evaluate(()=>({ro:document.getElementById('apTa').readOnly,v:document.getElementById('apTa').value,n:document.querySelectorAll('#apprView .ap-rev .ap-l, #apprView .ap-md li, #apprView .ap-md p').length,j:document.querySelectorAll('#apprView [data-apjuge]').length}));
       if(!rv.ro||rv.v!=='ma réponse'||!rv.n||rv.j!==3)pb.push('libre '+JSON.stringify(rv));
       const m2=await mesure();if(m2.multi.length||m2.petits.length||m2.deb)pb.push('libre relu '+JSON.stringify(m2));
       await page.click('#apprView [data-apjuge="part"]');}
     await calme(page,200);}
-  const fin=await page.evaluate(()=>({v:_ap.v,his:appr.his.length,res:Object.keys(appr.res).length,sto:!!localStorage.getItem(spaceKey('ac-appr')),txt:document.getElementById('apprView').textContent.slice(0,60),revoir:document.querySelectorAll('#apprView .ap-rev .ap-l').length}));
+  const fin=await page.evaluate(()=>({v:_ap.v,his:appr.his.length,res:Object.keys(appr.res).length,sto:!!localStorage.getItem(spaceKey('ac-appr')),txt:document.getElementById('apprView').textContent.slice(0,60),revoir:document.querySelectorAll('#apprView .ap-rev .ap-l, #apprView .ap-md li, #apprView .ap-md p').length}));
   const m3=await mesure();
   t('A853 · une révision entière par ses vrais contrôles : trou (faux d’unité dit « l’unité diffère », juste dit « comme dans le texte »), ordre aux flèches, question relue puis jugée',!pb.length&&vus.trou>0&&vus.libre>0&&fin.v==='fin',JSON.stringify({vus,pb,fin}));
   t('A853 · la fin : le score, « À revoir » pour ce qui n’était pas acquis, un historique et des résultats gardés sur l’appareil',fin.his===1&&fin.res>=3&&fin.sto&&/Révision terminée/.test(fin.txt)&&fin.revoir>=1,JSON.stringify(fin));

@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [6.1.0] — 2026-12-02
+Un cas sur un chapitre ; « Votre texte » dessiné comme en lecture (A904-A905). Rien à faire sur le serveur.
+- Un protocole fait de chapitres (titres « # ») donne un cas sur un seul chapitre. L'IA ne reçoit que lui, la
+  relecture ne compare qu'à lui. Avant, un cas sur la cheville comptait la hanche en « manque ».
+- L'app propose un chapitre pas joué récemment ; « Changer de chapitre » permet d'en choisir un autre, ou « Tout le
+  protocole ». Ce dernier choix est retenu pour ce protocole.
+- Un protocole d'un seul sujet (titres « ## » seulement) et les aides : rien ne change, le cas porte sur tout.
+- « Votre texte » se dessine comme en lecture : titres, puces, encadrés. Chaque ligne citée par la relecture porte
+  « manque », « △ diffère » ou « ≈ en partie ».
+- Les rubriques sans marque sont repliées avec leur nombre de lignes. Dans une rubrique marquée, seules les lignes
+  marquées se voient ; « + n autres lignes » montre les autres.
+- La relecture commence par un compte (« 2 manquent · 1 diffère ») ; la liste « Manque » ne garde que ce que l'app
+  n'a pas retrouvé dans le texte.
+
 ## [6.0.1] — 2026-12-02
 Un appareil neuf sait d'emblée que l'IA est branchée (A903).
 - Corrigé : au premier lancement sur un appareil, un cas clinique partait en copier-coller alors que la clé était
@@ -248,16 +262,3 @@ du texte). Pas de schéma à rejouer.
   puis le passage de votre texte.
 - Les trois boutons « Alors, vous l'aviez ? » ne passent plus sur deux lignes à 360 px avec le texte agrandi.
 - Non vérifié : une vraie réponse de fournisseur pour les questions écrites par l'IA ; Safari sur iPhone.
-
-## [5.179.0] — 2026-11-30
-La veille et les réglages d'IA suivent votre compte ; la relecture par l'IA en un geste (A875-A876). **Serveur à
-rejouer** (`supabase/schema.sql`) pour la synchronisation ; sans cela rien ne casse, tout reste sur l'appareil.
-- Avec un compte : vos réglages de veille, ce que vous avez lu, mis de côté, écarté ou mis en avant, et vos réglages
-  d'IA (usages, consignes) se retrouvent sur vos autres appareils. Un « Lu » fait sur un appareil n'est jamais perdu
-  par l'autre.
-- Vos résultats de révision restent sur l'appareil. Sans compte, tout reste sur l'appareil, comme avant. Sur un
-  appareil connecté temporairement, rien de tout cela n'est lu ni écrit.
-- Apprendre, mode « Revue par l'IA » : le bouton principal d'une question ouverte est « Faire relire par l'IA ». La
-  relecture part aussitôt et s'affiche avant le texte ; « Voir le texte » reste en second.
-- Registre mis à jour (§ 3.8 : ce qui sort de l'appareil).
-- Non vérifié : Safari sur iPhone.

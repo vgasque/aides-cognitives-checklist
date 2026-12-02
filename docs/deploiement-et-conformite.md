@@ -1055,6 +1055,9 @@ IA », ce que l'IA a déclaré avoir lu, et ne contient que ce qui a passé le c
 phrases de l'IA sans aucun chiffre). Cette note suit le régime des notes de suivi (§ 3) : privée, ou partagée avec la
 bibliothèque de l'élément.
 
+**Depuis la v6.1**, pour un cas clinique sur un protocole fait de chapitres (titres « # »), seule la partie choisie
+est copiée dans la demande, pas le protocole entier.
+
 **Depuis la v5.193**, « Créer › avec une IA » propose aussi un protocole : l'utilisateur copie une consigne, la
 donne avec son document au service de son choix, et colle le texte rendu. Là encore l'application n'émet aucune
 requête : ni la consigne, ni le document, ni le texte ne partent par elle. Le contrôle des valeurs lit le PDF joint
