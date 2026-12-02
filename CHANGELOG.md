@@ -1,5 +1,37 @@
 # Journal des modifications
 
+## [6.2.0] — 2026-12-02
+Par défaut tout le protocole ; la Page et l'élément depuis la correction (A906-A907). Rien à faire sur le serveur.
+- Un cas porte de nouveau sur tout le protocole par défaut, même titré en « # ». « Choisir un chapitre » le fait
+  passer, pour ce protocole et retenu, en « un chapitre à la fois » ; « Tout le protocole » l'y ramène.
+- Sous la correction d'une aide : « Voir sur la Page » ouvre la Page en grand, au-dessus de la séance, et elle se
+  zoome aux deux doigts comme en lecture.
+- « Ouvrir l'aide » ou « Ouvrir le protocole », une fois le texte montré : l'élément s'ouvre en lecture, et la séance
+  vous attend dans « Apprendre », à la même question.
+
+## [6.1.0] — 2026-12-02
+Un cas sur un chapitre ; « Votre texte » dessiné comme en lecture (A904-A905). Rien à faire sur le serveur.
+- Un protocole fait de chapitres (titres « # ») donne un cas sur un seul chapitre. L'IA ne reçoit que lui, la
+  relecture ne compare qu'à lui. Avant, un cas sur la cheville comptait la hanche en « manque ».
+- L'app propose un chapitre pas joué récemment ; « Changer de chapitre » permet d'en choisir un autre, ou « Tout le
+  protocole ». Ce dernier choix est retenu pour ce protocole.
+- Un protocole d'un seul sujet (titres « ## » seulement) et les aides : rien ne change, le cas porte sur tout.
+- « Votre texte » se dessine comme en lecture : titres, puces, encadrés. Chaque ligne citée par la relecture porte
+  « manque », « △ diffère » ou « ≈ en partie ».
+- Les rubriques sans marque sont repliées avec leur nombre de lignes. Dans une rubrique marquée, seules les lignes
+  marquées se voient ; « + n autres lignes » montre les autres.
+- La relecture commence par un compte (« 2 manquent · 1 diffère ») ; la liste « Manque » ne garde que ce que l'app
+  n'a pas retrouvé dans le texte.
+
+## [6.0.1] — 2026-12-02
+Un appareil neuf sait d'emblée que l'IA est branchée (A903).
+- Corrigé : au premier lancement sur un appareil, un cas clinique partait en copier-coller alors que la clé était
+  branchée. L'app demande désormais au serveur, au lancement, ce qui est branché ; un geste fait avant la réponse
+  l'attend.
+- Corrigé : ce même appareil pouvait rabattre ou éteindre la veille app fermée réglée sur un autre appareil. Il attend
+  maintenant de connaître les réglages du compte avant de la modifier.
+- Rien à faire sur le serveur.
+
 ## [6.0.0] — 2026-12-02
 La version 6.0 (A902). Aucun changement par rapport à la 5.193.0 : ce numéro nomme l'ensemble livré depuis la
 5.171. Aucune rupture du modèle ; un export de la v5 se lit tel quel.
@@ -219,45 +251,3 @@ Ni schéma ni fonction à redéployer.
   suivie arrive, et aucune n'est écartée par la limite des 25 parutions les plus récentes.
 - Veille : quand une recherche trouve plus de 25 parutions, « À lire » le dit et indique comment resserrer.
 - Non vérifié : Safari sur iPhone (retour par glissement, clavier sur la page « Compte »).
-
-## [5.180.0] — 2026-12-01
-La veille sans réglage, des questions auxquelles on peut répondre, une relecture qui juge le sens (A877-A879).
-**Fonction `ia` à redéployer** pour les questions écrites par l'IA ; sans cela rien ne casse (les questions viennent
-du texte). Pas de schéma à rejouer.
-- Veille : un élément validé sans numéro d'article (PMID) est suivi quand même. Ses termes sont cherchés par PubMed
-  d'après les mots de son titre ; le réglage de l'élément les montre et permet de les corriger. Si PubMed ne trouve
-  rien, l'élément le dit.
-- Ce qui sort de l'appareil change : des mots du titre d'un élément validé partent vers PubMed quand aucune source ne
-  cite de numéro d'article. L'écran de veille et le registre (§ 3.4) le disent.
-- Apprendre, protocoles : une question porte sa section parente (« Orientation › Structures »), et une section d'une
-  ligne courte ne fait plus une question.
-- Apprendre, « Revue par l'IA » avec votre IA branchée : les questions sont écrites par l'IA d'après le texte. Une
-  question n'est posée que si sa réponse attendue est faite d'extraits retrouvés dans votre texte ; aucune ne porte de
-  chiffre. En cas de panne ou de plafond atteint, la séance part sur les questions du texte.
-- « Un cas clinique » n'est plus proposé en mode « Sans IA ».
-- Relecture par l'IA : la consigne demande de juger le sens, pas les mots. Nouvelle rubrique « En partie » : vos mots,
-  puis le passage de votre texte.
-- Les trois boutons « Alors, vous l'aviez ? » ne passent plus sur deux lignes à 360 px avec le texte agrandi.
-- Non vérifié : une vraie réponse de fournisseur pour les questions écrites par l'IA ; Safari sur iPhone.
-
-## [5.179.0] — 2026-11-30
-La veille et les réglages d'IA suivent votre compte ; la relecture par l'IA en un geste (A875-A876). **Serveur à
-rejouer** (`supabase/schema.sql`) pour la synchronisation ; sans cela rien ne casse, tout reste sur l'appareil.
-- Avec un compte : vos réglages de veille, ce que vous avez lu, mis de côté, écarté ou mis en avant, et vos réglages
-  d'IA (usages, consignes) se retrouvent sur vos autres appareils. Un « Lu » fait sur un appareil n'est jamais perdu
-  par l'autre.
-- Vos résultats de révision restent sur l'appareil. Sans compte, tout reste sur l'appareil, comme avant. Sur un
-  appareil connecté temporairement, rien de tout cela n'est lu ni écrit.
-- Apprendre, mode « Revue par l'IA » : le bouton principal d'une question ouverte est « Faire relire par l'IA ». La
-  relecture part aussitôt et s'affiche avant le texte ; « Voir le texte » reste en second.
-- Registre mis à jour (§ 3.8 : ce qui sort de l'appareil).
-- Non vérifié : Safari sur iPhone.
-
-## [5.178.3] — 2026-11-30
-Fusion de la branche principale, et renumérotation. Aucun changement de fonction.
-- La branche principale avait publié entre-temps les versions 5.166.0 à 5.170.0 (éditeur : images, tableaux, liens vers
-  un PDF) et les décisions A844 à A849. Les mêmes numéros avaient servi ici pour la veille, « Apprendre » et l'IA.
-- La branche principale fait foi. Ce travail-ci glisse : versions 5.166–5.173 → **5.171–5.178**, décisions A844–A868 →
-  **A850–A874**. Ces numéros n'avaient jamais atteint la branche principale ; aucune adresse publiée ne change.
-- Les deux travaux avaient corrigé le même défaut de l'éditeur (« ↵ À la ligne » qui s'éteignait à la frappe) : le
-  correctif de la branche principale est gardé.
