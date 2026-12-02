@@ -227,6 +227,26 @@
     l'époque comptait les `$$` et vérifiait la PARITÉ — or un `$$` amputé ne matche plus le
     motif, il disparaît du compte des deux côtés et la parité reste vraie. Un contrôle aveugle au
     défaut qu'il prétend couvrir ne vaut rien (leçon v4.31.1, redite ici au prix fort).
+    **UNE VARIABLE DÉCLARÉE DEUX FOIS (02/12/2026).** `rls-tests.sql` est un seul bloc `do $$` à 74 variables. À la
+    v5.190, le bloc 27 a redéclaré `hal`, déjà pris par le bloc 26 : PostgreSQL refuse alors le bloc ENTIER à la
+    lecture (« 42601: duplicate declaration »), avant sa première ligne. Le fichier est resté inexécutable trois
+    versions (5.190 à 5.192) et c'est l'auteur qui l'a trouvé, en le collant. La cause de méthode : les blocs neufs
+    étaient rejoués dans une base locale par un montage qui RECONSTRUISAIT le `declare` au lieu de lire celui du
+    fichier — on vérifiait donc autre chose que ce qui était livré. Deux remèdes : `check-sql` relève toute
+    variable déclarée deux fois (vérifié capable d'échouer : `hal` remis → rouge) ; et la vérification locale joue
+    désormais `schema.sql` ENTIER (deux fois, pour le rejeu) puis `rls-tests.sql` ENTIER, tels quels, devant un
+    faux Supabase minimal (rôles, `auth`, `storage`, `pgcrypto`). Ce montage n'est pas dans le dépôt.
+  - **Un témoin vert à 2 px près est rouge ailleurs (02/12/2026, A806).** « L'intitulé des repères tient sur une
+    ligne à 390 px » était vrai ici avec 2 px de marge, et faux sur le Chromium de la CI (une autre version, un
+    texte un rien plus large) : rouge sur `main` depuis la v5.170, sur une application qui faisait exactement ce
+    que la décision demande — A806 § 4 dit que l'intitulé S'ENROULE quand son aide ne tient pas. Le témoin mesure
+    maintenant la place (largeur de l'intitulé + écart + largeur de l'aide, contre la largeur disponible) et attend
+    le rendu qui lui correspond ; un second contrôle, à 340 px, exige l'aide dessous, entière. Vérifié capable
+    d'échouer sur les deux défauts (aide en colonne d'office ; intitulé qui ne s'enroule plus). Règle : un témoin
+    de mise en page juge la RÈGLE (« tient → une ligne, ne tient pas → dessous »), jamais un seuil de pixels qui
+    n'est vrai que pour une version de police et de moteur.
+    Même passe : le témoin d'A478-A483 lisait la fenêtre d'une bibliothèque 500 ms après le clic ; sous la charge
+    d'une passe complète elle n'était pas toujours là. Il attend maintenant le champ, pas une durée.
   `check-upload.mjs` (v5.0.0) tient la porte des ENTRÉES DE FICHIER : un seul
   `<input type="file">` dans tout le fichier (il y en avait cinq), aucun `accept` écrit à la main
   (il vient de `UP_KINDS`, sur la même ligne que la signature qui sera vérifiée), aucun `accept`
@@ -366,4 +386,60 @@ avant, 196 après, aucun contenu modifié) ; seule une coquille de crochet doubl
 Versionnage sémantique : correctif → patch (Z), nouvelle fonctionnalité → mineure (Y).
 Versionnage sémantique : correctif → patch (Z), nouvelle fonctionnalité → mineure (Y).
 Ne jamais pousser (`git push`) sans demande explicite de l'utilisateur.
+
+### `check-classes`, troisième contrôle — un état émis a sa règle (v5.181.2, A884)
+
+La purge d'A844 (v5.166) a retiré `.mdb-chip.on` alors que six gabarits l'émettaient encore : `mdb-chip` et `on` gardant
+chacune une règle, le contrôle « une classe émise a une règle » restait vert. Le troisième contrôle part des états
+conditionnels des gabarits (`${cond?' on':''}`, `sel`, `open`) et exige une règle qui vise la classe AVEC l'état. Un état
+sans dessin propre s'inscrit dans `ETAT_EXEMPT`, avec sa raison. Vérifié capable d'échouer sur le défaut d'origine.
+
+## Trois témoins qui lisaient un mot-clé calculé (01/12/2026)
+
+Trois contrôles d'`audit-doctrine` étaient rouges à chaque passe complète depuis de nombreuses versions, et cités
+comme « connus » dans chaque message de commit : A753 « feuille du bas » et les deux de « LA PAGE · un seul axe
+vertical ». Enquête menée à part, à la demande de l'auteur : **les trois témoins étaient périmés, l'application
+saine.** Le Chromium de l'environnement d'audit (158) ne sérialise plus les valeurs calculées comme celui sur lequel
+ils avaient été écrits — vérifié sur une page vierge, hors de l'application :
+
+- `align-items:flex-end` se lit « flow-end » : le témoin d'A753 comparait à `'flex-end'`. Il **mesure** désormais
+  (le bas de la carte est le bas de la fenêtre, pleine largeur, à 1 px).
+- `overflow-y:clip` avec l'autre axe en `auto` se lit `clip`, plus `hidden` (ce que `lot-v5-28.md` avait mesuré, en
+  le disant : « c'est ce que `clip` devient »). Le témoin accepte `clip` ou `hidden` ; `auto`, `scroll` et `visible`
+  restent rouges.
+
+Chaque témoin corrigé a été prouvé capable d'échouer (défaut réintroduit dans le CSS → rouge → fichier restauré).
+**La règle qui en sort** (reprise dans `AGENTS.md`, « Écrire ou modifier un harnais ») : un témoin mesure, il ne
+compare pas un mot-clé calculé. Et un rouge « connu » qu'on cite de commit en commit est une dette : il masque le
+suivant.
+
+Dans le même commit : une recherche de veille forcée par un harnais attend désormais celle du démarrage (à 8 s, elle
+tient le verrou et `veilleRun` rend la main sans rien faire) — la section A854 échouait une fois sur quatre sous
+charge.
+
+## Le banc d'essai de la fonction serveur `ia` (v5.189.0, A896)
+
+`npm run test:fn` exécute `supabase/functions/ia/index.ts` ENTIER sous Node (types retirés à la volée, Node ≥ 22.18),
+devant une fausse base et un faux fournisseur : `scripts/fn/hooks.mjs` remplace les deux imports `npm:` par des
+doublures, `ia.test.mjs` remplace `fetch` et `Deno`. Aucun réseau, aucune dépendance.
+
+**Pourquoi.** Jusqu'à la v5.188 le code de la fonction n'était que relu : ni Deno ni projet Supabase de test ne sont
+joignables d'ici, et un outil de compilation à télécharger n'est pas une option. Le banc ferme la moitié du trou : il
+prouve que le chemin écrit fait ce qu'on en attend (arguments passés à la base, refus avant le fournisseur, replis
+devant un schéma d'avant).
+
+**Ce qu'il ne dit pas.** Que Deno accepte le fichier ; qu'un vrai fournisseur répond dans la forme attendue ; que le
+SQL appelé existe (c'est `supabase/rls-tests.sql`, à rejouer sur le projet). Il n'est PAS dans `npm run check` : il
+demande une version de Node que la CI ne garantit pas. À lancer à la main après toute édition de
+`supabase/functions/ia/`.
+
+**Pour l'étendre.** Une doublure rend ce que `globalThis.__db(qui, nom, args)` décide et note chaque appel dans
+`globalThis.__rpc` (`qui` : `moi`, le client de l'appelant, ou `admin`, celui de la clé de service). Une nouvelle
+fonction Edge se branche de la même façon : importer son `index.ts` après avoir posé `globalThis.Deno`.
+
+**La veille app fermée y est aussi (v5.190.0, A897)** : `scripts/fn/veille.test.mjs` exécute `veille.ts` devant un
+faux PubMed (`fetch` remplacé — tout hôte autre que PubMed fait échouer le test), une fausse base et un faux
+fournisseur, avec une horloge et une pause injectées (`Deps.maintenant`, `Deps.pause`) : aucun test n'attend.
+`typeDe` y est gardée sur les mêmes cas que `veilleTier` dans `tests.html` — ce sont deux copies de la même règle,
+la seule duplication admise entre l'app et le serveur.
 

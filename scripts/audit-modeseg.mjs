@@ -21,7 +21,7 @@ await amorce(p);
 /* ⚠ ON OUVRE PAR LE VRAI POINT D'ENTRÉE (doctrine v4.40.0) : la fenêtre Compte se construit à
    l'ouverture, et un état reconstruit à la main donnerait un sélecteur sans son câblage. */
 await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
- setReadModePref('overview');openAuth();await w(700);});
+ setReadModePref('overview');openAuth();await __acCalme(400);meGo('aff');await __acCalme(500);});   // A886 : « Affichage » est une page de « Moi », au bureau aussi
 const m=async()=>p.evaluate(()=>{const sg=document.getElementById('dispSeg');
  const pill=sg.querySelector('.seg-pill'),btns=[...sg.querySelectorAll('.seg-btn')];
  const S=sg.getBoundingClientRect(),P=pill.getBoundingClientRect();

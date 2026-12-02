@@ -3043,16 +3043,155 @@
   .su-fl{font-size:var(--t-meta);font-weight:700;color:var(--ink-2)}
   .su-chips{display:flex;flex-wrap:wrap;gap:6px}
   .su-sur{margin:0 0 12px}
-  #suiviEdModal textarea,#suiviEdModal select,#suiviEdModal input{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item)}
-  @media (pointer:coarse){#suiviEdModal textarea,#suiviEdModal select,#suiviEdModal input{font-size:16px}}
+  #suiviEdModal textarea,#suiviEdModal select,#suiviEdModal input,#veilleElModal input{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item)}
+  @media (pointer:coarse){#suiviEdModal textarea,#suiviEdModal select,#suiviEdModal input,#veilleElModal input{font-size:16px}}
   #suiviEdModal textarea{resize:vertical;line-height:1.45}
-  .su-meta{margin:0 0 12px;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
   .su-bar{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 16px}
   .su-gh{margin:16px 4px 6px;font-size:var(--t-body);font-weight:700;color:var(--ink-2)}.su-gh.p1{font-weight:800;color:var(--ink)}
   .su-card{margin:0 0 12px;padding:4px 14px;border-radius:var(--r-3);background:var(--work)}
   .su-card-h{display:flex;align-items:flex-start;gap:12px;padding:10px 0 6px}
   .su-card-h>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-  .su-hist{margin-top:16px}
+  /* A851 — « À FAIRE » PAR URGENCE. `.su-val` : le △ d'une validation échue, dans la colonne des cases (32 px, même axe
+     que le rond d'une tâche). `.su-ed` : le crayon qui modifie la tâche — la rangée, elle, mène à l'élément. `.su-fold` :
+     un groupe replié dont le TITRE est le bouton (« Afficher / Masquer » à droite), au lieu du triangle natif. */
+  .su-val{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;font-size:var(--t-item)}
+  .su-ed{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0;padding:0;border:0;border-radius:var(--r-2);background:none;color:var(--ink-2);cursor:pointer}
+  .su-ed:hover{background:var(--amb-2);color:var(--ink)}
+  .su-ed:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .su-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;cursor:pointer;list-style:none}
+  .su-fold>summary::-webkit-details-marker{display:none}
+  .su-fold>summary:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:var(--r-2)}
+  .su-aff{font-size:var(--t-body);font-weight:700;color:var(--act)}
+  .su-aff::after{content:'Afficher'}
+  .su-fold[open]>summary .su-aff::after{content:'Masquer'}
+  .su-foot{display:flex;flex-wrap:wrap;gap:4px 16px;margin:16px 4px 0}
+  .su-foot .linkbtn{margin-left:0;min-height:32px}
+  /* A852 — LA VEILLE. Elle reprend le dessin de « À faire » (groupes, cartes, replis) ; ne sont à elle que : la ligne
+     d'état (`.vl-st`, ambre seulement en pause ou en panne — le registre de l'échéance, règle 8), la rangée d'une
+     parution (`.vl-row` : un titre qui est un LIEN vers PubMed, ses gestes dessous), la mise en avant (le rond « ↑ », `.vl-up`, est PURGÉ en A864 : la flèche prêtait à confusion ; A870 : un rond à drapeau, `.vl-flag`, et l'étiquette `.vl-tag`), et la rangée d'un élément dans les réglages (`.vl-el`). */
+  .vl-st{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin:0 0 12px;padding:8px 12px;border-radius:var(--r-2);background:var(--work);font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
+  .vl-st.warn{background:var(--warn-soft);color:var(--ink)}
+  .vl-st.warn b{color:var(--warn)}
+  .vl-st .linkbtn{flex:none;min-height:32px;white-space:nowrap}
+  .vl-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+  .su-card .vl-row:first-child{border-top:0}
+  .vl-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .vl-t{font-size:var(--t-item);font-weight:700;line-height:1.3;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+  .vl-t:hover{text-decoration:underline}
+  .vl-t:focus-visible,.vl-a:focus-visible,.vl-el:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:var(--r-2)}
+  .vl-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
+  .vl-acts .linkbtn{margin-left:0;min-height:32px}   /* sans retrait : à la ligne (texte agrandi), « Écarter » s'aligne sur « Lu » */
+  .vl-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 4px 0}
+  .vl-a{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;padding:0 4px;font-size:var(--t-body);font-weight:700;color:var(--act)}
+  .vl-el{display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;margin:0;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .su-card .vl-el:first-child{border-top:0}
+  .vl-ed{display:flex;align-items:center;gap:12px}.vl-ed>.su-s{flex:1;min-width:0}.vl-ed>.btn{flex:none}   /* A881 */
+  .vl-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 6px}
+  .vl-line>.su-s{flex:1;min-width:0}
+  .vl-line .linkbtn{margin-left:0;min-height:32px}
+  /* A853 — APPRENDRE. Les groupes, les cartes et la rangée d'un élément sont ceux de « À faire » et de la veille ; ne
+     sont à elle que : la question (`.ap-q`, au corps d'une étape), le blanc d'un texte à trous (`.ap-in`, dans la
+     ligne), la rangée d'une étape à ordonner (`.ap-st`, ses deux flèches à 36 px), la relecture (`.ap-rev`). Le vert
+     dit « comme dans le texte », l'ambre « là où l'on s'est trompé » (règle 8) — toujours avec ✓ ou △ et une phrase. */
+  .ap-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin:0 0 8px}
+  .ap-top .linkbtn{flex:none;margin-left:0;min-height:32px}
+  .ap-top .su-s{min-width:0;text-align:right;overflow-wrap:anywhere}
+  .ap-q{margin:8px 0 12px;font-size:var(--t-item);font-weight:600;line-height:1.7;color:var(--ink);overflow-wrap:anywhere;white-space:pre-line}   /* pre-line : les paragraphes d'un cas (A855) */
+  .ap-cas{font-weight:500;line-height:1.6}   /* A855 : un cas est un récit, pas un énoncé d'une ligne */
+  .ap-in{width:7em;max-width:100%;min-height:32px;margin:2px 4px;padding:2px 8px;border:1px solid var(--line-strong);border-radius:var(--r-1);background:var(--work);color:var(--ink);font:inherit;font-weight:700}
+  .ap-ta{display:block;width:100%;min-height:88px;margin:0;padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item);line-height:1.4;resize:vertical}
+  .ap-ta[readonly]{color:var(--ink-2)}
+  @media (pointer:coarse){.ap-in,.ap-ta{font-size:16px}}
+  .ap-in:focus-visible,.ap-ta:focus-visible,.ap-hand:focus-visible,.vi-nav:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .ap-val{white-space:nowrap}.ap-val.ok,.ap-ok{color:var(--ok);font-weight:700}.ap-val.ko{color:var(--warn)}
+  .ap-rev:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .ap-rev{margin:0 0 4px;padding:4px 14px;border-radius:var(--r-3);background:var(--work)}
+  .ap-l{display:flex;align-items:baseline;gap:8px;padding:6px 0;font-size:var(--t-body);font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+  .ap-l+.ap-l{border-top:1px solid var(--line)}
+  .ap-l>span:first-child{flex:none;width:16px;text-align:center}
+  .ap-l>span:last-child{flex:1;min-width:0}
+  .ap-ord{padding-top:0;padding-bottom:0}
+  .ap-st{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 0;border-top:1px solid var(--line)}
+  .ap-st:first-child{border-top:0}
+  .ap-n{flex:none;width:20px;font-size:var(--t-body);font-weight:800;color:var(--ink-2);text-align:center;font-variant-numeric:tabular-nums}
+  .ap-tx{flex:1;min-width:0;font-size:var(--t-item);font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+  .ap-st>.su-late,.ap-st>.ap-ok{flex:none;font-size:var(--t-meta);white-space:nowrap}
+  .ap-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:16px 0 0}
+  /* A854 — L'IA PAR COPIER-COLLER. Rien à elle que : la demande montrée (`.ia-pre`, en mono — c'est du texte à copier),
+     la rangée du bouton « Copier » et de son accusé (`.ia-row`), l'erreur de lecture (`.ia-err`), et la note que l'IA
+     a écrite (`.ia-note`, toujours en gris et précédée de « Selon l'IA » : ce n'est pas votre texte). */
+  .ia-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:8px 0}
+  .ia-pre{margin:0 0 8px;padding:8px 12px;max-height:240px;overflow:auto;border-radius:var(--r-2);background:var(--work);color:var(--ink-2);font-family:var(--f-mono);font-size:var(--t-meta);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+  .ia-pre:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .ia-err{margin:8px 0 0;font-size:var(--t-body);font-weight:600;line-height:1.4;color:var(--ink)}
+  .ia-res{margin:12px 0 0}
+  .ia-note{display:block;margin-top:2px;font-weight:500;color:var(--ink-2)}
+  /* A857-A859 — les écarts avec les maquettes. Le champ de recherche des parutions lues (`.vl-q`), le filtre par élément
+     (son « ▾ »), « Tout marquer lu » sous un groupe (`.vl-all`) ; la rangée d'un interrupteur de « Veille et
+     IA » (`.vi-row` : le libellé prend la place, l'interrupteur de l'app reste à droite). */
+  .vl-list{min-width:0}
+  .vl-q,.ia-in{display:block;width:100%;min-height:40px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item)}
+  @media (pointer:coarse){.vl-q,.ia-in{font-size:16px}}
+  .vl-q:focus-visible,.ia-in:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  /* A871-A873 — l'IA branchée. Le champ de la clé et les deux listes (fournisseur, modèle) ont le dessin du champ de
+     recherche des parutions (`.ia-in`) ; l'attente d'un envoi (`.ia-wait`) est une ligne grise précédée de la roue de l'app. */
+  .ia-in{min-height:44px}
+  /* A874 : la clé est masquée par le DESSIN, pas par un champ « mot de passe » — un gestionnaire de mots de passe
+     proposerait de l'enregistrer, et elle irait dormir dans le trousseau synchronisé du navigateur. */
+  .ia-secret{-webkit-text-security:disc}
+  .ia-row>.linkbtn{min-height:32px}
+  .vi-row>.linkbtn{flex:none;min-height:32px;padding:0 4px}
+  .ia-conf{flex-wrap:wrap}.ia-conf>.vi-t{flex:1 1 150px}   /* la question garde sa ligne : à 360 px et 130 %, les deux boutons passent dessous */
+  .ia-in:disabled{opacity:.55}
+  .ia-wait{display:flex;align-items:flex-start;min-height:24px;margin:8px 0 0;font-size:var(--t-body);line-height:1.4;color:var(--ink-2)}
+  .ia-wait>.spin{flex:none;margin-top:2px}   /* sur deux lignes, la roue reste ronde et sur la première */
+  .vl-all{margin:0 4px 12px}
+  /* A864-A869 — la reprise d'après les maquettes. LA CARTE À RANGÉES (`.vi-card`) : un bord, des rangées de 52 px séparées
+     d'un filet ; une rangée porte un interrupteur, une valeur à droite (`.vi-val`), ou un chevron quand elle mène
+     ailleurs (`.vi-nav`). Les rubriques d'une relecture ou d'une lecture (`.ia-sec`) vivent dans la même carte. */
+  .vi-card{margin:0 0 12px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--work)}
+  .vi-row{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 0}
+  .vi-nav{width:100%;margin:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .vi-nav:focus-visible{border-radius:var(--r-2)}
+  .vi-card>*+*{border-top:1px solid var(--line)}
+  .vi-val{flex:none;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
+  /* A896 : la coche du niveau choisi (bleu d'action : c'est un choix, pas un état « fait ») ; les barres de la semaine. */
+  .vi-ck{flex:none;display:grid;place-items:center;color:var(--act)}
+  .vi-dis .su-l{color:var(--ink-2)}
+  .lib-ia{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:var(--t-body);font-weight:600}   /* A899 : l'interrupteur « L'IA peut lire cette bibliothèque », dans « Gérer la bibliothèque » */   /* A898 : un niveau que l'établissement n'ouvre pas — grisé, avec sa raison écrite dessous ; pas un bouton */
+  .vj-l{margin:0 0 12px}   /* A897 : la ligne « Préparée par le serveur… », sous la ligne d'état de la veille */
+  .vi-bars{display:flex;align-items:flex-end;gap:8px;height:72px;padding:12px 0 4px}
+  .vi-bar{flex:1;min-width:0;border-radius:var(--r-1) var(--r-1) 0 0;background:var(--primary-soft);border:1px solid var(--act);border-bottom:0}
+  .vi-bar.on{background:var(--act)}
+  .vi-bl{display:flex;gap:8px;padding:0 0 8px;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
+  .vi-bl>span{flex:1;text-align:center}
+  .vi-all{width:100%;justify-content:center;margin:0 0 4px}
+  .ap-mode{margin:0 0 4px}
+  .ap-back{transform:rotate(180deg)}
+  .ia-sec{display:flex;flex-direction:column;gap:2px;padding:10px 0}
+  .ia-h{font-size:var(--t-item);font-weight:800}
+  .ia-v{font-size:var(--t-item);font-weight:600;line-height:1.35;color:var(--ink);overflow-wrap:anywhere}
+  .ia-ln{font-size:var(--t-body);line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+  .ia-grade{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid var(--line-strong);border-radius:var(--r-1);font-size:var(--t-cap);font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;vertical-align:1px}
+  .ia-fixe{padding:10px 12px;border:1px dashed var(--line-strong);border-radius:var(--r-2);color:var(--ink-2);font-size:var(--t-body);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+  .ia-3,.ap-j3{display:flex;gap:8px;width:100%}
+  .ia-3>.btn,.ap-j3>.btn{flex:1;min-width:0;min-height:44px;padding-left:6px;padding-right:6px;justify-content:center}
+  .ia-3>.btn{flex:1 1 auto;white-space:nowrap}   /* à la mesure du mot : en trois tiers égaux, « À confronter » passait sur deux lignes à 360 px */
+  html.zw360 .ap-j3{flex-direction:column}   /* A878 : à 277 px utiles (360 px, texte à 130 %), « Je l’avais » et « En partie » passaient sur deux lignes — trois boutons pleins, l’un sous l’autre */
+  .ap-juge{display:flex;flex-direction:column;gap:8px;margin:16px 0 0}
+  .ap-jq{font-size:var(--t-item);font-weight:800;color:var(--ink)}
+  .ap-hand{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0;padding:0;border:0;border-radius:var(--r-2);background:none;color:var(--ink-2);font-size:var(--t-step);line-height:1;cursor:grab;touch-action:none}
+  .ap-st.drag{position:relative;z-index:1;border-radius:var(--r-2);background:var(--work);box-shadow:var(--shadow-work)}
+  .vl-flag{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0;padding:0;border:1px solid var(--line-strong);border-radius:50%;background:none;color:var(--ink-2);cursor:pointer}
+  .vl-flag.on{border-color:var(--ink);background:var(--ink);color:var(--work)}
+  .vl-flag:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .vl-tag{display:inline-block;margin-right:6px;padding:0 6px;border:1px solid var(--line-strong);border-radius:var(--r-1);font-size:var(--t-cap);font-weight:800;color:var(--ink)}
+  .vl-more{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:2px}
+  .vl-ia{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin-top:4px}   /* A893 : la ligne d'une lecture d'office, sous la parution — étiquetée, et son lien */
+  .vl-more .linkbtn{margin-left:0;min-height:32px}
+  .vl-ia .linkbtn{margin-left:0;min-height:32px}
+  .vl-re{flex:none;align-self:flex-start;margin-left:0;min-height:32px}
+  .vi-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
   .su-conv{margin:24px 0 8px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:var(--r-3)}
   .su-conv-r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-weight:600}
   .su-door{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0 0 16px;padding:8px 16px;border:0;border-radius:var(--r-3);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item);font-weight:700;text-align:left;cursor:pointer}
@@ -7145,6 +7284,31 @@
   /* Zone structurante de la fenêtre Compte (« Cet appareil », « Administration ») : frontière
      nette entre gérer MON COMPTE et gérer CET APPAREIL (audit v4.5). */
   .acct-zone{margin-top:18px}
+  /* A880 — « MOI » AU TÉLÉPHONE. `.ms` n'est une boîte nulle part (les sections d'une même zone restent sœurs au bureau) ;
+     `#meView[data-sec]` n'existe qu'au téléphone : la racine ne montre que ses groupes, une page que sa section. Ce qui n'a
+     pas dit sa section est caché des deux côtés (une zone repeinte par `outerHTML` garde son nom : il vient du rendu). */
+  .ms{display:contents}
+  #meView[data-sec="root"]>:not(.me-grp):not(#meAdmSlot):not([data-ms~="root"]){display:none}
+  #meView[data-sec="compte"]>:not([data-ms~="compte"]),#meView[data-sec="link"]>:not([data-ms~="link"]),#meView[data-sec="libs"]>:not([data-ms~="libs"]),
+  #meView[data-sec="colls"]>:not([data-ms~="colls"]),#meView[data-sec="links"]>:not([data-ms~="links"]),#meView[data-sec="aff"]>:not([data-ms~="aff"]),
+  #meView[data-sec="al"]>:not([data-ms~="al"]),#meView[data-sec="sess"]>:not([data-ms~="sess"]),#meView[data-sec="dev"]>:not([data-ms~="dev"]){display:none}
+  #meView[data-sec="aff"] .ms:not([data-ms="aff"]),#meView[data-sec="al"] .ms:not([data-ms="al"]),#meView[data-sec="sess"] .ms:not([data-ms="sess"]),#meView[data-sec="dev"] .ms:not([data-ms="dev"]){display:none}
+  #meView[data-sec]:not([data-sec="root"]) :is(.me-h1,#acctGuide){display:none}   /* le grand titre de la page le dit ; « Prendre en main » a sa rangée à la racine */
+  #meView[data-sec]:not([data-sec="root"])>.acct-zone,#meView[data-sec="root"]>.me-grp:first-child{margin-top:0}
+  #meView[data-sec="sess"] .auth-stats-h:first-child{margin-top:0!important}
+  .me-sh{margin:0 4px 12px}
+  #meAdmSlot{margin-top:12px}#meAdmSlot .adm-door{margin:0}
+  .me-v{flex:none;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
+  .me-grp :is(.mm-sub,.mm-lb){white-space:normal}   /* une sous-ligne de la racine se lit en entier (comme en Administration) : à 277 px utiles elle passe sur deux lignes, jamais « … » */
+  .me-av{width:36px;height:36px;border-radius:var(--r-2);font-size:var(--t-body)}
+  .me-id{min-height:56px}
+  .me-id~.mm-row>.mm-ic{width:36px;justify-content:center}   /* A883 : les icônes des rangées du compte dans la colonne de l'avatar — les libellés partent du même bord */
+  .me-st{margin:0;font-size:var(--t-body);font-weight:500;line-height:1.3;min-width:0}
+  /* Les trois portes gardent leur balisage (leurs repeints et leurs écouteurs le visent) et prennent le dessin d'une rangée. */
+  .me-doors .su-door{margin:0;min-height:52px;padding:6px 0;border-radius:0;background:none;font-weight:600}
+  .me-doors .su-door:not(:first-child){border-top:1px solid var(--work-line)}
+  .me-doors .su-door>svg:first-child{color:var(--act)}.me-doors .su-door>svg:last-child{color:var(--ink-3)}
+  .me-doors .su-door .su-s{font-weight:500}
   /* A520 (lot 8) — Moi, même grammaire que l'accueil (A516) : intertitres en phrase 13,5/600 au-dessus de groupes
      sans ombre ; la sous-phrase reste en encre secondaire. */
   .auth-stats-h{font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none;padding:0 16px;margin:0 0 6px}
@@ -9228,6 +9392,7 @@
   .mdb-tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
   .mdb-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid var(--line-strong);border-radius:999px;
     background:var(--work);font:inherit;font-size:var(--t-body);font-weight:700;color:var(--ink);cursor:pointer}
+  .mdb-chip.on{border-color:var(--act);background:var(--primary-soft);color:var(--act)}   /* A884 : rétablie — purgée en v5.166 (A844) avec les pastilles du bloc ouvert, alors que le suivi, « À faire » et la veille l'émettent toujours ; gardée par `check-classes` (un état émis a sa règle) */
   .mdb-chip:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .mdb-chip svg{width:14px;height:14px}
   .mdb-imgv{margin:0 0 8px}
@@ -9575,6 +9740,14 @@
   .md-lint-2{display:flex;gap:6px;flex:none;margin-left:auto}
   .md-lint-all{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0}
   .md-lint-allh{font-size:var(--t-meta);color:var(--ink-2)}
+  /* A900 : le contrôle des valeurs, sous la relecture. La boîte garde l'ambre de la relecture quand il y a des valeurs à
+     vérifier (registre « là où l'on risque de se tromper ») ; sans aucune absente elle est NEUTRE — jamais verte : retrouvée n'est pas juste. */
+  .val-box:empty{display:none}
+  .val-l{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0}
+  .val-ia{margin:8px 0 0}
+  .md-lint.val{margin-top:8px}
+  .md-lint.val .md-lint-c{white-space:nowrap}
+  .md-lint.val.calme{border-color:var(--line);background:none}
   .md-lint-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;color:var(--ink)}
   .md-lint-t b{font-size:13.5px}.md-lint-t>span{font-size:12px;color:var(--ink-2)}
   .md-lint-c{font-family:var(--f-mono)}

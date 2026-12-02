@@ -154,6 +154,19 @@ for (const rel of FICHIERS) {
       const d = c.match(/^([a-z_][a-z0-9_]*)\s+/i);
       if (d) decl.add(d[1].toLowerCase());
     });
+    // DÉCLARÉE DEUX FOIS (« 42601: duplicate declaration ») : le bloc entier est alors refusé À LA LECTURE, avant sa
+    // première ligne. C'est arrivé à la v5.190 — « hal », déjà pris par le bloc 26, redéclaré pour le bloc 27 — et le
+    // fichier est resté inexécutable trois versions. Une déclaration par instruction, chaînes et commentaires ôtés.
+    {
+      const vuesD = new Set(), debutD = txt.slice(0, m.index).split('\n').length;
+      m[1].replace(/--.*$/gm, '').replace(/'(?:[^']|'')*'/g, "''").split(';').forEach(st => {
+        const d = st.trim().match(/^([a-z_][a-z0-9_]*)\s+/i);
+        if (!d) return;
+        const n = d[1].toLowerCase();
+        if (vuesD.has(n)) fautes.push(`${rel}: bloc « do $$ » ligne ~${debutD} — variable « ${n} » DÉCLARÉE DEUX FOIS\n        (PostgreSQL refuse alors le bloc entier à la lecture : « duplicate declaration »)`);
+        vuesD.add(n); decl.add(n);
+      });
+    }
     if (!decl.size) continue;               // pas un bloc à variables : rien à dire
     const corps = m[2].replace(/--.*$/gm, '').replace(/'(?:[^']|'')*'/g, "''");
     const vus = new Set();
