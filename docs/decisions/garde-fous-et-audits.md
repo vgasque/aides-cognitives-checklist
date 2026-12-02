@@ -236,6 +236,17 @@
     variable déclarée deux fois (vérifié capable d'échouer : `hal` remis → rouge) ; et la vérification locale joue
     désormais `schema.sql` ENTIER (deux fois, pour le rejeu) puis `rls-tests.sql` ENTIER, tels quels, devant un
     faux Supabase minimal (rôles, `auth`, `storage`, `pgcrypto`). Ce montage n'est pas dans le dépôt.
+  - **Un témoin vert à 2 px près est rouge ailleurs (02/12/2026, A806).** « L'intitulé des repères tient sur une
+    ligne à 390 px » était vrai ici avec 2 px de marge, et faux sur le Chromium de la CI (une autre version, un
+    texte un rien plus large) : rouge sur `main` depuis la v5.170, sur une application qui faisait exactement ce
+    que la décision demande — A806 § 4 dit que l'intitulé S'ENROULE quand son aide ne tient pas. Le témoin mesure
+    maintenant la place (largeur de l'intitulé + écart + largeur de l'aide, contre la largeur disponible) et attend
+    le rendu qui lui correspond ; un second contrôle, à 340 px, exige l'aide dessous, entière. Vérifié capable
+    d'échouer sur les deux défauts (aide en colonne d'office ; intitulé qui ne s'enroule plus). Règle : un témoin
+    de mise en page juge la RÈGLE (« tient → une ligne, ne tient pas → dessous »), jamais un seuil de pixels qui
+    n'est vrai que pour une version de police et de moteur.
+    Même passe : le témoin d'A478-A483 lisait la fenêtre d'une bibliothèque 500 ms après le clic ; sous la charge
+    d'une passe complète elle n'était pas toujours là. Il attend maintenant le champ, pas une durée.
   `check-upload.mjs` (v5.0.0) tient la porte des ENTRÉES DE FICHIER : un seul
   `<input type="file">` dans tout le fichier (il y en avait cinq), aucun `accept` écrit à la main
   (il vient de `UP_KINDS`, sur la même ligne que la signature qui sera vérifiée), aucun `accept`

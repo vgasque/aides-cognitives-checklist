@@ -7975,7 +7975,11 @@ for (const cas of ['admin','demandeur','ancien']) {
     /* La bibliothèque d'un autre (A484) s'ouvre depuis Bibliothèques ; refermer relit l'instance. */
     admGo('libs');await __acCalme(200);
     const lb=R().querySelector('[data-admlib="lib-1"]');
-    if(lb){lb.click();await __acCalme(500);const mb=document.getElementById('membersBody');
+    if(lb){lb.click();await __acCalme(500);
+      // La fenêtre attend ses membres (un appel) : sous la charge d'une passe complète, 500 ms de calme ne suffisent pas
+      // toujours et la lecture tombait sur un champ absent — on attend le champ, pas une durée.
+      for(let i=0;i<100&&!document.getElementById('libNameField');i++)await __acCalme(60);
+      const mb=document.getElementById('membersBody');
       out.gerer={nom:document.getElementById('libNameField').value,horsAdh:/pas membre/.test((mb.querySelector('.notice')||{}).textContent||''),
         compte:(mb.querySelector('.danger-caption')||{}).textContent||'',invite:!!mb.querySelector('#memInvite'),convertir:!!mb.querySelector('#libToColl'),retirer:mb.querySelectorAll('[data-remove]').length};
       document.getElementById('memEmail').value='c@x.fr';document.getElementById('memInvite').click();await __acCalme(300);
@@ -14937,14 +14941,30 @@ await sec('Éditeur · A806-A807 aides d’une ligne, détail au focus ; listes 
     const vis=e=>!!e&&e.getClientRects().length>0,q=s=>document.querySelector(s);
     const po=[...document.querySelectorAll('.list-edit')].find(x=>x.querySelector('[data-key="posology"]'));
     const li=po&&po.querySelector('.li'),l=li&&li.querySelector('input[data-key]'),nt=li&&li.querySelector('.li-note-in');
-    const ts=q('[data-tshort]'),th=ts&&ts.closest('.tme-row').nextElementSibling;
+    const ts=q('[data-tshort]'),th=ts&&ts.closest('.tme-row').nextElementSibling;let o_po=null;
     const o={aucunVide:!document.querySelector('.list-edit.le-vide'),schema:!!q('.flow-prev'),
-      poLab:!!po&&po.querySelector(':scope>label').getBoundingClientRect().height<30,
+      // A806 § 4 : l'intitulé d'une liste garde son aide SUR SA LIGNE quand elle y tient, et s'enroule sinon — jamais
+      // en colonne d'office. Le témoin jugeait « une ligne à 390 px », vraie ici à 2 px près et fausse sur le Chromium
+      // de la CI, dont le texte est un rien plus large : rouge sur `main` depuis la v5.170 sur une application saine.
+      // Il mesure maintenant la place : si l'intitulé et son aide tiennent, une ligne ; sinon, l'aide dessous.
+      poLab:(()=>{const lab=po&&po.querySelector(':scope>label'),h=lab&&lab.querySelector('.hint');if(!lab||!h)return false;
+        const rg=document.createRange();rg.selectNodeContents(lab.firstChild);const tw=rg.getBoundingClientRect().width,hw=h.getBoundingClientRect().width,
+          W=lab.getBoundingClientRect().width,besoin=tw+8+hw,uneLigne=lab.getBoundingClientRect().height<30;
+        o_po={tw:Math.round(tw),hw:Math.round(hw),W:Math.round(W),uneLigne};
+        if(hw>W*0.9)return false;                                  // l'aide n'occupe jamais la ligne entière d'office
+        return Math.abs(besoin-W)<2?true:uneLigne===(besoin<W);})(),   // à moins de 2 px du seuil, les deux rendus sont justes
       sous:!!nt&&nt.getBoundingClientRect().top>=l.getBoundingClientRect().bottom-1&&nt.getBoundingClientRect().width>l.getBoundingClientRect().width*0.8,
       tmCache:!vis(th)};
-    ts.focus();await __acCalme(150);o.tmFocus=vis(th)&&th.classList.contains('tme-more');ts.blur();return o;});
+    ts.focus();await __acCalme(150);o.tmFocus=vis(th)&&th.classList.contains('tme-more');ts.blur();o.po=o_po;
+    return o;});
   t('A807 · aide remplie : aucune invitation, schéma présent, le détail d’un repère SOUS sa ligne',r.aucunVide&&r.schema&&r.sous,JSON.stringify(r));
-  t('A806 · repères : intitulé sur une ligne ; « Nom court » d’un minuteur : son aide au focus seulement',r.poLab&&r.tmCache&&r.tmFocus,JSON.stringify(r));
+  t('A806 · repères : l’aide de l’intitulé sur sa ligne quand elle y tient, dessous sinon (jamais en colonne d’office) ; « Nom court » d’un minuteur : son aide au focus seulement',r.poLab&&r.tmCache&&r.tmFocus,JSON.stringify(r));
+  await page.setViewportSize({width:340,height:844});await calme(page,400);
+  const r2=await page.evaluate(()=>{const po=[...document.querySelectorAll('.list-edit')].find(x=>x.querySelector('[data-key="posology"]')),lab=po&&po.querySelector(':scope>label'),h=lab&&lab.querySelector('.hint');
+    if(!h)return null;const L=lab.getBoundingClientRect(),H=h.getBoundingClientRect(),rg=document.createRange();rg.selectNodeContents(lab.firstChild);const T=rg.getBoundingClientRect();
+    return {dessous:H.top>=T.bottom-2,entiere:h.scrollWidth<=h.clientWidth+1&&H.right<=L.right+1,gauche:Math.abs(H.left-L.left)<2};});
+  t('A806 · à 340 px l’aide ne tient plus sur la ligne : elle passe dessous, entière, alignée à gauche — rien de coupé',!!r2&&r2.dessous&&r2.entiere&&r2.gauche,JSON.stringify(r2));
+  await page.setViewportSize({width:390,height:844});
   await page.close();
 });
 
