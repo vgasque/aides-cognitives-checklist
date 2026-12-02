@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## [6.0.0] — 2026-12-02
+La version 6.0 (A902). Aucun changement par rapport à la 5.193.0 : ce numéro nomme l'ensemble livré depuis la
+5.171. Aucune rupture du modèle ; un export de la v5 se lit tel quel.
+- « À faire » rangée par urgence.
+- La veille : ce qui est paru depuis la validation d'un élément (PubMed, HAS, revue de la SFMU), lu, écarté ou à
+  confronter ; l'état « lu » partagé avec la bibliothèque.
+- Apprendre : révision tirée du texte, cas cliniques fictifs, cas de la semaine.
+- L'IA, éteinte au départ : par copier-coller, ou branchée avec la clé du compte ou celle de l'établissement ;
+  niveau d'usage, plafond du jour, consommation ; lecture d'office et veille app fermée, sur choix.
+- Une bibliothèque peut être fermée à l'IA par son administrateur.
+- Créer un protocole avec une IA ; chercher ses valeurs dans le document joint.
+- « Moi » en racine et en pages.
+- Serveur, pour qui vient d'une version antérieure à la 5.193 : rejouer `supabase/schema.sql`, déployer la fonction
+  `ia` ; `supabase/veille-cron.sql` est facultatif.
+
 ## [5.193.0] — 2026-12-02
 Créer un protocole avec une IA, et chercher ses valeurs dans le document joint (A900). Rien à faire sur le serveur.
 - Créer › avec une IA : « Aide » ou « Protocole ». Pour un protocole : copier la consigne, la donner à une IA avec
@@ -246,8 +261,3 @@ Fusion de la branche principale, et renumérotation. Aucun changement de fonctio
   **A850–A874**. Ces numéros n'avaient jamais atteint la branche principale ; aucune adresse publiée ne change.
 - Les deux travaux avaient corrigé le même défaut de l'éditeur (« ↵ À la ligne » qui s'éteignait à la frappe) : le
   correctif de la branche principale est gardé.
-
-## [5.178.2] — 2026-11-30
-Fenêtre « Demander à une IA » : deux défauts de mise en page, vus sur capture à 360 px et 130 % de taille de texte.
-- Le guillemet ouvrant ne reste plus seul en fin de ligne devant le nom de l'élément (A621).
-- La roue d'attente reste ronde quand le message passe sur deux lignes.
