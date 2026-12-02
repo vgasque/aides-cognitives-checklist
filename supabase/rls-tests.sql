@@ -3171,7 +3171,7 @@ begin
   v_j := public.veille_due_srv(5);
   if exists (select 1 from jsonb_array_elements(v_j) e where e->>'uid' = gil::text) then raise exception 'ÉCHEC 27.7 : un compte qu''aucun appareil n''ouvre plus est encore servi'; end if;
   update public.veille_jobs set seen_at = now() where user_id = gil;
-  update public.app_settings set require_approval = true;
+  update public.app_settings set require_approval = true where id;
   update public.user_status set status = 'rejected' where user_id = gil;
   v_j := public.veille_due_srv(5);
   if exists (select 1 from jsonb_array_elements(v_j) e where e->>'uid' = gil::text) then raise exception 'ÉCHEC 27.7 : un compte refusé est encore servi'; end if;
@@ -3211,7 +3211,7 @@ begin
     on conflict (user_id) do update set status='approved';
   insert into public.app_admins(user_id) values (ivo) on conflict do nothing;
   insert into auth.sessions(id, user_id) values (v_s28, ivo);
-  update public.app_settings set ia_rules = '{}'::jsonb;
+  update public.app_settings set ia_rules = '{}'::jsonb where id;
   delete from public.ai_org_key;
   -- 28.0 Ce que la fonction appelle par la clé de service lui est accordé ; rien de tout cela n'est appelable par un compte.
   if not has_function_privilege('service_role', 'public.ia_tok_srv(uuid,int,int,boolean)', 'execute')
@@ -3305,7 +3305,7 @@ begin
   v_j := public.ia_take('mistral','mistral-large', null, 60);
   if v_j->>'err' is distinct from 'plafond' or (v_j->>'max')::int <> 15 then raise exception 'ÉCHEC 28.4 : un compte dépasse le plafond de l''établissement en demandant plus (%)', v_j; end if;
   reset role;
-  update public.app_settings set ia_rules = ia_rules || '{"niv":"lim","cap":60}'::jsonb;
+  update public.app_settings set ia_rules = ia_rules || '{"niv":"lim","cap":60}'::jsonb where id;
   update public.ai_usage set n = 0, a = 0 where user_id = jan;
   perform set_config('request.jwt.claims', json_build_object('sub',jan,'role','authenticated')::text, true);
   set local role authenticated;
@@ -3314,7 +3314,7 @@ begin
   v_j := public.ia_take('mistral','mistral-large', null, 60);
   if (v_j->>'ok')::boolean is not true or (v_j->>'max')::int <> 15 then raise exception 'ÉCHEC 28.4 : au niveau « Limité », le plafond n''est pas 15 (%)', v_j; end if;
   reset role;
-  update public.app_settings set ia_rules = ia_rules || '{"niv":"sou"}'::jsonb;
+  update public.app_settings set ia_rules = ia_rules || '{"niv":"sou"}'::jsonb where id;
   -- 28.5 Sa propre clé : elle sert si l'établissement la permet ET admet son fournisseur ; sinon c'est celle de l'établissement.
   perform public.ia_key_put_srv(jan, 'claude', repeat('y',60), 'abcd', 'claude-opus-5-5');
   v_cnt := (select en from public.ai_usage where user_id = jan);
@@ -3326,7 +3326,7 @@ begin
   if (v_j->>'ok')::boolean is not true or v_j->>'src' <> 'perso' then raise exception 'ÉCHEC 28.5 : ia_take avec la clé personnelle (%)', v_j; end if;
   reset role;
   if (select en from public.ai_usage where user_id = jan) <> v_cnt then raise exception 'ÉCHEC 28.5 : une demande servie par la clé personnelle est comptée à l''établissement'; end if;
-  update public.app_settings set ia_rules = ia_rules || '{"four":["mistral"]}'::jsonb;
+  update public.app_settings set ia_rules = ia_rules || '{"four":["mistral"]}'::jsonb where id;
   perform set_config('request.jwt.claims', json_build_object('sub',jan,'role','authenticated')::text, true);
   set local role authenticated;
   v_j := public.ia_me();
@@ -3336,7 +3336,7 @@ begin
   begin perform public.ia_use('claude', null); raise exception 'ÉCHEC 28.5 : choisir un fournisseur non admis est accepté';
   exception when others then if sqlerrm not like '%not allowed by rules%' then raise; end if; end;
   reset role;
-  update public.app_settings set ia_rules = ia_rules || '{"four":["claude","mistral"],"perso":false}'::jsonb;
+  update public.app_settings set ia_rules = ia_rules || '{"four":["claude","mistral"],"perso":false}'::jsonb where id;
   perform set_config('request.jwt.claims', json_build_object('sub',jan,'role','authenticated')::text, true);
   set local role authenticated;
   if public.ia_me()->'sert'->>'src' <> 'etab' then raise exception 'ÉCHEC 28.5 : la clé personnelle sert alors que l''établissement ne la permet pas'; end if;
@@ -3406,7 +3406,7 @@ begin
   reset role;
   if (select ai_ok from public.libraries where id = 'lib-a899') is not false then raise exception 'ÉCHEC 29.1 : l''administrateur de la bibliothèque ne peut pas la fermer à l''IA'; end if;
   -- 29.2 Une demande qui déclare une bibliothèque fermée est refusée AVANT d'être comptée ; ouverte, ou sans bibliothèque, elle passe.
-  update public.app_settings set ia_rules = '{}'::jsonb;
+  update public.app_settings set ia_rules = '{}'::jsonb where id;
   delete from public.ai_usage where user_id = jan;
   perform set_config('request.jwt.claims', json_build_object('sub',jan,'role','authenticated')::text, true);
   set local role authenticated;
