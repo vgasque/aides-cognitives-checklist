@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## [6.2.0] — 2026-12-02
+Par défaut tout le protocole ; la Page et l'élément depuis la correction (A906-A907). Rien à faire sur le serveur.
+- Un cas porte de nouveau sur tout le protocole par défaut, même titré en « # ». « Choisir un chapitre » le fait
+  passer, pour ce protocole et retenu, en « un chapitre à la fois » ; « Tout le protocole » l'y ramène.
+- Sous la correction d'une aide : « Voir sur la Page » ouvre la Page en grand, au-dessus de la séance, et elle se
+  zoome aux deux doigts comme en lecture.
+- « Ouvrir l'aide » ou « Ouvrir le protocole », une fois le texte montré : l'élément s'ouvre en lecture, et la séance
+  vous attend dans « Apprendre », à la même question.
+
 ## [6.1.0] — 2026-12-02
 Un cas sur un chapitre ; « Votre texte » dessiné comme en lecture (A904-A905). Rien à faire sur le serveur.
 - Un protocole fait de chapitres (titres « # ») donne un cas sur un seul chapitre. L'IA ne reçoit que lui, la
@@ -242,23 +251,3 @@ Ni schéma ni fonction à redéployer.
   suivie arrive, et aucune n'est écartée par la limite des 25 parutions les plus récentes.
 - Veille : quand une recherche trouve plus de 25 parutions, « À lire » le dit et indique comment resserrer.
 - Non vérifié : Safari sur iPhone (retour par glissement, clavier sur la page « Compte »).
-
-## [5.180.0] — 2026-12-01
-La veille sans réglage, des questions auxquelles on peut répondre, une relecture qui juge le sens (A877-A879).
-**Fonction `ia` à redéployer** pour les questions écrites par l'IA ; sans cela rien ne casse (les questions viennent
-du texte). Pas de schéma à rejouer.
-- Veille : un élément validé sans numéro d'article (PMID) est suivi quand même. Ses termes sont cherchés par PubMed
-  d'après les mots de son titre ; le réglage de l'élément les montre et permet de les corriger. Si PubMed ne trouve
-  rien, l'élément le dit.
-- Ce qui sort de l'appareil change : des mots du titre d'un élément validé partent vers PubMed quand aucune source ne
-  cite de numéro d'article. L'écran de veille et le registre (§ 3.4) le disent.
-- Apprendre, protocoles : une question porte sa section parente (« Orientation › Structures »), et une section d'une
-  ligne courte ne fait plus une question.
-- Apprendre, « Revue par l'IA » avec votre IA branchée : les questions sont écrites par l'IA d'après le texte. Une
-  question n'est posée que si sa réponse attendue est faite d'extraits retrouvés dans votre texte ; aucune ne porte de
-  chiffre. En cas de panne ou de plafond atteint, la séance part sur les questions du texte.
-- « Un cas clinique » n'est plus proposé en mode « Sans IA ».
-- Relecture par l'IA : la consigne demande de juger le sens, pas les mots. Nouvelle rubrique « En partie » : vos mots,
-  puis le passage de votre texte.
-- Les trois boutons « Alors, vous l'aviez ? » ne passent plus sur deux lignes à 360 px avec le texte agrandi.
-- Non vérifié : une vraie réponse de fournisseur pour les questions écrites par l'IA ; Safari sur iPhone.

@@ -10,6 +10,8 @@ genou, pied) : « si je suis interrogé que sur la cheville, peut-être pas néc
 
 ## A904 — Un cas clinique porte sur un chapitre ; « Tout le protocole » reste au choix, et il est retenu
 
+> **Amendé par A906 (v6.2)** : par défaut, le cas porte sur tout le protocole ; « un chapitre à la fois » se choisit.
+
 **Le défaut que la question a montré.** Un cas était écrit ET relu d'après le texte ENTIER de l'élément. Sur un
 protocole fait de chapitres sans lien, un cas sur la cheville était donc relu contre la hanche et le genou : leurs
 lignes remontaient en « manque ». Masquer la hanche à l'affichage n'aurait rien réglé.

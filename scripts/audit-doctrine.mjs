@@ -13284,7 +13284,7 @@ await sec('A856-A862 · les écarts avec les maquettes et la relecture : porte q
   await page.close();
 });
 
-await sec('A904 A905 · un cas sur un chapitre (proposé, changé, « tout le protocole » retenu) ; « Votre texte » dessiné comme en lecture, marqué, replié', async () => {
+await sec('A904 A905 · un cas sur un chapitre (par défaut tout, « un chapitre à la fois » retenu) ; « Votre texte » dessiné comme en lecture, marqué, replié ; la Page d’une aide', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   const reseau=[];page.on('request',q=>{if(!/^http:\/\/localhost/.test(q.url())&&!/^data:|^blob:/.test(q.url()))reseau.push(q.url());});
@@ -13295,22 +13295,23 @@ await sec('A904 A905 · un cas sur un chapitre (proposé, changé, « tout le pr
     ia.on=true;ia.t.cas=true;ia.t.relire=true;appr.mode='ia';appr.ch=Object.create(null);iaSave();apprSave();apprOpenView();await __acCalme(300);return {a,b};},TR);
   const prompt=()=>page.evaluate(()=>(document.getElementById('iaPrompt')||{}).textContent||'');
   const CAS=s=>JSON.stringify({situation:'Un homme de 40 ans a glissé dans un escalier. '+s+' Il ne peut pas reprendre l’appui et désigne la zone douloureuse.',question:'Que faites-vous ?'});
-  // 1. Proposé : le premier chapitre jamais joué ; l'IA ne reçoit QUE lui.
+  const CTX=()=>page.evaluate(()=>([...document.querySelectorAll('#apprView .su-s')].map(x=>x.textContent).find(x=>/Cas fictif/.test(x))||'').trim());
+  // 1. A906 : sans choix retenu, le cas porte sur TOUT le protocole — des « # » ne disent pas que les chapitres sont indépendants.
   await page.evaluate(id=>apprCas('Urgences',suiviEnt(id)),ids.a);await calme(page,300);
-  const p1=await prompt();
+  const p0=await prompt();
   await page.fill('#iaAns',CAS('Il se plaint de la hanche droite.'));await page.click('#iaModal [data-iaread]');await calme(page,300);
-  const a=await page.evaluate(()=>{const V=document.getElementById('apprView');return {ctx:([...V.querySelectorAll('.su-s')].map(x=>x.textContent).find(x=>/Cas fictif/.test(x))||''),chg:!!V.querySelector('[data-apchap]'),run:_ap.v,j:(appr.ch[_ap.el]||{}).j||[]};});
-  t('A904 · un protocole à plusieurs chapitres (« # ») donne un cas sur UN chapitre : le proposé, jamais joué — l’IA ne reçoit que lui ; l’en-tête le nomme ; « Changer de chapitre » est offert',
-    /Rotation externe/.test(p1)&&!/Critères d’Ottawa/.test(p1)&&!/épanchement/.test(p1)&&/Trauma du membre inférieur — Hanche/.test(p1)&&a.run==='run'&&/· Urgences · Hanche$/.test(a.ctx.trim())&&a.chg&&a.j.join('|')==='Hanche',JSON.stringify({a,p1:p1.slice(-400)}));
-  // 2. On change : le menu propose « Tout le protocole » puis les chapitres ; la cheville seule part.
+  const a=await page.evaluate(()=>{const V=document.getElementById('apprView'),c=V.querySelector('[data-apchap]');return {chg:c?c.textContent.trim():'',run:_ap.v,t:(appr.ch[_ap.el]||{}).t};});const a0=await CTX();
+  t('A906 · par défaut, un protocole titré en « # » est interrogé en ENTIER (l’app ne peut pas savoir s’il est d’un seul sujet) ; l’en-tête le dit, « Choisir un chapitre » est offert',
+    /Rotation externe/.test(p0)&&/Critères d’Ottawa/.test(p0)&&/épanchement/.test(p0)&&a.run==='run'&&/· Urgences · tout le protocole$/.test(a0)&&a.chg==='Choisir un chapitre'&&!a.t,JSON.stringify({a,a0}));
+  // 2. On choisit la cheville : seule elle part ; ce protocole passe en « un chapitre à la fois », retenu.
   await page.click('#apprView [data-apchap]');await calme(page,300);
-  const m=await page.evaluate(()=>[...document.querySelectorAll('[role="option"]')].map(b=>b.textContent.replace(/\s+/g,' ').trim()));
+  const m=await page.evaluate(()=>({o:[...document.querySelectorAll('[role="option"]')].map(b=>b.textContent.replace(/\s+/g,' ').trim()),h:document.body.textContent.includes('Un chapitre à la fois')}));
   await page.evaluate(()=>{const o=[...document.querySelectorAll('[role="option"]')].find(b=>/^Cheville/.test(b.textContent.trim()));if(o)o.click();});await calme(page,300);
   const p2=await prompt();
   await page.fill('#iaAns',CAS('Il se plaint de la cheville gauche.'));await page.click('#iaModal [data-iaread]');await calme(page,300);
-  const b=await page.evaluate(()=>({ctx:([...document.querySelectorAll('#apprView .su-s')].map(x=>x.textContent).find(x=>/Cas fictif/.test(x))||''),j:(appr.ch[_ap.el]||{}).j||[],t:(appr.ch[_ap.el]||{}).t}));
-  t('A904 · « Changer de chapitre » : « Tout le protocole » en tête, puis chaque chapitre ; la cheville choisie, seule la cheville part, et l’en-tête suit',
-    /^Tout le protocole/.test(m[0]||'')&&m.slice(1).join('|')==='Hanche|Cheville|Genou'&&/Critères d’Ottawa/.test(p2)&&!/Rotation externe/.test(p2)&&!/épanchement/.test(p2)&&/· Cheville$/.test(b.ctx.trim())&&b.j.join('|')==='Hanche|Cheville'&&b.t==='',JSON.stringify({m,b,p2:p2.slice(-300)}));
+  const b=await page.evaluate(()=>({j:(appr.ch[_ap.el]||{}).j||[],t:(appr.ch[_ap.el]||{}).t,chg:(document.querySelector('#apprView [data-apchap]')||{}).textContent||''}));const b0=await CTX();
+  t('A904 A906 · « Choisir un chapitre » : « Tout le protocole », puis « Un chapitre à la fois » et chaque chapitre ; la cheville choisie, seule la cheville part, l’en-tête suit, et le protocole passe en « un chapitre à la fois »',
+    m.o.join('|')==='Tout le protocole|Hanche|Cheville|Genou'&&m.h&&/Critères d’Ottawa/.test(p2)&&!/Rotation externe/.test(p2)&&!/épanchement/.test(p2)&&/· Cheville$/.test(b0)&&b.j.join('|')==='Cheville'&&b.t==='c'&&b.chg.trim()==='Changer de chapitre',JSON.stringify({m,b,b0}));
   // 3. La relecture : deux manques, un écart ; le texte se dessine, se marque, se replie.
   await page.evaluate(()=>{document.getElementById('apTa').value='Je fais une radio de la cheville et je mets une attelle.';});
   await page.click('#apprView [data-aprelire]');await calme(page,300);
@@ -13335,15 +13336,17 @@ await sec('A904 A905 · un cas sur un chapitre (proposé, changé, « tout le pr
   const e=await page.evaluate(()=>{const st=_ap.st;st.ia=Object.assign({},st.ia,{manques:st.ia.manques.concat(['Une ligne qui n’est pas dans ce chapitre'])});apprRepaint();const V=document.getElementById('apprView'),vis=x=>!!x&&x.getClientRects().length>0;
     return {liste:[...V.querySelectorAll('[data-apman]')].filter(vis).map(x=>x.textContent),manVu:vis(V.querySelector('[data-apmans]'))};});
   t('A905 · un manque que l’app ne retrouve pas dans le texte reste listé dans la relecture (rien ne se perd)',e.manVu&&e.liste.length===1&&/pas dans ce chapitre/.test(e.liste[0]),JSON.stringify(e));
-  // 5. « Tout le protocole » choisi : retenu pour cet élément — le cas suivant part sur le texte entier.
+  // 5. A906 : le mode est retenu — sans rien choisir, le cas suivant porte sur un chapitre pas joué récemment ; « Tout le protocole » ramène au texte entier, retenu aussi.
   await page.evaluate(()=>{iaModal.classList.remove('on');_ia=null;apprHome();});
+  await page.evaluate(id=>apprCas('SMUR',suiviEnt(id)),ids.a);await calme(page,300);const p5=await prompt();
+  await page.evaluate(()=>{iaModal.classList.remove('on');_ia=null;});
   await page.evaluate(id=>apprCas('SMUR',suiviEnt(id),false,'*'),ids.a);await calme(page,300);
   await page.fill('#iaAns',CAS('Il a mal partout.'));await page.click('#iaModal [data-iaread]');await calme(page,300);
-  const f1=await page.evaluate(()=>({t:(appr.ch[_ap.el]||{}).t,ctx:([...document.querySelectorAll('#apprView .su-s')].map(x=>x.textContent).find(x=>/Cas fictif/.test(x))||'')}));
+  const f1=await page.evaluate(()=>({t:(appr.ch[_ap.el]||{}).t}));const f0=await CTX();
   await page.evaluate(()=>apprHome());await page.evaluate(id=>apprCas('Régulation',suiviEnt(id)),ids.a);await calme(page,300);const p3=await prompt();
   await page.evaluate(()=>{iaModal.classList.remove('on');_ia=null;});
-  t('A904 · « Tout le protocole » est retenu pour cet élément : le cas suivant, sans rien choisir, part sur le texte entier — « ce n’est pas une règle absolue »',
-    f1.t==='*'&&/· tout le protocole$/.test(f1.ctx.trim())&&/Rotation externe/.test(p3)&&/Critères d’Ottawa/.test(p3)&&/épanchement/.test(p3),JSON.stringify({f1,p3:p3.slice(-200)}));
+  t('A906 · « un chapitre à la fois » est retenu : le cas suivant porte sur un chapitre pas joué récemment (la hanche, la cheville venant de l’être) ; « Tout le protocole » ramène au texte entier, retenu aussi',
+    /Rotation externe/.test(p5)&&!/Critères d’Ottawa/.test(p5)&&f1.t===''&&/· tout le protocole$/.test(f0)&&/Rotation externe/.test(p3)&&/Critères d’Ottawa/.test(p3)&&/épanchement/.test(p3),JSON.stringify({f1,f0,p5:p5.slice(-160),p3:p3.slice(-120)}));
   // 6. Un protocole d'un seul sujet (titres « ## ») : pas de chapitres, le texte entier, rien à changer.
   await page.evaluate(id=>{apprHome();apprCas('Urgences',suiviEnt(id));},ids.b);await calme(page,300);const p4=await prompt();
   await page.fill('#iaAns',CAS('Il est stable.'));await page.click('#iaModal [data-iaread]');await calme(page,300);
@@ -13354,6 +13357,24 @@ await sec('A904 A905 · un cas sur un chapitre (proposé, changé, « tout le pr
   const h=await page.evaluate(async()=>{const V=document.getElementById('apprView');document.getElementById('apTa').value='Je surveille.';V.querySelector('[data-apvoir]').click();await __acCalme(250);
     const T=V.querySelector('.ap-md');return {md:!!T,li:T?[...T.querySelectorAll('li')].filter(l=>l.getClientRects().length).length:0,mk:T?T.querySelectorAll('.ap-mk').length:-1,replie:T?T.querySelectorAll('.md-fold.closed').length:-1,more:V.querySelectorAll('[data-apmore]').length};});
   t('A905 · sans relecture (on se juge seul) : le texte entier, dessiné comme en lecture, sans marque ni repli',h.md&&h.li===6&&h.mk===0&&h.replie===0&&h.more===0,JSON.stringify(h));
+  // 8. A907 : une aide — « Voir sur la Page » ouvre la Page au-dessus de la séance, pinçable ; refermée, la séance est là et l'aide prêtée est rendue.
+  const k=await page.evaluate(async()=>{const o={};apprHome();const f=fiches.find(x=>Array.isArray(x.blocks)&&x.blocks.length);o.avant=state.fiche?state.fiche.id:null;apprCas('Urgences',f);await __acCalme(300);o.f=f.id;return o;});
+  await page.fill('#iaAns',CAS('Il fait un malaise.'));await page.click('#iaModal [data-iaread]');await calme(page,300);
+  const k2=await page.evaluate(async()=>{const o={},V=document.getElementById('apprView');document.getElementById('apTa').value='Je surveille.';V.querySelector('[data-apvoir]').click();await __acCalme(250);
+    const b=V.querySelector('[data-appage]');o.bouton=b?b.textContent.trim():'';o.h=b?Math.round(b.getBoundingClientRect().height):0;if(!b)return o;b.click();await __acCalme(500);
+    const P=document.getElementById('planModal'),r=P.querySelector('.ai-card').getBoundingClientRect(),dessus=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    o.ouvert=P.classList.contains('on')&&P.classList.contains('pm-page');o.dessus=!!(dessus&&dessus.closest('#planModal'));o.feuille=!!P.querySelector('.sv-sheet');
+    const sc=P.querySelector('.sv-scroll');o.pince=!!(sc&&sc._pz);o.fiche=state.fiche&&state.fiche.id;
+    closePlanSheet();await __acCalme(200);o.retour=document.getElementById('apprModal').classList.contains('on')&&_ap.v==='run';o.rendue=state.fiche?state.fiche.id:null;return o;});
+  t('A907 · sous la correction d’une aide, « Voir sur la Page » (32 px) ouvre la Page AU-DESSUS de la séance, avec son pincer (A554) ; refermée, la séance est là et l’aide prêtée est rendue',
+    k2.bouton==='Voir sur la Page'&&k2.h>=32&&k2.ouvert&&k2.dessus&&k2.feuille&&k2.pince&&k2.fiche===k.f&&k2.retour&&k2.rendue===k.avant,JSON.stringify({k,k2}));
+  const k3=await page.evaluate(async()=>{const o={},V=document.getElementById('apprView'),b=V.querySelector('[data-apopen]');o.bouton=b?b.textContent.trim():'';o.h=b?Math.round(b.getBoundingClientRect().height):0;if(!b)return o;
+    const q=_ap.exos[_ap.i].q;b.click();await __acCalme(400);o.lecture=state.view==='read'&&state.fiche&&state.fiche.id===_ap.el;o.ferme=!document.getElementById('apprModal').classList.contains('on');
+    o.toast=/La séance reste ouverte/.test((document.querySelector('.toast,#toast')||{}).textContent||document.body.textContent);o.run=_ap.v==='run';
+    apprOpenView();await __acCalme(300);o.reprise=document.getElementById('apprModal').classList.contains('on')&&(document.querySelector('#apprView .ap-q')||{}).textContent===q;
+    document.getElementById('apprModal').classList.remove('on');return o;});
+  t('A907 · « Ouvrir l’aide » (32 px), une fois le texte montré : l’aide s’ouvre en lecture, la séance n’est pas perdue — un mot le dit, et rouvrir « Apprendre » la retrouve à la même question',
+    k3.bouton==='Ouvrir l’aide'&&k3.h>=32&&k3.lecture&&k3.ferme&&k3.toast&&k3.run&&k3.reprise,JSON.stringify(k3));
   t('A904 A905 · aucune requête hors de l’application pendant tout le parcours (copier-coller)',reseau.length===0,JSON.stringify(reseau.slice(0,3)));
   await page.close();
 });

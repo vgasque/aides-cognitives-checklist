@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A905** à la v6.1.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A907** à la v6.2.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -527,6 +527,8 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A903 | `lot-v6-0-1.md` | Un appareil neuf : ce qui est branché (`ia.srv`, gardé par appareil, dit par `ia_me`) se lit une fois par lancement dans la synchro, et une demande ou une révision par l'IA faite avant l'attend — plus de copier-coller alors que la clé est branchée ; `vjobSync` ne rabat ni n'éteint la veille app fermée réglée ailleurs tant que l'appareil ignore ce qui est branché ou les réglages du compte (`Sync._etatLu`, `_vjAttend`) |
 | A904 | `lot-v6-1.md` | Un cas clinique porte sur UN chapitre d'un protocole qui en a (titres `#`, au moins deux de trois lignes : `apprChapitres`) — l'IA ne reçoit que lui, la relecture ne compare qu'à lui ; proposé (`apprChapPropose`, pas joué récemment), « Changer de chapitre », « Tout le protocole » retenu pour l'élément (`appr.ch`) ; un protocole en `##` seulement et les aides : rien ne change |
 | A905 | `lot-v6-1.md` | « Votre texte » : le texte de l'exercice dessiné comme en lecture (`mdRender`, médias retirés, liens inertes ; une aide par ses blocs, `apprMdDeTexte`), chaque ligne citée marquée au bout (« manque », « △ diffère », « ≈ en partie » ; jamais de vert), replié en forme B (rubriques sans marque repliées avec leur compte, voisines derrière « + n autres lignes ») ; la relecture réduite à un compte, la liste « Manque » ne garde que le non retrouvé — amende A868 |
+| A906 | `lot-v6-2.md` | Par défaut, un cas porte sur TOUT le protocole, même titré en `#` (l'auteur en met dans ses protocoles d'un seul sujet) ; « Choisir un chapitre » fait passer ce protocole en « un chapitre à la fois », retenu (`appr.ch[id].t='c'`), « Tout le protocole » l'y ramène — amende A904 |
+| A907 | `lot-v6-2.md` | Sous la correction : « Voir sur la Page » (une aide) ouvre la feuille de la Page au-dessus de la séance, pinçable (A554), l'aide prêtée puis rendue (`_pmPret`) ; « Ouvrir l'aide » / « Ouvrir le protocole » une fois le texte montré, la séance gardée et retrouvée dans « Apprendre » — amende A905 |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |
