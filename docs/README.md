@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A902** à la v6.0.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A903** à la v6.0.1 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -524,6 +524,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A900 | `lot-v5-193.md` | Créer › avec une IA › « Protocole » (`AI_PROMPT_PROTO`, `protoIaTexte`, copier-coller, brouillon `ai:true` étiqueté jusqu'à sa validation : `protoIa`) ; le contrôle des valeurs dans l'éditeur (`valExtrait`, `valDans`, `valControle`, `valSource`, `valHtml`) : sur un geste, contre les PDF joints, seule l'absence est dite — ni coche, ni conversion, ni valeur voisine ; deux écarts voulus avec la maquette ; § 2 tranché par l'auteur (A) avant le code |
 | A901 | `lot-v5-193.md` | Plusieurs établissements dans une même application (liste d'établissements, comptes — dans plusieurs à la fois — et bibliothèques rattachés, une clé et des règles d'IA chacun) : MIS DE CÔTÉ par l'auteur le 02/12/2026, rien de construit ; un établissement par projet Supabase reste la règle (A898) ; faisable après coup (clés personnelles et bibliothèques conservées, clé commune ressaisie, `lib` déjà déclarée par chaque demande) ; quatre questions à trancher avant tout code (éléments « Perso », règles en conflit, périmètre, qui crée) |
 | A902 | `lot-v6-0-0.md` | La VERSION 6.0.0 (02/12/2026, décision de l'auteur) : le nom de l'ensemble « veille, IA, apprendre » livré des v5.171 à v5.193 ; aucun changement de code par rapport à la 5.193.0, aucune rupture du modèle (règle 12 non engagée, un export v5 se lit tel quel) ; homonymie dite : `lot-v6-0.md` reste la refonte « Natif » (A502-A585) ; archives du journal : `v5.md` pour les entrées 5.x, `v6.md` à naître |
+| A903 | `lot-v6-0-1.md` | Un appareil neuf : ce qui est branché (`ia.srv`, gardé par appareil, dit par `ia_me`) se lit une fois par lancement dans la synchro, et une demande ou une révision par l'IA faite avant l'attend — plus de copier-coller alors que la clé est branchée ; `vjobSync` ne rabat ni n'éteint la veille app fermée réglée ailleurs tant que l'appareil ignore ce qui est branché ou les réglages du compte (`Sync._etatLu`, `_vjAttend`) |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |

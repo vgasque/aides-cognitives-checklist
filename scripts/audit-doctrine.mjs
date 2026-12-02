@@ -12047,6 +12047,47 @@ await sec('A896 · le niveau d’usage de l’IA : un interrupteur, trois niveau
   await page.close();
 });
 
+await sec('A903 · un appareil neuf : ce qui est branché se lit avant de choisir la voie, et la tâche du compte n’est pas réécrite à l’aveugle', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  const cors={'access-control-allow-origin':'*'},srv={me:0,ia:0,puts:0,offs:0,lent:0};
+  await page.route(/^https:\/\/(?:www\.has-sante\.fr|api\.crossref\.org|eutils\.ncbi\.nlm\.nih\.gov)\//,r=>r.abort());
+  await page.route(/\/functions\/v1\/ia/,route=>{srv.ia++;route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify({ok:false,err:'plafond',n:60,max:60})});});
+  await page.route(/\/rest\/v1\/|\/auth\/v1\//,async route=>{const q=route.request(),m=q.url().match(/rpc\/([a-z_]+)/),J=o=>route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify(o)});
+    if(m&&m[1]==='ia_me'){srv.me++;if(srv.lent)await new Promise(r=>setTimeout(r,srv.lent));   // horloge : un serveur lent, la décision doit l'attendre
+      return J({ok:true,poste:false,uid:'u1',max:60,used:0,auto:0,keys:[{provider:'claude',hint:'WXYZ',model:'claude-sonnet-5-5',active:true}]});}
+    // Réglée AILLEURS : la veille app fermée lit, palier 3. Cet appareil, neuf, ne le sait pas encore.
+    if(m&&m[1]==='veille_job_me')return J({ok:true,poste:false,tick:Date.now()-60000,tier:3,prep_at:null,next_at:Date.now()+864e5,cours:false});
+    if(m&&m[1]==='veille_job_put'){srv.puts++;return J({ok:true});}
+    if(m&&m[1]==='veille_job_off'){srv.offs++;return J({ok:true});}
+    J([]);});
+  await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  // 1. Sans ouvrir « Veille et IA » : la synchro du lancement a lu ce qui est branché.
+  const a=await page.evaluate(async()=>{for(let i=0;i<100&&(Sync.running||_iaSrvEtat==='');i++)await __acCalme(100);return {etat:_iaSrvEtat,srv:!!(ia.srv&&ia.srv.m),fen:document.getElementById('iaSetModal').classList.contains('on')};});
+  t('A903 · au lancement d’un appareil connecté, la synchro lit ce qui est branché sans qu’on ouvre « Veille et IA »',a.etat==='ok'&&a.srv&&!a.fen,JSON.stringify(a));
+  // 2. Le geste arrive AVANT la réponse du serveur (appareil neuf, réseau lent) : il l'attend, puis part par le serveur.
+  srv.lent=900;
+  const b=await page.evaluate(async()=>{ia.srv=null;_iaSrvEtat='';ia.on=true;ia.t.cas=true;appr.on=true;apprSave&&apprSave();
+    const en=fiches[0];apprCas('Urgences',en);await __acCalme(150);const avant={fen:document.getElementById('iaModal').classList.contains('on')};
+    for(let i=0;i<60&&!(_ia&&_ia.etat&&_ia.etat!=='');i++)await __acCalme(100);
+    return Object.assign(avant,{srv:!!(_ia&&_ia.srv),cp:!!document.querySelector('#iaBody textarea, #iaBody [data-iacopy]')&&!(_ia&&_ia.srv),etat:_ia&&_ia.etat});});
+  const appels=srv.ia;srv.lent=0;
+  t('A903 · le premier cas clinique d’un appareil neuf attend la réponse du serveur et part par la clé branchée — plus le copier-coller',b.srv&&appels===1&&!b.cp,JSON.stringify(Object.assign(b,{appels})));
+  await page.evaluate(()=>{try{iaModal.classList.remove('on');}catch(e){}_ia=null;});
+  // 3. La tâche du compte : tant que l'appareil ignore ses réglages, il ne la rabat ni ne l'éteint.
+  // (le décor de ce test n'a aucun réglage de compte sur le serveur : au lancement, la tâche a pu s'éteindre — on compte à partir d'ici)
+  await page.evaluate(async()=>{for(let i=0;i<100&&(_vjBusy||Sync.running);i++)await __acCalme(100);});srv.puts=0;srv.offs=0;
+  const c=await page.evaluate(async()=>{ia.bg=0;Sync._etatLu=false;_iaSrvEtat='ok';await vjobSync();const un=_vjAttend;
+    _iaSrvEtat='net';Sync._etatLu=true;await vjobSync();
+    return {att:un&&_vjAttend};});
+  const c1={puts:srv.puts,offs:srv.offs};
+  const d=await page.evaluate(async()=>{_iaSrvEtat='ok';Sync._etatLu=true;await vjobSync();return {att:_vjAttend};});
+  t('A903 · la veille app fermée réglée ailleurs n’est ni rabattue ni éteinte par un appareil qui ignore encore les réglages du compte ou ce qui est branché — elle attend',c1.puts===0&&c1.offs===0&&c.att===true,JSON.stringify(Object.assign(c,c1)));
+  t('A903 · … et une fois les deux connus, l’appareil applique le réglage du compte (ici éteinte : la tâche s’éteint)',srv.offs===1&&d.att===false,JSON.stringify({offs:srv.offs,puts:srv.puts,d}));
+  await page.close();
+});
+
 await sec('A897 · la veille app fermée : la demande préparée, le résultat du serveur relu avec méfiance, rien sans la tâche, rien en session', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});

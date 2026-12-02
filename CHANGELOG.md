@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## [6.0.1] — 2026-12-02
+Un appareil neuf sait d'emblée que l'IA est branchée (A903).
+- Corrigé : au premier lancement sur un appareil, un cas clinique partait en copier-coller alors que la clé était
+  branchée. L'app demande désormais au serveur, au lancement, ce qui est branché ; un geste fait avant la réponse
+  l'attend.
+- Corrigé : ce même appareil pouvait rabattre ou éteindre la veille app fermée réglée sur un autre appareil. Il attend
+  maintenant de connaître les réglages du compte avant de la modifier.
+- Rien à faire sur le serveur.
+
 ## [6.0.0] — 2026-12-02
 La version 6.0 (A902). Aucun changement par rapport à la 5.193.0 : ce numéro nomme l'ensemble livré depuis la
 5.171. Aucune rupture du modèle ; un export de la v5 se lit tel quel.
@@ -252,12 +261,3 @@ rejouer** (`supabase/schema.sql`) pour la synchronisation ; sans cela rien ne ca
   relecture part aussitôt et s'affiche avant le texte ; « Voir le texte » reste en second.
 - Registre mis à jour (§ 3.8 : ce qui sort de l'appareil).
 - Non vérifié : Safari sur iPhone.
-
-## [5.178.3] — 2026-11-30
-Fusion de la branche principale, et renumérotation. Aucun changement de fonction.
-- La branche principale avait publié entre-temps les versions 5.166.0 à 5.170.0 (éditeur : images, tableaux, liens vers
-  un PDF) et les décisions A844 à A849. Les mêmes numéros avaient servi ici pour la veille, « Apprendre » et l'IA.
-- La branche principale fait foi. Ce travail-ci glisse : versions 5.166–5.173 → **5.171–5.178**, décisions A844–A868 →
-  **A850–A874**. Ces numéros n'avaient jamais atteint la branche principale ; aucune adresse publiée ne change.
-- Les deux travaux avaient corrigé le même défaut de l'éditeur (« ↵ À la ligne » qui s'éteignait à la frappe) : le
-  correctif de la branche principale est gardé.
