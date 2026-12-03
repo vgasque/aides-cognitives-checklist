@@ -4407,6 +4407,25 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   eq('aucun horodatage de mon côté → elle se tait aussi', A.impDupRel(100, undefined), '');
   eq('une valeur non numérique ne fait pas une révision', A.impDupRel('200', 100), '');
   eq('… ni une valeur infinie', A.impDupRel(Infinity, 100), '');
+
+  group('A1008 — le même élément dans deux fichiers choisis ensemble (impJumeaux)');
+  {const L1={sameSpace:true},L2={sameSpace:true},L3={sameSpace:false};
+   const R=(key,id,av,lot,src)=>({key,o:{id},av,lot,src});
+   const a=R('f:0','x',100,L1,'lundi.json'),b=R('f:1','y',100,L1,'lundi.json'),c=R('f:2','x',200,L2,'mardi.json'),d=R('f:3','z',50,L2,'mardi.json');
+   A.impJumeaux([a,b,c,d]);
+   ok('le plus ancien des deux part décoché, et nomme l’autre fichier', a.off===true&&a.twin==='mardi.json'&&a.twinRel==='vieux', JSON.stringify([a.off,a.twin,a.twinRel]));
+   ok('le plus récent reste coché, et nomme l’autre fichier', !c.off&&c.twin==='lundi.json'&&c.twinRel==='neuf', JSON.stringify([c.off,c.twin,c.twinRel]));
+   ok('un élément présent dans un seul fichier n’est pas marqué', !b.off&&!b.twin&&!d.off&&!d.twin);
+   const e=R('f:0','x',300,L1,'a.json'),f=R('f:1','x',100,L2,'b.json');A.impJumeaux([e,f]);
+   ok('l’ordre des fichiers ne décide pas : le plus récent gagne, où qu’il soit', !e.off&&f.off===true&&f.twinRel==='vieux');
+   const g=R('f:0','x',null,L1,'a.json'),h=R('f:1','x',null,L2,'b.json');A.impJumeaux([g,h]);
+   ok('sans horodatage, le premier reste coché et la rangée ne prétend rien', !g.off&&h.off===true&&h.twinRel===''&&g.twinRel==='');
+   const i=R('f:0','x',100,L1,'a.json'),j=R('p:0','x',100,L2,'b.json');A.impJumeaux([i,j]);
+   ok('une aide et un protocole de même identifiant ne sont pas jumeaux', !i.twin&&!j.twin&&!j.off);
+   const k=R('f:0','x',100,L1,'a.json'),l=R('f:1','x',200,L3,'ailleurs.json');A.impJumeaux([k,l]);
+   ok('A709 : un fichier venu d’un autre espace n’a pas de jumeau (ses identifiants seront régénérés)', !k.twin&&!l.twin&&!l.off&&!k.off);
+   const m=R('f:0','x',100,L1,'a.json'),n=R('f:1','x',200,L1,'a.json');A.impJumeaux([m,n]);
+   ok('deux fois le même identifiant dans UN fichier : rien de neuf, la question « Doublons » s’en charge', !m.twin&&!n.twin&&!m.off&&!n.off);}
   eq('… ni NaN', A.impDupRel(NaN, 100), '');
 
   /* ══ A132 — CE QUE « REMPLACER » CHANGERAIT ════════════════════════════════════════════════

@@ -1016,6 +1016,18 @@ telle quelle — chaque écran le dit à sa façon :
   catégorie — l'en-tête (case maîtresse, compte, deux commandes) se pose au-dessus de sa colonne. « Comparer » déplie
   sous la rangée, sur toute la largeur. « Où va ce contenu ? » : deux cartes (Nouveau protocole · Verser dans un
   protocole) avant la recherche, qui ne paraît que pour verser.
+  **Plusieurs fichiers d'un geste = UN atelier** (A1007, renverse la file d'A225) : titre « Importer · n fichiers »,
+  le fichier d'origine en petit (police mono, `.imp-src`) en fin de sous-ligne de chaque rangée, un seul « Importer n
+  éléments ». La case maîtresse, le compte et le bandeau « Ranger … dans » n'existent qu'à partir de DEUX rangées
+  (`.imp-une`) ; de même « · k sur n » et « Tout cocher » d'un groupe. Le même élément dans deux fichiers : « ⟳ aussi
+  dans « … » », la plus récente seule cochée (A1008).
+- **Le catalogue d'une seule bibliothèque, en large** (A1009-A1011) : DEUX volets (240 px de catégories · la liste),
+  jamais trois ; le nom de la bibliothèque est écrit une fois, en tête du volet des catégories, suivi de « vous seul ·
+  n » ; la carte porte « Tout », les catégories, puis « Gérer… » en bleu d'action. La liste n'a pas de titre visible :
+  sa rangée de tête porte les filtres et « Sélectionner ». Pas de filtre « Catégorie » là où la colonne est à l'écran.
+  Le filtre de type dit ce qu'il montre (« Aides et protocoles ⌄ ») ; « À relire » et « Avec des tâches » sont des
+  pastilles COCHABLES (coche + bleu quand elles sont cochées, compte en gris), présentes seulement si elles ont des
+  éléments.
 - **Grille d'images et vidéos d'un protocole** (A755, A757) : une image (ou une vidéo) seule dans une case de tableau
   est une vignette ; un tableau qui en porte a des colonnes égales et tient dans la largeur, sans filets. « Mettre en
   grille » (barre de sélection des blocs, ou « ＋ Insérer › Grille d'images ») : l'auteur choisit 2, 3 ou 4 colonnes.
