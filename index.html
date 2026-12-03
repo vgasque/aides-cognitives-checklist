@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Q20ZnrxztEZ7SjFRhG3ws4akpmQokM4ID3gMDl1zRdw='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Qa2njsiMAF8dJBwtAwrKq+djcmoVjSTPHb5gGhjftME='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -2531,7 +2531,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ro-badge{font-size:11px;font-weight:600;color:var(--act);background:var(--primary-soft);padding:2px 8px;border-radius:8px}
   /* Fenêtre « Gérer la bibliothèque » — aligne le style sur la fenêtre Compte. */
   /* Dialogue bibliothèque (SPEC-dialogue-bibliotheque) : étiquettes 11/800/1 --ink-3, rangées
-     membre 48px, avatar 30px 2 lettres, rangée d'invitation champ+rôle+＋ pointillé (~42px). */
+     membre 48px, avatar 30px 2 lettres, rangée d'invitation champ + rôle + « Inviter » (A1019). */
   .field-label{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 6px}
   .field-label .fl-n{font-weight:700;color:var(--ink-soft);letter-spacing:0}
   .share-note{font-size:12px;color:var(--ink-soft);line-height:1.5;margin:0 0 14px}
@@ -2553,9 +2553,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .invite-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
   .invite-row input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--work);color:var(--ink);font-size:13.5px}
   .invite-row select{flex:none;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--work);color:var(--ink);font-size:12px;font-weight:600}
-  .invite-row .btn-add{width:42px;height:42px;flex:none;display:grid;place-items:center;border:1.5px dashed var(--line-strong);border-radius:8px;background:transparent;color:var(--act);font-size:15px;font-weight:800;cursor:pointer}
-  .invite-row .btn-add:hover{border-color:var(--act);background:var(--primary-soft)}
-  .invite-row .btn-add:focus-visible,.invite-row select:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .invite-row .btn{flex:none;min-height:42px}   /* A1019 : « Inviter », en toutes lettres (le « ＋ » pointillé est parti) */
+  .invite-row select:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .roles-caption{font-size:11px;color:var(--ink-soft);margin:0 0 14px;line-height:1.5}
   /* Spinner discret (chargements RÉSEAU uniquement — le local est synchrone, pas de skeleton). */
   .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--act);border-radius:50%;vertical-align:-2px;margin-right:6px;animation:spin .8s linear infinite}
@@ -2653,6 +2652,18 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      141 px à chaque `focus({preventScroll:true})` (Chromium, tactile ou non), et le titre d'une liste sortait de l'écran. */
   html:not(.kbd) body.view-edit:not(.ed-focus) #main :is(input,textarea,select){scroll-margin-top:48px}
   /* A911 : l'Accès direct vide, en note grise sur le lanceur (registre MÉMO, A804) — l'étoile est celle des rangées. */
+  /* A1015 (planche 19) — la carte de ce qui attend une réponse, en tête d'accueil : nom, une ligne, deux boutons de même largeur. */
+  .att-sec{display:flex;flex-direction:column;gap:8px;margin:0 0 24px}
+  .att-card{display:flex;flex-direction:column;gap:2px;padding:12px 14px 14px;background:var(--work);border:1.5px solid var(--act);border-radius:var(--r-4);box-shadow:var(--shadow-work)}
+  .att-t{font-size:var(--t-body);font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+  .att-s{font-size:var(--t-meta);color:var(--ink-2);line-height:1.4;overflow-wrap:anywhere}
+  .att-act{display:flex;gap:8px;margin-top:10px}
+  .att-act .btn{flex:1 1 0;min-width:0;min-height:44px}
+  .att-more{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--work-line);border-radius:var(--r-4);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-body);cursor:pointer;text-align:left}
+  .att-more>span{color:var(--act);font-weight:600;flex:none}
+  .att-more:hover{background:var(--amb-2)}
+  .att-vide{text-align:center;color:var(--ink-2);font-size:var(--t-body);line-height:1.5;margin:28px 12px}
+  @media (min-width:780px){.att-sec{max-width:560px}}
   .lan-vide{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:var(--t-body);line-height:1.4;color:var(--ink-2)}
   .lan-vi{flex:none;display:inline-flex;color:var(--ink-2)}
   /* ══ COLLECTIONS (A475) ══ La rangée du téléphone reprend les puces de catégorie ; l'en-tête d'une
@@ -3806,6 +3817,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   body.view-read .read-meta .tag.cat .cat-dot{margin-right:4px}
   body.view-read .read-meta>*+*::before{content:"·";margin:0 6px;color:var(--line-strong)}
   body.view-read .read-meta svg{display:none}
+  /* A1023 (A621 : le « · » ne commence jamais une ligne) — « modifiée par ‹nom› » suit la bibliothèque ; son point est l'`::after` de
+     l'élément qui le précède (il reste collé à lui), la coupure possible vient après (espace sans chasse en tête du texte). */
+  body.view-read .read-meta>.rm-by::before{content:none}
+  body.view-read .read-meta>:has(+.rm-by)::after{content:"·";margin:0 6px;color:var(--line-strong)}
   /* A520 : la sous-ligne de la maquette — 15, encre secondaire, le discriminant à sa place ; les ÉTATS en pastille
      achromatique (A347 : seul « À revérifier » est ambre), sans point devant. */
   body.view-read .read-meta{padding:0 4px;font-size:var(--t-item);line-height:1.6}
@@ -7739,6 +7754,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .acct-list .mem-row+.mem-row{border-top:1px solid var(--work-line)}
   .adm-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:16px;align-items:start}
   .adm-split>aside{position:sticky;top:8px}
+  .adm-split.rg{grid-template-columns:minmax(240px,300px) minmax(0,1fr)}   /* A1016 : Règles — la liste à gauche de la page ouverte */
+  .adm-split.rg>div{position:sticky;top:8px}
+  .adm-split.rg>section>.adm-title{margin-top:0}
   .adm-split>aside>.adm-head{margin:0 0 4px;padding:12px 16px;border:1px solid var(--work-line);border-radius:var(--r-4);background:var(--work)}   /* A522 : l'en-tête de la fiche en carte */
   .adm-radio{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:64px;padding:12px 0;border:0;background:none;font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
   .adm-radio:not(:first-child){border-top:1px solid var(--work-line)}
@@ -12256,10 +12274,12 @@ let myCanCreateLib=false,myLibReqs=[];
    n'ai pas accepté, le serveur ne m'en donne RIEN (ni contenu, ni membres) ; seuls son nom, le rôle proposé
    et l'adresse de qui invite arrivent, par `my_invitations`. */
 let myInvites=[];
+/* A1015 : les demandes de bibliothèque qui attendent l'administrateur de l'instance (`list_library_requests`), pour la carte de l'accueil. */
+let myAdmReqs=[];
 const sanitizeInvites=a=>(Array.isArray(a)?a:[]).slice(0,50).map(r=>({id:safeMetaId(r&&(r.library_id||r.id)),name:sstr(r&&r.name,120),role:LIB_ROLES.indexOf(r&&r.role)>=0?r.role:'viewer',by:sstr(r&&(r.invited_by||r.by),160),at:Date.parse(r&&(r.invited_at||r.at))||+(r&&r.at)||0})).filter(r=>r.id);
 // Remet à zéro tout l'état lié au compte cloud (déconnexion, suppression de compte) : jamais partiel,
 // pour ne pas laisser un rôle/statut périmé traîner après un changement de compte.
-function resetAuthState(){myLibraries=[];myIsAppAdmin=false;myCanCreateLib=false;myLibReqs=[];myInvites=[];myAccountStatus=null;myPendingCount=0;state.homeLib=null;
+function resetAuthState(){myLibraries=[];myIsAppAdmin=false;myCanCreateLib=false;myLibReqs=[];myInvites=[];myAdmReqs=[];myAccountStatus=null;myPendingCount=0;state.homeLib=null;
   try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.indexOf('ac-profile-')===0)localStorage.removeItem(k);}}catch(e){}}
 // ----- Profil (bibliothèques partagées) : cache LOCAL, par utilisateur -----
 // Sans cache, myLibraries/myIsAppAdmin ne viendraient que du réseau (Sync.loadProfile) et les
@@ -14110,7 +14130,7 @@ let colls=[];try{colls=sanitizeColls(JSON.parse(localStorage.getItem(spaceKey('a
 function collsSave(){try{localStorage.setItem(spaceKey('ac-colls'),JSON.stringify(colls));}catch(e){}schedulePrefsPush();}
 /* ═══ A613 — LE SUIVI : NOTES ET TÂCHES SUR UNE AIDE OU UNE RÉFÉRENCE ═══════════════════════════════
    Un objet = une NOTE (un texte) ou une TÂCHE (« À revoir », « À fusionner avec… », « À confronter à… »,
-   « À compléter », « Autre », une priorité, une échéance facultative), attaché à une entité (`ent`).
+   « À enrichir » (A1024), « Autre », une priorité, une échéance facultative), attaché à une entité (`ent`).
    Deux portées : `lib` null = « pour moi » (privé), `lib` = une bibliothèque = « pour l'équipe » (lu par ses
    membres, écrit par TOUS ses éditeurs — décision de l'auteur). L'HISTORIQUE est gardé : une tâche faite reste
    (`t.done`, `t.by`), une suppression est un drapeau (`del`), pour que la synchro la propage.
@@ -14124,7 +14144,10 @@ function collsSave(){try{localStorage.setItem(spaceKey('ac-colls'),JSON.stringif
 const CHOIX_AP_RECH='Rechercher une aide, un protocole…';
 /* A638 : au bureau (≥ 780 px), un choix est un déroulant FLOTTANT sous son déclencheur ; au téléphone, la feuille du bas. */
 const deskFlot=()=>window.innerWidth>=780?{sheet:false,fixed:true}:{sheet:true,fixed:false};
-const SUIVI_TYPES={revoir:'À revoir',fusion:'À fusionner avec',confronter:'À confronter à',completer:'À compléter',autre:'Autre'};
+/* A1024 (planche 22) : le type `completer` s'AFFICHE « À enrichir » — « À compléter » est déjà le mot du statut d'une aide
+   (ses mentions « à compléter », `completionSpots`), deux choses sous un mot. La clé interne ne change pas : les tâches
+   déjà stockées et synchronisées gardent leur type (aucune migration, règle 12 non engagée). */
+const SUIVI_TYPES={revoir:'À revoir',fusion:'À fusionner avec',confronter:'À confronter à',completer:'À enrichir',autre:'Autre'};
 const SUIVI_PRIO={1:'D’abord',2:'Ensuite',3:'Plus tard'};
 const SUIVI_MAX=3000;
 function sanitizeSuiviItem(x){if(!x||typeof x!=='object')return null;
@@ -21779,6 +21802,11 @@ function renderHomeTab(cfg){const t=homeTab();
    d'éléments sont celles de l'accueil (`cfg.row`), la sélection est celle de l'accueil (A599). */
 const CTG_TYPES=[['all','Tout'],['fiches','Aides'],['protocols','Protocoles'],['rev','À relire'],['todo','Avec des tâches']];   // A613 : « Avec des tâches »
 const ctgRelire=x=>x.status==='draft'||x.status==='review'||reviewDue(x);
+/* A1022 (planche 20) : le compte d'une bibliothèque ou d'une catégorie emploie LES MOTS DE SES RANGÉES (`dirStateHtml`) —
+   « 1 à relire » coiffait trois rangées « brouillon », « à compléter », « sans date », dont aucune n'écrivait « à relire ».
+   Même ensemble que `ctgRelire` (le filtre « À relire » ne change pas), dit par état : brouillon · à relire · à revérifier. */
+function ctgRelTxt(it){let b=0,r=0,v=0;(it||[]).forEach(x=>{const k=statusKey(x.status);if(k==='draft')b++;else if(k==='review')r++;else if(reviewDue(x))v++;});
+  return [b?nb(b,'brouillon'):'',r?r+' à relire':'',v?v+' à revérifier':''].filter(Boolean).join(' · ');}
 const ctgLibKey=x=>(typeof x.library==='string')?x.library:'';
 function ctgCatId(x){const c=catOf(x);return c?c.id:'';}
 function ctgRowHtml(attrs,label,o){o=o||{};
@@ -21814,23 +21842,23 @@ function renderCatalogue(cfg){
   let ttl='Bibliothèques',eye='',sub='',back=null,body='',liste=false;
   const libSub=g=>[g.lib?libWho(g):'vous seul',nb(g.items.length,'élément')].join(' · ');
   if(N.tout&&une){liste=true;ttl=une.L;eye='Bibliothèque · '+(une.lib?libWho(une):'vous seul');   // A935
-    const it=ctgItems(),rel=it.filter(ctgRelire).length;sub=nb(it.length,'élément')+(rel?' · '+rel+' à relire':'');
+    const it=ctgItems(),rel=ctgRelTxt(it);sub=nb(it.length,'élément')+(rel?' · '+rel:'');
     body=ctgFiltresHtml(true)+ctgListHtml(cfg,it,F.type!=='all'||F.cat?'Aucun élément ne correspond à ces filtres.':'Cette bibliothèque est vide.','lib')+ctgMgrHtml(une)+ctgRacineGestion(true);}
   else if(N.tout){liste=true;ttl='Tout';back='Bibliothèques';
     const it=ctgItems();sub=nb(it.length,'élément')+' · '+(F.lib!=null?homeLibLblOf(F.lib):nb(bibs.length,'bibliothèque'));
     body=ctgFiltresHtml()+ctgListHtml(cfg,it,'Aucun élément ne correspond à ces filtres.');}
   else if(libG&&N.cat!=null){liste=true;const c=N.cat?categories.find(k=>k.id===N.cat):null;
     ttl=c?c.name:'Sans catégorie';back=libG.L;eye=libG.L;
-    const it=ctgItems();sub=nb(it.length,'élément')+(it.filter(ctgRelire).length?' · '+it.filter(ctgRelire).length+' à relire':'');
+    const it=ctgItems(),rel=ctgRelTxt(it);sub=nb(it.length,'élément')+(rel?' · '+rel:'');
     body=ctgListHtml(cfg,it,'Cette catégorie est vide.',true);}
   else if(libG){ttl=libG.L;back='Bibliothèques';eye='Bibliothèque · '+(libG.lib?libWho(libG):'vous seul');
-    const it=libG.items,rel=it.filter(ctgRelire).length;sub=nb(it.length,'élément')+(rel?' · '+rel+' à relire':'');
+    const it=libG.items,rel=ctgRelTxt(it);sub=nb(it.length,'élément')+(rel?' · '+rel:'');
     const rows=ctgCatRows(libG,null);
     body=(rows?`<div class="ctg-book">${rows}</div>`:emptyLine('Cette bibliothèque est vide.'))+ctgMgrHtml(libG);}
   else{sub=nb(bibs.length,'bibliothèque')+' · '+nb(vis.length,'élément');
     body=`<div class="ctg-book">${ctgRowHtml('data-ctgtout','Tout',{ic:uiIcon('list',18),sub:'Aides et protocoles de toutes les bibliothèques · filtrer, trier, sélectionner',n:vis.length})}</div>`
       +`<h2 class="ctg-h">Vos bibliothèques</h2><div class="ctg-book">`
-      +bibs.map(g=>{const rel=g.items.filter(ctgRelire).length;return ctgRowHtml(`data-ctglib="${esc(g.key)}"`,g.L,{ic:uiIcon(g.lib?'users':'user',18),sub:libSub(g),n:g.items.length,warn:rel?rel+' à relire':'',warnBas:true});}).join('')+`</div>`+ctgRacineGestion();}   // A933 : « vous seul · 2 éléments · 2 à relire », dans la sous-ligne (planche 6)
+      +bibs.map(g=>{const rel=ctgRelTxt(g.items);return ctgRowHtml(`data-ctglib="${esc(g.key)}"`,g.L,{ic:uiIcon(g.lib?'users':'user',18),sub:libSub(g),n:g.items.length,warn:rel,warnBas:true});}).join('')+`</div>`+ctgRacineGestion();}   // A933 : « vous seul · 2 éléments · 2 à relire », dans la sous-ligne (planche 6)
   const selPossible=liste&&ctgItems().some(x=>canEditFiche(x));
   const right=liste&&!state.selOn&&selPossible?`<button type="button" class="pg-btn" id="selTog">Sélectionner</button>`:'';
   // A632 : « Créer » aussi aux Bibliothèques (au téléphone, dans la rangée du haut ; au bureau, `#hdrNew` de l'en-tête).
@@ -21881,8 +21909,8 @@ function renderCatalogueVolets(cfg,vis,bibs,libG){
   const N=state.cnav,F=state.ctf,redo=cfg.rerender;
   /* A935 : une seule bibliothèque — pas de rangée « Tout », la bibliothèque est la courante, ses catégories ouvertes. */
   const une=bibs.length===1?bibs[0]:null,show=libG||une;
-  const libRows=bibs.map(g=>{const on=show&&show.key===g.key,rel=g.items.filter(ctgRelire).length;
-    return ctgRowHtml(`data-ctglib="${esc(g.key)}"${on?' aria-current="true"':''}`,g.L,{ic:uiIcon(g.lib?'users':'user',18),sub:g.lib?libWho(g):'vous seul',n:g.items.length,warn:rel?rel+' à relire':'',warnBas:true})
+  const libRows=bibs.map(g=>{const on=show&&show.key===g.key,rel=ctgRelTxt(g.items);
+    return ctgRowHtml(`data-ctglib="${esc(g.key)}"${on?' aria-current="true"':''}`,g.L,{ic:uiIcon(g.lib?'users':'user',18),sub:g.lib?libWho(g):'vous seul',n:g.items.length,warn:rel,warnBas:true})
       +(on?`<div class="ctg-nest">${ctgCatRows(g,N.cat)}${ctgMgrRows(g)}</div>`:'');}).join('');
   const toutOn=!libG;
   const v1=`<div class="ctg-v1">${une?'':`<div class="ctg-book">${ctgRowHtml('data-ctgtout'+(toutOn?' aria-current="true"':''),'Tout',{ic:uiIcon('list',18),n:vis.length})}</div>`}`
@@ -21935,8 +21963,8 @@ function ctgCatRows(g,cur){
   const on=id=>cur!=null&&cur===id?' aria-current="true"':'';
   /* Une catégorie VIDE ne mène nulle part (règle de la colonne, v5.19, reprise par A606) — sauf la COURANTE : un
      emplacement posé ne devient jamais invisible (GARDE, A132). */
-  return [...par.values()].filter(k=>k.items.length||cur===k.c.id).map(k=>{const rel=k.items.filter(ctgRelire).length;
-      return ctgRowHtml(`data-ctgcat="${esc(k.c.id)}"${on(k.c.id)}`,k.c.name,{dot:catDotHtml([safeColor(k.c.color)].filter(Boolean),'cat-dot'),n:k.items.length,warn:rel?rel+' à relire':'',warnBas:true});}).join('')   // A627 : sous le nom, comme une bibliothèque (A589 §4)
+  return [...par.values()].filter(k=>k.items.length||cur===k.c.id).map(k=>{const rel=ctgRelTxt(k.items);
+      return ctgRowHtml(`data-ctgcat="${esc(k.c.id)}"${on(k.c.id)}`,k.c.name,{dot:catDotHtml([safeColor(k.c.color)].filter(Boolean),'cat-dot'),n:k.items.length,warn:rel,warnBas:true});}).join('')   // A627 : sous le nom, comme une bibliothèque (A589 §4)
     +(sans.length?ctgRowHtml('data-ctgcat=""'+on(''),'Sans catégorie',{ic:uiIcon('list',16),n:sans.length}):'');}
 /* Les puces de filtre de « Tout » (Type, Bibliothèque, Catégorie, Trier) — partagées par les deux dessins. */
 function ctgFiltresHtml(sansLib){const F=state.ctf;   // `sansLib` : une seule bibliothèque (A935), le filtre n'a rien à choisir
@@ -21948,7 +21976,7 @@ function ctgFiltresHtml(sansLib){const F=state.ctf;   // `sansLib` : une seule b
     +lbl('sort',F.sort==='recent'?'Plus récentes':F.sort==='todo'?'Tâches d’abord':'A → Z',F.sort==='recent'||F.sort==='todo')
     +((F.type!=='all'||F.lib!=null||F.cat)?`<button type="button" class="linkbtn ctg-raz" data-ctgraz>Tout effacer</button>`:'')
     /* A719 (demande de l'auteur) : la bibliothèque filtrée se gère d'ici — la même fenêtre que le crayon des têtes de
-       groupe (« Modifier la bibliothèque »), aux mêmes personnes (son administrateur, celui de l'application). */
+       groupe (« Gérer la bibliothèque », A1017), aux mêmes personnes (son administrateur, celui de l'application). */
     +((F.lib&&(roleOf(F.lib)==='admin'||myIsAppAdmin))?`<button type="button" class="linkbtn ctg-lmgr" data-libedit="${esc(F.lib)}" aria-haspopup="dialog" aria-label="${esc('Gérer la bibliothèque « '+homeLibLblOf(F.lib)+' »')}">${uiIcon('gear',14)} Gérer la bibliothèque</button>`:'')+`</div>`;}
 /* Le câblage d'une liste d'éléments du catalogue : ouvrir (ou cocher en sélection), cases, barre, filtres. */
 function ctgBindListe(cfg,vis,F){const redo=cfg.rerender;
@@ -22083,7 +22111,7 @@ function renderHomeList(cfg){
   const chargement=!dansFiltre&&!q&&accLoading();
   const emptyHtml=chargement?accLoadingHtml():introK.length
     ?(homeScope()?emptyLine('Cette bibliothèque partagée est vide.'):'')
-      +(introK.length>1?emptyIntroBothHtml():introK.map(emptyIntroHtml).join(''))
+      +(attenteN()?attenteVideHtml():introK.length>1?emptyIntroBothHtml():introK.map(emptyIntroHtml).join(''))   /* A1015 : une carte attend — l'écran vide se réduit à une phrase */
     :`<div class="empty"><b>${dansFiltre?'Aucun résultat':cfg.empty.title}</b>${
         dansFiltre?(state.q?'Rien ne correspond à cette recherche.':(state.coll&&!state.cat?'Cette collection est vide : « Ajouter » la remplit, sans rien déplacer.':'Rien ne correspond à ce filtre.'))
                   :cfg.empty.libRead}</div>`;
@@ -22103,7 +22131,7 @@ function renderHomeList(cfg){
     const liveIds=new Set(live.map(f=>f.id)),listR=list.filter(x=>!liveIds.has(x.id));
     /* A591 : la carte-bilan (et la carte d'une session partagée) se posent JUSTE AVANT « En cours », sous le titre, à toutes
        les largeurs — en large elles précédaient le titre (le titre est dans la liste, A517), au téléphone elles le suivaient. */
-    const topH=state.selOn?'':(cfg.topHtml?cfg.topHtml():'');
+    const topH=(dansFiltre?'':attenteHtml())+(state.selOn?'':(cfg.topHtml?cfg.topHtml():''));   // A1015 : ce qui attend une réponse, en tête — LE point d'appel
     const enCours=topH+(live.length?`<div class="qa-sec"><div class="dir-book live-grp${state.homeCompact?' compact':''}"><div class="dir-g"><div class="dir-l"><span class="dir-ll">En cours</span><span class="dir-lr"></span><span class="dir-ln">${live.length}</span></div><div class="dir-grid">${(()=>{_rowCtx={coll:null,tile:false,live:true};try{return live.map(cfg.row).join('');}finally{_rowCtx={coll:null,tile:false,live:false};}})()}</div></div></div></div>`:'');
     const gk=homeGroupKey();
     const srt=state.homeSort==='recent'?((a,b)=>String(b.validatedAt||'').localeCompare(String(a.validatedAt||''))||byTitle(a,b)):byTitle;
@@ -22127,7 +22155,7 @@ function renderHomeList(cfg){
         +`<span class="dir-ll">${esc(g.L)}</span>`
         +(ro?`<span class="dir-lk" title="Lecture seule">${uiIcon('lock',12)}<span class="sr-only">lecture seule</span></span>`:'')
         +`<span class="dir-lr"></span><span class="dir-ln">${g.items.length}</span><span class="dir-chev" aria-hidden="true">${uiIcon('chev',14,{sw:2.4})}</span></button>`
-        +(admin?`<button type="button" class="dir-la" data-libedit="${esc(g.lib.id)}" title="Modifier la bibliothèque" aria-label="Modifier la bibliothèque « ${esc(g.L)} »">${uiIcon('pen',13)}</button>`:'')
+        +(admin?`<button type="button" class="dir-la" data-libedit="${esc(g.lib.id)}" title="Gérer la bibliothèque" aria-label="Gérer la bibliothèque « ${esc(g.L)} »">${uiIcon('pen',13)}</button>`:'')
         +`</div>`;};
     /* Dessiner des rangées dans un CONTEXTE (A587, A589) : la collection dépliée qui les contient, ou les tuiles. */
     const rowsIn=(arr,ctx)=>{_rowCtx={coll:null,tile:false,live:false,...(ctx||{})};try{return arr.map(cfg.row).join('');}finally{_rowCtx={coll:null,tile:false,live:false};}};
@@ -22919,7 +22947,7 @@ function renderProtocolRead(){
   main.innerHTML=`<div class="ref-grid">
     <div class="ref-main">
     <div class="read-head"><h2>${esc(p.title)||'Sans titre'}</h2></div>
-    <div class="read-meta">${p.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(p.library)||'Partagée')}</span>`:''}${statusChip(p.status,false,{validatedAt:p.validatedAt})}${protoIa(p)?'<span class="status-tag">mis en forme par une IA, à relire</span>':''}${catTag(p)}${p.code?`<span class="card-date" style="font-family:var(--f-mono)">${esc(p.code)}</span>`:''}<span class="card-date${reviewDue(p)?' stale':''}">${esc(fmtDate(p.validatedAt))}</span>${p.library&&p.updatedBy?`<span class="card-date" title="Auteur de la dernière modification">· dernière modification par ${esc(p.updatedBy)}</span>`:''}${preview?'':suiviPillHtml(p)}</div>
+    <div class="read-meta">${p.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(p.library)||'Partagée')}</span>`:''}${statusChip(p.status,false,{validatedAt:p.validatedAt})}${protoIa(p)?'<span class="status-tag">mis en forme par une IA, à relire</span>':''}${catTag(p)}${p.code?`<span class="card-date" style="font-family:var(--f-mono)">${esc(p.code)}</span>`:''}<span class="card-date${reviewDue(p)?' stale':''}">${esc(fmtDate(p.validatedAt))}</span>${p.library&&p.updatedBy?`<span class="card-date" title="Dernière modification par ${esc(p.updatedBy)}">modifié par ${esc(attAvant(p.updatedBy))}</span>`:''/* A1023 */}${preview?'':suiviPillHtml(p)}</div>
     ${preview?'':`<div class="rx-line" data-rx="${esc(p.id)}" role="status">${rxLineHtml(p)}</div>`}
     <div class="ref-tocwrap"></div>
     ${p.status==='draft'?`<div class="notice">${uiIcon('warn',15)}<div><b>Brouillon</b> — ce protocole n'a pas encore été validé pour l'usage clinique.</div></div>`:''}
@@ -29768,7 +29796,7 @@ function renderRead(){
     <div class="read-head"><h2>${esc(f.title)||'Sans titre'}</h2></div>
     ${''/* A520 : UNE sous-ligne, dans l'ordre de la maquette — « ● SMUR · adulte · ACR · validée 01/2025 », puis les
        états en pastilles (« △ À relire », « △ À compléter ») ; le discriminant y entre, le bandeau « À relire » part. */}
-    <div class="read-meta">${catTag(f,true)}${f.discriminant?`<span class="read-disc">${esc(f.discriminant)}</span>`:''}${f.code?`<span class="card-date" style="font-family:var(--f-mono)">${esc(f.code)}</span>`:''}<span class="card-date${reviewDue(f)?' stale':''}">${esc(fmtDate(f.validatedAt))}</span>${f.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(f.library)||'Partagée')}</span>`:''}${statusChip(f.status,true,{validatedAt:f.validatedAt})}${(()=>{const sp=completionSpots(f);return sp.length?`<span class="tag todo" role="button" tabindex="0" data-todo title="Reste à compléter : ${esc(sp.join(' · '))} — remplacez les mentions « à compléter » par vos informations locales.">△ À compléter</span>`:'';})()}${f.library&&f.updatedBy?`<span class="card-date" title="Auteur de la dernière modification (pas forcément de toute l’aide)">· dernière modification par ${esc(f.updatedBy)}</span>`:''}${(()=>{const rv=revisedSinceTxt(f,sessions);return rv?`<span class="rev-since" title="La version que vous avez déroulée n'est plus la version courante. « Versions » (menu ⋯) montre ce qui a changé.">△ ${esc(rv)}</span>`:'';})()}${started?'':suiviPillHtml(f)}</div>
+    <div class="read-meta">${catTag(f,true)}${f.discriminant?`<span class="read-disc">${esc(f.discriminant)}</span>`:''}${f.code?`<span class="card-date" style="font-family:var(--f-mono)">${esc(f.code)}</span>`:''}<span class="card-date${reviewDue(f)?' stale':''}">${esc(fmtDate(f.validatedAt))}</span>${f.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(f.library)||'Partagée')}</span>`:''}${f.library&&f.updatedBy?`<span class="card-date rm-by" title="Dernière modification par ${esc(f.updatedBy)} (pas forcément l’auteur de toute l’aide)">&#8203;modifiée par ${esc(attAvant(f.updatedBy))}</span>`:''/* A1023 : ce qui précède l'arobase, sans « · » en tête (A621) ; l'adresse entière reste au survol et dans la fenêtre des membres */}${statusChip(f.status,true,{validatedAt:f.validatedAt})}${(()=>{const sp=completionSpots(f);return sp.length?`<span class="tag todo" role="button" tabindex="0" data-todo title="Reste à compléter : ${esc(sp.join(' · '))} — remplacez les mentions « à compléter » par vos informations locales.">△ À compléter</span>`:'';})()}${(()=>{const rv=revisedSinceTxt(f,sessions);return rv?`<span class="rev-since" title="La version que vous avez déroulée n'est plus la version courante. « Versions » (menu ⋯) montre ce qui a changé.">△ ${esc(rv)}</span>`:'';})()}${started?'':suiviPillHtml(f)}</div>
     ${(started||preview)?'':`<div class="rx-line" data-rx="${esc(f.id)}" role="status">${rxLineHtml(f)}</div>`}
     ${f.status==='draft'?`<div class="notice">${uiIcon('warn',15)}<div><b>Brouillon</b> — cette aide n’a pas encore été validée pour l’usage clinique.</div></div>`:''}
     ${''/* A460 : « À relire » est un signal de MAINTENANCE — il se lit avant la session, pas pendant : en
@@ -40094,9 +40122,51 @@ async function inviteAnswer(id,ok){
   if(r==='refused'){toast('⚠ Réponse refusée par le serveur — réessayez sur un appareil à vous.',6000,true);return;}
   /* A710 : toute autre réponse que « ok » (invitation retirée entre-temps : `not_found`) n'est pas un succès —
      l'écran annonçait « Vous avez rejoint… Son contenu arrive. » et rien n'arrivait. */
-  if(r!=='ok'){myInvites=(myInvites||[]).filter(x=>x.id!==id);saveProfileCache();renderAuth();toast('⚠ Cette invitation n’existe plus.',6000,true);return;}
-  myInvites=(myInvites||[]).filter(x=>x.id!==id);saveProfileCache();renderAuth();
-  if(ok){toast('Vous avez rejoint « '+(inv.name||'la bibliothèque')+' ». Son contenu arrive.',6000);await Sync.loadProfile();try{Sync.full();}catch(e){}renderAuth();}}
+  if(r!=='ok'){myInvites=(myInvites||[]).filter(x=>x.id!==id);saveProfileCache();attenteRepaint();toast('⚠ Cette invitation n’existe plus.',6000,true);return;}
+  myInvites=(myInvites||[]).filter(x=>x.id!==id);saveProfileCache();attenteRepaint();
+  if(ok){toast('Vous avez rejoint « '+(inv.name||'la bibliothèque')+' ». Son contenu arrive.',6000);await Sync.loadProfile();try{Sync.full();}catch(e){}attenteRepaint();}}
+/* A1015 (planche 19, variante A ; amende A908 et A686) — CE QUI M'ATTEND, EN TÊTE D'ACCUEIL. Une invitation à rejoindre
+   une bibliothèque est une CARTE (nom, « invitation de ‹qui› · ‹rôle› », Refuser · Rejoindre) qui reste tant qu'on n'a
+   pas répondu ; pour l'administrateur de l'instance, une demande de bibliothèque en attente a la même carte (Refuser ·
+   Créer — les deux gestes d'Administration › À traiter, par la même fonction du serveur). A908 retirait des bandeaux
+   d'information PERMANENTS : celle-ci demande une réponse et part avec elle. JAMAIS pendant une session (règle 11),
+   ni en sélection, ni sous un filtre, ni sur un appareil connecté temporairement (on n'y répond pas, A685 ; pas
+   d'Administration, A643). Les rangées de Moi › Bibliothèques restent (`inviteRowsHtml`).
+   Formes écartées : la pastille sur l'onglet « Moi » (variante B), le message qui reste avec « Voir » (variante C). */
+const attAvant=a=>String(a||'').split('@')[0]||String(a||'');   // ce qui précède l'arobase (A1023)
+const attReqsNorm=a=>(Array.isArray(a)?a:[]).slice(0,20).filter(r=>r&&typeof r.id==='string'&&/^[0-9a-f-]{36}$/.test(r.id))
+  .map(r=>({id:r.id,name:sstr(r.name,60),email:sstr(r.email,160),n:Array.isArray(r.invitees)?Math.min(20,r.invitees.length):0,role:LIB_ROLES.indexOf(r.role)>=0?r.role:'editor'}));
+const ATT_REQ_MAX=2;
+function attenteListe(){
+  if(!Auth.signedIn()||linkShared()||state.selOn||Object.keys(liveSessions).length)return {inv:[],req:[]};
+  return {inv:myInvites||[],req:myIsAppAdmin?(myAdmReqs||[]):[]};}
+const attenteN=()=>{const a=attenteListe();return a.inv.length+a.req.length;};
+function attenteHtml(){const a=attenteListe();if(!a.inv.length&&!a.req.length)return '';
+  const carte=(t,sub,k,id,oui,lNon,lOui)=>`<div class="att-card"><b class="att-t">${esc(t)}</b><span class="att-s">${esc(sub)}</span>`
+    +`<span class="att-act"><button type="button" class="btn" data-att${k}="${esc(id)}:0" aria-label="${esc(lNon)}">Refuser</button><button type="button" class="btn primary" data-att${k}="${esc(id)}:1" aria-label="${esc(lOui)}">${oui}</button></span></div>`;
+  return `<section class="att-sec" aria-label="En attente de votre réponse">`
+    +a.inv.map(r=>carte(r.name||'Bibliothèque partagée','invitation'+(r.by?' de '+attAvant(r.by):'')+' · '+(ROLE_FR[r.role]||'Lecteur'),
+      'inv',r.id,'Rejoindre','Refuser l’invitation à « '+r.name+' »','Rejoindre « '+r.name+' »')).join('')
+    +a.req.slice(0,ATT_REQ_MAX).map(r=>carte('« '+r.name+' »',['demande de bibliothèque',r.email?'par '+attAvant(r.email):'',r.n?nb(r.n,'invité')+' · '+(ROLE_FR[r.role]||'Éditeur'):''].filter(Boolean).join(' · '),
+      'req',r.id,'Créer','Refuser la demande de bibliothèque « '+r.name+' »','Créer la bibliothèque « '+r.name+' »')).join('')
+    +(a.req.length>ATT_REQ_MAX?`<button type="button" class="att-more" data-attadm>${esc(nb(a.req.length-ATT_REQ_MAX,'autre demande')+' de bibliothèque')}<span>Administration ›</span></button>`:'')
+    +`</section>`;}
+/* L'écran vide, quand une carte attend : une phrase (110 mots auparavant). */
+const attenteVideHtml=()=>{const a=attenteListe();return `<p class="att-vide">Rien d’autre ici pour l’instant.<br>${a.inv.length?'Rejoignez la bibliothèque, ou créez votre première aide.':'Répondez à la demande, ou créez votre première aide.'}</p>`;};
+async function attReqAnswer(id,ok){const q=(myAdmReqs||[]).find(r=>r.id===id);if(!q||linkDeny('L’administration'))return;
+  if(!ok&&!await confirmDlg('La personne verra sa demande refusée, dans Moi › Bibliothèques.',{title:'Refuser la demande « '+q.name+' » ?',yes:'Refuser'}))return;
+  let r;try{r=await rpc('decide_library_request',{p_id:id,p_ok:!!ok});}catch(e){toast('⚠ Échec : '+e.message,5000,true);return;}
+  myAdmReqs=(myAdmReqs||[]).filter(x=>x.id!==id);if(_admD&&_admD.reqs)_admD.reqs=_admD.reqs.filter(x=>x&&x.id!==id);
+  toast(ok?(r&&r.status==='created'?'Bibliothèque créée'+(r.not_invited?' · '+nb(r.not_invited,'invité')+' non ajouté'+(r.not_invited>1?'s':'')+' (compte absent ou en attente)':'')+'.':'Demande déjà traitée.'):'Demande refusée.',5000,true);
+  if(state.view==='library')render();
+  await Sync.loadProfile();if(ok)try{Sync.schedule&&Sync.schedule();}catch(e){}}
+/* A1015 : la réponse donnée (depuis l'accueil ou depuis Moi), la carte part et les rangées de Moi suivent. */
+function attenteRepaint(){if(state.view==='library'&&homeTab()==='aides')render();else renderAuth();}
+/* UN écouteur délégué, pour toute la vie de la page : la carte est re-rendue avec l'accueil. */
+main.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-attinv],[data-attreq],[data-attadm]');if(!b||!main.contains(b)||b.disabled)return;
+  if(b.dataset.attadm!=null){openAdmin();return;}
+  const v=(b.dataset.attinv||b.dataset.attreq).split(':'),fin=()=>{if(b.isConnected)b.disabled=false;};b.disabled=true;
+  (b.dataset.attinv?inviteAnswer(v[0],v[1]==='1'):attReqAnswer(v[0],v[1]==='1')).then(fin,fin);});
 // Moi : mes demandes (en attente ou refusées) — une rangée chacune, annulable ou effaçable.
 function libReqRowsHtml(){return (myLibReqs||[]).map(r=>{const ko=r.status==='rejected';
   return menuRowHtml({label:'« '+r.name+' »',ic:uiIcon(ko?'warn':'history',20),inert:true,
@@ -40140,7 +40210,7 @@ const ADM_GRP={pending:'À examiner',approved:'Approuvés',admin:'Administrateur
 const ADM_PAGE=40,ADM_INLINE=8;
 const admModal=document.getElementById('admModal');
 let _admD=null,_admBusy=null;
-let _adm={sec:'home',from:'home',user:null,f:'all',q:'',lim:ADM_PAGE,olim:ADM_PAGE,sort:'todo',lf:'all',lq:'',llim:ADM_PAGE,lsort:'todo',sel:null,apAsk:null,modeAsk:null,qtAsk:null,iaAsk:null,mem:Object.create(null)};
+let _adm={sec:'home',rg:null,from:'home',user:null,f:'all',q:'',lim:ADM_PAGE,olim:ADM_PAGE,sort:'todo',lf:'all',lq:'',llim:ADM_PAGE,lsort:'todo',sel:null,apAsk:null,modeAsk:null,qtAsk:null,iaAsk:null,mem:Object.create(null)};
 const admArr=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
 async function admLoad(){const T=p=>p.then(v=>({v}),e=>({e}));
   const [st,acc,libs,reqs,mode,users,ap,tr,qt,qu,orph]=await Promise.all(['get_instance_stats','list_accounts','list_all_libraries','list_library_requests','get_library_creation','list_users','get_approval_required','get_temp_rules','get_quotas','quota_usage','list_orphan_attachments'].map(n=>T(rpc(n))));
@@ -40161,21 +40231,23 @@ function admRefresh(force){if(_admBusy)return _admBusy;if(!force&&_admD&&Date.no
 const admAfter=msg=>{if(msg)toast(msg,4000,true);return admRefresh(true);};
 const admView=()=>document.getElementById('admView');
 function admRoot(){return admView()||(admModal.classList.contains('on')?document.getElementById('admBody'):null);}
-function openAdmin(sec){if(linkDeny('L’administration'))return;   // A643 : interdit sur un poste partagé
-  _adm.sec=sec||'home';_adm.user=null;_adm.sel=null;_adm.apAsk=_adm.modeAsk=_adm.trAsk=_adm.qtAsk=_adm.memErr=null;
+function openAdmin(sec,rg){if(linkDeny('L’administration'))return;   // A643 : interdit sur un poste partagé
+  _adm.sec=sec||'home';_adm.rg=sec==='regles'&&ADM_RG.some(x=>x[0]===rg)?rg:null;   // A1016 : `rg` ouvre directement la page d'une règle
+ _adm.user=null;_adm.sel=null;_adm.apAsk=_adm.modeAsk=_adm.trAsk=_adm.qtAsk=_adm.memErr=null;
   /* A517 : au téléphone, Administration reste une page-fenêtre (un NIVEAU ouvert depuis Moi, A494) — pas un onglet. */
   if(homeTabsOn()&&!tabNavOn()){if(homeTab()==='admin')renderAdm({top:true});else setHomeTab('admin');}
   else{admModal.classList.add('on');renderAdm({top:true});}
   admRefresh(true);}
-function closeAdmin(){admModal.classList.remove('on');_adm.sec='home';_adm.user=null;_adm.sel=null;_adm.apAsk=_adm.modeAsk=_adm.trAsk=_adm.qtAsk=_adm.memErr=null;admPaintDoor();}
+function closeAdmin(){admModal.classList.remove('on');_adm.sec='home';_adm.rg=null;_adm.user=null;_adm.sel=null;_adm.apAsk=_adm.modeAsk=_adm.trAsk=_adm.qtAsk=_adm.memErr=null;admPaintDoor();}
 bindModalDismiss(admModal,closeAdmin);
 /* Profondeur DANS la page (retour système, A430) : un compte ouvert depuis Comptes = 2, toute section = 1. */
-function admDepth(){const s=_adm.sec;return s==='home'?0:s==='compte'&&_adm.from==='comptes'?2:1;}
-function admBack(){admGo(_adm.sec==='compte'?(_adm.from||'home'):'home');}
+function admDepth(){const s=_adm.sec;return s==='home'?0:(s==='compte'&&_adm.from==='comptes')||admRgPage()?2:1;}   // A1016 : la page d'une règle est un niveau
+function admBack(){if(admRgPage()){admRg(null);return;}admGo(_adm.sec==='compte'?(_adm.from||'home'):'home');}
 function admGo(sec,o){o=o||{};
   if(sec==='compte'){if(_adm.sec!=='compte')_adm.from=_adm.sec==='comptes'?'comptes':'home';_adm.user=o.user||_adm.user;}else _adm.user=null;
   if(sec==='comptes'&&o.f){_adm.f=o.f;_adm.lim=ADM_PAGE;}
   if(sec!=='comptes'&&sec!=='compte')_adm.sel=null;
+  _adm.rg=null;   // A1016 : on entre dans Règles par sa liste
   _adm.sec=sec;_adm.apAsk=_adm.modeAsk=_adm.trAsk=_adm.qtAsk=_adm.memErr=null;renderAdm({top:sec!=='compte'||!admSplit()});_histSync();}
 const admUser=()=>_admD&&(_admD.acc||[]).find(u=>u.user_id===_adm.user)||null;
 /* Catégorie d'un compte : validation coupée, un « en attente » a déjà accès (`my_status`) — il se lit approuvé. */
@@ -40402,16 +40474,17 @@ function admTrPaint(box){if(!box||!_admD||!_admD.temp)return;
   const z=box.querySelector('#admTrAsk');if(z)z.innerHTML=admTrAskHtml();}
 const admTrFocus=(box,k)=>{const b=box&&box.querySelector('[data-trseg="'+CSS.escape(k)+'"] .seg-btn.on');if(b)b.focus({preventScroll:true});};
 function admReglesHtml(view){const D=_admD,pend=(D.acc||D.un||[]).filter(u=>u.status==='pending'&&!u.is_admin).length;
-  let h=admSubHead(view,'Règles de l’instance','Elles valent pour tous les comptes ; chaque changement se confirme.');
+  let h='';const P=Object.create(null),cut=k=>{P[k]=h;h='';};   // A1016 : une page par règle — le contenu de chacune est inchangé
   /* NOUVEAUX COMPTES — l'interrupteur de l'ancienne fenêtre « Comptes en attente ». Couper agit AUSSI sur
      les comptes déjà en attente (`my_status`, `is_approved` lisent le réglage) : la confirmation le dit. */
-  h+=admSh('Nouveaux comptes')+`<div class="acct-card acct-list"><div class="adm-urow"><span id="admApL">Valider chaque nouveau compte<small>${D.approval?'Un compte reste « en attente » jusqu’à votre approbation, après la vérification de son e-mail.':'Désactivé : un compte est approuvé dès que son e-mail est vérifié.'}</small></span>${swHtml(_adm.apAsk!=null?_adm.apAsk:D.approval,'data-admap data-admk="ap" aria-labelledby="admApL"')}</div>`
+  h+=`<div class="acct-card acct-list"><div class="adm-urow"><span id="admApL">Valider chaque nouveau compte<small>${D.approval?'Un compte reste « en attente » jusqu’à votre approbation, après la vérification de son e-mail.':'Désactivé : un compte est approuvé dès que son e-mail est vérifié.'}</small></span>${swHtml(_adm.apAsk!=null?_adm.apAsk:D.approval,'data-admap data-admk="ap" aria-labelledby="admApL"')}</div>`
     +(D.approval&&pend&&_adm.apAsk==null?`<button type="button" class="adm-more" data-admgo="comptes" data-admf="pending" data-admk="ap-go"><span class="adm-warn">${esc(nb(pend,'compte')+' en attente')}</span><span>À traiter</span></button>`:'')+'</div>';
   if(_adm.apAsk!=null)h+=admAskHtml('ap',_adm.apAsk===false
       ?'Ne plus valider les comptes : '+(pend?(pend>1?'les '+pend+' comptes en attente auront accès aussitôt, et ':'le compte en attente aura accès aussitôt, et '):'')+'chaque nouveau compte sera approuvé dès son e-mail vérifié.'
       :'Valider chaque nouveau compte : les prochains attendront votre approbation. Les comptes approuvés entre-temps le restent'+(pend?(pend>1?' ; les '+pend+' comptes restés « en attente » le redeviennent.':' ; le compte resté « en attente » le redevient.'):'.'),
     _adm.apAsk===false?'Ne plus valider':'Valider les comptes');
-  h+=admSh('Création de bibliothèques')+'<p class="adm-hint">Pour ranger ses aides, personne n’a besoin de ce droit : les collections sont à tous.</p>';
+  cut('nc');
+  h+='<p class="adm-hint">Pour ranger ses aides, personne n’a besoin de ce droit : les collections sont à tous.</p>';
   if(D.mode==null)h+=admSchema('v5.51','choisir qui crée des bibliothèques et recevoir les demandes');
   else{const cur=D.mode,sel=_adm.modeAsk||cur;
     h+=`<div class="acct-card acct-list" role="radiogroup" aria-label="Qui peut créer une bibliothèque">`+LIB_MODES.map(([k,l])=>`<button type="button" class="adm-radio" role="radio" aria-checked="${sel===k}" data-libmode="${k}" data-admk="m-${k}"><span class="adm-rmark" aria-hidden="true"></span><span class="adm-tx"><span class="adm-lb">${esc(l)}</span><span class="adm-sub">${esc(LIB_MODE_DESC[k])}</span></span>${cur===k?'<span class="adm-st">en vigueur</span>':''}</button>`).join('')+'</div>';
@@ -40423,7 +40496,8 @@ function admReglesHtml(view){const D=_admD,pend=(D.acc||D.un||[]).filter(u=>u.st
   /* v5.113 (A654) — LA CONNEXION TEMPORAIRE : ce qu'on peut faire sur un appareil du service, pour toute l'application.
      Appliqué tout de suite (le serveur relit la règle à chaque écriture) ; l'administration et la suppression du compte
      restent interdites, sans réglage. Ce réglage ne se modifie jamais depuis une connexion temporaire. */
-  h+=admSh('Connexion temporaire')+'<p class="adm-hint">Ce qu’on peut faire sur un appareil du service. Appliqué par le serveur, tout de suite, aux appareils déjà connectés ; jamais plus que le rôle du compte.</p>';
+  cut('bib');
+  h+='<p class="adm-hint">Ce qu’on peut faire sur un appareil du service. Appliqué par le serveur, tout de suite, aux appareils déjà connectés ; jamais plus que le rôle du compte.</p>';
   if(D.temp==null)h+=admSchema('v5.113','régler la connexion temporaire');
   else h+='<div class="acct-card acct-list">'+ADM_TEMP_ROWS.map(([k,l,sub,opts])=>`<div class="adm-trow"><span class="adm-tx"><span class="adm-lb">${esc(l)}</span><span class="adm-sub">${esc(sub)}</span></span>
       ${admTrSegHtml(k,l,opts)}</div>`).join('')
@@ -40435,7 +40509,8 @@ function admReglesHtml(view){const D=_admD,pend=(D.acc||D.un||[]).filter(u=>u.st
   /* A898 — L'IA DE L'ÉTABLISSEMENT (situation « C′ »). Une clé pour tous les comptes approuvés, quatre limites, une
      consigne, et la consommation en totaux. Même confirmation sur place que les autres règles (A661) ; la clé et la
      consigne ont leur propre écran, dont « Enregistrer » est la confirmation. Tenu par le serveur. */
-  h+=admSh('IA de l’établissement')+'<p class="adm-hint">Une clé pour tous les comptes approuvés, et ce que chacun peut faire avec l’IA. Tenu par le serveur, pour toutes les clés.</p>';
+  cut('temp');
+  h+='<p class="adm-hint">Une clé pour tous les comptes approuvés, et ce que chacun peut faire avec l’IA. Tenu par le serveur, pour toutes les clés.</p>';
   if(D.ia==null)h+=admSchema('v5.191','brancher l’IA de l’établissement et fixer ses règles');
   else{const I=D.ia,ask=_adm.iaAsk,val=k=>ask&&ask.k===k?ask.v:I[k],st=t=>`<span class="adm-st">${esc(t)}</span>`+admChev();
     h+='<div class="acct-card acct-list">'+menuRowHtml({label:'Clé',sub:I.key?iaNom(I.key.p)+' · '+(I.key.m||'modèle à choisir'):'Aucune : chacun branche la sienne, ou passe par copier-coller',attrs:'data-admiakey data-admk="ia-key"',tail:st(I.key&&I.key.m?'Branchée':I.key?'Modèle à choisir':'À brancher')})+'</div>'
@@ -40450,10 +40525,12 @@ function admReglesHtml(view){const D=_admD,pend=(D.acc||D.un||[]).filter(u=>u.st
     h+=admSh('Consigne de l’établissement',Object.keys(I.cons).filter(k=>I.cons[k]).length,false,'sur '+Object.keys(IA_TASKS).length+' usages')+'<p class="adm-hint">Ajoutée par le serveur à chaque demande de l’usage, pour tous les comptes. Un membre la lit ; il ne peut pas la retirer.</p><div class="acct-card acct-list">'
       +Object.keys(IA_TASKS).map(k=>menuRowHtml({label:IA_TASKS[k].nom,attrs:`data-admiacons="${k}" data-admk="ia-c-${k}"`,tail:st(I.cons[k]?'Écrite':'Aucune')})).join('')+'</div>';
     h+='<div class="acct-card acct-list">'+menuRowHtml({label:'Consommation',sub:'tous les comptes, sans nom',attrs:'data-admiaconso data-admk="ia-conso"',tail:admChev()})+'</div>';}
+  cut('ia');
   h+=admVjobHtml();
+  cut('veille');
   /* A688 — QUOTAS. Même confirmation sur place que les autres réglages (A661) : la saisie DEMANDE, « Confirmer »
      applique. Abaisser une limite sous l'usage courant ne supprime rien : seuls les AJOUTS sont refusés. */
-  h+=admSh('Quotas')+'<p class="adm-hint">Le nombre d’éléments qu’un espace peut contenir. Un espace, c’est l’espace personnel d’un compte, ou une bibliothèque : chacun a sa propre limite. Ce qui est supprimé ne compte pas.</p>';
+  h+='<p class="adm-hint">Le nombre d’éléments qu’un espace peut contenir. Un espace, c’est l’espace personnel d’un compte, ou une bibliothèque : chacun a sa propre limite. Ce qui est supprimé ne compte pas.</p>';
   if(D.quotas==null)h+=admSchema('v5.116','régler les quotas');
   else{h+='<div class="acct-card acct-list">'+ADM_QUOTA_ROWS.map(([k,l,quoi,portee])=>{const v=(_adm.qtAsk&&_adm.qtAsk.k===k?_adm.qtAsk.v:D.quotas[k])|0,u=D.usage?D.usage[k]:null;
       return `<div class="adm-urow"><span>${esc(l)}<small>${esc(quoi)}</small><small>${esc(quotaRepere(k,D.usage))}</small>${u!=null&&v<u?`<small>${esc('△ En dessous de l’usage actuel ('+nbFr(u)+') : plus aucun ajout dans les espaces concernés. Rien n’est supprimé.')}</small>`:''}</span><input class="auth-field" type="number" inputmode="numeric" min="${QUOTA_MIN}" max="${QUOTA_MAX}" step="1" style="flex:0 0 132px;width:132px" data-admqt="${k}" data-admk="qt-${k}" aria-label="${esc(l+' — limite '+portee)}" value="${v}"></div>`;}).join('')+'</div>';
@@ -40461,15 +40538,38 @@ function admReglesHtml(view){const D=_admD,pend=(D.acc||D.un||[]).filter(u=>u.st
       +'<p class="adm-hint"><b>Comment choisir</b> : partez du nombre « le plus rempli aujourd’hui » et laissez une large marge. Ces limites arrêtent un compte qui s’emballe ; elles ne réservent pas de place. Le vrai plafond est la taille de base de données et de stockage de votre offre Supabase : une aide ou un protocole peut peser jusqu’à 20 Mo, une session 1 Mo, un document PDF 15 Mo.</p>';}
   if(D.quotas!=null&&_adm.qtAsk){const r=ADM_QUOTA_ROWS.find(x=>x[0]===_adm.qtAsk.k),u=D.usage&&r?D.usage[r[0]]:null;
     if(r)h+=admAskHtml('qt','« '+r[1]+' » : la limite passe de '+nbFr(D.quotas[r[0]])+' à '+nbFr(_adm.qtAsk.v)+' '+r[3]+'. Appliqué tout de suite, pour tous.'+(u!=null&&_adm.qtAsk.v<u?' C’est en dessous de l’usage actuel ('+nbFr(u)+') : plus aucun ajout dans les espaces concernés, rien n’est supprimé.':''),'Confirmer');}
-  if((D.reqs||[]).length)h+=admSh('Les autres demandent')+`<div class="acct-card acct-list">`+menuRowHtml({label:D.reqs.length+' demande'+(D.reqs.length>1?'s':'')+' de bibliothèque en attente',ic:uiIcon('book',20),attrs:'data-admgo="home" data-admk="go-req"',tail:admChev()})+'</div>';
-  return h;}
+  cut('quotas');
+  /* A1016 (planche 21, variante A ; amende A494 pour cette seule section) — SIX RANGÉES QUI DISENT L'ÉTAT EN VIGUEUR,
+     chacune ouvre SA page. La page unique faisait 5,1 écrans au téléphone, six sujets sans lien. Au téléphone : la
+     liste, puis une page (un niveau du retour) ; en vue large (≥ 900) : la liste à gauche de la page ouverte. Aucune
+     règle ne change de valeur ni de comportement : seul le découpage change. */
+  const k=admRgCur(),split=view&&admSplit(),lab=k&&ADM_RG.find(x=>x[0]===k)[1];
+  const liste=`<div class="acct-card acct-list">`+ADM_RG.map(([x,l])=>menuRowHtml({label:l,sub:admRgEtat(x),attrs:`data-admrg="${x}" data-admk="rg-${x}"`+(k===x?' aria-current="true"':''),tail:admChev()})).join('')+'</div>'
+    +((D.reqs||[]).length?admSh('Les autres demandent')+`<div class="acct-card acct-list">`+menuRowHtml({label:D.reqs.length+' demande'+(D.reqs.length>1?'s':'')+' de bibliothèque en attente',ic:uiIcon('book',20),attrs:'data-admgo="home" data-admk="go-req"',tail:admChev()})+'</div>':'');
+  const tete=admSubHead(view,'Règles','Elles valent pour tous les comptes ; chaque changement se confirme.');
+  if(!k)return tete+liste;
+  const page=(view&&!split?`<button type="button" class="adm-back" data-admrg="" data-admk="back">${uiIcon('chev',18)}Règles</button>`:'')+(view?`<h4 class="adm-title">${esc(lab)}</h4>`:'')+P[k];
+  return split?tete+`<div class="adm-split rg"><div>${liste}</div><section aria-label="${esc(lab)}">${page}</section></div>`:page;}
+/* A1016 — les six règles, leur page courante, et l'état en vigueur que dit chaque rangée (lu de `_admD`, rien d'autre). */
+const ADM_RG=[['nc','Nouveaux comptes'],['bib','Création de bibliothèques'],['temp','Connexion temporaire'],['ia','IA de l’établissement'],['veille','Veille app fermée'],['quotas','Quotas']];
+function admRgCur(){const ok=ADM_RG.some(x=>x[0]===_adm.rg);return ok?_adm.rg:(admView()&&admSplit()?'nc':null);}
+const admRgPage=()=>_adm.sec==='regles'&&!!admRgCur()&&!(admView()&&admSplit());   // une page pleine (téléphone, vue étroite) : un niveau du retour
+function admRg(k){_adm.rg=ADM_RG.some(x=>x[0]===k)?k:null;_adm.apAsk=_adm.modeAsk=_adm.trAsk=_adm.qtAsk=_adm.iaAsk=null;renderAdm({top:true});_histSync();}
+function admRgEtat(k){const D=_admD,ind='indisponible sur ce serveur';
+  if(k==='nc'){const pend=admPendingAcc().length;return D.approval?'validés un par un'+(pend?' · '+pend+' en attente':''):'approuvés dès l’e-mail vérifié';}
+  if(k==='bib'){const mo=LIB_MODES.find(m=>m[0]===D.mode);return mo?mo[1].toLowerCase()+(D.mode==='creators'?' · '+(D.users||[]).filter(u=>u.can_create&&!u.is_admin).length:''):ind;}
+  if(k==='temp'){if(!D.temp)return ind;const o=ADM_TEMP_ROWS[0][3].find(x=>String(x[0])===String(D.temp.edit));
+    return 'modifier : '+(o?o[1].replace(/\u00ad/g,'').toLowerCase():'—')+' · '+D.temp.dur+'\u00a0h au plus';}
+  if(k==='ia'){const I=D.ia;return I?(I.key?'clé '+iaNom(I.key.p):'aucune clé')+' · niveau '+IA_NIV[I.niv].nom:ind;}
+  if(k==='veille')return vjobDispo()?'installée · dernier passage le '+suiviDay(vjob.tick):'pas installée';
+  return D.quotas?nbFr(D.quotas.aids)+' aides · '+nbFr(D.quotas.protocols)+' protocoles':ind;}
 /* A947 — LA VEILLE APP FERMÉE, VUE DE L'ADMINISTRATION. Une fonction absente du serveur ne s'affiche plus dans
    « Veille et IA » (« Chaque semaine — Pas installé sur le serveur » : rien à faire, pour qui la lisait) ; c'est ici,
    chez qui peut l'installer, que son état se lit. Lu du dernier passage du serveur (`veille_job_me`, `vjobDispo`). */
 function admVjobHtml(){const ok=vjobDispo();
-  return admSh('Veille app fermée')+`<div class="acct-card acct-list"><div class="adm-trow"><span class="adm-tx"><span class="adm-lb">Recherche chaque semaine par le serveur</span><span class="adm-sub">${ok
+  return `<div class="acct-card acct-list"><div class="adm-trow"><span class="adm-tx"><span class="adm-lb">Recherche chaque semaine par le serveur</span><span class="adm-sub">${ok
       ?'Dernier passage le '+esc(suiviDay(vjob.tick))+'. Chaque compte la règle dans « Veille et IA ».'
-      :'Aucun passage du serveur depuis deux jours : la tâche n’est pas installée (supabase/veille-cron.sql), ou elle s’est arrêtée. Tant qu’elle manque, les comptes ne voient pas ce réglage.'}</span></span><span class="adm-st">${ok?'Installée':'Pas installée'}</span></div></div>`;}
+      :'Aucun passage du serveur depuis deux jours : la tâche n’est pas installée, ou elle s’est arrêtée. Elle est à installer par la personne qui gère le serveur. Tant qu’elle manque, les comptes ne voient pas ce réglage.'   /* A1016 : le chemin du fichier a quitté l'écran — il est dans la documentation de déploiement */}</span></span><span class="adm-st">${ok?'Installée':'Pas installée'}</span></div></div>`;}
 const ADM_IA_NIV={lim:'15 demandes par jour au plus, rien sans geste',nor:'30 demandes au plus ; lecture d’office, 5 par jour',sou:'60 demandes au plus ; lecture d’office, 20 par jour'};
 /* ── Stockage (A771) ─────────────────────────────────────────────────────────────────────────────
    LES FICHIERS SANS ÉLÉMENT : ceux du serveur qu'aucune aide ni aucun protocole vivant ne cite plus, ni dans ses
@@ -40511,10 +40611,11 @@ async function admOrphDel(paths){const L=(_admD&&_admD.orph)||[];
 function admTabsHtml(){const D=_admD,tab=_adm.sec==='compte'?'comptes':_adm.sec;
   return `<nav class="adm-tabs" aria-label="Sections de l’administration">`+[['home','Vue d’ensemble',admTodo().length,true],['comptes','Comptes',D.acc&&D.acc.length],['libs','Bibliothèques',D.libs&&D.libs.length],['regles','Règles'],['stockage','Stockage',D.orph&&D.orph.length]]
     .map(([k,l,n,on])=>`<button type="button" class="adm-tab" data-admgo="${k}" data-admk="tab-${k}"${tab===k?' aria-current="page"':''}>${esc(l)}${admN(n,on)}</button>`).join('')+'</nav>';}
-const ADM_TITRES={home:'Administration',comptes:'Comptes',compte:'Compte',libs:'Bibliothèques',regles:'Règles de l’instance',stockage:'Stockage'};
+const ADM_TITRES={home:'Administration',comptes:'Comptes',compte:'Compte',libs:'Bibliothèques',regles:'Règles',stockage:'Stockage'};
 function admTopPaint(){const s=_adm.sec,b=document.getElementById('admBack');
-  document.getElementById('admModalTitle').textContent=ADM_TITRES[s]||'Administration';
-  const l=s==='home'?((authModal.classList.contains('on')||(state.view==='library'&&homeTab()==='me'))?'Moi':''):s==='compte'&&_adm.from==='comptes'?'Comptes':'Administration';   // A517 : Moi peut être l'onglet dessous
+  const rg=admRgPage()?ADM_RG.find(x=>x[0]===admRgCur()):null;   // A1016 : la page d'une règle porte son nom, le retour dit « Règles »
+  document.getElementById('admModalTitle').textContent=rg?rg[1]:ADM_TITRES[s]||'Administration';
+  const l=s==='home'?((authModal.classList.contains('on')||(state.view==='library'&&homeTab()==='me'))?'Moi':''):s==='compte'&&_adm.from==='comptes'?'Comptes':rg?'Règles':'Administration';   // A517 : Moi peut être l'onglet dessous
   b.hidden=!l;b.innerHTML=l?uiIcon('chev',18)+esc(l):'';}
 document.getElementById('admBack').onclick=()=>{if(_adm.sec==='home')closeAdmin();else admBack();};
 function renderAdm(o){o=o||{};const box=admRoot();if(!box)return;
@@ -40543,6 +40644,7 @@ async function admAct(k){const u=admUser();if(!u)return;const mem=_adm.mem[u.use
     _adm.sec=_adm.from||'home';_adm.user=null;admAfter('Compte supprimé.');}}
 function admBind(box){const err=e=>toast('⚠ Échec : '+e.message,5000,true);
   box.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t||!box.contains(t)||t.disabled)return;
+    if(t.dataset.admrg!=null){admRg(t.dataset.admrg);return;}   // A1016
     if(t.dataset.admgo!=null){admGo(t.dataset.admgo,{f:t.dataset.admf});return;}
     if(t.dataset.admref!=null){admRefresh(true);return;}
     if(t.dataset.admf!=null){_adm.f=t.dataset.admf;_adm.lim=ADM_PAGE;renderAdm();return;}
@@ -40568,7 +40670,7 @@ function admBind(box){const err=e=>toast('⚠ Échec : '+e.message,5000,true);
         options:(_admD.libs||[]).filter(l=>!mem.some(m=>m.library_id===l.id)).map(l=>({val:l.id,name:l.name||'Bibliothèque partagée',ic:uiIcon('book',18)})),
         onPick:async v=>{let r;try{r=await rpc('invite_member',{p_library:v,p_email:u.email,p_role:'viewer'});}catch(x){err(x);return;}
           if(r!=='ok'){toast(r==='not_approved'||r==='not_found'?'⚠ Ce compte n’est pas validé : il ne peut pas être invité.':'⚠ Invitation impossible ('+r+').',5000,true);return;}
-          delete _adm.mem[u.user_id];admAfter('Invité comme Lecteur — la personne rejoint en acceptant, dans Moi.');}});return;}
+          delete _adm.mem[u.user_id];admAfter('Invité comme Lecteur — la personne rejoint en acceptant, sur son accueil.');}});return;}
     if(t.dataset.admrm!=null){const u=admUser();if(!u)return;
       /* A718 : le SEUL membre ne se retire pas, ni par lui-même ni par l'administrateur de l'instance — la bibliothèque
          resterait sans personne. Le serveur le refuse (`last_member`) ; ici on le dit avant de demander. */
@@ -40964,7 +41066,7 @@ function renderAuthAccount(body,u,doOut){
    déconnecté (l'export ne doit jamais exiger un compte : c'est la seule copie de secours). ----- */
 /* MOI LISTE LES BIBLIOTHÈQUES AVEC LEUR RÔLE (v5.30.1, A364 — maquette v5) : Perso puis les
    partagées, une rangée de menu chacune (nom · rôle · compte) ; seule une bibliothèque ADMINISTRÉE
-   répond au tap (« Modifier la bibliothèque »), les autres sont des rangées inertes. */
+   répond au tap (« Gérer la bibliothèque », A1017) ; les autres informent, suivies de leur rangée « Quitter… » (A1020). */
 function acctLibsHtml(){
   const cnt=id=>(fiches||[]).filter(f=>!f.deletedAt&&(f.library||null)===id).length+(protocols||[]).filter(x=>!x.deletedAt&&(x.library||null)===id).length;
   const n=v=>`${v} élément${v>1?'s':''}`;
@@ -40974,8 +41076,12 @@ function acctLibsHtml(){
       /* A721 (amende A364) : la rangée d'une bibliothèque qu'on N'ADMINISTRE PAS n'est plus inerte — elle mène à
          « Quitter ». A663 permet à tout membre de partir (`leave_library`), mais seule la fenêtre d'administration en
          portait le bouton : un lecteur ou un éditeur n'avait aucune porte. */
-      return menuRowHtml({label:l.name||'Bibliothèque partagée',sub:(ROLE_FR[l.role]||'Lecteur')+' · '+n(cnt(l.id)),ic:uiIcon('book',20),
-        attrs:admin?`data-libedit="${esc(l.id)}" aria-label="Modifier la bibliothèque « ${esc(l.name||'')} »"`:`data-libleave="${esc(l.id)}" aria-haspopup="dialog" aria-label="Quitter la bibliothèque « ${esc(l.name||'')} »…"`,tail:chev});}));
+      /* A1020 (planche 20 ; amende A721 dans sa forme, pas dans son intention) : la rangée d'une bibliothèque qu'on
+         n'administre pas INFORME (nom, rôle, compte) ; « Quitter « nom »… » est SA rangée, qui dit ce qu'elle fait —
+         un chevron annonçait une page et ouvrait une confirmation de départ. */
+      const o={label:l.name||'Bibliothèque partagée',sub:(ROLE_FR[l.role]||'Lecteur')+' · '+n(cnt(l.id)),ic:uiIcon('book',20)};
+      return admin?menuRowHtml(Object.assign(o,{attrs:`data-libedit="${esc(l.id)}" aria-label="Gérer la bibliothèque « ${esc(l.name||'')} »"`,tail:chev}))
+        :menuRowHtml(Object.assign(o,{inert:true}))+menuRowHtml({label:'Quitter « '+(l.name||'cette bibliothèque')+' »…',danger:true,cls:'lib-quit',attrs:`data-libleave="${esc(l.id)}" aria-haspopup="dialog"`});}));
   return `<div class="acct-zone" id="acctLibs" data-ms="libs"><div class="auth-stats-h me-h1">Bibliothèques <span class="acct-hs">où vivent les aides, et qui y a accès</span></div><div class="acct-card acct-list">${inviteRowsHtml()}${rows.join('')}${libReqRowsHtml()}${libNewOn()?`<button type="button" class="catmenu-new" data-newlib>＋ ${esc(libNewLbl())}</button>`:''}</div></div>`;}
 /* A475 : MES COLLECTIONS dans Moi, connecté ou non (elles vivent sur l'appareil, et suivent le compte s'il y en a un).
    Une rangée mène à la collection depuis l'accueil ; ailleurs elle informe (on ne quitte pas une aide ouverte par Moi). */
@@ -43387,13 +43493,13 @@ const Sync={
     // plan) et le cache de profil est déjà restauré au démarrage : le render() inconditionnel
     // d'ici remplaçait l'accueil ~1 s après l'ouverture SANS RIEN Y CHANGER — le tap en cours
     // tombait sur un élément détruit (« l'app ne répond pas »). Profil inchangé = zéro re-rendu.
-    const prev=JSON.stringify([myLibraries,myIsAppAdmin,myPendingCount,myCanCreateLib,myLibReqs,myInvites]);
+    const prev=JSON.stringify([myLibraries,myIsAppAdmin,myPendingCount,myCanCreateLib,myLibReqs,myInvites,myAdmReqs]);
     let ok=true;
     /* A685 : les invitations D'ABORD — une bibliothèque où je ne suis qu'invité n'est pas une des miennes. Pour un
        compte ordinaire le serveur la cache déjà (son nom ne remonte pas) ; un administrateur de l'instance, lui,
        voit toutes les bibliothèques : on l'écarte donc ici, par son id. Serveur antérieur (schéma pas rejoué) :
        l'appel échoue, aucune invitation, rien ne change. */
-    const nInv0=myInvites.length;let inv=null;
+    let inv=null;
     try{inv=sanitizeInvites(await rpc('my_invitations'));}catch(e){inv=null;}
     if(inv)myInvites=inv;
     const enAttente=new Set(myInvites.map(x=>x.id));
@@ -43413,11 +43519,13 @@ const Sync={
     // Nombre de comptes en attente : app-admin uniquement (visible sur le bouton « Comptes en attente »).
     if(myIsAppAdmin){try{myPendingCount=(await rpc('list_unapproved_users')||[]).filter(u=>u.status==='pending').length;}catch(e){myPendingCount=0;}}
     else myPendingCount=0;
+    // A1015 : les demandes de bibliothèque en attente, pour la carte de l'accueil de l'administrateur (échec : on garde la dernière liste).
+    if(myIsAppAdmin){try{myAdmReqs=attReqsNorm(await rpc('list_library_requests'));}catch(e){}}else myAdmReqs=[];
     if(ok)saveProfileCache();
     if(ok)this._libRoles();   // A796
-    // A685 : une invitation NOUVELLE se dit une fois (retenue pendant un soin, comme tout message : `toast`).
-    if(inv&&myInvites.length>nInv0)toast(myInvites.length>1?nb(myInvites.length,'invitation')+' à rejoindre une bibliothèque — à voir dans Moi.':'Vous êtes invité à rejoindre « '+(myInvites[0].name||'une bibliothèque')+' » — à voir dans Moi.',8000);
-    if(JSON.stringify([myLibraries,myIsAppAdmin,myPendingCount,myCanCreateLib,myLibReqs,myInvites])!==prev&&state.view==='library')render();}   // render() aiguille selon la section (fiches/protocoles)
+    /* A1015 (amende A685) : plus de message de 8 s « à voir dans Moi » — l'invitation est une CARTE en tête d'accueil
+       (`attenteHtml`), qui reste tant qu'on n'a pas répondu ; le re-rendu ci-dessous la pose. */
+    if(JSON.stringify([myLibraries,myIsAppAdmin,myPendingCount,myCanCreateLib,myLibReqs,myInvites,myAdmReqs])!==prev&&state.view==='library')render();}   // render() aiguille selon la section (fiches/protocoles)
 };
 /* ===== PARTAGE DE SESSION — transport =====
    Miroir ADDITIF d'une session de crise vers un second appareil. Rien de ce qui suit n'est jamais
@@ -45645,12 +45753,26 @@ const ROLE_FR={viewer:'Lecteur',editor:'Éditeur',admin:'Admin'};
 function roleOptions(role){return ['viewer','editor','admin'].map(r=>`<option value="${r}" ${role===r?'selected':''}>${ROLE_FR[r]}</option>`).join('');}
 let _libNameOrig='';
 async function openMembers(libId){if(linkDeny('Gérer les membres d’une bibliothèque'))return;   // A643 : interdit sur un poste partagé
-  _memLib=libId;document.getElementById('membersModalTitle').textContent='Modifier la bibliothèque';membersModal.classList.add('on');await renderMembers();}
-// Fermeture SANS perte silencieuse (règle §8.3) : nom modifié non enregistré -> confirmation.
-function closeMembers(force){
-  const inp=document.getElementById('libNameField');
-  if(force!==true&&inp&&(inp.value||'').trim()!==_libNameOrig){
-    confirmDlg('Abandonner les modifications ?',{yes:'Abandonner',danger:true}).then(ok=>{if(ok)closeMembers(true);});return;}
+  _memLib=libId;membersModal.classList.add('on');await renderMembers();}
+/* A1018 (planche 20) — UN SEUL RÉGIME : tout s'applique sur place, le nom compris. Il s'enregistre en quittant le champ
+   (ou Entrée) ; « Annuler · Enregistrer » sont partis, et la garde « Abandonner les modifications ? » avec eux — fermer
+   la fenêtre enregistre un nom en cours de saisie (jamais de perte silencieuse). Un nom vide ne s'enregistre pas : le
+   champ reprend le nom en vigueur et le dit. */
+let _libNameBusy=false;
+async function libNameSave(){const inp=document.getElementById('libNameField'),lib=_memLib;if(!inp||inp.disabled||!lib||_libNameBusy)return;
+  const nn=(inp.value||'').trim(),msg=(t,c)=>{const e=document.getElementById('libMsg');if(e&&_memLib===lib){e.textContent=t;e.className='auth-msg '+(c||'');}};
+  if(nn===_libNameOrig)return;
+  if(!nn){inp.value=_libNameOrig;msg('Le nom ne peut pas être vide : « '+_libNameOrig+' » est gardé.','err');return;}
+  _libNameBusy=true;msg('Enregistrement…','');
+  try{await rest('PATCH','/rest/v1/libraries?id=eq.'+encodeURIComponent(lib),{name:nn},{'Prefer':'return=minimal'});}
+  catch(e){_libNameBusy=false;msg('Renommage impossible : '+e.message,'err');return;}
+  _libNameBusy=false;if(_memLib===lib)_libNameOrig=nn;
+  {const L=myLibraries.find(x=>x.id===lib);if(L){L.name=nn;saveProfileCache();}if(_admLibs[lib])_admLibs[lib].name=nn;}
+  msg('✓ Nom enregistré.','ok');
+  try{await Sync.loadProfile();}catch(e){}
+  if(state.view==='library')renderLibrary();}
+function closeMembers(){
+  libNameSave();   // un nom en cours de saisie s'enregistre (lu avant que `_memLib` ne tombe)
   membersModal.classList.remove('on');_memLib=null;
   if(admRoot())admRefresh(true);}   // A484 → A494 : Administration relit membres, administrateurs, adhésions
 async function renderMembers(){const body=document.getElementById('membersBody');if(!body||!_memLib)return;
@@ -45659,38 +45781,42 @@ async function renderMembers(){const body=document.getElementById('membersBody')
   const me=Auth.user()&&Auth.user().id;const isAdmin=(roleOf(_memLib)==='admin')||myIsAppAdmin;const n=list.length;
   // A899 : l'état de « L'IA peut lire cette bibliothèque », relu du serveur (un serveur d'avant n'a pas la colonne : le bloc ne s'affiche pas)
   let iaCol=false,aiOk=true;try{const r=await rest('GET','/rest/v1/libraries?select=ai_ok&id=eq.'+encodeURIComponent(_memLib));if(Array.isArray(r)&&r[0]&&typeof r[0].ai_ok==='boolean'){iaCol=true;aiOk=r[0].ai_ok;}}catch(e){}
-  const seulMembre=!list.some(m=>m&&!m.pending&&m.user_id!==me);   // A718 : personne d'autre n'a accepté d'en être
+  /* A1019 (planche 20) : LES MEMBRES D'ABORD, LES INVITÉS À PART, chacun avec son compte. « Membres · n » ne compte que
+     ceux qui ont accepté ; « Invités · n · en attente de leur réponse » les autres. La phrase « seul membre » lit LE
+     MÊME chiffre que le titre (elle disait « seul » sous « Membres · 3 »). */
+  const mem=list.filter(m=>m&&!m.pending),inv=list.filter(m=>m&&m.pending),nMem=mem.length;
+  const seulMembre=nMem<=1;   // A718 : personne d'autre n'a accepté d'en être
   const canRename=(roleOf(_memLib)==='admin'||myIsAppAdmin);
-  // Dialogue au gabarit SPEC gestion §3 : NOM (champ pré-rempli) -> Annuler / Enregistrer
-  // (IMMÉDIATEMENT sous le champ : ils ne portent QUE sur le nom — placés sous les membres,
-  // ils laissaient croire qu'un ajout/retrait de membre devait être « enregistré ») ->
-  // PARTAGE (note serveur) -> MEMBRES (liste + rangée d'ajout, appliqués immédiatement) ->
-  // ZONE SENSIBLE (suppression, sous séparateur, jamais côte à côte avec le CTA principal).
   let nFi=fiches.filter(f=>f.library===_memLib&&!f.deletedAt).length,nPr=protocols.filter(x=>x.library===_memLib&&!x.deletedAt).length;
   // A484 : hors adhésion, rien n'est synchronisé ici — le compte vient du serveur (Administration).
   const horsAdh=!roleOf(_memLib)&&myIsAppAdmin,inf=_admLibs[_memLib];if(horsAdh&&inf){nFi=+inf.aids||0;nPr=+inf.protocols||0;}
   const emailIni=e=>String(e||'?').trim().slice(0,2).toUpperCase()||'?';
   _libNameOrig=(libName(_memLib)||'').trim();
-  // Arbre exact SPEC-dialogue-bibliotheque §2 — SANS segment Privée/Partagée (décision
-  // utilisateur : « Perso » EST l'espace privé ; toute bibliothèque de ce dialogue est partagée).
+  const memRow=m=>`<div class="mem-row"><div class="mem-avatar">${esc(emailIni(m.email))}</div><div class="mem-info"><span class="mem-email">${esc(m.email)}${m.user_id===me?' <span class="mem-you">(vous)</span>':''}</span></div><div class="mem-act">${m.user_id===me||!isAdmin?`<span class="ro-badge">${ROLE_FR[m.role]||esc(m.role)}</span>`:`<select data-role="${esc(m.user_id)}" aria-label="Rôle de ${esc(m.email)}">${roleOptions(m.role)}</select><button class="mini del" data-remove="${esc(m.user_id)}" title="${m.pending?'Retirer l’invitation':'Retirer de la bibliothèque'}" aria-label="${m.pending?'Retirer l’invitation de':'Retirer'} ${esc(m.email)}">×</button>`}</div></div>`;
+  /* A1021 (planche 20) : la phrase sous l'interrupteur décrit la position où il EST — allumé, elle commençait par
+     « Éteint : … ». */
+  const iaDit=aiOk?(isAdmin?'Allumé : ses éléments peuvent partir vers l’IA de chaque membre, selon ses propres réglages.':'L’IA de chaque membre peut lire ses éléments, selon ses propres réglages.')
+    :(isAdmin?'Éteint : aucun':'Aucun')+' élément de cette bibliothèque n’est envoyé à une IA, quel que soit le réglage de ses membres.'+(isAdmin?'':' Réglé par son administrateur.');
+  // Ordre (planche 20) : NOM (enregistré sur place) -> MEMBRES -> INVITÉS et rangée d'invitation -> IA -> quitter / zone sensible.
   body.innerHTML=`
     ${horsAdh?`<div class="notice">${uiIcon('lock',15)}<div><b>Vous n’en êtes pas membre.</b> Vous la gérez comme administrateur de l’instance : membres, rôles, nom et suppression. Son contenu ne s’affiche pas chez vous ; pour le consulter, ajoutez-vous comme membre.</div></div>`:''}
     <div class="field-label">Nom</div>
-    <input class="auth-field" id="libNameField" maxlength="60" value="${esc(libName(_memLib)||'')}" placeholder="Ex. Équipe déchocage"${canRename?'':' disabled'}>
-    <p class="auth-msg" id="libMsg"></p>
-    ${canRename?`<div class="dlg-actions"><button class="btn" id="libCancel">Annuler</button><button class="btn primary" id="libSave">Enregistrer</button></div>`:''}
-    <div class="share-note" style="margin-top:10px">Bibliothèque partagée : les droits d'accès sont appliqués <strong>côté serveur</strong> ; elle reste consultable hors ligne une fois synchronisée.</div>
-    ${iaCol?`<div class="field-label">IA</div>${isAdmin?`<div class="lib-ia"><span id="libIaL">L’IA peut lire cette bibliothèque</span>${swHtml(aiOk,'id="libIaSw" aria-labelledby="libIaL"')}</div>`:''}
-    <p class="roles-caption" id="libIaDit">${aiOk?(isAdmin?'Éteint : aucun élément de cette bibliothèque n’est envoyé à une IA, quel que soit le réglage de ses membres.':'L’IA de chaque membre peut lire ses éléments, selon ses propres réglages.'):'Aucun élément de cette bibliothèque n’est envoyé à une IA, quel que soit le réglage de ses membres.'+(isAdmin?'':' Réglé par son administrateur.')}</p>`:''}
-    <div class="field-label">Membres <span class="fl-n">· ${n}</span></div>
-    <div class="mem-list">${n?list.map(m=>`<div class="mem-row"><div class="mem-avatar">${esc(emailIni(m.email))}</div><div class="mem-info"><span class="mem-email">${esc(m.email)}${m.user_id===me?' <span class="mem-you">(vous)</span>':''}${m.pending?' <span class="mem-you">· invitation en attente</span>':''}</span></div><div class="mem-act">${m.user_id===me?`<span class="ro-badge">${ROLE_FR[m.role]||esc(m.role)}</span>`:`<select data-role="${esc(m.user_id)}" aria-label="Rôle de ${esc(m.email)}">${roleOptions(m.role)}</select><button class="mini del" data-remove="${esc(m.user_id)}" title="Retirer de la bibliothèque" aria-label="Retirer ${esc(m.email)}">×</button>`}</div></div>`).join(''):emptyLine('Aucun membre pour le moment.')}</div>
-    ${isAdmin?`<div class="invite-row"><input id="memEmail" type="email" inputmode="email" autocomplete="off" placeholder="email@exemple.fr"><select id="memNewRole" aria-label="Rôle du nouveau membre">${roleOptions('editor')}</select><button class="btn-add" id="memInvite" title="Inviter (la personne doit s'être connectée une fois à l'app)" aria-label="Inviter ce membre">＋</button></div>
-    <p class="roles-caption">Rôles : Lecteur (consulte) · Éditeur (rédige) · Admin (gère les membres). La personne doit s'être <b>connectée une fois</b> à l'app ; elle rejoint la bibliothèque en <b>acceptant l'invitation</b>, dans Moi. Rôles et retraits s'appliquent <b>immédiatement</b>.</p>`:''}
+    <input class="auth-field" id="libNameField" aria-label="Nom de la bibliothèque" maxlength="60" value="${esc(libName(_memLib)||'')}" placeholder="Ex. Équipe déchocage" enterkeyhint="done" autocomplete="off"${canRename?'':' disabled'}>
+    <p class="auth-msg" id="libMsg">${canRename?'Enregistré en quittant le champ.':''}</p>
+    <div class="field-label">Membres <span class="fl-n">· ${nMem}</span></div>
+    <div class="mem-list">${nMem?mem.map(memRow).join(''):emptyLine('Aucun membre pour le moment.')}</div>
+    ${inv.length?`<div class="field-label">Invités <span class="fl-n">· ${inv.length} · en attente de leur réponse</span></div>
+    <div class="mem-list">${inv.map(memRow).join('')}</div>`:(isAdmin?'<div class="field-label">Inviter</div>':'')}
+    ${isAdmin?`<div class="invite-row"><input id="memEmail" type="email" inputmode="email" autocomplete="off" placeholder="adresse e-mail…" aria-label="Adresse e-mail de la personne à inviter"><select id="memNewRole" aria-label="Rôle proposé">${roleOptions('editor')}</select><button type="button" class="btn primary" id="memInvite" title="La personne doit s'être connectée une fois à l'app">Inviter</button></div>
+    <p class="roles-caption">Rôles : Lecteur (consulte) · Éditeur (rédige) · Admin (gère les membres). La personne doit s'être <b>connectée une fois</b> à l'app ; elle rejoint la bibliothèque en <b>acceptant l'invitation</b>, sur son accueil.</p>`:''}
     <p class="auth-msg" id="memMsg"></p>
+    ${iaCol?`<div class="field-label">IA</div>${isAdmin?`<div class="lib-ia"><span id="libIaL">L’IA peut lire cette bibliothèque</span>${swHtml(aiOk,'id="libIaSw" aria-labelledby="libIaL"')}</div>`:''}
+    <p class="roles-caption" id="libIaDit">${iaDit}</p>`:''}
+    <div class="share-note">Bibliothèque partagée : les droits d'accès sont appliqués <strong>côté serveur</strong> ; elle reste consultable hors ligne une fois synchronisée.</div>
     ${roleOf(_memLib)?(seulMembre
       /* A718 : le SEUL membre ne quitte pas — la bibliothèque resterait sans personne, ses aides visibles du seul
          administrateur de l'instance. On dit ce qui reste possible, sur place. */
-      ?`<p class="roles-caption">Vous êtes le seul membre de cette bibliothèque : la quitter la laisserait sans personne. ${isAdmin?'Supprimez-la plutôt (ci-dessous)':'Pour vous en séparer, demandez sa suppression à l’administrateur de l’application'}, ou invitez d’abord quelqu’un.</p>`
+      ?`<p class="roles-caption">Vous êtes le seul membre de cette bibliothèque${inv.length?' ('+nb(inv.length,'invité')+' n’'+(inv.length>1?'ont':'a')+' pas encore répondu)':''} : la quitter la laisserait sans personne. ${isAdmin?'Supprimez-la plutôt (ci-dessous)':'Pour vous en séparer, demandez sa suppression à l’administrateur de l’application'}${inv.length?'':', ou invitez d’abord quelqu’un'}.</p>`
       :`<div class="dlg-actions"><button type="button" class="btn" id="libLeave">Quitter cette bibliothèque…</button></div>`):''}
     ${isAdmin&&!horsAdh&&n<=1&&(nFi+nPr)?`<div class="notice">${uiIcon('bookmark',15)}<div><b>Partagée avec personne.</b> Si elle ne sert qu'à ranger vos aides, une collection suffit : ses éléments passent dans Perso et restent rangés ensemble.<div style="margin-top:9px"><button class="btn sm" id="libToColl">Convertir en collection…</button></div></div></div>`:''}
     ${isAdmin?`<div class="mem-danger"><p class="mem-section-h danger-h">Zone sensible</p>${''/* A720 : l'administrateur de la bibliothèque la supprime aussi (il pouvait déjà en retirer tous les membres) */}
@@ -45704,14 +45830,12 @@ async function renderMembers(){const body=document.getElementById('membersBody')
     catch(e){const m=document.getElementById('memMsg');if(m){m.textContent='⚠ Le réglage n’a pas été enregistré. Vérifiez la connexion.';m.className='auth-msg err';}return;}
     const L=myLibraries.find(x=>x.id===lib);if(L){if(nv)delete L.noia;else L.noia=true;saveProfileCache();}
     if(_memLib===lib)renderMembers();veilleRepaint();apprRepaint();vjobSync();toast(nv?'✓ L’IA peut de nouveau lire cette bibliothèque.':'✓ Bibliothèque fermée à l’IA, pour tous ses membres.');});}
-  // CTA verrouillé (jamais muet) tant que le nom est vide ; garde d'abandon armée par _libNameOrig.
-  {const inp=document.getElementById('libNameField'),sv=document.getElementById('libSave');
-   const syncLock=()=>{if(!sv||!inp)return;const empty=!(inp.value||'').trim();sv.classList.toggle('is-locked',empty);sv.title=empty?'Donnez d\u2019abord un nom à la bibliothèque':'';};
-   if(inp)inp.addEventListener('input',syncLock);syncLock();}
+  // A1018 : le nom s'enregistre en quittant le champ (`change`) ou sur Entrée — `libNameSave`.
+  {const inp=document.getElementById('libNameField');
+   if(inp){inp.addEventListener('change',libNameSave);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur();}});}}
   // Deux zones de message : #libMsg (nom, sous le champ) / #memMsg (membres, sous la rangée
   // d'ajout) — chaque retour s'affiche au contact de ce qu'il concerne.
   const setMsg=(t,c)=>{const e=document.getElementById('memMsg');if(e){e.textContent=t;e.className='auth-msg '+(c||'');}};
-  const setNameMsg=(t,c)=>{const e=document.getElementById('libMsg');if(e){e.textContent=t;e.className='auth-msg '+(c||'');}};
   /* A663 : le serveur refuse de retirer ou rétrograder le DERNIER administrateur (`last_admin`) — dit en
      clair, et un membre peut désormais QUITTER de lui-même (`leave_library`). */
   const memErr=e=>/last_admin/.test(String(e&&e.message||e))?'il faut au moins un administrateur dans la bibliothèque — nommez-en un autre d’abord.'
@@ -45728,7 +45852,7 @@ async function renderMembers(){const body=document.getElementById('membersBody')
     try{const r=await rpc('invite_member',{p_library:_memLib,p_email:email,p_role:role});
       // A685 : une seule réponse du serveur pour « pas de compte » et « compte non validé » (`not_approved` : serveur antérieur).
       if(r==='not_found'||r==='not_approved')setMsg('Aucun compte validé à cette adresse. La personne doit s\'être connectée une fois à l\'application, et son compte avoir été validé.','err');
-      else{await renderMembers();await Sync.loadProfile();if(email.toLowerCase()!==String((Auth.user()||{}).email||'').toLowerCase())setMsg('Invitation envoyée : elle rejoindra la bibliothèque en l\'acceptant, dans Moi.','ok');}}
+      else{await renderMembers();await Sync.loadProfile();if(email.toLowerCase()!==String((Auth.user()||{}).email||'').toLowerCase())setMsg('Invitation envoyée : elle rejoindra la bibliothèque en l\'acceptant, sur son accueil.','ok');}}
     catch(e){setMsg('Échec : '+memErr(e),'err');}};}
   body.querySelectorAll('[data-role]').forEach(sel=>sel.onchange=async()=>{
     try{await rest('PATCH','/rest/v1/memberships?library_id=eq.'+encodeURIComponent(_memLib)+'&user_id=eq.'+encodeURIComponent(sel.dataset.role),{role:sel.value},{'Prefer':'return=minimal'});await Sync.loadProfile();}
@@ -45736,17 +45860,6 @@ async function renderMembers(){const body=document.getElementById('membersBody')
   body.querySelectorAll('[data-remove]').forEach(b=>b.onclick=async()=>{if(!await confirmDlg('Retirer ce membre de la bibliothèque ?',{yes:'Retirer',danger:true}))return;
     try{await rest('DELETE','/rest/v1/memberships?library_id=eq.'+encodeURIComponent(_memLib)+'&user_id=eq.'+encodeURIComponent(b.dataset.remove),null,{'Prefer':'return=minimal'});await renderMembers();}
     catch(e){toast('⚠ Retrait impossible : '+memErr(e));}});
-  // SPEC §3 : Annuler ferme sans toucher ; Enregistrer applique le renommage (si changé) puis
-  // ferme. Suppression (app-admin, cf. RLS lib_delete) : bouton contour rouge de la ZONE SENSIBLE.
-  {const cn=body.querySelector('#libCancel');if(cn)cn.onclick=closeMembers;}
-  {const sv=body.querySelector('#libSave');if(sv)sv.onclick=async()=>{
-    if(sv.classList.contains('is-locked')){setNameMsg('Le nom ne peut pas être vide.','err');return;}
-    const inp=body.querySelector('#libNameField');const nn=(inp&&inp.value||'').trim();
-    if(nn===libName(_memLib)){closeMembers(true);return;}
-    sv.disabled=true;
-    try{await rest('PATCH','/rest/v1/libraries?id=eq.'+encodeURIComponent(_memLib),{name:nn},{'Prefer':'return=minimal'});
-      await Sync.loadProfile();closeMembers(true);if(state.view==='library')renderLibrary();}
-    catch(e){sv.disabled=false;setNameMsg('Renommage impossible : '+e.message,'err');}};}
   {const cv=body.querySelector('#libToColl');if(cv)cv.onclick=()=>libToColl(_memLib);}
   const dl=body.querySelector('#libDelete');if(dl)dl.onclick=async()=>{
     if(!await confirmDlg('Supprimer DÉFINITIVEMENT la bibliothèque « '+libName(_memLib)+' » et TOUT son contenu partagé ? Action irréversible.',{title:'Supprimer la bibliothèque',yes:'Supprimer définitivement',danger:true}))return;
@@ -46147,7 +46260,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     txNorm,ficheHaystack,protocolHaystack,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,

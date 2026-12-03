@@ -2611,6 +2611,14 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    const rp=A.quotaRepere('aids',{aids:1312,protocols:0,sessions:0,docs:0});
    ok('A688 : le repère d’un champ dit l’usage réel, le défaut et la plage',/Le plus rempli aujourd’hui : 1\u202f312\./.test(rp)&&/Par défaut : 2\u202f000\./.test(rp)&&/De 10 à 1\u202f000\u202f000\./.test(rp));
    ok('A688 : sans usage connu, le repère ne l’invente pas',!/plus rempli/.test(A.quotaRepere('docs',null))&&/Par défaut : 1\u202f000\./.test(A.quotaRepere('docs',null)));}
+  // ── Lot v6.5 (G), A1015-A1024 — ce qui attend sur l'accueil, les mots du catalogue, le type de tâche ──
+  {ok('A1023 : `attAvant` rend ce qui précède l’arobase, et l’entrée telle quelle sans arobase',A.attAvant('audit-admin@example.com')==='audit-admin'&&A.attAvant('sansarobase')==='sansarobase'&&A.attAvant('')===''&&A.attAvant(null)==='');
+   const R=A.attReqsNorm([{id:'11111111-2222-3333-4444-555555555555',name:'SMUR <b>',email:'e@x.fr',invitees:['a','b'],role:'viewer'},{id:'pas-un-uuid',name:'x'},null,{id:'11111111-2222-3333-4444-555555555556',name:'n',role:'root'}]);
+   ok('A1015 : `attReqsNorm` ne garde que des demandes à identifiant d’uuid, borne le rôle à la liste fermée et compte les invités',R.length===2&&R[0].n===2&&R[0].role==='viewer'&&R[1].role==='editor'&&R[1].n===0&&R[0].email==='e@x.fr');
+   ok('A1015 : `attReqsNorm` rend une liste vide pour toute autre réponse',A.attReqsNorm(null).length===0&&A.attReqsNorm({a:1}).length===0&&A.attReqsNorm('x').length===0);
+   ok('A1022 : `ctgRelTxt` compte avec les mots des rangées (brouillon · à relire · à revérifier), rien quand tout est en ordre',
+     A.ctgRelTxt([{status:'draft'},{status:'review'},{status:'review'},{status:'',validatedAt:'2000-01-01'}])==='1 brouillon · 2 à relire · 1 à revérifier'&&A.ctgRelTxt([{status:'',validatedAt:new Date().toISOString().slice(0,10)}])===''&&A.ctgRelTxt([])==='');
+   ok('A1024 : le type de tâche `completer` s’affiche « À enrichir » ; la clé stockée ne change pas',A.SUIVI_TYPES.completer==='À enrichir'&&Object.keys(A.SUIVI_TYPES).join()==='revoir,fusion,confronter,completer,autre');}
   // ── A695 — migrate : champs inconnus bornés (jamais une liste blanche), décision assainie, pool dédoublonné ──
   {const f=A.migrate({id:'fu1',title:'t',champFutur:'gardé',enorme:'x'.repeat(5000),'clé hors forme':1,
      blocks:[{id:'b1',kind:'do',items:['un'],futurBloc:{a:1},lourd:'y'.repeat(3000)},

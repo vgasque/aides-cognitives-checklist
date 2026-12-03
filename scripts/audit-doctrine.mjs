@@ -8015,11 +8015,15 @@ for (const cas of ['admin','demandeur','ancien']) {
     out.libs=[...R().querySelectorAll('[data-admlib]')].map(b=>b.textContent);
     /* Règles : la création à trois choix et l'interrupteur de validation, tous deux CONFIRMÉS avant tout envoi. */
     admGo('regles');await __acCalme(200);
+    /* A1016 : Règles est une liste de six rangées, chacune ouvre SA page. */
+    out.rgListe=[...R().querySelectorAll('[data-admrg]')].filter(b=>b.dataset.admrg).map(b=>b.dataset.admrg).join(',');out.rgEtats=[...R().querySelectorAll('[data-admrg] .mm-sub')].map(x=>x.textContent).join(' | ');
+    admRg('bib');await __acCalme(150);
     out.regle=R().querySelectorAll('[data-libmode]').length;
     out.regleNote=(R().querySelector('.adm-note')||{}).textContent||'';
     const ap=R().querySelector('[data-libmode="approved"]');
     if(ap){ap.click();await __acCalme(150);const ask=R().querySelector('.adm-ask');out.ask=!!ask&&/Tout compte approuvé/.test(ask.textContent);
       R().querySelector('[data-admno]').click();await __acCalme(100);}
+    admRg('nc');await __acCalme(150);
     const sw=R().querySelector('[data-admap]');
     if(sw){out.valid=sw.getAttribute('aria-checked');sw.click();await __acCalme(150);const ask=R().querySelector('.adm-ask');
       out.validAsk=ask?ask.textContent:'';out.validAvant=(window.__compte('set_approval_required'))>0;
@@ -8051,6 +8055,7 @@ for (const cas of ['admin','demandeur','ancien']) {
     t('… dès 780, une vue de la colonne ouverte depuis Moi — la colonne garde « Moi » courant, deux niveaux de retour', r.vue&&r.vue.tab==='admin'&&r.vue.admView&&r.vue.moi==='page'&&r.vue.niveaux===2, JSON.stringify(r.vue));
     t('À traiter : la demande de compte et la demande de bibliothèque, réglées sur place', r.todo&&r.todo.comptes===2&&r.todo.biblio===2&&!r.todo.calme, JSON.stringify(r.todo));
     t('administrateur : la règle à trois choix', r.peut&&r.regle===3, JSON.stringify(r));
+    t('A1016 : Règles est une liste de six rangées qui disent l’état en vigueur ; chacune ouvre sa page', r.rgListe==='nc,bib,temp,ia,veille,quotas'&&/^validés un par un · 1 en attente \| personnes autorisées · 1 \| /.test(r.rgEtats), JSON.stringify([r.rgListe,r.rgEtats]));
     t('A481 : changer la règle ouvre un bandeau de confirmation, et rien ne part avant « Confirmer »', r.ask===true&&!appels.includes('set_library_creation'), JSON.stringify([r.ask,appels.filter(x=>/set_/.test(x))]));
     t('A494 : « Valider chaque nouveau compte » — la confirmation dit que les comptes en attente auront accès, rien ne part avant', r.valid==='true'&&/compte en attente aura accès aussitôt/.test(r.validAsk)&&!r.validAvant&&r.validApres, JSON.stringify([r.valid,r.validAsk,r.validAvant,r.validApres]));
     t('A483 : tous les comptes et toutes les bibliothèques de l’instance, avec leur créateur (posés dans la page sous 8)', r.comptes===2&&r.libs.length===1&&/créée par a@x\.fr/.test(r.libs[0]), JSON.stringify([r.comptes,r.libs]));
@@ -8066,6 +8071,122 @@ for (const cas of ['admin','demandeur','ancien']) {
   }
   await page.close();
 }
+});
+
+/* ══ LOT v6.5 (G) — A1015-A1024 : CE QUI M'ATTEND SUR L'ACCUEIL, « GÉRER LA BIBLIOTHÈQUE », RÈGLES EN SIX RANGÉES ══
+   Un compte simulé (routes bouchonnées) : une invitation et, pour l'administrateur, une demande de bibliothèque. La
+   carte se pose en tête d'accueil, reste tant qu'on n'a pas répondu, jamais pendant une session ; les gestes partent
+   par les fonctions du serveur d'A685 et d'A479. */
+await sec('MOI · A1015-A1024 carte d’invitation sur l’accueil, « Gérer la bibliothèque », Règles en six rangées', async () => {
+const REQ='11111111-2222-3333-4444-555555555555';
+const srv={inv:[{library_id:'lib-9',name:'Déchocage',role:'editor',invited_by:'chef@hopital.fr'}],
+  req:[{id:REQ,name:'SMUR pédiatrique',email:'e@x.fr',invitees:['a@x.fr'],role:'editor',created_at:'2026-11-01T10:00:00Z'}],appels:[],ecrits:[],nom:'Bloc CHU'};
+const RPC={is_app_admin:true,can_create_library:true,get_approval_required:false,list_unapproved_users:[],my_library_requests:[],
+  list_members:[{user_id:'u1',email:'moi@x.fr',role:'admin'},{user_id:'00000000-0000-0000-0000-00000000000a',email:'a@x.fr',role:'editor',pending:true},{user_id:'00000000-0000-0000-0000-00000000000b',email:'b@x.fr',role:'viewer',pending:true}]};
+const page = await br.newPage({viewport:{width:390,height:844}});
+page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const q=route.request(),m=q.url().match(/rpc\/([a-z_]+)/);let b=[];
+  if(m){let corps=null;try{corps=q.postDataJSON();}catch(e){}srv.appels.push([m[1],corps]);
+    if(m[1]==='my_invitations')b=srv.inv;else if(m[1]==='list_library_requests')b=srv.req;
+    else if(m[1]==='answer_invitation'){srv.inv=[];b='ok';}else if(m[1]==='decide_library_request'){srv.req=[];b={status:'rejected'};}
+    else b=RPC[m[1]];}
+  else if(/PATCH|DELETE/.test(q.method())){srv.ecrits.push(q.method()+' '+decodeURIComponent(q.url().split('/rest/v1/')[1]||'')+' '+(q.postData()||''));try{const j=q.postDataJSON();if(j&&j.name)srv.nom=j.name;}catch(e){}}
+  else if(/\/memberships\?/.test(q.url()))b=[{role:'admin',library_id:'lib-1',libraries:{id:'lib-1',name:srv.nom}}];   // mon adhésion : le profil relu ne la perd pas
+  route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(b===undefined?null:b)});});
+await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+await page.goto(`http://localhost:${port}/index.html`);
+await amorce(page);
+const a = await page.evaluate(async () => {const o={};
+  myAccountStatus='approved';await Sync.loadProfile();await __acCalme(400);
+  const C=()=>[...document.querySelectorAll('main .att-card')];
+  o.cartes=C().map(c=>c.textContent.replace(/\s+/g,' ').trim());o.toasts=document.querySelectorAll('.toast').length;
+  o.btn=C().length?[...C()[0].querySelectorAll('button')].map(b=>{const r=b.getBoundingClientRect();return [b.textContent,Math.round(r.width),Math.round(r.height)];}):[];
+  const sec=document.querySelector('main .att-sec'),prem=document.querySelector('main .dir-book,main .qa-sec,main .lan-vide');
+  o.enTete=!!sec&&!!prem&&!!(sec.compareDocumentPosition(prem)&Node.DOCUMENT_POSITION_FOLLOWING);
+  o.vide=attenteVideHtml().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  /* Jamais pendant une session (règle 11), ni en sélection. */
+  liveSessions['zz']={};o.session=attenteHtml();delete liveSessions['zz'];
+  state.selOn=true;o.selection=attenteHtml();state.selOn=false;
+  o.moi=inviteRowsHtml().length>0;   // les rangées de Moi › Bibliothèques restent
+  return o;});
+t('A1015 · une invitation et une demande de bibliothèque sont des CARTES en tête d’accueil (nom, « invitation de ‹qui› · ‹rôle› », deux boutons), sans message de 8 s',
+  a.cartes.length===2&&/^Déchocage ?invitation de chef · Éditeur ?Refuser ?Rejoindre$/.test(a.cartes[0])&&/^« SMUR pédiatrique » ?demande de bibliothèque · par e · 1 invité · Éditeur ?Refuser ?Créer$/.test(a.cartes[1])&&a.toasts===0&&a.enTete,JSON.stringify(a));
+t('A1015 · les deux boutons de la carte ont la même largeur et 44 px de haut',a.btn.length===2&&a.btn[0][1]===a.btn[1][1]&&a.btn[0][2]>=44&&a.btn[1][2]>=44,JSON.stringify(a.btn));
+t('A1015 · jamais pendant une session ni en sélection ; l’écran vide se réduit à une phrase ; les rangées de Moi restent',
+  a.session===''&&a.selection===''&&a.vide==='Rien d’autre ici pour l’instant. Rejoignez la bibliothèque, ou créez votre première aide.'&&a.moi,JSON.stringify([a.session,a.selection,a.vide,a.moi]));
+await page.click('main [data-attinv$=":1"]');
+await page.waitForFunction(()=>!document.querySelector('main [data-attinv]'),null,{timeout:8000}).catch(()=>{});await calme(page,300);
+const b1=await page.evaluate(()=>({cartes:document.querySelectorAll('main .att-card').length,inv:myInvites.length}));
+await page.click('main [data-attreq$=":0"]');await calme(page,300);
+const b2=await page.evaluate(()=>({confirme:document.getElementById('confirmModal').classList.contains('on'),q:document.getElementById('confirmModal').textContent.replace(/\s+/g,' ')}));
+const avant=srv.appels.filter(x=>x[0]==='decide_library_request').length;
+await page.click('#confirmModal .btn.primary, #confirmModal [data-yes], #confirmYes').catch(()=>{});
+await page.waitForFunction(()=>!document.querySelector('main .att-card'),null,{timeout:8000}).catch(()=>{});await calme(page,300);
+const b3=await page.evaluate(()=>document.querySelectorAll('main .att-card').length);
+const rep=srv.appels.find(x=>x[0]==='answer_invitation'),dec=srv.appels.find(x=>x[0]==='decide_library_request');
+t('A1015 · « Rejoindre » répond en un toucher (`answer_invitation`, accepté) et la carte part ; « Refuser » une demande se confirme, puis part au serveur (`decide_library_request`, refusé)',
+  !!rep&&rep[1].p_library==='lib-9'&&rep[1].p_accept===true&&b1.cartes===1&&b1.inv===0&&b2.confirme&&/Refuser la demande « SMUR pédiatrique »/.test(b2.q)&&avant===0&&!!dec&&dec[1].p_id===REQ&&dec[1].p_ok===false&&b3===0,JSON.stringify({rep,dec,b1,b2:b2.q.slice(0,80),avant,b3}));
+/* « Gérer la bibliothèque » : un nom, un régime, les invités à part. */
+const m = await page.evaluate(async () => {const o={};
+  await openMembers('lib-1');
+  for(let i=0;i<100&&!document.getElementById('libNameField');i++)await __acCalme(60);
+  const B=document.getElementById('membersBody');
+  o.titre=document.getElementById('membersModalTitle').textContent;o.boutons=!!B.querySelector('#libSave,#libCancel');
+  o.groupes=[...B.querySelectorAll('.field-label')].map(x=>x.textContent.replace(/\s+/g,' ').trim());
+  o.listes=[...B.querySelectorAll('.mem-list')].map(l=>l.querySelectorAll('.mem-row').length);
+  o.seul=/Vous êtes le seul membre de cette bibliothèque \(2 invités n’ont pas encore répondu\)/.test(B.textContent);
+  o.inviter=(B.querySelector('#memInvite')||{}).textContent;o.dit=B.querySelector('#libMsg').textContent;
+  const f=document.getElementById('libNameField');f.value='';f.dispatchEvent(new Event('change',{bubbles:true}));await __acCalme(200);
+  o.videGarde=[f.value,B.querySelector('#libMsg').className];
+  f.value='Bloc opératoire';f.dispatchEvent(new Event('change',{bubbles:true}));await __acCalme(500);
+  o.nom=libName('lib-1');o.msg=B.querySelector('#libMsg').textContent;o.ouverte=membersModal.classList.contains('on');
+  closeMembers();await __acCalme(200);o.fermee=!membersModal.classList.contains('on')&&!document.getElementById('confirmModal').classList.contains('on');
+  /* Moi › Bibliothèques, lecteur : la rangée informe, « Quitter « nom »… » est sa rangée. */
+  myIsAppAdmin=false;myLibraries=[{id:'lib-2',name:'Réa',role:'viewer'}];
+  const d=document.createElement('div');d.innerHTML=acctLibsHtml();const q=d.querySelector('[data-libleave]');
+  o.quitter=q?[q.tagName,q.textContent.trim(),q.classList.contains('danger'),!!q.querySelector('.mm-chev')]:null;
+  o.inerte=[...d.querySelectorAll('.mm-row.inert')].some(r=>/Réa/.test(r.textContent)&&!r.querySelector('.mm-chev'));
+  myIsAppAdmin=true;
+  /* Le catalogue compte avec les mots de ses rangées ; le type de tâche ; l'en-tête. */
+  o.rel=ctgRelTxt([{status:'draft'},{status:'draft'},{status:'review'},{status:'',validatedAt:'2000-01-01',reviewEvery:24},{status:'',validatedAt:new Date().toISOString().slice(0,10)}]);
+  o.type=[SUIVI_TYPES.completer,Object.keys(SUIVI_TYPES).join(',')];
+  return o;});
+t('A1017-A1019 · la fenêtre s’appelle « Gérer la bibliothèque », sans « Annuler · Enregistrer » ; « Membres · 1 » puis « Invités · 2 · en attente de leur réponse », et « seul membre » lit le même chiffre',
+  m.titre==='Gérer la bibliothèque'&&!m.boutons&&m.groupes.join('|')==='Nom|Membres · 1|Invités · 2 · en attente de leur réponse'&&JSON.stringify(m.listes)==='[1,2]'&&m.seul&&m.inviter==='Inviter',JSON.stringify(m));
+t('A1018 · le nom s’enregistre en quittant le champ (un PATCH, la fenêtre reste) ; un nom vide est refusé et le nom en vigueur gardé ; fermer ne demande plus rien',
+  /quittant le champ/.test(m.dit)&&m.videGarde[0]==='Bloc CHU'&&/err/.test(m.videGarde[1])&&m.nom==='Bloc opératoire'&&/Nom enregistré/.test(m.msg)&&m.ouverte&&m.fermee
+  &&srv.ecrits.filter(x=>/^PATCH libraries\?id=eq\.lib-1 \{"name":"Bloc opératoire"\}$/.test(x)).length===1,JSON.stringify([m.dit,m.videGarde,m.nom,m.msg,m.ouverte,m.fermee,srv.ecrits]));
+t('A1020 · Moi › Bibliothèques, lecteur : la rangée de la bibliothèque informe (sans chevron), « Quitter « Réa »… » est une rangée qui dit ce qu’elle fait',
+  !!m.quitter&&m.quitter[0]==='BUTTON'&&m.quitter[1]==='Quitter « Réa »…'&&m.quitter[2]&&!m.quitter[3]&&m.inerte,JSON.stringify([m.quitter,m.inerte]));
+t('A1022 · le compte d’une bibliothèque emploie les mots de ses rangées (brouillon · à relire · à revérifier) ; A1024 · le type de tâche `completer` s’affiche « À enrichir », clé inchangée',
+  m.rel==='2 brouillons · 1 à relire · 1 à revérifier'&&m.type[0]==='À enrichir'&&m.type[1]==='revoir,fusion,confronter,completer,autre',JSON.stringify([m.rel,m.type]));
+/* Règles : six rangées, une page chacune, un niveau du retour. */
+const g = await page.evaluate(async () => {const o={};
+  _admD={t:Date.now(),stats:null,acc:[],un:null,libs:[],reqs:[],mode:'creators',users:[],approval:false,temp:linkRulesNorm({}),quotas:quotasNorm({}),usage:null,orph:null,ia:null};
+  _admBusy=Promise.resolve(_admD);openAdmin('regles');await __acCalme(300);const B=()=>document.getElementById('admBody');
+  o.rangees=[...B().querySelectorAll('[data-admrg]')].map(b=>b.querySelector('.mm-lb').textContent+' — '+b.querySelector('.mm-sub').textContent);
+  o.reglages=B().querySelectorAll('[data-admap],[data-libmode],[data-trk],[data-admqt]').length;
+  o.tete=[document.getElementById('admModalTitle').textContent,document.getElementById('admBack').textContent,admDepth()];
+  const sc=B().closest('.ai-card');o.ecrans=Math.round(sc.scrollHeight/innerHeight*10)/10;
+  B().querySelector('[data-admrg="veille"]').click();await __acCalme(200);
+  o.veille=[document.getElementById('admModalTitle').textContent,document.getElementById('admBack').textContent,admDepth(),/veille-cron|\.sql/.test(B().textContent),/à installer par la personne qui gère le serveur/.test(B().textContent)];
+  document.getElementById('admBack').click();await __acCalme(200);o.retour=[_adm.sec,_adm.rg,B().querySelectorAll('[data-admrg]').length];
+  B().querySelector('[data-admrg="quotas"]').click();await __acCalme(200);o.quotas=[B().querySelectorAll('[data-admqt]').length,B().querySelectorAll('[data-admap],[data-trk]').length];
+  closeAdmin();return o;});
+t('A1016 · Administration › Règles : six rangées qui disent l’état en vigueur, sur un écran, sans aucun réglage dans la liste',
+  g.rangees.length===6&&g.rangees[0]==='Nouveaux comptes — approuvés dès l’e-mail vérifié'&&g.rangees[1]==='Création de bibliothèques — personnes autorisées · 0'&&/^Connexion temporaire — modifier : .*h au plus$/.test(g.rangees[2])&&g.rangees[4]==='Veille app fermée — pas installée'&&/^Quotas — 2.000 aides · 2.000 protocoles$/.test(g.rangees[5])&&g.reglages===0&&g.ecrans<=1&&JSON.stringify(g.tete)==='["Règles","Administration",1]',JSON.stringify(g));
+t('A1016 · chaque rangée ouvre SA page (titre = la règle, retour « Règles », un niveau de plus) ; le chemin du fichier a quitté l’écran ; le retour ramène à la liste',
+  JSON.stringify(g.veille)==='["Veille app fermée","Règles",2,false,true]'&&JSON.stringify(g.retour)==='["regles",null,6]'&&JSON.stringify(g.quotas)==='[4,0]',JSON.stringify([g.veille,g.retour,g.quotas]));
+/* L'en-tête d'une aide partagée : ce qui précède l'arobase, jamais de « · » en tête de ligne. */
+const h = await page.evaluate(async () => {const f=fiches.find(x=>!x.deletedAt);myLibraries=[{id:'lib-1',name:'Bloc opératoire du centre hospitalier',role:'viewer'}];f.library='lib-1';f.updatedBy='audit-admin@example.com';
+  openRead(f.id);await __acCalme(500);const e=document.querySelector('.read-meta .rm-by');if(!e)return null;
+  const r=e.getClientRects()[0],prec=e.previousElementSibling,pr=[...prec.getClientRects()].pop();
+  return {txt:e.textContent.replace(/​/g,''),titre:e.title,avant:getComputedStyle(e,'::before').content,point:getComputedStyle(prec,'::after').content,
+    /* le point (::after du précédent) finit la ligne du précédent : le texte commence soit sur la même ligne, soit au bord gauche */
+    debut:Math.abs(r.top-pr.top)<4||r.left-e.parentNode.getBoundingClientRect().left<12};});
+t('A1023 · l’en-tête d’une aide partagée écrit « modifiée par ‹ce qui précède l’arobase› », l’adresse entière au survol ; son « · » appartient à l’élément précédent, jamais en tête de ligne',
+  !!h&&h.txt==='modifiée par audit-admin'&&/audit-admin@example\.com/.test(h.titre)&&/none/.test(h.avant)&&/·/.test(h.point)&&h.debut,JSON.stringify(h));
+await page.close();
 });
 
 /* ══ A494 — ADMINISTRATION À L'ÉCHELLE (téléphone) ═══════════════════════════════════════════
@@ -12403,8 +12524,8 @@ await sec('A897 · la veille app fermée : la demande préparée, le résultat d
        « App fermée » entière se tait, et l'état se lit dans Administration › Règles (`admVjobHtml`). */
     o.section=/App fermée|Chaque semaine|Pas installé/.test(B.textContent);o.adm=admVjobHtml().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();return o;});
   await calmeJob();
-  t('A897 · un serveur sans la tâche : « Soutenu » ne promet pas « même app fermée », la section « App fermée » ne s’affiche pas (A947), Administration › Règles dit « Pas installée », rien n’est déposé',
-    !i.dispo&&i.bg===3&&i.tier===0&&i.sou==='Lit tout ce qui compte'&&!/app fermée/.test(i.dit)&&!i.bouton&&!i.section&&/^Veille app fermée Recherche chaque semaine par le serveur .*supabase\/veille-cron\.sql.* Pas installée$/.test(i.adm)&&srv.puts.length===n9,JSON.stringify({i,puts:srv.puts.length-n9}));
+  t('A897 · un serveur sans la tâche : « Soutenu » ne promet pas « même app fermée », la section « App fermée » ne s’affiche pas (A947), Administration › Règles dit « Pas installée » sans chemin de fichier (A1016), rien n’est déposé',
+    !i.dispo&&i.bg===3&&i.tier===0&&i.sou==='Lit tout ce qui compte'&&!/app fermée/.test(i.dit)&&!i.bouton&&!i.section&&/^Recherche chaque semaine par le serveur .*à installer par la personne qui gère le serveur.* Pas installée$/.test(i.adm)&&!/veille-cron|\.sql/.test(i.adm)&&srv.puts.length===n9,JSON.stringify({i,puts:srv.puts.length-n9}));
   // 8. Le dessin de la page de détail avec sa section « App fermée » : 390 px, 130 %, 360 px à 130 %.
   srv.tick=true;await page.evaluate(()=>vjobSync());await calmeJob();
   {const adm=await page.evaluate(()=>admVjobHtml().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim());
@@ -12509,7 +12630,7 @@ await sec('A898 · l’IA de l’établissement : ce que voit un membre (clé fo
   const P=await br.newPage({viewport:{width:1280,height:900}});P.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await routes(P);await P.goto(`http://localhost:${port}/index.html`);await amorce(P);
   const pret=()=>P.waitForFunction(()=>!!_admD&&!_admBusy&&!!admRoot()&&!!admRoot().querySelector('[data-admiakey]'),null,{timeout:10000}).catch(()=>{});
-  await P.evaluate(()=>{openAdmin('regles');});await pret();
+  await P.evaluate(()=>{openAdmin('regles','ia');});await pret();
   const R=()=>P.evaluate(()=>{const X=admRoot(),g=s=>X.querySelector(s),tx=s=>(g(s)||{textContent:''}).textContent.replace(/\s+/g,' ').trim();
     return {cle:tx('[data-admiakey]'),niv:tx('[data-admian="niv"]'),cap:tx('[data-admian="cap"]'),perso:(g('[data-admiasw]')||{getAttribute:()=>''}).getAttribute('aria-checked'),four:[...X.querySelectorAll('[data-admiaf]')].map(b=>b.dataset.admiaf+':'+b.getAttribute('aria-checked')).join(),cons:[...X.querySelectorAll('[data-admiacons]')].map(b=>b.textContent.replace(/\s+/g,' ').trim()).join('|'),ask:tx('.adm-ask span'),conso:!!g('[data-admiaconso]')};});
   const h0=await R();
@@ -12556,7 +12677,7 @@ await sec('A898 · l’IA de l’établissement : ce que voit un membre (clé fo
   // Au téléphone, Administration est une FENÊTRE : l'écran de la clé, la consigne et la consommation s'ouvrent AU-DESSUS d'elle.
   const T=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});T.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await routes(T);await T.goto(`http://localhost:${port}/index.html`);await amorce(T);
-  await T.evaluate(()=>{openAdmin('regles');});await T.waitForFunction(()=>!!_admD&&!_admBusy&&!!admRoot()&&!!admRoot().querySelector('[data-admiakey]'),null,{timeout:10000}).catch(()=>{});
+  await T.evaluate(()=>{openAdmin('regles','ia');});await T.waitForFunction(()=>!!_admD&&!_admBusy&&!!admRoot()&&!!admRoot().querySelector('[data-admiakey]'),null,{timeout:10000}).catch(()=>{});
   const dessus=async sel=>T.evaluate(async q=>{admRoot().querySelector(q).click();await __acCalme(700);const c=document.querySelector('#iaModal .ai-card').getBoundingClientRect(),e=document.elementFromPoint(c.left+c.width/2,c.top+c.height/2);
     const o={fenetre:document.getElementById('admModal').classList.contains('on'),ouvert:document.getElementById('iaModal').classList.contains('on'),devant:!!e&&!!e.closest('#iaModal'),titre:document.getElementById('iaModalTitle').textContent};iaClose();await __acCalme(200);return o;},sel);
   const d1=await dessus('[data-admiakey]'),d2=await dessus('[data-admiacons="lire"]'),d3=await dessus('[data-admiaconso]');
@@ -12629,10 +12750,10 @@ await sec('A899 · « L’IA peut lire cette bibliothèque » : fermée, aucun d
   const n0=srv.patch.length;await page.click('#confirmModal .btn.primary, #confirmModal [data-yes], #confirmYes').catch(()=>{});
   await page.waitForFunction(()=>(myLibraries.find(x=>x.id==='lib-2')||{}).noia===true,null,{timeout:6000}).catch(()=>{});await calme(page,400);
   const g=await page.evaluate(()=>{const B=document.getElementById('membersBody'),s=B.querySelector('#libIaSw');return {sw:s&&s.getAttribute('aria-checked'),dit:B.querySelector('#libIaDit').textContent.replace(/ /g,' '),noia:(myLibraries.find(x=>x.id==='lib-2')||{}).noia===true,ok:entIaOk(fiches[1])};});
-  t('A899 · un éditeur lit l’état sans interrupteur (« … Réglé par son administrateur ») ; l’administrateur a l’interrupteur, avec ce qu’éteindre veut dire',
-    !e.sw&&/Aucun élément de cette bibliothèque n’est envoyé à une IA.*Réglé par son administrateur\./.test(e.dit)&&f.sw&&f.label==='L’IA peut lire cette bibliothèque'&&/^Éteint : aucun élément de cette bibliothèque n’est envoyé à une IA, quel que soit le réglage de ses membres\.$/.test(f.dit)&&f.cible&&!f.deb,JSON.stringify({e,f}));
+  t('A899 · un éditeur lit l’état sans interrupteur (« … Réglé par son administrateur ») ; l’administrateur a l’interrupteur, et la phrase décrit la position où il est (A1021 : « Allumé : … »)',
+    !e.sw&&/Aucun élément de cette bibliothèque n’est envoyé à une IA.*Réglé par son administrateur\./.test(e.dit)&&f.sw&&f.label==='L’IA peut lire cette bibliothèque'&&/^Allumé : ses éléments peuvent partir vers l’IA de chaque membre, selon ses propres réglages\.$/.test(f.dit)&&f.cible&&!f.deb,JSON.stringify({e,f}));
   t('A899 · fermer se confirme (« pour aucun de ses membres ») ; confirmé, le réglage part au serveur, l’interrupteur s’éteint, et les éléments de la bibliothèque cessent aussitôt d’être lisibles par une IA sur cet appareil',
-    n0===0&&f.confirme&&/Fermer « Réa » à l’IA \?.*pour aucun de ses membres/.test(f.q)&&JSON.stringify(srv.patch)==='[{"id":"lib-2","b":{"ai_ok":false}}]'&&g.sw==='false'&&g.noia&&!g.ok&&/^Aucun élément de cette bibliothèque/.test(g.dit),JSON.stringify({n0,q:f.q.slice(0,90),p:srv.patch,g}));
+    n0===0&&f.confirme&&/Fermer « Réa » à l’IA \?.*pour aucun de ses membres/.test(f.q)&&JSON.stringify(srv.patch)==='[{"id":"lib-2","b":{"ai_ok":false}}]'&&g.sw==='false'&&g.noia&&!g.ok&&/^Éteint : aucun élément de cette bibliothèque/.test(g.dit),JSON.stringify({n0,q:f.q.slice(0,90),p:srv.patch,g}));
   await page.click('#libIaSw');await page.waitForFunction(()=>(myLibraries.find(x=>x.id==='lib-2')||{}).noia!==true,null,{timeout:6000}).catch(()=>{});
   t('A899 · rouvrir ne demande pas de confirmation : un toucher, et l’IA peut de nouveau lire',srv.patch.length===2&&srv.patch[1].b.ai_ok===true&&await page.evaluate(()=>entIaOk(fiches[1])&&!document.getElementById('confirmModal').classList.contains('on')),JSON.stringify(srv.patch));
   await page.close();
