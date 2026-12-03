@@ -30,7 +30,7 @@ const home = (tab, sec) => `state.view='library';state.homeTab='${tab}';state.me
 const ACR = `fiches.find(f=>/Arrêt/.test(f.title)).id`;
 const ECRANS = [
   ['Accueil', home('aides')], ['Bibliothèques', home('biblio')], ['Sessions', home('sessions')], ['Moi', home('me')],
-  ...[['colls', 'Mes collections'], ['links', 'Liens et raccourcis'], ['aff', 'Affichage'], ['al', 'Alarmes'], ['sess', 'Sessions et journal'], ['dev', 'Données et dépannage'], ['compte', 'Compte']]
+  ...[['colls', 'Mes collections'], ['links', 'Liens et raccourcis'], ['aff', 'Affichage'], ['al', 'Alarmes'], ['sess', 'Journal : étiquettes et synchro'], ['dev', 'Données et dépannage'], ['compte', 'Compte']]
     .map(([k, l]) => ['Moi › ' + l, home('me', k)]),
   ['Veille', home('aides'), '[data-vldoor]'], ['Veille › En avant', home('aides'), '[data-vldoor]', '.su-chips .mdb-chip:nth-child(2)'],
   ['Apprendre', home('aides'), '[data-apdoor]'], ['Apprendre › Réviser', home('aides'), '[data-apdoor]', '[data-appick]'],
@@ -38,6 +38,10 @@ const ECRANS = [
   ['Apprendre › Un cas clinique', home('me') + "ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});iaSave();appr.mode='ia';apprSave();protocols.push(migrateProtocol(Object.assign(blankProtocol(),{id:'pSvL6',title:'Trauma du membre',body:'# Hanche\\n\\n- Rotation externe et raccourcissement\\n- Radiographie du bassin\\n\\n# Cheville\\n\\n- Critères d’Ottawa et douleur osseuse\\n- Appui impossible sur quatre pas',status:'validated',validatedAt:'2026-01'})));", '[data-apdoor]', '[data-apcasm]'], ['À faire', home('aides'), '[data-sudoor]'],
   ['Veille et IA', home('me') + 'iaSetOpen();'], ['Veille et IA › Réglages détaillés', home('me') + "iaSetOpen('det');"], ['Veille et IA › Réglages de veille', home('me') + "iaSetOpen('veille');"], ['Créer', home('aides') + 'openCreateDlg();'], ['Prendre en main', home('aides') + 'openGuide();'],
   ['écran d’une aide', `openRead(${ACR});`], ['menu ⋯ d’une aide', `openRead(${ACR});`, '#hdrMore'], ['éditeur d’aide', `openEdit(${ACR});`],
+  /* A_L3_2 : l'écran de résultats — la pastille du contexte (✕), les crans de type et le compte, puis le vide et sa piste
+     (« Essayer « cardiaque » », A739 n'ayant rien rapproché). EN DERNIER : ils posent une requête, que les écrans d'avant ne doivent pas voir. */
+  ['recherche en contexte', `colls.push({id:'svq',name:'Garde',ids:[${ACR}],ic:''});state.coll='svq';state.q='anaphyl';` + home('aides')],
+  ['recherche vide, sa piste', `state.coll=null;state.q='cardiaquement';` + home('aides')],
 ];
 const FORMATS = [
   { nom: 'bureau clair', vp: { width: 1440, height: 900 } },

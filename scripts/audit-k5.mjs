@@ -465,7 +465,8 @@ t('associer une image la met sur UN SEUL bloc', P.porteurs===1, String(P.porteur
 t('… et le sélecteur montre le porteur', P.memorise);
 t('« aucun bloc » détache', P.detache===0, String(P.detache));
 t('compte de relecture : masqué à zéro remarque', P.revZero);
-t('… affiché avec son compte au-delà', !P.revUn.cache&&/△ 1/.test(P.revUn.txt), JSON.stringify(P.revUn));
+// A_L3_1 (planche 6) : le compte est NEUTRE — « Relecture · 1 », plus le △ d'une dose.
+t('… affiché avec son compte au-delà, neutre (« Relecture · 1 », sans △)', !P.revUn.cache&&P.revUn.txt==='Relecture · 1', JSON.stringify(P.revUn));
 t('… et il ancre en DÉPLIANT le volet', P.voletOuvert);
 
 console.log('=== lot 3 : le placard de l’essai ===');

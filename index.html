@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-qEEXN7hJofrGkmr1d3d2Eg1CZ/0WZ8kE5LE5j0GS8xE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-VfvbZhgV1cQpz3LpAkXOjHgX46T2Scu0H4w1RKFS9Wg='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -1128,16 +1128,21 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* K5 (v4.72.0) — L'ÉTAT D'ENREGISTREMENT, à la place du bouton qui le demandait. Encre douce :
      c'est une CONFIRMATION passive, elle ne réclame rien et ne doit pas tirer l'œil ; seul
      l'échec parle fort, parce que c'est le seul cas où l'auteur peut perdre quelque chose. */
-  /* Le compte de relecture : registre ATTENTION (l'ambre du « c'est là qu'on se trompe »), JAMAIS
-     rouge — aucune de ces remarques n'empêche d'enregistrer, et le volet le dit en toutes lettres.
-     Masqué à zéro remarque : un « △ 0 » permanent serait le bruit que le volet évite déjà. */
-  .hdr-rev{flex:none;position:relative;min-width:40px;height:40px;padding:0 8px;display:inline-flex;align-items:center;gap:4px;
-    border:1px solid var(--warn-line);border-radius:14px;background:var(--warn-soft);color:var(--warn);
-    font-family:inherit;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;cursor:pointer}
+  /* Le compte de relecture : JAMAIS rouge — aucune de ces remarques n'empêche d'enregistrer, et le volet le dit en
+     toutes lettres. Masqué à zéro remarque : un compte à 0 permanent serait le bruit que le volet évite déjà.
+     A_L3_1 (planche 6) : il devient NEUTRE, « Relecture · 1 » — un bouton gris de la barre, plus l'ambre ni le △ d'une
+     dose. À côté du statut « △ À relire », « △ 1 » se lisait comme un second statut ; c'est une remarque d'auteur, il
+     ouvre le même volet. Survol : la grammaire d'un bouton gris (A914). */
+  .hdr-rev{flex:none;position:relative;min-width:40px;height:40px;padding:0 10px;display:inline-flex;align-items:center;gap:4px;
+    border:1px solid var(--work-line);border-radius:14px;background:var(--work);color:var(--ink-2);
+    font-family:inherit;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
   .hdr-rev::after{content:"";position:absolute;inset:-4px}
-  .hdr-rev:hover{background:var(--work)}
+  .hdr-rev:hover{background:var(--amb-2);border-color:var(--ctl-line)}
   .hdr-rev:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .hdr-rev[hidden]{display:none}
+  .hdr-rev .hr-ic{display:none}
+  .hdr-rev.court .hr-ic{display:inline-flex}
+  .hdr-rev.court .hr-w{display:none}   /* A_L3_1 : la rangée ne tient pas — l'icône neutre remplace le mot (hdrRevFit) */
   /* Le « ↶ » de l'anneau d'annulation : gabarit des contrôles de barre (36 px + halo pour la cible
      de 44), encre douce — c'est un recours, pas une action primaire. */
   .hdr-undo{flex:none;position:relative;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:14px;background:var(--amb-2);color:var(--ink);cursor:pointer}
@@ -1319,6 +1324,23 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .af-x{flex:none;width:32px;height:32px;border:0;border-radius:999px;background:none;color:inherit;font:inherit;font-size:17.5px;line-height:1;cursor:pointer}
   .af-x:hover{background:var(--primary-100)}
   :is(.af-l,.af-x):focus-visible{outline:2px solid var(--act);outline-offset:1px;border-radius:999px}
+  /* A_L3_2 — LA RECHERCHE. La pastille du contexte (le patron `.af-chip`, sans menu : ✕ seul), les têtes « Dans … » /
+     « Ailleurs », la rangée des crans de type et le compte (au bureau dans la page, au téléphone dans le dock), le vide
+     qui dit une phrase et donne sa piste. */
+  .srch-ctl{display:inline-flex;align-items:center;min-height:32px;min-width:0;padding:0 4px 0 12px;font-size:var(--t-body);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .srch-ctl b{font-weight:800;margin-left:4px}
+  .srch-h span{font-weight:500;color:var(--ink-soft)}
+  .dir-wrap .srch-h:not(:first-child){margin-top:24px}
+  .srch-rien{margin:0 0 4px;font-size:var(--t-body);color:var(--ink-soft)}
+  .srch-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+  .srch-n,.df-n{flex:none;margin-left:4px;font-size:var(--t-meta);font-weight:600;color:var(--ink-soft);white-space:nowrap}
+  .srch-vide{text-align:center;padding:32px 16px}
+  .srch-vt{margin:0 0 16px;font-size:15px;color:var(--ink);text-wrap:balance}
+  .srch-vt b{font-weight:700}
+  .srch-pt{margin:0;font-size:var(--t-body);color:var(--ink-soft)}
+  .srch-try{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line-strong);background:var(--work);color:var(--act);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+  .srch-try:hover{background:var(--amb-2);border-color:var(--ctl-line)}
+  .srch-try:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .af-all{margin-left:4px;min-height:32px}
   /* A423 : capsule (pleinement arrondie, comme le cercle voisin) et ombre de flottaison ; la nuit, sans
      ombre, le contour --ctl-line (3:1) borde les deux commandes, qui passent sur des cartes de leur teinte. */
@@ -2921,10 +2943,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      autant que lui. Hiérarchie de la carte : titre 15/700 > discriminant 13,5 > méta 12. */
   .dir-st{flex:none;margin-left:auto;padding-left:6px;font-size:var(--t-meta)}
   .dir-st.w{color:var(--warn)}
-  .dir-st:is(.b,.w,.dir-live){font-weight:700}
-  /* v5.30 : badge d'attente ACHROMATIQUE (glyphe + mot, fond --amb-2) — l'ambre ne reste qu'à
-     « À revérifier ». */
-  .dir-st.b{padding:1px 8px;border-radius:var(--r-1);background:var(--amb-2);color:var(--ink-2);line-height:1.25}
+  .dir-st:is(.w,.dir-live){font-weight:700}
+  /* A_L3_1 (amende A347, A338) — LE STATUT D'AUTEUR EST DU TEXTE GRIS, SANS GLYPHE NI FOND : « brouillon », « à relire »,
+     « à compléter », « sans date » — l'encre de la sous-ligne, au poids de « Validée ». Le badge `.b` (glyphe + fond
+     --amb-2) est purgé : une tâche d'auteur ne porte pas le △ d'une dose. L'échéance dépassée garde l'ambre et son △
+     (A702), seule (`.w`) ou après le statut (`.dir-stw`). */
+  .dir-stw{color:var(--warn);font-weight:700;white-space:nowrap}
   /* A460 : « À compléter » se tape. Au-dessus du voile `.card-open::after` (sinon le tap ouvre l'aide),
      halo de 32 px de haut (règle 9) ; en mode sélection il redevient inerte : la rangée se coche. */
   .dir-row:not(.selm) .dir-st[data-todo]{position:relative;z-index:1;cursor:help}
@@ -2976,7 +3000,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     html.zw360 .dir-book:not(.compact) .dir-id{display:contents}
     html.zw360 .dir-book:not(.compact) .dir-st{margin-left:auto;padding-left:6px}
   /* A516 (lot 3 réaligné sur la maquette Natif) — LA RANGÉE D'A506, À LA LETTRE : point de catégorie de 10 px
-     EN TÊTE, titre 15 (A510 §4), sous-ligne 13,5 en texte séparé par des points (« SMUR · adulte · △ À relire »,
+     EN TÊTE, titre 15 (A510 §4), sous-ligne 13,5 en texte séparé par des points (« SMUR · adulte · à relire », A_L3_1,
      état compris, plus de pastille), étoile à droite ; 52 px au minimum ; groupe sans bord ni ombre ; le filet
      commence au texte. Sans catégorie, la rangée reste sur deux pistes (piège relevé en maquette, A506). */
   .dir-av{width:10px;height:10px;border-radius:50%;background:var(--catcol)}
@@ -3020,7 +3044,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* Atome insécable, mais une coupure possible AVANT lui (une boîte en ligne « nowrap » n'en offre aucune). */
   .dir-book .dir-sub>.dir-st{display:inline-block;white-space:nowrap}
   .dir-book .dir-kind{white-space:nowrap}
-  .dir-book .dir-st.b{background:none;padding:0;color:var(--ink-2)}
+  .dir-book .dir-sub>.dir-st:has(.dir-stw){white-space:normal}   /* A_L3_1 : « à relire · △ À revérifier » peut passer à la ligne entre les deux */
   /* Intertitre de groupe : la phrase de la maquette (« Accès direct   4 »), 13,5/600, aligné sur le texte des
      rangées — plus de capitales espacées. */
   .dir-book .dir-l{padding:0 16px;font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-2)}
@@ -3104,7 +3128,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ctg-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
   .ctg-l{font-size:var(--t-item);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ctg-s{font-size:var(--t-meta);color:var(--ink-2)}
-  .ctg-w{flex:none;font-size:var(--t-meta);font-weight:700;color:var(--warn)}   /* △ + mot : le registre ambre de « à relire » (règle 8) */
+  .ctg-w{flex:none;font-size:var(--t-meta);font-weight:400;color:var(--ink-2)}   /* A_L3_1 : « n à relire » en texte gris, sans △ — une tâche d'auteur n'est pas un registre de soin (règle 8) ; l'ambre d'avant (A601) est retiré */
   .ctg-n{flex:none;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
   .ctg-h{margin:8px 4px 8px;font-size:var(--t-meta);font-weight:700;color:var(--ink-2)}
   .ctg-eye{display:block;margin:4px 4px 0;font-size:var(--t-meta);font-weight:700;color:var(--ink-2)}
@@ -8958,8 +8982,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      sans réserver la case du crayon partout (réserve écartée à la relecture). Un bouton n'en
      contient pas un autre → le compte vit dans l'ENVELOPPE, qui porte fond et sélection. */
   .hs-mk{flex:none;width:14px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink-soft)}
-  .hs-ring{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--line-strong)}
-  .hs-wrap.on .hs-ring{border-color:var(--act)}
   .hs-wrap.quiet .hs-row{color:var(--ink-soft);font-weight:500}
   .hs-wrap.hs-cmd .hs-row{color:var(--act);font-weight:600}
   .hs-wrap.hs-cmd .hs-chev{flex:none;width:14px;display:inline-flex;justify-content:center;color:var(--line-strong)}
@@ -19964,7 +19986,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(viewSheet.classList.contains('on'))closeViewSheet();else openViewSheet();});
 /* Les crans de type de la rangée de recherche : ils AGISSENT sans quitter la recherche (la
    requête est le contexte même du geste). */
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#dockFilt [data-section]');
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#dockFilt [data-section],#main .srch-bar [data-section]');   // A_L3_2 : au bureau, les crans sont dans la page
   if(b)setSection(b.dataset.section,true,{keepCat:true});});
 // Bascule visuelle d'un sélecteur segmenté (.seg) : classe d'état sur la RACINE + tabindex
 // itinérant. `root` = la racine .seg, `attr` = l'attribut data-* qui porte la valeur du segment.
@@ -20021,7 +20043,10 @@ function paintSeg(root,attr,idx){
     if(!document.documentElement.classList.contains('kbd'))return;
     if(Math.abs(e.touches[0].clientY-_ty)>10)qi.blur();},{passive:true});}
  qi.addEventListener('input',e=>{syncQClear();if(state.view!=='library')return;
-   if(homeTab()!=='aides'){state.homeTab='aides';if(state.selOn)selEnd();}   // chercher, c'est chercher une aide (A365) ; A708 : la sélection du catalogue ne suit pas
+   /* A365 : chercher depuis Moi, Sessions… ramène à l'accueil ; A_L3_2 : depuis Bibliothèques, la recherche RESTE dans
+      le catalogue (le contexte — bibliothèque, catégorie, filtres de « Tout » — passe en tête). A708 : la sélection du
+      catalogue ne suit pas. */
+   if(homeTab()!=='aides'){if(homeTab()!=='biblio')state.homeTab='aides';if(state.selOn)selEnd();}
    state.q=e.target.value;state.libLimit=LIB_PAGE;
    clearTimeout(_qDebounce);_qDebounce=setTimeout(()=>{if(state.view==='library')render();},150);});
  /* ENTRÉE OUVRE LE PREMIER RÉSULTAT (v5.45.0, A460 — audit d'apprentissage : le geste attendu de
@@ -20276,9 +20301,106 @@ function filtersCount(){return filtersList().length;}
    « À relire » y entre (il restreint la liste ; l'ancien compte l'oubliait, `section` restant à « all »). */
 /* Le NOM du cran de bibliothèque posé (`state.homeLib` non nul) — une source pour la puce et le titre des résultats. */
 function homeLibLbl(){return state.homeLib===''?'Perso':(libName(state.homeLib)||'Bibliothèque partagée');}
-/* A447 — LE TITRE DES RÉSULTATS DIT LE PÉRIMÈTRE CHERCHÉ : il affirmait « toutes les bibliothèques » quand la colonne
-   gauche en avait choisi une (signalé : la liste était filtrée sans que la recherche le montre). HTML échappé. */
-function homeResTitle(){return 'Résultats — '+(state.homeLib!=null?esc(homeLibLbl()):'toutes les bibliothèques');}
+/* ===== RECHERCHE : PARTOUT, LE CONTEXTE EN TÊTE (A_L3_2, planches 7 et 19 ; amende A447, A365, A556) =====
+   MESURÉ sur la v6.3.1 (390 et 1280 px, compte d'essai à deux bibliothèques et une collection) : lancée depuis une
+   collection, la recherche ne cherchait QUE la collection et titrait « toutes les bibliothèques — 0 élément », sans
+   sortie, alors que l'aide existait ailleurs ; sous une catégorie posée, l'ACR d'une autre catégorie disparaissait sous
+   le même titre ; depuis Bibliothèques › une catégorie (ou « Tout » filtré), taper basculait à l'onglet Accueil et le
+   contexte était perdu. A447 voulait un titre qui dise le périmètre, A600 « recherche : partout » : les deux étaient
+   rompus, et pas au même endroit.
+   LA RÈGLE. On cherche toujours PARTOUT (A600) ; le contexte d'où l'on part — collection, bibliothèque, catégorie,
+   « À relire », filtres de « Tout » — passe EN TÊTE : « Dans ‹ contexte › · n », puis « Ailleurs · m ». Le total ne dit
+   jamais 0 quand l'élément existe ailleurs. Le contexte se lit dans une pastille qu'on retire (✕ : la liste redevient
+   plate, le temps de cette recherche). Le TYPE (Tout · Aides · Protocoles) reste un filtre, pas un contexte. */
+/* Une seule bibliothèque visible (A_L3_3) : son groupe, sinon null. */
+const ctgUneG=()=>{const b=bibGroups(homeVis(),true).filter(g=>g.key!=null);return b.length===1?b[0]:null;};
+/* Le contexte de la recherche, ou null. `test` dit si un élément y est ; `key` l'identifie (✕ le tait). */
+function srchCtx(){const P=[];
+  if(homeTab()==='biblio'){const N=state.cnav||{},F=state.ctf||{},une=ctgUneG();
+    if(N.lib!=null&&N.cat!=null){const c=N.cat?categories.find(k=>k.id===N.cat):null;
+      P.push({k:'c:'+N.lib+':'+N.cat,t:c?c.name:'Sans catégorie',f:x=>ctgLibKey(x)===N.lib&&ctgCatId(x)===N.cat});}
+    else if(N.lib!=null&&!(une&&une.key===N.lib))P.push({k:'l:'+N.lib,t:homeLibLblOf(N.lib),f:x=>ctgLibKey(x)===N.lib});
+    else if(N.tout||une){
+      if(F.type&&F.type!=='all'){const ty=(CTG_TYPES.find(x=>x[0]===F.type)||[])[1];
+        if(ty)P.push({k:'t:'+F.type,t:ty,f:F.type==='fiches'?(x=>fiches.indexOf(x)>=0):F.type==='protocols'?(x=>protocols.indexOf(x)>=0):F.type==='rev'?ctgRelire:(x=>suiviOpenOf(x.id).length>0)});}
+      if(F.lib!=null&&!une)P.push({k:'l:'+F.lib,t:homeLibLblOf(F.lib),f:x=>ctgLibKey(x)===F.lib});
+      if(F.cat){const c=(catsUtilesAll().find(k=>txNorm(k.name)===F.cat)||{name:F.cat}).name;P.push({k:'n:'+F.cat,t:c,f:x=>txNorm(catName(x))===F.cat});}}}
+  else{
+    if(state.coll){const c=collById(state.coll);if(c){const cid=c.id;P.push({k:'k:'+cid,t:c.name,f:x=>collHas(cid,x.id)});}}
+    if(state.homeLib!=null){const l=state.homeLib;P.push({k:'l:'+l,t:homeLibLbl(),f:x=>ctgLibKey(x)===l});}
+    if(state.cat){const n=state.cat,c=categories.find(x=>catKey(x)===n);P.push({k:'n:'+n,t:c?c.name:n,f:x=>txNorm(catName(x))===n});}
+    if(state.homeRev)P.push({k:'r',t:'À relire',f:ctgRelire});}
+  if(!P.length)return null;
+  const key=P.map(x=>x.k).join('|');if(state.qNoCtx===key)return null;
+  return {key,label:P.map(x=>x.t).join(' · '),test:x=>P.every(p=>p.f(x))};}
+/* Le corpus de la recherche est l'UNION : les crans de l'accueil (bibliothèque, catégorie, collection) sont levés le
+   temps du calcul — ils deviennent le contexte. Un seul point pour la liste, la tolérance, les documents, le renvoi. */
+function srchNeutre(fn){const s=[state.homeLib,state.cat,state.coll];state.homeLib=null;state.cat='';state.coll=null;
+  try{return fn();}finally{state.homeLib=s[0];state.cat=s[1];state.coll=s[2];}}
+/* Partager une liste de résultats selon le contexte, l'ordre de pertinence gardé de part et d'autre (pur). */
+function srchSplit(list,ctx){if(!ctx)return {dans:null,ailleurs:list};const d=[],a=[];list.forEach(x=>(ctx.test(x)?d:a).push(x));return {dans:d,ailleurs:a};}
+/* Le titre d'un écran de résultats : la requête elle-même — plus « Aides ▾ » : la liste mêle aides et protocoles. */
+const srchTitre=()=>'« '+String(state.q||'').trim()+' »';
+/* UN compte, à côté des filtres de type (« 2 résultats »). Rien quand il n'y a rien : la phrase du vide le dit. */
+const srchCompte=(n,nd)=>n?nb(n,'résultat'):nd?nb(nd,'document'):'';
+/* UNE FORME VOISINE, piste du vide. A739 a déjà tenté l'orthographe (une à trois lettres d'écart) sans rien trouver ;
+   reste la RACINE : un mot long raccourci par la fin (« cardiaquement » → « cardiaque »), jamais sous 5 lettres ni sous
+   60 % du mot — au-delà, la racine ne dit plus le mot. Le plus long mot d'abord, la plus longue racine qui trouve ;
+   proposée seulement si elle rend quelque chose. Pur : `trouve(q)` dit si une requête rend un résultat. */
+function srchVoisin(q,trouve){const T=qTerms(q);
+  for(const t of T.slice().sort((a,b)=>b.length-a.length)){if(t.length<6)break;
+    for(let L=t.length-1;L>=Math.max(5,Math.ceil(t.length*.6));L--){const c=t.slice(0,L),q2=T.map(x=>x===t?c:x).join(' ');
+      if(trouve(q2))return q2;}}
+  return '';}
+/* LE VIDE DIT UNE PHRASE ET DONNE SA PISTE (A_L3_2 ; il disait trois fois la même chose — « 0 élément », « Aucun
+   résultat », « Rien ne correspond » — sans rien proposer). MESURÉ : les documents joints sont DÉJÀ parcourus par chaque
+   recherche (index intégral, `docHits`) ; un bouton « chercher dans les documents » referait la même recherche. La
+   phrase le dit donc elle-même, et la piste est celle qui peut rendre quelque chose : l'orthographe voisine, sinon un
+   mot plus court. */
+function srchVideHtml(q,nIdx,voisin){const sec=state.section;
+  const quoi=sec==='fiches'?'Aucune aide':sec==='protocols'?'Aucun protocole':'Aucune aide ni protocole';
+  return `<div class="srch-vide" role="status"><p class="srch-vt">${quoi}${nIdx?', aucun document joint':''} ne contient « <b>${esc(String(q||'').trim())}</b> ».</p>`
+    +(voisin?`<button type="button" class="srch-try" data-srchtry="${esc(voisin)}">${uiIcon('search',15,{sw:2.2})}Essayer « ${esc(voisin)} »</button>`
+      :`<p class="srch-pt">Essayez un mot plus court ou un autre mot du titre.</p>`)+`</div>`;}
+/* La pastille du contexte : son nom, et ✕ qui le retire (la liste redevient plate, pour cette recherche). */
+const srchCtxHtml=ctx=>ctx?`<div class="af-bar srch-ctxbar" role="group" aria-label="Contexte de la recherche"><span class="af-chip srch-ctx"><span class="srch-ctl">Dans : <b>${esc(ctx.label)}</b></span>`
+  +`<button type="button" class="af-x" data-srchctx aria-label="${esc('Ne plus mettre « '+ctx.label+' » en tête')}">×</button></span></div>`:'';
+/* Les filtres de type et le compte, dans la page, au bureau — au téléphone ils vivent dans le dock (`#dockFilt`). */
+const srchBarHtml=compte=>`<div class="srch-bar" role="group" aria-label="Type">${SEC_T.map(([k,l])=>`<button type="button" class="scopebtn${state.section===k?' on':''}" data-section="${k}" aria-pressed="${state.section===k?'true':'false'}">${l}</button>`).join('')}${compte?`<span class="srch-n">${esc(compte)}</span>`:''}</div>`;
+/* Le modèle d'un écran de résultats, calculé UNE fois par `renderHomeList` (accueil et catalogue le lisent). */
+let _srch=null;
+function srchModel(cfg,q,list,corrige){const ctx=srchCtx();
+  return srchNeutre(()=>{const nDocs=docHits(q).length;
+    return {list,corrige,ctx,nDocs,nIdx:attIx.size,dh:docHitsHtml(q),cross:crossHitsHtml(q,cfg.crossKind),
+      voisin:!list.length&&!nDocs?srchVoisin(q,q2=>cfg.list(q2,true).length>0):''};});}
+/* Le corps d'un écran de résultats — accueil et catalogue. */
+function srchBodyHtml(cfg,S){
+  const lim=state.libLimit,rows=a=>a.length?`<div class="dir-grid flat">${a.map(cfg.row).join('')}</div>`:'';
+  let h=(S.corrige?`<div class="fix-line">Aucun résultat pour «&nbsp;<b>${esc(S.corrige.saisi)}</b>&nbsp;» · affiché&nbsp;: «&nbsp;<b>${esc(S.corrige.montre)}</b>&nbsp;»</div>`:'')+(S.cross||'');
+  /* LE GROUPE « DOCUMENTS » VIENT APRÈS LA LISTE ; quand RIEN d'autre ne correspond, « aucun résultat » serait FAUX — il y
+     a bien un résultat, dans un document : le vide le dit au lieu d'affirmer le contraire de ce qui suit. */
+  if(!S.list.length)h+=S.dh?emptyLine('Aucune aide ni protocole ne correspond — mais un document joint, oui :'):srchVideHtml(state.q,S.nIdx,S.voisin);
+  else{const {dans,ailleurs}=srchSplit(S.list,S.ctx);
+    if(dans){const d=dans.slice(0,lim),a=ailleurs.slice(0,Math.max(0,lim-d.length));
+      /* Un « 0 » ne se montre jamais quand l'élément existe ailleurs : le groupe vide se tait, une phrase le dit. */
+      h+=(dans.length?`<div class="list-title srch-h" data-grptt="${esc('Dans '+S.ctx.label)}">Dans ${esc(S.ctx.label)} <span>· ${dans.length}</span></div>`+rows(d)
+          :`<p class="srch-rien">Rien dans «\u00a0${esc(S.ctx.label)}\u00a0» — ailleurs, oui.</p>`)
+        +(a.length?`<div class="list-title srch-h" data-grptt="Ailleurs">Ailleurs <span>· ${ailleurs.length}</span></div>`+rows(a):'');}
+    else h+=rows(S.list.slice(0,lim));
+    if(S.list.length>lim)h+=`<button class="btn" id="showMore" style="width:100%;margin-top:8px">Afficher plus (${S.list.length-lim} ${cfg.remainLbl(S.list.length-lim)})</button>`;}
+  return `<div class="dir-wrap">${h}</div>${S.dh}`;}
+/* Le câblage propre à la recherche (rangées, documents et « Afficher plus » restent ceux de la liste). */
+function srchBind(cfg){const redo=cfg.rerender;
+  main.querySelectorAll('[data-srchctx]').forEach(b=>b.onclick=()=>{const c=srchCtx();if(c)state.qNoCtx=c.key;state.libLimit=LIB_PAGE;redo();
+    const qi=document.getElementById('q');if(qi&&!tabNavOn())qi.focus({preventScroll:true});});
+  main.querySelectorAll('[data-srchtry]').forEach(b=>b.onclick=()=>{const qi=document.getElementById('q'),v=b.dataset.srchtry;
+    if(qi){qi.value=v;syncQClear();}state.q=v;state.libLimit=LIB_PAGE;redo();});
+  {const sm=document.getElementById('showMore');if(sm)sm.onclick=()=>{state.libLimit+=LIB_PAGE;redo();};}
+  main.querySelectorAll('[data-docgo]').forEach(b=>b.onclick=()=>{
+    const eid=b.dataset.docent,aid=b.dataset.docgo;
+    const ent=(fiches||[]).concat(protocols||[]).find(x=>x&&x.id===eid);
+    const a=ent&&(ent.docs||[]).find(x=>x&&x.id===aid);
+    if(a)openPdfViewer(a,ent,+b.dataset.docpg||1,qTerms(state.q).filter(t=>t.length>=2));});}
 function filtersList(){const p=[];
   if(state.homeRev)p.push({k:'type',t:'Afficher',v:'À relire'});
   else if(state.section==='fiches'||state.section==='protocols')p.push({k:'type',t:'Afficher',v:state.section==='fiches'?'Aides':'Protocoles'});
@@ -20317,7 +20439,7 @@ function homeRangHtml(){
 /* Le déclencheur est STATIQUE (il vit dans l'en-tête, hors de tout re-rendu) : on ne le
    reconstruit pas, on le PEINT. `avail` = il y a quelque chose à déplier ici — sinon la seule
    chose honnête est de ne rien montrer (aucun bouton mort). */
-function syncDockFilt(avail){
+function syncDockFilt(avail,compte){
   /* v5.18 (décision utilisateur, maquette Zero) : les crans de type de la recherche ne paraissent que pendant une
      recherche ; hors recherche la pilule est seule. A556 : le bouton rond qui ouvrait la feuille à côté du champ est
      PURGÉ (même feuille que le bouton du titre — deux portes) ; restent ces crans, qui agissent sans quitter la
@@ -20326,7 +20448,8 @@ function syncDockFilt(avail){
   const row=document.getElementById('dockFilt'),ch=document.getElementById('dockFiltChips');
   if(row){row.hidden=!cherche;
     if(cherche&&ch)ch.innerHTML=SEC_T.map(([k,l])=>
-      `<button type="button" class="scopebtn${state.section===k?' on':''}" data-section="${k}" aria-pressed="${state.section===k?'true':'false'}">${l}</button>`).join('');}}
+      `<button type="button" class="scopebtn${state.section===k?' on':''}" data-section="${k}" aria-pressed="${state.section===k?'true':'false'}">${l}</button>`).join('')
+      +(compte?`<span class="df-n" role="status">${esc(compte)}</span>`:'');}}   // A_L3_2 : UN compte, à côté des crans
 /* v5.18 — une bibliothèque n'est pas un filtre (elle DÉFINIT le corpus, doctrine T9) : la
    feuille ne porte plus que ce qui RESTREINT — type et catégorie. scopeBarHtml est PURGÉE. */
 const SEC_T=[['all','Tout'],['fiches','Aides'],['protocols','Protocoles']];
@@ -20377,7 +20500,6 @@ function hsRow(o){
   return `<div class="hs-wrap${o.on?' on':''}${o.cls?' '+o.cls:''}">`
     +`<button class="hs-row" ${o.attrs||''}><span class="hs-mk">${o.mark||''}</span>`
     +`<span class="hs-name">${o.label}</span>${o.tail||''}</button></div>`;}
-const HS_RING='<span class="hs-ring"></span>';
 /* ══ COLLECTIONS À L'ACCUEIL (A475) ══ « Ajouter à une collection… » : des CASES (une aide peut être dans
    plusieurs), effet immédiat, rien n'est déplacé — la notice le dit. Tiret = sélection rangée en partie. */
 /* A598 : une collection gardée en tête porte un signet PLEIN, partout où elle paraît — pas une étoile, qui dit déjà
@@ -20468,9 +20590,10 @@ function collRailHtml(){if(!colls.length)return '';
     +`<button type="button" class="catchip coll-new" data-collnew aria-label="Nouvelle collection">${uiIcon('plus',14,{sw:2.4})}</button></div></div>`;}
 function collSideHtml(){const num=n=>`<span class="hs-n">${n}</span>`;
   return `<div class="hs-h">Collections<span class="hs-hs">pour vous</span><button type="button" class="hs-lnk" data-collmgr aria-label="Gérer les collections">Gérer</button></div>`
-    // A493 : « Tout » remet le filtre à zéro, comme « Toutes » des deux autres sections (aides ET protocoles : ni « Toutes les aides »).
-    +hsRow({on:!state.coll,mark:HS_RING,label:'Tout',tail:num(homeVis().length),attrs:`data-collsel="" aria-pressed="${state.coll?'false':'true'}"`})
-    +[collById(COLL_PIN)].concat(colls).map(c=>hsRow({on:state.coll===c.id,label:esc(c.name),tail:num(collItems(c).length),
+    /* A_L3_3 (planche 8, amende A493) : la colonne ne redit ni « Tout » ni « Accès direct » — l'Accès direct EST l'accueil
+       (un lien vers l'écran où l'on est), et « Tout » redisait « Accueil » juste au-dessus. Elle ne liste que les
+       collections que l'on a créées ; on en sort par « Accueil » (`[data-navaides]`) ou en retouchant la collection. */
+    +colls.map(c=>hsRow({on:state.coll===c.id,label:esc(c.name),tail:num(collItems(c).length),
       mark:collIc(c),attrs:`data-collsel="${esc(c.id)}" aria-pressed="${state.coll===c.id?'true':'false'}"`})).join('')
     +hsRow({cls:'quiet',label:'Nouvelle collection',mark:uiIcon('plus',14),attrs:'data-collnew'});}   // A717 : plus de filet de fin — il séparait des bibliothèques (purgées de la colonne, A606) ; celui du pied suffit (A366 : jamais deux traits et rien entre)
 /* Les catégories du périmètre affiché, UNE PAR NOM (cf. homeSideHtml) — la colonne gauche et les pastilles du
@@ -20630,7 +20753,7 @@ function crossHitsHtml(q,other){
      on aurait basculé de type pour ne rien trouver. */
   // Les MÊMES prédicats que la liste, pas une copie : `state.scope` ne bornait plus rien (le
   // compte ne voyait que le Perso) et la catégorie s'y comparait par id, non par nom (v5.18).
-  const cran=x=>homeLibOn(x)&&catFilterOn(x);
+  const cran=x=>homeLibOn(x)&&catFilterOn(x);   // A_L3_2 : appelé sous `srchNeutre`, les crans sont levés — le renvoi compte l'union, comme la liste
   const T=qTerms(q);
   const n=other==='protocols'
     ?protocols.filter(p=>vis(p)&&cran(p)&&(hayMatch(protocolHaystack(p),T)||!!entityDocHit(p,T))).length
@@ -20666,7 +20789,8 @@ function docSnipHtml(e){
 function docHits(q){
   const T=qTerms(q).filter(t=>t.length>=2);
   if(!T.length||!attIx.size)return [];
-  /* A447 : les MÊMES crans que la liste (bibliothèque, catégorie) — un document d'une bibliothèque écartée n'est pas un résultat. */
+  /* A447 : les MÊMES crans que la liste (bibliothèque, catégorie) — un document d'une bibliothèque écartée n'est pas un résultat.
+     A_L3_2 : en recherche, `srchModel` l'appelle sous `srchNeutre` — la liste est l'union, les documents aussi. */
   const owner=docOwners(true,e=>homeLibOn(e)&&catFilterOn(e));
   const out=[];
   owner.forEach((o,id)=>{
@@ -20706,7 +20830,10 @@ function bindHomeChrome(rerender){
   const rr=()=>{if(homeTab()!=='aides'){state.homeTab='aides';if(state.selOn)selEnd();}rerender();};
   // Historique GLOBAL des sessions (v4.56.0, demande utilisateur) : la fenêtre existante en mode
   // « toutes les fiches » — l'entrée par fiche du menu ⋯ est inchangée.
-  qsa('[data-navaides]').forEach(b=>b.onclick=()=>setHomeTab('aides'));
+  /* A_L3_3 : « Accueil » ramène à l'accueil AU REPOS — sans le « Tout » des collections (purgé de la colonne), c'est la
+     porte qui referme une collection ouverte (le patron de « Tout afficher », `data-pgall`). */
+  qsa('[data-navaides]').forEach(b=>b.onclick=()=>{if(homeTab()==='aides'&&state.view==='library'&&(state.coll||state.cat||state.homeLib!=null)){
+    state.coll=null;state.cat='';state.homeLib=null;state.libLimit=LIB_PAGE;rerender();return;}setHomeTab('aides');});
   qsa('[data-navbiblio]').forEach(b=>b.onclick=()=>{if(homeTab()==='biblio'){state.cnav={};render();}else setHomeTab('biblio');});   // A601
   qsa('[data-sesshist]').forEach(b=>b.onclick=()=>openSessHist());
   qsa('[data-navme]').forEach(b=>b.onclick=()=>{if(homeTab()==='me'&&state.meSec){state.meSec=null;render();return;}openAuth();});   // A886 : retoucher « Moi » ramène à sa racine
@@ -20936,23 +21063,28 @@ const cochezLbl=n=>n>1?'Cochez les '+n+' restantes':'Cochez la restante';
 function sessionLive(id){const L=liveSessions[id];return !!(L&&L.started);}
 function dirLiveMs(id){const L=liveSessions[id];if(!L)return 0;
   const t0=L.startedAt||(L.rt&&L.rt.startedAt)||0;return t0?Math.max(0,Date.now()-t0):0;}
-/* A338 : UN état par rangée, le plus urgent, en mots : session vive > Brouillon / À relire >
-   À compléter > Sans date > À revérifier (+ date) > Validé(e) + date. Le dernier nœud du chrono
-   reste un texte nu : `paintDirLive` le réécrit chaque seconde. */
+/* A338 : l'état d'une rangée, en mots : session vive > brouillon / à relire > à compléter > sans date, puis
+   l'échéance (« △ À revérifier » + date, A_L3_1 : aussi derrière un statut) > Validé(e) + date. Le dernier nœud du
+   chrono reste un texte nu : `paintDirLive` le réécrit chaque seconde. */
 function dirStateHtml(x,fem,isLive){
   if(isLive)return `<span class="dir-st dir-live" data-dirlive="${esc(x.id)}"><span class="dl-dot" aria-hidden="true"></span><span class="sr-only">Session en cours depuis </span><span>Session </span>${esc(fmtMs(dirLiveMs(x.id)))}</span>`;
-  /* v5.30 (maquette v5) : les états d'attente sont des badges ACHROMATIQUES (○ / △ + mot, fond
-     --amb-2) ; seul « À revérifier » (> 2 ans) garde l'ambre. */
-  const k=statusKey(x.status);
-  if(k==='draft')return '<span class="dir-st b">○ Brouillon'+(x.ai===true?' · avec une IA':'')+'</span>';   // A900
-  if(k==='review')return '<span class="dir-st b">△ À relire</span>';
-  const sp=fem?completionSpots(x):[];
-  /* A460 : le badge se TAPE (toast, même porte `[data-todo]` que l'écran d'entrée) — son explication
-     n'existait qu'au survol, donc jamais au doigt ; il passe au-dessus du voile de la rangée (CSS). */
-  if(sp.length)return `<span class="dir-st b" role="button" tabindex="0" data-todo title="Reste à compléter : ${esc(sp.join(' · '))} — remplacez les mentions « à compléter » par vos informations locales.">△ À compléter</span>`;
-  if(!x.validatedAt)return '<span class="dir-st b">△ Sans date</span>';
-  const d=esc(fmtDateShort(x.validatedAt)),full=esc(fmtDate(x.validatedAt));
-  if(reviewDue(x))return `<span class="dir-st w" title="${full} — plus de ${reviewSpan(x.reviewEvery)} : à revérifier">△ À revérifier <span class="d">${d}</span></span>`;   // A702 : le △ revient — une couleur n'est jamais seule (règle 8)
+  /* A_L3_1 (amende A347 et A338) — LE STATUT D'AUTEUR EN TEXTE GRIS, SANS GLYPHE : « brouillon », « à relire »,
+     « à compléter », « sans date », dans la phrase de la sous-ligne (« adulte · à relire »). Ce sont des tâches d'auteur,
+     pas des risques en soin : le △ ambre ne reste qu'à l'échéance dépassée (A702) et aux doses (règle 8). Et l'échéance
+     ne se tait plus derrière le statut : « à relire · △ À revérifier 03/2024 » (planche R19) — un état d'auteur et un
+     état du contenu ne sont pas le même registre, A338 n'en gardait qu'un. */
+  const k=statusKey(x.status);let st='',at='';
+  if(k==='draft')st='brouillon'+(x.ai===true?' · avec une IA':'');   // A900
+  else if(k==='review')st='à relire';
+  else{const sp=fem?completionSpots(x):[];
+    /* A460 : « à compléter » se TAPE (toast, même porte `[data-todo]` que l'écran d'entrée) — son explication
+       n'existait qu'au survol, donc jamais au doigt ; il passe au-dessus du voile de la rangée (CSS). */
+    if(sp.length){st='à compléter';at=` role="button" tabindex="0" data-todo title="Reste à compléter : ${esc(sp.join(' · '))} — remplacez les mentions « à compléter » par vos informations locales."`;}
+    else if(!x.validatedAt)st='sans date';}
+  const d=x.validatedAt?esc(fmtDateShort(x.validatedAt)):'',full=x.validatedAt?esc(fmtDate(x.validatedAt)):'';
+  const due=reviewDue(x),dueT=due?`${full} — plus de ${reviewSpan(x.reviewEvery)} : à revérifier`:'';
+  if(st)return `<span class="dir-st"${at}>${esc(st)}${due?` · <span class="dir-stw" title="${dueT}">△ À revérifier <span class="d">${d}</span></span>`:''}</span>`;
+  if(due)return `<span class="dir-st w" title="${dueT}">△ À revérifier <span class="d">${d}</span></span>`;   // A702 : le △ revient — une couleur n'est jamais seule (règle 8)
   return `<span class="dir-st" title="${full} — à revérifier à partir de ${esc(reviewFrom(x))}">Validé${fem?'e':''} <span class="d">${d}</span></span>`;}
 function paintDirLive(){
   document.querySelectorAll('[data-dirlive]').forEach(e=>{
@@ -21069,7 +21201,7 @@ function pgHeadHtml(title,opts){opts=opts||{};
      n'y avait que « Tout afficher », DANS la carte de la collection, pour en sortir ; le geste retour du système y
      mène aussi (`_hViewLevels`). */
   const bk=opts.meback?`<button type="button" class="pg-btn" data-meback aria-label="Moi">${uiIcon('chev',14,{sw:2.6,cls:'tic ctg-bk'})}<span class="pg-bk-t">Moi</span></button>`   // A880
-    :opts.sel&&state.coll?`<button type="button" class="pg-btn" data-collback aria-label="Accueil">${uiIcon('chev',14,{sw:2.6,cls:'tic ctg-bk'})}<span class="pg-bk-t">Accueil</span></button>`:'';
+    :(opts.sel||opts.collback)&&state.coll?`<button type="button" class="pg-btn" data-collback aria-label="Accueil">${uiIcon('chev',14,{sw:2.6,cls:'tic ctg-bk'})}<span class="pg-bk-t">Accueil</span></button>`:'';
   return `<div class="pg-top"><span class="pg-l">${bk}${opts.sel?selTogHtml():''}</span>`
     +`<span class="pg-tt" aria-hidden="true">${esc(pk?pk.t:title)}</span><span class="pg-r">${nw}</span></div>`
     +(pk?pgPickHtml(pk):`<h1 class="pg-ttl">${esc(title)}</h1>`);}
@@ -21264,7 +21396,7 @@ function tbPillClip(tabs,x,w){const W=tabs.clientWidth;return 'inset(0 '+Math.ma
 function tbPillPlace(tabs,cible){if(!tabs)return;const p=tabs.querySelector('.tb-pill'),t=cible||tabs.querySelector('.tb-tab.on');if(!p)return;
   if(!t){p.style.opacity='0';return;}
   p.style.opacity='1';p.style.clipPath=tbPillClip(tabs,t.offsetLeft,t.offsetWidth);}
-function tbSearchOpen(){if(homeTab()!=='aides'){state.homeTab='aides';render();}
+function tbSearchOpen(){if(homeTab()!=='aides'&&homeTab()!=='biblio'){state.homeTab='aides';render();}   // A_L3_2 : le catalogue garde sa recherche
   _tbSrch=true;syncTabBar();const q=document.getElementById('q');if(q)q.focus({preventScroll:true});}
 /* On quitte la recherche quand le champ est vide ET que le focus a quitté le dock (pas au tap du filtre). */
 function tbSearchMaybeClose(horsDock){setTimeout(()=>{if(!_tbSrch||txNorm(String(state.q||'')))return;
@@ -21602,8 +21734,8 @@ function ctgCatId(x){const c=catOf(x);return c?c.id:'';}
 function ctgRowHtml(attrs,label,o){o=o||{};
   return `<button type="button" class="ctg-row" ${attrs}>`
     +(o.dot?`<span class="ctg-ic">${o.dot}</span>`:o.ic?`<span class="ctg-ic" aria-hidden="true">${o.ic}</span>`:'')
-    +`<span class="ctg-tx"><span class="ctg-l">${esc(label)}</span>${o.sub||(o.warn&&o.warnBas)?`<span class="ctg-s">${esc(o.sub||'')}${o.warn&&o.warnBas?`${o.sub?' · ':''}<span class="ctg-w">△ ${esc(o.warn)}</span>`:''}</span>`:''}</span>`
-    +(o.warn&&!o.warnBas?`<span class="ctg-w">△ ${esc(o.warn)}</span>`:'')
+    +`<span class="ctg-tx"><span class="ctg-l">${esc(label)}</span>${o.sub||(o.warn&&o.warnBas)?`<span class="ctg-s">${esc(o.sub||'')}${o.warn&&o.warnBas?`${o.sub?' · ':''}<span class="ctg-w">${esc(o.warn)}</span>`:''}</span>`:''}</span>`
+    +(o.warn&&!o.warnBas?`<span class="ctg-w">${esc(o.warn)}</span>`:'')
     +`<span class="ctg-n">${o.n!=null?o.n:''}</span><span class="dir-chev" aria-hidden="true">${uiIcon('chev',14,{sw:2.4})}</span></button>`;}
 function ctgItems(){const N=state.cnav||{},F=state.ctf||{};let a=homeVis();
   if(N.tout){
@@ -21619,10 +21751,22 @@ function renderCatalogue(cfg){
   const vis=homeVis(),bibs=bibGroups(vis,true).filter(g=>g.key!=null);
   const libG=N.lib!=null?bibs.find(g=>g.key===N.lib):null;
   if(N.lib!=null&&!libG){state.cnav={};return renderCatalogue(cfg);}   // bibliothèque disparue (déconnexion, retrait) : racine
+  /* A_L3_3 (planche 8 ; amende A601, A606, reprend A489) — UNE SEULE BIBLIOTHÈQUE : l'onglet ouvre SA liste, titrée de
+     son nom, sans « Tout » (avec une seule bibliothèque, « Tout » et elle sont la même liste — mesuré : la racine
+     montrait « Tout · 3 » puis « Perso · 3 », deux portes vers les mêmes trois éléments). La liste est celle de « Tout »
+     (filtres, tri, sélection), sans le filtre Bibliothèque ; ses catégories restent des portes (volets) et des filtres.
+     Dès qu'une deuxième bibliothèque arrive, la racine et « Tout » reviennent — rien n'est retenu. */
+  const une=bibs.length===1?bibs[0]:null;
+  if(une&&N.cat==null&&!N.tout){state.cnav={tout:true};return renderCatalogue(cfg);}
+  if(une)F.lib=null;
   if(!tn)return renderCatalogueVolets(cfg,vis,bibs,libG);   // A602 : en large, des volets
+  if(ctgSrchOn()){ctgSrchPhone(cfg,N,libG);return;}   // A_L3_2 : la recherche reste dans le catalogue
   let ttl='Bibliothèques',eye='',sub='',back=null,body='',liste=false;
   const libSub=g=>[g.lib?libWho(g):'vous seul',nb(g.items.length,'élément')].join(' · ');
-  if(N.tout){liste=true;ttl='Tout';back='Bibliothèques';
+  if(N.tout&&une){liste=true;ttl=une.L;eye='Bibliothèque · '+(une.lib?libWho(une):'vous seul');   // A_L3_3
+    const it=ctgItems(),rel=it.filter(ctgRelire).length;sub=nb(it.length,'élément')+(rel?' · '+rel+' à relire':'');
+    body=ctgFiltresHtml(true)+ctgListHtml(cfg,it,F.type!=='all'||F.cat?'Aucun élément ne correspond à ces filtres.':'Cette bibliothèque est vide.','lib')+ctgMgrHtml(une)+ctgRacineGestion(true);}
+  else if(N.tout){liste=true;ttl='Tout';back='Bibliothèques';
     const it=ctgItems();sub=nb(it.length,'élément')+' · '+(F.lib!=null?homeLibLblOf(F.lib):nb(bibs.length,'bibliothèque'));
     body=ctgFiltresHtml()+ctgListHtml(cfg,it,'Aucun élément ne correspond à ces filtres.');}
   else if(libG&&N.cat!=null){liste=true;const c=N.cat?categories.find(k=>k.id===N.cat):null;
@@ -21636,7 +21780,7 @@ function renderCatalogue(cfg){
   else{sub=nb(bibs.length,'bibliothèque')+' · '+nb(vis.length,'élément');
     body=`<div class="ctg-book">${ctgRowHtml('data-ctgtout','Tout',{ic:uiIcon('list',18),sub:'Aides et protocoles de toutes les bibliothèques · filtrer, trier, sélectionner',n:vis.length})}</div>`
       +`<h2 class="ctg-h">Vos bibliothèques</h2><div class="ctg-book">`
-      +bibs.map(g=>{const rel=g.items.filter(ctgRelire).length;return ctgRowHtml(`data-ctglib="${esc(g.key)}"`,g.L,{ic:uiIcon(g.lib?'users':'user',18),sub:libSub(g),n:g.items.length,warn:rel?rel+' à relire':''});}).join('')+`</div>`+ctgRacineGestion();}
+      +bibs.map(g=>{const rel=g.items.filter(ctgRelire).length;return ctgRowHtml(`data-ctglib="${esc(g.key)}"`,g.L,{ic:uiIcon(g.lib?'users':'user',18),sub:libSub(g),n:g.items.length,warn:rel?rel+' à relire':'',warnBas:true});}).join('')+`</div>`+ctgRacineGestion();}   // A_L3_1 : « vous seul · 2 éléments · 2 à relire », dans la sous-ligne (planche 6)
   const selPossible=liste&&ctgItems().some(x=>canEditFiche(x));
   const right=liste&&!state.selOn&&selPossible?`<button type="button" class="pg-btn" id="selTog">Sélectionner</button>`:'';
   // A632 : « Créer » aussi aux Bibliothèques (au téléphone, dans la rangée du haut ; au bureau, `#hdrNew` de l'en-tête).
@@ -21651,14 +21795,32 @@ function renderCatalogue(cfg){
   main.querySelectorAll('[data-ctgback]').forEach(b=>b.onclick=()=>go(N.tout||N.cat==null?{}:{lib:N.lib}));
   main.querySelectorAll('[data-ctgtout]').forEach(b=>b.onclick=()=>go({tout:true}));
   main.querySelectorAll('[data-ctglib]').forEach(b=>b.onclick=()=>go({lib:b.dataset.ctglib}));
-  main.querySelectorAll('[data-ctgcat]').forEach(b=>b.onclick=()=>go({lib:N.lib,cat:b.dataset.ctgcat}));
+  main.querySelectorAll('[data-ctgcat]').forEach(b=>b.onclick=()=>go({lib:N.lib!=null?N.lib:une?une.key:N.lib,cat:b.dataset.ctgcat}));   // A_L3_3 : sous « Tout » implicite, la bibliothèque unique
   main.querySelectorAll('[data-ctgmgr]').forEach(b=>b.onclick=()=>openCatMgr(b.dataset.ctgmgr||null));
   if(liste)ctgBindListe(cfg,vis,F);
   else syncTabBar();
   bindHomeChrome(redo);bindPgHead(redo);placeFooter();_histSync();}
+/* A_L3_2 — CHERCHER DEPUIS BIBLIOTHÈQUES : on y RESTE (la saisie ne bascule plus vers l'accueil, A365 amendé). L'écran
+   prend le titre de la requête, garde son « ‹ » (on remonte d'un cran sans perdre la recherche) ; le contexte d'où l'on
+   cherchait passe en tête (`srchCtx`). Le modèle est celui de l'accueil (`_srch`, calculé par `renderHomeList`). */
+const ctgSrchOn=()=>!!(_srch&&txNorm(state.q));
+function ctgSrchPhone(cfg,N,libG){const S=_srch,redo=cfg.rerender;
+  const bk=N.tout?'Bibliothèques':libG&&N.cat!=null?libG.L:libG?'Bibliothèques':'';
+  const nouv=!state.selOn&&canEditScope(crtScope())?`<button type="button" class="pg-btn" id="pgNew" aria-label="Créer">${uiIcon('plus',16,{sw:2.4})}<span class="pg-new-t">Créer</span></button>`:'';
+  main.innerHTML=`<div class="home-main"><section class="hv-page ctg-page">`
+    +(state.selOn?selTopHtml():`<div class="pg-top"><span class="pg-l">${bk?`<button type="button" class="pg-btn" data-ctgback aria-label="${esc(bk)}">${uiIcon('chev',14,{sw:2.6,cls:'tic ctg-bk'})}<span class="pg-bk-t">${esc(bk)}</span></button>`:''}</span><span class="pg-tt" aria-hidden="true">${esc(srchTitre())}</span><span class="pg-r">${nouv}</span></div>`)
+    +`<h1 class="pg-ttl">${esc(srchTitre())}</h1>${selBarHtml()}${homeJoinHtml()}${srchCtxHtml(S.ctx)}${srchBodyHtml(cfg,S)}</section></div>`;
+  main.querySelectorAll('[data-ctgback]').forEach(b=>b.onclick=()=>{state.cnav=N.tout||N.cat==null?{}:{lib:N.lib};if(state.selOn)selEnd();redo();window.scrollTo(0,0);});
+  ctgSrchBind(cfg);}
+function ctgSrchBind(cfg){const redo=cfg.rerender;
+  ctgBindListe(cfg,homeVis(),state.ctf);
+  if(cfg.bind)cfg.bind(cfg);
+  srchBind(cfg);
+  {const hj=document.getElementById('homeJoin');if(hj)hj.onclick=()=>openJoinScreen(hj.dataset.code||'');}
+  bindHomeChrome(redo);bindPgHead(redo);placeFooter();_histSync();}
 /* A602 — LE CATALOGUE DANS LA PILE DE RETOUR (A430) : racine 0, une bibliothèque ou « Tout » 1, une catégorie 2. Le
    geste « retour » du système remonte d'un niveau, par le même chemin que « ‹ » (`ctgUp`). */
-const ctgDepth=()=>{const N=state.cnav||{};return N.tout?(tabNavOn()?1:0):N.lib!=null?(N.cat!=null?2:1):0;};   // A708 : en volets, la racine AFFICHE déjà « Tout » — le cliquer n'empile pas un retour sans effet
+const ctgDepth=()=>{const N=state.cnav||{},une=!!ctgUneG();return N.tout?(tabNavOn()&&!une?1:0):N.lib!=null?(N.cat!=null?(une?1:2):1):0;};   // A_L3_3 : une seule bibliothèque, sa liste EST la racine   // A708 : en volets, la racine AFFICHE déjà « Tout » — le cliquer n'empile pas un retour sans effet
 function ctgUp(){const N=state.cnav||{};state.cnav=N.tout||N.cat==null?{}:{lib:N.lib};if(state.selOn)selEnd();render();}
 /* A602 — LE CATALOGUE EN VOLETS (planche « Architecture de l'accueil », B tablette et ordinateur). Volet 1 : « Tout » et
    les bibliothèques ; volet 2 (≥ 1200 px effectifs) : les catégories de la bibliothèque choisie ; sous 1200, ces
@@ -21667,31 +21829,38 @@ function ctgUp(){const N=state.cnav||{};state.cnav=N.tout||N.cat==null?{}:{lib:N
    ou ceux d'une catégorie. Pas de bouton retour : le volet montre où l'on est. */
 function renderCatalogueVolets(cfg,vis,bibs,libG){
   const N=state.cnav,F=state.ctf,redo=cfg.rerender;
-  const libRows=bibs.map(g=>{const on=libG&&libG.key===g.key,rel=g.items.filter(ctgRelire).length;
+  /* A_L3_3 : une seule bibliothèque — pas de rangée « Tout », la bibliothèque est la courante, ses catégories ouvertes. */
+  const une=bibs.length===1?bibs[0]:null,show=libG||une;
+  const libRows=bibs.map(g=>{const on=show&&show.key===g.key,rel=g.items.filter(ctgRelire).length;
     return ctgRowHtml(`data-ctglib="${esc(g.key)}"${on?' aria-current="true"':''}`,g.L,{ic:uiIcon(g.lib?'users':'user',18),sub:g.lib?libWho(g):'vous seul',n:g.items.length,warn:rel?rel+' à relire':'',warnBas:true})
       +(on?`<div class="ctg-nest">${ctgCatRows(g,N.cat)}${ctgMgrRows(g)}</div>`:'');}).join('');
   const toutOn=!libG;
-  const v1=`<div class="ctg-v1"><div class="ctg-book">${ctgRowHtml('data-ctgtout'+(toutOn?' aria-current="true"':''),'Tout',{ic:uiIcon('list',18),n:vis.length})}</div>`
-    +`<h2 class="ctg-h">Vos bibliothèques</h2><div class="ctg-book">${libRows}</div>${ctgRacineGestion(!!libG)}</div>`;
-  const v2=libG?`<div class="ctg-v2"><span class="ctg-eye">Bibliothèque · ${esc(libG.lib?libWho(libG):'vous seul')}</span><h2 class="ctg-v2t">${esc(libG.L)}</h2><div class="ctg-book">${ctgCatRows(libG,N.cat)}</div>${ctgMgrHtml(libG)}</div>`:'';
+  const v1=`<div class="ctg-v1">${une?'':`<div class="ctg-book">${ctgRowHtml('data-ctgtout'+(toutOn?' aria-current="true"':''),'Tout',{ic:uiIcon('list',18),n:vis.length})}</div>`}`
+    +`<h2 class="ctg-h">${une?'Votre bibliothèque':'Vos bibliothèques'}</h2><div class="ctg-book">${libRows}</div>${ctgRacineGestion(!!show)}</div>`;
+  const v2=show?`<div class="ctg-v2"><span class="ctg-eye">Bibliothèque · ${esc(show.lib?libWho(show):'vous seul')}</span><h2 class="ctg-v2t">${esc(show.L)}</h2><div class="ctg-book">${ctgCatRows(show,N.cat)}</div>${ctgMgrHtml(show)}</div>`:'';
   let ttl,sub,it,filtres='',vide;
   if(toutOn){state.cnav=N.tout?N:{};
     const save=state.cnav;state.cnav={tout:true};it=ctgItems();state.cnav=save;
-    ttl='Tout';sub=nb(it.length,'élément')+' · '+(F.lib!=null?homeLibLblOf(F.lib):nb(bibs.length,'bibliothèque'));filtres=ctgFiltresHtml();vide='Aucun élément ne correspond à ces filtres.';}
+    if(une){ttl=une.L;sub=nb(it.length,'élément');filtres=ctgFiltresHtml(true);vide=F.type!=='all'||F.cat?'Aucun élément ne correspond à ces filtres.':'Cette bibliothèque est vide.';}   // A_L3_3
+    else{ttl='Tout';sub=nb(it.length,'élément')+' · '+(F.lib!=null?homeLibLblOf(F.lib):nb(bibs.length,'bibliothèque'));filtres=ctgFiltresHtml();vide='Aucun élément ne correspond à ces filtres.';}}
   else if(N.cat!=null){it=ctgItems();const c=N.cat?categories.find(k=>k.id===N.cat):null;ttl=c?c.name:'Sans catégorie';sub=libG.L+' · '+nb(it.length,'élément');vide='Cette catégorie est vide.';}
   else{it=libG.items.slice().sort(byTitle);ttl=libG.L;sub='tous ses éléments · '+nb(it.length,'élément');vide='Cette bibliothèque est vide.';}
-  const selPossible=it.some(x=>canEditFiche(x));
-  const main_=`<div class="ctg-main"><div class="ctg-th"><h2 class="hv-title">${esc(ttl)}</h2><span class="ctg-sub">${esc(sub)}</span><span class="ctg-sp"></span>`
+  const selPossible=it.some(x=>canEditFiche(x)),S=ctgSrchOn()?_srch:null;
+  /* A_L3_2 : en recherche, les volets restent (ils disent où l'on est) ; le contenu devient les résultats. */
+  const main_=S?`<div class="ctg-main"><div class="ctg-th"><h2 class="hv-title">${esc(srchTitre())}</h2><span class="ctg-sp"></span></div>${selBarHtml()}`
+      +srchBarHtml(srchCompte(S.list.length,S.nDocs))+homeJoinHtml()+srchCtxHtml(S.ctx)+srchBodyHtml(cfg,S)+`</div>`
+    :`<div class="ctg-main"><div class="ctg-th"><h2 class="hv-title">${esc(ttl)}</h2><span class="ctg-sub">${esc(sub)}</span><span class="ctg-sp"></span>`
     +`${!state.selOn&&selPossible?'<button type="button" class="rang-btn" id="selTog">Sélectionner</button>':''}</div>${selBarHtml()}${filtres}`
-    +ctgListHtml(cfg,it,vide,N.cat!=null?true:(libG?'lib':false))+`</div>`;
+    +ctgListHtml(cfg,it,vide,N.cat!=null?true:(show?'lib':false))+`</div>`;
   const colY=[...main.querySelectorAll('.ctg-v1,.ctg-v2')].map(e=>e.scrollTop);   // A800 : une colonne défile seule ; le redessin ne la remonte pas
-  main.innerHTML=homeSideHtml()+`<div class="home-main"><section class="hv-page ctg-page ctg-volets${libG?' a-v2':''}">${v1}${v2}${main_}</section></div>`;
+  main.innerHTML=homeSideHtml()+`<div class="home-main"><section class="hv-page ctg-page ctg-volets${show?' a-v2':''}">${v1}${v2}${main_}</section></div>`;
   main.querySelectorAll('.ctg-v1,.ctg-v2').forEach((e,i)=>{if(colY[i])e.scrollTop=colY[i];});
   const go=n=>{state.cnav=n;if(state.selOn)selEnd();redo();};
   main.querySelectorAll('[data-ctgtout]').forEach(b=>b.onclick=()=>go({tout:true}));
   main.querySelectorAll('[data-ctglib]').forEach(b=>b.onclick=()=>go({lib:b.dataset.ctglib}));
-  main.querySelectorAll('[data-ctgcat]').forEach(b=>b.onclick=()=>go({lib:N.lib,cat:b.dataset.ctgcat}));
+  main.querySelectorAll('[data-ctgcat]').forEach(b=>b.onclick=()=>go({lib:N.lib!=null?N.lib:une?une.key:N.lib,cat:b.dataset.ctgcat}));   // A_L3_3 : sous « Tout » implicite, la bibliothèque unique
   main.querySelectorAll('[data-ctgmgr]').forEach(b=>b.onclick=()=>openCatMgr(b.dataset.ctgmgr||null));
+  if(S){ctgSrchBind(cfg);return;}
   ctgBindListe(cfg,vis,F);
   bindHomeChrome(redo);bindPgHead(redo);placeFooter();_histSync();}
 /* A606 — LES PORTES DE GESTION VIVENT DANS LE CATALOGUE (elles étaient dans la colonne, qui ne filtre plus) : « Gérer les
@@ -21720,11 +21889,11 @@ function ctgCatRows(g,cur){
       return ctgRowHtml(`data-ctgcat="${esc(k.c.id)}"${on(k.c.id)}`,k.c.name,{dot:catDotHtml([safeColor(k.c.color)].filter(Boolean),'cat-dot'),n:k.items.length,warn:rel?rel+' à relire':'',warnBas:true});}).join('')   // A627 : sous le nom, comme une bibliothèque (A589 §4)
     +(sans.length?ctgRowHtml('data-ctgcat=""'+on(''),'Sans catégorie',{ic:uiIcon('list',16),n:sans.length}):'');}
 /* Les puces de filtre de « Tout » (Type, Bibliothèque, Catégorie, Trier) — partagées par les deux dessins. */
-function ctgFiltresHtml(){const F=state.ctf;
+function ctgFiltresHtml(sansLib){const F=state.ctf;   // `sansLib` : une seule bibliothèque (A_L3_3), le filtre n'a rien à choisir
   const lbl=(k,v,on)=>`<button type="button" class="ctg-f${(on==null?v:on)?' on':''}" data-ctgf="${k}" aria-haspopup="listbox">${esc(v||({type:'Type',lib:'Bibliothèque',cat:'Catégorie',sort:'Trier'})[k])}${uiIcon('chev',11,{sw:2.4})}</button>`;
   return `<div class="ctg-fs" role="group" aria-label="Filtres de « Tout »">`
     +lbl('type',F.type!=='all'?(CTG_TYPES.find(t=>t[0]===F.type)||[])[1]:'')
-    +lbl('lib',F.lib!=null?homeLibLblOf(F.lib):'')
+    +(sansLib?'':lbl('lib',F.lib!=null?homeLibLblOf(F.lib):''))
     +lbl('cat',F.cat?(catsUtilesAll().find(c=>txNorm(c.name)===F.cat)||(categories||[]).find(c=>c&&txNorm(c.name||'')===F.cat)||{name:F.cat}).name:'')   // A708 : jamais la clé normalisée à l'écran
     +lbl('sort',F.sort==='recent'?'Plus récentes':F.sort==='todo'?'Tâches d’abord':'A → Z',F.sort==='recent'||F.sort==='todo')
     +((F.type!=='all'||F.lib!=null||F.cat)?`<button type="button" class="linkbtn ctg-raz" data-ctgraz>Tout effacer</button>`:'')
@@ -21783,8 +21952,11 @@ function tbDragBind(tabs){if(!tabs)return;let st=null,just=false;
 /* A606 — le bas du lanceur : les éléments ouverts le plus récemment (`_frecency`, déjà tenu par `bumpUsage` à chaque
    ouverture — aucune donnée nouvelle), puis la porte vers « Tout » du catalogue. */
 let LANCEUR_SEUIL=0;   // A911 : le lanceur dès le premier élément (amende A606 § 2). `let` : un harnais qui mesure le RÉPERTOIRE le relève
-function lanceurBasHtml(list,listR,rowsIn){
-  const byId=new Map(listR.map(x=>[x.id,x]));
+/* A_L3_4 (planche 15, « à taire ») : « Ouvertes récemment » ne redit pas l'Accès direct — après une session, l'ACR paraissait
+   deux fois sur l'accueil, en tuile et dessous. Un élément déjà en tuile (`enTuile`) n'y entre pas ; les cinq places vont
+   aux suivants. (Une session vive n'y est déjà pas : `listR` l'a retirée pour « En cours », A523.) */
+function lanceurBasHtml(list,listR,rowsIn,enTuile){
+  const byId=new Map(listR.filter(x=>!(enTuile&&enTuile.has(x.id))).map(x=>[x.id,x]));
   const rec=Object.keys(_frecency).filter(id=>(_frecency[id].t||0)>0&&byId.has(id)).sort((a,b)=>_frecency[b].t-_frecency[a].t).slice(0,5).map(id=>byId.get(id));
   return (rec.length?`<div class="qa-sec"><div class="dir-book recents${state.homeCompact?' compact':''}"><div class="dir-g"><div class="dir-l"><span class="dir-ll">Ouvertes récemment</span><span class="dir-lr"></span><span class="dir-ln">${rec.length}</span></div><div class="dir-grid">${rowsIn(rec)}</div></div></div></div>`:'')
     +`<div class="dir-book hc-book"><div class="dir-g"><div class="dir-grid"><button type="button" class="hc-row hc-all" data-gotout>`
@@ -21808,8 +21980,10 @@ function renderHomeList(cfg){
      sections, il ne filtre jamais (`state.scope` ne borne plus l'accueil ; les brouillons se
      décident par fiche, canEditFiche). */
   const canEdit=true;
-  let list=cfg.list(q,canEdit);
-  if(state.homeRev)list=list.filter(x=>x.status==='draft'||x.status==='review'||reviewDue(x));   // « Afficher : à relire »
+  /* A_L3_2 : en recherche, le corpus est l'union (`srchNeutre`) ; les crans posés deviennent le CONTEXTE (`srchCtx`). */
+  if(!q)state.qNoCtx=null;
+  let list=q?srchNeutre(()=>cfg.list(q,canEdit)):cfg.list(q,canEdit);
+  if(state.homeRev&&!q)list=list.filter(x=>x.status==='draft'||x.status==='review'||reviewDue(x));   // « Afficher : à relire »
   /* PROVENANCE : un même titre dans PLUSIEURS bibliothèques est un risque de confusion
      clinique — ces rangées-là disent leur bibliothèque même en rangement « bibliothèque ». */
   {const m=Object.create(null);
@@ -21821,21 +21995,23 @@ function renderHomeList(cfg){
      sous les filtres du moment — proposer un mot que le cran courant écarte rendrait zéro. */
   let corrige=null;
   _qEff='';
-  if(q&&!list.length&&!docHits(q).length){
+  if(q&&!list.length&&!srchNeutre(()=>docHits(q)).length)srchNeutre(()=>{
     const tous=cfg.list('',canEdit),P=new Set(protocols);
     const V=libVocab(tous,(categories||[]).map(c=>c&&c.name)),C=libVocabCorps(tous,x=>P.has(x)?protocolHaystack(x):ficheHaystack(x));
     /* A739 : titres d'abord, contenu en second rang ; si le rapprochement vers un titre ne rend rien, le contenu seul. */
     for(const fx of [spellFix(q,V,C),spellFix(q,[],C)]){
       if(!fx||fx===q)continue;
       const l2=cfg.list(fx,canEdit);
-      if(l2.length){corrige={saisi:String(state.q||'').trim(),montre:fx};list=l2;_qEff=fx;break;}}}
+      if(l2.length){corrige={saisi:String(state.q||'').trim(),montre:fx};list=l2;_qEff=fx;break;}}});
   _homeN=list.length;
   // La STRUCTURE dépend de la largeur (colonne gauche en large) : mqHomeWide re-rend au seuil.
   const wide=mqHomeWide.matches;
-  if((wide||tabNavOn())&&homeTab()!=='aides'){renderHomeTab(cfg);return;}   // A517 : les onglets du téléphone aussi
+  const S=_srch=q?srchModel(cfg,q,list,corrige):null;
   /* Le déclencheur de filtre est PEINT à chaque rendu (statique dans le dock, jamais recréé) ;
-     type + catégorie s'ouvrent en feuille à TOUTES les largeurs depuis v5.18. */
-  syncDockFilt(true);
+     type + catégorie s'ouvrent en feuille à TOUTES les largeurs depuis v5.18. A_L3_2 : la recherche vit aussi dans
+     le catalogue, ses crans de type et son compte avec elle. */
+  syncDockFilt(homeTab()==='aides'||homeTab()==='biblio',S?srchCompte(S.list.length,S.nDocs):'');
+  if((wide||tabNavOn())&&homeTab()!=='aides'){renderHomeTab(cfg);return;}   // A517 : les onglets du téléphone aussi
   /* Le pied nomade se parque avant le wipe (cfg.rerender écrase `main` sans passer par render). */
   rescueFooter();
   /* ACCUEIL v5.18 (maquettes « Accueil — la barre d'en-tête »). RECHERCHE : liste plate triée
@@ -21863,21 +22039,11 @@ function renderHomeList(cfg){
                   :cfg.empty.libRead}</div>`;
   let listHtml,railHtml='';
   if(q){
-    const dh=docHitsHtml(q);
-    listHtml=(corrige?`<div class="fix-line">Aucun résultat pour «&nbsp;<b>${esc(corrige.saisi)}</b>&nbsp;» · affiché&nbsp;: «&nbsp;<b>${esc(corrige.montre)}</b>&nbsp;»</div>`:'')
-      +`<div class="list-title">${cfg.listTitle()} <span>— ${list.length} ${cfg.countLbl(list.length)}</span></div>`
-      /* A447 : les filtres posés se lisent AUSSI sous les résultats — la recherche cherche DANS les crans (bibliothèque,
-         catégorie, type) ; sans les puces, un résultat écarté par la colonne gauche manquait sans raison visible. */
-      +(state.selOn?'':filtersBarHtml())
-      +crossHitsHtml(q,cfg.crossKind)
-      /* LE GROUPE « DOCUMENTS » VIENT APRÈS LA LISTE, jamais entre son titre et ses rangées :
-         on cherche d'abord une aide, une annexe ensuite. Et quand RIEN d'autre ne correspond,
-         « Aucun résultat » serait FAUX — il y a bien un résultat, dans un document ; l'état vide
-         le dit alors au lieu d'affirmer le contraire de ce qui est affiché juste en dessous. */
-      +`<div class="dir-wrap">${list.length?`<div class="dir-grid flat">${list.slice(0,state.libLimit).map(cfg.row).join('')}</div>`
-        +(list.length>state.libLimit?`<button class="btn" id="showMore" style="width:100%;margin-top:8px">Afficher plus (${list.length-state.libLimit} ${cfg.remainLbl(list.length-state.libLimit)})</button>`:'')
-        :(dh?emptyLine('Aucune aide ni protocole ne correspond — mais un document joint, oui :'):emptyHtml)}</div>`
-      +dh;
+    /* A_L3_2 (amende A447) : le titre est la requête, le contexte une pastille, les résultats « Dans … » puis
+       « Ailleurs » ; ni « Sélectionner » ni « Affichage » pendant une recherche. Au bureau, les crans de type et le
+       compte sont dans la page (le dock du bureau n'a pas de rangée de crans). */
+    listHtml=(tabNavOn()?'':`<div class="dir-h dir-sum"><h1 class="pg-ttl">${esc(srchTitre())}</h1></div>`+srchBarHtml(srchCompte(S.list.length,S.nDocs)))
+      +srchCtxHtml(S.ctx)+srchBodyHtml(cfg,S);
   }else{
     const tiles=qaPick(list,pins);
     /* A523 (A510 §6, remplace la carte sombre « Session en cours ») : une aide en session SORT de sa section et
@@ -21977,7 +22143,7 @@ function renderHomeList(cfg){
          est l'étoile d'une rangée (« Tout », recherche). Une note grise, pas un bandeau : rien à fermer. */
       +(lanceur&&!tiles.length&&!state.selOn&&!state.coll?`<div class="qa-sec lan-vide"><span class="lan-vi" aria-hidden="true">${pinIcon(false)}</span><span>Épinglez une aide ou un protocole pour l’ouvrir d’ici, en un toucher.</span></div>`:'')
       +collSec+toutHead
-      +(lanceur?lanceurBasHtml(list,listR,rowsIn):
+      +(lanceur?lanceurBasHtml(list,listR,rowsIn,new Set(tiles.map(x=>x.id))):
        (!wide&&!state.selOn&&!tabNavOn()?collRailHtml():'')+(state.selOn?'':collHeadHtml())
       +`<div class="dir-book tout${state.homeCompact?' compact':''}${homeGroupKey()==='cat'?' by-cat':''}">`
       +az.map(g=>{const plie=!!g.L&&_homeFold.fold.has(foldKey(g));
@@ -22006,7 +22172,7 @@ function renderHomeList(cfg){
   main.innerHTML=`
     ${wide?homeSideHtml():''}
     <div class="home-main">
-    ${tabNavOn()&&!state.selOn?((lanceur||chargement)?pgHeadHtml('Accueil',{create:true}):pgHeadHtml('Aides',{sel:true,create:true,chips:true})):''}${tabNavOn()?selTopHtml():''}
+    ${tabNavOn()&&!state.selOn?(q?pgHeadHtml(srchTitre(),{create:true,collback:true}):(lanceur||chargement)?pgHeadHtml('Accueil',{create:true}):pgHeadHtml('Aides',{sel:true,create:true,chips:true})):''}${tabNavOn()?selTopHtml():''}
     ${selBarHtml()}
     ${state.selOn?'':homeJoinHtml()}
     <div class="notice" id="syncErrNotice" hidden></div>
@@ -22085,6 +22251,7 @@ function renderHomeList(cfg){
      nulle part. C'est la doctrine du fichier appliquée : « corriger le chrome d'accueil =
      corriger ICI, une seule fois » — un binder qui nomme une vue en dur la contredit. */
   if(cfg.bind)cfg.bind(cfg);
+  if(S)srchBind(cfg);   // A_L3_2
   placeFooter();   // accueil large : le pied de page (version/synchro/stockage) vit en bas de la sidebar
 }
 /* Configuration EXTRAITE (lot T9) : les deux vues filtrées et la vue unifiée lisent la
@@ -22092,8 +22259,6 @@ function renderHomeList(cfg){
 function _homeCfgF(){return {rerender:renderFiches,crossKind:'protocols',create:openCreateDlg,open:openRead,
     // (l'état tonal du bouton « Créer » est posé par applyViewChrome — un champ newTonal a vécu
     // ici sans consommateur, retiré v4.56.0)
-    listTitle:()=>txNorm(state.q)?homeResTitle():'Toutes les bibliothèques',
-    countLbl:n=>'aide'+(n>1?'s':'')+' cognitive'+(n>1?'s':''),
     // Tri : épinglées d'abord (préférence locale), puis alphabétique (byTitle, v4.3.2).
     // Recherche : plein texte normalisé, sur TOUTES les bibliothèques accessibles ; brouillon
     // visible si on peut éditer SA biblio (canEditFiche, par item). Tri des RÉSULTATS (v4.4.6) :
@@ -22103,7 +22268,9 @@ function _homeCfgF(){return {rerender:renderFiches,crossKind:'protocols',create:
        ignorait `state.scope`/`state.cat` — contrôle MORT au moment où l'on s'en sert. Pas la
        règle « on réordonne, on ne filtre jamais » (elle vaut pour un rapprochement deviné, pas un
        cran posé du doigt) ; la règle v5.0.3 tient dans les deux sens.
-       Détail : doctrine-js.md J88. */
+       Détail : doctrine-js.md J88. — AMENDÉ PAR A_L3_2 : en recherche, `renderHomeList` lève ces crans (`srchNeutre`) et
+       en fait le CONTEXTE (« Dans … » d'abord, « Ailleurs » ensuite) ; seul le type reste un filtre. Ce prédicat ne
+       filtre donc plus que la liste au repos. */
     /* v5.18 : UNION des bibliothèques (le rangement fait les sections) ; brouillon visible si
        l'on peut éditer SA bibliothèque (par fiche) ; le cran catégorie agit partout, par nom. */
     list:(q)=>{const T=qTerms(q);const now=Date.now();const sc=x=>q?frecencyScore(_frecency[x.id],now):0;
@@ -22196,8 +22363,6 @@ function renderAll(){
   const est=x=>P.has(x.id)?'p':'f';
   renderHomeList({rerender:renderAll,crossKind:null,create:openCreateDlg,
     open:id=>{P.has(id)?openProtocolRead(id):openRead(id);},
-    listTitle:()=>txNorm(state.q)?homeResTitle():'Toutes les bibliothèques',
-    countLbl:n=>'élément'+(n>1?'s':''),
     remainLbl:n=>'élément'+(n>1?'s':''),
     /* UN SEUL TRI POUR LES DEUX TYPES — surtout pas « les aides d'abord » : ce serait rétablir la
        séparation qu'on vient de supprimer, en plus discret. Épinglés, puis frecency en recherche,
@@ -22214,8 +22379,6 @@ function renderAll(){
 /* Configuration EXTRAITE (lot T9) : les deux vues filtrées et la vue unifiée lisent la
    MÊME description — trois rendus qui divergeraient seraient trois endroits à corriger. */
 function _homeCfgP(){return {rerender:renderProtocols,crossKind:'fiches',create:openCreateDlg,open:openProtocolRead,
-    listTitle:()=>txNorm(state.q)?homeResTitle():'Protocoles — toutes les bibliothèques',
-    countLbl:n=>'document'+(n>1?'s':''),
     // MÊME présentation que les fiches (harmonisation V5) : épinglés d'abord, liseré, statut,
     // épingle, chevron — un seul langage de carte sur tout l'accueil.
     // Même tri de recherche que les fiches : score de pertinence (A735), puis épinglés > frecency > alphabétique.
@@ -31026,6 +31189,7 @@ function syncZoomWidth(){
   const cl=document.documentElement.classList;
   const av=cl.contains('zw1200');
   ZOOM_W_STEPS.forEach(b=>cl.toggle('zw'+b,w<b));
+  hdrRevFit();   // A_L3_1 : le compte de relecture se resserre si la rangée de l'éditeur ne tient plus
   /* v5.33.2 : HAUTEUR effective < 500 (téléphone en paysage) — le rail collant n'y gardait que
      110 px sous l'en-tête, le quai et le dock (mesuré à 844 × 340) : il redevient du flux (CSS). */
   const bas=cl.contains('zh500');
@@ -33434,12 +33598,30 @@ function edRevPaint(f){
   const n=(edKind()==='f'&&f)?reviewNotes(f).length:0;
   b.hidden=!n;
   if(!n)return;
-  b.innerHTML='△ '+n;
+  b.innerHTML=`<span class="hr-ic" aria-hidden="true">${uiIcon('list',15)}</span><span class="hr-w">Relecture · </span>${n}`;   // A_L3_1 : neutre, sans △ (planche 6)
+  hdrRevFit();
+  b.setAttribute('aria-label','Relecture · '+n+' remarque'+(n>1?'s':''));   // le nom accessible commence par le texte vu (WCAG 2.5.3)
   b.title=n+' remarque'+(n>1?'s':'')+' de relecture — aucune n’empêche d’enregistrer';
   b.onclick=()=>{
     const el=document.getElementById('revPanel');if(!el)return;
     const dt=el.querySelector('details.rev-panel');if(dt)dt.open=true;
     revGoFlash(el);};}
+/* A_L3_1 — « Relecture · 12 » est plus large que « △ 12 » d'environ 50 px : MESURÉ, il pousse « ⋯ » hors de l'écran
+   sous 390 px (de 43 px à 320, de 15 à 360 ; il tient à 390). Le mot se retire alors, et seulement alors, devant une
+   icône neutre (le nom accessible garde « Relecture · n remarques ») : la rangée est mesurée, pas un palier deviné —
+   le compte, le zoom et la langue de « Essayer » changent la place. Rejoué à chaque palier (`syncZoomWidth`). */
+function hdrRevFit(){const b=document.getElementById('hdrRev');if(!b||b.hidden)return;b.classList.remove('court');
+  /* Les BOÎTES des boutons, pas `scrollWidth` : les halos `::after` (inset -4px) débordent toujours et le compteraient. */
+  const a=b.parentElement;if(!a)return;const R=a.getBoundingClientRect().right;
+  if([...a.children].some(e=>e.getClientRects().length&&e.getBoundingClientRect().right>R+1))b.classList.add('court');}
+/* …et rejoué quand la RANGÉE change sans que la largeur change : « Essayer », ↶, « Enregistré » apparaissent APRÈS le
+   premier compte (mesuré : à 320 px, ouvrir l'éditeur peignait le compte en entier, puis `applyViewChrome` montrait
+   « Essayer » et « ⋯ » finissait à 339 px). On observe l'attribut `hidden` et le texte des voisins (jamais `class` :
+   `court` est posé ici, pas de boucle), et la largeur de l'en-tête ; une passe par image au plus. */
+(()=>{const b=document.getElementById('hdrRev'),a=b&&b.parentElement;if(!a)return;let q=0;
+  const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;hdrRevFit();});};
+  new MutationObserver(go).observe(a,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']});
+  if(window.ResizeObserver)new ResizeObserver(go).observe(a.closest('header')||a);})();
 // Amène l'élément au centre et le fait clignoter UNE fois — 1300 ms, calé sur l'animation CSS
 // `revFl` (1.2 s) : les quatre ancrages de la relecture partagent ce geste.
 function revGoFlash(el){
@@ -40294,7 +40476,7 @@ async function wipeGuard(){
    Une connexion en cours (code attendu, suppression du compte) EST la page « Compte » : rien d'autre à l'écran. */
 const ME_SECS={compte:['Compte',''],link:['Connexions temporaires','Le temps d’une garde, sur un autre appareil.'],libs:['Bibliothèques','Où vivent les aides, et qui y a accès.'],
   colls:['Mes collections','Votre rangement, à vous seul.'],links:['Liens et raccourcis','Vers une page de l’application, depuis une autre app.'],
-  aff:['Affichage',''],al:['Alarmes',''],sess:['Sessions et journal',''],dev:['Données et dépannage','Ce qui est gardé sur cet appareil.']};
+  aff:['Affichage',''],al:['Alarmes',''],sess:['Journal : étiquettes et synchro',''],dev:['Données et dépannage','Ce qui est gardé sur cet appareil.']};
 let _meWas,_meY=[0,0];
 /* A886 — LA MÊME PAGE PARTOUT (demande de l'auteur : « déploie ce nouvel affichage aux tablettes et desktop également »).
    La racine et ses pages valent dès que « Moi » est une vue de l'accueil : onglet du téléphone OU entrée de la colonne.
@@ -40339,7 +40521,9 @@ function meRootHtml(body){const chev=`<span class="mm-chev" aria-hidden="true">$
    h+=grp('Réglages',row('aff','Affichage','thème '+th+' · texte à '+z+' %')
      +row('al','Alarmes',np==='granted'?'notifications autorisées':np==='denied'?'notifications refusées':np?'notifications à autoriser':'son, vibration, écran')
      +(sh?'':row('','Veille et IA','recherche '+(veillePaused()?'en pause':'active')+' · IA '+(ia.on?(iaSrvOn()?'branchée':'par copier-coller'):'éteinte'),'','data-iaset'))
-     +row('sess','Sessions et journal',nb(myTags().length,'étiquette')+(si&&!sh?' · historique '+(sessSyncOn()?'synchronisé':'sur cet appareil'):'')));}
+     /* A_L3_5 (planche 16) : la rangée prend le nom de ce qu'elle RÈGLE — l'historique vit dans l'onglet Sessions,
+        celle-ci règle le journal (ses étiquettes, la synchronisation de l'historique). Pas de fusion avec l'onglet. */
+     +row('sess','Journal : étiquettes et synchro',nb(myTags().length,'étiquette')+(si&&!sh?' · historique '+(sessSyncOn()?'synchronisé':'sur cet appareil'):'')));}
   h+=grp('Cet appareil',row('dev','Données et dépannage',nb(fiches.length,'aide')+' · '+nb(protocols.length,'protocole'))
     +row('','Prendre en main','les gestes, le glossaire, l’exercice guidé','','data-meguide'));
   return h;}
@@ -45772,7 +45956,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={edSecsHtml,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,
+  window.__ac_test__={srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     txNorm,ficheHaystack,protocolHaystack,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,

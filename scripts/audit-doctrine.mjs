@@ -1830,7 +1830,7 @@ await sec('T13 · les fiches d\'exemple exercent la doctrine qu\'elles enseignen
 }
 
 /* LOT T13 — J0-D6 : LE MESSAGE DES EXEMPLES N'EST PAS UNE SNACKBAR — et, depuis A908, il n'y a plus de message du
-   tout : la bienvenue vient de dire la responsabilité du contenu, et chaque exemple arrive « △ À relire » sur sa
+   tout : la bienvenue vient de dire la responsabilité du contenu, et chaque exemple arrive « à relire » (A_L3_1) sur sa
    rangée. Le témoin garde ce que J0-D6 protégeait (rien ne recouvre l'écran qu'on vient d'obtenir) et mesure la
    bienvenue A908 : trois portes, la deuxième « Me connecter » dit qu'elle est facultative. */
 {
@@ -1851,7 +1851,7 @@ await sec('T13 · les fiches d\'exemple exercent la doctrine qu\'elles enseignen
   const r = await page.evaluate((r0)=>{const ban=document.getElementById('sysBanner');
     return {...r0,bandeau:!!ban&&!ban.hidden,toasts:document.querySelectorAll('.toast').length,
       notices:document.querySelectorAll('main .notice:not([hidden])').length,
-      relire:(document.querySelector('main').textContent.match(/À relire/g)||[]).length,
+      relire:(document.querySelector('main').textContent.match(/à relire/gi)||[]).length,   // A_L3_1 : « à relire » en minuscules, dans la sous-ligne
       lanceur:!!document.querySelector('[data-gotout]'),
       acces:[...document.querySelectorAll('.dir-book.pinned .card-open')].map(x=>x.textContent.trim().slice(0,12)),
       repertoire:!!document.querySelector('.dir-book.tout')};},r0);
@@ -5758,7 +5758,11 @@ await sec('v5.6 · une fiche d\'un seul bloc', async () => {
    celle-là vaut pour un rapprochement que la machine devine (posologie, étiquettes), pas pour un
    cran posé du doigt. La règle de v5.0.3 tient dans les deux sens : on ne peut pas se retrouver
    dans un corpus restreint sans savoir pourquoi — ni croire l'avoir restreint sans que rien ne
-   bouge. */
+   bouge.
+   RÉÉCRIT EN A_L3_2 (amende J88) : la catégorie posée agit toujours en recherche, mais elle ne RESTREINT plus — elle
+   passe EN TÊTE (« Dans ‹ catégorie › », puis « Ailleurs »). Mesuré sur la v6.3.1 : sous une catégorie, l'ACR d'une
+   autre catégorie disparaissait des résultats, et le titre disait « toutes les bibliothèques ». Le témoin garde ce que
+   v5.6 protégeait — poser ou changer le cran change ce qu'on voit, et le dit — sans la perte. */
 await sec('v5.6 · un filtre posé agit aussi en recherche', async () => {
 {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
@@ -5771,6 +5775,7 @@ await sec('v5.6 · un filtre posé agit aussi en recherche', async () => {
     /* ⚠ ON COMPARE LES RÉSULTATS, PAS LEUR NOMBRE : avec deux fiches d'une catégorie chacune, les
        deux crans donnent « 1 » — un contrôle sur le compte serait rouge sur un correctif juste. */
     const titres=()=>[...document.querySelectorAll('.dir-row .dir-t')].map(e=>e.textContent.trim()).join('|');
+    const tete=()=>{const h=document.querySelector('#main .srch-h');return h&&/^Dans /.test(h.textContent.trim())?h.textContent.replace(/\s+/g,' ').trim():'';};
     const q=document.getElementById('q');
     q.value='a';q.dispatchEvent(new Event('input',{bubbles:true}));await __acCalme(450);
     const sansFiltre=n();
@@ -5780,20 +5785,20 @@ await sec('v5.6 · un filtre posé agit aussi en recherche', async () => {
     const cats=[...new Set(fiches.map(f=>catKey(catOf(f))).filter(Boolean))];   // A419 : le filtre retient le NOM (clé)
     if(cats.length<2)return {err:'moins de deux catégories — cas non constitué'};
     state.cat=cats[0];render();await __acCalme(450);
-    const avecA=n(),titA=titres();
+    const avecA=n(),titA=titres(),teteA=tete();
     state.cat=cats[1];render();await __acCalme(450);
-    const avecB=n(),titB=titres();
+    const avecB=n(),titB=titres(),teteB=tete();
     state.cat='';render();await __acCalme(450);
-    return {sansFiltre,avecA,avecB,titA,titB,rendu:n(),vues:vues.length};});
+    return {sansFiltre,avecA,avecB,titA,titB,teteA,teteB,rendu:n(),teteSans:tete(),vues:vues.length};});
 
   if(r.err){t('témoin : le cas est constitué',false,r.err);}
   else{
     t('témoin : la recherche rend bien des résultats', r.sansFiltre>=2, `${r.sansFiltre} rangée(s)`);
-    t('poser une catégorie RESTREINT les résultats de recherche',
-      r.avecA<r.sansFiltre, `${r.sansFiltre} → ${r.avecA}`);
-    t('… et changer de catégorie change le RÉSULTAT',
-      r.titA!==r.titB&&!!r.titA, `« ${r.titA} » puis « ${r.titB} »`);
-    t('… et le retirer les rend tous', r.rendu===r.sansFiltre, `${r.rendu} / ${r.sansFiltre}`);
+    t('A_L3_2 · poser une catégorie la met EN TÊTE (« Dans … ») sans rien retirer des résultats',
+      r.avecA===r.sansFiltre&&!!r.teteA, `${r.sansFiltre} → ${r.avecA}, tête « ${r.teteA} »`);
+    t('… et changer de catégorie change ce qui vient en tête',
+      r.teteA!==r.teteB&&!!r.teteB&&r.titA!==r.titB, `« ${r.teteA} » / « ${r.titA} » puis « ${r.teteB} » / « ${r.titB} »`);
+    t('… et la retirer rend la liste plate, tous les résultats', r.rendu===r.sansFiltre&&!r.teteSans, `${r.rendu} / ${r.sansFiltre}`);
   }
   await page.close();
 }
@@ -7671,9 +7676,12 @@ for (const W of [390, 1280]) {
     if(W>=780){state.cnav={};setHomeTab('biblio');await __acCalme(250);
       out.vide=[...document.querySelectorAll('.ctg-row[data-ctglib]')].map(b=>b.textContent.trim().replace(/\s+/g,' ')).find(t=>/^Équipe neuve/.test(t))||'';
       setHomeTab('aides');await __acCalme(250);
-      const tout=()=>{const b=document.querySelector('.home-side [data-collsel=""]');return b?b.closest('.hs-wrap').classList.contains('on'):null;};
-      out.tout=[tout()];document.querySelector('.home-side [data-collsel="'+c.id+'"]').click();await __acCalme(200);out.tout.push(tout(),state.coll===c.id);
-      document.querySelector('.home-side [data-collsel=""]').click();await __acCalme(200);out.tout.push(tout(),state.coll);}
+      /* RÉÉCRIT en A_L3_3 (amende A493) : la colonne ne redit plus « Tout » ni « Accès direct » sous Collections — seules
+         les collections créées y sont. On sort d'une collection par « Accueil », en tête de la colonne (`[data-navaides]`). */
+      const sans=()=>!document.querySelector('.home-side [data-collsel=""]')&&!document.querySelector('.home-side [data-collsel="'+COLL_PIN+'"]');
+      const on=()=>{const b=document.querySelector('.home-side [data-collsel="'+c.id+'"]');return !!b&&b.closest('.hs-wrap').classList.contains('on');};
+      out.tout=[sans(),on()];document.querySelector('.home-side [data-collsel="'+c.id+'"]').click();await __acCalme(200);out.tout.push(on(),state.coll===c.id);
+      document.querySelector('.home-side [data-navaides]').click();await __acCalme(200);out.tout.push(on(),state.coll);}
     const sc=()=>{const m=document.querySelector('.home-main');return (m&&m.scrollHeight>m.clientHeight+5&&getComputedStyle(m).overflowY!=='visible')?m:null;};
     const pose=y=>{const m=sc();if(m)m.scrollTop=y;else window.scrollTo(0,y);};const lit=()=>{const m=sc();return Math.round(m?m.scrollTop:window.scrollY);};
     pose(900);await __acCalme(250);const avant=lit();
@@ -7690,7 +7698,7 @@ for (const W of [390, 1280]) {
   const P=W+' px';
   if(W>=780){
     t(`${P} · A490 (catalogue, A606) : une bibliothèque vide se voit, avec son compte 0`, /^Équipe neuve\s*partagée(\s*·\s*0 élément)?\s*0$/.test(r.vide), r.vide);
-    t(`${P} · A493 : « Tout » allumé par défaut, éteint sous une collection, la retire`, JSON.stringify(r.tout)==='[true,false,true,true,null]', JSON.stringify(r.tout));
+    t(`${P} · A_L3_3 : ni « Tout » ni « Accès direct » sous Collections ; la collection s'allume, « Accueil » la retire`, JSON.stringify(r.tout)==='[true,false,true,true,false,null]', JSON.stringify(r.tout));
   }
   t(`${P} · A491 : le retour d'une aide repose la liste là où on l'avait laissée`, r.retour[0]>=800&&Math.abs(r.retour[1]-r.retour[0])<=2, JSON.stringify(r.retour));
   t(`${P} · A491 : après « Terminer la session », l'accueil s'ouvre en haut (carte-bilan)`, r.apresFin===0, String(r.apresFin));
@@ -10534,7 +10542,10 @@ await sec('Accueil · A621 le « · » ne commence jamais une ligne de la sous-l
     const page=await br.newPage({viewport:{width:W,height:844},hasTouch:true,isMobile:true});
     page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
     await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
-    const r=await page.evaluate(async()=>{LANCEUR_SEUIL=0;myLibraries=[{id:'b1',name:'Cours DESMU',role:'editor'}];
+    /* A_L3_1 : le statut d'auteur est devenu un mot gris court (« à relire » au lieu de « △ À relire » en pastille) —
+       à 390 px la sous-ligne tenait alors sur une ligne et le témoin n'avait plus rien à mesurer. Le nom de bibliothèque
+       est allongé pour que le renvoi à la ligne ait lieu aux deux largeurs : la propriété mesurée ne change pas. */
+    const r=await page.evaluate(async()=>{LANCEUR_SEUIL=0;myLibraries=[{id:'b1',name:'Cours DESMU de médecine d’urgence',role:'editor'}];
       const n=JSON.parse(JSON.stringify(fiches[0]));n.id='a621';n.title='Gestes d’urgence : dégagement et immobilisation';n.library='b1';fiches.push(migrate(n));
       fiches.forEach(f=>bumpUsage(f.id));render();await __acCalme(400);
       /* Un atome (pastille de provenance, état) renvoyé à la ligne doit y commencer : son TEXTE part du bord gauche de la
@@ -12569,7 +12580,7 @@ await sec('A900 · créer un protocole avec une IA (copier-coller) ; le contrôl
     o.ai=p.ai;o.status=p.status;o.body=p.body.slice(0,40);o.fence=/```/.test(p.body);o.vue=state.view;
     o.puce=dirStateHtml(p,false,false).replace(/<[^>]+>/g,'');o.lecture=/mis en forme par une IA, à relire/.test((document.querySelector('.read-meta')||{textContent:''}).textContent);o.badge=(document.getElementById('hdrBadge')||{textContent:''}).textContent;o.id=p.id;return o;});
   t('A900 · le texte collé entre par l’atelier d’import et devient un BROUILLON marqué « mis en forme par une IA » : la clôture de code et la phrase d’introduction sont parties, le titre est celui du texte, l’étiquette se lit dans la liste et en lecture — pas dans l’en-tête, où elle était coupée au téléphone',
-    b0===false&&b.ai===true&&b.status==='draft'&&!b.fence&&/^## Remplissage/.test(b.body)&&b.puce==='○ Brouillon · avec une IA'&&b.lecture&&!/avec une IA/.test(b.badge),JSON.stringify(b));
+    b0===false&&b.ai===true&&b.status==='draft'&&!b.fence&&/^## Remplissage/.test(b.body)&&b.puce==='brouillon · avec une IA'&&b.lecture&&!/avec une IA/.test(b.badge),JSON.stringify(b));
   // 3. L'éditeur : l'étiquette, et SANS document joint le contrôle ne se tait pas.
   const c=await page.evaluate(async id=>{const o={};openProtocolEdit(id);await __acCalme(700);const V=main.querySelector('.val-box');o.box=!!V;if(!V)return o;const T=V.textContent.replace(/ /g,' ');
     o.ia=/Mis en forme par une IA, à relire\. Chaque valeur se vérifie dans le document source avant de valider\./.test(T);o.sans=/6 valeurs dans ce texte, non contrôlées\. Joignez le document source \(un PDF\)/.test(T);o.bouton=!!V.querySelector('[data-valrun]');o.pdfjs=typeof _pdfjs!=='undefined'&&!!_pdfjs;
@@ -12613,7 +12624,7 @@ await sec('A900 · créer un protocole avec une IA (copier-coller) ; le contrôl
     for(let i=0;i<100&&valEtat(p).e==='busy';i++)await __acCalme(100);for(let i=0;i<50&&!valEtat(p).src;i++)await __acCalme(100);await __acCalme(200);
     o.scan=main.querySelector('.val-box').textContent.replace(/ /g,' ');return o;},b.id);
   t('A900 · validé, l’étiquette « mis en forme par une IA » ne s’affiche plus (le marquage reste dans les données) ; un document sans texte lisible le dit (« Les valeurs ne sont pas contrôlées »), au lieu d’afficher toutes les valeurs comme absentes',
-    g.edit&&g.liste==='○ Brouillon · avec une IA/tu'&&g.garde&&/Les valeurs ne sont pas contrôlées\. 1 document sans texte lisible \(numérisé \?\), non lu\. Le contrôle demande un PDF dont le texte se lit\./.test(g.scan)&&!/absente/.test(g.scan),JSON.stringify(g));
+    g.edit&&g.liste==='brouillon · avec une IA/tu'&&g.garde&&/Les valeurs ne sont pas contrôlées\. 1 document sans texte lisible \(numérisé \?\), non lu\. Le contrôle demande un PDF dont le texte se lit\./.test(g.scan)&&!/absente/.test(g.scan),JSON.stringify(g));
   // 7. Rien n'est parti nulle part : ni la consigne, ni le texte, ni le document.
   t('A900 · aucune requête hors de l’application pendant tout le parcours : ni IA, ni document envoyé (copier-coller seulement)',reseau.length===0,JSON.stringify(reseau.slice(0,3)));
   // 8. Le dessin de la boîte — 390 px, puis 360 px à 130 %.
@@ -12859,8 +12870,8 @@ await sec('A880-A882 · « Moi » au téléphone : le compte, « À suivre », d
     o.pages=P;return o;});
   t('A880 · « Affichage » ouvre sa page : « ‹ Moi », le grand titre, ses seuls réglages, en haut ; un réglage s’y change sans en sortir ; le retour du système ramène à la racine, à la place quittée ; un niveau de retour, pas deux',
     b.titre==='Affichage'&&b.retour&&b.seule&&b.haut&&b.niv===a.niv+1&&b.regle&&b.racine&&b.place&&b.niv2===a.niv,JSON.stringify({b:{...b,pages:0},a:a.niv}));
-  t('A880 · chaque page ne montre que sa section : Compte (synchroniser, zone sensible), Connexions temporaires, Bibliothèques, Mes collections, Liens et raccourcis, Alarmes, Sessions et journal, Données et dépannage',
-    b.pages.compte==='Compte:#authSync,#authDelete'&&b.pages.link==='Connexions temporaires:#lkDevs'&&b.pages.libs==='Bibliothèques:#acctLibs'&&b.pages.colls==='Mes collections:#acctColls'&&b.pages.links==='Liens et raccourcis:#acctLinks'&&b.pages.al==='Alarmes:#alTest'&&b.pages.sess==='Sessions et journal:#tgAdd'&&b.pages.dev==='Données et dépannage:#acctTrouble',JSON.stringify(b.pages));
+  t('A880 · chaque page ne montre que sa section : Compte (synchroniser, zone sensible), Connexions temporaires, Bibliothèques, Mes collections, Liens et raccourcis, Alarmes, Journal : étiquettes et synchro (A_L3_5), Données et dépannage',
+    b.pages.compte==='Compte:#authSync,#authDelete'&&b.pages.link==='Connexions temporaires:#lkDevs'&&b.pages.libs==='Bibliothèques:#acctLibs'&&b.pages.colls==='Mes collections:#acctColls'&&b.pages.links==='Liens et raccourcis:#acctLinks'&&b.pages.al==='Alarmes:#alTest'&&b.pages.sess==='Journal : étiquettes et synchro:#tgAdd'&&b.pages.dev==='Données et dépannage:#acctTrouble',JSON.stringify(b.pages));
   // 3. L'administrateur : sa porte sous le compte, avant « À suivre » ; quitter l'onglet referme la page ; retaper l'onglet aussi.
   const c=await page.evaluate(async()=>{const o={},y=s=>document.querySelector(s).getBoundingClientRect().top;
     myIsAppAdmin=true;render();await __acCalme(400);const d=document.getElementById('admDoor');
@@ -14025,7 +14036,7 @@ await sec('A627-A631 · catalogue sans chevauchement, « À faire » en page, me
       /* On mesure le TEXTE (Range), pas la boîte : `overflow:visible` laissait le mot déborder de sa boîte, sur « à relire ». */
       return [...document.querySelectorAll('[data-ctgcat]')].filter(b=>b.getClientRects().length&&b.querySelector('.ctg-w')).map(b=>{const rg=document.createRange();rg.selectNodeContents(b.querySelector('.ctg-l'));const a=rg.getBoundingClientRect(),c=b.querySelector('.ctg-w').getBoundingClientRect();
         return {nom:b.querySelector('.ctg-l').textContent,libre:a.right<=c.left||c.right<=a.left||a.bottom<=c.top||c.bottom<=a.top};});});
-    t(`${W} px · A627 : dans le volet, « △ n à relire » ne chevauche jamais le nom d’une catégorie`,r.length>=2&&r.every(x=>x.libre),JSON.stringify(r));
+    t(`${W} px · A627 : dans le volet, « n à relire » (gris, A_L3_1) ne chevauche jamais le nom d’une catégorie`,r.length>=2&&r.every(x=>x.libre),JSON.stringify(r));
     await page.close();}
   // A628, A630, A631 : au bureau.
   const page=await br.newPage({viewport:{width:1280,height:600}});
@@ -15105,7 +15116,9 @@ await sec('A586 · liens d’application (#creer, #acces-direct, #bibliotheques�
   await page.goto(`http://localhost:${port}/index.html`);
   await amorce(page);
   const vers=async h=>{await page.evaluate(x=>{location.hash=x;},h);await calme(page,400);};
-  await page.evaluate(()=>{togglePin(fiches[0].id);render();});
+  /* A_L3_3 : avec UNE seule bibliothèque, le catalogue n'a plus de racine (il ouvre sa liste, `{tout:true}`) — ce que
+     mesurent les liens #bibliotheques et #bibliotheque=perso n'existe qu'à partir de deux : on en pose une deuxième. */
+  await page.evaluate(()=>{myLibraries=[{id:'b586',name:'Équipe',role:'editor'}];togglePin(fiches[0].id);render();});
   await vers('#acces-direct');
   const a=await page.evaluate(()=>({coll:state.coll,tt:(document.querySelector('.pg-tbt')||{}).textContent,h:location.hash,
     n:document.querySelectorAll('#main .dir-row').length}));
@@ -15143,7 +15156,7 @@ await sec('A586 · liens d’application (#creer, #acces-direct, #bibliotheques�
   await page.close();
   const w=await br.newPage({viewport:{width:1280,height:820}});
   await w.goto(`http://localhost:${port}/index.html`);await amorce(w);
-  await w.evaluate(()=>{location.hash='#bibliotheques';});await calme(w,400);
+  await w.evaluate(()=>{myLibraries=[{id:'b586',name:'Équipe',role:'editor'}];location.hash='#bibliotheques';});await calme(w,400);   // A_L3_3 : deux bibliothèques
   const g=await w.evaluate(()=>({tab:homeTab(),f:!!(document.activeElement&&document.activeElement.dataset.ctglib!=null)}));
   t('#bibliotheques (large, A606) : le catalogue s’ouvre, le focus sur sa première bibliothèque',g.tab==='biblio'&&g.f,JSON.stringify(g));
   await w.close();
@@ -16311,6 +16324,89 @@ await sec('Éditeur · A849 glisser une image de la page : la déplacer, jamais 
   t('A849 · posée, elle a changé de place (une seule fois dans le texte)',/Texte\.\n\n!\[Écho\]\(img:iA\)$/.test(r.body)&&(r.body.match(/img:iA/g)||[]).length===1,r.body);
   t('A849 · une image d’élément de liste ne se glisse pas (jamais de copie)',r.li,JSON.stringify(r));
   await page.close();
+});
+
+/* LOT v6.4 L3 — la recherche partout, le contexte en tête (A_L3_2) ; une seule bibliothèque (A_L3_3) ; « Ouvertes
+   récemment » sans les tuiles (A_L3_4) ; « Journal : étiquettes et synchro » (A_L3_5) ; le statut d'auteur en gris et
+   « Relecture · n » neutre (A_L3_1). Les trois contextes de la recherche sont ceux MESURÉS en défaut sur la v6.3.1 :
+   une collection, une catégorie posée à l'accueil, Bibliothèques › une catégorie. */
+await sec('Accueil · lot v6.4 L3 recherche en contexte, une bibliothèque, récents, statut gris', async () => {
+  const decor=async()=>{myLibraries=[{id:'smur',name:'SMUR',role:'editor'}];
+    categories.push({id:'kr',name:'Réanimation',color:'#c2410c',library:'smur'});
+    const acr=fiches.find(f=>/Arrêt/.test(f.title));
+    const b=JSON.parse(JSON.stringify(acr));b.id='l3-smur';b.title='ACR SMUR adulte';b.library='smur';b.category='kr';b.status='review';fiches.push(migrate(b));
+    colls.push({id:'gs',name:'Garde SMUR',ids:[acr.id],ic:''});state.homeLib=null;state.cat='';render();await __acCalme(300);};
+  const lire=()=>{const V=s=>[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length),T=s=>V(s).map(e=>e.textContent.replace(/\s+/g,' ').trim());
+    return {tab:state.homeTab,ttl:T('#main .pg-ttl,#main .ctg-main .hv-title'),sel:!!V('#selTog').length,tri:!!V('#rangBtn').length,pill:T('#main .srch-ctx .srch-ctl'),
+      grp:T('#main .srch-h'),rien:T('#main .srch-rien'),rows:T('#main .dir-row .card-open'),n:T('#dockFilt .df-n,#main .srch-bar .srch-n'),
+      types:T('#dockFilt .scopebtn,#main .srch-bar .scopebtn'),vide:T('#main .srch-vide .srch-vt'),vieux:T('#main .empty')};};
+  for(const W of [390,1280]){const P=W+' px';
+    const ctx=await br.newContext({viewport:{width:W,height:W<780?844:860},hasTouch:W<780,isMobile:W<780});const page=await ctx.newPage();
+    page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);await page.evaluate(decor);
+    const q=async v=>{await remplir(page,v);await calme(page,500);};
+    // 1. Depuis une collection : ce qui n'y est pas se trouve AILLEURS, jamais « 0 élément ».
+    await page.evaluate(async()=>{state.coll='gs';render();await __acCalme(300);});
+    await q('anaphyl');const c=await page.evaluate(lire);
+    t(`${P} · A_L3_2 : depuis une collection, l'écran prend le titre de la requête, sans « Sélectionner » ni « Affichage »`,c.ttl[0]==='« anaphyl »'&&!c.sel&&!c.tri,JSON.stringify(c));
+    t(`${P} · A_L3_2 : la collection est une pastille ; rien dedans, une phrase le dit, et « Ailleurs · 1 » montre l'aide`,c.pill[0]==='Dans : Garde SMUR'&&c.rien.length===1&&c.grp.join('|')==='Ailleurs · 1'&&/^Anaphylaxie/.test(c.rows[0]||''),JSON.stringify(c));
+    t(`${P} · A_L3_2 : un compte, « 1 résultat », à côté des crans Tout · Aides · Protocoles`,c.n.join()==='1 résultat'&&c.types.join('|')==='Tout|Aides|Protocoles',JSON.stringify([c.n,c.types]));
+    // 2. Une catégorie posée à l'accueil : elle passe en tête, le reste suit ; ✕ la retire.
+    await q('');await page.evaluate(async()=>{state.coll=null;state.cat=txNorm(catOf(fiches.find(f=>/Anaphylaxie/.test(f.title))).name);render();await __acCalme(300);});
+    await q('adrenaline');const k=await page.evaluate(lire);
+    t(`${P} · A_L3_2 : sous une catégorie, « Dans ‹ catégorie › » d'abord, puis « Ailleurs » — l'ACR d'une autre catégorie n'est plus perdu`,k.grp.length===2&&/^Dans .+ · 1$/.test(k.grp[0])&&/^Ailleurs · 2$/.test(k.grp[1])&&k.rows.length===3&&k.n.join()==='3 résultats',JSON.stringify(k));
+    await page.evaluate(()=>document.querySelector('#main [data-srchctx]')?.click());await calme(page,400);const kx=await page.evaluate(lire);
+    t(`${P} · A_L3_2 : ✕ retire le contexte — la liste redevient plate, les trois résultats restent`,!kx.pill.length&&!kx.grp.length&&kx.rows.length===3,JSON.stringify(kx));
+    // 3. Bibliothèques › SMUR › Réanimation : la recherche RESTE dans le catalogue.
+    await q('');await page.evaluate(async()=>{state.cat='';state.homeTab='biblio';state.cnav={lib:'smur',cat:'kr'};render();await __acCalme(300);});
+    await q('anaphyl');const g=await page.evaluate(lire);
+    t(`${P} · A_L3_2 : depuis Bibliothèques › une catégorie, on reste dans l'onglet ; la catégorie en pastille, l'aide « Ailleurs »`,g.tab==='biblio'&&g.ttl[0]==='« anaphyl »'&&g.pill[0]==='Dans : Réanimation'&&g.grp.join('|')==='Ailleurs · 1'&&g.n.join()==='1 résultat',JSON.stringify(g));
+    // 4. Le vide : une phrase, une piste.
+    await q('convulsion');const v=await page.evaluate(lire);
+    t(`${P} · A_L3_2 : rien nulle part — UNE phrase, sans « 0 élément » ni « Aucun résultat »`,v.vide.length===1&&/^Aucune aide ni protocole ne contient « convulsion »\.$/.test(v.vide[0])&&!v.vieux.length&&!v.grp.length,JSON.stringify(v));
+    await q('cardiaquement');const v2=await page.evaluate(lire);
+    await page.evaluate(()=>document.querySelector('#main [data-srchtry]')?.click());await calme(page,400);const v3=await page.evaluate(lire);
+    t(`${P} · A_L3_2 : la piste du vide — la racine qui trouve (« Essayer « cardiaque » »), un toucher la cherche`,/^Aucune aide ni protocole ne contient « cardiaquement »\.$/.test(v2.vide[0]||'')&&v3.rows.length>=1&&!v3.vide.length&&v3.ttl[0]==='« cardiaque »',JSON.stringify([v2,v3]));
+    await q('');
+    // 5. Le statut d'auteur : du texte gris, sans glyphe.
+    const st=await page.evaluate(async()=>{state.homeTab='biblio';state.cnav={lib:'smur',cat:'kr'};render();await __acCalme(300);
+      const e=[...document.querySelectorAll('#main .dir-row .dir-st')].find(x=>x.getClientRects().length),s=e&&e.closest('.dir-sub');
+      return e?{t:e.textContent.trim(),c:getComputedStyle(e).color,cs:getComputedStyle(s).color,bg:getComputedStyle(e).backgroundColor}:null;});
+    t(`${P} · A_L3_1 : « à relire » dans la sous-ligne, à son encre, sans △ ni fond`,!!st&&st.t==='à relire'&&st.c===st.cs&&/rgba\(0, 0, 0, 0\)|transparent/.test(st.bg),JSON.stringify(st));
+    // 6. « Ouvertes récemment » ne redit pas l'Accès direct.
+    const rc=await page.evaluate(async()=>{LANCEUR_SEUIL=0;const a=fiches.find(f=>/Anaphylaxie/.test(f.title)),b=fiches.find(f=>/Arrêt/.test(f.title));
+      pins=[a.id];bumpUsage(b.id);bumpUsage(a.id);state.homeTab='aides';render();await __acCalme(300);
+      const T=s=>[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length).map(e=>e.textContent.trim());return {acces:T('.dir-book.pinned .dir-t'),rec:T('.dir-book.recents .dir-t')};});
+    t(`${P} · A_L3_4 : « Ouvertes récemment » ne redit pas une aide déjà en Accès direct`,rc.acces.length===1&&rc.rec.length>=1&&!rc.rec.includes(rc.acces[0]),JSON.stringify(rc));
+    // 7. Une seule bibliothèque : l'onglet ouvre sa liste, sans « Tout ».
+    const u=await page.evaluate(async()=>{LANCEUR_SEUIL=1e9;fiches=fiches.filter(f=>f.library!=='smur');myLibraries=[];state.homeTab='biblio';state.cnav={};render();await __acCalme(300);
+      const V=s=>[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length);
+      return {ttl:V('#main .pg-ttl,#main .ctg-main .hv-title').map(e=>e.textContent.trim()),tout:V('[data-ctgtout]').length,f:V('[data-ctgf]').map(b=>b.dataset.ctgf).join(),rows:V('#main [data-open]').length,cnav:JSON.stringify(state.cnav)};});
+    t(`${P} · A_L3_3 : une seule bibliothèque — sa liste, titrée de son nom, sans « Tout » ni filtre Bibliothèque`,u.ttl[0]==='Perso'&&u.tout===0&&u.f==='type,cat,sort'&&u.rows>=2,JSON.stringify(u));
+    /* La liste d'une seule bibliothèque EST « Tout » (`cnav={tout:true}`) : au téléphone, on y reste, sous son vrai nom
+       et avec son filtre Bibliothèque ; en volets, la rangée « Tout » reparaît. */
+    const u2=await page.evaluate(async()=>{myLibraries=[{id:'l3b',name:'Équipe',role:'editor'}];render();await __acCalme(300);const V=s=>[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length);
+      return {rangee:V('[data-ctgtout]').length,ttl:V('#main .pg-ttl,#main .ctg-main .hv-title').map(e=>e.textContent.trim())[0],f:V('[data-ctgf]').map(b=>b.dataset.ctgf).join(),back:V('[data-ctgback]').length};});
+    t(`${P} · A_L3_3 : une deuxième bibliothèque arrive — « Tout » revient, avec son filtre Bibliothèque`,u2.ttl==='Tout'&&u2.f==='type,lib,cat,sort'&&(W<780?u2.back===1:u2.rangee===1),JSON.stringify(u2));
+    // 8. Moi › « Journal : étiquettes et synchro » (racine du téléphone, page en large).
+    const m=await page.evaluate(async()=>{state.homeTab='me';render();await __acCalme(300);
+      return [...document.querySelectorAll('#main *')].filter(e=>e.children.length===0&&e.getClientRects().length&&/Journal/.test(e.textContent)).map(e=>e.textContent.trim());});
+    t(`${P} · A_L3_5 : Moi dit « Journal : étiquettes et synchro »`,m.includes('Journal : étiquettes et synchro')&&!m.some(x=>/Sessions et journal/.test(x)),JSON.stringify(m));
+    await ctx.close();}
+  // 9. « Relecture · n » : neutre, et la rangée de l'éditeur tient (le mot cède à 320 px, il reste à 390).
+  for(const W of [320,390]){
+    const ctx=await br.newContext({viewport:{width:W,height:844},hasTouch:true,isMobile:true});const page=await ctx.newPage();
+    page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    const r=await page.evaluate(async()=>{const f=fiches.find(x=>!x.library);await openEdit(f.id);await __acCalme(400);
+      reviewNotes=()=>Array(12).fill({});edRevPaint(f);await __acCalme(150);   // douze remarques : le compte le plus large mesuré
+      const b=document.getElementById('hdrRev'),a=b.parentElement,R=a.getBoundingClientRect().right;
+      const vis=e=>!!e&&e.getClientRects().length>0;
+      return {mot:vis(b.querySelector('.hr-w'))?b.textContent:'(icône) '+b.textContent.replace('Relecture · ',''),court:b.classList.contains('court'),glyphe:/△/.test(b.textContent),
+        nom:b.getAttribute('aria-label'),deborde:[...a.children].filter(e=>vis(e)&&e.getBoundingClientRect().right>R+1).map(e=>e.id),fond:getComputedStyle(b).backgroundColor,brd:getComputedStyle(b).borderTopColor};});
+    t(`${W} px · A_L3_1 : « Relecture · 12 » sans △ ; le nom accessible commence par le texte vu`,!r.glyphe&&r.nom==='Relecture · 12 remarques',JSON.stringify(r));
+    t(`${W} px · A_L3_1 : la rangée de l'éditeur tient — ${W<390?'le mot cède à l’icône':'le mot reste'}`,!r.deborde.length&&r.court===(W<390),JSON.stringify(r));
+    await ctx.close();}
 });
 
 const bilanSec=sec.bilan();
