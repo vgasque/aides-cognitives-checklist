@@ -4371,8 +4371,12 @@ await sec('v5.6 · la rangée d\'actions de l\'en-tête', async () => {
     /* Trois crans, comme le réglage canonique — sinon « Auto » deviendrait inatteignable depuis
        la fiche, et l'on ne saurait plus si l'on est en clair CHOISI ou en clair SUIVI. */
     const cy=await page.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));const v=[];
+      /* A1002 : par la rangée du menu ⋯, seul chemin depuis une lecture ; A964 : sur une aide elle n'y est qu'EN SESSION —
+         on re-rend dans cet état (le constructeur ferme sur l'état lu au rendu), puis on remet l'écran comme il était. */
+      const s0=Runtime.started;Runtime.started=true;render();
       for(let i=0;i<4;i++){v.push(localStorage.getItem(spaceKey('ac-theme'))||'auto');
-        if(typeof _moreBuild==='function')_moreBuild();(_moreRows||[]).find(r=>r&&/^Thème/.test(r.label||'')).act();await __acCalme(150);}   // A1002 : par la rangée du menu ⋯, seul chemin depuis une lecture
+        if(typeof _moreBuild==='function')_moreBuild();(_moreRows||[]).find(r=>r&&/^Thème/.test(r.label||'')).act();await __acCalme(150);}
+      Runtime.started=s0;render();
       return v;});
     t(`${W} · … et il parcourt les TROIS crans, dans l'ordre du réglage`,
       cy.slice(0,3).join(',')==='auto,light,dark'&&cy[3]==='auto', cy.join(' → '));
@@ -17023,7 +17027,7 @@ await sec('A1025-A1026 · installation neuve : zéro requête hors de l’origin
   const e0=await page.evaluate(()=>({on:veille.on,actif:veilleActive(),n:veilleN(),at:veille.at,sto:localStorage.getItem(spaceKey('ac-veille'))}));
   t('A1025 · 15 s après une installation neuve : aucune requête hors de l’origine',dehors.length===0,dehors.join(' · ')||'0');
   t('A1025 · la veille est éteinte, rien n’est écrit ni compté',e0.on===false&&e0.actif===false&&e0.n===0&&!e0.at&&e0.sto===null,JSON.stringify(e0));
-  const v=await page.evaluate(async()=>{veilleOpenView();await __acCalme(300);const V=document.getElementById('veilleView'),o={};
+  const v=await page.evaluate(async()=>{veilleOpenView();await __acCalme(300);/* A986 : la veille est l'onglet « Veille » du lieu « Suivi » (`#veillePage`) */const V=document.getElementById('veillePage'),o={};
     o.titre=(V.querySelector('.vl-off-t')||{}).textContent;o.txt=V.textContent;o.cartes=V.querySelectorAll('.vl-off').length;
     o.reste=V.querySelectorAll('.vl-st,.vl-tabs,.empty,.su-foot,.hint,[data-vlset],[data-vlfel]').length;
     const b=V.querySelector('[data-vlact]'),r=b.getBoundingClientRect();o.btn=b.textContent;o.h=Math.round(r.height);
@@ -17034,14 +17038,14 @@ await sec('A1025-A1026 · installation neuve : zéro requête hors de l’origin
   t('A1026 · ni bande d’état, ni onglets, ni encadré vide, ni « à régler », ni paragraphe du bas',v.reste===0,String(v.reste));
   const s=await page.evaluate(async()=>{veilleModal.classList.remove('on');iaSetOpen();await __acCalme(300);const B=document.getElementById('iaSetBody'),o={};
     o.txt=B.textContent;o.porte=!!B.querySelector('[data-vioff][data-vldoor]');o.regl=!!B.querySelector('[data-iapg="veille"],[data-vlpause]');
-    B.querySelector('[data-vioff]').click();await __acCalme(300);o.mene=veilleModal.classList.contains('on')&&!iaSetModal.classList.contains('on')&&veille.on===false;return o;});
+    B.querySelector('[data-vioff]').click();await __acCalme(300);o.mene=!!document.querySelector('#veillePage .vl-off')&&!iaSetModal.classList.contains('on')&&veille.on===false;return o;});
   t('A1026 · « Veille et IA » : « éteinte · rien n’est envoyé », sans réglage ; la rangée mène à la page et n’active rien',
     s.porte&&!s.regl&&/éteinte · rien n’est envoyé/.test(s.txt)&&s.mene,JSON.stringify({porte:s.porte,regl:s.regl,mene:s.mene}));
   t('A1025 · ouvrir la page et les réglages n’a rien envoyé',dehors.length===0,dehors.join(' · ')||'0');
-  await page.click('#veilleView [data-vlact]');
-  await page.waitForFunction(()=>veille.on===true&&!_vlBusy&&!document.querySelector('#veilleView .vl-off'));
+  await page.click('#veillePage [data-vlact]');
+  await page.waitForFunction(()=>veille.on===true&&!_vlBusy&&!document.querySelector('#veillePage .vl-off'));
   await calme(page, 400);
-  const a=await page.evaluate(()=>({on:veille.on,cu:veille.cu>0,sto:JSON.parse(localStorage.getItem(spaceKey('ac-veille'))).on,tabs:!!document.querySelector('#veilleView .vl-tabs')}));
+  const a=await page.evaluate(()=>({on:veille.on,cu:veille.cu>0,sto:JSON.parse(localStorage.getItem(spaceKey('ac-veille'))).on,tabs:!!document.querySelector('#veillePage .vl-tabs')}));
   t('A1025 · « Activer la veille » : la recherche part (PubMed, HAS, Crossref), l’état est écrit et daté, la page redevient la liste',
     a.on===true&&a.cu&&a.sto===true&&a.tabs&&dehors.some(u=>/eutils\.ncbi\.nlm\.nih\.gov/.test(u))&&dehors.some(u=>/has-sante\.fr/.test(u))&&dehors.some(u=>/api\.crossref\.org/.test(u)),JSON.stringify(a)+' '+dehors.length+' requête(s)');
   await page.reload();await page.waitForFunction(()=>!document.querySelector('.boot-load')&&typeof veille!=='undefined');
