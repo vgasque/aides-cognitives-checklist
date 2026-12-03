@@ -344,7 +344,7 @@ const SURFACES = [
       openEdit(f.id);await __acCalme(500);
       const li=[...document.querySelectorAll('.blk .li')].find(l=>/Adrénaline/.test(l.querySelector('input[data-sf]').value));
       li.querySelector('.li-set').click();await __acCalme(300); } },
-  /* A_L4_1 : la feuille de réglages d'un minuteur, d'un compteur, d'une complication, ouverte par SA rangée. Le minuteur
+  /* A938 : la feuille de réglages d'un minuteur, d'un compteur, d'une complication, ouverte par SA rangée. Le minuteur
      de l'adrénaline porte tout : nom trop long (« Nom court » ouvert), durée, interrupteur, « Lancé par » à deux étapes. */
   { nom:'réglages d\'un minuteur', w:390, scope:'#tmSetModal', fn: async()=>{
       const f=fiches.find(x=>/Arrêt cardiaque/.test(x.title));

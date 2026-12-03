@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A914** à la v6.3.1 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A958** à la v6.4.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -113,7 +113,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A444 | `lot-v5-41.md` | « Options du bloc » toujours repliée à l'ouverture de l'éditeur (amende A383) ; le résumé de l'en-tête suffit |
 | A445 | `lot-v5-41.md` | Nom d'un minuteur/compteur à 17,5/800 (n'est plus plus petit que « Nom court ») ; ligne « Facultatif — … » sous « Nom court » (`tmeShortRow`) |
 | A446 | `lot-v5-41.md` | La porte « Ajouter » de l'éditeur devient REMPLIE `--act`, encre `--on-primary` (amende A441) — seule action primaire de l'éditeur |
-| A447 | `lot-v5-41.md` | Recherche : le titre dit la bibliothèque filtrée (`homeResTitle`), les puces des filtres posés s'affichent sous les résultats, « Dans les documents » suit les mêmes crans |
+| A447 | `lot-v5-41.md` | Recherche : le titre dit la bibliothèque filtrée (`homeResTitle`, purgé en A934 : l'écran est titré par la requête), les puces des filtres posés s'affichent sous les résultats, « Dans les documents » suit les mêmes crans |
 | A448 | `lot-v5-41.md` | Parcours : une décision repliée n'est plus plus haute que dépliée — réponse, flèche et « · » forment une unité insécable (`.pf-brief .pf-opt` en `nowrap`) ; témoin rouge→vert |
 | A449 | `lot-v5-42.md` | La revue « à tout moment » se dessine : fermée d'office, contour pointillé, jauge de n segments au lieu d'une case (`revRingHtml`), ligne neutre ; ouverte, des jetons à coche à droite (libellé immobile), réponse dans la ligne, colonnes au plus long libellé (`--rv-ch`, `auto-fit`) ; tête = bouton (`.rv-head`) |
 | A450 | `lot-v5-43.md` | Le parcours suit l'arbre de `flowPlan` (numérotation inchangée), deux crans au plus : chaque réponse ouvre sa branche « SI réponse » sous sa décision, sans fond ; au-delà, « à ◇n » ; renvois « ↓ n » ; plus de pastille « Branche » (amende A394) |
@@ -536,6 +536,50 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A912 | `lot-v6-3.md` | L'éditeur d'aide dans l'ordre de l'écran de lecture (rétablit la règle v4.4.1) et un sommaire collant (`edSecsHtml`, `.ed-secs`) : une pastille par section présente, saut sous la rangée (`edSecsOff`), suivi au défilement (`edSecsSpy`), clavier ouvert la rangée redevient du flux (C11) |
 | A913 | `lot-v6-3-1.md` | Le survol entoure ce qu'il teinte : une rangée groupée (`.mm-row` de `.acct-list` et des feuilles du bas, `.rev-row`) déborde de 8 px dans sa gouttière et les rend en rembourrage, filets en dégradé alignés sur le texte ; témoin `audit-survol` (4 px d'air au survol, 64 écrans) |
 | A914 | `lot-v6-3-1.md` | Tout ce qui se clique répond au survol, et une famille n'a qu'une teinte ; une rangée en carte ou en feuille du bas se teinte d'un bord à l'autre (la carte la coupe à son rayon) : rangée de page `--amb-2` (Moi compris, qui prenait le bleu d'un menu), rangée de menu bleu à 8 %, pastille et tuile `--amb-2` + bord, lien souligné, segment à l'encre, interrupteur et case d'un cran ; vingt-cinq dessins sans survol corrigés (Apprendre, Veille, À faire, Moi, éditeur…) ; `audit-survol` vérifie la réponse et la teinte par famille |
+| A915 | `lot-v6-4.md` | Dans l'ACR d'exemple, « RCP immédiate » lance « Cycle RCP » (`item.starts` ; amende A377) |
+| A916 | `lot-v6-4.md` | La capsule propose le minuteur PRÊT (« ▸ Cycle 2:00 »), qu'un toucher lance, quand la place le permet ; jamais le suivant, rien ne part seul (amende A473) |
+| A917 | `lot-v6-4.md` | Une seule rangée « S'entraîner sur cette aide › » au menu ⋯ (Exercice libre · Exercice guidé) ; la carte « Prendre en main cette aide » (amende A909) |
+| A918 | `lot-v6-4.md` | Dans sa complication, la touche ⚡ reste vive et ouvre « ICI » puis « ↰ Reprendre · bloc n, titre » — sous chaque complication où l'on est, à une comme à plusieurs (`cxbRow` ; variante B′, amende la règle v5.0.0 du bouton qui disparaît) |
+| A919 | `lot-v6-4.md` | En « Tout voir », la barre de retour se tait tant que la touche dit « Un bloc » ; ailleurs elle dit « Revenir au bloc n » (amende A335) |
+| A920 | `lot-v6-4.md` | « SESSION » ne se dit plus au sur-titre, la capsule le dit (amende A519) |
+| A921 | `lot-v6-4.md` | La feuille « Horodater » ne répète pas l'alarme, et ses chips disent l'étape entière (`tkChipTxt`) |
+| A922 | `lot-v6-4.md` | Une seule unité de progression, l'étape (`stepsDone`, `stepsSurTxt` ; amende A591, A130) |
+| A923 | `lot-v6-4.md` | Le point regardé de la Page se recale jusqu'au centre après un re-rendu (`pinchBind`, `poser` ; complète A557) |
+| A924 | `lot-v6-4.md` | « Tout voir » : une seule rangée d'échelle (Plein écran · Largeur · − 100 % ＋), trois paliers de mots par `html.zw430/zw360`, « 1:1 » retiré (`svZoomBarHtml`, `.sv-zw` ; amende A575, A582) |
+| A925 | `lot-v6-4.md` | « Largeur », à plat : un geste, un mot, un signe ↔ (`fitw`), aussi dans la visionneuse PDF, dont la barre tient à 320 px (amende A133, A150) |
+| A926 | `lot-v6-4.md` | Le bord de la feuille se fond (`svFondu`, `.fd-r`, `.fd-l`), l'annonce « la feuille dépasse » part (`.sv-ovf` purgé ; remplace A581, A582) |
+| A927 | `lot-v6-4.md` | L'écran allumé : « Garder l'écran allumé » au rail, l'état en clair (« Écran toujours allumé » / « L'écran peut s'éteindre ») dans le volet (`wakeEtat`, `wakeTitle`, `wakeLblHtml`) |
+| A928 | `lot-v6-4.md` | « Heure notée » : l'objet du journal (Horodater, frise, moniteur, GLOSSAIRE, `AI_PROMPT`) ; « repère » reste aux doses |
+| A929 | `lot-v6-4.md` | « Quand l'utiliser », partout (`ED_SECS`, `.ed-entry`) |
+| A930 | `lot-v6-4.md` | « Diagnostics différentiels », partout (`listEditor`, `#atypLink`) |
+| A931 | `lot-v6-4.md` | « lisez l'étape à voix haute » dans « Vérifier » ; « À vérifier » gardé |
+| A932 | `lot-v6-4.md` | Les mots retirés ne reviennent pas : `check-lexique` les refuse (tableau `RETIRES`) |
+| A933 | `lot-v6-4.md` | « à relire », « brouillon », « à compléter », « sans date » en texte gris sans △ (rangée, catégorie, bibliothèque) ; « △ À revérifier » dit aussi après un statut ; « Relecture · n » neutre dans l'éditeur, le mot cède à une icône si la rangée ne tient pas (`hdrRevFit`) — amende A347, A338, A601, A627 ; A702 tient |
+| A934 | `lot-v6-4.md` | On cherche toujours partout, le contexte en tête (« Dans … », « Ailleurs »), en pastille retirable ; depuis Bibliothèques on reste dans l'onglet ; écran titré par la requête, un seul compte, ni sélection ni tri ; vide en une phrase et une piste (`srchCtx`, `srchModel`, `srchSplit`, `srchVoisin`, `state.qNoCtx` ; `homeResTitle` purgé) — amende A447, A365, A556, J88 |
+| A935 | `lot-v6-4.md` | Une seule bibliothèque : l'onglet ouvre sa liste titrée de son nom, sans « Tout » ; la colonne du bureau ne redit ni « Tout » ni « Accès direct » (`HS_RING` purgé) ; « Tout » revient à deux — amende A601, A606, A493 ; reprend A489 |
+| A936 | `lot-v6-4.md` | « Ouvertes récemment » ne redit pas les tuiles de l'Accès direct (`lanceurBasHtml` ; amende A606) |
+| A937 | `lot-v6-4.md` | Moi › « Journal : étiquettes et synchro » (amende A880) |
+| A938 | `lot-v6-4.md` | Minuteur, compteur, complication : une rangée résumée (`.tmr`, `tmRowHtml`) qui ouvre sa feuille de réglages (`#tmSetModal`, `tmSetOpen`) ; l'étiquette CYCLE part ; A716 tient |
+| A939 | `lot-v6-4.md` | Le nom court n'est demandé que s'il ne tient pas dans la capsule ou au quai, avec l'aperçu de la touche (`nomBase`, `tmTient`, `cxTient`, `cnTient`, `#tmsQ` ; amende A403, A806) |
+| A940 | `lot-v6-4.md` | « Lancé par » : le lien d'A377 se lit depuis le minuteur, « ＋ Lier une étape… » ; « Compté par » pour un compteur (`tmLanceurs`, `cnComptes`) |
+| A941 | `lot-v6-4.md` | Les notes de doctrine de l'éditeur passent au glossaire de « Prendre en main » (amende A806) |
+| A942 | `lot-v6-4.md` | Une complication est listée en un seul lieu ; le bloc qu'elle ouvre porte l'éclair dans la Structure (`edCxCibles` ; amende A521) |
+| A943 | `lot-v6-4.md` | Le pied « Suivi · ＋ Note · ＋ Tâche » en une ligne ; la ligne de veille rejoint l'Identité de l'éditeur, « n à lire » compris (`veilleLineHtml` purgé ; amende A852, A857 ; garde A615, A881) |
+| A944 | `lot-v6-4.md` | Avant la session, la barre ne dit ni catégorie, ni code, ni discriminant, au bureau aussi (étend A520) |
+| A945 | `lot-v6-4.md` | Une seule fenêtre « Veille et IA » : Veille › « Réglages » l'ouvre, les réglages de veille deviennent sa page (`#veilleSetModal` purgé), une seule pause (Active · Pause 7 jours · En pause) — amende A852, A859, A865 |
+| A946 | `lot-v6-4.md` | Un seul ordre des issues d'une parution, Lu · À confronter · Écarter, jusque dans la fenêtre de lecture, « Écarter » à l'écart (amende A869) |
+| A947 | `lot-v6-4.md` | Une fonction absente du serveur ne s'affiche plus aux comptes ; la veille app fermée se dit « Installée » ou « Pas installée » dans Administration › Règles (`admVjobHtml` ; amende A897) |
+| A948 | `lot-v6-4.md` | Les filtres de la veille ne disent que l'état (À lire · En avant · Lues · Écartées) ; la source en surtitre de la parution (`veilleSrc`) ; la HAS et la SFMU dans « À lire », le reste replié par source (`veilleFxResteHtml`) ; « Pas encore reçues » ; l'onglet « Sociétés » retiré — amende A889, A890 |
+| A949 | `lot-v6-4.md` | La porte « Veille » quitte « À faire » ; Moi › À suivre garde la sienne (amende A852) |
+| A950 | `lot-v6-4.md` | Le garde-fou des touchers : chaque départ d'un cas clinique compté en vrais touchers, sous un plafond mesuré sur la v6.3.1 (1 · 3 · 3 · 3 · 6) ; aucun ne monte |
+| A951 | `lot-v6-4.md` | Le mode d'« Apprendre » dit ce qu'il produit (« Tirées du texte · corrigées à la lettre », « Ouvertes · relues par votre IA » ; `apSegHtml` à sous-libellé et libellé court), sous « Cette semaine », immobile ; focus clavier sur la première révision — amende A866 |
+| A952 | `lot-v6-4.md` | Une feuille pour lancer un cas (`apprCasFeuille`) : « Où » retenu (`appr.lieu`), « Sur » (proposé, au hasard, liste), le chapitre avant l'envoi ; `openPickMenu` gagne `tail` et `after` — amende A891, A855 |
+| A953 | `lot-v6-4.md` | L'étape à deux colonnes se demande au dessin de l'aide : « Appeler → ____ » (`face`, `.ap-face`) |
+| A954 | `lot-v6-4.md` | La relecture en une ligne (`.ap-rl`) qui ouvre son détail, ouvert d'office si une remarque n'est placée nulle part ; `.ia-tot` purgé — amende A868, A905 |
+| A955 | `lot-v6-4.md` | Les rubriques sans remarque en une ligne « + n rubriques sans remarque » (`[data-aprub]`, `.ap-mut`), dépliées sur place — amende A905 |
+| A956 | `lot-v6-4.md` | Sous un cas écrit, « Un autre cas sur un chapitre… » dit qu'il écrit un nouveau cas, et son menu le redit — amende A904, A906 |
+| A957 | `lot-v6-4.md` | Juger d'un coup d'œil : la réponse entière (`#apRep`), « Alors, vous l'aviez ? » collé en bas (`.ap-juge`) |
+| A958 | `lot-v6-4.md` | La fin d'un cas dit le cas (« Cas terminé · vous l'aviez en partie » ; Un autre cas · Ouvrir l'aide · Terminé) ; plus de « 1 sur 1 » — amende A855, A853 |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |

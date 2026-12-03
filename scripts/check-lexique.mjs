@@ -41,7 +41,7 @@ lignes.forEach((l, i) => {
   for (const m of l.matchAll(RE2))
     hits.push(`    index.html:${i + 1}  …${src[i].slice(Math.max(0, m.index - 40), m.index + 40).trim()}… (« référence » au sens du type)`);
 });
-/* A_L2_9 — LES MOTS QUE LA v6.4 A RETIRÉS NE REVIENNENT PAS (planches 5 et 18, validées par l'auteur). Chacun nommait
+/* A932 — LES MOTS QUE LA v6.4 A RETIRÉS NE REVIENNENT PAS (planches 5 et 18, validées par l'auteur). Chacun nommait
    une chose de deux façons, ou deux choses d'un seul mot : « Veille » est l'onglet des parutions, « repère » reste aux
    doses, l'éditeur dit ce que la lecture affiche, le lien porte le nom de la section où il mène, « challenge » est un
    anglicisme que personne ne dit au déchocage, « Ajusté » empruntait le signe d'une ouverture plein écran. */

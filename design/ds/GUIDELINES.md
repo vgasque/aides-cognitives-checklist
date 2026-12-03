@@ -136,8 +136,9 @@ touche une surface — c'est la seule protection dont il dispose.
   (4.5:1). Bordures de champs et cases = `--line-strong` ; **contour de composant = `--ctl-line`**,
   seul token qui tienne 3:1 dans les deux thèmes (A67) — une case de choix multiple le prend.
 - Les **toasts** sont en matière SYSTÈME (`--sys`/`--sys-ink`), comme le quai.
-- Statuts éditoriaux **achromatiques** : pilule `.status-tag` unique (△ À relire,
-  ○ Brouillon, △ À revérifier — `--amb-2`/`--ink-2`). **« ✓ Validé(e) » ne s'affiche
+- Statuts éditoriaux **achromatiques** : sur une rangée, une catégorie ou une bibliothèque, « à relire »,
+  « brouillon », « à compléter » et « sans date » sont du TEXTE GRIS, sans fond ni glyphe (A933) ; seul
+  « △ À revérifier » (l'échéance) et les doses gardent le △ ambre. **« ✓ Validé(e) » ne s'affiche
   PAS là où la DATE de validation est visible** : la date dit la même chose en plus
   précis, et une carte ne porte un statut que si elle ATTEND quelque chose. Sans date, la
   pastille reste — sinon rien ne distinguerait une fiche validée d'une fiche sans statut.
@@ -497,7 +498,7 @@ la liste éditoriale, **71** en recherche (l'extrait s'ajoute), **76** sous 360 
 la méta prend deux lignes.
 
 **Vue détaillée (A516, maquette Natif)** : la sous-ligne est une phrase à points, 13,5 —
-« Aide · SMUR · adulte · △ À relire » —, l'état SUIT l'identité et la ligne passe à la ligne au lieu de
+« Aide · SMUR · adulte · à relire » (gris, A933) —, l'état SUIT l'identité et la ligne passe à la ligne au lieu de
 s'ellipser ; rangée de **52 px** au minimum, filet qui commence au texte, groupe sans bord ni ombre,
 intertitres en phrase 13,5/600. **La vue compacte** garde la règle d'A338 ci-dessous (une ligne, état à droite).
 

@@ -449,7 +449,7 @@ for (const [w, h] of [[320, 568], [390, 844]]) {
   t(`${w}×${h} · l'arrivée est annoncée au lecteur d'écran`, /Vous suivez/.test(r.annonce), r.annonce);
   t(`${w}×${h} · le menu offre une PORTE DE SORTIE`, /Quitter le partage/.test(r.menu), r.menu.slice(0, 200));
   t(`${w}×${h} · et plus aucune rangée d'écriture ou d'export`,
-    !/(Modifier|Versions|Dupliquer|Exporter|Répéter en exercice|S’entraîner|Exercice libre|Recommencer)/.test(r.menu), r.menu.slice(0, 200));   // A_L1_3 : la rangée d'exercice a changé de nom
+    !/(Modifier|Versions|Dupliquer|Exporter|Répéter en exercice|S’entraîner|Exercice libre|Recommencer)/.test(r.menu), r.menu.slice(0, 200));   // A917 : la rangée d'exercice a changé de nom
   await ctx.close();
 }
 /* La sortie doit RÉELLEMENT sortir : mode éteint, sondage désarmé, et aucun évènement `detach`
@@ -2041,9 +2041,9 @@ await sec(`PARTAGE · le placard de l'invité et les réponses directes — mote
      exception (étiquette vide, pas de hachure) et le mode est dit UNE fois, par la barre. */
   t('témoin : l’hôte n’annonce aucune exception (bandeau nu, sans hachure)',
     r.hoteTag === '' && r.hoteHachure === '0', `«${r.hoteTag}» / ${r.hoteHachure}`);
-  /* A_L1_6 (témoin réécrit — planche 15) : « SESSION » se lisait deux fois, au sur-titre (A519) et à la capsule. Le
+  /* A920 (témoin réécrit — planche 15) : « SESSION » se lisait deux fois, au sur-titre (A519) et à la capsule. Le
      mode est toujours dit UNE fois — désormais par la capsule (« ● Session »), le sur-titre ne le redit plus. */
-  t('… et le mode est dit UNE fois, par la capsule (« ● Session », A_L1_6 — plus au sur-titre)', /● Session/.test(r.hoteCapsule)
+  t('… et le mode est dit UNE fois, par la capsule (« ● Session », A920 — plus au sur-titre)', /● Session/.test(r.hoteCapsule)
     && !/Session/i.test(r.hoteEnTete) && !/Session/i.test(r.hoteTag), `${r.hoteEnTete} / ${r.hoteCapsule} / «${r.hoteTag}»`);
   t('l’invité lit « Vous suivez »', /Vous suivez/.test(r.inviteTag), r.inviteTag);
   t('… et son étiquette est BLEUE, pas rouge', r.inviteCouleur===r.inviteCouleurAttendue,

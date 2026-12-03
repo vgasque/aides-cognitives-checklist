@@ -146,7 +146,7 @@ const f3=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   const lbl=()=>[...document.querySelectorAll('fieldset.field>label')].map(x=>x.textContent);
   const vide=lbl();
   edAdd(state.draft,'stopwatch'); await __acCalme(500);
-  // A_L4_1 : le minuteur créé s'écrit dans sa feuille, ouverte ; on la referme (« OK ») — la suite se joue dans la page.
+  // A938 : le minuteur créé s'écrit dans sa feuille, ouverte ; on la referme (« OK ») — la suite se joue dans la page.
   {const m=document.getElementById('tmSetModal');if(m.classList.contains('on')){m.querySelector('.sst-ok').click();await __acCalme(250);}}
   const avec=lbl();
   return {videMinuteurs:vide.some(x=>/Minuteurs/.test(x)),
@@ -302,7 +302,7 @@ const L=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   setList(d,'posology',['Adrénaline : 0,5 mg','△ Noradré : dilution']);
   while((d.timers||[]).length<2)edAdd(d,'stopwatch');
   while((d.counters||[]).length<2)edAdd(d,'counter');
-  {const m=document.getElementById('tmSetModal');if(m.classList.contains('on')){m.querySelector('.sst-ok').click();await __acCalme(250);}}   // A_L4_1 : la feuille ouverte par la création
+  {const m=document.getElementById('tmSetModal');if(m.classList.contains('on')){m.querySelector('.sst-ok').click();await __acCalme(250);}}   // A938 : la feuille ouverte par la création
   d.timers[0].label='Minuteur A';d.timers[1].label='Minuteur B';
   d.counters[0].label='Compteur A';d.counters[1].label='Compteur B';
   renderEditor();await __acCalme(500);
@@ -408,7 +408,7 @@ const P=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   setList(d,'notForget',[]);setList(d,'confirmation',[]);
   renderEditor();await __acCalme(500);
   /* v5.0.0, lot M3 : « Confirmation diagnostique » et « Diagnostics différentiels » sont réunis
-     sous « Quand l'utiliser » (critères + diagnostics différentiels, A_L2_6-7). Les LIBELLÉS changent, la
+     sous « Quand l'utiliser » (critères + diagnostics différentiels, A929-7). Les LIBELLÉS changent, la
      RÈGLE ne change pas : les critères restent une invitation visible même vide, les diagnostics
      à éliminer restent masqués quand la liste est vide et recréés par la porte. */
   const vides={verify:a(/À vérifier/),diff:a(/Diagnostics différentiels/),ref:a(/Références/),
@@ -468,7 +468,7 @@ t('associer une image la met sur UN SEUL bloc', P.porteurs===1, String(P.porteur
 t('… et le sélecteur montre le porteur', P.memorise);
 t('« aucun bloc » détache', P.detache===0, String(P.detache));
 t('compte de relecture : masqué à zéro remarque', P.revZero);
-// A_L3_1 (planche 6) : le compte est NEUTRE — « Relecture · 1 », plus le △ d'une dose.
+// A933 (planche 6) : le compte est NEUTRE — « Relecture · 1 », plus le △ d'une dose.
 t('… affiché avec son compte au-delà, neutre (« Relecture · 1 », sans △)', !P.revUn.cache&&P.revUn.txt==='Relecture · 1', JSON.stringify(P.revUn));
 t('… et il ancre en DÉPLIANT le volet', P.voletOuvert);
 
@@ -616,7 +616,7 @@ const R4=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
     essayerPrimaire:document.getElementById('hdrPreview').classList.contains('primary'),
     /* « un seul bouton plein par écran » : aucun autre `.btn.primary` VISIBLE ne la concurrence */
     autresPleins:[...document.querySelectorAll('.btn.primary')].filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden').map(b=>b.id||b.textContent.trim().slice(0,30)),vus:{}};
-  /* chaque type créé par la porte doit arriver DANS l'écran — A_L4_1 : sa RANGÉE résumée est posée dans l'écran, et
+  /* chaque type créé par la porte doit arriver DANS l'écran — A938 : sa RANGÉE résumée est posée dans l'écran, et
      l'objet s'écrit dans SA FEUILLE, ouverte, le curseur dans son nom (les champs ne vivent plus dans la page). */
   for(const k of ['interval','counter','cx']){
     porte.click();await __acCalme(250);
@@ -632,7 +632,7 @@ t('le guide rouge/ambre est REPLIÉ par défaut sur tous les blocs',
 t('la porte est REMPLIE --act, l’action primaire de l’éditeur (A446)', R4.porteFond===R4.attendu, `${R4.porteFond} vs ${R4.attendu}`);
 t('… et aucun autre bouton plein ne la concurrence', R4.autresPleins.length===0, JSON.stringify(R4.autresPleins));
 t('… et « ▶ Essayer » n’est plus primaire', !R4.essayerPrimaire);
-t('minuteur, compteur, complication : chacun arrive DANS l’écran, et s’écrit dans sa feuille (A_L4_1)',
+t('minuteur, compteur, complication : chacun arrive DANS l’écran, et s’écrit dans sa feuille (A938)',
   Object.values(R4.vus).every(Boolean), JSON.stringify(R4.vus));
 
 
@@ -667,7 +667,7 @@ const V=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
    document.querySelector('#miBody [data-miblk="'+d.blocks[0].id+'"]').click();await __acCalme(450);}
   document.querySelector('#miBody [data-miact="rm"]').click();await __acCalme(500);
   const retrait={images:(d.images||[]).length,blocs:(d.blocks||[]).filter(b=>b.image===px).length};
-  /* (2) A_L4_1 RÉÉCRIT CE TÉMOIN. Il mesurait « la carte du compteur a la poignée ET la croix en tête, sur la même
+  /* (2) A938 RÉÉCRIT CE TÉMOIN. Il mesurait « la carte du compteur a la poignée ET la croix en tête, sur la même
      rangée » (v4.78.0 : une rangée plate envoyait ⠿ et ✕ n'importe où dans l'enroulement). La carte de champs est
      devenue une RANGÉE RÉSUMÉE qui ouvre sa feuille ; la suppression est dans la feuille (« Supprimer le compteur »,
      au pied, jamais au contact d'un autre bouton). La propriété d'origine — la poignée à une place CONSTANTE, sur la
@@ -713,7 +713,7 @@ t('« Retirer » sort l’image de la galerie ET du bloc', V.retrait.images===0&
   JSON.stringify(V.retrait));
 t('… et le sélecteur « Aucun bloc » ne fait que DÉTACHER', V.detache.images===1&&V.detache.blocs===0,
   JSON.stringify(V.detache));
-t('le compteur est une RANGÉE résumée, la poignée sur sa ligne (A_L4_1)',
+t('le compteur est une RANGÉE résumée, la poignée sur sa ligne (A938)',
   V.compteur.carte&&V.compteur.poignee&&V.compteur.memeRangee&&V.compteur.ouvre, JSON.stringify(V.compteur));
 t('… et aucune croix dans la page : la suppression est dans sa feuille', !V.compteur.croix, JSON.stringify(V.compteur));
 t('… et `.trow`, `.tmedit` ont bien disparu (règle 14)', V.compteur.trowDisparu);
@@ -746,13 +746,13 @@ const W=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   const d=state.draft;
   d.timers=[];d.counters=[];renderEditor();await __acCalme(400);
   const porte=()=>document.getElementById('edAddOpen');
-  /* A_L4_1 : un objet créé ouvre SA FEUILLE ; on lit ce qu'elle dit, puis on la ferme (« OK ») avant le suivant. */
+  /* A938 : un objet créé ouvre SA FEUILLE ; on lit ce qu'elle dit, puis on la ferme (« OK ») avant le suivant. */
   const sheet=()=>document.getElementById('tmSetModal'),fermer=async()=>{if(sheet().classList.contains('on')){sheet().querySelector('.sst-ok').click();await __acCalme(300);}};
   const cree=async k=>{await fermer();porte().click();await __acCalme(250);
     document.querySelector('[data-edadd="'+k+'"]').click();await __acCalme(650);};
   const vuR=e=>{const r=e.getBoundingClientRect();return r.top<window.innerHeight&&r.bottom>0;};
   /* (1) UN CHRONOMÈTRE NE SONNE PAS : pas de champ « à l'échéance », et il le DIT (dans sa feuille) ; sa rangée dit
-     « chronomètre » — le mot remplace l'étiquette CHRONO, partie avec CYCLE (A_L4_1). */
+     « chronomètre » — le mot remplace l'étiquette CHRONO, partie avec CYCLE (A938). */
   await cree('stopwatch');
   const chr=[...document.querySelectorAll('.tmr[data-ti]')].pop();
   const chrono={due:!!document.querySelector('#tmSetBody [data-tms="onDue"]'),
@@ -763,7 +763,7 @@ const W=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   await cree('interval');
   const cyc=[...document.querySelectorAll('.tmr[data-ti]')].pop();
   const cycle={due:!!document.querySelector('#tmSetBody [data-tms="onDue"]'),vu:vuR(cyc)};
-  /* (3) LA CIBLE DE DÉFILEMENT DISTINGUE minuteur et compteur — ils partagent `.tmr` (A_L4_1 ; `.tmedit` avant).
+  /* (3) LA CIBLE DE DÉFILEMENT DISTINGUE minuteur et compteur — ils partagent `.tmr` (A938 ; `.tmedit` avant).
      L'ORDRE DU CONTRÔLE EST LE CONTRÔLE : les compteurs sont rendus APRÈS les minuteurs, donc la
      dernière rangée de la section est un COMPTEUR. Créer un compteur en dernier ne prouverait
      rien (la cible ambiguë tomberait juste par hasard) ; il faut créer un MINUTEUR alors qu'un
@@ -776,7 +776,7 @@ const W=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   await cree('stopwatch');
   const dernierMin=[...document.querySelectorAll('.tmr[data-ti]')].pop();
   const minApresCompteur={vu:vuR(dernierMin),piegeArme:outils().pop().dataset.ci!==undefined};
-  /* (4) LES CHAMPS NUMÉRIQUES ONT LE GABARIT DES AUTRES CHAMPS. A_L4_1 : ils vivent dans la feuille ; la référence
+  /* (4) LES CHAMPS NUMÉRIQUES ONT LE GABARIT DES AUTRES CHAMPS. A938 : ils vivent dans la feuille ; la référence
      est le champ « Nom » de la MÊME feuille (`.mi-capin`, le gabarit des feuilles de réglages), plus `#f-title`
      — une page et une feuille n'ont pas le même champ, deux champs voisins d'une même feuille si. On mesure ce que
      v4.78.0 promettait : pas la bordure « inset » du navigateur, mais le filet, le rayon et le fond du voisin. */

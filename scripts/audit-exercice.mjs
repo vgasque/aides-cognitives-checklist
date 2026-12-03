@@ -16,7 +16,7 @@ await p.evaluate(()=>{const f=fiches.find(x=>/Arr.t cardiaque/.test(x.title));wi
  f.excursions=[{label:'Laryngospasme',target:'cxL'}];});
 await ouvrirFiche(p,/Arr.t cardiaque/);
 console.log('=== entrée en exercice ===');
-/* A_L1_3 (témoin réécrit — planche 2 révisée) : « Répéter en exercice » et « Exercice guidé » sont pliés sous UNE
+/* A917 (témoin réécrit — planche 2 révisée) : « Répéter en exercice » et « Exercice guidé » sont pliés sous UNE
    rangée « S'entraîner sur cette aide › ». On mesure qu'elle est seule au premier niveau, qu'elle déplie les deux
    choix, et que « Exercice libre » est le chemin d'avant (drapeau posé avant le démarrage, bandeau hachuré). */
 const e1=await p.evaluate(async()=>{
@@ -34,11 +34,11 @@ const e1=await p.evaluate(async()=>{
  return {row:true,exo:cb.classList.contains('exo'),tag:cb.querySelector('.cb-tag').textContent,
   flag:Runtime.exercise,started:Runtime.started,
   hatch:getComputedStyle(cb,'::before').backgroundImage.includes('repeating')&&getComputedStyle(cb,'::before').opacity==='1'};});
-t('A_L1_3 · menu ⋯ : « S’entraîner sur cette aide › » mène à « Exercice libre »', e1.row, JSON.stringify(e1));
+t('A917 · menu ⋯ : « S’entraîner sur cette aide › » mène à « Exercice libre »', e1.row, JSON.stringify(e1));
 {const m=await p.evaluate(()=>window.__e1menu||{});
- t('A_L1_3 · … premier niveau : une seule rangée d’exercice',
+ t('A917 · … premier niveau : une seule rangée d’exercice',
    (m.top||[]).filter(x=>/S’entraîner|Exercice|exercice/.test(x)).length===1&&!(m.top||[]).some(x=>/Répéter en exercice|^\s*▲?\s*Exercice guidé/.test(x)), JSON.stringify(m.top));
- t('A_L1_3 · … elle déplie « Exercice libre » et « Exercice guidé »',
+ t('A917 · … elle déplie « Exercice libre » et « Exercice guidé »',
    (m.pli||[]).some(x=>/Exercice libre/.test(x))&&(m.pli||[]).some(x=>/Exercice guidé/.test(x)), JSON.stringify(m.pli));}
 t('bandeau HACHURÉ + « ▲ Exercice » (jamais confondable)', e1.exo&&/Exercice/.test(e1.tag)&&e1.hatch, JSON.stringify(e1));
 t('le drapeau est posé AVANT le démarrage (session pas encore démarrée)', e1.flag&&!e1.started);
@@ -185,7 +185,7 @@ const e6=await p.evaluate(async()=>{
  openRead(window.__fid);await new Promise(r=>setTimeout(r,450));
  const pill=document.querySelector('.read-meta .tag.exo2');
  document.getElementById('hdrMore').click();await new Promise(r=>setTimeout(r,250));
- /* A_L1_3 : la date vit sur « Exercice libre », dans le pli de « S’entraîner sur cette aide ». */
+ /* A917 : la date vit sur « Exercice libre », dans le pli de « S’entraîner sur cette aide ». */
  {const ent=[...document.querySelectorAll('#moreMenu .mm-row')].find(x=>/S’entraîner sur cette aide/.test(x.textContent));
   if(ent){ent.click();await __acCalme(250);}}
  const row=[...document.querySelectorAll('#moreMenu .mm-row')].find(x=>/Exercice libre/.test(x.textContent));
@@ -217,10 +217,10 @@ const e7=await p.evaluate(async()=>{
  return {real,carte:card?card.textContent.slice(0,40):null,
   wm:/class="wm">EXERCICE/.test(h),cx:/class="tic bolt"/.test(h)&&/Laryngospasme/.test(h)};});
 /* v4.70.1 : la session RÉELLE n'a plus d'étiquette de bandeau — le mode se lit dans la barre,
-   une seule fois. A_L1_6 (témoin réécrit — planche 15) : « SESSION » se lisait DEUX fois, au sur-titre (A519) et à la
+   une seule fois. A920 (témoin réécrit — planche 15) : « SESSION » se lisait DEUX fois, au sur-titre (A519) et à la
    capsule ; le sur-titre se tait, la capsule le dit. On mesure les deux moitiés : sur-titre sans « Session », capsule
    avec « ● Session », bandeau nu. */
-t('session réelle : bandeau nu, « ● Session » au quai SEULEMENT (A_L1_6 : plus au sur-titre)',
+t('session réelle : bandeau nu, « ● Session » au quai SEULEMENT (A920 : plus au sur-titre)',
   e7.real.tag===''&&!/Session/i.test(e7.real.pilule)&&!e7.real.exo&&/● Session/.test(e7.real.strip),
   JSON.stringify(e7.real));
 t('carte-bilan réelle : « Session terminée »', /Session terminée/.test(e7.carte||''), ''+e7.carte);

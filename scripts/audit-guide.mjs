@@ -69,7 +69,7 @@ for (const c of JOUES) {
   const att = await p.evaluate(() => ({ n: GUIDE_ETAPES.filter(E => E.ok(state.fiche)).length, total: GUIDE_ETAPES.length }));
   c.n = att.n;
   if (c.tout) t(`l’aide d’exemple exerce toutes les étapes du guide (${att.n}/${att.total})`, att.n === att.total);
-  /* A_L1_3 (témoin réécrit) : la carte garde sa place et s'appelle « Prendre en main cette aide » ; son bouton dit
+  /* A917 (témoin réécrit) : la carte garde sa place et s'appelle « Prendre en main cette aide » ; son bouton dit
      « Exercice guidé » — le nom de la rangée du menu ⋯ qui mène au même guide. */
   t('la carte « Prendre en main cette aide » est proposée sur l’aide d’exemple, bouton « Exercice guidé »', await p.evaluate(() => {
     const b = document.querySelector('.gd-card [data-gdgo]'), c = b && b.closest('.gd-card');
