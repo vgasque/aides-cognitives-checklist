@@ -726,13 +726,46 @@ console.log('\n══════ WCAG 2.2 · 2.4.11 focus non masqué (session,
   } else console.log('  ✓ aucun élément focalisé entièrement masqué');
   await page.close();
 }
+/* A969/A975 — LA LARGEUR TOUCHABLE DES TOUCHES DU QUAI. La sonde générale ci-dessus ne demande que 24 px de LARGE à
+   une cible (44 en hauteur) : « Fin » mesurait 39 px à côté de « FV réfractaire » et 32 px à côté de « Bronchospasme »,
+   et passait au vert. Ici on balaie la zone RÉELLEMENT touchable (elementFromPoint depuis le centre, dans les quatre
+   sens) de chaque touche visible du quai, en session, sur les deux aides d exemple, aux largeurs où le défaut vivait ;
+   et aucun mot ne doit déborder de sa touche (le nom long cède par un cran, jamais par une coupe). */
+console.log('\n══════ A969 · quai de session : chaque touche garde 44 × 44 px touchables ══════');
+for (const [aide, w] of [[/Arrêt cardiaque/,390],[/Anaphylaxie/,390],[/Arrêt cardiaque/,360],[/Anaphylaxie/,360]]) {
+  const page = await browser.newPage({ viewport:{width:w,height:780}, hasTouch:true });
+  await page.goto(`http://localhost:${port}/index.html`);
+  await page.waitForFunction(()=>!document.querySelector('.boot-load'),null,{timeout:10000});
+  await amorce(page);
+  await ouvrirFiche(page,aide);
+  await demarrerSession(page);
+  await calme(page,600);
+  const m = await page.evaluate(()=>{
+    const zone=e=>{const r=e.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+      const hit=(x,y)=>{const h=document.elementFromPoint(x,y);return !!h&&e.contains(h);};
+      if(!hit(cx,cy))return {w:0,h:0};
+      let l=0,d=0,u=0,b=0;
+      while(l<90&&hit(cx-l-1,cy))l++;while(d<90&&hit(cx+d+1,cy))d++;while(u<90&&hit(cx,cy-u-1))u++;while(b<90&&hit(cx,cy+b+1))b++;
+      return {w:l+d+1,h:u+b+1};};
+    return [...document.querySelectorAll('#sessionDock .sd-key:not([hidden])')].map(k=>{const z=zone(k),lb=k.querySelector('.dp-lbl');
+      return {id:k.id,txt:(k.textContent||'').trim(),w:z.w,h:z.h,coupe:!!lb&&(lb.scrollWidth>lb.clientWidth||lb.scrollHeight>lb.clientHeight+2)};});
+  });
+  const bad = m.filter(k=>k.w<44||k.h<44||k.coupe);
+  checks++;
+  const nom = `${aide.source} · ${w} px`;
+  if (m.length<4 || bad.length) { fails++;
+    console.log(`  ✗ ${nom} : touche(s) du quai sous 44 × 44 px touchables, ou mot coupé (${m.length} touche(s) mesurée(s))`);
+    bad.forEach(k=>console.log(`      ${k.id} « ${k.txt} » ${k.w} × ${k.h}${k.coupe?' — mot coupé':''}`));
+  } else console.log(`  ✓ ${nom} : ${m.map(k=>k.txt+' '+k.w+'×'+k.h).join(' · ')}`);
+  await page.close();
+}
 }
 
 await browser.close(); srv.close();
 if(errs.length){console.log('\nErreurs page :');[...new Set(errs)].forEach(e=>console.log('  '+e));}
-/* Ligne machine pour audit-run : joues/total en unités « surface × thème » (+1 pour la section
-   focus, jouée dans la seule tranche 1) — la somme des tranches doit couvrir le total. */
-console.log(`##SEC joues=${SURF.length*2+((!tranche||tranche.k===1)?1:0)} total=${SURFACES.length*2+1}`+(tranche?` tranche=${tranche.k}/${tranche.n}`:''));
+/* Ligne machine pour audit-run : joues/total en unités « surface × thème » (+2 pour les sections
+   focus et quai — A975 —, jouées dans la seule tranche 1) — la somme des tranches doit couvrir le total. */
+console.log(`##SEC joues=${SURF.length*2+((!tranche||tranche.k===1)?2:0)} total=${SURFACES.length*2+2}`+(tranche?` tranche=${tranche.k}/${tranche.n}`:''));
 if(tranche)console.log(`⚠ PASSE PARTIELLE — tranche ${tranche.k}/${tranche.n} (${SURF.length}/${SURFACES.length} surfaces) ; le harnais entier reste dû avant commit.`);
 console.log(`\n${checks-fails}/${checks} contrôles OK${fails?` — ${fails} ÉCHEC(S)`:''}${errs.length?` — ${errs.length} erreur(s)`:''}${tranche?` — PARTIEL (tranche ${tranche.k}/${tranche.n})`:''}`);
 process.exit(fails||errs.length?1:0);
