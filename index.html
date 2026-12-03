@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-WxrE/6VUz7lbnMQjB+Y03n2XqFIOpr6AlXaMywsMmPQ='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-feVR2A2uAieEO/DYBUgL+7NdVu4PICjsb9w7moxMgcc='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -1062,11 +1062,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     background:var(--work);box-shadow:var(--shadow-work);font:inherit;font-size:var(--t-item);font-weight:600;color:var(--ink);cursor:pointer;flex:none}
   .hdr-pl[hidden]{display:none}
   /* A520 : au téléphone, avant la session, le bouton de l'en-tête (« Tout voir », A977) prend la place de la catégorie dans le sur-titre — elle est dite
-     juste dessous, dans la sous-ligne ; le mot du mode (« Avant la session ») reste.
+     juste dessous, dans la sous-ligne. A959 : le mot du mode (« Avant la session ») est parti aussi, le sur-titre
+     entier s'efface.
      A944 : AU BUREAU AUSSI, et le discriminant avec. La barre disait « SMUR · ACR » et « · adulte », que la ligne
      d'identité (`.read-meta`) redisait 40 px plus bas : avant la session, la barre ne porte que le nom de l'aide, la
      ligne d'identité est seule à dire catégorie, discriminant et code. En session, rien ne change (K6, A571). */
-  #brandSur.pre .bs-cat{display:none}
+  #brandSur.pre{display:none}
   header.bar:has(#brandSur.pre) #brandDisc,header.bar:has(#brandSur.pre) #brandTitle .bt-d{display:none}   /* la copie de A571 aussi : la barre de lecture est `.crisis` avant la session, et la montrait */
   .hdr-pl:hover{background:var(--amb-2)}
   .hdr-pl{position:relative}
@@ -1115,12 +1116,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .mm-sep{height:1px;background:var(--line);margin:4px 8px}
   /* A337 : INTERTITRE de groupe (Session · L'aide) — à huit rangées et plus, on balaie par groupe. */
   .mm-head{font-size:var(--t-meta);font-weight:600;color:var(--ink-2);padding:10px 10px 4px}   /* A531 */
-  /* A337 : les OUVERTURES en TUILES — elles ouvrent une vue, elles ne font rien ; quatre rangées
-     (176 px) tiennent en 56. Même classe `.mm-row` : clavier, focus et témoins inchangés. */
-  .mm-tiles{display:flex;gap:4px}
-  .mm-row.mm-tile{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:6px;min-height:52px;padding:6px 4px;background:var(--amb-2);font-size:var(--t-body);font-weight:700;text-align:center;line-height:1.1}
-  .mm-row.mm-tile .mm-ic{width:auto}
-  .mm-row.mm-tile:hover{background:color-mix(in srgb,var(--act) 12%,transparent)}
+  /* A965 : la ligne qui dit POURQUOI une commande manque (« Lecture seule dans « … » ») — une note, pas une rangée. */
+  .mm-ro{display:flex;align-items:center;gap:6px;margin:6px 10px 4px;font-size:var(--t-meta);font-weight:500;line-height:1.4;color:var(--ink-2)}
+  .popmenu.sheet .mm-ro{margin:10px 0 4px}
+  .mm-ro svg{flex:none}
   .mm-row.inert{cursor:default}
   .mm-row.inert:hover{background:none}
   .mm-row.danger{color:var(--crit);font-weight:700}
@@ -1538,8 +1537,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      registres interdit. C'est le MOT DU MODE qui est incompressible (« LE MOT NE TOMBE JAMAIS »,
      juste en dessous) : c'est donc le discriminant qui s'ellipse s'il faut, et lui seul. */
   .brand-sur .bs-m{flex:none}
-  .brand-sur.pre .bs-m{color:var(--ink-2);font-weight:700}   /* « Avant la session » : un état, pas une alerte */
-  html.zw360 .brand-sur.pre{display:none}   /* A532 : sous 360 px l'état « Avant la session » passait sous « Page » ; le grand titre et « Confirmé — démarrer » le disent */
   /* v5.30 (maquette v5, K6) : le discriminant suit le TITRE sur sa ligne — « Titre · adulte » —, jamais dans la chaîne ellipsée. */
   .bt-line{display:flex;align-items:baseline;gap:6px;min-width:0}
   #brandDisc{flex:none;font-size:var(--t-body);font-weight:600;color:var(--ink-2);white-space:nowrap;line-height:inherit}
@@ -1949,17 +1946,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      « le grand corps appartient à l'acte » — --t-step), sans changer le gabarit de 50 px. */
   .sd-key.sd-exo{flex:0 0 auto;min-height:56px;padding:0 14px;border-radius:var(--r-4);background:var(--work);border:1.5px dashed var(--act);color:var(--act);box-shadow:var(--shadow-work)}
   .sd-key.sd-exo:hover{background:var(--work);filter:brightness(.98)}
-  /* ARMÉ : registre de SÉLECTION sur la matière système — l'exercice n'est ni une alerte ni une
-     vigilance, c'est un MODE choisi ; et la touche annonce désormais l'annulation, donc son état
-     ne peut pas être porté par la seule couleur (règle 8 : le mot change avec elle). */
-  .sd-key.sd-exo.on{background:var(--primary-soft);border-style:solid;color:var(--act)}
   /* v5.30 (maquette v5) : hors session le quai n'a pas de matière — deux boutons posés sur la page. */
   .sd-in:has(.sd-start:not([hidden])){background:none;box-shadow:none;padding:0;gap:8px}
   .sd-key.sd-start{flex:1;min-height:56px;border-radius:var(--r-4);background:var(--act);color:var(--on-primary);border:1px solid var(--work-line);box-shadow:var(--shadow-work)}
   .sd-key.sd-start .dp-lbl{font-size:var(--t-step);letter-spacing:.01em;text-transform:none}
-  .sd-key.sd-start:has(.sd-sub:not([hidden])){flex-direction:column;gap:0}
-  .sd-key.sd-start .sd-sub{display:block;font-size:var(--t-meta);font-weight:600;line-height:1.3;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;opacity:.9}
-  .sd-key.sd-start .sd-sub[hidden]{display:none}
   /* Le survol n'ajoute pas un SECOND bleu, il éclaire le même (--act ramenait l'ancien
      bleu à la souris et le défaut de fusion réapparaissait). Le fond est RE-déclaré : sans lui,
      le survol générique .sd-key:hover (--sys-2) reprendrait la main à spécificité égale. */
@@ -3444,7 +3434,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      au-dessus du seuil de 24 px de WCAG 2.5.8 une fois l'écart de la rangée compté) et reste
      entier en largeur, où il ne dispute rien. */
   .tag.todo::after{content:"";position:absolute;inset:0 -6px}
-  .read-meta .tag.todo::after{inset:-11px -6px}   /* écran de démarrage : rien au-dessus à disputer, la cible monte à 44 px */
   .tag.todo:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   /* Fiches liées : chips en lecture, éditeur avec croix de retrait. */
   .related{margin:16px 0 4px}.related>b{display:block;font-size:12px;color:var(--ink-soft);margin-bottom:6px}
@@ -3820,7 +3809,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* Une AIDE : la méta se lit d'un trait (bibliothèque · catégorie · validation · état) ; le protocole garde ses chips. */
   body.view-read .read-meta{display:block;padding:0 8px;font-size:var(--t-meta);line-height:1.5;color:var(--ink-2)}
   body.view-read .read-meta :is(.tag,.status-tag,.card-date){display:inline;padding:0;border-radius:0;background:none;color:var(--ink-2);font-weight:600;font-size:var(--t-meta);font-family:inherit}
-  body.view-read .read-meta :is(.status-tag,.tag.todo){font-weight:700}
   body.view-read .read-meta .tag.cat .cat-dot{margin-right:4px}
   body.view-read .read-meta>*+*::before{content:"·";margin:0 6px;color:var(--line-strong)}
   body.view-read .read-meta svg{display:none}
@@ -3828,12 +3816,16 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      l'élément qui le précède (il reste collé à lui), la coupure possible vient après (espace sans chasse en tête du texte). */
   body.view-read .read-meta>.rm-by::before{content:none}
   body.view-read .read-meta>:has(+.rm-by)::after{content:"·";margin:0 6px;color:var(--line-strong)}
-  /* A520 : la sous-ligne de la maquette — 15, encre secondaire, le discriminant à sa place ; les ÉTATS en pastille
-     achromatique (A347 : seul « À revérifier » est ambre), sans point devant. */
+  /* A520 : la sous-ligne de la maquette — 15, encre secondaire, le discriminant à sa place. A960 : les ÉTATS sont des
+     mots de la ligne (`.read-st`, encre secondaire, le point devant comme les autres) — les pastilles ont vécu ; celui
+     qui se touche (`[data-todo]`) porte son halo, 44 px de haut (écran mesuré comme le mode crise). */
   body.view-read .read-meta{padding:0 4px;font-size:var(--t-item);line-height:1.6}
   body.view-read .read-meta :is(.tag,.status-tag,.card-date,.read-disc){font-size:inherit;font-weight:500}
-  body.view-read .read-meta :is(.status-tag,.tag.todo){display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;background:var(--amb-2);font-size:var(--t-meta);font-weight:700;line-height:1.5}
-  body.view-read .read-meta>:is(.status-tag,.tag.todo)::before{content:none}
+  .read-st{white-space:nowrap}
+  .read-st[data-todo]{position:relative;cursor:help}
+  .read-st[data-todo]::after{content:"";position:absolute;inset:-11px -6px}
+  .read-st[data-todo]:hover{text-decoration:underline;text-underline-offset:3px}   /* A914 : tout ce qui se clique répond au survol */
+  .read-st[data-todo]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .read-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 18px;font-size:var(--t-meta);color:var(--ink-2)}
   /* v5.30 (maquette v5) : chips à 12 px/800 — bibliothèque en bleu doux, statut et catégorie sur
      l'ambiance (pastille carrée), code et date en mono. */
@@ -5950,15 +5942,17 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      rangée survolée. Longhands seulement : `margin-top` de « danger » et la teinte de `:hover` doivent survivre. Témoin :
      `audit-survol` (toute commande qui prend une teinte au survol garde 4 px entre son bord et son contenu). */
   :is(.popmenu.sheet,.acct-list) .mm-row{padding:6px 0;border-radius:0}
-  .popmenu.sheet .mm-row:not(.mm-tile){margin-left:-16px;margin-right:-16px;width:calc(100% + 32px);padding-left:16px;padding-right:16px}
-  .acct-list .mm-row:not(.mm-tile){margin-left:-12px;margin-right:-12px;width:calc(100% + 24px);padding-left:12px;padding-right:12px}
+  /* A964 : les tuiles `.mm-tile` sont purgées, et avec elles le `:not(.mm-tile)` de ces règles. Il leur donnait aussi
+     leur POIDS : `.acct-list .mm-row` seul (0,2,0) perdrait contre la règle commune du dessus (0,3,0) — la classe
+     redoublée le lui rend, ici et sur les règles sœurs plus bas. */
+  .popmenu.sheet .mm-row{margin-left:-16px;margin-right:-16px;width:calc(100% + 32px);padding-left:16px;padding-right:16px}
+  .acct-list .mm-row.mm-row{margin-left:-12px;margin-right:-12px;width:calc(100% + 24px);padding-left:12px;padding-right:12px}
   :is(.popmenu.sheet,.acct-list) .mm-row:not(:first-child){border-top:1px solid transparent;background-image:linear-gradient(var(--work-line),var(--work-line));background-repeat:no-repeat;background-origin:border-box}
   .popmenu.sheet .mm-row:not(:first-child){background-position:16px 0;background-size:calc(100% - 32px) 1px}
   .acct-list .mm-row:not(:first-child){background-position:12px 0;background-size:calc(100% - 24px) 1px}
   :is(.popmenu.sheet,.acct-list) .mm-row:not(.inert,[disabled]):hover,:is(.popmenu.sheet,.acct-list) .mm-row:not(.inert,[disabled]):hover+.mm-row{background-image:none}
   .popmenu.sheet .mm-row{min-height:52px}
-  .popmenu.sheet :is(.popmenu-head,.mm-head,.mm-tiles)+.mm-row,.popmenu.sheet .mm-row.mm-tile{border-top:0;background-image:none}   /* `.mm-row.mm-tile` : la règle des filets pèse (0,4,0) */
-  .popmenu.sheet .mm-row.mm-tile{border-radius:8px}
+  .popmenu.sheet :is(.popmenu-head,.mm-head)+.mm-row{border-top:0;background-image:none}
   .popmenu.sheet .mm-lb{white-space:normal}
   .popmenu.sheet .mm-head{padding:14px 0 4px}
   .popmenu.sheet .mm-row.danger{margin-top:10px;padding-top:12px}
@@ -6428,26 +6422,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .gd-gl{margin:0;padding:0 4px 8px}
   .gd-gl dt{margin-top:12px;font-size:var(--t-body);font-weight:800;color:var(--ink)}
   .gd-gl dd{margin:2px 0 0;font-size:var(--t-body);line-height:1.45;color:var(--ink-2)}
-  /* A467 — exercice guidé : carte d'entrée (aide d'exemple, avant la session) et bulle sur la commande visée.
-     Matière système pour la bulle (celle du quai et des notices), tokens seulement : elle suit le thème. */
-  /* v5.48.3 (choix de l'auteur, canevas « 20 ter » C) : la rangée porte le PLACARD D'EXERCICE — hachures de la
-     bande d'exercice, pointillé de la touche « ▲ Exercice » — pour se distinguer des cartes de l'aide sans
-     emprunter de registre. Mêmes tokens que la bande : elle suit le thème. */
-  .gd-card{display:flex;align-items:center;gap:12px;margin:10px 0 0;padding:12px 8px 12px 12px;background-color:var(--primary-soft);background-image:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--act) 12%,transparent) 0 2.3%,transparent 2.3% 25%);background-size:31px 31px;border:1.5px dashed var(--act);border-radius:var(--r-4)}
-  .gd-cx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-  .gd-cx b{font-size:var(--t-item);font-weight:800;color:var(--act)}
-  .gd-cx span{font-size:var(--t-meta);color:var(--ink-2)}
-  .gd-ci{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:var(--r-3);background:var(--work);color:var(--act);font-weight:800}
-  .gd-card .btn{flex:none;min-height:44px;background:var(--work);border:1.5px solid var(--act);color:var(--act)}   /* L 44 : l’écran d’entrée est mesuré comme le mode crise */
-  .gd-card .notice-x{position:relative;top:auto;right:auto;flex:none}   /* relative : le halo ::after reste autour de la croix */
-  html.zw430 .gd-card{flex-wrap:wrap}   /* étroit : « Commencer » passe sous le texte, la croix reste en haut à droite */
-  html.zw430 .gd-card .btn{order:3;flex:1 0 100%}
-  /* A520 : « Apprendre avec cette aide » devient une RANGÉE de groupe — matière de travail, icône en tuile pleine,
-     titre à l'encre, bouton tonal ; plus de hachures (une invitation, pas un placard). */
-  .gd-card{background:var(--work);background-image:none;border:1px solid var(--work-line);border-radius:var(--r-4);padding:10px 8px 10px 12px}
-  .gd-ci{background:var(--act);color:var(--on-primary)}
-  .gd-cx b{color:var(--ink);font-weight:700}
-  .gd-card .btn{background:var(--amb-2);border-color:transparent;color:var(--ink)}
+  /* A467 — exercice guidé : la bulle sur la commande visée. Matière système (celle du quai et des notices), tokens
+     seulement : elle suit le thème. (La carte d'entrée `.gd-card` est purgée, A961.) */
   .gd-tip{position:fixed;z-index:60;box-sizing:border-box;padding:14px 16px;border-radius:var(--r-4);background:var(--sys);color:var(--sys-ink);border:1px solid var(--sys-edge);box-shadow:var(--shadow-float)}
   .gd-tip[hidden]{display:none}
   /* v5.48.2 : une CARTE ANCRÉE au-dessus du quai (ni flèche ni suivi du défilement) — la cible se montre par
@@ -7851,7 +7827,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .acct-zone .acct-card{box-shadow:none}
   /* Bibliothèques dans Moi (A364) : rangées de menu à filets dans la carte, gouttière de la carte. */
   .acct-list{padding:4px 12px;overflow:hidden}   /* A914 : la rangée survolée va jusqu'au bord, la carte la coupe à son rayon */
-  .acct-list>:is(.mm-row:not(.mm-tile),.su-door):first-child{margin-top:-4px;padding-top:10px}.acct-list>:is(.mm-row:not(.mm-tile),.su-door):last-child{margin-bottom:-4px;padding-bottom:10px}   /* rangées et filets : règle commune avec la feuille (`:is(.popmenu.sheet,.acct-list)`) */
+  .acct-list>:is(.mm-row.mm-row,.su-door):first-child{margin-top:-4px;padding-top:10px}.acct-list>:is(.mm-row.mm-row,.su-door):last-child{margin-bottom:-4px;padding-bottom:10px}   /* rangées et filets : règle commune avec la feuille (`:is(.popmenu.sheet,.acct-list)`) */
   .acct-list .catmenu-new{width:100%;margin:8px 0 10px}
   .auth-actions .btn{width:100%;justify-content:center}
   /* Zone tampon entre l'action FRÉQUENTE (Synchroniser, primary) et les actions de compte qui
@@ -10044,9 +10020,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A913 : dans une feuille du bas, la règle du débord (0,4,0) écrasait aussi le retrait des niveaux. Une rangée de niveau
      ne déborde qu'à droite et garde son retrait : texte et trait de l'arbre restent au pixel où ils étaient, et le retrait
      laisse largement l'air que le survol demande. (0,5,0). */
-  .popmenu.sheet .mm-row.mm-lv2:not(.mm-tile){padding-left:calc(16px + 28px)}.popmenu.sheet .mm-row.mm-lv3:not(.mm-tile){padding-left:calc(16px + 48px)}
+  .popmenu.sheet .mm-row.mm-lv2{padding-left:calc(16px + 28px)}.popmenu.sheet .mm-row.mm-lv3{padding-left:calc(16px + 48px)}
   .popmenu.sheet .mm-row.mm-lv2::before{left:calc(16px + 18px)}.popmenu.sheet .mm-row.mm-lv3::before{left:calc(16px + 38px)}
-  .acct-list .mm-row.mm-lv2:not(.mm-tile){padding-left:calc(12px + 28px)}.acct-list .mm-row.mm-lv3:not(.mm-tile){padding-left:calc(12px + 48px)}
+  .acct-list .mm-row.mm-row.mm-lv2{padding-left:calc(12px + 28px)}.acct-list .mm-row.mm-row.mm-lv3{padding-left:calc(12px + 48px)}
   .acct-list .mm-row.mm-lv2::before{left:calc(12px + 18px)}.acct-list .mm-row.mm-lv3::before{left:calc(12px + 38px)}
   .mm-row.mm-lv3 .mm-lb{font-weight:500}
   /* Le bloc où l'on écrit, dans l'aperçu : registre « bloc courant » (bleu doux, sans aplat fort). */
@@ -10879,7 +10855,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      égal au fond de repos) sont corrigés ici, en un seul endroit. */
   @media (hover:hover) and (pointer:fine){
     .ed-door:hover{transform:translateY(-1px);box-shadow:var(--shadow-work)}
-    :is(.rang-btn,.sel-tog,.pg-btn,.flow-ctrl.has-ver .blk-ver,.tag.todo,body.view-read .read-meta .tag.todo):hover{background:var(--line)}
+    :is(.rang-btn,.sel-tog,.pg-btn,.flow-ctrl.has-ver .blk-ver,.tag.todo):hover{background:var(--line)}
     :is(.hs-lnk,.pf-all,.pf-ref,button.pf-bh,.fold-card .atyp-link,.acct-more>summary,.auth-why>summary):hover{text-decoration:underline;text-underline-offset:3px}
     :is(.conf-head.fold-head,.ov-tgl,.sess-join,.ed-ident>summary,.rt-sound:not(.off)):hover{background:var(--amb-2)}
     .ov-prog>.ov-runline:hover{color:var(--ink)}
@@ -11360,8 +11336,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     <!-- HORS SESSION, le dock n'a que deux commandes (maquette 1b/1c) : Exercice au CONTOUR,
          Démarrer REMPLI — la seule action qui compte avant le premier geste. Elles remplacent les
          quatre touches de session ; les deux jeux ne coexistent jamais. -->
-    <button id="exoKey" type="button" hidden class="sd-key sd-exo"><span class="dp-ic" aria-hidden="true">▲</span><span class="dp-lbl">Exercice</span><span class="dp-lbl dp-lbl-s" aria-hidden="true">Exo.</span></button>
-    <button id="sessStart" type="button" hidden class="sd-key sd-start"><span class="dp-lbl">Démarrer la session</span><span class="sd-sub" id="sessStartSub" hidden>Lance le chrono · minuteurs prêts</span></button>
+    <button id="exoKey" type="button" hidden class="sd-key sd-exo" aria-haspopup="listbox" aria-label="Exercice — libre ou guidé, rien n’est enregistré comme soin"><span class="dp-ic" aria-hidden="true">▲</span><span class="dp-lbl">Exercice</span><span class="dp-lbl dp-lbl-s" aria-hidden="true">Exo.</span></button>
+    <button id="sessStart" type="button" hidden class="sd-key sd-start"><span class="dp-lbl">Démarrer</span></button>
   </div></div>
   <!-- LES VOLETS DU DOCK (V1-V3) — ils montent du dock sur GESTE, jamais spontanément.
        V1 : fermeture triple (re-tap de la touche, ✕ ≥ 44 px, tap hors volet) ; rien ne bouge
@@ -13577,25 +13553,34 @@ async function startExercise(f){
   freshRuntime(f,null);Runtime.fiche=f;
   Runtime.exercise=true;
   state.flowEnded=false;state.ovVerify=null;state.confOpen=undefined;state.allTab=allTabPref();state.allFrom=null;state.cxOpen=false;state.tkSheet=null;state.edPhaseNew=null;
-  render();window.scrollTo(0,0);_exoPulse();}
-/* DÉSARMER AVANT LE PREMIER GESTE (v5.6). Rien n'a commencé : il n'y a rien à archiver, rien à
-   confirmer, et l'on repose une fiche neuve — exactement ce que fait déjà `quitExercise` dans ce
-   même cas. On ne réécrit donc pas la remise à zéro, on l'appelle. */
-function cancelExercise(f){
-  if(!f||!Runtime.exercise||Runtime.started)return;
-  freshRuntime(f,null);Runtime.fiche=f;Runtime.exercise=false;
-  state.flowEnded=false;state.ovVerify=null;state.confOpen=undefined;
-  state.allTab=allTabPref();state.allFrom=null;state.cxOpen=false;state.tkSheet=null;
-  render();announce('Exercice annulé — la session n’a pas démarré.');}
-/* QUITTER L'EXERCICE (v4.28.0, demande utilisateur) : sortie DIRECTE sur le placard. Avant la
-   1ʳᵉ action il n'y a rien à archiver — on repose une fiche neuve ; après, MÊME dialogue
-   « Terminer » que le menu ⋯ (une action dit sa portée, et la porte de sortie reste unique). */
+  /* A963 (planche 9, renverse la v5.6 « la touche arme, et elle désarme ») : L'EXERCICE DÉMARRE, il ne s'arme plus.
+     L'état intermédiaire — placard posé, rien de lancé, deux sorties (« Quitter l'exercice… », « ▲ Annuler ») et un
+     « Démarrer l'exercice » — était un écran d'attente : le choix fait dans `exoChoix` est déjà la décision. On passe
+     donc par le point d'écriture unique du démarrage (`startSessionGesture` : même repli de l'étape ①, même
+     défilement) ; s'il refuse (appareil temporaire fini, A655), on repose une aide neuve plutôt qu'un exercice
+     armé sans sortie. `cancelExercise` et la branche « avant le premier geste » de `quitExercise` sont purgées. */
+  window.scrollTo(0,0);
+  if(!startSessionGesture()){freshRuntime(f,null);Runtime.fiche=f;render();return;}
+  _exoPulse();}
+/* A963 — LE CHOIX DE LA TOUCHE « ▲ EXERCICE » : une feuille au téléphone, un déroulant au-dessus de la touche au
+   bureau. « Exercice libre » toujours ; « Exercice guidé » sur une aide qui s'y prête (`guideFor`). Une seule porte
+   sur l'écran d'entrée (la rangée du menu ⋯ et la carte sont parties, A961) ; la date du dernier exercice, que la
+   rangée du menu portait (v4.29.0), se lit ici. Aucun rappel : elle s'affiche, rien n'alerte. */
+function exoChoix(f,trigger){if(!f)return;
+  const ts=sessions.reduce((m,x)=>(x.ficheId===f.id&&x.exercise&&x.savedAt>m)?x.savedAt:m,0);
+  const der=ts?' · dernier : '+new Date(ts).toLocaleDateString('fr-FR'):'';
+  openPickMenu(document.body,Object.assign({aria:'S’entraîner',title:'S’entraîner',ctx:'Aucune trace clinique.',trigger,value:'',seuilFiltre:Infinity,
+    options:[{val:'libre',name:'Exercice libre',sub:'comme en vrai'+der,ic:'▲',chev:true},
+      ...(guideFor(f)?[{val:'guide',name:'Exercice guidé',sub:'pas à pas · 4 min',ic:uiIcon('ladder',16),chev:true}]:[])],
+    onPick:v=>{if(v==='guide')guideStart(f);else startExercise(f);}},deskFlot()));}
+/* QUITTER L'EXERCICE (v4.28.0, demande utilisateur) : sortie DIRECTE sur le placard — le MÊME dialogue
+   « Terminer » que la touche du quai (une action dit sa portée, et la porte de sortie reste unique).
+   A963 : un exercice est toujours démarré, il n'y a plus de cas « avant la 1ʳᵉ action ». */
 function _exoPulse(){const cb=document.getElementById('crisisBand');if(!cb)return;
   cb.classList.remove('exo-anim');void cb.offsetWidth;cb.classList.add('exo-anim');
   setTimeout(()=>cb.classList.remove('exo-anim'),600);}
 async function quitExercise(){
-  if(!Runtime.exercise)return;
-  if(!Runtime.started){const f=Runtime.fiche;freshRuntime(f,null);state.flowEnded=false;render();_exoPulse();return;}
+  if(!Runtime.exercise||!Runtime.started)return;
   endCurrentSession();}
 {const qb=document.getElementById('cbExoQuit');if(qb)qb.onclick=quitExercise;}
 function cxEnter(f,target){
@@ -19689,16 +19674,16 @@ function applyViewChrome(){
       const xExo=on&&!xEss&&!!Runtime.exercise&&Runtime.ficheId===state.fiche.id;
       const xInv=on&&!xEss&&!xExo&&(sharedShown());
       bs.classList.toggle('exo',xExo);bs.classList.toggle('inv',xInv);
-      /* v5.25.0 : AVANT la session, le même logement dit l'état en mots (« Avant la session »,
-         encre neutre — ce n'est pas une alerte) ; il cède la place à « ■ Mode crise » au
-         premier geste. Jamais chez l'invité (il a son mot) ni en aperçu d'essai. */
+      /* A959 (planche 2, renverse la v5.25.0) : AVANT la session le sur-titre SE TAIT — « Avant la session » ne disait
+         rien que l'écran ne montre (le bouton « Démarrer », aucune capsule). La classe `pre` reste : c'est elle qui
+         retire de la barre la catégorie et le discriminant (A944). Jamais chez l'invité ni en aperçu d'essai. */
       const xAvant=crisis&&!on&&!xEss&&!Runtime.started&&!sharedShown()&&hasFlow(state.fiche);
       bs.classList.toggle('pre',xAvant);
       /* A519 : « Session » (le mot du capsule et de l'accueil), plus « Mode crise » (amende A14).
          A920 (planche 15) : en session ORDINAIRE le sur-titre se tait — la capsule dit déjà « ● SESSION 00:02 », à
          toute largeur, et le mot se lisait deux fois l'un sous l'autre. Les EXCEPTIONS gardent leur mot ici (exercice,
          invité, aperçu : le placard d'A14 protège d'une méprise) ; la catégorie · code reste. */
-      m.textContent=xEss?'■ Aperçu':(!on?(xAvant?'Avant la session':''):(xExo?'▲ Exercice':(xInv?'▪ Vous suivez':'')));
+      m.textContent=xEss?'■ Aperçu':(!on?'':(xExo?'▲ Exercice':(xInv?'▪ Vous suivez':'')));
       syncBrandSur();}}
    if(crisis){
      /* ═══ DEUX ANNONCIATEURS, DEUX OFFICES (v4.70.1, demande utilisateur) ═══════════════════
@@ -19851,32 +19836,17 @@ function applyViewChrome(){
       &&(()=>{try{return !(Share.mode==='guest'&&SHARE_NOTRACE);}catch(e){return true;}})();
     const sb=document.getElementById('sessStart'),ek=document.getElementById('exoKey');
     if(sb){sb.hidden=!avant;
-      if(avant){const n=clean(listOf(state.fiche,'confirmation')).length;
-        /* ⚠ LE GESTE DIT CE QU'IL DÉMARRE (v5.6, demande utilisateur). Armer l'exercice sans que
-           le bouton primaire change de mot laissait croire qu'on allait ouvrir une session
-           RÉELLE — la pire méprise que le placard d'exercice existe pour empêcher. « l'exercice »
-           tient dans la même largeur que « la session » (deux caractères de plus), donc rien à
-           arbitrer côté responsive : mesuré sans débordement de 320 à 430 px. */
-        const quoi=state.previewFrom?'l’essai':(Runtime.exercise?'l’exercice':'la session');
-        /* A460 : « Confirmé » acquitte les critères « Quand l'utiliser » DEVANT UN PATIENT (QRH) —
-           un exercice ou un essai n'a rien à confirmer, et le mot y était un contresens. */
-        const l=(n&&!Runtime.exercise&&!state.previewFrom?'Confirmé — démarrer ':'Démarrer ')+quoi;
+      if(avant){
+        /* A962 (planches 2 et 10, renverse la doctrine « le libellé porte toujours la confirmation », v4.3.2/A460) :
+           le bouton dit « Démarrer », sur UNE ligne — neuf mots sur deux lignes (« Confirmé — démarrer la session »,
+           « Lance le chrono · minuteurs prêts ») pour un geste. Le temps de confirmation reste où il se lit : la carte
+           « Quand l'utiliser », juste au-dessus. L'exercice ne passe plus par ce bouton (A963 : le choix démarre) ;
+           seul l'ESSAI garde son mot, il protège d'une méprise (A390). */
+        const l=state.previewFrom?'Démarrer l’essai':'Démarrer';
         sb.querySelector('.dp-lbl').textContent=l;
-        sb.setAttribute('aria-label',l+(Runtime.exercise
-          ?' — répétition sans patient ; démarre aussi à la première action'
-          :' — chrono, minuteurs et journal ; démarre aussi à la première action'));}}
-    /* La touche d'exercice porte son ÉTAT : armée, elle annonce l'annulation — sinon le seul
-       moyen de revenir en arrière serait de deviner qu'un re-tap fonctionne. */
-    if(ek){ek.hidden=!avant||!!state.previewFrom;   // A390 : l'essai n'est pas un exercice (rien d'enregistré de toute façon)
-      if(!ek.hidden){const on=!!Runtime.exercise;
-        ek.classList.toggle('on',on);
-        ek.setAttribute('aria-pressed',on?'true':'false');
-        ek.querySelector('.dp-lbl').textContent=on?'Annuler':'Exercice';
-        /* A460 : le libellé COURT suit aussi l'état — il restait « Exo. » une fois armé, et
-           l'annulation ne se lisait qu'au lecteur d'écran. */
-        {const sl=ek.querySelector('.dp-lbl-s');if(sl)sl.textContent=on?'Annul.':'Exo.';}
-        ek.setAttribute('aria-label',on?'Annuler l’exercice — la session n’a pas démarré'
-                                       :'Exercice libre — rien n’est enregistré comme soin');}}}
+        sb.setAttribute('aria-label',l+' — chrono, minuteurs et journal ; démarre aussi à la première action');}}
+    /* A963 : la touche n'a plus d'état « armé » — elle ouvre le choix (`exoChoix`), et le choix démarre. */
+    if(ek)ek.hidden=!avant||!!state.previewFrom;}   // A390 : l'essai n'est pas un exercice (rien d'enregistré de toute façon)
    syncDock();}
   // Chrome de la rangée principale V5 (retour masqué sur l'accueil ; chaque vue pose son libellé
   // et son action via #hdrBack ; badge/Créer/recherche gérés ci-dessous).
@@ -21235,6 +21205,15 @@ function dirStateHtml(x,fem,isLive){
   if(st)return `<span class="dir-st"${at}>${esc(st)}${due?` · <span class="dir-stw" title="${dueT}">△ À revérifier <span class="d">${d}</span></span>`:''}</span>`;
   if(due)return `<span class="dir-st w" title="${dueT}">△ À revérifier <span class="d">${d}</span></span>`;   // A702 : le △ revient — une couleur n'est jamais seule (règle 8)
   return `<span class="dir-st" title="${full} — à revérifier à partir de ${esc(reviewFrom(x))}">Validé${fem?'e':''} <span class="d">${d}</span></span>`;}
+/* A960 (planches 2 et 10, amende A520 et A347 pour l'écran d'entrée) — LES ÉTATS D'AUTEUR DANS LA LIGNE D'INFORMATIONS,
+   EN TEXTE : « brouillon », « à relire » — les mots d'A933, ceux des listes — au lieu des pastilles « △ À relire » et
+   « △ À compléter », qui tenaient une ligne de plus au-dessus du premier critère. Ce qui reste à adapter se dit
+   « exemple » sur une aide d'exemple (le seul cas livré), « à compléter » ailleurs ; le mot se touche toujours
+   (porte `[data-todo]`, A460) et dit OÙ. « ✓ Validée » sans date ne se redit pas : la ligne écrit déjà « Sans date de
+   validation ». */
+function readStateHtml(f){const k=statusKey(f.status),sp=completionSpots(f);
+  return (k==='valid'?'':`<span class="read-st">${k==='draft'?'brouillon':'à relire'}</span>`)
+    +(sp.length?`<span class="read-st" role="button" tabindex="0" data-todo title="Reste à compléter : ${esc(sp.join(' · '))} — remplacez les mentions « à compléter » par vos informations locales.">${SEED_TITLES.indexOf(f.title)>=0?'exemple':'à compléter'}</span>`:'');}
 function paintDirLive(){
   document.querySelectorAll('[data-dirlive]').forEach(e=>{
     const v=fmtMs(dirLiveMs(e.dataset.dirlive));
@@ -29870,15 +29849,15 @@ function renderRead(){
   main.innerHTML=`
     ${gridOpen}
     <div class="read-head"><h2>${esc(f.title)||'Sans titre'}</h2></div>
-    ${''/* A520 : UNE sous-ligne, dans l'ordre de la maquette — « ● SMUR · adulte · ACR · validée 01/2025 », puis les
-       états en pastilles (« △ À relire », « △ À compléter ») ; le discriminant y entre, le bandeau « À relire » part. */}
-    <div class="read-meta">${catTag(f,true)}${f.discriminant?`<span class="read-disc">${esc(f.discriminant)}</span>`:''}${f.code?`<span class="card-date" style="font-family:var(--f-mono)">${esc(f.code)}</span>`:''}<span class="card-date${reviewDue(f)?' stale':''}">${esc(fmtDate(f.validatedAt))}</span>${f.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(f.library)||'Partagée')}</span>`:''}${f.library&&f.updatedBy?`<span class="card-date rm-by" title="Dernière modification par ${esc(f.updatedBy)} (pas forcément l’auteur de toute l’aide)">&#8203;modifiée par ${esc(attAvant(f.updatedBy))}</span>`:''/* A1023 : ce qui précède l'arobase, sans « · » en tête (A621) ; l'adresse entière reste au survol et dans la fenêtre des membres */}${statusChip(f.status,true,{validatedAt:f.validatedAt})}${(()=>{const sp=completionSpots(f);return sp.length?`<span class="tag todo" role="button" tabindex="0" data-todo title="Reste à compléter : ${esc(sp.join(' · '))} — remplacez les mentions « à compléter » par vos informations locales.">△ À compléter</span>`:'';})()}${(()=>{const rv=revisedSinceTxt(f,sessions);return rv?`<span class="rev-since" title="La version que vous avez déroulée n'est plus la version courante. « Versions » (menu ⋯) montre ce qui a changé.">△ ${esc(rv)}</span>`:'';})()}${started?'':suiviPillHtml(f)}</div>
+    ${''/* A520 : UNE sous-ligne, dans l'ordre de la maquette — « ● SMUR · adulte · ACR · validée 01/2025 » ; le
+       discriminant y entre, le bandeau « À relire » part. A960 (amende A520) : les états n'y sont plus des pastilles
+       mais des MOTS de la ligne — « à relire », « exemple » (`readStateHtml`). */}
+    <div class="read-meta">${catTag(f,true)}${f.discriminant?`<span class="read-disc">${esc(f.discriminant)}</span>`:''}${f.code?`<span class="card-date" style="font-family:var(--f-mono)">${esc(f.code)}</span>`:''}<span class="card-date${reviewDue(f)?' stale':''}">${esc(fmtDate(f.validatedAt))}</span>${f.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(f.library)||'Partagée')}</span>`:''}${f.library&&f.updatedBy?`<span class="card-date rm-by" title="Dernière modification par ${esc(f.updatedBy)} (pas forcément l’auteur de toute l’aide)">&#8203;modifiée par ${esc(attAvant(f.updatedBy))}</span>`:''/* A1023 : ce qui précède l'arobase, sans « · » en tête (A621) ; l'adresse entière reste au survol et dans la fenêtre des membres */}${readStateHtml(f)}${(()=>{const rv=revisedSinceTxt(f,sessions);return rv?`<span class="rev-since" title="La version que vous avez déroulée n'est plus la version courante. « Versions » (menu ⋯) montre ce qui a changé.">△ ${esc(rv)}</span>`:'';})()}${started?'':suiviPillHtml(f)}</div>
     ${(started||preview)?'':`<div class="rx-line" data-rx="${esc(f.id)}" role="status">${rxLineHtml(f)}</div>`}
     ${f.status==='draft'?`<div class="notice">${uiIcon('warn',15)}<div><b>Brouillon</b> — cette aide n’a pas encore été validée pour l’usage clinique.</div></div>`:''}
     ${''/* A460 : « À relire » est un signal de MAINTENANCE — il se lit avant la session, pas pendant : en
        session il n'appelle aucun geste et repoussait la 1ʳᵉ étape sous le pli (budget, 320 px à 130 %).
        « Brouillon », lui, touche à l'usage clinique et reste affiché partout. */}
-    ${guideCardHtml(f,started)}
     ${shareOverHtml()}
     ${dockPanel}
     ${(useSv||fsAvantBouton||agirDabord)?'':forgetStrip}
@@ -29994,13 +29973,11 @@ function bindReadEvents(f,blk,cur){
      les quatre rangées de CONDUITE communes sortent en fabrique (§ 5.5) ; le SOUS-TITRE de
      « Consulter » reste un PARAMÈTRE (fiche dépouillée SHARE_KEEP). Détail : doctrine-js.md J141. */
   /* A337 : EN SESSION LE MENU NE RÉPÈTE PAS LE DOCK — « Complication » y est une touche constante
-     (la double entrée datait de v4.26.1, avant le dock de v5.6). Les OUVERTURES tiennent en UNE
-     rangée de tuiles. A367 : « Consulter » a vécu, la page porte ses cartes. Détail : lot-v5-28.md A337. */
-  const conduiteTiles=()=>{const t=[
-    ...(Runtime.started&&Runtime.ficheId===f.id?[{label:'Moniteur',ic:uiIcon('monitor',18),sub:'appareil posé, lisible à 2 m',act:monOpen}]:[]),
-    ...(hasFlow(f)&&state.readMode!=='static'?[{label:'Se repérer',ic:uiIcon('ladder',18),sub:'échelle des blocs',act:openPlanSheet}]:[]),
-    ...(hasFlow(f)?[{label:'Schéma',ic:uiIcon('flow',18),sub:'l’arbre des blocs, plein écran',act:()=>openFlowFull(f)}]:[])];
-    return t.length?[{tiles:t}]:[];};
+     (la double entrée datait de v4.26.1, avant le dock de v5.6). A367 : « Consulter » a vécu, la page porte ses cartes.
+     A964 (planche 5, amende A337) : les TUILES d'ouverture ont vécu — « Se repérer » et « Schéma » sont des vues de
+     « Tout voir », plus des rangées du menu ; « Moniteur », seule ouverture qui n'a pas d'autre porte, devient une
+     rangée ordinaire (la nature `{tiles}` et `.mm-tile` sont purgées, règle 14). */
+  const conduiteRows=()=>(Runtime.started&&Runtime.ficheId===f.id?[{label:'Moniteur',ic:uiIcon('monitor',16),sub:'appareil posé, lisible à 2 m',act:monOpen}]:[]);
   _moreBuild=null;
   if(!state.previewFrom&&sharedShown())_moreBuild=()=>setMoreMenu([
     /* PRENDRE LA MAIN — DANS LE MENU DE L'INVITÉ, et c'est le seul endroit où elle a un sens :
@@ -30012,7 +29989,7 @@ function bindReadEvents(f,blk,cur){
       ? [{label:'Prendre la main',ic:'⇄',sub:'vous conduirez la checklist',
           act:()=>{if(Share.takeLead()){announce('Vous avez pris la main.');shareMenuRefresh();}}}]
       : []),
-    ...conduiteTiles(),
+    ...conduiteRows(),
     /* CONTINUER SEUL — n'apparaît QUE quand le lien est silencieux. C'est le repli hors dispositif
        (AC 120-64 §9.a) : plutôt qu'un écran figé, l'invité reprend la main sur l'instantané qu'il a
        déjà. La rangée n'existe pas tant que le lien est bon — proposer de bifurquer à quelqu'un qui
@@ -30033,7 +30010,7 @@ function bindReadEvents(f,blk,cur){
   ]);
   else if(state.previewFrom)_moreBuild=()=>setMoreMenu([   // A390 : l'essai garde ce qui sert à le dérouler, rien de gestion ni de partage
     /* A909 : plus de « Complication » avant la session, ici comme dans l'app (A390 : l'essai est fidèle). */
-    ...conduiteTiles()]);
+    ...conduiteRows()]);
   else _moreBuild=()=>setMoreMenu([
     /* L'invité qui consulte UNE AUTRE aide garde un chemin de RETOUR à position constante —
        c'était le « impossible de revenir » signalé. */
@@ -30043,73 +30020,52 @@ function bindReadEvents(f,blk,cur){
       : []),
     /* A909 : « Complication » quitte le menu d'AVANT la session. Elle y entrait sans session démarrée ; dès le
        démarrage (un toucher), la touche ⚡ du quai la porte à position constante — c'est sa seule porte. */
-    ...conduiteTiles(),
-    themeMenuRow(),
-    {head:'Session'},
-    /* PARTAGER — dans le groupe de la CONDUITE EN COURS, jamais dans le chrome de crise : la
-       rangée de commandes n'a que 2,1 px de marge à 320 px, et un contrôle qui apparaîtrait selon
-       la largeur romprait la constance positionnelle. Le partage ne s'ouvre que sur une session
-       DÉMARRÉE : proposé sans elle, il ferait démarrer la session de l'hôte par la première action
-       de l'invité — donc un re-rendu complet sous son doigt. */
-    ...(Share.mode==='host'
-      ? [{label:'Partage en cours ('+(Share.participants||[]).filter(sharePresent).length+')',
-          ic:'⇄',sub:'code, participants, arrêt',act:openCurrentShare}]
-      /* JAMAIS GRISÉE (décision utilisateur, v4.47.0). Le partage exige une session démarrée — la
-         contrainte est réelle : sans elle, la première action de l'invité déclencherait
-         `ensureStarted` chez l'hôte, donc un re-rendu complet sous son doigt. Mais faire porter
-         cette contrainte par une rangée MORTE oblige l'utilisateur à deviner l'ordre des gestes.
-         La rangée reste donc active et PROPOSE de démarrer : un dialogue, parce que démarrer une
-         session n'est pas anodin (chrono, minuteurs, journal, entrée dans l'historique) et ne doit
-         pas se produire par surprise au détour d'un menu. Le geste reste à un tap de plus, jamais
-         à une découverte. */
-      : (sharedSessionLive()
-        /* Un invité ne devient pas hôte au détour d'un menu : SA session est celle qu'il SUIT. */
-        ? []
-        : [{label:'Partager la session…',ic:'⇄',
-          sub:started?'un collègue suit en direct':'démarre la session, puis partage',
-          act:()=>startShare(f)}])),
-    /* A909 : en session réelle la rangée n'était qu'une ligne grisée (« session en cours ») — elle n'existe plus.
-       Avant la session elle reste : elle porte la date du dernier exercice (« dernier : … », v4.29.0), que le
-       bouton « Exercice » du quai ne dit pas.
-       A917 (planche 2 révisée, R16) : « Répéter en exercice » et « Exercice guidé » se lisaient comme deux portes
-       sous le même triangle — UNE rangée « S'entraîner sur cette aide › » les plie : « Exercice libre » (garde
-       « dernier : … ») et « Exercice guidé ». Sans guide pour cette aide (ou exercice déjà en cours), la rangée a un
-       seul choix : elle le fait d'un toucher et le dit en sous-titre, plutôt qu'un pli d'une rangée. */
-    ...(started&&!Runtime.exercise?[]:(()=>{
-      const ts=sessions.reduce((m,x)=>(x.ficheId===f.id&&x.exercise&&x.savedAt>m)?x.savedAt:m,0);
-      const der=ts?'dernier : '+new Date(ts).toLocaleDateString('fr-FR'):'';
-      const libre={label:'Exercice libre',ic:'▲',sub:'tout se déroule comme en vrai'+(der?' · '+der:''),act:()=>startExercise(f)};
-      if(!started&&guideFor(f))return [{label:'S’entraîner sur cette aide',ic:'▲',sub:'aucune trace clinique',fold:[libre,
-        {label:'Exercice guidé',ic:'▲',sub:'pas à pas · '+GUIDE_ETAPES.filter(E=>E.ok(f)).length+' gestes · 4 min',act:()=>guideStart(f)}]}];
-      return [{label:'S’entraîner sur cette aide',ic:'▲',sub:'exercice libre · '+(der||'aucune trace clinique'),act:()=>startExercise(f)}];})()),
-    // A337 : rien à recommencer avant le premier geste — la rangée n'existe qu'en session.
-    ...(started&&hasFlow(f)?[{label:'Recommencer le parcours',ic:uiIcon('undo',16),sub:'repart du début',act:()=>restartCourse(f)}]:[]),
-    ...(()=>{const n=sessions.filter(s=>s.ficheId===f.id&&s.id!==Runtime.sessionId).length;
-      return n?[{label:'Historique des sessions ('+n+')',ic:uiIcon('archive',16),act:()=>openSessHist(f.id)}]:[];})(),
-    /* A337 : la GESTION de l'aide se REPLIE en session derrière une rangée « L'aide › » — à un tap de plus, jamais
-       absente ; « Modifier » et « Versions » y gardent leur mention « session en cours ». A909 (amende A337) : elle se
-       replie AUSSI avant la session — sept rangées à plat faisaient un menu de quatorze lignes ; le même geste vaut
-       des deux côtés. */
-    'sep',{label:'L’aide',ic:uiIcon('doc',16),sub:started?'modifier, versions, exporter':'modifier, versions, collection, lien, export',fold:aideRows},
-    ...(started?['sep',{label:Runtime.exercise?'Terminer l’exercice…':'Terminer la session…',ic:uiIcon('stop',16),danger:true,act:endCurrentSession}]:[]),
+    /* A964 (planche 5, renverse A909 et amende A337) — DEUX MENUS COURTS, UN PAR ÉTAT, PLUS DE PLI « L'aide › ».
+       EN SESSION : quatre rangées, aucun sous-menu — Moniteur, Partager, Recommencer le parcours, Thème. Rien de la
+       gestion de l'aide ne sert pendant le soin (deux de ses sept rangées y étaient éteintes, une renvoyait ailleurs) ;
+       « Terminer » est au quai, le menu ne le répète plus ; l'historique des sessions se lit hors session.
+       AVANT : « Modifier » au premier niveau (4 touchers → 3 depuis l'accueil), Partager, Ajouter à une collection,
+       « Exporter… » (UNE rangée, fichier ou PDF), puis « Plus › » (versions, dupliquer, lien, historique). « Thème »
+       n'y est plus : Moi › Affichage suffit hors du soin. La rangée « S'entraîner sur cette aide » est partie avec
+       l'état armé (A963 : une porte, la touche « ▲ Exercice »). */
+    ...(started?[...conduiteRows(),...partageRows(),
+      // A337 : rien à recommencer avant le premier geste — la rangée n'existe qu'en session.
+      ...(hasFlow(f)?[{label:'Recommencer le parcours',ic:uiIcon('undo',16),sub:'repart du début',act:()=>restartCourse(f)}]:[]),
+      (()=>{const r=themeMenuRow();return Object.assign(r,{label:'Thème',sub:r.label.replace(/^Thème : /,'')});})()]
+    :[/* A965 (planche 22) : chez un LECTEUR la rangée « Modifier · lecture seule », grisée, n'existe plus — une ligne
+         sous le menu dit pourquoi on ne modifie pas, et où. */
+      ...(canEditFiche(f)?[{label:'Modifier',ic:uiIcon('pen',16),sub:'hors urgence',act:()=>openEdit(f.id)}]:[]),
+      ...partageRows(),
+      collMenuRow(f),
+      /* NOMMER L'OBJET (AC 120-71B) : les deux rangées disent CE QUI est exporté — l'aide, pas la session. */
+      {label:'Exporter…',ic:uiIcon('download',16),sub:'fichier ou PDF',fold:[
+        {label:'Exporter l’aide en fichier',ic:uiIcon('download',16),sub:'à importer ailleurs — avec ou sans les fichiers joints',act:()=>exportData([f],'fiche-'+fileSlug(f.title))},
+        {label:'Exporter l’aide en PDF',ic:uiIcon('print',16),sub:'par l’impression — le contenu de l’aide',act:exportPdfCurrent}]},
+      {label:'Plus',ic:uiIcon('list',16),sub:(canEditFiche(f)?'versions, ':'')+'dupliquer, lien',fold:[
+        /* A966 (planche 22) : « Versions » partout — « Ma version écrasée » nommait la rangée d'après un cas qui,
+           le plus souvent, n'a pas eu lieu (« Aucune version précédente conservée »). */
+        ...(canEditFiche(f)?[{label:'Versions',ic:uiIcon('history',16),act:()=>openVersions(f.id)}]:[]),
+        {label:'Dupliquer dans « Perso »',ic:uiIcon('copy',16),act:()=>dupToPerso('f',f)},
+        {label:'Copier le lien direct',ic:uiIcon('link',16),sub:'raccourci, ou collègue de la même bibliothèque',act:()=>copyDirectLink(f)},
+        ...(()=>{const n=sessions.filter(s=>s.ficheId===f.id&&s.id!==Runtime.sessionId).length;
+          return n?[{label:'Historique des sessions ('+n+')',ic:uiIcon('archive',16),act:()=>openSessHist(f.id)}]:[];})()]},
+      ...(canEditFiche(f)?[]:[{note:'Lecture seule dans « '+(libName(f.library)||'cette bibliothèque')+' »'}])]),
   ]);
-  /* Les rangées de GESTION et d'EXPORT, une seule liste pour les deux états (à plat / pliée). */
-  const aideRows=[
-    {label:'Modifier',ic:uiIcon('pen',16),sub:started?'session en cours':(canEditFiche(f)?'hors urgence':'lecture seule'),disabled:started||!canEditFiche(f),act:()=>openEdit(f.id)},
-    ...(canEditFiche(f)?[{label:f.library?'Ma version écrasée':'Versions',ic:uiIcon('history',16),disabled:started,act:()=>openVersions(f.id)}]:[]),
-    collMenuRow(f),
-    {label:'Dupliquer dans « Perso »',ic:uiIcon('copy',16),act:()=>dupToPerso('f',f)},
-    {label:'Copier le lien direct',ic:uiIcon('link',16),sub:'raccourci, ou collègue de la même bibliothèque',act:()=>copyDirectLink(f)},
-    'sep',
-    /* NOMMER L'OBJET. « Exporter (.json) » et « Exporter en PDF » ne disaient pas CE QUI est
-       exporté — et dans une vue où une session tourne, avec « Compte-rendu » à portée, le doute
-       porte précisément sur ce qui compte : l'aide, ou ce qui s'est passé ? Une action dit
-       exactement ce qu'elle fait (AC 120-71B). Le sous-titre nomme l'autre chemin plutôt que de
-       laisser l'utilisateur le chercher. */
-    {label:'Exporter l’aide',ic:uiIcon('download',16),
-      sub:'le contenu, pas la session — avec ou sans les fichiers joints',act:()=>exportData([f],'fiche-'+fileSlug(f.title))},
-    {label:'Exporter l’aide en PDF',ic:uiIcon('print',16),
-      sub:started?'la session : par « Compte-rendu »':'le contenu de l’aide',act:exportPdfCurrent}];
+  /* PARTAGER — dans le groupe de la CONDUITE EN COURS, jamais dans le chrome de crise : la
+     rangée de commandes n'a que 2,1 px de marge à 320 px, et un contrôle qui apparaîtrait selon
+     la largeur romprait la constance positionnelle.
+     JAMAIS GRISÉE (décision utilisateur, v4.47.0). Le partage exige une session démarrée — sans elle, la première
+     action de l'invité déclencherait `ensureStarted` chez l'hôte, donc un re-rendu complet sous son doigt. Mais une
+     rangée MORTE obligerait à deviner l'ordre des gestes : elle reste active et PROPOSE de démarrer, par un dialogue
+     (démarrer n'est pas anodin : chrono, minuteurs, journal, entrée dans l'historique). Un invité ne devient pas hôte
+     au détour d'un menu : SA session est celle qu'il SUIT. */
+  const partageRows=()=>Share.mode==='host'
+    ? [{label:'Partage en cours ('+(Share.participants||[]).filter(sharePresent).length+')',
+        ic:'⇄',sub:'code, participants, arrêt',act:openCurrentShare}]
+    : (sharedSessionLive()?[]
+      : [{label:'Partager la session…',ic:'⇄',
+          sub:started?'un collègue suit en direct':'démarre la session, puis partage',
+          act:()=>startShare(f)}]);
   if(_moreBuild)_moreBuild();
   main.querySelectorAll('[data-openrel]').forEach(b=>b.onclick=()=>openRel(b.dataset.openrel));
   /* ÉCHELLE DU RAIL (v4.23.0) : mêmes gestes que dans le Plan — déplier une ligne, aller à un
@@ -30863,17 +30819,9 @@ function openFoldCard(k){const f=state.fiche;if(!f)return;
     `main`, donc elles survivent aux re-rendus (c'est tout l'intérêt du dock). `startSessionGesture`
     reste le point d'écriture unique du démarrage, partagé avec le carrelage statique d'hier. */
  {const sb=document.getElementById('sessStart');if(sb)sb.onclick=()=>{startSessionGesture();};}
- /* ⚠ LA TOUCHE ARME, ET ELLE DÉSARME (v5.6, demande utilisateur : « on doit pouvoir annuler
-    avant d'avoir démarré la session en recliquant sur exercice — et afficher un texte
-    différent »). Le mode d'exercice ne COMMENCE qu'au démarrage : tant que rien n'a été fait,
-    l'avoir armé par erreur ne doit pas coûter un aller-retour par le menu ⋯ ni un dialogue.
-    Un interrupteur qui ne s'éteint que par un autre contrôle n'est pas un interrupteur (règle
-    déjà écrite pour la poignée ⠿ en v4.77.0). Après le premier geste, en revanche, la sortie
-    reste `quitExercise` : il y a alors quelque chose à terminer, et cela se dit. */
+ /* A963 : la touche OUVRE LE CHOIX (libre · guidé), et le choix démarre — elle n'arme plus rien (renverse la v5.6). */
  {const ek=document.getElementById('exoKey');
-  if(ek)ek.onclick=()=>{const f=state.fiche;if(!f)return;
-    if(Runtime.exercise&&!Runtime.started){cancelExercise(f);return;}
-    startExercise(f);};}
+  if(ek)ek.onclick=()=>{const f=state.fiche;if(f)exoChoix(f,ek);};}
  /* V1 — FERMETURE TRIPLE : re-tap de la touche, ✕ du volet, tap hors volet. Rien ne bouge
     derrière : le volet est FIXE, il ne prend aucune hauteur au flux (le témoin M11 « un tap ne
     déplace pas l'écran » tient donc par construction). */
@@ -31189,7 +31137,6 @@ function syncSheetH(){
   if(cur!==nv)document.documentElement.style.setProperty('--sheet-h',nv);}
 /* A331 : le signal d'arrivée se joue UNE fois par ouverture de fiche — jamais rejoué au re-rendu. */
 let _dockArriveFor=null;
-function startHintSeen(){try{return !!localStorage.getItem('ac-start-hint');}catch(e){return true;}}
 /* A511 — LE QUAI GARDE SES MOTS À TOUTE LARGEUR (étend A465, qui ne valait que sous `zw360`). Mesuré :
    à 844 et 1280 px avec le texte à 130 %, « Horo-dater » se césurait et « FV réfractaire » perdait sa
    fin ; à 320 × 130, il manquait 4 à 6 px par touche. La césure est retirée partout (CSS) et, si un mot
@@ -31228,12 +31175,10 @@ function syncDock(){
      {const sb=document.getElementById('sessStart');
       const avant=!d.hidden&&!Runtime.started&&!!sb&&!sb.hidden;
       const fid=avant&&state.fiche?state.fiche.id:null;
-      /* P5 (audit UX 27/09/2026) : la bulle, qui masquait le contenu, devient la SOUS-LIGNE du geste
-         d'entrée — même règle (tant que l'appareil n'a jamais démarré de session), rien ne flotte. */
-      const sub=document.getElementById('sessStartSub');
-      if(sub)sub.hidden=!(avant&&!startHintSeen());
-      /* A421 : l'échelle de départ de l'anneau se MESURE après la sous-ligne (elle change la hauteur) ;
-         ratio sans unité, donc indifférent au zoom de texte une fois les 12 px ramenés à l'écran. */
+      /* A962 : la sous-ligne du geste d'entrée (« Lance le chrono · minuteurs prêts », P5 de l'audit du 27/09/2026)
+         est purgée avec sa clé `ac-start-hint` — le bouton tient sur une ligne.
+         A421 : l'échelle de départ de l'anneau est un ratio sans unité, donc indifférent au zoom de texte une fois
+         les 12 px ramenés à l'écran. */
       if(fid&&_dockArriveFor!==fid){_dockArriveFor=fid;
         const r=d.querySelector('.sd-in').getBoundingClientRect(),m=24*zoomF();
         if(r.width&&r.height){d.style.setProperty('--sd-sx',(r.width/(r.width+m)).toFixed(4));
@@ -32588,7 +32533,6 @@ function staticSection(f){
 function startSessionGesture(){
   state.confOpen=false;
   if(!ensureStarted())return false;
-  try{localStorage.setItem('ac-start-hint','1');}catch(e){}   // A331 : la bulle a fait son office
   render();
   /* Deux porteurs de « bloc courant » depuis la purge de la vue guidée (A296) : `boutEl` couvre
      le journal (`.ov-block`) et le statique (`.sv-cell.cur`) — le journal sert aussi mono-bloc. */
@@ -35557,7 +35501,7 @@ function bindEditorEvents(f){
   // Menu ⋯ d'éditeur (SPEC §4, sans « Modifier ») : agit sur le BROUILLON tel qu'affiché.
   // « Versions » (fiche déjà enregistrée) : historique horodaté, restauration non destructive.
   setMoreMenu([
-    ...(fiches.some(x=>x.id===f.id)?[{label:f.library?'Ma version écrasée':'Versions',ic:uiIcon('history',16),act:()=>openVersions(f.id)},'sep']:[]),
+    ...(fiches.some(x=>x.id===f.id)?[{label:'Versions',ic:uiIcon('history',16),act:()=>openVersions(f.id)},'sep']:[]),   // A966
     {label:'Dupliquer dans « Perso »',ic:uiIcon('copy',16),act:()=>dupToPerso('f',state.draft)},
     {label:'Exporter l’aide',ic:uiIcon('download',16),sub:'avec ou sans les fichiers joints',act:()=>exportData([migrate(JSON.parse(JSON.stringify(state.draft)))],'fiche-'+fileSlug(state.draft.title))},
   ]);
@@ -41626,7 +41570,7 @@ function openStorageInfo(){renderStorageInfo();storageModal.classList.add('on');
    donc jamais pendant une session (règle 11). */
 const GUIDE_GESTES=[
   ['list','Trouver une aide','Tapez dans la recherche : titre, précision (« adulte »), étapes, doses, documents PDF joints. Entrée ouvre le premier résultat. L’étoile épingle une aide en tête de l’accueil.'],
-  ['play','Démarrer une session','Sur l’écran d’entrée, relisez « Quand l’utiliser », puis « Démarrer la session » : le chrono part, les minuteurs sont prêts. « Exercice » fait la même chose sans patient.'],
+  ['play','Démarrer une session','Sur l’écran d’entrée, relisez « Quand l’utiliser », puis « Démarrer » : le chrono part, les minuteurs sont prêts. « Exercice » fait la même chose sans patient : « Exercice libre », ou « Exercice guidé » sur une aide d’exemple.'],
   ['check','Cocher une étape','Touchez la case quand le geste est fait : l’heure part au journal. Toucher de nouveau décoche. « Continuer » passe au bloc suivant quand les étapes sont faites.'],
   ['history','Une étape qui attend son moment','Sa condition est écrite au-dessus, en petit (un compte et sa jauge, ou une échéance et son minuteur), et elle ne retient pas « Continuer ». Pour la cocher avant, touchez-la : l’app dit ce qui reste ; « Cocher » confirme, « Annuler » renonce.'],
   ['stopwatch','Lire le chrono et les minuteurs','La capsule, en haut, montre le chrono et le premier compteur ; avant le premier lancement, le minuteur prêt y paraît, marqué ▸, quand la place le permet : touchez-le pour le lancer. Touchez le reste de la capsule pour ouvrir le volet. Au téléphone, chaque minuteur et chaque compteur est une tuile : touchez-la pour lancer, « ＋ 1 » pour compter, maintenez-la pour réarmer ou remettre à zéro.'],
@@ -41675,8 +41619,6 @@ bindModalDismiss(guideModal,()=>guideModal.classList.remove('on'));
    redessine rien, il pointe des sélecteurs vivants (`tgt`) et lit ses mots dans l'aide (question, revue,
    complication, compteur, jalon). Changer un geste de session = mettre à jour GUIDE_ETAPES et GUIDE_GESTES :
    `check-guide` (libellés et sélecteurs) et `audit-guide` (déroulé complet) rougissent sinon. */
-function guidePref(){try{return localStorage.getItem('ac-guide')||'';}catch(e){return '';}}
-function guidePrefSet(v){try{localStorage.setItem('ac-guide',v);}catch(e){}}
 function guideFor(f){return !!f&&SEED_TITLES.indexOf(f.title)>=0&&hasFlow(f);}
 const _gdCur=()=>{const n=state.nav||[];return n[state.navPos!=null?state.navPos:n.length-1];};
 const _gdBlk=(f,id)=>(f.blocks||[]).find(b=>b&&b.id===id);
@@ -41690,8 +41632,10 @@ function _gdJalon(f){
 /* Une étape : `ok` (l'aide s'y prête), `done` (le geste est fait — se lit dans l'état, jamais déclaré),
    `ph` (la phase en cours : cible, titre, texte, `act` = on attend le geste, sinon « Suivant »). */
 const GUIDE_ETAPES=[
-  {id:'start',nom:'Démarrer',req:1,ok:()=>true,done:()=>!!Runtime.started&&!!Runtime.exercise,
-    ph:()=>({tgt:'#sessStart',t:'Démarrer l’exercice',x:'Comme une vraie session : le chrono part, les minuteurs sont prêts. Rien n’est enregistré comme soin.',act:1})},
+  /* A963 : l'exercice guidé DÉMARRE dès qu'on le choisit — l'étape ne demande plus de presser un bouton, elle dit ce
+     qui vient de se passer (« Suivant »), sur le bandeau qui l'annonce. */
+  {id:'start',nom:'Démarrer',ok:()=>true,done:g=>!!g.seen.start,
+    ph:()=>({tgt:'#crisisBand',t:'L’exercice a démarré',x:'Comme une vraie session : le chrono tourne, les minuteurs sont prêts. Le bandeau le dit, « ▲ Exercice » : rien n’est enregistré comme soin. Devant un patient, « Démarrer » lance la session.',act:0})},
   {id:'check',nom:'Cocher',ok:()=>true,done:g=>(g.ck=g.ck||Object.keys(Runtime.checked||{}).some(k=>Runtime.checked[k]&&!/^r:/.test(k))),
     ph:()=>({tgt:'#main .ov-block.cur ol.steps>li[data-ck][aria-checked="false"]:not(.rv-step)',t:'Cochez une étape',x:'Touchez la case quand le geste est fait : l’heure part au journal. Toucher de nouveau décoche.',act:1})},
   {id:'capsule',nom:'Lire la capsule',ok:()=>true,
@@ -41783,7 +41727,7 @@ function _gdTip(){let t=document.getElementById('gdTip');
     t.onclick=e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;const g=_gd;
       if(b.id==='gdQuit'){guideStop();announce('Guide quitté — l’exercice continue.');}
       else if(b.id==='gdNext'){const E=g&&GUIDE_ETAPES[g.i];if(!E)return;
-        if((E.id==='capsule'||E.id==='moment')&&!E.ph(g,fiches.find(x=>x.id===g.fid)).act){g.seen[E.id]=1;g.done.add(E.id);}else g.skip.add(E.id);g.i++;g.key='';guideSync();}   // regarder suffit (A570 §9 pour « moment »)
+        if((E.id==='start'||E.id==='capsule'||E.id==='moment')&&!E.ph(g,fiches.find(x=>x.id===g.fid)).act){g.seen[E.id]=1;g.done.add(E.id);}else g.skip.add(E.id);g.i++;g.key='';guideSync();}   // regarder suffit (A570 §9 pour « moment »)
       else if(b.id==='gdMin'||b.id==='gdOpen'){if(!g)return;g.min=b.id==='gdMin';g.key='';guideSync();
         const n=document.getElementById(g.min?'gdOpen':'gdMin');if(n)n.focus({preventScroll:true});}
       else if(b.id==='gdClose'){t.remove();}
@@ -41869,7 +41813,7 @@ function guidePlace(t,el,P){const z=zoomF(),W=innerWidth,H=innerHeight,g=_gd;
   if(av&&av.getClientRects().length){const a=av.getBoundingClientRect();
     h={left:Math.min(r.left,a.left),top:Math.min(r.top,a.top),right:Math.max(r.right,a.right),bottom:Math.max(r.bottom,a.bottom)};}
   _gdVeil(h&&!g.min&&calme&&h.bottom>0&&h.top<H?h:null);}
-function guideEnd(f){const g=_gd;if(!g)return;const done=g.done;guideStop();guidePrefSet('done');
+function guideEnd(f){const g=_gd;if(!g)return;const done=g.done;guideStop();
   const et=GUIDE_ETAPES.filter(x=>x.ok(f)),tous=et.every(E=>done.has(E.id));
   const t=_gdTip();t.dataset.fid=f.id;t.className='gd-tip end';t.hidden=false;
   t.innerHTML=`<p class="gd-k">▲ Exercice guidé · terminé</p><p class="gd-t">${tous?'Vous savez dérouler une aide':'Exercice terminé'}</p>`
@@ -41882,23 +41826,10 @@ function guideEnd(f){const g=_gd;if(!g)return;const done=g.done;guideStop();guid
   const bas=hr&&hr.top>H/2?hr.top:H;t.style.top=(bas-t.getBoundingClientRect().height-16*z)/z+'px';
   const c=document.getElementById('gdClose');if(c)c.focus({preventScroll:true});
   announce(tous?'Exercice guidé terminé : tous les gestes faits.':'Exercice guidé terminé.');}
-/* La carte d'entrée : seulement sur une aide d'exemple, avant la session, tant que le guide n'a été ni fait
-   ni refusé. Le choix reste entier : « Exercice » au quai pour un exercice libre. */
-function guideCardHtml(f,started){
-  if(started||Runtime.exercise||_gd||state.previewFrom||!guideFor(f)||guidePref())return '';
-  const et=GUIDE_ETAPES.filter(E=>E.ok(f));
-  /* UNE rangée, jamais une carte haute : elle précède « Quand l'utiliser » sans repousser « Ne pas oublier » sous
-     le bouton de démarrage (séquence QRH, témoin CHAPEAU). */
-  /* A917 (planches 2 et 13) : la carte garde sa place (refus v6.3) et prend le nom de son contenu — « Prendre en
-     main », celui de Moi › Prendre en main ; « Apprendre » reste à la révision. Son bouton dit le geste, « Exercice
-     guidé », le même mot que le menu ⋯ › « S'entraîner sur cette aide ». */
-  return `<section class="gd-card" aria-label="Prendre en main cette aide"><span class="gd-ci" aria-hidden="true">▲</span>`
-    +`<div class="gd-cx"><b>Prendre en main cette aide</b><span>pas à pas · ${et.length} gestes · 4 min</span></div>`
-    +`<button type="button" class="btn" data-gdgo>Exercice guidé</button>`
-    +`<button type="button" class="notice-x" data-gdoff aria-label="Ne plus proposer l’exercice guidé">×</button></section>`;}
-document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
-  if(t.closest('[data-gdgo]')){guideStart(state.fiche);return;}
-  if(t.closest('[data-gdoff]')){guidePrefSet('off');render();announce('Le guide ne sera plus proposé ; il reste dans Moi › Prendre en main.');}});
+/* A961 (planches 2 et 9, renverse A917 pour la carte) : la CARTE D'ENTRÉE « Prendre en main cette aide » est PURGÉE
+   (`guideCardHtml`, `.gd-card`, `[data-gdgo]`, `[data-gdoff]`, la préférence `ac-guide` qui la retirait) — elle tenait
+   la place du premier critère. L'exercice guidé se lance par la touche « ▲ Exercice » (`exoChoix`) et par
+   Moi › Prendre en main. */
 addEventListener('resize',()=>{if(_gd)guideSync();});
 addEventListener('scroll',()=>{const g=_gd;if(!g)return;g.scrollT=Date.now();_gdVeil(null);   // la carte ne bouge pas : seul le voile se retire
   clearTimeout(g.sT);g.sT=setTimeout(guideSync,220);},{passive:true});
@@ -42033,7 +41964,8 @@ function shareMenuRefresh(){
   try{_moreBuild();}catch(e){return;}
   if(moreMenuEl&&!moreMenuEl.hidden)openMoreMenu();}
 /* A337 — QUATRE NATURES DE RANGÉE au-delà de la rangée et du 'sep' : `{head}` intertitre,
-   `{tiles:[…]}` rangée de tuiles (ouvertures), `{fold:[…],label,sub,ic}` pli rendu SUR PLACE
+   `{note}` ligne qui renseigne sans répondre au toucher (A965 : « Lecture seule dans « … » » — a pris la place de
+   `{tiles}`, purgée en A964), `{fold:[…],label,sub,ic}` pli rendu SUR PLACE
    (même position, même largeur, première rangée = retour), et la rangée `danger` devient un PIED
    séparé par un 'sep' (A361 : encre rouge, un filet — le pied encadré a vécu). */
 let _moreView=null;   // sous-liste ouverte (pli), null = menu de tête
@@ -42052,7 +41984,7 @@ function setMoreMenu(rows){
 function mmRowHtml(r,i){
   if(r==='sep')return '<div class="mm-sep" role="separator"></div>';
   if(r.head)return `<div class="mm-head" role="presentation">${esc(r.head)}</div>`;
-  if(r.tiles)return `<div class="mm-tiles" role="presentation">${r.tiles.map((t,j)=>`<button class="mm-row mm-tile" role="menuitem" data-mmi="${i}" data-mmt="${j}" aria-label="${esc(t.label+(t.sub?' — '+t.sub:''))}"><span class="mm-ic" aria-hidden="true">${t.ic||''}</span><span>${esc(t.label)}</span></button>`).join('')}</div>`;
+  if(r.note)return `<p class="mm-ro" role="note">${uiIcon('lock',13)}${esc(r.note)}</p>`;
   return menuRowHtml({label:r.label,sub:r.sub,ic:r.ic||'',danger:r.danger,disabled:r.disabled,
     attrs:`role="menuitem" data-mmi="${i}"`,tail:r.fold?`<span class="mm-chev" aria-hidden="true">${uiIcon('chev',16)}</span>`:''});}
 let _moreVeil=null;
@@ -42073,7 +42005,7 @@ function openMoreMenu(){
     if(sheet)document.body.insertBefore(_moreVeil,moreMenuEl);else document.body.appendChild(_moreVeil);}
   moreMenuEl.innerHTML=(sheet?'<div class="popmenu-head" role="presentation"></div>':'')+shown.map(mmRowHtml).join('');
   moreMenuEl.querySelectorAll('[data-mmi]').forEach(b=>b.onclick=e=>{
-    let r=shown[+b.dataset.mmi];if(r&&r.tiles)r=r.tiles[+b.dataset.mmt];
+    const r=shown[+b.dataset.mmi];
     if(!r||r.disabled)return;
     /* Pli et retour RE-RENDENT le menu : le bouton tapé en sort, et le clic qui remonte au document
        le croirait « hors menu » (fermeture) — on l'arrête là. */

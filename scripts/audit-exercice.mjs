@@ -16,32 +16,37 @@ await p.evaluate(()=>{const f=fiches.find(x=>/Arr.t cardiaque/.test(x.title));wi
  f.excursions=[{label:'Laryngospasme',target:'cxL'}];});
 await ouvrirFiche(p,/Arr.t cardiaque/);
 console.log('=== entrée en exercice ===');
-/* A917 (témoin réécrit — planche 2 révisée) : « Répéter en exercice » et « Exercice guidé » sont pliés sous UNE
-   rangée « S'entraîner sur cette aide › ». On mesure qu'elle est seule au premier niveau, qu'elle déplie les deux
-   choix, et que « Exercice libre » est le chemin d'avant (drapeau posé avant le démarrage, bandeau hachuré). */
+/* A963 (témoin réécrit — planche 9 du lot v6.5, renverse A917) : UNE porte, la touche « ▲ Exercice » du quai. Elle
+   ouvre un choix (« Exercice libre », « Exercice guidé ») et le choix DÉMARRE : plus d'état armé. On mesure que le
+   menu ⋯ ne porte plus aucune rangée d'exercice, que la touche propose les deux, et que « Exercice libre » ouvre une
+   session démarrée et marquée (bandeau hachuré). */
 const e1=await p.evaluate(async()=>{
  document.getElementById('hdrMore').click();await new Promise(r=>setTimeout(r,250));
  const top=[...document.querySelectorAll('#moreMenu .mm-row')].map(x=>x.textContent.replace(/\s+/g,' '));
- const ent=[...document.querySelectorAll('#moreMenu .mm-row')].find(x=>/S’entraîner sur cette aide/.test(x.textContent));
- if(!ent)return {row:false,top};
- ent.click();await __acCalme(250);
- const pli=[...document.querySelectorAll('#moreMenu .mm-row')].map(x=>x.textContent.replace(/\s+/g,' '));
- const row=[...document.querySelectorAll('#moreMenu .mm-row')].find(x=>/Exercice libre/.test(x.textContent));
- if(!row)return {row:false,top,pli};
- window.__e1menu={top,pli};
+ closeMoreMenu();
+ const ek=document.getElementById('exoKey');
+ const cle={vis:!ek.hidden,txt:ek.querySelector('.dp-lbl').textContent,carte:!!document.querySelector('.gd-card,[data-gdgo]')};
+ ek.click();await __acCalme(250);
+ const pli=[...document.querySelectorAll('.catmenu .mm-row')].map(x=>x.textContent.replace(/\s+/g,' '));
+ const avant={exo:!!Runtime.exercise,started:!!Runtime.started};
+ const row=[...document.querySelectorAll('.catmenu .mm-row')].find(x=>/Exercice libre/.test(x.textContent));
+ if(!row)return {row:false,top,pli,cle};
+ window.__e1menu={top,pli,cle,avant};
  row.click();await new Promise(r=>setTimeout(r,450));
  const cb=document.getElementById('crisisBand');
  return {row:true,exo:cb.classList.contains('exo'),tag:cb.querySelector('.cb-tag').textContent,
-  flag:Runtime.exercise,started:Runtime.started,
+  flag:Runtime.exercise,started:Runtime.started,live:!!liveSessions[Runtime.ficheId],
+  cleApres:!document.getElementById('exoKey').hidden,startApres:!document.getElementById('sessStart').hidden,
   hatch:getComputedStyle(cb,'::before').backgroundImage.includes('repeating')&&getComputedStyle(cb,'::before').opacity==='1'};});
-t('A917 · menu ⋯ : « S’entraîner sur cette aide › » mène à « Exercice libre »', e1.row, JSON.stringify(e1));
+t('A963 · la touche « ▲ Exercice » mène à « Exercice libre »', e1.row, JSON.stringify(e1));
 {const m=await p.evaluate(()=>window.__e1menu||{});
- t('A917 · … premier niveau : une seule rangée d’exercice',
-   (m.top||[]).filter(x=>/S’entraîner|Exercice|exercice/.test(x)).length===1&&!(m.top||[]).some(x=>/Répéter en exercice|^\s*▲?\s*Exercice guidé/.test(x)), JSON.stringify(m.top));
- t('A917 · … elle déplie « Exercice libre » et « Exercice guidé »',
-   (m.pli||[]).some(x=>/Exercice libre/.test(x))&&(m.pli||[]).some(x=>/Exercice guidé/.test(x)), JSON.stringify(m.pli));}
+ t('A963 · … le menu ⋯ ne porte plus aucune rangée d’exercice, ni la page de carte « Prendre en main »',
+   (m.top||[]).length>0&&!(m.top||[]).some(x=>/S’entraîner|Exercice|exercice/.test(x))&&m.cle&&!m.cle.carte, JSON.stringify(m.top));
+ t('A963 · … la touche propose « Exercice libre » et « Exercice guidé »',
+   m.cle&&m.cle.vis&&/^Exercice$/.test(m.cle.txt)&&(m.pli||[]).length===2&&/Exercice libre/.test(m.pli[0])&&/Exercice guidé/.test(m.pli[1]), JSON.stringify(m.pli));
+ t('A963 · … ouvrir le choix ne lance ni n’arme rien', m.avant&&!m.avant.exo&&!m.avant.started, JSON.stringify(m.avant));}
 t('bandeau HACHURÉ + « ▲ Exercice » (jamais confondable)', e1.exo&&/Exercice/.test(e1.tag)&&e1.hatch, JSON.stringify(e1));
-t('le drapeau est posé AVANT le démarrage (session pas encore démarrée)', e1.flag&&!e1.started);
+t('A963 · le choix DÉMARRE : session d’exercice lancée, aucun état armé (ni « Démarrer », ni « Annuler »)', e1.flag&&e1.started&&e1.live&&!e1.cleApres&&!e1.startApres, JSON.stringify(e1));
 // v4.29.0 : le placard SUIT LE TITRE (retour utilisateur — hachurer le quai était illisible) :
 // au défilement, l'EN-TÊTE prend la hachure (.ttl-on), le quai reste PROPRE.
 const e1c=await p.evaluate(async()=>{
@@ -117,8 +122,7 @@ t('… et la tuile est RACCORDABLE (période en % de la ligne, pas en px)',
 const e2=await p.evaluate(async()=>{
  /* v5.6 : avant la session, la colonne montre le PARCOURS INERTE — il n'y a pas d'étape à
     cocher, et le geste d'entrée est la touche du dock. Ce que ce contrôle mesure ne change pas :
-    la première action ouvre une session MARQUÉE exercice. */
- document.getElementById('sessStart').click();await new Promise(r=>setTimeout(r,500));
+    la première action ouvre une session MARQUÉE exercice. A963 : le choix a déjà démarré l'exercice. */
  document.querySelector('.ov-block.cur ol.steps li').click();await new Promise(r=>setTimeout(r,400));
  return {started:Runtime.started,strip:document.getElementById('cbTimers').textContent,
   exoChip:!!document.querySelector('#cbTimers .seg.glb.exo'),
@@ -153,15 +157,19 @@ await p.evaluate(async()=>{
  const x=document.querySelector('[data-ovvx]');if(x)x.click();await new Promise(r=>setTimeout(r,350));});
 console.log('=== terminer + débrief ===');
 const e3=await p.evaluate(async()=>{
+ /* A964 : « Terminer » a quitté le menu ⋯ (il est au quai) ; en session le menu tient en quatre rangées sans pli. */
  document.getElementById('hdrMore').click();await new Promise(r=>setTimeout(r,250));
- const row=[...document.querySelectorAll('#moreMenu .mm-row')].find(x=>/Terminer l’exercice|Terminer l'exercice/.test(x.textContent));
- const lbl=row?row.textContent.replace(/\s+/g,' ').trim():null;
- if(row){row.click();await new Promise(r=>setTimeout(r,400));}
+ const menu=[...document.querySelectorAll('#moreMenu .mm-row')].map(x=>x.textContent.replace(/\s+/g,' ').trim());
+ closeMoreMenu();
+ document.getElementById('endKey').click();await new Promise(r=>setTimeout(r,400));
+ const lbl=document.getElementById('endSessTitle').textContent;
  const btn=[...document.querySelectorAll('.ai-modal.on button,.dlg-confirm.on button')].find(x=>/^Terminer/.test(x.textContent.trim()));
  if(btn){btn.click();await new Promise(r=>setTimeout(r,500));}
  const card=document.querySelector('.last-sess');
- return {lbl,carte:card?card.textContent.replace(/\s+/g,' ').trim().slice(0,60):null,exo:card&&card.classList.contains('exo')};});
-t('le menu dit « Terminer l’exercice… »', !!e3.lbl&&/exercice/.test(e3.lbl), ''+e3.lbl);
+ return {lbl,menu,carte:card?card.textContent.replace(/\s+/g,' ').trim().slice(0,60):null,exo:card&&card.classList.contains('exo')};});
+t('A964 · en session le menu ⋯ tient en 4 rangées : Moniteur, Partager, Recommencer, Thème — ni « Terminer », ni « L’aide › »',
+  e3.menu.length===4&&/^Moniteur/.test(e3.menu[0])&&/Partager la session/.test(e3.menu[1])&&/^Recommencer le parcours/.test(e3.menu[2])&&/^Thème/.test(e3.menu[3]), JSON.stringify(e3.menu));
+t('la touche du quai ouvre « Terminer l’exercice ? »', !!e3.lbl&&/exercice/.test(e3.lbl), ''+e3.lbl);
 t('carte-bilan « Exercice terminé », registre exercice', e3.exo&&/Exercice terminé/.test(e3.carte), ''+e3.carte);
 const e4=await p.evaluate(async()=>{
  document.getElementById('lsrReport').click();await new Promise(r=>setTimeout(r,450));
@@ -184,15 +192,13 @@ t('historique : groupe « Exercices (1) », badge sur la rangée', e5.gh.some(x=
 const e6=await p.evaluate(async()=>{
  openRead(window.__fid);await new Promise(r=>setTimeout(r,450));
  const pill=document.querySelector('.read-meta .tag.exo2');
- document.getElementById('hdrMore').click();await new Promise(r=>setTimeout(r,250));
- /* A917 : la date vit sur « Exercice libre », dans le pli de « S’entraîner sur cette aide ». */
- {const ent=[...document.querySelectorAll('#moreMenu .mm-row')].find(x=>/S’entraîner sur cette aide/.test(x.textContent));
-  if(ent){ent.click();await __acCalme(250);}}
- const row=[...document.querySelectorAll('#moreMenu .mm-row')].find(x=>/Exercice libre/.test(x.textContent));
+ /* A963 : la date vit sur « Exercice libre », dans le choix de la touche « ▲ Exercice ». */
+ document.getElementById('exoKey').click();await __acCalme(250);
+ const row=[...document.querySelectorAll('.catmenu .mm-row')].find(x=>/Exercice libre/.test(x.textContent));
  const sub=row?row.textContent.replace(/\s+/g,' '):'';
  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await new Promise(r=>setTimeout(r,200));
  return {pill:!!pill,sub,jamais:document.querySelector('main').textContent.indexOf('jamais répétée')>=0};});
-t('méta SANS pastille exercice (v4.29.0 : elle captait l’œil pour rien) — la date vit au menu ⋯', e6.pill===false&&/dernier :/.test(e6.sub), JSON.stringify({pill:e6.pill,sub:e6.sub}));
+t('méta SANS pastille exercice (v4.29.0 : elle captait l’œil pour rien) — la date vit dans le choix de la touche « Exercice »', e6.pill===false&&/dernier :/.test(e6.sub), JSON.stringify({pill:e6.pill,sub:e6.sub}));
 t('AUCUN rappel « jamais répétée » nulle part (décision utilisateur)', e6.jamais===false);
 console.log('=== session RÉELLE : rien ne change, compte-rendu enrichi aussi ===');
 const e7=await p.evaluate(async()=>{

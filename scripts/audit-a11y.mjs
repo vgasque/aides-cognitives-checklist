@@ -226,13 +226,13 @@ const SURFACES = [
   { nom:'fenêtre Compte',      w:390,  prep:'dlg:openAuth',       scope:'#authModal' },
   { nom:'où sont mes fiches',  w:390,  prep:'dlg:openStorageInfo',scope:'#storageModal' },
   { nom:'prendre en main',     w:390,  prep:'dlg:openGuide',      scope:'#guideModal' },   // A466
-  /* A467 : la carte d'entrée de l'exercice guidé (aide d'exemple, avant la session) et sa bulle, ouvertes
-     par leurs vrais points d'entrée. */
-  { nom:'carte exercice guidé', w:390, scope:'.gd-card', fn: async()=>{
-      const f=fiches.find(x=>/Arrêt cardiaque/.test(x.title));openRead(f.id);await __acCalme(400); } },
+  /* A467 : la bulle de l'exercice guidé, ouverte par son vrai point d'entrée. A961/A963 : la carte d'entrée a vécu —
+     c'est le choix de la touche « ▲ Exercice » qu'on mesure à sa place, et le guide démarre l'exercice lui-même. */
+  { nom:'choix de la touche Exercice', w:390, scope:'.catmenu', fn: async()=>{
+      const f=fiches.find(x=>/Arrêt cardiaque/.test(x.title));openRead(f.id);await __acCalme(400);
+      document.getElementById('exoKey').click();await __acCalme(300); } },
   { nom:'bulle exercice guidé', w:390, scope:'#gdTip', fn: async()=>{
-      const f=fiches.find(x=>/Arrêt cardiaque/.test(x.title));await guideStart(f);await __acCalme(500);
-      document.getElementById('sessStart').click();await __acCalme(600); } },
+      const f=fiches.find(x=>/Arrêt cardiaque/.test(x.title));await guideStart(f);await __acCalme(600); } },
   { nom:'bienvenue',           w:390,  scope:'#welcomeModal', noSeed:true, fn: async()=>{} },
   /* v5.44 : la fenêtre des outils du contenu rédigé (une fenêtre, deux corps), ouverte par ses vraies
      fonctions depuis un éditeur de référence réel. */

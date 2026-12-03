@@ -3810,7 +3810,8 @@ await sec('CHAPEAU · condition d’entrée → memory items → bouton', async 
       const cellules=pm.querySelectorAll('.sv-cell').length;
       pm.querySelector('#pmSeg [data-alltab="schema"]').click();await __acCalme(450);
       const svg={ouvert:pm.classList.contains('on')&&!!pm.querySelector('.all-svg svg'),
-        noeuds:pm.querySelectorAll('.all-svg svg .fn, .all-svg svg g').length};
+        noeuds:pm.querySelectorAll('.all-svg svg .fn, .all-svg svg g').length,
+        auMenu:(()=>{if(typeof _moreBuild==='function')_moreBuild();return (typeof _moreRows!=='undefined'?_moreRows||[]:[]).filter(r=>r&&r!=='sep').some(r=>/Schéma|Se repérer/.test(r.label||''));})()};   // A964 : plus au menu ⋯
       pm.querySelector('#pmSeg [data-alltab="liste"]').click();await __acCalme(350);
       const liste=pm.querySelectorAll('#planBody .all-liste .pf-row').length;
       /* A978 : la vue choisie se retient — fermer, rouvrir : on revient où l'on était. Puis on rend la Page. */
@@ -3849,8 +3850,10 @@ await sec('CHAPEAU · condition d’entrée → memory items → bouton', async 
     /* A376 : la colonne rend la liste numérotée (titre 17,5 + étapes) — la rangée compacte de l'Échelle a vécu ; on vérifie qu'elle existe et qu'elle est lisible. */
     if(W>=1200)t(`${nom} · le parcours d'entrée est rendu en liste lisible (h ≥ 44)`,
       r.av.rangee>=44, `${r.av.rangee} px`);
-    t(`${nom} · « Schéma » ouvre RÉELLEMENT le schéma`,
-      r.svg.ouvert===true&&r.svg.noeuds>0, JSON.stringify(r.svg));
+    /* A977 + A964 (fusion des fragments A et C) : le Schéma s'ouvre RÉELLEMENT, comme vue de « Tout voir », à toutes les
+       largeurs ; et le menu ⋯ ne porte plus ni « Schéma » ni « Se repérer ». */
+    t(`${nom} · A977 · la vue « Schéma » de « Tout voir » dessine RÉELLEMENT le schéma`,r.svg.ouvert===true&&r.svg.noeuds>0, JSON.stringify(r.svg));
+    t(`${nom} · A964 · le menu ⋯ ne porte plus ni « Schéma » ni « Se repérer »`,r.svg.auMenu===false, JSON.stringify(r.svg));
     t(`${nom} · « Tableau » ouvre une FEUILLE, avec sa sortie`,
       r.tab.ouvert===true&&r.tab.cellules>0&&r.tab.sortie===true, JSON.stringify(r.tab));
     t(`${nom} · … sans toucher au format de lecture (regarder ≠ régler)`, r.tab.modeIntact===true);
@@ -4352,12 +4355,16 @@ await sec('v5.6 · la rangée d\'actions de l\'en-tête', async () => {
     t(`${W} · le retour d'en-tête a 44 px de cible dans les DEUX sens`,
       !!back&&back.w>=44&&back.h>=44, back?`${back.w}×${back.h}`:'absent');
 
-    /* A519 (amende le raccourci de lecture) : sur une AIDE, le thème vit dans le menu ⋯ (« Thème : … »), plus dans
-       l'en-tête ; il reste un raccourci d'en-tête sur une référence. */
-    const menuTh=await page.evaluate(()=>{if(typeof _moreBuild==='function')_moreBuild();
-      return (_moreRows||[]).some(r=>r&&/^Thème/.test(r.label||''));});
-    t(`${W} · A519 · sur une aide, le thème est dans le menu ⋯, pas dans l'en-tête`,
-      !acc['#hdrTheme']&&!lec['#hdrTheme']&&menuTh, `accueil ${!!acc['#hdrTheme']}, lecture ${!!lec['#hdrTheme']}, menu ${menuTh}`);
+    /* A519 (amende le raccourci de lecture) : sur une AIDE, le thème n'est plus dans l'en-tête ; il reste un raccourci
+       d'en-tête sur une référence. A964 (amende A519) : il n'est dans le menu ⋯ qu'EN SESSION (« Thème », l'état en
+       sous-ligne) — avant la session, Moi › Affichage suffit. On mesure les deux états, par le constructeur du menu. */
+    const menuTh=await page.evaluate(()=>{const lit=()=>{if(typeof _moreBuild==='function')_moreBuild();
+        const r=(_moreRows||[]).find(r=>r&&/^Thème/.test(r.label||''));return r?r.label+' · '+r.sub:'';};
+      /* Le constructeur ferme sur l'état LU AU RENDU : on re-rend dans chaque état, puis on remet l'écran comme il était. */
+      const avant=lit();const s0=Runtime.started;Runtime.started=true;render();const pendant=lit();Runtime.started=s0;render();
+      return {avant,pendant};});
+    t(`${W} · A519/A964 · sur une aide, le thème n'est pas dans l'en-tête ; au menu ⋯ en session seulement`,
+      !acc['#hdrTheme']&&!lec['#hdrTheme']&&menuTh.avant===''&&/^Thème · (automatique|clair|sombre)$/.test(menuTh.pendant), `accueil ${!!acc['#hdrTheme']}, lecture ${!!lec['#hdrTheme']}, menu ${JSON.stringify(menuTh)}`);
     /* Trois crans, comme le réglage canonique — sinon « Auto » deviendrait inatteignable depuis
        la fiche, et l'on ne saurait plus si l'on est en clair CHOISI ou en clair SUIVI. */
     const cy=await page.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));const v=[];
@@ -6676,10 +6683,11 @@ await sec('⚡ le volet prolonge la capsule, en crise comme en exercice', async 
     const page=await br.newPage({viewport:{width:390,height:820}});
     await page.goto(`http://localhost:${port}/index.html`);
     await amorce(page);await ouvrirFiche(page,/Arrêt cardiaque/);
+    /* A963 : l'exercice DÉMARRE dès qu'on le choisit — `demarrerSession` ne vaut plus que pour la session réelle. */
     if(exo)await page.evaluate(()=>{const f=state.fiche||(typeof Runtime!=='undefined'&&Runtime.fiche);
       if(typeof startExercise==='function'&&f)startExercise(f);});
     await calme(page, 250);
-    await demarrerSession(page);
+    if(!exo)await demarrerSession(page);
     await page.evaluate(()=>{const q=document.getElementById('cbTimers');if(q)q.click();});
     await calme(page, 450);
     const m=await page.evaluate(()=>{const q=document.getElementById('crisisDock'),v=document.querySelector('.rt-dock');
@@ -7863,11 +7871,11 @@ for (const W of [390, 1280]) {
     document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(250);
     openRead('ro1');await __acCalme(400);
     document.getElementById('hdrMore').click();await __acCalme(250);
-    /* A909 : la gestion vit sous « L’aide › », avant la session comme pendant. */
-    {const fo=[...document.querySelectorAll('#moreMenu .mm-row, .mm-row')].find(x=>/^L’aide/.test(x.textContent.trim()));if(fo)fo.click();await __acCalme(250);}
+    /* A964/A965 : la gestion est au premier niveau avant la session ; chez un lecteur « Modifier » n'est plus une
+       rangée grisée — elle est ABSENTE, et une ligne sous le menu dit « Lecture seule dans « … » ». */
     const rows=[...document.querySelectorAll('#moreMenu .mm-row, .mm-row')];
     const mod=rows.find(x=>/^Modifier/.test(x.textContent)),col=rows.find(x=>/Ajouter à une collection/.test(x.textContent));
-    out.modOff=!!mod&&mod.disabled;out.colOn=!!col&&!col.disabled;out.colSub=col?col.textContent:'';
+    out.modOff=!mod&&/^Lecture seule dans « /.test(((document.querySelector('#moreMenu .mm-ro')||{}).textContent||'').trim());out.colOn=!!col&&!col.disabled;out.colSub=col?col.textContent:'';
     col.click();await __acCalme(350);
     const box=v=>document.querySelector('.popmenu [data-pickopt="'+v+'"]');
     out.avant=box(c.id).getAttribute('aria-checked');
@@ -7886,7 +7894,7 @@ for (const W of [390, 1280]) {
     r.coll&&/Collection/.test(r.puce)&&/Garde SMUR/.test(r.puce)&&/à vous seul/i.test(r.tete)&&/1 indisponible/.test(r.tete), r.puce+' | '+r.tete);
   t(`${P} · la liste ne montre que les deux éléments rangés`, r.rangees===2, String(r.rangees));
   t(`${P} · « Ajouter » : des cases sur tout l'accueil`, r.cases>=3, String(r.cases));
-  t(`${P} · lecture seule : « Modifier » grisé, « Ajouter à une collection… » actif et dit où elle est`,
+  t(`${P} · lecture seule : plus de « Modifier » mais une ligne « Lecture seule dans « … » » (A965), « Ajouter à une collection… » actif et dit où elle est`,
     r.modOff&&r.colOn&&/Garde SMUR/.test(r.colSub), r.colSub);
   t(`${P} · la feuille coche sans déplacer, et le dit`,
     r.avant==='true'&&r.apres[0]==='false'&&r.apres[1]===false&&r.apres[2]==='lib-ro'&&/à vous seul/.test(r.notice)&&/SAMU 31/.test(r.notice), JSON.stringify(r.apres)+' '+r.notice);
@@ -12050,7 +12058,7 @@ await sec('A613 · le suivi : notes et tâches, pour moi ou pour l’équipe, «
   t('A613 · convertir « À revoir » : une tâche « À revoir » par élément, la collection reste, pas de doublon au 2ᵉ geste',r.conv===2&&r.convType&&r.collReste&&r.convDeux===0,JSON.stringify(r));
   // Session : notes repliées, aucune tâche.
   const s=await page.evaluate(async()=>{const f=fiches[0];openRead(f.id);await __acCalme(300);
-    const b=[...document.querySelectorAll('button')].find(x=>/démarrer la session/i.test(x.textContent));if(b)b.click();await __acCalme(500);
+    const b=document.getElementById('sessStart');if(b)b.click();await __acCalme(500);
     return {bloc:!!document.querySelector('.su-blk'),crise:!!document.querySelector('details.su-crise'),taches:!!document.querySelector('#main [data-sudone],#main [data-sunew]')};});
   t('A613 · en session : les notes repliées, ni tâche ni bouton (règle 11)',!s.bloc&&s.crise&&!s.taches,JSON.stringify(s));
   await page.close();
@@ -12096,7 +12104,7 @@ await sec('A615 · la pastille « n tâches » sous le titre ouvre le suivi en f
     q('#suiviBlkBody [data-sudone="p1"]').click();await __acCalme(250);o.suit=(q('#main .su-pill')||{}).textContent;
     o.feuilleSuit=document.querySelectorAll('#suiviBlkBody .su-done .su-row').length===1;
     suiviBlkModal.querySelector('.ai-x').click();await __acCalme(200);
-    const b=[...document.querySelectorAll('button')].find(x=>/démarrer la session/i.test(x.textContent));if(b)b.click();await __acCalme(500);
+    const b=document.getElementById('sessStart');if(b)b.click();await __acCalme(500);
     o.session=!q('#main .su-pill');return o;});
   t('A615 · sans suivi, pas de pastille ; avec, « 2 tâches » dans la ligne d’état',r.sansSuivi&&r.pastille==='2 tâches',JSON.stringify(r));
   t('A615 · la pastille ouvre la feuille ; cocher dans la feuille met à jour la feuille et la pastille',r.feuille&&r.suit==='1 tâche'&&r.feuilleSuit,JSON.stringify(r));
@@ -16846,7 +16854,7 @@ await sec('Session · A920-A922 sur-titre sans « Session », Horodater sans ala
   await page.evaluate(()=>{const f=fiches.find(x=>/Arrêt cardiaque/.test(x.title));f.category='';f.discriminant='';f.code='';});
   await ouvrirFiche(page,/Arrêt cardiaque/);await calme(page,300);
   const entree=await page.evaluate(()=>((document.querySelector('[data-prefold="flow"] .conf-sub')||{}).textContent||''));
-  /* Le premier geste est « Confirmé — démarrer » (A330 : avant la session, aucune case) : on mesure l'en-tête et le
+  /* Le premier geste est « Démarrer » (A330 : avant la session, aucune case ; A962 : le mot) : on mesure l'en-tête et le
      titre de part et d'autre — le sur-titre qui se tait ne doit rien déplacer. */
   const geste=await page.evaluate(async()=>{const sur=()=>{const b=document.getElementById('brandSur');return b.hidden?'':b.textContent.trim();};
     const geo=()=>{const h=document.querySelector('header.bar'),bt=document.getElementById('brandTitle');
@@ -16858,8 +16866,10 @@ await sec('Session · A920-A922 sur-titre sans « Session », Horodater sans ala
     state.fiche.code='TÉM';render();await __acCalme(300);window.scrollTo(0,0);await __acCalme(200);const g2=geo(),s2=sur();
     state.fiche.code='';render();await __acCalme(300);
     return {li:true,s0,s1,s2,started:!!Runtime.started,g0,g1,g2,dh:g1.h-g0.h,dt:g2.t-g1.t,dh2:g2.h-g1.h};});
-  t('A920 · témoin : avant le premier geste le sur-titre dit « Avant la session », après il se tait',
-    geste.li&&/Avant la session/.test(geste.s0)&&geste.started&&!/Session/i.test(geste.s1),JSON.stringify(geste));
+  /* A959 : avant la session aussi le sur-titre se tait (« Avant la session » est parti) — l'invariant de hauteur
+     ci-dessous n'en dépend pas, il compare un en-tête sans sur-titre à un en-tête avec. */
+  t('A920/A959 · témoin : le sur-titre se tait avant le premier geste comme après',
+    geste.li&&geste.s0===''&&geste.started&&!/Session/i.test(geste.s1),JSON.stringify(geste));
   t('A920 · … et l’en-tête ne change pas de hauteur ; avec ou sans sur-titre, le titre reste à sa place (ECAM)',
     !geste.s1&&!!geste.s2&&geste.dh===0&&geste.dh2===0&&geste.dt===0,JSON.stringify(geste));
   const tk=await page.evaluate(async()=>{document.getElementById('tkKey').click();await __acCalme(400);
