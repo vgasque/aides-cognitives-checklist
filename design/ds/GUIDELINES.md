@@ -293,9 +293,9 @@ Le **logo de marque** (accueil seulement) est posé en **masque CSS** sur un apl
   « retour » empilés — un double-tap ne doit jamais franchir deux niveaux (ECAM). La
   même garde couvre le retour SYSTÈME (geste Android), qui emprunte le chemin de
   l'affordance visible plutôt qu'un routage parallèle.
-- Un bouton désactivé n'est jamais muet : il DIT pourquoi et combien il reste
-  (« Cochez les étapes restantes (2) ») ; actif, il ANNONCE sa destination
-  (« Continuer — réévaluation à 5 min → »).
+- Ce qui n'est pas encore possible ne se dessine pas en bouton (A972) : le pied d'un bloc écrit en TEXTE ce qui
+  reste (« 2 étapes restantes ») ; le bouton n'apparaît que lorsqu'il existe, à la même place, et ANNONCE sa
+  destination (« Continuer — réévaluation à 5 min → »). Le bouton voisin dit son geste : « Relire à voix haute » (A973).
 - Les éditeurs s'auto-enregistrent (brouillon « fantôme » restaurable) : « ‹ Retour »
   remplace « Annuler ».
 - **Un sélecteur segmenté se GLISSE** : la pastille se laisse traîner au doigt (seuil
@@ -476,7 +476,7 @@ Tout déplier » — aucun filtre). Plus de rangée de pastilles, plus de bouton
 
 **La session en cours, en tête (A523, A590, v5.96.0).** Le groupe « En cours » est la BANDE de session : la rangée
 de l'aide sur la matière système sombre (celle de la carte d'une session partagée), sans étoile, le bloc courant sous la
-méta, puis « Reprendre » (plein clair) et « Terminer… » (contour, jamais rouge — il ouvre la confirmation maintenue de
+méta, puis « Reprendre » (plein clair) et « Terminer » (A974 ; contour, jamais rouge — il ouvre la confirmation maintenue de
 « Fin »). Actions sur la rangée en large, dessous au téléphone ; en thème sombre, contour vert de 2 px. Après « Terminer », la carte
 « ✓ Session terminée » (blanche, sans liseré, compte des blocs en mots) se pose juste avant « En cours » (A591).
 

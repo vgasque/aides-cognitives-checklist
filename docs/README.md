@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A958** à la v6.4.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A1032** à la v6.5.0 (lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -580,6 +580,67 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A956 | `lot-v6-4.md` | Sous un cas écrit, « Un autre cas sur un chapitre… » dit qu'il écrit un nouveau cas, et son menu le redit — amende A904, A906 |
 | A957 | `lot-v6-4.md` | Juger d'un coup d'œil : la réponse entière (`#apRep`), « Alors, vous l'aviez ? » collé en bas (`.ap-juge`) |
 | A958 | `lot-v6-4.md` | La fin d'un cas dit le cas (« Cas terminé · vous l'aviez en partie » ; Un autre cas · Ouvrir l'aide · Terminé) ; plus de « 1 sur 1 » — amende A855, A853 |
+| A959 | `lot-v6-5.md` | Avant la session, le sur-titre se tait (amende A920) |
+| A960 | `lot-v6-5.md` | Les états d'une aide se lisent dans la ligne d'information, en texte (amende A933, A347) |
+| A961 | `lot-v6-5.md` | La carte « Prendre en main cette aide » est purgée (renverse A917 pour la carte, amende A467) |
+| A962 | `lot-v6-5.md` | Le bouton dit « Démarrer », sur une ligne (amende A330) |
+| A963 | `lot-v6-5.md` | Une seule porte pour s'entraîner : « ▲ Exercice », dont le choix DÉMARRE (renverse A917 pour le menu, amende A460, A467) |
+| A964 | `lot-v6-5.md` | Le menu ⋯ d'une aide : quatre entrées en session, cinq avant, aucun pli en session (renverse A909, amende A337, A519, A520) |
+| A965 | `lot-v6-5.md` | Lecture seule : une ligne sous le menu, plus de rangée grisée (amende A364) |
+| A966 | `lot-v6-5.md` | « Versions » remplace « Ma version écrasée » dans le menu d'une aide |
+| A969 | `lot-v6-5.md` | Aucune touche du quai sous 44 px : « Fin » garde sa cible, le nom le plus long cède (planche 13) |
+| A970 | `lot-v6-5.md` | Dans la capsule, le nom du minuteur prêt a sa largeur ; le compteur voisin lui rend la sienne (planche 7) |
+| A971 | `lot-v6-5.md` | En session, titre et discriminant sur une ligne ; la catégorie quitte la barre d'une aide (planche 7) |
+| A972 | `lot-v6-5.md` | « n étapes restantes » est un texte ; « Continuer — … → » n'apparaît que lorsqu'il existe (planche 7) |
+| A973 | `lot-v6-5.md` | Le bouton de relecture d'un bloc s'appelle « Relire à voix haute » (planche 10) |
+| A974 | `lot-v6-5.md` | « Terminer » : l'accueil perd ses points de suspension ; le quai garde « Fin » (planche 10, mesuré) |
+| A975 | `lot-v6-5.md` | Le harnais mesure la LARGEUR touchable des touches du quai |
+| A977 | `lot-v6-5.md` | « Tout voir » : un mot, une porte, trois vues (renverse A910 « forme écartée » et A389 ; amende A520, A337, A461) |
+| A978 | `lot-v6-5.md` | La dernière vue choisie se retient par appareil (renverse « onglet jamais persisté », lot T8, doctrine-js J172) |
+| A979 | `lot-v6-5.md` | La vue « Liste » est l'ex-feuille « Se repérer » : mêmes gestes, rien de plus (amende A376, A388) |
+| A980 | `lot-v6-5.md` | L'en-tête d'avant la session : `#hdrAll` remplace `#hdrPage`, `#hdrSvg` est purgé (amende A520, A532) |
+| A981 | `lot-v6-5.md` | « Tout voir » sur une tablette tenue debout : la colonne d'état se replie dans la capsule (amende A356, A308 ; laisse A924 et A926 en place) |
+| A985 | `lot-v6-5.md` | Quatre lieux, les mêmes au téléphone et au bureau (amende A600-A606, A517, A880, A886) |
+| A986 | `lot-v6-5.md` | « Suivi » : un lieu, trois onglets (amende A628, A852, A853, A880, A886) |
+| A987 | `lot-v6-5.md` | « Sessions » est une rangée de l'accueil (amende A517, A606 ; A590 inchangée) |
+| A988 | `lot-v6-5.md` | Au téléphone, la recherche est un champ en tête de l'accueil (renverse A524 ; amende A517, A510 § 3, A538, A544, A934) |
+| A990 | `lot-v6-5.md` | « Moi » : cinq rangées, une ligne chacune, sans intertitre (amende A880, A883, A886, A937) |
+| A991 | `lot-v6-5.md` | « Mes collections » vont aux Bibliothèques (amende A475, A880) |
+| A992 | `lot-v6-5.md` | « Liens et raccourcis » disparaît comme page (amende A586) |
+| A993 | `lot-v6-5.md` | La version s'écrit une fois, au pied de « Moi » (amende A373) |
+| A997 | `lot-v6-5.md` | Au téléphone, l'éditeur d'aide s'ouvre sur un sommaire d'un écran ; une rangée ouvre sa section seule |
+| A998 | `lot-v6-5.md` | Chaque section porte son « ＋ Ajouter » ; la porte flottante quitte le téléphone |
+| A999 | `lot-v6-5.md` | « n remarque(s) », plus « Relecture · n » |
+| A1000 | `lot-v6-5.md` | Un protocole dit son état une fois, sous le titre, avec sa conséquence |
+| A1001 | `lot-v6-5.md` | « Modifier » dans l'en-tête d'un protocole |
+| A1002 | `lot-v6-5.md` | Le thème quitte l'en-tête d'un protocole : `#hdrTheme` est purgé |
+| A1003 | `lot-v6-5.md` | « Document (PDF) » ouvre le sélecteur de fichier tant qu'il n'y a aucun PDF à proposer |
+| A1004 | `lot-v6-5.md` | « Versions précédentes » : chaque ligne dit d'où elle vient |
+| A1005 | `lot-v6-5.md` | Le point de version est retenu à l'ouverture, écrit à la première modification ; le protocole a le même |
+| A1007 | `lot-v6-5.md` | Plusieurs fichiers choisis d'un geste ouvrent UN seul atelier d'import (renverse A225) |
+| A1008 | `lot-v6-5.md` | Le même élément dans deux fichiers choisis ensemble : les deux rangées se nomment, la plus récente seule part cochée |
+| A1009 | `lot-v6-5.md` | Catalogue au bureau, une seule bibliothèque : la colonne des bibliothèques disparaît (amende A935, A730, A602) |
+| A1010 | `lot-v6-5.md` | En volets avec une seule bibliothèque, le filtre « Catégorie » disparaît : la colonne le fait |
+| A1011 | `lot-v6-5.md` | « À relire » et « Avec des tâches » quittent « Type » : deux états cochables (amende A601, A613) |
+| A1012 | `lot-v6-5.md` | La porte du dialogue « Créer » dit ce qu'elle accepte : « Importer un fichier » |
+| A1015 | `lot-v6-5.md` | Une invitation, une demande de bibliothèque : une carte en tête d'accueil |
+| A1016 | `lot-v6-5.md` | Administration › Règles : six rangées qui disent l'état en vigueur, chacune ouvre sa page |
+| A1017 | `lot-v6-5.md` | Un seul nom : « Gérer la bibliothèque » |
+| A1018 | `lot-v6-5.md` | Un seul régime dans « Gérer la bibliothèque » : le nom s'enregistre sur place |
+| A1019 | `lot-v6-5.md` | Les membres d'abord, les invités à part, avec leur compte |
+| A1020 | `lot-v6-5.md` | Moi › Bibliothèques : « Quitter « ‹nom› »… » est une rangée |
+| A1021 | `lot-v6-5.md` | La phrase sous « L'IA peut lire cette bibliothèque » décrit la position où il est |
+| A1022 | `lot-v6-5.md` | Dans le catalogue, le compte d'une bibliothèque emploie les mots de ses rangées |
+| A1023 | `lot-v6-5.md` | L'en-tête d'un élément partagé : « modifiée par ‹ce qui précède l'arobase› » |
+| A1024 | `lot-v6-5.md` | Le type de tâche « À compléter » s'affiche « À enrichir » |
+| A1025 | `lot-v6-5.md` | La veille est éteinte tant qu'on ne l'a pas activée |
+| A1026 | `lot-v6-5.md` | Éteinte, la page « Veille » est une carte ; les autres surfaces le disent |
+| A1027 | `lot-v6-5.md` | « Partager cette session » se dessine tout de suite ; seul le code attend |
+| A1028 | `lot-v6-5.md` | Un minuteur garde l'heure de son premier lancement (`firstAt`) |
+| A1029 | `lot-v6-5.md` | Compte-rendu : pas de section vide, un seul bouton « Enregistrer… » |
+| A1030 | `lot-v6-5.md` | La note de « Créer » sur l'état des fichiers importés descend dans l'atelier d'import |
+| A1031 | `lot-v6-5.md` | Bienvenue : « Partir de zéro » reste, le ✕ part |
+| A1032 | `lot-v6-5.md` | Le témoin « rien ne sort d'une installation neuve », et l'amorçage des harnais |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |
