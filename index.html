@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-vFOhC4NHeP98gSO8LOEE5S9gm7+xlgb4zzF6r8GdbQU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-82VFZxBQxBy5A8hFj9l6Y9eKWRGLnQ1N+N0o24CA8IM='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -30952,14 +30952,19 @@ function renderDockSheet(){
     const list=cxAll(f),curId=state.nav[state.navPos];
     /* A_L1_4 (B′) : UNE complication et l'on y est — la feuille a deux rangées : où l'on est (« ICI », inerte) et le
        retour de « Reprendre » (A333 : même visite, mêmes coches), nommé par le numéro et le titre du bloc quitté. */
+    /* A_L1_4 · « Reprendre » sous CHAQUE complication où l'on est (décision de l'auteur, 03/12/2026 : « ajoute
+       Reprendre pour chaque complication ») — à une complication comme dans l'index de plusieurs, la rangée « ICI »
+       est suivie du retour au bloc quitté. Une seule fonction, donc un seul dessin et un seul geste (`data-cxback`). */
+    const cxbRow=()=>{const cxb=(Runtime.cxBack||{})[state.navSeq[state.navPos]];
+      const bb=cxb&&(f.blocks||[]).find(x=>x.id===cxb.id);if(!bb)return '';
+      const no=(()=>{const i=flowPlan(f).order.indexOf(bb.id);return i>=0?'bloc '+(i+1)+', ':'';})();
+      return `<button type="button" class="ds-row ds-back" data-cxback="${esc(bb.id)}"><span class="ds-rt"><b>${uiIcon('backto',14,{sw:2.2})} Reprendre · ${esc(no+stripBold(bb.title||'le parcours'))}</b><span class="ds-sub">le bloc quitté, coches gardées</span></span><span class="ds-go" aria-hidden="true">${uiIcon('chev',16)}</span></button>`;};
     if(list.length===1&&curId&&list[0].target===curId){
-      const c=list[0],cxb=(Runtime.cxBack||{})[state.navSeq[state.navPos]];
-      const bb=cxb&&(f.blocks||[]).find(x=>x.id===cxb.id);
-      const no=bb?(()=>{const i=flowPlan(f).order.indexOf(bb.id);return i>=0?'bloc '+(i+1)+', ':'';})():'';
+      const c=list[0];
       h=`<div class="ds-card"><div class="ds-head ds-cxh">${boltIcon(14)} Complication`
         +`<button type="button" class="ds-x" data-dsx aria-label="Fermer">✕</button></div>${dockSheetWarn()}`
         +`<button type="button" class="ds-row ici" disabled><span class="ds-rt"><b>${esc(c.label)}</b><span class="ds-sub">vous y êtes</span></span><span class="ds-ici">ICI</span></button>`
-        +(bb?`<button type="button" class="ds-row ds-back" data-cxback="${esc(bb.id)}"><span class="ds-rt"><b>${uiIcon('backto',14,{sw:2.2})} Reprendre · ${esc(no+stripBold(bb.title||'le parcours'))}</b><span class="ds-sub">le bloc quitté, coches gardées</span></span><span class="ds-go" aria-hidden="true">${uiIcon('chev',16)}</span></button>`:'')
+        +cxbRow()
         +`</div>`;
       sh.innerHTML=h;sh.hidden=false;return;}
     h=`<div class="ds-card"><div class="ds-head ds-cxh">${boltIcon(14)} Complications prévues ici · ${list.length}`
@@ -30972,7 +30977,7 @@ function renderDockSheet(){
         const dest=ici?'<span class="ds-ici">ICI</span>'   // A_L1_4 : la rangée courante marquée « ICI », comme à une seule
           :(c.kind==='ext'?('→ '+esc((t&&t.title)||'aide introuvable')+' ↗')
             :('→ '+esc(stripBold((bb&&bb.title)||'bloc')) + (curId?' · retour ↩ '+esc(stripBold(((f.blocks||[]).find(x=>x.id===curId)||{}).title||'')):'')));
-        return `<button type="button" class="ds-row${ici?' ici':''}" data-cxgo="${esc(c.target)}"${ici?' disabled':''}><span class="ds-rt"><b>${esc(c.label)}</b><span class="ds-sub">${ici?'vous y êtes':(c.kind==='ext'?'ouvre une autre aide':'interrompt le parcours — retour prévu')}</span></span><span class="ds-dest">${dest}</span></button>`;}).join('')
+        return `<button type="button" class="ds-row${ici?' ici':''}" data-cxgo="${esc(c.target)}"${ici?' disabled':''}><span class="ds-rt"><b>${esc(c.label)}</b><span class="ds-sub">${ici?'vous y êtes':(c.kind==='ext'?'ouvre une autre aide':'interrompt le parcours — retour prévu')}</span></span><span class="ds-dest">${dest}</span></button>`+(ici?cxbRow():'');}).join('')
       +`</div>`;
   }else if(state.tkSheet){
     /* ⏱ L'HEURE PRIME (doctrine v4 conservée) : le tap a DÉJÀ posé l'horodatage au journal —

@@ -102,7 +102,9 @@ retour n'existait plus que dans la carte.
   celui du bouton « Reprendre » de la carte (A333 : même visite, mêmes coches), par le même attribut `data-cxback` —
   donc la même garde de partage (`MUTE_SEL`). Le numéro est celui du plan (`flowPlan(f).order`).
 - **Plusieurs complications** : l'index d'aujourd'hui ; la rangée courante est marquée `ICI` (pastille en contour, mot
-  en capitales), garde « vous y êtes » et reste inerte.
+  en capitales), garde « vous y êtes » et reste inerte — et elle est SUIVIE de la même rangée « ↰ Reprendre · bloc n,
+  titre › » (décision de l'auteur, 03/12/2026 : « Oui, ajoute Reprendre pour chaque complication »). Une seule fonction
+  dessine ce retour dans les deux feuilles (`cxbRow`, dans `renderDockSheet`), donc un dessin et un geste.
 - Nom accessible dans la complication : « Complication : … — vous y êtes ; ouvre « Reprendre » » ; `aria-expanded`
   posé dès que la touche ouvre une feuille.
 
@@ -110,12 +112,12 @@ retour n'existait plus que dans la carte.
 D) : la proposition redevient vraie sans être retirée.
 
 **Formes écartées.** B — la touche éteinte « Vous y êtes » (inerte) : elle garde la place mais retire le retour du
-quai (R17). La touche qui disparaît (l'état d'avant, qui déplaçait le quai). Ajouter « Reprendre » à l'index à
-plusieurs complications : hors de la planche ; la carte le porte.
+quai (R17). La touche qui disparaît (l'état d'avant, qui déplaçait le quai).
 
 **Témoins.** `audit-doctrine` : section COMPLICATIONS (témoin réécrit : la touche reste, le quai ne bouge pas, la
 feuille dit ICI puis « Reprendre · bloc n, … ») et section « A_L1_4-A_L1_5 » (« Reprendre » de la feuille ramène au bloc
-quitté et la referme ; le quai n'a pas bougé). `audit-complications` vert (l'index à deux, « vous y êtes »).
+quitté et la referme ; le quai n'a pas bougé) ; section « A_L1_4 « Reprendre » sous la complication courante, aussi à
+plusieurs » (à deux complications : ICI puis Reprendre, qui ramène au bloc quitté). `audit-complications` vert (l'index à deux, « vous y êtes »).
 
 ## A_L1_5 — En « Tout voir », la barre de retour se tait ; elle dit « Revenir au bloc n » (amende A335, P1 v5.7)
 

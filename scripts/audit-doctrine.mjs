@@ -16541,6 +16541,32 @@ await sec('Session · A_L1_4-A_L1_5 ⚡ reste vive dans sa complication ; la bar
   await page.close();
 });
 
+/* A_L1_4 · « Reprendre » sous CHAQUE complication où l'on est (décision de l'auteur, 03/12/2026 : « ajoute Reprendre
+   pour chaque complication ») — à PLUSIEURS complications, l'index marque « ICI » et la rangée qui suit est le retour
+   au bloc quitté, le même geste que la feuille à une seule. On ajoute une seconde complication à l'ACR avant la
+   session (une autre aide, cible externe), on entre par la première. */
+await sec('Session · A_L1_4 « Reprendre » sous la complication courante, aussi à plusieurs', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await ouvrirFiche(page,/Arrêt cardiaque/);
+  await page.evaluate(()=>{const g=fiches.find(x=>x.id!==state.fiche.id);state.fiche.excursions.push({label:'Seconde complication',target:g.id});});
+  await demarrerSession(page);await calme(page,300);
+  const r=await page.evaluate(async()=>{
+    const o={depart:state.nav[state.navPos],n:cxAll(state.fiche).length};const c=cxAll(state.fiche).find(x=>x.kind==='block');
+    cxGo(state.fiche,c.target);await __acCalme(500);o.cible=state.nav[state.navPos];
+    document.getElementById('cxKey').click();await __acCalme(300);
+    const sh=document.getElementById('dockSheet');o.feuille=!sh.hidden;
+    const rows=[...sh.querySelectorAll('.ds-row')];o.rangs=rows.map(x=>x.matches('.ici')?'ICI':x.matches('[data-cxback]')?'R':'go');
+    const b=sh.querySelector('.ds-row[data-cxback]');o.retour=b?b.textContent.replace(/\s+/g,' ').trim():'';
+    if(b)b.click();await __acCalme(500);o.revenu=state.nav[state.navPos];o.ferme=sh.hidden;
+    return o;});
+  t('A_L1_4 · à deux complications, la feuille est l’index : « ICI » sur la courante, suivie de « Reprendre · bloc n, titre »',
+    r.n===2&&r.feuille&&r.rangs.length===3&&r.rangs[r.rangs.indexOf('ICI')+1]==='R'&&/^Reprendre · bloc \d+, \S/.test(r.retour),JSON.stringify(r));
+  t('A_L1_4 · … « Reprendre » ramène au bloc quitté et referme la feuille',r.revenu===r.depart&&r.revenu!==r.cible&&r.ferme,JSON.stringify(r));
+  await page.close();
+});
+
 /* A_L1_6 (planche 15) : sur une aide SANS catégorie, le sur-titre passe de « Avant la session » au silence au premier
    geste (« Session » ne se redit plus là) — l'étape touchée ne bouge pas d'un pixel (invariant ECAM v4.4.0, en-tête à
    hauteur fixe avec ou sans sur-titre). A_L1_7 : la feuille « Horodater » ne répète pas l'alarme rouge et ses chips
