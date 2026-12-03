@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-350+zaNLO3+tnvQ7OttzvBc/A/B/FwXJCWMIhaTkW7o='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-3Pdk7Kv7AFNZTYW84kP3cEViQOmLWISm4zrVPcXe/xc='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -5355,6 +5355,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   body.view-read .read-side .rt-set.rt-gl .rt-sound[aria-pressed="false"]::before{background:var(--line-strong)}
   body.view-read .read-side .rt-set.rt-gl .rt-sound[aria-pressed="false"]::after{right:38px}
   body.view-read .read-side .rt-set.rt-gl .rt-sound.off{color:var(--ink)}
+  /* A_L2_4 : la rangée de l'écran allumé pose la question et dit l'état dessous (registre de la rangée groupée). */
+  .rt-sl{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+  .rt-ss{font-size:var(--t-meta);font-weight:500;color:var(--ink-2)}
   body.view-read .read-side .rt-set.rt-gl .rt-warn{margin:8px 14px}
   /* Rail droit : UNE variable --tcol pilote libellé + temps + barre (+ --tbd) ; échu = AMBRE
      (rouge réservé au vital), pause = encre douce + texte, jamais couleur seule ; --act = minuteur
@@ -6718,7 +6721,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   html.zw360 ol.steps li .txt{font-size:var(--t-item)}
   html.zw360 #cbTimers{min-height:56px}
   html.zw360 #cbTimers .seg{min-height:44px}
-  /* Le journal relu dans la feuille « Repère posé ». */
+  /* Le journal relu dans la feuille « Heure notée » (A_L2_5). */
   .ds-jl{list-style:none;margin:8px 0 0;padding:0;max-height:calc(30dvh / var(--zf,1));overflow-y:auto}
   .ds-jl li{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--sys-line);font-size:var(--t-body);line-height:1.35}
   .ds-jl li.cur{font-weight:700}
@@ -7009,24 +7012,26 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A575 : dans `main`, la feuille défile avec la fenêtre (A356) et le pincer la recale (A554) — agrandir faisait
      monter la barre sous l'en-tête, on perdait de quoi dézoomer. Elle COLLE sous ce qui est déjà collé. */
   main .sv-zoom{position:sticky;top:var(--stick-top,64px);z-index:6;background:var(--amb);margin:0;padding:6px 0}
-  /* A582 (étend A581 à la session) : l'annonce du débordement PEND sous la barre collante, en languette à droite — en
-     ligne, elle renvoyait « + » et « 1:1 » à la ligne et la barre changeait de hauteur au passage du seuil. */
-  main .sv-zoom .sv-ovf{position:absolute;top:100%;right:0;max-width:100%;padding:4px 10px;background:var(--amb);border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r-2) var(--r-2)}
-  /* L'annonce du débordement (cf. svZoomBarHtml) : un MOT dans la barre d'échelle, encre
-     seconde — pas un registre d'alerte, la feuille n'a rien de faux, elle a un bord. `hidden`
-     est posé/levé par svApplyZoom sur la mesure du défileur ; en voie étroite le mot passe à
-     la ligne (flex-wrap ci-dessus), il ne pousse jamais les boutons hors de portée. */
-  .sv-ovf{min-width:0;font-size:var(--t-cap);font-weight:600;color:var(--ink-2)}
+  /* A_L2_1 : UNE RANGÉE, trois paliers de LARGEUR DE MISE EN PAGE (règle 10 : `html.zw*`, jamais une media query) —
+     mesurés dans « Tout voir » en session (cf. lot-v6-4-L2.md) : large « Plein écran · Largeur · − 100 % ＋ » ;
+     sous 430, « Plein écran » perd son mot ; sous 360, « Largeur » aussi. L'icône reste, le nom et la bulle aussi.
+     La fenêtre « Tableau » (`.pm-tools`, sans « Plein écran ») garde ses mots : sa barre a sa propre ligne. */
+  html.zw430 main .sv-zfull .sv-zw,html.zw360 main .sv-zfit .sv-zw{display:none}
+  .sv-zb svg{flex:none}
 
   /* La porte plein écran porte son VERBE et son glyphe : c'est une ouverture, pas un réglage
      d'échelle — elle prend donc le registre de l'ACTION et se sépare du reste de la rangée. */
   .sv-zfull{margin-right:6px}
-  .sv-zfull svg{flex:none}
   .sv-zb:focus-visible{outline:2px solid var(--act);outline-offset:2px}
 
   /* A356 : la Page n'a qu'UN axe vertical — celui de la fenêtre — à TOUT pointeur (A343 ne le clôturait qu'au tactile,
      et la feuille A4 défilait encore en elle-même à la souris) ; l'horizontal reste celui de la feuille. */
   .sv-scroll{overflow-x:auto;overflow-y:clip;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}   /* A554 : glisser natif, pincer maison */
+  /* A_L2_3 : le bord où la feuille continue se FOND (remplace l'annonce « la feuille dépasse à droite » d'A581-A582).
+     Classes posées sur la MESURE par `svFondu` ; un masque, pas un calque : le bord reste touchable (A68). */
+  .sv-scroll.fd-r{-webkit-mask-image:linear-gradient(90deg,var(--edge-mask) calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,var(--edge-mask) calc(100% - 32px),transparent)}
+  .sv-scroll.fd-l{-webkit-mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 32px);mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 32px)}
+  .sv-scroll.fd-l.fd-r{-webkit-mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 32px calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 32px calc(100% - 32px),transparent)}
   /* LE CALANT : sans lui, le défileur ignore la transformation et ne défile sur rien. Il n'est
      dimensionné QUE hors de l'échelle 1 (`.z`) — le cas nominal n'a ni transformation, ni taille
      forcée, ni image intermédiaire à la première peinture. */
@@ -8266,9 +8271,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .pm-out .btn{gap:6px}
   .pm-tools .sv-zoom{margin:0;padding:4px;gap:2px;border-radius:var(--r-3);background:var(--amb-2)}
   .pm-tools .sv-zb{border:0;background:none;box-shadow:none}
-  /* A581 : le message de débordement PEND sous la barre (languette à droite), hors du flux — en ligne à 100 %, il
-     poussait toute la boîte d'outils sur sa propre ligne : barre doublée, titre déplié, boutons déplacés au zoom. */
-  .pm-tools .sv-ovf{position:absolute;top:100%;right:16px;max-width:calc(100% - 32px);padding:4px 10px;background:var(--work);border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r-2) var(--r-2);font-size:var(--t-meta);color:var(--ink-2)}
   html.zw560 .pm-tools{flex-basis:100%;justify-content:flex-start}
   .plan-modal.pm-page .pm-body{background:var(--amb-2)}
   .plan-modal.pm-page .sv-sheet{box-shadow:var(--shadow-float)}
@@ -9147,7 +9149,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     #cbTimers:not(:has(.seg:not(.glb))) .seg.glb{border-right:0;padding-right:8px}   /* le filet ne sépare plus rien */
     /* ⚠ ÉPITAPHE — `.pg-wide` purgée (règle 14) : élargir la colonne d'action déplaçait l'ÉTAT vif
        en pleine session, refusé à l'usage ; l'ajustement d'office reste refusé (k = 0,775 → cible
-       34 px, A8/A133), l'échelle reste un GESTE (« ⤢ Ajusté »). --stick-top : mesuré par
+       34 px, A8/A133), l'échelle reste un GESTE (« Largeur », A_L2_2). --stick-top : mesuré par
        syncHdrScroll, jamais une constante. HAUTEUR DÉFINIE (pas max-height) : sans elle `flex:1`
        n'a rien à répartir (défaut v4.23.0). Détail : doctrine-css.md C125. */
     /* A369 : les colonnes s'ARRÊTENT AU-DESSUS DU QUAI (`--dock-h` retiré de leur hauteur). Elles
@@ -10415,7 +10417,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .pdf-card{display:flex;flex-direction:column;width:100%;height:calc(100dvh / var(--zf,1));background:var(--amb);position:relative}   /* repère de la pilule .pdf-fnav */
   .pdf-bar{display:flex;align-items:center;gap:8px;flex:none;padding:calc(8px + var(--sat)) calc(10px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));background:var(--work);border-bottom:1px solid var(--line)}
   .pdf-title{flex:1;min-width:0;font-size:15px;font-weight:620;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
-  .pdf-tools{display:flex;align-items:center;gap:6px;flex:none}
+  .pdf-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:none}   /* A_L2_2 : le retour à la ligne en filet — sous ~340 px, ⤓ sortait de l'écran (mesuré, v6.3.1) */
+  html.zw360 .pdf-tools{gap:4px}html.zw360 .pdf-tools .fz-w{display:none}   /* mesuré : 291 px de commandes pour 298 à 320 px */
   .pdf-bar .ai-x{background:none;border:0;color:var(--ink-soft);font-size:15px;line-height:1;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;flex:none}
   .pdf-bar .ai-x:hover{background:var(--amb-2);color:var(--ink)}
   /* ⚠ La pilule ne recouvre RIEN — sa bande est RÉSERVÉE (v5.6, audit 9d) : le document se TERMINE
@@ -12368,18 +12371,31 @@ function syncWakeBtn(){
      vont à la ligne et créent une 2e ligne pour rien »). « Écran maintenu / Veille normale » disait
      deux choses différentes selon l'état — un objet, deux vocabulaires — et coûtait 131 px, de quoi
      faire enrouler la rangée. Le bouton du SON dit « Son activé / Son coupé » ; celui-ci dit donc
-     « Veille coupée / Veille active » : même grammaire, même longueur, et l'état se lit sans
+     « Veille coupée / Veille active » (remplacés en A_L2_4) : même grammaire, même longueur, et l'état se lit sans
      réfléchir puisque c'est le mot d'à côté. */
-  b.innerHTML=uiIcon(on?'sun':'moon',13)+(on?' Veille coupée':' Veille active');
-  b.title=on?'L’écran reste allumé pendant la session — appuyer pour laisser la veille normale'
-            :'La veille du système s’applique — appuyer pour maintenir l’écran allumé';}
+  b.innerHTML=wakeLblHtml(on,!!b.closest('.rt-gl'));
+  b.title=wakeTitle(on);}
+/* A_L2_4 — LES MOTS DE L'ÉCRAN ALLUMÉ (planches 5 et 18, validées). « Veille coupée / Veille active » partait : depuis
+   v5.172, « Veille » est un onglet entier (les parutions), dans la même colonne. Aucun mot nouveau (A461).
+   · Au rail du bureau, la rangée À INTERRUPTEUR pose la question et dit l'état en clair sous elle : « Garder l'écran
+     allumé », puis « Écran toujours allumé » ou « L'écran peut s'éteindre » ; « pendant la session » est l'intertitre
+     de la liste (`.rail-head`), il n'est pas redit.
+   · Dans le volet (téléphone, tablette), la PASTILLE dit l'état en clair, comme sa voisine « Son activé / Son coupé »
+     (une couleur n'est jamais seule, règle 8 : un libellé fixe laisserait l'ambre dire l'état) ; la question est sa
+     bulle (`title`), lue aussi par les lecteurs d’écran. */
+function wakeEtat(on){return on?'Écran toujours allumé':'L’écran peut s’éteindre';}
+function wakeTitle(on){return 'Garder l’écran allumé pendant la session — '+(on?'oui ; appuyer pour laisser l’écran s’éteindre':'non ; appuyer pour le garder allumé');}
+function wakeLblHtml(on,rail){
+  return uiIcon(on?'sun':'moon',13)+(rail
+    ?`<span class="rt-sl"><span>Garder l’écran allumé</span> <span class="rt-ss">${wakeEtat(on)}</span></span>`
+    :' '+wakeEtat(on));}
 document.addEventListener('visibilitychange',()=>{_wakeStop=false;wakeApply();});
 let _wakeStop=false;
 /* A764 — L'ÉCRAN RESTE ALLUMÉ PENDANT UN GROS RATTRAPAGE DE SYNCHRO (demande de l'auteur : « coupe la mise en veille
    pendant la synchro, ou mets une limite de temps »). Une web app ne synchronise qu'ouverte : sur iPhone, la veille
    suspend la page et coupe le lot en cours. Mêmes règles que la session (J6) : seulement pendant un rattrapage qui
    mérite le bandeau (`syncProgGros`, ou des fichiers à recevoir), relâché dès la fin, dégradation silencieuse, et le
-   choix « Veille active » de l'utilisateur (`wakeWanted`) respecté. BORNÉ : 30 min au plus par rattrapage
+   choix « L’écran peut s’éteindre » (A_L2_4) de l'utilisateur (`wakeWanted`) respecté. BORNÉ : 30 min au plus par rattrapage
    (`SYNC_WAKE_MAX`) — au-delà, la veille normale reprend ; la synchro, elle, reprendra là où elle s'est arrêtée (A760). */
 const SYNC_WAKE_MAX=30*60*1000;let _syncWakeT0=0;
 function syncWakeVeut(){let gros=false;try{gros=!!(_syncProg.total&&syncProgGros(_syncProg));}catch(e){}
@@ -18099,7 +18115,7 @@ function sessFrise(evs,start,end,nameOf,cx){
     if(e.ref&&e.ref.type==='counter'&&e.ref.id!=null){const k=String(e.ref.id);if(!byC.has(k))byC.set(k,[]);byC.get(k).push(pct(e.t));}
     else autres.push(pct(e.t));});
   const lanes=[...byC.entries()].map(([id,pts])=>({k:'cn',name:String((nameOf&&nameOf(id))||'Compteur'),pts}));
-  if(autres.length)lanes.push({k:'ev',name:'Repères',pts:autres});
+  if(autres.length)lanes.push({k:'ev',name:'Heures notées',pts:autres});   // A_L2_5 : « repère » reste aux doses
   const cxp=(cx||[]).filter(t=>t>0).map(pct);
   if(cxp.length)lanes.push({k:'cx',name:'Complications',pts:cxp});
   if(!lanes.length)return null;
@@ -18187,7 +18203,7 @@ function exportSessionReport(sessionId){
   const evRows=evs.length?evs.map((e,ix)=>{const vd=!!e.voidAt;
     const lab=vd?`<s>${esc(evLabs[ix])}</s> <span class="muted">— annulé${e.voidAt?' à '+esc(fmtHMS(e.voidAt)):''}</span>`:esc(evLabs[ix]);
     const d=evDl[ix];
-    return `<tr><td>${esc(fmtHMS(e.t))}</td><td>+${esc(fmtMs(e.t-start))}</td><td>${d==null?'—':'+'+esc(fmtMs(d))}</td><td>${lab}</td></tr>`;}).join(''):'<tr><td colspan="4" class="muted">Aucun repère horodaté.</td></tr>';
+    return `<tr><td>${esc(fmtHMS(e.t))}</td><td>+${esc(fmtMs(e.t-start))}</td><td>${d==null?'—':'+'+esc(fmtMs(d))}</td><td>${lab}</td></tr>`;}).join(''):'<tr><td colspan="4" class="muted">Aucune heure notée.</td></tr>';
   const steps=Object.keys(s.checked||{}).filter(k=>s.checked[k]).map(k=>stepTextFromKey(f,k,s)).filter(Boolean);
   /* COMPLICATIONS & VÉRIFICATION (v4.27.0) : le compte-rendu — support du DÉBRIEF (pilier EMIC) —
      restitue les excursions ⚡ (heure d'entrée mémorisée par cxEnter) et la trace do-verify
@@ -26503,6 +26519,10 @@ function uiIcon(name,size,opts){opts=opts||{};const P={
      jeu d'icônes — même dessin (deux coins opposés qui s'écartent), mais au trait de la famille.
      Il garde sa DOCTRINE : c'est la grammaire des ouvertures plein écran, partout la même. */
   expand:'<path d="M14 4h6v6"/><path d="M10 20H4v-6"/><path d="M20 4l-7 7"/><path d="M4 20l7-7"/>',
+  /* A_L2_2 : AJUSTER À LA LARGEUR — une seule flèche À PLAT, à deux pointes, en trois traits. `expand` (en diagonale)
+     reste l'ouverture plein écran ; à plat, on ajuste l'échelle (« Largeur » de la Page et de la visionneuse PDF).
+     Essais écartés à 15 px : bords verticaux + pointes (une tache), bords écartés (encore serré), sans pointes (une cote). */
+  fitw:'<path d="M2 12h20"/><path d="M6 8l-4 4 4 4"/><path d="M18 8l4 4-4 4"/>',
   /* RETOUR D'EXCURSION — la flèche qui revient, pas le chevron de navigation (`back`) : elle dit
      « vous êtes allé quelque part, ceci vous ramène ». Elle vivait en SVG littéral, recopié dans
      la coque statique ET dans le peintre du dock (audit externe v5.10.0) ; entrée dans la table,
@@ -28589,7 +28609,7 @@ function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filt
   const sound=`${IS_TOUCH?`<button class="rt-warn" id="soundWarn" title="Mode silencieux du téléphone" aria-label="Mode silencieux du téléphone" style="${soundOn?'':'display:none'}">${uiIcon('warn',12)} silencieux ?</button>`:''}<span class="rt-togs"><button class="rt-sound${soundOn?'':' off'}" id="soundToggle" aria-pressed="${soundOn?'true':'false'}" title="${soundOn?'Le son est activé — appuyer pour couper':'Le son est coupé — appuyer pour activer'}">${soundOn?uiIcon('bell',13)+' Son activé':uiIcon('belloff',13)+' Son coupé'}</button>`
     /* Le verrou de veille vit là où le son se règle : même rangée, même registre, même grammaire
        d'interrupteur. Là où l'API manque, la ligne n'existe pas (dégradation silencieuse). */
-    +(WAKE_OK?`<button class="rt-sound${wakeWanted?'':' off'}" id="wakeToggle" aria-pressed="${wakeWanted?'true':'false'}" title="${wakeWanted?'L’écran reste allumé pendant la session — appuyer pour laisser la veille normale':'La veille du système s’applique — appuyer pour maintenir l’écran allumé'}">${uiIcon(wakeWanted?'sun':'moon',13)}${wakeWanted?' Veille coupée':' Veille active'}</button></span>`:'</span>');
+    +(WAKE_OK?`<button class="rt-sound${wakeWanted?'':' off'}" id="wakeToggle" aria-pressed="${wakeWanted?'true':'false'}" title="${wakeTitle(wakeWanted)}">${wakeLblHtml(wakeWanted,!!rail)}</button></span>`:'</span>');
   /* v5.4.1 — LES FAMILLES SE NOMMENT (décision utilisateur : « minuteurs / compteurs / journal
      peu identifiables, tout se colle et se mélange ») : un sous-titre PAR FAMILLE — MINUTEURS
      (avec les minis et « ＋ Minuteur PA », qui en créent), COMPTEURS, et le JOURNAL qui porte
@@ -28927,7 +28947,7 @@ function bindTk(){
     // même sur les deux écrans — c'est tout l'objet du journal référentiel.
     ev.ref=ref;ev.label='';
     persistLive(Runtime);renderTkOnly();
-    announce('Repère étiqueté : '+(tagLabel(ref,Runtime.fiche,myTags(),rtExtra())||''));}));
+    announce('Heure nommée : '+(tagLabel(ref,Runtime.fiche,myTags(),rtExtra())||''));}));
   /* ANNULER, PAS SUPPRIMER (v4.47.0) : une TRACE ne s'efface pas d'un tap (le journal alimente le
      compte-rendu) ; « maintenir » ÉCARTÉ (perte définitive, muette au relecteur) — aligné sur la
      correction d'heure : non destructif, visible, réversible (`voidAt` comme `origT`). En partage,
@@ -28987,7 +29007,7 @@ function bindTk(){
     const commit=e=>{
       if(e&&e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.tk-time-chips'))return;
       const p=tkParseTime(inp.value);
-      if(!p){announce('Heure non reconnue — repère inchangé');renderTkOnly();return;}
+      if(!p){announce('Heure non reconnue — rien n’est changé');renderTkOnly();return;}
       applyT(tkNearDay(ev.t,p));};
     inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
         if(!tkParseTime(inp.value)){bad();return;}
@@ -29054,7 +29074,7 @@ function liveWhereText(R){
   const w=liveWhere(R);if(!w)return '';
   const p=[];
   if(w.bloc)p.push((w.bloc.n?w.bloc.n+' · ':'')+w.bloc.titre);
-  if(w.dernier)p.push('dernier repère '+new Date(w.dernier)
+  if(w.dernier)p.push('dernière heure notée '+new Date(w.dernier)
     .toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}).replace(':','h'));
   return p.join(' — ');}
 /* ⚠ LA RANGÉE QUI VIENT D'ÊTRE ÉCRITE SE DÉSIGNE (v5.6, planche 11g/1). Le panneau est REMPLACÉ
@@ -29142,7 +29162,7 @@ function renderRead(){
     if(!Runtime.started){
       return foldCardHtml('when','◎','Quand l’utiliser',confItems.length,true,
         `<ul class="flat confirm entry">${confItems.map(x=>`<li><span class="ftxt">${fmt(x)}</span></li>`).join('')}</ul>`
-        +(diffH?`<button type="button" class="atyp-link" id="atypLink">Le tableau ne colle pas ? → ${clean(listOf(f,'differentials')).length} diagnostic${clean(listOf(f,'differentials')).length>1?'s':''} à éliminer ▸</button>`:''),
+        +(diffH?`<button type="button" class="atyp-link" id="atypLink">Le tableau ne colle pas ? → ${clean(listOf(f,'differentials')).length} diagnostic${clean(listOf(f,'differentials')).length>1?'s':''} différentiel${clean(listOf(f,'differentials')).length>1?'s':''} ▸</button>`:''),
         {cls:'entry',flat:true});}
     return `<section class="conf-block"><button type="button" class="conf-head" id="confToggle" aria-expanded="${open?'true':'false'}"><span role="heading" aria-level="2" class="block-h h-confirm">${headerIcon('h-confirm')}Diagnostic confirmé</span><span class="conf-sub">· ${confItems.length} élément${confItems.length>1?'s':''}</span>${chevHtml(open)}</button>${open?`<ul class="flat confirm">${confItems.map(x=>`<li><span class="ftxt">${fmt(x)}</span></li>`).join('')}</ul>${diffH?`<button type="button" class="atyp-link" id="atypLink">Tableau atypique ? → Diagnostics différentiels ▸</button>`:''}`:''}</section>`;})();
 
@@ -30045,7 +30065,7 @@ function ovInstHtml(f,id,idx,topo,pres){
          dans l'en-tête du bloc — un glyphe qui ne dit pas ce qu'il ferme, sur une autre ligne que
          le seul texte qui nomme le mode. Elle rejoint donc cette ligne, et elle porte son VERBE.
          Deux gains mesurés : une rangée de moins dans l'en-tête, et un contrôle qui s'explique. */
-      bodyH=`<div class="v-hint"><span class="v-hint-t">Vérification</span><button type="button" class="v-quit" data-ovvx title="L'état des cases est déjà enregistré">✕ Quitter</button></div><div class="v-sub">lisez le challenge, constatez l'état réel</div>${tally}${rows}${act}`;
+      bodyH=`<div class="v-hint"><span class="v-hint-t">Vérification</span><button type="button" class="v-quit" data-ovvx title="L'état des cases est déjà enregistré">✕ Quitter</button></div><div class="v-sub">lisez l’étape à voix haute, constatez l’état réel</div>${tally}${rows}${act}`;
       count=vi+'/'+steps.length;}
     else{
     /* I4 : la liste vient du générateur UNIQUE (`stepsListHtml`) — elle était écrite ici, dans
@@ -30181,7 +30201,7 @@ function renderPlanSheet(){
   /* A522 (lot 11) : la barre porte l'échelle (déplacée hors de la feuille) puis l'impression ; A529 (arbitrage de
      l'auteur) : UN bouton « Imprimer ou PDF » — le dialogue du système propose les deux. */
   const tools=document.getElementById('pmTools');tools.innerHTML='';
-  if(page){const z=pbody.querySelector('.sv-zoom');if(z){tools.appendChild(z);const o=z.querySelector('.sv-ovf');if(o)tools.appendChild(o);}   // l'annonce de débordement sort de la piste
+  if(page){const z=pbody.querySelector('.sv-zoom');if(z)tools.appendChild(z);   // A_L2_3 : plus d'annonce à sortir de la piste, le bord de la feuille se fond
     tools.insertAdjacentHTML('beforeend',`<span class="pm-out"><button type="button" class="btn sm" data-pmprint>${uiIcon('print',16)} Imprimer ou PDF</button></span>`);
     tools.onclick=e=>{const z=e.target.closest('[data-svzoom]');if(z){svZoomStep(z.dataset.svzoom,pbody);return;}
       if(e.target.closest('[data-pmprint]'))exportPdfCurrent();};}
@@ -30455,8 +30475,8 @@ function openFoldCard(k){const f=state.fiche;if(!f)return;
       /* TRANSPARENCE (demande utilisateur) : on ne se contente pas d'étiqueter en silence — on
          dit que le compteur a bougé, et jusqu'où. Sur `#srLive` pour le lecteur d'écran, et par
          la valeur repeinte pour l'œil ; aucune notification flottante (règle 11). */
-      announce(cid?('Compteur incrémenté : '+nom+' — repère horodaté')
-                  :('Repère étiqueté : '+nom));
+      announce(cid?('Compteur incrémenté : '+nom+' — heure notée')
+                  :('Heure nommée : '+nom));
       dockSheetClose();renderTkOnly();renderOvOnly();}};
   if(sh)sh.addEventListener('input',e=>{
     const inp=e.target.closest('[data-tksheet]');if(!inp)return;
@@ -30610,15 +30630,15 @@ function renderDockSheet(){
        « ✓ Consigné à … » existe pour supprimer : le même acte compté deux fois.
        LA CHIP LE DIT AVANT LE TAP, jamais après : « Injections d'adrénaline · 2 → 3 ». Un bouton
        qui incrémente sans l'annoncer serait un effet de bord, et sous stress on ne relit pas. */
-    h=`<div class="ds-card"><div class="ds-head">⏱ Repère posé · <b class="ds-t">${esc(fmtMs(Math.max(0,ev.t-(Runtime.startedAt||ev.t))))}</b>`
+    h=`<div class="ds-card"><div class="ds-head">⏱ Heure notée · <b class="ds-t">${esc(fmtMs(Math.max(0,ev.t-(Runtime.startedAt||ev.t))))}</b>`
       +`<span class="ds-ok">✓ au journal</span><button type="button" class="ds-x" data-dsx aria-label="Fermer">✕</button></div>${dockSheetWarn()}`
-      +`<div class="ds-body"><input class="ds-in" data-tksheet="${esc(ev.id)}" placeholder="Nommer (facultatif) — déjà enregistré" value="${esc(ev.label||'')}" aria-label="Nommer le repère">`
+      +`<div class="ds-body"><input class="ds-in" data-tksheet="${esc(ev.id)}" placeholder="Nommer (facultatif) — déjà enregistré" value="${esc(ev.label||'')}" aria-label="Nommer cette heure">`
       +(sug.length?`<div class="ds-chips">${sug.map(t=>{
           const cid=t.ref&&t.ref.type==='counter'?t.ref.id:null;
           if(!cid)return `<button type="button" class="ds-chip" data-tkpick="${esc(JSON.stringify(t.ref))}">${esc(tagShort(t.label))}</button>`;
           const cur=+(Runtime.counters||{})[cid]||0;
           return `<button type="button" class="ds-chip ds-cnt" data-tkpick="${esc(JSON.stringify(t.ref))}" data-tkcnt="${esc(cid)}"`
-            +` aria-label="${esc(tagShort(t.label))} — incrémenter à ${cur+1} et nommer ce repère">`
+            +` aria-label="${esc(tagShort(t.label))} — incrémenter à ${cur+1} et nommer cette heure">`
             +`${esc(tagShort(t.label))}<span class="ds-cn" aria-hidden="true">${cur} → ${cur+1}</span></button>`;}).join('')}</div>`:'')
       /* v5.30 : la feuille relit aussi le JOURNAL (chronologique, lecture seule — la correction
          d'une heure reste dans le volet). */
@@ -32097,7 +32117,7 @@ function startSessionGesture(){
    (renverse le « pas de pinch » et le « pas d'échelle continue » de J175) : `pan-x pan-y`, jamais
    `touch-action:none` ; calque transformé PENDANT le geste, échelle fixée et re-tramée au LÂCHER
    (cf. pinchBind). Les boutons gardent leurs pas de 10 %. ⚠ Pas d'ajustement d'office à l'ouverture (k ≈ 0,28 à 390 px =
-   cibles < 13 px, arbitrage MESURÉ contre le brief) ; « ⤢ ajusté » = UN TAP, échelle jamais
+   cibles < 13 px, arbitrage MESURÉ contre le brief) ; « Largeur » (A_L2_2) = UN TAP, échelle jamais
    mémorisée (même statut que `state.allTab`). Détail : doctrine-js.md J175. */
 let svZoom=1;
 const SV_ZMIN=0.2,SV_ZMAX=3;
@@ -32126,19 +32146,27 @@ function svApplyZoom(racine){
   else{E.ca.classList.add('z');E.sh.style.transform='scale('+k+')';
   E.ca.style.width=Math.round(E.sh.offsetWidth*k)+'px';
   E.ca.style.height=Math.round(E.sh.offsetHeight*k)+'px';}
-  /* L'annonce suit la MESURE, jamais un état déduit : après chaque écriture d'échelle on relit
-     le défileur (cette fonction est déjà « une mesure après rendu, groupée » — svPaintArrows —
-     donc la relecture ne coûte pas une passe de plus). Marge de 4 px : un arrondi de sous-pixel
-     ne doit pas faire clignoter le mot. */
-  const ov=bar.querySelector('.sv-ovf');
-  if(ov)ov.hidden=!(E.sc.scrollWidth>E.sc.clientWidth+4);}
+  svFondu(E.sc);}
+/* A_L2_3 — LE BORD DIT QUE LA FEUILLE CONTINUE (remplace l'annonce « la feuille dépasse à droite », A581-A582). Un
+   fondu sur le bord du défileur où il reste de la feuille à voir : à droite tant qu'on n'est pas au bout, à gauche dès
+   qu'on a défilé. Il suit la MESURE, jamais un état déduit : relu après chaque écriture d'échelle (svApplyZoom, déjà
+   « une mesure après rendu, groupée ») et à chaque défilement horizontal, groupé par image. Marge de 4 px : un
+   arrondi de sous-pixel ne doit pas faire clignoter le bord. C'est un masque (`mask-image`), pas un calque posé
+   dessus : rien n'est inerte au pointeur (A68), la feuille reste touchable jusqu'au bord. */
+function svFondu(sc){
+  if(!sc)return;
+  if(!sc._svFd){sc._svFd=1;let raf=0;
+    sc.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;svFondu(sc);});},{passive:true});}
+  const reste=sc.scrollWidth-sc.clientWidth;
+  sc.classList.toggle('fd-r',reste>4&&sc.scrollLeft<reste-4);
+  sc.classList.toggle('fd-l',reste>4&&sc.scrollLeft>4);}
 function svZoomStep(a,racine){
   const E=svSheetEls(racine||svRoot());
   if(a==='fit'&&E){const w=E.sc.clientWidth,sw=E.sh.offsetWidth||1;
     svZoom=Math.max(SV_ZMIN,Math.min(SV_ZMAX,Math.round((w/sw)*100)/100));}
   else if(a==='in')svZoom=Math.min(SV_ZMAX,Math.round((svZoom+0.1)*100)/100);
   else if(a==='out')svZoom=Math.max(SV_ZMIN,Math.round((svZoom-0.1)*100)/100);
-  else svZoom=1;
+  else svZoom=1;   // tout autre geste : la taille d'auteur (« 1:1 », retiré en A_L2_1, ne l'émet plus)
   svApplyZoom(racine||svRoot());}
 /* A554 — PINCER POUR ZOOMER, COMME UNE FEUILLE (v5.80.0, demande de l'auteur : « comme un
    navigateur PDF, pinch to zoom très rapide sans lag, se déplacer, dézoomer rapidement » — « l'idée
@@ -32153,7 +32181,7 @@ function svZoomStep(a,racine){
    Le point pincé RESTE SOUS LES DOIGTS : on note sa place relative dans un élément-repère (la
    feuille, ou la page PDF sous les doigts), et après l'échelle on décale les défileurs d'autant.
    Les mesures client sont des px VISUELS : division par zoomF() (règle 10).
-   CE QUI NE CHANGE PAS : ouverture à la taille d'auteur (A133, A150 — un tap « ⤢ Ajusté » ou un
+   CE QUI NE CHANGE PAS : ouverture à la taille d'auteur (A133, A150 — un tap « Largeur » ou un
    pincer pour voir la feuille entière) ; l'échelle n'est jamais mémorisée ; les boutons restent
    (clavier, lecteur d'écran). Sur ordinateur : Ctrl + molette et le pincer du pavé tactile.
    `o` : { k(), min, max, layer() → élément transformé pendant le geste, ref(x,y) → repère,
@@ -32262,21 +32290,18 @@ function svPinchBind(sc,racine){const lieu=racine===main?'main':'plan';
    Elle n'est PAS émise dans la fenêtre elle-même : un bouton qui rouvre la surface où l'on se
    trouve déjà est le bouton mort de la doctrine. */
 function svZoomBarHtml(plein){
+  /* A_L2_1 — UNE SEULE RANGÉE (v6.4, planches 4 et 17, validée par l'auteur ; niveau 1 seulement). Six commandes sur
+     deux à trois rangées (98 px sous la capsule, 187 à 320 px et 130 %) deviennent cinq sur une : « 1:1 » part (il
+     redisait « 100 % »), « ⤢ Ajusté » devient « Largeur » (A_L2_2), l'annonce du débordement devient un fondu au bord
+     (A_L2_3). Les MOTS partent par paliers de largeur de mise en page (classes `html.zw*`, jamais une media query,
+     règle 10) : « Plein écran » d'abord, « Largeur » ensuite ; un bouton sans son mot garde son nom (`aria-label`)
+     et sa bulle (`title`). Le retour à la ligne (`flex-wrap`) reste en filet : 320 px à 130 %, seul cas mesuré. */
   return `<div class="sv-zoom" role="group" aria-label="Échelle de la feuille">`
-    +(plein?`<button type="button" class="sv-zb sv-zfull" data-svfull="1" title="Ouvrir la feuille en plein écran">${uiIcon('expand',15)} Plein écran</button>`:'')
-    +`<button type="button" class="sv-zb" data-svzoom="fit" title="Ajuster la feuille à la largeur">⤢ Ajusté</button>`
-    +`<button type="button" class="sv-zb" data-svzoom="out" aria-label="Réduire">−</button>`
+    +(plein?`<button type="button" class="sv-zb sv-zfull" data-svfull="1" aria-label="Plein écran" title="Ouvrir la feuille en plein écran">${uiIcon('expand',15)}<span class="sv-zw">Plein écran</span></button>`:'')
+    +`<button type="button" class="sv-zb sv-zfit" data-svzoom="fit" aria-label="Largeur" title="Ajuster la feuille à la largeur">${uiIcon('fitw',15)}<span class="sv-zw">Largeur</span></button>`
+    +`<button type="button" class="sv-zb" data-svzoom="out" aria-label="Réduire" title="Réduire">−</button>`
     +`<span class="sv-zv" aria-live="off">100%</span>`
-    +`<button type="button" class="sv-zb" data-svzoom="in" aria-label="Agrandir">＋</button>`
-    +`<button type="button" class="sv-zb" data-svzoom="reset" title="Taille d’auteur">1:1</button>`
-    /* L'ANNONCE DU DÉBORDEMENT (audit design v5.19, mesuré : 904 px visibles pour 1131 de
-       feuille à 1280 — la colonne « NE PAS OUBLIER » coupée en plein mot, et les barres de
-       défilement en incrustation ne laissent AUCUN indice tant qu'on ne défile pas). L'ajustement
-       d'office reste REFUSÉ (cf. le commentaire de svZoom : k=0,28 à 390 px tuerait toute cible) ;
-       ce qui manquait, c'est que la coupe se DISE. Le mot vit dans la barre d'échelle — là où
-       vivent aussi les gestes qui y répondent, « ⤢ Ajusté » en tête — et svApplyZoom le montre
-       ou le tait sur la MESURE réelle du défileur, à chaque échelle et à chaque largeur. */
-    +`<span class="sv-ovf" hidden>la feuille dépasse à droite — défiler, ou « ⤢ Ajusté »</span>`
+    +`<button type="button" class="sv-zb" data-svzoom="in" aria-label="Agrandir" title="Agrandir">＋</button>`
     +`</div>`;}
 
 /* ── LOT 1 · LE CARTOUCHE ─────────────────────────────────────────────────────────────────────
@@ -32984,7 +33009,7 @@ function monBandData(timers,events,now,labels){
   const past=[];
   fen.forEach((e,i)=>{const x=pos(e.t);const nom=i>=fen.length-MON_REP_NOM;const p=past[past.length-1];
     if(!nom&&p&&!p.lab&&x-p.x<0.045){p.n++;return;}
-    past.push({x,n:1,lab:nom?(e.lab||'Repère'):'',t:e.t});});
+    past.push({x,n:1,lab:nom?(e.lab||'Heure notée'):'',t:e.t});});
   return {past,dated,sans};}
 /* COMBIEN DE RANGÉES LA HAUTEUR PERMET (v5.17.1) — on MESURE la place restante, pas un palier.
    ⚠ Additionner les ENFANTS de `.mon-main`, jamais son `scrollHeight` (conteneur `flex:1` étiré =
@@ -33105,7 +33130,7 @@ function monRender(){
       BORD GAUCHE, demi-point et âge en toutes lettres — la convention hors-échelle. Sans cela on
       perdrait ce que le pied garantissait : le dernier repère, quel que soit son âge. */
    const dep=(!d.past.length&&evs.length)
-     ?{lab:labs[evs.length-1]||'Repère',age:monAge(now-evs[evs.length-1].t)}:null;
+     ?{lab:labs[evs.length-1]||'Heure notée',age:monAge(now-evs[evs.length-1].t)}:null;
    const nRep=d.past.length+(dep?1:0);
    const n=nRep+d.dated.length+d.sans.length;
    /* ⚠ LE CHIFFRE REPREND TOUTE SA TAILLE QUAND LA BANDE N'EST PAS LÀ : le plafond est POSÉ par
@@ -33137,7 +33162,7 @@ function monRender(){
    const passeH=dep
      ? '<span class="mb-old"><span class="mb-oh" aria-hidden="true"></span>'
        +'<span class="mb-ol">‹ '+esc(sstr(dep.lab,18))+'</span><span class="mb-oa">'+esc(dep.age)+'</span></span>'
-     : (avant>0?'<span class="mb-back">+ '+avant+' repère'+(avant>1?'s':'')+' avant</span>':'')
+     : (avant>0?'<span class="mb-back">+ '+avant+' heure'+(avant>1?'s':'')+' notée'+(avant>1?'s':'')+' avant</span>':'')
        +nommes.map((p,k)=>{const y=yBas(k);
          return '<span class="mb-lead" style="left:'+pct(p.x)+';top:'+(y+MON_REP_H-3)+'px;height:'
              +Math.max(0,hPast-5-(y+MON_REP_H-3))+'px"></span>'
@@ -34326,7 +34351,7 @@ function edStructListHtml(f,fp){const bs=f.blocks||[];if(!bs.length)return '';
    ⚠ DÉFILEMENT HORIZONTAL DE LA RANGÉE : par `scrollLeft` seulement — `scrollIntoView` remonterait tous les ancêtres
    défilables et ferait bouger la PAGE (leçon de `scrollWithin`). */
 const ED_SECS=[
-  ['entry','Condition d’entrée',()=>main.querySelector('.ed-entry')],
+  ['entry','Quand l’utiliser',()=>main.querySelector('.ed-entry')],   // A_L2_6 : le mot de la lecture
   ['forget','Ne pas oublier',()=>main.querySelector('.ed-forget')],
   ['struct','Structure',()=>main.querySelector('.ed-slist')||main.querySelector('.ed-pec')],
   ['verify','À vérifier',()=>{const b=main.querySelector('[data-add="verify"]');return b&&b.closest('fieldset');}],
@@ -34522,9 +34547,9 @@ function renderEditor(){_renderN++;
     Les deux gardent leur clé, donc leur rôle (`entry` et `ddx`) : rien ne bouge dans le modèle.
     La règle « présent dans la porte ⇔ masqué quand vide » vaut toujours pour les différentiels ;
     les critères, eux, restent une INVITATION visible même vide (exception nommée, v4.76.0). */}
-    <fieldset class="field ed-card ed-entry"><label>Condition d’entrée <span class="hint">quand déclencher cette procédure</span></label>
+    <fieldset class="field ed-card ed-entry"><label>Quand l’utiliser <span class="hint">quand déclencher cette procédure</span></label>
     ${listEditor('Critères','ce qui confirme le tableau','confirmation',listOf(f,'confirmation'),false,{shell:'bare'})}
-    ${listOf(f,'differentials').length?listEditor('Diagnostics à éliminer','si le tableau ne colle pas','differentials',listOf(f,'differentials'),false,{shell:'bare',more:'Carte « Diagnostics différentiels », sous le bloc.'}):''}
+    ${listOf(f,'differentials').length?listEditor('Diagnostics différentiels','si le tableau ne colle pas','differentials',listOf(f,'differentials'),false,{shell:'bare',more:'Carte « Diagnostics différentiels », sous le bloc.'}):''}
     </fieldset>
     ${''/* ⚠ SIGNALÉ À L'USAGE (v5.0.0) : une étoile ★ posée sur une étape de bloc n'apparaissait
     PAS dans le chapeau de l'ÉDITEUR, alors qu'elle y apparaît en LECTURE (`forgetAll` agrège les
@@ -35815,6 +35840,12 @@ function closePdfViewer(){
   pdfModal.classList.remove('on');}
 bindModalDismiss(pdfModal,closePdfViewer);
 pdfModal.querySelectorAll('[data-pz]').forEach(b=>b.onclick=()=>pdfZoom(b.dataset.pz));
+/* A_L2_2 : « Largeur » de la visionneuse prend le signe de la Page (un geste, un mot, un signe — partout). Posé
+   d'ici, depuis la table `uiIcon`, plutôt que recopié dans la coque statique : un tracé, une source. Et le même palier
+   que la Page : sous 360 px de mise en page, le mot part, le nom et la bulle restent (`.fz-w`). */
+{const b=pdfModal.querySelector('[data-pz="fit"]');
+  if(b&&!b.querySelector('svg')){b.innerHTML=uiIcon('fitw',15)+'<span class="fz-w">Largeur</span>';
+    b.setAttribute('aria-label','Largeur');b.title='Ajuster le document à la largeur';}}
 // A554 : pincer / Ctrl + molette dans le document (bornes communes avec les boutons : 25-400 %).
 pinchBind(document.getElementById('pdfScroll'),{k:()=>_pv?_pv.z:1,min:0.25,max:4,
   layer:()=>_pv&&document.querySelector('#pdfScroll>.pdf-pages'),
@@ -36786,7 +36817,7 @@ VALEURS AUTORISÉES
   caractères au plus, affiché à la place du "label" là où la place manque (tuile, quai).
   Ne le pose que si le "label" dépasse une quinzaine de caractères ; sinon omets-le.
 - LES "label" DE "timers" ET "counters" SONT À LA FOIS TITRE ET LIGNE DE JOURNAL :
-  ils nomment le contrôle à l'écran, les repères du JOURNAL DES ACTIONS et les
+  ils nomment le contrôle à l'écran, les heures notées du JOURNAL DES ACTIONS et les
   compteurs du COMPTE-RENDU, relus APRÈS le soin, hors contexte, par quelqu'un qui
   n'était peut-être pas là. Donc LES PLUS COURTS POSSIBLES (1 à 3 mots) et
   compréhensibles SEULS — jamais « Compteur 1 », jamais une phrase.
@@ -40924,7 +40955,7 @@ const GLOSSAIRE=[
   ['Complication','Un bloc qu’on ouvre à tout moment, hors de la suite normale (touche à l’éclair).'],
   ['Revue','Une liste à relire à tout moment, cochée une fois par session.'],
   ['Jalon','Un seuil de compteur qui fait paraître une consigne (« Chocs ≥ 3 : … »).'],
-  ['Horodater','Noter l’heure d’un geste, puis le nommer : il part au journal.'],
+  ['Horodater','Noter l’heure d’un geste (« Heure notée »), puis la nommer : elle part au journal.'],
   ['Critique · Vigilance','Ce qui tue si on l’oublie · là où l’on risque de se tromper (dose, seuil).'],
   ['Moment d’une étape','Quand une étape se présente dans un bloc parcouru plusieurs fois : à partir d’un compte (« ≥ 3 »), à l’échéance d’un minuteur, une seule fois ou au besoin. Avant, sa case demande confirmation.'],
   ['Vérifier','Relire le bloc étape par étape, à deux : l’un lit, l’autre confirme.'],

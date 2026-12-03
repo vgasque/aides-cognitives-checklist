@@ -405,15 +405,15 @@ const P=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   setList(d,'notForget',[]);setList(d,'confirmation',[]);
   renderEditor();await __acCalme(500);
   /* v5.0.0, lot M3 : « Confirmation diagnostique » et « Diagnostics différentiels » sont réunis
-     sous « Condition d'entrée » (critères + diagnostics à éliminer). Les LIBELLÉS changent, la
+     sous « Quand l'utiliser » (critères + diagnostics différentiels, A_L2_6-7). Les LIBELLÉS changent, la
      RÈGLE ne change pas : les critères restent une invitation visible même vide, les diagnostics
      à éliminer restent masqués quand la liste est vide et recréés par la porte. */
-  const vides={verify:a(/À vérifier/),diff:a(/Diagnostics à éliminer/),ref:a(/Références/),
+  const vides={verify:a(/À vérifier/),diff:a(/Diagnostics différentiels/),ref:a(/Références/),
     poso:a(/Repères posologiques/),img:a(/Schémas/),att:a(/Documents \(PDF\)/),
-    nf:a(/Ne pas oublier/),conf:a(/Condition d’entrée/)};
+    nf:a(/Ne pas oublier/),conf:a(/Quand l’utiliser/)};
   // (4) chaque entrée de liste recrée sa section
   const recree={};
-  for(const [k,rx] of [['verify',/À vérifier/],['diff',/Diagnostics à éliminer/],['ref',/Références/],['poso',/Repères posologiques/]]){
+  for(const [k,rx] of [['verify',/À vérifier/],['diff',/Diagnostics différentiels/],['ref',/Références/],['poso',/Repères posologiques/]]){
     porte().click();await __acCalme(250);
     document.querySelector('[data-edadd="'+k+'"]').click();await __acCalme(450);
     recree[k]=a(rx);}
