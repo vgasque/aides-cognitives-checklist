@@ -7769,7 +7769,9 @@ for (const W of [390, 1280]) {
     /* A606 : les bibliothèques ont quitté la colonne pour le CATALOGUE — c'est sa racine qui dit « avec qui ». */
     const racine=async()=>{state.cnav={};setHomeTab('biblio');await __acCalme(250);
       const t=[...document.querySelectorAll('.ctg-row')].map(b=>b.textContent.trim().replace(/\s+/g,' '));setHomeTab('aides');await __acCalme(200);return t;};
-    if(W>=780){out.seule=(await racine()).filter(t=>/^Perso|^Partager/.test(t));}
+    if(W>=780){state.cnav={};setHomeTab('biblio');await __acCalme(250);   // A1009 : plus de rangée « Perso », son nom en tête de la colonne des catégories
+      out.seule=[...document.querySelectorAll('.ctg-v2 .ctg-v2t,.ctg-v2 .ctg-v2s')].map(b=>b.textContent.trim().replace(/\s+/g,' '));out.seuleLib=document.querySelectorAll('.ctg-row[data-ctglib]').length;
+      setHomeTab('aides');await __acCalme(200);}
     myLibraries.length=0;myLibraries.push({id:'lib-x',name:'Bloc',role:'viewer'});
     const urg=categories.find(c=>!c.library&&c.name==='Urgences');
     categories.push({id:'c-urg-x',name:'Urgences',color:'#2f6b3a',library:'lib-x'});
@@ -7816,8 +7818,8 @@ for (const W of [390, 1280]) {
   t(`${P} · A488 : « Ajouter à « Garde SMUR » », la catégorie dans chaque rangée`, r.ajTitre==='Ajouter à « Garde SMUR »'&&/^Aide · Urgences · (Perso|Bloc)$/.test(r.ajSub), r.ajTitre+' | '+r.ajSub);
   t(`${P} · le menu ⋯ d'une collection s'ouvre sous son bouton (feuille au téléphone)`, r.menuSous===true, String(r.menuSous));
   if (W>=780) {
-    t(`${P} · A489 (catalogue, A606) : Perso seule = une rangée « vous seul »`,
-      r.seule.length===1&&/Perso\s*vous seul/.test(r.seule[0]), JSON.stringify(r.seule));
+    t(`${P} · A489 (catalogue, A1009) : Perso seule = son nom en tête de la colonne des catégories, « vous seul », aucune rangée de bibliothèque`,
+      r.seule.length===2&&r.seule[0]==='Perso'&&/^vous seul/.test(r.seule[1])&&r.seuleLib===0, JSON.stringify([r.seule,r.seuleLib]));
     t(`${P} · A489 (catalogue, A606) : chaque bibliothèque dit avec qui (vous seul · lecture), « Tout » en tête`, r.colonne.some(x=>/^Perso\s*vous seul/.test(x))&&r.colonne.some(x=>/^Bloc\s*lecture/.test(x))&&r.colonne.some(x=>/^Tout\d/.test(x)), JSON.stringify(r.colonne));
   }
   await page.close();
@@ -11838,7 +11840,7 @@ await sec('A613 · le suivi : notes et tâches, pour moi ou pour l’équipe, «
     q('[data-suwho="me"]').click();await __acCalme(200);o.moi=qa('#suiviView .su-row').length;
     suiviModal.querySelector('.ai-x').click();await __acCalme(200);
     // Le catalogue « Tout » : la pastille, le filtre « Avec des tâches ».
-    state.view='library';state.homeTab='biblio';state.cnav={tout:true};state.ctf={type:'todo',lib:null,cat:'',sort:'todo'};render();await __acCalme(300);
+    state.view='library';state.homeTab='biblio';state.cnav={tout:true};state.ctf={type:'all',todo:true,lib:null,cat:'',sort:'todo'};render();await __acCalme(300);
     o.cat=qa('.su-cnt').map(x=>x.textContent).join('|');o.catN=qa('#main [data-open]').length;
     // Conversion d'une collection « À revoir ».
     collNew('À revoir',[fiches[0].id,fiches[1].id]);const c=colls.find(x=>x.name==='À revoir');const n0=suivi.length;
@@ -14323,7 +14325,7 @@ await sec('A638 · au bureau, les choix de l’atelier d’import sont des déro
     const page=await br.newPage({viewport:{width:1280,height:H}});
     page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
     await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
-    await page.evaluate(()=>{protocols.push(migrateProtocol({id:'p638',title:'Existant',body:'',status:'draft'}));const T=s=>new TextEncoder().encode(s);readImportFile(new File([T('# Page\n\nTexte.')],'Page.md'));});
+    await page.evaluate(()=>{protocols.push(migrateProtocol({id:'p638',title:'Existant',body:'',status:'draft'}));const T=s=>new TextEncoder().encode(s);readImportFiles([new File([T('# Page\n\nTexte.')],'Page.md'),new File([T('# Autre\n\nTexte.')],'Autre.md')]);});   // A1007 : deux fichiers, un atelier — le bandeau ne paraît qu'à partir de deux rangées
     await page.waitForSelector('#impList .imp-row');await calme(page,300);
     const r=await page.evaluate(async()=>{const o={};const mes=async sel=>{const b=document.querySelector(sel);if(!b)return null;b.click();await __acCalme(300);
       {const v=document.querySelector('.popmenu [data-intomode="into"]');if(v){v.click();await __acCalme(200);}}   // A753 : la liste de « Dans » paraît avec « Verser »
@@ -14416,8 +14418,8 @@ await sec('A753 · l’atelier d’import : liste groupée au téléphone, colon
       if(_pickClose)_pickClose(false);await __acCalme(150);
       o.largeur=Math.round(card.getBoundingClientRect().width);return o;});
     const tel=w<780;
-    t(`${w}×${h} · A753 : ${tel?'feuille du bas, liste':'colonnes'} ; groupes « Aides · 2 sur 2 » / « Protocole · 1 sur 1 » ; plus de « Tout décocher » en tête`,
-      r.cols===!tel&&r.feuille===tel&&r.groupes.join('|')==='Aides · 2 sur 2|Protocole · 1 sur 1'&&!r.anciens,JSON.stringify(r));
+    t(`${w}×${h} · A753 : ${tel?'feuille du bas, liste':'colonnes'} ; groupes « Aides · 2 sur 2 » / « Protocole » (une rangée ne se compte pas, A1007) ; plus de « Tout décocher » en tête`,
+      r.cols===!tel&&r.feuille===tel&&r.groupes.join('|')==='Aides · 2 sur 2|Protocole'&&!r.anciens,JSON.stringify(r));
     t(`${w}×${h} · A753 : le lien d'un groupe ne touche que lui ; la case maîtresse passe « en partie »`,
       r.apresGrp[0]===1&&r.apresGrp[1]==='Tout cocher'&&r.apresGrp[2]===true,JSON.stringify(r.apresGrp));
     if(!tel)t(`${w}×${h} · A753 : « Bibliothèque » et « Catégorie » de l'en-tête au-dessus de leur colonne`,r.alignLib&&r.alignCat,JSON.stringify(r));
@@ -15334,12 +15336,16 @@ await sec('Catalogue · A800 la colonne plus haute que l’écran défile seule'
   const r=await page.evaluate(async()=>{const b=document.getElementById('sysBanner');if(b)b.hidden=true;fiches.length=0;protocols.length=0;
     LANCEUR_SEUIL=0;   // A911 : on entre au catalogue par la porte du LANCEUR (l'amorçage avait relevé le seuil)
     for(let k=0;k<26;k++){const c=await catNew('Catégorie '+(k+1),null);for(let i=0;i<3;i++)protocols.push(migrateProtocol({title:'P '+k+'.'+i,category:c.id}));}
-    render();await __acCalme(300);document.querySelector('[data-gotout]').click();await __acCalme(300);document.querySelector('[data-ctglib]').click();await __acCalme(400);
-    const v=document.querySelector('.ctg-v1'),hm=document.querySelector('.home-main');
+    render();await __acCalme(300);document.querySelector('[data-gotout]').click();await __acCalme(300);
+    /* A1009 : avec UNE seule bibliothèque il n'y a plus de rangée à toucher — la colonne des catégories (`.ctg-v2`) est
+       déjà là ; c'est ELLE qui doit défiler seule. `COL` relit la colonne vivante après chaque redessin. */
+    const COL=()=>document.querySelector('.ctg-volets.une .ctg-v2')||document.querySelector('.ctg-v1');
+    {const lb=document.querySelector('[data-ctglib]');if(lb){lb.click();await __acCalme(400);}}
+    const v=COL(),hm=document.querySelector('.home-main');
     const o={h:Math.round(v.getBoundingClientRect().height),sh:v.scrollHeight,vis:hm.clientHeight};
     v.scrollTop=v.scrollHeight;await __acCalme(100);const last=[...v.querySelectorAll('[data-ctgcat]')].pop();
     o.derniere=!!last&&last.getBoundingClientRect().bottom<=innerHeight;o.mainY=hm.scrollTop;
-    const y=v.scrollTop;last.click();await __acCalme(400);o.garde=Math.abs(document.querySelector('.ctg-v1').scrollTop-y)<2&&y>0;o.cat=!!(state.cnav&&state.cnav.cat);
+    const y=v.scrollTop;last.click();await __acCalme(400);o.garde=Math.abs(COL().scrollTop-y)<2&&y>0;o.cat=!!(state.cnav&&state.cnav.cat);
     return o;});
   t('A800 · la colonne des catégories tient dans la hauteur visible et défile seule',r.h<=r.vis&&r.sh>r.vis&&r.derniere&&r.mainY===0,JSON.stringify(r));
   t('A800 · choisir une catégorie en bas de la colonne ne la remonte pas',r.cat&&r.garde,JSON.stringify(r));
@@ -16485,7 +16491,10 @@ await sec('Accueil · lot v6.4 L3 recherche en contexte, une bibliothèque, réc
     const u=await page.evaluate(async()=>{LANCEUR_SEUIL=1e9;fiches=fiches.filter(f=>f.library!=='smur');myLibraries=[];state.homeTab='biblio';state.cnav={};render();await __acCalme(300);
       const V=s=>[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length);
       return {ttl:V('#main .pg-ttl,#main .ctg-main .hv-title').map(e=>e.textContent.trim()),tout:V('[data-ctgtout]').length,f:V('[data-ctgf]').map(b=>b.dataset.ctgf).join(),rows:V('#main [data-open]').length,cnav:JSON.stringify(state.cnav)};});
-    t(`${P} · A935 : une seule bibliothèque — sa liste, titrée de son nom, sans « Tout » ni filtre Bibliothèque`,u.ttl[0]==='Perso'&&u.tout===0&&u.f==='type,cat,sort'&&u.rows>=2,JSON.stringify(u));
+    /* AMENDÉ en A1009-A1010 : en volets (≥ 780), le nom est écrit UNE fois en tête de la colonne des catégories — le titre
+       de la liste n'est plus que pour un lecteur d'écran —, « Tout » est la première rangée de cette colonne, et le
+       filtre « Catégorie » se tait (la colonne le fait). Au téléphone, rien ne change. */
+    t(`${P} · A935 : une seule bibliothèque — sa liste, titrée de son nom, sans filtre Bibliothèque`,W<780?(u.ttl[0]==='Perso'&&u.tout===0&&u.f==='type,cat,sort'&&u.rows>=2):(u.ttl[0]==='Perso — tous les éléments'&&u.tout===1&&u.f==='type,sort'&&u.rows>=2),JSON.stringify(u));
     /* La liste d'une seule bibliothèque EST « Tout » (`cnav={tout:true}`) : au téléphone, on y reste, sous son vrai nom
        et avec son filtre Bibliothèque ; en volets, la rangée « Tout » reparaît. */
     const u2=await page.evaluate(async()=>{myLibraries=[{id:'l3b',name:'Équipe',role:'editor'}];render();await __acCalme(300);const V=s=>[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length);
@@ -16691,6 +16700,134 @@ await sec('Session · A920-A922 sur-titre sans « Session », Horodater sans ala
   t('A922 · l’entrée, la session, la Page et la carte de fin comptent en ÉTAPES, et le même total',
     !!nE&&nE===nS&&nS===nP&&nP===nF&&!/\bblocs?\b/.test(entree+u.session+u.page+u.fin),JSON.stringify({entree,...u}));
   await page.close();
+});
+
+
+/* A1007-A1008 — PLUSIEURS FICHIERS D'UN GESTE = UN SEUL ATELIER (planche 15 ; renverse A225). Par le VRAI point d'entrée
+   des deux portes (`readImportFiles`). Trois fichiers (deux exports dont les catégories portent le MÊME id sous deux
+   noms, une page Markdown) : un atelier, une rangée par élément avec son fichier, un seul « Importer 3 éléments », et
+   chaque catégorie retrouvée par SON fichier. Un fichier seul : ni case maîtresse, ni compte, ni bandeau. Deux exports
+   du même espace : les deux versions se nomment, la plus récente seule part cochée ; un fichier illisible est nommé
+   dans l'atelier et n'arrête pas les autres ; « Remplacer la bibliothèque » n'est pas proposé à plusieurs fichiers. */
+await sec('A1007-A1008 · plusieurs fichiers d’un geste : un seul atelier, une rangée par élément', async () => {
+  const page=await br.newPage({viewport:{width:1280,height:860}});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  // 1. Trois fichiers.
+  await page.evaluate(()=>{const blk=id=>({id,title:'Aide '+id,status:'validated',start:'b',blocks:[{id:'b',kind:'do',title:'G',items:['x']}]});
+    const A={version:3,categories:[{id:'k1',name:'Cardio A1007',color:'#888888'}],fiches:[Object.assign(blk('m7a'),{category:'k1'})]};
+    const B={version:3,categories:[{id:'k1',name:'Neuro A1007',color:'#888888'}],fiches:[Object.assign(blk('m7b'),{category:'k1'})]};
+    window.__n0=[fiches.length,protocols.length];
+    window.__fin=readImportFiles([new File([JSON.stringify(A)],'a.json'),new File([JSON.stringify(B)],'b.json'),new File(['# Page C\n\nTexte de la page.'],'c.md')]);});
+  await page.waitForFunction(()=>document.querySelectorAll('#impList .imp-row').length===3);await calme(page,300);
+  const a=await page.evaluate(()=>{const V=s=>[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length);return {on:impModal.classList.contains('on'),titre:document.getElementById('impTitle').textContent,
+    intro:document.getElementById('impIntro').textContent,src:V('#impList .imp-src').map(e=>e.textContent.replace(/^fichier /,'')),
+    cats:V('#impList [data-impcat]').map(e=>e.innerText.trim()),go:document.getElementById('impGo').textContent,n:document.getElementById('impN').textContent,
+    maitre:V('#impAll').length,grp:[...document.querySelectorAll('#impList [data-impgn]')].map(e=>e.textContent),liens:document.querySelectorAll('#impList [data-impgrp]').length};});
+  t('A1007 · trois fichiers : UN atelier, titré « Importer · 3 fichiers », trois rangées',a.on&&a.titre==='Importer · 3 fichiers'&&/^3 fichiers, 3 éléments\./.test(a.intro),JSON.stringify(a));
+  t('A1007 · chaque rangée nomme son fichier d’origine',a.src.join('|')==='a.json|b.json|c.md',JSON.stringify(a.src));
+  t('A1007 · un seul « Importer 3 éléments » ; case maîtresse et compte présents (trois rangées)',a.go==='Importer 3 éléments'&&a.maitre===1&&a.n==='3 / 3 cochés',JSON.stringify([a.go,a.maitre,a.n]));
+  t('A1007 · le groupe de deux compte et porte son lien ; le groupe d’une rangée dit « Protocole », sans compte ni lien',a.grp.join('|')==='Aides · 2 sur 2|Protocole'&&a.liens===1,JSON.stringify([a.grp,a.liens]));
+  t('A1007 · deux fichiers, le même id de catégorie, deux noms : chaque rangée nomme la catégorie de SON fichier',/Cardio A1007/.test(a.cats[0])&&/Neuro A1007/.test(a.cats[1]),JSON.stringify(a.cats));
+  await page.click('#impGo');await page.evaluate(()=>window.__fin);await calme(page,300);
+  const b=await page.evaluate(()=>{const f=id=>fiches.find(x=>/m7/.test(x.title)&&x.title==='Aide '+id);
+    return {df:fiches.length-window.__n0[0],dp:protocols.length-window.__n0[1],on:impModal.classList.contains('on'),confirm:document.getElementById('confirmModal').classList.contains('on'),
+      ca:catName(f('m7a')),cb:catName(f('m7b')),page:!!protocols.find(p=>p.title==='Page C'&&p.status==='draft')};});
+  t('A1007 · UNE écriture : deux aides et un protocole entrent, aucun second atelier, aucune question',b.df===2&&b.dp===1&&!b.on&&!b.confirm&&b.page,JSON.stringify(b));
+  t('A1007 · à l’écriture, chaque aide reçoit la catégorie de SON fichier (créée par son nom)',b.ca==='Cardio A1007'&&b.cb==='Neuro A1007',JSON.stringify([b.ca,b.cb]));
+  // 2. Un fichier seul : ni case maîtresse, ni compte, ni bandeau « Ranger … dans ».
+  await page.evaluate(()=>{window.__fin=readImportFiles([new File([JSON.stringify({version:3,categories:[],fiches:[{id:'m7s',title:'Seule',status:'validated',start:'b',blocks:[{id:'b',kind:'do',title:'G',items:['x']}]}]})],'seul.json')]);});
+  await page.waitForFunction(()=>document.querySelectorAll('#impList .imp-row').length===1);await calme(page,300);
+  const c=await page.evaluate(()=>{const V=s=>[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length);
+    return {titre:document.getElementById('impTitle').textContent,une:impModal.classList.contains('imp-une'),bandeau:V('#impDest').length,maitre:V('#impAll').length,n:V('#impN').length,
+      grp:[...document.querySelectorAll('#impList [data-impgn]')].map(e=>e.textContent).join('|'),liens:document.querySelectorAll('#impList [data-impgrp]').length,src:document.querySelectorAll('#impList .imp-src').length,
+      go:document.getElementById('impGo').textContent,dest:V('#impList [data-impcat]').length};});
+  t('A1007 · un fichier, une rangée : ni « Tout cocher », ni compte, ni bandeau ; la rangée garde sa destination',
+    c.titre==='Importer'&&c.une&&c.bandeau===0&&c.maitre===0&&c.n===0&&c.grp==='Aide'&&c.liens===0&&c.src===0&&c.go==='Importer cet élément'&&c.dest===1,JSON.stringify(c));
+  await page.click('#impCancel');await page.evaluate(()=>window.__fin);await calme(page,200);
+  // 3. Deux exports du MÊME espace (le même élément, deux dates), et un fichier illisible.
+  await page.evaluate(()=>{const o=spaceTag(currentSpace()),f0=JSON.parse(JSON.stringify(fiches[0]));window.__id0=f0.id;window.__n1=fiches.length;
+    const neuve={id:'m7n',title:'Toute neuve',status:'validated',start:'b',blocks:[{id:'b',kind:'do',title:'G',items:['x']}]};
+    const A={version:3,origin:o,categories:[],fiches:[Object.assign({},f0,{updatedAt:1000,title:'Version de lundi'}),neuve]};
+    const B={version:3,origin:o,categories:[],fiches:[Object.assign({},f0,{updatedAt:(f0.updatedAt||Date.now())+5000,title:'Version de mardi'})]};
+    window.__fin=readImportFiles([new File([JSON.stringify(A)],'lundi.json'),new File([JSON.stringify(B)],'mardi.json'),new File(['ceci n’est pas du JSON'],'casse.json')]);});
+  await page.waitForFunction(()=>document.querySelectorAll('#impList .imp-row').length===3);await calme(page,300);
+  const d=await page.evaluate(()=>({titre:document.getElementById('impTitle').textContent,intro:document.getElementById('impIntro').textContent,
+    rows:_impRows.map(r=>[r.o.title,r.src,!!r.dup,r.twin||'',r.twinRel||'',_impSel.has(r.key)]),twins:[...document.querySelectorAll('#impList .imp-twin')].map(e=>e.textContent),go:document.getElementById('impGo').textContent}));
+  t('A1007 · un fichier illisible n’arrête pas les autres : il est nommé dans l’atelier',d.titre==='Importer · 3 fichiers'&&/Non lu : « casse\.json » \(illisible\)/.test(d.intro),JSON.stringify([d.titre,d.intro]));
+  t('A1007 · plusieurs fichiers : l’atelier dit qu’on ajoute toujours, et comment remplacer',/pour remplacer une bibliothèque, importez son export seul/.test(d.intro),d.intro);
+  {const lun=d.rows.find(r=>r[0]==='Version de lundi'),mar=d.rows.find(r=>r[0]==='Version de mardi'),neu=d.rows.find(r=>r[0]==='Toute neuve');
+   t('A1008 · le même élément dans deux fichiers : chaque rangée nomme l’autre fichier et dit son âge',
+     !!lun&&!!mar&&lun[3]==='mardi.json'&&lun[4]==='vieux'&&mar[3]==='lundi.json'&&mar[4]==='neuf'&&d.twins.length===2&&/aussi dans « mardi\.json » · plus ancien ici/.test(d.twins[0]),JSON.stringify(d));
+   t('A1008 · seule la plus récente part cochée ; l’élément d’un seul fichier n’est pas marqué',!!lun&&lun[5]===false&&mar[5]===true&&neu[5]===true&&neu[3]===''&&d.go==='Importer 2 éléments',JSON.stringify(d.rows));}
+  await page.click('#impGo');await calme(page,400);
+  const q=await page.evaluate(()=>({on:document.getElementById('confirmModal').classList.contains('on'),titre:document.getElementById('confirmModalTitle').textContent,msg:document.getElementById('confirmMsg').textContent}));
+  t('A1007 · la seule question est « Doublons » (un élément déjà présent) — « Remplacer la bibliothèque » n’est pas proposé à plusieurs fichiers',q.on&&q.titre==='Doublons détectés'&&/^1 aide\(s\)/.test(q.msg),JSON.stringify(q));
+  await page.click('#confirmYes');await page.evaluate(()=>window.__fin);await calme(page,300);
+  const e=await page.evaluate(()=>({n:fiches.length-window.__n1,t0:(fiches.find(x=>x.id===window.__id0)||{}).title,neuve:fiches.filter(x=>x.title==='Toute neuve').length,lundi:fiches.filter(x=>x.title==='Version de lundi').length}));
+  t('A1008 · « Remplacer les existants » : la version de mardi remplace la mienne, celle de lundi (décochée) n’entre pas, la neuve entre',e.n===1&&e.t0==='Version de mardi'&&e.neuve===1&&e.lundi===0,JSON.stringify(e));
+  await page.close();
+});
+
+/* A1009-A1011 — LE CATALOGUE D'UNE SEULE BIBLIOTHÈQUE (planche 11). En large : deux volets, le nom écrit UNE fois, « Tout »
+   en tête de la carte des catégories, « Gérer… » en bas, pas de filtre « Catégorie » ; partout : le type dit ce qu'il
+   montre, « À relire » et « Avec des tâches » sont des états cochables qui se cumulent avec lui. */
+await sec('A1009-A1011 · catalogue d’une seule bibliothèque : deux volets, états cochables', async () => {
+  for(const [W,H] of [[1280,800],[1000,800],[390,844]]){
+    const ctx=await br.newContext({viewport:{width:W,height:H},hasTouch:W<780});const page=await ctx.newPage();
+    page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    const P=W+'px';
+    const r=await page.evaluate(async()=>{const o={};const V=s=>[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length);
+      myLibraries=[];fiches=fiches.filter(f=>!f.library);protocols=protocols.filter(p=>!p.library);
+      protocols.push(migrateProtocol({id:'p1009',title:'Protocole validé',status:'validated',validatedAt:new Date().toISOString().slice(0,10),body:'Texte',category:'c-smur'}));
+      protocols.push(migrateProtocol({id:'p1009b',title:'Protocole brouillon',status:'draft',body:'Texte'}));
+      state.view='library';state.homeTab='biblio';state.cnav={};state.ctf=null;render();await __acCalme(300);
+      const nom=(bibGroups(homeVis(),true).filter(g=>g.key!=null)[0]||{}).L;
+      o.nom=nom;o.fois=[...document.querySelectorAll('#main *')].filter(e=>e.children.length===0&&e.getClientRects().length&&!e.closest('.sr-only')&&e.textContent.trim()===nom).length;
+      o.v1=document.querySelectorAll('.ctg-v1').length;o.v2=V('.ctg-v2').length;o.cols=(()=>{const s=document.querySelector('.ctg-volets');return s?getComputedStyle(s).gridTemplateColumns.split(' ').length:0;})();
+      o.carte=V('.ctg-v2 .ctg-book:first-of-type .ctg-row').map(b=>(b.querySelector('.ctg-l')||{}).textContent);
+      o.toutCur=(document.querySelector('.ctg-v2 [data-ctgtout]')||{getAttribute(){return null;}}).getAttribute('aria-current');
+      o.f=V('[data-ctgf]').map(b=>b.dataset.ctgf).join();o.type=(V('[data-ctgf="type"]')[0]||{}).innerText;o.typeOn=(V('[data-ctgf="type"]')[0]||{classList:{contains(){}}}).classList.contains('on');
+      o.etats=V('[data-ctge]').map(b=>b.dataset.ctge+':'+b.getAttribute('aria-pressed')).join();
+      o.titres=V('#main .ctg-main .hv-title').filter(e=>!e.classList.contains('sr-only')).length;o.h2=document.querySelectorAll('#main .ctg-main h2.hv-title').length;
+      o.n0=V('#main [data-open]').length;
+      // Le menu du type : trois types, plus aucun état.
+      V('[data-ctgf="type"]')[0].click();await __acCalme(300);o.menu=[...document.querySelectorAll('.popmenu [data-pickopt]')].map(b=>b.dataset.pickopt).join();
+      document.querySelector('.popmenu [data-pickopt="protocols"]').click();await __acCalme(300);o.nProt=V('#main [data-open]').length;
+      // …et l'état se CUMULE avec le type : les protocoles à relire.
+      V('[data-ctge="rev"]')[0].click();await __acCalme(300);o.nProtRev=V('#main [data-open]').length;o.rev=JSON.stringify([state.ctf.type,!!state.ctf.rev]);
+      o.revOn=(V('[data-ctge="rev"]')[0]||{getAttribute(){}}).getAttribute('aria-pressed');o.coche=!!document.querySelector('[data-ctge="rev"] svg');o.raz=V('[data-ctgraz]').length;
+      V('[data-ctgraz]')[0].click();await __acCalme(300);o.apresRaz=JSON.stringify([state.ctf.type,!!state.ctf.rev,V('#main [data-open]').length]);
+      // Une catégorie, puis « Tout » pour en revenir (volets).
+      const c=V('.ctg-v2 [data-ctgcat="c-smur"]')[0];
+      if(c){c.click();await __acCalme(300);o.cat={ttl:V('#main .ctg-main .hv-title').map(e=>e.textContent).join(),sub:(document.querySelector('#main .ctg-sub')||{}).textContent,cur:V('.ctg-row[aria-current="true"]').length};
+        V('.ctg-v2 [data-ctgtout]')[0].click();await __acCalme(300);o.retour=JSON.stringify(state.cnav);}
+      // « Gérer… » ouvre le gestionnaire des catégories de « Perso ».
+      const g=V('.ctg-v2 .ctg-ger')[0];
+      if(g){o.gerer=[g.textContent.trim(),g.getAttribute('aria-label')];g.click();await __acCalme(300);o.mgr=document.getElementById('catModal').classList.contains('on');
+        if(o.mgr)document.querySelector('#catModal .ai-x').click();await __acCalme(200);}
+      // Une deuxième bibliothèque : rien n'est retenu.
+      myLibraries=[{id:'l1009',name:'Équipe',role:'editor'}];state.cnav={};render();await __acCalme(300);
+      o.deux={v1:V('.ctg-v1').length,f:V('[data-ctgf]').map(b=>b.dataset.ctgf).join(),une:document.querySelectorAll('.ctg-volets.une').length};
+      return o;});
+    const large=W>=780;
+    if(large){
+      t(`${P} · A1009 : une seule bibliothèque — plus de colonne des bibliothèques, deux volets`,r.v1===0&&r.v2===1&&r.cols===2,JSON.stringify([r.v1,r.v2,r.cols]));
+      t(`${P} · A1009 : le nom de la bibliothèque est écrit UNE fois ; la liste n’a pas de titre visible (il reste dans le plan)`,r.fois===1&&r.titres===0&&r.h2===1,JSON.stringify([r.nom,r.fois,r.titres,r.h2]));
+      t(`${P} · A1009 : la carte des catégories — « Tout » en tête (courant), les catégories utilisées, « Gérer… » en bas`,
+        r.carte[0]==='Tout'&&r.carte[r.carte.length-1]==='Gérer…'&&r.carte.includes('SMUR')&&r.carte.includes('Urgences')&&r.carte.length===4+(r.carte.includes('Sans catégorie')?1:0)&&r.toutCur==='true',JSON.stringify(r.carte));
+      t(`${P} · A1009 : une catégorie ouverte ne redit pas la bibliothèque ; « Tout » en revient`,!!r.cat&&r.cat.ttl==='SMUR'&&!/Perso/.test(r.cat.sub||'')&&r.cat.cur===1&&r.retour==='{"tout":true}',JSON.stringify([r.cat,r.retour]));
+      t(`${P} · A1009 : « Gérer… » ouvre les catégories, et son nom accessible le dit`,!!r.gerer&&r.gerer[0]==='Gérer…'&&r.gerer[1]==='Gérer les catégories'&&r.mgr===true,JSON.stringify([r.gerer,r.mgr]));
+      t(`${P} · A1010 : pas de filtre « Catégorie » à côté de la colonne des catégories`,r.f==='type,sort',r.f);}
+    else t(`${P} · A1010 : au téléphone (pas de colonne), le filtre « Catégorie » reste`,r.f==='type,cat,sort',r.f);
+    t(`${P} · A1011 : la pastille du type dit ce qu’elle montre, sans le bleu tant qu’elle ne restreint pas`,/^Aides et protocoles/.test((r.type||'').trim())&&!r.typeOn,JSON.stringify([r.type,r.typeOn]));
+    t(`${P} · A1011 : « Type » ne propose plus que des types`,r.menu==='all,fiches,protocols',r.menu);
+    t(`${P} · A1011 : « À relire » est une pastille cochable ; « Avec des tâches » ne paraît pas sans tâche`,r.etats==='rev:false',r.etats);
+    t(`${P} · A1011 : l’état se cumule avec le type — les protocoles à relire`,r.nProt===2&&r.nProtRev===1&&r.rev==='["protocols",true]'&&r.revOn==='true'&&r.coche,JSON.stringify([r.nProt,r.nProtRev,r.rev,r.revOn,r.coche]));
+    t(`${P} · A1011 : « Tout effacer » décoche aussi l’état`,r.raz===1&&r.apresRaz===JSON.stringify(['all',false,r.n0]),JSON.stringify([r.raz,r.apresRaz,r.n0]));
+    t(`${P} · A1009 : une deuxième bibliothèque arrive — les volets et le filtre « Catégorie » reviennent`,r.deux.une===0&&(large?r.deux.v1===1&&/cat/.test(r.deux.f):true),JSON.stringify(r.deux));
+    await ctx.close();}
 });
 
 const bilanSec=sec.bilan();

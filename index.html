@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Q20ZnrxztEZ7SjFRhG3ws4akpmQokM4ID3gMDl1zRdw='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-mJUTOx6m4tQu3Mo+6UiIijeuUiCoQQSrtLcR5YLnQvQ='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3189,6 +3189,20 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ctg-row[aria-current="true"]{background-color:var(--primary-soft)}
   .ctg-row[aria-current="true"] .ctg-l{color:var(--act)}
   .ctg-main{min-width:0}
+  /* A1009 — UNE SEULE BIBLIOTHÈQUE : deux volets (catégories · éléments), à toute largeur de la colonne gauche — sous
+     1200 px effectifs les catégories n'ont plus de bibliothèque sous laquelle se déplier, le volet reste. */
+  .home-main>.hv-page.ctg-volets.une{grid-template-columns:240px minmax(0,1fr)}
+  html.zw1200 .ctg-volets.une .ctg-v2{display:block}
+  .ctg-volets.une .ctg-v2t{margin-bottom:0}
+  .ctg-v2s{display:block;margin:2px 4px 12px;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
+  .ctg-ger .ctg-l{color:var(--act)}
+  .ctg-th1{align-items:center;gap:8px}
+  .ctg-th1 .ctg-fs{margin:0}
+  /* A1011 — un ÉTAT cochable : la pastille des filtres, sans chevron (elle ne déroule rien) ; cochée, une coche et le bleu
+     d'action (jamais la couleur seule, règle 8). */
+  .ctg-e svg{transform:none}
+  .ctg-en{font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
+  .ctg-e.on .ctg-en{color:inherit}
   .ctg-volets .ctg-row{min-height:48px}
   /* Dans le volet de 280 px, le nom d'une bibliothèque garde la largeur de la rangée (mesuré : « Réanimation CHU » à
      79 px sur 128 à côté de « △ 2 à relire ») : « à relire » passe SOUS le nom (`warnBas`), et un nom long se replie
@@ -8616,6 +8630,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      faits neutres et prennent l'encre de la rangée. */
   .imp-rel{flex:none;white-space:nowrap}
   .imp-rel.warn{color:var(--warn);font-weight:700}
+  /* A1007 — plusieurs fichiers : le fichier d'origine de la rangée, en petit, en fin de ligne (il ne dispute rien au titre) ;
+     A1008 — « ⟳ aussi dans « … » » : la même pastille que « déjà présent », mais elle peut passer à la ligne (un nom de fichier). */
+  .imp-src{font-family:var(--f-mono);font-size:var(--t-cap);color:var(--ink-2);overflow-wrap:anywhere}
+  .imp-dup.imp-twin{white-space:normal;overflow-wrap:anywhere}
+  /* A1007 — UNE SEULE RANGÉE : le bandeau « Ranger … dans », sa case maîtresse et son compte commandent PLUSIEURS rangées ;
+     à une seule, la rangée porte déjà sa case et ses pastilles de destination. */
+  #impModal.imp-une .imp-dest{display:none}
+.popmenu.tete-libre>.popmenu-head{position:static}
   /* A132 — « Comparer », et le dépliant qui vit SOUS la rangée, hors du <label>. Le bouton est
      de TEXTE et non un glyphe : sur une rangée d'atelier il n'y a pas de position constante à
      apprendre, et « Comparer » se lit sans être deviné. Cible ≥ 32 px (hors crise, règle 9). */
@@ -19976,10 +19998,8 @@ function renderLibrary(){
      c'est le seul type qu'il accepte (une image lâchée ici est nommée et refusée, plutôt que de
      faire quitter l'app comme avant). Comme tout import, il passe par l'ATELIER (A129) : on voit
      les entités du fichier et l'on choisit avant qu'une seule ligne ne soit écrite.
-     PLUSIEURS fichiers se déposent d'un geste (A225) : ils s'importent EN FILE, un atelier après
-     l'autre — jamais en parallèle, les questions de destination/fusion restent posées PAR import. */
-  upTarget('data',async files=>{for(let i=0;i<files.length;i++)
-    await readImportFile(files[i],files.length>1?{i:i+1,n:files.length}:null);});
+     PLUSIEURS fichiers se déposent d'un geste : UN atelier, une rangée par élément (A1007, renverse A225). */
+  upTarget('data',files=>readImportFiles(files));
   /* A708 : le CATALOGUE ne prend pas le filtre de type de l'Accueil (A601 : « les filtres ne se mélangent jamais ») —
      avec « Protocoles » choisi à l'accueil, chaque aide du catalogue se dessinait en protocole et ne s'ouvrait plus. */
   homeTab()==='biblio'?renderAll():state.section==='protocols'?renderProtocols():(state.section==='fiches'?renderFiches():renderAll());}
@@ -20372,7 +20392,8 @@ function srchCtx(){const P=[];
     else if(N.lib!=null&&!(une&&une.key===N.lib))P.push({k:'l:'+N.lib,t:homeLibLblOf(N.lib),f:x=>ctgLibKey(x)===N.lib});
     else if(N.tout||une){
       if(F.type&&F.type!=='all'){const ty=(CTG_TYPES.find(x=>x[0]===F.type)||[])[1];
-        if(ty)P.push({k:'t:'+F.type,t:ty,f:F.type==='fiches'?(x=>fiches.indexOf(x)>=0):F.type==='protocols'?(x=>protocols.indexOf(x)>=0):F.type==='rev'?ctgRelire:(x=>suiviOpenOf(x.id).length>0)});}
+        if(ty)P.push({k:'t:'+F.type,t:ty,f:F.type==='fiches'?(x=>fiches.indexOf(x)>=0):(x=>protocols.indexOf(x)>=0)});}
+      CTG_ETATS.forEach(e=>{if(F[e[0]])P.push({k:'e:'+e[0],t:e[1],f:e[2]});});   // A1011 : un état coché vaut contexte, comme avant sous « Type »
       if(F.lib!=null&&!une)P.push({k:'l:'+F.lib,t:homeLibLblOf(F.lib),f:x=>ctgLibKey(x)===F.lib});
       if(F.cat){const c=(catsUtilesAll().find(k=>txNorm(k.name)===F.cat)||{name:F.cat}).name;P.push({k:'n:'+F.cat,t:c,f:x=>txNorm(catName(x))===F.cat});}}}
   else{
@@ -21777,8 +21798,14 @@ function renderHomeTab(cfg){const t=homeTab();
    rien retirer à l'accueil (lot 1 d'A600). Son état est À LUI (`state.cnav` = où l'on est, `state.ctf` = les filtres de
    « Tout ») : l'accueil garde ses filtres, et passer d'un onglet à l'autre ne les mélange jamais. Les rangées
    d'éléments sont celles de l'accueil (`cfg.row`), la sélection est celle de l'accueil (A599). */
-const CTG_TYPES=[['all','Tout'],['fiches','Aides'],['protocols','Protocoles'],['rev','À relire'],['todo','Avec des tâches']];   // A613 : « Avec des tâches »
+/* A1011 (planche 11 ; amende A601, A613) — UN TYPE N'EST PAS UN ÉTAT : « À relire » et « Avec des tâches » ont quitté la
+   liste « Type » (deux natures dans un même choix : on ne pouvait pas demander « les protocoles à relire »). Le type est
+   un choix parmi trois, nommé par ce qu'il montre (« Aides et protocoles », plus « Type ») ; les deux états sont des
+   pastilles COCHABLES (`CTG_ETATS`, `state.ctf.rev` / `.todo`), cumulables avec le type et entre elles. */
+const CTG_TYPES=[['all','Aides et protocoles'],['fiches','Aides'],['protocols','Protocoles']];
 const ctgRelire=x=>x.status==='draft'||x.status==='review'||reviewDue(x);
+const CTG_ETATS=[['rev','À relire',x=>ctgRelire(x)],['todo','Avec des tâches',x=>suiviOpenOf(x.id).length>0]];   // A613 : « Avec des tâches »
+const ctgEtatOn=F=>CTG_ETATS.some(e=>F&&F[e[0]]);
 const ctgLibKey=x=>(typeof x.library==='string')?x.library:'';
 function ctgCatId(x){const c=catOf(x);return c?c.id:'';}
 function ctgRowHtml(attrs,label,o){o=o||{};
@@ -21789,7 +21816,8 @@ function ctgRowHtml(attrs,label,o){o=o||{};
     +`<span class="ctg-n">${o.n!=null?o.n:''}</span><span class="dir-chev" aria-hidden="true">${uiIcon('chev',14,{sw:2.4})}</span></button>`;}
 function ctgItems(){const N=state.cnav||{},F=state.ctf||{};let a=homeVis();
   if(N.tout){
-    if(F.type==='fiches')a=a.filter(x=>fiches.indexOf(x)>=0);else if(F.type==='protocols')a=a.filter(x=>protocols.indexOf(x)>=0);else if(F.type==='rev')a=a.filter(ctgRelire);else if(F.type==='todo')a=a.filter(x=>suiviOpenOf(x.id).length);
+    if(F.type==='fiches')a=a.filter(x=>fiches.indexOf(x)>=0);else if(F.type==='protocols')a=a.filter(x=>protocols.indexOf(x)>=0);
+    CTG_ETATS.forEach(e=>{if(F[e[0]])a=a.filter(e[2]);});   // A1011 : les états cochés
     if(F.lib!=null)a=a.filter(x=>ctgLibKey(x)===F.lib);
     if(F.cat)a=a.filter(x=>txNorm(catName(x))===F.cat);}
   else a=a.filter(x=>ctgLibKey(x)===N.lib&&ctgCatId(x)===N.cat);
@@ -21815,7 +21843,7 @@ function renderCatalogue(cfg){
   const libSub=g=>[g.lib?libWho(g):'vous seul',nb(g.items.length,'élément')].join(' · ');
   if(N.tout&&une){liste=true;ttl=une.L;eye='Bibliothèque · '+(une.lib?libWho(une):'vous seul');   // A935
     const it=ctgItems(),rel=it.filter(ctgRelire).length;sub=nb(it.length,'élément')+(rel?' · '+rel+' à relire':'');
-    body=ctgFiltresHtml(true)+ctgListHtml(cfg,it,F.type!=='all'||F.cat?'Aucun élément ne correspond à ces filtres.':'Cette bibliothèque est vide.','lib')+ctgMgrHtml(une)+ctgRacineGestion(true);}
+    body=ctgFiltresHtml(true)+ctgListHtml(cfg,it,F.type!=='all'||F.cat||ctgEtatOn(F)?'Aucun élément ne correspond à ces filtres.':'Cette bibliothèque est vide.','lib')+ctgMgrHtml(une)+ctgRacineGestion(true);}
   else if(N.tout){liste=true;ttl='Tout';back='Bibliothèques';
     const it=ctgItems();sub=nb(it.length,'élément')+' · '+(F.lib!=null?homeLibLblOf(F.lib):nb(bibs.length,'bibliothèque'));
     body=ctgFiltresHtml()+ctgListHtml(cfg,it,'Aucun élément ne correspond à ces filtres.');}
@@ -21881,35 +21909,52 @@ function renderCatalogueVolets(cfg,vis,bibs,libG){
   const N=state.cnav,F=state.ctf,redo=cfg.rerender;
   /* A935 : une seule bibliothèque — pas de rangée « Tout », la bibliothèque est la courante, ses catégories ouvertes. */
   const une=bibs.length===1?bibs[0]:null,show=libG||une;
-  const libRows=bibs.map(g=>{const on=show&&show.key===g.key,rel=g.items.filter(ctgRelire).length;
+  /* A1009 (planche 11 ; amende A935, A730, A602) — UNE SEULE BIBLIOTHÈQUE : LA COLONNE DES BIBLIOTHÈQUES DISPARAÎT. Elle
+     ne portait qu'une rangée, déjà courante, et son nom était écrit trois fois (colonne, titre des catégories, titre de la
+     liste). Il reste DEUX volets : les catégories, titrées du nom de la bibliothèque (écrit là, une fois), avec « Tout »
+     en tête pour revenir d'une catégorie ; et la liste, sans titre visible. Les portes de gestion ferment la carte des
+     catégories (« Gérer… ») ; « Partager avec une équipe… » suit. Dès qu'une deuxième bibliothèque arrive, les trois
+     volets reviennent — rien n'est retenu. */
+  if(une)F.cat='';   // A1010 : le filtre « Catégorie » n'existe pas ici — une valeur posée au téléphone ne filtre pas en silence
+  const libRows=une?'':bibs.map(g=>{const on=show&&show.key===g.key,rel=g.items.filter(ctgRelire).length;
     return ctgRowHtml(`data-ctglib="${esc(g.key)}"${on?' aria-current="true"':''}`,g.L,{ic:uiIcon(g.lib?'users':'user',18),sub:g.lib?libWho(g):'vous seul',n:g.items.length,warn:rel?rel+' à relire':'',warnBas:true})
       +(on?`<div class="ctg-nest">${ctgCatRows(g,N.cat)}${ctgMgrRows(g)}</div>`:'');}).join('');
   const toutOn=!libG;
-  const v1=`<div class="ctg-v1">${une?'':`<div class="ctg-book">${ctgRowHtml('data-ctgtout'+(toutOn?' aria-current="true"':''),'Tout',{ic:uiIcon('list',18),n:vis.length})}</div>`}`
-    +`<h2 class="ctg-h">${une?'Votre bibliothèque':'Vos bibliothèques'}</h2><div class="ctg-book">${libRows}</div>${ctgRacineGestion(!!show)}</div>`;
-  const v2=show?`<div class="ctg-v2"><span class="ctg-eye">Bibliothèque · ${esc(show.lib?libWho(show):'vous seul')}</span><h2 class="ctg-v2t">${esc(show.L)}</h2><div class="ctg-book">${ctgCatRows(show,N.cat)}</div>${ctgMgrHtml(show)}</div>`:'';
+  const v1=une?'':`<div class="ctg-v1"><div class="ctg-book">${ctgRowHtml('data-ctgtout'+(toutOn?' aria-current="true"':''),'Tout',{ic:uiIcon('list',18),n:vis.length})}</div>`
+    +`<h2 class="ctg-h">Vos bibliothèques</h2><div class="ctg-book">${libRows}</div>${ctgRacineGestion(!!show)}</div>`;
+  const v2=une?`<div class="ctg-v2"><h2 class="ctg-v2t">${esc(une.L)}</h2><span class="ctg-v2s">${esc((une.lib?libWho(une):'vous seul')+' · '+une.items.length)}<span class="sr-only"> élément${une.items.length>1?'s':''}</span></span>`
+      +`<div class="ctg-book">${ctgRowHtml('data-ctgtout'+(toutOn?' aria-current="true"':''),'Tout',{ic:uiIcon('list',16),n:une.items.length})}${ctgCatRows(une,N.cat)}${ctgGererRow(une)}</div>${ctgRacineGestion(true)}</div>`
+    :show?`<div class="ctg-v2"><span class="ctg-eye">Bibliothèque · ${esc(show.lib?libWho(show):'vous seul')}</span><h2 class="ctg-v2t">${esc(show.L)}</h2><div class="ctg-book">${ctgCatRows(show,N.cat)}</div>${ctgMgrHtml(show)}</div>`:'';
   let ttl,sub,it,filtres='',vide;
   if(toutOn){state.cnav=N.tout?N:{};
     const save=state.cnav;state.cnav={tout:true};it=ctgItems();state.cnav=save;
-    if(une){ttl=une.L;sub=nb(it.length,'élément');filtres=ctgFiltresHtml(true);vide=F.type!=='all'||F.cat?'Aucun élément ne correspond à ces filtres.':'Cette bibliothèque est vide.';}   // A935
+    if(une){ttl=une.L;sub='';filtres=ctgFiltresHtml(true,true);vide=F.type!=='all'||ctgEtatOn(F)?'Aucun élément ne correspond à ces filtres.':'Cette bibliothèque est vide.';}   // A935
     else{ttl='Tout';sub=nb(it.length,'élément')+' · '+(F.lib!=null?homeLibLblOf(F.lib):nb(bibs.length,'bibliothèque'));filtres=ctgFiltresHtml();vide='Aucun élément ne correspond à ces filtres.';}}
-  else if(N.cat!=null){it=ctgItems();const c=N.cat?categories.find(k=>k.id===N.cat):null;ttl=c?c.name:'Sans catégorie';sub=libG.L+' · '+nb(it.length,'élément');vide='Cette catégorie est vide.';}
+  else if(N.cat!=null){it=ctgItems();const c=N.cat?categories.find(k=>k.id===N.cat):null;ttl=c?c.name:'Sans catégorie';sub=(une?'':libG.L+' · ')+nb(it.length,'élément');vide='Cette catégorie est vide.';}   // A1009 : le nom de la bibliothèque unique est déjà en tête de colonne
   else{it=libG.items.slice().sort(byTitle);ttl=libG.L;sub='tous ses éléments · '+nb(it.length,'élément');vide='Cette bibliothèque est vide.';}
   const selPossible=it.some(x=>canEditFiche(x)),S=ctgSrchOn()?_srch:null;
   /* A934 : en recherche, les volets restent (ils disent où l'on est) ; le contenu devient les résultats. */
   const main_=S?`<div class="ctg-main"><div class="ctg-th"><h2 class="hv-title">${esc(srchTitre())}</h2><span class="ctg-sp"></span></div>${selBarHtml()}`
       +srchBarHtml(srchCompte(S.list.length,S.nDocs))+homeJoinHtml()+srchCtxHtml(S.ctx)+srchBodyHtml(cfg,S)+`</div>`
+    /* A1009 : la liste de la bibliothèque unique n'a pas de titre VISIBLE (il est en tête de la colonne) — les filtres et
+       « Sélectionner » tiennent sa rangée de tête ; le titre reste dans le plan du document (lecteurs d'écran). */
+    :une&&toutOn?`<div class="ctg-main"><div class="ctg-th ctg-th1"><h2 class="hv-title sr-only">${esc(ttl)} — tous les éléments</h2>${filtres}<span class="ctg-sp"></span>`
+    +`${!state.selOn&&selPossible?'<button type="button" class="rang-btn" id="selTog">Sélectionner</button>':''}</div>${selBarHtml()}`
+    +ctgListHtml(cfg,it,vide,'lib')+`</div>`
     :`<div class="ctg-main"><div class="ctg-th"><h2 class="hv-title">${esc(ttl)}</h2><span class="ctg-sub">${esc(sub)}</span><span class="ctg-sp"></span>`
     +`${!state.selOn&&selPossible?'<button type="button" class="rang-btn" id="selTog">Sélectionner</button>':''}</div>${selBarHtml()}${filtres}`
     +ctgListHtml(cfg,it,vide,N.cat!=null?true:(show?'lib':false))+`</div>`;
   const colY=[...main.querySelectorAll('.ctg-v1,.ctg-v2')].map(e=>e.scrollTop);   // A800 : une colonne défile seule ; le redessin ne la remonte pas
-  main.innerHTML=homeSideHtml()+`<div class="home-main"><section class="hv-page ctg-page ctg-volets${show?' a-v2':''}">${v1}${v2}${main_}</section></div>`;
+  main.innerHTML=homeSideHtml()+`<div class="home-main"><section class="hv-page ctg-page ctg-volets${une?' une':show?' a-v2':''}">${v1}${v2}${main_}</section></div>`;
   main.querySelectorAll('.ctg-v1,.ctg-v2').forEach((e,i)=>{if(colY[i])e.scrollTop=colY[i];});
   const go=n=>{state.cnav=n;if(state.selOn)selEnd();redo();};
   main.querySelectorAll('[data-ctgtout]').forEach(b=>b.onclick=()=>go({tout:true}));
   main.querySelectorAll('[data-ctglib]').forEach(b=>b.onclick=()=>go({lib:b.dataset.ctglib}));
   main.querySelectorAll('[data-ctgcat]').forEach(b=>b.onclick=()=>go({lib:N.lib!=null?N.lib:une?une.key:N.lib,cat:b.dataset.ctgcat}));   // A935 : sous « Tout » implicite, la bibliothèque unique
   main.querySelectorAll('[data-ctgmgr]').forEach(b=>b.onclick=()=>openCatMgr(b.dataset.ctgmgr||null));
+  main.querySelectorAll('[data-ctgger]').forEach(b=>b.onclick=()=>{const k=b.dataset.ctgger;   // A1009 : deux choses à gérer -> un déroulant sous « Gérer… »
+    openPickMenu(document.body,{aria:'Gérer',fixed:true,trigger:b,seuilFiltre:99,options:[{val:'c',name:'Gérer les catégories',ic:uiIcon('tag',16)},{val:'l',name:'Gérer la bibliothèque',ic:uiIcon('gear',16)}],
+      onPick:v=>v==='c'?openCatMgr(k||null):openMembers(k)});});
   if(S){ctgSrchBind(cfg);return;}
   ctgBindListe(cfg,vis,F);
   bindHomeChrome(redo);bindPgHead(redo);placeFooter();_histSync();}
@@ -21922,6 +21967,12 @@ function renderCatalogueVolets(cfg,vis,bibs,libG){
 const ctgMgrRows=g=>(canEditScope(g.key||null)?ctgRowHtml(`data-ctgmgr="${esc(g.key)}"`,'Gérer les catégories',{ic:uiIcon('tag',16)}):'')
   +((g.lib&&(roleOf(g.key)==='admin'||myIsAppAdmin))?ctgRowHtml(`data-libedit="${esc(g.key)}" aria-haspopup="dialog" aria-label="${esc('Gérer la bibliothèque « '+g.L+' »')}"`,'Gérer la bibliothèque',{ic:uiIcon('gear',16)}):'');
 const ctgMgrHtml=g=>{const r=ctgMgrRows(g);return r?`<div class="ctg-book">${r}</div>`:'';};
+/* A1009 — « Gérer… », dernière rangée de la carte des catégories de la bibliothèque UNIQUE (volets) : les mêmes portes
+   qu'A730, aux mêmes personnes. Une seule chose à gérer (les catégories — toujours le cas de « Perso » —, ou la
+   bibliothèque) : la rangée l'ouvre. Les deux : un déroulant sous elle. Le nom accessible dit ce qui s'ouvre. */
+function ctgGererRow(g){const c=canEditScope(g.key||null),l=!!(g.lib&&(roleOf(g.key)==='admin'||myIsAppAdmin));if(!c&&!l)return '';
+  const quoi=c&&l?'la bibliothèque et ses catégories':c?'les catégories':'la bibliothèque « '+g.L+' »';
+  return `<button type="button" class="ctg-row ctg-ger" ${c&&l?`data-ctgger="${esc(g.key)}" aria-haspopup="menu"`:c?`data-ctgmgr="${esc(g.key)}" aria-haspopup="dialog"`:`data-libedit="${esc(g.key)}" aria-haspopup="dialog"`} aria-label="${esc('Gérer '+quoi)}"><span class="ctg-tx"><span class="ctg-l">Gérer…</span></span></button>`;}
 /* A730 (option A, choisie par l'auteur sur maquette) : une bibliothèque OUVERTE dans les volets, ses portes vivent sous
    ses catégories (`ctgMgrRows`) — la colonne 1 retire alors ses portes générales, qui les répétaient presque mot pour mot,
    et ne garde que « Partager avec une équipe… ». Sur « Tout », elle les retrouve. */
@@ -21939,14 +21990,21 @@ function ctgCatRows(g,cur){
       return ctgRowHtml(`data-ctgcat="${esc(k.c.id)}"${on(k.c.id)}`,k.c.name,{dot:catDotHtml([safeColor(k.c.color)].filter(Boolean),'cat-dot'),n:k.items.length,warn:rel?rel+' à relire':'',warnBas:true});}).join('')   // A627 : sous le nom, comme une bibliothèque (A589 §4)
     +(sans.length?ctgRowHtml('data-ctgcat=""'+on(''),'Sans catégorie',{ic:uiIcon('list',16),n:sans.length}):'');}
 /* Les puces de filtre de « Tout » (Type, Bibliothèque, Catégorie, Trier) — partagées par les deux dessins. */
-function ctgFiltresHtml(sansLib){const F=state.ctf;   // `sansLib` : une seule bibliothèque (A935), le filtre n'a rien à choisir
+/* A1010 — `sansCat` : en volets avec une seule bibliothèque, la colonne des catégories EST le filtre (les deux étaient à
+   l'écran ensemble, mesuré) ; au téléphone, où il n'y a pas de colonne, il reste. A1011 — les états cochables suivent le
+   tri : une pastille par état qui A des éléments dans ce qu'on regarde (ou qui est cochée — on doit pouvoir la décocher). */
+function ctgEtatsHtml(F){const base=homeVis().filter(x=>F.lib==null||ctgLibKey(x)===F.lib);
+  return CTG_ETATS.map(([k,n,f])=>{const c=base.filter(f).length,on=!!F[k];if(!c&&!on)return '';
+    return `<button type="button" class="ctg-f ctg-e${on?' on':''}" data-ctge="${k}" aria-pressed="${on?'true':'false'}">${on?uiIcon('check',12,{sw:3}):''}${esc(n)}<span class="ctg-en">${c}</span></button>`;}).join('');}
+function ctgFiltresHtml(sansLib,sansCat){const F=state.ctf;   // `sansLib` : une seule bibliothèque (A935), le filtre n'a rien à choisir
   const lbl=(k,v,on)=>`<button type="button" class="ctg-f${(on==null?v:on)?' on':''}" data-ctgf="${k}" aria-haspopup="listbox">${esc(v||({type:'Type',lib:'Bibliothèque',cat:'Catégorie',sort:'Trier'})[k])}${uiIcon('chev',11,{sw:2.4})}</button>`;
   return `<div class="ctg-fs" role="group" aria-label="Filtres de « Tout »">`
-    +lbl('type',F.type!=='all'?(CTG_TYPES.find(t=>t[0]===F.type)||[])[1]:'')
+    +lbl('type',(CTG_TYPES.find(t=>t[0]===F.type)||CTG_TYPES[0])[1],F.type!=='all')   // A1011 : la pastille dit ce qu'elle montre
     +(sansLib?'':lbl('lib',F.lib!=null?homeLibLblOf(F.lib):''))
-    +lbl('cat',F.cat?(catsUtilesAll().find(c=>txNorm(c.name)===F.cat)||(categories||[]).find(c=>c&&txNorm(c.name||'')===F.cat)||{name:F.cat}).name:'')   // A708 : jamais la clé normalisée à l'écran
+    +(sansCat?'':lbl('cat',F.cat?(catsUtilesAll().find(c=>txNorm(c.name)===F.cat)||(categories||[]).find(c=>c&&txNorm(c.name||'')===F.cat)||{name:F.cat}).name:''))   // A708 : jamais la clé normalisée à l'écran
     +lbl('sort',F.sort==='recent'?'Plus récentes':F.sort==='todo'?'Tâches d’abord':'A → Z',F.sort==='recent'||F.sort==='todo')
-    +((F.type!=='all'||F.lib!=null||F.cat)?`<button type="button" class="linkbtn ctg-raz" data-ctgraz>Tout effacer</button>`:'')
+    +ctgEtatsHtml(F)
+    +((F.type!=='all'||F.lib!=null||F.cat||ctgEtatOn(F))?`<button type="button" class="linkbtn ctg-raz" data-ctgraz>Tout effacer</button>`:'')
     /* A719 (demande de l'auteur) : la bibliothèque filtrée se gère d'ici — la même fenêtre que le crayon des têtes de
        groupe (« Modifier la bibliothèque »), aux mêmes personnes (son administrateur, celui de l'application). */
     +((F.lib&&(roleOf(F.lib)==='admin'||myIsAppAdmin))?`<button type="button" class="linkbtn ctg-lmgr" data-libedit="${esc(F.lib)}" aria-haspopup="dialog" aria-label="${esc('Gérer la bibliothèque « '+homeLibLblOf(F.lib)+' »')}">${uiIcon('gear',14)} Gérer la bibliothèque</button>`:'')+`</div>`;}
@@ -21954,6 +22012,8 @@ function ctgFiltresHtml(sansLib){const F=state.ctf;   // `sansLib` : une seule b
 function ctgBindListe(cfg,vis,F){const redo=cfg.rerender;
   main.querySelectorAll('[data-ctgraz]').forEach(b=>b.onclick=()=>{state.ctf={type:'all',lib:null,cat:'',sort:F.sort};redo();});
   main.querySelectorAll('[data-ctgf]').forEach(b=>b.onclick=()=>ctgFilterPick(b,redo));
+  main.querySelectorAll('[data-ctge]').forEach(b=>b.onclick=()=>{const k=b.dataset.ctge;state.ctf[k]=!state.ctf[k];redo();   // A1011
+    const n=main.querySelector(`[data-ctge="${k}"]`)||main.querySelector('[data-ctgf="type"]');if(n)n.focus({preventScroll:true});});
   main.querySelectorAll('.ctg-fs [data-libedit]').forEach(b=>b.onclick=()=>openMembers(b.dataset.libedit));   // A719
   main.querySelectorAll('[data-open]').forEach(el=>{el.onclick=()=>{const id=el.dataset.open;
     if(Date.now()-_lpEat<600)return;
@@ -21971,7 +22031,7 @@ function ctgListHtml(cfg,it,vide,dedans){
   return `<div class="dir-wrap"><div class="dir-book${state.homeCompact?' compact':''}${dedans===true?' by-cat':''}"><div class="dir-g"><div class="dir-grid">${h}</div></div></div></div>`;}
 function ctgFilterPick(b,redo){const F=state.ctf,k=b.dataset.ctgf,vis=homeVis();
   const set=v=>{if(k==='lib')F.lib=v==='*'?null:v;else if(k==='cat')F.cat=v==='*'?'':v;else F[k]=v;redo();};
-  const opts=k==='type'?CTG_TYPES.map(([v,n])=>({val:v,name:n,cnt:v==='all'?vis.length:v==='fiches'?vis.filter(x=>fiches.indexOf(x)>=0).length:v==='protocols'?vis.filter(x=>protocols.indexOf(x)>=0).length:v==='todo'?vis.filter(x=>suiviOpenOf(x.id).length).length:vis.filter(ctgRelire).length,dot:false}))
+  const opts=k==='type'?CTG_TYPES.map(([v,n])=>({val:v,name:n,cnt:v==='all'?vis.length:v==='fiches'?vis.filter(x=>fiches.indexOf(x)>=0).length:vis.filter(x=>protocols.indexOf(x)>=0).length,dot:false}))
     :k==='lib'?[{val:'*',name:'Toutes',cnt:vis.length,dot:false}].concat(bibGroups(vis,true).filter(g=>g.key!=null).map(g=>({val:g.key,name:g.L,sub:g.lib?libWho(g):'vous seul',cnt:g.items.length,dot:false})))
     :k==='cat'?[{val:'*',name:'Toutes les catégories',dot:false}].concat((()=>{const m=new Map();vis.forEach(x=>{const c=catOf(x);if(!c)return;const n=txNorm(c.name);const g=m.get(n)||{n,c,k:0};g.k++;m.set(n,g);});
         return [...m.values()].sort((a,c)=>byCatName(a.c,c.c)).map(g=>({val:g.n,name:g.c.name,col:safeColor(g.c.color),cnt:g.k}));})())
@@ -37393,22 +37453,17 @@ function crtCard(id,glyph,t,d){return `<button class="crt-card" id="${id}"><span
    même validation que partout ailleurs : un PDF ou une image lâchés ici sont refusés EN LE
    DISANT, là où l'ancienne zone les passait à `readImportFile` qui répondait « Fichier illisible ».
    Tout import passé par le dialogue arrive en BROUILLON ; `openAfter` n'ouvre la fiche que pour
-   la méthode IA. PLUSIEURS fichiers d'un geste (A225, demandé à l'usage — la règle « un seul
-   fichier » de v5.11 tombe) : ils s'importent EN FILE, un atelier après l'autre, chaque atelier
-   NOMMANT son fichier (« fichier i/n ») — les questions de destination/fusion restent posées PAR
-   import, ce qui était tout l'argument de l'ancienne règle. Annuler un atelier n'abandonne QUE
-   son fichier : les suivants se présentent quand même (chaque import est indépendant).
-   `openAfter` ne vaut que pour le DERNIER fichier : ouvrir chaque fiche importée au milieu de la
-   file écraserait l'écran au moment où l'atelier suivant s'ouvre.
+   la méthode IA. PLUSIEURS fichiers d'un geste : UN SEUL atelier, une rangée par élément, chaque
+   rangée nommant son fichier (A1007, qui renverse la file d'A225) — `readImportFiles`. `openAfter`
+   ouvre le DERNIER élément écrit.
    ⚠ Les drapeaux et la fermeture du dialogue vivent dans le callback, donc APRÈS le choix du
    fichier : les deux chemins (clic et dépôt) se comportent enfin pareil, et annuler le sélecteur
    ne laisse plus le dialogue fermé sans rien avoir importé. */
 function bindCreateDrop(el,openAfter){
   bindUpDrop(el,'data',async files=>{
     closeCreateDlg();
-    for(let i=0;i<files.length;i++){
-      pendingOpenImport=openAfter&&i===files.length-1;importAiDraft=!!openAfter;
-      await readImportFile(files[i],files.length>1?{i:i+1,n:files.length}:null);}},true);}
+    pendingOpenImport=!!openAfter;importAiDraft=!!openAfter;
+    await readImportFiles(files);},true);}
 function renderCreateDlg(screen,park){
   const proto=_crtKind==='protocols';
   // Le segment ne vit que sur l'écran des méthodes (les sous-écrans IA / import sont propres au
@@ -37467,7 +37522,7 @@ function renderCreateDlg(screen,park){
     body.innerHTML=`
       <button class="crt-back" id="crtBack">‹ Autres méthodes</button>
       ${upDropHtml('data','crtDrop','Importer un fichier',' pad-lg mt')}
-      <p class="crt-note">Un export de l'app (.json, ou .zip avec les documents PDF) ou une génération IA (.json). L'état de chaque élément est celui du fichier, affiché avant l'import ; pour un fichier d'IA, passez par « Rédiger avec l'IA » : sans état, il entre en <strong>○ Brouillon</strong>.</p>`;
+      <p class="crt-note">Un export de l'app (.json, ou .zip avec les documents PDF), une page Markdown ou un export Notion (.md, .html, .zip), ou une génération IA (.json). Plusieurs fichiers choisis ensemble s'ouvrent dans une seule liste. L'état de chaque élément est celui du fichier, affiché avant l'import ; pour un fichier d'IA, passez par « Rédiger avec l'IA » : sans état, il entre en <strong>○ Brouillon</strong>.</p>`;
     document.getElementById('crtBack').onclick=async()=>renderCreateDlg('methods',await getDraftPark());
     bindCreateDrop(document.getElementById('crtDrop'),false);
     return;
@@ -37492,7 +37547,7 @@ function renderCreateDlg(screen,park){
     </div>
     <div class="crt-sep" role="separator"></div>
     <button type="button" class="crt-row" id="crtIA"><span class="crt-ic" aria-hidden="true">${uiIcon('sparkles',20)}</span><span><span class="crt-t">Rédiger avec l\'IA à partir d\'un document</span><br><span class="crt-d">PDF ou texte → brouillon à relire avant usage.</span></span></button>
-    <button type="button" class="crt-row" id="crtImport"><span class="crt-ic" aria-hidden="true">${uiIcon('download',20)}</span><span><span class="crt-t">Importer un fichier (.json ou .zip)</span></span></button>
+    <button type="button" class="crt-row" id="crtImport"><span class="crt-ic" aria-hidden="true">${uiIcon('download',20)}</span><span><span class="crt-t">Importer un fichier</span></span></button>
     <p class="crt-note">Un import garde l'état de son fichier ; rédigé avec l'IA, un fichier sans état entre en <strong>○ Brouillon</strong>.</p>
 `;
   [['crtResume',resF,false],['crtResumeP',resP,true]].forEach(([rid,resume,isP])=>{const rs=document.getElementById(rid);if(rs)rs.onclick=()=>{closeCreateDlg();
@@ -38512,33 +38567,57 @@ function impLibOptions(){
     .concat(sortedLibraries().filter(l=>l.role==='editor'||l.role==='admin')
       .map(l=>({val:l.id,name:l.name,sub:'partagée · visible par ses membres',ic:uiIcon('book',18)})));}
 const impLibName=lib=>lib?(libName(lib)||'Bibliothèque partagée'):'Perso';
-function impRowsOf(imp,sameSpace){
+/* A1007 — `src` ({f:[lot…],p:[lot…]}, facultatif) : PLUSIEURS FICHIERS dans une seule liste. Chaque entité garde SON
+   lot — c'est lui qui dit si ses identifiants sont conservés (`sameSpace`), comment son fichier nomme ses catégories, et
+   de quel fichier elle vient (`r.src`, écrit en petit sur la rangée). Sans `src`, un seul fichier : rien ne change. */
+function impRowsOf(imp,sameSpace,src0){
   const rows=[];
+  const lotDe=(k,i)=>src0?src0[k][i]:null;
+  const noms=L=>{if(L&&L.catNoms)return L.catNoms;const t=Object.create(null);sanitizeCats(L?L.imp.categories:imp.categories).forEach(c=>{if(c.id)t[c.id]=c.name;});if(L)L.catNoms=t;return t;};
+  const src1=src0?null:noms(null);
   // Le JUMEAU, pas un booléen : c'est de lui qu'on tire l'horodatage à comparer. Le prédicat est
   // le MÊME que celui de la boucle d'import (ids conservés = même espace), il rend seulement
   // l'objet au lieu de le compter.
-  const jum=(arr,id)=>(sameSpace&&id)?(arr.find(x=>x.id===id)||null):null;
+  const jum=(arr,id,L)=>((L?L.sameSpace:sameSpace)&&id)?(arr.find(x=>x.id===id)||null):null;
   const brut=d=>(d&&typeof d.updatedAt==='number'&&isFinite(d.updatedAt))?d.updatedAt:null;
   // Le nom que le FICHIER donne à la catégorie de l'entité : c'est ce que « garder celle du
   // fichier » gardera, et la rangée le NOMME plutôt que de dire « celle du fichier » — l'auteur
   // n'a pas à ouvrir le fichier pour savoir ce qu'il accepte. Table nue : clés venues du fichier.
-  const src=Object.create(null);
-  sanitizeCats(imp.categories).forEach(c=>{if(c.id)src[c.id]=c.name;});
   const lib0=impLibDefaut();
   const cat0=crtCat(lib0);   // A725 : la catégorie ouverte (ou filtrée) au catalogue ; sinon, celle du fichier
-  const pose=(r,o)=>{r.lib=lib0;r.cat=cat0||IMP_KEEP;r.srcCat=(o.category&&src[o.category])||'';return r;};
+  const pose=(r,o,L)=>{r.lib=lib0;r.cat=cat0||IMP_KEEP;r.srcCat=(o.category&&(L?noms(L):src1)[o.category])||'';
+    if(L){r.lot=L;r.src=L.nom||'';}return r;};
   imp.fiches.forEach((d,i)=>{
-    const av=brut(d);                                  // ⚠ AVANT migrate, qui en poserait un
-    const o=imp.fiches[i]=migrate(d),m=jum(fiches,o.id);
-    rows.push(pose({key:'f:'+i,o,mien:m,fem:true,kind:'Aide',notes:reviewNotes(o).length,dup:!!m,
-      rel:m?impDupRel(av,m.updatedAt):''},o));});
+    const av=brut(d),L=lotDe('f',i);                   // ⚠ AVANT migrate, qui en poserait un
+    const o=imp.fiches[i]=migrate(d),m=jum(fiches,o.id,L);
+    rows.push(pose({key:'f:'+i,o,mien:m,fem:true,kind:'Aide',notes:reviewNotes(o).length,dup:!!m,av,
+      rel:m?impDupRel(av,m.updatedAt):''},o,L));});
   imp.protocols.forEach((d,i)=>{
-    const av=brut(d);
+    const av=brut(d),L=lotDe('p',i);
     const lg=(d&&typeof d.body==='string')?d.body.length:0;   // A754 : la longueur du FICHIER, avant que migrateProtocol ne coupe
-    const o=imp.protocols[i]=migrateProtocol(d),m=jum(protocols,o.id);
-    rows.push(pose({key:'p:'+i,o,mien:m,fem:false,kind:'Protocole',notes:reviewNotesProto(o).length,dup:!!m,long:lg>MD_MAX_CHARS?lg:0,
-      rel:m?impDupRel(av,m.updatedAt):''},o));});
+    const o=imp.protocols[i]=migrateProtocol(d),m=jum(protocols,o.id,L);
+    rows.push(pose({key:'p:'+i,o,mien:m,fem:false,kind:'Protocole',notes:reviewNotesProto(o).length,dup:!!m,av,long:lg>MD_MAX_CHARS?lg:0,
+      rel:m?impDupRel(av,m.updatedAt):''},o,L));});
+  if(src0)impJumeaux(rows);
   return rows;}
+/* A1008 — LE MÊME ÉLÉMENT DANS DEUX FICHIERS CHOISIS ENSEMBLE (deux exports de la même bibliothèque, à deux dates). La
+   file d'A225 les faisait se rencontrer l'un après l'autre : le second trouvait le premier « déjà présent ». Dans une
+   seule liste, les deux rangées sont là ensemble : chacune NOMME l'autre fichier (`r.twin`) et dit laquelle est la plus
+   récente, et une seule part cochée — la plus récente (à horodatage égal ou absent, la première). Cocher les deux reste
+   possible : la question « Doublons » (A130) les compte et décide, comme pour un élément déjà présent. Ne vaut que pour
+   des fichiers de CE même espace (A709) : venus d'ailleurs, les identifiants sont régénérés et rien ne s'écrase.
+   PURE sur `rows` (elle pose `twin`, `twinRel`, `off`). */
+function impJumeaux(rows){const vus=new Map();
+  rows.forEach(r=>{if(!r.lot||!r.lot.sameSpace||!r.o||!r.o.id)return;const k=r.key.charAt(0)+r.o.id,a=vus.get(k);
+    if(!a){vus.set(k,r);return;}
+    if(a.lot===r.lot)return;   // dans UN fichier, deux fois le même id : la question « Doublons » d'avant, rien de neuf
+    const rel=impDupRel(r.av,a.av),neuf=rel==='neuf';   // r plus récent que celui qu'on tenait ?
+    const garde=neuf?r:a,ecarte=neuf?a:r;
+    ecarte.off=true;ecarte.twin=garde.src;ecarte.twinRel=rel?(rel==='egal'?'egal':'vieux'):'';
+    garde.twin=garde.twin||ecarte.src;garde.twinRel=garde.twinRel||(rel?(rel==='egal'?'egal':'neuf'):'');
+    vus.set(k,garde);});
+  return rows;}
+const IMP_TWIN={neuf:'plus récent ici',vieux:'plus ancien ici',egal:'même version'};
 /* ═══ A132 — SAVOIR LEQUEL EST LE PLUS RÉCENT NE DIT PAS CE QU'ON PERDRAIT ════════════════════
    « Comparer » sur une entité déjà présente : AUCUN COMPARATEUR NEUF (celui de « Versions »,
    `flattenFiche` + différence d'ensembles ; seule l'ORIENTATION change, nommée : « + » = ce que
@@ -38593,6 +38672,7 @@ function impRowHtml(r){
     +((r.dup&&r.rel)?`<span class="imp-rel${r.rel==='vieux'?' warn':''}">${r.rel==='vieux'?'△ ':''}${esc(IMP_REL[r.rel])}</span>`:'')
     +(carry?`<span>${esc(carry)}</span>`:'')
     +(r.notes?`<span class="tag todo" title="Il reste ${r.notes} remarque(s) de relecture — le volet « Relecture » de l'éditeur les détaille">△ ${r.notes}<span class="sr-only"> remarque(s) de relecture</span></span>`:'')
+    +(r.twin?`<span class="imp-dup imp-twin" title="Le même élément est aussi dans ce fichier — un seul part coché ; si vous cochez les deux, la question « Doublons » décide">⟳ aussi dans « ${esc(r.twin)} »${r.twinRel?' · '+esc(IMP_TWIN[r.twinRel]):''}</span>`:'')   // A1008
     +(nd?`<span>${nd} PDF</span>`:'')
     +((o.videos||[]).length?`<span>${nb((o.videos||[]).length,'vidéo')}</span>`:'')   // A757
     // A754 : un texte plus long que le plafond est COUPÉ à l'import — la rangée le dit, en ambre, avant toute écriture.
@@ -38600,6 +38680,7 @@ function impRowHtml(r){
     // A132 — sur une entité déjà présente seulement : ailleurs il n'y a rien à comparer, et un
     // bouton qui n'ouvrirait rien serait un bouton mort.
     +(r.dup?`<button type="button" class="imp-cmp" data-impcmp="${esc(r.key)}" aria-expanded="false">Comparer</button>`:'')
+    +(r.src?`<span class="imp-src" title="${esc('Fichier d’origine : '+r.src)}"><span class="sr-only">fichier </span>${esc(r.src)}</span>`:'')   // A1007 : le fichier d'origine, en petit
     +`</span></span>`
     // A753 : la destination SORT de `.imp-tx` (toujours dans le <label>) — au bureau large elle se range en colonnes.
     +`<span class="imp-drow" data-impdrow="${esc(r.key)}">${impDestHtml(r)}</span>`
@@ -38807,7 +38888,7 @@ async function impImgFit(e,z){if(imgsOctets(e)<=MAX_IMG_TOTAL)return {comp:0,hor
 function paintImpList(){
   document.getElementById('impList').innerHTML=Object.keys(IMP_GRP).map(g=>{const R=impGrpRows(g);if(!R.length)return '';
     return `<section class="imp-g" aria-labelledby="impgh-${g}"><div class="imp-gh"><span id="impgh-${g}" data-impgn="${g}"></span>`
-      +`<button type="button" class="linkbtn" data-impgrp="${g}"></button></div><div class="imp-grp">${R.map(impRowHtml).join('')}</div></section>`;}).join('');
+      +(R.length>1?`<button type="button" class="linkbtn" data-impgrp="${g}"></button>`:'')+`</div><div class="imp-grp">${R.map(impRowHtml).join('')}</div></section>`;}).join('');
   impSyncSel();impCols();}
 /* B : les colonnes se décident sur la LARGEUR MESURÉE de la fenêtre (px CSS, donc juste sous zoom — règle 10), jamais sur
    une media query. */
@@ -38819,14 +38900,18 @@ addEventListener('resize',impCols);
    compte juste au-dessus dit pourquoi : un bouton qui n'importerait rien serait un bouton mort. */
 function impSyncSel(){
   const n=_impSel.size,tot=_impRows.length;
+  /* A1007 (planche 15) : « Tout cocher », le compte et le bandeau « Ranger … dans » commandent PLUSIEURS rangées — à une
+     seule, ils redisaient sa case et ses deux pastilles (mesuré : 9 commandes pour une rangée). `imp-une` les retire ;
+     le compte d'un groupe (« · k sur n ») et son lien n'existent, de même, qu'à partir de deux rangées dans le groupe. */
+  impModal.classList.toggle('imp-une',tot<2);
   document.getElementById('impN').textContent=n+' / '+tot+' coché'+(n>1?'s':'');
   {const a=document.getElementById('impAll');a.checked=!!tot&&n===tot;a.indeterminate=n>0&&n<tot;}
   Object.keys(IMP_GRP).forEach(g=>{const R=impGrpRows(g),k=R.filter(r=>_impSel.has(r.key)).length;
     const h=document.querySelector(`#impList [data-impgn="${g}"]`),b=document.querySelector(`#impList [data-impgrp="${g}"]`);
-    if(h)h.textContent=IMP_GRP[g][R.length>1?1:0]+' · '+k+' sur '+R.length;
+    if(h)h.textContent=IMP_GRP[g][R.length>1?1:0]+(R.length>1?' · '+k+' sur '+R.length:'');
     if(b)b.textContent=k===R.length?'Tout décocher':'Tout cocher';});
   const go=document.getElementById('impGo');
-  go.textContent=n?('Importer '+(n>1?('les '+n+' éléments'):'cet élément')):'Importer';
+  go.textContent=n?('Importer '+(n>1?(n+' éléments'):'cet élément')):'Importer';
   go.disabled=!n;
   impSyncDest();}   // le bandeau commande les COCHÉES : il change avec la sélection
 // `g` (A753) : un seul groupe (« Aides », « Protocoles ») ; sans `g`, toutes les rangées (case maîtresse).
@@ -38834,17 +38919,24 @@ function impSetAll(on,g){_impRows.forEach(r=>{if(g&&r.key.charAt(0)!==g)return;i
   // On ÉCRIT sur les cases en place, jamais un re-rendu : reconstruire la liste sous le doigt
   // lui ferait perdre le focus et remonterait le défilement (leçon v4.78.0).
   document.querySelectorAll('#impList [data-impsel]').forEach(cb=>{cb.checked=_impSel.has(cb.dataset.impsel);});impSyncSel();}
-function importWorkshop(imp,zip,sameSpace,lbl){
+/* A1007 — `multi` ({src,n,refus,biblio}, facultatif) : plusieurs fichiers choisis d'un geste, UN atelier (renverse A225).
+   Le titre compte les fichiers, chaque rangée nomme le sien ; ce qui n'a pas pu être lu est dit là, pas dans une
+   notification que l'atelier recouvre. */
+function importWorkshop(imp,zip,sameSpace,lbl,multi){
   if(_impRes){const r=_impRes;_impRes=null;r(null);}   // un seul atelier à la fois (patron confirmDlg)
-  _impRows=impRowsOf(imp,sameSpace);
+  _impRows=impRowsOf(imp,sameSpace,multi?multi.src:null);
+  if(multi&&multi.un)multi=null;   // un seul fichier : ses rangées gardent leur lot (catégories, identifiants), l'atelier parle comme avant
   // TOUT COCHÉ AU DÉPART : le geste ordinaire est « j'importe ce fichier » — l'atelier sert à
   // RETIRER ce dont on ne veut pas, il ne demande pas de tout re-cocher à la main.
-  _impSel=new Set(_impRows.map(r=>r.key));
-  // `lbl` (A225) : dans une FILE d'imports, l'atelier nomme son fichier — sans cela, trois
-  // ateliers d'affilée seraient indiscernables.
-  document.getElementById('impIntro').textContent=
+  // (A1008 : sauf la plus ancienne de deux rangées du MÊME élément venues de deux fichiers — `r.off`.)
+  _impSel=new Set(_impRows.filter(r=>!r.off).map(r=>r.key));
+  document.getElementById('impTitle').textContent=multi?'Importer · '+multi.n+' fichiers':'Importer';
+  document.getElementById('impIntro').textContent=multi
+    ?multi.n+' fichiers, '+nb(_impRows.length,'élément')+(zip?', avec leurs documents PDF':'')+'. Rien n\'est écrit avant « Importer ».'
+      +(multi.refus&&multi.refus.length?' Non lu'+(multi.refus.length>1?'s':'')+' : '+multi.refus.map(x=>'« '+x[0]+' » ('+x[1]+')').join(', ')+'.':'')
+      +(multi.biblio?' Plusieurs fichiers s\'ajoutent toujours à ce que vous avez : pour remplacer une bibliothèque, importez son export seul.':'')
     /* A753 : UNE phrase (quatre lignes au téléphone repoussaient la liste) — l'état se lit sur chaque rangée. */
-    (lbl?lbl+' contient ':'Ce fichier contient ')+_impRows.length+' élément'+(_impRows.length>1?'s':'')
+    :(lbl?lbl+' contient ':'Ce fichier contient ')+_impRows.length+' élément'+(_impRows.length>1?'s':'')
     +(zip?' et ses documents PDF':'')+'. Rien n\'est écrit avant « Importer ».';
   impModal.classList.add('on');
   paintImpList();impImgzScan();   // A759
@@ -38887,7 +38979,12 @@ document.getElementById('impList').addEventListener('click',e=>{
         menu.querySelectorAll('[data-intomode]').forEach(b=>b.onclick=()=>{
           if(b.dataset.intomode==='new'){if(_pickClose)_pickClose(true);poser('');return;}
           menu.classList.remove('is-new');menu.querySelectorAll('[data-intomode]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
-          const f=menu.querySelector('.catmenu-filter');if(f)f.focus();});}});}return;}
+          const f=menu.querySelector('.catmenu-filter');if(f)f.focus();
+          /* A1007 : la liste ne paraît qu'ICI, après que le déroulant a été posé et borné sur sa hauteur « Nouveau ». Dans
+             une fenêtre basse, la tête COLLANTE (titre, deux cartes, champ) occupait alors toute la hauteur bornée : la
+             liste défilait dessous sans qu'aucune rangée puisse se voir. La tête rend sa place, et la 1re rangée est amenée. */
+          const hd=menu.querySelector('.popmenu-head'),r1=menu.querySelector('.mm-row');
+          if(hd&&r1&&menu.clientHeight-hd.offsetHeight<r1.offsetHeight){menu.classList.add('tete-libre');if(r1.scrollIntoView)r1.scrollIntoView({block:'nearest'});}});}});}return;}
   const rb=e.target&&e.target.closest?e.target.closest('[data-impren]'):null;
   if(rb){e.preventDefault();const r=_impRows.find(x=>x.key===rb.dataset.impren),it=rb.closest('.imp-item'),bt=rb;if(!r||!it)return;
     /* A622 §3 : un TEXTAREA qui grandit avec le titre (un champ d'une ligne cachait la fin d'un long titre) ; Entrée
@@ -38924,11 +39021,9 @@ document.getElementById('impList').addEventListener('change',e=>{
   impSyncSel();});
 bindModalDismiss(impModal,()=>_impEnd(null));
 bindSheetDrag(impModal,true);   // A753 : la feuille du téléphone se tire par sa tête
-/* A225 — L'IMPORT EST APPELABLE EN FILE : la fonction rend une promesse tenue quand TOUT le
-   parcours est terminé (atelier, questions, écritures — ou abandon), ce qui permet d'enchaîner
-   plusieurs fichiers déposés d'un geste SANS jamais superposer deux ateliers. `pos` ({i,n},
-   facultatif) fait NOMMER le fichier par l'atelier et par les refus : trois ateliers muets
-   d'affilée ne diraient pas lequel montre quoi. */
+/* `readImportFile` rend une promesse tenue quand TOUT le parcours est terminé (atelier, questions, écritures — ou
+   abandon) : hérité d'A225, gardé — un appelant peut attendre la fin. La FILE d'A225 (un atelier par fichier), elle, est
+   renversée par A1007 : plusieurs fichiers passent par `readImportFiles`, plus bas. */
 /* A633 — LIRE UNE PAGE NOTION (export .zip ou .md seul) SANS PASSER PAR L'ATELIER : le parseur de l'import (A562) en une
    fonction, pour verser une page DANS LE PROTOCOLE OUVERT. Rend {protocols,manque,trop,long} ou null (pas du Notion :
    un .json d'export, par exemple, n'a rien à faire dans un protocole). */
@@ -38980,14 +39075,44 @@ async function notionVerse(p,files,rerender){
     +(vidN?' · '+nb(vidN,'vidéo'):'')+((vidOut+vidNon)?' · △ '+nb(vidOut+vidNon,'vidéo')+' non importée'+((vidOut+vidNon)>1?'s':''):'')   // A757
     +(refus.length?(n?' · ':'⚠ ')+(refus.length>1?refus.length+' fichiers':'« '+refus[0]+' »')+' : pas une page Notion (.md, .html, ou .zip d’export Notion)':'');
   if(m){toast(m+(n?' — ↶ pour annuler.':'.'),6000,true);announce(m);}}
-function readImportFile(file,pos){
-  const lbl=pos?'« '+upShortName(file&&file.name)+' » (fichier '+pos.i+'/'+pos.n+')':null;
+function readImportFile(file){
   const ia=importAiDraft;importAiDraft=false;   // A660 : lu une fois, à l'entrée — jamais hérité par l'import suivant
   return new Promise(fin=>{const r=new FileReader();
-    r.onerror=()=>{pendingOpenImport=false;toast('⚠ '+(lbl||'Fichier')+' illisible.');fin();};
-    r.onload=()=>_importRead(r.result,lbl,ia).then(fin,fin);
+    r.onerror=()=>{pendingOpenImport=false;toast('⚠ Fichier illisible.');fin();};
+    r.onload=()=>_importRead(r.result,null,ia).then(fin,fin);
     r.readAsArrayBuffer(file);});}   // ArrayBuffer : nécessaire au .zip ; le .json est décodé en UTF-8
+/* ═══ A1007 — PLUSIEURS FICHIERS D'UN GESTE = UN SEUL ATELIER (planche 15 ; RENVERSE A225 « en file, jamais en
+   parallèle ») ═══ Trois fichiers choisis ensemble ouvraient trois ateliers l'un après l'autre, et trois « Importer ».
+   L'argument d'A225 — la destination et les doublons se règlent PAR import — ne tient plus depuis que l'atelier porte
+   une destination PAR RANGÉE (A159) : tous les fichiers sont LUS d'abord (`_importParse`, sans rien écrire ni rien
+   demander), leurs éléments sont réunis dans une liste où chaque rangée garde SON lot (identifiants conservés ou non,
+   catégories, documents et vidéos de SON archive), puis UNE écriture (`_importLots`). Ce que la file protégeait :
+   · doublons : par élément et par lot (A709) ; le même élément dans deux fichiers, `impJumeaux` (A1008) ;
+   · « Remplacer une bibliothèque » : proposé pour UN fichier seulement — à plusieurs, on ajoute toujours, et c'est dit ;
+   · documents du .zip, vidéos, images au-delà de 10 Mo, Notion : par rangée ou par lot, inchangés ;
+   · un fichier illisible n'arrête pas les autres : il est nommé dans l'atelier (ou seul, s'il ne reste rien).
+   Un seul fichier suit le chemin d'avant, au mot près. */
+const IMP_ERR={illisible:'illisible',struct:'pas un export de l’application',vide:'ni aide ni protocole'};
+async function readImportFiles(files){files=Array.from(files||[]);
+  if(files.length<2){if(files.length)await readImportFile(files[0]);return;}
+  const ia=importAiDraft;importAiDraft=false;const lots=[],refus=[];
+  for(const f of files){const nom=upShortName(f&&f.name);let L;
+    try{L=await _importParse(await f.arrayBuffer(),ia);}catch(e){L={err:'illisible'};}
+    if(L.err)refus.push([nom,IMP_ERR[L.err]]);else{L.nom=nom;lots.push(L);}}
+  if(!lots.length){pendingOpenImport=false;toast('⚠ Rien à importer : '+refus.map(x=>'« '+x[0]+' » ('+x[1]+')').join(', ')+'.',9000,true);return;}
+  await _importLots(lots,null,lots.length>1||refus.length?{n:files.length,refus}:null);}
 async function _importRead(buf,lbl,ia){
+  const L=await _importParse(buf,ia);
+  if(L.err){pendingOpenImport=false;
+    if(L.err==='illisible')toast('⚠ '+(lbl||'Fichier')+' illisible.');
+    else if(L.err==='struct')toast('⚠ '+(lbl||'Ce fichier')+' est un JSON valide, mais il ne contient ni « aids » ni « fiches » : '
+        +'ce n\'est pas un export de l\'application.',9000,true);
+    else toast((lbl||'Ce fichier')+' ne contient aucune aide ni protocole — rien à importer.',7000,true);
+    return;}
+  await _importLots([L],lbl,null);}
+/* LIRE un fichier d'import, sans rien écrire ni rien demander : rend un LOT {imp, zipAtts, zipVids, notion, sameSpace,
+   avis} ou {err} (`illisible` · `struct` · `vide`). */
+async function _importParse(buf,ia){
     // PARSE séparé du reste : « Fichier illisible » ne doit être dit QUE si le fichier est
     // illisible — pas quand une étape ultérieure (stockage saturé en milieu d'import…) échoue.
     // Deux formats acceptés (v4.5.0) : .json (historique) et .zip « avec documents » — détecté
@@ -39018,17 +39143,13 @@ async function _importRead(buf,lbl,ia){
       else text=new TextDecoder().decode(u8);
       const data=notion?{version:3,categories:[],protocols:notion.protocols}:JSON.parse(stripJsonFences(text));
       imp=normalizeImport(Array.isArray(data)?{fiches:data,categories:[]}:data);}
-    catch(err){pendingOpenImport=false;toast('⚠ '+(lbl||'Fichier')+' illisible.');return;}
+    catch(err){return {err:'illisible'};}
     /* STRUCTURE INCONNUE ≠ FICHIER ILLISIBLE, et le dire séparément est le vrai correctif
        (signalé à l'usage : « .json de v4 → fichier illisible »). Le fichier était parfaitement
        lisible — c'est une CLÉ qui manquait —, et le message envoyait chercher la panne du
        mauvais côté : on soupçonne l'encodage, l'archive, la conversion, jamais un nom de
        champ. Un message qui ne désigne pas sa cause coûte plus qu'un message absent. */
-    if(!Array.isArray(imp.fiches)&&!Array.isArray(imp.protocols)){
-      pendingOpenImport=false;
-      toast('⚠ '+(lbl||'Ce fichier')+' est un JSON valide, mais il ne contient ni « aids » ni « fiches » : '
-        +'ce n\'est pas un export de l\'application.',9000,true);return;}
-    try{
+    if(!Array.isArray(imp.fiches)&&!Array.isArray(imp.protocols))return {err:'struct'};
     /* ATELIER (A129) — LE GRAIN DE L'IMPORT EST L'ENTITÉ, ET LE FILTRAGE PRÉCÈDE TOUTE ÉCRITURE.
        Les deux listes sont réduites ICI à ce qui a été coché : tout ce qui suit — questions de
        destination et de fusion, `migrate`, `persist` et surtout `importAtts` — ne voit plus que
@@ -39041,14 +39162,13 @@ async function _importRead(buf,lbl,ia){
     imp.protocols=Array.isArray(imp.protocols)?imp.protocols:[];
     // A660 : AVANT l'atelier — la rangée montre donc l'état qui sera écrit.
     if(ia)[imp.fiches,imp.protocols].forEach(l=>l.forEach(x=>{if(x&&typeof x==='object'&&typeof x.status!=='string')x.status='draft';}));
-    if(!imp.fiches.length&&!imp.protocols.length){
-      pendingOpenImport=false;
-      toast((lbl||'Ce fichier')+' ne contient aucune aide ni protocole — rien à importer.',7000,true);return;}
+    if(!imp.fiches.length&&!imp.protocols.length)return {err:'vide'};
     /* Fichier venu du MÊME espace local ? (empreinte d'origine, cf. commentaire de section).
        REMONTÉ AVANT L'ATELIER (A130) : c'est lui qui décide si un identifiant sera CONSERVÉ, donc
        s'il peut y avoir doublon — sans lui, la rangée annoncerait « déjà présent » sur un import
        venu d'ailleurs, dont les ids sont de toute façon régénérés à l'écriture. */
     /* A562 : ce qui n'a pas pu entrer se DIT avant l'atelier (images introuvables, au-delà du plafond, texte tronqué). */
+    let avis='';
     if(notion&&(notion.manque||notion.illis||notion.trop||notion.long||notion.videos)){
       const m=[];
       if(notion.manque)m.push(notion.manque+' image'+(notion.manque>1?'s':'')+' introuvable'+(notion.manque>1?'s':'')+(notion.seul?' — importez plutôt le .zip de l’export Notion, qui les contient':' dans l’archive')+' (nommée'+(notion.manque>1?'s':'')+' dans le texte)');
@@ -39056,9 +39176,21 @@ async function _importRead(buf,lbl,ia){
       if(notion.trop)m.push(notion.trop+' image'+(notion.trop>1?'s':'')+' au-delà de '+MAX_IMG_PER_ENTITY+' par protocole, non importée'+(notion.trop>1?'s':''));
       if(notion.long)m.push('texte au-delà de '+MD_MAX_CHARS.toLocaleString('fr-FR')+' caractères, tronqué');
       if(notion.videos)m.push(notion.videos+' vidéo'+(notion.videos>1?'s':'')+' non importée'+(notion.videos>1?'s':'')+' (nommée'+(notion.videos>1?'s':'')+' dans le texte)');   // A756
-      toast('△ '+m.join(' · ')+'.',10000,true);}
+      avis=m.join(' · ');}
     const sameSpace=(typeof imp.origin==='string')&&imp.origin===spaceTag(currentSpace());
-    const atelier=await importWorkshop(imp,!!zipAtts,sameSpace,lbl);
+    return {imp,zipAtts,zipVids,notion,sameSpace,avis};}
+/* ÉCRIRE un ou plusieurs lots lus : l'atelier (un seul), les questions, les écritures. `multi` (A1007) : {n, refus}. */
+async function _importLots(lots,lbl,multi){
+    try{
+    lots.forEach((L,k)=>{L.k=k;L.remap=new Map();});   // A669 : un même document du fichier, cité par plusieurs éléments, entre UNE fois — par FICHIER
+    const un=lots.length===1&&!multi?lots[0]:null;
+    /* Les éléments de tous les lots, dans l'ordre des fichiers ; `srcF`/`srcP` : le lot de chacun, en parallèle. */
+    const imp={fiches:[],protocols:[]},srcF=[],srcP=[];
+    lots.forEach(L=>{L.imp.fiches.forEach(d=>{imp.fiches.push(d);srcF.push(L);});L.imp.protocols.forEach(d=>{imp.protocols.push(d);srcP.push(L);});});
+    {const av=lots.filter(L=>L.avis).map(L=>(un?'':'« '+L.nom+' » : ')+L.avis);if(av.length)toast('△ '+av.join(' — ')+'.',10000,true);}
+    const sameSpace=un?un.sameSpace:false;
+    const atelier=await importWorkshop(imp,lots.some(L=>!!L.zipAtts),sameSpace,lbl,
+      {un:!!un,src:{f:srcF,p:srcP},n:multi?multi.n:lots.length,refus:multi?multi.refus:[],biblio:lots.some(L=>L.imp.fiches.length+L.imp.protocols.length>1)});
     if(!atelier){pendingOpenImport=false;return;}
     const sel=atelier.sel,destOf=atelier.dest;
     /* LA DESTINATION VOYAGE AVEC SON ENTITÉ (A159). Les deux tableaux sont filtrés sur la
@@ -39066,11 +39198,11 @@ async function _importRead(buf,lbl,ia){
        passage. Une destination transportée « à côté » — retrouvée après coup par l'index d'origine
        — se serait désalignée au premier filtrage, et le défaut aurait été d'écrire une fiche dans
        la bibliothèque de sa voisine : silencieux, et faux là où ça compte le plus. */
-    const garde=(arr,pfx)=>{const out=[],dst=[];
+    const garde=(arr,pfx,src)=>{const out=[],dst=[],lot=[];
       arr.forEach((d,i)=>{const k=pfx+i;if(!sel.has(k))return;
-        out.push(d);dst.push(destOf[k]||{lib:null,cat:IMP_KEEP});});
-      return {out,dst};};
-    const F=garde(imp.fiches,'f:'),P=garde(imp.protocols,'p:');
+        out.push(d);dst.push(destOf[k]||{lib:null,cat:IMP_KEEP});lot.push(src[i]);});   // A1007 : et son lot, dans le même passage
+      return {out,dst,lot};};
+    const F=garde(imp.fiches,'f:',srcF),P=garde(imp.protocols,'p:',srcP);
     imp.fiches=F.out;imp.protocols=P.out;
     /* LES CATÉGORIES SUIVENT LA SÉLECTION (A130). Elles entraient TOUTES, y compris celles que
        seules les entités décochées employaient : on repartait avec des catégories vides dans son
@@ -39079,10 +39211,10 @@ async function _importRead(buf,lbl,ia){
        A159 RESSERRE ENCORE : une catégorie du fichier n'est retenue que si une entité gardée la
        GARDE. Celles dont toutes les entités ont été rangées ailleurs à l'atelier n'ont plus rien
        à écrire — les faire entrer serait la même catégorie vide, par une autre porte. */
-    {const gardees=new Set();
-      const vus=(o,d)=>{if(!d.into&&d.cat===IMP_KEEP&&o&&o.category)gardees.add(o.category);};
-      F.out.forEach((o,i)=>vus(o,F.dst[i]));P.out.forEach((o,i)=>vus(o,P.dst[i]));
-      imp.categories=(Array.isArray(imp.categories)?imp.categories:[]).filter(c=>c&&gardees.has(c.id));}
+    {lots.forEach(L=>{L.gardees=new Set();});   // A1007 : par FICHIER — un id de catégorie n'a de sens que dans le sien
+      const vus=(o,d,L)=>{if(!d.into&&d.cat===IMP_KEEP&&o&&o.category)L.gardees.add(o.category);};
+      F.out.forEach((o,i)=>vus(o,F.dst[i],F.lot[i]));P.out.forEach((o,i)=>vus(o,P.dst[i],P.lot[i]));
+      lots.forEach(L=>{L.cats=sanitizeCats((Array.isArray(L.imp.categories)?L.imp.categories:[]).filter(c=>c&&L.gardees.has(c.id)));});}
     const nSel=imp.fiches.length+imp.protocols.length;
     /* LA QUESTION « OÙ ? » A DISPARU, ET C'EST LE CŒUR D'A159 : elle ne pouvait proposer que la
        bibliothèque déjà sélectionnée à l'accueil, en oui/non, pour le fichier ENTIER. L'atelier
@@ -39101,7 +39233,9 @@ async function _importRead(buf,lbl,ia){
     /* ⚠ « REMPLACER » N'EST PLUS PROPOSÉ vers PLUSIEURS bibliothèques (A159) : une suppression
        totale doit NOMMER ce qu'elle vide — le geste reste possible une destination à la fois ;
        la fusion n'a jamais exigé de destination unique. Détail : doctrine-js.md J198. */
-    const merge=(nSel>1&&libs.length===1)?await confirmDlg('Import de '+nSel+' éléments.',{title:'Importer',yes:'Fusionner avec '+scopeLbl,no:'REMPLACER '+scopeLbl}):true;
+    /* A1007 : …ni depuis PLUSIEURS fichiers — « remplacer par ce que j'ai coché dans trois fichiers » n'est le geste de
+       personne, et la file ne le proposait jamais pour des fichiers d'un élément. L'atelier le dit (`multi.biblio`). */
+    const merge=(un&&nSel>1&&libs.length===1)?await confirmDlg('Import de '+nSel+' éléments.',{title:'Importer',yes:'Fusionner avec '+scopeLbl,no:'REMPLACER '+scopeLbl}):true;
     if(merge===null){pendingOpenImport=false;return;}
     const hasProtos=Array.isArray(imp.protocols)&&imp.protocols.length>0;
     // « par les n éléments COCHÉS », et non « par le contenu du fichier » : depuis l'atelier, les
@@ -39128,12 +39262,11 @@ async function _importRead(buf,lbl,ia){
        défaut fermé en v5.10.9. Résolution PARESSEUSE (création à la demande, dans la bibliothèque
        qui réclame). Détail : doctrine-js.md J199. */
     const catMap=Object.create(null);
-    const srcCats=sanitizeCats(imp.categories);
     const catsTouchees=new Set();
-    const resoudreCat=(lib,id)=>{
-      const k=(lib||'')+'\u0000'+id;
+    const resoudreCat=(lib,id,L)=>{
+      const k=(lib||'')+'\u0000'+L.k+'\u0000'+id;   // A1007 : (bibliothèque, FICHIER, id source)
       if(k in catMap)return catMap[k];
-      const c=srcCats.find(x=>x.id===id);
+      const c=L.cats.find(x=>x.id===id);
       if(!c){catMap[k]='';return '';}
       const slug=catSlug(c.name);
       const dej=slug?catsForScope(lib).find(x=>catSlug(x.name)===slug):null;
@@ -39150,11 +39283,14 @@ async function _importRead(buf,lbl,ia){
     const existing=new Set(fiches.map(x=>x.id));
     /* A709 : un doublon n'existe que pour un fichier de CE MÊME espace (J191, J194) — venu d'ailleurs, l'id est
        régénéré ; la question était pourtant posée, et « Remplacer » écrasait une aide locale sans rapport. */
-    const clashes=(merge&&sameSpace)?imp.fiches.filter(d=>d&&d.id&&existing.has(d.id)).length:0;
+    /* A1007-A1008 : compté PAR ÉLÉMENT selon SON fichier, et le même élément coché dans deux fichiers compte aussi — c'est
+       le même parcours que la boucle d'écriture (`vu` grandit comme `existing`). */
+    const heurts=(arr,lot,loc)=>{const vu=new Set(loc);let n=0;arr.forEach((d,i)=>{if(!lot[i].sameSpace||!d||!d.id)return;if(vu.has(d.id))n++;else vu.add(d.id);});return n;};
+    const clashes=merge?heurts(imp.fiches,F.lot,existing):0;
     // Les doublons de PROTOCOLES sont soumis à la MÊME question (une seule, groupée) : ils étaient
     // remplacés en silence, contrairement à la promesse « mêmes règles que les fiches ».
     const existingP0=new Set(protocols.map(x=>x.id));
-    const clashesP=(merge&&sameSpace&&hasProtos)?imp.protocols.filter(d=>d&&d.id&&existingP0.has(d.id)).length:0;
+    const clashesP=(merge&&hasProtos)?heurts(imp.protocols.filter((d,i)=>!P.dst[i].into),P.lot.filter((l,i)=>!P.dst[i].into),existingP0):0;   // versé dans un protocole existant : pas un doublon
     let replace=(clashes+clashesP)?await confirmDlg([clashes?clashes+' aide(s)':'',clashesP?clashesP+' protocole(s)':''].filter(Boolean).join(' et ')+' déjà présent(e)(s) (même identifiant).',{title:'Doublons détectés',yes:'Remplacer les existants',no:'Garder les deux'}):false;
     if(replace===null){pendingOpenImport=false;return;}
     const added=[];
@@ -39168,9 +39304,9 @@ async function _importRead(buf,lbl,ia){
        partagé par les fiches et les protocoles, parce que la règle est la même et qu'écrite deux
        fois elle divergerait. `IMP_KEEP` = garder la catégorie du fichier, résolue par son nom dans
        CETTE bibliothèque ; sinon la catégorie choisie à l'atelier, qui vient déjà de son jeu. */
-    const poserDest=(d,dst)=>{
+    const poserDest=(d,dst,L)=>{
       d.library=dst.lib||null;   // migrate() vide libraryId (sécurité) -> on pose la destination choisie
-      d.category=(dst.cat===IMP_KEEP)?(d.category?resoudreCat(d.library,d.category):'')
+      d.category=(dst.cat===IMP_KEEP)?(d.category?resoudreCat(d.library,d.category,L):'')
                                      :(dst.cat||'');
       // Référence orpheline (catégorie absente du jeu de la bibliothèque de destination) : on la
       // vide plutôt que de laisser migrateCategories() la transformer en catégorie fantôme (elle
@@ -39180,41 +39316,40 @@ async function _importRead(buf,lbl,ia){
        par `importAtts` (binaire absent du fichier, illisible ou trop lourd). */
     let ratees=0,docsEc=0;
     const pOk=async d=>{const ok=await persist(d);if(!ok)ratees++;return ok;},pPOk=async d=>{const ok=await persistProtocol(d);if(!ok)ratees++;return ok;};
-    const _attRemap=new Map();   // A669 : un même document du fichier, cité par plusieurs éléments, entre UNE fois
-    const atts=async d=>{const n0=(d.docs||[]).length;await importAtts(d,zipAtts,sameSpace,_attRemap);docsEc+=n0-(d.docs||[]).length;};
+    const atts=async(d,L)=>{const n0=(d.docs||[]).length;await importAtts(d,L.zipAtts,L.sameSpace,L.remap);docsEc+=n0-(d.docs||[]).length;};
     // A757 : les vidéos d'un protocole — même espace, ou ids neufs posés par l'import Notion : gardés ; sinon ids neufs.
-    let vidsEc=0;const vids=async d=>{vidsEc+=await importVids(d,zipVids,sameSpace||!!notion);};
+    let vidsEc=0;const vids=async(d,L)=>{vidsEc+=await importVids(d,L.zipVids,L.sameSpace||!!L.notion);};
     // A759 : au-delà de 10 Mo d'images, le choix de la rangée (compresser, ou ne garder que ce qui tient) — compté, dit.
     let imgComp=0,imgHors=0;const imgz=async(d,dst)=>{const r=await impImgFit(d,dst&&dst.imgz);imgComp+=r.comp;imgHors+=r.hors;};
-    for(let i=0;i<imp.fiches.length;i++){const d=migrate(imp.fiches[i]);
+    for(let i=0;i<imp.fiches.length;i++){const d=migrate(imp.fiches[i]),L=F.lot[i];
       d.deletedAt=null;   // A669 : un fichier n'apporte jamais une suppression (seuls le stockage et le serveur portent des tombes)
-      poserDest(d,F.dst[i]);
+      poserDest(d,F.dst[i],L);
       await imgz(d,F.dst[i]);   // A759
       // Documents PDF : binaires du .zip restaurés s'ils manquent, références sans binaire
       // conservées seulement en même espace (cf. importAtts — jamais d'écrasement d'un existant).
-      await atts(d);
-      if(d.id&&existing.has(d.id)&&replace){if(await pOk(d)){const j=fiches.findIndex(x=>x.id===d.id);if(j>=0)fiches[j]=d;else fiches.push(d);added.push(d.id);}}
-      else{if(!d.id||existing.has(d.id)||!sameSpace)d.id=uid();existing.add(d.id);if(await pOk(d)){fiches.push(d);added.push(d.id);}}}
+      await atts(d,L);
+      if(L.sameSpace&&d.id&&existing.has(d.id)&&replace){if(await pOk(d)){const j=fiches.findIndex(x=>x.id===d.id);if(j>=0)fiches[j]=d;else fiches.push(d);if(added.indexOf(d.id)<0)added.push(d.id);}}
+      else{if(!d.id||existing.has(d.id)||!L.sameSpace)d.id=uid();existing.add(d.id);if(await pOk(d)){fiches.push(d);added.push(d.id);}}}
     // PROTOCOLES du fichier (champ facultatif `protocols`, absent des anciens exports) : mêmes
     // règles que les fiches (assainissement migrateProtocol, ids conservés si même espace,
     // documents PDF restaurés/filtrés par importAtts).
     let addedP=0,dernierP=null,imgsHors=0,txtCoupes=0;const versees=[];   // A754 : ce qu'un versement n'a pas pu garder se DIT
     if(hasProtos){const existingP=new Set(protocols.map(x=>x.id));
-      for(let i=0;i<imp.protocols.length;i++){const d=migrateProtocol(imp.protocols[i]);d.deletedAt=null;   // A669
+      for(let i=0;i<imp.protocols.length;i++){const d=migrateProtocol(imp.protocols[i]),L=P.lot[i];d.deletedAt=null;   // A669
         // A611 : versée dans une référence existante — son contenu (et ses images) s'y ajoute ; rien d'autre ne change.
         {const tg=P.dst[i].into&&protocols.find(x=>x.id===P.dst[i].into);
           if(tg&&canEditFiche(tg)){const n=migrateProtocol(JSON.parse(JSON.stringify(tg))),b0=String(n.body||'').replace(/\s+$/,''),b1=String(d.body||'').trim();
             n.body=b0?(b1?b0+'\n\n'+b1:b0):b1;if(n.body.length>MD_MAX_CHARS)txtCoupes++;
             const ims=(n.images||[]).slice();(d.images||[]).forEach(im=>{if(!im||!im.id||ims.some(x=>x.id===im.id))return;if(ims.length<MAX_IMG_PER_ENTITY)ims.push(im);else imgsHors++;});n.images=ims;
             await imgz(n,P.dst[i]);   // A759 : le poids de ce qui sera écrit (la cible et ce qu'on y verse)
-            await vids(d);const vs=(n.videos||[]).slice();(d.videos||[]).forEach(v=>{if(!v||vs.some(x=>x.id===v.id))return;if(vs.length<MAX_VID_PER_ENTITY)vs.push(v);else vidsEc++;});n.videos=vs;   // A757
+            await vids(d,L);const vs=(n.videos||[]).slice();(d.videos||[]).forEach(v=>{if(!v||vs.some(x=>x.id===v.id))return;if(vs.length<MAX_VID_PER_ENTITY)vs.push(v);else vidsEc++;});n.videos=vs;   // A757
             const m=migrateProtocol(n);if(await pPOk(m)){const j=protocols.findIndex(x=>x.id===m.id);if(j>=0)protocols[j]=m;versees.push(m.title||'Sans titre');}
             continue;}}
-        poserDest(d,P.dst[i]);   // même règle que les fiches, même code
+        poserDest(d,P.dst[i],L);   // même règle que les fiches, même code
         await imgz(d,P.dst[i]);   // A759
-        await atts(d);await vids(d);   // A757 : et ses vidéos
-        if(d.id&&existingP.has(d.id)&&replace){if(await pPOk(d)){const j=protocols.findIndex(x=>x.id===d.id);if(j>=0)protocols[j]=d;else protocols.push(d);addedP++;}}
-        else{if(!d.id||existingP.has(d.id)||!sameSpace)d.id=uid('p');existingP.add(d.id);if(await pPOk(d)){protocols.push(d);addedP++;dernierP=d.id;}}}}
+        await atts(d,L);await vids(d,L);   // A757 : et ses vidéos
+        if(L.sameSpace&&d.id&&existingP.has(d.id)&&replace){if(await pPOk(d)){const j=protocols.findIndex(x=>x.id===d.id);if(j>=0)protocols[j]=d;else protocols.push(d);addedP++;}}
+        else{if(!d.id||existingP.has(d.id)||!L.sameSpace)d.id=uid('p');existingP.add(d.id);if(await pPOk(d)){protocols.push(d);addedP++;dernierP=d.id;}}}}
     /* Les catégories s'enregistrent APRÈS les deux boucles : c'est là seulement qu'on sait
        lesquelles ont réellement été créées, la résolution étant paresseuse. Une par bibliothèque
        TOUCHÉE — `saveCats` horodate et marque « à pousser » PAR bibliothèque, et en marquer une
@@ -46150,7 +46285,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
   window.__ac_test__={srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
-    txNorm,ficheHaystack,protocolHaystack,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
+    txNorm,ficheHaystack,protocolHaystack,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impJumeaux,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
     pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,monPick,reviewNotes,stepNote,stepShortcut,carryParts,stepsDone,stepsSurTxt,
