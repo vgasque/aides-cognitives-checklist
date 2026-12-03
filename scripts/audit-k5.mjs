@@ -95,14 +95,31 @@ t('AUCUNE session archivée', d.sApres===d.nS, `${d.nS} → ${d.sApres}`);
 t('AUCUNE session vive', d.lApres===d.nL, `${d.nL} → ${d.lApres}`);
 t('le retour ramène à l’éditeur', d.retourEditeur);
 
-console.log('=== un point de version est posé à l’ouverture ===');
+/* A1005 (lot v6.5, amende A660) : le point de version est RETENU à l'ouverture et n'est écrit qu'à la première
+   modification enregistrée — ouvrir puis repartir sans rien changer ne laisse plus une version identique. Il porte
+   l'état d'AVANT la modification, et son origine (`src:'edit'`, A1004). */
+console.log('=== un point de version par séance de modification ===');
 const e=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
-  const id=state.draft.id; const bk=document.getElementById('hdrBack'); bk.click(); await w(700);
+  const id=state.draft.id; for(let i=0;i<3&&state.view==='edit';i++){document.getElementById('hdrBack').click();await w(800);}   // A997 : au téléphone, « ‹ » ramène d'abord d'une section au sommaire
   const av=(await Data.getBackups(id)).length;
   await openEdit(id); await __acCalme(500);
-  const ap=(await Data.getBackups(id)).length;
-  return {av,ap};});
-t('ouvrir l’éditeur pose UN point de version', e.ap===e.av+1, `${e.av} → ${e.ap}`);
+  const ouv=(await Data.getBackups(id)).length;
+  for(let i=0;i<3&&state.view==='edit';i++){document.getElementById('hdrBack').click();await w(800);}
+  const sorti=(await Data.getBackups(id)).length;
+  await openEdit(id); await __acCalme(500);
+  if(typeof edSecSet==='function')edSecSet('ident');
+  const ti=document.getElementById('f-title'),t0=ti.value;
+  ti.value=t0+' bis'; ti.dispatchEvent(new Event('input',{bubbles:true})); await w(1600);
+  const un=await Data.getBackups(id);
+  ti.value=t0+' ter'; ti.dispatchEvent(new Event('input',{bubbles:true})); await w(1600);
+  const deux=await Data.getBackups(id);
+  const der=un.slice().sort((a,b)=>b.at-a.at)[0]||{};
+  ti.value=t0; ti.dispatchEvent(new Event('input',{bubbles:true})); await w(1200);
+  edSecSet(null);
+  return {av,ouv,sorti,un:un.length,deux:deux.length,src:der.src,titre:der.data&&der.data.title,t0};});
+t('ouvrir l’éditeur puis le quitter sans rien changer n’écrit AUCUNE version (A1005)', e.ouv===e.av&&e.sorti===e.av, `${e.av} → ${e.ouv} → ${e.sorti}`);
+t('la première modification enregistrée pose UN point, et un seul pour la séance', e.un===e.av+1&&e.deux===e.un, `${e.av} → ${e.un} → ${e.deux}`);
+t('… il porte l’état d’AVANT la modification et son origine (« avant modification »)', e.src==='edit'&&e.titre===e.t0, JSON.stringify({src:e.src,titre:e.titre,t0:e.t0}));
 
 
 /* ═══ AJOUTS v4.74.0 — CE QUE L'ÉCRAN DIT, ET CE QU'IL NE REFERME PAS TOUT SEUL ═══════════════
@@ -136,10 +153,12 @@ const f2=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   const apresRendu=d().open;
   d().open=false; d().dispatchEvent(new Event('toggle')); renderEditor(); await __acCalme(400);
   const repliTenu=!d().open;
-  return {neuf,apresRendu,repliTenu};});
+  return {neuf,apresRendu,repliTenu,tgl:!!document.querySelector('.id-tgl')&&document.querySelector('.id-tgl').getClientRects().length>0};});
 t('fiche vierge : ouvert d’office', f2.neuf);
 t('titre saisi puis re-rendu : il RESTE ouvert', f2.apresRendu);
-t('replié par l’auteur : il RESTE replié', f2.repliTenu);
+/* A997 (lot v6.5) : sous 1000 px l'Identité est une SECTION du sommaire, ouverte seule — « Modifier ⌄ » n'y existe plus
+   et il n'y a plus rien à replier. Le repli tenu se mesure donc au bureau, plus bas (« l'éditeur suit les paliers »). */
+t('téléphone (A997) : l’Identité est une section — ni « Modifier ⌄ », ni repli', !f2.tgl&&!f2.repliTenu, JSON.stringify(f2));
 
 console.log('=== une section vide ne s’affiche pas ===');
 const f3=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
@@ -193,7 +212,7 @@ await p.setViewportSize({width:900,height:900});
    mesure des valeurs ABSOLUES dans un fixture partagé mesure le fixture, pas la propriété. */
 const g=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   const id=state.draft.id;
-  document.getElementById('hdrBack').click(); await w(800);
+  for(let i=0;i<3&&state.view==='edit';i++){document.getElementById('hdrBack').click();await w(800);}   // A997 : au téléphone, « ‹ » ramène d'abord d'une section au sommaire
   await openEdit(id); await __acCalme(600);
   const nb=()=>document.querySelectorAll('.blk .li').length;
   const pub=()=>((fiches.find(f=>f.id===id)||{blocks:[]}).blocks||[]).reduce((a,b)=>a+bItems(b).length,0);
@@ -275,7 +294,7 @@ const g3=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   document.querySelector('.blk .li-set').click(); await __acCalme(250);
   document.querySelector('#stepSetBody [data-rmstep]').click(); await __acCalme(250);
   const av=_edUndo.length;
-  document.getElementById('hdrBack').click(); await w(800);
+  for(let i=0;i<3&&state.view==='edit';i++){document.getElementById('hdrBack').click();await w(800);}   // A997 : au téléphone, « ‹ » ramène d'abord d'une section au sommaire
   return {av,apres:_edUndo.length,cache:document.getElementById('hdrUndo').hidden};});
 t('quitter l’éditeur vide l’anneau', g3.av>0&&g3.apres===0&&g3.cache, JSON.stringify(g3));
 
@@ -468,8 +487,8 @@ t('associer une image la met sur UN SEUL bloc', P.porteurs===1, String(P.porteur
 t('… et le sélecteur montre le porteur', P.memorise);
 t('« aucun bloc » détache', P.detache===0, String(P.detache));
 t('compte de relecture : masqué à zéro remarque', P.revZero);
-// A933 (planche 6) : le compte est NEUTRE — « Relecture · 1 », plus le △ d'une dose.
-t('… affiché avec son compte au-delà, neutre (« Relecture · 1 », sans △)', !P.revUn.cache&&P.revUn.txt==='Relecture · 1', JSON.stringify(P.revUn));
+// A933 (planche 6) : le compte est NEUTRE, plus le △ d'une dose. A999 (lot v6.5) : il se lit « 1 remarque ».
+t('… affiché avec son compte au-delà, neutre (« 1 remarque », sans △)', !P.revUn.cache&&P.revUn.txt==='1 remarque', JSON.stringify(P.revUn));
 t('… et il ancre en DÉPLIANT le volet', P.voletOuvert);
 
 console.log('=== lot 3 : le placard de l’essai ===');
@@ -523,10 +542,16 @@ await calme(p, 400);
   await p.setViewportSize({width:820,height:820}); await calme(p, 500);
   const etroit=await p.evaluate(()=>({side:!!document.querySelector('#editSide .flow-scroll'),
     flux:!!document.querySelector('.flow-prev'),
-    dansLeFlux:!!document.querySelector('.ed-slist .flow-prev')}));
+    dansLeFlux:!!document.querySelector('.ed-slist .flow-prev,.eso-fp .flow-prev')}));   // A997 : sous le sommaire, après ses rangées
   await p.setViewportSize({width:1250,height:820}); await calme(p, 500);
   const retour=await p.evaluate(()=>({side:!!document.querySelector('#editSide .flow-scroll'),
     flux:!!document.querySelector('.flow-prev')}));
+  /* Le repli de l'Identité tenu d'un rendu à l'autre (v4.74.0) : au bureau, seul endroit où il existe encore (A997). */
+  const repli=await p.evaluate(async()=>{const d=()=>document.querySelector('details.ed-ident');
+    d().open=true; d().dispatchEvent(new Event('toggle')); renderEditor(); await __acCalme(400);const ouvert=d().open;
+    d().open=false; d().dispatchEvent(new Event('toggle')); renderEditor(); await __acCalme(400);
+    return {ouvert,replie:!d().open,tgl:document.querySelector('.id-tgl').getClientRects().length>0};});
+  t('bureau : l’Identité repliée par l’auteur RESTE repliée, ouverte elle reste ouverte', repli.ouvert&&repli.replie&&repli.tgl, JSON.stringify(repli));
   t('≥ 1000 px : le schéma vit dans la colonne collante', large.side&&!large.flux, JSON.stringify(large));
   t('< 1000 px : il redescend, entrebâillé, DANS le flux',
     !etroit.side&&etroit.flux&&etroit.dansLeFlux, JSON.stringify(etroit));
