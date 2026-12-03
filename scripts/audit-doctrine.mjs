@@ -2368,7 +2368,9 @@ await sec('BANDEAU · il ne porte plus que l’exception', async () => {
     const enLigne=!!btd&&getComputedStyle(btd).display!=='none'&&btd.getBoundingClientRect().width>0&&/adulte/.test(btd.textContent)
       &&bt.scrollWidth<=bt.clientWidth+1&&bt.scrollHeight<=bt.clientHeight+1;
     const crise=Object.assign(lire(),{titreBarre:bt.textContent.trim(),
-      disc:enLigne||(discVu&&!bt.contains(bd)&&bt.scrollWidth>bt.clientWidth),
+      /* A971 : hors `chrome-hdr`, titre et discriminant tiennent sur UNE ligne — le discriminant est peint à côté du
+         titre, hors de sa chaîne, que le titre soit ellipsé ou non, et sur la MÊME ligne que lui. */
+      disc:enLigne||(discVu&&!bt.contains(bd)&&Math.abs(bd.getBoundingClientRect().bottom-bt.getBoundingClientRect().bottom)<=6),
       /* v5.6 (A14) : la pilule de mode a cédé la place au SUR-TITRE, dans la zone d'identité. A920 (témoin réécrit) :
          le sur-titre ne dit plus « Session » (il pouvait rester masqué sur une aide sans catégorie) — le témoin de crise
          lit donc l'énoncé du mode là où il vit désormais, la capsule (« ● Session »). */
@@ -4732,7 +4734,9 @@ await sec('A7 · « Vérifier » sur un bloc sans challenge', async () => {
     renderOvOnly();await __acCalme(350);
     const reste=bItems(bloc).filter(it=>(it.expect||'').trim()).length;
     const v=document.querySelector('[data-ovverify]');
-    const c=document.querySelector('[data-ovnext]');
+    /* A972 : à droite du bouton, le TEXTE « n étapes restantes » tant qu'il reste des étapes, « Continuer » ensuite —
+       même place ; on mesure celui des deux qui est à l'écran. */
+    const c=[...document.querySelectorAll('.ov-block.cur [data-ovrest],.ov-block.cur [data-ovnext]')].find(x=>!x.hidden);
     const vr=v&&v.getBoundingClientRect(),cr=c&&c.getBoundingClientRect();
     const geo=v&&c?{gauche:vr.left<cr.left,rangee:Math.abs(vr.top-cr.top)<=6,h:Math.round(vr.height)}:null;
     if(!v)return {reste,present:false,geo:null};
@@ -4792,7 +4796,7 @@ await sec('A7 · « Vérifier » sur un bloc sans challenge', async () => {
   /* Le libellé est celui de la MAQUETTE (décision de l'auteur) : « :: » nomme la passe
      challenge-réponse, il n'annonce pas un pré-requis du bloc — c'est la CONDITION qui était
      fautive, pas le mot. */
-  t('… et il porte son libellé, sans le symbole d’auteur « :: » (audit UX 27/09/2026, P4)', r.txt==='Vérifier', r.txt);
+  t('… et il porte son libellé, sans le symbole d’auteur « :: » (audit UX 27/09/2026, P4)', r.txt==='Relire à voix haute', r.txt);   // A973
   t('… à gauche de « Continuer », dans la même rangée de pied (A7)',
     !!r.geo&&r.geo.gauche===true&&r.geo.rangee===true, JSON.stringify(r.geo));
   t('… cible ≥ 44 px', !!r.geo&&r.geo.h>=44, r.geo?r.geo.h+' px':'—');
@@ -16659,14 +16663,15 @@ await sec('Session · A920-A922 sur-titre sans « Session », Horodater sans ala
     const s0=sur(),g0=geo();const b=document.getElementById('sessStart');if(!b)return {li:false};
     b.click();await __acCalme(600);window.scrollTo(0,0);await __acCalme(200);
     const g1=geo(),s1=sur();
-    /* Même session, sur-titre rendu présent (un code) : le titre doit être à la même place qu'en son absence. */
+    /* A971 (témoin réécrit) : la catégorie · code ne monte plus dans la barre d'une aide — avec un code, le sur-titre
+       reste muet et rien ne bouge. */
     state.fiche.code='TÉM';render();await __acCalme(300);window.scrollTo(0,0);await __acCalme(200);const g2=geo(),s2=sur();
     state.fiche.code='';render();await __acCalme(300);
     return {li:true,s0,s1,s2,started:!!Runtime.started,g0,g1,g2,dh:g1.h-g0.h,dt:g2.t-g1.t,dh2:g2.h-g1.h};});
   t('A920 · témoin : avant le premier geste le sur-titre dit « Avant la session », après il se tait',
     geste.li&&/Avant la session/.test(geste.s0)&&geste.started&&!/Session/i.test(geste.s1),JSON.stringify(geste));
-  t('A920 · … et l’en-tête ne change pas de hauteur ; avec ou sans sur-titre, le titre reste à sa place (ECAM)',
-    !geste.s1&&!!geste.s2&&geste.dh===0&&geste.dh2===0&&geste.dt===0,JSON.stringify(geste));
+  t('A920 · … et l’en-tête ne change pas de hauteur ; A971 · un code ne ramène pas le sur-titre, le titre reste à sa place (ECAM)',
+    !geste.s1&&!geste.s2&&geste.dh===0&&geste.dh2===0&&geste.dt===0,JSON.stringify(geste));
   const tk=await page.evaluate(async()=>{document.getElementById('tkKey').click();await __acCalme(400);
     const sh=document.getElementById('dockSheet'),ch=[...sh.querySelectorAll('.ds-chip')];
     const o={ouverte:!sh.hidden,alarme:/étapes? critiques? en attente/i.test(sh.textContent)||!!sh.querySelector('.ds-warn'),

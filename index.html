@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Q20ZnrxztEZ7SjFRhG3ws4akpmQokM4ID3gMDl1zRdw='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-fvEu7ZdWZK89qpR+wWzRVJXOA4Zcg+0OGUp8UMbF2bA='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -1549,9 +1549,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* Jamais de coupe : ni ellipse, ni line-clamp (le discriminant, dans la chaîne, serait coupé le premier — K6).
      Sous 360 px effectifs et en paysage bas, la hauteur manque : on revient à la ligne ellipsée d'avant, discriminant
      HORS de la chaîne (#brandDisc), et le budget du chrome tient (audit-budget). */
-  html:not(.zw360):not(.zh500) header.bar.crisis #brandTitle{white-space:normal;text-overflow:clip}
-  html:not(.zw360):not(.zh500) header.bar.crisis #brandTitle .bt-d{display:inline}
-  html:not(.zw360):not(.zh500) header.bar.crisis #brandDisc{display:none}
+  /* A971 (amende A571, A712) — EN SESSION, TITRE ET DISCRIMINANT SUR UNE LIGNE dès que la capsule est SOUS l'en-tête
+     (téléphone, tablette, bureau < 1440) : le titre s'ellipse, le discriminant reste entier à sa droite (`#brandDisc`,
+     hors de la chaîne — K6). Le titre sur deux lignes laissait « · adulte » seul, le point en tête de ligne (A621),
+     et coûtait une ligne d'en-tête à chaque bloc. Le passage à la ligne d'A571/A712 ne reste que là où la capsule est
+     DANS l'en-tête (`chrome-hdr`) : le titre y est borné par elle, et la hauteur est déjà celle de la capsule. */
+  html:not(.zw360):not(.zh500) body.chrome-hdr header.bar.crisis #brandTitle{white-space:normal;text-overflow:clip}
+  html:not(.zw360):not(.zh500) body.chrome-hdr header.bar.crisis #brandTitle .bt-d{display:inline}
+  html:not(.zw360):not(.zh500) body.chrome-hdr header.bar.crisis #brandDisc{display:none}
   header.bar.titled:not(.ttl-on) #brandDisc{display:none}
   .brand-sur .bs-cat:not([hidden])~.bs-m:not(:empty)::before{content:"·";margin:0 6px;color:var(--line-strong);font-weight:400}
   /* v5.30 (maquette v5) : CATÉGORIE · CODE ouvrent le sur-titre, encre neutre, pastille CARRÉE de
@@ -1897,6 +1902,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .sd-in:not(:has(.sd-start:not([hidden]))){border-radius:999px}
   .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key{flex:1 1 auto;justify-content:flex-start;padding:8px 8px 6px;border-radius:999px}
   .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key .dp-ic{flex:none;position:relative;width:20px;height:20px}
+  /* A969 — AUCUNE TOUCHE DU QUAI SOUS 44 px (règle 9). En `flex:1 1 auto` une touche prend la largeur de son mot : « Fin »
+     faisait 39 px à côté de « FV réfractaire » et 32 px à côté de « Bronchospasme » (mesuré à 390 px), sans halo — un
+     toucher 20 px à droite de son centre tombait sur « Tout voir ». Le plancher est sur la BOÎTE, pas un halo : deux
+     touches voisines ne peuvent pas se partager un halo latéral. La place vient des voisines, et si un mot ne tient
+     plus c'est tout le quai qui descend d'un cran (`fitQuaiLbls`, A511) — le nom le plus long cède, jamais la cible. */
+  .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key{min-width:var(--hit)}
   .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key .dp-ic svg{width:17px;height:17px}
   #sessionDock.sd-h .sd-in .sd-key{flex-direction:row;justify-content:center;align-items:center;gap:8px;min-height:48px;padding:0 16px}
   #sessionDock.sd-h .sd-in .sd-key .dp-lbl{white-space:nowrap;min-width:0}
@@ -2147,6 +2158,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   #cbTimers .seg.rdy{background:none;box-shadow:inset 0 0 0 1px var(--sys-line)}
   #cbTimers .seg.rdy .seg-l{display:flex;align-items:center;gap:4px}
   #cbTimers .seg.rdy .seg-pl{flex:none}
+  /* A970 : tant que rien n'est lancé, le nom du minuteur prêt a SA largeur (« ▸ CYCLE RCP », plus « CYCLE RC ») — la
+     tuile ne rétrécit pas, et le compteur voisin lui rend la sienne (son nom passe sur deux lignes plus étroites).
+     Posée à la mesure par `updateRtStrip` (`rdy-w`), jamais si le nom du compteur devait s'ellipser (A462). */
+  #cbTimers .seg.rdy.rdy-w{flex-shrink:0}
+  #cbTimers .seg.rdy.rdy-w~.seg.cnt{min-width:0;padding:0 6px;gap:6px}
   #cbTimers .seg.rdy .seg-t{color:var(--sys-ink-2)}
   @media (hover:hover){#cbTimers .seg.rdy:hover{background:var(--sys-2)}}
   #cbTimers .seg:not(.glb) .seg-l{color:var(--sys-ink)}   /* sur la tuile (--sys-2), l'encre secondaire tombe à 3,1:1 */
@@ -5165,15 +5181,20 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      « Noter l'heure » tonal, complication en CONTOUR d'alerte — jamais remplie (v4.26.1) —,
      « Vérifier » neutre. Sélecteur (0,2,0) requis pour battre `.ov-redo` quel que soit l'ordre.
      Pied : « Vérifier :: » à gauche, « Continuer » dernier, un seul rang. Détail : doctrine-css.md C76. */
-  .flow-ctrl.has-ver{display:flex;gap:8px;align-items:stretch}
+  .flow-ctrl.has-ver{display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch}
   .flow-ctrl.has-ver .blk-ver{flex:none;min-height:56px;padding:0 16px;border:1px solid transparent;border-radius:var(--r-4);background:var(--amb-2);color:var(--ink);font-family:inherit;font-size:var(--t-item);font-weight:700;white-space:nowrap;cursor:pointer}
   .flow-ctrl.has-ver .blk-ver:hover{background:var(--amb-2)}
   .flow-ctrl.has-ver .blk-ver:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .flow-ctrl.has-ver .btn.cont{flex:1;min-width:0}
-  /* A571 : les deux boutons du pied de bloc en CAPSULES de 48 px, 15 px gras — « Cochez les 2 restantes » tenait sur deux
-     lignes (70 px) à 390 px. Rien d'autre ne change : registre, mots, ordre (A235, A375, A534). */
+  /* A571 : les deux boutons du pied de bloc en CAPSULES de 48 px, 15 px gras (le texte d'A972 garde cette hauteur). */
   .ov-block .flow-ctrl .btn.cont{min-height:48px;font-size:var(--t-item);font-weight:700;border-radius:999px;padding:6px 18px;line-height:1.25}
   .ov-block .flow-ctrl.has-ver .blk-ver{min-height:48px;border-radius:999px;padding:0 18px}
+  /* A973 : « Relire à voix haute » est plus long que « Vérifier ». Au téléphone (< 560 px effectifs), quand « Continuer —
+     … → » existe à côté, il passe sur deux lignes et lui rend la largeur — sinon la destination s'écrivait sur trois. */
+  html.zw560:not(.zw360) .ov-block .flow-ctrl.has-ver:has(.btn.cont:not([hidden])) .blk-ver{white-space:normal;max-width:8em;padding:4px 12px;line-height:1.2;text-align:center;text-wrap:balance}
+  html.zw560 .ov-block .flow-ctrl.has-ver .btn.cont{padding:6px 12px;text-wrap:balance}
+  /* Sous 360 px effectifs, dès le texte « n étapes restantes » : sur une ligne, le bouton ne lui laissait rien. */
+  html.zw360 .ov-block .flow-ctrl.has-ver .blk-ver{white-space:normal;max-width:6.4em;padding:4px 8px;line-height:1.2;text-align:center;text-wrap:balance}
   .cx-row .blk-act{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;
     border:1px solid var(--line-strong);border-radius:8px;background:var(--work);
     font-family:inherit;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer}
@@ -6635,18 +6656,17 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* Registre CONFIRMATION sur un bouton (V5) : « Continuer » quand le bloc est entièrement coché. */
   .btn.okay{background:var(--ok);border-color:var(--ok);color:var(--work)}
   .btn.okay:hover{background:color-mix(in srgb,var(--ok) 88%,var(--ink));border-color:var(--ok)}
-  /* Bouton CONTINUER (canvas section 6) : min 50px, 800 ; désactivé = contour + libellé qui dit
-     POURQUOI (« Cochez les étapes restantes (2) ») ; actif = vert plein + destination annoncée. */
-  /* v5.30 (maquette v5) : « Continuer » est un bouton PLEIN (--act) de 60 px, --r-4 ; tant qu'il
-     reste des étapes, une surface d'ambiance (« Cochez les étapes restantes (n) »). */
+  /* v5.30 (maquette v5) : « Continuer » est un bouton PLEIN (--act) de 60 px, --r-4, qui annonce sa destination.
+     A972 : il n'existe que lorsque le bloc est coché ; avant, sa place porte un TEXTE (`.cont-rest`, « n étapes
+     restantes ») — l'état fermé `.idle`, un bouton qui n'en était pas un, est purgé. */
   .btn.cont{flex:1 1 auto;width:100%;min-height:56px;font-weight:800;font-size:var(--t-step);border-radius:var(--r-4);border:1px solid var(--work-line);background:var(--act);color:var(--on-primary);box-shadow:var(--shadow-work);display:flex;align-items:center;justify-content:center;gap:6px}
-  .btn.cont.idle{background:var(--amb-2);border-color:transparent;box-shadow:none;color:var(--ink-2);cursor:default}
+  .btn.cont[hidden],.cont-rest[hidden]{display:none}
+  .cont-rest{flex:1 1 0;min-width:0;min-height:48px;display:flex;align-items:center;justify-content:flex-end;padding:0 6px;text-align:right;font-size:var(--t-body);font-weight:600;line-height:1.25;color:var(--ink-2)}   /* 48 px : la hauteur du bouton qui prendra sa place — rien ne saute à la dernière coche (règle 11) */
   /* A662 : `.btn.okay` puis `.btn.cont`, de MÊME poids (0,2,0) — le second gagnait au repos (bleu),
      `.btn.okay:hover` (0,3,0) au survol (vert) : un bouton qui change de REGISTRE sous le pointeur.
      v5.30 fait foi : « Continuer » prêt est l'ACTION (--act, règle 8), repos comme survol. */
   .btn.cont.okay{background:var(--act);border-color:var(--work-line);color:var(--on-primary)}
   @media (hover:hover){.btn.cont.okay:hover{background:var(--act);border-color:var(--work-line);filter:brightness(1.06)}}
-  .btn.cont.idle:hover{background:var(--amb-2);border-color:transparent}   /* A662 : `transparent` effaçait l'aplat du repos */
   /* §8 fin d'algorithme : état annoncé + la session CONTINUE (Terminer ≠ terminer la session). */
   .flow-end{margin-top:16px;padding:14px;text-align:center;border:2px solid var(--done-line);border-radius:8px;color:var(--ok);font-size:15px;font-weight:800;letter-spacing:1px}
   /* ----- Vue d'ensemble du mode crise (v4.6.0) : tous les blocs à la suite ----- */
@@ -19174,7 +19194,7 @@ function updateRtStrip(now){
   const tmFiche=Object.values(Runtime.timers).filter(t=>t&&!t.adhoc);
   const rdy=(!wideRail&&started&&crisis&&!tmFiche.some(t=>t.running||timerStarted(t)||tmIsDue(t)))
     ?tmFiche.find(t=>(t.type!=='interval'||t.seconds>0)&&!want.some(x=>x.t===t)):null;
-  const rdyOf=rd=>rd&&rdy?'<span class="seg rdy" data-segrdy="'+esc(rdy.id)+'"><span class="seg-l">'+uiIcon('play',11,{cls:'seg-pl'})+esc(tmShort(rdy)||(rdy.type==='interval'?'Minuteur':'Chrono'))+'<span class="sr-only"> — prêt, toucher pour lancer</span></span><span class="seg-t">'+esc(timerDisplay(rdy,now).val)+'</span></span>':'';
+  const rdyOf=rd=>rd&&rdy?'<span class="seg rdy'+(rd===2?' rdy-w':'')+'" data-segrdy="'+esc(rdy.id)+'"><span class="seg-l">'+uiIcon('play',11,{cls:'seg-pl'})+esc(tmShort(rdy)||(rdy.type==='interval'?'Minuteur':'Chrono'))+'<span class="sr-only"> — prêt, toucher pour lancer</span></span><span class="seg-t">'+esc(timerDisplay(rdy,now).val)+'</span></span>':'';
   const cntOf=kc=>cnts.slice(0,kc).map(c=>'<span class="seg cnt"><span class="seg-l" title="'+esc(c.label||'')+'">'+esc(cnTile(c))+'</span><span class="seg-t" data-cntval="'+esc(c.id)+'">'+esc(String((Runtime.counters||{})[c.id]||0))+'</span></span>').join('');
   const chevLblOf=(n,kc,rd)=>{const ct=Math.max(0,decl.t-n-(rd?1:0)),cc=Math.max(0,decl.c-(kc||0));n=n+(rd?1:0);
     return (!wideRail&&started&&(ct||cc))
@@ -19272,13 +19292,18 @@ function updateRtStrip(now){
        montré, donc il n'entre jamais en concurrence avec un segment échu ; mais il pourrait
        manger la place du « +n », et une annonce ECAM ne se sacrifie pas pour un rappel. */
     let trouve=false;
-    /* A916 : les paires (compteurs, minuteur prêt) dans l'ordre de préférence — 1ᵉʳ compteur, puis le prêt, puis le 2ᵉ. */
-    const KR=[];for(let kc=cnts.length;kc>=0;kc--)for(let rd=rdy?1:0;rd>=0;rd--)KR.push([kc,rd]);
-    KR.sort((a,b)=>((b[0]>=1?4:0)+(b[1]?2:0)+(b[0]>=2?1:0))-((a[0]>=1?4:0)+(a[1]?2:0)+(a[0]>=2?1:0)));
+    /* A916 : les paires (compteurs, minuteur prêt) dans l'ordre de préférence — 1ᵉʳ compteur, puis le prêt, puis le 2ᵉ.
+       A970 : le prêt a DEUX formes, essayées dans cet ordre — `rd` 2, son nom ENTIER (`rdy-w` : il ne rétrécit pas, c'est
+       le compteur voisin qui rend sa largeur, tant que son propre nom tient encore sur ses deux lignes — `tient` le
+       vérifie) ; `rd` 1, la forme d'A916, où le nom s'ellipse. Le rang de sacrifice ne change pas, et le nom entier ne
+       coûte jamais le chevron : sans lui, c'est la forme d'A916 qui est essayée d'abord. */
+    const KR=[];for(let kc=cnts.length;kc>=0;kc--)for(let rd=rdy?2:0;rd>=0;rd--)KR.push([kc,rd]);
+    const krRang=x=>(x[0]>=1?8:0)+(x[1]?4:0)+(x[0]>=2?2:0)+(x[1]===2?1:0);
+    KR.sort((a,b)=>krRang(b)-krRang(a));
     for(let n=want.length;n>=0&&!trouve;n--)for(const [kc,rd] of KR){
       if(chevLblOf(n,kc,rd)){if(fits(n,false,false,kc,rd)){_rtsFit=n;_rtsNoChev=false;_rtsNu=false;_rtsKc=kc;_rtsRd=rd;trouve=true;break;}}
       if(fits(n,false,true,kc,rd)){_rtsFit=n;_rtsNoChev=false;_rtsNu=true;_rtsKc=kc;_rtsRd=rd;trouve=true;break;}
-      if(chev){if(fits(n,true,true,kc,rd)){_rtsFit=n;_rtsNoChev=true;_rtsNu=true;_rtsKc=kc;_rtsRd=rd;trouve=true;break;}}
+      if(chev&&rd!==2){if(fits(n,true,true,kc,rd)){_rtsFit=n;_rtsNoChev=true;_rtsNu=true;_rtsKc=kc;_rtsRd=rd;trouve=true;break;}}
     }
   }
   /* ⚠ PAS DE RE-MESURE SPÉCULATIVE, ET LA RAISON EST MESURÉE. Un filet « re-mesurer une fois quand
@@ -19848,8 +19873,10 @@ function applyViewChrome(){
     :state.view==='edit'&&state.draft?state.draft.title
     :state.view==='protocolEdit'&&state.pdraft?state.pdraft.title:'',
     state.view==='read'&&state.fiche?state.fiche.discriminant:'',
-    (()=>{const x=state.view==='read'?state.fiche:(state.view==='protocolRead'?state.protocol:null);
-      if(!x)return null;const c=catOf(x);return {name:c?c.name:(state.view==='protocolRead'?'Protocole':''),color:c?c.color:'',code:x.code||''};})());
+    /* A971 : la catégorie · code ne monte plus dans la barre d'une AIDE — ni avant la session (A520, A944), ni pendant :
+       elle est sur la tuile qu'on vient de toucher et dans la ligne d'identité. Le sur-titre d'un protocole la garde. */
+    (()=>{const x=state.view==='protocolRead'?state.protocol:null;
+      if(!x)return null;const c=catOf(x);return {name:c?c.name:'Protocole',color:c?c.color:'',code:x.code||''};})());
   // Session en cours : pied de page réduit à l'état (les actions Exporter/Importer/Thème sortent
   // du champ visuel) ; le rappel minuteurs de l'en-tête est resynchronisé tout de suite.
   document.body.classList.toggle('crisis-live',crisisOnScreen());
@@ -21108,8 +21135,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)azrAim(fals
 /* « Session en cours » = session DÉMARRÉE (`R.started`), jamais une fiche simplement ouverte —
    prédicat écrit UNE fois (chrono figé à 0:00 d'un exercice à peine ouvert, v5.2.0) ; le garde le
    dit en toutes lettres plutôt que de reposer sur l'invariant. Détail : doctrine-js.md J83. */
-/* A534 : le bouton fermé dit sa cause (A235) avec les mots de la maquette Natif — « Cochez les 3 restantes » tient sur une ligne. */
-const cochezLbl=n=>n>1?'Cochez les '+n+' restantes':'Cochez la restante';
+/* A972 (renverse A534) : ce qui reste à cocher se dit en TEXTE — « 3 étapes restantes », l'unité d'A922 —, plus dans un
+   bouton fermé. `contCtlHtml` est la seule fabrique du pied : le texte tant qu'il reste des étapes, le bouton quand il
+   existe, à la même place ; les deux nœuds sont posés d'emblée, la coche ne fait que basculer `hidden` (`ovAfterCheck`). */
+const resteLbl=n=>n>1?n+' étapes restantes':(n===1?'1 étape restante':'');
+const contCtlHtml=(attr,lbl,allDone,reste)=>`<div class="flow-ctrl"><span class="cont-rest" data-ovrest${allDone?' hidden':''}>${resteLbl(reste)}</span><button type="button" class="btn cont okay" ${attr}${allDone?'':' hidden aria-disabled="true"'}>${esc(lbl)}</button></div>`;
 function sessionLive(id){const L=liveSessions[id];return !!(L&&L.started);}
 function dirLiveMs(id){const L=liveSessions[id];if(!L)return 0;
   const t0=L.startedAt||(L.rt&&L.rt.startedAt)||0;return t0?Math.max(0,Date.now()-t0):0;}
@@ -22372,7 +22402,7 @@ function _homeCfgF(){return {rerender:renderFiches,crossKind:'protocols',create:
           ${inQ?searchSnippet(ficheSnipParts(f),_qEff||state.q)+docSnipHtml(f):''}
         </div>
         ${lv?'':`<button class="pinbtn${isPinned(f.id)?' on':''}" data-pin="${esc(f.id)}" aria-label="${isPinned(f.id)?'Désépingler':'Épingler en accès direct'}" title="${isPinned(f.id)?'Désépingler':'Épingler en accès direct'}">${pinIcon(isPinned(f.id))}</button>`}
-        ${lv?`<div class="lv-act"><button class="btn primary" data-livego="${esc(f.id)}">Reprendre</button><button class="btn" data-liveend="${esc(f.id)}" aria-label="Terminer la session — ${esc(f.title||'Sans titre')}">Terminer…</button></div>`:''}
+        ${lv?`<div class="lv-act"><button class="btn primary" data-livego="${esc(f.id)}">Reprendre</button><button class="btn" data-liveend="${esc(f.id)}" aria-label="Terminer la session — ${esc(f.title||'Sans titre')}">Terminer</button></div>`:''}
       </div>`;},
     remainLbl:n=>'restante'+(n>1?'s':''),
     kinds:['fiches'],
@@ -30430,9 +30460,9 @@ function ovInstHtml(f,id,idx,topo,pres){
          seconde formule pour le même geste est exactement ce qu'AC 120-71B proscrit. Le libellé
          reste « Continuer — X → », identique aux deux sites (journal et vue guidée). */
       if(nxt){const lbl='Continuer — '+((b.nextLbl||'').trim()||(nxt.title||'').trim()||'suite')+' →';
-        ctl=`<div class="flow-ctrl"><button type="button" class="btn cont ${allDone?'okay':'idle'}" data-ovnext="${esc(b.next)}" data-contlbl="${esc(lbl)}"${allDone?'':' aria-disabled="true"'}>${allDone?esc(lbl):cochezLbl(nd.tot-dn)}</button></div>`;}
+        ctl=contCtlHtml(`data-ovnext="${esc(b.next)}"`,lbl,allDone,nd.tot-dn);}
       else if(!state.flowEnded&&!(Runtime.cxBack||{})[seq]){
-        ctl=`<div class="flow-ctrl"><button type="button" class="btn cont ${allDone?'okay':'idle'}" data-ovend data-contlbl="Terminer l’algorithme ✓"${allDone?'':' aria-disabled="true"'}>${allDone?'Terminer l’algorithme ✓':cochezLbl(nd.tot-dn)}</button></div>`;}
+        ctl=contCtlHtml('data-ovend','Terminer l’algorithme ✓',allDone,nd.tot-dn);}
       /* EXCURSION DE COMPLICATION (v4.26.0) : « Terminer l'algorithme » n'a pas de sens ici — le
          parcours n'est pas fini, il est INTERROMPU. Le contrôle de l'excursion est le RETOUR,
          toujours actif (non bloquant : on reprend quand l'événement est maîtrisé, pas quand
@@ -30451,7 +30481,7 @@ function ovInstHtml(f,id,idx,topo,pres){
           le libellé GARDE son « :: » (décision de l'auteur : il nomme la PASSE). Bloc de DÉCISION
           exclu (pas d'étapes à re-constater). Détail : doctrine-js.md J146. */
        const verH=(!dec&&clean(stepsOf(b)).length)
-         ?`<button type="button" class="blk-act blk-ver" data-ovverify="${idx}" title="Relire ce bloc étape par étape : « Constaté ✓ » coche l’étape, « △ Écart » passe sans cocher. Les réponses attendues s’affichent au passage.">Vérifier</button>`:'';
+         ?`<button type="button" class="blk-act blk-ver" data-ovverify="${idx}" title="Relire ce bloc étape par étape : « Constaté ✓ » coche l’étape, « △ Écart » passe sans cocher. Les réponses attendues s’affichent au passage.">Relire à voix haute</button>`:'';
        if(verH&&ctl.indexOf('class="flow-ctrl"')>=0)
          ctl=ctl.replace('<div class="flow-ctrl">','<div class="flow-ctrl has-ver">'+verH);
        else if(verH)ctl+=`<div class="cx-row">${verH}</div>`;
@@ -31094,7 +31124,14 @@ function startHintSeen(){try{return !!localStorage.getItem('ac-start-hint');}cat
 function fitQuaiLbls(d){
   const keys=[...d.querySelectorAll('.sd-key:not([hidden]):not(.sd-start):not(.sd-exo)')];
   d.classList.remove('lbl-s','lbl-xs','lbl-fit','sd-h');
-  const deborde=()=>keys.some(k=>{const l=k.querySelector('.dp-lbl');return l&&(l.scrollWidth>l.clientWidth||l.scrollHeight>l.clientHeight+2);});   // hauteur : 2 px d'arrondi de ligne tolérés, largeur : aucun
+  /* A969 : « Fin » tenue à 44 px ne déborde plus de sa boîte — c'était elle, écrasée la première, qui déclenchait le
+     cran dès que la somme des mots dépassait le quai. Le même signal se lit désormais sur le nom qui PASSE À LA LIGNE
+     faute de place : hors `zw360` (où deux lignes sont réservées, A465), un mot enroulé fait descendre le quai d'un
+     cran avant d'épaissir le quai d'une ligne (mesuré : 22 px de quai en plus à 360 px sur l'ACR, 53 % de barres en
+     paysage bas à 130 %). Au dernier cran, deux lignes restent admises, comme avant. */
+  const z360=document.documentElement.classList.contains('zw360');
+  const enroule=l=>{if(z360)return false;const lh=parseFloat(getComputedStyle(l).lineHeight)||0;return lh>0&&l.clientHeight>lh*1.6;};
+  const deborde=()=>keys.some(k=>{const l=k.querySelector('.dp-lbl');return l&&(l.scrollWidth>l.clientWidth||l.scrollHeight>l.clientHeight+2||enroule(l));});   // hauteur : 2 px d'arrondi de ligne tolérés, largeur : aucun
   /* A571 : en session et dès 560 px effectifs, l'icône passe À GAUCHE du mot si TOUS les mots tiennent ainsi (décidé à la mesure du quai, pas de
      la fenêtre : au bureau à 130 %, le quai est étroit) ; sinon icône au-dessus, puis les crans ci-dessous. */
   {const sb=document.getElementById('sessStart');if(keys.length&&(!sb||sb.hidden)&&!document.documentElement.classList.contains('zw560')){d.classList.add('sd-h');if(!deborde())return;d.classList.remove('sd-h');}}
@@ -31839,8 +31876,10 @@ function ovAfterCheck(f,sec,anchorKey){
   {const n=sec.querySelector('.ov-n');
    if(n)n.innerHTML=ovNumHtml(all,sec.dataset.ovn,!!n.querySelector('.bolt'));}
   const adv=sec.querySelector('[data-ovnext],[data-ovend]');
-  if(adv){adv.classList.toggle('okay',all);adv.classList.toggle('idle',!all);
-    adv.textContent=all?(adv.dataset.contlbl||'Continuer →'):(cochezLbl(boxes.length-dn));
+  if(adv){/* A972 : le texte « n étapes restantes » cède sa place au bouton quand il existe — même rangée, même hauteur. */
+    const rst=sec.querySelector('[data-ovrest]');
+    if(rst){rst.textContent=resteLbl(boxes.length-dn);rst.hidden=all;}
+    adv.hidden=!all;
     if(all)adv.removeAttribute('aria-disabled');else adv.setAttribute('aria-disabled','true');}
   // Fin déjà actée (.flow-end en bout de journal) mais on vient de décocher : le bouton
   // « Terminer » doit revenir dans l'instance du bout -> re-rendu ancré sur la case tapée.
@@ -41437,7 +41476,7 @@ const GLOSSAIRE=[
   ['Horodater','Noter l’heure d’un geste (« Heure notée »), puis la nommer : elle part au journal.'],
   ['Critique · Vigilance','Ce qui tue si on l’oublie · là où l’on risque de se tromper (dose, seuil).'],
   ['Moment d’une étape','Quand une étape se présente dans un bloc parcouru plusieurs fois : à partir d’un compte (« ≥ 3 »), à l’échéance d’un minuteur, une seule fois ou au besoin. Avant, sa case demande confirmation.'],
-  ['Vérifier','Relire le bloc étape par étape, à deux : l’un lit, l’autre confirme.'],
+  ['Relire à voix haute','Reprendre le bloc étape par étape, à deux : l’un lit, l’autre confirme (« Constaté ✓ » ou « △ Écart »).'],
   ['Repères posologiques','Les doses et seuils à consulter pendant l’aide, sans les cocher.'],
   /* A941 / A943 : les définitions que l'éditeur et l'écran d'entrée répétaient à chaque ouverture se lisent ici. */
   ['Nom court','Le nom d’un minuteur, d’un compteur ou d’une complication sur la capsule ou le quai. Il n’est demandé que si le nom ne tient pas ; sinon il est abrégé d’office.'],
@@ -41495,7 +41534,7 @@ const GUIDE_ETAPES=[
           if(nx&&nx.getAttribute('aria-disabled')!=='true')
             return {tgt:'#main .ov-block.cur [data-ovnext]',t:'Passez au bloc suivant',x:'« Continuer » est prêt : il mène au bloc suivant.',act:1};
           const n=document.querySelectorAll('#main .ov-block.cur ol.steps>li[data-ck][aria-checked="false"]:not(.rv-step)').length;
-          return {tgt:null,trou:'#main .ov-block.cur',voir:'#main .ov-block.cur ol.steps>li[data-ck][aria-checked="false"]:not(.rv-step)',t:'Cochez les étapes restantes',x:'« Continuer » s’allumera quand '+(n>1?'les '+n+' cases seront cochées':'la dernière case sera cochée')+' : il mène au bloc suivant.',act:1};})();}},
+          return {tgt:null,trou:'#main .ov-block.cur',voir:'#main .ov-block.cur ol.steps>li[data-ck][aria-checked="false"]:not(.rv-step)',t:'Cochez les étapes restantes',x:'« Continuer » apparaîtra quand '+(n>1?'les '+n+' cases seront cochées':'la dernière case sera cochée')+' : il mène au bloc suivant.',act:1};})();}},
   /* A570 §9 — l'étape qui attend son moment : sa case ARME et dit ce qui reste ; on montre le geste, on ne coche pas. */
   {id:'moment',nom:'Une étape à son moment',ok:f=>(f.blocks||[]).some(b=>bItems(b).some(it=>it&&(it.from||it.repeat))),
     done:g=>{if(state.momArm)g.moArm=true;return (!!g.moArm&&!state.momArm)||!!g.seen.moment;},   // faite quand la question se REFERME (Cocher ou Annuler) ; ⚠ pas `g.mo` : c'est l'observateur de mutations du guide
