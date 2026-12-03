@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## [6.3.1] — 2026-12-03
+Le survol, partout et de la même façon (A913-A914). Rien à faire sur le serveur ; aucun changement du modèle.
+- Une rangée dans une carte ou une feuille du bas se teinte au survol d'un bord à l'autre, sans toucher son texte :
+  Moi et ses pages, Apprendre, Veille et IA, les tâches d'« À faire » et du suivi d'une aide, la relecture de
+  l'éditeur, les menus en feuille du bas. Avant, la teinte commençait sur la première lettre et finissait sur le
+  chevron. Les filets restent alignés sur le texte et se taisent autour de la rangée survolée.
+- Tout ce qui se clique répond maintenant au survol. Vingt-cinq dessins de contrôle ne bougeaient pas, entre autres
+  les rangées d'Apprendre et de Veille et IA, les pastilles et le drapeau de Veille, les portes, tâches et cases
+  d'« À faire », la pastille « Suivi », les segments et les interrupteurs, « ‹ Moi », les tuiles de connexion,
+  « Prendre en main », les filtres du catalogue, le sommaire et le schéma de l'éditeur.
+- Une famille, une teinte : les rangées de Moi prennent le gris des autres listes de page (elles prenaient le bleu
+  d'un menu) ; « ＋ Ajouter » ne prend plus au survol la teinte d'une sélection.
+- Le Plan d'un protocole dans une feuille du bas garde ses retraits par niveau.
+- Outillage : nouveau harnais `audit-survol`, dans la passe complète. Il survole chaque contrôle de vingt-quatre
+  écrans, en quatre formats, et vérifie qu'il répond, que sa famille a sa teinte, et qu'il reste 4 px d'air entre
+  la teinte et son contenu.
+
 ## [6.3.0] — 2026-12-02
 Après une revue d'usage : une bienvenue sans bandeau, des menus plus courts, un seul accueil, l'éditeur dans l'ordre
 de la lecture (A908-A912). Rien à faire sur le serveur ; aucun changement du modèle.
@@ -249,9 +266,3 @@ La pastille choisie se voit de nouveau ; la veille automatique ne retient plus u
 - Les sigles d'urgence écrits en capitales dans un titre ont leur terme (ACR, AVC, SCA, EME, OAP, EP, HPP, BPCO…).
 - Les recommandations cherchées dans tout PubMed ne sont gardées que si le terme en est le sujet.
 - Les termes et les parutions déjà trouvés sous l'ancienne règle se recalculent à la prochaine recherche.
-
-## [5.181.1] — 2026-12-01
-« Connecter un appareil » en un toucher depuis « Moi » (A883).
-- Téléphone, onglet « Moi » : la rangée « Connecter un appareil » ouvre directement le viseur.
-- Une rangée « Connexions temporaires » rappelle les appareils en cours et les fins de garde, et mène à leur page.
-- Avec le texte agrandi sur un petit écran, un libellé de « Moi » passe sur deux lignes au lieu d'être coupé.

@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-guRgB+IobuhpvOKZtgdzMkoff2rn7gqn/1E6rYeeIUM='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-ESB7bFXMM1VwD7vw2o8RlXDUhEifm9gNEeJ8zFkUAsk='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -4541,10 +4541,16 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .rev-res{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--ink-soft)}
   .rev-panel[open]{padding:0 12px 10px}
   .rev-panel[open]>summary{margin:0 -12px 4px}
-  .rev-row{display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:8px 2px;font-family:inherit;cursor:pointer;color:var(--ink)}
-  .rev-row:first-of-type{border-top:0}
+  /* A913 : même dessin que la rangée groupée — la rangée déborde de 8 px dans la gouttière du volet (12 px) et les rend
+     en rembourrage : le survol entoure le texte (il commençait à 2 px de la première lettre) ; le filet, un dégradé,
+     reste aligné sur le texte et se tait autour de la rangée survolée. */
+  .rev-row{display:flex;flex-direction:column;gap:2px;width:calc(100% + 24px);min-height:44px;margin:0 -12px;text-align:left;border:0;border-top:1px solid transparent;border-radius:0;padding:8px 14px;font-family:inherit;cursor:pointer;color:var(--ink);
+    background:linear-gradient(var(--line),var(--line)) 14px 0/calc(100% - 28px) 1px no-repeat border-box}
+  .rev-panel{overflow:hidden}   /* A914 : la rangée survolée va jusqu'au bord du volet */
+  .rev-row:first-of-type{border-top:0;background-image:none}
   .rev-row:hover{background:var(--amb-2)}
-  .rev-row:focus-visible{outline:2px solid var(--act);outline-offset:-2px;border-radius:8px}
+  .rev-row:hover+.rev-row{background-image:none}
+  .rev-row:focus-visible{outline:2px solid var(--act);outline-offset:-2px}
   .rev-row b{font-size:13.5px;font-weight:700}
   .rev-row span{font-size:12px;line-height:1.45;color:var(--ink-soft)}
   /* Q1 (v5.7) — LE SECOND REGISTRE DU VOLET : ce que le texte de l'auteur PERMETTRAIT d'ajouter.
@@ -5750,7 +5756,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* Étapes d'un bloc : les boutons ↑ ↓ × sont sur une ligne (non flex) -> petit espace entre eux. */
   .blk .li .mini+.mini{margin-left:6px}
   .add-line{margin-top:4px;min-height:44px;border:1.5px dashed var(--ctl-line);background:transparent;color:var(--ink-2);padding:8px 12px;border-radius:var(--r-3);font-size:15px;font-weight:700;width:100%}
-  .add-line:hover{background:var(--primary-soft);border-color:var(--primary-soft)}
+  /* (survol de `.add-line` : bloc A914 — il prenait `--primary-soft`, la teinte d’une sélection, A417) */
   fieldset{border:0;margin:0 0 4px;padding:0;min-width:0}
   .sub2{font-size:var(--t-body);font-weight:600;color:var(--ink-2);margin:0 0 8px}   /* A531 */
   /* `.trow` PURGÉ en v4.78.0 (règle 14) : c'était la rangée plate du compteur, remplacée par la
@@ -5853,10 +5859,24 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .mm-ctx .notice.mm-memo svg{color:var(--ink-2)}
   .catmenu.wide .mm-ctx .notice.mm-memo{margin-top:6px}
   .mm-head-n{display:block;margin-top:2px;font-size:var(--t-meta);font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-2)}   /* A424 : le partage du groupe, une fois */
+  /* A913 — LE SURVOL D'UNE RANGÉE GROUPÉE ENTOURE SON TEXTE. La rangée était posée à 0 de rembourrage dans la gouttière de
+     sa carte (12 px) ou de sa feuille (16 px) : sa teinte de survol commençait sur la première lettre et s'arrêtait sur le
+     chevron, à 12 px des bords (mesuré : 0 px de part et d'autre, toutes les rangées de Moi). La rangée DÉBORDE de TOUTE
+     la gouttière et la rend en rembourrage (A914, demande de l'auteur : « pourquoi ne pas hover le bouton en entier
+     jusqu'aux bordures ? ») : le texte ne bouge pas, la teinte va d'un bord à l'autre de la carte ou de la feuille, sans
+     arrondi propre — la carte la coupe à son rayon (`overflow:hidden`), comme `.ctg-row`. Les filets restent alignés sur le texte : ils
+     passent du bord au fond (dégradé d'1 px, bordure transparente gardée pour ne rien décaler) et se taisent autour de la
+     rangée survolée. Longhands seulement : `margin-top` de « danger » et la teinte de `:hover` doivent survivre. Témoin :
+     `audit-survol` (toute commande qui prend une teinte au survol garde 4 px entre son bord et son contenu). */
   :is(.popmenu.sheet,.acct-list) .mm-row{padding:6px 0;border-radius:0}
-  :is(.popmenu.sheet,.acct-list) .mm-row:not(:first-child){border-top:1px solid var(--work-line)}
+  .popmenu.sheet .mm-row:not(.mm-tile){margin-left:-16px;margin-right:-16px;width:calc(100% + 32px);padding-left:16px;padding-right:16px}
+  .acct-list .mm-row:not(.mm-tile){margin-left:-12px;margin-right:-12px;width:calc(100% + 24px);padding-left:12px;padding-right:12px}
+  :is(.popmenu.sheet,.acct-list) .mm-row:not(:first-child){border-top:1px solid transparent;background-image:linear-gradient(var(--work-line),var(--work-line));background-repeat:no-repeat;background-origin:border-box}
+  .popmenu.sheet .mm-row:not(:first-child){background-position:16px 0;background-size:calc(100% - 32px) 1px}
+  .acct-list .mm-row:not(:first-child){background-position:12px 0;background-size:calc(100% - 24px) 1px}
+  :is(.popmenu.sheet,.acct-list) .mm-row:not(.inert,[disabled]):hover,:is(.popmenu.sheet,.acct-list) .mm-row:not(.inert,[disabled]):hover+.mm-row{background-image:none}
   .popmenu.sheet .mm-row{min-height:52px}
-  .popmenu.sheet :is(.popmenu-head,.mm-head,.mm-tiles)+.mm-row,.popmenu.sheet .mm-row.mm-tile{border-top:0}   /* `.mm-row.mm-tile` : la règle des filets pèse (0,4,0) */
+  .popmenu.sheet :is(.popmenu-head,.mm-head,.mm-tiles)+.mm-row,.popmenu.sheet .mm-row.mm-tile{border-top:0;background-image:none}   /* `.mm-row.mm-tile` : la règle des filets pèse (0,4,0) */
   .popmenu.sheet .mm-row.mm-tile{border-radius:8px}
   .popmenu.sheet .mm-lb{white-space:normal}
   .popmenu.sheet .mm-head{padding:14px 0 4px}
@@ -7627,7 +7647,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .adm-chips .catchip.warn.on{color:var(--on-primary)}
   .adm-grp{padding:12px 0 4px;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   .adm-grp:not(:first-child){border-top:1px solid var(--work-line)}
-  .adm-grp+.mm-row{border-top:0!important}
+  .adm-grp+.mm-row{border-top:0!important;background-image:none!important}   /* A913 : le filet de la rangée groupée est un dégradé */
   .adm-st{flex:none;padding:2px 8px;border-radius:999px;background:var(--amb-2);font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}   /* A522 : le statut en pastille */
   .adm-st.wait{background:var(--warn-soft);color:var(--warn)}
   .adm-st.adm{color:var(--ink)}
@@ -7739,7 +7759,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .auth-stats-h{font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none;padding:0 16px;margin:0 0 6px}
   .acct-zone .acct-card{box-shadow:none}
   /* Bibliothèques dans Moi (A364) : rangées de menu à filets dans la carte, gouttière de la carte. */
-  .acct-list{padding:4px 12px}   /* 4 px : le survol d'une première ou dernière rangée ne touche pas le bord de la carte */   /* rangées et filets : règle commune avec la feuille (`:is(.popmenu.sheet,.acct-list)`) */
+  .acct-list{padding:4px 12px;overflow:hidden}   /* A914 : la rangée survolée va jusqu'au bord, la carte la coupe à son rayon */
+  .acct-list>:is(.mm-row:not(.mm-tile),.su-door):first-child{margin-top:-4px;padding-top:10px}.acct-list>:is(.mm-row:not(.mm-tile),.su-door):last-child{margin-bottom:-4px;padding-bottom:10px}   /* rangées et filets : règle commune avec la feuille (`:is(.popmenu.sheet,.acct-list)`) */
   .acct-list .catmenu-new{width:100%;margin:8px 0 10px}
   .auth-actions .btn{width:100%;justify-content:center}
   /* Zone tampon entre l'action FRÉQUENTE (Synchroniser, primary) et les actions de compte qui
@@ -9916,6 +9937,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .popmenu .mm-row.mm-lv2{padding-left:28px}.popmenu .mm-row.mm-lv3{padding-left:48px}   /* A840 : (0,3,0) — la feuille du bas remettait le retrait à 0 (`:is(.popmenu.sheet,…) .mm-row`), le filet passait sur « H2 » */
   .mm-row.mm-lv2::before,.mm-row.mm-lv3::before{content:'';position:absolute;top:0;bottom:0;border-left:1px solid var(--line-strong)}
   .mm-row.mm-lv2::before{left:18px}.mm-row.mm-lv3::before{left:38px}
+  /* A913 : dans une feuille du bas, la règle du débord (0,4,0) écrasait aussi le retrait des niveaux. Une rangée de niveau
+     ne déborde qu'à droite et garde son retrait : texte et trait de l'arbre restent au pixel où ils étaient, et le retrait
+     laisse largement l'air que le survol demande. (0,5,0). */
+  .popmenu.sheet .mm-row.mm-lv2:not(.mm-tile){padding-left:calc(16px + 28px)}.popmenu.sheet .mm-row.mm-lv3:not(.mm-tile){padding-left:calc(16px + 48px)}
+  .popmenu.sheet .mm-row.mm-lv2::before{left:calc(16px + 18px)}.popmenu.sheet .mm-row.mm-lv3::before{left:calc(16px + 38px)}
+  .acct-list .mm-row.mm-lv2:not(.mm-tile){padding-left:calc(12px + 28px)}.acct-list .mm-row.mm-lv3:not(.mm-tile){padding-left:calc(12px + 48px)}
+  .acct-list .mm-row.mm-lv2::before{left:calc(12px + 18px)}.acct-list .mm-row.mm-lv3::before{left:calc(12px + 38px)}
   .mm-row.mm-lv3 .mm-lb{font-weight:500}
   /* Le bloc où l'on écrit, dans l'aperçu : registre « bloc courant » (bleu doux, sans aplat fort). */
   .md-here{background:color-mix(in srgb,var(--act) 8%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--act) 8%,transparent);border-radius:3px}
@@ -10751,6 +10779,53 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     :is(.conf-head.fold-head,.ov-tgl,.sess-join,.ed-ident>summary,.rt-sound:not(.off)):hover{background:var(--amb-2)}
     .ov-prog>.ov-runline:hover{color:var(--ink)}
     #cbTimers:hover{filter:brightness(.98)}
+  }
+  /* A914 (v6.3.1) — UNE FAMILLE, UN SURVOL, ET TOUT CE QUI SE CLIQUE EN A UN. Demandé par l'auteur après A913 : « le hover
+     est-il le même parmi tous les boutons de ce type ? Je ne le vois pas dans Veille et Apprendre ». Mesuré (`audit-survol`,
+     deux témoins ajoutés) : vingt-cinq dessins de contrôle ne répondaient pas au survol — les rangées de « Apprendre » et
+     de « Veille et IA », les pastilles et le drapeau de Veille, les portes, les tâches et leurs cases d'« À faire », la
+     pastille « Suivi », les segments, les interrupteurs, « ‹ Moi », les tuiles de connexion, les rangées « Prendre en main »,
+     les filtres du catalogue, le sommaire et les cibles de l'éditeur… —, et les rangées de Moi prenaient le BLEU d'un menu
+     quand toute autre liste de page prend `--amb-2`. La grammaire d'A530 est appliquée telle quelle : rangée de page →
+     `--amb-2` (débord de 8 px dans la gouttière et filets en dégradé, comme A913) ; rangée de menu → bleu à 8 % ; pastille,
+     tuile, bouton gris → `--amb-2` et un bord d'un cran ; lien ou retour bleu → souligné ; segment, onglet → l'encre ;
+     interrupteur, case → un cran plus sombre. Ce qui est choisi (`.on`) ne bouge pas : il dit déjà son état. */
+  /* Une rangée dans une CARTE va d'un bord à l'autre de la carte, qui la coupe à son rayon (`overflow:hidden`) : le
+     dessin de `.ctg-row` et des listes groupées du catalogue. Le rembourrage de la carte devient celui de la rangée, le
+     texte ne bouge pas ; les filets restent alignés sur le texte. */
+  :is(.vi-card,.su-card,.su-blk){overflow:hidden}
+  .vi-card>.vi-nav{width:calc(100% + 28px);margin:0 -14px;padding-left:14px;padding-right:14px;border-radius:0}
+  .vi-card>.vi-nav:not(:first-child){border-top-color:transparent;background:linear-gradient(var(--line),var(--line)) 14px 0/calc(100% - 28px) 1px no-repeat border-box}
+  .me-doors .su-door{width:calc(100% + 24px);margin:0 -12px;padding:6px 12px}
+  .me-doors .su-door:not(:first-child){border-top-color:transparent;background:linear-gradient(var(--work-line),var(--work-line)) 12px 0/calc(100% - 24px) 1px no-repeat border-box}
+  .su-row:has(>button.su-tx){margin:0 -14px;padding:6px 14px;border-top-color:transparent;background:linear-gradient(var(--line),var(--line)) 14px 0/calc(100% - 28px) 1px no-repeat border-box}
+  .su-card>.su-row:has(>button.su-tx):first-child{margin-top:-4px;padding-top:10px}.su-card>.su-row:has(>button.su-tx):last-child{margin-bottom:-4px;padding-bottom:10px}
+  .su-card .su-row:has(>button.su-tx):first-child,.su-card-h+.su-row:has(>button.su-tx){background-image:none}
+  :is(.vi-card>.vi-nav,.me-doors .su-door,.su-row>.su-tx):focus-visible{outline-offset:-2px}   /* la carte coupe ce qui la dépasse : l'anneau passe dedans */
+  .cn-use{width:calc(100% + 16px);margin:0 -8px;padding:4px 8px;border-radius:8px;border-bottom-color:transparent;background:linear-gradient(var(--line),var(--line)) 8px 100%/calc(100% - 16px) 1px no-repeat border-box}
+  .cn-use:last-of-type{background-image:none}
+  .fp-tgl{width:calc(100% + 16px);margin:0 -8px;padding:0 8px;border-radius:8px}
+  .dir-lt{margin-left:-8px;padding:0 8px}
+  .gd-row>summary{margin:0 -4px;padding:0 8px;border-radius:8px}
+  @media (hover:hover) and (pointer:fine){
+    .acct-list .mm-row:not(.danger,.inert,[disabled]):hover{background:var(--amb-2)}
+    :is(.vi-card>.vi-nav,.su-door,.cn-use,.fp-tgl,.dir-lt,.gd-row>summary,.pp-tile:not(.on),.add-line):hover{background:var(--amb-2)}
+    :is(.vi-card>.vi-nav,.me-doors .su-door):hover+*{border-top-color:transparent;background-image:none}
+    .cn-use:has(+.cn-use:hover){background-image:none}
+    .su-row:has(>button.su-tx:hover){background:var(--amb-2)}
+    .su-row:has(>button.su-tx:hover)+.su-row{background-image:none}
+    :is(.mdb-chip,.vl-flag,.ctg-f,.ed-secs [data-edsecs]):not(.on):hover{background:var(--amb-2);border-color:var(--ctl-line)}
+    .cx-edit-row .btn.cx-tgt:hover{border-color:var(--ctl-line)}
+    .rev-panel>summary:hover{background:var(--amb-2)}
+    .su-pill:hover{background:color-mix(in srgb,var(--act) 8%,var(--work))}
+    :is(.adm-back,.id-tgl):hover{text-decoration:underline;text-underline-offset:3px}
+    .seg-btn:not(.on,[aria-disabled="true"]):hover{color:var(--ink)}
+    .tb-tab:not(.on):hover{background:var(--amb-2)}
+    .tb-srch:hover{color:var(--act)}
+    .tg-sw:not(.on,[aria-disabled="true"]):hover{background-color:var(--ink-2)}
+    .su-ck:not(:disabled,.on):hover::before{border-color:var(--ctl-line)}
+    .dir-st[data-todo]:hover{color:var(--ink)}
+    svg .fnode:not(.fn-cur):hover .fn-bd{stroke-width:2}
   }
   :is(.dir-row,.hs-row,.hs-wrap,.ep-row,.rev-row,.att-row,.vers-row,.ed-door):active{transform:scale(.99)}
   @media (prefers-reduced-motion:reduce){
@@ -11661,7 +11736,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.3.0';
+const APP_VERSION='6.3.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
