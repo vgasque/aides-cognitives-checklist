@@ -77,8 +77,7 @@ try {
   await page.waitForFunction(() => document.body.classList.contains('view-read'));
   await page.click('#hdrMore');
   await page.waitForSelector('#moreMenu:not([hidden])');
-  /* A909 : la gestion est repliée sous « L’aide › » avant la session aussi — on y entre, puis « Modifier ». */
-  await page.evaluate(() => [...document.querySelectorAll('.more-menu button')].find(b => /^L’aide/.test(b.textContent.trim())).click());
+  /* A964 : « Modifier » est au premier niveau du menu d'avant la session (le pli « L’aide › » a vécu). */
   await page.waitForFunction(() => [...document.querySelectorAll('.more-menu button')].some(b => /^Modifier/.test(b.textContent.trim())));
   await page.evaluate(() => [...document.querySelectorAll('.more-menu button')].find(b => /^Modifier/.test(b.textContent.trim())).click());
   await page.waitForFunction(() => document.body.classList.contains('view-edit'));

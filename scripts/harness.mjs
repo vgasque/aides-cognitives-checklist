@@ -345,7 +345,7 @@ export async function ouvrirFiche(page, motif) {
   await page.waitForFunction(() => document.body.classList.contains('view-read'));
 }
 
-/* Presser « Confirmé — démarrer la session » (`#sessStart`) et attendre que la session ait
+/* Presser « Démarrer » (`#sessStart` — « Confirmé — démarrer la session » avant A962) et attendre que la session ait
    RÉELLEMENT démarré (`Runtime.started`) — c'est la mesure qui distingue le vrai point d'entrée
    d'un état reconstruit (v4.40.0 : Runtime.started=false quand on court-circuite openRead). */
 export async function demarrerSession(page) {

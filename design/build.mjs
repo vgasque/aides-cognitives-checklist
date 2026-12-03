@@ -241,7 +241,7 @@ const headerDemo = `
 <div class="ds-capt ds-fix" style="max-width:420px;margin-top:16px;position:relative">${cap('quai')}</div>
 <p class="ds-cap">Capture réelle, le QUAI au pouce : quatre touches de largeur égale, position CONSTANTE — Fin · Tout voir · Complications · Horodater (A346, A354, A412). « Horodater » est la seule REMPLIE ; « Fin » porte le ■ rouge système et ouvre une confirmation qui se MAINTIENT 1,2 s.</p>
 <div class="ds-capt ds-fix" style="max-width:340px;margin-top:16px">${cap('menu')}</div>
-<p class="ds-cap">Capture réelle, menu ⋯ en session (ancré au bureau, feuille basse sous 780 px — A361) : il ne répète pas le quai (A337), tuiles d’ouverture, intertitres, « L’aide › » replié en session (Modifier, Ajouter à une collection…, exports) — hors session ces rangées sont à plat, et « Ajouter à une collection… » reste actif quand « Modifier » est grisé (lecture seule).</p>`;
+<p class="ds-cap">Capture réelle, menu ⋯ en session (ancré au bureau, feuille basse sous 780 px — A361) : il ne répète pas le quai (A337) et tient en quatre rangées sans pli — Moniteur, Partager la session…, Recommencer le parcours, Thème (A964). Avant la session : Modifier, Partager, Ajouter à une collection…, « Exporter… », « Plus › » ; chez un lecteur « Modifier » est absent et une ligne dit « Lecture seule dans « … » » (A965).</p>`;
 
 const runtimeDemo = `
 <div style="max-width:560px">

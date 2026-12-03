@@ -31,11 +31,14 @@ const m=await p.evaluate(async()=>{
  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await new Promise(r=>setTimeout(r,150));
  const ix=re=>rows.findIndex(x=>re.test(x));
  return {rows,noLeadSep:rows[0]!=='—',noDblSep:!rows.some((x,i)=>x==='—'&&rows[i-1]==='—'),
-  /* A909 : plus de « Complication » avant la session, et la gestion repliée sous « L’aide › » (amende A337). */
-  /* A917 : la rangée d'exercice s'appelle « S’entraîner sur cette aide » (elle plie « Exercice libre » et « guidé »). */
-  ordre:ix(/^Complication/)<0&&ix(/^Modifier/)<0&&ix(/Se repérer/)>=0&&ix(/Se repérer/)<ix(/S’entraîner sur cette aide/)&&ix(/S’entraîner sur cette aide/)<ix(/^L’aide/),
+  /* A964 (lot v6.5, renverse A909 et A917 pour le menu) : avant la session, cinq rangées à plat — « Modifier » en tête,
+     puis Partager, Ajouter à une collection, « Exporter… », « Plus › » ; ni tuiles, ni « Thème », ni rangée d'exercice,
+     ni pli « L’aide › », ni « Complication ». */
+  ordre:ix(/^Complication/)<0&&ix(/^L’aide/)<0&&ix(/Se repérer|Schéma|^Thème|S’entraîner|Exercice/)<0
+    &&ix(/^Modifier/)===0&&ix(/^Modifier/)<ix(/Partager la session/)&&ix(/Partager la session/)<ix(/^Ajouter à une collection/)
+    &&ix(/^Ajouter à une collection/)<ix(/^Exporter…/)&&ix(/^Exporter…/)<ix(/^Plus/)&&rows.filter(x=>x!=='—').length===5,
   icons:uiIcon('ladder')!==uiIcon('flow')&&uiIcon('archive')!==uiIcon('history')&&uiIcon('ladder').includes('svg')&&uiIcon('archive').includes('svg')};});
-t('conduite → session → gestion (repérer < exercice < « L’aide › ») — avant la session : tuiles + intertitre, ni ⚡ ni gestion à plat (A909, amende A337)', m.ordre, JSON.stringify(m.rows));
+t('avant la session : Modifier < Partager < Collection < « Exporter… » < « Plus › » — cinq rangées, ni tuile ni pli « L’aide › » (A964)', m.ordre, JSON.stringify(m.rows));
 t('séparateurs normalisés (jamais en tête, jamais doublés)', m.noLeadSep&&m.noDblSep);
 t('icônes distinctes : ladder ≠ flow, archive ≠ history', m.icons);
 console.log('=== pile de retour + garde double-tap ===');
