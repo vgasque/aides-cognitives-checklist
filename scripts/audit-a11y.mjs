@@ -308,10 +308,15 @@ const SURFACES = [
       _admBusy=Promise.resolve(_admD);openAdmin('comptes');
       await __acCalme(200);document.querySelector('#admBody [data-admsel]').click();
       await __acCalme(150);document.querySelector('#admBody [data-admpick]').click(); } },
-  { nom:'administration · règles', w:390, scope:'#admModal', fn: async()=>{
+  { nom:'administration · règles (liste, A1016)', w:390, scope:'#admModal', fn: async()=>{
       _admD={t:Date.now(),stats:null,acc:[{user_id:'00000000-0000-0000-0000-000000000001',email:'a@hopital.exemple',status:'pending',is_admin:false,can_create:false,libraries:0}],un:null,libs:[],reqs:[],mode:'creators',
         users:[{user_id:'00000000-0000-0000-0000-000000000002',email:'b@hopital.exemple',is_admin:false,can_create:true}],approval:true};
       _admBusy=Promise.resolve(_admD);openAdmin('regles');
+      await __acCalme(200); } },
+  { nom:'administration · règles', w:390, scope:'#admModal', fn: async()=>{
+      _admD={t:Date.now(),stats:null,acc:[{user_id:'00000000-0000-0000-0000-000000000001',email:'a@hopital.exemple',status:'pending',is_admin:false,can_create:false,libraries:0}],un:null,libs:[],reqs:[],mode:'creators',
+        users:[{user_id:'00000000-0000-0000-0000-000000000002',email:'b@hopital.exemple',is_admin:false,can_create:true}],approval:true};
+      _admBusy=Promise.resolve(_admD);openAdmin('regles','nc');
       await __acCalme(200);document.querySelector('#admBody [data-admap]').click(); } },
   { nom:'erreur de synchro',   w:390,  scope:'#syncErrModal', fn: async()=>{
       if(typeof openSyncErr==='function')openSyncErr('La synchronisation a échoué : réseau indisponible.'); } },

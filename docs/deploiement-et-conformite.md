@@ -207,7 +207,7 @@ Durée : ~30 min. Aucune compétence serveur avancée requise.
    peut pas limiter le NOMBRE d'appels qu'elle reçoit — une limite par adresse se règle, si besoin, à
    la passerelle du projet Supabase.
 5septies. (v5.192) Pour fermer une bibliothèque à l'IA : **rejouer `supabase/schema.sql`, puis redéployer la fonction
-   `ia`** (dans cet ordre). Le réglage est dans « Modifier la bibliothèque », pour son administrateur.
+   `ia`** (dans cet ordre). Le réglage est dans « Gérer la bibliothèque », pour son administrateur.
 5sexies. (v5.191) Pour l'IA de l'établissement : **rejouer `supabase/schema.sql` d'abord, redéployer la fonction `ia`
    ensuite.** Puis, dans l'app, Administration › Règles › IA de l'établissement. Le rejeu accorde aussi nommément au
    rôle de service les fonctions que la fonction `ia` appelle (celles des versions 5.189 et 5.190 ne l'étaient que
