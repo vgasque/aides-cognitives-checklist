@@ -48,6 +48,15 @@ touche une surface — c'est la seule protection dont il dispose.
 >   ajoutés ») ; bienvenue à trois portes — exemples, « Me connecter » facultatif, liens « Partir de zéro · Rejoindre » ;
 >   menu ⋯ sans « Complication » avant la session, gestion repliée sous « L'aide › » ; « Tout voir » à onglets au
 >   segmenté `.seg` ; l'éditeur d'aide dans l'ordre de la lecture, sommaire collant `.ed-secs`.
+> - **v6.5 (A985-A993) — QUATRE LIEUX, les mêmes au téléphone (barre d'onglets) et en large (colonne)** : Accueil ·
+>   Bibliothèques · Suivi · Moi. « Suivi » est une page à sélecteur segmenté `.seg.sv-lieu` (À faire · Veille ·
+>   Apprendre), à toutes les largeurs. « Sessions » n'est plus un onglet ni une entrée : c'est une rangée du lanceur
+>   (`.hc-row.hc-sess`, « historique, rejoindre ») qui ouvre une page à « ‹ Accueil ». Au téléphone la recherche est un
+>   vrai champ en tête de l'accueil et des Bibliothèques (`#q` posé sur `.hm-slot`, il y reste pendant la saisie) ; le bouton rond de la barre d'onglets est purgé.
+>   « Moi » : cinq rangées sur UNE ligne, sans intertitre (compte · Affichage et alarmes · Veille et IA · Données ·
+>   Prendre en main), la valeur à droite (`.me-v`) ; la version (`.me-ver`) s'écrit là, une fois — plus au pied de
+>   l'accueil ni de la colonne. Ces paragraphes PRIMENT sur les mentions plus bas d'un onglet « Sessions », de
+>   « À faire » dans la colonne ou sous Moi, de « Mes collections » et « Liens et raccourcis » dans Moi.
 > Tout nom cité ci-dessous comme vivant (classe, token, fonction) a été vérifié dans le code.
 
 > **RELECTURE v5.51.0 (07/10/2026).** Vingt-deux lots depuis la précédente (v5.30 à v5.51,
@@ -345,7 +354,8 @@ Le **logo de marque** (accueil seulement) est posé en **masque CSS** sur un apl
   plutôt que par relecture. `scripts/check-space.mjs`.
 - **DEUX MATIÈRES DE FENÊTRE** (A352) : les DESTINATIONS (Moi, Sessions…) sont des page-fenêtres
   (`.ai-modal.page`, fond d'ambiance, cartes ; form-sheet dès 780) ; les DIALOGUES sont des cartes
-  blanches. ≥ 780 px, Sessions et Moi sont des VUES de la colonne de l'accueil (A365).
+  blanches. Sessions, Suivi et Moi sont des VUES de l'accueil à toutes les largeurs (A365, A985) ; leurs fenêtres ne
+  servent plus qu'ouvertes depuis une aide.
 - Fenêtres : gabarit unique `dlg-480` (480 px, titre 17/800, croix 44 px) ; plein écran
   < 640 px SAUF les confirmations `dlg-confirm` (420 px, toujours centrées) ; la ZONE
   SENSIBLE est séparée par un filet et vient en dernier.
@@ -482,8 +492,9 @@ petit titre de la barre collée au téléphone (une seule bande, A542), et l'int
 large. **La tuile d'Accès direct dit sa bibliothèque** (ligne au-dessus de la catégorie) dès qu'une bibliothèque est
 partagée ; le « · » qui précède la pastille de provenance est posé hors d'elle ; rangée par catégorie, la rangée ne
 redit pas sa catégorie.
-En bas, une **barre d'onglets flottante en verre** (Aides · Sessions · Moi) et la recherche dans un rond ; Sessions
-et Moi sont des onglets, jamais des niveaux de retour. En large, le titre fait 28 px et ouvre la ligne du compte.
+En bas, une **barre d'onglets flottante en verre** : les quatre lieux (Accueil · Bibliothèques · Suivi · Moi, A985) ;
+la recherche est le champ sous le grand titre (`.hm-slot`, A988 — jamais un leurre), plus un rond dans la barre. Un onglet n'est
+jamais un niveau de retour ; la page « Sessions », ouverte par sa rangée de l'accueil, en est un (A987). En large, le titre fait 28 px et ouvre la ligne du compte.
 
 **Trois étages** : groupe **« Accès direct »** des épinglées ★ (les favoris SEULS — jamais de
 remplissage par fréquence d'usage ; des RANGÉES, même dessin que le répertoire, plus des tuiles — A515), **répertoire A→Z**, **rail alphabétique** (tap = saut, glisser = parcours ;
@@ -944,7 +955,8 @@ telle quelle — chaque écran le dit à sa façon :
 - **La PLACE** : en tête de l'accueil, la section « Vos collections · pour vous », repliée, qui se
   déplie sur place (A587 ; absente tant qu'il n'y en a aucune) ; au téléphone, la feuille « Afficher »
   du grand titre (A545) ; au bureau, une section de la colonne gauche (sous les bibliothèques, A489) ;
-  une famille de la feuille Affichage ; une zone de Moi. Une collection ouverte a un EN-TÊTE « COLLECTION · À
+  une famille de la feuille Affichage ; au téléphone, la rangée « Mes collections » des Bibliothèques (A991 — plus
+  une zone de Moi). Une collection ouverte a un EN-TÊTE « COLLECTION · À
   VOUS SEUL », son compte, « venus de k bibliothèques — rien n'a été déplacé », et ses gestes
   (Ajouter des aides · ⋯ Renommer, Retirer les indisponibles, Supprimer). « aussi dans … » sous une
   rangée, seulement dans une collection ouverte.

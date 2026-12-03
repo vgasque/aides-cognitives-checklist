@@ -369,9 +369,11 @@ export async function ouvrirBloc(page, bid) {
     const r=[...document.querySelectorAll('.esl-row[data-edgo],.eds-row[data-edgo]')].find(x=>x.dataset.edgo===id&&x.offsetParent);
     if(r)r.click();await new Promise(x=>setTimeout(x,250));},bid||null);
 }
+/* A988 : au téléphone le champ de recherche est en tête de l'accueil et des Bibliothèques — rien à « ouvrir » ; depuis un
+   autre lieu (Suivi, Moi), `tbSearchOpen` y ramène, comme le lien d'application. */
 export async function ouvrirRecherche(page) {
   const ferme = await page.evaluate(() => document.documentElement.classList.contains('tabnav')
     && !document.documentElement.classList.contains('tb-q'));
-  if (ferme) { await page.click('#tbSrch'); await page.waitForTimeout(150); }
+  if (ferme) { await page.evaluate(() => tbSearchOpen()); await page.waitForTimeout(150); }
 }
 export async function remplir(page, v) { await ouvrirRecherche(page); await page.fill('#q', v); }
