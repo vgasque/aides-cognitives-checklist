@@ -4441,6 +4441,30 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   const imp=A.normalizeImport({fiches:[null,5,'x',{},{title:'ok'}],protocols:[null,'x',{title:'p'}]});
   ok('A709 · import : null, nombre, texte et objet vide sont écartés', imp.fiches.length===1&&imp.protocols.length===1, JSON.stringify([imp.fiches.length,imp.protocols.length]));
 }
+// A_L3_1 — le statut d'auteur en texte gris, sans glyphe ; le △ ambre ne reste qu'à l'échéance
+{
+  const txt=h=>String(h).replace(/<[^>]+>/g,'');
+  const rv=A.dirStateHtml({id:'a',status:'review',validatedAt:''},true,false);
+  ok('A_L3_1 · « à relire » en minuscules, sans △ ni badge', txt(rv)==='à relire'&&!/△/.test(rv)&&!/dir-st b/.test(rv), rv);
+  const dr=A.dirStateHtml({id:'a',status:'draft',validatedAt:'',ai:true},false,false);
+  ok('A_L3_1 · « brouillon · avec une IA » (A900) en texte gris', txt(dr)==='brouillon · avec une IA'&&!/○/.test(dr), dr);
+  const vieux=A.dirStateHtml({id:'a',status:'review',validatedAt:'2015-01-01'},true,false);
+  ok('A_L3_1 · un « à relire » échu dit aussi « △ À revérifier » — l’ambre seul porte le glyphe', /^à relire · △ À revérifier/.test(txt(vieux))&&/dir-stw/.test(vieux), vieux);
+  const vu=A.dirStateHtml({id:'a',status:'validated',validatedAt:'2015-01-01'},true,false);
+  ok('A702 tient · « △ À revérifier » validé échu, en ambre', /class="dir-st w"/.test(vu)&&/^△ À revérifier/.test(txt(vu)), vu);
+}
+// A_L3_2 — la recherche : le contexte en tête, un compte, une orthographe voisine
+{
+  const L=[{id:'a',k:1},{id:'b',k:0},{id:'c',k:1},{id:'d',k:0}];
+  const sp=A.srchSplit(L,{test:x=>x.k===1});
+  eq('A_L3_2 · « Dans » puis « Ailleurs », l’ordre de pertinence gardé de part et d’autre', [sp.dans.map(x=>x.id).join(''),sp.ailleurs.map(x=>x.id).join('')], ['ac','bd']);
+  const sn=A.srchSplit(L,null);
+  ok('A_L3_2 · sans contexte, une liste plate', sn.dans===null&&sn.ailleurs.length===4);
+  eq('A_L3_2 · un compte : résultats, sinon documents, sinon rien', [A.srchCompte(2,0),A.srchCompte(1,5),A.srchCompte(0,3),A.srchCompte(0,0)], ['2 résultats','1 résultat','3 documents','']);
+  eq('A_L3_2 · orthographe voisine : le mot le plus long raccourci de trois lettres', A.srchVoisin('crise convulsions',q=>q==='crise convulsi'), 'crise convulsi');
+  eq('A_L3_2 · proposée seulement si elle trouve', A.srchVoisin('convulsions',()=>false), '');
+  eq('A_L3_2 · aucun mot de six lettres : rien à proposer', A.srchVoisin('acr choc',()=>true), '');
+}
 // A706 — le hub local tient la sémantique du serveur pour un détaché et un coupé
 {
   let t=1000,n=0;
