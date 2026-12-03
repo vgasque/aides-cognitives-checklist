@@ -1011,7 +1011,7 @@ confronter » devient une tâche du suivi (§ 3) : elle suit alors les règles d
 
 **Cadence et arrêt.** Au plus une recherche par semaine et par élément (depuis la v5.181, deux requêtes : celle de
 la portée choisie, puis les seules recommandations dans tout PubMed — les mêmes termes, rien de plus), jamais pendant une session, jamais sur un
-poste partagé. La veille se met en pause ou se coupe par élément (Veille › Réglages de veille).
+poste partagé. La veille se met en pause (Veille › Réglages, « Veille des parutions ») ou se coupe par élément (même fenêtre, page « Réglages de veille »).
 
 **Base légale et information.** Intérêt légitime de l'utilisateur à tenir sa documentation à jour ; l'écran de veille
 le rappelle (« La recherche envoie à PubMed […] les termes de veille, les numéros d'article cités dans vos sources (à
@@ -1027,7 +1027,7 @@ liste des articles des *Annales françaises de médecine d'urgence* chez **Cross
 aucun identifiant, `credentials: omit`, sans référent) ; ces deux services voient l'**adresse IP** de l'appareil,
 comme tout site consulté. Le rapprochement entre ces publications et les éléments se fait sur l'appareil. Ce qui est
 gardé : le titre, la date et l'identifiant des publications reçues, avec le reste de la veille (`ac-veille`). Pour ne
-rien demander : décocher la HAS et la SFMU dans Veille › Réglages de veille ; un établissement peut aussi retirer ces
+rien demander : décocher la HAS et la SFMU dans Veille › Réglages › « Réglages de veille » ; un établissement peut aussi retirer ces
 deux adresses de la CSP. Le site de la SFMU, qui refuse les lecteurs automatiques, n'est jamais lu.
 
 **Ajouter une revue (v5.177).** « ＋ Ajouter » envoie à PubMed le nom de la revue cherchée, rien d'autre. Les sources

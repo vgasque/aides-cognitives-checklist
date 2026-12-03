@@ -32,9 +32,9 @@ const ECRANS = [
   ['Accueil', home('aides')], ['Bibliothèques', home('biblio')], ['Sessions', home('sessions')], ['Moi', home('me')],
   ...[['colls', 'Mes collections'], ['links', 'Liens et raccourcis'], ['aff', 'Affichage'], ['al', 'Alarmes'], ['sess', 'Sessions et journal'], ['dev', 'Données et dépannage'], ['compte', 'Compte']]
     .map(([k, l]) => ['Moi › ' + l, home('me', k)]),
-  ['Veille', home('aides'), '[data-vldoor]'], ['Veille › Sociétés', home('aides'), '[data-vldoor]', '.su-chips .mdb-chip:nth-child(2)'],
+  ['Veille', home('aides'), '[data-vldoor]'], ['Veille › En avant', home('aides'), '[data-vldoor]', '.su-chips .mdb-chip:nth-child(2)'],
   ['Apprendre', home('aides'), '[data-apdoor]'], ['Apprendre › Réviser', home('aides'), '[data-apdoor]', '[data-appick]'], ['À faire', home('aides'), '[data-sudoor]'],
-  ['Veille et IA', home('me') + 'iaSetOpen();'], ['Veille et IA › Réglages détaillés', home('me') + "iaSetOpen('det');"], ['Créer', home('aides') + 'openCreateDlg();'], ['Prendre en main', home('aides') + 'openGuide();'],
+  ['Veille et IA', home('me') + 'iaSetOpen();'], ['Veille et IA › Réglages détaillés', home('me') + "iaSetOpen('det');"], ['Veille et IA › Réglages de veille', home('me') + "iaSetOpen('veille');"], ['Créer', home('aides') + 'openCreateDlg();'], ['Prendre en main', home('aides') + 'openGuide();'],
   ['écran d’une aide', `openRead(${ACR});`], ['menu ⋯ d’une aide', `openRead(${ACR});`, '#hdrMore'], ['éditeur d’aide', `openEdit(${ACR});`],
 ];
 const FORMATS = [

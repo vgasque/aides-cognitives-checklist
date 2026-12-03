@@ -11900,8 +11900,8 @@ await sec('A893 · la lecture d’office par l’IA branchée : éteinte au dép
     o.ouvert=document.getElementById('iaModal').classList.contains('on');o.dit=/Lue d’office par votre IA\. Rien n’a été décidé à votre place\./.test(B.textContent)&&/Texte lu : le résumé de PubMed/.test(B.textContent)&&/Retrouvées mot pour mot/.test(B.textContent);
     o.issues=[...document.querySelectorAll('#iaFoot .ia-3 .btn')].map(x=>x.textContent).join('|');
     document.querySelector('#iaFoot [data-ialu]').click();await __acCalme(300);o.lu=veilleSt('pm:401').s==='lu'&&veilleSt('pm:401').ia.v==='contredit'&&veilleN()===3;return o;});
-  t('A893 · une parution n’est jamais lue deux fois ; « Voir la lecture » rouvre ce qui a été contrôlé, sans nouvel envoi, étiqueté « Lue d’office » ; « Écarter · Lu · À confronter » restent à l’utilisateur',
-    vus.length===3&&c.ouvert&&c.dit&&c.issues==='Écarter|Lu|À confronter'&&c.lu,JSON.stringify({n:vus.length,c}));
+  t('A893 · une parution n’est jamais lue deux fois ; « Voir la lecture » rouvre ce qui a été contrôlé, sans nouvel envoi, étiqueté « Lue d’office » ; « Lu · À confronter · Écarter » restent à l’utilisateur',
+    vus.length===3&&c.ouvert&&c.dit&&c.issues==='Lu|À confronter|Écarter'&&c.lu,JSON.stringify({n:vus.length,c}));
   // 4. Le plafond du jour ; une erreur arrête la série ; jamais en session ; la marque d'un autre appareil suffit.
   const d=await page.evaluate(async()=>{const o={},raz=()=>{['pm:401','pm:402','pm:403'].forEach(k=>{veille.st[k]={s:'',at:0,u:9};delete veille.lec[k];});};
     raz();ia.auto.n=3;ia.aj={d:iaJour(),n:2};await iaAuto();o.plafond=ia.aj.n;o.m1=['pm:401','pm:402','pm:403'].map(k=>(veilleSt(k).ia||{}).v||'-').join();return o;});
@@ -11969,7 +11969,7 @@ await sec('A896 · le niveau d’usage de l’IA : un interrupteur, trois niveau
     if(m&&m[1]==='ia_me')return J(Object.assign({ok:true,poste:false,uid:'u1',max:60,used:srv.n,auto:0,keys:[{provider:'claude',hint:'WXYZ',model:'claude-sonnet-5-5',active:true}]},srv.days?{days:srv.days}:{}));J([]);});
   await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
   await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
-  const lire=()=>page.evaluate(()=>{const B=document.getElementById('iaSetBody'),R=[...B.querySelectorAll('[role="radio"]')];
+  const lire=()=>page.evaluate(()=>{const B=document.getElementById('iaSetBody'),R=[...B.querySelectorAll('.vi-row[role="radio"]')];
     return {sw:(B.querySelector('[data-iaon]')||{getAttribute:()=>''}).getAttribute('aria-checked'),niv:R.map(r=>r.querySelector('.su-l').textContent+':'+r.getAttribute('aria-checked')+':'+(r.querySelector('.vi-ck')?'✓':'-')).join('|'),
       dit:(document.getElementById('iaNivDit')||{textContent:''}).textContent.replace(/ /g,' '),conso:(B.querySelector('[data-iapg="conso"] .vi-val')||{textContent:''}).textContent,det:!!B.querySelector('[data-iapg="det"]'),etat:JSON.stringify([ia.on,ia.cap,ia.auto.on,ia.auto.n,ia.t.quiz,ia.t.cas])};});
   // 1. Au départ : rien d'allumé, aucun niveau à choisir — un interrupteur, et les deux portes.
@@ -12183,12 +12183,17 @@ await sec('A897 · la veille app fermée : la demande préparée, le résultat d
   const n9=srv.puts.length;
   const i=await page.evaluate(async()=>{const o={};document.querySelector('#iaSetBody [data-iaon]').click();await __acCalme(200);document.querySelector('#iaSetBody [data-ianiv="sou"]').click();await __acCalme(400);for(let k=0;k<50&&_vjBusy;k++)await __acCalme(100);
     o.dispo=vjobDispo();o.bg=ia.bg;o.tier=vjobTier();o.sou=document.querySelector('#iaSetBody [data-ianiv="sou"] .su-s').textContent;o.dit=document.getElementById('iaNivDit').textContent;
-    document.querySelector('#iaSetBody [data-iapg="det"]').click();await __acCalme(300);const B=document.getElementById('iaSetBody');o.bouton=!!B.querySelector('[data-iabg]');o.texte=/Pas installé sur le serveur de l’application\./.test(B.textContent);return o;});
+    document.querySelector('#iaSetBody [data-iapg="det"]').click();await __acCalme(300);const B=document.getElementById('iaSetBody');o.bouton=!!B.querySelector('[data-iabg]');
+    /* A_L5_3 (témoin réécrit) : la rangée « Chaque semaine — Pas installé sur le serveur » ne s'affiche plus ; la section
+       « App fermée » entière se tait, et l'état se lit dans Administration › Règles (`admVjobHtml`). */
+    o.section=/App fermée|Chaque semaine|Pas installé/.test(B.textContent);o.adm=admVjobHtml().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();return o;});
   await calmeJob();
-  t('A897 · un serveur sans la tâche : « Soutenu » ne promet pas « même app fermée », la rangée dit « Pas installé sur le serveur de l’application » et ne s’ouvre pas, rien n’est déposé',
-    !i.dispo&&i.bg===3&&i.tier===0&&i.sou==='Lit tout ce qui compte'&&!/app fermée/.test(i.dit)&&!i.bouton&&i.texte&&srv.puts.length===n9,JSON.stringify({i,puts:srv.puts.length-n9}));
+  t('A897 · un serveur sans la tâche : « Soutenu » ne promet pas « même app fermée », la section « App fermée » ne s’affiche pas (A_L5_3), Administration › Règles dit « Pas installée », rien n’est déposé',
+    !i.dispo&&i.bg===3&&i.tier===0&&i.sou==='Lit tout ce qui compte'&&!/app fermée/.test(i.dit)&&!i.bouton&&!i.section&&/^Veille app fermée Recherche chaque semaine par le serveur .*supabase\/veille-cron\.sql.* Pas installée$/.test(i.adm)&&srv.puts.length===n9,JSON.stringify({i,puts:srv.puts.length-n9}));
   // 8. Le dessin de la page de détail avec sa section « App fermée » : 390 px, 130 %, 360 px à 130 %.
   srv.tick=true;await page.evaluate(()=>vjobSync());await calmeJob();
+  {const adm=await page.evaluate(()=>admVjobHtml().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim());
+   t('A_L5_3 · la tâche revenue sur le serveur : Administration › Règles dit « Installée » et la date du dernier passage',/Dernier passage le \d{2}\/\d{2}.* Installée$/.test(adm),adm);}
   const mes=async z=>page.evaluate(async z=>{const lignes=el=>{const tops=new Set(),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);for(const b of rg.getClientRects())if(b.width>1)tops.add(Math.round(b.top/4));}return tops.size;};applyZoom(z);render();await __acCalme(300);iaSetOpen('det');await __acCalme(400);const B=document.getElementById('iaSetBody'),bs=[...B.querySelectorAll('button')].filter(b=>b.getBoundingClientRect().width>0),r=B.querySelector('[data-iabg]');
     const o={rangee:!!r,titre:r?lignes(r.querySelector('.su-l')):0,multi:bs.filter(b=>!b.classList.contains('vi-nav')&&lignes(b)>1).length,petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).length,
       sort:[...B.querySelectorAll('.vi-row')].filter(x=>{const X=x.getBoundingClientRect();return [...x.children].some(c=>{const C=c.getBoundingClientRect();return C.right>X.right+.5;});}).length,deb:document.documentElement.scrollWidth>document.documentElement.clientWidth+1||B.scrollWidth>B.clientWidth+1};
@@ -12227,7 +12232,7 @@ await sec('A898 · l’IA de l’établissement : ce que voit un membre (clé fo
   // ───── UN MEMBRE, au téléphone ─────
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await routes(page);await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
-  const lire=()=>page.evaluate(()=>{const B=document.getElementById('iaSetBody'),R=[...B.querySelectorAll('[role="radio"]')],T=B.textContent.replace(/\u00a0/g,' ');
+  const lire=()=>page.evaluate(()=>{const B=document.getElementById('iaSetBody'),R=[...B.querySelectorAll('.vi-row[role="radio"]')],T=B.textContent.replace(/\u00a0/g,' ');
     return {sub:(B.querySelector('[data-iaon]')||{closest:()=>({textContent:''})}).closest('.vi-row').textContent,niv:R.map(r=>r.querySelector('.su-l').textContent+':'+(r.tagName==='BUTTON'?'b':'d')+':'+r.getAttribute('aria-checked')+':'+r.querySelector('.su-s').textContent).join('|'),
       etabRangee:/Mistral.*mistral-large.*Établissement/.test(T),maCle:!!B.querySelector('[data-iasrv]')&&/Utiliser ma propre clé/.test(T),srv:JSON.stringify(ia.srv),on:iaSrvOn(),cap:ia.cap,auto:JSON.stringify(ia.auto),bg:ia.bg,pied:/avec la clé de votre établissement/.test(T)};});
   // 1. Des réglages « Soutenu » d'avant la règle : à l'ouverture ils se rangent sous « Normal ».
@@ -12272,7 +12277,7 @@ await sec('A898 · l’IA de l’établissement : ce que voit un membre (clé fo
   srv.etab=Object.assign(srv.etab,{niv:'lim',cap:60,perso:true,key:{provider:'mistral',model:'mistral-large',hint:'wxyz'}});srv.keys=[];
   const g=await page.evaluate(async()=>{const o={};veille.els[fiches[0].id]={m:'man',t:['heart arrest']};veilleSave();await iaSrvSync();iaSetOpen('det');await __acCalme(400);const B=document.getElementById('iaSetBody'),T=B.textContent;
     o.reserve=/Lire d’office les nouvelles parutionsRéservé par votre établissement/.test(T)&&!B.querySelector('[data-iaauto]');o.auto=ia.auto.on;o.cap=ia.cap;
-    B.querySelector('[data-iapg="root"]').click();await __acCalme(300);o.niv=[...B.querySelectorAll('[role="radio"]')].map(r=>r.tagName==='BUTTON'?'b':'d').join('');return o;});
+    B.querySelector('[data-iapg="root"]').click();await __acCalme(300);o.niv=[...B.querySelectorAll('.vi-row[role="radio"]')].map(r=>r.tagName==='BUTTON'?'b':'d').join('');return o;});
   t('A898 · niveau le plus haut « Limité » : la lecture d’office est « Réservé par votre établissement » (aucun interrupteur), elle s’est éteinte, le plafond est 15, et seul « Limité » se choisit',g.reserve&&g.auto===false&&g.cap===15&&g.niv.slice(0,3)==='bdd',JSON.stringify(g));
   // 7. Le dessin du premier écran d'un membre — 390 px, 130 %, 360 px à 130 %.
   srv.etab=Object.assign(srv.etab,{niv:'nor',cap:30});
@@ -12619,19 +12624,23 @@ await sec('A888-A889 · la cause d’un « À régler » ; la HAS et la revue de
     o.ids=veille.fx.ids.join(',');o.at=veille.fx.at>0;o.n=veilleN();o.lienNu=veilleLien('fx:has:p_3425009',veille.pub['fx:has:p_3425009']);
     // A888 : la cause, dans l'élément
     o.cause=veilleCause(g);o.causeF=veilleCause(f);o.r=veille.ca[g.id].r;o.ligne=veilleLineHtml(g).replace(/<[^>]+>/g,'');
-    veilleOpenView();await __acCalme(400);const V='#veilleView ';
+    veilleOpenView();await __acCalme(400);const V='#veilleView ',FX='details[data-fold^="vlfx"]';
+    /* A_L5_4 (témoins réécrits) : plus d'onglet « Sociétés ». Les parutions rapprochées sont dans « À lire » avec PubMed ;
+       le reste suit, au bas de « À lire », replié par source (« HAS, autres sujets · N ») ; la source est écrite sur la parution. */
     o.onglets=qa(V+'[data-vltab]').map(x=>x.textContent.trim()).join('|');
-    o.lire=qa(V+'.vl-t').map(x=>x.textContent.trim()).join('|');
-    o.liens=qa(V+'.vl-t').map(x=>x.getAttribute('href')).join(' ');
-    q(V+'[data-vltab="soc"]').click();await __acCalme(300);
-    o.socOn=q(V+'[data-vltab="soc"]').classList.contains('on');
-    o.groupes=qa(V+'div.su-gh').map(x=>x.textContent.trim()).join('|');
-    o.soc=qa(V+'.vl-t').map(x=>x.textContent.trim()).join('|');
+    o.lire=qa(V+'.vl-t').filter(x=>!x.closest(FX)).map(x=>x.textContent.trim()).join('|');
+    o.liens=qa(V+'.vl-t').filter(x=>!x.closest(FX)).map(x=>x.getAttribute('href')).join(' ');
+    o.src=qa(V+'.vl-row').filter(x=>!x.closest(FX)).map(x=>(x.querySelector('.vl-src')||{}).textContent).join('|');
+    o.meta=(q(V+'[data-vllu="fx:has:p_3425934"]').closest('.vl-row').querySelector('.su-s')||{}).textContent;
     const rg=k=>q(V+'[data-vllu="'+k+'"]').closest('.vl-row,.su-row');
     o.sansEl=!rg('fx:has:p_3425001').querySelector('.su-e')&&/ACR et ACR/.test((rg('fx:has:p_3425934').querySelector('.su-e')||{}).textContent||'');
-    o.tout=!!q(V+'[data-vlallfx="has"]')&&!q(V+'[data-vlallfx="afmu"]');
-    {const d=qa(V+'details.su-fold');o.replis=d.map(x=>(x.open?'ouvert ':'replié ')+x.querySelector('summary span').textContent.replace(/\u00a0/g,' ')).join('|');   // A890
-      o.devant=!rg('fx:has:p_3425934').closest('details')&&!rg('fx:afmu:2026.0783').closest('details')&&!!rg('fx:has:p_3425001').closest('details');}
+    o.tout=!!q(V+FX+' [data-vlallfx="has"]')&&!q(V+'[data-vlallfx="afmu"]');
+    {const d=qa(V+FX);o.replis=d.map(x=>(x.open?'ouvert ':'replié ')+x.querySelector('summary span').textContent.replace(/\u00a0/g,' ')).join('|');   // A890
+      o.devant=!rg('fx:has:p_3425934').closest(FX)&&!rg('fx:afmu:2026.0783').closest(FX)&&!!rg('fx:has:p_3425001').closest(FX)&&!!rg('fx:afmu:2026.0700').closest(FX);
+      const fin=qa(V+'.vl-list>*').filter(x=>!x.matches(FX));o.apres=!!d[0]&&fin.every(x=>x.compareDocumentPosition(d[0])&Node.DOCUMENT_POSITION_FOLLOWING);}
+    // « Pas encore reçues » : avant la première lecture des deux sources (rien de reçu, rien de demandé encore)
+    {const sv=veille.fx;veille.fx={at:0,ids:[]};_fxMemo=null;veilleRepaint();await __acCalme(200);o.pasEncore=(q(V+'.vl-list .empty:last-child')||{}).textContent||'';o.motLues=/lues une fois/.test(q(V).textContent);
+     veille.fx=sv;_fxMemo=null;veilleRepaint();await __acCalme(200);}
     return o;});
   t('A889 · les deux sources sont lues à leur adresse FIXE, une fois chacune — rien de l’utilisateur n’y figure (ni titre, ni terme)',
     fx.length===2&&fx[0]==='https://www.has-sante.fr/feed/Rss2.jsp?id=p_3081452'&&/^https:\/\/api\.crossref\.org\/journals\/2108-6591\/works\?rows=60&sort=published&order=desc&select=DOI,title,published&filter=from-pub-date:\d{4}$/.test(fx[1])&&!fx.some(u=>/acr|arr|heart|card|zzzz/i.test(u)),JSON.stringify(fx));
@@ -12639,9 +12648,10 @@ await sec('A888-A889 · la cause d’un « À régler » ; la HAS et la revue de
   t('A889 · « À lire » reçoit ce dont le titre rejoint un élément, paru depuis sa validation — la HAS par les mots du sigle (ACR → arrêt cardiaque), la revue par le terme de veille (Heart Arrest → cardiac arrest) ; « insuffisance cardiaque » et la recommandation d’avant la validation n’y sont pas ; la pastille compte les trois',
     r.lire==='Prise en charge de l\'arrêt cardiaque extrahospitalier|A recent guideline|Refractory cardiac arrest: a randomized trial'&&r.n===3,JSON.stringify(r));
   t('A889 · les liens sont reconstruits (PubMed, identifiant de la HAS, DOI de la revue)',r.liens==='https://www.has-sante.fr/jcms/p_3425934/fr/prise-en-charge-de-l-arret-cardiaque https://pubmed.ncbi.nlm.nih.gov/401/ https://doi.org/10.1684/afmu.2026.0783',r.liens);
-  t('A889 · l’onglet « Sociétés » montre TOUT ce que publient les deux sources, par source, rapproché ou non (l’élément rejoint est nommé, sinon rien) ; « Tout marquer lu » à partir de trois',
-    r.onglets==='À lire · 3|Sociétés · 7|En avant|Lues|Écartées'&&r.socOn&&r.groupes.replace(/\u00a0/g,' ')==='HAS · Recommandations et guides · 5|SFMU · Annales françaises de médecine d’urgence · 2'&&r.sansEl&&r.tout,JSON.stringify(r));
-  t('A890 · dans « Sociétés », ce qui rejoint un élément est en tête de sa source ; le reste est replié, avec son compte',r.devant&&r.replis==='replié Autres sujets · 4|replié Autres sujets · 1',JSON.stringify({d:r.devant,r:r.replis}));
+  t('A_L5_4 · les filtres ne disent que l’état (À lire · En avant · Lues · Écartées) ; la source s’écrit sur la parution (HAS, ERC pour « Resuscitation », SFMU), sans redire « HAS » dans sa ligne ; l’élément rejoint est nommé, sinon rien ; « Tout marquer lu » à partir de trois, dans le repli',
+    r.onglets==='À lire · 3|En avant|Lues|Écartées'&&r.src==='HAS|ERC|SFMU'&&/^11\/2026$/.test(String(r.meta).trim())&&r.sansEl&&r.tout,JSON.stringify(r));
+  t('A_L5_4 (A890) · ce qui ne rejoint aucun élément suit, au bas de « À lire », replié par source avec son compte ; « Pas encore reçues » avant la première lecture — « lues » ne veut plus dire « reçues »',
+    r.devant&&r.apres&&r.replis==='replié HAS, autres sujets · 4|replié SFMU, autres sujets · 1'&&/^Pas encore reçues\s*La HAS et la revue de la SFMU arrivent une fois par jour, à la prochaine recherche\.$/.test(r.pasEncore)&&!r.motLues,JSON.stringify({d:r.devant,a:r.apres,r:r.replis,p:r.pasEncore,m:r.motLues}));
   t('A888 · un élément sans terme dit POURQUOI, dans l’élément : « trop peu d’articles » pour un titre inconnu de PubMed ; rien pour celui qui a son terme ; la ligne du suivi le reprend',
     r.r==='rare'&&/trop peu d’articles/.test(r.cause)&&r.causeF===''&&/Veille : à régler — PubMed connaît trop peu d’articles/.test(r.ligne),JSON.stringify({r:r.r,cause:r.cause,ligne:r.ligne}));
   // Les gestes sur une parution hors PubMed ; la mise en page.
@@ -12649,7 +12659,7 @@ await sec('A888-A889 · la cause d’un « À régler » ; la HAS et la revue de
     const L=el=>{const tops=new Set(),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);for(const b of rg.getClientRects())if(b.width>1)tops.add(Math.round(b.top/4));}return tops.size;};
     const mes=()=>{qa(V+'details.su-fold').forEach(d=>{d.open=true;});const bs=qa(V+'.vl-acts .btn,'+V+'.vl-acts .linkbtn,'+V+'.mdb-chip,'+V+'.vl-flag,'+V+'.vl-all .linkbtn').filter(b=>b.getBoundingClientRect().width>0);
       return {multi:bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,24)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,24)),deb:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,n:bs.length};};
-    o.m390=mes();
+    o.m390=mes();o.tabsL=new Set(qa(V+'[data-vltab]').map(b=>Math.round(b.getBoundingClientRect().top))).size;   // A_L5_4 : une ligne de filtres
     applyZoom(130);render();await __acCalme(300);o.m130=mes();o.zw=document.documentElement.className;applyZoom(100);render();await __acCalme(300);
     // « À confronter » sur une parution qu'aucun élément ne rejoint : on choisit l'élément.
     q(V+'[data-vlcf="fx:has:p_3425001"]').click();await __acCalme(400);
@@ -12660,25 +12670,25 @@ await sec('A888-A889 · la cause d’un « À régler » ; la HAS et la revue de
     const tk2=suivi.find(x=>x.id==='vwfxafmu20260783x'+f.id);o.tache2=!!tk2&&/DOI 10\.1684\/afmu\.2026\.0783/.test(tk2.t.refTxt);
     q(V+'[data-vllu="fx:has:p_3425934"]').click();await __acCalme(300);o.lu=veille.st['fx:has:p_3425934'].s==='lu'&&veilleN()===1;
     q(V+'[data-vltab="lues"]').click();await __acCalme(300);o.lues=/arrêt cardiaque extrahospitalier/.test(q(V).textContent);
-    q(V+'[data-vltab="soc"]').click();await __acCalme(300);o.reste=qa(V+'.vl-t').length;
+    q(V+'[data-vltab="lire"]').click();await __acCalme(300);o.reste=qa(V+'details[data-fold^="vlfx"] .vl-t').length;   // A_L5_4 : le repli « autres sujets » de « À lire »
     return o;});
-  t('A889 · aucun bouton sur deux lignes, aucune cible sous 32 px, aucun débord — à 390 px et à 130 %',m.m390.n>6&&!m.m390.multi.length&&!m.m390.petits.length&&!m.m390.deb&&!m.m130.multi.length&&!m.m130.petits.length&&!m.m130.deb,JSON.stringify({a:m.m390,b:m.m130,zw:m.zw}));
+  t('A889 · aucun bouton sur deux lignes, aucune cible sous 32 px, aucun débord — à 390 px et à 130 % ; A_L5_4 : les quatre filtres sur une ligne à 390 px',m.tabsL===1&&m.m390.n>6&&!m.m390.multi.length&&!m.m390.petits.length&&!m.m390.deb&&!m.m130.multi.length&&!m.m130.petits.length&&!m.m130.deb,JSON.stringify({a:m.m390,b:m.m130,zw:m.zw}));
   t('A889 · « À confronter » : une parution qu’aucun élément ne rejoint demande lequel ; rapprochée d’un seul, elle crée la tâche sans question (référence : la source, le DOI)',m.choix&&m.tache&&m.tache2,JSON.stringify(m));
-  t('A889 · « Lu » vaut pour une parution hors PubMed : elle quitte « À lire » et « Sociétés », « Lues » la garde',m.lu&&m.lues&&m.reste===4,JSON.stringify(m));
+  t('A889 · « Lu » vaut pour une parution hors PubMed : elle quitte « À lire » (et son repli), « Lues » la garde',m.lu&&m.lues&&m.reste===4,JSON.stringify(m));
   // Une fois par jour ; une société qu'on ne suit plus n'est plus demandée ni montrée.
   const n0=fx.length;
   const z=await page.evaluate(async()=>{const o={},q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],V='#veilleView ';
     await veilleRun(false);o.calme=true;
     veille.socs=veille.socs.filter(x=>x!=='has');veilleSave();veilleRepaint();await __acCalme(300);
-    q(V+'[data-vltab="soc"]')&&q(V+'[data-vltab="soc"]').click();await __acCalme(300);o.groupes=qa(V+'div.su-gh').map(x=>x.textContent.trim()).join('|');
+    q(V+'[data-vltab="lire"]').click();await __acCalme(300);o.groupes=qa(V+'details[data-fold^="vlfx"] summary span:first-child').map(x=>x.textContent.trim()).join('|');
     veille.fx.at=0;await veilleRun(false);
     veille.socs=veille.socs.filter(x=>x!=='sfmu');veilleSave();veilleRepaint();await __acCalme(300);
-    o.onglets=qa(V+'[data-vltab]').map(x=>x.dataset.vltab).join('|');o.n=veilleN();
+    o.onglets=qa(V+'[data-vltab]').map(x=>x.dataset.vltab).join('|');o.n=veilleN();o.sansRepli=!q(V+'details[data-fold^="vlfx"]')&&!/Pas encore reçues/.test(q(V).textContent);
     // Ce qui est gardé passe par le nettoyage : la liste et les parutions survivent à un rechargement.
     const v2=sanitizeVeille(JSON.parse(JSON.stringify(veille)));o.garde=v2.fx.ids.length>0&&v2.fx.ids.every(k=>!!v2.pub[k]);
     return o;});
-  t('A889 · rien n’est redemandé dans la journée ; la HAS quittée, seule la revue de la SFMU est relue (une requête, à Crossref) et montrée ; les deux quittées, l’onglet disparaît et la pastille ne compte plus que PubMed',
-    fx.length===n0+1&&/crossref/.test(fx[n0])&&z.groupes.replace(/\u00a0/g,' ')==='SFMU · Annales françaises de médecine d’urgence · 1'&&z.onglets==='lire|star|lues|ecart'&&z.n===1&&z.garde,JSON.stringify({z,fx:fx.slice(n0)}));
+  t('A889 · rien n’est redemandé dans la journée ; la HAS quittée, seule la revue de la SFMU est relue (une requête, à Crossref) et montrée ; les deux quittées, plus de repli ni de « Pas encore reçues », les quatre filtres restent et la pastille ne compte plus que PubMed',
+    fx.length===n0+1&&/crossref/.test(fx[n0])&&z.groupes.replace(/\u00a0/g,' ')==='SFMU, autres sujets · 1'&&z.onglets==='lire|star|lues|ecart'&&z.sansRepli&&z.n===1&&z.garde,JSON.stringify({z,fx:fx.slice(n0)}));
   await page.close();
 });
 
@@ -13007,7 +13017,7 @@ await sec('A871-A873 · l’IA branchée : la clé ne revient jamais, le réglag
     o.sansCompte=/Par copier-coller/.test(h0)&&!/data-iasrv/.test(h0)&&/Avec un compte/.test(h0);
     iaSetOpen();await __acCalme(400);const B=document.getElementById('iaSetBody'),r=B.querySelector('[data-iasrv]');
     o.rangee=!!r&&/Brancher votre IA/.test(r.textContent)&&/Sinon, par copier-coller/.test(r.textContent)&&!r.querySelector('.vi-val');
-    o.premiere=!!r&&r.closest('.vi-card')===B.querySelector('.vi-card')&&!!r.previousElementSibling.querySelector('[data-iaon]');   // A896 : dans la première carte, sous « Utiliser l'IA »
+    o.premiere=!!r&&r.closest('.vi-card')===B.querySelector('[data-iaon]').closest('.vi-card')&&!!r.previousElementSibling.querySelector('[data-iaon]');   // A896 : dans la carte de l'IA, sous « Utiliser l'IA » — A_L5_1 : ce n'est plus la première carte, la veille passe devant
     o.pied=/l’application n’appelle aucune IA/.test(B.textContent);o.off=iaSrvOn()===false;
     r.click();await __acCalme(400);const M=document.getElementById('iaBody'),k=document.getElementById('iaKey'),p=document.getElementById('iaProv');
     o.titre=document.getElementById('iaModalTitle').textContent;o.four=[...p.options].map(x=>x.textContent).join('|');
@@ -13015,7 +13025,7 @@ await sec('A871-A873 · l’IA branchée : la clé ne revient jamais, le réglag
     o.dit=/vos demandes partent chez Anthropic/.test(M.textContent)&&/Jamais pendant une session, jamais de donnée de patient/.test(M.textContent)&&/la garde chiffrée sur son serveur/.test(M.textContent);
     o.pied2=[...document.querySelectorAll('#iaFoot .btn')].map(b=>b.textContent).join('|');return o;});
   const m1=await mesure('#iaModal .ai-card');
-  t('A873 · sans compte, « Par copier-coller » et rien à brancher ; connecté, « Brancher votre IA » est dans la première carte, sous « Utiliser l’IA » (A896) ; l’écran : quatre fournisseurs, un champ de clé masqué, et ce qui partira écrit avant d’enregistrer',
+  t('A873 · sans compte, « Par copier-coller » et rien à brancher ; connecté, « Brancher votre IA » est dans la carte de l’IA, sous « Utiliser l’IA » (A896 ; la carte de la veille la précède, A_L5_1) ; l’écran : quatre fournisseurs, un champ de clé masqué, et ce qui partira écrit avant d’enregistrer',
     a.sansCompte&&a.rangee&&a.premiere&&a.pied&&a.off&&a.titre==='Votre IA'&&a.four==='Claude · Anthropic|Mistral · Mistral AI|Gemini · Google|ChatGPT · OpenAI'&&a.champ&&a.dit&&a.pied2==='Fermer|Enregistrer la clé'&&net(m1),JSON.stringify({a,m1}));
   // 2. Une clé hors forme n'est pas envoyée ; une clé refusée par le fournisseur n'est pas rangée ; une clé reçue ne revient jamais.
   await page.fill('#iaKey','trop court');await page.click('#iaFoot [data-iakey]');await calme(page,200);
@@ -13065,7 +13075,7 @@ await sec('A871-A873 · l’IA branchée : la clé ne revient jamais, le réglag
     o.issues=[...document.querySelectorAll('#iaFoot .ia-3 .btn')].map(x=>x.textContent).join('|');o.note=iaLireNote(_ia.res,_ia.d);return o;},e);
   const ask2=vus.filter(x=>x.a==='ask').pop(),m5=await mesure('#iaModal .ai-card');
   t('A872 · la lecture par le serveur : le numéro PubMed part avec la demande, le contrat demande la phrase du résumé ; « Texte lu : le résumé de PubMed » (quoi que dise l’IA), chaque point porte sa phrase retrouvée, un point à la phrase inventée est écarté et compté',
-    ask2&&ask2.task==='lire'&&ask2.pmid==='401'&&/« src »/.test(ask2.prompt)&&!/accès au web/.test(ask2.prompt)&&/Texte lu : le résumé de PubMed, joint par l’application/.test(e1.lu)&&e1.src&&e1.points===2&&e1.rej===1&&e1.retrouve&&e1.ecarte&&e1.issues==='Écarter|Lu|À confronter'&&net(m5),JSON.stringify({e1,m5,pmid:ask2&&ask2.pmid}));
+    ask2&&ask2.task==='lire'&&ask2.pmid==='401'&&/« src »/.test(ask2.prompt)&&!/accès au web/.test(ask2.prompt)&&/Texte lu : le résumé de PubMed, joint par l’application/.test(e1.lu)&&e1.src&&e1.points===2&&e1.rej===1&&e1.retrouve&&e1.ecarte&&e1.issues==='Lu|À confronter|Écarter'&&net(m5),JSON.stringify({e1,m5,pmid:ask2&&ask2.pmid}));
   t('A872 · un grade n’est affiché que s’il est écrit dans le résumé (« Strong recommendation » oui, « Grade 1+ » non) ; une note de l’IA qui porte du HTML est du texte ; la note gardée cite la phrase',
     e1.grades==='Strong recommendation'&&e1.gradeDit&&e1.html&&/Lu sur le résumé de PubMed/.test(e1.note)&&/— parution : « A longer interval/.test(e1.note),JSON.stringify(e1));
   // 6. Les refus : dans les mots de l'app, jamais ceux du serveur ; « Par copier-coller » rouvre la voie d'avant.
@@ -13159,17 +13169,20 @@ await sec('A863-A869 · la reprise d’après les retours : « ＋ Ajouter » un
   const net=m=>!m.multi.length&&!m.petits.length&&!m.deb&&!m.champs;
   // « ＋ Ajouter » : PubMed écrit l'abréviation ; une revue inconnue le dit ; une adresse non https est refusée
   await page.evaluate(async()=>{const f=fiches[0];f.status='validated';f.validatedAt='2024-03';veille.els[f.id]={m:'man',t:['heart arrest']};veilleSave();veilleOpenView();await __acCalme(300);
-    document.querySelector('#veilleView [data-vlset]').click();await __acCalme(200);document.querySelector('#veilleSetBody [data-vladd]').click();await __acCalme(200);});
+    // A_L5_1 : la page de la veille est dans « Veille et IA » ; « Ajouter une source » s'ouvre au-dessus (déclarée après, A616)
+    document.querySelector('#veilleView .vl-st [data-vlset]').click();await __acCalme(200);document.querySelector('#iaSetBody [data-iapg="veille"]').click();await __acCalme(200);document.querySelector('#iaSetBody [data-vladd]').click();await __acCalme(200);});
+  {const dessus=await page.evaluate(()=>{const m=document.getElementById('veilleElModal'),r=m.querySelector('.ai-card').getBoundingClientRect(),x=document.elementFromPoint(r.left+r.width/2,r.top+20);return m.classList.contains('on')&&!!x&&m.contains(x);});
+   t('A_L5_1 · « Ajouter une source » s’ouvre AU-DESSUS de « Veille et IA » (ordre du document, A616)',dessus,String(dessus));}
   const mAdd=await mesure('#veilleElModal .ai-card');
   await page.fill('#vlAddN','EUSEM');await page.fill('#vlAddQ','Revue Inconnue');await page.click('#veilleElModal [data-vladdq]');await calme(page,400);
   const a0=await page.evaluate(()=>document.querySelector('#veilleElBody [role="status"]').textContent);
   await page.fill('#vlAddQ','European Journal of Emergency Medicine');await page.fill('#vlAddU','javascript:alert(1)');await page.click('#veilleElModal [data-vladdq]');await calme(page,400);
   const a1=await page.evaluate(()=>({dit:document.querySelector('#veilleElBody [role="status"]').textContent,nom:document.getElementById('vlAddN').value}));
   await page.click('#veilleElModal [data-vladdx="ok"]');await calme(page,600);
-  const a2=await page.evaluate(()=>{const x=(veille.socx||[])[0]||{};return {x,suivie:veille.socs.indexOf(x.id)>=0,ferme:!document.getElementById('veilleElModal').classList.contains('on'),rangee:/EUSEM/.test(document.getElementById('veilleSetBody').textContent)&&!!document.querySelector('#veilleSetBody [data-vlsocdel]'),
+  const a2=await page.evaluate(()=>{const x=(veille.socx||[])[0]||{};return {x,suivie:veille.socs.indexOf(x.id)>=0,ferme:!document.getElementById('veilleElModal').classList.contains('on'),rangee:/EUSEM/.test(document.getElementById('iaSetBody').textContent)&&!!document.querySelector('#iaSetBody [data-vlsocdel]'),
     requete:veilleQuery(['sepsis'],'soc',[x.id],veilleSocs())};});
   const req=vus.some(u=>/esearch/.test(u)&&/"Eur J Emerg Med"\[ta\]/.test(u));
-  await page.evaluate(async()=>{document.querySelector('#veilleSetBody [data-vlsocdel]').click();await __acCalme(200);});
+  await page.evaluate(async()=>{document.querySelector('#iaSetBody [data-vlsocdel]').click();await __acCalme(200);});
   const a3=await page.evaluate(()=>({n:(veille.socx||[]).length,sto:JSON.parse(localStorage.getItem(spaceKey('ac-veille'))).socx.length}));
   t('A863 · « ＋ Ajouter » : une revue inconnue de PubMed le dit ; trouvée, PubMed écrit son abréviation et son nombre d’articles ; elle est suivie, entre dans la requête, se retire ; une adresse non https n’est pas gardée',
     /ne connaît pas de revue/.test(a0)&&/Trouvée : European journal of emergency medicine \(Eur J Emerg Med\) · 4120 articles/.test(a1.dit)&&a1.nom==='EUSEM'&&a2.x.ta==='Eur J Emerg Med'&&a2.x.url===''&&a2.suivie&&a2.ferme&&a2.rangee&&/"Eur J Emerg Med"\[ta\]/.test(a2.requete)&&req&&a3.n===0&&a3.sto===0&&net(mAdd),JSON.stringify({a0,a1,a2,req,a3,mAdd}));
@@ -13201,8 +13214,8 @@ await sec('A863-A869 · la reprise d’après les retours : « ＋ Ajouter » un
     document.querySelector('#iaFoot [data-ialu]').click();await __acCalme(200);o.lu=veilleSt('pm:401').s==='lu'&&!document.getElementById('iaModal').classList.contains('on');return o;});
   t('A865-A867 · sans relecture par IA, pas de sélecteur de mode ; « Revue par l’IA » ne tire que des questions ouvertes ; « Alors, vous l’aviez ? » : trois boutons de 44 px, de même largeur ; « Mes séances » est une page avec retour',
     c.sansMode&&c.mode&&c.libres&&c.juge&&c.his,JSON.stringify(c));
-  t('A869 · la lecture dit OÙ est le passage (le bloc de l’aide), écrit le grade lu par l’IA (« Grade 1+ ») et vide une dose glissée à sa place, « Citation retrouvée », trois issues sur une seule ligne (Écarter · Lu · À confronter) ; « Lu » marque la parution',
-    c.grade==='Grade 1+'&&c.ou&&c.retrouve&&c.issues==='Écarter|Lu|À confronter'&&c.egal&&c.lu,JSON.stringify(c));
+  t('A869 · la lecture dit OÙ est le passage (le bloc de l’aide), écrit le grade lu par l’IA (« Grade 1+ ») et vide une dose glissée à sa place, « Citation retrouvée », trois issues sur une seule ligne (Lu · À confronter · Écarter) ; « Lu » marque la parution',
+    c.grade==='Grade 1+'&&c.ou&&c.retrouve&&c.issues==='Lu|À confronter|Écarter'&&c.egal&&c.lu,JSON.stringify(c));
   await page.close();
 });
 
@@ -13241,15 +13254,25 @@ await sec('A856-A862 · les écarts avec les maquettes et la relecture : porte q
     document.querySelector('#veilleView [data-vltab="ecart"]').click();await __acCalme(200);document.querySelector('#veilleView [data-vlre="pm:505"]').click();await __acCalme(200);
     o.remis=veilleSt('pm:505').s==='re'&&veilleItems().some(it=>it.k==='pm:505'&&veilleTab(it,'lire'));
     // la ligne de veille d'un élément mène à SES parutions
-    veille.st['pm:501'].s='';veilleSave();o.ligne=/data-vlvoir/.test(veilleLineHtml(g));return o;});
+    veille.st['pm:501'].s='';veilleSave();o.ligne=/data-vlvoir/.test(veilleLineHtml(g));
+    // A_L5_5 : « À faire » n'a plus de porte « Veille » ; Moi › À suivre la garde (téléphone)
+    o.afaire=!/data-vldoor/.test(suiviViewHtml());suiviOpenView();await __acCalme(300);o.afaireDom=!document.querySelector('#suiviView [data-vldoor],#suiviPage [data-vldoor]');document.getElementById('suiviModal').classList.remove('on');
+    setHomeTab('me');await __acCalme(400);o.moiPorte=!!document.querySelector('.me-doors [data-vldoor]');setHomeTab('aides');await __acCalme(200);veilleOpenView();await __acCalme(300);return o;});
   const mV=await mesure('#veilleView');
   t('A857 · la porte dit « n à lire, dont n recommandations » ; « Réglages » est dans la ligne d’état ; « En avant » compte ; un filtre par élément (menu réel) ne garde que ses parutions',
     /^Veille 4 à lire, dont 3 recommandations$/.test(a.porte)&&a.regl&&a.filtre==='Tous les éléments▾'&&/En avant · 1/.test(a.avant)&&a.menu&&a.filtree===2&&a.chip&&a.ligne&&net(mV),JSON.stringify({a,mV}));
+  t('A_L5_5 · « À faire » ne porte plus la carte « Veille » ; Moi › À suivre garde sa porte',a.afaire&&a.afaireDom&&a.moiPorte,JSON.stringify({f:a.afaire,d:a.afaireDom,m:a.moiPorte}));
   t('A858 · « Tout marquer lu · 3 » sous un groupe de trois ; « Lues » se range par mois ; un groupe ouvert reste ouvert après un geste (A856) ; « Remettre » ramène à lire un cas clinique écarté d’office (A856)',
     a.tout==='Tout marquer lu · 3'&&a.lu&&/^(Janvier|Février|Mars|Avril|Mai|Juin|Juillet|Août|Septembre|Octobre|Novembre|Décembre) \d{4} · 3/.test(a.mois)&&a.ouvert&&a.remettreAvant==='pm:505'&&a.remis,JSON.stringify(a));
   // « Veille et IA » : une fenêtre, des interrupteurs, tout en pause ; la section de Moi
-  const b=await page.evaluate(async()=>{const o={};document.getElementById('veilleModal').classList.remove('on');setHomeTab('me');await __acCalme(400);
-    const sec=[...document.querySelectorAll('.auth-stats-h')].find(x=>x.textContent==='Veille et IA');o.moi=!!sec&&/Recherche des parutions : active · Aide par une IA : éteinte/.test(sec.nextElementSibling.textContent);
+  /* A_L5_1 (témoins réécrits) : une seule fenêtre et une seule pause pour la veille. Veille › « Réglages » ouvre « Veille et
+     IA » ; la racine porte la pause à trois choix (plus d'interrupteur « Recherche des parutions ») ; les réglages de veille
+     sont SA page, sans pause. */
+  const b=await page.evaluate(async()=>{const o={};document.querySelector('#veilleView .vl-st [data-vlset]').click();await __acCalme(300);
+    {const B=document.getElementById('iaSetBody');o.porte=document.getElementById('iaSetModal').classList.contains('on')&&document.getElementById('iaSetTitle').textContent==='Veille et IA'&&!!B.querySelector('[data-iapg="veille"]')&&!document.getElementById('veilleSetModal');
+     o.pause=[...B.querySelectorAll('[data-vlpause]')].map(x=>(x.getAttribute('aria-label')||x.textContent)+':'+x.getAttribute('aria-checked')).join('|');document.getElementById('iaSetModal').classList.remove('on');}
+    document.getElementById('veilleModal').classList.remove('on');setHomeTab('me');await __acCalme(400);
+    const sec=[...document.querySelectorAll('.auth-stats-h')].find(x=>x.textContent==='Veille et IA');o.moi=!!sec&&/Veille des parutions : active · Aide par une IA : éteinte/.test(sec.nextElementSibling.textContent);
     sec.nextElementSibling.querySelector('[data-iaset]').click();await __acCalme(300);const B=document.getElementById('iaSetBody');
     o.titre=document.getElementById('iaSetTitle').textContent;o.sw=[...B.querySelectorAll('[role="switch"]')].map(x=>x.getAttribute('aria-label')+':'+x.getAttribute('aria-checked')).join('|');
     B.querySelector('[data-iapg="det"]').click();await __acCalme(200);o.swDet=[...B.querySelectorAll('[role="switch"]')].map(x=>x.getAttribute('aria-label')+':'+x.getAttribute('aria-checked')).join('|');
@@ -13260,13 +13283,15 @@ await sec('A856-A862 · les écarts avec les maquettes et la relecture : porte q
     document.querySelector('#iaSetBody [data-iapg="root"]').click();await __acCalme(200);
     document.querySelector('#iaSetBody [data-virev]').click();await __acCalme(200);o.rev=ia.rev===false&&apprDoorHtml()===''&&!![...document.querySelectorAll('.auth-stats-h')].find(x=>x.textContent==='Veille et IA');
     document.querySelector('#iaSetBody [data-virev]').click();await __acCalme(200);o.rev=o.rev&&ia.rev===true;
-    document.querySelector('#iaSetBody [data-viall]').click();await __acCalme(200);o.pause=veillePaused()&&!ia.on&&/Tout est en pause/.test(document.getElementById('iaSetBody').textContent)&&document.querySelector('#iaSetBody [data-viall]').disabled;
+    document.querySelector('#iaSetBody [data-viall]').click();await __acCalme(200);o.tout=veillePaused()&&!ia.on&&document.querySelector('#iaSetBody [data-vlpause="inf"]').getAttribute('aria-checked')==='true'&&/Tout est en pause/.test(document.getElementById('iaSetBody').textContent)&&document.querySelector('#iaSetBody [data-viall]').disabled;
     document.querySelector('#iaSetBody [data-vlpause=""]').click();await __acCalme(200);o.repris=!veillePaused();
-    document.querySelector('#iaSetBody [data-vlset]').click();await __acCalme(200);o.reglages=document.getElementById('veilleSetModal').classList.contains('on')&&!document.getElementById('iaSetModal').classList.contains('on')&&!!document.querySelector('#veilleSetBody [data-vlrun]');
-    document.getElementById('veilleSetModal').classList.remove('on');return o;});
+    document.querySelector('#iaSetBody [data-iapg="veille"]').click();await __acCalme(200);{const B=document.getElementById('iaSetBody');o.reglages=document.getElementById('iaSetModal').classList.contains('on')&&document.getElementById('iaSetTitle').textContent==='Réglages de veille'&&!!B.querySelector('[data-vlrun]')&&B.querySelectorAll('[data-vlsoc]').length===10&&!B.querySelector('[data-vlpause]')&&!!B.querySelector('[data-iapg="root"]');}
+    document.querySelector('#iaSetBody [data-iapg="root"]').click();await __acCalme(200);document.getElementById('iaSetModal').classList.remove('on');return o;});
   await page.evaluate(()=>iaSetOpen());await calme(page,300);const mS=await mesure('#iaSetBody');await page.evaluate(()=>document.getElementById('iaSetModal').classList.remove('on'));
-  t('A859 · Moi porte une section « Veille et IA » ; la fenêtre a un interrupteur par fonction (le premier usage allumé allume l’IA, « Révision » retire la porte « Apprendre »), une consigne s’ouvre à part et dit « Personnalisée », « Tout mettre en pause » coupe la veille ET l’IA, « Réglages de veille » passe devant',
-    b.moi&&b.titre==='Veille et IA'&&b.sw==='Utiliser l’IA:false|Recherche des parutions:true|Révision:true'&&b.swDet==='Relire ma réponse:false|Lire une parution:false|Écrire un cas clinique:false|Écrire les questions:false'&&b.sw2&&b.fixe&&b.resteOuvert&&b.rev&&b.pause&&b.repris&&b.reglages&&net(mS),JSON.stringify({b,mS}));
+  t('A859 · Moi porte une section « Veille et IA » ; la fenêtre a un interrupteur par fonction (le premier usage allumé allume l’IA, « Révision » retire la porte « Apprendre »), une consigne s’ouvre à part et dit « Personnalisée », « Tout mettre en pause » coupe la veille ET l’IA',
+    b.moi&&b.titre==='Veille et IA'&&b.sw==='Révision:true|Utiliser l’IA:false'&&b.swDet==='Relire ma réponse:false|Lire une parution:false|Écrire un cas clinique:false|Écrire les questions:false'&&b.sw2&&b.fixe&&b.resteOuvert&&b.rev&&b.tout&&b.repris&&net(mS),JSON.stringify({b,mS}));
+  t('A_L5_1 · Veille › « Réglages » ouvre « Veille et IA » (plus de fenêtre « Réglages de veille ») ; UNE pause, à trois choix (Active · Pause 7 jours · En pause), sans interrupteur qui la redise ; « Tout mettre en pause » la pose sur « En pause » ; les réglages de veille sont la page de la fenêtre, avec retour, sans pause',
+    b.porte&&b.pause==='Active:true|Pause 7 jours:false|En pause:false'&&!/Recherche des parutions/.test(b.sw)&&b.tout&&b.reglages,JSON.stringify(b));
   // Apprendre : un menu à champ de recherche, l'ordre juste, la remarque ; la lecture gardée en note
   const c=await page.evaluate(async()=>{const o={};apprOpenView();await __acCalme(300);const V=document.getElementById('apprView');
     V.querySelector('[data-appick]').click();await __acCalme(300);o.champ=!!document.querySelector('.popmenu input,.mm-filter input,[role="listbox"] input,input[type="search"].mm-q,input.pick-q');
@@ -13664,11 +13689,12 @@ await sec('A852 · la veille sans IA : ce qui est paru depuis la validation, par
     q(V+'[data-vlstar="pm:401"]').click();await __acCalme(200);o.avant=veille.st['pm:401'].star===true&&q(V+'[data-vlstar="pm:401"]').getAttribute('aria-pressed')==='true';
     q(V+'[data-vlcf="pm:401"]').click();await __acCalme(300);
     const tk=suivi.find(x=>x.id==='vw401x'+f.id);o.tache=!!tk&&tk.t.type==='confronter'&&/PMID 401/.test(tk.t.refTxt)&&/Guidelines 2025/.test(tk.body)&&veille.st['pm:401'].s==='cf';
-    q(V+'[data-vlset]').click();await __acCalme(300);
-    o.reglages=qa('#veilleSetBody [data-vlsoc]').length===10&&/par son flux/.test(q('#veilleSetBody').textContent)&&/par Crossref/.test(q('#veilleSetBody').textContent)&&!!q('#veilleSetBody [data-vlel="'+f.id+'"]');
-    q('#veilleSetBody [data-vlpause="inf"]').click();await __acCalme(300);
+    // A_L5_1 (témoin réécrit) : « Réglages » ouvre « Veille et IA » ; les sociétés et les éléments sont sa page, la pause est à sa racine
+    q(V+'.vl-st [data-vlset]').click();await __acCalme(300);q('#iaSetBody [data-iapg="veille"]').click();await __acCalme(300);
+    o.reglages=qa('#iaSetBody [data-vlsoc]').length===10&&/par son flux/.test(q('#iaSetBody').textContent)&&/par Crossref/.test(q('#iaSetBody').textContent)&&!!q('#iaSetBody [data-vlel="'+f.id+'"]');
+    q('#iaSetBody [data-iapg="root"]').click();await __acCalme(300);q('#iaSetBody [data-vlpause="inf"]').click();await __acCalme(300);
     o.pause=veilleN()===0&&/En pause/.test(q(V+'.vl-st').textContent);
-    q('#veilleSetBody [data-vlpause=""]').click();await __acCalme(300);o.reprise=!veillePaused();
+    q('#iaSetBody [data-vlpause=""]').click();await __acCalme(300);o.reprise=!veillePaused();document.getElementById('iaSetModal').classList.remove('on');
     return o;});
   const hors=appels.filter(u=>!/\[tt\]/.test(u)),rech=hors.find(u=>/esearch/.test(u))||'';
   t('A852 · la recherche part vers PubMed avec les termes de l’élément, depuis sa date de validation, bornée aux revues suivies',/"heart arrest"\[MeSH Terms\]/.test(rech)&&/mindate=2024\/03\/01/.test(rech)&&/"Resuscitation"\[ta\]/.test(rech)&&hors.length===3&&hors.filter(u=>/esearch/.test(u)).length===2,JSON.stringify({rech,n:hors.length}));   // A882 : deux recherches (les revues, puis les recommandations) et un résumé

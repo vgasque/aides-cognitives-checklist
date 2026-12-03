@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-ESB7bFXMM1VwD7vw2o8RlXDUhEifm9gNEeJ8zFkUAsk='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-350+zaNLO3+tnvQ7OttzvBc/A/B/FwXJCWMIhaTkW7o='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3501,7 +3501,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .vl-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
   .vl-acts .linkbtn{margin-left:0;min-height:32px}   /* sans retrait : à la ligne (texte agrandi), « Écarter » s'aligne sur « Lu » */
   .vl-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 4px 0}
-  .vl-a{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;padding:0 4px;font-size:var(--t-body);font-weight:700;color:var(--act)}
+  .vl-a{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;padding:0 4px;font-size:var(--t-body);font-weight:700;color:var(--act);text-decoration:none}   /* A_L5_1 : soulignée au survol seulement, comme .linkbtn (A913 : un lien souligné d'office ne répondait pas) */
   .vl-el{display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;margin:0;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
   .su-card .vl-el:first-child{border-top:0}
   .vl-ed{display:flex;align-items:center;gap:12px}.vl-ed>.su-s{flex:1;min-width:0}.vl-ed>.btn{flex:none}   /* A881 */
@@ -3608,6 +3608,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ia-3,.ap-j3{display:flex;gap:8px;width:100%}
   .ia-3>.btn,.ap-j3>.btn{flex:1;min-width:0;min-height:44px;padding-left:6px;padding-right:6px;justify-content:center}
   .ia-3>.btn{flex:1 1 auto;white-space:nowrap}   /* à la mesure du mot : en trois tiers égaux, « À confronter » passait sur deux lignes à 360 px */
+  .ia-3>.ia-ec{flex:0 0 auto;margin-left:16px}   /* A_L5_2 : « Écarter » à droite et à l’écart — l’ordre de la rangée, Lu · À confronter · Écarter */
   html.zw360 .ap-j3{flex-direction:column}   /* A878 : à 277 px utiles (360 px, texte à 130 %), « Je l’avais » et « En partie » passaient sur deux lignes — trois boutons pleins, l’un sous l’autre */
   .ap-juge{display:flex;flex-direction:column;gap:8px;margin:16px 0 0}
   .ap-jq{font-size:var(--t-item);font-weight:800;color:var(--ink)}
@@ -3616,6 +3617,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .vl-flag{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0;padding:0;border:1px solid var(--line-strong);border-radius:50%;background:none;color:var(--ink-2);cursor:pointer}
   .vl-flag.on{border-color:var(--ink);background:var(--ink);color:var(--work)}
   .vl-flag:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .vl-src{font-size:var(--t-cap);font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}   /* A_L5_4 : la source, en surtitre de la parution */
+  .vi-vl{padding:0 0 12px}   /* A_L5_1 : la carte de la veille — l'état, puis sa pause au segmenté, dans la même rangée */
+  .vi-vl .seg-btn{padding:0 2px}   /* A_L5_1 : « Pause 7 jours » (86 px de texte) tient dans son tiers dès 360 px (95 px) ; la marge native de 6 px le passait sur deux lignes */
+  .seg-court{display:none}html.zw360 .seg-btn>.seg-long{display:none}html.zw360 .seg-btn>.seg-court{display:inline}   /* A_L5_1 : le libellé court d'une option, sous texte agrandi seulement (`apSegHtml`) */
+  html.zw400 .vl-tabs>.mdb-chip{padding:0 8px}   /* A_L5_4 : les quatre filtres sur UNE ligne jusqu'à 360 px (314 px, comptes à deux chiffres, pour 328) ; à 12 px de marge il en fallait 346 */
   .vl-tag{display:inline-block;margin-right:6px;padding:0 6px;border:1px solid var(--line-strong);border-radius:var(--r-1);font-size:var(--t-cap);font-weight:800;color:var(--ink)}
   .vl-more{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:2px}
   .vl-ia{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin-top:4px}   /* A893 : la ligne d'une lecture d'office, sous la parution — étiquetée, et son lien */
@@ -10801,7 +10807,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .su-row:has(>button.su-tx){margin:0 -14px;padding:6px 14px;border-top-color:transparent;background:linear-gradient(var(--line),var(--line)) 14px 0/calc(100% - 28px) 1px no-repeat border-box}
   .su-card>.su-row:has(>button.su-tx):first-child{margin-top:-4px;padding-top:10px}.su-card>.su-row:has(>button.su-tx):last-child{margin-bottom:-4px;padding-bottom:10px}
   .su-card .su-row:has(>button.su-tx):first-child,.su-card-h+.su-row:has(>button.su-tx){background-image:none}
-  :is(.vi-card>.vi-nav,.me-doors .su-door,.su-row>.su-tx):focus-visible{outline-offset:-2px}   /* la carte coupe ce qui la dépasse : l'anneau passe dedans */
+  .su-card>.vl-el{width:calc(100% + 28px);margin:0 -14px;padding:8px 14px;border-top-color:transparent;background:linear-gradient(var(--line),var(--line)) 14px 0/calc(100% - 28px) 1px no-repeat border-box}   /* A_L5_1 : les éléments de la page « Réglages de veille » sont des rangées de page (A913) */
+  .su-card>.vl-el:first-child{background-image:none}
+  :is(.vi-card>.vi-nav,.me-doors .su-door,.su-row>.su-tx,.su-card>.vl-el):focus-visible{outline-offset:-2px}   /* la carte coupe ce qui la dépasse : l'anneau passe dedans */
   .cn-use{width:calc(100% + 16px);margin:0 -8px;padding:4px 8px;border-radius:8px;border-bottom-color:transparent;background:linear-gradient(var(--line),var(--line)) 8px 100%/calc(100% - 16px) 1px no-repeat border-box}
   .cn-use:last-of-type{background-image:none}
   .fp-tgl{width:calc(100% + 16px);margin:0 -8px;padding:0 8px;border-radius:8px}
@@ -10814,11 +10822,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     .cn-use:has(+.cn-use:hover){background-image:none}
     .su-row:has(>button.su-tx:hover){background:var(--amb-2)}
     .su-row:has(>button.su-tx:hover)+.su-row{background-image:none}
+    .su-card>.vl-el:hover{background:var(--amb-2)}.su-card>.vl-el:hover+.vl-el{background-image:none}
     :is(.mdb-chip,.vl-flag,.ctg-f,.ed-secs [data-edsecs]):not(.on):hover{background:var(--amb-2);border-color:var(--ctl-line)}
     .cx-edit-row .btn.cx-tgt:hover{border-color:var(--ctl-line)}
     .rev-panel>summary:hover{background:var(--amb-2)}
     .su-pill:hover{background:color-mix(in srgb,var(--act) 8%,var(--work))}
-    :is(.adm-back,.id-tgl):hover{text-decoration:underline;text-underline-offset:3px}
+    :is(.adm-back,.id-tgl,.vl-a):hover{text-decoration:underline;text-underline-offset:3px}
     .seg-btn:not(.on,[aria-disabled="true"]):hover{color:var(--ink)}
     .tb-tab:not(.on):hover{background:var(--amb-2)}
     .tb-srch:hover{color:var(--act)}
@@ -11480,20 +11489,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   <div class="ai-body" id="suiviEdBody"></div>
   <div class="mdw-foot" id="suiviEdFoot"></div>
 </div></div>
-<!-- A852 : la veille. Déclarées APRÈS « À faire » (elle s'ouvre depuis elle, et l'ordre du document est l'ordre
-     d'empilement des fenêtres, A616) ; les réglages après la page, l'élément après les réglages. -->
+<!-- A852 : la veille. Déclarée APRÈS « À faire » (elle s'ouvre depuis elle, et l'ordre du document est l'ordre
+     d'empilement des fenêtres, A616). A_L5_1 : ses réglages sont une page de « Veille et IA » ; la fenêtre d'un élément
+     est déclarée après celle-ci, d'où elle s'ouvre. -->
 <div class="ai-modal page" id="veilleModal" role="dialog" aria-modal="true" aria-labelledby="veilleModalTitle"><div class="ai-card">
   <div class="ai-top"><h3 id="veilleModalTitle">Veille</h3><button class="ai-x" aria-label="Fermer">×</button></div>
   <div class="ai-body" id="veilleView"></div>
-</div></div>
-<div class="ai-modal" id="veilleSetModal" role="dialog" aria-modal="true" aria-labelledby="veilleSetTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="veilleSetTitle">Réglages de veille</h3><button class="ai-x" aria-label="Fermer">×</button></div>
-  <div class="ai-body" id="veilleSetBody"></div>
-</div></div>
-<div class="ai-modal" id="veilleElModal" role="dialog" aria-modal="true" aria-labelledby="veilleElTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="veilleElTitle">Veille</h3><button class="ai-x" aria-label="Fermer">×</button></div>
-  <div class="ai-body" id="veilleElBody"></div>
-  <div class="mdw-foot" id="veilleElFoot"></div>
 </div></div>
 <!-- A853 : la révision. Une fenêtre-page au téléphone, une page de la colonne au bureau (comme « À faire », A628). -->
 <div class="ai-modal page" id="apprModal" role="dialog" aria-modal="true" aria-labelledby="apprModalTitle"><div class="ai-card">
@@ -11504,6 +11505,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
 <div class="ai-modal" id="iaSetModal" role="dialog" aria-modal="true" aria-labelledby="iaSetTitle"><div class="ai-card">
   <div class="ai-top"><h3 id="iaSetTitle">Veille et IA</h3><button class="ai-x" aria-label="Fermer">×</button></div>
   <div class="ai-body" id="iaSetBody"></div>
+</div></div>
+<!-- A_L5_1 : la veille d'un élément, et « Ajouter une source » — APRÈS « Veille et IA », dont la page de la veille les ouvre (A616). -->
+<div class="ai-modal" id="veilleElModal" role="dialog" aria-modal="true" aria-labelledby="veilleElTitle"><div class="ai-card">
+  <div class="ai-top"><h3 id="veilleElTitle">Veille</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-body" id="veilleElBody"></div>
+  <div class="mdw-foot" id="veilleElFoot"></div>
 </div></div>
 <div class="ai-modal page" id="admModal" role="dialog" aria-modal="true" aria-labelledby="admModalTitle"><div class="ai-card">
   <div class="ai-top"><div class="adm-ttl"><button type="button" class="adm-back" id="admBack" hidden></button><h3 id="admModalTitle">Administration</h3></div><button class="ai-x" aria-label="Fermer">×</button></div>
@@ -14242,7 +14249,7 @@ function suiviViewHtml(){const W=_svv,keep=x=>x.k==='task'&&suiviVisible(x)&&!!s
   /* Un repli au dessin de la page : le titre de groupe EST le bouton, « Afficher / Masquer » à droite (le triangle
      natif de <details> sortait du dessin — constat 8 de l'audit). */
   const fold=(label,n,inner)=>`<details class="su-fold" ${foldAttr('su'+label)}><summary class="su-gh"><span>${label} · ${n}</span><span class="su-aff" aria-hidden="true"></span></summary><div class="su-card">${inner}</div></details>`;
-  let h=`<div class="su-bar">${seg('data-suwho',W.who,[['me','Moi · '+nMe],['team','Équipe · '+nEq],['all','Tout']])}</div>`+veilleDoorHtml();   // A852 : la veille n'y laisse qu'une porte
+  let h=`<div class="su-bar">${seg('data-suwho',W.who,[['me','Moi · '+nMe],['team','Équipe · '+nEq],['all','Tout']])}</div>`;   // A_L5_5 : plus de porte « Veille » ici (amende A852) — Moi › À suivre l'a, juste au-dessus de « À faire », et la colonne en large
   if(!open.length&&!due.length)h+=`<div class="empty"><b>Rien à faire</b>Une tâche s’ajoute depuis une aide ou un protocole : « Suivi » › « ＋ Tâche ».</div>`;
   else if(W.by==='prio'){
     /* A851 (amende A625 et A698 pour CETTE page) : ce qui a dépassé sa date passe EN TÊTE, quelle que soit sa
@@ -14548,10 +14555,11 @@ function veilleItems(tous){const by=new Map(),ord=VEILLE_TIERS.map(t=>t[0]);   /
    titres en anglais). Les deux se lisent depuis le navigateur (en-tête d'accès ouvert) : AUCUN serveur. Le site de la
    SFMU, lui, refuse les lecteurs automatiques et n'a pas de flux — on ne le lit pas (A850 : jamais contourner un refus).
    RIEN DE L'UTILISATEUR NE PART : l'app demande la même liste pour tout le monde (une adresse fixe par source), et
-   rapproche les titres de ses éléments SUR L'APPAREIL. Une parution rapprochée rejoint « À lire » ; toutes sont dans
-   l'onglet « Sociétés », pour que rien ne dépende du rapprochement. Les liens sont RECONSTRUITS (identifiant de la HAS,
+   rapproche les titres de ses éléments SUR L'APPAREIL. Une parution rapprochée rejoint « À lire » avec les autres ; le
+   reste suit, replié par source (« HAS, autres sujets »), pour que rien ne dépende du rapprochement — A_L5_4 : plus
+   d'onglet « Sociétés », une source n'est pas un état. Les liens sont RECONSTRUITS (identifiant de la HAS,
    DOI de la revue) : aucune adresse reçue n'est cliquable. Une fois par jour au plus ; jamais en session. */
-const VEILLE_FX={has:{soc:'has',n:'HAS · Recommandations et guides'},afmu:{soc:'sfmu',n:'SFMU · Annales françaises de médecine d’urgence'}};
+const VEILLE_FX={has:{soc:'has',c:'HAS'},afmu:{soc:'sfmu',c:'SFMU'}};   // `c` : le nom court, écrit sur la parution (A_L5_4)
 const VEILLE_FX_AGE=864e5,VEILLE_HAS_URL='https://www.has-sante.fr/feed/Rss2.jsp?id=p_3081452',VEILLE_CR_URL='https://api.crossref.org/journals/2108-6591/works';
 // L'adresse d'une parution, reconstruite de sa clé (PURE, testée).
 function veilleLien(k,p){return k.slice(0,3)==='pm:'?'https://pubmed.ncbi.nlm.nih.gov/'+k.slice(3)+'/':k.slice(0,7)==='fx:has:'?'https://www.has-sante.fr/jcms/'+k.slice(7)+(p&&p.u?'/fr/'+p.u:''):'https://doi.org/10.1684/afmu.'+k.slice(8);}
@@ -14663,14 +14671,20 @@ const veilleDate=d=>d?(d.slice(5,7)?d.slice(5,7)+'/':'')+d.slice(0,4):'';
 /* A864 — LA RANGÉE D'UNE PARUTION. Deux boutons, comme la maquette : « ✓ Lu », « À confronter ». Le reste est en MOTS,
    sur une ligne de liens : « Écarter », et « Lire avec une IA » sur sa ligne. « Mettre en avant » est le rond à drapeau en tête de rangée
    (A870 : la flèche « ↑ » prêtait à confusion, l'étoile dit déjà l'Accès direct — A598 —, le signet les collections). Une parution mise en avant porte l'étiquette « En avant ».
-   Lue ou écartée, la rangée se resserre : le titre, une ligne, « Remettre » à droite. */
+   Lue ou écartée, la rangée se resserre : le titre, une ligne, « Remettre » à droite.
+   A_L5_4 — LA SOURCE S'ÉCRIT SUR LA PARUTION, en surtitre (« ERC », « HAS », « SFMU ») : depuis que l'onglet « Sociétés »
+   est parti, une parution de la HAS est rangée avec les autres, et la rangée doit dire d'où elle vient. La société dont
+   la revue est suivie (« Resuscitation » → ERC) ; à défaut, « PubMed ». Le type reste l'intertitre du groupe : il n'est
+   pas redit sur chaque rangée (la maquette écrivait « Recommandations · ERC » sur une carte seule). */
+function veilleSrc(it){if(it.fx&&Object.prototype.hasOwnProperty.call(VEILLE_FX,it.fx))return VEILLE_FX[it.fx].c;
+  const j=it.p&&it.p.j,s=j?veilleSocs().find(x=>x.ta&&x.ta===j):null;return s?s.n:'PubMed';}
 function veilleRowHtml(it){const p=it.p,s=veilleEff(it),k=esc(it.k),lire=veilleTab(it,'lire');
   const titre=`<a class="vl-t" href="${esc(veilleLien(it.k,p))}" target="_blank" rel="noopener noreferrer">${esc(p.t||'Sans titre')}</a>`;
   if(!lire){const ou=s.lib?' dans « '+(libName(s.lib)||'une bibliothèque')+' »':'';   // A892 : décidé par un éditeur de la bibliothèque — on dit où, jamais qui
     const etat=s.s==='lu'?'lue'+ou+' le '+suiviDay(s.at):s.s==='cf'?'à confronter'+ou+' depuis le '+suiviDay(s.at):s.s==='ec'?'écartée'+ou+' le '+suiviDay(s.at):'cas clinique, lettre ou éditorial';
     return `<div class="vl-row"><div class="vl-main">${titre}<span class="su-s">${esc([p.j,veilleDate(p.d),etat].filter(Boolean).join(' · '))}</span></div><button type="button" class="linkbtn vl-re" data-vlre="${k}">Remettre</button></div>`;}
-  const meta=[p.j,veilleDate(p.d)].filter(Boolean).join(' · '),ents=it.ents.slice(0,2).map(e=>String(e.title||'').trim()||'Sans titre').join(' · ')+(it.ents.length>2?' et '+nb(it.ents.length-2,'autre'):'');
-  return `<div class="vl-row"><div class="vl-main">${titre}<span class="su-s">${s.star?'<span class="vl-tag">En avant</span>':''}${esc(meta)}</span>${ents?`<span class="su-e">${esc(ents)}</span>`:''}`
+  const src=veilleSrc(it),meta=[p.j===src?'':p.j,veilleDate(p.d)].filter(Boolean).join(' · '),ents=it.ents.slice(0,2).map(e=>String(e.title||'').trim()||'Sans titre').join(' · ')+(it.ents.length>2?' et '+nb(it.ents.length-2,'autre'):'');
+  return `<div class="vl-row"><div class="vl-main"><span class="vl-src">${esc(src)}</span>${titre}<span class="su-s">${s.star?'<span class="vl-tag">En avant</span>':''}${esc(meta)}</span>${ents?`<span class="su-e">${esc(ents)}</span>`:''}`
     +`<div class="vl-acts"><button type="button" class="btn sm" data-vllu="${k}">${uiIcon('check',14,{sw:2.6})}Lu</button><button type="button" class="btn sm" data-vlcf="${k}">À confronter</button><button type="button" class="linkbtn" data-vlec="${k}">Écarter</button></div>`
     +iaAutoLineHtml(it)+(iaCan('lire')&&it.k.slice(0,3)==='pm:'&&it.ents.some(entIaOk)&&!veille.lec[it.k]?`<div class="vl-more"><button type="button" class="linkbtn" data-ialire="${k}">Lire avec une IA</button></div>`:'')+`</div>`   // A889 : la lecture s'appuie sur le résumé de PubMed — une parution de la HAS ou de la revue de la SFMU n'en a pas
     /* A870 : « mettre en avant » redevient un BOUTON rond, en tête de rangée — c'était la flèche « ↑ » qui gênait l'auteur, pas le bouton. Un drapeau. */
@@ -14681,8 +14695,11 @@ function veilleRowHtml(it){const p=it.p,s=veilleEff(it),k=esc(it.k),lire=veilleT
    se cherchent (au-delà de six). */
 const VEILLE_MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 // Le sélecteur segmenté de l'app (`.seg`, A704), pour un choix exclusif lu par un attribut `data-*` (`segHtml`, lui, est celui des feuilles de l'éditeur).
+/* A_L5_1 : une option peut porter un libellé COURT (3ᵉ élément), montré seulement quand le texte agrandi ne laisse plus la
+   place (`html.zw360`) — « Pause 7 jours » devient « 7 jours » dans son tiers de 68 px (360 px à 130 %) ; le nom accessible
+   reste le libellé entier. */
 const apSegHtml=(aria,attr,cur,opts)=>{const i=Math.max(0,opts.findIndex(([v])=>v===cur));
-  return `<div class="seg" role="radiogroup" aria-label="${esc(aria)}" style="--seg-n:${opts.length};--seg-i:${i}"><span class="seg-pill" aria-hidden="true"></span>${opts.map(([v,l],j)=>`<button type="button" class="seg-btn${j===i?' on':''}" role="radio" aria-checked="${j===i}" ${attr}="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;};
+  return `<div class="seg" role="radiogroup" aria-label="${esc(aria)}" style="--seg-n:${opts.length};--seg-i:${i}"><span class="seg-pill" aria-hidden="true"></span>${opts.map(([v,l,c],j)=>`<button type="button" class="seg-btn${j===i?' on':''}" role="radio" aria-checked="${j===i}" ${attr}="${esc(v)}"${c?` aria-label="${esc(l)}"><span class="seg-long">${esc(l)}</span><span class="seg-court" aria-hidden="true">${esc(c)}</span>`:`>${esc(l)}`}</button>`).join('')}</div>`;};
 const veilleSuivis=()=>veilleEls().filter(e=>veilleMode(e)!=='off');
 function veilleFiltre(tous){const F=_vlv.el&&veilleSuivis().some(e=>e.id===_vlv.el)?_vlv.el:'';_vlv.el=F;return veilleItems(tous).filter(it=>!F||it.ents.some(e=>e.id===F));}
 const veilleArch=()=>_vlv.tab==='lues'||_vlv.tab==='ecart';
@@ -14701,47 +14718,49 @@ function veilleListHtml(all,nReg){const T=_vlv.tab,arch=veilleArch(),q=arch?txNo
     const corps=`<div class="su-card">${g.map(veilleRowHtml).join('')}</div>`+(T==='lire'&&g.length>=3?`<p class="su-foot vl-all"><button type="button" class="linkbtn" data-vlall="${ty}">Tout marquer lu · ${g.length}</button></p>`:'');
     h+=(T==='lire'&&i>=2)?fold(label,g.length,corps):`<div class="su-gh${i===0?' p1':''}">${label} · ${g.length}</div>`+corps;});
   return h;}
-/* A889 — L'ONGLET « SOCIÉTÉS » : tout ce que publient les sources lues à part, rapproché ou non, par source. Ce qui
-   rejoint un élément est AUSSI dans « À lire » (et seul cela compte dans la pastille) : la HAS publie sur tout, une
-   pastille à cinquante ne dirait rien. */
-function veilleSocHtml(){const L=veilleItems(true).filter(it=>it.fx&&veilleTab(it,'lire'));
-  if(!veille.fx.at&&!veille.fx.ids.length)return `<div class="empty"><b>Pas encore lues</b>La HAS et la revue de la SFMU sont lues une fois par jour, à la prochaine recherche.</div>`;
-  if(!L.length)return `<div class="empty"><b>Rien de nouveau</b>Aucune publication à lire chez les sociétés suivies. Celles que vous avez lues sont dans « Lues ».</div>`;
-  /* A890 — CE QUI REJOINT UN ÉLÉMENT D'ABORD, LE RESTE REPLIÉ. Les vraies sources portent 50 parutions (HAS, sur tous
-     les sujets) et 60 (la revue) : cent dix rangées à la suite ne se lisent pas. Le repli se souvient (`foldAttr`). */
-  return Object.keys(VEILLE_FX).map(src=>{const g=L.filter(it=>it.fx===src);if(!g.length)return '';const a=g.filter(it=>it.ents.length),b=g.filter(it=>!it.ents.length);
-    return `<div class="su-gh">${esc(VEILLE_FX[src].n)}\u00a0·\u00a0${g.length}</div>`+(a.length?`<div class="su-card">${a.map(veilleRowHtml).join('')}</div>`:'')
-      +(b.length?`<details class="su-fold" ${foldAttr('vlfx'+src)}><summary class="su-gh"><span>Autres sujets\u00a0·\u00a0${b.length}</span><span class="su-aff" aria-hidden="true"></span></summary><div class="su-card">${b.map(veilleRowHtml).join('')}</div></details>`:'')
-      +(g.length>=3?`<p class="su-foot vl-all"><button type="button" class="linkbtn" data-vlallfx="${src}">Tout marquer lu · ${g.length}</button></p>`:'');}).join('')
-    +`<p class="hint">Les dernières publications des sociétés suivies hors de PubMed. Celles dont le titre rejoint un de vos éléments sont aussi dans « À lire ».</p>`;}
+/* A_L5_4 — LA HAS ET LA SFMU DANS LA LISTE, COMME LES AUTRES (amende A889, A890). L'onglet « Sociétés » mêlait aux
+   états (À lire, Lues…) une SOURCE : il part. Ce qui rejoint un élément est déjà dans « À lire », rangé par importance
+   avec PubMed ; le reste suit, au bas de « À lire », replié par source (« HAS, autres sujets · N », A890 : cent dix
+   rangées à la suite ne se lisent pas) — rien ne dépend du rapprochement, et la pastille ne compte toujours que le
+   rapproché. « Tout marquer lu » est DANS le repli : on ne marque pas lu ce qu'on n'a pas vu. Avant la première
+   lecture des deux sources : « Pas encore reçues » — « lues » ne veut plus dire qu'une chose, le geste « Lu ». */
+function veilleFxResteHtml(){const srcs=Object.keys(VEILLE_FX).filter(veilleFxSuivi);if(!srcs.length||!veilleSuivis().length)return '';
+  if(!veille.fx.at&&!veille.fx.ids.length){const qui=srcs.length>1?'La HAS et la revue de la SFMU arrivent':srcs[0]==='has'?'La HAS arrive':'La revue de la SFMU arrive';
+    return `<div class="empty"><b>Pas encore reçues</b>${qui} une fois par jour, à la prochaine recherche.</div>`;}
+  const L=veilleItems(true).filter(it=>it.fx&&!it.ents.length&&veilleTab(it,'lire'));
+  return srcs.map(src=>{const b=L.filter(it=>it.fx===src);if(!b.length)return '';
+    return `<details class="su-fold" ${foldAttr('vlfx'+src)}><summary class="su-gh"><span>${esc(VEILLE_FX[src].c)}, autres sujets\u00a0·\u00a0${b.length}</span><span class="su-aff" aria-hidden="true"></span></summary><div class="su-card">${b.map(veilleRowHtml).join('')}</div>`
+      +(b.length>=3?`<p class="su-foot vl-all"><button type="button" class="linkbtn" data-vlallfx="${src}">Tout marquer lu · ${b.length}</button></p>`:'')+`</details>`;}).join('');}
 function veilleViewHtml(){const suivis=veilleSuivis(),regles=suivis.filter(e=>(veilleTermsOf(e)||[]).length),base=veilleFiltre(),F=_vlv.el;
-  const fxOn=veilleFxSuivi('has')||veilleFxSuivi('afmu');if(_vlv.tab==='soc'&&!fxOn)_vlv.tab='lire';
-  const T=_vlv.tab,all=T==='lire'?base:veilleFiltre(true),nSoc=fxOn?veilleItems(true).filter(it=>it.fx&&veilleTab(it,'lire')).length:0;
+  if(['lire','star','lues','ecart'].indexOf(_vlv.tab)<0)_vlv.tab='lire';
+  const T=_vlv.tab,all=T==='lire'?base:veilleFiltre(true);
   const nLire=base.filter(it=>veilleTab(it,'lire')).length,nStar=veilleFiltre(true).filter(it=>veilleTab(it,'star')).length,regl=`<button type="button" class="linkbtn" data-vlset>Réglages</button>`;
   const st=veillePaused()?`<div class="vl-st warn"><span><b>En pause${veille.pause!=='inf'?' jusqu’au '+suiviDue(veille.pause):''}.</b> Rien n’est cherché ; ce qui était déjà là reste lisible.</span><button type="button" class="linkbtn" data-vlpause="">Reprendre</button></div>`
     :_vlBusy?`<div class="vl-st"><span>Recherche en cours…</span>${regl}</div>`
     :_iaAuto?`<div class="vl-st"><span>Lecture d’office par votre IA… ${iaAutoFait()} sur ${ia.auto.n} aujourd’hui</span>${regl}</div>`
     :_vlErr?`<div class="vl-st warn"><span><b>PubMed n’a pas répondu.</b> La liste date de la dernière recherche réussie.</span><button type="button" class="linkbtn" data-vlrun>Réessayer</button></div>`
     :`<div class="vl-st"><span>${veille.at?'Vérifiée le '+suiviDay(veille.at):'Pas encore vérifiée'} · ${nb(regles.length,'élément')} suivi${regles.length>1?'s':''}</span>${regl}</div>`+vjobLigneHtml();   // A897
-  let h=st+`<div class="su-bar"><div class="su-chips" role="group">${[['lire','À lire · '+nLire]].concat(fxOn?[['soc','Sociétés'+(nSoc?' · '+nSoc:'')]]:[],[['star','En avant'+(nStar?' · '+nStar:'')],['lues','Lues'],['ecart','Écartées']]).map(([v,l])=>`<button type="button" class="mdb-chip${T===v?' on':''}" data-vltab="${v}" aria-pressed="${T===v}">${l}</button>`).join('')}</div></div>`;
-  if(T==='soc')return h+`<div class="vl-list">${veilleSocHtml()}</div>`;
+  /* A_L5_4 : les filtres ne disent que l'ÉTAT, sur une ligne (`.vl-tabs`) — la source est écrite sur la parution. */
+  let h=st+`<div class="su-bar"><div class="su-chips vl-tabs" role="group" aria-label="Parutions">${[['lire','À lire · '+nLire],['star','En avant'+(nStar?' · '+nStar:'')],['lues','Lues'],['ecart','Écartées']].map(([v,l])=>`<button type="button" class="mdb-chip${T===v?' on':''}" data-vltab="${v}" aria-pressed="${T===v}">${l}</button>`).join('')}</div></div>`;
   if(suivis.length>1){const en=F&&suiviEnt(F);h+=`<div class="su-bar"><button type="button" class="mdb-chip${F?' on':''}" data-vlfel aria-haspopup="listbox" aria-expanded="false">${esc(en?(String(en.title||'').trim()||'Sans titre'):'Tous les éléments')}<span aria-hidden="true">▾</span></button></div>`;}
   if(veilleArch()&&all.filter(it=>veilleTab(it,T)).length>6)h+=`<input type="search" class="vl-q" data-vlq value="${esc(_vlv.q||'')}" maxlength="80" placeholder="Rechercher dans les parutions" aria-label="Rechercher dans les parutions" autocomplete="off">`;
-  h+=`<div class="vl-list">${veilleListHtml(all,regles.length)}</div>`;
+  h+=`<div class="vl-list">${veilleListHtml(all,regles.length)}${T==='lire'&&!F?veilleFxResteHtml():''}</div>`;
   if(veilleArch())return h;   // A864 : une archive ne porte que sa liste
   const liens=veilleSocs().filter(x=>!x.ta&&x.url&&x.id!=='has'&&x.id!=='sfmu'&&veille.socs.indexOf(x.id)>=0),aRegler=suivis.length-regles.length;
   if(liens.length)h+=`<p class="vl-links"><span class="su-s">Hors de PubMed, à consulter sur leur site :</span>${liens.map(x=>`<a class="vl-a" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.n)}</a>`).join('')}</p>`;
   /* A882 : une recherche qui ramène plus qu'elle ne montre LE DIT — jamais une coupe muette. */
   {const tr=T==='lire'?regles.filter(e=>{const c=veille.ca[e.id];return c&&c.n>25&&(!F||F===e.id);}).slice(0,3):[];
    if(tr.length)h+=`<p class="hint">${tr.map(e=>`«\u00a0${esc(String(e.title||'').trim()||'Sans titre')}\u00a0» : ${veille.ca[e.id].n} parutions depuis sa validation, les 25 plus récentes sont listées.`).join(' ')} Les recommandations sont cherchées à part. Pour resserrer : «\u00a0Réglages\u00a0», puis l’élément.</p>`;}
-  h+=(aRegler?`<p class="su-foot"><button type="button" class="linkbtn" data-vlset>${nb(aRegler,'élément')} à régler</button></p>`:'')
+  h+=(aRegler?`<p class="su-foot"><button type="button" class="linkbtn" data-vlset="els">${nb(aRegler,'élément')} à régler</button></p>`:'')
     +`<p class="hint">La recherche envoie à PubMed (NIH, États-Unis) les termes de veille, les numéros d’article cités dans vos sources (à défaut, les mots du titre de l’élément) et l’adresse IP de cet appareil. La HAS et Crossref (revue de la SFMU) ne reçoivent que cette adresse : leurs listes sont les mêmes pour tous. Le contenu de vos aides ne part pas.</p>${vluOn()&&veilleSuivis().some(e=>e.library)?'<p class="hint">Pour un élément d’une bibliothèque partagée, « Lu », « À confronter » et « Écarter » valent pour ses éditeurs : l’app enregistre l’état de la publication, pas qui l’a lue.</p>':''}`;
   return h;}
+/* A_L5_1 — LA PAGE DE LA VEILLE dans « Veille et IA » (elle était la fenêtre « Réglages de veille ») : les revues, les
+   sociétés, chaque élément. SANS SA PAUSE : la veille n'en a qu'une, à la racine de la fenêtre (Active · Pause 7 jours ·
+   En pause) — elle en avait trois (cette rangée, l'interrupteur « Recherche des parutions », « Tout mettre en pause »). */
 function veilleSetHtml(){const els=veilleEls().sort(byTitle).slice(0,300);
   const chips=(attr,cur,opts)=>`<div class="su-chips" role="group">${opts.map(([v,l])=>`<button type="button" class="mdb-chip${cur===v?' on':''}" ${attr}="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
   const etat=e=>{const m=veilleMode(e),t=veilleTermsOf(e)||[];return m==='off'?'Pas de veille':t.length?(m==='man'?'À la main : ':'Automatique : ')+t.join(', '):m==='man'?'À régler':veilleCause(e)?'À régler : '+veilleCause(e):'Automatique : à la prochaine recherche';};
-  return `<div class="su-f"><span class="su-fl">Veille</span>${chips('data-vlpause',veillePaused()?(veille.pause==='inf'?'inf':'sem'):'',[['','Active'],['sem','En pause une semaine'],['inf','En pause']])}</div>`
-    +`<div class="ia-row"><button type="button" class="btn sm" data-vlrun${veillePaused()||_vlBusy?' disabled':''}>Vérifier maintenant</button><span class="su-s">${_vlBusy?'Recherche en cours…':veille.at?'Dernière recherche le '+suiviDay(veille.at):'Pas encore de recherche'}</span></div>`   // A857 : « Réglages » a pris sa place en tête de la page
+  return iaPgTete()+`<div class="ia-row"><button type="button" class="btn sm" data-vlrun${veillePaused()||_vlBusy?' disabled':''}>Vérifier maintenant</button><span class="su-s">${_vlBusy?'Recherche en cours…':veille.at?'Dernière recherche le '+suiviDay(veille.at):'Pas encore de recherche'}</span></div>`   // A857 : « Réglages » a pris sa place en tête de la page
     +`<div class="su-f"><span class="su-fl">Où chercher</span>${chips('data-vlscope',veille.scope,[['soc','Revues suivies'],['all','Toutes les revues']])}<p class="hint">Les recommandations sont cherchées dans tout PubMed, quel que soit ce choix. «\u00a0Toutes les revues\u00a0» y ajoute les méta-analyses et les essais de toutes les revues.</p></div>`
     +`<div class="su-sub">Sociétés suivies</div><div class="su-card">${veilleSocs().map(s=>{const on=veille.socs.indexOf(s.id)>=0;return `<div class="su-row"><button type="button" class="su-ck${on?' on':''}" data-vlsoc="${esc(s.id)}" aria-pressed="${on?'true':'false'}" aria-label="${esc('Suivre '+s.n)}">${uiIcon('check',13,{sw:3})}</button><span class="su-tx"><span class="su-l">${esc(s.n)}</span><span class="su-s">${s.ta?esc('Revue : '+s.ta+', par PubMed'):s.id==='has'?'Recommandations et guides, par son flux':s.id==='sfmu'?'Annales françaises de médecine d’urgence, par Crossref':'Pas de revue dans PubMed : par lien'}</span></span>${s.url?`<a class="vl-a" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc('Ouvrir le site de '+s.n)}">Site</a>`:''}${s.id.charAt(0)==='x'?`<button type="button" class="linkbtn" data-vlsocdel="${esc(s.id)}" aria-label="${esc('Retirer '+s.n)}">Retirer</button>`:''}</div>`;}).join('')}</div>`
     +`<p class="su-foot"><button type="button" class="linkbtn" data-vladd>${uiIcon('plus',14,{sw:2.4})}Ajouter une revue ou une société</button></p>`   // A863
@@ -14809,20 +14828,18 @@ function veilleEdHtml(d){const m=veilleMode(d),t=veilleTermsOf(d)||[],c=veille.c
 function veilleLineHtml(e){if(!veilleOn()||!e||e.status==='draft'||e.deletedAt||!canEditFiche(e))return '';
   const m=veilleMode(e),t=veilleTermsOf(e)||[],n=veillePaused()?0:veilleItems().filter(it=>veilleTab(it,'lire')&&it.ents.some(x=>x.id===e.id)).length;
   return `<div class="vl-line"><span class="su-s">Veille : ${esc(m==='off'?'aucune':t.length?t.join(', '):'à régler'+(veilleCause(e)?' — '+veilleCause(e):''))}</span>${n?`<button type="button" class="linkbtn" data-vlvoir="${esc(e.id)}">${n} à lire</button>`:''}<button type="button" class="linkbtn" data-vlel="${esc(e.id)}">Régler</button></div>`;}
-const veilleModal=document.getElementById('veilleModal'),veilleSetModal=document.getElementById('veilleSetModal'),veilleElModal=document.getElementById('veilleElModal');
+const veilleModal=document.getElementById('veilleModal'),veilleElModal=document.getElementById('veilleElModal');
 function veilleOpenView(){if(!veilleOn())return;if(homeTabsOn()&&mqHomeWide.matches){suiviModal.classList.remove('on');setHomeTab('veille');return;}
   document.getElementById('veilleView').innerHTML=veilleViewHtml();veilleModal.classList.add('on');veilleRun(false);}
 function veilleRepaint(){
   {const v=document.getElementById('edVeille'),d=state.view==='edit'?state.draft:state.view==='protocolEdit'?state.pdraft:null;if(v&&d)v.innerHTML=veilleEdHtml(d);}   // A881
   if(veilleModal.classList.contains('on')){const v=document.getElementById('veilleView'),y=v.scrollTop;v.innerHTML=veilleViewHtml();v.scrollTop=y;}
   {const v=document.getElementById('veillePage');if(v)v.innerHTML=veilleViewHtml();}
-  if(veilleSetModal.classList.contains('on')){const v=document.getElementById('veilleSetBody'),y=v.scrollTop;v.innerHTML=veilleSetHtml();v.scrollTop=y;}
   const n=veilleN();document.querySelectorAll('button[data-vldoor]').forEach(b=>{if(b.classList.contains('su-door')){const d=document.createElement('div');d.innerHTML=veilleDoorHtml();if(d.firstElementChild)b.replaceWith(d.firstElementChild);return;}
     const c=b.querySelector('.hs-n');if(c)c.textContent=n?String(n):'';});
   iaSetPaint();
   document.querySelectorAll('#main .su-blk[data-suent] .vl-line,#suiviBlkBody .su-blk[data-suent] .vl-line').forEach(l=>{const e=suiviEnt(l.closest('[data-suent]').dataset.suent),d=document.createElement('div');d.innerHTML=veilleLineHtml(e);if(d.firstElementChild)l.replaceWith(d.firstElementChild);else l.remove();});}
 bindModalDismiss(veilleModal,()=>veilleModal.classList.remove('on'));
-bindModalDismiss(veilleSetModal,()=>veilleSetModal.classList.remove('on'));
 bindModalDismiss(veilleElModal,()=>{_vlEl=null;_vlAdd=null;veilleElModal.classList.remove('on');});
 // UN écouteur délégué pour toute la veille (page, fenêtres, portes, ligne du suivi) : les vues se re-rendent, lui reste.
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;
@@ -14830,8 +14847,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
   if(cl('[data-vldoor]')){e.preventDefault();veilleOpenView();return;}
   if((b=cl('[data-vltab]'))){_vlv.tab=b.dataset.vltab;veilleRepaint();return;}
   if(cl('[data-vlrun]')){veilleRun(true);return;}
-  if(cl('[data-vlset]')){document.getElementById('iaSetModal').classList.remove('on');   // « Veille et IA » est déclarée APRÈS : elle masquerait les réglages (A616)
-    document.getElementById('veilleSetBody').innerHTML=veilleSetHtml();veilleSetModal.classList.add('on');return;}
+  if((b=cl('[data-vlset]'))){iaSetOpen(b.dataset.vlset==='els'?'veille':'root');return;}   // A_L5_1 : une seule fenêtre, « Veille et IA » ; « n éléments à régler » mène droit à la page de la veille
   if(cl('[data-vladd]')){veilleAddOpen();return;}
   if(cl('[data-vladdq]')){veilleAddCherche();return;}
   if((b=cl('[data-vladdx]'))){if(b.dataset.vladdx==='ok')veilleAddOk();else{_vlAdd=null;veilleElModal.classList.remove('on');}return;}
@@ -14844,8 +14860,9 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
   if((b=cl('[data-vlall]'))){const ty=b.dataset.vlall;if(!VEILLE_TIERS.some(x=>x[0]===ty))return;const g=veilleFiltre().filter(y=>veilleTab(y,'lire')&&y.p.ty===ty),now=Date.now();
     g.forEach(y=>{const p=veilleSt(y.k);veille.st[y.k]=Object.assign({},p,{s:'lu',at:now,u:etatTic(p.u)});vluPart(y,'lu',now);});vluGo();etatDirty('veille');veilleSave();veilleRepaint();
     toast(nb(g.length,'parution')+' marquée'+(g.length>1?'s':'')+' « Lu ». Vous les retrouvez dans « Lues ».',4000,true);return;}
-  if((b=cl('[data-vlallfx]'))){const src=b.dataset.vlallfx;if(!Object.prototype.hasOwnProperty.call(VEILLE_FX,src))return;const g=veilleItems(true).filter(y=>y.fx===src&&veilleTab(y,'lire')),now=Date.now();
-    g.forEach(y=>{const o=veilleSt(y.k);veille.st[y.k]=Object.assign({},o,{s:'lu',at:now,u:etatTic(o.u)});vluPart(y,'lu',now);});vluGo();etatDirty('veille');veilleSave();veilleRepaint();toast(nb(g.length,'publication')+' marquée'+(g.length>1?'s':'')+' lue'+(g.length>1?'s':'')+'.',3000,true);return;}
+  if((b=cl('[data-vlallfx]'))){const src=b.dataset.vlallfx;if(!Object.prototype.hasOwnProperty.call(VEILLE_FX,src))return;const g=veilleItems(true).filter(y=>y.fx===src&&!y.ents.length&&veilleTab(y,'lire')),now=Date.now();   // A_L5_4 : ce que montre le repli « autres sujets », rien de plus
+    g.forEach(y=>{const o=veilleSt(y.k);veille.st[y.k]=Object.assign({},o,{s:'lu',at:now,u:etatTic(o.u)});vluPart(y,'lu',now);});vluGo();etatDirty('veille');veilleSave();veilleRepaint();
+    toast(nb(g.length,'parution')+' marquée'+(g.length>1?'s':'')+' « Lu ». Vous les retrouvez dans « Lues ».',4000,true);return;}
   if((b=cl('[data-vllu]'))){veilleSet(b.dataset.vllu,'lu');return;}
   if((b=cl('[data-vlec]'))){veilleSet(b.dataset.vlec,'ec');return;}
   if((b=cl('[data-vlre]'))){const x=it(b.dataset.vlre);veilleSet(b.dataset.vlre,x&&x.p.ty==='reste'?'re':'');return;}
@@ -15516,7 +15533,7 @@ function etatMerge(k,loc,rem){
 // Adopter ce qui vient d'un autre appareil : enregistré sans être re-marqué, repeint si rien n'est en cours de saisie ni de soin.
 function etatApply(k,v){
   if(k==='veille'){veille=v;_veilleCfg0=veilleCfg(veille);try{localStorage.setItem(spaceKey(VEILLE_KEY),JSON.stringify(veille));}catch(e){}
-    const a=document.activeElement,saisie=!!(a&&a.closest&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('#veilleView,#veilleModal,#veilleSetModal,#veilleElModal'));
+    const a=document.activeElement,saisie=!!(a&&a.closest&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('#veilleView,#veilleModal,#veilleElModal,#iaSetModal'));
     if(!apprLive()&&!saisie)veilleRepaint();return;}
   ia=v;_iaCfg0=iaCfg(ia);try{localStorage.setItem(spaceKey(IA_KEY),JSON.stringify(ia));}catch(e){}
   if(!apprLive()&&!_ia){if(_ap.v==='run')iaSetPaint();else iaSetRepaint();}}
@@ -15810,7 +15827,7 @@ function iaRender(){if(!_ia)return;const B=document.getElementById('iaBody'),F=d
       +`<div class="su-sub">Les règles de l’app, non modifiables</div><div class="ia-fixe">${esc(IA_CONTRAT[k])}</div>`;
     F.innerHTML=`<button type="button" class="btn" data-iax>Annuler</button><button type="button" class="btn primary" data-iasave data-dlgdef>Enregistrer</button>`;return;}
   if(_ia.res){T.textContent=IA_TASKS[_ia.k].nom;B.innerHTML=(_ia.auto?`<p class="hint">Lue d’office par votre IA. Rien n’a été décidé à votre place.</p>`:'')+iaLireHtml(_ia.res,_ia.d);
-    F.innerHTML=_ia.d.cf&&_ia.res.acces!=='aucun'?`<div class="ia-3"><button type="button" class="btn" data-iaec>Écarter</button><button type="button" class="btn primary" data-ialu data-dlgdef>Lu</button><button type="button" class="btn" data-iacf>À confronter</button></div>`
+    F.innerHTML=_ia.d.cf&&_ia.res.acces!=='aucun'?`<div class="ia-3"><button type="button" class="btn primary" data-ialu data-dlgdef>Lu</button><button type="button" class="btn" data-iacf>À confronter</button><button type="button" class="btn ia-ec" data-iaec>Écarter</button></div>`   // A_L5_2 : l'ordre de la rangée (Lu · À confronter · Écarter), « Écarter » à l'écart, à droite
       :`<button type="button" class="btn" data-iax>Fermer</button>`;return;}
   if(_ia.srv){const p=ia.srv&&ia.srv.p,quoi=_ia.k==='relire'?', la question et votre réponse':_ia.k==='lire'?', le titre et le numéro de la parution':_ia.k==='cas'?' et le lieu du cas':'';T.textContent='Demander à '+iaNom(p);
     B.innerHTML=`<p class="hint">Cette demande part chez ${esc(iaSoc(p))}, par le serveur de l’application et avec ${iaCleMots()}&nbsp;: votre consigne${iaEtabCons(_ia.k)?', celle de votre établissement':''}, le texte de «&nbsp;${esc(_ia.d.nom)}&nbsp;»${quoi}. Jamais de donnée de patient.</p>`
@@ -15893,11 +15910,18 @@ async function iaCleRpc(fn,args){const me=_ia;if(!me||me.mode!=='cle'||me.busy)r
    · « CONSOMMATION » — les demandes du jour, la semaine, les tokens que le fournisseur compte.
    A865 disait « pas d'interrupteur général de l'IA » : la maquette validée en porte un ; allumer un usage l'allume
    toujours. « Tout mettre en pause » (A859) reste, au pied de la racine. Sans IA branchée il n'y a pas de niveau : par
-   copier-coller rien ne part seul, et la racine le dit. */
+   copier-coller rien ne part seul, et la racine le dit.
+   A_L5_1 — LA VEILLE N'A PLUS QU'UNE FENÊTRE ET QU'UNE PAUSE (amende A859, A865). Elle se réglait à deux endroits (cette
+   fenêtre, et « Réglages de veille ») et se mettait en pause de trois façons. La racine s'ouvre sur sa carte : « Veille
+   des parutions », la pause à trois choix (A852 : Active · Pause 7 jours · En pause, au segmenté de l'app), puis la
+   porte de SA page (`veille` : revues, sociétés, éléments — `veilleSetHtml`). L'interrupteur « Recherche des parutions »
+   qui redisait la pause part ; « Tout mettre en pause » reste, il coupe tout d'un geste. Veille › « Réglages » ouvre
+   cette fenêtre (`data-vlset`). L'IA est inchangée (A896), sous « Avec votre IA ». */
 let _iaPg='root';
+const IA_PG_OK=['det','conso','veille'];
 /* Une page porte SON nom dans le titre de la fenêtre (`iaSetTitre`) ; la rangée du haut ne fait que ramener à la racine —
    « Veille et IA » écrit deux fois de suite, titre puis retour, c'était un défaut vu en capture. */
-const IA_PG={root:'Veille et IA',det:'Réglages détaillés',conso:'Consommation'};
+const IA_PG={root:'Veille et IA',det:'Réglages détaillés',conso:'Consommation',veille:'Réglages de veille'};
 const iaPgTete=()=>`<div class="ap-top"><button type="button" class="linkbtn" data-iapg="root">${uiIcon('chev',14,{cls:'ap-back'})}Veille et IA</button></div>`;
 function iaSetTitre(){const t=document.getElementById('iaSetTitle');if(t)t.textContent=IA_PG[_iaPg]||IA_PG.root;}
 const iaNivDit=()=>{const k=iaNiveau(ia),nom=k==='perso'?'Personnalisé':IA_NIV[k].nom,bg=vjobTier();
@@ -15930,15 +15954,16 @@ function iaDetHtml(){const tOn=k=>ia.on&&ia.t[k]===true,s=ia.srv,k=iaNiveau(ia);
     +(iaSrvOn()&&tOn('lire')&&veilleOn()&&iaEtabMax(iaEtab()).auto?`<div class="su-sub">Sans que vous le demandiez</div><div class="vi-card">${row('Lire d’office les nouvelles parutions','Recommandations, méta-analyses, essais',swHtml(ia.auto.on,`data-iaauto="${ia.auto.on?'0':'1'}" aria-label="Lire d’office les nouvelles parutions"`))}`
       +(ia.auto.on?`<button type="button" class="vi-row vi-nav" data-iaauton aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Au plus par jour</span><span class="su-s">${(iaAutoFait()?nb(iaAutoFait(),'lecture'):'aucune lecture')+' aujourd’hui'+(iaAutoSrv()?', tous appareils confondus':' sur cet appareil')}</span></span><span class="vi-val">${ia.auto.n}</span>${uiIcon('chev',16)}</button>`:'')
       +`</div><p class="hint">${ia.auto.on?`Allumée\u00a0: le texte de l’élément concerné part chez ${esc(iaSoc(s.p))} sans geste de votre part, au plus ${ia.auto.n} fois par jour, comptées sur ${iaCleMots()}.`:`Éteinte. Allumée, chaque lecture est une demande à ${esc(iaNom(s.p))}, comptée sur ${iaCleMots()}.`} L’IA ne marque rien «\u00a0lu\u00a0» et n’écarte rien\u00a0: elle ajoute sa lecture sous la parution.</p>`:'')
-    /* A897 : ce que le serveur fait app fermée. Avec un compte seulement ; si la tâche n'est pas installée, la rangée le dit et ne s'ouvre pas. */
-    +(Auth.signedIn()&&veilleOn()?`<div class="su-sub">App fermée</div><div class="vi-card">`
-      +(vjobDispo()?`<button type="button" class="vi-row vi-nav" data-iabg aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Chaque semaine</span><span class="su-s">${esc(IA_BG[ia.bg][2])}${ia.bg>1&&vjobTier()===1?' — pour l’instant sans lire':''}</span></span>${uiIcon('chev',16)}</button>`
-        :`<div class="vi-row"><span class="vi-t"><span class="su-l">Chaque semaine</span><span class="su-s">Pas installé sur le serveur de l’application.</span></span></div>`)
+    /* A897 : ce que le serveur fait app fermée. Avec un compte seulement. A_L5_3 : si la tâche n'est pas installée sur le
+       serveur, la section NE S'AFFICHE PAS — « Pas installé sur le serveur » ne disait rien d'utile à qui ne peut rien y
+       faire ; l'état se lit dans Administration › Règles (`admVjobHtml`). */
+    +(Auth.signedIn()&&veilleOn()&&vjobDispo()?`<div class="su-sub">App fermée</div><div class="vi-card">`
+      +`<button type="button" class="vi-row vi-nav" data-iabg aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Chaque semaine</span><span class="su-s">${esc(IA_BG[ia.bg][2])}${ia.bg>1&&vjobTier()===1?' — pour l’instant sans lire':''}</span></span>${uiIcon('chev',16)}</button>`
       +`</div>`+(vjobDispo()?`<p class="hint">${ia.bg?'Le serveur de l’application garde la demande préparée\u00a0: vos mots de recherche'+(ia.bg>1?' et, pour lire, le texte de chaque élément suivi':'')+'. '+(ia.bg>1?'Il garde aussi les réponses de votre IA, quarante au plus, que l’application contrôle en les relisant. Ses lectures comptent dans vos lectures d’office du jour. ':'')+'Il s’arrête si aucun de vos appareils n’ouvre l’application pendant 60 jours.':'Éteint\u00a0: rien n’est cherché tant que l’application est fermée.'}${ia.bg<2&&!(iaSrvOn()&&ia.on&&ia.t.lire&&ia.auto.on)?' Pour faire lire app fermée, allumez «\u00a0Lire d’office les nouvelles parutions\u00a0».':''}</p>`:''):'')
     +(iaSrvOn()?`<div class="su-sub">Limite</div><div class="vi-card"><button type="button" class="vi-row vi-nav" data-iacap aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Demandes par jour</span><span class="su-s">tous usages, tous vos appareils</span></span><span class="vi-val">${ia.cap}</span>${uiIcon('chev',16)}</button></div>`:'')
     +`<div class="su-sub">Consignes</div><div class="vi-card">${Object.keys(IA_TASKS).map(x=>`<button type="button" class="vi-row vi-nav" data-iaedit="${x}"><span class="vi-t"><span class="su-l">${esc(IA_TASKS[x].nom)}</span>${iaEtabCons(x)?'<span class="su-s">avec celle de votre établissement</span>':''}</span><span class="vi-val">${ia.cons[x]?'Personnalisée':'D’origine'}</span>${uiIcon('chev',16)}</button>`).join('')}</div>`
     +(iaSrvOn()&&ia.on?`<p class="hint">${k==='perso'?'Ces réglages ne sont ceux d’aucun niveau\u00a0: le niveau est «\u00a0Personnalisé\u00a0».':'Ces réglages sont ceux du niveau «\u00a0'+IA_NIV[k].nom+'\u00a0». En changer un fait passer le niveau à «\u00a0Personnalisé\u00a0».'}</p>`:'');}
-function iaSetHtml(){if(_iaPg==='det')return iaDetHtml();if(_iaPg==='conso'&&iaSrvOn())return iaConsoHtml();_iaPg='root';
+function iaSetHtml(){if(_iaPg==='det')return iaDetHtml();if(_iaPg==='conso'&&iaSrvOn())return iaConsoHtml();if(_iaPg==='veille'&&veilleOn())return veilleSetHtml();_iaPg='root';
   const vOn=veilleOn()&&!veillePaused(),rev=ia.rev!==false,s=ia.srv,chev=uiIcon('chev',16),niv=iaNiveau(ia),ck=`<span class="vi-ck" aria-hidden="true">${uiIcon('check',16,{sw:2.6})}</span>`;
   // A873 : la rangée qui dit COMMENT les demandes voyagent — branchée (et chez qui), ou par copier-coller
   const E=iaEtab(),persoOk=!E||(E.perso&&E.four.length>0);
@@ -15952,20 +15977,21 @@ function iaSetHtml(){if(_iaPg==='det')return iaDetHtml();if(_iaPg==='conso'&&iaS
   const row=(t,sub,sw)=>`<div class="vi-row"><span class="vi-t"><span class="su-l">${t}</span>${sub?`<span class="su-s">${sub}</span>`:''}</span>${sw}</div>`;
   const rg=k=>!iaNivOuvert(k,E)?`<div class="vi-row vi-dis" role="radio" aria-checked="false" aria-disabled="true"><span class="vi-t"><span class="su-l">${IA_NIV[k].nom}</span><span class="su-s">Réservé par votre établissement</span></span></div>`
     :`<button type="button" class="vi-row vi-nav" role="radio" aria-checked="${niv===k}" data-ianiv="${k}"><span class="vi-t"><span class="su-l">${IA_NIV[k].nom}</span><span class="su-s">${IA_NIV[k].dit}${k==='sou'&&vjobDispo()?', même app fermée':''}</span></span>${niv===k?ck:''}</button>`;
-  let h=`<div class="vi-card">${row('Utiliser l’IA',iaSrvOn()?(s.e?'Fournie par votre établissement':'Avec votre clé'):'Par copier-coller',swHtml(ia.on,`data-iaon="${ia.on?'0':'1'}" aria-label="Utiliser l’IA"`))}${voie}</div>`
+  const regles=veilleSuivis().filter(e=>(veilleTermsOf(e)||[]).length).length,nSoc=veille.socs.length;
+  let h=(veilleOn()?`<div class="vi-card"><div class="vi-vl"><div class="vi-row"><span class="vi-t"><span class="su-l">Veille des parutions</span><span class="su-s">${veillePaused()?(veille.pause!=='inf'?'en pause jusqu’au '+esc(suiviDue(veille.pause)):'en pause'):_vlBusy?'recherche en cours…':veille.at?'vérifiée le '+esc(suiviDay(veille.at)):'pas encore vérifiée'}</span></span></div>`
+      +apSegHtml('Veille des parutions','data-vlpause',veillePaused()?(veille.pause==='inf'?'inf':'sem'):'',[['','Active'],['sem','Pause 7 jours','7 jours'],['inf','En pause']])+`</div>`
+      +`<button type="button" class="vi-row vi-nav" data-iapg="veille"><span class="vi-t"><span class="su-l">Réglages de veille</span><span class="su-s">${esc(nb(nSoc,'société')+' · '+nb(regles,'élément')+' suivi'+(regles>1?'s':''))}</span></span>${chev}</button></div>`:'')
+    +`<div class="vi-card">${row('Révision','La page « Apprendre »',swHtml(rev,`data-virev="${rev?'0':'1'}" aria-label="Révision"`))}</div>`
+    +`<div class="su-sub">Avec votre IA</div><div class="vi-card">${row('Utiliser l’IA',iaSrvOn()?(s.e?'Fournie par votre établissement':'Avec votre clé'):'Par copier-coller',swHtml(ia.on,`data-iaon="${ia.on?'0':'1'}" aria-label="Utiliser l’IA"`))}${voie}</div>`
     +(ia.on&&iaSrvOn()?`<div class="su-sub">Usage</div><div class="vi-card" role="radiogroup" aria-label="Niveau d’usage">${rg('lim')}${rg('nor')}${rg('sou')}${niv==='perso'?`<button type="button" class="vi-row vi-nav" role="radio" aria-checked="true" data-iapg="det"><span class="vi-t"><span class="su-l">Personnalisé</span><span class="su-s">Vos réglages détaillés</span></span>${ck}</button>`:''}</div><p class="hint" id="iaNivDit">${esc(iaNivDit())}</p>`
       :ia.on?`<p class="hint">Par copier-coller, rien ne part seul\u00a0: vous portez chaque demande à votre IA. Les niveaux d’usage servent quand elle est branchée.</p>`:'')
     +`<div class="vi-card">${iaSrvOn()?`<button type="button" class="vi-row vi-nav" data-iapg="conso"><span class="vi-t"><span class="su-l">Consommation</span><span class="su-s">aujourd’hui</span></span><span class="vi-val">${iaUsed()} sur ${ia.cap}</span>${chev}</button>`:''}<button type="button" class="vi-row vi-nav" data-iapg="det"><span class="vi-t"><span class="su-l">Réglages détaillés</span><span class="su-s">chaque usage, les consignes</span></span>${chev}</button></div>`
-    +`<div class="su-sub">Sans IA</div><div class="vi-card">`
-    +(veilleOn()?row('Recherche des parutions',veillePaused()?(veille.pause!=='inf'?'En pause jusqu’au '+esc(suiviDue(veille.pause)):'En pause'):'Chaque semaine, sur PubMed',swHtml(vOn,`data-vlpause="${vOn?'inf':''}" aria-label="Recherche des parutions"`)):'')
-    +row('Révision','La page « Apprendre »',swHtml(rev,`data-virev="${rev?'0':'1'}" aria-label="Révision"`))+`</div>`
-    +(veilleOn()?`<div class="vi-card"><button type="button" class="vi-row vi-nav" data-vlset><span class="vi-t"><span class="su-l">Réglages de veille</span><span class="su-s">les revues, les sociétés, chaque élément</span></span>${chev}</button></div>`:'')
     +`<button type="button" class="btn vi-all" data-viall${vOn||ia.on?'':' disabled'}>${vOn||ia.on?'Tout mettre en pause':'Tout est en pause'}</button>`
     +`<p class="hint">${iaSrvOn()?`Vos demandes partent chez ${esc(iaSoc(s.p))}, par le serveur de l’application et avec ${iaCleMots()}. Rien n’est proposé pendant une session.`:'Par copier-coller : l’application n’appelle aucune IA, vous lui portez la demande et rapportez sa réponse. Rien n’est proposé pendant une session.'}</p>`
     +`<p class="hint">${Auth.signedIn()?'Vos réglages de veille, ce que vous avez lu ou écarté et vos consignes suivent votre compte, sur vos autres appareils. Vos résultats de révision restent sur cet appareil.':'Sans compte, tout ceci reste sur cet appareil.'}</p>`;   // A875
   return h;}
 function iaSetPaint(){const m=document.getElementById('iaSetModal'),v=document.getElementById('iaSetBody');if(!m||!v||!m.classList.contains('on'))return;const y=v.scrollTop;v.innerHTML=iaSetHtml();iaSetTitre();v.scrollTop=y;}
-function iaSetOpen(pg){if(linkShared())return;_iaPg=pg==='det'||pg==='conso'?pg:'root';document.getElementById('iaSetBody').innerHTML=iaSetHtml();iaSetTitre();iaSetModal.classList.add('on');vjobSync();iaSrvSync().then(()=>iaSetPaint());}   // A873 : ce qui est branché se relit à l'ouverture (un autre appareil a pu le changer)
+function iaSetOpen(pg){if(linkShared())return;_iaPg=IA_PG_OK.indexOf(pg)>=0?pg:'root';document.getElementById('iaSetBody').innerHTML=iaSetHtml();iaSetTitre();iaSetModal.classList.add('on');vjobSync();iaSrvSync().then(()=>iaSetPaint());}   // A873 : ce qui est branché se relit à l'ouverture (un autre appareil a pu le changer)
 function iaSetRepaint(){vjobSync();apprRepaint();veilleRepaint();if(state.view==='library'&&homeTabsOn())render();}   // `veilleRepaint` repeint aussi cette fenêtre ; la porte « Apprendre » suit l'interrupteur « Révision »
 bindModalDismiss(iaModal,iaClose);
 bindModalDismiss(iaSetModal,()=>iaSetModal.classList.remove('on'));
@@ -15976,7 +16002,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
   if(cl('[data-iaset]')){iaSetOpen();return;}
   if(cl('[data-viall]')){veille.pause='inf';veilleSave();ia.on=false;iaSave();iaSetRepaint();suiviRepaint();return;}   // A859
   // A896 : les pages de la fenêtre, l'interrupteur général, le niveau, le plafond du jour
-  if((b=cl('[data-iapg]'))){const v=b.dataset.iapg,d=_iaPg;_iaPg=v==='det'||v==='conso'?v:'root';iaSetPaint();const B=document.getElementById('iaSetBody');
+  if((b=cl('[data-iapg]'))){const v=b.dataset.iapg,d=_iaPg;_iaPg=IA_PG_OK.indexOf(v)>=0?v:'root';iaSetPaint();const B=document.getElementById('iaSetBody');
     if(B){B.scrollTop=0;const f=B.querySelector(_iaPg==='root'?'[data-iapg="'+d+'"]':'[data-iapg="root"]');if(f)try{f.focus({preventScroll:true});}catch(e){}}   // le focus suit la page : au retour, sur la porte d'où l'on vient
     if(_iaPg==='conso')iaSrvSync().then(()=>iaSetPaint());return;}
   if((b=cl('[data-iaon]'))){ia.on=b.dataset.iaon==='1';if(ia.on&&!Object.keys(IA_TASKS).some(y=>ia.t[y]))iaNivPose(ia,'lim');iaSave();iaSetRepaint();if(ia.on)iaAuto();return;}
@@ -39916,6 +39942,7 @@ function admReglesHtml(view){const D=_admD,pend=(D.acc||D.un||[]).filter(u=>u.st
     h+=admSh('Consigne de l’établissement',Object.keys(I.cons).filter(k=>I.cons[k]).length,false,'sur '+Object.keys(IA_TASKS).length+' usages')+'<p class="adm-hint">Ajoutée par le serveur à chaque demande de l’usage, pour tous les comptes. Un membre la lit ; il ne peut pas la retirer.</p><div class="acct-card acct-list">'
       +Object.keys(IA_TASKS).map(k=>menuRowHtml({label:IA_TASKS[k].nom,attrs:`data-admiacons="${k}" data-admk="ia-c-${k}"`,tail:st(I.cons[k]?'Écrite':'Aucune')})).join('')+'</div>';
     h+='<div class="acct-card acct-list">'+menuRowHtml({label:'Consommation',sub:'tous les comptes, sans nom',attrs:'data-admiaconso data-admk="ia-conso"',tail:admChev()})+'</div>';}
+  h+=admVjobHtml();
   /* A688 — QUOTAS. Même confirmation sur place que les autres réglages (A661) : la saisie DEMANDE, « Confirmer »
      applique. Abaisser une limite sous l'usage courant ne supprime rien : seuls les AJOUTS sont refusés. */
   h+=admSh('Quotas')+'<p class="adm-hint">Le nombre d’éléments qu’un espace peut contenir. Un espace, c’est l’espace personnel d’un compte, ou une bibliothèque : chacun a sa propre limite. Ce qui est supprimé ne compte pas.</p>';
@@ -39928,6 +39955,13 @@ function admReglesHtml(view){const D=_admD,pend=(D.acc||D.un||[]).filter(u=>u.st
     if(r)h+=admAskHtml('qt','« '+r[1]+' » : la limite passe de '+nbFr(D.quotas[r[0]])+' à '+nbFr(_adm.qtAsk.v)+' '+r[3]+'. Appliqué tout de suite, pour tous.'+(u!=null&&_adm.qtAsk.v<u?' C’est en dessous de l’usage actuel ('+nbFr(u)+') : plus aucun ajout dans les espaces concernés, rien n’est supprimé.':''),'Confirmer');}
   if((D.reqs||[]).length)h+=admSh('Les autres demandent')+`<div class="acct-card acct-list">`+menuRowHtml({label:D.reqs.length+' demande'+(D.reqs.length>1?'s':'')+' de bibliothèque en attente',ic:uiIcon('book',20),attrs:'data-admgo="home" data-admk="go-req"',tail:admChev()})+'</div>';
   return h;}
+/* A_L5_3 — LA VEILLE APP FERMÉE, VUE DE L'ADMINISTRATION. Une fonction absente du serveur ne s'affiche plus dans
+   « Veille et IA » (« Chaque semaine — Pas installé sur le serveur » : rien à faire, pour qui la lisait) ; c'est ici,
+   chez qui peut l'installer, que son état se lit. Lu du dernier passage du serveur (`veille_job_me`, `vjobDispo`). */
+function admVjobHtml(){const ok=vjobDispo();
+  return admSh('Veille app fermée')+`<div class="acct-card acct-list"><div class="adm-trow"><span class="adm-tx"><span class="adm-lb">Recherche chaque semaine par le serveur</span><span class="adm-sub">${ok
+      ?'Dernier passage le '+esc(suiviDay(vjob.tick))+'. Chaque compte la règle dans « Veille et IA ».'
+      :'Aucun passage du serveur depuis deux jours : la tâche n’est pas installée (supabase/veille-cron.sql), ou elle s’est arrêtée. Tant qu’elle manque, les comptes ne voient pas ce réglage.'}</span></span><span class="adm-st">${ok?'Installée':'Pas installée'}</span></div></div>`;}
 const ADM_IA_NIV={lim:'15 demandes par jour au plus, rien sans geste',nor:'30 demandes au plus ; lecture d’office, 5 par jour',sou:'60 demandes au plus ; lecture d’office, 20 par jour'};
 /* ── Stockage (A771) ─────────────────────────────────────────────────────────────────────────────
    LES FICHIERS SANS ÉLÉMENT : ceux du serveur qu'aucune aide ni aucun protocole vivant ne cite plus, ni dans ses
@@ -40469,7 +40503,7 @@ function accountPrefsHtml(slot){
       coche d'une session (une boîte du navigateur sur la check-list : règle 11) ; elle se donne ici, sur un
       geste. « Tester » fait entendre et voir l'alarme AVANT d'en dépendre (son, vibration, flash). */}
     </div>${!linkShared()?`<div class="ms" data-ms="ia"><div class="auth-stats-h">Veille et IA</div>
-    <div class="acct-card"><p class="dev-line">Recherche des parutions : ${veillePaused()?'en pause':'active'} · Aide par une IA : ${ia.on?'activée':'éteinte'}${ia.rev===false?' · Révision : coupée':''}</p>
+    <div class="acct-card"><p class="dev-line">Veille des parutions : ${veillePaused()?'en pause':'active'} · Aide par une IA : ${ia.on?'activée':'éteinte'}${ia.rev===false?' · Révision : coupée':''}</p>
     <div class="auth-actions"><button type="button" class="btn" data-iaset>Régler</button></div></div></div>`:''}   ${''/* A859 */}
     <div class="ms" data-ms="al"><div class="auth-stats-h me-h1">Alarmes</div>
     <div class="acct-card"><p class="dev-line" id="alNotifLine">${alNotifTxt()}</p>
