@@ -33,7 +33,9 @@ const ECRANS = [
   ...[['colls', 'Mes collections'], ['links', 'Liens et raccourcis'], ['aff', 'Affichage'], ['al', 'Alarmes'], ['sess', 'Sessions et journal'], ['dev', 'Données et dépannage'], ['compte', 'Compte']]
     .map(([k, l]) => ['Moi › ' + l, home('me', k)]),
   ['Veille', home('aides'), '[data-vldoor]'], ['Veille › Sociétés', home('aides'), '[data-vldoor]', '.su-chips .mdb-chip:nth-child(2)'],
-  ['Apprendre', home('aides'), '[data-apdoor]'], ['Apprendre › Réviser', home('aides'), '[data-apdoor]', '[data-appick]'], ['À faire', home('aides'), '[data-sudoor]'],
+  ['Apprendre', home('aides'), '[data-apdoor]'], ['Apprendre › Réviser', home('aides'), '[data-apdoor]', '[data-appick]'],
+  // A_L6_3 (v6.4) : la feuille d'un cas — le segmenté « Où », la liste « Sur », le second bouton « Tout le protocole ▾ · ou un chapitre »
+  ['Apprendre › Un cas clinique', home('me') + "ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});iaSave();appr.mode='ia';apprSave();protocols.push(migrateProtocol(Object.assign(blankProtocol(),{id:'pSvL6',title:'Trauma du membre',body:'# Hanche\\n\\n- Rotation externe et raccourcissement\\n- Radiographie du bassin\\n\\n# Cheville\\n\\n- Critères d’Ottawa et douleur osseuse\\n- Appui impossible sur quatre pas',status:'validated',validatedAt:'2026-01'})));", '[data-apdoor]', '[data-apcasm]'], ['À faire', home('aides'), '[data-sudoor]'],
   ['Veille et IA', home('me') + 'iaSetOpen();'], ['Veille et IA › Réglages détaillés', home('me') + "iaSetOpen('det');"], ['Créer', home('aides') + 'openCreateDlg();'], ['Prendre en main', home('aides') + 'openGuide();'],
   ['écran d’une aide', `openRead(${ACR});`], ['menu ⋯ d’une aide', `openRead(${ACR});`, '#hdrMore'], ['éditeur d’aide', `openEdit(${ACR});`],
 ];
@@ -41,7 +43,7 @@ const FORMATS = [
   { nom: 'bureau clair', vp: { width: 1440, height: 900 } },
   { nom: 'bureau sombre', vp: { width: 1440, height: 900 }, sombre: true },
   { nom: 'tablette au pointeur', vp: { width: 820, height: 1180 } },
-  { nom: 'fenêtre étroite à la souris (feuilles du bas)', vp: { width: 390, height: 844 }, seuls: ['Moi', 'Moi › Mes collections', 'menu ⋯ d’une aide', 'écran d’une aide'] },
+  { nom: 'fenêtre étroite à la souris (feuilles du bas)', vp: { width: 390, height: 844 }, seuls: ['Moi', 'Moi › Mes collections', 'menu ⋯ d’une aide', 'écran d’une aide', 'Apprendre › Un cas clinique'] },
 ];
 
 for (const F of FORMATS) {

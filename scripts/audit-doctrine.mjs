@@ -11948,7 +11948,7 @@ await sec('A893 · la lecture d’office par l’IA branchée : éteinte au dép
   const z=await page.evaluate(async()=>{const o={},L=el=>{const tops=new Set(),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);for(const b of rg.getClientRects())if(b.width>1)tops.add(Math.round(b.top/4));}return tops.size;};
     await iaSrvSync();veille.st['pm:402']={s:'',at:0,u:14,ia:{e:fiches[0].id,v:'contredit',at:5}};ia.auto.on=true;
     const mes=sel=>{const bs=[...document.querySelectorAll(sel+' button')].filter(b=>b.getBoundingClientRect().width>0&&!b.classList.contains('vl-el')&&!b.classList.contains('vi-nav'));
-      return {multi:bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,24)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,24)),deb:document.documentElement.scrollWidth>document.documentElement.clientWidth+1};};
+      return {multi:bs.filter(b=>(b.querySelector(".seg-sub")?Math.max(...[...b.children].map(L)):L(b))>1)/* A_L6_2 : le segmenté à titre et conséquence se mesure ligne à ligne */.map(b=>b.textContent.trim().slice(0,24)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,24)),deb:document.documentElement.scrollWidth>document.documentElement.clientWidth+1};};
     veilleRepaint();await __acCalme(300);o.v=mes('#veilleView');applyZoom(130);render();await __acCalme(300);o.v130=mes('#veilleView');
     iaSetOpen('det');await __acCalme(400);o.s130=mes('#iaSetBody');applyZoom(100);render();await __acCalme(300);o.s=mes('#iaSetBody');return o;});
   const net=m=>!m.multi.length&&!m.petits.length&&!m.deb;
@@ -12583,7 +12583,7 @@ await sec('A892 · « Lu » partagé avec la bibliothèque : l’état d’une p
     const L=el=>{const tops=new Set(),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);for(const b of rg.getClientRects())if(b.width>1)tops.add(Math.round(b.top/4));}return tops.size;};
     document.querySelector(V+'[data-vltab="lues"]').click();await __acCalme(300);
     const bs=[...document.querySelectorAll(V+'button')].filter(b=>b.getBoundingClientRect().width>0&&!b.classList.contains('vl-el'));
-    o.multi=bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,24));o.deb=document.documentElement.scrollWidth>document.documentElement.clientWidth+1;return o;});
+    o.multi=bs.filter(b=>(b.querySelector(".seg-sub")?Math.max(...[...b.children].map(L)):L(b))>1)/* A_L6_2 : le segmenté à titre et conséquence se mesure ligne à ligne */.map(b=>b.textContent.trim().slice(0,24));o.deb=document.documentElement.scrollWidth>document.documentElement.clientWidth+1;return o;});
   t('A892 · la page de veille dit la règle (« valent pour ses éditeurs », « pas qui l’a lue ») ; « Lues » : aucun bouton sur deux lignes, aucun débord',z.note&&!z.multi.length&&!z.deb,JSON.stringify(z));
   await page.close();
 });
@@ -12648,7 +12648,7 @@ await sec('A888-A889 · la cause d’un « À régler » ; la HAS et la revue de
   const m=await page.evaluate(async()=>{const o={},q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],V='#veilleView ',f=fiches[0],g=fiches[1];
     const L=el=>{const tops=new Set(),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);for(const b of rg.getClientRects())if(b.width>1)tops.add(Math.round(b.top/4));}return tops.size;};
     const mes=()=>{qa(V+'details.su-fold').forEach(d=>{d.open=true;});const bs=qa(V+'.vl-acts .btn,'+V+'.vl-acts .linkbtn,'+V+'.mdb-chip,'+V+'.vl-flag,'+V+'.vl-all .linkbtn').filter(b=>b.getBoundingClientRect().width>0);
-      return {multi:bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,24)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,24)),deb:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,n:bs.length};};
+      return {multi:bs.filter(b=>(b.querySelector(".seg-sub")?Math.max(...[...b.children].map(L)):L(b))>1)/* A_L6_2 : le segmenté à titre et conséquence se mesure ligne à ligne */.map(b=>b.textContent.trim().slice(0,24)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,24)),deb:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,n:bs.length};};
     o.m390=mes();
     applyZoom(130);render();await __acCalme(300);o.m130=mes();o.zw=document.documentElement.className;applyZoom(100);render();await __acCalme(300);
     // « À confronter » sur une parution qu'aucun élément ne rejoint : on choisit l'élément.
@@ -12821,7 +12821,7 @@ await sec('A877-A879 · la veille d’après le titre, les questions écrites pa
   const mesure=sel=>page.evaluate(sel=>{const L=e=>{const r=document.createRange(),ys=new Set(),w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;
       while((n=w.nextNode())){if(!n.nodeValue.trim())continue;r.selectNodeContents(n);[...r.getClientRects()].forEach(c=>{if(c.width>1)ys.add(Math.round(c.top/4));});}return ys.size;};
     const V=document.querySelector(sel),bs=[...V.querySelectorAll('button,summary')].filter(b=>b.getBoundingClientRect().width>0&&!b.classList.contains('vl-el')&&!b.classList.contains('vi-nav'));
-    return {multi:bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)),deb:V.scrollWidth>V.clientWidth+1};},sel);
+    return {multi:bs.filter(b=>(b.querySelector(".seg-sub")?Math.max(...[...b.children].map(L)):L(b))>1)/* A_L6_2 : le segmenté à titre et conséquence se mesure ligne à ligne */.map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)),deb:V.scrollWidth>V.clientWidth+1};},sel);
   const net=m=>!m.multi.length&&!m.petits.length&&!m.deb;
   // 1. A877 — un élément validé SANS numéro d'article : les mots de son titre trouvent ses termes, la veille tourne sans réglage.
   const v=await page.evaluate(async()=>{const o={},f=fiches[0];fiches.concat(protocols).forEach(e=>{if(e!==f)veille.els[e.id]={m:'off',t:[]};});
@@ -12964,7 +12964,7 @@ await sec('A875-A876 · l’état personnel synchronisé (réglages de veille, l
   await page.click('#apprView [data-aprelire], #apprPage [data-aprelire]');await calme(page,900);
   const g2=await page.evaluate(()=>{const V=document.querySelector('#apprView,#apprPage'),r=V.querySelector('.ia-res'),tx=V.querySelector('.ap-rev');
     return {relu:!!(_ap.st&&_ap.st.ia),avant:!!r&&!!tx&&!!(r.compareDocumentPosition(tx)&Node.DOCUMENT_POSITION_FOLLOWING),ferme:!document.getElementById('iaModal').classList.contains('on'),
-      juge:V.querySelectorAll('.ap-j3 [data-apjuge]').length,sansBouton:!V.querySelector('[data-iarelire]'),fige:document.getElementById('apTa').readOnly&&_ap.st.txt==='Ma réponse de mémoire'};});
+      juge:V.querySelectorAll('.ap-j3 [data-apjuge]').length,sansBouton:!V.querySelector('[data-iarelire]'),fige:!document.getElementById('apTa')&&(document.getElementById('apRep')||{}).textContent==='Ma réponse de mémoire'&&_ap.st.txt==='Ma réponse de mémoire'};});   // A_L6_8 : la réponse n'est plus un champ figé mais un texte entier (#apRep) — le témoin lit ce texte
   const env=vus.filter(x=>x.fn==='ask').pop();
   await page.evaluate(async()=>{appr.mode='sans';apprSave();apprHome();const el=apprEls().find(x=>apprExosDe(x).some(y=>y.k==='libre'));apprStart(el.id);_ap.i=_ap.exos.findIndex(y=>y.k==='libre');_ap.st=null;apprRepaint();await __acCalme(200);});
   const g3=await page.evaluate(()=>[...document.querySelectorAll('#apprView .ap-foot .btn, #apprPage .ap-foot .btn')].map(x=>x.textContent+(x.classList.contains('primary')?'*':'')).join('|'));
@@ -13000,7 +13000,7 @@ await sec('A871-A873 · l’IA branchée : la clé ne revient jamais, le réglag
   const mesure=sel=>page.evaluate(sel=>{const L=e=>{const r=document.createRange(),ys=new Set(),w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;
       while((n=w.nextNode())){if(!n.nodeValue.trim())continue;r.selectNodeContents(n);[...r.getClientRects()].forEach(c=>{if(c.width>1)ys.add(Math.round(c.top/4));});}return ys.size;};
     const V=document.querySelector(sel),bs=[...V.querySelectorAll('button,summary')].filter(b=>b.getBoundingClientRect().width>0&&!b.classList.contains('vi-nav'));
-    return {multi:bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)),deb:V.scrollWidth>V.clientWidth+1,champs:[...V.querySelectorAll('input,textarea,select')].filter(i=>parseFloat(getComputedStyle(i).fontSize)<16).length};},sel);
+    return {multi:bs.filter(b=>(b.querySelector(".seg-sub")?Math.max(...[...b.children].map(L)):L(b))>1)/* A_L6_2 : le segmenté à titre et conséquence se mesure ligne à ligne */.map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)),deb:V.scrollWidth>V.clientWidth+1,champs:[...V.querySelectorAll('input,textarea,select')].filter(i=>parseFloat(getComputedStyle(i).fontSize)<16).length};},sel);
   const net=m=>!m.multi.length&&!m.petits.length&&!m.deb&&!m.champs;
   // 1. Sans compte : le copier-coller, et rien à brancher. Connecté : la rangée qui mène à l'écran de la clé.
   const a=await page.evaluate(async()=>{const o={},s=Auth.session;Auth.session=null;const h0=iaSetHtml();Auth.session=s;
@@ -13155,7 +13155,7 @@ await sec('A863-A869 · la reprise d’après les retours : « ＋ Ajouter » un
   const mesure=sel=>page.evaluate(sel=>{const L=e=>{const r=document.createRange(),ys=new Set(),w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;
       while((n=w.nextNode())){if(!n.nodeValue.trim())continue;r.selectNodeContents(n);[...r.getClientRects()].forEach(c=>{if(c.width>1)ys.add(Math.round(c.top/4));});}return ys.size;};
     const V=document.querySelector(sel),bs=[...V.querySelectorAll('button,summary')].filter(b=>b.getBoundingClientRect().width>0&&!b.classList.contains('vl-el')&&!b.classList.contains('vi-nav'));
-    return {multi:bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)),deb:V.scrollWidth>V.clientWidth+1,champs:[...V.querySelectorAll('input,textarea')].filter(i=>parseFloat(getComputedStyle(i).fontSize)<16).length};},sel);
+    return {multi:bs.filter(b=>(b.querySelector(".seg-sub")?Math.max(...[...b.children].map(L)):L(b))>1)/* A_L6_2 : le segmenté à titre et conséquence se mesure ligne à ligne */.map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)),deb:V.scrollWidth>V.clientWidth+1,champs:[...V.querySelectorAll('input,textarea')].filter(i=>parseFloat(getComputedStyle(i).fontSize)<16).length};},sel);
   const net=m=>!m.multi.length&&!m.petits.length&&!m.deb&&!m.champs;
   // « ＋ Ajouter » : PubMed écrit l'abréviation ; une revue inconnue le dit ; une adresse non https est refusée
   await page.evaluate(async()=>{const f=fiches[0];f.status='validated';f.validatedAt='2024-03';veille.els[f.id]={m:'man',t:['heart arrest']};veilleSave();veilleOpenView();await __acCalme(300);
@@ -13185,7 +13185,7 @@ await sec('A863-A869 · la reprise d’après les retours : « ＋ Ajouter » un
   // Le mode de révision, le jugement en action, le cas par le menu ; la lecture : grade, où, trois issues
   const c=await page.evaluate(async()=>{const o={};apprHome();await __acCalme(100);const V=document.getElementById('apprView');o.sansMode=!V.querySelector('[data-apmode]');
     ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});iaSave();apprRepaint();await __acCalme(200);
-    V.querySelector('[data-apmode="ia"]').click();await __acCalme(200);o.mode=appr.mode==='ia'&&/réponse libre/.test(V.textContent)&&V.querySelector('.seg-btn.on').textContent==='Revue par l’IA';
+    V.querySelector('[data-apmode="ia"]').click();await __acCalme(200);o.mode=appr.mode==='ia'&&/réponse libre/.test(V.textContent)&&V.querySelector('.seg-btn.on').textContent==='Ouvertesrelues par votre IA';   // A_L6_2 : le segmenté dit ce qu'il produit (titre + conséquence) — « Revue par l’IA » n'est plus son mot
     V.querySelector('[data-apstart]').click();await __acCalme(200);o.libres=_ap.exos.length>0&&_ap.exos.every(x=>x.k==='libre');
     document.getElementById('apTa').value='x';V.querySelector('[data-apvoir]').click();await __acCalme(200);
     const j=[...V.querySelectorAll('.ap-j3 [data-apjuge]')];o.juge=j.length===3&&j.every(b=>b.getBoundingClientRect().height>=43.5)&&Math.abs(j[0].getBoundingClientRect().width-j[2].getBoundingClientRect().width)<2&&/Alors, vous l’aviez/.test(V.querySelector('.ap-jq').textContent);
@@ -13219,7 +13219,7 @@ await sec('A856-A862 · les écarts avec les maquettes et la relecture : porte q
   const mesure=sel=>page.evaluate(sel=>{const L=e=>{const r=document.createRange(),ys=new Set(),w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;
       while((n=w.nextNode())){if(!n.nodeValue.trim())continue;r.selectNodeContents(n);[...r.getClientRects()].forEach(c=>{if(c.width>1)ys.add(Math.round(c.top/4));});}return ys.size;};
     const V=document.querySelector(sel),bs=[...V.querySelectorAll('button,summary')].filter(b=>b.getBoundingClientRect().width>0&&!b.classList.contains('vl-el')&&!b.classList.contains('vi-nav'));
-    return {multi:bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)),deb:V.scrollWidth>V.clientWidth+1};},sel);
+    return {multi:bs.filter(b=>(b.querySelector(".seg-sub")?Math.max(...[...b.children].map(L)):L(b))>1)/* A_L6_2 : le segmenté à titre et conséquence se mesure ligne à ligne */.map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)),deb:V.scrollWidth>V.clientWidth+1};},sel);
   const net=m=>!m.multi.length&&!m.petits.length&&!m.deb;
   const a=await page.evaluate(async()=>{const o={};const f=fiches[0],g=fiches[1];[f,g].forEach(x=>{x.status='validated';x.validatedAt='2024-03';});
     veille.els[f.id]={m:'man',t:['heart arrest']};veille.els[g.id]={m:'man',t:['anaphylaxis']};veilleSave();for(let i=0;i<100&&_vlBusy;i++)await __acCalme(100);/* la recherche d'office du démarrage (8 s) peut être en cours : `veilleRun` rendrait la main sans rien faire */await veilleRun(true);
@@ -13297,26 +13297,33 @@ await sec('A904 A905 · un cas sur un chapitre (par défaut tout, « un chapitre
   const TR='# Hanche\n\n- Rotation externe et raccourcissement du membre\n- Radiographie du bassin de face\n- Antalgie selon l’échelle\n\n# Cheville\n\n## Examen\n\n- Critères d’Ottawa à la recherche d’une douleur osseuse\n- Appui impossible sur quatre pas\n- Palpation de la base du cinquième métatarsien\n\n## Traitement\n\n- Glaçage et surélévation du membre\n- Botte de résine si fracture\n- Consultation orthopédique sous huit jours\n\n# Genou\n\n- Recherche d’un épanchement\n- Mobilité active contre résistance\n- Radiographie selon les critères d’Ottawa du genou';
   const ids=await page.evaluate(async(TR)=>{const mk=(t,b)=>{const p=migrateProtocol(Object.assign(blankProtocol(),{title:t,body:b,status:'validated',validatedAt:'2026-01'}));protocols.push(p);return p.id;};
     const a=mk('Trauma du membre inférieur',TR),b=mk('Sujet unique','## Mesures\n\n- Monitorage complet du patient\n- Voie veineuse périphérique de bon calibre\n- Bilan biologique standard\n\n## Suite\n\n- Surveillance clinique horaire\n- Réévaluation de la douleur\n- Information du patient et de sa famille\n\nUne phrase qui complète le texte pour qu’il porte un cas.');
-    ia.on=true;ia.t.cas=true;ia.t.relire=true;appr.mode='ia';appr.ch=Object.create(null);iaSave();apprSave();apprOpenView();await __acCalme(300);return {a,b};},TR);
+    // veille en pause : sa recherche du démarrage (8 s) n'est pas ce que mesure « aucune requête » — le parcours dure plus
+    // longtemps depuis le lot L6 (A_L6_6, étape 5 bis) et la croisait ; c'est le copier-coller d'un cas qui ne doit rien envoyer
+    veille.pause='inf';veilleSave();ia.on=true;ia.t.cas=true;ia.t.relire=true;appr.mode='ia';appr.ch=Object.create(null);iaSave();apprSave();apprOpenView();await __acCalme(300);return {a,b};},TR);
   const prompt=()=>page.evaluate(()=>(document.getElementById('iaPrompt')||{}).textContent||'');
   const CAS=s=>JSON.stringify({situation:'Un homme de 40 ans a glissé dans un escalier. '+s+' Il ne peut pas reprendre l’appui et désigne la zone douloureuse.',question:'Que faites-vous ?'});
   const CTX=()=>page.evaluate(()=>([...document.querySelectorAll('#apprView .su-s')].map(x=>x.textContent).find(x=>/Cas fictif/.test(x))||'').trim());
+  /* TÉMOINS RÉÉCRITS AU LOT L6 (v6.4), et pourquoi : sous un cas écrit, le lien n'est plus « Choisir / Changer de chapitre »
+     mais « Un autre cas sur un chapitre… » — il écrit un NOUVEAU cas, il le dit, et son menu le redit (A_L6_7) ; la relecture
+     n'est plus un compte suivi d'une carte ouverte mais UNE ligne qui ouvre son détail (A_L6_5) ; les rubriques sans remarque
+     se rangent en une ligne (A_L6_6, témoin neuf plus bas). Ce que ces témoins gardaient reste mesuré : le chapitre retenu,
+     seul le chapitre part, les marques, la liste « Manque » qui ne garde que ce que le texte ne porte pas. */
   // 1. A906 : sans choix retenu, le cas porte sur TOUT le protocole — des « # » ne disent pas que les chapitres sont indépendants.
   await page.evaluate(id=>apprCas('Urgences',suiviEnt(id)),ids.a);await calme(page,300);
   const p0=await prompt();
   await page.fill('#iaAns',CAS('Il se plaint de la hanche droite.'));await page.click('#iaModal [data-iaread]');await calme(page,300);
   const a=await page.evaluate(()=>{const V=document.getElementById('apprView'),c=V.querySelector('[data-apchap]');return {chg:c?c.textContent.trim():'',run:_ap.v,t:(appr.ch[_ap.el]||{}).t};});const a0=await CTX();
-  t('A906 · par défaut, un protocole titré en « # » est interrogé en ENTIER (l’app ne peut pas savoir s’il est d’un seul sujet) ; l’en-tête le dit, « Choisir un chapitre » est offert',
-    /Rotation externe/.test(p0)&&/Critères d’Ottawa/.test(p0)&&/épanchement/.test(p0)&&a.run==='run'&&/· Urgences · tout le protocole$/.test(a0)&&a.chg==='Choisir un chapitre'&&!a.t,JSON.stringify({a,a0}));
+  t('A906 · par défaut, un protocole titré en « # » est interrogé en ENTIER (l’app ne peut pas savoir s’il est d’un seul sujet) ; l’en-tête le dit, « Un autre cas sur un chapitre… » est offert (A_L6_7)',
+    /Rotation externe/.test(p0)&&/Critères d’Ottawa/.test(p0)&&/épanchement/.test(p0)&&a.run==='run'&&/· Urgences · tout le protocole$/.test(a0)&&a.chg==='Un autre cas sur un chapitre…'&&!a.t,JSON.stringify({a,a0}));
   // 2. On choisit la cheville : seule elle part ; ce protocole passe en « un chapitre à la fois », retenu.
   await page.click('#apprView [data-apchap]');await calme(page,300);
-  const m=await page.evaluate(()=>({o:[...document.querySelectorAll('[role="option"]')].map(b=>b.textContent.replace(/\s+/g,' ').trim()),h:document.body.textContent.includes('Un chapitre à la fois')}));
+  const m=await page.evaluate(()=>({o:[...document.querySelectorAll('[role="option"]')].map(b=>b.textContent.replace(/\s+/g,' ').trim()),h:document.body.textContent.includes('Un chapitre à la fois'),ctx:(document.querySelector('.catmenu .mm-ctxl')||{}).textContent||''}));
   await page.evaluate(()=>{const o=[...document.querySelectorAll('[role="option"]')].find(b=>/^Cheville/.test(b.textContent.trim()));if(o)o.click();});await calme(page,300);
   const p2=await prompt();
   await page.fill('#iaAns',CAS('Il se plaint de la cheville gauche.'));await page.click('#iaModal [data-iaread]');await calme(page,300);
   const b=await page.evaluate(()=>({j:(appr.ch[_ap.el]||{}).j||[],t:(appr.ch[_ap.el]||{}).t,chg:(document.querySelector('#apprView [data-apchap]')||{}).textContent||''}));const b0=await CTX();
-  t('A904 A906 · « Choisir un chapitre » : « Tout le protocole », puis « Un chapitre à la fois » et chaque chapitre ; la cheville choisie, seule la cheville part, l’en-tête suit, et le protocole passe en « un chapitre à la fois »',
-    m.o.join('|')==='Tout le protocole|Hanche|Cheville|Genou'&&m.h&&/Critères d’Ottawa/.test(p2)&&!/Rotation externe/.test(p2)&&!/épanchement/.test(p2)&&/· Cheville$/.test(b0)&&b.j.join('|')==='Cheville'&&b.t==='c'&&b.chg.trim()==='Changer de chapitre',JSON.stringify({m,b,b0}));
+  t('A904 A906 A_L6_7 · « Un autre cas sur un chapitre… » : le menu dit « Un nouveau cas sera écrit », puis « Tout le protocole », « Un chapitre à la fois » et chaque chapitre ; la cheville choisie, seule la cheville part, l’en-tête suit, et le protocole passe en « un chapitre à la fois »',
+    m.o.join('|')==='Tout le protocole|Hanche|Cheville|Genou'&&m.h&&/^Un nouveau cas sera écrit · Trauma du membre inférieur$/.test(m.ctx)&&/Critères d’Ottawa/.test(p2)&&!/Rotation externe/.test(p2)&&!/épanchement/.test(p2)&&/· Cheville$/.test(b0)&&b.j.join('|')==='Cheville'&&b.t==='c'&&b.chg.trim()==='Un autre cas sur un chapitre…',JSON.stringify({m,b,b0}));
   // 3. La relecture : deux manques, un écart ; le texte se dessine, se marque, se replie.
   await page.evaluate(()=>{document.getElementById('apTa').value='Je fais une radio de la cheville et je mets une attelle.';});
   await page.click('#apprView [data-aprelire]');await calme(page,300);
@@ -13326,21 +13333,27 @@ await sec('A904 A905 · un cas sur un chapitre (par défaut tout, « un chapitre
     const mk=[...T.querySelectorAll('.ap-mk')].map(e=>(e.querySelector('.ap-tag')||{}).textContent+':'+e.textContent.slice(0,22)),
       heads=[...T.querySelectorAll('.md-fold')].map(h=>h.textContent.replace(/\s+/g,' ').trim()+(h.classList.contains('closed')?' [replié]':'')),
       vus=[...T.querySelectorAll('li')].filter(vis).map(l=>l.textContent.slice(0,22)),more=[...T.querySelectorAll('[data-apmore]')].map(x=>x.textContent);
-    return {md:true,mk,heads,vus,more,tot:(V.querySelector('[data-aptot]')||{}).textContent||'',totVu:vis(V.querySelector('[data-aptot]')),manVu:vis(V.querySelector('[data-apmans]')),hanche:/Rotation externe|épanchement/.test(V.textContent),
+    const rl=V.querySelector('.ap-rl');
+    return {md:true,mk,heads,vus,more,rl:rl?rl.querySelector('.ap-rl-t').textContent.replace(/\s+/g,' ').trim()+' / '+((rl.querySelector('[data-aprdet]')||{}).textContent||''):'',det:!!V.querySelector('#apRd')&&V.querySelector('#apRd').hidden,rub:V.querySelectorAll('[data-aprub]').length,manVu:vis(V.querySelector('[data-apmans]')),hanche:/Rotation externe|épanchement/.test(V.textContent),
       dif:T.querySelector('.ap-mk-dif')?getComputedStyle(T.querySelector('.ap-mk-dif')).backgroundColor:'',liens:T.querySelectorAll('a').length};});
   t('A905 · « Votre texte » : le chapitre dessiné comme en lecture (ses titres « ## ») ; chaque ligne citée porte sa marque au bout (« manque », « △ diffère ») ; rien de la hanche ni du genou',
     c.md&&c.mk.length===3&&c.mk.filter(x=>/^manque:/.test(x)).length===2&&c.mk.some(x=>/^△ diffère:Botte/.test(x))&&!c.hanche&&c.liens===0&&c.dif&&c.dif!=='rgba(0, 0, 0, 0)',JSON.stringify(c));
   t('A905 · le repli (forme B) : chaque rubrique marquée est ouverte et ne montre que ses lignes marquées, les voisines derrière « + n autre(s) ligne(s) » ; la rubrique dit son compte',
     c.heads.length===2&&/Examen.*2 manquent/.test(c.heads[0])&&!/replié/.test(c.heads[0])&&/Traitement.*1 diffère/.test(c.heads[1])&&c.vus.length===3&&c.more.join('|')==='+ 1 autre ligne|+ 2 autres lignes',JSON.stringify(c));
-  t('A905 · la relecture dit un compte (« 2 manquent · 1 diffère : marqués dans votre texte ») ; la liste « Manque » disparaît, chaque manque étant marqué dans le texte',
-    c.totVu&&/^2 manquent · 1 diffère : marqués dans votre texte/.test(c.tot)&&!c.manVu,JSON.stringify(c));
+  t('A905 A_L6_5 · la relecture tient en UNE ligne (« Relu par une IA · 2 manquent · 1 diffère », « Détail » replié) ; chaque manque étant marqué dans le texte, rien ne reste à lire ailleurs ; aucune rubrique muette, pas de « + n rubriques »',
+    c.rl==='Relu par une IA · 2 manquent · 1 diffère / Détail'&&c.det&&!c.manVu&&c.rub===0,JSON.stringify(c));
+  const dt=await page.evaluate(async()=>{const V=document.getElementById('apprView'),b=V.querySelector('[data-aprdet]'),D=V.querySelector('#apRd'),vis=e=>!!e&&e.getClientRects().length>0;b.click();await __acCalme(150);
+    const o={ouvert:b.getAttribute('aria-expanded')==='true'&&vis(D),dif:/△ Diffère de votre texte/.test(D.textContent)&&/je mets une attelle/.test(D.textContent),manVu:vis(V.querySelector('[data-apmans]')),h:Math.round(b.getBoundingClientRect().height),garde:!!_ap.st.det};
+    apprRepaint();await __acCalme(100);o.reste=!V.querySelector('#apRd').hidden;V.querySelector('[data-aprdet]').click();await __acCalme(100);o.referme=V.querySelector('#apRd').hidden&&!_ap.st.det;return o;});
+  t('A_L6_5 · « Détail » (32 px) ouvre la relecture entière sur place (« △ Diffère » et vos mots) et la referme ; ouverte, elle le reste d’un redessin à l’autre',
+    dt.ouvert&&dt.dif&&!dt.manVu&&dt.h>=32&&dt.garde&&dt.reste&&dt.referme,JSON.stringify(dt));
   const d=await page.evaluate(async()=>{const V=document.getElementById('apprView'),b=V.querySelector('[data-apmore]');const avant=[...V.querySelectorAll('.ap-md li')].filter(l=>l.getClientRects().length).length;b.click();await __acCalme(150);
     return {avant,apres:[...V.querySelectorAll('.ap-md li')].filter(l=>l.getClientRects().length).length,reste:V.querySelectorAll('[data-apmore]').length};});
   t('A905 · « + n autres lignes » montre les lignes voisines sur place, sans quitter la séance',d.apres>d.avant&&d.reste===1,JSON.stringify(d));
   // 4. Un manque que le texte ne porte pas mot pour mot : il reste dans la liste de la relecture.
   const e=await page.evaluate(()=>{const st=_ap.st;st.ia=Object.assign({},st.ia,{manques:st.ia.manques.concat(['Une ligne qui n’est pas dans ce chapitre'])});apprRepaint();const V=document.getElementById('apprView'),vis=x=>!!x&&x.getClientRects().length>0;
-    return {liste:[...V.querySelectorAll('[data-apman]')].filter(vis).map(x=>x.textContent),manVu:vis(V.querySelector('[data-apmans]'))};});
-  t('A905 · un manque que l’app ne retrouve pas dans le texte reste listé dans la relecture (rien ne se perd)',e.manVu&&e.liste.length===1&&/pas dans ce chapitre/.test(e.liste[0]),JSON.stringify(e));
+    return {liste:[...V.querySelectorAll('[data-apman]')].filter(vis).map(x=>x.textContent),manVu:vis(V.querySelector('[data-apmans]')),det:(V.querySelector('[data-aprdet]')||{getAttribute:()=>''}).getAttribute('aria-expanded')==='true'&&!st.det};});
+  t('A905 A_L6_5 · un manque que l’app ne retrouve pas dans le texte reste listé dans la relecture, et le détail s’ouvre DE LUI-MÊME pour le montrer (rien ne se perd)',e.manVu&&e.det&&e.liste.length===1&&/pas dans ce chapitre/.test(e.liste[0]),JSON.stringify(e));
   // 5. A906 : le mode est retenu — sans rien choisir, le cas suivant porte sur un chapitre pas joué récemment ; « Tout le protocole » ramène au texte entier, retenu aussi.
   await page.evaluate(()=>{iaModal.classList.remove('on');_ia=null;apprHome();});
   await page.evaluate(id=>apprCas('SMUR',suiviEnt(id)),ids.a);await calme(page,300);const p5=await prompt();
@@ -13352,6 +13365,40 @@ await sec('A904 A905 · un cas sur un chapitre (par défaut tout, « un chapitre
   await page.evaluate(()=>{iaModal.classList.remove('on');_ia=null;});
   t('A906 · « un chapitre à la fois » est retenu : le cas suivant porte sur un chapitre pas joué récemment (la hanche, la cheville venant de l’être) ; « Tout le protocole » ramène au texte entier, retenu aussi',
     /Rotation externe/.test(p5)&&!/Critères d’Ottawa/.test(p5)&&f1.t===''&&/· tout le protocole$/.test(f0)&&/Rotation externe/.test(p3)&&/Critères d’Ottawa/.test(p3)&&/épanchement/.test(p3),JSON.stringify({f1,f0,p5:p5.slice(-160),p3:p3.slice(-120)}));
+  /* 5 bis. A_L6_6 et A_L6_8 (planche 14 ②) — juger d'un coup d'œil : sur TOUT le protocole, une seule ligne marquée (Cheville ›
+     Examen). La réponse est montrée entière ; les rubriques où la relecture n'a rien relevé (la hanche, le genou, et le
+     « Traitement » de la cheville) tiennent en UNE ligne « + 3 rubriques sans remarque », qui les déplie sur place ; la
+     rubrique marquée reste ouverte (forme B) ; « Alors, vous l'aviez ? » colle au bas de l'écran tant qu'on lit au-dessus. */
+  await page.evaluate(id=>{iaModal.classList.remove('on');_ia=null;apprHome();apprCas('Urgences',suiviEnt(id),false,'*');},ids.a);await calme(page,300);
+  await page.fill('#iaAns',CAS('Il se plaint de la cheville.'));await page.click('#iaModal [data-iaread]');await calme(page,300);
+  const REP='Je regarde la cheville.\nJe cherche une douleur osseuse.\nJe fais une radiographie.\nJe surélève le membre.\nJe mets de la glace.\nJe donne un antalgique.\nJe revois le patient le lendemain.';
+  await page.evaluate(R=>{document.getElementById('apTa').value=R;},REP);
+  await page.click('#apprView [data-aprelire]');await calme(page,300);
+  await page.fill('#iaAns',JSON.stringify({acquis:[],manques:[{cite:'Appui impossible sur quatre pas'}],ecarts:[],hors:[]}));
+  await page.click('#iaModal [data-iaread]');await calme(page,400);
+  const r6=await page.evaluate(async REP=>{const V=document.getElementById('apprView'),T=V.querySelector('.ap-md'),vis=e=>!!e&&e.getClientRects().length>0,o={};
+    const R=document.getElementById('apRep');o.rep=!!R&&R.textContent===REP&&R.scrollHeight<=R.clientHeight+1&&!document.getElementById('apTa');
+    o.tetes=[...T.querySelectorAll('.md-fold')].filter(vis).map(h=>h.querySelector('.md-fbtn').textContent.replace(/\s+/g,' ').trim());
+    const B=V.querySelector('[data-aprub]');o.bouton=B?B.textContent:'';o.h=B?Math.round(B.getBoundingClientRect().height):0;
+    o.lignes=[...T.querySelectorAll('li')].filter(vis).map(l=>l.textContent.slice(0,18));
+    // le jugement colle au bas : en haut de la séance, il est À L'ÉCRAN, au bas de la fenêtre, et c'est bien lui qu'on touche
+    const J=V.querySelector('.ap-juge');let S=J.parentElement;while(S&&!(S.scrollHeight>S.clientHeight+1&&/auto|scroll/.test(getComputedStyle(S).overflowY)))S=S.parentElement;
+    o.long=!!S&&S.scrollHeight>S.clientHeight+80;if(S)S.scrollTop=0;await __acCalme(100);
+    const j=J.getBoundingClientRect(),s=S?S.getBoundingClientRect():{bottom:innerHeight},x=document.elementFromPoint(j.left+j.width/2,j.top+j.height/2);
+    o.colle=j.bottom<=s.bottom+1&&j.bottom>=s.bottom-40&&!!(x&&x.closest('.ap-juge'))&&V.querySelectorAll('.ap-j3 [data-apjuge]').length===3;
+    if(S)S.scrollTop=S.scrollHeight;await __acCalme(100);o.fond=J.getBoundingClientRect().bottom<=s.bottom+1;
+    if(S)S.scrollTop=0;B&&B.click();await __acCalme(200);
+    o.apres=[...T.querySelectorAll('.md-fold')].filter(vis).map(h=>h.querySelector('.md-fbtn').textContent.replace(/\s+/g,' ').trim().slice(0,9));
+    o.ouvertes=[...T.querySelectorAll('.md-fold')].every(h=>!h.classList.contains('closed'));o.reste=V.querySelectorAll('[data-aprub]').length;
+    o.focus=!!document.activeElement&&document.activeElement.classList.contains('md-fbtn')&&/^Hanche/.test(document.activeElement.textContent.trim());
+    o.toutes=[...T.querySelectorAll('li')].filter(vis).length;return o;},REP);
+  t('A_L6_8 · une fois le texte montré, votre réponse s’affiche EN ENTIER (sept lignes, rien de coupé), comme un texte et non plus un champ figé',r6.rep,JSON.stringify(r6));
+  t('A_L6_6 · sur tout le protocole, les rubriques sans remarque tiennent en UNE ligne « + 3 rubriques sans remarque » (32 px) ; seule la rubrique marquée est à l’écran, ouverte, avec sa ligne marquée',
+    r6.bouton==='+ 3 rubriques sans remarque'&&r6.h>=32&&r6.tetes.length===2&&/^Cheville/.test(r6.tetes[0])&&/^Examen.*1 manque/.test(r6.tetes[1])&&r6.lignes.length===1&&/^Appui impossible/.test(r6.lignes[0]),JSON.stringify(r6));
+  t('A_L6_6 · toucher la ligne déplie les trois rubriques SUR PLACE, dans leur ordre, ouvertes, et le focus va à la première',
+    ['Hanche','Cheville','Examen','Traitemen','Genou'].every((h,i)=>(r6.apres[i]||'').startsWith(h))&&r6.apres.length===5&&r6.ouvertes&&r6.reste===0&&r6.focus&&r6.toutes===10,JSON.stringify(r6));
+  t('A_L6_8 · « Alors, vous l’aviez ? » colle au bas dès la correction : en haut d’une séance plus longue que l’écran, ses trois boutons sont à l’écran et au bout du pouce',
+    r6.long&&r6.colle&&r6.fond,JSON.stringify(r6));
   // 6. Un protocole d'un seul sujet (titres « ## ») : pas de chapitres, le texte entier, rien à changer.
   await page.evaluate(id=>{apprHome();apprCas('Urgences',suiviEnt(id));},ids.b);await calme(page,300);const p4=await prompt();
   await page.fill('#iaAns',CAS('Il est stable.'));await page.click('#iaModal [data-iaread]');await calme(page,300);
@@ -13392,26 +13439,29 @@ await sec('A855 · le cas clinique fictif : écrit d’après le texte, refusé 
   const mesure=sel=>page.evaluate(sel=>{const L=e=>{const r=document.createRange(),ys=new Set(),w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;
       while((n=w.nextNode())){if(!n.nodeValue.trim())continue;r.selectNodeContents(n);[...r.getClientRects()].forEach(c=>{if(c.width>1)ys.add(Math.round(c.top/4));});}return ys.size;};
     const V=document.querySelector(sel),bs=[...V.querySelectorAll('button,summary')].filter(b=>b.getBoundingClientRect().width>0&&!b.classList.contains('vl-el')&&!b.classList.contains('vi-nav'));
-    return {multi:bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)),deb:V.scrollWidth>V.clientWidth+1};},sel);
+    return {multi:bs.filter(b=>(b.querySelector(".seg-sub")?Math.max(...[...b.children].map(L)):L(b))>1)/* A_L6_2 : le segmenté à titre et conséquence se mesure ligne à ligne */.map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)),deb:V.scrollWidth>V.clientWidth+1};},sel);
   const net=m=>!m.multi.length&&!m.petits.length&&!m.deb;
   const a=await page.evaluate(async()=>{const o={};apprOpenView();await __acCalme(300);o.eteinte=!document.querySelector('#apprView [data-apcasm]');
     ia.on=true;iaSave();appr.mode='sans';apprRepaint();await __acCalme(200);o.sansIa=!document.querySelector('#apprView [data-apcasm]');   // A878 : « Sans IA » ne propose rien qui passe par l'IA
     appr.mode='ia';apprRepaint();await __acCalme(200);
     ia.t.cas=false;apprRepaint();o.pause=!document.querySelector('#apprView [data-apcasm]');ia.t.cas=true;apprRepaint();await __acCalme(200);
-    // A891 : « Sur quel élément ? » d'abord — le proposé, « Au hasard », puis la liste ; on en choisit un AUTRE que le proposé.
+    /* A891, RÉÉCRIT AU LOT L6 (A_L6_3) : il n'y a plus deux menus (l'élément, puis le lieu qui le rappelait) mais UNE feuille —
+       « Où » en segmenté retenu, puis « Sur » : le proposé, « Au hasard », la liste. Le témoin lit donc le lieu dans la feuille
+       (au-dessus de la liste), y touche SMUR, puis choisit un AUTRE élément que le proposé : c'est ce toucher qui envoie. */
     document.querySelector('#apprView [data-apcasm]').click();await __acCalme(300);
+    const sg=[...document.querySelectorAll('.catmenu [data-apcasl]')];o.lieux=sg.map(b=>b.textContent.trim()).join('|');o.lieu0=(sg.find(b=>b.classList.contains('on'))||{}).textContent||'';
+    o.dessus=sg.length>0&&!!document.querySelector('.catmenu [data-pickopt]')&&sg[0].getBoundingClientRect().bottom<=document.querySelector('.catmenu [data-pickopt]').getBoundingClientRect().top;
+    sg.find(b=>/SMUR/.test(b.textContent)).click();await __acCalme(200);o.lieuOn=(document.querySelector('.catmenu [data-apcasl].on')||{}).textContent==='SMUR'&&!document.getElementById('iaModal').classList.contains('on');
     const L=apprCasEls(),sug=apprCasSujet(),e1=[...document.querySelectorAll('[data-pickopt]')];o.nEls=L.length;o.sugId=sug.id;
     o.menu1=e1.map(b=>b.dataset.pickopt).slice(0,2).join('|');o.liste=e1.length-2===L.length;o.prop=e1[0].textContent.replace(/\s+/g,' ').trim();o.propOk=o.prop.includes(String(sug.title).trim())&&/Proposé/.test(o.prop);o.hasard=/Au hasard/.test(e1[1].textContent);
     const autre=L.map(x=>x.e).find(e=>e.id!==sug.id);o.suj=autre.title;o.autreId=autre.id;
-    document.querySelector('[data-pickopt="'+autre.id+'"]').click();await __acCalme(300);
-    const ops=[...document.querySelectorAll('[role="option"]')];o.lieux=ops.map(b=>b.textContent.trim()).join('|');o.ctx=(document.querySelector('.mm-ctxl')||{}).textContent||'';
-    ops.find(b=>/SMUR/.test(b.textContent)).click();await __acCalme(300);o.ouvert=document.getElementById('iaModal').classList.contains('on');
+    document.querySelector('[data-pickopt="'+autre.id+'"]').click();await __acCalme(300);o.ouvert=document.getElementById('iaModal').classList.contains('on');o.garde=(JSON.parse(localStorage.getItem(spaceKey(APPR_KEY)))||{}).lieu==='SMUR';
     o.demande=document.getElementById('iaPrompt').textContent;o.his=appr.his.length;return o;});
   const m0=await mesure('#apprView');
-  t('A855 · éteinte : aucune rangée ; « Sans IA » : aucune non plus (A878) ; en « Revue par l’IA » : « Un cas clinique » mène au choix de trois lieux ; la tâche en pause la retire ; la demande porte les règles (« AUCUNE dose »), le lieu et le texte',
-    a.eteinte&&a.sansIa&&a.lieux==='Urgences|Régulation|SMUR'&&a.pause&&a.ouvert&&/AUCUNE dose/.test(a.demande)&&/=== LIEU ===\nSMUR/.test(a.demande)&&a.demande.includes(a.suj)&&net(m0),JSON.stringify({eteinte:a.eteinte,sansIa:a.sansIa,lieux:a.lieux,pause:a.pause,ouvert:a.ouvert,m0}));
-  t('A891 · « Un cas clinique » demande d’abord SUR QUEL ÉLÉMENT : le proposé en tête (son titre, « Proposé »), « Au hasard », puis la liste de ce qui peut porter un cas ; l’élément choisi — un autre que le proposé — est rappelé au choix du lieu et c’est SON texte qui part',
-    a.nEls>=2&&a.menu1==='*|?'&&a.liste&&a.propOk&&a.hasard&&a.ctx===String(a.suj).trim()&&a.demande.includes(a.suj),JSON.stringify({n:a.nEls,menu1:a.menu1,liste:a.liste,prop:a.prop,ctx:a.ctx,suj:a.suj}));
+  t('A855 A_L6_3 · éteinte : aucune rangée ; « Sans IA » : aucune non plus (A878) ; en « Revue par l’IA » : « Un cas clinique » ouvre une feuille dont le segmenté « Où » (Urgences par défaut) est au-dessus de la liste ; toucher un lieu ne lance rien ; la tâche en pause la retire ; la demande porte les règles (« AUCUNE dose »), le lieu et le texte',
+    a.eteinte&&a.sansIa&&a.lieux==='Urgences|Régulation|SMUR'&&a.lieu0==='Urgences'&&a.dessus&&a.lieuOn&&a.pause&&a.ouvert&&/AUCUNE dose/.test(a.demande)&&/=== LIEU ===\nSMUR/.test(a.demande)&&a.demande.includes(a.suj)&&net(m0),JSON.stringify({eteinte:a.eteinte,sansIa:a.sansIa,lieux:a.lieux,lieu0:a.lieu0,dessus:a.dessus,lieuOn:a.lieuOn,pause:a.pause,ouvert:a.ouvert,m0}));
+  t('A891 A_L6_3 · « Sur » : le proposé en tête (son titre, « Proposé », « Écrire le cas »), « Au hasard », puis la liste de ce qui peut porter un cas ; l’élément choisi — un autre que le proposé — part aussitôt, au lieu choisi, retenu sur l’appareil, et c’est SON texte qui part',
+    a.nEls>=2&&a.menu1==='*|?'&&a.liste&&a.propOk&&/Écrire le cas$/.test(a.prop)&&a.hasard&&a.garde&&a.demande.includes(a.suj),JSON.stringify({n:a.nEls,menu1:a.menu1,liste:a.liste,prop:a.prop,garde:a.garde,suj:a.suj}));
   const S='Vous arrivez au domicile d’une femme de 34 ans. Elle est assise au bord du lit, <b>rouge</b>, les lèvres gonflées, et parle par mots hachés.\n\nPA 78/45 mmHg, FC 132/min, SpO2 89 %. Son mari dit qu’elle venait de dîner.';
   await page.fill('#iaAns',JSON.stringify({situation:S+' Elle a reçu 0,5 mg d’adrénaline.',question:'Que faites-vous ?'}));await page.click('#iaModal [data-iaread]');await calme(page,200);
   const r1=await page.evaluate(()=>({err:(document.querySelector('#iaBody .ia-err')||{}).textContent||'',ouvert:document.getElementById('iaModal').classList.contains('on'),run:_ap.v}));
@@ -13419,22 +13469,29 @@ await sec('A855 · le cas clinique fictif : écrit d’après le texte, refusé 
   const r2=await page.evaluate(()=>({err:(document.querySelector('#iaBody .ia-err')||{}).textContent||'',run:_ap.v}));
   await page.fill('#iaAns','```json\n'+JSON.stringify({situation:S,question:'Que faites-vous dans les deux premières minutes ?'})+'\n```');await page.click('#iaModal [data-iaread]');await calme(page,300);
   const c=await page.evaluate(()=>{const V=document.getElementById('apprView'),q=V.querySelector('.ap-q');return {ferme:!document.getElementById('iaModal').classList.contains('on'),run:_ap.v,
-    q:q.textContent,b:q.querySelectorAll('b').length,pre:getComputedStyle(q).whiteSpace,h:q.getBoundingClientRect().height,ta:!!document.getElementById('apTa')};});
+    q:q.textContent,b:q.querySelectorAll('b').length,pre:getComputedStyle(q).whiteSpace,h:q.getBoundingClientRect().height,ta:!!document.getElementById('apTa'),top:(V.querySelector('.ap-top')||{}).textContent||''};});
   const m1=await mesure('#apprView');
   t('A855 · un cas qui cite une dose est refusé en entier, sur place ; un cas trop court aussi ; rien n’est joué',/cite une dose ou un volume/.test(r1.err)&&r1.ouvert&&r1.run==='home'&&/n’a pas la forme attendue/.test(r2.err)&&r2.run==='home',JSON.stringify({r1,r2}));
-  t('A855 · le cas reçu se joue : « Cas fictif écrit par une IA · SMUR », la situation en texte (la balise reste des caractères), ses paragraphes gardés, les constantes affichées, un champ de réponse',
-    c.ferme&&c.run==='run'&&/<b>rouge<\/b>/.test(c.q)&&c.b===0&&c.pre==='pre-line'&&/78\/45 mmHg/.test(c.q)&&/deux premières minutes/.test(c.q)&&c.ta&&net(m1),JSON.stringify({c,m1}));
+  t('A855 A_L6_9 · le cas reçu se joue : « Cas fictif écrit par une IA · SMUR », la situation en texte (la balise reste des caractères), ses paragraphes gardés, les constantes affichées, un champ de réponse ; l’en-tête ne compte pas « 1 sur 1 »',
+    c.ferme&&c.run==='run'&&!/1 sur 1/.test(c.top)&&/Arrêter/.test(c.top)&&/<b>rouge<\/b>/.test(c.q)&&c.b===0&&c.pre==='pre-line'&&/78\/45 mmHg/.test(c.q)&&/deux premières minutes/.test(c.q)&&c.ta&&net(m1),JSON.stringify({c,m1}));
   const d=await page.evaluate(async()=>{const o={};const V=document.getElementById('apprView');o.ctx=/Cas fictif écrit par une IA · SMUR/.test(V.textContent);
     document.getElementById('apTa').value='Adrénaline IM, allonger, oxygène.';V.querySelector('[data-apvoir]').click();await __acCalme(200);
     o.rep=V.querySelectorAll('.ap-rev .ap-l, .ap-md li, .ap-md p').length;o.relire=!!V.querySelector('[data-iarelire]');V.querySelector('[data-apjuge="part"]').click();await __acCalme(200);
-    o.fin=_ap.v==='fin'&&/Le cas clinique/.test(V.textContent);o.his=appr.his.length;o.res=!!appr.res[_ap.el+'|cas'];
+    /* A_L6_9 : la fin d'un cas dit le cas (« Cas terminé · vous l’aviez en partie ») et ses trois suites — plus « Révision
+       terminée · 0 sur 1 », ni « reviendront en premier », qui parlaient d'une révision. */
+    o.fin=_ap.v==='fin'&&/Cas terminé · vous l’aviez en partie/.test(V.textContent)&&!/Révision terminée|reviendront en premier|0 sur 1|1 sur 1/.test(V.textContent);
+    o.pied=[...V.querySelectorAll('.ap-foot .btn')].map(b=>b.textContent.trim()+(b.classList.contains('primary')?'*':'')).join('|');o.his=appr.his.length;o.res=!!appr.res[_ap.el+'|cas'];
     // A891 : le cas joué est noté (il ne sera pas reproposé) ; « Ne plus me le proposer » l'écarte des propositions, pas du choix.
     const id=_ap.el;o.joue=appr.cas.slice(-1)[0]===id;o.pasRepropose=apprCasEls().length<3||apprCasSujet().id!==id;
     const bn=V.querySelector('[data-apnon="'+id+'"]');o.lien=bn?bn.textContent.trim():'';bn.click();await __acCalme(300);
     o.ecarte=apprNon(id)&&(apprSujet()||{}).id!==id&&(apprCasSujet()||{}).id!==id&&V.querySelector('[data-apnon="'+id+'"]').textContent.trim()==='Me le proposer de nouveau';
     o.garde=JSON.parse(localStorage.getItem(spaceKey(APPR_KEY))).non[id]===1;
+    // A_L6_9 : « Un autre cas » de la fin rouvre la feuille ; « Terminé » ramène à « Apprendre »
+    _ap.v='fin';apprRepaint();await __acCalme(150);const ua=[...V.querySelectorAll('.ap-foot .btn')].find(b=>b.textContent.trim()==='Un autre cas');if(ua){ua.click();await __acCalme(300);}
+    o.feuille=!!document.querySelector('.catmenu [data-apcasl]');document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(200);
+    const te=[...V.querySelectorAll('.ap-foot .btn')].find(b=>b.textContent.trim()==='Terminé');if(te){te.click();await __acCalme(200);}o.termine=_ap.v==='home';
     apprHome();await __acCalme(200);document.querySelector('#apprView [data-apcasm]').click();await __acCalme(300);
-    const rg=document.querySelector('[data-pickopt="'+id+'"]');o.choisissable=!!rg&&/plus proposé/.test(rg.textContent);document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(200);
+    const rg=document.querySelector('[data-pickopt="'+id+'"]');o.choisissable=!!rg&&/plus proposé/.test(rg.textContent);o.retenu=(document.querySelector('.catmenu [data-apcasl].on')||{}).textContent==='SMUR';document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(200);
     delete appr.non[id];apprSave();
     // Beaucoup d'éléments : le menu porte un filtre texte (au-delà de huit rangées), insensible aux accents.
     const n0=fiches.length;['Hémorragie du post-partum','Choc septique','Asthme aigu grave','Noyade','Brûlure grave','Embolie pulmonaire','Hyperkaliémie','Traumatisme crânien'].forEach((ti,i)=>{const c=migrate(JSON.parse(JSON.stringify(fiches[i%2])));c.id='fA891x'+i;c.title=ti;c.status='validated';fiches.push(c);});
@@ -13446,6 +13503,9 @@ await sec('A855 · le cas clinique fictif : écrit d’après le texte, refusé 
   t('A891 · avec beaucoup d’éléments, le menu porte un filtre texte : « hemorr » ne laisse que « Hémorragie du post-partum » (accents ignorés ; sa rangée de la liste, et « Proposé » si c’est lui)',d.filtre&&d.avant===12&&d.apres.split('|').length<=2&&d.apres.split('|').every(x=>/^Hémorragie du post-partum/.test(x))&&/Aide$/.test(d.apres),JSON.stringify({f:d.filtre,avant:d.avant,apres:d.apres}));
   t('A891 · le cas joué n’est pas reproposé ; « Ne plus me le proposer » écarte l’élément du sujet de la semaine et du proposé, le garde dans la liste (« plus proposé ») et se défait au même endroit',
     d.joue&&d.pasRepropose&&d.lien==='Ne plus me le proposer'&&d.ecarte&&d.garde&&d.choisissable,JSON.stringify({joue:d.joue,pr:d.pasRepropose,lien:d.lien,ecarte:d.ecarte,garde:d.garde,ch:d.choisissable}));
+  t('A_L6_9 · la fin d’un cas : « Cas terminé · vous l’aviez en partie », puis « Un autre cas » (qui rouvre la feuille) · « Ouvrir l’aide » ou « le protocole » · « Terminé » en geste principal ; plus « Révision terminée », « 0 sur 1 » ni « reviendront en premier »',
+    d.fin&&/^Un autre cas\|Ouvrir (l’aide|le protocole)\|Terminé\*$/.test(d.pied)&&d.feuille&&d.termine,JSON.stringify({fin:d.fin,pied:d.pied,feuille:d.feuille,termine:d.termine}));
+  t('A_L6_3 · le lieu choisi est retenu : la feuille rouverte plus tard est déjà sur SMUR',d.retenu,JSON.stringify({retenu:d.retenu}));
   const m2=await mesure('#apprView');
   t('A855 · « Voir le texte » montre le texte de l’élément, « Faire relire par une IA » est offert, on se juge ; un cas n’entre pas dans l’historique des révisions ; aucune requête',
     d.ctx&&d.rep>=4&&d.relire&&d.fin&&d.his===a.his&&d.res&&net(m2)&&!reseau.length,JSON.stringify({d,m2,reseau}));
@@ -13526,6 +13586,57 @@ await sec('A_L6_1 · le garde-fou des touchers : chaque départ d’un cas clini
   t('A_L6_1 · aucun départ d’un cas ne demande plus de touchers qu’en v6.3.1 (cas de la semaine 1, autre cas 3, au hasard 3, un chapitre 6)',
     D.n>=4&&Object.keys(PLAFOND).every(k=>n[k]<=PLAFOND[k]),JSON.stringify({n,PLAFOND,D:{n:D.n,chap:D.chap}}));
   t('A_L6_1 · le cas de la semaine part toujours d’un toucher (A895)',n.semaine===1,JSON.stringify(n));
+  /* Ce que la feuille unique (A_L6_3) a GAGNÉ, compté par le même conducteur : le lieu retenu ôte un toucher à tout
+     départ qui le reprend, le chapitre choisi AVANT l'envoi ôte le cas écrit pour rien. Un toucher de plus ici = rouge,
+     même sous le plafond : la feuille aurait perdu ce qui la justifie. */
+  t('A_L6_3 · la feuille unique : même lieu 2 touchers, au hasard 2, un chapitre 3 (au lieu de 3, 3 et 6)',
+    n.memeLieu===2&&n.hasard===2&&n.chapitre===3&&n.autre<=3,JSON.stringify(n));
+  await page.close();
+});
+
+/* A_L6_2 et A_L6_4 — LA PAGE « APPRENDRE » (planche 13). Le segmenté du mode dit ce qu'il PRODUIT (« Tirées du texte ·
+   corrigées à la lettre », « Ouvertes · relues par votre IA ») ; il vient sous « Cette semaine », au-dessus des cas qu'il
+   fait paraître — il ne bouge donc pas sous le doigt — et le focus d'ouverture va à la première révision, plus au segment.
+   Une étape à deux colonnes se demande au dessin de l'aide : « Appeler → ____ », « ce que l'aide écrit en face ». */
+await sec('A_L6_2 A_L6_4 · « Apprendre » : le mode dit ce qu’il produit, sous « Cette semaine », immobile ; le focus va à la révision ; l’étape à deux colonnes au dessin de l’aide', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(()=>{ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});iaSave();appr=sanitizeAppr({mode:'sans'});apprSave();state.view='library';state.homeTab='aides';render();});await calme(page,300);
+  // Ouverture au CLAVIER (A492 : au doigt, une fenêtre qu'on parcourt prend le focus sur son titre — inchangé, mesuré dessous).
+  await page.evaluate(async()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'a',bubbles:true}));apprOpenView();await __acCalme(400);});
+  const a=await page.evaluate(async()=>{const V=document.getElementById('apprView'),o={},y=s=>{const e=V.querySelector(s);return e?Math.round(e.getBoundingClientRect().top):null;};
+    const act=document.activeElement;o.focus=!!act&&act.matches('[data-apstart]');
+    document.getElementById('apprModal').classList.remove('on');document.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));apprOpenView();await __acCalme(400);
+    o.titre0=!!document.activeElement&&document.activeElement.id===document.getElementById('apprModal').getAttribute('aria-labelledby');
+    o.segs=[...V.querySelectorAll('[data-apmode]')].map(b=>b.querySelector('.seg-l').textContent+' · '+b.querySelector('.seg-sub').textContent).join(' | ');
+    o.titre=[...V.querySelectorAll('.su-sub')].map(x=>x.textContent.trim());
+    o.ordre=y('[data-apstart]')<y('.ap-mseg')&&(!V.querySelector('[data-apsem]')||y('.ap-mseg')<y('[data-apsem]'))&&y('.ap-mseg')<y('[data-appick]');
+    const h=[...V.querySelectorAll('.ap-mseg .seg-btn')].map(b=>Math.round(b.getBoundingClientRect().height));o.h=h;
+    const s0=y('.ap-mseg'),r0=y('[data-apstart]');V.querySelector('[data-apmode="ia"]').click();await __acCalme(250);
+    o.immobile=Math.abs(y('.ap-mseg')-s0)<=1&&Math.abs(y('[data-apstart]')-r0)<=1&&appr.mode==='ia'&&!!V.querySelector('[data-apcasm]')&&y('.ap-mseg')<y('[data-apcasm]');
+    o.on=(V.querySelector('.ap-mseg .seg-btn.on .seg-l')||{}).textContent||'';
+    V.querySelector('[data-apmode="sans"]').click();await __acCalme(250);o.retour=Math.abs(y('.ap-mseg')-s0)<=1&&appr.mode==='sans';return o;});
+  t('A_L6_2 · le segmenté dit ce qu’il produit : « Tirées du texte · corrigées à la lettre » et « Ouvertes · relues par votre IA », sous l’intertitre « Les questions », deux lignes en 44 px au moins',
+    a.segs==='Tirées du texte · corrigées à la lettre | Ouvertes · relues par votre IA'&&a.titre.indexOf('Les questions')===1&&a.titre[0]==='Cette semaine'&&a.h.length===2&&a.h.every(v=>v>=44),JSON.stringify(a));
+  t('A_L6_2 · il vient sous « Cette semaine », au-dessus des cas et de la carte ; le basculer ne le déplace pas, ni la révision au-dessus (les cas paraissent DESSOUS)',
+    a.ordre&&a.immobile&&a.on==='Ouvertes'&&a.retour,JSON.stringify(a));
+  t('A_L6_2 · ouverte au clavier, la page met le focus sur la première révision (« Cette semaine »), plus sur le segment non choisi ; au doigt, sur son titre (A492)',a.focus&&a.titre0,JSON.stringify(a));
+  // A_L6_4 — l'étape à deux colonnes : le terme, la flèche, le champ à sa droite.
+  const b=await page.evaluate(async()=>{const o={},f=fiches.find(x=>Array.isArray(x.blocks)&&apprExos(x).some(q=>q.face));if(!f)return {f:false};
+    appr.mode='ia';apprSave();let i=-1;for(let k=0;k<12&&i<0;k++){apprStart(f.id);await __acCalme(150);i=_ap.exos.findIndex(q=>q.face);}
+    // le terme le plus LONG du tirage : c'est lui qui pousserait le champ sous le terme (« Adrénaline IV titrée », vu rouge)
+    _ap.exos.forEach((q,j)=>{if(q.face&&q.face.length>_ap.exos[i].face.length)i=j;});
+    o.i=i;if(i<0)return o;_ap.i=i;_ap.st=null;apprRepaint();await __acCalme(200);const V=document.getElementById('apprView'),x=_ap.exos[i];
+    const q=V.querySelector('.ap-face .ap-fq'),fl=V.querySelector('.ap-face .ap-fa'),ta=V.querySelector('.ap-face textarea#apTa');
+    o.face=x.face;o.q=q?q.textContent:'';o.fleche=fl?fl.textContent:'';o.aide=(V.querySelector('.ap-fh')||{}).textContent||'';o.label=ta?ta.getAttribute('aria-label'):'';
+    o.ligne=!!(q&&ta)&&ta.getBoundingClientRect().left>q.getBoundingClientRect().right&&Math.abs(ta.getBoundingClientRect().top-q.getBoundingClientRect().top)<12;
+    o.ancien=/quelle réponse attendez-vous/.test(V.textContent);o.champ=ta?parseFloat(getComputedStyle(ta).fontSize):0;
+    ta.value='Le 15';V.querySelector('[data-apvoir]').click();await __acCalme(250);
+    o.vu=!V.querySelector('#apTa')&&(V.querySelector('#apRep')||{}).textContent==='Le 15'&&!!V.querySelector('.ap-face .ap-fq')&&!V.querySelector('.ap-fh')&&V.querySelectorAll('[data-apjuge]').length===3;return o;});
+  t('A_L6_4 · une étape à deux colonnes se demande au dessin de l’aide : « Appeler → ____ », le champ À DROITE du terme, « Ce que l’aide écrit en face, de mémoire. » dessous ; « quelle réponse attendez-vous » a disparu',
+    b.i>=0&&b.q===b.face&&b.fleche==='→'&&b.ligne&&b.aide==='Ce que l’aide écrit en face, de mémoire.'&&b.label==='Ce que l’aide écrit en face de « '+b.face+' »'&&!b.ancien&&b.champ>=16,JSON.stringify(b));
+  t('A_L6_4 A_L6_8 · le texte montré, le terme reste, votre réponse s’affiche en entier à la place du champ, le jugement suit',b.vu,JSON.stringify(b));
   await page.close();
 });
 
@@ -13538,7 +13649,7 @@ await sec('A854 · l’IA par copier-coller : éteinte au départ, demande copi�
   const mesure=sel=>page.evaluate(sel=>{const L=e=>{const r=document.createRange(),ys=new Set(),w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;
       while((n=w.nextNode())){if(!n.nodeValue.trim())continue;r.selectNodeContents(n);[...r.getClientRects()].forEach(c=>{if(c.width>1)ys.add(Math.round(c.top/4));});}return ys.size;};
     const V=document.querySelector(sel),bs=[...V.querySelectorAll('button,summary')].filter(b=>b.getBoundingClientRect().width>0&&!b.classList.contains('vl-el')&&!b.classList.contains('vi-nav'));
-    return {multi:bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)),
+    return {multi:bs.filter(b=>(b.querySelector(".seg-sub")?Math.max(...[...b.children].map(L)):L(b))>1)/* A_L6_2 : le segmenté à titre et conséquence se mesure ligne à ligne */.map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)),
       deb:V.scrollWidth>V.clientWidth+1,champs:[...V.querySelectorAll('input,textarea')].filter(i=>parseFloat(getComputedStyle(i).fontSize)<16).length};},sel);
   const net=m=>!m.multi.length&&!m.petits.length&&!m.deb&&!m.champs;
   // Éteinte au départ : aucune entrée d'IA nulle part ; la porte des réglages dit « éteinte ».
@@ -13624,7 +13735,7 @@ await sec('A853 · apprendre : la révision sans IA — texte à trous, ordre de
   const mesure=()=>page.evaluate(()=>{const L=e=>{const r=document.createRange(),ys=new Set(),w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;
       while((n=w.nextNode())){if(!n.nodeValue.trim())continue;r.selectNodeContents(n);[...r.getClientRects()].forEach(c=>{if(c.width>1)ys.add(Math.round(c.top/4));});}return ys.size;};
     const V=document.getElementById('apprView'),bs=[...V.querySelectorAll('button')].filter(b=>b.getBoundingClientRect().width>0&&!b.classList.contains('vl-el')&&!b.classList.contains('vi-nav'));
-    return {multi:bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)+' '+Math.round(b.getBoundingClientRect().width)+'×'+Math.round(b.getBoundingClientRect().height)),
+    return {multi:bs.filter(b=>(b.querySelector(".seg-sub")?Math.max(...[...b.children].map(L)):L(b))>1)/* A_L6_2 : le segmenté à titre et conséquence se mesure ligne à ligne */.map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)+' '+Math.round(b.getBoundingClientRect().width)+'×'+Math.round(b.getBoundingClientRect().height)),
       deb:V.scrollWidth>V.clientWidth+1,champs:[...V.querySelectorAll('input,textarea')].filter(i=>parseFloat(getComputedStyle(i).fontSize)<16).length};});
   const a=await page.evaluate(async()=>{const o={};apprOpenView();await __acCalme(400);const V=document.getElementById('apprView');
     o.ouvert=document.getElementById('apprModal').classList.contains('on');o.semaine=/Cette semaine/.test(V.textContent)&&/Révision · /.test(V.textContent);
@@ -13651,7 +13762,8 @@ await sec('A853 · apprendre : la révision sans IA — texte à trous, ordre de
       const ok=await page.evaluate(()=>document.querySelectorAll('#apprView .ap-st .ap-ok').length===_ap.exos[_ap.i].steps.length&&!document.querySelector('#apprView [data-aphand]'));
       if(!ok)pb.push('ordre non reconnu juste');await page.click('#apprView [data-apnext]');}
     else{await page.fill('#apTa','ma réponse');await page.click('#apprView [data-apvoir]');await calme(page,200);
-      const rv=await page.evaluate(()=>({ro:document.getElementById('apTa').readOnly,v:document.getElementById('apTa').value,n:document.querySelectorAll('#apprView .ap-rev .ap-l, #apprView .ap-md li, #apprView .ap-md p').length,j:document.querySelectorAll('#apprView [data-apjuge]').length}));
+      // A_L6_8 : une fois le texte montré, la réponse n'est plus un champ figé mais un texte entier (#apRep) — le témoin le lit
+      const rv=await page.evaluate(()=>({ro:!document.getElementById('apTa'),v:(document.getElementById('apRep')||{}).textContent,n:document.querySelectorAll('#apprView .ap-rev .ap-l, #apprView .ap-md li, #apprView .ap-md p').length,j:document.querySelectorAll('#apprView [data-apjuge]').length}));
       if(!rv.ro||rv.v!=='ma réponse'||!rv.n||rv.j!==3)pb.push('libre '+JSON.stringify(rv));
       const m2=await mesure();if(m2.multi.length||m2.petits.length||m2.deb)pb.push('libre relu '+JSON.stringify(m2));
       await page.click('#apprView [data-apjuge="part"]');}
