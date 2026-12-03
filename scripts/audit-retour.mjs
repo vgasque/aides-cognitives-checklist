@@ -101,7 +101,10 @@ console.log('=== retour SYSTÈME au TÉLÉPHONE (390 px) — socle du lot 4 de l
  const rq=async()=>{await q.evaluate(()=>history.back()).catch(()=>{});await q.waitForTimeout(950);return hq();};
  await q.evaluate(()=>openSessHist());await q.waitForTimeout(400);
  const s0=await hq();
- t('390 · Sessions est un onglet : aucune fenêtre, aucun niveau de retour', s0.mod===0&&s0.t==='sessions'&&s0.L===0&&!(s0.d>0), JSON.stringify(s0));
+ // A987 : « Sessions » n'est plus un onglet — une page ouverte depuis l'accueil, donc UN niveau, que le retour défait.
+ t('390 · Sessions est une page de l’accueil : aucune fenêtre, UN niveau de retour (A987)', s0.mod===0&&s0.t==='sessions'&&s0.L===1&&s0.d===1, JSON.stringify(s0));
+ const s1=await rq();
+ t('390 · retour depuis Sessions : l’accueil, pile vidée', s1.v==='library'&&s1.t==='aides'&&s1.L===0&&!(s1.d>0), JSON.stringify(s1));
  await q.evaluate(()=>openAuth());await q.waitForTimeout(400);
  const m0=await hq();
  t('390 · Moi : idem', m0.mod===0&&m0.t==='me'&&m0.L===0&&!(m0.d>0), JSON.stringify(m0));

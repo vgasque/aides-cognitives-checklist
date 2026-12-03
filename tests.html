@@ -3372,6 +3372,10 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   eq('recherche : un code tel qu’on l’écrit est reconnu (A741)',[A.qJoinCode('K7M2-P4Q9'),A.qJoinCode(' k7m2 p4q9 '),A.qJoinCode('k7m2p4q9')],['K7M2P4Q9','K7M2P4Q9','K7M2P4Q9']);
   eq('recherche : deux mots soudés ne font pas un code',[A.qJoinCode('ACR réfrac'),A.qJoinCode('ACR refrac'),A.qJoinCode('choc septique'),A.qJoinCode('K7M2--P4Q9'),A.qJoinCode('K7M2P4Q9 x')],['','','','','']);
   eq('recherche : hors alphabet des codes (0, 1, I, O), rien',A.qJoinCode('MORPHINE'),'');
+  // A985 (lot v6.5) : quatre lieux — chaque vue de l'accueil appartient à l'un d'eux, c'est lui que la navigation marque.
+  eq('navigation : chaque vue appartient à l’un des quatre lieux (A985)',['aides','biblio','todo','veille','appr','sessions','me','admin'].map(A.lieuDe),['aides','biblio','suivi','suivi','suivi','aides','me','me']);
+  // A990 : « Moi » n'a plus que cinq pages — Mes collections, Liens et raccourcis, Alarmes et Journal n'en sont plus.
+  eq('Moi : cinq pages, « Affichage et alarmes » et « Données » fondues (A990)',[Object.keys(A.ME_SECS).join(),A.ME_SECS.aff[0],A.ME_SECS.dev[0]],['compte,link,libs,aff,dev','Affichage et alarmes','Données']);
   eq('minuscules, tiret et espaces sont absorbés',A.shareCodeNorm(' k7m2-p4q9 '),'K7M2P4Q9');
   ok('un code bien formé est accepté',A.shareCodeValid('K7M2-P4Q9'));
   ok('un code trop court est refusé',!A.shareCodeValid('K7M2P4Q'));
