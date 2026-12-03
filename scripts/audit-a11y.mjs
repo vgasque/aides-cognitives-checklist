@@ -344,7 +344,22 @@ const SURFACES = [
       openEdit(f.id);await __acCalme(500);
       const li=[...document.querySelectorAll('.blk .li')].find(l=>/Adrénaline/.test(l.querySelector('input[data-sf]').value));
       li.querySelector('.li-set').click();await __acCalme(300); } },
-  { nom:'lier une aide',       w:390,  scope:'.popmenu.sheet', must:'.popmenu.sheet [data-pickopt]', fn: async()=>{
+  /* A_L4_1 : la feuille de réglages d'un minuteur, d'un compteur, d'une complication, ouverte par SA rangée. Le minuteur
+     de l'adrénaline porte tout : nom trop long (« Nom court » ouvert), durée, interrupteur, « Lancé par » à deux étapes. */
+  { nom:'réglages d\'un minuteur', w:390, scope:'#tmSetModal', fn: async()=>{
+      const f=fiches.find(x=>/Arrêt cardiaque/.test(x.title));
+      openEdit(f.id);await __acCalme(500);
+      const i=state.draft.timers.findIndex(t=>/Adrénaline/.test(t.label));
+      document.querySelector('.tmr[data-ti="'+i+'"] .tmr-b').click();await __acCalme(300); } },
+  { nom:'réglages d\'un compteur', w:390, scope:'#tmSetModal', fn: async()=>{
+      const f=fiches.find(x=>/Arrêt cardiaque/.test(x.title));
+      openEdit(f.id);await __acCalme(500);
+      document.querySelector('.tmr[data-ci="0"] .tmr-b').click();await __acCalme(300); } },
+  { nom:'réglages d\'une complication', w:390, scope:'#tmSetModal', fn: async()=>{
+      const f=fiches.find(x=>/Arrêt cardiaque/.test(x.title));
+      openEdit(f.id);await __acCalme(500);
+      document.querySelector('.tmr[data-xi="0"] .tmr-b').click();await __acCalme(300); } },
+  { nom:'lier une aide',      w:390,  scope:'.popmenu.sheet', must:'.popmenu.sheet [data-pickopt]', fn: async()=>{
       const f=fiches.find(x=>/Arrêt cardiaque/.test(x.title));
       openEdit(f.id);await __acCalme(500);
       openRelPicker(state.draft,()=>{}); } },

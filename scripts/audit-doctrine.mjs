@@ -6468,7 +6468,11 @@ await sec('Q1 · les propositions de relecture', async () => {
     t('le tap crée le minuteur', tm.length===1, JSON.stringify(tm));
     /* ⚠ LA PÉRIODE VIENT DE LA PHRASE, PAS D'UN DÉFAUT : 3 min lues dans le texte, pas 120 s. */
     t('… avec la période LUE dans la phrase', tm.length===1&&tm[0].t==='interval'&&tm[0].s===180, JSON.stringify(tm));
-    t('… et la proposition se tait ensuite', (await offres()).indexOf('tm')<0);}
+    t('… et la proposition se tait ensuite', (await offres()).indexOf('tm')<0);
+    /* A_L4_1 : le minuteur créé s'ouvre dans SA feuille (le curseur dans son nom), comme par la porte « ＋ » ; on la
+       referme avant le second essai, qu'elle couvrirait. */
+    t('… et il s’ouvre dans sa feuille, à nommer (A_L4_1)', await page.evaluate(()=>document.getElementById('tmSetModal').classList.contains('on')));
+    await page.click('#tmSetModal .sst-ok');await calme(page, 300);}
   /* Le refus : la proposition s'écarte pour la séance, et rien n'est créé. */
   await ouvrir('Analyse du rythme toutes les 3 min');
   await calme(page, 400);
@@ -7429,7 +7433,7 @@ for (const H of [844, 667]) {
       row.click();await __acCalme(400);return true;};
     /* OBJETS À TÊTE PROPRE : on exige l'ANCRAGE (haut ≈ --stick-top), pas la visibilité. */
     for(const [kind,sel] of [['steps','.blk'],['decision','.blk.blk-dec'],
-        ['interval','.tmedit[data-ti]'],['counter','.tmedit[data-ci]'],['cx','.cx-edit-row']]){
+        ['interval','.tmr[data-ti]'],['counter','.tmr[data-ci]'],['cx','.tmr[data-xi]']]){
       const n0=document.querySelectorAll(sel).length;
       if(!await ouvrir(kind)){out.cas[kind]={absent:true};continue;}
       /* L'objet créé paraît au rendu suivant : on l'ATTEND (au plus 2 s) au lieu de supposer 400 ms — sous charge, la
@@ -7437,8 +7441,17 @@ for (const H of [844, 667]) {
       for(let k=0;k<20&&document.querySelectorAll(sel).length<=n0;k++)await __acCalme(100);
       const l=[...document.querySelectorAll(sel)];const c=l[l.length-1];if(!c){out.cas[kind]={absent:true,attendu:sel};continue;}
       const bb=c.getBoundingClientRect();
-      out.cas[kind]={cree:l.length>n0,haut:Math.round(bb.top),barre:barre(),
-        focusDedans:c.contains(document.activeElement)};}
+      /* A_L4_1 : minuteur, compteur, complication sont une RANGÉE résumée ; l'objet créé s'écrit dans SA feuille, ouverte
+         au-dessus de la rangée ancrée — « le focus dans l'objet créé » veut dire : dans le nom de sa feuille. */
+      const tms=document.getElementById('tmSetModal'),enFeuille=c.matches('.tmr')&&tms.classList.contains('on')&&!!document.activeElement&&document.activeElement.id==='tmsNom';
+      /* … et la page peut finir AVANT : la section des outils a perdu 1 000 px (A_L4_1) et arrive près du bas de
+         l'éditeur. À la butée du défilement, la rangée ne peut pas monter plus haut ; on exige alors qu'elle soit sous les
+         couches collantes ET au-dessus de sa feuille (visible, pas derrière). */
+      const card=tms.classList.contains('on')&&tms.querySelector('.ai-card');
+      out.cas[kind]={cree:l.length>n0,haut:Math.round(bb.top),bas:Math.round(bb.bottom),barre:barre(),
+        butee:scrollY>=document.documentElement.scrollHeight-innerHeight-1,feuilleHaut:card?Math.round(card.getBoundingClientRect().top):innerHeight,
+        focusDedans:c.contains(document.activeElement)||enFeuille};
+      if(tms.classList.contains('on')){tms.querySelector('.sst-ok').click();await __acCalme(300);}}
     /* LIGNE DE LISTE : on exige le CENTRAGE — la ligne visible ET son titre de section avec elle. */
     for(const [kind,key] of [['poso','posology']]){
       const n0=document.querySelectorAll('[data-key="'+key+'"]').length;
@@ -7464,9 +7477,10 @@ for (const H of [844, 667]) {
     const c=r.cas[k]||{};
     t(`${P} · « ${k} » : l'objet est bien créé`, c.cree===true, JSON.stringify(c));
     // ANCRÉ EN HAUT : sous les couches collantes, et pas 120 px plus bas non plus.
-    t(`${P} · « ${k} » : son DÉBUT se pose sous les couches collantes`,
-      typeof c.haut==='number'&&c.haut>=r.stick+(c.barre||0)&&c.haut<=r.stick+(c.barre||0)+24,
-      `haut = ${c.haut} px (attendu entre ${r.stick+(c.barre||0)} et ${r.stick+(c.barre||0)+24} ; sommaire ${c.barre?'affiché':'retiré'})`);
+    const pile=r.stick+(c.barre||0);
+    t(`${P} · « ${k} » : son DÉBUT se pose sous les couches collantes${c.butee&&c.haut>pile+24?' (butée du défilement : au-dessus de sa feuille)':''}`,
+      typeof c.haut==='number'&&c.haut>=pile&&(c.haut<=pile+24||(c.butee===true&&c.bas<=c.feuilleHaut)),
+      `haut = ${c.haut} px (attendu entre ${pile} et ${pile+24} ; sommaire ${c.barre?'affiché':'retiré'} ; butée ${c.butee} ; bas ${c.bas} ; feuille à ${c.feuilleHaut})`);
     t(`${P} · « ${k} » : le focus est DANS l'objet créé`, c.focusDedans===true);}
   {const c=r.cas.poso||{};
    t(`${P} · « poso » : la ligne est bien créée`, c.cree===true, JSON.stringify(c));
@@ -11732,6 +11746,43 @@ await sec('A615 · la pastille « n tâches » sous le titre ouvre le suivi en f
   await page.close();
 });
 
+/* LOT L4 — TROIS PROPRIÉTÉS SANS TÉMOIN JUSQU'ICI (A_L4_5, A_L4_6, A_L4_7). Mesurées, jamais comparées à un mot-clé
+   calculé : un nombre de lignes se lit à la géométrie (le haut des boutons sur celui de l'intitulé), une absence au
+   texte RENDU (`innerText` : ce qui est masqué n'y est pas). */
+await sec('A_L4 · la complication en un seul lieu ; « Suivi » sur une ligne ; la barre d’avant la session', async () => {
+  for(const W of [390,1280]){
+    const page=await br.newPage({viewport:{width:W,height:W<800?844:900},hasTouch:W<800,isMobile:W<800});
+    page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    const r=await page.evaluate(async()=>{const o={},q=s=>document.querySelector(s);
+      const f=fiches.find(x=>(x.excursions||[]).some(c=>c&&c.target&&(x.blocks||[]).some(b=>b.id===c.target)))||fiches[0];
+      openRead(f.id);await __acCalme(500);
+      // A_L4_6 : le pied « Suivi » d'un élément sans suivi = une ligne (les deux boutons sur la ligne de l'intitulé), sans phrase ni veille
+      {const s=q('#main .su-blk'),h=s&&s.querySelector('.su-h'),bt=s?[...s.querySelectorAll('[data-sunew]')]:[];
+       const hr=h&&h.getBoundingClientRect();
+       o.suiviH=s?Math.round(s.getBoundingClientRect().height):0;
+       o.uneLigne=!!h&&bt.length===2&&bt.every(b=>{const r=b.getBoundingClientRect();return r.top>=hr.top-1&&r.bottom<=hr.bottom+1;});
+       o.sansPhrase=!!s&&!s.querySelector('.hint')&&!/Notes et tâches de travail|Veille/.test(s.innerText);}
+      // A_L4_7 : avant la session, la barre ne dit ni catégorie, ni code, ni discriminant — la ligne d'identité les dit
+      {const c=catOf(f),bar=q('header.bar').innerText.replace(/\s+/g,' '),meta=(q('#main .read-meta')||{innerText:''}).innerText.replace(/\s+/g,' ');
+       o.bar=bar;o.cat=c?c.name:'';o.code=f.code||'';o.disc=f.discriminant||'';
+       o.barNue=(!o.cat||!bar.includes(o.cat))&&(!o.code||!new RegExp('(^|\\W)'+o.code+'(\\W|$)').test(bar.replace(f.title,'')))&&(!o.disc||!bar.replace(f.title,'').includes(o.disc));
+       o.metaDit=(!o.cat||meta.includes(o.cat))&&(!o.disc||meta.includes(o.disc));}
+      // A_L4_5 : dans la structure de l'éditeur, une rangée par BLOC — aucune pour la complication ; le bloc qu'elle ouvre porte l'éclair
+      openEdit(f.id);await __acCalme(600);
+      {const rows=[...document.querySelectorAll('#main .esl-row,#main .eds-row')].filter(x=>x.getClientRects().length);
+       const cx=(f.excursions||[]).filter(c=>c&&c.target),cibles=new Set(cx.map(c=>c.target));
+       o.nRows=rows.length;o.nBlocs=(f.blocks||[]).length;o.nCx=cx.length;
+       o.uneParBloc=rows.length===o.nBlocs&&rows.every(x=>!!x.dataset.edgo);
+       o.eclair=rows.filter(x=>cibles.has(x.dataset.edgo)).every(x=>!!x.querySelector('svg'))&&rows.some(x=>cibles.has(x.dataset.edgo));
+       o.cxRangees=document.querySelectorAll('#main .tmr[data-xi]').length===o.nCx;}
+      return o;});
+    t(`${W} px · A_L4_6 : le pied « Suivi » d’un élément sans suivi tient en une ligne (« Suivi · ＋ Note · ＋ Tâche »), sans phrase ni ligne de veille`,r.uneLigne&&r.sansPhrase&&r.suiviH<=90,JSON.stringify({h:r.suiviH,l:r.uneLigne,p:r.sansPhrase}));
+    t(`${W} px · A_L4_7 : avant la session, la barre ne porte que le nom de l’aide ; catégorie et discriminant sont dans la ligne d’identité`,r.barNue&&r.metaDit,JSON.stringify({bar:r.bar,cat:r.cat,code:r.code,disc:r.disc}));
+    t(`${W} px · A_L4_5 : la structure liste les blocs, une rangée chacun, jamais la complication ; le bloc qu’elle ouvre porte l’éclair ; la complication a sa rangée dans sa section`,r.nCx>0&&r.uneParBloc&&r.eclair&&r.cxRangees,JSON.stringify(r));
+    await page.close();}
+});
+
 await sec('A617 · une collection ouverte depuis l’accueil a son « ‹ Accueil » et son geste retour', async () => {
   for(const W of [390,320]){
     const page=await br.newPage({viewport:{width:W,height:844},hasTouch:true,isMobile:true});
@@ -12618,7 +12669,7 @@ await sec('A888-A889 · la cause d’un « À régler » ; la HAS et la revue de
     for(let i=0;i<100&&_vlBusy;i++)await __acCalme(100);/* la recherche d'office du démarrage (8 s) peut être en cours : `veilleRun` rendrait la main sans rien faire */await veilleRun(true);
     o.ids=veille.fx.ids.join(',');o.at=veille.fx.at>0;o.n=veilleN();o.lienNu=veilleLien('fx:has:p_3425009',veille.pub['fx:has:p_3425009']);
     // A888 : la cause, dans l'élément
-    o.cause=veilleCause(g);o.causeF=veilleCause(f);o.r=veille.ca[g.id].r;o.ligne=veilleLineHtml(g).replace(/<[^>]+>/g,'');
+    o.cause=veilleCause(g);o.causeF=veilleCause(f);o.r=veille.ca[g.id].r;o.ligne=veilleEdHtml(g).replace(/<[^>]+>/g,'');   // A_L4_6 : la ligne de veille du pied « Suivi » est partie ; c'est celle de l'Identité de l'éditeur (A881)
     veilleOpenView();await __acCalme(400);const V='#veilleView ';
     o.onglets=qa(V+'[data-vltab]').map(x=>x.textContent.trim()).join('|');
     o.lire=qa(V+'.vl-t').map(x=>x.textContent.trim()).join('|');
@@ -12642,8 +12693,8 @@ await sec('A888-A889 · la cause d’un « À régler » ; la HAS et la revue de
   t('A889 · l’onglet « Sociétés » montre TOUT ce que publient les deux sources, par source, rapproché ou non (l’élément rejoint est nommé, sinon rien) ; « Tout marquer lu » à partir de trois',
     r.onglets==='À lire · 3|Sociétés · 7|En avant|Lues|Écartées'&&r.socOn&&r.groupes.replace(/\u00a0/g,' ')==='HAS · Recommandations et guides · 5|SFMU · Annales françaises de médecine d’urgence · 2'&&r.sansEl&&r.tout,JSON.stringify(r));
   t('A890 · dans « Sociétés », ce qui rejoint un élément est en tête de sa source ; le reste est replié, avec son compte',r.devant&&r.replis==='replié Autres sujets · 4|replié Autres sujets · 1',JSON.stringify({d:r.devant,r:r.replis}));
-  t('A888 · un élément sans terme dit POURQUOI, dans l’élément : « trop peu d’articles » pour un titre inconnu de PubMed ; rien pour celui qui a son terme ; la ligne du suivi le reprend',
-    r.r==='rare'&&/trop peu d’articles/.test(r.cause)&&r.causeF===''&&/Veille : à régler — PubMed connaît trop peu d’articles/.test(r.ligne),JSON.stringify({r:r.r,cause:r.cause,ligne:r.ligne}));
+  t('A888 · un élément sans terme dit POURQUOI, dans l’élément : « trop peu d’articles » pour un titre inconnu de PubMed ; rien pour celui qui a son terme ; la ligne de veille de l’éditeur le reprend (A_L4_6)',
+    r.r==='rare'&&/trop peu d’articles/.test(r.cause)&&r.causeF===''&&/À régler : PubMed connaît trop peu d’articles/.test(r.ligne),JSON.stringify({r:r.r,cause:r.cause,ligne:r.ligne}));
   // Les gestes sur une parution hors PubMed ; la mise en page.
   const m=await page.evaluate(async()=>{const o={},q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],V='#veilleView ',f=fiches[0],g=fiches[1];
     const L=el=>{const tops=new Set(),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);for(const b of rg.getClientRects())if(b.width>1)tops.add(Math.round(b.top/4));}return tops.size;};
@@ -13240,8 +13291,8 @@ await sec('A856-A862 · les écarts avec les maquettes et la relecture : porte q
     document.querySelector('#veilleView [data-vltab="lues"]').click();await __acCalme(200);o.mois=[...document.querySelectorAll('#veilleView .su-gh')].map(x=>x.textContent).join('|');
     document.querySelector('#veilleView [data-vltab="ecart"]').click();await __acCalme(200);document.querySelector('#veilleView [data-vlre="pm:505"]').click();await __acCalme(200);
     o.remis=veilleSt('pm:505').s==='re'&&veilleItems().some(it=>it.k==='pm:505'&&veilleTab(it,'lire'));
-    // la ligne de veille d'un élément mène à SES parutions
-    veille.st['pm:501'].s='';veilleSave();o.ligne=/data-vlvoir/.test(veilleLineHtml(g));return o;});
+    // la ligne de veille d'un élément mène à SES parutions — A_L4_6 : celle de l'Identité de l'éditeur, qui a repris « n à lire »
+    veille.st['pm:501'].s='';veilleSave();o.ligne=/data-vlvoir/.test(veilleEdHtml(g));return o;});
   const mV=await mesure('#veilleView');
   t('A857 · la porte dit « n à lire, dont n recommandations » ; « Réglages » est dans la ligne d’état ; « En avant » compte ; un filtre par élément (menu réel) ne garde que ses parutions',
     /^Veille 4 à lire, dont 3 recommandations$/.test(a.porte)&&a.regl&&a.filtre==='Tous les éléments▾'&&/En avant · 1/.test(a.avant)&&a.menu&&a.filtree===2&&a.chip&&a.ligne&&net(mV),JSON.stringify({a,mV}));
@@ -14771,16 +14822,18 @@ await sec('A641 · « Voir aussi », la cible d’une complication, « Joindre u
       // le volet « Documents » de l'éditeur ne paraît que si l'aide en porte déjà un
       await IDB.putAtt({id:'att-641b',buf:by.buffer.slice(0),size:by.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});fiches[0].docs=[{id:'att-641b',name:'Propre.pdf',size:by.byteLength}];await Data.put(fiches[0]);
       openEdit(fiches[0].id);await __acCalme(500);
-      const mes=async b=>{if(!b)return null;b.scrollIntoView({block:'center'});await __acCalme(150);b.click();await __acCalme(300);
+      /* A_L4_1 : la cible d'une complication se choisit DANS la feuille de la complication (`#tmSetModal`, ouverte à sa
+         création) : cette feuille-là est le contexte du choix, pas la « fenêtre centrée » que le témoin refuse. */
+      const mes=async(b,hors)=>{if(!b)return null;b.scrollIntoView({block:'center'});await __acCalme(150);b.click();await __acCalme(300);
         const m=[...document.querySelectorAll('.popmenu')].find(x=>x.getClientRects().length&&x.querySelector('[data-pickopt]'));
-        const res={modale:!!document.querySelector('.ai-modal.on'),aucun:!m};
+        const res={modale:!!document.querySelector('.ai-modal.on'+(hors?':not('+hors+')':'')),aucun:!m};
         if(m){const br=b.getBoundingClientRect(),mr=m.getBoundingClientRect();Object.assign(res,{feuille:m.classList.contains('sheet'),filtre:!!m.querySelector('.catmenu-filter'),
           colle:Math.abs(mr.top-br.bottom-6)<=2||Math.abs(br.top-6-mr.bottom)<=2,titre:(m.querySelector('.mm-title')||{}).textContent||''});}
         if(_pickClose)_pickClose(false);await __acCalme(200);return res;};
       o.rel=await mes(document.getElementById('relAddBtn'));
       o.att=await mes(document.getElementById('attAddBtn'));
       document.getElementById('edAddOpen').click();await __acCalme(300);document.querySelector('#edAddBody [data-edadd="cx"]').click();await __acCalme(400);
-      o.cx=await mes(document.querySelector('.cx-edit-row [data-cxpicker]'));
+      o.cx=await mes(document.querySelector('#tmSetModal.on [data-tmscible]'),'#tmSetModal');
       return o;});
     const bureau=W>500;
     t(`${W} px · A641 : les trois s’ouvrent sans fenêtre centrée, avec recherche — ${bureau?'déroulant collé à son bouton':'feuille du bas'}`,
@@ -15083,7 +15136,7 @@ await sec('Éditeur · A806-A807 aides d’une ligne, détail au focus ; listes 
     const vis=e=>!!e&&e.getClientRects().length>0,q=s=>document.querySelector(s);
     const po=[...document.querySelectorAll('.list-edit')].find(x=>x.querySelector('[data-key="posology"]'));
     const li=po&&po.querySelector('.li'),l=li&&li.querySelector('input[data-key]'),nt=li&&li.querySelector('.li-note-in');
-    const ts=q('[data-tshort]'),th=ts&&ts.closest('.tme-row').nextElementSibling;let o_po=null;
+    let o_po=null;
     const o={aucunVide:!document.querySelector('.list-edit.le-vide'),schema:!!q('.flow-prev'),
       // A806 § 4 : l'intitulé d'une liste garde son aide SUR SA LIGNE quand elle y tient, et s'enroule sinon — jamais
       // en colonne d'office. Le témoin jugeait « une ligne à 390 px », vraie ici à 2 px près et fausse sur le Chromium
@@ -15095,12 +15148,26 @@ await sec('Éditeur · A806-A807 aides d’une ligne, détail au focus ; listes 
         o_po={tw:Math.round(tw),hw:Math.round(hw),W:Math.round(W),uneLigne};
         if(hw>W*0.9)return false;                                  // l'aide n'occupe jamais la ligne entière d'office
         return Math.abs(besoin-W)<2?true:uneLigne===(besoin<W);})(),   // à moins de 2 px du seuil, les deux rendus sont justes
-      sous:!!nt&&nt.getBoundingClientRect().top>=l.getBoundingClientRect().bottom-1&&nt.getBoundingClientRect().width>l.getBoundingClientRect().width*0.8,
-      tmCache:!vis(th)};
-    ts.focus();await __acCalme(150);o.tmFocus=vis(th)&&th.classList.contains('tme-more');ts.blur();o.po=o_po;
+      sous:!!nt&&nt.getBoundingClientRect().top>=l.getBoundingClientRect().bottom-1&&nt.getBoundingClientRect().width>l.getBoundingClientRect().width*0.8};
+    /* A_L4_2 RÉÉCRIT LA MOITIÉ « Nom court » DE CE TÉMOIN. Elle mesurait « l'aide du Nom court ne paraît qu'au focus » :
+       le champ était toujours là, sa phrase en plus au focus. Le champ ne paraît plus que s'il SERT (le nom ne tient
+       pas dans la capsule, ou un nom court est déjà écrit) ; A806 tient toujours — rien ne paraît AU FIL DE LA FRAPPE :
+       allonger le nom fait paraître le bouton « Nom court… » (sur la ligne de l'aperçu, hauteur fixe), et c'est le
+       geste qui ouvre le champ. */
+    {const d=state.draft;d.timers=[{id:'tm-806',label:'Cycle',type:'interval',seconds:120,autoloop:true}];renderEditor();await __acCalme(400);
+     q('.tmr[data-ti="0"] .tmr-b').click();await __acCalme(400);
+     const qq=document.getElementById('tmsQ'),h0=qq.getBoundingClientRect().height,nom=document.getElementById('tmsNom');
+     o.tmCache=!q('#tmsCourt')&&q('[data-tmscourt]').hidden;
+     nom.value='Cycle de réanimation cardio-pulmonaire';nom.dispatchEvent(new Event('input',{bubbles:true}));await __acCalme(150);
+     o.tmFrappe=!q('#tmsCourt')&&!q('[data-tmscourt]').hidden&&Math.abs(qq.getBoundingClientRect().height-h0)<1;
+     q('[data-tmscourt]').click();await __acCalme(200);
+     o.tmFocus=!!q('#tmsCourt')&&document.activeElement===q('#tmsCourt');
+     q('#tmSetModal .sst-ok').click();await __acCalme(300);}
+    o.po=o_po;
     return o;});
   t('A807 · aide remplie : aucune invitation, schéma présent, le détail d’un repère SOUS sa ligne',r.aucunVide&&r.schema&&r.sous,JSON.stringify(r));
-  t('A806 · repères : l’aide de l’intitulé sur sa ligne quand elle y tient, dessous sinon (jamais en colonne d’office) ; « Nom court » d’un minuteur : son aide au focus seulement',r.poLab&&r.tmCache&&r.tmFocus,JSON.stringify(r));
+  t('A806 · repères : l’aide de l’intitulé sur sa ligne quand elle y tient, dessous sinon (jamais en colonne d’office)',r.poLab,JSON.stringify(r));
+  t('A_L4_2 · « Nom court » d’un minuteur : absent quand le nom tient ; le nom allongé fait paraître « Nom court… » sans faire sauter l’aperçu ; le geste ouvre le champ, curseur dedans',r.tmCache&&r.tmFrappe&&r.tmFocus,JSON.stringify(r));
   await page.setViewportSize({width:340,height:844});await calme(page,400);
   const r2=await page.evaluate(()=>{const po=[...document.querySelectorAll('.list-edit')].find(x=>x.querySelector('[data-key="posology"]')),lab=po&&po.querySelector(':scope>label'),h=lab&&lab.querySelector('.hint');
     if(!h)return null;const L=lab.getBoundingClientRect(),H=h.getBoundingClientRect(),rg=document.createRange();rg.selectNodeContents(lab.firstChild);const T=rg.getBoundingClientRect();
@@ -15129,7 +15196,10 @@ await sec('Éditeur · A808 réordonner les blocs dans la structure (liste et co
       const mil=e=>{const b=e.getBoundingClientRect();return b.top+b.height/2;};
       o.axe=rows.every(r=>{const n=r.querySelector('.esl-n,.eds-n'),t=r.querySelector('.esl-tx b,.eds-t'),h=r.querySelector('.es-h');return n&&t&&h&&Math.abs(mil(n)-mil(t))<=2&&Math.abs(mil(h)-mil(t))<=2;});
       o.intitules=[...document.querySelectorAll('main fieldset.ed-card:not(.ed-entry)')].filter(vis).map(fs=>{const l=fs.querySelector(':scope>label');const k=[...fs.children].find(c=>c!==l&&vis(c));
-        return !l||!k?0:Math.round(l.getBoundingClientRect().left+parseFloat(getComputedStyle(l).paddingLeft)-k.getBoundingClientRect().left);}).every(d=>Math.abs(d)<=1);
+        /* A_L4_1 : minuteurs, compteurs et complications sont des RANGÉES d'un bord à l'autre de leur carte (A914 : la
+           teinte de survol touche les bords) ; leur contenu commence à l'icône, c'est elle que l'intitulé doit border. */
+        const c0=k&&k.matches('.tmr')?k.querySelector('.tmr-ic'):k;
+        return !l||!c0?0:Math.round(l.getBoundingClientRect().left+parseFloat(getComputedStyle(l).paddingLeft)-c0.getBoundingClientRect().left);}).every(d=>Math.abs(d)<=1);
       o.graisse=[...new Set([...document.querySelectorAll('main fieldset.ed-card:not(.ed-entry)>label')].filter(vis).map(l=>getComputedStyle(l).fontWeight))].join();
       rows[2].click();await __acCalme(400);
       o.vueEnsemble=document.body.classList.contains('ed-ov')&&V('.ed-pec .blk').length===0;

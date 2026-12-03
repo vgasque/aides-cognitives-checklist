@@ -5,7 +5,7 @@
    SURVOL, donc ni sur une capture ni à un garde-fou statique : chaque nouvelle liste groupée pouvait le rejouer.
    CE QUE CE HARNAIS FAIT : sur une liste d'écrans hors session (accueil, Bibliothèques, Sessions, la racine de Moi et
    ses pages, Veille, Apprendre, À faire, Veille et IA, Créer, Prendre en main, l'écran d'une aide et son menu ⋯,
-   l'éditeur), au pointeur fin, il survole chaque contrôle visible (deux par dessin — même balise, mêmes classes, même
+   l'éditeur et, A_L4_1, la feuille d'un minuteur, d'un compteur, d'une complication), au pointeur fin, il survole chaque contrôle visible (deux par dessin — même balise, mêmes classes, même
    parent —, pour rester court) et, si son fond CHANGE au survol, il mesure l'air entre le bord de la teinte et son
    contenu (texte par Range, icônes) : moins de 4 px d'un côté = rouge. Un texte coupé (« … ») se mesure à la boîte qui
    le coupe — sa Range court au-delà, ce n'est pas ce qu'on voit. Trois formats : bureau clair, bureau sombre, tablette ;
@@ -36,6 +36,9 @@ const ECRANS = [
   ['Apprendre', home('aides'), '[data-apdoor]'], ['Apprendre › Réviser', home('aides'), '[data-apdoor]', '[data-appick]'], ['À faire', home('aides'), '[data-sudoor]'],
   ['Veille et IA', home('me') + 'iaSetOpen();'], ['Veille et IA › Réglages détaillés', home('me') + "iaSetOpen('det');"], ['Créer', home('aides') + 'openCreateDlg();'], ['Prendre en main', home('aides') + 'openGuide();'],
   ['écran d’une aide', `openRead(${ACR});`], ['menu ⋯ d’une aide', `openRead(${ACR});`, '#hdrMore'], ['éditeur d’aide', `openEdit(${ACR});`],
+  // A_L4_1 : la feuille de réglages d'un minuteur (« Lancé par » à deux étapes), d'un compteur, d'une complication.
+  ['éditeur › un minuteur', `openEdit(${ACR});`, '.tmr[data-ti="1"] .tmr-b'], ['éditeur › un compteur', `openEdit(${ACR});`, '.tmr[data-ci="0"] .tmr-b'],
+  ['éditeur › une complication', `openEdit(${ACR});`, '.tmr[data-xi="0"] .tmr-b'],
 ];
 const FORMATS = [
   { nom: 'bureau clair', vp: { width: 1440, height: 900 } },

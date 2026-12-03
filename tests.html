@@ -4421,6 +4421,40 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('migrate : le nom court est borné à 24 caractères', f.timers[1].short.length, 24);
    eq('migrate : compteur et complication gardent leur nom court', f.counters[0].short+'|'+f.excursions[0].short, 'Adré|Laryngo');}
 
+  /* A_L4_1 / A_L4_2 / A_L4_3 — la RANGÉE RÉSUMÉE d'un minuteur, d'un compteur, d'une complication, et le nom court
+     demandé seulement quand le nom ne tient pas. Fonctions PURES ; la mesure d'un compteur est passée en argument. */
+  group('A_L4 — rangée résumée, « Lancé par », nom court au besoin');
+  const sp=x=>String(x).replace(/[\u00a0\u202f]/g,' ');   // les guillemets français portent une espace insécable
+  {const f=A.migrate({id:'l4',title:'T',start:'b1',blocks:[
+      {id:'b1',kind:'do',title:'Gestes',items:[{do:'RCP immédiate',starts:'t1'},{do:'Choc',counts:'c1'},'Rien'],next:'b2'},
+      {id:'b2',kind:'do',title:'Suite',items:['Adrénaline'],timer:'t2'},
+      {id:'b3',kind:'do',title:'FV réfractaire',items:['Choc double']}],
+     timers:[{id:'t1',label:'Cycle RCP (2 min)',type:'interval',seconds:120,autoloop:true},
+       {id:'t2',label:'Adrénaline — prochaine dose',type:'interval',seconds:240},
+       {id:'t3',label:'Temps écoulé',type:'stopwatch'},{id:'t4',label:'Sans durée',type:'interval',seconds:0}],
+     counters:[{id:'c1',label:'Chocs délivrés',timerId:'t1'},{id:'c2',label:'Adrénaline (mg)',step:1,start:0}],
+     excursions:[{label:'FV réfractaire (CEE inefficaces)',target:'b3'},{label:'Laryngospasme',target:'zz-absent'}]});
+   eq('minuteur : durée, « se relance », et ce qui le lance — l’étape d’abord, le compteur compté', sp(A.tmResume(f,f.timers[0])), '2 min · se relance · lancé par « RCP immédiate » +1');
+   eq('minuteur sans relance, lancé par un bloc', sp(A.tmResume(f,f.timers[1])), '4 min · une fois · lancé par « Suite »');
+   eq('chronomètre : le mot, sans durée ni relance', sp(A.tmResume(f,f.timers[2])), 'chronomètre');
+   eq('minuteur sans durée : le défaut se dit (△)', sp(A.tmResume(f,f.timers[3])), '△ sans durée · une fois');
+   eq('« Lancé par » : étape, compteur — et jamais deux fois la même source', A.tmLanceurs(f,'t1').map(x=>x.k+':'+x.nom), ['s:RCP immédiate','n:Chocs délivrés']);
+   eq('« Lancé par » : un bloc qui le minute à chaque entrée', A.tmLanceurs(f,'t2').map(x=>x.k+':'+x.nom), ['b:Suite']);
+   eq('compteur : compté par une étape, et ce que son ＋ relance', sp(A.cnResume(f,f.counters[0])), 'compteur · compté par « Choc » · relance « Cycle RCP »');
+   eq('compteur nu', sp(A.cnResume(f,f.counters[1])), 'compteur');
+   eq('« Compté par » : les étapes qui comptent sur le compteur, avec leur bloc', A.cnComptes(f,'c1').map(x=>x.nom+' · '+x.ou), ['Choc · Bloc 1 · Gestes']);
+   eq('complication : le bloc qu’elle ouvre', sp(A.cxResumeTxt(f,f.excursions[0])), 'ouvre le bloc « FV réfractaire »');
+   eq('complication sans cible lisible : le dire', sp(A.cxResumeTxt(f,f.excursions[1])), '△ cible à choisir');
+   ok('les blocs qu’ouvre une complication (la structure les marque, A_L4_5)', A.edCxCibles(f).has('b3')&&!A.edCxCibles(f).has('b1'));}
+  ok('nom court : un nom de minuteur qui tient (parenthèse retirée) n’en demande pas', A.tmTient({label:'Cycle RCP (2 min)'}));
+  ok('… un nom trop long, si', !A.tmTient({label:'Adrénaline — prochaine dose'}));
+  eq('nomBase : la précision finale entre parenthèses tombe', A.nomBase('  Cycle RCP   (2 min) '), 'Cycle RCP');
+  ok('complication : la touche du quai, sans la parenthèse', A.cxTient({label:'FV réfractaire (CEE inefficaces)'})&&!A.cxTient({label:'Bronchospasme sévère réfractaire'}));
+  {const w=s=>s.length*6;   // une mesure factice : 6 px par caractère, une ligne de 63 px = 10 caractères
+   ok('compteur : deux lignes de tuile suffisent', A.cnTient('Chocs délivrés',w));
+   ok('… trois lignes, non', !A.cnTient('Amiodarone cumulée totale',w));
+   ok('… un mot plus large qu’une ligne, non', !A.cnTient('Défibrillations',w));}
+
   group('N2 — un rappel du chapeau sur une ligne (forgetItemHtml)');
   {const h=A.forgetItemHtml('⚠ RCP immédiate :: 30:2 — sans délai');
    ok('la syntaxe de saisie ne s’affiche plus (ni « :: » ni « ⚠ »)', !/::|⚠/.test(h), h);
