@@ -17240,6 +17240,7 @@ await sec('A985-A987 · quatre lieux au téléphone et au bureau ; « Suivi » �
     await page.close();}
 });
 
+const bilanSec=sec.bilan();
 await br.close();srv.close();
 
 
