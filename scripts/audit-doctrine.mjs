@@ -961,10 +961,20 @@ for (const w of [320, 360, 390, 430]) {
     const lis=()=>({txt:(e.innerText||'').replace(/\s+/g,' ').trim(),
                     deb:e.scrollWidth-e.clientWidth,h:Math.round(e.getBoundingClientRect().height)});
     const repos=lis();
+    const rd=e.querySelector('[data-segrdy]');
+    repos.rdy=rd?(rd.textContent||'').replace(/\s+/g,' ').trim():'';
+    repos.noms=Object.values(Runtime.timers).filter(x=>x&&!x.adhoc).map(x=>String(tmShort(x)||x.label||''));
     const t=Object.values(Runtime.timers)[0]; if(t){toggleTimer(t);updateRtStrip();} await __acCalme(400);
     const arme=lis();
     return {repos,arme,declare:Object.keys(Runtime.timers).length};});
-  t(`${w} · au repos, le quai NOMME les minuteurs déclarés`, /minuteur/.test(r.repos.txt), r.repos.txt);
+  /* A_L1_2 (témoin réécrit, lot v6.4 L1) : depuis la tuile PRÊTE, un minuteur déclaré peut être
+     nommé PAR LUI-MÊME (« ▸ Rééval. adrén. — prêt ») au lieu du rappel « n minuteurs » du
+     chevron. La propriété ne change pas — au repos, le quai nomme ce qu'il cache — mais elle a
+     désormais deux formes : le rappel au chevron, OU la tuile prête qui porte le nom d'un
+     minuteur déclaré. Exiger le seul mot « minuteur » aurait fait de la forme nouvelle un rouge. */
+  const nommeParTuile = !!r.repos.rdy && r.repos.noms.some(n=>n && r.repos.rdy.toLowerCase().includes(n.toLowerCase()));
+  t(`${w} · au repos, le quai NOMME les minuteurs déclarés (rappel au chevron, ou tuile prête à son nom)`,
+    /minuteur/.test(r.repos.txt) || nommeParTuile, r.repos.txt+' | tuile : '+r.repos.rdy);
   t(`${w} · … sans déborder d'un pixel`, r.repos.deb<=1, `${r.repos.deb} px`);
   /* v5.6 (A9) : la capsule a un gabarit CONSTANT de 50 px, quel que soit son état — le rappel
      « n minuteurs · n compteurs » habille un chevron qui existe déjà, il ne coûte rien. Le
@@ -2167,6 +2177,8 @@ for (const W of [320, 390]) {
       const c=getComputedStyle(e);
       return {fs:c.fontSize,pad:c.padding,h:Math.round(e.getBoundingClientRect().height),col:c.color};});
     window.scrollTo(0,700);await __acCalme(200);
+    const quai=()=>[...document.querySelectorAll('#sessionDock .sd-key')].filter(k=>!k.hidden).map(k=>k.id+'@'+Math.round(k.getBoundingClientRect().left)).join(' ');
+    const quaiAvant=quai();
     if(un){un.click();}await wt(900);
     /* L'index ne doit pas s'être ouvert : on est entré directement. */
     const indexAUn=!document.getElementById('dockSheet').hidden;
@@ -2191,6 +2203,14 @@ for (const W of [320, 390]) {
     const corps=carte?carte.querySelector('.ov-body'):null;
     /* Le retour ouvre le CORPS de la carte : il est le premier enfant, donc au-dessus des étapes. */
     const premier=corps?(corps.firstElementChild&&corps.firstElementChild.className||''):'';
+    /* A_L1_4 (B′) : la touche reste, à sa place ; la presser ouvre la feuille « ICI » + « Reprendre · bloc n, … ». */
+    const quaiDedans=quai();
+    if(_k&&!_k.hidden){_k.click();}await __acCalme(400);
+    const _sh=document.getElementById('dockSheet');
+    const feuilleUn={ouverte:!_sh.hidden,ici:!!_sh.querySelector('.ds-row.ici[disabled] .ds-ici'),
+      retour:((_sh.querySelector('.ds-row[data-cxback]')||{}).textContent||'').replace(/\s+/g,' ').trim(),
+      modale:[...document.querySelectorAll('.ai-modal.on')].length};
+    {const x=_sh.querySelector('[data-dsx]');if(x)x.click();}await __acCalme(300);
     /* DEUX ÉVÉNEMENTS : l'index reparaît, en dépliant — et la porte EXTERNE le dit par « ↗ ». */
     f.excursions.push({label:'Arrêt cardiaque',target:fiches.find(x=>x.id!==f.id).id});
     openRead(f.id);await __acCalme(400);
@@ -2215,7 +2235,7 @@ for (const W of [320, 390]) {
     const iciTxt=iciEl?iciEl.textContent.replace(/\s+/g,' ').trim():null;
     const iciDis=ap.filter(e=>e.disabled).length,autreTapable=ap.filter(e=>!e.disabled).length;
     return {unLbl,indexAUn,modale,items:items.length,tgLbl,modale2,cible,ext,referme,
-      btnApres,entreeY,verPied,verTete,verCible,actes,iciTxt,iciDis,autreTapable,
+      quaiAvant,quaiDedans,feuilleUn,btnApres,entreeY,verPied,verTete,verCible,actes,iciTxt,iciDis,autreTapable,
       retourY:rr?Math.round(rr.top):null,
       retourVisible:!!(rr&&rr.top>=0&&rr.bottom<=innerHeight),
       contDernier:(()=>{const cc=document.querySelector('.ov-block.cur .ov-body');if(!cc)return null;
@@ -2265,8 +2285,13 @@ for (const W of [320, 390]) {
   t(`${W} · … et « Continuer » reste le dernier élément`, r.contDernier===true, String(r.contDernier));
   t(`${W} · entrer amène EN HAUT du bloc d'excursion`,
     r.entreeY!==null&&Math.abs(r.entreeY-8)<=4, `${r.entreeY} px sous le chrome collant`);
-  t(`${W} · à UN événement, le bouton disparaît quand on y est`,
-    r.btnApres===false, `présent=${r.btnApres}`);
+  /* A_L1_4 (témoin réécrit — planche 3, variante B′, amende la règle v5.0.0 « le bouton disparaît quand on y est ») :
+     retirée, la touche faisait glisser « Horodater » sous le pouce au moment précis où l'on entre dans l'urgence
+     (R17). Elle RESTE, à sa place, et dit « vous y êtes » par la feuille qu'elle ouvre — jamais en proposant d'entrer. */
+  t(`${W} · A_L1_4 — à UN événement, la touche reste quand on y est, et le quai ne bouge pas`,
+    r.btnApres===true&&r.quaiAvant===r.quaiDedans, `présent=${r.btnApres} · ${r.quaiAvant} → ${r.quaiDedans}`);
+  t(`${W} · A_L1_4 — … elle ouvre la feuille : « ICI » (inerte) puis « Reprendre · bloc n, … », sans fenêtre`,
+    r.feuilleUn.ouverte&&r.feuilleUn.ici&&/^Reprendre · bloc \d+, \S/.test(r.feuilleUn.retour)&&r.feuilleUn.modale===0, JSON.stringify(r.feuilleUn));
   t(`${W} · à DEUX, la rangée où l'on est se dit et n'est plus tapable`,
     r.iciTxt&&/vous y êtes/.test(r.iciTxt)&&r.iciDis===1&&r.autreTapable===1,
     `« ${r.iciTxt} » · ${r.iciDis} désactivée, ${r.autreTapable} tapable`);
@@ -2341,8 +2366,10 @@ await sec('BANDEAU · il ne porte plus que l’exception', async () => {
       &&bt.scrollWidth<=bt.clientWidth+1&&bt.scrollHeight<=bt.clientHeight+1;
     const crise=Object.assign(lire(),{titreBarre:bt.textContent.trim(),
       disc:enLigne||(discVu&&!bt.contains(bd)&&bt.scrollWidth>bt.clientWidth),
-      /* v5.6 (A14) : la pilule de mode a cédé la place au SUR-TITRE, dans la zone d'identité. */
-      pilule:!document.getElementById('brandSur').hidden});
+      /* v5.6 (A14) : la pilule de mode a cédé la place au SUR-TITRE, dans la zone d'identité. A_L1_6 (témoin réécrit) :
+         le sur-titre ne dit plus « Session » (il pouvait rester masqué sur une aide sans catégorie) — le témoin de crise
+         lit donc l'énoncé du mode là où il vit désormais, la capsule (« ● Session »). */
+      pilule:!!Runtime.started&&/● Session/.test((document.getElementById('cbTimers')||{}).textContent||'')});
     state.previewFrom='edit';render();await __acCalme(400);
     const ess=Object.assign(lire(),{hach:getComputedStyle(document.querySelector('header.bar'),'::before').opacity,
       cls:document.querySelector('header.bar').classList.contains('ess')});
@@ -2350,7 +2377,7 @@ await sec('BANDEAU · il ne porte plus que l’exception', async () => {
     const exo=lire();
     Runtime.exercise=false;render();await __acCalme(300);
     return {crise,ess,exo};});
-  t('témoin : la crise est bien à l’écran (pilule de mode posée)', R.crise.pilule===true, String(R.crise.pilule));
+  t('témoin : la crise est bien à l’écran (« ● Session » à la capsule)', R.crise.pilule===true, String(R.crise.pilule));
   t('crise ordinaire : aucun bandeau, le titre est dans la barre',
     R.crise.vu===false&&R.crise.titreBarre.length>0, JSON.stringify(R.crise));
   t('… et le discriminant reste LISIBLE (K6) : titre entier à la ligne (A571), ou hors de la chaîne ellipsée',
@@ -6789,8 +6816,10 @@ await sec('A130 · doublons annoncés, catégories filtrées', async () => {
   if(!vu.on||vu.rows.length!==2){await page.close();return;}
   t('« déjà présent » sur la rangée qui entre en collision, et sur elle SEULE',
     vu.rows[0].dup===true&&vu.rows[1].dup===false,JSON.stringify(vu.rows.map(r=>r.dup)));
+  /* A_L1_8 (témoin réécrit) : l'aide se compte en ÉTAPES partout — l'atelier compris (« 3 étapes », deux blocs de 2 et 1
+     étape) ; ce qui distingue un algorithme d'une ébauche reste dit, dans l'unité de la session. */
   t('la rangée dit ce que l\'entité EMBARQUE, dans les mots de l\'écran d\'entrée',
-    /2 blocs · 1 minuteur/.test(vu.rows[0].sub),vu.rows[0].sub);
+    /3 étapes · 1 minuteur/.test(vu.rows[0].sub),vu.rows[0].sub);
   /* A131 — la rangée dit LEQUEL des deux est le plus récent, c'est-à-dire ce que la question
      suivante demande de trancher. Ici le fichier est le plus ANCIEN : « remplacer » perdrait une
      révision locale, donc registre ATTENTION — le glyphe ET le mot, jamais la couleur seule. */
@@ -10253,7 +10282,8 @@ await sec('Accueil · A591 carte « Session terminée » et survol de la bande',
       return {carte:true,lisere:parseFloat(getComputedStyle(c).borderLeftWidth),apresTitre,avantEnCours,tx};});
     t(`${W} px : A591 — la carte-bilan n'a plus de liseré (bord gauche ≤ 1 px)`,r.carte&&r.lisere<=1,JSON.stringify(r));
     t(`${W} px : A591 — elle se pose sous le titre, juste avant « En cours »`,r.carte&&r.apresTitre&&r.avantEnCours,JSON.stringify(r));
-    t(`${W} px : A591 — le compte se dit en mots, sans coche (« n bloc(s) terminé(s) sur p »)`,r.carte&&/\d+ blocs? terminés? sur \d+$/.test(r.tx)&&!/✓/.test(r.tx),JSON.stringify(r));
+    /* A_L1_8 (témoin réécrit) : l'unité est l'ÉTAPE (« n étape(s) cochée(s) sur p »), celle de la session — plus le bloc. */
+    t(`${W} px : A591 — le compte se dit en mots, sans coche (« n étape(s) cochée(s) sur p »)`,r.carte&&/\d+ étapes? cochées? sur \d+$/.test(r.tx)&&!/✓/.test(r.tx),JSON.stringify(r));
     if(W>=780){
       await page.evaluate(async()=>{applyTheme('dark');await __acCalme(300);});
       const b=await page.$('.live-grp [data-liveend]');await b.hover();await calme(page,300);
@@ -16407,6 +16437,161 @@ await sec('Accueil · lot v6.4 L3 recherche en contexte, une bibliothèque, réc
     t(`${W} px · A_L3_1 : « Relecture · 12 » sans △ ; le nom accessible commence par le texte vu`,!r.glyphe&&r.nom==='Relecture · 12 remarques',JSON.stringify(r));
     t(`${W} px · A_L3_1 : la rangée de l'éditeur tient — ${W<390?'le mot cède à l’icône':'le mot reste'}`,!r.deborde.length&&r.court===(W<390),JSON.stringify(r));
     await ctx.close();}
+});
+
+/* ══ LOT L1 (v6.4) — PLANCHES 1, 3 ET 15 RÉVISÉES ═════════════════════════════════════════════════════════════════
+   A_L1_1 : dans l'ACR d'exemple, cocher « RCP immédiate » lance « Cycle RCP » (A377) — rien ne part sans geste (A330).
+   A_L1_2 : la capsule propose un minuteur PRÊT (« ▸ Cycle 02:00 ») quand la place le permet ; le toucher le lance,
+   et ne fait que cela (le reste de la capsule ouvre toujours le volet). Elle ne déborde jamais, à 320/390/430 px et
+   aux trois tailles de texte ; sans la place (320 px, ou 390 px à 130 %), la tuile se tait : le premier compteur
+   passe devant (A473). */
+await sec('Session · A_L1_1-A_L1_2 « RCP immédiate » lance le cycle ; la capsule propose le minuteur prêt', async () => {
+  for(const W of [320,390,430])for(const Z of [100,115,130]){
+    const page=await br.newPage({viewport:{width:W,height:844},hasTouch:true,isMobile:true});
+    page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    if(Z!==100)await page.evaluate(async z=>{applyZoom(z);await __acCalme(300);},Z);
+    await ouvrirFiche(page,/Arrêt cardiaque/);await demarrerSession(page);await calme(page,400);
+    const r=await page.evaluate(()=>{const c=document.getElementById('cbTimers'),rd=c.querySelector('[data-segrdy]');
+      return {deborde:c.scrollWidth>c.clientWidth+1,rd:rd?rd.textContent.replace(/\s+/g,' ').trim():null,
+        compteur:!!c.querySelector('.seg.cnt'),enMarche:Object.values(Runtime.timers).filter(t=>t.running).length};});
+    t(`${W} px · ${Z} % : la capsule ne déborde pas`,!r.deborde,JSON.stringify(r));
+    if(W===320||(Z===130&&W<430)){
+      t(`${W} px · ${Z} % : sans la place, pas de tuile prête — le premier compteur garde la sienne (A473)`,r.rd===null&&r.compteur,JSON.stringify(r));
+      await page.close();continue;}
+    t(`${W} px · ${Z} % : la capsule propose « Cycle RCP » prêt, à 02:00, sans l'avoir lancé (A330)`,
+      !!r.rd&&/Cycle/i.test(r.rd)&&/02:00/.test(r.rd)&&/prêt/.test(r.rd)&&r.enMarche===0,JSON.stringify(r));
+    if(W===390&&Z===100){
+      await page.waitForTimeout(1200);   // horloge : rien ne part seul — une seconde passe, le minuteur reste à l'arrêt
+      const seul=await page.evaluate(()=>Object.values(Runtime.timers).filter(t=>t.running).length);
+      t('… une seconde passe : rien ne s’est lancé seul',seul===0,String(seul));
+      const tap=await page.evaluate(async()=>{const rd=document.querySelector('#cbTimers [data-segrdy]'),id=rd.dataset.segrdy;
+        rd.click();await __acCalme(300);const tm=Runtime.timers[id];
+        return {enMarche:!!(tm&&tm.running),volet:!!state.rtOpen,modale:document.querySelectorAll('.ai-modal.on').length,
+          tuile:!!document.querySelector('#cbTimers [data-segrdy]')};});
+      t('A_L1_2 · toucher la tuile lance le minuteur, n’ouvre ni le volet ni aucune fenêtre ; la tuile s’efface sans proposer le minuteur suivant (A379)',
+        tap.enMarche&&!tap.volet&&tap.modale===0&&!tap.tuile,JSON.stringify(tap));
+      const ailleurs=await page.evaluate(async()=>{const c=document.getElementById('cbTimers');
+        const g=c.querySelector('.seg:not([data-segrdy])')||c;g.click();await __acCalme(300);const o=!!state.rtOpen;
+        if(o){c.click();await __acCalme(300);}return o;});
+      t('… le reste de la capsule ouvre toujours le volet',ailleurs,String(ailleurs));
+      /* A_L1_1 : une session neuve — la coche de « RCP immédiate » lance le cycle. */
+      const rcp=await page.evaluate(async()=>{const fid=fiches.find(x=>/Arrêt cardiaque/.test(x.title)).id;
+        endSession(Runtime);resetRuntime();openRead(fid);
+        await __acCalme(400);document.getElementById('sessStart').click();await __acCalme(500);
+        const f=state.fiche,cyc=(f.timers||[]).find(x=>/Cycle RCP/.test(x.label||''));
+        const li=[...document.querySelectorAll('.ov-block.cur ol.steps>li[data-ck]')].find(x=>/RCP imm/.test(x.textContent));
+        const avant=!!(cyc&&Runtime.timers[cyc.id]&&Runtime.timers[cyc.id].running);
+        if(li)li.click();await __acCalme(400);
+        return {li:!!li,cyc:!!cyc,avant,apres:!!(cyc&&Runtime.timers[cyc.id]&&Runtime.timers[cyc.id].running),
+          lie:!!(cyc&&f.blocks.some(b=>bItems(b).some(x=>x.starts===cyc.id&&/RCP imm/.test(x.do))))};});
+      t('A_L1_1 · dans l’ACR d’exemple, « RCP immédiate » porte « lance Cycle RCP » (item.starts, A377)',rcp.cyc&&rcp.lie,JSON.stringify(rcp));
+      t('A_L1_1 · … et sa coche lance le cycle, qui ne tournait pas avant',rcp.li&&!rcp.avant&&rcp.apres,JSON.stringify(rcp));}
+    if(W===430&&Z===100){
+      /* À 430 px il reste de la place après le lancement : c'est là que « le minuteur suivant n'est jamais proposé »
+         se mesure vraiment (l'ACR en a un second, « prochaine dose »). */
+      const r2=await page.evaluate(async()=>{const rd=document.querySelector('#cbTimers [data-segrdy]');rd.click();await __acCalme(300);
+        const c=document.getElementById('cbTimers');
+        return {lances:Object.values(Runtime.timers).filter(t=>t.running).length,autres:Object.values(Runtime.timers).filter(t=>!t.adhoc&&!t.running).length,
+          tuile:!!c.querySelector('[data-segrdy]'),deborde:c.scrollWidth>c.clientWidth+1};});
+      t('430 px : un minuteur lancé, le suivant (« prochaine dose ») n’est pas proposé d’un toucher (A379)',
+        r2.lances===1&&r2.autres>=1&&!r2.tuile&&!r2.deborde,JSON.stringify(r2));}
+    await page.close();}
+});
+
+/* A_L1_4 (B′) et A_L1_5 : la touche ⚡ reste vive dans sa complication et ouvre « ICI » + « Reprendre · bloc n, … »
+   (les quatre touches ne bougent pas) ; « Reprendre » de la feuille est le retour de la carte (A333). Dans « Tout
+   voir », la barre flottante se tait tant que la touche dit « Un bloc » ; en « Un bloc », elle dit « Revenir au bloc n ». */
+await sec('Session · A_L1_4-A_L1_5 ⚡ reste vive dans sa complication ; la barre de retour se tait en « Tout voir »', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await ouvrirFiche(page,/Arrêt cardiaque/);await demarrerSession(page);await calme(page,300);
+  const r=await page.evaluate(async()=>{
+    const quai=()=>[...document.querySelectorAll('#sessionDock .sd-key')].filter(k=>!k.hidden).map(k=>k.id+'@'+Math.round(k.getBoundingClientRect().left)).join(' ');
+    const o={avant:quai(),depart:state.nav[state.navPos]};
+    document.getElementById('cxKey').click();await __acCalme(500);
+    o.dedans=quai();o.cible=state.nav[state.navPos];
+    document.getElementById('cxKey').click();await __acCalme(300);
+    const sh=document.getElementById('dockSheet');
+    o.feuille=!sh.hidden;o.ici=!!sh.querySelector('.ds-row.ici[disabled] .ds-ici');
+    const b=sh.querySelector('.ds-row[data-cxback]');o.retour=b?b.textContent.replace(/\s+/g,' ').trim():'';
+    o.cible44=b?Math.round(b.getBoundingClientRect().height):0;
+    if(b)b.click();await __acCalme(500);
+    o.revenu=state.nav[state.navPos];o.ferme=sh.hidden;o.apres=quai();
+    return o;});
+  t('A_L1_4 · entrer dans l’unique complication ne fait bouger AUCUNE des quatre touches',r.avant===r.dedans&&r.dedans.split(' ').length===4,`${r.avant} → ${r.dedans}`);
+  t('A_L1_4 · … la touche ouvre la feuille : « ICI » inerte, puis « Reprendre · bloc n, titre » (≥ 44 px)',
+    r.feuille&&r.ici&&/^Reprendre · bloc \d+, \S/.test(r.retour)&&r.cible44>=44,JSON.stringify(r));
+  t('A_L1_4 · … « Reprendre » ramène au bloc quitté et referme la feuille ; le quai n’a toujours pas bougé',
+    r.revenu===r.depart&&r.revenu!==r.cible&&r.ferme&&r.apres===r.avant,JSON.stringify(r));
+  /* A_L1_5 — on déplie les cartes repliées pour que le bloc courant puisse sortir de la zone utile (cf. section P1). */
+  const vu=()=>page.evaluate(()=>{const b=document.getElementById('blkReturn');const k=b&&b.querySelector('.bkr');
+    return {vue:!!k&&!b.hidden,txt:k?k.textContent.replace(/\s+/g,' ').trim():'',touche:(document.getElementById('allBtn')||{}).textContent||'',y:window.scrollY};});
+  await page.evaluate(()=>document.querySelectorAll('.fold-card.closed [data-sessfold]').forEach(b=>b.click()));await calme(page,300);
+  await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await calme(page,600);
+  const unBloc=await vu();
+  t('A_L1_5 · en « Un bloc », défilé loin : la barre paraît et dit « Revenir au bloc n »',
+    unBloc.vue&&/^Revenir au bloc \d+/.test(unBloc.txt)&&/Tout voir/.test(unBloc.touche),JSON.stringify(unBloc));
+  await page.evaluate(async()=>{window.scrollTo(0,0);await __acCalme(200);document.getElementById('allBtn').click();await __acCalme(500);});
+  await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await calme(page,600);
+  const tout=await vu();
+  t('A_L1_5 · témoin : en « Tout voir », la page a défilé et la touche dit « Un bloc »',/Un bloc/.test(tout.touche)&&tout.y>100,JSON.stringify(tout));
+  t('A_L1_5 · … et la barre se TAIT : la touche du quai est déjà le retour',!tout.vue,JSON.stringify(tout));
+  await page.close();
+});
+
+/* A_L1_6 (planche 15) : sur une aide SANS catégorie, le sur-titre passe de « Avant la session » au silence au premier
+   geste (« Session » ne se redit plus là) — l'étape touchée ne bouge pas d'un pixel (invariant ECAM v4.4.0, en-tête à
+   hauteur fixe avec ou sans sur-titre). A_L1_7 : la feuille « Horodater » ne répète pas l'alarme rouge et ses chips
+   disent l'étape entière, sans déborder. A_L1_8 : une seule unité, l'étape — entrée, session, Page et carte de fin. */
+await sec('Session · A_L1_6-A_L1_8 sur-titre sans « Session », Horodater sans alarme, une seule unité', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(()=>{const f=fiches.find(x=>/Arrêt cardiaque/.test(x.title));f.category='';f.discriminant='';f.code='';});
+  await ouvrirFiche(page,/Arrêt cardiaque/);await calme(page,300);
+  const entree=await page.evaluate(()=>((document.querySelector('[data-prefold="flow"] .conf-sub')||{}).textContent||''));
+  /* Le premier geste est « Confirmé — démarrer » (A330 : avant la session, aucune case) : on mesure l'en-tête et le
+     titre de part et d'autre — le sur-titre qui se tait ne doit rien déplacer. */
+  const geste=await page.evaluate(async()=>{const sur=()=>{const b=document.getElementById('brandSur');return b.hidden?'':b.textContent.trim();};
+    const geo=()=>{const h=document.querySelector('header.bar'),bt=document.getElementById('brandTitle');
+      return {h:Math.round(h.getBoundingClientRect().height),t:Math.round(bt.getBoundingClientRect().top)};};
+    const s0=sur(),g0=geo();const b=document.getElementById('sessStart');if(!b)return {li:false};
+    b.click();await __acCalme(600);window.scrollTo(0,0);await __acCalme(200);
+    const g1=geo(),s1=sur();
+    /* Même session, sur-titre rendu présent (un code) : le titre doit être à la même place qu'en son absence. */
+    state.fiche.code='TÉM';render();await __acCalme(300);window.scrollTo(0,0);await __acCalme(200);const g2=geo(),s2=sur();
+    state.fiche.code='';render();await __acCalme(300);
+    return {li:true,s0,s1,s2,started:!!Runtime.started,g0,g1,g2,dh:g1.h-g0.h,dt:g2.t-g1.t,dh2:g2.h-g1.h};});
+  t('A_L1_6 · témoin : avant le premier geste le sur-titre dit « Avant la session », après il se tait',
+    geste.li&&/Avant la session/.test(geste.s0)&&geste.started&&!/Session/i.test(geste.s1),JSON.stringify(geste));
+  t('A_L1_6 · … et l’en-tête ne change pas de hauteur ; avec ou sans sur-titre, le titre reste à sa place (ECAM)',
+    !geste.s1&&!!geste.s2&&geste.dh===0&&geste.dh2===0&&geste.dt===0,JSON.stringify(geste));
+  const tk=await page.evaluate(async()=>{document.getElementById('tkKey').click();await __acCalme(400);
+    const sh=document.getElementById('dockSheet'),ch=[...sh.querySelectorAll('.ds-chip')];
+    const o={ouverte:!sh.hidden,alarme:/étapes? critiques? en attente/i.test(sh.textContent)||!!sh.querySelector('.ds-warn'),
+      chips:ch.map(c=>c.textContent.replace(/\s+/g,' ').trim()),
+      coupe:ch.filter(c=>c.scrollWidth>c.clientWidth+1||c.getBoundingClientRect().right>sh.getBoundingClientRect().right+1).length,
+      h:ch.length?Math.min(...ch.map(c=>c.getBoundingClientRect().height)):0};
+    {const x=sh.querySelector('[data-dsx]');if(x)x.click();}await __acCalme(200);return o;});
+  t('A_L1_7 · Horodater : pas de rappel rouge « n étapes critiques en attente »',tk.ouverte&&!tk.alarme,JSON.stringify(tk));
+  t('A_L1_7 · … ses chips disent l’étape ENTIÈRE (« Vérifier conscience et respiration »), sans déborder, ≥ 44 px',
+    tk.chips.some(x=>/^Vérifier conscience et respiration$/.test(x))&&tk.coupe===0&&tk.h>=44,JSON.stringify(tk));
+  const u=await page.evaluate(async()=>{const o={};
+    o.session=(document.querySelector('.ovp-n')||{}).textContent||'';
+    document.getElementById('allBtn').click();await __acCalme(500);
+    {const pg=document.querySelector('[data-alltab="page"]');if(pg)pg.click();}await __acCalme(400);
+    o.page=(document.querySelector('.sv-cnt')||{}).textContent||'';
+    document.getElementById('allBtn').click();await __acCalme(300);
+    endSession(Runtime);resetRuntime();state.fiche=null;state.view='library';render();await __acCalme(500);
+    o.fin=((document.querySelector('.last-sess .lsr-tx')||{}).textContent||'').replace(/\s+/g,' ').trim();
+    return o;});
+  const nE=(entree.match(/(\d+) étapes?/)||[])[1],nS=(u.session.match(/\/(\d+) étapes/)||[])[1],
+    nP=(u.page.match(/^(\d+) étapes?/)||[])[1],nF=(u.fin.match(/sur (\d+)$/)||[])[1];
+  t('A_L1_8 · l’entrée, la session, la Page et la carte de fin comptent en ÉTAPES, et le même total',
+    !!nE&&nE===nS&&nS===nP&&nP===nF&&!/\bblocs?\b/.test(entree+u.session+u.page+u.fin),JSON.stringify({entree,...u}));
+  await page.close();
 });
 
 const bilanSec=sec.bilan();

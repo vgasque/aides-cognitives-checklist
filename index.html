@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-VfvbZhgV1cQpz3LpAkXOjHgX46T2Scu0H4w1RKFS9Wg='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-vFOhC4NHeP98gSO8LOEE5S9gm7+xlgb4zzF6r8GdbQU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -1843,11 +1843,19 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ds-sub{font-size:11px;font-weight:600;color:var(--sys-ink-2)}
   .ds-dest{flex:none;font-size:11px;font-weight:700;color:var(--sys-ink-2);white-space:nowrap}
   @media (max-width:429.98px){.ds-row{flex-wrap:wrap}.ds-dest{width:100%;text-align:left}}
+  /* A_L1_4 (B′) : « ICI » marque la rangée où l'on est (mot et pastille en contour : un repère, pas une alerte) ;
+     « Reprendre » porte l'icône du retour et un chevron qui ne passe jamais à la ligne. */
+  .ds-ici{flex:none;font-size:11px;font-weight:800;letter-spacing:.07em;line-height:1;padding:4px 8px;border:1px solid var(--sys-line);border-radius:999px;color:var(--sys-ink)}
+  .ds-back .ds-rt b{display:inline-flex;align-items:center;gap:6px}
+  .ds-back .ds-rt b svg{flex:none}
+  .ds-go{flex:none;display:inline-flex;color:var(--sys-ink-2)}
   .ds-body{padding:2px 16px 12px}
   .ds-in{width:100%;box-sizing:border-box;min-height:48px;background:var(--sys-2);border:1px solid var(--sys-line);border-radius:var(--r-2);padding:0 14px;color:var(--sys-ink);font-family:inherit;font-size:15px;font-weight:600}
   .ds-in:focus-visible{outline:2px solid var(--sys-ink);outline-offset:-3px}
   .ds-chips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
   .ds-chip{min-height:44px;padding:0 14px;background:none;border:1px solid var(--sys-line);border-radius:999px;color:var(--sys-ink);font-family:inherit;font-weight:700;font-size:12px;cursor:pointer}
+  /* A_L1_7 : une étape entière peut passer à la ligne — la chip garde ses 44 px, s'arrondit moins et ne déborde jamais. */
+  #dockSheet .ds-chip{max-width:100%;text-align:left;line-height:1.25;padding-block:6px;white-space:normal;overflow-wrap:anywhere;border-radius:var(--r-3)}
   /* Une chip de COMPTEUR ne fait pas que nommer : elle compte. Elle dit donc où elle mène AVANT
      le tap (« 2 → 3 », en chasse fixe comme toutes les valeurs), et se distingue par la matière
      système en creux — jamais par une couleur de registre : incrémenter n'est ni une alerte ni
@@ -2130,6 +2138,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   #cbTimers .seg.due .seg-fill{background:var(--warn-sys)}
   #cbTimers .cbt-decl{align-self:center}
   #cbTimers .seg.cnt{min-width:84px}
+  /* A_L1_2 : le minuteur PRÊT — une tuile à CONTOUR (un geste à faire, pas un état qui tourne : ni aplat, ni barre),
+     le triangle ▸ devant le nom, la durée en encre secondaire (le temps n'avance pas). */
+  #cbTimers .seg.rdy{background:none;box-shadow:inset 0 0 0 1px var(--sys-line)}
+  #cbTimers .seg.rdy .seg-l{display:flex;align-items:center;gap:4px}
+  #cbTimers .seg.rdy .seg-pl{flex:none}
+  #cbTimers .seg.rdy .seg-t{color:var(--sys-ink-2)}
+  @media (hover:hover){#cbTimers .seg.rdy:hover{background:var(--sys-2)}}
   #cbTimers .seg:not(.glb) .seg-l{color:var(--sys-ink)}   /* sur la tuile (--sys-2), l'encre secondaire tombe à 3,1:1 */
   #cbTimers .seg.due{min-width:96px}
   /* Le bloc courant OUVERT dit sa position par la pilule ; le compte vit dans « Parcours · x/y ». */
@@ -17287,6 +17302,11 @@ function seed2(catId){const b1=uid('b'),bd=uid('b'),b2=uid('b'),b3=uid('b'),bx=u
   // A397 : chaque étape d'adrénaline et d'amiodarone est liée à SON repère (la bande du bloc en session).
   {const d=roleItems(f,'dose'),adr=d[0]&&d[0].id,ami=d[1]&&d[1].id;
    f.blocks.forEach(b=>bItems(b).forEach(x=>{if(adr&&/^Adrénaline/.test(x.do))x.poso=adr;if(ami&&/^Amiodarone/.test(x.do))x.poso=ami;}));}
+  /* A_L1_1 : « RCP immédiate » cochée lance « Cycle RCP » (A377) — l'exemple, seul matériel pédagogique livré, n'utilisait
+     pas le lien, et le cycle ne partait que par le volet (⌄ puis « Démarrer », mesuré v6.3.0 : `running:false` 5 s après
+     les quatre coches). Le minuteur reste autoloop : il se relance seul, rien d'autre ne démarre sans geste (A330). */
+  {const cyc=(f.timers[0]||{}).id,b=f.blocks.find(x=>x.id===b1);
+   if(cyc&&b)bItems(b).forEach(x=>{if(/RCP imm/.test(x.do))x.starts=cyc;});}
   // A377 : le choc coché compte, l'adrénaline cochée lance « prochaine dose ». A382 : chaque dose à son moment.
   {const adr=(f.timers[1]||{}).id;
    f.blocks.forEach(b=>{if(b.id!==b2&&b.id!==b3)return;
@@ -18574,9 +18594,8 @@ function endSession(R){if(!R||!R.fiche)return;
   if(R.essai){R.started=false;R.essai=false;R.sessionId=null;R.name='';return;}
   R.startedAt=R.startedAt||Date.now();
   const s=snapshotSession(R,false);sessUpsert(s);
-  try{const nv=R.nav||[];
-    const done=nv.reduce((n,id,ix)=>n+(instComplete(R.fiche,nv,R.navSeq,R.checked,ix,R.cxBack)?1:0),0);
-    lastEndedSession={id:s.id,title:R.fiche.title||'Aide cognitive',dur:Math.max(0,Date.now()-R.startedAt),passes:nv.length,done,exercise:!!R.exercise};}catch(e){}
+  try{const st=stepsDone(R.fiche,R.nav,R.navSeq,R.checked,R.navPos);   // A_L1_8 : la carte compte en étapes
+    lastEndedSession={id:s.id,title:R.fiche.title||'Aide cognitive',dur:Math.max(0,Date.now()-R.startedAt),steps:st.t,done:st.d,exercise:!!R.exercise};}catch(e){}
   delete liveSessions[R.ficheId];R.started=false;R.sessionId=null;R.name='';
   /* LA FIN DE LA SESSION EST LA FIN DU PARTAGE — il n'y avait rien ici, et le partage survivait à
      la session qu'il reflétait : la fenêtre de l'hôte continuait d'annoncer « Partage en cours »,
@@ -18930,7 +18949,11 @@ function syncBlkReturn(){
      mesurée devenait négative, `rootMargin` illisible (« --549px »), et l'exception sautait le reste du tick puis
      laissait la barre figée. On attend la fermeture : le tick suivant resynchronise. */
   if(document.body.classList.contains('modal-full'))return;
-  const card=(state.view==='read'&&crisisOnScreen())?document.querySelector('.ov-block.cur,.sv-cell.cur'):null;
+  /* A_L1_5 (planche 3, points 2-3) : UN SEUL RETOUR À L'ÉCRAN. Dans « Tout voir », la touche du quai dit déjà
+     « Un bloc » et ramène au bloc en cours ; la barre verte disait la même chose avec un autre mot, juste au-dessus.
+     Elle se tait tant que la touche le dit (A113 respecté : on n'ajoute rien à « Tout voir », on retire un doublon). */
+  const parQuai=state.readMode==='static'&&(()=>{const ab=document.getElementById('allBtn');return !!ab&&!ab.hidden;})();
+  const card=(state.view==='read'&&crisisOnScreen()&&!parQuai)?document.querySelector('.ov-block.cur,.sv-cell.cur'):null;
   if(!card||!('IntersectionObserver' in window)){
     if(card===_bkrCard&&!_bkrKey)return;
     if(_bkrIo){_bkrIo.disconnect();_bkrIo=null;}
@@ -18943,7 +18966,9 @@ function syncBlkReturn(){
   /* La pastille dit déjà « Bloc 3 » (ou « ⚡ » seul, hors tronc) : on la reprend telle quelle
      quand elle porte un numéro — la préfixer donnait « Bloc Bloc 3 » (v5.27.1). */
   const nt=num.trim(),pre=/\d/.test(nt)?nt:'';
-  const nom=sstr((pre?pre+(ttl?' · ':''):'')+ttl.trim(),40)||'le bloc en cours';
+  /* A_L1_5 : quand elle paraît, la barre prend un VERBE — « Revenir au bloc 1 · titre » ; sans numéro (hors tronc, bloc
+     complet), « Revenir à titre ». Le titre s'ellipse, le verbe et le numéro restent. */
+  const nom=sstr(pre?'Revenir au bloc '+pre+(ttl.trim()?' · '+ttl.trim():''):(ttl.trim()?'Revenir à '+ttl.trim():''),64)||'Revenir au bloc en cours';
   const key=(card.getAttribute('data-ovi')||card.getAttribute('data-svgo')||'')+'|'+nom;
   const memeBarre=(key===_bkrKey&&!!host.firstElementChild);
   if(card===_bkrCard&&memeBarre){majBkrCnt(host,cnt);return;}
@@ -18954,7 +18979,7 @@ function syncBlkReturn(){
   host.innerHTML='<button type="button" class="bkr" id="bkrBtn">'+uiIcon('backto',16,{sw:2.2})
     +'<span class="bkr-t">'+esc(nom)+'</span>'+(cnt?'<span class="bkr-c">'+esc(cnt.trim())+'</span>':'')+'</button>';
   const b=document.getElementById('bkrBtn');
-  if(b){b.setAttribute('aria-label','Revenir au bloc en cours — '+nom);
+  if(b){b.setAttribute('aria-label',nom);
     b.onclick=()=>{const c=_bkrCard;if(!c)return;
       /* Le MÊME atterrissage que partout ailleurs : sous les couches collantes, jamais collé
          au bord. C'est une navigation DEMANDÉE d'un tap, pas un défilement autonome. */
@@ -18994,7 +19019,7 @@ function tmIsDue(t){return !!t&&t.type==='interval'&&!t.running&&(t.seconds*1000
    est là : 20 s valent 17 % du cycle réaliste le plus court, donc le signal reste rare, donc
    il signale encore. */
 const TM_SOON_MS=20000;
-let _rtsHtml='',_rtsFitKey='',_rtsFit=0,_rtsNoChev=false,_rtsNu=true,_rtsKc=0,_rtsGhost=null;
+let _rtsHtml='',_rtsFitKey='',_rtsFit=0,_rtsNoChev=false,_rtsNu=true,_rtsKc=0,_rtsRd=0,_rtsGhost=null;
 function updateRtStrip(now){
   now=now||Date.now();
   const crisis=state.view==='read'&&!!Runtime.fiche;
@@ -19139,8 +19164,21 @@ function updateRtStrip(now){
   /* A462 : la tuile dit le nom ENTIER (ou le nom court posé par l'auteur) sur deux lignes, valeur devant —
      l'abrégé d'office puis l'ellipse donnaient « CHOCS DE… ». */
   const cnTile=c=>(c.short||c.label||'Compteur');
+  /* A_L1_2 — LE MINUTEUR PRÊT ENTRE DANS LA CAPSULE QUAND LA PLACE LE PERMET (planche 1 révisée, R16). La capsule
+     montrait un minuteur EN MARCHE, jamais un minuteur PRÊT : le cycle RCP, qui rythme toute la réanimation, n'y avait
+     pas de place avant qu'on ouvre le volet. Le premier minuteur déclaré qui n'a jamais tourné (ni en marche, ni en
+     pause, ni échu) y prend une tuile « ▸ Nom 02:00 », que le TOUCHER lance (le seul geste : rien ne part seul, A330).
+     Rang de sacrifice : après le premier compteur (A462/A473 : il ne cède jamais), avant le second ; il tombe avant
+     tout minuteur en marche. Il se place juste après les minuteurs en marche, là où il continuera une fois lancé.
+     ⚠ SEULEMENT TANT QU'AUCUN MINUTEUR N'A TOURNÉ : la tuile dit « ce qui rythme la session est prêt », elle ne
+     propose jamais le minuteur SUIVANT — « prochaine dose » offerte d'un toucher inviterait à anticiper une étape
+     (A379 : ne pas anticiper). Une fois un minuteur lancé, la capsule montre ceux qui tournent, comme avant. */
+  const tmFiche=Object.values(Runtime.timers).filter(t=>t&&!t.adhoc);
+  const rdy=(!wideRail&&started&&crisis&&!tmFiche.some(t=>t.running||timerStarted(t)||tmIsDue(t)))
+    ?tmFiche.find(t=>(t.type!=='interval'||t.seconds>0)&&!want.some(x=>x.t===t)):null;
+  const rdyOf=rd=>rd&&rdy?'<span class="seg rdy" data-segrdy="'+esc(rdy.id)+'"><span class="seg-l">'+uiIcon('play',11,{cls:'seg-pl'})+esc(tmShort(rdy)||(rdy.type==='interval'?'Minuteur':'Chrono'))+'<span class="sr-only"> — prêt, toucher pour lancer</span></span><span class="seg-t">'+esc(timerDisplay(rdy,now).val)+'</span></span>':'';
   const cntOf=kc=>cnts.slice(0,kc).map(c=>'<span class="seg cnt"><span class="seg-l" title="'+esc(c.label||'')+'">'+esc(cnTile(c))+'</span><span class="seg-t" data-cntval="'+esc(c.id)+'">'+esc(String((Runtime.counters||{})[c.id]||0))+'</span></span>').join('');
-  const chevLblOf=(n,kc)=>{const ct=Math.max(0,decl.t-n),cc=Math.max(0,decl.c-(kc||0));
+  const chevLblOf=(n,kc,rd)=>{const ct=Math.max(0,decl.t-n-(rd?1:0)),cc=Math.max(0,decl.c-(kc||0));n=n+(rd?1:0);
     return (!wideRail&&started&&(ct||cc))
       /* « + » quand une partie de la même sorte est DÉJÀ montrée : « 1 compteur » à côté d'une tuile de
          compteur se lisait comme le total (signalé : « affiche 1 compteur alors qu'il y en a 2 »). */
@@ -19174,6 +19212,7 @@ function updateRtStrip(now){
        l'intermittence mesurée : une largeur mesurée avec la fonte de repli n'est pas celle qu'on
        aura. Sans ce terme, la première mesure — souvent faite avant que Manrope ne s'applique —
        était retenue pour toujours. Il ne prend que deux valeurs, donc au plus une re-mesure. */
+    +'|'+(rdy?rdy.id+':'+tmShort(rdy).length:'')   // A_L1_2 : le minuteur prêt est une largeur
     +'|'+(document.fonts?document.fonts.status:'');
   /* STRUCTURE puis VALEURS, dans cet ordre — et les valeurs sont peintes AVANT toute mesure,
      sinon la boucle d'ajustement mesurerait des segments vides et croirait que tout tient. */
@@ -19188,8 +19227,8 @@ function updateRtStrip(now){
   const fresh=()=>{if(!_cf)return;const nd=el.querySelector('[data-seg="'+CSS.escape(_cf)+'"]:not(.due)');
     if(nd){_capFresh=null;nd.classList.add('seg-in');nd.addEventListener('animationend',()=>nd.classList.remove('seg-in'),{once:true});}
     else if(!run.some(t=>t.id===_cf))_capFresh=null;};
-  const htmlOf=(n,noChev,nu,kc)=>glob+segOf(want.slice(0,n))+moreOf(n)+cntOf(kc||0)+(noChev?'':chevOf(nu?'':chevLblOf(n,kc)));
-  const write=(n,noChev,nu,kc)=>{const h=htmlOf(n,noChev,nu,kc);
+  const htmlOf=(n,noChev,nu,kc,rd)=>glob+segOf(want.slice(0,n))+moreOf(n)+rdyOf(rd)+cntOf(kc||0)+(noChev?'':chevOf(nu?'':chevLblOf(n,kc,rd)));
+  const write=(n,noChev,nu,kc,rd)=>{const h=htmlOf(n,noChev,nu,kc,rd);
     if(h!==_rtsHtml){_rtsHtml=h;el.innerHTML=h;}
     paintVals(n);return h;};
   /* ══ LA MESURE SE FAIT SUR UN FANTÔME DÉTACHÉ, JAMAIS DANS LE QUAI VIVANT (v5.6) ══════════════
@@ -19219,7 +19258,7 @@ function updateRtStrip(now){
     return ok;};
   if(!glob&&!want.length){el.hidden=true;_rtsHtml='';syncDock();return;}   // ≥780 sans session ni échu : le rail suffit
   el.hidden=false;
-  const fits=(n,noChev,nu,kc)=>tient(htmlOf(n,noChev,nu,kc),n);
+  const fits=(n,noChev,nu,kc,rd)=>tient(htmlOf(n,noChev,nu,kc,rd),n);
   /* ORDRE DE SACRIFICE — deux défauts corrigés, mesurés à 320 px : (1) le chevron décoratif
      tombait APRÈS le dernier segment — on essaie désormais à CHAQUE palier avec puis sans, le
      décoratif tombe toujours avant l'informatif ; (2) à court de solutions la boucle réécrivait
@@ -19230,15 +19269,18 @@ function updateRtStrip(now){
      minuteur armé 3 fois sur 5. On ne mesure que si la capsule a une largeur, sinon on ne touche
      PAS à la clé — la passe suivante re-mesurera. Détail : doctrine-js.md J57. */
   if(dispo>0&&fitKey!==_rtsFitKey){
-    _rtsFitKey=fitKey;_rtsFit=0;_rtsNoChev=true;_rtsNu=true;_rtsKc=0;
+    _rtsFitKey=fitKey;_rtsFit=0;_rtsNoChev=true;_rtsNu=true;_rtsKc=0;_rtsRd=0;
     /* LE RAPPEL TOMBE AVANT TOUT LE RESTE. Il ne s'affiche que lorsqu'aucun minuteur n'est
        montré, donc il n'entre jamais en concurrence avec un segment échu ; mais il pourrait
        manger la place du « +n », et une annonce ECAM ne se sacrifie pas pour un rappel. */
     let trouve=false;
-    for(let n=want.length;n>=0&&!trouve;n--)for(let kc=cnts.length;kc>=0;kc--){
-      if(chevLblOf(n,kc)){if(fits(n,false,false,kc)){_rtsFit=n;_rtsNoChev=false;_rtsNu=false;_rtsKc=kc;trouve=true;break;}}
-      if(fits(n,false,true,kc)){_rtsFit=n;_rtsNoChev=false;_rtsNu=true;_rtsKc=kc;trouve=true;break;}
-      if(chev){if(fits(n,true,true,kc)){_rtsFit=n;_rtsNoChev=true;_rtsNu=true;_rtsKc=kc;trouve=true;break;}}
+    /* A_L1_2 : les paires (compteurs, minuteur prêt) dans l'ordre de préférence — 1ᵉʳ compteur, puis le prêt, puis le 2ᵉ. */
+    const KR=[];for(let kc=cnts.length;kc>=0;kc--)for(let rd=rdy?1:0;rd>=0;rd--)KR.push([kc,rd]);
+    KR.sort((a,b)=>((b[0]>=1?4:0)+(b[1]?2:0)+(b[0]>=2?1:0))-((a[0]>=1?4:0)+(a[1]?2:0)+(a[0]>=2?1:0)));
+    for(let n=want.length;n>=0&&!trouve;n--)for(const [kc,rd] of KR){
+      if(chevLblOf(n,kc,rd)){if(fits(n,false,false,kc,rd)){_rtsFit=n;_rtsNoChev=false;_rtsNu=false;_rtsKc=kc;_rtsRd=rd;trouve=true;break;}}
+      if(fits(n,false,true,kc,rd)){_rtsFit=n;_rtsNoChev=false;_rtsNu=true;_rtsKc=kc;_rtsRd=rd;trouve=true;break;}
+      if(chev){if(fits(n,true,true,kc,rd)){_rtsFit=n;_rtsNoChev=true;_rtsNu=true;_rtsKc=kc;_rtsRd=rd;trouve=true;break;}}
     }
   }
   /* ⚠ PAS DE RE-MESURE SPÉCULATIVE, ET LA RAISON EST MESURÉE. Un filet « re-mesurer une fois quand
@@ -19249,7 +19291,7 @@ function updateRtStrip(now){
      sont traitées en amont : mesure sans mise en page jamais retenue, état des polices dans la
      clé, et quai qui répond au geste. La boucle ne tourne plus que lorsque la STRUCTURE change,
      c'est-à-dire au seul moment où le quai est réécrit de toute façon. */
-  write(_rtsFit,_rtsNoChev,_rtsNu,_rtsKc);
+  write(_rtsFit,_rtsNoChev,_rtsNu,_rtsKc,_rtsRd);
   /* ⚠ LA CLASSE D'ENTRÉE NE VIT PAS DANS LA CHAÎNE MÉMORISÉE, ET C'EST STRUCTUREL (v5.6, mesuré).
      Posée dans le HTML, elle en faisait partie : le tick suivant — 300 ms plus tard — produisait
      une chaîne DIFFÉRENTE (sans la classe), réécrivait le quai, et ARRACHAIT le segment en pleine
@@ -19262,7 +19304,14 @@ function updateRtStrip(now){
 {const cbt=document.getElementById('cbTimers');
  // V5 : la barre BASCULE le panneau minuteurs en étroit (< 1000px, chevron ▾/▴) ; en large la
  // colonne droite l'affiche déjà -> simple défilement jusqu'au panneau.
- if(cbt)cbt.onclick=()=>{
+ if(cbt)cbt.onclick=e=>{
+   /* A_L1_2 : la tuile d'un minuteur PRÊT le lance, et ne fait que cela — le reste de la capsule ouvre le volet.
+      Armer est additif : ouvert à tous les rôles (comme la tuile du volet), refusé seulement sur un lien mort. */
+   {const rd=e&&e.target&&e.target.closest?e.target.closest('[data-segrdy]'):null;
+    if(rd){const t=Runtime.timers[rd.dataset.segrdy];if(!t||t.running)return;
+      if(shareFrozen()){announce('Le partage est terminé : ce geste n’est plus transmis.');return;}
+      toggleTimer(t);persistLive(Runtime);syncTimerBtns(t);refreshTimersDOM();updateRtStrip();paintWitness();
+      announce('Minuteur lancé : '+(tmShort(t)||t.label||'minuteur'));return;}}
    /* ⚠ MESURÉ AVANT CORRECTION (v5.0.0) : taper le quai catapultait l'écran (`scrollY` 0 →
       1120 px) — le défilement automatique que la règle 11 interdit. LE DÉPLIANT APPARTIENT AU
       QUAI : ouvert par le quai il se rend SOUS lui, par la rangée du bas il s'ouvre en bas —
@@ -19556,8 +19605,11 @@ function applyViewChrome(){
          premier geste. Jamais chez l'invité (il a son mot) ni en aperçu d'essai. */
       const xAvant=crisis&&!on&&!xEss&&!Runtime.started&&!sharedShown()&&hasFlow(state.fiche);
       bs.classList.toggle('pre',xAvant);
-      /* A519 : « Session » (le mot du capsule et de l'accueil), plus « Mode crise » (amende A14). */
-      m.textContent=xEss?'■ Aperçu':(!on?(xAvant?'Avant la session':''):(xExo?'▲ Exercice':(xInv?'▪ Vous suivez':'● Session')));
+      /* A519 : « Session » (le mot du capsule et de l'accueil), plus « Mode crise » (amende A14).
+         A_L1_6 (planche 15) : en session ORDINAIRE le sur-titre se tait — la capsule dit déjà « ● SESSION 00:02 », à
+         toute largeur, et le mot se lisait deux fois l'un sous l'autre. Les EXCEPTIONS gardent leur mot ici (exercice,
+         invité, aperçu : le placard d'A14 protège d'une méprise) ; la catégorie · code reste. */
+      m.textContent=xEss?'■ Aperçu':(!on?(xAvant?'Avant la session':''):(xExo?'▲ Exercice':(xInv?'▪ Vous suivez':'')));
       syncBrandSur();}}
    if(crisis){
      /* ═══ DEUX ANNONCIATEURS, DEUX OFFICES (v4.70.1, demande utilisateur) ═══════════════════
@@ -19735,7 +19787,7 @@ function applyViewChrome(){
            l'annulation ne se lisait qu'au lecteur d'écran. */
         {const sl=ek.querySelector('.dp-lbl-s');if(sl)sl.textContent=on?'Annul.':'Exo.';}
         ek.setAttribute('aria-label',on?'Annuler l’exercice — la session n’a pas démarré'
-                                       :'Répéter en exercice — rien n’est enregistré comme soin');}}}
+                                       :'Exercice libre — rien n’est enregistré comme soin');}}}
    syncDock();}
   // Chrome de la rangée principale V5 (retour masqué sur l'accueil ; chaque vue pose son libellé
   // et son action via #hdrBack ; badge/Créer/recherche gérés ci-dessous).
@@ -22285,13 +22337,14 @@ function _homeCfgF(){return {rerender:renderFiches,crossKind:'protocols',create:
        Détail : doctrine-js.md J89. */
     topHtml:()=>{
       if(txNorm(state.q))return '';
-      /* A591 : « 0/1 bloc ✓ » posait une coche sur rien de fait — le compte se dit en mots (« 2 blocs terminés sur 3 »). */
-      const lsrBlocs=L=>{const d=L.done|0,p=L.passes|0,pl=d>1;return `${d} bloc${pl?'s':''} terminé${pl?'s':''} sur ${p}`;};
+      /* A591 : « 0/1 bloc ✓ » posait une coche sur rien de fait — le compte se dit en mots. A_L1_8 : en ÉTAPES
+         (« 3 étapes cochées sur 12 »), l'unité de la session ; une aide sans étape ne dit rien. */
+      const lsrBlocs=L=>{const t=stepsSurTxt(L.done,L.steps);return t?' · '+t:'';};
       // CARTE-BILAN de fin de session (v4.16.3, décision utilisateur — esprit ECAM : le
       // débriefing est DISPONIBLE, jamais imposé) : éphémère (✕, prochaine session), registre
       // CONFIRMATION, jamais pendant une recherche ni au-dessus d'une session encore vive.
       if(lastEndedSession&&!sessions.some(x=>x.id===lastEndedSession.id))lastEndedSession=null;
-      const recapH=lastEndedSession?`<div class="last-sess${lastEndedSession.exercise?' exo':''}"><span class="lsr-ic" aria-hidden="true">${lastEndedSession.exercise?'▲':uiIcon('check',15,{sw:3,cls:''})}</span><div class="lsr-tx"><b>${lastEndedSession.exercise?'Exercice terminé':'Session terminée'}</b> — ${esc(lastEndedSession.title)} · ${esc(fmtMs(lastEndedSession.dur))} · ${lsrBlocs(lastEndedSession)}</div><button class="btn sm" id="lsrReport">Compte-rendu</button><button class="notice-x" id="lsrX" aria-label="Masquer le bilan">×</button></div>`:'';
+      const recapH=lastEndedSession?`<div class="last-sess${lastEndedSession.exercise?' exo':''}"><span class="lsr-ic" aria-hidden="true">${lastEndedSession.exercise?'▲':uiIcon('check',15,{sw:3,cls:''})}</span><div class="lsr-tx"><b>${lastEndedSession.exercise?'Exercice terminé':'Session terminée'}</b> — ${esc(lastEndedSession.title)} · ${esc(fmtMs(lastEndedSession.dur))}${lsrBlocs(lastEndedSession)}</div><button class="btn sm" id="lsrReport">Compte-rendu</button><button class="notice-x" id="lsrX" aria-label="Masquer le bilan">×</button></div>`:'';
       const shH=sharedSessionLive()
         ?`<div class="live-sessions"><div class="ls-card"><span class="sess-dot"></span>`
           +`<div class="ls-info" data-openshared role="button" tabindex="0">`
@@ -27723,9 +27776,19 @@ function paintCkLi(li,k,on){
 /* A659 : « x/y étapes » (toutes les étapes de l'aide, v5.30) n'était écrit qu'au rendu complet — le
    cochage étant chirurgical, il restait à « 0/12 » après deux coches (mesuré). UNE source pour le
    texte (`ovProgTxt`), repeinte sur place à chaque coche, locale ou reçue du partage. */
-function ovProgTxt(f){const md=minimapData(f,state.nav,state.navSeq,state.checked,state.navPos);
-  const d=md.reduce((a,m)=>a+(m.done||0),0),t=md.reduce((a,m)=>a+(m.tot||0),0);
+function ovProgTxt(f){const {d,t}=stepsDone(f,state.nav,state.navSeq,state.checked,state.navPos);
   return t?d+'/'+t+' étapes':'';}
+/* A_L1_8 — UNE SEULE UNITÉ DE PROGRESSION, LES ÉTAPES. La même aide se comptait de trois façons (mesuré sur l'ACR
+   d'exemple, 390 px) : « 4 blocs · 1 décision » sur l'écran d'entrée, « 3/12 étapes » en session, « 5 blocs · … » sur la
+   Page (la décision y comptait pour un bloc), puis « 0 bloc terminé sur 1 » sur la carte de fin. Tous lisent désormais
+   `stepsDone` — le compte de la session (`minimapData`, dernier passage de chaque bloc) —, et le dénominateur est le
+   même partout : toutes les étapes de l'aide. PURE. */
+function stepsDone(f,nav,navSeq,checked,navPos){
+  if(!f||!((f.blocks||[]).length))return {d:0,t:0};
+  const md=minimapData(f,nav||[],navSeq||[],checked||null,navPos);
+  return {d:md.reduce((a,m)=>a+(m.done||0),0),t:md.reduce((a,m)=>a+(m.tot||0),0)};}
+// « 3 étapes cochées sur 12 » — la carte de fin et « Dernière session » (en mots, A591 : jamais une coche sur rien). PURE.
+function stepsSurTxt(d,t){d=d|0;t=t|0;return t?`${d} étape${d>1?'s':''} cochée${d>1?'s':''} sur ${t}`:'';}
 function paintOvProg(){try{const el=main.querySelector('.ovp-n');if(el&&state.fiche){const t=ovProgTxt(state.fiche);if(t&&el.textContent!==t)el.textContent=t;}}catch(e){}}
 // Re-rendu ANCRÉ sur une étape + refocus clavier : l'étape tapée ne bouge pas d'un pixel (ECAM).
 function rerenderCkAnchored(k,kb){
@@ -29011,6 +29074,8 @@ function tagAll(f,tags,ex){
    RÉORDONNE (même garantie que `posoRank`/`tagRank`). Une chip est une CIBLE DE POUCE : on abrège
    À L'AFFICHAGE seulement, la RÉFÉRENCE voyage entière (le libellé résolu d'une étape passe aussi
    par `tagLabel`). Les deux PURES, testées. Détail : doctrine-js.md J120. */
+// A_L1_7 : le nom d'une étape dans une chip de la feuille « Horodater » — entier, sans le détail après « :: ». PURE.
+function tkChipTxt(l){return String(l||'').split('::')[0].replace(/\s+/g,' ').trim();}
 function tagShort(l){
   let t=String(l||'').split('::')[0].replace(/\s*[—–(,;].*$/,'').trim();
   const w=t.split(/\s+/);if(w.length>3)t=w.slice(0,3).join(' ');
@@ -29647,9 +29712,9 @@ function renderRead(){
      :(wideRead||state.rtOpen==='dock'?'':rtH)+algH+navHtml+(wideRead?'':tkH)+(useSv?'':localH+(wideRead?'':posH));
    /* v5.30 (maquette v5) : en voie étroite, « Parcours » est une carte dépliable au même en-tête que
       « Quand l'utiliser » (état par fiche, ouvert par défaut) ; le cockpit garde le chapitre (A330). */
-   const flowOpen=preFoldOpen(f,'flow'),nDec=(f.blocks||[]).filter(b=>b.kind==='decision').length,nBl=(f.blocks||[]).length-nDec-revBlocks(f).length;
+   const flowOpen=preFoldOpen(f,'flow'),nDec=(f.blocks||[]).filter(b=>b.kind==='decision').length,nSt=stepsDone(f).t;   // A_L1_8 : l'unité est l'étape
    if(body)stages.push(avantSession
-     ?{cls:'on pre-flow'+(flowOpen?'':' closed'),head:'',chap:foldHeadHtml('flow','⇣','Parcours',`${nBl} bloc${nBl>1?'s':''}${nDec?` · ${nDec} décision${nDec>1?'s':''}`:''}`,flowOpen),body:flowOpen?body:''}
+     ?{cls:'on pre-flow'+(flowOpen?'':' closed'),head:'',chap:foldHeadHtml('flow','⇣','Parcours',[nSt?`${nSt} étape${nSt>1?'s':''}`:'',nDec?`${nDec} décision${nDec>1?'s':''}`:''].filter(Boolean).join(' · '),flowOpen),body:flowOpen?body:''}
      :{cls:state.flowEnded?'done':(started?'on':(confBlockH?'off':'on')),head:'Prise en charge',body});
 }
   // v4.23.0 : ③ ne garde que « △ À vérifier » — ce qui tue reste dans le FLUX (AC 120-71B) ;
@@ -29903,11 +29968,18 @@ function bindReadEvents(f,blk,cur){
           act:()=>startShare(f)}])),
     /* A909 : en session réelle la rangée n'était qu'une ligne grisée (« session en cours ») — elle n'existe plus.
        Avant la session elle reste : elle porte la date du dernier exercice (« dernier : … », v4.29.0), que le
-       bouton « Exercice » du quai ne dit pas. */
-    ...(started&&!Runtime.exercise?[]:[{label:'Répéter en exercice',ic:'▲',
-      sub:(()=>{const ts=sessions.reduce((m,x)=>(x.ficheId===f.id&&x.exercise&&x.savedAt>m)?x.savedAt:m,0);
-      return ts?'dernier : '+new Date(ts).toLocaleDateString('fr-FR'):'aucune trace clinique';})(),act:()=>startExercise(f)}]),
-    ...(!started&&guideFor(f)?[{label:'Exercice guidé',ic:'▲',sub:'pas à pas, sur cette aide d’exemple',act:()=>guideStart(f)}]:[]),
+       bouton « Exercice » du quai ne dit pas.
+       A_L1_3 (planche 2 révisée, R16) : « Répéter en exercice » et « Exercice guidé » se lisaient comme deux portes
+       sous le même triangle — UNE rangée « S'entraîner sur cette aide › » les plie : « Exercice libre » (garde
+       « dernier : … ») et « Exercice guidé ». Sans guide pour cette aide (ou exercice déjà en cours), la rangée a un
+       seul choix : elle le fait d'un toucher et le dit en sous-titre, plutôt qu'un pli d'une rangée. */
+    ...(started&&!Runtime.exercise?[]:(()=>{
+      const ts=sessions.reduce((m,x)=>(x.ficheId===f.id&&x.exercise&&x.savedAt>m)?x.savedAt:m,0);
+      const der=ts?'dernier : '+new Date(ts).toLocaleDateString('fr-FR'):'';
+      const libre={label:'Exercice libre',ic:'▲',sub:'tout se déroule comme en vrai'+(der?' · '+der:''),act:()=>startExercise(f)};
+      if(!started&&guideFor(f))return [{label:'S’entraîner sur cette aide',ic:'▲',sub:'aucune trace clinique',fold:[libre,
+        {label:'Exercice guidé',ic:'▲',sub:'pas à pas · '+GUIDE_ETAPES.filter(E=>E.ok(f)).length+' gestes · 4 min',act:()=>guideStart(f)}]}];
+      return [{label:'S’entraîner sur cette aide',ic:'▲',sub:'exercice libre · '+(der||'aucune trace clinique'),act:()=>startExercise(f)}];})()),
     // A337 : rien à recommencer avant le premier geste — la rangée n'existe qu'en session.
     ...(started&&hasFlow(f)?[{label:'Recommencer le parcours',ic:uiIcon('undo',16),sub:'repart du début',act:()=>restartCourse(f)}]:[]),
     ...(()=>{const n=sessions.filter(s=>s.ficheId===f.id&&s.id!==Runtime.sessionId).length;
@@ -30703,7 +30775,9 @@ function openFoldCard(k){const f=state.fiche;if(!f)return;
        l'index reparaît — c'est le modèle QRH de l'objet à index unique, pas un bouton par
        urgence. La touche garde la même position dans les deux cas : c'est ce qui s'apprend. */
     const list=cxAll(state.fiche);
-    if(list.length===1){dockSheetClose();cxGo(state.fiche,list[0].target);return;}
+    /* A_L1_4 : DANS sa complication, l'unique touche n'entre plus (on y est) — elle ouvre la feuille « ICI · Reprendre ». */
+    const cur=state.nav&&state.nav[state.navPos];
+    if(list.length===1&&!(cur&&list[0].target===cur)){dockSheetClose();cxGo(state.fiche,list[0].target);return;}
     const on=!state.cxOpen;dockSheetClose();
     if(on){state.cxOpen=true;ck.classList.add('on');ck.setAttribute('aria-expanded','true');renderDockSheet();}};}
  {const ek=document.getElementById('endKey');if(ek)ek.onclick=()=>endCurrentSession();}
@@ -30724,6 +30798,10 @@ function openFoldCard(k){const f=state.fiche;if(!f)return;
     if(t.closest('[data-dsx]')){dockSheetClose();return;}
     const cg=t.closest('[data-cxgo]');
     if(cg){dockSheetClose();cxGo(state.fiche,cg.dataset.cxgo);return;}
+    /* A_L1_4 : « Reprendre » de la feuille est le geste du bouton de la carte (A333) — même attribut, donc même garde
+       de lien mort (MUTE_SEL), même fonction. */
+    const rb=t.closest('[data-cxback]');
+    if(rb){dockSheetClose();cxResume(state.fiche,rb.dataset.cxback);return;}
     const pk=t.closest('[data-tkpick]');
     if(pk){const ev=(Runtime.events||[]).find(x=>x.id===state.tkSheet);if(!ev)return;
       let ref=null;try{ref=tkRefNorm(JSON.parse(pk.dataset.tkpick));}catch(_){}
@@ -30872,6 +30950,18 @@ function renderDockSheet(){
   let h='';
   if(state.cxOpen){
     const list=cxAll(f),curId=state.nav[state.navPos];
+    /* A_L1_4 (B′) : UNE complication et l'on y est — la feuille a deux rangées : où l'on est (« ICI », inerte) et le
+       retour de « Reprendre » (A333 : même visite, mêmes coches), nommé par le numéro et le titre du bloc quitté. */
+    if(list.length===1&&curId&&list[0].target===curId){
+      const c=list[0],cxb=(Runtime.cxBack||{})[state.navSeq[state.navPos]];
+      const bb=cxb&&(f.blocks||[]).find(x=>x.id===cxb.id);
+      const no=bb?(()=>{const i=flowPlan(f).order.indexOf(bb.id);return i>=0?'bloc '+(i+1)+', ':'';})():'';
+      h=`<div class="ds-card"><div class="ds-head ds-cxh">${boltIcon(14)} Complication`
+        +`<button type="button" class="ds-x" data-dsx aria-label="Fermer">✕</button></div>${dockSheetWarn()}`
+        +`<button type="button" class="ds-row ici" disabled><span class="ds-rt"><b>${esc(c.label)}</b><span class="ds-sub">vous y êtes</span></span><span class="ds-ici">ICI</span></button>`
+        +(bb?`<button type="button" class="ds-row ds-back" data-cxback="${esc(bb.id)}"><span class="ds-rt"><b>${uiIcon('backto',14,{sw:2.2})} Reprendre · ${esc(no+stripBold(bb.title||'le parcours'))}</b><span class="ds-sub">le bloc quitté, coches gardées</span></span><span class="ds-go" aria-hidden="true">${uiIcon('chev',16)}</span></button>`:'')
+        +`</div>`;
+      sh.innerHTML=h;sh.hidden=false;return;}
     h=`<div class="ds-card"><div class="ds-head ds-cxh">${boltIcon(14)} Complications prévues ici · ${list.length}`
       +`<button type="button" class="ds-x" data-dsx aria-label="Fermer">✕</button></div>${dockSheetWarn()}`
       /* ⚡︎ BIFURCATION ANNONCÉE : nom en toutes lettres + condition d'entrée + DESTINATION. On
@@ -30879,7 +30969,7 @@ function renderDockSheet(){
       +list.map(c=>{const t=c.kind==='ext'?relTarget(c.target):null;
         const ici=!!curId&&c.target===curId;
         const bb=c.kind!=='ext'?(f.blocks||[]).find(x=>x.id===c.target):null;
-        const dest=ici?'vous y êtes'
+        const dest=ici?'<span class="ds-ici">ICI</span>'   // A_L1_4 : la rangée courante marquée « ICI », comme à une seule
           :(c.kind==='ext'?('→ '+esc((t&&t.title)||'aide introuvable')+' ↗')
             :('→ '+esc(stripBold((bb&&bb.title)||'bloc')) + (curId?' · retour ↩ '+esc(stripBold(((f.blocks||[]).find(x=>x.id===curId)||{}).title||'')):'')));
         return `<button type="button" class="ds-row${ici?' ici':''}" data-cxgo="${esc(c.target)}"${ici?' disabled':''}><span class="ds-rt"><b>${esc(c.label)}</b><span class="ds-sub">${ici?'vous y êtes':(c.kind==='ext'?'ouvre une autre aide':'interrompt le parcours — retour prévu')}</span></span><span class="ds-dest">${dest}</span></button>`;}).join('')
@@ -30904,15 +30994,21 @@ function renderDockSheet(){
        LA CHIP LE DIT AVANT LE TAP, jamais après : « Injections d'adrénaline · 2 → 3 ». Un bouton
        qui incrémente sans l'annoncer serait un effet de bord, et sous stress on ne relit pas. */
     h=`<div class="ds-card"><div class="ds-head">⏱ Heure notée · <b class="ds-t">${esc(fmtMs(Math.max(0,ev.t-(Runtime.startedAt||ev.t))))}</b>`
-      +`<span class="ds-ok">✓ au journal</span><button type="button" class="ds-x" data-dsx aria-label="Fermer">✕</button></div>${dockSheetWarn()}`
+      /* A_L1_7 (planche 15) : plus de rappel rouge « n étapes critiques en attente » ici — la carte du bloc le porte
+         déjà, à l'écran au-dessus ; une feuille de NOTATION ne répète pas une alarme (le volet ⚡, qui interrompt le
+         parcours, garde le sien : AC 120-71B §5.5). */
+      +`<span class="ds-ok">✓ au journal</span><button type="button" class="ds-x" data-dsx aria-label="Fermer">✕</button></div>`
       +`<div class="ds-body"><input class="ds-in" data-tksheet="${esc(ev.id)}" placeholder="Nommer (facultatif) — déjà enregistré" value="${esc(ev.label||'')}" aria-label="Nommer cette heure">`
       +(sug.length?`<div class="ds-chips">${sug.map(t=>{
           const cid=t.ref&&t.ref.type==='counter'?t.ref.id:null;
-          if(!cid)return `<button type="button" class="ds-chip" data-tkpick="${esc(JSON.stringify(t.ref))}">${esc(tagShort(t.label))}</button>`;
+          /* A_L1_7 : la chip dit l'étape ENTIÈRE (le nom, avant « :: ») sur deux lignes au besoin — `tagShort` la coupait
+             au troisième mot (« Vérifier conscience et »), et l'on tapait une étape qu'on ne pouvait pas relire. */
+          const nm=tkChipTxt(t.label);
+          if(!cid)return `<button type="button" class="ds-chip" data-tkpick="${esc(JSON.stringify(t.ref))}">${esc(nm)}</button>`;
           const cur=+(Runtime.counters||{})[cid]||0;
           return `<button type="button" class="ds-chip ds-cnt" data-tkpick="${esc(JSON.stringify(t.ref))}" data-tkcnt="${esc(cid)}"`
-            +` aria-label="${esc(tagShort(t.label))} — incrémenter à ${cur+1} et nommer cette heure">`
-            +`${esc(tagShort(t.label))}<span class="ds-cn" aria-hidden="true">${cur} → ${cur+1}</span></button>`;}).join('')}</div>`:'')
+            +` aria-label="${esc(nm)} — incrémenter à ${cur+1} et nommer cette heure">`
+            +`${esc(nm)}<span class="ds-cn" aria-hidden="true">${cur} → ${cur+1}</span></button>`;}).join('')}</div>`:'')
       /* v5.30 : la feuille relit aussi le JOURNAL (chronologique, lecture seule — la correction
          d'une heure reste dans le volet). */
       +(()=>{const evs=Runtime.events||[];if(evs.length<2)return '';const t0=Runtime.startedAt||evs[0].t;const labs=tkLabels(evs,f,myTags(),rtExtra());
@@ -30940,13 +31036,17 @@ function syncCxKey(crisis){
        retire, c'est une proposition devenue fausse. À DEUX ou plus l'index reste (on peut vouloir
        passer d'un événement à l'autre) : c'est la RANGÉE où l'on se trouve qui s'y annonce et
        cesse d'être tapable, parce qu'une liste dont les rangées disparaissent ne s'apprend pas. */
+    /* A_L1_4 (planche 3, variante B′ — amende v5.0.0) : ELLE NE DISPARAÎT PLUS. Retirée, elle faisait glisser « Fin » de
+       36 px et « Tout voir » de 110 px sous le pouce qui les avait apprises à leur place (constance positionnelle du
+       quai, lot v5.30). Vive et à sa place, elle ouvre la feuille qui dit où l'on est (« ICI ») et propose le retour
+       de « Reprendre » (A333) — la proposition redevient vraie sans être retirée. Quatre touches toute la session. */
     const curId=state.nav&&state.nav[state.navPos];
     const dedans=list.length===1&&!!curId&&list[0].target===curId;
     /* v5.10.5 (demande utilisateur : « l'invité n'a pas accès aux boutons pour ouvrir les
        complications ») : la touche ⚡ n'exclut plus l'invité — chez lui elle CONSULTE (cxGo →
        jumpToBlock : navigation locale, mêmes règles que taper un nœud du plan — jamais
        d'entrée déclarée, jamais d'ancre posée). */
-    const okCx=!!list.length&&!dedans;
+    const okCx=!!list.length;
     ck.hidden=!okCx;
     /* A106 : ⚡︎ était le CARACTÈRE (avec son U+FE0E de précaution), il devient le tracé `bolt`. */
     if(okCx&&!ck.querySelector('svg'))ck.querySelector('.dp-ic').innerHTML=boltIcon(13);
@@ -30960,10 +31060,10 @@ function syncCxKey(crisis){
       {const ic=ck.querySelector('.dp-ic');let bd=ic.querySelector('.dp-bdg');
         if(un){if(bd)bd.remove();}
         else{if(!bd){bd=document.createElement('span');bd.className='dp-bdg';ic.appendChild(bd);}bd.textContent=String(list.length);}}
-      ck.setAttribute('aria-label',un?('Complication : '+stripBold(un.label)+' — interrompt le parcours, retour prévu')
+      ck.setAttribute('aria-label',un?('Complication : '+stripBold(un.label)+(dedans?' — vous y êtes ; ouvre « Reprendre »':' — interrompt le parcours, retour prévu'))
         :(list.length+' complications prévues — à tout moment'));
       /* Un `aria-expanded` sur une touche qui n'ouvre RIEN annoncerait un dépliant inexistant. */
-      if(un)ck.removeAttribute('aria-expanded');else ck.setAttribute('aria-expanded',state.cxOpen?'true':'false');}
+      if(un&&!dedans)ck.removeAttribute('aria-expanded');else ck.setAttribute('aria-expanded',state.cxOpen?'true':'false');}
     else if(state.cxOpen)dockSheetClose();}
   syncDock();}
 /* ⚠ LE VOLET ET LA BARRE DE RETOUR SE DISPUTAIENT LE MÊME ANCRAGE (v5.7, signalé à l'usage :
@@ -32020,9 +32120,11 @@ function revisedSinceTxt(f,list){
    PURE, testée via `?__actest`. */
 function carryParts(f){
   if(!f)return [];
-  const nb=(f.blocks||[]).length-revBlocks(f).length,tl=(f.timers||[]).length,cl=(f.counters||[]).length,cx=(f.excursions||[]).length;
+  /* A_L1_8 : l'aide se compte en ÉTAPES, comme la session (« 5 blocs » comptait la décision pour un bloc, l'écran
+     d'entrée non). L'atelier y lit toujours ce qui distingue un algorithme d'une ébauche (A130). */
+  const nb=stepsDone(f).t,tl=(f.timers||[]).length,cl=(f.counters||[]).length,cx=(f.excursions||[]).length;
   const p=[];
-  if(nb)p.push(nb+(nb>1?' blocs':' bloc'));
+  if(nb)p.push(nb+(nb>1?' étapes':' étape'));
   if(tl)p.push(tl+(tl>1?' minuteurs':' minuteur'));
   if(cl)p.push(cl+(cl>1?' compteurs':' compteur'));
   if(cx)p.push(cx+(cx>1?' complications déclarées':' complication déclarée'));
@@ -32065,9 +32167,9 @@ function preStartHtml(f){
 function preLastSessHtml(f){
   const ss=sessions.filter(x=>x.ficheId===f.id&&!x.live).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0));
   const s0=ss[0];if(!s0)return '';
-  const n=(s0.nav||[]).length,dur=s0.startedAt&&s0.endedAt?fmtMs(s0.endedAt-s0.startedAt):'';
+  const st=stepsDone(f,s0.nav,s0.navSeq,s0.checked),n=stepsSurTxt(st.d,st.t),dur=s0.startedAt&&s0.endedAt?fmtMs(s0.endedAt-s0.startedAt):'';   // A_L1_8 : en étapes
   return `<div class="pre-last"><span class="pre-lt">Dernière session : ${esc(sessStamp(s0.savedAt||s0.endedAt||0))}`
-    +`${n?` · ${n} bloc${n>1?'s':''}`:''}${dur?` · ${esc(dur)}`:''}</span>`
+    +`${n?` · ${esc(n)}`:''}${dur?` · ${esc(dur)}`:''}</span>`
     +`<button type="button" class="pre-link" data-report="${esc(s0.id)}">Voir le compte-rendu</button></div>`;}
 /* LE PARCOURS À PLAT DE L'ÉCRAN D'ENTRÉE (v5.30, maquette v5 « Parcours complexe ») : une liste
    numérotée comme un algorithme papier — numéro (pastille système, losange pour une décision),
@@ -32529,14 +32631,21 @@ function pinchBind(sc,o){
     if(!rafA)rafA=requestAnimationFrame(noter);};
   sc.addEventListener('scroll',suivre,{passive:true});
   if(cible!==sc)cible.addEventListener('scroll',suivre,{passive:true});
+  /* A_L1_9 — LE CENTRE VISIBLE DÉPEND DU DÉFILEMENT LUI-MÊME. Dans `main`, le défileur est aussi haut que la feuille :
+     tant que son haut est à l'écran, « le centre de sa part visible » est plus bas que celui de la fenêtre. Une seule
+     correction, calculée depuis un défilement remis à 0 par le re-rendu (le navigateur borne la position pendant que
+     la feuille neuve n'a pas encore son échelle), visait donc le mauvais centre : 0,511 → 0,448 sur la Page à 200 %.
+     On recale jusqu'à ce que le point soit au centre (trois passes au plus, l'écart tombe à 0 dès la deuxième). */
+  const poser=(R,fx,fy)=>{const z=zoomF();
+    for(let i=0;i<3;i++){const [cx,cy]=centre(),rr=R.getBoundingClientRect();
+      const dx=(rr.left+fx*rr.width-cx)/z,dy=(rr.top+fy*rr.height-cy)/z;
+      if(Math.abs(dx)<1&&Math.abs(dy)<1)break;
+      sc.scrollLeft+=dx;vy().scrollTop+=dy;}};
   const auRedim=()=>{if(!sc.isConnected){removeEventListener('resize',auRedim);return;}
     if(rafR)cancelAnimationFrame(rafR);
     rafR=requestAnimationFrame(()=>{rafR=0;taille=innerWidth+'x'+innerHeight;
       const A=ancre;if(!A||!A.R.isConnected||!sc.offsetParent){noter();return;}
-      const z=zoomF(),[cx,cy]=centre(),rr=A.R.getBoundingClientRect();
-      sc.scrollLeft+=(rr.left+A.fx*rr.width-cx)/z;
-      vy().scrollTop+=(rr.top+A.fy*rr.height-cy)/z;
-      noter();});};
+      poser(A.R,A.fx,A.fy);noter();});};
   addEventListener('resize',auRedim);
   /* Un défileur NEUF, né d'un re-rendu que le redimensionnement a lui-même provoqué (la Page dans `main` se re-rend
      aux paliers de largeur) : il n'a rien retenu — il reprend le point que l'ancien avait noté, s'il est récent et
@@ -32545,8 +32654,7 @@ function pinchBind(sc,o){
   if(o.memo){const m=o.memo.get();
     if(m&&m.taille!==taille&&Date.now()-m.t<3000)requestAnimationFrame(()=>{if(!sc.offsetParent)return;
       const [cx,cy]=centre(),R=o.ref(cx,cy);if(!R)return;
-      const z=zoomF(),rr=R.getBoundingClientRect();
-      sc.scrollLeft+=(rr.left+m.fx*rr.width-cx)/z;vy().scrollTop+=(rr.top+m.fy*rr.height-cy)/z;noter();});}
+      poser(R,m.fx,m.fy);noter();});}
   sc._pzNoter=noter;}
 const _svAncre=Object.create(null);   // A557 : le point regardé de la feuille, par lieu (main · fenêtre « Tableau »)
 function svPinchBind(sc,racine){const lieu=racine===main?'main':'plan';
@@ -32604,7 +32712,7 @@ function svRevTxt(f){
 function svCountsTxt(f){
   const p=carryParts(f).slice();
   const np=clean(listOf(f,'posology')).length;
-  if(np)p.splice(p.length&&/bloc/.test(p[0])?1:0,0,np+(np>1?' posologies':' posologie'));
+  if(np)p.splice(p.length&&/étape/.test(p[0])?1:0,0,np+(np>1?' posologies':' posologie'));
   return p.join(' · ');}
 function svCartoucheHtml(f){
   const sur=[f.category,f.discriminant].map(x=>String(x||'').trim()).filter(Boolean);
@@ -36887,8 +36995,9 @@ MINUTEURS ET COMPTEURS LIÉS AUX ÉTAPES (facultatif — RARE, réservé à l'es
   quand la source associe EXPLICITEMENT le geste et le délai (ou le compte) — jamais pour
   « faire vivre » une fiche : un témoin de plus sous chaque étape est un bruit de plus sous
   stress. Aucun lien sur une étape de surveillance, de vérification ou d'information.
-- Un minuteur à cycles qui tourne en continu (cycle RCP) reste un minuteur de FICHE : ne
-  l'accroche ni à une étape ni à un bloc.
+- Un minuteur à cycles qui tourne en continu (cycle RCP) n'est jamais un minuteur de BLOC.
+  Il peut partir à la coche du SEUL geste qui ouvre le cycle (« RCP immédiate » → « Cycle
+  RCP »), sinon il reste à lancer à la main ; jamais sur une étape de relais ou de surveillance.
 - NE PAS ANTICIPER : un délai qui court DEPUIS un geste (prochaine dose, réévaluation après
   une injection) a "autoloop": false et repart à la COCHE de ce geste ("starts", ou "counts"
   sur un compteur dont "timerId" le relance), JAMAIS seul à la sonnerie : entre la sonnerie
@@ -41228,8 +41337,8 @@ const GUIDE_GESTES=[
   ['play','Démarrer une session','Sur l’écran d’entrée, relisez « Quand l’utiliser », puis « Démarrer la session » : le chrono part, les minuteurs sont prêts. « Exercice » fait la même chose sans patient.'],
   ['check','Cocher une étape','Touchez la case quand le geste est fait : l’heure part au journal. Toucher de nouveau décoche. « Continuer » passe au bloc suivant quand les étapes sont faites.'],
   ['history','Une étape qui attend son moment','Sa condition est écrite au-dessus, en petit (un compte et sa jauge, ou une échéance et son minuteur), et elle ne retient pas « Continuer ». Pour la cocher avant, touchez-la : l’app dit ce qui reste ; « Cocher » confirme, « Annuler » renonce.'],
-  ['stopwatch','Lire le chrono et les minuteurs','La capsule, en haut, montre le chrono et le premier compteur. Touchez-la pour ouvrir le volet. Au téléphone, chaque minuteur et chaque compteur est une tuile : touchez-la pour lancer, « ＋ 1 » pour compter, maintenez-la pour réarmer ou remettre à zéro.'],
-  ['bolt','Ouvrir une complication','La touche à l’éclair du quai ouvre la complication à tout moment. « Reprendre » vous ramène au bloc où vous étiez.'],
+  ['stopwatch','Lire le chrono et les minuteurs','La capsule, en haut, montre le chrono et le premier compteur ; avant le premier lancement, le minuteur prêt y paraît, marqué ▸, quand la place le permet : touchez-le pour le lancer. Touchez le reste de la capsule pour ouvrir le volet. Au téléphone, chaque minuteur et chaque compteur est une tuile : touchez-la pour lancer, « ＋ 1 » pour compter, maintenez-la pour réarmer ou remettre à zéro.'],
+  ['bolt','Ouvrir une complication','La touche à l’éclair du quai ouvre la complication à tout moment. « Reprendre » vous ramène au bloc où vous étiez ; dans la complication, la même touche le propose aussi.'],
   ['alarm','Horodater','Note l’heure d’un geste imprévu, que vous pouvez nommer ensuite. Tout part au journal et au compte rendu.'],
   ['doc','Tout voir','Montre l’aide entière. « Un bloc » revient au bloc en cours. « Se repérer » (menu ⋯) liste les blocs ; « Schéma » dessine l’arbre.'],
   ['share','Partager la session','Menu ⋯ › « Partager la session » : un collègue suit et coche en direct sur son téléphone. Aucun texte libre ne voyage.'],
@@ -41485,9 +41594,12 @@ function guideCardHtml(f,started){
   const et=GUIDE_ETAPES.filter(E=>E.ok(f));
   /* UNE rangée, jamais une carte haute : elle précède « Quand l'utiliser » sans repousser « Ne pas oublier » sous
      le bouton de démarrage (séquence QRH, témoin CHAPEAU). */
-  return `<section class="gd-card" aria-label="Exercice guidé"><span class="gd-ci" aria-hidden="true">▲</span>`
-    +`<div class="gd-cx"><b>Apprendre avec cette aide</b><span>Exercice guidé · ${et.length} gestes · 4 min</span></div>`
-    +`<button type="button" class="btn" data-gdgo>Commencer le guide</button>`
+  /* A_L1_3 (planches 2 et 13) : la carte garde sa place (refus v6.3) et prend le nom de son contenu — « Prendre en
+     main », celui de Moi › Prendre en main ; « Apprendre » reste à la révision. Son bouton dit le geste, « Exercice
+     guidé », le même mot que le menu ⋯ › « S'entraîner sur cette aide ». */
+  return `<section class="gd-card" aria-label="Prendre en main cette aide"><span class="gd-ci" aria-hidden="true">▲</span>`
+    +`<div class="gd-cx"><b>Prendre en main cette aide</b><span>pas à pas · ${et.length} gestes · 4 min</span></div>`
+    +`<button type="button" class="btn" data-gdgo>Exercice guidé</button>`
     +`<button type="button" class="notice-x" data-gdoff aria-label="Ne plus proposer l’exercice guidé">×</button></section>`;}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
   if(t.closest('[data-gdgo]')){guideStart(state.fiche);return;}
@@ -45962,7 +46074,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
     txNorm,ficheHaystack,protocolHaystack,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
-    pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,monPick,reviewNotes,stepNote,stepShortcut,carryParts,
+    pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,monPick,reviewNotes,stepNote,stepShortcut,carryParts,stepsDone,stepsSurTxt,
     autoShort,autoShortHead,tmShort,cxShort,forgetItemHtml,catRegNear,catSafeTwin,
     crc32,zipBuild,zipParse,isPdfBytes,mdTask,bItems,bItemAdd,bItemDel,bItemMove,listOf,setList,roleItems,poolOf,stepsOf,setStepStr,newStepItem,memItemsOf,forgetAll,v4SanItem,v4MakeItem,v4ItemToStr,v4Level,V4_ROLES,latestPass,offPathSet,minimapData,passInfo,instComplete,flowPlan,stepCR,stepGuardTxt,optAbbr,ovPresList,
     svTreePlan,svValidWarn,svSources,svCountsTxt,posoParts,SV_COL,

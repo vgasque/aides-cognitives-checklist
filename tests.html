@@ -4082,10 +4082,16 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
      diverger. Ce qui diffère est le SEUIL, et chacun est motivé : avant le soin, une fiche sans
      minuteur ni compteur ni complication n'a rien à annoncer ; dans l'atelier, le compte des
      BLOCS est précisément ce qui distingue un algorithme complet d'une ébauche. */
+  /* A_L1_8 (témoins réécrits) : l'aide se compte en ÉTAPES, l'unité de la session — plus en blocs. Le décor porte
+     donc des étapes (deux blocs de 2 et 1 étape) ; deux blocs vides ne comptent rien. */
+  const _cfs=(o)=>_cf(Object.assign({blocks:[{id:'b1',items:[{do:'a'},{do:'b'}]},{id:'b2',items:[{do:'c'}]}]},o));
   eq('la ligne d’entrée se tait, mais les parts existent (l’atelier compte, l’entrée ne compte plus)',
-     [A.carryLineHtml(_cf({})), A.carryParts(_cf({}))], ['', ['2 blocs']]);
-  eq('les mots de l’atelier', A.carryParts(_cf({timers:[{}],counters:[{},{}],excursions:[{}]})),
-     ['2 blocs','1 minuteur','2 compteurs','1 complication déclarée']);
+     [A.carryLineHtml(_cfs({})), A.carryParts(_cfs({}))], ['', ['3 étapes']]);
+  eq('les mots de l’atelier', A.carryParts(_cfs({timers:[{}],counters:[{},{}],excursions:[{}]})),
+     ['3 étapes','1 minuteur','2 compteurs','1 complication déclarée']);
+  eq('A_L1_8 : des blocs sans étape ne comptent rien', A.carryParts(_cf({})), []);
+  eq('A_L1_8 : une décision ne compte pas pour une étape',
+     A.carryParts(_cf({blocks:[{id:'b1',items:[{do:'a'}],next:'d'},{id:'d',kind:'decision',options:[]}]})), ['1 étape']);
   eq('aucune fiche → aucune part', A.carryParts(null), []);
   eq('une fiche vide ne compte rien', A.carryParts({}), []);
 
@@ -4170,9 +4176,15 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
      [A.svValidWarn({}),A.svSources({})], [[],[]]);
   /* Le compte du cartouche est celui de `carryParts` — un seul calcul — plus les posologies, la
      seule chose que la question du DOCUMENT ajoute à celle de l'écran d'entrée. */
-  ok('le compte dit les blocs puis les posologies',
-     /^2 blocs · 1 posologie/.test(A.svCountsTxt(A.migrate({id:'c',title:'c',blocks:[{id:'a'},{id:'b'}],
+  // A_L1_8 (témoin réécrit) : les étapes, puis les posologies — l'unité de la session.
+  ok('le compte dit les étapes puis les posologies',
+     /^2 étapes · 1 posologie/.test(A.svCountsTxt(A.migrate({id:'c',title:'c',blocks:[{id:'a',items:['Un','Deux']},{id:'b'}],
        items:[{id:'i1',role:'dose',do:'ADRÉNALINE : 1 mg'}]}))));
+  group('A_L1_8 — une seule unité de progression (stepsDone / stepsSurTxt)');
+  eq('aucune aide → rien', A.stepsDone(null), {d:0,t:0});
+  eq('pluriel et singulier', [A.stepsSurTxt(0,12),A.stepsSurTxt(1,1),A.stepsSurTxt(3,12)],
+     ['0 étape cochée sur 12','1 étape cochée sur 1','3 étapes cochées sur 12']);
+  eq('aucune étape → aucun texte', A.stepsSurTxt(0,0), '');
 
   group('Lot Page — lire un repère (posoParts)');
   eq('nom et corps se coupent sur « : »', A.posoParts('ADRÉNALINE — IM : 0,5 mg'),
