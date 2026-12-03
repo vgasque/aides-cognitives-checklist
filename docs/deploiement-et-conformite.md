@@ -605,7 +605,7 @@ contenu de service, hors de tout soin — la qualification est inchangée.
 
 #### Le cas des questions écrites par l'IA, et de la veille d'après le titre (v5.180.0)
 
-**Les questions.** En mode « Revue par l'IA », IA branchée, les questions d'une révision sont écrites par l'IA d'après
+**Les questions.** En mode « Ouvertes · relues par votre IA » (« Revue par l'IA » avant la v6.4), IA branchée, les questions d'une révision sont écrites par l'IA d'après
 le texte de l'élément. Repassé à la grille : (1) aucune donnée de patient — la demande ne porte que le texte de
 l'utilisateur ; (2) rien d'individualisé : une question de révision n'est pas une conduite à tenir pour un cas ;
 (3) **l'IA n'écrit aucune valeur** : une question portant un chiffre n'est pas posée ; (4) **la réponse montrée est le
@@ -1068,7 +1068,7 @@ qui le suit là où il va déjà — synchronisation du compte, export — et ri
 
 Facultatif et éteint au départ : rien ne part tant qu'un compte n'a pas enregistré une clé, puis
 à chaque demande qu'il fait lui-même (« Faire relire », « Lire avec une IA », un cas clinique, et depuis la v5.180
-une révision en mode « Revue par l'IA », dont la carte annonce « Questions écrites par votre IA » : le texte de
+une révision en mode « Ouvertes · relues par votre IA », dont la carte annonce « Questions écrites par votre IA » : le texte de
 l'élément part alors, sans réponse ni question de l'utilisateur). Jamais pendant une
 session, jamais depuis un appareil temporaire. Sans compte ou sans clé, le § 3.6 (copier-coller) s'applique seul.
 
