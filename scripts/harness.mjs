@@ -325,7 +325,12 @@ async function repertoire(page) {
   /* … et ils partent d'un accueil SANS épingle : depuis A911 les exemples arrivent à l'Accès direct, et un témoin qui
      épingle pour mesurer (étoiles, tuiles, comptes de rangées) les désépinglerait. L'état réel du premier jour —
      lanceur, deux exemples épinglés — a son témoin propre, hors `amorce()`. */
+  /* A1025/A1032 — … et d'une veille ACTIVÉE : elle est éteinte à l'installation, or les témoins de la veille la
+     mesurent en marche (recherche, lecture, réglages). Même arbitrage que le seuil du lanceur : l'amorçage l'active,
+     sans dater le réglage (`_veilleCfg0` suit) ; l'état par défaut — éteinte, zéro requête — a son témoin propre, hors
+     `amorce()` (audit-doctrine, section A1025). */
   await page.evaluate(() => { LANCEUR_SEUIL = 1e9; pins = []; try { localStorage.setItem(spaceKey('ac-pins'), '[]'); } catch (e) {}
+    if (typeof veille !== 'undefined' && !veille.on) { veille.on = true; _veilleCfg0 = veilleCfg(veille); }
     if (state.view === 'library' || state.view === 'home') render(); });
   await page.waitForFunction(() => !!document.querySelector('.card-open'));
 }

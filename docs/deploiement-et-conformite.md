@@ -991,6 +991,18 @@ auto-exécutoire en tête de chaque appel, comme le partage de session.
 La veille interroge **PubMed** (National Library of Medicine, NIH, États-Unis) depuis l'appareil, pour les aides et
 les protocoles validés que l'utilisateur peut modifier.
 
+**Éteinte tant qu'elle n'est pas activée (v6.5, A1025).** À l'installation, la veille est éteinte : **aucune requête
+ne part vers PubMed, la HAS ou Crossref** avant que l'utilisateur ait touché « Activer la veille », sur la page
+« Veille », qui écrit d'abord ce qui partira (« L'app interroge PubMed avec les mots du titre de chaque aide, et lit
+les listes de la HAS et de la revue de la SFMU. Le contenu de vos aides ne part pas. ») et « Rien n'est envoyé tant
+que vous n'activez pas. ». La phrase de l'écran de bienvenue — « Sans compte, rien ne quitte cet appareil » — vaut
+donc pour une installation neuve, sans réserve. Tout ce qui suit dans ce paragraphe, ainsi que la lecture d'office
+(§ 2) et la veille app fermée (§ 3.10), ne décrit que ce qui se passe **après** cette activation. L'activation est un
+réglage : avec un compte, elle suit le compte (§ 3.8) — activée sur un appareil, la veille l'est sur les autres.
+**Installations d'avant la v6.5** : là où la veille avait déjà servi (une recherche faite, une parution reçue ou lue,
+un réglage touché), elle reste active — elle n'est pas coupée en silence ; là où elle n'avait jamais servi, elle est
+éteinte. Elle s'arrête par la pause (« En pause »), qui suit aussi le compte.
+
 **Ce qui part.** Pour chaque élément suivi : les **termes de recherche** (ceux que l'auteur a écrits, ou ceux tirés
 des articles cités dans les sources), l'abréviation des revues suivies, la date de validation de l'élément, et le nom
 de l'outil (« aides-cognitives »). Le fournisseur voit aussi l'**adresse IP** de l'appareil, comme tout site consulté.
@@ -1009,18 +1021,19 @@ revue, la date et le type des parutions trouvées, et l'état de lecture (lue, �
 Rien de cela n'est synchronisé à ce stade ; « Se déconnecter et effacer » l'efface avec le reste. Une parution « à
 confronter » devient une tâche du suivi (§ 3) : elle suit alors les règles du suivi.
 
-**Cadence et arrêt.** Au plus une recherche par semaine et par élément (depuis la v5.181, deux requêtes : celle de
+**Cadence et arrêt.** Rien avant l'activation (ci-dessus). Ensuite, au plus une recherche par semaine et par élément (depuis la v5.181, deux requêtes : celle de
 la portée choisie, puis les seules recommandations dans tout PubMed — les mêmes termes, rien de plus), jamais pendant une session, jamais sur un
 poste partagé. La veille se met en pause (Veille › Réglages, « Veille des parutions ») ou se coupe par élément (même fenêtre, page « Réglages de veille »).
 
-**Base légale et information.** Intérêt légitime de l'utilisateur à tenir sa documentation à jour ; l'écran de veille
+**Base légale et information.** Intérêt légitime de l'utilisateur à tenir sa documentation à jour, exercé par un geste
+explicite (l'activation) ; la carte d'activation dit ce qui partira, et l'écran de veille, une fois active,
 le rappelle (« La recherche envoie à PubMed […] les termes de veille, les numéros d'article cités dans vos sources (à
 défaut, les mots du titre de l'élément) et l'adresse IP de cet appareil. La HAS et Crossref (revue de la SFMU) ne
 reçoivent que cette adresse : leurs listes sont les mêmes pour tous »). Un établissement
 qui interdit toute requête sortante hors de son hébergeur retire PubMed de la CSP : la veille affiche alors « PubMed
 n'a pas répondu » et rien ne part.
 
-**Sources lues hors de PubMed (v5.183).** Quand la HAS ou la SFMU est suivie et qu'au moins un élément l'est, l'app
+**Sources lues hors de PubMed (v5.183).** Quand la veille est activée, que la HAS ou la SFMU est suivie et qu'au moins un élément l'est, l'app
 lit, une fois par jour au plus, le flux « Recommandations et guides » de la **HAS** (`www.has-sante.fr`, France) et la
 liste des articles des *Annales françaises de médecine d'urgence* chez **Crossref** (`api.crossref.org`, États-Unis).
 **Ce qui part : rien de l'utilisateur.** L'adresse demandée est fixe et la même pour tous (aucun terme, aucun titre,
@@ -1122,7 +1135,7 @@ quitte l'appareil.
 
 | Ce qui part | Vers | Contenu |
 |---|---|---|
-| Les réglages de veille | le serveur de l'application (`user_state`, clé `veille`) | le périmètre, les sociétés et revues suivies (dont celles ajoutées : nom, abréviation, adresse), la pause, et pour chaque aide ou protocole suivi son identifiant et ses termes de recherche |
+| Les réglages de veille | le serveur de l'application (`user_state`, clé `veille`) | le fait qu'elle est activée (v6.5, § 3.4), le périmètre, les sociétés et revues suivies (dont celles ajoutées : nom, abréviation, adresse), la pause, et pour chaque aide ou protocole suivi son identifiant et ses termes de recherche |
 | Les lectures | idem | pour chaque parution vue : son numéro PubMed, son état (lue, à confronter, écartée, remise à lire, mise en avant) et deux dates |
 | Les réglages d'IA | idem (clé `ia`) | les usages allumés, l'interrupteur « Révision », la lecture d'office et son nombre par jour, le plafond de demandes par jour (v5.189), et les **consignes personnelles** (un texte libre de l'utilisateur, 2 000 caractères au plus par usage) |
 
@@ -1187,7 +1200,8 @@ pas une mesure technique contre l'extraction : un membre peut toujours copier un
 
 Facultatif à deux titres : il faut que la tâche soit installée sur le serveur (`supabase/veille-cron.sql`), et que
 le compte choisisse un palier (Veille et IA › Réglages détaillés › App fermée, ou un niveau « Normal » ou
-« Soutenu »). Sinon rien de ce paragraphe n'existe. Jamais depuis un appareil temporaire, jamais sans compte.
+« Soutenu »). Sinon rien de ce paragraphe n'existe. Jamais depuis un appareil temporaire, jamais sans compte, et
+**jamais tant que la veille n'est pas activée** (v6.5, § 3.4) : sans activation, l'app n'écrit aucune demande préparée.
 
 | Ce qui part | De | Vers | Quand |
 |---|---|---|---|

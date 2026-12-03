@@ -1017,11 +1017,25 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('iaPrompt (relire, A879) : la règle dit de juger le sens, et le format porte « partiel »', [/Juge le SENS, pas les mots/.test(A.iaPrompt('relire',{q:'Q',texte:T,rep:'R'},'')),/"partiel":\[\{"vous"/.test(A.iaPrompt('relire',{q:'Q',texte:T,rep:'R'},''))].join('|'), 'true|true');}
   {const P=A.apprExos({title:'Tips régulation',body:'# Tips régulation\n\n## Orientation\n\nChoisir la structure selon le plateau technique.\nPrévenir le service receveur.\n\n### Structures\n\nClinique : pas de scanner la nuit.\nCHU : neurochirurgie et réanimation.\n\n## Divers\n\nRien'});
     eq('apprExos (A878) : la question d’une sous-section porte sa section parente (jamais le titre du document) ; une section d’une ligne courte ne fait pas une question', P.filter(x=>x.k==='libre').map(x=>x.q.replace(/ /g,' ')).join('|'), '« Orientation » : que retenez-vous ?|« Orientation › Structures » : que retenez-vous ?');}
+  group('A1025 — la veille est éteinte tant qu’on ne l’a pas activée');
+  {const on=x=>A.sanitizeVeille(x).on;
+    eq('sanitizeVeille (A1025) : installation neuve → éteinte ; `on` écrit fait foi, dans les deux sens', [on(null),on({}),on({socs:['has','sfmu']}),on({on:true}),on({on:false,at:5,cu:9,st:{'pm:1':{s:'lu',at:1}}}),on({on:'true'})].join('|'), 'false|false|false|true|false|false');
+    eq('veilleAvantOn (A1025) : un état d’AVANT ce champ où la veille a servi reste actif (recherche faite, parution lue, réglage touché, liste reçue, pause)', [{at:5},{cu:3},{st:{'pm:1':{s:'lu',at:1}}},{ca:{f1:{at:1}}},{els:{f1:{m:'off'}}},{fx:{at:9,ids:[]}},{pause:'inf'},{scope:'all'},{socx:[{id:'xa',n:'N',ta:'T'}]}].map(x=>A.veilleAvantOn(x)&&on(x)).join('|'), 'true|true|true|true|true|true|true|true|true');
+    eq('veilleAvantOn : rien qui prouve un usage → non (ni tableau, ni objets vides, ni zéro)', [null,[],{},{at:0,cu:0,st:{},ca:{},fx:{at:0}},{socs:['has']},'x'].map(x=>A.veilleAvantOn(x)).join('|'), 'false|false|false|false|false|false');
+    const N=A.sanitizeVeille(null),M1=A.etatMerge('veille',N,{cu:7,on:true,scope:'all'});
+    eq('etatMerge (A1025) : activée sur un autre appareil → active ici', [M1.v.on,M1.change,M1.v.scope].join('|'), 'true|true|all');
+    const M2=A.etatMerge('veille',N,{st:{'pm:1':{s:'lu',at:4,u:4}}});
+    eq('etatMerge (A1025) : l’état d’un compte écrit par un appareil d’avant (sans `on`, même sans réglage daté) vaut « active »', [M2.v.on,M2.change].join('|'), 'true|true');
+    const M3=A.etatMerge('veille',N,{});
+    eq('etatMerge (A1025) : un compte sans état de veille n’active rien', [M3.v.on,M3.change,M3.pousse].join('|'), 'false|false|false');
+    const M4=A.etatMerge('veille',A.sanitizeVeille({on:true,cu:2}),{cu:9,on:false,scope:'all'});
+    eq('etatMerge (A1025) : la synchro n’éteint jamais — l’appareil garde « active », adopte les réglages plus récents et renvoie le sien', [M4.v.on,M4.v.scope,M4.pousse].join('|'), 'true|all|true');
+    eq('etatOut (A1025) : « activée » voyage, en booléen strict', [A.etatOut('veille',A.sanitizeVeille({on:true})).on,A.etatOut('veille',N).on].join('|'), 'true|false');}
   group('A875 — l’état personnel synchronisé');
   {const V=A.sanitizeVeille({cu:5,scope:'all',pause:'inf',st:{'pm:1':{s:'lu',at:10},'pm:2':{s:'',at:20,u:30},'pm:3':{s:'',at:0},'pm:4':{s:'ec',at:40,u:50,star:true}},pub:{'pm:1':{t:'T'}},ca:{f1:{at:1,k:'q',ids:['pm:1']}}});
     eq('sanitizeVeille (A875) : `u` vaut `at` à défaut ; une entrée remise à zéro est GARDÉE (elle reviendrait de l’autre appareil) ; sans date ni état, rien', JSON.stringify(V.st), '{"pm:1":{"s":"lu","at":10,"u":10},"pm:2":{"s":"","at":20,"u":30},"pm:4":{"s":"ec","at":40,"u":50,"star":true}}');
     const O=A.etatOut('veille',V);
-    eq('etatOut : la veille voyage sans ses caches (ni parutions trouvées, ni recherches gardées, ni heure du dernier passage)', Object.keys(O).sort().join(','), 'cu,els,pause,scope,socs,socx,st');
+    eq('etatOut : la veille voyage sans ses caches (ni parutions trouvées, ni recherches gardées, ni heure du dernier passage)', Object.keys(O).sort().join(','), 'cu,els,on,pause,scope,socs,socx,st');
     eq('etatOut : l’IA voyage sans ce que l’appareil sait de la clé', Object.keys(A.etatOut('ia',A.sanitizeIa({on:true,cu:3,srv:{p:'claude',m:'m',h:'abcd'}}))).sort().join(','), 'auto,bg,cap,cons,cu,on,rev,t');
     const L=A.sanitizeVeille({cu:5,scope:'soc',st:{'pm:1':{s:'lu',at:10,u:10},'pm:2':{s:'lu',at:20,u:20},'pm:9':{s:'ec',at:5,u:5}},pub:{'pm:1':{t:'T'}},ca:{f1:{at:1,k:'q',ids:['pm:1']}}});
     const M=A.etatMerge('veille',L,{cu:9,scope:'all',pause:'inf',st:{'pm:1':{s:'ec',at:11,u:11},'pm:2':{s:'',at:15,u:15},'pm:7':{s:'cf',at:3,u:3}}});

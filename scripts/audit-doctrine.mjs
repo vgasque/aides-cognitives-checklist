@@ -396,7 +396,7 @@ await sec('Lot Page · une seule grille, la même image aux trois formats', asyn
     /* PAS `amorce()` ici, à dessein : cette sonde injecte SA fiche et ne pose pas les exemples —
        le clic « Commencer » seul n'est pas une copie du geste partagé, c'est un autre trajet. */
     await page.evaluate(async f=>{
-      const b=[...document.querySelectorAll('button')].find(x=>/Commencer/.test(x.textContent))||document.querySelector('#welcomeModal.on .ai-x');if(b)b.click();
+      const b=[...document.querySelectorAll('button')].find(x=>/Commencer/.test(x.textContent))||document.querySelector('#welcomeModal.on [data-aix]');if(b)b.click();
       await __acCalme(120);
       const nf=migrate(JSON.parse(JSON.stringify(f)));await Data.put(nf);fiches.push(nf);
       state.view='read';state.fiche=nf;state.readMode='static';render();
@@ -3036,7 +3036,7 @@ await sec('ACCUEIL · l\'état vide n\'offre que ce qu\'on peut créer ici', asy
   // ⚠ PAS `amorce()` ici : elle POSE les fiches d'exemple, or le sujet mesuré est la bibliothèque
   // VIDE. On traverse l'écran de bienvenue et l'on s'arrête là — c'est le vrai point d'entrée.
   await page.evaluate(()=>{const b=[...document.querySelectorAll('button')]
-    .find(x=>/Commencer/.test(x.textContent))||document.querySelector('#welcomeModal.on .ai-x');if(b)b.click();});
+    .find(x=>/Commencer/.test(x.textContent))||document.querySelector('#welcomeModal.on [data-aix]');if(b)b.click();});
   await page.waitForFunction(()=>document.body.classList.contains('view-home'));
   const lire=()=>page.evaluate(()=>({
     cartes:document.querySelectorAll('.emp-intro').length,
@@ -11247,7 +11247,7 @@ await sec('A344 · le tracé ne touche rien, et le papier se pagine avant d\'êt
   /* PAS `amorce()` ici, à dessein : comme la sonde de la grille, celle-ci injecte SA fiche — une
      décision imbriquée, un renvoi de boucle et une sortie, c'est-à-dire les trois formes de voie. */
   await page.evaluate(async()=>{
-    const b=[...document.querySelectorAll('button')].find(x=>/Commencer/.test(x.textContent))||document.querySelector('#welcomeModal.on .ai-x');if(b)b.click();
+    const b=[...document.querySelectorAll('button')].find(x=>/Commencer/.test(x.textContent))||document.querySelector('#welcomeModal.on [data-aix]');if(b)b.click();
     await __acCalme(150);
     const it=(n)=>Array.from({length:n},(_,i)=>'Étape '+(i+1)+' :: réponse attendue '+(i+1));
     const f=migrate({id:'aud-a344',title:'Audit — voies',start:'a',blocks:[
@@ -16690,6 +16690,116 @@ await sec('Session · A920-A922 sur-titre sans « Session », Horodater sans ala
     nP=(u.page.match(/^(\d+) étapes?/)||[])[1],nF=(u.fin.match(/sur (\d+)$/)||[])[1];
   t('A922 · l’entrée, la session, la Page et la carte de fin comptent en ÉTAPES, et le même total',
     !!nE&&nE===nS&&nS===nP&&nP===nF&&!/\bblocs?\b/.test(entree+u.session+u.page+u.fin),JSON.stringify({entree,...u}));
+  await page.close();
+});
+
+/* A1025 — RIEN NE SORT D'UNE INSTALLATION NEUVE. La veille partait seule 8 s après le premier lancement (PubMed avec
+   les mots du titre des aides, la HAS, Crossref), contre « Sans compte, rien ne quitte cet appareil ».
+   ⚠ PAS `amorce()` ici : elle ACTIVE la veille (les autres témoins la mesurent en marche) — le sujet est l'état par
+   défaut. On passe par le vrai point d'entrée : la bienvenue, « Découvrir avec 2 exemples ». */
+await sec('A1025-A1026 · installation neuve : zéro requête hors de l’origine ; la page « Veille » est une carte ; un toucher l’active', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  const dehors=[],cors={'access-control-allow-origin':'*'};
+  page.on('request',q=>{const u=q.url();if(!/^http:\/\/localhost:\d+\//.test(u)&&!/^(?:data|blob):/.test(u))dehors.push(u);});
+  await page.route(/^https:\/\//,r=>r.fulfill({status:404,headers:cors,body:'nf'}));   // rien ne dépend du réseau : toute demande sortante est comptée, puis éconduite
+  await page.goto(`http://localhost:${port}/index.html`);
+  await page.waitForFunction(()=>!document.querySelector('.boot-load'));
+  const b0=await page.evaluate(()=>({promesse:/Sans compte, rien ne quitte cet appareil/.test(document.getElementById('welcomeModal').textContent),
+    croix:!!document.querySelector('#welcomeModal .ai-x'),aix:!!document.querySelector('#welcomeGo[data-aix]')}));
+  t('A1031 · la bienvenue garde sa promesse, « Partir de zéro » reste et le ✕ est parti',b0.promesse&&!b0.croix&&b0.aix,JSON.stringify(b0));
+  await page.click('#welcomeSeed');
+  await page.waitForFunction(()=>typeof fiches!=='undefined'&&fiches.length>=2);
+  await page.waitForTimeout(15000);   // horloge : la recherche d'office partait à 8 s — le témoin négatif attend près du double
+  const e0=await page.evaluate(()=>({on:veille.on,actif:veilleActive(),n:veilleN(),at:veille.at,sto:localStorage.getItem(spaceKey('ac-veille'))}));
+  t('A1025 · 15 s après une installation neuve : aucune requête hors de l’origine',dehors.length===0,dehors.join(' · ')||'0');
+  t('A1025 · la veille est éteinte, rien n’est écrit ni compté',e0.on===false&&e0.actif===false&&e0.n===0&&!e0.at&&e0.sto===null,JSON.stringify(e0));
+  const v=await page.evaluate(async()=>{veilleOpenView();await __acCalme(300);const V=document.getElementById('veilleView'),o={};
+    o.titre=(V.querySelector('.vl-off-t')||{}).textContent;o.txt=V.textContent;o.cartes=V.querySelectorAll('.vl-off').length;
+    o.reste=V.querySelectorAll('.vl-st,.vl-tabs,.empty,.su-foot,.hint,[data-vlset],[data-vlfel]').length;
+    const b=V.querySelector('[data-vlact]'),r=b.getBoundingClientRect();o.btn=b.textContent;o.h=Math.round(r.height);
+    return o;});
+  t('A1026 · éteinte, la page « Veille » est UNE carte : titre, ce qui part, le bouton, la promesse',
+    v.cartes===1&&v.titre==='Suivre ce qui paraît sur vos aides'&&v.btn==='Activer la veille'&&v.h>=44
+    &&/interroge PubMed avec les mots du titre de chaque aide/.test(v.txt)&&/Le contenu de vos aides ne part pas\./.test(v.txt)&&/Rien n’est envoyé tant que vous n’activez pas\./.test(v.txt),JSON.stringify(v));
+  t('A1026 · ni bande d’état, ni onglets, ni encadré vide, ni « à régler », ni paragraphe du bas',v.reste===0,String(v.reste));
+  const s=await page.evaluate(async()=>{veilleModal.classList.remove('on');iaSetOpen();await __acCalme(300);const B=document.getElementById('iaSetBody'),o={};
+    o.txt=B.textContent;o.porte=!!B.querySelector('[data-vioff][data-vldoor]');o.regl=!!B.querySelector('[data-iapg="veille"],[data-vlpause]');
+    B.querySelector('[data-vioff]').click();await __acCalme(300);o.mene=veilleModal.classList.contains('on')&&!iaSetModal.classList.contains('on')&&veille.on===false;return o;});
+  t('A1026 · « Veille et IA » : « éteinte · rien n’est envoyé », sans réglage ; la rangée mène à la page et n’active rien',
+    s.porte&&!s.regl&&/éteinte · rien n’est envoyé/.test(s.txt)&&s.mene,JSON.stringify({porte:s.porte,regl:s.regl,mene:s.mene}));
+  t('A1025 · ouvrir la page et les réglages n’a rien envoyé',dehors.length===0,dehors.join(' · ')||'0');
+  await page.click('#veilleView [data-vlact]');
+  await page.waitForFunction(()=>veille.on===true&&!_vlBusy&&!document.querySelector('#veilleView .vl-off'));
+  await calme(page, 400);
+  const a=await page.evaluate(()=>({on:veille.on,cu:veille.cu>0,sto:JSON.parse(localStorage.getItem(spaceKey('ac-veille'))).on,tabs:!!document.querySelector('#veilleView .vl-tabs')}));
+  t('A1025 · « Activer la veille » : la recherche part (PubMed, HAS, Crossref), l’état est écrit et daté, la page redevient la liste',
+    a.on===true&&a.cu&&a.sto===true&&a.tabs&&dehors.some(u=>/eutils\.ncbi\.nlm\.nih\.gov/.test(u))&&dehors.some(u=>/has-sante\.fr/.test(u))&&dehors.some(u=>/api\.crossref\.org/.test(u)),JSON.stringify(a)+' '+dehors.length+' requête(s)');
+  await page.reload();await page.waitForFunction(()=>!document.querySelector('.boot-load')&&typeof veille!=='undefined');
+  t('A1025 · au rechargement, la veille activée le reste',await page.evaluate(()=>veille.on===true&&veilleActive()),'');
+  // Une installation d'AVANT ce champ où la veille a servi : elle n'est pas coupée en silence.
+  await page.evaluate(()=>{const o=JSON.parse(localStorage.getItem(spaceKey('ac-veille')));delete o.on;o.cu=0;o.at=Date.now()-864e5;localStorage.setItem(spaceKey('ac-veille'),JSON.stringify(o));});
+  await page.reload();await page.waitForFunction(()=>!document.querySelector('.boot-load')&&typeof veille!=='undefined');
+  const av=await page.evaluate(()=>({on:veille.on,cu:veille.cu>0}));
+  t('A1025 · un état d’avant ce champ où la veille a servi reste actif, et se date pour suivre le compte',av.on===true&&av.cu,JSON.stringify(av));
+  await page.close();
+});
+
+/* A1027-A1031 — LES PETITS ÉCRANS DE LA PLANCHE 12 : la feuille « Partager » dessinée avant le code, le compte-rendu
+   sans section vide et avec l'heure du minuteur, un seul bouton d'enregistrement, la note de « Créer » dans l'atelier,
+   la bienvenue qui se ferme sans ✕. */
+await sec('A1027-A1031 · Partager dessinée avant le code ; compte-rendu sans section vide, minuteur daté, « Enregistrer… » ; note de « Créer » dans l’atelier ; bienvenue sans ✕', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await page.waitForFunction(()=>!document.querySelector('.boot-load'));
+  // La bienvenue, AVANT l'amorçage : Échap passe par le bouton désigné (`data-aix`), faute de ✕.
+  const w=await page.evaluate(async()=>{const m=document.getElementById('welcomeModal'),o={ouverte:m.classList.contains('on'),lbl:document.getElementById('welcomeGo').textContent};
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(200);
+    o.fermee=!m.classList.contains('on');o.note=localStorage.getItem('ac-onboarded');return o;});
+  t('A1031 · sans ✕, Échap ferme la bienvenue par « Partir de zéro »',w.ouverte&&w.lbl==='Partir de zéro'&&w.fermee&&w.note==='1',JSON.stringify(w));
+  await amorce(page);
+  const w2=await page.evaluate(()=>{openWelcome();const l=document.getElementById('welcomeGo').textContent;document.getElementById('welcomeGo').click();return l+'|'+document.getElementById('welcomeModal').classList.contains('on');});
+  t('A1031 · rouverte avec des éléments, le bouton qui ferme s’écrit « Fermer »',w2==='Fermer|false',w2);
+  const c=await page.evaluate(async()=>{await openCreateDlg();await __acCalme(300);const B=document.getElementById('createBody'),o={portes:['crtManual','crtProto','crtIA','crtImport'].filter(i=>!!document.getElementById(i)).length,note:B.querySelectorAll('.crt-note').length};
+    closeCreateDlg();const e=document.getElementById('impEtat');o.atelier=!!e&&!!e.closest('#impModal')&&/Un import garde l'état de son fichier/.test(e.textContent)&&/Brouillon/.test(e.textContent);return o;});
+  t('A1030 · « Créer » garde ses 4 portes sans la note ; elle est en tête de l’atelier d’import',c.portes===4&&c.note===0&&c.atelier,JSON.stringify(c));
+  await ouvrirFiche(page,/Arrêt cardiaque/);await demarrerSession(page);
+  // Le rassemblement réseau est TENU par le témoin : la feuille doit être dessinée pendant qu'il dure.
+  const p0=await page.evaluate(async()=>{window.__lache=null;slGatherDone=()=>new Promise(r=>{window.__lache=r;});
+    startShareLocal(Runtime.fiche);for(let i=0;i<40&&!window.__lache;i++)await __acCalme(50);await __acCalme(150);
+    const B=document.getElementById('shareBody'),f=B.querySelector('.sl-wait'),r=f?f.getBoundingClientRect():{width:0,height:0},b=document.getElementById('slScanBtn');
+    return {tenu:!!window.__lache,ouverte:shareModal.classList.contains('on'),etapes:B.querySelectorAll('.sl-step').length,cadre:!!f,mot:f?f.textContent:'',w:Math.round(r.width),h:Math.round(r.height),qr:!!B.querySelector('.qr'),scan:!!b&&b.disabled,fin:!!document.getElementById('slEnd')};});
+  t('A1027 · pendant l’attente du réseau : les 3 étapes et le cadre du code sont dessinés, seul le code manque',
+    p0.tenu&&p0.ouverte&&p0.etapes===3&&p0.cadre&&/le code arrive ici/.test(p0.mot)&&!p0.qr&&p0.scan&&p0.fin&&p0.w>=200&&Math.abs(p0.w-p0.h)<=1,JSON.stringify(p0));
+  const p1=await page.evaluate(async()=>{window.__lache();for(let i=0;i<40&&!document.querySelector('#shareBody .qr,#shareBody #ltQr,#shareBody [data-shmode]')&&document.querySelector('#shareBody .sl-wait');i++)await __acCalme(50);
+    const B=document.getElementById('shareBody'),b=document.getElementById('slScanBtn'),direct=SL&&SL.phase==='offer';
+    return {direct,cadre:!!B.querySelector('.sl-wait'),qr:!!B.querySelector('.qr'),scan:!!b&&!b.disabled,charge:!!(SL&&SL.payload)};});
+  t('A1027 · le code arrive dans son cadre (ou, sans adresse locale, la feuille « par l’écran » prend la place) ; « Scanner la réponse » s’ouvre avec lui',
+    !p1.cadre&&p1.charge&&(p1.direct?p1.qr&&p1.scan:true),JSON.stringify(p1));
+  // Arrêté pendant l'attente : l'offre en vol est jetée, rien n'écrit sur un partage qui n'existe plus.
+  const p2=await page.evaluate(async()=>{document.getElementById('slEnd')&&document.getElementById('slEnd').click();await __acCalme(100);SL=null;slSb.optic=false;window.__lache=null;
+    startShareLocal(Runtime.fiche);for(let i=0;i<40&&!window.__lache;i++)await __acCalme(50);
+    document.getElementById('slEnd').click();await __acCalme(50);const l=window.__lache;l();await __acCalme(300);
+    return {sl:SL===null,fermee:!shareModal.classList.contains('on')};});
+  t('A1027 · « Arrêter » pendant l’attente : l’offre en vol est jetée',p2.sl&&p2.fermee,JSON.stringify(p2));
+  // Le compte-rendu : une session sans heure notée, un minuteur lancé, une étape cochée.
+  const r=await page.evaluate(async()=>{const R=Runtime,T=Object.values(R.timers),avant=Date.now();toggleTimer(T[0]);
+    R.checked['s:'+R.fiche.blocks[0].id+':0']=true;const o={first:T[0].firstAt>=avant,autre:T[1]?T[1].firstAt||0:0};
+    resetTimer(T[0]);o.garde=T[0].firstAt>=avant;toggleTimer(T[0]);
+    endSession(R);for(let i=0;i<40&&!lastEndedSession;i++)await __acCalme(50);for(let i=0;i<40&&!sessions.some(x=>x.id===lastEndedSession.id&&!x.live);i++)await __acCalme(50);const s=sessions.find(x=>x.id===lastEndedSession.id);o.snap=JSON.stringify(Object.values(s.timers).map(x=>typeof x.firstAt));
+    exportSessionReport(s.id);await __acCalme(300);const B=document.getElementById('reportBody');o.txt=B.textContent.replace(/\s+/g,' ');
+    o.h2=[...B.querySelectorAll('h2')].map(x=>x.textContent.trim());o.lignes=[...B.querySelectorAll('table tr')].map(x=>x.textContent.replace(/\s+/g,' ').trim()).filter(x=>/cycle\(s\)/.test(x));
+    o.doc=/Chronologie des actions/.test(_reportDoc);o.btns=[...document.querySelectorAll('#reportModal .rp-acts button')].map(x=>x.textContent);
+    document.getElementById('reportSave').click();await __acCalme(400);o.menu=[...document.querySelectorAll('[role="option"]')].filter(x=>x.offsetParent).map(x=>x.textContent.replace(/\s+/g,' ').trim());return o;});
+  t('A1028 · le premier lancement d’un minuteur est daté, gardé par la remise à zéro, écrit dans la session — et seulement pour un minuteur lancé',
+    r.first&&r.garde&&!r.autre&&/^\["number"(,"undefined")*\]$/.test(r.snap),JSON.stringify({first:r.first,garde:r.garde,autre:r.autre,snap:r.snap}));
+  t('A1028 · le compte-rendu écrit « lancé à HH:MM:SS » pour le minuteur lancé, rien pour l’autre',
+    r.lignes.length>=2&&/· lancé à \d\d:\d\d:\d\d$/.test(r.lignes[0])&&!/lancé à/.test(r.lignes.slice(1).join(' ')),r.lignes.join(' ‖ '));
+  t('A1029 · sans heure notée, pas de « Chronologie des actions » (aperçu et document) ; « Étapes réalisées · 1 »',
+    !r.h2.some(x=>/Chronologie/.test(x))&&!r.doc&&!/Aucune heure notée/.test(r.txt)&&r.h2.some(x=>/^Étapes réalisées · 1$/.test(x)),r.h2.join(' | '));
+  t('A1029 · un seul bouton, « Enregistrer… », qui propose le PDF ou le fichier',
+    r.btns.join('|')==='Enregistrer…'&&r.menu.length===2&&/^En PDF/.test(r.menu[0])&&/^Fichier \.html/.test(r.menu[1]),JSON.stringify({b:r.btns,m:r.menu}));
   await page.close();
 });
 
