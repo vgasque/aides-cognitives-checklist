@@ -237,7 +237,7 @@
                   sur un bloc lors d'une boucle a un seq distinct -> cases neuves,
                   les cases des visites précédentes ne sont pas effacées),
                 counters{idCompteur:valeur},
-                timers{idMinuteur:{elapsedMs, cycles}},
+                timers{idMinuteur:{elapsedMs, cycles, running, stoppedAt, firstAt?(heure du 1er lancement, A1028)}},
                 events[ {id, t(horodatage ms), label?, ref?, origT?, voidAt?, a?, annex?} ]
                   (journal d'horodatage des actions. `id` et `t` seuls sont TOUJOURS présents ;
                    les six autres clés dépendent du chemin qui a créé le repère.
@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-UojIrVz10Cjv/PZDycpO2irnrH6CkzzPpXJ4pYKChPo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-H2SVcItTWyLBzxlINr168jfdiAMIgaGGTLQ4592/XaI='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3629,6 +3629,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      (son « ▾ »), « Tout marquer lu » sous un groupe (`.vl-all`) ; la rangée d'un interrupteur de « Veille et
      IA » (`.vi-row` : le libellé prend la place, l'interrupteur de l'app reste à droite). */
   .vl-list{min-width:0}
+  /* A1025 : la carte de la veille éteinte — un titre, ce qui partira, le bouton, la promesse. Bornée à 420 px : au
+     bureau, une carte d'une phrase ne s'étire pas sur la page. */
+  .vl-off{max-width:420px;padding:16px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--work)}
+  .vl-off-t{margin:0 0 8px;font-size:var(--t-step);font-weight:800;line-height:1.3;color:var(--ink)}
+  .vl-off-p{margin:0 0 16px;font-size:var(--t-body);line-height:1.5;color:var(--ink-2)}
+  .vl-off-b{width:100%;min-height:44px}
+  .vl-off-n{margin:12px 0 0;font-size:var(--t-meta);font-weight:600;text-align:center;color:var(--ink-2)}
   .vl-q,.ia-in{display:block;width:100%;min-height:40px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item)}
   @media (pointer:coarse){.vl-q,.ia-in{font-size:16px}}
   .vl-q:focus-visible,.ia-in:focus-visible{outline:2px solid var(--act);outline-offset:2px}
@@ -8196,6 +8203,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      doit pas letterboxer un SVG dont la largeur suit min(100%,260px). */
   #shareBody .qr,#jsAnswer .qr{display:block;width:min(100%,260px);height:auto;margin:14px auto 6px;
     background:var(--paper);border:1px solid var(--line);border-radius:var(--r-1);padding:12px}
+  /* A1027 : le cadre du code, à la boîte exacte du code (carré de 260 px au plus) — rien ne bouge quand il arrive. */
+  #shareBody .sl-wait{display:grid;place-items:center;width:min(100%,260px);aspect-ratio:1;margin:14px auto 6px;border:1.5px dashed var(--line);border-radius:var(--r-2);font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   #shareBody .sl-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
   #shareBody .sl-actions .btn{width:100%;min-height:48px;justify-content:center}
   #shareBody .sl-actions .btn.ghost{min-height:44px}
@@ -11444,6 +11453,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
 <div class="ai-modal page" id="impModal" role="dialog" aria-modal="true" aria-labelledby="impTitle"><div class="ai-card">
   <div class="ai-top"><h3 id="impTitle">Importer</h3><button class="ai-x" aria-label="Fermer">×</button></div>
   <p class="imp-intro" id="impIntro"></p>
+  <!-- A1030 : la note que portait « Créer », là où elle s'applique. -->
+  <p class="imp-intro" id="impEtat">Un import garde l'état de son fichier ; rédigé avec l'IA, un fichier sans état entre en <strong>○ Brouillon</strong>.</p>
   <!-- A159 — LE BANDEAU N'EST PAS UN RÉGLAGE GLOBAL À CÔTÉ DES RANGÉES : c'est la même commande
        que celle d'une rangée, appliquée aux COCHÉES. Il affiche donc leur valeur COMMUNE, et
        « Plusieurs » quand elles diffèrent — il ne prétend jamais à une valeur que les rangées
@@ -11705,8 +11716,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     </details>
   </div>
 </div>
+<!-- A1031 : plus de ✕ — « Partir de zéro » fermait déjà, comme lui (A908) : un seul des deux reste, le bouton, qui dit
+     ce qu'il fait. Il porte `data-aix` : Échap, le retour système et le tirer-vers-le-bas passent par lui (`modalX`). -->
 <div class="ai-modal" id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="welcomeModalTitle"><div class="ai-card dlg-480 wl-card">
-  <div class="ai-top"><button class="ai-x" aria-label="Fermer">×</button></div>
   <div class="wl-mark" aria-hidden="true">✓</div>
   <h3 id="welcomeModalTitle" class="wl-t">Les bons gestes, cochés au bon moment.</h3>
   <p class="wl-p">Parcours de crise à cocher, protocoles à relire : vos aides se déroulent avec le chrono et les minuteurs sous les yeux. Hors ligne, sur cet appareil.</p>
@@ -11717,7 +11729,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     <!-- A908 : « Me connecter » devient la deuxième porte, et dit qu'elle est facultative — sans ce mot, un bouton plein
          laisserait croire qu'un compte est exigé, contre « Sans compte, rien ne quitte cet appareil » juste au-dessus. -->
     <button class="btn wl-btn wl-sec" id="welcomeLogin">Me connecter<span class="wl-sub">facultatif · retrouver mes aides et mon équipe</span></button>
-    <div class="wl-links"><button type="button" class="wl-lnk" id="welcomeGo">Partir de zéro</button><span aria-hidden="true">·</span><button type="button" class="wl-lnk" id="welcomeJoin">Rejoindre une session</button></div>
+    <div class="wl-links"><button type="button" class="wl-lnk" id="welcomeGo" data-aix>Partir de zéro</button><span aria-hidden="true">·</span><button type="button" class="wl-lnk" id="welcomeJoin">Rejoindre une session</button></div>
   </div>
 </div></div>
 <!-- Aperçu de compte-rendu de session : visualisation DANS l'app, puis sortie PDF ou fichier .html.
@@ -11731,11 +11743,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      ce qu'AC 120-71B §5.5 proscrit (le dialogue ouvert porte l'imprimante papier juste à côté du
      choix « PDF »). Le fichier .html RESTE, en secondaire et sous son vrai nom : c'est un document
      autonome, lisible sans aucun visualiseur, et la seule sortie qui ne dépende pas du dialogue
-     d'impression du système — donc le repli quand celui-ci manque (PWA installée sur iOS). -->
+     d'impression du système — donc le repli quand celui-ci manque (PWA installée sur iOS).
+     A1029 (v6.5) : les deux boutons deviennent UN, « Enregistrer… », qui propose « En PDF » ou « Fichier .html ». -->
 <div class="ai-modal" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle"><div class="ai-card">
   <div class="ai-top"><h3 id="reportModalTitle">Compte-rendu de session</h3><button class="ai-x" aria-label="Fermer">×</button></div>
   <div id="reportBody" class="report-preview ai-body"></div>
-  <div class="rp-acts"><button class="btn" id="reportDownload">Fichier .html</button><button class="btn primary" id="reportPrint">Enregistrer en PDF</button></div>
+  <div class="rp-acts"><button class="btn primary" id="reportSave" aria-haspopup="listbox" aria-expanded="false">Enregistrer…</button></div>
 </div></div>
 <!-- A641 : « Joindre un document existant », « Voir aussi » et la cible d'une complication ne sont plus des fenêtres
      centrées : ce sont des choix d'`openPickMenu` (déroulant flottant au bureau, feuille au téléphone, recherche). -->
@@ -14430,7 +14443,10 @@ const collItems=c=>{const by=new Map((fiches||[]).concat(protocols||[]).filter(x
    d'équipe viennent avec le serveur (lot 5 d'A850). Jamais en session, jamais sur un poste partagé (A647).
    ⚠ NON ESSAYÉ CONTRE LE VRAI PubMed depuis l'environnement de rédaction (réseau fermé) : les formats suivis sont ceux
    de la documentation E-utilities ; l'audit joue des réponses simulées. Si le navigateur refuse l'appel (CORS), l'écran
-   le dit (« PubMed n'a pas répondu ») et la recherche passera par le serveur. */
+   le dit (« PubMed n'a pas répondu ») et la recherche passera par le serveur.
+   A1025 (v6.5) — ÉTEINTE TANT QU'ON NE L'A PAS ACTIVÉE : aucune requête (PubMed, HAS, Crossref) avant « Activer la
+   veille », sur la page qui dit ce qui part (`veille.on`, `veilleActive`). « Sans compte, rien ne quitte cet appareil »
+   — la bienvenue — en dépend : ne jamais rétablir une recherche d'office. */
 const VEILLE_KEY='ac-veille',VEILLE_API='https://eutils.ncbi.nlm.nih.gov/entrez/eutils/',VEILLE_AGE=7*864e5;
 /* Le catalogue de départ (A850). `ta` : l'abréviation NLM de la revue de la société, pour PubMed ; vide = la société
    n'a pas de revue indexée, elle se suit par lien. `url` : sa page d'accueil (constante livrée, jamais une adresse reçue). */
@@ -14466,6 +14482,13 @@ function veilleLecOk(x){if(!x||typeof x!=='object'||!x.r||typeof x.r!=='object'|
     out.r.points.push({cite:c,effet:['confirme','nuance','contredit'].indexOf(q.effet)>=0?q.effet:'nuance',grade:/^[\p{L}\d\s+\-.,:’'()\/]+$/u.test(g)&&/\p{L}/u.test(g)?g:'',note:N(q.note),src});});
   (Array.isArray(r.absents)?r.absents:[]).slice(0,8).forEach(a=>{const t=N(a);if(t)out.r.absents.push(t);});
   return out;}
+/* A1025 — LA VEILLE EST ÉTEINTE TANT QU'ON NE L'A PAS ACTIVÉE (amende A852, A877). `on` est le seul champ qui autorise
+   une requête vers PubMed, la HAS ou Crossref. Écrit par cette version, il fait foi. ABSENT, c'est un état d'AVANT ce
+   champ : il vaut « active » si la veille y a déjà servi (une recherche faite, une parution reçue, lue ou écartée, un
+   réglage touché) — une installation où elle tournait n'est pas coupée en silence, et l'état d'un compte écrit par un
+   appareil d'avant reste « active » sur les autres. Rien de tout cela (installation neuve) : éteinte. PURE, testée. */
+function veilleAvantOn(x){const n=v=>typeof v==='number'&&isFinite(v)&&v>0,k=o=>!!o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length>0;
+  return !!x&&typeof x==='object'&&(n(x.at)||n(x.cu)||k(x.ca)||k(x.st)||k(x.els)||k(x.pub)||!!(x.fx&&typeof x.fx==='object'&&n(x.fx.at))||!!x.pause||x.scope==='all'||(Array.isArray(x.socx)&&x.socx.length>0));}
 function sanitizeVeille(x){x=(x&&typeof x==='object')?x:{};
   const ok=VEILLE_SOCS.map(s=>s.id),tiers=VEILLE_TIERS.map(t=>t[0]);
   /* A863 : les revues et sociétés AJOUTÉES par l'utilisateur. Un nom, une abréviation de revue telle que PubMed l'écrit
@@ -14473,7 +14496,7 @@ function sanitizeVeille(x){x=(x&&typeof x==='object')?x:{};
   const socx=[];(Array.isArray(x.socx)?x.socx:[]).slice(0,20).forEach(v=>{if(!v||typeof v!=='object')return;
     const id=String(v.id||''),nom=sstr(v.n,40).trim(),ta=veilleTerm(sstr(v.ta,80)),url=VEILLE_URL_RX.test(String(v.url||''))?String(v.url).slice(0,200):'';
     if(/^x[a-z0-9]{1,12}$/.test(id)&&nom&&(ta||url)&&!socx.some(y=>y.id===id)){socx.push({id,n:nom,ta,url});ok.push(id);}});
-  const o={scope:x.scope==='all'?'all':'soc',socs:Array.isArray(x.socs)?x.socs.filter((v,i,a)=>ok.indexOf(v)>=0&&a.indexOf(v)===i):ok.slice(),
+  const o={on:x.on===true||(x.on!==false&&veilleAvantOn(x)),scope:x.scope==='all'?'all':'soc',socs:Array.isArray(x.socs)?x.socs.filter((v,i,a)=>ok.indexOf(v)>=0&&a.indexOf(v)===i):ok.slice(),
     pause:(x.pause==='inf'||/^\d{4}-\d{2}-\d{2}$/.test(String(x.pause||'')))?String(x.pause):'',at:(typeof x.at==='number'&&isFinite(x.at)&&x.at>0)?x.at:0,
     cu:(typeof x.cu==='number'&&isFinite(x.cu)&&x.cu>0)?x.cu:0,   // A875 : l'heure du dernier changement de RÉGLAGE (le bloc le plus récent gagne entre deux appareils)
     els:Object.create(null),st:Object.create(null),pub:Object.create(null),ca:Object.create(null),socx,fx:{at:0,ids:[]},lec:Object.create(null)};
@@ -14494,10 +14517,11 @@ function sanitizeVeille(x){x=(x&&typeof x==='object')?x:{};
   o.fx={at:num(x.fx&&x.fx.at),ids:fxIds.filter((i,n,l)=>o.pub[i]&&l.indexOf(i)===n)};
   each(x.ca,600,(k,v)=>{if(safeMetaId(k))o.ca[k]={at:num(v.at),k:sstr(v.k,1200),e:v.e==='net'?'net':'',ids:(Array.isArray(v.ids)?v.ids:[]).filter(i=>VEILLE_PUB_RX.test(i)&&o.pub[i]).slice(0,50),a:terms(v.a),ak:sstr(v.ak,80),n:num(v.n),r:['mots','rare','flou'].indexOf(v.r)>=0?v.r:''};});
   return o;}
-let veille=sanitizeVeille(null);try{veille=sanitizeVeille(JSON.parse(localStorage.getItem(spaceKey(VEILLE_KEY))||'null'));}catch(e){}
+let veille=sanitizeVeille(null),_veilleAvant=false;   // A1025 : `_veilleAvant` — l'état gardé est d'avant `on` et vaut « active » : à écrire, et à apprendre au compte (`Sync._syncEtat`)
+try{const brut=JSON.parse(localStorage.getItem(spaceKey(VEILLE_KEY))||'null');veille=sanitizeVeille(brut);_veilleAvant=!!brut&&typeof brut==='object'&&typeof brut.on!=='boolean'&&veille.on;}catch(e){}
 const veilleSocs=()=>VEILLE_SOCS.concat(veille.socx||[]);
 // A875 : les RÉGLAGES (ce qui se synchronise en bloc). Tout enregistrement qui les change date le bloc et le marque à envoyer.
-const veilleCfg=v=>JSON.stringify([v.scope,v.socs,v.socx,v.pause,v.els]);
+const veilleCfg=v=>JSON.stringify([v.scope,v.socs,v.socx,v.pause,v.els,v.on===true]);   // A1025 : « activée » est un réglage — il suit le compte
 if(!veille.cu&&veilleCfg(veille)!==veilleCfg(sanitizeVeille(null)))veille.cu=veille.at||1;   // réglé avant la synchro : daté de son dernier usage
 let _veilleCfg0=veilleCfg(veille);
 /* A875 — UN GESTE FAIT ICI DÉPASSE TOUJOURS CE QU'IL REMPLACE (`etatTic`). Dater à l'horloge de l'appareil ne suffit pas :
@@ -14508,6 +14532,10 @@ function veilleSave(){const c=veilleCfg(veille);if(c!==_veilleCfg0){_veilleCfg0=
   try{localStorage.setItem(spaceKey(VEILLE_KEY),JSON.stringify(veille));}catch(e){toast('⚠ Stockage saturé : veille non enregistrée.',6000,true);}}
 // Jamais sur un poste partagé (A647) : ni recherche depuis l'ordinateur d'un service, ni état de lecture laissé derrière soi.
 const veilleOn=()=>!linkShared();
+/* A1025 : `veilleOn` dit que la veille EXISTE sur cet appareil ; `veilleActive`, qu'on l'a ACTIVÉE. Tout ce qui envoie
+   une requête, compte des parutions ou prépare la veille app fermée (A897) et la lecture d'office (A893) passe par ici. */
+const veilleActive=()=>veilleOn()&&veille.on===true;
+function veilleActiver(){if(!veilleOn()||veille.on===true)return;veille.on=true;veilleSave();veilleRepaint();if(state.view==='library'&&homeTabsOn())render();veilleRun(false);}
 const veillePaused=()=>veille.pause==='inf'||(!!veille.pause&&veille.pause>=suiviToday());
 // Ce que la veille suit : les éléments VALIDÉS ou à relire que l'on peut modifier (un brouillon n'a pas de date de validation).
 const veilleEls=()=>fiches.concat(protocols).filter(e=>e&&!e.deletedAt&&e.status!=='draft'&&canEditFiche(e));
@@ -14628,7 +14656,7 @@ async function veilleFetchEl(e){const c=veille.ca[e.id]||{at:0,k:'',e:'',ids:[],
   c.ids=ids.map(id=>'pm:'+id).filter(k=>veille.pub[k]);c.k=veilleCle(q,since);c.at=Date.now();}
 /* LA RECHERCHE : au plus une fois par semaine et par élément, une requête à la fois (PubMed tolère trois appels par
    seconde), JAMAIS en session (règle 11), ni hors ligne, ni en pause. `force` : « Vérifier » touché par l'utilisateur. */
-async function veilleRun(force){if(_vlBusy||!veilleOn()||veillePaused()||!navigator.onLine||apprLive())return;   // A856 : `apprLive` — une session vive HORS de l'écran compte aussi (registre § 3.4)
+async function veilleRun(force){if(_vlBusy||!veilleActive()||veillePaused()||!navigator.onLine||apprLive())return;   // A856 : `apprLive` — une session vive HORS de l'écran compte aussi (registre § 3.4)
   const todo=veilleEls().filter(e=>veilleMode(e)!=='off').filter(e=>{const c=veille.ca[e.id];if(force||!c||!c.at||Date.now()-c.at>VEILLE_AGE)return true;
     if(veilleMode(e)==='auto'&&veilleAutoCle(e)!==c.ak)return true;   // A856 : un numéro d'article ajouté aux sources ; A877 : ou un titre changé
     const t=veilleTermsOf(e)||[];return t.length?c.k!==veilleCle(veilleQuery(t,veille.scope,veille.socs,veilleSocs()),veilleSince(e)):!!c.k;}).slice(0,40);   // … ou une revalidation
@@ -14703,7 +14731,7 @@ let _fxBusy=false,_fxMemo=null;
 const veilleFluxDu=force=>!_fxBusy&&(veilleFxSuivi('has')||veilleFxSuivi('afmu'))&&veilleSuivis().length>0&&(!!force||   /* rien n'est demandé tant qu'aucun élément n'est suivi */!veille.fx.at||Date.now()-veille.fx.at>VEILLE_FX_AGE);
 async function veilleFxGet(u){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);   // horloge : au-delà, la source « n'a pas répondu »
   try{const r=await fetch(u,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:ac.signal});if(!r.ok)throw new Error('http '+r.status);return r;}finally{clearTimeout(tm);}}
-async function veilleFlux(){if(_fxBusy)return;_fxBusy=true;
+async function veilleFlux(){if(_fxBusy||!veilleActive())return;_fxBusy=true;
   const par=Object.create(null);veille.fx.ids.forEach(k=>{const src=k.split(':')[1];(par[src]||(par[src]=[])).push(k);});
   try{let ok=0;
     for(const src of ['has','afmu']){if(!veilleFxSuivi(src))continue;   // une société qu'on ne suit pas : rien n'est demandé
@@ -14753,7 +14781,7 @@ const vluGo=()=>{vluSave();if(vluOn())Sync.schedule();};
 // Dans quel onglet range-t-on une parution (PURE quant à l'état). « Le reste » est écarté d'office, et retrouvable.
 function veilleTab(it,tab){const s=veilleEff(it);   // A892 : le geste le plus récent, le mien ou celui de l'équipe
   return tab==='star'?!!s.star&&s.s!=='ec':tab==='lues'?(s.s==='lu'||s.s==='cf'):tab==='ecart'?(s.s==='ec'||(!s.s&&it.p.ty==='reste')):(s.s==='re'||(!s.s&&it.p.ty!=='reste'));}   // A856 : « re » = remise à lire à la main (un cas clinique écarté d'office y revenait aussitôt)
-const veilleN=()=>(!veilleOn()||veillePaused())?0:veilleItems().filter(it=>veilleTab(it,'lire')).length;
+const veilleN=()=>(!veilleActive()||veillePaused())?0:veilleItems().filter(it=>veilleTab(it,'lire')).length;
 function veilleSet(k,s){const p=veilleSt(k),at=Date.now();veille.st[k]=Object.assign({},p,{s,at,u:etatTic(p.u)});if(vluPart(veilleItems(true).find(x=>x.k===k),s,at))vluGo();etatDirty('veille');veilleSave();veilleRepaint();}   // A875 : jamais retirée (cf. `sanitizeVeille`)
 function veilleStar(k){const o=Object.assign({},veilleSt(k));if(o.star)delete o.star;else o.star=true;o.at=o.at||Date.now();o.u=etatTic(o.u);veille.st[k]=o;etatDirty('veille');veilleSave();veilleRepaint();}
 /* « À CONFRONTER » : la parution devient une tâche du SUIVI de l'élément (type « À confronter à… », A613) — pour
@@ -14829,7 +14857,11 @@ function veilleFxResteHtml(){const srcs=Object.keys(VEILLE_FX).filter(veilleFxSu
   return srcs.map(src=>{const b=L.filter(it=>it.fx===src);if(!b.length)return '';
     return `<details class="su-fold" ${foldAttr('vlfx'+src)}><summary class="su-gh"><span>${esc(VEILLE_FX[src].c)}, autres sujets\u00a0·\u00a0${b.length}</span><span class="su-aff" aria-hidden="true"></span></summary><div class="su-card">${b.map(veilleRowHtml).join('')}</div>`
       +(b.length>=3?`<p class="su-foot vl-all"><button type="button" class="linkbtn" data-vlallfx="${src}">Tout marquer lu · ${b.length}</button></p>`:'')+`</details>`;}).join('');}
-function veilleViewHtml(){const suivis=veilleSuivis(),regles=suivis.filter(e=>(veilleTermsOf(e)||[]).length),base=veilleFiltre(),F=_vlv.el;
+/* A1025 — TANT QUE LA VEILLE N'EST PAS ACTIVÉE, LA PAGE EST UNE CARTE : ce qui partira, le bouton, et la promesse. Ni
+   onglets d'état, ni encadrés vides, ni « n élément à régler », ni paragraphe du bas (planche 1, variante A).
+   FORMES ÉCARTÉES : B (garder l'envoi d'office et corriger la phrase de la bienvenue), C (attendre une aide validée). */
+function veilleOffHtml(){return `<div class="vl-off"><h3 class="vl-off-t">Suivre ce qui paraît sur vos aides</h3><p class="vl-off-p">L’app interroge PubMed avec les mots du titre de chaque aide, et lit les listes de la HAS et de la revue de la SFMU. Le contenu de vos aides ne part pas.</p><button type="button" class="btn primary vl-off-b" data-vlact>Activer la veille</button><p class="vl-off-n">Rien n’est envoyé tant que vous n’activez pas.</p></div>`;}
+function veilleViewHtml(){if(!veilleActive())return veilleOffHtml();const suivis=veilleSuivis(),regles=suivis.filter(e=>(veilleTermsOf(e)||[]).length),base=veilleFiltre(),F=_vlv.el;
   if(['lire','star','lues','ecart'].indexOf(_vlv.tab)<0)_vlv.tab='lire';
   const T=_vlv.tab,all=T==='lire'?base:veilleFiltre(true);
   const nLire=base.filter(it=>veilleTab(it,'lire')).length,nStar=veilleFiltre(true).filter(it=>veilleTab(it,'star')).length,regl=`<button type="button" class="linkbtn" data-vlset>Réglages</button>`;
@@ -14912,14 +14944,15 @@ function veilleElSave(){const E=_vlEl;if(!E)return;const inp=document.getElement
   _vlEl=null;veilleElModal.classList.remove('on');veilleSave();veilleRepaint();veilleRun(false);}
 /* A857 : la porte DIT ce qui attend (« 12 à lire, dont 2 recommandations » ; « rien à lire · vérifiée le… ») — la phrase
    générale ne distinguait pas un jour chargé d'un jour vide. Le compte est dans la phrase : plus de chiffre isolé à droite. */
-function veilleDoorHtml(){if(!veilleOn())return '';const its=veillePaused()?[]:veilleItems().filter(it=>veilleTab(it,'lire')),n=its.length,r=its.filter(it=>it.p.ty==='reco').length;
-  const sous=veillePaused()?'en pause':n?n+' à lire'+(r?', dont '+nb(r,'recommandation'):''):veille.at?'rien à lire · vérifiée le '+suiviDay(veille.at):'les parutions sur vos aides et protocoles';
+function veilleDoorHtml(){if(!veilleOn())return '';const its=!veilleActive()||veillePaused()?[]:veilleItems().filter(it=>veilleTab(it,'lire')),n=its.length,r=its.filter(it=>it.p.ty==='reco').length;
+  const sous=!veilleActive()?'éteinte · à activer':veillePaused()?'en pause':n?n+' à lire'+(r?', dont '+nb(r,'recommandation'):''):veille.at?'rien à lire · vérifiée le '+suiviDay(veille.at):'les parutions sur vos aides et protocoles';
   return `<button type="button" class="su-door" data-vldoor>${uiIcon('doc',20)}<span class="su-door-t">Veille<span class="su-s">${esc(sous)}</span></span>${uiIcon('chev',16)}</button>`;}
 /* A881 — LA VEILLE SE RÈGLE AUSSI LÀ OÙ L'ON ÉCRIT L'ÉLÉMENT (question de l'auteur : « possibilité de décider de la veille
    lors de l'édition ou de la création ? dans Identité ? »). Une rangée sous « À revérifier » : l'état en une ligne et
    « Régler », qui ouvre LA fenêtre du réglage (`veilleElOpen` — une seule adresse). Elle vaut pour un brouillon : le
    réglage est gardé, la recherche commence à la validation (`veilleEls` ne suit que ce qui est validé). */
-function veilleEdHtml(d){const m=veilleMode(d),t=veilleTermsOf(d)||[],c=veille.ca[d.id];
+function veilleEdHtml(d){if(!veilleActive())return `<span class="su-s">Veille éteinte</span><button type="button" class="btn sm" data-vldoor>Activer…</button>`;   // A1025 : rien à régler tant qu'elle n'est pas activée
+  const m=veilleMode(d),t=veilleTermsOf(d)||[],c=veille.ca[d.id];
   const txt=m==='off'?'Pas de veille':m==='man'?(t.length?'À la main : '+t.join(', '):'À régler'):t.length?'Automatique : '+t.join(', '):veilleCause(d)?'À régler : '+veilleCause(d):'Automatique : d’après les sources, sinon le titre';
   /* A943 : « n à lire » suit la ligne de veille que portait le pied « Suivi » — ce qui attend un élément validé se lit
      là où l'on règle sa veille. */
@@ -14940,7 +14973,8 @@ bindModalDismiss(veilleElModal,()=>{_vlEl=null;_vlAdd=null;veilleElModal.classLi
 // UN écouteur délégué pour toute la veille (page, fenêtres, portes, ligne du suivi) : les vues se re-rendent, lui reste.
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;
   const cl=s=>t.closest(s),it=k=>veilleItems(true).find(x=>x.k===k);let b;
-  if(cl('[data-vldoor]')){e.preventDefault();veilleOpenView();return;}
+  if((b=cl('[data-vldoor]'))){e.preventDefault();if(b.hasAttribute('data-vioff'))iaSetModal.classList.remove('on');veilleOpenView();return;}
+  if(cl('[data-vlact]')){veilleActiver();return;}   // A1025 : le seul geste qui ouvre la veille au réseau
   if((b=cl('[data-vltab]'))){_vlv.tab=b.dataset.vltab;veilleRepaint();return;}
   if(cl('[data-vlrun]')){veilleRun(true);return;}
   if((b=cl('[data-vlset]'))){iaSetOpen(b.dataset.vlset==='els'?'veille':'root');return;}   // A945 : une seule fenêtre, « Veille et IA » ; « n éléments à régler » mène droit à la page de la veille
@@ -14999,7 +15033,7 @@ const vjobSave=()=>{try{localStorage.setItem(spaceKey(VJOB_KEY),JSON.stringify(v
 const vjobDispo=()=>vjob.tick>0&&Date.now()-vjob.tick<2*864e5;
 // Le palier qui vaut vraiment (PURE sur ses entrées, testée) : lire exige l'IA allumée, branchée, « Lire une parution » et « Lire d'office ».
 function vjobPalier(bg,o){if(!o.compte||o.poste||o.pause||!o.dispo)return 0;return bg>1?(o.lire?bg:1):bg===1?1:0;}
-const vjobTier=()=>vjobPalier(ia.bg,{compte:Auth.signedIn(),poste:linkShared(),pause:!veilleOn()||veillePaused(),dispo:vjobDispo(),lire:ia.on&&iaSrvOn()&&ia.t.lire&&ia.auto.on});
+const vjobTier=()=>vjobPalier(ia.bg,{compte:Auth.signedIn(),poste:linkShared(),pause:!veilleActive()||veillePaused(),dispo:vjobDispo(),lire:ia.on&&iaSrvOn()&&ia.t.lire&&ia.auto.on});
 const vjobHash=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);};
 /* LA DEMANDE PRÉPARÉE (PURE sur ses entrées, testée). `els` : [{id,s,q,r,p}] — `p` la demande à l'IA où la parution est
    remplacée par U+0001 (le serveur y mettra la sienne). 40 éléments au plus, comme une recherche de l'app. */
@@ -15680,7 +15714,7 @@ function etatDirtyGet(){try{const o=JSON.parse(localStorage.getItem(spaceKey(ETA
 function etatMark(k,v){if(ETAT_K.indexOf(k)<0)return;try{const o=etatDirtyGet();if(v===false)delete o[k];else o[k]=1;localStorage.setItem(spaceKey(ETAT_DIRTY),JSON.stringify(o));}catch(e){}}
 function etatDirty(k){etatMark(k);if(Auth.signedIn()&&!linkShared())Sync.schedule();}
 // Ce qui voyage (PURE, testée) : jamais les caches de la veille, jamais ce que l'appareil sait de la clé d'IA.
-function etatOut(k,v){return k==='veille'?{cu:v.cu||0,scope:v.scope,socs:v.socs,socx:v.socx,pause:v.pause,els:v.els,st:v.st}:{cu:v.cu||0,on:v.on,t:v.t,cons:v.cons,rev:v.rev,auto:v.auto,cap:v.cap,bg:v.bg};}
+function etatOut(k,v){return k==='veille'?{cu:v.cu||0,on:v.on===true,scope:v.scope,socs:v.socs,socx:v.socx,pause:v.pause,els:v.els,st:v.st}:{cu:v.cu||0,on:v.on,t:v.t,cons:v.cons,rev:v.rev,auto:v.auto,cap:v.cap,bg:v.bg};}
 const etatAContenu=k=>k==='veille'?(veille.cu>0||Object.keys(veille.st).length>0):ia.cu>0;
 /* LA FUSION (PURE, testée). `loc` : l'état de l'appareil ; `rem` : ce que rend le serveur — une donnée ENTRANTE, qui
    passe par l'assainisseur (règle 5). Rend l'état fusionné, `change` (l'appareil doit l'adopter) et `pousse` (le serveur
@@ -15691,6 +15725,10 @@ function etatMerge(k,loc,rem){
     return {v:l,change:false,pousse:l.cu>r.cu};}
   const l=loc,r=sanitizeVeille(rem),v=Object.assign({},l);let change=false,pousse=false;
   if(r.cu>l.cu){v.scope=r.scope;v.socs=r.socs;v.socx=r.socx;v.pause=r.pause;v.els=r.els;v.cu=r.cu;change=true;}else if(l.cu>r.cu)pousse=true;
+  /* A1025 : « activée » ne s'éteint jamais par la synchro d'un appareil qui n'a rien choisi. Un compte qui l'a activée
+     quelque part (ou dont un appareil d'avant ce champ a écrit l'état : `veilleAvantOn`) reste actif ici ; un appareil
+     où elle est active et que le serveur dit éteinte le lui apprend. On l'arrête par la pause, qui voyage. */
+  if(r.on&&!l.on){v.on=true;change=true;}else if(l.on&&!r.on)pousse=true;
   const st=Object.create(null);Object.keys(l.st).forEach(x=>{st[x]=l.st[x];});
   Object.keys(r.st).forEach(x=>{const a=st[x],b=r.st[x];if(!a||(b.u||0)>(a.u||0)){st[x]=b;change=true;}});
   Object.keys(st).forEach(x=>{const b=r.st[x];if(!b||(st[x].u||0)>(b.u||0))pousse=true;});
@@ -15862,7 +15900,7 @@ function iaGarde(r,d){const e=d&&d.ent&&suiviEnt(d.ent);if(!e||!r||r.acces==='au
    ni hors ligne, ni en pause, ni sur un appareil temporaire. */
 const IA_AUTO_TY=['reco','meta','essai'];
 const iaLibArg=l=>(typeof l==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(l))?{lib:l}:{};   // A899 : la bibliothèque de l'élément, déclarée au serveur
-const iaAutoOn=()=>ia.auto.on&&iaSrvOn()&&iaCan('lire')&&veilleOn()&&!veillePaused();
+const iaAutoOn=()=>ia.auto.on&&iaSrvOn()&&iaCan('lire')&&veilleActive()&&!veillePaused();
 const iaJour=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 /* A894 — LE COMPTE DU JOUR EST CELUI DU SERVEUR, TOUS APPAREILS CONFONDUS (accord de l'auteur : « Oui pour lecture d'office
    comptée par serveur »). Compté sur l'appareil, deux appareils allumés faisaient deux fois le plafond. La demande porte
@@ -16120,21 +16158,21 @@ function iaDetHtml(){const tOn=k=>ia.on&&ia.t[k]===true,s=ia.srv,k=iaNiveau(ia);
   return iaPgTete()
     +`<div class="su-sub">À votre demande</div><div class="vi-card">${Object.keys(IA_TASKS).map(x=>`<div data-iatask="${x}">${row(esc(IA_TASKS[x].nom),esc(IA_TASKS[x].ou),swHtml(tOn(x),`data-iav="${tOn(x)?'0':'1'}" aria-label="${esc(IA_TASKS[x].nom)}"`))}</div>`).join('')}</div>`
     /* A893 : la lecture d'office — seulement IA branchée et « Lire une parution » allumé ; éteinte au départ ; son plafond. */
-    +(iaSrvOn()&&tOn('lire')&&veilleOn()&&!iaEtabMax(iaEtab()).auto?`<div class="su-sub">Sans que vous le demandiez</div><div class="vi-card">${row('Lire d’office les nouvelles parutions','Réservé par votre établissement','')}</div>`:'')   /* A898 */
-    +(iaSrvOn()&&tOn('lire')&&veilleOn()&&iaEtabMax(iaEtab()).auto?`<div class="su-sub">Sans que vous le demandiez</div><div class="vi-card">${row('Lire d’office les nouvelles parutions','Recommandations, méta-analyses, essais',swHtml(ia.auto.on,`data-iaauto="${ia.auto.on?'0':'1'}" aria-label="Lire d’office les nouvelles parutions"`))}`
+    +(iaSrvOn()&&tOn('lire')&&veilleActive()&&!iaEtabMax(iaEtab()).auto?`<div class="su-sub">Sans que vous le demandiez</div><div class="vi-card">${row('Lire d’office les nouvelles parutions','Réservé par votre établissement','')}</div>`:'')   /* A898 */
+    +(iaSrvOn()&&tOn('lire')&&veilleActive()&&iaEtabMax(iaEtab()).auto?`<div class="su-sub">Sans que vous le demandiez</div><div class="vi-card">${row('Lire d’office les nouvelles parutions','Recommandations, méta-analyses, essais',swHtml(ia.auto.on,`data-iaauto="${ia.auto.on?'0':'1'}" aria-label="Lire d’office les nouvelles parutions"`))}`
       +(ia.auto.on?`<button type="button" class="vi-row vi-nav" data-iaauton aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Au plus par jour</span><span class="su-s">${(iaAutoFait()?nb(iaAutoFait(),'lecture'):'aucune lecture')+' aujourd’hui'+(iaAutoSrv()?', tous appareils confondus':' sur cet appareil')}</span></span><span class="vi-val">${ia.auto.n}</span>${uiIcon('chev',16)}</button>`:'')
       +`</div><p class="hint">${ia.auto.on?`Allumée\u00a0: le texte de l’élément concerné part chez ${esc(iaSoc(s.p))} sans geste de votre part, au plus ${ia.auto.n} fois par jour, comptées sur ${iaCleMots()}.`:`Éteinte. Allumée, chaque lecture est une demande à ${esc(iaNom(s.p))}, comptée sur ${iaCleMots()}.`} L’IA ne marque rien «\u00a0lu\u00a0» et n’écarte rien\u00a0: elle ajoute sa lecture sous la parution.</p>`:'')
     /* A897 : ce que le serveur fait app fermée. Avec un compte seulement. A947 : si la tâche n'est pas installée sur le
        serveur, la section NE S'AFFICHE PAS — « Pas installé sur le serveur » ne disait rien d'utile à qui ne peut rien y
        faire ; l'état se lit dans Administration › Règles (`admVjobHtml`). */
-    +(Auth.signedIn()&&veilleOn()&&vjobDispo()?`<div class="su-sub">App fermée</div><div class="vi-card">`
+    +(Auth.signedIn()&&veilleActive()&&vjobDispo()?`<div class="su-sub">App fermée</div><div class="vi-card">`
       +`<button type="button" class="vi-row vi-nav" data-iabg aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Chaque semaine</span><span class="su-s">${esc(IA_BG[ia.bg][2])}${ia.bg>1&&vjobTier()===1?' — pour l’instant sans lire':''}</span></span>${uiIcon('chev',16)}</button>`
       +`</div>`+(vjobDispo()?`<p class="hint">${ia.bg?'Le serveur de l’application garde la demande préparée\u00a0: vos mots de recherche'+(ia.bg>1?' et, pour lire, le texte de chaque élément suivi':'')+'. '+(ia.bg>1?'Il garde aussi les réponses de votre IA, quarante au plus, que l’application contrôle en les relisant. Ses lectures comptent dans vos lectures d’office du jour. ':'')+'Il s’arrête si aucun de vos appareils n’ouvre l’application pendant 60 jours.':'Éteint\u00a0: rien n’est cherché tant que l’application est fermée.'}${ia.bg<2&&!(iaSrvOn()&&ia.on&&ia.t.lire&&ia.auto.on)?' Pour faire lire app fermée, allumez «\u00a0Lire d’office les nouvelles parutions\u00a0».':''}</p>`:''):'')
     +(iaSrvOn()?`<div class="su-sub">Limite</div><div class="vi-card"><button type="button" class="vi-row vi-nav" data-iacap aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Demandes par jour</span><span class="su-s">tous usages, tous vos appareils</span></span><span class="vi-val">${ia.cap}</span>${uiIcon('chev',16)}</button></div>`:'')
     +`<div class="su-sub">Consignes</div><div class="vi-card">${Object.keys(IA_TASKS).map(x=>`<button type="button" class="vi-row vi-nav" data-iaedit="${x}"><span class="vi-t"><span class="su-l">${esc(IA_TASKS[x].nom)}</span>${iaEtabCons(x)?'<span class="su-s">avec celle de votre établissement</span>':''}</span><span class="vi-val">${ia.cons[x]?'Personnalisée':'D’origine'}</span>${uiIcon('chev',16)}</button>`).join('')}</div>`
     +(iaSrvOn()&&ia.on?`<p class="hint">${k==='perso'?'Ces réglages ne sont ceux d’aucun niveau\u00a0: le niveau est «\u00a0Personnalisé\u00a0».':'Ces réglages sont ceux du niveau «\u00a0'+IA_NIV[k].nom+'\u00a0». En changer un fait passer le niveau à «\u00a0Personnalisé\u00a0».'}</p>`:'');}
-function iaSetHtml(){if(_iaPg==='det')return iaDetHtml();if(_iaPg==='conso'&&iaSrvOn())return iaConsoHtml();if(_iaPg==='veille'&&veilleOn())return veilleSetHtml();_iaPg='root';
-  const vOn=veilleOn()&&!veillePaused(),rev=ia.rev!==false,s=ia.srv,chev=uiIcon('chev',16),niv=iaNiveau(ia),ck=`<span class="vi-ck" aria-hidden="true">${uiIcon('check',16,{sw:2.6})}</span>`;
+function iaSetHtml(){if(_iaPg==='det')return iaDetHtml();if(_iaPg==='conso'&&iaSrvOn())return iaConsoHtml();if(_iaPg==='veille'&&veilleActive())return veilleSetHtml();_iaPg='root';
+  const vOn=veilleActive()&&!veillePaused(),rev=ia.rev!==false,s=ia.srv,chev=uiIcon('chev',16),niv=iaNiveau(ia),ck=`<span class="vi-ck" aria-hidden="true">${uiIcon('check',16,{sw:2.6})}</span>`;
   // A873 : la rangée qui dit COMMENT les demandes voyagent — branchée (et chez qui), ou par copier-coller
   const E=iaEtab(),persoOk=!E||(E.perso&&E.four.length>0);
   /* A898 : l'IA de l'établissement — rien à saisir. La rangée dit chez qui part la demande ; « Utiliser ma propre clé »
@@ -16148,7 +16186,8 @@ function iaSetHtml(){if(_iaPg==='det')return iaDetHtml();if(_iaPg==='conso'&&iaS
   const rg=k=>!iaNivOuvert(k,E)?`<div class="vi-row vi-dis" role="radio" aria-checked="false" aria-disabled="true"><span class="vi-t"><span class="su-l">${IA_NIV[k].nom}</span><span class="su-s">Réservé par votre établissement</span></span></div>`
     :`<button type="button" class="vi-row vi-nav" role="radio" aria-checked="${niv===k}" data-ianiv="${k}"><span class="vi-t"><span class="su-l">${IA_NIV[k].nom}</span><span class="su-s">${IA_NIV[k].dit}${k==='sou'&&vjobDispo()?', même app fermée':''}</span></span>${niv===k?ck:''}</button>`;
   const regles=veilleSuivis().filter(e=>(veilleTermsOf(e)||[]).length).length,nSoc=veille.socs.length;
-  let h=(veilleOn()?`<div class="vi-card"><div class="vi-vl"><div class="vi-row"><span class="vi-t"><span class="su-l">Veille des parutions</span><span class="su-s">${veillePaused()?(veille.pause!=='inf'?'en pause jusqu’au '+esc(suiviDue(veille.pause)):'en pause'):_vlBusy?'recherche en cours…':veille.at?'vérifiée le '+esc(suiviDay(veille.at)):'pas encore vérifiée'}</span></span></div>`
+  let h=(veilleOn()&&!veilleActive()?`<div class="vi-card"><button type="button" class="vi-row vi-nav" data-vldoor data-vioff><span class="vi-t"><span class="su-l">Veille des parutions</span><span class="su-s">éteinte · rien n’est envoyé</span></span><span class="vi-val">Activer…</span>${chev}</button></div>`   /* A1025 : la rangée mène à la page qui dit ce qui part */
+    :veilleOn()?`<div class="vi-card"><div class="vi-vl"><div class="vi-row"><span class="vi-t"><span class="su-l">Veille des parutions</span><span class="su-s">${veillePaused()?(veille.pause!=='inf'?'en pause jusqu’au '+esc(suiviDue(veille.pause)):'en pause'):_vlBusy?'recherche en cours…':veille.at?'vérifiée le '+esc(suiviDay(veille.at)):'pas encore vérifiée'}</span></span></div>`
       +apSegHtml('Veille des parutions','data-vlpause',veillePaused()?(veille.pause==='inf'?'inf':'sem'):'',[['','Active'],['sem','Pause 7 jours','','7 jours'],['inf','En pause']])+`</div>`
       +`<button type="button" class="vi-row vi-nav" data-iapg="veille"><span class="vi-t"><span class="su-l">Réglages de veille</span><span class="su-s">${esc(nb(nSoc,'société')+' · '+nb(regles,'élément')+' suivi'+(regles>1?'s':''))}</span></span>${chev}</button></div>`:'')
     +`<div class="vi-card">${row('Révision','La page « Apprendre »',swHtml(rev,`data-virev="${rev?'0':'1'}" aria-label="Révision"`))}</div>`
@@ -18014,6 +18053,9 @@ async function load(){
    via le ✕ — voir la section Accessibilité des fenêtres modales). */
 /* A609 : le voile ne ferme que si le geste y a COMMENCÉ — sélectionner du texte dans une case de la grille en glissant
    jusque hors de la carte produisait un « click » sur le voile (cible commune), et la fenêtre se fermait sous le doigt. */
+/* A1031 : ce qui FERME une fenêtre pour Échap, le retour système et le tirer-vers-le-bas — son ✕, ou, quand elle n'en a
+   pas, le bouton qu'elle désigne (`data-aix` : « Partir de zéro » de la bienvenue). */
+const modalX=m=>m?m.querySelector('.ai-x,[data-aix]'):null;
 function bindModalDismiss(modal,close){const x=modal.querySelector('.ai-x');if(x)x.onclick=close;
   let down=null;modal.addEventListener('pointerdown',e=>{down=e.target;},true);
   modal.onclick=e=>{const d=down;down=null;if(e.target===modal&&(d===null||d===modal))close();};}
@@ -18030,7 +18072,7 @@ function bindSheetDrag(modal,teteSeule){const card=modal&&modal.querySelector('.
   card.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;
     if(dy>0&&card.scrollTop<=0){card.style.transform=`translateY(${dy}px)`;}else{card.style.transform='';}},{passive:true});
   card.addEventListener('touchend',()=>{if(y0==null)return;y0=null;card.style.transform='';
-    if(dy>96){const x=modal.querySelector('.ai-x');if(x)x.click();}},{passive:true});}
+    if(dy>96){const x=modalX(modal);if(x)x.click();}},{passive:true});}
 /* REVOIR L'ACCUEIL (v5.45.0, A460 — audit d'apprentissage) : l'écran de bienvenue se fermait pour
    TOUJOURS au premier tap, petite croix comprise, et aucune porte ne le rouvrait. Moi › « Revoir
    l'accueil » le rouvre ; ses portes restent vraies : « Découvrir avec 2 exemples » s'efface si les
@@ -18040,11 +18082,12 @@ const SEED_TITLES=['Anaphylaxie (choc anaphylactique)','Arrêt cardiaque (ACR) �
 function openWelcome(){closeAuth();
   document.getElementById('welcomeSeed').hidden=fiches.some(f=>f&&SEED_TITLES.indexOf(f.title)>=0);
   document.getElementById('welcomeLogin').hidden=Auth.signedIn();
+  document.getElementById('welcomeGo').textContent=fiches.length||protocols.length?'Fermer':'Partir de zéro';   // A1031 : rouvert depuis Moi avec des éléments, le seul bouton qui ferme le dit
   welcomeModal.classList.add('on');}
 {const done=()=>{try{localStorage.setItem('ac-onboarded','1');}catch(e){}welcomeModal.classList.remove('on');};
  bindModalDismiss(welcomeModal,done);
  /* v5.30 (maquette v5) : trois portes — les exemples, créer, se connecter / rejoindre.
-    A908 : les exemples, se connecter (facultatif), puis en liens « Partir de zéro » (ferme, comme ×) et rejoindre.
+    A908 : les exemples, se connecter (facultatif), puis en liens « Partir de zéro » (ferme ; A1031 : le ✕ est parti) et rejoindre.
     « Créer une aide… » quitte la bienvenue : l'accueil vide porte « ＋ Créer » et le dialogue y explique les deux natures. */
  document.getElementById('welcomeSeed').onclick=()=>{done();addSeedFiches();};
  document.getElementById('welcomeGo').onclick=()=>{done();};
@@ -18240,12 +18283,12 @@ function buildRuntime(f,session){
   // fait pas « rattraper » le temps passé app fermée. Une session vive rechargée reprend en pause.
   /* A664 : tables SANS prototype (comme `makeRuntime`). En `{}`, `R.timers['__proto__']` rendait
      `Object.prototype` — qu'un évènement de partage `timer_arm` écrivait alors chez tous les pairs. */
-  R.timers=Object.create(null);(f.timers||[]).forEach(t=>{const sv=session&&session.timers&&session.timers[t.id];R.timers[t.id]={id:t.id,label:t.label,short:t.short||'',type:t.type,seconds:t.seconds||0,autoloop:!!t.autoloop,elapsedMs:sv?sv.elapsedMs:0,cycles:sv?sv.cycles:0,running:false,lastStart:0,...tmStopFrom(sv,session)};});
+  R.timers=Object.create(null);(f.timers||[]).forEach(t=>{const sv=session&&session.timers&&session.timers[t.id];R.timers[t.id]={id:t.id,label:t.label,short:t.short||'',type:t.type,seconds:t.seconds||0,autoloop:!!t.autoloop,elapsedMs:sv?sv.elapsedMs:0,cycles:sv?sv.cycles:0,running:false,lastStart:0,firstAt:tmFirstFrom(sv),...tmStopFrom(sv,session)};});
   // Minuteurs AD HOC de la session (« ＋ Minuteur PA 5:00 », SPEC §7) : définitions embarquées
   // dans la session (extraTimers) — restaurés en pause, comme les autres.
   (session&&Array.isArray(session.extraTimers)?session.extraTimers:[]).forEach(x=>{if(!x||typeof x.id!=='string'||!SAFE_ID.test(x.id)||badKey(x.id)||R.timers[x.id])return;   // A664 : la clé EST l'id assaini
     const sv=session.timers&&session.timers[x.id];
-    R.timers[x.id]={id:x.id,label:sstr(x.label,120),type:'interval',seconds:Math.max(0,Math.min(86400,Math.round(+x.seconds)||300)),autoloop:!!x.autoloop,elapsedMs:sv?sv.elapsedMs:0,cycles:sv?sv.cycles:0,running:false,lastStart:0,adhoc:true,...tmStopFrom(sv,session)};});
+    R.timers[x.id]={id:x.id,label:sstr(x.label,120),type:'interval',seconds:Math.max(0,Math.min(86400,Math.round(+x.seconds)||300)),autoloop:!!x.autoloop,elapsedMs:sv?sv.elapsedMs:0,cycles:sv?sv.cycles:0,running:false,lastStart:0,adhoc:true,firstAt:tmFirstFrom(sv),...tmStopFrom(sv,session)};});
   R.events=(session&&Array.isArray(session.events))?session.events.map(e=>({...e})):[];
   R.linkArm=linkArmSnap(session&&session.linkArm);R.linkGrace={};   // A377 : la grâce de 10 s ne survit pas à un rechargement
   return R;
@@ -18290,6 +18333,12 @@ function evDeltas(evs){
     out.push(prev[k]?e.t-prev[k]:null);
     prev[k]=e.t;});
   return out;}
+/* A1028 — L'HEURE DU PREMIER LANCEMENT D'UN MINUTEUR (`firstAt`). Le modèle ne datait que l'arrêt : le compte-rendu
+   écrivait « 00:00 · 0 cycle(s) » pour un cycle lancé quatre secondes avant la fin, sans dire qu'il avait tourné. Posée
+   une fois, au premier lancement (bouton, étape liée, minuteur ajouté, lancement reçu d'un participant), gardée par la
+   remise à zéro ; écrite dans l'instantané seulement quand elle existe. Champ AJOUTÉ (règle 12 : libre) ; une session
+   d'avant ne l'a pas, et le compte-rendu ne trace alors rien (A700). Rien ne change dans ce que le partage transmet. */
+const tmFirstFrom=sv=>(sv&&typeof sv.firstAt==='number'&&isFinite(sv.firstAt)&&sv.firstAt>0)?sv.firstAt:0;
 function tmStopFrom(sv,session){
   if(!sv)return {stoppedAt:0,stopClosed:false};
   const sav=(session&&session.savedAt)||0;
@@ -18321,7 +18370,7 @@ function snapshotSession(R,live){const now=Date.now();const tsnap={};
      minuteur est restauré EN PAUSE, et sans eux on ne pourrait pas distinguer « l'application
      était fermée pendant qu'il tournait » d'« il était déjà en pause depuis 10 minutes ». Deux
      champs FACULTATIFS : un client antérieur les ignore, et leur absence retombe sur `savedAt`. */
-  Object.values(R.timers).forEach(t=>{const within=t.elapsedMs+(t.running?(now-t.lastStart):0);tsnap[t.id]={elapsedMs:t.type==='interval'?Math.min(t.seconds*1000,within):within,cycles:t.cycles,running:!!t.running,stoppedAt:t.stoppedAt||0};});
+  Object.values(R.timers).forEach(t=>{const within=t.elapsedMs+(t.running?(now-t.lastStart):0);tsnap[t.id]={elapsedMs:t.type==='interval'?Math.min(t.seconds*1000,within):within,cycles:t.cycles,running:!!t.running,stoppedAt:t.stoppedAt||0};if(t.firstAt>0)tsnap[t.id].firstAt=t.firstAt;});   // A1028
   return {id:R.sessionId,ficheId:R.fiche.id,ficheTitle:R.fiche.title,aidRev:R.aidRev||0,name:R.name,savedAt:now,startedAt:R.startedAt||now,live:!!live,checked:{...R.checked},verified:{...(R.verified||{})},vgaps:{...(R.vgaps||{})},stepTexts:stepTextsFor(R),cxBack:{...(R.cxBack||{})},exercise:!!R.exercise,nav:R.nav.slice(),navSeq:R.navSeq.slice(),counters:{...R.counters},timers:tsnap,
     extraTimers:Object.values(R.timers).filter(t=>t.adhoc).map(t=>({id:t.id,label:t.label,seconds:t.seconds,autoloop:!!t.autoloop})),
     extraCounters:(R.adhocCounters||[]).map(c=>({id:c.id,label:c.label})),
@@ -18362,7 +18411,7 @@ function exportSessionReport(sessionId){
   const evRows=evs.length?evs.map((e,ix)=>{const vd=!!e.voidAt;
     const lab=vd?`<s>${esc(evLabs[ix])}</s> <span class="muted">— annulé${e.voidAt?' à '+esc(fmtHMS(e.voidAt)):''}</span>`:esc(evLabs[ix]);
     const d=evDl[ix];
-    return `<tr><td>${esc(fmtHMS(e.t))}</td><td>+${esc(fmtMs(e.t-start))}</td><td>${d==null?'—':'+'+esc(fmtMs(d))}</td><td>${lab}</td></tr>`;}).join(''):'<tr><td colspan="4" class="muted">Aucune heure notée.</td></tr>';
+    return `<tr><td>${esc(fmtHMS(e.t))}</td><td>+${esc(fmtMs(e.t-start))}</td><td>${d==null?'—':'+'+esc(fmtMs(d))}</td><td>${lab}</td></tr>`;}).join(''):'';   // A1029 : sans heure notée, la section n'est pas écrite
   const steps=Object.keys(s.checked||{}).filter(k=>s.checked[k]).map(k=>stepTextFromKey(f,k,s)).filter(Boolean);
   /* COMPLICATIONS & VÉRIFICATION (v4.27.0) : le compte-rendu — support du DÉBRIEF (pilier EMIC) —
      restitue les excursions ⚡ (heure d'entrée mémorisée par cxEnter) et la trace do-verify
@@ -18382,7 +18431,7 @@ function exportSessionReport(sessionId){
   /* A659 : les compteurs et minuteurs AJOUTÉS en session (`extraCounters`/`extraTimers`) étaient archivés
      mais jamais restitués — le compte rendu n'itérait que sur ceux de l'aide. Ils suivent, à la suite. */
   const counters=(f&&f.counters||[]).concat(Array.isArray(s.extraCounters)?s.extraCounters:[]).map(c=>`<tr><td>${esc(c.label||'Compteur')}</td><td>${esc(String((s.counters||{})[c.id]||0))}</td></tr>`).join('');
-  const timers=(f&&f.timers||[]).concat((Array.isArray(s.extraTimers)?s.extraTimers:[]).map(x=>({id:x.id,label:x.label,type:'interval'}))).map(t=>{const ts=(s.timers||{})[t.id]||{};const v=t.type==='interval'?(esc(fmtMs(ts.elapsedMs||0))+' · '+esc(String(ts.cycles||0))+' cycle(s)'):esc(fmtMs(ts.elapsedMs||0));return `<tr><td>${esc(t.label||(t.type==='interval'?'Minuteur':'Chronomètre'))}</td><td>${v}</td></tr>`;}).join('');
+  const timers=(f&&f.timers||[]).concat((Array.isArray(s.extraTimers)?s.extraTimers:[]).map(x=>({id:x.id,label:x.label,type:'interval'}))).map(t=>{const ts=(s.timers||{})[t.id]||{};const v=t.type==='interval'?(esc(fmtMs(ts.elapsedMs||0))+' · '+esc(String(ts.cycles||0))+' cycle(s)'):esc(fmtMs(ts.elapsedMs||0));return `<tr><td>${esc(t.label||(t.type==='interval'?'Minuteur':'Chronomètre'))}</td><td>${v}${tmFirstFrom(ts)?' · lancé à '+esc(fmtHMS(ts.firstAt)):''}</td></tr>`;}).join('');   // A1028 : l'heure du lancement, quand le modèle la date
   // Contenu commun (aperçu app + document imprimable/téléchargeable).
   /* F6 (audit design v4.56) — LA TÊTE DE BILAN. Le compte rendu commençait par la liste : les
      totaux se reconstituaient de tête, au moment précis (le débriefing d'équipe) où l'on veut
@@ -18410,8 +18459,8 @@ ${(()=>{
         :'<i>non enregistrée (session antérieure à la v5)</i>')+'</div>';})()}
 <div class="bilan"><div class="bilan-dur"><span class="bd-v">${esc(dur)}</span><span class="bd-k">durée totale</span></div>${kpi?`<div class="kpis">${kpi}</div>`:''}</div>
 ${sessFriseHtml(sessFrise(evs,start,s.savedAt||Date.now(),id=>{const c=(f&&f.counters||[]).concat(Array.isArray(s.extraCounters)?s.extraCounters:[]).find(x=>String(x.id)===id);return c&&c.label;},cxRows.map(x=>x.t)))}
-<h2>Chronologie des actions</h2><table><thead><tr><td><b>Heure</b></td><td><b>Écoulé</b></td><td><b>Écart</b></td><td><b>Action</b></td></tr></thead><tbody>${evRows}</tbody></table>
-<h2>Étapes réalisées</h2><ul>${stepRows}</ul>
+${evRows?`<h2>Chronologie des actions</h2><table><thead><tr><td><b>Heure</b></td><td><b>Écoulé</b></td><td><b>Écart</b></td><td><b>Action</b></td></tr></thead><tbody>${evRows}</tbody></table>`:''}
+<h2>Étapes réalisées${steps.length?' · '+steps.length:''}</h2><ul>${stepRows}</ul>
 ${cxRows.length?`<h2>${boltIcon(16)} Complications</h2><ul>${cxRows.map(x=>`<li>${x.h}</li>`).join('')}</ul>`:''}
 ${(nVer||gapRows.length)?`<h2>Vérification (do-verify)</h2><ul><li>${nVer} étape${nVer>1?'s':''} constatée${nVer>1?'s':''} ✓✓</li>${gapRows.map(x=>`<li>${x.h}</li>`).join('')}</ul>`
   /* UNE TRACE ABSENTE QUI NE SE DIT PAS EST PIRE QU'UNE TRACE ABSENTE. La passe do-verify ne
@@ -18486,8 +18535,12 @@ function printReportDoc(){
 }
 function downloadReportDoc(){dlBlob(new Blob([_reportDoc],{type:'text/html'}),_reportName+'.html');}
 bindModalDismiss(reportModal,()=>{reportModal.classList.remove('on');const fr=document.getElementById('reportFrame');if(fr)fr.remove();});
-document.getElementById('reportPrint').onclick=printReportDoc;
-document.getElementById('reportDownload').onclick=downloadReportDoc;
+/* A1029 — UN SEUL BOUTON, « Enregistrer… », qui propose les deux sorties (amende la tête de `#reportModal`, v5.2.0 :
+   deux boutons côte à côte). Le PDF reste le chemin d'impression du navigateur, le fichier .html le repli autonome. */
+document.getElementById('reportSave').onclick=function(){const b=this;
+  openPickMenu(b.parentNode,Object.assign({aria:'Enregistrer le compte-rendu',title:'Enregistrer le compte-rendu',trigger:b,value:'',seuilFiltre:99,
+    options:[{val:'pdf',name:'En PDF',sub:'par le dialogue d’impression de l’appareil'},{val:'html',name:'Fichier .html',sub:'un document autonome, lisible partout'}],
+    onPick:v=>{if(v==='pdf')printReportDoc();else if(v==='html')downloadReportDoc();}},deskFlot()));};
 // Échec d'écriture d'une session (stockage saturé/indisponible) : signal NON bloquant et throttlé
 // (1/min) — en crise, perdre la traçabilité sans AUCUN signal serait pire qu'un toast discret
 // (persist(), lui, avertit déjà dans le même cas ; ici on aligne l'auto-enregistrement).
@@ -18720,7 +18773,7 @@ function toggleTimer(t){const now=Date.now();t.ack=false;
     /* DEPUIS QUAND EST-IL ARRÊTÉ (v5.6, planche 11j) — cf. `timerStopHtml`. On DATE l'arrêt ici,
        au seul endroit qui met un minuteur en pause ; `closed` reste faux, la pause est voulue. */
     t.stoppedAt=now;t.stopClosed=false;}
-  else{ensureAudio();_capFresh=t.id;if(t.type==='interval'&&t.elapsedMs>=(t.seconds*1000||1))t.elapsedMs=0;t.lastStart=now;t.running=true;t.stoppedAt=0;t.stopClosed=false;}}
+  else{ensureAudio();_capFresh=t.id;if(t.type==='interval'&&t.elapsedMs>=(t.seconds*1000||1))t.elapsedMs=0;t.lastStart=now;t.running=true;t.stoppedAt=0;t.stopClosed=false;if(!t.firstAt)t.firstAt=now;}}   // A1028
 function resetTimer(t){t.running=false;t.elapsedMs=0;t.cycles=0;t.lastStart=0;t.ack=false;t.stoppedAt=0;t.stopClosed=false;}
 /* A377 — liens de coche (`it.starts` / `it.counts`) et minuteur de bloc (`b.timer`). Effets dans le
    geste LOCAL seulement (applyCheck, portes de conduite) : le partage les transporte comme tout
@@ -18731,7 +18784,7 @@ const tmCyc=t=>!!(t&&t.type==='interval'&&t.autoloop);
 const cnRelTid=(f,it)=>{const c=it&&it.counts&&((f&&f.counters)||[]).find(x=>x&&x.id===it.counts);return c&&c.timerId&&((f.timers||[]).some(t=>t&&t.id===c.timerId))?c.timerId:'';};
 const linkOf=it=>!it?null:(it.starts?{k:'tm',id:it.starts}:(it.counts?{k:'cn',id:it.counts}:null));
 // Relancer depuis zéro : lien de coche, minuteur de bloc, compteur lié, ⟲ d'un ad hoc.
-function tmRestart(t){t.elapsedMs=0;t.lastStart=Date.now();t.running=true;t.ack=false;t.stoppedAt=0;t.stopClosed=false;ensureAudio();}
+function tmRestart(t){t.elapsedMs=0;t.lastStart=Date.now();if(!t.firstAt)t.firstAt=t.lastStart;t.running=true;t.ack=false;t.stoppedAt=0;t.stopClosed=false;ensureAudio();}
 // Le « + » d'un compteur : valeur et relance de son minuteur lié. `cnBump` y ajoute le repère.
 // A474 : l'heure du dernier « + » fait ICI — la réception d'un état partagé n'y passe jamais (A377).
 let _momGest=0;
@@ -30081,7 +30134,7 @@ function bindReadEvents(f,blk,cur){
     /* v5.30 (maquette v5) : le libellé naît de la DURÉE (« 3 min ») ; se renomme après, par
        « — nommer » sur la carte. */
     Runtime.timers[id]={id,label:Math.round(sec/60)+' min',type:'interval',seconds:sec,autoloop:false,
-      elapsedMs:0,cycles:0,running:true,lastStart:Date.now(),adhoc:true};
+      elapsedMs:0,cycles:0,running:true,lastStart:Date.now(),firstAt:Date.now(),adhoc:true};
     _capFresh=id;
     state.tmAddOpen=false;
     // v5.4.2 : plus d'écriture de rtOpen — le bouton vit DANS le panneau (volet ou rail), déjà
@@ -31600,6 +31653,7 @@ function shareStateLive(R,e){
     // sinon un téléphone à l'horloge décalée afficherait un cycle de RCP faux.
     t.running=!!p.running;t.elapsedMs=Math.max(0,_fnum(p.elapsedMs,0));t.cycles=Math.max(0,_fnum(p.cycles,0));
     t.lastStart=p.running?((_fnum(p.anchor,0)||Share.now())-Share.offset):0;
+    if(p.running&&!t.firstAt)t.firstAt=t.lastStart;   // A1028 : local — l'heure n'est pas un champ transmis
     /* A332 : « arrêté depuis » chez l'AUTRE écran — l'arrêt reçu est daté de l'heure de l'évènement
        (jamais un champ de charge), en heure locale ; sans cela le récepteur n'avait rien, ou
        gardait la date de SON propre arrêt précédent. */
@@ -37550,8 +37604,7 @@ function renderCreateDlg(screen,park){
     <div class="crt-sep" role="separator"></div>
     <button type="button" class="crt-row" id="crtIA"><span class="crt-ic" aria-hidden="true">${uiIcon('sparkles',20)}</span><span><span class="crt-t">Rédiger avec l\'IA à partir d\'un document</span><br><span class="crt-d">PDF ou texte → brouillon à relire avant usage.</span></span></button>
     <button type="button" class="crt-row" id="crtImport"><span class="crt-ic" aria-hidden="true">${uiIcon('download',20)}</span><span><span class="crt-t">Importer un fichier (.json ou .zip)</span></span></button>
-    <p class="crt-note">Un import garde l'état de son fichier ; rédigé avec l'IA, un fichier sans état entre en <strong>○ Brouillon</strong>.</p>
-`;
+`;   /* A1030 : la note sur l'état des fichiers importés est descendue dans l'atelier d'import (`#impEtat`), là où elle s'applique */
   [['crtResume',resF,false],['crtResumeP',resP,true]].forEach(([rid,resume,isP])=>{const rs=document.getElementById(rid);if(rs)rs.onclick=()=>{closeCreateDlg();
     if(isP){state.pdraft=migrateProtocol(JSON.parse(JSON.stringify(resume.draft)));state.view='protocolEdit';}
     else{state.draft=edKeepCx(resume.draft,migrate(JSON.parse(JSON.stringify(resume.draft))));state.view='edit';}
@@ -40762,7 +40815,7 @@ function meRootHtml(body){const chev=`<span class="mm-chev" aria-hidden="true">$
   {const th={auto:'automatique',light:'clair',dark:'sombre'}[_themeMode()]||'automatique',z=currentZoom(),np=('Notification'in window)?Notification.permission:'';
    h+=grp('Réglages',row('aff','Affichage','thème '+th+' · texte à '+z+' %')
      +row('al','Alarmes',np==='granted'?'notifications autorisées':np==='denied'?'notifications refusées':np?'notifications à autoriser':'son, vibration, écran')
-     +(sh?'':row('','Veille et IA','recherche '+(veillePaused()?'en pause':'active')+' · IA '+(ia.on?(iaSrvOn()?'branchée':'par copier-coller'):'éteinte'),'','data-iaset'))
+     +(sh?'':row('','Veille et IA',(!veilleActive()?'veille éteinte':'recherche '+(veillePaused()?'en pause':'active'))+' · IA '+(ia.on?(iaSrvOn()?'branchée':'par copier-coller'):'éteinte'),'','data-iaset'))
      /* A937 (planche 16) : la rangée prend le nom de ce qu'elle RÈGLE — l'historique vit dans l'onglet Sessions,
         celle-ci règle le journal (ses étiquettes, la synchronisation de l'historique). Pas de fusion avec l'onglet. */
      +row('sess','Journal : étiquettes et synchro',nb(myTags().length,'étiquette')+(si&&!sh?' · historique '+(sessSyncOn()?'synchronisé':'sur cet appareil'):'')));}
@@ -41070,7 +41123,7 @@ function accountPrefsHtml(slot){
       coche d'une session (une boîte du navigateur sur la check-list : règle 11) ; elle se donne ici, sur un
       geste. « Tester » fait entendre et voir l'alarme AVANT d'en dépendre (son, vibration, flash). */}
     </div>${!linkShared()?`<div class="ms" data-ms="ia"><div class="auth-stats-h">Veille et IA</div>
-    <div class="acct-card"><p class="dev-line">Veille des parutions : ${veillePaused()?'en pause':'active'} · Aide par une IA : ${ia.on?'activée':'éteinte'}${ia.rev===false?' · Révision : coupée':''}</p>
+    <div class="acct-card"><p class="dev-line">Veille des parutions : ${!veilleActive()?'éteinte':veillePaused()?'en pause':'active'} · Aide par une IA : ${ia.on?'activée':'éteinte'}${ia.rev===false?' · Révision : coupée':''}</p>
     <div class="auth-actions"><button type="button" class="btn" data-iaset>Régler</button></div></div></div>`:''}   ${''/* A859 */}
     <div class="ms" data-ms="al"><div class="auth-stats-h me-h1">Alarmes</div>
     <div class="acct-card"><p class="dev-line" id="alNotifLine">${alNotifTxt()}</p>
@@ -42272,7 +42325,7 @@ function sanitizeSession(d){
    out.counters=m;}
   {const src=(out.timers&&typeof out.timers==='object')?out.timers:{};const m=Object.create(null);let n=0;
    for(const key of Object.keys(src)){if(n>=200)break;if(!SAFE_ID.test(key))continue;const t=src[key]&&typeof src[key]==='object'?src[key]:{};
-     m[key]={elapsedMs:+t.elapsedMs||0,cycles:+t.cycles||0,running:!!t.running,stoppedAt:+t.stoppedAt||0};n++;}
+     m[key]={elapsedMs:+t.elapsedMs||0,cycles:+t.cycles||0,running:!!t.running,stoppedAt:+t.stoppedAt||0};if(tmFirstFrom(t))m[key].firstAt=t.firstAt;n++;}   // A1028
    out.timers=m;}
   {const src=(out.cxBack&&typeof out.cxBack==='object')?out.cxBack:{};const m=Object.create(null);
    for(const key of Object.keys(src)){if(!/^\d{1,6}$/.test(key))continue;const v=src[key];
@@ -43362,6 +43415,7 @@ const Sync={
     let rows;try{rows=await rest('GET','/rest/v1/user_state?select=k,data,updated_at&order=updated_at.asc'+(cur?'&updated_at=gt.'+encodeURIComponent(cur):''))||[];}
     catch(e){if(/^REST 404\b/.test(String(e&&e.message))){this._etatKo=true;this._etatLu=true;}return;}   // serveur pas à jour : on n'y revient pas de la session
     this._etatLu=true;   // A903 : les réglages du compte sont connus de cet appareil pour ce lancement
+    if(_veilleAvant){_veilleAvant=false;etatMark('veille');veilleSave();}   // A1025 : une veille active d'avant ce champ l'écrit et l'apprend au compte — ses autres appareils la gardent active
     let last=cur;const vus={};
     (Array.isArray(rows)?rows:[]).forEach(r=>{if(!r||ETAT_K.indexOf(r.k)<0||!r.data||typeof r.data!=='object'||Array.isArray(r.data))return;vus[r.k]=1;
       const m=etatMerge(r.k,r.k==='veille'?veille:ia,r.data);if(m.change)etatApply(r.k,m.v);if(m.pousse)etatMark(r.k);
@@ -44724,9 +44778,9 @@ function slSheet(phase){
     +slStatusHtml('● Partagé',phase==='optic'?'par l’écran':'en direct',slWhy(phase==='optic'?'optic':'direct'),true)
     +'<p class="sh-h">À faire, dans l’ordre</p>'
     +(phase==='optic'?slOpticStepsHtml('host')
-      :slStep(1,'Faites scanner ce code','avec l’appareil photo de son téléphone',qrSvg(SL.payload,'Code d’appariement — à scanner par l’invité'))
+      :slStep(1,'Faites scanner ce code','avec l’appareil photo de son téléphone',SL.payload?qrSvg(SL.payload,'Code d’appariement — à scanner par l’invité'):'<div class="sl-wait" role="status">le code arrive ici…</div>')   /* A1027 */
        +slStep(2,'Scannez la réponse','elle s’affiche sur son écran',
-         slActs('<button class="btn primary" id="slScanBtn">'+uiIcon('camera',18)+'Scanner la réponse</button>'
+         slActs('<button class="btn primary" id="slScanBtn"'+(SL.payload?'':' disabled')+'>'+uiIcon('camera',18)+'Scanner la réponse</button>'
            +'<button class="btn ghost" id="slOpticW">Rien après 10\u00a0s\u00a0? Passer par l’écran</button>'))
        +slStep(3,'C’est tout','la session suit en direct\u00a0; si internet revient, le partage repasse en ligne seul'))
     +slLogHtml()+stat
@@ -44891,9 +44945,18 @@ async function slOptiqueGot(o,say){
   if(!openSharedFiche()){say('Instantané illisible.');return false;}
   try{announce('Vue à '+fmtHM(o.at)+' — miroir, pas du direct.');}catch(e){}
   return true;}
+/* A1027 — LA FEUILLE SE DESSINE TOUT DE SUITE, SEUL LE CODE ATTEND. `slPcHost` attend la fin du rassemblement réseau
+   (`slGatherDone`, bornée à 5 s) : jusque-là la feuille n'avait que son titre. Les trois étapes et le cadre du code
+   sont posés avant l'attente (`SL.payload` vide) ; le code arrive dans son cadre, et « Scanner la réponse » s'ouvre
+   avec lui. Rien d'autre ne change dans le partage (règle 15) — et si le partage est arrêté pendant l'attente, l'offre
+   en vol est jetée. */
 async function slOffer(){
+  const S=SL;
   SL.jeton=Math.random().toString(36).slice(2,6);
-  SL.pc=await slPcHost();
+  SL.payload='';if(!slSb.optic)slSheet('offer');
+  const pc=await slPcHost();
+  if(SL!==S){try{pc.pc.close();}catch(e){}return;}
+  SL.pc=pc;
   SL.payload='SO:'+slPairPack(Object.assign({k:SL.jeton},SL.pc.offer));
   SL.pc.dc.onopen=()=>{slGuestUp(SL.pc.dc);};
   slSheet(slLocalCand(SL.pc.offer.c)&&!slSb.optic?'offer':'optic');}
@@ -46012,7 +46075,7 @@ new MutationObserver(muts=>{muts.forEach(m=>{
 document.addEventListener('keydown',e=>{
   const modal=_topModal();
   if(e.key==='Escape'){
-    if(modal){e.preventDefault();const x=modal.querySelector('.ai-x');if(x)x.click();return;}
+    if(modal){e.preventDefault();const x=modalX(modal);if(x)x.click();return;}
     const ff=document.getElementById('flowFull');if(ff&&ff.classList.contains('on')){e.preventDefault();closeFlowFull();return;}
     if(lb&&lb.classList.contains('on')){e.preventDefault();closeLightbox();}
     return;
@@ -46125,7 +46188,7 @@ const _H_LAYERS=[
   [()=>{const j=_hEl('joinScreen');return j&&!j.hidden&&!SHARE_NOTRACE?1:0;},()=>closeJoinScreen],
   /* A494 : les sections d'Administration sont des niveaux ; une fenêtre posée par-dessus (Membres) se ferme d'abord. */
   [()=>admRoot()?admDepth():0,()=>()=>{const m=_topModal();if(m&&(admView()||m!==admModal)){const x=m.querySelector('.ai-x');if(x)x.click();return;}admBack();}],
-  [()=>_openModals().length,()=>{const m=_topModal(),x=m.querySelector('.ai-x');
+  [()=>_openModals().length,()=>{const m=_topModal(),x=modalX(m);
     // Sans ✕ (« Terminer la session ? ») : clic sur le voile = bindModalDismiss, donc « Poursuivre ».
     return()=>{if(x)x.click();else m.dispatchEvent(new MouseEvent('click',{bubbles:true}));};}],
   [()=>{const d=_hEl('dockSheet');return d&&!d.hidden?1:0;},()=>dockSheetClose],
@@ -46207,7 +46270,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
   window.__ac_test__={srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
-    txNorm,ficheHaystack,protocolHaystack,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
+    txNorm,ficheHaystack,protocolHaystack,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
     pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,monPick,reviewNotes,stepNote,stepShortcut,carryParts,stepsDone,stepsSurTxt,
