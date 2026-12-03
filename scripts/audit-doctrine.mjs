@@ -1115,8 +1115,8 @@ for (const w of [320, 390]) {
     r.champH>=44&&r.champFs==='16px'&&r.fleches.every(v=>v>=44),
     `champ ${r.champH} px / ${r.champFs}, flèches ${JSON.stringify(r.fleches)}`);
   t(`${w} · « Se repérer » a quitté la rangée de commandes`, r.planBtn===false);
-  t(`${w} · deux façons de regarder l'aide entière (A389 : « Parcours » vit dans « Se repérer »)`,
-    r.ong.join('|')==='Page|Schéma', r.ong.join('|'));
+  t(`${w} · trois façons de regarder l'aide entière (A977 : Liste · Page · Schéma)`,
+    r.ong.join('|')==='Liste|Page|Schéma', r.ong.join('|'));
   /* LA PAGE RESTE LE DÉFAUT : un lot qui AJOUTE deux vues n'a pas à changer par surprise ce que
      voit celui qui n'a rien demandé. */
   t(`${w} · … et la Page reste ce qu'on voit d'abord`, r.defaut==='Page'&&r.pageOk, r.defaut);
@@ -3792,44 +3792,54 @@ await sec('CHAPEAU · condition d’entrée → memory items → bouton', async 
            le remplace, et Tableau / Schéma vivent SOUS son titre, AU-DESSUS de la première rangée. */
         liens:Y('.pre-links'), parc:(()=>{const h=[...document.querySelectorAll('.pre-ch,.fold-head')]   /* v5.30 : en étroit, « Parcours » est l'en-tête d'une carte dépliable */
           .find(x=>/Parcours/.test(x.textContent));return h?Math.round(h.getBoundingClientRect().top):null;})(),
-        hdrPage:(()=>{const b=document.getElementById('hdrPage');return !!b&&!b.hidden&&!!b.offsetParent;})(),
-        hdrSvg:(()=>{const b=document.getElementById('hdrSvg');return !!b&&!b.hidden&&!!b.offsetParent;})(),
+        hdrAll:(()=>{const b=document.getElementById('hdrAll');return !!b&&!b.hidden&&!!b.offsetParent&&b.textContent.trim();})(),
+        hdrSvg:!!document.getElementById('hdrSvg'),hdrPage:!!document.getElementById('hdrPage'),
         rang1:Y('.pre-lad .pl-line,.pre-lad .pf-row'), pec:document.querySelectorAll('main .cp-h').length,   /* v5.30 : en étroit, le parcours à plat (.pf-row) */
-        /* A520 : « Page » (et « Schéma » dès 780) sont montés dans l'EN-TÊTE — cible = dessin + halo. */
-        hLien:(()=>{const b=document.getElementById('hdrPage');if(!b||b.hidden)return null;const a=getComputedStyle(b,'::after');
+        /* A977 : UN bouton « Tout voir » dans l'EN-TÊTE (ex-« Page », A520) — cible = dessin + halo. */
+        hLien:(()=>{const b=document.getElementById('hdrAll');if(!b||b.hidden)return null;const a=getComputedStyle(b,'::after');
           const h=a.content!=='none'?Math.abs(parseFloat(a.top)||0):0;return Math.round(b.getBoundingClientRect().height+2*h);})(),
         rangee:(()=>{const l=document.querySelector('.rail-lad .pf-row');return l?Math.round(l.getBoundingClientRect().height):null;})()};   // A376 : la colonne rend la liste
-      /* SCHÉMA : il n'ouvrait RIEN — `openFlowFull(f)` prend la fiche et l'appel l'omettait. */
-      /* A520 : « Schéma » vit dans l'en-tête dès 780 px, dans le menu ⋯ au téléphone. */
-      {const hs=document.getElementById('hdrSvg');
-       if(hs&&!hs.hidden)hs.click();
-       else{document.getElementById('hdrMore').click();await __acCalme(300);
-         const tl=[...document.querySelectorAll('#moreMenu .mm-tile')].find(x=>/Schéma/.test(x.textContent));if(tl)tl.click();}}
-      await __acCalme(450);
-      const ff=document.getElementById('flowFull');
-      const svg={ouvert:!!(ff&&ff.classList.contains('on')),
-        noeuds:ff?ff.querySelectorAll('svg .fn, svg g').length:0};
-      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(350);
-      /* TABLEAU : une feuille, donc la page reste dessous — et l'on en SORT. */
-      const bt=document.querySelector('#hdrPage[data-prelink="page"]');   // A461 : « Tableau » s'appelle « Page » ; A520 : dans l'en-tête
+      /* A977 : UNE porte. « Tout voir » ouvre la feuille à trois vues ; le Schéma est l'une d'elles (il n'a plus de
+         bouton à lui dans l'en-tête), la Page la vue d'ouverture tant que rien n'est retenu. */
+      const bt=document.querySelector('#hdrAll[data-prelink="tout"]');
       if(bt)bt.click();await __acCalme(600);
       const pm=document.getElementById('planModal');
+      const vues=[...pm.querySelectorAll('#pmSeg .at-b')].map(e=>e.textContent.trim()).join('|');
+      const vue0=(pm.querySelector('#pmSeg .at-b.on')||{}).textContent||'';
+      const titre=document.getElementById('planModalTitle').textContent.trim();
+      const cellules=pm.querySelectorAll('.sv-cell').length;
+      pm.querySelector('#pmSeg [data-alltab="schema"]').click();await __acCalme(450);
+      const svg={ouvert:pm.classList.contains('on')&&!!pm.querySelector('.all-svg svg'),
+        noeuds:pm.querySelectorAll('.all-svg svg .fn, .all-svg svg g').length};
+      pm.querySelector('#pmSeg [data-alltab="liste"]').click();await __acCalme(350);
+      const liste=pm.querySelectorAll('#planBody .all-liste .pf-row').length;
+      /* A978 : la vue choisie se retient — fermer, rouvrir : on revient où l'on était. Puis on rend la Page. */
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(350);
+      const segVide=!document.querySelector('#pmSeg .at-b');
+      bt.click();await __acCalme(450);
+      const retenue=(pm.querySelector('#pmSeg .at-b.on')||{}).textContent||'';
+      pm.querySelector('#pmSeg [data-alltab="page"]').click();await __acCalme(450);
+      const trois={vues,vue0,titre,liste,retenue,segVide};
       const tab={ouvert:!!(pm&&pm.classList.contains('on')),
-        cellules:pm?pm.querySelectorAll('.sv-cell').length:0,
+        cellules:Math.min(cellules,pm?pm.querySelectorAll('.sv-cell').length:0),
         sortie:!!(pm&&pm.querySelector('.ai-x')),
         modeIntact:state.readMode!=='static'};
       document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(450);
       const apres={modale:!!document.querySelector('#planModal.on'),
         demarrer:!!document.getElementById('sessStart'),
         plan:!!document.querySelector('.read-plan'), rail:!!document.querySelector('.read-side')};
-      return {av,svg,tab,apres};});
+      return {av,svg,tab,apres,trois};});
     t(`${nom} · « Surveillances & pièges » n'est pas sur l'écran d'entrée`,
       !r.av.titres.some(x=>/Surveillance/i.test(x)), JSON.stringify(r.av.titres));
     t(`${nom} · ni la rangée « Consulter »`, r.av.consulter===0, `${r.av.consulter}`);
-    /* A520 (remplace « Tableau/Schéma sous le titre Parcours ») : avant la session, « Page » monte dans l'en-tête, et
-       « Schéma » aussi dès 780 px (au téléphone il est dans le menu ⋯). */
-    t(`${nom} · « Page »${W>=780?' et « Schéma »':''} vivent dans l'en-tête de l'écran d'entrée`,
-      r.av.hdrPage===true&&(W<780||r.av.hdrSvg===true), JSON.stringify({page:r.av.hdrPage,schema:r.av.hdrSvg}));
+    /* A977 (renverse A520 pour les mots) : avant la session, UN bouton « Tout voir » dans l'en-tête, à toutes les
+       largeurs ; « Page » et « Schéma » n'y sont plus des boutons. */
+    t(`${nom} · A977 · un seul bouton « Tout voir » dans l'en-tête de l'écran d'entrée (ni « Page » ni « Schéma »)`,
+      r.av.hdrAll==='Tout voir'&&!r.av.hdrSvg&&!r.av.hdrPage, JSON.stringify({tout:r.av.hdrAll,schema:r.av.hdrSvg,page:r.av.hdrPage}));
+    t(`${nom} · A977 · il ouvre une feuille « Tout voir » à trois vues, la Page d'abord`,
+      r.trois.vues==='Liste|Page|Schéma'&&r.trois.vue0==='Page'&&/^Tout voir/.test(r.trois.titre)&&r.trois.liste>0, JSON.stringify(r.trois));
+    t(`${nom} · A978 · la vue choisie se retient ; fermée, la feuille ne laisse pas de sélecteur dans le document`,
+      r.trois.retenue==='Liste'&&r.trois.segVide===true, JSON.stringify(r.trois));
     t(`${nom} · … et « Prise en charge » n'est plus un titre de l'écran d'entrée`, r.av.pec===0, `${r.av.pec} .cp-h`);
     t(`${nom} · … et ce sont des boutons de 44 px`, r.av.hLien>=44, `${r.av.hLien} px`);
     /* Le parcours se resserre AVANT le soin — et pas d'un cheveu : la rangée passe sous les 44 px
@@ -8892,8 +8902,8 @@ await sec('Remesure · A530-A533', async () => {
   // A532 : téléphone tourné — « Schéma » dans le menu ⋯, pas dans l'en-tête.
   {const page=await br.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
     await page.goto(`http://localhost:${port}/index.html`);await amorce(page);await ouvrirFiche(page,/Arrêt cardiaque/);
-    const r=await page.evaluate(()=>({svg:!document.getElementById('hdrSvg').hidden,page:!document.getElementById('hdrPage').hidden}));
-    t('A532 · 844 × 390, avant la session : « Page » dans l\'en-tête, « Schéma » non (il est dans le menu ⋯)',r.page&&!r.svg,JSON.stringify(r));
+    const r=await page.evaluate(()=>({svg:!!document.getElementById('hdrSvg'),tout:!document.getElementById('hdrAll').hidden}));
+    t('A532, A977 · 844 × 390, avant la session : « Tout voir » dans l\'en-tête, aucun bouton « Schéma »',r.tout&&!r.svg,JSON.stringify(r));
     await page.close();}
   // A533 : en portrait, le grand chiffre du moniteur n'est plus bridé par 20 % de la largeur.
   {const page=await br.newPage({viewport:{width:820,height:1180}});
@@ -8901,6 +8911,70 @@ await sec('Remesure · A530-A533', async () => {
     const fs=await page.evaluate(async()=>{monOpen();await __acCalme(500);const v=document.querySelector('#monMode .mon-val');return v?parseFloat(getComputedStyle(v).fontSize):0;});
     t('A533 · iPad en portrait : le grand chiffre du moniteur atteint son plafond de 220 px',fs>=219,`${fs} px`);
     await page.close();}
+});
+
+/* ══ A977-A981 — « TOUT VOIR » : TROIS VUES EN SESSION ; SUR UNE TABLETTE DEBOUT, LA COLONNE SE REPLIE ═══════════
+   Planches 3 et 14 de l'audit d'interface (lot v6.5). Mesuré sur l'ACR d'exemple : à 820 × 1180 la feuille (741 px)
+   tient à 100 % sans défilement horizontal, la capsule porte minuteur prêt et compteurs, et la colonne revient dès
+   qu'on quitte « Tout voir » ou qu'on tourne la tablette. */
+await sec('Tout voir · trois vues, colonne repliée sur tablette debout (A977-A981)', async () => {
+  const page=await br.newPage({viewport:{width:820,height:1180},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);await ouvrirFiche(page,/Arrêt cardiaque/);await demarrerSession(page);
+  const etat=()=>page.evaluate(()=>{const sc=document.querySelector('main .sv-scroll'),sh=document.querySelector('main .sv-sheet'),cb=document.getElementById('cbTimers');
+    const sd=document.querySelector('#sessionDock .sd-in').getBoundingClientRect();
+    return {side:!!document.querySelector('.read-side'),fold:document.body.classList.contains('sv-fold'),zw900:document.documentElement.classList.contains('zw900'),
+      dispo:sc?sc.clientWidth:null,besoin:sc?sc.scrollWidth:null,feuille:sh?Math.round(sh.getBoundingClientRect().width):null,
+      fondu:sc?/\bfd-[rl]\b/.test(sc.className):null,zoom:(document.querySelector('main .sv-zv')||{}).textContent||'',
+      capsule:[...cb.querySelectorAll('.seg')].map(e=>e.className.replace('seg ','')).join(','),chevron:!!cb.querySelector('.cbt-cv'),
+      capL:Math.round(cb.getBoundingClientRect().width),quaiD:Math.round(innerWidth-sd.right),page:Math.round(document.documentElement.scrollWidth-innerWidth)};});
+  const un=await etat();
+  t('820 × 1180 · en « Un bloc », la colonne d\'état est là (rien ne change hors de « Tout voir »)',un.side===true&&un.fold===false,JSON.stringify(un));
+  await page.evaluate(async()=>{document.getElementById('allBtn').click();await __acCalme(700);});
+  const tv=await etat();
+  t('820 × 1180 · en « Tout voir », la colonne d\'état se replie (palier `zw900`, jamais une media query)',tv.side===false&&tv.fold===true&&tv.zw900===true,JSON.stringify(tv));
+  t('… la feuille tient à 100 % sans défilement horizontal, sans « Largeur » ni bord fondu',
+    tv.feuille>=735&&tv.besoin<=tv.dispo+1&&tv.fondu===false&&tv.page<=0,JSON.stringify({feuille:tv.feuille,dispo:tv.dispo,besoin:tv.besoin,fondu:tv.fondu,page:tv.page}));
+  t('… la capsule porte le minuteur prêt et les compteurs, comme au téléphone, et son chevron',
+    /rdy/.test(tv.capsule)&&/cnt/.test(tv.capsule)&&tv.chevron===true&&tv.capL>700,JSON.stringify({capsule:tv.capsule,chevron:tv.chevron,largeur:tv.capL}));
+  t('… le quai reprend la largeur (plus de marge réservée à la colonne)',tv.quaiD<60,`${tv.quaiD} px à droite`);
+  /* Les minuteurs restent à un toucher : la capsule ouvre son volet, Échap le referme. */
+  const volet=await page.evaluate(async()=>{const sy=scrollY;document.getElementById('cbTimers').click();await __acCalme(500);
+    const d=document.querySelector('.rt-dock');const o={ouvert:!!d,cartes:d?d.querySelectorAll('.tmcard,.cncard').length:0,bouge:Math.abs(scrollY-sy)};
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(400);o.ferme=!document.querySelector('.rt-dock');return o;});
+  t('… toucher la capsule ouvre le volet des minuteurs et des compteurs, sans défilement ; Échap le referme',
+    volet.ouvert&&volet.cartes>=4&&volet.bouge<=1&&volet.ferme,JSON.stringify(volet));
+  /* Les trois vues, et la Liste : « ICI », les renvois, sans conduire le parcours. */
+  const vues=await page.evaluate(async()=>{const o={ong:[...document.querySelectorAll('main .at-b')].map(e=>e.textContent.trim()).join('|')};
+    const nav0=(state.nav||[]).length;
+    document.querySelector('main [data-alltab="liste"]').click();await __acCalme(500);
+    const L=document.querySelector('main .all-liste');
+    o.liste=!!L;o.rangs=L?L.querySelectorAll('.pf-row').length:0;o.ici=L?(L.querySelector('.pf-row[aria-current="step"] .pf-here')||{}).textContent||'':'';
+    o.champ=!!document.getElementById('pfQ');o.retenue=localStorage.getItem(spaceKey('ac-all-tab'));
+    const refs=L?[...L.querySelectorAll('[data-plref]')]:[];const rf=refs[refs.length-1];
+    if(rf){rf.click();await __acCalme(300);o.flash=!!L.querySelector('.pf-row.flash');}
+    const fb=L&&L.querySelectorAll('[data-plfold]')[1];if(fb){fb.click();await __acCalme(250);o.plie=L.querySelectorAll('[data-plfold]')[1].getAttribute('aria-expanded')==='false';
+      L.querySelectorAll('[data-plfold]')[1].click();await __acCalme(250);}
+    o.nav=(state.nav||[]).length===nav0;o.mode=state.readMode;o.replie=document.body.classList.contains('sv-fold');
+    return o;});
+  t('« Tout voir » en session a trois vues : Liste · Page · Schéma',vues.ong==='Liste|Page|Schéma',vues.ong);
+  t('… la Liste rend les blocs, marque « ICI », et n\'a pas de champ de recherche',vues.liste&&vues.rangs>=4&&/ici/i.test(vues.ici)&&vues.champ===false,JSON.stringify(vues));
+  t('… un renvoi saute à sa rangée, un titre plie son bloc, et rien ne conduit le parcours',vues.flash===true&&vues.plie===true&&vues.nav===true&&vues.mode==='static',JSON.stringify(vues));
+  t('… la vue choisie est retenue sur l\'appareil (A978)',vues.retenue==='liste',String(vues.retenue));
+  /* Revenir à « Un bloc » puis rouvrir : on retrouve la Liste ; puis on rend la Page (la mémoire est par appareil). */
+  const memo=await page.evaluate(async()=>{document.getElementById('allBtn').click();await __acCalme(600);
+    const o={side:!!document.querySelector('.read-side'),fold:document.body.classList.contains('sv-fold')};
+    document.getElementById('allBtn').click();await __acCalme(600);o.vue=(document.querySelector('main .at-b.on')||{}).textContent||'';
+    document.querySelector('main [data-alltab="page"]').click();await __acCalme(500);return o;});
+  t('quitter « Tout voir » rend la colonne des minuteurs ; y revenir retrouve la vue retenue',memo.side===true&&memo.fold===false&&memo.vue==='Liste',JSON.stringify(memo));
+  /* Tablette tournée : 1180 px de large, au-dessus du palier — la colonne revient sans quitter « Tout voir ». */
+  await page.setViewportSize({width:1180,height:820});await calme(page,700);
+  const pays=await etat();
+  t('1180 × 820 · en « Tout voir », la colonne d\'état est là (le repli ne vaut que sous 900 px)',pays.side===true&&pays.fold===false&&pays.zw900===false,JSON.stringify(pays));
+  await page.setViewportSize({width:820,height:1180});await calme(page,700);
+  const port2=await etat();
+  t('… et retournée debout, elle se replie de nouveau',port2.side===false&&port2.fold===true,JSON.stringify(port2));
+  await page.close();
 });
 
 /* ══ A544 — RECHERCHE → FILTRE → QUITTER : LA BARRE D'ONGLETS REVIENT ══════════════════════════════════════════ */
@@ -11325,7 +11399,7 @@ await sec('LA PAGE · un seul axe vertical, dans main comme dans la fenêtre « 
     // LE VRAI POINT D'ENTRÉE : le lien « Tableau » de l'écran de démarrage — dans la carte
     // « Parcours », repliée d'office (A366) : on l'ouvre d'abord.
     {const fb=document.querySelector('[data-prefold="flow"]');if(fb&&fb.getAttribute('aria-expanded')!=='true'){fb.click();await __acCalme(400);}}
-    document.querySelector('[data-prelink="page"]').click();await __acCalme(400);
+    document.querySelector('[data-prelink="tout"]').click();await __acCalme(400);
     const m=document.getElementById('planModal'),sc=m.querySelector('#planBody .sv-scroll');
     out.fenetre=m.classList.contains('on');out.fen=axes(sc);out.fenAxe=axes(m).oy;
     const h0=m.scrollHeight;
@@ -11491,7 +11565,7 @@ await sec('A554 · pincer pour zoomer la Page et le PDF, le point reste sous les
     ev('touchend',[]);await __acCalme(150);return true;},[sel,cx,cy,d0,d1]);
   const r=await page.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
     {const fb=document.querySelector('[data-prefold="flow"]');if(fb&&fb.getAttribute('aria-expanded')!=='true'){fb.click();await __acCalme(400);}}
-    document.querySelector('[data-prelink="page"]').click();await __acCalme(500);
+    document.querySelector('[data-prelink="tout"]').click();await __acCalme(500);
     return {fen:planModal.classList.contains('on'),ta:getComputedStyle(document.querySelector('#planBody .sv-scroll')).touchAction,
       taPdf:getComputedStyle(document.getElementById('pdfScroll')).touchAction};});
   t('témoin : « Tableau » ouvre bien la fenêtre de la Page',r.fen===true);

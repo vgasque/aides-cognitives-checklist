@@ -45,7 +45,7 @@ const clic = (page, sel) => page.evaluate(s => { const e = document.querySelecto
   const page = await br.newPage({ viewport: { width: 1280, height: 900 } });
   await page.goto(`http://localhost:${port}/index.html`); await amorce(page);
   await ouvrirFiche(page, /Arrêt cardiaque/); await W(300);
-  await clic(page, '[data-prelink="page"]'); await W(800);
+  await clic(page, '[data-prelink="tout"]'); await W(800);
   save('page', await grab(page, '.sv-wrap'));
   await page.keyboard.press('Escape'); await W(400);
   await demarrerSession(page);

@@ -349,7 +349,7 @@ Le **logo de marque** (accueil seulement) est posé en **masque CSS** sur un apl
 - Fenêtres : gabarit unique `dlg-480` (480 px, titre 17/800, croix 44 px) ; plein écran
   < 640 px SAUF les confirmations `dlg-confirm` (420 px, toujours centrées) ; la ZONE
   SENSIBLE est séparée par un filet et vient en dernier.
-- **Feuilles plein écran** (`.sheet-full` : Se repérer — « Consulter » a vécu, A367) : rembourrage haut nul,
+- **Feuilles plein écran** (`.sheet-full` : « Tout voir » d'avant la session, ex-« Se repérer », A977 — « Consulter » a vécu, A367) : rembourrage haut nul,
   leur barre de titre étant collante et devant affleurer le bord. L'exclusion se fait sur
   la CLASSE, jamais sur les fenêtres nommément — la prochaine feuille en hérite.
 - **Tout overlay défilable** reçoit une hauteur bornée au viewport VISIBLE
@@ -643,7 +643,8 @@ enfermé dans sa carte se lit comme une étiquette, pas comme un chapitre).
   afficher un compteur à zéro ou une position, c'est annoncer un état qui n'existe pas.
 - **Rien ne démarre tant qu'on consulte**, et le rail « En session » le dit : les minuteurs y
   sont « à lancer ». Seul le chrono de session part au démarrage.
-- Sur-titre « Avant la session », Tableau et Schéma à largeur de CONTENU sous le titre, queue
+- Sur-titre « Avant la session », UN bouton « Tout voir » dans l'en-tête (A977 — il ouvre la feuille à
+  trois vues Liste · Page · Schéma ; « Page » et « Schéma » n'y sont plus des boutons), queue
   sous filet. Les formes REFUSÉES par l'auteur sont listées dans le lot — ne pas les
   reproposer.
 
@@ -684,11 +685,16 @@ un choix qu'aucun néophyte, et aucun expert sous stress, ne devrait avoir à fa
 nomme une **densité** : combien de la fiche on veut voir.
 
 - **Un bloc** — le journal chronologique : ce que je fais, maintenant.
-- **Tout voir** — un conteneur à **deux onglets** : **Page** (l'aide entière sur une feuille de
-  largeur A4, l'arbre tracé dans la colonne des numéros — § La Page) et **Schéma** (le SVG
-  navigable, avec son zoom et son plein écran). L'onglet « Parcours » a vécu (A389) : il redisait
-  « Se repérer ». **Un nom et une icône par vue** (A461) : Tout voir · Page · Schéma · Se repérer ·
-  Moniteur.
+- **Tout voir** — **un mot, une porte, trois vues** au sélecteur segmenté (A977) : **Liste** (les
+  blocs en liste numérotée à renvois, « ICI » — l'ex-feuille « Se repérer »), **Page** (l'aide entière
+  sur une feuille de largeur A4, l'arbre tracé dans la colonne des numéros — § La Page) et **Schéma**
+  (le SVG navigable, avec son zoom). La porte est à la même place avant la session (bouton de
+  l'en-tête, qui ouvre une feuille plein écran) et pendant (touche du quai, qui bascule la vue de
+  travail). La dernière vue choisie se retient par appareil (A978) ; à défaut, la Page.
+  **Sur une tablette tenue debout** (moins de 900 px de mise en page, palier `html.zw900`), « Tout
+  voir » en session replie la colonne d'état dans la capsule, comme au téléphone : la feuille tient
+  à 100 % ; la colonne revient dès qu'on quitte « Tout voir » (A981).
+  **Un nom et une icône par vue** (A461) : Tout voir · Liste · Page · Schéma · Moniteur.
   ⚠ **La Page n'a qu'UN axe vertical** (A343) : la fenêtre qui la porte défilait elle-même en
   plus du document, sur les deux moteurs. Le défileur du SCHÉMA, lui, garde le sien — il a un
   contenu plus large que l'écran, ce que la Page n'a jamais.
@@ -752,7 +758,7 @@ qu'UNE fois. Sa numérotation est **COMMUNE** à toutes les vues (journal, chips
   jamais de cases — la trace vit dans le journal. Il porte un état LÉGER (✓, ● ici, ×n)
   et sert à **NAVIGUER**.
 - **LE PARCOURS N'A PLUS QU'UN DESSIN** (A376 — l'Échelle est PURGÉE, avec ses 65 règles) :
-  `preFlowFlatHtml` rend la carte d'entrée, la feuille « Se repérer », la colonne du cockpit et le
+  `preFlowFlatHtml` rend la carte d'entrée, la vue « Liste » de « Tout voir » (A979), la colonne du cockpit et le
   rail, avec l'état de session. **Trois LIEUX** fixent densité et repli, jamais la session (A388) :
   la colonne naît REPLIÉE (titre seul, « Tout déplier »), carte et feuille dépliées. Les réglages de
   coche s'écrivent EN MOTS (« Si seuil : », « toutes les 4 min », « +1 Chocs délivrés »). **Le
@@ -885,7 +891,7 @@ Trois mots, jamais d'autres : **aide** (un parcours à cocher), **protocole** (u
 **données** (les deux, pour le compte, la synchro, le stockage). **« Fiche » est BANNI de la prose
 affichée** — `check-lexique.mjs` le refuse (le prompt de rédaction IA est exempté). Le code et la
 doctrine gardent leurs anciens noms (`fiches`, `openRead`) : ce sont des identifiants, pas du texte
-lu. Un nom et une icône par vue : Tout voir · Page · Schéma · Se repérer · Moniteur ; `expand` est
+lu. Un nom et une icône par vue : Tout voir · Liste · Page · Schéma · Moniteur ; `expand` est
 réservé à « Plein écran ».
 
 ## Ce que fait la coche, et quand (A377-A382, A440, A474)

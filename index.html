@@ -82,7 +82,7 @@
      position dans l'arbre, compteurs, temps/cycles des minuteurs) sous un nom,
      pour la REPRENDRE plus tard ou la SUPPRIMER. Stockées par appareil ; historique des
      sessions TERMINÉES synchronisable en option (défaut fermé). Mode Exercice et exercice
-     guidé (GUIDE_ETAPES) ; vues Se repérer, Page (imprimable), Schéma, Moniteur.
+     guidé (GUIDE_ETAPES) ; « Tout voir » (Liste, Page imprimable, Schéma), Moniteur.
   8. EXPORT / IMPORT JSON (fiches + catégories ; PAS les sessions) = sauvegarde
      et transfert manuel, surtout utile SANS compte (filet de sécurité local) ; conteneur
      .zip « avec documents » quand des PDF sont joints.
@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Q20ZnrxztEZ7SjFRhG3ws4akpmQokM4ID3gMDl1zRdw='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-UojIrVz10Cjv/PZDycpO2irnrH6CkzzPpXJ4pYKChPo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -1061,7 +1061,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .hdr-pl{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:1px solid var(--work-line);border-radius:999px;
     background:var(--work);box-shadow:var(--shadow-work);font:inherit;font-size:var(--t-item);font-weight:600;color:var(--ink);cursor:pointer;flex:none}
   .hdr-pl[hidden]{display:none}
-  /* A520 : au téléphone, avant la session, « Page » prend la place de la catégorie dans le sur-titre — elle est dite
+  /* A520 : au téléphone, avant la session, le bouton de l'en-tête (« Tout voir », A977) prend la place de la catégorie dans le sur-titre — elle est dite
      juste dessous, dans la sous-ligne ; le mot du mode (« Avant la session ») reste.
      A944 : AU BUREAU AUSSI, et le discriminant avec. La barre disait « SMUR · ACR » et « · adulte », que la ligne
      d'identité (`.read-meta`) redisait 40 px plus bas : avant la session, la barre ne porte que le nom de l'aide, la
@@ -6899,9 +6899,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ovh-a{flex:none;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
     font-size:var(--t-cap);font-weight:700;color:var(--act)}
   /* ----- PLAN DE L'AIDE (v4.10.0) : arbre indenté façon algorithme papier ----- */
-  .ov-plan-h{display:flex;align-items:center;gap:6px;margin:18px 0 4px;min-width:0}
-  .ov-plan-h .ovs-t{flex:none;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft)}
-  .ov-plan-h .ovs-sub{flex:1;min-width:0;font-size:11px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* (`.ov-plan-h`, l'en-tête « Se repérer » de la liste, est PURGÉ en A979 : masqué dans la feuille depuis v4.23.0, il
+     n'avait plus d'autre lieu — la vue s'appelle « Liste », et c'est le sélecteur qui la nomme.) */
   /* Sélecteur d'AFFICHAGE du plan (v4.23.0, option B). Volontairement PAS le segment glissant
      de la bascule Dynamique ↔ Statique : celle-ci change ce qu'EST la fiche et se persiste comme
      mode de lecture, alors qu'ici on ne change que le DESSIN d'une feuille transitoire. Deux
@@ -6909,7 +6908,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      de mode — la saillance doit rester proportionnée à la conséquence.
      Renforcé en revanche : 14px (le libellé était le plus petit de la barre), état sélectionné
      franc (fond tonal + bordure --act + graisse 800), et le choix se MÉMORISE. */
-  .ov-plan-h{flex-wrap:wrap}
   /* Nœud du plan : carte compacte NAVIGANTE (taper = y aller) — jamais de case à cocher ici. */
   /* Marqueur de JALON de l'Échelle (v5.5.0) — SA classe, pas `.pl-x` : celle-ci est à 3,94:1
      (attrapé par audit-a11y à la première mesure — le ×n, conditionnel, n'y passait jamais).
@@ -8344,10 +8342,18 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      ne distingue ni le fond ni le bord n'est pas un contrôle, c'est du texte (WCAG 2.2 § 1.4.11).
      Il prend le token des bordures de composant, comme la case à cocher et le déclencheur de
      filtres : 3,4:1 en clair, 3,7 en sombre. */
-  /* Dans la feuille, le plan n'a plus d'en-tête propre (la barre la porte) et prend toute la
-     largeur utile — plafonnée pour que les branches côte à côte restent lisibles. */
-  .pm-body .ov-plan-h{display:none}
+  /* Dans la feuille, le plan prend toute la largeur utile — plafonnée pour que les branches côte à côte restent
+     lisibles. */
   .pm-body .ov-plan{max-width:1100px;margin:0 auto}
+  /* A977 : le sélecteur des trois vues, dans la barre collante de la feuille — sa propre ligne, sous le titre ; au
+     téléphone l'échelle de la Page passe dessous. Le Schéma y perd son « plein écran » : la feuille l'est déjà. */
+  .pm-seg{flex:1 0 100%;min-width:0}
+  .pm-seg:empty{display:none}
+  .pm-seg .all-tabs{margin:0}
+  html.zw560 .pm-tools{order:1}
+  .pm-body .all-svg :is([data-flowfull],.fz-spc){display:none}
+  /* A979 : la Liste dans « Tout voir » en session — même plafond de lecture que dans la feuille. */
+  main .all-liste{max-width:1100px;margin:0 0 10px}
   @media (max-width:429.98px){.pm-bar{gap:8px;padding-left:12px;padding-right:12px}.pm-body{padding-left:12px;padding-right:12px}}
   /* CONFIRMATIONS : petite carte CENTRÉE verticalement, à toutes les largeurs — jamais en plein
      écran (une question d'une ligne n'occupe pas 100dvh) ni collée en haut. */
@@ -9197,11 +9203,19 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
        principale (« trop grande » au-delà de 780, signalé par l'auteur), alignée sur les cartes du bloc. */
     #crisisDock{padding:8px 18px}
     #crisisDock .dock-in{margin:0;max-width:calc(100% - var(--col-state) - var(--col-gap))}
+    /* A981 : « Tout voir » sous 900 px de mise en page (`body.sv-fold`, posé d'après `html.zw900`) — plus de colonne
+       d'état : la bande, le quai et son volet reprennent la largeur entière, comme au téléphone. */
+    body.sv-fold #crisisDock .dock-in{max-width:none}
+    body.sv-fold #sessionDock .sd-in{margin-right:0}
+    body.sv-fold #dockSheet .ds-card{margin-right:0}
     #cbTimers{padding:6px}   /* même hauteur qu'au téléphone : 64 px (le rembourrage 10 px de la bande d'avant faisait 72) */
     /* Minuteurs partis au rail : la capsule ne porte plus que le chrono. Elle garde sa silhouette de
        téléphone, à la largeur de son contenu, plutôt qu'une bande sombre vide (audit UX, H2). */
     #cbTimers:not(:has(.seg:not(.glb))){flex:0 0 auto;width:max-content}
     #cbTimers:not(:has(.seg:not(.glb))) .seg.glb{border-right:0;padding-right:8px}   /* le filet ne sépare plus rien */
+    /* A981 : replié, la capsule porte minuteurs et compteurs comme au téléphone — elle garde donc toute la bande
+       (à la largeur de son contenu, l'ajustement mesuré de `updateRtStrip` ne lui trouverait jamais de place). */
+    body.sv-fold #cbTimers:not(:has(.seg:not(.glb))){flex:1;width:auto}
     /* ⚠ ÉPITAPHE — `.pg-wide` purgée (règle 14) : élargir la colonne d'action déplaçait l'ÉTAT vif
        en pleine session, refusé à l'usage ; l'ajustement d'office reste refusé (k = 0,775 → cible
        34 px, A8/A133), l'échelle reste un GESTE (« Largeur », A925). --stick-top : mesuré par
@@ -11240,9 +11254,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
          Deux contrôles pour une même valeur est une exception ASSUMÉE à §5.5 : elle se justifie
          par le MOMENT, pas par la commodité, et c'est pourquoi il n'existe pas sur l'accueil —
          là, la fenêtre Compte est à un tap et rien ne presse. -->
-    <!-- A520 : « Page » et « Schéma » montent dans l'en-tête de l'écran de démarrage (peints par applyViewChrome). -->
-    <button type="button" class="hdr-pl" id="hdrPage" data-prelink="page" hidden></button>
-    <button type="button" class="hdr-pl" id="hdrSvg" data-prelink="svg" hidden></button>
+    <!-- A977 : UN bouton « Tout voir » dans l'en-tête de l'écran de démarrage (peint par applyViewChrome) ; « Page » et « Schéma » (A520) sont des vues de sa feuille. -->
+    <button type="button" class="hdr-pl" id="hdrAll" data-prelink="tout" hidden></button>
     <button class="hdr-theme" id="hdrTheme" hidden aria-label="Thème"></button>
     <button class="hdr-more" id="hdrMore" hidden aria-haspopup="menu" aria-expanded="false" aria-label="Actions"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/></svg></button>
     <!-- ⚠ Le tracé de la silhouette est DUPLIQUÉ dans `uiIcon('user')` (côté script) : même
@@ -11757,8 +11770,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   <div class="ai-card">
     <div class="pm-bar">
       <button class="ai-x pm-close" id="planX">Fermer</button>
-      <h3 class="pm-ttl" id="planModalTitle">Se repérer — <span id="pmName"></span></h3>
+      <h3 class="pm-ttl" id="planModalTitle">Tout voir — <span id="pmName"></span></h3>
       <div class="pm-tools" id="pmTools"></div>
+      <div class="pm-seg" id="pmSeg"></div>
     </div>
     <div class="pm-body" id="planBody"></div>
   </div>
@@ -13529,7 +13543,7 @@ async function startExercise(f){
      `openRead` conserve tant qu'on n'a pas démarré (branche « ni liveSessions ni rebuild »). */
   freshRuntime(f,null);Runtime.fiche=f;
   Runtime.exercise=true;
-  state.flowEnded=false;state.ovVerify=null;state.confOpen=undefined;state.allTab='page';state.allFrom=null;state.cxOpen=false;state.tkSheet=null;state.edPhaseNew=null;
+  state.flowEnded=false;state.ovVerify=null;state.confOpen=undefined;state.allTab=allTabPref();state.allFrom=null;state.cxOpen=false;state.tkSheet=null;state.edPhaseNew=null;
   render();window.scrollTo(0,0);_exoPulse();}
 /* DÉSARMER AVANT LE PREMIER GESTE (v5.6). Rien n'a commencé : il n'y a rien à archiver, rien à
    confirmer, et l'on repose une fiche neuve — exactement ce que fait déjà `quitExercise` dans ce
@@ -13538,7 +13552,7 @@ function cancelExercise(f){
   if(!f||!Runtime.exercise||Runtime.started)return;
   freshRuntime(f,null);Runtime.fiche=f;Runtime.exercise=false;
   state.flowEnded=false;state.ovVerify=null;state.confOpen=undefined;
-  state.allTab='page';state.allFrom=null;state.cxOpen=false;state.tkSheet=null;
+  state.allTab=allTabPref();state.allFrom=null;state.cxOpen=false;state.tkSheet=null;
   render();announce('Exercice annulé — la session n’a pas démarré.');}
 /* QUITTER L'EXERCICE (v4.28.0, demande utilisateur) : sortie DIRECTE sur le placard. Avant la
    1ʳᵉ action il n'y a rien à archiver — on repose une fiche neuve ; après, MÊME dialogue
@@ -19060,7 +19074,7 @@ function updateRtStrip(now){
   // Segments : jusqu'à DEUX minuteurs étiquetés (échus d'abord, puis les plus urgents), « +n »,
   // puis GLOBAL (chrono de session — démarre à la 1ʳᵉ action, décision produit V5) et « remonter ».
   const withRem=run.map(rtWith).sort((a,b)=>a.rem-b.rem);
-  const wideRail=mqRail.matches;
+  const wideRail=railOn();   // A981
   // CE QUE PORTE LE QUAI (v4.23.0, décision utilisateur) : < 1000px chrono de session + UN minuteur
   // étiqueté + « +n » ; ≥ 1000px le rail droit porte DÉJÀ tous les minuteurs — le quai ne garde que
   // l'état de session et l'ALARME (redondance de l'alarme VOULUE ; celle du nominal, non).
@@ -19315,7 +19329,7 @@ function updateRtStrip(now){
       QUAI : ouvert par le quai il se rend SOUS lui, par la rangée du bas il s'ouvre en bas —
       `state.rtOpen` porte l'ENDROIT ('dock' | 'flow'), pas seulement l'état. v5.4.1 : VOLET FIXE
       (`.rt-dock`), niveau de la pile de retour comme toute surface qui recouvre (A430). Détail : doctrine-js.md J58. */
-   if(!mqRail.matches){const open=!state.rtOpen;state.rtOpen=open?'dock':false;
+   if(!railOn()){const open=!state.rtOpen;state.rtOpen=open?'dock':false;
      if(open)_rollOnce=true;                        // le déroulé appartient à CE tap, et à lui seul
      renderKeepAnchor('#cbTimers');return;}
    const p=document.querySelector('.rt-panel');if(p)p.scrollIntoView({behavior:'smooth',block:'start'});};}
@@ -19520,6 +19534,7 @@ function applyViewChrome(){
   syncTabBar();
   // Vue fiche V5 : conteneur élargi à >= 1000px (colonne droite minuteurs) — cf. body.view-read.
   document.body.classList.toggle('view-read',state.view==='read'&&!!state.fiche);
+  document.body.classList.toggle('sv-fold',svReplie());   // A981 : « Tout voir » sous 900 px — la colonne d'état est dans la capsule
   // Éditeurs V5 : conteneur élargi à >= 1000px (colonne droite « Aperçu en direct »).
   document.body.classList.toggle('view-edit',state.view==='edit');
   document.body.classList.toggle('view-pedit',state.view==='protocolEdit');
@@ -19816,12 +19831,12 @@ function applyViewChrome(){
      ou d'une référence, on peut avoir les mains prises et la pièce qui s'éteint. C'est le MOMENT
      qui justifie le second contrôle, pas la commodité — et sa condition est donc la VUE, jamais
      la largeur (une commande qui apparaît selon la place romprait la constance, v4.31.0). */
-  /* A520 : avant la session, « Page » (et « Schéma » dès 780 px — au téléphone il est dans le menu ⋯) dans l'en-tête. */
+  /* A977 (renverse A520 pour les mots) : avant la session, UN bouton « Tout voir » dans l'en-tête, à toutes les largeurs
+     — le même mot que la touche du quai en session. Il ouvre la feuille à trois vues (Liste · Page · Schéma) ; « Page »
+     n'est plus un nom de bouton, et le second « Schéma » du bureau (`#hdrSvg`) est purgé. */
   {const pre=state.view==='read'&&!!state.fiche&&!state.previewFrom&&!(Runtime.started&&Runtime.ficheId===state.fiche.id)&&!sharedShown();
-   const pg=document.getElementById('hdrPage'),sv=document.getElementById('hdrSvg');
-   if(pg){pg.hidden=!pre;if(pre&&!pg.innerHTML)pg.innerHTML=uiIcon('doc',16)+'<span>Page</span>';}
-   if(sv){sv.hidden=!(pre&&hasFlow(state.fiche)&&mqRail.matches&&!paysageBas());   // A532 : téléphone tourné = téléphone (Schéma dans le menu ⋯), le titre garde sa place
-          if(!sv.hidden&&!sv.innerHTML)sv.innerHTML=uiIcon('flow',16)+'<span>Schéma</span>';}}
+   const pg=document.getElementById('hdrAll');
+   if(pg){pg.hidden=!pre;if(pre&&!pg.innerHTML)pg.innerHTML=uiIcon('doc',16)+'<span>Tout voir</span>';}}
   {const th=document.getElementById('hdrTheme');
    /* A519 : sur une aide, le thème quitte l'en-tête pour le menu ⋯ (`themeMenuRow`) ; il reste sur une référence. */
    if(th){th.hidden=state.view!=='protocolRead';
@@ -20170,6 +20185,14 @@ const mqReadWide=window.matchMedia('(min-width:1000px)');
    780, et la colonne d'action est FLUIDE : c'est le plafond à 660 puis à 760 que j'avais posé
    entre-temps qui était l'erreur, pas le seuil. */
 const mqRail=window.matchMedia('(min-width:780px)');
+/* A981 — « TOUT VOIR » SUR UNE TABLETTE TENUE DEBOUT. En session, sous 900 px de mise en page (`html.zw900`, posé par
+   `syncZoomWidth` — jamais une media query, règle 10), la colonne d'état (minuteurs, compteurs, journal) se replie dans
+   la capsule comme au téléphone : la feuille de la Page dispose de toute la largeur. Quitter « Tout voir » rend la
+   colonne. `railOn()` est LA question « la colonne d'état existe-t-elle ? » pour la lecture d'une aide ; `mqRail` seul
+   reste la question de la LARGEUR (accueil, éditeurs, en-tête). */
+const svRepliable=()=>state.view==='read'&&state.readMode==='static'&&!!state.fiche&&Runtime.started&&Runtime.ficheId===state.fiche.id&&hasFlow(state.fiche);
+const svReplie=()=>mqRail.matches&&svRepliable()&&document.documentElement.classList.contains('zw900');
+const railOn=()=>mqRail.matches&&!svReplie();
 // F4 (v4.59.0) : le cockpit 3 zones déplace le plan d'une colonne à l'autre — c'est un changement
 // de STRUCTURE, pas de style : il faut re-rendre au franchissement, comme les deux autres paliers.
 const mqCock=window.matchMedia('(min-width:1200px)');
@@ -28924,7 +28947,7 @@ function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filt
      vit). En LARGE, rien ne change : rail, et '' quand il n'y a rien à montrer (le journal y a
      sa propre section). Le panneau s'ouvre par le quai (#cbTimers) — jamais automatiquement,
      l'échéance s'annonce sur place (règle 11). */
-  const rail=mqRail.matches;
+  const rail=railOn();   // A981
   if(!rail&&!state.rtOpen)return '';
   /* ⚠ LE RAIL NE SE TAIT PLUS QUAND LA FICHE N'A RIEN (v5.6, signalé à l'usage : « lorsque la
      session n'a pas de minuteur ou chronomètre pré-défini, l'option d'ajouter ne s'affiche
@@ -28997,7 +29020,7 @@ function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filt
   // ÉTROIT : boîte repliable (✕) — le JOURNAL y vit aussi depuis la v5.4.0 (un seul dépliant,
   // cf. le bloc doctrinal au-dessus de runtimePanel) : `.tk-panel` garde sa classe, donc
   // renderTkOnly le trouve et le remplace où qu'il loge.
-  return `<div class="rt-panel"><div class="rt-head">${uiIcon('stopwatch',16,{cls:'rt-ic'})}<b>Minuteurs${famN(nt)}</b><button class="rt-x" id="rtClose" aria-label="Replier les minuteurs et le journal">×</button></div>${cards}${mqRail.matches?'':timekeeperPanel()}<div class="rt-set">${sound}</div></div>`;}
+  return `<div class="rt-panel"><div class="rt-head">${uiIcon('stopwatch',16,{cls:'rt-ic'})}<b>Minuteurs${famN(nt)}</b><button class="rt-x" id="rtClose" aria-label="Replier les minuteurs et le journal">×</button></div>${cards}${railOn()?'':timekeeperPanel()}<div class="rt-set">${sound}</div></div>`;}
 /* timekeeperPanel : journal d'horodatage (Runtime.events / session.events) ; heure CORRIGEABLE,
    non destructive (`e.origT` + retour). REPÈRE RÉFÉRENTIEL (v4.47.0) : `{type:'counter', id, v}`,
    libellé DÉRIVÉ au RENDU par rang chronologique (« Action N » à l'écriture divergeait à deux
@@ -29543,13 +29566,13 @@ function renderRead(){
   // MODE APERÇU (ouvert depuis l'éditeur) : rendu du BROUILLON — pas de session, pas de
   // minuteurs/notes/outils de gestion, bandeau + barre « Retour à l'édition ».
   const preview=!!state.previewFrom;
-  const wideRead=mqRail.matches;   // v5.6 : rail dès 1000 px (maquette ; c'était 780 en v4.23.0)
+  const wideRead=railOn();   // v5.6 : rail dès 1000 px (maquette ; c'était 780 en v4.23.0) ; A981 : replié en « Tout voir » sous 900
   const rtH=runtimePanel(f);   // A390 : l'essai a son Runtime — ses minuteurs se montrent comme en session
   /* v5.4.0 : en ÉTROIT le journal vit DANS le panneau (cf. runtimePanel) — deux `.tk-panel` dans
      le DOM et renderTkOnly ne remplacerait que la première copie. v5.4.2 : le panneau n'existant
      plus que dans le VOLET du quai (rangée du flux supprimée), tkH n'existe plus DU TOUT en
      étroit — y compris pour une fiche sans minuteur, servie par le volet comme les autres. */
-  const tkH=!mqRail.matches?'':timekeeperPanel();
+  const tkH=!wideRead?'':timekeeperPanel();
   // Repères posologiques (canvas) : cartes — préfixe « ⚠ » = carte au registre ALERTE.
   // Inline sous « À vérifier » en étroit, dans la colonne droite en large.
   // Repères posologiques : carte = NOM (avant le premier « : », gras retiré) + corps —
@@ -30032,8 +30055,7 @@ function bindReadEvents(f,blk,cur){
        dessous, intacte.
        ⚠ « Schéma » NE FAISAIT RIEN : `openFlowFull(f)` prend la fiche en paramètre et l'appel
        l'omettait — `buildFlowSVG(undefined)` ne rend rien, en silence. */
-    if(k==='page'){openPlanSheet('page');return;}
-    if(k==='svg'){openFlowFull(f);return;}
+    if(k==='tout'){openPlanSheet('tout');return;}   // A977 : une porte, trois vues
     if(k==='docs')openFoldCard('refs');});   // A367 : la carte Références porte les documents
   // Sortie du bandeau « le partage a été interrompu » (invité, lien mort) : même geste que la
   // rangée du menu ⋯, donc même fonction — jamais une seconde porte qui dirait autre chose.
@@ -30503,19 +30525,6 @@ function planCtx(f){
   const num={};plan.order.forEach((id,i)=>{num[id]=i+1;});
   const md={};minimapData(f,state.nav,state.navSeq,state.checked,state.navPos).forEach(m=>{md[m.id]=m;});
   return {plan,num,md,off:offPathSet(f,state.nav,state.navPos)};}
-function ovPlanHtml(f){
-  const _pc=planCtx(f);if(!_pc)return '';const {plan,num,md,off}=_pc;
-  /* UNE SEULE VUE (v4.25.0, audit Plan/Statique) — l'ÉCHELLE. Le sélecteur à trois onglets
-     disparaît avec « Détails ».
-     POURQUOI « Détails » est supprimé : mesuré, c'était la seule des trois à RECOPIER LES ÉTAPES
-     (12 listes affichées, contre 0 pour Échelle et Schéma). Elle rejouait donc la vue d'action au
-     lieu d'être un synoptique — or l'ECAM veut qu'un SD montre AUTRE CHOSE que l'E/WD, pas la même
-     chose autrement disposée. Étant de surcroît la vue PAR DÉFAUT, c'est elle qui faisait
-     ressembler « Plan » à « Statique » (66 % de son contenu s'y retrouve, sections en plus).
-     Le SCHÉMA n'est pas perdu : il rejoint le menu ⋯ et s'ouvre en PLEIN ÉCRAN avec zoom
-     (`openFlowFull`, visionneuse préexistante) — un accès direct chacun, comme l'ECP d'Airbus a
-     une touche par page plutôt qu'un onglet à faire défiler. */
-  return `<div class="ov-plan-h"><span class="ovs-t">Se repérer</span><span class="ovs-sub">· le parcours en liste, un renvoi = un saut</span></div><div class="ov-plan rail-lad pre-lad flat">${preFlowFlatHtml(f,{md,off,place:'sheet'})}</div>`;}
 /* ===== FEUILLE « PLAN » plein écran (v4.23.0) =====
    Une FEUILLE, jamais un onglet (modèle ECAM E/WD + SD : synoptique appelé puis relâché). Rien
    n'est dupliqué : même flowPlan, même numérotation, mêmes gestes (data-plgo/data-plref/data-plln).
@@ -30524,30 +30533,41 @@ function ovPlanHtml(f){
    feuille ne bascule rien, c'est une excursion. Détail : doctrine-js.md J148. */
 const planModal=document.getElementById('planModal');
 function planSheetOpen(){return planModal.classList.contains('on');}
-let _pmVue='plan';
+/* A977 — LA FEUILLE « TOUT VOIR » D'AVANT LA SESSION : trois vues au sélecteur segmenté (`_pmTabs`), la vue retenue
+   par appareil (A978). `openPlanSheet('page')` reste la Page SEULE, sans sélecteur : « Plein écran » de la Page en
+   session et « Voir sur la Page » d'« Apprendre » (A907) montrent une feuille, pas une porte. */
+let _pmVue='page',_pmTabs=false;
 function renderPlanSheet(){
   const f=state.fiche;if(!f||!planSheetOpen())return;
-  const page=_pmVue==='page';
-  document.getElementById('planModalTitle').firstChild.nodeValue=(page?'Page — ':'Se repérer — ');
+  const vue=_pmVue,page=vue==='page';
+  document.getElementById('planModalTitle').firstChild.nodeValue=(_pmTabs?'Tout voir — ':'Page — ');
   document.getElementById('pmName').textContent=f.title||'Sans titre';
+  document.getElementById('pmSeg').innerHTML=_pmTabs?allTabsHtml(vue):'';
   /* DEUX VUES, UNE COQUE (v5.6) : rien ici n'écrit `state.readMode` — on MONTRE la page, on ne
      bascule pas (lot A : regarder n'est pas régler). « TABLEAU » montre la feuille ENTIÈRE
      (v5.10.0) : même générateur des deux côtés (`svSheetHtml`), deux rendus divergeraient.
      Détail : doctrine-js.md J149. */
   const pbody=document.getElementById('planBody');
   svZoom=1;   // jamais mémorisée : chaque ouverture repart de la taille d'auteur
-  pbody.innerHTML=page?`<div class="sv-wrap">${svSheetHtml(f)}</div>`:ovPlanHtml(f);
-  /* Le seul geste de cette feuille est l'ÉCHELLE : elle est INERTE comme le plan (aucun `svJump`,
+  pbody.innerHTML=page?`<div class="sv-wrap">${svSheetHtml(f)}</div>`
+    :vue==='schema'?`<div class="all-svg">${flowBlock(f,true)}</div>`
+    :allListeHtml(f);
+  /* Le seul geste de la Page est l'ÉCHELLE : elle est INERTE comme le plan (aucun `svJump`,
      aucun démarrage) — on vient la REGARDER avant d'entrer, pas la conduire. */
   if(page)pbody.onclick=e=>{const z=e.target.closest('[data-svzoom]');if(z)svZoomStep(z.dataset.svzoom,pbody);};
   else pbody.onclick=null;
   /* A522 (lot 11) : la barre porte l'échelle (déplacée hors de la feuille) puis l'impression ; A529 (arbitrage de
      l'auteur) : UN bouton « Imprimer ou PDF » — le dialogue du système propose les deux. */
-  const tools=document.getElementById('pmTools');tools.innerHTML='';
+  const tools=document.getElementById('pmTools');tools.innerHTML='';tools.onclick=null;
   if(page){const z=pbody.querySelector('.sv-zoom');if(z)tools.appendChild(z);   // A926 : plus d'annonce à sortir de la piste, le bord de la feuille se fond
     tools.insertAdjacentHTML('beforeend',`<span class="pm-out"><button type="button" class="btn sm" data-pmprint>${uiIcon('print',16)} Imprimer ou PDF</button></span>`);
     tools.onclick=e=>{const z=e.target.closest('[data-svzoom]');if(z){svZoomStep(z.dataset.svzoom,pbody);return;}
       if(e.target.closest('[data-pmprint]'))exportPdfCurrent();};}
+  /* A977 : le Schéma est repris tel quel, donc ses écouteurs aussi (même séquence que `bindStaticEvents`) — zoom,
+     pincer, état peint, et taper un nœud = fermer la feuille puis y aller. */
+  if(vue==='schema'){flowCtx={f};bindFlowZoom(pbody);applyFlowZoom();
+    const fs=pbody.querySelector('.flow-scroll');
+    if(fs){fs.scrollLeft=centerOnStart(fs);flowPaintState(fs,f);bindSvgNav(fs,f,closePlanSheet);}}
   planModal.classList.toggle('pm-page',page);
   /* Les flèches se mesurent APRÈS la mise en page (rAF) : la feuille vient d'être remplie, et une
      passe immédiate lirait des rectangles nuls. Elle est rejouée au redimensionnement tant que la
@@ -30557,11 +30577,21 @@ addEventListener('resize',()=>{if(planSheetOpen()&&_pmVue==='page')
   svPaintArrows(document.getElementById('planBody'));});
 function openPlanSheet(vue){
   const f=state.fiche;if(!f)return;
-  _pmVue=(vue==='page')?'page':'plan';
-  if(_pmVue==='plan'&&!hasFlow(f))return;
+  if(vue==='page'){_pmTabs=false;_pmVue='page';}
+  /* 'tout' : la porte de l'en-tête, sur la vue retenue. Une aide sans algorithme n'a qu'une Page : pas de sélecteur.
+     Sans argument (appelants historiques de « Se repérer ») : la même feuille, ouverte sur la Liste. */
+  else{_pmTabs=hasFlow(f);_pmVue=!_pmTabs?'page':vue==='tout'?allTabPref():'liste';}
+  if(_pmVue!=='page'&&!hasFlow(f))return;
   if(_pmVue==='page'&&!(f.blocks||[]).length)return;
   planModal.classList.add('on');renderPlanSheet();}
-function closePlanSheet(){if(planSheetOpen())planModal.classList.remove('on');if(_pmPret!==undefined){state.fiche=_pmPret;_pmPret=undefined;}}   // A907 : l'aide prêtée par « Apprendre » est rendue
+/* A978 : changer de vue dans la feuille la retient, et re-rend la feuille seule (le sélecteur est dans la barre
+   collante : il ne bouge pas sous le doigt). */
+document.getElementById('pmSeg').onclick=e=>{const at=e.target.closest('[data-alltab]');if(!at)return;
+  const k=at.dataset.alltab;if(ALL_TABS.indexOf(k)<0||k===_pmVue)return;
+  _pmVue=k;allTabSet(k);renderPlanSheet();planModal.scrollTop=0;
+  const b=document.querySelector('#pmSeg .at-b.on');if(b)b.focus({preventScroll:true});};
+function closePlanSheet(){if(planSheetOpen()){planModal.classList.remove('on');document.getElementById('pmSeg').innerHTML='';}   // A977 : fermée, la feuille ne laisse pas un second sélecteur dans le document
+  if(_pmPret!==undefined){state.fiche=_pmPret;_pmPret=undefined;}}   // A907 : l'aide prêtée par « Apprendre » est rendue
 bindModalDismiss(planModal,closePlanSheet);
 // (Le câblage `#planBtn` → openPlanSheet est PURGÉ v5.10.2 : le bouton n'existe plus depuis le
 //  lot T8 — la feuille s'ouvre par le menu ⋯ et par « complet » du rail, qui ont leur câblage.)
@@ -30583,6 +30613,7 @@ bindModalDismiss(planModal,closePlanSheet);
       une consultation est transitoire par nature. Le format PAR DÉFAUT se choisit à froid, dans
       Compte › Affichage. */
    state.readMode=m;
+   if(mqRail.matches)state.rtOpen=false;   // A981 : le volet ouvert depuis la capsule repliée ne survit pas au retour de la colonne
    /* BASCULE DE VUE : L'ANCRE EST « CE QU'ON REGARDE » (v4.74.2 puis v4.77.0, signalés à l'usage).
       `keepAnchor` sur le premier bloc dont le bas passe sous les couches collantes — l'ID se
       TRADUIT d'une vue à l'autre (`data-ovb` dynamique / `data-svgo` statique) ; repli vers le
@@ -30898,18 +30929,10 @@ function openFoldCard(k){const f=state.fiche;if(!f)return;
  const act=(t)=>{
    const f=state.fiche;if(!f)return;
 
-   const pr=t.closest('[data-plref]');
-   if(pr){const k=CSS.escape(pr.dataset.plref);
-     // Une seule structure possible : la LIGNE de l'Échelle. Le repli `.pl-nd[data-plgo]` visait
-     // l'organigramme « Détails » supprimé en v4.25.0 — il ne pouvait que renvoyer null, tout en
-     // laissant croire que deux structures coexistaient (donc qu'il fallait maintenir les deux).
-     const el=body.querySelector('.pf-row[data-plln="'+k+'"]');   // A376 : la feuille rend la liste numérotée (pf-row), l'Échelle a vécu
-     if(el){scrollWithin(planModal,el);el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),900);}return;}
+   // A979 : les gestes de la Liste ont UN site (`allListeAct`), partagé avec « Tout voir » en session.
    // (Les nœuds du SVG sont câblés par bindSvgNav, pas ici : un double traitement produirait
    //  deux sauts, donc deux passages dans le journal.)
-   const pg=t.closest('[data-plgo]');
-   if(pg){closePlanSheet();jumpToBlock(f,pg.dataset.plgo);return;}
-   pfFoldAct(t);};   // A388 : la feuille plie comme la colonne
+   allListeAct(t,body,planModal);};   // A388 : la feuille plie comme la colonne
  if(card){card.onclick=e=>act(e.target);
    card.onkeydown=e=>{if(e.key!=='Enter'&&e.key!==' '||e.target.closest('[data-plfold]'))return;
      const t=e.target.closest('[data-plgo],[data-plln],[data-plref]');
@@ -31169,7 +31192,7 @@ function railLadHtml(f){
      cette colonne montre déjà : 8 rangées identiques, 281 caractères ici contre 326 là (l'écart
      n'est que l'ellipse des titres). Sa seule valeur ajoutée était la LARGEUR (223 → 1280 px).
      (L'onglet « Parcours » de « Tout voir » a vécu en A389 : depuis A388 il redisait la feuille.)
-     La feuille reste joignable par le menu ⋯ « Se repérer » : rien n'est perdu, sauf un tap. */
+     La même liste est la vue « Liste » de « Tout voir » (A977-A979) : rien n'est perdu, sauf un tap. */
   /* v5.25.0 : AVANT la session, la colonne prend la grammaire de l'écran d'entrée — chapitre
      « Parcours », Tableau / Schéma sous le titre, aperçu à plat SANS « ICI » (on n'est nulle
      part), « Surveiller ensuite » gardé (colonne d'orientation). */
@@ -31286,12 +31309,16 @@ function insetPx(tok){const d=document.createElement('div');d.style.cssText='pos
 // 640 (v5.19.5) : la chaîne de compression de la rangée d'ÉDITEUR (640→430→360) passe aux zw —
 // sous zoom, la recette anti-chevauchement des halos ne s'appliquait pas à la largeur effective.
 // Équivalence exacte à zoom 1, prouvée aux 4 témoins. Détail : doctrine-js.md J161.
-const ZOOM_W_STEPS=[1200,640,560,480,430,400,360,300];
+// 900 (A981) : sous ce palier, « Tout voir » en session replie la colonne d'état dans la capsule (`svReplie`).
+const ZOOM_W_STEPS=[1200,900,640,560,480,430,400,360,300];
 function syncZoomWidth(){
   const w=window.innerWidth/zoomF();
   const cl=document.documentElement.classList;
-  const av=cl.contains('zw1200');
+  const av=cl.contains('zw1200'),av9=cl.contains('zw900');
   ZOOM_W_STEPS.forEach(b=>cl.toggle('zw'+b,w<b));
+  /* A981 : franchir 900 en « Tout voir » déplace les minuteurs (colonne ↔ capsule) — un changement de STRUCTURE, donc un
+     re-rendu, comme les paliers de lecture. Hors de ce cas le palier ne change rien : aucun rendu. */
+  if(av9!==cl.contains('zw900'))try{if(svRepliable()){state.rtOpen=false;_onReadBp();}}catch(e){}
   hdrRevFit();   // A933 : le compte de relecture se resserre si la rangée de l'éditeur ne tient plus
   /* v5.33.2 : HAUTEUR effective < 500 (téléphone en paysage) — le rail collant n'y gardait que
      110 px sous l'en-tête, le quai et le dock (mesuré à 844 × 340) : il redevient du flux (CSS). */
@@ -32091,13 +32118,43 @@ function renderOvOnly(){
    Détail : doctrine-js.md J168. */
 // (`svBranchIssue` et `svLoopTargets` PURGÉES v5.10.2 — appelants partis au lot v5.10.0 (A137) ;
 //  règle 14, témoins partis avec elles.)
-const ALL_TABS=['page','schema'];
+/* A977 — « TOUT VOIR » : UN MOT, UNE PORTE, TROIS VUES (renverse A910 « Forme écartée » et A389 pour la Liste). La
+   Liste est l'ex-feuille « Se repérer » (les blocs, « ICI », sauter à un bloc) ; la Page reste la vue d'ouverture tant
+   que rien n'est retenu (A924 : « s'ouvrir sur le plan » avait été mis de côté). */
+const ALL_TABS=['liste','page','schema'];
+/* A978 — LA DERNIÈRE VUE CHOISIE SE RETIENT PAR APPAREIL (renverse « onglet jamais persisté », lot T8) : clé de
+   l'espace, effacée avec lui (`WIPE_SPACE_KEYS`, A290). Une seule mémoire pour la feuille d'avant la session et pour
+   « Tout voir » en session : c'est la même porte. */
+const ALL_TAB_KEY='ac-all-tab';
+function allTabPref(){try{const v=localStorage.getItem(spaceKey(ALL_TAB_KEY));return ALL_TABS.indexOf(v)>=0?v:'page';}catch(e){return 'page';}}
+function allTabSet(k){if(ALL_TABS.indexOf(k)<0)return;state.allTab=k;try{localStorage.setItem(spaceKey(ALL_TAB_KEY),k);}catch(e){}}
 /* L'ONGLET RÉELLEMENT AFFICHÉ — repli compris. `state.allTab` vaut `undefined` tant qu'`openRead`
-   n'a pas tourné, et le rendu retombe alors sur « page » : tout lecteur qui teste `==='page'` sans
-   ce repli se trompe d'onglet dans ce cas-là (constaté sur `syncPgWide`, qui laissait la Page dans
+   n'a pas tourné, et le rendu retombe alors sur la vue retenue (A978 ; « page » à défaut) : tout lecteur qui teste
+   `==='page'` sans ce repli se trompe d'onglet dans ce cas-là (constaté sur `syncPgWide`, qui laissait la Page dans
    la largeur de « Parcours »). Un seul point de décision. */
-const allTabCur=()=>ALL_TABS.indexOf(state.allTab)>=0?state.allTab:'page';
-const ALL_TAB_LBL={page:'Page',schema:'Schéma'};
+const allTabCur=()=>ALL_TABS.indexOf(state.allTab)>=0?state.allTab:allTabPref();
+const ALL_TAB_LBL={liste:'Liste',page:'Page',schema:'Schéma'};
+/* A977 : le sélecteur des trois vues — UN générateur pour « Tout voir » en session (dans `main`) et pour la feuille
+   d'avant la session (`#planModal`). `.all-tabs`/`.at-b` restent les poignées des témoins (A910). */
+function allTabsHtml(tab){
+  return `<div class="seg all-tabs" role="tablist" aria-label="Façon de regarder l'aide entière" style="--seg-n:${ALL_TABS.length};--seg-i:${Math.max(0,ALL_TABS.indexOf(tab))}"><span class="seg-pill" aria-hidden="true"></span>`
+    +ALL_TABS.map(k=>`<button type="button" role="tab" class="seg-btn at-b${k===tab?' on':''}" aria-selected="${k===tab?'true':'false'}" data-alltab="${k}">${ALL_TAB_LBL[k]}</button>`).join('')
+    +`</div>`;}
+/* A979 — LA VUE « LISTE » : la liste numérotée à renvois écrits (A376), au gabarit de la feuille (`place:'sheet'`,
+   dépliée). En session elle peint « ICI », le fait et le hors-chemin ; elle reste INERTE côté cochage. */
+function allListeHtml(f){
+  const _pc=planCtx(f);if(!_pc)return '';
+  return `<div class="ov-plan rail-lad pre-lad flat all-liste">${preFlowFlatHtml(f,{md:_pc.md,off:_pc.off,place:'sheet'})}</div>`;}
+/* A979 : les gestes de la Liste, communs aux deux lieux — ceux de l'ex-feuille « Se repérer », rien de plus : un renvoi
+   (« → 3 », « ↺ 2 ») saute à la rangée de ce bloc DANS la liste et la fait clignoter ; un titre plie son bloc. La liste
+   ne conduit pas le parcours (A376 : inerte). `box` = le défileur propre du lieu (la feuille), sinon la page.
+   Rend true si le geste était pour elle. */
+function allListeAct(t,root,box){
+  if(!t.closest('.all-liste'))return false;
+  const pr=t.closest('[data-plref]');
+  if(pr){const el=root.querySelector('.pf-row[data-plln="'+CSS.escape(pr.dataset.plref)+'"]');
+    if(el){if(box)scrollWithin(box,el);else ovScrollEl(el);el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),900);}return true;}
+  pfFoldAct(t);return true;}
 /* A389 : l'onglet « Parcours » de « Tout voir » a VÉCU (`ovParcoursHtml`, cartes `.pc-*`, `.pl-brc/.pl-here/.pl-sech`) — il redisait
    la feuille « Se repérer », qui rend le même parcours (A388). Restent la Page et le Schéma. */
 /* LA PAGE D'AVANT LE SOIN (v5.6, maquettes 1b/1c) : autres vues en liens de TEXTE (ouvertures
@@ -32406,7 +32463,7 @@ async function refreshPreReady(f){
 function preLinksHtml(f){
   const nd=(f.docs||[]).length;
   return `<div class="pre-links">`
-    /* A520 : « Page » et « Schéma » sont montés dans l'en-tête (#hdrPage, #hdrSvg) ; restent ici les documents. */
+    /* A520, A977 : la vue d'ensemble est dans l'en-tête (#hdrAll, « Tout voir ») ; restent ici les documents. */
     +(nd?`<button type="button" class="pre-link" data-prelink="docs">${uiIcon('doc',15)}Documents · ${nd}</button>`:'')
     +`</div>`+(nd?`<div class="pre-ready" id="preReady" hidden></div>`:'');}
 function staticSection(f){
@@ -32420,18 +32477,17 @@ function staticSection(f){
      reste le défaut ; onglet jamais persisté (consultation, pas réglage). Détail : doctrine-js.md J172. */
   const tab=allTabCur();
   /* A910 : les onglets prennent le SÉLECTEUR SEGMENTÉ de l'app (piste et pastille, `.seg`) au lieu du soulignement
-     — la même manette que thème, texte et Affichage ; `.all-tabs`/`.at-b` restent les poignées des témoins. */
-  const onglets=`<div class="seg all-tabs" role="tablist" aria-label="Façon de regarder l'aide entière" style="--seg-n:${ALL_TABS.length};--seg-i:${Math.max(0,ALL_TABS.indexOf(tab))}"><span class="seg-pill" aria-hidden="true"></span>`
-    +ALL_TABS.map(k=>`<button type="button" role="tab" class="seg-btn at-b${k===tab?' on':''}" aria-selected="${k===tab?'true':'false'}" data-alltab="${k}">${ALL_TAB_LBL[k]}</button>`).join('')
-    +`</div>`
+     — la même manette que thème, texte et Affichage ; A977 : trois vues, un générateur (`allTabsHtml`). */
+  const onglets=allTabsHtml(tab)
     /* ⚠ LOT B — CHERCHER DANS L'AIDE, PENDANT LE SOIN (retour d'usage). Composant de la lecture de
        référence, racine variable — aucun second parseur. Trois garde-fous : elle ne FILTRE pas
        (surligne et saute — masquer serait le pire mode de défaillance en crise) ; jamais
        d'`innerHTML` (nœuds de texte seulement, règle 4) ; jamais le chemin obligé (accélérateur,
        la vue d'ensemble reste entière). Pas sur le SCHÉMA (un mark n'est pas un nœud SVG valide —
        l'onglet n'offre pas le champ). Détail : doctrine-js.md J173. */
-    +(tab==='schema'?'':protoFindHtml('Chercher dans l’aide…','Chercher dans cette aide','rt-find-all'));
+    +(tab!=='page'?'':protoFindHtml('Chercher dans l’aide…','Chercher dans cette aide','rt-find-all'));   // A979 : la Liste n'a pas de `.sv-sheet` à fouiller
   const corps=tab==='schema'?`<div class="all-svg">${flowBlock(f,true)}</div>`
+             :tab==='liste'?allListeHtml(f)
              :svSheetHtml(f,true);
   const inner=onglets+corps;
   return {blk,cur,navHtml:`<div class="sv-wrap">${inner}</div>`,inner,
@@ -33284,7 +33340,7 @@ function bindStaticEvents(f){
        if(ALL_TABS.indexOf(k)>=0&&k!==state.allTab){
          /* Les surlignages appartiennent au contenu qu'on quitte : on les retire AVANT le
             re-rendu, sinon `pfClear` chercherait des nœuds qui n'existent plus. */
-         pfClear();state.allTab=k;renderSvOnly();
+         pfClear();allTabSet(k);renderSvOnly();   // A978 : la vue choisie se retient
          const w=main.querySelector('.sv-wrap');if(w)ovScrollEl(w);}
        return;}}
     // v4.14.2 : le bouton « démarrer » vit dans le tableau (sous Confirmation/Éliminer) —
@@ -33297,13 +33353,14 @@ function bindStaticEvents(f){
     /* PLEIN ÉCRAN : la MÊME fenêtre que « Tableau » de l'écran d'entrée — donc le même chemin
        (`openPlanSheet('page')`), avec sa sortie ✕, Échap, voile et retour système. */
     if(t.closest('[data-svfull]')){openPlanSheet('page');return;}
+    if(allListeAct(t,wrap,null))return;   // A979 : la Liste — renvois et replis, comme dans la feuille
     const jr=t.closest('[data-svref]');
     if(jr){const el=wrap.querySelector('[data-svgo="'+CSS.escape(jr.dataset.svref)+'"]');
       if(el){ovScrollEl(el);el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),900);}return;}
     const go=t.closest('[data-svgo]');if(go){svJump(f,go.dataset.svgo);return;}};
   wrap.onclick=e=>handle(e.target);
   wrap.onkeydown=e=>{if(e.key!=='Enter'&&e.key!==' ')return;
-    const t=e.target.closest('[data-svgo],[data-svref]');if(!t)return;e.preventDefault();handle(t);};}
+    const t=e.target.closest('[data-svgo],[data-svref]');if(!t)return;e.preventDefault();handle(t);};}   // (les renvois de la Liste sont des <button> : le clic natif suffit)
 // Re-rendu ciblé du tableau (pendant de renderOvOnly) : géométrie stable (les cellules ne
 // changent que de classes/méta) -> rien ne saute sous le doigt.
 function renderSvOnly(){
@@ -34766,7 +34823,7 @@ function openDraftPreview(){state.previewFrom='edit';_pvFold=Object.create(null)
      « ▶ Essayer » a UN objet : voir se COMPORTER ce qu'on vient d'écrire. Il ouvre donc toujours
      le cran « Un bloc », le seul où l'on coche et où l'on avance. La PRÉFÉRENCE n'est pas
      touchée : on force la vue de l'essai, on ne réécrit pas le réglage de l'auteur. */
-  state.readMode=currentReadMode();state.allTab='page';_pfQ='';state.cxOpen=false;state.tkSheet=null;state.ovFold={};state.ovVerify=null;state.flowEnded=false;state.confOpen=undefined;
+  state.readMode=currentReadMode();state.allTab=allTabPref();_pfQ='';state.cxOpen=false;state.tkSheet=null;state.ovFold={};state.ovVerify=null;state.flowEnded=false;state.confOpen=undefined;
   state.view='read';render();}
 function openPDraftPreview(){state.previewFrom='protocolEdit';_pvFold=Object.create(null);
   state.protocol=migrateProtocol(JSON.parse(JSON.stringify(state.pdraft)));state.view='protocolRead';render();}
@@ -40032,7 +40089,7 @@ let _authStep={mode:'email',email:'',msg:'',msgcls:''};let _authDelete=false;
    que wipeCurrentSpace la retirait — sa forme nue échappe aussi à la boucle générique, qui exige
    un `@`. Prouvé à la sonde deux moteurs, corrigé par construction (A290, v5.20.3). */
 const TEMP_PENDING_KEY='ac-temp-pending';   // A672
-const WIPE_SPACE_KEYS=['ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-img-up','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
+const WIPE_SPACE_KEYS=['ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-all-tab','ac-img-up','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
   'ac-tags','ac-sync-sessions','ac-sync-cursor-sess','ac-sync-first-pending','ac-sess-backfilled','ac-accent','ac-read-mode','ac-home-group','ac-wake','ac-fold','ac-boot-log','ac-att-split'];   // A660 : quatre clés lues par `spaceKey`, oubliées ; A671 : dix autres (dont `ac-tags`, du texte saisi)
 async function wipeLocal(){
   // SCELLÉ : la reprise automatique d'IDB (_try) ne doit surtout pas rouvrir — elle recréerait la
@@ -41416,7 +41473,7 @@ const GUIDE_GESTES=[
   ['stopwatch','Lire le chrono et les minuteurs','La capsule, en haut, montre le chrono et le premier compteur ; avant le premier lancement, le minuteur prêt y paraît, marqué ▸, quand la place le permet : touchez-le pour le lancer. Touchez le reste de la capsule pour ouvrir le volet. Au téléphone, chaque minuteur et chaque compteur est une tuile : touchez-la pour lancer, « ＋ 1 » pour compter, maintenez-la pour réarmer ou remettre à zéro.'],
   ['bolt','Ouvrir une complication','La touche à l’éclair du quai ouvre la complication à tout moment. « Reprendre » vous ramène au bloc où vous étiez ; dans la complication, la même touche le propose aussi.'],
   ['alarm','Horodater','Note l’heure d’un geste imprévu, que vous pouvez nommer ensuite. Tout part au journal et au compte rendu.'],
-  ['doc','Tout voir','Montre l’aide entière. « Un bloc » revient au bloc en cours. « Se repérer » (menu ⋯) liste les blocs ; « Schéma » dessine l’arbre.'],
+  ['doc','Tout voir','Montre l’aide entière, en trois vues : « Liste » (les blocs ; touchez-en un pour y aller), « Page » (la feuille à imprimer) et « Schéma » (l’arbre). Avant la session, le bouton est dans l’en-tête ; pendant, au quai, où « Un bloc » revient au bloc en cours. La dernière vue choisie est retenue sur cet appareil.'],
   ['share','Partager la session','Menu ⋯ › « Partager la session » : un collègue suit et coche en direct sur son téléphone. Aucun texte libre ne voyage.'],
   ['stop','Terminer','« Fin », puis maintenez « Terminer » 1,2 s. Le compte rendu reste dans Sessions.'],
   ['pen','Écrire une aide','« Créer » › Aide cognitive : blocs, étapes, décisions, minuteurs. Elle naît en brouillon ; passez-la en « Validée » une fois relue. « Rédiger avec l’IA » part d’un PDF.']];
@@ -41482,7 +41539,7 @@ const GUIDE_ETAPES=[
     done:g=>{if(state.rtOpen==='dock')g.capOpen=true;return !!g.seen.capsule||(!!g.capOpen&&state.rtOpen!=='dock');},
     ph:(g,f)=>{const c=document.querySelector('#cbTimers .cnt .seg-l');   // le nom tel que la capsule l'affiche
       const cx='La capsule, en haut, montre le chrono'+(c?' et '+_gdQ(c.textContent):'')+'. ';
-      if(mqRail.matches)return {tgt:'#cbTimers',t:'Le chrono et les minuteurs',x:cx+'Minuteurs, compteurs et jalons sont dans la colonne de droite.',act:0};
+      if(railOn())return {tgt:'#cbTimers',t:'Le chrono et les minuteurs',x:cx+'Minuteurs, compteurs et jalons sont dans la colonne de droite.',act:0};
       return state.rtOpen==='dock'
         ?{tgt:'#cbTimers',avec:'.rt-dock',t:'Les minuteurs et les compteurs',x:'Ils sont ici, une tuile chacun : touchez-la pour lancer, maintenez-la pour réarmer ou remettre à zéro. Touchez de nouveau la capsule pour refermer le volet.',act:1}
         :{tgt:'#cbTimers',t:'Le chrono et les minuteurs',x:cx+'Touchez-la : les minuteurs et les compteurs s’ouvrent.',act:1};}},
