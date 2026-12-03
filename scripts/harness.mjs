@@ -371,6 +371,8 @@ export async function demarrerSession(page) {
    le vrai geste ; sans `bid`, le premier bloc d'étapes. */
 export async function ouvrirBloc(page, bid) {
   await page.evaluate(async id=>{id=id||(document.querySelector('.ed-pec .blk:not(.blk-dec)')||{dataset:{}}).dataset.bid;
+    /* A997 (lot v6.5) : au téléphone, une section ouverte masque la liste du Parcours — on revient d'abord au sommaire. */
+    if(typeof edSecSet==='function'&&state.edSec&&!state.edFocus){edSecSet(null);await new Promise(x=>setTimeout(x,150));}
     const r=[...document.querySelectorAll('.esl-row[data-edgo],.eds-row[data-edgo]')].find(x=>x.dataset.edgo===id&&x.offsetParent);
     if(r)r.click();await new Promise(x=>setTimeout(x,250));},bid||null);
 }

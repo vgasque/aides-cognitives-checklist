@@ -41,8 +41,10 @@ const ECRANS = [
   ['Veille et IA', home('me') + 'iaSetOpen();'], ['Veille et IA › Réglages détaillés', home('me') + "iaSetOpen('det');"], ['Veille et IA › Réglages de veille', home('me') + "iaSetOpen('veille');"], ['Créer', home('aides') + 'openCreateDlg();'], ['Prendre en main', home('aides') + 'openGuide();'],
   ['écran d’une aide', `openRead(${ACR});`], ['menu ⋯ d’une aide', `openRead(${ACR});`, '#hdrMore'], ['éditeur d’aide', `openEdit(${ACR});`],
   // A938 : la feuille de réglages d'un minuteur (« Lancé par » à deux étapes), d'un compteur, d'une complication.
-  ['éditeur › un minuteur', `openEdit(${ACR});`, '.tmr[data-ti="1"] .tmr-b'], ['éditeur › un compteur', `openEdit(${ACR});`, '.tmr[data-ci="0"] .tmr-b'],
-  ['éditeur › une complication', `openEdit(${ACR});`, '.tmr[data-xi="0"] .tmr-b'],
+  // A997 (lot v6.5) : sous 1000 px l'éditeur s'ouvre sur son sommaire — la rangée vit dans SA section, ouverte d'abord (`SEC`).
+  ['éditeur › un minuteur', `openEdit(${ACR}).then(()=>SEC('tools'));`, '.tmr[data-ti="1"] .tmr-b'], ['éditeur › un compteur', `openEdit(${ACR}).then(()=>SEC('tools'));`, '.tmr[data-ci="0"] .tmr-b'],
+  ['éditeur › une complication', `openEdit(${ACR}).then(()=>SEC('any'));`, '.tmr[data-xi="0"] .tmr-b'],
+  ['éditeur › une section (téléphone, tablette)', `openEdit(${ACR}).then(()=>SEC('entry'));`],
   /* A934 : l'écran de résultats — la pastille du contexte (✕), les crans de type et le compte, puis le vide et sa piste
      (« Essayer « cardiaque » », A739 n'ayant rien rapproché). EN DERNIER : ils posent une requête, que les écrans d'avant ne doivent pas voir. */
   ['recherche en contexte', `colls.push({id:'svq',name:'Garde',ids:[${ACR}],ic:''});state.coll='svq';state.q='anaphyl';` + home('aides')],
@@ -63,6 +65,7 @@ for (const F of FORMATS) {
   await amorce(page);
   // Les transitions coupées : la teinte de survol se lit à son terme dès le mouvement du pointeur, sans pause d'horloge.
   await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation-duration:0s!important}' });
+  await page.evaluate(() => { window.SEC = z => { if (edSomOn()) edSecSet(z); }; });   // A997 : sans effet au bureau, où la page longue reste
   // Des parutions et des tâches, sans quoi Veille et « À faire » n'ont aucune rangée à survoler.
   await page.evaluate(() => { const f = fiches.find(x => /Arrêt/.test(x.title)) || fiches[0]; f.status = 'validated'; f.validatedAt = '2024-03';
     veille.els[f.id] = { m: 'man', t: ['heart arrest'] };

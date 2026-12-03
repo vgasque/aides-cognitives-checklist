@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-AUHWF8OBhmVIXPz02pr4HrE1RjxWhpgHnYxFDqNgKHo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-YYBejYduFGVL5+xtAT5hhj7vYMMWcImictnE8oR5On8='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -1051,13 +1051,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      `--primary-soft` (retour). Quatre réponses au même geste sur la même rangée se lisent comme
      quatre objets sans rapport. Le survol de la barre est celui de l'AMBIANCE : la barre n'est
      pas une surface d'action, et un aplat teinté y ferait croire à un état. */
-  :is(.hdr-new,.hdr-theme,.hdr-more,.hdr-back):hover{background:var(--amb-2)}
-  /* Même gabarit que « Créer » et que l'avatar : 36 px de dessin, cible portée par le halo —
-     trois objets voisins qui ne s'alignent pas se lisent comme trois objets sans rapport. */
-  .hdr-theme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;
-    padding:0;border:1px solid var(--work-line);border-radius:var(--r-4);background:var(--work);box-shadow:var(--shadow-work);color:var(--ink);
-    font-family:inherit;cursor:pointer;flex:none}
-  .hdr-theme[hidden]{display:none}
+  :is(.hdr-new,.hdr-more,.hdr-back):hover{background:var(--amb-2)}
+  /* (`.hdr-theme`, le raccourci de thème de l'en-tête, est purgé — A1002.) */
   .hdr-pl{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:1px solid var(--work-line);border-radius:999px;
     background:var(--work);box-shadow:var(--shadow-work);font:inherit;font-size:var(--t-item);font-weight:600;color:var(--ink);cursor:pointer;flex:none}
   .hdr-pl[hidden]{display:none}
@@ -1073,7 +1068,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .hdr-pl{position:relative}
   .hdr-pl::after{content:"";position:absolute;inset:-2px}   /* 40 dessinés, 44 de cible : l'écran d'entrée se mesure comme le mode crise */
   .hdr-pl:focus-visible{outline:2px solid var(--act);outline-offset:2px}
-  .hdr-theme:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .hdr-new[hidden]{display:none}
   .hdr-new:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   /* « Créer » reprend le registre TONAL quand il est la seule action offerte (bibliothèque vide) :
@@ -1164,14 +1158,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* Invariant SPEC §7 : cible tactile >= 44px sur les contrôles 36px de la barre (halo). */
   /* .hdr-back ajouté v4.23.0 : mesuré à 40px de haut, sous les 44px exigés d'un contrôle du mode
      crise (défaut antérieur au lot — le halo existait pour ses voisins, pas pour lui). */
-  :is(.hdr-new,.hdr-theme,.hdr-act2,.bar-acct,.hdr-back){position:relative}
+  :is(.hdr-new,.hdr-act2,.bar-acct,.hdr-back){position:relative}
   /* ⚠ `.hdr-back` A QUITTÉ CETTE LISTE (v5.0.0, audit design) : son halo lui est propre (-7 px,
      déclaré plus haut) parce que sa BOÎTE est la plus étroite de la rangée — 31 px contre 40 pour
      les autres —, et 4 px de halo ne l'amenaient qu'à 39 de cible. Le laisser ici l'aurait ramené
      à -4 par l'ORDRE de déclaration : c'est le dix-septième piège de cascade du dossier, et on le
      règle en RETIRANT le membre, pas en ajoutant une exception plus bas. */
   .hdr-new::after{content:"";position:absolute;inset:-2px}
-  :is(.hdr-theme,.hdr-hist)::after{content:"";position:absolute;inset:-3px}
+  .hdr-hist::after{content:"";position:absolute;inset:-3px}
   .hdr-act2::after{content:"";position:absolute;inset:-4px}
   /* ⚠ MÊME HALO QUE SES VOISINS (v5.6) : l'avatar était à -7 px, calibré du temps où il faisait
      30 px de dessin — il en fait 36, donc sa cible montait à 50 quand celle du thème et du menu ⋯
@@ -2663,6 +2657,41 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .qa-sec{margin:0 0 24px}   /* A517 : le même pas qu'entre deux groupes (gap de .dir-book) */
   /* A912 : le sommaire collant de l'éditeur d'aide — sous l'en-tête, sur l'ambiance, une ligne qui défile de côté.
      Pastilles de 32 px (règle 9, hors crise) ; clavier ouvert, il redevient du flux comme tout le chrome (C11). */
+  /* ══ A997 — LE SOMMAIRE DE L'ÉDITEUR D'AIDE, AU TÉLÉPHONE (< 1000 px) ══ Rangées résumées groupées en cartes (gabarit
+     des rangées de la structure, A521) ; `ed-som` = le sommaire, `ed-sec` = une zone seule (`.ed-zon`). */
+  body.view-edit.ed-nav #main>[data-edz="off"]{display:none}
+  body.view-edit.ed-som #main>[data-edz]:not([data-edz="som"]):not([data-edz="all"]),
+  body.view-edit.ed-sec #main>[data-edz]:not(.ed-zon):not([data-edz="all"]){display:none}
+  body.view-edit.ed-nav .id-tgl{display:none}   /* « Modifier ⌄ » d'Identité : la section est déjà ouverte */
+  body.view-edit.ed-som #hdrRev{display:none}   /* le sommaire porte la rangée des remarques */
+  .eso-nav{display:flex;flex-direction:column;gap:12px;margin:0 0 12px}   /* ⚠ pas `.ed-som` : c’est la classe d’état de <body> */
+  .eso-grp{background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);overflow:clip}
+  /* ⚠ GRILLE à piste `minmax(0,1fr)`, pas un flex : le résumé (une ligne, ellipsé) ne doit pas compter dans la largeur
+     minimale de la page — en flex il l'élargissait (mesuré : 648 px de large sur un écran de 390). */
+  .eso-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;width:100%;min-height:48px;padding:6px 12px 6px 16px;background:none;border:0;border-top:1px solid var(--line);
+    text-align:left;font-family:inherit;color:var(--ink);cursor:pointer}
+  .eso-grp>:first-child{border-top:0}
+  .eso-row:hover{background:var(--amb-2)}
+  .eso-row:focus-visible{outline:2px solid var(--act);outline-offset:-2px}
+  .eso-l{font-size:var(--t-body);font-weight:600}
+  .eso-s{min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-meta);color:var(--ink-2)}
+  .eso-rev{background:var(--warn-soft);border-color:var(--verify-line)}   /* la rangée des remarques, seule teintée (planche 6) */
+  /* Le Parcours du sommaire : une ligne par bloc, le compte à droite. */
+  .esl-row.eso-blk{min-height:48px}
+  .eso-blk .esl-tx{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+  .eso-blk .esl-tx b{flex:1;min-width:0}
+  .eso-blk .esl-tx span{flex:none}
+  .eso-blk .esl-n{width:28px;height:28px}
+  .eso-add{justify-content:flex-start;min-height:44px;border-top:1px solid var(--line)}
+  .esl-grp>.eso-add{width:100%;margin:0;padding:0 16px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--act);font-size:var(--t-body);font-weight:600;text-align:left}
+  .eso-sadd{display:flex;width:100%;margin:0 0 16px}
+  .eso-am{margin-left:6px;font-weight:400;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ed-anyb{margin:0 0 16px}
+  .eso-h{margin:4px 16px 8px}
+  .eso-fp{margin:0 0 16px}
+  /* A808 sous A997 : « Réordonner » tient la rangée posée SOUS LE DOIGT en défilant — or le sommaire tient dans un écran,
+     il n'y a rien à défiler (mesuré : la rangée finissait 96 px plus bas). Le tri donne donc de la course à la page. */
+  body.view-edit.ed-som main:has(.ed-slist.es-on){min-height:calc(150dvh / var(--zf,1))}
   .ed-secs{position:sticky;top:var(--stick-top,60px);z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
     margin:0 0 12px;padding:8px 0;background:var(--amb);border-bottom:1px solid var(--line)}
   .ed-secs::-webkit-scrollbar{display:none}
@@ -3852,6 +3881,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .read-head{padding:4px 8px 0}
   body:is(.view-read,.view-pread) .read-head h2{font-size:var(--t-val);font-weight:800;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
   @media screen{body.view-read:has(#cbTimers:not([hidden])) .read-head{display:none}}
+  /* A1000 : l'état d'un protocole lu, une ligne grise sous le titre (le mot et sa conséquence). */
+  .ref-etat{margin:4px 8px 8px;font-size:var(--t-meta);line-height:1.45;color:var(--ink-2)}
   /* Une AIDE : la méta se lit d'un trait (bibliothèque · catégorie · validation · état) ; le protocole garde ses chips. */
   body.view-read .read-meta{display:block;padding:0 8px;font-size:var(--t-meta);line-height:1.5;color:var(--ink-2)}
   body.view-read .read-meta :is(.tag,.status-tag,.card-date){display:inline;padding:0;border-radius:0;background:none;color:var(--ink-2);font-weight:600;font-size:var(--t-meta);font-family:inherit}
@@ -7958,7 +7989,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .t-life{position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;opacity:.45;transform-origin:left;animation:tLife linear forwards;pointer-events:none}
   @keyframes tLife{from{transform:scaleX(1)}to{transform:scaleX(0)}}
   .vers-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-  .vers-row .vt{font-size:13.5px;color:var(--ink-soft)}
+  .vers-row .vt{display:flex;flex-direction:column;min-width:0;font-size:13.5px;color:var(--ink-soft)}
+  .vers-row .vt b{font-weight:600;color:var(--ink)}
+  .vers-row .vo{font-size:12px}   /* A1004 : d'où vient la version, sous sa date */
   .vers-acts{display:flex;gap:6px;flex-wrap:wrap}
   /* Diff de versions : + rétabli (bleu), − supprimé (vermillon), sur fond doux. */
   .vers-diff{background:var(--amb-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0 4px}
@@ -11294,18 +11327,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
          d'écrire, et la porte est l'entrée de l'écriture ; dérouler son brouillon vient après. La
          règle « un seul bouton rempli par écran » (v4.0.3) est donc tenue, dans l'autre sens. -->
     <button class="hdr-act2" id="hdrPreview" hidden title="Dérouler le brouillon comme en session — rien n'est enregistré" aria-label="Essayer"><span class="pv-ic" aria-hidden="true">▶</span><span class="pv-lbl">▶ Essayer</span></button>
-    <!-- ⚠ LE THÈME REVIENT DANS L'EN-TÊTE, ET SEULEMENT EN LECTURE (v5.6, décision utilisateur :
-         « OK pour conserver auto/clair/sombre dans la fenêtre Compte, mais il faut le laisser
-         visible en mode lecture/crise d'une aide et en lecture d'un protocole — c'est très
-         important »). Le réglage CANONIQUE reste à froid, dans Compte › Affichage ; ceci en est
-         le RACCOURCI, posé dans la seule situation où il est urgent — une chambre qu'on éteint
-         au chevet, pendant un soin, où ouvrir une fenêtre de réglages n'est pas envisageable.
-         Deux contrôles pour une même valeur est une exception ASSUMÉE à §5.5 : elle se justifie
-         par le MOMENT, pas par la commodité, et c'est pourquoi il n'existe pas sur l'accueil —
-         là, la fenêtre Compte est à un tap et rien ne presse. -->
     <!-- A977 : UN bouton « Tout voir » dans l'en-tête de l'écran de démarrage (peint par applyViewChrome) ; « Page » et « Schéma » (A520) sont des vues de sa feuille. -->
     <button type="button" class="hdr-pl" id="hdrAll" data-prelink="tout" hidden></button>
-    <button class="hdr-theme" id="hdrTheme" hidden aria-label="Thème"></button>
+    <!-- A1001 : « Modifier » d'un protocole lu (peint par applyViewChrome). A1002 : le raccourci de thème `#hdrTheme` est purgé. -->
+    <button type="button" class="hdr-pl" id="hdrEdit" hidden></button>
     <button class="hdr-more" id="hdrMore" hidden aria-haspopup="menu" aria-expanded="false" aria-label="Actions"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/></svg></button>
     <!-- ⚠ Le tracé de la silhouette est DUPLIQUÉ dans `uiIcon('user')` (côté script) : même
          dessin, même idée (« vous »). La coque étant du HTML statique, elle ne peut pas lire la
@@ -19912,23 +19937,20 @@ function applyViewChrome(){
      const rb=document.getElementById('hdrRev');if(rb)rb.hidden=true;}
    else if(_edSaveState)edSaySave(_edSaveState);
    document.getElementById('hdrPreview').hidden=!ed;}
-  /* LE RACCOURCI DE THÈME N'EXISTE QU'EN LECTURE (v5.6, décision utilisateur). Sur l'accueil et
-     dans les éditeurs, la fenêtre Compte est à un tap et rien ne presse ; en lecture d'une aide
-     ou d'une référence, on peut avoir les mains prises et la pièce qui s'éteint. C'est le MOMENT
-     qui justifie le second contrôle, pas la commodité — et sa condition est donc la VUE, jamais
-     la largeur (une commande qui apparaît selon la place romprait la constance, v4.31.0). */
   /* A977 (renverse A520 pour les mots) : avant la session, UN bouton « Tout voir » dans l'en-tête, à toutes les largeurs
      — le même mot que la touche du quai en session. Il ouvre la feuille à trois vues (Liste · Page · Schéma) ; « Page »
      n'est plus un nom de bouton, et le second « Schéma » du bureau (`#hdrSvg`) est purgé. */
   {const pre=state.view==='read'&&!!state.fiche&&!state.previewFrom&&!(Runtime.started&&Runtime.ficheId===state.fiche.id)&&!sharedShown();
    const pg=document.getElementById('hdrAll');
    if(pg){pg.hidden=!pre;if(pre&&!pg.innerHTML)pg.innerHTML=uiIcon('doc',16)+'<span>Tout voir</span>';}}
-  {const th=document.getElementById('hdrTheme');
-   /* A519 : sur une aide, le thème quitte l'en-tête pour le menu ⋯ (`themeMenuRow`) ; il reste sur une référence. */
-   if(th){th.hidden=state.view!=='protocolRead';
-     if(!th.hidden&&!th.innerHTML)applyTheme(_themeMode());}}
+  /* A1001 (planche 16) : « Modifier » dans l'en-tête d'un protocole lu, pour qui peut le modifier (jamais en aperçu).
+     A1002 : le raccourci de thème `#hdrTheme` est PURGÉ (règle 14) — il n'existait plus que sur un protocole ; le thème
+     y est une rangée du menu ⋯ (`themeMenuRow`, comme sur une aide depuis A519) et le réglage reste dans Moi › Affichage. */
+  {const eb=document.getElementById('hdrEdit'),p=state.protocol;
+   if(eb){eb.hidden=!(state.view==='protocolRead'&&p&&!state.previewFrom&&canEditFiche(p));
+     if(!eb.hidden){if(!eb.textContent)eb.textContent='Modifier';eb.onclick=()=>openProtocolEdit(state.protocol.id);}}}
   // Menu ⋯ : réinitialisé à chaque rendu — chaque vue fiche/protocole (re)déclare ses rangées.
-  setMoreMenu(null);
+  setMoreMenu(null);_moreBuild=null;   // A1002 : le constructeur meurt avec la vue (une lecture le repose juste après)
   // Le pied de page vit DANS la sidebar sur l'accueil large : avant tout main.innerHTML, on le
   // remet dans .app (sinon le wipe le détruirait — ids et écouteurs perdus) ; renderHomeList
   // le replacera en bas de la sidebar si elle existe. Même sauvetage pour le chrome de crise,
@@ -20397,7 +20419,9 @@ function syncHdrScroll(){
      `.id-t` du protocole) était déjà passé sous la barre, et la barre ne l'avait pas encore relayé. */
   const _edT=(state.view==='edit'||state.view==='protocolEdit')?main.querySelector('.ed-ttl,.id-t'):null;
   const _edOn=!_rhOn&&!!_edT&&_edT.getClientRects().length>0;
+  const _edNav=state.view==='edit'&&document.body.classList.contains('ed-nav');   // A997 : au téléphone le grand titre de l'éditeur d'aide n'existe plus — la barre porte le titre
   const t=_rhOn?(_rh.getBoundingClientRect().bottom<=_hbB)
+    :_edNav?true
     :_edOn?((r=>(r.top+r.bottom)/2<=_hbB)(_edT.getBoundingClientRect()))   // à moitié passé sous la barre : il ne se lit plus
     :(((state.view==='read'&&!!state.fiche)||(state.view==='protocolRead'&&mqHomeWide.matches))?true
     :((_cb&&!_cb.hidden)?_cb.getBoundingClientRect().bottom<=_hbB:window.scrollY>110));
@@ -23117,6 +23141,14 @@ function bindPreviewBack(clear,badgeTxt){
   document.getElementById('hdrBackLbl').hidden=false;document.getElementById('hdrBackLbl').textContent='Retour à l’édition';
   document.getElementById('hdrBack').onclick=backToEdit;
   const b=document.getElementById('hdrBadge');b.hidden=false;b.textContent=badgeTxt;}
+/* A1000 (planche 16) — L'ÉTAT D'UN PROTOCOLE SE DIT UNE FOIS, SOUS LE TITRE, AVEC SA CONSÉQUENCE. « Brouillon » était écrit
+   trois fois sur l'écran de lecture (pastille d'en-tête, pastille sous le titre, bandeau) : une ligne les remplace,
+   le mot et ce qu'il implique. Texte gris — le statut d'auteur n'est pas une alerte (A933). Validé : rien (la date de
+   validation de la ligne d'informations le dit, règle de `statusChip`). PURE, testée. */
+function protoEtatHtml(p){const k=statusKey(p&&p.status);
+  if(k==='draft')return '<p class="ref-etat">○ Brouillon · pas encore validé pour l’usage clinique</p>';
+  if(k==='review')return '<p class="ref-etat">△ À relire · signalé à relire avant validation</p>';
+  return '';}
 function renderProtocolRead(){
   const p=state.protocol;if(!p){state.view='library';return render();}
   const preview=!!state.previewFrom;
@@ -23127,11 +23159,10 @@ function renderProtocolRead(){
   main.innerHTML=`<div class="ref-grid">
     <div class="ref-main">
     <div class="read-head"><h2>${esc(p.title)||'Sans titre'}</h2></div>
-    <div class="read-meta">${p.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(p.library)||'Partagée')}</span>`:''}${statusChip(p.status,false,{validatedAt:p.validatedAt})}${protoIa(p)?'<span class="status-tag">mis en forme par une IA, à relire</span>':''}${catTag(p)}${p.code?`<span class="card-date" style="font-family:var(--f-mono)">${esc(p.code)}</span>`:''}<span class="card-date${reviewDue(p)?' stale':''}">${esc(fmtDate(p.validatedAt))}</span>${p.library&&p.updatedBy?`<span class="card-date" title="Dernière modification par ${esc(p.updatedBy)}">modifié par ${esc(attAvant(p.updatedBy))}</span>`:''/* A1023 */}${preview?'':suiviPillHtml(p)}</div>
+    ${protoEtatHtml(p)}
+    <div class="read-meta">${p.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(p.library)||'Partagée')}</span>`:''}${statusKey(p.status)==='valid'?statusChip(p.status,false,{validatedAt:p.validatedAt}):''}${protoIa(p)?'<span class="status-tag">mis en forme par une IA, à relire</span>':''}${catTag(p)}${p.code?`<span class="card-date" style="font-family:var(--f-mono)">${esc(p.code)}</span>`:''}<span class="card-date${reviewDue(p)?' stale':''}">${esc(fmtDate(p.validatedAt))}</span>${p.library&&p.updatedBy?`<span class="card-date" title="Dernière modification par ${esc(p.updatedBy)}">modifié par ${esc(attAvant(p.updatedBy))}</span>`:''/* A1023 */}${preview?'':suiviPillHtml(p)}</div>
     ${preview?'':`<div class="rx-line" data-rx="${esc(p.id)}" role="status">${rxLineHtml(p)}</div>`}
     <div class="ref-tocwrap"></div>
-    ${p.status==='draft'?`<div class="notice">${uiIcon('warn',15)}<div><b>Brouillon</b> — ce protocole n'a pas encore été validé pour l'usage clinique.</div></div>`:''}
-    ${p.status==='review'?`<div class="notice">${uiIcon('warn',15)}<div><b>À relire</b> — ce protocole est signalé à relire avant validation.</div></div>`:''}
     ${docs}
     ${body}
     ${rel.length?`<div class="links"><b>Voir aussi (${rel.length})</b>${relRowHtml(rel)}</div>`:''}
@@ -23223,8 +23254,8 @@ function renderProtocolRead(){
    {const fb=document.getElementById('rtFold');if(fb)fb.onclick=()=>mdFoldToggleAll(p.id);}
    mdFoldSyncBtn();
    refTocSpy(hs);}
-  // Badge d'en-tête : statut (+ date de validation si posée), ex. « ✓ Validé · 03/2026 ».
-  updateHdrStatusBadge(p.status,false,p.validatedAt?valToDisplay(p.validatedAt):'');
+  /* A1000 (planche 16) : plus de pastille d'état dans l'en-tête d'un protocole lu — l'état se dit une fois, sous le
+     titre (`protoEtatHtml`) ; la date de validation est déjà dans la ligne d'informations. */
   if(preview){
     bindPreviewBack(()=>{state.protocol=null;},'Mode aperçu');   // I8 : fabrique unique
   }else{
@@ -23235,16 +23266,20 @@ function renderProtocolRead(){
     bindHdrBack({flushSessions:false});
   }
   // Menu ⋯ (SPEC §4) — a remplacé la barre « Autorat » de bas de page.
-  if(!preview)setMoreMenu([
-    {label:'Modifier',ic:uiIcon('pen',16),sub:canEditFiche(p)?'hors urgence':'lecture seule',disabled:!canEditFiche(p),act:()=>openProtocolEdit(p.id)},
+  _moreBuild=preview?null:()=>setMoreMenu([   // A1002 : mémorisé — la rangée « Thème » se repeint sur place (`themeMenuRow`)
+    /* A1001 (planche 16) : « Modifier » est dans l'en-tête (`#hdrEdit`) pour qui peut modifier — la rangée ne reste
+       que pour DIRE « lecture seule » à qui ne le peut pas. « Versions » : un seul nom (A1004), partagée ou non. */
+    ...(canEditFiche(p)?[]:[{label:'Modifier',ic:uiIcon('pen',16),sub:'lecture seule',disabled:true,act:()=>{}}]),
     collMenuRow(p),
-    ...(canEditFiche(p)?[{label:p.library?'Ma version écrasée':'Versions',ic:uiIcon('history',16),act:()=>openVersions(p.id,'p')}]:[]),   // A661 : comme une aide
+    ...(canEditFiche(p)?[{label:'Versions',ic:uiIcon('history',16),act:()=>openVersions(p.id,'p')}]:[]),   // A661 : comme une aide
     'sep',
     {label:'Dupliquer dans « Perso »',ic:uiIcon('copy',16),act:()=>dupToPerso('p',p)},
     {label:'Copier le lien direct',ic:uiIcon('link',16),sub:'raccourci, ou collègue de la même bibliothèque',act:()=>copyDirectLink(p)},
     {label:'Exporter le protocole',ic:uiIcon('download',16),sub:'avec ou sans les fichiers joints',act:()=>exportData([],'protocole-'+fileSlug(p.title),categories.filter(c=>c.id===p.category),[p])},
     {label:'Exporter le protocole en PDF',ic:uiIcon('print',16),act:exportPdfCurrent},
+    'sep',themeMenuRow(),   // A1002 : le thème quitte l'en-tête du protocole — même rangée que dans le menu d'une aide (A519)
   ]);
+  if(_moreBuild)_moreBuild();
   main.querySelectorAll('[data-openrel]').forEach(b=>b.onclick=()=>{state.previewFrom=null;openRel(b.dataset.openrel);});
   bindAttList(p);
   rxApres();   // A781
@@ -23768,6 +23803,12 @@ function mdDocMenu(btn,p,ta,typed){if(!btn||!ta||!supportsAttachments())return;
 function attAddMenu(entity,rerender,trigger){
   if((entity.docs||[]).length>=MAX_ATT_PER_ENTITY){toast('⚠ '+MAX_ATT_PER_ENTITY+' documents maximum.');return;}
   const M=pickMode(trigger),proto=protocols.some(x=>x.id===entity.id)||entity===state.pdraft;
+  /* A1003 (planche 16) — RIEN À PROPOSER, PAS D'ÉTAPE : tant qu'aucun autre élément lisible ne porte de PDF, le menu
+     d'A845-A846 ne montrait qu'un champ de recherche et la seule rangée « Joindre un PDF… ». Le sélecteur de fichier
+     s'ouvre alors directement — dans la MÊME tâche que le toucher (activation utilisateur). Dès qu'un PDF existe
+     ailleurs, le menu revient, inchangé. */
+  if(!pdfCatalog(entity).length){const n=(entity.docs||[]).length;
+    pickFile('pdf',upPdfTaker(entity,()=>{const r=(entity.docs||[])[n];if(r)pdfRecent(r.id);rerender();}),true);return;}
   pdfPick(entity,{M,titre:'Ajouter un document',ici:proto?'Dans ce protocole':'Dans cette aide',lien:false,apres:(r,pg,deja)=>{if(!deja)rerender();}});}
 /* DISPOSITION PAR LARGEUR (v5.44). Téléphone : « Écrire | Aperçu » dans la carte ; 780-999 : texte et
    aperçu côte à côte ; ≥ 1000 : l'aperçu vit dans la colonne de droite (inchangé). Partout : un
@@ -26841,6 +26882,7 @@ function bindEditorExit(cfg){
   document.getElementById('hdrBack').onclick=async()=>{
     if(Date.now()-_backGuardT<700)return;   // double-tap depuis l'aperçu : absorbé (garde ECAM)
     if(edFocusOn()){edFocusSet(null);return;}   // A521 : de la page d'un bloc, on revient à l'aide
+    if(edSecOn()){edSecSet(null);return;}       // A997 : d'une section, on revient au sommaire
     const d=cfg.getDraft();
     /* K5 — LE RETOUR N'A PLUS RIEN À DEMANDER NI À ANNONCER. Il écrit ce qui reste (la frappe
        peut être plus récente que la dernière pause) puis nettoie ce qu'on ne garbage qu'à la
@@ -26916,6 +26958,7 @@ async function openProtocolEdit(id){if(linkGate(()=>openProtocolEdit(id)))return
   // Même revérification de rôle que openEdit (protocole partagé, en ligne).
   if(!canEditFiche(p)){toast(RO_EDIT_TOAST);return openProtocolRead(id);}
   setTimeout(()=>editRoleCheck(p,'p'),0);   // A635
+  versRetenir('p',p);   // A1005 : le protocole reçoit le même point de version que l'aide (il n'en avait aucun, planche 17)
   state.pdraft=migrateProtocol(JSON.parse(JSON.stringify(p)));draftNewAtts=[];state.draftRestored=null;
   state.pdraft.body=mdScaleToW(state.pdraft.body,state.pdraft.images,state.pdraft.videos);   // A787 : avant la base — seul un enregistrement de l'auteur l'écrit
   draftBase=JSON.stringify(state.pdraft);_lastParked=null;
@@ -33926,17 +33969,17 @@ function edRevPaint(f){
   const n=(edKind()==='f'&&f)?reviewNotes(f).length:0;
   b.hidden=!n;
   if(!n)return;
-  b.innerHTML=`<span class="hr-ic" aria-hidden="true">${uiIcon('list',15)}</span><span class="hr-w">Relecture · </span>${n}`;   // A933 : neutre, sans △ (planche 6)
+  b.innerHTML=`<span class="hr-ic" aria-hidden="true">${uiIcon('list',15)}</span>${n}<span class="hr-w"> remarque${n>1?'s':''}</span>`;   // A933 : neutre, sans △ ; A999 (planche 10) : « 1 remarque », plus « Relecture · 1 »
   hdrRevFit();
-  b.setAttribute('aria-label','Relecture · '+n+' remarque'+(n>1?'s':''));   // le nom accessible commence par le texte vu (WCAG 2.5.3)
+  b.setAttribute('aria-label',n+' remarque'+(n>1?'s':'')+' de relecture');   // le nom accessible commence par le texte vu (WCAG 2.5.3)
   b.title=n+' remarque'+(n>1?'s':'')+' de relecture — aucune n’empêche d’enregistrer';
   b.onclick=()=>{
     const el=document.getElementById('revPanel');if(!el)return;
     const dt=el.querySelector('details.rev-panel');if(dt)dt.open=true;
     revGoFlash(el);};}
-/* A933 — « Relecture · 12 » est plus large que « △ 12 » d'environ 50 px : MESURÉ, il pousse « ⋯ » hors de l'écran
+/* A933 — « Relecture · 12 » (devenu « 12 remarques », A999 : même largeur à 3 px près) est plus large que « △ 12 » d'environ 50 px : MESURÉ, il pousse « ⋯ » hors de l'écran
    sous 390 px (de 43 px à 320, de 15 à 360 ; il tient à 390). Le mot se retire alors, et seulement alors, devant une
-   icône neutre (le nom accessible garde « Relecture · n remarques ») : la rangée est mesurée, pas un palier deviné —
+   icône neutre (le nom accessible garde « n remarques de relecture ») : la rangée est mesurée, pas un palier deviné —
    le compte, le zoom et la langue de « Essayer » changent la place. Rejoué à chaque palier (`syncZoomWidth`). */
 function hdrRevFit(){const b=document.getElementById('hdrRev');if(!b||b.hidden)return;b.classList.remove('court');
   /* Les BOÎTES des boutons, pas `scrollWidth` : les halos `::after` (inset -4px) débordent toujours et le compteraient. */
@@ -34087,7 +34130,7 @@ function reviewPanelHtml(f,notes){
      demandait un clic pour lire un BILAN, c'est-à-dire exactement la chose qu'on ne clique pas.
      Il reste repliable : c'est une consultation, pas un réglage — l'état n'est pas persisté.
      Vaut pour les DEUX éditeurs, aide et référence : un seul dessin, une seule habitude. */
-  return `<details class="rev-panel" open><summary role="status">${uiIcon('warn',14)}<b>Relecture · ${n.length}</b><span class="rev-res">${esc(res)}</span></summary>`
+  return `<details class="rev-panel" open><summary role="status">${uiIcon('warn',14)}<b>${n.length} remarque${n.length>1?'s':''}</b><span class="rev-res">${esc(res)}</span></summary>`
     +n.map(x=>`<button type="button" class="rev-row" data-revgo="${esc(x.at)}"><b>${esc(x.cible)}</b><span>${esc(x.txt.replace(/^△\s*/,''))}</span></button>`).join('')
     +(of.length?`<div class="rev-offs"><div class="rev-offh">Ce que votre texte permettrait d’ajouter</div>`
       +of.map(o=>`<div class="rev-off"><div class="rev-oft"><b>${esc(o.cible)}</b><span>${esc(o.txt)}</span></div><button type="button" class="btn rev-ok" data-revoff="${esc(o.id)}">${esc(o.btn)}</button><button type="button" class="rev-no" data-revoffno="${esc(o.id)}" aria-label="Écarter cette proposition">✕</button></div>`).join('')
@@ -34357,10 +34400,10 @@ const ED_PALETTE=[
    le FOCUS de fin de geste s'en déduit (on amène l'auteur sur ce qu'il vient de créer). */
 const ED_ADD_LIST={poso:'posology',verify:'verify',diff:'differentials',ref:'sources'};
 const edAddModal=()=>document.getElementById('edAddModal');
-function edAddOpen(f){
+function edAddOpen(f,seuls){   // A998 : `seuls` = les types d'UNE section (téléphone) ; absent : toute la porte
   const m=edAddModal();const body=document.getElementById('edAddBody');
   document.getElementById('edAddTitle').textContent='Ajouter à l’aide';   // A660 : la fenêtre sert les deux éditeurs
-  body.innerHTML=edPaletteHtml();
+  body.innerHTML=edPaletteHtml(seuls);
   body.querySelectorAll('[data-edadd]').forEach(b=>b.onclick=()=>{edAdd(f,b.dataset.edadd);});
   m.classList.add('on');
   const first=body.querySelector('.ep-row');if(first)first.focus();}
@@ -34402,10 +34445,15 @@ function edAdd(f,kind,pre){
      complication — v5.10.8 : center posait le titre derrière l'en-tête collant sur 667 px), le
      scroll-padding-top WCAG 2.4.11 fait le reste ; les LISTES gardent `center` (une ligne de 44 px
      prend son sens du titre de section au-dessus). Détail : doctrine-js.md J186. */
-  const CIBLE={steps:'.blk',decision:'.blk.blk-dec',interval:'.tmr[data-ti]',
+  /* A998 : un bloc neuf est le dernier de « Prise en charge » — `.blk` seul visait la dernière REVUE quand l'aide en a une
+     (elles suivent dans le DOM) : l'écran s'ouvrait sur elle, et le titre tapé y allait. */
+  const CIBLE={steps:'.ed-pec .blk',decision:'.ed-pec .blk.blk-dec',interval:'.tmr[data-ti]',
     stopwatch:'.tmr[data-ti]',counter:'.tmr[data-ci]',cx:'.tmr[data-xi]',review:'.blk.blk-rev'};
   if(ED_ADD_LIST[kind]){const r=main.querySelectorAll('[data-key="'+ED_ADD_LIST[kind]+'"]');
-    const c=r[r.length-1];if(c){edReveal(c);edListVoir(c);c.focus({preventScroll:true});}return;}
+    /* A998 : le focus AVANT le calcul de position. Une ligne au focus déplie son détail (A807 : +142 px mesurés sur un
+       repère) ; posée avant, la position était juste puis l'ancrage de défilement du navigateur la décalait d'autant —
+       dans une section ouverte seule (A997), le titre de la liste sortait de l'écran (−73 px). */
+    const c=r[r.length-1];if(c){edReveal(c);c.focus({preventScroll:true});edListVoir(c);}return;}
   if(CIBLE[kind]){const r=main.querySelectorAll(CIBLE[kind]);const c=r[r.length-1];
     if(c){edReveal(c);edVoirHaut(c);
       /* A938 : un minuteur, un compteur, une complication naissent dans LEUR FEUILLE, le curseur dans le nom — la
@@ -34493,13 +34541,13 @@ function edAddProto(p,kind){
 function edPaletteRow(k,ic,nom,glose,attr){
   return `<button type="button" class="ep-row" ${attr}="${esc(k)}"><span class="ep-ic" aria-hidden="true">${ic}</span>`
     +`<b class="ep-n">${esc(nom)}</b><span class="ep-c">${esc(glose)}</span></button>`;}
-function edPaletteHtml(){
+function edPaletteHtml(seuls){
   /* Le repli KV ne sait pas stocker de binaire : la rangée « Document » y serait un bouton MORT.
      On ne l'affiche pas plutôt que de la désactiver — la porte doit dire ce qui est possible ICI. */
-  const items=ED_PALETTE.filter(x=>x.k!=='att'||supportsAttachments());
+  const items=ED_PALETTE.filter(x=>(x.k!=='att'||supportsAttachments())&&(!seuls||seuls.indexOf(x.k)>=0));
   let h='',grp=null;
   items.forEach(x=>{
-    if(x.g!==grp){grp=x.g;h+=`<p class="ep-g">${esc(grp)}</p>`;}
+    if(!seuls&&x.g!==grp){grp=x.g;h+=`<p class="ep-g">${esc(grp)}</p>`;}   // A998 : une section n'a pas besoin d'intertitres
     h+=edPaletteRow(x.k,x.ic,x.n,x.c,'data-edadd');});
   return h;}
 /* L'OBJET PRIS SE VOIT (proposition utilisateur : « quand on clique pour déplacer un bloc ou une
@@ -35105,6 +35153,115 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
   let doux=true;try{doux=!matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(x){}
   _edSecsHold=Date.now()+(doux?900:200);
   window.scrollTo({top:Math.max(0,Math.round(window.scrollY+el.getBoundingClientRect().top-edSecsOff()-8)),behavior:doux?'smooth':'auto'});});
+/* ═══ A997 (planche 6, variante A) — AU TÉLÉPHONE, L'ÉDITEUR D'AIDE EST UN SOMMAIRE PUIS UNE SECTION ═══════════════
+   Mesuré sur l'ACR d'exemple à 390 × 844 : 5,6 écrans, 136 commandes, un bouton flottant qui recouvrait de 1 à 4
+   commandes. Sous 1000 px (une colonne), l'éditeur s'ouvre sur UN écran : une rangée résumée par section — Identité ·
+   Quand l'utiliser · Ne pas oublier · le Parcours (une rangée par bloc, « ＋ Ajouter un bloc ») · À tout moment ·
+   Minuteurs et compteurs · Repères, références, contexte · la rangée des remarques — sur le modèle des rangées
+   résumées des minuteurs (A938). Toucher une rangée ouvre la section SEULE ; « ‹ Retour » (et le retour système)
+   ramène au sommaire. Amende A912 (page longue + pastilles collantes : elles restent AU BUREAU, ≥ 1000 px), renverse
+   A441 et A446 au téléphone (la porte flottante « Ajouter » : chaque section porte son « ＋ Ajouter », A998).
+   C'EST UNE NAVIGATION, PAS UNE RÉÉCRITURE — même principe qu'A521 (un bloc sur sa page) : le DOM reste celui de
+   l'éditeur entier (aucun champ n'est détruit en changeant de section : brouillon, focus, ↶ intacts), chaque enfant
+   direct de `main` reçoit sa zone (`data-edz`, `edSomTag`) et deux classes de <body> masquent le reste : `ed-som`
+   (le sommaire) et `ed-sec` (une zone, `.ed-zon`). La page d'un bloc reste `ed-focus` (A521), prioritaire.
+   Zones : som · ident · entry · forget · pec (les blocs, montrés seulement en « prendre / poser ») · any · tools · refs ·
+   rev · all (bandeau de déplacement) · off (ce qui disparaît au téléphone : grand titre, porte flottante).
+   FORMES ÉCARTÉES : variante B (plus d'éditeur séparé, la lecture passe en mode « Modification ») — non construite. */
+function edSomOn(){return state.view==='edit'&&!mqReadWide.matches;}
+function edSecOn(){return edSomOn()&&!!state.edSec&&!state.edFocus&&!state.edGrab;}
+const ED_ZONES={ident:'Identité',entry:'Quand l’utiliser',forget:'Ne pas oublier',any:'À tout moment',tools:'Minuteurs et compteurs',refs:'Repères, références, contexte',rev:'Remarques'};
+/* Les blocs « à tout moment » : ceux qu'une complication ouvre et qu'aucune suite du parcours n'atteint (même calcul
+   que la lecture, `preFlowFlatHtml`). Ils se rangent avec leur complication, pas dans le Parcours. */
+function edHorsParcours(f){const cx=edCxCibles(f);if(!cx.size)return cx;
+  let dans;try{dans=new Set(flowPlan(f).order);}catch(e){dans=new Set();}
+  return new Set([...cx].filter(id=>!dans.has(id)));}
+// Les résumés, en mots (PURE, testée) : ce que chaque rangée dit de sa section.
+function edSomResume(f){const pl=(n,m,p)=>n+' '+(n>1?(p||m+'s'):m),L=k=>clean(listOf(f,k)).length;
+  const c=catOf(f),nc=L('confirmation'),nd=L('differentials'),nf=forgetPool(f).length,
+    nx=(f.excursions||[]).length,nr=revBlocks(f).length,nt=(f.timers||[]).length,nn=(f.counters||[]).length,
+    rep=L('posology'),ver=L('verify'),ref=clean(f.sources||[]).length+(f.docs||[]).length+(f.links||[]).length,
+    img=(f.images||[]).filter(x=>x&&x.data).length,loc=String(f.local||'').trim()?1:0;
+  return {
+    ident:[f.code,c&&c.name].map(x=>String(x||'').trim()).filter(Boolean).join(' · ')||(String(f.title||'').trim()?'sans code ni catégorie':'à nommer'),
+    entry:nc||nd?[nc?pl(nc,'critère'):'',nd?pl(nd,'diagnostic'):''].filter(Boolean).join(' · '):'à remplir',
+    forget:nf?String(nf):'aucun',
+    any:nx||nr?[nx?pl(nx,'complication'):'',nr?pl(nr,'revue'):''].filter(Boolean).join(' · '):'rien',
+    tools:nt||nn?nt+' · '+nn:'aucun',
+    refs:rep||ref?rep+' · '+ref:(ver?pl(ver,'surveillance'):img?pl(img,'image'):loc?'contexte':'rien'),   // « 2 · 1 » : repères · références, comme la planche ; les surveillances se disent au nom accessible
+    /* Le nom accessible dit les unités que la rangée abrège (« 2 · 2 »). */
+    toolsAria:nt||nn?pl(nt,'minuteur')+', '+pl(nn,'compteur'):'aucun',
+    refsAria:[rep?pl(rep,'repère'):'',ver?pl(ver,'surveillance'):'',ref?pl(ref,'référence'):'',img?pl(img,'image'):'',loc?'contexte local':''].filter(Boolean).join(', ')||'rien'};}
+function edSomRow(id,sub,aria){
+  return `<button type="button" class="eso-row" data-edsg="${id}"${aria?` aria-label="${esc(ED_ZONES[id]+' : '+aria)}"`:''}><b class="eso-l">${esc(ED_ZONES[id])}</b><span class="eso-s">${esc(sub)}</span>${chevHtml(false,'esl-chev')}</button>`;}
+/* Deux moitiés, de part et d'autre du Parcours (qui reste la liste `.ed-slist`, A521) : l'ordre est celui de la lecture. */
+function edSomHtml(f,part){const R=edSomResume(f);
+  if(part==='haut')return `<nav class="eso-nav" data-esopart="haut" aria-label="Sections de l’aide"><div class="eso-grp">${edSomRow('ident',R.ident)}</div>`
+    +`<div class="eso-grp">${edSomRow('entry',R.entry)}${edSomRow('forget',R.forget,R.forget==='aucun'?'aucun rappel':R.forget+' rappel'+(+R.forget>1?'s':''))}</div></nav>`;
+  const n=reviewNotes(f),un=n[0];
+  return `<nav class="eso-nav" data-esopart="bas" aria-label="Sections de l’aide, suite"><div class="eso-grp">${edSomRow('any',R.any)}${edSomRow('tools',R.tools,R.toolsAria)}${edSomRow('refs',R.refs,R.refsAria)}</div>`
+    +(n.length?`<div class="eso-grp eso-rev"><button type="button" class="eso-row" data-edsg="rev"><b class="eso-l">${n.length} remarque${n.length>1?'s':''}</b><span class="eso-s">${esc(un.cible||'')}</span>${chevHtml(false,'esl-chev')}</button></div>`:'')+`</nav>`;}
+/* Le Parcours du sommaire : la liste d'A521 (mêmes rangées `[data-edgo]`, même tri A808), sans les revues ni les blocs
+   « à tout moment » (ils sont dans leur section, A942 : un seul lieu), numérotée 1…n, et « ＋ Ajouter un bloc » en
+   dernière rangée. `fp` : l'aperçu du schéma (A807), sous la liste. */
+function edSomParcoursHtml(f,fp){const hors=edHorsParcours(f);
+  const bs=(f.blocks||[]).filter(b=>b&&b.kind!=='review'&&!hors.has(b.id));
+  const tete=`<div class="ed-sech-row"><p class="ed-sech">Parcours</p>${esReordBtn(f)}</div>`;
+  if(esReordOn(f))return `<section class="ed-slist es-on">${tete}<div class="esl-grp">${esReordRows(f,'esl')}</div></section>`+edSomHtml(f,'bas');
+  const rows=bs.map((b,i)=>{const dec=b.kind==='decision',e=clean(stepsOf(b)).length;
+    const ph=phaseOf(f,b.id),prev=i?phaseOf(f,bs[i-1].id):'';
+    return (ph&&ph!==prev?`<p class="esl-ph">${esc(ph)}</p>`:'')
+      +`<button type="button" class="esl-row eso-blk${dec?' dec':''}" data-edgo="${esc(b.id)}"><span class="esl-n">${i+1}</span>`
+      +`<span class="esl-tx"><b>${esc(stripBold((b.title||'').trim()))||(dec?'Décision':'Sans titre')}</b><span>${dec?'décision':e+' étape'+(e>1?'s':'')}</span></span>${chevHtml(false,'esl-chev')}</button>`;}).join('');
+  return `<section class="ed-slist">${tete}<div class="esl-grp">${rows}<button type="button" class="add-line eso-add" data-edsadd="pec">＋ Ajouter un bloc</button></div></section>`
+    +edSomHtml(f,'bas')+(fp?`<div class="eso-fp">${fp}</div>`:'');}   // le schéma APRÈS les rangées : le sommaire tient dans l'écran, le dessin se trouve en défilant
+/* A998 — CHAQUE SECTION PORTE SON « ＋ AJOUTER » (la porte flottante disparaît au téléphone). Les types sont ceux de
+   `ED_PALETTE`, rangés par section ; un seul type : il s'ajoute d'un toucher ; plusieurs : la même feuille « Ajouter »,
+   réduite à ceux de la section. Les sections à liste gardent en plus leur propre « ＋ Ajouter un critère… ». */
+const ED_SEC_ADD={pec:['steps','decision'],entry:['diff'],any:['cx','review'],tools:['interval','stopwatch','counter'],refs:['verify','poso','img','att','ref']};
+const ED_SEC_ADD_MOTS={entry:'un diagnostic différentiel',any:'complication · revue',tools:'minuteur · chronomètre · compteur',refs:'surveillance · repère · image · document · référence'};
+function edSecAddHtml(z,f){
+  if(z==='entry'&&listOf(f,'differentials').length)return '';   // la liste existe : elle a son « ＋ Ajouter un diagnostic »
+  return `<button type="button" class="add-line eso-add eso-sadd" data-edsadd="${z}" data-edz="${z}">＋ Ajouter <span class="eso-am">${esc(ED_SEC_ADD_MOTS[z])}</span></button>`;}
+/* Pose la zone de chaque enfant direct de `main`, l'intitulé de section et le « ＋ Ajouter » de chaque zone. Rejoué à
+   chaque rendu (le DOM est neuf) ; sans effet au bureau. */
+function edZoneDe(el){
+  if(el.matches('.eso-nav,.ed-slist,.eso-fp,.notes-block,.su-blk,.notice'))return 'som';
+  if(el.matches('.ed-grab'))return 'all';
+  if(el.matches('.ed-ttl,.ed-door,.ed-secs'))return 'off';
+  if(el.matches('.ed-sech-row,.ed-ident,.ed-del'))return 'ident';
+  if(el.matches('.ed-entry'))return 'entry';
+  if(el.matches('.ed-forget'))return 'forget';
+  if(el.matches('.ed-pec'))return 'pec';
+  if(el.matches('[data-edsec="cx"],.ed-anyb')||el.querySelector(':scope>.blk-rev'))return 'any';
+  if(el.matches('[data-edsec="tools"]'))return 'tools';
+  if(el.id==='revPanel')return 'rev';
+  return 'refs';}
+function edSomTag(f){if(!edSomOn())return;
+  [...main.children].forEach(el=>{if(!el.dataset.edz)el.dataset.edz=edZoneDe(el);});
+  const dern=z=>{const a=main.querySelectorAll(':scope>[data-edz="'+z+'"]');return a[a.length-1];};
+  /* Les sections sans carte à elles quand elles sont vides (« masqué quand vide ») ont tout de même un intitulé. */
+  ['any','tools','refs'].forEach(z=>{const p=main.querySelector(':scope>[data-edz="'+z+'"]'),h=`<p class="ed-sech eso-h" data-edz="${z}">${esc(ED_ZONES[z])}</p>`;
+    if(p)p.insertAdjacentHTML('beforebegin',h);else{const a=dern(z==='any'?'pec':z==='tools'?'refs':'any')||dern('pec');if(a)a.insertAdjacentHTML('afterend',h);}});
+  /* Les blocs « à tout moment » s'ouvrent depuis leur section (sur leur page, A521). */
+  {const hors=edHorsParcours(f),bs=(f.blocks||[]).filter(b=>hors.has(b.id)),cxf=main.querySelector(':scope>[data-edsec="cx"]');
+   if(bs.length&&cxf)cxf.insertAdjacentHTML('afterend',`<div class="ed-anyb esl-grp" data-edz="any">${bs.map(b=>{const e=clean(stepsOf(b)).length;
+     return `<button type="button" class="esl-row eso-blk" data-edgo="${esc(b.id)}"><span class="esl-n">${boltIcon(14)}</span><span class="esl-tx"><b>${esc(stripBold((b.title||'').trim()))||'Sans titre'}</b><span>${e} étape${e>1?'s':''}</span></span>${chevHtml(false,'esl-chev')}</button>`;}).join('')}</div>`);}
+  ['entry','any','tools','refs'].forEach(z=>{const a=dern(z),h=edSecAddHtml(z,f);if(a&&h)a.insertAdjacentHTML('afterend',h);});}
+// Les résumés suivent ce qui vient d'être écrit dans une section (aucun re-rendu : les rangées se repeignent sur place).
+function edSomPaint(){const f=state.draft;if(!f||!edSomOn())return;
+  main.querySelectorAll(':scope>.eso-nav').forEach(n=>{const t=document.createElement('template');t.innerHTML=edSomHtml(f,n.dataset.esopart);
+    const k=t.content.firstElementChild;if(k&&k.innerHTML!==n.innerHTML)n.innerHTML=k.innerHTML;});}
+let _edSomY=0;
+function edSecSet(z){z=z||null;if((state.edSec||null)===z)return;
+  if(!state.edSec&&!state.edFocus)_edSomY=window.scrollY;
+  state.edSec=z;if(!z)edSomPaint();edApplyFocus();
+  window.scrollTo(0,z?0:_edSomY);
+  _histSync();}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-edsg],[data-edsadd]');if(!t||state.view!=='edit'||!state.draft)return;
+  if(t.dataset.edsg){edSecSet(t.dataset.edsg);return;}
+  const K=ED_SEC_ADD[t.dataset.edsadd]||[];
+  if(K.length===1)edAdd(state.draft,K[0]);else if(K.length)edAddOpen(state.draft,K);});
 /* A521 : UN BLOC S'OUVRE SUR SA PAGE. Le DOM reste celui de l'éditeur entier (glisser, porte, relecture ne
    bougent pas) : deux classes sur <body> masquent le reste — `ed-ov` (vue d'ensemble : les blocs sont dans
    la liste) et `ed-focus` (un bloc, `.ed-cur`). Un mode « prendre / poser » montre TOUT (on pose ailleurs).
@@ -35118,15 +35275,30 @@ function edApplyFocus(){const on=state.view==='edit';
   const libre=on&&!state.edGrab,liste=on&&!!state.edGrab&&!!state.edGrab.liste;   // A808 : le tri de la liste garde la vue d'ensemble
   document.body.classList.toggle('ed-focus',libre&&!!cur);
   document.body.classList.toggle('ed-ov',(libre||liste)&&!cur&&!!main.querySelector('.ed-slist,.ed-struct'));
+  /* A997 : au téléphone, le sommaire ou UNE zone. « Prendre / poser » un bloc ou une étape montre les blocs (`pec`,
+     on pose entre eux) ; une ligne de liste se pose dans sa section, qui reste. */
+  {const som=on&&edSomOn(),g=state.edGrab;
+   const zone=!som||(libre&&cur)?null:(g&&!g.liste&&g.kind!=='l')?'pec':(liste?null:(state.edSec||null));
+   document.body.classList.toggle('ed-nav',som);
+   document.body.classList.toggle('ed-som',som&&!zone&&!(libre&&cur));
+   document.body.classList.toggle('ed-sec',som&&!!zone);
+   if(som)main.querySelectorAll(':scope>[data-edz]').forEach(el=>el.classList.toggle('ed-zon',el.dataset.edz===zone));
+   if(on){syncHdrScroll();hdrRevFit();}}   // le compte masqué au sommaire revient dans une section : la rangée se remesure (A933)
   main.querySelectorAll('[data-edgo]').forEach(b=>b.classList.toggle('on',!!cur&&b.dataset.edgo===state.edFocus));}
 function edFocusSet(bid){if((state.edFocus||null)===(bid||null))return;
-  state.edFocus=bid||null;edApplyFocus();
-  if(!state.edFocus||!state.edGrab)window.scrollTo(0,0);
+  if(bid&&!state.edFocus&&!state.edSec&&edSomOn())_edSomY=window.scrollY;   // A997 : le sommaire retrouvera sa place
+  state.edFocus=bid||null;if(!bid)edSomPaint();edApplyFocus();
+  if(!state.edFocus||!state.edGrab)window.scrollTo(0,!state.edFocus&&!state.edSec&&edSomOn()?_edSomY:0);
   _histSync();}
 /* Ce qu'on amène à l'écran doit être VISIBLE : dans un bloc, on ouvre sa page ; hors bloc, on revient à l'ensemble. */
 function edReveal(el){if(state.view!=='edit'||!el||state.edGrab)return;
   const b=el.closest('.ed-pec .blk[data-bid]');const id=b?b.dataset.bid:null;
-  if((state.edFocus||null)!==id){state.edFocus=id;edApplyFocus();_histSync();}}
+  let ch=false;
+  /* A997 : hors d'un bloc, ce qu'on amène à l'écran vit dans une section du sommaire — on l'ouvre. */
+  if(!id&&edSomOn()){const p=el.closest('#main>[data-edz]'),z=p?p.dataset.edz:null,v=z==='som'?null:(ED_ZONES[z]?z:state.edSec||null);
+    if((state.edSec||null)!==v){state.edSec=v;ch=true;}}
+  if((state.edFocus||null)!==id){state.edFocus=id;ch=true;}
+  if(ch){edApplyFocus();_histSync();}}
 /* LA COLONNE DE DROITE PORTE L'ALGORITHME, PLUS UNE MAQUETTE (demande utilisateur, K1 v4.64.0 :
    le milieu EST le rendu). Le schéma monte dans la colonne COLLANTE ; sous 1000 px il reprend le
    flux. ⚠ IL NE SE REDESSINE PAS À LA FRAPPE (comportement d'avant, pas une régression) :
@@ -35233,9 +35405,11 @@ function renderEditor(){_renderN++;
   edUndoNote();    // avant edTouch : `_edPrev` porte encore l'état d'AVANT le geste
   edTouch(true);   // K5 : un geste STRUCTUREL vient d'avoir lieu — on écrit tout de suite
   const f=state.draft;const blocks=f.blocks;blocks._start=f.start;
-  if(state.edFocusFor!==f.id){state.edFocusFor=f.id;state.edFocus=null;state.edReorder=false;}   // A808 : le tri ne suit pas d'une aide à l'autre   // A521 : une autre aide s'ouvre sur son ensemble
-  const isNew=!fiches.some(x=>x.id===f.id);
   const wideEdit=mqReadWide.matches;
+  if(state.edFocusFor!==f.id){state.edFocusFor=f.id;state.edFocus=null;state.edReorder=false;
+    state.edSec=(!wideEdit&&!String(f.title||'').trim())?'ident':null;}   // A997 : une aide neuve s'ouvre sur son identité (le titre d'abord), les autres sur le sommaire
+  if(!wideEdit){state.edIdentFor=f.id;state.edIdentOpen=true;}   // A997 : au téléphone l'identité est une section — toujours dépliée, « Modifier ⌄ » n'a plus d'objet   // A808 : le tri ne suit pas d'une aide à l'autre   // A521 : une autre aide s'ouvre sur son ensemble
+  const isNew=!fiches.some(x=>x.id===f.id);
   main.innerHTML=`${wideEdit?`<div class="read-grid ed-cockpit"><div class="read-main">`:''}`+`
     <h1 class="ed-ttl">${isNew?'Nouvelle aide':'Modifier l’aide'}</h1>${''/* A520 (lot 9) : le grand titre de la page (24) */}
     ${edGrabBanner(f)}
@@ -35252,7 +35426,7 @@ function renderEditor(){_renderN++;
     prise en charge, complications, revues, « À vérifier », repères, images · documents · références · voir aussi,
     contexte local ; puis les OUTILS de session (minuteurs et compteurs), qui n'ont pas de place dans la lecture.
     Le sommaire collant (`edSecsHtml`) saute à chacune. */}
-    ${edSecsHtml(f)}
+    ${wideEdit?edSecsHtml(f):edSomHtml(f,'haut')}${''/* A997 : au téléphone, le sommaire EST l'écran (les pastilles restent au bureau) */}
     ${''/* B4 (v5.0.0, lot M3, maquettes proto-large) — « CONDITION D'ENTRÉE » RÉUNIT LES DEUX
     MOITIÉS D'UNE MÊME DÉCISION. Les critères de confirmation et les diagnostics à éliminer
     vivaient dans deux sections éloignées de ~1 200 px, alors qu'ils répondent à UNE question et
@@ -35274,7 +35448,7 @@ function renderEditor(){_renderN++;
     d'un memory item se modifie là où il vit, dans son étape, sinon on aurait deux endroits pour
     écrire la même ligne (et le chapeau n'est PAS le propriétaire de cette ligne — l'étape l'est). */}
     ${forgetEditorHtml(f)}
-    ${edStructListHtml(f,wideEdit?'':(()=>{const n=(f.blocks||[]).length;if(n<2)return '';   // A807 : un bloc seul n'a pas de parcours à dessiner
+    ${(wideEdit?edStructListHtml:edSomParcoursHtml)(f,wideEdit?'':(()=>{const n=(f.blocks||[]).length;if(n<2)return '';   // A807 : un bloc seul n'a pas de parcours à dessiner
       const ouv=(()=>{try{return !!localStorage.getItem('ac-flowprev-open');}catch(e){return false;}})();
       return `<div class="flow-prev${ouv?' on':''}"><button type="button" class="fp-tgl" id="fpTgl" aria-expanded="${ouv?'true':'false'}"><span class="flow-prev-h">Schéma — aperçu automatique</span><span class="fp-n">${n} bloc${n>1?'s':''}</span>${chevHtml(ouv,'fp-chev')}</button><div class="fp-box">${flowBlock(f)}</div></div>`;})())}
     <fieldset class="field ed-pec"><label>Prise en charge <span class="hint">listes d'étapes + décisions conditionnelles</span></label>${critGuideHtml()}${f.blocks.map((b,bi)=>b.kind==='review'?'':((state.edGrab&&state.edGrab.kind==='b')?edDrop('B:'+bi,bi===0?'Poser avant le bloc 1':'Poser ici'):'')+blockEditor(b,blocks)).join('')}${(state.edGrab&&state.edGrab.kind==='b')?edDrop('B:'+f.blocks.length,'Poser en fin d’aide'):''}</fieldset>
@@ -35340,6 +35514,7 @@ function renderEditor(){_renderN++;
     ${wideEdit?'':`<div id="revPanel">${reviewPanelHtml(f)}</div>`}
     ${fiches.some(x=>x.id===f.id)?'<div class="ed-del"><button class="btn danger" id="delBtn">Supprimer cette aide</button></div>':''}
     ${wideEdit?`</div><aside class="ed-struct">${edStructHtml(f)}</aside><aside class="read-side" id="editSide"><div id="revPanel">${reviewPanelHtml(f)}</div>${suiviBlockHtml(f,false)}${editPreviewHtml('fiche')}</aside></div>`:''}`;
+  edSomTag(f);   // A997 : les zones du sommaire (téléphone) — avant le câblage, qui lie aussi les rangées `[data-edgo]` posées ici
   bindEditorEvents(f);
   bindRevPanel();   // K2 : ancrage des remarques de relecture
   /* K11 : taper une ligne de STRUCTURE amène son bloc au centre et le fait clignoter — jamais de
@@ -36247,6 +36422,21 @@ function edRedoDo(){
   (k==='f'?renderEditor:renderProtocolEdit)();
   edCommit(k);
   toast('↷ Geste rétabli.',2000,true);}
+/* A1005 (planche 17) — LE POINT DE VERSION D'UNE SÉANCE D'ÉDITION, POUR L'AIDE ET LE PROTOCOLE. `versRetenir` garde en
+   mémoire l'élément PUBLIÉ tel qu'il est à l'ouverture de l'éditeur ; `versPoser` l'écrit au store `backups`, une fois,
+   juste avant la première écriture de la séance — et seulement si le brouillon a bougé depuis l'ouverture (`edCommit`
+   est aussi appelé au retour, à `pagehide` : un éditeur ouvert pour relire n'écrit rien). Le filet de K5 tient : rien
+   n'est publié avant que le point soit posé. Garde d'A660 conservée : pas de point si le dernier EST déjà ce contenu.
+   `src:'edit'` dit d'où vient la ligne (A1004). */
+let _versPend=null;
+const versSig=o=>JSON.stringify(o,(k,v)=>k==='dirty'?undefined:v);
+function versRetenir(kind,ent){try{_versPend={kind,id:ent.id,data:JSON.parse(JSON.stringify(ent))};}catch(e){_versPend=null;}}
+async function versPoser(kind,id){const v=_versPend;if(!v||v.kind!==kind||v.id!==id)return;
+  const cur=kind==='f'?state.draft:state.pdraft;
+  if(cur&&cur.id===id&&draftBase!=null&&JSON.stringify(cur)===draftBase)return;   // rien n’a changé depuis l’ouverture (une publication antérieure de la séance a déjà posé le point)
+  _versPend=null;
+  try{const cle=versKey(id,kind),der=(await Data.getBackups(cle)).sort((x,y)=>(y.at||0)-(x.at||0))[0];
+    if(!der||versSig(der.data)!==versSig(v.data))await Data.putBackup({bid:uid('bk'),ficheId:cle,at:Date.now(),src:'edit',data:v.data});}catch(e){}}
 async function edCommit(kind){
   kind=kind||edKind();if(!kind)return false;
   const d=edSnapshot(kind);if(!d)return false;
@@ -36254,6 +36444,7 @@ async function edCommit(kind){
   const arr=kind==='f'?fiches:protocols;
   const orig=arr.find(x=>x.id===d.id);
   edSaySave('saving');
+  await versPoser(kind,d.id);   // A1005 : l'état d'AVANT la séance, écrit avant qu'elle ne le remplace
   const ok=await (kind==='f'?persist(d):persistProtocol(d));
   if(!ok){edSaySave('err');return false;}
   await redirtyAttsOnLibChange(d,orig);
@@ -36456,10 +36647,11 @@ async function openEdit(id){if(linkGate(()=>openEdit(id)))return;   // A643 : ve
      état antérieur vers lequel revenir. Un point par ÉCRITURE, en revanche, noierait l'historique
      des versions sous le bruit de la frappe — ce qui reviendrait au même. */
   /* A660 : … et aucun si le dernier point EST déjà ce contenu — ouvrir cinq fois sans rien changer
-     chassait les cinq vraies versions (`BACKUP_MAX`). `dirty` ne compte pas : la synchro le bascule seule. */
-  try{const sig=o=>JSON.stringify(o,(k,v)=>k==='dirty'?undefined:v),
-      der=(await Data.getBackups(f.id)).sort((x,y)=>(y.at||0)-(x.at||0))[0];
-    if(!der||sig(der.data)!==sig(f))await Data.putBackup({bid:uid('bk'),ficheId:f.id,at:Date.now(),data:JSON.parse(JSON.stringify(f))});}catch(e){}
+     chassait les cinq vraies versions (`BACKUP_MAX`). `dirty` ne compte pas : la synchro le bascule seule.
+     A1005 (planche 17, amende A660) : le point n'est plus ÉCRIT à l'ouverture, il est RETENU (`versRetenir`) et
+     s'écrit juste avant la première publication de la séance (`versPoser`, dans `edCommit`) — ouvrir puis repartir
+     sans rien changer ne crée plus de version. */
+  versRetenir('f',f);
   state.draft=JSON.parse(JSON.stringify(f));draftNewAtts=[];state.noteEdit=false;state.draftRestored=null;
   draftBase=JSON.stringify(state.draft);_lastParked=null;
   // Un brouillon auto-enregistré de CETTE fiche attend ? On le restaure (rien ne se perd) —
@@ -38802,7 +38994,7 @@ function impDiffHtml(r){
 /* La rangée dit CE QU'IL FAUT POUR DÉCIDER, et pas un mot de plus : ce que c'est, comment ça
    s'appelle, dans quel ÉTAT le fichier le déclare, ce qu'elle EMBARQUE, ce qu'il resterait à
    relire, et si elle est déjà chez moi.
-   · La pastille « △ n » est le MÊME calcul que le volet « Relecture · n » de l'éditeur
+   · La pastille « △ n » est le MÊME calcul que le volet « n remarque(s) » de l'éditeur (A999)
      (`reviewNotes`/`reviewNotesProto`) : deux comptes écrits séparément finiraient par diverger,
      et l'auteur apprendrait deux fois le même signe (§ 5.5). Elle ne conditionne rien.
    · Ce qu'elle embarque passe par `carryParts`, la MÊME phrase que « ce que la fiche embarque »
@@ -42096,14 +42288,6 @@ function applyTheme(mode){try{localStorage.setItem(spaceKey('ac-theme'),mode);lo
    if(ts){const K=['auto','light','dark'];ts.style.setProperty('--seg-i',Math.max(0,K.indexOf(mode)));
     ts.querySelectorAll('[data-theme]').forEach(b=>{const on=b.dataset.theme===mode;
       b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');});}}
-  /* LE RACCOURCI DE L'EN-TÊTE (lecture seulement) : glyphe de l'état COURANT, et le nom
-     accessible dit l'état ET le geste. Trois crans, comme le réglage canonique — proposer une
-     bascule à deux ici laisserait « Auto » inatteignable depuis la fiche, et l'on ne saurait
-     plus dire si l'on est en clair choisi ou en clair suivi de l'appareil. */
-  {const b=document.getElementById('hdrTheme');
-   if(b){const lbl=mode==='auto'?'auto (suit votre appareil)':(mode==='dark'?'sombre':'clair');
-     b.innerHTML=mode==='auto'?uiIcon('autotheme',16):(mode==='dark'?uiIcon('moon',16):uiIcon('sun',16));
-     b.title='Thème : '+lbl+' — changer';b.setAttribute('aria-label',b.title);}}
   setThemeColorMeta(themeColorCurrent());}
 /* Le cycle du raccourci — MÊME ORDRE que le sélecteur de Compte (auto · clair · sombre) : deux
    contrôles d'une même valeur qui la parcourraient dans deux ordres seraient deux mécaniques. */
@@ -42142,7 +42326,7 @@ function themeColorCurrent(){return THEME_COLOR[document.documentElement.getAttr
 /* LE MODE COURANT EN UN SEUL POINT : il était relu en clair à chaque site (deux au départ, trois
    depuis que le thème vit aussi dans les réglages) — trois lectures d'une même préférence
    divergent tôt ou tard sur la clé d'espace. */
-document.getElementById('hdrTheme').onclick=cycleTheme;
+
 function _themeMode(){return localStorage.getItem(spaceKey('ac-theme'))||localStorage.getItem('ac-theme')||'auto';}
 /* ===== Menu ⋯ d'en-tête (SPEC gestion §4) =====
    Regroupe les actions de GESTION des vues fiche/protocole (lecture et édition) — a remplacé les
@@ -43169,7 +43353,7 @@ const Sync={
     return conflicts;},
   async _pull(){return this._pullTable({table:'cognitive_aids',store:'fiches',cursorKey:this._cursorKey,
     getAllLocal:()=>Data.getAll(),fromRow:ficheFromRow,...memOps(fiches),
-    backup:local=>Data.putBackup({bid:uid('bk'),ficheId:local.id,at:Date.now(),data:JSON.parse(JSON.stringify(local))}),
+    backup:local=>Data.putBackup({bid:uid('bk'),ficheId:local.id,at:Date.now(),src:'sync',data:JSON.parse(JSON.stringify(local))}),   // A1004 : l'origine se dit
     // Fiche supprimée (ailleurs, ou par un éditeur de la bibliothèque) : ma note personnelle
     // attachée est effacée aussi (t:'' poussé -> propagation à mes autres appareils).
     onRemoteDelete:async id=>{if(notes[id]&&notes[id].t){notes[id]={t:'',at:Date.now(),dirty:true};try{await Data.setNotes(notes);}catch(e){}}}});},
@@ -43195,7 +43379,7 @@ const Sync={
   async _pullProtocols(){return this._pullTable({table:'protocols',cursorKey:'ac-sync-cursor-prot',
     /* A661 : l'avis de conflit promettait une version conservée, et un protocole n'en gardait aucune. Même store
        que les aides (`backups`, borné à BACKUP_MAX par élément), sous une clé DISTINCTE (`versKey`). */
-    backup:local=>Data.putBackup({bid:uid('bk'),ficheId:versKey(local.id,'p'),at:Date.now(),data:JSON.parse(JSON.stringify(local))}),
+    backup:local=>Data.putBackup({bid:uid('bk'),ficheId:versKey(local.id,'p'),at:Date.now(),src:'sync',data:JSON.parse(JSON.stringify(local))}),
     getAllLocal:()=>Data.getProtocols(),fromRow:protocolFromRow,...memOps(protocols)});},
   /* ===== Sync · PUSH — le local-first vers le cloud (_reclaimBlocked/_pushTable/_push…) ===== */
   // PUSH GÉNÉRIQUE (patron _pullTable, spécificités par cfg{table,getAllLocal,dataPut,dataDel,
@@ -45910,21 +46094,31 @@ function flattenProtocol(p){if(!p)return[];const L=[];const add=(sec,v)=>{v=Stri
   String(p.body||'').split('\n').forEach(l=>add('Texte',l));(p.sources||[]).forEach(v=>add('Références',v));return L;}
 const versModal=document.getElementById('versModal');let _versFiche=null,_versKind='';
 async function openVersions(ficheId,kind){_versFiche=ficheId;_versKind=kind==='p'?'p':'';
-  // Titre/note adaptés : en bibliothèque partagée, ces sauvegardes ne sont QUE vos propres versions
-  // écrasées par une modification d'un coéquipier (locales à cet appareil), pas un historique d'équipe.
+  /* A1004 (planche 17) : UN titre, « Versions précédentes », partagée ou non (« Récupérer ma version écrasée » a vécu) ;
+     la phrase du bas décrit les DEUX origines — elle ne parlait que de la synchro, alors que la ligne listée venait le
+     plus souvent du point pris par l'éditeur. En bibliothèque partagée elle garde sa mise en garde : ce sont VOS
+     versions, sur cet appareil, pas l'historique de l'équipe. */
   const f=(_versKind==='p'?protocols:fiches).find(x=>x.id===ficheId);const shared=!!(f&&f.library);
-  const t=document.getElementById('versModalTitle');if(t)t.textContent=shared?'Récupérer ma version écrasée':'Versions précédentes';
-  const n=document.getElementById('versNote');if(n)n.textContent=shared
-    ? 'Vos versions écrasées par une modification d’un coéquipier (dernière écriture appliquée). Sauvegardes locales à cet appareil — ce n’est pas l’historique partagé de l’équipe. Restaurer remplace la version actuelle par la version choisie.'
-    : 'Sauvegardes locales créées avant qu’une version venue d’un autre appareil ne remplace la vôtre. Restaurer remplace la version actuelle par la version choisie.';
+  const n=document.getElementById('versNote');if(n)n.textContent=versNoteTxt(shared);
   versModal.classList.add('on');await renderVersions();}
+function versNoteTxt(shared){return shared
+  ?'Une version est gardée avant chaque séance de modification, et quand un coéquipier ou un autre appareil remplace la vôtre. Elles restent sur cet appareil : ce n’est pas l’historique partagé de l’équipe.'
+  :'Une version est gardée avant chaque séance de modification, et quand un autre appareil remplace la vôtre. Elles restent sur cet appareil.';}
+/* A1004 — D'OÙ VIENT LA LIGNE. `src` est posé à l'écriture ('edit' : point de l'éditeur ; 'sync' : version locale
+   remplacée par la synchro ; 'rest' : état remplacé par une restauration). Une version d'avant ce champ n'en porte
+   pas : la ligne ne dit alors que sa date — on n'invente pas une origine. PURES, testées. */
+function versOrigine(src,shared){return src==='edit'?'avant modification':src==='sync'?(shared?'remplacée par un coéquipier ou un autre appareil':'remplacée par un autre appareil'):src==='rest'?'avant restauration':'';}
+function versDate(at,now){const d=new Date(at),n=new Date(now==null?Date.now():now);
+  let j='';try{j=d.toLocaleDateString('fr-FR',Object.assign({day:'numeric',month:'short'},d.getFullYear()!==n.getFullYear()?{year:'numeric'}:{}));}catch(e){j=d.toLocaleDateString();}
+  const z=x=>(x<10?'0':'')+x;return j+' · '+z(d.getHours())+':'+z(d.getMinutes());}
 function closeVersions(){versModal.classList.remove('on');}
 async function renderVersions(){const body=document.getElementById('versBody');if(!body)return;
   const P=_versKind==='p',mem=P?protocols:fiches,mig=d=>P?migrateProtocol(Object.assign({},d,{id:_versFiche})):migrate(Object.assign({},d,{id:_versFiche}));
   let list=[];try{list=await Data.getBackups(versKey(_versFiche,_versKind));}catch(e){}
   list=(list||[]).sort((a,b)=>(b.at||0)-(a.at||0));
   if(!list.length){body.innerHTML=emptyLine('Aucune version précédente conservée.');return;}
-  body.innerHTML=list.map(b=>`<div class="vers-row"><span class="vt">${esc(new Date(b.at).toLocaleString('fr-FR'))}</span><span class="vers-acts"><button class="btn sm" data-diff="${esc(b.bid)}">Comparer</button><button class="btn sm" data-restore="${esc(b.bid)}">Restaurer</button></span></div><div class="vers-diff" id="diff-${esc(b.bid)}" hidden></div>`).join('');
+  const shared=!!((mem.find(x=>x.id===_versFiche)||{}).library);
+  body.innerHTML=list.map(b=>`<div class="vers-row"><span class="vt"><b>${esc(versDate(b.at))}</b>${versOrigine(b.src,shared)?`<span class="vo">${esc(versOrigine(b.src,shared))}</span>`:''}</span><span class="vers-acts"><button class="btn sm" data-diff="${esc(b.bid)}">Comparer</button><button class="btn sm" data-restore="${esc(b.bid)}">Restaurer</button></span></div><div class="vers-diff" id="diff-${esc(b.bid)}" hidden></div>`).join('');
   // Comparaison : ce que RESTAURER cette version changerait par rapport à la fiche actuelle.
   body.querySelectorAll('[data-diff]').forEach(btn=>btn.onclick=()=>{
     const box=document.getElementById('diff-'+btn.dataset.diff);if(!box)return;
@@ -45934,7 +46128,7 @@ async function renderVersions(){const body=document.getElementById('versBody');i
   body.querySelectorAll('[data-restore]').forEach(btn=>btn.onclick=async()=>{
     const b=list.find(x=>x.bid===btn.dataset.restore);if(!b||!b.data)return;
     if(!await confirmDlg('Restaurer cette version ? La version actuelle sera remplacée (et sauvegardée à son tour).',{yes:'Restaurer'}))return;
-    const cur=mem.find(x=>x.id===_versFiche);if(cur){try{await Data.putBackup({bid:uid('bk'),ficheId:versKey(_versFiche,_versKind),at:Date.now(),data:JSON.parse(JSON.stringify(cur))});}catch(e){}}
+    const cur=mem.find(x=>x.id===_versFiche);if(cur){try{await Data.putBackup({bid:uid('bk'),ficheId:versKey(_versFiche,_versKind),at:Date.now(),src:'rest',data:JSON.parse(JSON.stringify(cur))});}catch(e){}}
     const restored=mig(b.data);
     if(await (P?persistProtocol(restored):persist(restored))){const i=mem.findIndex(x=>x.id===_versFiche);if(i>=0)mem[i]=restored;else mem.push(restored);}
     closeVersions();
@@ -46449,6 +46643,7 @@ const _H_LAYERS=[
   [()=>_hOn('flowFull')?1:0,()=>closeFlowFull],
   [()=>_hOn('lightbox')?1:0,()=>closeLightbox],
   [()=>edFocusOn()?1:0,()=>()=>edFocusSet(null)],   // A521 : la page d'un bloc est un niveau
+  [()=>edSecOn()?1:0,()=>()=>edSecSet(null)],       // A997 : une section de l'éditeur d'aide (téléphone) en est un autre, sous le bloc
   [_hViewLevels,()=>state.view==='library'?(homeTab()==='biblio'&&ctgDepth()?ctgUp:homeTab()==='aides'&&state.coll?collUp:homeTab()==='me'&&meSecCur()?meBack:()=>setHomeTab(homeTab()==='admin'?'me':'aides')):()=>_hEl('hdrBack').click()]];
 const _histLevels=()=>_H_LAYERS.reduce((t,[n])=>t+n(),0);
 function _histBackAction(){const l=_H_LAYERS.find(([n])=>n()>0);return l?l[1]():null;}
@@ -46519,7 +46714,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     txNorm,ficheHaystack,protocolHaystack,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,

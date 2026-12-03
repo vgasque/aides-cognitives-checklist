@@ -856,6 +856,23 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
      eq('edSecsHtml (A912) : une aide vide — les sections toujours présentes, dans l’ordre de la lecture', toc(vide), 'entry,forget,struct,local');
      const pleine=A.migrate({id:'toc1',title:'Pleine',blocks:[],verify:['Chariot'],posology:['△ **ADRÉNALINE** : 1 mg'],sources:['ERC 2021'],timers:[{id:'t1',label:'Cycle',type:'interval',seconds:120}]});
      eq('edSecsHtml (A912) : chaque section présente a sa pastille, les outils de session en dernier ; la première est allumée', toc(pleine)+'§'+/^<nav[^>]*><button[^>]*class="on"[^>]*data-edsecs="entry"|data-edsecs="entry" class="on"/.test(A.edSecsHtml(pleine)), 'entry,forget,struct,verify,poso,refs,local,tools§true');}
+    /* Lot v6.5 (E) — A997 : le sommaire de l'éditeur d'aide au téléphone ; A1000 : l'état d'un protocole dit une fois ;
+       A1004-A1005 : la fenêtre « Versions précédentes » dit d'où vient chaque version. */
+    {const vide=A.migrate({id:'som0',title:'',blocks:[],sources:[]}),r0=A.edSomResume(vide);
+     eq('edSomResume (A997) : une aide vide dit ce qui manque, en mots', [r0.ident,r0.entry,r0.forget,r0.any,r0.tools].join('|'), 'à nommer|à remplir|aucun|rien|aucun');
+     const pl=A.migrate({id:'som1',title:'Pleine',code:'ACR',blocks:[],confirmation:['a','b','c'],differentials:['x'],verify:['Chariot'],posology:['△ **ADRÉNALINE** : 1 mg'],sources:['ERC 2021'],
+       timers:[{id:'t1',label:'Cycle',type:'interval',seconds:120},{id:'t2',label:'Dose',type:'interval',seconds:240}],counters:[{id:'c1',label:'Chocs'}]}),r1=A.edSomResume(pl);
+     eq('edSomResume (A997) : critères et diagnostics comptés et accordés ; minuteurs · compteurs ; repères · références', [r1.entry,r1.tools,r1.refs,r1.toolsAria,r1.refsAria].join('|'), '3 critères · 1 diagnostic|2 · 1|1 · 1|2 minuteurs, 1 compteur|1 repère, 1 surveillance, 1 référence');
+     eq('edSomResume (A997) : l’identité résume le code (et la catégorie quand il y en a une)', /^ACR/.test(r1.ident), true);
+     const rg=h=>[...h.matchAll(/data-edsg="([a-z]+)"/g)].map(m=>m[1]).join(',');
+     eq('edSomHtml (A997) : les rangées dans l’ordre de la lecture, de part et d’autre du Parcours', rg(A.edSomHtml(vide,'haut'))+'§'+rg(A.edSomHtml(vide,'bas')), 'ident,entry,forget§any,tools,refs');
+     eq('edSomHtml (A997) : rien n’est interpolé brut — un code hostile est échappé', /<img/.test(A.edSomHtml(A.migrate({id:'som2',title:'T',code:'<img src=x>',blocks:[]}),'haut')), false);}
+    eq('protoEtatHtml (A1000) : un brouillon le dit UNE fois, avec sa conséquence', A.protoEtatHtml({status:'draft'}).replace(/<[^>]+>/g,''), '○ Brouillon · pas encore validé pour l’usage clinique');
+    eq('protoEtatHtml (A1000) : « à relire » aussi ; un protocole validé ne dit rien ici', A.protoEtatHtml({status:'review'}).replace(/<[^>]+>/g,'')+'§'+A.protoEtatHtml({status:'valid'}), '△ À relire · signalé à relire avant validation§');
+    eq('versOrigine (A1004) : chaque version dit d’où elle vient ; une version d’avant ce lot ne dit rien', [A.versOrigine('edit'),A.versOrigine('sync'),A.versOrigine('sync',true),A.versOrigine('rest'),A.versOrigine(undefined)].join('|'), 'avant modification|remplacée par un autre appareil|remplacée par un coéquipier ou un autre appareil|avant restauration|');
+    eq('versDate (A1004) : jour et heure ; l’année seulement quand elle diffère', [A.versDate(new Date(2026,11,3,21,41).getTime(),new Date(2026,11,5).getTime()),/2025/.test(A.versDate(new Date(2025,11,3,9,5).getTime(),new Date(2026,11,5).getTime()))].join('|'), '3 déc. · 21:41|true');
+    eq('versNoteTxt (A1004) : la phrase du bas dit les DEUX cas, et que tout reste sur l’appareil', [/avant chaque séance de modification/.test(A.versNoteTxt(false)),/remplace la vôtre/.test(A.versNoteTxt(false)),/sur cet appareil/.test(A.versNoteTxt(false)),/coéquipier/.test(A.versNoteTxt(true))].join(','), 'true,true,true,true');
+    eq('versSig (A1005) : deux copies qui ne diffèrent que par « dirty » ont la même signature', A.versSig({id:'a',title:'T',dirty:true})===A.versSig({id:'a',title:'T'})&&A.versSig({id:'a',title:'U'})!==A.versSig({id:'a',title:'T'}), true);
     eq('apprExos : rien à tirer d’un élément vide', A.apprExos({blocks:[],items:[]}).length+A.apprExos({body:''}).length+A.apprExos(null).length, 0);
     const big=[];for(let i=0;i<30;i++)big.push({k:i%3===0?'ordre':i%3===1?'trou':'libre',id:'x'+i,ctx:'',steps:['a','b','c'],parts:['',''],vals:['1 mg'],q:'q',rep:['r']});
     const S1=A.apprPick(big,{x7:{r:'no',at:1},x4:{r:'ok',at:1}},'2026-48a',8),S2=A.apprPick(big,{x7:{r:'no',at:1},x4:{r:'ok',at:1}},'2026-48a',8);

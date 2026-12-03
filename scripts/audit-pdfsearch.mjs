@@ -83,7 +83,10 @@ try {
   await page.waitForFunction(() => document.body.classList.contains('view-edit'));
 
   // Porte « ＋ » → Document : c'est elle qui arme `pickFile`, donc le callback de destination.
-  await page.click('.ed-door');
+  /* A997-A998 (lot v6.5) : sous 1000 px la porte flottante n'existe plus — chaque section porte son « ＋ Ajouter » ;
+     le document s'ajoute depuis « Repères, références, contexte ». Au bureau, la porte reste. */
+  if (await page.evaluate(() => { const d = document.querySelector('.ed-door'); return !!d && d.getClientRects().length > 0; })) await page.click('.ed-door');
+  else { await page.click('.eso-row[data-edsg="refs"]'); await page.click('.eso-sadd[data-edsadd="refs"]'); }
   await page.waitForSelector('#addModal.on, .ai-modal.on');
   /* A846 : « Document » ouvre le choix d'un document dès qu'un PDF existe ailleurs (seuls les sélecteurs de fichier en
      dépendent : sans autre PDF, il part droit au fichier) — on y prend alors « Joindre un PDF… », vrai clic. */
@@ -137,7 +140,8 @@ try {
   t(mots.length === 0, 'témoin : le corpus de test est INTACT (aucun mot perdu à l’extraction)', 'manquants : ' + mots.join(', '));
 
   // Sortir de l'éditeur (l'écriture est continue : le document est déjà dans la fiche).
-  await page.click('#hdrBack');
+  /* A997 : depuis une section du téléphone, « ‹ » ramène d'abord au sommaire, puis sort. */
+  for (let i = 0; i < 3 && await page.evaluate(() => document.body.classList.contains('view-edit')); i++) { await page.click('#hdrBack'); await page.waitForTimeout(400); }   // horloge : le retour est gardé contre le double tap
   await page.waitForFunction(() => !document.body.classList.contains('view-edit'));
 
   sec('le poids : un index, pas une copie du texte');
