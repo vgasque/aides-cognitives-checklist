@@ -422,7 +422,7 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    const T=Date.UTC(2026,0,2,14,47,0);
    const txt=A.liveWhereText(R(['b1','b2'],[{id:'e',t:T}]));
    ok('le bloc courant est nommé et numéroté', /2 · Reprise du massage/.test(txt), txt);
-   ok('… et l’heure du dernier repère suit', /dernier repère \d{2}h\d{2}/.test(txt), txt);
+   ok('… et la dernière heure notée suit (A_L2_5)', /dernière heure notée \d{2}h\d{2}/.test(txt), txt);
    ok('aucun repère : pas d’heure inventée',
      !/repère/.test(A.liveWhereText(R(['b1'],[]))), A.liveWhereText(R(['b1'],[])));
    ok('aucune navigation : pas de fragment de bloc',
@@ -4204,9 +4204,9 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   group('A700 — la frise du compte rendu (sessFrise)');
   {const E=(t,ty,id,v)=>({t,ref:ty?{type:ty,id}:undefined,voidAt:v||0});
    const F=A.sessFrise([E(1000,'counter','c1'),E(5000,'counter','c1'),E(3000),E(4000,'counter','c2',9),E(9000,'timer','t1')],0,10000,id=>id==='c1'?'Chocs':'',[2500,0]);
-   eq('un couloir par compteur, puis Repères, puis Complications', F.lanes.map(l=>l.k+':'+l.name), ['cn:Chocs','ev:Repères','cx:Complications']);
+   eq('un couloir par compteur, puis Heures notées (A_L2_5), puis Complications', F.lanes.map(l=>l.k+':'+l.name), ['cn:Chocs','ev:Heures notées','cx:Complications']);
    eq('les points sont des positions en % de la durée', F.lanes[0].pts, [10,50]);
-   eq('un repère annulé n’est pas tracé ; un repère non-compteur va aux Repères', F.lanes[1].pts, [30,90]);
+   eq('un repère annulé n’est pas tracé ; une heure notée hors compteur va aux Heures notées', F.lanes[1].pts, [30,90]);
    eq('une complication sans heure n’est pas tracée', F.lanes[2].pts, [25]);
    eq('quatre graduations, de 0 à la durée', F.ticks.map(x=>x.ms), [0,3333,6667,10000]);
    ok('hors bornes : ramené dans [0,100]', A.sessFrise([E(-5),E(99999)],0,1000).lanes[0].pts.join()==='100');
@@ -4329,10 +4329,10 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('trois repères nommés au plus', d.past.filter(p=>p.lab).length, 3);
    eq('… et ce sont les plus RÉCENTS', d.past.filter(p=>p.lab).map(p=>p.lab).join(' '), 'Deux Trois Quatre');
    ok('… le plus ancien reste muet', d.past.some(p=>!p.lab));
-   /* Sans libellé, la rangée ne s'invente pas un mot : elle dit « Repère », comme le pied le
+   /* Sans libellé, la rangée ne s'invente pas un mot : elle dit « Heure notée » (A_L2_5 ; « Repère » avant), comme le pied le
       faisait (règle du journal référentiel). */
-   ok('… un repère sans libellé retombe sur « Repère », jamais sur un mot inventé',
-      A.monBandData({},ev,_now).past.filter(p=>p.lab).every(p=>p.lab==='Repère'));}
+   ok('… une heure sans libellé retombe sur « Heure notée », jamais sur un mot inventé',
+      A.monBandData({},ev,_now).past.filter(p=>p.lab).every(p=>p.lab==='Heure notée'));}
   /* Deux points collés : ils fusionnent tant qu'ils ne sont pas nommés — le fait que le pied
      portait ne peut pas se dissoudre dans un compte. */
   {const col=A.monBandData({},[{t:_now-90000},{t:_now-89000},{t:_now-60000},{t:_now-40000},{t:_now-20000}],_now,

@@ -41,11 +41,27 @@ lignes.forEach((l, i) => {
   for (const m of l.matchAll(RE2))
     hits.push(`    index.html:${i + 1}  …${src[i].slice(Math.max(0, m.index - 40), m.index + 40).trim()}… (« référence » au sens du type)`);
 });
+/* A_L2_9 — LES MOTS QUE LA v6.4 A RETIRÉS NE REVIENNENT PAS (planches 5 et 18, validées par l'auteur). Chacun nommait
+   une chose de deux façons, ou deux choses d'un seul mot : « Veille » est l'onglet des parutions, « repère » reste aux
+   doses, l'éditeur dit ce que la lecture affiche, le lien porte le nom de la section où il mène, « challenge » est un
+   anglicisme que personne ne dit au déchocage, « Ajusté » empruntait le signe d'une ouverture plein écran. */
+const RETIRES = [
+  [/Veille (?:coupée|active)/g, '« Garder l’écran allumé » · « Écran toujours allumé » / « L’écran peut s’éteindre »'],
+  [/Repère posé/g, '« Heure notée »'],
+  [/Condition d[’']entrée/g, '« Quand l’utiliser »'],
+  [/[Dd]iagnostics? à éliminer/g, '« Diagnostics différentiels »'],
+  [/lisez le challenge/g, '« lisez l’étape à voix haute »'],
+  [/⤢ Ajusté/g, '« Largeur »'],
+];
+lignes.forEach((l, i) => {
+  for (const [rx, mot] of RETIRES) for (const m of l.matchAll(rx))
+    hits.push(`    index.html:${i + 1}  …${src[i].slice(Math.max(0, m.index - 30), m.index + 40).trim()}… (mot retiré en v6.4 : ${mot})`);
+});
 if (hits.length) {
-  console.error(`✗ check-lexique : ${hits.length} « fiche » ou « référence » (le type) dans du texte affiché :`);
+  console.error(`✗ check-lexique : ${hits.length} « fiche », « référence » (le type) ou mot retiré dans du texte affiché :`);
   hits.forEach(h => console.error(h));
   console.error('  -> écrire « aide » (parcours à cocher), « protocole » (texte à lire), ou « données »');
   console.error('     quand le texte vise les deux (compte, synchro, stockage). Cf. A461.');
   process.exit(1);
 }
-console.log('✓ check-lexique : aucun « fiche » dans le texte affiché (aide · protocole ; prompt IA exempté).');
+console.log('✓ check-lexique : aucun « fiche » ni mot retiré dans le texte affiché (aide · protocole ; prompt IA exempté).');

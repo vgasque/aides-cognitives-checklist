@@ -5592,8 +5592,8 @@ await sec('v5.6 · « ＋ Ajouter » depuis un champ focalisé', async () => {
     t(`… et le texte en cours de frappe n'est pas perdu`, garde===true);
   };
 
-  for(const [nom,k] of [['surveillances','verify'],['condition d\'entrée','confirmation'],
-                        ['références','sources'],['diagnostics à éliminer','differentials'],
+  for(const [nom,k] of [['surveillances','verify'],['quand l\'utiliser','confirmation'],
+                        ['références','sources'],['diagnostics différentiels','differentials'],
                         ['repères posologiques','posology']]){
     await essai(nom,`input[data-key="${k}"]`,`[data-add="${k}"]`,
       new Function('return edList(state.draft,"'+k+'").length'));
@@ -5862,7 +5862,7 @@ await sec('v5.6 · veille, minuteur et compteur ad hoc', async () => {
   t('… et cinq rendus ne le redemandent pas (pas de boucle de consommation)',
     r.apresRendus.req===1, JSON.stringify(r.apresRendus));
   t('… l\'interrupteur le relâche, et le dit', r.coupe.req===1&&r.coupe.rel===1
-    &&r.coupe.tenu===false&&/veille/i.test(r.coupe.lbl), JSON.stringify(r.coupe));
+    &&r.coupe.tenu===false&&/peut s.éteindre/i.test(r.coupe.lbl), JSON.stringify(r.coupe));
   t('… et le redemande quand on le rallume', r.repris.req===2&&r.repris.tenu===true, JSON.stringify(r.repris));
   /* ⚠ CES DEUX TÉMOINS MESURAIENT UNE DEVINETTE, ET ELLE EST SUPPRIMÉE (v5.6, signalé à l'usage :
      « comment as-tu trouvé l'intitulé automatique, c'est très mauvais et ça ne se met pas à jour à
@@ -8599,7 +8599,7 @@ for (const [W,H,Z] of [[390,844,100],[320,568,100],[844,390,130]]) {
   /* AUCUN ÉCART TU : ce qui n'est pas nommé est compté, et le compte est JUSTE. */
   const cache=r.old?0:r.total-r.n;
   t(`${P} : ce qui n'est pas nommé est compté (${cache} sur ${r.total})`,
-    cache<=0 ? r.back==='' : r.back.replace(/\s+/g,' ')===`+ ${cache} repère${cache>1?'s':''} avant`,
+    cache<=0 ? r.back==='' : r.back.replace(/\s+/g,' ')===`+ ${cache} heure${cache>1?'s':''} notée${cache>1?'s':''} avant`,
     `« ${r.back} »`);
   t(`${P} : le pied a disparu, la bande porte seule le dernier repère`, r.pied===0, String(r.pied));
   await page.close();
@@ -11290,6 +11290,126 @@ await sec('LA PAGE · un seul axe vertical, dans main comme dans la fenêtre « 
   t('fenêtre : l\'échelle fait grandir la FENÊTRE, jamais un axe interne',r.zoom.apres>r.zoom.avant+40&&r.zoom.interne<=2,JSON.stringify(r.zoom));
   t('main : le même axe fermé (statique, tactile)',r2.mode==='static'&&!!r2.main&&ferme(r2.main.oy)&&r2.main.ox==='auto',JSON.stringify(r2));
   await page.close();
+});
+
+/* A_L2_1 à A_L2_3 (v6.4, lot L2) — « TOUT VOIR » : UNE SEULE RANGÉE D'ÉCHELLE, « LARGEUR » À PLAT, LE BORD QUI SE FOND.
+   Avant : six commandes (Plein écran · ⤢ Ajusté · − · 100 % · ＋ · 1:1) sur deux ou trois rangées (98 px sous la
+   capsule, 187 à 320 px et 130 %), et une bulle « la feuille dépasse à droite ». Mesuré ici aux quinze tailles de la
+   planche 17 (cinq largeurs × trois tailles de texte) : une rangée partout sauf 320 px à 130 % (filet toléré), les mots
+   qui partent aux paliers `zw430` puis `zw360` en gardant nom et bulle, « 1:1 » et la bulle absents, le fondu posé sur
+   la MESURE (à droite tant qu'il reste de la feuille, à gauche dès qu'on a défilé, aucun une fois « Largeur » touché),
+   et le même signe ↔ devant « Largeur » dans la visionneuse PDF. */
+await sec('Tout voir · une rangée d’échelle, « Largeur » à plat, le bord se fond (A_L2_1-3)', async () => {
+  for(const W of [320,360,375,390,430]){
+    const page=await br.newPage({viewport:{width:W,height:800},hasTouch:true,isMobile:true});
+    page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);
+    await amorce(page);await ouvrirFiche(page,/cardiaque/i);await demarrerSession(page);
+    for(const z of [100,115,130]){
+      const r=await page.evaluate(async z=>{applyZoom(z);await __acCalme(400);
+        if(!main.querySelector('.sv-zoom')){document.getElementById('allBtn').click();await __acCalme(600);}
+        const bar=main.querySelector('.sv-zoom'),zf=zoomF();if(!bar)return null;
+        const vis=el=>!!el&&el.getClientRects().length>0&&getComputedStyle(el).display!=='none';
+        const full=bar.querySelector('[data-svfull]'),fit=bar.querySelector('[data-svzoom="fit"]');
+        const btns=[...bar.querySelectorAll('button')];
+        const tops=btns.map(b=>Math.round(b.getBoundingClientRect().top/zf));
+        return {lay:Math.round(innerWidth/zf),zw430:document.documentElement.classList.contains('zw430'),
+          zw360:document.documentElement.classList.contains('zw360'),
+          h:Math.round(bar.getBoundingClientRect().height/zf),une:Math.max(...tops)-Math.min(...tops)<4,
+          n:btns.length,reset:!!bar.querySelector('[data-svzoom="reset"]')||/1:1/.test(bar.textContent),
+          ovf:!!document.querySelector('.sv-ovf'),
+          motFull:vis(full&&full.querySelector('.sv-zw')),motFit:vis(fit&&fit.querySelector('.sv-zw')),
+          noms:[full&&full.getAttribute('aria-label'),full&&full.title,fit&&fit.getAttribute('aria-label'),fit&&fit.title],
+          signe:!!(fit&&fit.querySelector('svg path[d="M2 12h20"]')),
+          fond:main.querySelector('.sv-scroll').className};},z);
+      const P=`${W} px · ${z} %`;
+      if(!r){t(`${P} · témoin : la barre d’échelle de « Tout voir » est rendue`,false);continue;}
+      if(W===320&&z===130)t(`${P} · le seul cas toléré : la rangée peut passer à la ligne, sans rien perdre (quatre boutons et la valeur)`,r.n===4&&r.h<=110,JSON.stringify(r));
+      else t(`${P} · une seule rangée (≤ 56 px)`,r.une&&r.h<=56,JSON.stringify({h:r.h,une:r.une,lay:r.lay}));
+      t(`${P} · « 1:1 » et l’annonce « la feuille dépasse » sont partis`,!r.reset&&!r.ovf);
+      t(`${P} · les mots suivent les paliers (sous 430 « Plein écran » part, sous 360 « Largeur » aussi)`,
+        r.motFull===!r.zw430&&r.motFit===!r.zw360,JSON.stringify({lay:r.lay,zw430:r.zw430,zw360:r.zw360,motFull:r.motFull,motFit:r.motFit}));
+      t(`${P} · chaque bouton garde son nom et sa bulle ; « Largeur » porte la flèche à plat`,
+        r.noms.every(Boolean)&&r.noms[2]==='Largeur'&&r.signe,JSON.stringify(r.noms));
+      if(z===100)t(`${P} · la feuille à 100 % dépasse : son bord droit se fond (et pas le gauche)`,/\bfd-r\b/.test(r.fond)&&!/\bfd-l\b/.test(r.fond),r.fond);
+    }
+    if(W===390){
+      const f=await page.evaluate(async()=>{applyZoom(100);await __acCalme(300);
+        const sc=main.querySelector('.sv-scroll');sc.scrollLeft=sc.scrollWidth;await __acCalme(300);
+        const bout=sc.className;sc.scrollLeft=Math.round((sc.scrollWidth-sc.clientWidth)/2);await __acCalme(300);
+        const milieu=sc.className;
+        main.querySelector('[data-svzoom="fit"]').click();await __acCalme(400);
+        return {bout,milieu,ajuste:sc.className,deborde:sc.scrollWidth-sc.clientWidth};});
+      t('390 px · au bout de la feuille, seul le bord gauche se fond',/\bfd-l\b/.test(f.bout)&&!/\bfd-r\b/.test(f.bout),f.bout);
+      t('390 px · au milieu, les deux bords se fondent',/\bfd-l\b/.test(f.milieu)&&/\bfd-r\b/.test(f.milieu),f.milieu);
+      t('390 px · « Largeur » : la feuille tient, plus aucun fondu',f.deborde<=4&&!/\bfd-[lr]\b/.test(f.ajuste),JSON.stringify(f));
+      const pdf=await page.evaluate(()=>{const b=document.querySelector('#pdfModal [data-pz="fit"]');
+        return b?{signe:!!b.querySelector('svg path[d="M2 12h20"]'),mot:(b.textContent||'').trim(),nom:b.getAttribute('aria-label'),bulle:b.title}:null;});
+      t('visionneuse PDF · « Largeur » prend le même signe ↔, garde son mot, son nom et sa bulle',!!pdf&&pdf.signe&&pdf.mot==='Largeur'&&pdf.nom==='Largeur'&&!!pdf.bulle,JSON.stringify(pdf));
+    }
+    await page.close();
+  }
+});
+
+/* A_L2_4 à A_L2_8 (v6.4, lot L2) — LES MOTS, LÀ OÙ ILS S'AFFICHENT. `check-lexique` garde que les mots retirés ne
+   reviennent pas (A_L2_9) ; ce témoin garde que les nouveaux sont bien LÀ, par les vrais gestes : l'écran allumé au
+   rail du bureau (la question, l'état dessous) et dans le volet du téléphone (l'état en clair), la feuille
+   « Horodater », la feuille « Vérifier », le lien des diagnostics, la condition d'entrée de l'éditeur et sa pastille. */
+await sec('Les mots de la v6.4 : écran allumé, heure notée, quand l’utiliser, diagnostics différentiels (A_L2_4-8)', async () => {
+  const stub=()=>{const s={addEventListener(){},release(){return Promise.resolve();}};
+    Object.defineProperty(navigator,'wakeLock',{value:{request:()=>Promise.resolve(s)},configurable:true});};
+  {const page=await br.newPage({viewport:{width:1366,height:900}});
+    page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.addInitScript(stub);
+    await page.goto(`http://localhost:${port}/index.html`);
+    await amorce(page);await ouvrirFiche(page,/cardiaque/i);
+    const lien=await page.evaluate(()=>{const a=document.getElementById('atypLink');return a?a.textContent.trim():null;});
+    t('le lien du tableau atypique porte le nom de la section où il mène',
+      !!lien&&/Le tableau ne colle pas \? → \d+ diagnostics? différentiels?/.test(lien),String(lien));
+    await demarrerSession(page);
+    const r=await page.evaluate(async()=>{await __acCalme(400);
+      const w=document.getElementById('wakeToggle'),rail=w&&w.closest('.rt-gl');
+      const avant=w&&w.textContent.replace(/\s+/g,' ').trim();
+      w.click();await __acCalme(300);
+      const apres=document.getElementById('wakeToggle').textContent.replace(/\s+/g,' ').trim();
+      document.getElementById('wakeToggle').click();await __acCalme(300);
+      const v=document.querySelector('#main [data-ovverify]');if(v){v.click();await __acCalme(400);}
+      const sub=(document.querySelector('#main .v-sub')||{}).textContent||'';
+      const q=document.querySelector('#main [data-ovvx]');if(q){q.click();await __acCalme(300);}
+      document.getElementById('tkKey').click();await __acCalme(500);
+      const ds=(document.querySelector('#dockSheet .ds-head')||{}).textContent||'';
+      const nom=(document.querySelector('#dockSheet .ds-in')||{getAttribute:()=>''}).getAttribute('aria-label');
+      return {rail:!!rail,avant,apres,sub:sub.trim(),ds:ds.trim(),nom};});
+    t('rail du bureau : la rangée pose la question et dit l’état dessous',
+      r.rail&&r.avant==='Garder l’écran allumé Écran toujours allumé'&&r.apres==='Garder l’écran allumé L’écran peut s’éteindre',JSON.stringify(r));
+    t('feuille « Vérifier » : « lisez l’étape à voix haute », plus de « challenge »',r.sub==='lisez l’étape à voix haute, constatez l’état réel',r.sub);
+    t('feuille « Horodater » : « Heure notée », et le champ « Nommer cette heure »',/^⏱ Heure notée ·/.test(r.ds)&&r.nom==='Nommer cette heure',JSON.stringify([r.ds,r.nom]));
+    await page.close();
+    const p2=await br.newPage({viewport:{width:1366,height:900}});
+    p2.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await p2.goto(`http://localhost:${port}/index.html`);
+    await amorce(p2);
+    const ed=await p2.evaluate(async()=>{const f=fiches.find(x=>!x.deletedAt&&/cardiaque/i.test(x.title));await openEdit(f.id);await __acCalme(700);
+      const pas=(document.querySelector('#edSecs [data-edsecs="entry"]')||{}).textContent||'';
+      const lab=(document.querySelector('.ed-entry>label')||{}).textContent||'';
+      return {pas:pas.trim(),lab:lab.replace(/\s+/g,' ').trim(),diff:/Diagnostics différentiels/.test(document.querySelector('.ed-entry').textContent),
+        vieux:/Condition d.entrée|Diagnostics à éliminer/.test(document.querySelector('#main').textContent)};});
+    t('éditeur : « Quand l’utiliser » (pastille du sommaire et intitulé), sous-titre gardé',
+      ed.pas==='Quand l’utiliser'&&ed.lab==='Quand l’utiliser quand déclencher cette procédure',JSON.stringify(ed));
+    t('éditeur : « Diagnostics différentiels », plus aucun ancien intitulé',ed.diff&&!ed.vieux,JSON.stringify(ed));
+    await p2.close();}
+  {const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+    page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.addInitScript(stub);
+    await page.goto(`http://localhost:${port}/index.html`);
+    await amorce(page);await ouvrirFiche(page,/cardiaque/i);await demarrerSession(page);
+    const v=await page.evaluate(async()=>{await __acCalme(400);document.getElementById('cbTimers').click();await __acCalme(500);
+      const w=document.getElementById('wakeToggle');if(!w)return null;
+      const a=w.textContent.trim(),rail=!!w.closest('.rt-gl');w.click();await __acCalme(300);
+      return {rail,a,b:document.getElementById('wakeToggle').textContent.trim(),bulle:document.getElementById('wakeToggle').title};});
+    t('volet du téléphone : la pastille dit l’état en clair, la question est dans sa bulle',
+      !!v&&!v.rail&&v.a==='Écran toujours allumé'&&v.b==='L’écran peut s’éteindre'&&/^Garder l’écran allumé pendant la session/.test(v.bulle),JSON.stringify(v));
+    await page.close();}
 });
 
 /* A554 (v5.80.0) — PINCER POUR ZOOMER, COMME UNE FEUILLE : la Page (fenêtre « Tableau ») et la visionneuse
