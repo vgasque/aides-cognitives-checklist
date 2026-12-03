@@ -13476,6 +13476,59 @@ await sec('A855 · le cas clinique fictif : écrit d’après le texte, refusé 
   await page.close();
 });
 
+/* A_L6_1 — LE GARDE-FOU DES TOUCHERS (planche R19, demandé par l'auteur avec la planche 14 : « OK tant qu'on ne régresse
+   pas »). Chaque façon de lancer un cas clinique se COMPTE en vrais touchers, depuis la page « Apprendre » jusqu'à la
+   demande prête à partir (la fenêtre de l'IA ouverte sur CE cas : ce lieu, cet élément, ce chapitre). Le conducteur ne
+   sait pas quel dessin il a devant lui : à chaque pas il lit l'écran et touche ce qui mène au but — il a donc compté
+   l'avant et compte l'après avec les mêmes règles. `PLAFOND` est ce qu'il a compté sur la v6.3.1 (d21a2bf), AVANT tout
+   changement : aucun départ ne peut monter au-dessus. En copier-coller, « Lire la réponse » d'un cas écrit pour rien
+   compte (c'était le prix du chapitre : un premier cas sur tout le protocole, puis « Choisir un chapitre »). */
+await sec('A_L6_1 · le garde-fou des touchers : chaque départ d’un cas clinique, compté, ne monte jamais', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const TR='# Hanche\n\n- Rotation externe et raccourcissement du membre\n- Radiographie du bassin de face\n- Antalgie selon l’échelle\n\n# Cheville\n\n- Critères d’Ottawa à la recherche d’une douleur osseuse\n- Appui impossible sur quatre pas\n- Palpation de la base du cinquième métatarsien\n- Glaçage et surélévation du membre\n\n# Genou\n\n- Recherche d’un épanchement\n- Mobilité active contre résistance\n- Radiographie selon les critères d’Ottawa du genou';
+  const D=await page.evaluate(async TR=>{const p=migrateProtocol(Object.assign(blankProtocol(),{title:'Trauma du membre inférieur',body:TR,status:'validated',validatedAt:'2026-01'}));protocols.push(p);
+    ['Hémorragie du post-partum','Choc septique','Asthme aigu grave','Noyade'].forEach((ti,i)=>{const c=migrate(JSON.parse(JSON.stringify(fiches[i%2])));c.id='fL6x'+i;c.title=ti;c.status='validated';fiches.push(c);});
+    ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});iaSave();appr=sanitizeAppr({mode:'ia'});apprSave();apprOpenView();await __acCalme(300);
+    const L=apprCasEls().map(x=>x.e),sug=apprCasSujet();const autres=L.filter(e=>e.id!==sug.id&&e.id!==p.id);
+    return {p:p.id,chap:apprChapitres(TR).findIndex(c=>c.t==='Cheville'),x:autres[0].id,xt:String(autres[0].title).trim(),y:autres[1].id,yt:String(autres[1].title).trim(),n:L.length,
+      sem:apprCasHebdo().map(c=>({l:c.l,t:String(c.e.title).trim()}))};},TR);
+  const CAS=JSON.stringify({situation:'Un homme de 40 ans a glissé dans un escalier. Il ne peut pas reprendre l’appui et désigne la zone douloureuse, sans autre plainte.',question:'Que faites-vous ?'});
+  const etat=()=>page.evaluate(()=>{const M=[...document.querySelectorAll('.catmenu.popmenu')].pop(),on=M&&M.querySelector('[data-apcasl].on');
+    return {ia:document.getElementById('iaModal').classList.contains('on')&&!!_ia&&_ia.k==='cas',prompt:_ia&&_ia.prompt||'',menu:M?M.getAttribute('aria-label')||'':'',
+      feuille:!!(M&&M.querySelector('[data-apcasl]')),lieu:on?on.dataset.apcasl:'',opts:M?[...M.querySelectorAll('[data-pickopt]')].map(b=>b.dataset.pickopt):[],
+      chs:M?[...M.querySelectorAll('[data-apcasch]')].map(b=>b.dataset.apcasch):[],run:_ap.v,apchap:!!document.querySelector('#apprView [data-apchap]')};});
+  // Le conducteur : il lit l'écran, touche ce qui rapproche du but, compte. Borné : un départ ne peut jamais pendre.
+  const depart=async g=>{let n=0;const tap=async s=>{n++;await page.click(s);await calme(page,300);};
+    await page.evaluate(async()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));const m=document.getElementById('iaModal');m.classList.remove('on');_ia=null;apprHome();apprOpenView();await __acCalme(250);});
+    await tap(g.sem?`#apprView [data-apsem="${g.sem}"]`:'#apprView [data-apcasm]');
+    for(let k=0;k<12;k++){const s=await etat();
+      if(s.ia){if(g.but(s.prompt))return n;await page.fill('#iaAns',CAS);await tap('#iaModal [data-iaread]');continue;}
+      if(/Sur quel chapitre/.test(s.menu)){await tap(`.catmenu [data-pickopt="${g.chap}"]`);continue;}
+      if(s.feuille&&s.lieu!==g.lieu){await tap(`.catmenu [data-apcasl="${g.lieu}"]`);continue;}
+      if(s.feuille&&g.chap!=null&&s.chs.indexOf(g.el)>=0){await tap(`.catmenu [data-apcasch="${g.el}"]`);continue;}
+      if(s.opts.indexOf(g.lieu)>=0){await tap(`.catmenu [data-pickopt="${g.lieu}"]`);continue;}
+      const v=g.hasard?'?':g.el;if(s.opts.indexOf(v)>=0){await tap(`.catmenu [data-pickopt="${v}"]`);continue;}
+      if(s.run==='run'&&s.apchap&&g.chap!=null){await tap('#apprView [data-apchap]');continue;}
+      return 99;}
+    return 99;};
+  const LIEU=l=>p=>p.includes('=== LIEU ===\n'+l);
+  const n={};
+  n.semaine=await depart({sem:D.sem[1].l,but:p=>LIEU(D.sem[1].l)(p)&&p.includes(D.sem[1].t)});
+  n.autre=await depart({el:D.x,lieu:'SMUR',but:p=>LIEU('SMUR')(p)&&p.includes(D.xt)});
+  n.memeLieu=await depart({el:D.y,lieu:'SMUR',but:p=>LIEU('SMUR')(p)&&p.includes(D.yt)});
+  n.hasard=await depart({hasard:true,lieu:'SMUR',but:LIEU('SMUR')});
+  n.chapitre=await depart({el:D.p,chap:D.chap,lieu:'SMUR',but:p=>LIEU('SMUR')(p)&&/Critères d’Ottawa/.test(p)&&!/Rotation externe/.test(p)});
+  await page.evaluate(()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));document.getElementById('iaModal').classList.remove('on');_ia=null;});
+  console.log('    touchers comptés : '+JSON.stringify(n));
+  const PLAFOND={semaine:1,autre:3,memeLieu:3,hasard:3,chapitre:6};   // compté par cette section sur la v6.3.1, avant le lot L6
+  t('A_L6_1 · aucun départ d’un cas ne demande plus de touchers qu’en v6.3.1 (cas de la semaine 1, autre cas 3, au hasard 3, un chapitre 6)',
+    D.n>=4&&Object.keys(PLAFOND).every(k=>n[k]<=PLAFOND[k]),JSON.stringify({n,PLAFOND,D:{n:D.n,chap:D.chap}}));
+  t('A_L6_1 · le cas de la semaine part toujours d’un toucher (A895)',n.semaine===1,JSON.stringify(n));
+  await page.close();
+});
+
 await sec('A854 · l’IA par copier-coller : éteinte au départ, demande copiée, réponse contrôlée (citations, valeurs chiffrées, HTML), rien en session', async () => {
   const ctx=await br.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,permissions:['clipboard-read','clipboard-write']});
   const page=await ctx.newPage();
