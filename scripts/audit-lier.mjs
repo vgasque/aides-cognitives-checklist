@@ -383,7 +383,9 @@ await ctx.close();
   const adm = await pa.evaluate(async () => {
     myIsAppAdmin = true; _admD = null;
     await openAdmin('regles'); await __acCalme(800);
-    const rows = [...document.querySelectorAll('.adm-trow')].length;
+    /* A947 (v6.4) : Règles porte aussi la section « Veille app fermée » (une rangée d'état) — on ne compte que celles
+       de la connexion temporaire. */
+    const rows = [...document.querySelectorAll('.adm-trow')].filter(r => !/Recherche chaque semaine par le serveur/.test(r.textContent)).length;
     const b = document.querySelector('[data-trk="edit"][data-trv="non"]'); if (b) b.click();
     await __acCalme(800);
     // A661 : le tap DEMANDE (rien ne part), « Confirmer » applique.

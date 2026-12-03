@@ -146,6 +146,8 @@ const f3=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   const lbl=()=>[...document.querySelectorAll('fieldset.field>label')].map(x=>x.textContent);
   const vide=lbl();
   edAdd(state.draft,'stopwatch'); await __acCalme(500);
+  // A938 : le minuteur créé s'écrit dans sa feuille, ouverte ; on la referme (« OK ») — la suite se joue dans la page.
+  {const m=document.getElementById('tmSetModal');if(m.classList.contains('on')){m.querySelector('.sst-ok').click();await __acCalme(250);}}
   const avec=lbl();
   return {videMinuteurs:vide.some(x=>/Minuteurs/.test(x)),
     videCx:vide.some(x=>/Complications/.test(x)),
@@ -300,6 +302,7 @@ const L=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   setList(d,'posology',['Adrénaline : 0,5 mg','△ Noradré : dilution']);
   while((d.timers||[]).length<2)edAdd(d,'stopwatch');
   while((d.counters||[]).length<2)edAdd(d,'counter');
+  {const m=document.getElementById('tmSetModal');if(m.classList.contains('on')){m.querySelector('.sst-ok').click();await __acCalme(250);}}   // A938 : la feuille ouverte par la création
   d.timers[0].label='Minuteur A';d.timers[1].label='Minuteur B';
   d.counters[0].label='Compteur A';d.counters[1].label='Compteur B';
   renderEditor();await __acCalme(500);
@@ -405,15 +408,15 @@ const P=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   setList(d,'notForget',[]);setList(d,'confirmation',[]);
   renderEditor();await __acCalme(500);
   /* v5.0.0, lot M3 : « Confirmation diagnostique » et « Diagnostics différentiels » sont réunis
-     sous « Condition d'entrée » (critères + diagnostics à éliminer). Les LIBELLÉS changent, la
+     sous « Quand l'utiliser » (critères + diagnostics différentiels, A929-7). Les LIBELLÉS changent, la
      RÈGLE ne change pas : les critères restent une invitation visible même vide, les diagnostics
      à éliminer restent masqués quand la liste est vide et recréés par la porte. */
-  const vides={verify:a(/À vérifier/),diff:a(/Diagnostics à éliminer/),ref:a(/Références/),
+  const vides={verify:a(/À vérifier/),diff:a(/Diagnostics différentiels/),ref:a(/Références/),
     poso:a(/Repères posologiques/),img:a(/Schémas/),att:a(/Documents \(PDF\)/),
-    nf:a(/Ne pas oublier/),conf:a(/Condition d’entrée/)};
+    nf:a(/Ne pas oublier/),conf:a(/Quand l’utiliser/)};
   // (4) chaque entrée de liste recrée sa section
   const recree={};
-  for(const [k,rx] of [['verify',/À vérifier/],['diff',/Diagnostics à éliminer/],['ref',/Références/],['poso',/Repères posologiques/]]){
+  for(const [k,rx] of [['verify',/À vérifier/],['diff',/Diagnostics différentiels/],['ref',/Références/],['poso',/Repères posologiques/]]){
     porte().click();await __acCalme(250);
     document.querySelector('[data-edadd="'+k+'"]').click();await __acCalme(450);
     recree[k]=a(rx);}
@@ -465,7 +468,8 @@ t('associer une image la met sur UN SEUL bloc', P.porteurs===1, String(P.porteur
 t('… et le sélecteur montre le porteur', P.memorise);
 t('« aucun bloc » détache', P.detache===0, String(P.detache));
 t('compte de relecture : masqué à zéro remarque', P.revZero);
-t('… affiché avec son compte au-delà', !P.revUn.cache&&/△ 1/.test(P.revUn.txt), JSON.stringify(P.revUn));
+// A933 (planche 6) : le compte est NEUTRE — « Relecture · 1 », plus le △ d'une dose.
+t('… affiché avec son compte au-delà, neutre (« Relecture · 1 », sans △)', !P.revUn.cache&&P.revUn.txt==='Relecture · 1', JSON.stringify(P.revUn));
 t('… et il ancre en DÉPLIANT le volet', P.voletOuvert);
 
 console.log('=== lot 3 : le placard de l’essai ===');
@@ -612,21 +616,23 @@ const R4=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
     essayerPrimaire:document.getElementById('hdrPreview').classList.contains('primary'),
     /* « un seul bouton plein par écran » : aucun autre `.btn.primary` VISIBLE ne la concurrence */
     autresPleins:[...document.querySelectorAll('.btn.primary')].filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden').map(b=>b.id||b.textContent.trim().slice(0,30)),vus:{}};
-  // chaque type créé par la porte doit arriver DANS l'écran
+  /* chaque type créé par la porte doit arriver DANS l'écran — A938 : sa RANGÉE résumée est posée dans l'écran, et
+     l'objet s'écrit dans SA FEUILLE, ouverte, le curseur dans son nom (les champs ne vivent plus dans la page). */
   for(const k of ['interval','counter','cx']){
     porte.click();await __acCalme(250);
     document.querySelector('[data-edadd="'+k+'"]').click();await __acCalme(600);
-    const sel={interval:'.tmedit',counter:'.tmedit',cx:'.cx-edit-row'}[k];
+    const sel={interval:'.tmr[data-ti]',counter:'.tmr[data-ci]',cx:'.tmr[data-xi]'}[k];
     const l=[...document.querySelectorAll(sel)];const c=l[l.length-1];
-    const r=c.getBoundingClientRect();
-    res.vus[k]=r.top<window.innerHeight&&r.bottom>0;}
+    const r=c.getBoundingClientRect(),m=document.getElementById('tmSetModal');
+    res.vus[k]=r.top<window.innerHeight&&r.bottom>0&&m.classList.contains('on')&&!!document.activeElement&&document.activeElement.id==='tmsNom';
+    m.querySelector('.sst-ok').click();await __acCalme(300);}
   return res;});
 t('le guide rouge/ambre est REPLIÉ par défaut sur tous les blocs',
   R4.guides.length>0&&R4.guides.every(x=>!x), JSON.stringify(R4.guides));
 t('la porte est REMPLIE --act, l’action primaire de l’éditeur (A446)', R4.porteFond===R4.attendu, `${R4.porteFond} vs ${R4.attendu}`);
 t('… et aucun autre bouton plein ne la concurrence', R4.autresPleins.length===0, JSON.stringify(R4.autresPleins));
 t('… et « ▶ Essayer » n’est plus primaire', !R4.essayerPrimaire);
-t('minuteur, compteur, complication : chacun arrive DANS l’écran',
+t('minuteur, compteur, complication : chacun arrive DANS l’écran, et s’écrit dans sa feuille (A938)',
   Object.values(R4.vus).every(Boolean), JSON.stringify(R4.vus));
 
 
@@ -661,17 +667,21 @@ const V=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
    document.querySelector('#miBody [data-miblk="'+d.blocks[0].id+'"]').click();await __acCalme(450);}
   document.querySelector('#miBody [data-miact="rm"]').click();await __acCalme(500);
   const retrait={images:(d.images||[]).length,blocs:(d.blocks||[]).filter(b=>b.image===px).length};
-  /* (2) LE COMPTEUR A L'ANATOMIE DE LA CARTE DE MINUTEUR : poignée ET croix en tête, même rangée. */
-  while((d.counters||[]).length<2)edAdd(d,'counter');
+  /* (2) A938 RÉÉCRIT CE TÉMOIN. Il mesurait « la carte du compteur a la poignée ET la croix en tête, sur la même
+     rangée » (v4.78.0 : une rangée plate envoyait ⠿ et ✕ n'importe où dans l'enroulement). La carte de champs est
+     devenue une RANGÉE RÉSUMÉE qui ouvre sa feuille ; la suppression est dans la feuille (« Supprimer le compteur »,
+     au pied, jamais au contact d'un autre bouton). La propriété d'origine — la poignée à une place CONSTANTE, sur la
+     ligne de l'objet — se mesure donc sur la rangée : poignée présente, centrée sur la rangée, aucune croix dans la
+     page, et plus aucune carte `.tmedit` (règle 14). */
+  while((d.counters||[]).length<2){edAdd(d,'counter');const m=document.getElementById('tmSetModal');if(m.classList.contains('on'))m.querySelector('.sst-ok').click();await __acCalme(150);}
   renderEditor();await __acCalme(500);
-  const carte=document.querySelector('.tmedit[data-ci]');
-  const top=carte?carte.querySelector('.tme-top'):null;
-  const g=top?top.querySelector('[data-lgrab]'):null,x=top?top.querySelector('.ed-ic.del'):null;
+  const carte=document.querySelector('.tmr[data-ci]');
+  const b=carte?carte.querySelector('.tmr-b'):null,g=carte?carte.querySelector('[data-lgrab]'):null;
   const ctr=e=>{const q=e.getBoundingClientRect();return Math.round(q.y+q.height/2);};
-  const compteur={carte:!!carte,poignee:!!g,croix:!!x,
-    memeRangee:(g&&x)?Math.abs(ctr(g)-ctr(x))<=1:false,
-    memeHauteur:(g&&x)?Math.abs(Math.round(g.getBoundingClientRect().height-x.getBoundingClientRect().height))<=1:false,
-    trowDisparu:document.querySelectorAll('.trow').length===0};
+  const compteur={carte:!!carte,poignee:!!g,croix:!!(carte&&carte.querySelector('.ed-ic.del')),
+    memeRangee:(g&&b)?Math.abs(ctr(g)-ctr(b))<=1:false,
+    ouvre:!!b&&b.getAttribute('aria-haspopup')==='dialog',
+    trowDisparu:document.querySelectorAll('.trow,.tmedit').length===0};
   /* (3) UN BLOC SANS TITRE SE NOMME. */
   d.blocks[1].title='';renderEditor();await __acCalme(450);   // sans re-rendu, le <select> garde l'ancien titre
   const nomme=(()=>{const o=[...document.querySelectorAll('select[data-target] option')]
@@ -703,10 +713,10 @@ t('« Retirer » sort l’image de la galerie ET du bloc', V.retrait.images===0&
   JSON.stringify(V.retrait));
 t('… et le sélecteur « Aucun bloc » ne fait que DÉTACHER', V.detache.images===1&&V.detache.blocs===0,
   JSON.stringify(V.detache));
-t('le compteur est une CARTE, poignée et croix en tête',
-  V.compteur.carte&&V.compteur.poignee&&V.compteur.croix&&V.compteur.memeRangee, JSON.stringify(V.compteur));
-t('… la poignée a la hauteur de la croix', V.compteur.memeHauteur, JSON.stringify(V.compteur));
-t('… et `.trow` a bien disparu (règle 14)', V.compteur.trowDisparu);
+t('le compteur est une RANGÉE résumée, la poignée sur sa ligne (A938)',
+  V.compteur.carte&&V.compteur.poignee&&V.compteur.memeRangee&&V.compteur.ouvre, JSON.stringify(V.compteur));
+t('… et aucune croix dans la page : la suppression est dans sa feuille', !V.compteur.croix, JSON.stringify(V.compteur));
+t('… et `.trow`, `.tmedit` ont bien disparu (règle 14)', V.compteur.trowDisparu);
 t('un bloc sans titre se NOMME, il ne s’identifie pas', V.nomme);
 t('la marque « en déplacement » ne rétrécit plus le champ',
   V.lPris>=V.lRepos-2, `${V.lRepos} px au repos → ${V.lPris} px pris`);
@@ -736,48 +746,50 @@ const W=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   const d=state.draft;
   d.timers=[];d.counters=[];renderEditor();await __acCalme(400);
   const porte=()=>document.getElementById('edAddOpen');
-  const cree=async k=>{porte().click();await __acCalme(250);
+  /* A938 : un objet créé ouvre SA FEUILLE ; on lit ce qu'elle dit, puis on la ferme (« OK ») avant le suivant. */
+  const sheet=()=>document.getElementById('tmSetModal'),fermer=async()=>{if(sheet().classList.contains('on')){sheet().querySelector('.sst-ok').click();await __acCalme(300);}};
+  const cree=async k=>{await fermer();porte().click();await __acCalme(250);
     document.querySelector('[data-edadd="'+k+'"]').click();await __acCalme(650);};
-  /* (1) UN CHRONOMÈTRE NE SONNE PAS : pas de champ « à l'échéance », et il le DIT. */
+  const vuR=e=>{const r=e.getBoundingClientRect();return r.top<window.innerHeight&&r.bottom>0;};
+  /* (1) UN CHRONOMÈTRE NE SONNE PAS : pas de champ « à l'échéance », et il le DIT (dans sa feuille) ; sa rangée dit
+     « chronomètre » — le mot remplace l'étiquette CHRONO, partie avec CYCLE (A938). */
   await cree('stopwatch');
-  const chr=[...document.querySelectorAll('.tmedit[data-ti]')].pop();
-  const rc=chr.getBoundingClientRect();
-  const chrono={due:!!chr.querySelector('[data-tdue]'),
-    dit:/ne sonne pas/.test((chr.querySelector('.tme-h:not(.tme-sh)')||{}).textContent||''),
-    vu:rc.top<window.innerHeight&&rc.bottom>0,
-    estUnChrono:chr.querySelector('.tm-kind').textContent==='Chrono'};
+  const chr=[...document.querySelectorAll('.tmr[data-ti]')].pop();
+  const chrono={due:!!document.querySelector('#tmSetBody [data-tms="onDue"]'),
+    dit:/ne sonne pas/.test(document.getElementById('tmSetBody').textContent),
+    vu:vuR(chr),
+    estUnChrono:/chronomètre/.test(chr.querySelector('.tmr-tx>span').textContent)};
   /* (2) UN CYCLE, LUI, GARDE LE CHAMP. */
   await cree('interval');
-  const cyc=[...document.querySelectorAll('.tmedit[data-ti]')].pop();
-  const cycle={due:!!cyc.querySelector('[data-tdue]'),
-    vu:(()=>{const r=cyc.getBoundingClientRect();return r.top<window.innerHeight&&r.bottom>0;})()};
-  /* (3) LA CIBLE DE DÉFILEMENT DISTINGUE minuteur et compteur — ils partagent `.tmedit`.
-     L'ORDRE DU CONTRÔLE EST LE CONTRÔLE : les compteurs sont rendus APRÈS les minuteurs, donc le
-     dernier `.tmedit` du formulaire est un COMPTEUR. Créer un compteur en dernier ne prouverait
+  const cyc=[...document.querySelectorAll('.tmr[data-ti]')].pop();
+  const cycle={due:!!document.querySelector('#tmSetBody [data-tms="onDue"]'),vu:vuR(cyc)};
+  /* (3) LA CIBLE DE DÉFILEMENT DISTINGUE minuteur et compteur — ils partagent `.tmr` (A938 ; `.tmedit` avant).
+     L'ORDRE DU CONTRÔLE EST LE CONTRÔLE : les compteurs sont rendus APRÈS les minuteurs, donc la
+     dernière rangée de la section est un COMPTEUR. Créer un compteur en dernier ne prouverait
      rien (la cible ambiguë tomberait juste par hasard) ; il faut créer un MINUTEUR alors qu'un
      compteur existe déjà — c'est là, et là seulement, que « viser la classe » se trompe de cible. */
   await cree('counter');
-  const cpt=[...document.querySelectorAll('.tmedit[data-ci]')].pop();
-  const rn=cpt.getBoundingClientRect();
-  const compteur={vu:rn.top<window.innerHeight&&rn.bottom>0,
-    dernierEstUnCompteur:[...document.querySelectorAll('.tmedit')].pop().dataset.ci!==undefined};
-  window.scrollTo(0,0);await __acCalme(200);
+  const cpt=[...document.querySelectorAll('.tmr[data-ci]')].pop();
+  const outils=()=>[...document.querySelectorAll('[data-edsec="tools"] .tmr')];
+  const compteur={vu:vuR(cpt),dernierEstUnCompteur:outils().pop().dataset.ci!==undefined};
+  await fermer();window.scrollTo(0,0);await __acCalme(200);
   await cree('stopwatch');
-  const dernierMin=[...document.querySelectorAll('.tmedit[data-ti]')].pop();
-  const rm=dernierMin.getBoundingClientRect();
-  const minApresCompteur={vu:rm.top<window.innerHeight&&rm.bottom>0,
-    piegeArme:[...document.querySelectorAll('.tmedit')].pop().dataset.ci!==undefined};
-  /* (4) LES CHAMPS NUMÉRIQUES ONT LE GABARIT DES AUTRES CHAMPS. */
-  /* On RE-INTERROGE le DOM : `cpt` a été capturé avant le dernier re-rendu, son nœud est détaché,
-     et `getComputedStyle` d'un détaché rend des valeurs vides — un témoin qui mesurerait ça
-     échouerait sans rien dire du sujet. */
-  const num=document.querySelector('.tmedit[data-ci] input[type=number]');
+  const dernierMin=[...document.querySelectorAll('.tmr[data-ti]')].pop();
+  const minApresCompteur={vu:vuR(dernierMin),piegeArme:outils().pop().dataset.ci!==undefined};
+  /* (4) LES CHAMPS NUMÉRIQUES ONT LE GABARIT DES AUTRES CHAMPS. A938 : ils vivent dans la feuille ; la référence
+     est le champ « Nom » de la MÊME feuille (`.mi-capin`, le gabarit des feuilles de réglages), plus `#f-title`
+     — une page et une feuille n'ont pas le même champ, deux champs voisins d'une même feuille si. On mesure ce que
+     v4.78.0 promettait : pas la bordure « inset » du navigateur, mais le filet, le rayon et le fond du voisin. */
+  await cree('counter');
+  const num=document.querySelector('#tmSetBody input[type=number]');
   const cs=getComputedStyle(num);
-  const ref=getComputedStyle(document.getElementById('f-title'));
-  const champ={rembourrage:parseFloat(cs.paddingTop)>=8,
-    rayon:parseFloat(cs.borderTopLeftRadius)>=8,
+  const ref=getComputedStyle(document.getElementById('tmsNom'));
+  const champ={hauteur:Math.round(num.getBoundingClientRect().height)>=44,
+    rayon:parseFloat(cs.borderTopLeftRadius)>=8&&cs.borderTopLeftRadius===ref.borderTopLeftRadius,
     largeurFilet:Math.round(parseFloat(cs.borderTopWidth))-Math.round(parseFloat(ref.borderTopWidth))+1,   // = 1 si même filet que le champ de référence
+    style:cs.borderTopStyle==='solid',
     fond:cs.backgroundColor===ref.backgroundColor};
+  await fermer();
   return {chrono,cycle,compteur,minApresCompteur,champ};});
 
 t('un chronomètre n’a PAS de champ « à l’échéance »', !W.chrono.due&&W.chrono.estUnChrono, JSON.stringify(W.chrono));
@@ -787,8 +799,8 @@ t('chaque minuteur créé arrive DANS l’écran', W.chrono.vu&&W.cycle.vu, JSON
 t('un compteur créé arrive DANS l’écran', W.compteur.vu&&W.compteur.dernierEstUnCompteur, JSON.stringify(W.compteur));
 t('un MINUTEUR créé alors qu’un compteur existe amène au MINUTEUR',
   W.minApresCompteur.piegeArme&&W.minApresCompteur.vu, JSON.stringify(W.minApresCompteur));
-t('les champs numériques ont le gabarit des champs du projet',
-  W.champ.rembourrage&&W.champ.rayon&&W.champ.largeurFilet===1&&W.champ.fond, JSON.stringify(W.champ));
+t('les champs numériques ont le gabarit des champs de leur feuille',
+  W.champ.hauteur&&W.champ.rayon&&W.champ.largeurFilet===1&&W.champ.style&&W.champ.fond, JSON.stringify(W.champ));
 
 
 console.log('=== v4.79.0 : ce qui est inerte pendant un déplacement en a l’air ===');

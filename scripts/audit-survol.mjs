@@ -5,7 +5,7 @@
    SURVOL, donc ni sur une capture ni à un garde-fou statique : chaque nouvelle liste groupée pouvait le rejouer.
    CE QUE CE HARNAIS FAIT : sur une liste d'écrans hors session (accueil, Bibliothèques, Sessions, la racine de Moi et
    ses pages, Veille, Apprendre, À faire, Veille et IA, Créer, Prendre en main, l'écran d'une aide et son menu ⋯,
-   l'éditeur), au pointeur fin, il survole chaque contrôle visible (deux par dessin — même balise, mêmes classes, même
+   l'éditeur et, A938, la feuille d'un minuteur, d'un compteur, d'une complication), au pointeur fin, il survole chaque contrôle visible (deux par dessin — même balise, mêmes classes, même
    parent —, pour rester court) et, si son fond CHANGE au survol, il mesure l'air entre le bord de la teinte et son
    contenu (texte par Range, icônes) : moins de 4 px d'un côté = rouge. Un texte coupé (« … ») se mesure à la boîte qui
    le coupe — sa Range court au-delà, ce n'est pas ce qu'on voit. Trois formats : bureau clair, bureau sombre, tablette ;
@@ -30,18 +30,27 @@ const home = (tab, sec) => `state.view='library';state.homeTab='${tab}';state.me
 const ACR = `fiches.find(f=>/Arrêt/.test(f.title)).id`;
 const ECRANS = [
   ['Accueil', home('aides')], ['Bibliothèques', home('biblio')], ['Sessions', home('sessions')], ['Moi', home('me')],
-  ...[['colls', 'Mes collections'], ['links', 'Liens et raccourcis'], ['aff', 'Affichage'], ['al', 'Alarmes'], ['sess', 'Sessions et journal'], ['dev', 'Données et dépannage'], ['compte', 'Compte']]
+  ...[['colls', 'Mes collections'], ['links', 'Liens et raccourcis'], ['aff', 'Affichage'], ['al', 'Alarmes'], ['sess', 'Journal : étiquettes et synchro'], ['dev', 'Données et dépannage'], ['compte', 'Compte']]
     .map(([k, l]) => ['Moi › ' + l, home('me', k)]),
-  ['Veille', home('aides'), '[data-vldoor]'], ['Veille › Sociétés', home('aides'), '[data-vldoor]', '.su-chips .mdb-chip:nth-child(2)'],
-  ['Apprendre', home('aides'), '[data-apdoor]'], ['Apprendre › Réviser', home('aides'), '[data-apdoor]', '[data-appick]'], ['À faire', home('aides'), '[data-sudoor]'],
-  ['Veille et IA', home('me') + 'iaSetOpen();'], ['Veille et IA › Réglages détaillés', home('me') + "iaSetOpen('det');"], ['Créer', home('aides') + 'openCreateDlg();'], ['Prendre en main', home('aides') + 'openGuide();'],
+  ['Veille', home('aides'), '[data-vldoor]'], ['Veille › En avant', home('aides'), '[data-vldoor]', '.su-chips .mdb-chip:nth-child(2)'],
+  ['Apprendre', home('aides'), '[data-apdoor]'], ['Apprendre › Réviser', home('aides'), '[data-apdoor]', '[data-appick]'],
+  // A952 (v6.4) : la feuille d'un cas — le segmenté « Où », la liste « Sur », le second bouton « Tout le protocole ▾ · ou un chapitre »
+  ['Apprendre › Un cas clinique', home('me') + "ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});iaSave();appr.mode='ia';apprSave();protocols.push(migrateProtocol(Object.assign(blankProtocol(),{id:'pSvL6',title:'Trauma du membre',body:'# Hanche\\n\\n- Rotation externe et raccourcissement\\n- Radiographie du bassin\\n\\n# Cheville\\n\\n- Critères d’Ottawa et douleur osseuse\\n- Appui impossible sur quatre pas',status:'validated',validatedAt:'2026-01'})));", '[data-apdoor]', '[data-apcasm]'], ['À faire', home('aides'), '[data-sudoor]'],
+  ['Veille et IA', home('me') + 'iaSetOpen();'], ['Veille et IA › Réglages détaillés', home('me') + "iaSetOpen('det');"], ['Veille et IA › Réglages de veille', home('me') + "iaSetOpen('veille');"], ['Créer', home('aides') + 'openCreateDlg();'], ['Prendre en main', home('aides') + 'openGuide();'],
   ['écran d’une aide', `openRead(${ACR});`], ['menu ⋯ d’une aide', `openRead(${ACR});`, '#hdrMore'], ['éditeur d’aide', `openEdit(${ACR});`],
+  // A938 : la feuille de réglages d'un minuteur (« Lancé par » à deux étapes), d'un compteur, d'une complication.
+  ['éditeur › un minuteur', `openEdit(${ACR});`, '.tmr[data-ti="1"] .tmr-b'], ['éditeur › un compteur', `openEdit(${ACR});`, '.tmr[data-ci="0"] .tmr-b'],
+  ['éditeur › une complication', `openEdit(${ACR});`, '.tmr[data-xi="0"] .tmr-b'],
+  /* A934 : l'écran de résultats — la pastille du contexte (✕), les crans de type et le compte, puis le vide et sa piste
+     (« Essayer « cardiaque » », A739 n'ayant rien rapproché). EN DERNIER : ils posent une requête, que les écrans d'avant ne doivent pas voir. */
+  ['recherche en contexte', `colls.push({id:'svq',name:'Garde',ids:[${ACR}],ic:''});state.coll='svq';state.q='anaphyl';` + home('aides')],
+  ['recherche vide, sa piste', `state.coll=null;state.q='cardiaquement';` + home('aides')],
 ];
 const FORMATS = [
   { nom: 'bureau clair', vp: { width: 1440, height: 900 } },
   { nom: 'bureau sombre', vp: { width: 1440, height: 900 }, sombre: true },
   { nom: 'tablette au pointeur', vp: { width: 820, height: 1180 } },
-  { nom: 'fenêtre étroite à la souris (feuilles du bas)', vp: { width: 390, height: 844 }, seuls: ['Moi', 'Moi › Mes collections', 'menu ⋯ d’une aide', 'écran d’une aide'] },
+  { nom: 'fenêtre étroite à la souris (feuilles du bas)', vp: { width: 390, height: 844 }, seuls: ['Moi', 'Moi › Mes collections', 'menu ⋯ d’une aide', 'écran d’une aide', 'Apprendre › Un cas clinique'] },
 ];
 
 for (const F of FORMATS) {

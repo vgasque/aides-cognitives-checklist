@@ -44,6 +44,10 @@ console.log(`\n══ FLOTTANTS · notification et menus de filtres — moteur $
   await page.route('**/*.supabase.co/**', r => r.abort());
   await page.goto(`http://localhost:${port}/index.html`);
   await amorce(page);
+  /* A935 : avec UNE seule bibliothèque, le catalogue n'a plus de « Tout » (sa liste EST la racine) ni de filtre
+     « Bibliothèque ». Le témoin mesure les QUATRE menus de « Tout » : il lui faut deux bibliothèques — la seconde,
+     vide, suffit (elle compte au catalogue, A490). */
+  await page.evaluate(() => { myLibraries = [{ id: 'flt2', name: 'Équipe', role: 'editor' }]; render(); });
   await page.click('[data-navbiblio]');
   await page.waitForSelector('[data-ctgtout]');
   await page.click('[data-ctgtout]');

@@ -422,7 +422,7 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    const T=Date.UTC(2026,0,2,14,47,0);
    const txt=A.liveWhereText(R(['b1','b2'],[{id:'e',t:T}]));
    ok('le bloc courant est nommé et numéroté', /2 · Reprise du massage/.test(txt), txt);
-   ok('… et l’heure du dernier repère suit', /dernier repère \d{2}h\d{2}/.test(txt), txt);
+   ok('… et la dernière heure notée suit (A928)', /dernière heure notée \d{2}h\d{2}/.test(txt), txt);
    ok('aucun repère : pas d’heure inventée',
      !/repère/.test(A.liveWhereText(R(['b1'],[]))), A.liveWhereText(R(['b1'],[])));
    ok('aucune navigation : pas de fragment de bloc',
@@ -839,7 +839,7 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('apprExos (aide) : un trou par valeur, une question par réponse attendue, l’ordre et le bloc ; les repères posologiques', X.map(x=>x.k+':'+x.id).join('|'), 'trou:ti1|libre:ri2|ordre:ob1|libre:lb1|trou:td1');
     eq('apprExos (aide) : la question du bloc cite son texte, étape par étape', X[3].rep.join('|'), 'Adrénaline 1 mg|Appeler : Aide arrivée|Masser');
     eq('apprExos (aide) : les marques de mise en forme ne sont pas révisées', A.apprExos({items:[{id:'i1',role:'dose',do:'**ADRÉNALINE** ==IM== 0,5 mg',expect:''}],blocks:[]})[0].parts.join('_'), 'ADRÉNALINE IM _');
-    eq('apprExos (aide) : la question d’une étape dit ce qu’elle demande', X[1].q.replace(/\u00a0/g,' '), '« Appeler » : quelle réponse attendez-vous ?');
+    eq('apprExos (aide, A953) : l’étape à deux colonnes se demande au dessin de l’aide — le terme à gauche, ce que l’aide écrit en face', X[1].q.replace(/\u00a0/g,' ')+'§'+X[1].face+'§'+X[1].rep.join('|'), '« Appeler » : qu’écrit l’aide en face ?§Appeler§Aide arrivée');
     const P=A.apprExos({body:'# Sepsis\n\nRemplissage **30 mL/kg** en 3 h.\n\n- Antibiotiques dans l’heure\n\n## Suite\n\nRien'});
     eq('apprExos (protocole) : une question par section, un trou par ligne chiffrée, le Markdown retiré', P.map(x=>x.k+':'+x.id).join('|')+'§'+P[1].vals.join(',')+'§'+P[0].rep.join('|'), 'libre:s1|trou:t1_0§30 mL/kg,3 h§Remplissage 30 mL/kg en 3 h.|Antibiotiques dans l’heure');   // A878 : « Suite — Rien », une ligne courte, ne fait plus une question
     {const TR='# Hanche\n\n- Examen : rotation\n- Radio : bassin face\n- Antalgie\n\n# Cheville\n\n- Critères d’Ottawa\n- Radio si critère\n- Botte si fracture\n\n# Note\n\nUne ligne';
@@ -940,6 +940,7 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   {const V=A.sanitizeAppr(JSON.parse('{"non":{"a1":1,"__proto__":1,"constructor":1,"a b":1},"cas":["a1","__proto__","x y","a2",7]}'));
     eq('sanitizeAppr (A891) : éléments écartés et derniers cas — identifiants sûrs seulement, clés héritées refusées', JSON.stringify([Object.keys(V.non),V.cas]), '[["a1"],["a1","a2"]]');
     eq('sanitizeAppr : un réglage d’avant garde des listes vides', JSON.stringify([Object.keys(A.sanitizeAppr({}).non),A.sanitizeAppr(null).cas]), '[[],[]]');}
+  eq('sanitizeAppr (A952) : le lieu retenu d’un cas — l’un des trois lieux, sinon rien', JSON.stringify(['SMUR','Bloc','__proto__',7,null].map(l=>A.sanitizeAppr({lieu:l}).lieu)), '["SMUR","","","",""]');
   {const it=n=>Array.from({length:n},(_,i)=>({id:'i'+i,do:'Faire le geste numéro '+i+' sans attendre',expect:'le résultat attendu numéro '+i}));
     const aide=(n,dec)=>({title:'Aide',items:it(n),blocks:[{id:'b1',title:'Premier temps',kind:'steps',items:it(n).map(x=>x.id)}].concat(dec?[{id:'b2',kind:'decision',title:'Et ensuite',question:'Le patient répond-il ?',options:[{label:'Oui'},{label:'Non'}]}]:[])});
     const prot=t=>({title:'Protocole',body:t});
@@ -4081,10 +4082,16 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
      diverger. Ce qui diffère est le SEUIL, et chacun est motivé : avant le soin, une fiche sans
      minuteur ni compteur ni complication n'a rien à annoncer ; dans l'atelier, le compte des
      BLOCS est précisément ce qui distingue un algorithme complet d'une ébauche. */
+  /* A922 (témoins réécrits) : l'aide se compte en ÉTAPES, l'unité de la session — plus en blocs. Le décor porte
+     donc des étapes (deux blocs de 2 et 1 étape) ; deux blocs vides ne comptent rien. */
+  const _cfs=(o)=>_cf(Object.assign({blocks:[{id:'b1',items:[{do:'a'},{do:'b'}]},{id:'b2',items:[{do:'c'}]}]},o));
   eq('la ligne d’entrée se tait, mais les parts existent (l’atelier compte, l’entrée ne compte plus)',
-     [A.carryLineHtml(_cf({})), A.carryParts(_cf({}))], ['', ['2 blocs']]);
-  eq('les mots de l’atelier', A.carryParts(_cf({timers:[{}],counters:[{},{}],excursions:[{}]})),
-     ['2 blocs','1 minuteur','2 compteurs','1 complication déclarée']);
+     [A.carryLineHtml(_cfs({})), A.carryParts(_cfs({}))], ['', ['3 étapes']]);
+  eq('les mots de l’atelier', A.carryParts(_cfs({timers:[{}],counters:[{},{}],excursions:[{}]})),
+     ['3 étapes','1 minuteur','2 compteurs','1 complication déclarée']);
+  eq('A922 : des blocs sans étape ne comptent rien', A.carryParts(_cf({})), []);
+  eq('A922 : une décision ne compte pas pour une étape',
+     A.carryParts(_cf({blocks:[{id:'b1',items:[{do:'a'}],next:'d'},{id:'d',kind:'decision',options:[]}]})), ['1 étape']);
   eq('aucune fiche → aucune part', A.carryParts(null), []);
   eq('une fiche vide ne compte rien', A.carryParts({}), []);
 
@@ -4169,9 +4176,15 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
      [A.svValidWarn({}),A.svSources({})], [[],[]]);
   /* Le compte du cartouche est celui de `carryParts` — un seul calcul — plus les posologies, la
      seule chose que la question du DOCUMENT ajoute à celle de l'écran d'entrée. */
-  ok('le compte dit les blocs puis les posologies',
-     /^2 blocs · 1 posologie/.test(A.svCountsTxt(A.migrate({id:'c',title:'c',blocks:[{id:'a'},{id:'b'}],
+  // A922 (témoin réécrit) : les étapes, puis les posologies — l'unité de la session.
+  ok('le compte dit les étapes puis les posologies',
+     /^2 étapes · 1 posologie/.test(A.svCountsTxt(A.migrate({id:'c',title:'c',blocks:[{id:'a',items:['Un','Deux']},{id:'b'}],
        items:[{id:'i1',role:'dose',do:'ADRÉNALINE : 1 mg'}]}))));
+  group('A922 — une seule unité de progression (stepsDone / stepsSurTxt)');
+  eq('aucune aide → rien', A.stepsDone(null), {d:0,t:0});
+  eq('pluriel et singulier', [A.stepsSurTxt(0,12),A.stepsSurTxt(1,1),A.stepsSurTxt(3,12)],
+     ['0 étape cochée sur 12','1 étape cochée sur 1','3 étapes cochées sur 12']);
+  eq('aucune étape → aucun texte', A.stepsSurTxt(0,0), '');
 
   group('Lot Page — lire un repère (posoParts)');
   eq('nom et corps se coupent sur « : »', A.posoParts('ADRÉNALINE — IM : 0,5 mg'),
@@ -4204,9 +4217,9 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   group('A700 — la frise du compte rendu (sessFrise)');
   {const E=(t,ty,id,v)=>({t,ref:ty?{type:ty,id}:undefined,voidAt:v||0});
    const F=A.sessFrise([E(1000,'counter','c1'),E(5000,'counter','c1'),E(3000),E(4000,'counter','c2',9),E(9000,'timer','t1')],0,10000,id=>id==='c1'?'Chocs':'',[2500,0]);
-   eq('un couloir par compteur, puis Repères, puis Complications', F.lanes.map(l=>l.k+':'+l.name), ['cn:Chocs','ev:Repères','cx:Complications']);
+   eq('un couloir par compteur, puis Heures notées (A928), puis Complications', F.lanes.map(l=>l.k+':'+l.name), ['cn:Chocs','ev:Heures notées','cx:Complications']);
    eq('les points sont des positions en % de la durée', F.lanes[0].pts, [10,50]);
-   eq('un repère annulé n’est pas tracé ; un repère non-compteur va aux Repères', F.lanes[1].pts, [30,90]);
+   eq('un repère annulé n’est pas tracé ; une heure notée hors compteur va aux Heures notées', F.lanes[1].pts, [30,90]);
    eq('une complication sans heure n’est pas tracée', F.lanes[2].pts, [25]);
    eq('quatre graduations, de 0 à la durée', F.ticks.map(x=>x.ms), [0,3333,6667,10000]);
    ok('hors bornes : ramené dans [0,100]', A.sessFrise([E(-5),E(99999)],0,1000).lanes[0].pts.join()==='100');
@@ -4329,10 +4342,10 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('trois repères nommés au plus', d.past.filter(p=>p.lab).length, 3);
    eq('… et ce sont les plus RÉCENTS', d.past.filter(p=>p.lab).map(p=>p.lab).join(' '), 'Deux Trois Quatre');
    ok('… le plus ancien reste muet', d.past.some(p=>!p.lab));
-   /* Sans libellé, la rangée ne s'invente pas un mot : elle dit « Repère », comme le pied le
+   /* Sans libellé, la rangée ne s'invente pas un mot : elle dit « Heure notée » (A928 ; « Repère » avant), comme le pied le
       faisait (règle du journal référentiel). */
-   ok('… un repère sans libellé retombe sur « Repère », jamais sur un mot inventé',
-      A.monBandData({},ev,_now).past.filter(p=>p.lab).every(p=>p.lab==='Repère'));}
+   ok('… une heure sans libellé retombe sur « Heure notée », jamais sur un mot inventé',
+      A.monBandData({},ev,_now).past.filter(p=>p.lab).every(p=>p.lab==='Heure notée'));}
   /* Deux points collés : ils fusionnent tant qu'ils ne sont pas nommés — le fait que le pied
      portait ne peut pas se dissoudre dans un compte. */
   {const col=A.monBandData({},[{t:_now-90000},{t:_now-89000},{t:_now-60000},{t:_now-40000},{t:_now-20000}],_now,
@@ -4421,6 +4434,40 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('migrate : le nom court est borné à 24 caractères', f.timers[1].short.length, 24);
    eq('migrate : compteur et complication gardent leur nom court', f.counters[0].short+'|'+f.excursions[0].short, 'Adré|Laryngo');}
 
+  /* A938 / A939 / A940 — la RANGÉE RÉSUMÉE d'un minuteur, d'un compteur, d'une complication, et le nom court
+     demandé seulement quand le nom ne tient pas. Fonctions PURES ; la mesure d'un compteur est passée en argument. */
+  group('A_L4 — rangée résumée, « Lancé par », nom court au besoin');
+  const sp=x=>String(x).replace(/[\u00a0\u202f]/g,' ');   // les guillemets français portent une espace insécable
+  {const f=A.migrate({id:'l4',title:'T',start:'b1',blocks:[
+      {id:'b1',kind:'do',title:'Gestes',items:[{do:'RCP immédiate',starts:'t1'},{do:'Choc',counts:'c1'},'Rien'],next:'b2'},
+      {id:'b2',kind:'do',title:'Suite',items:['Adrénaline'],timer:'t2'},
+      {id:'b3',kind:'do',title:'FV réfractaire',items:['Choc double']}],
+     timers:[{id:'t1',label:'Cycle RCP (2 min)',type:'interval',seconds:120,autoloop:true},
+       {id:'t2',label:'Adrénaline — prochaine dose',type:'interval',seconds:240},
+       {id:'t3',label:'Temps écoulé',type:'stopwatch'},{id:'t4',label:'Sans durée',type:'interval',seconds:0}],
+     counters:[{id:'c1',label:'Chocs délivrés',timerId:'t1'},{id:'c2',label:'Adrénaline (mg)',step:1,start:0}],
+     excursions:[{label:'FV réfractaire (CEE inefficaces)',target:'b3'},{label:'Laryngospasme',target:'zz-absent'}]});
+   eq('minuteur : durée, « se relance », et ce qui le lance — l’étape d’abord, le compteur compté', sp(A.tmResume(f,f.timers[0])), '2 min · se relance · lancé par « RCP immédiate » +1');
+   eq('minuteur sans relance, lancé par un bloc', sp(A.tmResume(f,f.timers[1])), '4 min · une fois · lancé par « Suite »');
+   eq('chronomètre : le mot, sans durée ni relance', sp(A.tmResume(f,f.timers[2])), 'chronomètre');
+   eq('minuteur sans durée : le défaut se dit (△)', sp(A.tmResume(f,f.timers[3])), '△ sans durée · une fois');
+   eq('« Lancé par » : étape, compteur — et jamais deux fois la même source', A.tmLanceurs(f,'t1').map(x=>x.k+':'+x.nom), ['s:RCP immédiate','n:Chocs délivrés']);
+   eq('« Lancé par » : un bloc qui le minute à chaque entrée', A.tmLanceurs(f,'t2').map(x=>x.k+':'+x.nom), ['b:Suite']);
+   eq('compteur : compté par une étape, et ce que son ＋ relance', sp(A.cnResume(f,f.counters[0])), 'compteur · compté par « Choc » · relance « Cycle RCP »');
+   eq('compteur nu', sp(A.cnResume(f,f.counters[1])), 'compteur');
+   eq('« Compté par » : les étapes qui comptent sur le compteur, avec leur bloc', A.cnComptes(f,'c1').map(x=>x.nom+' · '+x.ou), ['Choc · Bloc 1 · Gestes']);
+   eq('complication : le bloc qu’elle ouvre', sp(A.cxResumeTxt(f,f.excursions[0])), 'ouvre le bloc « FV réfractaire »');
+   eq('complication sans cible lisible : le dire', sp(A.cxResumeTxt(f,f.excursions[1])), '△ cible à choisir');
+   ok('les blocs qu’ouvre une complication (la structure les marque, A942)', A.edCxCibles(f).has('b3')&&!A.edCxCibles(f).has('b1'));}
+  ok('nom court : un nom de minuteur qui tient (parenthèse retirée) n’en demande pas', A.tmTient({label:'Cycle RCP (2 min)'}));
+  ok('… un nom trop long, si', !A.tmTient({label:'Adrénaline — prochaine dose'}));
+  eq('nomBase : la précision finale entre parenthèses tombe', A.nomBase('  Cycle RCP   (2 min) '), 'Cycle RCP');
+  ok('complication : la touche du quai, sans la parenthèse', A.cxTient({label:'FV réfractaire (CEE inefficaces)'})&&!A.cxTient({label:'Bronchospasme sévère réfractaire'}));
+  {const w=s=>s.length*6;   // une mesure factice : 6 px par caractère, une ligne de 63 px = 10 caractères
+   ok('compteur : deux lignes de tuile suffisent', A.cnTient('Chocs délivrés',w));
+   ok('… trois lignes, non', !A.cnTient('Amiodarone cumulée totale',w));
+   ok('… un mot plus large qu’une ligne, non', !A.cnTient('Défibrillations',w));}
+
   group('N2 — un rappel du chapeau sur une ligne (forgetItemHtml)');
   {const h=A.forgetItemHtml('⚠ RCP immédiate :: 30:2 — sans délai');
    ok('la syntaxe de saisie ne s’affiche plus (ni « :: » ni « ⚠ »)', !/::|⚠/.test(h), h);
@@ -4440,6 +4487,30 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   // A709 — une entrée d'import qui n'est pas un objet n'est pas une aide
   const imp=A.normalizeImport({fiches:[null,5,'x',{},{title:'ok'}],protocols:[null,'x',{title:'p'}]});
   ok('A709 · import : null, nombre, texte et objet vide sont écartés', imp.fiches.length===1&&imp.protocols.length===1, JSON.stringify([imp.fiches.length,imp.protocols.length]));
+}
+// A933 — le statut d'auteur en texte gris, sans glyphe ; le △ ambre ne reste qu'à l'échéance
+{
+  const txt=h=>String(h).replace(/<[^>]+>/g,'');
+  const rv=A.dirStateHtml({id:'a',status:'review',validatedAt:''},true,false);
+  ok('A933 · « à relire » en minuscules, sans △ ni badge', txt(rv)==='à relire'&&!/△/.test(rv)&&!/dir-st b/.test(rv), rv);
+  const dr=A.dirStateHtml({id:'a',status:'draft',validatedAt:'',ai:true},false,false);
+  ok('A933 · « brouillon · avec une IA » (A900) en texte gris', txt(dr)==='brouillon · avec une IA'&&!/○/.test(dr), dr);
+  const vieux=A.dirStateHtml({id:'a',status:'review',validatedAt:'2015-01-01'},true,false);
+  ok('A933 · un « à relire » échu dit aussi « △ À revérifier » — l’ambre seul porte le glyphe', /^à relire · △ À revérifier/.test(txt(vieux))&&/dir-stw/.test(vieux), vieux);
+  const vu=A.dirStateHtml({id:'a',status:'validated',validatedAt:'2015-01-01'},true,false);
+  ok('A702 tient · « △ À revérifier » validé échu, en ambre', /class="dir-st w"/.test(vu)&&/^△ À revérifier/.test(txt(vu)), vu);
+}
+// A934 — la recherche : le contexte en tête, un compte, une orthographe voisine
+{
+  const L=[{id:'a',k:1},{id:'b',k:0},{id:'c',k:1},{id:'d',k:0}];
+  const sp=A.srchSplit(L,{test:x=>x.k===1});
+  eq('A934 · « Dans » puis « Ailleurs », l’ordre de pertinence gardé de part et d’autre', [sp.dans.map(x=>x.id).join(''),sp.ailleurs.map(x=>x.id).join('')], ['ac','bd']);
+  const sn=A.srchSplit(L,null);
+  ok('A934 · sans contexte, une liste plate', sn.dans===null&&sn.ailleurs.length===4);
+  eq('A934 · un compte : résultats, sinon documents, sinon rien', [A.srchCompte(2,0),A.srchCompte(1,5),A.srchCompte(0,3),A.srchCompte(0,0)], ['2 résultats','1 résultat','3 documents','']);
+  eq('A934 · orthographe voisine : le mot le plus long raccourci de trois lettres', A.srchVoisin('crise convulsions',q=>q==='crise convulsi'), 'crise convulsi');
+  eq('A934 · proposée seulement si elle trouve', A.srchVoisin('convulsions',()=>false), '');
+  eq('A934 · aucun mot de six lettres : rien à proposer', A.srchVoisin('acr choc',()=>true), '');
 }
 // A706 — le hub local tient la sémantique du serveur pour un détaché et un coupé
 {

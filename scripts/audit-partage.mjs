@@ -449,7 +449,7 @@ for (const [w, h] of [[320, 568], [390, 844]]) {
   t(`${w}×${h} · l'arrivée est annoncée au lecteur d'écran`, /Vous suivez/.test(r.annonce), r.annonce);
   t(`${w}×${h} · le menu offre une PORTE DE SORTIE`, /Quitter le partage/.test(r.menu), r.menu.slice(0, 200));
   t(`${w}×${h} · et plus aucune rangée d'écriture ou d'export`,
-    !/(Modifier|Versions|Dupliquer|Exporter|Répéter en exercice|Recommencer)/.test(r.menu), r.menu.slice(0, 200));
+    !/(Modifier|Versions|Dupliquer|Exporter|Répéter en exercice|S’entraîner|Exercice libre|Recommencer)/.test(r.menu), r.menu.slice(0, 200));   // A917 : la rangée d'exercice a changé de nom
   await ctx.close();
 }
 /* La sortie doit RÉELLEMENT sortir : mode éteint, sondage désarmé, et aucun évènement `detach`
@@ -1990,6 +1990,7 @@ await sec(`PARTAGE · le placard de l'invité et les réponses directes — mote
     /* v5.6 (A14) : l'énoncé du mode a quitté la pilule de droite pour le SUR-TITRE, dans la
        zone d'identité — un seul énoncé, du côté où l'œil arrive. */
     o.hoteEnTete = (document.getElementById('brandSur') || {}).textContent || '';
+    o.hoteCapsule = (document.getElementById('cbTimers') || {}).textContent || '';
 
     // On passe en INVITÉ par le vrai chemin d'affichage : le placard suit un rendu.
     Share.mode = 'guest'; Share.role = 'scribe'; Share.me = 'inv'; Share.status = 'active';
@@ -2040,8 +2041,10 @@ await sec(`PARTAGE · le placard de l'invité et les réponses directes — mote
      exception (étiquette vide, pas de hachure) et le mode est dit UNE fois, par la barre. */
   t('témoin : l’hôte n’annonce aucune exception (bandeau nu, sans hachure)',
     r.hoteTag === '' && r.hoteHachure === '0', `«${r.hoteTag}» / ${r.hoteHachure}`);
-  t('… et le mode est dit UNE fois, par le sur-titre (« ● Session », A519)', /Session/.test(r.hoteEnTete)
-    && !/Session/i.test(r.hoteTag), `${r.hoteEnTete} / «${r.hoteTag}»`);
+  /* A920 (témoin réécrit — planche 15) : « SESSION » se lisait deux fois, au sur-titre (A519) et à la capsule. Le
+     mode est toujours dit UNE fois — désormais par la capsule (« ● Session »), le sur-titre ne le redit plus. */
+  t('… et le mode est dit UNE fois, par la capsule (« ● Session », A920 — plus au sur-titre)', /● Session/.test(r.hoteCapsule)
+    && !/Session/i.test(r.hoteEnTete) && !/Session/i.test(r.hoteTag), `${r.hoteEnTete} / ${r.hoteCapsule} / «${r.hoteTag}»`);
   t('l’invité lit « Vous suivez »', /Vous suivez/.test(r.inviteTag), r.inviteTag);
   t('… et son étiquette est BLEUE, pas rouge', r.inviteCouleur===r.inviteCouleurAttendue,
     `${r.inviteCouleur} au lieu de ${r.inviteCouleurAttendue}`);

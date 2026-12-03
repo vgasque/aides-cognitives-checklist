@@ -16,16 +16,30 @@ await p.evaluate(()=>{const f=fiches.find(x=>/Arr.t cardiaque/.test(x.title));wi
  f.excursions=[{label:'Laryngospasme',target:'cxL'}];});
 await ouvrirFiche(p,/Arr.t cardiaque/);
 console.log('=== entrée en exercice ===');
+/* A917 (témoin réécrit — planche 2 révisée) : « Répéter en exercice » et « Exercice guidé » sont pliés sous UNE
+   rangée « S'entraîner sur cette aide › ». On mesure qu'elle est seule au premier niveau, qu'elle déplie les deux
+   choix, et que « Exercice libre » est le chemin d'avant (drapeau posé avant le démarrage, bandeau hachuré). */
 const e1=await p.evaluate(async()=>{
  document.getElementById('hdrMore').click();await new Promise(r=>setTimeout(r,250));
- const row=[...document.querySelectorAll('#moreMenu .mm-row')].find(x=>/Répéter en exercice/.test(x.textContent));
- if(!row)return {row:false};
+ const top=[...document.querySelectorAll('#moreMenu .mm-row')].map(x=>x.textContent.replace(/\s+/g,' '));
+ const ent=[...document.querySelectorAll('#moreMenu .mm-row')].find(x=>/S’entraîner sur cette aide/.test(x.textContent));
+ if(!ent)return {row:false,top};
+ ent.click();await __acCalme(250);
+ const pli=[...document.querySelectorAll('#moreMenu .mm-row')].map(x=>x.textContent.replace(/\s+/g,' '));
+ const row=[...document.querySelectorAll('#moreMenu .mm-row')].find(x=>/Exercice libre/.test(x.textContent));
+ if(!row)return {row:false,top,pli};
+ window.__e1menu={top,pli};
  row.click();await new Promise(r=>setTimeout(r,450));
  const cb=document.getElementById('crisisBand');
  return {row:true,exo:cb.classList.contains('exo'),tag:cb.querySelector('.cb-tag').textContent,
   flag:Runtime.exercise,started:Runtime.started,
   hatch:getComputedStyle(cb,'::before').backgroundImage.includes('repeating')&&getComputedStyle(cb,'::before').opacity==='1'};});
-t('« Répéter en exercice » au menu ⋯', e1.row);
+t('A917 · menu ⋯ : « S’entraîner sur cette aide › » mène à « Exercice libre »', e1.row, JSON.stringify(e1));
+{const m=await p.evaluate(()=>window.__e1menu||{});
+ t('A917 · … premier niveau : une seule rangée d’exercice',
+   (m.top||[]).filter(x=>/S’entraîner|Exercice|exercice/.test(x)).length===1&&!(m.top||[]).some(x=>/Répéter en exercice|^\s*▲?\s*Exercice guidé/.test(x)), JSON.stringify(m.top));
+ t('A917 · … elle déplie « Exercice libre » et « Exercice guidé »',
+   (m.pli||[]).some(x=>/Exercice libre/.test(x))&&(m.pli||[]).some(x=>/Exercice guidé/.test(x)), JSON.stringify(m.pli));}
 t('bandeau HACHURÉ + « ▲ Exercice » (jamais confondable)', e1.exo&&/Exercice/.test(e1.tag)&&e1.hatch, JSON.stringify(e1));
 t('le drapeau est posé AVANT le démarrage (session pas encore démarrée)', e1.flag&&!e1.started);
 // v4.29.0 : le placard SUIT LE TITRE (retour utilisateur — hachurer le quai était illisible) :
@@ -171,7 +185,10 @@ const e6=await p.evaluate(async()=>{
  openRead(window.__fid);await new Promise(r=>setTimeout(r,450));
  const pill=document.querySelector('.read-meta .tag.exo2');
  document.getElementById('hdrMore').click();await new Promise(r=>setTimeout(r,250));
- const row=[...document.querySelectorAll('#moreMenu .mm-row')].find(x=>/Répéter en exercice/.test(x.textContent));
+ /* A917 : la date vit sur « Exercice libre », dans le pli de « S’entraîner sur cette aide ». */
+ {const ent=[...document.querySelectorAll('#moreMenu .mm-row')].find(x=>/S’entraîner sur cette aide/.test(x.textContent));
+  if(ent){ent.click();await __acCalme(250);}}
+ const row=[...document.querySelectorAll('#moreMenu .mm-row')].find(x=>/Exercice libre/.test(x.textContent));
  const sub=row?row.textContent.replace(/\s+/g,' '):'';
  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await new Promise(r=>setTimeout(r,200));
  return {pill:!!pill,sub,jamais:document.querySelector('main').textContent.indexOf('jamais répétée')>=0};});
@@ -200,9 +217,11 @@ const e7=await p.evaluate(async()=>{
  return {real,carte:card?card.textContent.slice(0,40):null,
   wm:/class="wm">EXERCICE/.test(h),cx:/class="tic bolt"/.test(h)&&/Laryngospasme/.test(h)};});
 /* v4.70.1 : la session RÉELLE n'a plus d'étiquette de bandeau — le mode se lit dans la barre,
-   une seule fois. Le témoin mesure donc les DEUX moitiés : bandeau nu ET pilule « Crise ». */
-t('session réelle : bandeau nu, « ● Session » en tête (A519) et au quai',
-  e7.real.tag===''&&/● Session/.test(e7.real.pilule)&&!e7.real.exo&&/● Session/.test(e7.real.strip),
+   une seule fois. A920 (témoin réécrit — planche 15) : « SESSION » se lisait DEUX fois, au sur-titre (A519) et à la
+   capsule ; le sur-titre se tait, la capsule le dit. On mesure les deux moitiés : sur-titre sans « Session », capsule
+   avec « ● Session », bandeau nu. */
+t('session réelle : bandeau nu, « ● Session » au quai SEULEMENT (A920 : plus au sur-titre)',
+  e7.real.tag===''&&!/Session/i.test(e7.real.pilule)&&!e7.real.exo&&/● Session/.test(e7.real.strip),
   JSON.stringify(e7.real));
 t('carte-bilan réelle : « Session terminée »', /Session terminée/.test(e7.carte||''), ''+e7.carte);
 t('compte-rendu RÉEL : ⚡ complication restituée, SANS filigrane', e7.cx&&!e7.wm, JSON.stringify({cx:e7.cx,wm:e7.wm}));

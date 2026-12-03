@@ -32,7 +32,8 @@ const m=await p.evaluate(async()=>{
  const ix=re=>rows.findIndex(x=>re.test(x));
  return {rows,noLeadSep:rows[0]!=='—',noDblSep:!rows.some((x,i)=>x==='—'&&rows[i-1]==='—'),
   /* A909 : plus de « Complication » avant la session, et la gestion repliée sous « L’aide › » (amende A337). */
-  ordre:ix(/^Complication/)<0&&ix(/^Modifier/)<0&&ix(/Se repérer/)>=0&&ix(/Se repérer/)<ix(/Répéter en exercice/)&&ix(/Répéter en exercice/)<ix(/^L’aide/),
+  /* A917 : la rangée d'exercice s'appelle « S’entraîner sur cette aide » (elle plie « Exercice libre » et « guidé »). */
+  ordre:ix(/^Complication/)<0&&ix(/^Modifier/)<0&&ix(/Se repérer/)>=0&&ix(/Se repérer/)<ix(/S’entraîner sur cette aide/)&&ix(/S’entraîner sur cette aide/)<ix(/^L’aide/),
   icons:uiIcon('ladder')!==uiIcon('flow')&&uiIcon('archive')!==uiIcon('history')&&uiIcon('ladder').includes('svg')&&uiIcon('archive').includes('svg')};});
 t('conduite → session → gestion (repérer < exercice < « L’aide › ») — avant la session : tuiles + intertitre, ni ⚡ ni gestion à plat (A909, amende A337)', m.ordre, JSON.stringify(m.rows));
 t('séparateurs normalisés (jamais en tête, jamais doublés)', m.noLeadSep&&m.noDblSep);

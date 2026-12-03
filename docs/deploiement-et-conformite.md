@@ -605,7 +605,7 @@ contenu de service, hors de tout soin — la qualification est inchangée.
 
 #### Le cas des questions écrites par l'IA, et de la veille d'après le titre (v5.180.0)
 
-**Les questions.** En mode « Revue par l'IA », IA branchée, les questions d'une révision sont écrites par l'IA d'après
+**Les questions.** En mode « Ouvertes · relues par votre IA » (« Revue par l'IA » avant la v6.4), IA branchée, les questions d'une révision sont écrites par l'IA d'après
 le texte de l'élément. Repassé à la grille : (1) aucune donnée de patient — la demande ne porte que le texte de
 l'utilisateur ; (2) rien d'individualisé : une question de révision n'est pas une conduite à tenir pour un cas ;
 (3) **l'IA n'écrit aucune valeur** : une question portant un chiffre n'est pas posée ; (4) **la réponse montrée est le
@@ -1011,7 +1011,7 @@ confronter » devient une tâche du suivi (§ 3) : elle suit alors les règles d
 
 **Cadence et arrêt.** Au plus une recherche par semaine et par élément (depuis la v5.181, deux requêtes : celle de
 la portée choisie, puis les seules recommandations dans tout PubMed — les mêmes termes, rien de plus), jamais pendant une session, jamais sur un
-poste partagé. La veille se met en pause ou se coupe par élément (Veille › Réglages de veille).
+poste partagé. La veille se met en pause (Veille › Réglages, « Veille des parutions ») ou se coupe par élément (même fenêtre, page « Réglages de veille »).
 
 **Base légale et information.** Intérêt légitime de l'utilisateur à tenir sa documentation à jour ; l'écran de veille
 le rappelle (« La recherche envoie à PubMed […] les termes de veille, les numéros d'article cités dans vos sources (à
@@ -1027,7 +1027,7 @@ liste des articles des *Annales françaises de médecine d'urgence* chez **Cross
 aucun identifiant, `credentials: omit`, sans référent) ; ces deux services voient l'**adresse IP** de l'appareil,
 comme tout site consulté. Le rapprochement entre ces publications et les éléments se fait sur l'appareil. Ce qui est
 gardé : le titre, la date et l'identifiant des publications reçues, avec le reste de la veille (`ac-veille`). Pour ne
-rien demander : décocher la HAS et la SFMU dans Veille › Réglages de veille ; un établissement peut aussi retirer ces
+rien demander : décocher la HAS et la SFMU dans Veille › Réglages › « Réglages de veille » ; un établissement peut aussi retirer ces
 deux adresses de la CSP. Le site de la SFMU, qui refuse les lecteurs automatiques, n'est jamais lu.
 
 **Ajouter une revue (v5.177).** « ＋ Ajouter » envoie à PubMed le nom de la revue cherchée, rien d'autre. Les sources
@@ -1068,7 +1068,7 @@ qui le suit là où il va déjà — synchronisation du compte, export — et ri
 
 Facultatif et éteint au départ : rien ne part tant qu'un compte n'a pas enregistré une clé, puis
 à chaque demande qu'il fait lui-même (« Faire relire », « Lire avec une IA », un cas clinique, et depuis la v5.180
-une révision en mode « Revue par l'IA », dont la carte annonce « Questions écrites par votre IA » : le texte de
+une révision en mode « Ouvertes · relues par votre IA », dont la carte annonce « Questions écrites par votre IA » : le texte de
 l'élément part alors, sans réponse ni question de l'utilisateur). Jamais pendant une
 session, jamais depuis un appareil temporaire. Sans compte ou sans clé, le § 3.6 (copier-coller) s'applique seul.
 

@@ -184,8 +184,9 @@ const d10=await p.evaluate(async()=>{
     elle. On passe désormais par la porte réelle — c'est le chemin de l'auteur. */
  document.getElementById('edAddOpen').click();await new Promise(r=>setTimeout(r,350));
  document.querySelector('#edAddBody [data-edadd="cx"]').click();await new Promise(r=>setTimeout(r,400));
- const row=document.querySelector('.cx-edit-row');if(!row)return {row:false};
- row.querySelector('[data-cxpicker]').click();await new Promise(r=>setTimeout(r,350));
+ /* A938 : la complication créée ouvre SA FEUILLE ; la cible y est le sélecteur « Ouvre » (`[data-tmscible]`). */
+ const row=document.querySelector('#tmSetModal.on [data-tmscible]');if(!row)return {row:false};
+ row.click();await new Promise(r=>setTimeout(r,350));
  // A641 : le sélecteur est un choix d'openPickMenu (feuille au téléphone), plus une fenêtre centrée.
  const m=[...document.querySelectorAll('.popmenu')].find(x=>x.getClientRects().length&&x.querySelector('[data-pickopt]'));
  const heads=m?[...m.querySelectorAll('.mm-head')].map(x=>x.textContent):[];
@@ -193,11 +194,17 @@ const d10=await p.evaluate(async()=>{
  const filtre=!!(m&&m.querySelector('.catmenu-filter'));
  const first=m&&m.querySelector('[data-pickopt]');const pickId=first?first.dataset.pickopt:'';if(first)first.click();
  await new Promise(r=>setTimeout(r,350));
- const btn=document.querySelector('.cx-edit-row .cx-tgt');
- return {row:true,heads,titre,filtre,cible:state.draft.excursions[0].target===pickId,
-  nom:btn?btn.textContent.trim():null,modalFermee:![...document.querySelectorAll('.popmenu')].some(x=>x.getClientRects().length&&x.querySelector('[data-pickopt]'))};});
+ const btn=document.querySelector('#tmSetBody [data-tmscible]');
+ const res={row:true,heads,titre,filtre,cible:state.draft.excursions[0].target===pickId,
+  nom:btn?btn.textContent.trim():null,modalFermee:![...document.querySelectorAll('.popmenu')].some(x=>x.getClientRects().length&&x.querySelector('[data-pickopt]')),
+  feuille:document.getElementById('tmSetModal').classList.contains('on')};
+ // … et la rangée résumée de la page, relue derrière la feuille, dit où la complication mène.
+ document.querySelector('#tmSetModal .sst-ok').click();await __acCalme(350);
+ const sub=document.querySelector('.tmr[data-xi="0"] .tmr-tx>span');res.rangee=sub?sub.textContent:'';
+ return res;});
 t('le sélecteur filtrable s’ouvre, titré pour la complication', d10.row&&d10.filtre&&/Cible de la complication/.test(d10.titre), JSON.stringify({titre:d10.titre,filtre:d10.filtre}));
 t('deux groupes : blocs de la fiche PUIS aides & protocoles', d10.heads&&d10.heads.length===2&&/Blocs/.test(d10.heads[0]), JSON.stringify(d10.heads));
 t('choisir pose la cible et referme ; le bouton affiche le nom', d10.cible&&d10.modalFermee&&!!d10.nom&&!/Choisir/.test(d10.nom), JSON.stringify({nom:d10.nom}));
+t('… la feuille de la complication reste ouverte, et sa rangée dit « ouvre … » (A938)', d10.feuille&&/^ouvre /.test(d10.rangee), JSON.stringify({feuille:d10.feuille,rangee:d10.rangee}));
 await p.close();await br.close();srv.close();
 console.log(`\n${ok}/${ok+ko} OK${ko?` — ${ko} ÉCHEC(S)`:''}`);process.exit(ko?1:0);
