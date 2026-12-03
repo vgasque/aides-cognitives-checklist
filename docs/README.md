@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A912** à la v6.3.0 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A914** à la v6.3.1 (lot v6.0 compris ; A694 et A705 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -534,6 +534,8 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A910 | `lot-v6-3.md` | « Tout voir » : Page · Schéma au sélecteur segmenté `.seg` ; ni contexte local ni liste des repères sous la vue d'ensemble (la bande des doses du pied de la feuille reste, pour le papier) ; `--hover-dk-hi` purgé |
 | A911 | `lot-v6-3.md` | Un seul accueil : le lanceur dès le premier élément (`LANCEUR_SEUIL` = 0, amende A606 § 2) ; « Découvrir avec 2 exemples » les épingle à l'Accès direct ; un Accès direct vide se dit en note grise (`.lan-vide`) |
 | A912 | `lot-v6-3.md` | L'éditeur d'aide dans l'ordre de l'écran de lecture (rétablit la règle v4.4.1) et un sommaire collant (`edSecsHtml`, `.ed-secs`) : une pastille par section présente, saut sous la rangée (`edSecsOff`), suivi au défilement (`edSecsSpy`), clavier ouvert la rangée redevient du flux (C11) |
+| A913 | `lot-v6-3-1.md` | Le survol entoure ce qu'il teinte : une rangée groupée (`.mm-row` de `.acct-list` et des feuilles du bas, `.rev-row`) déborde de 8 px dans sa gouttière et les rend en rembourrage, filets en dégradé alignés sur le texte ; témoin `audit-survol` (4 px d'air au survol, 64 écrans) |
+| A914 | `lot-v6-3-1.md` | Tout ce qui se clique répond au survol, et une famille n'a qu'une teinte ; une rangée en carte ou en feuille du bas se teinte d'un bord à l'autre (la carte la coupe à son rayon) : rangée de page `--amb-2` (Moi compris, qui prenait le bleu d'un menu), rangée de menu bleu à 8 %, pastille et tuile `--amb-2` + bord, lien souligné, segment à l'encre, interrupteur et case d'un cran ; vingt-cinq dessins sans survol corrigés (Apprendre, Veille, À faire, Moi, éditeur…) ; `audit-survol` vérifie la réponse et la teinte par famille |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |

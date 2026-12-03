@@ -137,6 +137,7 @@ const HARNAIS = [
   { nom: 'audit-stockage',      poids: 3 },
   { nom: 'audit-prompt',        poids: 3 },
   { nom: 'audit-calme',         poids: 5 },   // A564 : l'attente de calme des harnais ne rend pas la main trop tôt
+  { nom: 'audit-survol',        poids: 65 },  // A913 : la teinte de survol laisse de l'air autour de ce qu'elle teinte
 ];
 
 const SCRIPTS = fileURLToPath(new URL('.', import.meta.url));

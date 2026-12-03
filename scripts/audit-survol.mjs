@@ -1,0 +1,146 @@
+/* AUDIT — LE SURVOL ENTOURE CE QU'IL TEINTE (A913, v6.3.1). Signalé par l'auteur, et pas pour la première fois : « à
+   chaque fois que tu ajoutes des boutons comme ça il y a des problèmes de hover ». Les rangées de Moi (« Bibliothèques »,
+   « Mes collections »…) prenaient leur teinte de survol à 0 px de leur texte : posées sans rembourrage dans la gouttière
+   de leur carte, la teinte commençait sur la première lettre et s'arrêtait sur le chevron. Le défaut ne se voit QU'AU
+   SURVOL, donc ni sur une capture ni à un garde-fou statique : chaque nouvelle liste groupée pouvait le rejouer.
+   CE QUE CE HARNAIS FAIT : sur une liste d'écrans hors session (accueil, Bibliothèques, Sessions, la racine de Moi et
+   ses pages, Veille, Apprendre, À faire, Veille et IA, Créer, Prendre en main, l'écran d'une aide et son menu ⋯,
+   l'éditeur), au pointeur fin, il survole chaque contrôle visible (deux par dessin — même balise, mêmes classes, même
+   parent —, pour rester court) et, si son fond CHANGE au survol, il mesure l'air entre le bord de la teinte et son
+   contenu (texte par Range, icônes) : moins de 4 px d'un côté = rouge. Un texte coupé (« … ») se mesure à la boîte qui
+   le coupe — sa Range court au-delà, ce n'est pas ce qu'on voit. Trois formats : bureau clair, bureau sombre, tablette ;
+   et une fenêtre étroite à la souris, où les menus sont des feuilles du bas. Vérifié capable d'échouer : sur la v6.3.0,
+   15 écrans rouges sur 64 — la racine de Moi, « Mes collections », « Liens et raccourcis » et la relecture de l'éditeur
+   (0 à 3 px d'air) dans les trois formats, plus le menu ⋯ d'une aide en feuille du bas (« Thème », 2 px).
+   A914 (v6.3.1) — DEUX TÉMOINS DE PLUS, parce que l'auteur a demandé ensuite « le hover est-il le même parmi tous les
+   boutons de ce type ? Je ne le vois pas dans Veille et Apprendre » : (1) TOUT CE QUI SE CLIQUE RÉPOND AU SURVOL (A530) —
+   le fond, le bord, la couleur, le soulignement de l'élément, de ses enfants ou de la rangée qui le porte change ; un
+   contrôle qui ne bouge pas est rouge ; (2) UNE FAMILLE, UNE TEINTE — une rangée de page (large, hors menu) se teinte de
+   `--amb-2`, une rangée de menu du bleu de l'action à 8 % ; une rangée sélectionnée, désactivée ou destructive est hors
+   compte. Et la teinte prise par la RANGÉE qui porte le bouton (`.su-row` d'une tâche) se mesure à cette rangée.
+   Vérifié capable d'échouer : sur la v6.3.1 avant A914, rouges « ne répond pas » dans Veille (pastilles, drapeau),
+   Apprendre (rangées), À faire (portes, tâches) et Veille et IA ; « autre teinte » à la racine de Moi (bleu de menu). */
+import { serveApp, moteur, amorce, calme } from './harness.mjs';
+
+const { port, srv } = await serveApp();
+const br = await moteur().launch();
+let ok = 0, ko = 0; const t = (n, c, d) => { if (c) { ok++; console.log('  ✓ ' + n); } else { ko++; console.log('  ✗ ' + n + (d ? ' — ' + d : '')); } };
+const AIR = 4;
+const home = (tab, sec) => `state.view='library';state.homeTab='${tab}';state.meSec=${sec ? `'${sec}'` : 'null'};render();`;
+const ACR = `fiches.find(f=>/Arrêt/.test(f.title)).id`;
+const ECRANS = [
+  ['Accueil', home('aides')], ['Bibliothèques', home('biblio')], ['Sessions', home('sessions')], ['Moi', home('me')],
+  ...[['colls', 'Mes collections'], ['links', 'Liens et raccourcis'], ['aff', 'Affichage'], ['al', 'Alarmes'], ['sess', 'Sessions et journal'], ['dev', 'Données et dépannage'], ['compte', 'Compte']]
+    .map(([k, l]) => ['Moi › ' + l, home('me', k)]),
+  ['Veille', home('aides'), '[data-vldoor]'], ['Veille › Sociétés', home('aides'), '[data-vldoor]', '.su-chips .mdb-chip:nth-child(2)'],
+  ['Apprendre', home('aides'), '[data-apdoor]'], ['Apprendre › Réviser', home('aides'), '[data-apdoor]', '[data-appick]'], ['À faire', home('aides'), '[data-sudoor]'],
+  ['Veille et IA', home('me') + 'iaSetOpen();'], ['Veille et IA › Réglages détaillés', home('me') + "iaSetOpen('det');"], ['Créer', home('aides') + 'openCreateDlg();'], ['Prendre en main', home('aides') + 'openGuide();'],
+  ['écran d’une aide', `openRead(${ACR});`], ['menu ⋯ d’une aide', `openRead(${ACR});`, '#hdrMore'], ['éditeur d’aide', `openEdit(${ACR});`],
+];
+const FORMATS = [
+  { nom: 'bureau clair', vp: { width: 1440, height: 900 } },
+  { nom: 'bureau sombre', vp: { width: 1440, height: 900 }, sombre: true },
+  { nom: 'tablette au pointeur', vp: { width: 820, height: 1180 } },
+  { nom: 'fenêtre étroite à la souris (feuilles du bas)', vp: { width: 390, height: 844 }, seuls: ['Moi', 'Moi › Mes collections', 'menu ⋯ d’une aide', 'écran d’une aide'] },
+];
+
+for (const F of FORMATS) {
+  console.log(`=== ${F.nom} — ${F.vp.width}×${F.vp.height} ===`);
+  const ctx = await br.newContext({ viewport: F.vp, colorScheme: F.sombre ? 'dark' : 'light' });
+  const page = await ctx.newPage(); page.on('pageerror', e => { ko++; console.log('  ✗ ERREUR PAGE : ' + e.message); });
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  // Les transitions coupées : la teinte de survol se lit à son terme dès le mouvement du pointeur, sans pause d'horloge.
+  await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation-duration:0s!important}' });
+  // Des parutions et des tâches, sans quoi Veille et « À faire » n'ont aucune rangée à survoler.
+  await page.evaluate(() => { const f = fiches.find(x => /Arrêt/.test(x.title)) || fiches[0]; f.status = 'validated'; f.validatedAt = '2024-03';
+    veille.els[f.id] = { m: 'man', t: ['heart arrest'] };
+    veille.pub['pm:401'] = { t: 'Guidelines 2025 for resuscitation', j: 'Resuscitation', d: '2025-10', ty: 'reco' };
+    veille.pub['pm:402'] = { t: 'Une méta-analyse', j: 'NEJM', d: '2025-09', ty: 'meta' };
+    veille.ca[f.id] = { at: Date.now(), k: 'x', e: '', ids: ['pm:401', 'pm:402'], a: [], ak: '' }; veilleSave();
+    suivi.push(sanitizeSuiviItem({ id: 'svt1', ent: f.id, k: 'task', body: 'Relire la posologie', at: Date.now(), t: { prio: 1 } }),
+      sanitizeSuiviItem({ id: 'svt2', ent: f.id, k: 'task', body: 'Ajouter la référence', at: Date.now(), t: { prio: 2, due: '2020-01-01' } })); suiviSave(); });
+  // L'empreinte de ce que le survol peut changer : l'élément, ses premiers enfants, et les deux rangées qui le portent.
+  await page.evaluate(() => { const g = c => [c.backgroundColor, c.backgroundImage, c.borderTopColor, c.borderLeftColor, c.color, c.textDecorationLine, c.boxShadow, c.filter, c.opacity, c.transform, c.stroke, c.strokeWidth].join('|');
+    const f = x => g(getComputedStyle(x)) + '/' + g(getComputedStyle(x, '::before'));   // la case ronde d'une tâche est son ::before
+    window.__svEmp = e => [f(e), ...[...e.querySelectorAll('*')].slice(0, 30).map(f), e.parentElement ? f(e.parentElement) : '', e.parentElement && e.parentElement.parentElement ? getComputedStyle(e.parentElement.parentElement).backgroundColor : ''].join('#'); });
+  const TEINTE = await page.evaluate(() => { const d = document.createElement('div'); document.body.appendChild(d);
+    const lire = v => { d.style.background = v; return getComputedStyle(d).backgroundColor; };
+    const r = { page: lire('var(--amb-2)'), menu: lire('color-mix(in srgb,var(--act) 8%,transparent)') }; d.remove(); return r; });
+  for (const [nom, js, ...clics] of ECRANS) {
+    if (F.seuls && !F.seuls.includes(nom)) continue;
+    if (process.env.SV_SEUL && !new RegExp(process.env.SV_SEUL).test(nom)) continue;   // pour itérer sur un écran
+    await page.mouse.move(1, 1);
+    for (let k = 0; k < 3; k++) await page.keyboard.press('Escape');
+    await calme(page, 300);
+    // Veille dessine ses rangées après sa lecture du stockage (~1 s) : l'attente est celle d'un rendu, bornée.
+    try { await page.evaluate(js); await calme(page, 600); for (const c of clics) { await page.click(c, { timeout: 2000 }); await calme(page, 1200); } }
+    catch (e) { t(`${nom} : l'écran s'ouvre`, false, e.message.split('\n')[0].slice(0, 120)); continue; }
+    const n = await page.evaluate(() => {
+      document.querySelectorAll('[data-sv-i]').forEach(e => e.removeAttribute('data-sv-i'));
+      const sig = Object.create(null); let i = 0;
+      const top = [...document.querySelectorAll('.ai-modal.open, .ai-modal[open], .popmenu')].filter(m => m.getClientRects().length).pop();
+      for (const e of (top || document).querySelectorAll('button,a[href],[role=button],[role=option],[role=menuitem],[role=radio],[role=tab],summary')) {
+        const r = e.getBoundingClientRect();
+        if (!r.width || !r.height || e.closest('[hidden],[inert]') || getComputedStyle(e).visibility === 'hidden') continue;
+        if (e.disabled || e.getAttribute('aria-disabled') === 'true' || e.classList.contains('inert') || getComputedStyle(e).pointerEvents === 'none') continue;
+        const k = e.tagName + '.' + (e.getAttribute('class') || '') + '<' + ((e.parentElement && e.parentElement.getAttribute('class')) || '');
+        if ((sig[k] = (sig[k] || 0) + 1) > 2) continue;
+        e.setAttribute('data-sv-i', i++);
+      }
+      return i;
+    });
+    const fautes = [], muets = [], teintes = [];
+    for (let i = 0; i < n; i++) {
+      const h = await page.$(`[data-sv-i="${i}"]`); if (!h) continue;
+      const avant = await h.evaluate(e => { e.scrollIntoView({ block: 'center', inline: 'nearest' }); return { bg: getComputedStyle(e).backgroundColor, pbg: e.parentElement ? getComputedStyle(e.parentElement).backgroundColor : '', emp: window.__svEmp(e) }; }).catch(() => null);
+      if (!avant) continue;
+      const b = await h.boundingBox(); if (!b || b.width < 2) continue;
+      const cible = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? e.closest('[data-sv-i]') && e.closest('[data-sv-i]').getAttribute('data-sv-i') : null; }, [b.x + b.width / 2, b.y + b.height / 2]);
+      if (cible !== String(i)) continue;   // recouvert (voile, barre collante) : le pointeur ne l'atteindrait pas ici
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+      const m = await h.evaluate((e0, [avant, TEINTE]) => {
+        const vide = c => /^rgba\(0, 0, 0, 0\)$|\/ 0\)$/.test(c);
+        // Ce qui est déjà choisi (segment courant, rangée ouverte, onglet actif) n'a pas à répondre : il dit son état.
+        const SEL = '.on,.sel,.cur,[aria-checked="true"],[aria-selected="true"],[aria-pressed="true"],[aria-current]:not([aria-current="false"])';
+        const choisi = e0.matches(SEL) || (e0.parentElement && e0.parentElement.matches(SEL));
+        const repond = choisi || window.__svEmp(e0) !== avant.emp;
+        const quoi = (e0.getAttribute('aria-label') || e0.textContent).trim().replace(/\s+/g, ' ').slice(0, 40), cls0 = e0.getAttribute('class') || e0.tagName.toLowerCase();
+        // Ce qui se teinte : l'élément, ou la rangée qui le porte (une tâche : `.su-row` autour de son bouton).
+        let e = null;
+        if (getComputedStyle(e0).backgroundColor !== avant.bg && !vide(getComputedStyle(e0).backgroundColor)) e = e0;
+        else if (e0.parentElement && getComputedStyle(e0.parentElement).backgroundColor !== avant.pbg && !vide(getComputedStyle(e0.parentElement).backgroundColor)) e = e0.parentElement;
+        const r = { repond, txt: quoi, cls: cls0 };
+        if (!e) return r;
+        const s = getComputedStyle(e), bg = s.backgroundColor;
+        // Famille : une RANGÉE (large, pas un bouton) dans un menu ou dans la page. Sélectionnée, destructive : hors compte.
+        const P = e.parentElement.getBoundingClientRect(), E = e.getBoundingClientRect();
+        const rangee = E.width >= 220 && E.width >= P.width * 0.6 && !e.matches('.btn,.chip,[class*="-chip"]');
+        const hors = choisi || e.matches('.danger,' + SEL);
+        if (rangee && !hors) { r.fam = e.closest('.popmenu') ? 'menu' : 'page'; r.teinte = bg; r.attendue = TEINTE[r.fam]; }
+        const B = E, R = document.createRange();
+        const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT, { acceptNode: x => x.nodeValue.trim() ? 1 : 2 });
+        let L = Infinity, D = -Infinity, x;
+        // Un texte coupé (« … », `overflow:hidden`) se mesure à la boîte qui le coupe : c'est là que finit ce qu'on voit.
+        const clip = n => { let a = -Infinity, b = Infinity; for (let p = n.parentElement; p && p !== e.parentElement; p = p.parentElement) { const o = getComputedStyle(p); if (o.overflowX !== 'visible') { const q = p.getBoundingClientRect(); a = Math.max(a, q.left + parseFloat(o.paddingLeft)); b = Math.min(b, q.right - parseFloat(o.paddingRight)); } } return [a, b]; };
+        while ((x = tw.nextNode())) { const [ca, cb] = clip(x); R.selectNodeContents(x); for (const q of R.getClientRects()) if (q.width) { L = Math.min(L, Math.max(q.left, ca)); D = Math.max(D, Math.min(q.right, cb)); } }
+        for (const q of [...e.querySelectorAll('svg,img')].map(y => y.getBoundingClientRect())) if (q.width) { L = Math.min(L, q.left); D = Math.max(D, q.right); }
+        if (L === Infinity) return r;
+        r.g = Math.round(L - B.left); r.d = Math.round(B.right - D); r.tcls = e.getAttribute('class') || e.tagName.toLowerCase();
+        return r;
+      }, [avant, TEINTE]);
+      await page.mouse.move(1, 1);
+      const nomc = c => '.' + c.split(' ').filter(Boolean).join('.');
+      if (!m.repond) muets.push(`« ${m.txt} » (${nomc(m.cls)})`);
+      if (m.fam && m.teinte !== m.attendue) teintes.push(`« ${m.txt} » (${nomc(m.tcls)}, rangée de ${m.fam}) : ${m.teinte} au lieu de ${m.attendue}`);
+      if (m.g !== undefined && (m.g < AIR || m.d < AIR)) fautes.push(`« ${m.txt} » (${nomc(m.tcls)}) : ${m.g} px à gauche, ${m.d} px à droite`);
+    }
+    const liste = a => process.env.SV_TOUT ? a.join(' ; ') : a.slice(0, 6).join(' ; ') + (a.length > 6 ? ` ; et ${a.length - 6} autres` : '');
+    t(`${nom} : ${n} contrôles survolés, la teinte laisse ${AIR} px autour de son contenu`, !fautes.length, liste(fautes));
+    t(`${nom} : chaque contrôle répond au survol (A530)`, !muets.length, 'ne répond pas : ' + liste(muets));
+    t(`${nom} : une rangée de page prend --amb-2, une rangée de menu le bleu à 8 %`, !teintes.length, liste(teintes));
+  }
+  await ctx.close();
+}
+await br.close(); srv.close();
+console.log(`\n${ok}/${ok + ko} OK${ko ? ` — ${ko} ÉCHEC(S)` : ''}`); process.exit(ko ? 1 : 0);
