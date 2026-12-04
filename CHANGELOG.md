@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## [6.8.1] — 2026-12-04
+Un élément illustré s'édite sans à-coups (A1048). Rien à faire sur le serveur ; aucun changement du modèle ; le plafond
+de 10 Mo d'images par aide ou par protocole ne change pas.
+
+- **Taper ne recopie plus les images.** Chaque frappe faisait du brouillon une copie entière, images comprises, pour
+  savoir s'il avait changé ; chaque pause deux de plus, et l'annulation (↶) en gardait jusqu'à vingt. Le brouillon se
+  compare et se copie désormais sans recopier ses images, au même résultat. Mesuré avec un processeur ralenti quatre
+  fois (un téléphone moyen) : une touche dans un protocole de 20 Mo d'images passe de 4 à 5 s à environ 0,1 s.
+- **L'éditeur s'ouvre plus vite** (−35 à −45 %) et prend moins de mémoire (48 Mo au lieu de 70 pour 10 Mo d'images) :
+  une image n'est plus revérifiée en entier à chaque rendu, une seule fois.
+
 ## [6.8.0] — 2026-12-04
 Une correction de veille suit sa section renommée (A1047). Rien à faire sur le serveur ; aucun changement du modèle
 des aides ni des protocoles.
@@ -449,20 +460,3 @@ Sans cette dernière étape, tout marche comme en 5.189.
   est installée.
 - Non vérifié sur un projet Supabase, planification comprise : le serveur est éprouvé ici par un banc d'essai et
   une base locale. Pas de notification dans ce lot.
-
-## [5.189.0] — 2026-12-01
-Le niveau d'usage de l'IA (A896). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à redéployer — dans
-cet ordre.** En attendant, tout marche : le plafond est tenu par l'app, seule la semaine de « Consommation » manque.
-- Veille et IA : un interrupteur « Utiliser l'IA », puis un niveau d'usage — Limité, Normal ou Soutenu. Une phrase
-  dit ce que le niveau fait. Rien d'autre à régler.
-- Limité : 15 demandes par jour, seulement quand vous le demandez. Normal : 30, et l'app lit d'elle-même les
-  nouvelles recommandations (5 par jour). Soutenu : 60, et 20 lectures par jour.
-- « Réglages détaillés » garde chaque usage, la lecture d'office, la limite du jour et les consignes. En changer un
-  fait passer le niveau à « Personnalisé ».
-- « Consommation » : les demandes du jour, les sept derniers jours, et le texte envoyé et reçu en tokens, comme
-  votre fournisseur les compte. L'app ne calcule pas de prix.
-- Le plafond du jour est le vôtre : au-delà, rien ne part, et le message dit qu'un niveau plus haut le relève.
-- Qui n'a jamais allumé l'IA commence au niveau « Limité ». Qui l'utilisait garde ses réglages (60 demandes).
-- Le refus au plafond dit « demandes » (plus « envois »).
-- Non vérifié sur un projet Supabase ni avec une vraie réponse d'IA : le compte des tokens lit les champs que
-  chaque fournisseur documente ; s'il en manquait un, la réponse arriverait quand même.
