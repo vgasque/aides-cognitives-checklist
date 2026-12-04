@@ -9192,6 +9192,24 @@ await sec('Accueil · A988 le champ de recherche en tête, au téléphone', asyn
   await page.close();
 });
 
+/* ══ A1101 — UNE CATÉGORIE CHOISIE PAR « AFFICHER ▾ » GARDE LE CHAMP PLEINE LARGEUR ══════════════════════════════════
+   La réserve du champ se posait après la sous-ligne (« 1 élément »), DANS la colonne du titre à côté du bouton rond
+   « Trier » : mesuré 290 px au lieu de 346 à 390 px de large, placeholder coupé. Par le vrai geste : titre, puis catégorie. */
+await sec('Accueil · A1101 le champ pleine largeur sous une catégorie', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.tap('#pgPick');await calme(page, 500);
+  const pris=await page.evaluate(()=>{const b=[...document.querySelectorAll('.popmenu [role=option],.ai-modal.open [role=option],.popmenu button,.ai-modal.open button')].find(x=>x.getClientRects().length&&/^Urgences/.test(x.textContent.trim()));if(b)b.click();return !!b;});
+  await calme(page, 500);
+  const m=await page.evaluate(()=>{const q=document.getElementById('q').getBoundingClientRect(),c=document.querySelector('.home-main .card-open'),cr=c&&c.closest('.dir-card,.card,li,.row')||c,r=cr?cr.parentElement.getBoundingClientRect():null,
+    pk=document.querySelector('.home-main .pg-pick'),pr=pk?pk.getBoundingClientRect():null,sl=document.querySelector('.hm-slot');
+    return {cat:state.cat,qW:Math.round(q.width),qL:Math.round(q.left),pickW:pr?Math.round(pr.width):-1,pickL:pr?Math.round(pr.left):-1,sousTitre:pr?q.top>=pr.bottom-1:false,dansColonne:!!(sl&&sl.closest('.pg-pl'))};});
+  t('A1099 · catégorie choisie au titre : le champ prend toute la rangée du titre, sous elle (pas dans la colonne à côté de « Trier »)',
+    pris&&!!m.cat&&!m.dansColonne&&m.sousTitre&&Math.abs(m.qW-m.pickW)<=1&&Math.abs(m.qL-m.pickL)<=1,JSON.stringify(m));
+  await page.close();
+});
+
 /* ══ A545 — LE TITRE CHOISIT (au téléphone) ═══════════════════════════════════════════════════════════════════
    Plus de rangée de pastilles qui défile de côté (mesurée : 15 sur 1 741 px, 3 visibles, l'active hors champ après le
    tap). Le grand titre dit ce que la liste montre et ouvre la feuille « Afficher » : listes groupées, compte par rangée,
@@ -12578,6 +12596,9 @@ await sec('A903 · un appareil neuf : ce qui est branché se lit avant de choisi
     const en=fiches[0];apprCas('Urgences',en);await __acCalme(150);const avant={fen:document.getElementById('iaModal').classList.contains('on')};
     for(let i=0;i<60&&!(_ia&&_ia.etat&&_ia.etat!=='');i++)await __acCalme(100);
     return Object.assign(avant,{srv:!!(_ia&&_ia.srv),cp:!!document.querySelector('#iaBody textarea, #iaBody [data-iacopy]')&&!(_ia&&_ia.srv),etat:_ia&&_ia.etat});});
+  /* A1099 : « envoi » est posé AVANT que la requête parte — sous charge (passe complète, 8 pages), le compte se lisait
+     entre les deux : rouge « etat:envoi, appels:0 » sur une app saine. On attend sa réponse (servie par la route, donc comptée), bornée. */
+  if(b.srv&&srv.ia===0)await page.waitForResponse(/\/functions\/v1\/ia/,{timeout:3000}).catch(()=>{});
   const appels=srv.ia;srv.lent=0;
   t('A903 · le premier cas clinique d’un appareil neuf attend la réponse du serveur et part par la clé branchée — plus le copier-coller',b.srv&&appels===1&&!b.cp,JSON.stringify(Object.assign(b,{appels})));
   await page.evaluate(()=>{try{iaModal.classList.remove('on');}catch(e){}_ia=null;});
