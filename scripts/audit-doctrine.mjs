@@ -17604,6 +17604,22 @@ await sec('A1041-A1043 · termes proposés, recherche MeSH ; joindre l’article
   await page.close();
 });
 
+await sec('A1092 · l’état de la veille survit au lancement : un périmètre par sujet ne le fait plus repartir vide', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844}});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const lire=()=>page.evaluate(()=>{const id=fiches[0].id,c=veille.ca[id]||{};return JSON.stringify({on:veille.on,els:veille.els[id]&&veille.els[id].m,d:veille.els[id]&&veille.els[id].d&&veille.els[id].d['choc septique'],st:veille.st['pm:123']&&veille.st['pm:123'].s,
+    tn:c.sj&&c.sj[0]&&c.sj[0].tn.join(','),ko:localStorage.getItem(spaceKey('ac-veille-ko'))!==null});});
+  await page.evaluate(()=>{const id=fiches[0].id;veille.on=true;veille.els[id]={m:'sj',d:{'choc septique':'-'}};veille.elu[id]=Date.now();
+    veille.ca[id]={at:1,k:'',e:'',ids:[],a:[],ak:'',sj:[{s:'Choc septique',t:'Shock Septic',tn:['C01.757'],r:''}]};veille.st['pm:123']={s:'ec',at:1,u:1};veilleSave();});
+  const avant=await lire();
+  await page.reload();await page.waitForFunction(()=>typeof veille!=='undefined'&&typeof fiches!=='undefined'&&fiches.length>0);
+  const apres=await lire();
+  t('A1092 · rechargée, la veille garde tout : activée, la correction par sujet (« Pas de veille » sur une section), le terme MeSH du sujet, la parution écartée ; rien mis de côté (`ac-veille-ko`) — la 6.7 à 6.12.0 la relisait vide',
+    avant===apres&&/"on":true/.test(apres)&&/"els":"sj"/.test(apres)&&/"d":"-"/.test(apres)&&/"st":"ec"/.test(apres)&&/"tn":"C01.757"/.test(apres)&&/"ko":false/.test(apres),JSON.stringify({avant,apres}));
+  await page.close();
+});
+
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

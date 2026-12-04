@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-lkXTo1tVYsidPN7blYk3ZguOENLg845CQmoG/XVyk3Y='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-ncxpe0Cg07VaIecceIwj0UyktJJPKaVKPrAQzPoVFkc='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -14724,7 +14724,14 @@ function sanitizeVeille(x){x=(x&&typeof x==='object')?x:{};
   each(x.ca,600,(k,v)=>{if(safeMetaId(k))o.ca[k]={at:num(v.at),k:sstr(v.k,1200),e:v.e==='net'?'net':'',ids:(Array.isArray(v.ids)?v.ids:[]).filter(i=>VEILLE_PUB_RX.test(i)&&o.pub[i]).slice(0,50),a:terms(v.a),ak:sstr(v.ak,80),n:num(v.n),r:['mots','rare','flou'].indexOf(v.r)>=0?v.r:'',s:veilleSuggOk(v.s),sn:Math.min(99,num(v.sn)),sk:sstr(v.sk,1200),so:['ia','tt'].indexOf(v.so)>=0?v.so:'',ap:v.ap?1:0,sa:num(v.sa),ta:num(v.ta),to:v.to==='ia'?'ia':'',sj:(Array.isArray(v.sj)?v.sj:[]).slice(0,12).filter(r=>r&&typeof r==='object'&&typeof r.s==='string').map(r=>({s:sstr(r.s,80),t:veilleTerm(String(r.t||'')),tn:veilleTnOk(r.tn),r:r.r==='inconnu'?'inconnu':''}))};});   // A1044
   return o;}
 let veille=sanitizeVeille(null),_veilleAvant=false;   // A1025 : `_veilleAvant` — l'état gardé est d'avant `on` et vaut « active » : à écrire, et à apprendre au compte (`Sync._syncEtat`)
-try{const brut=JSON.parse(localStorage.getItem(spaceKey(VEILLE_KEY))||'null');veille=sanitizeVeille(brut);_veilleAvant=!!brut&&typeof brut==='object'&&typeof brut.on!=='boolean'&&veille.on;}catch(e){}
+/* A1092 — LIRE L'ÉTAT GARDÉ NE DOIT JAMAIS LE PERDRE. `sanitizeVeille` tourne ICI, au chargement du script : toute
+   fonction qu'elle appelle doit être une DÉCLARATION (`function f(){}`, remontée), jamais un `const f=…` écrit plus bas,
+   encore dans sa zone morte à cette ligne. `veilleSujKey`, `veilleTnOk` et `veillePlat` l'étaient depuis la 6.7 : un
+   état portant un périmètre par sujet levait une ReferenceError, rattrapée en silence, et la veille repartait vide —
+   éteinte, choix par élément et parutions écartées perdus, puis écrasés au premier enregistrement. Si la lecture échoue
+   encore, l'état brut est mis de côté (`ac-veille-ko`) avant tout enregistrement. Témoin : audit-doctrine, A1092. */
+{let brut=null,txt=null;try{txt=localStorage.getItem(spaceKey(VEILLE_KEY));brut=JSON.parse(txt||'null');veille=sanitizeVeille(brut);_veilleAvant=!!brut&&typeof brut==='object'&&typeof brut.on!=='boolean'&&veille.on;}
+  catch(e){try{if(txt)localStorage.setItem(spaceKey(VEILLE_KEY+'-ko'),txt);}catch(x){}try{console.error('[veille] état gardé illisible',e);}catch(x){}}}
 const veilleSocs=()=>VEILLE_SOCS.concat(veille.socx||[]);
 // A875 : les RÉGLAGES (ce qui se synchronise en bloc). Tout enregistrement qui les change date le bloc et le marque à envoyer.
 const veilleCfg=v=>JSON.stringify([v.scope,v.socs,v.socx,v.pause,v.els,v.on===true]);   // A1025 : « activée » est un réglage — il suit le compte
@@ -14853,7 +14860,7 @@ function veilleSuggOk(v){const out=[];(Array.isArray(v)?v:[]).forEach(x=>{if(!Ar
    Rien n'est deviné : ce qui n'est pas un titre du protocole n'est jamais proposé. Tout se corrige sujet par sujet
    (`veille.els[id]={m:'sj',d}` : `-` ne pas suivre, `+` garder malgré une borne, `T:terme` un autre terme). */
 const VEILLE_SUJ_GEN=/^(introduction|preambule|generalites?|definitions?|epidemiologie|physiopathologie|rappels?( anatomiques?)?|anatomie|clinique|diagnostics?( positif| differentiels?)?|examens?( cliniques?| complementaires| paracliniques)?|interrogatoire|signes?( de gravite| cliniques)?|criteres?( de gravite)?|gravite|bilans?( biologiques?| paracliniques?| initial)?|imagerie|radiographies?|biologie|traitements?( medical)?|therapeutiques?|prise en charge.*|conduite a tenir.*|cat|orientation|hospitalisation|surveillance|evolution|complications?|prevention|education|sortie|consignes?( de sortie)?|ordonnances?|references?|bibliographie|sources?|annexes?|resume|points? cles?|a retenir|messages? cles?|objectifs?|algorithmes?|arbres? decisionnels?|contacts?|numeros? utiles|medicaments?|posologies?|doses?|materiel|indications?|contre indications?|antalgie|analgesie|immobilisation|suivi|reevaluation|cotations?|scores?|tableaux?|figures?|notes?)$/;
-const veilleSujKey=s=>veillePlat(s).replace(/\s+/g,' ').trim().slice(0,60);
+function veilleSujKey(s){return veillePlat(s).replace(/\s+/g,' ').trim().slice(0,60);}
 // Les sujets d'un protocole (PURE, testée) : ses titres « # » et « ## », sans numéro, sans rubrique passe-partout, douze au plus ; deux au moins, sinon aucun.
 function veilleSujets(md){const out=[];let code=false;
   String(md||'').replace(/\r\n?/g,'\n').split('\n').forEach(l=>{if(/^\s*```/.test(l))code=!code;const m=!code&&l.match(/^#{1,2}\s+(.+)$/);if(!m||out.length>=12)return;
@@ -14865,7 +14872,7 @@ function veilleSujetsDe(e){if(!e||Array.isArray(e.blocks)||typeof e.body!=='stri
   const S=veilleSujets(e.body);if(safeMetaId(e.id))_vlSjMemo[e.id]={b:e.body,S};return S;}
 const veilleSjCle=S=>'p1:'+S.map(veilleSujKey).join('|');
 // Les numéros d'arbre MeSH (PURE, testée) ; `veilleTnSous(a,b)` : un terme de `a` est un ANCÊTRE d'un terme de `b`.
-const veilleTnOk=a=>(Array.isArray(a)?a:[]).filter(x=>typeof x==='string'&&/^[A-Z]\d{2}(?:\.\d{3}){0,12}$/.test(x)).slice(0,12);
+function veilleTnOk(a){return (Array.isArray(a)?a:[]).filter(x=>typeof x==='string'&&/^[A-Z]\d{2}(?:\.\d{3}){0,12}$/.test(x)).slice(0,12);}
 const veilleTnSous=(a,b)=>(a||[]).some(x=>(b||[]).some(y=>y.indexOf(x+'.')===0));
 // Les fiches de descripteurs d'une réponse `esummary` de la base MeSH (PURE, testée) : le nom, tous ses synonymes, ses numéros d'arbre.
 function veilleMeshFiches(j,ids){const R=(j&&j.result&&typeof j.result==='object')?j.result:{},out=[];
@@ -15068,7 +15075,7 @@ const VEILLE_SIGLES_FR={acr:'arret cardiaque',rcp:'reanimation cardiopulmonaire'
   sdra:'detresse respiratoire',iot:'intubation',isr:'intubation sequence rapide',vni:'ventilation invasive',hpp:'hemorragie post partum',acd:'acidocetose diabetique',hta:'hypertension arterielle'};
 const VEILLE_EN_FAIBLE=/^(acute|disease|diseases|syndrome|therapy|management|emergency|emergencies|intratracheal|induction|rapid|sequence|with)$/;
 const VEILLE_EN_SYN=Object.assign(Object.create(null),{heart:['cardiac'],hemorrhage:['bleeding','haemorrhage'],edema:['oedema'],craniocerebral:['head','brain','cranial'],pulmonary:['lung','copd'],chronic:['copd'],obstructive:['copd'],hyperkalemia:['hyperkalaemia'],anaphylaxi:['anaphylactic'],asthmaticu:['asthma'],thrombosi:['thromboembolism'],embolism:['thromboembolism']});
-const veillePlat=x=>String(x||'').toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]+/g,' ');
+function veillePlat(x){return String(x||'').toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]+/g,' ');}
 const veilleFold=w=>w.length>4?w.replace(/[sx]$/,''):w;
 // Les mots FRANÇAIS que le titre d'un élément donne à rapprocher (PURE, testée).
 function veilleFrMots(titre){const t=String(titre||''),sg=[];
