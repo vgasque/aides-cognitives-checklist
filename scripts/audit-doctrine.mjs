@@ -14064,6 +14064,19 @@ await sec('A855 · le cas clinique fictif : écrit d’après le texte, refusé 
     apprHome();await __acCalme(300);const rows=[...V.querySelectorAll('[data-apsem]')];o.faits=rows.map(r=>/fait cette semaine/.test(r.textContent)?'✓':'·').join('');
     const L=el=>{const tops=new Set(),wk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=wk.nextNode())){if(!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);for(const b of rg.getClientRects())if(b.width>1)tops.add(Math.round(b.top/4));}return tops.size;};
     o.petits=rows.filter(r=>r.getBoundingClientRect().height<43.5).length;o.deb=document.documentElement.scrollWidth>document.documentElement.clientWidth+1;
+    const _apId0=apprCasHebdo()[0].e.id;
+    // A1038 : un cas de la semaine n'est écrit qu'une fois — revu, repris, jamais redemandé ; fait dès la correction montrée
+    const M=document.getElementById('iaModal'),cas=()=>(V.querySelector('.ap-cas')||{}).textContent||'';const k=q=>{const b=V.querySelector(q);if(b)b.click();};M.classList.remove('on');
+    o.revoirMot=/fait cette semaine · revoir le cas/.test(rows[1].textContent);rows[1].click();await __acCalme(300);
+    o.revoir=!M.classList.contains('on')&&_ap.v==='run'&&_ap.sem==='Régulation'&&/Vous arrivez au domicile/.test(cas());
+    apprHome();await __acCalme(300);V.querySelectorAll('[data-apsem]')[0].click();await __acCalme(300);o.urgDemande=M.classList.contains('on');
+    document.getElementById('iaAns').value=JSON.stringify({situation:'Un homme de 60 ans est retrouvé par sa femme sur le sol de la cuisine, conscient, pâle, et se plaint d’une douleur thoracique depuis une heure.',question:'Que faites-vous ?'});
+    M.querySelector('[data-iaread]').click();await __acCalme(300);M.classList.remove('on');
+    o.urgRun=_ap.v==='run'&&_ap.sem==='Urgences';k('[data-apquit]');await __acCalme(300);
+    const r0=()=>V.querySelectorAll('[data-apsem]')[0];o.urgMot=/commencé · reprendre le cas/.test(r0().textContent)&&!/fait cette semaine/.test(r0().textContent);
+    r0().click();await __acCalme(300);o.urgRejoue=!M.classList.contains('on')&&_ap.sem==='Urgences'&&/Un homme de 60 ans/.test(cas());M.classList.remove('on');
+    k('[data-apvoir]');await __acCalme(200);k('[data-apquit]');await __acCalme(300);
+    apprHome();await __acCalme(300);const G=JSON.parse(localStorage.getItem(spaceKey(APPR_KEY))).sem,Gc=G.c||{};o.urgFait=/fait cette semaine/.test(r0().textContent)&&G.f.Urgences===_apId0&&/Un homme de 60 ans/.test((Gc.Urgences||{}).s||'')&&/Vous arrivez/.test((Gc['Régulation']||{}).s||'');
     ia.t.cas=false;apprRepaint();await __acCalme(200);o.pause=!V.querySelector('[data-apsem]');ia.t.cas=true;
     fiches.length=fiches.findIndex(f=>/^fA895x/.test(f.id));apprRepaint();await __acCalme(200);o.deux=V.querySelectorAll('[data-apsem]').length;return o;},w.id);
   t('A895 · « Cas de la semaine » : trois rangées — Urgences, Régulation, SMUR — sur trois éléments différents ; rien n’est écrit d’avance (« quand vous le touchez ») ; « Un autre cas clinique » reste',
@@ -14072,6 +14085,8 @@ await sec('A855 · le cas clinique fictif : écrit d’après le texte, refusé 
     w.ouvert&&/=== LIEU ===\nRégulation/.test(w.demande)&&w.demande.includes(w.titre),JSON.stringify({o:w.ouvert,titre:w.titre}));
   t('A895 · joué jusqu’au bout, ce cas est « fait cette semaine » (lui seul), gardé sur l’appareil ; l’usage en pause retire la carte ; avec deux éléments capables, deux cas',
     w2.ctx&&w2.fin&&w2.note&&w2.garde&&w2.faits==='·✓·'&&w2.pause&&w2.deux===2&&w2.petits===0&&!w2.deb,JSON.stringify(w2));
+  t('A1038 · un cas de la semaine n’est écrit qu’une fois : fait, sa rangée dit « revoir le cas » et le rejoue sans demande à l’IA ; commencé puis arrêté, « reprendre le cas » le rejoue sans demande ; la correction montrée suffit à le dire fait ; le texte est gardé sur l’appareil',
+    w2.revoirMot&&w2.revoir&&w2.urgDemande&&w2.urgRun&&w2.urgMot&&w2.urgRejoue&&w2.urgFait,JSON.stringify({rm:w2.revoirMot,r:w2.revoir,ud:w2.urgDemande,ur:w2.urgRun,um:w2.urgMot,uj:w2.urgRejoue,uf:w2.urgFait}));
   await page.close();
 });
 
