@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A1088** à la v6.11.0 (lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués ; A1051-A1070 à d'autres lots) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A1088** à la v6.11.0 (lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués ; A1051 au lot v6.10.1 ; A1054-A1070 à d'autres lots) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -659,6 +659,8 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1048 | `lot-v6-9.md` | La correction d'un cas s'arrête à son lieu : l'IA cite ce que le texte dit de faire dans ce lieu (retrouvé à la lettre), le reste est replié ; « hors » si le texte n'en dit rien, retenu par lieu (`appr.hl`) — amende A855, A905 |
 | A1049 | `lot-v6-9.md` | Le cas libre, hors des aides : l'IA choisit le sujet et écrit la correction, étiquetée « non sourcée, à vérifier », aucune dose, aucun texte de l'utilisateur envoyé ; aussi le cas de la semaine d'un lieu non traité — décision de l'auteur, § 2 réécrit d'abord |
 | A1050 | `lot-v6-10.md` | La source d'un cas libre, au choix : sans source, un document (PDF lu sur l'appareil) ou une recommandation de PubMed (résumé) ; chaque ligne de la correction porte sa phrase du document, retrouvée à la lettre — complète A1049 |
+| A1052 | `lot-v6-10-2.md` | Un état de la veille écrit avant `on` (il porte `socs`) vaut « activée » : la veille tournait toujours avant la 6.5 ; la carte « Activer la veille » à la largeur de la page (amende A1025) |
+| A1053 | `lot-v6-10-2.md` | Les choix de veille par élément datés (`veille.elu`) et fusionnés un par un (`veilleElsMerge`) : un appareil sans ces choix ne les efface plus (amende A875) |
 | A1071 | `lot-v6-11.md` | L'ombre des colonnes du catalogue n'est plus coupée par leur défileur (`.ctg-v1,.ctg-v2` : marge négative, même rembourrage) |
 | A1072 | `lot-v6-11.md` | Sous 900 px (`zw900`), le catalogue prend le parcours du téléphone (`ctgEtroit`) ; au bureau et sur tablette couchée il garde ses volets — forme refusée : un seul affichage partout |
 | A1073 | `lot-v6-11.md` | Un seul bord gauche au bureau : Suivi, Moi et Sessions s'alignent sur la colonne de 960 px de l'Accueil (`.home-main>.hv-page`) |

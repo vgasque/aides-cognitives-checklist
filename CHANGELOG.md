@@ -29,6 +29,22 @@ ni des protocoles.
 - **Non fait, et dit** (A1086) : « Essayer » garde son mot au téléphone (A520) ; les rangées de 48 px ne sont pas
   touchées.
 
+## [6.10.2] — 2026-12-04
+La veille ne s'éteint plus à la mise à jour, et un appareil n'efface plus les choix d'un autre (A1052-A1053). Rien à
+faire sur le serveur ; aucun changement du modèle des aides ni des protocoles.
+
+- **Une veille qui tournait le reste (A1052, amende A1025).** Avant la 6.5, la veille tournait toujours. Un état écrit
+  par une version d'avant (sur l'appareil comme sur le compte) vaut donc « activée », même sans trace d'usage : une
+  recherche en échec ne datait rien, et l'état du compte ne portait ni la dernière recherche ni les recherches gardées.
+  Une installation neuve reste éteinte.
+- **Les choix par élément se fusionnent un par un (A1053, amende A875).** « Pas de veille », « À la main » ou
+  « Automatique » voyageaient dans le bloc des réglages, que l'appareil le plus récent recopiait en entier. Un appareil
+  sans ces choix effaçait donc ceux des autres dès qu'il touchait un réglage, par exemple en activant la veille.
+  Désormais chaque choix est daté et fusionné seul : le plus récent gagne, et un choix d'avant, non daté, est toujours
+  gardé. Limite : un appareil resté sur une version d'avant peut encore recopier le bloc entier ; mettez-les à jour.
+- **La carte « Activer la veille » prend la largeur de la page**, comme le sélecteur au-dessus.
+
+
 ## [6.10.0] — 2026-12-04
 Un cas libre se lance avec la source de votre choix (A1050). Rien à faire sur le serveur ; aucun changement du modèle
 des aides ni des protocoles.
@@ -459,15 +475,3 @@ Créer un protocole avec une IA, et chercher ses valeurs dans le document joint 
   corrigée.
 - Le contrôle vaut pour tout protocole qui a un PDF joint. Il n'existe que dans l'éditeur, jamais en session.
 - Limite : un PDF numérisé, sans texte, ne peut pas être lu ; l'écran le dit.
-
-## [5.192.0] — 2026-12-01
-« L'IA peut lire cette bibliothèque » (A899). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à
-redéployer.**
-- Modifier la bibliothèque : un bloc « IA ». Son administrateur peut la fermer à l'IA ; fermer se confirme, rouvrir
-  non. Les autres membres lisent l'état.
-- Fermée : aucun de ses éléments n'est envoyé à une IA, quel que soit le réglage de ses membres — ni lecture d'une
-  parution, ni lecture d'office, ni relecture, ni cas clinique, ni veille app fermée, ni copier-coller.
-- Ces éléments restent cherchés dans PubMed, lus et révisés sans IA.
-- Le serveur refuse aussi une demande pour une bibliothèque fermée, avant de la compter.
-- Ouverte par défaut : rien ne change pour les bibliothèques existantes.
-- Limite : un autre appareil l'apprend à sa synchronisation suivante.
