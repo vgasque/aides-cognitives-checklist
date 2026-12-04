@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## [6.10.2] — 2026-12-04
+La veille ne s'éteint plus à la mise à jour, et un appareil n'efface plus les choix d'un autre (A1052-A1053). Rien à
+faire sur le serveur ; aucun changement du modèle des aides ni des protocoles.
+
+- **Une veille qui tournait le reste (A1052, amende A1025).** Avant la 6.5, la veille tournait toujours. Un état écrit
+  par une version d'avant (sur l'appareil comme sur le compte) vaut donc « activée », même sans trace d'usage : une
+  recherche en échec ne datait rien, et l'état du compte ne portait ni la dernière recherche ni les recherches gardées.
+  Une installation neuve reste éteinte.
+- **Les choix par élément se fusionnent un par un (A1053, amende A875).** « Pas de veille », « À la main » ou
+  « Automatique » voyageaient dans le bloc des réglages, que l'appareil le plus récent recopiait en entier. Un appareil
+  sans ces choix effaçait donc ceux des autres dès qu'il touchait un réglage, par exemple en activant la veille.
+  Désormais chaque choix est daté et fusionné seul : le plus récent gagne, et un choix d'avant, non daté, est toujours
+  gardé. Limite : un appareil resté sur une version d'avant peut encore recopier le bloc entier ; mettez-les à jour.
+- **La carte « Activer la veille » prend la largeur de la page**, comme le sélecteur au-dessus.
+
+
 ## [6.10.0] — 2026-12-04
 Un cas libre se lance avec la source de votre choix (A1050). Rien à faire sur le serveur ; aucun changement du modèle
 des aides ni des protocoles.
@@ -442,21 +458,3 @@ redéployer.**
 - Le serveur refuse aussi une demande pour une bibliothèque fermée, avant de la compter.
 - Ouverte par défaut : rien ne change pour les bibliothèques existantes.
 - Limite : un autre appareil l'apprend à sa synchronisation suivante.
-
-## [5.191.0] — 2026-12-01
-L'IA de l'établissement (A898). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à redéployer.**
-- Administration › Règles : « IA de l'établissement ». Une clé pour tous les comptes approuvés ; le niveau le plus
-  haut, les demandes par jour et par compte, le droit de brancher sa propre clé et les fournisseurs admis ; une
-  consigne par usage ; la consommation en totaux, sans nom.
-- Un membre n'a rien à saisir : « Utiliser l'IA — Fournie par votre établissement ». Le niveau que l'établissement
-  n'ouvre pas est grisé, avec sa raison.
-- « Utiliser ma propre clé » n'apparaît que si l'établissement le permet. Sa propre clé sert alors avant celle de
-  l'établissement.
-- Les limites valent pour tous les comptes, quelle que soit leur clé. Elles sont tenues par le serveur.
-- La consigne de l'établissement est ajoutée par le serveur à chaque demande. Chacun peut la lire ; personne ne peut
-  la retirer.
-- Corrigé : au téléphone, une fenêtre de l'IA ouverte depuis Administration s'ouvrait derrière elle.
-- Corrigé : dans Administration › Règles, un menu de choix se refermait dans le geste qui l'ouvrait.
-- Serveur : les fonctions appelées par la fonction `ia` sont accordées explicitement au rôle de service — celles
-  des versions 5.189 et 5.190 ne l'étaient que par les réglages par défaut du projet.
-- Non vérifié sur un projet Supabase ni avec une vraie clé d'établissement.

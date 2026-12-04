@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-tc2qZp9UJsrzCm4ve7nxcHi8grAVnoP8FYNKjuqttwc='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-mGtba6SYjnqWz8QqqmrgybPjVpiIXowo471FB1bKxIA='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3731,7 +3731,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .vl-list{min-width:0}
   /* A1025 : la carte de la veille éteinte — un titre, ce qui partira, le bouton, la promesse. Bornée à 420 px : au
      bureau, une carte d'une phrase ne s'étire pas sur la page. */
-  .vl-off{max-width:420px;padding:16px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--work)}
+  .vl-off{padding:16px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--work)}
   .vl-off-t{margin:0 0 8px;font-size:var(--t-step);font-weight:800;line-height:1.3;color:var(--ink)}
   .vl-off-p{margin:0 0 16px;font-size:var(--t-body);line-height:1.5;color:var(--ink-2)}
   .vl-off-b{width:100%;min-height:44px}
@@ -11923,7 +11923,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.10.0';
+const APP_VERSION='6.10.2';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14585,9 +14585,12 @@ function veilleLecOk(x){if(!x||typeof x!=='object'||!x.r||typeof x.r!=='object'|
    une requête vers PubMed, la HAS ou Crossref. Écrit par cette version, il fait foi. ABSENT, c'est un état d'AVANT ce
    champ : il vaut « active » si la veille y a déjà servi (une recherche faite, une parution reçue, lue ou écartée, un
    réglage touché) — une installation où elle tournait n'est pas coupée en silence, et l'état d'un compte écrit par un
-   appareil d'avant reste « active » sur les autres. Rien de tout cela (installation neuve) : éteinte. PURE, testée. */
+   appareil d'avant reste « active » sur les autres. Rien de tout cela (installation neuve) : éteinte. PURE, testée.
+   A1052 (amende) : AVANT ce champ, la veille tournait TOUJOURS — tout état écrit par une version d'avant (il porte `socs`,
+   localement comme sur le serveur) vaut donc « active », même sans trace d'usage : la trace pouvait manquer (une
+   recherche en échec ne date rien ; l'état du compte ne voyageait ni avec `at` ni avec `ca`). */
 function veilleAvantOn(x){const n=v=>typeof v==='number'&&isFinite(v)&&v>0,k=o=>!!o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length>0;
-  return !!x&&typeof x==='object'&&(n(x.at)||n(x.cu)||k(x.ca)||k(x.st)||k(x.els)||k(x.pub)||!!(x.fx&&typeof x.fx==='object'&&n(x.fx.at))||!!x.pause||x.scope==='all'||(Array.isArray(x.socx)&&x.socx.length>0));}
+  return !!x&&typeof x==='object'&&!Array.isArray(x)&&(Array.isArray(x.socs)||n(x.at)||n(x.cu)||k(x.ca)||k(x.st)||k(x.els)||k(x.pub)||!!(x.fx&&typeof x.fx==='object'&&n(x.fx.at))||!!x.pause||x.scope==='all'||(Array.isArray(x.socx)&&x.socx.length>0));}
 function sanitizeVeille(x){x=(x&&typeof x==='object')?x:{};
   const ok=VEILLE_SOCS.map(s=>s.id),tiers=VEILLE_TIERS.map(t=>t[0]);
   /* A863 : les revues et sociétés AJOUTÉES par l'utilisateur. Un nom, une abréviation de revue telle que PubMed l'écrit
@@ -14598,7 +14601,7 @@ function sanitizeVeille(x){x=(x&&typeof x==='object')?x:{};
   const o={on:x.on===true||(x.on!==false&&veilleAvantOn(x)),scope:x.scope==='all'?'all':'soc',socs:Array.isArray(x.socs)?x.socs.filter((v,i,a)=>ok.indexOf(v)>=0&&a.indexOf(v)===i):ok.slice(),
     pause:(x.pause==='inf'||/^\d{4}-\d{2}-\d{2}$/.test(String(x.pause||'')))?String(x.pause):'',at:(typeof x.at==='number'&&isFinite(x.at)&&x.at>0)?x.at:0,
     cu:(typeof x.cu==='number'&&isFinite(x.cu)&&x.cu>0)?x.cu:0,   // A875 : l'heure du dernier changement de RÉGLAGE (le bloc le plus récent gagne entre deux appareils)
-    els:Object.create(null),st:Object.create(null),pub:Object.create(null),ca:Object.create(null),socx,fx:{at:0,ids:[]},lec:Object.create(null)};
+    els:Object.create(null),st:Object.create(null),pub:Object.create(null),ca:Object.create(null),socx,fx:{at:0,ids:[]},lec:Object.create(null),elu:Object.create(null)};
   const each=(src,max,fn)=>{if(src&&typeof src==='object'&&!Array.isArray(src))Object.keys(src).slice(-max).forEach(k=>{const v=src[k];if(v&&typeof v==='object')fn(k,v);});};
   const terms=a=>(Array.isArray(a)?a:[]).map(veilleTerm).filter((t,i,l)=>t.length>=2&&l.indexOf(t)===i).slice(0,6);
   const num=v=>(typeof v==='number'&&isFinite(v)&&v>0)?v:0;
@@ -14607,6 +14610,9 @@ function sanitizeVeille(x){x=(x&&typeof x==='object')?x:{};
         if(z==='-'||z==='+')d[kk]=z;else if(typeof z==='string'&&z.slice(0,2)==='T:'){const t=veilleTerm(z.slice(2));if(t.length>=2)d[kk]='T:'+t;}});
       const lab=src=>{const m=Object.create(null);if(src&&typeof src==='object'&&!Array.isArray(src))Object.keys(src).slice(0,24).forEach(q=>{const kk=veilleSujKey(q);if(Object.prototype.hasOwnProperty.call(d,kk)&&typeof src[q]==='string'&&src[q].trim())m[kk]=sstr(src[q],80);});return m;};   // A1047 : le nom de la section corrigée, et celui d'où la correction a été reportée
       if(Object.keys(d).length)o.els[k]={m:'sj',t:[],d,n:lab(v.n),r:lab(v.r)};return;}const t=terms(v.t);if(t.length)o.els[k]={m:'man',t};});
+  /* A1053 : `elu[id]` = l'heure du dernier choix fait sur CET élément (« Pas de veille », « À la main », retour à
+     « Automatique » compris) — entre deux appareils, le choix le plus récent gagne, élément par élément. */
+  if(x.elu&&typeof x.elu==='object'&&!Array.isArray(x.elu))Object.keys(x.elu).slice(-1200).forEach(k=>{const u=num(x.elu[k]);if(safeMetaId(k)&&u)o.elu[k]=u;});
   /* A875 : `u` = l'heure du dernier changement de CETTE entrée (à défaut, `at`) — entre deux appareils, la plus récente
      gagne. Une entrée REMISE À ZÉRO est gardée (`s:''`, `u`) : retirée, elle reviendrait de l'autre appareil. */
   each(x.st,3000,(k,v)=>{if(!VEILLE_PUB_RX.test(k))return;const s=['lu','ec','cf','re'].indexOf(v.s)>=0?v.s:'',u=num(v.u)||num(v.at),ai=v.ia&&typeof v.ia==='object'&&['contredit','nuance','confirme','rien','vide'].indexOf(v.ia.v)>=0&&safeMetaId(v.ia.e)?{e:v.ia.e,v:v.ia.v,at:num(v.ia.at)}:null;   // A893 : `ia` — cette parution a déjà été lue d'office (par cet appareil ou un autre)
@@ -15219,7 +15225,8 @@ function veilleElOpen(id){_vlAdd=null;const e=suiviEnt(id);if(!e)return;const s=
 function veilleElSave(){const E=_vlEl;if(!E)return;const inp=document.getElementById('vlTerms');if(inp)E.t=inp.value;
   const t=E.t.split(',').map(veilleTerm).filter((x,i,l)=>x.length>=2&&l.indexOf(x)===i).slice(0,6);
   if(E.m==='man'&&!t.length){toast('⚠ Écrivez au moins un terme, ou choisissez « Automatique ».',4000,true);return;}
-  if(E.m==='off')veille.els[E.id]={m:'off',t:[]};else if(E.m==='man')veille.els[E.id]={m:'man',t};else if(E.d&&Object.keys(E.d).length){const garde=src=>{const m=Object.create(null);Object.keys(src||{}).forEach(k=>{if(Object.prototype.hasOwnProperty.call(E.d,k))m[k]=src[k];});return m;};veille.els[E.id]={m:'sj',t:[],d:Object.assign(Object.create(null),E.d),n:garde(E.n),r:garde(E.r)};}else delete veille.els[E.id];   // A1044 : automatique, corrigé
+  if(E.m==='off')veille.els[E.id]={m:'off',t:[]};else if(E.m==='man')veille.els[E.id]={m:'man',t};else if(E.d&&Object.keys(E.d).length){const garde=src=>{const m=Object.create(null);Object.keys(src||{}).forEach(k=>{if(Object.prototype.hasOwnProperty.call(E.d,k))m[k]=src[k];});return m;};veille.els[E.id]={m:'sj',t:[],d:Object.assign(Object.create(null),E.d),n:garde(E.n),r:garde(E.r)};}else delete veille.els[E.id];
+  veille.elu[E.id]=etatTic(veille.elu[E.id]);   // A1053 : ce choix est daté, il se fusionne seul   // A1044 : automatique, corrigé
   _vlEl=null;veilleElModal.classList.remove('on');veilleSave();veilleRepaint();veilleRun(false);}
 /* A881 — LA VEILLE SE RÈGLE AUSSI LÀ OÙ L'ON ÉCRIT L'ÉLÉMENT (question de l'auteur : « possibilité de décider de la veille
    lors de l'édition ou de la création ? dans Identité ? »). Une rangée sous « À revérifier » : l'état en une ligne et
@@ -16174,17 +16181,32 @@ function etatDirtyGet(){try{const o=JSON.parse(localStorage.getItem(spaceKey(ETA
 function etatMark(k,v){if(ETAT_K.indexOf(k)<0)return;try{const o=etatDirtyGet();if(v===false)delete o[k];else o[k]=1;localStorage.setItem(spaceKey(ETAT_DIRTY),JSON.stringify(o));}catch(e){}}
 function etatDirty(k){etatMark(k);if(Auth.signedIn()&&!linkShared())Sync.schedule();}
 // Ce qui voyage (PURE, testée) : jamais les caches de la veille, jamais ce que l'appareil sait de la clé d'IA.
-function etatOut(k,v){return k==='veille'?{cu:v.cu||0,on:v.on===true,scope:v.scope,socs:v.socs,socx:v.socx,pause:v.pause,els:v.els,st:v.st}:{cu:v.cu||0,on:v.on,t:v.t,cons:v.cons,rev:v.rev,auto:v.auto,cap:v.cap,bg:v.bg};}
-const etatAContenu=k=>k==='veille'?(veille.cu>0||Object.keys(veille.st).length>0):ia.cu>0;
+function etatOut(k,v){return k==='veille'?{cu:v.cu||0,on:v.on===true,scope:v.scope,socs:v.socs,socx:v.socx,pause:v.pause,els:v.els,elu:v.elu,st:v.st}:{cu:v.cu||0,on:v.on,t:v.t,cons:v.cons,rev:v.rev,auto:v.auto,cap:v.cap,bg:v.bg};}
+const etatAContenu=k=>k==='veille'?(veille.cu>0||Object.keys(veille.st).length>0||Object.keys(veille.els).length>0):ia.cu>0;   // A1053 : des choix par élément partent aussi
 /* LA FUSION (PURE, testée). `loc` : l'état de l'appareil ; `rem` : ce que rend le serveur — une donnée ENTRANTE, qui
    passe par l'assainisseur (règle 5). Rend l'état fusionné, `change` (l'appareil doit l'adopter) et `pousse` (le serveur
    n'a pas tout ce que l'appareil a). */
+/* A1053 — LES CHOIX PAR ÉLÉMENT SE FUSIONNENT UN PAR UN (amende A875). Ils voyageaient dans le bloc des réglages, que
+   l'appareil le plus récent recopiait EN ENTIER : un appareil sans ces choix (état neuf), dès qu'il touchait un réglage
+   — activer la veille —, effaçait ceux de tous les autres. Désormais : un élément daté des deux côtés (`elu`) prend le
+   choix le plus récent, absence comprise (« Automatique ») ; daté d'un seul côté, ce côté gagne ; daté nulle part (un
+   choix d'avant ce champ), on GARDE ce qui existe — l'appareil d'abord, sinon le compte. Un choix ne se perd jamais
+   par la synchro. PURE, testée. */
+function veilleElsMerge(l,r){const els=Object.create(null),elu=Object.create(null),le=l.els||{},re=r.els||{},lu=l.elu||{},ru=r.elu||{};let change=false,pousse=false;
+  const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),J=JSON.stringify,ids=new Set([...Object.keys(le),...Object.keys(re),...Object.keys(lu),...Object.keys(ru)]);
+  ids.forEach(id=>{const a=lu[id]||0,b=ru[id]||0;let src;
+    if(a||b)src=b>a?'r':'l';else src=has(le,id)?'l':'r';
+    const e=src==='r'?re[id]:le[id],u=src==='r'?b:a;if(e)els[id]=e;if(u)elu[id]=u;
+    const lj=J(has(le,id)?le[id]:null)+'|'+(a||0),rj=J(has(re,id)?re[id]:null)+'|'+(b||0),vj=J(e||null)+'|'+(u||0);
+    if(vj!==lj)change=true;if(vj!==rj)pousse=true;});
+  return {els,elu,change,pousse};}
 function etatMerge(k,loc,rem){
   if(k==='ia'){const l=sanitizeIa(loc),r=sanitizeIa(rem);
     if(r.cu>l.cu)return {v:Object.assign({},l,{on:r.on,t:r.t,cons:r.cons,rev:r.rev,auto:r.auto,cap:IA_CAPS.indexOf(+(rem&&rem.cap))>=0?r.cap:l.cap,bg:[0,1,2,3].indexOf(rem&&rem.bg)>=0?r.bg:l.bg,cu:r.cu})   /* A896 : un appareil d'avant n'écrit pas de plafond — on garde le sien */,change:true,pousse:false};
     return {v:l,change:false,pousse:l.cu>r.cu};}
   const l=loc,r=sanitizeVeille(rem),v=Object.assign({},l);let change=false,pousse=false;
-  if(r.cu>l.cu){v.scope=r.scope;v.socs=r.socs;v.socx=r.socx;v.pause=r.pause;v.els=r.els;v.cu=r.cu;change=true;}else if(l.cu>r.cu)pousse=true;
+  if(r.cu>l.cu){v.scope=r.scope;v.socs=r.socs;v.socx=r.socx;v.pause=r.pause;v.cu=r.cu;change=true;}else if(l.cu>r.cu)pousse=true;
+  {const E=veilleElsMerge(l,r);v.els=E.els;v.elu=E.elu;if(E.change)change=true;if(E.pousse)pousse=true;}   // A1053 : les choix par élément, un par un — jamais le bloc entier
   /* A1025 : « activée » ne s'éteint jamais par la synchro d'un appareil qui n'a rien choisi. Un compte qui l'a activée
      quelque part (ou dont un appareil d'avant ce champ a écrit l'état : `veilleAvantOn`) reste actif ici ; un appareil
      où elle est active et que le serveur dit éteinte le lui apprend. On l'arrête par la pause, qui voyage. */
@@ -47234,7 +47256,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
   window.__ac_test__={lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
-    txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,
+    txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
     pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,monPick,reviewNotes,stepNote,stepShortcut,carryParts,stepsDone,stepsSurTxt,
