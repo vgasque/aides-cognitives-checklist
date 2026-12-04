@@ -1320,6 +1320,24 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('A759 : imgApply — la galerie ET le bloc qui partage l’image suivent', [A.imgApply(e,pl.map),e.images[0].data===pl.map.get(a).data,e.blocks[0].image===pl.map.get(a).data,e.blocks[0].imageW], [1,true,true,1000]);
    const pr={body:'# T\n![](img:p1)\n| ![](img:p2) |\n![légende](img:p3)',images:[{id:'p1',data:U(800)},{id:'p2',data:U(800)},{id:'p3',data:U(800)}]};
    eq('A759 : imgTrim — dans l’ordre tant que ça tient, le reste retiré AVEC ses références', [A.imgTrim(pr,1000),pr.images.map(x=>x.id),/img:p2|img:p3/.test(pr.body),/img:p1/.test(pr.body)], [2,['p1'],false,true]);}
+  /* A1040 : l'exemple montré est la plus lourde des plus touchées ; le plafond se dit comme un TOTAL ; une page Notion compte
+     chacune de ses images une fois, et rien d'autre. */
+  {const U=n=>'data:image/webp;base64,'+'A'.repeat(n),M=1048576,K=1024;
+   const lourde=U(2800),moyenne=U(1600),capture=U(276);   // 2 100, 1 200, 207 o (proportions d'une photo et d'une capture)
+   const pl={n:3,map:new Map([[capture,{data:U(220),p:1,o0:207*K,o:165*K}],[lourde,{data:U(2400),p:1,o0:2100*K,o:1850*K}],[moyenne,{data:U(1400),p:1,o0:1200*K,o:1060*K}]])};
+   eq('A1040 : à marche égale, l’exemple est la plus LOURDE (pas la capture qui gagne le plus en relatif)', A.imgPlanDit(pl).top.map(t=>t.oa/K), [2100,1200,207]);
+   pl.map.get(capture).p=3;
+   eq('A1040 : une image réduite (marche plus forte) passe toujours devant', A.imgPlanDit(pl).top.map(t=>t.oa/K), [207,2100,1200]);
+   eq('A1040 : la tête de la rangée et la limite disent le TOTAL et le nombre',
+     [A.imgTeteTxt(24,11.4*M,false),A.imgTeteTxt(1,12*M,true),A.imgTotTxt(12.4*M),A.imgLimTxt(false)],
+     ['24 images · 11,4 Mo au total — 10 Mo au plus par protocole','1 image · 12,0 Mo au total — 10 Mo au plus par aide','12,4 Mo au total','Limite : 10 Mo d’images au total par protocole, toutes images confondues.']);
+   const cv=document.createElement('canvas');cv.width=40;cv.height=30;const g=cv.getContext('2d');
+   const png=c=>{g.fillStyle=c;g.fillRect(0,0,40,30);g.fillRect(3,3,9,9);return Uint8Array.from(atob(cv.toDataURL('image/png').split(',')[1]),x=>x.charCodeAt(0));};
+   const en=new TextEncoder(),i1=png('#123'),i2=png('#456'),i3=png('#789');
+   const r=await A.notionRefs([{name:'P.md',data:en.encode('# P\n\n![](P/a.png)\n\n![](P/b.png)\n\n![](P/a.png)\n')},{name:'P/a.png',data:i1},{name:'P/b.png',data:i2},
+     {name:'Q.md',data:en.encode('# Q\n\n![](P/c.png)\n')},{name:'P/c.png',data:i3}]);
+   const P=r.protocols.find(x=>x.title==='P'),somme=P.images.reduce((t,im)=>t+A.imgOctets(im.data),0);
+   eq('A1040 : Notion — le total d’une page est la somme de SES images, chacune une fois (citée deux fois, l’autre page à part)', [P.images.length,A.imgsOctets(P)===somme,somme>0], [2,true,true]);}
   /* A758 : l'import HTML de Notion retrouve ce que la page écrit autrement, nomme la vraie raison d'un manque, garde la liste. */
   {eq('A758 : notionLoose — accents, espaces, apostrophe, casse et identifiant de page ramenés',
      [A.notionLoose('Douleur thoracique (écho ECMU)/Capture d’écran 2025-05-14 à 18.05.03.png'),A.notionLoose('Douleur thoracique (echo ECMU) 1375309f24398050b128e091a23c92c7/Capture_decran_2025-05-14_a_18.05.03.png')],

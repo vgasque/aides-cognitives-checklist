@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-1QRIChvhA4X1NMh1y4f5a3gmXm3rnXPagB8esc9unYs='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-17fKGz/09mlTOmCPEfdSVS6+zT+Vliieg1AbS/j6xiM='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -36035,6 +36035,12 @@ function imgJauge(n){n=Math.max(0,Number(n)||0);
   if(n>MAX_IMG_TOTAL)return {etat:'over',txt:'△ '+imgMo(n).replace(' Mo','')+' / '+IMG_MAX_MO+' Mo d’images',pct:Math.round(n/MAX_IMG_TOTAL*100)};
   if(n>=MAX_IMG_TOTAL*.8)return {etat:'warn',txt:'△ '+imgMo(n).replace(' Mo','')+' / '+IMG_MAX_MO+' Mo'};
   return {etat:'ok',txt:imgMo(n)};}
+/* A1040 — LE PLAFOND EST UN TOTAL, ET LES MOTS LE DISENT. « Images au-delà de 10 Mo · 11,4 Mo » se lisait « des images
+   de plus de 10 Mo » : l'auteur cherchait l'image fautive, alors qu'aucune ne pèse 10 Mo — c'est leur SOMME, par aide ou
+   par protocole. La tête dit donc le nombre, le total et la limite ; la feuille de même. PURES. */
+const imgTotTxt=n=>imgMo(n)+' au total';
+const imgLimTxt=fem=>'Limite : '+IMG_MAX_MO+' Mo d’images au total par '+(fem?'aide':'protocole')+', toutes images confondues.';
+const imgTeteTxt=(k,n,fem)=>nb(k,'image')+' · '+imgTotTxt(n)+' — '+IMG_MAX_MO+' Mo au plus par '+(fem?'aide':'protocole');
 /* LE PLAN — l'algorithme, l'encodeur INJECTÉ (`enc(data,dim,q)` → {data,w,h}|null : testable sans canvas). `datas` :
    data → copies. Rend {map: data → {data,w,h,p,o0,o}, avant, apres, ok, n} ; `stop()` vrai → null (abandon). Une
    recompression n'est retenue que si elle gagne au moins 3 % (sinon l'image ne change pas). */
@@ -36051,11 +36057,13 @@ async function imgPlan(datas,budget,enc,prog,stop){
       if(b<a*.97){tot-=(a-b)*it.k;map.set(it.data,{data:r.data,w:r.w,h:r.h,p,o0:it.o,o:b});}}}
   return {map,avant,apres:tot,ok:tot<=budget,n:items.length};}
 /* Ce que le plan DIT (la feuille et la bande de l'atelier) : combien réencodées à taille gardée (et la qualité la plus
-   basse employée), combien réduites (et la plus petite taille), combien inchangées ; les trois plus touchées (marche la
-   plus forte d'abord, puis le gain relatif) pour la comparaison. PURE. */
+   basse employée), combien réduites (et la plus petite taille), combien inchangées ; les trois plus touchées pour la
+   comparaison — marche la plus forte d'abord, puis LA PLUS LOURDE AVANT (A1040 : départagées par le gain relatif, une
+   capture de 205 Ko, qui gagne 20 %, passait devant une photo de 2 Mo qui en gagne 12 — l'exemple montré n'était pas
+   l'image que l'auteur sait lourde), puis l'octet gagné. PURE. */
 function imgPlanDit(plan){const v=[...plan.map.entries()],q=v.filter(([,r])=>IMG_PALIERS[r.p].dim>=1180),t=v.filter(([,r])=>IMG_PALIERS[r.p].dim<1180);
   const qMin=q.length?Math.round(Math.min(...q.map(([,r])=>IMG_PALIERS[r.p].q))*100):0,dMin=t.length?Math.min(...t.map(([,r])=>IMG_PALIERS[r.p].dim)):0;
-  const top=v.slice().sort((a,b)=>b[1].p-a[1].p||(1-b[1].o/b[1].o0)-(1-a[1].o/a[1].o0)).slice(0,3).map(([d,r])=>({avant:d,apres:r.data,oa:r.o0,ob:r.o}));
+  const top=v.slice().sort((a,b)=>b[1].p-a[1].p||b[1].o0-a[1].o0||(b[1].o0-b[1].o)-(a[1].o0-a[1].o)).slice(0,3).map(([d,r])=>({avant:d,apres:r.data,oa:r.o0,ob:r.o}));
   return {q:q.length,qMin,t:t.length,dMin,inchangees:plan.n-v.length,top};}
 // L'encodeur réel : une data-URL réencodée par le canvas (même encodeur que `downscale`).
 function imgEnc(data,dim,q){return new Promise(res=>{const img=new Image();img.onload=()=>{let r=null;try{r=_imgEncode(img,dim,q);}catch(e){}res(r);};img.onerror=()=>res(null);img.src=data;});}
@@ -36198,8 +36206,8 @@ function _imgzEnd(v){const m=imgzModal();if(m)m.classList.remove('on');_imgzStop
 function imgzPropose(datas,o){if(_imgzRes)_imgzEnd(null);
   const m=imgzModal(),body=document.getElementById('imgzBody');if(!m||!body)return Promise.resolve(null);
   _imgzStop=false;const tot=[...datas].reduce((t,[d,k])=>t+imgOctets(d)*k,0);
-  document.getElementById('imgzTitle').textContent='Les images dépasseraient '+IMG_MAX_MO+' Mo';
-  body.innerHTML=`<p class="imgz-ctx">${esc(o.ctx||'')}${o.ctx?' · ':''}<span class="imgz-wn">${esc(imgMo(tot))}</span></p>`
+  document.getElementById('imgzTitle').textContent='Les images dépasseraient '+IMG_MAX_MO+' Mo au total';   // A1040 : le TOTAL, jamais une image seule
+  body.innerHTML=`<p class="imgz-ctx">${esc(o.ctx||'')}${o.ctx?' · ':''}<span class="imgz-wn">${esc(imgTotTxt(tot))}</span></p>`
     +`<div class="imgz-calc" role="status"><b>Recherche de la compression la plus douce…</b><div class="imgz-bar"><i></i></div><span class="imgz-pg">0 / ${datas.size} images</span></div>`
     +`<p class="imgz-s">Rien n’est encore modifié. Les plus lourdes d’abord ; dès que l’ensemble tient sous ${IMG_MAX_MO} Mo, la recherche s’arrête.</p>`
     +`<div class="dlg-actions"><button type="button" class="btn" id="imgzCancel">Annuler</button></div>`;
@@ -36214,7 +36222,7 @@ function imgzPropose(datas,o){if(_imgzRes)_imgzEnd(null);
       body.innerHTML=`<p class="imgz-ctx">${esc(o.ctx||'')}</p>`
         +`<div class="imgz-g"><span>Sans</span><span class="imgz-tr"><i class="w" style="width:100%"></i></span><span class="imgz-wn">△ ${esc(imgMo(plan.avant))}</span>`
         +`<span>Avec</span><span class="imgz-tr"><i style="width:${w(plan.apres)}%"></i></span><span class="imgz-v">${esc(imgMo(plan.apres))}</span>`
-        +`<span class="imgz-s imgz-lim">Limite : ${IMG_MAX_MO} Mo d’images par ${o.fem?'aide':'protocole'}.</span></div>`
+        +`<span class="imgz-s imgz-lim">${esc(imgLimTxt(o.fem))}</span></div>`
         +`<div class="imgz-l">${imgPlanLignes(dit,plan)}</div><div class="imgz-cbox"></div>`
         +`<div class="dlg-actions imgz-acts"><button type="button" class="btn primary" id="imgzYes">${esc(o.oui||'Compresser')}</button>`
         +`<button type="button" class="btn" id="imgzNo">Ne pas compresser${o.nonSub?`<span class="imgz-sub">${esc(o.nonSub)}</span>`:''}</button></div>`;
@@ -39254,11 +39262,11 @@ function impImgzEnt(r){const tg=r.into&&protocols.find(x=>x.id===r.into);if(!tg)
   const ims=(tg.images||[]).slice();(r.o.images||[]).forEach(im=>{if(im&&im.id&&!ims.some(x=>x.id===im.id))ims.push(im);});return {images:ims};}
 function impImgzSans(e){let t=0,k=0;const ims=(e.images||[]).filter(im=>im&&im.data);for(const im of ims){const o=imgOctets(im.data);if(t+o<=MAX_IMG_TOTAL){t+=o;k++;}}return {k,n:ims.length};}
 function impImgzHtml(r){const z=_impImgz[r.key];if(!z)return '';
-  const tete=`<b class="imp-imgz-h">△ Images au-delà de ${IMG_MAX_MO} Mo · ${esc(imgMo(z.tot))}</b>`;
+  const tete=`<b class="imp-imgz-h">△ ${esc(imgTeteTxt(z.n,z.tot,r.fem&&!r.into))}</b>`;   // A1040 : le total et le nombre, pas « images au-delà de 10 Mo »
   if(z.etat==='calc')return `<div class="imp-imgz" data-impimgz="${esc(r.key)}">${tete}<span class="imgz-s" role="status">Recherche de la compression la plus douce…</span></div>`;
   const i=z.choix==='n'?1:0,S=z.sans;
   return `<div class="imp-imgz" data-impimgz="${esc(r.key)}"><div class="imp-imgz-r">${tete}`
-    +`<div class="seg imp-imgz-seg" role="radiogroup" aria-label="Images au-delà de ${IMG_MAX_MO} Mo" style="--seg-n:2;--seg-i:${i}"><span class="seg-pill" aria-hidden="true"></span>`
+    +`<div class="seg imp-imgz-seg" role="radiogroup" aria-label="Images : ${IMG_MAX_MO} Mo au plus au total" style="--seg-n:2;--seg-i:${i}"><span class="seg-pill" aria-hidden="true"></span>`
     +`<button type="button" class="seg-btn${i===0?' on':''}" role="radio" aria-checked="${i===0}" data-imgzc="c"${z.plan.map.size?'':' disabled'}>Compresser → ${esc(imgMo(z.plan.apres))}</button>`
     +`<button type="button" class="seg-btn${i===1?' on':''}" role="radio" aria-checked="${i===1}" data-imgzc="n">Ne pas compresser : ${S.k} image${S.k>1?'s':''} sur ${S.n}</button></div>`
     +`<button type="button" class="imp-cmp" data-imgzcmp aria-expanded="${z.open?'true':'false'}">${z.open?'Masquer':'Comparer'}</button></div>`
@@ -39269,7 +39277,7 @@ function impImgzPaint(r){const el=document.querySelector(`#impList [data-impimgz
 let _impImgzQ=Promise.resolve();
 function impImgzCalc(r){const e=impImgzEnt(r),tot=imgsOctets(e);
   if(tot<=MAX_IMG_TOTAL){delete _impImgz[r.key];impImgzPaint(r);return;}
-  const tok=_impImgzTok,z=_impImgz[r.key]={etat:'calc',tot,choix:'c',sans:impImgzSans(e),open:false};impImgzPaint(r);
+  const tok=_impImgzTok,z=_impImgz[r.key]={etat:'calc',tot,n:(e.images||[]).filter(im=>im&&im.data).length,choix:'c',sans:impImgzSans(e),open:false};impImgzPaint(r);
   _impImgzQ=_impImgzQ.then(()=>tok!==_impImgzTok||_impImgz[r.key]!==z?null:imgPlan(imgDatas(e),MAX_IMG_TOTAL,imgEnc,null,()=>tok!==_impImgzTok||_impImgz[r.key]!==z))
     .then(plan=>{if(!plan||tok!==_impImgzTok||_impImgz[r.key]!==z)return;z.etat='ok';z.plan=plan;z.dit=imgPlanDit(plan);if(!plan.map.size)z.choix='n';impImgzPaint(r);})
     .catch(()=>{});}
@@ -46765,7 +46773,7 @@ if(location.search.indexOf('__acdebug')>=0){
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
   window.__ac_test__={lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
-    mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
+    mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgTotTxt,imgLimTxt,imgTeteTxt,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     txNorm,ficheHaystack,protocolHaystack,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
