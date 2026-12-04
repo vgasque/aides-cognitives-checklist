@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A1047** à la v6.8.0 (lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A1049** à la v6.9.0 (lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -656,6 +656,8 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1045 | `lot-v6-7.md` | L'IA écrit le descripteur de chaque sujet (titre et titres de sections seulement), MeSH le vérifie ; sans IA, la règle du titre par sujet ; fonction `ia` à redéployer (tâche `mesh`) |
 | A1046 | `lot-v6-7-1.md` | La recherche du serveur se dit en seconde ligne de la carte d'état de la veille : « Cherchée aussi par le serveur, chaque semaine : dernier passage le … » (amende A897) |
 | A1047 | `lot-v6-8.md` | Une correction de périmètre suit sa section renommée (mots du titre en commun, la moitié au moins ; sinon la section qui prend sa place et partage un mot) et le dit (« reportée de « … » ») ; seuls les sujets neufs sont cherchés ; ce qui ne trouve plus sa section est listé sous « Corrections sans section », « Oublier » — amende A1044 |
+| A1048 | `lot-v6-9.md` | La correction d'un cas s'arrête à son lieu : l'IA cite ce que le texte dit de faire dans ce lieu (retrouvé à la lettre), le reste est replié ; « hors » si le texte n'en dit rien, retenu par lieu (`appr.hl`) — amende A855, A905 |
+| A1049 | `lot-v6-9.md` | Le cas libre, hors des aides : l'IA choisit le sujet et écrit la correction, étiquetée « non sourcée, à vérifier », aucune dose, aucun texte de l'utilisateur envoyé ; aussi le cas de la semaine d'un lieu non traité — décision de l'auteur, § 2 réécrit d'abord |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |

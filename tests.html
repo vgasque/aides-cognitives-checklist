@@ -1146,7 +1146,19 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('iaCas : une dose ou un volume → le cas entier est refusé', [A.iaCas({situation:S+' Il a reçu 0,5 mg d’adrénaline.'}).err,A.iaCas({situation:S+' Remplissage de 500 mL.'}).err,A.iaCas({situation:S,question:'Donnez-vous 1 g ?'}).err].join('|'), 'dose|dose|dose');
     eq('iaCas : trop court ou absent → rien ; question absente → « Que faites-vous ? »', [A.iaCas({situation:'Un patient.'}),A.iaCas(null),A.iaCas({situation:S}).question].join('|'), '||Que faites-vous ?');
     const P=A.iaPrompt('cas',{lieu:'SMUR',texte:'T'},'');
-    eq('iaPrompt (cas) : la consigne par défaut, les règles, le lieu, le texte', [/^Tu es un médecin urgentiste senior/.test(P),/AUCUNE dose/.test(P),/=== LIEU ===\nSMUR\n\n=== TEXTE ===\nT$/.test(P)].join('|'), 'true|true|true');}
+    eq('iaPrompt (cas) : la consigne par défaut, les règles, le lieu, le texte', [/^Tu es un médecin urgentiste senior/.test(P),/AUCUNE dose/.test(P),/=== LIEU ===\nSMUR\n\n=== TEXTE ===\nT$/.test(P)].join('|'), 'true|true|true');
+    /* A1048 — le cas ciblé sur son lieu */
+    const TX='État de mal\n\nRégulation\n- Faire décrire les mouvements anormaux à l’appelant\n- Engager le SMUR si la crise dure\n\nSur place\n- Monitorage : scope, PA, SpO2';
+    const C1=A.iaCas({situation:S,question:'Que faites-vous ?',cite:['Engager le SMUR si la crise dure','Faire décrire les mouvements anormaux à l’appelant','Inventé de toutes pièces par l’IA','Engager le SMUR si la crise dure']},TX);
+    eq('iaCas (A1048) : les extraits retrouvés à la lettre, sans doublon, dans l’ordre du texte ; l’inventé écarté', JSON.stringify(C1.cite), JSON.stringify(['Faire décrire les mouvements anormaux à l’appelant','Engager le SMUR si la crise dure']));
+    eq('iaCas (A1048) : aucun extrait vrai → rien ; « hors » → err lieu ; la dose reste refusée avant tout', [A.iaCas({situation:S,cite:['nulle part']},TX),A.iaCas({hors:true},TX).err,A.iaCas({situation:S+' Il a reçu 2 mg.',cite:['Engager le SMUR si la crise dure']},TX).err].join('|'), '|lieu|dose');
+    eq('iaPrompt (cas, A1048) : la question et les extraits s’arrêtent au lieu ; « hors » prévu', [/DANS CE LIEU/.test(P),/"cite":\["…"\]/.test(P),/\{"hors":true\}/.test(P),/En régulation : analyser l’appel/.test(P)].join('|'), 'true|true|true|true');
+    /* A1049 — le cas libre */
+    const L1=A.iaCas({sujet:'  Crise convulsive prolongée ',situation:S,question:'Quel moyen engagez-vous ?',attendus:['Faire protéger la tête et mettre en PLS','Engager un SMUR','x','Faire protéger la tête et mettre en PLS']},null,true);
+    eq('iaCas (A1049) : sujet, attendus dédoublonnés, une ligne trop courte écartée', JSON.stringify([L1.sujet,L1.att]), JSON.stringify(['Crise convulsive prolongée',['Faire protéger la tête et mettre en PLS','Engager un SMUR']]));
+    eq('iaCas (A1049) : une dose dans la correction refuse le cas entier ; sans sujet ou avec moins de deux attendus, rien ; « hors » ignoré', [A.iaCas({sujet:'S',situation:S,attendus:['Engager un SMUR','Midazolam 10 mg en buccal']},null,true).err,A.iaCas({situation:S,attendus:['Engager un SMUR','Rappeler']},null,true),A.iaCas({sujet:'S',situation:S,attendus:['Engager un SMUR']},null,true),!!A.iaCas({hors:true,sujet:'S',situation:S,attendus:['Engager un SMUR','Rappeler la famille']},null,true).att].join('|'), 'dose|||true');
+    const PL=A.iaPrompt('cas',{libre:true,lieu:'Régulation',vus:'Colique néphrétique',texte:'NE PART PAS'},'');
+    eq('iaPrompt (cas libre, A1049) : ses propres règles, le lieu et les derniers sujets, aucun texte', [/sujet de médecine d’urgence que TU choisis/.test(PL),/"attendus"/.test(PL),/=== LIEU ===\nRégulation\n\n=== SUJETS DES DERNIERS CAS LIBRES ===\nColique néphrétique$/.test(PL),/NE PART PAS|=== TEXTE ===/.test(PL)].join('|'), 'true|true|true|false');}
   group('mini-Markdown — mdInline() : XSS et balisage');
   ok('esc() d\'abord : balise HTML neutralisée', A.mdInline('<img onerror=alert(1)>').indexOf('<img')<0);
   eq('gras', A.mdInline('a **b** c'), 'a <b>b</b> c');

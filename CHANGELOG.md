@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## [6.9.0] — 2026-12-04
+Les cas cliniques suivent leur lieu, et un cas peut porter sur un sujet hors de vos aides (A1048-A1049). Rien à faire
+sur le serveur ; aucun changement du modèle des aides ni des protocoles. Le § 2 réglementaire a été réécrit avant le
+code (« Le cas clinique ciblé sur son lieu, et le cas libre corrigé par une IA »).
+
+- **La correction d'un cas s'arrête à son lieu.** Un cas « Régulation » n'est plus corrigé par toute une aide écrite
+  pour le SMUR. L'IA cite ce que votre texte dit de faire dans ce lieu ; l'app retrouve chaque extrait mot pour mot.
+  Sous « Votre texte, en régulation », seules ces lignes sont à l'écran ; le reste est replié (« + 1 rubrique non
+  citée pour ce lieu »). La relecture juge contre ces seuls extraits.
+- **Un texte qui ne dit rien d'un lieu.** Aucun cas n'est joué, un mot le dit, et l'élément n'est plus proposé pour
+  ce lieu (il reste au choix dans la liste).
+- **Le cas libre.** « Un sujet hors de vos aides », dans la feuille « Un cas clinique » : l'IA choisit le sujet et
+  écrit la correction, étiquetée « Correction écrite par une IA · non sourcée, à vérifier ». Aucun texte de vos aides
+  ne part ; une dose, dans l'énoncé ou la correction, refuse le cas entier. Le cas de la semaine d'un lieu que
+  l'élément ne traite pas devient un cas libre (« Régulation · Sujet libre »).
+
 ## [6.8.0] — 2026-12-04
 Une correction de veille suit sa section renommée (A1047). Rien à faire sur le serveur ; aucun changement du modèle
 des aides ni des protocoles.
@@ -449,20 +465,3 @@ Sans cette dernière étape, tout marche comme en 5.189.
   est installée.
 - Non vérifié sur un projet Supabase, planification comprise : le serveur est éprouvé ici par un banc d'essai et
   une base locale. Pas de notification dans ce lot.
-
-## [5.189.0] — 2026-12-01
-Le niveau d'usage de l'IA (A896). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à redéployer — dans
-cet ordre.** En attendant, tout marche : le plafond est tenu par l'app, seule la semaine de « Consommation » manque.
-- Veille et IA : un interrupteur « Utiliser l'IA », puis un niveau d'usage — Limité, Normal ou Soutenu. Une phrase
-  dit ce que le niveau fait. Rien d'autre à régler.
-- Limité : 15 demandes par jour, seulement quand vous le demandez. Normal : 30, et l'app lit d'elle-même les
-  nouvelles recommandations (5 par jour). Soutenu : 60, et 20 lectures par jour.
-- « Réglages détaillés » garde chaque usage, la lecture d'office, la limite du jour et les consignes. En changer un
-  fait passer le niveau à « Personnalisé ».
-- « Consommation » : les demandes du jour, les sept derniers jours, et le texte envoyé et reçu en tokens, comme
-  votre fournisseur les compte. L'app ne calcule pas de prix.
-- Le plafond du jour est le vôtre : au-delà, rien ne part, et le message dit qu'un niveau plus haut le relève.
-- Qui n'a jamais allumé l'IA commence au niveau « Limité ». Qui l'utilisait garde ses réglages (60 demandes).
-- Le refus au plafond dit « demandes » (plus « envois »).
-- Non vérifié sur un projet Supabase ni avec une vraie réponse d'IA : le compte des tokens lit les champs que
-  chaque fournisseur documente ; s'il en manquait un, la réponse arriverait quand même.
