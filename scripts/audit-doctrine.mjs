@@ -14676,7 +14676,7 @@ await sec('A729 · coller le Markdown d’un autre protocole emporte ses images'
       const o={imgs:(state.pdraft.images||[]).map(x=>x.id),tuiles:document.querySelectorAll('.mi-card [data-mitile]').length,focus:document.activeElement===ta};
       // Un bloc ouvert reste en texte : l'image se dessine quand il se referme (Échap), comme tout bloc collé.
       if(live){ta.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await __acCalme(300);}
-      o.vue=[...document.querySelectorAll(live?'#mdDoc img':'#mdPreview img')].filter(x=>x.getAttribute('src')===D).length;
+      o.vue=[...document.querySelectorAll(live?'#mdDoc img':'#mdPreview img')].filter(x=>x.getAttribute('src')===imgUrl(D)).length;   // A1070 : l'image affichée porte son adresse locale
       document.getElementById('hdrBack').click();await __acCalme(600);
       await openProtocolRead('p729b');await __acCalme(400);o.lu=document.querySelectorAll('.md-body figure.md-fig img').length;
       o.src=(protocols.find(x=>x.id==='p729a').images||[]).length;

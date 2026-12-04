@@ -29,6 +29,18 @@ ni des protocoles.
 - **Non fait, et dit** (A1086) : « Essayer » garde son mot au téléphone (A520) ; les rangées de 48 px ne sont pas
   touchées.
 
+## [6.10.3] — 2026-12-04
+Un protocole illustré s'ouvre vite (A1070). Rien à faire sur le serveur ; aucun changement du modèle ; le plafond de
+10 Mo d'images par aide ou par protocole ne change pas.
+
+- **Les images ne sont plus recopiées dans la page.** Chaque photo y était écrite deux fois, pour l'affichage et pour
+  l'agrandissement. Elle se montre désormais par une adresse locale, faite une fois et resservie. Mesuré avec un
+  processeur ralenti six fois (un téléphone d'entrée de gamme) : ouvrir un protocole de 20 Mo d'images passe de 2,3 à
+  2,8 s à 0,7 à 1 s la première fois, puis à environ 0,2 s.
+- **Préparé à l'avance.** Les protocoles illustrés que vous ouvrez le plus, et ceux qu'une aide cite dès qu'on l'ouvre,
+  sont préparés en fond, quand l'app est au calme : ils s'ouvrent en 0,2 s environ même la première fois.
+- **L'éditeur d'un protocole illustré s'ouvre aussi plus vite** (10 Mo d'images : 3,7 s → 2,3 s, même téléphone).
+
 ## [6.10.2] — 2026-12-04
 La veille ne s'éteint plus à la mise à jour, et un appareil n'efface plus les choix d'un autre (A1052-A1053). Rien à
 faire sur le serveur ; aucun changement du modèle des aides ni des protocoles.
@@ -44,6 +56,16 @@ faire sur le serveur ; aucun changement du modèle des aides ni des protocoles.
   gardé. Limite : un appareil resté sur une version d'avant peut encore recopier le bloc entier ; mettez-les à jour.
 - **La carte « Activer la veille » prend la largeur de la page**, comme le sélecteur au-dessus.
 
+## [6.10.1] — 2026-12-04
+Un élément illustré s'édite sans à-coups (A1051). Rien à faire sur le serveur ; aucun changement du modèle ; le plafond
+de 10 Mo d'images par aide ou par protocole ne change pas.
+
+- **Taper ne recopie plus les images.** Chaque frappe faisait du brouillon une copie entière, images comprises, pour
+  savoir s'il avait changé ; chaque pause deux de plus, et l'annulation (↶) en gardait jusqu'à vingt. Le brouillon se
+  compare et se copie désormais sans recopier ses images, au même résultat. Mesuré avec un processeur ralenti quatre
+  fois (un téléphone moyen) : une touche dans un protocole de 20 Mo d'images passe de 4 à 5 s à environ 0,1 s.
+- **L'éditeur s'ouvre plus vite** (−35 à −45 %) et prend moins de mémoire (48 Mo au lieu de 70 pour 10 Mo d'images) :
+  une image n'est plus revérifiée en entier à chaque rendu, une seule fois.
 
 ## [6.10.0] — 2026-12-04
 Un cas libre se lance avec la source de votre choix (A1050). Rien à faire sur le serveur ; aucun changement du modèle
@@ -446,32 +468,3 @@ Un appareil neuf sait d'emblée que l'IA est branchée (A903).
 - Corrigé : ce même appareil pouvait rabattre ou éteindre la veille app fermée réglée sur un autre appareil. Il attend
   maintenant de connaître les réglages du compte avant de la modifier.
 - Rien à faire sur le serveur.
-
-## [6.0.0] — 2026-12-02
-La version 6.0 (A902). Aucun changement par rapport à la 5.193.0 : ce numéro nomme l'ensemble livré depuis la
-5.171. Aucune rupture du modèle ; un export de la v5 se lit tel quel.
-- « À faire » rangée par urgence.
-- La veille : ce qui est paru depuis la validation d'un élément (PubMed, HAS, revue de la SFMU), lu, écarté ou à
-  confronter ; l'état « lu » partagé avec la bibliothèque.
-- Apprendre : révision tirée du texte, cas cliniques fictifs, cas de la semaine.
-- L'IA, éteinte au départ : par copier-coller, ou branchée avec la clé du compte ou celle de l'établissement ;
-  niveau d'usage, plafond du jour, consommation ; lecture d'office et veille app fermée, sur choix.
-- Une bibliothèque peut être fermée à l'IA par son administrateur.
-- Créer un protocole avec une IA ; chercher ses valeurs dans le document joint.
-- « Moi » en racine et en pages.
-- Serveur, pour qui vient d'une version antérieure à la 5.193 : rejouer `supabase/schema.sql`, déployer la fonction
-  `ia` ; `supabase/veille-cron.sql` est facultatif.
-
-## [5.193.0] — 2026-12-02
-Créer un protocole avec une IA, et chercher ses valeurs dans le document joint (A900). Rien à faire sur le serveur.
-- Créer › avec une IA : « Aide » ou « Protocole ». Pour un protocole : copier la consigne, la donner à une IA avec
-  son document, coller le texte rendu. L'application n'envoie rien elle-même.
-- Le texte devient un brouillon, étiqueté « mis en forme par une IA, à relire » jusqu'à sa validation.
-- Éditeur de protocole : « Chercher les valeurs dans le document joint ». Chaque nombre avec son unité est cherché
-  dans le texte des PDF joints, tel qu'il est écrit.
-- Seules les valeurs absentes du document sont listées, avec leur ligne. Une valeur retrouvée n'est pas marquée :
-  retrouvée ne veut pas dire juste.
-- Aucun calcul, aucune conversion : « 1 mg » et « 1000 µg » sont deux écritures. Aucune valeur n'est proposée ni
-  corrigée.
-- Le contrôle vaut pour tout protocole qui a un PDF joint. Il n'existe que dans l'éditeur, jamais en session.
-- Limite : un PDF numérisé, sans texte, ne peut pas être lu ; l'écran le dit.

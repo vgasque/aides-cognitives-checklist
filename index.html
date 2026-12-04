@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-x6VKHDbPaKN0sFihFssVLipy0Jz3HgM1clssu8k7w6k='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-1mWX8prZq8JwjrgxiRNr5Z8kOedxlsi/4M2jrCp0WWo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -12914,7 +12914,7 @@ function mdRender(src,ctx){ctx=ctx||{};
     const cap=caption||im.caption||'';
     // Défense en profondeur : data-URL revalidée ICI (safeImg) — mdRender reste sûr même si
     // un futur appelant lui passait des images non passées par migrate/migrateProtocol.
-    const data=safeImg(im.data);if(!data)return '';
+    const data=imgUrl(im.data);if(!data)return '';   // A1070 : l'adresse locale de l'image, jamais sa data-URL recopiée
     const dim=((im.w|0)>0&&(im.h|0)>0)?' width="'+(im.w|0)+'" height="'+(im.h|0)+'"':'';   // A664 : entiers, même sans migrate
     // TAILLE (v4.4.3) : PAR IMAGE, portée par le modèle (im.scale) et rendue par une CLASSE issue
     // d'un jeu fermé — jamais un nombre interpolé dans un style. Les dimensions intrinsèques
@@ -13234,7 +13234,46 @@ const safeColor=c=>(typeof c==='string'&&/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-
    métacaractère (data:image/… base64 strict, pas de guillemet possible), et esc() sur un data-URL
    de plusieurs Mo se paierait à chaque rendu pour zéro sûreté. Dans un SÉLECTEUR, l'outil est
    CSS.escape, jamais esc — deux contextes, deux échappements. */
-const safeImg=d=>(typeof d==='string'&&/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=\s]{0,6000000}$/i.test(d))?d:null;
+/* A1051 — LA GRAMMAIRE SE VÉRIFIE UNE FOIS PAR IMAGE, PAS À CHAQUE RENDU. Mesuré : l'expression parcourt l'image ENTIÈRE
+   (≈ 250 000 caractères pour une photo), et chaque rendu d'un éditeur la rejouait sur chaque image — le premier poste de
+   l'ouverture de l'éditeur d'un protocole illustré. Une chaîne est immuable : celle qui a passé l'expression la passera
+   toujours ; on la retient (`_safeImgOk`, par VALEUR), bornée — vidée au-delà de 1 500, ce qui ne coûte qu'une revérification. */
+const _safeImgOk=new Set();
+const safeImg=d=>{if(typeof d!=='string')return null;if(_safeImgOk.has(d))return d;
+  if(!/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=\s]{0,6000000}$/i.test(d))return null;
+  if(_safeImgOk.size>=1500)_safeImgOk.clear();_safeImgOk.add(d);return d;};
+/* A1070 — UNE IMAGE SE MONTRE PAR UNE ADRESSE LOCALE (`blob:`), PLUS PAR SA DATA-URL RECOPIÉE DANS LA PAGE. Mesuré : le
+   rendu d'un protocole illustré écrivait chaque photo DEUX fois dans son HTML (`src` et `data-full`, ≈ 500 000 caractères
+   par photo) — 10 Mo d'images, ≈ 27 M de caractères à analyser à chaque ouverture. L'adresse est faite UNE fois par image
+   (par VALEUR de la data-URL, qui a passé `safeImg`) et resservie ; l'octet affiché est celui de la data-URL, rien d'autre
+   ne change (le modèle, le stockage, la synchro, l'export gardent la data-URL). Les deux décodeurs sautent les blancs. Bornée : au-delà de 600, les adresses
+   qu'aucune image affichée n'utilise sont rendues. Échec de la conversion : la data-URL, comme avant. */
+const _imgUrls=new Map();
+const _b64Octets=b=>{if(typeof Uint8Array.fromBase64==='function')return Uint8Array.fromBase64(b);
+  const s=atob(b),a=new Uint8Array(s.length);for(let k=0;k<s.length;k++)a[k]=s.charCodeAt(k);return a;};
+function imgUrlMenage(){const vus=new Set();document.querySelectorAll('img[src^="blob:"]').forEach(x=>vus.add(x.getAttribute('src')));
+  for(const [d,u] of _imgUrls)if(!vus.has(u)){try{URL.revokeObjectURL(u);}catch(e){}_imgUrls.delete(d);}}
+function imgUrl(d){const data=safeImg(d);if(!data)return null;const c=_imgUrls.get(data);if(c)return c;let u;
+  try{const i=data.indexOf(','),m=data.slice(5,data.indexOf(';')).toLowerCase();
+    u=URL.createObjectURL(new Blob([_b64Octets(data.slice(i+1))],{type:m}));}catch(e){return data;}
+  if(_imgUrls.size>=600)imgUrlMenage();_imgUrls.set(data,u);return u;}
+/* A1070 — L'ADRESSE SE PRÉPARE EN FOND pour les protocoles qu'on va probablement ouvrir : mesuré, la conversion est les deux
+   tiers de la PREMIÈRE ouverture (0,5 à 0,9 s à 20 Mo, processeur ralenti ×4-×6). Une image par tranche de repos du
+   navigateur (`_idle`), jamais pendant un geste ; bornée à 60 Mo d'images par appel. Rien ne change si elle n'a pas eu
+   lieu : l'ouverture convertit ce qui manque, comme avant. */
+const IMG_PREP_MAX=60*1048576;let _imgPrepQ=[],_imgPrepOn=false;
+function imgUrlPrepare(ents){let o=0;
+  for(const e of (ents||[]))for(const im of ((e&&e.images)||[])){const d=im&&im.data;if(typeof d!=='string'||_imgUrls.has(d))continue;
+    o+=d.length*0.75;if(o>IMG_PREP_MAX)break;_imgPrepQ.push(d);}
+  if(_imgPrepQ.length&&!_imgPrepOn){_imgPrepOn=true;_idle(_imgPrepRun);}}
+function _imgPrepRun(dl){const t0=performance.now();
+  while(_imgPrepQ.length){imgUrl(_imgPrepQ.shift());if(dl&&typeof dl.timeRemaining==='function'?dl.timeRemaining()<6:performance.now()-t0>8)break;}
+  if(_imgPrepQ.length)_idle(_imgPrepRun);else _imgPrepOn=false;}
+// Les protocoles illustrés les plus ouverts (5), puis ceux qu'une aide cite : ce qu'on ouvrira probablement.
+function imgPrepFrequents(){const now=Date.now();
+  return protocols.filter(p=>p&&!p.deletedAt&&(p.images||[]).length).map(p=>[p,frecencyScore(_frecency[p.id],now)]).filter(x=>x[1]>0)
+    .sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);}
+const imgPrepLies=f=>((f&&f.links)||[]).map(id=>protocols.find(x=>x.id===id&&!x.deletedAt)).filter(p=>p&&(p.images||[]).length);
 const sstr=(v,max)=>String(v==null?'':v).slice(0,max||5000);
 // Documents PDF joints : le BLOB vit dans le store IndexedDB 'attachments' (jamais en base64 dans
 // la fiche) ; la fiche ne porte que des MÉTADONNÉES légères {id, name, size}.
@@ -18667,6 +18706,7 @@ async function load(){
   updateStorageInfo();
   gcAttachments(allFiches.concat(allProtocols));   // nettoyage des blobs PDF orphelins (non bloquant)
   setTimeout(()=>{vidDimRattraper().catch(()=>{});},4000);   // A783 : hors du premier rendu
+  setTimeout(()=>{try{imgUrlPrepare(imgPrepFrequents());}catch(e){}},5000);   // A1070 : les protocoles les plus ouverts, au repos
   /* Index de recherche des documents : chargé APRÈS le premier rendu, jamais avant — l'accueil
      n'attend rien. Aucun PDF n'est ouvert ici et pdf.js n'est pas touché : on ne lit que le
      store 'attidx' (quelques dizaines de Ko). Tant qu'il n'est pas là, la recherche se comporte
@@ -24459,10 +24499,10 @@ const mdSrcVid=src=>{const m=String(src||'').trim().match(/^!\[[^\]]{0,300}\]\(v
    un seul chemin d'écriture par appelant. La largeur vient d'une CLASSE du jeu fermé (MD_SC), jamais d'un nombre interpolé. */
 /* A789 (amende A584, A785) : `vue` — le bloc ouvert ne montre plus que l'aperçu à sa largeur (sans poignée ni crans) :
    la largeur se règle sur le document, un seul réglage (« les deux sélecteurs en compétition », signalé par l'auteur). */
-function mdVueHtml(im,vid,w){const sc=w?0:_scale(im.scale),data=!vid&&safeImg(im.data);if(!vid&&!data)return '';
+function mdVueHtml(im,vid,w){const sc=w?0:_scale(im.scale),data=!vid&&imgUrl(im.data);if(!vid&&!data)return '';
   return `<div class="mds-frame"><span class="mds-img${w?(MD_MW[w]||'').replace(' mw ',' '):(MD_SC[sc]||'')}">${vid?(vidPosterHtml(im,'mds-vpo')||`<span class="mds-vph">${uiIcon('play',22)}<span>Vidéo</span></span>`):`<img src="${data}" alt="">`}</span></div>`
     +`<p class="hint">Largeur : ${w||sc||100} % — pour la régler, touchez ${vid?'la vidéo':'l’image'} dans le document et tirez son bord.</p>`;}
-function mdSizeHtml(im,attr,head,vid,w){const sc=w?(MD_SCALES.indexOf(w)>=0?w:0):_scale(im.scale),data=!vid&&safeImg(im.data);if(!vid&&!data)return '';   // A785 : `w`, la part écrite sur l'emplacement
+function mdSizeHtml(im,attr,head,vid,w){const sc=w?(MD_SCALES.indexOf(w)>=0?w:0):_scale(im.scale),data=!vid&&imgUrl(im.data);if(!vid&&!data)return '';   // A785 : `w`, la part écrite sur l'emplacement
   // A775 : une vidéo se règle au même cadre — un réceptacle (glyphe et mot) à la place de l'image.
   return `<div class="mds-frame" data-mdsframe><span class="mds-img${w?(MD_MW[w]||'').replace(' mw ',' '):(MD_SC[sc]||'')}">${vid?`<span class="mds-vph">${uiIcon('play',22)}<span>Vidéo</span></span>`:`<img src="${data}" alt="">`}`
     +`<span class="mds-grip" data-mdsgrip aria-hidden="true" title="Tirer pour régler la taille"></span><span class="mds-tip" hidden></span></span></div>`
@@ -25767,7 +25807,7 @@ function imgAttNode(f,b){if(!b||b.image||!b.imageRef)return '';const a=((f&&f.im
   return a?'<span class="node-iatt" data-iatt="'+esc(a.id)+'" data-isz="'+(a.size|0)+'">'+imgAttBox(a)+'</span>':'';}
 /* L'IMAGE ARRIVE : elle prend la place de chaque réceptacle à l'écran, sans re-rendu (nœuds créés, jamais d'innerHTML —
    règle 4). Rend le nombre de réceptacles remplacés. */
-function imgPose(id,im){const data=safeImg(im&&im.data);if(!data)return 0;let n=0;
+function imgPose(id,im){const data=imgUrl(im&&im.data);if(!data)return 0;let n=0;   // A1070
   document.querySelectorAll('[data-iatt="'+CSS.escape(String(id))+'"]').forEach(h=>{const box=h.querySelector('.md-ibox');if(!box)return;
     const bloc=h.classList.contains('node-iatt'),el=new Image(),cap=bloc?'':(h.dataset.icap||im.caption||'');
     if((im.w|0)>0&&(im.h|0)>0){el.width=im.w|0;el.height=im.h|0;}
@@ -26057,7 +26097,7 @@ function mdTblHtml(){const w=_mdTw,{g,fr,fc,hh,hc}=w,n=g[0].length,R=g.length,P=
   const isH=(r,c)=>(hh&&r===0)||(hc&&c===0&&!(hh&&r===0));
   const lbl=(r,c)=>hh&&r===0?'En-tête '+(c+1):mdTblRowName(w,r)+', '+mdTblColName(w,c);
   const med=(x,i)=>{let inner;
-    if(x.k==='img'){const im=P&&(P.images||[]).find(y=>y.id===x.id),d=im&&safeImg(im.data);inner=d?`<img src="${d}" alt="">`:`<span class="mdg-vph">${uiIcon('camera',18)}<span>Image</span></span>`;}
+    if(x.k==='img'){const im=P&&(P.images||[]).find(y=>y.id===x.id),d=im&&imgUrl(im.data);inner=d?`<img src="${d}" alt="">`:`<span class="mdg-vph">${uiIcon('camera',18)}<span>Image</span></span>`;}
     else{const v=P&&(P.videos||[]).find(y=>y.id===x.id);inner=vidPosterHtml(v,'mdg-vpo')||`<span class="mdg-vph">${uiIcon('play',20)}<span>Vidéo</span></span>`;}   // A791
     return `<div class="mdg-med">${inner}<button type="button" class="mdg-rm" data-mdgrm="${i}" aria-label="Retirer ${x.k==='vid'?'la vidéo':'l’image'} de la case">✕</button></div>`;};
   const cell=(v,r,c)=>{const s=mdCellSplit(v);
@@ -26237,7 +26277,7 @@ function mdTblMedMenu(btn,w,k,r,c,copie){const p=w.p,vid=k==='vid',M=((vid?p.vid
   const O=[{val:'+',name:'Depuis l’appareil…',sub:vid?'MP4 · MOV · WebM':'photo, capture, galerie',ic:uiIcon(vid?'play':'camera',18)}];
   let nTxt=0;
   if(M.length){O.push({head:(vid?'Vidéos':'Images')+' de ce protocole · '+M.length});
-    M.forEach((x,i)=>{const d=!vid&&safeImg(x.data),l=lieu(x.id);if(l.txt)nTxt++;
+    M.forEach((x,i)=>{const d=!vid&&imgUrl(x.data),l=lieu(x.id);if(l.txt)nTxt++;
       O.push({val:x.id,name:vid?(x.name||'Vidéo '+(i+1)):(x.caption||'Image '+(i+1)),sub:l.t,
         ic:vid?(safeImg(x.poster)?`<img class="mm-thumb" src="${safeImg(x.poster)}" alt="">`:uiIcon('play',18)):(d?`<img class="mm-thumb" src="${d}" alt="">`:uiIcon('camera',18))});});}
   if(entier&&!copie&&nTxt)O.push({val:'∗copie',name:'Copier plutôt que déplacer…',sub:'le média reste aussi à sa place',ic:uiIcon('copy',18)});
@@ -26268,7 +26308,7 @@ function mdTblMedRm(b,r,c,i){const w=_mdTw;if(!w)return;const m=mdCellSplit(w.g[
    lecture ; un clic pose (au doigt : toucher choisit, « Mettre ici » confirme — un défilement ne déplace rien) ; « ＋ Ligne »,
    « ＋ Colonne » : une case neuve. `cb({r,c,add})` écrit, en une fois, chez l'appelant. */
 function mdTblChoisir(src,p,X,cb){const t=mdTableAt(src,0);if(!t||!X.length)return;const g=t.hh?[t.head].concat(t.rows):t.rows,coarse=matchMedia('(pointer:coarse)').matches;
-  const thumb=m=>{const im=m.k==='img'&&(p.images||[]).find(y=>y&&y.id===m.id),d=im&&safeImg(im.data);
+  const thumb=m=>{const im=m.k==='img'&&(p.images||[]).find(y=>y&&y.id===m.id),d=im&&imgUrl(im.data);
     return d?`<img class="mdch-th" src="${d}" alt="">`:`<span class="mdch-th">${uiIcon(m.k==='vid'?'play':'camera',14)}</span>`;};
   const col=c=>(t.hh?mdCellSplit(g[0][c]).txt.replace(/\s+/g,' ').trim():'')||'colonne '+(c+1);
   const nom=(r,c)=>'Dans la case '+(t.hh&&r===0?'d’en-tête':'Ligne '+(r+(t.hh?0:1)))+', '+col(c);
@@ -26346,7 +26386,7 @@ function mdTblRowMenu(btn,r){const w=_mdTw;if(!w)return;w.fr=r;const R=w.g.lengt
 function mdMedMenu(trig,p,kind,title,ctx,onRefs,multi){const vid=kind==='vid',L=((vid?p.videos:p.images)||[]),tag=vid?'vid':'img';
   const O=[{val:'+',name:'Depuis l’appareil…',sub:vid?'MP4 · MOV · WebM':'photo, capture, galerie',ic:uiIcon(vid?'play':'camera',18)}];
   if(L.length){O.push({head:(vid?'Vidéos':'Images')+' de ce protocole · '+L.length});
-    L.forEach((x,i)=>{const d=!vid&&safeImg(x.data);O.push({val:x.id,name:vid?(x.name||'Vidéo '+(i+1)):(x.caption||'Image '+(i+1)),
+    L.forEach((x,i)=>{const d=!vid&&imgUrl(x.data);O.push({val:x.id,name:vid?(x.name||'Vidéo '+(i+1)):(x.caption||'Image '+(i+1)),
       ic:vid?(safeImg(x.poster)?`<img class="mm-thumb" src="${safeImg(x.poster)}" alt="">`:uiIcon('play',18)):(d?`<img class="mm-thumb" src="${d}" alt="">`:uiIcon('camera',18)),sub:vid&&x.dur?vidDur(x.dur):undefined});});}   // A791
   openPickMenu(trig.parentNode,{aria:title,title,ctx,trigger:trig,...deskFlot(),options:O,   // A793 : la liste des médias garde son filtre, sans clavier d'office au doigt
     onPick:v=>{if(v!=='+')return onRefs(['![]('+tag+':'+v+')']);
@@ -26984,7 +27024,7 @@ function renderProtocolEdit(){
     refresh:()=>{const pv=document.getElementById('mdPreview');if(pv){pv.innerHTML=mdPvHtml(p);mdFoldApply(pv,p.id);}
       ta.dispatchEvent(new Event('input',{bubbles:false}));},
     goTo:(im,r)=>{const box=document.getElementById(live?'mdDoc':'mdPreview');
-      if(box&&(live||state.mdPv==='p')){const g=[...box.querySelectorAll('img')].filter(x=>x.getAttribute('src')===im.data)[r];
+      if(box&&(live||state.mdPv==='p')){const g=[...box.querySelectorAll('img')].filter(x=>x.getAttribute('src')===imgUrl(im.data))[r];   // A1070 : l'image affichée porte son adresse locale
         if(g)(g.closest('.mdb')||g).scrollIntoView({block:'center'});return;}
       let c=0,n=0;for(const l of ta.value.split('\n')){if(miHas(l,im.id)){if(n===r)break;n++;}c+=l.length+1;}
       ta.focus({preventScroll:true});ta.setSelectionRange(c,c);ta.scrollIntoView({block:'center'});mdCaretSync(ta,p);}};
@@ -27488,14 +27528,14 @@ function bindEditorExit(cfg){
        « Retour » le détruisait sans un mot, à l'inverse de ce que promet l'auto-enregistrement ; seul le brouillon
        vierge est nettoyé. */
     if(!exists){
-      if(draftBase==null||JSON.stringify(d)!==draftBase){await parkDraftNow(cfg.kind);toast('Brouillon sans titre gardé : retrouvez-le par « Créer » › « Reprendre le brouillon en cours ».',7000,true);}
+      if(draftBase==null||edSig(d)!==draftBase){await parkDraftNow(cfg.kind);toast('Brouillon sans titre gardé : retrouvez-le par « Créer » › « Reprendre le brouillon en cours ».',7000,true);}
       else{await clearDraftParkIf(cfg.kind,d.id);purgeDraftAtts();collForget(d.id);if(cfg.onCleanNew)cfg.onCleanNew(d);}}   // A496 : ses collections aussi
     cfg.clearDraft();state.draftRestored=null;
     if(exists)cfg.openExisting(d.id);else{state.view='library';render();}};
   {const gd=document.getElementById('ghostDrop');if(gd)gd.onclick=async()=>{
     const d=cfg.getDraft();const orig=cfg.list().find(x=>x.id===d.id);if(!orig)return;
-    await clearDraftParkIf(cfg.kind,d.id);cfg.setDraft(JSON.parse(JSON.stringify(orig)));draftNewAtts=[];
-    draftBase=JSON.stringify(cfg.getDraft());_lastParked=null;state.draftRestored=null;render();};}}
+    await clearDraftParkIf(cfg.kind,d.id);cfg.setDraft(clonePartage(orig));draftNewAtts=[];
+    draftBase=edSig(cfg.getDraft());_lastParked=null;state.draftRestored=null;render();};}}
 /* ----- Enregistrement de brouillon : morceaux COMMUNS fiche/protocole (utilisés par
    les DEUX éditeurs — corriger ici corrige les deux). ----- */
 // Filet de sécurité : (re)normalise statut + date de validation depuis les champs, même sans blur.
@@ -27550,20 +27590,20 @@ async function openProtocolEdit(id){if(linkGate(()=>openProtocolEdit(id)))return
   if(!canEditFiche(p)){toast(RO_EDIT_TOAST);return openProtocolRead(id);}
   setTimeout(()=>editRoleCheck(p,'p'),0);   // A635
   versRetenir('p',p);   // A1005 : le protocole reçoit le même point de version que l'aide (il n'en avait aucun, planche 17)
-  state.pdraft=migrateProtocol(JSON.parse(JSON.stringify(p)));draftNewAtts=[];state.draftRestored=null;
+  state.pdraft=migrateProtocol(clonePartage(p));draftNewAtts=[];state.draftRestored=null;
   state.pdraft.body=mdScaleToW(state.pdraft.body,state.pdraft.images,state.pdraft.videos);   // A787 : avant la base — seul un enregistrement de l'auteur l'écrit
-  draftBase=JSON.stringify(state.pdraft);_lastParked=null;
+  edSigReset();draftBase=edSig(state.pdraft);_lastParked=null;   // A1051 : jetons neufs, signature d'ouverture
   // Brouillon auto-enregistré de CE protocole ? Restauré, avec porte de sortie (cf. openEdit).
   const park=(await getDraftPark()).p;
-  if(park&&!park.isNew&&park.forId===id&&JSON.stringify(park.draft)!==draftBase){
-    state.pdraft=migrateProtocol(JSON.parse(JSON.stringify(park.draft)));draftNewAtts=(park.newAtts||[]).slice();state.draftRestored=park.ts;
+  if(park&&!park.isNew&&park.forId===id&&edSig(park.draft)!==draftBase){
+    state.pdraft=migrateProtocol(clonePartage(park.draft));draftNewAtts=(park.newAtts||[]).slice();state.draftRestored=park.ts;
     state.pdraft.body=mdScaleToW(state.pdraft.body,state.pdraft.images,state.pdraft.videos);}   // A787
   state.view='protocolEdit';render();}
 async function newProtocol(){if(linkGate(newProtocol))return;   // A643
   const lib=crtScope(),cl=crtColl();
   if(!canEditScope(lib)){toast('Lecture seule : vous ne pouvez pas créer de protocole dans cette bibliothèque.');return;}
   if(lib&&!await confirmNewInLib(lib,false))return;
-  const d=blankProtocol();d.status='draft';d.library=lib;d.category=crtCat(lib);/* A725 */state.pdraft=d;/* A463, comme une aide */if(cl&&cl!==COLL_PIN)collSet(cl,[d.id],true);/* A496 : né dans la collection affichée, annoncé dans l'identité */draftNewAtts=[];state.draftRestored=null;draftBase=JSON.stringify(d);_lastParked=null;state.view='protocolEdit';render();}
+  const d=blankProtocol();d.status='draft';d.library=lib;d.category=crtCat(lib);/* A725 */state.pdraft=d;/* A463, comme une aide */if(cl&&cl!==COLL_PIN)collSet(cl,[d.id],true);/* A496 : né dans la collection affichée, annoncé dans l'identité */draftNewAtts=[];state.draftRestored=null;edSigReset();draftBase=edSig(d);_lastParked=null;state.view='protocolEdit';render();}
 /* Icônes SVG inline « de texte » (remplacent les emojis : rendu identique sur tous les appareils,
    couleur = currentColor donc thème respecté, pas de style emoji qui jure avec l'interface).
    Même langage graphique que le reste : trait 2, viewBox 24, bouts arrondis. */
@@ -36837,8 +36877,28 @@ async function deleteDraft(){
    parcage. Les ids des blobs PDF ajoutés pendant l'édition (draftNewAtts) suivent le brouillon
    parqué : pas de purge tant que le brouillon vit, purge normale s'il est abandonné. */
 let _backGuardT=0;       // garde anti double-tap : posé au retour d'aperçu, lu par « ‹ Retour » des éditeurs
-let draftBase=null;      // instantané du brouillon à l'ouverture de l'éditeur (détection de modification)
-let _lastParked=null;    // dernier instantané parqué (évite les écritures redondantes)
+let draftBase=null;      // instantané du brouillon à l'ouverture de l'éditeur (détection de modification) — signature `edSig`, A1051
+let _lastParked=null;    // dernier instantané parqué (évite les écritures redondantes) — signature `edSig`, A1051
+/* A1051 — LE BROUILLON SE COMPARE ET SE COPIE SANS RECOPIER SES IMAGES. Un brouillon porte ses images en data-URL (des Mo) ;
+   chaque frappe en faisait une chaîne JSON ENTIÈRE (`edTouch`), chaque pause deux de plus (↶, publication), et le filet de
+   2,5 s une autre encore — mesuré à 10 Mo d'images, processeur ralenti ×4 : plusieurs centaines de ms par touche, des
+   secondes à 20 Mo. Or une data-URL est IMMUABLE : on la remplace par un jeton.
+   · `edSig` / `edUnsig` : la signature du brouillon, où chaque data-URL devient un jeton tenu par VALEUR (`_edTok`) —
+     comparer deux signatures, c'est comparer les brouillons, à l'octet ; `edUnsig` rend le brouillon, images comprises.
+     Les jetons portent un préfixe tiré au hasard : aucun texte saisi ne peut en imiter un. La table ne se vide qu'à
+     l'OUVERTURE d'un brouillon (`edSigReset`, juste avant sa signature d'ouverture `draftBase`, avec l'anneau ↶ — seul
+     autre lecteur des jetons) : un aperçu « Essayer » puis le retour gardent la même table, donc des signatures comparables.
+   · `clonePartage` : la copie profonde de `JSON.parse(JSON.stringify(x))`, au même résultat, mais dont les data-URL sont
+     PARTAGÉES au lieu d'être recopiées (jetons propres à l'appel). */
+const _edTokP='\u0001'+Math.random().toString(36).slice(2,10)+':';
+let _edTok=new Map(),_edTokR=new Map(),_edTokN=0;
+const estDataUrl=v=>typeof v==='string'&&v.length>1024&&v.charCodeAt(0)===100&&v.startsWith('data:');
+function edSig(d){return JSON.stringify(d,(k,v)=>{if(!estDataUrl(v))return v;let t=_edTok.get(v);if(t===undefined){t=_edTokP+(++_edTokN);_edTok.set(v,t);_edTokR.set(t,v);}return t;});}
+function edUnsig(s){return JSON.parse(s,(k,v)=>{if(typeof v!=='string'||!v.startsWith(_edTokP))return v;const r=_edTokR.get(v);if(r===undefined)throw new Error('jeton d’image inconnu');return r;});}
+function edSigReset(){_edTok=new Map();_edTokR=new Map();_edUndo=[];_edRedo=[];_edPrev=null;_edUndoFor=null;}   // à l'OUVERTURE d'un brouillon : rien d'ancien ne lit plus ses jetons
+function clonePartage(o){if(o==null)return o;const P='\u0001'+Math.random().toString(36).slice(2,10)+':',m=new Map();
+  const s=JSON.stringify(o,(k,v)=>{if(!estDataUrl(v))return v;const t=P+m.size;m.set(t,v);return t;});
+  return s===undefined?undefined:JSON.parse(s,(k,v)=>typeof v==='string'&&v.startsWith(P)&&m.has(v)?m.get(v):v);}
 
 /* ═══ K5 (v4.72.0) — L'ENREGISTREMENT SE DIT, IL NE SE DEMANDE PAS ════════════════════════════
    L'éditeur s'auto-enregistrait DÉJÀ depuis la v4.5 — mais dans un PARC, et il fallait quand
@@ -36875,7 +36935,7 @@ function edKind(){return _editKind();}
 function edSnapshot(kind){
   const src=kind==='f'?state.draft:state.pdraft;if(!src)return null;
   draftReadStatusFields(src,kind);
-  const d=JSON.parse(JSON.stringify(src));
+  const d=clonePartage(src);
   d.title=(d.title||'').trim();
   if(typeof d.order!=='number')d.order=Date.now();
   d.docs=(d.docs||[]).map(safeAttachment).filter(Boolean);
@@ -36970,7 +37030,7 @@ function edUndoNote(){
   const k=edKind();
   if(!k){_edUndo=[];_edPrev=null;_edUndoFor=null;return;}
   const d=k==='f'?state.draft:state.pdraft;if(!d)return;
-  const snap=JSON.stringify(d);
+  const snap=edSig(d);   // A1051 : l'anneau garde des signatures, les images n'y sont pas recopiées
   if(_edUndoFor!==d.id){_edUndoFor=d.id;_edUndo=[];_edRedo=[];_edPrev=snap;edUndoPaint();return;}   // autre brouillon : on repart de zéro
   if(_edPrev===null||_edPrev===snap){_edPrev=snap;return;}                               // rien n'a bougé
   _edUndo.push(_edPrev);if(_edUndo.length>ED_UNDO_MAX)_edUndo.shift();
@@ -36997,12 +37057,12 @@ function edKeepCx(raw,d){
 function edUndoDo(){
   const k=edKind();if(!k||!_edUndo.length)return;
   const snap=_edUndo.pop();
-  _edRedo.push(JSON.stringify(k==='f'?state.draft:state.pdraft));if(_edRedo.length>ED_UNDO_MAX)_edRedo.shift();   // A553 : l'état quitté, frappe en cours comprise
+  _edRedo.push(edSig(k==='f'?state.draft:state.pdraft));if(_edRedo.length>ED_UNDO_MAX)_edRedo.shift();   // A553 : l'état quitté, frappe en cours comprise
   /* Une donnée qui rentre repasse par son point d'entrée, même si elle vient de nous : règle 5.
      Le brouillon a déjà été migré à l'ouverture, donc c'est gratuit — mais un jour où `migrate`
      posera un défaut de plus, on ne veut pas d'un chemin qui l'ait contourné. */
-  if(k==='f'){const raw=JSON.parse(snap);state.draft=edKeepCx(raw,migrate(raw));}
-  else state.pdraft=migrateProtocol(JSON.parse(snap));
+  if(k==='f'){const raw=edUnsig(snap);state.draft=edKeepCx(raw,migrate(raw));}
+  else state.pdraft=migrateProtocol(edUnsig(snap));
   state.edGrab=null;                 // un objet « en main » n'a plus de sens après un retour arrière
   _edPrev=null;                      // le rendu qui suit ré-amorce sans empiler l'annulation elle-même
   (k==='f'?renderEditor:renderProtocolEdit)();
@@ -37020,9 +37080,9 @@ function edUndoDo(){
 function edRedoDo(){
   const k=edKind();if(!k||!_edRedo.length)return;
   const snap=_edRedo.pop();
-  _edUndo.push(JSON.stringify(k==='f'?state.draft:state.pdraft));if(_edUndo.length>ED_UNDO_MAX)_edUndo.shift();
-  if(k==='f'){const raw=JSON.parse(snap);state.draft=edKeepCx(raw,migrate(raw));}
-  else state.pdraft=migrateProtocol(JSON.parse(snap));
+  _edUndo.push(edSig(k==='f'?state.draft:state.pdraft));if(_edUndo.length>ED_UNDO_MAX)_edUndo.shift();
+  if(k==='f'){const raw=edUnsig(snap);state.draft=edKeepCx(raw,migrate(raw));}
+  else state.pdraft=migrateProtocol(edUnsig(snap));
   state.edGrab=null;_edPrev=null;
   (k==='f'?renderEditor:renderProtocolEdit)();
   edCommit(k);
@@ -37035,10 +37095,10 @@ function edRedoDo(){
    `src:'edit'` dit d'où vient la ligne (A1004). */
 let _versPend=null;
 const versSig=o=>JSON.stringify(o,(k,v)=>k==='dirty'?undefined:v);
-function versRetenir(kind,ent){try{_versPend={kind,id:ent.id,data:JSON.parse(JSON.stringify(ent))};}catch(e){_versPend=null;}}
+function versRetenir(kind,ent){try{_versPend={kind,id:ent.id,data:clonePartage(ent)};}catch(e){_versPend=null;}}
 async function versPoser(kind,id){const v=_versPend;if(!v||v.kind!==kind||v.id!==id)return;
   const cur=kind==='f'?state.draft:state.pdraft;
-  if(cur&&cur.id===id&&draftBase!=null&&JSON.stringify(cur)===draftBase)return;   // rien n’a changé depuis l’ouverture (une publication antérieure de la séance a déjà posé le point)
+  if(cur&&cur.id===id&&draftBase!=null&&edSig(cur)===draftBase)return;   // rien n’a changé depuis l’ouverture (une publication antérieure de la séance a déjà posé le point)
   _versPend=null;
   try{const cle=versKey(id,kind),der=(await Data.getBackups(cle)).sort((x,y)=>(y.at||0)-(x.at||0))[0];
     if(!der||versSig(der.data)!==versSig(v.data))await Data.putBackup({bid:uid('bk'),ficheId:cle,at:Date.now(),src:'edit',data:v.data});}catch(e){}}
@@ -37057,7 +37117,7 @@ async function edCommit(kind){
   draftNewAtts=[];                                // les blobs sont désormais référencés par du PUBLIÉ
   await clearDraftParkIf(kind,d.id);_lastParked=null;   // le parc n'a plus rien à protéger
   _edSaveAt=Date.now();edSaySave('saved');
-  {const cur=kind==='f'?state.draft:state.pdraft;_edPubFor=(cur&&JSON.stringify(cur)!==draftBase)?draftBase:null;}   // A707 : ce qui est publié diffère-t-il de l'état d'ouverture ?
+  {const cur=kind==='f'?state.draft:state.pdraft;_edPubFor=(cur&&edSig(cur)!==draftBase)?draftBase:null;}   // A707 : ce qui est publié diffère-t-il de l'état d'ouverture ?
   return true;}
 /* Appelé par TOUT ce qui touche au brouillon. `now` pour les gestes STRUCTURELS (ajout,
    suppression, déplacement, changement d'état) : eux n'ont pas de pause de frappe à attendre. */
@@ -37075,7 +37135,7 @@ function edTouch(now){
      précédente — un état vrai une seconde plus tôt, faux maintenant. C'est la donnée périmée
      présentée comme vivante, et l'ordre des deux tests suffit à la produire. */
   if(!d)return;
-  const snap=JSON.stringify(d);
+  const snap=edSig(d);   // A1051 : la signature, sans recopier les images
   if(edUntitled(k)){clearTimeout(_edSaveT);edSaySave('untitled');return;}
   /* A707 : revenu à l'état d'ouverture APRÈS une publication (un « Z » ajouté puis effacé), il faut republier —
      sinon la bibliothèque gardait l'état abandonné sous un badge « ✓ Enregistré ». */
@@ -37155,9 +37215,9 @@ async function clearDraftParkIf(kind,id){const p=(await getDraftPark())[kind];if
 function _editKind(){return state.view==='edit'&&state.draft?'f':(state.view==='protocolEdit'&&state.pdraft?'p':null);}
 async function parkDraftNow(kind){
   const d=kind==='f'?state.draft:state.pdraft;if(!d)return;
-  const snap=JSON.stringify(d);_lastParked=snap;
+  const snap=edSig(d);_lastParked=snap;   // A1051
   const isNew=kind==='f'?!fiches.some(x=>x.id===d.id):!protocols.some(x=>x.id===d.id);
-  await setDraftParkSlot(kind,{forId:d.id,isNew,draft:JSON.parse(snap),newAtts:(draftNewAtts||[]).slice(),ts:Date.now()});
+  await setDraftParkSlot(kind,{forId:d.id,isNew,draft:edUnsig(snap),newAtts:(draftNewAtts||[]).slice(),ts:Date.now()});
   // Le pied de page (pastille synchro) n'existe plus hors accueil : une erreur de push est
   // annoncée ICI, dans le badge (texte, jamais couleur seule — audit v4.5).
   const syncKo=Auth.signedIn()&&_syncUi&&_syncUi.state==='err';
@@ -37173,7 +37233,7 @@ async function parkDraftNow(kind){
   if(_editKind()===kind)updateHdrStatusBadge(d.status,kind==='f',lbl+(syncKo?' · synchro en attente':''));
 }
 setInterval(()=>{const k=_editKind();if(!k){_lastParked=null;return;}
-  const d=k==='f'?state.draft:state.pdraft;const snap=JSON.stringify(d);
+  const d=k==='f'?state.draft:state.pdraft;const snap=edSig(d);   // A1051
   if(snap===draftBase||snap===_lastParked)return;parkDraftNow(k);},2500);
 
 /* ===== Navigation =====
@@ -37192,7 +37252,7 @@ setInterval(()=>{const k=_editKind();if(!k){_lastParked=null;return;}
    l'alarme) ; et reduced-motion coupe tout. ⚠ Le rendu devient ASYNCHRONE d'une frame sous VT :
    ne l'employer que sur des navigations demandées d'un tap, jamais dans un chemin qui relit le
    DOM juste après (les harnais attendent sur CONDITIONS réelles, ils n'y sont pas sensibles). */
-function openRead(id){const f=fiches.find(x=>x.id===id);if(!f)return;bumpUsage(id);flowScroll={left:null,top:0};state.rtOpen=false;state.railTkOpen=undefined;state.railLadOpen=undefined;state.noteEdit=false;state.confOpen=undefined;state.previewFrom=null;state.flowEnded=false;state.readMode=currentReadMode();state.ovFold={};state.ovVerify=null;
+function openRead(id){const f=fiches.find(x=>x.id===id);if(!f)return;bumpUsage(id);try{imgUrlPrepare(imgPrepLies(f));}catch(e){}   /* A1070 : les protocoles que l'aide cite s'ouvriront sans attente */flowScroll={left:null,top:0};state.rtOpen=false;state.railTkOpen=undefined;state.railLadOpen=undefined;state.noteEdit=false;state.confOpen=undefined;state.previewFrom=null;state.flowEnded=false;state.readMode=currentReadMode();state.ovFold={};state.ovVerify=null;
   /* La position d'où l'on est parti en excursion « Tout voir » meurt avec la fiche : elle n'a de
      sens que dans le document qu'elle mesure. Transitoire, jamais persistée, jamais synchronisée —
      même statut que `state.allTab`. */
@@ -37257,20 +37317,20 @@ async function openEdit(id){if(linkGate(()=>openEdit(id)))return;   // A643 : ve
      s'écrit juste avant la première publication de la séance (`versPoser`, dans `edCommit`) — ouvrir puis repartir
      sans rien changer ne crée plus de version. */
   versRetenir('f',f);
-  state.draft=JSON.parse(JSON.stringify(f));draftNewAtts=[];state.noteEdit=false;state.draftRestored=null;
-  draftBase=JSON.stringify(state.draft);_lastParked=null;
+  state.draft=clonePartage(f);draftNewAtts=[];state.noteEdit=false;state.draftRestored=null;
+  edSigReset();draftBase=edSig(state.draft);_lastParked=null;   // A1051
   // Un brouillon auto-enregistré de CETTE fiche attend ? On le restaure (rien ne se perd) —
   // la notice de l'éditeur offre la porte de sortie « Repartir de la version enregistrée ».
   const park=(await getDraftPark()).f;
-  if(park&&!park.isNew&&park.forId===id&&JSON.stringify(park.draft)!==draftBase){
-    state.draft=migrate(JSON.parse(JSON.stringify(park.draft)));draftNewAtts=(park.newAtts||[]).slice();state.draftRestored=park.ts;}
+  if(park&&!park.isNew&&park.forId===id&&edSig(park.draft)!==draftBase){
+    state.draft=migrate(clonePartage(park.draft));draftNewAtts=(park.newAtts||[]).slice();state.draftRestored=park.ts;}
   state.view='edit';render();}
 async function newFiche(){if(linkGate(newFiche))return;   // A643
   const lib=crtScope(),cl=crtColl();
   if(!canEditScope(lib)){toast('Lecture seule : vous ne pouvez pas créer d’aide dans cette bibliothèque.');return;}
   if(lib&&!await confirmNewInLib(lib,true))return;
   /* A463 : une aide neuve naît en Brouillon (amende A304) — elle était « Validée · utilisable en situation » vide. */
-  const d=blankFiche();d.status='draft';d.library=lib;d.category=crtCat(lib);/* A725 */state.draft=d;if(cl&&cl!==COLL_PIN)collSet(cl,[d.id],true);/* A496 : née dans la collection affichée (patron A304), annoncée dans l'identité */draftNewAtts=[];state.noteEdit=false;state.draftRestored=null;draftBase=JSON.stringify(d);_lastParked=null;state.view='edit';render();}
+  const d=blankFiche();d.status='draft';d.library=lib;d.category=crtCat(lib);/* A725 */state.draft=d;if(cl&&cl!==COLL_PIN)collSet(cl,[d.id],true);/* A496 : née dans la collection affichée (patron A304), annoncée dans l'identité */draftNewAtts=[];state.noteEdit=false;state.draftRestored=null;edSigReset();draftBase=edSig(d);_lastParked=null;state.view='edit';render();}
 
 /* ===== Lightbox ===== (agrandissement d'une image au clic, avec légende) */
 const lb=document.getElementById('lightbox');
@@ -46766,7 +46826,7 @@ async function renderVersions(){const body=document.getElementById('versBody');i
     {const ek=edKind(),dr=ek==='f'?state.draft:(ek==='p'?state.pdraft:null);
       if(dr&&dr.id===_versFiche&&(ek==='p')===P){clearTimeout(_edSaveT);
         if(P)state.pdraft=JSON.parse(JSON.stringify(restored));else state.draft=JSON.parse(JSON.stringify(restored));
-        draftBase=JSON.stringify(P?state.pdraft:state.draft);_edPrev=null;_edPubFor=null;}}
+        draftBase=edSig(P?state.pdraft:state.draft);_edPrev=null;_edPubFor=null;}}
     render();});}
 bindModalDismiss(versModal,closeVersions);
 
@@ -47345,7 +47405,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,
