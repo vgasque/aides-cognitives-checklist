@@ -108,7 +108,10 @@
   --dlg-confirm:420px;--dlg-std:480px;--dlg-atelier:720px;
   --hit:44px;
   /* ─── 8. MOUVEMENT — hors crise springs autorisés ; en crise, le geste et l'alarme seuls ── */
-  --ease-out:cubic-bezier(.2,.8,.2,1);--dur-2:200ms;
+  /* A1087 — L'ÉCHELLE DU MOUVEMENT : trois durées, deux courbes. Toute `transition` les emploie (`check-motion`) ;
+     seule exception, la barre d'un minuteur, qui suit l'horloge (1 s, linéaire). `--ease-pop` dépasse un peu sa cible :
+     c'est la pastille qui glisse (onglets, segmenté, interrupteur). */
+  --ease-out:cubic-bezier(.2,.8,.2,1);--ease-pop:cubic-bezier(.3,1.2,.4,1);--dur-1:120ms;--dur-2:200ms;--dur-3:300ms;
   /* ══ 9. TOKENS DÉRIVÉS — valeurs propres ou redéfinies selon le contexte (plus aucun alias pur, A416) ══ */
   /* ⚠ `--paper` N'EST PAS UN ALIAS DE `--work`, et le harnais QR l'a rattrapé (« 390×844 dark ·
      l'image peinte est relue par le décodeur d'Apple » : ÉCHEC). C'est un token FIXE DES DEUX

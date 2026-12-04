@@ -5295,12 +5295,12 @@ await sec('v5.33 · A383 — l’éditeur, réglages d’étape', async () => {
     const f=fiches.find(x=>/Arrêt cardiaque/.test(x.title));await openEdit(f.id);await w(700);
     const blk=re=>[...document.querySelectorAll('.blk')].find(b=>re.test(b.querySelector('[data-bf=title]').value));
     const B1=blk(/^Reconnaissance/),B3=blk(/^Choquable/),o={};
-    B1.querySelector('.li input[data-sf]').focus();await __acCalme(150);
+    B1.querySelector('.li textarea[data-sf]').focus();await __acCalme(150);
     o.ecrire=B1.querySelectorAll('.li select,.li .seg').length===0&&!document.getElementById('stepSetModal').classList.contains('on');
     o.boucle=!!B3.querySelector('.blk-loop')&&!B1.querySelector('.blk-loop');
     const lbl=b=>[...b.querySelectorAll('.bo-l')].map(x=>x.firstChild.textContent);
     o.optHors=lbl(B1);o.optBoucle=lbl(B3);
-    const adr=[...B3.querySelectorAll('.li')].find(l=>/Adrénaline/.test(l.querySelector('input[data-sf]').value));
+    const adr=[...B3.querySelectorAll('.li')].find(l=>/Adrénaline/.test(l.querySelector('textarea[data-sf]').value));
     o.pastilles=[...adr.querySelectorAll('.li-chip')].map(x=>x.className.replace('li-chip','').trim());
     [...document.querySelectorAll('[data-edgo]')].find(x=>x.dataset.edgo===B3.dataset.bid&&x.offsetParent).click();await __acCalme(250);   // A521 : sa page
     adr.querySelector('.li-set').click();await __acCalme(300);
@@ -5660,7 +5660,7 @@ await sec('v5.6 · « ＋ Ajouter » depuis un champ focalisé', async () => {
   await essai('« Ne pas oublier »','.ed-forget input:not([disabled])','[data-fgadd]',
     ()=>forgetAll(state.draft).length);
   await ouvrirBloc(page,await page.evaluate(()=>state.draft.blocks[0].id));   // A521 : le bloc s'ouvre sur sa page
-  await essai('étapes d\'un bloc','.blk.ed-cur input[data-sf]','.blk.ed-cur [data-addstep]',
+  await essai('étapes d\'un bloc','.blk.ed-cur textarea[data-sf]','.blk.ed-cur [data-addstep]',
     ()=>bItems(state.draft.blocks[0]).length);
   /* ⚠ UN RE-RENDU PENDANT QU'UN CHAMP VIDE EST FOCALISÉ NE DOIT PAS AVORTER (v5.6, trouvé au
      balayage). Le champ d'étape vide se supprime AU BLUR — mais ce blur peut être celui du rendu
@@ -5678,7 +5678,7 @@ await sec('v5.6 · « ＋ Ajouter » depuis un champ focalisé', async () => {
   const bt=await page.evaluate(()=>{const top=document.querySelector('.blk-top');if(!top)return null;
     const carte=top.closest('.blk').getBoundingClientRect();
     const k=[...top.children].filter(e=>getComputedStyle(e).display!=='none');
-    const inp=top.querySelector('input[type=text]');
+    const inp=top.querySelector('textarea[data-bf="title"]');   // A1077
     return {hors:Math.round(Math.max(...k.map(e=>e.getBoundingClientRect().right))-carte.right),
       titre:inp?Math.round(inp.getBoundingClientRect().width):null,
       lignes:new Set(k.map(e=>{const q=e.getBoundingClientRect();return Math.round((q.top+q.bottom)/2/8);})).size};});
@@ -5735,11 +5735,11 @@ await sec('v5.6 · un re-rendu ne s\'interrompt pas lui-même', async () => {
      à l'autre (`Control+A` n'est PAS « tout sélectionner » sur macOS : le témoin effaçait un
      caractère et mesurait autre chose). */
   await ouvrirBloc(page);   // A521 : le premier bloc s'ouvre sur sa page
-  await page.fill('.blk.ed-cur .li input[data-sf]','');
+  await page.fill('.blk.ed-cur .li textarea[data-sf]','');
   await calme(page, 250);
   const av=await page.evaluate(()=>{const e=document.activeElement;
-    return {focus:!!e&&!!e.matches&&e.matches('.blk .li input[data-sf]')&&e.value==='',
-      champs:document.querySelectorAll('.blk .li input[data-sf]').length};});
+    return {focus:!!e&&!!e.matches&&e.matches('.blk .li textarea[data-sf]')&&e.value==='',
+      champs:document.querySelectorAll('.blk .li textarea[data-sf]').length};});
   t('témoin : un champ d\'étape VIDE est bien sous le focus', av.focus===true, JSON.stringify(av));
   errs.length=0;ko-=0;
   /* LE RE-RENDU EXTÉRIEUR : un redimensionnement, c'est-à-dire le geste le plus banal. */
@@ -5747,7 +5747,7 @@ await sec('v5.6 · un re-rendu ne s\'interrompt pas lui-même', async () => {
   await calme(page, 600);
   const ap=await page.evaluate(()=>({
     bind:!!document.querySelector('[data-addstep]')&&!!document.querySelector('.blk-top'),
-    champs:document.querySelectorAll('.blk .li input[data-sf]').length}));
+    champs:document.querySelectorAll('.blk .li textarea[data-sf]').length}));
   t('le rendu ne s\'interrompt pas', errs.length===0, errs.join(' | '));
   t('… et l\'éditeur reste rendu ET câblé', ap.bind===true, JSON.stringify(ap));
   /* Le champ vide n'a PAS été supprimé : ce n'est pas l'auteur qui l'a quitté, c'est le rendu qui
@@ -8052,7 +8052,9 @@ for (const cas of ['admin','demandeur','ancien']) {
     const nouvelle=async()=>{const nl=document.querySelector('#acctLibs [data-newlib]');if(!nl)return;nl.click();await __acCalme(300);
       out.titre=document.getElementById('newLibModalTitle').textContent;
       const n=document.getElementById('newLibName');n.value='Pédia';n.dispatchEvent(new Event('input'));
-      out.cta=document.getElementById('newLibOk').textContent;};
+      out.cta0=document.getElementById('newLibOk').textContent;out.coll0=!document.getElementById('newLibColl').hidden;
+      document.getElementById('newLibOk').click();await __acCalme(200);
+      out.cta=document.getElementById('newLibOk').textContent;out.coll1=!document.getElementById('newLibColl').hidden;};
     if(!door){await nouvelle();return out;}
     door.click();await w(800);
     out.vue={tab:state.homeTab,admView:!!document.getElementById('admView'),moi:(document.querySelector('.home-side [data-navme]')||{}).getAttribute?.('aria-current')||null,niveaux:_hViewLevels()};
@@ -8113,7 +8115,7 @@ for (const cas of ['admin','demandeur','ancien']) {
     t('… « Nouvelle bibliothèque » et la fenêtre de création', /Nouvelle bibliothèque/.test(r.porte)&&r.titre==='Nouvelle bibliothèque', r.porte+' | '+r.titre);
   } else if (cas==='demandeur') {
     t('sans le droit : « Demander une bibliothèque… », ses demandes annulables, pas de porte d’Administration', !r.peut&&/Demander une bibliothèque/.test(r.porte)&&r.attente&&r.porteAdm===null, JSON.stringify(r));
-    t('… la MÊME fenêtre, en mode demande (garde-fou sans invité)', r.titre==='Demander une bibliothèque'&&/Demander quand même/.test(r.cta), r.titre+' | '+r.cta);
+    t('… la MÊME fenêtre, en mode demande (garde-fou sans invité)', r.titre==='Demander une bibliothèque'&&/Envoyer la demande/.test(r.cta0)&&!r.coll0&&/Demander quand même/.test(r.cta)&&r.coll1, r.titre+' | '+r.cta0+' | '+r.cta);
   } else {
     t('serveur antérieur : repli sur « administrateur seul », Administration dit de rejouer le schéma (comptes et règle)', r.peut===true&&r.regle===0&&/schema\.sql/.test(r.note)&&/schema\.sql/.test(r.regleNote), JSON.stringify(r));
   }
@@ -8191,8 +8193,8 @@ const m = await page.evaluate(async () => {const o={};
   closeMembers();await __acCalme(200);o.fermee=!membersModal.classList.contains('on')&&!document.getElementById('confirmModal').classList.contains('on');
   /* Moi › Bibliothèques, lecteur : la rangée informe, « Quitter « nom »… » est sa rangée. */
   myIsAppAdmin=false;myLibraries=[{id:'lib-2',name:'Réa',role:'viewer'}];
-  const d=document.createElement('div');d.innerHTML=acctLibsHtml();const q=d.querySelector('[data-libleave]');
-  o.quitter=q?[q.tagName,q.textContent.trim(),q.classList.contains('danger'),!!q.querySelector('.mm-chev')]:null;
+  const d=document.createElement('div');d.innerHTML=acctLibsHtml();const q=d.querySelector('[data-libmore]');
+  o.quitter=q?[q.tagName,q.getAttribute('aria-label'),!!d.querySelector('.danger,.lib-quit'),!!q.closest('.mm-row').querySelector('.mm-chev')]:null;
   o.inerte=[...d.querySelectorAll('.mm-row.inert')].some(r=>/Réa/.test(r.textContent)&&!r.querySelector('.mm-chev'));
   myIsAppAdmin=true;
   /* Le catalogue compte avec les mots de ses rangées ; le type de tâche ; l'en-tête. */
@@ -8204,8 +8206,8 @@ t('A1017-A1019 · la fenêtre s’appelle « Gérer la bibliothèque », sans «
 t('A1018 · le nom s’enregistre en quittant le champ (un PATCH, la fenêtre reste) ; un nom vide est refusé et le nom en vigueur gardé ; fermer ne demande plus rien',
   /quittant le champ/.test(m.dit)&&m.videGarde[0]==='Bloc CHU'&&/err/.test(m.videGarde[1])&&m.nom==='Bloc opératoire'&&/Nom enregistré/.test(m.msg)&&m.ouverte&&m.fermee
   &&srv.ecrits.filter(x=>/^PATCH libraries\?id=eq\.lib-1 \{"name":"Bloc opératoire"\}$/.test(x)).length===1,JSON.stringify([m.dit,m.videGarde,m.nom,m.msg,m.ouverte,m.fermee,srv.ecrits]));
-t('A1020 · Moi › Bibliothèques, lecteur : la rangée de la bibliothèque informe (sans chevron), « Quitter « Réa »… » est une rangée qui dit ce qu’elle fait',
-  !!m.quitter&&m.quitter[0]==='BUTTON'&&m.quitter[1]==='Quitter « Réa »…'&&m.quitter[2]&&!m.quitter[3]&&m.inerte,JSON.stringify([m.quitter,m.inerte]));
+t('A1079 (amende A1020) · Moi › Bibliothèques, lecteur : la rangée informe (sans chevron), un « ⋯ » nommé porte « Quitter », et rien de rouge n’est permanent',
+  !!m.quitter&&m.quitter[0]==='BUTTON'&&m.quitter[1]==='Actions sur la bibliothèque « Réa »'&&!m.quitter[2]&&!m.quitter[3]&&m.inerte,JSON.stringify([m.quitter,m.inerte]));
 t('A1022 · le compte d’une bibliothèque emploie les mots de ses rangées (brouillon · à relire · à revérifier) ; A1024 · le type de tâche `completer` s’affiche « À enrichir », clé inchangée',
   m.rel==='2 brouillons · 1 à relire · 1 à revérifier'&&m.type[0]==='À enrichir'&&m.type[1]==='revoir,fusion,confronter,completer,autre',JSON.stringify([m.rel,m.type]));
 /* Règles : six rangées, une page chacune, un niveau du retour. */
@@ -11880,7 +11882,7 @@ await sec('A558 · pincer pour zoomer le plein écran du schéma', async () => {
     await w(200);return true;},[200,300,80,200]);
   if(!ok2)console.log('  · moteur sans constructeur Touch : pincer tactile non simulé ici');
   else{const a1=await m(200,300);
-    t('le pincer agrandit le schéma (×2,5)',Math.abs(a1.z-2.5)<0.02&&a1.w>a0.w*2.4,JSON.stringify([a0,a1]));
+    t('le pincer agrandit le schéma (×2,5)',Math.abs(a1.z-a0.z*2.5)<0.02&&a1.w>a0.w*2.4,JSON.stringify([a0,a1]));   // A1075 : le schéma s'ouvre ajusté, le pincer part de là
     t('le point pincé reste sous les doigts (écart < 1 %)',Math.abs(a1.fx-a0.fx)<0.01&&Math.abs(a1.fy-a0.fy)<0.01,JSON.stringify([a0,a1]));
     t('au lâcher, aucune transformation résiduelle (le SVG porte la taille)',!a1.tr,a1.tr);
     t('lever les doigts ne « tape » aucun nœud : le plein écran reste ouvert',a1.on===true);}
@@ -11916,7 +11918,7 @@ await sec('A559 · pincer pour zoomer l\'aperçu du schéma dans la page', async
     await w(200);return true;},[200,300,80,200]);
   if(!ok2)console.log('  · moteur sans constructeur Touch : pincer tactile non simulé ici');
   else{const a1=await m(200,300);
-    t('le pincer agrandit le schéma (×2,5)',Math.abs(a1.z-2.5)<0.02&&a1.w>a0.w*2.4,JSON.stringify([a0,a1]));
+    t('le pincer agrandit le schéma (×2,5)',Math.abs(a1.z-a0.z*2.5)<0.02&&a1.w>a0.w*2.4,JSON.stringify([a0,a1]));   // A1075 : le schéma s'ouvre ajusté, le pincer part de là
     t('le point pincé reste sous les doigts (écart < 1 %)',Math.abs(a1.fx-a0.fx)<0.01&&Math.abs(a1.fy-a0.fy)<0.01,JSON.stringify([a0,a1]));
     t('au lâcher, aucune transformation résiduelle (le SVG porte la taille)',!a1.tr,a1.tr);
     t('lever les doigts ne « tape » aucun nœud : on reste sur l\'aperçu, rien ne s\'ouvre',a1.on===true);}
@@ -14415,7 +14417,7 @@ await sec('A853 · apprendre : la révision sans IA — texte à trous, ordre de
       deb:V.scrollWidth>V.clientWidth+1,champs:[...V.querySelectorAll('input,textarea')].filter(i=>parseFloat(getComputedStyle(i).fontSize)<16).length};});
   const a=await page.evaluate(async()=>{const o={};apprOpenView();await __acCalme(400);const V=document.querySelector(':is(#apprPage,#apprView)');
     o.ouvert=homeTab()==='appr'&&!document.getElementById('apprModal').classList.contains('on')&&!!document.getElementById('apprPage');o.semaine=/Cette semaine/.test(V.textContent)&&/Révision · /.test(V.textContent);
-    o.rangees=V.querySelectorAll('[data-apstart]').length+V.querySelectorAll('[data-appick]').length;o.note=/Indisponible pendant une session en cours/.test(V.textContent);
+    o.rangees=V.querySelectorAll('[data-apstart]').length+V.querySelectorAll('[data-appick]').length;o.note=/Les résultats restent sur cet appareil/.test(V.textContent)&&!/Indisponible pendant une session/.test(V.textContent);
     o.porte=document.querySelector('.sv-lieu [data-suivitab].on').dataset.suivitab==='appr'&&document.querySelector('#tabNav .tb-tab.on').dataset.tab==='suivi';return o;});
   const m0=await mesure();
   t('A853 · 390 px : la page s’ouvre (A986 : l’onglet « Apprendre » de Suivi, plus une fenêtre), « Cette semaine » en tête, les deux exemples révisables, la note « sans IA et hors ligne »',a.ouvert&&a.semaine&&a.rangees>=2&&a.note&&a.porte,JSON.stringify(a));
@@ -14687,7 +14689,7 @@ await sec('A729 · coller le Markdown d’un autre protocole emporte ses images'
       const o={imgs:(state.pdraft.images||[]).map(x=>x.id),tuiles:document.querySelectorAll('.mi-card [data-mitile]').length,focus:document.activeElement===ta};
       // Un bloc ouvert reste en texte : l'image se dessine quand il se referme (Échap), comme tout bloc collé.
       if(live){ta.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await __acCalme(300);}
-      o.vue=[...document.querySelectorAll(live?'#mdDoc img':'#mdPreview img')].filter(x=>x.getAttribute('src')===D).length;
+      o.vue=[...document.querySelectorAll(live?'#mdDoc img':'#mdPreview img')].filter(x=>x.getAttribute('src')===imgUrl(D)).length;   // A1070 : l'image affichée porte son adresse locale
       document.getElementById('hdrBack').click();await __acCalme(600);
       await openProtocolRead('p729b');await __acCalme(400);o.lu=document.querySelectorAll('.md-body figure.md-fig img').length;
       o.src=(protocols.find(x=>x.id==='p729a').images||[]).length;

@@ -128,9 +128,9 @@ inaudible : le flash d'écran sert d'alerte de secours.
   CHANGELOG et committe avec les notes de version. Ne jamais modifier le numéro à la main (voir `AGENTS.md`).
 - **Tests** : `npm test` (Playwright headless) ou ouvrir `tests.html` **servi en http**
   (`python3 -m http.server` puis `http://localhost:8000/tests.html`). `npm run check` enchaîne
-  les **28 garde-fous statiques** (syntaxe, couleurs, classes, échelles typographique et
+  les **30 garde-fous statiques** (syntaxe, couleurs, classes, échelles typographique et
   d'espacement, service worker, SQL, CHANGELOG, lexique, guide, hashs CSP…) ; `npm run audit`
-  rejoue les **27 harnais** de mesure (accessibilité, doctrine, partage, surfaces).
+  rejoue les **28 harnais** de mesure (accessibilité, doctrine, partage, surfaces).
 - **Contribuer avec une IA** : `AGENTS.md` donne les quinze règles, la méthode de recherche
   dans la doctrine (`docs/decisions/`) à suivre avant toute modification, et la procédure de
   commit. L'intégration continue

@@ -367,6 +367,12 @@ Le **logo de marque** (accueil seulement) est posé en **masque CSS** sur un apl
   viewport iOS et sa fin devient inatteignable derrière la barre d'outils.
 - **Toute hauteur relative à la fenêtre s'écrit `calc(100dvh / var(--zf,1))`** : le réglage
   de taille du texte est un `zoom` sur `<html>`, un `vh` nu se fait agrandir par lui.
+- **Mouvement (v6.11, A1087)** : trois durées — `--dur-1` 120 ms (retour au toucher, survol), `--dur-2` 200 ms
+  (apparition, repli), `--dur-3` 300 ms (pastille qui glisse, sortie d'une notification) — et deux courbes,
+  `--ease-out` et `--ease-pop` (dépasse un peu sa cible : onglets, segmenté, interrupteur). Toute `transition`
+  les emploie (`check-motion`) ; la barre d'un minuteur suit l'horloge (1 s, linéaire).
+- **Hauteur des boutons (A375, tenue par `check-controls` depuis A1088)** : 32 · 40 · 44 · 56. Une rangée de liste
+  (48 px, agrandie par son contenu) n'est pas un bouton.
 
 ## Débordement — abréger, enrouler, ou annoncer
 

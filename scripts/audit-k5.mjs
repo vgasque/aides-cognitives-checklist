@@ -24,7 +24,7 @@ await amorce(p);
 console.log('=== une fiche NEUVE sans titre n’entre pas ===');
 const a=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   const n0=fiches.length; newFiche(); render(); await __acCalme(300);
-  const bloc=document.querySelector('.blk .li input[type=text]');
+  const bloc=document.querySelector('.blk .li textarea[data-sf]');   // A1077 : l'étape est un champ à hauteur automatique
   bloc.value='Poser une voie'; bloc.dispatchEvent(new Event('input',{bubbles:true}));
   await w(900);
   return {n0,nApres:fiches.length,etat:(document.getElementById('hdrSaved')||{}).textContent||'',
@@ -222,19 +222,19 @@ const g=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   // deux étapes NOMMÉES, pour pouvoir en supprimer une sans vider le bloc
   for(const v of ['Sonde une','Sonde deux']){
     document.querySelector('.blk [data-addstep]').click(); await __acCalme(250);
-    const ins=[...document.querySelectorAll('.blk .li input[data-sf]')];
+    const ins=[...document.querySelectorAll('.blk .li textarea[data-sf]')];
     const cible=ins[ins.length-1]; cible.value=v; cible.dispatchEvent(new Event('input',{bubbles:true}));
     await w(700);}
   const base=_edUndo.length, nBase=nb(), pubBase=pub();
   [...document.querySelectorAll('.blk .li-set')].pop().click(); await __acCalme(250);
   document.querySelector('#stepSetBody [data-rmstep]').click(); await __acCalme(300);
   etat.push({e:'suppression',n:nb(),pile:_edUndo.length,visible:!bouton().hidden,pub:pub()});
-  const inp=document.querySelectorAll('.blk .li input[data-sf]')[0];
+  const inp=document.querySelectorAll('.blk .li textarea[data-sf]')[0];
   const txt0=inp.value;
   inp.value='SONDE FRAPPE'; inp.dispatchEvent(new Event('input',{bubbles:true})); await w(900);
   etat.push({e:'frappe',n:nb(),pile:_edUndo.length,txt:inp.value,pub:pub()});
   bouton().click(); await w(800);
-  etat.push({e:'undo frappe',n:nb(),pile:_edUndo.length,txt:document.querySelectorAll('.blk .li input[data-sf]')[0].value,txt0,pub:pub()});
+  etat.push({e:'undo frappe',n:nb(),pile:_edUndo.length,txt:document.querySelectorAll('.blk .li textarea[data-sf]')[0].value,txt0,pub:pub()});
   bouton().click(); await w(800);
   etat.push({e:'undo suppression',n:nb(),pile:_edUndo.length,visible:!bouton().hidden,pub:pub()});
   return {etat,base,nBase,pubBase};});
@@ -258,7 +258,7 @@ const g2=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   document.querySelector('.blk .li-set').click(); await __acCalme(250);
   document.querySelector('#stepSetBody [data-rmstep]').click(); await __acCalme(250);
   const av=_edUndo.length;
-  const inp=document.querySelector('.blk .li input[data-sf]'); inp.focus();
+  const inp=document.querySelector('.blk .li textarea[data-sf]'); inp.focus();
   inp.dispatchEvent(new KeyboardEvent('keydown',{key:'z',metaKey:true,bubbles:true,cancelable:true}));
   await __acCalme(300);
   const dansChamp=_edUndo.length;
@@ -604,7 +604,7 @@ console.log('=== A383 : écrire n’ouvre rien, les réglages agissent vraiment 
    est une séquence de pointeur. Écrire (toucher le texte) ne fait paraître AUCUN réglage ; le bouton
    « Réglages » ouvre la fenêtre, dont le registre et la suppression agissent sur le brouillon. */
 {
-  const CH='.blk:not(.blk-dec) .li input[data-sf]';
+  const CH='.blk:not(.blk-dec) .li textarea[data-sf]';
   const cle=await p.evaluate(()=>{const b=document.querySelector('.blk:not(.blk-dec)');return b?b.dataset.bid:null;});
   const etapes=async()=>p.evaluate(id=>bItems(state.draft.blocks.find(b=>b.id===id)||{}).map(v4ItemToStr),cle);
   await ouvrirBloc(p,cle);   // A521 : le bloc s'ouvre sur sa page
@@ -844,7 +844,7 @@ const G=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
     return {stepDel:cs(b.querySelector('[data-bdel]')),
       bold:cs(document.querySelector('.list-edit [data-bold]')),
       poignee:cs(document.querySelector('.blk-top [data-grab]'))};};
-  const inp=document.querySelector('.blk:not(.blk-dec) .li input[data-sf]');inp.focus();await __acCalme(200);
+  const inp=document.querySelector('.blk:not(.blk-dec) .li textarea[data-sf]');inp.focus();await __acCalme(200);
   const avant=lire();
   document.querySelector('.blk-top [data-grab]').click();await __acCalme(500);
   const pendant=lire();
@@ -878,7 +878,7 @@ await p.setViewportSize({width:320,height:640});
 const M1=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   const f=fiches[0];state.view='edit';state.draft=JSON.parse(JSON.stringify(f));render();await __acCalme(400);
   const li=document.querySelector('.blk .li');
-  const inp=li?[...li.querySelectorAll('input[type=text]')]:[];
+  const inp=li?[...li.querySelectorAll('textarea.ta1')]:[];
   if(inp[0]){inp[0].value='Geste témoin';inp[0].dispatchEvent(new Event('input',{bubbles:true}));}
   if(inp[1]){inp[1].value='30 mg';inp[1].dispatchEvent(new Event('input',{bubbles:true}));}
   await __acCalme(80);
@@ -922,10 +922,10 @@ const U=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
      que celui d'une étape ordinaire, même au focus. */
   const li=[...document.querySelectorAll('.blk .li')].find(x=>x.querySelector('.li-chip:is(.crit,.vig)'))||document.querySelector('.blk .li');
   const lo=[...document.querySelectorAll('.blk .li')].find(x=>!x.querySelector('.li-chip:is(.crit,.vig)'))||li;
-  const inp=li.querySelector('input[data-sf]');
+  const inp=li.querySelector('textarea[data-sf]');
   inp.focus();await __acCalme(200);
   const ci=getComputedStyle(inp),ri=inp.getBoundingClientRect();
-  const ro=lo.querySelector('input[data-sf]').getBoundingClientRect();
+  const ro=lo.querySelector('textarea[data-sf]').getBoundingClientRect();
   const marque=!!li.querySelector('.li-chip:is(.crit,.vig)');
   const chevauche=marque&&Math.abs((ri.left+parseFloat(ci.paddingLeft))-(ro.left+4))>2;
   /* (7) UNE SEULE VOIX : les deux champs de la rangée, même corps ET même police. */
@@ -939,7 +939,7 @@ const U=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   ex2.value='';ex2.dispatchEvent(new Event('input',{bubbles:true}));await __acCalme(120);
   const apresEffacement=li2.classList.contains('has-exp');
   /* (3) LE SÉLECTEUR DE PHASE A LA BOÎTE DE SON VOISIN. */
-  const ph=document.querySelector('.blk-phase select'),ti=document.querySelector('.blk-top input[data-bf="title"]');
+  const ph=document.querySelector('.blk-phase select'),ti=document.querySelector('.blk-top textarea[data-bf="title"]');
   /* (5) LE CHAPEAU EST UNE SEULE LISTE, ORDONNÉE PAR LE POOL : une ligne portée par une étape y
      est une rangée COMME LES AUTRES, au champ fermé, et elle se déplace. */
   const fg=[...document.querySelectorAll('.ed-forget .li')];
