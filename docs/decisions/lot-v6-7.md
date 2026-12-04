@@ -38,6 +38,8 @@ par l'auteur) aurait pris « Leg Injuries », qui contient les fractures du fém
   recherche MeSH d'A1042 pour ce seul sujet ; « Revenir aux termes trouvés ». Les corrections sont gardées dans
   `veille.els[id] = {m:'sj', d}` (`-` ne pas suivre, `+` garder ici, `T:terme` un autre terme), synchronisées avec
   les réglages ; l'élément reste « Automatique » et suit ses sections quand elles changent.
+  *Amendé par A1047 (lot v6.8) : une correction suit sa section renommée et le dit ; ce qui ne trouve plus sa
+  section est listé (« Corrections sans section », « Oublier ») ; seuls les sujets neufs sont cherchés.*
 - **Le calcul est fait une fois par état des sections** (`c.sk`, `veilleSjDu`) ; les bornes, elles, se recalculent à
   chaque lecture (`veilleSjEff`, PURE) : un voisin qui change ses termes déplace la recherche sans nouvelle demande.
   Un protocole couvert par ses sujets ne passe plus par la règle du titre (`c.ap`), ni par « À régler ».

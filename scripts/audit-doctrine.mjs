@@ -17354,6 +17354,7 @@ await sec('A1044-A1045 · le périmètre d’un protocole : ses sections, un ter
       Object.keys(M).forEach(k=>{if(ids.includes(M[k][0]))R[M[k][0]]={ds_meshui:'D'+M[k][0].slice(2),ds_meshterms:[k],ds_idxlinks:[{parent:1,treenum:M[k][1],children:[]}]};});return J({result:R});}
     if(/esearch/.test(u))pm.push(u);return J({esearchresult:{count:'0',idlist:[]}});});
   await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+  await page.exposeFunction('__acPm',()=>pm.slice());
   await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
   // 1. L'IA écrit, MeSH vérifie, les bornes s'appliquent ; la recherche est la RÉUNION des termes gardés.
   const a=await page.evaluate(async()=>{const o={};for(let i=0;i<100&&_vlBusy;i++)await __acCalme(100);
@@ -17383,12 +17384,26 @@ await sec('A1044-A1045 · le périmètre d’un protocole : ses sections, un ter
   t('A1044 · la fenêtre dit chaque sujet et son terme, pourquoi un terme est retiré (« englobe Knee Injuries, suivi dans « Trauma hanche-genou » »), et d’où viennent les termes ; la case ne dit « suivi » que de ce qui l’est ; « Garder ici » et « ne pas suivre » se corrigent sujet par sujet et s’enregistrent',
     /Périmètre/.test(b.txt)&&/Entorse de cheville\s*→ Ankle Injuries/.test(b.txt)&&/Leg Injuries englobe Knee Injuries, suivi dans « Trauma hanche-genou » : retiré ici/.test(b.txt)&&/n’existe pas dans MeSH/.test(b.txt)&&/Termes écrits par votre IA, chacun vérifié dans MeSH/.test(b.txt)&&b.garder&&b.cases==='true,true,false,false'
       &&/Traumatismes du membre inférieur\s*→ Leg Injuries · choisi par vous/.test(b.apres)&&/Fracture du pied\s*pas suivi/.test(b.apres)
-      &&b.els==='{"m":"sj","t":[],"d":{"traumatismes du membre inferieur":"+","fracture du pied":"-"}}'&&b.terms==='Ankle Injuries,Leg Injuries'&&/Par sujets : Ankle Injuries, Leg Injuries/.test(b.ed)&&b.garde,JSON.stringify(b));
+      &&b.els==='{"m":"sj","t":[],"d":{"traumatismes du membre inferieur":"+","fracture du pied":"-"},"n":{"traumatismes du membre inferieur":"Traumatismes du membre inférieur","fracture du pied":"Fracture du pied"},"r":{}}'&&b.terms==='Ankle Injuries,Leg Injuries'&&/Par sujets : Ankle Injuries, Leg Injuries/.test(b.ed)&&b.garde,JSON.stringify(b));
   // 3. Sans IA : la règle du titre, sujet par sujet — aucune demande ne part chez le fournisseur.
   const c=await page.evaluate(async()=>{const o={};ia.on=false;iaSave();const p=protocols.find(x=>x.id==='pcp');p.body+='\n## Fracture de Maisonneuve\nTexte.';delete _vlSjMemo.pcp;
     o.du=veilleSjDu(p);for(let i=0;i<200&&_vlBusy;i++)await __acCalme(100);await veilleRun(true);o.so=(veille.ca.pcp||{}).so;o.n=(veille.ca.pcp||{}).sj.length;return o;});
   t('A1044 · sans IA, une section ajoutée relance le périmètre par la règle du titre (PubMed), sans aucune demande chez le fournisseur',
     c.du&&c.so==='tt'&&c.n===5&&vus.filter(x=>x.task==='mesh').length===2&&pm.some(u=>/maisonneuve\[tt\]/i.test(u)),JSON.stringify(c));
+  // 4. A1047 — une section renommée : sa correction la suit, dite ; seuls les sujets neufs sont cherchés ; une section retirée laisse une correction « sans section », qu'on oublie.
+  const d=await page.evaluate(async()=>{const o={},p=protocols.find(x=>x.id==='pcp'),run=async()=>{delete _vlSjMemo.pcp;for(let i=0;i<200&&_vlBusy;i++)await __acCalme(100);await veilleRun(true);};
+    o.pm0=await __acPm();p.body=p.body.replace('## Fracture du pied','## Fractures du pied et des orteils');await run();
+    o.els=JSON.stringify(veille.els.pcp);o.terms=(veilleTermsOf(suiviEnt('pcp'))||[]).join(',');o.pm=(await __acPm()).slice(o.pm0.length);
+    veilleElOpen('pcp');await __acCalme(300);o.txt=document.getElementById('veilleElBody').textContent.replace(/\s+/g,' ');document.querySelector('#veilleElFoot [data-vlelx="ok"]').click();await __acCalme(300);
+    o.garde=JSON.stringify(sanitizeVeille(JSON.parse(JSON.stringify(veille))).els.pcp)===JSON.stringify(veille.els.pcp);
+    p.body=p.body.replace('## Traumatismes du membre inférieur\nTexte.\n','');await run();
+    veilleElOpen('pcp');await __acCalme(300);const B=document.getElementById('veilleElBody');o.orph=B.textContent.replace(/\s+/g,' ');
+    B.querySelector('[data-vlsjz="traumatismes du membre inferieur"]').click();await __acCalme(200);o.apres=document.getElementById('veilleElBody').textContent.replace(/\s+/g,' ');
+    document.querySelector('#veilleElFoot [data-vlelx="ok"]').click();await __acCalme(300);o.fin=JSON.stringify(veille.els.pcp.d);return o;});
+  t('A1047 · une section renommée garde sa correction (« reportée de « Fracture du pied » »), seul le sujet neuf est cherché ; une section retirée laisse sa correction sous « Corrections sans section », « Oublier » la retire',
+    /"fractures du pied et des orteils":"-"/.test(d.els)&&!/"fracture du pied"/.test(d.els)&&/"r":\{"fractures du pied et des orteils":"Fracture du pied"\}/.test(d.els)&&d.garde&&d.terms==='Ankle Injuries,Leg Injuries'
+      &&d.pm.some(u=>/orteils\[tt\]/i.test(u))&&!d.pm.some(u=>/cheville\[tt\]|maisonneuve\[tt\]/i.test(u))&&/pas suivi · reportée de « Fracture du pied »/.test(d.txt)
+      &&/Corrections sans section/.test(d.orph)&&/Traumatismes du membre inférieur\s*gardé malgré la borne · plus appliquée\s*Oublier/.test(d.orph)&&!/Corrections sans section/.test(d.apres)&&d.fin==='{"fractures du pied et des orteils":"-"}',JSON.stringify(d));
   await page.close();
 });
 /* A1041-A1043 — LA VEILLE PROPOSE SES TERMES, CHERCHE DANS MeSH ; UNE LECTURE PEUT PORTER L'ARTICLE (et son PDF). Le faux

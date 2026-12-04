@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-RdOGdSrSEsyrRZYRwTk4IGPyv375MkDYY5NAuwwXDsQ='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-ee5o9oGpblfd3hmNTm3Z+uNV+Ub6sl23hOGUw3rTS6Y='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11923,7 +11923,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.7.1';
+const APP_VERSION='6.8.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14605,7 +14605,8 @@ function sanitizeVeille(x){x=(x&&typeof x==='object')?x:{};
   each(x.els,600,(k,v)=>{if(!safeMetaId(k))return;if(v.m==='off'){o.els[k]={m:'off',t:[]};return;}
     if(v.m==='sj'){const d=Object.create(null);if(v.d&&typeof v.d==='object'&&!Array.isArray(v.d))Object.keys(v.d).slice(0,24).forEach(q=>{const kk=veilleSujKey(q),z=v.d[q];if(kk.length<4||badKey(kk))return;   // A1044 : les corrections d'un périmètre
         if(z==='-'||z==='+')d[kk]=z;else if(typeof z==='string'&&z.slice(0,2)==='T:'){const t=veilleTerm(z.slice(2));if(t.length>=2)d[kk]='T:'+t;}});
-      if(Object.keys(d).length)o.els[k]={m:'sj',t:[],d};return;}const t=terms(v.t);if(t.length)o.els[k]={m:'man',t};});
+      const lab=src=>{const m=Object.create(null);if(src&&typeof src==='object'&&!Array.isArray(src))Object.keys(src).slice(0,24).forEach(q=>{const kk=veilleSujKey(q);if(Object.prototype.hasOwnProperty.call(d,kk)&&typeof src[q]==='string'&&src[q].trim())m[kk]=sstr(src[q],80);});return m;};   // A1047 : le nom de la section corrigée, et celui d'où la correction a été reportée
+      if(Object.keys(d).length)o.els[k]={m:'sj',t:[],d,n:lab(v.n),r:lab(v.r)};return;}const t=terms(v.t);if(t.length)o.els[k]={m:'man',t};});
   /* A875 : `u` = l'heure du dernier changement de CETTE entrée (à défaut, `at`) — entre deux appareils, la plus récente
      gagne. Une entrée REMISE À ZÉRO est gardée (`s:''`, `u`) : retirée, elle reviendrait de l'autre appareil. */
   each(x.st,3000,(k,v)=>{if(!VEILLE_PUB_RX.test(k))return;const s=['lu','ec','cf','re'].indexOf(v.s)>=0?v.s:'',u=num(v.u)||num(v.at),ai=v.ia&&typeof v.ia==='object'&&['contredit','nuance','confirme','rien','vide'].indexOf(v.ia.v)>=0&&safeMetaId(v.ia.e)?{e:v.ia.e,v:v.ia.v,at:num(v.ia.at)}:null;   // A893 : `ia` — cette parution a déjà été lue d'office (par cet appareil ou un autre)
@@ -14800,11 +14801,36 @@ async function veilleSjIa(e,S){const p=ia.srv.p,m=ia.srv.m;
   const j=await iaSrvCall(Object.assign({a:'ask',task:'mesh',prompt:iaMeshPrompt(e.title,S),provider:p,model:m,cap:ia.cap},iaLibArg(e.library||'')));
   if(_iaSrv&&Number.isFinite(j.n))_iaSrv.used=Math.max(0,Math.min(9999,Math.floor(j.n)));
   if(j.ok!==true||typeof j.text!=='string')return null;return iaMeshParse(iaParse(j.text),S.length);}
-async function veilleSjMap(e,S){let T=null,o='tt',sa=0;
-  if(veilleSjIaOk(e)){sa=Date.now();try{T=await veilleSjIa(e,S);}catch(x){T=null;}if(T)o='ia';}
-  if(!T){T=[];for(const s of S){if(apprLive())break;let t=veilleSigles(s)[0]||'';if(!t){const R=await veilleDuTitre(s);t=R.a[0]||'';}T.push(t);}}
-  const V=await veilleMeshVerif(T.filter(Boolean));
-  return {o,sa,sj:S.map((s,i)=>{const t=T[i]||'',v=t?V[t.toLowerCase()]:null;return {s,t:v?v.t:'',tn:v?v.tn:[],r:!t?'':v?'':'inconnu'};})};}
+/* A1047 — UN SUJET INCHANGÉ GARDE SON TERME. Quand les sections changent, seuls les sujets NOUVEAUX (ou renommés) sont
+   cherchés ; les autres gardent le terme déjà vérifié — pas de demande pour une section retirée ou déplacée, et un
+   terme ne change pas sous les yeux de l'auteur parce qu'un sujet voisin a été ajouté. Exception : un périmètre trouvé
+   sans l'IA, quand elle est là, est repris en entier (A1045). */
+async function veilleSjMap(e,S,prev,prevSo){const P=Object.create(null);
+  if(Array.isArray(prev)&&(prevSo==='ia'||!veilleSjIaOk(e)))prev.forEach(r=>{if(r&&r.s)P[veilleSujKey(r.s)]=r;});
+  const N=S.filter(x=>!P[veilleSujKey(x)]);if(!N.length)return {o:prevSo||'tt',sa:0,sj:S.map(x=>Object.assign({},P[veilleSujKey(x)],{s:x}))};
+  let T=null,o='tt',sa=0;
+  if(veilleSjIaOk(e)){sa=Date.now();try{T=await veilleSjIa(e,N);}catch(x){T=null;}if(T)o='ia';}
+  if(!T){T=[];for(const s of N){if(apprLive())break;let t=veilleSigles(s)[0]||'';if(!t){const R=await veilleDuTitre(s);t=R.a[0]||'';}T.push(t);}}
+  const V=await veilleMeshVerif(T.filter(Boolean)),neuf=Object.create(null);
+  N.forEach((s,i)=>{const t=T[i]||'',v=t?V[t.toLowerCase()]:null;neuf[veilleSujKey(s)]={s,t:v?v.t:'',tn:v?v.tn:[],r:!t?'':v?'':'inconnu'};});
+  const gardes=S.length-N.length;return {o:gardes?(prevSo==='ia'&&o==='ia'?'ia':'tt'):o,sa,sj:S.map(x=>{const k=veilleSujKey(x);return neuf[k]||Object.assign({},P[k],{s:x});})};}
+/* A1047 — UNE CORRECTION SUIT SA SECTION RENOMMÉE (l'auteur : « essayer de garder une meilleure traçabilité »). Quand une
+   section corrigée disparaît et qu'une section apparaît, la correction passe à celle dont les mots du titre recoupent le
+   mieux les siens (la moitié au moins), ou, à défaut, à celle qui prend sa PLACE et partage un mot avec elle. Ce qui ne
+   trouve pas de section reste gardé, montré sous « Corrections sans section », jusqu'à « Oublier ». (PURE, testée) */
+const veilleMots=s=>veillePlat(s).split(/\s+/).filter(w=>w.length>=3&&!VEILLE_TT_STOP.test(w));
+/* A1047 : une correction dont la section n'existe plus (renommée trop loin, ou retirée) n'est ni appliquée ni perdue en silence : elle est listée, avec son nom d'alors, et « Oublier » la retire. */
+function veilleSjCorrTxt(v){return v==='-'?'pas suivi':v==='+'?'gardé malgré la borne':typeof v==='string'&&v.slice(0,2)==='T:'?'→ '+v.slice(2):'';}
+function veilleSjOrphHtml(E,P){const vus=Object.create(null);P.rows.forEach(x=>{vus[x.k]=1;});const ks=Object.keys(E.d||{}).filter(k=>!vus[k]);if(!ks.length)return '';
+  return `<span class="su-fl">Corrections sans section <span class="su-s">(section renommée ou retirée)</span></span><div class="su-card">${ks.map(k=>`<div class="su-row"><span class="su-tx"><span class="su-l">${esc((E.n&&E.n[k])||k)}</span><span class="su-s">${esc(veilleSjCorrTxt(E.d[k]))} · plus appliquée</span></span><button type="button" class="linkbtn" data-vlsjz="${esc(k)}">Oublier</button></div>`).join('')}</div>`;}
+function veilleSjReport(oldS,newS,d){const out=Object.assign(Object.create(null),d||{}),moved=[],nk=newS.map(veilleSujKey),ok=(oldS||[]).map(veilleSujKey);
+  const pris=new Set(nk.filter(k=>Object.prototype.hasOwnProperty.call(out,k))),neufs=newS.map((x,i)=>({x,k:nk[i],i})).filter(n=>ok.indexOf(n.k)<0);
+  const sim=(a,b)=>{const A=new Set(veilleMots(a)),B=new Set(veilleMots(b));if(!A.size||!B.size)return 0;let n=0;A.forEach(w=>{if(B.has(w))n++;});return n/(A.size+B.size-n);};
+  (oldS||[]).forEach((o,i)=>{const k=ok[i];if(!Object.prototype.hasOwnProperty.call(out,k)||nk.indexOf(k)>=0)return;
+    let best=null,bs=0;neufs.forEach(n=>{if(pris.has(n.k))return;const v=sim(o,n.x);if(v>bs){bs=v;best=n;}});
+    if(!(best&&bs>=0.5)){const lieu=neufs.find(n=>n.i===i&&!pris.has(n.k));best=lieu&&sim(o,lieu.x)>0?lieu:null;}
+    if(!best)return;out[best.k]=out[k];delete out[k];pris.add(best.k);moved.push([o,best.x]);});
+  return {d:out,moved};}
 // Ce qu'un protocole voisin suit déjà : ses termes, avec leurs numéros d'arbre quand on les a.
 function veilleSjClaims(N){const s=veille.els[N.id];if(s&&s.m==='off')return [];if(s&&s.m==='man')return s.t.map(t=>({t,tn:[]}));
   const c=veille.ca[N.id],d=(s&&s.d)||{};
@@ -14843,7 +14869,10 @@ async function veilleDuTitre(titre){
   if(best.length<3)return {a:[],r:'rare'};
   const a=await veilleMesh(best,false);return {a:a.slice(),r:a.length?'':(a.n<3?'rare':'flou'),s:a.length?[]:(a.s||[]),sn:a.n||0};}   // A1041 : les propositions, quand rien n'est sûr
 async function veilleFetchEl(e){const c=veille.ca[e.id]||{at:0,k:'',e:'',ids:[],a:[],ak:''},mode=veilleMode(e);veille.ca[e.id]=c;
-  if(mode==='auto'&&veilleSjDu(e)){const S=veilleSujetsDe(e);if(S.length){const M=await veilleSjMap(e,S);c.sj=M.sj;c.so=M.o;c.sk=veilleSjCle(S);if(M.sa)c.sa=M.sa;}else{c.sj=[];c.sk='';c.so='';}}   // A1044 : le périmètre d'abord
+  if(mode==='auto'&&veilleSjDu(e)){const S=veilleSujetsDe(e);if(S.length){const old=(c.sj||[]).map(r=>r.s),M=await veilleSjMap(e,S,c.sj,c.so);c.sj=M.sj;c.so=M.o;c.sk=veilleSjCle(S);if(M.sa)c.sa=M.sa;
+    const el=veille.els[e.id];if(el&&el.m==='sj'&&old.length){const R=veilleSjReport(old,S,el.d);if(R.moved.length){el.d=R.d;el.r=Object.assign(Object.create(null),el.r||{});el.n=Object.assign(Object.create(null),el.n||{});
+      R.moved.forEach(([a,b])=>{const ka=veilleSujKey(a),kb=veilleSujKey(b);el.r[kb]=sstr((el.r[ka]||a),80);el.n[kb]=sstr(b,80);delete el.r[ka];delete el.n[ka];});}}}   // A1047 : les corrections suivent leur section renommée
+    else{c.sj=[];c.sk='';c.so='';}}   // A1044 : le périmètre d'abord
   if(mode==='auto'&&veilleOu(e)){c.ak=veilleAutoCle(e);c.ap=1;}   // couvert par ses sujets : la règle du titre attend
   else if(mode==='auto'){const ak=veilleAutoCle(e);if(c.ap||ak!==c.ak||(ak!==VEILLE_TT&&ak.slice(0,3)!==VEILLE_TT&&!c.a.length)||(c.r==='flou'&&!(c.s&&c.s.length))){const R=ak!==VEILLE_TT?await veilleAuto(e):{a:[],r:'mots'};c.a=R.a;c.r=R.r;c.s=R.s||[];c.sn=R.sn||0;c.ak=ak;c.ap=0;}}   // A1041 : un « flou » d'avant les propositions se recalcule une fois   // A877 : à défaut de PMID, d'après le titre
   const terms=veilleTermsOf(e)||[];c.e='';
@@ -15133,16 +15162,18 @@ function veilleElRender(){const E=_vlEl;if(!E)return;const e=suiviEnt(E.id);if(!
   const S=E.m==='auto'?veilleSujetsDe(e):[],P=S.length?veilleSjEffOf(e,E.d||{}):null,w='<span class="su-late" aria-hidden="true">△</span> ';
   const sjHtml=!S.length?'':!P?`<div class="su-f"><span class="su-fl">Périmètre <span class="su-s">(les titres de vos sections)</span></span><p class="hint">${esc(S.join(' · '))}</p><p class="hint">Ces ${S.length} sujets seront cherchés un par un, à la prochaine recherche.</p></div>`
     :`<div class="su-f"><span class="su-fl">Périmètre <span class="su-s">(les titres de vos sections)</span></span><div class="su-card">${P.rows.map(x=>{const k=esc(x.k),on=x.st!=='exclu',suivi=x.st==='ok',fait=suivi?'moins':x.st==='exclu'?'rien':x.st==='aucun'?'choisir':'plus';   // la case dit ce qui est SUIVI ; la toucher fait le geste qui va avec
-      const dit=x.st==='ok'?'→ '+esc(x.t)+(x.f?' · choisi par vous':'')
+      const rp=E.d&&E.d[x.k]&&E.r&&E.r[x.k]?' · reportée de « '+esc(E.r[x.k])+' »':'';   // A1047 : une correction suivie d'une section renommée le dit
+      const dit=(x.st==='ok'?'→ '+esc(x.t)+(x.f?' · choisi par vous':'')
         :x.st==='exclu'?'pas suivi'
         :x.st==='aucun'?(x.r==='inconnu'?w+'le terme trouvé n’existe pas dans MeSH':'aucun terme trouvé')
         :x.st==='voisin'?w+(x.by.toLowerCase()===x.t.toLowerCase()?esc(x.t)+' est déjà suivi dans « '+esc(x.v)+' » : retiré ici':esc(x.t)+' englobe '+esc(x.by)+', suivi dans « '+esc(x.v)+' » : retiré ici')
-        :w+esc(x.t)+' englobe '+esc(x.by)+', plus précis : retiré';
+        :w+esc(x.t)+' englobe '+esc(x.by)+', plus précis : retiré')+rp;
       const act=!on?'':(x.st==='voisin'||x.st==='large')?`<button type="button" class="linkbtn" data-vlsjg="${k}">Garder ici</button>`:`<button type="button" class="linkbtn" data-vlsjc="${k}">${x.t?'Changer':'Choisir'}</button>`;
       return `<div class="su-row"><button type="button" class="su-ck${suivi?' on':''}" data-vlsjx="${k}" data-vlsja="${fait}" aria-pressed="${suivi}" aria-label="${esc('Suivre '+x.s)}">${uiIcon('check',13,{sw:3})}</button><span class="su-tx"><span class="su-l">${esc(x.s)}</span><span class="su-s">${dit}</span></span>${act}${x.f?`<button type="button" class="linkbtn" data-vlsjz="${k}">Revenir</button>`:''}</div>`
         +(E.cg===x.k&&on?meshBloc('data-vlsjt',x.t?[x.t]:[]):'');}).join('')}</div>`
       +`<p class="hint">${(veille.ca[e.id]||{}).so==='ia'?'Termes écrits par votre IA, chacun vérifié dans MeSH.':'Termes trouvés d’après PubMed, chacun vérifié dans MeSH.'} La veille suit leur réunion. Un terme déjà suivi par un protocole voisin, ou plus large qu’un autre sujet, est retiré.</p>`
       +(P.terms.length?'':`<p class="hint">${w}Aucun sujet n’a de terme : la veille suit le titre.</p>`)
+      +veilleSjOrphHtml(E,P)
       +(Object.keys(E.d||{}).length?`<p class="hint"><button type="button" class="linkbtn" data-vlsjz="*">Revenir aux termes trouvés</button></p>`:'')+`</div>`;
   document.getElementById('veilleElTitle').textContent='Veille · '+(String(e.title||'').trim()||'Sans titre');
   document.getElementById('veilleElBody').innerHTML=`<div class="su-f"><span class="su-fl">Réglage</span><div class="su-chips" role="group">${[['auto','Automatique'],['man','À la main'],['off','Pas de veille']].map(([v,l])=>`<button type="button" class="mdb-chip${E.m===v?' on':''}" data-vlmode="${v}" aria-pressed="${E.m===v}">${l}</button>`).join('')}</div></div>`
@@ -15184,11 +15215,11 @@ function veilleAddOk(){veilleAddRead();const A=_vlAdd;if(!A)return;const nom=A.n
   if(!nom||(!ta&&!url)||(veille.socx||[]).length>=20){A.st='vide';veilleAddRender();return;}
   const id='x'+Date.now().toString(36).slice(-10);veille.socx=(veille.socx||[]).concat([{id,n:nom,ta,url}]);veille.socs.push(id);veilleSave();
   _vlAdd=null;veilleElModal.classList.remove('on');veilleRepaint();toast('« '+nom+' » est suivie.',3000,true);if(ta)veilleRun(true);}
-function veilleElOpen(id){_vlAdd=null;const e=suiviEnt(id);if(!e)return;const s=veille.els[id];_vlEl={id,m:s?(s.m==='sj'?'auto':s.m):'auto',t:s&&s.m==='man'?s.t.join(', '):'',d:Object.assign(Object.create(null),s&&s.m==='sj'?s.d:{})};veilleElRender();veilleElModal.classList.add('on');}
+function veilleElOpen(id){_vlAdd=null;const e=suiviEnt(id);if(!e)return;const s=veille.els[id];_vlEl={id,m:s?(s.m==='sj'?'auto':s.m):'auto',t:s&&s.m==='man'?s.t.join(', '):'',d:Object.assign(Object.create(null),s&&s.m==='sj'?s.d:{}),n:Object.assign(Object.create(null),s&&s.m==='sj'?s.n:{}),r:Object.assign(Object.create(null),s&&s.m==='sj'?s.r:{})};veilleElRender();veilleElModal.classList.add('on');}
 function veilleElSave(){const E=_vlEl;if(!E)return;const inp=document.getElementById('vlTerms');if(inp)E.t=inp.value;
   const t=E.t.split(',').map(veilleTerm).filter((x,i,l)=>x.length>=2&&l.indexOf(x)===i).slice(0,6);
   if(E.m==='man'&&!t.length){toast('⚠ Écrivez au moins un terme, ou choisissez « Automatique ».',4000,true);return;}
-  if(E.m==='off')veille.els[E.id]={m:'off',t:[]};else if(E.m==='man')veille.els[E.id]={m:'man',t};else if(E.d&&Object.keys(E.d).length)veille.els[E.id]={m:'sj',t:[],d:Object.assign(Object.create(null),E.d)};else delete veille.els[E.id];   // A1044 : automatique, corrigé
+  if(E.m==='off')veille.els[E.id]={m:'off',t:[]};else if(E.m==='man')veille.els[E.id]={m:'man',t};else if(E.d&&Object.keys(E.d).length){const garde=src=>{const m=Object.create(null);Object.keys(src||{}).forEach(k=>{if(Object.prototype.hasOwnProperty.call(E.d,k))m[k]=src[k];});return m;};veille.els[E.id]={m:'sj',t:[],d:Object.assign(Object.create(null),E.d),n:garde(E.n),r:garde(E.r)};}else delete veille.els[E.id];   // A1044 : automatique, corrigé
   _vlEl=null;veilleElModal.classList.remove('on');veilleSave();veilleRepaint();veilleRun(false);}
 /* A881 — LA VEILLE SE RÈGLE AUSSI LÀ OÙ L'ON ÉCRIT L'ÉLÉMENT (question de l'auteur : « possibilité de décider de la veille
    lors de l'édition ou de la création ? dans Identité ? »). Une rangée sous « À revérifier » : l'état en une ligne et
@@ -15258,14 +15289,14 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
     E.m='man';E.t=L.join(', ');veilleElRender();return;}
   if(cl('[data-vlmesh]')&&_vlEl){veilleMeshCherche();return;}
   /* A1044 : les corrections du périmètre, dans le brouillon de la fenêtre (rien n'est gardé avant « Enregistrer »). */
-  {const sj=k=>{const E=_vlEl;E.d=E.d||Object.create(null);return E;};
-    if((b=cl('[data-vlsjx]'))&&_vlEl){const k=b.dataset.vlsjx,a=b.dataset.vlsja,E=sj();
+  {const sj=k=>{const E=_vlEl;E.d=E.d||Object.create(null);E.n=E.n||Object.create(null);E.r=E.r||Object.create(null);if(k){const w=b&&b.closest('.su-row'),L=w&&w.querySelector('.su-l');if(L)E.n[k]=L.textContent.trim().slice(0,80);}return E;};   // A1047 : le nom de la section corrigée est gardé avec la correction
+    if((b=cl('[data-vlsjx]'))&&_vlEl){const k=b.dataset.vlsjx,a=b.dataset.vlsja,E=sj(k);
       if(a==='choisir'){E.cg=k;E.mq='';E.mst='';E.mr=[];veilleElRender();const q=document.getElementById('vlMeshQ');if(q)q.focus();return;}
       if(a==='rien'||(a==='moins'&&E.d[k]==='+'))delete E.d[k];else if(a==='plus')E.d[k]='+';else{E.d[k]='-';if(E.cg===k)E.cg='';}veilleElRender();return;}
-    if((b=cl('[data-vlsjg]'))&&_vlEl){const E=sj();E.d[b.dataset.vlsjg]='+';veilleElRender();return;}
-    if((b=cl('[data-vlsjc]'))&&_vlEl){const E=sj(),k=b.dataset.vlsjc;E.cg=E.cg===k?'':k;E.mq='';E.mst='';E.mr=[];veilleElRender();if(E.cg){const q=document.getElementById('vlMeshQ');if(q)q.focus();}return;}
+    if((b=cl('[data-vlsjg]'))&&_vlEl){const E=sj(b.dataset.vlsjg);E.d[b.dataset.vlsjg]='+';veilleElRender();return;}
+    if((b=cl('[data-vlsjc]'))&&_vlEl){const E=sj(b.dataset.vlsjc),k=b.dataset.vlsjc;E.cg=E.cg===k?'':k;E.mq='';E.mst='';E.mr=[];veilleElRender();if(E.cg){const q=document.getElementById('vlMeshQ');if(q)q.focus();}return;}
     if((b=cl('[data-vlsjt]'))&&_vlEl){const E=sj(),t=veilleTerm(b.dataset.vlsjt);if(E.cg&&t.length>=2){E.d[E.cg]='T:'+t;E.cg='';}veilleElRender();return;}
-    if((b=cl('[data-vlsjz]'))&&_vlEl){const E=sj(),k=b.dataset.vlsjz;if(k==='*')E.d=Object.create(null);else delete E.d[k];E.cg='';veilleElRender();return;}}
+    if((b=cl('[data-vlsjz]'))&&_vlEl){const E=sj(),k=b.dataset.vlsjz;if(k==='*'){E.d=Object.create(null);E.n=Object.create(null);E.r=Object.create(null);}else{delete E.d[k];delete E.n[k];delete E.r[k];}E.cg='';veilleElRender();return;}}
   if((b=cl('[data-vlelx]'))){if(b.dataset.vlelx==='ok')veilleElSave();else{_vlEl=null;veilleElModal.classList.remove('on');}return;}});
 // A1042 : Entrée dans « Chercher un terme MeSH » cherche (elle n'enregistre pas la fenêtre).
 // ⚠ `stopImmediatePropagation` : la recherche redessine la fenêtre, le champ perd le focus — sans cela, la touche Entrée
@@ -47069,7 +47100,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
   window.__ac_test__={lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
-    txNorm,ficheHaystack,protocolHaystack,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,
+    txNorm,ficheHaystack,protocolHaystack,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
     pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,monPick,reviewNotes,stepNote,stepShortcut,carryParts,stepsDone,stepsSurTxt,

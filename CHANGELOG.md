@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [6.8.0] — 2026-12-04
+Une correction de veille suit sa section renommée (A1047). Rien à faire sur le serveur ; aucun changement du modèle
+des aides ni des protocoles.
+
+- **Renommer une section garde sa correction.** Une correction de périmètre (« ne pas suivre », « garder ici », un
+  autre terme) passe à la section renommée : celle dont le titre partage la moitié de ses mots au moins, ou, à
+  défaut, celle qui prend sa place et partage un mot avec elle. La rangée le dit : « reportée de « Fracture du
+  pied » ».
+- **Rien ne se perd en silence.** Une correction dont la section a été retirée, ou renommée trop loin, est listée
+  sous « Corrections sans section », avec son nom d'alors et ce qu'elle disait ; « Oublier » la retire.
+- **Seuls les sujets neufs sont cherchés** quand les sections changent : les autres gardent leur terme, sans
+  nouvelle demande à l'IA.
+
 ## [6.7.1] — 2026-12-04
 La recherche hebdomadaire du serveur se dit dans la carte d'état de la veille (A1046). Rien à faire sur le serveur.
 
@@ -453,12 +466,3 @@ cet ordre.** En attendant, tout marche : le plafond est tenu par l'app, seule la
 - Le refus au plafond dit « demandes » (plus « envois »).
 - Non vérifié sur un projet Supabase ni avec une vraie réponse d'IA : le compte des tokens lit les champs que
   chaque fournisseur documente ; s'il en manquait un, la réponse arriverait quand même.
-
-## [5.188.0] — 2026-12-01
-Les cas de la semaine (A895). Ni schéma ni fonction à redéployer.
-- Apprendre : une carte « Cas de la semaine » propose jusqu'à trois cas fictifs — Urgences, Régulation, SMUR — sur
-  trois éléments différents. Un toucher lance le cas.
-- D'une semaine à l'autre les éléments changent ; aucun ne revient avant que tous y soient passés.
-- Un cas n'est écrit par votre IA que lorsque vous le touchez : rien n'est dépensé d'avance.
-- « ✓ fait cette semaine » marque le cas joué jusqu'au bout.
-- « Un autre cas clinique » garde le choix libre de l'élément.
