@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-JMA0HMStzxhavLvGmdnxF7ScXVxaNuVEYoohuj7gGEo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-1QRIChvhA4X1NMh1y4f5a3gmXm3rnXPagB8esc9unYs='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -1423,6 +1423,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   html.tabnav body.view-home #homeDock{position:absolute;top:var(--hm-top,0px);left:var(--hm-left,16px);right:auto;bottom:auto;width:var(--hm-w,calc(100% - 32px));
     z-index:6;padding:0;transform:none;background:none;border:0}
   html.tabnav body.view-home #homeDock::before,html.tabnav body.view-home #homeDock::after{content:none}
+  /* A1036 — LE CHAMP PASSAIT SUR LA RANGÉE COLLÉE (capture de l'auteur, accueil défilé) : `header.bar` est un élément
+     flex de `.app`, et son `z-index:20` y crée un contexte d'empilement même en `position:static` — le z 6 du champ
+     ne valait qu'à l'intérieur, et tout l'en-tête passait au-dessus de la rangée collée (z 7). Ici, l'en-tête ne porte
+     plus que le champ et la barre d'onglets (elle `fixed`, son propre z 20) : il rend son contexte. */
+  html.tabnav body.view-home header.bar{z-index:auto}
   html.tabnav body.view-home #homeDock .hdr-search{flex:1 1 100%}
   html.tabnav body.view-home #homeDock .dock-filt{order:2;flex:1 1 100%}
   html.tabnav body.view-home #homeDock .hdr-search input{border-radius:var(--r-3);box-shadow:none}
@@ -11916,7 +11921,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.5.1';
+const APP_VERSION='6.5.2';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -21574,11 +21579,20 @@ function bindGroupTitle(){if(_grpIo){_grpIo.disconnect();_grpIo=null;}
   const top=main.querySelector('.pg-top'),tt=top&&top.querySelector('.pg-tt');if(!tt)return;
   const base=tt.textContent;
   const heads=[...main.querySelectorAll('.home-main [data-grptt]')];if(!heads.length||!window.IntersectionObserver)return;
+  /* A1037 — UN INTITULÉ NE NOMME LE TITRE QUE TANT QUE SON CONTENU EST SOUS LE POUCE (signalé par l'auteur : le titre
+     « Accueil » prenait le nom d'une collection REPLIÉE, puis, une collection dépliée, celui de la suivante qu'on
+     longeait — sur une page qui restait l'accueil). Une rangée de collection repliée n'a pas de contenu : elle ne nomme
+     rien ; dépliée, elle nomme jusqu'à son « Ouvrir … » ; une section, jusqu'à sa fin ; un groupe du répertoire aussi.
+     Entre deux contenus, le titre de la page revient. */
+  const fin=h=>{if(h.hasAttribute('data-hcoll')){if(h.getAttribute('aria-expanded')!=='true')return -1;
+      const o=[...main.querySelectorAll('.home-main [data-hcopen]')].find(x=>x.dataset.hcopen===h.dataset.hcoll);return o?o.getBoundingClientRect().bottom:-1;}
+    const c=h.closest('.dir-l,.hc-sec');return c?c.getBoundingClientRect().bottom:Infinity;};
   const paint=()=>{const lim=top.getBoundingClientRect().bottom+1;let cur=null;
-    for(const h of heads){if(h.getBoundingClientRect().top<lim)cur=h;else break;}
+    for(const h of heads){if(h.getBoundingClientRect().top>=lim)break;if(fin(h)>lim)cur=h;}
     const t=cur?cur.dataset.grptt:base;if(tt.textContent!==t)tt.textContent=t;};
   _grpIo=new IntersectionObserver(paint,{rootMargin:`-${Math.round((top.offsetHeight||52)+insetPx('--sat'))}px 0px 0px 0px`,threshold:[0,1]});
-  heads.forEach(h=>_grpIo.observe(h));}
+  heads.forEach(h=>_grpIo.observe(h));
+  new Set(heads.map(h=>h.closest('.dir-l,.hc-sec')).filter(Boolean).concat([...main.querySelectorAll('.home-main [data-hcopen]')])).forEach(x=>_grpIo.observe(x));}   // A1037 : la fin d'un contenu qui passe sous la barre repeint aussi
 /* LA BARRE D'ONGLETS (A517, A504) : statique dans la coque, peinte à chaque rendu. Elle se retire en sélection
    (le tiroir « Actions » prend le bas, A476). A988 : elle RESTE pendant une recherche — le champ est en tête de page. */
 function syncTabBar(){const n=document.getElementById('tabNav');if(!n)return;

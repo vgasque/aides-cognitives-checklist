@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A1035** à la v6.5.1 (lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A1037** à la v6.5.2 (lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -644,6 +644,8 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1033 | `lot-v6-5-1.md` | « Veille et IA » devient une page de Moi, comme « Affichage et alarmes » |
 | A1034 | `lot-v6-5-1.md` | Les onglets du téléphone à parts égales, « Bibliothèques » à sa mesure |
 | A1035 | `lot-v6-5-1.md` | En sombre, le sélecteur de « Suivi » sur une matière de carte |
+| A1036 | `lot-v6-5-2.md` | Le champ de recherche de l'accueil passe sous la rangée collée |
+| A1037 | `lot-v6-5-2.md` | Le petit titre collé ne nomme que le contenu qu'on parcourt (amende A588) |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |

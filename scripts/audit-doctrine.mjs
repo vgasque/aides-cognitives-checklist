@@ -9177,6 +9177,13 @@ await sec('Accueil · A988 le champ de recherche en tête, au téléphone', asyn
   await page.evaluate(()=>{const a=document.activeElement;if(a&&a.blur)a.blur();document.documentElement.style.zoom='130%';window.dispatchEvent(new Event('resize'));render();});await calme(page, 400);
   const zoom=await etat();
   t('A988 · texte à 130 % : le champ reste posé sur sa réserve, sous le titre',zoom.reserve&&zoom.qTop>=zoom.titreBas,JSON.stringify(zoom));
+  /* A1036 : page défilée, le champ passe SOUS la rangée collée — l'en-tête ne garde pas de contexte d'empilement. */
+  await page.evaluate(()=>{document.documentElement.style.zoom='';window.dispatchEvent(new Event('resize'));render();});await page.setViewportSize({width:402,height:420});await calme(page, 300);
+  const sous=await page.evaluate(async()=>{const tp=document.querySelector('.home-main .pg-top'),dk=document.getElementById('homeDock');
+    window.scrollTo(0,Math.max(0,dk.getBoundingClientRect().top+window.scrollY-tp.getBoundingClientRect().height+20));await __acCalme(300);
+    const r=tp.getBoundingClientRect(),d=dk.getBoundingClientRect(),y=Math.round((Math.max(r.top,d.top)+Math.min(r.bottom,d.bottom))/2),e=document.elementFromPoint(r.left+r.width/2,y);
+    return {chevauche:d.top<r.bottom&&d.bottom>r.top,dessus:!!e&&!!e.closest('.pg-top'),sy:Math.round(scrollY)};});
+  t('A1036 · page défilée : le champ passe sous la rangée collée du grand titre, jamais par-dessus',sous.chevauche&&sous.dessus,JSON.stringify(sous));
   await page.close();
 });
 

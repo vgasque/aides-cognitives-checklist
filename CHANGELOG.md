@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## [6.5.2] — 2026-12-04
+Deux retours sur l'accueil du téléphone (A1036-A1037). Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **Le champ de recherche passe sous le bandeau du titre** quand on fait défiler l'accueil ou les Bibliothèques : il
+  passait par-dessus « Accueil » et « ＋ Créer ».
+- **Le petit titre en haut ne nomme plus que ce qu'on parcourt** : une collection repliée ne remplace plus « Accueil » ;
+  une collection dépliée donne son nom tant qu'on est dans son contenu, puis « Accueil » revient — on ne voit plus le nom
+  d'une autre collection qu'on ne fait que longer.
+
 ## [6.5.1] — 2026-12-04
 Trois retours sur la v6.5.0 (A1033-A1035). Rien à faire sur le serveur ; aucun changement du modèle.
 
@@ -436,11 +445,3 @@ Un cas clinique sur l'élément de votre choix (A891). Ni schéma ni fonction à
   hasard). Il reste dans les listes et se remet au même endroit.
 - « Réviser une aide ou un protocole » offre aussi « Au hasard ».
 - Ces choix restent sur l'appareil, comme les résultats de révision.
-
-## [5.183.1] — 2026-12-01
-Les deux nouvelles sources de la veille, vérifiées sur leurs vraies réponses (A890).
-- Veille, HAS : une publication dont l'adresse sort du format habituel n'est plus écartée (une sur cinquante le
-  1er décembre).
-- Veille, onglet « Sociétés » : les publications qui rejoignent un de vos éléments sont en tête de chaque source ;
-  les autres sont repliées sous « Autres sujets ».
-- Non vérifié : la lecture depuis Safari.

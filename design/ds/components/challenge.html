@@ -1022,6 +1022,11 @@
   html.tabnav body.view-home #homeDock{position:absolute;top:var(--hm-top,0px);left:var(--hm-left,16px);right:auto;bottom:auto;width:var(--hm-w,calc(100% - 32px));
     z-index:6;padding:0;transform:none;background:none;border:0}
   html.tabnav body.view-home #homeDock::before,html.tabnav body.view-home #homeDock::after{content:none}
+  /* A1036 — LE CHAMP PASSAIT SUR LA RANGÉE COLLÉE (capture de l'auteur, accueil défilé) : `header.bar` est un élément
+     flex de `.app`, et son `z-index:20` y crée un contexte d'empilement même en `position:static` — le z 6 du champ
+     ne valait qu'à l'intérieur, et tout l'en-tête passait au-dessus de la rangée collée (z 7). Ici, l'en-tête ne porte
+     plus que le champ et la barre d'onglets (elle `fixed`, son propre z 20) : il rend son contexte. */
+  html.tabnav body.view-home header.bar{z-index:auto}
   html.tabnav body.view-home #homeDock .hdr-search{flex:1 1 100%}
   html.tabnav body.view-home #homeDock .dock-filt{order:2;flex:1 1 100%}
   html.tabnav body.view-home #homeDock .hdr-search input{border-radius:var(--r-3);box-shadow:none}
