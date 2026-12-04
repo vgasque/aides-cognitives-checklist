@@ -125,7 +125,7 @@ const d6=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
  return {colonne,feuille};});
 t('colonne : « À tout moment » ferme la liste, une rangée ⚡ sans numéro, tronc non pollué',
   d6.colonne.sec&&d6.colonne.exc===1&&!d6.colonne.numero&&!d6.colonne.pollue, JSON.stringify(d6.colonne));
-t('« Se repérer » : idem', d6.feuille.sec&&d6.feuille.exc===1&&!d6.feuille.numero&&!d6.feuille.pollue, JSON.stringify(d6.feuille));
+t('« Tout voir » › Liste (feuille, ex-« Se repérer ») : idem', d6.feuille.sec&&d6.feuille.exc===1&&!d6.feuille.numero&&!d6.feuille.pollue, JSON.stringify(d6.feuille));
 const d7=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
  document.getElementById('allBtn').click();await w(600);
  /* On s'assure d'être sur « Page » (l'onglet survit à la fermeture de « Tout voir »). */

@@ -1,5 +1,236 @@
 # Journal des modifications
 
+## [6.8.0] — 2026-12-04
+Une correction de veille suit sa section renommée (A1047). Rien à faire sur le serveur ; aucun changement du modèle
+des aides ni des protocoles.
+
+- **Renommer une section garde sa correction.** Une correction de périmètre (« ne pas suivre », « garder ici », un
+  autre terme) passe à la section renommée : celle dont le titre partage la moitié de ses mots au moins, ou, à
+  défaut, celle qui prend sa place et partage un mot avec elle. La rangée le dit : « reportée de « Fracture du
+  pied » ».
+- **Rien ne se perd en silence.** Une correction dont la section a été retirée, ou renommée trop loin, est listée
+  sous « Corrections sans section », avec son nom d'alors et ce qu'elle disait ; « Oublier » la retire.
+- **Seuls les sujets neufs sont cherchés** quand les sections changent : les autres gardent leur terme, sans
+  nouvelle demande à l'IA.
+
+## [6.7.1] — 2026-12-04
+La recherche hebdomadaire du serveur se dit dans la carte d'état de la veille (A1046). Rien à faire sur le serveur.
+
+- **« Cherchée aussi par le serveur, chaque semaine : dernier passage le … »** remplace la phrase isolée « Préparée par
+  le serveur le … ». Elle est la seconde ligne, en petit et en gris, de la carte « Vérifiée le … · n éléments suivis ».
+  Si la lecture par l'IA s'est arrêtée, la raison s'ajoute dans la même carte, avec son glyphe △.
+
+## [6.7.0] — 2026-12-04
+La veille suit le périmètre d'un protocole (A1044-A1045). **Serveur : la fonction `ia` est à redéployer**
+(`supabase functions deploy ia`) ; aucun schéma à rejouer. Sans ce redéploiement, les termes se trouvent d'après
+PubMed, sujet par sujet, sans l'IA ; tout le reste marche comme avant. Aucun changement du modèle des aides ni des
+protocoles.
+
+- **Un protocole à plusieurs sujets est suivi sujet par sujet.** Ses titres de sections (« # » et « ## », sans les
+  rubriques comme « Diagnostic » ou « Orientation ») forment son périmètre ; chaque sujet reçoit un terme MeSH,
+  vérifié dans MeSH, et la veille cherche leur réunion. Rien n'est deviné : ce qui n'est pas un titre du protocole
+  n'est jamais proposé.
+- **L'IA branchée écrit les termes** (le titre et les titres de sections partent chez elle, rien d'autre du texte),
+  une fois par protocole, quand ses sections changent, dans le plafond du jour. Sans IA, chaque sujet est cherché
+  dans PubMed comme un titre.
+- **Les protocoles voisins se bornent** : dans une même bibliothèque, un terme déjà suivi par un autre protocole, ou
+  plus large que lui, est retiré (« Leg Injuries » englobe le genou de « Trauma hanche-genou » : retiré de
+  « Trauma cheville-pied ») ; un terme plus large qu'un autre sujet du même protocole s'efface devant lui.
+- **Tout se corrige sujet par sujet**, sous « Automatique » : ne plus suivre un sujet, le garder malgré la borne,
+  changer son terme par la recherche MeSH, revenir aux termes trouvés. L'élément suit ses sections quand elles
+  changent. Les listes disent « Par sujets : … ».
+- La page « Veille » et le registre RGPD (§ 2, 3.4, 3.7) disent que les titres de sections partent.
+
+## [6.6.0] — 2026-12-04
+La veille trouve ses termes, et une lecture peut porter l'article (A1041-A1043). **Serveur : la fonction `ia` est à
+redéployer** (`supabase functions deploy ia`) ; aucun schéma à rejouer. Sans ce redéploiement, joindre un article
+est refusé et l'écran dit que le serveur est à mettre à jour ; tout le reste marche comme avant. Aucun changement du
+modèle des aides ni des protocoles.
+
+- **Veille › termes proposés** : quand le titre d'un élément ne donne pas de terme sûr (« les articles trouvés
+  d'après son titre parlent de sujets différents »), son réglage propose les descripteurs MeSH les plus fréquents de
+  ces articles, avec leur compte (« ＋ Leg Injuries · 6 sur 14 »). Un toucher en choisit un : l'élément passe « À la
+  main ». Rien de plus ne part de l'appareil.
+- **Veille › « Chercher un terme MeSH »**, dans le réglage « À la main » : un mot anglais, « Chercher dans MeSH » (ou
+  Entrée), et les descripteurs qui y répondent s'affichent ; un toucher les ajoute. Le mot cherché part chez PubMed,
+  rien d'autre (registre § 3.4).
+- **Veille › « Lire avec une IA » commence par un choix** : lire le résumé de PubMed, comme avant, ou l'article que
+  vous avez — « Joindre le PDF… » (lu sur cet appareil) ou « Coller le texte… » (celui d'un convertisseur de PDF, par
+  exemple). Le texte de l'article remplace le résumé, et chaque phrase citée par l'IA y est retrouvée mot pour mot.
+  Chez Claude, Gemini et ChatGPT, le PDF part aussi (« Joindre aussi le PDF », coché d'office) : l'IA voit les tableaux
+  et les figures, pour plus de tokens. Mistral reçoit le texte seul. Une note rappelle de vérifier qu'on a le droit de
+  transmettre l'article à une IA ; ni l'application ni son serveur ne le gardent.
+- **Les parutions de la HAS et de la revue de la SFMU** se lisent aussi, sur l'article joint. Après une lecture
+  d'office, « Voir la lecture » propose de faire lire l'article.
+- La lecture d'office et la veille app fermée lisent toujours le résumé, jamais un article.
+
+## [6.5.3] — 2026-12-04
+Trois corrections d'après les retours de l'auteur (A1038-A1040). Rien à faire sur le serveur ; aucun changement du
+modèle des aides ni des protocoles.
+
+- **Apprendre › les cas de la semaine** : un cas compte comme fait dès que la correction est montrée (plus seulement
+  après « Alors, vous l'aviez ? ») et s'affiche « ✓ fait cette semaine · revoir le cas ». Le toucher de nouveau
+  réaffiche le même cas **sans redemander à l'IA** : le texte écrit la première fois est gardé sur l'appareil pour la
+  semaine. Un cas commencé puis arrêté dit « commencé · reprendre le cas », sans nouvelle demande non plus.
+  « Changer de chapitre » reste un geste qui demande un nouveau cas.
+- **Apprendre sans IA › textes à trous** : une ligne à compléter montre ce qui la précède dans sa liste (la phrase qui
+  l'introduit, la ligne d'avant), en gris. Une ligne qui commence par « OU », « ET », « sauf »… sans rien au-dessus
+  n'est plus proposée.
+- **Import (Notion…) › images** : le plafond se dit comme un TOTAL — « 24 images · 11,4 Mo au total — 10 Mo au plus
+  par protocole » ; aucune image seule n'a besoin de faire 10 Mo. L'exemple « à 100 % » de la feuille de compression est
+  désormais la plus lourde des images les plus compressées, et la qualité se dit en plage (« 70 à 78 % »).
+
+## [6.5.2] — 2026-12-04
+Deux retours sur l'accueil du téléphone (A1036-A1037). Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **Le champ de recherche passe sous le bandeau du titre** quand on fait défiler l'accueil ou les Bibliothèques : il
+  passait par-dessus « Accueil » et « ＋ Créer ».
+- **Le petit titre en haut ne nomme plus que ce qu'on parcourt** : une collection repliée ne remplace plus « Accueil » ;
+  une collection dépliée donne son nom tant qu'on est dans son contenu, puis « Accueil » revient — on ne voit plus le nom
+  d'une autre collection qu'on ne fait que longer.
+
+## [6.5.1] — 2026-12-04
+Trois retours sur la v6.5.0 (A1033-A1035). Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **« Veille et IA » est une page de Moi**, comme « Affichage et alarmes » : « ‹ Moi », grand titre, cartes pleine
+  largeur — ce n'est plus une fenêtre. « Réglages détaillés », « Consommation » et « Réglages de veille » s'y ouvrent
+  comme des pages, avec « ‹ Veille et IA » ; le retour du système remonte d'une page à la fois. Depuis Suivi › Veille
+  › « Réglages », la fenêtre reste.
+- **Les onglets du téléphone** (Accueil, Bibliothèques, Suivi, Moi) se partagent la barre à parts égales : « Suivi »
+  et « Moi » n'étaient plus serrés à droite. « Bibliothèques » garde la largeur de son mot.
+- **En thème sombre, le sélecteur À faire · Veille · Apprendre** se détache de la page (fond de carte, bord, pastille
+  plus claire) : on voit que c'est lui qui change la vue. Le thème clair ne change pas.
+
+## [6.5.0] — 2026-12-03
+L'audit d'interface mis en œuvre, en huit parties (A959-A1032) : toutes les propositions des 23 planches, variante A
+quand il y avait un choix. Rien à faire sur le serveur ; aucun changement du modèle des aides ni des protocoles.
+Non vérifié sur un vrai iPhone (WebKit absent du poste de publication) : en particulier le champ de recherche en tête
+de l'accueil, clavier ouvert.
+
+**Avant la session, le menu ⋯ d'une aide**
+- Avant la session, l'écran d'une aide commence par « Quand l'utiliser » : le sur-titre « Avant la session » et
+  la carte « Prendre en main cette aide » sont retirés.
+- Les états « à relire », « brouillon », « à compléter » se lisent en texte gris dans la ligne d'information ; une
+  aide d'exemple dit « exemple ».
+- Le bouton de départ dit « Démarrer », sur une ligne.
+- S'entraîner : une seule porte, la touche « ▲ Exercice ». Elle propose « Exercice libre » ou « Exercice guidé »
+  et le choix démarre aussitôt ; il n'y a plus d'exercice « armé » à confirmer.
+- Menu ⋯ d'une aide en session : Moniteur, Partager la session…, Recommencer le parcours, Thème — rien d'autre.
+- Menu ⋯ avant la session : Modifier en premier, Partager la session…, Ajouter à une collection…, Exporter…
+  (fichier ou PDF), Plus › (versions, dupliquer, lien direct, historique des sessions). « Thème » se règle dans
+  Moi › Affichage.
+- En lecture seule, le menu ne montre plus « Modifier » grisée : une ligne dit « Lecture seule dans « … » ».
+- « Ma version écrasée » s'appelle « Versions ».
+
+**La session au téléphone**
+- En session au téléphone, la touche « Fin » du quai garde une zone touchable d'au moins 44 px de large, quel que soit
+  le nom de la complication voisine (elle tombait à 32 px à côté de « Bronchospasme ») ; c'est le nom le plus long qui
+  cède.
+- L'en-tête de session tient sur une ligne : le titre, puis le discriminant (« · adulte »), qui n'est plus seul en tête
+  de ligne. La catégorie n'est plus répétée dans la barre d'une aide.
+- Dans la capsule, le nom du minuteur prêt s'écrit en entier quand le compteur voisin peut lui céder de la place
+  (« ▸ CYCLE RCP », plus « CYCLE RC »).
+- Sous un bloc, « Cochez les 4 restantes » devient un texte, « 4 étapes restantes » ; le bouton « Continuer — … → »
+  n'apparaît que lorsque le bloc est coché, à la même place.
+- Le bouton « Vérifier » d'un bloc s'appelle « Relire à voix haute » (le guide et le glossaire suivent).
+- Sur l'accueil, « Terminer… » s'écrit « Terminer ». Au quai, la touche reste « Fin » : « Terminer » n'y tient pas
+  sans réduire les autres mots.
+
+**« Tout voir »**
+- **« Tout voir » : un mot, une porte, trois vues.** Avant la session, l'en-tête porte un seul bouton « Tout voir »
+  (à la place de « Page ») ; il ouvre une feuille à trois vues, Liste · Page · Schéma. En session, « Tout voir » au
+  quai montre les mêmes trois vues. La Liste est l'ancienne feuille « Se repérer ». Le bouton « Schéma » de l'en-tête
+  au bureau disparaît : le schéma est une vue de « Tout voir ».
+- **La dernière vue choisie est retenue sur l'appareil** (Liste, Page ou Schéma) ; sans choix, « Tout voir » s'ouvre
+  sur la Page, comme avant.
+- **Tablette tenue debout :** en « Tout voir », la colonne des minuteurs se replie dans la capsule, comme au
+  téléphone ; la feuille tient à 100 % sans défiler de côté (ACR d'exemple, 820 × 1180). Les minuteurs restent à un
+  toucher (la capsule) et reviennent en colonne dès qu'on quitte « Tout voir » ou qu'on tourne la tablette.
+
+**Navigation, « Suivi », « Moi »**
+- **Navigation : les mêmes quatre lieux au téléphone et au bureau** — Accueil, Bibliothèques, Suivi, Moi. Le bureau
+  passe de 7 entrées à 4.
+- **« Suivi », un lieu neuf** : À faire, Veille et Apprendre y sont trois onglets, au téléphone comme au bureau. Ils
+  quittent « Moi » (téléphone) et la colonne (bureau).
+- **« Sessions » devient une rangée de l'accueil** (« historique, rejoindre ») ; la bande d'une session en cours
+  reste en tête de l'accueil.
+- **Au téléphone, la recherche est un champ en tête de l'accueil et des Bibliothèques**, à la place du bouton rond
+  de la barre d'onglets.
+- **« Moi » en cinq rangées d'une ligne** : le compte, « Affichage et alarmes », « Veille et IA », « Données »,
+  « Prendre en main ». « Exporter mes données », « Un problème ? » et les étiquettes du journal sont dans
+  « Données ».
+- **« Mes collections » se gèrent aux Bibliothèques** (téléphone) et dans la colonne (bureau).
+- **La page « Liens et raccourcis » disparaît** : les cinq adresses de l'application sont dans « Prendre en main ».
+- **La version s'écrit une seule fois**, au pied de « Moi ».
+
+**Éditeurs, protocoles, versions**
+- Au téléphone et sur tablette en portrait, l'éditeur d'aide s'ouvre sur un sommaire d'un écran : une rangée par
+  section (Identité, Quand l'utiliser, Ne pas oublier, le Parcours bloc par bloc, À tout moment, Minuteurs et
+  compteurs, Repères, références, contexte) et la rangée des remarques. Toucher une rangée ouvre la section seule ;
+  « ‹ » ramène au sommaire. Aucune saisie ne se perd en changeant de section. Au bureau, la page longue reste.
+- Au téléphone, le bouton flottant « Ajouter » disparaît : chaque section porte son « ＋ Ajouter ». Les pastilles
+  collantes et « Modifier ⌄ » de l'Identité disparaissent aussi.
+- Dans l'éditeur d'aide, « Relecture · n » se lit « n remarque(s) ».
+- Corrigé : « Ajouter › Bloc d'étapes » pouvait ouvrir une revue « à tout moment » au lieu du bloc ajouté.
+- Protocole en lecture : « Brouillon » se dit une fois, sous le titre, avec sa conséquence (« pas encore validé pour
+  l'usage clinique ») ; le bandeau et la pastille d'en-tête sont retirés.
+- Protocole : « Modifier » dans l'en-tête pour qui peut modifier ; le bouton de thème quitte l'en-tête (il est dans
+  le menu ⋯ et dans Moi › Affichage).
+- Éditeurs : « Document (PDF) » ouvre directement le sélecteur de fichier tant qu'aucun PDF n'existe à proposer.
+- « Versions précédentes » : chaque version dit d'où elle vient (« avant modification », « remplacée par un autre
+  appareil ») ; « Ma version écrasée » devient « Versions ».
+- Un protocole garde désormais une version avant chaque séance de modification, comme une aide. Ouvrir un éditeur
+  puis le quitter sans rien changer ne crée plus de version.
+
+**Import, Bibliothèques**
+- **Importer plusieurs fichiers d'un geste ouvre un seul atelier** : une rangée par élément, avec son fichier
+  d'origine en petit, sa bibliothèque et sa catégorie ; un seul « Importer n éléments ». Avant : un atelier par
+  fichier, l'un après l'autre.
+- Un fichier illisible parmi plusieurs n'arrête pas les autres : il est nommé dans l'atelier.
+- Le même élément présent dans deux fichiers choisis ensemble (deux exports de la même bibliothèque) : les deux
+  rangées se nomment, seule la plus récente part cochée.
+- « Remplacer une bibliothèque » n'est proposé que pour un fichier importé seul ; à plusieurs fichiers, les éléments
+  s'ajoutent toujours, et l'atelier le dit.
+- Avec une seule rangée, l'atelier n'affiche plus « Tout cocher », le compte ni le bandeau « Ranger dans ».
+- Dans « Créer », la porte s'appelle « Importer un fichier » (elle acceptait déjà les pages Markdown et les exports
+  Notion).
+- **Bibliothèques, avec une seule bibliothèque, sur tablette en paysage et ordinateur** : deux colonnes au lieu de
+  trois ; le nom de la bibliothèque est écrit une fois, en tête de ses catégories ; « Tout » en tête de la liste des
+  catégories ; « Gérer… » en bas.
+- Le filtre « Catégorie » disparaît là où la colonne des catégories est à l'écran.
+- « À relire » et « Avec des tâches » ne sont plus des « types » : ce sont deux pastilles à cocher, qui se combinent
+  avec « Aides » ou « Protocoles ». La pastille du type dit ce qu'elle montre (« Aides et protocoles »).
+
+**Bibliothèques partagées, Administration**
+- Une invitation à rejoindre une bibliothèque est une carte en tête de l'accueil, avec « Refuser » et « Rejoindre » :
+  elle reste tant qu'on n'a pas répondu. Le message de 8 secondes « à voir dans Moi » est retiré. Pour
+  l'administrateur, une demande de bibliothèque en attente a la même carte (« Refuser » · « Créer »). Jamais pendant
+  une session.
+- « Gérer la bibliothèque » : la fenêtre porte le nom de son bouton ; le nom s'enregistre en quittant le champ
+  (« Annuler · Enregistrer » sont partis) ; les invités en attente sont listés à part des membres ; la phrase sous
+  « L'IA peut lire cette bibliothèque » décrit la position de l'interrupteur.
+- Moi › Bibliothèques : pour un lecteur ou un éditeur, « Quitter « nom »… » est une rangée, au lieu d'un chevron.
+- Administration › Règles : six rangées qui disent la règle en vigueur ; chacune ouvre sa page. Aucune règle ne change.
+  Le chemin du fichier de la veille app fermée n'est plus affiché.
+- Catalogue : le compte d'une bibliothèque dit « brouillon », « à relire », « à revérifier », comme ses rangées.
+- En-tête d'une aide ou d'un protocole partagé : « modifiée par audit-admin » au lieu de l'adresse entière.
+- Suivi : le type de tâche « À compléter » s'appelle « À enrichir » (les tâches existantes sont gardées).
+
+**Ce qui sort de l'appareil, petits écrans**
+- **La veille est éteinte à l'installation.** Aucune requête ne part vers PubMed, la HAS ou Crossref avant que vous
+  ayez touché « Activer la veille », sur la page « Veille », qui écrit d'abord ce qui partira. « Sans compte, rien ne
+  quitte cet appareil » est de nouveau vrai sans réserve. Là où la veille avait déjà servi, elle reste active ; avec un
+  compte, l'activation suit vos appareils. La veille app fermée et la lecture d'office ne font rien sans activation.
+- Tant qu'elle n'est pas activée, la page « Veille » est une seule carte ; « Veille et IA », « Moi » et l'identité des
+  éditeurs écrivent « éteinte ».
+- **Partager cette session** (en direct) : la feuille dessine tout de suite ses trois étapes et le cadre du code ;
+  seul le code attend.
+- **Compte-rendu** : plus de « Chronologie des actions » vide ; un minuteur écrit l'heure de son lancement (pour les
+  sessions faites depuis cette version) ; un seul bouton, « Enregistrer… », qui propose le PDF ou le fichier.
+- **Créer** : la note sur l'état des fichiers importés est dans l'atelier d'import.
+- **Bienvenue** : plus de ✕ en double de « Partir de zéro ».
+- Registre RGPD mis à jour (`docs/deploiement-et-conformite.md` § 3.4, 3.8, 3.10). Rien à rejouer sur le serveur.
+
 ## [6.4.0] — 2026-12-03
 La revue d'usage validée, en six parties (A915-A958). Rien à faire sur le serveur ; aucun changement du modèle de
 données.
@@ -235,95 +466,3 @@ cet ordre.** En attendant, tout marche : le plafond est tenu par l'app, seule la
 - Le refus au plafond dit « demandes » (plus « envois »).
 - Non vérifié sur un projet Supabase ni avec une vraie réponse d'IA : le compte des tokens lit les champs que
   chaque fournisseur documente ; s'il en manquait un, la réponse arriverait quand même.
-
-## [5.188.0] — 2026-12-01
-Les cas de la semaine (A895). Ni schéma ni fonction à redéployer.
-- Apprendre : une carte « Cas de la semaine » propose jusqu'à trois cas fictifs — Urgences, Régulation, SMUR — sur
-  trois éléments différents. Un toucher lance le cas.
-- D'une semaine à l'autre les éléments changent ; aucun ne revient avant que tous y soient passés.
-- Un cas n'est écrit par votre IA que lorsque vous le touchez : rien n'est dépensé d'avance.
-- « ✓ fait cette semaine » marque le cas joué jusqu'au bout.
-- « Un autre cas clinique » garde le choix libre de l'élément.
-
-## [5.187.0] — 2026-12-01
-Le plafond de la lecture d'office est compté par le serveur, tous appareils confondus (A894). **Serveur à rejouer
-(`supabase/schema.sql`), PUIS fonction `ia` à redéployer — dans cet ordre.**
-- Lecture d'office : le nombre de lectures du jour est tenu par le serveur pour votre compte. Deux appareils allumés
-  ne dépassent plus le plafond que vous avez réglé.
-- Veille et IA : « N lectures aujourd'hui, tous appareils confondus ».
-- Au plafond, le serveur refuse avant d'appeler votre IA : rien n'est dépensé.
-- Tant que le serveur n'est pas mis à jour, le compte reste par appareil, comme en 5.186. Si la fonction est
-  redéployée avant le schéma, la lecture d'office s'arrête (sans rien dépenser) jusqu'au rejeu du schéma.
-- Le jour du serveur est en temps universel : le compte repart vers 1 h ou 2 h du matin en France.
-- Non vérifié sur un projet Supabase : le schéma, ses tests et la fonction sont à jouer par vous ; le nouveau SQL a
-  été éprouvé dans une base locale.
-
-## [5.186.0] — 2026-12-01
-La lecture d'office par votre IA, éteinte au départ (A893). Ni schéma ni fonction à redéployer (la fonction `ia`
-de la v5.178 suffit).
-- Veille et IA : un réglage « Lire d'office les nouvelles parutions », sous « Sans que vous le demandiez ». Il est
-  éteint tant que vous ne l'allumez pas, et n'existe que si votre IA est branchée.
-- Un plafond par jour : 3, 5, 10 ou 20 lectures. Chaque lecture est une demande comptée sur votre clé.
-- Seules les recommandations, méta-analyses et essais « à lire » sont lus, dans cet ordre. Une publication n'est
-  jamais lue deux fois, même depuis un autre appareil.
-- L'IA ne décide rien : elle ne marque rien « lu », n'écarte rien, ne crée aucune tâche. Elle ajoute une ligne
-  sous la publication (« Lu d'office par votre IA · … ») et « Voir la lecture ».
-- Une erreur arrête la série ; rien ne tourne pendant une session.
-- Le libellé de « Écrire un cas clinique » dit « sur l'élément que vous choisissez ».
-- Non vérifié : avec une vraie clé chez un vrai fournisseur.
-
-## [5.185.0] — 2026-12-01
-« Lu » partagé avec la bibliothèque (A892). **Serveur à rejouer** (`supabase/schema.sql`) ; sans cela rien ne
-casse, chaque « Lu » reste personnel.
-- Veille : pour un élément d'une bibliothèque partagée, « Lu », « À confronter », « Écarter » et « Remettre »
-  valent pour tous ses éditeurs. Une publication lue par un collègue quitte votre « À lire ».
-- « Lues » et « Écartées » disent où la décision a été prise (« lue dans « SMUR 49 » le 30/11 »), jamais par qui :
-  le serveur n'enregistre pas qui a lu.
-- Le geste le plus récent l'emporte, le vôtre ou celui de l'équipe. La mise en avant (le drapeau) reste personnelle.
-- Une publication qui concerne aussi un élément de « Perso » reste à lire pour vous.
-- Les lecteurs d'une bibliothèque et les appareils connectés temporairement n'y ont pas accès.
-- Non vérifié : deux appareils réels en production (le serveur y est à rejouer), Safari.
-
-## [5.184.0] — 2026-12-01
-Un cas clinique sur l'élément de votre choix (A891). Ni schéma ni fonction à redéployer.
-- Apprendre, « Un cas clinique » : vous choisissez l'élément — celui que l'app propose, « Au hasard », ou un autre
-  dans la liste — puis le lieu.
-- L'élément proposé est pris parmi les plus riches (une aide à étapes et à embranchements d'abord) et n'est jamais
-  l'un des deux derniers cas joués. Un texte trop court n'est pas proposé pour un cas.
-- En fin de séance, « Ne plus me le proposer » écarte un élément des propositions (sujet de la semaine, cas proposé,
-  hasard). Il reste dans les listes et se remet au même endroit.
-- « Réviser une aide ou un protocole » offre aussi « Au hasard ».
-- Ces choix restent sur l'appareil, comme les résultats de révision.
-
-## [5.183.1] — 2026-12-01
-Les deux nouvelles sources de la veille, vérifiées sur leurs vraies réponses (A890).
-- Veille, HAS : une publication dont l'adresse sort du format habituel n'est plus écartée (une sur cinquante le
-  1er décembre).
-- Veille, onglet « Sociétés » : les publications qui rejoignent un de vos éléments sont en tête de chaque source ;
-  les autres sont repliées sous « Autres sujets ».
-- Non vérifié : la lecture depuis Safari.
-
-## [5.183.0] — 2026-12-01
-La HAS et la revue de la SFMU dans la veille ; la cause d'un « À régler » ; l'accueil plus tôt (A887-A889).
-Ni schéma ni fonction à redéployer.
-- Veille : les recommandations et guides de la HAS, et les articles des Annales françaises de médecine d'urgence
-  (revue de la SFMU), sont lus une fois par jour. L'app demande la même liste pour tous : rien de vos éléments ne part.
-- Veille : une publication dont le titre rejoint un de vos éléments arrive dans « À lire ». Un nouvel onglet
-  « Sociétés » les montre toutes, par source.
-- Veille : « Lu », « À confronter », « Écarter » et le drapeau valent pour ces publications. « Lire avec une IA »
-  n'y est pas proposé (pas de résumé PubMed).
-- Le site de la SFMU refuse les lecteurs automatiques : il reste un lien. Le site de la SFAR n'est pas lu (il
-  faudrait un serveur) ; sa revue est suivie par PubMed, comme avant.
-- Veille : un élément « À régler » dit pourquoi — titre sans mot à chercher, trop peu d'articles, ou articles de
-  sujets différents — dans les réglages, dans son bloc « Suivi » et dans l'éditeur.
-- Premier chargement d'un compte : l'accueil s'affiche dès que les aides et les protocoles sont arrivés, sans
-  attendre la fin de la synchronisation.
-- Non vérifié : les deux nouvelles sources depuis un vrai navigateur, et Safari.
-
-## [5.182.0] — 2026-12-01
-« Moi » rangé sur tablette et au bureau, comme au téléphone (A886).
-- Tablette et bureau : « Moi » montre le compte, « Connecter un appareil », puis des rangées groupées (Rangement,
-  Réglages, Cet appareil). Chaque rangée ouvre sa page, avec « ‹ Moi » pour revenir.
-- À faire, Veille et Apprendre restent dans la colonne de gauche ; ils ne sont pas répétés dans la page.
-- Sans compte, la connexion s'ouvre par « Se connecter », en tête de « Moi ».
-- La fenêtre « Moi » ouverte depuis une aide ne change pas.

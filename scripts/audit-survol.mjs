@@ -30,17 +30,21 @@ const home = (tab, sec) => `state.view='library';state.homeTab='${tab}';state.me
 const ACR = `fiches.find(f=>/Arrêt/.test(f.title)).id`;
 const ECRANS = [
   ['Accueil', home('aides')], ['Bibliothèques', home('biblio')], ['Sessions', home('sessions')], ['Moi', home('me')],
-  ...[['colls', 'Mes collections'], ['links', 'Liens et raccourcis'], ['aff', 'Affichage'], ['al', 'Alarmes'], ['sess', 'Journal : étiquettes et synchro'], ['dev', 'Données et dépannage'], ['compte', 'Compte']]
+  // A990 : « Moi » n'a plus que trois pages (Mes collections, Liens et raccourcis, Alarmes et Journal sont fondues ou parties).
+  ...[['aff', 'Affichage et alarmes'], ['dev', 'Données'], ['compte', 'Compte']]
     .map(([k, l]) => ['Moi › ' + l, home('me', k)]),
-  ['Veille', home('aides'), '[data-vldoor]'], ['Veille › En avant', home('aides'), '[data-vldoor]', '.su-chips .mdb-chip:nth-child(2)'],
-  ['Apprendre', home('aides'), '[data-apdoor]'], ['Apprendre › Réviser', home('aides'), '[data-apdoor]', '[data-appick]'],
+  // A985-A986 : « Suivi » est un lieu, ses trois onglets des pages — on y entre par la colonne et par le segmenté, les vrais gestes.
+  ['Veille', home('aides'), '[data-navsuivi]', '.sv-lieu [data-suivitab="veille"]'], ['Veille › En avant', home('aides'), '[data-navsuivi]', '.sv-lieu [data-suivitab="veille"]', '.su-chips .mdb-chip:nth-child(2)'],
+  ['Apprendre', home('aides'), '[data-navsuivi]', '.sv-lieu [data-suivitab="appr"]'], ['Apprendre › Réviser', home('aides'), '[data-navsuivi]', '.sv-lieu [data-suivitab="appr"]', '[data-appick]'],
   // A952 (v6.4) : la feuille d'un cas — le segmenté « Où », la liste « Sur », le second bouton « Tout le protocole ▾ · ou un chapitre »
-  ['Apprendre › Un cas clinique', home('me') + "ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});iaSave();appr.mode='ia';apprSave();protocols.push(migrateProtocol(Object.assign(blankProtocol(),{id:'pSvL6',title:'Trauma du membre',body:'# Hanche\\n\\n- Rotation externe et raccourcissement\\n- Radiographie du bassin\\n\\n# Cheville\\n\\n- Critères d’Ottawa et douleur osseuse\\n- Appui impossible sur quatre pas',status:'validated',validatedAt:'2026-01'})));", '[data-apdoor]', '[data-apcasm]'], ['À faire', home('aides'), '[data-sudoor]'],
+  ['Apprendre › Un cas clinique', home('me') + "ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});iaSave();appr.mode='ia';apprSave();protocols.push(migrateProtocol(Object.assign(blankProtocol(),{id:'pSvL6',title:'Trauma du membre',body:'# Hanche\\n\\n- Rotation externe et raccourcissement\\n- Radiographie du bassin\\n\\n# Cheville\\n\\n- Critères d’Ottawa et douleur osseuse\\n- Appui impossible sur quatre pas',status:'validated',validatedAt:'2026-01'})));setHomeTab('appr');", '[data-apcasm]'], ['À faire', home('veille'), '.sv-lieu [data-suivitab="todo"]'],
   ['Veille et IA', home('me') + 'iaSetOpen();'], ['Veille et IA › Réglages détaillés', home('me') + "iaSetOpen('det');"], ['Veille et IA › Réglages de veille', home('me') + "iaSetOpen('veille');"], ['Créer', home('aides') + 'openCreateDlg();'], ['Prendre en main', home('aides') + 'openGuide();'],
   ['écran d’une aide', `openRead(${ACR});`], ['menu ⋯ d’une aide', `openRead(${ACR});`, '#hdrMore'], ['éditeur d’aide', `openEdit(${ACR});`],
   // A938 : la feuille de réglages d'un minuteur (« Lancé par » à deux étapes), d'un compteur, d'une complication.
-  ['éditeur › un minuteur', `openEdit(${ACR});`, '.tmr[data-ti="1"] .tmr-b'], ['éditeur › un compteur', `openEdit(${ACR});`, '.tmr[data-ci="0"] .tmr-b'],
-  ['éditeur › une complication', `openEdit(${ACR});`, '.tmr[data-xi="0"] .tmr-b'],
+  // A997 (lot v6.5) : sous 1000 px l'éditeur s'ouvre sur son sommaire — la rangée vit dans SA section, ouverte d'abord (`SEC`).
+  ['éditeur › un minuteur', `openEdit(${ACR}).then(()=>SEC('tools'));`, '.tmr[data-ti="1"] .tmr-b'], ['éditeur › un compteur', `openEdit(${ACR}).then(()=>SEC('tools'));`, '.tmr[data-ci="0"] .tmr-b'],
+  ['éditeur › une complication', `openEdit(${ACR}).then(()=>SEC('any'));`, '.tmr[data-xi="0"] .tmr-b'],
+  ['éditeur › une section (téléphone, tablette)', `openEdit(${ACR}).then(()=>SEC('entry'));`],
   /* A934 : l'écran de résultats — la pastille du contexte (✕), les crans de type et le compte, puis le vide et sa piste
      (« Essayer « cardiaque » », A739 n'ayant rien rapproché). EN DERNIER : ils posent une requête, que les écrans d'avant ne doivent pas voir. */
   ['recherche en contexte', `colls.push({id:'svq',name:'Garde',ids:[${ACR}],ic:''});state.coll='svq';state.q='anaphyl';` + home('aides')],
@@ -50,7 +54,7 @@ const FORMATS = [
   { nom: 'bureau clair', vp: { width: 1440, height: 900 } },
   { nom: 'bureau sombre', vp: { width: 1440, height: 900 }, sombre: true },
   { nom: 'tablette au pointeur', vp: { width: 820, height: 1180 } },
-  { nom: 'fenêtre étroite à la souris (feuilles du bas)', vp: { width: 390, height: 844 }, seuls: ['Moi', 'Moi › Mes collections', 'menu ⋯ d’une aide', 'écran d’une aide', 'Apprendre › Un cas clinique'] },
+  { nom: 'fenêtre étroite à la souris (feuilles du bas)', vp: { width: 390, height: 844 }, seuls: ['Moi', 'Moi › Données', 'menu ⋯ d’une aide', 'écran d’une aide', 'Apprendre › Un cas clinique'] },
 ];
 
 for (const F of FORMATS) {
@@ -61,6 +65,7 @@ for (const F of FORMATS) {
   await amorce(page);
   // Les transitions coupées : la teinte de survol se lit à son terme dès le mouvement du pointeur, sans pause d'horloge.
   await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation-duration:0s!important}' });
+  await page.evaluate(() => { window.SEC = z => { if (edSomOn()) edSecSet(z); }; });   // A997 : sans effet au bureau, où la page longue reste
   // Des parutions et des tâches, sans quoi Veille et « À faire » n'ont aucune rangée à survoler.
   await page.evaluate(() => { const f = fiches.find(x => /Arrêt/.test(x.title)) || fiches[0]; f.status = 'validated'; f.validatedAt = '2024-03';
     veille.els[f.id] = { m: 'man', t: ['heart arrest'] };

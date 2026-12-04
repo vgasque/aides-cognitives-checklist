@@ -325,7 +325,12 @@ async function repertoire(page) {
   /* … et ils partent d'un accueil SANS épingle : depuis A911 les exemples arrivent à l'Accès direct, et un témoin qui
      épingle pour mesurer (étoiles, tuiles, comptes de rangées) les désépinglerait. L'état réel du premier jour —
      lanceur, deux exemples épinglés — a son témoin propre, hors `amorce()`. */
+  /* A1025/A1032 — … et d'une veille ACTIVÉE : elle est éteinte à l'installation, or les témoins de la veille la
+     mesurent en marche (recherche, lecture, réglages). Même arbitrage que le seuil du lanceur : l'amorçage l'active,
+     sans dater le réglage (`_veilleCfg0` suit) ; l'état par défaut — éteinte, zéro requête — a son témoin propre, hors
+     `amorce()` (audit-doctrine, section A1025). */
   await page.evaluate(() => { LANCEUR_SEUIL = 1e9; pins = []; try { localStorage.setItem(spaceKey('ac-pins'), '[]'); } catch (e) {}
+    if (typeof veille !== 'undefined' && !veille.on) { veille.on = true; _veilleCfg0 = veilleCfg(veille); }
     if (state.view === 'library' || state.view === 'home') render(); });
   await page.waitForFunction(() => !!document.querySelector('.card-open'));
 }
@@ -345,7 +350,7 @@ export async function ouvrirFiche(page, motif) {
   await page.waitForFunction(() => document.body.classList.contains('view-read'));
 }
 
-/* Presser « Confirmé — démarrer la session » (`#sessStart`) et attendre que la session ait
+/* Presser « Démarrer » (`#sessStart` — « Confirmé — démarrer la session » avant A962) et attendre que la session ait
    RÉELLEMENT démarré (`Runtime.started`) — c'est la mesure qui distingue le vrai point d'entrée
    d'un état reconstruit (v4.40.0 : Runtime.started=false quand on court-circuite openRead). */
 export async function demarrerSession(page) {
@@ -366,12 +371,16 @@ export async function demarrerSession(page) {
    le vrai geste ; sans `bid`, le premier bloc d'étapes. */
 export async function ouvrirBloc(page, bid) {
   await page.evaluate(async id=>{id=id||(document.querySelector('.ed-pec .blk:not(.blk-dec)')||{dataset:{}}).dataset.bid;
+    /* A997 (lot v6.5) : au téléphone, une section ouverte masque la liste du Parcours — on revient d'abord au sommaire. */
+    if(typeof edSecSet==='function'&&state.edSec&&!state.edFocus){edSecSet(null);await new Promise(x=>setTimeout(x,150));}
     const r=[...document.querySelectorAll('.esl-row[data-edgo],.eds-row[data-edgo]')].find(x=>x.dataset.edgo===id&&x.offsetParent);
     if(r)r.click();await new Promise(x=>setTimeout(x,250));},bid||null);
 }
+/* A988 : au téléphone le champ de recherche est en tête de l'accueil et des Bibliothèques — rien à « ouvrir » ; depuis un
+   autre lieu (Suivi, Moi), `tbSearchOpen` y ramène, comme le lien d'application. */
 export async function ouvrirRecherche(page) {
   const ferme = await page.evaluate(() => document.documentElement.classList.contains('tabnav')
     && !document.documentElement.classList.contains('tb-q'));
-  if (ferme) { await page.click('#tbSrch'); await page.waitForTimeout(150); }
+  if (ferme) { await page.evaluate(() => tbSearchOpen()); await page.waitForTimeout(150); }
 }
 export async function remplir(page, v) { await ouvrirRecherche(page); await page.fill('#q', v); }

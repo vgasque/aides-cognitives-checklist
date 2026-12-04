@@ -207,7 +207,7 @@ Durée : ~30 min. Aucune compétence serveur avancée requise.
    peut pas limiter le NOMBRE d'appels qu'elle reçoit — une limite par adresse se règle, si besoin, à
    la passerelle du projet Supabase.
 5septies. (v5.192) Pour fermer une bibliothèque à l'IA : **rejouer `supabase/schema.sql`, puis redéployer la fonction
-   `ia`** (dans cet ordre). Le réglage est dans « Modifier la bibliothèque », pour son administrateur.
+   `ia`** (dans cet ordre). Le réglage est dans « Gérer la bibliothèque », pour son administrateur.
 5sexies. (v5.191) Pour l'IA de l'établissement : **rejouer `supabase/schema.sql` d'abord, redéployer la fonction `ia`
    ensuite.** Puis, dans l'app, Administration › Règles › IA de l'établissement. Le rejeu accorde aussi nommément au
    rôle de service les fonctions que la fonction `ia` appelle (celles des versions 5.189 et 5.190 ne l'étaient que
@@ -727,6 +727,19 @@ l'écran ne nomme pas** (v5.178.1) : la demande porte le fournisseur affiché, e
 l'utilisateur, ne garde ni la demande ni la réponse, et ne contrôle pas la réponse : le contrôle reste dans
 l'application, identique par les deux voies.
 
+**L'article joint (v6.6), repassé à la grille.** Une lecture peut porter l'article que l'utilisateur a (son texte
+extrait sur l'appareil ; le PDF en plus chez les fournisseurs qui le lisent). Rien ne change au critère : c'est une
+publication, sans donnée de patient ; l'application filtre de la même façon — un point n'est montré que si son
+extrait est dans le texte de l'utilisateur **et** sa phrase dans le **texte de l'article**, mot pour mot (le PDF
+éclaire l'IA, il ne fonde aucun point : une figure ou un tableau décrit avec les mots de l'IA ne passe pas) ; aucune
+valeur chiffrée écrite par l'IA n'est affichée ; rien ne part sans le geste de joindre. Les termes MeSH proposés à
+la veille (v6.6) sont des descripteurs d'articles, choisis par l'utilisateur : ni calcul, ni recommandation.
+
+**Le périmètre d'un protocole (v6.7), repassé à la grille.** L'IA écrit un nom de descripteur MeSH par titre de
+section, l'app le vérifie dans MeSH et règle avec lui une recherche bibliographique. C'est un mot-clé de recherche,
+pas une information sur un patient ni une conduite à tenir : rien ne change au critère. La règle qui retire un terme
+déjà suivi par un protocole voisin applique le découpage que l'utilisateur a fait lui-même ; tout se corrige.
+
 **Les lignes à ne pas franchir** restent celles du copier-coller (une sortie d'IA pendant un soin, dans une aide
 validée, ou portant une dose). **Une de plus est à surveiller** : le jour où l'application lirait des parutions
 d'elle-même, en fond (cible A850), ce ne serait plus un geste de l'utilisateur — la qualification sera à repasser à
@@ -991,6 +1004,19 @@ auto-exécutoire en tête de chaque appel, comme le partage de session.
 La veille interroge **PubMed** (National Library of Medicine, NIH, États-Unis) depuis l'appareil, pour les aides et
 les protocoles validés que l'utilisateur peut modifier.
 
+**Éteinte tant qu'elle n'est pas activée (v6.5, A1025).** À l'installation, la veille est éteinte : **aucune requête
+ne part vers PubMed, la HAS ou Crossref** avant que l'utilisateur ait touché « Activer la veille », sur la page
+« Veille », qui écrit d'abord ce qui partira (« L'app interroge PubMed avec les mots du titre de chaque aide (et, pour
+un protocole à plusieurs sujets, ses titres de sections), et lit les listes de la HAS et de la revue de la SFMU. Le
+texte de vos aides ne part pas. » — phrase complétée en v6.7) et « Rien n'est envoyé tant
+que vous n'activez pas. ». La phrase de l'écran de bienvenue — « Sans compte, rien ne quitte cet appareil » — vaut
+donc pour une installation neuve, sans réserve. Tout ce qui suit dans ce paragraphe, ainsi que la lecture d'office
+(§ 2) et la veille app fermée (§ 3.10), ne décrit que ce qui se passe **après** cette activation. L'activation est un
+réglage : avec un compte, elle suit le compte (§ 3.8) — activée sur un appareil, la veille l'est sur les autres.
+**Installations d'avant la v6.5** : là où la veille avait déjà servi (une recherche faite, une parution reçue ou lue,
+un réglage touché), elle reste active — elle n'est pas coupée en silence ; là où elle n'avait jamais servi, elle est
+éteinte. Elle s'arrête par la pause (« En pause »), qui suit aussi le compte.
+
 **Ce qui part.** Pour chaque élément suivi : les **termes de recherche** (ceux que l'auteur a écrits, ou ceux tirés
 des articles cités dans les sources), l'abréviation des revues suivies, la date de validation de l'élément, et le nom
 de l'outil (« aides-cognitives »). Le fournisseur voit aussi l'**adresse IP** de l'appareil, comme tout site consulté.
@@ -999,7 +1025,8 @@ aucune source n'en cite, des mots du titre de l'élément** (quatre au plus, de 
 accent, sans chiffre ni signe ; depuis la v5.181.2, rien ne part pour un titre dont le sigle est dans la table de
 l'application) — PubMed les cherche dans les titres d'articles pour proposer les termes de veille.
 
-**Ce qui ne part jamais.** Le contenu d'une aide ou d'un protocole, le nom de l'utilisateur, son compte, ses notes.
+**Ce qui ne part jamais.** Le contenu d'une aide ou d'un protocole (seuls les titres de sections d'un protocole à
+plusieurs sujets, depuis la v6.7 : ci-dessous), le nom de l'utilisateur, son compte, ses notes.
 Le titre ne part pas en entier, et pas du tout pour un élément réglé « À la main », réglé « Pas de veille », ou dont
 une source cite un numéro d'article. **Un titre peut nommer un service ou un lieu** (« SAMU 49 ») : les chiffres en
 sont retirés, les mots restent — à savoir avant de valider un élément dont le titre ne doit pas sortir. Aucun identifiant de compte ni cookie n'accompagne la requête (`credentials: omit`, sans référent).
@@ -1009,18 +1036,19 @@ revue, la date et le type des parutions trouvées, et l'état de lecture (lue, �
 Rien de cela n'est synchronisé à ce stade ; « Se déconnecter et effacer » l'efface avec le reste. Une parution « à
 confronter » devient une tâche du suivi (§ 3) : elle suit alors les règles du suivi.
 
-**Cadence et arrêt.** Au plus une recherche par semaine et par élément (depuis la v5.181, deux requêtes : celle de
+**Cadence et arrêt.** Rien avant l'activation (ci-dessus). Ensuite, au plus une recherche par semaine et par élément (depuis la v5.181, deux requêtes : celle de
 la portée choisie, puis les seules recommandations dans tout PubMed — les mêmes termes, rien de plus), jamais pendant une session, jamais sur un
 poste partagé. La veille se met en pause (Veille › Réglages, « Veille des parutions ») ou se coupe par élément (même fenêtre, page « Réglages de veille »).
 
-**Base légale et information.** Intérêt légitime de l'utilisateur à tenir sa documentation à jour ; l'écran de veille
+**Base légale et information.** Intérêt légitime de l'utilisateur à tenir sa documentation à jour, exercé par un geste
+explicite (l'activation) ; la carte d'activation dit ce qui partira, et l'écran de veille, une fois active,
 le rappelle (« La recherche envoie à PubMed […] les termes de veille, les numéros d'article cités dans vos sources (à
 défaut, les mots du titre de l'élément) et l'adresse IP de cet appareil. La HAS et Crossref (revue de la SFMU) ne
 reçoivent que cette adresse : leurs listes sont les mêmes pour tous »). Un établissement
 qui interdit toute requête sortante hors de son hébergeur retire PubMed de la CSP : la veille affiche alors « PubMed
 n'a pas répondu » et rien ne part.
 
-**Sources lues hors de PubMed (v5.183).** Quand la HAS ou la SFMU est suivie et qu'au moins un élément l'est, l'app
+**Sources lues hors de PubMed (v5.183).** Quand la veille est activée, que la HAS ou la SFMU est suivie et qu'au moins un élément l'est, l'app
 lit, une fois par jour au plus, le flux « Recommandations et guides » de la **HAS** (`www.has-sante.fr`, France) et la
 liste des articles des *Annales françaises de médecine d'urgence* chez **Crossref** (`api.crossref.org`, États-Unis).
 **Ce qui part : rien de l'utilisateur.** L'adresse demandée est fixe et la même pour tous (aucun terme, aucun titre,
@@ -1029,6 +1057,22 @@ comme tout site consulté. Le rapprochement entre ces publications et les élém
 gardé : le titre, la date et l'identifiant des publications reçues, avec le reste de la veille (`ac-veille`). Pour ne
 rien demander : décocher la HAS et la SFMU dans Veille › Réglages › « Réglages de veille » ; un établissement peut aussi retirer ces
 deux adresses de la CSP. Le site de la SFMU, qui refuse les lecteurs automatiques, n'est jamais lu.
+
+**Termes proposés et recherche MeSH (v6.6).** Quand le titre ne donne pas de terme sûr, l'app **propose** les
+descripteurs les plus fréquents des articles déjà trouvés : rien de plus ne part. Dans le réglage « À la main »,
+« Chercher un terme MeSH » envoie à PubMed (base MeSH, même service, `credentials: omit`, sans référent) **le mot
+que l'utilisateur a écrit** (60 caractères au plus), à chaque « Chercher » ou Entrée — jamais à chaque lettre, jamais
+de lui-même. Rien d'autre : ni le titre de l'élément, ni son contenu. Les réponses ne sont pas gardées ; le terme
+choisi rejoint les réglages de veille (ci-dessus, et § 3.8 avec un compte).
+
+**Le périmètre d'un protocole (v6.7).** Un protocole d'au moins deux sujets — ses **titres de sections** « # » et
+« ## », hors rubriques passe-partout (« Diagnostic », « Orientation »…) — est suivi sujet par sujet. **Ces titres de
+sections partent** : chez PubMed (mêmes conditions que ci-dessus) quand l'app y cherche un terme d'après eux (quatre
+mots au plus par titre, comme pour le titre de l'élément), et, dans tous les cas, le **nom du descripteur** retenu
+part vers la base MeSH de PubMed pour y être vérifié. Si l'IA est branchée (§ 3.7), le titre de l'élément et ses
+titres de sections partent aussi chez le fournisseur d'IA, une fois, quand les sections changent. **Le corps du
+texte ne part jamais**, ni ses rubriques passe-partout. Les termes trouvés, avec leurs numéros d'arbre MeSH, restent
+sur l'appareil avec le cache de la veille ; les corrections de l'utilisateur rejoignent les réglages de veille.
 
 **Ajouter une revue (v5.177).** « ＋ Ajouter » envoie à PubMed le nom de la revue cherchée, rien d'autre. Les sources
 ajoutées (nom, abréviation, adresse du site) restent sur l'appareil.
@@ -1085,8 +1129,10 @@ en ces termes.
 | La clé du fournisseur d'IA | l'appareil | le serveur de l'application (fonction `ia`) | une fois, à l'enregistrement |
 | La même clé | le serveur | le fournisseur choisi (Anthropic, Mistral AI, Google ou OpenAI) | à chaque appel, pour l'authentifier |
 | La demande : le fournisseur et le modèle affichés à l'écran (v5.178.1 : le serveur refuse s'ils ne servent plus), la consigne, les règles, le texte de l'aide ou du protocole (24 000 caractères au plus) et, selon l'usage, la question et **la réponse de révision écrite par l'utilisateur**, ou le titre, la revue, la date et le numéro PubMed d'une parution, ou le lieu d'un cas | l'appareil | le serveur, qui la transmet telle quelle au fournisseur | à chaque demande |
+| **Les sujets d'un protocole (v6.7)** : son titre et ses titres de sections « # » et « ## » (douze au plus), pour que l'IA écrive le descripteur MeSH de chacun — rien d'autre du texte | l'appareil | le serveur, qui la transmet telle quelle au fournisseur | une fois par protocole, quand ses sections changent ; seulement si l'usage « Lire une parution » est allumé et la bibliothèque ouverte à l'IA ; comptée dans le plafond du jour |
 | Le numéro PubMed de la parution | le serveur (pas l'appareil : PubMed ne voit pas son adresse) | PubMed (NCBI, États-Unis) | à chaque lecture d'une parution |
 | Le résumé public de la parution | PubMed | le serveur, puis le fournisseur et l'appareil | idem |
+| **L'article joint par l'utilisateur (v6.6)** : son texte, extrait SUR L'APPAREIL (pdf.js) ou collé, 90 000 caractères au plus ; et, si l'utilisateur le laisse coché, le PDF lui-même (10 Mo et 100 pages au plus) | l'appareil | le serveur, qui le transmet tel quel au fournisseur : le texte à tous ; le PDF à Anthropic, Google et OpenAI seulement (Mistral ne le reçoit jamais) | à chaque lecture où l'utilisateur a joint l'article ; alors le résumé n'est pas demandé à PubMed |
 | Fournisseur, modèle choisi, 4 derniers caractères de la clé | le serveur | l'appareil | à l'ouverture de « Veille et IA » |
 | Le plafond de demandes par jour choisi par le compte (15, 30 ou 60 — v5.189) | l'appareil | le serveur | avec chaque demande |
 | Les nombres de tokens d'une réponse (v5.189) | le fournisseur | le serveur, qui les additionne au jour du compte | avec chaque réponse |
@@ -1113,7 +1159,18 @@ contenu de service, sans donnée de patient ; la réponse de révision est un te
 rappellent de n'y mettre aucune donnée de patient, mais l'application ne peut pas le vérifier.
 
 **Ce qui ne part jamais.** Une session, un compte-rendu, un repère, une note de suivi, l'adresse e-mail, le nom de
-l'établissement, une image ou un document joint.
+l'établissement, une image ou un document joint à une aide ou à un protocole.
+
+**L'article joint à une lecture (v6.6).** C'est l'utilisateur qui le choisit, à chaque lecture : « Joindre le PDF… »
+ou « Coller le texte… », sous « L'article, si vous l'avez » ; sans geste, rien de l'article ne part (la lecture d'office
+et la veille app fermée lisent le résumé, jamais un article). Le PDF est lu **sur l'appareil** ; le serveur le transmet
+sans le garder, ni lui ni son texte, et ses journaux n'en portent rien. L'app ne garde de la lecture que ce qu'elle
+gardait déjà : la note de suivi qu'on décide d'écrire porte les phrases citées de l'article (§ 3.6). **Le droit de
+transmettre l'article** (licence, abonnement de l'établissement, conditions de l'éditeur) **ne peut pas être vérifié
+par l'application** : l'écran le rappelle en une phrase sous le choix (« Vérifiez que vous avez le droit de
+transmettre cet article à une IA… »), et la responsabilité en reste à l'utilisateur et à son établissement. Un article
+est un document publié, sans donnée de patient ; un établissement qui ne veut pas qu'un article sorte vers un
+fournisseur d'IA ferme l'IA branchée, ou la bibliothèque à l'IA (§ 3.11, v5.192).
 
 ### 3.8 Veille et réglages d'IA synchronisés (v5.179) — ce qui sort de l'appareil
 
@@ -1122,7 +1179,7 @@ quitte l'appareil.
 
 | Ce qui part | Vers | Contenu |
 |---|---|---|
-| Les réglages de veille | le serveur de l'application (`user_state`, clé `veille`) | le périmètre, les sociétés et revues suivies (dont celles ajoutées : nom, abréviation, adresse), la pause, et pour chaque aide ou protocole suivi son identifiant et ses termes de recherche |
+| Les réglages de veille | le serveur de l'application (`user_state`, clé `veille`) | le fait qu'elle est activée (v6.5, § 3.4), le périmètre, les sociétés et revues suivies (dont celles ajoutées : nom, abréviation, adresse), la pause, et pour chaque aide ou protocole suivi son identifiant et ses termes de recherche |
 | Les lectures | idem | pour chaque parution vue : son numéro PubMed, son état (lue, à confronter, écartée, remise à lire, mise en avant) et deux dates |
 | Les réglages d'IA | idem (clé `ia`) | les usages allumés, l'interrupteur « Révision », la lecture d'office et son nombre par jour, le plafond de demandes par jour (v5.189), et les **consignes personnelles** (un texte libre de l'utilisateur, 2 000 caractères au plus par usage) |
 
@@ -1187,7 +1244,8 @@ pas une mesure technique contre l'extraction : un membre peut toujours copier un
 
 Facultatif à deux titres : il faut que la tâche soit installée sur le serveur (`supabase/veille-cron.sql`), et que
 le compte choisisse un palier (Veille et IA › Réglages détaillés › App fermée, ou un niveau « Normal » ou
-« Soutenu »). Sinon rien de ce paragraphe n'existe. Jamais depuis un appareil temporaire, jamais sans compte.
+« Soutenu »). Sinon rien de ce paragraphe n'existe. Jamais depuis un appareil temporaire, jamais sans compte, et
+**jamais tant que la veille n'est pas activée** (v6.5, § 3.4) : sans activation, l'app n'écrit aucune demande préparée.
 
 | Ce qui part | De | Vers | Quand |
 |---|---|---|---|

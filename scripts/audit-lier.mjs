@@ -382,7 +382,7 @@ await ctx.close();
   await pa.goto(URL0); await amorce(pa);
   const adm = await pa.evaluate(async () => {
     myIsAppAdmin = true; _admD = null;
-    await openAdmin('regles'); await __acCalme(800);
+    await openAdmin('regles','temp'); await __acCalme(800);   // A1016 : la page « Connexion temporaire » de Règles
     /* A947 (v6.4) : Règles porte aussi la section « Veille app fermée » (une rangée d'état) — on ne compte que celles
        de la connexion temporaire. */
     const rows = [...document.querySelectorAll('.adm-trow')].filter(r => !/Recherche chaque semaine par le serveur/.test(r.textContent)).length;

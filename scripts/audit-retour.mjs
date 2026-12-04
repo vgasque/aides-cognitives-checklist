@@ -31,11 +31,14 @@ const m=await p.evaluate(async()=>{
  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await new Promise(r=>setTimeout(r,150));
  const ix=re=>rows.findIndex(x=>re.test(x));
  return {rows,noLeadSep:rows[0]!=='—',noDblSep:!rows.some((x,i)=>x==='—'&&rows[i-1]==='—'),
-  /* A909 : plus de « Complication » avant la session, et la gestion repliée sous « L’aide › » (amende A337). */
-  /* A917 : la rangée d'exercice s'appelle « S’entraîner sur cette aide » (elle plie « Exercice libre » et « guidé »). */
-  ordre:ix(/^Complication/)<0&&ix(/^Modifier/)<0&&ix(/Se repérer/)>=0&&ix(/Se repérer/)<ix(/S’entraîner sur cette aide/)&&ix(/S’entraîner sur cette aide/)<ix(/^L’aide/),
+  /* A964 (lot v6.5, renverse A909 et A917 pour le menu) : avant la session, cinq rangées à plat — « Modifier » en tête,
+     puis Partager, Ajouter à une collection, « Exporter… », « Plus › » ; ni tuiles, ni « Thème », ni rangée d'exercice,
+     ni pli « L’aide › », ni « Complication ». */
+  ordre:ix(/^Complication/)<0&&ix(/^L’aide/)<0&&ix(/Se repérer|Schéma|^Thème|S’entraîner|Exercice/)<0
+    &&ix(/^Modifier/)===0&&ix(/^Modifier/)<ix(/Partager la session/)&&ix(/Partager la session/)<ix(/^Ajouter à une collection/)
+    &&ix(/^Ajouter à une collection/)<ix(/^Exporter…/)&&ix(/^Exporter…/)<ix(/^Plus/)&&rows.filter(x=>x!=='—').length===5,
   icons:uiIcon('ladder')!==uiIcon('flow')&&uiIcon('archive')!==uiIcon('history')&&uiIcon('ladder').includes('svg')&&uiIcon('archive').includes('svg')};});
-t('conduite → session → gestion (repérer < exercice < « L’aide › ») — avant la session : tuiles + intertitre, ni ⚡ ni gestion à plat (A909, amende A337)', m.ordre, JSON.stringify(m.rows));
+t('avant la session : Modifier < Partager < Collection < « Exporter… » < « Plus › » — cinq rangées, ni tuile ni pli « L’aide › » (A964)', m.ordre, JSON.stringify(m.rows));
 t('séparateurs normalisés (jamais en tête, jamais doublés)', m.noLeadSep&&m.noDblSep);
 t('icônes distinctes : ladder ≠ flow, archive ≠ history', m.icons);
 console.log('=== pile de retour + garde double-tap ===');
@@ -98,7 +101,10 @@ console.log('=== retour SYSTÈME au TÉLÉPHONE (390 px) — socle du lot 4 de l
  const rq=async()=>{await q.evaluate(()=>history.back()).catch(()=>{});await q.waitForTimeout(950);return hq();};
  await q.evaluate(()=>openSessHist());await q.waitForTimeout(400);
  const s0=await hq();
- t('390 · Sessions est un onglet : aucune fenêtre, aucun niveau de retour', s0.mod===0&&s0.t==='sessions'&&s0.L===0&&!(s0.d>0), JSON.stringify(s0));
+ // A987 : « Sessions » n'est plus un onglet — une page ouverte depuis l'accueil, donc UN niveau, que le retour défait.
+ t('390 · Sessions est une page de l’accueil : aucune fenêtre, UN niveau de retour (A987)', s0.mod===0&&s0.t==='sessions'&&s0.L===1&&s0.d===1, JSON.stringify(s0));
+ const s1=await rq();
+ t('390 · retour depuis Sessions : l’accueil, pile vidée', s1.v==='library'&&s1.t==='aides'&&s1.L===0&&!(s1.d>0), JSON.stringify(s1));
  await q.evaluate(()=>openAuth());await q.waitForTimeout(400);
  const m0=await hq();
  t('390 · Moi : idem', m0.mod===0&&m0.t==='me'&&m0.L===0&&!(m0.d>0), JSON.stringify(m0));

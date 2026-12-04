@@ -48,6 +48,15 @@ touche une surface — c'est la seule protection dont il dispose.
 >   ajoutés ») ; bienvenue à trois portes — exemples, « Me connecter » facultatif, liens « Partir de zéro · Rejoindre » ;
 >   menu ⋯ sans « Complication » avant la session, gestion repliée sous « L'aide › » ; « Tout voir » à onglets au
 >   segmenté `.seg` ; l'éditeur d'aide dans l'ordre de la lecture, sommaire collant `.ed-secs`.
+> - **v6.5 (A985-A993) — QUATRE LIEUX, les mêmes au téléphone (barre d'onglets) et en large (colonne)** : Accueil ·
+>   Bibliothèques · Suivi · Moi. « Suivi » est une page à sélecteur segmenté `.seg.sv-lieu` (À faire · Veille ·
+>   Apprendre), à toutes les largeurs. « Sessions » n'est plus un onglet ni une entrée : c'est une rangée du lanceur
+>   (`.hc-row.hc-sess`, « historique, rejoindre ») qui ouvre une page à « ‹ Accueil ». Au téléphone la recherche est un
+>   vrai champ en tête de l'accueil et des Bibliothèques (`#q` posé sur `.hm-slot`, il y reste pendant la saisie) ; le bouton rond de la barre d'onglets est purgé.
+>   « Moi » : cinq rangées sur UNE ligne, sans intertitre (compte · Affichage et alarmes · Veille et IA · Données ·
+>   Prendre en main), la valeur à droite (`.me-v`) ; la version (`.me-ver`) s'écrit là, une fois — plus au pied de
+>   l'accueil ni de la colonne. Ces paragraphes PRIMENT sur les mentions plus bas d'un onglet « Sessions », de
+>   « À faire » dans la colonne ou sous Moi, de « Mes collections » et « Liens et raccourcis » dans Moi.
 > Tout nom cité ci-dessous comme vivant (classe, token, fonction) a été vérifié dans le code.
 
 > **RELECTURE v5.51.0 (07/10/2026).** Vingt-deux lots depuis la précédente (v5.30 à v5.51,
@@ -284,9 +293,9 @@ Le **logo de marque** (accueil seulement) est posé en **masque CSS** sur un apl
   « retour » empilés — un double-tap ne doit jamais franchir deux niveaux (ECAM). La
   même garde couvre le retour SYSTÈME (geste Android), qui emprunte le chemin de
   l'affordance visible plutôt qu'un routage parallèle.
-- Un bouton désactivé n'est jamais muet : il DIT pourquoi et combien il reste
-  (« Cochez les étapes restantes (2) ») ; actif, il ANNONCE sa destination
-  (« Continuer — réévaluation à 5 min → »).
+- Ce qui n'est pas encore possible ne se dessine pas en bouton (A972) : le pied d'un bloc écrit en TEXTE ce qui
+  reste (« 2 étapes restantes ») ; le bouton n'apparaît que lorsqu'il existe, à la même place, et ANNONCE sa
+  destination (« Continuer — réévaluation à 5 min → »). Le bouton voisin dit son geste : « Relire à voix haute » (A973).
 - Les éditeurs s'auto-enregistrent (brouillon « fantôme » restaurable) : « ‹ Retour »
   remplace « Annuler ».
 - **Un sélecteur segmenté se GLISSE** : la pastille se laisse traîner au doigt (seuil
@@ -345,11 +354,12 @@ Le **logo de marque** (accueil seulement) est posé en **masque CSS** sur un apl
   plutôt que par relecture. `scripts/check-space.mjs`.
 - **DEUX MATIÈRES DE FENÊTRE** (A352) : les DESTINATIONS (Moi, Sessions…) sont des page-fenêtres
   (`.ai-modal.page`, fond d'ambiance, cartes ; form-sheet dès 780) ; les DIALOGUES sont des cartes
-  blanches. ≥ 780 px, Sessions et Moi sont des VUES de la colonne de l'accueil (A365).
+  blanches. Sessions, Suivi et Moi sont des VUES de l'accueil à toutes les largeurs (A365, A985) ; leurs fenêtres ne
+  servent plus qu'ouvertes depuis une aide.
 - Fenêtres : gabarit unique `dlg-480` (480 px, titre 17/800, croix 44 px) ; plein écran
   < 640 px SAUF les confirmations `dlg-confirm` (420 px, toujours centrées) ; la ZONE
   SENSIBLE est séparée par un filet et vient en dernier.
-- **Feuilles plein écran** (`.sheet-full` : Se repérer — « Consulter » a vécu, A367) : rembourrage haut nul,
+- **Feuilles plein écran** (`.sheet-full` : « Tout voir » d'avant la session, ex-« Se repérer », A977 — « Consulter » a vécu, A367) : rembourrage haut nul,
   leur barre de titre étant collante et devant affleurer le bord. L'exclusion se fait sur
   la CLASSE, jamais sur les fenêtres nommément — la prochaine feuille en hérite.
 - **Tout overlay défilable** reçoit une hauteur bornée au viewport VISIBLE
@@ -466,7 +476,7 @@ Tout déplier » — aucun filtre). Plus de rangée de pastilles, plus de bouton
 
 **La session en cours, en tête (A523, A590, v5.96.0).** Le groupe « En cours » est la BANDE de session : la rangée
 de l'aide sur la matière système sombre (celle de la carte d'une session partagée), sans étoile, le bloc courant sous la
-méta, puis « Reprendre » (plein clair) et « Terminer… » (contour, jamais rouge — il ouvre la confirmation maintenue de
+méta, puis « Reprendre » (plein clair) et « Terminer » (A974 ; contour, jamais rouge — il ouvre la confirmation maintenue de
 « Fin »). Actions sur la rangée en large, dessous au téléphone ; en thème sombre, contour vert de 2 px. Après « Terminer », la carte
 « ✓ Session terminée » (blanche, sans liseré, compte des blocs en mots) se pose juste avant « En cours » (A591).
 
@@ -482,8 +492,9 @@ petit titre de la barre collée au téléphone (une seule bande, A542), et l'int
 large. **La tuile d'Accès direct dit sa bibliothèque** (ligne au-dessus de la catégorie) dès qu'une bibliothèque est
 partagée ; le « · » qui précède la pastille de provenance est posé hors d'elle ; rangée par catégorie, la rangée ne
 redit pas sa catégorie.
-En bas, une **barre d'onglets flottante en verre** (Aides · Sessions · Moi) et la recherche dans un rond ; Sessions
-et Moi sont des onglets, jamais des niveaux de retour. En large, le titre fait 28 px et ouvre la ligne du compte.
+En bas, une **barre d'onglets flottante en verre** : les quatre lieux (Accueil · Bibliothèques · Suivi · Moi, A985) ;
+la recherche est le champ sous le grand titre (`.hm-slot`, A988 — jamais un leurre), plus un rond dans la barre. Un onglet n'est
+jamais un niveau de retour ; la page « Sessions », ouverte par sa rangée de l'accueil, en est un (A987). En large, le titre fait 28 px et ouvre la ligne du compte.
 
 **Trois étages** : groupe **« Accès direct »** des épinglées ★ (les favoris SEULS — jamais de
 remplissage par fréquence d'usage ; des RANGÉES, même dessin que le répertoire, plus des tuiles — A515), **répertoire A→Z**, **rail alphabétique** (tap = saut, glisser = parcours ;
@@ -643,7 +654,8 @@ enfermé dans sa carte se lit comme une étiquette, pas comme un chapitre).
   afficher un compteur à zéro ou une position, c'est annoncer un état qui n'existe pas.
 - **Rien ne démarre tant qu'on consulte**, et le rail « En session » le dit : les minuteurs y
   sont « à lancer ». Seul le chrono de session part au démarrage.
-- Sur-titre « Avant la session », Tableau et Schéma à largeur de CONTENU sous le titre, queue
+- Sur-titre « Avant la session », UN bouton « Tout voir » dans l'en-tête (A977 — il ouvre la feuille à
+  trois vues Liste · Page · Schéma ; « Page » et « Schéma » n'y sont plus des boutons), queue
   sous filet. Les formes REFUSÉES par l'auteur sont listées dans le lot — ne pas les
   reproposer.
 
@@ -684,11 +696,16 @@ un choix qu'aucun néophyte, et aucun expert sous stress, ne devrait avoir à fa
 nomme une **densité** : combien de la fiche on veut voir.
 
 - **Un bloc** — le journal chronologique : ce que je fais, maintenant.
-- **Tout voir** — un conteneur à **deux onglets** : **Page** (l'aide entière sur une feuille de
-  largeur A4, l'arbre tracé dans la colonne des numéros — § La Page) et **Schéma** (le SVG
-  navigable, avec son zoom et son plein écran). L'onglet « Parcours » a vécu (A389) : il redisait
-  « Se repérer ». **Un nom et une icône par vue** (A461) : Tout voir · Page · Schéma · Se repérer ·
-  Moniteur.
+- **Tout voir** — **un mot, une porte, trois vues** au sélecteur segmenté (A977) : **Liste** (les
+  blocs en liste numérotée à renvois, « ICI » — l'ex-feuille « Se repérer »), **Page** (l'aide entière
+  sur une feuille de largeur A4, l'arbre tracé dans la colonne des numéros — § La Page) et **Schéma**
+  (le SVG navigable, avec son zoom). La porte est à la même place avant la session (bouton de
+  l'en-tête, qui ouvre une feuille plein écran) et pendant (touche du quai, qui bascule la vue de
+  travail). La dernière vue choisie se retient par appareil (A978) ; à défaut, la Page.
+  **Sur une tablette tenue debout** (moins de 900 px de mise en page, palier `html.zw900`), « Tout
+  voir » en session replie la colonne d'état dans la capsule, comme au téléphone : la feuille tient
+  à 100 % ; la colonne revient dès qu'on quitte « Tout voir » (A981).
+  **Un nom et une icône par vue** (A461) : Tout voir · Liste · Page · Schéma · Moniteur.
   ⚠ **La Page n'a qu'UN axe vertical** (A343) : la fenêtre qui la porte défilait elle-même en
   plus du document, sur les deux moteurs. Le défileur du SCHÉMA, lui, garde le sien — il a un
   contenu plus large que l'écran, ce que la Page n'a jamais.
@@ -752,7 +769,7 @@ qu'UNE fois. Sa numérotation est **COMMUNE** à toutes les vues (journal, chips
   jamais de cases — la trace vit dans le journal. Il porte un état LÉGER (✓, ● ici, ×n)
   et sert à **NAVIGUER**.
 - **LE PARCOURS N'A PLUS QU'UN DESSIN** (A376 — l'Échelle est PURGÉE, avec ses 65 règles) :
-  `preFlowFlatHtml` rend la carte d'entrée, la feuille « Se repérer », la colonne du cockpit et le
+  `preFlowFlatHtml` rend la carte d'entrée, la vue « Liste » de « Tout voir » (A979), la colonne du cockpit et le
   rail, avec l'état de session. **Trois LIEUX** fixent densité et repli, jamais la session (A388) :
   la colonne naît REPLIÉE (titre seul, « Tout déplier »), carte et feuille dépliées. Les réglages de
   coche s'écrivent EN MOTS (« Si seuil : », « toutes les 4 min », « +1 Chocs délivrés »). **Le
@@ -885,7 +902,7 @@ Trois mots, jamais d'autres : **aide** (un parcours à cocher), **protocole** (u
 **données** (les deux, pour le compte, la synchro, le stockage). **« Fiche » est BANNI de la prose
 affichée** — `check-lexique.mjs` le refuse (le prompt de rédaction IA est exempté). Le code et la
 doctrine gardent leurs anciens noms (`fiches`, `openRead`) : ce sont des identifiants, pas du texte
-lu. Un nom et une icône par vue : Tout voir · Page · Schéma · Se repérer · Moniteur ; `expand` est
+lu. Un nom et une icône par vue : Tout voir · Liste · Page · Schéma · Moniteur ; `expand` est
 réservé à « Plein écran ».
 
 ## Ce que fait la coche, et quand (A377-A382, A440, A474)
@@ -944,7 +961,8 @@ telle quelle — chaque écran le dit à sa façon :
 - **La PLACE** : en tête de l'accueil, la section « Vos collections · pour vous », repliée, qui se
   déplie sur place (A587 ; absente tant qu'il n'y en a aucune) ; au téléphone, la feuille « Afficher »
   du grand titre (A545) ; au bureau, une section de la colonne gauche (sous les bibliothèques, A489) ;
-  une famille de la feuille Affichage ; une zone de Moi. Une collection ouverte a un EN-TÊTE « COLLECTION · À
+  une famille de la feuille Affichage ; au téléphone, la rangée « Mes collections » des Bibliothèques (A991 — plus
+  une zone de Moi). Une collection ouverte a un EN-TÊTE « COLLECTION · À
   VOUS SEUL », son compte, « venus de k bibliothèques — rien n'a été déplacé », et ses gestes
   (Ajouter des aides · ⋯ Renommer, Retirer les indisponibles, Supprimer). « aussi dans … » sous une
   rangée, seulement dans une collection ouverte.
@@ -998,6 +1016,18 @@ telle quelle — chaque écran le dit à sa façon :
   catégorie — l'en-tête (case maîtresse, compte, deux commandes) se pose au-dessus de sa colonne. « Comparer » déplie
   sous la rangée, sur toute la largeur. « Où va ce contenu ? » : deux cartes (Nouveau protocole · Verser dans un
   protocole) avant la recherche, qui ne paraît que pour verser.
+  **Plusieurs fichiers d'un geste = UN atelier** (A1007, renverse la file d'A225) : titre « Importer · n fichiers »,
+  le fichier d'origine en petit (police mono, `.imp-src`) en fin de sous-ligne de chaque rangée, un seul « Importer n
+  éléments ». La case maîtresse, le compte et le bandeau « Ranger … dans » n'existent qu'à partir de DEUX rangées
+  (`.imp-une`) ; de même « · k sur n » et « Tout cocher » d'un groupe. Le même élément dans deux fichiers : « ⟳ aussi
+  dans « … » », la plus récente seule cochée (A1008).
+- **Le catalogue d'une seule bibliothèque, en large** (A1009-A1011) : DEUX volets (240 px de catégories · la liste),
+  jamais trois ; le nom de la bibliothèque est écrit une fois, en tête du volet des catégories, suivi de « vous seul ·
+  n » ; la carte porte « Tout », les catégories, puis « Gérer… » en bleu d'action. La liste n'a pas de titre visible :
+  sa rangée de tête porte les filtres et « Sélectionner ». Pas de filtre « Catégorie » là où la colonne est à l'écran.
+  Le filtre de type dit ce qu'il montre (« Aides et protocoles ⌄ ») ; « À relire » et « Avec des tâches » sont des
+  pastilles COCHABLES (coche + bleu quand elles sont cochées, compte en gris), présentes seulement si elles ont des
+  éléments.
 - **Grille d'images et vidéos d'un protocole** (A755, A757) : une image (ou une vidéo) seule dans une case de tableau
   est une vignette ; un tableau qui en porte a des colonnes égales et tient dans la largeur, sans filets. « Mettre en
   grille » (barre de sélection des blocs, ou « ＋ Insérer › Grille d'images ») : l'auteur choisit 2, 3 ou 4 colonnes.

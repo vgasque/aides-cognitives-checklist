@@ -813,6 +813,31 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   // A888 — la cause d’un « À régler »
   { const v=A.sanitizeVeille({ca:{a1:{at:1,k:'k',e:0,ids:[],a:[],ak:'t2:x',n:0,r:'rare'},a2:{at:1,k:'k',e:0,ids:[],a:[],ak:'t2:y',n:0,r:'<b>'}}});
     eq('sanitizeVeille (A888) : la cause d’un terme absent est un jeu fermé (mots, rare, flou) — autre chose, rien', [v.ca.a1.r,v.ca.a2.r].join('|'), 'rare|'); }
+  eq('veilleSugg (A1041) : quand rien n’est sûr, les cinq descripteurs les plus fréquents, portés par deux articles au moins, avec leur compte ; moins de trois articles, rien', [JSON.stringify(A.veilleSugg({'Leg Injuries':6,Humans:9,Fractures:4,Rare:1,'Lower Extremity':5,Adult:3,Male:2},14)),A.veilleSugg({X:2},2).length].join('|'), '[["Humans",9],["Leg Injuries",6],["Lower Extremity",5],["Fractures",4],["Adult",3]]|0');
+  eq('veilleSuggOk (A1041) : une liste gardée est nettoyée et bornée', JSON.stringify(A.veilleSuggOk([['Leg Injuries',6],['Leg Injuries',3],['x',2],['Fractures','4'],[{},1],'bad',['Neg',-1],['A1',1],['A2',1],['A3',1],['A4',1]])), '[["Leg Injuries",6],["Fractures",4],["A1",1],["A2",1],["A3",1]]');
+  eq('veilleMeshNoms (A1042) : les descripteurs seuls, dans l’ordre de PubMed, sans concept supplémentaire ni doublon', A.veilleMeshNoms({result:{uids:['68007869','67000001','68009999','68000001'],'68007869':{ds_meshui:'D007869',ds_meshterms:['Leg Injuries','Injuries, Leg']},'67000001':{ds_meshui:'C000001',ds_meshterms:['Some supplement']},'68009999':{ds_meshterms:['Lower Extremity']},'68000001':{ds_meshui:'D000001',ds_meshterms:['Leg Injuries']}}},['68007869','67000001','68009999','68000001','68404040']).join(','), 'Leg Injuries,Lower Extremity');
+  eq('veilleSujets (A1044) : titres # et ##, sans numéro ni rubrique passe-partout, sans doublon', A.veilleSujets('# Introduction\n## 1. Entorse de cheville\ntexte\n## Fracture de la malléole :\n# Prise en charge initiale\n## II - Rupture du tendon d’Achille\n```\n# pas un titre\n```\n## Entorse de cheville\n### Détail').join('|'), 'Entorse de cheville|Fracture de la malléole|Rupture du tendon d’Achille');
+  eq('veilleSujets : un seul sujet ne fait pas un périmètre', A.veilleSujets('# Anaphylaxie\n## Diagnostic\n## Traitement').length, 0);
+  eq('veilleTnSous : un ancêtre, jamais un frère ni soi-même', [A.veilleTnSous(['C26.558'],['C26.558.276.425']),A.veilleTnSous(['C26.558'],['C26.558']),A.veilleTnSous(['C26.55'],['C26.558.1'])].join(), 'true,false,false');
+  eq('veilleTnOk : seuls les numéros d’arbre bien formés', A.veilleTnOk(['C26.558','x',3,'C26.558.276.425','c26.1']).join(), 'C26.558,C26.558.276.425');
+  {const F=A.veilleMeshFiches({result:{'68001':{ds_meshui:'D000001',ds_meshterms:['Ankle Injuries','Ankle Sprains'],ds_idxlinks:[{treenum:'C26.558.091'},{treenum:'bad'}]},'67002':{ds_meshui:'C000002',ds_meshterms:['Supp']}}},['68001','67002']);
+    eq('veilleMeshFiches (A1044) : un descripteur, ses synonymes, ses numéros d’arbre ; pas de concept supplémentaire', JSON.stringify(F), '[{"nom":"Ankle Injuries","noms":["ankle injuries","ankle sprains"],"tn":["C26.558.091"]}]');
+    eq('veilleMeshDe : un synonyme mène au descripteur, un inconnu à rien', [(A.veilleMeshDe(F,'Ankle sprains')||{}).nom,A.veilleMeshDe(F,'Leg Injuries')].join('|'), 'Ankle Injuries|');}
+  {const rows=[{s:'Entorse de cheville',t:'Ankle Injuries',tn:['C26.558.091']},{s:'Traumatismes',t:'Leg Injuries',tn:['C26.558']},{s:'Fracture du pied',t:'Foot Injuries',tn:['C26.558.388']},{s:'Orientation',t:'',tn:[]},{s:'Col du fémur',t:'Femoral Fractures',tn:['C26.404.061.425']}],
+      V=[{n:'Trauma hanche-genou',c:[{t:'Femoral Fractures',tn:['C26.404.061.425']},{t:'Knee Injuries',tn:['C26.558.581']}]}];
+    const P=A.veilleSjEff(rows,{},V);
+    eq('veilleSjEff (A1044) : le plus large s’efface, le terme du voisin est retiré, la réunion du reste', P.rows.map(x=>x.st+(x.by?':'+x.by:'')).join(',')+' → '+P.terms.join(','), 'ok,voisin:Knee Injuries,ok,aucun,voisin:Femoral Fractures → Ankle Injuries,Foot Injuries');
+    const Q=A.veilleSjEff(rows,{'entorse de cheville':'-','col du femur':'+','traumatismes':'T:Leg Bones'},V);
+    eq('veilleSjEff : les corrections — ne pas suivre, garder ici, un autre terme', Q.rows.map(x=>x.st).join(',')+' → '+Q.terms.join(','), 'exclu,ok,ok,aucun,ok → Leg Bones,Foot Injuries,Femoral Fractures');
+    eq('veilleSjEff : sans numéros d’arbre, la borne du voisin reste par le nom', A.veilleSjEff([{s:'Hanche',t:'Hip Injuries'},{s:'Genou',t:'Knee Injuries'}],{},[{n:'X',c:[{t:'knee injuries',tn:[]}]}]).terms.join(), 'Hip Injuries');}
+  {const R=A.veilleSjReport(['Trauma hanche-genou','Entorse de cheville','Orientation'],['Traumatisme de la hanche et du genou','Entorse de cheville','Bilan'],{'trauma hanche genou':'-','entorse de cheville':'T:Ankle Injuries','orientation':'+'});
+    eq('veilleSjReport (A1047) : une correction suit sa section renommée, l’inchangée reste, l’autre n’est pas devinée', Object.keys(R.d).sort().map(k=>k+'='+R.d[k]).join('|')+' · '+R.moved.map(m=>m.join('→')).join(','), 'entorse de cheville=T:Ankle Injuries|orientation=+|traumatisme de la hanche et du genou=- · Trauma hanche-genou→Traumatisme de la hanche et du genou');
+    const L=A.veilleSjReport(['Fracture du pied','Luxation'],['Fractures du pied et des orteils','Luxation'],{'fracture du pied':'-'});
+    eq('veilleSjReport : à défaut d’assez de mots communs, la section qui prend sa place et partage un mot', Object.keys(L.d).join(), 'fractures du pied et des orteils');
+    eq('veilleSjReport : une section retirée garde sa correction (sans section)', Object.keys(A.veilleSjReport(['Hanche','Genou'],['Genou'],{'hanche':'-'}).d).join(), 'hanche');}
+  eq('veilleQuery (A1044) : les sujets se réunissent (OU), entre parenthèses', A.veilleQuery(['Ankle Injuries','Foot Injuries'],'all',[],[],true).slice(0,100), '(("Ankle Injuries"[MeSH Terms] OR "Ankle Injuries"[Title/Abstract]) OR ("Foot Injuries"[MeSH Terms] ');
+  eq('iaMeshParse (A1045) : autant de noms que de sujets, nettoyés ; sinon rien', [JSON.stringify(A.iaMeshParse({t:['Ankle Injuries','',3]},3)),A.iaMeshParse({t:['a']},2),A.iaMeshParse(null,1)].join('|'), '["Ankle Injuries","",""]||');
+  eq('iaMeshPrompt (A1045) : le titre et les sujets numérotés, rien d’autre', /=== TITRE DU PROTOCOLE ===\nTrauma cheville\n\n=== SUJETS ===\n1\. Entorse\n2\. Fracture$/.test(A.iaMeshPrompt('Trauma cheville',['Entorse','Fracture'])), true);
   eq('veilleTitreTermes : un second terme seulement s’il passe aussi le seuil et pèse les trois quarts du premier', [A.veilleTitreTermes({Stroke:3,'Thrombolytic Therapy':3,'Fibrinolytic Agents':2},3).join(','),A.veilleTitreTermes({'Postpartum Hemorrhage':20,Pregnancy:13},21).join(','),A.veilleTitreTermes({'Respiratory Distress Syndrome':11,'Respiratory Distress Syndrome, Newborn':9},20).join(',')].join('|'), 'Stroke,Thrombolytic Therapy|Postpartum Hemorrhage|');
   eq('veilleQuery : aucune revue cochée — la même borne', /Meta-Analysis\[pt\]/.test(A.veilleQuery(['sepsis'],'soc',['sfmu','has'])), true);
   eq('veilleSince : depuis le mois de validation', A.veilleSince({validatedAt:'2024-03'}), '2024/03/01');
@@ -842,6 +867,16 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('apprExos (aide, A953) : l’étape à deux colonnes se demande au dessin de l’aide — le terme à gauche, ce que l’aide écrit en face', X[1].q.replace(/\u00a0/g,' ')+'§'+X[1].face+'§'+X[1].rep.join('|'), '« Appeler » : qu’écrit l’aide en face ?§Appeler§Aide arrivée');
     const P=A.apprExos({body:'# Sepsis\n\nRemplissage **30 mL/kg** en 3 h.\n\n- Antibiotiques dans l’heure\n\n## Suite\n\nRien'});
     eq('apprExos (protocole) : une question par section, un trou par ligne chiffrée, le Markdown retiré', P.map(x=>x.k+':'+x.id).join('|')+'§'+P[1].vals.join(',')+'§'+P[0].rep.join('|'), 'libre:s1|trou:t1_0§30 mL/kg,3 h§Remplissage 30 mL/kg en 3 h.|Antibiotiques dans l’heure');   // A878 : « Suite — Rien », une ligne courte, ne fait plus une question
+    /* A1039 : « OU facteur V < ____ ET âge > ____ » montré seul (capture de l'auteur). Le trou d'une rangée de liste porte la
+       ligne qui l'introduit et la rangée d'avant ; un fragment « OU … » sans rien au-dessus n'est pas tiré. */
+    {const K=A.apprExos({title:'Intoxication au Paracétamol',body:'# Prise en charge\n\nCritères de transplantation :\n- lactates > 3 mmol/L après remplissage\n- INR > 6,5\n- OU facteur V < 30 % ET âge > 30 ans\n\nOU créatinine > 300 µmol/L\n\nSi PAS < 90 mmHg : remplissage 500 mL'}),
+        T=K.filter(x=>x.k==='trou'),ou=T.find(x=>/facteur V/.test(x.parts[0]));
+      eq('apprExos (protocole, A1039) : la rangée « OU » porte sa section, la ligne qui ouvre la liste et la rangée d’avant', ou&&(ou.ctx+'§'+ou.avant.join('|')+'§'+ou.parts.join('_')), 'Prise en charge§Critères de transplantation :|…|INR > 6,5§OU facteur V < _ ET âge > _');
+      eq('apprExos (protocole, A1039) : la première rangée porte la ligne qui l’introduit, sans « … »', (T.find(x=>/^lactates/.test(x.parts[0]))||{avant:['absent']}).avant.join('|'), 'Critères de transplantation :');
+      eq('apprExos (protocole, A1039) : « OU … » sans rien au-dessus n’est pas tiré ; « Si … » reste, sans contexte inventé', T.some(x=>/créatinine/.test(x.parts[0]))+'§'+T.filter(x=>/^Si PAS/.test(x.parts[0])).map(x=>x.avant.length).join(','), 'false§0');
+      eq('apprAvant (A1039) : un titre #### au-dessus d’une ligne vide introduit la liste ; une ligne isolée n’a pas de contexte ; bornée à 80 caractères', JSON.stringify([A.apprAvant(['#### Critères','','- ET âge > 30 ans'],2),A.apprAvant(['Adrénaline 1 mg'],0),A.apprAvant(['- ou INR > 6,5'],0),A.apprAvant(['- '+'x'.repeat(120),'- ET y > 2 mg'],1)[0].length]), '[["Critères"],[],null,80]');
+      const F=A.apprExos({blocks:[{id:'b1',kind:'actions',title:'Critères',items:['i1','i2']},{id:'b2',kind:'actions',title:'Autre',items:['i3']}],items:[{id:'i1',do:'INR > 6,5'},{id:'i2',do:'OU facteur V < 30 %'},{id:'i3',do:'ET âge > 30 ans'}]});
+      eq('apprExos (aide, A1039) : l’étape « OU » montre l’étape d’avant ; la première d’un bloc qui commence par « ET » n’est pas tirée', F.filter(x=>x.k==='trou').map(x=>x.id+':'+x.avant.join('|')).join('§'), 'ti2:INR > 6,5');}
     {const TR='# Hanche\n\n- Examen : rotation\n- Radio : bassin face\n- Antalgie\n\n# Cheville\n\n- Critères d’Ottawa\n- Radio si critère\n- Botte si fracture\n\n# Note\n\nUne ligne';
       const C=A.apprChapitres(TR);
       eq('apprChapitres (A904) : un chapitre par titre « # » d’au moins trois lignes ; un titre trop mince n’en est pas un', C.map(c=>c.t).join('|')+'§'+C[1].md.split('\n').length, 'Hanche|Cheville§3');
@@ -856,6 +891,23 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
      eq('edSecsHtml (A912) : une aide vide — les sections toujours présentes, dans l’ordre de la lecture', toc(vide), 'entry,forget,struct,local');
      const pleine=A.migrate({id:'toc1',title:'Pleine',blocks:[],verify:['Chariot'],posology:['△ **ADRÉNALINE** : 1 mg'],sources:['ERC 2021'],timers:[{id:'t1',label:'Cycle',type:'interval',seconds:120}]});
      eq('edSecsHtml (A912) : chaque section présente a sa pastille, les outils de session en dernier ; la première est allumée', toc(pleine)+'§'+/^<nav[^>]*><button[^>]*class="on"[^>]*data-edsecs="entry"|data-edsecs="entry" class="on"/.test(A.edSecsHtml(pleine)), 'entry,forget,struct,verify,poso,refs,local,tools§true');}
+    /* Lot v6.5 (E) — A997 : le sommaire de l'éditeur d'aide au téléphone ; A1000 : l'état d'un protocole dit une fois ;
+       A1004-A1005 : la fenêtre « Versions précédentes » dit d'où vient chaque version. */
+    {const vide=A.migrate({id:'som0',title:'',blocks:[],sources:[]}),r0=A.edSomResume(vide);
+     eq('edSomResume (A997) : une aide vide dit ce qui manque, en mots', [r0.ident,r0.entry,r0.forget,r0.any,r0.tools].join('|'), 'à nommer|à remplir|aucun|rien|aucun');
+     const pl=A.migrate({id:'som1',title:'Pleine',code:'ACR',blocks:[],confirmation:['a','b','c'],differentials:['x'],verify:['Chariot'],posology:['△ **ADRÉNALINE** : 1 mg'],sources:['ERC 2021'],
+       timers:[{id:'t1',label:'Cycle',type:'interval',seconds:120},{id:'t2',label:'Dose',type:'interval',seconds:240}],counters:[{id:'c1',label:'Chocs'}]}),r1=A.edSomResume(pl);
+     eq('edSomResume (A997) : critères et diagnostics comptés et accordés ; minuteurs · compteurs ; repères · références', [r1.entry,r1.tools,r1.refs,r1.toolsAria,r1.refsAria].join('|'), '3 critères · 1 diagnostic|2 · 1|1 · 1|2 minuteurs, 1 compteur|1 repère, 1 surveillance, 1 référence');
+     eq('edSomResume (A997) : l’identité résume le code (et la catégorie quand il y en a une)', /^ACR/.test(r1.ident), true);
+     const rg=h=>[...h.matchAll(/data-edsg="([a-z]+)"/g)].map(m=>m[1]).join(',');
+     eq('edSomHtml (A997) : les rangées dans l’ordre de la lecture, de part et d’autre du Parcours', rg(A.edSomHtml(vide,'haut'))+'§'+rg(A.edSomHtml(vide,'bas')), 'ident,entry,forget§any,tools,refs');
+     eq('edSomHtml (A997) : rien n’est interpolé brut — un code hostile est échappé', /<img/.test(A.edSomHtml(A.migrate({id:'som2',title:'T',code:'<img src=x>',blocks:[]}),'haut')), false);}
+    eq('protoEtatHtml (A1000) : un brouillon le dit UNE fois, avec sa conséquence', A.protoEtatHtml({status:'draft'}).replace(/<[^>]+>/g,''), '○ Brouillon · pas encore validé pour l’usage clinique');
+    eq('protoEtatHtml (A1000) : « à relire » aussi ; un protocole validé ne dit rien ici', A.protoEtatHtml({status:'review'}).replace(/<[^>]+>/g,'')+'§'+A.protoEtatHtml({status:'valid'}), '△ À relire · signalé à relire avant validation§');
+    eq('versOrigine (A1004) : chaque version dit d’où elle vient ; une version d’avant ce lot ne dit rien', [A.versOrigine('edit'),A.versOrigine('sync'),A.versOrigine('sync',true),A.versOrigine('rest'),A.versOrigine(undefined)].join('|'), 'avant modification|remplacée par un autre appareil|remplacée par un coéquipier ou un autre appareil|avant restauration|');
+    eq('versDate (A1004) : jour et heure ; l’année seulement quand elle diffère', [A.versDate(new Date(2026,11,3,21,41).getTime(),new Date(2026,11,5).getTime()),/2025/.test(A.versDate(new Date(2025,11,3,9,5).getTime(),new Date(2026,11,5).getTime()))].join('|'), '3 déc. · 21:41|true');
+    eq('versNoteTxt (A1004) : la phrase du bas dit les DEUX cas, et que tout reste sur l’appareil', [/avant chaque séance de modification/.test(A.versNoteTxt(false)),/remplace la vôtre/.test(A.versNoteTxt(false)),/sur cet appareil/.test(A.versNoteTxt(false)),/coéquipier/.test(A.versNoteTxt(true))].join(','), 'true,true,true,true');
+    eq('versSig (A1005) : deux copies qui ne diffèrent que par « dirty » ont la même signature', A.versSig({id:'a',title:'T',dirty:true})===A.versSig({id:'a',title:'T'})&&A.versSig({id:'a',title:'U'})!==A.versSig({id:'a',title:'T'}), true);
     eq('apprExos : rien à tirer d’un élément vide', A.apprExos({blocks:[],items:[]}).length+A.apprExos({body:''}).length+A.apprExos(null).length, 0);
     const big=[];for(let i=0;i<30;i++)big.push({k:i%3===0?'ordre':i%3===1?'trou':'libre',id:'x'+i,ctx:'',steps:['a','b','c'],parts:['',''],vals:['1 mg'],q:'q',rep:['r']});
     const S1=A.apprPick(big,{x7:{r:'no',at:1},x4:{r:'ok',at:1}},'2026-48a',8),S2=A.apprPick(big,{x7:{r:'no',at:1},x4:{r:'ok',at:1}},'2026-48a',8);
@@ -935,7 +987,14 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('apprCasSemaine : sur neuf éléments, trois semaines font le tour sans répétition', [0,1,2].map(t=>A.apprCasSemaine(['a','b','c','d','e','f','g','h','i'],t,L).map(c=>c.id).join('')).join(), 'abc,def,ghi'); }
   { const V=A.sanitizeAppr(JSON.parse('{"sem":{"w":"2026-49","f":{"Urgences":"a1","Bloc":"a2","SMUR":"__proto__","Régulation":"a b"}}}'));
     eq('sanitizeAppr (A895) : les cas de la semaine joués — la semaine au format fermé, les trois lieux seulement, identifiants sûrs', JSON.stringify([V.sem.w,Object.keys(V.sem.f),V.sem.f.Urgences]), '["2026-49",["Urgences"],"a1"]');
-    eq('sanitizeAppr : une semaine hors format vide ce qui a été joué ; rien de gardé donne un état vide', JSON.stringify([A.sanitizeAppr({sem:{w:"<x>",f:{Urgences:"a1"}}}).sem,A.sanitizeAppr(null).sem]), '[{"w":"","f":{}},{"w":"","f":{}}]'); }
+    eq('sanitizeAppr : une semaine hors format vide ce qui a été joué ; rien de gardé donne un état vide', JSON.stringify([A.sanitizeAppr({sem:{w:"<x>",f:{Urgences:"a1"}}}).sem,A.sanitizeAppr(null).sem]), '[{"w":"","f":{},"c":{}},{"w":"","f":{},"c":{}}]'); }
+  // A1038 — un cas de la semaine n'est écrit qu'une fois : son texte est gardé avec la semaine, et rejoué sans demande
+  { const sit='Vous êtes appelé pour une femme de 32 ans.\u0007 Elle saigne abondamment depuis la délivrance, il y a vingt minutes.'+'x'.repeat(3000);
+    const V=A.sanitizeAppr({sem:{w:'2026-49',f:{},c:{Urgences:{id:'a1',s:sit,q:'Que faites-vous ?',ch:'Hanche'},SMUR:{id:'__proto__',s:'x',q:'y'},Régulation:{id:'a2',s:'',q:'y'},Bloc:{id:'a3',s:'x',q:'y'}}}});
+    eq('sanitizeAppr (A1038) : le cas gardé — trois lieux seulement, identifiant sûr, texte et question non vides, bornés (1 800, 240), sans caractère de contrôle', JSON.stringify([Object.keys(V.sem.c),V.sem.c.Urgences.s.length,/\u0007/.test(V.sem.c.Urgences.s),V.sem.c.Urgences.q,V.sem.c.Urgences.ch]), '[["Urgences"],1800,false,"Que faites-vous ?","Hanche"]');
+    eq('sanitizeAppr : une semaine hors format ne garde aucun cas', JSON.stringify(A.sanitizeAppr({sem:{w:'x',c:{Urgences:{id:'a1',s:'s',q:'q'}}}}).sem.c), '{}');
+    const G=(w,l,id)=>{const g=A.apprSemGarde(V.sem,w,l,id);return g?g.id:'—';};
+    eq('apprSemGarde (A1038) : le cas écrit cette semaine pour ce lieu ET cet élément est rejoué ; une autre semaine, un autre lieu, un autre élément : rien (une demande)', [G('2026-49','Urgences','a1'),G('2026-50','Urgences','a1'),G('2026-49','SMUR','a1'),G('2026-49','Urgences','a2'),A.apprSemGarde({w:'2026-49',f:{}},'2026-49','Urgences','a1')===null?'—':'?',A.apprSemGarde(null,'2026-49','Urgences','a1')===null?'—':'?'].join(' '), 'a1 — — — — —'); }
   // A891 — un cas clinique sur l'élément de son choix ; ce qu'on ne veut plus se voir proposer
   {const V=A.sanitizeAppr(JSON.parse('{"non":{"a1":1,"__proto__":1,"constructor":1,"a b":1},"cas":["a1","__proto__","x y","a2",7]}'));
     eq('sanitizeAppr (A891) : éléments écartés et derniers cas — identifiants sûrs seulement, clés héritées refusées', JSON.stringify([Object.keys(V.non),V.cas]), '[["a1"],["a1","a2"]]');
@@ -966,6 +1025,15 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('iaLire (A856) : tout chiffre retire la note, même sans unité connue', A.iaLire({acces:'texte',points:[{cite:'Rechercher les causes réversibles',note:'Donner 2 ampoules, puis 300 puis 150.'}],absents:['Voir la figure 3.']},T).chif, 2);
     eq('iaLireNote (A862) : la note dit d’où elle vient, ce que l’IA a lu, et ne porte que ce qui a passé le contrôle', A.iaLireNote({acces:'resume',points:[{cite:'Adrénaline 1 mg',effet:'contredit',note:'Intervalle discuté.'},{cite:'Amiodarone',effet:'confirme',note:''}],absents:['L’échographie.']},{titre:'ERC 2025',ref:'Resuscitation · 10/2025 · PMID 401'}), 'Lecture par une IA de « ERC 2025 » (Resuscitation · 10/2025 · PMID 401). L’IA dit n’avoir lu que le résumé.\n△ Remet en question : « Adrénaline 1 mg » — selon l’IA : Intervalle discuté.\n✓ Confirme : « Amiodarone »\nNon traité par votre texte, selon l’IA : L’échographie.');
     eq('iaLire : une note qui porte une valeur chiffrée n’est jamais affichée — elle est comptée', [R2.points[0].note,R2.points[1].note,R2.absents.join('/'),R2.chif].join('|'), 'La parution discute l’intervalle entre deux doses.||La place de l’échographie.|2');
+    {const ART='Methods. We enrolled adult patients with cardiac arrest. Results. Epinephrine improved return of spontaneous circulation in this cohort. Conclusion. Early epinephrine is recommended.',
+      R4=A.iaLire({acces:'aucun',niveau:'essai',points:[{cite:'Adrénaline 1 mg toutes les 3 à 5 min',effet:'confirme',src:'Epinephrine improved return of spontaneous circulation',grade:'',note:''},{cite:'Adrénaline 1 mg toutes les 3 à 5 min',effet:'nuance',src:'A sentence the article never wrote',note:''},{cite:'Adrénaline 1 mg toutes les 3 à 5 min',effet:'nuance',note:''}]},T,ART,true);
+    eq('iaLire (A1043) : sur l’article joint, l’accès est « texte » quoi que dise l’IA, chaque « src » doit être dans l’article — un point sans phrase vraie, ou sans phrase, est écarté', [R4.acces,R4.art,R4.srv,R4.points.length,R4.points[0].src,R4.rej].join('|'), 'texte|true|true|1|Epinephrine improved return of spontaneous circulation|2');
+    eq('iaLireNote (A1043) : la note dit « Lu sur l’article joint », et si le PDF est parti', [/Lu sur l’article joint\./.test(A.iaLireNote(R4,{titre:'X'})),/Lu sur l’article joint \(PDF transmis à l’IA\)\./.test(A.iaLireNote(Object.assign({},R4,{pdf:true}),{titre:'X'}))].join('|'), 'true|true');
+    const dA={pub:'Titre',texte:'T',art:{t:'TEXTE DE L’ARTICLE '.repeat(20)}};
+    eq('iaPrompt (A1043) : avec un article, le contrat de l’article ; copiée, la demande le porte ; par le serveur, non (il l’ajoute lui-même)', [/Tu disposes de l’ARTICLE joint/.test(A.iaPrompt('lire',dA,'',false)),/=== ARTICLE \(joint par l’utilisateur\) ===\nTEXTE DE L’ARTICLE/.test(A.iaPrompt('lire',dA,'',false)),/=== ARTICLE/.test(A.iaPrompt('lire',dA,'',true)),/Tu disposes de l’ARTICLE joint/.test(A.iaPrompt('lire',dA,'',true)),/ARTICLE/.test(A.iaPrompt('lire',{pub:'Titre',texte:'T'},'',true))].join('|'), 'true|true|false|true|false');
+    eq('iaErrMsg (A1043) : un serveur qui ne sait pas lire l’article le dit, sans laisser croire à une lecture', /ne sait pas encore lire un article joint/.test(A.iaErrMsg('art','claude')), true);
+    eq('artTexte (A1043) : contrôles retirés, espaces resserrées, lignes vides réduites, 90 000 caractères au plus', [JSON.stringify(A.artTexte('  a\u0000b \t c\r\n\r\n\r\n\r\nd  ')),A.artTexte('x'.repeat(90005)).t.length,A.artTexte('x'.repeat(90005)).coupe].join('|'), '{"t":"a b c\\n\\nd","coupe":false}|90000|true');
+    eq('artResume (A1043) : un PDF dit ses pages, un texte collé ses caractères, la coupe se dit', [A.artResume({src:'pdf',pages:12,t:'x',coupe:false}),A.artResume({src:'colle',t:'x'.repeat(1500),coupe:false}),/premiers caractères/.test(A.artResume({src:'pdf',pages:1,t:'x',coupe:true}))].join('|'), '12 pages · texte lu sur cet appareil|1 500 caractères|true');}
     const R3=A.iaLire({acces:'aucun',points:[{cite:'Adrénaline 1 mg toutes les 3 à 5 min',effet:'contredit',note:'inventé'}],absents:['inventé']},T);
     eq('iaLire : sans accès à la parution, rien n’est gardé ; un accès non dit vaut « aucun »', [R3.points.length,R3.absents.length,A.iaLire({points:[]},T).acces].join('|'), '0|0|aucun');
     const f={title:'ACR',items:[{id:'i1',role:'do',do:'**Adrénaline** 1 mg',expect:'IV'},{id:'d1',role:'dose',do:'Amiodarone 300 mg',expect:''}],blocks:[{id:'b1',kind:'do',title:'RCP',items:['i1']},{id:'b2',kind:'decision',title:'Rythme',question:'Choquable ?',options:[{label:'Oui'},{label:'Non'}]}]};
@@ -1017,11 +1085,25 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('iaPrompt (relire, A879) : la règle dit de juger le sens, et le format porte « partiel »', [/Juge le SENS, pas les mots/.test(A.iaPrompt('relire',{q:'Q',texte:T,rep:'R'},'')),/"partiel":\[\{"vous"/.test(A.iaPrompt('relire',{q:'Q',texte:T,rep:'R'},''))].join('|'), 'true|true');}
   {const P=A.apprExos({title:'Tips régulation',body:'# Tips régulation\n\n## Orientation\n\nChoisir la structure selon le plateau technique.\nPrévenir le service receveur.\n\n### Structures\n\nClinique : pas de scanner la nuit.\nCHU : neurochirurgie et réanimation.\n\n## Divers\n\nRien'});
     eq('apprExos (A878) : la question d’une sous-section porte sa section parente (jamais le titre du document) ; une section d’une ligne courte ne fait pas une question', P.filter(x=>x.k==='libre').map(x=>x.q.replace(/ /g,' ')).join('|'), '« Orientation » : que retenez-vous ?|« Orientation › Structures » : que retenez-vous ?');}
+  group('A1025 — la veille est éteinte tant qu’on ne l’a pas activée');
+  {const on=x=>A.sanitizeVeille(x).on;
+    eq('sanitizeVeille (A1025) : installation neuve → éteinte ; `on` écrit fait foi, dans les deux sens', [on(null),on({}),on({socs:['has','sfmu']}),on({on:true}),on({on:false,at:5,cu:9,st:{'pm:1':{s:'lu',at:1}}}),on({on:'true'})].join('|'), 'false|false|false|true|false|false');
+    eq('veilleAvantOn (A1025) : un état d’AVANT ce champ où la veille a servi reste actif (recherche faite, parution lue, réglage touché, liste reçue, pause)', [{at:5},{cu:3},{st:{'pm:1':{s:'lu',at:1}}},{ca:{f1:{at:1}}},{els:{f1:{m:'off'}}},{fx:{at:9,ids:[]}},{pause:'inf'},{scope:'all'},{socx:[{id:'xa',n:'N',ta:'T'}]}].map(x=>A.veilleAvantOn(x)&&on(x)).join('|'), 'true|true|true|true|true|true|true|true|true');
+    eq('veilleAvantOn : rien qui prouve un usage → non (ni tableau, ni objets vides, ni zéro)', [null,[],{},{at:0,cu:0,st:{},ca:{},fx:{at:0}},{socs:['has']},'x'].map(x=>A.veilleAvantOn(x)).join('|'), 'false|false|false|false|false|false');
+    const N=A.sanitizeVeille(null),M1=A.etatMerge('veille',N,{cu:7,on:true,scope:'all'});
+    eq('etatMerge (A1025) : activée sur un autre appareil → active ici', [M1.v.on,M1.change,M1.v.scope].join('|'), 'true|true|all');
+    const M2=A.etatMerge('veille',N,{st:{'pm:1':{s:'lu',at:4,u:4}}});
+    eq('etatMerge (A1025) : l’état d’un compte écrit par un appareil d’avant (sans `on`, même sans réglage daté) vaut « active »', [M2.v.on,M2.change].join('|'), 'true|true');
+    const M3=A.etatMerge('veille',N,{});
+    eq('etatMerge (A1025) : un compte sans état de veille n’active rien', [M3.v.on,M3.change,M3.pousse].join('|'), 'false|false|false');
+    const M4=A.etatMerge('veille',A.sanitizeVeille({on:true,cu:2}),{cu:9,on:false,scope:'all'});
+    eq('etatMerge (A1025) : la synchro n’éteint jamais — l’appareil garde « active », adopte les réglages plus récents et renvoie le sien', [M4.v.on,M4.v.scope,M4.pousse].join('|'), 'true|all|true');
+    eq('etatOut (A1025) : « activée » voyage, en booléen strict', [A.etatOut('veille',A.sanitizeVeille({on:true})).on,A.etatOut('veille',N).on].join('|'), 'true|false');}
   group('A875 — l’état personnel synchronisé');
   {const V=A.sanitizeVeille({cu:5,scope:'all',pause:'inf',st:{'pm:1':{s:'lu',at:10},'pm:2':{s:'',at:20,u:30},'pm:3':{s:'',at:0},'pm:4':{s:'ec',at:40,u:50,star:true}},pub:{'pm:1':{t:'T'}},ca:{f1:{at:1,k:'q',ids:['pm:1']}}});
     eq('sanitizeVeille (A875) : `u` vaut `at` à défaut ; une entrée remise à zéro est GARDÉE (elle reviendrait de l’autre appareil) ; sans date ni état, rien', JSON.stringify(V.st), '{"pm:1":{"s":"lu","at":10,"u":10},"pm:2":{"s":"","at":20,"u":30},"pm:4":{"s":"ec","at":40,"u":50,"star":true}}');
     const O=A.etatOut('veille',V);
-    eq('etatOut : la veille voyage sans ses caches (ni parutions trouvées, ni recherches gardées, ni heure du dernier passage)', Object.keys(O).sort().join(','), 'cu,els,pause,scope,socs,socx,st');
+    eq('etatOut : la veille voyage sans ses caches (ni parutions trouvées, ni recherches gardées, ni heure du dernier passage)', Object.keys(O).sort().join(','), 'cu,els,on,pause,scope,socs,socx,st');
     eq('etatOut : l’IA voyage sans ce que l’appareil sait de la clé', Object.keys(A.etatOut('ia',A.sanitizeIa({on:true,cu:3,srv:{p:'claude',m:'m',h:'abcd'}}))).sort().join(','), 'auto,bg,cap,cons,cu,on,rev,t');
     const L=A.sanitizeVeille({cu:5,scope:'soc',st:{'pm:1':{s:'lu',at:10,u:10},'pm:2':{s:'lu',at:20,u:20},'pm:9':{s:'ec',at:5,u:5}},pub:{'pm:1':{t:'T'}},ca:{f1:{at:1,k:'q',ids:['pm:1']}}});
     const M=A.etatMerge('veille',L,{cu:9,scope:'all',pause:'inf',st:{'pm:1':{s:'ec',at:11,u:11},'pm:2':{s:'',at:15,u:15},'pm:7':{s:'cf',at:3,u:3}}});
@@ -1289,6 +1371,24 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('A759 : imgApply — la galerie ET le bloc qui partage l’image suivent', [A.imgApply(e,pl.map),e.images[0].data===pl.map.get(a).data,e.blocks[0].image===pl.map.get(a).data,e.blocks[0].imageW], [1,true,true,1000]);
    const pr={body:'# T\n![](img:p1)\n| ![](img:p2) |\n![légende](img:p3)',images:[{id:'p1',data:U(800)},{id:'p2',data:U(800)},{id:'p3',data:U(800)}]};
    eq('A759 : imgTrim — dans l’ordre tant que ça tient, le reste retiré AVEC ses références', [A.imgTrim(pr,1000),pr.images.map(x=>x.id),/img:p2|img:p3/.test(pr.body),/img:p1/.test(pr.body)], [2,['p1'],false,true]);}
+  /* A1040 : l'exemple montré est la plus lourde des plus touchées ; le plafond se dit comme un TOTAL ; une page Notion compte
+     chacune de ses images une fois, et rien d'autre. */
+  {const U=n=>'data:image/webp;base64,'+'A'.repeat(n),M=1048576,K=1024;
+   const lourde=U(2800),moyenne=U(1600),capture=U(276);   // 2 100, 1 200, 207 o (proportions d'une photo et d'une capture)
+   const pl={n:3,map:new Map([[capture,{data:U(220),p:1,o0:207*K,o:165*K}],[lourde,{data:U(2400),p:1,o0:2100*K,o:1850*K}],[moyenne,{data:U(1400),p:1,o0:1200*K,o:1060*K}]])};
+   eq('A1040 : à marche égale, l’exemple est la plus LOURDE (pas la capture qui gagne le plus en relatif)', A.imgPlanDit(pl).top.map(t=>t.oa/K), [2100,1200,207]);
+   pl.map.get(capture).p=3;
+   eq('A1040 : une image réduite (marche plus forte) passe toujours devant', A.imgPlanDit(pl).top.map(t=>t.oa/K), [207,2100,1200]);
+   eq('A1040 : la tête de la rangée et la limite disent le TOTAL et le nombre',
+     [A.imgTeteTxt(24,11.4*M,false),A.imgTeteTxt(1,12*M,true),A.imgTotTxt(12.4*M),A.imgLimTxt(false)],
+     ['24 images · 11,4 Mo au total — 10 Mo au plus par protocole','1 image · 12,0 Mo au total — 10 Mo au plus par aide','12,4 Mo au total','Limite : 10 Mo d’images au total par protocole, toutes images confondues.']);
+   const cv=document.createElement('canvas');cv.width=40;cv.height=30;const g=cv.getContext('2d');
+   const png=c=>{g.fillStyle=c;g.fillRect(0,0,40,30);g.fillRect(3,3,9,9);return Uint8Array.from(atob(cv.toDataURL('image/png').split(',')[1]),x=>x.charCodeAt(0));};
+   const en=new TextEncoder(),i1=png('#123'),i2=png('#456'),i3=png('#789');
+   const r=await A.notionRefs([{name:'P.md',data:en.encode('# P\n\n![](P/a.png)\n\n![](P/b.png)\n\n![](P/a.png)\n')},{name:'P/a.png',data:i1},{name:'P/b.png',data:i2},
+     {name:'Q.md',data:en.encode('# Q\n\n![](P/c.png)\n')},{name:'P/c.png',data:i3}]);
+   const P=r.protocols.find(x=>x.title==='P'),somme=P.images.reduce((t,im)=>t+A.imgOctets(im.data),0);
+   eq('A1040 : Notion — le total d’une page est la somme de SES images, chacune une fois (citée deux fois, l’autre page à part)', [P.images.length,A.imgsOctets(P)===somme,somme>0], [2,true,true]);}
   /* A758 : l'import HTML de Notion retrouve ce que la page écrit autrement, nomme la vraie raison d'un manque, garde la liste. */
   {eq('A758 : notionLoose — accents, espaces, apostrophe, casse et identifiant de page ramenés',
      [A.notionLoose('Douleur thoracique (écho ECMU)/Capture d’écran 2025-05-14 à 18.05.03.png'),A.notionLoose('Douleur thoracique (echo ECMU) 1375309f24398050b128e091a23c92c7/Capture_decran_2025-05-14_a_18.05.03.png')],
@@ -2611,6 +2711,14 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    const rp=A.quotaRepere('aids',{aids:1312,protocols:0,sessions:0,docs:0});
    ok('A688 : le repère d’un champ dit l’usage réel, le défaut et la plage',/Le plus rempli aujourd’hui : 1\u202f312\./.test(rp)&&/Par défaut : 2\u202f000\./.test(rp)&&/De 10 à 1\u202f000\u202f000\./.test(rp));
    ok('A688 : sans usage connu, le repère ne l’invente pas',!/plus rempli/.test(A.quotaRepere('docs',null))&&/Par défaut : 1\u202f000\./.test(A.quotaRepere('docs',null)));}
+  // ── Lot v6.5 (G), A1015-A1024 — ce qui attend sur l'accueil, les mots du catalogue, le type de tâche ──
+  {ok('A1023 : `attAvant` rend ce qui précède l’arobase, et l’entrée telle quelle sans arobase',A.attAvant('audit-admin@example.com')==='audit-admin'&&A.attAvant('sansarobase')==='sansarobase'&&A.attAvant('')===''&&A.attAvant(null)==='');
+   const R=A.attReqsNorm([{id:'11111111-2222-3333-4444-555555555555',name:'SMUR <b>',email:'e@x.fr',invitees:['a','b'],role:'viewer'},{id:'pas-un-uuid',name:'x'},null,{id:'11111111-2222-3333-4444-555555555556',name:'n',role:'root'}]);
+   ok('A1015 : `attReqsNorm` ne garde que des demandes à identifiant d’uuid, borne le rôle à la liste fermée et compte les invités',R.length===2&&R[0].n===2&&R[0].role==='viewer'&&R[1].role==='editor'&&R[1].n===0&&R[0].email==='e@x.fr');
+   ok('A1015 : `attReqsNorm` rend une liste vide pour toute autre réponse',A.attReqsNorm(null).length===0&&A.attReqsNorm({a:1}).length===0&&A.attReqsNorm('x').length===0);
+   ok('A1022 : `ctgRelTxt` compte avec les mots des rangées (brouillon · à relire · à revérifier), rien quand tout est en ordre',
+     A.ctgRelTxt([{status:'draft'},{status:'review'},{status:'review'},{status:'',validatedAt:'2000-01-01'}])==='1 brouillon · 2 à relire · 1 à revérifier'&&A.ctgRelTxt([{status:'',validatedAt:new Date().toISOString().slice(0,10)}])===''&&A.ctgRelTxt([])==='');
+   ok('A1024 : le type de tâche `completer` s’affiche « À enrichir » ; la clé stockée ne change pas',A.SUIVI_TYPES.completer==='À enrichir'&&Object.keys(A.SUIVI_TYPES).join()==='revoir,fusion,confronter,completer,autre');}
   // ── A695 — migrate : champs inconnus bornés (jamais une liste blanche), décision assainie, pool dédoublonné ──
   {const f=A.migrate({id:'fu1',title:'t',champFutur:'gardé',enorme:'x'.repeat(5000),'clé hors forme':1,
      blocks:[{id:'b1',kind:'do',items:['un'],futurBloc:{a:1},lourd:'y'.repeat(3000)},
@@ -3350,6 +3458,11 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   eq('recherche : un code tel qu’on l’écrit est reconnu (A741)',[A.qJoinCode('K7M2-P4Q9'),A.qJoinCode(' k7m2 p4q9 '),A.qJoinCode('k7m2p4q9')],['K7M2P4Q9','K7M2P4Q9','K7M2P4Q9']);
   eq('recherche : deux mots soudés ne font pas un code',[A.qJoinCode('ACR réfrac'),A.qJoinCode('ACR refrac'),A.qJoinCode('choc septique'),A.qJoinCode('K7M2--P4Q9'),A.qJoinCode('K7M2P4Q9 x')],['','','','','']);
   eq('recherche : hors alphabet des codes (0, 1, I, O), rien',A.qJoinCode('MORPHINE'),'');
+  // A985 (lot v6.5) : quatre lieux — chaque vue de l'accueil appartient à l'un d'eux, c'est lui que la navigation marque.
+  eq('navigation : chaque vue appartient à l’un des quatre lieux (A985)',['aides','biblio','todo','veille','appr','sessions','me','admin'].map(A.lieuDe),['aides','biblio','suivi','suivi','suivi','aides','me','me']);
+  // A990 : « Moi » n'a plus que cinq pages — Mes collections, Liens et raccourcis, Alarmes et Journal n'en sont plus.
+  eq('Moi : cinq pages, « Affichage et alarmes » et « Données » fondues (A990)',[Object.keys(A.ME_SECS).join(),A.ME_SECS.aff[0],A.ME_SECS.dev[0]],['compte,link,libs,aff,ia,dev','Affichage et alarmes','Données']);
+  eq('Moi : « Veille et IA » est une page de Moi (A1033)',A.ME_SECS.ia[0],'Veille et IA');
   eq('minuscules, tiret et espaces sont absorbés',A.shareCodeNorm(' k7m2-p4q9 '),'K7M2P4Q9');
   ok('un code bien formé est accepté',A.shareCodeValid('K7M2-P4Q9'));
   ok('un code trop court est refusé',!A.shareCodeValid('K7M2P4Q'));
@@ -4381,6 +4494,25 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   eq('aucun horodatage de mon côté → elle se tait aussi', A.impDupRel(100, undefined), '');
   eq('une valeur non numérique ne fait pas une révision', A.impDupRel('200', 100), '');
   eq('… ni une valeur infinie', A.impDupRel(Infinity, 100), '');
+
+  group('A1008 — le même élément dans deux fichiers choisis ensemble (impJumeaux)');
+  {const L1={sameSpace:true},L2={sameSpace:true},L3={sameSpace:false};
+   const R=(key,id,av,lot,src)=>({key,o:{id},av,lot,src});
+   const a=R('f:0','x',100,L1,'lundi.json'),b=R('f:1','y',100,L1,'lundi.json'),c=R('f:2','x',200,L2,'mardi.json'),d=R('f:3','z',50,L2,'mardi.json');
+   A.impJumeaux([a,b,c,d]);
+   ok('le plus ancien des deux part décoché, et nomme l’autre fichier', a.off===true&&a.twin==='mardi.json'&&a.twinRel==='vieux', JSON.stringify([a.off,a.twin,a.twinRel]));
+   ok('le plus récent reste coché, et nomme l’autre fichier', !c.off&&c.twin==='lundi.json'&&c.twinRel==='neuf', JSON.stringify([c.off,c.twin,c.twinRel]));
+   ok('un élément présent dans un seul fichier n’est pas marqué', !b.off&&!b.twin&&!d.off&&!d.twin);
+   const e=R('f:0','x',300,L1,'a.json'),f=R('f:1','x',100,L2,'b.json');A.impJumeaux([e,f]);
+   ok('l’ordre des fichiers ne décide pas : le plus récent gagne, où qu’il soit', !e.off&&f.off===true&&f.twinRel==='vieux');
+   const g=R('f:0','x',null,L1,'a.json'),h=R('f:1','x',null,L2,'b.json');A.impJumeaux([g,h]);
+   ok('sans horodatage, le premier reste coché et la rangée ne prétend rien', !g.off&&h.off===true&&h.twinRel===''&&g.twinRel==='');
+   const i=R('f:0','x',100,L1,'a.json'),j=R('p:0','x',100,L2,'b.json');A.impJumeaux([i,j]);
+   ok('une aide et un protocole de même identifiant ne sont pas jumeaux', !i.twin&&!j.twin&&!j.off);
+   const k=R('f:0','x',100,L1,'a.json'),l=R('f:1','x',200,L3,'ailleurs.json');A.impJumeaux([k,l]);
+   ok('A709 : un fichier venu d’un autre espace n’a pas de jumeau (ses identifiants seront régénérés)', !k.twin&&!l.twin&&!l.off&&!k.off);
+   const m=R('f:0','x',100,L1,'a.json'),n=R('f:1','x',200,L1,'a.json');A.impJumeaux([m,n]);
+   ok('deux fois le même identifiant dans UN fichier : rien de neuf, la question « Doublons » s’en charge', !m.twin&&!n.twin&&!m.off&&!n.off);}
   eq('… ni NaN', A.impDupRel(NaN, 100), '');
 
   /* ══ A132 — CE QUE « REMPLACER » CHANGERAIT ════════════════════════════════════════════════

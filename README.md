@@ -67,7 +67,8 @@ dans le même dossier.
 Le dialogue « Créer » fait d'abord choisir le type (**Aide cognitive** ou **Protocole**), puis
 propose de rédiger soi-même, **« Rédiger avec l'IA à partir d'un document »** (aides seulement :
 un prompt type à copier dans une IA — ChatGPT, Claude… — en y joignant un PDF, une image ou une
-recommandation ; l'IA renvoie un fichier JSON), ou **« Importer un fichier (.json ou .zip) »**.
+recommandation ; l'IA renvoie un fichier JSON), ou **« Importer un fichier »** (export `.json` ou `.zip`, page Markdown ou export Notion ;
+plusieurs fichiers choisis ensemble s'ouvrent dans une seule liste).
 Toute aide créée ou importée arrive en statut **Brouillon** : relisez-la toujours avant usage.
 
 ## Aides d'exemple (`exemples/`)

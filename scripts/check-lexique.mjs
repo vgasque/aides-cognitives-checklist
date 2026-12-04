@@ -52,10 +52,14 @@ const RETIRES = [
   [/[Dd]iagnostics? à éliminer/g, '« Diagnostics différentiels »'],
   [/lisez le challenge/g, '« lisez l’étape à voix haute »'],
   [/⤢ Ajusté/g, '« Largeur »'],
+  /* A972-A974 (lot v6.5) */
+  [/Cochez (?:les '|la restante)/g, '« n étapes restantes », un texte'],
+  [/>Vérifier<\/button>`:''/g, '« Relire à voix haute » (le bouton du pied de bloc)'],
+  [/>Terminer…</g, '« Terminer »'],
 ];
 lignes.forEach((l, i) => {
   for (const [rx, mot] of RETIRES) for (const m of l.matchAll(rx))
-    hits.push(`    index.html:${i + 1}  …${src[i].slice(Math.max(0, m.index - 30), m.index + 40).trim()}… (mot retiré en v6.4 : ${mot})`);
+    hits.push(`    index.html:${i + 1}  …${src[i].slice(Math.max(0, m.index - 30), m.index + 40).trim()}… (mot retiré : ${mot})`);
 });
 if (hits.length) {
   console.error(`✗ check-lexique : ${hits.length} « fiche », « référence » (le type) ou mot retiré dans du texte affiché :`);

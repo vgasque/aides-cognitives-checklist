@@ -6,7 +6,7 @@
    bouger quand la page défile, réserver sa hauteur au bas de la page ; et le geste réel doit la faire
    avancer. Une commande renommée, déplacée ou retirée sans mise à jour de GUIDE_ETAPES rougit ici. Le pendant
    statique (libellés cités, sélecteurs émis) est `check-guide.mjs`. */
-import { serveApp, moteur, NOM_MOTEUR, amorce, ouvrirFiche, trancheArg } from './harness.mjs';
+import { serveApp, moteur, NOM_MOTEUR, amorce, ouvrirFiche, trancheArg, calme } from './harness.mjs';
 
 const { port, srv } = await serveApp();
 const br = await moteur().launch();
@@ -69,12 +69,14 @@ for (const c of JOUES) {
   const att = await p.evaluate(() => ({ n: GUIDE_ETAPES.filter(E => E.ok(state.fiche)).length, total: GUIDE_ETAPES.length }));
   c.n = att.n;
   if (c.tout) t(`l’aide d’exemple exerce toutes les étapes du guide (${att.n}/${att.total})`, att.n === att.total);
-  /* A917 (témoin réécrit) : la carte garde sa place et s'appelle « Prendre en main cette aide » ; son bouton dit
-     « Exercice guidé » — le nom de la rangée du menu ⋯ qui mène au même guide. */
-  t('la carte « Prendre en main cette aide » est proposée sur l’aide d’exemple, bouton « Exercice guidé »', await p.evaluate(() => {
-    const b = document.querySelector('.gd-card [data-gdgo]'), c = b && b.closest('.gd-card');
-    return !!c && /^Exercice guidé$/.test(b.textContent.trim()) && /Prendre en main cette aide/.test(c.querySelector('b').textContent); }));
-  await p.click('[data-gdgo]'); await w(400);
+  /* A961/A963 (témoin réécrit, lot v6.5) : plus de carte d'entrée — la touche « ▲ Exercice » du quai ouvre le choix,
+     et « Exercice guidé » y démarre le guide ET l'exercice (aucun état armé, aucun « Démarrer l'exercice »). */
+  await p.click('#exoKey'); await calme(p, 300);
+  t('pas de carte d’entrée ; la touche « ▲ Exercice » propose « Exercice guidé » sur l’aide d’exemple', await p.evaluate(() => {
+    const b = document.querySelector('.catmenu [data-pickopt="guide"]');
+    return !document.querySelector('.gd-card,[data-gdgo]') && !!b && /Exercice guidé/.test(b.textContent); }));
+  await p.click('.catmenu [data-pickopt="guide"]'); await w(400);
+  t('… et le choix démarre l’exercice : session lancée, marquée exercice', await p.evaluate(() => !!Runtime.started && !!Runtime.exercise && !!_gd));
   const vus = [];
   let mobilite = false;
   for (let pas = 0; pas < 50; pas++) {
@@ -129,7 +131,7 @@ for (const c of JOUES) {
     await p.evaluate(async id => {
       const q = s => document.querySelector(s), clic = s => { const x = q(s); if (x) x.click(); return !!x; };
       const cur = '#main .ov-block.cur';
-      if (id === 'start') clic('#sessStart');
+      if (id === 'start') clic('#gdNext.gd-b');   // A963 : l'exercice a déjà démarré — l'étape le dit, « Suivant »
       else if (id === 'check') clic(cur + ' ol.steps>li[data-ck][aria-checked="false"]:not(.rv-step)');
       else if (id === 'capsule') { if (!clic('#gdNext.gd-b')) clic('#cbTimers'); }   // regarder (large) ; ouvrir puis refermer (étroit)
       else if (id === 'decision') {
@@ -169,7 +171,7 @@ console.log('=== carte réduite · jamais en session réelle · « Prendre en ma
   p.on('pageerror', e => { ko++; console.log('  ✗ ERREUR PAGE : ' + e.message); });
   await p.goto(`http://localhost:${port}/index.html`);
   await amorce(p); await ouvrirFiche(p, /ACR/);
-  await p.click('[data-gdgo]'); await w(300); await p.click('#sessStart'); await w(500);
+  await p.click('#exoKey'); await calme(p, 300); await p.click('.catmenu [data-pickopt="guide"]'); await calme(p, 500);
   await p.click('#gdMin'); await w(300);
   const r = await p.evaluate(() => { const b = document.getElementById('gdOpen'), x = b && b.getBoundingClientRect();
     return { pastille: !!b, h: x ? Math.round(x.height) : 0, voile: !!document.querySelector('#gdVeil.on'), focus: document.activeElement === b }; });

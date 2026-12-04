@@ -195,14 +195,16 @@ t('… et le seul valide est bien ajouté (jamais « files[0] » en silence)',
 /* ══ 7. LES SURFACES ════════════════════════════════════════════════════════════════════════ */
 console.log('\n── les surfaces ──');
 await p.setViewportSize({ width: 320, height: 640 });
-await p.evaluate(async () => { render(); await new Promise(r => setTimeout(r, 400)); });
+/* A997 (lot v6.5) : au téléphone la zone de dépôt vit dans SA section (« Repères, références, contexte »), ouverte
+   seule depuis le sommaire — elle y est visible en permanence ; on la mesure là. */
+await p.evaluate(async () => { render(); await new Promise(r => setTimeout(r, 400)); if (typeof edSomOn === 'function' && edSomOn()) { edSecSet('refs'); await __acCalme(300); } });
 const surf = await p.evaluate(() => {
   const zs = [...document.querySelectorAll('.up-drop')];
   const box = zs.map(z => { const r = z.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; });
   return { n: zs.length, box,
     deborde: zs.some(z => { const r = z.getBoundingClientRect(); return r.right > innerWidth + 0.5 || r.left < -0.5; }) };
 });
-t('au moins une zone de dépôt est visible en permanence dans l’éditeur', surf.n > 0, JSON.stringify(surf));
+t('au moins une zone de dépôt est visible en permanence dans l’éditeur (dans sa section au téléphone, A997)', surf.n > 0 && surf.box.some(b => b.h > 0), JSON.stringify(surf));
 t('cible ≥ 44 px à 320 px', surf.n > 0 && surf.box.every(b => b.h >= 44), JSON.stringify(surf.box));
 t('aucune zone ne déborde à 320 px', surf.n > 0 && surf.deborde === false, JSON.stringify(surf.box));
 
