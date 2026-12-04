@@ -2257,7 +2257,7 @@
   .dir-h{display:flex;align-items:center;gap:8px;margin:16px 0 8px;flex-wrap:wrap}
   .dir-h>b{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft)}
   .dir-h .dir-hs{font-size:12px;font-weight:400;color:var(--ink-soft);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .dir-h.dir-sum{margin:8px 0 12px}
+  .dir-h.dir-sum{margin-block:8px 12px}   /* A1094 : les marges latérales restent celles de la colonne (`.home-main>*` centre à 960 px) — `margin:8px 0 12px` les écrasait, titre à 272 px au lieu de 358 */
   .dir-h.dir-sum .dir-hs{flex:1;font-size:var(--t-body)}
   /* Répertoire : lettre de classement en SERIF graisse 600 (la seule embarquée — un index
      d'ouvrage, pas du chrome) ; le rail A→Z, lui, RESTE en mono. ⚠ Deux régimes : en étroit UNE

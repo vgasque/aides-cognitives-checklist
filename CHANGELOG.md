@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## [6.12.2] — 2026-12-04
+Revenir à sa place, et quelques alignements (A1093-A1095). Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **« Modifier » puis « Retour » ne remonte plus en haut (A1093).** La lecture d'une aide revient à la hauteur
+  qu'elle avait ; celle d'un protocole revient à la ligne où l'on écrivait dans l'éditeur, même si l'on y a défilé.
+  Le retour système fait de même.
+- **L'éditeur d'un protocole s'ouvre sur la partie lue (A1093).** « Modifier » sur un protocole défilé ouvre
+  l'éditeur sur la même ligne, à la même hauteur, au lieu du début.
+- **Bibliothèques, au bureau et sur tablette : la liste garde sa hauteur (A1093)** après « Sélectionner », ✕ et le
+  retour d'une aide ouverte. Choisir une autre bibliothèque ou catégorie arrive toujours en haut.
+- **Le titre d'une recherche est aligné sur ses filtres et ses résultats (A1094)**, au bureau ; le titre de l'accueil
+  suit.
+- **« Gérer » des collections, au bureau et sur tablette, ouvre un menu sous le bouton (A1095)**, comme les autres
+  choix ; la feuille du bas reste au téléphone.
+
 ## [6.12.1] — 2026-12-04
 La veille ne repart plus de zéro au lancement (A1092), et un élément au titre français trouve son terme (A1089-A1090).
 Rien à faire sur le serveur : la tâche `mesh` de la fonction `ia` existe depuis la 6.7.
@@ -470,12 +485,3 @@ de la lecture (A908-A912). Rien à faire sur le serveur ; aucun changement du mo
   complications, revues, « À vérifier », repères, références, contexte local, puis minuteurs et compteurs. Une rangée
   de pastilles, collée sous l'en-tête, amène à chaque section et suit le défilement ; clavier ouvert, elle défile
   avec la page.
-
-## [6.2.0] — 2026-12-02
-Par défaut tout le protocole ; la Page et l'élément depuis la correction (A906-A907). Rien à faire sur le serveur.
-- Un cas porte de nouveau sur tout le protocole par défaut, même titré en « # ». « Choisir un chapitre » le fait
-  passer, pour ce protocole et retenu, en « un chapitre à la fois » ; « Tout le protocole » l'y ramène.
-- Sous la correction d'une aide : « Voir sur la Page » ouvre la Page en grand, au-dessus de la séance, et elle se
-  zoome aux deux doigts comme en lecture.
-- « Ouvrir l'aide » ou « Ouvrir le protocole », une fois le texte montré : l'élément s'ouvre en lecture, et la séance
-  vous attend dans « Apprendre », à la même question.
