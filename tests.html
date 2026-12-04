@@ -952,7 +952,14 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('apprCasSemaine : sur neuf éléments, trois semaines font le tour sans répétition', [0,1,2].map(t=>A.apprCasSemaine(['a','b','c','d','e','f','g','h','i'],t,L).map(c=>c.id).join('')).join(), 'abc,def,ghi'); }
   { const V=A.sanitizeAppr(JSON.parse('{"sem":{"w":"2026-49","f":{"Urgences":"a1","Bloc":"a2","SMUR":"__proto__","Régulation":"a b"}}}'));
     eq('sanitizeAppr (A895) : les cas de la semaine joués — la semaine au format fermé, les trois lieux seulement, identifiants sûrs', JSON.stringify([V.sem.w,Object.keys(V.sem.f),V.sem.f.Urgences]), '["2026-49",["Urgences"],"a1"]');
-    eq('sanitizeAppr : une semaine hors format vide ce qui a été joué ; rien de gardé donne un état vide', JSON.stringify([A.sanitizeAppr({sem:{w:"<x>",f:{Urgences:"a1"}}}).sem,A.sanitizeAppr(null).sem]), '[{"w":"","f":{}},{"w":"","f":{}}]'); }
+    eq('sanitizeAppr : une semaine hors format vide ce qui a été joué ; rien de gardé donne un état vide', JSON.stringify([A.sanitizeAppr({sem:{w:"<x>",f:{Urgences:"a1"}}}).sem,A.sanitizeAppr(null).sem]), '[{"w":"","f":{},"c":{}},{"w":"","f":{},"c":{}}]'); }
+  // A1038 — un cas de la semaine n'est écrit qu'une fois : son texte est gardé avec la semaine, et rejoué sans demande
+  { const sit='Vous êtes appelé pour une femme de 32 ans.\u0007 Elle saigne abondamment depuis la délivrance, il y a vingt minutes.'+'x'.repeat(3000);
+    const V=A.sanitizeAppr({sem:{w:'2026-49',f:{},c:{Urgences:{id:'a1',s:sit,q:'Que faites-vous ?',ch:'Hanche'},SMUR:{id:'__proto__',s:'x',q:'y'},Régulation:{id:'a2',s:'',q:'y'},Bloc:{id:'a3',s:'x',q:'y'}}}});
+    eq('sanitizeAppr (A1038) : le cas gardé — trois lieux seulement, identifiant sûr, texte et question non vides, bornés (1 800, 240), sans caractère de contrôle', JSON.stringify([Object.keys(V.sem.c),V.sem.c.Urgences.s.length,/\u0007/.test(V.sem.c.Urgences.s),V.sem.c.Urgences.q,V.sem.c.Urgences.ch]), '[["Urgences"],1800,false,"Que faites-vous ?","Hanche"]');
+    eq('sanitizeAppr : une semaine hors format ne garde aucun cas', JSON.stringify(A.sanitizeAppr({sem:{w:'x',c:{Urgences:{id:'a1',s:'s',q:'q'}}}}).sem.c), '{}');
+    const G=(w,l,id)=>{const g=A.apprSemGarde(V.sem,w,l,id);return g?g.id:'—';};
+    eq('apprSemGarde (A1038) : le cas écrit cette semaine pour ce lieu ET cet élément est rejoué ; une autre semaine, un autre lieu, un autre élément : rien (une demande)', [G('2026-49','Urgences','a1'),G('2026-50','Urgences','a1'),G('2026-49','SMUR','a1'),G('2026-49','Urgences','a2'),A.apprSemGarde({w:'2026-49',f:{}},'2026-49','Urgences','a1')===null?'—':'?',A.apprSemGarde(null,'2026-49','Urgences','a1')===null?'—':'?'].join(' '), 'a1 — — — — —'); }
   // A891 — un cas clinique sur l'élément de son choix ; ce qu'on ne veut plus se voir proposer
   {const V=A.sanitizeAppr(JSON.parse('{"non":{"a1":1,"__proto__":1,"constructor":1,"a b":1},"cas":["a1","__proto__","x y","a2",7]}'));
     eq('sanitizeAppr (A891) : éléments écartés et derniers cas — identifiants sûrs seulement, clés héritées refusées', JSON.stringify([Object.keys(V.non),V.cas]), '[["a1"],["a1","a2"]]');
