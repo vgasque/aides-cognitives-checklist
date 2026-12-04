@@ -10372,7 +10372,8 @@ await sec('Accueil · A539 onglet actif plein, avatar et point bordés', async (
       /* A605 : la pastille couvre la barre et se DÉCOUPE (clip-path inset) — sa boîte visible se lit dans la découpe. */
       const pl=document.querySelector('.tb-pill'),tabs=pl&&pl.parentElement,cp=pl?(getComputedStyle(pl).clipPath.match(/[\d.]+px/g)||[]).map(parseFloat):[];
       const vis=pl&&cp.length>=4?{left:tabs.getBoundingClientRect().left+cp[3],width:tabs.clientWidth-cp[1]-cp[3]}:null,orr=on.getBoundingClientRect();
-      return {plein:!!vis&&getComputedStyle(pl).backgroundColor===act&&Math.abs(vis.left-orr.left)<=2&&Math.abs(vis.width-orr.width)<=2,av:av?getComputedStyle(av).boxShadow:'∅',lieux};});
+      const wv=tbPillW(on),lv=orr.left+(orr.width-wv)/2;   // A1102 : la pastille épouse son mot, centrée dans l'onglet
+      return {plein:!!vis&&getComputedStyle(pl).backgroundColor===act&&Math.abs(vis.left-lv)<=2&&Math.abs(vis.width-wv)<=2,av:av?getComputedStyle(av).boxShadow:'∅',lieux};});
     t(`A539 · ${th} : l'onglet actif est une pastille pleine (--act)`,r.plein,JSON.stringify(r));
     t(`A539 · ${th} : connecté, le disque de l'avatar est bordé ; A985 : quatre onglets — Accueil, Bibliothèques, Suivi, Moi`,/inset/.test(r.av)&&r.lieux==='aides,biblio,suivi,me',JSON.stringify(r));
     await page.close();
@@ -10774,7 +10775,7 @@ await sec('Accueil · A601-A603 catalogue, volets, retour, dock glissé', async 
       // A603 : la pastille est un objet qui GLISSE (transition sur transform) et se pose sous l'onglet courant.
       const pil=await page.evaluate(async()=>{const p=document.querySelector('.tb-pill');if(!p)return null;
         const pos=()=>{const tabs=p.parentElement,cp=(getComputedStyle(p).clipPath.match(/-?[\d.]+px/g)||[]).map(parseFloat),t=document.querySelector('.tb-tab.on').getBoundingClientRect();
-          const l=tabs.getBoundingClientRect().left+cp[3],w=tabs.clientWidth-cp[1]-cp[3];return {dx:Math.round(Math.abs(l-t.left)),dw:Math.round(Math.abs(w-t.width))};};
+          const l=tabs.getBoundingClientRect().left+cp[3],w=tabs.clientWidth-cp[1]-cp[3],wv=tbPillW(document.querySelector('.tb-tab.on')),lv=t.left+(t.width-wv)/2;return {dx:Math.round(Math.abs(l-lv)),dw:Math.round(Math.abs(w-wv))};};   // A1102 : la pastille épouse son mot, centrée dans l'onglet
         // EN ROUTE se mesure à mi-course de la VRAIE transition, figée — plus à « 60 ms après le clic » : sous la charge
         // d'une passe complète, le premier rendu après le clic pouvait tomber après la fin des 300 ms (pastille déjà
         // posée, dx 3 : rouge sans défaut). On attend que la transition de clip-path naisse (transitionrun), on la met en
@@ -10789,7 +10790,21 @@ await sec('Accueil · A601-A603 catalogue, volets, retour, dock glissé', async 
         await __acCalme(200);
         return {repos,encours,ne:!!ne,pose:pos(),trans:getComputedStyle(p).transitionProperty};},);
       t(`${k} : A603/A605 — la pastille du dock glisse ET s'élargit d'un seul mouvement (découpe), et se pose sous l'onglet courant`,
-        !!pil&&pil.repos.dx<=2&&pil.encours.dx>8&&pil.pose.dx<=2&&pil.pose.dw<=2&&/clip-path/.test(pil.trans),JSON.stringify(pil));}
+        !!pil&&pil.repos.dx<=2&&pil.encours.dx>8&&pil.pose.dx<=2&&pil.pose.dw<=2&&/clip-path/.test(pil.trans),JSON.stringify(pil));
+      // A1102 : les mots à égale distance — entre deux mots voisins, et du bord au premier et au dernier ; la pastille
+      // ne s'approche pas plus du mot voisin que ce vide moins ses 16 px.
+      const eq=await page.evaluate(async()=>{await __acCalme(500);const t=document.querySelector('.tb-tabs'),T=t.getBoundingClientRect();   // la couleur d'un onglet suit la pastille en transition (A603)
+        const bx=[...t.querySelectorAll('.tb-tab')].map(x=>{const a=x.querySelector('span:not(.tb-av)').getBoundingClientRect(),c=x.querySelector('svg,.tb-av').getBoundingClientRect();return [Math.min(a.left,c.left),Math.max(a.right,c.right)];});
+        const g=[bx[0][0]-T.left];for(let i=1;i<bx.length;i++)g.push(bx[i][0]-bx[i-1][1]);g.push(T.right-bx[bx.length-1][1]);
+        const on=t.querySelector('.tb-tab.on'),w=tbPillW(on),o=on.getBoundingClientRect(),i=[...t.querySelectorAll('.tb-tab')].indexOf(on);
+        const sd=document.createElement('i');sd.style.color='var(--ink-2)';t.appendChild(sd);const gris=getComputedStyle(sd).color;sd.remove();
+        const ina=[...t.querySelectorAll('.tb-tab:not(.on)')],poids=x=>+getComputedStyle(x.querySelector('span:not(.tb-av)')).fontWeight;
+        return {g:g.map(Math.round),compact:t.classList.contains('tb-compact'),pill:Math.round(w),marge:Math.round(bx[i+1]?bx[i+1][0]-(o.left+(o.width+w)/2):99),
+          gris:ina.every(x=>getComputedStyle(x).color===gris),poids:[poids(on),...ina.map(poids)]};});
+      const int=eq.g.slice(1,-1);
+      t(`${k} : A1102 — les mots du dock à égale distance (entre eux à 1 px près, bords à 4 px près), la pastille ne touche pas le mot voisin`,
+        eq.compact||(Math.max(...int)-Math.min(...int)<=1&&eq.g.every(v=>Math.abs(v-int[0])<=4)&&eq.marge>=int[0]-18),JSON.stringify(eq));
+      t(`${k} : A1102 — les onglets inactifs en gris (--ink-2), le mot de l'actif plus gras que les leurs`,eq.gris&&eq.poids.slice(1).every(p=>p<eq.poids[0]),JSON.stringify({gris:eq.gris,poids:eq.poids}));}
     await ctx.close();}
 });
 
@@ -17752,7 +17767,7 @@ await sec('Veille · A1107 deux états vides ne se touchent pas', async () => {
   await page.close();
 });
 
-/* ══ A1108 — LA COLONNE D'ÉTAT SE REPLIE SOUS 700 px DE MISE EN PAGE (lot v6.12.7) ═════════════════════════════════════ */
+/* ══ A1108 — LA COLONNE D'ÉTAT SE REPLIE SOUS 700 px DE MISE EN PAGE (lot v6.12.8) ═════════════════════════════════════ */
 await sec('Session · A1108 tablette debout à 130 % : la colonne d’état se replie dans la capsule', async () => {
   const page=await br.newPage({viewport:{width:820,height:1180},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
