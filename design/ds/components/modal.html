@@ -1046,6 +1046,15 @@
   .sv-lieu .seg-n{font-weight:800;color:var(--act)}.sv-lieu .seg-n:empty{display:none}
   .sv-lieu .seg-btn.on .seg-n{color:inherit}
   html.zw360 .sv-lieu .seg-btn{font-size:var(--t-meta)}
+  /* A1035 — EN SOMBRE, LE SÉLECTEUR DE « SUIVI » POSÉ SUR LA PAGE : son rail `--amb-2` (#101318) sur le fond `--amb`
+     (#0d0f13) ne se voyait plus — ailleurs le même sélecteur vit sur une carte `--work`, qui le détache. Ici le rail
+     prend la matière d'une carte et son bord, la pastille la matière système, plus claire : la structure se lit. */
+  /* A1033 — « Veille et IA » EN PAGE DE MOI : ses cartes et ses notes au dessin de ses voisines (« Affichage et alarmes ») —
+     dans la fenêtre, la carte `--work` les détachait ; posées sur la page, elles prennent le bord et la note des réglages. */
+  #meIaPage .vi-card{border-color:var(--work-line)}
+  #meIaPage p.hint{margin:4px 4px 14px;font-size:var(--t-meta);line-height:1.5;color:var(--ink-2)}
+  [data-theme="dark"] .sv-lieu{background:var(--work);box-shadow:inset 0 0 0 1px var(--line-strong)}
+  [data-theme="dark"] .sv-lieu .seg-pill{background:var(--sys-hi);border-color:var(--work-line)}
   /* A987 : la rangée « Sessions » de l'accueil — son indice à droite, en encre secondaire. */
   .hc-hint2{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body);font-weight:500;color:var(--ink-2)}
   .hc-sess .hc-n{flex:1 0 auto}   /* texte agrandi : c'est l'indice qui cède, jamais le mot « Sessions » */
@@ -2449,7 +2458,7 @@
   /* Mesuré à 390 : avec leurs icônes, les deux actes ne laissaient que 18 px au compte (« 2… ») ; au téléphone ils
      gardent leur MOT seul, comme sur la planche — le compte, lui, ne se rogne jamais. */
   .sel-bas .sel-acts>.btn>svg{display:none}
-  .sel-top .pg-btn{white-space:nowrap}   /* « Tout décocher » passait sur deux lignes à 360 px */
+  .sel-top .pg-btn,.pg-top [data-meback]{white-space:nowrap}   /* A1033 : « ‹ Veille et IA » passait sur deux lignes */   /* « Tout décocher » passait sur deux lignes à 360 px */
   .sel-bas .btn:not(.sel-x){padding:0 12px}
   /* ══ SOUS 430 px EFFECTIFS — COMPRESSION, PUIS DÉPART DU SEGMENT ═════════════════════════════
      Le compte est le seul élément élastique : tout ce qui manque à la ligne se prend SUR LUI, et
@@ -2889,7 +2898,13 @@
   @media (prefers-reduced-motion:reduce){.tb-pill,.tb-tab{transition:none}}
   /* Quatre onglets : « Bibliothèques » ne tenait pas dans un quart (mesuré, « ibliothèque » à 390) — chaque onglet part
      de la largeur de son mot, le reste se partage. */
-  .tb-tab{flex:1 1 auto;padding:0 8px}
+  .tb-tab{flex:1 1 0;min-width:max-content;padding:0 8px}
+  /* A1034 — PARTS ÉGALES, « Bibliothèques » à sa mesure : partis de LEUR mot (`1 1 auto`), les onglets recevaient chacun
+     le même reste, si bien que leurs centres s'espaçaient de 103, 97 puis 71 px à 390 — « Suivi » et « Moi » serrés à
+     droite (signalé par l'auteur). Partis de zéro, ils se partagent la barre ; seul celui dont le mot ne tient pas
+     (« Bibliothèques ») garde sa largeur, les autres se partagent le reste à parts égales. En compact (A715), un mot
+     caché ne compte plus et tout redevient égal. */
+  .tb-tabs.tb-compact .tb-tab:not(.on):not(.pre){min-width:0}
   .tb-tabs.tb-compact .tb-tab:not(.on):not(.pre)>span:not(.tb-av){display:none}   /* A715 : les mots ne tiennent plus — seul l'onglet courant garde le sien */
   .tb-tab{z-index:1}
   .tb-tab.pre{color:var(--on-primary)}

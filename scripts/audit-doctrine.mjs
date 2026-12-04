@@ -13202,7 +13202,7 @@ await sec('A880-A882 · « Moi » : le compte puis cinq rangées d’une ligne q
     o.sec=m.getAttribute('data-sec');o.titre=document.querySelector('.pg-ttl').textContent;
     o.groupes=[...m.querySelectorAll(':scope>.me-grp>.auth-stats-h')].map(x=>x.textContent).join('|');
     o.compte=V('#meView .me-id')&&/moi@x\.fr/.test(document.querySelector('#meView .me-id').textContent)&&V('#meAcctSt');
-    o.ordre=y('#meView .me-id')<y('#meView [data-mesec="aff"]')&&y('#meView [data-mesec="aff"]')<y('#meView [data-iaset]')&&y('#meView [data-iaset]')<y('#meView [data-mesec="dev"]')&&y('#meView [data-mesec="dev"]')<y('#meView [data-meguide]');
+    o.ordre=y('#meView .me-id')<y('#meView [data-mesec="aff"]')&&y('#meView [data-mesec="aff"]')<y('#meView [data-mesec="ia"]')&&y('#meView [data-mesec="ia"]')<y('#meView [data-mesec="dev"]')&&y('#meView [data-mesec="dev"]')<y('#meView [data-meguide]');
     o.portes=document.querySelectorAll('#main .su-door,#main .me-doors,#main [data-sudoor],#main [data-vldoor],#main [data-apdoor]').length;
     o.mots=[...m.querySelectorAll('.me-grp .mm-row .mm-lb')].map(x=>x.textContent).join('|');
     o.deuxLignes=[...m.querySelectorAll('.me-grp .mm-row')].filter(r=>!r.classList.contains('me-id')&&r.querySelector('.mm-sub')).length;
@@ -13226,7 +13226,18 @@ await sec('A880-A882 · « Moi » : le compte puis cinq rangées d’une ligne q
     _histBackAction()();await __acCalme(400);o.racine=document.getElementById('meView').getAttribute('data-sec')==='root'&&document.querySelector('.pg-ttl').textContent==='Moi';o.place=Math.abs(window.scrollY-y0)<2;o.niv2=_histLevels();
     const P={};for(const k of ['compte','link','libs','aff','dev']){meGo(k);await __acCalme(300);
       P[k]=[document.querySelector('.pg-ttl').textContent,['#authSync','#lkDevs','#acctLibs','#acctColls','#acctLinks','#themeSeg','#alTest','#authExport','#acctTrouble','#tgAdd','#authDelete'].filter(V).join(',')].join(':');meBack();await __acCalme(200);}
-    o.pages=P;o.purge=['colls','links','al','sess'].filter(k=>k in ME_SECS).join(',');return o;});
+    o.pages=P;o.purge=['colls','links','al','sess'].filter(k=>k in ME_SECS).join(',');
+    /* A1033 : « Veille et IA » est une page de Moi, comme ses voisines — pas une fenêtre ; ses pages ont leur retour. */
+    {const Q={};document.querySelector('#meView [data-mesec="ia"]').click();await __acCalme(400);
+     Q.page=V('#meIaPage')&&!document.querySelector('.ai-modal.on')&&document.querySelector('.pg-ttl').textContent==='Veille et IA'&&/Moi/.test(document.querySelector('[data-meback]').textContent)&&!document.querySelector('#meIaPage .ap-top');Q.niv=_histLevels();
+     document.querySelector('#meIaPage [data-iapg="det"]').click();await __acCalme(400);
+     Q.det=document.querySelector('.pg-ttl').textContent==='Réglages détaillés'&&/Veille et IA/.test(document.querySelector('[data-meback]').textContent)&&!!document.querySelector('#meIaPage [data-iatask]')&&!document.querySelector('#meIaPage .ap-top');Q.niv2=_histLevels();
+     _histBackAction()();await __acCalme(400);Q.retour=document.querySelector('.pg-ttl').textContent==='Veille et IA';
+     document.querySelector('[data-meback]').click();await __acCalme(400);Q.racine=document.querySelector('.pg-ttl').textContent==='Moi'&&!!document.querySelector('#meView [data-mesec="ia"]');
+     o.ia=Q;}
+    return o;});
+  t('A1033 · « Veille et IA » s’ouvre en page de Moi (« ‹ Moi », grand titre, aucune fenêtre) ; « Réglages détaillés » y est une page de plus (« ‹ Veille et IA », un niveau de retour) ; le retour système puis « ‹ Moi » ramènent à la racine',
+    b.ia.page&&b.ia.det&&b.ia.niv2===b.ia.niv+1&&b.ia.retour&&b.ia.racine,JSON.stringify(b.ia));
   t('A990 · « Affichage et alarmes » ouvre sa page : « ‹ Moi », le grand titre, l’affichage PUIS les alarmes, en haut ; un réglage s’y change sans en sortir ; le retour du système ramène à la racine ; un niveau de retour, pas deux',
     b.titre==='Affichage et alarmes'&&b.retour&&b.seule&&b.haut&&b.niv===a.niv+1&&b.regle&&b.racine&&b.niv2===a.niv,JSON.stringify({b:{...b,pages:0},a:a.niv}));
   t('A990 · chaque page ne montre que sa section : Compte (synchroniser, zone sensible), Connexions temporaires, Bibliothèques, Affichage et alarmes, Données (exporter, dépannage, étiquettes du journal) ; « Mes collections » (A991), « Liens et raccourcis » (A992), « Alarmes » et « Journal » ne sont plus des pages',

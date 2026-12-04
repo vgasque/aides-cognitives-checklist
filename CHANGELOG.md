@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.5.1] — 2026-12-04
+Trois retours sur la v6.5.0 (A1033-A1035). Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **« Veille et IA » est une page de Moi**, comme « Affichage et alarmes » : « ‹ Moi », grand titre, cartes pleine
+  largeur — ce n'est plus une fenêtre. « Réglages détaillés », « Consommation » et « Réglages de veille » s'y ouvrent
+  comme des pages, avec « ‹ Veille et IA » ; le retour du système remonte d'une page à la fois. Depuis Suivi › Veille
+  › « Réglages », la fenêtre reste.
+- **Les onglets du téléphone** (Accueil, Bibliothèques, Suivi, Moi) se partagent la barre à parts égales : « Suivi »
+  et « Moi » n'étaient plus serrés à droite. « Bibliothèques » garde la largeur de son mot.
+- **En thème sombre, le sélecteur À faire · Veille · Apprendre** se détache de la page (fond de carte, bord, pastille
+  plus claire) : on voit que c'est lui qui change la vue. Le thème clair ne change pas.
+
 ## [6.5.0] — 2026-12-03
 L'audit d'interface mis en œuvre, en huit parties (A959-A1032) : toutes les propositions des 23 planches, variante A
 quand il y avait un choix. Rien à faire sur le serveur ; aucun changement du modèle des aides ni des protocoles.
@@ -432,20 +444,3 @@ Les deux nouvelles sources de la veille, vérifiées sur leurs vraies réponses 
 - Veille, onglet « Sociétés » : les publications qui rejoignent un de vos éléments sont en tête de chaque source ;
   les autres sont repliées sous « Autres sujets ».
 - Non vérifié : la lecture depuis Safari.
-
-## [5.183.0] — 2026-12-01
-La HAS et la revue de la SFMU dans la veille ; la cause d'un « À régler » ; l'accueil plus tôt (A887-A889).
-Ni schéma ni fonction à redéployer.
-- Veille : les recommandations et guides de la HAS, et les articles des Annales françaises de médecine d'urgence
-  (revue de la SFMU), sont lus une fois par jour. L'app demande la même liste pour tous : rien de vos éléments ne part.
-- Veille : une publication dont le titre rejoint un de vos éléments arrive dans « À lire ». Un nouvel onglet
-  « Sociétés » les montre toutes, par source.
-- Veille : « Lu », « À confronter », « Écarter » et le drapeau valent pour ces publications. « Lire avec une IA »
-  n'y est pas proposé (pas de résumé PubMed).
-- Le site de la SFMU refuse les lecteurs automatiques : il reste un lien. Le site de la SFAR n'est pas lu (il
-  faudrait un serveur) ; sa revue est suivie par PubMed, comme avant.
-- Veille : un élément « À régler » dit pourquoi — titre sans mot à chercher, trop peu d'articles, ou articles de
-  sujets différents — dans les réglages, dans son bloc « Suivi » et dans l'éditeur.
-- Premier chargement d'un compte : l'accueil s'affiche dès que les aides et les protocoles sont arrivés, sans
-  attendre la fin de la synchronisation.
-- Non vérifié : les deux nouvelles sources depuis un vrai navigateur, et Safari.

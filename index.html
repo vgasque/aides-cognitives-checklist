@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-BpJGhzlaAB7ppYe3jbqxcr032TJ13FxOs0b5t6rOMpE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-JMA0HMStzxhavLvGmdnxF7ScXVxaNuVEYoohuj7gGEo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -1447,6 +1447,15 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .sv-lieu .seg-n{font-weight:800;color:var(--act)}.sv-lieu .seg-n:empty{display:none}
   .sv-lieu .seg-btn.on .seg-n{color:inherit}
   html.zw360 .sv-lieu .seg-btn{font-size:var(--t-meta)}
+  /* A1035 — EN SOMBRE, LE SÉLECTEUR DE « SUIVI » POSÉ SUR LA PAGE : son rail `--amb-2` (#101318) sur le fond `--amb`
+     (#0d0f13) ne se voyait plus — ailleurs le même sélecteur vit sur une carte `--work`, qui le détache. Ici le rail
+     prend la matière d'une carte et son bord, la pastille la matière système, plus claire : la structure se lit. */
+  /* A1033 — « Veille et IA » EN PAGE DE MOI : ses cartes et ses notes au dessin de ses voisines (« Affichage et alarmes ») —
+     dans la fenêtre, la carte `--work` les détachait ; posées sur la page, elles prennent le bord et la note des réglages. */
+  #meIaPage .vi-card{border-color:var(--work-line)}
+  #meIaPage p.hint{margin:4px 4px 14px;font-size:var(--t-meta);line-height:1.5;color:var(--ink-2)}
+  html[data-theme="dark"] .sv-lieu{background:var(--work);box-shadow:inset 0 0 0 1px var(--line-strong)}
+  html[data-theme="dark"] .sv-lieu .seg-pill{background:var(--sys-hi);border-color:var(--work-line)}
   /* A987 : la rangée « Sessions » de l'accueil — son indice à droite, en encre secondaire. */
   .hc-hint2{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body);font-weight:500;color:var(--ink-2)}
   .hc-sess .hc-n{flex:1 0 auto}   /* texte agrandi : c'est l'indice qui cède, jamais le mot « Sessions » */
@@ -2850,7 +2859,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* Mesuré à 390 : avec leurs icônes, les deux actes ne laissaient que 18 px au compte (« 2… ») ; au téléphone ils
      gardent leur MOT seul, comme sur la planche — le compte, lui, ne se rogne jamais. */
   .sel-bas .sel-acts>.btn>svg{display:none}
-  .sel-top .pg-btn{white-space:nowrap}   /* « Tout décocher » passait sur deux lignes à 360 px */
+  .sel-top .pg-btn,.pg-top [data-meback]{white-space:nowrap}   /* A1033 : « ‹ Veille et IA » passait sur deux lignes */   /* « Tout décocher » passait sur deux lignes à 360 px */
   .sel-bas .btn:not(.sel-x){padding:0 12px}
   /* ══ SOUS 430 px EFFECTIFS — COMPRESSION, PUIS DÉPART DU SEGMENT ═════════════════════════════
      Le compte est le seul élément élastique : tout ce qui manque à la ligne se prend SUR LUI, et
@@ -3290,7 +3299,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   @media (prefers-reduced-motion:reduce){.tb-pill,.tb-tab{transition:none}}
   /* Quatre onglets : « Bibliothèques » ne tenait pas dans un quart (mesuré, « ibliothèque » à 390) — chaque onglet part
      de la largeur de son mot, le reste se partage. */
-  .tb-tab{flex:1 1 auto;padding:0 8px}
+  .tb-tab{flex:1 1 0;min-width:max-content;padding:0 8px}
+  /* A1034 — PARTS ÉGALES, « Bibliothèques » à sa mesure : partis de LEUR mot (`1 1 auto`), les onglets recevaient chacun
+     le même reste, si bien que leurs centres s'espaçaient de 103, 97 puis 71 px à 390 — « Suivi » et « Moi » serrés à
+     droite (signalé par l'auteur). Partis de zéro, ils se partagent la barre ; seul celui dont le mot ne tient pas
+     (« Bibliothèques ») garde sa largeur, les autres se partagent le reste à parts égales. En compact (A715), un mot
+     caché ne compte plus et tout redevient égal. */
+  .tb-tabs.tb-compact .tb-tab:not(.on):not(.pre){min-width:0}
   .tb-tabs.tb-compact .tb-tab:not(.on):not(.pre)>span:not(.tb-av){display:none}   /* A715 : les mots ne tiennent plus — seul l'onglet courant garde le sien */
   .tb-tab{z-index:1}
   .tb-tab.pre{color:var(--on-primary)}
@@ -11901,7 +11916,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.5.0';
+const APP_VERSION='6.5.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -15805,7 +15820,7 @@ function etatMerge(k,loc,rem){
 // Adopter ce qui vient d'un autre appareil : enregistré sans être re-marqué, repeint si rien n'est en cours de saisie ni de soin.
 function etatApply(k,v){
   if(k==='veille'){veille=v;_veilleCfg0=veilleCfg(veille);try{localStorage.setItem(spaceKey(VEILLE_KEY),JSON.stringify(veille));}catch(e){}
-    const a=document.activeElement,saisie=!!(a&&a.closest&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('#veilleView,#veilleModal,#veilleElModal,#iaSetModal'));
+    const a=document.activeElement,saisie=!!(a&&a.closest&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('#veilleView,#veilleModal,#veilleElModal,#iaSetModal,#meIaPage'));
     if(!apprLive()&&!saisie)veilleRepaint();return;}
   ia=v;_iaCfg0=iaCfg(ia);try{localStorage.setItem(spaceKey(IA_KEY),JSON.stringify(ia));}catch(e){}
   if(!apprLive()&&!_ia){if(_ap.v==='run')iaSetPaint();else iaSetRepaint();}}
@@ -16199,7 +16214,15 @@ const IA_PG_OK=['det','conso','veille'];
 /* Une page porte SON nom dans le titre de la fenêtre (`iaSetTitre`) ; la rangée du haut ne fait que ramener à la racine —
    « Veille et IA » écrit deux fois de suite, titre puis retour, c'était un défaut vu en capture. */
 const IA_PG={root:'Veille et IA',det:'Réglages détaillés',conso:'Consommation',veille:'Réglages de veille'};
-const iaPgTete=()=>`<div class="ap-top"><button type="button" class="linkbtn" data-iapg="root">${uiIcon('chev',14,{cls:'ap-back'})}Veille et IA</button></div>`;
+/* A1033 — DANS « MOI », « Veille et IA » est une PAGE (comme « Affichage et alarmes ») : la tête de page porte le titre et
+   le retour (« ‹ Veille et IA »), la rangée de retour de la fenêtre ne s'écrit donc pas. La fenêtre reste pour les autres
+   portes (Suivi › Veille › « Réglages », la page longue d'une aide). */
+let _iaPageLu=false;
+const iaPgNorm=()=>{if((_iaPg==='conso'&&!iaSrvOn())||(_iaPg==='veille'&&!veilleActive())||(_iaPg!=='root'&&IA_PG_OK.indexOf(_iaPg)<0))_iaPg='root';};   // les gardes d'`iaSetHtml`, avant d'écrire la tête
+const iaEnPage=()=>!document.getElementById('iaSetModal').classList.contains('on')&&!!document.getElementById('meIaPage');
+function iaPageFocus(d){const B=document.getElementById('meIaPage');if(!B)return;window.scrollTo(0,0);{const m=meScroller();if(m)m.scrollTop=0;}
+  const f=d?B.querySelector('[data-iapg="'+d+'"]'):main.querySelector('[data-meback]');if(f)try{f.focus({preventScroll:true});}catch(e){}}
+const iaPgTete=()=>iaEnPage()?'':`<div class="ap-top"><button type="button" class="linkbtn" data-iapg="root">${uiIcon('chev',14,{cls:'ap-back'})}Veille et IA</button></div>`;
 function iaSetTitre(){const t=document.getElementById('iaSetTitle');if(t)t.textContent=IA_PG[_iaPg]||IA_PG.root;}
 const iaNivDit=()=>{const k=iaNiveau(ia),nom=k==='perso'?'Personnalisé':IA_NIV[k].nom,bg=vjobTier();
   return nom+'\u00a0: jusqu’à '+ia.cap+' demandes par jour, '+(ia.auto.on&&ia.t.lire?'dont '+nb(ia.auto.n,'lecture')+' que l’app lance seule.':'toutes à votre demande.')+(bg>1?' Le serveur cherche et lit aussi app fermée.':bg===1?' Le serveur cherche aussi app fermée.':'')+(k==='perso'?' Choisir un niveau remet ses réglages.':'');};
@@ -16268,7 +16291,11 @@ function iaSetHtml(){if(_iaPg==='det')return iaDetHtml();if(_iaPg==='conso'&&iaS
     +`<p class="hint">${iaSrvOn()?`Vos demandes partent chez ${esc(iaSoc(s.p))}, par le serveur de l’application et avec ${iaCleMots()}. Rien n’est proposé pendant une session.`:'Par copier-coller : l’application n’appelle aucune IA, vous lui portez la demande et rapportez sa réponse. Rien n’est proposé pendant une session.'}</p>`
     +`<p class="hint">${Auth.signedIn()?'Vos réglages de veille, ce que vous avez lu ou écarté et vos consignes suivent votre compte, sur vos autres appareils. Vos résultats de révision restent sur cet appareil.':'Sans compte, tout ceci reste sur cet appareil.'}</p>`;   // A875
   return h;}
-function iaSetPaint(){const m=document.getElementById('iaSetModal'),v=document.getElementById('iaSetBody');if(!m||!v||!m.classList.contains('on'))return;const y=v.scrollTop;v.innerHTML=iaSetHtml();iaSetTitre();v.scrollTop=y;}
+function iaSetPaint(){const m=document.getElementById('iaSetModal'),v=document.getElementById('iaSetBody');
+  if(m&&!m.classList.contains('on')){const P=document.getElementById('meIaPage');if(!P)return;   // A1033 : la page de Moi
+    if(P.getAttribute('data-iapg')!==_iaPg||meSecCur()!=='ia'){render();return;}   // une autre page : sa tête change
+    P.innerHTML=iaSetHtml();if(P.getAttribute('data-iapg')!==_iaPg)render();return;}   // `iaSetHtml` a pu revenir à la racine
+  if(!m||!v||!m.classList.contains('on'))return;const y=v.scrollTop;v.innerHTML=iaSetHtml();iaSetTitre();v.scrollTop=y;}
 function iaSetOpen(pg){if(linkShared())return;_iaPg=IA_PG_OK.indexOf(pg)>=0?pg:'root';document.getElementById('iaSetBody').innerHTML=iaSetHtml();iaSetTitre();iaSetModal.classList.add('on');vjobSync();iaSrvSync().then(()=>iaSetPaint());}   // A873 : ce qui est branché se relit à l'ouverture (un autre appareil a pu le changer)
 function iaSetRepaint(){vjobSync();apprRepaint();veilleRepaint();if(state.view==='library'&&homeTabsOn())render();}   // `veilleRepaint` repeint aussi cette fenêtre ; la porte « Apprendre » suit l'interrupteur « Révision »
 bindModalDismiss(iaModal,iaClose);
@@ -16280,7 +16307,9 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
   if(cl('[data-iaset]')){iaSetOpen();return;}
   if(cl('[data-viall]')){veille.pause='inf';veilleSave();ia.on=false;iaSave();iaSetRepaint();suiviRepaint();return;}   // A859
   // A896 : les pages de la fenêtre, l'interrupteur général, le niveau, le plafond du jour
-  if((b=cl('[data-iapg]'))){const v=b.dataset.iapg,d=_iaPg;_iaPg=IA_PG_OK.indexOf(v)>=0?v:'root';iaSetPaint();const B=document.getElementById('iaSetBody');
+  if((b=cl('[data-iapg]'))){const v=b.dataset.iapg,d=_iaPg,pg=iaEnPage();_iaPg=IA_PG_OK.indexOf(v)>=0?v:'root';iaSetPaint();
+    if(pg){iaPageFocus(_iaPg==='root'?d:'');if(_iaPg==='conso')iaSrvSync().then(()=>iaSetPaint());return;}   // A1033
+    const B=document.getElementById('iaSetBody');
     if(B){B.scrollTop=0;const f=B.querySelector(_iaPg==='root'?'[data-iapg="'+d+'"]':'[data-iapg="root"]');if(f)try{f.focus({preventScroll:true});}catch(e){}}   // le focus suit la page : au retour, sur la porte d'où l'on vient
     if(_iaPg==='conso')iaSrvSync().then(()=>iaSetPaint());return;}
   if((b=cl('[data-iaon]'))){ia.on=b.dataset.iaon==='1';if(ia.on&&!Object.keys(IA_TASKS).some(y=>ia.t[y]))iaNivPose(ia,'lim');iaSave();iaSetRepaint();if(ia.on)iaAuto();return;}
@@ -21416,7 +21445,8 @@ function pgHeadHtml(title,opts){opts=opts||{};
   /* A617 : une COLLECTION ouverte depuis l'accueil a son « ‹ Accueil » (le patron du catalogue, `data-ctgback`) — il
      n'y avait que « Tout afficher », DANS la carte de la collection, pour en sortir ; le geste retour du système y
      mène aussi (`_hViewLevels`). */
-  const bk=opts.meback?`<button type="button" class="pg-btn" data-meback aria-label="Moi">${uiIcon('chev',14,{sw:2.6,cls:'tic ctg-bk'})}<span class="pg-bk-t">Moi</span></button>`   // A880
+  const mb=typeof opts.meback==='string'?opts.meback:'Moi';   // A1033 : une page de « Veille et IA » revient à « Veille et IA »
+  const bk=opts.meback?`<button type="button" class="pg-btn" data-meback aria-label="${esc(mb)}">${uiIcon('chev',14,{sw:2.6,cls:'tic ctg-bk'})}<span class="pg-bk-t">${esc(mb)}</span></button>`   // A880
     :opts.sessback?`<button type="button" class="pg-btn" data-sessback aria-label="Accueil">${uiIcon('chev',14,{sw:2.6,cls:'tic ctg-bk'})}<span class="pg-bk-t">Accueil</span></button>`   // A987
     :(opts.sel||opts.collback)&&state.coll?`<button type="button" class="pg-btn" data-collback aria-label="Accueil">${uiIcon('chev',14,{sw:2.6,cls:'tic ctg-bk'})}<span class="pg-bk-t">Accueil</span></button>`:'';
   return `<div class="pg-top"><span class="pg-l">${bk}${opts.sel?selTogHtml():''}</span>`
@@ -21598,7 +21628,7 @@ function tbFit(tabs){if(!tabs||!tabs.offsetParent)return;
   const bs=[...tabs.querySelectorAll('.tb-tab')];
   bs.forEach(b=>{const s=b.querySelector('span:not(.tb-av)');if(s&&!b.hasAttribute('aria-label'))b.setAttribute('aria-label',s.textContent.trim());});
   tabs.classList.remove('tb-compact');
-  if(bs.some(b=>b.scrollWidth>b.clientWidth+1))tabs.classList.add('tb-compact');}
+  if(tabs.scrollWidth>tabs.clientWidth+1||bs.some(b=>b.scrollWidth>b.clientWidth+1))tabs.classList.add('tb-compact');}   // A1034 : un onglet à sa mesure déborde la barre, plus lui-même
 /* A603 — LA PASTILLE DU DOCK GLISSE (demande de l'auteur : « pourquoi on n'a pas l'animation de glissement comme pour
    les autres ? ») : un objet à part (`.tb-pill`), posé sous l'onglet courant ; elle glisse d'un onglet à l'autre (la
    courbe de `.seg-pill`), suit le doigt pendant le glissé, et reste immobile sous prefers-reduced-motion. Les onglets
@@ -21912,24 +21942,26 @@ function renderHomeTab(cfg){const t=homeTab();
   if(t==='biblio'){renderCatalogue(cfg);return;}   // A601 : le catalogue
   const tn=tabNavOn();
   if(suiviLieu(t)&&!suiviTabOk(t)){state.homeTab='todo';return renderHomeTab(cfg);}   // un onglet de « Suivi » éteint entre-temps (révision coupée, poste partagé)
-  const ms=t==='me'?meSecCur():'';   // A880, A886 : « Moi » est une racine de rangées, et chaque section sa page — au téléphone comme en large
+  const ms=t==='me'?meSecCur():'';if(ms==='ia')iaPgNorm();else _iaPageLu=false;
+  const msT=ms==='ia'?(IA_PG[_iaPg]||IA_PG.root):ms?ME_SECS[ms][0]:'',msB=ms==='ia'&&_iaPg!=='root'?'Veille et IA':'Moi';   // A880, A886 : « Moi » est une racine de rangées, et chaque section sa page — au téléphone comme en large
   /* A986 — « SUIVI » : un lieu, trois onglets. Les vues existantes (`suiviViewHtml`, `veilleViewHtml`, `apprViewHtml`)
      remplissent le même conteneur qu'avant (`#suiviPage`, `#veillePage`, `#apprPage`) ; seul le chapeau est commun :
      le titre « Suivi » et le sélecteur. */
   const sv=suiviLieu(t)?suiviSegHtml(t)+(t==='todo'?`<div id="suiviPage"></div>`:t==='veille'?`<div id="veillePage"></div>`:`<div id="apprPage"></div>`):'';
   main.innerHTML=(tn?'':homeSideHtml())+`<div class="home-main"><section class="hv-page${t==='admin'?' adm-page':''}${sv?' sv-page':''}"${t==='me'?` data-mesec="${ms}"`:''}>`
-    +(tn&&t!=='admin'?(ms?pgHeadHtml(ME_SECS[ms][0],{meback:true}):pgHeadHtml(sv?'Suivi':t==='sessions'?'Sessions':'Moi',t==='sessions'?{sessback:true}:null)):'')
-    +(tn&&t!=='admin'?(sv||(t==='sessions'?'<div id="sessView"></div>':'<div id="meView"></div>')):
+    +(tn&&t!=='admin'?(ms?pgHeadHtml(msT,{meback:msB}):pgHeadHtml(sv?'Suivi':t==='sessions'?'Sessions':'Moi',t==='sessions'?{sessback:true}:null)):'')
+    +(tn&&t!=='admin'?(sv||(t==='sessions'?'<div id="sessView"></div>':ms==='ia'?'<div id="meIaPage"></div>':'<div id="meView"></div>')):
      sv?`<h2 class="hv-title">Suivi</h2>`+sv   // A628, A852, A853 : les trois pages de la colonne, sous un seul titre
       :t==='sessions'?`<button type="button" class="adm-back" data-sessback>${uiIcon('chev',18)}Accueil</button><h2 class="hv-title">Sessions</h2><div id="sessView"></div>`   // A987 : une page ouverte depuis l'Accueil
       :t==='admin'?`<button type="button" class="adm-back" data-admmoi>${uiIcon('chev',18)}Moi</button><h2 class="hv-title">Administration</h2><div id="admView"></div>`   // A494 : une page ouverte depuis Moi, pas une entrée de la colonne
-      :(ms?`<button type="button" class="adm-back" data-meback>${uiIcon('chev',18)}Moi</button><h2 class="hv-title">${esc(ME_SECS[ms][0])}</h2>`:`<h2 class="hv-title">Moi</h2>`)+`<div id="meView"></div>`)   // A886 : le patron de la page Administration
+      :(ms?`<button type="button" class="adm-back" data-meback>${uiIcon('chev',18)}${esc(msB)}</button><h2 class="hv-title">${esc(msT)}</h2>`:`<h2 class="hv-title">Moi</h2>`)+(ms==='ia'?'<div id="meIaPage"></div>':`<div id="meView"></div>`))   // A886 : le patron de la page Administration
     +`</section></div>`;
   if(t==='todo'){const v=document.getElementById('suiviPage');if(v)v.innerHTML=suiviViewHtml();}
   else if(t==='veille'){const v=document.getElementById('veillePage');if(v)v.innerHTML=veilleViewHtml();veilleRun(false);}
   else if(t==='appr'){const v=document.getElementById('apprPage');if(v)v.innerHTML=apprViewHtml();}
   else if(t==='sessions'){_sessFiche='*';renderSessHist();}
   else if(t==='admin'){main.querySelector('[data-admmoi]').onclick=()=>setHomeTab('me');renderAdm();if(!_admD)admRefresh();}
+  else if(ms==='ia'){const v=document.getElementById('meIaPage');v.setAttribute('data-iapg',_iaPg);v.innerHTML=iaSetHtml();if(!_iaPageLu){_iaPageLu=true;vjobSync();iaSrvSync().then(()=>iaSetPaint());}}   // A1033 : relu une fois à l'entrée, comme la fenêtre
   else renderAuth();
   bindHomeChrome(cfg.rerender);bindPgHead(cfg.rerender);placeFooter();}
 /* ===== CATALOGUE (A600-A601, lot 1) =====
@@ -41223,7 +41255,7 @@ async function wipeGuard(){
    purgée, ses adresses sont dans « Prendre en main » (A992). Avec un compte, ses rangées (Connecter un appareil,
    Connexions temporaires, Bibliothèques, Administration) restent en tête, sous le compte. */
 const ME_SECS={compte:['Compte',''],link:['Connexions temporaires','Le temps d’une garde, sur un autre appareil.'],libs:['Bibliothèques','Où vivent les aides, et qui y a accès.'],
-  aff:['Affichage et alarmes',''],dev:['Données','Ce qui est gardé sur cet appareil.']};
+  aff:['Affichage et alarmes',''],ia:['Veille et IA',''],dev:['Données','Ce qui est gardé sur cet appareil.']};
 let _meWas,_meY=[0,0];
 /* A886 — LA MÊME PAGE PARTOUT (demande de l'auteur : « déploie ce nouvel affichage aux tablettes et desktop également »).
    La racine et ses pages valent dès que « Moi » est une vue de l'accueil : onglet du téléphone OU entrée de la colonne.
@@ -41232,10 +41264,12 @@ let _meWas,_meY=[0,0];
 const meOn=()=>state.view==='library'&&homeTabsOn()&&homeTab()==='me';
 function meSecCur(){if(!meOn()||linkLocked())return '';
   if(!linkShared()&&(_authDelete||(!Auth.signedIn()&&_authStep.mode!=='email')))return 'compte';
-  const k=state.meSec;return (typeof k==='string'&&Object.prototype.hasOwnProperty.call(ME_SECS,k))?k:'';}
+  const k=state.meSec;if(k==='ia'&&linkShared())return '';   // A1033 : un poste partagé n'a pas de « Veille et IA »
+  return (typeof k==='string'&&Object.prototype.hasOwnProperty.call(ME_SECS,k))?k:'';}
 const meScroller=()=>main.querySelector('.home-main');
-function meGo(k){if(!meSecCur()){const m=meScroller();_meY=[window.scrollY||0,m?m.scrollTop:0];}state.meSec=k;render();window.scrollTo(0,0);const m=meScroller();if(m)m.scrollTop=0;}
+function meGo(k){if(k==='ia')_iaPg='root';if(!meSecCur()){const m=meScroller();_meY=[window.scrollY||0,m?m.scrollTop:0];}state.meSec=k;render();window.scrollTo(0,0);const m=meScroller();if(m)m.scrollTop=0;}
 function meBack(){let y=[0,0];
+  if(meSecCur()==='ia'&&_iaPg!=='root'){const d=_iaPg;_iaPg='root';render();iaPageFocus(d);return;}   // A1033 : une page de « Veille et IA » revient à sa racine
   if(_authDelete){_authDelete=false;state.meSec='compte';}
   else if(!Auth.signedIn()&&_authStep.mode!=='email'){_authStep={mode:'email',email:'',msg:'',msgcls:''};state.meSec='compte';}
   else{state.meSec=null;y=Array.isArray(_meY)?_meY:[0,0];}
@@ -41265,7 +41299,7 @@ function meRootHtml(body){const chev=`<span class="mm-chev" aria-hidden="true">$
   h+=`<div id="meAdmSlot"></div>`;
   {const th={auto:'auto',light:'clair',dark:'sombre'}[_themeMode()]||'auto',z=currentZoom(),vOn=veilleActive()&&!veillePaused();
    h+=grp(row('aff','Affichage et alarmes',th+' · '+z+' %')
-     +(sh?'':row('','Veille et IA',vOn&&ia.on?'actives':vOn?'veille active':ia.on?'IA active':'éteintes','data-iaset'))
+     +(sh?'':row('ia','Veille et IA',vOn&&ia.on?'actives':vOn?'veille active':ia.on?'IA active':'éteintes'))   // A1033 : une page de Moi, comme ses voisines
      +row('dev','Données',nb(fiches.length,'aide')+(protocols.length?' · '+nb(protocols.length,'protocole'):'')));}
   h+=grp(row('','Prendre en main','','data-meguide'));
   /* A993 : la version s'écrit ICI, une fois — elle a quitté le pied de l'accueil, des Bibliothèques et des pages. */
@@ -46622,8 +46656,9 @@ const _hOn=id=>{const e=_hEl(id);return !!e&&e.classList.contains('on');};
 function collUp(){state.coll=null;if(state.selOn)selEnd();render();const s=main.querySelector('.home-main');window.scrollTo(0,0);if(s)s.scrollTop=0;}
 function _hViewLevels(){const v=state.view,rs=(state.readStack||[]).length;
   if(v==='library'){const t=homeTab(),c=t==='biblio'?ctgDepth():(t==='aides'&&state.coll?1:0);   // A602 : un niveau du catalogue est un niveau du retour ; A617 : une collection ouverte aussi
-    if(tabNavOn())return c+(t==='me'&&meSecCur()?1:0)+(t==='sessions'?1:0);   // A517 (A510 §2) : un onglet n'est pas un niveau (Administration y est une fenêtre) ; A880 : une page de « Moi » en est un ; A987 : la page des sessions aussi
-    return t==='admin'?2:t!=='aides'?1+c+(t==='me'&&meSecCur()?1:0):c;}   // A494 : Administration s'ouvre depuis Moi
+    const mi=t==='me'&&meSecCur()==='ia'&&_iaPg!=='root'?1:0;   // A1033 : une page de « Veille et IA » est un niveau de plus
+    if(tabNavOn())return c+(t==='me'&&meSecCur()?1:0)+mi+(t==='sessions'?1:0);   // A517 (A510 §2) : un onglet n'est pas un niveau (Administration y est une fenêtre) ; A880 : une page de « Moi » en est un ; A987 : la page des sessions aussi
+    return t==='admin'?2:t!=='aides'?1+c+(t==='me'&&meSecCur()?1:0)+mi:c;}   // A494 : Administration s'ouvre depuis Moi
   const ed=w=>{const d=w==='edit'?state.draft:state.pdraft;return d&&(w==='edit'?fiches:protocols).some(x=>x.id===d.id)?2+rs:1;};
   if(v==='edit'||v==='protocolEdit')return ed(v);
   return state.previewFrom?ed(state.previewFrom)+1:1+rs;}
