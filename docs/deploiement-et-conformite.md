@@ -747,6 +747,17 @@ correction : quelques lignes « ce qu'on attend ici ». Ce texte n'a été ni r�
    l'historique des séances.
 6. **Jamais en session**, jamais dans l'écran d'une aide (règle 11) ; éteint tant que l'IA n'est pas activée.
 
+**Le cas libre sourcé (v6.10.0, A1050) — demandé par l'auteur le 04/12/2026, « laisser le choix ».** Au moment de
+lancer un cas libre, l'utilisateur choisit : sans source (ce qui précède), sur un DOCUMENT qu'il désigne (un PDF), ou
+sur une RECOMMANDATION récente tirée de PubMed (son résumé). Sourcé, chaque ligne de la correction doit porter la
+phrase du document qui la fonde, et le code la retrouve À LA LETTRE (le contrôle de la veille, v5.178 et v6.6) ; une
+ligne dont la phrase n'est pas retrouvée n'est pas affichée, et c'est dit. L'écran montre chaque ligne avec sa phrase,
+et nomme la source (« Correction écrite par une IA, chaque ligne retrouvée dans le document »). C'est plus strict que
+le cas non sourcé, pas moins : la qualification ne change pas. Ce que ce contrôle ne prouve pas, et que l'écran ne
+prétend pas : qu'une ligne résume FIDÈLEMENT sa phrase (la phrase est sous les yeux, pour qu'on en juge), ni que la
+recommandation s'applique à son service. Une phrase recopiée du document peut porter une dose : c'est une citation
+d'une source nommée, affichée telle quelle — jamais une valeur écrite par l'IA.
+
 **La ligne, déplacée.** Ce qui reste interdit : une correction d'IA présentée comme validée, ou sans son étiquette ;
 une correction d'IA portant une dose ; une correction d'IA rangée dans une aide, un protocole ou le suivi sans geste ;
 une correction d'IA affichée pendant un soin ; un score tiré d'un cas libre. Chacun de ces points rouvrirait la
@@ -1045,6 +1056,12 @@ auto-exécutoire en tête de chaque appel, comme le partage de session.
 La veille interroge **PubMed** (National Library of Medicine, NIH, États-Unis) depuis l'appareil, pour les aides et
 les protocoles validés que l'utilisateur peut modifier.
 
+**Le cas libre sur une recommandation de PubMed (v6.10, A1050).** Hors de la veille, et seulement au geste
+« Une recommandation de PubMed » d'un cas libre, l'appareil interroge PubMed : une requête FIXE par lieu (« guideline »,
+« emergency department » ou « prehospital », les huit dernières années), puis le résumé de quelques articles tirés.
+Aucun mot de l'utilisateur, aucun titre d'aide ne part. Les numéros des vingt dernières recommandations jouées restent
+sur l'appareil (§ 3.5).
+
 **Éteinte tant qu'elle n'est pas activée (v6.5, A1025).** À l'installation, la veille est éteinte : **aucune requête
 ne part vers PubMed, la HAS ou Crossref** avant que l'utilisateur ait touché « Activer la veille », sur la page
 « Veille », qui écrit d'abord ce qui partira (« L'app interroge PubMed avec les mots du titre de chaque aide (et, pour
@@ -1127,7 +1144,8 @@ Depuis la v5.184 s'y ajoutent, au même endroit et aux mêmes conditions : les �
 se voir proposer, les identifiants des six derniers cas cliniques joués et, depuis la v5.188, ceux des cas de la
 semaine déjà faits. **Depuis la v6.9**, s'y ajoutent encore : par élément, les lieux dont l'IA a dit que son texte
 ne traite pas (identifiant et lieu), les douze derniers sujets de cas libres (quelques mots écrits par l'IA) et la
-correction du cas libre de la semaine. Rien de tout cela ne quitte l'appareil, sauf ces sujets, joints à la demande
+correction du cas libre de la semaine ; depuis la v6.10, la source choisie pour un cas libre (un mot) et les numéros
+PubMed des vingt dernières recommandations jouées. Rien de tout cela ne quitte l'appareil, sauf ces sujets, joints à la demande
 d'un nouveau cas libre (§ 3.6).
 
 ### 3.6 Aide par une IA, par copier-coller (v5.174)
@@ -1146,6 +1164,12 @@ bibliothèque de l'élément.
 **Depuis la v6.9**, un **cas libre** (hors des aides) ne porte AUCUN texte de l'utilisateur : la demande contient la
 consigne, le lieu du cas et les sujets des douze derniers cas libres, eux-mêmes écrits par l'IA. Par l'IA branchée
 (§ 3.7), c'est cela qui part, et rien d'autre.
+
+**Depuis la v6.10**, un cas libre peut être **sourcé**, au choix de l'utilisateur : sur un **document** (un PDF de ses
+bibliothèques ou joint, dont le texte est extrait sur l'appareil par pdf.js), la demande porte alors le texte de ce
+document, comme une lecture d'article (v6.6) — l'application ne peut pas savoir si l'utilisateur a le droit de le
+transmettre, et ne garde rien du document ; ou sur une **recommandation de PubMed**, la demande porte alors son titre
+et son résumé publics.
 
 **Depuis la v6.1**, pour un cas clinique sur un protocole fait de chapitres (titres « # »), seule la partie choisie
 est copiée dans la demande, pas le protocole entier.

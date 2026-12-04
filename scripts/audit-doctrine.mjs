@@ -14157,14 +14157,42 @@ await sec('A1048-A1049 · le cas ciblé sur son lieu, et le cas libre écrit et 
     /Correction écrite par une IA · non sourcée, à vérifier/.test(l.sub)&&l.sujet&&l.att.length===3&&!l.ouvrir&&l.relire&&/=== TEXTE ===\nFaire mettre le patient en position latérale de sécurité\nEngager un SMUR/.test(l.relu),JSON.stringify(Object.assign({},l,{relu:l.relu.slice(-200)})));
   t('A1049 · la fin d’un cas libre ne renvoie à aucun élément (ni suivi, ni « Ne plus me le proposer ») ; rien dans l’historique ni les résultats ; fait cette semaine, gardé, rejoué sans redemander',
     l.fin&&l.his&&l.fait&&l.revoirMot&&l.rejoue,JSON.stringify(l));
-  // La feuille « Un cas clinique » offre le cas libre
+  // La feuille « Un cas clinique » offre le cas libre ; A1050 : puis « Avec quelle source ? » — sans source, un document, PubMed
   const f=await page.evaluate(async()=>{const V=document.querySelector(':is(#apprPage,#apprView)');V.querySelector('[data-apcasm]').click();await __acCalme(300);
     const b=document.querySelector('.catmenu [data-pickopt="+"]'),o={txt:b?b.textContent.replace(/\s+/g,' ').trim():''};if(b){b.click();await __acCalme(300);}
-    o.ouvert=document.getElementById('iaModal').classList.contains('on')&&_ia&&_ia.k==='cas'&&!!_ia.d.libre;o.vus=/=== SUJETS DES DERNIERS CAS LIBRES ===\nCrise convulsive prolongée/.test((document.getElementById('iaPrompt')||{}).textContent||'');
-    iaModal.classList.remove('on');_ia=null;return o;});
-  t('A1049 · la feuille « Un cas clinique » offre « Un sujet hors de vos aides » (écrit et corrigé par votre IA · non sourcé) ; la demande porte les derniers sujets libres, pour ne pas les redonner',
-    /Un sujet hors de vos aides/.test(f.txt)&&/non sourcé/.test(f.txt)&&f.ouvert&&f.vus,JSON.stringify(f));
-  t('A1048 A1049 · aucune requête hors de l’application (copier-coller)',reseau.length===0,JSON.stringify(reseau.slice(0,3)));
+    const M=[...document.querySelectorAll('.catmenu.popmenu')].pop();o.menu=M?M.getAttribute('aria-label')||'':'';o.src=M?[...M.querySelectorAll('[data-pickopt]')].map(x=>x.textContent.replace(/\s+/g,' ').trim()).join('|'):'';
+    const sans=M&&M.querySelector('[data-pickopt=""]');if(sans){sans.click();await __acCalme(300);}
+    o.ouvert=document.getElementById('iaModal').classList.contains('on')&&_ia&&_ia.k==='cas'&&!!_ia.d.libre&&!_ia.d.doc;o.vus=/=== SUJETS DES DERNIERS CAS LIBRES ===\nCrise convulsive prolongée/.test((document.getElementById('iaPrompt')||{}).textContent||'');
+    iaModal.classList.remove('on');_ia=null;o.garde=appr.src==='';return o;});
+  t('A1049 A1050 · la feuille offre « Un sujet hors de vos aides » ; il demande « Avec quelle source ? » — un document, une recommandation de PubMed, sans source ; sans source, la demande porte les derniers sujets libres',
+    /Un sujet hors de vos aides/.test(f.txt)&&/non sourcé/.test(f.txt)&&/Avec quelle source/.test(f.menu)&&/^Un document.*\|Une recommandation de PubMed.*\|Sans source/.test(f.src)&&f.ouvert&&f.vus&&f.garde,JSON.stringify(f));
+  // A1050 — un document : chaque attendu garde sa phrase retrouvée dans le document, les autres écartés
+  const DOC='Recommandation fictive.\nLe régulateur engage une équipe médicalisée lorsque la crise dure plus de cinq minutes.\nUne benzodiazépine est administrée en première intention.\nLa glycémie capillaire est mesurée sans délai.';
+  await page.evaluate(DOC=>apprCasLibre('SMUR',false,{k:'doc',nom:'Reco état de mal.pdf',t:DOC,o:'Reco état de mal · 3 pages'}),DOC);await calme(page,300);
+  const pd=await prompt();
+  await page.fill('#iaAns',JSON.stringify({sujet:'État de mal',situation:S,question:'Que faites-vous sur place ?',attendus:[{t:'Benzodiazépine en première intention',src:'Une benzodiazépine est administrée en première intention.'},{t:'Glycémie capillaire sans délai',src:'La glycémie capillaire est mesurée sans délai.'},{t:'Une ligne inventée',src:'Cette phrase n’est pas dans le document.'}]}));await page.click('#iaModal [data-iaread]');await calme(page,300);
+  const sd=await page.evaluate(async()=>{const V=document.querySelector(':is(#apprPage,#apprView)'),o={};o.ctx=/Cas libre · écrit par une IA d’après un document · SMUR/.test(V.textContent);
+    document.getElementById('apTa').value='Benzo.';V.querySelector('[data-apvoir]').click();await __acCalme(250);const t=V.textContent.replace(/\u00a0/g,' ');
+    o.sub=/Correction écrite par une IA, chaque ligne retrouvée dans le document/.test(t);o.source=/Source : Reco état de mal · 3 pages/.test(t);
+    o.lignes=[...V.querySelectorAll('.ap-rev .ap-l')].map(x=>x.textContent.replace(/\s+/g,' ').trim());o.toast=/1 ligne de la correction a été écartée/.test(document.body.textContent);apprHome();await __acCalme(200);return o;});
+  t('A1050 · sur un document : la demande porte ses règles et le DOCUMENT ; chaque attendu s’affiche avec sa phrase du document, l’inventé écarté et dit ; « Correction écrite par une IA, chaque ligne retrouvée dans le document », la source nommée',
+    /=== DOCUMENT ===\nRecommandation fictive/.test(pd)&&/copiée À L’IDENTIQUE/.test(pd)&&sd.ctx&&sd.sub&&sd.source&&sd.lignes.length===2&&/^Benzodiazépine en première intention\s*« Une benzodiazépine est administrée/.test(sd.lignes[0])&&sd.toast,JSON.stringify(sd));
+  // A1050 — PubMed : une recommandation récente du lieu, lue sur son résumé (réponses de PubMed simulées)
+  const AB='Prehospital management of status epilepticus. '.repeat(16)+'Emergency medical dispatchers should identify ongoing seizures by asking about abnormal movements.';
+  let pmq='';await page.route('**/eutils.ncbi.nlm.nih.gov/**',r=>{const u=r.request().url();if(/esearch/.test(u)){pmq=decodeURIComponent(u);return r.fulfill({contentType:'application/json',body:JSON.stringify({esearchresult:{idlist:['38000001']}})});}
+    return r.fulfill({contentType:'text/xml',body:'<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>38000001</PMID><Article><Journal><JournalIssue><PubDate><Year>2024</Year></PubDate></JournalIssue><ISOAbbreviation>Eur J Emerg Med</ISOAbbreviation></Journal><ArticleTitle>Guideline on prehospital seizures</ArticleTitle><Abstract><AbstractText>'+AB+'</AbstractText></Abstract></Article></MedlineCitation></PubmedArticle></PubmedArticleSet>'});});
+  await page.evaluate(async()=>{const V=document.querySelector(':is(#apprPage,#apprView)');V.querySelector('[data-apcasm]').click();await __acCalme(300);document.querySelector('.catmenu [data-pickopt="+"]').click();await __acCalme(300);
+    [...document.querySelectorAll('.catmenu.popmenu')].pop().querySelector('[data-pickopt="pm"]').click();});
+  await page.waitForFunction(()=>document.getElementById('iaModal').classList.contains('on')&&_ia&&_ia.d&&_ia.d.doc,null,{timeout:8000}).catch(()=>{});
+  const pp=await prompt();
+  await page.fill('#iaAns',JSON.stringify({sujet:'Crise convulsive',situation:S,question:'Que faites-vous ?',attendus:[{t:'Faire décrire les mouvements anormaux',src:'Emergency medical dispatchers should identify ongoing seizures by asking about abnormal movements.'},{t:'Prise en charge préhospitalière de l’état de mal',src:'Prehospital management of status epilepticus.'}]}));await page.click('#iaModal [data-iaread]');await calme(page,300);
+  const sp=await page.evaluate(async()=>{const V=document.querySelector(':is(#apprPage,#apprView)'),o={run:_ap.v==='run',ctx:/d’après PubMed/.test(V.textContent)};
+    document.getElementById('apTa').value='Je fais décrire.';V.querySelector('[data-apvoir]').click();await __acCalme(250);const t=V.textContent.replace(/\u00a0/g,' ');
+    o.sub=/chaque ligne retrouvée dans le résumé/.test(t);o.source=/Source : PMID 38000001 · Guideline on prehospital seizures · Eur J Emerg Med, 2024/.test(t);o.pm=appr.pm.indexOf('38000001')>=0&&appr.src==='pm';apprHome();await __acCalme(200);return o;});
+  await page.unroute('**/eutils.ncbi.nlm.nih.gov/**');
+  t('A1050 · PubMed : la requête ne cherche que des recommandations du lieu (rien de l’utilisateur) ; le résumé part comme DOCUMENT ; la correction dit « retrouvée dans le résumé » et sa source (PMID, titre, revue, année) ; la recommandation jouée est retenue, le choix aussi',
+    /guideline\[pt\]/.test(pmq)&&/hasabstract/.test(pmq)&&/Emergency (Service, Hospital|Medical)/.test(pmq)&&!/État de mal|Crise/.test(pmq)&&/=== DOCUMENT ===\nGuideline on prehospital seizures/.test(pp)&&sp.run&&sp.ctx&&sp.sub&&sp.source&&sp.pm,JSON.stringify({pmq:pmq.slice(-200),sp}));
+  t('A1048 A1049 · aucune requête hors de l’application (copier-coller), hors PubMed simulé à sa demande (A1050)',reseau.filter(u=>!/eutils\.ncbi\.nlm\.nih\.gov/.test(u)).length===0,JSON.stringify(reseau.slice(0,3)));
   await page.close();
 });
 
