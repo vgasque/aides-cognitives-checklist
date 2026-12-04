@@ -12,6 +12,21 @@ Un protocole illustré s'ouvre vite (A1070). Rien à faire sur le serveur ; aucu
   sont préparés en fond, quand l'app est au calme : ils s'ouvrent en 0,2 s environ même la première fois.
 - **L'éditeur d'un protocole illustré s'ouvre aussi plus vite** (10 Mo d'images : 3,7 s → 2,3 s, même téléphone).
 
+## [6.10.2] — 2026-12-04
+La veille ne s'éteint plus à la mise à jour, et un appareil n'efface plus les choix d'un autre (A1052-A1053). Rien à
+faire sur le serveur ; aucun changement du modèle des aides ni des protocoles.
+
+- **Une veille qui tournait le reste (A1052, amende A1025).** Avant la 6.5, la veille tournait toujours. Un état écrit
+  par une version d'avant (sur l'appareil comme sur le compte) vaut donc « activée », même sans trace d'usage : une
+  recherche en échec ne datait rien, et l'état du compte ne portait ni la dernière recherche ni les recherches gardées.
+  Une installation neuve reste éteinte.
+- **Les choix par élément se fusionnent un par un (A1053, amende A875).** « Pas de veille », « À la main » ou
+  « Automatique » voyageaient dans le bloc des réglages, que l'appareil le plus récent recopiait en entier. Un appareil
+  sans ces choix effaçait donc ceux des autres dès qu'il touchait un réglage, par exemple en activant la veille.
+  Désormais chaque choix est daté et fusionné seul : le plus récent gagne, et un choix d'avant, non daté, est toujours
+  gardé. Limite : un appareil resté sur une version d'avant peut encore recopier le bloc entier ; mettez-les à jour.
+- **La carte « Activer la veille » prend la largeur de la page**, comme le sélecteur au-dessus.
+
 ## [6.10.1] — 2026-12-04
 Un élément illustré s'édite sans à-coups (A1051). Rien à faire sur le serveur ; aucun changement du modèle ; le plafond
 de 10 Mo d'images par aide ou par protocole ne change pas.
@@ -439,17 +454,3 @@ La version 6.0 (A902). Aucun changement par rapport à la 5.193.0 : ce numéro n
 - « Moi » en racine et en pages.
 - Serveur, pour qui vient d'une version antérieure à la 5.193 : rejouer `supabase/schema.sql`, déployer la fonction
   `ia` ; `supabase/veille-cron.sql` est facultatif.
-
-## [5.193.0] — 2026-12-02
-Créer un protocole avec une IA, et chercher ses valeurs dans le document joint (A900). Rien à faire sur le serveur.
-- Créer › avec une IA : « Aide » ou « Protocole ». Pour un protocole : copier la consigne, la donner à une IA avec
-  son document, coller le texte rendu. L'application n'envoie rien elle-même.
-- Le texte devient un brouillon, étiqueté « mis en forme par une IA, à relire » jusqu'à sa validation.
-- Éditeur de protocole : « Chercher les valeurs dans le document joint ». Chaque nombre avec son unité est cherché
-  dans le texte des PDF joints, tel qu'il est écrit.
-- Seules les valeurs absentes du document sont listées, avec leur ligne. Une valeur retrouvée n'est pas marquée :
-  retrouvée ne veut pas dire juste.
-- Aucun calcul, aucune conversion : « 1 mg » et « 1000 µg » sont deux écritures. Aucune valeur n'est proposée ni
-  corrigée.
-- Le contrôle vaut pour tout protocole qui a un PDF joint. Il n'existe que dans l'éditeur, jamais en session.
-- Limite : un PDF numérisé, sans texte, ne peut pas être lu ; l'écran le dit.
