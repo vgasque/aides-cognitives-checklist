@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Gjao7lLur3/pJlg2ZOJFKo6Kq0zqgaoCR8YMUBZaRno='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-djz2V3HDjehhW5hKPpqzNOUJobuEnXdUJjMJutI0fSg='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -7966,7 +7966,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .me-sh{margin:0 4px 12px}
   #meAdmSlot{margin-top:12px}#meAdmSlot .adm-door{margin:0}
   .me-v{flex:none;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
-  .me-grp :is(.mm-sub,.mm-lb){white-space:normal}   /* une sous-ligne de la racine se lit en entier (comme en Administration) : à 277 px utiles elle passe sur deux lignes, jamais « … » */
+  .me-grp :is(.mm-sub,.mm-lb){white-space:normal;overflow-wrap:anywhere;hyphens:auto}   /* A1114 : … et un mot plus long que la colonne se coupe à la syllabe (« Affichage » à 320 px et 130 %), jamais « Affich… » */   /* une sous-ligne de la racine se lit en entier (comme en Administration) : à 277 px utiles elle passe sur deux lignes, jamais « … » */
   .me-av{width:36px;height:36px;border-radius:var(--r-2);font-size:var(--t-body)}
   .me-id{min-height:56px}
   .me-id~.mm-row>.mm-ic{width:36px;justify-content:center}   /* A883 : les icônes des rangées du compte dans la colonne de l'avatar — les libellés partent du même bord */
@@ -11960,7 +11960,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
        Rien à dire -> le bloc n'existe pas : un panneau vide est du bruit. -->
   <div class="endsess-state" id="endSessState" hidden></div>
   <p class="dlg-consequences">Le chrono global et tous les minuteurs s'arrêtent. La session quitte l'accueil. Le déroulé horodaté reste consultable dans l'historique.</p>
-  <div class="endsess-actions"><button class="btn-continue-sess" id="endSessNo">Poursuivre</button><button class="btn-end-sess" id="endSessYes"><span class="tmr-lab">Terminer</span><span class="es-hold">maintenir 1,2 s</span></button></div><p class="endsess-hint">Relâcher avant la fin annule.</p>
+  <div class="endsess-actions"><button class="btn-continue-sess" id="endSessNo" data-aix>Poursuivre</button><button class="btn-end-sess" id="endSessYes"><span class="tmr-lab">Terminer</span><span class="es-hold">maintenir 1,2 s</span></button></div><p class="endsess-hint">Relâcher avant la fin annule.</p>
 </div></div>
 <!-- Confirmation NON bloquante (remplace confirm() natif) : mêmes garanties d'accessibilité que
      les autres fenêtres (role=dialog, focus piégé, Échap). DERNIÈRE dans le DOM -> _topModal() la
@@ -11985,7 +11985,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.12.8';
+const APP_VERSION='6.12.9';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -13302,7 +13302,18 @@ function imgPrepFrequents(){const now=Date.now();
   return protocols.filter(p=>p&&!p.deletedAt&&(p.images||[]).length).map(p=>[p,frecencyScore(_frecency[p.id],now)]).filter(x=>x[1]>0)
     .sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);}
 const imgPrepLies=f=>((f&&f.links)||[]).map(id=>protocols.find(x=>x.id===id&&!x.deletedAt)).filter(p=>p&&(p.images||[]).length);
-const sstr=(v,max)=>String(v==null?'':v).slice(0,max||5000);
+/* A1113 — UN OBJET SANS CONVERSION NE FAIT PLUS LEVER LES POINTS D'ENTRÉE. `String(x)`, `+x` et `x+''` LÈVENT sur
+   `{"toString":null}`, que JSON sait écrire : une seule ligne ainsi faite dans une bibliothèque partagée arrêtait la
+   réception de TOUS ses membres (« Serveur injoignable », à chaque essai), et un seul champ ainsi fait interrompait un
+   import. `sansPiege` retire, EN PLACE et en profondeur, les clés `toString` et `valueOf` d'une donnée entrante — aucun
+   champ du modèle ne porte ces noms (`badKey` les refuse déjà comme identifiants) : l'objet redevient un objet
+   ordinaire, que la suite assainit comme avant. `sstr` est rendue totale en plus (ceinture). */
+function sansPiege(o,d){d=d|0;if(!o||typeof o!=='object'||d>40)return o;
+  if(Array.isArray(o)){for(let i=0;i<o.length;i++)sansPiege(o[i],d+1);return o;}
+  if(typeof ArrayBuffer==='function'&&(o instanceof ArrayBuffer||ArrayBuffer.isView(o)))return o;
+  for(const k of Object.keys(o)){if(k==='toString'||k==='valueOf'){try{delete o[k];}catch(e){}continue;}sansPiege(o[k],d+1);}
+  return o;}
+const sstr=(v,max)=>{let s='';try{s=String(v==null?'':v);}catch(e){}return s.slice(0,max||5000);};
 // Documents PDF joints : le BLOB vit dans le store IndexedDB 'attachments' (jamais en base64 dans
 // la fiche) ; la fiche ne porte que des MÉTADONNÉES légères {id, name, size}.
 const MAX_PDF_BYTES=15*1024*1024;   // 15 Mo par document (aligné sur la limite serveur du bucket)
@@ -14386,7 +14397,7 @@ const deskFlot=()=>window.innerWidth>=780?{sheet:false,fixed:true}:{sheet:true,f
 const SUIVI_TYPES={revoir:'À revoir',fusion:'À fusionner avec',confronter:'À confronter à',completer:'À enrichir',autre:'Autre'};
 const SUIVI_PRIO={1:'D’abord',2:'Ensuite',3:'Plus tard'};
 const SUIVI_MAX=3000;
-function sanitizeSuiviItem(x){if(!x||typeof x!=='object')return null;
+function sanitizeSuiviItem(x){if(!x||typeof x!=='object')return null;sansPiege(x);   // A1113
   const id=safeMetaId(x.id),ent=safeMetaId(x.ent);if(!id||!ent)return null;
   const k=x.k==='task'?'task':(x.k==='note'?'note':null);if(!k)return null;
   const lib=(typeof x.lib==='string'&&safeMetaId(x.lib))?x.lib:null;
@@ -17792,7 +17803,7 @@ function borneInconnus(o,nature){
     let taille=0;try{const j=JSON.stringify(o[k]);taille=j===undefined?0:j.length;}catch(e){taille=Infinity;}
     if(!SAFE_ID.test(k)||badKey(k)||taille>UNK_MAX_CHARS||++n>UNK_MAX_KEYS)delete o[k];}
   return o;}
-function migrate(f){if(!f||typeof f!=='object')f={};
+function migrate(f){if(!f||typeof f!=='object')f={};sansPiege(f);   // A1113
   V5_RENOMMAGES.forEach(([a,b])=>{if(f[a]!==undefined&&f[b]===undefined)f[b]=f[a];delete f[a];});
   /* Le BLOC : `type` 'steps'/'decision' devient `kind` 'do'/'decision'. Et l'aide se DÉCLARE —
      `v:4` et `kind:'procedure'` : un fichier doit dire ce qu'il est, sans quoi il faut le deviner
@@ -17952,7 +17963,7 @@ function migrate(f){if(!f||typeof f!=='object')f={};
   return f;}
 // Catégories importées/chargées : nom coercé, couleur validée, id restreint (les ids sûrs sont
 // conservés -> les fiches qui les référencent restent associées).
-function sanitizeCats(cats){return (Array.isArray(cats)?cats:[]).slice(0,400).map(c=>({id:safeId(c&&c.id,'c'),name:sstr(c&&c.name,120),color:safeColor(c&&c.color),library:safeMetaId(c&&c.library)}));}
+function sanitizeCats(cats){sansPiege(cats);/* A1113 */return (Array.isArray(cats)?cats:[]).slice(0,400).map(c=>({id:safeId(c&&c.id,'c'),name:sstr(c&&c.name,120),color:safeColor(c&&c.color),library:safeMetaId(c&&c.library)}));}
 // Notes personnelles chargées : clés = ids de fiche au format sûr uniquement, texte borné,
 // horodatage numérique. `dirty` (marqueur local « à pousser ») survit au rechargement.
 function sanitizeNotes(obj){const out={};if(!obj||typeof obj!=='object')return out;
@@ -17971,7 +17982,7 @@ function sanitizeNotes(obj){const out={};if(!obj||typeof obj!=='object')return o
    ownerId, library }. migrateProtocol = point d'entrée UNIQUE
    sécurité/compat (mêmes règles que migrate) : appelé à chaque lecture, import et pull cloud. */
 function blankProtocol(){return {id:uid('p'),title:'',code:'',category:'',validatedAt:'',reviewEvery:24,body:'',images:[],docs:[],videos:[],links:[],sources:[],order:Date.now(),status:'',updatedBy:'',updatedAt:Date.now(),deletedAt:null,ownerId:null,library:null};}
-function migrateProtocol(p){if(!p||typeof p!=='object')p={};
+function migrateProtocol(p){if(!p||typeof p!=='object')p={};sansPiege(p);   // A1113
   sanitizeEntityCommon(p,'p',MAX_IMG_PER_ENTITY);
   p.body=sstr(p.body,MD_MAX_CHARS);   // contenu rédigé (mini-Markdown) — spécifique au protocole
   // related : ids liés « Voir aussi » — fiches OU protocoles (v4.2.0), nettoyés par le tronc commun.
@@ -18436,7 +18447,11 @@ function minimapData(f,nav,navSeq,checked,navPos){const blocks=(f&&f.blocks)||[]
 /* A698 — LE DÉLAI DE REVÉRIFICATION SE RÈGLE PAR ÉLÉMENT (`reviewEvery`, en mois : 12 · 24 · 36 ; 24 par défaut, le
    seuil de toujours — 730 jours). `reviewDue(x)` est la SOURCE UNIQUE de « À revérifier » (rangée, compte « à relire »,
    en-têtes, « À faire »). Il porte sur le CONTENU, jamais sur un patient. Pas de valeur « jamais » : le signal ne se tait pas. */
-const staleDate=(v,m)=>{if(!v)return false;const d=new Date(v.length===7?v+'-01':v);if(isNaN(d))return false;return (Date.now()-d.getTime())>Math.round((REVIEW_MONTHS.indexOf(m)>=0?m:24)*365/12)*864e5;};
+/* A1111 : l'échéance est une date du CALENDRIER (validation + n mois, heure locale), la même que `reviewFrom` écrit — un
+   compte de jours (730 pour 24 mois) tombait la veille dès qu'un 29 février était dans l'intervalle. `now` : pour le test. */
+const staleDate=(v,m,now)=>{if(!v)return false;const mm=REVIEW_MONTHS.indexOf(m)>=0?m:24,t=now==null?Date.now():now,x=String(v).match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/);
+  if(x)return t>=new Date(+x[1],+x[2]-1+mm,+(x[3]||1)).getTime();
+  const d=new Date(v);if(isNaN(d))return false;return (t-d.getTime())>Math.round(mm*365/12)*864e5;};
 const reviewDue=x=>!!x&&staleDate(x.validatedAt,x.reviewEvery);
 const reviewSpan=m=>m===12?'1 an':m===36?'3 ans':'2 ans';
 // Le mois à partir duquel l'élément est à revérifier (« MM/AAAA »), '' si la date ne se lit pas.
@@ -20236,7 +20251,7 @@ function dockFold(){const d=document.querySelector('.rt-dock');if(!d)return;d.st
 /* Dialogue « Terminer la session ? » (SPEC crise §3, v4.3.0) — SEULE porte de sortie d'une
    session (menu ⋯, note de fin d'algorithme, ✕ du bandeau SESSIONS EN COURS) : contexte
    (titre + durée) et conséquences annoncés AVANT le choix ; focus initial sur Poursuivre ;
-   Échap / tap hors carte = Poursuivre, jamais Terminer. */
+   Échap / tap hors carte = Poursuivre, jamais Terminer (A1110 : « Poursuivre » porte `data-aix`, c'est par lui qu'Échap passe). */
 /* ═══ P2 — CE QUI RESTE OUVERT (v5.7) ══════════════════════════════════════════════════
    PURE (ne lit que le runtime passé) : des FAITS COMPTÉS, jamais un jugement — pas de score,
    pas de pourcentage, pas de « conformité » (vocabulaire proscrit par le § 2 du dossier de
@@ -28794,7 +28809,7 @@ function paintCkLi(li,k,on){
    cochage étant chirurgical, il restait à « 0/12 » après deux coches (mesuré). UNE source pour le
    texte (`ovProgTxt`), repeinte sur place à chaque coche, locale ou reçue du partage. */
 function ovProgTxt(f){const {d,t}=stepsDone(f,state.nav,state.navSeq,state.checked,state.navPos);
-  return t?d+'/'+t+' étapes':'';}
+  return t?d+'/'+t+' étape'+(t>1?'s':''):'';}   // A1112 : « 0/1 étape »
 /* A922 — UNE SEULE UNITÉ DE PROGRESSION, LES ÉTAPES. La même aide se comptait de trois façons (mesuré sur l'ACR
    d'exemple, 390 px) : « 4 blocs · 1 décision » sur l'écran d'entrée, « 3/12 étapes » en session, « 5 blocs · … » sur la
    Page (la décision y comptait pour un bloc), puis « 0 bloc terminé sur 1 » sur la carte de fin. Tous lisent désormais
@@ -33752,7 +33767,7 @@ function svCountsTxt(f){
   if(np)p.splice(p.length&&/étape/.test(p[0])?1:0,0,np+(np>1?' posologies':' posologie'));
   return p.join(' · ');}
 function svCartoucheHtml(f){
-  const sur=[f.category,f.discriminant].map(x=>String(x||'').trim()).filter(Boolean);
+  const sur=[catName(f),f.discriminant].map(x=>String(x||'').trim()).filter(Boolean);   // A1109 : le NOM de la catégorie — `f.category` est son identifiant (« c-smur », ou un tirage pour une catégorie créée)
   const rev=svRevTxt(f),cnt=svCountsTxt(f),warn=svValidWarn(f);
   return `<div class="sv-cartouche">`
     +`<div class="sv-cid"><div class="sv-csur">${esc(['Aide cognitive'].concat(sur).join(' · '))}</div>`
@@ -43583,7 +43598,7 @@ function sessionToRow(o,uidv){
    bornés/normalisés, inconnus TRAVERSENT (moins BAD_KEYS) — une blanche perdrait les champs d'un
    client plus récent (LWW). Grammaires existantes : SHARE_KEY_RX, shareNavNorm, tkRefNorm
    (§ 5.5). Détail : doctrine-js.md J210. */
-function sanitizeSession(d){
+function sanitizeSession(d){sansPiege(d);   // A1113
   const out={};for(const k of Object.keys(d)){if(badKey(k))continue;out[k]=d[k];}
   out.ficheId=safeId(out.ficheId,'f');out.ficheTitle=sstr(out.ficheTitle,300);out.name=sstr(out.name,160);
   out.startedAt=+out.startedAt||0;out.savedAt=+out.savedAt||0;out.aidRev=+out.aidRev||0;
@@ -47575,7 +47590,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,

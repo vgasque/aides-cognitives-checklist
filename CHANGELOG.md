@@ -1,5 +1,25 @@
 # Journal des modifications
 
+## [6.12.9] — 2026-12-04
+Troisième chasse aux bugs, par d'autres angles que les deux premières : clavier, lecteur d'écran, données mal formées,
+contenus extrêmes, rotation, serveur dégradé, rechargement en session, impression, dates (demandée par l'auteur ; chaque
+défaut reproduit et mesuré dans l'app en marche, A1109-A1114). Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **La Page imprimée nomme la catégorie (A1109).** « Tout voir › Page » et sa feuille imprimée écrivaient l'identifiant
+  de la catégorie en sur-titre (« AIDE COGNITIVE · C-URGENCES », ou une suite de lettres pour une catégorie créée). Elles
+  écrivent son nom.
+- **Échap referme « Terminer la session ? » (A1110).** Au clavier, la touche ne faisait rien dans ce dialogue, le seul de
+  l'application dans ce cas. Elle vaut maintenant « Poursuivre », comme toucher hors de la carte.
+- **Une ligne mal formée ne bloque plus la synchro (A1113).** Une aide dont un champ avait une forme inattendue arrêtait
+  la réception de tous les appareils qui la voyaient (« Serveur injoignable », à chaque essai) — dans une bibliothèque
+  partagée, celle de tous ses membres. La même forme interrompait un import. L'application la neutralise à l'entrée.
+- **« À revérifier » s'allume le bon jour (A1111).** Le signal apparaissait la veille de la date annoncée quand un
+  29 février tombait dans le délai. Il suit maintenant le calendrier.
+- Une aide d'une seule étape écrit « 0/1 étape » (A1112). Sur un téléphone de 320 px avec le texte à 130 %,
+  « Affichage et alarmes » ne s'écrit plus « Affich… » dans Moi (A1114).
+- Relevé pour arbitrage, non modifié : sur un petit téléphone couché avec le texte à 130 %, la tête de « Tout voir »
+  occupe les deux tiers de l'écran (`docs/decisions/lot-v6-12-9.md`).
+
 ## [6.12.8] — 2026-12-04
 Sur une tablette tenue debout avec le texte à 130 %, la session retrouve toute sa largeur (A1108, décision de l'auteur
 sur planche). Rien à faire sur le serveur ; aucun changement du modèle.
@@ -300,12 +320,3 @@ modèle des aides ni des protocoles.
 - **Import (Notion…) › images** : le plafond se dit comme un TOTAL — « 24 images · 11,4 Mo au total — 10 Mo au plus
   par protocole » ; aucune image seule n'a besoin de faire 10 Mo. L'exemple « à 100 % » de la feuille de compression est
   désormais la plus lourde des images les plus compressées, et la qualité se dit en plage (« 70 à 78 % »).
-
-## [6.5.2] — 2026-12-04
-Deux retours sur l'accueil du téléphone (A1036-A1037). Rien à faire sur le serveur ; aucun changement du modèle.
-
-- **Le champ de recherche passe sous le bandeau du titre** quand on fait défiler l'accueil ou les Bibliothèques : il
-  passait par-dessus « Accueil » et « ＋ Créer ».
-- **Le petit titre en haut ne nomme plus que ce qu'on parcourt** : une collection repliée ne remplace plus « Accueil » ;
-  une collection dépliée donne son nom tant qu'on est dans son contenu, puis « Accueil » revient — on ne voit plus le nom
-  d'une autre collection qu'on ne fait que longer.

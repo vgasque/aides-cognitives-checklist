@@ -119,6 +119,22 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   ok('date ancienne (>2 ans) = périmée', A.staleDate('2000-01')===true);
   ok('mois courant ≠ périmé', A.staleDate(new Date().toISOString().slice(0,7))===false);
   ok('vide ≠ périmé', A.staleDate('')===false);
+  // A1111 — l'échéance est une date du calendrier, celle que `reviewFrom` écrit (un compte de jours tombait la veille après un 29 février).
+  {const T=(y,m,d)=>new Date(y,m-1,d,12).getTime();
+   ok('A1111 · validé 06/2023, 24 mois : pas échu le 31/05/2025, échu le 01/06/2025', A.staleDate('2023-06',24,T(2025,5,31))===false&&A.staleDate('2023-06',24,T(2025,6,1))===true&&A.reviewFrom({validatedAt:'2023-06',reviewEvery:24})==='06/2025');
+   ok('A1111 · 12 mois à cheval sur un 29 février : échu le 01/03/2024, pas le 29/02', A.staleDate('2023-03',12,T(2024,2,29))===false&&A.staleDate('2023-03',12,T(2024,3,1))===true);
+   ok('A1111 · 36 mois', A.staleDate('2023-06',36,T(2026,5,31))===false&&A.staleDate('2023-06',36,T(2026,6,1))===true);
+   ok('A1111 · une date au jour près échoit ce jour-là', A.staleDate('2024-12-05',24,T(2026,12,4))===false&&A.staleDate('2024-12-05',24,T(2026,12,5))===true);
+   ok('A1111 · une date illisible ne lève pas et n’est pas échue', A.staleDate('zz',24,T(2026,1,1))===false);}
+  group('A1113 · un objet sans conversion ne fait plus lever les points d’entrée');
+  {const piege=()=>JSON.parse('{"toString":null,"valueOf":null,"x":1}');
+   let m=null,e1='';try{m=A.migrate({id:'fpiege1',title:piege(),code:piege(),validatedAt:piege(),reviewEvery:piege(),sources:[piege()],timers:[{id:'t1',label:piege(),seconds:piege(),onDue:piege()}],counters:[{id:'n1',label:piege(),step:piege()}],blocks:[{id:'b1',title:piege(),items:[piege()]}]});}catch(e){e1=String(e&&e.message);}
+   ok('migrate ne lève pas sur des champs {"toString":null} et rend une aide', !e1&&!!m&&m.id==='fpiege1'&&typeof m.title==='string', e1);
+   let p=null,e2='';try{p=A.migrateProtocol({id:'ppiege1',title:piege(),body:piege(),reviewEvery:piege(),validatedAt:piege(),images:[piege()],links:[[piege()]]});}catch(e){e2=String(e&&e.message);}
+   ok('migrateProtocol non plus', !e2&&!!p&&typeof p.body==='string', e2);
+   const o=A.sansPiege({a:{toString:null,b:[{valueOf:1,c:2}]},toString:'x'});
+   ok('sansPiege retire les deux clés en profondeur, garde le reste, et rend son argument', !Object.keys(o).includes('toString')&&!Object.keys(o.a).includes('toString')&&o.a.b[0].c===2&&!Object.keys(o.a.b[0]).includes('valueOf'));
+   ok('sansPiege laisse passer ce qui n’est pas un objet', A.sansPiege(null)===null&&A.sansPiege('x')==='x'&&A.sansPiege(3)===3);}
   // A698 — le délai de revérification se règle par élément (12 · 24 · 36 mois ; 24 par défaut).
   {const il=(n)=>{const d=new Date();d.setMonth(d.getMonth()-n);return d.toISOString().slice(0,7);};
    ok('A698 · 18 mois : échu à 12, pas à 24', A.staleDate(il(18),12)===true&&A.staleDate(il(18),24)===false);

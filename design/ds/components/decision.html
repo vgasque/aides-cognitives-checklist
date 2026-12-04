@@ -7565,7 +7565,7 @@
   .me-sh{margin:0 4px 12px}
   #meAdmSlot{margin-top:12px}#meAdmSlot .adm-door{margin:0}
   .me-v{flex:none;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
-  .me-grp :is(.mm-sub,.mm-lb){white-space:normal}   /* une sous-ligne de la racine se lit en entier (comme en Administration) : à 277 px utiles elle passe sur deux lignes, jamais « … » */
+  .me-grp :is(.mm-sub,.mm-lb){white-space:normal;overflow-wrap:anywhere;hyphens:auto}   /* A1114 : … et un mot plus long que la colonne se coupe à la syllabe (« Affichage » à 320 px et 130 %), jamais « Affich… » */   /* une sous-ligne de la racine se lit en entier (comme en Administration) : à 277 px utiles elle passe sur deux lignes, jamais « … » */
   .me-av{width:36px;height:36px;border-radius:var(--r-2);font-size:var(--t-body)}
   .me-id{min-height:56px}
   .me-id~.mm-row>.mm-ic{width:36px;justify-content:center}   /* A883 : les icônes des rangées du compte dans la colonne de l'avatar — les libellés partent du même bord */
