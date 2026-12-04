@@ -1,5 +1,34 @@
 # Journal des modifications
 
+## [6.11.0] — 2026-12-04
+Les corrections de l'audit design (A1071-A1088). Rien à faire sur le serveur ; aucun changement du modèle des aides
+ni des protocoles.
+
+- **Catalogue.** L'ombre des colonnes n'est plus coupée (un rectangle gris les entourait). Sur tablette debout, le
+  catalogue se parcourt comme au téléphone : les bibliothèques, puis la liste en pleine largeur. Au bureau et sur
+  tablette couchée, les volets restent.
+- **Bureau.** Suivi, Moi et Sessions prennent le même bord gauche que l'Accueil. Le texte d'un protocole est centré
+  dans la fenêtre, son sommaire reste à gauche.
+- **Éditeur d'aide.** Le titre d'un bloc, une étape et sa réponse attendue passent à la ligne au lieu d'être coupés.
+  Les pastilles de section passent à la ligne. L'aperçu du schéma s'ajuste à la largeur de son cadre.
+- **Zoom.** Une seule barre partout : « − · % · + · Largeur ». Le schéma s'ouvre ajusté ; zoomer quitte
+  l'ajustement, « Largeur » y revient.
+- **Bibliothèques.** « Quitter » passe derrière « ⋯ » (plus de ligne rouge permanente). « Nouvelle bibliothèque »
+  s'ouvre sur une seule action ; « Personne n'est invité » et « Créer plutôt une collection » n'apparaissent qu'en
+  validant sans invité. Au téléphone, « Refuser » et « Rejoindre » passent sous le texte de l'invitation.
+- **Moi.** Ouverte depuis une aide, la fenêtre montre la même racine à rangées que le lieu « Moi ».
+- **Administration.** L'onglet qui déborde se voit (fondu). « Approuver » est en contour, plein au survol de sa rangée.
+- **Partager.** La feuille dit « Préparation… » tant que le code n'est pas affiché. Un serveur injoignable se lit
+  dans la ligne d'état, plus dans une notification posée sur les consignes.
+- **Mots et états vides.** « Terminé » ferme les réglages d'une étape et d'un minuteur (« OK » disparaît).
+  « Apprendre » ne dit plus « Indisponible pendant une session en cours ». L'accueil vide s'intitule « Accueil ».
+  Le suivi d'un élément sans note le dit. « Accès direct · épinglés » au téléphone. Le numéro de version est lisible.
+- **Deux échelles tenues.** Les transitions emploient trois durées et deux courbes (`check-motion`). Les boutons
+  reviennent sur 32 · 40 · 44 · 56 (`check-controls`) : « Reprendre », « Continuer » en « Tout voir » et les actions
+  de « Partager » passent de 48 à 44 px.
+- **Non fait, et dit** (A1086) : « Essayer » garde son mot au téléphone (A520) ; les rangées de 48 px ne sont pas
+  touchées.
+
 ## [6.10.3] — 2026-12-04
 Un protocole illustré s'ouvre vite (A1070). Rien à faire sur le serveur ; aucun changement du modèle ; le plafond de
 10 Mo d'images par aide ou par protocole ne change pas.
@@ -439,18 +468,3 @@ Un appareil neuf sait d'emblée que l'IA est branchée (A903).
 - Corrigé : ce même appareil pouvait rabattre ou éteindre la veille app fermée réglée sur un autre appareil. Il attend
   maintenant de connaître les réglages du compte avant de la modifier.
 - Rien à faire sur le serveur.
-
-## [6.0.0] — 2026-12-02
-La version 6.0 (A902). Aucun changement par rapport à la 5.193.0 : ce numéro nomme l'ensemble livré depuis la
-5.171. Aucune rupture du modèle ; un export de la v5 se lit tel quel.
-- « À faire » rangée par urgence.
-- La veille : ce qui est paru depuis la validation d'un élément (PubMed, HAS, revue de la SFMU), lu, écarté ou à
-  confronter ; l'état « lu » partagé avec la bibliothèque.
-- Apprendre : révision tirée du texte, cas cliniques fictifs, cas de la semaine.
-- L'IA, éteinte au départ : par copier-coller, ou branchée avec la clé du compte ou celle de l'établissement ;
-  niveau d'usage, plafond du jour, consommation ; lecture d'office et veille app fermée, sur choix.
-- Une bibliothèque peut être fermée à l'IA par son administrateur.
-- Créer un protocole avec une IA ; chercher ses valeurs dans le document joint.
-- « Moi » en racine et en pages.
-- Serveur, pour qui vient d'une version antérieure à la 5.193 : rejouer `supabase/schema.sql`, déployer la fonction
-  `ia` ; `supabase/veille-cron.sql` est facultatif.

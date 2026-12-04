@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A1070** à la v6.10.3 (A1051 au lot v6.10.1, A1052-A1053 au lot v6.10.2, A1070 au lot v6.10.3 ; A1054-A1069 pris par le lot v6.11.0 ; lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A1088** à la v6.11.0 (A1051 au lot v6.10.1, A1052-A1053 au lot v6.10.2, A1070 au lot v6.10.3, A1071-A1088 au lot v6.11 ; A1054-A1069 non attribués ; lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -663,6 +663,24 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1052 | `lot-v6-10-2.md` | Un état de la veille écrit avant `on` (il porte `socs`) vaut « activée » : la veille tournait toujours avant la 6.5 ; la carte « Activer la veille » à la largeur de la page (amende A1025) |
 | A1053 | `lot-v6-10-2.md` | Les choix de veille par élément datés (`veille.elu`) et fusionnés un par un (`veilleElsMerge`) : un appareil sans ces choix ne les efface plus (amende A875) |
 | A1070 | `lot-v6-10-3.md` | Un protocole illustré s'ouvre vite : l'image se montre par une adresse locale `blob:` faite une fois (`imgUrl`, `_imgUrls`, `imgUrlMenage`), préparée en fond pour les protocoles les plus ouverts et ceux qu'une aide cite (`imgUrlPrepare`, `imgPrepFrequents`, `imgPrepLies`) ; chargement à la demande reporté (décision de l'auteur) |
+| A1071 | `lot-v6-11.md` | L'ombre des colonnes du catalogue n'est plus coupée par leur défileur (`.ctg-v1,.ctg-v2` : marge négative, même rembourrage) |
+| A1072 | `lot-v6-11.md` | Sous 900 px (`zw900`), le catalogue prend le parcours du téléphone (`ctgEtroit`) ; au bureau et sur tablette couchée il garde ses volets — forme refusée : un seul affichage partout |
+| A1073 | `lot-v6-11.md` | Un seul bord gauche au bureau : Suivi, Moi et Sessions s'alignent sur la colonne de 960 px de l'Accueil (`.home-main>.hv-page`) |
+| A1074 | `lot-v6-11.md` | Le texte d'un protocole est centré dans la fenêtre, le sommaire reste à gauche (`.ref-grid.with-toc`) |
+| A1075 | `lot-v6-11.md` | Le schéma s'ajuste à la largeur de son cadre (`flowFit`, `flowFitK`) ; zoomer à la main quitte l'ajustement, « Largeur » y revient |
+| A1076 | `lot-v6-11.md` | Les pastilles de section de l'éditeur d'aide passent à la ligne (`.ed-secs`) |
+| A1077 | `lot-v6-11.md` | Titre de bloc, étape et réponse attendue sur plusieurs lignes (`textarea.ta1`, `taFit`, `taFitAll`) ; la valeur reste une ligne |
+| A1078 | `lot-v6-11.md` | Une seule barre de zoom : « − · % · + · Largeur » sur les quatre surfaces ; celle du Schéma dans `#pmTools` |
+| A1079 | `lot-v6-11.md` | « Quitter » une bibliothèque derrière « ⋯ » (`.lib-more`, `data-libmore`, `libMoreMenu`) — amende A1020, A721 |
+| A1080 | `lot-v6-11.md` | Invitation au téléphone : « Refuser » et « Rejoindre » sous le texte (`.inv-row`, `.inv-act`, `zw480`) |
+| A1081 | `lot-v6-11.md` | « Nouvelle bibliothèque » : une action principale à l'ouverture ; le garde-fou sans invité n'apparaît qu'en validant (« Créer quand même », « Créer plutôt une collection ») — amende A477 |
+| A1082 | `lot-v6-11.md` | La fenêtre « Moi » d'une aide porte la même racine et les mêmes pages (`meModal`, `meRedo`) — amende A886 |
+| A1083 | `lot-v6-11.md` | Administration : fondu sur l'onglet qui déborde (`svFondu`), « Approuver » en contour, plein au survol de sa rangée |
+| A1084 | `lot-v6-11.md` | Des mots et des états vides : « Terminé » au lieu d'« OK », « Apprendre » sans phrase de session, accueil vide intitulé « Accueil », version en `--ink-2`, réponse attendue à 32 px, « Aucune note ni tâche sur cet élément. » (`.su-vide`), « Accès direct · épinglés » |
+| A1085 | `lot-v6-11.md` | « Partager » : « Préparation… » tant que le code n'est pas affiché ; la panne du serveur dite dans la ligne d'état (`_slSrvKo`, `slWhy`), plus par une notification |
+| A1086 | `lot-v6-11.md` | Ce que l'audit proposait et qui n'a pas été fait : « Essayer » en icône (A520), « × » et pli de section déjà à leur cible, « Fermer » de « Tout voir », titres de rangée, rangées à 48 px |
+| A1087 | `lot-v6-11.md` | L'échelle du mouvement : `--dur-1` 120, `--dur-2` 200, `--dur-3` 300 ms, `--ease-out`, `--ease-pop` ; garde-fou `check-motion` |
+| A1088 | `lot-v6-11.md` | Les boutons reviennent sur l'échelle d'A375 (48 et 42 → 44, filtres 36 → 32) ; garde-fou `check-controls` |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |
