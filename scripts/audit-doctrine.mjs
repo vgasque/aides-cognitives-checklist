@@ -17804,6 +17804,69 @@ await sec('Session · A1108 tablette debout à 130 % : la colonne d’état se r
   t('A1108 · … et revenir debout la replie de nouveau, session intacte',retour.side===false&&retour.fold===true&&await page.evaluate(()=>Runtime.started===true),JSON.stringify(retour));
   await page.close();
 });
+
+/* ══ A1109-A1114 — TROISIÈME CHASSE AUX BUGS (lot v6.12.9) ═══════════════════════════════════════════════════════════ */
+await sec('Tout voir · A1109 la Page nomme la catégorie, jamais son identifiant', async () => {
+  const page=await br.newPage({viewport:{width:1280,height:800}});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const r=await page.evaluate(async()=>{const f=fiches.find(x=>x.category)||fiches[0];
+    /* une catégorie CRÉÉE porte un identifiant tiré : c'est lui qui s'imprimait en capitales */
+    const c={id:uid('c'),name:'Déchocage',color:'',library:null};categories.push(c);f.category=c.id;
+    openRead(f.id);await __acCalme(500);openPlanSheet('tout');allTabSet('page');await __acCalme(800);
+    const e=document.querySelector('#planModal .sv-csur');return {id:c.id,txt:e?e.textContent:''};});
+  t('A1109 · le sur-titre de la Page écrit « Déchocage », pas l’identifiant de la catégorie',
+    /^Aide cognitive · Déchocage\b/.test(r.txt)&&r.txt.indexOf(r.id)<0,JSON.stringify(r));
+  await page.close();
+});
+await sec('Session · A1110 Échap dans « Terminer la session ? » vaut « Poursuivre » ; A1112 « 0/1 étape »', async () => {
+  const page=await br.newPage({viewport:{width:1280,height:800}});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const sans=await page.evaluate(()=>[...document.querySelectorAll('.ai-modal')].filter(m=>!modalX(m)).map(m=>m.id));
+  t('A1110 · toute fenêtre désigne le bouton qu’Échap actionne (✕ ou `data-aix`)',sans.length===0,JSON.stringify(sans));
+  await ouvrirFiche(page,/Arrêt cardiaque/);await demarrerSession(page);await calme(page,400);
+  await page.focus('#endKey');await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>document.getElementById('endSessModal').classList.contains('on'));
+  await page.keyboard.press('Escape');await calme(page,400);
+  const e=await page.evaluate(()=>({ouvert:document.getElementById('endSessModal').classList.contains('on'),session:Runtime.started===true,vives:Object.keys(liveSessions).length}));
+  t('A1110 · Échap referme « Terminer la session ? » et la session continue',e.ouvert===false&&e.session===true&&e.vives===1,JSON.stringify(e));
+  const u=await page.evaluate(async()=>{const g=blankFiche();g.title='Une étape';const b=g.blocks[0];b.items=[];bItemAdd(b,0,{id:uid('i'),do:'Appeler',expect:'',level:1});
+    const m=migrate(g);fiches.push(m);state.fiche=m;state.nav=[m.blocks[0].id];state.navSeq=[1];state.navPos=0;state.checked={};
+    const un=ovProgTxt(m);state.fiche=fiches.find(x=>/ACR/.test(x.code));return {un,douze:ovProgTxt(state.fiche)};});
+  t('A1112 · une aide d’une seule étape écrit « 0/1 étape », les autres « n/12 étapes »',u.un==='0/1 étape'&&/^\d+\/12 étapes$/.test(u.douze),JSON.stringify(u));
+  await page.close();
+});
+await sec('Données · A1113 une ligne malformée d’une bibliothèque n’arrête plus la réception', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844}});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  let lignes=[];
+  await page.route(/\/rest\/v1\/|\/auth\/v1\/|\/storage\/v1\/|\/functions\/v1\//,route=>{const q=route.request(),m=q.url().match(/rpc\/([a-z_]+)/);let b=[];
+    if(m)b={is_app_admin:false,can_create_library:false,get_approval_required:false,my_invitations:[],my_library_requests:[]}[m[1]];
+    else if(q.method()==='GET'&&/\/rest\/v1\/cognitive_aids\?/.test(q.url())){const u=decodeURIComponent(q.url()),inn=u.match(/id=in\.\(([^)]*)\)/);
+      b=inn?lignes.filter(x=>inn[1].split(',').map(y=>y.replace(/"/g,'')).includes(x.id)):lignes;}
+    route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(b===undefined?null:b)});});
+  await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.waitForFunction(()=>!Sync.running,null,{timeout:15000}).catch(()=>{});
+  const quand=new Date(Date.now()+5000).toISOString();
+  lignes=[{id:'fbon1',owner:'u1',library_id:null,data:{id:'fbon1',title:'Bonne aide',blocks:[]},updated_at:quand,deleted_at:null,updated_by:''},
+          {id:'fmal1',owner:'u1',library_id:null,data:{id:'fmal1',title:{toString:null},code:{valueOf:null,toString:null},blocks:[]},updated_at:quand,deleted_at:null,updated_by:''}];
+  const r=await page.evaluate(async()=>{await Promise.race([Sync.full(),new Promise(x=>setTimeout(x,15000))]);   // horloge : plafond d'une synchro bouchonnée
+    return {ids:fiches.map(f=>f.id).filter(i=>/^f(bon|mal)1$/.test(i)).sort(),err:Sync.lastError?String(Sync.lastError.tech||Sync.lastError.title||''):'',chip:(document.getElementById('syncChip')||{}).textContent||''};});
+  t('A1113 · la ligne saine ET la ligne malformée arrivent, la synchro ne s’arrête pas sur « Cannot convert object to primitive value »',
+    r.ids.join()==='fbon1,fmal1'&&!/primitive/.test(r.err),JSON.stringify(r));
+  await page.close();
+});
+await sec('Moi · A1114 à 320 px et 130 %, aucun mot de la racine n’est coupé par « … »', async () => {
+  const page=await br.newPage({viewport:{width:320,height:740},hasTouch:true,isMobile:true});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(()=>{applyZoom(130);setHomeTab('me');});await calme(page,600);
+  const g=await page.evaluate(()=>[...document.querySelectorAll('main .me-grp .mm-lb')].filter(s=>s.offsetParent).map(s=>[s.textContent,s.clientWidth,s.scrollWidth]));
+  t('A1114 · les libellés de la racine de « Moi » tiennent dans leur colonne (mesuré : « Affichage et alarmes » débordait de 11 px)',
+    g.length>=3&&g.every(x=>x[2]<=x[1]+1),JSON.stringify(g));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 
