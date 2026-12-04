@@ -18,6 +18,9 @@ const br=await moteur().launch();
    change — mêmes sections, même ordre, mêmes en-têtes. cf. secRunner (harness.mjs). */
 const sec=secRunner();
 let ok=0,ko=0;
+/* A1048 : un cas sur un élément rend aussi ses extraits du lieu (« cite »), retrouvés à la lettre dans le TEXTE de la
+   demande. Les témoins de cas répondent donc en citant les lignes de ce texte (douze au plus, comme le contrat). */
+const citer=p=>{const T=(String(p||'').split('=== TEXTE ===\n')[1]||'').split('\n=== ')[0];return T.split('\n').slice(1).map(l=>l.replace(/^- /,'').trim()).filter(l=>l.length>=10&&l.length<=200).slice(0,12);};
 const t=(nom,cond,det)=>{if(cond){ok++;console.log('  ✓ '+nom);}else{ko++;console.log('  ✗ '+nom+(det?'\n      '+det:''));}};
 
 async function session(w,demarrer){
@@ -13838,7 +13841,7 @@ await sec('A904 A905 · un cas sur un chapitre (par défaut tout, « un chapitre
     // longtemps depuis le lot L6 (A955, étape 5 bis) et la croisait ; c'est le copier-coller d'un cas qui ne doit rien envoyer
     veille.pause='inf';veilleSave();ia.on=true;ia.t.cas=true;ia.t.relire=true;appr.mode='ia';appr.ch=Object.create(null);iaSave();apprSave();apprOpenView();await __acCalme(300);return {a,b};},TR);
   const prompt=()=>page.evaluate(()=>(document.getElementById('iaPrompt')||{}).textContent||'');
-  const CAS=s=>JSON.stringify({situation:'Un homme de 40 ans a glissé dans un escalier. '+s+' Il ne peut pas reprendre l’appui et désigne la zone douloureuse.',question:'Que faites-vous ?'});
+  const CAS=(s,p)=>JSON.stringify({situation:'Un homme de 40 ans a glissé dans un escalier. '+s+' Il ne peut pas reprendre l’appui et désigne la zone douloureuse.',question:'Que faites-vous ?',cite:citer(p)});
   const CTX=()=>page.evaluate(()=>([...document.querySelectorAll(':is(#apprPage,#apprView) .su-s')].map(x=>x.textContent).find(x=>/Cas fictif/.test(x))||'').trim());
   /* TÉMOINS RÉÉCRITS AU LOT L6 (v6.4), et pourquoi : sous un cas écrit, le lien n'est plus « Choisir / Changer de chapitre »
      mais « Un autre cas sur un chapitre… » — il écrit un NOUVEAU cas, il le dit, et son menu le redit (A956) ; la relecture
@@ -13848,7 +13851,7 @@ await sec('A904 A905 · un cas sur un chapitre (par défaut tout, « un chapitre
   // 1. A906 : sans choix retenu, le cas porte sur TOUT le protocole — des « # » ne disent pas que les chapitres sont indépendants.
   await page.evaluate(id=>apprCas('Urgences',suiviEnt(id)),ids.a);await calme(page,300);
   const p0=await prompt();
-  await page.fill('#iaAns',CAS('Il se plaint de la hanche droite.'));await page.click('#iaModal [data-iaread]');await calme(page,300);
+  await page.fill('#iaAns',CAS('Il se plaint de la hanche droite.',await prompt()));await page.click('#iaModal [data-iaread]');await calme(page,300);
   const a=await page.evaluate(()=>{const V=document.querySelector(':is(#apprPage,#apprView)'),c=V.querySelector('[data-apchap]');return {chg:c?c.textContent.trim():'',run:_ap.v,t:(appr.ch[_ap.el]||{}).t};});const a0=await CTX();
   t('A906 · par défaut, un protocole titré en « # » est interrogé en ENTIER (l’app ne peut pas savoir s’il est d’un seul sujet) ; l’en-tête le dit, « Un autre cas sur un chapitre… » est offert (A956)',
     /Rotation externe/.test(p0)&&/Critères d’Ottawa/.test(p0)&&/épanchement/.test(p0)&&a.run==='run'&&/· Urgences · tout le protocole$/.test(a0)&&a.chg==='Un autre cas sur un chapitre…'&&!a.t,JSON.stringify({a,a0}));
@@ -13857,7 +13860,7 @@ await sec('A904 A905 · un cas sur un chapitre (par défaut tout, « un chapitre
   const m=await page.evaluate(()=>({o:[...document.querySelectorAll('[role="option"]')].map(b=>b.textContent.replace(/\s+/g,' ').trim()),h:document.body.textContent.includes('Un chapitre à la fois'),ctx:(document.querySelector('.catmenu .mm-ctxl')||{}).textContent||''}));
   await page.evaluate(()=>{const o=[...document.querySelectorAll('[role="option"]')].find(b=>/^Cheville/.test(b.textContent.trim()));if(o)o.click();});await calme(page,300);
   const p2=await prompt();
-  await page.fill('#iaAns',CAS('Il se plaint de la cheville gauche.'));await page.click('#iaModal [data-iaread]');await calme(page,300);
+  await page.fill('#iaAns',CAS('Il se plaint de la cheville gauche.',await prompt()));await page.click('#iaModal [data-iaread]');await calme(page,300);
   const b=await page.evaluate(()=>({j:(appr.ch[_ap.el]||{}).j||[],t:(appr.ch[_ap.el]||{}).t,chg:(document.querySelector(':is(#apprPage,#apprView) [data-apchap]')||{}).textContent||''}));const b0=await CTX();
   t('A904 A906 A956 · « Un autre cas sur un chapitre… » : le menu dit « Un nouveau cas sera écrit », puis « Tout le protocole », « Un chapitre à la fois » et chaque chapitre ; la cheville choisie, seule la cheville part, l’en-tête suit, et le protocole passe en « un chapitre à la fois »',
     m.o.join('|')==='Tout le protocole|Hanche|Cheville|Genou'&&m.h&&/^Un nouveau cas sera écrit · Trauma du membre inférieur$/.test(m.ctx)&&/Critères d’Ottawa/.test(p2)&&!/Rotation externe/.test(p2)&&!/épanchement/.test(p2)&&/· Cheville$/.test(b0)&&b.j.join('|')==='Cheville'&&b.t==='c'&&b.chg.trim()==='Un autre cas sur un chapitre…',JSON.stringify({m,b,b0}));
@@ -13896,7 +13899,7 @@ await sec('A904 A905 · un cas sur un chapitre (par défaut tout, « un chapitre
   await page.evaluate(id=>apprCas('SMUR',suiviEnt(id)),ids.a);await calme(page,300);const p5=await prompt();
   await page.evaluate(()=>{iaModal.classList.remove('on');_ia=null;});
   await page.evaluate(id=>apprCas('SMUR',suiviEnt(id),false,'*'),ids.a);await calme(page,300);
-  await page.fill('#iaAns',CAS('Il a mal partout.'));await page.click('#iaModal [data-iaread]');await calme(page,300);
+  await page.fill('#iaAns',CAS('Il a mal partout.',await prompt()));await page.click('#iaModal [data-iaread]');await calme(page,300);
   const f1=await page.evaluate(()=>({t:(appr.ch[_ap.el]||{}).t}));const f0=await CTX();
   await page.evaluate(()=>apprHome());await page.evaluate(id=>apprCas('Régulation',suiviEnt(id)),ids.a);await calme(page,300);const p3=await prompt();
   await page.evaluate(()=>{iaModal.classList.remove('on');_ia=null;});
@@ -13907,7 +13910,7 @@ await sec('A904 A905 · un cas sur un chapitre (par défaut tout, « un chapitre
      « Traitement » de la cheville) tiennent en UNE ligne « + 3 rubriques sans remarque », qui les déplie sur place ; la
      rubrique marquée reste ouverte (forme B) ; « Alors, vous l'aviez ? » colle au bas de l'écran tant qu'on lit au-dessus. */
   await page.evaluate(id=>{iaModal.classList.remove('on');_ia=null;apprHome();apprCas('Urgences',suiviEnt(id),false,'*');},ids.a);await calme(page,300);
-  await page.fill('#iaAns',CAS('Il se plaint de la cheville.'));await page.click('#iaModal [data-iaread]');await calme(page,300);
+  await page.fill('#iaAns',CAS('Il se plaint de la cheville.',await prompt()));await page.click('#iaModal [data-iaread]');await calme(page,300);
   const REP='Je regarde la cheville.\nJe cherche une douleur osseuse.\nJe fais une radiographie.\nJe surélève le membre.\nJe mets de la glace.\nJe donne un antalgique.\nJe revois le patient le lendemain.';
   await page.evaluate(R=>{document.getElementById('apTa').value=R;},REP);
   await page.click(':is(#apprPage,#apprView) [data-aprelire]');await calme(page,300);
@@ -13940,7 +13943,7 @@ await sec('A904 A905 · un cas sur un chapitre (par défaut tout, « un chapitre
     r6.long&&r6.colle&&r6.fond,JSON.stringify(r6));
   // 6. Un protocole d'un seul sujet (titres « ## ») : pas de chapitres, le texte entier, rien à changer.
   await page.evaluate(id=>{apprHome();apprCas('Urgences',suiviEnt(id));},ids.b);await calme(page,300);const p4=await prompt();
-  await page.fill('#iaAns',CAS('Il est stable.'));await page.click('#iaModal [data-iaread]');await calme(page,300);
+  await page.fill('#iaAns',CAS('Il est stable.',await prompt()));await page.click('#iaModal [data-iaread]');await calme(page,300);
   const g=await page.evaluate(()=>({chg:!!document.querySelector(':is(#apprPage,#apprView) [data-apchap]'),ctx:([...document.querySelectorAll(':is(#apprPage,#apprView) .su-s')].map(x=>x.textContent).find(x=>/Cas fictif/.test(x))||''),ch:_ap.ch}));
   t('A904 · un protocole d’un seul sujet (titres « ## » seulement) : le cas porte sur tout, sans « Changer de chapitre » ni mention de chapitre',
     /Monitorage complet/.test(p4)&&/Surveillance clinique/.test(p4)&&!g.chg&&g.ch===null&&/· Urgences$/.test(g.ctx.trim()),JSON.stringify({g}));
@@ -13950,7 +13953,7 @@ await sec('A904 A905 · un cas sur un chapitre (par défaut tout, « un chapitre
   t('A905 · sans relecture (on se juge seul) : le texte entier, dessiné comme en lecture, sans marque ni repli',h.md&&h.li===6&&h.mk===0&&h.replie===0&&h.more===0,JSON.stringify(h));
   // 8. A907 : une aide — « Voir sur la Page » ouvre la Page au-dessus de la séance, pinçable ; refermée, la séance est là et l'aide prêtée est rendue.
   const k=await page.evaluate(async()=>{const o={};apprHome();const f=fiches.find(x=>Array.isArray(x.blocks)&&x.blocks.length);o.avant=state.fiche?state.fiche.id:null;apprCas('Urgences',f);await __acCalme(300);o.f=f.id;return o;});
-  await page.fill('#iaAns',CAS('Il fait un malaise.'));await page.click('#iaModal [data-iaread]');await calme(page,300);
+  await page.fill('#iaAns',CAS('Il fait un malaise.',await prompt()));await page.click('#iaModal [data-iaread]');await calme(page,300);
   const k2=await page.evaluate(async()=>{const o={},V=document.querySelector(':is(#apprPage,#apprView)');document.getElementById('apTa').value='Je surveille.';V.querySelector('[data-apvoir]').click();await __acCalme(250);
     const b=V.querySelector('[data-appage]');o.bouton=b?b.textContent.trim():'';o.h=b?Math.round(b.getBoundingClientRect().height):0;if(!b)return o;b.click();await __acCalme(500);
     const P=document.getElementById('planModal'),r=P.querySelector('.ai-card').getBoundingClientRect(),dessus=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
@@ -13992,7 +13995,7 @@ await sec('A855 · le cas clinique fictif : écrit d’après le texte, refusé 
     o.dessus=sg.length>0&&!!document.querySelector('.catmenu [data-pickopt]')&&sg[0].getBoundingClientRect().bottom<=document.querySelector('.catmenu [data-pickopt]').getBoundingClientRect().top;
     sg.find(b=>/SMUR/.test(b.textContent)).click();await __acCalme(200);o.lieuOn=(document.querySelector('.catmenu [data-apcasl].on')||{}).textContent==='SMUR'&&!document.getElementById('iaModal').classList.contains('on');
     const L=apprCasEls(),sug=apprCasSujet(),e1=[...document.querySelectorAll('[data-pickopt]')];o.nEls=L.length;o.sugId=sug.id;
-    o.menu1=e1.map(b=>b.dataset.pickopt).slice(0,2).join('|');o.liste=e1.length-2===L.length;o.prop=e1[0].textContent.replace(/\s+/g,' ').trim();o.propOk=o.prop.includes(String(sug.title).trim())&&/Proposé/.test(o.prop);o.hasard=/Au hasard/.test(e1[1].textContent);
+    o.menu1=e1.map(b=>b.dataset.pickopt).slice(0,2).join('|');o.liste=e1.length-3===L.length&&e1[2].dataset.pickopt==='+';/* A1049 : « Un sujet hors de vos aides » suit « Au hasard » */o.prop=e1[0].textContent.replace(/\s+/g,' ').trim();o.propOk=o.prop.includes(String(sug.title).trim())&&/Proposé/.test(o.prop);o.hasard=/Au hasard/.test(e1[1].textContent);
     const autre=L.map(x=>x.e).find(e=>e.id!==sug.id);o.suj=autre.title;o.autreId=autre.id;
     document.querySelector('[data-pickopt="'+autre.id+'"]').click();await __acCalme(300);o.ouvert=document.getElementById('iaModal').classList.contains('on');o.garde=(JSON.parse(localStorage.getItem(spaceKey(APPR_KEY)))||{}).lieu==='SMUR';
     o.demande=document.getElementById('iaPrompt').textContent;o.his=appr.his.length;return o;});
@@ -14006,7 +14009,7 @@ await sec('A855 · le cas clinique fictif : écrit d’après le texte, refusé 
   const r1=await page.evaluate(()=>({err:(document.querySelector('#iaBody .ia-err')||{}).textContent||'',ouvert:document.getElementById('iaModal').classList.contains('on'),run:_ap.v}));
   await page.fill('#iaAns',JSON.stringify({situation:'Trop court.',question:'?'}));await page.click('#iaModal [data-iaread]');await calme(page,200);
   const r2=await page.evaluate(()=>({err:(document.querySelector('#iaBody .ia-err')||{}).textContent||'',run:_ap.v}));
-  await page.fill('#iaAns','```json\n'+JSON.stringify({situation:S,question:'Que faites-vous dans les deux premières minutes ?'})+'\n```');await page.click('#iaModal [data-iaread]');await calme(page,300);
+  await page.fill('#iaAns','```json\n'+JSON.stringify({situation:S,question:'Que faites-vous dans les deux premières minutes ?',cite:citer(await page.evaluate(()=>document.getElementById('iaPrompt').textContent))})+'\n```');await page.click('#iaModal [data-iaread]');await calme(page,300);
   const c=await page.evaluate(()=>{const V=document.querySelector(':is(#apprPage,#apprView)'),q=V.querySelector('.ap-q');return {ferme:!document.getElementById('iaModal').classList.contains('on'),run:_ap.v,
     q:q.textContent,b:q.querySelectorAll('b').length,pre:getComputedStyle(q).whiteSpace,h:q.getBoundingClientRect().height,ta:!!document.getElementById('apTa'),top:(V.querySelector('.ap-top')||{}).textContent||''};});
   const m1=await mesure(':is(#apprPage,#apprView)');
@@ -14039,7 +14042,7 @@ await sec('A855 · le cas clinique fictif : écrit d’après le texte, refusé 
     if(inp){inp.value='hemorr';inp.dispatchEvent(new Event('input',{bubbles:true}));await __acCalme(300);}
     o.apres=[...document.querySelectorAll('[data-pickopt]')].filter(x=>x.getBoundingClientRect().height>0).map(x=>x.textContent.replace(/\s+/g,' ').trim()).join('|');
     document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(200);fiches.length=n0;apprRepaint();return o;});
-  t('A891 · avec beaucoup d’éléments, le menu porte un filtre texte : « hemorr » ne laisse que « Hémorragie du post-partum » (accents ignorés ; sa rangée de la liste, et « Proposé » si c’est lui)',d.filtre&&d.avant===12&&d.apres.split('|').length<=2&&d.apres.split('|').every(x=>/^Hémorragie du post-partum/.test(x))&&/Aide$/.test(d.apres),JSON.stringify({f:d.filtre,avant:d.avant,apres:d.apres}));
+  t('A891 · avec beaucoup d’éléments, le menu porte un filtre texte : « hemorr » ne laisse que « Hémorragie du post-partum » (accents ignorés ; sa rangée de la liste, et « Proposé » si c’est lui)',d.filtre&&d.avant===13/* A1049 : + « Un sujet hors de vos aides » */&&d.apres.split('|').length<=2&&d.apres.split('|').every(x=>/^Hémorragie du post-partum/.test(x))&&/Aide$/.test(d.apres),JSON.stringify({f:d.filtre,avant:d.avant,apres:d.apres}));
   t('A891 · le cas joué n’est pas reproposé ; « Ne plus me le proposer » écarte l’élément du sujet de la semaine et du proposé, le garde dans la liste (« plus proposé ») et se défait au même endroit',
     d.joue&&d.pasRepropose&&d.lien==='Ne plus me le proposer'&&d.ecarte&&d.garde&&d.choisissable,JSON.stringify({joue:d.joue,pr:d.pasRepropose,lien:d.lien,ecarte:d.ecarte,garde:d.garde,ch:d.choisissable}));
   t('A958 · la fin d’un cas : « Cas terminé · vous l’aviez en partie », puis « Un autre cas » (qui rouvre la feuille) · « Ouvrir l’aide » ou « le protocole » · « Terminé » en geste principal ; plus « Révision terminée », « 0 sur 1 » ni « reviendront en premier »',
@@ -14057,7 +14060,7 @@ await sec('A855 · le cas clinique fictif : écrit d’après le texte, refusé 
     o.avant=!!V.querySelector('.su-sub')&&[...V.querySelectorAll('.su-sub')].some(x=>/Cas de la semaine/.test(x.textContent));o.autre=/Un autre cas clinique/.test(V.querySelector('[data-apcasm]').textContent);
     o.id=H[1].e.id;o.titre=String(H[1].e.title).trim();rows[1].click();await __acCalme(400);
     o.ouvert=document.getElementById('iaModal').classList.contains('on');o.demande=document.getElementById('iaPrompt').textContent;return o;});
-  await page.fill('#iaAns','```json\n'+JSON.stringify({situation:S,question:'Que faites-vous dans les deux premières minutes ?'})+'\n```');await page.click('#iaModal [data-iaread]');await calme(page,300);
+  await page.fill('#iaAns','```json\n'+JSON.stringify({situation:S,question:'Que faites-vous dans les deux premières minutes ?',cite:citer(await page.evaluate(()=>document.getElementById('iaPrompt').textContent))})+'\n```');await page.click('#iaModal [data-iaread]');await calme(page,300);
   const w2=await page.evaluate(async id=>{const o={},V=document.querySelector(':is(#apprPage,#apprView)');o.ctx=/Cas fictif écrit par une IA · Régulation/.test(V.textContent);
     document.getElementById('apTa').value='Je régule.';V.querySelector('[data-apvoir]').click();await __acCalme(200);V.querySelector('[data-apjuge="ok"]').click();await __acCalme(200);
     o.fin=_ap.v==='fin';o.note=appr.sem.w===apprWeek()&&appr.sem.f['Régulation']===id&&Object.keys(appr.sem.f).length===1;o.garde=JSON.parse(localStorage.getItem(spaceKey(APPR_KEY))).sem.f['Régulation']===id;
@@ -14070,7 +14073,7 @@ await sec('A855 · le cas clinique fictif : écrit d’après le texte, refusé 
     o.revoirMot=/fait cette semaine · revoir le cas/.test(rows[1].textContent);rows[1].click();await __acCalme(300);
     o.revoir=!M.classList.contains('on')&&_ap.v==='run'&&_ap.sem==='Régulation'&&/Vous arrivez au domicile/.test(cas());
     apprHome();await __acCalme(300);V.querySelectorAll('[data-apsem]')[0].click();await __acCalme(300);o.urgDemande=M.classList.contains('on');
-    document.getElementById('iaAns').value=JSON.stringify({situation:'Un homme de 60 ans est retrouvé par sa femme sur le sol de la cuisine, conscient, pâle, et se plaint d’une douleur thoracique depuis une heure.',question:'Que faites-vous ?'});
+    document.getElementById('iaAns').value=JSON.stringify({situation:'Un homme de 60 ans est retrouvé par sa femme sur le sol de la cuisine, conscient, pâle, et se plaint d’une douleur thoracique depuis une heure.',question:'Que faites-vous ?',cite:_ia.d.texte.split('\n').slice(1).map(l=>l.replace(/^- /,'').trim()).filter(l=>l.length>=10&&l.length<=200).slice(0,12)});
     M.querySelector('[data-iaread]').click();await __acCalme(300);M.classList.remove('on');
     o.urgRun=_ap.v==='run'&&_ap.sem==='Urgences';k('[data-apquit]');await __acCalme(300);
     const r0=()=>V.querySelectorAll('[data-apsem]')[0];o.urgMot=/commencé · reprendre le cas/.test(r0().textContent)&&!/fait cette semaine/.test(r0().textContent);
@@ -14087,6 +14090,109 @@ await sec('A855 · le cas clinique fictif : écrit d’après le texte, refusé 
     w2.ctx&&w2.fin&&w2.note&&w2.garde&&w2.faits==='·✓·'&&w2.pause&&w2.deux===2&&w2.petits===0&&!w2.deb,JSON.stringify(w2));
   t('A1038 · un cas de la semaine n’est écrit qu’une fois : fait, sa rangée dit « revoir le cas » et le rejoue sans demande à l’IA ; commencé puis arrêté, « reprendre le cas » le rejoue sans demande ; la correction montrée suffit à le dire fait ; le texte est gardé sur l’appareil',
     w2.revoirMot&&w2.revoir&&w2.urgDemande&&w2.urgRun&&w2.urgMot&&w2.urgRejoue&&w2.urgFait,JSON.stringify({rm:w2.revoirMot,r:w2.revoir,ud:w2.urgDemande,ur:w2.urgRun,um:w2.urgMot,uj:w2.urgRejoue,uf:w2.urgFait}));
+  await page.close();
+});
+
+/* A1048-A1049 — LE CAS CIBLÉ SUR SON LIEU, ET LE CAS LIBRE. Constat de l'auteur (04/12/2026) : un cas « Régulation » tiré
+   d'une aide SMUR était corrigé par l'aide entière (monitorage, benzodiazépine, EEG). Le cas ciblé ne montre comme attendu
+   que ce que le texte dit de faire DANS CE LIEU ; un élément qui n'en dit rien n'est plus proposé pour ce lieu ; le cas
+   libre, hors des aides, est écrit et corrigé par l'IA, étiqueté, et ne porte aucun texte de l'utilisateur. */
+await sec('A1048-A1049 · le cas ciblé sur son lieu, et le cas libre écrit et corrigé par une IA', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  const reseau=[];page.on('request',q=>{if(!/^http:\/\/localhost/.test(q.url())&&!/^data:|^blob:/.test(q.url()))reseau.push(q.url());});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const EM='# Régulation\n\n- Faire décrire les mouvements anormaux à l’appelant\n- Engager le SMUR si la crise ne cède pas\n- Rappeler l’appelant toutes les cinq minutes\n\n# Sur place\n\n- Monitorage : scope, PA, SpO2\n- Benzodiazépine de première ligne\n- EEG demandé au plus tôt, avis neurologique\n\nUne phrase pour que le texte porte un cas, sans autre consigne.';
+  const id=await page.evaluate(async EM=>{const p=migrateProtocol(Object.assign(blankProtocol(),{title:'État de mal épileptique',body:EM,status:'validated',validatedAt:'2026-01'}));protocols.push(p);
+    veille.pause='inf';veilleSave();ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});iaSave();appr=sanitizeAppr({mode:'ia'});apprSave();apprOpenView();await __acCalme(300);apprCas('Régulation',suiviEnt(p.id));await __acCalme(300);return p.id;},EM);
+  const prompt=()=>page.evaluate(()=>(document.getElementById('iaPrompt')||{}).textContent||'');
+  const S='Un dimanche, 15 h. Une femme appelle le 15 : son mari de 58 ans « ne répond plus », il bave et ses bras se raidissent par secousses depuis plusieurs minutes. Il respire bruyamment.\n\nIl a une épilepsie connue.';
+  const p0=await prompt();
+  await page.fill('#iaAns',JSON.stringify({situation:S,question:'Que faites-vous au téléphone ?',cite:['Engager le SMUR si la crise ne cède pas','Faire décrire les mouvements anormaux à l’appelant','Une consigne inventée par l’IA']}));await page.click('#iaModal [data-iaread]');await calme(page,300);
+  const a=await page.evaluate(async()=>{const V=document.querySelector(':is(#apprPage,#apprView)'),vis=e=>!!e&&e.getClientRects().length>0,o={};
+    o.run=_ap.v==='run';o.cite=_ap.exos[0].cite.join('|');document.getElementById('apTa').value='Je fais décrire la crise et j’envoie le SMUR.';V.querySelector('[data-apvoir]').click();await __acCalme(250);
+    o.sub=[...V.querySelectorAll('.su-sub')].map(x=>x.textContent).join('|');const T=V.querySelector('.ap-md');
+    o.lignes=T?[...T.querySelectorAll('li')].filter(vis).map(l=>l.textContent.trim().slice(0,20)):[];o.mk=T?T.querySelectorAll('.ap-mk').length:-1;
+    o.rub=(V.querySelector('[data-aprub]')||{}).textContent||'';o.more=[...V.querySelectorAll('[data-apmore]')].map(x=>x.textContent).join('|');
+    V.querySelector('[data-iarelire]').click();await __acCalme(300);o.relu=(document.getElementById('iaPrompt')||{}).textContent||'';return o;});
+  t('A1048 · la demande arrête le cas et ses extraits au lieu (« DANS CE LIEU », ce qu’on fait en régulation) et prévoit « {"hors":true} »',
+    /DANS CE LIEU/.test(p0)&&/En régulation : analyser l’appel/.test(p0)&&/\{"hors":true\}/.test(p0)&&/"cite":\["…"\]/.test(p0)&&/=== LIEU ===\nRégulation/.test(p0),p0.slice(0,200));
+  t('A1048 · la correction : « Votre texte, en régulation » ; seules les lignes citées pour ce lieu sont à l’écran, dans l’ordre du texte (l’extrait inventé écarté) ; « Sur place » rangé en une ligne « non citée pour ce lieu », sans marque',
+    a.run&&a.cite==='Faire décrire les mouvements anormaux à l’appelant|Engager le SMUR si la crise ne cède pas'&&/Votre texte, en régulation/.test(a.sub)&&a.lignes.length===2&&/^Faire décrire/.test(a.lignes[0])&&/^Engager le SMUR/.test(a.lignes[1])&&a.mk===0&&a.rub==='+ 1 rubrique non citée pour ce lieu'&&a.more==='+ 1 autre ligne',JSON.stringify(a));
+  t('A1048 · la relecture juge contre les seuls extraits du lieu : le monitorage et la benzodiazépine ne partent pas',
+    /=== TEXTE ===\nFaire décrire les mouvements anormaux à l’appelant\nEngager le SMUR si la crise ne cède pas\n/.test(a.relu)&&!/Monitorage|Benzodiazépine/.test(a.relu),a.relu.slice(-300));
+  // « hors » : le texte ne dit rien de ce lieu
+  await page.evaluate(id=>{iaModal.classList.remove('on');_ia=null;apprHome();apprCas('Urgences',suiviEnt(id));},id);await calme(page,300);
+  await page.fill('#iaAns',JSON.stringify({hors:true}));await page.click('#iaModal [data-iaread]');await calme(page,300);
+  const h=await page.evaluate(id=>({ferme:!document.getElementById('iaModal').classList.contains('on'),home:_ap.v==='home',hl:apprHors(id,'Urgences')&&!apprHors(id,'Régulation'),
+    garde:!!JSON.parse(localStorage.getItem(spaceKey(APPR_KEY))).hl[id+'|Urgences'],toast:/ne dit rien de ce que l’on fait aux urgences/.test(document.body.textContent)}),id);
+  t('A1048 · « hors » : aucun cas n’est joué, la fenêtre se ferme, un mot dit pourquoi ; c’est retenu sur l’appareil, pour ce lieu seulement',h.ferme&&h.home&&h.hl&&h.garde&&h.toast,JSON.stringify(h));
+  // Le cas de la semaine d'un lieu dont l'élément ne dit rien devient un cas libre
+  const w=await page.evaluate(async()=>{const o={},V=document.querySelector(':is(#apprPage,#apprView)');appr.sem={w:'',f:Object.create(null)};
+    const H0=apprCasHebdo(),r=H0.find(c=>c.l==='Régulation');o.avant=!!(r&&r.e);if(!r||!r.e)return o;appr.hl[r.e.id+'|Régulation']=1;apprSave();apprHome();await __acCalme(300);
+    const row=V.querySelector('[data-apsem="Régulation"]');o.mot=row?row.textContent.replace(/\s+/g,' ').trim():'';row.click();await __acCalme(400);
+    o.ouvert=document.getElementById('iaModal').classList.contains('on');o.demande=(document.getElementById('iaPrompt')||{}).textContent||'';o.dit=document.getElementById('iaBody').textContent.replace(/ /g,' ');return o;});
+  t('A1049 · le cas de la semaine d’un lieu que l’élément ne traite pas est un cas libre : « Régulation · Sujet libre », écrit et corrigé par votre IA ; la demande a ses propres règles et ne porte aucun texte',
+    w.avant&&/Régulation\s*· Sujet libre/.test(w.mot)&&/écrit et corrigé par votre IA/.test(w.mot)&&w.ouvert&&/sujet de médecine d’urgence que TU choisis/.test(w.demande)&&/=== SUJETS DES DERNIERS CAS LIBRES ===\naucun/.test(w.demande)&&!/=== TEXTE ===/.test(w.demande)&&!w.demande.includes('Engager le SMUR')&&/aucun texte de vos aides/.test(w.dit),JSON.stringify({w:Object.assign({},w,{demande:w.demande.slice(-160)})}));
+  const L0={sujet:'Crise convulsive prolongée',situation:S,question:'Que faites-vous au téléphone ?',attendus:['Faire mettre le patient en position latérale de sécurité','Engager un SMUR','Donner midazolam 10 mg par voie buccale']};
+  await page.fill('#iaAns',JSON.stringify(L0));await page.click('#iaModal [data-iaread]');await calme(page,200);
+  const d1=await page.evaluate(()=>({err:(document.querySelector('#iaBody .ia-err')||{}).textContent||'',run:_ap.v}));
+  await page.fill('#iaAns',JSON.stringify(Object.assign({},L0,{attendus:L0.attendus.slice(0,2).concat(['Rappeler l’appelant jusqu’à l’arrivée de l’équipe'])})));await page.click('#iaModal [data-iaread]');await calme(page,300);
+  const l=await page.evaluate(async()=>{const V=document.querySelector(':is(#apprPage,#apprView)'),o={};o.run=_ap.v==='run'&&_ap.el===null;
+    o.top=(V.querySelector('.ap-top')||{}).textContent||'';o.ctx=/Cas libre · écrit et corrigé par une IA · Régulation/.test(V.textContent);o.sujetAvant=/Crise convulsive/.test(V.textContent);
+    o.bouton=[...V.querySelectorAll('.ap-foot .btn')].map(b=>b.textContent.trim()).join('|');
+    document.getElementById('apTa').value='PLS, SMUR.';V.querySelector('[data-apvoir]').click();await __acCalme(250);
+    o.sub=[...V.querySelectorAll('.su-sub')].map(x=>x.textContent).join('|');o.sujet=/Sujet\s*: Crise convulsive prolongée/.test(V.textContent.replace(/ /g,' '));
+    o.att=[...V.querySelectorAll('.ap-rev .ap-l')].map(x=>x.textContent);o.ouvrir=!!V.querySelector('[data-apopen],[data-appage]');o.relire=!!V.querySelector('[data-iarelire]');
+    V.querySelector('[data-iarelire]').click();await __acCalme(300);o.relu=(document.getElementById('iaPrompt')||{}).textContent||'';iaModal.classList.remove('on');_ia=null;
+    const his=appr.his.length;V.querySelector('[data-apjuge="part"]').click();await __acCalme(250);
+    o.fin=/Cas terminé · vous l’aviez en partie/.test(V.textContent)&&!V.querySelector('[data-apnoter],[data-apnon],[data-apopen]');o.his=appr.his.length===his&&!Object.keys(appr.res).some(k=>/^null\|/.test(k));
+    const G=JSON.parse(localStorage.getItem(spaceKey(APPR_KEY)));o.fait=G.sem.f['Régulation']==='libre'&&(G.sem.c['Régulation']||{}).id==='libre'&&G.lib.indexOf('Crise convulsive prolongée')>=0;
+    apprHome();await __acCalme(300);const row=V.querySelector('[data-apsem="Régulation"]');o.revoirMot=/fait cette semaine · revoir le cas/.test(row.textContent);row.click();await __acCalme(300);
+    o.rejoue=!document.getElementById('iaModal').classList.contains('on')&&_ap.v==='run'&&_ap.exos[0].libre&&_ap.exos[0].rep.length===3;apprHome();await __acCalme(200);return o;});
+  t('A1049 · une dose dans la correction refuse le cas libre en entier, sur place',/cite une dose ou un volume/.test(d1.err)&&d1.run!=='run',JSON.stringify(d1));
+  t('A1049 · le cas libre se joue : « Cas libre » en tête, l’étiquette « écrit et corrigé par une IA · Régulation » ; le sujet (le diagnostic) n’est pas montré avant la correction ; « Voir la correction »',
+    l.run&&/Cas libre/.test(l.top)&&l.ctx&&!l.sujetAvant&&/Voir la correction/.test(l.bouton),JSON.stringify(l));
+  t('A1049 · la correction est étiquetée « Correction écrite par une IA · non sourcée, à vérifier », le sujet dit ensuite, trois attendus ; ni « Ouvrir l’aide » ni « Voir sur la Page » ; la relecture juge contre la correction',
+    /Correction écrite par une IA · non sourcée, à vérifier/.test(l.sub)&&l.sujet&&l.att.length===3&&!l.ouvrir&&l.relire&&/=== TEXTE ===\nFaire mettre le patient en position latérale de sécurité\nEngager un SMUR/.test(l.relu),JSON.stringify(Object.assign({},l,{relu:l.relu.slice(-200)})));
+  t('A1049 · la fin d’un cas libre ne renvoie à aucun élément (ni suivi, ni « Ne plus me le proposer ») ; rien dans l’historique ni les résultats ; fait cette semaine, gardé, rejoué sans redemander',
+    l.fin&&l.his&&l.fait&&l.revoirMot&&l.rejoue,JSON.stringify(l));
+  // La feuille « Un cas clinique » offre le cas libre ; A1050 : puis « Avec quelle source ? » — sans source, un document, PubMed
+  const f=await page.evaluate(async()=>{const V=document.querySelector(':is(#apprPage,#apprView)');V.querySelector('[data-apcasm]').click();await __acCalme(300);
+    const b=document.querySelector('.catmenu [data-pickopt="+"]'),o={txt:b?b.textContent.replace(/\s+/g,' ').trim():''};if(b){b.click();await __acCalme(300);}
+    const M=[...document.querySelectorAll('.catmenu.popmenu')].pop();o.menu=M?M.getAttribute('aria-label')||'':'';o.src=M?[...M.querySelectorAll('[data-pickopt]')].map(x=>x.textContent.replace(/\s+/g,' ').trim()).join('|'):'';
+    const sans=M&&M.querySelector('[data-pickopt=""]');if(sans){sans.click();await __acCalme(300);}
+    o.ouvert=document.getElementById('iaModal').classList.contains('on')&&_ia&&_ia.k==='cas'&&!!_ia.d.libre&&!_ia.d.doc;o.vus=/=== SUJETS DES DERNIERS CAS LIBRES ===\nCrise convulsive prolongée/.test((document.getElementById('iaPrompt')||{}).textContent||'');
+    iaModal.classList.remove('on');_ia=null;o.garde=appr.src==='';return o;});
+  t('A1049 A1050 · la feuille offre « Un sujet hors de vos aides » ; il demande « Avec quelle source ? » — un document, une recommandation de PubMed, sans source ; sans source, la demande porte les derniers sujets libres',
+    /Un sujet hors de vos aides/.test(f.txt)&&/non sourcé/.test(f.txt)&&/Avec quelle source/.test(f.menu)&&/^Un document.*\|Une recommandation de PubMed.*\|Sans source/.test(f.src)&&f.ouvert&&f.vus&&f.garde,JSON.stringify(f));
+  // A1050 — un document : chaque attendu garde sa phrase retrouvée dans le document, les autres écartés
+  const DOC='Recommandation fictive.\nLe régulateur engage une équipe médicalisée lorsque la crise dure plus de cinq minutes.\nUne benzodiazépine est administrée en première intention.\nLa glycémie capillaire est mesurée sans délai.';
+  await page.evaluate(DOC=>apprCasLibre('SMUR',false,{k:'doc',nom:'Reco état de mal.pdf',t:DOC,o:'Reco état de mal · 3 pages'}),DOC);await calme(page,300);
+  const pd=await prompt();
+  await page.fill('#iaAns',JSON.stringify({sujet:'État de mal',situation:S,question:'Que faites-vous sur place ?',attendus:[{t:'Benzodiazépine en première intention',src:'Une benzodiazépine est administrée en première intention.'},{t:'Glycémie capillaire sans délai',src:'La glycémie capillaire est mesurée sans délai.'},{t:'Une ligne inventée',src:'Cette phrase n’est pas dans le document.'}]}));await page.click('#iaModal [data-iaread]');await calme(page,300);
+  const sd=await page.evaluate(async()=>{const V=document.querySelector(':is(#apprPage,#apprView)'),o={};o.ctx=/Cas libre · écrit par une IA d’après un document · SMUR/.test(V.textContent);
+    document.getElementById('apTa').value='Benzo.';V.querySelector('[data-apvoir]').click();await __acCalme(250);const t=V.textContent.replace(/\u00a0/g,' ');
+    o.sub=/Correction écrite par une IA, chaque ligne retrouvée dans le document/.test(t);o.source=/Source : Reco état de mal · 3 pages/.test(t);
+    o.lignes=[...V.querySelectorAll('.ap-rev .ap-l')].map(x=>x.textContent.replace(/\s+/g,' ').trim());o.toast=/1 ligne de la correction a été écartée/.test(document.body.textContent);apprHome();await __acCalme(200);return o;});
+  t('A1050 · sur un document : la demande porte ses règles et le DOCUMENT ; chaque attendu s’affiche avec sa phrase du document, l’inventé écarté et dit ; « Correction écrite par une IA, chaque ligne retrouvée dans le document », la source nommée',
+    /=== DOCUMENT ===\nRecommandation fictive/.test(pd)&&/copiée À L’IDENTIQUE/.test(pd)&&sd.ctx&&sd.sub&&sd.source&&sd.lignes.length===2&&/^Benzodiazépine en première intention\s*« Une benzodiazépine est administrée/.test(sd.lignes[0])&&sd.toast,JSON.stringify(sd));
+  // A1050 — PubMed : une recommandation récente du lieu, lue sur son résumé (réponses de PubMed simulées)
+  const AB='Prehospital management of status epilepticus. '.repeat(16)+'Emergency medical dispatchers should identify ongoing seizures by asking about abnormal movements.';
+  let pmq='';await page.route('**/eutils.ncbi.nlm.nih.gov/**',r=>{const u=r.request().url();if(/esearch/.test(u)){pmq=decodeURIComponent(u);return r.fulfill({contentType:'application/json',body:JSON.stringify({esearchresult:{idlist:['38000001']}})});}
+    return r.fulfill({contentType:'text/xml',body:'<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>38000001</PMID><Article><Journal><JournalIssue><PubDate><Year>2024</Year></PubDate></JournalIssue><ISOAbbreviation>Eur J Emerg Med</ISOAbbreviation></Journal><ArticleTitle>Guideline on prehospital seizures</ArticleTitle><Abstract><AbstractText>'+AB+'</AbstractText></Abstract></Article></MedlineCitation></PubmedArticle></PubmedArticleSet>'});});
+  await page.evaluate(async()=>{const V=document.querySelector(':is(#apprPage,#apprView)');V.querySelector('[data-apcasm]').click();await __acCalme(300);document.querySelector('.catmenu [data-pickopt="+"]').click();await __acCalme(300);
+    [...document.querySelectorAll('.catmenu.popmenu')].pop().querySelector('[data-pickopt="pm"]').click();});
+  await page.waitForFunction(()=>document.getElementById('iaModal').classList.contains('on')&&_ia&&_ia.d&&_ia.d.doc,null,{timeout:8000}).catch(()=>{});
+  const pp=await prompt();
+  await page.fill('#iaAns',JSON.stringify({sujet:'Crise convulsive',situation:S,question:'Que faites-vous ?',attendus:[{t:'Faire décrire les mouvements anormaux',src:'Emergency medical dispatchers should identify ongoing seizures by asking about abnormal movements.'},{t:'Prise en charge préhospitalière de l’état de mal',src:'Prehospital management of status epilepticus.'}]}));await page.click('#iaModal [data-iaread]');await calme(page,300);
+  const sp=await page.evaluate(async()=>{const V=document.querySelector(':is(#apprPage,#apprView)'),o={run:_ap.v==='run',ctx:/d’après PubMed/.test(V.textContent)};
+    document.getElementById('apTa').value='Je fais décrire.';V.querySelector('[data-apvoir]').click();await __acCalme(250);const t=V.textContent.replace(/\u00a0/g,' ');
+    o.sub=/chaque ligne retrouvée dans le résumé/.test(t);o.source=/Source : PMID 38000001 · Guideline on prehospital seizures · Eur J Emerg Med, 2024/.test(t);o.pm=appr.pm.indexOf('38000001')>=0&&appr.src==='pm';apprHome();await __acCalme(200);return o;});
+  await page.unroute('**/eutils.ncbi.nlm.nih.gov/**');
+  t('A1050 · PubMed : la requête ne cherche que des recommandations du lieu (rien de l’utilisateur) ; le résumé part comme DOCUMENT ; la correction dit « retrouvée dans le résumé » et sa source (PMID, titre, revue, année) ; la recommandation jouée est retenue, le choix aussi',
+    /guideline\[pt\]/.test(pmq)&&/hasabstract/.test(pmq)&&/Emergency (Service, Hospital|Medical)/.test(pmq)&&!/État de mal|Crise/.test(pmq)&&/=== DOCUMENT ===\nGuideline on prehospital seizures/.test(pp)&&sp.run&&sp.ctx&&sp.sub&&sp.source&&sp.pm,JSON.stringify({pmq:pmq.slice(-200),sp}));
+  t('A1048 A1049 · aucune requête hors de l’application (copier-coller), hors PubMed simulé à sa demande (A1050)',reseau.filter(u=>!/eutils\.ncbi\.nlm\.nih\.gov/.test(u)).length===0,JSON.stringify(reseau.slice(0,3)));
   await page.close();
 });
 
@@ -14108,7 +14214,7 @@ await sec('A950 · le garde-fou des touchers : chaque départ d’un cas cliniqu
     const L=apprCasEls().map(x=>x.e),sug=apprCasSujet();const autres=L.filter(e=>e.id!==sug.id&&e.id!==p.id);
     return {p:p.id,chap:apprChapitres(TR).findIndex(c=>c.t==='Cheville'),x:autres[0].id,xt:String(autres[0].title).trim(),y:autres[1].id,yt:String(autres[1].title).trim(),n:L.length,
       sem:apprCasHebdo().map(c=>({l:c.l,t:String(c.e.title).trim()}))};},TR);
-  const CAS=JSON.stringify({situation:'Un homme de 40 ans a glissé dans un escalier. Il ne peut pas reprendre l’appui et désigne la zone douloureuse, sans autre plainte.',question:'Que faites-vous ?'});
+  const CAS=p=>JSON.stringify({situation:'Un homme de 40 ans a glissé dans un escalier. Il ne peut pas reprendre l’appui et désigne la zone douloureuse, sans autre plainte.',question:'Que faites-vous ?',cite:citer(p)});
   const etat=()=>page.evaluate(()=>{const M=[...document.querySelectorAll('.catmenu.popmenu')].pop(),on=M&&M.querySelector('[data-apcasl].on');
     return {ia:document.getElementById('iaModal').classList.contains('on')&&!!_ia&&_ia.k==='cas',prompt:_ia&&_ia.prompt||'',menu:M?M.getAttribute('aria-label')||'':'',
       feuille:!!(M&&M.querySelector('[data-apcasl]')),lieu:on?on.dataset.apcasl:'',opts:M?[...M.querySelectorAll('[data-pickopt]')].map(b=>b.dataset.pickopt):[],
@@ -14118,7 +14224,7 @@ await sec('A950 · le garde-fou des touchers : chaque départ d’un cas cliniqu
     await page.evaluate(async()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));const m=document.getElementById('iaModal');m.classList.remove('on');_ia=null;apprHome();apprOpenView();await __acCalme(250);});
     await tap(g.sem?`:is(#apprPage,#apprView) [data-apsem="${g.sem}"]`:':is(#apprPage,#apprView) [data-apcasm]');
     for(let k=0;k<12;k++){const s=await etat();
-      if(s.ia){if(g.but(s.prompt))return n;await page.fill('#iaAns',CAS);await tap('#iaModal [data-iaread]');continue;}
+      if(s.ia){if(g.but(s.prompt))return n;await page.fill('#iaAns',CAS(s.prompt));await tap('#iaModal [data-iaread]');continue;}
       if(/Sur quel chapitre/.test(s.menu)){await tap(`.catmenu [data-pickopt="${g.chap}"]`);continue;}
       if(s.feuille&&s.lieu!==g.lieu){await tap(`.catmenu [data-apcasl="${g.lieu}"]`);continue;}
       if(s.feuille&&g.chap!=null&&s.chs.indexOf(g.el)>=0){await tap(`.catmenu [data-apcasch="${g.el}"]`);continue;}
