@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.10.3] — 2026-12-04
+Un protocole illustré s'ouvre vite (A1070). Rien à faire sur le serveur ; aucun changement du modèle ; le plafond de
+10 Mo d'images par aide ou par protocole ne change pas.
+
+- **Les images ne sont plus recopiées dans la page.** Chaque photo y était écrite deux fois, pour l'affichage et pour
+  l'agrandissement. Elle se montre désormais par une adresse locale, faite une fois et resservie. Mesuré avec un
+  processeur ralenti six fois (un téléphone d'entrée de gamme) : ouvrir un protocole de 20 Mo d'images passe de 2,3 à
+  2,8 s à 0,7 à 1 s la première fois, puis à environ 0,2 s.
+- **Préparé à l'avance.** Les protocoles illustrés que vous ouvrez le plus, et ceux qu'une aide cite dès qu'on l'ouvre,
+  sont préparés en fond, quand l'app est au calme : ils s'ouvrent en 0,2 s environ même la première fois.
+- **L'éditeur d'un protocole illustré s'ouvre aussi plus vite** (10 Mo d'images : 3,7 s → 2,3 s, même téléphone).
+
 ## [6.10.1] — 2026-12-04
 Un élément illustré s'édite sans à-coups (A1051). Rien à faire sur le serveur ; aucun changement du modèle ; le plafond
 de 10 Mo d'images par aide ou par protocole ne change pas.
@@ -441,15 +453,3 @@ Créer un protocole avec une IA, et chercher ses valeurs dans le document joint 
   corrigée.
 - Le contrôle vaut pour tout protocole qui a un PDF joint. Il n'existe que dans l'éditeur, jamais en session.
 - Limite : un PDF numérisé, sans texte, ne peut pas être lu ; l'écran le dit.
-
-## [5.192.0] — 2026-12-01
-« L'IA peut lire cette bibliothèque » (A899). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à
-redéployer.**
-- Modifier la bibliothèque : un bloc « IA ». Son administrateur peut la fermer à l'IA ; fermer se confirme, rouvrir
-  non. Les autres membres lisent l'état.
-- Fermée : aucun de ses éléments n'est envoyé à une IA, quel que soit le réglage de ses membres — ni lecture d'une
-  parution, ni lecture d'office, ni relecture, ni cas clinique, ni veille app fermée, ni copier-coller.
-- Ces éléments restent cherchés dans PubMed, lus et révisés sans IA.
-- Le serveur refuse aussi une demande pour une bibliothèque fermée, avant de la compter.
-- Ouverte par défaut : rien ne change pour les bibliothèques existantes.
-- Limite : un autre appareil l'apprend à sa synchronisation suivante.

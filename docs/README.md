@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A1051** à la v6.10.1 (lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A1070** à la v6.10.3 (lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -660,6 +660,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1049 | `lot-v6-9.md` | Le cas libre, hors des aides : l'IA choisit le sujet et écrit la correction, étiquetée « non sourcée, à vérifier », aucune dose, aucun texte de l'utilisateur envoyé ; aussi le cas de la semaine d'un lieu non traité — décision de l'auteur, § 2 réécrit d'abord |
 | A1050 | `lot-v6-10.md` | La source d'un cas libre, au choix : sans source, un document (PDF lu sur l'appareil) ou une recommandation de PubMed (résumé) ; chaque ligne de la correction porte sa phrase du document, retrouvée à la lettre — complète A1049 |
 | A1051 | `lot-v6-10-1.md` | Un élément illustré s'édite sans recopier ses images à chaque frappe : `safeImg` retient ce qui a passé sa grammaire ; signature du brouillon par jetons d'images (`edSig`, `edUnsig`, `edSigReset`) pour `draftBase`, l'anneau ↶, le parc ; copie qui partage les images (`clonePartage`) — mesuré : une touche à 20 Mo, processeur ×4, de 4-5 s à 0,1 s ; le plafond de 10 Mo ne change pas (précise A759) |
+| A1070 | `lot-v6-10-3.md` | Un protocole illustré s'ouvre vite : l'image se montre par une adresse locale `blob:` faite une fois (`imgUrl`, `_imgUrls`, `imgUrlMenage`), préparée en fond pour les protocoles les plus ouverts et ceux qu'une aide cite (`imgUrlPrepare`, `imgPrepFrequents`, `imgPrepLies`) ; chargement à la demande reporté (décision de l'auteur) |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |

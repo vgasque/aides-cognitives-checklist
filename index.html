@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-LzzlAWwzBgFLEHGSOPhDYkmU6JDTF1Fe5k9Qo4ls8zo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-BXPwbih70Oh6D4kThv7LiAy4NCNjFTeCRzvV3iR3aD4='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11923,7 +11923,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.10.1';
+const APP_VERSION='6.10.3';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -12877,7 +12877,7 @@ function mdRender(src,ctx){ctx=ctx||{};
     const cap=caption||im.caption||'';
     // Défense en profondeur : data-URL revalidée ICI (safeImg) — mdRender reste sûr même si
     // un futur appelant lui passait des images non passées par migrate/migrateProtocol.
-    const data=safeImg(im.data);if(!data)return '';
+    const data=imgUrl(im.data);if(!data)return '';   // A1070 : l'adresse locale de l'image, jamais sa data-URL recopiée
     const dim=((im.w|0)>0&&(im.h|0)>0)?' width="'+(im.w|0)+'" height="'+(im.h|0)+'"':'';   // A664 : entiers, même sans migrate
     // TAILLE (v4.4.3) : PAR IMAGE, portée par le modèle (im.scale) et rendue par une CLASSE issue
     // d'un jeu fermé — jamais un nombre interpolé dans un style. Les dimensions intrinsèques
@@ -13205,6 +13205,38 @@ const _safeImgOk=new Set();
 const safeImg=d=>{if(typeof d!=='string')return null;if(_safeImgOk.has(d))return d;
   if(!/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=\s]{0,6000000}$/i.test(d))return null;
   if(_safeImgOk.size>=1500)_safeImgOk.clear();_safeImgOk.add(d);return d;};
+/* A1070 — UNE IMAGE SE MONTRE PAR UNE ADRESSE LOCALE (`blob:`), PLUS PAR SA DATA-URL RECOPIÉE DANS LA PAGE. Mesuré : le
+   rendu d'un protocole illustré écrivait chaque photo DEUX fois dans son HTML (`src` et `data-full`, ≈ 500 000 caractères
+   par photo) — 10 Mo d'images, ≈ 27 M de caractères à analyser à chaque ouverture. L'adresse est faite UNE fois par image
+   (par VALEUR de la data-URL, qui a passé `safeImg`) et resservie ; l'octet affiché est celui de la data-URL, rien d'autre
+   ne change (le modèle, le stockage, la synchro, l'export gardent la data-URL). Les deux décodeurs sautent les blancs. Bornée : au-delà de 600, les adresses
+   qu'aucune image affichée n'utilise sont rendues. Échec de la conversion : la data-URL, comme avant. */
+const _imgUrls=new Map();
+const _b64Octets=b=>{if(typeof Uint8Array.fromBase64==='function')return Uint8Array.fromBase64(b);
+  const s=atob(b),a=new Uint8Array(s.length);for(let k=0;k<s.length;k++)a[k]=s.charCodeAt(k);return a;};
+function imgUrlMenage(){const vus=new Set();document.querySelectorAll('img[src^="blob:"]').forEach(x=>vus.add(x.getAttribute('src')));
+  for(const [d,u] of _imgUrls)if(!vus.has(u)){try{URL.revokeObjectURL(u);}catch(e){}_imgUrls.delete(d);}}
+function imgUrl(d){const data=safeImg(d);if(!data)return null;const c=_imgUrls.get(data);if(c)return c;let u;
+  try{const i=data.indexOf(','),m=data.slice(5,data.indexOf(';')).toLowerCase();
+    u=URL.createObjectURL(new Blob([_b64Octets(data.slice(i+1))],{type:m}));}catch(e){return data;}
+  if(_imgUrls.size>=600)imgUrlMenage();_imgUrls.set(data,u);return u;}
+/* A1070 — L'ADRESSE SE PRÉPARE EN FOND pour les protocoles qu'on va probablement ouvrir : mesuré, la conversion est les deux
+   tiers de la PREMIÈRE ouverture (0,5 à 0,9 s à 20 Mo, processeur ralenti ×4-×6). Une image par tranche de repos du
+   navigateur (`_idle`), jamais pendant un geste ; bornée à 60 Mo d'images par appel. Rien ne change si elle n'a pas eu
+   lieu : l'ouverture convertit ce qui manque, comme avant. */
+const IMG_PREP_MAX=60*1048576;let _imgPrepQ=[],_imgPrepOn=false;
+function imgUrlPrepare(ents){let o=0;
+  for(const e of (ents||[]))for(const im of ((e&&e.images)||[])){const d=im&&im.data;if(typeof d!=='string'||_imgUrls.has(d))continue;
+    o+=d.length*0.75;if(o>IMG_PREP_MAX)break;_imgPrepQ.push(d);}
+  if(_imgPrepQ.length&&!_imgPrepOn){_imgPrepOn=true;_idle(_imgPrepRun);}}
+function _imgPrepRun(dl){const t0=performance.now();
+  while(_imgPrepQ.length){imgUrl(_imgPrepQ.shift());if(dl&&typeof dl.timeRemaining==='function'?dl.timeRemaining()<6:performance.now()-t0>8)break;}
+  if(_imgPrepQ.length)_idle(_imgPrepRun);else _imgPrepOn=false;}
+// Les protocoles illustrés les plus ouverts (5), puis ceux qu'une aide cite : ce qu'on ouvrira probablement.
+function imgPrepFrequents(){const now=Date.now();
+  return protocols.filter(p=>p&&!p.deletedAt&&(p.images||[]).length).map(p=>[p,frecencyScore(_frecency[p.id],now)]).filter(x=>x[1]>0)
+    .sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);}
+const imgPrepLies=f=>((f&&f.links)||[]).map(id=>protocols.find(x=>x.id===id&&!x.deletedAt)).filter(p=>p&&(p.images||[]).length);
 const sstr=(v,max)=>String(v==null?'':v).slice(0,max||5000);
 // Documents PDF joints : le BLOB vit dans le store IndexedDB 'attachments' (jamais en base64 dans
 // la fiche) ; la fiche ne porte que des MÉTADONNÉES légères {id, name, size}.
@@ -18594,6 +18626,7 @@ async function load(){
   updateStorageInfo();
   gcAttachments(allFiches.concat(allProtocols));   // nettoyage des blobs PDF orphelins (non bloquant)
   setTimeout(()=>{vidDimRattraper().catch(()=>{});},4000);   // A783 : hors du premier rendu
+  setTimeout(()=>{try{imgUrlPrepare(imgPrepFrequents());}catch(e){}},5000);   // A1070 : les protocoles les plus ouverts, au repos
   /* Index de recherche des documents : chargé APRÈS le premier rendu, jamais avant — l'accueil
      n'attend rien. Aucun PDF n'est ouvert ici et pdf.js n'est pas touché : on ne lit que le
      store 'attidx' (quelques dizaines de Ko). Tant qu'il n'est pas là, la recherche se comporte
@@ -24381,10 +24414,10 @@ const mdSrcVid=src=>{const m=String(src||'').trim().match(/^!\[[^\]]{0,300}\]\(v
    un seul chemin d'écriture par appelant. La largeur vient d'une CLASSE du jeu fermé (MD_SC), jamais d'un nombre interpolé. */
 /* A789 (amende A584, A785) : `vue` — le bloc ouvert ne montre plus que l'aperçu à sa largeur (sans poignée ni crans) :
    la largeur se règle sur le document, un seul réglage (« les deux sélecteurs en compétition », signalé par l'auteur). */
-function mdVueHtml(im,vid,w){const sc=w?0:_scale(im.scale),data=!vid&&safeImg(im.data);if(!vid&&!data)return '';
+function mdVueHtml(im,vid,w){const sc=w?0:_scale(im.scale),data=!vid&&imgUrl(im.data);if(!vid&&!data)return '';
   return `<div class="mds-frame"><span class="mds-img${w?(MD_MW[w]||'').replace(' mw ',' '):(MD_SC[sc]||'')}">${vid?(vidPosterHtml(im,'mds-vpo')||`<span class="mds-vph">${uiIcon('play',22)}<span>Vidéo</span></span>`):`<img src="${data}" alt="">`}</span></div>`
     +`<p class="hint">Largeur : ${w||sc||100} % — pour la régler, touchez ${vid?'la vidéo':'l’image'} dans le document et tirez son bord.</p>`;}
-function mdSizeHtml(im,attr,head,vid,w){const sc=w?(MD_SCALES.indexOf(w)>=0?w:0):_scale(im.scale),data=!vid&&safeImg(im.data);if(!vid&&!data)return '';   // A785 : `w`, la part écrite sur l'emplacement
+function mdSizeHtml(im,attr,head,vid,w){const sc=w?(MD_SCALES.indexOf(w)>=0?w:0):_scale(im.scale),data=!vid&&imgUrl(im.data);if(!vid&&!data)return '';   // A785 : `w`, la part écrite sur l'emplacement
   // A775 : une vidéo se règle au même cadre — un réceptacle (glyphe et mot) à la place de l'image.
   return `<div class="mds-frame" data-mdsframe><span class="mds-img${w?(MD_MW[w]||'').replace(' mw ',' '):(MD_SC[sc]||'')}">${vid?`<span class="mds-vph">${uiIcon('play',22)}<span>Vidéo</span></span>`:`<img src="${data}" alt="">`}`
     +`<span class="mds-grip" data-mdsgrip aria-hidden="true" title="Tirer pour régler la taille"></span><span class="mds-tip" hidden></span></span></div>`
@@ -25689,7 +25722,7 @@ function imgAttNode(f,b){if(!b||b.image||!b.imageRef)return '';const a=((f&&f.im
   return a?'<span class="node-iatt" data-iatt="'+esc(a.id)+'" data-isz="'+(a.size|0)+'">'+imgAttBox(a)+'</span>':'';}
 /* L'IMAGE ARRIVE : elle prend la place de chaque réceptacle à l'écran, sans re-rendu (nœuds créés, jamais d'innerHTML —
    règle 4). Rend le nombre de réceptacles remplacés. */
-function imgPose(id,im){const data=safeImg(im&&im.data);if(!data)return 0;let n=0;
+function imgPose(id,im){const data=imgUrl(im&&im.data);if(!data)return 0;let n=0;   // A1070
   document.querySelectorAll('[data-iatt="'+CSS.escape(String(id))+'"]').forEach(h=>{const box=h.querySelector('.md-ibox');if(!box)return;
     const bloc=h.classList.contains('node-iatt'),el=new Image(),cap=bloc?'':(h.dataset.icap||im.caption||'');
     if((im.w|0)>0&&(im.h|0)>0){el.width=im.w|0;el.height=im.h|0;}
@@ -25979,7 +26012,7 @@ function mdTblHtml(){const w=_mdTw,{g,fr,fc,hh,hc}=w,n=g[0].length,R=g.length,P=
   const isH=(r,c)=>(hh&&r===0)||(hc&&c===0&&!(hh&&r===0));
   const lbl=(r,c)=>hh&&r===0?'En-tête '+(c+1):mdTblRowName(w,r)+', '+mdTblColName(w,c);
   const med=(x,i)=>{let inner;
-    if(x.k==='img'){const im=P&&(P.images||[]).find(y=>y.id===x.id),d=im&&safeImg(im.data);inner=d?`<img src="${d}" alt="">`:`<span class="mdg-vph">${uiIcon('camera',18)}<span>Image</span></span>`;}
+    if(x.k==='img'){const im=P&&(P.images||[]).find(y=>y.id===x.id),d=im&&imgUrl(im.data);inner=d?`<img src="${d}" alt="">`:`<span class="mdg-vph">${uiIcon('camera',18)}<span>Image</span></span>`;}
     else{const v=P&&(P.videos||[]).find(y=>y.id===x.id);inner=vidPosterHtml(v,'mdg-vpo')||`<span class="mdg-vph">${uiIcon('play',20)}<span>Vidéo</span></span>`;}   // A791
     return `<div class="mdg-med">${inner}<button type="button" class="mdg-rm" data-mdgrm="${i}" aria-label="Retirer ${x.k==='vid'?'la vidéo':'l’image'} de la case">✕</button></div>`;};
   const cell=(v,r,c)=>{const s=mdCellSplit(v);
@@ -26159,7 +26192,7 @@ function mdTblMedMenu(btn,w,k,r,c,copie){const p=w.p,vid=k==='vid',M=((vid?p.vid
   const O=[{val:'+',name:'Depuis l’appareil…',sub:vid?'MP4 · MOV · WebM':'photo, capture, galerie',ic:uiIcon(vid?'play':'camera',18)}];
   let nTxt=0;
   if(M.length){O.push({head:(vid?'Vidéos':'Images')+' de ce protocole · '+M.length});
-    M.forEach((x,i)=>{const d=!vid&&safeImg(x.data),l=lieu(x.id);if(l.txt)nTxt++;
+    M.forEach((x,i)=>{const d=!vid&&imgUrl(x.data),l=lieu(x.id);if(l.txt)nTxt++;
       O.push({val:x.id,name:vid?(x.name||'Vidéo '+(i+1)):(x.caption||'Image '+(i+1)),sub:l.t,
         ic:vid?(safeImg(x.poster)?`<img class="mm-thumb" src="${safeImg(x.poster)}" alt="">`:uiIcon('play',18)):(d?`<img class="mm-thumb" src="${d}" alt="">`:uiIcon('camera',18))});});}
   if(entier&&!copie&&nTxt)O.push({val:'∗copie',name:'Copier plutôt que déplacer…',sub:'le média reste aussi à sa place',ic:uiIcon('copy',18)});
@@ -26190,7 +26223,7 @@ function mdTblMedRm(b,r,c,i){const w=_mdTw;if(!w)return;const m=mdCellSplit(w.g[
    lecture ; un clic pose (au doigt : toucher choisit, « Mettre ici » confirme — un défilement ne déplace rien) ; « ＋ Ligne »,
    « ＋ Colonne » : une case neuve. `cb({r,c,add})` écrit, en une fois, chez l'appelant. */
 function mdTblChoisir(src,p,X,cb){const t=mdTableAt(src,0);if(!t||!X.length)return;const g=t.hh?[t.head].concat(t.rows):t.rows,coarse=matchMedia('(pointer:coarse)').matches;
-  const thumb=m=>{const im=m.k==='img'&&(p.images||[]).find(y=>y&&y.id===m.id),d=im&&safeImg(im.data);
+  const thumb=m=>{const im=m.k==='img'&&(p.images||[]).find(y=>y&&y.id===m.id),d=im&&imgUrl(im.data);
     return d?`<img class="mdch-th" src="${d}" alt="">`:`<span class="mdch-th">${uiIcon(m.k==='vid'?'play':'camera',14)}</span>`;};
   const col=c=>(t.hh?mdCellSplit(g[0][c]).txt.replace(/\s+/g,' ').trim():'')||'colonne '+(c+1);
   const nom=(r,c)=>'Dans la case '+(t.hh&&r===0?'d’en-tête':'Ligne '+(r+(t.hh?0:1)))+', '+col(c);
@@ -26268,7 +26301,7 @@ function mdTblRowMenu(btn,r){const w=_mdTw;if(!w)return;w.fr=r;const R=w.g.lengt
 function mdMedMenu(trig,p,kind,title,ctx,onRefs,multi){const vid=kind==='vid',L=((vid?p.videos:p.images)||[]),tag=vid?'vid':'img';
   const O=[{val:'+',name:'Depuis l’appareil…',sub:vid?'MP4 · MOV · WebM':'photo, capture, galerie',ic:uiIcon(vid?'play':'camera',18)}];
   if(L.length){O.push({head:(vid?'Vidéos':'Images')+' de ce protocole · '+L.length});
-    L.forEach((x,i)=>{const d=!vid&&safeImg(x.data);O.push({val:x.id,name:vid?(x.name||'Vidéo '+(i+1)):(x.caption||'Image '+(i+1)),
+    L.forEach((x,i)=>{const d=!vid&&imgUrl(x.data);O.push({val:x.id,name:vid?(x.name||'Vidéo '+(i+1)):(x.caption||'Image '+(i+1)),
       ic:vid?(safeImg(x.poster)?`<img class="mm-thumb" src="${safeImg(x.poster)}" alt="">`:uiIcon('play',18)):(d?`<img class="mm-thumb" src="${d}" alt="">`:uiIcon('camera',18)),sub:vid&&x.dur?vidDur(x.dur):undefined});});}   // A791
   openPickMenu(trig.parentNode,{aria:title,title,ctx,trigger:trig,...deskFlot(),options:O,   // A793 : la liste des médias garde son filtre, sans clavier d'office au doigt
     onPick:v=>{if(v!=='+')return onRefs(['![]('+tag+':'+v+')']);
@@ -26906,7 +26939,7 @@ function renderProtocolEdit(){
     refresh:()=>{const pv=document.getElementById('mdPreview');if(pv){pv.innerHTML=mdPvHtml(p);mdFoldApply(pv,p.id);}
       ta.dispatchEvent(new Event('input',{bubbles:false}));},
     goTo:(im,r)=>{const box=document.getElementById(live?'mdDoc':'mdPreview');
-      if(box&&(live||state.mdPv==='p')){const g=[...box.querySelectorAll('img')].filter(x=>x.getAttribute('src')===im.data)[r];
+      if(box&&(live||state.mdPv==='p')){const g=[...box.querySelectorAll('img')].filter(x=>x.getAttribute('src')===imgUrl(im.data))[r];   // A1070 : l'image affichée porte son adresse locale
         if(g)(g.closest('.mdb')||g).scrollIntoView({block:'center'});return;}
       let c=0,n=0;for(const l of ta.value.split('\n')){if(miHas(l,im.id)){if(n===r)break;n++;}c+=l.length+1;}
       ta.focus({preventScroll:true});ta.setSelectionRange(c,c);ta.scrollIntoView({block:'center'});mdCaretSync(ta,p);}};
@@ -37128,7 +37161,7 @@ setInterval(()=>{const k=_editKind();if(!k){_lastParked=null;return;}
    l'alarme) ; et reduced-motion coupe tout. ⚠ Le rendu devient ASYNCHRONE d'une frame sous VT :
    ne l'employer que sur des navigations demandées d'un tap, jamais dans un chemin qui relit le
    DOM juste après (les harnais attendent sur CONDITIONS réelles, ils n'y sont pas sensibles). */
-function openRead(id){const f=fiches.find(x=>x.id===id);if(!f)return;bumpUsage(id);flowScroll={left:null,top:0};state.rtOpen=false;state.railTkOpen=undefined;state.railLadOpen=undefined;state.noteEdit=false;state.confOpen=undefined;state.previewFrom=null;state.flowEnded=false;state.readMode=currentReadMode();state.ovFold={};state.ovVerify=null;
+function openRead(id){const f=fiches.find(x=>x.id===id);if(!f)return;bumpUsage(id);try{imgUrlPrepare(imgPrepLies(f));}catch(e){}   /* A1070 : les protocoles que l'aide cite s'ouvriront sans attente */flowScroll={left:null,top:0};state.rtOpen=false;state.railTkOpen=undefined;state.railLadOpen=undefined;state.noteEdit=false;state.confOpen=undefined;state.previewFrom=null;state.flowEnded=false;state.readMode=currentReadMode();state.ovFold={};state.ovVerify=null;
   /* La position d'où l'on est parti en excursion « Tout voir » meurt avec la fiche : elle n'a de
      sens que dans le document qu'elle mesure. Transitoire, jamais persistée, jamais synchronisée —
      même statut que `state.allTab`. */
@@ -47258,7 +47291,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,
