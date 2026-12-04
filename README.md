@@ -87,7 +87,7 @@ Ouvrez l'adresse où l'application est servie, puis « Installer l'app »
 (iPhone : Safari → Partager → Sur l'écran d'accueil).
 
 La production de l'auteur est servie sur **Cloudflare Workers Assets** (configuration :
-`wrangler.jsonc` + `.assetsignore`) à l'adresse `https://aides.gasque.fr/`.
+`wrangler.jsonc` + `.assetsignore`).
 
 Pour héberger la vôtre : mode installable + hors ligne complet = hébergement **https** (le service
 worker ne fonctionne ni en fichier local ni en http simple) : Cloudflare (Workers Assets ou

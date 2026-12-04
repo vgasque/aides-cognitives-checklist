@@ -3577,7 +3577,7 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    ok('A643 : nombre de contrôle entre 10 et 99, le même des deux côtés',n>=10&&n<=99&&n===A.linkCheckNum(S));
    ok('A643 : un autre secret donne presque toujours un autre nombre',[...Array(20)].map((_,i)=>A.linkCheckNum(S+i)).filter(x=>x!==n).length>=15);
    {const d=A.linkDecoys(S);ok('A643 : trois choix distincts, triés, dont le vrai',d.length===3&&new Set(d).size===3&&d.includes(n)&&d[0]<d[1]&&d[1]<d[2]);}
-   eq('A643 : le lien du QR se relit',A.linkParse('https://aides.gasque.fr/#lier='+id+'.'+S),{id,secret:S});
+   eq('A643 : le lien du QR se relit',A.linkParse('https://exemple.org/#lier='+id+'.'+S),{id,secret:S});
    eq('A643 : #lier= est un lien direct (appareil photo du système)',A.deepLinkFromHash('#lier='+id+'.'+S),{lier:{id,secret:S}});
    ok('A643 : lien mutilé refusé',A.linkParse('#lier='+id+'.court')===null&&A.linkParse('#lier=pas-un-id.'+S)===null&&A.linkParse('#a=x')===null&&A.linkParse(null)===null);
    eq('A643 : secret en base64url, sans remplissage',A.linkB64u(new Uint8Array([251,255,191])),'-_-_');
