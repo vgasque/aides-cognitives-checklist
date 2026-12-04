@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-tc2qZp9UJsrzCm4ve7nxcHi8grAVnoP8FYNKjuqttwc='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-cc3gXvyFJPXGoyay56VXxQtuSKhrIfBi8hvkehLLFvk='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -540,7 +540,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   --dlg-confirm:420px;--dlg-std:480px;--dlg-atelier:720px;
   --hit:44px;
   /* ─── 8. MOUVEMENT — hors crise springs autorisés ; en crise, le geste et l'alarme seuls ── */
-  --ease-out:cubic-bezier(.2,.8,.2,1);--dur-2:200ms;
+  /* A1087 — L'ÉCHELLE DU MOUVEMENT : trois durées, deux courbes. Toute `transition` les emploie (`check-motion`) ;
+     seule exception, la barre d'un minuteur, qui suit l'horloge (1 s, linéaire). `--ease-pop` dépasse un peu sa cible :
+     c'est la pastille qui glisse (onglets, segmenté, interrupteur). */
+  --ease-out:cubic-bezier(.2,.8,.2,1);--ease-pop:cubic-bezier(.3,1.2,.4,1);--dur-1:120ms;--dur-2:200ms;--dur-3:300ms;
   /* ══ 9. TOKENS DÉRIVÉS — valeurs propres ou redéfinies selon le contexte (plus aucun alias pur, A416) ══ */
   /* ⚠ `--paper` N'EST PAS UN ALIAS DE `--work`, et le harnais QR l'a rattrapé (« 390×844 dark ·
      l'image peinte est relue par le décodeur d'Apple » : ÉCHEC). C'est un token FIXE DES DEUX
@@ -808,6 +811,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      panneau minuteurs). Harnais : sonde 2.4.11 d'audit-a11y.mjs. */
   html{scroll-padding-top:calc(var(--stick-top,64px) + 8px)}
   button{font-family:inherit;cursor:pointer}input,textarea,select{font-family:inherit;font-size:16px;max-width:100%}textarea{resize:vertical}
+  /* A1077 — UN CHAMP D'UNE LIGNE QUI PASSE À LA LIGNE (`.ta1`) : titre de bloc, étape et réponse attendue de l'éditeur
+     d'aide étaient des <input> — mesuré au téléphone, « Alerter, appeler du renfort + défibrillateur » tenait 318 px dans
+     231, l'auteur ne relisait jamais son étape en entier. Ce sont des <textarea> d'une rangée qui grandissent avec leur
+     texte (`field-sizing`, et `taFit` là où il manque) ; Entrée n'y écrit jamais de saut de ligne. */
+  textarea.ta1{display:block;resize:none;overflow:hidden;line-height:1.3;field-sizing:content;font-family:inherit}
   /* `manipulation` garde défilement et pincement, ne retire que le DOUBLE-TAP ZOOM — le zoom
      PARASITE de deux taps voisins (le délai de ~350 ms n'existe plus depuis iOS 9.3 : ne pas le
      re-citer en justification). `[role="checkbox"]` en fait partie (v4.41.0) : invariant « tous
@@ -853,7 +861,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
        sans lui il rétrécissait au moment précis où la place arrive) — la piste DROITE absorbe,
        recentrage progressif, jamais un saut ; le corps garde 780 px, plafond de lecture documenté.
        Détail : doctrine-css.md C10. */
-    .ref-grid.with-toc{grid-template-columns:var(--col-orient) minmax(0,780px) minmax(0,1fr);gap:0 var(--col-gap)}
+    /* A1074 — LE CORPS EST VRAIMENT AU MILIEU : la piste gauche était FIXE (240) et la droite seule souple ; à 1440 px
+       le texte tenait de 278 à 1058, soit 18 px vides à gauche du sommaire et 382 à droite. La piste gauche garde son
+       plancher et devient souple comme la droite : les deux se partagent le reste, le corps est centré dès qu'il y a
+       la place, et le recentrage reste progressif en dessous. */
+    .ref-grid.with-toc{grid-template-columns:minmax(var(--col-orient),1fr) minmax(0,780px) minmax(0,1fr);gap:0 var(--col-gap)}
   }
   @media (min-width:1200px){
     /* ⚠ LES RÈGLES DE GRILLE DE CE PALIER VIVENT PLUS BAS (« Palier 1200 », § éditeurs) :
@@ -1035,7 +1047,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .hdr-back span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .hdr-back[hidden]{display:none}
   .hdr-back:focus-visible{outline:2px solid var(--act);outline-offset:2px}
-  .hdr-back.guarded{opacity:.4;transition:opacity .15s}   /* fenêtre d'inhibition post-aperçu : l'état s'annonce */
+  .hdr-back.guarded{opacity:.4;transition:opacity var(--dur-1)}   /* fenêtre d'inhibition post-aperçu : l'état s'annonce */
   /* Boutons d'action de la barre : MÊME gabarit 36px et MÊMES couleurs que le canvas — tonal
      --primary-soft / --act pour Créer et Thème (« un seul bouton rempli par écran » :
      rien de rempli dans la barre), avatar --act plein pour Compte (pastille d'état verte). */
@@ -1116,6 +1128,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .mm-ro svg{flex:none}
   .mm-row.inert{cursor:default}
   .mm-row.inert:hover{background:none}
+  /* A1080 : au téléphone, « Refuser · Rejoindre » passent SOUS le texte — à côté, ils coupaient « invitation de … » avant le nom de qui invite. */
+  html.zw480 .mm-row.inv-row{flex-wrap:wrap}
+  html.zw480 .mm-row.inv-row .inv-act{flex:1 1 100%;display:flex;justify-content:flex-end;gap:8px;margin:6px 0 2px}
+  .mm-row.lib-row{padding-right:4px}
+  .lib-more{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-left:auto;padding:0;border:0;border-radius:var(--r-3);background:none;color:var(--ink-2);cursor:pointer;touch-action:manipulation}
+  .lib-more:hover{background:var(--amb-2);color:var(--ink)}
+  .lib-more:focus-visible{outline:2px solid var(--act);outline-offset:-2px}
   .mm-row.danger{color:var(--crit);font-weight:700}
   .mm-row.danger .mm-ic{color:currentColor}
   .mm-row.danger:hover{background:color-mix(in srgb,var(--crit) 8%,transparent)}
@@ -1276,7 +1295,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     body.view-home .ls-info .ls-k{font-size:12px;letter-spacing:.08em;color:var(--sys-ink-2)}
     /* v5.30.1 : même corps qu'en large (17,5/800) — le 21 d'A351 paraissait trop grand au téléphone (signalé). */
     body.view-home .ls-info .ls-t{font-size:var(--t-step);font-weight:800;line-height:1.25;color:var(--sys-ink)}
-    body.view-home .ls-card .btn.primary{grid-area:rep;min-height:48px;background:var(--sys-ink);border-color:var(--sys-ink);color:var(--sys)}
+    body.view-home .ls-card .btn.primary{grid-area:rep;min-height:44px;background:var(--sys-ink);border-color:var(--sys-ink);color:var(--sys)}
     body.view-home .ls-card .btn.primary:hover{background:var(--sys-ink);filter:brightness(.94)}
     body.view-home .ls-card .btn:focus-visible{outline:2px solid var(--sys-ink)}
   }
@@ -1490,7 +1509,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .pg-top::before{content:"";position:absolute;inset:0;z-index:-1}
   .pg-top.stuck::before{box-shadow:0 1px 0 var(--line)}
   .pg-l{justify-self:start;display:flex}.pg-r{justify-self:end;display:flex}
-  .pg-tt{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:var(--t-step);font-weight:800;white-space:nowrap;opacity:0;transition:opacity .15s;will-change:opacity}   /* A595 : un long nom (bibliothèque, collection) poussait « Créer » hors de l'écran */
+  .pg-tt{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:var(--t-step);font-weight:800;white-space:nowrap;opacity:0;transition:opacity var(--dur-1);will-change:opacity}   /* A595 : un long nom (bibliothèque, collection) poussait « Créer » hors de l'écran */
   .pg-top.stuck .pg-tt{opacity:1}
   .pg-sent{height:1px;margin-bottom:-1px}   /* A749 : témoin d'une rangée sans grand titre (sélection) — un pixel, sans place prise */
   .pg-top :is(.pg-btn,.sel-tog){display:inline-flex;align-items:center;gap:6px;height:40px;min-height:40px;margin:0;padding:0 16px;
@@ -2301,7 +2320,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     #blkReturn:not([hidden]) .bkr{animation:cbIn .16s ease-out both}
     /* P4b — la réorganisation vivante des minuteurs : transform SEUL (check-anim), 180 ms.
        Sous reduced-motion la classe n'a aucune règle : l'ordre change, rien ne glisse. */
-    .tmcard.tm-flip{transition:transform .18s cubic-bezier(.22,.8,.3,1)}
+    .tmcard.tm-flip{transition:transform var(--dur-2) var(--ease-out)}
     /* ⚠ POURQUOI C'ÉTAIT « MOCHE » DANS LE VOLET, et ce n'était pas la durée (signalé à l'usage) :
        une carte y a un fond TRANSLUCIDE (--sys-2, blanc à 7 %). Pendant le croisement, deux
        cartes se superposent et leurs deux voiles s'additionnent — une tache plus claire traverse
@@ -2422,7 +2441,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      la couleur d'ACCENT ne s'y pose que compte connecté (un disque bleu plein serait le plus gros
      aplat coloré de l'accueil, devant tout contenu clinique). Sa CIBLE reste 44 px par le halo :
      on compacte le dessin, jamais la zone qu'on vise. Détail : doctrine-css.md C32. */
-  .bar-acct{position:relative;background:var(--primary-soft);color:var(--act);border:0;width:40px;height:40px;border-radius:var(--r-4);display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer;transition:background .12s,transform .06s}
+  .bar-acct{position:relative;background:var(--primary-soft);color:var(--act);border:0;width:40px;height:40px;border-radius:var(--r-4);display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer;transition:background var(--dur-1),transform var(--dur-1)}
   /* (L'ancien rappel minuteurs #rtStrip est FUSIONNÉ dans le bandeau de crise : cf. #cbTimers.)
      Connecté, l'avatar porte les INITIALES sur la MÊME matière ; le survol ÉCLAIRCIT, il ne pose
      pas d'aplat d'accent. ⚠ Le survol ne peut pas être `--sys-2` (voile pensé pour se COMPOSER :
@@ -2477,7 +2496,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .notice.sync-prog svg{color:var(--ink-2)}
   .notice.sync-prog>div{flex:1;min-width:0}
   .sync-bar{display:block;height:6px;margin-top:8px;border-radius:3px;background:var(--line);overflow:hidden}
-  .sync-bar>i{display:block;width:100%;height:100%;background:var(--act);transform-origin:left;transition:transform .3s}
+  .sync-bar>i{display:block;width:100%;height:100%;background:var(--act);transform-origin:left;transition:transform var(--dur-3)}
   /* Bandeau système (INFORMATION persistante) : visible SEULEMENT SUR L'ACCUEIL (v4.20.0 — jamais
      d'invitation à recharger depuis un écran de soin). Pleine largeur HORS de `main`, donc sous le
      rail A→Z : z 16 — au-dessus du rail (15), toujours SOUS l'en-tête (20) ; sans `position` un
@@ -2520,7 +2539,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      (≈ 1,6:1), pas une limite de composant : le 3:1 est le rôle de --ctl-line (A662). */
   /* `.scopebtn` (chips TYPE de la feuille de filtres) partage la grammaire : son habillage
      propre est parti avec la purge de `.scopebar` (v5.18) — même famille, même recette. */
-  .catchip,.scopebtn{display:inline-flex;align-items:center;gap:6px;min-height:32px;border:1px solid var(--line-strong);background:var(--work);padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;transition:background .12s,border-color .12s,color .12s;color:var(--ink)}
+  .catchip,.scopebtn{display:inline-flex;align-items:center;gap:6px;min-height:32px;border:1px solid var(--line-strong);background:var(--work);padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;transition:background var(--dur-1),border-color var(--dur-1),color var(--dur-1);color:var(--ink)}
   /* Zone de tap >= 44px sans grossir la pastille (halo cliquable, même technique que #cbTimers
      et .tag.todo) : pastilles filtrées/choisies au pouce en mobile, tap fréquent (HIG/MD3). */
   .catchip,.scopebtn{position:relative}
@@ -2586,7 +2605,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .invite-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
   .invite-row input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--work);color:var(--ink);font-size:13.5px}
   .invite-row select{flex:none;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--work);color:var(--ink);font-size:12px;font-weight:600}
-  .invite-row .btn{flex:none;min-height:42px}   /* A1019 : « Inviter », en toutes lettres (le « ＋ » pointillé est parti) */
+  .invite-row .btn{flex:none;min-height:44px}   /* A1019 : « Inviter », en toutes lettres (le « ＋ » pointillé est parti) */
   .invite-row select:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .roles-caption{font-size:11px;color:var(--ink-soft);margin:0 0 14px;line-height:1.5}
   /* Spinner discret (chargements RÉSEAU uniquement — le local est synchrone, pas de skeleton). */
@@ -2706,9 +2725,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A808 sous A997 : « Réordonner » tient la rangée posée SOUS LE DOIGT en défilant — or le sommaire tient dans un écran,
      il n'y a rien à défiler (mesuré : la rangée finissait 96 px plus bas). Le tri donne donc de la course à la page. */
   body.view-edit.ed-som main:has(.ed-slist.es-on){min-height:calc(150dvh / var(--zf,1))}
-  .ed-secs{position:sticky;top:var(--stick-top,60px);z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
+  /* A1076 (amende A912) — LE SOMMAIRE PASSE À LA LIGNE AU LIEU DE DÉFILER : à 1440 px la rangée mesurait 941 px dans
+     666 visibles, sans fondu — « Co » au bord, deux sections hors champ. Huit pastilles tiennent sur deux lignes. */
+  .ed-secs{position:sticky;top:var(--stick-top,60px);z-index:5;display:flex;flex-wrap:wrap;gap:6px;
     margin:0 0 12px;padding:8px 0;background:var(--amb);border-bottom:1px solid var(--line)}
-  .ed-secs::-webkit-scrollbar{display:none}
   .ed-secs [data-edsecs]{flex:none;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--work);
     font-family:inherit;font-size:var(--t-body);font-weight:700;color:var(--ink);white-space:nowrap;cursor:pointer;touch-action:manipulation}
   .ed-secs [data-edsecs].on{background:var(--act);border-color:var(--act);color:var(--on-primary)}
@@ -3239,7 +3259,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ctg-sp{flex:1}
   .ctg-page .pg-sub{margin-bottom:12px}
   .ctg-fs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-  .ctg-f{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--ctl-line);border-radius:999px;
+  .ctg-f{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid var(--ctl-line);border-radius:999px;
     background:var(--work);font:inherit;font-size:var(--t-body);font-weight:600;color:var(--ink);cursor:pointer}
   .ctg-f.on{border-color:var(--act);background:var(--primary-soft);color:var(--act)}
   .ctg-f svg{transform:rotate(90deg)}
@@ -3260,7 +3280,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      24 en bas ; ÷ --zf, règle 10), et défile seule ; son défilement survit au redessin (`renderCatalogueVolets`).
      4 px de rembourrage rendus par la marge : l'anneau de focus des rangées n'est pas rogné (A268). */
   .ctg-v1,.ctg-v2{position:sticky;top:0;max-height:calc(100dvh / var(--zf,1) - var(--hdr-h,64px) - 42px);overflow-y:auto;
-    overscroll-behavior:contain;scrollbar-width:thin;margin:-4px;padding:4px}
+    overscroll-behavior:contain;scrollbar-width:thin;margin:-4px -20px -32px;padding:4px 20px 32px}
+  /* A1071 — L’OMBRE DES CARTES N'EST PLUS ROGNÉE PAR LE DÉFILEUR (signalé sur capture : un rectangle gris net autour des
+     colonnes). `--shadow-work` porte à 24 px de flou et 6 px vers le bas ; le défileur d'A800 n'en laissait que 4 :
+     l'ombre s'arrêtait net sur son bord. Le rembourrage couvre désormais l'ombre (20 px de côté, 32 en bas), rendu par la
+     marge : la géométrie des colonnes ne bouge pas. */
   .ctg-v2t{margin:2px 4px 12px;font-size:var(--t-step);font-weight:800}
   .ctg-nest{display:none;padding-left:16px;background:var(--amb)}
   html.zw1200 .ctg-nest{display:block}
@@ -3295,8 +3319,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .tb-tabs{position:relative;touch-action:none}
   /* A603 : la pastille est un objet à part, sous l'onglet ; elle glisse (courbe de `.seg-pill`), suit le doigt au glissé. */
   .tb-pill{position:absolute;top:4px;bottom:4px;left:0;right:0;background:var(--act);clip-path:inset(0 100% 0 0 round 999px);
-    transition:clip-path .3s cubic-bezier(.3,1.2,.4,1)}   /* A605 : la DÉCOUPE glisse et s'élargit d'un seul mouvement (peinture, jamais layout) */
-  .tb-tab{transition:color .3s ease}   /* le mot et son icône changent de couleur au rythme de la pastille */
+    transition:clip-path var(--dur-3) var(--ease-pop)}   /* A605 : la DÉCOUPE glisse et s'élargit d'un seul mouvement (peinture, jamais layout) */
+  .tb-tab{transition:color var(--dur-3)}   /* le mot et son icône changent de couleur au rythme de la pastille */
   .tb-tabs.drag .tb-pill{transition:none}
   .tb-tabs.tb-still :is(.tb-pill,.tb-tab){transition:none}   /* A717 : recalée au redimensionnement, sans glisser */
   html.tabnav .tb-tab.on{background:none}
@@ -3810,7 +3834,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .su-conv{margin:24px 0 8px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:var(--r-3)}
   .su-conv-r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-weight:600}
   .note-txt{font-size:13.5px;line-height:1.55;color:var(--ink);white-space:pre-wrap;overflow-wrap:break-word}
-  .note-add{display:inline-flex;align-items:center;gap:6px;margin:24px 0 6px;background:none;border:1.5px dashed var(--line-strong);color:var(--ink-soft);border-radius:var(--r-3);padding:10px 14px;font-size:13.5px;font-weight:600;min-height:38px;cursor:pointer;transition:background .12s,color .12s}
+  .note-add{display:inline-flex;align-items:center;gap:6px;margin:24px 0 6px;background:none;border:1.5px dashed var(--line-strong);color:var(--ink-soft);border-radius:var(--r-3);padding:10px 14px;font-size:13.5px;font-weight:600;min-height:38px;cursor:pointer;transition:background var(--dur-1),color var(--dur-1)}
   .note-add:hover{background:var(--amb-2);color:var(--ink)}
   .note-add:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .note-ta{width:100%;min-height:74px;resize:vertical;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-1);background:var(--work);color:var(--ink);font:inherit;font-size:13.5px;line-height:1.5}
@@ -4372,7 +4396,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .blk .li{position:relative}
   /* Le champ est l'objet de la rangée qui s'étire. */
   .li-fw{position:relative;flex:1;min-width:0;display:flex}
-  .li-fw input{flex:1;min-width:0}
+  .li-fw :is(input,textarea){flex:1;min-width:0}
   /* LA RÉPONSE ATTENDUE NE SE MONTRE QUE SI ELLE EXISTE — ou pendant qu'on écrit la ligne.
      Répétée à vide sur chaque rangée, la phrase « réponse attendue (facultatif) » disait cinq
      fois la même chose et volait un tiers de la largeur au geste, qui est le contenu. C'est la
@@ -4591,7 +4615,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      montante. Détail : doctrine-css.md C66. */
   .rp-acts{display:flex;gap:8px;flex-direction:column;
     margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-  .rp-acts .btn{width:100%;min-height:48px;justify-content:center}
+  .rp-acts .btn{width:100%;min-height:44px;justify-content:center}
   @media (min-width:560px){
     .rp-acts{flex-direction:row;justify-content:flex-end}
     .rp-acts .btn{width:auto;min-height:44px}
@@ -4833,7 +4857,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* Rangée cochable — v5.30 (maquette v5, A345) : rangée arrondie 64 px sur l'ambiance, la case
      36 px ; le NUMÉRO d'étape reste absent (les renvois visent le bloc). D1 : la rangée entière
      est la cible. Historique : doctrine-css.md C68. */
-  ol.steps li{display:flex;gap:12px;align-items:center;min-height:64px;padding:10px 12px;border-radius:var(--r-4);background:var(--amb-2);cursor:pointer;transition:opacity .25s,background .25s,color .25s;overflow-wrap:break-word}
+  ol.steps li{display:flex;gap:12px;align-items:center;min-height:64px;padding:10px 12px;border-radius:var(--r-4);background:var(--amb-2);cursor:pointer;transition:opacity var(--dur-2),background var(--dur-2),color var(--dur-2);overflow-wrap:break-word}
   ol.steps li+li{margin-top:6px}
   /* A345 : TOUTES les étapes d'une liste partagent le même corps (--t-step) et la même colonne de
      texte — le danger est porté par le MOT au-dessus du libellé, la bordure de la case et le
@@ -5178,7 +5202,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      filet de 1,0 px — le dessin de la maquette, au dixième de pixel, ET quatre périodes exactes
      par tuile. Écrire « 1px / 10px » en dur casserait le raccord entre l'en-tête et le bandeau.
      Le FOND est posé séparément (`background-color`) : la maquette teinte la barre ET la raye. */
-  #crisisBand::before,header.bar.exo::before,header.bar.inv::before,header.bar.ess::before{content:"";position:absolute;inset:0;background-color:var(--primary-soft);background-image:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--act) 12%,transparent) 0 2.3%,transparent 2.3% 25%);background-size:31px 31px;opacity:0;transition:opacity .3s ease;pointer-events:none}
+  #crisisBand::before,header.bar.exo::before,header.bar.inv::before,header.bar.ess::before{content:"";position:absolute;inset:0;background-color:var(--primary-soft);background-image:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--act) 12%,transparent) 0 2.3%,transparent 2.3% 25%);background-size:31px 31px;opacity:0;transition:opacity var(--dur-3);pointer-events:none}
   /* La boîte du dégradé du bandeau commence exactement une hauteur d'en-tête plus bas que celle de
      la barre : on remonte la tuile d'autant, les deux grilles coïncident. */
   #crisisBand::before{background-position:0 calc(-1 * var(--hdr-h,64px))}
@@ -5284,8 +5308,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .flow-ctrl.has-ver .blk-ver:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .flow-ctrl.has-ver .btn.cont{flex:1;min-width:0}
   /* A571 : les deux boutons du pied de bloc en CAPSULES de 48 px, 15 px gras (le texte d'A972 garde cette hauteur). */
-  .ov-block .flow-ctrl .btn.cont{min-height:48px;font-size:var(--t-item);font-weight:700;border-radius:999px;padding:6px 18px;line-height:1.25}
-  .ov-block .flow-ctrl.has-ver .blk-ver{min-height:48px;border-radius:999px;padding:0 18px}
+  .ov-block .flow-ctrl .btn.cont{min-height:44px;font-size:var(--t-item);font-weight:700;border-radius:999px;padding:6px 18px;line-height:1.25}
+  .ov-block .flow-ctrl.has-ver .blk-ver{min-height:44px;border-radius:999px;padding:0 18px}
   /* A973 : « Relire à voix haute » est plus long que « Vérifier ». Au téléphone (< 560 px effectifs), quand « Continuer —
      … → » existe à côté, il passe sur deux lignes et lui rend la largeur — sinon la destination s'écrivait sur trois. */
   html.zw560:not(.zw360) .ov-block .flow-ctrl.has-ver:has(.btn.cont:not([hidden])) .blk-ver{white-space:normal;max-width:8em;padding:4px 12px;line-height:1.2;text-align:center;text-wrap:balance}
@@ -5596,7 +5620,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* Bordure --line-strong = délimitation du bouton >= 3:1 (WCAG 1.4.11) ;
      min-height 44px = règle « mode crise » du projet. */
   /* Actions 36px visuels (canvas), zone tactile étendue à 44px par ::after (règle AGENTS). */
-  .tm-btn{position:relative;flex:1;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;background:var(--work);color:var(--ink-soft);border:1px solid var(--line);border-radius:8px;padding:6px;min-height:36px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .12s,opacity .12s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .tm-btn{position:relative;flex:1;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;background:var(--work);color:var(--ink-soft);border:1px solid var(--line);border-radius:8px;padding:6px;min-height:36px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background var(--dur-1),opacity var(--dur-1);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .tm-btn::after{content:"";position:absolute;inset:-4px}
   .tm-btn:hover{background:var(--amb-2)}
   .tm-main{flex:1.2;background:var(--work);border:1.5px solid var(--act);color:var(--act);font-weight:800}.tm-main:hover{background:var(--primary-soft)}
@@ -5885,7 +5909,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      nuit) sont écartés. Le bord est --warn-line le jour, --warn la nuit (le brun disparaît sur fond sombre). */
   .alert-toast{pointer-events:auto;position:relative;overflow:hidden;max-width:520px;width:100%;box-sizing:border-box;display:flex;gap:12px;align-items:center;background:var(--warn-soft);color:var(--ink);border:2px solid var(--warn-line);border-radius:var(--r-4);padding:12px 6px 14px 12px;box-shadow:0 10px 30px rgba(50,35,0,.28);cursor:pointer;animation:toastIn .28s ease,toastPulse 1.1s ease-in-out .3s 3}
   html[data-theme="dark"] .alert-toast{border-color:var(--warn)}
-  .alert-toast.out{opacity:0;transform:translateY(-8px);transition:opacity .4s,transform .4s;animation:none}
+  .alert-toast.out{opacity:0;transform:translateY(-8px);transition:opacity var(--dur-3),transform var(--dur-3);animation:none}
   .alert-toast .at-ic{flex:none;width:44px;height:44px;border-radius:999px;display:grid;place-items:center;background:var(--warn-sys);color:var(--warn-sys-bg)}
   .alert-toast .at-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.25}
   .alert-toast .at-k{font-size:var(--t-cap);font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--warn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -5928,7 +5952,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* Étape/ligne TYPÉE dans l'éditeur (v4.3.0) : le marqueur ⚠/△ ne vit plus DANS le champ texte
      (effaçable à la main = changement de type accidentel) — c'est l'ENCADRÉ du champ qui porte
      le registre (bordure + fond doux + encre), comme la rangée correspondante en lecture. */
-  .li.li-vigil input[type=text]{border-color:var(--warn);background:var(--warn-soft);color:var(--warn)}
+  .li.li-vigil :is(input[type=text],textarea){border-color:var(--warn);background:var(--warn-soft);color:var(--warn)}
   .li.li-vigil .li-num{color:var(--warn)}
   .mini{border:1px solid var(--line);background:var(--work);color:var(--ink-soft);width:32px;height:32px;align-self:center;border-radius:var(--r-1);font-size:15px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
   .mini:hover{background:var(--amb-2);color:var(--ink)}.mini.del:hover,.cm-del:hover{color:var(--crit);border-color:var(--critical-line);background:var(--crit-soft)}
@@ -6064,7 +6088,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .popmenu.sheet .catmenu-filter{width:100%;margin:0 0 8px}
   .popmenu.sheet .catmenu-new{width:100%;margin:10px 0 0;min-height:52px;border-radius:var(--r-3);font-size:var(--t-item)}
   .popmenu.sheet .catmenu-mk{margin:10px 0 0;min-height:52px}
-  .popmenu.sheet :is(.catmenu-mk-in,.catmenu-mk .btn){height:48px;min-height:48px;border-radius:var(--r-3)}
+  .popmenu.sheet :is(.catmenu-mk-in,.catmenu-mk .btn){height:44px;min-height:44px;border-radius:var(--r-3)}
   .popmenu-veil.sheet{display:block;position:fixed;inset:0;background:var(--scrim-soft);z-index:69;touch-action:none}
   .popmenu-veil.anchor{display:block;position:fixed;inset:0;background:transparent;z-index:19}   /* A525 : absorbe le tap de fermeture du menu ⋯ ancré */
   /* ⚠ UNE FEUILLE PLEINE LARGEUR N'A DE SENS QUE SUR UN TÉLÉPHONE (décision de l'auteur : « borne
@@ -6166,8 +6190,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* L'en-tête du bloc : le TITRE est le champ, comme en lecture il est le titre de la carte —
      mêmes corps (16,5 px / 640), la pilule de type à gauche. */
   /* A383 : le titre du bloc est du TEXTE au repos (21/800, comme les étapes : MK-flux), un champ au focus. */
-  .blk .blk-top input[data-bf="title"]{flex:1 1 180px;font-size:21px;font-weight:800;padding:4px 6px;background:transparent;border-color:transparent}
-  .blk .blk-top input[data-bf="title"]:focus{background:var(--amb-2);border-color:var(--act);outline:none;box-shadow:0 0 0 3px var(--primary-100)}
+  .blk .blk-top textarea[data-bf="title"]{flex:1 1 180px;font-size:21px;font-weight:800;padding:4px 6px;background:transparent;border-color:transparent}
+  .blk .blk-top textarea[data-bf="title"]:focus{background:var(--amb-2);border-color:var(--act);outline:none;box-shadow:0 0 0 3px var(--primary-100)}
   /* Le CHAPEAU d'édition reprend le cadre rouge de `.forget-strip`, au trait près. */
   /* v5.30 (maquette v5) : le chapeau d'édition est une carte blanche à badge « ! » (dessin de .fh-ic.crit), plus un cadre rouge. */
   .ed-forget{background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);box-shadow:var(--shadow-work);padding:10px 12px;margin-bottom:16px}
@@ -6218,7 +6242,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* Les étapes d'un BLOC vivent hors de `.list-edit` : leur rangée n'avait donc aucune règle de
      flex — les trois objets (case, champ, outils) s'empilaient dès qu'on a ajouté la case. */
   .blk .li{display:flex;gap:4px 8px;align-items:center;margin-bottom:2px;flex-wrap:wrap}
-  .blk .li input[type=text]{flex:1;min-width:0}
+  .blk .li :is(input[type=text],textarea){flex:1;min-width:0}
   .blk .li .mini{width:32px;height:32px}
   /* Sous 400 px, les outils passent SOUS le champ plutôt que de le comprimer : une étape se lit
      et s'écrit avant de se déplacer, et le champ est ce qu'on manipule le plus. */
@@ -6378,7 +6402,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      est en édition à la fois, donc la page au repos est aussi calme que la fiche en lecture.
      L'`<input>` reste DANS le DOM en permanence (il porte la valeur et l'auto-enregistrement) :
      c'est son HABILLAGE qui change. Rien à re-rendre au tap, donc rien qui saute. */
-  .blk .li input[type=text]{background:transparent;border-color:transparent;padding:8px 4px;font-size:16px}
+  .blk .li :is(input[type=text],textarea){background:transparent;border-color:transparent;padding:8px 4px;font-size:16px}
   /* LE TEXTE NE BOUGE PAS QUAND LE CHAMP SE DESSINE (v5.0.0, signalé à l'usage : « le champ input
      est décalé par rapport au texte ») : le rembourrage du focus (rangée 6 px + champ 4→10 px)
      poussait le texte de ~12 px sous le doigt. Le chrome se dessine désormais en DÉBORD — padding
@@ -6386,7 +6410,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      texte, qui reste au pixel. Le bas de rangée compense en plus l'écart de 2 px (-6+2=-4) pour
      que les rangées suivantes ne bougent pas non plus. L'ombre teintée est l'ANNEAU de focus
      (WCAG 2.4.7 — la sonde d'audit ne compte qu'outline/box-shadow, un bord seul ne suffit pas). */
-  .blk .li input[type=text]:focus{background:var(--work);border:1.5px solid var(--act);padding:8px 10px;margin:0 -6px;outline:none;box-shadow:0 0 0 3px var(--primary-100)}
+  .blk .li :is(input[type=text],textarea):focus{background:var(--work);border:1.5px solid var(--act);padding:8px 10px;margin:0 -6px;outline:none;box-shadow:0 0 0 3px var(--primary-100)}
     /* Les outils vivent SOUS la ligne, et n'existent qu'en édition (K3). La poignée ⠿, elle, reste
      visible au repos : c'est l'affordance du réordonnancement, elle ne se découvre pas au tap. */
   .li-tools{display:none;gap:6px;flex:1 1 100%;order:3;margin-left:32px}
@@ -6407,16 +6431,16 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* ══ A383 — la rangée d'étape (maquettes E1-E3) : poignée · texte 17,5/700 · bouton « Réglages » ; dessous la
      réponse attendue, puis ce qui est réglé en pastilles. Filet entre étapes. 40 = poignée 32 + écart 8. */
   .blk .li{padding-block:4px}
-  .blk .li input[data-sf],.blk .li input[data-sf]:focus{min-height:0}   /* rembourrage 8 : gabarit des listes du chapeau (~40 px) */
+  .blk .li textarea[data-sf],.blk .li textarea[data-sf]:focus{min-height:0}   /* rembourrage 8 : gabarit des listes du chapeau (~40 px) */
   .blk .li+.li{border-top:1px solid var(--work-line)}
-  .blk .li input[data-sf]{font-size:15px;font-weight:700}   /* v5.33.1 : corps des listes du chapeau (16 au toucher) — la session reste à 17,5 */
-  .blk .li input[data-sf]::placeholder{color:var(--ink-soft);font-weight:600}
+  .blk .li textarea[data-sf]{font-size:15px;font-weight:700}   /* v5.33.1 : corps des listes du chapeau (16 au toucher) — la session reste à 17,5 */
+  .blk .li textarea[data-sf]::placeholder{color:var(--ink-soft);font-weight:600}
   /* Sous le titre, même colonne que lui : 40 à gauche (poignée), 48 à droite (« Réglages » 40 + 8).
      Au REPOS une ligne de texte serrée sous le titre (−8 reprend son rembourrage) ; à l'ÉDITION un champ
      du gabarit des listes (rembourrage 8), 6 px sous le titre — l'anneau de focus fait 3. */
-  .blk .li input.li-exp[data-sx]{order:2;flex:1 1 100%;min-height:0;margin:-8px 48px 0 40px;padding:2px 4px;font-size:15px;font-weight:600;color:var(--ink-2)}
-  .blk .li.ed-on input.li-exp[data-sx],.blk .li input.li-exp[data-sx]:focus{margin:2px 48px 0 40px;padding:8px 4px}
-  .blk .li.ed-on input.li-exp[data-sx]:not(:focus){background:var(--amb-2);border-radius:var(--r-2)}
+  .blk .li textarea.li-exp[data-sx]{order:2;flex:1 1 100%;min-height:32px;margin:-8px 48px 0 40px;padding:6px 4px;font-size:15px;font-weight:600;color:var(--ink-2)}
+  .blk .li.ed-on textarea.li-exp[data-sx],.blk .li textarea.li-exp[data-sx]:focus{margin:2px 48px 0 40px;padding:8px 4px}
+  .blk .li.ed-on textarea.li-exp[data-sx]:not(:focus){background:var(--amb-2);border-radius:var(--r-2)}
   .li-set{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:var(--r-3);background:none;color:var(--ink-soft);cursor:pointer}
   .li-set:hover{background:var(--amb-2);color:var(--ink)}
   .li-set.on{background:var(--primary-soft);color:var(--act)}
@@ -6460,7 +6484,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A713 : cible de 32 px de haut (règle 9) sans changer le dessin — 3 px de bord transparent, le fond s'arrête à la
      boîte de remplissage : la piste reste 44 × 26 et le curseur ne bouge pas. */
   .tg-sw{flex:none;position:relative;box-sizing:border-box;width:50px;height:32px;padding:0;border:3px solid transparent;background-clip:padding-box;border-radius:999px;background-color:var(--ctl-line);cursor:pointer}
-  .tg-sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--work);box-shadow:var(--shadow-work);transition:transform .2s cubic-bezier(.3,1.2,.4,1)}
+  .tg-sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--work);box-shadow:var(--shadow-work);transition:transform var(--dur-2) var(--ease-pop)}
   .tg-sw.on{background-color:var(--ok)}
   .tg-sw.on::after{transform:translateX(18px)}
   .tg-sw[aria-disabled="true"]{cursor:default}
@@ -6562,7 +6586,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      autour d'elle — en-tête, quai, cartes, fenêtre comprises — et reste utilisable (aucun pointeur capté). */
   .gd-tgt{outline:3px solid var(--act)!important;outline-offset:3px}
   #sessionDock .gd-tgt{outline-color:var(--sys-ink)!important}   /* dans le quai sombre : l'encre du système, jamais un registre */
-  #gdVeil{position:fixed;inset:0;z-index:57;pointer-events:none;background:var(--gd-veil);opacity:0;transition:opacity .2s}
+  #gdVeil{position:fixed;inset:0;z-index:57;pointer-events:none;background:var(--gd-veil);opacity:0;transition:opacity var(--dur-2)}
   #gdVeil.on{opacity:1}
   .sst-ex{margin:-4px 0 8px;font-size:var(--t-meta);line-height:1.4;color:var(--ink-2)}   /* A465 : un exemple sous chaque section des réglages */
   .sst-note.ko{color:var(--warn)}
@@ -6660,7 +6684,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .blk-top .grab:hover{background:var(--amb-2);color:var(--ink)}
   /* `.blk-type` et `.blk-type.tm-kind` PURGÉS (A938, règle 14) : l'étiquette CYCLE/CHRONO quitte l'éditeur — « se relance » et
      « chronomètre », dans la rangée résumée, le disent en mots. */
-  .blk-top input,.optedit input{flex:1 1 140px;min-width:0;padding:8px 10px;border:1.5px solid var(--ctl-line);border-radius:var(--r-3);background:var(--amb-2)}
+  .blk-top :is(input,textarea),.optedit input{flex:1 1 140px;min-width:0;padding:8px 10px;border:1.5px solid var(--ctl-line);border-radius:var(--r-3);background:var(--amb-2)}
   .blk .sub{font-size:var(--t-body);font-weight:600;color:var(--ink-2);margin:12px 0 4px}   /* A531 */
   .optedit{display:flex;gap:8px;margin-bottom:8px;align-items:center}
   /* v5.33.1 : les champs d'un bloc (question, réponses, cibles) au gabarit des étapes — M 40, 15 px (16 au toucher). */
@@ -6670,7 +6694,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .imgrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.imgrow img{height:54px;border-radius:8px;border:1px solid var(--line)}
   /* v5.30 (maquette v5) : un bouton est une pièce de TRAVAIL (blanc, filet, ombre courte) ; le
      primaire est l'action bleue pleine, sans ombre — comme « Démarrer » et « Reprendre ». */
-  .btn{padding:10px 16px;border-radius:var(--r-3);font-size:var(--t-item);font-weight:700;border:1px solid var(--work-line);background:var(--work);color:var(--ink);box-shadow:var(--shadow-work);transition:background .12s,border-color .12s,box-shadow .12s,transform .06s;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+  .btn{padding:10px 16px;border-radius:var(--r-3);font-size:var(--t-item);font-weight:700;border:1px solid var(--work-line);background:var(--work);color:var(--ink);box-shadow:var(--shadow-work);transition:background var(--dur-1),border-color var(--dur-1),box-shadow var(--dur-1),transform var(--dur-1);display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
   .btn:active{transform:translateY(1px)}
   .btn:hover{background:var(--amb-2);border-color:var(--ctl-line)}.btn.primary{background:var(--act);color:var(--on-primary);border-color:var(--act);box-shadow:none}.btn.primary:hover{background:var(--act);border-color:var(--act);filter:brightness(1.06)}
   .btn.danger{color:var(--crit);border-color:var(--critical-line)}.btn.danger:hover{background:var(--crit-soft)}
@@ -7185,9 +7209,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .sv-scroll{overflow-x:auto;overflow-y:clip;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}   /* A554 : glisser natif, pincer maison */
   /* A926 : le bord où la feuille continue se FOND (remplace l'annonce « la feuille dépasse à droite » d'A581-A582).
      Classes posées sur la MESURE par `svFondu` ; un masque, pas un calque : le bord reste touchable (A68). */
-  .sv-scroll.fd-r{-webkit-mask-image:linear-gradient(90deg,var(--edge-mask) calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,var(--edge-mask) calc(100% - 32px),transparent)}
-  .sv-scroll.fd-l{-webkit-mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 32px);mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 32px)}
-  .sv-scroll.fd-l.fd-r{-webkit-mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 32px calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 32px calc(100% - 32px),transparent)}
+  :is(.sv-scroll,.adm-tabs).fd-r{-webkit-mask-image:linear-gradient(90deg,var(--edge-mask) calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,var(--edge-mask) calc(100% - 32px),transparent)}
+  :is(.sv-scroll,.adm-tabs).fd-l{-webkit-mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 32px);mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 32px)}
+  :is(.sv-scroll,.adm-tabs).fd-l.fd-r{-webkit-mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 32px calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 32px calc(100% - 32px),transparent)}
   /* LE CALANT : sans lui, le défileur ignore la transformation et ne défile sur rien. Il n'est
      dimensionné QUE hors de l'échelle 1 (`.z`) — le cas nominal n'a ni transformation, ni taille
      forcée, ni image intermédiaire à la première peinture. */
@@ -7795,6 +7819,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .adm-tr>.mm-ic{align-self:flex-start;padding-top:2px}
   .adm-tr>.mm-tx{flex:1 1 240px}
   .adm-tr .adm-reqa{margin-left:auto}
+  /* A1083 : la file « À traiter » alignait un bouton plein par rangée. « Approuver » y est en contour ; il se remplit
+     quand sa rangée est survolée ou porte le focus — un seul aplat à la fois. */
+  .adm-tr .btn.primary{background:var(--work);color:var(--act);border-color:var(--act);box-shadow:none}
+  .adm-tr:is(:hover,:focus-within) .btn.primary{background:var(--act);color:var(--on-primary)}
   :is(#admBody,#admView) .mm-sub{white-space:normal}   /* une sous-ligne d'administration se lit en entier ; le libellé reste sur une ligne */
   .adm-kind{font-size:var(--t-meta);font-weight:700;color:var(--ink-2)}
   .adm-more{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0;border:0;border-top:1px solid var(--work-line);background:none;font-family:inherit;font-size:var(--t-body);font-weight:700;color:var(--act);cursor:pointer}
@@ -7899,14 +7927,17 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      `#meView[data-sec]` n'existe qu'au téléphone : la racine ne montre que ses groupes, une page que sa section. Ce qui n'a
      pas dit sa section est caché des deux côtés (une zone repeinte par `outerHTML` garde son nom : il vient du rendu). */
   .ms{display:contents}
-  #meView[data-sec="root"]>:not(.me-grp):not(#meAdmSlot):not(.me-ver):not([data-ms~="root"]){display:none}
-  #meView[data-sec="compte"]>:not([data-ms~="compte"]),#meView[data-sec="link"]>:not([data-ms~="link"]),#meView[data-sec="libs"]>:not([data-ms~="libs"]),
-  #meView[data-sec="aff"]>:not([data-ms~="aff"]),#meView[data-sec="dev"]>:not([data-ms~="dev"]){display:none}
-  #meView[data-sec="aff"] .ms:not([data-ms="aff"]),#meView[data-sec="dev"] .ms:not([data-ms="dev"]){display:none}   /* A990 : deux pages fondues — « Affichage et alarmes », « Données » (appareil, export, dépannage, journal) */
+  :is(#meView,#authBody)[data-sec="root"]>:not(.me-grp):not(#meAdmSlot):not(.me-ver):not([data-ms~="root"]){display:none}
+  :is(#meView,#authBody)[data-sec="compte"]>:not([data-ms~="compte"]),:is(#meView,#authBody)[data-sec="link"]>:not([data-ms~="link"]),:is(#meView,#authBody)[data-sec="libs"]>:not([data-ms~="libs"]),
+  :is(#meView,#authBody)[data-sec="aff"]>:not([data-ms~="aff"]),:is(#meView,#authBody)[data-sec="dev"]>:not([data-ms~="dev"]){display:none}
+  :is(#meView,#authBody)[data-sec="aff"] .ms:not([data-ms="aff"]),:is(#meView,#authBody)[data-sec="dev"] .ms:not([data-ms="dev"]){display:none}   /* A990 : deux pages fondues — « Affichage et alarmes », « Données » (appareil, export, dépannage, journal) */
   .me-al{margin-top:18px}
-  .me-ver{margin:18px 0 0;text-align:center;font-size:var(--t-meta);font-weight:600;color:var(--ink-3)}   /* A993 : la version, une fois, au pied de « Moi » */
-  #meView[data-sec]:not([data-sec="root"]) :is(.me-h1,#acctGuide){display:none}   /* le grand titre de la page le dit ; « Prendre en main » a sa rangée à la racine */
-  #meView[data-sec]:not([data-sec="root"])>.acct-zone,#meView[data-sec="root"]>.me-grp:first-child{margin-top:0}
+  .su-vide{margin:14px 2px 4px;font-size:var(--t-body);color:var(--ink-2)}   /* A1084 */
+  .me-ver{margin:18px 0 0;text-align:center;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}   /* A993 : la version, une fois, au pied de « Moi » */
+  :is(#meView,#authBody)[data-sec]:not([data-sec="root"]) :is(.me-h1,#acctGuide){display:none}   /* le grand titre de la page le dit ; « Prendre en main » a sa rangée à la racine */
+  :is(#meView,#authBody)[data-sec]:not([data-sec="root"])>.acct-zone,:is(#meView,#authBody)[data-sec="root"]>.me-grp:first-child{margin-top:0}
+  /* A1082 : la fenêtre « Moi » d'une aide porte la même racine ; son retour « ‹ Moi » est dans le corps. */
+  #authBody>.adm-back{margin:0 0 10px}
   .me-sh{margin:0 4px 12px}
   #meAdmSlot{margin-top:12px}#meAdmSlot .adm-door{margin:0}
   .me-v{flex:none;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
@@ -7991,7 +8022,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      navigateur (couleur hors palette, épaisseur non maîtrisée), seul de sa famille dans ce cas
      (cf. `.acct-more`, `.pos-more`, `.rev-panel`). Trouvé en vérifiant la découpe des anneaux. */
   .auth-why>summary:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:8px}
-  .auth-why>summary::before{content:"▸";font-size:11px;opacity:.8;transition:transform .15s}
+  .auth-why>summary::before{content:"▸";font-size:11px;opacity:.8;transition:transform var(--dur-1)}
   .auth-why[open]>summary::before{transform:rotate(90deg)}
   .auth-why-body{padding-top:6px}
   /* Toast non bloquant (notifications de synchro/conflit) : n'interrompt jamais l'usage. */
@@ -8002,7 +8033,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      195 px au téléphone, le message tombait sur trois lignes. Centré par `left:0;right:0;margin:auto` et
      `width:max-content`, il prend sa largeur jusqu'au plafond. (2) Depuis la barre d'onglets (A600, v5.100), il se posait
      SUR elle : au-dessus d'elle désormais (et au-dessus du dock de session). */
-  .toast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateY(16px);max-width:min(560px,calc(92vw / var(--zf,1)));background:var(--sys);color:var(--sys-ink);border:1px solid var(--sys-line);font-size:13.5px;line-height:1.5;padding:12px 14px;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.28);z-index:120;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;overflow:hidden}
+  .toast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateY(16px);max-width:min(560px,calc(92vw / var(--zf,1)));background:var(--sys);color:var(--sys-ink);border:1px solid var(--sys-line);font-size:13.5px;line-height:1.5;padding:12px 14px;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.28);z-index:120;opacity:0;transition:opacity var(--dur-2),transform var(--dur-2);pointer-events:none;overflow:hidden}
   .toast.on{opacity:1;transform:none}
   html.tabnav body.view-home .toast{bottom:calc(var(--tb-bot) + 62px + 12px)}
   body.dock-on .toast{bottom:calc(var(--dock-h,64px) + 12px)}
@@ -8296,7 +8327,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A1027 : le cadre du code, à la boîte exacte du code (carré de 260 px au plus) — rien ne bouge quand il arrive. */
   #shareBody .sl-wait{display:grid;place-items:center;width:min(100%,260px);aspect-ratio:1;margin:14px auto 6px;border:1.5px dashed var(--line);border-radius:var(--r-2);font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   #shareBody .sl-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-  #shareBody .sl-actions .btn{width:100%;min-height:48px;justify-content:center}
+  #shareBody .sl-actions .btn{width:100%;min-height:44px;justify-content:center}
   #shareBody .sl-actions .btn.ghost{min-height:44px}
   #shareBody .sl-note{display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;padding:8px 12px;
     border-radius:var(--r-2);font-size:var(--t-body);line-height:1.45;background:var(--warn-soft);
@@ -8423,8 +8454,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .pm-tools:empty{display:none}
   .pm-out{display:flex;gap:8px}
   .pm-out .btn{gap:6px}
-  .pm-tools .sv-zoom{margin:0;padding:4px;gap:2px;border-radius:var(--r-3);background:var(--amb-2)}
-  .pm-tools .sv-zb{border:0;background:none;box-shadow:none}
+  .pm-tools :is(.sv-zoom,.flow-zoom){margin:0;padding:4px;gap:2px;border-radius:var(--r-3);background:var(--amb-2)}
+  .pm-tools :is(.sv-zb,.fz){border:0;background:none;box-shadow:none}
   html.zw560 .pm-tools{flex-basis:100%;justify-content:flex-start}
   .plan-modal.pm-page .pm-body{background:var(--amb-2)}
   .plan-modal.pm-page .sv-sheet{box-shadow:var(--shadow-float)}
@@ -8451,6 +8482,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .pm-seg .all-tabs{margin:0}
   html.zw560 .pm-tools{order:1}
   .pm-body .all-svg :is([data-flowfull],.fz-spc){display:none}
+  .pm-tools .flow-zoom :is([data-flowfull],.fz-spc){display:none}   /* A1078 : la barre a déménagé dans l'en-tête, la règle la suit */
   /* A979 : la Liste dans « Tout voir » en session — même plafond de lecture que dans la feuille. */
   main .all-liste{max-width:1100px;margin:0 0 10px}
   @media (max-width:429.98px){.pm-bar{gap:8px;padding-left:12px;padding-right:12px}.pm-body{padding-left:12px;padding-right:12px}}
@@ -8658,7 +8690,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .crt-step{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);margin:14px 0 6px}
   .crt-prompt{font-family:var(--f-mono);font-size:11px;line-height:1.55;background:var(--work);border:1px solid var(--line);border-radius:8px;padding:10px 12px;max-height:180px;overflow-y:auto;white-space:pre-wrap;color:var(--ink)}
   html[data-theme="dark"] .crt-prompt{background:var(--work)}
-  .crt-copy{min-height:42px;padding:0 16px;border:0;border-radius:8px;background:var(--act);color:var(--on-primary);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+  .crt-copy{min-height:40px;padding:0 16px;border:0;border-radius:8px;background:var(--act);color:var(--on-primary);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
   .crt-copy:hover{background:var(--act)}
   .crt-copy:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   /* ═══ ATELIER D'IMPORT (v5.7, A129) — UNE RANGÉE PAR ENTITÉ, AVANT TOUTE ÉCRITURE ═════════
@@ -8806,7 +8838,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .imgz-v{font-family:var(--f-mono);font-weight:600;color:var(--ink)}
   .imgz-calc{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:var(--r-3);background:var(--amb-2);font-size:var(--t-item)}
   .imgz-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
-  .imgz-bar>i{display:block;width:100%;height:100%;background:var(--act);transform:scaleX(0);transform-origin:left;transition:transform .2s}
+  .imgz-bar>i{display:block;width:100%;height:100%;background:var(--act);transform:scaleX(0);transform-origin:left;transition:transform var(--dur-2)}
   .imgz-pg{font-family:var(--f-mono);font-size:var(--t-meta);color:var(--ink-2)}
   .imgz-s{margin:0;font-size:var(--t-body);color:var(--ink-2);line-height:1.4}
   .imgz-g{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 8px;padding:10px 12px;border-radius:var(--r-3);background:var(--amb-2);font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
@@ -9015,9 +9047,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .seg-pill{position:absolute;top:4px;bottom:4px;left:4px;
     width:calc((100% - 8px - (var(--seg-n,2) - 1) * var(--seg-gap,2px)) / var(--seg-n,2));
     transform:translateX(calc(var(--seg-i,0) * (100% + var(--seg-gap,2px))));
-    background:var(--work);border:1px solid var(--work-line);box-shadow:var(--shadow-work);border-radius:var(--r-2);transition:transform .3s cubic-bezier(.3,1.2,.4,1);pointer-events:none}
+    background:var(--work);border:1px solid var(--work-line);box-shadow:var(--shadow-work);border-radius:var(--r-2);transition:transform var(--dur-3) var(--ease-pop);pointer-events:none}
   .seg.i1 .seg-pill{transform:translateX(calc(100% + var(--seg-gap,2px)))}
-  .seg-btn{min-width:0;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:var(--r-2);border:0;background:none;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--ink-2);cursor:pointer;transition:color .3s}
+  .seg-btn{min-width:0;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:var(--r-2);border:0;background:none;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--ink-2);cursor:pointer;transition:color var(--dur-3)}
   .seg-btn.on{color:var(--ink)}   /* graisse CONSTANTE (v4.29.0) : le mot ne bouge pas */
   .seg-btn:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   /* TAILLE DU TEXTE — le sélecteur segmenté de l'app, à TROIS crans (100 · 115 · 130 — v5.30 a retiré
@@ -9208,7 +9240,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     .home-main>*{max-width:960px;margin-inline:auto}
     /* SESSIONS ET MOI EN VUES DE LA COLONNE (v5.30.1, A365) : le gabarit DOCUMENT de la page-fenêtre
        (720, titre 24/800) posé dans la colonne principale — la colonne gauche reste active. */
-    .home-main>.hv-page{max-width:var(--dlg-atelier);width:100%;margin-inline:auto}   /* centrée comme la page-fenêtre (signalé) */
+    /* A1073 (amende la ligne « centrée comme la page-fenêtre ») — UN SEUL BORD GAUCHE AU BUREAU : mesuré à 1440 px, le
+       contenu commençait à 358 px sur l'accueil (colonne de 960) et à 478 px dans Suivi et Moi (720 centrés) — le titre
+       sautait de 120 px d'un lieu à l'autre sous un champ de recherche immobile. La page garde ses 720 px ; elle part du
+       bord de la colonne de 960 px de l'accueil. Les volets du catalogue et Administration gardent leur propre mesure. */
+    .home-main>.hv-page{max-width:var(--dlg-atelier);margin-inline:max(0px,calc((100% - 960px) / 2)) auto}
+    .home-main>.hv-page.ctg-volets,.home-main>.hv-page.adm-page{margin-inline:auto}
     .hv-title{margin:0 0 12px}
     /* A389 : UNE colonne à toutes les largeurs — les livres côte à côte d'A347 tronquaient la méta à 320 px
        (« Ré… », « CH »). Mesure bornée à 960 px ; la ligne de compte suit la même borne. */
@@ -9558,7 +9595,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      une première version le tournait de 180°, ce qui donnait un chevron vers la GAUCHE sur les
      sections ouvertes, c'est-à-dire un signe qui ne veut rien dire. C'est 90°.
      Rotation seule : une transformation, jamais une propriété de mise en page (check-anim). */
-  .md-fch>svg{transform:rotate(90deg);transition:transform .18s ease}
+  .md-fch>svg{transform:rotate(90deg);transition:transform var(--dur-2)}
   .md-fold.closed .md-fch>svg{transform:rotate(0deg)}
   /* Une section fermée montre qu'il y a quelque chose dessous, sans le dire deux fois : le titre
      garde son filet, et rien ne s'ajoute. */
@@ -10701,7 +10738,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* Bordures des CHAMPS DE SAISIE : --line-strong (3,9:1) — la limite d'un composant interactif
      doit atteindre 3:1 (WCAG 1.4.11) ; le srchBd du canvas (1,6:1) est réservé à la barre de
      recherche (2px, grande surface, identifiée par son placeholder). Arbitré à l'audit v4.5. */
-  :is(.field input[type=text],.field textarea,.field select,.search input,.auth-field,.cm-name,.cm-add input,.tk-lab,.blk-top input,.optedit input,.optedit select){border-color:var(--line-strong)}
+  :is(.field input[type=text],.field textarea,.field select,.search input,.auth-field,.cm-name,.cm-add input,.tk-lab,.blk-top :is(input,textarea),.optedit input,.optedit select){border-color:var(--line-strong)}
   /* Placeholder maîtrisé (sinon gris navigateur non garanti sur nos fonds personnalisés). */
   ::placeholder{color:var(--ink-soft);opacity:1}
   /* Lien d'évitement clavier : invisible jusqu'au focus. L'ombre ne vit QUE sur l'état focalisé :
@@ -10712,7 +10749,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      recours d'un utilisateur au clavier ou au lecteur d'écran ; qu'il soit le seul contrôle
      sous-dimensionné de l'écran de crise n'était pas défendable. Le rembourrage vertical monte
      de 10 à 12 px : 13,5 × 1,45 + 24 ≈ 44, sans toucher au corps ni au dessin. */
-  .skiplink{position:absolute;left:10px;top:-60px;z-index:200;background:var(--work);color:var(--act);font-weight:700;font-size:13.5px;line-height:1.45;padding:12px 16px;border-radius:8px;transition:top .12s}
+  .skiplink{position:absolute;left:10px;top:-60px;z-index:200;background:var(--work);color:var(--act);font-weight:700;font-size:13.5px;line-height:1.45;padding:12px 16px;border-radius:8px;transition:top var(--dur-1)}
   .skiplink:focus-visible{top:calc(10px + var(--sat));box-shadow:var(--shadow-work);outline:2px solid var(--act);outline-offset:2px}
   /* Session en cours : le pied de page se réduit à l'ÉTAT (nb de fiches, synchro) — Exporter/
      Importer/Thème/zoom n'ont rien à faire dans le champ visuel pendant une crise. */
@@ -10946,12 +10983,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* Bandeau système (INFO persistante, hors crise) : même entrée que le bandeau de crise. */
   .sys-banner:not([hidden]){animation:cbIn .25s ease}
   /* Survols des rangées/menus : fondu court au lieu du changement sec (aucun délai perçu). */
-  .hs-row,.mm-row,.att-row,.hdr-back,.hdr-new,.hdr-more,.hdr-act2,.tlink{transition:background-color .15s,color .15s}
+  .hs-row,.mm-row,.att-row,.hdr-back,.hdr-new,.hdr-more,.hdr-act2,.tlink{transition:background-color var(--dur-1),color var(--dur-1)}
   /* E5 (v4.57.0, étendu v4.71.0 aux surfaces CALMES seules) : survol = 1 px de lévitation, appui =
      enfoncement — transform/opacity SEULEMENT (règle v4.41.0), 120 ms, survol au POINTEUR FIN seul
      (leçon v4.4.4). Jamais en crise (le mouvement est réservé à l'alarme, ECAM), jamais en gros sur
      `.btn` ni `.ai-card` : la liste des porteurs est NOMINATIVE. Détail : doctrine-css.md C135. */
-  .dir-row,.hs-row,.hs-wrap,.ep-row,.rev-row,.att-row,.vers-row,.ed-door{transition:border-color .12s,background-color .15s,transform .12s cubic-bezier(.2,0,0,1),box-shadow .15s}
+  .dir-row,.hs-row,.hs-wrap,.ep-row,.rev-row,.att-row,.vers-row,.ed-door{transition:border-color var(--dur-1),background-color var(--dur-1),transform var(--dur-1) var(--ease-out),box-shadow var(--dur-1)}
   /* A530 (remesure de la refonte, étend A506) : une RANGÉE ne se soulève plus au survol — elle se teinte. Seul ce qui
      FLOTTE (la porte « Ajouter ») garde le soulèvement. Et tout ce qui se clique répond au survol, selon sa famille :
      bouton gris → un cran plus sombre, lien bleu → souligné, rangée → teinte. Les survols « inertes » (fond de survol
@@ -11015,7 +11052,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   }
   :is(.dir-row,.hs-row,.hs-wrap,.ep-row,.rev-row,.att-row,.vers-row,.ed-door):active{transform:scale(.99)}
   @media (prefers-reduced-motion:reduce){
-    .dir-row,.hs-row,.hs-wrap,.ep-row,.rev-row,.att-row,.vers-row,.ed-door{transition:border-color .12s,background-color .15s}
+    .dir-row,.hs-row,.hs-wrap,.ep-row,.rev-row,.att-row,.vers-row,.ed-door{transition:border-color var(--dur-1),background-color var(--dur-1)}
     :is(.dir-row,.hs-row,.hs-wrap,.ep-row,.rev-row,.att-row,.vers-row,.ed-door):is(:hover,:active){transform:none}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}.rev-flash,.alert-toast{animation:none}.tmcard.flash{animation:none}#crisisBand{animation:none}header.bar.titled.ttl-on #brandTitle{animation:none}.sess-dot::after{animation:none;opacity:0}.ai-modal.on,.ai-modal.on:not(.pdf-modal) .ai-card,.more-menu:not([hidden]),.sys-banner:not([hidden]){animation:none}}
@@ -11036,7 +11073,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   @media (hover:none) and (pointer:coarse){
     .hdr-search input,#homeDock .hdr-search input,#p-body,.mdg-in,.mdm-capin,.note-ta,.catmenu-filter,.tk-lab,.tk-time-edit,.cm-name,.cm-add input,.mi-capin,.ds-in,.tg-row .tg-a,
     .mem-act select,.invite-row select,.invite-row input,.rt-find input,
-    .blk-phase :is(input,select),.ed-forget .li input[type=text],.sst-sel,:is(input[type=text],select).bo-pill,.bo-row .blk-phase :is(input,select),.jl-edit :is(input,select),.blk .li input.li-exp[data-sx],.blk .li input[data-sf],
+    .blk-phase :is(input,select),.ed-forget .li input[type=text],.sst-sel,:is(input[type=text],select).bo-pill,.bo-row .blk-phase :is(input,select),.jl-edit :is(input,select),.blk .li textarea.li-exp[data-sx],.blk .li textarea[data-sf],
     .blk :is(input[data-bf="question"],.optedit input,.optedit select,select[data-target]){font-size:16px}
     .tk-time-edit{width:96px}
     /* Plans INLINE (v5.10.5) : hauteur entière et axe vertical CLOS — un axe `auto` rebondit sur
@@ -11513,7 +11550,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      n'importe où revient à la fiche (une surface sans commande ne peut pas être actionnée par
      erreur, et c'est précisément ce qu'on veut d'un appareil posé). -->
 <div id="monMode" role="dialog" aria-modal="true" aria-label="Mode moniteur — affichage seul"><div class="mon-top"><span class="mon-sk" id="monSk">● Session</span><span class="mon-sess" id="monSess"></span><span class="mon-hint">Revenir</span></div><div class="mon-main" id="monMain"></div><div class="mon-band" id="monBand"></div></div>
-<div id="flowFull" role="dialog" aria-modal="true" aria-label="Schéma — plein écran"><div class="ff-bar"><button class="fz" data-zoomf="out" aria-label="Dézoomer">−</button><span class="fzv">100%</span><button class="fz" data-zoomf="in" aria-label="Zoomer">+</button><button class="fz fz-r" data-zoomf="reset">Rétablir</button><span class="fz-spc"></span><button class="fz fz-r" id="ffClose">Fermer ✕</button></div><div class="ff-scroll"></div></div>
+<div id="flowFull" role="dialog" aria-modal="true" aria-label="Schéma — plein écran"><div class="ff-bar"><button class="fz" data-zoomf="out" aria-label="Dézoomer">−</button><span class="fzv">100%</span><button class="fz" data-zoomf="in" aria-label="Zoomer">+</button><button class="fz fz-r" data-zoomf="reset" title="Ajuster le schéma à la largeur">Largeur</button><span class="fz-spc"></span><button class="fz fz-r" id="ffClose">Fermer ✕</button></div><div class="ff-scroll"></div></div>
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image agrandie"><button class="x" id="lbX" aria-label="Fermer l'image">×</button><div class="lb-scroll" id="lbScroll"><img id="lbImg" alt=""></div><div class="cap" id="lbCap"></div></div>
 <!-- Dialogue « Créer » (SPEC gestion §2.1) : point d'entrée UNIQUE de la création — 3 méthodes
      en cartes verticales ; la méthode IA est un SOUS-ÉCRAN du même dialogue (retour « ‹ Autres
@@ -11595,14 +11632,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      corps peint à l'ouverture (`stepSetPaint`). -->
 <div class="ai-modal dlg-center sst-modal" id="stepSetModal" role="dialog" aria-modal="true" aria-labelledby="stepSetTitle"><div class="ai-card">
   <span class="sst-hd" aria-hidden="true"></span>
-  <div class="ai-top"><h3 id="stepSetTitle">Réglages de l’étape</h3><button class="ai-x sst-ok">OK</button></div>
+  <div class="ai-top"><h3 id="stepSetTitle">Réglages de l’étape</h3><button class="ai-x sst-ok">Terminé</button></div>
   <div class="ai-body" id="stepSetBody"></div>
 </div></div>
 <!-- A938 : les réglages d'UN minuteur, compteur ou complication de l'éditeur d'aide — la grammaire de « Réglages de
      l'étape » (feuille basse, fenêtre centrée dès 780) ; corps peint à l'ouverture (`tmSetPaint`). -->
 <div class="ai-modal dlg-center sst-modal" id="tmSetModal" role="dialog" aria-modal="true" aria-labelledby="tmSetTitle"><div class="ai-card">
   <span class="sst-hd" aria-hidden="true"></span>
-  <div class="ai-top"><h3 id="tmSetTitle">Minuteur</h3><button class="ai-x sst-ok">OK</button></div>
+  <div class="ai-top"><h3 id="tmSetTitle">Minuteur</h3><button class="ai-x sst-ok">Terminé</button></div>
   <div class="ai-body" id="tmSetBody"></div>
 </div></div>
 <!-- LA FEUILLE « AFFICHAGE » (v5.30, A353) : rangement ET filtres — type, catégorie, tri, regroupement,
@@ -11923,7 +11960,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.10.0';
+const APP_VERSION='6.11.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -13525,8 +13562,28 @@ function restoreFlow(){const el=main.querySelector('.flow-scroll');if(!el)return
 let flowZoom=1;
 // Le zoom s'applique au SVG d'aperçu (inline) ET au SVG plein écran s'il est ouvert ; tous les
 // indicateurs de % (.fzv, inline + plein écran) sont synchronisés.
-function applyFlowZoom(){document.querySelectorAll('.flow-scroll svg, #flowFull .ff-scroll svg').forEach(s=>{const bw=+s.getAttribute('data-bw')||300,bh=+s.getAttribute('data-bh')||200;s.style.width=Math.round(bw*flowZoom)+'px';s.style.height=Math.round(bh*flowZoom)+'px';});document.querySelectorAll('.fzv').forEach(v=>v.textContent=Math.round(flowZoom*100)+'%');}
-function zoomStep(a){if(a==='in')flowZoom=Math.min(4,Math.round((flowZoom+0.25)*100)/100);else if(a==='out')flowZoom=Math.max(0.4,Math.round((flowZoom-0.25)*100)/100);else flowZoom=1;applyFlowZoom();}
+/* A1075 — LE SCHÉMA S'OUVRE AJUSTÉ À SA FENÊTRE (mesuré : 594 px de schéma dans 364 au téléphone, rogné des deux côtés ;
+   594 dans 314 dans l'aperçu de l'éditeur, qui ne montrait que la moitié du premier bloc). Tant que l'on n'a ni zoomé ni
+   pincé (`flowFit`), chaque schéma prend l'échelle qui le fait tenir en largeur dans SON défileur, jamais au-dessus de
+   100 % ; « Largeur » y revient (le mot de la Page et du PDF, A925). Un schéma ajusté est une carte : on agrandit pour lire. */
+/* A1077 : hauteur d'un `.ta1` là où `field-sizing` n'existe pas, et jamais de saut de ligne (Entrée, collage). */
+function taFit(t){if(!t||!t.isConnected||CSS.supports('field-sizing','content'))return;t.style.height='auto';t.style.height=t.scrollHeight+'px';}
+function taFitAll(r){try{(r||document).querySelectorAll('textarea.ta1').forEach(taFit);}catch(e){}}
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.matches&&t.matches('textarea.ta1')&&!e.defaultPrevented)e.preventDefault();});
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.matches||!t.matches('textarea.ta1'))return;
+  if(/[\r\n]/.test(t.value)){const a=t.selectionStart;t.value=t.value.replace(/\s*[\r\n]+\s*/g,' ');try{t.setSelectionRange(a,a);}catch(_){}}
+  taFit(t);},true);
+let flowFit=true;
+function flowFitK(s){const sc=s.parentElement,bw=+s.getAttribute('data-bw')||300,w=sc?sc.clientWidth:0;if(!w)return null;
+  const cs=getComputedStyle(sc),pad=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+  return Math.max(0.25,Math.min(1,Math.floor((w-pad-2)/bw*100)/100));}
+function applyFlowZoom(){let vu=null;
+  document.querySelectorAll('.flow-scroll svg, #flowFull .ff-scroll svg').forEach(s=>{const bw=+s.getAttribute('data-bw')||300,bh=+s.getAttribute('data-bh')||200;
+    let k=flowZoom;if(flowFit){const f=flowFitK(s);if(f!=null){k=f;if(vu==null||s.closest('#flowFull'))vu=f;}}
+    s.style.width=Math.round(bw*k)+'px';s.style.height=Math.round(bh*k)+'px';});
+  if(flowFit&&vu!=null)flowZoom=vu;
+  document.querySelectorAll('.fzv').forEach(v=>v.textContent=Math.round(flowZoom*100)+'%');}
+function zoomStep(a){if(a==='in'){flowFit=false;flowZoom=Math.min(4,Math.round((flowZoom+0.25)*100)/100);}else if(a==='out'){flowFit=false;flowZoom=Math.max(0.25,Math.round((flowZoom-0.25)*100)/100);}else{flowFit=true;flowZoom=1;}applyFlowZoom();}
 // Contexte de l'algorithme actuellement affiché (fiche + bloc courant), pour le plein écran.
 let flowCtx={f:null};
 // Rend cliquables les images intégrées au SVG (vignettes des blocs) -> ouverture en plein écran.
@@ -13780,9 +13837,9 @@ function bindFlowZoom(root){const R=root||main;
    défileur neuf est rebranché par `bindFlowZoom` (pinchBind est idempotent par élément). */
 const _flowAncre=Object.create(null);   // A559 : le point regardé, par lieu — l'aperçu se re-rend aux paliers (A557)
 function flowPinchBind(sc){const lieu=sc.closest('#flowFull')?'plein':'page';
-  pinchBind(sc,{k:()=>flowZoom,min:0.4,max:4,layer:()=>sc.querySelector('svg'),ref:()=>sc.querySelector('svg'),
+  pinchBind(sc,{k:()=>flowZoom,min:0.25,max:4,layer:()=>sc.querySelector('svg'),ref:()=>sc.querySelector('svg'),
     memo:{get:()=>_flowAncre[lieu],set:v=>{_flowAncre[lieu]=v;}},
-    commit:k=>{flowZoom=Math.max(0.4,Math.min(4,Math.round(k*100)/100));applyFlowZoom();},
+    commit:k=>{flowFit=false;flowZoom=Math.max(0.25,Math.min(4,Math.round(k*100)/100));applyFlowZoom();},
     /* Au tactile, l'aperçu dans `main` n'a pas d'axe vertical à lui (A356 : un seul axe, celui de la fenêtre —
        `overflow-y:clip`) : c'est alors la fenêtre qu'on recale verticalement. */
     scY:()=>{const o=getComputedStyle(sc).overflowY;return (o==='auto'||o==='scroll')?sc:pzScrollY(sc);}});}
@@ -13791,7 +13848,7 @@ function openFlowFull(f){const ov=document.getElementById('flowFull');if(!ov)ret
   if(state.view==='read'&&state.fiche===f){flowPaintState(sc,f);bindSvgNav(sc,f,true);}
   sc.scrollLeft=centerOnStart(sc);sc.scrollTop=0;}
 function closeFlowFull(){const ov=document.getElementById('flowFull');if(ov){ov.classList.remove('on');const sc=ov.querySelector('.ff-scroll');if(sc)sc.innerHTML='';_layerLeave();}}
-const flowBlock=(f,cache)=>`<div class="flow-zoom"><button class="fz" data-zoom="out" aria-label="Dézoomer">−</button><span class="fzv">${Math.round(flowZoom*100)}%</span><button class="fz" data-zoom="in" aria-label="Zoomer">+</button><button class="fz fz-r" data-zoom="reset">Rétablir</button><span class="fz-spc"></span><button class="fz" data-flowfull aria-label="Plein écran" title="Plein écran"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3H5a2 2 0 00-2 2v3M16 3h3a2 2 0 012 2v3M8 21H5a2 2 0 01-2-2v-3M16 21h3a2 2 0 002-2v-3"/></svg></button></div><div class="flow-scroll">${buildFlowSVG(f,cache)}</div>`;
+const flowBlock=(f,cache)=>`<div class="flow-zoom"><button class="fz" data-zoom="out" aria-label="Dézoomer">−</button><span class="fzv">${Math.round(flowZoom*100)}%</span><button class="fz" data-zoom="in" aria-label="Zoomer">+</button><button class="fz fz-r" data-zoom="reset" title="Ajuster le schéma à la largeur">Largeur</button><span class="fz-spc"></span><button class="fz" data-flowfull aria-label="Plein écran" title="Plein écran"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3H5a2 2 0 00-2 2v3M16 3h3a2 2 0 012 2v3M8 21H5a2 2 0 01-2-2v-3M16 21h3a2 2 0 002-2v-3"/></svg></button></div><div class="flow-scroll">${buildFlowSVG(f,cache)}</div>`;
 // Rafraîchit l'aperçu algorithme PENDANT la frappe (titres, étapes, réponses) sans reconstruire
 // tout le formulaire : on ne remplace que le SVG dans .flow-scroll -> le champ en cours de saisie
 // garde le focus et on évite un rendu complet à chaque touche. DÉBOUNCÉ (~300 ms) pour ne pas
@@ -14345,7 +14402,8 @@ function suiviBlockHtml(ent,crise,feuille){if(!ent||!ent.id)return '';const all=
     +(open.length?`<div class="su-sub">Tâches · ${open.length}</div>`+open.map(x=>suiviTaskRowHtml(x)).join(''):'')
     +(lies.length?`<div class="su-sub">Liées depuis d’autres éléments · ${lies.length}</div>`+lies.map(x=>suiviTaskRowHtml(x,{ent:true})).join(''):'')
     +(done.length?`<details class="su-done"><summary>Faites (${done.length})</summary>${done.map(x=>suiviTaskRowHtml(x)).join('')}</details>`:'')
-    +(nts.length?`<div class="su-sub">Notes · ${nts.length}</div>`+nts.map(suiviNoteHtml).join(''):'')+`</section>`;}
+    +(nts.length?`<div class="su-sub">Notes · ${nts.length}</div>`+nts.map(suiviNoteHtml).join(''):'')
+    +(feuille&&!all.length&&!lies.length?`<p class="su-vide">Aucune note ni tâche sur cet élément.</p>`:'')+`</section>`;}   // A1084 : la feuille vide le dit (le pied de lecture reste sur une ligne, A943)
 /* A943 — LE PIED « SUIVI » TIENT EN UNE LIGNE quand il n'y a rien à suivre : « Suivi · ＋ Note · ＋ Tâche ». Il portait
    aussi la ligne de veille (A852, réglage de l'élément — elle vit dans l'Identité de l'éditeur, A881) et une phrase qui
    définissait le suivi (elle est au glossaire de « Prendre en main ») : trois lignes pour une porte. */
@@ -15493,7 +15551,7 @@ function sanitizeAppr(x){x=(x&&typeof x==='object')?x:{};const o={res:Object.cre
   if(x.non&&typeof x.non==='object'&&!Array.isArray(x.non))Object.keys(x.non).slice(0,500).forEach(k=>{if(safeMetaId(k)&&!badKey(k))o.non[k]=1;});   // A891 : ce qu'on ne veut plus se voir proposer
   if(x.hl&&typeof x.hl==='object'&&!Array.isArray(x.hl))Object.keys(x.hl).slice(-500).forEach(k=>{const m=k.match(/^([A-Za-z0-9_-]{1,64})\|(Urgences|Régulation|SMUR)$/);if(m&&safeMetaId(m[1]))o.hl[k]=1;});   // A1048 : tel élément ne dit rien de tel lieu
   (Array.isArray(x.lib)?x.lib:[]).slice(-12).forEach(t=>{if(typeof t==='string'&&t.trim())o.lib.push(t.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,80));});   // A1049 : les sujets des derniers cas libres
-  (Array.isArray(x.pm)?x.pm:[]).slice(-20).forEach(k=>{if(typeof k==='string'&&/^\d{1,9}$/.test(k))o.pm.push(k);});   // A1050 : les recommandations de PubMed déjà jouées
+  (Array.isArray(x.pm)?x.pm:[]).slice(-20).forEach(k=>{if(typeof k==='string'&&/^\d{1,9}$/.test(k))o.pm.push(k);});   // A1072 : les recommandations de PubMed déjà jouées
   (Array.isArray(x.cas)?x.cas:[]).slice(-6).forEach(k=>{if(safeMetaId(k)&&!badKey(k))o.cas.push(k);});   // A891 : les derniers cas joués, pour ne pas reproposer le même
   o.sem={w:/^\d{4}-\d{1,2}$/.test(String(x.sem&&x.sem.w||''))?String(x.sem.w):'',f:Object.create(null)};   // A895 : les cas de la semaine déjà joués (la semaine, puis par lieu l'élément)
   if(o.sem.w&&x.sem.f&&typeof x.sem.f==='object'&&!Array.isArray(x.sem.f))['Urgences','Régulation','SMUR'].forEach(l=>{const v=x.sem.f[l];if(safeMetaId(v)&&!badKey(v))o.sem.f[l]=v;});
@@ -15502,7 +15560,7 @@ function sanitizeAppr(x){x=(x&&typeof x==='object')?x:{};const o={res:Object.cre
     const t=(y,n)=>typeof y==='string'?y.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g,' ').trim().slice(0,n):'',sit=t(v.s,1800),q=t(v.q,240);if(!sit||!q)return;
     const a=(Array.isArray(v.a)?v.a:[]).map(y=>t(y,320)).filter(Boolean).slice(0,12);   // A1048 : les extraits du lieu ; A1049 : la correction d'un cas libre
     if(v.id==='libre'&&a.length<2)return;
-    const r=(Array.isArray(v.r)?v.r:[]).map(y=>t(y,320)).slice(0,a.length);   // A1050 : la phrase du document de chaque attendu
+    const r=(Array.isArray(v.r)?v.r:[]).map(y=>t(y,320)).slice(0,a.length);   // A1072 : la phrase du document de chaque attendu
     o.sem.c[l]={id:v.id,s:sit,q,ch:t(v.ch,120),a,sj:t(v.sj,80),r:r.length===a.length&&r.every(Boolean)?r:[],o:t(v.o,240)};});
   if(x.res&&typeof x.res==='object'&&!Array.isArray(x.res))Object.keys(x.res).slice(-4000).forEach(k=>{const v=x.res[k],m=k.match(/^([A-Za-z0-9_-]{1,64})\|([A-Za-z0-9_-]{1,80})$/);
     if(m&&!badKey(m[1])&&v&&typeof v==='object'&&['ok','part','no'].indexOf(v.r)>=0)o.res[k]={r:v.r,at:(typeof v.at==='number'&&isFinite(v.at)&&v.at>0)?v.at:0};});
@@ -15700,7 +15758,7 @@ function apprNote(r){const x=_ap.exos[_ap.i];if(!x)return;if(!x.ia&&!x.libre)app
    retirés (on compare des mots ; une vidéo ne se rejoue pas ici) et les liens rendus inertes (on ne quitte pas la
    séance). Une réponse attendue d'une seule ligne garde sa rangée. Le marquage et le repli : `apprMarquer`. */
 const APPR_MEDIA_RX=/!\[[^\]\n]{0,300}\]\((?:img|vid):[^)\s]{1,80}\)(?:\{[^}\n]{0,200}\})?/g;
-function apprTexteHtml(x){if(Array.isArray(x.src)&&x.src.length===x.rep.length)return `<div class="ap-rev" tabindex="-1" role="group" aria-labelledby="apRevT">${x.rep.map((l,i)=>`<div class="ap-l"><span class="vi-t"><span>${esc(l)}</span><span class="su-s">«&nbsp;${esc(x.src[i])}&nbsp;»</span></span></div>`).join('')}</div>`;   // A1050 : chaque attendu et sa phrase du document
+function apprTexteHtml(x){if(Array.isArray(x.src)&&x.src.length===x.rep.length)return `<div class="ap-rev" tabindex="-1" role="group" aria-labelledby="apRevT">${x.rep.map((l,i)=>`<div class="ap-l"><span class="vi-t"><span>${esc(l)}</span><span class="su-s">«&nbsp;${esc(x.src[i])}&nbsp;»</span></span></div>`).join('')}</div>`;   // A1072 : chaque attendu et sa phrase du document
   if(!x.md)return `<div class="ap-rev" tabindex="-1" role="group" aria-labelledby="apRevT">${x.rep.map(l=>`<div class="ap-l">${esc(l)}</div>`).join('')}</div>`;
   return `<section class="ap-rev ap-md md-body" tabindex="-1" role="group" aria-labelledby="apRevT">${mdRender(String(x.md).replace(APPR_MEDIA_RX,'').slice(0,20000),{images:[]})}</section>`;}
 // Une ligne, telle qu'on la compare à une citation de la relecture (PURE, testée) : sans Markdown, guillemets ni casse.
@@ -15856,7 +15914,7 @@ function apprViewHtml(){
     +`<div class="vi-card"><button type="button" class="vi-row vi-nav" data-appick aria-haspopup="listbox" aria-expanded="false"${suj?'':' data-dlgfocus'}><span class="vi-t"><span class="su-l">Réviser une aide ou un protocole</span></span>${chev}</button>`
     +(casOn?`<button type="button" class="vi-row vi-nav" data-apcasm aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">${hebdo.length?'Un autre cas clinique':'Un cas clinique'}</span><span class="su-s">fictif, écrit par votre IA d’après l’élément que vous choisissez</span></span>${chev}</button>`:'')
     +`<button type="button" class="vi-row vi-nav" data-aphis><span class="vi-t"><span class="su-l">Mes séances</span></span><span class="vi-val">${appr.his.length||''}</span>${chev}</button></div>`
-    +`<p class="hint">Indisponible pendant une session en cours. Les résultats restent sur cet appareil.</p>`;}
+    +`<p class="hint">Les résultats restent sur cet appareil.</p>`;}
 const apprModal=document.getElementById('apprModal');
 function apprOpenView(){if(!apprOn())return;if(homeTabsOn()){setHomeTab('appr');return;}   // A986
   document.getElementById('apprView').innerHTML=apprViewHtml();apprModal.classList.add('on');}
@@ -16320,7 +16378,7 @@ function iaCas(o,texte,libre){if(!o)return null;if(libre!==true&&o.hors===true)r
   const sit=txt(o.situation).slice(0,1800),q=iaStr(o.question,240)||'Que faites-vous ?';if(sit.length<80)return null;
   const dose=t=>apprNums(t).some(n=>IA_DOSE_RX.test(n.v.replace(/^[\d.,\sà–-]+/,'')));
   if(dose(sit+' '+q))return {err:'dose'};
-  if(libre==='src'){const sujet=iaStr(o.sujet,80),att=[],src=[];let rej=0;   // A1050 : chaque attendu et sa phrase du document, retrouvée à la lettre
+  if(libre==='src'){const sujet=iaStr(o.sujet,80),att=[],src=[];let rej=0;   // A1072 : chaque attendu et sa phrase du document, retrouvée à la lettre
     iaArr(o.attendus).forEach(a=>{const t=iaStr(a&&a.t,240),r=iaStr(a&&a.src,320);if(t.length<8||att.indexOf(t)>=0||att.length>=10)return;if(!r||!iaCite(r,texte||''))rej++;else{att.push(t);src.push(r);}});
     if(!sujet||att.length<2)return null;if(att.some(dose))return {err:'dose'};
     return {situation:sit,question:q,sujet,att,src,rej};}
@@ -22475,6 +22533,7 @@ function ctgItems(){const N=state.cnav||{},F=state.ctf||{};let a=homeVis();
   if(N.tout&&F.sort==='todo'){const k=x=>{const o=suiviOpenOf(x.id);return o.length?o[0].t.prio*1000-o.length:9999;};return a.slice().sort((p,q)=>k(p)-k(q)||byTitle(p,q));}
   const srt=(N.tout&&F.sort==='recent')?((p,q)=>String(q.validatedAt||'').localeCompare(String(p.validatedAt||''))||byTitle(p,q)):byTitle;
   return a.slice().sort(srt);}
+const ctgEtroit=()=>document.documentElement.classList.contains('zw900');   // A1072
 function renderCatalogue(cfg){
   const tn=tabNavOn(),N=state.cnav=state.cnav||{},F=state.ctf=state.ctf||{type:'all',lib:null,cat:'',sort:'az'};
   const vis=homeVis(),bibs=bibGroups(vis,true).filter(g=>g.key!=null);
@@ -22488,7 +22547,11 @@ function renderCatalogue(cfg){
   const une=bibs.length===1?bibs[0]:null;
   if(une&&N.cat==null&&!N.tout){state.cnav={tout:true};return renderCatalogue(cfg);}
   if(une)F.lib=null;
-  if(!tn)return renderCatalogueVolets(cfg,vis,bibs,libG);   // A602 : en large, des volets
+  /* A1072 (amende A602) — SOUS 900 px EFFECTIFS, LA COLONNE GAUCHE COMPRISE, PLUS DE VOLETS : mesuré à 820 px (tablette
+     debout), la liste ne gardait que 113 px pour ses titres, des rangées de 110 à 146 px. On y retrouve le parcours du
+     téléphone (les bibliothèques, puis la liste) dans la colonne principale. Palier `zw900` (règle 10), pas une media
+     query ; le franchir re-rend (`syncZoomWidth`). */
+  if(!tn&&!ctgEtroit())return renderCatalogueVolets(cfg,vis,bibs,libG);   // A602 : en large, des volets
   if(ctgSrchOn()){ctgSrchPhone(cfg,N,libG);return;}   // A934 : la recherche reste dans le catalogue
   let ttl='Bibliothèques',eye='',sub='',back=null,body='',liste=false;
   const libSub=g=>[g.lib?libWho(g):'vous seul',nb(g.items.length,'élément')].join(' · ');
@@ -22926,7 +22989,7 @@ function renderHomeList(cfg){
           return [pp?`${pp} aide${pp>1?'s':''}`:'',q?`${q} protocole${q>1?'s':''}`:'',r?`${r} à relire`:''].filter(Boolean).join(' · ')||'Aucune aide';})()}</span>${state.selOn?'':homeRangHtml()}${tabNavOn()?'':selTogHtml()}</div>`)   /* A528 : au téléphone, plus de ligne du compte — « Affichage » est au bout de la ligne du titre (A545) */
       +(state.selOn?'':filtersBarHtml())
       +enCours
-      +(tiles.length&&(!state.selOn||selR)&&!state.coll?`<div class="qa-sec"><div class="dir-book pinned"><div class="dir-g"><div class="dir-l"><span class="dir-ll">Accès direct</span><span class="dir-lr"></span><span class="dir-ln">${tiles.length}</span></div><div class="dir-grid">${rowsIn(tiles,{tile:true})}</div></div></div></div>`:'')
+      +(tiles.length&&(!state.selOn||selR)&&!state.coll?`<div class="qa-sec"><div class="dir-book pinned"><div class="dir-g"><div class="dir-l"><span class="dir-ll">Accès direct${tabNavOn()?' · épinglés':''}</span><span class="dir-lr"></span><span class="dir-ln">${tiles.length}</span></div><div class="dir-grid">${rowsIn(tiles,{tile:true})}</div></div></div></div>`:'')
       /* A911 : un Accès direct VIDE se dit sur le lanceur — c'est la porte de l'urgence, et la seule façon de la remplir
          est l'étoile d'une rangée (« Tout », recherche). Une note grise, pas un bandeau : rien à fermer. */
       +(lanceur&&!tiles.length&&!state.selOn&&!state.coll?`<div class="qa-sec lan-vide"><span class="lan-vi" aria-hidden="true">${pinIcon(false)}</span><span>Épinglez une aide ou un protocole pour l’ouvrir d’ici, en un toucher.</span></div>`:'')
@@ -22960,7 +23023,7 @@ function renderHomeList(cfg){
   main.innerHTML=`
     ${wide?homeSideHtml():''}
     <div class="home-main">
-    ${tabNavOn()&&!state.selOn?(q?pgHeadHtml(srchTitre(),{create:true,collback:true}):(lanceur||chargement)?pgHeadHtml('Accueil',{create:true}):pgHeadHtml('Aides',{sel:true,create:true,chips:true})):''}${tabNavOn()?selTopHtml():''}
+    ${tabNavOn()&&!state.selOn?(q?pgHeadHtml(srchTitre(),{create:true,collback:true}):(lanceur||chargement||(!homeVis().length&&!filtersList().length))?pgHeadHtml('Accueil',{create:true}):pgHeadHtml('Aides',{sel:true,create:true,chips:true})):''}${tabNavOn()?selTopHtml():''}
     ${selBarHtml()}
     ${state.selOn?'':homeJoinHtml()}
     <div class="notice" id="syncErrNotice" hidden></div>
@@ -31277,6 +31340,7 @@ function renderPlanSheet(){
   /* A977 : le Schéma est repris tel quel, donc ses écouteurs aussi (même séquence que `bindStaticEvents`) — zoom,
      pincer, état peint, et taper un nœud = fermer la feuille puis y aller. */
   if(vue==='schema'){flowCtx={f};bindFlowZoom(pbody);applyFlowZoom();
+    {const z=pbody.querySelector('.flow-zoom');if(z)tools.appendChild(z);}   // A1078 : l'échelle du Schéma à la place de celle de la Page (ses écouteurs suivent le nœud)
     const fs=pbody.querySelector('.flow-scroll');
     if(fs){fs.scrollLeft=centerOnStart(fs);flowPaintState(fs,f);bindSvgNav(fs,f,closePlanSheet);}}
   planModal.classList.toggle('pm-page',page);
@@ -32026,7 +32090,10 @@ function syncZoomWidth(){
   /* A981 : franchir 900 en « Tout voir » déplace les minuteurs (colonne ↔ capsule) — un changement de STRUCTURE, donc un
      re-rendu, comme les paliers de lecture. Hors de ce cas le palier ne change rien : aucun rendu. */
   if(av9!==cl.contains('zw900'))try{if(svRepliable()){state.rtOpen=false;_onReadBp();}}catch(e){}
+  if(av9!==cl.contains('zw900'))try{if(state.view==='library'&&!tabNavOn()&&homeTab()==='biblio')render();}catch(e){}   // A1072 : volets ↔ parcours
   hdrRevFit();   // A933 : le compte de relecture se resserre si la rangée de l'éditeur ne tient plus
+  taFitAll();try{svFondu(document.querySelector('.adm-tabs'));}catch(e){}   // A1077, A1083
+  try{if(flowFit)applyFlowZoom();}catch(e){}   // A1075 : un schéma ajusté le reste quand la fenêtre change
   /* v5.33.2 : HAUTEUR effective < 500 (téléphone en paysage) — le rail collant n'y gardait que
      110 px sous l'en-tête, le quai et le dock (mesuré à 844 × 340) : il redevient du flux (CSS). */
   const bas=cl.contains('zh500');
@@ -33448,10 +33515,11 @@ function svZoomBarHtml(plein){
      et sa bulle (`title`). Le retour à la ligne (`flex-wrap`) reste en filet : 320 px à 130 %, seul cas mesuré. */
   return `<div class="sv-zoom" role="group" aria-label="Échelle de la feuille">`
     +(plein?`<button type="button" class="sv-zb sv-zfull" data-svfull="1" aria-label="Plein écran" title="Ouvrir la feuille en plein écran">${uiIcon('expand',15)}<span class="sv-zw">Plein écran</span></button>`:'')
-    +`<button type="button" class="sv-zb sv-zfit" data-svzoom="fit" aria-label="Largeur" title="Ajuster la feuille à la largeur">${uiIcon('fitw',15)}<span class="sv-zw">Largeur</span></button>`
     +`<button type="button" class="sv-zb" data-svzoom="out" aria-label="Réduire" title="Réduire">−</button>`
     +`<span class="sv-zv" aria-live="off">100%</span>`
-    +`<button type="button" class="sv-zb" data-svzoom="in" aria-label="Agrandir" title="Agrandir">＋</button>`
+    +`<button type="button" class="sv-zb" data-svzoom="in" aria-label="Agrandir" title="Agrandir">+</button>`
+    /* A1078 : le même ordre partout — − · % · + · Largeur (Page, Schéma, PDF, plein écran). */
+    +`<button type="button" class="sv-zb sv-zfit" data-svzoom="fit" aria-label="Largeur" title="Ajuster la feuille à la largeur">${uiIcon('fitw',15)}<span class="sv-zw">Largeur</span></button>`
     +`</div>`;}
 
 /* ── LOT 1 · LE CARTOUCHE ─────────────────────────────────────────────────────────────────────
@@ -35328,7 +35396,7 @@ function stepSetApply(focus,lk){const k=_sst;keepAnchor(stepRowSel(k.bid,k.i),re
     else if(d.ssrp!=null){if(d.ssrp)it.repeat=d.ssrp;else delete it.repeat;stepSetApply('[data-ssrp="'+d.ssrp+'"]');}
     else if(t.hasAttribute('data-rmstep')){bItemDel(b,i);if(!bItems(b).length)bItemAdd(b,0,newStepItem(''));
       _sst=null;modalHandoffClose(stepSetEl());keepAnchor('.blk[data-bid="'+CSS.escape(b.id)+'"]',renderEditor);toast('Étape supprimée — ↶ pour annuler.');   // A660 : accusé, comme pour une image
-      const n=main.querySelector(stepRowSel(b.id,Math.min(i,bItems(b).length-1))+' input[data-sf]');if(n)n.focus({preventScroll:true});}});
+      const n=main.querySelector(stepRowSel(b.id,Math.min(i,bItems(b).length-1))+' textarea[data-sf]');if(n)n.focus({preventScroll:true});}});
   bd.addEventListener('change',e=>{const t=e.target,c=stepSetCtx();if(!c)return;const {it}=c,v=String(t.value||'');
     if(t.matches('[data-lk]')){delete it.starts;delete it.counts;if(v.slice(0,2)==='t:')it.starts=v.slice(2);else if(v.slice(0,2)==='n:')it.counts=v.slice(2);stepSetApply('[data-lk]',true);}
     else if(t.matches('[data-ssrev]')){delete it.review;const rb=v&&blocksById(c.f.blocks||[])[v];if(rb){it.review=v;it.do=String(rb.title||'');it.expect='';delete it.from;delete it.repeat;}stepSetApply('[data-ssrev]',true);}
@@ -35342,10 +35410,10 @@ main.addEventListener('focusout',e=>{const li=e.target.closest('.blk .li');if(li
 /* Chapeau commun des DEUX gabarits de bloc (badge, titre, « se répète », poignée). A383 : phase et
    « Bloc de départ » vivent dans « Options du bloc ». */
 function blkTopHtml(b,badge,ph,al){
-  return `<div class="blk-top">${badge}<input type="text" data-bf="title" value="${esc(b.title)}" placeholder="${ph}" aria-label="${al}">${blkInLoop(state.draft,b.id)?'<span class="blk-loop" title="Le parcours revient à ce bloc">↺ Se répète</span>':''}<button class="mini grab" draggable="true" data-grab="b:${esc(b.id)}" aria-label="Déplacer ce bloc" title="Déplacer le bloc — touchez, puis touchez la destination">⠿</button></div>`;}
+  return `<div class="blk-top">${badge}<textarea rows="1" class="ta1" data-bf="title" placeholder="${ph}" aria-label="${al}">${esc(b.title)}</textarea>${blkInLoop(state.draft,b.id)?'<span class="blk-loop" title="Le parcours revient à ce bloc">↺ Se répète</span>':''}<button class="mini grab" draggable="true" data-grab="b:${esc(b.id)}" aria-label="Déplacer ce bloc" title="Déplacer le bloc — touchez, puis touchez la destination">⠿</button></div>`;}
 function blockEditor(b,blocks){if(b.kind==='decision'){return `<div class="blk blk-dec${edGrabCls('b',b.id)}" data-bid="${esc(b.id)}">${blkTopHtml(b,'<span class="blk-n dec" aria-hidden="true">◆</span>','Titre (ex. Réévaluation)','Titre de la décision')}<div class="sub">Question</div><input type="text" data-bf="question" value="${esc(b.question)}" placeholder="ex. Réponse à l'adrénaline ?" aria-label="Question posée"><div class="sub">Réponses → bloc cible</div>${(b.options.length?b.options:[{label:'',target:''}]).map((o,i)=>`<div class="optedit" data-oi="${i}"><input type="text" data-of="label" value="${esc(o.label)}" placeholder="ex. Oui" aria-label="Libellé de la réponse ${i+1}">${targetSelect(blocks,b.id,o.target)}<button type="button" class="ed-ic del" data-optdel="${i}" aria-label="Supprimer la réponse">×</button></div>`).join('')}<button class="add-line" data-addopt>+ Ajouter une réponse</button>${blkOptsHtml(b,blocks)}${BLK_DEL}</div>`;}
   const rev=b.kind==='review';   // A396 : une revue s'édite comme un bloc — titre, hypothèses, réglages — sans suite ni options
-  return `<div class="blk${rev?' blk-rev':''}${edGrabCls('b',b.id)}" data-bid="${esc(b.id)}">${blkTopHtml(b,rev?`<span class="blk-n rev" aria-hidden="true">${uiIcon('grid',14)}</span>`:`<span class="blk-n" aria-hidden="true">${(blocks||[]).filter(x=>x&&x.kind!=='review').indexOf(b)+1}</span>`,rev?'Titre (ex. Rechercher les causes réversibles (4H / 4T))':'Titre (ex. Mesures immédiates)',rev?'Titre de la revue':'Titre du bloc')}<div class="sub">${rev?'Hypothèses':'Étapes'}</div>${(stepsOf(b).length?stepsOf(b):['']).map((s,i)=>`${(state.edGrab&&state.edGrab.kind==='s')?edDrop('b:'+b.id+':'+i,i===0?'Poser en tête':'Poser ici',edGrabIsCrit()&&state.edGrab.bid!==b.id):''}<div class="li${((bItems(b)[i]||{}).expect||'').trim()?' has-exp':''}${edGrabCls('s',b.id,i)}" data-si="${i}"><button class="mini grab li-grab" draggable="true" data-grab="s:${i}" aria-label="Déplacer l'étape ${i+1}" title="Déplacer — touchez, puis touchez la destination">⠿</button><span class="li-fw"><input type="text" data-sf value="${esc((bItems(b)[i]||{}).do||'')}" placeholder="${rev?'Hypothèse…':'Nouvelle étape…'}" aria-label="Étape ${i+1} — ce qui se prononce"${(bItems(b)[i]||{}).review?' readonly':''}></span>${stepSetBtn(b,i,s)}<input type="text" class="li-exp" data-sx="${i}" value="${esc((bItems(b)[i]||{}).expect||'')}" placeholder="${rev?'indice (facultatif)':'réponse attendue (facultatif)'}" aria-label="Étape ${i+1} — réponse attendue (facultatif)"${(bItems(b)[i]||{}).review?' hidden':''}>${edStepSum(state.draft||{},bItems(b)[i],s)}${(()=>{const nt=stepNote(s);return nt?`<span class="li-note" role="status">△ <b>Relecture</b> — ${esc(nt)}</span>`:'';})()}</div>`).join('')}${(state.edGrab&&state.edGrab.kind==='s')?edDrop('b:'+b.id+':'+(stepsOf(b).length||0),'Poser en fin',edGrabIsCrit()&&state.edGrab.bid!==b.id):''}<p class="nf-guard" data-stepguard role="status">${stepGuardTxt(stepsOf(b),'bloc')}</p><button class="add-line" data-addstep>+ Ajouter ${rev?'une hypothèse':'une étape'}</button>${rev?'':`<div class="sub">Étape suivante</div>${targetSelect(blocks,b.id,b.next)}${blkOptsHtml(b,blocks)}`}${BLK_DEL}</div>`;}
+  return `<div class="blk${rev?' blk-rev':''}${edGrabCls('b',b.id)}" data-bid="${esc(b.id)}">${blkTopHtml(b,rev?`<span class="blk-n rev" aria-hidden="true">${uiIcon('grid',14)}</span>`:`<span class="blk-n" aria-hidden="true">${(blocks||[]).filter(x=>x&&x.kind!=='review').indexOf(b)+1}</span>`,rev?'Titre (ex. Rechercher les causes réversibles (4H / 4T))':'Titre (ex. Mesures immédiates)',rev?'Titre de la revue':'Titre du bloc')}<div class="sub">${rev?'Hypothèses':'Étapes'}</div>${(stepsOf(b).length?stepsOf(b):['']).map((s,i)=>`${(state.edGrab&&state.edGrab.kind==='s')?edDrop('b:'+b.id+':'+i,i===0?'Poser en tête':'Poser ici',edGrabIsCrit()&&state.edGrab.bid!==b.id):''}<div class="li${((bItems(b)[i]||{}).expect||'').trim()?' has-exp':''}${edGrabCls('s',b.id,i)}" data-si="${i}"><button class="mini grab li-grab" draggable="true" data-grab="s:${i}" aria-label="Déplacer l'étape ${i+1}" title="Déplacer — touchez, puis touchez la destination">⠿</button><span class="li-fw"><textarea rows="1" class="ta1" data-sf placeholder="${rev?'Hypothèse…':'Nouvelle étape…'}" aria-label="Étape ${i+1} — ce qui se prononce"${(bItems(b)[i]||{}).review?' readonly':''}>${esc((bItems(b)[i]||{}).do||'')}</textarea></span>${stepSetBtn(b,i,s)}<textarea rows="1" class="li-exp ta1" data-sx="${i}" placeholder="${rev?'indice (facultatif)':'réponse attendue (facultatif)'}" aria-label="Étape ${i+1} — réponse attendue (facultatif)"${(bItems(b)[i]||{}).review?' hidden':''}>${esc((bItems(b)[i]||{}).expect||'')}</textarea>${edStepSum(state.draft||{},bItems(b)[i],s)}${(()=>{const nt=stepNote(s);return nt?`<span class="li-note" role="status">△ <b>Relecture</b> — ${esc(nt)}</span>`:'';})()}</div>`).join('')}${(state.edGrab&&state.edGrab.kind==='s')?edDrop('b:'+b.id+':'+(stepsOf(b).length||0),'Poser en fin',edGrabIsCrit()&&state.edGrab.bid!==b.id):''}<p class="nf-guard" data-stepguard role="status">${stepGuardTxt(stepsOf(b),'bloc')}</p><button class="add-line" data-addstep>+ Ajouter ${rev?'une hypothèse':'une étape'}</button>${rev?'':`<div class="sub">Étape suivante</div>${targetSelect(blocks,b.id,b.next)}${blkOptsHtml(b,blocks)}`}${BLK_DEL}</div>`;}
 /* ═══ A938 — MINUTEURS, COMPTEURS, COMPLICATIONS : UNE RANGÉE RÉSUMÉE, UNE FEUILLE DE RÉGLAGES ═══════════════════
    Chaque objet était une carte de champs ouverte (nom, « Nom court », durée, échéance…) : la section « Minuteurs &
    compteurs » de l'ACR d'exemple mesurait 1 330 px au téléphone, et chaque objet demandait d'être nommé deux fois. Une
@@ -35905,7 +35973,8 @@ function galInput(f,el,im){if(el.dataset.micap==null)return;im.caption=el.value;
   const ims=(f.images||[]).filter(x=>x&&x.data),i=ims.indexOf(im),tl=main.querySelector('[data-mitile="'+CSS.escape(im.id)+'"]');
   if(tl){tl.setAttribute('aria-label',galTileLabel(f,im,i));const lg=tl.parentNode.querySelector('.mi-lg');if(lg)lg.textContent=im.caption||'Sans légende';}
   document.getElementById('miTitle').textContent=miName(im,i);edTouch();}
-function renderEditor(){_renderN++;
+function renderEditor(){_renderN++;requestAnimationFrame(()=>taFitAll(main));   // A1077
+ 
   captureFlow();
   edSyncGallery(state.draft);
   edUndoNote();    // avant edTouch : `_edPrev` porte encore l'état d'AVANT le geste
@@ -36140,7 +36209,7 @@ function bindEditorEvents(f){
       e.preventDefault();
       bItemAdd(b,i+1,newStepItem(''));
       keepAnchor('.blk[data-bid="'+CSS.escape(b.id)+'"] .li[data-si="'+i+'"]',renderEditor);
-      const nl=main.querySelector('.blk[data-bid="'+CSS.escape(b.id)+'"] .li[data-si="'+(i+1)+'"] input[data-sf]');
+      const nl=main.querySelector('.blk[data-bid="'+CSS.escape(b.id)+'"] .li[data-si="'+(i+1)+'"] textarea[data-sf]');
       if(nl)nl.focus();}));
     /* « CHAMP QUITTÉ VIDE = L'ITEM DISPARAÎT, SANS DIALOGUE ». Une étape sans texte n'existe pas :
        demander confirmation pour retirer du vide serait une friction pure. On NE retire jamais la
@@ -36177,7 +36246,7 @@ function bindEditorEvents(f){
         keepAnchor('.blk[data-bid="'+CSS.escape(b.id)+'"]',renderEditor);},0);}));
     const as=card.querySelector('[data-addstep]');if(as)as.onclick=()=>{bItemAdd(b,(b.items||[]).length,newStepItem(''));
       keepAnchor('.blk[data-bid="'+CSS.escape(b.id)+'"]',renderEditor);
-      const ls=[...main.querySelectorAll('.blk[data-bid="'+CSS.escape(b.id)+'"] input[data-sf]')];
+      const ls=[...main.querySelectorAll('.blk[data-bid="'+CSS.escape(b.id)+'"] textarea[data-sf]')];
       if(ls.length)ls[ls.length-1].focus();};
     card.querySelectorAll('[data-stepset]').forEach(btn=>btn.onclick=()=>stepSetOpen(b.id,+btn.dataset.stepset));
     // Options du bloc : bascule sur place (patron `data-sessfold`), mémorisée pour la session d'édition.
@@ -36197,7 +36266,7 @@ function bindEditorEvents(f){
        de la classe, une réponse ajoutée disparaissait à la sortie du champ, et une réponse effacée
        laissait le champ vide affiché pour toujours. On la peint SUR PLACE — un re-rendu à chaque
        frappe détruirait le champ sous le curseur (leçon du quai). */
-    card.querySelectorAll('input[data-sx]').forEach(inp=>inp.addEventListener('input',e=>{
+    card.querySelectorAll('textarea[data-sx]').forEach(inp=>inp.addEventListener('input',e=>{
       const it=bItems(b)[+e.target.dataset.sx];if(!it)return;
       it.expect=e.target.value;
       const li=e.target.closest('.li');if(li)li.classList.toggle('has-exp',!!String(e.target.value||'').trim());
@@ -41080,7 +41149,7 @@ async function wipeCurrentSpace(){
 }
 /* A685 — Moi › Bibliothèques : MES INVITATIONS, en tête. Deux gestes, sur place : Rejoindre (j'en deviens membre,
    son contenu arrive à la synchro) ou Refuser (l'invitation disparaît, rien n'a jamais été reçu). */
-function inviteRowsHtml(){return (myInvites||[]).map(r=>menuRowHtml({label:r.name||'Bibliothèque partagée',ic:uiIcon('book',20),inert:true,
+function inviteRowsHtml(){return (myInvites||[]).map(r=>menuRowHtml({label:r.name||'Bibliothèque partagée',ic:uiIcon('book',20),inert:true,cls:'inv-row',
   sub:'invitation'+(r.by?' de '+r.by:'')+' · '+(ROLE_FR[r.role]||'Lecteur'),
   tail:`<span class="inv-act"><button type="button" class="btn sm" data-invno="${esc(r.id)}" aria-label="Refuser l’invitation à « ${esc(r.name)} »">Refuser</button><button type="button" class="btn sm primary" data-invok="${esc(r.id)}" aria-label="Rejoindre « ${esc(r.name)} »">Rejoindre</button></span>`})).join('');}
 async function inviteAnswer(id,ok){
@@ -41594,6 +41663,7 @@ function renderAdm(o){o=o||{};const box=admRoot();if(!box)return;
   const view=!!admView(),s=_adm.sec;
   box.innerHTML=(view?admTabsHtml():'')+(s==='comptes'?admComptesHtml(view):s==='compte'?(view&&admSplit()?admComptesHtml(view):admCompteHtml()):s==='libs'?admLibsHtml(view):s==='regles'?admReglesHtml(view):s==='stockage'?admStockageHtml(view):admHomeHtml());
   if(!view)admTopPaint();
+  {const tb=box.querySelector('.adm-tabs');if(tb){const cur=tb.querySelector('[aria-current]');if(cur&&cur.offsetLeft+cur.offsetWidth>tb.clientWidth)tb.scrollLeft=cur.offsetLeft-8;svFondu(tb);}}   // A1083 : l'onglet courant en vue, et le bord qui déborde en fondu
   if(k){const el=box.querySelector('[data-admk="'+CSS.escape(k)+'"]');if(el)el.focus({preventScroll:true});}
   if(o.top){const sc=view?main.querySelector('.home-main'):box.closest('.ai-card');if(sc)sc.scrollTop=0;box.scrollTop=0;}
   if(s==='compte')admMemLoad(_adm.user);}
@@ -41743,18 +41813,23 @@ let _meWas,_meY=[0,0];
    La racine et ses pages valent dès que « Moi » est une vue de l'accueil : onglet du téléphone OU entrée de la colonne.
    Seule différence en large : pas de groupe « À suivre » — À faire, Veille et Apprendre y sont des entrées de la colonne.
    La fenêtre « Moi » ouverte depuis une aide (`#authBody`) garde la page longue. */
-const meOn=()=>state.view==='library'&&homeTabsOn()&&homeTab()==='me';
+/* A1082 (amende A886) — LA FENÊTRE « MOI » D'UNE AIDE PORTE LA MÊME RACINE : cinq rangées, chaque section sa page, « ‹ Moi »
+   dans le corps. Seule « Veille et IA » y garde sa fenêtre (`iaSetOpen`) : sa page vit dans l'accueil (`#meIaPage`). */
+const meModal=()=>authModal.classList.contains('on')&&!document.getElementById('meView');
+const meOn=()=>(state.view==='library'&&homeTabsOn()&&homeTab()==='me')||meModal();
+const meRedo=()=>{if(meModal()){renderAuth();const b=document.getElementById('authBody');if(b)b.scrollTop=0;}else render();};
 function meSecCur(){if(!meOn()||linkLocked())return '';
   if(!linkShared()&&(_authDelete||(!Auth.signedIn()&&_authStep.mode!=='email')))return 'compte';
-  const k=state.meSec;if(k==='ia'&&linkShared())return '';   // A1033 : un poste partagé n'a pas de « Veille et IA »
+  const k=state.meSec;if(k==='ia'&&(linkShared()||meModal()))return '';   // A1033 : un poste partagé n'a pas de « Veille et IA »
   return (typeof k==='string'&&Object.prototype.hasOwnProperty.call(ME_SECS,k))?k:'';}
 const meScroller=()=>main.querySelector('.home-main');
-function meGo(k){if(k==='ia')_iaPg='root';if(!meSecCur()){const m=meScroller();_meY=[window.scrollY||0,m?m.scrollTop:0];}state.meSec=k;render();window.scrollTo(0,0);const m=meScroller();if(m)m.scrollTop=0;}
+function meGo(k){if(k==='ia'&&meModal()){iaSetOpen('root');return;}if(k==='ia')_iaPg='root';if(!meSecCur()){const m=meScroller();_meY=[window.scrollY||0,m?m.scrollTop:0];}state.meSec=k;if(meModal()){meRedo();return;}render();window.scrollTo(0,0);const m=meScroller();if(m)m.scrollTop=0;}
 function meBack(){let y=[0,0];
   if(meSecCur()==='ia'&&_iaPg!=='root'){const d=_iaPg;_iaPg='root';render();iaPageFocus(d);return;}   // A1033 : une page de « Veille et IA » revient à sa racine
   if(_authDelete){_authDelete=false;state.meSec='compte';}
   else if(!Auth.signedIn()&&_authStep.mode!=='email'){_authStep={mode:'email',email:'',msg:'',msgcls:''};state.meSec='compte';}
   else{state.meSec=null;y=Array.isArray(_meY)?_meY:[0,0];}
+  if(meModal()){meRedo();return;}
   render();window.scrollTo(0,y[0]);{const m=meScroller();if(m)m.scrollTop=y[1];}}
 function meAcctStHtml(){const st=myAccountStatus==='pending'?'En attente de validation':myAccountStatus==='rejected'?'Compte refusé':'';
   if(st)return `<span class="mm-sub" id="meAcctSt">${st}</span>`;
@@ -41762,7 +41837,7 @@ function meAcctStHtml(){const st=myAccountStatus==='pending'?'En attente de vali
   return `<span class="auth-state me-st${cls}" id="meAcctSt"><span class="auth-dot"></span>${esc(_syncUi.text)}${esc(when)}</span>`;}
 // La rangée « Connecter un appareil » suit la liste des appareils, relue en asynchrone (`Link.loadDevs` ne repeint que `#lkDevs`).
 const meLinkTxt=()=>{const n=Array.isArray(_linkDevs)?_linkDevs.length:0;return n?n+' en cours':'';};   // A990 : une ligne — les fins de garde se lisent dans la page
-function meLinkN(){const r=document.querySelector('#meView [data-mesec="link"] .me-v');if(r)r.textContent=meLinkTxt();}
+function meLinkN(){const r=document.querySelector(':is(#meView,#authBody) [data-mesec="link"] .me-v');if(r)r.textContent=meLinkTxt();}
 function meRootHtml(body){const chev=`<span class="mm-chev" aria-hidden="true">${uiIcon('chev',18)}</span>`,si=Auth.signedIn(),sh=linkShared(),u=Auth.user()||{};
   const a=k=>!!body.querySelector(':scope>[data-ms~="'+k+'"]');
   const row=(k,label,val,attrs)=>menuRowHtml({label,attrs:attrs||`data-mesec="${k}"`,tail:`<span class="me-v">${esc(val||'')}</span>`+chev});
@@ -41787,16 +41862,18 @@ function meRootHtml(body){const chev=`<span class="mm-chev" aria-hidden="true">$
   /* A993 : la version s'écrit ICI, une fois — elle a quitté le pied de l'accueil, des Bibliothèques et des pages. */
   h+=`<p class="me-ver">v${esc(APP_VERSION)}</p>`;
   return h;}
-function meApply(){const body=document.getElementById('meView');if(!body)return;const pg=body.closest('.hv-page');
+function meApply(){const mod=meModal(),body=document.getElementById('meView')||(mod?document.getElementById('authBody'):null);if(!body)return;const pg=body.closest('.hv-page');
   if(_meWas===false&&Auth.signedIn()&&state.meSec==='compte')state.meSec=null;_meWas=Auth.signedIn();   // connecté à l'instant : on retrouve la racine, son compte en tête
   const sec=meSecCur();
   const on=meOn();
   if(pg&&(pg.hasAttribute('data-mesec')!==on||(on&&pg.getAttribute('data-mesec')!==sec))){render();return;}   // la tête de page (grand titre, « ‹ Moi ») ne dit plus la section : on redessine
   if(!on||linkLocked()){body.removeAttribute('data-sec');return;}
   [...body.children].forEach(c=>{if(!c.hasAttribute('data-ms')&&c.id!=='admDoor')c.setAttribute('data-ms',sh0(c));});
-  if(sec&&!body.querySelector(':scope>[data-ms~="'+sec+'"]')){state.meSec=null;render();return;}   // une section qui n'existe pas ici (plus de compte, poste partagé)
+  if(sec&&!body.querySelector(':scope>[data-ms~="'+sec+'"]')){state.meSec=null;meRedo();return;}   // une section qui n'existe pas ici (plus de compte, poste partagé)
   body.setAttribute('data-sec',sec||'root');
-  if(sec){const t=ME_SECS[sec][1];if(t)body.insertAdjacentHTML('afterbegin',`<p class="st-hint me-sh" data-ms="${sec}">${esc(t)}</p>`);return;}
+  if(mod){const h=document.getElementById('authModalTitle');if(h)h.textContent=sec?ME_SECS[sec][0]:'Moi';
+    if(sec)body.insertAdjacentHTML('afterbegin',`<button type="button" class="adm-back" data-meback data-ms="${sec}">${uiIcon('chev',18)}Moi</button>`);}
+  if(sec){const t=ME_SECS[sec][1],bk=mod&&body.querySelector(':scope>.adm-back');if(t)(bk||body).insertAdjacentHTML(bk?'afterend':'afterbegin',`<p class="st-hint me-sh" data-ms="${sec}">${esc(t)}</p>`);return;}
   const carte=body.querySelector(':scope>[data-ms~="root"]');
   if(carte)carte.insertAdjacentHTML('afterend',meRootHtml(body));else body.insertAdjacentHTML('afterbegin',meRootHtml(body));
   {const ad=body.querySelector(':scope>#admDoor'),sl=body.querySelector('#meAdmSlot');if(ad&&sl)sl.appendChild(ad);else if(sl)sl.remove();}}
@@ -41804,9 +41881,9 @@ function meApply(){const body=document.getElementById('meView');if(!body)return;
 const sh0=c=>linkShared()&&c.classList.contains('pp-card')?'root compte':'compte';
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;let b;
   if(t.closest('[data-meback]')){e.preventDefault();meBack();return;}
-  if((b=t.closest('#meView [data-mesec]'))){e.preventDefault();meGo(b.dataset.mesec);return;}
-  if(t.closest('#meView [data-mescan]')){e.preventDefault();Link.scan();return;}   // A883
-  if(t.closest('#meView [data-meguide]')){e.preventDefault();openGuide();return;}});
+  if((b=t.closest(':is(#meView,#authBody) [data-mesec]'))){e.preventDefault();meGo(b.dataset.mesec);return;}
+  if(t.closest(':is(#meView,#authBody) [data-mescan]')){e.preventDefault();Link.scan();return;}   // A883
+  if(t.closest(':is(#meView,#authBody) [data-meguide]')){e.preventDefault();openGuide();return;}});
 function renderAuth(){renderAuth0();meApply();}
 function renderAuth0(){const body=document.getElementById('meView')||document.getElementById('authBody');if(!body)return;
   /* A372 : le champ ACTIF se relâche AVANT que le DOM ne soit remplacé — un champ retiré sous le
@@ -41993,7 +42070,7 @@ function renderAuthAccount(body,u,doOut){
     if(linkShared()){body.innerHTML=`${linkSharedCardHtml(false)}${acctLibsHtml()}${accountPrefsHtml()}`;
       bindAccountPrefs(body);linkBindCard(body);
       body.querySelectorAll('[data-libedit]').forEach(b=>b.onclick=()=>openMembers(b.dataset.libedit));
-      body.querySelectorAll('[data-libleave]').forEach(b=>b.onclick=()=>libLeaveAsk(b.dataset.libleave));   // A721 : sur un poste, le refus se dit (linkDeny)
+      body.querySelectorAll('[data-libmore]').forEach(b=>b.onclick=()=>libMoreMenu(b));   // A721, A1079 : sur un poste, le refus se dit (linkDeny)
       {const nl=body.querySelector('[data-newlib]');if(nl)nl.onclick=openNewLib;}
       body.querySelectorAll('[data-libreqx]').forEach(b=>b.onclick=()=>libReqCancel(b.dataset.libreqx));body.querySelectorAll('[data-invok]').forEach(b=>b.onclick=()=>inviteAnswer(b.dataset.invok,true));body.querySelectorAll('[data-invno]').forEach(b=>b.onclick=()=>inviteAnswer(b.dataset.invno,false));
       return;}
@@ -42015,7 +42092,7 @@ function renderAuthAccount(body,u,doOut){
         <p class="danger-caption">Supprime le compte, les données synchronisées et les partages. Action irréversible — confirmation demandée.</p></div>`}`;
     bindAccountPrefs(body);
     body.querySelectorAll('[data-libedit]').forEach(b=>b.onclick=()=>openMembers(b.dataset.libedit));
-    body.querySelectorAll('[data-libleave]').forEach(b=>b.onclick=()=>libLeaveAsk(b.dataset.libleave));   // A721
+    body.querySelectorAll('[data-libmore]').forEach(b=>b.onclick=()=>libMoreMenu(b));   // A721, A1079
     {const nl=body.querySelector('[data-newlib]');if(nl)nl.onclick=openNewLib;}
     body.querySelectorAll('[data-libreqx]').forEach(b=>b.onclick=()=>libReqCancel(b.dataset.libreqx));body.querySelectorAll('[data-invok]').forEach(b=>b.onclick=()=>inviteAnswer(b.dataset.invok,true));body.querySelectorAll('[data-invno]').forEach(b=>b.onclick=()=>inviteAnswer(b.dataset.invno,false));
     // La fenêtre RESTE ouverte : la ligne d'état juste au-dessus (authStateHtml, mise à jour en
@@ -42054,12 +42131,21 @@ function acctLibsHtml(){
          un chevron annonçait une page et ouvrait une confirmation de départ. */
       const o={label:l.name||'Bibliothèque partagée',sub:(ROLE_FR[l.role]||'Lecteur')+' · '+n(cnt(l.id)),ic:uiIcon('book',20)};
       return admin?menuRowHtml(Object.assign(o,{attrs:`data-libedit="${esc(l.id)}" aria-label="Gérer la bibliothèque « ${esc(l.name||'')} »"`,tail:chev}))
-        :menuRowHtml(Object.assign(o,{inert:true}))+menuRowHtml({label:'Quitter « '+(l.name||'cette bibliothèque')+' »…',danger:true,cls:'lib-quit',attrs:`data-libleave="${esc(l.id)}" aria-haspopup="dialog"`});}));
+        /* A1079 (amende A1020 dans sa forme, pas dans son intention) : « Quitter « nom »… » en rouge PERMANENT sous chaque
+           bibliothèque contredisait la règle 8 (rien de permanent n'est rouge ; mesuré : `--crit`, une ligne par
+           bibliothèque). La rangée informe toujours, sans chevron ; un « ⋯ » de 44 px au bout ouvre un menu d'une
+           ligne, « Quitter « nom »… », et le rouge n'apparaît que là et dans la confirmation. */
+        :menuRowHtml(Object.assign(o,{inert:true,cls:'lib-row',tail:`<button type="button" class="lib-more" data-libmore="${esc(l.id)}" aria-haspopup="menu" aria-expanded="false" aria-label="Actions sur la bibliothèque « ${esc(l.name||'')} »"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/></svg></button>`}));}));
   return `<div class="acct-zone" id="acctLibs" data-ms="libs"><div class="auth-stats-h me-h1">Bibliothèques <span class="acct-hs">où vivent les aides, et qui y a accès</span></div><div class="acct-card acct-list">${inviteRowsHtml()}${rows.join('')}${libReqRowsHtml()}${libNewOn()?`<button type="button" class="catmenu-new" data-newlib>＋ ${esc(libNewLbl())}</button>`:''}</div></div>`;}
 /* A991 — « MES COLLECTIONS » A QUITTÉ MOI (planche 8 ; amende A475) : elles se gèrent là où elles servent — la colonne
    au bureau (« Gérer »), une rangée du catalogue au téléphone. Même liste, même geste : toucher une collection l'ouvre
    sur l'accueil ; « ＋ Nouvelle collection… » la crée. L'Accès direct n'y est plus compté comme une collection (relevé :
    « 1 collection » sur une installation neuve). */
+/* A1079 : le menu « ⋯ » d'une bibliothèque qu'on n'administre pas — une ligne, « Quitter « nom »… ». */
+function libMoreMenu(b){const id=b.dataset.libmore,l=(myLibraries||[]).find(x=>x.id===id);
+  openPickMenu(b.parentNode,Object.assign({aria:'Actions sur la bibliothèque',title:window.innerWidth<780?(l&&l.name||'Bibliothèque'):'',trigger:b,value:'',seuilFiltre:Infinity,
+    options:[{val:'quit',name:'Quitter « '+((l&&l.name)||'cette bibliothèque')+' »…',danger:true,dot:false}],
+    onPick:v=>{if(v==='quit')libLeaveAsk(id);}},deskFlot()));}
 function openCollsMenu(trigger){
   openPickMenu(document.body,{aria:'Mes collections',title:'Mes collections',sheet:true,trigger,seuilFiltre:8,
     head:`<div class="notice mm-memo">${uiIcon('bookmark',15)}<div>Votre rangement, à vous seul : rien n’est copié ni déplacé.</div></div>`,
@@ -42423,7 +42509,7 @@ function openAuth(conn){_authDelete=false;
   if(Auth.signedIn()){refreshAccountStatus().then(renderAuth).catch(()=>{}); // rafraîchit un statut potentiellement périmé, sans bloquer l'ouverture
     confirmHeldEdits();}   // re-propose les modifications hors connexion laissées en attente (✕ à la question précédente)
 }
-function closeAuth(){authModal.classList.remove('on');}
+function closeAuth(){if(meModal())state.meSec=null;authModal.classList.remove('on');}
 // A389 : « Gérer » des bibliothèques (colonne de l'accueil) — Moi, posé sur sa section Bibliothèques.
 function openMoiZone(id){{const k={acctLibs:'libs'}[id];if(k)state.meSec=k;}   // A880 : au téléphone, la zone est une page
   openAuth();if(state.meSec&&!meSecCur())state.meSec=null;requestAnimationFrame(()=>{const z=document.getElementById(id);if(z)z.scrollIntoView({block:'start'});});}
@@ -45330,6 +45416,7 @@ function slStatusHtml(word,mode,why,manual){
     +(manual?'<button type="button" class="sl-lnk" id="slModeBtn">Mode : '+esc(slModeWord())+' ›</button>':'')
     +'</div></div>';}
 // La raison du mode, en un mot ; « connexion perdue » l'emporte (A324).
+let _slSrvKo=0;
 function slWhy(mode){
   const l=slLink();
   if(l.lost&&l.why!=='expired')return 'Connexion perdue à '+fmtHM(l.since)+' — aucun réseau : chacun vise l’écran de l’autre, à tour de rôle.'
@@ -45340,6 +45427,7 @@ function slWhy(mode){
   if(mode==='hostquiet')return 'L’hôte ne donne plus signe depuis '+fmtHM(l.hostSince)+' (écran verrouillé, autre application ou réseau\u00a0: la cause n’est pas connue). Rien n’est perdu\u00a0: ce que vous relevez lui parviendra, et sa progression se mettra à jour à son retour. Sans réseau de son côté, recevez-la par l’écran.';
   if(mode==='cloud')return 'Internet répond — rien à régler.';
   if(mode==='optic')return 'Aucun réseau : chacun vise l’écran de l’autre, à tour de rôle.';
+  if(Auth.signedIn()&&_slSrvKo&&Date.now()-_slSrvKo<120000)return 'Serveur injoignable : le partage se fait en direct, par le Wi-Fi commun.';
   return !Auth.signedIn()?'Sans compte, le partage se fait en direct — un Wi-Fi commun suffit, même sans internet.'
     :_slNet.ok===true?'Sans passer par le serveur — par le Wi-Fi commun.'
     :'Pas d’internet, mais un Wi-Fi commun : vos téléphones se relient entre eux.';}
@@ -45722,7 +45810,8 @@ function slSheet(phase){
      qui MARCHE est à un tap (v5.14.22), et « Mode : … › » permet de forcer l'autre. */
   SL.phase=phase;
   body.innerHTML='<p class="sh-fiche">'+esc(SL.f?SL.f.title:'')+'</p>'
-    +slStatusHtml('● Partagé',phase==='optic'?'par l’écran':'en direct',slWhy(phase==='optic'?'optic':'direct'),true)
+    /* A1085 : l'état ne précède pas la réalité — « Préparation… » tant que le code n'est pas à l'écran. */
+    +slStatusHtml(phase==='optic'||SL.payload?'● Partagé':'Préparation…',phase==='optic'?'par l’écran':'en direct',slWhy(phase==='optic'?'optic':'direct'),true)
     +'<p class="sh-h">À faire, dans l’ordre</p>'
     +(phase==='optic'?slOpticStepsHtml('host')
       :slStep(1,'Faites scanner ce code','avec l’appareil photo de son téléphone',SL.payload?qrSvg(SL.payload,'Code d’appariement — à scanner par l’invité'):'<div class="sl-wait" role="status">le code arrive ici…</div>')   /* A1027 */
@@ -46309,7 +46398,7 @@ async function startShare(f){
   if(!r||!r.ok){
     if(r&&r.err==='draft'){
       toast('⚠ Une aide en brouillon ne se diffuse pas hors du compte.',8000,true);return;}
-    toast('⚠ Serveur injoignable — partage en direct.',5000,true);
+    _slSrvKo=Date.now();   // A1085 : la panne se lit dans la ligne d'état de la feuille (`slWhy`), plus dans une notification posée sur ses consignes
     return startShareLocal(f);}
   openShareSheet();render();}
 /* CONTINUER SEUL — le repli hors dispositif, et la seule bifurcation qui se DATE.
@@ -46868,15 +46957,17 @@ function renderNewLib(){const body=document.getElementById('newLibBody');if(!bod
     <p class="roles-caption">Chaque personne doit s'être <b>connectée une fois</b> à l'app. Vous pourrez en inviter d'autres ensuite.</p>
     <div class="notice" id="newLibColl">${uiIcon('bookmark',15)}<div><b>Personne n'est invité.</b> Pour ranger vos propres aides, une collection suffit : elle est à vous seul, et une même aide peut être dans plusieurs, sans copie.</div></div>
     <p class="auth-msg" id="newLibMsg"></p>
-    <div class="dlg-actions"><button class="btn" id="newLibCancel">Annuler</button><button class="btn" id="newLibColl2">Créer une collection</button><button class="btn primary is-locked" id="newLibOk"></button></div>`;
+    <div class="dlg-actions"><button class="btn" id="newLibCancel">Annuler</button><button class="btn" id="newLibColl2">Créer plutôt une collection</button><button class="btn primary is-locked" id="newLibOk"></button></div>`;
   const $=id=>body.querySelector('#'+id),inp=$('newLibName'),who=$('newLibWho'),ok=$('newLibOk'),cb=$('newLibColl2');
   $('newLibCancel').onclick=closeNewLib;
-  // CTA verrouillé (jamais muet) tant que le NOM est vide (règle §8.1) ; sans invité, la collection devient l'action principale.
-  const sync=()=>{const empty=!(inp.value||'').trim(),seul=!emailsIn(who.value).length;
-    ok.classList.toggle('is-locked',empty);ok.title=empty?'Donnez d’abord un nom à la bibliothèque':'';
-    $('newLibColl').hidden=!seul;cb.hidden=!seul;
-    ok.className='btn'+(seul?'':' primary')+(empty?' is-locked':'');cb.className='btn'+(seul?' primary':'')+(empty?' is-locked':'');
-    ok.textContent=dem?(seul?'Demander quand même':'Envoyer la demande'):(seul?'Créer la bibliothèque quand même':'Créer la bibliothèque');};
+  /* A1081 (amende A477) : à l'ouverture, UNE action principale. Le garde-fou « personne n'est invité » (la notice et
+     « Créer plutôt une collection ») n'apparaît qu'au moment de valider sans invité ; le bouton dit alors « quand même ». */
+  let ask=false;
+  const sync=()=>{const empty=!(inp.value||'').trim(),seul=!emailsIn(who.value).length,garde=ask&&seul;
+    ok.title=empty?'Donnez d’abord un nom à la bibliothèque':'';
+    $('newLibColl').hidden=!garde;cb.hidden=!garde;
+    ok.className='btn primary'+(empty?' is-locked':'');cb.className='btn'+(empty?' is-locked':'');
+    ok.textContent=dem?(garde?'Demander quand même':'Envoyer la demande'):(garde?'Créer quand même':'Créer la bibliothèque');};
   inp.addEventListener('input',sync);who.addEventListener('input',sync);sync();inp.focus();
   const setMsg=(t,c)=>{const e=$('newLibMsg');if(e){e.textContent=t;e.className='auth-msg '+(c||'');}};
   cb.onclick=()=>{const name=(inp.value||'').trim();if(!name){setMsg('Donnez un nom à la collection.','err');return;}
@@ -46885,6 +46976,7 @@ function renderNewLib(){const body=document.getElementById('newLibBody');if(!bod
     state.coll=c.id;state.homeTab='aides';if(state.view==='library')render();toast('Collection « '+c.name+' » créée — ajoutez-y aides et protocoles par « Ajouter ».');};
   const submit=async()=>{
     const name=(inp.value||'').trim();if(!name){setMsg('Donnez un nom à la bibliothèque.','err');return;}
+    if(!ask&&!emailsIn(who.value).length){ask=true;sync();return;}
     ok.disabled=true;setMsg(dem?'Envoi…':'Création…','');
     if(dem){try{await rpc('request_library',{p_name:name,p_invitees:emailsIn(who.value),p_role:$('newLibRole').value});
         closeNewLib(true);toast('Demande envoyée : l’administrateur crée « '+name+' » pour vous. Elle apparaît dans Moi › Bibliothèques.',6000,true);

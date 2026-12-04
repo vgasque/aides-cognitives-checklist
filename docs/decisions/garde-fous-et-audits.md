@@ -443,3 +443,18 @@ fournisseur, avec une horloge et une pause injectées (`Deps.maintenant`, `Deps.
 `typeDe` y est gardée sur les mêmes cas que `veilleTier` dans `tests.html` — ce sont deux copies de la même règle,
 la seule duplication admise entre l'app et le serveur.
 
+
+## `check-motion` et `check-controls` (v6.11.0, A1087-A1088)
+
+Deux échelles restaient déclaratives, et l'audit design les a trouvées en fuite, comme toutes celles qui l'ont été
+avant elles.
+
+**`check-motion`** : toute `transition` de la feuille écrit sa durée par `var(--dur-1|2|3)` et, si elle nomme une
+courbe, par `var(--ease-out)` ou `var(--ease-pop)`. Mesuré avant : neuf durées (60 à 400 ms) et cinq courbes pour un
+jeton. Exception nommée dans le script : `1s linear`, la barre d'un minuteur, qui suit l'horloge. Les `animation` ne
+sont pas couvertes. Vérifié capable d'échouer (une durée `.17s` réintroduite, rouge, fichier restauré).
+
+**`check-controls`** : toute hauteur déclarée (`height`, `min-height`, en px) par une règle dont le sujet est un `.btn`
+appartient à l'échelle d'A375 : 32 · 40 · 44 · 56. Mesuré avant : six règles à 48 px, une à 42. Il ne garde ni les
+rangées (48 px, agrandies par leur contenu) ni les touches du quai (`audit-a11y`, A969). Vérifié capable d'échouer
+(`.invite-row .btn` remis à 42 px, rouge, fichier restauré).

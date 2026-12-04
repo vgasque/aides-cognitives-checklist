@@ -1,5 +1,34 @@
 # Journal des modifications
 
+## [6.11.0] — 2026-12-04
+Les corrections de l'audit design (A1071-A1088). Rien à faire sur le serveur ; aucun changement du modèle des aides
+ni des protocoles.
+
+- **Catalogue.** L'ombre des colonnes n'est plus coupée (un rectangle gris les entourait). Sur tablette debout, le
+  catalogue se parcourt comme au téléphone : les bibliothèques, puis la liste en pleine largeur. Au bureau et sur
+  tablette couchée, les volets restent.
+- **Bureau.** Suivi, Moi et Sessions prennent le même bord gauche que l'Accueil. Le texte d'un protocole est centré
+  dans la fenêtre, son sommaire reste à gauche.
+- **Éditeur d'aide.** Le titre d'un bloc, une étape et sa réponse attendue passent à la ligne au lieu d'être coupés.
+  Les pastilles de section passent à la ligne. L'aperçu du schéma s'ajuste à la largeur de son cadre.
+- **Zoom.** Une seule barre partout : « − · % · + · Largeur ». Le schéma s'ouvre ajusté ; zoomer quitte
+  l'ajustement, « Largeur » y revient.
+- **Bibliothèques.** « Quitter » passe derrière « ⋯ » (plus de ligne rouge permanente). « Nouvelle bibliothèque »
+  s'ouvre sur une seule action ; « Personne n'est invité » et « Créer plutôt une collection » n'apparaissent qu'en
+  validant sans invité. Au téléphone, « Refuser » et « Rejoindre » passent sous le texte de l'invitation.
+- **Moi.** Ouverte depuis une aide, la fenêtre montre la même racine à rangées que le lieu « Moi ».
+- **Administration.** L'onglet qui déborde se voit (fondu). « Approuver » est en contour, plein au survol de sa rangée.
+- **Partager.** La feuille dit « Préparation… » tant que le code n'est pas affiché. Un serveur injoignable se lit
+  dans la ligne d'état, plus dans une notification posée sur les consignes.
+- **Mots et états vides.** « Terminé » ferme les réglages d'une étape et d'un minuteur (« OK » disparaît).
+  « Apprendre » ne dit plus « Indisponible pendant une session en cours ». L'accueil vide s'intitule « Accueil ».
+  Le suivi d'un élément sans note le dit. « Accès direct · épinglés » au téléphone. Le numéro de version est lisible.
+- **Deux échelles tenues.** Les transitions emploient trois durées et deux courbes (`check-motion`). Les boutons
+  reviennent sur 32 · 40 · 44 · 56 (`check-controls`) : « Reprendre », « Continuer » en « Tout voir » et les actions
+  de « Partager » passent de 48 à 44 px.
+- **Non fait, et dit** (A1086) : « Essayer » garde son mot au téléphone (A520) ; les rangées de 48 px ne sont pas
+  touchées.
+
 ## [6.10.0] — 2026-12-04
 Un cas libre se lance avec la source de votre choix (A1050). Rien à faire sur le serveur ; aucun changement du modèle
 des aides ni des protocoles.
@@ -442,21 +471,3 @@ redéployer.**
 - Le serveur refuse aussi une demande pour une bibliothèque fermée, avant de la compter.
 - Ouverte par défaut : rien ne change pour les bibliothèques existantes.
 - Limite : un autre appareil l'apprend à sa synchronisation suivante.
-
-## [5.191.0] — 2026-12-01
-L'IA de l'établissement (A898). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à redéployer.**
-- Administration › Règles : « IA de l'établissement ». Une clé pour tous les comptes approuvés ; le niveau le plus
-  haut, les demandes par jour et par compte, le droit de brancher sa propre clé et les fournisseurs admis ; une
-  consigne par usage ; la consommation en totaux, sans nom.
-- Un membre n'a rien à saisir : « Utiliser l'IA — Fournie par votre établissement ». Le niveau que l'établissement
-  n'ouvre pas est grisé, avec sa raison.
-- « Utiliser ma propre clé » n'apparaît que si l'établissement le permet. Sa propre clé sert alors avant celle de
-  l'établissement.
-- Les limites valent pour tous les comptes, quelle que soit leur clé. Elles sont tenues par le serveur.
-- La consigne de l'établissement est ajoutée par le serveur à chaque demande. Chacun peut la lire ; personne ne peut
-  la retirer.
-- Corrigé : au téléphone, une fenêtre de l'IA ouverte depuis Administration s'ouvrait derrière elle.
-- Corrigé : dans Administration › Règles, un menu de choix se refermait dans le geste qui l'ouvrait.
-- Serveur : les fonctions appelées par la fonction `ia` sont accordées explicitement au rôle de service — celles
-  des versions 5.189 et 5.190 ne l'étaient que par les réglages par défaut du projet.
-- Non vérifié sur un projet Supabase ni avec une vraie clé d'établissement.
