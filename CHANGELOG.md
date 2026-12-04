@@ -1,5 +1,35 @@
 # Journal des modifications
 
+## [6.10.0] — 2026-12-04
+Un cas libre se lance avec la source de votre choix (A1050). Rien à faire sur le serveur ; aucun changement du modèle
+des aides ni des protocoles.
+
+- **« Avec quelle source ? »** « Un sujet hors de vos aides » demande désormais un choix, retenu d'une fois sur
+  l'autre : un document, une recommandation de PubMed, ou sans source (comme en 6.9).
+- **Sur un document.** Un PDF de vos bibliothèques, ou joint. Son texte est lu sur l'appareil et part avec la
+  demande ; le PDF lui-même ne part pas.
+- **Sur une recommandation de PubMed.** Une recommandation récente du lieu, tirée au hasard et lue sur son résumé.
+  La requête est fixe : aucun mot de vos aides ne part vers PubMed.
+- **Chaque ligne vérifiée.** Sourcée, chaque ligne de la correction porte la phrase du document qui la fonde, et l'app
+  la retrouve mot pour mot. Une ligne dont la phrase est introuvable n'est pas affichée, et c'est dit. La correction
+  nomme sa source (nom du document, ou PMID, titre, revue et année).
+
+## [6.9.0] — 2026-12-04
+Les cas cliniques suivent leur lieu, et un cas peut porter sur un sujet hors de vos aides (A1048-A1049). Rien à faire
+sur le serveur ; aucun changement du modèle des aides ni des protocoles. Le § 2 réglementaire a été réécrit avant le
+code (« Le cas clinique ciblé sur son lieu, et le cas libre corrigé par une IA »).
+
+- **La correction d'un cas s'arrête à son lieu.** Un cas « Régulation » n'est plus corrigé par toute une aide écrite
+  pour le SMUR. L'IA cite ce que votre texte dit de faire dans ce lieu ; l'app retrouve chaque extrait mot pour mot.
+  Sous « Votre texte, en régulation », seules ces lignes sont à l'écran ; le reste est replié (« + 1 rubrique non
+  citée pour ce lieu »). La relecture juge contre ces seuls extraits.
+- **Un texte qui ne dit rien d'un lieu.** Aucun cas n'est joué, un mot le dit, et l'élément n'est plus proposé pour
+  ce lieu (il reste au choix dans la liste).
+- **Le cas libre.** « Un sujet hors de vos aides », dans la feuille « Un cas clinique » : l'IA choisit le sujet et
+  écrit la correction, étiquetée « Correction écrite par une IA · non sourcée, à vérifier ». Aucun texte de vos aides
+  ne part ; une dose, dans l'énoncé ou la correction, refuse le cas entier. Le cas de la semaine d'un lieu que
+  l'élément ne traite pas devient un cas libre (« Régulation · Sujet libre »).
+
 ## [6.8.0] — 2026-12-04
 Une correction de veille suit sa section renommée (A1047). Rien à faire sur le serveur ; aucun changement du modèle
 des aides ni des protocoles.
@@ -430,39 +460,3 @@ L'IA de l'établissement (A898). **Serveur à rejouer (`supabase/schema.sql`), P
 - Serveur : les fonctions appelées par la fonction `ia` sont accordées explicitement au rôle de service — celles
   des versions 5.189 et 5.190 ne l'étaient que par les réglages par défaut du projet.
 - Non vérifié sur un projet Supabase ni avec une vraie clé d'établissement.
-
-## [5.190.0] — 2026-12-01
-La veille app fermée (A897). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à redéployer. Pour avoir
-la tâche, jouer ensuite `supabase/veille-cron.sql` à la main, une fois** (ses trois étapes sont écrites en tête).
-Sans cette dernière étape, tout marche comme en 5.189.
-- Réglages détaillés : une section « App fermée ». Chaque semaine, le serveur peut ne rien faire, chercher les
-  parutions (sans IA), chercher et lire les recommandations, ou chercher et lire tout ce qui compte.
-- « Normal » lit les recommandations app fermée, « Soutenu » tout ce qui compte. « Limité » ne fait rien.
-- À l'ouverture, la liste est déjà là. La page de veille dit « Préparée par le serveur le … ».
-- Les lectures du serveur comptent dans vos lectures d'office du jour, sous vos plafonds. L'app contrôle chaque
-  réponse en la relisant, comme toute lecture ; rien n'est marqué « lu ».
-- Ce que le serveur garde pour cela : vos mots de recherche et, pour lire, le texte de chaque élément suivi et les
-  réponses de votre IA (quarante au plus). « Ne rien faire » ou « Tout mettre en pause » efface tout.
-- La tâche s'arrête si aucun de vos appareils n'ouvre l'app pendant 60 jours.
-- Si la tâche n'est pas installée sur le serveur, la rangée le dit et rien ne part.
-- Qui avait choisi « Normal » ou « Soutenu » en 5.189 garde son niveau, donc la lecture app fermée dès que la tâche
-  est installée.
-- Non vérifié sur un projet Supabase, planification comprise : le serveur est éprouvé ici par un banc d'essai et
-  une base locale. Pas de notification dans ce lot.
-
-## [5.189.0] — 2026-12-01
-Le niveau d'usage de l'IA (A896). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à redéployer — dans
-cet ordre.** En attendant, tout marche : le plafond est tenu par l'app, seule la semaine de « Consommation » manque.
-- Veille et IA : un interrupteur « Utiliser l'IA », puis un niveau d'usage — Limité, Normal ou Soutenu. Une phrase
-  dit ce que le niveau fait. Rien d'autre à régler.
-- Limité : 15 demandes par jour, seulement quand vous le demandez. Normal : 30, et l'app lit d'elle-même les
-  nouvelles recommandations (5 par jour). Soutenu : 60, et 20 lectures par jour.
-- « Réglages détaillés » garde chaque usage, la lecture d'office, la limite du jour et les consignes. En changer un
-  fait passer le niveau à « Personnalisé ».
-- « Consommation » : les demandes du jour, les sept derniers jours, et le texte envoyé et reçu en tokens, comme
-  votre fournisseur les compte. L'app ne calcule pas de prix.
-- Le plafond du jour est le vôtre : au-delà, rien ne part, et le message dit qu'un niveau plus haut le relève.
-- Qui n'a jamais allumé l'IA commence au niveau « Limité ». Qui l'utilisait garde ses réglages (60 demandes).
-- Le refus au plafond dit « demandes » (plus « envois »).
-- Non vérifié sur un projet Supabase ni avec une vraie réponse d'IA : le compte des tokens lit les champs que
-  chaque fournisseur documente ; s'il en manquait un, la réponse arriverait quand même.
