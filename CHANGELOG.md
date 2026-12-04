@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## [6.12.1] — 2026-12-04
+La veille ne repart plus de zéro au lancement (A1092), et un élément au titre français trouve son terme (A1089-A1090).
+Rien à faire sur le serveur : la tâche `mesh` de la fonction `ia` existe depuis la 6.7.
+
+- **L'état de la veille survit au lancement (A1092).** Depuis la 6.7, dès qu'un protocole était suivi par sections,
+  la relecture de l'état au démarrage échouait sans rien dire : la veille repartait éteinte, sans les « Pas de veille »
+  ni les parutions écartées, et ce vide était enregistré par-dessus. Ce n'était pas la mise à jour mais chaque
+  lancement à froid. Corrigé ; un état illisible est désormais mis de côté au lieu d'être écrasé. Les choix perdus
+  avant cette version sont à refaire une fois.
+- **Le titre aussi cherché en expression entière (A1089).** « État de mal tonico-clonique » perdait « mal » (trop
+  court) et son trait d'union ; le titre entier est désormais cherché d'abord, puis ses mots comme avant.
+- **L'IA branchée écrit le terme MeSH d'un titre (A1090).** Ce qui ne servait qu'aux protocoles à plusieurs sections
+  vaut pour tout élément dont le titre ne donne pas de terme sûr : l'IA écrit le descripteur (« Status
+  Epilepticus »), l'app le vérifie dans MeSH, et le réglage le dit (« terme écrit par l'IA »). Seul le titre part,
+  au plus une fois par semaine et par élément, avec l'usage « Lire une parution » allumé et la bibliothèque ouverte à
+  l'IA. Registre RGPD § 3.4 et § 3.7 mis à jour.
+
 ## [6.12.0] — 2026-12-04
 Un protocole porte 20 Mo d'images (A1091). Rien à faire sur le serveur ; aucun changement du modèle. **Mettre à jour
 tous ses appareils** avant d'y ouvrir un protocole de plus de 17 Mo d'images : une version antérieure en couperait
@@ -462,17 +479,3 @@ Par défaut tout le protocole ; la Page et l'élément depuis la correction (A90
   zoome aux deux doigts comme en lecture.
 - « Ouvrir l'aide » ou « Ouvrir le protocole », une fois le texte montré : l'élément s'ouvre en lecture, et la séance
   vous attend dans « Apprendre », à la même question.
-
-## [6.1.0] — 2026-12-02
-Un cas sur un chapitre ; « Votre texte » dessiné comme en lecture (A904-A905). Rien à faire sur le serveur.
-- Un protocole fait de chapitres (titres « # ») donne un cas sur un seul chapitre. L'IA ne reçoit que lui, la
-  relecture ne compare qu'à lui. Avant, un cas sur la cheville comptait la hanche en « manque ».
-- L'app propose un chapitre pas joué récemment ; « Changer de chapitre » permet d'en choisir un autre, ou « Tout le
-  protocole ». Ce dernier choix est retenu pour ce protocole.
-- Un protocole d'un seul sujet (titres « ## » seulement) et les aides : rien ne change, le cas porte sur tout.
-- « Votre texte » se dessine comme en lecture : titres, puces, encadrés. Chaque ligne citée par la relecture porte
-  « manque », « △ diffère » ou « ≈ en partie ».
-- Les rubriques sans marque sont repliées avec leur nombre de lignes. Dans une rubrique marquée, seules les lignes
-  marquées se voient ; « + n autres lignes » montre les autres.
-- La relecture commence par un compte (« 2 manquent · 1 diffère ») ; la liste « Manque » ne garde que ce que l'app
-  n'a pas retrouvé dans le texte.

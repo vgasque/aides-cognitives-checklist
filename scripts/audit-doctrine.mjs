@@ -13330,6 +13330,8 @@ await sec('A877-A879 · la veille d’après le titre, les questions écrites pa
   const appels=[],cors={'access-control-allow-origin':'*'};
   await page.route(/^https:\/\/(?:www\.has-sante\.fr|api\.crossref\.org)\//,r=>r.abort());   // A889 : les sources lues à part ne répondent pas dans ce décor
   await page.route('https://eutils.ncbi.nlm.nih.gov/**',route=>{const u=decodeURIComponent(route.request().url());appels.push(u);
+    if(/db=mesh/.test(u)&&/esearch/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{idlist:/Status Epilepticus/.test(u)?['68013226']:[]}})});   // A1090 : MeSH ne connaît que ce nom-là
+    if(/db=mesh/.test(u)&&/esummary/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({result:{uids:['68013226'],68013226:{ds_meshui:'D013226',ds_meshterms:['Status Epilepticus','Status Epilepticus, Tonic-Clonic'],ds_idxlinks:[{treenum:'C10.228.140.490.631'}]}}})});
     if(/esearch\.fcgi/.test(u)&&/\[tt\]/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{idlist:/zzzz/.test(u)?[]:/adulte\[tt\]/.test(u)?['901','902']:['901','902','903','904','905']}})});
     if(/efetch\.fcgi/.test(u))return route.fulfill({contentType:'text/xml',headers:cors,body:'<PubmedArticleSet>'+['901','902','903','904','905'].map(i=>'<PubmedArticle><MedlineCitation><MeshHeadingList><MeshHeading><DescriptorName MajorTopicYN="Y">Anaphylaxis</DescriptorName></MeshHeading><MeshHeading><DescriptorName MajorTopicYN="N">Humans</DescriptorName></MeshHeading>'+(i==='901'?'<MeshHeading><DescriptorName MajorTopicYN="N">Epinephrine</DescriptorName></MeshHeading>':'')+'</MeshHeadingList></MedlineCitation></PubmedArticle>').join('')+'</PubmedArticleSet>'});
     if(/esearch\.fcgi/.test(u))return route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify({esearchresult:{count:'1',idlist:['401']}})});
@@ -13356,8 +13358,8 @@ await sec('A877-A879 · la veille d’après le titre, les questions écrites pa
     veilleElOpen(f.id);await __acCalme(300);o.dit=document.getElementById('veilleElModal').textContent.replace(/\s+/g,' ');document.getElementById('veilleElModal').classList.remove('on');
     o.id=f.id;return o;});
   const tt=appels.filter(u=>/\[tt\]/.test(u)).map(u=>(u.match(/term=([^&]*)/)||[])[1]);
-  t('A877 · sans numéro d’article, la veille part du TITRE : PubMed est interrogé sur ses mots (d’abord tous, puis moins s’il trouve trop peu), les articles trouvés donnent le terme, la recherche datée suit et une parution arrive — sans aucun réglage',
-    v.mode==='auto'&&v.cle==='t2:anaphylaxie adulte'&&tt.join('|')==='anaphylaxie[tt] AND adulte[tt]|anaphylaxie[tt]'&&v.a==='Anaphylaxis'&&v.ak===v.cle&&v.termes==='Anaphylaxis'&&v.n===1&&/Termes trouvés d’après le titre : Anaphylaxis/.test(v.dit),JSON.stringify({v:{...v,dit:v.dit.slice(0,260)},tt}));
+  t('A877 · sans numéro d’article, la veille part du TITRE : PubMed est interrogé sur le titre entier en expression, puis sur ses mots (d’abord tous, puis moins s’il trouve trop peu), les articles trouvés donnent le terme, la recherche datée suit et une parution arrive — sans aucun réglage',
+    v.mode==='auto'&&v.cle==='t2:anaphylaxie adulte'&&tt.join('|')==='"anaphylaxie de l adulte"[tt]'/* A1089 : le titre entier en expression d'abord ; il trouve assez, les mots seuls ne sont pas demandés */&&v.a==='Anaphylaxis'&&v.ak===v.cle&&v.termes==='Anaphylaxis'&&v.n===1&&/Termes trouvés d’après le titre : Anaphylaxis/.test(v.dit),JSON.stringify({v:{...v,dit:v.dit.slice(0,260)},tt}));
   const n1=appels.length;
   const v2=await page.evaluate(async()=>{const o={},f=fiches[0];await veilleRun(false);o.calme=true;
     f.title='Zzzz qqqq';await veilleRun(false);const c=veille.ca[f.id];o.a=c.a.length;o.ak=c.ak;o.n=veilleN();
@@ -13365,7 +13367,7 @@ await sec('A877-A879 · la veille d’après le titre, les questions écrites pa
     f.title='Anaphylaxie de l’adulte';return o;});
   const tt2=appels.slice(n1).filter(u=>/\[tt\]/.test(u)).length;
   t('A877 · rien n’est redemandé tant que le titre n’a pas changé ; un titre changé relance la recherche ; un titre que PubMed ne connaît pas le dit, sans rien inventer (« À la main » reste la sortie)',
-    tt2===2&&v2.a===0&&v2.ak==='t2:zzzz qqqq'&&v2.n===0&&/À régler : PubMed connaît trop peu d’articles avec les mots de son titre/.test(v2.dit),JSON.stringify({v2:{...v2,dit:v2.dit.slice(0,260)},tt2}));
+    tt2===3/* A1089 : l'expression, puis les mots */&&v2.a===0&&v2.ak==='t2:zzzz qqqq'&&v2.n===0&&/À régler : PubMed connaît trop peu d’articles avec les mots de son titre/.test(v2.dit),JSON.stringify({v2:{...v2,dit:v2.dit.slice(0,260)},tt2}));
   // A885 — un sigle d'urgence a son terme, sans rien demander à PubMed ; un terme porté par trop peu d'articles n'est pas retenu.
   const n3=appels.length;
   const v3=await page.evaluate(async()=>{const o={},f=fiches[0];f.title='ACR et ACR réfractaires';await veilleRun(false);const c=veille.ca[f.id];o.a=c.a.join('|');o.ak=c.ak;o.n=veilleN();
@@ -13374,6 +13376,17 @@ await sec('A877-A879 · la veille d’après le titre, les questions écrites pa
   const reco3=appels.slice(n3).filter(u=>/esearch/.test(u)).map(u=>(u.match(/term=([^&]*)/)||[])[1]).find(q=>!/\[ta\]/.test(q))||'';
   t('A885 · « ACR et ACR réfractaires » : le sigle donne « Heart Arrest » sans recherche par mots ; le réglage le montre ; les recommandations sont cherchées là où le terme est le SUJET (descripteur majeur ou titre) ; un terme porté par 6 articles sur 22 n’est pas retenu',
     v3.a==='Heart Arrest'&&v3.ak==='t2:acr refractaires'&&!appels.slice(n3).some(u=>/\[tt\]/.test(u))&&/Termes trouvés d’après le titre : Heart Arrest/.test(v3.dit)&&/^\("Heart Arrest"\[MeSH Major Topic\] OR "Heart Arrest"\[Title\]\) AND \(Practice Guideline/.test(reco3)&&v3.flou===0,JSON.stringify({v3:{...v3,dit:v3.dit.slice(0,160)},reco3}));
+  // A1090 — l'IA branchée écrit le descripteur d'un titre français, MeSH le vérifie ; seul le titre part ; un nom inconnu de MeSH est écarté.
+  const n5=vus.length;
+  rep=b=>b.task==='mesh'?{body:{ok:true,n:1,text:/clonique/.test(b.prompt)?'{"t":["Status Epilepticus"]}':'{"t":["Nom Inventé"]}'}}:{body:{ok:false,err:'fournisseur'},status:502};
+  const v5=await page.evaluate(async()=>{const o={},f=fiches[0];await iaSrvSync();ia.on=true;ia.t.lire=true;iaSave();
+    f.title='État de mal tonico-clonique';await veilleRun(false);let c=veille.ca[f.id];o.a=c.a.join('|');o.to=c.to;
+    veilleElOpen(f.id);await __acCalme(300);o.dit=document.getElementById('veilleElModal').textContent.replace(/\s+/g,' ');document.getElementById('veilleElModal').classList.remove('on');
+    f.title='Zzzz qqqq';await veilleRun(false);c=veille.ca[f.id];o.a2=c.a.length;o.to2=c.to||'';
+    f.title='Anaphylaxie de l’adulte';ia.on=false;iaSave();return o;});
+  const mesh5=vus.slice(n5).filter(b=>b.task==='mesh');
+  t('A1090 · IA branchée : un titre français sans terme sûr reçoit le descripteur écrit par l’IA (« Status Epilepticus »), vérifié dans MeSH ; seul le titre part ; le réglage dit « terme écrit par l’IA » ; un nom inconnu de MeSH est écarté et la règle du titre reprend',
+    v5.a==='Status Epilepticus'&&v5.to==='ia'&&mesh5.length===2&&/=== SUJETS ===\n1\. État de mal tonico-clonique$/.test(mesh5[0].prompt)&&/Terme écrit par l’IA d’après le titre, vérifié dans MeSH : Status Epilepticus/.test(v5.dit)&&v5.a2===0&&v5.to2==='',JSON.stringify({v5:{...v5,dit:v5.dit.slice(0,200)},n:mesh5.length,p:mesh5[0]&&mesh5[0].prompt.slice(-80)}));
   // 2. A878 — « Revue par l'IA », IA branchée : les questions sont écrites par l'IA, contrôlées, et la séance ne reste jamais en panne.
   const T=await page.evaluate(async()=>{await iaSrvSync();ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});iaSave();appr.mode='ia';apprSave();const f=fiches[0];appr.sujet=null;
     apprOpenView();await __acCalme(300);const tx=iaTexte(f),L=tx.split('\n').filter(l=>/^- /.test(l)&&l.length>14).map(l=>l.slice(2));
@@ -13384,7 +13397,7 @@ await sec('A877-A879 · la veille d’après le titre, les questions écrites pa
   await page.evaluate(id=>{apprStart(id);},T.id);await calme(page,900);
   const q1=await page.evaluate(()=>{const V=document.querySelector(':is(#apprPage,#apprView)');return {v:_ap.v,n:(_ap.exos||[]).length,ctx:(_ap.exos||[]).map(x=>x.ctx).filter((c,i,l)=>l.indexOf(c)===i).join('|'),qs:(_ap.exos||[]).map(x=>x.q),rep:(_ap.exos||[]).map(x=>x.rep.length).join(','),
     ecran:V.textContent.replace(/\s+/g,' ').slice(0,300),img:V.querySelectorAll('img').length,xss:!!window.__xss,ferme:!document.getElementById('iaModal').classList.contains('on'),pied:[...V.querySelectorAll('.ap-foot .btn')].map(b=>b.textContent).join('|')};});
-  const ask=vus.filter(x=>x.a==='ask').pop(),m1=await mesure(':is(#apprPage,#apprView)');
+  const ask=vus.filter(x=>x.a==='ask'&&x.task!=='mesh'/* A1090 : la veille peut demander un terme à l'IA en même temps */).pop(),m1=await mesure(':is(#apprPage,#apprView)');
   t('A878 · la carte dit « Questions écrites par votre IA » ; la demande part seule (tâche « quiz », le texte de l’élément) ; une question chiffrée ou sans extrait vrai n’est pas posée, la réponse attendue n’est faite que d’extraits retrouvés, une balise reste des caractères',
     T.srv&&T.quiz&&/Questions écrites par votre IA, réponse libre/.test(T.carte)&&ask&&ask.task==='quiz'&&/=== TEXTE ===/.test(ask.prompt)&&q1.v==='run'&&q1.n===3&&q1.ctx==='Question écrite par votre IA'&&q1.rep==='1,1,1'&&!q1.qs.some(x=>/\d/.test(x))&&/^<img src=x/.test(q1.qs[2])&&q1.img===0&&!q1.xss&&q1.ferme&&/Question écrite par votre IA/.test(q1.ecran)&&q1.pied==='Voir le texte|Faire relire par l’IA'&&net(m1),JSON.stringify({T:{srv:T.srv,quiz:T.quiz,carte:T.carte},ask:ask&&{task:ask.task,n:ask.prompt.length},q1,m1}));
   // 3. A879 — la relecture rend « En partie » : vos mots, puis le passage du texte.
@@ -17588,6 +17601,22 @@ await sec('A1041-A1043 · termes proposés, recherche MeSH ; joindre l’article
   const ask2=vus.filter(x=>x.a==='ask').pop()||{};
   t('A1043 · une parution de la HAS : pas de « Lire le résumé » (elle n’en a pas dans PubMed), « Par copier-coller » reste ; un texte collé trop court est refusé sans perdre la saisie ; collé, il part seul (ni PDF, ni numéro PubMed)',
     d.has==='Annuler|Par copier-coller'&&d.hasDit&&d.court&&/Texte collé/.test(d.carte)&&d.sansCoche&&ask2.doc&&!ask2.doc.pdf&&!('pmid' in ask2)&&ask2.doc.t.startsWith(PH),JSON.stringify({d,ask2:{pmid:ask2.pmid,doc:ask2.doc&&Object.keys(ask2.doc)}}));
+  await page.close();
+});
+
+await sec('A1092 · l’état de la veille survit au lancement : un périmètre par sujet ne le fait plus repartir vide', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844}});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const lire=()=>page.evaluate(()=>{const id=fiches[0].id,c=veille.ca[id]||{};return JSON.stringify({on:veille.on,els:veille.els[id]&&veille.els[id].m,d:veille.els[id]&&veille.els[id].d&&veille.els[id].d['choc septique'],st:veille.st['pm:123']&&veille.st['pm:123'].s,
+    tn:c.sj&&c.sj[0]&&c.sj[0].tn.join(','),ko:localStorage.getItem(spaceKey('ac-veille-ko'))!==null});});
+  await page.evaluate(()=>{const id=fiches[0].id;veille.on=true;veille.els[id]={m:'sj',d:{'choc septique':'-'}};veille.elu[id]=Date.now();
+    veille.ca[id]={at:1,k:'',e:'',ids:[],a:[],ak:'',sj:[{s:'Choc septique',t:'Shock Septic',tn:['C01.757'],r:''}]};veille.st['pm:123']={s:'ec',at:1,u:1};veilleSave();});
+  const avant=await lire();
+  await page.reload();await page.waitForFunction(()=>typeof veille!=='undefined'&&typeof fiches!=='undefined'&&fiches.length>0);
+  const apres=await lire();
+  t('A1092 · rechargée, la veille garde tout : activée, la correction par sujet (« Pas de veille » sur une section), le terme MeSH du sujet, la parution écartée ; rien mis de côté (`ac-veille-ko`) — la 6.7 à 6.12.0 la relisait vide',
+    avant===apres&&/"on":true/.test(apres)&&/"els":"sj"/.test(apres)&&/"d":"-"/.test(apres)&&/"st":"ec"/.test(apres)&&/"tn":"C01.757"/.test(apres)&&/"ko":false/.test(apres),JSON.stringify({avant,apres}));
   await page.close();
 });
 
