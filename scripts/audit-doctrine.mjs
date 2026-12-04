@@ -14915,12 +14915,15 @@ await sec('A759 · images : 10 Mo par élément, compression proposée (carte, a
     window.__fin=readImportFile(new File([JSON.stringify(doc)],'lourd.json'));});
   const band=await page.waitForSelector('#impList .imp-imgz [data-imgzc="n"]',{timeout:60000}).then(()=>true,()=>false);
   const b1=await page.evaluate(()=>({h:(document.querySelector('#impList .imp-imgz-h')||{}).textContent||'',c:(document.querySelector('#impList [data-imgzc="c"]')||{}).textContent||'',
-    on:(document.querySelector('#impList [data-imgzc="c"]')||{}).getAttribute('aria-checked')}));
+    on:(document.querySelector('#impList [data-imgzc="c"]')||{}).getAttribute('aria-checked'),
+    // A1040 : l'exemple du détail à 100 % est la plus lourde des images à la marche la plus forte
+    ex:(()=>{const r=_impRows[0],z=r&&_impImgz[r.key];if(!z||!z.plan||!z.dit.top.length)return false;const v=[...z.plan.map.values()],pm=Math.max(...v.map(x=>x.p));
+      return z.dit.top[0].oa===Math.max(...v.filter(x=>x.p===pm).map(x=>x.o0));})()}));
   await page.click('#impList [data-imgzc="n"]');await page.click('#impList [data-imgzcmp]');
   const cmp2=await page.waitForFunction(()=>document.querySelectorAll('#impList .imgz-ph img').length===2,null,{timeout:10000}).then(()=>true,()=>false);
   const b2=await page.evaluate(()=>({n:(document.querySelector('#impList [data-imgzc="n"]')||{}).getAttribute('aria-checked'),sel:[...document.querySelectorAll('#impList [data-impsel]')].every(x=>x.checked)}));
-  t('A759 · atelier : la rangée au-delà porte sa bande — « Compresser → x Mo » par défaut, « Ne pas compresser », « Comparer » (sans décocher la rangée)',
-    band&&/au-delà de 10 Mo/.test(b1.h)&&/Compresser → \d/.test(b1.c)&&b1.on==='true'&&b2.n==='true'&&cmp2&&b2.sel,JSON.stringify({band,cmp2,...b1,...b2}));
+  t('A759 · atelier : la rangée au-delà porte sa bande — le nombre et le TOTAL (A1040), « Compresser → x Mo » par défaut, « Ne pas compresser », « Comparer » (sans décocher la rangée)',
+    band&&/^△ \d+ images · \d+,\d Mo au total — 10 Mo au plus par protocole$/.test(b1.h)&&b1.ex&&/Compresser → \d/.test(b1.c)&&b1.on==='true'&&b2.n==='true'&&cmp2&&b2.sel,JSON.stringify({band,cmp2,...b1,...b2}));
   await page.click('#impGo');await page.evaluate(()=>window.__fin);await calme(page,400);
   const im=await page.evaluate(()=>{const x=protocols.find(p=>p.title==='Import lourd')||{};return {mo:imgsOctets(x)/1048576,n:(x.images||[]).length,
     lies:(x.images||[]).every(i=>String(x.body).includes('img:'+i.id)),orph:(String(x.body).match(/img:/g)||[]).length,
