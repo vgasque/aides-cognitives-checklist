@@ -3247,6 +3247,7 @@
   .su-aff{font-size:var(--t-body);font-weight:700;color:var(--act)}
   .su-aff::after{content:'Afficher'}
   .su-fold[open]>summary .su-aff::after{content:'Masquer'}
+  .su-fold>summary:hover .su-aff{text-decoration:underline;text-underline-offset:3px}   /* A1099 : un repli se clique, il répond au survol (A914) — muet jusqu'en v6.12.3 */
   .su-foot{display:flex;flex-wrap:wrap;gap:4px 16px;margin:16px 4px 0}
   .su-foot .linkbtn{margin-left:0;min-height:32px}
   /* A852 — LA VEILLE. Elle reprend le dessin de « À faire » (groupes, cartes, replis) ; ne sont à elle que : la ligne

@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## [6.12.4] — 2026-12-04
+Chasse aux bugs (demandée par l'auteur ; chaque défaut reproduit et mesuré dans l'app en marche, A1099-A1101). Rien à
+faire sur le serveur ; aucun changement du modèle.
+
+- **« Apprendre » : la semaine commence le lundi (A1100).** Les cas de la semaine, leur « ✓ fait cette semaine » et le
+  sujet de révision changeaient le samedi à minuit, et trois fois autour du Nouvel An (le 1ᵉʳ janvier formait une
+  semaine d'un jour). La semaine suit désormais le calendrier (ISO 8601), changement d'heure compris.
+- **Au téléphone, le champ de recherche garde toute sa largeur sous une catégorie (A1101).** Choisie par le titre
+  « Afficher ▾ », une catégorie rétrécissait le champ (290 px au lieu de 346, texte coupé) et le glissait entre
+  « 1 élément » et « Tout afficher ».
+- **Les replis de la Veille répondent au survol (A1099)** — « Essais », « Autres études », « HAS, autres sujets »,
+  « SFMU, autres sujets », « Voir la demande » : « Afficher » se souligne, comme tout ce qui se clique.
+- Outillage : le banc du survol coupe le réseau et sème ses parutions — la section Veille était rouge une passe sur
+  deux en CI, selon ce que PubMed et la HAS renvoyaient.
+
 ## [6.12.3] — 2026-12-04
 Audit de sécurité (demandé par l'auteur, failles reproduites sur banc local) : deux prises de contrôle durables d'un
 compte fermées, l'inscription réparée, la connexion durcie au tableau de bord (A1096-A1098). **Serveur à rejouer**
@@ -464,20 +479,3 @@ données.
 **Outillage**
 - `check-lexique` refuse les mots retirés ; un garde-fou compte les touchers de chaque départ d'un cas clinique ;
   nouveaux témoins dans `audit-doctrine`, `audit-survol` et les harnais touchés.
-
-## [6.3.1] — 2026-12-03
-Le survol, partout et de la même façon (A913-A914). Rien à faire sur le serveur ; aucun changement du modèle.
-- Une rangée dans une carte ou une feuille du bas se teinte au survol d'un bord à l'autre, sans toucher son texte :
-  Moi et ses pages, Apprendre, Veille et IA, les tâches d'« À faire » et du suivi d'une aide, la relecture de
-  l'éditeur, les menus en feuille du bas. Avant, la teinte commençait sur la première lettre et finissait sur le
-  chevron. Les filets restent alignés sur le texte et se taisent autour de la rangée survolée.
-- Tout ce qui se clique répond maintenant au survol. Vingt-cinq dessins de contrôle ne bougeaient pas, entre autres
-  les rangées d'Apprendre et de Veille et IA, les pastilles et le drapeau de Veille, les portes, tâches et cases
-  d'« À faire », la pastille « Suivi », les segments et les interrupteurs, « ‹ Moi », les tuiles de connexion,
-  « Prendre en main », les filtres du catalogue, le sommaire et le schéma de l'éditeur.
-- Une famille, une teinte : les rangées de Moi prennent le gris des autres listes de page (elles prenaient le bleu
-  d'un menu) ; « ＋ Ajouter » ne prend plus au survol la teinte d'une sélection.
-- Le Plan d'un protocole dans une feuille du bas garde ses retraits par niveau.
-- Outillage : nouveau harnais `audit-survol`, dans la passe complète. Il survole chaque contrôle de vingt-quatre
-  écrans, en quatre formats, et vérifie qu'il répond, que sa famille a sa teinte, et qu'il reste 4 px d'air entre
-  la teinte et son contenu.

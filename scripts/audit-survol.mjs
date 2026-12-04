@@ -60,6 +60,10 @@ const FORMATS = [
 for (const F of FORMATS) {
   console.log(`=== ${F.nom} — ${F.vp.width}×${F.vp.height} ===`);
   const ctx = await br.newContext({ viewport: F.vp, colorScheme: F.sombre ? 'dark' : 'light' });
+  /* A1099 — BANC HERMÉTIQUE : la veille cherchait pour de vrai sur PubMed, la HAS et Crossref (recherche du démarrage, 8 s).
+     Selon ce qu'elles rendaient, des replis (« Essais · 2 », « HAS, autres sujets · 50 ») apparaissaient ou non, et la
+     section Veille était rouge une passe sur deux en CI, verte hors réseau. Le réseau est coupé ; le repli est semé. */
+  await ctx.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.abort());
   const page = await ctx.newPage(); page.on('pageerror', e => { ko++; console.log('  ✗ ERREUR PAGE : ' + e.message); });
   await page.goto(`http://localhost:${port}/index.html`);
   await amorce(page);
@@ -71,7 +75,8 @@ for (const F of FORMATS) {
     veille.els[f.id] = { m: 'man', t: ['heart arrest'] };
     veille.pub['pm:401'] = { t: 'Guidelines 2025 for resuscitation', j: 'Resuscitation', d: '2025-10', ty: 'reco' };
     veille.pub['pm:402'] = { t: 'Une méta-analyse', j: 'NEJM', d: '2025-09', ty: 'meta' };
-    veille.ca[f.id] = { at: Date.now(), k: 'x', e: '', ids: ['pm:401', 'pm:402'], a: [], ak: '' }; veilleSave();
+    veille.pub['pm:403'] = { t: 'Un essai randomisé', j: 'Lancet', d: '2025-08', ty: 'essai' };   // A1099 : le 3ᵉ groupe est un repli (`.su-fold`)
+    veille.ca[f.id] = { at: Date.now(), k: 'x', e: '', ids: ['pm:401', 'pm:402', 'pm:403'], a: [], ak: '' }; veilleSave();
     suivi.push(sanitizeSuiviItem({ id: 'svt1', ent: f.id, k: 'task', body: 'Relire la posologie', at: Date.now(), t: { prio: 1 } }),
       sanitizeSuiviItem({ id: 'svt2', ent: f.id, k: 'task', body: 'Ajouter la référence', at: Date.now(), t: { prio: 2, due: '2020-01-01' } })); suiviSave(); });
   // L'empreinte de ce que le survol peut changer : l'élément, ses premiers enfants, et les deux rangées qui le portent.
