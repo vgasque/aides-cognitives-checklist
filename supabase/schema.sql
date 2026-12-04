@@ -3860,22 +3860,61 @@ revoke execute on function public.ia_take_srv(uuid, text, text, int, int, text) 
 -- partagé — ou toute session volée — pourrait ainsi s'ouvrir un accès DURABLE, qui survivrait à la
 -- déconnexion à distance et à l'heure de fin (revue de sécurité A643). Le « Password Verification
 -- Attempt hook » qui refuserait ces connexions est réservé aux plans payants ; ce déclencheur fait
--- mieux, et partout : un compte ne peut tout simplement PAS porter de mot de passe. Les comptes
--- créés par code e-mail en ont un vide (GoTrue pose ''), que le déclencheur laisse passer.
+-- mieux, et partout : un compte ne peut tout simplement PAS porter de mot de passe.
+-- INSCRIPTION (A1097) : au signup par code, GoTrue pose un mot de passe ALÉATOIRE provisoire
+-- (`crypto.GeneratePassword` dans magic_link.go, `password.Generate` dans otp.go — versions
+-- actuelles de supabase/auth), PAS '' comme ce commentaire l'a d'abord cru. Le rejeter à l'INSERT
+-- faisait échouer TOUTE création de compte (HTTP 500, plus aucun nouvel utilisateur ne s'inscrit).
+-- On le VIDE donc à l'INSERT (l'app reste sans mot de passe), et on ne refuse QUE la pose d'un mot
+-- de passe par une session (UPDATE) — le seul geste d'attaque. Un mot de passe déjà vide passe.
 -- Ne touche PAS la connexion au tableau de bord Supabase (compte supabase.com, séparé).
 -- Le projet crée déjà un déclencheur sur `auth.users` (`on_auth_user_created`) : même régime.
 create or replace function public.forbid_passwords()
 returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
 begin
-  if new.encrypted_password is not null and new.encrypted_password <> ''
-     and (tg_op = 'INSERT' or new.encrypted_password is distinct from old.encrypted_password) then
-    raise exception 'passwords are disabled for this application';
+  if new.encrypted_password is not null and new.encrypted_password <> '' then
+    if tg_op = 'INSERT' then
+      new.encrypted_password := '';   -- A1097 : le mot de passe provisoire du signup est neutralisé
+    elsif new.encrypted_password is distinct from old.encrypted_password then
+      raise exception 'passwords are disabled for this application';
+    end if;
   end if;
   return new;
 end; $$;
 drop trigger if exists forbid_passwords on auth.users;
 create trigger forbid_passwords before insert or update of encrypted_password on auth.users
   for each row execute function public.forbid_passwords();
+
+-- ---------- 10ter. AUCUN CHANGEMENT D'IDENTITÉ (A1096) ---------------------------------------
+-- Symétrique du précédent, pour l'AUTRE prise de contrôle durable. Toute session valide peut
+-- appeler `PUT /auth/v1/user {email}` : quand « Confirm email » est désactivé au tableau de bord
+-- (ce que prescrit docs/deploiement-et-conformite.md § 1.2), GoTrue valide le changement sur le
+-- SEUL code envoyé à la NOUVELLE adresse, même avec « Secure email change » activé (contournement
+-- connu de supabase/auth sous autoconfirm). L'attaquant s'approprie alors le compte (même uid), et
+-- la victime, dont l'adresse a changé, ne reçoit plus aucun code. Une session de POSTE PARTAGÉ —
+-- qui porte un vrai jeton du compte (link-claim fabrique la session depuis l'adresse du
+-- propriétaire) — en ferait un accès PERMANENT, hors de portée de la déconnexion à distance et des
+-- politiques RLS `*_temp_*` / `*_link_dead` (l'endpoint GoTrue n'est pas régi par la RLS Postgres).
+-- L'app ne change JAMAIS d'adresse ni de numéro : on gèle les deux en base. Le login par code
+-- n'écrit pas ces colonnes (il touche email_confirmed_at, last_sign_in_at…), il passe donc.
+-- Correction d'adresse par un administrateur : au tableau de bord, en désactivant ce déclencheur le
+-- temps du geste (même régime absolu que forbid_passwords : aucune échappatoire applicative).
+create or replace function public.forbid_identity_change()
+returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if (old.email is not null and new.email is distinct from old.email)
+     or (coalesce(new.email_change, '') <> '' and new.email_change is distinct from coalesce(old.email_change, '')) then
+    raise exception 'email change is disabled for this application';
+  end if;
+  if (coalesce(new.phone::text, '') <> '' and new.phone is distinct from old.phone)
+     or (coalesce(new.phone_change, '') <> '' and new.phone_change is distinct from coalesce(old.phone_change, '')) then
+    raise exception 'phone is disabled for this application';
+  end if;
+  return new;
+end; $$;
+drop trigger if exists forbid_identity_change on auth.users;
+create trigger forbid_identity_change before update of email, email_change, phone, phone_change on auth.users
+  for each row execute function public.forbid_identity_change();
 
 -- ---------- 5quater. LA PROHIBITION anon NE PORTAIT PAS SUR PUBLIC (correctif) --------------
 -- Le bloc « GRANTS » plus haut annonce une « INTERDICTION EXPLICITE POUR anon ». Elle ne faisait
@@ -3978,6 +4017,7 @@ revoke execute on function public.temp_guard_row()              from public, ano
 revoke execute on function public.session_is_poste()            from public, anon, authenticated;
 revoke execute on function public.admin_reads()                 from public, anon, authenticated;
 revoke execute on function public.forbid_passwords()            from public, anon, authenticated;   -- A648 : fonction de déclencheur
+revoke execute on function public.forbid_identity_change()      from public, anon, authenticated;   -- A1096 : fonction de déclencheur
 -- A871, A874 : aides internes de l'IA branchée — `ia_max` et `ia_lock` (appelées par les fonctions definer) et l'écriture d'une clé.
 revoke execute on function public.ia_max()                      from public, anon, authenticated;
 revoke execute on function public.etat_touch()                  from public, anon, authenticated;   -- A875 : fonction de déclencheur

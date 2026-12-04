@@ -1645,21 +1645,41 @@ begin
     raise exception 'ÉCHEC 16.18 : un poste déconnecté a modifié une aide'; end if;
   reset role;
   update public.app_settings set temp_rules = '{"edit":"v15","del":"tel","repl":"non","exp":"oui","dur":28}'::jsonb where id = true;
-  -- 16.14 (A648) Aucun compte ne porte de mot de passe : ni le définir, ni s'inscrire avec. Un mot de
-  --       passe VIDE (compte créé par code e-mail) passe.
-  update auth.users set email = 'kim2@test.local' where id = kim;   -- toute autre mise à jour passe
+  -- 16.14 (A648, A1096, A1097) Un compte ne porte pas de mot de passe, et ne change ni d'adresse ni
+  --       de numéro. Les écritures du login normal (ex. last_sign_in_at) passent.
+  update auth.users set last_sign_in_at = now() where id = kim;   -- une écriture de login passe
+  -- A1097 : poser un mot de passe sur un compte existant reste refusé (PUT /user {password}).
   begin
     update auth.users set encrypted_password = 'empreinte-de-mot-de-passe-non-vide' where id = kim;
     raise exception 'ÉCHEC 16.14 : un compte peut se définir un mot de passe';
   exception when others then
     if sqlerrm not like '%passwords are disabled%' then raise exception 'ÉCHEC 16.14 : refus inattendu (%)', sqlerrm; end if;
   end;
+  -- A1097 : une inscription avec mot de passe provisoire PASSE désormais, mais le mot de passe est
+  --         VIDÉ (sinon GoTrue, qui pose un mot de passe aléatoire au signup par code, ne créerait
+  --         aucun compte — HTTP 500). On vérifie donc l'insertion ET l'effacement.
+  insert into auth.users (id, email, encrypted_password)
+    values ('cdcdcdcd-0000-0000-0000-cdcdcdcdcdcd', 'mdp@test.local', 'empreinte-de-mot-de-passe-non-vide');
+  if coalesce((select encrypted_password from auth.users where id = 'cdcdcdcd-0000-0000-0000-cdcdcdcdcdcd'), 'x') <> '' then
+    raise exception 'ÉCHEC 16.14 : le mot de passe provisoire d''un signup n''est pas vidé'; end if;
+  -- A1096 : changer l'adresse, l'adresse en attente ou le numéro est refusé (prise de contrôle).
   begin
-    insert into auth.users (id, email, encrypted_password)
-      values ('cdcdcdcd-0000-0000-0000-cdcdcdcdcdcd', 'mdp@test.local', 'empreinte-de-mot-de-passe-non-vide');
-    raise exception 'ÉCHEC 16.14 : une inscription avec mot de passe passe';
+    update auth.users set email = 'kim2@test.local' where id = kim;
+    raise exception 'ÉCHEC 16.14 : l''adresse e-mail d''un compte peut être changée';
   exception when others then
-    if sqlerrm not like '%passwords are disabled%' then raise exception 'ÉCHEC 16.14 : refus inattendu (%)', sqlerrm; end if;
+    if sqlerrm not like '%email change is disabled%' then raise exception 'ÉCHEC 16.14 : refus inattendu (%)', sqlerrm; end if;
+  end;
+  begin
+    update auth.users set email_change = 'kim2@test.local' where id = kim;
+    raise exception 'ÉCHEC 16.14 : l''adresse en attente d''un compte peut être posée';
+  exception when others then
+    if sqlerrm not like '%email change is disabled%' then raise exception 'ÉCHEC 16.14 : refus inattendu (%)', sqlerrm; end if;
+  end;
+  begin
+    update auth.users set phone = '+33612345678' where id = kim;
+    raise exception 'ÉCHEC 16.14 : le numéro d''un compte peut être posé';
+  exception when others then
+    if sqlerrm not like '%phone is disabled%' then raise exception 'ÉCHEC 16.14 : refus inattendu (%)', sqlerrm; end if;
   end;
 
 

@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## [6.12.3] — 2026-12-04
+Audit de sécurité (demandé par l'auteur, failles reproduites sur banc local) : deux prises de contrôle durables d'un
+compte fermées, l'inscription réparée, la connexion durcie au tableau de bord (A1096-A1098). **Serveur à rejouer**
+(`supabase/schema.sql`) ; aucun changement d'`index.html` (l'app ne change jamais d'adresse, de numéro ni de mot de
+passe).
+- Changement d'identité gelé en base (`forbid_identity_change`, déclencheur sur `auth.users`) : `PUT /auth/v1/user`
+  ne peut plus changer l'adresse e-mail ni le numéro d'un compte. Fermait une prise de contrôle permanente — y compris
+  depuis un poste partagé, qui porte un vrai jeton du compte — quand « Confirm email » est désactivé.
+- Inscription réparée (`forbid_passwords`) : au signup par code, GoTrue pose un mot de passe provisoire aléatoire que
+  le garde-fou rejetait, bloquant toute création de compte ; il est désormais vidé à l'inscription, et seule la pose
+  d'un mot de passe par une session reste refusée.
+- Déploiement (doc opposable + modèle d'e-mail) : code de connexion à 8 chiffres valable 10 minutes (au lieu de 6 et
+  1 h), débit de vérification à abaisser, CAPTCHA conseillé ; sur une instance réelle, activer la validation des
+  comptes ou fermer l'inscription publique (sinon un compte auto-inscrit atteint la clé IA de l'établissement).
+- Vérifié sain, inchangé : isolation RLS (suite `rls-tests.sql` au vert), fonctions Edge, CSP, service worker,
+  mini-Markdown, épinglage CI, aucun secret dans l'historique git.
+
 ## [6.12.2] — 2026-12-04
 Revenir à sa place, et quelques alignements (A1093-A1095). Rien à faire sur le serveur ; aucun changement du modèle.
 
@@ -464,24 +481,3 @@ Le survol, partout et de la même façon (A913-A914). Rien à faire sur le serve
 - Outillage : nouveau harnais `audit-survol`, dans la passe complète. Il survole chaque contrôle de vingt-quatre
   écrans, en quatre formats, et vérifie qu'il répond, que sa famille a sa teinte, et qu'il reste 4 px d'air entre
   la teinte et son contenu.
-
-## [6.3.0] — 2026-12-02
-Après une revue d'usage : une bienvenue sans bandeau, des menus plus courts, un seul accueil, l'éditeur dans l'ordre
-de la lecture (A908-A912). Rien à faire sur le serveur ; aucun changement du modèle.
-- La bienvenue propose « Découvrir avec 2 exemples », puis « Me connecter » (facultatif), puis en liens « Partir de
-  zéro » et « Rejoindre une session ». La responsabilité du contenu y est dite une fois.
-- L'accueil n'affiche plus de bandeau : ni « Vous êtes l'auteur… », ni « Besoin d'exemples ? », ni « 2 aides
-  d'exemple ajoutées ». Une aide à valider le dit sur sa rangée (« △ À relire »). Les exemples restent dans Moi ›
-  « Revoir l'accueil ».
-- Un seul accueil, le lanceur, dès la première aide : Accès direct, collections, ouvertes récemment et « Toutes les
-  aides et protocoles ». Les deux exemples arrivent épinglés à l'Accès direct ; un Accès direct vide dit comment le
-  remplir. Le tri et les filtres sont dans « Toutes les aides et protocoles ».
-- Menu ⋯ d'une aide : « Complication » n'y est plus avant la session (elle est au quai dès le démarrage) ; modifier,
-  versions, collection, lien et export sont sous « L'aide › », avant comme pendant la session ; « Répéter en
-  exercice » ne s'affiche plus, grisée, pendant une session réelle.
-- « Tout voir » : Page et Schéma au sélecteur de l'app ; le contexte local et la liste des repères ne s'ajoutent plus
-  sous la vue d'ensemble (ils restent en « Un bloc »). La bande des repères en pied de la Page reste, pour le papier.
-- L'éditeur d'une aide suit l'ordre de l'écran de lecture : condition d'entrée, « Ne pas oublier », structure,
-  complications, revues, « À vérifier », repères, références, contexte local, puis minuteurs et compteurs. Une rangée
-  de pastilles, collée sous l'en-tête, amène à chaque section et suit le défilement ; clavier ouvert, elle défile
-  avec la page.

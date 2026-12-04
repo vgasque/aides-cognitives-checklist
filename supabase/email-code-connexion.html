@@ -35,9 +35,9 @@
        libellé « À vérifier » du registre interne de l'app a été RETIRÉ (retour de l'auteur,
        23/08/2026) : il nomme une catégorie de doctrine, pas une action, et hors de l'app
        personne ne peut le décoder — ce que le lecteur doit lire, c'est l'ordre à suivre.
-     · DURÉE DE VIE = CELLE DU SERVEUR, ÉCRITE EN TOUTES LETTRES : « une heure » correspond au
-       réglage Supabase *Authentication → OTP expiry* = 3600 s. Changer l'un OBLIGE à changer
-       l'autre : un délai annoncé faux se paie en support.
+     · DURÉE DE VIE = CELLE DU SERVEUR, ÉCRITE EN TOUTES LETTRES : « dix minutes » correspond au
+       réglage Supabase *Authentication → OTP expiry* = 600 s (abaissé de 3600 s, audit sécurité
+       12/2026). Changer l'un OBLIGE à changer l'autre : un délai annoncé faux se paie en support.
      · TABLEAUX ET STYLES EN LIGNE : Outlook (moteur Word) ignore le CSS de `<head>` et les
        mises en page modernes. Le `<style>` ne porte QUE le thème sombre — `prefers-color-scheme`
        (Apple Mail, Mail iOS, Outlook macOS/iOS, Thunderbird) et le crochet `data-ogsc`
@@ -48,8 +48,8 @@
      · PAS DE LIEN CLIQUABLE, et c'est délibéré : l'app ne se connecte que par SAISIE du code
        ({{ .ConfirmationURL }} ouvrirait un navigateur qui ne rendrait pas la main à la PWA
        installée). Un e-mail de code sans lien est aussi la meilleure défense anti-hameçonnage.
-     · `{{ .Token }}` = le code à 6 chiffres ; `{{ .Email }}` = le destinataire. Rien d'autre
-       n'est interpolé, et surtout aucun texte libre.
+     · `{{ .Token }}` = le code (6 à 8 chiffres selon *Email OTP length* ; l'audit 12/2026 prescrit
+       8) ; `{{ .Email }}` = le destinataire. Rien d'autre n'est interpolé, et surtout aucun texte libre.
      · TEMPORAIRE OU PERMANENTE (v5.114, demande de l'auteur) : l'e-mail le DIT, mais d'une phrase
        FIXE — il ne sait pas lequel des deux a été choisi, et c'est délibéré. Le modèle est le même
        pour toute l'instance ; le faire varier exigerait de passer à chaque demande une adresse de
@@ -151,7 +151,7 @@
         <!-- ── Durée de vie : une ligne, à sa place, sans emphase ── -->
         <tr>
           <td class="m-pad" style="padding:12px 34px 0 34px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-            <p class="m-ink2" style="margin:0;font-size:13px;line-height:1.5;color:#5b6472;">Valable <strong class="m-ink" style="color:#14181d;font-weight:700;">une heure</strong>, une seule fois. Passé ce délai, redemandez-en un depuis l’application.</p>
+            <p class="m-ink2" style="margin:0;font-size:13px;line-height:1.5;color:#5b6472;">Valable <strong class="m-ink" style="color:#14181d;font-weight:700;">dix minutes</strong>, une seule fois. Passé ce délai, redemandez-en un depuis l’application.</p>
           </td>
         </tr>
 
