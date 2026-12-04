@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-bo42JaJXhmrEXgJPmu9MOcCxVp8e2VsNKE52IFntWeM='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-6kowl5Rq4YO6ACOPk8uCeLeR1hhHRFky20GzlCk2vLE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3334,12 +3334,25 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .tb-tabs.drag .tb-pill{transition:none}
   .tb-tabs.tb-still :is(.tb-pill,.tb-tab){transition:none}   /* A717 : recalée au redimensionnement, sans glisser */
   html.tabnav .tb-tab.on{background:none}
-  .tb-tabs.drag .tb-tab.on:not(.pre){color:var(--ink)}
+  .tb-tabs.drag .tb-tab.on:not(.pre){color:var(--ink-2)}   /* A1102 : pendant le glissé, l'onglet quitté prend le gris des inactifs */
   @media (prefers-reduced-motion:reduce){.tb-pill,.tb-tab{transition:none}}
   /* Quatre onglets : « Bibliothèques » ne tenait pas dans un quart (mesuré, « ibliothèque » à 390) — chaque onglet part
      de la largeur de son mot, le reste se partage. */
-  .tb-tab{flex:1 1 0;min-width:max-content;padding:0 8px}
-  /* A1034 — PARTS ÉGALES, « Bibliothèques » à sa mesure : partis de LEUR mot (`1 1 auto`), les onglets recevaient chacun
+  .tb-tab{flex:1 1 auto;min-width:max-content;padding:0 8px}
+  /* A1102 — LES MOTS À ÉGALE DISTANCE (demande de l'auteur : « que les mots soient espacés de manière harmonieuse »). Les
+     parts égales d'A1034 alignaient les CENTRES, pas les mots : à 402, 40 px de « Bibliothèques » à « Suivi », 67 de
+     « Suivi » à « Moi ». Chaque onglet part de son mot et reçoit le même reste (`1 1 auto`), si bien que deux mots voisins
+     sont séparés du même vide ; les deux cales d'une demi-part aux bords donnent ce même vide avant le premier mot et
+     après le dernier — c'est ce qui manquait au partage du lot v5.100, qui serrait « Moi » contre le bord droit.
+     Mesuré à 402 : 40 · 43 · 43 · 43 · 40 px (les 3 px des bords sont le liseré et la marge de la barre). */
+  .tb-tabs::before,.tb-tabs::after{content:'';flex:.5 1 0}
+  /* A1102, piste A choisie par l'auteur sur aperçus (contre « icônes seules, mot de l'actif » et « repère sur l'icône ») :
+     les onglets inactifs en gris (`--ink-2`), le mot à 600 ; l'actif à 800 sur sa pastille. La hiérarchie se lit d'un coup
+     d'œil, et la pastille reste le seul aplat de la barre (A539 : 7,8:1 en sombre, 9,3:1 en clair). */
+  .tb-tab:not(.on):not(.pre){color:var(--ink-2)}
+  .tb-tab>span:not(.tb-av){font-weight:600}
+  :is(.tb-tab.on,.tb-tab.pre)>span:not(.tb-av){font-weight:800}
+  /* A1034 (AMENDÉ PAR A1102, ci-dessus : les mots à égale distance, plus les centres) — PARTS ÉGALES, « Bibliothèques » à sa mesure : partis de LEUR mot (`1 1 auto`), les onglets recevaient chacun
      le même reste, si bien que leurs centres s'espaçaient de 103, 97 puis 71 px à 390 — « Suivi » et « Moi » serrés à
      droite (signalé par l'auteur). Partis de zéro, ils se partagent la barre ; seul celui dont le mot ne tient pas
      (« Bibliothèques ») garde sa largeur, les autres se partagent le reste à parts égales. En compact (A715), un mot
@@ -11972,7 +11985,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.12.6';
+const APP_VERSION='6.12.7';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -22327,9 +22340,15 @@ function tbFit(tabs){if(!tabs||!tabs.offsetParent)return;
 /* A605 — LA PASTILLE COUVRE TOUTE LA BARRE ET SE DÉCOUPE : seule sa découpe (`clip-path:inset(… round 999px)`) bouge, ce
    qui glisse ET élargit d'un même mouvement, sans layout (check-anim) — la largeur posée d'un coup « sautait » (signalé). */
 function tbPillClip(tabs,x,w){const W=tabs.clientWidth;return 'inset(0 '+Math.max(0,W-x-w)+'px 0 '+Math.max(0,x)+'px round 999px)';}
+/* A1102 — LA PASTILLE ÉPOUSE SON MOT : 16 px de chaque côté du mot ou de l'icône (le plus large), 64 px au moins, centrée
+   dans l'onglet, jamais plus large que lui. Pleine largeur d'onglet, elle venait à 8 px du mot voisin et défaisait
+   l'égalité des vides que la barre vient de tenir. Mesures de mise en page (`offsetWidth`), justes sous le zoom. */
+function tbPillW(t){const s=t.querySelector('span:not(.tb-av)'),ic=t.querySelector('svg,.tb-av');
+  const c=Math.max(s?s.offsetWidth:0,ic?ic.getBoundingClientRect().width/zoomF():0);
+  return Math.min(t.offsetWidth,Math.max(64,Math.ceil(c)+32));}
 function tbPillPlace(tabs,cible){if(!tabs)return;const p=tabs.querySelector('.tb-pill'),t=cible||tabs.querySelector('.tb-tab.on');if(!p)return;
   if(!t){p.style.opacity='0';return;}
-  p.style.opacity='1';p.style.clipPath=tbPillClip(tabs,t.offsetLeft,t.offsetWidth);}
+  const w=tbPillW(t);p.style.opacity='1';p.style.clipPath=tbPillClip(tabs,t.offsetLeft+(t.offsetWidth-w)/2,w);}
 /* A988 : aller au champ de recherche du téléphone (lien d'application, raccourci clavier) — il est en tête de l'accueil. */
 function tbSearchOpen(){if(homeTab()!=='aides'&&homeTab()!=='biblio'){state.homeTab='aides';render();}   // A934 : le catalogue garde sa recherche
   const q=document.getElementById('q');if(!q)return;
@@ -22934,7 +22953,7 @@ function tbDragBind(tabs){if(!tabs)return;let st=null,just=false;
   tabs.addEventListener('pointermove',e=>{if(!st||st.pid!==e.pointerId)return;
     if(!st.drag){if(Math.abs(e.clientX-st.x0)<8)return;st.drag=true;tabs.classList.add('drag');try{tabs.setPointerCapture(st.pid);}catch(_){}}
     const t=under(e.clientX);if(t&&t!==st.to){st.to=t;tabs.querySelectorAll('.tb-tab').forEach(x=>x.classList.toggle('pre',x===t));}
-    const p=tabs.querySelector('.tb-pill');if(p&&st.to){const r=tabs.getBoundingClientRect(),w=st.to.offsetWidth,x=(e.clientX-r.left)/zoomF()-w/2;
+    const p=tabs.querySelector('.tb-pill');if(p&&st.to){const r=tabs.getBoundingClientRect(),w=tbPillW(st.to),x=(e.clientX-r.left)/zoomF()-w/2;   // A1102 : la largeur de la pastille posée
       p.style.clipPath=tbPillClip(tabs,Math.max(4,Math.min(tabs.clientWidth-w-4,x)),w);}});
   const end=e=>{if(!st||st.pid!==e.pointerId)return;const s=st;st=null;if(!s.drag)return;
     tabs.classList.remove('drag');tabs.querySelectorAll('.tb-tab.pre').forEach(x=>x.classList.remove('pre'));

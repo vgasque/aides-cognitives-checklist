@@ -2933,12 +2933,25 @@
   .tb-tabs.drag .tb-pill{transition:none}
   .tb-tabs.tb-still :is(.tb-pill,.tb-tab){transition:none}   /* A717 : recalée au redimensionnement, sans glisser */
   html.tabnav .tb-tab.on{background:none}
-  .tb-tabs.drag .tb-tab.on:not(.pre){color:var(--ink)}
+  .tb-tabs.drag .tb-tab.on:not(.pre){color:var(--ink-2)}   /* A1102 : pendant le glissé, l'onglet quitté prend le gris des inactifs */
   @media (prefers-reduced-motion:reduce){.tb-pill,.tb-tab{transition:none}}
   /* Quatre onglets : « Bibliothèques » ne tenait pas dans un quart (mesuré, « ibliothèque » à 390) — chaque onglet part
      de la largeur de son mot, le reste se partage. */
-  .tb-tab{flex:1 1 0;min-width:max-content;padding:0 8px}
-  /* A1034 — PARTS ÉGALES, « Bibliothèques » à sa mesure : partis de LEUR mot (`1 1 auto`), les onglets recevaient chacun
+  .tb-tab{flex:1 1 auto;min-width:max-content;padding:0 8px}
+  /* A1102 — LES MOTS À ÉGALE DISTANCE (demande de l'auteur : « que les mots soient espacés de manière harmonieuse »). Les
+     parts égales d'A1034 alignaient les CENTRES, pas les mots : à 402, 40 px de « Bibliothèques » à « Suivi », 67 de
+     « Suivi » à « Moi ». Chaque onglet part de son mot et reçoit le même reste (`1 1 auto`), si bien que deux mots voisins
+     sont séparés du même vide ; les deux cales d'une demi-part aux bords donnent ce même vide avant le premier mot et
+     après le dernier — c'est ce qui manquait au partage du lot v5.100, qui serrait « Moi » contre le bord droit.
+     Mesuré à 402 : 40 · 43 · 43 · 43 · 40 px (les 3 px des bords sont le liseré et la marge de la barre). */
+  .tb-tabs::before,.tb-tabs::after{content:'';flex:.5 1 0}
+  /* A1102, piste A choisie par l'auteur sur aperçus (contre « icônes seules, mot de l'actif » et « repère sur l'icône ») :
+     les onglets inactifs en gris (`--ink-2`), le mot à 600 ; l'actif à 800 sur sa pastille. La hiérarchie se lit d'un coup
+     d'œil, et la pastille reste le seul aplat de la barre (A539 : 7,8:1 en sombre, 9,3:1 en clair). */
+  .tb-tab:not(.on):not(.pre){color:var(--ink-2)}
+  .tb-tab>span:not(.tb-av){font-weight:600}
+  :is(.tb-tab.on,.tb-tab.pre)>span:not(.tb-av){font-weight:800}
+  /* A1034 (AMENDÉ PAR A1102, ci-dessus : les mots à égale distance, plus les centres) — PARTS ÉGALES, « Bibliothèques » à sa mesure : partis de LEUR mot (`1 1 auto`), les onglets recevaient chacun
      le même reste, si bien que leurs centres s'espaçaient de 103, 97 puis 71 px à 390 — « Suivi » et « Moi » serrés à
      droite (signalé par l'auteur). Partis de zéro, ils se partagent la barre ; seul celui dont le mot ne tient pas
      (« Bibliothèques ») garde sa largeur, les autres se partagent le reste à parts égales. En compact (A715), un mot
