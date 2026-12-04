@@ -13,7 +13,10 @@
 //                est-il encore ce que l'appareil a affiché, A874), déchiffre la
 //                clé, envoie la demande au fournisseur et rend sa réponse TELLE QUELLE. Pour la tâche `lire`,
 //                elle va chercher le RÉSUMÉ de la parution sur PubMed, l'ajoute à la demande et le rend avec
-//                la réponse : c'est l'app qui retrouvera, à la lettre, chaque phrase citée.
+//                la réponse : c'est l'app qui retrouvera, à la lettre, chaque phrase citée. Depuis la v6.6 (A1043),
+//                une lecture peut porter L'ARTICLE joint par l'utilisateur (`doc`) : son texte, extrait sur l'appareil,
+//                remplace le résumé ; et, pour Claude, Gemini et ChatGPT, le PDF lui-même part avec (tableaux,
+//                figures). Mistral ne reçoit que le texte. Rien de l'article n'est gardé.
 //
 // CE QU'ELLE NE FAIT PAS :
 //   · elle ne décide de rien et ne contrôle pas la réponse — le contrôle (format fermé, citations
@@ -27,7 +30,8 @@
 //
 // UN APPAREIL TEMPORAIRE (A647) est refusé par `ia_me` et `ia_take` : il ne branche rien et n'envoie rien.
 //
-// BORNES : corps de 200 Kio, demande de 120 000 caractères, réponse de 60 000 (au-delà : `coupe`, jamais une
+// BORNES : corps de 200 Kio (14,5 Mo pour une lecture qui joint un article : PDF de 10 Mo au plus, texte de 90 000
+// caractères au plus), demande de 120 000 caractères, réponse de 60 000 (au-delà : `coupe`, jamais une
 // réponse tronquée en silence), 60 envois et 30 vérifications de clé par compte et par jour (`ia_take`,
 // `ia_tick`, en SQL : la fonction n'a pas d'état), 120 s par envoi, 20 s par liste de modèles. Un appel que
 // l'appareil abandonne (« Annuler », fenêtre fermée) est coupé chez le fournisseur (`req.signal`).
@@ -77,13 +81,18 @@ const BEARER = /^Bearer [A-Za-z0-9._-]{20,4000}$/;
 const PMID = /^[0-9]{1,9}$/;
 const LIB = /^[A-Za-z0-9_-]{1,64}$/;   // A899 : l'identifiant d'une bibliothèque, tel que l'app l'écrit
 const MAX_BODY = 200_000, MAX_PROMPT = 120_000, MAX_REP = 60_000;
+// A1043 — L'ARTICLE JOINT. Son texte (extrait par l'appareil, c'est lui qui servira à vérifier les citations) et, au
+// choix, le PDF en base64 : il commence par « %PDF- » (« JVBERi0 »), 10 Mo au plus une fois décodé.
+const MAX_DOC = 90_000, MAX_PDF_B64 = Math.ceil(10 * 1024 * 1024 / 3) * 4, MAX_BODY_DOC = 14_500_000;
+const B64 = /^[A-Za-z0-9+/]+={0,2}$/;
+const PDF_OK = ['claude', 'gemini', 'openai'];   // ceux qui lisent un PDF joint ; Mistral : le texte seul
 // Le modèle proposé d'office à qui branche Claude ; pour les autres, l'app fait choisir dans la liste.
 const DEFAUT: Record<string, string> = { claude: 'claude-opus-5-5' };
 
 const modeles = (provider: string, cle: string, signal: AbortSignal): Promise<RepModeles> =>
   provider === 'claude' ? claudeModels(cle, signal) : autreModels(provider, cle, signal);
-const demander = (provider: string, cle: string, model: string, prompt: string, signal: AbortSignal): Promise<Rep> =>
-  provider === 'claude' ? claudeAsk(cle, model, prompt, signal) : autreAsk(provider, cle, model, prompt, signal);
+const demander = (provider: string, cle: string, model: string, prompt: string, signal: AbortSignal, pdf?: string): Promise<Rep> =>
+  provider === 'claude' ? claudeAsk(cle, model, prompt, signal, pdf) : autreAsk(provider, cle, model, prompt, signal, pdf);
 // L'appareil qui abandonne coupe l'appel au fournisseur ; au-delà du délai, la fonction abandonne d'elle-même.
 const jusqua = (req: Request, ms: number) => AbortSignal.any([req.signal, AbortSignal.timeout(ms)]);
 // Le statut HTTP d'un refus : l'app lit `err`, le statut sert aux journaux et aux outils.
@@ -141,14 +150,17 @@ Deno.serve(async (req: Request) => {
   }
   const auth = req.headers.get('authorization') ?? '';
   if (!BEARER.test(auth)) return json({ ok: false, err: 'refuse' }, 401);
-  if (Number(req.headers.get('content-length') ?? '0') > MAX_BODY) return json({ ok: false, err: 'bad_request' }, 400);
-  let body: Record<string, unknown>;
+  if (Number(req.headers.get('content-length') ?? '0') > MAX_BODY_DOC) return json({ ok: false, err: 'bad_request' }, 400);
+  let body: Record<string, unknown>, long = false;
   try {
     const raw = await req.text();
-    if (raw.length > MAX_BODY) return json({ ok: false, err: 'bad_request' }, 400);
+    if (raw.length > MAX_BODY_DOC) return json({ ok: false, err: 'bad_request' }, 400);
+    long = raw.length > MAX_BODY;
     body = JSON.parse(raw);
   } catch { return json({ ok: false, err: 'bad_request' }, 400); }
   if (!body || typeof body !== 'object') return json({ ok: false, err: 'bad_request' }, 400);
+  // A1043 : seule une lecture qui joint un article dépasse 200 Kio.
+  if (long && !(body.a === 'ask' && body.task === 'lire' && body.doc && typeof body.doc === 'object')) return json({ ok: false, err: 'bad_request' }, 400);
   const a = String(body.a ?? ''), provider = String(body.provider ?? '');
 
   const url = Deno.env.get('SUPABASE_URL')!, svc = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -200,7 +212,20 @@ Deno.serve(async (req: Request) => {
     const auto = body.auto === undefined || body.auto === null ? null : Number(body.auto);
     // A896 : `cap` = le plafond de demandes par jour choisi par le compte (son niveau d'usage). Jeu fermé.
     const cap = body.cap === undefined || body.cap === null ? null : Number(body.cap);
-    if (!TASKS.includes(task) || !prompt.trim() || prompt.length > MAX_PROMPT || (task === 'lire' && !PMID.test(pmid))
+    // A1043 : l'article joint. Une lecture qui en porte un n'a pas besoin de numéro PubMed (une recommandation de la HAS).
+    const doc = body.doc === undefined || body.doc === null ? null : body.doc as Record<string, unknown>;
+    let art = '', pdf = '';
+    if (doc !== null) {
+      if (task !== 'lire' || typeof doc !== 'object' || typeof doc.t !== 'string' || body.auto !== undefined && body.auto !== null) return json({ ok: false, err: 'bad_request' }, 400);
+      art = doc.t.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, ' ').trim();
+      if (art.length < 200 || art.length > MAX_DOC) return json({ ok: false, err: 'bad_request' }, 400);
+      if (doc.pdf !== undefined && doc.pdf !== null) {
+        const b = doc.pdf;
+        if (typeof b !== 'string' || b.length > MAX_PDF_B64 || b.length % 4 || !b.startsWith('JVBERi0') || !B64.test(b)) return json({ ok: false, err: 'bad_request' }, 400);
+        pdf = b;
+      }
+    }
+    if (!TASKS.includes(task) || !prompt.trim() || prompt.length > MAX_PROMPT || (task === 'lire' && !art && !PMID.test(pmid)) || (pmid && !PMID.test(pmid))
         || !PROVIDERS.includes(provider) || !MODEL.test(vu) || (auto !== null && (task !== 'lire' || !AUTO.includes(auto)))
         || (cap !== null && !CAP.includes(cap)))
       return json({ ok: false, err: 'bad_request' }, 400);
@@ -228,15 +253,18 @@ Deno.serve(async (req: Request) => {
     // LA CONSIGNE DE L'ÉTABLISSEMENT est ajoutée ICI, par le serveur : l'appareil ne peut pas l'omettre.
     const cons = consigne(tk.data.cons, task);
     let abs = '';
-    if (task === 'lire') { abs = await resume(pmid); if (!abs) return non('resume', compte); }
-    const r = await demander(p, cle, model, prompt + cons + (abs ? '\n\n=== RÉSUMÉ DE LA PARUTION (PubMed) ===\n' + abs : ''), jusqua(req, 120_000));
+    if (task === 'lire' && !art) { abs = await resume(pmid); if (!abs) return non('resume', compte); }
+    // A1043 : l'article remplace le résumé. Le PDF ne part que chez un fournisseur qui le lit.
+    const envoiePdf = !!pdf && PDF_OK.includes(p);
+    const r = await demander(p, cle, model, prompt + cons + (abs ? '\n\n=== RÉSUMÉ DE LA PARUTION (PubMed) ===\n' + abs : '')
+      + (art ? '\n\n=== ARTICLE (joint par l’utilisateur) ===\n' + art : ''), jusqua(req, 120_000), envoiePdf ? pdf : undefined);
     if (!r.ok) return non(r.err, compte);
     // A896 : les tokens de cette réponse, tels que le fournisseur les rend — additionnés au jour du compte. Un échec ici
     // ne prive pas de la réponse (le compte des tokens est une information, pas une barrière).
     const tin = Number.isFinite(r.tin) ? Math.max(0, Math.floor(r.tin as number)) : 0, tout = Number.isFinite(r.tout) ? Math.max(0, Math.floor(r.tout as number)) : 0;
     if (tin || tout) { try { await admin.rpc('ia_tok_srv', { p_uid: uid, p_in: tin, p_out: tout, ...(src === 'etab' ? { p_etab: true } : {}) }); } catch { /* compte non tenu */ } }
     if (r.text.length > MAX_REP) return non('coupe', compte);
-    return json({ ok: true, text: r.text, provider: p, model, src, ...compte, ...(tin || tout ? { tin, tout } : {}), ...(abs ? { abs } : {}) });
+    return json({ ok: true, text: r.text, provider: p, model, src, ...compte, ...(tin || tout ? { tin, tout } : {}), ...(abs ? { abs } : {}), ...(art ? { art: true, pdf: envoiePdf } : {}) });
   }
   return json({ ok: false, err: 'bad_request' }, 400);
 });

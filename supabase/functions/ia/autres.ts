@@ -34,9 +34,13 @@ const porteur = (cle: string) => ({ 'Authorization': 'Bearer ' + cle, 'content-t
 // ChatGPT liste aussi ses modèles d'image, de voix et d'indexation : on ne propose que ceux qui conversent.
 const OPENAI_OUI = /^(gpt-|o[0-9]|chatgpt-)/, OPENAI_NON = /(embedding|audio|realtime|tts|transcribe|image|whisper|moderation|search|instruct)/;
 
-async function compatAsk(p: string, cle: string, model: string, prompt: string, signal: AbortSignal): Promise<Rep> {
+// A1043 : `pdf` (base64) — ChatGPT le reçoit en fichier joint ; Mistral ne le reçoit jamais (index.ts ne le lui passe pas).
+async function compatAsk(p: string, cle: string, model: string, prompt: string, signal: AbortSignal, pdf?: string): Promise<Rep> {
+  const content = pdf && p === 'openai'
+    ? [{ type: 'file', file: { filename: 'article.pdf', file_data: 'data:application/pdf;base64,' + pdf } }, { type: 'text', text: prompt }]
+    : prompt;
   const { status, j } = await appel(BASE[p] + '/chat/completions', { method: 'POST', headers: porteur(cle),
-    body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }] }) }, signal);
+    body: JSON.stringify({ model, messages: [{ role: 'user', content }] }) }, signal);
   if (status !== 200 || !j) return echec(status, j);
   const c = Array.isArray(j.choices) ? j.choices[0] : null;
   if (!c) return { ok: false, err: 'fournisseur' };
@@ -58,10 +62,10 @@ async function compatModels(p: string, cle: string, signal: AbortSignal): Promis
 // ----- Gemini -----
 const GEM = 'https://generativelanguage.googleapis.com/v1beta/models';
 const GEM_REFUS = ['SAFETY', 'RECITATION', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII'];
-async function geminiAsk(cle: string, model: string, prompt: string, signal: AbortSignal): Promise<Rep> {
+async function geminiAsk(cle: string, model: string, prompt: string, signal: AbortSignal, pdf?: string): Promise<Rep> {
   const { status, j } = await appel(GEM + '/' + encodeURIComponent(model) + ':generateContent', { method: 'POST',
     headers: { 'x-goog-api-key': cle, 'content-type': 'application/json' },
-    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] }) }, signal);
+    body: JSON.stringify({ contents: [{ role: 'user', parts: pdf ? [{ inlineData: { mimeType: 'application/pdf', data: pdf } }, { text: prompt }] : [{ text: prompt }] }] }) }, signal);
   if (status !== 200 || !j) return echec(status, j);
   const c = Array.isArray(j.candidates) ? j.candidates[0] : null;
   if (!c) return { ok: false, err: j.promptFeedback?.blockReason ? 'refus' : 'fournisseur' };
@@ -78,7 +82,7 @@ async function geminiModels(cle: string, signal: AbortSignal): Promise<RepModele
     .map((m: any) => m.name.replace(/^models\//, '')).sort() };
 }
 
-export const autreAsk = (p: string, cle: string, model: string, prompt: string, signal: AbortSignal): Promise<Rep> =>
-  p === 'gemini' ? geminiAsk(cle, model, prompt, signal) : BASE[p] ? compatAsk(p, cle, model, prompt, signal) : Promise.resolve({ ok: false, err: 'modele' });
+export const autreAsk = (p: string, cle: string, model: string, prompt: string, signal: AbortSignal, pdf?: string): Promise<Rep> =>
+  p === 'gemini' ? geminiAsk(cle, model, prompt, signal, pdf) : BASE[p] ? compatAsk(p, cle, model, prompt, signal, pdf) : Promise.resolve({ ok: false, err: 'modele' });
 export const autreModels = (p: string, cle: string, signal: AbortSignal): Promise<RepModeles> =>
   p === 'gemini' ? geminiModels(cle, signal) : BASE[p] ? compatModels(p, cle, signal) : Promise.resolve({ ok: false, err: 'modele' });

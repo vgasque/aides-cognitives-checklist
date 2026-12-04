@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Al/B3fln7Gofo8OegTCfMn0++8rDmB1xE/Gl7+R8k8k='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-/pDMmW/K892gLbxx45ygh5UrBVNen8/ZiLAYGihEYpI='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3719,6 +3719,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      la rangée du bouton « Copier » et de son accusé (`.ia-row`), l'erreur de lecture (`.ia-err`), et la note que l'IA
      a écrite (`.ia-note`, toujours en gris et précédée de « Selon l'IA » : ce n'est pas votre texte). */
   .ia-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:8px 0}
+  .vl-sug-n{color:var(--ink-2);font-weight:400}   /* A1041 : le compte d'une proposition, en retrait */
   .ia-pre{margin:0 0 8px;padding:8px 12px;max-height:240px;overflow:auto;border-radius:var(--r-2);background:var(--work);color:var(--ink-2);font-family:var(--f-mono);font-size:var(--t-meta);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
   .ia-pre:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .ia-err{margin:8px 0 0;font-size:var(--t-body);font-weight:600;line-height:1.4;color:var(--ink)}
@@ -11922,7 +11923,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.5.3';
+const APP_VERSION='6.6.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14613,7 +14614,7 @@ function sanitizeVeille(x){x=(x&&typeof x==='object')?x:{};
   each(x.ca,600,(k,v)=>{(Array.isArray(v.ids)?v.ids:[]).slice(0,50).forEach(i=>cite.add(i));});fxIds.forEach(i=>cite.add(i));let nPub=0;
   each(x.pub,20000,(k,v)=>{if(VEILLE_PUB_RX.test(k)&&cite.has(k)&&nPub++<3000)o.pub[k]=Object.assign({t:sstr(v.t,220),j:sstr(v.j,90),d:/^\d{4}(-\d{2})?$/.test(String(v.d||''))?String(v.d):'',ty:tiers.indexOf(v.ty)>=0?v.ty:'etude'},/^[a-z0-9-]{1,200}$/.test(String(v.u||''))?{u:String(v.u)}:{});});
   o.fx={at:num(x.fx&&x.fx.at),ids:fxIds.filter((i,n,l)=>o.pub[i]&&l.indexOf(i)===n)};
-  each(x.ca,600,(k,v)=>{if(safeMetaId(k))o.ca[k]={at:num(v.at),k:sstr(v.k,1200),e:v.e==='net'?'net':'',ids:(Array.isArray(v.ids)?v.ids:[]).filter(i=>VEILLE_PUB_RX.test(i)&&o.pub[i]).slice(0,50),a:terms(v.a),ak:sstr(v.ak,80),n:num(v.n),r:['mots','rare','flou'].indexOf(v.r)>=0?v.r:''};});
+  each(x.ca,600,(k,v)=>{if(safeMetaId(k))o.ca[k]={at:num(v.at),k:sstr(v.k,1200),e:v.e==='net'?'net':'',ids:(Array.isArray(v.ids)?v.ids:[]).filter(i=>VEILLE_PUB_RX.test(i)&&o.pub[i]).slice(0,50),a:terms(v.a),ak:sstr(v.ak,80),n:num(v.n),r:['mots','rare','flou'].indexOf(v.r)>=0?v.r:'',s:veilleSuggOk(v.s),sn:Math.min(99,num(v.sn))};});
   return o;}
 let veille=sanitizeVeille(null),_veilleAvant=false;   // A1025 : `_veilleAvant` — l'état gardé est d'avant `on` et vaut « active » : à écrire, et à apprendre au compte (`Sync._syncEtat`)
 try{const brut=JSON.parse(localStorage.getItem(spaceKey(VEILLE_KEY))||'null');veille=sanitizeVeille(brut);_veilleAvant=!!brut&&typeof brut==='object'&&typeof brut.on!=='boolean'&&veille.on;}catch(e){}
@@ -14714,13 +14715,22 @@ async function veilleMesh(ids,deux){if(!ids.length)return [];
   if(!deux){const pres=Object.create(null);let n=0;   // A885 : d'après un titre, on compte les ARTICLES qui portent le descripteur
     doc.querySelectorAll('PubmedArticle').forEach(a=>{const vus=Object.create(null);let any=false;
       a.querySelectorAll('MeshHeading>DescriptorName').forEach(d=>{const t=veilleTerm(d.textContent);if(t.length<2||VEILLE_MESH_STOP.test(t))return;any=true;if(!vus[t]){vus[t]=1;pres[t]=(pres[t]||0)+1;}});if(any)n++;});
-    const a=veilleTitreTermes(pres,n);a.n=n;return a;}
+    const a=veilleTitreTermes(pres,n);a.n=n;a.s=veilleSugg(pres,n);return a;}
   const cnt=Object.create(null);
   doc.querySelectorAll('MeshHeading>DescriptorName').forEach(d=>{const t=veilleTerm(d.textContent);if(t.length<2||VEILLE_MESH_STOP.test(t))return;cnt[t]=(cnt[t]||0)+(d.getAttribute('MajorTopicYN')==='Y'?3:1);});
   return Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b)).slice(0,2);}
 // Le terme qu'un lot d'articles désigne SANS AMBIGUÏTÉ (PURE, testée) : `pres` = nombre d'articles par descripteur, `n` = articles indexés.
 function veilleTitreTermes(pres,n){if(!(n>=3))return [];const L=Object.keys(pres).sort((a,b)=>pres[b]-pres[a]||a.localeCompare(b)),ok=t=>pres[t]>=Math.ceil(n*0.6);
   if(!L.length||!ok(L[0]))return [];return [L[0]].concat(L[1]&&ok(L[1])&&pres[L[1]]>=pres[L[0]]*0.75?[L[1]]:[]);}
+/* A1041 — QUAND LE TITRE NE SUFFIT PAS, L'APP PROPOSE (question de l'auteur : « pourquoi ne pas intégrer des MeSH terms
+   automatiquement trouvés ? »). Les articles trouvés d'après le titre portent leurs descripteurs MeSH ; aucun n'atteint
+   60 % (« flou ») — mais les plus fréquents sont souvent les bons. Ils ne sont PAS adoptés d'office (la règle d'A885
+   reste : un terme n'est pris sans geste que s'il est sûr) ; ils sont PROPOSÉS, avec leur compte, dans le réglage de
+   l'élément : un toucher en choisit un, et l'élément passe « À la main ». Rien de plus ne part : ces descripteurs
+   viennent de la recherche déjà faite. Les cinq plus fréquents, portés par deux articles au moins (PURE, testée). */
+function veilleSugg(pres,n){if(!(n>=3))return [];return Object.keys(pres).filter(t=>pres[t]>=2).sort((a,b)=>pres[b]-pres[a]||a.localeCompare(b)).slice(0,5).map(t=>[t,pres[t]]);}
+// Une liste de propositions gardée (PURE, testée) : des termes propres, un compte entier, cinq au plus.
+function veilleSuggOk(v){const out=[];(Array.isArray(v)?v:[]).forEach(x=>{if(!Array.isArray(x)||typeof x[0]!=='string'||out.length>=5)return;const t=veilleTerm(x[0]),k=Math.floor(+x[1]);if(t.length>=2&&k>0&&k<1000&&!out.some(y=>y[0]===t))out.push([t,k]);});return out;}
 /* A888 — CE QUI N'A PAS DE TERME DIT POURQUOI (question de l'auteur : « pour les "À régler" tu donnes la cause dans les
    éléments ? »). La recherche d'après le titre rend le terme ET la raison de son absence : `mots` (rien à chercher dans le
    titre), `rare` (moins de trois articles), `flou` (aucun descripteur porté par 60 % des articles). Elle est gardée avec le
@@ -14736,9 +14746,9 @@ async function veilleAuto(e){const ids=veillePmids(e);if(ids.length)return {a:aw
     const l=((j&&j.esearchresult&&Array.isArray(j.esearchresult.idlist))?j.esearchresult.idlist:[]).map(String).filter(x=>/^\d{1,9}$/.test(x));if(l.length>best.length)best=l;
     await new Promise(r=>setTimeout(r,350));}   // PubMed tolère trois appels par seconde
   if(best.length<3)return {a:[],r:'rare'};
-  const a=await veilleMesh(best,false);return {a:a.slice(),r:a.length?'':(a.n<3?'rare':'flou')};}
+  const a=await veilleMesh(best,false);return {a:a.slice(),r:a.length?'':(a.n<3?'rare':'flou'),s:a.length?[]:(a.s||[]),sn:a.n||0};}   // A1041 : les propositions, quand rien n'est sûr
 async function veilleFetchEl(e){const c=veille.ca[e.id]||{at:0,k:'',e:'',ids:[],a:[],ak:''},mode=veilleMode(e);veille.ca[e.id]=c;
-  if(mode==='auto'){const ak=veilleAutoCle(e);if(ak!==c.ak||(ak!==VEILLE_TT&&ak.slice(0,3)!==VEILLE_TT&&!c.a.length)){const R=ak!==VEILLE_TT?await veilleAuto(e):{a:[],r:'mots'};c.a=R.a;c.r=R.r;c.ak=ak;}}   // A877 : à défaut de PMID, d'après le titre
+  if(mode==='auto'){const ak=veilleAutoCle(e);if(ak!==c.ak||(ak!==VEILLE_TT&&ak.slice(0,3)!==VEILLE_TT&&!c.a.length)||(c.r==='flou'&&!(c.s&&c.s.length))){const R=ak!==VEILLE_TT?await veilleAuto(e):{a:[],r:'mots'};c.a=R.a;c.r=R.r;c.s=R.s||[];c.sn=R.sn||0;c.ak=ak;}}   // A1041 : un « flou » d'avant les propositions se recalcule une fois   // A877 : à défaut de PMID, d'après le titre
   const terms=veilleTermsOf(e)||[];c.e='';
   if(!terms.length){c.ids=[];c.k='';c.at=Date.now();return;}
   const q=veilleQuery(terms,veille.scope,veille.socs,veilleSocs()),since=veilleSince(e);
@@ -14908,7 +14918,7 @@ function veilleRowHtml(it){const p=it.p,s=veilleEff(it),k=esc(it.k),lire=veilleT
   const src=veilleSrc(it),meta=[p.j===src?'':p.j,veilleDate(p.d)].filter(Boolean).join(' · '),ents=it.ents.slice(0,2).map(e=>String(e.title||'').trim()||'Sans titre').join(' · ')+(it.ents.length>2?' et '+nb(it.ents.length-2,'autre'):'');
   return `<div class="vl-row"><div class="vl-main"><span class="vl-src">${esc(src)}</span>${titre}<span class="su-s">${s.star?'<span class="vl-tag">En avant</span>':''}${esc(meta)}</span>${ents?`<span class="su-e">${esc(ents)}</span>`:''}`
     +`<div class="vl-acts"><button type="button" class="btn sm" data-vllu="${k}">${uiIcon('check',14,{sw:2.6})}Lu</button><button type="button" class="btn sm" data-vlcf="${k}">À confronter</button><button type="button" class="linkbtn" data-vlec="${k}">Écarter</button></div>`
-    +iaAutoLineHtml(it)+(iaCan('lire')&&it.k.slice(0,3)==='pm:'&&it.ents.some(entIaOk)&&!veille.lec[it.k]?`<div class="vl-more"><button type="button" class="linkbtn" data-ialire="${k}">Lire avec une IA</button></div>`:'')+`</div>`   // A889 : la lecture s'appuie sur le résumé de PubMed — une parution de la HAS ou de la revue de la SFMU n'en a pas
+    +iaAutoLineHtml(it)+(iaCan('lire')&&it.ents.some(entIaOk)&&!veille.lec[it.k]?`<div class="vl-more"><button type="button" class="linkbtn" data-ialire="${k}">Lire avec une IA</button></div>`:'')+`</div>`   // A889 : la lecture s'appuyait sur le résumé de PubMed ; A1043 : une parution de la HAS ou de la SFMU se lit sur l'article joint
     /* A870 : « mettre en avant » redevient un BOUTON rond, en tête de rangée — c'était la flèche « ↑ » qui gênait l'auteur, pas le bouton. Un drapeau. */
     +`<button type="button" class="vl-flag${s.star?' on':''}" data-vlstar="${k}" aria-pressed="${s.star?'true':'false'}" aria-label="${esc((s.star?'Ne plus mettre en avant : ':'Mettre en avant : ')+(p.t||'cette parution'))}" title="${s.star?'Ne plus mettre en avant':'Mettre en avant'}">${uiIcon('flag',16,{sw:2})}</button></div>`;}
 /* A857-A858 — LA PAGE, RAPPROCHÉE DE SA MAQUETTE. « Réglages » est en tête, dans la ligne d'état (il était au pied d'une
@@ -14980,7 +14990,7 @@ function veilleViewHtml(){if(!veilleActive())return veilleOffHtml();const suivis
   {const tr=T==='lire'?regles.filter(e=>{const c=veille.ca[e.id];return c&&c.n>25&&(!F||F===e.id);}).slice(0,3):[];
    if(tr.length)h+=`<p class="hint">${tr.map(e=>`«\u00a0${esc(String(e.title||'').trim()||'Sans titre')}\u00a0» : ${veille.ca[e.id].n} parutions depuis sa validation, les 25 plus récentes sont listées.`).join(' ')} Les recommandations sont cherchées à part. Pour resserrer : «\u00a0Réglages\u00a0», puis l’élément.</p>`;}
   h+=(aRegler?`<p class="su-foot"><button type="button" class="linkbtn" data-vlset="els">${nb(aRegler,'élément')} à régler</button></p>`:'')
-    +`<p class="hint">La recherche envoie à PubMed (NIH, États-Unis) les termes de veille, les numéros d’article cités dans vos sources (à défaut, les mots du titre de l’élément) et l’adresse IP de cet appareil. La HAS et Crossref (revue de la SFMU) ne reçoivent que cette adresse : leurs listes sont les mêmes pour tous. Le contenu de vos aides ne part pas.</p>${vluOn()&&veilleSuivis().some(e=>e.library)?'<p class="hint">Pour un élément d’une bibliothèque partagée, « Lu », « À confronter » et « Écarter » valent pour ses éditeurs : l’app enregistre l’état de la publication, pas qui l’a lue.</p>':''}`;
+    +`<p class="hint">La recherche envoie à PubMed (NIH, États-Unis) les termes de veille, les numéros d’article cités dans vos sources (à défaut, les mots du titre de l’élément), le mot que vous cherchez dans MeSH et l’adresse IP de cet appareil. La HAS et Crossref (revue de la SFMU) ne reçoivent que cette adresse : leurs listes sont les mêmes pour tous. Le contenu de vos aides ne part pas.</p>${vluOn()&&veilleSuivis().some(e=>e.library)?'<p class="hint">Pour un élément d’une bibliothèque partagée, « Lu », « À confronter » et « Écarter » valent pour ses éditeurs : l’app enregistre l’état de la publication, pas qui l’a lue.</p>':''}`;
   return h;}
 /* A945 — LA PAGE DE LA VEILLE dans « Veille et IA » (elle était la fenêtre « Réglages de veille ») : les revues, les
    sociétés, chaque élément. SANS SA PAUSE : la veille n'en a qu'une, à la racine de la fenêtre (Active · Pause 7 jours ·
@@ -14993,13 +15003,40 @@ function veilleSetHtml(){const els=veilleEls().sort(byTitle).slice(0,300);
     +`<div class="su-sub">Sociétés suivies</div><div class="su-card">${veilleSocs().map(s=>{const on=veille.socs.indexOf(s.id)>=0;return `<div class="su-row"><button type="button" class="su-ck${on?' on':''}" data-vlsoc="${esc(s.id)}" aria-pressed="${on?'true':'false'}" aria-label="${esc('Suivre '+s.n)}">${uiIcon('check',13,{sw:3})}</button><span class="su-tx"><span class="su-l">${esc(s.n)}</span><span class="su-s">${s.ta?esc('Revue : '+s.ta+', par PubMed'):s.id==='has'?'Recommandations et guides, par son flux':s.id==='sfmu'?'Annales françaises de médecine d’urgence, par Crossref':'Pas de revue dans PubMed : par lien'}</span></span>${s.url?`<a class="vl-a" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc('Ouvrir le site de '+s.n)}">Site</a>`:''}${s.id.charAt(0)==='x'?`<button type="button" class="linkbtn" data-vlsocdel="${esc(s.id)}" aria-label="${esc('Retirer '+s.n)}">Retirer</button>`:''}</div>`;}).join('')}</div>`
     +`<p class="su-foot"><button type="button" class="linkbtn" data-vladd>${uiIcon('plus',14,{sw:2.4})}Ajouter une revue ou une société</button></p>`   // A863
     +`<div class="su-sub">Éléments · ${els.length}</div>`+(els.length?`<div class="su-card">${els.map(e=>`<button type="button" class="vl-el" data-vlel="${esc(e.id)}"><span class="su-l">${esc(String(e.title||'').trim()||'Sans titre')}</span><span class="su-s">${esc(etat(e))}</span></button>`).join('')}</div>`:`<p class="hint">La veille suit les aides et les protocoles validés que vous pouvez modifier. Il n’y en a pas encore.</p>`);}
+/* A1042 — CHERCHER UN TERME MeSH, « À la main » (question de l'auteur : « des fois le titre ne dit pas tout, ex.
+   traumatisme du membre inférieur »). On écrit un mot anglais, l'app demande à PubMed les descripteurs qui y
+   répondent (base MeSH, `db=mesh`) et les montre en pastilles : un toucher ajoute le terme. Le mot cherché part chez
+   PubMed, rien d'autre — le registre le dit (§ 3.4). Un geste : « Chercher » ou Entrée, jamais à chaque lettre. */
+// Les noms des descripteurs d'une réponse `esummary` de la base MeSH (PURE, testée) : les descripteurs seuls (pas les concepts supplémentaires), dans l'ordre de PubMed, huit au plus.
+function veilleMeshNoms(j,ids){const R=(j&&j.result&&typeof j.result==='object')?j.result:{},out=[];
+  (Array.isArray(ids)?ids:[]).forEach(id=>{const v=Object.prototype.hasOwnProperty.call(R,id)?R[id]:null;if(!v||typeof v!=='object'||out.length>=8)return;
+    const ui=String(v.ds_meshui||''),nom=veilleTerm(String(Array.isArray(v.ds_meshterms)?v.ds_meshterms[0]||'':''));
+    if((ui?/^D\d+$/.test(ui):/^68\d+$/.test(String(id)))&&nom.length>=2&&out.indexOf(nom)<0)out.push(nom);});return out;}
+async function veilleMeshCherche(){const E=_vlEl,inp=document.getElementById('vlMeshQ'),ti=document.getElementById('vlTerms');if(!E)return;if(ti)E.t=ti.value;
+  const q=veilleTerm(String(inp?inp.value:'').slice(0,60));E.mq=q;if(q.length<3){E.mst='court';E.mr=[];veilleElRender();return;}
+  E.mst='busy';E.mr=[];veilleElRender();{const b=document.getElementById('vlMeshQ');if(b)b.focus({preventScroll:true});}
+  try{const r=await (await veilleGet('esearch.fcgi?db=mesh&retmode=json&retmax=8&term='+encodeURIComponent(q))).json(),ids=((r&&r.esearchresult&&Array.isArray(r.esearchresult.idlist))?r.esearchresult.idlist:[]).map(String).filter(x=>/^\d{1,10}$/.test(x)).slice(0,8);
+    if(!ids.length){if(_vlEl===E){E.mst='no';veilleElRender();}return;}
+    await new Promise(z=>setTimeout(z,350));   // horloge : la cadence demandée par PubMed
+    const u=await (await veilleGet('esummary.fcgi?db=mesh&retmode=json&id='+ids.join(','))).json();E.mr=veilleMeshNoms(u,ids);E.mst=E.mr.length?'ok':'no';}
+  catch(e){E.mst='net';E.mr=[];}
+  if(_vlEl===E){veilleElRender();const b=document.getElementById('vlMeshQ');if(b&&E.mst!=='ok')b.focus();}}
+function veilleSuggHtml(L,attr,tot){return `<div class="su-chips" role="group">${L.map(([t,k])=>`<button type="button" class="mdb-chip" ${attr}="${esc(t)}">${uiIcon('plus',12,{sw:2.4})}${esc(t)}${k?`<span class="vl-sug-n"> · ${k}${tot?' sur '+tot:''}</span>`:''}</button>`).join('')}</div>`;}
 function veilleElRender(){const E=_vlEl;if(!E)return;const e=suiviEnt(E.id);if(!e){veilleElModal.classList.remove('on');return;}
   const auto=(veille.ca[e.id]&&veille.ca[e.id].a)||[],pm=veillePmids(e),t=E.m==='man'?E.t.split(',').map(veilleTerm).filter(Boolean).slice(0,6):E.m==='auto'?auto:[];
+  const C=veille.ca[e.id],sug=(C&&C.r==='flou'&&C.s&&C.s.length&&C.ak===veilleAutoCle(e)?C.s:[]).filter(x=>E.m!=='man'||t.indexOf(x[0])<0);   // A1041
+  const sugHtml=sug.length&&E.m!=='off'?`<div class="su-f"><span class="su-fl">Termes proposés <span class="su-s">(les plus fréquents parmi ${C.sn} articles trouvés d’après le titre)</span></span>${veilleSuggHtml(sug,'data-vlsug',C.sn)}${E.m==='auto'?'<p class="hint">Aucun n’est assez fréquent pour être pris d’office. Toucher un terme le choisit : l’élément passe « À la main ».</p>':''}</div>`:'';
+  const meshHtml=E.m==='man'?`<div class="su-f"><label class="su-fl" for="vlMeshQ">Chercher un terme MeSH <span class="su-s">(en anglais)</span></label><input type="search" id="vlMeshQ" maxlength="60" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="leg injury" value="${esc(E.mq||'')}">`
+    +`<div class="ia-row"><button type="button" class="btn sm" data-vlmesh${E.mst==='busy'?' disabled':''}>Chercher dans MeSH</button></div>`
+    +(E.mst==='ok'?veilleSuggHtml((E.mr||[]).filter(x=>t.indexOf(x)<0).map(x=>[x,0]),'data-vlsug',0)
+      :E.mst?`<p class="hint" role="status">${E.mst==='busy'?'Recherche dans PubMed…':E.mst==='court'?'Trois lettres au moins.':E.mst==='no'?'<span class="su-late" aria-hidden="true">△</span> Aucun descripteur MeSH pour ce mot. Essayez un autre mot anglais.':'<span class="su-late" aria-hidden="true">△</span> PubMed n’a pas répondu.'}</p>`:'')
+    +`<p class="hint">Le mot cherché part chez PubMed (NIH, États-Unis), rien d’autre.</p></div>`:'';
   document.getElementById('veilleElTitle').textContent='Veille · '+(String(e.title||'').trim()||'Sans titre');
   document.getElementById('veilleElBody').innerHTML=`<div class="su-f"><span class="su-fl">Réglage</span><div class="su-chips" role="group">${[['auto','Automatique'],['man','À la main'],['off','Pas de veille']].map(([v,l])=>`<button type="button" class="mdb-chip${E.m===v?' on':''}" data-vlmode="${v}" aria-pressed="${E.m===v}">${l}</button>`).join('')}</div></div>`
-    +(E.m==='man'?`<div class="su-f"><label class="su-fl" for="vlTerms">Termes de recherche <span class="su-s">(en anglais, séparés par une virgule)</span></label><input type="text" id="vlTerms" maxlength="300" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="heart arrest, resuscitation" value="${esc(E.t)}"></div>`
+    +(E.m==='man'?`<div class="su-f"><label class="su-fl" for="vlTerms">Termes de recherche <span class="su-s">(en anglais, séparés par une virgule)</span></label><input type="text" id="vlTerms" maxlength="300" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="heart arrest, resuscitation" value="${esc(E.t)}"></div>`+sugHtml+meshHtml
       :E.m==='auto'?`<p class="hint">${auto.length?(pm.length?'Termes tirés des articles cités dans vos sources : ':'Termes trouvés d’après le titre : ')+esc(auto.join(', '))+'. S’ils ne conviennent pas, passez « À la main ».':pm.length?'Les termes seront tirés des articles cités dans vos sources, à la prochaine recherche.':veilleCause(e)?'À régler : '+veilleCause(e)+'. Passez « À la main », ou ajoutez un numéro d’article (PMID) à une source.':'Les termes seront cherchés d’après le titre de cet élément, à la prochaine recherche.'}</p>`
       :`<p class="hint">Cet élément ne reçoit aucune parution. Son échéance de revérification reste.</p>`)
+    +(E.m==='auto'?sugHtml:'')
     +(e.status==='draft'&&E.m!=='off'?`<p class="hint">Cet élément est un brouillon : le réglage est gardé, la recherche commencera quand il sera validé.</p>`:'')
     +(t.length?`<p class="vl-links"><a class="vl-a" href="${esc(veilleWebUrl(veilleQuery(t,veille.scope,veille.socs,veilleSocs()),veilleSince(e)))}" target="_blank" rel="noopener noreferrer">Voir cette recherche sur PubMed</a><span class="su-s">depuis ${esc(e.validatedAt?fmtDateShort(e.validatedAt):'douze mois')}</span></p>`:'');
   document.getElementById('veilleElFoot').innerHTML=`<button type="button" class="btn" data-vlelx="x">Annuler</button><button type="button" class="btn primary" data-vlelx="ok" data-dlgdef>Enregistrer</button>`;}
@@ -15101,7 +15138,17 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
   if((b=cl('[data-vlsoc]'))){const k=b.dataset.vlsoc,i=veille.socs.indexOf(k);if(i>=0)veille.socs.splice(i,1);else if(VEILLE_SOCS.some(s=>s.id===k))veille.socs.push(k);veilleSave();veilleRepaint();return;}
   if((b=cl('[data-vlel]'))){veilleElOpen(b.dataset.vlel);return;}
   if((b=cl('[data-vlmode]'))&&_vlEl){const k=b.dataset.vlmode,inp=document.getElementById('vlTerms');if(inp)_vlEl.t=inp.value;_vlEl.m=k==='man'?'man':k==='off'?'off':'auto';veilleElRender();return;}
+  /* A1041-A1042 : un terme proposé, ou trouvé dans MeSH, s'ajoute au réglage « À la main » (six au plus). */
+  if((b=cl('[data-vlsug]'))&&_vlEl){const E=_vlEl,inp=document.getElementById('vlTerms'),mq=document.getElementById('vlMeshQ');if(inp)E.t=inp.value;if(mq)E.mq=mq.value;
+    const L=(E.m==='man'?E.t.split(','):[]).map(veilleTerm).filter((x,i,l)=>x.length>=2&&l.indexOf(x)===i),t=veilleTerm(b.dataset.vlsug);
+    if(t&&L.indexOf(t)<0){if(L.length>=6){toast('Six termes au plus : retirez-en un d’abord.',4000,true);return;}L.push(t);}
+    E.m='man';E.t=L.join(', ');veilleElRender();return;}
+  if(cl('[data-vlmesh]')&&_vlEl){veilleMeshCherche();return;}
   if((b=cl('[data-vlelx]'))){if(b.dataset.vlelx==='ok')veilleElSave();else{_vlEl=null;veilleElModal.classList.remove('on');}return;}});
+// A1042 : Entrée dans « Chercher un terme MeSH » cherche (elle n'enregistre pas la fenêtre).
+// ⚠ `stopImmediatePropagation` : la recherche redessine la fenêtre, le champ perd le focus — sans cela, la touche Entrée
+// du dialogue (`data-dlgdef`, plus loin sur `document`) voyait un focus hors du champ et ENREGISTRAIT la fenêtre (mesuré).
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!e.target||e.target.id!=='vlMeshQ'||!_vlEl)return;e.preventDefault();e.stopImmediatePropagation();veilleMeshCherche();});
 // Première recherche : quand l'app est au calme, puis à chaque retour du réseau. Rien si rien n'est réglé.
 /* ===== A897 — LA VEILLE APP FERMÉE =====
    Accord de l'auteur le 01/12/2026 (maquettes « Réglages d'IA en entonnoir », lot 2). Une fois par semaine, le SERVEUR
@@ -15742,6 +15789,20 @@ const IA_CONTRAT_SRV={
     '- « absents » : ce que la parution apporte et que le texte ne traite pas (une phrase chacun, sans valeur chiffrée).',
     '- Réponds par UN objet JSON, sans rien avant ni après :',
     '{"niveau":"reco|meta|essai|etude|inconnu","points":[{"cite":"…","effet":"confirme|nuance|contredit","src":"…","grade":"…","note":"…"}],"absents":["…"]}'].join('\n')};
+/* A1043 — LA LECTURE SUR L'ARTICLE JOINT. L'utilisateur a l'article (PDF ou texte collé) : son texte, extrait SUR
+   L'APPAREIL, remplace le résumé ; chaque « src » doit s'y retrouver à la lettre, comme sur le résumé (A872). Le PDF
+   lui-même peut partir avec, chez les fournisseurs qui le lisent (tableaux, figures) : il éclaire l'IA, il ne fonde
+   rien — un point qui ne cite pas une phrase du texte de l'article n'est pas affiché. */
+const IA_CONTRAT_ART={
+  lire:['RÈGLES',
+    '- Tu disposes de l’ARTICLE joint par l’utilisateur, donné plus bas (son texte ; parfois aussi le PDF lui-même, avec ses tableaux et ses figures). N’utilise rien d’autre et n’ajoute aucune connaissance extérieure. Si l’article ne permet pas de conclure, laisse les listes vides.',
+    '- Chaque « cite » est un extrait copié À L’IDENTIQUE du TEXTE du service (10 à 200 caractères) : le passage que la parution confirme, nuance ou contredit.',
+    '- Chaque « src » est une phrase du texte de l’ARTICLE qui fonde ce point, copiée À L’IDENTIQUE et dans sa langue (10 à 300 caractères). Jamais une phrase reformulée, ni une cellule de tableau ou une figure décrite avec tes mots. Un point sans « src » ne sera pas affiché.',
+    '- « note » : une phrase en français, 200 caractères au plus, SANS valeur chiffrée (ni dose, ni débit, ni délai) : le lecteur les lira dans l’article.',
+    '- « grade » : le grade ou le niveau de preuve de CE point, COPIÉ tel que l’ARTICLE l’écrit. Laisse vide s’il n’y est pas écrit : n’en déduis aucun.',
+    '- « absents » : ce que l’article apporte et que le texte ne traite pas (une phrase chacun, sans valeur chiffrée).',
+    '- Réponds par UN objet JSON, sans rien avant ni après :',
+    '{"niveau":"reco|meta|essai|etude|inconnu","points":[{"cite":"…","effet":"confirme|nuance|contredit","src":"…","grade":"…","note":"…"}],"absents":["…"]}'].join('\n')};
 /* ===== L'IA BRANCHÉE (A871-A873 — lot 5 de la cible A850) =====
    Chaque compte peut brancher l'IA de son choix, avec SA clé. L'app ne parle à AUCUN fournisseur : elle appelle la
    fonction `ia` du serveur de l'application (supabase/functions/ia), qui garde la clé chiffrée, s'en sert le temps d'un
@@ -15899,7 +15960,7 @@ const iaEtabCons=k=>{const E=iaEtab();return E&&E.cons[k]?E.cons[k]:'';};
 // A874 : chaque appel a SON délai (une vérification de clé sur une connexion figée laissait l'écran « occupé » sans fin), et
 // un jeton expiré se rattrape une fois par un rafraîchissement, comme `rest` (A710).
 async function iaSrvCall(body,signal,_rejeu){const ac=(typeof AbortController==='function')?new AbortController():null,stop=()=>{try{if(ac)ac.abort();}catch(e){}};
-  const tm=setTimeout(stop,150000);   // au-delà, le serveur de l'application a lui-même abandonné
+  const tm=setTimeout(stop,body&&body.doc&&body.doc.pdf?300000:150000);   // au-delà, le serveur de l'application a lui-même abandonné ; un PDF joint (A1043) laisse le temps de l'envoyer
   if(signal){if(signal.aborted)stop();else signal.addEventListener('abort',stop,{once:true});}
   try{await Auth.ensureFresh();
     const r=await fetch(SUPA.url+'/functions/v1/ia',{method:'POST',headers:Auth.headers(),body:JSON.stringify(body),signal:ac?ac.signal:undefined,credentials:'omit',cache:'no-store'});
@@ -15915,6 +15976,7 @@ function iaErrMsg(err,p,max){const n=iaNom(p),M={
   modele:'Aucun modèle n’est choisi, ou '+n+' ne le connaît plus : ouvrez « Veille et IA ».',
   plafond:'Le plafond du jour est atteint'+(max>0?' ('+Math.floor(max)+' demandes)':'')+'. Il repart demain.'+(max>0&&max<60?' Un niveau d’usage plus haut le relève : ouvrez « Veille et IA ».':''),   // A896
   resume:'PubMed ne donne pas de résumé pour cette parution, ou n’a pas répondu. Ouvrez-la vous-même, ou passez par copier-coller.',
+  art:'Le serveur de l’application ne sait pas encore lire un article joint (sa fonction « ia » est à mettre à jour). Lisez le résumé, ou passez par copier-coller.',   // A1043
   debit:n+' refuse pour l’instant : trop de demandes, ou crédit épuisé chez lui.',
   refus:n+' a décliné cette demande.',
   coupe:'La réponse a été coupée avant sa fin.',
@@ -15965,7 +16027,8 @@ function iaOu(e,cite){const n=iaNorm(cite);if(!e||!n)return '';
   return '';}
 /* A872 — `abs` (le résumé rendu par le serveur) : l'accès est alors CONNU (« resume », quoi que dise l'IA), chaque point
    doit porter une phrase du résumé retrouvée à la lettre (`src`), et un grade n'est gardé que s'il y est écrit. */
-function iaLire(o,texte,abs){if(!o)return null;const srv=typeof abs==='string'&&abs.trim().length>0,jeu=(v,l,d)=>l.indexOf(v)>=0?v:d,out={acces:srv?'resume':jeu(o.acces,['texte','resume','aucun'],'aucun'),niveau:jeu(o.niveau,['reco','meta','essai','etude'],''),points:[],absents:[],rej:0,chif:0,srv};
+/* A1043 — `art` : `abs` est le texte de l'ARTICLE joint (pas le résumé) — l'accès est alors « texte », connu. */
+function iaLire(o,texte,abs,art){if(!o)return null;const srv=typeof abs==='string'&&abs.trim().length>0,jeu=(v,l,d)=>l.indexOf(v)>=0?v:d,out=Object.assign({acces:srv?(art?'texte':'resume'):jeu(o.acces,['texte','resume','aucun'],'aucun'),niveau:jeu(o.niveau,['reco','meta','essai','etude'],''),points:[],absents:[],rej:0,chif:0,srv},srv&&art?{art:true}:{});
   const note=v=>{const n=iaStr(v,280);if(n&&/\d/.test(n)){out.chif++;return '';}return n;};   // A856 : tout chiffre — « 2 ampoules », « 300 puis 150 », « 5 ng/mL » passaient le motif des unités
   if(out.acces==='aucun')return out;
   iaArr(o.points).forEach(x=>{const c=iaStr(x&&x.cite,320);if(!c)return;if(!iaCite(c,texte)){out.rej++;return;}let g=iaGrade(x&&x.grade),src='';
@@ -16005,12 +16068,13 @@ function iaTexte(e){if(!e)return '';const L=[apprTxt(e.title)];
   return L.join('\n').slice(0,24000);}
 // La demande : la consigne (celle de l'utilisateur, sinon celle de l'app), PUIS les règles — toujours, non modifiables (PURE, testée).
 function iaPrompt(k,d,cons,srv,etab){const sec=(t,v)=>'=== '+t+' ===\n'+String(v||'').trim();   // A898 : `etab` — la consigne de l'établissement, redite dans la demande copiée   // `srv` : la voie serveur (A872) — le contrat de la lecture sur résumé
-  return [(String(cons||'').trim()||IA_TASKS[k].cons),(srv&&Object.prototype.hasOwnProperty.call(IA_CONTRAT_SRV,k))?IA_CONTRAT_SRV[k]:IA_CONTRAT[k]].concat(k==='relire'?[sec('QUESTION',d.q),sec('TEXTE',d.texte),sec('RÉPONSE',d.rep)]:k==='cas'?[sec('LIEU',d.lieu),sec('TEXTE',d.texte)]:k==='quiz'?[sec('TEXTE',d.texte)]:[sec('PARUTION',d.pub),sec('TEXTE',d.texte)]).concat(String(etab||'').trim()?[sec('CONSIGNE DE L’ÉTABLISSEMENT',etab)]:[]).join('\n\n');}
+  const art=k==='lire'&&d&&d.art&&typeof d.art.t==='string'&&d.art.t.trim()?d.art.t:'';   // A1043 : l'article joint — le serveur l'ajoute lui-même à la demande ; copiée, elle le porte
+  return [(String(cons||'').trim()||IA_TASKS[k].cons),art?IA_CONTRAT_ART.lire:(srv&&Object.prototype.hasOwnProperty.call(IA_CONTRAT_SRV,k))?IA_CONTRAT_SRV[k]:IA_CONTRAT[k]].concat(k==='relire'?[sec('QUESTION',d.q),sec('TEXTE',d.texte),sec('RÉPONSE',d.rep)]:k==='cas'?[sec('LIEU',d.lieu),sec('TEXTE',d.texte)]:k==='quiz'?[sec('TEXTE',d.texte)]:[sec('PARUTION',d.pub),sec('TEXTE',d.texte)].concat(art&&!srv?[sec('ARTICLE (joint par l’utilisateur)',art)]:[])).concat(String(etab||'').trim()?[sec('CONSIGNE DE L’ÉTABLISSEMENT',etab)]:[]).join('\n\n');}
 /* A862 — LA LECTURE SE GARDE. Elle « n'était pas conservée » faute de serveur : le suivi (A613) est déjà synchronisé, et
    une note y a toute sa place. Le texte dit d'où il vient (« Lecture par une IA »), ce que l'IA a pu lire, et ne porte
    que ce qui a passé le contrôle (PURE, testée). */
 function iaLireNote(r,d){const mot={confirme:'✓ Confirme',nuance:'≈ Nuance',contredit:'△ Remet en question'};
-  return sstr(['Lecture par une IA de « '+String(d.titre||'').trim()+' »'+(d.ref?' ('+d.ref+')':'')+'. '+(r.srv?'Lu sur le résumé de PubMed.':r.acces==='texte'?'L’IA dit avoir lu le texte entier.':'L’IA dit n’avoir lu que le résumé.')]
+  return sstr(['Lecture par une IA de « '+String(d.titre||'').trim()+' »'+(d.ref?' ('+d.ref+')':'')+'. '+(r.art?'Lu sur l’article joint'+(r.pdf?' (PDF transmis à l’IA)':'')+'.':r.srv?'Lu sur le résumé de PubMed.':r.acces==='texte'?'L’IA dit avoir lu le texte entier.':'L’IA dit n’avoir lu que le résumé.')]
     .concat(r.points.map(p=>mot[p.effet]+' : « '+p.cite+' »'+(p.src?' — parution : « '+p.src+' »':'')+(p.grade?' ['+p.grade+(r.srv?']':', selon l’IA]'):'')+(p.note?' — selon l’IA : '+p.note:'')),r.absents.map(a=>'Non traité par votre texte, selon l’IA : '+a)).join('\n'),2000);}
 function iaGarde(r,d){const e=d&&d.ent&&suiviEnt(d.ent);if(!e||!r||r.acces==='aucun')return false;
   suiviPut({id:uid('s'),ent:e.id,k:'note',lib:(e.library&&canEditScope(e.library))?e.library:null,body:iaLireNote(r,d),author:suiviAuthor()});suiviRepaint();return true;}
@@ -16046,8 +16110,9 @@ function iaVerdict(r){if(!r||r.acces==='aucun')return 'vide';const P=r.points||[
 // La file d'attente (PURE sur ses entrées, testée) : à lire, de PubMed, rapprochée d'un élément, d'un type qui le vaut, jamais déjà lue d'office.
 const iaAutoListe=()=>iaAutoFile(veilleItems(),veilleSt,it=>veilleTab(it,'lire')).filter(it=>it.ents.some(entIaOk));   // A899 : jamais pour un élément d'une bibliothèque fermée à l'IA
 function iaAutoFile(items,st,aLire){return items.filter(it=>it.k.slice(0,3)==='pm:'&&it.ents.length&&IA_AUTO_TY.indexOf(it.p.ty)>=0&&aLire(it)&&!(st(it.k)||{}).ia);}
-const iaLireD=(x,en)=>({lib:en.library||'',nom:String(en.title||'').trim()||'Sans titre',texte:iaTexte(en),cf:()=>veilleConfront(x,en),k:x.k,pmid:x.k.slice(3),ent:en.id,titre:x.p.t,ref:[x.p.j,veilleDate(x.p.d),'PMID '+x.k.slice(3)].filter(Boolean).join(' · '),
-  pub:[x.p.t,[x.p.j,veilleDate(x.p.d)].filter(Boolean).join(' · '),'PubMed : '+x.k.slice(3)+' — https://pubmed.ncbi.nlm.nih.gov/'+x.k.slice(3)+'/'].filter(Boolean).join('\n')});
+// A1043 : une parution de la HAS ou de la revue de la SFMU se lit aussi — sans numéro PubMed, sur l'article qu'on joint.
+const iaLireD=(x,en)=>{const pm=x.k.slice(0,3)==='pm:'?x.k.slice(3):'';return {lib:en.library||'',nom:String(en.title||'').trim()||'Sans titre',texte:iaTexte(en),cf:()=>veilleConfront(x,en),k:x.k,pmid:pm,ent:en.id,titre:x.p.t,ref:[x.p.j,veilleDate(x.p.d),pm?'PMID '+pm:''].filter(Boolean).join(' · '),
+  pub:[x.p.t,[x.p.j,veilleDate(x.p.d)].filter(Boolean).join(' · '),pm?'PubMed : '+pm+' — https://pubmed.ncbi.nlm.nih.gov/'+pm+'/':veilleLien(x.k,x.p)].filter(Boolean).join('\n')};};
 let _iaAuto=false;
 async function iaAuto(){if(_iaAuto||!iaAutoOn()||apprLive()||!navigator.onLine)return;
   const j0=iaJour();if(ia.aj.d!==j0)ia.aj={d:j0,n:0};
@@ -16087,8 +16152,11 @@ function iaAsk(k,d,cb,lu){if(!iaCan(k)||apprLive())return;
   if(!lu&&_iaSrvEtat===''&&Auth.signedIn()&&!linkShared()){const t=++_iaAskT;iaSrvSync().catch(()=>{}).then(()=>{if(t===_iaAskT)iaAsk(k,d,cb,true);});return;}
   /* A899 : un élément d'une bibliothèque fermée à l'IA ne part pas — ni par le serveur, ni par copier-coller. Les questions
      d'une révision retombent sur celles du texte ; ailleurs, on dit pourquoi (les entrées qui y mènent sont déjà retirées). */
-  if(d&&d.lib&&!libIaOk(d.lib)){if(k==='quiz'&&typeof d.repli==='function'){d.repli();return;}toast('△ L’IA ne lit pas la bibliothèque « '+(libName(d.lib)||'partagée')+' » : son administrateur l’a fermée à l’IA.',6000,true);return;}const srv=iaSrvOn()&&(k!=='lire'||/^[0-9]{1,9}$/.test(String(d.pmid||'')));
+  if(d&&d.lib&&!libIaOk(d.lib)){if(k==='quiz'&&typeof d.repli==='function'){d.repli();return;}toast('△ L’IA ne lit pas la bibliothèque « '+(libName(d.lib)||'partagée')+' » : son administrateur l’a fermée à l’IA.',6000,true);return;}const srv=iaSrvOn()&&(k!=='lire'||/^[0-9]{1,9}$/.test(String(d.pmid||''))||!!d.art);
   if(_ia&&_ia.ac){try{_ia.ac.abort();}catch(e){}}   // A874 : une demande encore en vol ne survit pas à la suivante
+  /* A1043 : une lecture demandée par l'utilisateur (`choix`) commence par ce que l'IA lit — le résumé, ou l'article qu'on
+     joint. Rien ne part avant. (La lecture d'office ne passe pas par ici : elle lit le résumé, A893.) */
+  if(k==='lire'&&d.choix&&!d.art){_ia={k,d,prompt:'',cb,err:'',res:null,srv:iaSrvOn(),etat:'choix',art:null};iaRender();iaModal.classList.add('on');return;}
   _ia={k,d,prompt:iaPrompt(k,d,ia.cons[k],srv,srv?'':iaEtabCons(k)),cb,err:'',res:null,srv,etat:''};iaRender();iaModal.classList.add('on');if(srv)iaSend();}
 /* A871 — L'ENVOI. Une demande, une réponse ; « Annuler » ou fermer la fenêtre coupe l'appel, et une réponse qui
    arriverait après n'est lue par personne (`_ia!==me`). Un refus se dit dans les mots de l'app (`iaErrMsg`), avec
@@ -16104,19 +16172,22 @@ async function iaSend(){const me=_ia;if(!me||!me.srv)return;if(!iaSrvOn()){iaCop
   /* A896 : le plafond du jour est le VÔTRE (votre niveau). L'app le tient avant d'envoyer — après avoir relu le compte du
      serveur, un autre appareil ou un nouveau jour ayant pu le changer — et le serveur le tient de son côté (`cap`). */
   if(iaCapAtteint()){await iaSrvSync();if(_ia!==me)return;if(iaCapAtteint()){me.etat='err';me.err=iaErrMsg('plafond',p,ia.cap);iaRender();return;}}
-  const j=await iaSrvCall(Object.assign({a:'ask',task:me.k,prompt:me.prompt,provider:p,model:m,cap:ia.cap},me.k==='lire'?{pmid:String(me.d.pmid||'')}:{},iaLibArg(me.d.lib)),me.ac?me.ac.signal:undefined);
+  const A=me.k==='lire'&&me.d.art?me.d.art:null;   // A1043 : l'article joint — son texte toujours, le PDF chez qui le lit
+  const j=await iaSrvCall(Object.assign({a:'ask',task:me.k,prompt:me.prompt,provider:p,model:m,cap:ia.cap},me.k==='lire'&&/^[0-9]{1,9}$/.test(String(me.d.pmid||''))?{pmid:String(me.d.pmid)}:{},
+    A?{doc:Object.assign({t:A.t},A.pdf&&IA_PDF_OK.indexOf(p)>=0?{pdf:A.pdf}:{})}:{},iaLibArg(me.d.lib)),me.ac?me.ac.signal:undefined);
   if(_iaSrv&&Number.isFinite(j.n))_iaSrv.used=Math.max(0,Math.min(9999,Math.floor(j.n)));
   if(j.err==='change'||j.err==='cle'||j.err==='modele')await iaSrvSync();   // ce qui sert a changé : l'écran se redessine d'après le serveur
   if(_ia!==me)return;
   if((j.ok!==true||typeof j.text!=='string')&&me.k==='quiz'&&me.d.repli){const f=me.d.repli;iaClose();f();return;}   // A878 : jamais d'impasse — les questions du texte
   if(j.ok!==true||typeof j.text!=='string'){me.etat='err';me.err=iaErrMsg(j.err==='annule'?'fournisseur':j.err,p,Number(j.max));iaRender();return;}
   const abs=typeof j.abs==='string'?j.abs.slice(0,12000):'';
-  if(me.k==='lire'&&!abs.trim()){me.etat='err';me.err=iaErrMsg('resume',p);iaRender();return;}
-  iaTake(j.text,abs);}
+  if(me.k==='lire'&&!A&&!abs.trim()){me.etat='err';me.err=iaErrMsg('resume',p);iaRender();return;}
+  if(A&&j.art!==true){me.etat='err';me.err=iaErrMsg('art',p);iaRender();return;}   // A1043 : un serveur d'avant ignore l'article et lirait le résumé — jamais en silence
+  me.pdfParti=!!A&&j.pdf===true;iaTake(j.text,abs);}
 function iaClose(){const cle=_ia&&_ia.mode==='cle';if(_ia&&_ia.ac){try{_ia.ac.abort();}catch(e){}}iaModal.classList.remove('on');_ia=null;
   if(cle)iaSrvSync().then(()=>iaSetPaint());}   // A874 : fermée pendant une vérification, la clé a pu être rangée quand même — le réglage se relit
 const iaMot={confirme:'Confirme',nuance:'Nuance',contredit:'Remet en question'};
-const iaEcartes=r=>(r.rej?`<p class="hint">${nb(r.rej,'remarque')} de l’IA ${r.rej>1?'ont été écartées : leur':'a été écartée : sa'} citation n’est pas dans votre texte${r.srv?', ou sa phrase n’est pas dans le résumé':''}.</p>`:'')
+const iaEcartes=r=>(r.rej?`<p class="hint">${nb(r.rej,'remarque')} de l’IA ${r.rej>1?'ont été écartées : leur':'a été écartée : sa'} citation n’est pas dans votre texte${r.art?', ou sa phrase n’est pas dans le texte de l’article':r.srv?', ou sa phrase n’est pas dans le résumé':''}.</p>`:'')
   +(r.chif?`<p class="hint">${nb(r.chif,'note')} de l’IA ${r.chif>1?'portaient':'portait'} un chiffre : ${r.chif>1?'elles ne sont pas affichées':'elle n’est pas affichée'}. Lisez les valeurs dans la parution.</p>`:'');
 /* A868 — LA RELECTURE, AU DESSIN DE LA MAQUETTE : UNE carte, quatre rubriques qui se lisent d'un trait — « ✓ Présent »
    (en une ligne), « △ Diffère de votre texte » (vos mots, puis le texte), « Manque », « Hors de votre texte, non jugé ».
@@ -16139,15 +16210,62 @@ function iaRelireHtml(r){const q=c=>'« '+esc(c)+' »',vide=!r.acquis.length&&!r
    OÙ il est dans l'élément (`iaOu`), l'effet et l'extrait, le grade s'il est écrit, « ✓ Citation retrouvée », la phrase
    de l'IA. Trois issues de même largeur au pied : Écarter · Lu · À confronter. */
 function iaLireHtml(r,d){const e=d.ent&&suiviEnt(d.ent),niv=(VEILLE_TIERS.find(t=>t[0]===r.niveau)||[])[1];
-  const lu=r.srv?'Texte lu : le résumé de PubMed, joint par l’application.':r.acces==='texte'?'Texte lu : le texte entier, dit l’IA.':r.acces==='resume'?'Texte lu : le résumé seulement, dit l’IA.':'L’IA n’a pas pu lire cette parution.';
+  const lu=r.art?'Texte lu : l’article que vous avez joint'+(r.pdf?', son texte et le PDF.':', son texte.'):r.srv?'Texte lu : le résumé de PubMed, joint par l’application.':r.acces==='texte'?'Texte lu : le texte entier, dit l’IA.':r.acces==='resume'?'Texte lu : le résumé seulement, dit l’IA.':'L’IA n’a pas pu lire cette parution.';
   let h=`<div class="vl-st${r.acces==='texte'?'':' warn'}"><span>${r.acces==='texte'?esc(lu):'<b>'+esc(lu)+'</b>'}${niv&&r.acces!=='aucun'?(r.srv?' Type, selon l’IA : ':' Type, selon elle : ')+esc(niv.toLowerCase())+'.':''}</span></div>`;
   if(r.acces==='aucun')return h+`<p class="hint">Rien n’est affiché : une lecture sans accès à la parution serait une invention. Ouvrez-la vous-même.</p>`;
   h+=`<div class="su-sub">Lecture par une IA, à vérifier</div>`+(r.points.length?`<div class="vi-card">${r.points.map(p=>`<div class="ia-sec ia-it"><span class="su-l">${esc((e&&iaOu(e,p.cite))||d.nom)}</span>`
       +`<span class="ia-ln"><b class="${p.effet==='contredit'?'su-late':''}">${p.effet==='contredit'?'△ ':p.effet==='confirme'?'✓ ':''}${iaMot[p.effet]}</b>&nbsp;· «&nbsp;${esc(p.cite)}&nbsp;»${p.grade?`<span class="ia-grade" title="Selon l’IA">${esc(p.grade)}</span>`:''}</span>`
-      +(p.src?`<span class="ia-ln">Parution&nbsp;: «&nbsp;${esc(p.src)}&nbsp;»</span><span class="su-s">✓ Retrouvées mot pour mot : l’extrait dans votre texte, la phrase dans le résumé</span>`:`<span class="su-s">✓ Citation retrouvée dans votre texte</span>`)+`${p.note?`<span class="su-s ia-note">Selon l’IA : ${esc(iaTypo(p.note))}</span>`:''}</div>`).join('')}</div>`
+      +(p.src?`<span class="ia-ln">Parution&nbsp;: «&nbsp;${esc(p.src)}&nbsp;»</span><span class="su-s">✓ Retrouvées mot pour mot : l’extrait dans votre texte, la phrase dans ${r.art?'l’article':'le résumé'}</span>`:`<span class="su-s">✓ Citation retrouvée dans votre texte</span>`)+`${p.note?`<span class="su-s ia-note">Selon l’IA : ${esc(iaTypo(p.note))}</span>`:''}</div>`).join('')}</div>`
     :`<p class="hint">L’IA ne désigne aucun passage de votre texte.</p>`);
   if(r.absents.length)h+=`<div class="su-sub">Ce que votre texte ne traite pas, selon l’IA</div><div class="vi-card">${r.absents.map(a=>`<div class="ia-sec"><span class="ia-ln">${esc(iaTypo(a))}</span></div>`).join('')}</div>`;
-  return h+iaEcartes(r)+`<p class="hint">« Lu » : j’en ai pris connaissance, rien à modifier. « À confronter » crée la tâche et garde cette lecture en note.${r.points.some(p=>p.grade)?(r.srv?' Le grade est écrit tel quel dans le résumé.':' Le grade est celui que l’IA dit avoir lu : vérifiez-le dans la parution.'):''}</p>`;}
+  return h+iaEcartes(r)+`<p class="hint">« Lu » : j’en ai pris connaissance, rien à modifier. « À confronter » crée la tâche et garde cette lecture en note.${r.points.some(p=>p.grade)?(r.art?' Le grade est écrit tel quel dans l’article.':r.srv?' Le grade est écrit tel quel dans le résumé.':' Le grade est celui que l’IA dit avoir lu : vérifiez-le dans la parution.'):''}</p>`;}
+/* ===== A1043 — JOINDRE L'ARTICLE À UNE LECTURE =====
+   Demande de l'auteur : « intégrer le PDF de l'article pour la lecture », et l'envoyer aux IA qui savent le lire. Une
+   lecture commence par ce choix : le résumé de PubMed (comme avant), ou l'article qu'on a — son PDF, lu SUR L'APPAREIL
+   par pdf.js (la bibliothèque est déjà là, chargée à ce geste seulement), ou son texte collé (celui d'un convertisseur,
+   avec ses tableaux en Markdown). Le texte part toujours : c'est sur lui que chaque phrase citée par l'IA est
+   retrouvée à la lettre. Le PDF part EN PLUS chez Claude, Gemini et ChatGPT (`IA_PDF_OK`), au choix, coché d'office :
+   l'IA voit les tableaux et les figures. Rien n'est gardé de l'article — ni par l'app, ni par le serveur.
+   UNE NOTE, PAS UNE BARRIÈRE (demande de l'auteur) : l'app ne peut pas savoir si l'utilisateur a le droit de
+   transmettre l'article ; elle le lui rappelle, en une phrase, sous le choix. */
+const IA_PDF_OK=['claude','gemini','openai'];
+const ART_MAX=90000,ART_MIN=200,ART_PDF_MAX=10*1024*1024,ART_PAGES=100;
+// Le texte d'un article tel qu'il part, et tel que les citations y sont cherchées (PURE, testée) : caractères de contrôle retirés, espaces resserrées, 90 000 caractères au plus.
+function artTexte(s){s=String(s||'').replace(/\r\n?/g,'\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,' ').replace(/[ \t\u00a0]+/g,' ').replace(/ ?\n ?/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+  return {t:s.slice(0,ART_MAX),coupe:s.length>ART_MAX};}
+// Ce qu'on a joint, en une ligne (PURE, testée).
+function artResume(A){if(!A)return '';return A.src==='pdf'?nb(A.pages,'page')+' · texte lu sur cet appareil'+(A.coupe?' (les '+ART_MAX.toLocaleString('fr-FR')+' premiers caractères)':''):A.t.length.toLocaleString('fr-FR')+' caractères'+(A.coupe?' (coupé à '+ART_MAX.toLocaleString('fr-FR')+')':'');}
+const artB64=f=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>{const u=String(r.result||''),i=u.indexOf(',');ok(i>=0?u.slice(i+1):'');};r.onerror=()=>ko(r.error);r.readAsDataURL(f);});
+async function artPdf(f){let t='',n=0,doc=null;
+  try{const buf=await f.arrayBuffer(),lib=await pdfLib();doc=await lib.getDocument({data:new Uint8Array(buf)}).promise;n=doc.numPages;   // ⚠ `getDocument` détache ce tampon : le PDF à envoyer est relu du fichier
+    for(let i=1;i<=Math.min(n,400)&&t.length<=ART_MAX;i++){const pg=await doc.getPage(i);let tc=null;try{tc=await pg.getTextContent();}catch(e){}
+      if(tc)t+=tc.items.map(x=>String(x.str||'')+(x.hasEOL?'\n':' ')).join('')+'\n\n';try{pg.cleanup();}catch(e){}}}
+  catch(e){return {err:'illisible'};}finally{try{if(doc)doc.destroy();}catch(e){}}
+  const T=artTexte(t);if(T.t.length<ART_MIN*2)return {err:'scan'};   // des pages scannées : rien sur quoi vérifier une citation
+  const b64=(f.size<=ART_PDF_MAX&&n<=ART_PAGES)?await artB64(f).catch(()=>''):'';
+  return {src:'pdf',n:sstr(f.name,80).trim()||'article.pdf',t:T.t,coupe:T.coupe,pages:n,b64,envoi:!!b64};}
+function iaArtRender(B,F,T){const me=_ia,A=me.art,p=ia.srv&&ia.srv.p,srv=me.srv,pm=/^[0-9]{1,9}$/.test(String(me.d.pmid||'')),peutPdf=srv&&IA_PDF_OK.indexOf(p)>=0;
+  T.textContent=srv?'Lire avec '+iaNom(p):'Lire avec une IA';
+  let h=`<p class="hint">${srv?(pm?'Sans article, '+esc(iaNom(p))+' lit le résumé de PubMed.':'Cette parution n’a pas de résumé dans PubMed : joignez l’article pour la faire lire.'):'Sans article, l’IA cherchera la parution par son titre.'}</p><div class="su-sub">L’article, si vous l’avez</div>`;
+  if(A)h+=`<div class="su-card"><div class="su-row"><span class="su-tx"><span class="su-l"><span class="ap-ok" aria-hidden="true">✓</span> ${esc(A.n)}</span><span class="su-s">${esc(artResume(A))}</span></span><button type="button" class="linkbtn" data-iaartx>Retirer</button></div>`
+    +(A.src==='pdf'&&srv?(peutPdf&&A.b64?`<div class="su-row"><button type="button" class="su-ck${A.envoi?' on':''}" data-iaartpdf aria-pressed="${A.envoi?'true':'false'}" aria-label="Joindre aussi le PDF">${uiIcon('check',13,{sw:3})}</button><span class="su-tx"><span class="su-l">Joindre aussi le PDF</span><span class="su-s">${esc(iaNom(p))} voit aussi les tableaux et les figures. Plus de tokens : chaque page compte aussi comme une image.</span></span></div>`
+      :`<div class="su-row"><span class="su-tx"><span class="su-s">${!peutPdf?esc(iaNom(p))+' ne lit pas les PDF joints : le texte seul part.':'Trop long pour joindre le PDF (100 pages et 10 Mo au plus) : le texte seul part.'}</span></span></div>`):'')+`</div>`;
+  else if(me.colle)h+=`<textarea class="ap-ta" id="iaArtTa" rows="8" maxlength="${ART_MAX}" placeholder="Le texte de l’article, par exemple celui d’un convertisseur de PDF" aria-label="Le texte de l’article"></textarea><div class="ia-row"><button type="button" class="btn sm" data-iaartok>Utiliser ce texte</button><button type="button" class="linkbtn" data-iaartcx>Annuler</button></div>`;
+  else h+=`<div class="ia-row"><button type="button" class="btn sm" data-iaartf${me.busy?' disabled':''}>Joindre le PDF…</button><button type="button" class="btn sm" data-iaartc${me.busy?' disabled':''}>Coller le texte…</button></div>`+(me.busy?`<p class="ia-wait" role="status"><span class="spin" aria-hidden="true"></span>Lecture du PDF sur cet appareil…</p>`:'');
+  if(me.err)h+=`<p class="ia-err" role="alert"><span class="su-late" aria-hidden="true">△</span> ${esc(me.err)}</p>`;
+  h+=`<p class="hint">Vérifiez que vous avez le droit de transmettre cet article à une IA : sa licence (accès libre, CC-BY…) ou l’abonnement de votre établissement le dit. ${srv?'Il part chez '+esc(iaSoc(p))+' ; l’application ne le garde pas.':'L’application ne le garde pas.'}</p>`;
+  B.innerHTML=h;
+  const go=A?'Lire l’article':srv?(pm?'Lire le résumé':''):'Continuer';
+  F.innerHTML=`<button type="button" class="btn" data-iax>Annuler</button>`+(go?`<button type="button" class="btn primary" data-iaartgo data-dlgdef${me.busy||me.colle?' disabled':''}>${go}</button>`:`<button type="button" class="btn" data-iacc>Par copier-coller</button>`);}
+function iaArtGo(){const me=_ia;if(!me||me.etat!=='choix'||me.busy||me.colle)return;const A=me.art;
+  if(A)me.d=Object.assign({},me.d,{art:{t:A.t,n:A.n,src:A.src,pdf:A.src==='pdf'&&A.envoi&&A.b64?A.b64:''}});
+  me.srv=iaSrvOn()&&(!!A||/^[0-9]{1,9}$/.test(String(me.d.pmid||'')));
+  me.etat='';me.err='';me.prompt=iaPrompt('lire',me.d,ia.cons.lire,me.srv,me.srv?'':iaEtabCons('lire'));iaRender();if(me.srv)iaSend();}
+function iaArtPick(){const me=_ia;if(!me||me.etat!=='choix'||me.busy)return;
+  pickFile('pdf',async fs=>{if(_ia!==me||!fs.length)return;me.busy=true;me.err='';iaRender();
+    const r=await artPdf(fs[0]).catch(()=>({err:'illisible'}));if(_ia!==me)return;me.busy=false;
+    if(r.err)me.err=r.err==='scan'?'Ce PDF n’a presque pas de texte lisible (pages scannées ?) : l’app ne pourrait pas vérifier ce que l’IA en cite. Collez le texte de l’article, si vous l’avez.':'Ce PDF n’a pas pu être lu sur cet appareil.';
+    else me.art=r;iaRender();});}
 function iaRender(){if(!_ia)return;const B=document.getElementById('iaBody'),F=document.getElementById('iaFoot'),T=document.getElementById('iaModalTitle');
   if(_ia.mode==='cle'){iaCleRender(B,F,T);return;}
   if(_ia.mode==='etabconso'){T.textContent='Consommation de l’établissement';B.innerHTML=iaEtabConsoHtml(_ia.days);F.innerHTML=`<button type="button" class="btn" data-iax>Fermer</button>`;return;}
@@ -16163,13 +16281,14 @@ function iaRender(){if(!_ia)return;const B=document.getElementById('iaBody'),F=d
       +(iaEtabCons(k)?`<div class="su-sub">Consigne de votre établissement, ajoutée à chaque demande</div><div class="ia-fixe">${esc(iaEtabCons(k))}</div>`:'')
       +`<div class="su-sub">Les règles de l’app, non modifiables</div><div class="ia-fixe">${esc(IA_CONTRAT[k])}</div>`;
     F.innerHTML=`<button type="button" class="btn" data-iax>Annuler</button><button type="button" class="btn primary" data-iasave data-dlgdef>Enregistrer</button>`;return;}
-  if(_ia.res){T.textContent=IA_TASKS[_ia.k].nom;B.innerHTML=(_ia.auto?`<p class="hint">Lue d’office par votre IA. Rien n’a été décidé à votre place.</p>`:'')+iaLireHtml(_ia.res,_ia.d);
+  if(_ia.res){T.textContent=IA_TASKS[_ia.k].nom;B.innerHTML=(_ia.auto?`<p class="hint">Lue d’office par votre IA, sur le résumé. Rien n’a été décidé à votre place. <button type="button" class="linkbtn" data-iaart>Lui faire lire l’article…</button></p>`:'')+iaLireHtml(_ia.res,_ia.d);
     F.innerHTML=_ia.d.cf&&_ia.res.acces!=='aucun'?`<div class="ia-3"><button type="button" class="btn primary" data-ialu data-dlgdef>Lu</button><button type="button" class="btn" data-iacf>À confronter</button><button type="button" class="btn ia-ec" data-iaec>Écarter</button></div>`   // A946 : l'ordre de la rangée (Lu · À confronter · Écarter), « Écarter » à l'écart, à droite
       :`<button type="button" class="btn" data-iax>Fermer</button>`;return;}
-  if(_ia.srv){const p=ia.srv&&ia.srv.p,quoi=_ia.k==='relire'?', la question et votre réponse':_ia.k==='lire'?', le titre et le numéro de la parution':_ia.k==='cas'?' et le lieu du cas':'';T.textContent='Demander à '+iaNom(p);
+  if(_ia.etat==='choix'){iaArtRender(B,F,T);return;}   // A1043
+  if(_ia.srv){const p=ia.srv&&ia.srv.p,A=_ia.k==='lire'&&_ia.d.art,quoi=_ia.k==='relire'?', la question et votre réponse':A?', le titre de la parution et l’article joint'+(A.pdf&&IA_PDF_OK.indexOf(p)>=0?' (son texte et le PDF)':' (son texte)'):_ia.k==='lire'?', le titre et le numéro de la parution':_ia.k==='cas'?' et le lieu du cas':'';T.textContent='Demander à '+iaNom(p);
     B.innerHTML=`<p class="hint">Cette demande part chez ${esc(iaSoc(p))}, par le serveur de l’application et avec ${iaCleMots()}&nbsp;: votre consigne${iaEtabCons(_ia.k)?', celle de votre établissement':''}, le texte de «&nbsp;${esc(_ia.d.nom)}&nbsp;»${quoi}. Jamais de donnée de patient.</p>`
       +(_ia.etat==='err'?`<p class="ia-err" role="alert"><span class="su-late" aria-hidden="true">△</span> ${esc(_ia.err)}</p>`:`<p class="ia-wait" role="status"><span class="spin" aria-hidden="true"></span>Envoi en cours. La réponse peut prendre une minute.</p>`)
-      +`<details class="su-fold"><summary class="su-gh">Voir la demande<span class="su-aff"></span></summary>${_ia.k==='lire'?'<p class="hint">Le serveur y joint le résumé de la parution, lu sur PubMed.</p>':''}<pre class="ia-pre" id="iaPrompt" tabindex="0"></pre></details>`;
+      +`<details class="su-fold"><summary class="su-gh">Voir la demande<span class="su-aff"></span></summary>${_ia.k==='lire'?(A?'<p class="hint">Le serveur y joint le texte de l’article'+(A.pdf&&IA_PDF_OK.indexOf(p)>=0?', et le PDF à part':'')+'.</p>':'<p class="hint">Le serveur y joint le résumé de la parution, lu sur PubMed.</p>'):''}<pre class="ia-pre" id="iaPrompt" tabindex="0"></pre></details>`;
     document.getElementById('iaPrompt').textContent=_ia.prompt;
     F.innerHTML=_ia.etat==='err'?`<button type="button" class="btn" data-iacc>Par copier-coller</button><button type="button" class="btn primary" data-iaretry data-dlgdef>Réessayer</button>`:`<button type="button" class="btn" data-iax>Annuler</button>`;return;}
   T.textContent='Demander à une IA';
@@ -16186,7 +16305,8 @@ async function iaCopy(){const s=document.getElementById('iaCopied');let ok=false
   if(s)s.textContent=ok?'✓ Copiée':'Copie impossible : sélectionnez le texte de la demande.';}
 // La réponse — collée à la main, ou rendue par le serveur — passe par LE MÊME contrôle (A871).
 function iaTake(raw,abs){raw=String(raw||'');const o=iaParse(raw),echec=m=>{_ia.err=m;if(_ia.srv){_ia.etat='err';iaRender();return;}iaRender();const b=document.getElementById('iaAns');if(b){b.value=raw;b.focus();}};
-  const res=!o?null:_ia.k==='relire'?iaRelire(o,_ia.d.texte,_ia.d.rep):_ia.k==='cas'?iaCas(o):_ia.k==='quiz'?iaQuiz(o,_ia.d.texte):iaLire(o,_ia.d.texte,_ia.srv?abs:undefined);
+  const res=!o?null:_ia.k==='relire'?iaRelire(o,_ia.d.texte,_ia.d.rep):_ia.k==='cas'?iaCas(o):_ia.k==='quiz'?iaQuiz(o,_ia.d.texte):iaLire(o,_ia.d.texte,_ia.d.art?_ia.d.art.t:_ia.srv?abs:undefined,!!_ia.d.art);
+  if(res&&res.art&&_ia.pdfParti)res.pdf=true;
   if(!res&&_ia.k==='quiz'&&_ia.srv&&_ia.d.repli){const f=_ia.d.repli;iaClose();f();return;}   // A878 : des questions inutilisables — la séance part sur le texte
   if(res&&res.err){echec('Ce cas cite une dose ou un volume : il n’est pas affiché. '+(_ia.srv?'Réessayez.':'Redemandez-le à l’IA.'));return;}   // A855
   if(!res){echec(_ia.srv?iaErrMsg('forme',ia.srv&&ia.srv.p):raw.trim()?'Cette réponse n’a pas la forme attendue. Collez la réponse entière, ou redemandez à l’IA de ne répondre que par l’objet JSON.':'Collez d’abord la réponse de l’IA.');return;}
@@ -16384,6 +16504,17 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
   if(cl('[data-iamod]')){if(_ia&&_ia.mode==='cle'){_ia.err='';iaCleModeles();}return;}
   if(cl('[data-iacopy]')){if(_ia&&_ia.prompt)iaCopy();return;}
   if(cl('[data-iaread]')){if(_ia&&_ia.prompt)iaRead();return;}
+  // A1043 : joindre l'article à une lecture
+  if(cl('[data-iaartf]')){iaArtPick();return;}
+  if(cl('[data-iaartc]')){if(_ia&&_ia.etat==='choix'&&!_ia.busy){_ia.colle=true;_ia.err='';iaRender();const t=document.getElementById('iaArtTa');if(t)t.focus();}return;}
+  if(cl('[data-iaartcx]')){if(_ia&&_ia.etat==='choix'){_ia.colle=false;_ia.err='';iaRender();}return;}
+  if(cl('[data-iaartok]')){if(_ia&&_ia.etat==='choix'){const a=document.getElementById('iaArtTa'),v=a?a.value:'',T=artTexte(v);
+    if(T.t.length<ART_MIN){_ia.err='Collez le texte de l’article : quelques paragraphes au moins.';iaRender();const b=document.getElementById('iaArtTa');if(b){b.value=v;b.focus();}return;}
+    _ia.colle=false;_ia.err='';_ia.art={src:'colle',n:'Texte collé',t:T.t,coupe:T.coupe,pages:0,b64:'',envoi:false};iaRender();}return;}
+  if(cl('[data-iaartx]')){if(_ia&&_ia.etat==='choix'){_ia.art=null;_ia.err='';iaRender();}return;}
+  if(cl('[data-iaartpdf]')){if(_ia&&_ia.etat==='choix'&&_ia.art&&_ia.art.b64){_ia.art.envoi=!_ia.art.envoi;iaRender();}return;}
+  if(cl('[data-iaartgo]')){iaArtGo();return;}
+  if(cl('[data-iaart]')){if(_ia&&_ia.res&&_ia.auto){const d=Object.assign({},_ia.d,{choix:true});delete d.art;_ia=null;iaModal.classList.remove('on');iaAsk('lire',d);}return;}
   if((b=cl('[data-ialu]'))||(b=cl('[data-iaec]'))){if(_ia&&_ia.res&&_ia.d.k){const k=_ia.d.k,lu=b.dataset.ialu!=null;iaModal.classList.remove('on');_ia=null;veilleSet(k,lu?'lu':'ec');}return;}
   if(cl('[data-iacf]')){if(_ia&&_ia.d.cf){const f=_ia.d.cf;iaGarde(_ia.res,_ia.d);iaModal.classList.remove('on');_ia=null;f();}return;}
   // « Apprendre » : faire relire la réponse à la question ouverte en cours
@@ -16399,7 +16530,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
   if((b=cl('[data-ialec]'))){const x=veilleItems().find(y=>y.k===b.dataset.ialec),L=x&&veille.lec[x.k],en=L&&x.ents.find(y=>y.id===L.e);if(!x||!L||!en||apprLive())return;
     if(_ia&&_ia.ac){try{_ia.ac.abort();}catch(e){}}_ia={k:'lire',d:iaLireD(x,en),prompt:'',cb:null,err:'',res:L.r,srv:true,etat:'',auto:true};iaRender();iaModal.classList.add('on');return;}
   if((b=cl('[data-ialire]'))){const x=veilleItems().find(y=>y.k===b.dataset.ialire);if(!x)return;
-    const go=en=>iaAsk('lire',iaLireD(x,en)),ents=x.ents.filter(entIaOk);   // A899
+    const go=en=>iaAsk('lire',Object.assign(iaLireD(x,en),{choix:true})),ents=x.ents.filter(entIaOk);   // A899 ; A1043 : d'abord le choix de ce qui est lu
     if(!ents.length)return;if(ents.length===1){go(ents[0]);return;}
     openPickMenu(b.parentNode,Object.assign({aria:'Lire au regard de quel élément',title:'Au regard de quel élément ?',trigger:b,value:'',seuilFiltre:99,options:ents.map(en=>({val:en.id,name:String(en.title||'').trim()||'Sans titre',ic:uiIcon(fiches.indexOf(en)>=0?'list':'doc',16)})),onPick:v=>{const en=ents.find(y=>y.id===v);if(en)go(en);}},deskFlot()));return;}});
 // A858 : la recherche dans « Lues » et « Écartées » ne repeint que la LISTE — le champ garde son focus et son curseur.
@@ -46814,7 +46945,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
   window.__ac_test__={lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
-    txNorm,ficheHaystack,protocolHaystack,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,
+    txNorm,ficheHaystack,protocolHaystack,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
     pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,monPick,reviewNotes,stepNote,stepShortcut,carryParts,stepsDone,stepsSurTxt,

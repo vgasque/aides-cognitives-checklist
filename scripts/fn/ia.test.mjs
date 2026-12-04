@@ -72,11 +72,41 @@ r = await call(ask({})); t('sans bibliothèque (Perso) : rien n’est déclaré'
 r = await call(ask({ lib: 'un id; drop' })); t('un identifiant de bibliothèque hors forme est refusé avant la base', r.s === 400 && r.rpc.length === 0, r);
 globalThis.__db = (qui, nom, a) => nom === 'ia_take' ? ('p_lib' in a ? { error: { message: 'function does not exist' } } : { data: { ok: true, uid: 'u1', provider: 'claude', model: 'claude-sonnet-5-5', n: 1, max: 60 } }) : { data: null };
 r = await call(ask({ lib: 'lib-ouverte' })); t('schéma d’avant (sans p_lib) : la demande est rejouée sans la bibliothèque', r.j.ok && r.rpc.filter(x => x.nom === 'ia_take').length === 2 && !('p_lib' in r.rpc[1].args), r.rpc);
+// 8. A1043 — l'article joint : son texte remplace le résumé, le PDF part chez qui le lit, rien n'est cherché sur PubMed.
+{ const art = 'Texte de l’article. '.repeat(30), pdf = Buffer.from('%PDF-1.7 un petit document').toString('base64');
+  let vuPubmed = false; globalThis.fetch = async () => { vuPubmed = true; return new Response('', { status: 500 }); };
+  globalThis.__db = (qui, nom) => nom === 'ia_take' ? { data: { ok: true, uid: 'u1', provider: 'claude', model: 'claude-sonnet-5-5', n: 1, max: 60, src: 'perso' } } : { data: null };
+  globalThis.__encEtab = null; globalThis.__claude = { stop_reason: 'end_turn', content: [{ type: 'text', text: '{"points":[]}' }] }; globalThis.__vuClaude = null;
+  r = await call(ask({ task: 'lire', doc: { t: art, pdf } }));
+  const c = globalThis.__vuClaude && globalThis.__vuClaude.messages[0].content;
+  t('article + PDF chez Claude : sans numéro PubMed, PubMed n’est pas appelé, le PDF part en document, le texte de l’article suit la demande', r.j.ok && r.j.art === true && r.j.pdf === true && !vuPubmed && Array.isArray(c) && c[0].type === 'document' && c[0].source.data === pdf && c[1].text.includes('=== ARTICLE') && c[1].text.includes('Texte de l’article.') && !('abs' in r.j), { j: r.j, c });
+  r = await call(ask({ task: 'lire', doc: { t: art } }));
+  t('article sans PDF : la demande est du texte seul', r.j.ok && r.j.pdf === false && typeof globalThis.__vuClaude.messages[0].content === 'string', r.j);
+  r = await call(ask({ task: 'lire', doc: { t: 'trop court' } })); t('un texte d’article trop court est refusé avant la base', r.s === 400 && r.rpc.length === 0, r);
+  r = await call(ask({ task: 'lire', doc: { t: art, pdf: Buffer.from('<html>pas un pdf</html>').toString('base64') } })); t('un « PDF » qui ne commence pas par %PDF est refusé', r.s === 400 && r.rpc.length === 0, r);
+  r = await call(ask({ task: 'relire', doc: { t: art } })); t('un article hors d’une lecture est refusé', r.s === 400, r);
+  r = await call(ask({ task: 'lire', pmid: '401', auto: 5, doc: { t: art } })); t('une lecture d’office ne porte jamais d’article', r.s === 400, r);
+  const gros = 'x'.repeat(300_000); r = await call(ask({ task: 'relire', prompt: gros.slice(0, 100_000), q: gros })); t('sans article, un corps de plus de 200 Kio reste refusé', r.s === 400 && r.rpc.length === 0, r);
+  globalThis.__db = (qui, nom) => nom === 'ia_take' ? { data: { ok: true, uid: 'u1', provider: 'mistral', model: 'mistral-large', n: 1, max: 60, src: 'perso' } } : { data: null };
+  globalThis.__encEtab = null; let vuM = null;
+  globalThis.fetch = async (u, o) => { vuM = JSON.parse(o.body); return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' }, finish_reason: 'stop' }] }), { status: 200, headers: { 'content-type': 'application/json' } }); };
+  globalThis.__enc = await outils.sceller(k, 'u1', 'mistral', 'une-cle-mistral-de-test-0000');
+  r = await call(ask({ task: 'lire', provider: 'mistral', model: 'mistral-large', doc: { t: art, pdf } }));
+  t('chez Mistral, le PDF ne part pas : le texte seul, et la réponse le dit (pdf:false)', r.j.ok && r.j.pdf === false && typeof vuM.messages[0].content === 'string' && !JSON.stringify(vuM).includes(pdf), { j: r.j, vuM });
+  globalThis.__enc = await outils.sceller(k, 'u1', 'claude', 'sk-ant-une-cle-de-test-0000'); }
 // 5. Les autres fournisseurs : les champs d'usage de chacun.
 const autres = await import(R + 'autres.ts'), sig = AbortSignal.timeout(5000);
 globalThis.fetch = async () => new Response(JSON.stringify({ choices: [{ message: { content: 'salut' }, finish_reason: 'stop' }], usage: { prompt_tokens: 900, completion_tokens: 40 } }), { status: 200, headers: { 'content-type': 'application/json' } });
 for (const p of ['openai', 'mistral']) { const x = await autres.autreAsk(p, 'cle', 'm', 'prompt', sig); t(p + ' : prompt_tokens / completion_tokens lus', x.ok && x.tin === 900 && x.tout === 40, x); }
 globalThis.fetch = async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'salut' }] }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: 700, candidatesTokenCount: 30 } }), { status: 200, headers: { 'content-type': 'application/json' } });
 { const x = await autres.autreAsk('gemini', 'cle', 'm', 'prompt', sig); t('gemini : promptTokenCount / candidatesTokenCount lus', x.ok && x.tin === 700 && x.tout === 30, x); }
+{ let vu = null; const f0 = globalThis.fetch; globalThis.fetch = async (u, o) => { vu = JSON.parse(o.body); return f0(u, o); };
+  await autres.autreAsk('gemini', 'cle', 'm', 'prompt', sig, 'JVBERi0xLjc=');
+  t('gemini : le PDF part en inlineData application/pdf, avant le texte', vu.contents[0].parts[0].inlineData.mimeType === 'application/pdf' && vu.contents[0].parts[1].text === 'prompt', vu);
+  globalThis.fetch = async (u, o) => { vu = JSON.parse(o.body); return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' }, finish_reason: 'stop' }] }), { status: 200, headers: { 'content-type': 'application/json' } }); };
+  await autres.autreAsk('openai', 'cle', 'm', 'prompt', sig, 'JVBERi0xLjc=');
+  t('chatgpt : le PDF part en fichier (data:application/pdf;base64)', vu.messages[0].content[0].type === 'file' && vu.messages[0].content[0].file.file_data === 'data:application/pdf;base64,JVBERi0xLjc=', vu);
+  await autres.autreAsk('mistral', 'cle', 'm', 'prompt', sig, 'JVBERi0xLjc=');
+  t('mistral : même appelé avec un PDF, il ne le transmet pas', typeof vu.messages[0].content === 'string', vu); }
 console.log(ko ? '\n✗ ' + ko + ' échec(s) — fonction `ia`' : '\n✓ fonction `ia` : tout est vert');
 process.exit(ko ? 1 : 0);

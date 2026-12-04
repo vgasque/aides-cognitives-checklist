@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A1040** à la v6.5.3 (lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A1043** à la v6.6.0 (lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -649,6 +649,9 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1038 | `lot-v6-5-3.md` | Un cas de la semaine est écrit une fois : revu, repris, jamais redemandé (amende A895) |
 | A1039 | `lot-v6-5-3.md` | Un texte à trous porte ce qui le précède ; un fragment sans contexte n'est pas tiré (amende A853, A878) |
 | A1040 | `lot-v6-5-3.md` | Le plafond des images se dit comme un total ; l'exemple montré est le plus lourd (précise A759) |
+| A1041 | `lot-v6-6.md` | Quand le titre ne suffit pas, la veille propose les descripteurs MeSH les plus fréquents, avec leur compte ; un toucher les choisit « À la main » (complète A885, A888) |
+| A1042 | `lot-v6-6.md` | « Chercher un terme MeSH » dans le réglage « À la main » : le mot écrit part chez PubMed, les descripteurs reviennent en pastilles |
+| A1043 | `lot-v6-6.md` | Une lecture peut porter l'article : son texte extrait sur l'appareil (ou collé) toujours, le PDF en plus chez Claude, Gemini et ChatGPT ; une note sur le droit de le transmettre ; HAS et SFMU lisibles (amende A872) |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |

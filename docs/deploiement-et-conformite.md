@@ -727,6 +727,14 @@ l'écran ne nomme pas** (v5.178.1) : la demande porte le fournisseur affiché, e
 l'utilisateur, ne garde ni la demande ni la réponse, et ne contrôle pas la réponse : le contrôle reste dans
 l'application, identique par les deux voies.
 
+**L'article joint (v6.6), repassé à la grille.** Une lecture peut porter l'article que l'utilisateur a (son texte
+extrait sur l'appareil ; le PDF en plus chez les fournisseurs qui le lisent). Rien ne change au critère : c'est une
+publication, sans donnée de patient ; l'application filtre de la même façon — un point n'est montré que si son
+extrait est dans le texte de l'utilisateur **et** sa phrase dans le **texte de l'article**, mot pour mot (le PDF
+éclaire l'IA, il ne fonde aucun point : une figure ou un tableau décrit avec les mots de l'IA ne passe pas) ; aucune
+valeur chiffrée écrite par l'IA n'est affichée ; rien ne part sans le geste de joindre. Les termes MeSH proposés à
+la veille (v6.6) sont des descripteurs d'articles, choisis par l'utilisateur : ni calcul, ni recommandation.
+
 **Les lignes à ne pas franchir** restent celles du copier-coller (une sortie d'IA pendant un soin, dans une aide
 validée, ou portant une dose). **Une de plus est à surveiller** : le jour où l'application lirait des parutions
 d'elle-même, en fond (cible A850), ce ne serait plus un geste de l'utilisateur — la qualification sera à repasser à
@@ -1043,6 +1051,13 @@ gardé : le titre, la date et l'identifiant des publications reçues, avec le re
 rien demander : décocher la HAS et la SFMU dans Veille › Réglages › « Réglages de veille » ; un établissement peut aussi retirer ces
 deux adresses de la CSP. Le site de la SFMU, qui refuse les lecteurs automatiques, n'est jamais lu.
 
+**Termes proposés et recherche MeSH (v6.6).** Quand le titre ne donne pas de terme sûr, l'app **propose** les
+descripteurs les plus fréquents des articles déjà trouvés : rien de plus ne part. Dans le réglage « À la main »,
+« Chercher un terme MeSH » envoie à PubMed (base MeSH, même service, `credentials: omit`, sans référent) **le mot
+que l'utilisateur a écrit** (60 caractères au plus), à chaque « Chercher » ou Entrée — jamais à chaque lettre, jamais
+de lui-même. Rien d'autre : ni le titre de l'élément, ni son contenu. Les réponses ne sont pas gardées ; le terme
+choisi rejoint les réglages de veille (ci-dessus, et § 3.8 avec un compte).
+
 **Ajouter une revue (v5.177).** « ＋ Ajouter » envoie à PubMed le nom de la revue cherchée, rien d'autre. Les sources
 ajoutées (nom, abréviation, adresse du site) restent sur l'appareil.
 
@@ -1100,6 +1115,7 @@ en ces termes.
 | La demande : le fournisseur et le modèle affichés à l'écran (v5.178.1 : le serveur refuse s'ils ne servent plus), la consigne, les règles, le texte de l'aide ou du protocole (24 000 caractères au plus) et, selon l'usage, la question et **la réponse de révision écrite par l'utilisateur**, ou le titre, la revue, la date et le numéro PubMed d'une parution, ou le lieu d'un cas | l'appareil | le serveur, qui la transmet telle quelle au fournisseur | à chaque demande |
 | Le numéro PubMed de la parution | le serveur (pas l'appareil : PubMed ne voit pas son adresse) | PubMed (NCBI, États-Unis) | à chaque lecture d'une parution |
 | Le résumé public de la parution | PubMed | le serveur, puis le fournisseur et l'appareil | idem |
+| **L'article joint par l'utilisateur (v6.6)** : son texte, extrait SUR L'APPAREIL (pdf.js) ou collé, 90 000 caractères au plus ; et, si l'utilisateur le laisse coché, le PDF lui-même (10 Mo et 100 pages au plus) | l'appareil | le serveur, qui le transmet tel quel au fournisseur : le texte à tous ; le PDF à Anthropic, Google et OpenAI seulement (Mistral ne le reçoit jamais) | à chaque lecture où l'utilisateur a joint l'article ; alors le résumé n'est pas demandé à PubMed |
 | Fournisseur, modèle choisi, 4 derniers caractères de la clé | le serveur | l'appareil | à l'ouverture de « Veille et IA » |
 | Le plafond de demandes par jour choisi par le compte (15, 30 ou 60 — v5.189) | l'appareil | le serveur | avec chaque demande |
 | Les nombres de tokens d'une réponse (v5.189) | le fournisseur | le serveur, qui les additionne au jour du compte | avec chaque réponse |
@@ -1126,7 +1142,18 @@ contenu de service, sans donnée de patient ; la réponse de révision est un te
 rappellent de n'y mettre aucune donnée de patient, mais l'application ne peut pas le vérifier.
 
 **Ce qui ne part jamais.** Une session, un compte-rendu, un repère, une note de suivi, l'adresse e-mail, le nom de
-l'établissement, une image ou un document joint.
+l'établissement, une image ou un document joint à une aide ou à un protocole.
+
+**L'article joint à une lecture (v6.6).** C'est l'utilisateur qui le choisit, à chaque lecture : « Joindre le PDF… »
+ou « Coller le texte… », sous « L'article, si vous l'avez » ; sans geste, rien de l'article ne part (la lecture d'office
+et la veille app fermée lisent le résumé, jamais un article). Le PDF est lu **sur l'appareil** ; le serveur le transmet
+sans le garder, ni lui ni son texte, et ses journaux n'en portent rien. L'app ne garde de la lecture que ce qu'elle
+gardait déjà : la note de suivi qu'on décide d'écrire porte les phrases citées de l'article (§ 3.6). **Le droit de
+transmettre l'article** (licence, abonnement de l'établissement, conditions de l'éditeur) **ne peut pas être vérifié
+par l'application** : l'écran le rappelle en une phrase sous le choix (« Vérifiez que vous avez le droit de
+transmettre cet article à une IA… »), et la responsabilité en reste à l'utilisateur et à son établissement. Un article
+est un document publié, sans donnée de patient ; un établissement qui ne veut pas qu'un article sorte vers un
+fournisseur d'IA ferme l'IA branchée, ou la bibliothèque à l'IA (§ 3.11, v5.192).
 
 ### 3.8 Veille et réglages d'IA synchronisés (v5.179) — ce qui sort de l'appareil
 

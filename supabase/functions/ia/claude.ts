@@ -31,14 +31,17 @@ function echec(e: unknown): { ok: false; err: string } {
   return { ok: false, err: 'fournisseur' };
 }
 
-export async function claudeAsk(cle: string, model: string, prompt: string, signal: AbortSignal): Promise<Rep> {
+// A1043 : `pdf` — l'article joint par l'utilisateur (base64), lu par Claude comme un document : texte, tableaux, figures.
+export async function claudeAsk(cle: string, model: string, prompt: string, signal: AbortSignal, pdf?: string): Promise<Rep> {
   try {
     const r = await client(cle).beta.messages.stream({
       model,
       max_tokens: 16000,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
-      messages: [{ role: 'user', content: prompt }],
+      messages: [{ role: 'user', content: pdf
+        ? [{ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: pdf } }, { type: 'text', text: prompt }]
+        : prompt }],
     }, { signal }).finalMessage();
     if (r.stop_reason === 'refusal') return { ok: false, err: 'refus' };
     if (r.stop_reason === 'max_tokens') return { ok: false, err: 'coupe' };

@@ -1,5 +1,28 @@
 # Journal des modifications
 
+## [6.6.0] — 2026-12-04
+La veille trouve ses termes, et une lecture peut porter l'article (A1041-A1043). **Serveur : la fonction `ia` est à
+redéployer** (`supabase functions deploy ia`) ; aucun schéma à rejouer. Sans ce redéploiement, joindre un article
+est refusé et l'écran dit que le serveur est à mettre à jour ; tout le reste marche comme avant. Aucun changement du
+modèle des aides ni des protocoles.
+
+- **Veille › termes proposés** : quand le titre d'un élément ne donne pas de terme sûr (« les articles trouvés
+  d'après son titre parlent de sujets différents »), son réglage propose les descripteurs MeSH les plus fréquents de
+  ces articles, avec leur compte (« ＋ Leg Injuries · 6 sur 14 »). Un toucher en choisit un : l'élément passe « À la
+  main ». Rien de plus ne part de l'appareil.
+- **Veille › « Chercher un terme MeSH »**, dans le réglage « À la main » : un mot anglais, « Chercher dans MeSH » (ou
+  Entrée), et les descripteurs qui y répondent s'affichent ; un toucher les ajoute. Le mot cherché part chez PubMed,
+  rien d'autre (registre § 3.4).
+- **Veille › « Lire avec une IA » commence par un choix** : lire le résumé de PubMed, comme avant, ou l'article que
+  vous avez — « Joindre le PDF… » (lu sur cet appareil) ou « Coller le texte… » (celui d'un convertisseur de PDF, par
+  exemple). Le texte de l'article remplace le résumé, et chaque phrase citée par l'IA y est retrouvée mot pour mot.
+  Chez Claude, Gemini et ChatGPT, le PDF part aussi (« Joindre aussi le PDF », coché d'office) : l'IA voit les tableaux
+  et les figures, pour plus de tokens. Mistral reçoit le texte seul. Une note rappelle de vérifier qu'on a le droit de
+  transmettre l'article à une IA ; ni l'application ni son serveur ne le gardent.
+- **Les parutions de la HAS et de la revue de la SFMU** se lisent aussi, sur l'article joint. Après une lecture
+  d'office, « Voir la lecture » propose de faire lire l'article.
+- La lecture d'office et la veille app fermée lisent toujours le résumé, jamais un article.
+
 ## [6.5.3] — 2026-12-04
 Trois corrections d'après les retours de l'auteur (A1038-A1040). Rien à faire sur le serveur ; aucun changement du
 modèle des aides ni des protocoles.
@@ -438,15 +461,3 @@ de la v5.178 suffit).
 - Une erreur arrête la série ; rien ne tourne pendant une session.
 - Le libellé de « Écrire un cas clinique » dit « sur l'élément que vous choisissez ».
 - Non vérifié : avec une vraie clé chez un vrai fournisseur.
-
-## [5.185.0] — 2026-12-01
-« Lu » partagé avec la bibliothèque (A892). **Serveur à rejouer** (`supabase/schema.sql`) ; sans cela rien ne
-casse, chaque « Lu » reste personnel.
-- Veille : pour un élément d'une bibliothèque partagée, « Lu », « À confronter », « Écarter » et « Remettre »
-  valent pour tous ses éditeurs. Une publication lue par un collègue quitte votre « À lire ».
-- « Lues » et « Écartées » disent où la décision a été prise (« lue dans « SMUR 49 » le 30/11 »), jamais par qui :
-  le serveur n'enregistre pas qui a lu.
-- Le geste le plus récent l'emporte, le vôtre ou celui de l'équipe. La mise en avant (le drapeau) reste personnelle.
-- Une publication qui concerne aussi un élément de « Perso » reste à lire pour vous.
-- Les lecteurs d'une bibliothèque et les appareils connectés temporairement n'y ont pas accès.
-- Non vérifié : deux appareils réels en production (le serveur y est à rejouer), Safari.
