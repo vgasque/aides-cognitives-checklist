@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A1088** à la v6.11.0 (A1051 au lot v6.10.1, A1052-A1053 au lot v6.10.2, A1070 au lot v6.10.3, A1071-A1088 au lot v6.11 ; A1054-A1069 non attribués ; lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A1091** à la v6.12.0 (A1051 au lot v6.10.1, A1052-A1053 au lot v6.10.2, A1070 au lot v6.10.3, A1071-A1088 au lot v6.11, A1091 au lot v6.12, A1089-A1090 réservés au lot v6.10.4 ; A1054-A1069 non attribués ; lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -681,6 +681,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1086 | `lot-v6-11.md` | Ce que l'audit proposait et qui n'a pas été fait : « Essayer » en icône (A520), « × » et pli de section déjà à leur cible, « Fermer » de « Tout voir », titres de rangée, rangées à 48 px |
 | A1087 | `lot-v6-11.md` | L'échelle du mouvement : `--dur-1` 120, `--dur-2` 200, `--dur-3` 300 ms, `--ease-out`, `--ease-pop` ; garde-fou `check-motion` |
 | A1088 | `lot-v6-11.md` | Les boutons reviennent sur l'échelle d'A375 (48 et 42 → 44, filtres 36 → 32) ; garde-fou `check-controls` |
+| A1091 | `lot-v6-12.md` | 20 Mo d'images par protocole, 10 par aide (`MAX_IMG_PROTO`, `imgMax`, `imgMaxDe`) ; borne de lecture à 32 M caractères ; `safeImg` sans retour arrière ; une ligne de plus de 19 Mo attend ses fichiers (`syncLigneTrop`, `SYNC_LIGNE_MAX`) ; le parc gare les images inchangées par leur nom (`parkLeger`, `parkPlein`, `PARK_SAME`) — amende A759, J27 |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |

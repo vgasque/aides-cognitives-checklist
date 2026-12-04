@@ -1428,6 +1428,27 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('A759 : imgApply — la galerie ET le bloc qui partage l’image suivent', [A.imgApply(e,pl.map),e.images[0].data===pl.map.get(a).data,e.blocks[0].image===pl.map.get(a).data,e.blocks[0].imageW], [1,true,true,1000]);
    const pr={body:'# T\n![](img:p1)\n| ![](img:p2) |\n![légende](img:p3)',images:[{id:'p1',data:U(800)},{id:'p2',data:U(800)},{id:'p3',data:U(800)}]};
    eq('A759 : imgTrim — dans l’ordre tant que ça tient, le reste retiré AVEC ses références', [A.imgTrim(pr,1000),pr.images.map(x=>x.id),/img:p2|img:p3/.test(pr.body),/img:p1/.test(pr.body)], [2,['p1'],false,true]);}
+  /* A1091 : 20 Mo d'images par protocole, 10 par aide ; une ligne trop lourde pour le serveur attend ses fichiers. */
+  {const M=1048576;
+   eq('A1091 : le plafond suit la nature (une aide a des blocs ; une cible versée {images} est un protocole)',
+     [A.MAX_IMG_PROTO,A.imgMaxDe({blocks:[]}),A.imgMaxDe({body:''}),A.imgMaxDe({images:[]}),A.imgMaxDe(null)], [20*M,10*M,20*M,20*M,20*M]);
+   eq('A1091 : le compteur d’un protocole se lit sur 20', [A.imgJauge(15*M,20*M).etat,A.imgJauge(17*M,20*M).txt,A.imgJauge(21*M,20*M).txt,A.imgJauge(12.4*M).txt],
+     ['ok','△ 17,0 / 20 Mo','△ 21,0 / 20 Mo d’images','△ 12,4 / 10 Mo d’images']);
+   const lig=n=>({data:{id:'p1',body:'',images:[{id:'i',data:'data:image/webp;base64,'+'A'.repeat(n)}]}});
+   eq('A1091 : une ligne de plus de 19 Mo n’est pas envoyée (le serveur refuse au-delà de 20)', [A.SYNC_LIGNE_MAX,A.syncLigneTrop(lig(1000)),A.syncLigneTrop(lig(A.SYNC_LIGNE_MAX))], [19*M,false,true]);
+   const ims=[0,1,2,3,4].map(k=>({id:'a'+k,data:'data:image/webp;base64,'+String.fromCharCode(65+k).repeat(5.5*M)}));   // 5 × 4,1 Mo ≈ 20,6 Mo, 27,5 M caractères
+   {const I1='data:image/png;base64,QUJD',I2='data:image/png;base64,REVG',I3='data:image/png;base64,R0hJ';
+    const orig={id:'p',images:[{id:'a',data:I1},{id:'b',data:I2}]},d={id:'p',images:[{id:'a',data:I1,caption:'x'},{id:'b',data:I3},{id:'c',data:I2}],blocks:[{id:'k',image:I1}]};
+    const L=A.parkLeger(d,orig);
+    eq('A1091 : le parc gare par leur nom les images inchangées, garde les autres (modifiée, ou même donnée sous un autre id), sans toucher au brouillon',
+      [L.images.map(x=>x.data),L.images[0].caption,L.blocks[0].image,d.images[0].data===I1,A.parkLeger(d,null)===d], [[A.PARK_SAME+'a',I3,I2],'x',A.PARK_SAME+'a',true,true]);
+    const P2=A.parkPlein(JSON.parse(JSON.stringify(L)),orig);
+    eq('A1091 : la reprise les rend de l’élément ; introuvables, elles tombent (jamais inventées)',
+      [P2.images.map(x=>x.data),P2.blocks[0].image,A.parkPlein({images:[{id:'a',data:A.PARK_SAME+'a'}]},{images:[]}).images[0].data], [[I1,I3,I2],I1,null]);}
+   const P='data:image/png;base64,';
+   eq('A1091 : safeImg sans retour arrière — 5,9 M caractères admis (la pile cédait vers 5,2 M), au-delà de 6 M ou un caractère interdit refusés',
+     [A.safeImg(P+'B'.repeat(5.9e6))!==null,A.safeImg(P+'C'.repeat(6000001)),A.safeImg(P+'QUJD"<x>'),A.safeImg('data:image/svg+xml;base64,QUJD'),A.safeImg(P+'QUI= \nQUJD')!==null], [true,null,null,null,true]);
+   eq('A1091 : 20 Mo d’images passent la borne de lecture de migrateProtocol (24 M caractères avant)', A.migrateProtocol({id:'p',title:'t',body:'',images:ims}).images.length, 5);}
   /* A1040 : l'exemple montré est la plus lourde des plus touchées ; le plafond se dit comme un TOTAL ; une page Notion compte
      chacune de ses images une fois, et rien d'autre. */
   {const U=n=>'data:image/webp;base64,'+'A'.repeat(n),M=1048576,K=1024;
@@ -1438,7 +1459,7 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('A1040 : une image réduite (marche plus forte) passe toujours devant', A.imgPlanDit(pl).top.map(t=>t.oa/K), [207,2100,1200]);
    eq('A1040 : la tête de la rangée et la limite disent le TOTAL et le nombre',
      [A.imgTeteTxt(24,11.4*M,false),A.imgTeteTxt(1,12*M,true),A.imgTotTxt(12.4*M),A.imgLimTxt(false)],
-     ['24 images · 11,4 Mo au total — 10 Mo au plus par protocole','1 image · 12,0 Mo au total — 10 Mo au plus par aide','12,4 Mo au total','Limite : 10 Mo d’images au total par protocole, toutes images confondues.']);
+     ['24 images · 11,4 Mo au total — 20 Mo au plus par protocole','1 image · 12,0 Mo au total — 10 Mo au plus par aide','12,4 Mo au total','Limite : 20 Mo d’images au total par protocole, toutes images confondues.']);   // A1091 : 20 Mo par protocole
    const cv=document.createElement('canvas');cv.width=40;cv.height=30;const g=cv.getContext('2d');
    const png=c=>{g.fillStyle=c;g.fillRect(0,0,40,30);g.fillRect(3,3,9,9);return Uint8Array.from(atob(cv.toDataURL('image/png').split(',')[1]),x=>x.charCodeAt(0));};
    const en=new TextEncoder(),i1=png('#123'),i2=png('#456'),i3=png('#789');

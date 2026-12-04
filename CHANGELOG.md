@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## [6.12.0] — 2026-12-04
+Un protocole porte 20 Mo d'images (A1091). Rien à faire sur le serveur ; aucun changement du modèle. **Mettre à jour
+tous ses appareils** avant d'y ouvrir un protocole de plus de 17 Mo d'images : une version antérieure en couperait
+ce qui dépasse sa limite de lecture.
+
+- **20 Mo par protocole, 10 par aide.** Le compteur, la compression proposée, l'ajout, le collage et l'import suivent
+  le plafond de l'élément. L'aide garde 10 Mo : elle sert en session, et ses images de blocs comptent double.
+- **Une image très lourde ne fait plus échouer la lecture.** Le contrôle d'une image cédait vers 5 M de caractères
+  (≈ 3,9 Mo), avant sa propre limite de 6 M ; il est désormais linéaire.
+- **Un protocole trop lourd attend ses images au lieu d'être refusé.** Si l'envoi des images échoue, un protocole qui
+  les porte encore dépasserait la limite du serveur : il reste « à envoyer » sur l'appareil, la synchro le dit, et il
+  repart allégé quand ses images sont parties.
+- **La frappe reste fluide.** Le brouillon gardé toutes les 2,5 s ne recopie plus les images déjà enregistrées.
+  Mesuré à 20 Mo sur un processeur ralenti ×4 : 1,3 s de blocages pour 20 frappes au lieu de 4,3 s.
+- **Ce qui reste.** Chaque enregistrement automatique écrit encore l'élément entier : ≈ 0,4 s sur un téléphone modeste
+  à 20 Mo, une fois par pause de frappe.
+
 ## [6.11.0] — 2026-12-04
 Les corrections de l'audit design (A1071-A1088). Rien à faire sur le serveur ; aucun changement du modèle des aides
 ni des protocoles.
@@ -459,12 +476,3 @@ Un cas sur un chapitre ; « Votre texte » dessiné comme en lecture (A904-A905)
   marquées se voient ; « + n autres lignes » montre les autres.
 - La relecture commence par un compte (« 2 manquent · 1 diffère ») ; la liste « Manque » ne garde que ce que l'app
   n'a pas retrouvé dans le texte.
-
-## [6.0.1] — 2026-12-02
-Un appareil neuf sait d'emblée que l'IA est branchée (A903).
-- Corrigé : au premier lancement sur un appareil, un cas clinique partait en copier-coller alors que la clé était
-  branchée. L'app demande désormais au serveur, au lancement, ce qui est branché ; un geste fait avant la réponse
-  l'attend.
-- Corrigé : ce même appareil pouvait rabattre ou éteindre la veille app fermée réglée sur un autre appareil. Il attend
-  maintenant de connaître les réglages du compte avant de la modifier.
-- Rien à faire sur le serveur.
