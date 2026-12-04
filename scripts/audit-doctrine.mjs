@@ -17071,7 +17071,7 @@ await sec('A1025-A1026 · installation neuve : zéro requête hors de l’origin
     return o;});
   t('A1026 · éteinte, la page « Veille » est UNE carte : titre, ce qui part, le bouton, la promesse',
     v.cartes===1&&v.titre==='Suivre ce qui paraît sur vos aides'&&v.btn==='Activer la veille'&&v.h>=44
-    &&/interroge PubMed avec les mots du titre de chaque aide/.test(v.txt)&&/Le contenu de vos aides ne part pas\./.test(v.txt)&&/Rien n’est envoyé tant que vous n’activez pas\./.test(v.txt),JSON.stringify(v));
+    &&/interroge PubMed avec les mots du titre de chaque aide/.test(v.txt)&&/Le texte de vos aides ne part pas\./.test(v.txt)&&/Rien n’est envoyé tant que vous n’activez pas\./.test(v.txt),JSON.stringify(v));
   t('A1026 · ni bande d’état, ni onglets, ni encadré vide, ni « à régler », ni paragraphe du bas',v.reste===0,String(v.reste));
   const s=await page.evaluate(async()=>{veilleModal.classList.remove('on');iaSetOpen();await __acCalme(300);const B=document.getElementById('iaSetBody'),o={};
     o.txt=B.textContent;o.porte=!!B.querySelector('[data-vioff][data-vldoor]');o.regl=!!B.querySelector('[data-iapg="veille"],[data-vlpause]');
@@ -17332,6 +17332,65 @@ await sec('A985-A987 · quatre lieux au téléphone et au bureau ; « Suivi » �
     await page.close();}
 });
 
+/* A1044-A1045 — LE PÉRIMÈTRE D'UN PROTOCOLE. Deux protocoles voisins (Perso), « Trauma hanche-genou » et « Trauma
+   cheville-pied » ; l'IA (fausse fonction `ia`) écrit un descripteur par section, MeSH (simulé, avec ses numéros d'arbre)
+   les vérifie ; la recherche de PubMed (simulée) est relevée. */
+await sec('A1044-A1045 · le périmètre d’un protocole : ses sections, un terme MeSH chacun (écrit par l’IA, vérifié dans MeSH), borné par le protocole voisin ; corrigé sujet par sujet', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  const cors={'access-control-allow-origin':'*'},vus=[],pm=[],mesh=[];
+  const M={'Ankle Injuries':['68000001','C26.558.091'],'Foot Injuries':['68000002','C26.558.388'],'Leg Injuries':['68000003','C26.558'],'Femoral Fractures':['68000004','C26.404.061.425'],'Knee Injuries':['68000005','C26.558.581']};
+  await page.route(/\/functions\/v1\/ia/,async route=>{const q=route.request();if(q.method()!=='POST')return route.fulfill({status:200,headers:cors,body:'ok'});
+    const b=JSON.parse(q.postData()||'{}');vus.push(b);const hg=/hanche-genou/.test(b.prompt||'');
+    return route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify({ok:true,provider:'claude',model:'claude-sonnet-5-5',n:1,max:60,
+      text:JSON.stringify({t:hg?['Femoral Fractures','Knee Injuries']:['Ankle Injuries','Foot Injuries','Leg Injuries','Imaginary Injuries']})})});});
+  await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const q=route.request(),m=q.url().match(/rpc\/([a-z_]+)/),J=o=>route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify(o)});
+    if(m&&m[1]==='ia_me')return J({ok:true,poste:false,uid:'u1',max:60,used:0,keys:[{provider:'claude',hint:'0000',model:'claude-sonnet-5-5',active:true}]});J(m?null:[]);});
+  await page.route(/eutils\.ncbi\.nlm\.nih\.gov/,route=>{const u=decodeURIComponent(route.request().url()),J=o=>route.fulfill({contentType:'application/json',headers:cors,body:JSON.stringify(o)});
+    if(/db=mesh/.test(u)){mesh.push(u);
+      if(/esearch/.test(u)){const n=(u.match(/term="([^"]+)"\[MH\]/)||[])[1],q=(u.match(/term=([^&]+)/)||[])[1]||'';
+        return J({esearchresult:{idlist:n?(M[n]?[M[n][0]]:[]):Object.keys(M).filter(k=>k.toLowerCase().includes(q.toLowerCase())).map(k=>M[k][0])}});}
+      const ids=((u.match(/id=([0-9,]+)/)||[])[1]||'').split(','),R={uids:ids};
+      Object.keys(M).forEach(k=>{if(ids.includes(M[k][0]))R[M[k][0]]={ds_meshui:'D'+M[k][0].slice(2),ds_meshterms:[k],ds_idxlinks:[{parent:1,treenum:M[k][1],children:[]}]};});return J({result:R});}
+    if(/esearch/.test(u))pm.push(u);return J({esearchresult:{count:'0',idlist:[]}});});
+  await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  // 1. L'IA écrit, MeSH vérifie, les bornes s'appliquent ; la recherche est la RÉUNION des termes gardés.
+  const a=await page.evaluate(async()=>{const o={};for(let i=0;i<100&&_vlBusy;i++)await __acCalme(100);
+    await iaSrvSync();ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=false;});ia.t.lire=true;iaSave();
+    fiches.concat(protocols).forEach(x=>{veille.els[x.id]={m:'off',t:[]};});
+    const P=(id,title,body)=>{const p=blankProtocol();Object.assign(p,{id,title,body,status:'validated',validatedAt:'2025-01-01'});protocols.push(migrateProtocol(p));};
+    P('phg','Trauma hanche-genou','# Fracture du col du fémur\nTexte du corps secret.\n# Entorse du genou\nTexte.\n# Orientation\nTexte.');
+    P('pcp','Trauma cheville-pied','# Entorse de cheville\nTexte du corps secret.\n## Fracture du pied\nTexte.\n## Traumatismes du membre inférieur\nTexte.\n## Lésion inventée\nTexte.\n# Prise en charge initiale\nTexte.');
+    await veilleRun(true);const c=veille.ca.pcp||{},E=veilleSjEffOf(suiviEnt('pcp'));
+    o.so=c.so;o.rows=E?E.rows.map(x=>x.s+'='+x.st+(x.t?':'+x.t:'')+(x.by?'<'+x.by:'')).join(' | '):'';o.terms=E?E.terms.join(','):'';o.hg=(veilleTermsOf(suiviEnt('phg'))||[]).join(',');o.k=c.k||'';return o;});
+  const dem=vus.filter(x=>x.task==='mesh'),q=pm.find(u=>/"Ankle Injuries"\[MeSH Terms\]/.test(u))||'',qr=pm.find(u=>/"Ankle Injuries"\[MeSH Major Topic\]/.test(u))||'';
+  t('A1045 · une demande par protocole, qui ne porte que son titre et ses titres de sections (ni le corps du texte, ni la rubrique « Prise en charge initiale ») ; MeSH vérifie chaque nom',
+    dem.length===2&&dem.every(x=>/=== SUJETS ===/.test(x.prompt)&&!/Texte du corps secret/.test(x.prompt)&&!/Prise en charge/.test(x.prompt))&&/1\. Entorse de cheville\n2\. Fracture du pied\n3\. Traumatismes du membre inférieur\n4\. Lésion inventée$/.test(dem.find(x=>/cheville-pied/.test(x.prompt)).prompt)&&mesh.some(u=>/"Ankle Injuries"\[MH\]/.test(u))&&a.so==='ia',JSON.stringify({n:dem.length,so:a.so,p:(dem[1]||{}).prompt}));
+  t('A1044 · cheville-pied : la cheville et le pied suivis ; « Leg Injuries » englobe le genou du voisin et est retiré ; un nom que MeSH ne connaît pas n’est pas suivi ; hanche-genou garde le fémur',
+    a.rows==='Entorse de cheville=ok:Ankle Injuries | Fracture du pied=ok:Foot Injuries | Traumatismes du membre inférieur=voisin:Leg Injuries<Knee Injuries | Lésion inventée=aucun'&&a.terms==='Ankle Injuries,Foot Injuries'&&a.hg==='Femoral Fractures,Knee Injuries',JSON.stringify(a));
+  t('A1044 · la recherche est la RÉUNION des sujets gardés (OU) — celle des revues et celle des recommandations —, sans fémur ni membre entier',
+    /\(\("Ankle Injuries"\[MeSH Terms\] OR "Ankle Injuries"\[Title\/Abstract\]\) OR \("Foot Injuries"/.test(q)&&!/Leg Injuries|Femoral/.test(q)&&/\(\("Ankle Injuries"\[MeSH Major Topic\] OR "Ankle Injuries"\[Title\]\) OR \("Foot Injuries"/.test(qr)&&/OR/.test(a.k),JSON.stringify({q:q.slice(0,300),k:a.k.slice(0,200),pm:pm.map(u=>u.slice(60,200))}));
+  // 2. La fenêtre du réglage : chaque sujet, son terme ou sa raison ; « Garder ici », ne pas suivre ; « Enregistrer » garde les corrections.
+  const b=await page.evaluate(async()=>{const o={};veilleElOpen('pcp');await __acCalme(300);const B=document.getElementById('veilleElBody');
+    o.txt=B.textContent.replace(/\s+/g,' ');o.cases=[...B.querySelectorAll('[data-vlsjx]')].map(x=>x.getAttribute('aria-pressed')).join();o.garder=!!B.querySelector('[data-vlsjg="traumatismes du membre inferieur"]');
+    B.querySelector('[data-vlsjg="traumatismes du membre inferieur"]').click();await __acCalme(200);
+    document.querySelector('#veilleElBody [data-vlsjx="fracture du pied"]').click();await __acCalme(200);
+    o.apres=document.getElementById('veilleElBody').textContent.replace(/\s+/g,' ');
+    document.querySelector('#veilleElFoot [data-vlelx="ok"]').click();await __acCalme(300);
+    o.els=JSON.stringify(veille.els.pcp);o.terms=(veilleTermsOf(suiviEnt('pcp'))||[]).join(',');o.ed=veilleEdHtml(suiviEnt('pcp')).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+    o.garde=JSON.stringify(sanitizeVeille(JSON.parse(JSON.stringify(veille))).els.pcp)===o.els&&sanitizeVeille(JSON.parse(JSON.stringify(veille))).ca.pcp.sj.length===4;return o;});
+  t('A1044 · la fenêtre dit chaque sujet et son terme, pourquoi un terme est retiré (« englobe Knee Injuries, suivi dans « Trauma hanche-genou » »), et d’où viennent les termes ; la case ne dit « suivi » que de ce qui l’est ; « Garder ici » et « ne pas suivre » se corrigent sujet par sujet et s’enregistrent',
+    /Périmètre/.test(b.txt)&&/Entorse de cheville\s*→ Ankle Injuries/.test(b.txt)&&/Leg Injuries englobe Knee Injuries, suivi dans « Trauma hanche-genou » : retiré ici/.test(b.txt)&&/n’existe pas dans MeSH/.test(b.txt)&&/Termes écrits par votre IA, chacun vérifié dans MeSH/.test(b.txt)&&b.garder&&b.cases==='true,true,false,false'
+      &&/Traumatismes du membre inférieur\s*→ Leg Injuries · choisi par vous/.test(b.apres)&&/Fracture du pied\s*pas suivi/.test(b.apres)
+      &&b.els==='{"m":"sj","t":[],"d":{"traumatismes du membre inferieur":"+","fracture du pied":"-"}}'&&b.terms==='Ankle Injuries,Leg Injuries'&&/Par sujets : Ankle Injuries, Leg Injuries/.test(b.ed)&&b.garde,JSON.stringify(b));
+  // 3. Sans IA : la règle du titre, sujet par sujet — aucune demande ne part chez le fournisseur.
+  const c=await page.evaluate(async()=>{const o={};ia.on=false;iaSave();const p=protocols.find(x=>x.id==='pcp');p.body+='\n## Fracture de Maisonneuve\nTexte.';delete _vlSjMemo.pcp;
+    o.du=veilleSjDu(p);for(let i=0;i<200&&_vlBusy;i++)await __acCalme(100);await veilleRun(true);o.so=(veille.ca.pcp||{}).so;o.n=(veille.ca.pcp||{}).sj.length;return o;});
+  t('A1044 · sans IA, une section ajoutée relance le périmètre par la règle du titre (PubMed), sans aucune demande chez le fournisseur',
+    c.du&&c.so==='tt'&&c.n===5&&vus.filter(x=>x.task==='mesh').length===2&&pm.some(u=>/maisonneuve\[tt\]/i.test(u)),JSON.stringify(c));
+  await page.close();
+});
 /* A1041-A1043 — LA VEILLE PROPOSE SES TERMES, CHERCHE DANS MeSH ; UNE LECTURE PEUT PORTER L'ARTICLE (et son PDF). Le faux
    serveur rend ce que la fonction `ia` rend (éprouvée, elle, par `npm run test:fn`) ; PubMed est simulé. Le PDF joint est un
    vrai PDF, lu par pdf.js dans la page. */

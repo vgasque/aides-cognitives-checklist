@@ -17,6 +17,8 @@
 //                une lecture peut porter L'ARTICLE joint par l'utilisateur (`doc`) : son texte, extrait sur l'appareil,
 //                remplace le résumé ; et, pour Claude, Gemini et ChatGPT, le PDF lui-même part avec (tableaux,
 //                figures). Mistral ne reçoit que le texte. Rien de l'article n'est gardé.
+//                Depuis la v6.7 (A1045), la tâche `mesh` : l'app envoie le titre d'un protocole et ses titres de
+//                sections, l'IA rend un descripteur MeSH par sujet ; l'app le vérifie dans MeSH. Rien d'autre du texte.
 //
 // CE QU'ELLE NE FAIT PAS :
 //   · elle ne décide de rien et ne contrôle pas la réponse — le contrôle (format fermé, citations
@@ -72,7 +74,7 @@ const corsFor = (req: Request) => {
 };
 const OPTS = { auth: { persistSession: false, autoRefreshToken: false } };
 const PROVIDERS = ['claude', 'mistral', 'gemini', 'openai'];
-const TASKS = ['relire', 'lire', 'cas', 'quiz'];   // `quiz` : A878 (les questions d'une révision)
+const TASKS = ['relire', 'lire', 'cas', 'quiz', 'mesh'];   // `quiz` : A878 (les questions d'une révision) ; `mesh` : A1045 (le descripteur MeSH de chaque sujet d'un protocole — la demande ne porte que son titre et ses titres de sections)
 const CAP = [15, 30, 60];        // A896 : les plafonds de demandes par jour qu'un niveau d'usage peut choisir
 const AUTO = [3, 5, 10, 20];   // A894 : les plafonds de lecture d'office qu'un utilisateur peut régler (le même jeu que l'app et que `ia_take`)
 const MODEL = /^[A-Za-z0-9._:\/-]{1,80}$/;

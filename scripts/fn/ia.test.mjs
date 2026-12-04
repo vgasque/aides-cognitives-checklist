@@ -94,6 +94,15 @@ r = await call(ask({ lib: 'lib-ouverte' })); t('schéma d’avant (sans p_lib) :
   r = await call(ask({ task: 'lire', provider: 'mistral', model: 'mistral-large', doc: { t: art, pdf } }));
   t('chez Mistral, le PDF ne part pas : le texte seul, et la réponse le dit (pdf:false)', r.j.ok && r.j.pdf === false && typeof vuM.messages[0].content === 'string' && !JSON.stringify(vuM).includes(pdf), { j: r.j, vuM });
   globalThis.__enc = await outils.sceller(k, 'u1', 'claude', 'sk-ant-une-cle-de-test-0000'); }
+// 9. A1045 — les termes MeSH d'un protocole : la tâche `mesh` est admise, sans numéro PubMed, sans article ; rien n'est cherché sur PubMed.
+{ let vuPubmed = false; const f0 = globalThis.fetch; globalThis.fetch = async (...x) => { vuPubmed = true; return f0(...x); };
+  globalThis.__db = (qui, nom) => nom === 'ia_take' ? { data: { ok: true, uid: 'u1', provider: 'claude', model: 'claude-sonnet-5-5', n: 1, max: 60, src: 'perso' } } : { data: null };
+  globalThis.__claude = { stop_reason: 'end_turn', content: [{ type: 'text', text: '{"t":["Ankle Injuries",""]}' }] }; globalThis.__vuClaude = null;
+  r = await call(ask({ task: 'mesh', prompt: '=== SUJETS ===\n1. Entorse de cheville\n2. Orientation' }));
+  t('tâche « mesh » : admise, la réponse rendue telle quelle, PubMed pas appelé', r.j.ok && r.j.text.includes('Ankle Injuries') && !vuPubmed && !('abs' in r.j), r.j);
+  r = await call(ask({ task: 'mesh', doc: { t: 'Texte de l’article. '.repeat(30) } })); t('tâche « mesh » : jamais d’article', r.s === 400, r);
+  r = await call(ask({ task: 'mesh', auto: 5 })); t('tâche « mesh » : jamais d’office', r.s === 400, r);
+  globalThis.fetch = f0; }
 // 5. Les autres fournisseurs : les champs d'usage de chacun.
 const autres = await import(R + 'autres.ts'), sig = AbortSignal.timeout(5000);
 globalThis.fetch = async () => new Response(JSON.stringify({ choices: [{ message: { content: 'salut' }, finish_reason: 'stop' }], usage: { prompt_tokens: 900, completion_tokens: 40 } }), { status: 200, headers: { 'content-type': 'application/json' } });

@@ -1,5 +1,26 @@
 # Journal des modifications
 
+## [6.7.0] — 2026-12-04
+La veille suit le périmètre d'un protocole (A1044-A1045). **Serveur : la fonction `ia` est à redéployer**
+(`supabase functions deploy ia`) ; aucun schéma à rejouer. Sans ce redéploiement, les termes se trouvent d'après
+PubMed, sujet par sujet, sans l'IA ; tout le reste marche comme avant. Aucun changement du modèle des aides ni des
+protocoles.
+
+- **Un protocole à plusieurs sujets est suivi sujet par sujet.** Ses titres de sections (« # » et « ## », sans les
+  rubriques comme « Diagnostic » ou « Orientation ») forment son périmètre ; chaque sujet reçoit un terme MeSH,
+  vérifié dans MeSH, et la veille cherche leur réunion. Rien n'est deviné : ce qui n'est pas un titre du protocole
+  n'est jamais proposé.
+- **L'IA branchée écrit les termes** (le titre et les titres de sections partent chez elle, rien d'autre du texte),
+  une fois par protocole, quand ses sections changent, dans le plafond du jour. Sans IA, chaque sujet est cherché
+  dans PubMed comme un titre.
+- **Les protocoles voisins se bornent** : dans une même bibliothèque, un terme déjà suivi par un autre protocole, ou
+  plus large que lui, est retiré (« Leg Injuries » englobe le genou de « Trauma hanche-genou » : retiré de
+  « Trauma cheville-pied ») ; un terme plus large qu'un autre sujet du même protocole s'efface devant lui.
+- **Tout se corrige sujet par sujet**, sous « Automatique » : ne plus suivre un sujet, le garder malgré la borne,
+  changer son terme par la recherche MeSH, revenir aux termes trouvés. L'élément suit ses sections quand elles
+  changent. Les listes disent « Par sujets : … ».
+- La page « Veille » et le registre RGPD (§ 2, 3.4, 3.7) disent que les titres de sections partent.
+
 ## [6.6.0] — 2026-12-04
 La veille trouve ses termes, et une lecture peut porter l'article (A1041-A1043). **Serveur : la fonction `ia` est à
 redéployer** (`supabase functions deploy ia`) ; aucun schéma à rejouer. Sans ce redéploiement, joindre un article
@@ -447,17 +468,3 @@ Le plafond de la lecture d'office est compté par le serveur, tous appareils con
 - Le jour du serveur est en temps universel : le compte repart vers 1 h ou 2 h du matin en France.
 - Non vérifié sur un projet Supabase : le schéma, ses tests et la fonction sont à jouer par vous ; le nouveau SQL a
   été éprouvé dans une base locale.
-
-## [5.186.0] — 2026-12-01
-La lecture d'office par votre IA, éteinte au départ (A893). Ni schéma ni fonction à redéployer (la fonction `ia`
-de la v5.178 suffit).
-- Veille et IA : un réglage « Lire d'office les nouvelles parutions », sous « Sans que vous le demandiez ». Il est
-  éteint tant que vous ne l'allumez pas, et n'existe que si votre IA est branchée.
-- Un plafond par jour : 3, 5, 10 ou 20 lectures. Chaque lecture est une demande comptée sur votre clé.
-- Seules les recommandations, méta-analyses et essais « à lire » sont lus, dans cet ordre. Une publication n'est
-  jamais lue deux fois, même depuis un autre appareil.
-- L'IA ne décide rien : elle ne marque rien « lu », n'écarte rien, ne crée aucune tâche. Elle ajoute une ligne
-  sous la publication (« Lu d'office par votre IA · … ») et « Voir la lecture ».
-- Une erreur arrête la série ; rien ne tourne pendant une session.
-- Le libellé de « Écrire un cas clinique » dit « sur l'élément que vous choisissez ».
-- Non vérifié : avec une vraie clé chez un vrai fournisseur.

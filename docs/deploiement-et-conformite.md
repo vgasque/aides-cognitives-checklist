@@ -735,6 +735,11 @@ extrait est dans le texte de l'utilisateur **et** sa phrase dans le **texte de l
 valeur chiffrée écrite par l'IA n'est affichée ; rien ne part sans le geste de joindre. Les termes MeSH proposés à
 la veille (v6.6) sont des descripteurs d'articles, choisis par l'utilisateur : ni calcul, ni recommandation.
 
+**Le périmètre d'un protocole (v6.7), repassé à la grille.** L'IA écrit un nom de descripteur MeSH par titre de
+section, l'app le vérifie dans MeSH et règle avec lui une recherche bibliographique. C'est un mot-clé de recherche,
+pas une information sur un patient ni une conduite à tenir : rien ne change au critère. La règle qui retire un terme
+déjà suivi par un protocole voisin applique le découpage que l'utilisateur a fait lui-même ; tout se corrige.
+
 **Les lignes à ne pas franchir** restent celles du copier-coller (une sortie d'IA pendant un soin, dans une aide
 validée, ou portant une dose). **Une de plus est à surveiller** : le jour où l'application lirait des parutions
 d'elle-même, en fond (cible A850), ce ne serait plus un geste de l'utilisateur — la qualification sera à repasser à
@@ -1001,8 +1006,9 @@ les protocoles validés que l'utilisateur peut modifier.
 
 **Éteinte tant qu'elle n'est pas activée (v6.5, A1025).** À l'installation, la veille est éteinte : **aucune requête
 ne part vers PubMed, la HAS ou Crossref** avant que l'utilisateur ait touché « Activer la veille », sur la page
-« Veille », qui écrit d'abord ce qui partira (« L'app interroge PubMed avec les mots du titre de chaque aide, et lit
-les listes de la HAS et de la revue de la SFMU. Le contenu de vos aides ne part pas. ») et « Rien n'est envoyé tant
+« Veille », qui écrit d'abord ce qui partira (« L'app interroge PubMed avec les mots du titre de chaque aide (et, pour
+un protocole à plusieurs sujets, ses titres de sections), et lit les listes de la HAS et de la revue de la SFMU. Le
+texte de vos aides ne part pas. » — phrase complétée en v6.7) et « Rien n'est envoyé tant
 que vous n'activez pas. ». La phrase de l'écran de bienvenue — « Sans compte, rien ne quitte cet appareil » — vaut
 donc pour une installation neuve, sans réserve. Tout ce qui suit dans ce paragraphe, ainsi que la lecture d'office
 (§ 2) et la veille app fermée (§ 3.10), ne décrit que ce qui se passe **après** cette activation. L'activation est un
@@ -1019,7 +1025,8 @@ aucune source n'en cite, des mots du titre de l'élément** (quatre au plus, de 
 accent, sans chiffre ni signe ; depuis la v5.181.2, rien ne part pour un titre dont le sigle est dans la table de
 l'application) — PubMed les cherche dans les titres d'articles pour proposer les termes de veille.
 
-**Ce qui ne part jamais.** Le contenu d'une aide ou d'un protocole, le nom de l'utilisateur, son compte, ses notes.
+**Ce qui ne part jamais.** Le contenu d'une aide ou d'un protocole (seuls les titres de sections d'un protocole à
+plusieurs sujets, depuis la v6.7 : ci-dessous), le nom de l'utilisateur, son compte, ses notes.
 Le titre ne part pas en entier, et pas du tout pour un élément réglé « À la main », réglé « Pas de veille », ou dont
 une source cite un numéro d'article. **Un titre peut nommer un service ou un lieu** (« SAMU 49 ») : les chiffres en
 sont retirés, les mots restent — à savoir avant de valider un élément dont le titre ne doit pas sortir. Aucun identifiant de compte ni cookie n'accompagne la requête (`credentials: omit`, sans référent).
@@ -1057,6 +1064,15 @@ descripteurs les plus fréquents des articles déjà trouvés : rien de plus ne 
 que l'utilisateur a écrit** (60 caractères au plus), à chaque « Chercher » ou Entrée — jamais à chaque lettre, jamais
 de lui-même. Rien d'autre : ni le titre de l'élément, ni son contenu. Les réponses ne sont pas gardées ; le terme
 choisi rejoint les réglages de veille (ci-dessus, et § 3.8 avec un compte).
+
+**Le périmètre d'un protocole (v6.7).** Un protocole d'au moins deux sujets — ses **titres de sections** « # » et
+« ## », hors rubriques passe-partout (« Diagnostic », « Orientation »…) — est suivi sujet par sujet. **Ces titres de
+sections partent** : chez PubMed (mêmes conditions que ci-dessus) quand l'app y cherche un terme d'après eux (quatre
+mots au plus par titre, comme pour le titre de l'élément), et, dans tous les cas, le **nom du descripteur** retenu
+part vers la base MeSH de PubMed pour y être vérifié. Si l'IA est branchée (§ 3.7), le titre de l'élément et ses
+titres de sections partent aussi chez le fournisseur d'IA, une fois, quand les sections changent. **Le corps du
+texte ne part jamais**, ni ses rubriques passe-partout. Les termes trouvés, avec leurs numéros d'arbre MeSH, restent
+sur l'appareil avec le cache de la veille ; les corrections de l'utilisateur rejoignent les réglages de veille.
 
 **Ajouter une revue (v5.177).** « ＋ Ajouter » envoie à PubMed le nom de la revue cherchée, rien d'autre. Les sources
 ajoutées (nom, abréviation, adresse du site) restent sur l'appareil.
@@ -1113,6 +1129,7 @@ en ces termes.
 | La clé du fournisseur d'IA | l'appareil | le serveur de l'application (fonction `ia`) | une fois, à l'enregistrement |
 | La même clé | le serveur | le fournisseur choisi (Anthropic, Mistral AI, Google ou OpenAI) | à chaque appel, pour l'authentifier |
 | La demande : le fournisseur et le modèle affichés à l'écran (v5.178.1 : le serveur refuse s'ils ne servent plus), la consigne, les règles, le texte de l'aide ou du protocole (24 000 caractères au plus) et, selon l'usage, la question et **la réponse de révision écrite par l'utilisateur**, ou le titre, la revue, la date et le numéro PubMed d'une parution, ou le lieu d'un cas | l'appareil | le serveur, qui la transmet telle quelle au fournisseur | à chaque demande |
+| **Les sujets d'un protocole (v6.7)** : son titre et ses titres de sections « # » et « ## » (douze au plus), pour que l'IA écrive le descripteur MeSH de chacun — rien d'autre du texte | l'appareil | le serveur, qui la transmet telle quelle au fournisseur | une fois par protocole, quand ses sections changent ; seulement si l'usage « Lire une parution » est allumé et la bibliothèque ouverte à l'IA ; comptée dans le plafond du jour |
 | Le numéro PubMed de la parution | le serveur (pas l'appareil : PubMed ne voit pas son adresse) | PubMed (NCBI, États-Unis) | à chaque lecture d'une parution |
 | Le résumé public de la parution | PubMed | le serveur, puis le fournisseur et l'appareil | idem |
 | **L'article joint par l'utilisateur (v6.6)** : son texte, extrait SUR L'APPAREIL (pdf.js) ou collé, 90 000 caractères au plus ; et, si l'utilisateur le laisse coché, le PDF lui-même (10 Mo et 100 pages au plus) | l'appareil | le serveur, qui le transmet tel quel au fournisseur : le texte à tous ; le PDF à Anthropic, Google et OpenAI seulement (Mistral ne le reçoit jamais) | à chaque lecture où l'utilisateur a joint l'article ; alors le résumé n'est pas demandé à PubMed |
