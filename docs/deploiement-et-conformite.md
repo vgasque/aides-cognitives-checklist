@@ -281,9 +281,15 @@ Durée : ~30 min. Aucune compétence serveur avancée requise.
    fichier). **À recoller** dans les deux modèles après toute modification du fichier.
    Version minimale de secours si l'éditeur refuse le HTML complet :
    `<p>Votre code : {{ .Token }}</p>`.
-   ⚠ Le modèle annonce « valable **une heure** » : c'est le réglage *Authentication → Sessions →
-   **OTP expiry** = 3600 s*. Les deux se changent ENSEMBLE — un délai annoncé faux se paie en
+   ⚠ Le modèle annonce « valable **dix minutes** » : c'est le réglage *Authentication → Sessions →
+   **OTP expiry** = 600 s*. Les deux se changent ENSEMBLE — un délai annoncé faux se paie en
    support, et l'utilisateur n'a aucun moyen de savoir lequel des deux ment.
+   **Sécurité (audit 12/2026) : régler AUSSI la longueur du code à 8 chiffres** (*Authentication →
+   Email → Email OTP length*). Un code à 6 chiffres valable une heure n'offre que 10⁶ combinaisons,
+   et GoTrue ne tient **aucun compteur de tentatives PAR COMPTE** (400 codes faux acceptés d'affilée
+   sur banc, le vrai code ensuite toujours valide) : 8 chiffres + 10 min + la limite de débit
+   ci-dessous sont la seule barrière contre un essai de force brute distribué. L'app accepte un code
+   de n'importe quelle longueur — aucune modification du code n'est nécessaire.
 
 Si vous utilisez un SMTP grand public (ex. **Gmail** : hôte `smtp.gmail.com`, port `587`,
 « mot de passe d'application »), l'expéditeur doit être votre propre adresse — les services
@@ -294,7 +300,9 @@ adresses non vérifiées de la liste d'attente admin, mais ce n'est **pas** une 
 une adresse peut redemander un code indéfiniment tant qu'elle n'est pas confirmée. La seule vraie
 protection est côté GoTrue, hors de ce dépôt : Supabase → *Authentication → Rate Limits* (débit
 d'envoi d'e-mails, tentatives par IP) — à vérifier/ajuster à chaque déploiement, en particulier si
-le SMTP par défaut de Supabase (limité) est remplacé par Brevo.
+le SMTP par défaut de Supabase (limité) est remplacé par Brevo. La limite par IP sur *Verify* ne
+protège PAS d'un attaquant à plusieurs IP : la baisser, et activer un CAPTCHA
+(*Authentication → Settings*) si disponible, complète la longueur et le délai du code (§ 1.3).
 
 ### 1.4 Relier l'app à Supabase
 Dans `index.html`, la constante `SUPA` (`url` + `key` *publishable*) doit pointer vers votre projet
@@ -315,6 +323,14 @@ politiques RLS, pas du secret de cette clé).
 ### 1.6 Gouvernance (au choix)
 - **Validation des comptes** : *Moi → Administration → Règles* → « Valider chaque nouveau compte ».
   Chaque nouveau compte reste « en attente » jusqu'à votre approbation.
+  **Sécurité (audit 12/2026) : sur une instance réelle, ACTIVEZ cette validation, ou désactivez
+  l'inscription publique** (*Authentication → Providers → Email → « Allow new users to sign up »*).
+  Par défaut `require_approval` vaut `false` et le reste (une instance neuve a besoin d'un premier
+  compte non bloqué pour se nommer admin, cf. § 1.5) : tant qu'elle est désactivée ET l'inscription
+  ouverte, QUICONQUE connaît l'URL Supabase et la clé publiable (toutes deux publiques) peut se créer
+  un compte aussitôt « approuvé » — avec le stockage, les partages, et surtout l'accès à la **clé IA
+  de l'établissement** (`ia_take`, gardée par la seule `is_approved()`). À régler avant toute
+  ouverture au-delà de l'équipe de test.
 - **Rôles de bibliothèque** : lecteur (consultation), éditeur (rédaction), admin (gestion des
   membres). Le statut *brouillon* masque une fiche non validée aux lecteurs — et, depuis v5.149.0 (A796), c'est le
   SERVEUR qui l'applique : un brouillon (aide ou protocole) n'est pas envoyé à l'appareil d'un lecteur, ni ses images,
