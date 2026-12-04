@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## [6.7.1] — 2026-12-04
+La recherche hebdomadaire du serveur se dit dans la carte d'état de la veille (A1046). Rien à faire sur le serveur.
+
+- **« Cherchée aussi par le serveur, chaque semaine : dernier passage le … »** remplace la phrase isolée « Préparée par
+  le serveur le … ». Elle est la seconde ligne, en petit et en gris, de la carte « Vérifiée le … · n éléments suivis ».
+  Si la lecture par l'IA s'est arrêtée, la raison s'ajoute dans la même carte, avec son glyphe △.
+
 ## [6.7.0] — 2026-12-04
 La veille suit le périmètre d'un protocole (A1044-A1045). **Serveur : la fonction `ia` est à redéployer**
 (`supabase functions deploy ia`) ; aucun schéma à rejouer. Sans ce redéploiement, les termes se trouvent d'après
@@ -455,16 +462,3 @@ Les cas de la semaine (A895). Ni schéma ni fonction à redéployer.
 - Un cas n'est écrit par votre IA que lorsque vous le touchez : rien n'est dépensé d'avance.
 - « ✓ fait cette semaine » marque le cas joué jusqu'au bout.
 - « Un autre cas clinique » garde le choix libre de l'élément.
-
-## [5.187.0] — 2026-12-01
-Le plafond de la lecture d'office est compté par le serveur, tous appareils confondus (A894). **Serveur à rejouer
-(`supabase/schema.sql`), PUIS fonction `ia` à redéployer — dans cet ordre.**
-- Lecture d'office : le nombre de lectures du jour est tenu par le serveur pour votre compte. Deux appareils allumés
-  ne dépassent plus le plafond que vous avez réglé.
-- Veille et IA : « N lectures aujourd'hui, tous appareils confondus ».
-- Au plafond, le serveur refuse avant d'appeler votre IA : rien n'est dépensé.
-- Tant que le serveur n'est pas mis à jour, le compte reste par appareil, comme en 5.186. Si la fonction est
-  redéployée avant le schéma, la lecture d'office s'arrête (sans rien dépenser) jusqu'au rejeu du schéma.
-- Le jour du serveur est en temps universel : le compte repart vers 1 h ou 2 h du matin en France.
-- Non vérifié sur un projet Supabase : le schéma, ses tests et la fonction sont à jouer par vous ; le nouveau SQL a
-  été éprouvé dans une base locale.

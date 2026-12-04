@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A1045** à la v6.7.0 (lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A1046** à la v6.7.1 (lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -654,6 +654,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1043 | `lot-v6-6.md` | Une lecture peut porter l'article : son texte extrait sur l'appareil (ou collé) toujours, le PDF en plus chez Claude, Gemini et ChatGPT ; une note sur le droit de le transmettre ; HAS et SFMU lisibles (amende A872) |
 | A1044 | `lot-v6-7.md` | Un protocole à plusieurs sujets est suivi sujet par sujet : ses sections, un descripteur MeSH vérifié chacun, la réunion des sujets ; le plus large s'efface, le terme d'un protocole voisin est retiré ; corrigé sujet par sujet (complète A885, A1041) |
 | A1045 | `lot-v6-7.md` | L'IA écrit le descripteur de chaque sujet (titre et titres de sections seulement), MeSH le vérifie ; sans IA, la règle du titre par sujet ; fonction `ia` à redéployer (tâche `mesh`) |
+| A1046 | `lot-v6-7-1.md` | La recherche du serveur se dit en seconde ligne de la carte d'état de la veille : « Cherchée aussi par le serveur, chaque semaine : dernier passage le … » (amende A897) |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |

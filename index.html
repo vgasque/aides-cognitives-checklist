@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-uw46lWz0q6BRTfc9UEFOeLzCqMS5+BZbaH4bMtLQygY='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-RdOGdSrSEsyrRZYRwTk4IGPyv375MkDYY5NAuwwXDsQ='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3765,7 +3765,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .vi-ck{flex:none;display:grid;place-items:center;color:var(--act)}
   .vi-dis .su-l{color:var(--ink-2)}
   .lib-ia{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:var(--t-body);font-weight:600}   /* A899 : l'interrupteur « L'IA peut lire cette bibliothèque », dans « Gérer la bibliothèque » */   /* A898 : un niveau que l'établissement n'ouvre pas — grisé, avec sa raison écrite dessous ; pas un bouton */
-  .vj-l{margin:0 0 12px}   /* A897 : la ligne « Préparée par le serveur… », sous la ligne d'état de la veille */
+  .vj-l{display:block;margin-top:2px;font-size:var(--t-meta);font-weight:400;color:var(--ink-2)}   /* A897, A1046 : la recherche app fermée, en seconde ligne de la carte d'état */
   .vi-bars{display:flex;align-items:flex-end;gap:8px;height:72px;padding:12px 0 4px}
   .vi-bar{flex:1;min-width:0;border-radius:var(--r-1) var(--r-1) 0 0;background:var(--primary-soft);border:1px solid var(--act);border-bottom:0}
   .vi-bar.on{background:var(--act)}
@@ -11923,7 +11923,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.7.0';
+const APP_VERSION='6.7.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -15074,7 +15074,7 @@ function veilleViewHtml(){if(!veilleActive())return veilleOffHtml();const suivis
     :_vlBusy?`<div class="vl-st"><span>Recherche en cours…</span>${regl}</div>`
     :_iaAuto?`<div class="vl-st"><span>Lecture d’office par votre IA… ${iaAutoFait()} sur ${ia.auto.n} aujourd’hui</span>${regl}</div>`
     :_vlErr?`<div class="vl-st warn"><span><b>PubMed n’a pas répondu.</b> La liste date de la dernière recherche réussie.</span><button type="button" class="linkbtn" data-vlrun>Réessayer</button></div>`
-    :`<div class="vl-st"><span>${veille.at?'Vérifiée le '+suiviDay(veille.at):'Pas encore vérifiée'} · ${nb(regles.length,'élément')} suivi${regles.length>1?'s':''}</span>${regl}</div>`+vjobLigneHtml();   // A897
+    :`<div class="vl-st"><span><span>${veille.at?'Vérifiée le '+suiviDay(veille.at):'Pas encore vérifiée'} · ${nb(regles.length,'élément')} suivi${regles.length>1?'s':''}</span>${vjobLigneHtml()}</span>${regl}</div>`;   // A897 ; A1046 : la recherche app fermée, en seconde ligne de la même carte
   /* A948 : les filtres ne disent que l'ÉTAT, sur une ligne (`.vl-tabs`) — la source est écrite sur la parution. */
   let h=st+`<div class="su-bar"><div class="su-chips vl-tabs" role="group" aria-label="Parutions">${[['lire','À lire · '+nLire],['star','En avant'+(nStar?' · '+nStar:'')],['lues','Lues'],['ecart','Écartées']].map(([v,l])=>`<button type="button" class="mdb-chip${T===v?' on':''}" data-vltab="${v}" aria-pressed="${T===v}">${l}</button>`).join('')}</div></div>`;
   if(suivis.length>1){const en=F&&suiviEnt(F);h+=`<div class="su-bar"><button type="button" class="mdb-chip${F?' on':''}" data-vlfel aria-haspopup="listbox" aria-expanded="false">${esc(en?(String(en.title||'').trim()||'Sans titre'):'Tous les éléments')}<span aria-hidden="true">▾</span></button></div>`;}
@@ -15352,7 +15352,9 @@ async function vjobSync(){if(_vjBusy){_vjEncore=true;return;}if(!Auth.signedIn()
 // Ce que la page de veille dit du passage du serveur (une ligne, ou rien).
 const VJOB_ARRET={change:'votre IA a changé depuis',cle:'votre clé est à ressaisir',modele:'le modèle n’est plus disponible',refuse:'le serveur a refusé',debit:'votre fournisseur a refusé (trop de demandes, ou crédit épuisé)',coupe:'une réponse était trop longue',refus:'votre IA a décliné une demande',demande:'une demande était trop longue pour ce modèle',fournisseur:'votre fournisseur n’a pas répondu'};
 function vjobLigneHtml(){if(!vjob.tier||!vjob.at||!vjobDispo())return '';const d=new Date(vjob.at),h=d.getHours();
-  return `<p class="hint vj-l">Préparée par le serveur le ${esc(suiviDay(vjob.at))} à ${h}\u00a0h${vjob.arret&&Object.prototype.hasOwnProperty.call(VJOB_ARRET,vjob.arret)?'. La lecture par votre IA s’est arrêtée\u00a0: '+esc(VJOB_ARRET[vjob.arret])+'. Elle reprendra la semaine suivante':''}.</p>`;}
+  /* A1046 (l'auteur : « ça sort un peu de nulle part et ça n'apparaît pas mis en forme ; reste discret, pas un bandeau
+     de plus ») : une seconde ligne de la carte d'état, en petit et en gris, qui dit ce que le serveur a fait. */
+  return `<span class="vj-l">Cherchée aussi par le serveur, chaque semaine\u00a0: dernier passage le ${esc(suiviDay(vjob.at))} à ${h}\u00a0h${vjob.arret&&Object.prototype.hasOwnProperty.call(VJOB_ARRET,vjob.arret)?`<br><span class="su-late" aria-hidden="true">△</span> Lecture par votre IA arrêtée\u00a0: ${esc(VJOB_ARRET[vjob.arret])}. Elle reprendra la semaine suivante.`:'.'}</span>`;}
 setTimeout(()=>{vjobSync().then(()=>veilleRun(false),()=>veilleRun(false));},8000);window.addEventListener('online',()=>{veilleRun(false);});
 /* ===== APPRENDRE — LA RÉVISION SANS IA (A853 — lot 3 de la cible A850) =====
    Des exercices tirés du TEXTE d'une aide ou d'un protocole, par le code seul : rien n'est inventé, rien ne part de
