@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-SAtOe9qGLmK5fQ6Dl83R+oXK8Vz9HcCOUwUwhy+AGGQ='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Al/B3fln7Gofo8OegTCfMn0++8rDmB1xE/Gl7+R8k8k='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11922,7 +11922,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.5.2';
+const APP_VERSION='6.5.3';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -36102,9 +36102,9 @@ async function imgPlan(datas,budget,enc,prog,stop){
    capture de 205 Ko, qui gagne 20 %, passait devant une photo de 2 Mo qui en gagne 12 — l'exemple montré n'était pas
    l'image que l'auteur sait lourde), puis l'octet gagné. PURE. */
 function imgPlanDit(plan){const v=[...plan.map.entries()],q=v.filter(([,r])=>IMG_PALIERS[r.p].dim>=1180),t=v.filter(([,r])=>IMG_PALIERS[r.p].dim<1180);
-  const qMin=q.length?Math.round(Math.min(...q.map(([,r])=>IMG_PALIERS[r.p].q))*100):0,dMin=t.length?Math.min(...t.map(([,r])=>IMG_PALIERS[r.p].dim)):0;
+  const qMin=q.length?Math.round(Math.min(...q.map(([,r])=>IMG_PALIERS[r.p].q))*100):0,qMax=q.length?Math.round(Math.max(...q.map(([,r])=>IMG_PALIERS[r.p].q))*100):0,dMin=t.length?Math.min(...t.map(([,r])=>IMG_PALIERS[r.p].dim)):0;
   const top=v.slice().sort((a,b)=>b[1].p-a[1].p||b[1].o0-a[1].o0||(b[1].o0-b[1].o)-(a[1].o0-a[1].o)).slice(0,3).map(([d,r])=>({avant:d,apres:r.data,oa:r.o0,ob:r.o}));
-  return {q:q.length,qMin,t:t.length,dMin,inchangees:plan.n-v.length,top};}
+  return {q:q.length,qMin,qMax,t:t.length,dMin,inchangees:plan.n-v.length,top};}
 // L'encodeur réel : une data-URL réencodée par le canvas (même encodeur que `downscale`).
 function imgEnc(data,dim,q){return new Promise(res=>{const img=new Image();img.onload=()=>{let r=null;try{r=_imgEncode(img,dim,q);}catch(e){}res(r);};img.onerror=()=>res(null);img.src=data;});}
 // Applique un plan à une aide ou un protocole (galerie ET images de bloc, qui partagent la même data). Rend le nombre d'images changées.
@@ -36232,7 +36232,7 @@ function imgCmpPaint(box,dit,i){if(!box||!dit.top.length){if(box)box.innerHTML='
 const imgKo=n=>n>=1048576?imgMo(n):Math.max(1,Math.round(n/1024))+' Ko';
 /* Les lignes que dit un plan (feuille et bande) — ✓ ce qui ne se voit pas, △ ce qui peut se voir, le reste. */
 function imgPlanLignes(dit,plan){const L=[];
-  if(dit.q)L.push(`<span><b class="imgz-ok">✓</b> ${nb(dit.q,'image')} réencodée${dit.q>1?'s':''} à qualité ${dit.qMin} %, taille gardée — à l’écran, la différence ne se voit pas.</span>`);
+  if(dit.q)L.push(`<span><b class="imgz-ok">✓</b> ${nb(dit.q,'image')} réencodée${dit.q>1?'s':''} à qualité ${dit.qMax>dit.qMin?dit.qMin+' à '+dit.qMax:dit.qMin} %, taille gardée — à l’écran, la différence ne se voit pas.</span>`);
   if(dit.t)L.push(`<span class="imgz-w">△ ${dit.t>1?'Les '+dit.t+' plus lourdes passent':'La plus lourde passe'} à ${dit.dMin.toLocaleString('fr-FR')} px : un petit texte peut devenir moins net. Comparez.</span>`);
   if(dit.inchangees)L.push(`<span class="imgz-s">${dit.inchangees>1?'Les '+dit.inchangees+' autres ne changent pas.':'L’autre ne change pas.'}</span>`);
   if(!plan.ok)L.push(`<span class="imgz-w">△ Même compressées, elles pèseraient ${imgMo(plan.apres)} : ce qui dépasse ${IMG_MAX_MO} Mo n’entrera pas.</span>`);

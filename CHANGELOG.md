@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## [6.5.3] — 2026-12-04
+Trois corrections d'après les retours de l'auteur (A1038-A1040). Rien à faire sur le serveur ; aucun changement du
+modèle des aides ni des protocoles.
+
+- **Apprendre › les cas de la semaine** : un cas compte comme fait dès que la correction est montrée (plus seulement
+  après « Alors, vous l'aviez ? ») et s'affiche « ✓ fait cette semaine · revoir le cas ». Le toucher de nouveau
+  réaffiche le même cas **sans redemander à l'IA** : le texte écrit la première fois est gardé sur l'appareil pour la
+  semaine. Un cas commencé puis arrêté dit « commencé · reprendre le cas », sans nouvelle demande non plus.
+  « Changer de chapitre » reste un geste qui demande un nouveau cas.
+- **Apprendre sans IA › textes à trous** : une ligne à compléter montre ce qui la précède dans sa liste (la phrase qui
+  l'introduit, la ligne d'avant), en gris. Une ligne qui commence par « OU », « ET », « sauf »… sans rien au-dessus
+  n'est plus proposée.
+- **Import (Notion…) › images** : le plafond se dit comme un TOTAL — « 24 images · 11,4 Mo au total — 10 Mo au plus
+  par protocole » ; aucune image seule n'a besoin de faire 10 Mo. L'exemple « à 100 % » de la feuille de compression est
+  désormais la plus lourde des images les plus compressées, et la qualité se dit en plage (« 70 à 78 % »).
+
 ## [6.5.2] — 2026-12-04
 Deux retours sur l'accueil du téléphone (A1036-A1037). Rien à faire sur le serveur ; aucun changement du modèle.
 
@@ -434,14 +450,3 @@ casse, chaque « Lu » reste personnel.
 - Une publication qui concerne aussi un élément de « Perso » reste à lire pour vous.
 - Les lecteurs d'une bibliothèque et les appareils connectés temporairement n'y ont pas accès.
 - Non vérifié : deux appareils réels en production (le serveur y est à rejouer), Safari.
-
-## [5.184.0] — 2026-12-01
-Un cas clinique sur l'élément de votre choix (A891). Ni schéma ni fonction à redéployer.
-- Apprendre, « Un cas clinique » : vous choisissez l'élément — celui que l'app propose, « Au hasard », ou un autre
-  dans la liste — puis le lieu.
-- L'élément proposé est pris parmi les plus riches (une aide à étapes et à embranchements d'abord) et n'est jamais
-  l'un des deux derniers cas joués. Un texte trop court n'est pas proposé pour un cas.
-- En fin de séance, « Ne plus me le proposer » écarte un élément des propositions (sujet de la semaine, cas proposé,
-  hasard). Il reste dans les listes et se remet au même endroit.
-- « Réviser une aide ou un protocole » offre aussi « Au hasard ».
-- Ces choix restent sur l'appareil, comme les résultats de révision.
