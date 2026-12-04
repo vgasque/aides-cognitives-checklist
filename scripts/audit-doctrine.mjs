@@ -17715,6 +17715,58 @@ await sec('A1093-A1095 · revenir d’un éditeur à sa place, l’ouvrir à la 
   await page.close();
 });
 
+/* ══ A1103-A1107 — DEUXIÈME CHASSE AUX BUGS (lot v6.12.6) ══════════════════════════════════════════════════════════ */
+await sec('Session · A1103 le quai ne coupe aucun mot sur tablette debout à 130 %', async () => {
+  const page=await br.newPage({viewport:{width:820,height:1180},hasTouch:true,isMobile:true});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(()=>applyZoom(130));
+  await ouvrirFiche(page,/Anaphylaxie/);await demarrerSession(page);await calme(page,600);
+  const m=()=>page.evaluate(()=>{const d=document.getElementById('sessionDock');return [...d.querySelectorAll('.sd-key:not([hidden])')].map(k=>{const l=k.querySelector('.dp-lbl');return {t:l.textContent,cut:l.scrollWidth>l.clientWidth,w:Math.round(k.getBoundingClientRect().width)};});});
+  const a=await m();
+  await page.evaluate(()=>{for(let i=0;i<12;i++)Runtime.events.push({id:uid('e'),t:Date.now(),label:''});paintTkKey();});await calme(page,300);
+  const b=await m();
+  t('A1103 · tablette 820 px, texte à 130 % : aucun nom du quai coupé (« Bronchospasme » entier), et la largeur des touches ne bouge pas quand « Horodater » se compte',
+    a.length>=4&&!a.some(x=>x.cut)&&!b.some(x=>x.cut)&&a.every((x,i)=>Math.abs(x.w-b[i].w)<=1),JSON.stringify({a,b}));
+  await page.close();
+});
+await sec('Éditeurs · A1104 code et date de validation alignés', async () => {
+  const page=await br.newPage({viewport:{width:1280,height:900}});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(()=>applyZoom(130));
+  await page.evaluate(()=>{openEdit(fiches[0].id);});await calme(page,900);
+  await page.evaluate(()=>{const x=document.querySelector('[data-identtgl][aria-expanded="false"]');if(x)x.click();});await calme(page,400);
+  const y=await page.evaluate(()=>{const r=[...document.querySelectorAll('.row2')].find(x=>x.offsetParent);return r?[...r.querySelectorAll('input')].map(i=>Math.round(i.getBoundingClientRect().top)):null;});
+  t('A1104 · bureau, texte à 130 % : le champ « Date de validation » est à la hauteur du champ « Code » (l’étiquette qui passe à la ligne ne le descend plus)',
+    !!y&&y.length===2&&Math.abs(y[0]-y[1])<=1,JSON.stringify(y));
+  await page.close();
+});
+await sec('Données · A1105-A1106 nom de l’export, import vers une bibliothèque vide', async () => {
+  const page=await br.newPage({viewport:{width:1280,height:900},timezoneId:'Europe/Paris'});
+  await page.addInitScript(()=>{const off=Date.parse('2026-12-04T23:30:00Z')-Date.now(),D=Date;class FD extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+off);}static now(){return D.now()+off;}}window.Date=FD;});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const r=await page.evaluate(async()=>{let n=null,txt=null;dlBlob=async(b,x)=>{n=x;txt=await b.text();};const p=exportData([fiches[0]],'aides-cognitives',null,[]);await __acCalme(400);const y=document.querySelector('#confirmModal.on #confirmNo');if(y)y.click();await p;await __acCalme(200);return {n,txt};});   // « Sans les fichiers joints » si la question est posée
+  t('A1105 · un export fait à 00 h 30 (heure de Paris) le 5 décembre porte la date du 5, pas celle de la veille',
+    r.n==='aides-cognitives-2026-12-05.json',r.n);
+  // Destination vide : le Perso d'un appareil neuf (on vide ici les exemples, sans passer par l'import).
+  await page.evaluate(()=>{fiches=[];protocols=[];});
+  await page.evaluate((t)=>{const o=JSON.parse(t);o.fiches=[o.fiches[0],Object.assign({},o.fiches[0],{id:'a1106b',title:'A1106 — deux'})];readImportFile(new File([JSON.stringify(o)],'export.json'));},r.txt);
+  await page.waitForFunction(()=>document.getElementById('impModal').classList.contains('on'),null,{timeout:5000}).catch(()=>{});
+  await page.click('#impGo');await calme(page,800);
+  const q=await page.evaluate(()=>({conf:document.getElementById('confirmModal').classList.contains('on'),n:fiches.length}));
+  t('A1106 · vers une bibliothèque vide, l’import de deux éléments ne demande pas « Fusionner · REMPLACER » et les écrit',
+    !q.conf&&q.n===2,JSON.stringify(q));
+  await page.close();
+});
+await sec('Veille · A1107 deux états vides ne se touchent pas', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  await page.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(()=>setHomeTab('veille'));await calme(page,800);
+  const g=await page.evaluate(()=>{const e=[...document.querySelectorAll('main .empty+.empty')].filter(x=>x.offsetParent);return e.map(x=>Math.round(x.getBoundingClientRect().top-x.previousElementSibling.getBoundingClientRect().bottom));});
+  t('A1107 · Veille : « Rien à lire » et « Pas encore reçues » séparées de 12 px',g.length>=1&&g.every(x=>x>=12),JSON.stringify(g));
+  await page.close();
+});
+
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

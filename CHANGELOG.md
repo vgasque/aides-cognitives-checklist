@@ -1,6 +1,6 @@
 # Journal des modifications
 
-## [6.12.5] — 2026-12-04
+## [6.12.7] — 2026-12-04
 Le dock du téléphone redessiné (demandé par l'auteur, sur capture d'iPhone ; A1102). Rien à faire sur le serveur ; aucun
 changement du modèle.
 
@@ -11,6 +11,26 @@ changement du modèle.
   mot voisin. Le glissé du doigt garde la même largeur.
 - **Les onglets inactifs en gris, l'onglet courant en gras** : la barre se lit d'un coup d'œil, la pastille reste le
   seul aplat (piste choisie par l'auteur parmi trois aperçus).
+
+## [6.12.6] — 2026-12-04
+Deuxième chasse aux bugs, indépendante de la première (demandée par l'auteur ; chaque défaut reproduit et mesuré dans
+l'app en marche, A1103-A1107). Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **Le quai de session ne coupe plus le nom d'une complication (A1103).** Sur tablette debout (iPad, 800 à 820 px) et
+  au bureau à 1 200 px, avec le texte à 130 %, « Bronchospasme » s'affichait « Bronchospasm » : « Horodater » gardait
+  une place taillée pour le grand texte alors que le quai avait réduit ses mots. Les touches se partagent maintenant la
+  place au corps réel ; « Tout voir » revient sur une ligne.
+- **Éditeurs : le champ « Date de validation » est à la hauteur du champ « Code » (A1104)** — il descendait de 21 à
+  53 px quand son étiquette passait à la ligne.
+- **Un export fait juste après minuit porte la bonne date (A1105)** — il prenait celle de la veille entre minuit et 1 h
+  (2 h l'été).
+- **Restaurer un export sur un appareil neuf ne demande plus « Fusionner ou REMPLACER » une bibliothèque vide
+  (A1106).** L'import s'écrit directement ; la question reste quand la bibliothèque contient déjà quelque chose.
+- **Veille : les deux cartes vides ne sont plus collées (A1107)** — « Rien à lire » et « Pas encore reçues » se
+  touchaient.
+- Passés au crible sans autre défaut : dix tailles d'écran en clair et en sombre, texte à 100, 115 et 130 % ; chaque
+  contrôle de 18 écrans et des menus qu'ils ouvrent ; 50 parcours aléatoires de 40 gestes ; une session complète ;
+  la rotation d'une tablette en session ; un export réimporté sur un appareil neuf, identique champ par champ.
 
 ## [6.12.4] — 2026-12-04
 Chasse aux bugs (demandée par l'auteur ; chaque défaut reproduit et mesuré dans l'app en marche, A1099-A1101). Rien à
@@ -290,133 +310,3 @@ Trois retours sur la v6.5.0 (A1033-A1035). Rien à faire sur le serveur ; aucun 
   et « Moi » n'étaient plus serrés à droite. « Bibliothèques » garde la largeur de son mot.
 - **En thème sombre, le sélecteur À faire · Veille · Apprendre** se détache de la page (fond de carte, bord, pastille
   plus claire) : on voit que c'est lui qui change la vue. Le thème clair ne change pas.
-
-## [6.5.0] — 2026-12-03
-L'audit d'interface mis en œuvre, en huit parties (A959-A1032) : toutes les propositions des 23 planches, variante A
-quand il y avait un choix. Rien à faire sur le serveur ; aucun changement du modèle des aides ni des protocoles.
-Non vérifié sur un vrai iPhone (WebKit absent du poste de publication) : en particulier le champ de recherche en tête
-de l'accueil, clavier ouvert.
-
-**Avant la session, le menu ⋯ d'une aide**
-- Avant la session, l'écran d'une aide commence par « Quand l'utiliser » : le sur-titre « Avant la session » et
-  la carte « Prendre en main cette aide » sont retirés.
-- Les états « à relire », « brouillon », « à compléter » se lisent en texte gris dans la ligne d'information ; une
-  aide d'exemple dit « exemple ».
-- Le bouton de départ dit « Démarrer », sur une ligne.
-- S'entraîner : une seule porte, la touche « ▲ Exercice ». Elle propose « Exercice libre » ou « Exercice guidé »
-  et le choix démarre aussitôt ; il n'y a plus d'exercice « armé » à confirmer.
-- Menu ⋯ d'une aide en session : Moniteur, Partager la session…, Recommencer le parcours, Thème — rien d'autre.
-- Menu ⋯ avant la session : Modifier en premier, Partager la session…, Ajouter à une collection…, Exporter…
-  (fichier ou PDF), Plus › (versions, dupliquer, lien direct, historique des sessions). « Thème » se règle dans
-  Moi › Affichage.
-- En lecture seule, le menu ne montre plus « Modifier » grisée : une ligne dit « Lecture seule dans « … » ».
-- « Ma version écrasée » s'appelle « Versions ».
-
-**La session au téléphone**
-- En session au téléphone, la touche « Fin » du quai garde une zone touchable d'au moins 44 px de large, quel que soit
-  le nom de la complication voisine (elle tombait à 32 px à côté de « Bronchospasme ») ; c'est le nom le plus long qui
-  cède.
-- L'en-tête de session tient sur une ligne : le titre, puis le discriminant (« · adulte »), qui n'est plus seul en tête
-  de ligne. La catégorie n'est plus répétée dans la barre d'une aide.
-- Dans la capsule, le nom du minuteur prêt s'écrit en entier quand le compteur voisin peut lui céder de la place
-  (« ▸ CYCLE RCP », plus « CYCLE RC »).
-- Sous un bloc, « Cochez les 4 restantes » devient un texte, « 4 étapes restantes » ; le bouton « Continuer — … → »
-  n'apparaît que lorsque le bloc est coché, à la même place.
-- Le bouton « Vérifier » d'un bloc s'appelle « Relire à voix haute » (le guide et le glossaire suivent).
-- Sur l'accueil, « Terminer… » s'écrit « Terminer ». Au quai, la touche reste « Fin » : « Terminer » n'y tient pas
-  sans réduire les autres mots.
-
-**« Tout voir »**
-- **« Tout voir » : un mot, une porte, trois vues.** Avant la session, l'en-tête porte un seul bouton « Tout voir »
-  (à la place de « Page ») ; il ouvre une feuille à trois vues, Liste · Page · Schéma. En session, « Tout voir » au
-  quai montre les mêmes trois vues. La Liste est l'ancienne feuille « Se repérer ». Le bouton « Schéma » de l'en-tête
-  au bureau disparaît : le schéma est une vue de « Tout voir ».
-- **La dernière vue choisie est retenue sur l'appareil** (Liste, Page ou Schéma) ; sans choix, « Tout voir » s'ouvre
-  sur la Page, comme avant.
-- **Tablette tenue debout :** en « Tout voir », la colonne des minuteurs se replie dans la capsule, comme au
-  téléphone ; la feuille tient à 100 % sans défiler de côté (ACR d'exemple, 820 × 1180). Les minuteurs restent à un
-  toucher (la capsule) et reviennent en colonne dès qu'on quitte « Tout voir » ou qu'on tourne la tablette.
-
-**Navigation, « Suivi », « Moi »**
-- **Navigation : les mêmes quatre lieux au téléphone et au bureau** — Accueil, Bibliothèques, Suivi, Moi. Le bureau
-  passe de 7 entrées à 4.
-- **« Suivi », un lieu neuf** : À faire, Veille et Apprendre y sont trois onglets, au téléphone comme au bureau. Ils
-  quittent « Moi » (téléphone) et la colonne (bureau).
-- **« Sessions » devient une rangée de l'accueil** (« historique, rejoindre ») ; la bande d'une session en cours
-  reste en tête de l'accueil.
-- **Au téléphone, la recherche est un champ en tête de l'accueil et des Bibliothèques**, à la place du bouton rond
-  de la barre d'onglets.
-- **« Moi » en cinq rangées d'une ligne** : le compte, « Affichage et alarmes », « Veille et IA », « Données »,
-  « Prendre en main ». « Exporter mes données », « Un problème ? » et les étiquettes du journal sont dans
-  « Données ».
-- **« Mes collections » se gèrent aux Bibliothèques** (téléphone) et dans la colonne (bureau).
-- **La page « Liens et raccourcis » disparaît** : les cinq adresses de l'application sont dans « Prendre en main ».
-- **La version s'écrit une seule fois**, au pied de « Moi ».
-
-**Éditeurs, protocoles, versions**
-- Au téléphone et sur tablette en portrait, l'éditeur d'aide s'ouvre sur un sommaire d'un écran : une rangée par
-  section (Identité, Quand l'utiliser, Ne pas oublier, le Parcours bloc par bloc, À tout moment, Minuteurs et
-  compteurs, Repères, références, contexte) et la rangée des remarques. Toucher une rangée ouvre la section seule ;
-  « ‹ » ramène au sommaire. Aucune saisie ne se perd en changeant de section. Au bureau, la page longue reste.
-- Au téléphone, le bouton flottant « Ajouter » disparaît : chaque section porte son « ＋ Ajouter ». Les pastilles
-  collantes et « Modifier ⌄ » de l'Identité disparaissent aussi.
-- Dans l'éditeur d'aide, « Relecture · n » se lit « n remarque(s) ».
-- Corrigé : « Ajouter › Bloc d'étapes » pouvait ouvrir une revue « à tout moment » au lieu du bloc ajouté.
-- Protocole en lecture : « Brouillon » se dit une fois, sous le titre, avec sa conséquence (« pas encore validé pour
-  l'usage clinique ») ; le bandeau et la pastille d'en-tête sont retirés.
-- Protocole : « Modifier » dans l'en-tête pour qui peut modifier ; le bouton de thème quitte l'en-tête (il est dans
-  le menu ⋯ et dans Moi › Affichage).
-- Éditeurs : « Document (PDF) » ouvre directement le sélecteur de fichier tant qu'aucun PDF n'existe à proposer.
-- « Versions précédentes » : chaque version dit d'où elle vient (« avant modification », « remplacée par un autre
-  appareil ») ; « Ma version écrasée » devient « Versions ».
-- Un protocole garde désormais une version avant chaque séance de modification, comme une aide. Ouvrir un éditeur
-  puis le quitter sans rien changer ne crée plus de version.
-
-**Import, Bibliothèques**
-- **Importer plusieurs fichiers d'un geste ouvre un seul atelier** : une rangée par élément, avec son fichier
-  d'origine en petit, sa bibliothèque et sa catégorie ; un seul « Importer n éléments ». Avant : un atelier par
-  fichier, l'un après l'autre.
-- Un fichier illisible parmi plusieurs n'arrête pas les autres : il est nommé dans l'atelier.
-- Le même élément présent dans deux fichiers choisis ensemble (deux exports de la même bibliothèque) : les deux
-  rangées se nomment, seule la plus récente part cochée.
-- « Remplacer une bibliothèque » n'est proposé que pour un fichier importé seul ; à plusieurs fichiers, les éléments
-  s'ajoutent toujours, et l'atelier le dit.
-- Avec une seule rangée, l'atelier n'affiche plus « Tout cocher », le compte ni le bandeau « Ranger dans ».
-- Dans « Créer », la porte s'appelle « Importer un fichier » (elle acceptait déjà les pages Markdown et les exports
-  Notion).
-- **Bibliothèques, avec une seule bibliothèque, sur tablette en paysage et ordinateur** : deux colonnes au lieu de
-  trois ; le nom de la bibliothèque est écrit une fois, en tête de ses catégories ; « Tout » en tête de la liste des
-  catégories ; « Gérer… » en bas.
-- Le filtre « Catégorie » disparaît là où la colonne des catégories est à l'écran.
-- « À relire » et « Avec des tâches » ne sont plus des « types » : ce sont deux pastilles à cocher, qui se combinent
-  avec « Aides » ou « Protocoles ». La pastille du type dit ce qu'elle montre (« Aides et protocoles »).
-
-**Bibliothèques partagées, Administration**
-- Une invitation à rejoindre une bibliothèque est une carte en tête de l'accueil, avec « Refuser » et « Rejoindre » :
-  elle reste tant qu'on n'a pas répondu. Le message de 8 secondes « à voir dans Moi » est retiré. Pour
-  l'administrateur, une demande de bibliothèque en attente a la même carte (« Refuser » · « Créer »). Jamais pendant
-  une session.
-- « Gérer la bibliothèque » : la fenêtre porte le nom de son bouton ; le nom s'enregistre en quittant le champ
-  (« Annuler · Enregistrer » sont partis) ; les invités en attente sont listés à part des membres ; la phrase sous
-  « L'IA peut lire cette bibliothèque » décrit la position de l'interrupteur.
-- Moi › Bibliothèques : pour un lecteur ou un éditeur, « Quitter « nom »… » est une rangée, au lieu d'un chevron.
-- Administration › Règles : six rangées qui disent la règle en vigueur ; chacune ouvre sa page. Aucune règle ne change.
-  Le chemin du fichier de la veille app fermée n'est plus affiché.
-- Catalogue : le compte d'une bibliothèque dit « brouillon », « à relire », « à revérifier », comme ses rangées.
-- En-tête d'une aide ou d'un protocole partagé : « modifiée par audit-admin » au lieu de l'adresse entière.
-- Suivi : le type de tâche « À compléter » s'appelle « À enrichir » (les tâches existantes sont gardées).
-
-**Ce qui sort de l'appareil, petits écrans**
-- **La veille est éteinte à l'installation.** Aucune requête ne part vers PubMed, la HAS ou Crossref avant que vous
-  ayez touché « Activer la veille », sur la page « Veille », qui écrit d'abord ce qui partira. « Sans compte, rien ne
-  quitte cet appareil » est de nouveau vrai sans réserve. Là où la veille avait déjà servi, elle reste active ; avec un
-  compte, l'activation suit vos appareils. La veille app fermée et la lecture d'office ne font rien sans activation.
-- Tant qu'elle n'est pas activée, la page « Veille » est une seule carte ; « Veille et IA », « Moi » et l'identité des
-  éditeurs écrivent « éteinte ».
-- **Partager cette session** (en direct) : la feuille dessine tout de suite ses trois étapes et le cadre du code ;
-  seul le code attend.
-- **Compte-rendu** : plus de « Chronologie des actions » vide ; un minuteur écrit l'heure de son lancement (pour les
-  sessions faites depuis cette version) ; un seul bouton, « Enregistrer… », qui propose le PDF ou le fichier.
-- **Créer** : la note sur l'état des fichiers importés est dans l'atelier d'import.
-- **Bienvenue** : plus de ✕ en double de « Partir de zéro ».
-- Registre RGPD mis à jour (`docs/deploiement-et-conformite.md` § 3.4, 3.8, 3.10). Rien à rejouer sur le serveur.

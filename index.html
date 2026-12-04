@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-BQ6eZp3WrdQ2Ng4/MfE8qJmXHbZmbaWxIcva/a9CW2w='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-6kowl5Rq4YO6ACOPk8uCeLeR1hhHRFky20GzlCk2vLE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -1959,6 +1959,16 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      d'un pixel quand le mot change (T8). */
   html:not(.zw360) .sd-in:not(:has(.sd-start:not([hidden]))) #allBtn{flex:1 1 calc(5em + 16px)}
   html:not(.zw360) .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex:1 1 calc(6.4em + 16px)}
+  /* A1103 — LES BASES SUIVENT LE CRAN. Taillées sur le mot à 13,5 px et 8 px de rembourrage, elles gardaient cette largeur
+     quand le quai descendait à 12 puis 11 px (rembourrage 2 puis 1 px) : sur tablette debout à 130 % (820 px, quai de
+     291 px à côté de la colonne d'état), « Horodater » tenait 96 px pour un mot de 42, et « Bronchospasme » était coupé
+     à 74 px de boîte pour 86 (A511 : jamais de coupe dans un mot). Mêmes proportions, au corps et au rembourrage du cran — et au dernier cran (`lbl-fit`), la base de « Horodater »
+     se resserre sur son mot nu. */
+  html:not(.zw360) #sessionDock.lbl-s:not(.lbl-fit) .sd-in:not(:has(.sd-start:not([hidden]))) #allBtn{flex-basis:calc(5 * var(--t-meta) + 4px)}
+  html:not(.zw360) #sessionDock.lbl-s .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex-basis:calc(7 * var(--t-meta) + 4px)}
+  html:not(.zw360) #sessionDock.lbl-xs:not(.lbl-fit) .sd-in:not(:has(.sd-start:not([hidden]))) #allBtn{flex-basis:calc(5 * var(--t-cap) + 2px)}
+  html:not(.zw360) #sessionDock.lbl-xs .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex-basis:calc(7 * var(--t-cap) + 2px)}
+  html:not(.zw360) #sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex-basis:calc(5.4 * var(--t-cap) + 2px)}   /* au dernier cran, « Horodater · n » peut passer à la ligne (deux lignes admises, A568) : c'est lui qui cède, jamais le nom d'une complication */
   /* Sous 360 px effectifs, les crans d'A465/A568 fixent « Fin » et « Tout voir » et les mots passent à la ligne : on y
      réserve deux lignes, pour que la hauteur ne dépende pas du mot (A9). */
   html.zw360 .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key{flex:1 1 0}
@@ -3863,6 +3873,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .card-date{font-size:12px;color:var(--ink-soft)}.card-date.stale{color:var(--warn);font-weight:700}
   /* (.chev supprimé v4.56.0 avec les cartes d'accueil, son seul émetteur — règle 14.) */
   .empty{text-align:center;padding:56px 20px;color:var(--ink-soft);border:1.5px dashed var(--line);border-radius:var(--r-4);background:rgba(255,255,255,.5)}
+  .empty+.empty{margin-top:12px}   /* A1107 : deux états vides à la suite (Veille : « Rien à lire » puis « Pas encore reçues ») se touchaient, bord pointillé contre bord pointillé */
   /* État vide pédagogique : même `.empty` (pointillé = grammaire « créer »), titre centré mais
      anatomie alignée à GAUCHE (une liste se parcourt). Largeur plafonnée à 780 px — palier
      déclaré du projet, pas un pourcentage — par `max-width` seul : rien ne rétrécit sur
@@ -5946,7 +5957,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .field .ed-title-in{min-height:52px;font-size:17.5px;font-weight:700}
   .field input:focus,.field textarea:focus,.field select:focus{outline:2px solid var(--act);border-color:transparent}
   .field input[type=text].val-bad,.field input[type=text].val-bad:focus{border-color:var(--crit)}   /* A660 : date de validation non comprise — la classe était posée sans règle */
-  .row2{display:flex;gap:12px}.row2>.field{flex:1;min-width:0}
+  .row2{display:flex;gap:12px;align-items:flex-end}.row2>.field{flex:1;min-width:0}   /* A1104 : les deux champs alignés par le bas — « Date de validation mois/année » passe à la ligne et descendait son champ de 21 à 53 px sous celui du code */
   /* ═══ MK-flux ÉTENDU AUX LISTES (v5.0.0, demande utilisateur : « harmoniser avec les étapes
      dans les blocs ») : même cycle que `.blk .li` — au REPOS la ligne est du TEXTE (aucun chrome,
      poignée ⠿ visible à gauche : l'affordance ne se découvre pas au tap), à l'ÉDITION le champ se
@@ -11974,7 +11985,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.12.5';
+const APP_VERSION='6.12.7';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -39100,7 +39111,7 @@ async function exportData(list,baseName,cats,protos){
   // A757 : les vidéos des protocoles voyagent dans l'archive (`videos/<id>.<ext>`), comme les PDF.
   const vidL=[];{const seen=new Set();(protos||[]).forEach(f=>(f.videos||[]).forEach(v=>{if(v&&v.id&&!seen.has(v.id)){seen.add(v.id);vidL.push(v);}}));}
   const nVid=vidL.length;
-  const nDoc=attIds.length,stamp=new Date().toISOString().slice(0,10);
+  const nDoc=attIds.length,stamp=iaJour();   // A1105 : le jour LOCAL (AAAA-MM-JJ) — `toISOString` datait de la veille tout export fait entre minuit et 1 h (2 h l'été)
   const json=JSON.stringify(out,null,2);
   let zipBlob=null,missing=0;
   if((nDoc||nVid)&&supportsAttachments()){
@@ -40385,7 +40396,11 @@ async function _importLots(lots,lbl,multi){
        la fusion n'a jamais exigé de destination unique. Détail : doctrine-js.md J198. */
     /* A1007 : …ni depuis PLUSIEURS fichiers — « remplacer par ce que j'ai coché dans trois fichiers » n'est le geste de
        personne, et la file ne le proposait jamais pour des fichiers d'un élément. L'atelier le dit (`multi.biblio`). */
-    const merge=(un&&nSel>1&&libs.length===1)?await confirmDlg('Import de '+nSel+' éléments.',{title:'Importer',yes:'Fusionner avec '+scopeLbl,no:'REMPLACER '+scopeLbl}):true;
+    /* A1106 : …ni vers une destination VIDE — remplacer rien, c'est fusionner. Sur un appareil neuf, le premier import d'un
+       export complet (le geste de la restauration) demandait « Fusionner · REMPLACER votre bibliothèque perso » sur une
+       bibliothèque sans un élément : une question sans objet, dont l'une des deux réponses se lit comme une suppression. */
+    const destVide=libs.length===1&&!fiches.some(x=>(x.library||null)===uneSeule)&&!protocols.some(x=>(x.library||null)===uneSeule);
+    const merge=(un&&nSel>1&&libs.length===1&&!destVide)?await confirmDlg('Import de '+nSel+' éléments.',{title:'Importer',yes:'Fusionner avec '+scopeLbl,no:'REMPLACER '+scopeLbl}):true;
     if(merge===null){pendingOpenImport=false;return;}
     const hasProtos=Array.isArray(imp.protocols)&&imp.protocols.length>0;
     // « par les n éléments COCHÉS », et non « par le contenu du fichier » : depuis l'atelier, les
