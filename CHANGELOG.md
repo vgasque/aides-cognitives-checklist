@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [6.10.4] — 2026-12-04
+La veille d'un élément au titre français trouve son terme (A1089-A1090). Rien à faire sur le serveur : la tâche `mesh`
+de la fonction `ia` existe depuis la 6.7.
+
+- **Le titre aussi cherché en expression entière (A1089).** « État de mal tonico-clonique » perdait « mal » (trop
+  court) et son trait d'union ; le titre entier est désormais cherché d'abord, puis ses mots comme avant.
+- **L'IA branchée écrit le terme MeSH d'un titre (A1090).** Ce qui ne servait qu'aux protocoles à plusieurs sections
+  vaut pour tout élément dont le titre ne donne pas de terme sûr : l'IA écrit le descripteur (« Status
+  Epilepticus »), l'app le vérifie dans MeSH, et le réglage le dit (« terme écrit par l'IA »). Seul le titre part,
+  au plus une fois par semaine et par élément, avec l'usage « Lire une parution » allumé et la bibliothèque ouverte à
+  l'IA. Registre RGPD § 3.4 et § 3.7 mis à jour.
+
+
 ## [6.10.2] — 2026-12-04
 La veille ne s'éteint plus à la mise à jour, et un appareil n'efface plus les choix d'un autre (A1052-A1053). Rien à
 faire sur le serveur ; aucun changement du modèle des aides ni des protocoles.
@@ -446,15 +459,3 @@ Créer un protocole avec une IA, et chercher ses valeurs dans le document joint 
   corrigée.
 - Le contrôle vaut pour tout protocole qui a un PDF joint. Il n'existe que dans l'éditeur, jamais en session.
 - Limite : un PDF numérisé, sans texte, ne peut pas être lu ; l'écran le dit.
-
-## [5.192.0] — 2026-12-01
-« L'IA peut lire cette bibliothèque » (A899). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à
-redéployer.**
-- Modifier la bibliothèque : un bloc « IA ». Son administrateur peut la fermer à l'IA ; fermer se confirme, rouvrir
-  non. Les autres membres lisent l'état.
-- Fermée : aucun de ses éléments n'est envoyé à une IA, quel que soit le réglage de ses membres — ni lecture d'une
-  parution, ni lecture d'office, ni relecture, ni cas clinique, ni veille app fermée, ni copier-coller.
-- Ces éléments restent cherchés dans PubMed, lus et révisés sans IA.
-- Le serveur refuse aussi une demande pour une bibliothèque fermée, avant de la compter.
-- Ouverte par défaut : rien ne change pour les bibliothèques existantes.
-- Limite : un autre appareil l'apprend à sa synchronisation suivante.
