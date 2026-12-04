@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.11.1] — 2026-12-04
+La veille d'un élément au titre français trouve son terme (A1089-A1090). Rien à faire sur le serveur : la tâche `mesh`
+de la fonction `ia` existe depuis la 6.7.
+
+- **Le titre aussi cherché en expression entière (A1089).** « État de mal tonico-clonique » perdait « mal » (trop
+  court) et son trait d'union ; le titre entier est désormais cherché d'abord, puis ses mots comme avant.
+- **L'IA branchée écrit le terme MeSH d'un titre (A1090).** Ce qui ne servait qu'aux protocoles à plusieurs sections
+  vaut pour tout élément dont le titre ne donne pas de terme sûr : l'IA écrit le descripteur (« Status
+  Epilepticus »), l'app le vérifie dans MeSH, et le réglage le dit (« terme écrit par l'IA »). Seul le titre part,
+  au plus une fois par semaine et par élément, avec l'usage « Lire une parution » allumé et la bibliothèque ouverte à
+  l'IA. Registre RGPD § 3.4 et § 3.7 mis à jour.
+
 ## [6.11.0] — 2026-12-04
 Les corrections de l'audit design (A1071-A1088). Rien à faire sur le serveur ; aucun changement du modèle des aides
 ni des protocoles.
@@ -459,12 +471,3 @@ Un cas sur un chapitre ; « Votre texte » dessiné comme en lecture (A904-A905)
   marquées se voient ; « + n autres lignes » montre les autres.
 - La relecture commence par un compte (« 2 manquent · 1 diffère ») ; la liste « Manque » ne garde que ce que l'app
   n'a pas retrouvé dans le texte.
-
-## [6.0.1] — 2026-12-02
-Un appareil neuf sait d'emblée que l'IA est branchée (A903).
-- Corrigé : au premier lancement sur un appareil, un cas clinique partait en copier-coller alors que la clé était
-  branchée. L'app demande désormais au serveur, au lancement, ce qui est branché ; un geste fait avant la réponse
-  l'attend.
-- Corrigé : ce même appareil pouvait rabattre ou éteindre la veille app fermée réglée sur un autre appareil. Il attend
-  maintenant de connaître les réglages du compte avant de la modifier.
-- Rien à faire sur le serveur.
