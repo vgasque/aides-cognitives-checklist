@@ -792,7 +792,7 @@ section, l'app le vérifie dans MeSH et règle avec lui une recherche bibliograp
 pas une information sur un patient ni une conduite à tenir : rien ne change au critère. La règle qui retire un terme
 déjà suivi par un protocole voisin applique le découpage que l'utilisateur a fait lui-même ; tout se corrige.
 
-**Le titre d'un élément (v6.11.1), repassé à la grille.** Même geste pour tout élément dont le titre ne donne pas de
+**Le titre d'un élément (v6.12.1), repassé à la grille.** Même geste pour tout élément dont le titre ne donne pas de
 terme sûr : l'IA écrit le nom d'un descripteur MeSH d'après le seul titre, l'app le vérifie dans MeSH. C'est encore un
 mot-clé de recherche : rien ne change au critère.
 
@@ -1136,7 +1136,7 @@ titres de sections partent aussi chez le fournisseur d'IA, une fois, quand les s
 texte ne part jamais**, ni ses rubriques passe-partout. Les termes trouvés, avec leurs numéros d'arbre MeSH, restent
 sur l'appareil avec le cache de la veille ; les corrections de l'utilisateur rejoignent les réglages de veille.
 
-**Le titre d'un élément (v6.11.1).** Un élément dont le titre ne donne pas de terme sûr dans PubMed (« trop peu
+**Le titre d'un élément (v6.12.1).** Un élément dont le titre ne donne pas de terme sûr dans PubMed (« trop peu
 d'articles », « sujets différents ») : si l'IA est branchée (§ 3.7), **son titre seul** part chez le fournisseur d'IA
 pour qu'elle écrive le descripteur MeSH, qui part ensuite vers la base MeSH pour y être vérifié. Au plus une fois par
 semaine et par élément, tant qu'aucun terme n'est trouvé ; mêmes conditions que pour les sujets d'un protocole. Sans
@@ -1212,7 +1212,7 @@ en ces termes.
 | La même clé | le serveur | le fournisseur choisi (Anthropic, Mistral AI, Google ou OpenAI) | à chaque appel, pour l'authentifier |
 | La demande : le fournisseur et le modèle affichés à l'écran (v5.178.1 : le serveur refuse s'ils ne servent plus), la consigne, les règles, le texte de l'aide ou du protocole (24 000 caractères au plus) et, selon l'usage, la question et **la réponse de révision écrite par l'utilisateur**, ou le titre, la revue, la date et le numéro PubMed d'une parution, ou le lieu d'un cas | l'appareil | le serveur, qui la transmet telle quelle au fournisseur | à chaque demande |
 | **Les sujets d'un protocole (v6.7)** : son titre et ses titres de sections « # » et « ## » (douze au plus), pour que l'IA écrive le descripteur MeSH de chacun — rien d'autre du texte | l'appareil | le serveur, qui la transmet telle quelle au fournisseur | une fois par protocole, quand ses sections changent ; seulement si l'usage « Lire une parution » est allumé et la bibliothèque ouverte à l'IA ; comptée dans le plafond du jour |
-| **Le titre d'un élément sans terme sûr (v6.11.1)** : son titre seul, pour que l'IA écrive le descripteur MeSH — rien du texte | l'appareil | le serveur, qui la transmet telle quelle au fournisseur | au plus une fois par semaine et par élément, tant que le titre ne donne pas de terme ; mêmes conditions que la ligne précédente ; comptée dans le plafond du jour |
+| **Le titre d'un élément sans terme sûr (v6.12.1)** : son titre seul, pour que l'IA écrive le descripteur MeSH — rien du texte | l'appareil | le serveur, qui la transmet telle quelle au fournisseur | au plus une fois par semaine et par élément, tant que le titre ne donne pas de terme ; mêmes conditions que la ligne précédente ; comptée dans le plafond du jour |
 | Le numéro PubMed de la parution | le serveur (pas l'appareil : PubMed ne voit pas son adresse) | PubMed (NCBI, États-Unis) | à chaque lecture d'une parution |
 | Le résumé public de la parution | PubMed | le serveur, puis le fournisseur et l'appareil | idem |
 | **L'article joint par l'utilisateur (v6.6)** : son texte, extrait SUR L'APPAREIL (pdf.js) ou collé, 90 000 caractères au plus ; et, si l'utilisateur le laisse coché, le PDF lui-même (10 Mo et 100 pages au plus) | l'appareil | le serveur, qui le transmet tel quel au fournisseur : le texte à tous ; le PDF à Anthropic, Google et OpenAI seulement (Mistral ne le reçoit jamais) | à chaque lecture où l'utilisateur a joint l'article ; alors le résumé n'est pas demandé à PubMed |

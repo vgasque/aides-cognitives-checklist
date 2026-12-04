@@ -1,16 +1,21 @@
 # Journal des modifications
 
-## [6.11.1] — 2026-12-04
-La veille d'un élément au titre français trouve son terme (A1089-A1090). Rien à faire sur le serveur : la tâche `mesh`
-de la fonction `ia` existe depuis la 6.7.
+## [6.12.0] — 2026-12-04
+Un protocole porte 20 Mo d'images (A1091). Rien à faire sur le serveur ; aucun changement du modèle. **Mettre à jour
+tous ses appareils** avant d'y ouvrir un protocole de plus de 17 Mo d'images : une version antérieure en couperait
+ce qui dépasse sa limite de lecture.
 
-- **Le titre aussi cherché en expression entière (A1089).** « État de mal tonico-clonique » perdait « mal » (trop
-  court) et son trait d'union ; le titre entier est désormais cherché d'abord, puis ses mots comme avant.
-- **L'IA branchée écrit le terme MeSH d'un titre (A1090).** Ce qui ne servait qu'aux protocoles à plusieurs sections
-  vaut pour tout élément dont le titre ne donne pas de terme sûr : l'IA écrit le descripteur (« Status
-  Epilepticus »), l'app le vérifie dans MeSH, et le réglage le dit (« terme écrit par l'IA »). Seul le titre part,
-  au plus une fois par semaine et par élément, avec l'usage « Lire une parution » allumé et la bibliothèque ouverte à
-  l'IA. Registre RGPD § 3.4 et § 3.7 mis à jour.
+- **20 Mo par protocole, 10 par aide.** Le compteur, la compression proposée, l'ajout, le collage et l'import suivent
+  le plafond de l'élément. L'aide garde 10 Mo : elle sert en session, et ses images de blocs comptent double.
+- **Une image très lourde ne fait plus échouer la lecture.** Le contrôle d'une image cédait vers 5 M de caractères
+  (≈ 3,9 Mo), avant sa propre limite de 6 M ; il est désormais linéaire.
+- **Un protocole trop lourd attend ses images au lieu d'être refusé.** Si l'envoi des images échoue, un protocole qui
+  les porte encore dépasserait la limite du serveur : il reste « à envoyer » sur l'appareil, la synchro le dit, et il
+  repart allégé quand ses images sont parties.
+- **La frappe reste fluide.** Le brouillon gardé toutes les 2,5 s ne recopie plus les images déjà enregistrées.
+  Mesuré à 20 Mo sur un processeur ralenti ×4 : 1,3 s de blocages pour 20 frappes au lieu de 4,3 s.
+- **Ce qui reste.** Chaque enregistrement automatique écrit encore l'élément entier : ≈ 0,4 s sur un téléphone modeste
+  à 20 Mo, une fois par pause de frappe.
 
 ## [6.11.0] — 2026-12-04
 Les corrections de l'audit design (A1071-A1088). Rien à faire sur le serveur ; aucun changement du modèle des aides
