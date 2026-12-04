@@ -17767,6 +17767,43 @@ await sec('Veille · A1107 deux états vides ne se touchent pas', async () => {
   await page.close();
 });
 
+/* ══ A1108 — LA COLONNE D'ÉTAT SE REPLIE SOUS 700 px DE MISE EN PAGE (lot v6.12.8) ═════════════════════════════════════ */
+await sec('Session · A1108 tablette debout à 130 % : la colonne d’état se replie dans la capsule', async () => {
+  const page=await br.newPage({viewport:{width:820,height:1180},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const etat=()=>page.evaluate(()=>{const z=zoomF(),L=s=>{const e=document.querySelector(s);return e&&e.offsetParent!==null?Math.round(e.getBoundingClientRect().width/z):null;};
+    const cb=document.getElementById('cbTimers');
+    return {side:!!document.querySelector('.read-side'),fold:document.body.classList.contains('sv-fold'),zw700:document.documentElement.classList.contains('zw700'),
+      quai:L('#sessionDock .sd-in'),bloc:L('.ov-block.cur'),capsule:cb?[...cb.querySelectorAll('.seg')].map(e=>e.className.replace('seg ','')).join(','):'',
+      volet:!!document.querySelector('.rt-dock'),page:Math.round(document.documentElement.scrollWidth-document.documentElement.clientWidth)};});
+  await page.evaluate(()=>applyZoom(130));
+  await ouvrirFiche(page,/Arrêt cardiaque/);await calme(page,500);
+  const avant=await etat();
+  t('A1108 · 820 × 1180, texte à 130 %, avant la session : pas de colonne d’état (palier `zw700`, 631 px de mise en page), aucun défilement horizontal',
+    avant.side===false&&avant.fold===true&&avant.zw700===true&&avant.page<=0,JSON.stringify(avant));
+  await demarrerSession(page);await calme(page,600);
+  const s130=await etat();
+  t('A1108 · … en session : le bloc en cours dispose de toute la largeur (≥ 560 px, il en avait 295), le quai aussi, la capsule porte le minuteur prêt et les compteurs',
+    s130.side===false&&s130.fold===true&&s130.bloc>=560&&s130.quai>=560&&/rdy/.test(s130.capsule)&&/cnt/.test(s130.capsule)&&s130.page<=0,JSON.stringify(s130));
+  await page.evaluate(async()=>{document.getElementById('cbTimers').click();await __acCalme(500);});
+  const vol=await etat();
+  await page.keyboard.press('Escape');await calme(page,400);
+  const ferme=await etat();
+  t('A1108 · … toucher la capsule ouvre le volet des minuteurs et des compteurs, Échap le referme',vol.volet===true&&ferme.volet===false,JSON.stringify({ouvert:vol.volet,ferme:ferme.volet}));
+  await page.evaluate(async()=>{applyZoom(115);await __acCalme(600);});
+  const s115=await etat();
+  t('A1108 · … à 115 % (713 px) la colonne revient d’elle-même et le bloc garde plus de 360 px',
+    s115.side===true&&s115.fold===false&&s115.zw700===false&&s115.bloc>=360,JSON.stringify(s115));
+  await page.evaluate(async()=>{applyZoom(130);await __acCalme(600);});
+  await page.setViewportSize({width:1180,height:820});await calme(page,700);
+  const pays=await etat();
+  t('A1108 · … à 130 % en paysage (908 px) la colonne est là : le repli ne vaut que sous 700 px',pays.side===true&&pays.fold===false,JSON.stringify(pays));
+  await page.setViewportSize({width:820,height:1180});await calme(page,700);
+  const retour=await etat();
+  t('A1108 · … et revenir debout la replie de nouveau, session intacte',retour.side===false&&retour.fold===true&&await page.evaluate(()=>Runtime.started===true),JSON.stringify(retour));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

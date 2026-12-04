@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## [6.12.8] — 2026-12-04
+Sur une tablette tenue debout avec le texte à 130 %, la session retrouve toute sa largeur (A1108, décision de l'auteur
+sur planche). Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **La colonne des minuteurs et des compteurs se replie quand la place manque (A1108).** Sur un iPad debout, texte à
+  130 %, elle gardait 280 px et ne laissait que 295 px aux étapes — la largeur d'un téléphone. Sous 700 px de place
+  réelle, la lecture d'une aide est maintenant celle du téléphone : les étapes prennent toute la largeur (591 px), le
+  minuteur prêt et les compteurs sont dans la capsule du haut, le reste à un toucher.
+- Rien ne change à 100 et 115 %, en paysage, ni sur un iPad de 1 024 px. Changer la taille du texte ou tourner la
+  tablette en pleine session replie ou rend la colonne sans rien perdre.
+
 ## [6.12.7] — 2026-12-04
 Le dock du téléphone redessiné (demandé par l'auteur, sur capture d'iPhone ; A1102). Rien à faire sur le serveur ; aucun
 changement du modèle.
@@ -298,15 +309,3 @@ Deux retours sur l'accueil du téléphone (A1036-A1037). Rien à faire sur le se
 - **Le petit titre en haut ne nomme plus que ce qu'on parcourt** : une collection repliée ne remplace plus « Accueil » ;
   une collection dépliée donne son nom tant qu'on est dans son contenu, puis « Accueil » revient — on ne voit plus le nom
   d'une autre collection qu'on ne fait que longer.
-
-## [6.5.1] — 2026-12-04
-Trois retours sur la v6.5.0 (A1033-A1035). Rien à faire sur le serveur ; aucun changement du modèle.
-
-- **« Veille et IA » est une page de Moi**, comme « Affichage et alarmes » : « ‹ Moi », grand titre, cartes pleine
-  largeur — ce n'est plus une fenêtre. « Réglages détaillés », « Consommation » et « Réglages de veille » s'y ouvrent
-  comme des pages, avec « ‹ Veille et IA » ; le retour du système remonte d'une page à la fois. Depuis Suivi › Veille
-  › « Réglages », la fenêtre reste.
-- **Les onglets du téléphone** (Accueil, Bibliothèques, Suivi, Moi) se partagent la barre à parts égales : « Suivi »
-  et « Moi » n'étaient plus serrés à droite. « Bibliothèques » garde la largeur de son mot.
-- **En thème sombre, le sélecteur À faire · Veille · Apprendre** se détache de la page (fond de carte, bord, pastille
-  plus claire) : on voit que c'est lui qui change la vue. Le thème clair ne change pas.

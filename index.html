@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-6kowl5Rq4YO6ACOPk8uCeLeR1hhHRFky20GzlCk2vLE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Gjao7lLur3/pJlg2ZOJFKo6Kq0zqgaoCR8YMUBZaRno='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11985,7 +11985,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.12.7';
+const APP_VERSION='6.12.8';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -21045,7 +21045,14 @@ const mqRail=window.matchMedia('(min-width:780px)');
    colonne. `railOn()` est LA question « la colonne d'état existe-t-elle ? » pour la lecture d'une aide ; `mqRail` seul
    reste la question de la LARGEUR (accueil, éditeurs, en-tête). */
 const svRepliable=()=>state.view==='read'&&state.readMode==='static'&&!!state.fiche&&Runtime.started&&Runtime.ficheId===state.fiche.id&&hasFlow(state.fiche);
-const svReplie=()=>mqRail.matches&&svRepliable()&&document.documentElement.classList.contains('zw900');
+/* A1108 — … ET SOUS 700 px DE MISE EN PAGE, LA COLONNE SE REPLIE DANS TOUTE LA LECTURE D'UNE AIDE (`html.zw700`). Une tablette
+   tenue debout à 130 % de taille de texte (820 ÷ 1,3 = 631 px) passait la media query des 780 px de l'APPAREIL : la colonne
+   d'état gardait ses 280 px et les étapes n'en avaient plus que 295 — la largeur d'un téléphone, à côté d'une colonne
+   presque aussi large. Sous 700 la lecture est celle du téléphone, session ou non. Détail : lot-v6-12-8.md.
+   … SAUF EN PAYSAGE BAS (`zh500`, un téléphone couché) : la capsule y est montée dans l'en-tête (A511) et la remplir de
+   minuteurs le grandit — mesuré à 844 × 390, 130 % : barres à 51 % de l'écran pour un plafond de 48. Là, rien ne change. */
+const railEtroit=()=>{const c=document.documentElement.classList;return state.view==='read'&&!!state.fiche&&c.contains('zw700')&&!c.contains('zh500');};
+const svReplie=()=>mqRail.matches&&(railEtroit()||(svRepliable()&&document.documentElement.classList.contains('zw900')));
 const railOn=()=>mqRail.matches&&!svReplie();
 // F4 (v4.59.0) : le cockpit 3 zones déplace le plan d'une colonne à l'autre — c'est un changement
 // de STRUCTURE, pas de style : il faut re-rendre au franchissement, comme les deux autres paliers.
@@ -32273,15 +32280,17 @@ function insetPx(tok){const d=document.createElement('div');d.style.cssText='pos
 // sous zoom, la recette anti-chevauchement des halos ne s'appliquait pas à la largeur effective.
 // Équivalence exacte à zoom 1, prouvée aux 4 témoins. Détail : doctrine-js.md J161.
 // 900 (A981) : sous ce palier, « Tout voir » en session replie la colonne d'état dans la capsule (`svReplie`).
-const ZOOM_W_STEPS=[1200,900,640,560,480,430,400,360,300];
+// 700 (A1108) : sous ce palier, la lecture d'une aide n'a plus de colonne d'état (`railEtroit`).
+const ZOOM_W_STEPS=[1200,900,700,640,560,480,430,400,360,300];
 function syncZoomWidth(){
   const w=window.innerWidth/zoomF();
   const cl=document.documentElement.classList;
-  const av=cl.contains('zw1200'),av9=cl.contains('zw900');
+  const av=cl.contains('zw1200'),av9=cl.contains('zw900'),av7=cl.contains('zw700');
   ZOOM_W_STEPS.forEach(b=>cl.toggle('zw'+b,w<b));
   /* A981 : franchir 900 en « Tout voir » déplace les minuteurs (colonne ↔ capsule) — un changement de STRUCTURE, donc un
      re-rendu, comme les paliers de lecture. Hors de ce cas le palier ne change rien : aucun rendu. */
   if(av9!==cl.contains('zw900'))try{if(svRepliable()){state.rtOpen=false;_onReadBp();}}catch(e){}
+  if(av7!==cl.contains('zw700'))try{if(state.view==='read'&&state.fiche&&mqRail.matches){state.rtOpen=false;_onReadBp();}}catch(e){}   // A1108 : colonne ↔ capsule
   if(av9!==cl.contains('zw900'))try{if(state.view==='library'&&!tabNavOn()&&homeTab()==='biblio')render();}catch(e){}   // A1072 : volets ↔ parcours
   hdrRevFit();   // A933 : le compte de relecture se resserre si la rangée de l'éditeur ne tient plus
   taFitAll();try{svFondu(document.querySelector('.adm-tabs'));}catch(e){}   // A1077, A1083
