@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A1092** à la v6.12.1 (A1051 au lot v6.10.1, A1052-A1053 au lot v6.10.2, A1070 au lot v6.10.3, A1071-A1088 au lot v6.11, A1091 au lot v6.12, A1089-A1090 et A1092 au lot v6.12.1 ; A1054-A1069 non attribués ; lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A1095** à la v6.12.2 (A1051 au lot v6.10.1, A1052-A1053 au lot v6.10.2, A1070 au lot v6.10.3, A1071-A1088 au lot v6.11, A1091 au lot v6.12, A1089-A1090 et A1092 au lot v6.12.1, A1093-A1095 au lot v6.12.2 ; A1054-A1069 non attribués ; lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -685,6 +685,9 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1089 | `lot-v6-12-1.md` | Le titre d'un élément aussi cherché comme une expression entière (`veilleExprTitre`) : mots courts et trait d'union gardés (amende A885) |
 | A1090 | `lot-v6-12-1.md` | L'IA branchée écrit le descripteur MeSH d'un titre sans terme sûr, MeSH le vérifie ; une fois par semaine (`c.ta`, `c.to`, `veilleParIa`) — étend A1045 à tout élément |
 | A1092 | `lot-v6-12-1.md` | L'état de la veille survit au lancement : `veilleSujKey`, `veilleTnOk`, `veillePlat` deviennent des déclarations remontées (un `const` plus bas levait une ReferenceError au chargement dès qu'un périmètre par sujet était gardé, et la veille repartait vide) ; un état illisible est mis de côté (`ac-veille-ko`) |
+| A1093 | `lot-v6-12-2.md` | Revenir d'un éditeur à sa place : la hauteur d'une aide, la ligne d'un protocole (`edRetPrendre`, `edRetArrivee`, `lectAncre`, `lectAncreApply`, `data-ln` en lecture) ; l'éditeur de protocole s'ouvre sur la ligne lue ; le catalogue en volets garde sa liste au même lieu (`homePlaceCle`, `_ctgCle`, `_ctgHm`, `_libInner.k`) |
+| A1094 | `lot-v6-12-2.md` | Le titre d'une recherche (et de l'accueil) au bureau part du bord de la colonne : `.dir-h.dir-sum{margin-block}` |
+| A1095 | `lot-v6-12-2.md` | « Gérer » des collections : déroulant flottant au bureau, feuille au téléphone (`openCollsMenu` par `deskFlot()`, A638) |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |

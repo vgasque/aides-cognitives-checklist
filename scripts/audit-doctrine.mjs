@@ -9990,6 +9990,9 @@ await sec('A795 · vidéos : une copie, chargées à l’approche, gardées au r
  t('A795 · à l’approche, la dernière se charge ; la première, loin, est relâchée (sa vignette reprend sa place)',c.posees[4]==='1'&&c.posees[0]==='0',JSON.stringify(c));
  // l'éditeur : modifier un bloc garde la vidéo
  const e=await page.evaluate(async()=>{await openProtocolEdit(window.__pid);await __acCalme(700);
+   /* A1093 : l'éditeur s'ouvre sur la ligne lue — ici la dernière vidéo ; la première, loin, est relâchée (A795). On la
+      ramène au centre, comme l'auteur qui va la modifier. */
+   {const f0=document.querySelector('#mdDoc figure.md-vfig');if(f0)f0.scrollIntoView({block:'center'});await __acCalme(900);}
    const v0=document.querySelector('#mdDoc figure.md-vfig .md-vbox>video');if(!v0)return {sans:1};{let k=0;while(v0.paused&&k++<20)await new Promise(r=>setTimeout(r,100));}   // horloge : attendre qu'elle joue (lecture automatique)
    v0.pause();v0.currentTime=1.2;await __acCalme(200);   // arrêtée à la main à 1,2 s : un rechargement la remettrait à 0
    const ta=document.getElementById('p-body');mdSplice(ta,0,'Avant.'.length,'Avant, modifié.');await __acCalme(600);   // 1re sauvegarde : l'espace des fichiers se vérifie une fois
@@ -17617,6 +17620,62 @@ await sec('A1092 · l’état de la veille survit au lancement : un périmètre 
   const apres=await lire();
   t('A1092 · rechargée, la veille garde tout : activée, la correction par sujet (« Pas de veille » sur une section), le terme MeSH du sujet, la parution écartée ; rien mis de côté (`ac-veille-ko`) — la 6.7 à 6.12.0 la relisait vide',
     avant===apres&&/"on":true/.test(apres)&&/"els":"sj"/.test(apres)&&/"d":"-"/.test(apres)&&/"st":"ec"/.test(apres)&&/"tn":"C01.757"/.test(apres)&&/"ko":false/.test(apres),JSON.stringify({avant,apres}));
+  await page.close();
+});
+
+await sec('A1093-A1095 · revenir d’un éditeur à sa place, l’ouvrir à la section lue ; liste du catalogue gardée ; titre de recherche aligné ; « Gérer » des collections en déroulant', async () => {
+  const page=await br.newPage({viewport:{width:1440,height:900}});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(()=>{const base=fiches[0];
+    for(let i=0;i<40;i++){const c=migrate(JSON.parse(JSON.stringify(base)));c.id='zz'+i;c.title='Aide '+String(i).padStart(2,'0');fiches.push(c);}
+    let body='';for(let s=1;s<=12;s++)body+=`# Section ${s}\n\n`+Array.from({length:8},(_,k)=>`Paragraphe ${s}.${k} `+'texte '.repeat(30)).join('\n\n')+'\n\n';
+    protocols.push(migrateProtocol({id:'pLong',title:'Protocole long',body}));
+    ['Un','Deux','Trois'].forEach(n=>collNew(n,[base.id]));render();});
+  await calme(page,600);
+  const hmY=()=>page.evaluate(()=>{const m=document.querySelector('.home-main');return m?Math.round(m.scrollTop):-1;});
+  // Aide : lecture défilée → Modifier → Retour
+  await page.evaluate(()=>[...document.querySelectorAll('.card-open')].find(x=>/Aide 2/.test(x.textContent)).click());await calme(page,600);
+  await page.evaluate(()=>scrollTo(0,250));await calme(page,300);const yA=await page.evaluate(()=>Math.round(scrollY));
+  await page.evaluate(()=>openEdit(state.fiche.id));await calme(page,700);
+  await page.evaluate(()=>document.getElementById('hdrBack').click());await calme(page,800);
+  const yA2=await page.evaluate(()=>Math.round(scrollY));
+  // Protocole : à la section lue, puis retour là où l'on écrivait
+  await page.evaluate(()=>openProtocolRead('pLong'));await calme(page,600);
+  await page.evaluate(()=>{const h=[...document.querySelectorAll('.md-body p')].find(x=>/Paragraphe 7\.3/.test(x.textContent));scrollTo(0,scrollY+h.getBoundingClientRect().top-200);});await calme(page,300);
+  /* La ligne lue, mesurée par le harnais et non par l'app : le premier paragraphe dont le bas passe sous la barre. */
+  const vu=sel=>page.evaluate(sel=>{const h=document.querySelector('header.bar').getBoundingClientRect().bottom;
+    const p=[...document.querySelectorAll(sel)].find(x=>x.getBoundingClientRect().height&&x.getBoundingClientRect().bottom>h+8);
+    const m=p&&/Paragraphe \d+\.\d+|Section \d+/.exec(p.textContent);return m&&m[0];},sel);
+  const LU='.md-body p,.md-body h1',ED='#mdDoc .mdb';
+  const lu=await vu(LU);
+  await page.evaluate(()=>document.getElementById('hdrEdit').click());await calme(page,900);
+  const ed=await vu(ED);
+  await page.evaluate(()=>scrollBy(0,1500));await calme(page,300);
+  const ed2=await vu(ED);
+  await page.goBack();await calme(page,900);
+  const lu2=(await page.evaluate(()=>state.view))==='protocolRead'&&await vu(LU);
+  t('A1093 · « Modifier » puis « Retour » : la lecture d’une aide garde sa hauteur ; l’éditeur d’un protocole s’ouvre sur la ligne lue, et le retour (système) montre la ligne où l’on écrivait',
+    yA>200&&Math.abs(yA2-yA)<=2&&lu&&ed===lu&&ed2&&ed2!==ed&&lu2===ed2,JSON.stringify({yA,yA2,lu,ed,ed2,lu2}));
+  // Catalogue en volets : sélection et retour d'une aide
+  await page.evaluate(()=>{state.view='library';state.homeTab='biblio';state.cnav={tout:true};render();});await calme(page,600);
+  await page.evaluate(()=>{document.querySelector('.home-main').scrollTop=1200;});await calme(page,300);
+  await page.evaluate(()=>document.getElementById('selTog').click());await calme(page,500);const c1=await hmY();
+  await page.evaluate(()=>document.querySelector('.sel-x').click());await calme(page,500);const c2=await hmY();
+  await page.evaluate(()=>[...document.querySelectorAll('.card-open')].find(x=>/Aide 2/.test(x.textContent)).click());await calme(page,600);
+  await page.evaluate(()=>document.getElementById('hdrBack').click());await calme(page,700);const c3=await hmY();
+  await page.evaluate(()=>[...document.querySelectorAll('[data-ctgcat],[data-ctglib]')].find(x=>x.offsetParent)?.click());await calme(page,500);const c4=await hmY();
+  t('A1093 · catalogue en volets : « Sélectionner », ✕ et le retour d’une aide gardent la hauteur de la liste ; une autre catégorie arrive en haut',
+    c1===1200&&c2===1200&&c3===1200&&c4===0,JSON.stringify({c1,c2,c3,c4}));
+  // Titre de la recherche et « Gérer » des collections
+  await page.evaluate(()=>{state.homeTab='aides';render();});await calme(page,400);
+  await page.fill('#q','arrêt');await calme(page,700);
+  const al=await page.evaluate(()=>{const a=document.querySelector('.home-main .pg-ttl').getBoundingClientRect().left,b=document.querySelector('.home-main .srch-bar').getBoundingClientRect().left;return {a:Math.round(a),b:Math.round(b)};});
+  await page.fill('#q','');await calme(page,500);
+  await page.evaluate(()=>[...document.querySelectorAll('[data-collmgr]')].find(x=>x.offsetParent).click());await calme(page,500);
+  const cm=await page.evaluate(()=>{const m=document.querySelector('.catmenu');return m&&{flot:m.classList.contains('flot'),sheet:m.classList.contains('sheet')};});
+  t('A1094-A1095 · au bureau, le titre d’une recherche part du bord de ses filtres et résultats ; « Gérer » des collections ouvre un déroulant flottant, pas une feuille',
+    Math.abs(al.a-al.b)<=1&&cm&&cm.flot&&!cm.sheet,JSON.stringify({al,cm}));
   await page.close();
 });
 
