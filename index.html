@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-1QRIChvhA4X1NMh1y4f5a3gmXm3rnXPagB8esc9unYs='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-a/Me0bDApz9ajBRDyTRcpe7wRk9MTwi4zXUQ+MuFR9A='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3662,6 +3662,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ap-in:focus-visible,.ap-ta:focus-visible,.ap-hand:focus-visible,.vi-nav:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .ap-val{white-space:nowrap}.ap-val.ok,.ap-ok{color:var(--ok);font-weight:700}.ap-val.ko{color:var(--warn)}
   .ap-rev:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .ap-av{margin:8px 0 0;font-size:var(--t-item);line-height:1.5;color:var(--ink-2);overflow-wrap:anywhere}   /* A1039 : les lignes qui précèdent un texte à trous */
   .ap-rev{margin:0 0 4px;padding:4px 14px;border-radius:var(--r-3);background:var(--work)}
   /* A905 : « Votre texte » au dessin de la lecture, dans la carte de la correction ; marques au bout de la ligne */
   .ap-md{padding:6px 14px 10px}
@@ -15217,6 +15218,25 @@ function apprMatch(attendu,donne){const n=x=>String(x||'').toLowerCase().replace
   const num=x=>(x.match(/^\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)?/)||[''])[0];return num(a)&&num(a)===num(d)?'unite':'non';}
 // Le texte d'une étape ou d'un titre, sans ses marques de mise en forme (gras, surligné) : on révise des mots.
 const apprTxt=s=>mdStrip(String(s||'')).replace(/\s+/g,' ').trim();
+/* A1039 — « OU facteur V < ____ ET âge > ____ », seul à l'écran : un critère sorti de sa liste ne se comprend pas. Un
+   texte à trous montre ce qui le précède DANS SON BLOC (les lignes jusqu'à la ligne vide au-dessus) : la ligne qui
+   l'introduit (« Critères de transplantation : », une ligne en gras, un titre ####) et la ligne juste avant — deux lignes
+   au plus, 80 caractères chacune. Seulement pour une rangée de liste, une ligne qui commence par un mot de liaison ou une
+   suite de phrase (minuscule hors liste). Une ligne qui commence par « OU », « ET », « sauf »… (`APPR_LIEN_RX`) SANS rien
+   au-dessus ne se comprend pas : `null`, pas d'exercice. « Si », « puis », « avec » ouvrent aussi une phrase complète
+   (« Si PAS < 90 mmHg : 500 mL ») : contexte montré s'il existe, jamais de saut. Rend les lignes (PURE, testée). */
+const APPR_LIEN_RX=/^(?:ou|et|sauf|mais|ni|dont|soit|sinon)(?![A-Za-zÀ-ÿ0-9'’])/i,APPR_COND_RX=/^(?:si|puis|avec|sans)(?![A-Za-zÀ-ÿ0-9'’])/i;
+const APPR_LISTE_RX=/^\s*(?:[-*+]|\d{1,3}[.)])\s+/;
+const apprCoupe=s=>s.length>80?s.slice(0,79).trimEnd()+'…':s;
+function apprAvant(R,j){R=Array.isArray(R)?R:[];const raw=String(R[j]||''),s=mdStrip(raw).trim(),liste=APPR_LISTE_RX.test(raw);
+  const lien=APPR_LIEN_RX.test(s);if(!liste&&!lien&&!APPR_COND_RX.test(s)&&!/^[a-zà-ÿ]/.test(s))return [];
+  const intro=r=>/:\s*(?:\*\*)?\s*$/.test(r)||/^\s*\*\*[^*]+\*\*\s*:?\s*$/.test(r)||/^#{4,6}\s/.test(r);
+  let h=j;while(h>0&&String(R[h-1]||'').trim())h--;   // le haut du bloc
+  let tete=-1;if(h<j&&(!APPR_LISTE_RX.test(R[h])||intro(R[h])))tete=h;   // la ligne qui l'introduit, dans le bloc
+  else{let k=h-1;while(k>=0&&!String(R[k]||'').trim())k--;if(k>=0&&intro(R[k])&&!APPR_LISTE_RX.test(R[k]))tete=k;}   // … ou juste au-dessus d'une ligne vide
+  const idx=[];if(tete>=0)idx.push(tete);for(let k=j-1;k>=h&&idx.length<2;k--)if(k!==tete&&mdStrip(R[k]).trim()){if(tete>=0){idx.push(k);break;}idx.unshift(k);}
+  idx.sort((a,b)=>a-b);const out=[];idx.forEach((k,x)=>{if(x&&k>idx[x-1]+1)out.push('…');out.push(apprCoupe(mdStrip(R[k]).replace(/^#{1,6}\s+/,'').trim()));});
+  if(lien&&!out.length)return null;return out;}
 // Les exercices qu'un élément permet (PURE quant à l'élément, testée). `id` : stable, pour retrouver un exercice manqué.
 function apprExos(e){const out=[];if(!e)return out;
   if(Array.isArray(e.blocks)){const pool=Object.create(null),pris=Object.create(null);(Array.isArray(e.items)?e.items:[]).forEach(it=>{if(it&&typeof it.id==='string')pool[it.id]=it;});
@@ -15224,8 +15244,10 @@ function apprExos(e){const out=[];if(!e)return out;
     e.blocks.forEach(b=>{if(!b||b.kind==='decision')return;const ctx=apprTxt(b.title),
         its=(Array.isArray(b.items)?b.items:[]).map(x=>(x&&typeof x==='object')?x:pool[x]).filter(it=>it&&apprTxt(it.do));
       its.forEach(it=>{pris[it.id]=1;});
-      its.forEach(it=>{const t=apprTrou(ligne(it));
-        if(t)out.push({k:'trou',id:'t'+it.id,ctx,parts:t.parts,vals:t.vals});
+      its.forEach((it,j)=>{const t=apprTrou(ligne(it));
+        /* A1039 : une étape qui commence par « OU », « ET », « sauf »… continue la précédente — elle la montre ; la
+           première d'un bloc qui commence ainsi n'a rien à continuer, elle ne fait pas de trou. */
+        if(t){const lien=APPR_LIEN_RX.test(apprTxt(it.do));if(!lien||j)out.push({k:'trou',id:'t'+it.id,ctx,avant:lien?[apprCoupe(ligne(its[j-1]))]:[],parts:t.parts,vals:t.vals});}
         /* A953 : une étape à deux colonnes se demande comme l'aide la dessine — « Tamponnade → ____ », « ce que l'aide écrit
            en face » (`face`). « Quelle réponse attendez-vous ? » était le mot du mode challenge-response, pas celui de qui
            révise : on ne savait pas s'il fallait un geste, un signe ou un diagnostic. `q` reste la question en phrase, pour la
@@ -15241,7 +15263,8 @@ function apprExos(e){const out=[];if(!e)return out;
      une section d'une ligne courte ne fait pas une question — elle garde ses textes à trous. */
   else if(typeof e.body==='string'){let titre='',lignes=[],n=0;const niv=['','',''],doc=apprTxt(e.title);const clos=()=>{const L=lignes.map(l=>mdStrip(l).trim()).filter(Boolean);
       if(titre&&L.length&&(L.length>=2||L.join(' ').length>=60))out.push({k:'libre',id:'s'+n,ctx:'',q:'«\u00a0'+titre+'\u00a0»\u00a0: que retenez-vous\u00a0?',rep:L.slice(0,12),md:lignes.join('\n').trim().slice(0,8000)});   // `md` : A905
-      L.forEach((l,i)=>{const t=apprTrou(l);if(t&&l.length<=220)out.push({k:'trou',id:'t'+n+'_'+i,ctx:titre,parts:t.parts,vals:t.vals});});lignes=[];};
+      let i=-1;lignes.forEach((r,j)=>{const l=mdStrip(r).trim();if(!l)return;i++;const t=apprTrou(l);if(!t||l.length>220)return;
+        const av=apprAvant(lignes,j);if(av)out.push({k:'trou',id:'t'+n+'_'+i,ctx:titre,avant:av,parts:t.parts,vals:t.vals});});lignes=[];};   // A1039
     e.body.split('\n').forEach(l=>{const m=l.match(/^(#{1,3})\s+(.+)$/);if(!m){lignes.push(l);return;}clos();n++;const d=m[1].length,tx=mdStrip(m[2]).trim();
       niv[d-1]=tx;for(let i=d;i<3;i++)niv[i]='';const par=d>1?niv.slice(0,d-1).reverse().find(x=>x&&x!==doc):'';titre=(par?par+' › ':'')+tx;});clos();}
   return out;}
@@ -15459,7 +15482,8 @@ function apprExoHtml(x){const st=_ap.st,ctx=x.ctx?`<div class="su-s">${esc(x.ctx
   const juge=()=>`<div class="ap-juge"><span class="ap-jq" id="apJq">Alors, vous l’aviez ?</span><div class="ap-j3" role="group" aria-labelledby="apJq">${[['ok','Je l’avais'],['part','En partie'],['no','Non']].map(([v,l])=>`<button type="button" class="btn" data-apjuge="${v}">${l}</button>`).join('')}</div></div>`;
   if(x.k==='trou'){const fait=!!st;
     const txt=x.parts.map((p,i)=>esc(p)+(i<x.vals.length?(fait?`<b class="ap-val ${st.r[i]==='ok'?'ok':'ko'}">${esc(x.vals[i])}</b>`:`<input type="text" class="ap-in" data-apin="${i}" value="${esc((_ap.dr&&_ap.dr[i])||'')}" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="${esc('Valeur manquante '+(i+1))}">`):'')).join('');
-    return ctx+`<div class="ap-q">${txt}</div>`
+    const av=Array.isArray(x.avant)&&x.avant.length?`<div class="ap-av">${x.avant.map(l=>`<div>${esc(l)}</div>`).join('')}</div>`:'';   // A1039 : ce qui précède, en clair
+    return ctx+av+`<div class="ap-q">${txt}</div>`
       +(fait?`<div class="ap-rev">${st.r.map((r,i)=>`<div class="ap-l"><span class="${r==='ok'?'ap-ok':'su-late'}">${r==='ok'?'✓':'△'}</span><span>${r==='ok'?'« '+esc(x.vals[i])+' », comme dans le texte.':r==='unite'?'Le nombre est le bon, l’unité diffère : vous avez écrit « '+esc(st.g[i])+' », le texte dit « '+esc(x.vals[i])+' ». À vous de juger.':'Le texte dit « '+esc(x.vals[i])+' »'+(st.g[i]?' ; vous avez écrit « '+esc(st.g[i])+' ».':'.')}</span></div>`).join('')}</div>`+suite()
         :`<div class="ap-foot"><button type="button" class="btn primary" data-apcheck data-dlgdef>Vérifier</button></div>`);}
   /* A866 — « DANS L'ORDRE ». On DÉPLACE par la poignée « ⠿ » (au doigt, à la souris ; au clavier, les flèches sur la
@@ -46766,7 +46790,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
   window.__ac_test__={lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
-    txNorm,ficheHaystack,protocolHaystack,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,
+    txNorm,ficheHaystack,protocolHaystack,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
     pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,monPick,reviewNotes,stepNote,stepShortcut,carryParts,stepsDone,stepsSurTxt,
