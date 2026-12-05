@@ -1252,14 +1252,15 @@ Les sessions d'**exercice** restent strictement ségrégées (colonne dédiée) 
 
 ## La connexion temporaire — l'appareil du service (A643-A646, lot v5.111 ; A651-A652, lot v5.112)
 
-- **Moi, déconnecté : une carte « Se connecter »** (`facultatif`, une ligne d'explication) et DEUX CHOIX en cartes
-  blanches à bord net (`.pp-tile`, rond de sélection `.pp-dot`) : **⏱ Temporaire** « jusqu'à la fin de la garde, puis tout
-  s'efface » · **∞ Permanente** « vous restez connecté ». **Rien n'est choisi d'office**, au bureau comme au téléphone
+- **Moi, déconnecté : une carte « Se connecter ou créer un compte »** (`facultatif`, une phrase d'explication) et DEUX
+  CHOIX en cartes blanches à bord net (`.pp-tile`, rond de sélection `.pp-dot`) : **⏱ Temporaire** « sur un appareil
+  partagé : tout s'efface à la fin de la garde » · **∞ Permanente** « sur votre appareil : vous restez connecté, ou vous
+  créez votre compte » (A1156). **Rien n'est choisi d'office**, au bureau comme au téléphone
   (A652) : un sélecteur segmenté sans valeur paraissait désactivé. Temporaire ouvre deux onglets fins (`.pp-tab`) :
   « Avec un appareil connecté » (le QR DANS la page, le **nombre de contrôle** cadré, trois étapes numérotées,
   « Nouveau code dans m:ss » — renouvelé 5 fois puis « Afficher un nouveau code ») · « Par e-mail » (l'adresse, le
-  code, puis l'heure de fin de garde : « Se connecter jusqu'à 19:30 »). Permanente : l'e-mail seul. En pied de carte :
-  « Pas encore de compte ? » › Créer un compte.
+  code, puis l'heure de fin de garde : « Se connecter jusqu'à 19:30 »). Permanente : l'e-mail seul, et une ligne « Pas encore de
+  compte ? La même adresse le crée. » — plus de bloc « Créer un compte » en pied de carte (A1156).
 - **Vocabulaire** : « un appareil où vous êtes connecté » (téléphone, tablette, ordinateur) connecte un « appareil
   temporaire » — jamais « le téléphone » comme rôle (A652).
 - **Une fois connecté** : la carte du compte EST la carte du poste — « ⏱ Connexion temporaire », l'heure de fin en

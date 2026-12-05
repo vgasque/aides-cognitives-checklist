@@ -183,6 +183,12 @@ const AUDIT = `(() => {
           for(const p of pts){
             if(p[0]<1||p[1]<1||p[0]>iw-1||p[1]>ih-1)continue;
             const hit=document.elementFromPoint(p[0],p[1]);
+            /* A1154 — UNE COUCHE COLLANTE N'EST PAS UN VOISIN. Le halo d'un élément du flux qui passe SOUS une couche
+               collante ou fixe (le champ de recherche de la Liste, sa rangée ‹ n / m ›) est rogné par la position de
+               défilement, pas par le dessin : un cran de défilement le dégage. Même règle que le centre occlus plus
+               haut — pas de verdict. Un élément lui-même collant, ou rogné par un voisin du flux, reste jugé. */
+            const couche=x=>{for(let e=x;e&&e!==document.body;e=e.parentElement){const ps=getComputedStyle(e).position;if(ps==='sticky'||ps==='fixed')return true;}return false;};
+            if(hit&&hit!==el&&!el.contains(hit)&&couche(hit)&&!couche(el))continue;
             if(hit&&hit!==el&&!el.contains(hit)){
               out.targets.push({sel:(el.className||el.tagName)+' — halo rogné, capture perdue',w,h,need,txt:(el.textContent||'').trim().slice(0,24)});
               break;}
@@ -411,7 +417,7 @@ const SURFACES = [
      de registre (rouge, ambre, gris d'absence) : exactement ce que ce harnais existe pour voir.
      ⚠ ON VIDE LES LISTES, ON NE FABRIQUE PAS L'ÉCRAN : c'est `renderHomeList` qui décide, sur la
      même condition que chez l'utilisateur (rien à afficher, aucun filtre, droit de créer). */
-  { nom:'état · bibliothèque vide', w:390, must:'.emp-intro .emp-anat b', fn: async()=>{
+  { nom:'état · bibliothèque vide', w:390, must:'.emp-intro.emp-court [data-emptynew]', fn: async()=>{
       fiches.length=0; protocols.length=0;
       state.section='all'; state.q=''; state.cat=''; state.view='library';
       render(); await __acCalme(400); } },

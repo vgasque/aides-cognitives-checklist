@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A1143** à la v6.13.2 (A1143 au lot v6.13.2, A1136-A1142 au lot v6.13.1, A1115-A1135 au lot v6.13, A1051 au lot v6.10.1, A1052-A1053 au lot v6.10.2, A1070 au lot v6.10.3, A1071-A1088 au lot v6.11, A1091 au lot v6.12, A1089-A1090 et A1092 au lot v6.12.1, A1093-A1095 au lot v6.12.2, A1096-A1098 au lot v6.12.3, A1099-A1101 au lot v6.12.4, A1103-A1107 au lot v6.12.6, A1102 au lot v6.12.7, A1108 au lot v6.12.8, A1109-A1114 au lot v6.12.9 ; A1054-A1069 non attribués ; lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A1168** à la v6.14.0 (A1144-A1168 au lot v6.14, A1143 au lot v6.13.2, A1136-A1142 au lot v6.13.1, A1115-A1135 au lot v6.13, A1051 au lot v6.10.1, A1052-A1053 au lot v6.10.2, A1070 au lot v6.10.3, A1071-A1088 au lot v6.11, A1091 au lot v6.12, A1089-A1090 et A1092 au lot v6.12.1, A1093-A1095 au lot v6.12.2, A1096-A1098 au lot v6.12.3, A1099-A1101 au lot v6.12.4, A1103-A1107 au lot v6.12.6, A1102 au lot v6.12.7, A1108 au lot v6.12.8, A1109-A1114 au lot v6.12.9 ; A1054-A1069 non attribués ; lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -736,6 +736,31 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1141 | `lot-v6-13-1.md` | Dans les résultats d'une recherche, une carte sans catégorie prend le retrait des autres (`.dir-grid.flat`) |
 | A1142 | `lot-v6-13-1.md` | Le retour système ferme d'abord un menu de choix ouvert (`_pickClose` dans `popstate`) ; il ne reste jamais sur l'écran suivant |
 | A1143 | `lot-v6-13-2.md` | Un titre à préfixe (« POS URGENCES ANGERS - Tachycardie ventriculaire ») se cherche aussi par ses parties, la dernière d'abord (`veillePartsTitre`, `veilleTitreIds`) ; une partie toute en capitales n'est jamais cherchée seule ; clé `t3:` |
+| A1144 | `lot-v6-14.md` | Le bouton du compte (`#acctTop`) se retire quand une aide ou un protocole est ouvert (lecture, session, éditeurs) |
+| A1145 | `lot-v6-14.md` | La ligne d'information d'une aide ne coupe plus une étiquette de sa valeur (`.read-meta`, insécables) |
+| A1146 | `lot-v6-14.md` | Le filtre du catalogue s'appelle « À traiter » (`CTG_ETATS`) ; l'état d'une rangée garde son mot |
+| A1147 | `lot-v6-14.md` | Racine des Bibliothèques au téléphone : une rangée « Gérer… » et son menu (`ctgRacinePortes`, `ctgRacineGererBind`, `data-racger`), sous-ligne « avec qui » — collections derrière ce menu seulement |
+| A1148 | `lot-v6-14.md` | Accueil vide : une carte, « ＋ Créer » et « Voir les 2 exemples » (`emptyIntroBothHtml`, `data-emptyseed`) ; `.emp-duo` purgée |
+| A1149 | `lot-v6-14.md` | Une bibliothèque vide offre « ＋ Créer » et « Importer un fichier » (`data-emptyimp`), sans filtres |
+| A1150 | `lot-v6-14.md` | Sans historique, le lanceur propose « Par catégorie » (`.hc-cats`, `data-gocat`) ; les récents reprennent leur place dès qu'il y en a |
+| A1151 | `lot-v6-14.md` | En session, un titre mesuré coupé passe sur deux lignes (`ttlLongSync`, `header.bar.ttl-long`) — amende A971 |
+| A1152 | `lot-v6-14.md` | Le minuteur échu garde son nom : le compteur voisin cède avant lui (`.seg.due~.seg.cnt`) — amende A462 pour cet instant |
+| A1153 | `lot-v6-14.md` | Le dock à 326 px au plus, centré ; cales purgées, la pastille remplit son onglet (`tbPillW`) — amende A1102 ; formes écartées : 300 px, parts égales |
+| A1154 | `lot-v6-14.md` | Sous 700 px, « Tout voir » n'offre plus « Page » pour une aide à algorithme (`pageEtroite`, `allTabs`) ; le Schéma garde vue globale puis pincer (A1075) |
+| A1155 | `lot-v6-14.md` | Collection ouverte au téléphone : une ligne (`.coll-nu`), « Ajouter » et « ⋯ » ; « Sélectionner » et « Trier » dans `openCollMenu` ; la réassurance dite au geste |
+| A1156 | `lot-v6-14.md` | « Se connecter ou créer un compte » : le choix Temporaire · Permanente reste premier, le bloc « Créer un compte » purgé (`.pp-sc-foot`, `data-authnew`) — amende A651 |
+| A1157 | `lot-v6-14.md` | Éditeur de protocole : la section en cours écrite une fois, dans la barre (`.bs-sec` purgé, bouton « Plan ») ; `#hdrPreview` dit « Aperçu » — amende A817 |
+| A1158 | `lot-v6-14.md` | Éditeur d'aide : `h1.ed-ttl` écrit le nom de l'aide ; un élément sans titre replie ses réglages secondaires (`edIdentNeuf`, `details.ed-plus`) |
+| A1159 | `lot-v6-14.md` | Veille sans aucune parution : carte d'état et état vide seuls ; la notice sous « Ce qui sort de l'appareil » (`details.vl-out`) — complète A1131 |
+| A1160 | `lot-v6-14.md` | « Veille et IA » : trois groupes titrés, « Tout mettre en pause » seulement s'il sert — amende A865, A859 |
+| A1161 | `lot-v6-14.md` | Protocole : plus de catégorie dans la barre (`.bs-cat` purgé, `setBarTitle(t,disc)`) ; un tableau large prend le fondu de bord (`mdTwFondu`) — achève A971 |
+| A1162 | `lot-v6-14.md` | Étiquettes de champ en bas de casse dans les deux éditeurs |
+| A1163 | `lot-v6-14.md` | Sous-menu « Plus » : « ‹ Retour », puis le titre en intertitre |
+| A1164 | `lot-v6-14.md` | « Partager » : l'anneau de focus de « Mode : … » dans la boîte (`.sl-lnk`) |
+| A1165 | `lot-v6-14.md` | « Où sont mes données » : cartes neutres, avertissement ambre avec △ ; `.stg-local`, `.stg-cloud` purgées (règle 8) |
+| A1166 | `lot-v6-14.md` | « Gérer les catégories » : un nom se lit au repos, les catégories vides sous « Sans élément · n » (`details.cm-vides`) |
+| A1167 | `lot-v6-14.md` | En session au téléphone, la liste s'efface sous le quai (`#sessionDock::before`) |
+| A1168 | `lot-v6-14.md` | Le mot du dock à 12 px (`--t-meta`) : 11 px est le plancher, pas la taille de la navigation |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |

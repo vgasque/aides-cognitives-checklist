@@ -298,7 +298,7 @@ await sec('ECAM · bascule guidé ↔ statique ancrée sur le bloc courant', asy
   await calme(page, 250);
   const r=await page.evaluate(async()=>{
     const w=m=>new Promise(x=>setTimeout(x,m));
-    const CUR='.ov-block.cur,.sv-cell.cur,.sv-band.cur';
+    const CUR='.ov-block.cur,.sv-cell.cur,.sv-band.cur,.all-liste .pf-row.cur';   // A1154 : à 390 px, « Tout voir » ouvre la Liste
     const top=()=>{const e=main.querySelector(CUR);return e?e.getBoundingClientRect().top:null;};
     // on défile pour que le bloc courant ne soit PAS en haut de l'écran
     const el=main.querySelector(CUR);
@@ -310,7 +310,9 @@ await sec('ECAM · bascule guidé ↔ statique ancrée sur le bloc courant', asy
     document.getElementById('allBtn').click(); await __acCalme(400);
     const apDyn=top();
     return {av:Math.round(av),apStat:Math.round(apStat),apDyn:Math.round(apDyn),yStat:Math.round(yStat)};});
-  t('guidé → statique : le bloc courant ne dérive pas', Math.abs(r.apStat-r.av)<=2,
+  /* A1154 : la Liste porte un champ collant sous la capsule ; si le bloc ancré arrivait dessous, il est dégagé de la
+     hauteur du champ, jamais plus (≤ 64 px, vers le bas seulement). */
+  t('guidé → statique : le bloc courant ne dérive pas (au plus dégagé du champ collant)', Math.abs(r.apStat-r.av)<=2||(r.apStat>r.av&&r.apStat-r.av<=64),
     `${r.av} px → ${r.apStat} px`);
   t('… et l’on n’est PAS remonté en haut', r.yStat>40, `scrollY ${r.yStat} px`);
   t('statique → guidé : idem dans l’autre sens', Math.abs(r.apDyn-r.av)<=2,
@@ -422,7 +424,9 @@ await sec('Lot Page · une seule grille, la même image aux trois formats', asyn
       places:[...(algo?algo.querySelectorAll('[data-svgo]'):[])].map(e=>e.closest('.sv-col').dataset.svcol+'@'+[...e.parentNode.children].indexOf(e)).join(' '),
       // L'ordre du DOM et le texte : le test que le brief demande explicitement.
       texte:sheet?sheet.textContent.replace(/\s+/g,' ').trim():''};});
-  const p360=await openStatic(360,640), r360=await mesure(p360);
+  /* A1154 : sous 700 px, une aide à algorithme n'offre plus la Page — le plus petit des trois formats est donc le
+     premier où elle existe (720 px). Les noms `p360`/`r360` restent : c'est « le format étroit ». */
+  const p360=await openStatic(720,900), r360=await mesure(p360);
   const p768=await openStatic(768,1024), r768=await mesure(p768);
   const p1280=await openStatic(1280,900), r1280=await mesure(p1280);
   /* INVARIANT 1 DU BRIEF — le test le plus simple et le plus décisif : une seconde grille dans
@@ -1007,7 +1011,7 @@ for (const w of [320, 360, 390, 430]) {
    passe (mesuré : zoom figé à 100 %, état de session non peint). On mesure donc le zoom, la
    peinture d'état et la navigabilité, pas la présence. */
 await sec('T8 · axe de densité — « toute la fiche » se regarde de deux façons', async () => {
-for (const w of [320, 390]) {
+for (const w of [320, 390, 820]) {   // 820 : la Page, là où elle est encore offerte (A1154)
   const page = await br.newPage({viewport:{width:w,height:844},hasTouch:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);
@@ -1031,9 +1035,12 @@ for (const w of [320, 390]) {
     const xAp=Math.round(document.getElementById('allBtn').getBoundingClientRect().left);
     const hAp=Math.round(document.querySelector('#sessionDock .sd-in').getBoundingClientRect().height);
     const prefAp=currentReadMode();
+    /* A1154 : sous 700 px, l'aide à algorithme n'offre plus la Page — la vue TEXTUELLE est la Liste, qui porte alors
+       le champ de recherche. Le témoin suit la vue textuelle offerte, quelle qu'elle soit. */
+    const TXT=document.querySelector('[data-alltab="page"]')?'page':'liste',RAC=TXT==='page'?'.sv-sheet':'.all-liste';
     const ong=[...document.querySelectorAll('.at-b')].map(e=>e.textContent.trim());
     const defaut=(document.querySelector('.at-b.on')||{}).textContent||'';
-    const pageOk=!!document.querySelector('.sv-sheet');
+    const pageOk=!!document.querySelector(RAC);
     const tabs=document.querySelector('.all-tabs');
     const debord=tabs?Math.round(tabs.scrollWidth-tabs.clientWidth):null;
     const cible=Math.min(...[...document.querySelectorAll('.at-b')].map(e=>e.getBoundingClientRect().height));
@@ -1048,24 +1055,24 @@ for (const w of [320, 390]) {
     const coche=Object.keys(state.checked||{}).filter(k=>state.checked[k]).length;
     const nd=document.querySelector('.all-svg svg [data-fgo]'); if(nd)nd.dispatchEvent(new MouseEvent('click',{bubbles:true})); await __acCalme(300);
     /* ── LOT B : la recherche, mesurée sur l'onglet Page puis rejouée sur Parcours ── */
-    document.querySelector('[data-alltab="page"]').click(); await __acCalme(500);
-    const avantHtml=document.querySelector('.sv-sheet').innerHTML;
+    document.querySelector('[data-alltab="'+TXT+'"]').click(); await __acCalme(500);
+    const avantHtml=document.querySelector(RAC).innerHTML;
     {const q=document.getElementById('pfQ');q.value='adrénaline';q.dispatchEvent(new Event('input',{bubbles:true}));}
     await __acCalme(400);
-    const hits=document.querySelectorAll('.sv-sheet mark.pf-h').length;
+    const hits=document.querySelectorAll(RAC+' mark.pf-h').length;
     const cpt=(document.getElementById('pfCount')||{}).textContent||'';
-    const cache=[...document.querySelectorAll('.sv-sheet .sv-cell')].filter(e=>getComputedStyle(e).display==='none').length;
+    const cache=[...document.querySelectorAll(RAC+' .sv-cell,'+RAC+' .pf-row')].filter(e=>getComputedStyle(e).display==='none').length;
     const qEl=document.getElementById('pfQ');
     const champH=Math.round(qEl.getBoundingClientRect().height),champFs=getComputedStyle(qEl).fontSize;
     const fleches=[...document.querySelectorAll('.rt-find-all .rt-fnav .mini')]
       .map(b=>Math.round(Math.min(b.getBoundingClientRect().width,b.getBoundingClientRect().height)));
     document.querySelector('[data-alltab="schema"]').click(); await __acCalme(600);
     const champSchema=!!document.getElementById('pfQ'),marksSchema=document.querySelectorAll('mark.pf-h').length;
-    document.querySelector('[data-alltab="page"]').click(); await __acCalme(600);
-    const hitsParcours=document.querySelectorAll('.sv-sheet mark.pf-h').length;   // A389 : la requête survit au passage par le Schéma
+    document.querySelector('[data-alltab="'+TXT+'"]').click(); await __acCalme(600);
+    const hitsParcours=document.querySelectorAll(RAC+' mark.pf-h').length;   // A389 : la requête survit au passage par le Schéma
     {const q=document.getElementById('pfQ');q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));}
     await __acCalme(350);
-    const identique=document.querySelector('.sv-sheet').innerHTML===avantHtml;
+    const identique=document.querySelector(RAC).innerHTML===avantHtml;
     /* ── Le registre du bouton, dans les DEUX préférences ── */
     const vert=()=>document.getElementById('allBtn').classList.contains('dp-back');
     document.getElementById('allBtn').click(); await __acCalme(500);      // retour « chez soi »
@@ -1091,7 +1098,7 @@ for (const w of [320, 390]) {
      préférence — regarder n'est pas régler. */
   t(`${w} · le contrôle nomme sa DESTINATION, à l'aller comme au retour`,
     r.seg[0]==='Tout voir'&&r.segRetour==='Un bloc', `${r.seg[0]} → ${r.segRetour}`);
-  t(`${w} · … et il ne bouge pas d'un pixel (ni lui, ni la rangée)`,
+  if(w<700)t(`${w} · … et il ne bouge pas d'un pixel (ni lui, ni la rangée)`,   // propriété du quai du téléphone ; à 820 la colonne se replie (A981)
     r.xAv===r.xAp&&r.hAv===r.hAp, `x ${r.xAv}→${r.xAp}, rangée ${r.hAv}→${r.hAp}`);
   t(`${w} · … et l'excursion n'écrit pas la préférence`,
     r.prefAv===r.prefAp, `${r.prefAv} → ${r.prefAp}`);
@@ -1118,11 +1125,11 @@ for (const w of [320, 390]) {
     r.champH>=44&&r.champFs==='16px'&&r.fleches.every(v=>v>=44),
     `champ ${r.champH} px / ${r.champFs}, flèches ${JSON.stringify(r.fleches)}`);
   t(`${w} · « Se repérer » a quitté la rangée de commandes`, r.planBtn===false);
-  t(`${w} · trois façons de regarder l'aide entière (A977 : Liste · Page · Schéma)`,
-    r.ong.join('|')==='Liste|Page|Schéma', r.ong.join('|'));
+  t(`${w} · les façons de regarder l'aide entière (A977 : Liste · Page · Schéma ; A1154 : sans la Page sous 700 px)`,
+    r.ong.join('|')===(w<700?'Liste|Schéma':'Liste|Page|Schéma'), r.ong.join('|'));
   /* LA PAGE RESTE LE DÉFAUT : un lot qui AJOUTE deux vues n'a pas à changer par surprise ce que
      voit celui qui n'a rien demandé. */
-  t(`${w} · … et la Page reste ce qu'on voit d'abord`, r.defaut==='Page'&&r.pageOk, r.defaut);
+  t(`${w} · … et la vue textuelle (la Page, la Liste sous 700 px) reste ce qu'on voit d'abord`, r.defaut===(w<700?'Liste':'Page')&&r.pageOk, r.defaut);
   t(`${w} · les onglets ne débordent pas`, r.debord!==null&&r.debord<=1, `${r.debord} px`);
   t(`${w} · … et restent des cibles de 44 px`, r.cible>=44, `${r.cible} px`);
   t(`${w} · l'onglet « Parcours » a quitté « Tout voir »`, r.parc===true);
@@ -1181,7 +1188,7 @@ await sec('T9 · une seule bibliothèque, le type en filtre', async () => {
     const q=n();state.q='';render();await __acCalme(400);
     return {crans,actif,tout,aides,prot,q,pTout,pAides,pProt,nF:fiches.length,nP:protocols.length,
       tabbar:document.querySelectorAll('#tabBar,#tabSeg').length};});
-  t('le type est un FILTRE à trois crans (+ « À relire », A349)', r.crans.join('|')==='Tout|Aides|Protocoles|À relire', r.crans.join('|'));
+  t('le type est un FILTRE à trois crans (+ « À traiter », A349)', r.crans.join('|')==='Tout|Aides|Protocoles|À traiter', r.crans.join('|'));
   /* « Tout » est le DÉFAUT : chercher un SUJET ne doit pas exiger de savoir d'abord de quel TYPE
      il est — c'est toute la thèse de R4. */
   t('… et « Tout » est ce qu\'on voit en arrivant', /Tout/.test(r.actif), r.actif);
@@ -1342,7 +1349,7 @@ await sec('Audit design · la feuille de filtres', async () => {
   t('témoin : le cas est constitué (aides ET protocoles)', r.n0>=3, `${r.n0} rangée(s)`);
   t('« Afficher » (titre) : une feuille, qui ne déplace ni la liste ni le chrome',
     r.pick.ouverte&&Math.abs(r.pick.y-r.y0)<=1&&Math.abs(r.pick.h-r.h0)<=1, JSON.stringify([r.y0,r.h0,r.pick.y,r.pick.h]));
-  t('… le type en tête : Tout · Aides · Protocoles · À relire', r.pick.crans.join('|')==='Tout|Aides|Protocoles|À relire', r.pick.crans.join('|'));
+  t('… le type en tête : Tout · Aides · Protocoles · À traiter', r.pick.crans.join('|')==='Tout|Aides|Protocoles|À traiter', r.pick.crans.join('|'));
   t('… puis collections et catégories, « Gérer » avec les catégories',
     r.pick.heads.includes('Mes collections')&&r.pick.heads.includes('Catégories')&&r.pick.gerer, JSON.stringify(r.pick));
   t('… un cran de type agit EN DIRECT et la feuille reste ouverte',
@@ -1865,7 +1872,7 @@ await sec('T13 · les fiches d\'exemple exercent la doctrine qu\'elles enseignen
     return {...r0,bandeau:!!ban&&!ban.hidden,toasts:document.querySelectorAll('.toast').length,
       notices:document.querySelectorAll('main .notice:not([hidden])').length,
       relire:(document.querySelector('main').textContent.match(/à relire/gi)||[]).length,   // A933 : « à relire » en minuscules, dans la sous-ligne
-      lanceur:!!document.querySelector('[data-gotout]'),
+      lanceur:!!document.querySelector('[data-gotout],[data-gocat]'),   // A1150 : sans historique, « Par catégorie » tient la place de la rangée
       acces:[...document.querySelectorAll('.dir-book.pinned .card-open')].map(x=>x.textContent.trim().slice(0,12)),
       repertoire:!!document.querySelector('.dir-book.tout')};},r0);
   t(`l'écran de bienvenue ne fait plus le tour du produit (≤ 2 paragraphes)`, r.paras<=2, `${r.paras}`);
@@ -3817,7 +3824,9 @@ await sec('CHAPEAU · condition d’entrée → memory items → bouton', async 
       const vues=[...pm.querySelectorAll('#pmSeg .at-b')].map(e=>e.textContent.trim()).join('|');
       const vue0=(pm.querySelector('#pmSeg .at-b.on')||{}).textContent||'';
       const titre=document.getElementById('planModalTitle').textContent.trim();
-      const cellules=pm.querySelectorAll('.sv-cell').length;
+      /* A1154 : sous 700 px l'aide à algorithme n'a pas de Page — la vue d'ouverture est la Liste, ses rangées tiennent lieu de cellules. */
+      const PG=!!pm.querySelector('#pmSeg [data-alltab="page"]'),CEL=PG?'.sv-cell':'.all-liste .pf-row';
+      const cellules=pm.querySelectorAll(CEL).length;
       pm.querySelector('#pmSeg [data-alltab="schema"]').click();await __acCalme(450);
       const svg={ouvert:pm.classList.contains('on')&&!!pm.querySelector('.all-svg svg'),
         noeuds:pm.querySelectorAll('.all-svg svg .fn, .all-svg svg g').length,
@@ -3829,10 +3838,10 @@ await sec('CHAPEAU · condition d’entrée → memory items → bouton', async 
       const segVide=!document.querySelector('#pmSeg .at-b');
       bt.click();await __acCalme(450);
       const retenue=(pm.querySelector('#pmSeg .at-b.on')||{}).textContent||'';
-      pm.querySelector('#pmSeg [data-alltab="page"]').click();await __acCalme(450);
+      pm.querySelector('#pmSeg [data-alltab="'+(PG?'page':'liste')+'"]').click();await __acCalme(450);
       const trois={vues,vue0,titre,liste,retenue,segVide};
       const tab={ouvert:!!(pm&&pm.classList.contains('on')),
-        cellules:Math.min(cellules,pm?pm.querySelectorAll('.sv-cell').length:0),
+        cellules:Math.min(cellules,pm?pm.querySelectorAll(CEL).length:0),
         sortie:!!(pm&&pm.querySelector('.ai-x')),
         modeIntact:state.readMode!=='static'};
       document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(450);
@@ -3847,8 +3856,8 @@ await sec('CHAPEAU · condition d’entrée → memory items → bouton', async 
        largeurs ; « Page » et « Schéma » n'y sont plus des boutons. */
     t(`${nom} · A977 · un seul bouton « Tout voir » dans l'en-tête de l'écran d'entrée (ni « Page » ni « Schéma »)`,
       r.av.hdrAll==='Tout voir'&&!r.av.hdrSvg&&!r.av.hdrPage, JSON.stringify({tout:r.av.hdrAll,schema:r.av.hdrSvg,page:r.av.hdrPage}));
-    t(`${nom} · A977 · il ouvre une feuille « Tout voir » à trois vues, la Page d'abord`,
-      r.trois.vues==='Liste|Page|Schéma'&&r.trois.vue0==='Page'&&/^Tout voir/.test(r.trois.titre)&&r.trois.liste>0, JSON.stringify(r.trois));
+    t(`${nom} · A977 · il ouvre une feuille « Tout voir » à trois vues, la Page d'abord (A1154 : Liste · Schéma sous 700 px)`,
+      r.trois.vues===(W<700?'Liste|Schéma':'Liste|Page|Schéma')&&r.trois.vue0===(W<700?'Liste':'Page')&&/^Tout voir/.test(r.trois.titre)&&r.trois.liste>0, JSON.stringify(r.trois));
     t(`${nom} · A978 · la vue choisie se retient ; fermée, la feuille ne laisse pas de sélecteur dans le document`,
       r.trois.retenue==='Liste'&&r.trois.segVide===true, JSON.stringify(r.trois));
     t(`${nom} · … et « Prise en charge » n'est plus un titre de l'écran d'entrée`, r.av.pec===0, `${r.av.pec} .cp-h`);
@@ -4333,7 +4342,7 @@ await sec('v5.6 · la rangée d\'actions de l\'en-tête', async () => {
       const v=Object.entries(m);
       /* v5.30 (A351) : ≥ 780 l'accueil ne garde que « Créer » — le compte et l'historique sont dans la colonne. */
       /* A519 : sur une aide, le thème a quitté l'en-tête pour le menu ⋯ — au téléphone la rangée de lecture ne porte plus que ⋯. */
-      const un=(W>=780&&nom==='accueil')||(W<780&&nom==='lecture');
+      const un=(W>=780&&nom==='accueil')||nom==='lecture';   // A1144 : une aide ouverte n'a plus la pastille du compte dans l'en-tête, à aucune largeur
       t(`${W} · ${nom} : témoin — la rangée porte au moins ${un?'un':'deux'} contrôle(s)`, v.length>=(un?1:2), JSON.stringify(Object.keys(m)));
       /* Les GLYPHES ont tous le même carré ; « Créer » en large porte son mot et s'allonge, mais
          sa HAUTEUR reste celle de la rangée — c'est l'alignement qui se lit, pas la largeur. */
@@ -7241,8 +7250,8 @@ await sec('Accueil · A653 le compte se charge (premier tirage)', async () => {
   await page.waitForFunction(()=>typeof state!=='undefined'&&!document.querySelector('.boot-load')&&state.view==='library');
   await calme(page,600);
   const lire=()=>page.evaluate(()=>{const m=document.querySelector('.acc-load');
-    return {load:!!m,role:m&&m.getAttribute('role'),vide:/Votre bibliothèque est vide/.test(document.body.innerText),
-      exemples:/Besoin d.exemples/.test(document.body.innerText)};});
+    return {load:!!m,role:m&&m.getAttribute('role'),vide:/Rien ici pour l’instant/.test(document.body.innerText),   // A1148 : l'accueil vide en une carte
+      exemples:/Voir les 2 exemples/.test(document.body.innerText)};});
   const a=await lire();
   t('A653 : pendant le premier tirage, l’accueil dit « Chargement de votre compte… » (role=status)',a.load&&a.role==='status',JSON.stringify(a));
   t('A653 : … et ne se dit ni « vide » ni n’invite aux exemples',!a.vide&&!a.exemples,JSON.stringify(a));
@@ -10811,8 +10820,11 @@ await sec('Accueil · A601-A603 catalogue, volets, retour, dock glissé', async 
         return {g:g.map(Math.round),compact:t.classList.contains('tb-compact'),pill:Math.round(w),marge:Math.round(bx[i+1]?bx[i+1][0]-(o.left+(o.width+w)/2):99),
           gris:ina.every(x=>getComputedStyle(x).color===gris),poids:[poids(on),...ina.map(poids)]};});
       const int=eq.g.slice(1,-1);
-      t(`${k} : A1102 — les mots du dock à égale distance (entre eux à 1 px près, bords à 4 px près), la pastille ne touche pas le mot voisin`,
-        eq.compact||(Math.max(...int)-Math.min(...int)<=1&&eq.g.every(v=>Math.abs(v-int[0])<=4)&&eq.marge>=int[0]-18),JSON.stringify(eq));
+      /* A1153 (amende A1102) : la pastille REMPLIT son onglet et s'arrête à 8 px du bord de la barre — le vide du bord
+         vaut donc une demi-distance entre mots plus ces 8 px, le même des deux côtés ; la pastille s'arrête à mi-chemin
+         du mot voisin. */
+      t(`${k} : A1102/A1153 — les mots du dock à égale distance entre eux (à 2 px près), les deux bords égaux (demi-distance + 8 px), la pastille s'arrête à mi-chemin du mot voisin`,
+        eq.compact||(Math.max(...int)-Math.min(...int)<=2&&Math.abs(eq.g[0]-eq.g[eq.g.length-1])<=2&&Math.abs(eq.g[0]-(int[0]/2+8))<=3&&eq.marge>=int[0]/2-2),JSON.stringify(eq));
       t(`${k} : A1102 — les onglets inactifs en gris (--ink-2), le mot de l'actif plus gras que les leurs`,eq.gris&&eq.poids.slice(1).every(p=>p<eq.poids[0]),JSON.stringify({gris:eq.gris,poids:eq.poids}));}
     await ctx.close();}
 });
@@ -11527,6 +11539,7 @@ await sec('Catégories · une bande collante par bibliothèque', async () => {
     out.collante=secs.every(s=>getComputedStyle(s.querySelector('.cm-l')).position==='sticky');
     out.ecart=secs.length>1?Math.round(secs[1].getBoundingClientRect().top-secs[0].getBoundingClientRect().bottom):null;
     out.ajoutDansSaSection=secs.every(s=>{const a=s.querySelector('[data-cadd]');return !!a&&(a.dataset.cadd||'')===(s.querySelector('.cm-row')||{dataset:{cscope:a.dataset.cadd}}).dataset.cscope;});
+    bd.querySelectorAll('details.cm-vides').forEach(d=>{d.open=true;});await __acCalme(100);   // A1166 : les catégories vides sont repliées — on les ouvre pour retrouver une liste qui défile
     out.defile=bd.scrollHeight>bd.clientHeight+40;
     bd.scrollTop=220;await __acCalme(250);
     const b=bd.querySelector('.cm-l').getBoundingClientRect(),t=bd.getBoundingClientRect();
@@ -11636,7 +11649,8 @@ await sec('A344 · le tracé ne touche rien, et le papier se pagine avant d\'êt
 });
 
 await sec('LA PAGE · un seul axe vertical, dans main comme dans la fenêtre « Tableau »', async () => {
-  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  // A1154 : sous 700 px une aide à algorithme n'offre plus la Page — le régime tactile se mesure sur une tablette debout.
+  const page=await br.newPage({viewport:{width:820,height:1180},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);
   await amorce(page);await ouvrirFiche(page,/cardiaque/i);
@@ -11683,11 +11697,15 @@ await sec('Tout voir · une rangée d’échelle, « Largeur » à plat, le bord
     const page=await br.newPage({viewport:{width:W,height:800},hasTouch:true,isMobile:true});
     page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
     await page.goto(`http://localhost:${port}/index.html`);
-    await amorce(page);await ouvrirFiche(page,/cardiaque/i);await demarrerSession(page);
+    /* A1154 : sous 700 px, une aide à ALGORITHME n'offre plus la Page dans « Tout voir » — au téléphone, la feuille et
+       sa barre d'échelle ne se voient plus que dans la fenêtre « Page » (`openPlanSheet('page')` : « Voir sur la Page »
+       d'Apprendre, A907). C'est la même barre (`svZoomBarHtml`), sans « Plein écran » : on la mesure là où elle vit. */
+    await amorce(page);await ouvrirFiche(page,/cardiaque/i);
     for(const z of [100,115,130]){
       const r=await page.evaluate(async z=>{applyZoom(z);await __acCalme(400);
-        if(!main.querySelector('.sv-zoom')){document.getElementById('allBtn').click();await __acCalme(600);}
-        const bar=main.querySelector('.sv-zoom'),zf=zoomF();if(!bar)return null;
+        const R=document.getElementById('planModal');
+        if(!R.classList.contains('on')){openPlanSheet('page');await __acCalme(600);}
+        const bar=R.querySelector('.sv-zoom'),zf=zoomF();if(!bar)return null;
         const vis=el=>!!el&&el.getClientRects().length>0&&getComputedStyle(el).display!=='none';
         const full=bar.querySelector('[data-svfull]'),fit=bar.querySelector('[data-svzoom="fit"]');
         const btns=[...bar.querySelectorAll('button')];
@@ -11700,24 +11718,24 @@ await sec('Tout voir · une rangée d’échelle, « Largeur » à plat, le bord
           motFull:vis(full&&full.querySelector('.sv-zw')),motFit:vis(fit&&fit.querySelector('.sv-zw')),
           noms:[full&&full.getAttribute('aria-label'),full&&full.title,fit&&fit.getAttribute('aria-label'),fit&&fit.title],
           signe:!!(fit&&fit.querySelector('svg path[d="M2 12h20"]')),
-          fond:main.querySelector('.sv-scroll').className};},z);
+          fond:R.querySelector('.sv-scroll').className};},z);
       const P=`${W} px · ${z} %`;
       if(!r){t(`${P} · témoin : la barre d’échelle de « Tout voir » est rendue`,false);continue;}
-      if(W===320&&z===130)t(`${P} · le seul cas toléré : la rangée peut passer à la ligne, sans rien perdre (quatre boutons et la valeur)`,r.n===4&&r.h<=110,JSON.stringify(r));
+      if(W===320&&z===130)t(`${P} · le seul cas toléré : la rangée peut passer à la ligne, sans rien perdre (trois boutons et la valeur)`,r.n===3&&r.h<=110,JSON.stringify(r));
       else t(`${P} · une seule rangée (≤ 56 px)`,r.une&&r.h<=56,JSON.stringify({h:r.h,une:r.une,lay:r.lay}));
       t(`${P} · « 1:1 » et l’annonce « la feuille dépasse » sont partis`,!r.reset&&!r.ovf);
-      t(`${P} · les mots suivent les paliers (sous 430 « Plein écran » part, sous 360 « Largeur » aussi)`,
-        r.motFull===!r.zw430&&r.motFit===!r.zw360,JSON.stringify({lay:r.lay,zw430:r.zw430,zw360:r.zw360,motFull:r.motFull,motFit:r.motFit}));
+      t(`${P} · la fenêtre garde le mot « Largeur » (trois boutons : la place y est) et n'a pas de « Plein écran »`,
+        !r.motFull&&r.motFit,JSON.stringify({lay:r.lay,zw430:r.zw430,zw360:r.zw360,motFull:r.motFull,motFit:r.motFit}));
       t(`${P} · chaque bouton garde son nom et sa bulle ; « Largeur » porte la flèche à plat`,
-        r.noms.every(Boolean)&&r.noms[2]==='Largeur'&&r.signe,JSON.stringify(r.noms));
+        r.noms.slice(2).every(Boolean)&&r.noms[2]==='Largeur'&&r.signe,JSON.stringify(r.noms));
       if(z===100)t(`${P} · la feuille à 100 % dépasse : son bord droit se fond (et pas le gauche)`,/\bfd-r\b/.test(r.fond)&&!/\bfd-l\b/.test(r.fond),r.fond);
     }
     if(W===390){
       const f=await page.evaluate(async()=>{applyZoom(100);await __acCalme(300);
-        const sc=main.querySelector('.sv-scroll');sc.scrollLeft=sc.scrollWidth;await __acCalme(300);
+        const R=document.getElementById('planModal'),sc=R.querySelector('.sv-scroll');sc.scrollLeft=sc.scrollWidth;await __acCalme(300);
         const bout=sc.className;sc.scrollLeft=Math.round((sc.scrollWidth-sc.clientWidth)/2);await __acCalme(300);
         const milieu=sc.className;
-        main.querySelector('[data-svzoom="fit"]').click();await __acCalme(400);
+        R.querySelector('[data-svzoom="fit"]').click();await __acCalme(400);
         return {bout,milieu,ajuste:sc.className,deborde:sc.scrollWidth-sc.clientWidth};});
       t('390 px · au bout de la feuille, seul le bord gauche se fond',/\bfd-l\b/.test(f.bout)&&!/\bfd-r\b/.test(f.bout),f.bout);
       t('390 px · au milieu, les deux bords se fondent',/\bfd-l\b/.test(f.milieu)&&/\bfd-r\b/.test(f.milieu),f.milieu);
@@ -11799,7 +11817,8 @@ await sec('Les mots de la v6.4 : écran allumé, heure notée, quand l’utilise
    doigts et la page est RE-RENDUE à la nouvelle échelle. Le toucher est simulé par des TouchEvent
    construits en page (le moteur qui n'a pas le constructeur `Touch` le dit, sans rouge). */
 await sec('A554 · pincer pour zoomer la Page et le PDF, le point reste sous les doigts', async () => {
-  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  // A1154 : la Page d'une aide à algorithme n'est plus offerte sous 700 px — le pincer se mesure sur une tablette debout.
+  const page=await br.newPage({viewport:{width:820,height:1180},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);
   await amorce(page);await ouvrirFiche(page,/cardiaque/i);
@@ -13869,7 +13888,7 @@ await sec('A856-A862 · les écarts avec les maquettes et la relecture : porte q
     document.querySelector('#iaSetBody [data-iapg="root"]').click();await __acCalme(200);
     document.querySelector('#iaSetBody [data-virev]').click();await __acCalme(200);o.rev=ia.rev===false&&!suiviTabOk('appr')&&!![...document.querySelectorAll('.auth-stats-h')].find(x=>x.textContent==='Veille et IA');
     document.querySelector('#iaSetBody [data-virev]').click();await __acCalme(200);o.rev=o.rev&&ia.rev===true;
-    document.querySelector('#iaSetBody [data-viall]').click();await __acCalme(200);o.tout=veillePaused()&&!ia.on&&document.querySelector('#iaSetBody [data-vlpause="inf"]').getAttribute('aria-checked')==='true'&&/Tout est en pause/.test(document.getElementById('iaSetBody').textContent)&&document.querySelector('#iaSetBody [data-viall]').disabled;
+    document.querySelector('#iaSetBody [data-viall]').click();await __acCalme(200);o.tout=veillePaused()&&!ia.on&&document.querySelector('#iaSetBody [data-vlpause="inf"]').getAttribute('aria-checked')==='true'&&!/Tout est en pause/.test(document.getElementById('iaSetBody').textContent)&&!document.querySelector('#iaSetBody [data-viall]');   // A1160 : rien à mettre en pause = pas de bouton mort
     document.querySelector('#iaSetBody [data-vlpause=""]').click();await __acCalme(200);o.repris=!veillePaused();
     document.querySelector('#iaSetBody [data-iapg="veille"]').click();await __acCalme(200);{const B=document.getElementById('iaSetBody');o.reglages=document.getElementById('iaSetModal').classList.contains('on')&&document.getElementById('iaSetTitle').textContent==='Réglages de veille'&&!!B.querySelector('[data-vlrun]')&&B.querySelectorAll('[data-vlsoc]').length===10&&!B.querySelector('[data-vlpause]')&&!!B.querySelector('[data-iapg="root"]');}
     document.querySelector('#iaSetBody [data-iapg="root"]').click();await __acCalme(200);document.getElementById('iaSetModal').classList.remove('on');return o;});
@@ -15835,7 +15854,10 @@ await sec('Catalogue · A800 la colonne plus haute que l’écran défile seule'
   const r=await page.evaluate(async()=>{const b=document.getElementById('sysBanner');if(b)b.hidden=true;fiches.length=0;protocols.length=0;
     LANCEUR_SEUIL=0;   // A911 : on entre au catalogue par la porte du LANCEUR (l'amorçage avait relevé le seuil)
     for(let k=0;k<26;k++){const c=await catNew('Catégorie '+(k+1),null);for(let i=0;i<3;i++)protocols.push(migrateProtocol({title:'P '+k+'.'+i,category:c.id}));}
-    render();await __acCalme(300);document.querySelector('[data-gotout]').click();await __acCalme(300);
+    render();await __acCalme(300);
+    /* A1150 : sans historique, l'accueil montre « Par catégorie » à la place de la rangée « Toutes les aides… » — on
+       passe alors par l'onglet, le même état que la rangée posait. */
+    {const g=document.querySelector('[data-gotout]');if(g)g.click();else{state.cnav={tout:true};setHomeTab('biblio');}}await __acCalme(300);
     /* A1009 : avec UNE seule bibliothèque il n'y a plus de rangée à toucher — la colonne des catégories (`.ctg-v2`) est
        déjà là ; c'est ELLE qui doit défiler seule. `COL` relit la colonne vivante après chaque redessin. */
     const COL=()=>document.querySelector('.ctg-volets.une .ctg-v2')||document.querySelector('.ctg-v1');
@@ -16254,7 +16276,7 @@ const at=await page.evaluate(async()=>{const h=[...document.querySelectorAll('#m
   const hb=document.querySelector('header.bar'),b=hb.querySelector('.hdr-plan'),r=b&&b.getBoundingClientRect();
   return {sy:scrollY,on:hb.classList.contains('plan-on')&&hb.classList.contains('ttl-on'),t:b&&b.querySelector('.hp-t').textContent,vis:!!b&&getComputedStyle(b).display!=='none',h:r?Math.round(r.height):0,
     sub:document.getElementById('brandSub').textContent,card:(document.querySelector('[data-mdplan] .md-plan-t')||{}).textContent};});
-t(`A817 · ${W} px : défilé, l’en-tête écrit la section en cours (bouton de 32 px) et le « # » qui la coiffe ; la carte aussi`,at.on&&at.vis&&at.t==='Syndrome post-intervallaire'&&at.h>=32&&/Intoxication au CO/.test(at.sub)&&/Syndrome/.test(at.card),JSON.stringify(at));
+t(`A817 · ${W} px : défilé, l’en-tête écrit la section en cours (bouton de 32 px) ; A1157 : elle ne se dit qu’une fois — ni sous le titre, ni sur le bouton « Plan » de la carte`,at.on&&at.vis&&at.t==='Syndrome post-intervallaire'&&at.h>=32&&!/Intoxication au CO/.test(at.sub)&&at.card.trim()==='Plan',JSON.stringify(at));
 const fixe=await page.evaluate(async y=>{await __acCalme(300);return scrollY===y;},at.sy);
 t(`A817 · ${W} px : le plan lit le défilement, il ne le provoque jamais`,fixe,String(fixe));
 const menu=await page.evaluate(async()=>{document.querySelector('header.bar .hdr-plan').click();await __acCalme(300);const m=document.querySelector('.popmenu[aria-label="Plan du contenu"]');const s=m&&m.querySelector('[aria-selected="true"]');
@@ -16572,8 +16594,8 @@ for(const W of [390,375]){const pg=await proto819(W,844,corps);
   await pg.close();}
 {const pg=await proto819(390,844,corps);
   await pg.evaluate(async()=>{const b=[...document.querySelectorAll('#mdDoc .mdb')].find(x=>x.textContent.includes('Premier'));b.click();await __acCalme(300);});
-  const ta=await pg.$('#mdDoc .mdb-ta');await ta.focus();await pg.keyboard.type('x');await calme(pg,250);const l=await pg.evaluate(()=>document.querySelector('.md-plan').textContent.trim());
-  t('A835 · on écrit sous « Titre A » : le Plan dit « Titre A » (pas la dernière section)',/Titre A/.test(l),l);
+  const ta=await pg.$('#mdDoc .mdb-ta');await ta.focus();await pg.keyboard.type('x');await calme(pg,250);const l=await pg.evaluate(()=>{const b=document.querySelector('header.bar .hdr-plan .hp-t');return (b?b.textContent:'')+' | '+document.querySelector('.md-plan').textContent.trim();});   // A1157 : la section se dit dans l'en-tête, plus sur la carte
+  t('A835 · on écrit sous « Titre A » : le Plan de l’en-tête dit « Titre A » (pas la dernière section)',/^Titre A \|/.test(l),l);
   await pg.close();}
 });
 
@@ -17209,6 +17231,10 @@ await sec('Session · A920-A922 sur-titre sans « Session », Horodater sans ala
     document.getElementById('allBtn').click();await __acCalme(500);
     {const pg=document.querySelector('[data-alltab="page"]');if(pg)pg.click();}await __acCalme(400);
     o.page=(document.querySelector('.sv-cnt')||{}).textContent||'';
+    /* A1154 : sous 700 px, « Tout voir » n'offre plus la Page d'une aide à algorithme — on lit son compte dans la fenêtre
+       « Page » (`openPlanSheet('page')`, celle d'Apprendre), qui rend la même feuille. */
+    if(!o.page&&!document.querySelector('[data-alltab="page"]')){openPlanSheet('page');await __acCalme(400);
+      o.page=(document.querySelector('#planBody .sv-cnt')||{}).textContent||'';closePlanSheet();await __acCalme(200);}
     document.getElementById('allBtn').click();await __acCalme(300);
     endSession(Runtime);resetRuntime();state.fiche=null;state.view='library';render();await __acCalme(500);
     o.fin=((document.querySelector('.last-sess .lsr-tx')||{}).textContent||'').replace(/\s+/g,' ').trim();
@@ -17259,7 +17285,7 @@ await sec('A1025-A1026 · installation neuve : zéro requête hors de l’origin
   await page.click('#veillePage [data-vlact]');
   await page.waitForFunction(()=>veille.on===true&&!_vlBusy&&!document.querySelector('#veillePage .vl-off'));
   await calme(page, 400);
-  const a=await page.evaluate(()=>({on:veille.on,cu:veille.cu>0,sto:JSON.parse(localStorage.getItem(spaceKey('ac-veille'))).on,tabs:!!document.querySelector('#veillePage .vl-tabs')}));
+  const a=await page.evaluate(()=>({on:veille.on,cu:veille.cu>0,sto:JSON.parse(localStorage.getItem(spaceKey('ac-veille'))).on,tabs:!!document.querySelector('#veillePage .vl-tabs,#veillePage .vl-st')&&!document.querySelector('#veillePage .vl-off')}));   // A1159 : sans parution, pas d'onglets d'état — la carte d'état seule
   t('A1025 · « Activer la veille » : la recherche part (PubMed, HAS, Crossref), l’état est écrit et daté, la page redevient la liste',
     a.on===true&&a.cu&&a.sto===true&&a.tabs&&dehors.some(u=>/eutils\.ncbi\.nlm\.nih\.gov/.test(u))&&dehors.some(u=>/has-sante\.fr/.test(u))&&dehors.some(u=>/api\.crossref\.org/.test(u)),JSON.stringify(a)+' '+dehors.length+' requête(s)');
   await page.reload();await page.waitForFunction(()=>!document.querySelector('.boot-load')&&typeof veille!=='undefined');
