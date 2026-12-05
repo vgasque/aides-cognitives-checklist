@@ -1,5 +1,34 @@
 # Journal des modifications
 
+## [6.13.0] — 2026-12-05
+L'audit design mis en œuvre : chaque proposition comparée à sa planche (A1115-A1135, `docs/decisions/lot-v6-13.md`).
+Une seule n'est pas faite, par décision de l'auteur : retirer la rangée des récents de l'accueil. Rien à faire sur le
+serveur ; aucun changement du modèle.
+
+- **Téléphone couché : le quai passe sur le côté (A1135).** Sur un petit téléphone tenu couché, les barres du haut et
+  du bas prenaient jusqu'aux deux tiers de l'écran avec le texte à 130 %. Le quai devient une colonne à droite, la barre
+  d'échelle de « Tout voir » monte dans l'en-tête : il reste environ quatre cinquièmes de la hauteur pour les étapes.
+- **En session, ce qu'on consulte une fois tient en une carte (A1134).** Sous le bloc, les cartes repliées (critères,
+  diagnostics différentiels, notes locales…) se regroupent en une seule, qui se déplie en rubriques.
+- **« Modifier » ouvre l'éditeur sur le bloc qu'on lisait (A1133)**, au lieu du haut de l'aide.
+- **Éditeur.** « ＋ Ajouter » ne couvre plus ce qu'on remplit : il est dans l'en-tête au bureau, en barre au bas de
+  l'écran au téléphone (A1117). Une ligne de liste s'écrit sur plusieurs lignes au lieu d'être coupée (A1118). Les
+  réglages d'une étape sont allégés, « Lier » se replie (A1122). En section, les remarques se réduisent à leur icône
+  (A1119).
+- **Listes et accueil.** Une rangée ne porte plus qu'un état, le plus utile (A1123). Les tuiles d'accès direct écrivent
+  toujours leur ligne dans le même ordre, catégorie puis état, et la bibliothèque seulement si elle est partagée
+  (A1128). L'écran de recherche s'intitule « Recherche » (A1132). « Bibliothèque » s'écrit au singulier quand il n'y
+  en a qu'une (A1121), et créer une bibliothèque porte le même nom partout (A1124).
+- **Session.** Un jalon de minuteur s'écrit en entier dans la colonne d'état (A1115). « Terminer la session ? » tient
+  en une phrase (A1129).
+- **Suivi et veille.** Dans « À faire », une revalidation est titrée par le nom de l'élément (A1116). La veille n'a plus
+  qu'un état vide, qui dit pourquoi (A1131).
+- **Moi et Administration.** Le menu ⋯ d'un protocole suit celui d'une aide (A1120). Deux réglages rares passent sous
+  « Plus de réglages » (A1130). Administration part du même bord que les autres pages (A1125) ; au téléphone, un choix
+  à cinq crans devient une liste à coche (A1126). « Gérer » les collections est plus facile à toucher (A1127). « Où
+  sont enregistrées vos données ? » décrit les chemins actuels (A1124).
+- Non vérifié ici : le moteur de Safari (WebKit n'est pas installé sur la machine de développement) ; la CI le joue.
+
 ## [6.12.9] — 2026-12-04
 Troisième chasse aux bugs, par d'autres angles que les deux premières : clavier, lecteur d'écran, données mal formées,
 contenus extrêmes, rotation, serveur dégradé, rechargement en session, impression, dates (demandée par l'auteur ; chaque
@@ -304,19 +333,3 @@ modèle des aides ni des protocoles.
 - **Les parutions de la HAS et de la revue de la SFMU** se lisent aussi, sur l'article joint. Après une lecture
   d'office, « Voir la lecture » propose de faire lire l'article.
 - La lecture d'office et la veille app fermée lisent toujours le résumé, jamais un article.
-
-## [6.5.3] — 2026-12-04
-Trois corrections d'après les retours de l'auteur (A1038-A1040). Rien à faire sur le serveur ; aucun changement du
-modèle des aides ni des protocoles.
-
-- **Apprendre › les cas de la semaine** : un cas compte comme fait dès que la correction est montrée (plus seulement
-  après « Alors, vous l'aviez ? ») et s'affiche « ✓ fait cette semaine · revoir le cas ». Le toucher de nouveau
-  réaffiche le même cas **sans redemander à l'IA** : le texte écrit la première fois est gardé sur l'appareil pour la
-  semaine. Un cas commencé puis arrêté dit « commencé · reprendre le cas », sans nouvelle demande non plus.
-  « Changer de chapitre » reste un geste qui demande un nouveau cas.
-- **Apprendre sans IA › textes à trous** : une ligne à compléter montre ce qui la précède dans sa liste (la phrase qui
-  l'introduit, la ligne d'avant), en gris. Une ligne qui commence par « OU », « ET », « sauf »… sans rien au-dessus
-  n'est plus proposée.
-- **Import (Notion…) › images** : le plafond se dit comme un TOTAL — « 24 images · 11,4 Mo au total — 10 Mo au plus
-  par protocole » ; aucune image seule n'a besoin de faire 10 Mo. L'exemple « à 100 % » de la feuille de compression est
-  désormais la plus lourde des images les plus compressées, et la qualité se dit en plage (« 70 à 78 % »).

@@ -146,7 +146,8 @@ touche une surface — c'est la seule protection dont il dispose.
   seul token qui tienne 3:1 dans les deux thèmes (A67) — une case de choix multiple le prend.
 - Les **toasts** sont en matière SYSTÈME (`--sys`/`--sys-ink`), comme le quai.
 - Statuts éditoriaux **achromatiques** : sur une rangée, une catégorie ou une bibliothèque, « à relire »,
-  « brouillon », « à compléter » et « sans date » sont du TEXTE GRIS, sans fond ni glyphe (A933) ; seul
+  « brouillon » et « sans date » sont du TEXTE GRIS, sans fond ni glyphe (A933), et une rangée n'en porte qu'UN,
+  le plus utile (A1123 ; « à compléter » ne s'écrit plus sur une rangée) ; seul
   « △ À revérifier » (l'échéance) et les doses gardent le △ ambre. **« ✓ Validé(e) » ne s'affiche
   PAS là où la DATE de validation est visible** : la date dit la même chose en plus
   précis, et une carte ne porte un statut que si elle ATTEND quelque chose. Sans date, la
@@ -995,8 +996,7 @@ telle quelle — chaque écran le dit à sa façon :
   sur « Comptes ») ; au téléphone la barre de la fenêtre porte le titre de la section (A495).
 - **La colonne dit AVEC QUI** (A489) : une bibliothèque porte des personnes (`user` Perso, `users` partagée) et un
   mot — vous seul · partagée · lecture ; « Collections · pour vous » porte le signet. Une seule bibliothèque :
-  une rangée active et « ＋ Partager avec une équipe… » (jamais « Nouvelle bibliothèque » à côté de « Nouvelle
-  collection »).
+  une rangée active et « ＋ Nouvelle bibliothèque », le même nom que dans Moi (A1124, qui amende A489 sur ce mot).
 - La colonne liste aussi les bibliothèques VIDES (compte 0, A490), et les collections ont leur remise à zéro
   « Tout » (A493 — ni « Toutes », ni « Toutes les aides » : les protocoles en sont).
 - **La collection se choisit À LA CRÉATION** (A496), comme la catégorie et la bibliothèque : une rangée

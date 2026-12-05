@@ -4727,7 +4727,7 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   const dr=A.dirStateHtml({id:'a',status:'draft',validatedAt:'',ai:true},false,false);
   ok('A933 · « brouillon · avec une IA » (A900) en texte gris', txt(dr)==='brouillon · avec une IA'&&!/○/.test(dr), dr);
   const vieux=A.dirStateHtml({id:'a',status:'review',validatedAt:'2015-01-01'},true,false);
-  ok('A933 · un « à relire » échu dit aussi « △ À revérifier » — l’ambre seul porte le glyphe', /^à relire · △ À revérifier/.test(txt(vieux))&&/dir-stw/.test(vieux), vieux);
+  ok('A1123 (amende A933) · UN état par rangée : un « à relire » échu ne dit que « △ À revérifier », l’échéance prime — l’ambre seul porte le glyphe', /^△ À revérifier/.test(txt(vieux))&&!/à relire/.test(txt(vieux))&&!/dir-stw/.test(vieux), vieux);
   const vu=A.dirStateHtml({id:'a',status:'validated',validatedAt:'2015-01-01'},true,false);
   ok('A702 tient · « △ À revérifier » validé échu, en ambre', /class="dir-st w"/.test(vu)&&/^△ À revérifier/.test(txt(vu)), vu);
 }
