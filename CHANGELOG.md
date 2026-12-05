@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [6.13.2] — 2026-12-05
+La veille d'un titre à préfixe (A1143, `docs/decisions/lot-v6-13-2.md`). Rien à faire sur le serveur ; aucun
+changement du modèle.
+
+- **Un titre comme « POS URGENCES ANGERS - Tachycardie ventriculaire » trouve sa veille (A1143).** Il restait
+  « À régler : trop peu d'articles » : l'app cherchait les quatre premiers mots du titre, ceux du préfixe, et PubMed
+  n'en connaît aucun article. Quand le titre entier ne trouve rien, ses parties séparées par « - », « : » ou « — »
+  sont cherchées à leur tour, la dernière d'abord. Une partie toute en capitales (« SAMU 49 ») n'est jamais cherchée
+  seule.
+- Les termes tirés d'un titre se recalculent une fois à la prochaine recherche de veille ; les réglages « À la main »
+  ne changent pas.
+- Non vérifié ici : le moteur de Safari (WebKit n'est pas installé sur la machine de développement) ; la CI le joue.
+
 ## [6.13.1] — 2026-12-05
 Quatrième chasse aux bugs, juste après la refonte design : sept défauts, chacun reproduit et mesuré avant d'être
 corrigé, puis remesuré (A1136-A1142, `docs/decisions/lot-v6-13-1.md`). Trois venaient de la v6.13.0. Rien à faire sur
@@ -309,24 +322,3 @@ La recherche hebdomadaire du serveur se dit dans la carte d'état de la veille (
 - **« Cherchée aussi par le serveur, chaque semaine : dernier passage le … »** remplace la phrase isolée « Préparée par
   le serveur le … ». Elle est la seconde ligne, en petit et en gris, de la carte « Vérifiée le … · n éléments suivis ».
   Si la lecture par l'IA s'est arrêtée, la raison s'ajoute dans la même carte, avec son glyphe △.
-
-## [6.7.0] — 2026-12-04
-La veille suit le périmètre d'un protocole (A1044-A1045). **Serveur : la fonction `ia` est à redéployer**
-(`supabase functions deploy ia`) ; aucun schéma à rejouer. Sans ce redéploiement, les termes se trouvent d'après
-PubMed, sujet par sujet, sans l'IA ; tout le reste marche comme avant. Aucun changement du modèle des aides ni des
-protocoles.
-
-- **Un protocole à plusieurs sujets est suivi sujet par sujet.** Ses titres de sections (« # » et « ## », sans les
-  rubriques comme « Diagnostic » ou « Orientation ») forment son périmètre ; chaque sujet reçoit un terme MeSH,
-  vérifié dans MeSH, et la veille cherche leur réunion. Rien n'est deviné : ce qui n'est pas un titre du protocole
-  n'est jamais proposé.
-- **L'IA branchée écrit les termes** (le titre et les titres de sections partent chez elle, rien d'autre du texte),
-  une fois par protocole, quand ses sections changent, dans le plafond du jour. Sans IA, chaque sujet est cherché
-  dans PubMed comme un titre.
-- **Les protocoles voisins se bornent** : dans une même bibliothèque, un terme déjà suivi par un autre protocole, ou
-  plus large que lui, est retiré (« Leg Injuries » englobe le genou de « Trauma hanche-genou » : retiré de
-  « Trauma cheville-pied ») ; un terme plus large qu'un autre sujet du même protocole s'efface devant lui.
-- **Tout se corrige sujet par sujet**, sous « Automatique » : ne plus suivre un sujet, le garder malgré la borne,
-  changer son terme par la recherche MeSH, revenir aux termes trouvés. L'élément suit ses sections quand elles
-  changent. Les listes disent « Par sujets : … ».
-- La page « Veille » et le registre RGPD (§ 2, 3.4, 3.7) disent que les titres de sections partent.

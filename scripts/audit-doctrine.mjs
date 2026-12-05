@@ -13407,7 +13407,7 @@ await sec('A877-A879 · la veille d’après le titre, les questions écrites pa
     o.id=f.id;return o;});
   const tt=appels.filter(u=>/\[tt\]/.test(u)).map(u=>(u.match(/term=([^&]*)/)||[])[1]);
   t('A877 · sans numéro d’article, la veille part du TITRE : PubMed est interrogé sur le titre entier en expression, puis sur ses mots (d’abord tous, puis moins s’il trouve trop peu), les articles trouvés donnent le terme, la recherche datée suit et une parution arrive — sans aucun réglage',
-    v.mode==='auto'&&v.cle==='t2:anaphylaxie adulte'&&tt.join('|')==='"anaphylaxie de l adulte"[tt]'/* A1089 : le titre entier en expression d'abord ; il trouve assez, les mots seuls ne sont pas demandés */&&v.a==='Anaphylaxis'&&v.ak===v.cle&&v.termes==='Anaphylaxis'&&v.n===1&&/Termes trouvés d’après le titre : Anaphylaxis/.test(v.dit),JSON.stringify({v:{...v,dit:v.dit.slice(0,260)},tt}));
+    v.mode==='auto'&&v.cle==='t3:anaphylaxie adulte'&&tt.join('|')==='"anaphylaxie de l adulte"[tt]'/* A1089 : le titre entier en expression d'abord ; il trouve assez, les mots seuls ne sont pas demandés */&&v.a==='Anaphylaxis'&&v.ak===v.cle&&v.termes==='Anaphylaxis'&&v.n===1&&/Termes trouvés d’après le titre : Anaphylaxis/.test(v.dit),JSON.stringify({v:{...v,dit:v.dit.slice(0,260)},tt}));
   const n1=appels.length;
   const v2=await page.evaluate(async()=>{const o={},f=fiches[0];await veilleRun(false);o.calme=true;
     f.title='Zzzz qqqq';await veilleRun(false);const c=veille.ca[f.id];o.a=c.a.length;o.ak=c.ak;o.n=veilleN();
@@ -13415,7 +13415,7 @@ await sec('A877-A879 · la veille d’après le titre, les questions écrites pa
     f.title='Anaphylaxie de l’adulte';return o;});
   const tt2=appels.slice(n1).filter(u=>/\[tt\]/.test(u)).length;
   t('A877 · rien n’est redemandé tant que le titre n’a pas changé ; un titre changé relance la recherche ; un titre que PubMed ne connaît pas le dit, sans rien inventer (« À la main » reste la sortie)',
-    tt2===3/* A1089 : l'expression, puis les mots */&&v2.a===0&&v2.ak==='t2:zzzz qqqq'&&v2.n===0&&/À régler : PubMed connaît trop peu d’articles avec les mots de son titre/.test(v2.dit),JSON.stringify({v2:{...v2,dit:v2.dit.slice(0,260)},tt2}));
+    tt2===3/* A1089 : l'expression, puis les mots */&&v2.a===0&&v2.ak==='t3:zzzz qqqq'&&v2.n===0&&/À régler : PubMed connaît trop peu d’articles avec les mots de son titre/.test(v2.dit),JSON.stringify({v2:{...v2,dit:v2.dit.slice(0,260)},tt2}));
   // A885 — un sigle d'urgence a son terme, sans rien demander à PubMed ; un terme porté par trop peu d'articles n'est pas retenu.
   const n3=appels.length;
   const v3=await page.evaluate(async()=>{const o={},f=fiches[0];f.title='ACR et ACR réfractaires';await veilleRun(false);const c=veille.ca[f.id];o.a=c.a.join('|');o.ak=c.ak;o.n=veilleN();
@@ -13423,7 +13423,15 @@ await sec('A877-A879 · la veille d’après le titre, les questions écrites pa
     o.flou=veilleTitreTermes({Rheumatology:6,Europe:4},22).length;f.title='Anaphylaxie de l’adulte';return o;});
   const reco3=appels.slice(n3).filter(u=>/esearch/.test(u)).map(u=>(u.match(/term=([^&]*)/)||[])[1]).find(q=>!/\[ta\]/.test(q))||'';
   t('A885 · « ACR et ACR réfractaires » : le sigle donne « Heart Arrest » sans recherche par mots ; le réglage le montre ; les recommandations sont cherchées là où le terme est le SUJET (descripteur majeur ou titre) ; un terme porté par 6 articles sur 22 n’est pas retenu',
-    v3.a==='Heart Arrest'&&v3.ak==='t2:acr refractaires'&&!appels.slice(n3).some(u=>/\[tt\]/.test(u))&&/Termes trouvés d’après le titre : Heart Arrest/.test(v3.dit)&&/^\("Heart Arrest"\[MeSH Major Topic\] OR "Heart Arrest"\[Title\]\) AND \(Practice Guideline/.test(reco3)&&v3.flou===0,JSON.stringify({v3:{...v3,dit:v3.dit.slice(0,160)},reco3}));
+    v3.a==='Heart Arrest'&&v3.ak==='t3:acr refractaires'&&!appels.slice(n3).some(u=>/\[tt\]/.test(u))&&/Termes trouvés d’après le titre : Heart Arrest/.test(v3.dit)&&/^\("Heart Arrest"\[MeSH Major Topic\] OR "Heart Arrest"\[Title\]\) AND \(Practice Guideline/.test(reco3)&&v3.flou===0,JSON.stringify({v3:{...v3,dit:v3.dit.slice(0,160)},reco3}));
+  // A1143 — un titre à préfixe : le titre entier ne trouve rien, sa dernière partie (le sujet) est cherchée seule et donne le terme.
+  const n4=appels.length;
+  const v4=await page.evaluate(async()=>{const o={},f=fiches[0];f.title='ZZZZ QQQQ - Anaphylaxie sévère';await veilleRun(false);const c=veille.ca[f.id];o.a=c.a.join('|');o.ak=c.ak;o.r=c.r;
+    veilleElOpen(f.id);await __acCalme(300);o.dit=document.getElementById('veilleElModal').textContent.replace(/\s+/g,' ');document.getElementById('veilleElModal').classList.remove('on');
+    f.title='Anaphylaxie de l’adulte';return o;});
+  const tt4=appels.slice(n4).filter(u=>/\[tt\]/.test(u)).map(u=>(u.match(/term=([^&]*)/)||[])[1]);
+  t('A1143 · « ZZZZ QQQQ - Anaphylaxie sévère » : le titre entier ne ramène rien, le sujet après le tiret est cherché seul et donne « Anaphylaxis » ; l’étiquette en capitales n’est jamais cherchée seule ; la clé porte la partie',
+    v4.a==='Anaphylaxis'&&v4.r===''&&v4.ak==='t3:zzzz qqqq anaphylaxie severe|anaphylaxie severe'&&tt4.length===5&&tt4[0]==='"zzzz qqqq anaphylaxie severe"[tt]'&&tt4[4]==='"anaphylaxie severe"[tt]'&&!tt4.some(q=>q==='"zzzz qqqq"[tt]')&&/Termes trouvés d’après le titre : Anaphylaxis/.test(v4.dit),JSON.stringify({v4:{...v4,dit:v4.dit.slice(0,160)},tt4}));
   // A1090 — l'IA branchée écrit le descripteur d'un titre français, MeSH le vérifie ; seul le titre part ; un nom inconnu de MeSH est écarté.
   const n5=vus.length;
   rep=b=>b.task==='mesh'?{body:{ok:true,n:1,text:/clonique/.test(b.prompt)?'{"t":["Status Epilepticus"]}':'{"t":["Nom Inventé"]}'}}:{body:{ok:false,err:'fournisseur'},status:502};

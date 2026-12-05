@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-fjoc95oWRis/4jdeN8GDoobNLa7hJzAg0EVYN4/rKYc='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-8cllDFRvL01thG/ojw/2Do9tM/dQL6aMhLd/qoyP22w='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -12089,7 +12089,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.13.1';
+const APP_VERSION='6.13.2';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14990,8 +14990,18 @@ const VEILLE_SIGLES={acr:'Heart Arrest',rcp:'Cardiopulmonary Resuscitation',mce:
 function veilleSigles(s){const out=[];(String(s||'').match(/(?:^|[^A-Za-zÀ-ÿ])[A-ZÀ-Ý]{2,6}(?![A-Za-zÀ-ÿ])/g)||[]).forEach(x=>{const k=x.replace(/[^A-Za-z]/g,'').toLowerCase();
   if(Object.prototype.hasOwnProperty.call(VEILLE_SIGLES,k)&&out.indexOf(VEILLE_SIGLES[k])<0&&out.length<2)out.push(VEILLE_SIGLES[k]);});return out;}
 // Ce dont part le réglage automatique d'un élément : ses numéros d'article, à défaut les mots de son titre (PURE, testée).
-const VEILLE_TT='t2:';   // `t2` : la règle d'A885 — un terme tiré d'un titre sous l'ancienne règle se recalcule
-function veilleAutoCle(e){const pm=veillePmids(e);return pm.length?pm.join(','):VEILLE_TT+veilleMotsTitre(e&&e.title).join(' ');}
+const VEILLE_TT='t3:';   // `t3` : la règle d'A1143 (`t2` : celle d'A885) — un terme tiré d'un titre sous l'ancienne règle se recalcule
+/* A1143 — UN TITRE À PRÉFIXE SE CHERCHE AUSSI PAR SES PARTIES (signalé par l'auteur : « POS URGENCES ANGERS - Tachycardie
+   ventriculaire » restait « À régler : trop peu d'articles »). Les quatre premiers mots étaient ceux du préfixe, et les
+   mots se lâchent par la fin : la requête la plus large était `pos[tt] AND urgences[tt]` — 0 article, quand
+   « tachycardie ventriculaire » en ramène 165 (mesuré le 05/12/2026). Détail : `lot-v6-13-2.md`.
+   Les parties d'un titre que séparent « - » (entre espaces), « – », « — », « : » ou « | » ; la DERNIÈRE d'abord (le
+   sujet suit son préfixe) ; une partie écrite toute en capitales dans un titre qui a des minuscules est une étiquette
+   (« SAMU 49 », « POS URGENCES ANGERS ») et n'est jamais cherchée seule — la règle 2 d'A885 tient. (PURE, testée.) */
+function veillePartsTitre(s){s=String(s||'');const P=s.split(/\s+-\s+|\s*[–—:|]\s*/).map(x=>x.trim()).filter(Boolean);if(P.length<2)return [];
+  const min=/[a-zà-ÿ]/.test(s);return P.filter(x=>veilleMotsTitre(x).length&&!(min&&!/[a-zà-ÿ]/.test(x))).reverse().slice(0,3);}
+function veilleAutoCle(e){const pm=veillePmids(e);if(pm.length)return pm.join(',');const t=e&&e.title;
+  return VEILLE_TT+veilleMotsTitre(t).join(' ')+veillePartsTitre(t).map(x=>'|'+veilleMotsTitre(x).join(' ')).join('');}   // A1143 : la clé porte les parties — le sujet modifié se recalcule, même au-delà du quatrième mot
 async function veilleMesh(ids,deux){if(!ids.length)return [];
   const doc=new DOMParser().parseFromString(await (await veilleGet('efetch.fcgi?db=pubmed&retmode=xml&id='+ids.join(','))).text(),'text/xml');
   if(!deux){const pres=Object.create(null);let n=0;   // A885 : d'après un titre, on compte les ARTICLES qui portent le descripteur
@@ -15155,15 +15165,21 @@ function veilleExprTitre(s){const t=String(s||'').toLowerCase().normalize('NFD')
   const bord=w=>w.length<2||VEILLE_TT_STOP.test(w);while(t.length&&bord(t[0]))t.shift();while(t.length&&bord(t[t.length-1]))t.pop();
   return t.length>=2&&t.length<=8?t.join(' '):'';}
 async function veilleDuTitre(titre){
-  const w=veilleMotsTitre(titre);if(!w.length)return {a:[],r:'mots'};let best=[];
+  if(!veilleMotsTitre(titre).length)return {a:[],r:'mots'};
+  let best=await veilleTitreIds(titre);
+  if(best.length<3)for(const p of veillePartsTitre(titre)){const l=await veilleTitreIds(p);if(l.length>=3){best=l;break;}}   // A1143 : le titre entier d'abord ; à défaut ses parties, la dernière en tête, la première qui trouve
+  if(best.length<3)return {a:[],r:'rare'};
+  const a=await veilleMesh(best,false);return {a:a.slice(),r:a.length?'':(a.n<3?'rare':'flou'),s:a.length?[]:(a.s||[]),sn:a.n||0};}   // A1041 : les propositions, quand rien n'est sûr
+// Les articles qu'un titre — ou une de ses parties — ramène : l'expression entière (A1089), puis ses mots (A885).
+async function veilleTitreIds(titre){
+  const w=veilleMotsTitre(titre);if(!w.length)return [];let best=[];
   const X=veilleExprTitre(titre),Q=(X?['"'+X+'"[tt]']:[]);
   for(let k=w.length;k>=Math.max(1,Math.ceil(w.length/2));k--)Q.push(w.slice(0,k).map(x=>x+'[tt]').join(' AND '));   // A885 : jamais moins de la moitié des mots
   for(const q of Q){if(best.length>=5)break;
     const j=await (await veilleGet('esearch.fcgi?db=pubmed&retmode=json&retmax=25&sort=relevance&term='+encodeURIComponent(q))).json();
     const l=((j&&j.esearchresult&&Array.isArray(j.esearchresult.idlist))?j.esearchresult.idlist:[]).map(String).filter(x=>/^\d{1,9}$/.test(x));if(l.length>best.length)best=l;
     await new Promise(r=>setTimeout(r,350));}   // PubMed tolère trois appels par seconde
-  if(best.length<3)return {a:[],r:'rare'};
-  const a=await veilleMesh(best,false);return {a:a.slice(),r:a.length?'':(a.n<3?'rare':'flou'),s:a.length?[]:(a.s||[]),sn:a.n||0};}   // A1041 : les propositions, quand rien n'est sûr
+  return best;}
 async function veilleFetchEl(e){const c=veille.ca[e.id]||{at:0,k:'',e:'',ids:[],a:[],ak:''},mode=veilleMode(e);veille.ca[e.id]=c;
   if(mode==='auto'&&veilleSjDu(e)){const S=veilleSujetsDe(e);if(S.length){const old=(c.sj||[]).map(r=>r.s),M=await veilleSjMap(e,S,c.sj,c.so);c.sj=M.sj;c.so=M.o;c.sk=veilleSjCle(S);if(M.sa)c.sa=M.sa;
     const el=veille.els[e.id];if(el&&el.m==='sj'&&old.length){const R=veilleSjReport(old,S,el.d);if(R.moved.length){el.d=R.d;el.r=Object.assign(Object.create(null),el.r||{});el.n=Object.assign(Object.create(null),el.n||{});
@@ -47807,7 +47823,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
   window.__ac_test__={sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
-    txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,
+    txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
     pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,monPick,reviewNotes,stepNote,stepShortcut,carryParts,stepsDone,stepsSurTxt,
