@@ -1,5 +1,25 @@
 # Journal des modifications
 
+## [6.13.1] — 2026-12-05
+Quatrième chasse aux bugs, juste après la refonte design : sept défauts, chacun reproduit et mesuré avant d'être
+corrigé, puis remesuré (A1136-A1142, `docs/decisions/lot-v6-13-1.md`). Trois venaient de la v6.13.0. Rien à faire sur
+le serveur ; aucun changement du modèle.
+
+- **Téléphone couché : le menu ⋯ ne passe plus sous le quai (A1138).** Depuis que le quai est sur le côté, le menu
+  d'une session s'ouvrait dessous, ses rangées coupées de 100 à 130 px. Il s'ouvre à sa gauche.
+- **Téléphone couché, texte à 130 % : le volet des minuteurs se montre en entier (A1139).** « Démarrer » était coupé
+  de 13 px.
+- **Protocole : « Ajouter › Référence » pose de nouveau le curseur dans la rangée (A1140)**, et la crée si la liste
+  est vide. Depuis la v6.13.0 le curseur restait sur la page.
+- **Éditeur sur un Safari d'avant la 26.2 : les champs gardent la hauteur de leur texte (A1136).** Au téléphone,
+  ouvrir un bloc ou une section écrasait chaque champ à une ligne : 18 px pour 58 px de texte.
+- **Recherche : le compte des résultats n'est plus coupé (A1137)** sur un écran étroit ou avec le texte agrandi ; la
+  rangée des filtres passe à la ligne.
+- **Recherche : une carte sans catégorie s'aligne sur les autres (A1141).**
+- **Le retour système ferme d'abord un menu ouvert (A1142).** Avec le menu « Catégorie » ouvert dans l'éditeur, le
+  retour quittait l'éditeur en laissant le menu sur l'écran suivant ; y toucher provoquait une erreur.
+- Non vérifié ici : le moteur de Safari (WebKit n'est pas installé sur la machine de développement) ; la CI le joue.
+
 ## [6.13.0] — 2026-12-05
 L'audit design mis en œuvre : chaque proposition comparée à sa planche (A1115-A1135, `docs/decisions/lot-v6-13.md`).
 Une seule n'est pas faite, par décision de l'auteur : retirer la rangée des récents de l'accueil. Rien à faire sur le
@@ -310,26 +330,3 @@ protocoles.
   changer son terme par la recherche MeSH, revenir aux termes trouvés. L'élément suit ses sections quand elles
   changent. Les listes disent « Par sujets : … ».
 - La page « Veille » et le registre RGPD (§ 2, 3.4, 3.7) disent que les titres de sections partent.
-
-## [6.6.0] — 2026-12-04
-La veille trouve ses termes, et une lecture peut porter l'article (A1041-A1043). **Serveur : la fonction `ia` est à
-redéployer** (`supabase functions deploy ia`) ; aucun schéma à rejouer. Sans ce redéploiement, joindre un article
-est refusé et l'écran dit que le serveur est à mettre à jour ; tout le reste marche comme avant. Aucun changement du
-modèle des aides ni des protocoles.
-
-- **Veille › termes proposés** : quand le titre d'un élément ne donne pas de terme sûr (« les articles trouvés
-  d'après son titre parlent de sujets différents »), son réglage propose les descripteurs MeSH les plus fréquents de
-  ces articles, avec leur compte (« ＋ Leg Injuries · 6 sur 14 »). Un toucher en choisit un : l'élément passe « À la
-  main ». Rien de plus ne part de l'appareil.
-- **Veille › « Chercher un terme MeSH »**, dans le réglage « À la main » : un mot anglais, « Chercher dans MeSH » (ou
-  Entrée), et les descripteurs qui y répondent s'affichent ; un toucher les ajoute. Le mot cherché part chez PubMed,
-  rien d'autre (registre § 3.4).
-- **Veille › « Lire avec une IA » commence par un choix** : lire le résumé de PubMed, comme avant, ou l'article que
-  vous avez — « Joindre le PDF… » (lu sur cet appareil) ou « Coller le texte… » (celui d'un convertisseur de PDF, par
-  exemple). Le texte de l'article remplace le résumé, et chaque phrase citée par l'IA y est retrouvée mot pour mot.
-  Chez Claude, Gemini et ChatGPT, le PDF part aussi (« Joindre aussi le PDF », coché d'office) : l'IA voit les tableaux
-  et les figures, pour plus de tokens. Mistral reçoit le texte seul. Une note rappelle de vérifier qu'on a le droit de
-  transmettre l'article à une IA ; ni l'application ni son serveur ne le gardent.
-- **Les parutions de la HAS et de la revue de la SFMU** se lisent aussi, sur l'article joint. Après une lecture
-  d'office, « Voir la lecture » propose de faire lire l'article.
-- La lecture d'office et la veille app fermée lisent toujours le résumé, jamais un article.

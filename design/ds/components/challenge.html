@@ -920,7 +920,9 @@
      n'existe QUE pendant une recherche (syncDockFilt) — hors recherche, la pilule est seule. */
   /* padding haut/droit : le badge-compte déborde du bouton de 4 px, et un défileur horizontal
      rogne aussi en Y — sans cet air, le chiffre serait amputé. */
-  .dock-filt{flex:1 1 100%;display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 4px 0 0}
+  /* A1137 : le COMPTE passe à la ligne quand la rangée ne tient pas — défileur sans ascenseur, elle le coupait sans le dire
+     (« 6 résulta » à 320 px, plus rien du compte à 390 px et 130 %). Les trois crans, eux, tiennent toujours ensemble. */
+  .dock-filt{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:4px 4px 0 0}
   .dock-filt[hidden]{display:none}
   .df-chips{display:flex;align-items:center;gap:8px;flex:none}
   /* v5.30.1 (A368) : l'auteur revient sur les 52 px d'A359 — « un peu trop grands en bas » : 44 (la cible tactile), texte 15, icône 20. */
@@ -1394,6 +1396,12 @@
   html.zlat body.dock-on :is(header.bar,main){padding-right:calc(var(--lat-w,116px) + 6px)}
   html.zlat :is(#dockSheet,#blkReturn){right:var(--lat-w,116px)}
   html.zlat .rt-dock{right:calc(var(--lat-w,116px) + 8px)}
+  /* A1138 : le menu ⋯ déroulant (≥ 780 px : un téléphone de 844 px couché) s'ancrait à 14 px du bord droit, donc 102 px SOUS
+     le quai latéral — « lisible à 2 », « Recommencer le par ». Il s'arrête à gauche du quai, comme le volet et la barre de retour. */
+  html.zlat body.dock-on .more-menu:not(.sheet){right:calc(var(--lat-w,116px) + 8px)}
+  /* A1139 : plus rien n'est fixé en bas — le volet des minuteurs prend la hauteur qui reste au lieu des 80 % prévus pour
+     laisser voir le quai du bas (à 667 × 375 et 130 %, « Démarrer » y était coupé de 10 px). */
+  html.zlat body.dock-on:not(.gd-on) .rt-dock{max-height:calc(100svh / var(--zf,1) - var(--quai-b,var(--stick-top,110px)) - 8px)}
   html.zlat body.dock-on .toast{right:var(--lat-w,116px)}
   html.zlat body.sv-lat main .sv-zoom{position:fixed;top:var(--hz-top,30px);right:var(--hz-right,170px);transform:translateY(-50%);z-index:22;flex-wrap:nowrap;gap:2px;margin:0;padding:0;background:none}
   html.zlat body.sv-lat main .sv-zoom :is(.sv-zfull,.sv-zw){display:none}
@@ -3130,6 +3138,9 @@
      avec l'extrait. Un résultat = une carte, 8 px entre deux, à toutes les largeurs. Le RÉPERTOIRE (`.dir-book`)
      garde ses listes groupées : seule la liste plate `.dir-grid.flat` change. */
   .dir-grid.flat{display:grid;gap:8px}
+  /* A1141 (étend A619 aux résultats) : une carte sans catégorie n'a pas de pastille — son texte partait 24 px à gauche des
+     autres (31 px contre 55 à 390). Même retrait : le bord de la carte (12), la pastille (10) et son écart (14). */
+  .dir-grid.flat:has(.dir-av) .dir-row:not(.has-av){padding-left:calc(12px + 10px + 14px)}
   @media (max-width:639.98px){
     .dir-wrap>.dir-grid.flat{background:none;border:0;border-radius:0;overflow:visible}
     .dir-grid.flat .dir-row{border:1px solid var(--line-strong);border-radius:var(--r-3)}
