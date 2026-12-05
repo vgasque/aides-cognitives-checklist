@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A1114** à la v6.12.9 (A1051 au lot v6.10.1, A1052-A1053 au lot v6.10.2, A1070 au lot v6.10.3, A1071-A1088 au lot v6.11, A1091 au lot v6.12, A1089-A1090 et A1092 au lot v6.12.1, A1093-A1095 au lot v6.12.2, A1096-A1098 au lot v6.12.3, A1099-A1101 au lot v6.12.4, A1103-A1107 au lot v6.12.6, A1102 au lot v6.12.7, A1108 au lot v6.12.8, A1109-A1114 au lot v6.12.9 ; A1054-A1069 non attribués ; lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A1135** à la v6.13.0 (A1115-A1135 au lot v6.13, A1051 au lot v6.10.1, A1052-A1053 au lot v6.10.2, A1070 au lot v6.10.3, A1071-A1088 au lot v6.11, A1091 au lot v6.12, A1089-A1090 et A1092 au lot v6.12.1, A1093-A1095 au lot v6.12.2, A1096-A1098 au lot v6.12.3, A1099-A1101 au lot v6.12.4, A1103-A1107 au lot v6.12.6, A1102 au lot v6.12.7, A1108 au lot v6.12.8, A1109-A1114 au lot v6.12.9 ; A1054-A1069 non attribués ; lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -707,6 +707,27 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1112 | `lot-v6-12-9.md` | « 0/1 étape » : `ovProgTxt` accorde sur le total |
 | A1113 | `lot-v6-12-9.md` | Un objet sans conversion (`{"toString":null}`) ne fait plus lever les points d'entrée : `sansPiege` en tête de `migrate`, `migrateProtocol`, `sanitizeSession`, `sanitizeSuiviItem`, `sanitizeCats` ; `sstr` totale — une ligne malformée n'arrête plus la synchro, un champ malformé n'interrompt plus un import |
 | A1114 | `lot-v6-12-9.md` | Racine de « Moi » à 320 px et 130 % : un mot plus long que la colonne se coupe à la syllabe, jamais « … » |
+| A1115 | `lot-v6-13.md` | Un jalon de boucle s'écrit en entier dans la colonne d'état (`.rt-jlc`), son détail dessous — aucune ellipse |
+| A1116 | `lot-v6-13.md` | « À faire » : la rangée d'une revalidation porte le nom de l'élément (`suiviDueRowHtml`) ; le filtre « Pour moi · Pour l'équipe » seulement avec une équipe (`suiviEquipe`) |
+| A1117 | `lot-v6-13.md` | La porte « ＋ Ajouter » de l'éditeur : dans l'en-tête au bureau (`#hdrAdd`), barre pleine largeur opaque sous 1 000 px — elle ne couvre plus la rangée en cours |
+| A1118 | `lot-v6-13.md` | Une rangée de liste de l'éditeur s'écrit sur plusieurs lignes (`listEditor` : `textarea.ta1` et son miroir `.li-rd`, `liRdHtml`) |
+| A1119 | `lot-v6-13.md` | En section (téléphone), la pastille des remarques de l'en-tête se réduit à son icône |
+| A1120 | `lot-v6-13.md` | Le menu ⋯ d'un protocole suit celui d'une aide : Modifier, Collection, « Exporter… », « Plus » ; plus de « Thème » |
+| A1121 | `lot-v6-13.md` | « Bibliothèque » au singulier quand il n'y en a qu'une (`biblioLbl`, onglet, colonne, titre du catalogue) |
+| A1122 | `lot-v6-13.md` | Réglages d'une étape : exemples permanents retirés, « Lier à une revue ou à un repère » replié (`.sst-more`) |
+| A1123 | `lot-v6-13.md` | Un seul état par rangée de liste (`dirStateHtml` : session, brouillon, △ À revérifier, à relire, sans date, validé) ; `.dir-stw` purgée — amende A933, A460 |
+| A1124 | `lot-v6-13.md` | Un seul nom pour créer une bibliothèque (`libNewLbl` dans le catalogue) ; « Où sont enregistrées vos données ? » dit les chemins actuels |
+| A1125 | `lot-v6-13.md` | Administration part du même bord gauche que Moi et Suivi au bureau — complète A1073 |
+| A1126 | `lot-v6-13.md` | Règles › Connexion temporaire : cinq crans deviennent une liste à coche au téléphone (`html.zw430 .adm-tseg`) — amende A704 |
+| A1127 | `lot-v6-13.md` | « Gérer » les collections : halo de 6 px, 35 px touchables au moins |
+| A1128 | `lot-v6-13.md` | Tuiles d'accès direct : catégorie puis état sur une ligne, la bibliothèque seulement si elle n'est pas « Perso » — amende A589 |
+| A1129 | `lot-v6-13.md` | « Terminer la session ? » en une phrase ; `.endsess-hint` purgée |
+| A1130 | `lot-v6-13.md` | Moi › Affichage : « Ouvrir les aides en » et « Tableaux larges » sous « Plus de réglages » (`.set-more`) |
+| A1131 | `lot-v6-13.md` | Veille : un seul état vide, qui porte la raison et « Réessayer » (`veilleFxAttend`) ; `.empty+.empty` purgée — amende A1107, A948 |
+| A1132 | `lot-v6-13.md` | L'écran de recherche s'intitule « Recherche » (`srchTitre`) — amende A934 |
+| A1133 | `lot-v6-13.md` | « Modifier » ouvre l'éditeur sur le bloc lu (`lectBloc`, `_edLu`, `state.edFocus`) — complète A1093 |
+| A1134 | `lot-v6-13.md` | En session, à vérifier, diagnostics, repères et références en une carte (`data-sf="cons"`, `.sf-grp`) — amende A578 |
+| A1135 | `lot-v6-13.md` | Téléphone couché sous 420 px de mise en page : quai sur le côté (`html.zlat`, `quaiLateral`, `--lat-w`), zoom dans l'en-tête (`body.sv-lat`) — amende A511, clôt l'observation d'A1114 |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |

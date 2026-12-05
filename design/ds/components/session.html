@@ -1376,6 +1376,35 @@
     #sessionDock .sd-in{margin-left:calc(var(--col-orient) + var(--col-gap))}
   }
   #sessionDock[hidden]{display:none}
+  /* A1135 (amende A511, tranche l'observation d'A1114) — PAYSAGE BAS, MOINS DE 420 PX DE MISE EN PAGE : LE QUAI PASSE SUR LE
+     CÔTÉ. Téléphone couché, texte à 130 % (667 × 375) : en-tête 104 px, barre de zoom 68, quai 95 — il restait 108 px pour
+     lire en « Tout voir » (29 %), 176 en session. La largeur y est abondante, la hauteur rare : le quai devient une colonne
+     à droite, sous le pouce, les mêmes touches dans le même ordre ; plus rien n'est fixé en bas (`--dock-h` vaut 0), et
+     tout ce qui s'y accrochait (volet, barre de retour, notification) s'arrête à gauche du quai (`--lat-w`, mesurée).
+     En « Tout voir », la barre de zoom rejoint la rangée de l'en-tête (elle reste dans `main` : même câblage, posée en
+     `fixed` à la hauteur du bouton ⋯, mesurée) ; le titre et le bouton du compte lui cèdent la place — la Page porte déjà
+     le titre dans son cartouche. Classe `zlat` posée par `syncDock` (règle 10 : une mesure divisée par le zoom, jamais
+     une media query), en session seulement : avant « Démarrer », l'écran d'entrée garde son quai.
+     FORMES ÉCARTÉES (planche M2) : A, une seule bande haute (le quai garde ses 95 px) ; C, quai réduit à des icônes
+     (un nom de complication ne se devine pas d'une icône). */
+  html.zlat #sessionDock{left:auto;top:0;z-index:21;width:calc(116px + var(--sar) / var(--zf,1));display:flex;padding:calc(6px + var(--sat)) calc(6px + var(--sar) / var(--zf,1)) calc(6px + env(safe-area-inset-bottom,0px)) 0}
+  html.zlat #sessionDock .sd-in{flex:1;flex-direction:column;gap:2px;max-width:none;margin:0;padding:4px}
+  html.zlat #sessionDock .sd-in .sd-key{flex:1 1 0;flex-direction:column;justify-content:center;min-height:44px;min-width:0;padding:2px 4px;border-radius:var(--r-3)}
+  html.zlat #sessionDock .sd-in .sd-key .dp-lbl{white-space:normal;min-height:0}
+  html.zlat body.dock-on :is(header.bar,main){padding-right:calc(var(--lat-w,116px) + 6px)}
+  html.zlat :is(#dockSheet,#blkReturn){right:var(--lat-w,116px)}
+  html.zlat .rt-dock{right:calc(var(--lat-w,116px) + 8px)}
+  html.zlat body.dock-on .toast{right:var(--lat-w,116px)}
+  html.zlat body.sv-lat main .sv-zoom{position:fixed;top:var(--hz-top,30px);right:var(--hz-right,170px);transform:translateY(-50%);z-index:22;flex-wrap:nowrap;gap:2px;margin:0;padding:0;background:none}
+  html.zlat body.sv-lat main .sv-zoom :is(.sv-zfull,.sv-zw){display:none}
+  html.zlat body.dock-on #acctTop{display:none}   /* en session, le bouton du compte cède sa place au titre (« A… » à 130 %) */
+  html.zlat body.sv-lat header.bar .brand{display:none}
+  html.zlat body.sv-lat #hdrMore{margin-left:calc(var(--hz-w,170px) + 10px)}
+  /* Le chrono ne quitte jamais l'écran (ECAM) : dans cette rangée partagée avec le zoom, « ● SESSION » se réduit à son point
+     vert, le temps reste entier — mesuré à 667 × 375 et 130 %, le mot laissait « SESS » et aucun chiffre. */
+  html.zlat body.sv-lat #cbTimers .seg-l.seg-sess{flex:none;max-width:1.05em;overflow:hidden;white-space:nowrap;text-overflow:clip}
+  html.zlat body.sv-lat header.bar{column-gap:8px}
+  html.zlat body.sv-lat main .sv-zoom .sv-zv{min-width:40px}
   /* ═══ L'ARRIVÉE SUR UNE FICHE (v5.26.0, A331 — canvas + démo validés par l'auteur) ═══════════
      Il reste UN geste après avoir ouvert une carte, et le nouveau venu ne le sait pas. Deux
      signaux, aucun ne boucle : (1) TROIS anneaux s'éloignent de la capsule de 12 px et
@@ -1825,8 +1854,8 @@
   .rt-jl{display:flex;align-items:center;gap:8px;padding:8px 0;font-size:13.5px;
     color:var(--ink-soft);border-top:1px solid var(--line)}
   .rt-jl:first-of-type{border-top:0}
-  .rt-jlc{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .rt-jlc small{display:block;overflow:hidden;text-overflow:ellipsis;font-size:var(--t-meta);font-weight:400;color:var(--ink-2)}   /* A535 */
+  .rt-jlc{flex:1;min-width:0;overflow-wrap:anywhere}   /* A1115 : un jalon dit QUOI FAIRE au seuil — ni la condition ni l'action ne se coupent */
+  .rt-jlc small{display:block;font-size:var(--t-meta);font-weight:400;color:var(--ink-2)}   /* A535 */
   .rt-jl .mo-pips{flex:none;margin-left:0}
   .rt-jlp{flex:none;font-family:var(--f-mono);font-weight:700;color:var(--ink);
     font-variant-numeric:tabular-nums}
@@ -2306,6 +2335,10 @@
   body.view-edit.ed-sec #main>[data-edz]:not(.ed-zon):not([data-edz="all"]){display:none}
   body.view-edit.ed-nav .id-tgl{display:none}   /* « Modifier ⌄ » d'Identité : la section est déjà ouverte */
   body.view-edit.ed-som #hdrRev{display:none}   /* le sommaire porte la rangée des remarques */
+  /* A1119 : dans une SECTION, au téléphone, le compte des remarques se réduit à son icône et son nombre — « 1 remarque » en
+     toutes lettres laissait 179 px au titre (« Arrêt car… »), et le sommaire le dit déjà une marche plus haut. */
+  body.view-edit.ed-sec #hdrRev .hr-w{display:none}
+  body.view-edit.ed-sec #hdrRev .hr-ic{display:inline-flex}
   .eso-nav{display:flex;flex-direction:column;gap:12px;margin:0 0 12px}   /* ⚠ pas `.ed-som` : c’est la classe d’état de <body> */
   .eso-grp{background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);overflow:clip}
   /* ⚠ GRILLE à piste `minmax(0,1fr)`, pas un flex : le résumé (une ligne, ellipsé) ne doit pas compter dans la largeur
@@ -2674,8 +2707,7 @@
   /* A933 (amende A347, A338) — LE STATUT D'AUTEUR EST DU TEXTE GRIS, SANS GLYPHE NI FOND : « brouillon », « à relire »,
      « à compléter », « sans date » — l'encre de la sous-ligne, au poids de « Validée ». Le badge `.b` (glyphe + fond
      --amb-2) est purgé : une tâche d'auteur ne porte pas le △ d'une dose. L'échéance dépassée garde l'ambre et son △
-     (A702), seule (`.w`) ou après le statut (`.dir-stw`). */
-  .dir-stw{color:var(--warn);font-weight:700;white-space:nowrap}
+     (A702), seule (`.w`) — A1123 : plus jamais derrière un statut. */
   /* A460 : « À compléter » se tape. Au-dessus du voile `.card-open::after` (sinon le tap ouvre l'aide),
      halo de 32 px de haut (règle 9) ; en mode sélection il redevient inerte : la rangée se coche. */
   .dir-row:not(.selm) .dir-st[data-todo]{position:relative;z-index:1;cursor:help}
@@ -2771,7 +2803,6 @@
   /* Atome insécable, mais une coupure possible AVANT lui (une boîte en ligne « nowrap » n'en offre aucune). */
   .dir-book .dir-sub>.dir-st{display:inline-block;white-space:nowrap}
   .dir-book .dir-kind{white-space:nowrap}
-  .dir-book .dir-sub>.dir-st:has(.dir-stw){white-space:normal}   /* A933 : « à relire · △ À revérifier » peut passer à la ligne entre les deux */
   /* Intertitre de groupe : la phrase de la maquette (« Accès direct   4 »), 13,5/600, aligné sur le texte des
      rangées — plus de capitales espacées. */
   .dir-book .dir-l{padding:0 16px;font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-2)}
@@ -2814,7 +2845,17 @@
   /* A589 §1 — LA TUILE DIT SA BIBLIOTHÈQUE (régime d'A242, que la tuile n'appliquait pas) : la bibliothèque d'abord, en
      texte (la pastille est le dessin d'une rangée, pas d'une tuile), la catégorie et son point dessous — mesuré sur une
      seule ligne à 390 px, les deux noms se coupaient (« Bloc centr… · Obstétri… »). */
-  .dir-book.pinned .dir-id:has(>.libtag){display:flex;flex-direction:column;min-width:0}
+  /* A1128 (amende A589 § 1) — UNE MÉTA, TOUJOURS DANS LE MÊME ORDRE : catégorie, puis état, sur UNE ligne ; la bibliothèque
+     au-dessus, seulement si elle n'est pas « Perso » (`searchLibTag`). Deux tuiles voisines portaient trois lignes et deux,
+     la bibliothèque prenant la place de la catégorie sur l'une. La catégorie cède (« … ») avant l'état. */
+  .dir-book.pinned .dir-sub{display:flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;align-content:flex-start;gap:0;min-width:0}
+  .dir-book.pinned .dir-grid:has(.dir-av) .dir-row:not(.has-av){padding-left:14px}   /* la tuile n'a pas d'avatar (masqué) : une aide sans catégorie y prenait le retrait de 40 px des rangées */
+  .dir-book.pinned .dir-id{display:contents}
+  .dir-book.pinned .dir-id>.libtag{flex:0 0 100%}
+  .dir-book.pinned .dir-id>.dir-cat{flex:0 1 auto;min-width:0}
+  .dir-book.pinned .dir-sub>.dir-st{flex:none;margin-left:0;padding-left:0}
+  .dir-book.pinned .dir-id:has(+.dir-st)>.dir-cat:last-of-type::after{content:"·";margin-left:6px;color:var(--ink-3)}   /* A621 : le « · » suit ce qui précède, jamais en tête de ligne */
+  .dir-book.pinned .dir-id>.dir-cat{margin-right:6px;padding-right:0}
   .dir-book.pinned .dir-id>.libtag{order:-1;display:block;min-width:0;margin:0;padding:0;background:none;
     color:inherit;font-weight:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:static}
   .dir-book.pinned .dir-id>.libtag svg{display:none}
@@ -3472,7 +3513,6 @@
   .card-date{font-size:12px;color:var(--ink-soft)}.card-date.stale{color:var(--warn);font-weight:700}
   /* (.chev supprimé v4.56.0 avec les cartes d'accueil, son seul émetteur — règle 14.) */
   .empty{text-align:center;padding:56px 20px;color:var(--ink-soft);border:1.5px dashed var(--line);border-radius:var(--r-4);background:rgba(255,255,255,.5)}
-  .empty+.empty{margin-top:12px}   /* A1107 : deux états vides à la suite (Veille : « Rien à lire » puis « Pas encore reçues ») se touchaient, bord pointillé contre bord pointillé */
   /* État vide pédagogique : même `.empty` (pointillé = grammaire « créer »), titre centré mais
      anatomie alignée à GAUCHE (une liste se parcourt). Largeur plafonnée à 780 px — palier
      déclaré du projet, pas un pourcentage — par `max-width` seul : rien ne rétrécit sur
@@ -3643,6 +3683,11 @@
   /* A577 (amende A520) — le chapeau AVANT la session est une carte comme les autres, tête sans porte : même pastille, même
      titre 15/700, même compte que les cartes dépliables du dessous ; pas de chevron, pas de curseur de main. */
   .fold-head.fh-fix{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;font-size:var(--t-item);font-weight:700;color:var(--ink)}
+  /* A1134 : les sections de la carte regroupée — un intitulé gris, un filet entre deux, le corps sans second retrait. */
+  .sf-grp+.sf-grp{border-top:1px solid var(--work-line);margin-top:6px}
+  .sf-gt{display:flex;align-items:baseline;gap:8px;margin:0;padding:12px 0 2px;font-size:var(--t-meta);font-weight:700;letter-spacing:.02em;color:var(--ink-2)}
+  .sf-gn{font-weight:600;font-variant-numeric:tabular-nums}
+  .fold-card .sf-grp>.sf-body{padding:0}
   .fold-card .sf-body .block{margin:0}
   .fold-card .sf-body .block-h{display:none}
   .fold-card .sf-body .block-h+.pos-card::before{display:none}   /* v5.30.1 : le trait ::before d'une carte posologique séparait aussi la PREMIÈRE du titre (signalé) */
@@ -4040,7 +4085,7 @@
      de liste vaut (0,3,1), un champ FERMÉ doit gagner quel que soit l'ordre — sans quoi il
      perdrait son fond « fermé » et se lirait comme un champ ouvert qui refuse (piège de cascade
      n°5, encore lui). */
-  .ed-forget .li input[type=text]:disabled{background:var(--amb-2);border-color:var(--line);
+  .ed-forget .li :is(input[type=text],textarea[data-key]):disabled{background:var(--amb-2);border-color:var(--line);
     color:var(--ink-soft);cursor:not-allowed;-webkit-text-fill-color:var(--ink-soft);opacity:1}
   /* La phase vit sur l'en-tête du bloc, discrète : c'est une étiquette d'ORGANISATION, pas un
      registre — elle ne prend donc aucune couleur sémantique. */
@@ -5566,10 +5611,17 @@
      signalées `.li.li-vigil input[type=text]` déclarée PLUS BAS — c'est l'ordre qui fait gagner
      la teinte, et une rangée signalée garde sa boîte au repos (« normal = ligne, signalé =
      boîte »). Ne pas remonter ces règles. */
-  .list-edit .li{display:flex;gap:8px;margin-bottom:2px;align-items:center;flex-wrap:wrap}.list-edit .li input{flex:1;min-width:0}
-  .list-edit .li input[type=text]{background:transparent;border-color:transparent;padding:8px 4px;font-size:16px;min-height:0}
+  .list-edit .li{display:flex;gap:8px;margin-bottom:2px;align-items:center;flex-wrap:wrap}.list-edit .li :is(input,textarea[data-key],.li-rd){flex:1;min-width:0}
+  .list-edit .li :is(input[type=text],textarea[data-key]){background:transparent;border-color:transparent;padding:8px 4px;font-size:16px;min-height:0}
+  /* A1118 : le gras se lit au repos — `.li-rd` prend la place du champ tant que la rangée n'a pas le focus ; le champ reste
+     dans l'ordre de tabulation (réduit, jamais `display:none`). */
+  .list-edit .li{position:relative}
+  .list-edit .li :is(textarea[data-key],.li-rd){font-size:16px}   /* le miroir a la taille de son champ, au pixel */
+  .list-edit .li .li-rd{display:none;padding:8px 4px;line-height:1.3;cursor:text;overflow-wrap:anywhere;border:1.5px solid transparent}
+  .list-edit .li.li-md:not(:focus-within) .li-rd{display:block}
+  .list-edit .li.li-md:not(:focus-within) textarea[data-key]{position:absolute;left:0;top:0;width:1px;height:1px;flex:none;padding:0;border:0;opacity:0}
   /* Même débord compensé et même anneau que les étapes de bloc (cf. le bloc MK-flux là-bas). */
-  .list-edit .li input[type=text]:focus{background:var(--work);border:1.5px solid var(--act);padding:8px 10px;margin:0 -6px;outline:none;box-shadow:0 0 0 3px var(--primary-100)}
+  .list-edit .li :is(input[type=text],textarea[data-key]):focus{background:var(--work);border:1.5px solid var(--act);padding:8px 10px;margin:0 -6px;outline:none;box-shadow:0 0 0 3px var(--primary-100)}
   .list-edit .li:focus-within{background:var(--amb-2);border-radius:var(--r-1);padding:6px;margin:-6px -6px -4px}
   .list-edit .li:focus-within .li-tools{display:inline-flex}
   .li-num{font-family:var(--f-mono);font-size:13.5px;color:var(--ink-soft);min-width:22px;padding-top:12px;text-align:right}
@@ -5578,6 +5630,7 @@
      le registre (bordure + fond doux + encre), comme la rangée correspondante en lecture. */
   .li.li-vigil :is(input[type=text],textarea){border-color:var(--warn);background:var(--warn-soft);color:var(--warn)}
   .li.li-vigil .li-num{color:var(--warn)}
+  .list-edit .li.li-vigil .li-rd{border-color:var(--warn);background:var(--warn-soft);color:var(--warn);border-radius:var(--r-1);padding:8px 10px}   /* A1118 : la même boîte ambre que le champ signalé */
   .mini{border:1px solid var(--line);background:var(--work);color:var(--ink-soft);width:32px;height:32px;align-self:center;border-radius:var(--r-1);font-size:15px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
   .mini:hover{background:var(--amb-2);color:var(--ink)}.mini.del:hover,.cm-del:hover{color:var(--crit);border-color:var(--critical-line);background:var(--crit-soft)}
   /* Étapes d'un bloc : les boutons ↑ ↓ × sont sur une ligne (non flex) -> petit espace entre eux. */
@@ -5824,7 +5877,8 @@
   .ed-forget>label{flex-wrap:wrap}
   .ed-forget>label .hint{flex:1 0 100%;order:3;padding-left:40px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink-2);font-size:12px}
   .ed-forget .li{align-items:center}
-  .ed-forget .li input[type=text]{font-size:15px}
+  .ed-forget .li :is(input[type=text],textarea[data-key]){font-size:15px}
+  .ed-forget .li .li-rd{font-size:15px}
   .ed-forget .nf-guard{margin:8px 0 0;color:var(--crit)}
   /* K1, LE MEMBRE QUI MANQUAIT (signalé à l'usage : « confirmation diagnostique ne devrait-elle
      pas avoir sa boîte, comme les blocs et ne pas oublier ? — pareil pour repères posologiques,
@@ -5924,6 +5978,22 @@
      de dépôt du bas de l'écran — et « créer » n'a rien à faire sous le doigt de quelqu'un qui
      cherche où POSER. Mesuré : sans cette exception, le dernier « Poser ici » passe dessous. */
   .ed-door.flat{position:static;box-shadow:none}
+  /* A1117 (amende A441, A446) : LA PORTE NE FLOTTE PLUS SUR CE QU'ON REMPLIT. Pilule de 196 px collée en bas à droite, elle
+     couvrait le sélecteur « État » d'un protocole neuf (« Validé » masqué à 100 %) et la fin d'une rangée au bureau.
+     Sous 1000 px : une BARRE pleine largeur sur une bande opaque (ombre étalée, rognée à la bande — aucun élément de plus,
+     et toujours `sticky`, jamais `fixed`) : le contenu défile au-dessus, rien ne reste dessous sans se voir.
+     Dès 1000 px : elle est dans l'en-tête (`#hdrAdd`). */
+  @media (max-width:999.98px){
+    :is(body.view-edit,body.view-pedit) .ed-door:not(.flat){width:100%;margin-left:0;justify-content:center;bottom:calc(10px + env(safe-area-inset-bottom));
+      box-shadow:0 0 0 100vmax var(--amb);clip-path:inset(-10px -100vmax calc(-10px - env(safe-area-inset-bottom)))}
+    :is(body.view-edit,body.view-pedit) .ed-door:not(.flat):hover{transform:none;box-shadow:0 0 0 100vmax var(--amb)}
+  }
+  .hdr-add{display:none;align-items:center;height:40px;padding:0 16px;border:0;border-radius:14px;background:var(--act);color:var(--on-primary);font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;flex:none;white-space:nowrap}
+  .hdr-add:hover{filter:brightness(1.06)}
+  @media (min-width:1000px){
+    :is(body.view-edit,body.view-pedit) .hdr-add:not([hidden]){display:inline-flex}
+    :is(body.view-edit,body.view-pedit) .ed-door{display:none}
+  }
   /* LE BANDEAU EST UNE PILE, PAS UNE RANGÉE (signalé à l'usage, capture à l'appui : sur iPhone
      le nom de l'objet pris tombait à UN MOT PAR LIGNE, sur six lignes, à côté d'une consigne
      intacte). C'était le troisième cas du même défaut de rangée flex : « TOUCHEZ UNE
@@ -6212,6 +6282,14 @@
   #sessionDock .gd-tgt{outline-color:var(--sys-ink)!important}   /* dans le quai sombre : l'encre du système, jamais un registre */
   #gdVeil{position:fixed;inset:0;z-index:57;pointer-events:none;background:var(--gd-veil);opacity:0;transition:opacity var(--dur-2)}
   #gdVeil.on{opacity:1}
+  /* A1122 : la rangée « Lier à… » — un repli au dessin d'une rangée de la feuille (52 px, chevron qui tourne). */
+  .sst-more{margin-top:16px;border-top:1px solid var(--line)}
+  .sst-more>summary{display:flex;align-items:center;gap:12px;min-height:52px;cursor:pointer;list-style:none}
+  .sst-more>summary::-webkit-details-marker{display:none}
+  .sst-more>summary:hover .sst-tl{color:var(--act)}
+  .sst-chev{flex:none;display:inline-flex;color:var(--ink-2);transition:transform var(--dur-1) var(--ease-out)}
+  .sst-more[open]>summary .sst-chev{transform:rotate(90deg)}
+  .sst-more>.sst-h:first-of-type{margin-top:4px}
   .sst-ex{margin:-4px 0 8px;font-size:var(--t-meta);line-height:1.4;color:var(--ink-2)}   /* A465 : un exemple sous chaque section des réglages */
   .sst-note.ko{color:var(--warn)}
   .sst-note.sst-sep{margin-top:20px}
@@ -6374,8 +6452,6 @@
   .tm-reset .tmr-hint{font-size:11px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.07em;margin-top:1px}
   .tm-reset.holding,.btn-end-sess.holding{background-color:var(--amb-2);background-image:linear-gradient(color-mix(in srgb,var(--crit-line) 60%,transparent),color-mix(in srgb,var(--crit-line) 60%,transparent));background-repeat:no-repeat;background-size:0% 100%;animation:holdfill var(--hold-ms,.8s) linear forwards}
   @keyframes holdfill{to{background-size:100% 100%}}
-  /* `.ai-card p` (0,1,1) battait `.endsess-hint` seul : marge haute à 0, la consigne collait aux boutons. */
-  .ai-card p.endsess-hint{margin:14px 0 0;text-align:center;font-size:var(--t-body);color:var(--ink-2)}
   /* A460 (audit d'apprentissage) : le GESTE s'écrit DANS le bouton, là où le doigt se pose — un
      premier tap bref ne faisait rien en apparence, la consigne vivant 14 px plus bas. Le libellé
      principal est un `.tmr-lab` : `holdToReset` n'écrit « Maintenir… » que dans lui, la sous-ligne
@@ -7397,6 +7473,8 @@
   .acct-more[open]>summary::after{content:"▴"}
   .acct-more>summary:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:8px}
   .acct-more[open]{margin-bottom:4px}
+  .set-more{margin-top:8px}
+  .set-more>summary{min-height:44px}
   /* ADMINISTRATION — UNE PAGE À SECTIONS (v5.55, A494 ; maquette validée par l'auteur, canevas
      « Administration — refonte ») : Moi ne porte plus qu'une PORTE (`.adm-door`) ; la page dit d'abord
      ce qui attend (« À traiter »), puis l'annuaire, les règles, l'état. Les listes passent de « tout
@@ -7861,7 +7939,15 @@
   /* A704 : le sélecteur segmenté de l'app (`.seg`, pastille glissante) ; libellés sur deux lignes dans la hauteur 44 (cf. `.vs-wrap`). */
   .adm-tseg{flex:1 1 300px;min-width:0}
   .adm-tseg .seg-btn{padding:0 4px;font-size:var(--t-body);line-height:1.15;text-align:center}
-  html.zw430 .adm-tseg:has(>.seg-btn:nth-child(6)) .seg-btn{padding:0 2px;font-size:var(--t-meta)}   /* cinq crans au téléphone : « Confirmer » et « Interdit » se touchaient à 13,5 (mesuré à 390) */
+  /* A1126 — CINQ CRANS AU TÉLÉPHONE : UNE LISTE À COCHE. Le segmenté coupait « Confir-mer » au milieu du mot (49 px par
+     cran à 320) ; un choix de sécurité se lit en entier. Même DOM, mêmes boutons radio : la grille passe à une colonne, la
+     pastille se tait (le glissé aussi : il exige deux crans côte à côte), le cran choisi porte une coche et le bleu d'action. */
+  html.zw430 .adm-tseg:has(>.seg-btn:nth-child(6)){flex-basis:100%;grid-template-columns:1fr;gap:0;padding:0 12px;background:none;border:1px solid var(--line);border-radius:var(--r-3)}
+  html.zw430 .adm-tseg:has(>.seg-btn:nth-child(6))>.seg-pill{display:none}
+  html.zw430 .adm-tseg:has(>.seg-btn:nth-child(6)) .seg-btn{justify-content:space-between;padding:0;font-size:var(--t-item);font-weight:600;color:var(--ink);text-align:left;border-radius:0}
+  html.zw430 .adm-tseg:has(>.seg-btn:nth-child(6)) .seg-btn+.seg-btn{border-top:1px solid var(--line)}
+  html.zw430 .adm-tseg:has(>.seg-btn:nth-child(6)) .seg-btn.on{font-weight:700}
+  html.zw430 .adm-tseg:has(>.seg-btn:nth-child(6)) .seg-btn.on::after{content:"✓";color:var(--act);font-weight:800}
   .adm-tfix{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-body);font-weight:700;color:var(--ink-2)}
   .pp-band{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding:8px 10px 8px 14px;background:var(--work);border:1px solid var(--line);border-radius:var(--r-3);font-size:var(--t-body);color:var(--ink)}
   .pp-band svg{flex:none;color:var(--ink-2)}
@@ -8867,9 +8953,11 @@
     /* A1073 (amende la ligne « centrée comme la page-fenêtre ») — UN SEUL BORD GAUCHE AU BUREAU : mesuré à 1440 px, le
        contenu commençait à 358 px sur l'accueil (colonne de 960) et à 478 px dans Suivi et Moi (720 centrés) — le titre
        sautait de 120 px d'un lieu à l'autre sous un champ de recherche immobile. La page garde ses 720 px ; elle part du
-       bord de la colonne de 960 px de l'accueil. Les volets du catalogue et Administration gardent leur propre mesure. */
+       bord de la colonne de 960 px de l'accueil. Les volets du catalogue gardent leur propre mesure (Administration : A1125). */
     .home-main>.hv-page{max-width:var(--dlg-atelier);margin-inline:max(0px,calc((100% - 960px) / 2)) auto}
-    .home-main>.hv-page.ctg-volets,.home-main>.hv-page.adm-page{margin-inline:auto}
+    /* A1125 : Administration part du même bord que Moi et Suivi (elle était centrée sur 1 100 px, donc 70 px plus à
+       gauche à 1440) ; elle garde sa mesure et s'étend vers la droite. Seuls les volets du catalogue restent centrés. */
+    .home-main>.hv-page.ctg-volets{margin-inline:auto}
     .hv-title{margin:0 0 12px}
     /* A389 : UNE colonne à toutes les largeurs — les livres côte à côte d'A347 tronquaient la méta à 320 px
        (« Ré… », « CH »). Mesure bornée à 960 px ; la ligne de compte suit la même borne. */
@@ -8911,7 +8999,7 @@
     .hs-h{white-space:nowrap}.hs-h>.hs-hs{margin-left:0;min-width:0;overflow:hidden;text-overflow:ellipsis}   /* A489 : une ligne ; l'indice cède le premier */
     .hs-lnk{margin-left:auto;padding:0;min-height:24px;position:relative;border:0;background:none;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--act);cursor:pointer}
     .hs-lnk:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:3px}
-    .hs-lnk::after{content:"";position:absolute;inset:-4px -6px}   /* A713 : halo — 32 px au doigt, le dessin ne bouge pas */
+    .hs-lnk::after{content:"";position:absolute;inset:-6px}   /* A713 : halo au doigt, le dessin ne bouge pas ; A1127 : 6 px et non 4 — la boîte mesurait 23 px et non 24 sur tablette, donc 31 px touchables */
     .hs-n{font-family:var(--f-mono)}
     .home-side .cat-dot{border-radius:3px}
     .hs-avatar{position:relative;width:22px;height:22px;border-radius:var(--r-1);background:var(--primary-soft);color:var(--act);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
@@ -10697,7 +10785,7 @@
   @media (hover:none) and (pointer:coarse){
     .hdr-search input,#homeDock .hdr-search input,#p-body,.mdg-in,.mdm-capin,.note-ta,.catmenu-filter,.tk-lab,.tk-time-edit,.cm-name,.cm-add input,.mi-capin,.ds-in,.tg-row .tg-a,
     .mem-act select,.invite-row select,.invite-row input,.rt-find input,
-    .blk-phase :is(input,select),.ed-forget .li input[type=text],.sst-sel,:is(input[type=text],select).bo-pill,.bo-row .blk-phase :is(input,select),.jl-edit :is(input,select),.blk .li textarea.li-exp[data-sx],.blk .li textarea[data-sf],
+    .blk-phase :is(input,select),.ed-forget .li :is(input[type=text],textarea[data-key]),.ed-forget .li .li-rd,.sst-sel,:is(input[type=text],select).bo-pill,.bo-row .blk-phase :is(input,select),.jl-edit :is(input,select),.blk .li textarea.li-exp[data-sx],.blk .li textarea[data-sf],
     .blk :is(input[data-bf="question"],.optedit input,.optedit select,select[data-target]){font-size:16px}
     .tk-time-edit{width:96px}
     /* Plans INLINE (v5.10.5) : hauteur entière et axe vertical CLOS — un axe `auto` rebondit sur

@@ -713,16 +713,16 @@ const V=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
     .map(x=>x.textContent);return o.some(t=>/Bloc sans titre \(\d\)/.test(t))&&!o.some(t=>/^b[_0-9a-z]{4,}$/.test(t));})();
   /* (4) LA MARQUE « EN DÉPLACEMENT » NE MANGE PLUS LE CHAMP D'UNE LIGNE DE LISTE. */
   setList(d,'differentials',['Un','Deux','Trois']);renderEditor();await __acCalme(450);
-  const champ=()=>document.querySelector('.list-edit .li input[data-key="differentials"]');
+  const champ=()=>document.querySelector('.list-edit .li textarea[data-key="differentials"]');
   const lRepos=Math.round(champ().getBoundingClientRect().width);
   document.querySelector('[data-lgrab="differentials:0"]').click();await __acCalme(450);
-  const lPris=Math.round(document.querySelector('.li.grabbed input[data-key="differentials"]').getBoundingClientRect().width);
+  const lPris=Math.round(document.querySelector('.li.grabbed textarea[data-key="differentials"]').getBoundingClientRect().width);
   state.edGrab=null;renderEditor();await __acCalme(400);
   /* (5) LA PORTE A DE LA PROFONDEUR : élévation de niveau 3 + voile au-dessus. */
   const porte=document.getElementById('edAddOpen');
   const voile=getComputedStyle(porte,'::before');
-  const up=getComputedStyle(document.documentElement).getPropertyValue('--shadow-work').trim();   // v5.30 : l'ombre de carte de la maquette
-  const bidon=document.createElement('span');bidon.style.boxShadow=up;document.body.appendChild(bidon);
+  /* A1117 : sous 1000 px la porte est une BARRE sur une bande opaque — une ombre ÉTALÉE de la couleur du fond. */
+  const bidon=document.createElement('span');bidon.style.boxShadow='0 0 0 100vmax var(--amb)';document.body.appendChild(bidon);
   const attendu=getComputedStyle(bidon).boxShadow;bidon.remove();
   return {agrege,idem,detache,retrait,compteur,nomme,lRepos,lPris,
     porteOmbre:getComputedStyle(porte).boxShadow,porteAttendue:attendu,
@@ -749,7 +749,7 @@ t('la marque « en déplacement » ne rétrécit plus le champ',
    les angles ne suivent pas le rayon, et il éclaircissait vers `--amb` au lieu d'assombrir — « à
    l'envers », littéralement. On mesure donc les DEUX propriétés : l'ombre vaut `--shadow-up`
    (décalage NÉGATIF, du côté d'où vient le contenu) et il n'y a plus AUCUN voile. */
-t('la porte porte l’ombre de carte (--shadow-work, maquette v5)', V.porteOmbre===V.porteAttendue,
+t('la porte est une barre sur une bande opaque : ombre étalée du fond (A1117)', V.porteOmbre===V.porteAttendue,
   `${V.porteOmbre} vs ${V.porteAttendue}`);
 t('… et plus aucun voile rectangulaire', V.voile==='none', V.voile);
 
