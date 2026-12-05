@@ -63,6 +63,11 @@ seul le « ＋ » de l'en-tête créait. « Aucun résultat » est le mot d'une 
 l'unique bibliothèque vide et sans filtre : une carte « Rien dans la bibliothèque », « ＋ Créer » et « Importer un
 fichier » (`data-emptyimp`), sans filtres ni rangées de gestion. Lecture seule : l'ancien état, sans bouton.
 
+*Rectificatif (v6.14.1).* « Sans rangées de gestion » retirait aussi la SEULE porte du téléphone vers les catégories,
+« Nouvelle bibliothèque » et les collections (mesuré : trois boutons à l'écran, aucun de gestion). La carte est suivie
+de la rangée « Gérer… » d'A1147 (`ctgRacineGestion()`), une seule rangée ; les filtres restent absents. Témoin dans
+`audit-doctrine`, section du lanceur.
+
 ## A1150 — Sans historique, l'accueil propose ses catégories
 
 **Mesuré.** Sur un appareil neuf (aucune aide ouverte), « Ouvertes récemment » n'existe pas (A936) et le lanceur
