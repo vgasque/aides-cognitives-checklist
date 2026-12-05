@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-4ZHgvopMoGbcLjpqsY081G0mE8dUz/QfHJlbS6T05Q0='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-fjoc95oWRis/4jdeN8GDoobNLa7hJzAg0EVYN4/rKYc='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -1321,7 +1321,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      n'existe QUE pendant une recherche (syncDockFilt) — hors recherche, la pilule est seule. */
   /* padding haut/droit : le badge-compte déborde du bouton de 4 px, et un défileur horizontal
      rogne aussi en Y — sans cet air, le chiffre serait amputé. */
-  .dock-filt{flex:1 1 100%;display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 4px 0 0}
+  /* A1137 : le COMPTE passe à la ligne quand la rangée ne tient pas — défileur sans ascenseur, elle le coupait sans le dire
+     (« 6 résulta » à 320 px, plus rien du compte à 390 px et 130 %). Les trois crans, eux, tiennent toujours ensemble. */
+  .dock-filt{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:4px 4px 0 0}
   .dock-filt[hidden]{display:none}
   .df-chips{display:flex;align-items:center;gap:8px;flex:none}
   /* v5.30.1 (A368) : l'auteur revient sur les 52 px d'A359 — « un peu trop grands en bas » : 44 (la cible tactile), texte 15, icône 20. */
@@ -1795,6 +1797,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   html.zlat body.dock-on :is(header.bar,main){padding-right:calc(var(--lat-w,116px) + 6px)}
   html.zlat :is(#dockSheet,#blkReturn){right:var(--lat-w,116px)}
   html.zlat .rt-dock{right:calc(var(--lat-w,116px) + 8px)}
+  /* A1138 : le menu ⋯ déroulant (≥ 780 px : un téléphone de 844 px couché) s'ancrait à 14 px du bord droit, donc 102 px SOUS
+     le quai latéral — « lisible à 2 », « Recommencer le par ». Il s'arrête à gauche du quai, comme le volet et la barre de retour. */
+  html.zlat body.dock-on .more-menu:not(.sheet){right:calc(var(--lat-w,116px) + 8px)}
+  /* A1139 : plus rien n'est fixé en bas — le volet des minuteurs prend la hauteur qui reste au lieu des 80 % prévus pour
+     laisser voir le quai du bas (à 667 × 375 et 130 %, « Démarrer » y était coupé de 10 px). */
+  html.zlat body.dock-on:not(.gd-on) .rt-dock{max-height:calc(100svh / var(--zf,1) - var(--quai-b,var(--stick-top,110px)) - 8px)}
   html.zlat body.dock-on .toast{right:var(--lat-w,116px)}
   html.zlat body.sv-lat main .sv-zoom{position:fixed;top:var(--hz-top,30px);right:var(--hz-right,170px);transform:translateY(-50%);z-index:22;flex-wrap:nowrap;gap:2px;margin:0;padding:0;background:none}
   html.zlat body.sv-lat main .sv-zoom :is(.sv-zfull,.sv-zw){display:none}
@@ -3531,6 +3539,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      avec l'extrait. Un résultat = une carte, 8 px entre deux, à toutes les largeurs. Le RÉPERTOIRE (`.dir-book`)
      garde ses listes groupées : seule la liste plate `.dir-grid.flat` change. */
   .dir-grid.flat{display:grid;gap:8px}
+  /* A1141 (étend A619 aux résultats) : une carte sans catégorie n'a pas de pastille — son texte partait 24 px à gauche des
+     autres (31 px contre 55 à 390). Même retrait : le bord de la carte (12), la pastille (10) et son écart (14). */
+  .dir-grid.flat:has(.dir-av) .dir-row:not(.has-av){padding-left:calc(12px + 10px + 14px)}
   @media (max-width:639.98px){
     .dir-wrap>.dir-grid.flat{background:none;border:0;border-radius:0;overflow:visible}
     .dir-grid.flat .dir-row{border:1px solid var(--line-strong);border-radius:var(--r-3)}
@@ -12078,7 +12089,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.13.0';
+const APP_VERSION='6.13.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -13746,7 +13757,19 @@ let flowZoom=1;
    pincé (`flowFit`), chaque schéma prend l'échelle qui le fait tenir en largeur dans SON défileur, jamais au-dessus de
    100 % ; « Largeur » y revient (le mot de la Page et du PDF, A925). Un schéma ajusté est une carte : on agrandit pour lire. */
 /* A1077 : hauteur d'un `.ta1` là où `field-sizing` n'existe pas, et jamais de saut de ligne (Entrée, collage). */
-function taFit(t){if(!t||!t.isConnected||CSS.supports('field-sizing','content'))return;t.style.height='auto';t.style.height=t.scrollHeight+'px';}
+/* A1136 — … ET JAMAIS SUR UN CHAMP QU'ON NE VOIT PAS. Mesuré sans `field-sizing` (Safari d'avant la 26.2, Firefox) : `taFit`
+   passait au rendu sur des champs encore masqués — la section fermée du sommaire (A997), la page d'un bloc (A521), le champ
+   d'une rangée dont le gras est montré par son miroir (A1118, 1 px de large) —, lisait une hauteur de contenu nulle et
+   l'ÉCRIVAIT en style : à l'ouverture, chaque étape tenait dans 18 px pour 58 de texte, illisible jusqu'à la première frappe.
+   Un champ masqué n'est donc plus mesuré (sa hauteur écrite est retirée), et il est repris dès qu'il prend une largeur :
+   un seul `ResizeObserver` le suit, quel que soit ce qui le montre (section, page de bloc, repli, focus, rotation). */
+const _taW=new WeakMap();let _taRO=null;
+function taFit(t){if(!t||!t.isConnected||CSS.supports('field-sizing','content'))return;
+  if(!_taRO&&typeof ResizeObserver==='function')_taRO=new ResizeObserver(es=>{for(const e of es){const x=e.target,w=x.clientWidth;if(_taW.get(x)!==w)taFit(x);}});
+  if(_taRO&&!_taW.has(t))_taRO.observe(t);
+  const w=t.clientWidth;_taW.set(t,w);
+  if(w<8){t.style.height='';return;}
+  t.style.height='auto';t.style.height=t.scrollHeight+'px';}
 function taFitAll(r){try{(r||document).querySelectorAll('textarea.ta1').forEach(taFit);}catch(e){}}
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.matches&&t.matches('textarea.ta1')&&!e.defaultPrevented)e.preventDefault();});
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.matches||!t.matches('textarea.ta1'))return;
@@ -35480,8 +35503,12 @@ function edAddProto(p,kind){
      pas — viser un attribut inexistant ne lève rien, le focus reste simplement où il était, et
      l'auteur ne voit pas ce qu'il vient de créer. Mesuré à la sonde, pas relu. */
   let e=null;
-  if(kind==='ref'){const fs=main.querySelector('[data-add="sources"]');
-    const inputs=fs?fs.closest('.list-edit').querySelectorAll('input[type=text]'):[];
+  if(kind==='ref'){const fs=main.querySelector('[data-add="sources"]'),le=fs&&fs.closest('.list-edit');
+    /* A1140 : les lignes de liste sont des <textarea> depuis A1118 — `input[type=text]` ne trouvait plus rien, le focus restait
+       où il était (le piège annoncé ci-dessus, une seconde fois). Et une liste encore vide montre son invitation (A807) :
+       la porte vient de créer la ligne, on la montre au lieu de redemander le même geste. */
+    if(le&&le.classList.contains('le-vide')){fs.click();return;}
+    const inputs=le?le.querySelectorAll(':is(input,textarea)[data-key]'):[];
     e=inputs.length?inputs[inputs.length-1]:null;}
   else if(kind==='body')e=document.getElementById('p-body');
   /* Même partage que la porte des aides : le CORPS RÉDIGÉ est un objet à part entière (son propre
@@ -47736,7 +47763,11 @@ window.addEventListener('popstate',()=>{
   if(_hSkip){_hSkip--;_histSync();return;}
   const d=_hDepth(),L=_histLevels();
   if(d<0&&!L){try{history.back();}catch(_){}return;}   // accueil nu, sous la base : sortir
-  if(d<L){const act=_histBackAction();
+  /* A1142 : UN MENU DE CHOIX OUVERT SE FERME D'ABORD. Il n'est pas un niveau (il ne pousse rien) : le retour fermait
+     donc ce qui était DESSOUS — l'éditeur, la fenêtre d'une tâche — en laissant le menu posé sur l'écran suivant, et
+     toucher une de ses rangées levait une exception (brouillon disparu). Le retour ne ferme alors que le menu ;
+     `_histSync` repousse ensuite le niveau consommé. */
+  if(d<L){const pk=_pickClose,act=pk?()=>pk(false):_histBackAction();
     // JAMAIS de push dans le retour lui-même (capture d'iOS gelée) : on laisse la vue se poser.
     _hHold=Date.now()+800;if(act)try{act();}catch(_){}
     setTimeout(_histSync,810);}

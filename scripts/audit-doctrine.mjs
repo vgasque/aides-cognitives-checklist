@@ -17883,6 +17883,93 @@ await sec('Moi · A1114 à 320 px et 130 %, aucun mot de la racine n’est coup�
     g.length>=3&&g.every(x=>x[2]<=x[1]+1),JSON.stringify(g));
   await page.close();
 });
+await sec('Éditeur · A1136 sans `field-sizing`, un champ d’une ligne garde la hauteur de son texte ; A1140 « Ajouter › Référence » pose le curseur', async () => {
+  /* Le moteur sans `field-sizing` (Safari d'avant la 26.2) est SIMULÉ : `CSS.supports` répond non, et la propriété est
+     neutralisée — c'est alors `taFit` qui tient la hauteur, comme sur ces appareils. */
+  const ctx=await br.newContext({viewport:{width:390,height:844},hasTouch:true});
+  await ctx.addInitScript(()=>{const o=CSS.supports.bind(CSS);CSS.supports=(a,b)=>a==='field-sizing'?false:o(a,b);
+    document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='textarea.ta1{field-sizing:fixed!important}';document.head.appendChild(s);});});
+  const page=await ctx.newPage();
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(()=>openEdit(fiches.find(f=>/ACR/.test(f.code)).id));await calme(page,700);
+  const H=()=>page.evaluate(()=>[...document.querySelectorAll('main textarea.ta1')].filter(x=>x.offsetParent&&x.value).map(x=>[Math.round(x.getBoundingClientRect().height),x.scrollHeight]));
+  await page.evaluate(()=>{[...document.querySelectorAll('.esl-row[data-edgo]')].find(x=>x.offsetParent).click();});await calme(page,700);
+  const b=await H();
+  t('A1136 · la page d’un bloc ouverte au téléphone : chaque champ a la hauteur de son texte (mesuré avant : 18 px pour 58)',
+    b.length>=3&&b.every(x=>x[0]>=x[1]-2),JSON.stringify(b));
+  await page.goBack();await calme(page,600);
+  await page.evaluate(()=>{[...document.querySelectorAll('.eso-row')].find(r=>/Quand/.test(r.textContent)).click();});await calme(page,700);
+  const q=await H();
+  t('A1136 · une section ouverte depuis le sommaire : les rangées de liste aussi',q.length>=2&&q.every(x=>x[0]>=x[1]-2),JSON.stringify(q));
+  await ctx.close();
+  const p2=await br.newPage({viewport:{width:1280,height:800}});
+  p2.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await p2.goto(`http://localhost:${port}/index.html`);await amorce(p2);
+  const res=[];
+  for(const src of [[],['Source A']]){
+    await p2.evaluate(async src=>{const pr=blankProtocol();Object.assign(pr,{title:'Sédation '+src.length,code:'SED'+src.length,sources:src,body:'# Indications\n\nGeste court.'});protocols.push(pr);await persistProtocol(pr);await openProtocolEdit(pr.id);},src);
+    await calme(p2,700);
+    await p2.evaluate(()=>{const h=document.getElementById('hdrAdd');(h&&h.offsetParent?h:document.getElementById('edAddOpenP')).click();});await calme(p2,400);
+    await p2.click('#edAddBody [data-edaddp="ref"]');await calme(p2,700);
+    res.push(await p2.evaluate(()=>{const a=document.activeElement;return {tag:a.tagName,key:a.dataset.key||'',idx:a.dataset.idx||'',n:state.pdraft.sources.length};}));}
+  t('A1140 · sans source : une rangée est créée et le curseur y est ; avec une source : le curseur sur la dernière (mesuré avant : focus resté sur BODY)',
+    res[0].tag==='TEXTAREA'&&res[0].key==='sources'&&res[0].n===1&&res[1].tag==='TEXTAREA'&&res[1].key==='sources'&&+res[1].idx===res[1].n-1,JSON.stringify(res));
+  await p2.close();
+});
+await sec('Recherche · A1137 le compte des résultats n’est jamais coupé ; A1141 une carte sans catégorie s’aligne', async () => {
+  const page=await br.newPage({viewport:{width:320,height:700},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{const f=migrate(Object.assign(JSON.parse(JSON.stringify(fiches[0])),{id:uid('f'),title:'Hyperthermie maligne adr',category:''}));fiches.push(f);await persist(f);state.q='adr';render();});
+  const M=()=>page.evaluate(()=>{const d=document.getElementById('dockFilt'),n=d.querySelector('.df-n');return {txt:n.textContent,coupe:Math.round(n.getBoundingClientRect().right-d.getBoundingClientRect().right),sw:d.scrollWidth,cw:d.clientWidth};});
+  const out=[];
+  for(const [w,z] of [[320,100],[320,115],[390,130]]){await page.setViewportSize({width:w,height:700});await page.evaluate(z=>applyZoom(z),z);await calme(page,600);out.push([w,z,await M()]);}
+  t('A1137 · à 320 px, à 320 px et 115 %, à 390 px et 130 % : le compte tient dans la rangée des filtres (mesuré avant : coupé de 12, 61 et 40 px)',
+    out.every(x=>x[2].txt&&x[2].coupe<=0&&x[2].sw<=x[2].cw+1),JSON.stringify(out));
+  await page.evaluate(()=>applyZoom(100));await page.setViewportSize({width:390,height:800});await calme(page,600);
+  const g=await page.evaluate(()=>[...document.querySelectorAll('.dir-grid.flat .dir-row')].map(r=>[r.classList.contains('has-av'),Math.round(r.querySelector('.card-open').getBoundingClientRect().left)]));
+  t('A1141 · dans les résultats, le titre d’une carte sans catégorie part de la même abscisse que les autres (mesuré avant : 31 contre 55)',
+    g.some(x=>!x[0])&&g.some(x=>x[0])&&new Set(g.map(x=>x[1])).size===1,JSON.stringify(g));
+  await page.close();
+});
+await sec('Session · A1138 le menu ⋯ à gauche du quai latéral ; A1139 le volet des minuteurs entier', async () => {
+  const page=await br.newPage({viewport:{width:844,height:390},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await ouvrirFiche(page,/Arrêt cardiaque/);await demarrerSession(page);await calme(page,500);
+  await page.click('#hdrMore');await calme(page,500);
+  const m=await page.evaluate(()=>{const e=document.getElementById('moreMenu')||document.querySelector('.more-menu'),d=document.getElementById('sessionDock').getBoundingClientRect(),r=e.getBoundingClientRect();
+    return {zlat:document.documentElement.classList.contains('zlat'),sous:Math.round(r.right-d.left),l:Math.round(r.left)};});
+  t('A1138 · téléphone couché (844 × 390) : le menu ⋯ ne passe pas sous le quai latéral (mesuré avant : 102 px dessous)',m.zlat&&m.sous<=0&&m.l>=0,JSON.stringify(m));
+  await page.keyboard.press('Escape');await page.evaluate(()=>closeMoreMenu());
+  await page.setViewportSize({width:667,height:375});await page.evaluate(()=>applyZoom(130));await calme(page,700);
+  await page.click('#cbTimers');await calme(page,700);
+  const v=await page.evaluate(()=>{const d=document.querySelector('.rt-dock'),b=[...d.querySelectorAll('button')].find(x=>x.offsetParent&&/Démarrer/.test(x.textContent)),r=d.getBoundingClientRect();
+    return {zlat:document.documentElement.classList.contains('zlat'),volet:Math.round(r.bottom),bas:Math.round(b.getBoundingClientRect().bottom),fen:innerHeight};});
+  t('A1139 · à 667 × 375 et 130 %, le volet des minuteurs montre « Démarrer » en entier (mesuré avant : « Démarrer » coupé de 13 px)',
+    v.zlat&&v.bas<=v.volet+1&&v.volet<=v.fen+1,JSON.stringify(v));
+  await page.close();
+});
+await sec('Retour système · A1142 un menu de choix ouvert se ferme d’abord, et ne reste jamais sur l’écran suivant', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  let err=0;page.on('pageerror',e=>{err++;ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(()=>openEdit(fiches[0].id));await calme(page,600);
+  await page.evaluate(()=>{const s=document.querySelector('.eso-row');if(document.body.classList.contains('ed-som')&&s)s.click();});await calme(page,500);
+  await page.evaluate(()=>main.querySelector('[data-catmenu]').click());await calme(page,400);
+  const E=()=>page.evaluate(()=>({menu:[...document.querySelectorAll('[data-pickopt]')].filter(x=>x.getClientRects().length).length,view:state.view,sec:edSecOn()}));
+  const a=await E();
+  await page.goBack();await page.waitForTimeout(1000);   // horloge : la garde de 800 ms du retour
+  const b=await E();
+  t('A1142 · le retour ferme le menu « Catégorie » et laisse l’éditeur où il était',a.menu>0&&b.menu===0&&b.view==='edit'&&b.sec===a.sec,JSON.stringify([a,b]));
+  await page.goBack();await page.waitForTimeout(1000);   // horloge : la garde de 800 ms du retour
+  await page.goBack();await page.waitForTimeout(1000);   // horloge : la garde de 800 ms du retour
+  const c=await E();
+  t('A1142 · deux retours plus loin, l’éditeur est quitté, aucun menu n’est resté et aucune exception n’a été levée (mesuré avant : 9 rangées sur la lecture, « reading \'blocks\' » au toucher)',
+    c.view!=='edit'&&c.menu===0&&err===0,JSON.stringify(c));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

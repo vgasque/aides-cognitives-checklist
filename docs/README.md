@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A1135** à la v6.13.0 (A1115-A1135 au lot v6.13, A1051 au lot v6.10.1, A1052-A1053 au lot v6.10.2, A1070 au lot v6.10.3, A1071-A1088 au lot v6.11, A1091 au lot v6.12, A1089-A1090 et A1092 au lot v6.12.1, A1093-A1095 au lot v6.12.2, A1096-A1098 au lot v6.12.3, A1099-A1101 au lot v6.12.4, A1103-A1107 au lot v6.12.6, A1102 au lot v6.12.7, A1108 au lot v6.12.8, A1109-A1114 au lot v6.12.9 ; A1054-A1069 non attribués ; lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A1142** à la v6.13.1 (A1136-A1142 au lot v6.13.1, A1115-A1135 au lot v6.13, A1051 au lot v6.10.1, A1052-A1053 au lot v6.10.2, A1070 au lot v6.10.3, A1071-A1088 au lot v6.11, A1091 au lot v6.12, A1089-A1090 et A1092 au lot v6.12.1, A1093-A1095 au lot v6.12.2, A1096-A1098 au lot v6.12.3, A1099-A1101 au lot v6.12.4, A1103-A1107 au lot v6.12.6, A1102 au lot v6.12.7, A1108 au lot v6.12.8, A1109-A1114 au lot v6.12.9 ; A1054-A1069 non attribués ; lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -728,6 +728,13 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1133 | `lot-v6-13.md` | « Modifier » ouvre l'éditeur sur le bloc lu (`lectBloc`, `_edLu`, `state.edFocus`) — complète A1093 |
 | A1134 | `lot-v6-13.md` | En session, à vérifier, diagnostics, repères et références en une carte (`data-sf="cons"`, `.sf-grp`) — amende A578 |
 | A1135 | `lot-v6-13.md` | Téléphone couché sous 420 px de mise en page : quai sur le côté (`html.zlat`, `quaiLateral`, `--lat-w`), zoom dans l'en-tête (`body.sv-lat`) — amende A511, clôt l'observation d'A1114 |
+| A1136 | `lot-v6-13-1.md` | Sans `field-sizing`, un champ `textarea.ta1` garde la hauteur de son texte : `taFit` n'écrit rien sans largeur et remesure quand la largeur change (`_taRO`, `_taW`) |
+| A1137 | `lot-v6-13-1.md` | Le compte des résultats d'une recherche n'est jamais coupé : `#dockFilt` passe à la ligne au lieu de défiler |
+| A1138 | `lot-v6-13-1.md` | Téléphone couché : le menu ⋯ en déroulant s'ouvre à gauche du quai latéral (`html.zlat`, `--lat-w`) |
+| A1139 | `lot-v6-13-1.md` | Téléphone couché et texte agrandi : le volet des minuteurs va jusqu'au bas de la fenêtre (`html.zlat .rt-dock`) |
+| A1140 | `lot-v6-13-1.md` | « Ajouter › Référence » d'un protocole pose le curseur dans la rangée, créée si la liste est vide (`edAddProto`) |
+| A1141 | `lot-v6-13-1.md` | Dans les résultats d'une recherche, une carte sans catégorie prend le retrait des autres (`.dir-grid.flat`) |
+| A1142 | `lot-v6-13-1.md` | Le retour système ferme d'abord un menu de choix ouvert (`_pickClose` dans `popstate`) ; il ne reste jamais sur l'écran suivant |
 | (transverse) | `conventions-de-code.md` | La doctrine PAR COMPOSANT — registres, chrome, accueil, partage, stockage… (498 Ko : chercher par intitulé, cf. la carte d'`AGENTS.md`) |
 | (transverse) | `garde-fous-et-audits.md` | L'histoire et la raison de chaque garde-fou `check-*` et de chaque piège de harnais — l'ancienne section « Avant chaque commit » d'`AGENTS.md`, reprise à l'octet à l'audit des instructions (31/10/2026) ; `AGENTS.md` garde la procédure |
 | C1-C135 | `doctrine-css.md` | Les commentaires longs du `<style>` d'index.html, repris à l'octet (A292) : un renvoi « doctrine-css.md C‹n› » dans la feuille se résout ici, sous l'id cité |
