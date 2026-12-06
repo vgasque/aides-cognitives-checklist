@@ -1068,13 +1068,50 @@ create policy att_lib_write on storage.objects for all
 create or replace function public.att_name_id(p_name text) returns text language sql immutable set search_path = pg_temp as $$
   select substring(p_name from '/([A-Za-z0-9_-]{1,64})\.[a-z0-9]{2,4}$');
 $$;
+-- A1170 — LA DURÉE DE LA CORBEILLE, EN JOURS : 30 par défaut, réglable par l'administrateur (Administration › Règles,
+-- clé `trash` de `app_settings.quotas`, écrite par `set_quotas` — de 1 à 365). UNE source pour `att_cite`,
+-- `trash_purge` et l'app (qui la lit par `get_quotas`). plpgsql : la colonne `quotas` est ajoutée plus bas dans ce
+-- fichier, le corps n'est résolu qu'à l'appel. Une valeur absente ou hors bornes vaut 30.
+create or replace function public.trash_days() returns int
+language plpgsql stable security definer set search_path = public, pg_temp as $$
+declare n int;
+begin
+  select case when (quotas ->> 'trash') ~ '^[0-9]{1,3}$' then (quotas ->> 'trash')::int end into n
+    from public.app_settings limit 1;
+  if n is null or n < 1 or n > 365 then return 30; end if;
+  return n;
+end; $$;
+revoke execute on function public.trash_days() from public, anon, authenticated;
 create or replace function public.att_cite(p_id text) returns boolean
 language sql stable security definer set search_path = public, pg_temp as $$
   select p_id is null
-      or exists (select 1 from public.cognitive_aids f where f.deleted_at is null and strpos(f.data::text, p_id) > 0)
-      or exists (select 1 from public.protocols p where p.deleted_at is null and strpos(p.data::text, p_id) > 0);
+      or exists (select 1 from public.cognitive_aids f where (f.deleted_at is null or f.deleted_at > now() - make_interval(days => public.trash_days())) and strpos(f.data::text, p_id) > 0)
+      or exists (select 1 from public.protocols p where (p.deleted_at is null or p.deleted_at > now() - make_interval(days => public.trash_days())) and strpos(p.data::text, p_id) > 0);
 $$;
 revoke execute on function public.att_cite(text) from public, anon, authenticated;   -- interroge toutes les bibliothèques : jamais exposée
+-- A1170 (v6.15) — LA CORBEILLE. Une aide ou un protocole supprimé garde sa ligne (`deleted_at` posé) ET son contenu
+-- pendant la durée de la corbeille (`trash_days`, 30 jours par défaut) : l'app le montre dans la corbeille, et « Restaurer » remet `deleted_at` à NULL. Deux conséquences
+-- ici : (1) ci-dessus, un fichier cité par un élément supprimé depuis moins de 30 jours n'est PAS « sans élément » —
+-- l'administrateur ne peut pas le supprimer sous une restauration possible ; (2) ci-dessous, le contenu des lignes
+-- supprimées depuis PLUS de 30 jours est vidé. Avant ce lot, il restait dans la base sans limite de durée.
+-- La ligne elle-même reste (une tombe vide) : c'est elle qui dit aux appareils longtemps hors ligne que l'élément est
+-- parti. « Supprimer définitivement », dans l'app, envoie une tombe déjà vide, datée de 1970 : rien à faire ici.
+-- AUTO-EXÉCUTOIRE, comme `share_purge` : l'app l'appelle une fois par lancement, après sa synchro (jamais depuis un
+-- appareil temporaire). Elle ne prend aucun argument, ne rend rien, ne touche que des lignes déjà supprimées depuis
+-- plus de 30 jours : l'appeler est sans risque, quel que soit le compte. `updated_at` avance d'une milliseconde
+-- (clamp_updated_at) — sans effet sur les appareils, qui ignorent une suppression qu'ils connaissent déjà.
+-- ⚠ AU PREMIER APPEL, TOUT CE QUI A ÉTÉ SUPPRIMÉ AVANT CE LOT, DEPUIS PLUS DE 30 JOURS, PERD SON CONTENU : reprendre
+-- d'abord ce qu'on veut garder (`update … set deleted_at = null, updated_at = now() where id = …`).
+create or replace function public.trash_purge()
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  update public.cognitive_aids set data = '{}'::jsonb
+   where deleted_at is not null and deleted_at < now() - make_interval(days => public.trash_days()) and data <> '{}'::jsonb;
+  update public.protocols set data = '{}'::jsonb
+   where deleted_at is not null and deleted_at < now() - make_interval(days => public.trash_days()) and data <> '{}'::jsonb;
+end; $$;
+revoke execute on function public.trash_purge() from public, anon;
+grant execute on function public.trash_purge() to authenticated;
 
 -- A796 — UN FICHIER DE BIBLIOTHÈQUE, POUR UN LECTEUR, SEULEMENT S'IL SERT À UN ÉLÉMENT QU'IL PEUT LIRE. Le chemin
 -- (`l/<bibliothèque>/<id>.<ext>`) ne disait que la bibliothèque : tout membre lisait aussi les images, vidéos et PDF des
@@ -3026,7 +3063,7 @@ alter table public.app_settings add column if not exists quotas jsonb not null d
 
 create or replace function public.quotas()
 returns jsonb language sql stable security definer set search_path = public, pg_temp as $$
-  select '{"aids":2000,"protocols":2000,"sessions":5000,"docs":1000}'::jsonb
+  select '{"aids":2000,"protocols":2000,"sessions":5000,"docs":1000,"trash":30}'::jsonb
          || coalesce((select quotas from public.app_settings limit 1), '{}'::jsonb);
 $$;
 
@@ -3039,6 +3076,9 @@ grant execute on function public.get_quotas() to authenticated;
 
 -- Écriture : l'administrateur, jamais depuis une connexion temporaire. Grammaire FERMÉE : quatre clés,
 -- des entiers, de 10 à 1 000 000 (une limite à 0 fermerait l'application à tous d'un seul geste).
+-- A1170 : une cinquième clé, `trash` — la durée de la corbeille en jours, de 1 à 365 (lue par `trash_days`).
+-- ⚠ La raccourcir efface, au prochain passage de `trash_purge`, le contenu de ce qui a été supprimé avant la
+-- nouvelle durée : l'app le dit à l'administrateur avant d'enregistrer.
 create or replace function public.set_quotas(p jsonb)
 returns void language plpgsql security definer set search_path = public, pg_temp as $$
 declare v jsonb := '{}'::jsonb; k text;
@@ -3046,7 +3086,13 @@ begin
   if not public.is_app_admin() or public.link_is_poste() then raise exception 'not allowed'; end if;
   if p is null or jsonb_typeof(p) <> 'object' or p = '{}'::jsonb then raise exception 'invalid quotas'; end if;
   for k in select jsonb_object_keys(p) loop
-    if k not in ('aids','protocols','sessions','docs') then raise exception 'invalid quotas'; end if;
+    if k not in ('aids','protocols','sessions','docs','trash') then raise exception 'invalid quotas'; end if;
+    if k = 'trash' then
+      if jsonb_typeof(p -> k) <> 'number' or (p ->> k) !~ '^[0-9]{1,3}$'
+         or (p ->> k)::int < 1 or (p ->> k)::int > 365 then raise exception 'invalid quotas'; end if;
+      v := v || jsonb_build_object(k, (p ->> k)::int);
+      continue;
+    end if;
     if jsonb_typeof(p -> k) <> 'number' or (p ->> k) ~ '[^0-9]' or length(p ->> k) > 7
        or (p ->> k)::int < 10 or (p ->> k)::int > 1000000 then raise exception 'invalid quotas'; end if;
     v := v || jsonb_build_object(k, (p ->> k)::int);

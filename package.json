@@ -1,6 +1,6 @@
 {
   "name": "aides-cognitives-checklist",
-  "version": "6.14.2",
+  "version": "6.15.0",
   "description": "PWA d'aides cognitives cliniques, hors-ligne, sans dépendance runtime.",
   "private": true,
   "scripts": {

@@ -290,6 +290,10 @@ const SURFACES = [
       const f=fiches.find(x=>/Arrêt cardiaque/.test(x.title));
       await Data.putBackup({bid:uid('bk'),ficheId:f.id,at:Date.now(),data:JSON.parse(JSON.stringify(f))});
       openVersions(f.id); } },
+  { nom:'corbeille (A1170)',    w:390,  scope:'#trashModal', fn: async()=>{
+      const f=fiches.find(x=>/Anaphylaxie/.test(x.title));
+      await softDelete(f);fiches=fiches.filter(x=>x.id!==f.id);
+      await openTrash(); } },
   { nom:'visionneuse PDF',     w:390,  scope:'#pdfModal', fn: async()=>{
       const f=fiches.find(x=>/Arrêt cardiaque/.test(x.title));
       const by=new TextEncoder().encode('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 400]>>endobj\ntrailer<</Root 1 0 R>>');

@@ -8240,7 +8240,7 @@ const g = await page.evaluate(async () => {const o={};
   B().querySelector('[data-admrg="quotas"]').click();await __acCalme(200);o.quotas=[B().querySelectorAll('[data-admqt]').length,B().querySelectorAll('[data-admap],[data-trk]').length];
   closeAdmin();return o;});
 t('A1016 · Administration › Règles : six rangées qui disent l’état en vigueur, sur un écran, sans aucun réglage dans la liste',
-  g.rangees.length===6&&g.rangees[0]==='Nouveaux comptes — approuvés dès l’e-mail vérifié'&&g.rangees[1]==='Création de bibliothèques — personnes autorisées · 0'&&/^Connexion temporaire — modifier : .*h au plus$/.test(g.rangees[2])&&g.rangees[4]==='Veille app fermée — pas installée'&&/^Quotas — 2.000 aides · 2.000 protocoles$/.test(g.rangees[5])&&g.reglages===0&&g.ecrans<=1&&JSON.stringify(g.tete)==='["Règles","Administration",1]',JSON.stringify(g));
+  g.rangees.length===6&&g.rangees[0]==='Nouveaux comptes — approuvés dès l’e-mail vérifié'&&g.rangees[1]==='Création de bibliothèques — personnes autorisées · 0'&&/^Connexion temporaire — modifier : .*h au plus$/.test(g.rangees[2])&&g.rangees[4]==='Veille app fermée — pas installée'&&/^Quotas et corbeille — 2.000 aides · 2.000 protocoles$/.test(g.rangees[5])&&g.reglages===0&&g.ecrans<=1&&JSON.stringify(g.tete)==='["Règles","Administration",1]',JSON.stringify(g));
 t('A1016 · chaque rangée ouvre SA page (titre = la règle, retour « Règles », un niveau de plus) ; le chemin du fichier a quitté l’écran ; le retour ramène à la liste',
   JSON.stringify(g.veille)==='["Veille app fermée","Règles",2,false,true]'&&JSON.stringify(g.retour)==='["regles",null,6]'&&JSON.stringify(g.quotas)==='[4,0]',JSON.stringify([g.veille,g.retour,g.quotas]));
 /* L'en-tête d'une aide partagée : ce qui précède l'arobase, jamais de « · » en tête de ligne. */
@@ -18010,6 +18010,117 @@ await sec('Retour système · A1142 un menu de choix ouvert se ferme d’abord, 
   t('A1142 · deux retours plus loin, l’éditeur est quitté, aucun menu n’est resté et aucune exception n’a été levée (mesuré avant : 9 rangées sur la lecture, « reading \'blocks\' » au toucher)',
     c.view!=='edit'&&c.menu===0&&err===0,JSON.stringify(c));
   await page.close();
+});
+/* ══ LOT v6.15 — A1170 : LA CORBEILLE ══════════════════════════════════════════════════════════════════════════════
+   Sans compte d'abord (la tombe reste sur l'appareil, la fenêtre la montre, « Restaurer » la rend avec son image et son
+   PDF, 30 jours passés elle part) ; puis DEUX APPAREILS du même compte devant un faux serveur tenu en mémoire (tables
+   `cognitive_aids` et `protocols` : tirage léger, lignes entières, envoi — et l'horodatage qui avance, comme
+   `clamp_updated_at`) : la corbeille suit d'un appareil à l'autre, une restauration aussi, une restauration faite
+   AUSSITÔT après la suppression ne se fait pas re-supprimer, une suppression définitive vide la ligne du serveur, et
+   ce qui a été supprimé avant ce lot (moins de 30 jours) remonte de lui-même. */
+await sec('Corbeille · A1170 supprimer se reprend 30 jours : sans compte, puis sur deux appareils du même compte', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const a=await page.evaluate(async()=>{const o={};
+    const p=blankProtocol();p.title='Protocole à reprendre';p.body='Texte\n\n![x](img:i1170)\n\n[doc](att:a1170)';
+    p.images=[{id:'i1170',data:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',w:1,h:1,caption:''}];
+    const pdf=new TextEncoder().encode('%PDF-1.4\n%%EOF').buffer;
+    await attPut({id:'a1170',buf:pdf,size:pdf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:1,remotePath:null,scope:''});
+    p.docs=[{id:'a1170',name:'doc.pdf',size:pdf.byteLength}];
+    await persistProtocol(p);protocols.push(p);
+    openProtocolEdit(p.id);await __acCalme(600);
+    deleteProtocolDraft();await __acCalme(400);
+    o.question=(document.querySelector('#confirmModal.on .ai-body,#confirmModal.on')||{textContent:''}).textContent.replace(/\s+/g,' ');
+    document.querySelector('#confirmModal.on .btn.danger').click();await __acCalme(700);
+    o.toast=[...document.querySelectorAll('.toast')].map(x=>x.textContent).join(' | ');
+    o.vivant=protocols.some(x=>x.id===p.id);o.trash=trashMem.map(x=>x.k+':'+x.title);o.id=p.id;return o;});
+  t('A1170 · la question nomme l’élément et annonce la corbeille (elle disait « définitivement »)',/« Protocole à reprendre »/.test(a.question)&&/30 jours dans la corbeille/.test(a.question)&&!/définitivement/.test(a.question),a.question);
+  t('A1170 · supprimé : parti de la liste, dans la corbeille, et l’écran le dit',!a.vivant&&a.trash.join()==='p:Protocole à reprendre'&&/corbeille pour 30 jours/.test(a.toast),JSON.stringify(a));
+  await page.reload();await page.waitForFunction(()=>!document.querySelector('.boot-load'));await calme(page,1500);
+  const b=await page.evaluate(async id=>{const o={};await trashRefresh();
+    o.apresRelance=trashMem.length;o.bin=!!(await IDB.getAtt('a1170'));
+    await openTrash();await __acCalme(400);
+    const M=document.getElementById('trashModal');o.rangee=(M.querySelector('.vers-row')||{textContent:''}).textContent.replace(/\s+/g,' ');
+    o.boutons=[...M.querySelectorAll('.vers-row button,#trashEmpty')].map(x=>{const r=x.getBoundingClientRect();return [x.textContent,Math.round(r.height)];});
+    M.querySelector('[data-trres]').click();await __acCalme(800);
+    const p=protocols.find(x=>x.id===id);o.revenu=!!p;o.img=p?p.images.length&&!!p.images[0].data:0;o.doc=p?p.docs.length:0;o.vide=M.querySelector('.empty-line')?M.querySelector('.empty-line').textContent:'';
+    closeTrash();
+    /* 30 jours passés : la tombe part de l'appareil, et avec elle rien d'autre. */
+    const f=fiches[0];await softDelete(f);fiches=fiches.filter(x=>x.id!==f.id);
+    const t0=(await Data.getAll()).find(x=>x.id===f.id);o.gardee=!!t0&&!!t0.deletedAt;
+    t0.deletedAt=Date.now()-31*86400000;await Data.put(t0);
+    o.purge=await trashPurge();await trashRefresh();o.fin=trashMem.length;o.disque=(await Data.getAll()).some(x=>x.id===f.id);o.proto=protocols.some(x=>x.id===id);
+    /* « Dupliquer » mène à la copie : en lecture, puis depuis l'éditeur (la frappe en cours est écrite d'abord). */
+    const src=protocols.find(x=>x.id===id);openProtocolRead(id);await __acCalme(400);await dupToPerso('p',src);await __acCalme(500);
+    o.dupLect=[state.view,state.protocol&&state.protocol.title,state.protocol&&state.protocol.id!==id,[...document.querySelectorAll('.toast')].map(x=>x.textContent).join(' | ')];
+    await openProtocolEdit(id);await __acCalme(500);state.pdraft.title='Protocole retouché';await dupToPerso('p',state.pdraft,true);await __acCalme(600);
+    o.dupEd=[state.view,state.pdraft&&state.pdraft.title,(protocols.find(x=>x.id===id)||{}).title];return o;},a.id);
+  t('A1170 · la corbeille survit à une relance, avec le PDF de l’élément',b.apresRelance===1&&b.bin,JSON.stringify(b));
+  t('A1170 · la rangée dit ce que c’est, où il vivait, depuis quand et jusqu’à quand ; boutons à 32 px au moins',
+    /Protocole à reprendre/.test(b.rangee)&&/Protocole · Perso · supprimé aujourd’hui · effacé dans 30 jours/.test(b.rangee)&&b.boutons.length===3&&b.boutons.every(x=>x[1]>=32),JSON.stringify([b.rangee,b.boutons]));
+  t('A1170 · « Restaurer » rend l’élément avec son image et son document, et la corbeille se dit vide',b.revenu&&b.img===true&&b.doc===1&&/vide/.test(b.vide),JSON.stringify(b));
+  t('A1170 · 30 jours passés : la tombe part de l’appareil (et elle seule)',b.gardee&&b.purge===1&&b.fin===0&&!b.disque&&b.proto,JSON.stringify(b));
+  t('A1170 · « Dupliquer » mène à la copie, et le dit : en lecture comme depuis l’éditeur (où la frappe de l’original est écrite d’abord)',
+    b.dupLect[0]==='protocolRead'&&b.dupLect[1]==='Protocole à reprendre (copie)'&&b.dupLect[2]===true&&/Vous êtes sur la copie/.test(b.dupLect[3])
+    &&b.dupEd[0]==='protocolEdit'&&b.dupEd[1]==='Protocole retouché (copie)'&&b.dupEd[2]==='Protocole retouché',JSON.stringify([b.dupLect,b.dupEd]));
+  await page.close();
+
+  /* Deux appareils, un compte, un faux serveur. */
+  const T={cognitive_aids:new Map(),protocols:new Map()},rpc=[];let Q=null;   // Q : la durée de la corbeille que dit le serveur (nul : il ne la dit pas)
+  const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
+  const route=async r=>{const q=r.request(),u=new URL(q.url()),J=(o,st)=>r.fulfill({status:st||200,contentType:'application/json',headers:cors,body:JSON.stringify(o===undefined?null:o)});
+    if(q.method()==='OPTIONS')return r.fulfill({status:200,headers:cors,body:''});
+    const m=u.pathname.match(/\/rest\/v1\/(cognitive_aids|protocols)$/);
+    if(!m){if(/rpc\//.test(u.pathname)){rpc.push(u.pathname.split('rpc/')[1]);return J(/get_quotas/.test(u.pathname)?(Q?{aids:2000,protocols:2000,sessions:5000,docs:1000,trash:Q}:null):/is_app_admin|can_create/.test(u.pathname)?false:null);}
+      return J(q.method()==='GET'||/object\/list/.test(u.pathname)?[]:null);}
+    const tb=T[m[1]];
+    if(q.method()==='POST'){for(const x of q.postDataJSON()){const old=tb.get(x.id);let ua=Math.min(Date.parse(x.updated_at),Date.now());if(old&&ua<=Date.parse(old.updated_at))ua=Date.parse(old.updated_at)+1;
+        tb.set(x.id,{...x,updated_at:new Date(ua).toISOString()});}return J(null,201);}
+    let rows=[...tb.values()];const P=u.searchParams,v=P.get('id')||'';
+    if(P.get('updated_at'))rows=rows.filter(x=>x.updated_at>P.get('updated_at').replace(/^gt\./,''));
+    if(v.startsWith('gt.'))rows=rows.filter(x=>x.id>v.slice(3));else if(v.startsWith('in.'))rows=rows.filter(x=>v.slice(4,-1).split(',').includes(x.id));else if(v.startsWith('eq.'))rows=rows.filter(x=>x.id===v.slice(3));
+    rows.sort((x,y)=>(P.get('order')||'').startsWith('updated_at')?x.updated_at.localeCompare(y.updated_at):x.id.localeCompare(y.id));
+    const sel=P.get('select');if(sel&&sel!=='*')rows=rows.map(x=>Object.fromEntries(sel.split(',').map(k=>[k,x[k]===undefined?null:x[k]])));
+    return J(rows.slice(0,+(P.get('limit')||1000)));};
+  const appareil=async()=>{const ctx=await br.newContext({viewport:{width:390,height:844}}),pg=await ctx.newPage();
+    pg.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await pg.route(/supabase\.co\//,route);
+    await pg.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+    await pg.goto(`http://localhost:${port}/index.html`);await amorce(pg);
+    await pg.evaluate(()=>{myAccountStatus='approved';
+      const fin=async()=>{for(let i=0;i<80&&Sync.running;i++)await new Promise(r=>setTimeout(r,100));};   // horloge : on attend le verrou d'une synchro en cours, pas un rendu
+      window.__S=async()=>{await fin();await Sync.full();await fin();await trashRefresh();
+        return {err:(Sync.lastError&&Sync.lastError.tech)||'',vivants:protocols.map(p=>p.title).sort().join(),corbeille:trashMem.map(x=>x.title).sort().join()};};
+      window.__D=async id=>{const p=protocols.find(x=>x.id===id);await softDeleteProtocol(p);protocols=protocols.filter(x=>x.id!==id);};});
+    return {pg,ctx};};
+  const A=await appareil(),B=await appareil(),S=d=>d.pg.evaluate(()=>window.__S()),D=(d,id)=>d.pg.evaluate(i=>window.__D(i),id);
+  await S(A);
+  const id=await A.pg.evaluate(async()=>{const p=blankProtocol();p.title='P1';p.body='Texte';await persistProtocol(p);protocols.push(p);return p.id;});
+  await S(A);const b1=await S(B);
+  await D(A,id);const a2=await S(A),a2b=await S(A),b2=await S(B);
+  t('A1170 · supprimé sur A : dans la corbeille de A (il y reste après un second passage) et dans celle de B',
+    b1.vivants==='P1'&&a2.corbeille==='P1'&&a2b.corbeille==='P1'&&!a2b.vivants&&b2.corbeille==='P1'&&!b2.vivants&&!a2.err&&!b2.err,JSON.stringify([b1,a2,a2b,b2]));
+  await B.pg.evaluate(i=>trashRestore(i,'p'),id);const b3=await S(B),a3=await S(A);
+  t('A1170 · restauré sur B : vivant sur B puis sur A, les deux corbeilles vides',b3.vivants==='P1'&&!b3.corbeille&&a3.vivants==='P1'&&!a3.corbeille,JSON.stringify([b3,a3]));
+  await D(A,id);await S(A);await A.pg.evaluate(i=>trashRestore(i,'p'),id);const a4=await S(A),a4b=await S(A),b4=await S(B);
+  t('A1170 · supprimé, envoyé, restauré aussitôt : il reste vivant (sa propre suppression, qui repasse au tirage, ne le reprend pas)',
+    a4.vivants==='P1'&&a4b.vivants==='P1'&&!a4b.corbeille&&b4.vivants==='P1',JSON.stringify([a4,a4b,b4]));
+  await D(A,id);await S(A);await S(B);await B.pg.evaluate(i=>trashErase([i]),id);const b5=await S(B),a5=await S(A),ligne=T.protocols.get(id);
+  t('A1170 · supprimé définitivement sur B : parti des deux corbeilles, et la ligne du serveur n’a plus de texte',
+    !b5.corbeille&&!a5.corbeille&&!a5.vivants&&!!ligne&&!ligne.data.body&&ligne.data.title===''&&Date.parse(ligne.deleted_at)===1,JSON.stringify([b5,a5,ligne]).slice(0,400));
+  const vieux=(i,j)=>T.protocols.set(i,{id:i,owner:'u1',library_id:null,data:{id:i,title:'Supprimé il y a '+j+' j',body:'x'},updated_at:new Date(Date.now()-j*864e5).toISOString(),deleted_at:new Date(Date.now()-j*864e5).toISOString()});
+  vieux('pavant5',5);vieux('pavant40',40);
+  const a6=await S(A);await A.pg.evaluate(()=>trashRestore('pavant5','p'));const a6b=await S(A),b6=await S(B);
+  t('A1170 · ce qui a été supprimé AVANT ce lot remonte dans la corbeille s’il a moins de 30 jours (jamais au-delà), et se restaure',
+    a6.corbeille==='Supprimé il y a 5 j'&&a6b.vivants==='Supprimé il y a 5 j'&&!a6b.corbeille&&b6.vivants==='Supprimé il y a 5 j',JSON.stringify([a6,a6b,b6]));
+  t('A1170 · le serveur est appelé pour vider ses lignes de plus de 30 jours (`trash_purge`)',rpc.includes('trash_purge'),[...new Set(rpc)].join());
+  /* La durée se règle (Administration › Règles) : le serveur dit 3 jours, l'appareil suit dès la synchro. */
+  Q=3;vieux('pq2',2);vieux('pq4',4);
+  const a7=await S(A),d7=await A.pg.evaluate(async()=>{await openTrash();await __acCalme(300);const M=document.getElementById('trashModal'),o=[trashDays(),M.textContent.replace(/\s+/g,' ')];closeTrash();return o;});
+  t('A1170 · le serveur dit 3 jours : la corbeille garde ce qui a 2 jours, pas ce qui en a 4, et l’écran dit « 3 jours »',
+    d7[0]===3&&a7.corbeille==='Supprimé il y a 2 j'&&/reste ici 3 jours/.test(d7[1])&&/effacé dans 1 jour/.test(d7[1]),JSON.stringify([a7,d7]).slice(0,500));
+  await A.ctx.close();await B.ctx.close();
 });
 const bilanSec=sec.bilan();
 await br.close();srv.close();

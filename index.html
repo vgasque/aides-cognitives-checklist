@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-pQ2oIrmVOlmvz4Oq5ErgD6NXOGuQgQTduARZXW9Ej34='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-qzN2w360ASEpgF8iRS356zbcw5VKmX3PKJl5VUQif5g='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11922,6 +11922,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   <div id="versBody" class="ai-body"></div>
   <p class="ai-note" id="versNote"></p>
 </div></div>
+<!-- A1170 : LA CORBEILLE. Déclarée après la fenêtre « Moi » (#authModal) : elle s'ouvre au-dessus d'elle (A616, A703). -->
+<div class="ai-modal page" id="trashModal" role="dialog" aria-modal="true" aria-labelledby="trashModalTitle"><div class="ai-card">
+  <div class="ai-top"><h3 id="trashModalTitle">Corbeille</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div id="trashBody" class="ai-body"></div>
+  <p class="ai-note" id="trashNote"></p>
+</div></div>
 <!-- Accueil première ouverture : 3 repères, une seule fois (localStorage ac-onboarded). -->
 <!-- FENÊTRE D'APPARIEMENT DE L'HÔTE (v4.47.0). `sheet-live` = fenêtre qui NE VERROUILLE PAS le fond :
      toute `.ai-modal` fige le défilement de la page derrière elle au pointeur grossier, et celle-ci
@@ -12130,7 +12136,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.14.2';
+const APP_VERSION='6.15.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -18986,6 +18992,7 @@ async function load(){
   try{applyDeepLink();}catch(e){}   // A464
   updateStorageInfo();
   gcAttachments(allFiches.concat(allProtocols));   // nettoyage des blobs PDF orphelins (non bloquant)
+  trashPurge().then(()=>trashRefresh()).catch(()=>{});   // A1170 : ce qui a passé 30 jours part ; le reste se compte
   setTimeout(()=>{vidDimRattraper().catch(()=>{});},4000);   // A783 : hors du premier rendu
   setTimeout(()=>{try{imgUrlPrepare(imgPrepFrequents());}catch(e){}},5000);   // A1070 : les protocoles les plus ouverts, au repos
   /* Index de recherche des documents : chargé APRÈS le premier rendu, jamais avant — l'accueil
@@ -19140,18 +19147,80 @@ async function saveNote(ficheId,text){
 // (le caller retire de `fiches`) mais réapparaîtrait au prochain démarrage — le dire, plutôt
 // qu'un catch muet (même politique que persist(), qui avertit déjà sur échec d'écriture).
 function warnDeleteFailed(){try{toast('⚠ Suppression non enregistrée (stockage indisponible) — l\'élément peut réapparaître au prochain démarrage.',9000);}catch(e){}}
+/* ═══ A1170 — LA CORBEILLE : UNE SUPPRESSION SE REPREND PENDANT 30 JOURS ═══════════════════════════════════════
+   Supprimer posait une tombe (`deletedAt`) que l'appareil effaçait dès qu'elle était envoyée — ou tout de suite, sans
+   compte. Rien ne se reprenait. Désormais la tombe RESTE sur l'appareil, avec son contenu, ses images et ses fichiers,
+   tant qu'elle a moins de 30 jours : c'est la corbeille (Moi › Données). Aucun champ nouveau, aucun store nouveau :
+   · DANS la corbeille = `deletedAt` daté de moins de 30 jours (`trashIn`, PURE) ;
+   · RESTAURER = `deletedAt` rendu à `null`, enregistré comme toute modification (la ligne repart, vivante) ;
+   · SUPPRIMER DÉFINITIVEMENT = la tombe perd son contenu et prend la date `TRASH_GONE` (hors fenêtre partout, sur chaque
+     appareil et pour toute version de l'app) ; elle part au serveur comme une suppression ordinaire ;
+   · AU BOUT DE 30 JOURS, chaque appareil retire SA copie (`trashPurge`) — SANS RIEN ENVOYER : un appareil à l'horloge
+     fausse, ou qui n'a pas vu une restauration faite ailleurs, ne doit jamais pouvoir effacer pour tous. Le serveur vide
+     lui-même le contenu des lignes supprimées depuis plus de 30 jours (`trash_purge`, schema.sql).
+   Qui garde une tombe : celui qui peut modifier l'élément (Perso, ou bibliothèque où l'on est éditeur), jamais un
+   appareil temporaire (A647 : il ne garde rien). Une tombe locale DÉJÀ ENVOYÉE n'a rien à dire : la ligne vivante du
+   serveur gagne toujours sur elle (`_pullTable`, `pullMissedIds`). Détail et formes écartées : lot-v6-15.md. */
+const TRASH_DEF=30,TRASH_DMIN=1,TRASH_DMAX=365,TRASH_GONE=1;
+/* LA DURÉE SE RÈGLE (Administration › Règles › Quotas et corbeille) : de 1 à 365 jours, 30 par défaut — pour toute
+   l'application, tenue par le serveur (`trash_days`, schema.sql). L'app la lit à chaque synchro (`get_quotas`) et la
+   garde par espace ; sans compte, ou devant un serveur qui ne la dit pas, 30. `trashDaysNorm` : PURE (testée). */
+function trashDaysNorm(v){const n=typeof v==='number'?v:(typeof v==='string'&&/^\d{1,3}$/.test(v)?+v:NaN);
+  return Number.isInteger(n)&&n>=TRASH_DMIN&&n<=TRASH_DMAX?n:TRASH_DEF;}
+let _trashDays=null;
+function trashDays(){if(_trashDays!=null)return _trashDays;let v=null;
+  try{v=localStorage.getItem(spaceKey('ac-trash-days'));}catch(e){}
+  return _trashDays=trashDaysNorm(v);}
+const trashMs=()=>trashDays()*86400000;
+const trashJ=()=>nb(trashDays(),'jour');
+function trashDaysSet(n){_trashDays=trashDaysNorm(n);try{localStorage.setItem(spaceKey('ac-trash-days'),String(_trashDays));}catch(e){}}
+async function trashDaysFetch(){let r=null;try{r=await rpc('get_quotas',{});}catch(e){return;}
+  if(r&&typeof r==='object'&&r.trash!=null)trashDaysSet(r.trash);}
+// Dans la corbeille ? — PURE (testée). Une tombe « définitive » (`TRASH_GONE`) ou sans date n'y est jamais.
+function trashIn(o,now){const d=o&&o.deletedAt;return typeof d==='number'&&isFinite(d)&&d>TRASH_GONE&&((now==null?Date.now():now)-d)<trashMs();}
+// La même question pour une ligne du serveur (`deleted_at` ISO) — PURE (testée).
+function trashRowIn(iso,now){const d=Date.parse(iso);return isFinite(d)&&d>TRASH_GONE&&((now==null?Date.now():now)-d)<trashMs();}
+// Jours restants avant l'effacement, 1 au moins — PURE (testée).
+function trashLeft(at,now){return Math.max(1,Math.min(trashDays(),Math.ceil((at+trashMs()-(now==null?Date.now():now))/86400000)));}
+// « supprimé aujourd'hui · effacé dans 30 jours » — PURE (testée).
+function trashQuand(at,now){now=now==null?Date.now():now;const j=Math.max(0,Math.floor((now-at)/86400000)),r=trashLeft(at,now);
+  return 'supprimé '+(j===0?'aujourd’hui':j===1?'hier':'il y a '+j+' jours')+' · effacé dans '+r+' jour'+(r>1?'s':'');}
+const trashKeeps=o=>trashIn(o)&&!linkShared()&&canEditFiche(o);
+/* Ce que la corbeille contient, en LÉGER (jamais les images en mémoire) : relu du disque — la seule source. */
+let trashMem=[];
+async function trashRefresh(){let a=[];
+  try{const leger=k=>o=>({id:o.id,k,title:sstr(o.title,200),lib:o.library||null,at:o.deletedAt});
+    a=(await Data.getAll()).filter(o=>o&&trashKeeps(o)).map(leger('f')).concat((await Data.getProtocols().catch(()=>[])).filter(o=>o&&trashKeeps(o)).map(leger('p')));}
+  catch(e){return trashMem;}
+  a.sort((x,y)=>y.at-x.at);trashMem=a;
+  const b=document.getElementById('acctTrash');if(b)b.textContent=trashLbl();
+  {const m=document.getElementById('trashModal');if(m&&m.classList.contains('on'))renderTrash();}
+  return a;}
+const trashDit=()=>'Vous pourrez le reprendre pendant '+trashJ()+' dans la corbeille (Moi › Données).',trashFait=()=>'Supprimé — dans la corbeille pour '+trashJ()+' (Moi › Données).';
+const trashLbl=()=>'Corbeille'+(trashMem.length?' · '+trashMem.length:'');
+/* 30 JOURS PASSÉS : la copie de CET appareil part (rien n'est envoyé — voir plus haut). Une tombe pas encore envoyée
+   (`dirty`) attend son envoi : `_pushTable` la retire ensuite. La note personnelle d'une aide part avec elle, ici
+   seulement (elle revient donc avec une aide restaurée). */
+async function trashPurge(){let n=0,nt=false;
+  try{for(const [lire,del,aide] of [[()=>Data.getAll(),id=>Data.del(id),true],[()=>Data.getProtocols(),id=>Data.delProtocol(id),false]])
+      for(const o of await lire()){if(!o||!o.deletedAt||o.dirty||trashKeeps(o))continue;
+        await del(o.id);n++;
+        if(aide&&notes[o.id]){if(currentSpace()===''&&!Auth.signedIn())delete notes[o.id];else if(notes[o.id].t)notes[o.id]={t:'',at:Date.now(),dirty:true};else continue;nt=true;}}
+    if(nt)await Data.setNotes(notes);}catch(e){}
+  return n;}
 async function softDelete(f){if(!f)return;
-  // Suppression DURE uniquement dans l'espace « sans compte » (aucun cloud à informer, jamais).
-  // Dans l'espace d'un COMPTE — même déconnecté (hors-ligne) — on pose un TOMBSTONE : sans lui,
+  // Dans l'espace d'un COMPTE — même déconnecté (hors-ligne) — la tombe est « à envoyer » : sans elle,
   // une fiche supprimée hors-ligne restait dans le cloud et sur les autres appareils, et le
   // curseur de pull (conservé par espace) ne la re-téléchargeait jamais -> divergence définitive.
+  // Sans compte (aucun cloud à informer, jamais), elle reste simplement ici, le temps de la corbeille (A1170).
   const anonSpace=(currentSpace()==='');
-  if(anonSpace&&(!Auth.signedIn())){
-    if(notes[f.id]){delete notes[f.id];try{await Data.setNotes(notes);}catch(e){}}
-    try{await Data.del(f.id);}catch(e){warnDeleteFailed();}return;}
-  // La note personnelle attachée suit le sort de la fiche (t:'' -> propagé aux autres appareils).
-  if(notes[f.id]&&notes[f.id].t){notes[f.id]={t:'',at:Date.now(),dirty:true};try{await Data.setNotes(notes);}catch(e){}}
-  f.deletedAt=Date.now();f.updatedAt=Date.now();f.dirty=true;markHeldEdit(f.id);try{await Data.put(f);}catch(e){warnDeleteFailed();}Sync.schedule();}
+  f.deletedAt=Date.now();f.updatedAt=Date.now();
+  if(anonSpace&&(!Auth.signedIn())){f.dirty=false;
+    try{await Data.put(f);}catch(e){   // stockage plein : supprimer doit rester possible — alors sans corbeille, comme avant
+      if(notes[f.id]){delete notes[f.id];try{await Data.setNotes(notes);}catch(e2){}}
+      try{await Data.del(f.id);}catch(e2){warnDeleteFailed();}}
+    trashRefresh();return;}
+  f.dirty=true;markHeldEdit(f.id);try{await Data.put(f);}catch(e){warnDeleteFailed();}trashRefresh();Sync.schedule();}
 // Protocoles : même mécanique que persist()/softDelete() pour les fiches. (La retenue des
 // modifications hors connexion — heldEdits — reste propre aux fiches ; à étendre avec la
 // synchronisation des protocoles.)
@@ -19164,9 +19233,43 @@ async function persistProtocol(p){try{p.updatedAt=Date.now();p.dirty=true;
   catch(e){toast(saveErrMsg(e),9000);return false;}}
 async function softDeleteProtocol(p){if(!p)return;
   const anonSpace=(currentSpace()==='');
-  if(anonSpace&&(!Auth.signedIn())){try{await Data.delProtocol(p.id);}catch(e){warnDeleteFailed();}return;}
-  p.deletedAt=Date.now();p.updatedAt=Date.now();p.dirty=true;try{await Data.putProtocol(p);}catch(e){warnDeleteFailed();}
-  Sync.schedule();}
+  p.deletedAt=Date.now();p.updatedAt=Date.now();
+  if(anonSpace&&(!Auth.signedIn())){p.dirty=false;   // A1170, comme `softDelete`
+    try{await Data.putProtocol(p);}catch(e){try{await Data.delProtocol(p.id);}catch(e2){warnDeleteFailed();}}
+    trashRefresh();return;}
+  p.dirty=true;try{await Data.putProtocol(p);}catch(e){warnDeleteFailed();}
+  trashRefresh();Sync.schedule();}
+/* A1170 — RESTAURER : la tombe relue du disque repasse par `migrate` (règle 5), perd sa date de suppression et
+   s'enregistre comme toute modification. Une bibliothèque où l'on ne peut plus écrire : l'élément revient dans Perso,
+   et l'écran le dit. Rend l'élément restauré, ou null. */
+async function trashRestore(id,k){
+  if(linkGate(()=>trashRestore(id,k)))return null;   // restaurer CRÉE — même verrou que `dupToPerso` (A661)
+  const P=k==='p';let o=null;
+  try{o=((P?await Data.getProtocols():await Data.getAll())||[]).find(x=>x&&x.id===id)||null;}catch(e){}
+  if(!o||!trashIn(o)){toast('Cet élément n’est plus dans la corbeille.',4000,true);await trashRefresh();return null;}
+  o=P?migrateProtocol(o):migrate(o);
+  const at=o.deletedAt,perso=!!o.library&&!canEditScope(o.library);
+  if(perso){o.library=null;o.ownerId=null;}
+  o.deletedAt=null;o.undel=at;   // drapeau LOCAL (retiré de la ligne envoyée) : voir `_pullTable`
+  if(!await (P?persistProtocol(o):persist(o))){o.deletedAt=at;return null;}
+  const mem=P?protocols:fiches,i=mem.findIndex(x=>x.id===o.id);if(i>=0)mem[i]=o;else mem.push(o);
+  await trashRefresh();
+  toast('✓ « '+(sstr(o.title,60).trim()||'Sans titre')+' » restauré'+(P?'':'e')+(perso?' dans « Perso » (vous ne pouvez plus écrire dans sa bibliothèque)':o.library?' dans « '+(libName(o.library)||'sa bibliothèque')+' »':'')+'.',perso?8000:4500,true);
+  return o;}
+/* A1170 — SUPPRIMER DÉFINITIVEMENT (un élément, ou toute la corbeille) : la tombe est vidée de son contenu et sort de
+   la fenêtre (`TRASH_GONE`) ; elle part au serveur, qui n'en garde donc plus le texte. Sans compte, ou sans droit
+   d'écrire : la copie de cet appareil part, rien n'est envoyé. La confirmation est faite par l'appelant. */
+async function trashErase(ids){let n=0,nt=false;const veut=new Set(ids),anon=currentSpace()===''&&!Auth.signedIn();
+  for(const [lire,put,del,aide] of [[()=>Data.getAll(),o=>Data.put(o),id=>Data.del(id),true],[()=>Data.getProtocols(),o=>Data.putProtocol(o),id=>Data.delProtocol(id),false]]){
+    let L=[];try{L=await lire();}catch(e){continue;}
+    for(const o of L){if(!o||!veut.has(o.id)||!trashIn(o))continue;
+      try{if(anon||!canEditFiche(o))await del(o.id);
+        else await put({id:o.id,title:'',library:o.library||null,ownerId:o.ownerId||null,deletedAt:TRASH_GONE,updatedAt:Date.now(),dirty:true});
+        n++;}catch(e){warnDeleteFailed();continue;}
+      if(aide&&notes[o.id]){if(anon)delete notes[o.id];else if(notes[o.id].t)notes[o.id]={t:'',at:Date.now(),dirty:true};else continue;nt=true;}}}
+  if(nt){try{await Data.setNotes(notes);}catch(e){}}
+  await trashRefresh();updateStorageInfo();if(n&&!anon)Sync.schedule();
+  return n;}
 // Ramasse-miettes des documents PDF : supprime les blobs qu'AUCUNE entité ne référence plus
 // (fiches vivantes ET tombstones — un tombstone garde ses métadonnées tant qu'il n'est pas purgé,
 // donc son document reste restaurable). Appelé au démarrage (load) : simple, idempotent, rattrape
@@ -22816,7 +22919,7 @@ async function selDelete(redo){
   const r=await confirmDlg(
     'Vont disparaître :\n'+liste
     +(part?'\n\nDont '+part+' dans une bibliothèque partagée : '+(part>1?'ils disparaîtront':'il disparaîtra')+' aussi pour tous ses membres.':'')
-    +'\n\nCette action est irréversible.',
+    +'\n\n'+trashDit()+(ent.some(e=>e.kind==='f'&&sessions.some(s=>s.ficheId===e.o.id))?'\nLes comptes rendus de session des aides supprimées partent avec elles, sans corbeille.':''),
     {title:'Supprimer '+ent.length+' élément'+(ent.length>1?'s':'')+' ?',
      yes:'Supprimer',danger:true,check:'J\'ai lu cette liste',checkRequired:true});
   if(!r||!r.checked)return;
@@ -22828,7 +22931,7 @@ async function selDelete(redo){
       fiches=fiches.filter(x=>x.id!==e.o.id);}
     else{await softDeleteProtocol(e.o);protocols=protocols.filter(x=>x.id!==e.o.id);}}
   const n=ent.length;selEnd(false);
-  toast(n+' élément'+(n>1?'s supprimés':' supprimé')+'.');
+  toast(n+' élément'+(n>1?'s supprimés':' supprimé')+' — dans la corbeille pour '+trashJ()+'.',5000,true);
   redo();}
 /* À QUI LA FEUILLE REND-ELLE LE FOCUS. En étroit, les boutons d'actes sont dans le flux mais
    MASQUÉS par la largeur (`.sel-acts{display:none}`) : c'est la touche « Actions » qu'on a
@@ -27468,7 +27571,7 @@ function renderProtocolEdit(){
   {const del=document.getElementById('delBtn');if(del)del.onclick=deleteProtocolDraft;}
   // Menu ⋯ d'éditeur (SPEC §4, sans « Modifier ») : agit sur le BROUILLON tel qu'affiché.
   setMoreMenu([
-    {label:'Dupliquer dans « Perso »',ic:uiIcon('copy',16),act:()=>dupToPerso('p',state.pdraft)},
+    {label:'Dupliquer dans « Perso »',ic:uiIcon('copy',16),act:()=>dupToPerso('p',state.pdraft,true)},
     {label:'Exporter le protocole',ic:uiIcon('download',16),sub:'avec ou sans les fichiers joints',act:()=>exportData([],'protocole-'+fileSlug(state.pdraft.title),categories.filter(c=>c.id===state.pdraft.category),[migrateProtocol(JSON.parse(JSON.stringify(state.pdraft)))])},
   ]);
 }
@@ -28009,12 +28112,11 @@ async function redirtyAttsOnLibChange(d,orig){
     for(const a of (d.docs||[])){try{const rec=await IDB.getAtt(a.id);if(rec){rec.dirty=1;await attPut(rec);}}catch(e){}}}}
 async function deleteProtocolDraft(){
   if(linkDelGate(deleteProtocolDraft))return;   // A643, A654
-  const msg=state.pdraft&&state.pdraft.library
-    ?'Supprimer ce protocole définitivement ?\nIl disparaîtra pour tous les membres de la bibliothèque.'
-    :'Supprimer ce protocole définitivement ?';
+  const ttl=sstr(stripBold((state.pdraft&&state.pdraft.title)||''),80).trim()||'Sans titre';   // A1170, comme `deleteDraft`
+  const msg='Supprimer « '+ttl+' » ?\n'+(state.pdraft&&state.pdraft.library?'Il disparaîtra pour tous les membres de la bibliothèque.\n':'')+trashDit();
   if(!await confirmDlg(msg,{yes:'Supprimer',danger:true}))return;
   const id=state.pdraft.id;const p=protocols.find(x=>x.id===id)||state.pdraft;
-  await softDeleteProtocol(p);await clearDraftParkIf('p',id);protocols=protocols.filter(x=>x.id!==id);
+  await softDeleteProtocol(p);toast(trashFait(),5000,true);await clearDraftParkIf('p',id);protocols=protocols.filter(x=>x.id!==id);
   state.pdraft=null;state.view='library';render();}
 function openProtocolRead(id){const p=protocols.find(x=>x.id===id);if(!p)return;bumpUsage(id);state.protocol=p;
   state.protoTasks={};state.protoTasksSrc=null;   // coches éphémères : chaque ouverture repart de l'état écrit
@@ -36954,7 +37056,7 @@ function bindEditorEvents(f){
   // « Versions » (fiche déjà enregistrée) : historique horodaté, restauration non destructive.
   setMoreMenu([
     ...(fiches.some(x=>x.id===f.id)?[{label:'Versions',ic:uiIcon('history',16),act:()=>openVersions(f.id)},'sep']:[]),   // A966
-    {label:'Dupliquer dans « Perso »',ic:uiIcon('copy',16),act:()=>dupToPerso('f',state.draft)},
+    {label:'Dupliquer dans « Perso »',ic:uiIcon('copy',16),act:()=>dupToPerso('f',state.draft,true)},
     {label:'Exporter l’aide',ic:uiIcon('download',16),sub:'avec ou sans les fichiers joints',act:()=>exportData([migrate(JSON.parse(JSON.stringify(state.draft)))],'fiche-'+fileSlug(state.draft.title))},
   ]);
   /* PENDANT UN DÉPLACEMENT, LE RESTE DU FORMULAIRE EST INERTE (v4.77.0, signalé à l'usage : « il
@@ -37366,12 +37468,13 @@ async function deleteDraft(){
   if(linkDelGate(deleteDraft))return;   // A643, A654
   // Fiche de bibliothèque PARTAGÉE : la suppression effacera aussi, chez chaque membre, la note
   // personnelle qu'il a pu attacher à cette fiche -> on le dit à l'éditeur/admin avant.
+  const ttl=sstr(stripBold((state.draft&&state.draft.title)||''),80).trim()||'Sans titre';   // A1170 : la question NOMME ce qui part (on croyait supprimer la copie)
   const msg=state.draft&&state.draft.library
-    ?'Supprimer cette aide définitivement ?\nElle disparaîtra pour tous les membres de la bibliothèque, et les notes personnelles que certains y ont peut-être attachées seront effacées — prévenez-les avant si besoin.'
-    :'Supprimer cette aide définitivement ?';
+    ?'Supprimer « '+ttl+' » ?\nElle disparaîtra pour tous les membres de la bibliothèque, et les notes personnelles que certains y ont peut-être attachées seront effacées — prévenez-les avant si besoin.\n'+trashDit()
+    :'Supprimer « '+ttl+' » ?\n'+trashDit();
   // A660 : ce qui part avec elle se dit avant.
   const nSes=state.draft?sessions.filter(s=>s.ficheId===state.draft.id).length:0;
-  if(!await confirmDlg(msg+(nSes?'\n'+(nSes>1?'Ses '+nSes+' comptes rendus de session seront supprimés':'Son compte rendu de session sera supprimé')+' avec elle.':''),{yes:'Supprimer',danger:true}))return;const id=state.draft.id;const f=fiches.find(x=>x.id===id)||state.draft;await softDelete(f);await clearDraftParkIf('f',id);await sessDropOf(id);if(liveSessions[id])delete liveSessions[id];fiches=fiches.filter(x=>x.id!==id);state.draft=null;resetRuntime();state.view='library';render();}
+  if(!await confirmDlg(msg+(nSes?'\n'+(nSes>1?'Ses '+nSes+' comptes rendus de session seront supprimés':'Son compte rendu de session sera supprimé')+' avec elle, sans corbeille.':''),{yes:'Supprimer',danger:true}))return;const id=state.draft.id;const f=fiches.find(x=>x.id===id)||state.draft;await softDelete(f);toast(trashFait(),5000,true);await clearDraftParkIf('f',id);await sessDropOf(id);if(liveSessions[id])delete liveSessions[id];fiches=fiches.filter(x=>x.id!==id);state.draft=null;resetRuntime();state.view='library';render();}
 
 /* ===== Auto-enregistrement des brouillons (SPEC gestion §2.2) =====
    Toutes les 2,5 s, le brouillon ouvert (fiche OU protocole) est « parqué » dans le store meta
@@ -41719,7 +41822,7 @@ let _authStep={mode:'email',email:'',msg:'',msgcls:''};let _authDelete=false;
    que wipeCurrentSpace la retirait — sa forme nue échappe aussi à la boucle générique, qui exige
    un `@`. Prouvé à la sonde deux moteurs, corrigé par construction (A290, v5.20.3). */
 const TEMP_PENDING_KEY='ac-temp-pending';   // A672
-const WIPE_SPACE_KEYS=['ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-veille-ko','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-all-tab','ac-img-up','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
+const WIPE_SPACE_KEYS=['ac-trash-days','ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-veille-ko','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-all-tab','ac-img-up','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
   'ac-tags','ac-sync-sessions','ac-sync-cursor-sess','ac-sync-first-pending','ac-sess-backfilled','ac-accent','ac-read-mode','ac-home-group','ac-wake','ac-fold','ac-boot-log','ac-att-split'];   // A660 : quatre clés lues par `spaceKey`, oubliées ; A671 : dix autres (dont `ac-tags`, du texte saisi)
 async function wipeLocal(){
   // SCELLÉ : la reprise automatique d'IDB (_try) ne doit surtout pas rouvrir — elle recréerait la
@@ -41878,6 +41981,7 @@ async function admLoad(){const T=p=>p.then(v=>({v}),e=>({e}));
     mode:mode.e?null:mode.v,users:users.e?null:admArr(users.v),approval:ap.e?true:ap.v!==false,
     temp:tr.e||!tr.v||typeof tr.v!=='object'?null:linkRulesNorm(tr.v),
     quotas:qt.e||!qt.v||typeof qt.v!=='object'?null:quotasNorm(qt.v),   // A688 ; serveur d'avant v5.116 : nul, l'écran le dit
+    trash:qt.e||!qt.v||typeof qt.v!=='object'||qt.v.trash==null?null:trashDaysNorm(qt.v.trash),   // A1170 ; serveur d'avant v6.15 : nul, l'écran le dit
     usage:qu.e||!qu.v||typeof qu.v!=='object'?null:quotaUsageNorm(qu.v),
     orph:orph.e?null:admOrphNorm(orph.v)};   // A771 : les fichiers sans élément (serveur d'avant v5.138 : la liste a toujours répondu, mais sans les lignes du texte — l'écran le dit pareil)
   (_admD.libs||[]).forEach(l=>{if(l.id)_admLibs[l.id]=l;});
@@ -42197,6 +42301,13 @@ function admReglesHtml(view){const D=_admD,pend=(D.acc||D.un||[]).filter(u=>u.st
       return `<div class="adm-urow"><span>${esc(l)}<small>${esc(quoi)}</small><small>${esc(quotaRepere(k,D.usage))}</small>${u!=null&&v<u?`<small>${esc('△ En dessous de l’usage actuel ('+nbFr(u)+') : plus aucun ajout dans les espaces concernés. Rien n’est supprimé.')}</small>`:''}</span><input class="auth-field" type="number" inputmode="numeric" min="${QUOTA_MIN}" max="${QUOTA_MAX}" step="1" style="flex:0 0 132px;width:132px" data-admqt="${k}" data-admk="qt-${k}" aria-label="${esc(l+' — limite '+portee)}" value="${v}"></div>`;}).join('')+'</div>';
     h+='<p class="adm-hint"><b>Quand une limite est atteinte</b> : les nouveaux éléments sont refusés à la synchronisation. Ils restent sur l’appareil de la personne, rien n’est perdu, et rien de ce qui est déjà enregistré n’est supprimé ni bloqué. Baisser une limite sous l’usage actuel ne supprime rien non plus : cela arrête seulement les ajouts.</p>'
       +'<p class="adm-hint"><b>Comment choisir</b> : partez du nombre « le plus rempli aujourd’hui » et laissez une large marge. Ces limites arrêtent un compte qui s’emballe ; elles ne réservent pas de place. Le vrai plafond est la taille de base de données et de stockage de votre offre Supabase : une aide ou un protocole peut peser jusqu’à 20 Mo, une session 1 Mo, un document PDF 15 Mo.</p>';}
+  /* A1170 — LA DURÉE DE LA CORBEILLE, en jours. Même geste que les quotas : la saisie demande, « Confirmer » applique.
+     La raccourcir est le seul sens qui efface : la demande le dit avant. */
+  h+=admSh('Corbeille')+'<p class="adm-hint">Une aide ou un protocole supprimé reste dans la corbeille de ceux qui peuvent le modifier (Moi › Données), puis il est effacé pour de bon, sur les appareils et sur le serveur.</p>';
+  if(D.trash==null)h+=admSchema('v6.15','régler la durée de la corbeille');
+  else{const v=(_adm.qtAsk&&_adm.qtAsk.k==='trash'?_adm.qtAsk.v:D.trash)|0;
+    h+=`<div class="acct-card acct-list"><div class="adm-urow"><span>Durée de la corbeille<small>En jours, pour tous les comptes et toutes les bibliothèques.</small><small>${esc('Par défaut : '+TRASH_DEF+'. De '+TRASH_DMIN+' à '+TRASH_DMAX+'.')}</small></span><input class="auth-field" type="number" inputmode="numeric" min="${TRASH_DMIN}" max="${TRASH_DMAX}" step="1" style="flex:0 0 132px;width:132px" data-admtrash data-admk="qt-trash" aria-label="Durée de la corbeille, en jours" value="${v}"></div></div>`;
+    if(_adm.qtAsk&&_adm.qtAsk.k==='trash')h+=admAskHtml('qt','La corbeille passe de '+nb(D.trash,'jour')+' à '+nb(_adm.qtAsk.v,'jour')+', pour tous. '+(_adm.qtAsk.v<D.trash?'Ce qui a été supprimé depuis plus de '+nb(_adm.qtAsk.v,'jour')+' sera effacé pour de bon dès la prochaine synchronisation, sans retour possible.':'Ce qui est déjà dans la corbeille y reste plus longtemps ; ce qui en est déjà sorti ne revient pas.'),'Confirmer');}
   if(D.quotas!=null&&_adm.qtAsk){const r=ADM_QUOTA_ROWS.find(x=>x[0]===_adm.qtAsk.k),u=D.usage&&r?D.usage[r[0]]:null;
     if(r)h+=admAskHtml('qt','« '+r[1]+' » : la limite passe de '+nbFr(D.quotas[r[0]])+' à '+nbFr(_adm.qtAsk.v)+' '+r[3]+'. Appliqué tout de suite, pour tous.'+(u!=null&&_adm.qtAsk.v<u?' C’est en dessous de l’usage actuel ('+nbFr(u)+') : plus aucun ajout dans les espaces concernés, rien n’est supprimé.':''),'Confirmer');}
   cut('quotas');
@@ -42212,7 +42323,7 @@ function admReglesHtml(view){const D=_admD,pend=(D.acc||D.un||[]).filter(u=>u.st
   const page=(view&&!split?`<button type="button" class="adm-back" data-admrg="" data-admk="back">${uiIcon('chev',18)}Règles</button>`:'')+(view?`<h4 class="adm-title">${esc(lab)}</h4>`:'')+P[k];
   return split?tete+`<div class="adm-split rg"><div>${liste}</div><section aria-label="${esc(lab)}">${page}</section></div>`:page;}
 /* A1016 — les six règles, leur page courante, et l'état en vigueur que dit chaque rangée (lu de `_admD`, rien d'autre). */
-const ADM_RG=[['nc','Nouveaux comptes'],['bib','Création de bibliothèques'],['temp','Connexion temporaire'],['ia','IA de l’établissement'],['veille','Veille app fermée'],['quotas','Quotas']];
+const ADM_RG=[['nc','Nouveaux comptes'],['bib','Création de bibliothèques'],['temp','Connexion temporaire'],['ia','IA de l’établissement'],['veille','Veille app fermée'],['quotas','Quotas et corbeille']];
 function admRgCur(){const ok=ADM_RG.some(x=>x[0]===_adm.rg);return ok?_adm.rg:(admView()&&admSplit()?'nc':null);}
 const admRgPage=()=>_adm.sec==='regles'&&!!admRgCur()&&!(admView()&&admSplit());   // une page pleine (téléphone, vue étroite) : un niveau du retour
 function admRg(k){_adm.rg=ADM_RG.some(x=>x[0]===k)?k:null;_adm.apAsk=_adm.modeAsk=_adm.trAsk=_adm.qtAsk=_adm.iaAsk=null;renderAdm({top:true});_histSync();}
@@ -42223,7 +42334,7 @@ function admRgEtat(k){const D=_admD,ind='indisponible sur ce serveur';
     return 'modifier : '+(o?o[1].replace(/\u00ad/g,'').toLowerCase():'—')+' · '+D.temp.dur+'\u00a0h au plus';}
   if(k==='ia'){const I=D.ia;return I?(I.key?'clé '+iaNom(I.key.p):'aucune clé')+' · niveau '+IA_NIV[I.niv].nom:ind;}
   if(k==='veille')return vjobDispo()?'installée · dernier passage le '+suiviDay(vjob.tick):'pas installée';
-  return D.quotas?nbFr(D.quotas.aids)+' aides · '+nbFr(D.quotas.protocols)+' protocoles':ind;}
+  return D.quotas?nbFr(D.quotas.aids)+' aides · '+nbFr(D.quotas.protocols)+' protocoles'+(D.trash!=null?' · corbeille '+D.trash+'\u00a0j':''):ind;}
 /* A947 — LA VEILLE APP FERMÉE, VUE DE L'ADMINISTRATION. Une fonction absente du serveur ne s'affiche plus dans
    « Veille et IA » (« Chaque semaine — Pas installé sur le serveur » : rien à faire, pour qui la lisait) ; c'est ici,
    chez qui peut l'installer, que son état se lit. Lu du dernier passage du serveur (`veille_job_me`, `vjobDispo`). */
@@ -42367,6 +42478,10 @@ function admBind(box){const err=e=>toast('⚠ Échec : '+e.message,5000,true);
       _admD.temp=Object.assign({},_admD.temp,{[k]:k==='dur'?+v:v});_linkRules=null;await linkRulesFetch();
       admTrPaint(box);admTrFocus(box,k);toast('✓ Règle enregistrée — elle s’applique aux appareils temporaires.');return;}
     if(t.dataset.libmode!=null){_adm.modeAsk=t.dataset.libmode===_admD.mode?null:t.dataset.libmode;renderAdm();admFocusYes('mode');return;}
+    if(t.dataset.admyes==='qt'&&_adm.qtAsk&&_adm.qtAsk.k==='trash'){const a=_adm.qtAsk;_adm.qtAsk=null;   // A1170
+      try{await rpc('set_quotas',{p:{trash:a.v}});}catch(x){err(x);renderAdm();return;}
+      _admD.trash=a.v;trashDaysSet(a.v);renderAdm();toast('✓ Corbeille : '+nb(a.v,'jour'),3000);
+      try{await trashPurge();await trashRefresh();}catch(e){}return;}
     if(t.dataset.admyes==='qt'){const a=_adm.qtAsk;_adm.qtAsk=null;if(!a||!_admD.quotas){renderAdm();return;}   // A688
       try{await rpc('set_quotas',{p:{[a.k]:a.v}});}catch(x){err(x);renderAdm();return;}
       _admD.quotas=Object.assign({},_admD.quotas,{[a.k]:a.v});
@@ -42389,6 +42504,8 @@ function admBind(box){const err=e=>toast('⚠ Échec : '+e.message,5000,true);
     const l=box.querySelector('#admList');if(l)l.innerHTML=t.dataset.admq==='acc'?admAccListHtml():admLibListHtml();});
   box.addEventListener('change',async e=>{const t=e.target;if(!t.dataset)return;
     if(t.dataset.admsort!=null){if(t.dataset.admsort==='acc')_adm.sort=t.value;else _adm.lsort=t.value;renderAdm();return;}
+    if(t.dataset.admtrash!=null){if(_admD.trash==null)return;const n=Math.round(+t.value),v=Number.isFinite(n)?Math.max(TRASH_DMIN,Math.min(TRASH_DMAX,n)):null;   // A1170
+      _adm.qtAsk=(v==null||v===_admD.trash)?null:{k:'trash',v};renderAdm();if(_adm.qtAsk)admFocusYes('qt');return;}
     if(t.dataset.admqt!=null){const k=t.dataset.admqt,v=quotaClamp(t.value);   // A688 : la saisie demande, « Confirmer » applique
       if(!_admD.quotas||!Object.prototype.hasOwnProperty.call(QUOTA_DEF,k))return;
       _adm.qtAsk=(v==null||v===_admD.quotas[k])?null:{k,v};renderAdm();if(_adm.qtAsk)admFocusYes('qt');return;}
@@ -42795,7 +42912,7 @@ function accountPrefsHtml(slot){
     <div class="acct-card"><p class="dev-line"><b>${fiches.length}</b> aide${fiches.length>1?'s':''} · <b>${protocols.length}</b> protocole${protocols.length>1?'s':''} · <b>${nl}</b> bibliothèque${nl>1?'s':''}</p>
     ${''/* Un SEUL conteneur pour les trois boutons : deux `.auth-actions` collés donnaient 0 px entre « Exporter
        mes données » et « Prendre en main », 12 entre les deux suivants (signalé). */}
-    <div class="auth-actions">${slot||(Auth.signedIn()&&!linkShared()?'<button class="btn" id="authExport">Exporter mes données</button>':'')}<button type="button" class="btn" id="acctGuide">Prendre en main</button><button type="button" class="btn" id="acctTrouble">Un problème ?</button></div></div>   ${''/* A373 : réparer l'application (fenêtre de stockage) — demande de l'auteur : dans Moi, pas au pied */}
+    <div class="auth-actions">${slot||(Auth.signedIn()&&!linkShared()?'<button class="btn" id="authExport">Exporter mes données</button>':'')}${linkShared()?'':`<button type="button" class="btn" id="acctTrash">${esc(trashLbl())}</button>`}<button type="button" class="btn" id="acctGuide">Prendre en main</button><button type="button" class="btn" id="acctTrouble">Un problème ?</button></div></div>   ${''/* A373 : réparer l'application (fenêtre de stockage) — demande de l'auteur : dans Moi, pas au pied */}
     ${''/* A659 — LES ALARMES SE RÈGLENT AU CALME. La permission de notification se demandait à la première
       coche d'une session (une boîte du navigateur sur la check-list : règle 11) ; elle se donne ici, sur un
       geste. « Tester » fait entendre et voir l'alarme AVANT d'en dépendre (son, vibration, flash). */}
@@ -42904,6 +43021,7 @@ function bindTagsPref(body){
       const last=ins[ins.length-1];if(last){last.focus();last.select();}},60);};}}
 function bindAccountPrefs(body){
   {const t=body.querySelector('#acctTrouble');if(t)t.onclick=openStorageInfo;}
+  {const t=body.querySelector('#acctTrash');if(t)t.onclick=openTrash;}   // A1170
   {const t=body.querySelector('#alTest');if(t)t.onclick=()=>{ensureAudio();beep();flashScreen();};
    const n=body.querySelector('#alNotif');if(n)n.onclick=async()=>{try{await requestNotifyPermission();}catch(e){}
      const l=body.querySelector('#alNotifLine');if(l)l.textContent=alNotifTxt();if(Notification.permission!=='default')n.remove();};}
@@ -43667,10 +43785,10 @@ document.addEventListener('keydown',e=>{
     const i=rows.indexOf(document.activeElement);
     rows[(i+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length].focus();}
 });
-// « Dupliquer dans Perso » (SPEC §4) : copie -> espace privé, état Brouillon, snackbar — on
-// RESTE sur la vue courante (pas d'ouverture d'éditeur). kind 'f' = fiche, 'p' = protocole.
-async function dupToPerso(kind,src){
-  if(linkGate(()=>dupToPerso(kind,src)))return;   // A661 : dupliquer CRÉE — même verrou que `newFiche` sur un appareil temporaire (A643)
+// « Dupliquer dans Perso » (SPEC §4) : copie -> espace privé, état Brouillon, snackbar — et, depuis
+// A1170, on ARRIVE sur la copie (`ed` : appelé d'un éditeur). kind 'f' = fiche, 'p' = protocole.
+async function dupToPerso(kind,src,ed){
+  if(linkGate(()=>dupToPerso(kind,src,ed)))return;   // A661 : dupliquer CRÉE — même verrou que `newFiche` sur un appareil temporaire (A643)
   const c=kind==='p'?migrateProtocol(JSON.parse(JSON.stringify(src))):migrate(JSON.parse(JSON.stringify(src)));
   c.id=kind==='p'?uid('p'):uid();c.title=(src.title||(kind==='p'?'Protocole':'Aide'))+' (copie)';
   c.library=null;c.status='draft';c.order=Date.now();
@@ -43680,7 +43798,16 @@ async function dupToPerso(kind,src){
   const perdus=(src.library||null)?await attCopyDocs(c,src.library):0;
   const ok=kind==='p'?await persistProtocol(c):await persist(c);
   if(ok){(kind==='p'?protocols:fiches).push(c);
-    toast('✓ Copie créée dans « Perso » — état Brouillon'+(perdus?' · '+nb(perdus,'document')+' non copié'+(perdus>1?'s':'')+' (absent'+(perdus>1?'s':'')+' de cet appareil)':''),perdus?7000:3500);}
+    /* A1170 : « Dupliquer » MÈNE À LA COPIE (demande de l'auteur). On restait sur l'original, la copie partait hors de
+       vue dans « Perso » : c'est l'original qu'on croyait être la copie, et qu'on supprimait. Depuis la lecture, la
+       copie s'ouvre en lecture ; depuis un éditeur, ce qui reste de la frappe est écrit d'abord, puis la copie
+       s'ouvre dans l'éditeur. UNE exception, règle 11 : une session en cours sur l'aide n'est jamais quittée. */
+    const reste=kind==='f'&&!ed&&Runtime.started&&Runtime.ficheId===src.id;
+    const dit=perdus?' · '+nb(perdus,'document')+' non copié'+(perdus>1?'s':'')+' (absent'+(perdus>1?'s':'')+' de cet appareil)':'';
+    if(reste){toast('✓ Copie créée dans « Perso » (Brouillon) — session en cours, vous restez sur l’original'+dit,perdus?7000:4000);return;}
+    if(ed){try{await edFlush();}catch(e){}if(kind==='p')await openProtocolEdit(c.id);else await openEdit(c.id);}
+    else if(kind==='p')openProtocolRead(c.id);else openRead(c.id);
+    toast('✓ Vous êtes sur la copie, dans « Perso » (Brouillon)'+dit,perdus?7000:3500);}
 }
 // « Exporter en PDF » : impression navigateur (les styles @media print masquent barres et
 // panneaux) — sur iOS/macOS/Android le dialogue propose « Enregistrer en PDF ».
@@ -43921,7 +44048,7 @@ const rpc=(name,body)=>rest('POST','/rest/v1/rpc/'+name,body||{});
 // owner/library_id pour le filtrage et la RLS). Seul le point d'entrée de compatibilité/sécurité
 // diffère au retour : migrate (fiches) vs migrateProtocol (protocols).
 function rowConverters(migrateFn){return {
-  toRow(o,uidv){const data=imgStrip(Object.assign({},o),imgCarte(),uidv);delete data.dirty;   // A766 : la ligne sans base64 (fichiers confirmés)
+  toRow(o,uidv){const data=imgStrip(Object.assign({},o),imgCarte(),uidv);delete data.dirty;delete data.undel;   // A1170   // A766 : la ligne sans base64 (fichiers confirmés)
     return {id:o.id,owner:uidv,library_id:o.library||null,data:data,
       updated_at:new Date(o.updatedAt||Date.now()).toISOString(),
       deleted_at:o.deletedAt?new Date(o.deletedAt).toISOString():null};},
@@ -44301,10 +44428,14 @@ async function refreshAccountStatus(){
 // clamp_updated_at, supabase/schema.sql) ; id présent mais version distante passée SOUS le curseur.
 // LWW : une saisie locale plus fraîche n'est jamais redemandée. PURE (testée) ; les ids repartent
 // dans un filtre `id=in.(...)` : format SAFE_ID exigé. Détail : doctrine-js.md J212.
-function pullMissedIds(rows,byId){const out=[];
+/* A1170 : et, avec la corbeille, (a) une tombe locale déjà envoyée dont la ligne est VIVANTE sur le serveur (restaurée
+   ailleurs, quelle que soit l'horloge de l'appareil) ; (b) une suppression que la corbeille doit garder et qu'elle n'a
+   pas (`corb(r)` — supprimée avant cette version, ou sur un autre appareil). */
+function pullMissedIds(rows,byId,corb){const out=[];
   for(const r of rows||[]){const id=String((r&&r.id)||'');
     if(!SAFE_ID.test(id))continue;const local=byId[id];
-    if(local?(Date.parse(r.updated_at)||0)>(local.updatedAt||0):!r.deleted_at)out.push(id);}
+    if(r.deleted_at&&corb){if(local?(Date.parse(r.updated_at)||0)>(local.updatedAt||0):corb(r))out.push(id);continue;}
+    if(local?((Date.parse(r.updated_at)||0)>(local.updatedAt||0)||(!r.deleted_at&&!!local.deletedAt&&!local.dirty)):!r.deleted_at)out.push(id);}
   return out;}
 // Fermetures MÉMOIRE d'une table synchronisée (fiches, sessions, protocoles — pull ET push) :
 // l'invariant « replaceMem ne ré-insère JAMAIS un supprimé (deletedAt) » vivait en six copies.
@@ -44369,6 +44500,7 @@ const Sync={
       if(myAccountStatus==='rejected'){setSyncChip('rejected','Compte refusé');return;}
       await this.loadProfile();
       await linkRulesFetch();   // A654
+      await trashDaysFetch();   // A1170 : la durée de la corbeille, avant le tirage qui s'en sert
       if(fin())return;
       await this._initIfNeeded();if(fin())return;
       /* A765 — L'ÉTAPE VOYAGE AVEC L'ERREUR : « Service indisponible » ne disait pas QUELLE requête échouait ; la fenêtre
@@ -44427,6 +44559,10 @@ const Sync={
       // Documents PDF (bucket Storage) : suppressions distantes en attente, upload des blobs
       // modifiés, puis téléchargement en arrière-plan des documents manquants. Un échec Storage
       // ne prive pas le reste de la synchro (re-levé à la fin -> pastille + retry).
+      /* A1170 : la corbeille après le tirage et l'envoi — ce qui a passé 30 jours part de l'appareil (les fichiers suivent,
+         juste après) ; le serveur vide ses propres lignes, une fois par lancement (fonction absente : serveur à rejouer). */
+      try{await trashPurge();await trashRefresh();}catch(e){}
+      if(!this._trashSrv&&!linkShared()){this._trashSrv=true;rest('POST','/rest/v1/rpc/trash_purge',{}).catch(()=>{});}
       let attErr=null;try{await etape('fichiers (documents, vidéos)',()=>this._syncAttachments());}catch(e){attErr=e;}
       try{this.imgHydrate();}catch(e){}   // A766 : les images en attente arrivent en fond
       if(pushErr)throw pushErr;
@@ -44504,17 +44640,31 @@ const Sync={
         /* A661 — UNE SUPPRESSION DISTANTE N'ÉCRASE PLUS EN SILENCE : une modification locale pas encore envoyée
            disparaissait sans trace ni avis. Même circuit que le conflit d'édition — archive quand la table en a
            une, puis avis (`del` : le message ne promet pas « Versions », l'élément n'a plus de menu). */
+        /* A1170 : une tombe locale PAS ENCORE ENVOYÉE (suppression, ou suppression définitive, faite ici) garde la main
+           tant que le serveur n'a rien de plus récent. */
+        if(local&&local.deletedAt&&local.dirty&&!((Date.parse(row.updated_at)||0)>(local.updatedAt||0)))return;
+        /* …une tombe locale déjà envoyée, encore dans la corbeille, reste telle quelle quand la ligne revient en léger
+           (c'est la sienne : `corb` n'a pas demandé ses données)… */
+        if(local&&local.deletedAt&&!local.dirty&&cfg.trash&&!row.data&&trashRowIn(row.deleted_at)&&trashKeeps(local))return;
+        /* …et un élément RESTAURÉ ICI, pas encore renvoyé, ne se fait pas re-supprimer par la suppression même qu'il
+           annule (`undel` = la date de cette suppression) : la ligne supprimée repasse au tirage, qui précède l'envoi. */
+        if(local&&!local.deletedAt&&local.dirty&&local.undel&&Date.parse(row.deleted_at)===local.undel)return;
         if(local&&local.dirty&&!local.deletedAt){if(cfg.backup)try{await cfg.backup(local);}catch(e){}
           conflicts.push({del:true,t:local.title||local.id});}
+        /* A1170 — LA CORBEILLE SUIT SUR CHAQUE APPAREIL : supprimé ailleurs depuis moins de 30 jours, l'élément est GARDÉ
+           ici en tombe (avec son contenu — la ligne entière a été demandée), par celui qui peut le modifier. Ses images
+           déjà sur l'appareil restent (`imgCarry`) ; sa note personnelle aussi. */
+        if(cfg.trash&&row.data&&trashRowIn(row.deleted_at)){let t=null;try{t=cfg.fromRow(row);}catch(e){}
+          if(t&&trashKeeps(t)){if(local)imgCarry(t,local);puts.push(t);byId[row.id]=t;cfg.dropMem(row.id);return;}}
         if(local){dels.push(row.id);delete byId[row.id];cfg.dropMem(row.id);}
         if(cfg.onRemoteDelete)await cfg.onRemoteDelete(row.id);
         return;}
       if(!local){const nf=cfg.fromRow(row);puts.push(nf);byId[row.id]=nf;if(!nf.deletedAt)cfg.addMem(nf);return;}
-      if((Date.parse(row.updated_at)||0)>(local.updatedAt||0)){
+      if((Date.parse(row.updated_at)||0)>(local.updatedAt||0)||(local.deletedAt&&!local.dirty)){   // A1170 : une tombe déjà envoyée cède toujours à la ligne vivante (restaurée ailleurs)
         // La version LOCALE est archivée avant remplacement quand la table le prévoit (fiches :
         // bouton « Versions », borné à BACKUP_MAX). Le toast « conflit », lui, reste réservé
         // aux vraies divergences (modification locale non poussée écrasée).
-        if(cfg.backup)try{await cfg.backup(local);}catch(e){}
+        if(cfg.backup&&!local.deletedAt)try{await cfg.backup(local);}catch(e){}
         if(local.dirty)conflicts.push(local.title||local.id);
         const nf=cfg.fromRow(row);imgCarry(nf,local);   // A766 : les images déjà sur l'appareil, de même empreinte, restent — rien à télécharger
         puts.push(nf);byId[row.id]=nf;cfg.replaceMem(nf);
@@ -44531,9 +44681,13 @@ const Sync={
        en était, au lieu de recommencer la même requête trop lourde. Écritures bufferisées par lot (Data.applyRows). */
     let k=1;const quoi=SYNC_QUOI[cfg.table]||'éléments';   // A765 : le premier lot n'a qu'une ligne — sa taille règle les suivants
     const besoin=row=>{const l=byId[row.id];return !l||(Date.parse(row.updated_at)||0)>(l.updatedAt||0);};
+    /* A1170 : une suppression de moins de 30 jours, dans un espace où j'écris, A besoin de ses données — elle va dans la
+       corbeille. `library_id` vient avec la page légère pour ne rien rapatrier qu'on ne garderait pas (un lecteur). */
+    const leger='id,updated_at,deleted_at'+(cfg.trash?',library_id':'');
+    const corb=row=>!!cfg.trash&&trashRowIn(row.deleted_at)&&!linkShared()&&canEditScope(row.library_id||null)&&(l=>!l||!l.deletedAt||(Date.parse(row.updated_at)||0)>(l.updatedAt||0))(byId[row.id]);
     const curseur=()=>{if(maxTs)localStorage.setItem(spaceKey(cfg.cursorKey),new Date(maxTs).toISOString());};
     for(let p=0;p<50;p++){
-      const list=await rest('GET','/rest/v1/'+cfg.table+'?select=id,updated_at,deleted_at&updated_at=gt.'+encodeURIComponent(since)+'&order=updated_at.asc&limit='+PAGE)||[];
+      const list=await rest('GET','/rest/v1/'+cfg.table+'?select='+leger+'&updated_at=gt.'+encodeURIComponent(since)+'&order=updated_at.asc&limit='+PAGE)||[];
       // A761 : ce qu'il y a à recevoir se sait ici — la pastille compte, l'accueil montre la barre d'un gros rattrapage.
       const aRecevoir=list.filter(r=>r&&typeof r.id==='string'&&SAFE_ID.test(r.id)&&!badKey(r.id)&&!r.deleted_at&&besoin(r)).length;
       if(aRecevoir)syncProg('in',_syncProg.sens==='in'&&_syncProg.quoi===quoi?_syncProg.fait:0,(_syncProg.sens==='in'&&_syncProg.quoi===quoi?_syncProg.fait:0)+aRecevoir,quoi);
@@ -44541,7 +44695,7 @@ const Sync={
       while(i<list.length){const lot=[],puts=[],dels=[];let j=i;
         while(j<list.length&&lot.length<k){const row=list[j++];
           if(!row||typeof row.id!=='string'||!SAFE_ID.test(row.id)||badKey(row.id))continue;
-          if(row.deleted_at)await applyRow(row,puts,dels);else if(besoin(row))lot.push(row.id);}
+          if(row.deleted_at){if(corb(row))lot.push(row.id);else await applyRow(row,puts,dels);}else if(besoin(row))lot.push(row.id);}
         if(lot.length){const R=await restRows('/rest/v1/'+cfg.table+'?select=*&id=in.('+lot.join(',')+')');
           for(const row of R.rows)await applyRow(row,puts,dels);k=syncLot(k,R.taille,SYNC_LOT_OCTETS,60);}
         await Data.applyRows(store,puts,dels);applied+=puts.length+dels.length;
@@ -44561,8 +44715,8 @@ const Sync={
     if(cur){
       let missed=[],after='';
       for(let p=0;p<50;p++){
-        const rows=await rest('GET','/rest/v1/'+cfg.table+'?select=id,updated_at,deleted_at&order=id.asc'+(after?'&id=gt.'+encodeURIComponent(after):'')+'&limit='+PAGE)||[];
-        missed=missed.concat(pullMissedIds(rows,byId));
+        const rows=await rest('GET','/rest/v1/'+cfg.table+'?select='+leger+'&order=id.asc'+(after?'&id=gt.'+encodeURIComponent(after):'')+'&limit='+PAGE)||[];
+        missed=missed.concat(pullMissedIds(rows,byId,cfg.trash?corb:null));
         if(rows.length<PAGE)break;after=String(rows[rows.length-1].id);
       }
       // Lots de 60 ids au plus (URL <= ~4 Ko avec des ids de 64 caractères max) — et bornés en octets (A760).
@@ -44585,7 +44739,7 @@ const Sync={
     if(applied&&!document.body.classList.contains('crisis-live'))render();
     return conflicts;},
   async _pull(){return this._pullTable({table:'cognitive_aids',store:'fiches',cursorKey:this._cursorKey,
-    getAllLocal:()=>Data.getAll(),fromRow:ficheFromRow,...memOps(fiches),
+    getAllLocal:()=>Data.getAll(),fromRow:ficheFromRow,trash:true,...memOps(fiches),
     backup:local=>Data.putBackup({bid:uid('bk'),ficheId:local.id,at:Date.now(),src:'sync',data:JSON.parse(JSON.stringify(local))}),   // A1004 : l'origine se dit
     // Fiche supprimée (ailleurs, ou par un éditeur de la bibliothèque) : ma note personnelle
     // attachée est effacée aussi (t:'' poussé -> propagation à mes autres appareils).
@@ -44613,7 +44767,7 @@ const Sync={
     /* A661 : l'avis de conflit promettait une version conservée, et un protocole n'en gardait aucune. Même store
        que les aides (`backups`, borné à BACKUP_MAX par élément), sous une clé DISTINCTE (`versKey`). */
     backup:local=>Data.putBackup({bid:uid('bk'),ficheId:versKey(local.id,'p'),at:Date.now(),src:'sync',data:JSON.parse(JSON.stringify(local))}),
-    getAllLocal:()=>Data.getProtocols(),fromRow:protocolFromRow,...memOps(protocols)});},
+    getAllLocal:()=>Data.getProtocols(),fromRow:protocolFromRow,trash:true,...memOps(protocols)});},
   /* ===== Sync · PUSH — le local-first vers le cloud (_reclaimBlocked/_pushTable/_push…) ===== */
   // PUSH GÉNÉRIQUE (patron _pullTable, spécificités par cfg{table,getAllLocal,dataPut,dataDel,
   // toRow,skip?,repair}) : 1. cas nominal en UNE requête PostgREST atomique ; 2. lot refusé →
@@ -44660,8 +44814,8 @@ const Sync={
     const lourds=[];dirty=dirty.filter(o=>{if(o.deletedAt)return true;const t=syncLigneTrop(cfg.toRow(o,uidv));if(t)lourds.push(o);return !t;});
     const send=async batch=>{
       await rest('POST','/rest/v1/'+cfg.table,batch.map(o=>cfg.toRow(o,uidv)),{'Prefer':'resolution=merge-duplicates,return=minimal'},false,NET_TIMEOUT_BLOB_MS);   // A760 : un lot lourd a le délai long
-      for(const o of batch){if(o.deletedAt){await cfg.dataDel(o.id);} // tombstone poussé -> purge locale (espace récupéré)
-        else{o.dirty=false;await cfg.dataPut(o);}}};
+      for(const o of batch){if(o.deletedAt&&!(cfg.trash&&trashKeeps(o))){await cfg.dataDel(o.id);} // tombstone poussé -> purge locale (espace récupéré)
+        else{o.dirty=false;await cfg.dataPut(o);}}};   // A1170 : une tombe de moins de 30 jours reste — c'est la corbeille
     /* A760 : par lots bornés en octets (tout partait d'un coup — des dizaines de Mo d'images en une requête — avant de
        retomber, en cas d'échec, sur l'envoi un par un) ; un lot qui échoue repasse ligne par ligne, comme avant. */
     const lots=syncDecoupe(dirty,SYNC_LOT_OCTETS,200,o=>JSON.stringify(cfg.toRow(o,uidv)).length);
@@ -44694,14 +44848,14 @@ const Sync={
     // Les modifications faites pendant une déconnexion (heldEdits) restent RETENUES tant que le
     // titulaire du compte n'a pas tranché (confirmHeldEdits) — appareil partagé.
     const held=new Set(heldEdits());
-    return this._pushTable({table:'cognitive_aids',getAllLocal:()=>Data.getAll(),dataPut:f=>Data.put(f),dataDel:id=>Data.del(id),toRow:ficheToRow,
+    return this._pushTable({table:'cognitive_aids',trash:true,getAllLocal:()=>Data.getAll(),dataPut:f=>Data.put(f),dataDel:id=>Data.del(id),toRow:ficheToRow,
       skip:f=>held.has(f.id)||linkSkip(f),   // A693
       repair:f=>reassignFicheId(f),
       // Réconciliation « droits perdus » (cf. _reclaimBlocked) : clonage via migrate + accès
       // au tableau mémoire, mêmes briques que le pull.
       clone:f=>migrate(JSON.parse(JSON.stringify(f))),idPrefix:'f',fromRow:ficheFromRow,...memOps(fiches)});},
   async _pushProtocols(){
-    return this._pushTable({table:'protocols',getAllLocal:()=>Data.getProtocols(),dataPut:p=>Data.putProtocol(p),dataDel:id=>Data.delProtocol(id),toRow:protocolToRow,
+    return this._pushTable({table:'protocols',trash:true,getAllLocal:()=>Data.getProtocols(),dataPut:p=>Data.putProtocol(p),dataDel:id=>Data.delProtocol(id),toRow:protocolToRow,
       skip:linkSkip,   // A693
       // Réparation 403 : contrairement aux fiches (reassignFicheId), aucun rattachement local à
       // déplacer (pas de sessions/notes/épingles sur un protocole), les documents PDF étant
@@ -44741,7 +44895,8 @@ const Sync={
        (il décide aussi des téléchargements). */
     const gardes=Object.assign(Object.create(null),refs);
     all.forEach(f=>{if(!f)return;(f.images||[]).concat(f.imgAttente||[]).forEach(a=>{if(!a||typeof a.id!=='string'||badKey(a.id))return;
-      (gardes[a.id]=(gardes[a.id]||[]).slice()).push({lib:f.library||null,del:!!f.deletedAt});});});
+      (gardes[a.id]=(gardes[a.id]||[]).slice()).push({lib:f.library||null,del:!!f.deletedAt&&!trashKeeps(f)});});
+      if(trashKeeps(f))(f.docs||[]).concat(f.videos||[]).forEach(a=>{if(a&&typeof a.id==='string'&&!badKey(a.id))(gardes[a.id]=(gardes[a.id]||[]).slice()).push({lib:f.library||null,del:false});});});   // A1170 : la corbeille garde ses fichiers sur le serveur
     // 1. Suppressions distantes en attente. 404 = déjà supprimé ailleurs ; 400/403 = ne passera
     // jamais (droits perdus, chemin invalide) -> on retire de la file (l'orphelin éventuel reste
     // visible de l'app-admin via list_orphan_attachments) ; autres erreurs (réseau, 5xx) -> la
@@ -44809,7 +44964,7 @@ const Sync={
     // 4. Téléchargements manquants : séquentiels, en arrière-plan (n'allongent pas la synchro) ;
     // erreurs silencieuses (retentées à la prochaine synchro, ou à la demande via la visionneuse).
     const have=new Set(await IDB.getAttIds());
-    const missing=Object.keys(refs).filter(id=>!have.has(id)&&!attAbsentRecent(id)&&!refs[id].every(r=>r.brou));   // A796 : rien pour un brouillon que je n'ouvre pas   // A770 : un fichier introuvable partout attend 30 min
+    const missing=Object.keys(refs).filter(id=>!have.has(id)&&!attAbsentRecent(id)&&!refs[id].every(r=>r.brou)&&!refs[id].every(r=>r.del));   // A1170 : rien pour un élément de la corbeille (il les recevra restauré)   // A796 : rien pour un brouillon que je n'ouvre pas   // A770 : un fichier introuvable partout attend 30 min
     if(missing.length&&!this._attDl){this._attDl=true;
       /* A764 : la réception des fichiers se compte aussi (« Réception · 3 / 14 fichiers · 40 / 210 Mo ») et garde
          l'écran allumé le temps qu'il faut — mais seulement hors d'une synchro en cours, qui tient la pastille. */
@@ -44870,6 +45025,13 @@ const Sync={
         const fp=imgFp(im.data),c=carte[p];
         if(c&&c.fp===fp)continue;
         aEnvoyer.push({im,p,fp,mime,connu:!!c});}}
+    /* A1170 : les images d'un élément de la CORBEILLE restent sur le serveur — leurs chemins comptent comme vus (rien
+       n'est envoyé pour eux). Une lecture du disque qui échoue : pas de ménage ce passage-ci. */
+    let corbLu=true;
+    try{for(const e of (await Data.getAll()).concat(await Data.getProtocols())){if(!e||!trashKeeps(e))continue;
+        (e.imgAttente||[]).forEach(a=>{if(a&&a.id)vues.add(attStoragePath(e.library||null,uidv,a.id,IMG_MIMES[a.mime]||'webp'));});
+        (e.images||[]).forEach(im=>{const mime=im&&im.id&&im.data&&imgMimeOf(im.data);if(mime)vues.add(attStoragePath(e.library||null,uidv,im.id,IMG_MIMES[mime]));});}}
+    catch(e){corbLu=false;}
     // Ce que le serveur a déjà : un appel par dossier, seulement pour les images que la carte ne connaît pas du tout.
     const inconnus=aEnvoyer.filter(x=>!x.connu);
     if(inconnus.length){const deja=new Set();
@@ -44885,7 +45047,7 @@ const Sync={
       finally{nFait++;oFait+=o;}}
     // Ménage : un fichier d'image qu'aucun élément ne cite plus À CE CHEMIN part du serveur, là où j'en ai le droit
     // (l'ancien chemin d'un élément déplacé compris — c'est ici qu'il part, une fois le nouveau envoyé).
-    for(const p of Object.keys(carte))if(!vues.has(p)){if(attMayDelete(p,uidv,canEditScope))queueAttDelete(p);delete carte[p];}
+    if(corbLu)for(const p of Object.keys(carte))if(!vues.has(p)){if(attMayDelete(p,uidv,canEditScope))queueAttDelete(p);delete carte[p];}
     imgCarteEcrire(carte);
     if(_syncProg.quoi==='images'&&_syncProg.sens==='out'){syncProg('',0,0,'');setSyncChip('busy','Synchro en cours');}
     if(refus&&!this._imgDit){this._imgDit=true;toast('△ '+nb(refus,'image')+' pas encore en fichier : le serveur doit être mis à jour (administrateur : rejouer schema.sql). Elles restent dans leurs éléments, rien n’est perdu.',10000,true);}
@@ -47384,6 +47546,34 @@ async function renderVersions(){const body=document.getElementById('versBody');i
         draftBase=edSig(P?state.pdraft:state.draft);_edPrev=null;_edPubFor=null;}}
     render();});}
 bindModalDismiss(versModal,closeVersions);
+/* ===== Corbeille (fenêtre, A1170) =====
+   Une rangée par élément supprimé depuis moins de 30 jours : son titre, ce qu'il est, où il vivait, depuis quand il est
+   là et quand il sera effacé. Deux gestes par rangée — « Restaurer » (sans question : il se défait en supprimant de
+   nouveau) et « Supprimer… » (définitif, confirmé) — et « Vider la corbeille… » au pied. Le dessin est celui des
+   « Versions précédentes » : mêmes rangées, aucun style nouveau. */
+const trashModal=document.getElementById('trashModal');
+async function openTrash(){if(linkShared())return;trashModal.classList.add('on');renderTrash();await trashRefresh();}
+function closeTrash(){trashModal.classList.remove('on');}
+function trashNoteTxt(){return 'Un élément supprimé reste ici '+trashJ()+', avec ses images et ses documents, puis il est effacé.'
+  +(Auth.signedIn()?' La corbeille est la même sur vos appareils connectés.':' La corbeille est gardée sur cet appareil.')
+  +' Les comptes rendus de session d’une aide supprimée ne reviennent pas avec elle.';}
+function renderTrash(){const body=document.getElementById('trashBody');if(!body)return;
+  const n=document.getElementById('trashNote');if(n)n.textContent=trashNoteTxt();
+  if(!trashMem.length){body.innerHTML=emptyLine('La corbeille est vide.');return;}
+  body.innerHTML=trashMem.map(x=>`<div class="vers-row"><span class="vt"><b>${esc(x.title.trim()||'Sans titre')}</b><span class="vo">${esc((x.k==='p'?'Protocole':'Aide')+' · '+(x.lib?(libName(x.lib)||'Bibliothèque'):'Perso')+' · '+trashQuand(x.at))}</span></span><span class="vers-acts"><button class="btn sm" data-trres="${esc(x.id)}" data-trk="${x.k}">Restaurer</button><button class="btn sm" data-trdel="${esc(x.id)}">Supprimer…</button></span></div>`).join('')
+    +`<div class="auth-actions" style="margin-top:16px"><button type="button" class="btn danger" id="trashEmpty">Vider la corbeille…</button></div>`;
+  body.querySelectorAll('[data-trres]').forEach(b=>b.onclick=async()=>{b.disabled=true;
+    const o=await trashRestore(b.dataset.trres,b.dataset.trk);b.disabled=false;
+    if(o&&!syncLive())render();});
+  body.querySelectorAll('[data-trdel]').forEach(b=>b.onclick=async()=>{const x=trashMem.find(y=>y.id===b.dataset.trdel);if(!x)return;
+    if(linkDelGate(()=>b.click()))return;
+    if(!await confirmDlg('Supprimer définitivement « '+(x.title.trim()||'Sans titre')+' » ?\nCette fois, rien ne permettra de le reprendre.',{title:'Supprimer définitivement',yes:'Supprimer',danger:true}))return;
+    if(await trashErase([x.id]))toast('Supprimé définitivement.',3500,true);});
+  const v=body.querySelector('#trashEmpty');if(v)v.onclick=async()=>{const N=trashMem.length;if(!N)return;
+    if(linkDelGate(()=>v.click()))return;
+    if(!await confirmDlg(nb(N,'élément')+(N>1?' seront supprimés':' sera supprimé')+' définitivement.\nCette fois, rien ne permettra de les reprendre.',{title:'Vider la corbeille',yes:'Tout supprimer',danger:true}))return;
+    const k=await trashErase(trashMem.map(x=>x.id));if(k)toast('Corbeille vidée.',3500,true);};}
+bindModalDismiss(trashModal,closeTrash);
 
 /* ===== Historique des sessions (fenêtre) =====
    Deux entrées : le menu ⋯ d'une fiche (liste PAR FICHE, historique) et, depuis v4.56.0,
@@ -47981,7 +48171,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
     QR_ECW,QR_BLK,QR_MAXVER,QR_EXP,QR_LOG,
     sharePayload,shareCan,shareFold,shareStateHash,shareOffset,slFoldSan,
     slSdpExtract,slSdpRebuild,slRpcPack,slRpcReply,slRpcUnpack,slHub,
-    slWirePair,slServe,shareStateLive,attPathSpace,attRecSpace,attRefSpaces,attPlan,attFetchPaths,attMayDelete,attRelink,attIntrouvable,attCiteIds,attDelSur,imgCarteNorm,admOrphNorm,admOrphMur,admOrphDit,attSplitPlan,quotasNorm,quotaErrInfo,quotaUsageNorm,quotaRepere,slClient,slHostIo,slChanWire,slPcHost,slPcGuest,slPairPack,slPairUnpack,
+    slWirePair,slServe,shareStateLive,attPathSpace,attRecSpace,attRefSpaces,attPlan,attFetchPaths,attMayDelete,attRelink,attIntrouvable,attCiteIds,attDelSur,trashIn,trashRowIn,trashLeft,trashQuand,TRASH_GONE,trashDaysNorm,imgCarteNorm,admOrphNorm,admOrphMur,admOrphDit,attSplitPlan,quotasNorm,quotaErrInfo,quotaUsageNorm,quotaRepere,slClient,slHostIo,slChanWire,slPcHost,slPcGuest,slPairPack,slPairUnpack,
     ltParse,ltTx,ltRx,ltRxFeed,ltRxBytes,ltSnapPack,ltSnapUnpack,
     qrSelftest,qrEncodeB,blankFiche,
     shareSnap,shareDiff,
