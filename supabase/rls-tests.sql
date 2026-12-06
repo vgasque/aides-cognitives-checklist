@@ -2084,6 +2084,7 @@ begin
   select count(*) into v_cnt from public.list_accounts();
   if v_cnt = 0 then raise exception 'ÉCHEC 18.4 : un administrateur ne lit plus ses comptes'; end if;
   if public.get_instance_stats() is null then raise exception 'ÉCHEC 18.4 : un administrateur ne lit plus les statistiques'; end if;
+  if not (public.get_instance_stats() ?& array['attachments_bytes','images_bytes','videos_bytes']) then raise exception 'ÉCHEC 18.4 : les statistiques ne détaillent plus les fichiers (A1169)'; end if;
   reset role;
   insert into auth.sessions(id, user_id) values (v_s18a, rui);
   insert into public.device_links(kind, secret_hash, key_hash, open_until, user_id, status, ends_at, approved_at, claimed_at, auth_session)

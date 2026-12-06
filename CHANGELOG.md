@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## [6.14.2] — 2026-12-06
+Administration › Stockage dit ses images et ses vidéos (A1169, `docs/decisions/lot-v6-14-2.md`). **Serveur à
+rejouer** (`supabase/schema.sql`) ; aucun changement du modèle.
+
+- **Stockage (A1169).** La ligne « Documents PDF » affichait le poids de tous les fichiers du serveur : les PDF, mais
+  aussi les images (depuis la v5.137) et les vidéos (depuis la v5.134). La carte a maintenant quatre lignes — Données
+  (aides, sessions), Documents PDF, Images, Vidéos — et une part de barre pour chacune. Le total ne change pas.
+- **Serveur.** `get_instance_stats` rend deux chiffres de plus, `images_bytes` et `videos_bytes`. Tant que le schéma
+  n'est pas rejoué, « Documents PDF » porte encore le total, et Images et Vidéos affichent 0 o.
+
 ## [6.14.1] — 2026-12-05
 Un correctif de la v6.14.0 (rectificatif d'A1149, `docs/decisions/lot-v6-14.md`). Rien à faire sur le serveur.
 
@@ -328,19 +338,3 @@ des aides ni des protocoles.
 - **Chaque ligne vérifiée.** Sourcée, chaque ligne de la correction porte la phrase du document qui la fonde, et l'app
   la retrouve mot pour mot. Une ligne dont la phrase est introuvable n'est pas affichée, et c'est dit. La correction
   nomme sa source (nom du document, ou PMID, titre, revue et année).
-
-## [6.9.0] — 2026-12-04
-Les cas cliniques suivent leur lieu, et un cas peut porter sur un sujet hors de vos aides (A1048-A1049). Rien à faire
-sur le serveur ; aucun changement du modèle des aides ni des protocoles. Le § 2 réglementaire a été réécrit avant le
-code (« Le cas clinique ciblé sur son lieu, et le cas libre corrigé par une IA »).
-
-- **La correction d'un cas s'arrête à son lieu.** Un cas « Régulation » n'est plus corrigé par toute une aide écrite
-  pour le SMUR. L'IA cite ce que votre texte dit de faire dans ce lieu ; l'app retrouve chaque extrait mot pour mot.
-  Sous « Votre texte, en régulation », seules ces lignes sont à l'écran ; le reste est replié (« + 1 rubrique non
-  citée pour ce lieu »). La relecture juge contre ces seuls extraits.
-- **Un texte qui ne dit rien d'un lieu.** Aucun cas n'est joué, un mot le dit, et l'élément n'est plus proposé pour
-  ce lieu (il reste au choix dans la liste).
-- **Le cas libre.** « Un sujet hors de vos aides », dans la feuille « Un cas clinique » : l'IA choisit le sujet et
-  écrit la correction, étiquetée « Correction écrite par une IA · non sourcée, à vérifier ». Aucun texte de vos aides
-  ne part ; une dose, dans l'énoncé ou la correction, refuse le cas entier. Le cas de la semaine d'un lieu que
-  l'élément ne traite pas devient un cas libre (« Régulation · Sujet libre »).

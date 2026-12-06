@@ -1904,7 +1904,13 @@ returns jsonb language sql stable security definer set search_path = public, aut
                     + (select coalesce(sum(octet_length(data::text)),0) from public.sessions where deleted_at is null)
                     + (select coalesce(sum(octet_length(payload::text)),0) from public.session_events),
     'attachments_bytes',(select coalesce(sum((o.metadata->>'size')::bigint),0)
-                         from storage.objects o where o.bucket_id = 'attachments')
+                         from storage.objects o where o.bucket_id = 'attachments'),
+    -- A1169 : `attachments_bytes` reste TOUT le bucket ; ces deux parts le détaillent (le reste = les PDF).
+    -- L'écran affichait le total sous « Documents PDF » alors qu'il porte les images (A766) et les vidéos (A757).
+    'images_bytes',(select coalesce(sum((o.metadata->>'size')::bigint),0)
+                    from storage.objects o where o.bucket_id = 'attachments' and o.name ~ '\.(webp|jpg|png|gif)$'),
+    'videos_bytes',(select coalesce(sum((o.metadata->>'size')::bigint),0)
+                    from storage.objects o where o.bucket_id = 'attachments' and o.name ~ '\.(mp4|webm|mov)$')
   ) end;
 $$;
 grant execute on function public.get_instance_stats() to authenticated;
