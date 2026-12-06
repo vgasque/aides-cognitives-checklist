@@ -2690,6 +2690,22 @@ begin
   if v_cnt <> 0 then raise exception 'ÉCHEC 22.4 : un fichier nommé dans le texte d''un protocole reste atteignable'; end if;
   reset role;
 
+  -- 22.5 (A1170) La corbeille : un fichier cité par un élément supprimé depuis moins de 30 jours reste « cité » ;
+  --      `trash_purge` vide le contenu d'une ligne supprimée depuis plus de 30 jours, et garde celui d'une récente.
+  insert into public.protocols(id,owner,library_id,data,deleted_at) values
+    ('p-1170a',wes,null,'{"title":"Récent","docs":[{"id":"doc-1170a"}]}',now() - interval '5 days'),
+    ('p-1170b',wes,null,'{"title":"Ancien","docs":[{"id":"doc-1170b"}],"body":"texte"}',now() - interval '40 days');
+  if not public.att_cite('doc-1170a') then raise exception 'ÉCHEC 22.5 : le fichier d''un élément de la corbeille passe pour sans élément'; end if;
+  if public.att_cite('doc-1170b') then raise exception 'ÉCHEC 22.5 : le fichier d''un élément supprimé depuis 40 jours reste cité'; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub',tom,'role','authenticated')::text, true);
+  set local role authenticated;
+  perform public.trash_purge();
+  reset role;
+  select count(*) into v_cnt from public.protocols where id = 'p-1170b' and data = '{}'::jsonb and deleted_at is not null;
+  if v_cnt <> 1 then raise exception 'ÉCHEC 22.5 : le contenu d''une ligne supprimée depuis 40 jours n''est pas vidé'; end if;
+  select count(*) into v_cnt from public.protocols where id = 'p-1170a' and data->>'title' = 'Récent';
+  if v_cnt <> 1 then raise exception 'ÉCHEC 22.5 : le contenu d''un élément de la corbeille est vidé'; end if;
+
   ------------------------------------------------------------------ 23. Les brouillons et leurs fichiers, pas pour un lecteur (A796)
   reset role;
   insert into auth.users (id, email, email_confirmed_at) values (xav,'xav@test.local',now()),(yan,'yan@test.local',now()),(zoe,'zoe@test.local',now());

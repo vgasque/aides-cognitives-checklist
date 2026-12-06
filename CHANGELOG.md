@@ -1,5 +1,32 @@
 # Journal des modifications
 
+## [6.15.0] — 2026-12-06
+La corbeille : une aide ou un protocole supprimé se reprend pendant 30 jours (A1170, `docs/decisions/lot-v6-15.md`).
+**Serveur à rejouer** (`supabase/schema.sql`) — ⚠ reprendre d'abord, dans l'éditeur SQL, ce qui a été supprimé depuis
+plus de 30 jours et qu'on veut garder : au premier passage, le serveur vide le contenu de ces lignes. Aucun changement
+du modèle.
+
+- **Corbeille (Moi › Données).** Supprimer une aide ou un protocole ne l'efface plus : il reste 30 jours dans la
+  corbeille, avec ses images et ses documents. « Restaurer » le rend tel quel ; « Supprimer… » et « Vider la
+  corbeille… » l'effacent pour de bon. Elle existe sans compte, et suit d'un appareil à l'autre avec un compte. Seuls
+  ceux qui peuvent modifier l'élément la voient ; un appareil temporaire n'en a pas.
+- **Ce qui a été supprimé avant cette version**, depuis moins de 30 jours et avec un compte, remonte de lui-même dans
+  la corbeille à la première synchronisation.
+- **Les mots de la suppression.** La question nomme l'élément (« Supprimer « Intubation (copie) » ? ») et annonce la
+  corbeille ; « définitivement » ne se dit plus que pour la corbeille elle-même.
+- **« Dupliquer dans Perso » mène à la copie.** On restait sur l'original, que l'on pouvait prendre pour la copie et
+  supprimer. La copie s'ouvre maintenant — en lecture, ou dans l'éditeur si l'on dupliquait depuis l'éditeur — et
+  l'écran le dit. Pendant une session, on reste sur l'aide en cours.
+- **Durée de la corbeille (Administration › Règles › « Quotas et corbeille »).** De 1 à 365 jours, 30 par défaut, pour
+  toute l'application. Raccourcir la durée efface ce qui a été supprimé depuis plus longtemps : l'écran le dit avant
+  d'enregistrer.
+- **Ce que la corbeille ne couvre pas.** Les comptes rendus de session d'une aide supprimée partent avec elle ;
+  supprimer une bibliothèque entière reste définitif.
+- **Serveur.** `trash_days`, `trash_purge` (le contenu des lignes supprimées est vidé après la durée de la corbeille —
+  il restait jusqu'ici sans limite), `att_cite` (un fichier d'un élément de la corbeille n'est pas « sans élément »),
+  `set_quotas` (clé `trash`). Sans le schéma rejoué, la corbeille marche à 30 jours ; la durée ne se règle pas.
+- Non vérifié : WebKit (absent du poste de ce lot), et le schéma sur un vrai projet Supabase.
+
 ## [6.14.2] — 2026-12-06
 Administration › Stockage dit ses images et ses vidéos (A1169, `docs/decisions/lot-v6-14-2.md`). **Serveur à
 rejouer** (`supabase/schema.sql`) ; aucun changement du modèle.
@@ -324,17 +351,3 @@ de 10 Mo d'images par aide ou par protocole ne change pas.
   fois (un téléphone moyen) : une touche dans un protocole de 20 Mo d'images passe de 4 à 5 s à environ 0,1 s.
 - **L'éditeur s'ouvre plus vite** (−35 à −45 %) et prend moins de mémoire (48 Mo au lieu de 70 pour 10 Mo d'images) :
   une image n'est plus revérifiée en entier à chaque rendu, une seule fois.
-
-## [6.10.0] — 2026-12-04
-Un cas libre se lance avec la source de votre choix (A1050). Rien à faire sur le serveur ; aucun changement du modèle
-des aides ni des protocoles.
-
-- **« Avec quelle source ? »** « Un sujet hors de vos aides » demande désormais un choix, retenu d'une fois sur
-  l'autre : un document, une recommandation de PubMed, ou sans source (comme en 6.9).
-- **Sur un document.** Un PDF de vos bibliothèques, ou joint. Son texte est lu sur l'appareil et part avec la
-  demande ; le PDF lui-même ne part pas.
-- **Sur une recommandation de PubMed.** Une recommandation récente du lieu, tirée au hasard et lue sur son résumé.
-  La requête est fixe : aucun mot de vos aides ne part vers PubMed.
-- **Chaque ligne vérifiée.** Sourcée, chaque ligne de la correction porte la phrase du document qui la fonde, et l'app
-  la retrouve mot pour mot. Une ligne dont la phrase est introuvable n'est pas affichée, et c'est dit. La correction
-  nomme sa source (nom du document, ou PMID, titre, revue et année).
