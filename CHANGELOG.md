@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [6.15.1] — 2026-12-06
+Éditeur de protocole : un bloc vide ouvert ne prend plus la place du bloc qu'on touche (A1171,
+`docs/decisions/lot-v6-15-1.md`). Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **Le défaut signalé.** Après Entrée, un paragraphe vide s'ouvre. Toucher alors un autre bloc pour le modifier
+  n'ouvrait pas ce bloc : le paragraphe vide venait se placer devant lui. Le bloc touché s'ouvre maintenant, et le
+  paragraphe vide disparaît sans rien écrire.
+- **Un bloc qu'on vient de vider.** Tant qu'il restait ouvert, les blocs qui le suivent étaient décalés d'un rang :
+  toucher l'un d'eux ouvrait le suivant, sa poignée ⠿ agissait sur le suivant, et « ⋯ › Supprimer » sur le bloc vidé
+  supprimait le bloc d'après. Les rangs sont justes ; sur un bloc vidé, « Supprimer », « Dupliquer », « Déplacer » et
+  « Sélectionner » le referment simplement, et le vide est retiré.
+- **Non vérifié** : WebKit (absent du poste).
+
 ## [6.15.0] — 2026-12-06
 La corbeille : une aide ou un protocole supprimé se reprend pendant 30 jours (A1170, `docs/decisions/lot-v6-15.md`).
 **Serveur à rejouer** (`supabase/schema.sql`) — ⚠ reprendre d'abord, dans l'éditeur SQL, ce qui a été supprimé depuis
@@ -340,14 +353,3 @@ faire sur le serveur ; aucun changement du modèle des aides ni des protocoles.
   Désormais chaque choix est daté et fusionné seul : le plus récent gagne, et un choix d'avant, non daté, est toujours
   gardé. Limite : un appareil resté sur une version d'avant peut encore recopier le bloc entier ; mettez-les à jour.
 - **La carte « Activer la veille » prend la largeur de la page**, comme le sélecteur au-dessus.
-
-## [6.10.1] — 2026-12-04
-Un élément illustré s'édite sans à-coups (A1051). Rien à faire sur le serveur ; aucun changement du modèle ; le plafond
-de 10 Mo d'images par aide ou par protocole ne change pas.
-
-- **Taper ne recopie plus les images.** Chaque frappe faisait du brouillon une copie entière, images comprises, pour
-  savoir s'il avait changé ; chaque pause deux de plus, et l'annulation (↶) en gardait jusqu'à vingt. Le brouillon se
-  compare et se copie désormais sans recopier ses images, au même résultat. Mesuré avec un processeur ralenti quatre
-  fois (un téléphone moyen) : une touche dans un protocole de 20 Mo d'images passe de 4 à 5 s à environ 0,1 s.
-- **L'éditeur s'ouvre plus vite** (−35 à −45 %) et prend moins de mémoire (48 Mo au lieu de 70 pour 10 Mo d'images) :
-  une image n'est plus revérifiée en entier à chaque rendu, une seule fois.
