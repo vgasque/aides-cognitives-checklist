@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-qzN2w360ASEpgF8iRS356zbcw5VKmX3PKJl5VUQif5g='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Q3lGfy03kJeqp4WwZKVTBlN5AtBHTgg5R3FSv46N+qM='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -12136,7 +12136,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.15.0';
+const APP_VERSION='6.15.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -25505,12 +25505,18 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
   // Le document redessiné AUTOUR du champ ouvert (ses voisins, leurs indices, ses actions) — le champ, lui, ne bouge pas :
   // il garde le focus, le clavier et la composition en cours.
   const around=()=>{const live=doc.querySelector('.mdb.on');if(!live)return;const vg=vidGarder(doc),tmp=document.createElement('div');
+    /* A1171 — UN BLOC RÉEL VIDÉ N'EST PLUS UN BLOC du texte (`mdBlockRanges` ne le compte pas) : ses voisins gardaient le
+       rang d'avant, si bien qu'un geste sur l'un d'eux visait le suivant. Ils se redessinent à leur rang ; le champ garde
+       sa place (`open` vaut alors sa POSITION, comme pour le paragraphe d'Entrée). */
+    if(vide()){tmp.innerHTML=mdDocHtml(p,-1,grab,grabMany);const kids=[...tmp.children],k=kids.filter(x=>x.matches('.mdb[data-mdb]')&&+x.dataset.mdb<open).length;
+      [...doc.childNodes].forEach(n=>{if(n!==live)n.remove();});live.before(...kids.slice(0,k));live.after(...kids.slice(k));vg();selPaint();return;}
     tmp.innerHTML=mdDocHtml(p,open,grab,grabMany);const nu=tmp.querySelector('.mdb.on');if(!nu)return;const kids=[...tmp.childNodes],k=kids.indexOf(nu);
     [...doc.childNodes].forEach(n=>{if(n!==live)n.remove();});live.before(...kids.slice(0,k));live.after(...kids.slice(k+1));
     live.classList.remove('mdb-v');live.removeAttribute('data-mdbv');live.dataset.mdb=nu.dataset.mdb;
     {const t0=live.querySelector('.mdb-ta'),t1=nu.querySelector('.mdb-ta');if(t0&&t1){t0.setAttribute('aria-label',t1.getAttribute('aria-label'));t0.removeAttribute('placeholder');}}
     vg();selPaint();card.classList.remove('mdl-v');};
   /* A829 : un bloc ouvert qu'on QUITTE vide ne laisse aucune ligne vide de trop dans le texte. */
+  const vide=()=>{const t=doc.querySelector('.mdb-ta');return !!t&&open>=0&&!vopen&&!!blk&&blk.n>=1&&!t.value.trim();};   // A1171 : le bloc réel ouvert, vidé
   const dropEmpty=()=>{const t=doc.querySelector('.mdb-ta');if(!t||vopen||!blk||blk.n<1||t.value.trim())return;
     const L=lines();let pre=L.slice(0,blk.a),post=L.slice(blk.a+blk.n);
     while(post.length&&!post[0].trim()&&(!pre.length||!pre[pre.length-1].trim()))post=post.slice(1);
@@ -25556,7 +25562,8 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
         push(pre.concat(sa,nl,sb,post).join('\n'));blk={a:blk.a+sa.length,n:nl.length};vopen=false;
         const R=mdBlockRanges(p.body),j=R.findIndex(r=>r.a>=blk.a&&r.a<blk.a+nl.length);if(j>=0)open=j;around();fit(t);
         const w=t.closest('.mdb');w.querySelectorAll('.mdb-tools,.mdb-imgv').forEach(x=>x.remove());w.insertAdjacentHTML('afterbegin',mdBlkToolsHtml(t.value,p));return;}
-      push(l.slice(0,blk.a).concat(nl,l.slice(blk.a+blk.n)).join('\n'));blk.n=nl.length;fit(t);
+      {const z0=!l.slice(blk.a,blk.a+blk.n).join('').trim();push(l.slice(0,blk.a).concat(nl,l.slice(blk.a+blk.n)).join('\n'));blk.n=nl.length;fit(t);
+        if(vide()!==z0)around();}   // A1171 : un bloc vidé sort des rangs — ses voisins se renumérotent, lui ne bouge pas
       // Les pastilles suivent le texte : un registre retapé à la main s'allume, un encadré défait les retire.
       const w=t.closest('.mdb');w.querySelectorAll('.mdb-tools,.mdb-imgv').forEach(x=>x.remove());w.insertAdjacentHTML('afterbegin',mdBlkToolsHtml(t.value,p));});
     t.addEventListener('keydown',e=>{if(e.key==='Escape'||(e.key==='Enter'&&(e.metaKey||e.ctrlKey))){e.preventDefault();e.stopPropagation();close();return;}
@@ -25587,7 +25594,10 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
   /* A813 — LE BLOC S'OUVRE SUR PLACE : `tap` (posé par le toucher, `mdTapAt`) dit où le texte rendu commençait et où
      était le doigt ; `paint` aligne la première ligne du champ sur celle du rendu, puis garde la ligne touchée sous le
      doigt, curseur posé dessus. */
-  const openAt=(i,sel_,tp)=>{if(open>=0){said();dropEmpty();}pasted=false;sel=new Set();selMode=false;open=i;tap=tp||null;
+  const openAt=(i,sel_,tp)=>{
+    /* A1171 : le paragraphe vide d'Entrée (`vopen`) n'est pas dans le texte — sans le lever en ouvrant un AUTRE bloc, il
+       se redessinait à la place du bloc touché, qui ne s'ouvrait pas (signalé : « déplace le bloc créé vide »). */
+    if(open>=0){said();dropEmpty();}vopen=false;pasted=false;sel=new Set();selMode=false;open=i;tap=tp||null;
     if(tap){const src=lines().slice(...(r=>r?[r.a,r.e]:[0,0])(mdBlockRanges(p.body)[i])).join('\n'),c=mdTapPos(src,tap.txt,tap.off);if(c!=null&&sel_==null)sel_=[c,c];tap.ln=c==null?-1:src.slice(0,c).split('\n').length-1;}
     paint(sel_);tap=null;};
   /* A774 : un TABLEAU s'ouvre dans la grille, la même fenêtre qu'à sa création — sans ouvrir son bloc : la grille
@@ -25606,6 +25616,8 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
   const hostDe=btn=>btn.closest('.md-toolbar')?(H=>({host:H.host,up:H.up,keep:H.keep,...(H.up?{}:deskFlot())}))(mdMenuHost(btn)):{host:btn.parentNode,...deskFlot()};
   const blkAct=x=>{const k=x.dataset.mdbact,i=open;
     if(k==='done')return close();
+    // A1171 : sur un bloc VIDÉ, `open` désigne le bloc qui le SUIT — « Supprimer » effaçait ce voisin. Le vide se retire, rien d'autre.
+    if(vide()&&(k==='grab'||k==='sel'||k==='dup'||k==='del'))return close();
     if(k==='grab')return take(i);
     if(k==='more'){if(i<0)return;const R=mdBlockRanges(p.body);
       if(x.getAttribute('aria-expanded')==='true'&&_pickClose){_pickClose(false);return;}
@@ -25615,7 +25627,8 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
           ...(()=>{const t=doc.querySelector('.mdb-ta'),n=t?mdUnlistN(t.value):0;   // A844 (A642) : était une pastille sous la liste ouverte
             return n?[{val:'unlist',name:n>1?'Sortir les '+n+' images de la liste':'Sortir l’image de la liste',ic:uiIcon('camera',16)}]:[];})(),
           {val:'dup',name:'Dupliquer',ic:uiIcon('copy',16)},{val:'del',name:'Supprimer',ic:uiIcon('trash',16),danger:true}],
-        onPick:v=>{if(v==='ap')return addMenu(x,i);if(v==='av')return addMenu(x,i-1);blkAct({dataset:{mdbact:v}});}});}
+        onPick:v=>{if((v==='ap'||v==='av')&&vide()){said();dropEmpty();open=-1;paint(false);return addMenu(x,i-1);}   // A1171 : le vide retiré, le bloc neuf prend sa place
+          if(v==='ap')return addMenu(x,i);if(v==='av')return addMenu(x,i-1);blkAct({dataset:{mdbact:v}});}});}
     if(k==='sel'){said();open=-1;paint(false);sel=new Set([i]);selMode=true;anchor=i;return selPaint();}
     if(k==='unlist'){const t=doc.querySelector('.mdb-ta');if(!t)return;t.focus({preventScroll:true});mdSplice(t,0,t.value.length,mdUnlistImgs(t.value));open=-1;paint(false);return;}
     if(k==='dup')return apply(mdBlkDup(p.body,i));

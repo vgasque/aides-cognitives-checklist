@@ -18122,6 +18122,46 @@ await sec('Corbeille · A1170 supprimer se reprend 30 jours : sans compte, puis 
     d7[0]===3&&a7.corbeille==='Supprimé il y a 2 j'&&/reste ici 3 jours/.test(d7[1])&&/effacé dans 1 jour/.test(d7[1]),JSON.stringify([a7,d7]).slice(0,500));
   await A.ctx.close();await B.ctx.close();
 });
+await sec('Éditeur de protocole · A1171 un bloc vide ouvert ne prend pas la place du bloc touché, et « Supprimer » ne touche pas son voisin', async () => {
+  const page=await br.newPage({viewport:{width:1200,height:900}});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const CORPS='Alpha un\n\nBeta deux\n\nGamma trois\n\nDelta quatre';
+  await page.evaluate(async c=>{try{localStorage.removeItem('ac-mdlive');}catch(e){}const pr=migrateProtocol({title:'Témoin A1171',body:c});protocols.push(pr);await openProtocolEdit(pr.id);},CORPS);
+  await calme(page,500);
+  const etat=()=>page.evaluate(()=>({corps:state.pdraft.body,blocs:[...document.querySelectorAll('#mdDoc .mdb')].map(b=>b.classList.contains('on')?'['+(b.querySelector('.mdb-ta')||{}).value+']':b.textContent.replace('⠿','').trim()).join('|')}));
+  const bloc=mot=>page.locator('#mdDoc .mdb:not(.on)',{hasText:mot});
+  const remet=async()=>{await page.keyboard.press('Escape');await calme(page,150);await page.evaluate(c=>{const t=document.getElementById('p-body');t.value=c;t.dispatchEvent(new Event('input'));},CORPS);await calme(page,200);};
+  // Le paragraphe vide d'Entrée (il n'est pas dans le texte), puis un clic sur un bloc existant.
+  await bloc('Alpha').click();await calme(page,200);await page.keyboard.press('Control+End');await page.keyboard.press('Enter');await calme(page,200);
+  const v0=await etat();await bloc('Gamma').click();await calme(page,300);const v1=await etat();
+  t('A1171 · bloc neuf vide ouvert, clic sur un bloc existant : c’est LUI qui s’ouvre, le vide disparaît, le texte ne change pas',
+    v0.blocs==='Alpha un|[]|Beta deux|Gamma trois|Delta quatre'&&v1.blocs==='Alpha un|Beta deux|[Gamma trois]|Delta quatre'&&v1.corps===CORPS,JSON.stringify([v0,v1]));
+  await remet();
+  // Un bloc RÉEL vidé : il sort des rangs, ses voisins se renumérotent.
+  const vider=async mot=>{await bloc(mot).click();await calme(page,200);await page.keyboard.press('Control+A');await page.keyboard.press('Delete');await calme(page,200);};
+  await vider('Beta');
+  const rangs=await page.evaluate(()=>[...document.querySelectorAll('#mdDoc .mdb[data-mdb]:not(.on)')].map(b=>b.dataset.mdb).join());
+  await bloc('Delta').click();await calme(page,300);const r1=await etat();
+  t('A1171 · bloc existant vidé, clic sur un bloc qui le SUIT : il s’ouvre (ses voisins ont repris leur rang), le vide est retiré du texte',
+    rangs==='0,1,2'&&r1.blocs==='Alpha un|Gamma trois|[Delta quatre]'&&r1.corps==='Alpha un\n\nGamma trois\n\nDelta quatre',JSON.stringify([rangs,r1]));
+  await remet();
+  await vider('Alpha');await page.locator('.md-toolbar [data-mdbact="more"]').click();await calme(page,250);
+  await page.locator('.popmenu [data-pickopt="del"]').click();await calme(page,250);const d1=await etat();
+  t('A1171 · « ⋯ › Supprimer » sur un bloc vidé retire le vide, jamais le bloc qui le suit',
+    d1.blocs==='Beta deux|Gamma trois|Delta quatre'&&d1.corps==='Beta deux\n\nGamma trois\n\nDelta quatre',JSON.stringify(d1));
+  await remet();
+  await vider('Beta');await bloc('Delta').hover();await calme(page,100);await bloc('Delta').locator('.mdb-grab').click();await calme(page,250);
+  await page.locator('.popmenu [data-pickopt="del"]').click();await calme(page,250);const g1=await page.evaluate(()=>state.pdraft.body);
+  t('A1171 · un bloc vidé ouvert, la poignée ⠿ d’un autre bloc agit sur CE bloc (« Supprimer » retire Delta, pas son voisin)',
+    !/Delta/.test(g1)&&/Alpha un/.test(g1)&&/Gamma trois/.test(g1),JSON.stringify(g1));
+  await remet();
+  // Vidé puis retapé : le bloc reprend son rang, sans avoir été recréé.
+  await vider('Beta');await page.keyboard.type('Beta bis');await calme(page,200);
+  const b1=await page.evaluate(()=>({rangs:[...document.querySelectorAll('#mdDoc .mdb[data-mdb]')].map(b=>b.dataset.mdb).join(),foyer:document.activeElement.classList.contains('mdb-ta'),corps:state.pdraft.body}));
+  t('A1171 · vidé puis retapé : les rangs reviennent, le champ garde le focus',b1.rangs==='0,1,2,3'&&b1.foyer&&/Alpha un\n+Beta bis\n+Gamma trois/.test(b1.corps),JSON.stringify(b1));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 
