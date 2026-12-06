@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## [6.14.1] — 2026-12-05
+Un correctif de la v6.14.0 (rectificatif d'A1149, `docs/decisions/lot-v6-14.md`). Rien à faire sur le serveur.
+
+- **Bibliothèques, au téléphone.** Avec une seule bibliothèque, vide, la carte « Rien dans la bibliothèque » avait
+  fait disparaître la rangée « Gérer… » : plus aucune porte vers les catégories, « Nouvelle bibliothèque » ni les
+  collections. La rangée revient sous la carte.
+
 ## [6.14.0] — 2026-12-05
 Le second audit design mis en œuvre, chaque écran comparé à sa planche après correction (A1144-A1168,
 `docs/decisions/lot-v6-14.md`). Rien à faire sur le serveur ; aucun changement du modèle.
@@ -337,16 +344,3 @@ code (« Le cas clinique ciblé sur son lieu, et le cas libre corrigé par une I
   écrit la correction, étiquetée « Correction écrite par une IA · non sourcée, à vérifier ». Aucun texte de vos aides
   ne part ; une dose, dans l'énoncé ou la correction, refuse le cas entier. Le cas de la semaine d'un lieu que
   l'élément ne traite pas devient un cas libre (« Régulation · Sujet libre »).
-
-## [6.8.0] — 2026-12-04
-Une correction de veille suit sa section renommée (A1047). Rien à faire sur le serveur ; aucun changement du modèle
-des aides ni des protocoles.
-
-- **Renommer une section garde sa correction.** Une correction de périmètre (« ne pas suivre », « garder ici », un
-  autre terme) passe à la section renommée : celle dont le titre partage la moitié de ses mots au moins, ou, à
-  défaut, celle qui prend sa place et partage un mot avec elle. La rangée le dit : « reportée de « Fracture du
-  pied » ».
-- **Rien ne se perd en silence.** Une correction dont la section a été retirée, ou renommée trop loin, est listée
-  sous « Corrections sans section », avec son nom d'alors et ce qu'elle disait ; « Oublier » la retire.
-- **Seuls les sujets neufs sont cherchés** quand les sections changent : les autres gardent leur terme, sans
-  nouvelle demande à l'IA.

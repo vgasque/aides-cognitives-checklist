@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A1168** à la v6.14.0 (A1144-A1168 au lot v6.14, A1143 au lot v6.13.2, A1136-A1142 au lot v6.13.1, A1115-A1135 au lot v6.13, A1051 au lot v6.10.1, A1052-A1053 au lot v6.10.2, A1070 au lot v6.10.3, A1071-A1088 au lot v6.11, A1091 au lot v6.12, A1089-A1090 et A1092 au lot v6.12.1, A1093-A1095 au lot v6.12.2, A1096-A1098 au lot v6.12.3, A1099-A1101 au lot v6.12.4, A1103-A1107 au lot v6.12.6, A1102 au lot v6.12.7, A1108 au lot v6.12.8, A1109-A1114 au lot v6.12.9 ; A1054-A1069 non attribués ; lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A1168** à la v6.14.1 (A1144-A1168 au lot v6.14, A1143 au lot v6.13.2, A1136-A1142 au lot v6.13.1, A1115-A1135 au lot v6.13, A1051 au lot v6.10.1, A1052-A1053 au lot v6.10.2, A1070 au lot v6.10.3, A1071-A1088 au lot v6.11, A1091 au lot v6.12, A1089-A1090 et A1092 au lot v6.12.1, A1093-A1095 au lot v6.12.2, A1096-A1098 au lot v6.12.3, A1099-A1101 au lot v6.12.4, A1103-A1107 au lot v6.12.6, A1102 au lot v6.12.7, A1108 au lot v6.12.8, A1109-A1114 au lot v6.12.9 ; A1054-A1069 non attribués ; lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une

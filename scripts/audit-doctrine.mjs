@@ -17029,6 +17029,13 @@ await sec('Accueil · lot v6.4 L3 recherche en contexte, une bibliothèque, réc
        de la liste n'est plus que pour un lecteur d'écran —, « Tout » est la première rangée de cette colonne, et le
        filtre « Catégorie » se tait (la colonne le fait). Au téléphone, rien ne change. */
     t(`${P} · A935, A1121 : une seule bibliothèque — sa liste, titrée « Bibliothèque » (« Perso » seule), sans filtre Bibliothèque`,W<780?(u.ttl[0]==='Bibliothèque'&&u.tout===0&&u.f==='type,cat,sort'&&u.rows>=2):(u.ttl[0]==='Perso — tous les éléments'&&u.tout===1&&u.f==='type,sort'&&u.rows>=2),JSON.stringify(u));
+    /* A1149, rectifié en v6.14.1 : la bibliothèque seule et VIDE garde sa rangée « Gérer… » sous la carte (la v6.14.0
+       l'avait retirée avec les filtres : plus aucune porte vers les catégories, « Nouvelle bibliothèque » ni les collections). */
+    if(W<780){const v=await page.evaluate(async()=>{const F=fiches,Pr=protocols;fiches=[];protocols=[];state.cnav={};render();await __acCalme(300);
+        const V=s=>[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length);
+        const o={carte:V('#main .emp-intro.emp-court [data-emptynew]').length,ger:V('#main [data-racger],#main [data-catmgr],#main [data-collmgr]').length};
+        fiches=F;protocols=Pr;state.cnav={};render();await __acCalme(300);return o;});
+      t(`${P} · A1149 : la bibliothèque seule et vide garde une porte de gestion sous sa carte`,v.carte===1&&v.ger>=1,JSON.stringify(v));}
     /* La liste d'une seule bibliothèque EST « Tout » (`cnav={tout:true}`) : au téléphone, on y reste, sous son vrai nom
        et avec son filtre Bibliothèque ; en volets, la rangée « Tout » reparaît. */
     const u2=await page.evaluate(async()=>{myLibraries=[{id:'l3b',name:'Équipe',role:'editor'}];render();await __acCalme(300);const V=s=>[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length);
