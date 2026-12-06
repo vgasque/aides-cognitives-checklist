@@ -303,7 +303,7 @@ const SURFACES = [
      passe en recherche + filtres + sélection, la forme qu'on veut mesurer. */
   { nom:'administration',      w:390,  scope:'#admModal', fn: async()=>{
       const acc=[];for(let i=0;i<60;i++)acc.push({user_id:'00000000-0000-0000-0000-'+String(i).padStart(12,'0'),email:'compte'+i+'@hopital.exemple',status:i<5?'pending':'approved',is_admin:i===9,can_create:i===10,libraries:i%3,created_at:new Date(Date.UTC(2026,8,1+i)).toISOString()});
-      _admD={t:Date.now(),stats:{users:55,fiches_perso:10,fiches_shared:30,protocols:4,shares_live:1,shares_rows:3,sessions:20,libraries:2,storage_bytes:2e6,attachments_bytes:9e6},
+      _admD={t:Date.now(),stats:{users:55,fiches_perso:10,fiches_shared:30,protocols:4,shares_live:1,shares_rows:3,sessions:20,libraries:2,storage_bytes:2e6,attachments_bytes:9e6,images_bytes:3e6,videos_bytes:4e6},
         acc,un:null,libs:[{id:'lib-a',name:'Urgences',creator:'compte3@hopital.exemple',members:12,admins:0,aids:8,protocols:1}],
         reqs:[{id:'r1',email:'compte2@hopital.exemple',name:'Pédiatrie',invitees:['x@y.fr'],role:'editor',created_at:new Date().toISOString()}],
         mode:'creators',users:acc.map(u=>({user_id:u.user_id,email:u.email,is_admin:u.is_admin,can_create:u.can_create})),approval:true};

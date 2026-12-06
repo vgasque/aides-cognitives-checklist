@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-tATNmXge2uizUVHsmLWEq7g1xucJJQGnbcSaAHkpn5s='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-pQ2oIrmVOlmvz4Oq5ErgD6NXOGuQgQTduARZXW9Ej34='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -8043,13 +8043,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      NEUTRES : rien n'y est un état, donc aucun registre ; la légende dit laquelle est laquelle.
      Largeur posée en ligne, jamais animée (règle v4.41.0). */
   .adm-bar{display:flex;gap:2px;height:10px;border-radius:999px;overflow:hidden;background:var(--amb-2)}
-  .adm-bar>span{display:block;background:var(--ink)}
-  .adm-bar>span+span{flex:1;background:var(--ink-2)}   /* `--line-strong` disparaissait sur la piste la nuit (mesuré) */
+  .adm-bar>span{display:block;flex:1 1 0;min-width:3px;background:var(--ink)}   /* A1169 : une part par nature de fichier, `flex-grow` posé en ligne */
+  .adm-bar>.pdf,.adm-sw.pdf{background:var(--ink-2)}   /* `--line-strong` disparaissait sur la piste la nuit (mesuré) */
+  .adm-bar>.img,.adm-sw.img{background:var(--ink-3)}
+  .adm-bar>.vid,.adm-sw.vid{background:color-mix(in srgb,var(--ink) 28%,transparent)}
   .adm-leg{display:flex;flex-direction:column;gap:8px}
   .adm-leg>div{display:flex;align-items:center;gap:8px;font-size:var(--t-body);color:var(--ink)}
   .adm-leg>div>span:nth-child(2){flex:1}
   .adm-sw{flex:none;width:10px;height:10px;border-radius:3px;background:var(--ink)}
-  .adm-sw.pdf{background:var(--ink-2)}
   .adm-leg .adm-v{font-weight:500;font-size:var(--t-body)}
   .adm-note{display:flex;gap:10px;align-items:flex-start;margin:0;padding-top:12px;border-top:1px solid var(--line);font-size:var(--t-meta);line-height:1.5;color:var(--ink-2)}
   .adm-note>svg{flex:none;margin-top:1px}
@@ -12129,7 +12130,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.14.1';
+const APP_VERSION='6.14.2';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -41959,8 +41960,11 @@ function admTodoRow(x){
 /* ── Vue d'ensemble ──────────────────────────────────────────────────────────────────────────── */
 function admStatsHtml(s){if(!s)return `<div class="acct-card adm-sto"><p class="adm-hint">État indisponible pour le moment.</p>${admNoteHtml()}</div>`;
   const n=v=>+v||0,pl=(v,a,b)=>n(v)>1?b:a;
-  const live=n(s.shares_live),fi=n(s.fiches_perso)+n(s.fiches_shared),donnees=n(s.storage_bytes),pdf=n(s.attachments_bytes),tot=donnees+pdf;
-  const part=tot>0?Math.max(2,Math.min(98,Math.round(donnees/tot*100))):50;
+  const live=n(s.shares_live),fi=n(s.fiches_perso)+n(s.fiches_shared),donnees=n(s.storage_bytes),fich=n(s.attachments_bytes),tot=donnees+fich;
+  /* A1169 : `attachments_bytes` est TOUT le bucket (PDF, images depuis A766, vidéos depuis A757) — la ligne disait
+     « Documents PDF ». Le serveur détaille (`images_bytes`, `videos_bytes`) ; les PDF sont le reste. */
+  const img=Math.min(fich,n(s.images_bytes)),vid=Math.min(fich-img,n(s.videos_bytes));
+  const P=[['','Données (aides, sessions)',donnees],['pdf','Documents PDF',fich-img-vid],['img','Images',img],['vid','Vidéos',vid]];
   const nf=v=>esc(n(v).toLocaleString('fr-FR'));   // « 1 208 » : des nombres qu'on compare
   const kpi=(v,l,dot)=>`<div class="adm-kpi"><span class="adm-kv">${nf(v)}${dot?'<span class="adm-live" aria-hidden="true"></span>':''}</span><span class="adm-kl">${esc(l)}</span></div>`;
   const row=(k,v,d)=>`<div class="adm-row"><span class="adm-k">${esc(k)}${d?`<small>${esc(d)}</small>`:''}</span><span class="adm-v">${nf(v)}</span></div>`;
@@ -41973,9 +41977,8 @@ function admStatsHtml(s){if(!s)return `<div class="acct-card adm-sto"><p class="
       +row('Partages de session',n(s.shares_rows),`dont ${live} en cours en ce moment`)
       +row('Sessions synchronisées',n(s.sessions))+'</div>'
     +`<div class="acct-card adm-sto"><div class="adm-h"><span>Stockage</span><span class="adm-v">${esc(fmtBytes(tot))}</span></div>`
-      +`<div class="adm-bar" role="img" aria-label="${esc(fmtBytes(donnees))} de données, ${esc(fmtBytes(pdf))} de documents PDF"><span style="width:${part}%"></span><span></span></div>`
-      +`<div class="adm-leg"><div><span class="adm-sw"></span><span>Données (aides, sessions)</span><span class="adm-v">${esc(fmtBytes(donnees))}</span></div>`
-      +`<div><span class="adm-sw pdf"></span><span>Documents PDF</span><span class="adm-v">${esc(fmtBytes(pdf))}</span></div></div>`
+      +`<div class="adm-bar" role="img" aria-label="${esc(P.map(x=>x[1]+' : '+fmtBytes(x[2])).join(', '))}">${P.filter(x=>x[2]>0).map(x=>`<span${x[0]?` class="${x[0]}"`:''} style="flex-grow:${Math.max(1,Math.round(x[2]/tot*1000))}"></span>`).join('')}</div>`
+      +`<div class="adm-leg">${P.map(x=>`<div><span class="adm-sw${x[0]?' '+x[0]:''}"></span><span>${esc(x[1])}</span><span class="adm-v">${esc(fmtBytes(x[2]))}</span></div>`).join('')}</div>`
       +admNoteHtml()+'</div></div>';}
 function admHomeHtml(){const D=_admD,acc=D.acc,libs=D.libs,hh=new Date(D.t);
   let h=`<div class="adm-top"><span class="adm-when">Instance · mise à jour à ${String(hh.getHours()).padStart(2,'0')}:${String(hh.getMinutes()).padStart(2,'0')}</span><button type="button" class="btn sm" data-admref data-admk="ref">Actualiser</button></div>`;
@@ -47961,7 +47964,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,

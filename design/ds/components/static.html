@@ -7642,13 +7642,14 @@
      NEUTRES : rien n'y est un état, donc aucun registre ; la légende dit laquelle est laquelle.
      Largeur posée en ligne, jamais animée (règle v4.41.0). */
   .adm-bar{display:flex;gap:2px;height:10px;border-radius:999px;overflow:hidden;background:var(--amb-2)}
-  .adm-bar>span{display:block;background:var(--ink)}
-  .adm-bar>span+span{flex:1;background:var(--ink-2)}   /* `--line-strong` disparaissait sur la piste la nuit (mesuré) */
+  .adm-bar>span{display:block;flex:1 1 0;min-width:3px;background:var(--ink)}   /* A1169 : une part par nature de fichier, `flex-grow` posé en ligne */
+  .adm-bar>.pdf,.adm-sw.pdf{background:var(--ink-2)}   /* `--line-strong` disparaissait sur la piste la nuit (mesuré) */
+  .adm-bar>.img,.adm-sw.img{background:var(--ink-3)}
+  .adm-bar>.vid,.adm-sw.vid{background:color-mix(in srgb,var(--ink) 28%,transparent)}
   .adm-leg{display:flex;flex-direction:column;gap:8px}
   .adm-leg>div{display:flex;align-items:center;gap:8px;font-size:var(--t-body);color:var(--ink)}
   .adm-leg>div>span:nth-child(2){flex:1}
   .adm-sw{flex:none;width:10px;height:10px;border-radius:3px;background:var(--ink)}
-  .adm-sw.pdf{background:var(--ink-2)}
   .adm-leg .adm-v{font-weight:500;font-size:var(--t-body)}
   .adm-note{display:flex;gap:10px;align-items:flex-start;margin:0;padding-top:12px;border-top:1px solid var(--line);font-size:var(--t-meta);line-height:1.5;color:var(--ink-2)}
   .adm-note>svg{flex:none;margin-top:1px}
