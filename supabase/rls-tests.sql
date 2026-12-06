@@ -2218,13 +2218,15 @@ begin
   delete from public.device_links where auth_session = v_s19;
   perform set_config('request.jwt.claims', json_build_object('sub',sam,'role','authenticated')::text, true);
   set local role authenticated;
-  foreach v_tbl in array array['{"aids":9}','{"aids":1000001}','{"aids":"12"}','{"aids":12.5}','{"autre":50}','{}','[]','{"aids":-20}'] loop
+  foreach v_tbl in array array['{"aids":9}','{"aids":1000001}','{"aids":"12"}','{"aids":12.5}','{"autre":50}','{}','[]','{"aids":-20}','{"trash":0}','{"trash":366}','{"trash":"7"}','{"trash":7.5}'] loop
     begin perform public.set_quotas(v_tbl::jsonb);
       raise exception 'ÉCHEC 19.2 : set_quotas accepte %', v_tbl;
     exception when others then if sqlerrm like 'ÉCHEC%' then raise; end if; end;
   end loop;
-  perform public.set_quotas('{"aids":10,"protocols":10,"sessions":10,"docs":10}'::jsonb);
-  if public.get_quotas() is distinct from '{"aids":10,"protocols":10,"sessions":10,"docs":10}'::jsonb then
+  -- A1170 : `trash` (la durée de la corbeille, en jours) est la cinquième clé — bornes propres, 1 à 365, hors de
+  -- la plage 10 à 1 000 000 des quatre limites. Réglée à 7 ici, rendue à sa valeur d'avant en fin de section.
+  perform public.set_quotas('{"aids":10,"protocols":10,"sessions":10,"docs":10,"trash":7}'::jsonb);
+  if public.get_quotas() is distinct from '{"aids":10,"protocols":10,"sessions":10,"docs":10,"trash":7}'::jsonb then
     raise exception 'ÉCHEC 19.2 : les quotas réglés ne se relisent pas (%)', public.get_quotas(); end if;
   reset role;
 
