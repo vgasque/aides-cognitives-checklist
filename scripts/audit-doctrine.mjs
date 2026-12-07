@@ -5143,6 +5143,7 @@ await sec('v5.31 · A377 — liens de coche et minuteur de bloc', async () => {
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);
   await amorce(page);
+  await acrEcheance(page);   // A1176 : l'exemple COMPTE la dose ; cette section mesure le lien « la coche LANCE » (réglage d'avant)
   await ouvrirFiche(page,'Arrêt cardiaque');
   await demarrerSession(page);
   const r=await page.evaluate(async()=>{const w=m=>new Promise(x=>setTimeout(x,m));
@@ -7545,7 +7546,9 @@ for (const H of [844, 667]) {
       out.cas[kind]={cree:l.length>n0,haut:Math.round(bb.top),bas:Math.round(bb.bottom),barre:barre(),
         /* A997 : dans une section ouverte SEULE, la page peut être plus courte que l'écran — rien à défiler. La rangée
            créée est alors à l'écran, sous les couches collantes, et sa feuille s'ouvre par-dessus (c'est elle, l'objet). */
-        seule:edSecOn()&&document.documentElement.scrollHeight<=innerHeight+1&&bb.top>=0&&bb.bottom<=innerHeight,
+        /* A1176 : … ou À PEINE plus longue (le compteur d'adrénaline de l'exemple porte désormais son lien, une ligne de
+           plus) : à la butée du défilement, la rangée ne peut pas monter davantage — même verdict. */
+        seule:edSecOn()&&(document.documentElement.scrollHeight<=innerHeight+1||scrollY>=document.documentElement.scrollHeight-innerHeight-1)&&bb.top>=0&&bb.bottom<=innerHeight,
         butee:scrollY>=document.documentElement.scrollHeight-innerHeight-1,feuilleHaut:card?Math.round(card.getBoundingClientRect().top):innerHeight,
         focusDedans:c.contains(document.activeElement)||enFeuille};
       if(tms.classList.contains('on')){tms.querySelector('.sst-ok').click();await __acCalme(300);}}
@@ -9117,7 +9120,7 @@ await sec('Tout voir · trois vues, colonne repliée sur tablette debout (A977-A
   t('… le quai reprend la largeur (plus de marge réservée à la colonne)',tv.quaiD<60,`${tv.quaiD} px à droite`);
   /* Les minuteurs restent à un toucher : la capsule ouvre son volet, Échap le referme. */
   const volet=await page.evaluate(async()=>{const sy=scrollY;document.getElementById('cbTimers').click();await __acCalme(500);
-    const d=document.querySelector('.rt-dock');const o={ouvert:!!d,cartes:d?d.querySelectorAll('.tmcard,.cncard').length:0,bouge:Math.abs(scrollY-sy)};
+    const d=document.querySelector('.rt-dock');const o={ouvert:!!d,cartes:d?d.querySelectorAll('.tmcard,.gst').length:0,bouge:Math.abs(scrollY-sy)};
     document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(400);o.ferme=!document.querySelector('.rt-dock');return o;});
   t('… toucher la capsule ouvre le volet des minuteurs et des compteurs, sans défilement ; Échap le referme',
     volet.ouvert&&volet.cartes>=4&&volet.bouge<=1&&volet.ferme,JSON.stringify(volet));
@@ -11514,7 +11517,7 @@ await sec('RAIL · chaque ajout au pied de sa liste (A571, ex-A309)', async () =
     const rg=document.querySelector('.rt-dock .rt-adds'),tuiles=document.querySelector('.rt-dock .rt-counters')||document.querySelector('.rt-dock .rt-grid');
     return {tm:!!tm,rangee:!!rg&&!!rg.querySelector('[data-rtadd]')&&!!rg.querySelector('[data-cnadd]'),
       apres:!!rg&&!!tuiles&&!!(tuiles.compareDocumentPosition(rg)&Node.DOCUMENT_POSITION_FOLLOWING),
-      consigne:/Maintenir une tuile/.test((document.querySelector('.rt-dock .rt-hold')||{}).textContent||'')};});
+      consigne:/Maintenir un minuteur/.test((document.querySelector('.rt-dock .rt-hold')||{}).textContent||'')};});
   t('volet étroit (A701) : « ＋ Minuteur » et « ＋ Compteur » partagent une rangée, sous les tuiles',e.tm&&e.rangee&&e.apres,JSON.stringify(e));
   t('… et la consigne du maintien est écrite sous les tuiles',e.consigne,JSON.stringify(e));
   await page.close();
@@ -18207,6 +18210,57 @@ await sec('v6.16 · A1173-A1174 — un passage sur N : jamais retenue, comptée 
   t('A1173 · cochée : plus d’étiquette, la case le dit ; au passage d’après elle est de nouveau hors de son tour',r.p4d.done&&!r.p4d.tag&&r.p5.soft,JSON.stringify([r.p4d,r.p5]));
   t('A1173 · hors de son tour, un seul toucher la coche (« cocher quand je veux »)',r.p5d.done,JSON.stringify(r.p5d));
   t('A9 · la rangée a la même hauteur hors de son tour et à son tour',Math.abs(r.h[0]-r.h[1])<=1,JSON.stringify(r.h));
+  await page.close();
+});
+/* ══ v6.17 · A1176-A1177 — LA CONDUITE : UN GESTE PAR RANGÉE, LES DERNIÈRES ACTIONS QUI SE RETIRENT ═══════════════ */
+await sec('v6.17 · A1176-A1177 — la conduite : un geste par rangée, « Retirer » ligne par ligne', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  await ouvrirFiche(page,'Arrêt cardiaque');
+  await demarrerSession(page);
+  const r=await page.evaluate(async()=>{
+    const cur=()=>document.querySelector('.ov-block.cur');
+    const tout=async()=>{for(let g=0;g<8;g++){const li=[...cur().querySelectorAll('li[data-ck]:not([data-cko])')].find(x=>!x.classList.contains('done')&&!/Adrénaline/.test(x.textContent));if(!li)break;li.click();await __acCalme(150);}};
+    const opt=async i=>{[...cur().querySelectorAll('[data-ovopt]')][i].click();await __acCalme(300);};
+    const suite=async()=>{cur().querySelector('[data-ovnext]').click();await __acCalme(300);};
+    const volet=async()=>{document.getElementById('cbTimers').click();await __acCalme(400);};
+    const adrLi=()=>[...cur().querySelectorAll('ol.steps li')].find(x=>/Adrénaline/.test(x.textContent));
+    const g=()=>{const rows=[...document.querySelectorAll('.rt-dock .gst')],a=rows.find(x=>/Adrénaline/.test(x.textContent));
+      return {n:rows.length,v:a&&a.querySelector('.cn-val').textContent,tag:a&&a.querySelector('.gst-tag').textContent,go:!!a&&a.classList.contains('go'),log:a&&a.querySelector('.gst-log').textContent,
+        btn:a&&a.querySelector('[data-cninc]').textContent.trim(),bh:a?Math.round(a.querySelector('[data-cninc]').getBoundingClientRect().height):0,
+        la:[...document.querySelectorAll('#lastActs .la-r')].map(x=>x.querySelector('.la-l').textContent),ret:document.querySelectorAll('#lastActs [data-evret]').length,
+        dec:document.querySelectorAll('.rt-dock [data-cndec],.rt-dock [data-cnreset]').length,tete:(document.querySelector('.rt-dock .rt-head b')||{}).textContent};};
+    const adrBtn=()=>[...document.querySelectorAll('.rt-dock .gst')].find(x=>/Adrénaline/.test(x.textContent)).querySelector('[data-cninc]');
+    const o={};
+    await tout();await suite();await opt(1);await tout();          // non choquable, 1ᵉʳ passage : l'adrénaline est à cocher
+    await volet();o.a=g();
+    adrBtn().click();await __acCalme(400);o.b=g();o.bck=adrLi().classList.contains('done');   // le bouton du geste coche la case
+    document.querySelector('#lastActs [data-evret]').click();await __acCalme(400);o.c=g();o.cck=adrLi().classList.contains('done');
+    o.cvoid=(Runtime.events||[]).filter(e=>e.voidAt).length;
+    adrBtn().click();await __acCalme(400);await volet();
+    await suite();await opt(1);await tout();await volet();o.d=g();   // passage suivant : pas encore
+    await volet();await suite();await opt(1);await tout();await volet();o.e=g();   // deux passages : c'est le moment
+    const tm=Object.values(Runtime.timers).find(x=>!x.autoloop);o.tm=!!tm&&(tm.running||tm.elapsedMs>0);
+    /* « Cycle suivant » : la carte du cycle est la première du volet, pleine largeur ; le bouton relance et compte. */
+    const big=document.querySelector('.rt-dock .tmcard.tm-big'),nx=big&&big.querySelector('[data-tmnext]'),cy=Object.values(Runtime.timers).find(x=>x.autoloop);
+    o.big={la:!!big,premier:!!big&&big===document.querySelector('.rt-dock .tmcard'),large:big?Math.round(big.getBoundingClientRect().width/document.querySelector('.rt-dock .rt-panel').getBoundingClientRect().width*100):0,
+      vu:!!nx&&nx.getClientRects().length>0,h:nx?Math.round(nx.getBoundingClientRect().height):0,c0:cy.cycles};
+    cy.lastStart=Date.now()-60000;nx.click();await __acCalme(300);
+    o.big.c1=cy.cycles;o.big.repart=cy.running&&(Date.now()-cy.lastStart)<2000;
+    o.pleins=[...document.querySelectorAll('.rt-dock button')].filter(b=>getComputedStyle(b).backgroundColor===getComputedStyle(document.querySelector('.ov-block.cur [data-ovnext]')||document.body).backgroundColor).length;
+    return o;});
+  t('A1176 · le volet se nomme « Conduite » ; un compteur = une rangée de geste, ni « − » ni « Remettre à zéro »',/Conduite/.test(r.a.tete)&&r.a.n===2&&r.a.dec===0,JSON.stringify(r.a));
+  t('A1176 · avant le premier geste : ni étiquette ni « dernière fois » ; le bouton dit « ＋ 1 mg », 44 px au moins',r.a.v==='0'&&!r.a.tag&&!r.a.log&&/＋ 1 mg/.test(r.b.btn)&&r.a.bh>=44,JSON.stringify(r.a));
+  t('A1176 · le bouton du geste coche la case du bloc courant : une trace, « dernière fois il y a mm:ss »',r.b.v==='1'&&r.bck&&/dernière fois il y a \d\d:\d\d/.test(r.b.log)&&/Adrénaline/.test(r.b.la[0]||''),JSON.stringify([r.b,r.bck]));
+  t('A1177 · « Retirer » : le compte revient, la case se décoche, le repère est barré (jamais effacé), la ligne quitte les dernières actions',r.c.v==='0'&&!r.cck&&r.cvoid===1&&!r.c.la.some(x=>/Adrénaline/.test(x)),JSON.stringify([r.c,r.cck,r.cvoid]));
+  t('A1176 · passage suivant : « Pas encore » ; deux passages : « C’est le moment », la rangée au bleu de l’action',/^Pas encore$/.test(r.d.tag)&&!r.d.go&&/^C’est le moment$/.test(r.e.tag)&&r.e.go,JSON.stringify([r.d,r.e]));
+  t('A1177 · au plus trois dernières actions, chacune avec « Retirer »',r.e.la.length>0&&r.e.la.length<=3&&r.e.ret===r.e.la.length,JSON.stringify(r.e.la));
+  t('A1176 · ACR d’exemple : la dose comptée relance « prochaine dose »',r.tm,JSON.stringify(r.tm));
+  t('A1176 · le cycle : carte pleine largeur en tête du volet, « Cycle suivant » de 44 px au moins — il relance et compte un cycle',
+    r.big.la&&r.big.premier&&r.big.large>=90&&r.big.vu&&r.big.h>=44&&r.big.c1===r.big.c0+1&&r.big.repart,JSON.stringify(r.big));
+  t('A1176 · aucun bouton du volet n’a le fond plein de « Continuer » (un seul bouton plein par écran)',r.pleins===0,String(r.pleins));
   await page.close();
 });
 const bilanSec=sec.bilan();

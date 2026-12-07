@@ -1,5 +1,28 @@
 # Journal des modifications
 
+## [6.17.0] — 2026-12-07
+La conduite, première version, au téléphone (A1176-A1177, `docs/decisions/lot-v6-17.md`), d'après la maquette validée
+par l'auteur. Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **Le volet de la capsule se nomme « Conduite »**, dans cet ordre : le cycle, les gestes, les dernières actions, les
+  autres minuteurs.
+- **Le cycle.** Un minuteur bouclé est une carte pleine largeur ; dès qu'il tourne, « Cycle suivant » le fait repartir
+  maintenant et compte un cycle de plus.
+- **Un geste par rangée.** Chaque compteur montre son compte, « C'est le moment » ou « Pas encore », « dernière fois il
+  y a 03:50 », et un seul bouton (« ＋ 1 mg »). Quand le bloc en cours porte l'étape qui compte ce geste, le bouton la
+  coche : une seule trace. « − » et « Remettre à zéro » quittent ce volet (ils restent dans la colonne du bureau).
+- **« Dernières actions ».** Les trois plus récentes, chacune avec « Retirer » : le compte revient, la case se décoche,
+  le minuteur lié repart du geste qui reste. Rien n'est effacé : le repère est barré dans le journal, où on peut le
+  rétablir. Le × du journal rend maintenant lui aussi le compte.
+- **L'ACR d'exemple** : la dose d'adrénaline cochée compte « Adrénaline (mg) », qui relance « prochaine dose ». **Une
+  aide que vous avez déjà n'est pas modifiée.**
+- **La consigne donnée à une IA** connaît l'écran : un geste répété et compté s'écrit avec un compteur (`counts`,
+  `timerId`), son unité entre parenthèses (« Adrénaline (mg) » donne « ＋ 1 mg »), un seul minuteur bouclé pour le cycle.
+  L'Anaphylaxie d'exemple était déjà écrite ainsi : son bouton dit « Pas encore » puis « Délai écoulé », d'après le
+  minuteur de réévaluation.
+- **Pas encore fait** (maquette) : la disposition tablette et bureau, les étapes refaites, « Régler les gestes ».
+- **Non vérifié** : WebKit (absent du poste).
+
 ## [6.16.0] — 2026-12-07
 Une étape revient « un passage sur N » et ne retient plus « Continuer » (A1173-A1175, `docs/decisions/lot-v6-16.md`),
 après un arrêt cardiaque réel. Rien à faire sur le serveur ; le modèle gagne un champ (`every`), aucun n'est retiré.
@@ -329,32 +352,3 @@ ce qui dépasse sa limite de lecture.
   Mesuré à 20 Mo sur un processeur ralenti ×4 : 1,3 s de blocages pour 20 frappes au lieu de 4,3 s.
 - **Ce qui reste.** Chaque enregistrement automatique écrit encore l'élément entier : ≈ 0,4 s sur un téléphone modeste
   à 20 Mo, une fois par pause de frappe.
-
-## [6.11.0] — 2026-12-04
-Les corrections de l'audit design (A1071-A1088). Rien à faire sur le serveur ; aucun changement du modèle des aides
-ni des protocoles.
-
-- **Catalogue.** L'ombre des colonnes n'est plus coupée (un rectangle gris les entourait). Sur tablette debout, le
-  catalogue se parcourt comme au téléphone : les bibliothèques, puis la liste en pleine largeur. Au bureau et sur
-  tablette couchée, les volets restent.
-- **Bureau.** Suivi, Moi et Sessions prennent le même bord gauche que l'Accueil. Le texte d'un protocole est centré
-  dans la fenêtre, son sommaire reste à gauche.
-- **Éditeur d'aide.** Le titre d'un bloc, une étape et sa réponse attendue passent à la ligne au lieu d'être coupés.
-  Les pastilles de section passent à la ligne. L'aperçu du schéma s'ajuste à la largeur de son cadre.
-- **Zoom.** Une seule barre partout : « − · % · + · Largeur ». Le schéma s'ouvre ajusté ; zoomer quitte
-  l'ajustement, « Largeur » y revient.
-- **Bibliothèques.** « Quitter » passe derrière « ⋯ » (plus de ligne rouge permanente). « Nouvelle bibliothèque »
-  s'ouvre sur une seule action ; « Personne n'est invité » et « Créer plutôt une collection » n'apparaissent qu'en
-  validant sans invité. Au téléphone, « Refuser » et « Rejoindre » passent sous le texte de l'invitation.
-- **Moi.** Ouverte depuis une aide, la fenêtre montre la même racine à rangées que le lieu « Moi ».
-- **Administration.** L'onglet qui déborde se voit (fondu). « Approuver » est en contour, plein au survol de sa rangée.
-- **Partager.** La feuille dit « Préparation… » tant que le code n'est pas affiché. Un serveur injoignable se lit
-  dans la ligne d'état, plus dans une notification posée sur les consignes.
-- **Mots et états vides.** « Terminé » ferme les réglages d'une étape et d'un minuteur (« OK » disparaît).
-  « Apprendre » ne dit plus « Indisponible pendant une session en cours ». L'accueil vide s'intitule « Accueil ».
-  Le suivi d'un élément sans note le dit. « Accès direct · épinglés » au téléphone. Le numéro de version est lisible.
-- **Deux échelles tenues.** Les transitions emploient trois durées et deux courbes (`check-motion`). Les boutons
-  reviennent sur 32 · 40 · 44 · 56 (`check-controls`) : « Reprendre », « Continuer » en « Tout voir » et les actions
-  de « Partager » passent de 48 à 44 px.
-- **Non fait, et dit** (A1086) : « Essayer » garde son mot au téléphone (A520) ; les rangées de 48 px ne sont pas
-  touchées.

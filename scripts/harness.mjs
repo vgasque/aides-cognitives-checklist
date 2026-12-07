@@ -340,7 +340,11 @@ async function repertoire(page) {
    toujours et l'Anaphylaxie le porte — : ils le reposent ici, APRÈS `amorce()` et AVANT d'ouvrir l'aide. Le réglage
    par défaut de l'exemple a son témoin propre (audit-doctrine, section A1173-A1174). */
 export async function acrEcheance(page) {
-  await page.evaluate(() => { fiches.forEach(f => (f.items || []).forEach(it => { if (it.repeat === 'pass') { it.repeat = 'due'; delete it.every; } })); });
+  await page.evaluate(() => { fiches.forEach(f => { (f.items || []).forEach(it => { if (it.repeat === 'pass') { it.repeat = 'due'; delete it.every;
+      /* A1176 : l'exemple COMPTE désormais la dose (le compteur relance le minuteur) ; le réglage d'avant LANÇAIT le minuteur. */
+      const c = (f.counters || []).find(x => x.id === it.counts);
+      if (c && c.timerId) { it.starts = c.timerId; delete it.counts; c._av = 1; } } });
+    (f.counters || []).forEach(c => { if (c._av) { delete c._av; delete c.timerId; } }); }); });
 }
 
 /* Ouvrir une fiche par son bouton-titre `.card-open` — le sélecteur que la doctrine protège

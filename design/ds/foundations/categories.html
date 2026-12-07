@@ -4241,10 +4241,10 @@
   /* Les cartes se resserrent comme celles du rail : libellé 11 px, valeur mono, commandes sur UNE
      rangée. La barre de progression et le compte de cycles restent — dans le volet, contrairement
      au rail, c'est la vue de DÉTAIL qu'on est venu ouvrir. */
-  .rt-dock :is(.tmcard,.cncard){background:var(--sys-2);border:1px solid var(--sys-line);
+  .rt-dock .tmcard{background:var(--sys-2);border:1px solid var(--sys-line);
     border-radius:var(--r-2);color:var(--sys-ink);min-height:80px;padding:10px 12px}
   .rt-dock .tmcard{--tcol:var(--sys-ink);--tbd:var(--sys-line)}
-  .rt-dock :is(.tm-label,.cncard .tm-label){font-size:var(--t-cap);font-weight:700;color:var(--sys-ink-2);
+  .rt-dock .tm-label{font-size:var(--t-cap);font-weight:700;color:var(--sys-ink-2);
     margin-bottom:4px;min-height:0;-webkit-line-clamp:2}
   /* ⚠ A9 : le libellé RÉSERVE ses deux lignes, il ne les prend pas en échéant — le clamp borne
      le maximum, `min-height` fixe la hauteur. Ne PAS raccourcir le libellé à la place (le suffixe
@@ -4252,7 +4252,7 @@
      Détail : doctrine-css.md C64. */
   .rt-dock .tmcard .tm-label{min-height:2lh}
   .rt-dock .tm-meta{color:var(--sys-ink-2);margin:-2px 0 4px}
-  .rt-dock :is(.tm-val,.cn-val){font-size:var(--t-step-l);font-weight:700;color:var(--sys-ink)}
+  .rt-dock .tm-val{font-size:var(--t-step-l);font-weight:700;color:var(--sys-ink)}
   .rt-dock :is(.tm-cyc,.tm-kind){font-size:var(--t-cap);color:var(--sys-ink-2)}
   /* Sur la matière SYSTÈME, le registre a sa valeur propre : `--warn-line` est calibré sur la
      matière de TRAVAIL et n'y tiendrait pas 4,5:1 (doctrine des trois matières). */
@@ -4281,17 +4281,12 @@
   .rt-dock .tm-mini{background:var(--sys-2);border:1px solid var(--sys-line);color:var(--sys-ink)}
   .rt-dock .tmm-b{color:var(--sys-ink-2)}
   .rt-dock .rt-add{border:1px dashed var(--sys-line);color:var(--sys-ink-2)}
-  .rt-dock .cn-val{color:var(--sys-ink)}
   /* ⚠ `.cn-btn[data-cninc]` vaut (0,2,0) et vit 3 400 lignes plus bas : une règle de classe
      seule perdait l'aplat tonal du « + » (mesuré — le bouton restait bleu clair sur le sombre).
      On passe par l'attribut, comme lui. Le « + » garde sa PRÉÉMINENCE (on incrémente dix fois
      pour une correction) : sur matière système, elle se dit par un fond `--sys-2` plein contre
      un contour nu, plutôt que par un aplat clair qui trouerait le volet. */
-  .rt-dock .cn-btn{background:none;border:1px solid var(--sys-line);color:var(--sys-ink);min-width:44px;min-height:44px}
-  .rt-dock .cn-btn[data-cninc]{background:var(--sys-2);border:1px solid var(--sys-ink-2);color:var(--sys-ink)}
-  .rt-dock .cn-btn:hover,.rt-dock .cn-btn[data-cninc]:hover{background:var(--sys-2)}
-  .rt-dock :is(.cn-reset,.tm-reset){background:none;border-color:var(--sys-line);color:var(--sys-ink-2)}
-  .rt-dock .cn-note{color:var(--sys-ink-2)}
+  .rt-dock .tm-reset{background:none;border-color:var(--sys-line);color:var(--sys-ink-2)}
   .rt-dock .cn-log{color:var(--sys-ink-2)}
   /* Sur la matière SYSTÈME, le registre a ses valeurs propres (le volet est sombre dans les
      DEUX thèmes) : l'encre pleine du travail n'y tiendrait pas son contraste. */
@@ -5544,7 +5539,7 @@
   body.share-dead #main :is([data-ck],[data-cninc],[data-cndec],[data-cnreset],[data-tmtoggle],[data-tmreset],
     [data-ovnext],[data-ovend],[data-ovredo],[data-ovopt],[data-plgo],[data-svgo],[data-svref],
     [data-rmok],[data-rmgap],[data-cxback],
-    [data-ovverify],[data-ovvok],[data-ovvgap],[data-tkdel],[data-tktime],#tkKey),
+    [data-ovverify],[data-ovvok],[data-ovvgap],[data-tkdel],[data-evret],[data-tmnext],[data-tktime],#tkKey),
   body.share-dead #main .btn:is([data-ovnext],[data-ovend],[data-ovopt],[data-ovverify]){
     color:var(--ink-soft);border-color:var(--line);background:var(--amb-2);
     box-shadow:none;cursor:not-allowed;font-weight:600}
@@ -10675,10 +10670,9 @@
        Le bouton « ↺ » reste dans le DOM pour le clavier et le lecteur d'écran — masqué à l'œil, il reparaît au focus ;
        la consigne est écrite UNE fois, sous les tuiles (`.rt-hold`). La jauge du maintien se peint sur la tuile.
      · ÉCHU : « ✓ Vu » à côté de la commande, même rangée — aucune hauteur ne change (A9) ; le nom réserve deux lignes.
-     · COMPTEUR : « − n ＋ 1 » sur une rangée, la valeur au milieu (A506), le « ＋ 1 » large en masse tonale (C134) ;
-       la ligne « consigné… » réserve SA ligne (un incrément ne déplace rien) et tient sur une.
+     · COMPTEUR : plus une tuile — une rangée de GESTE (`.gst`, A1176).
      · « ＋ Minuteur » et « ＋ Compteur » partagent UNE rangée, sous les tuiles. */
-  .rt-dock :is(.tmcard,.cncard){position:relative;min-height:0;padding:12px;border-color:transparent;border-radius:var(--r-4)}
+  .rt-dock .tmcard{position:relative;min-height:0;padding:12px;border-color:transparent;border-radius:var(--r-4)}
   .rt-dock .tmcard{--tbd:transparent;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:baseline;align-content:start}
   .rt-dock .tmcard>:is(.tm-label,.tm-bar-wrap,.tm-kind,.tm-stop,.tm-ctrl){grid-column:1/-1}
   .rt-dock .tmcard>.tm-meta{display:none}
@@ -10690,7 +10684,7 @@
   /* Le nom garde son corps de 11 px (`--t-cap`) : à 12, un nom tenant sur une ligne en prenait deux en colonne étroite,
      et le témoin A9 (« une ligne au nominal, deux en échéant ») ne prouvait plus rien. */
   .rt-dock .tmcard .tm-label{margin-bottom:2px}
-  .rt-dock :is(.tm-val,.cn-val){font-size:var(--t-val);font-weight:600}
+  .rt-dock .tm-val{font-size:var(--t-val);font-weight:600}
   .rt-dock .tmcard .tm-bar-wrap{margin-top:4px}
   .rt-dock .tmcard:not(.run,.paused,.due) .tm-bar-wrap{visibility:hidden}
   .rt-dock .tmcard .tm-ctrl{flex-direction:row;flex-wrap:nowrap;gap:8px;margin-top:4px}
@@ -10702,23 +10696,41 @@
   .rt-dock .tmcard:not(.run,.due) .tm-main{position:static}
   .rt-dock .tmcard:not(.run,.due) .tm-main::after{inset:0}
   /* Le « ↺ » : hors de l'œil, pas hors du clavier (WCAG 2.5.1 : jamais un geste obligatoire). */
-  .rt-dock :is(.tmcard,.cncard) .tm-reset{position:absolute;top:6px;right:6px;z-index:2;width:auto;margin:0;background:var(--work)}
+  .rt-dock .tmcard .tm-reset{position:absolute;top:6px;right:6px;z-index:2;width:auto;margin:0;background:var(--work)}
   /* Hors focus : une boîte de taille NULLE (ni cible ni texte à l'écran), mais toujours dans l'ordre de tabulation.
      Ni `pointer-events:none` (A68/4 : rien n'est inerte au pointeur) ni `opacity:0` (ses textes se mesureraient 1:1). */
-  .rt-dock :is(.tmcard,.cncard) .tm-reset:not(:focus-visible){width:0;height:0;min-width:0;min-height:0;padding:0;border:0;overflow:hidden}
+  .rt-dock .tmcard .tm-reset:not(:focus-visible){width:0;height:0;min-width:0;min-height:0;padding:0;border:0;overflow:hidden}
   /* La jauge du maintien, sur la tuile : le même remplissage que le bouton « maintenir » (`holdfill`). */
-  .rt-dock :is(.tmcard,.cncard).tile-hold{background-image:linear-gradient(color-mix(in srgb,var(--crit-line) 45%,transparent),color-mix(in srgb,var(--crit-line) 45%,transparent));background-repeat:no-repeat;background-size:0 100%;animation:holdfill 800ms linear forwards}
-  .rt-dock .cncard{display:grid;grid-template-columns:44px minmax(32px,auto) minmax(0,1fr);column-gap:8px;align-items:center;text-align:left}
-  .rt-dock .cncard>:is(.tm-label,.cn-log,.cn-note){grid-column:1/-1}
-  .rt-dock .cncard>.tm-label{justify-content:flex-start;margin-bottom:6px}
-  .rt-dock .cncard .cn-ctrl{display:contents}
-  .rt-dock .cncard .cn-btn{grid-row:2;flex:none;min-width:0}
-  .rt-dock .cncard .cn-btn[data-cndec]{grid-column:1;border-color:transparent;background:none;font-size:var(--t-step-l)}
-  .rt-dock .cncard .cn-btn[data-cninc]{grid-column:3;border-color:transparent;border-radius:var(--r-2);background:var(--primary-soft);color:var(--act);font-weight:800}
-  .rt-dock .cncard .cn-btn[data-cninc]::after{content:" 1";white-space:pre}
-  .rt-dock .cncard .cn-val{grid-row:2;grid-column:2;text-align:center}
-  .rt-dock .cncard .cn-log{min-height:1lh;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--f-ui);font-weight:600}
+  .rt-dock .tmcard.tile-hold{background-image:linear-gradient(color-mix(in srgb,var(--crit-line) 45%,transparent),color-mix(in srgb,var(--crit-line) 45%,transparent));background-repeat:no-repeat;background-size:0 100%;animation:holdfill 800ms linear forwards}
   .rt-hold{margin:10px 4px 0;font-size:var(--t-meta);font-weight:600;color:var(--sys-ink-2)}
+  /* A1176 — la rangée d'un GESTE et les dernières actions (volet « Conduite »). Le compte à gauche, le nom et son état,
+     UN bouton de 44 px au moins à droite ; l'étiquette et le « dernière fois » réservent LEUR ligne (rien ne bouge au tap). */
+  .gst-l{display:grid;gap:8px}
+  .gst{display:grid;grid-template-columns:minmax(40px,auto) minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:10px 12px;border-radius:var(--r-4);background:var(--sys-2)}
+  .gst .cn-val{font-size:var(--t-val);font-weight:600;text-align:center;color:var(--sys-ink)}
+  .gst-n{display:flex;align-items:center;gap:4px;font-size:var(--t-body);font-weight:800;color:var(--sys-ink);overflow-wrap:anywhere}
+  .gst-s{display:flex;flex-wrap:wrap;column-gap:8px;min-height:1lh;margin-top:2px;font-size:var(--t-meta);font-weight:600;color:var(--sys-ink-2)}
+  .gst-tag{align-self:center;padding:1px 8px;border-radius:999px;background:var(--sys-line);color:var(--sys-ink-2);font-size:var(--t-cap);font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+  .gst-tag:empty{display:none}
+  .gst-tag.mo-go{background:var(--act);color:var(--on-primary)}
+  .gst .gst-log{font-family:var(--f-ui);white-space:nowrap}
+  .gst .cn-btn.gst-go{flex:none;min-width:84px;min-height:56px;padding-inline:12px;border:1px solid var(--sys-ink-2);border-radius:var(--r-3);background:none;color:var(--sys-ink);font-size:var(--t-body);font-weight:800;white-space:nowrap}
+  .gst.go .cn-btn.gst-go{border-color:var(--act);color:var(--act)}
+  [data-theme="dark"] .gst.go .cn-btn.gst-go{border-color:var(--sys-ink);color:var(--sys-ink)}
+  /* La carte du CYCLE : pleine largeur, le temps à gauche, « Cycle suivant » en masse tonale (jamais un second bouton
+     plein sous « Continuer ») — visible dès que le cycle a tourné. */
+  .rt-dock .tmcard.tm-big{grid-column:1/-1}
+  .rt-dock .tmcard.tm-big .tm-label{min-height:0}
+  .rt-dock .tmcard .tm-next{position:relative;z-index:1;flex:2 1 0;min-height:56px;border-color:transparent;border-radius:var(--r-3);background:var(--primary-soft);color:var(--act);font-size:var(--t-item);font-weight:800}
+  .rt-dock .tmcard:not(.run) .tm-next{display:none}
+  .rt-dock .tmcard.tm-big.run .tm-main{flex:1 1 0}
+  .la:empty{display:none}
+  .la-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;align-items:center;min-height:44px;border-top:1px solid var(--sys-line);color:var(--sys-ink)}
+  .la .tk-head+.la-r{border-top:0}
+  .la-t{font-family:var(--f-mono);font-size:var(--t-meta);color:var(--sys-ink-2)}
+  .la-l{font-size:var(--t-body);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .la-x{min-height:44px;padding-inline:8px;border:0;background:none;color:var(--act);font-size:var(--t-meta);font-weight:700}
+  [data-theme="dark"] .la-x{color:var(--sys-ink)}
   .rt-adds{display:flex;gap:8px;margin-top:4px}
   .rt-adds .rt-add{flex:1 1 0;margin-top:0;border-color:transparent;justify-content:flex-start;color:var(--act);font-size:var(--t-body)}
   .cn-btn[data-cninc]{flex:1.4;background:var(--primary-soft);border:0;color:var(--act);font-weight:800}

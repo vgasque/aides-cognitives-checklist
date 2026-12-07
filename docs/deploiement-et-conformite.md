@@ -568,6 +568,13 @@ cycle sur deux ». Passé à la grille :
   écoulée déjà affichée dans la capsule, jamais une heure de prochaine dose, jamais « en retard ».
 - **Qualification MDCG 2019-11** inchangée : *afficher/archiver*. La ligne à ne pas franchir reste celle du paragraphe
   précédent.
+- **La conduite (v6.17, A1176-A1177) — écrit avant le code.** Dans le volet du téléphone, la rangée d'un compteur redit
+  l'état de l'étape qui le compte (« Pas encore » / « C'est le moment », même lecture du parcours et des coches qu'en
+  A1173) ou, à défaut, l'état du minuteur d'auteur qu'il relance (« Pas encore » en marche, « Délai écoulé » échu — jamais « C'est le
+  moment » : le minuteur d'une réévaluation n'ordonne pas une dose) : aucune donnée de patient, aucun
+  seuil, aucune dose, aucune heure de prochain geste. « Retirer » défait une trace de l'équipe (compte rendu, repère
+  barré et rétablissable) — il ne déduit rien. La ligne à ne pas franchir reste celle d'A1173 : le jour où l'écran
+  proposerait un geste que l'auteur n'a pas écrit, ou un délai calculé, la qualification serait à rouvrir.
 
 ### Ce qui ferait BASCULER l'app en dispositif médical (à éviter, ou à assumer)
 Toute fonctionnalité produisant une **recommandation ou un calcul individualisé** :

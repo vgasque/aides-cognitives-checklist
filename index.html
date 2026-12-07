@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-VoDbXdZBB1PLEsONcR2XLTrsbz4BUgRMOs2gZhwK5qQ='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-OkkRGth7jY84LEuLIe453pqtbBJpaLNCduA3QgxB64s='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -4642,10 +4642,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* Les cartes se resserrent comme celles du rail : libellé 11 px, valeur mono, commandes sur UNE
      rangée. La barre de progression et le compte de cycles restent — dans le volet, contrairement
      au rail, c'est la vue de DÉTAIL qu'on est venu ouvrir. */
-  .rt-dock :is(.tmcard,.cncard){background:var(--sys-2);border:1px solid var(--sys-line);
+  .rt-dock .tmcard{background:var(--sys-2);border:1px solid var(--sys-line);
     border-radius:var(--r-2);color:var(--sys-ink);min-height:80px;padding:10px 12px}
   .rt-dock .tmcard{--tcol:var(--sys-ink);--tbd:var(--sys-line)}
-  .rt-dock :is(.tm-label,.cncard .tm-label){font-size:var(--t-cap);font-weight:700;color:var(--sys-ink-2);
+  .rt-dock .tm-label{font-size:var(--t-cap);font-weight:700;color:var(--sys-ink-2);
     margin-bottom:4px;min-height:0;-webkit-line-clamp:2}
   /* ⚠ A9 : le libellé RÉSERVE ses deux lignes, il ne les prend pas en échéant — le clamp borne
      le maximum, `min-height` fixe la hauteur. Ne PAS raccourcir le libellé à la place (le suffixe
@@ -4653,7 +4653,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      Détail : doctrine-css.md C64. */
   .rt-dock .tmcard .tm-label{min-height:2lh}
   .rt-dock .tm-meta{color:var(--sys-ink-2);margin:-2px 0 4px}
-  .rt-dock :is(.tm-val,.cn-val){font-size:var(--t-step-l);font-weight:700;color:var(--sys-ink)}
+  .rt-dock .tm-val{font-size:var(--t-step-l);font-weight:700;color:var(--sys-ink)}
   .rt-dock :is(.tm-cyc,.tm-kind){font-size:var(--t-cap);color:var(--sys-ink-2)}
   /* Sur la matière SYSTÈME, le registre a sa valeur propre : `--warn-line` est calibré sur la
      matière de TRAVAIL et n'y tiendrait pas 4,5:1 (doctrine des trois matières). */
@@ -4682,17 +4682,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .rt-dock .tm-mini{background:var(--sys-2);border:1px solid var(--sys-line);color:var(--sys-ink)}
   .rt-dock .tmm-b{color:var(--sys-ink-2)}
   .rt-dock .rt-add{border:1px dashed var(--sys-line);color:var(--sys-ink-2)}
-  .rt-dock .cn-val{color:var(--sys-ink)}
   /* ⚠ `.cn-btn[data-cninc]` vaut (0,2,0) et vit 3 400 lignes plus bas : une règle de classe
      seule perdait l'aplat tonal du « + » (mesuré — le bouton restait bleu clair sur le sombre).
      On passe par l'attribut, comme lui. Le « + » garde sa PRÉÉMINENCE (on incrémente dix fois
      pour une correction) : sur matière système, elle se dit par un fond `--sys-2` plein contre
      un contour nu, plutôt que par un aplat clair qui trouerait le volet. */
-  .rt-dock .cn-btn{background:none;border:1px solid var(--sys-line);color:var(--sys-ink);min-width:44px;min-height:44px}
-  .rt-dock .cn-btn[data-cninc]{background:var(--sys-2);border:1px solid var(--sys-ink-2);color:var(--sys-ink)}
-  .rt-dock .cn-btn:hover,.rt-dock .cn-btn[data-cninc]:hover{background:var(--sys-2)}
-  .rt-dock :is(.cn-reset,.tm-reset){background:none;border-color:var(--sys-line);color:var(--sys-ink-2)}
-  .rt-dock .cn-note{color:var(--sys-ink-2)}
+  .rt-dock .tm-reset{background:none;border-color:var(--sys-line);color:var(--sys-ink-2)}
   .rt-dock .cn-log{color:var(--sys-ink-2)}
   /* Sur la matière SYSTÈME, le registre a ses valeurs propres (le volet est sombre dans les
      DEUX thèmes) : l'encre pleine du travail n'y tiendrait pas son contraste. */
@@ -5945,7 +5940,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   body.share-dead #main :is([data-ck],[data-cninc],[data-cndec],[data-cnreset],[data-tmtoggle],[data-tmreset],
     [data-ovnext],[data-ovend],[data-ovredo],[data-ovopt],[data-plgo],[data-svgo],[data-svref],
     [data-rmok],[data-rmgap],[data-cxback],
-    [data-ovverify],[data-ovvok],[data-ovvgap],[data-tkdel],[data-tktime],#tkKey),
+    [data-ovverify],[data-ovvok],[data-ovvgap],[data-tkdel],[data-evret],[data-tmnext],[data-tktime],#tkKey),
   body.share-dead #main .btn:is([data-ovnext],[data-ovend],[data-ovopt],[data-ovverify]){
     color:var(--ink-soft);border-color:var(--line);background:var(--amb-2);
     box-shadow:none;cursor:not-allowed;font-weight:600}
@@ -11076,10 +11071,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
        Le bouton « ↺ » reste dans le DOM pour le clavier et le lecteur d'écran — masqué à l'œil, il reparaît au focus ;
        la consigne est écrite UNE fois, sous les tuiles (`.rt-hold`). La jauge du maintien se peint sur la tuile.
      · ÉCHU : « ✓ Vu » à côté de la commande, même rangée — aucune hauteur ne change (A9) ; le nom réserve deux lignes.
-     · COMPTEUR : « − n ＋ 1 » sur une rangée, la valeur au milieu (A506), le « ＋ 1 » large en masse tonale (C134) ;
-       la ligne « consigné… » réserve SA ligne (un incrément ne déplace rien) et tient sur une.
+     · COMPTEUR : plus une tuile — une rangée de GESTE (`.gst`, A1176).
      · « ＋ Minuteur » et « ＋ Compteur » partagent UNE rangée, sous les tuiles. */
-  .rt-dock :is(.tmcard,.cncard){position:relative;min-height:0;padding:12px;border-color:transparent;border-radius:var(--r-4)}
+  .rt-dock .tmcard{position:relative;min-height:0;padding:12px;border-color:transparent;border-radius:var(--r-4)}
   .rt-dock .tmcard{--tbd:transparent;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:baseline;align-content:start}
   .rt-dock .tmcard>:is(.tm-label,.tm-bar-wrap,.tm-kind,.tm-stop,.tm-ctrl){grid-column:1/-1}
   .rt-dock .tmcard>.tm-meta{display:none}
@@ -11091,7 +11085,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* Le nom garde son corps de 11 px (`--t-cap`) : à 12, un nom tenant sur une ligne en prenait deux en colonne étroite,
      et le témoin A9 (« une ligne au nominal, deux en échéant ») ne prouvait plus rien. */
   .rt-dock .tmcard .tm-label{margin-bottom:2px}
-  .rt-dock :is(.tm-val,.cn-val){font-size:var(--t-val);font-weight:600}
+  .rt-dock .tm-val{font-size:var(--t-val);font-weight:600}
   .rt-dock .tmcard .tm-bar-wrap{margin-top:4px}
   .rt-dock .tmcard:not(.run,.paused,.due) .tm-bar-wrap{visibility:hidden}
   .rt-dock .tmcard .tm-ctrl{flex-direction:row;flex-wrap:nowrap;gap:8px;margin-top:4px}
@@ -11103,23 +11097,41 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .rt-dock .tmcard:not(.run,.due) .tm-main{position:static}
   .rt-dock .tmcard:not(.run,.due) .tm-main::after{inset:0}
   /* Le « ↺ » : hors de l'œil, pas hors du clavier (WCAG 2.5.1 : jamais un geste obligatoire). */
-  .rt-dock :is(.tmcard,.cncard) .tm-reset{position:absolute;top:6px;right:6px;z-index:2;width:auto;margin:0;background:var(--work)}
+  .rt-dock .tmcard .tm-reset{position:absolute;top:6px;right:6px;z-index:2;width:auto;margin:0;background:var(--work)}
   /* Hors focus : une boîte de taille NULLE (ni cible ni texte à l'écran), mais toujours dans l'ordre de tabulation.
      Ni `pointer-events:none` (A68/4 : rien n'est inerte au pointeur) ni `opacity:0` (ses textes se mesureraient 1:1). */
-  .rt-dock :is(.tmcard,.cncard) .tm-reset:not(:focus-visible){width:0;height:0;min-width:0;min-height:0;padding:0;border:0;overflow:hidden}
+  .rt-dock .tmcard .tm-reset:not(:focus-visible){width:0;height:0;min-width:0;min-height:0;padding:0;border:0;overflow:hidden}
   /* La jauge du maintien, sur la tuile : le même remplissage que le bouton « maintenir » (`holdfill`). */
-  .rt-dock :is(.tmcard,.cncard).tile-hold{background-image:linear-gradient(color-mix(in srgb,var(--crit-line) 45%,transparent),color-mix(in srgb,var(--crit-line) 45%,transparent));background-repeat:no-repeat;background-size:0 100%;animation:holdfill 800ms linear forwards}
-  .rt-dock .cncard{display:grid;grid-template-columns:44px minmax(32px,auto) minmax(0,1fr);column-gap:8px;align-items:center;text-align:left}
-  .rt-dock .cncard>:is(.tm-label,.cn-log,.cn-note){grid-column:1/-1}
-  .rt-dock .cncard>.tm-label{justify-content:flex-start;margin-bottom:6px}
-  .rt-dock .cncard .cn-ctrl{display:contents}
-  .rt-dock .cncard .cn-btn{grid-row:2;flex:none;min-width:0}
-  .rt-dock .cncard .cn-btn[data-cndec]{grid-column:1;border-color:transparent;background:none;font-size:var(--t-step-l)}
-  .rt-dock .cncard .cn-btn[data-cninc]{grid-column:3;border-color:transparent;border-radius:var(--r-2);background:var(--primary-soft);color:var(--act);font-weight:800}
-  .rt-dock .cncard .cn-btn[data-cninc]::after{content:" 1";white-space:pre}
-  .rt-dock .cncard .cn-val{grid-row:2;grid-column:2;text-align:center}
-  .rt-dock .cncard .cn-log{min-height:1lh;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--f-ui);font-weight:600}
+  .rt-dock .tmcard.tile-hold{background-image:linear-gradient(color-mix(in srgb,var(--crit-line) 45%,transparent),color-mix(in srgb,var(--crit-line) 45%,transparent));background-repeat:no-repeat;background-size:0 100%;animation:holdfill 800ms linear forwards}
   .rt-hold{margin:10px 4px 0;font-size:var(--t-meta);font-weight:600;color:var(--sys-ink-2)}
+  /* A1176 — la rangée d'un GESTE et les dernières actions (volet « Conduite »). Le compte à gauche, le nom et son état,
+     UN bouton de 44 px au moins à droite ; l'étiquette et le « dernière fois » réservent LEUR ligne (rien ne bouge au tap). */
+  .gst-l{display:grid;gap:8px}
+  .gst{display:grid;grid-template-columns:minmax(40px,auto) minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:10px 12px;border-radius:var(--r-4);background:var(--sys-2)}
+  .gst .cn-val{font-size:var(--t-val);font-weight:600;text-align:center;color:var(--sys-ink)}
+  .gst-n{display:flex;align-items:center;gap:4px;font-size:var(--t-body);font-weight:800;color:var(--sys-ink);overflow-wrap:anywhere}
+  .gst-s{display:flex;flex-wrap:wrap;column-gap:8px;min-height:1lh;margin-top:2px;font-size:var(--t-meta);font-weight:600;color:var(--sys-ink-2)}
+  .gst-tag{align-self:center;padding:1px 8px;border-radius:999px;background:var(--sys-line);color:var(--sys-ink-2);font-size:var(--t-cap);font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+  .gst-tag:empty{display:none}
+  .gst-tag.mo-go{background:var(--act);color:var(--on-primary)}
+  .gst .gst-log{font-family:var(--f-ui);white-space:nowrap}
+  .gst .cn-btn.gst-go{flex:none;min-width:84px;min-height:56px;padding-inline:12px;border:1px solid var(--sys-ink-2);border-radius:var(--r-3);background:none;color:var(--sys-ink);font-size:var(--t-body);font-weight:800;white-space:nowrap}
+  .gst.go .cn-btn.gst-go{border-color:var(--act);color:var(--act)}
+  html[data-theme="dark"] .gst.go .cn-btn.gst-go{border-color:var(--sys-ink);color:var(--sys-ink)}
+  /* La carte du CYCLE : pleine largeur, le temps à gauche, « Cycle suivant » en masse tonale (jamais un second bouton
+     plein sous « Continuer ») — visible dès que le cycle a tourné. */
+  .rt-dock .tmcard.tm-big{grid-column:1/-1}
+  .rt-dock .tmcard.tm-big .tm-label{min-height:0}
+  .rt-dock .tmcard .tm-next{position:relative;z-index:1;flex:2 1 0;min-height:56px;border-color:transparent;border-radius:var(--r-3);background:var(--primary-soft);color:var(--act);font-size:var(--t-item);font-weight:800}
+  .rt-dock .tmcard:not(.run) .tm-next{display:none}
+  .rt-dock .tmcard.tm-big.run .tm-main{flex:1 1 0}
+  .la:empty{display:none}
+  .la-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;align-items:center;min-height:44px;border-top:1px solid var(--sys-line);color:var(--sys-ink)}
+  .la .tk-head+.la-r{border-top:0}
+  .la-t{font-family:var(--f-mono);font-size:var(--t-meta);color:var(--sys-ink-2)}
+  .la-l{font-size:var(--t-body);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .la-x{min-height:44px;padding-inline:8px;border:0;background:none;color:var(--act);font-size:var(--t-meta);font-weight:700}
+  html[data-theme="dark"] .la-x{color:var(--sys-ink)}
   .rt-adds{display:flex;gap:8px;margin-top:4px}
   .rt-adds .rt-add{flex:1 1 0;margin-top:0;border-color:transparent;justify-content:flex-start;color:var(--act);font-size:var(--t-body)}
   .cn-btn[data-cninc]{flex:1.4;background:var(--primary-soft);border:0;color:var(--act);font-weight:800}
@@ -12144,7 +12156,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.16.0';
+const APP_VERSION='6.17.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -18333,10 +18345,10 @@ function seed2(catId){const b1=uid('b'),bd=uid('b'),b2=uid('b'),b3=uid('b'),bx=u
   {const cyc=(f.timers[0]||{}).id,b=f.blocks.find(x=>x.id===b1);
    if(cyc&&b)bItems(b).forEach(x=>{if(/RCP imm/.test(x.do))x.starts=cyc;});}
   // A377 : le choc coché compte, l'adrénaline cochée lance « prochaine dose ». A382 : chaque dose à son moment.
-  {const adr=(f.timers[1]||{}).id;
+  {const adr=(f.timers[1]||{}).id,cA=f.counters[1];if(cA&&adr)cA.timerId=adr;
    f.blocks.forEach(b=>{if(b.id!==b2&&b.id!==b3)return;
      bItems(b).forEach(x=>{if(/^Choc imm/.test(x.do))x.counts=cn1;
-       else if(/^Adrénaline/.test(x.do)){if(adr)x.starts=adr;x.repeat='pass';x.every=2;if(b.id===b2)x.from={counter:cn1,n:3};}   // A1173 : un cycle sur deux, compté sur la boucle (les deux branches lancent le même minuteur)
+       else if(/^Adrénaline/.test(x.do)){if(cA)x.counts=cA.id;else if(adr)x.starts=adr;x.repeat='pass';x.every=2;if(b.id===b2)x.from={counter:cn1,n:3};}   // A1173 : un cycle sur deux, compté sur la boucle ; A1176 : la coche COMPTE la dose (le compteur relance « prochaine dose ») — une trace pour la case et pour le bouton du geste
        else if(/^Amiodarone/.test(x.do)){x.from={counter:cn1,n:/300/.test(x.expect)?3:5};x.repeat='once';}});});}
   return f;}
 // Ajout À LA DEMANDE des fiches d'exemple (bandeau « Besoin d'exemples ? » de l'accueil).
@@ -20199,7 +20211,9 @@ function obsBkr(host,card){
     {threshold:0,rootMargin:'-'+top+'px 0px -'+bas+'px'});
   io.observe(card);return io;}
 function paintCnAgo(now){document.querySelectorAll('.cn-log[id^="cnlog-"]').forEach(el=>{
-  const v=cnLogTxt(el.id.slice(6),now);if(el.innerHTML!==v)el.innerHTML=v;});}
+  const v=cnLogTxt(el.id.slice(6),now,el.classList.contains('gst-log'));if(el.innerHTML!==v)el.innerHTML=v;});
+  document.querySelectorAll('[data-gsttag]').forEach(el=>{const g=gstTag(el.dataset.gsttag),tx=g?g[1]:'';   /* A1176 : l'étiquette suit le minuteur lié, au tick */
+    if(el.textContent!==tx){el.textContent=tx;el.classList.toggle('mo-go',!!g&&g[0]);const r=el.closest('.gst');if(r)r.classList.toggle('go',!!g&&g[0]);}});}
 /* ÉCHU — prédicat UNIQUE (v5.7). Il vivait dans `updateRtStrip` et le panneau ne pouvait
    pas s'en servir : deux rédactions du même état auraient divergé, ce que ce fichier a déjà
    payé quatre fois. Un minuteur d'intervalle arrêté au bout de sa période est échu. */
@@ -20588,10 +20602,10 @@ function holdToReset(btn,doAction,ms){if(!btn)return;let to=null;const lbl=btn.i
    · le clic que le navigateur émet au relâcher est AVALÉ — sans cela, relâcher sur une tuile à l'arrêt la relancerait
      aussitôt (sa commande couvre toute la tuile). */
 (function(){let to=null,tile=null,x0=0,y0=0,avale=false;
-  const SEL='.rt-dock .tmcard,.rt-dock .cncard',RZ='[data-tmreset],[data-cnreset]';
+  const SEL='.rt-dock .tmcard',RZ='[data-tmreset]';
   const stop=()=>{if(to){clearTimeout(to);to=null;}if(tile){tile.classList.remove('tile-hold');tile=null;document.body.classList.remove('hold-noselect');}};
   document.addEventListener('pointerdown',e=>{avale=false;const el=e.target&&e.target.closest?e.target:null,t=el&&el.closest(SEL);
-    if(!t||el.closest('[data-cninc],[data-cndec],[data-tmack],'+RZ+',.cn-nm,input'))return;
+    if(!t||el.closest('[data-tmack],[data-tmnext],'+RZ+',input'))return;
     const rz=t.querySelector(RZ);if(!rz||rz.disabled)return;
     stop();tile=t;x0=e.clientX;y0=e.clientY;document.body.classList.add('hold-noselect');void t.offsetWidth;t.classList.add('tile-hold');
     to=setTimeout(()=>{to=null;const b=tile&&tile.querySelector(RZ);stop();avale=true;if(b&&!b.disabled)b.click();},800);},true);
@@ -29328,7 +29342,7 @@ const LEAD_ONLY_SEL='[data-tmreset],[data-cnreset]';
 const MUTE_SEL='[data-ck],[data-cninc],[data-cndec],[data-cnreset],[data-tmtoggle],[data-tmreset],'
   +'[data-ovnext],[data-ovend],[data-ovredo],[data-ovopt],[data-plgo],[data-svgo],[data-svref],'
   +'[data-rmok],[data-rmgap],[data-cxback],'
-  +'[data-ovverify],[data-ovvok],[data-ovvgap],[data-tkdel],[data-tktime],#tkKey';
+  +'[data-ovverify],[data-ovvok],[data-ovvgap],[data-tkdel],[data-evret],[data-tmnext],[data-tktime],#tkKey';
 /* `detached` N'EN EST PAS : celui qui a poursuivi seul travaille sur SA session, et lui refuser ses
    gestes serait lui retirer le repli hors dispositif qu'on vient de lui donner (AC 120-64 §9.a). */
 const SHARE_DEAD=['revoked','ended','expired'];
@@ -30179,7 +30193,8 @@ function timerStopHtml(t,now){
    qui MONTE et un qui DESCEND commandent des gestes opposés). La marque occupe LA PLACE de la
    barre et du compte de cycles (même silhouette, jamais un emplacement nouveau) ; glyphe ET mot
    (règle 8), aucune couleur (une nature, pas un état). Détail : doctrine-js.md J110. */
-function timerCard(t){const d=timerDisplay(t,Date.now());const val=d.val,bw=d.bw,cyc=t.type==='interval'?'Cycles : '+t.cycles:'';
+function timerCard(t,big){big=big===true;   /* A1176 : `big` = la carte du CYCLE dans le volet « Conduite » (pleine largeur, « Cycle suivant ») — un index de `map` n'en est pas un */
+  const d=timerDisplay(t,Date.now());const val=d.val,bw=d.bw,cyc=t.type==='interval'?'Cycles : '+t.cycles:'';
   const lbl=esc(t.label)||(t.type==='interval'?'Minuteur':'Chronomètre');
   // « ↺ + durée initiale » (décision utilisateur) : on VOIT ce que redonnera la réinitialisation
   // (ex. ↺ 05:00) ; le geste anti-accident « maintenir » reste (jauge + indice).
@@ -30188,12 +30203,12 @@ function timerCard(t){const d=timerDisplay(t,Date.now());const val=d.val,bw=d.bw
   /* P2-7 : l'état porte la couleur — arrêt = encre, EN COURS = --act, échu = ambre. */
   const stCls=timerDue(t)?' due':(t.running?' run':(timerPaused(t)?' paused':''));
   const meta=tmLabelParts(t.label).meta;
-  return `<div class="tmcard${stCls}" id="tmcard-${esc(t.id)}" role="group" aria-label="${lbl}"><div class="tm-label" id="tmlab-${esc(t.id)}">${esc(timerStateLabel(t))}</div>${meta?`<div class="tm-meta">${esc(meta)}</div>`:''}
+  return `<div class="tmcard${stCls}${big?' tm-big':''}" id="tmcard-${esc(t.id)}" role="group" aria-label="${lbl}"><div class="tm-label" id="tmlab-${esc(t.id)}">${esc(timerStateLabel(t))}</div>${meta?`<div class="tm-meta">${esc(meta)}</div>`:''}
     <div class="tm-val" id="tmval-${esc(t.id)}" role="timer" aria-label="${lbl} : ${val}">${val}</div>
     ${t.type==='interval'?`<div class="tm-bar-wrap"><div class="tm-bar" id="tmbar-${esc(t.id)}" style="transform:${barTf(bw)}"></div></div><div class="tm-cyc" id="tmcyc-${esc(t.id)}">${cyc}</div>`
       :`<div class="tm-kind">${uiIcon('stopwatch',12)} Chronomètre · le temps monte</div>`}
     ${timerStopHtml(t)}
-    <div class="tm-ctrl"><button class="tm-btn tm-main${t.running?' run':''}" id="tmbtn-${esc(t.id)}" data-tmtoggle="${esc(t.id)}" aria-label="${timerBtnLabel(t)} — ${lbl}">${timerBtnHtml(t)}</button>${timerDue(t)&&!t.ack?`<button type="button" class="tm-btn tm-ack" data-tmack="${esc(t.id)}" aria-label="Acquitter l’alarme — ${lbl} ; le minuteur reste échu, seul le bandeau se tait">✓ Vu</button>`:''}<button class="tm-btn tm-reset" id="tmreset-${t.id}" data-tmreset="${esc(t.id)}"${t.running?' disabled':''} title="Maintenir pour remettre à zéro (↺ ${resetDur})" aria-label="Remettre à zéro — ${lbl}"><span class="tmr-lab">${resetLbl}</span><span class="tmr-hint">maintenir</span></button></div></div>`;}
+    <div class="tm-ctrl"><button class="tm-btn tm-main${t.running?' run':''}" id="tmbtn-${esc(t.id)}" data-tmtoggle="${esc(t.id)}" aria-label="${timerBtnLabel(t)} — ${lbl}">${timerBtnHtml(t)}</button>${big?`<button type="button" class="tm-btn tm-next" data-tmnext="${esc(t.id)}" aria-label="Cycle suivant — ${lbl} repart de zéro, un cycle de plus">Cycle suivant</button>`:''}${timerDue(t)&&!t.ack?`<button type="button" class="tm-btn tm-ack" data-tmack="${esc(t.id)}" aria-label="Acquitter l’alarme — ${lbl} ; le minuteur reste échu, seul le bandeau se tait">✓ Vu</button>`:''}<button class="tm-btn tm-reset" id="tmreset-${t.id}" data-tmreset="${esc(t.id)}"${t.running?' disabled':''} title="Maintenir pour remettre à zéro (↺ ${resetDur})" aria-label="Remettre à zéro — ${lbl}"><span class="tmr-lab">${resetLbl}</span><span class="tmr-hint">maintenir</span></button></div></div>`;}
 // Rangée COMPACTE d'un minuteur ad hoc (48px) : libellé · temps · ⟲ relance · ✕ suppression.
 function timerMiniRow(t){const d=timerDisplay(t,Date.now());
   /* Un ad hoc sans nom se numérote À L'AFFICHAGE (rang parmi les ad hoc), jamais à l'écriture —
@@ -30280,6 +30295,50 @@ function counterCard(c){const v=Runtime.counters[c.id]||0;const lbl=esc(c.label)
   const nom=c.adhoc?`<button type="button" class="cn-nm" data-cnname="${esc(c.id)}" aria-label="Nommer ce compteur">${c.label?uiIcon('pen',13):'— nommer'}</button><button type="button" class="cn-nm cn-rm" data-cnrm="${esc(c.id)}" aria-label="Supprimer ce compteur">✕</button>`:'';
   const linked=c.timerId&&Runtime.timers[c.timerId];
   return `<div class="cncard" role="group" aria-label="${lbl}"><div class="tm-label">${c.adhoc&&!c.label?'Compteur '+((Runtime.adhocCounters||[]).indexOf(c)+1):lbl}${nom}</div><div class="cn-val" id="cnval-${esc(c.id)}" role="status" aria-label="${lbl} : ${v}">${v}</div><div class="cn-log" id="cnlog-${esc(c.id)}">${cnLogTxt(c.id)}</div><div class="cn-ctrl"><button class="cn-btn" data-cndec="${esc(c.id)}" data-step="${c.step||1}" aria-label="Diminuer — ${lbl}">−</button><button class="cn-btn" data-cninc="${esc(c.id)}" data-step="${c.step||1}" aria-label="Augmenter — ${lbl}">+</button></div>${linked?`<div class="cn-note">＋ relance le minuteur « ${esc(Runtime.timers[c.timerId].label)||'Minuteur'} »</div>`:''}<button class="cn-reset tm-reset" data-cnreset="${esc(c.id)}" title="Maintenir pour remettre à zéro" aria-label="Remettre à zéro — ${lbl}"><span class="tmr-lab">Remettre à zéro</span><span class="tmr-hint">maintenir</span></button></div>`;}
+/* A1176 — LA CONDUITE (volet du téléphone) : un compteur y est un GESTE, sur une rangée — le compte, le nom, où l'on en
+   est (« C'est le moment » / « Pas encore », d'après le minuteur que le geste relance : aucun calcul, l'état d'un
+   minuteur d'auteur), depuis quand, et UN bouton. « − » et « Remettre à zéro » n'y sont plus : on RETIRE une ligne des
+   dernières actions, ce qui dit ce qu'on défait. Détail : docs/decisions/lot-v6-17.md. */
+function gstTag(id){const f=Runtime.fiche,c=((f&&f.counters)||[]).find(x=>x&&x.id===id),t=c&&c.timerId&&Runtime.timers[c.timerId];
+  /* D'abord l'étape « un passage sur N » qui compte ce geste (A1173) : le même calcul que son étiquette dans le bloc. */
+  const it=gstStep(f,id);
+  if(it&&Runtime.started){const ps=momPass(f,state.nav,state.navSeq,state.checked,it,null);
+    return ps.ever?(ps.since>=momEvery(it)?[true,'C’est le moment']:[false,'Pas encore']):null;}
+  /* … sinon le minuteur que le geste relance : « Délai écoulé » — les mots du minuteur, pas un ordre de refaire le geste
+     (l'échéance d'une réévaluation n'est pas celle d'une dose). */
+  return t&&t.type==='interval'&&!t.autoloop?(timerDue(t)?[true,'Délai écoulé']:(t.running?[false,'Pas encore']:null)):null;}
+// L'étape « un passage sur N » qui compte ce compteur (la première dans l'ordre de l'aide ; ses jumelles font groupe).
+function gstStep(f,id){let r=null;((f&&f.blocks)||[]).some(b=>b&&b.kind!=='decision'&&b.kind!=='review'&&bItems(b).some(x=>x&&x.counts===id&&x.repeat==='pass'&&(r=x)));return r;}
+/* La case du bloc COURANT qui note ce geste, encore à cocher : le bouton du geste la coche (un geste, une trace — la
+   coche compte, horodate et fait repartir « Pas encore »). Aucune : le bouton compte seul. */
+function gstLi(id){const f=Runtime.fiche;if(!f)return null;
+  return [...main.querySelectorAll('.ov-block.cur li[data-ck]:not(.done)')].find(li=>{const x=ckItem(f,li.dataset.ck);return !!(x&&x.it&&x.it.counts===id);})||null;}
+function gestRow(c){const v=Runtime.counters[c.id]||0,lp=tmLabelParts(c.label),lbl=esc(c.label)||'Compteur';
+  const nom=c.adhoc?`<button type="button" class="cn-nm" data-cnname="${esc(c.id)}" aria-label="Nommer ce compteur">${c.label?uiIcon('pen',13):'— nommer'}</button><button type="button" class="cn-nm cn-rm" data-cnrm="${esc(c.id)}" aria-label="Supprimer ce compteur">✕</button>`:'';
+  const g=gstTag(c.id),step=c.step||1;
+  return `<div class="gst${g&&g[0]?' go':''}" role="group" aria-label="${lbl}"><div class="cn-val" id="cnval-${esc(c.id)}" role="status" aria-label="${lbl} : ${v}">${v}</div>`
+    +`<div class="gst-b"><div class="gst-n">${c.adhoc&&!c.label?'Compteur '+((Runtime.adhocCounters||[]).indexOf(c)+1):esc(lp.name||c.label)}${nom}</div>`
+    +`<div class="gst-s"><span class="gst-tag${g&&g[0]?' mo-go':''}" data-gsttag="${esc(c.id)}">${g?esc(g[1]):''}</span><span class="cn-log gst-log" id="cnlog-${esc(c.id)}">${cnLogTxt(c.id,0,true)}</span></div></div>`
+    +`<button class="cn-btn gst-go" data-cninc="${esc(c.id)}" data-step="${step}" aria-label="Noter — ${lbl}">＋ ${step}${lp.meta&&lp.meta.length<=6?' '+esc(lp.meta):''}</button></div>`;}
+/* Les dernières actions : les trois repères vivants les plus récents, le plus récent en tête, chacun avec « Retirer ».
+   Le journal complet reste dessous. Rien à dire → rien (la boîte reste, vide, pour être repeinte sur place). */
+function lastActsHtml(){const ev=Runtime.events||[],labs=tkLabels(ev,Runtime.fiche,myTags(),rtExtra());
+  const rows=ev.map((e,ix)=>({e,l:labs[ix]})).filter(x=>x.e&&!x.e.voidAt&&!x.e.annex).slice(-3).reverse();
+  return rows.length?`<div class="tk-head rt-famh fam-sep"><b>Dernières actions</b></div>`+rows.map(x=>`<div class="la-r"><span class="la-t">${fmtHMS(x.e.t)}</span><span class="la-l">${esc(x.l)}</span><button type="button" class="la-x" data-evret="${esc(x.e.id)}" aria-label="Retirer — ${esc(x.l)}, ${fmtHMS(x.e.t)}">Retirer</button></div>`).join(''):'';}
+function paintLastActs(){const b=document.getElementById('lastActs');if(!b)return;const h=lastActsHtml();if(b.innerHTML!==h)b.innerHTML=h;}
+/* Retirer (ou rétablir) un repère : il n'est jamais effacé (`voidAt`, J125). Celui d'un compteur rend aussi son compte,
+   et le minuteur que ce geste avait relancé repart du geste qui reste — ou revient à l'arrêt s'il n'en reste aucun. */
+function evRetire(e){const R=Runtime;if(!e||e.annex)return;const on=!e.voidAt;e.voidAt=on?vfNow():null;
+  if(!e.ref||e.ref.type!=='counter')return;
+  const id=e.ref.id,c=((R.fiche&&R.fiche.counters)||[]).concat(R.adhocCounters||[]).find(x=>x&&x.id===id),step=(c&&c.step)||1;
+  R.counters[id]=Math.max(0,(+R.counters[id]||0)+(on?-step:step));
+  const t=on&&c&&c.timerId&&R.timers[c.timerId];if(!t||t.type!=='interval'||t.autoloop)return;
+  const evs=cnEvents(id),last=evs[evs.length-1];
+  if(!last){const cy=t.cycles;resetTimer(t);t.cycles=cy;return;}
+  if(e.t<last.t)return;   // un geste plus ancien : le minuteur tient déjà au plus récent
+  const now=Date.now(),t0=Math.min(now,last.t-(vfNow()-now)),per=(t.seconds||0)*1000;t.ack=false;t.stoppedAt=0;t.stopClosed=false;
+  if(per>0&&now-t0>=per){t.running=false;t.elapsedMs=per;t.lastStart=0;t.endAt=t0+per;}   // déjà échu : posé échu, sans sonner
+  else{t.elapsedMs=0;t.lastStart=t0;t.running=true;}}
 /* « CONSIGNÉ À … » — LA TRACE SE VOIT, POUR NE PAS ÊTRE REFAITE (v5.0.0, demande utilisateur :
    « éviter de le faire 2 fois »). Incrémenter POSE DÉJÀ un repère horodaté dans le journal
    (`ref:{type:'counter',…}`, v4.52.0) — mais rien ne le disait, et l'on pouvait aller « Noter
@@ -30290,10 +30349,11 @@ function counterCard(c){const v=Runtime.counters[c.id]||0;const lbl=esc(c.label)
    (règle 11). Ce qu'il faut est une INFORMATION PERMANENTE et muette, à l'endroit du geste — la
    même grammaire que l'accusé « ✓ 02:16 noté » du lot M7, pour qu'on n'apprenne qu'un seul
    patron. Elle n'existe que s'il y a quelque chose à dire : aucun repère, aucune ligne. */
-function cnLogTxt(id,now){
+function cnLogTxt(id,now,court){
   const evs=cnEvents(id);
   if(!evs.length)return '';
   const t0=(Runtime&&Runtime.startedAt)||0,last=evs[evs.length-1].t;
+  if(court)return 'dernière fois il y a <span class="cn-ago">'+esc(sinceTxt(last,now))+'</span>';   // A1176 : la rangée d'un geste ne dit que ce qui décide maintenant
   /* ⚠ UN TEMPS ÉCOULÉ SE DIT « T+ », UNE HEURE SE DIT ENTIÈRE (demande utilisateur) : « 04:12 »
      nu est ambigu — quatre minutes après le début, ou quatre heures douze ? Le compte rendu porte
      déjà les DEUX colonnes (heure murale et « +mm:ss ») : on reprend sa convention, pour qu'un
@@ -30318,7 +30378,7 @@ function sinceTxt(t,now){return fmtMs(Math.max(0,(now||Date.now())-(t||0)));}
 function setCounterVal(id){paintJalons();
   document.querySelectorAll('[data-cntval="'+CSS.escape(id)+'"]').forEach(x=>{const v=String(Runtime.counters[id]||0);if(x.textContent!==v)x.textContent=v;});
   const el=document.getElementById('cnval-'+id);if(!el)return;const prevVal=el.textContent;const c=((Runtime.fiche&&Runtime.fiche.counters)||[]).find(x=>x.id===id);const lbl=(c&&esc(c.label))||'Compteur';const v=Runtime.counters[id]||0;el.textContent=v;el.setAttribute('aria-label',lbl+' : '+v);
-  const lg=document.getElementById('cnlog-'+id);if(lg)lg.innerHTML=cnLogTxt(id);
+  const lg=document.getElementById('cnlog-'+id);if(lg)lg.innerHTML=cnLogTxt(id,0,lg.classList.contains('gst-log'));
   /* ═══ M1 — LE CHIFFRE POUSSE (v5.7, A68) ═══════════════════════════════════════
      L'état est écrit AVANT (condition 2) ; l'animation ne fait que le désigner. Elle est
      REMPLACÉE à chaque tap et jamais mise en file (condition 4) : c'est le retrait + le
@@ -30464,7 +30524,7 @@ function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filt
       return `<div class="rt-jl${j.on?' on':''}"><span class="rt-jlc">${esc(j.cond)}${j.tx?`<small>→ ${esc(j.tx)}</small>`:''}</span>`
       +pips+`<span class="rt-jlp" aria-label="${j.cur} sur un seuil de ${j.goal}">${j.cur}/${j.goal}</span></div>`;}).join('')
     :'';
-  const timersC=`${tl.length?`<div class="rt-grid">${tl.map(timerCard).join('')}</div>`:''}${minis.map(timerMiniRow).join('')}`;
+  const timersC=`${tl.length?`<div class="rt-grid">${tl.map(t=>timerCard(t,!rail&&t.type==='interval'&&!!t.autoloop)).join('')}</div>`:''}${minis.map(timerMiniRow).join('')}`;
   /* (A336 amendée en A354/A356 : la rangée « Terminer la session… » du rail puis du volet est partie — « Fin » au quai
      est la seule porte, à toute largeur ; la fenêtre « Terminer la session ? » reste la confirmation.) */
   // LARGE (rail) : titre de section + cartes À NU (canvas) — pas de boîte, pas de ✕.
@@ -30482,16 +30542,23 @@ function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filt
      tap hors volet. Détail : doctrine-js.md J117. */
   /* A701 : les tuiles d'abord, puis la consigne du maintien (écrite UNE fois, là où sont les tuiles) et les deux
      ajouts sur UNE rangée ; le choix de durée d'un minuteur neuf se déplie dessous. */
-  const cards=timersC
-    +`<div class="tk-head rt-famh fam-sep"><b>Compteurs${famN(cl.length)}</b></div>`
-    +(cl.length?`<div class="rt-counters">${cl.map(counterCard).join('')}</div>`:'')
-    +((tl.length||cl.length)?`<p class="rt-hold">Maintenir une tuile : réarmer ou remettre à zéro</p>`:'')
+  /* A1176 — L'ORDRE DE LA CONDUITE : le CYCLE (minuteur bouclé, en carte pleine largeur), les GESTES, les dernières
+     actions, puis les autres minuteurs. Sans compteur, les minuteurs restent en tête, comme avant. Deux grilles : le tri
+     vivant (`tmReflow`) réordonne par conteneur, il ne mélange pas les deux. */
+  const estCyc=t=>t.type==='interval'&&!!t.autoloop,tlB=cl.length?tl.filter(estCyc):[],tlR=cl.length?tl.filter(t=>!estCyc(t)):tl;
+  const grille=l=>l.length?`<div class="rt-grid">${l.map(t=>timerCard(t,estCyc(t))).join('')}</div>`:'';
+  const hold=tl.length?`<p class="rt-hold">Maintenir un minuteur : réarmer ou remettre à zéro</p>`:'';
+  const cards=(cl.length?grille(tlB)
+      +`<div class="tk-head rt-famh${tlB.length?' fam-sep':''}"><b>Compteurs${famN(cl.length)}</b></div><div class="gst-l">${cl.map(gestRow).join('')}</div>`
+      +`<div class="la" id="lastActs">${lastActsHtml()}</div>`
+      +((tlR.length||minis.length)?`<div class="tk-head rt-famh fam-sep"><b>Minuteurs${famN(tlR.length+minis.length)}</b></div>`:'')+grille(tlR)+minis.map(timerMiniRow).join('')+hold
+    :timersC+hold+`<div class="la" id="lastActs">${lastActsHtml()}</div>`)
     +`<div class="rt-adds">${tmAddBtn()}${cnAddHtml()}</div>${tmAddDur()}`
     +(jalonsB?`<div class="tk-head rt-famh fam-sep"><b>Jalons${famN(jalons.length)}</b></div>${jalonsB}`:'');
   // ÉTROIT : boîte repliable (✕) — le JOURNAL y vit aussi depuis la v5.4.0 (un seul dépliant,
   // cf. le bloc doctrinal au-dessus de runtimePanel) : `.tk-panel` garde sa classe, donc
   // renderTkOnly le trouve et le remplace où qu'il loge.
-  return `<div class="rt-panel"><div class="rt-head">${uiIcon('stopwatch',16,{cls:'rt-ic'})}<b>Minuteurs${famN(nt)}</b><button class="rt-x" id="rtClose" aria-label="Replier les minuteurs et le journal">×</button></div>${cards}${railOn()?'':timekeeperPanel()}<div class="rt-set">${sound}</div></div>`;}
+  return `<div class="rt-panel"><div class="rt-head">${uiIcon('stopwatch',16,{cls:'rt-ic'})}<b>Conduite</b><button class="rt-x" id="rtClose" aria-label="Replier la conduite">×</button></div>${cards}${railOn()?'':timekeeperPanel()}<div class="rt-set">${sound}</div></div>`;}
 /* timekeeperPanel : journal d'horodatage (Runtime.events / session.events) ; heure CORRIGEABLE,
    non destructive (`e.origT` + retour). REPÈRE RÉFÉRENTIEL (v4.47.0) : `{type:'counter', id, v}`,
    libellé DÉRIVÉ au RENDU par rang chronologique (« Action N » à l'écriture divergeait à deux
@@ -30785,8 +30852,16 @@ function bindTk(){
      là où décocher est réservé au lead. Détail : doctrine-js.md J125. */
   document.querySelectorAll('.tk-panel [data-tkdel]').forEach(b=>b.onclick=()=>{
     const e=(Runtime.events||[]).find(x=>x.id===b.dataset.tkdel);if(!e)return;
-    e.voidAt=e.voidAt?null:Date.now();
-    persistLive(Runtime);renderTkOnly();});
+    evRetire(e);if(e.ref&&e.ref.type==='counter')setCounterVal(e.ref.id);
+    persistLive(Runtime);refreshTimersDOM();paintCnAgo();updateRtStrip();renderTkOnly();});
+  /* A1176 : « Retirer » des dernières actions — même geste que le × du journal, délégué (la boîte se repeint sur place). */
+  {const la=document.getElementById('lastActs');if(la)la.onclick=ev=>{const b=ev.target&&ev.target.closest?ev.target.closest('[data-evret]'):null;if(!b)return;
+    const e=(Runtime.events||[]).find(x=>x.id===b.dataset.evret);if(!e||e.voidAt)return;
+    /* Le repère d'une coche : on décoche la case (elle rend le compte, annule le repère, rend le minuteur) — sinon
+       l'étiquette dirait encore « Pas encore ». Case absente de l'écran, ou décoche refusée : le repère seul. */
+    {const li=e.ck&&state.checked[e.ck]?main.querySelector('li[data-ck="'+CSS.escape(e.ck)+'"].done'):null;if(li)li.click();}
+    if(!e.voidAt)evRetire(e);if(e.ref&&e.ref.type==='counter')setCounterVal(e.ref.id);
+    persistLive(Runtime);Object.values(Runtime.timers).forEach(syncTimerBtns);refreshTimersDOM();paintCnAgo();updateRtStrip();renderTkOnly();};}
   // Correction d'heure NON DESTRUCTIVE : la 1ère valeur (avant toute correction) est conservée dans
   // e.origT (jamais écrasée par une correction suivante) et reste visible + réversible (↺ revenir).
   // role=button -> équivalent clavier obligatoire (Entrée/Espace ouvrent l'édition de l'heure).
@@ -30938,7 +31013,7 @@ function paintTkKey(){const tk=document.getElementById('tkKey');if(!tk||tk.hidde
   const nEv=(Runtime.events||[]).length,lb=tk.querySelector('.dp-lbl'),txt='Horodater'+(nEv?' · '+nEv:'');
   if(lb&&lb.textContent!==txt)lb.textContent=txt;}
 function renderTkOnly(){
-  paintTkKey();
+  paintTkKey();paintLastActs();
   const old=document.querySelector('.tk-panel');
   // v5.4.2 : volet fermé en étroit -> le journal n'est nulle part dans le DOM (la rangée repliée
   // qui annonçait son compte a été supprimée avec son logement) — rien à repeindre.
@@ -31592,6 +31667,9 @@ function bindReadEvents(f,blk,cur){
     if(t.running&&!await confirmDlg('Ce minuteur tourne encore. Le supprimer ?',{yes:'Supprimer',danger:true}))return;
     delete Runtime.timers[b.dataset.tmrm];persistLive(Runtime,true);render();});
   // ⟲ des rangées compactes : RELANCE le minuteur ad hoc (repart du plein, démarre aussitôt).
+  /* A1176 : « Cycle suivant » — le cycle repart MAINTENANT (l'analyse vient d'être faite), un cycle de plus au compte. */
+  main.querySelectorAll('[data-tmnext]').forEach(b=>b.onclick=()=>{const t=Runtime.timers[b.dataset.tmnext];if(!t)return;tick();
+    t.cycles=(t.cycles||0)+1;tmRestart(t);persistLive(Runtime,true);syncTimerBtns(t);refreshTimersDOM();updateRtStrip();});
   main.querySelectorAll('[data-tmrestart]').forEach(b=>b.onclick=()=>{const t=Runtime.timers[b.dataset.tmrestart];if(!t)return;
     tmRestart(t);persistLive(Runtime,true);render();});
   // (La bascule de mode est câblée UNE FOIS, hors de `main` — cf. #modeSeg plus bas.)
@@ -31654,6 +31732,8 @@ function bindReadEvents(f,blk,cur){
        geste de soin. En poser un dirait qu'il s'est passé quelque chose à 14:32 ; en retirer le
        dernier réécrirait un journal qui est append-only par doctrine, et rien ne garantit que la
        correction porte sur le dernier. La valeur affichée, elle, est bien corrigée. */
+    {const li=b.classList.contains('gst-go')&&Runtime.started?gstLi(id):null;
+      if(li){li.click();if(document.body.contains(b)){setCounterVal(id);paintCnAgo();renderTkOnly();}return;}}
     cnBump(id,+b.dataset.step);
     const fresh=ensureStarted();persistLive(Runtime);
     // Le journal vit en FIN de rail : y ajouter une ligne pousse vers le bas sans rien déplacer
@@ -38867,6 +38947,17 @@ MINUTEURS ET COMPTEURS LIÉS AUX ÉTAPES (facultatif — RARE, réservé à l'es
   sur un compteur dont "timerId" le relance), JAMAIS seul à la sonnerie : entre la sonnerie
   et l'administration, il peut se passer 30 s (analyse du rythme, un choc). À l'échéance il
   reste « Échu » jusqu'au geste suivant.
+- EN SESSION, CHAQUE COMPTEUR EST UN BOUTON DE GESTE (écran « Conduite ») : son compte, « C'est
+  le moment », « Délai écoulé » ou « Pas encore », « dernière fois il y a mm:ss », un bouton « ＋ ». Pour un
+  geste RÉPÉTÉ et COMPTÉ (dose, choc), préfère donc "counts" à "starts" : déclare le compteur,
+  donne-lui "timerId" si un délai court depuis ce geste, et pose "counts" sur l'étape — la case
+  et le bouton laissent alors la MÊME trace, et l'état du bouton suit le moment de l'étape
+  ("repeat": "pass") ou, à défaut, le minuteur que le compteur relance.
+- L'unité d'un compteur s'écrit entre parenthèses à la FIN de son "label", 6 caractères au
+  plus : « Adrénaline (mg) » avec "step": 1 donne le bouton « ＋ 1 mg ». Jamais une dose
+  calculée : "step" est le pas que la source énonce.
+- Le minuteur "autoloop": true de la boucle (cycle RCP) est la carte du CYCLE de cet écran,
+  avec « Cycle suivant » : un seul minuteur bouclé par fiche.
 - L'objet visé doit EXISTER dans "timers" / "counters" (même "id"). Sinon, ne pose pas le lien.
 
 MOMENT D'UNE ÉTAPE DANS UNE BOUCLE (facultatif — seulement dans un bloc parcouru plusieurs fois)
