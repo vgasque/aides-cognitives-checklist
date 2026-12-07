@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.15.2] — 2026-12-07
+Chasse aux bugs du 07/12/2026 (A1172, `docs/decisions/lot-v6-15-2.md`). Rien à faire sur le serveur ; aucun changement
+du modèle.
+
+- **La corbeille compte ses jours au calendrier.** Un élément supprimé la veille à 23 h se disait, le lendemain matin,
+  « supprimé aujourd'hui · effacé dans 30 jours » : les jours se comptaient en tranches de 24 h. Il se dit maintenant
+  « supprimé hier · effacé dans 29 jours », comme l'historique des sessions dit « Hier ». Le moment où l'élément est
+  effacé ne change pas.
+- **Regardé sans défaut trouvé** : les gestes de la corbeille, quatorze écrans à cinq tailles et deux zooms, 7 000
+  touchers au hasard dans l'app et 2 000 dans l'éditeur de protocole.
+- **Non vérifié** : WebKit (absent du poste).
+
 ## [6.15.1] — 2026-12-06
 Éditeur de protocole : un bloc vide ouvert ne prend plus la place du bloc qu'on touche (A1171,
 `docs/decisions/lot-v6-15-1.md`). Rien à faire sur le serveur ; aucun changement du modèle.
@@ -338,18 +350,3 @@ Un protocole illustré s'ouvre vite (A1070). Rien à faire sur le serveur ; aucu
 - **Préparé à l'avance.** Les protocoles illustrés que vous ouvrez le plus, et ceux qu'une aide cite dès qu'on l'ouvre,
   sont préparés en fond, quand l'app est au calme : ils s'ouvrent en 0,2 s environ même la première fois.
 - **L'éditeur d'un protocole illustré s'ouvre aussi plus vite** (10 Mo d'images : 3,7 s → 2,3 s, même téléphone).
-
-## [6.10.2] — 2026-12-04
-La veille ne s'éteint plus à la mise à jour, et un appareil n'efface plus les choix d'un autre (A1052-A1053). Rien à
-faire sur le serveur ; aucun changement du modèle des aides ni des protocoles.
-
-- **Une veille qui tournait le reste (A1052, amende A1025).** Avant la 6.5, la veille tournait toujours. Un état écrit
-  par une version d'avant (sur l'appareil comme sur le compte) vaut donc « activée », même sans trace d'usage : une
-  recherche en échec ne datait rien, et l'état du compte ne portait ni la dernière recherche ni les recherches gardées.
-  Une installation neuve reste éteinte.
-- **Les choix par élément se fusionnent un par un (A1053, amende A875).** « Pas de veille », « À la main » ou
-  « Automatique » voyageaient dans le bloc des réglages, que l'appareil le plus récent recopiait en entier. Un appareil
-  sans ces choix effaçait donc ceux des autres dès qu'il touchait un réglage, par exemple en activant la veille.
-  Désormais chaque choix est daté et fusionné seul : le plus récent gagne, et un choix d'avant, non daté, est toujours
-  gardé. Limite : un appareil resté sur une version d'avant peut encore recopier le bloc entier ; mettez-les à jour.
-- **La carte « Activer la veille » prend la largeur de la page**, comme le sélecteur au-dessus.

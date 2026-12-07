@@ -655,6 +655,12 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('la phrase d\'une rangée : aujourd\'hui', A.trashQuand(N,N), 'supprimé aujourd’hui · effacé dans 30 jours');
     eq('…hier', A.trashQuand(N-J-1,N), 'supprimé hier · effacé dans 29 jours');
     eq('…il y a 29 jours, singulier', A.trashQuand(N-29*J-1,N), 'supprimé il y a 29 jours · effacé dans 1 jour');
+    { /* A1172 : jours de CALENDRIER local, pas tranches de 24 h (heures locales : indépendant du fuseau du poste). */
+      const L=(j,h,m)=>new Date(2026,11,j,h,m||0).getTime();
+      eq('A1172 : supprimé hier à 23 h, vu à 8 h -> « hier », effacé dans 29 jours', A.trashQuand(L(6,23),L(7,8)), 'supprimé hier · effacé dans 29 jours');
+      eq('A1172 : supprimé à 0 h 30, vu à 23 h -> « aujourd’hui », effacé dans 30 jours', A.trashQuand(L(7,0,30),L(7,23)), 'supprimé aujourd’hui · effacé dans 30 jours');
+      eq('A1172 : avant-hier à 22 h, vu à 9 h -> « il y a 2 jours »', A.trashQuand(L(5,22),L(7,9)), 'supprimé il y a 2 jours · effacé dans 28 jours');
+      eq('A1172 : écart de calendrier, passage à l’heure d’hiver compris', [A.trashJc(L(6,23),L(7,1)),A.trashJc(new Date(2026,9,24,12).getTime(),new Date(2026,9,26,12).getTime()),A.trashJc(L(7,8),L(7,9))], [1,2,0]); }
     const oui=()=>true, non=()=>false, del={id:'a',updated_at:'2026-01-02T00:00:00Z',deleted_at:'2026-01-02T00:00:00Z'};
     eq('suppression que la corbeille doit garder et n\'a pas -> repêchée', A.pullMissedIds([del],{},oui).join(','), 'a');
     eq('suppression que la corbeille ne garde pas (lecteur, hors fenêtre) -> rien', A.pullMissedIds([del],{},non).length, 0);
