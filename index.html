@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Q3lGfy03kJeqp4WwZKVTBlN5AtBHTgg5R3FSv46N+qM='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-yCJo8VQRCEUJyYpJvIlXvieGZFfyv+3rdhaDwQGSZyw='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -12136,7 +12136,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.15.1';
+const APP_VERSION='6.15.2';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -19180,10 +19180,15 @@ async function trashDaysFetch(){let r=null;try{r=await rpc('get_quotas',{});}cat
 function trashIn(o,now){const d=o&&o.deletedAt;return typeof d==='number'&&isFinite(d)&&d>TRASH_GONE&&((now==null?Date.now():now)-d)<trashMs();}
 // La même question pour une ligne du serveur (`deleted_at` ISO) — PURE (testée).
 function trashRowIn(iso,now){const d=Date.parse(iso);return isFinite(d)&&d>TRASH_GONE&&((now==null?Date.now():now)-d)<trashMs();}
-// Jours restants avant l'effacement, 1 au moins — PURE (testée).
-function trashLeft(at,now){return Math.max(1,Math.min(trashDays(),Math.ceil((at+trashMs()-(now==null?Date.now():now))/86400000)));}
+/* A1172 — LES JOURS DE LA CORBEILLE SONT CEUX DU CALENDRIER, comme l'historique des sessions (« Aujourd'hui », « Hier »)
+   et l'échéance de revérification (A1111) : un élément supprimé hier à 23 h se disait « supprimé aujourd'hui » le
+   lendemain à 8 h, parce que 9 h ne font pas 24 h. Écart en jours de calendrier local de `a` à `b` — PURE (testée). */
+function trashJc(a,b){const x=new Date(a),y=new Date(b);
+  return Math.round((new Date(y.getFullYear(),y.getMonth(),y.getDate())-new Date(x.getFullYear(),x.getMonth(),x.getDate()))/86400000);}
+// Jours restants avant l'effacement (jusqu'au jour de calendrier où il tombe), 1 au moins — PURE (testée).
+function trashLeft(at,now){return Math.max(1,Math.min(trashDays(),trashJc(now==null?Date.now():now,at+trashMs())));}
 // « supprimé aujourd'hui · effacé dans 30 jours » — PURE (testée).
-function trashQuand(at,now){now=now==null?Date.now():now;const j=Math.max(0,Math.floor((now-at)/86400000)),r=trashLeft(at,now);
+function trashQuand(at,now){now=now==null?Date.now():now;const j=Math.max(0,trashJc(at,now)),r=trashLeft(at,now);
   return 'supprimé '+(j===0?'aujourd’hui':j===1?'hier':'il y a '+j+' jours')+' · effacé dans '+r+' jour'+(r>1?'s':'');}
 const trashKeeps=o=>trashIn(o)&&!linkShared()&&canEditFiche(o);
 /* Ce que la corbeille contient, en LÉGER (jamais les images en mémoire) : relu du disque — la seule source. */
@@ -48184,7 +48189,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
     QR_ECW,QR_BLK,QR_MAXVER,QR_EXP,QR_LOG,
     sharePayload,shareCan,shareFold,shareStateHash,shareOffset,slFoldSan,
     slSdpExtract,slSdpRebuild,slRpcPack,slRpcReply,slRpcUnpack,slHub,
-    slWirePair,slServe,shareStateLive,attPathSpace,attRecSpace,attRefSpaces,attPlan,attFetchPaths,attMayDelete,attRelink,attIntrouvable,attCiteIds,attDelSur,trashIn,trashRowIn,trashLeft,trashQuand,TRASH_GONE,trashDaysNorm,imgCarteNorm,admOrphNorm,admOrphMur,admOrphDit,attSplitPlan,quotasNorm,quotaErrInfo,quotaUsageNorm,quotaRepere,slClient,slHostIo,slChanWire,slPcHost,slPcGuest,slPairPack,slPairUnpack,
+    slWirePair,slServe,shareStateLive,attPathSpace,attRecSpace,attRefSpaces,attPlan,attFetchPaths,attMayDelete,attRelink,attIntrouvable,attCiteIds,attDelSur,trashIn,trashRowIn,trashLeft,trashQuand,trashJc,TRASH_GONE,trashDaysNorm,imgCarteNorm,admOrphNorm,admOrphMur,admOrphDit,attSplitPlan,quotasNorm,quotaErrInfo,quotaUsageNorm,quotaRepere,slClient,slHostIo,slChanWire,slPcHost,slPcGuest,slPairPack,slPairUnpack,
     ltParse,ltTx,ltRx,ltRxFeed,ltRxBytes,ltSnapPack,ltSnapUnpack,
     qrSelftest,qrEncodeB,blankFiche,
     shareSnap,shareDiff,
