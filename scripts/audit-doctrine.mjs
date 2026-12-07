@@ -18265,7 +18265,7 @@ await sec('v6.17 · A1176-A1177 — la conduite : un geste par rangée, « Retir
   await page.setViewportSize({width:320,height:640});
   const z=await page.evaluate(async()=>{applyZoom(130);await __acCalme(300);document.getElementById('cbTimers').click();await __acCalme(400);
     const big=document.querySelector('.rt-dock.cd .tmcard.tm-big'),val=big&&big.querySelector('.tm-val');if(!val)return null;const vb=val.getBoundingClientRect(),bb=big.getBoundingClientRect();
-    const nx=big.querySelector('[data-tmnext]').getBoundingClientRect(),pa=big.querySelector('.tm-metro').getBoundingClientRect();
+    const nx=big.querySelector('[data-tmnext]').getBoundingClientRect(),pa=big.querySelector('.tm-main').getBoundingClientRect();
     return {val:[Math.round(vb.left),Math.round(vb.right)],carte:[Math.round(bb.left),Math.round(bb.right)],deb:val.scrollWidth-val.clientWidth,pause:Math.round(pa.right),chev:pa.left>=vb.right-1||pa.top>=vb.bottom-1,nx:Math.round(nx.width)};});
   t('A1178 · la Conduite a la tête d’un écran : « Aide » pour revenir, le nom de l’aide, la durée ; un compteur = une rangée de geste, ni « − » ni « Remettre à zéro »',r.a.cd&&/^Aide$/.test(r.a.retour)&&/Arrêt cardiaque/.test(r.a.tete)&&/^\d\d:\d\d/.test(r.a.duree)&&r.a.n===2&&r.a.dec===0,JSON.stringify(r.a));
   t('A1176 · avant le premier geste : ni étiquette ni « dernière fois » ; le bouton dit « ＋ 1 mg », 44 px au moins',r.a.v==='0'&&!r.a.tag&&!r.a.log&&/＋ 1 mg/.test(r.b.btn)&&r.a.bh>=44,JSON.stringify(r.a));
@@ -18296,13 +18296,13 @@ await sec('v6.19 · A1179-A1180 — la carte du cycle : ce qui vient, le signal 
     document.getElementById('cbTimers').click();await __acCalme(500);
     if(!t.running){document.getElementById('tmcard-'+d.id).querySelector('.tm-main').click();await __acCalme(400);}
     const dock=document.querySelector('.rt-dock.cd'),card=document.getElementById('tmcard-'+d.id),q=x=>card.querySelector(x),bx=e=>e.getBoundingClientRect();
-    const av=q('.tm-avant'),nx=q('.tm-next'),mt=q('.tm-metro'),pa=q('.tm-halt'),lab=q('.tm-label'),vl=q('.tm-val');
-    const o={def:[d.pre,d.metro],avant:av&&av.textContent.trim(),a:nx&&nx.querySelector('.tn-a').textContent.trim(),b:nx&&nx.querySelector('.tn-b').textContent.trim(),nh:nx&&bx(nx).height,
+    const av=q('.tm-avant'),nx=q('.tm-next'),mt=dock.querySelector('.cd-foot .tm-metro'),pa=q('.tm-halt'),pz=q('.tm-main'),cbl=document.getElementById('cdBloc'),lab=q('.tm-label'),vl=q('.tm-val');
+    const o={def:[d.pre,d.metro],avant:av&&av.textContent.trim(),a:nx&&nx.querySelector('.tn-a').textContent.trim(),b:nx&&(nx.querySelector('.tn-b')||{textContent:''}).textContent.trim(),nh:nx&&bx(nx).height,
       lab:!!lab&&lab.offsetParent!==null,fond:getComputedStyle(dock).backgroundColor,carte:getComputedStyle(card).backgroundColor,
-      memeRang:!!mt&&bx(mt).left>=bx(vl).right&&bx(mt).top>=bx(vl).top-2&&bx(mt).bottom<=bx(vl).bottom+2,mh:mt&&bx(mt).height,sousBouton:!!pa&&Math.abs(bx(pa).top-bx(nx).top)<2&&bx(pa).left>=bx(nx).right&&bx(pa).height>=44,haut:Math.round(bx(card).height),pauseVue:!!(q('.tm-main')&&q('.tm-main').offsetParent),unLigne:Math.abs(bx(av).top-bx(q('.tm-cyc')).top)<6,
+      memeRang:!!mt&&!q('.tm-metro')&&bx(mt).left>=bx(cbl).right&&Math.abs(bx(mt).top-bx(cbl).top)<2&&bx(mt).right<=bx(dock).right,pauseRang:!!pz&&bx(pz).left>=bx(vl).right-1&&bx(pz).top>=bx(vl).top-2&&bx(pz).bottom<=bx(vl).bottom+2&&bx(pz).height>=44&&bx(pz).width>=44,barre:bx(q('.tm-bar-wrap')).height,bord:getComputedStyle(pa).borderTopWidth,mh:mt&&bx(mt).height,sousBouton:!!pa&&Math.abs(bx(pa).top-bx(nx).top)<2&&bx(pa).left>=bx(nx).right&&bx(pa).height>=44,haut:Math.round(bx(card).height),pauseVue:!!(q('.tm-main')&&q('.tm-main').offsetParent),unLigne:Math.abs(bx(av).top-bx(q('.tm-cyc')).top)<6,
       rappel:[...dock.querySelectorAll('.gst-r')].map(x=>x.textContent.trim()),rapLigne:[...dock.querySelectorAll('.gst-s')].every(x=>x.getBoundingClientRect().height<50),rapTaille:[...dock.querySelectorAll('.gst-s')].every(x=>new Set([...x.querySelectorAll('.gst-log,.cn-ago,.gst-r')].map(e=>getComputedStyle(e).fontSize)).size<=1)};
     /* Le métronome : un toucher l'allume (le point bat), un second l'éteint ; en pause il se tait. */
-    mt.click();await __acCalme(250);o.on=[mt.getAttribute('aria-pressed'),card.classList.contains('metro'),metroBpm()];
+    mt.click();await __acCalme(250);o.on=[mt.getAttribute('aria-pressed'),document.getElementById('cdFoot').classList.contains('metro'),metroBpm()];
     /* A1180 : « RACS » note l'heure et arrête le cycle (le métronome se tait) ; la carte dit « RACS depuis ». */
     const cy0=t.cycles,ev0=(R.events||[]).length;
     pa.click();await __acCalme(400);o.pause=metroBpm();
@@ -18329,9 +18329,10 @@ await sec('v6.19 · A1179-A1180 — la carte du cycle : ce qui vient, le signal 
     return o;});
   t('A1179 · ACR d’exemple : le cycle porte un signal 10 s avant la fin et un métronome à 110',r.def[0]===10&&r.def[1]===110,JSON.stringify(r.def));
   t('A1179 · la carte dit ce qui vient : « Analyse du rythme dans », puis le temps — le nom du minuteur ne se répète pas',r.avant==='Analyse du rythme dans'&&!r.lab,JSON.stringify([r.avant,r.lab]));
-  t('A1179 · le bouton dit ce qu’on confirme et la suite : « Analyse du rythme », « puis cycle 2 », 56 px',/^Analyse du rythme$/.test(r.a)&&r.b==='puis cycle 2'&&r.nh>=56,JSON.stringify([r.a,r.b,r.nh]));
+  t('A1179 · le bouton dit ce qu’on confirme : « Analyse du rythme », 56 px, sans seconde ligne (A1182)',/^Analyse du rythme$/.test(r.a)&&r.b===''&&r.nh>=56,JSON.stringify([r.a,r.b,r.nh]));
   t('A1179 · le fond de la Conduite n’est pas celui des cartes (gris sous des cartes blanches)',r.fond!==r.carte&&r.fond!=='rgba(0, 0, 0, 0)',JSON.stringify([r.fond,r.carte]));
-  t('A1180 · carte resserrée : « Cycle 1 · Analyse du rythme dans » sur une ligne, le métronome à côté du temps, 44 px ; moins de 215 px de haut (mesuré avant : 420)',r.unLigne&&r.memeRang&&r.mh>=44&&r.haut<215,JSON.stringify([r.unLigne,r.memeRang,r.mh,r.haut]));
+  t('A1180 · carte resserrée : « Cycle 1 · Analyse du rythme dans » sur une ligne ; moins de 215 px de haut (mesuré avant : 420)',r.unLigne&&r.haut<215,JSON.stringify([r.unLigne,r.haut]));
+  t('A1182 · carte allégée : le métronome hors de la carte, dans la rangée du bas à droite de « Revenir à l’aide », 44 px ; « Pause » à droite du temps, 44 px ; barre de 4 px ; « RACS » au contour d’1 px',r.memeRang&&r.mh>=44&&r.pauseRang&&r.barre===4&&r.bord==='1px',JSON.stringify([r.memeRang,r.mh,r.pauseRang,r.barre,r.bord]));
   t('A1180 · « RACS » à côté du bouton plein, à sa hauteur ; « Pause » reste, à côté du temps',r.sousBouton&&r.pauseVue,JSON.stringify([r.sousBouton,r.pauseVue]));
   t('A1180 · « RACS » : une heure notée, le cycle à l’arrêt, « RACS depuis 00:0n », un seul bouton — « Nouvel arrêt | reprendre la RCP », 56 px ; la Conduite reste ouverte',
     r.halt.cls&&r.halt.avant==='RACS depuis'&&/^00:0\d$/.test(r.halt.val)&&r.halt.arret&&r.halt.la==='RACS'&&r.halt.ev===1&&r.halt.ref==='1'&&/^Nouvel arrêt \| reprendre la RCP$/.test(r.halt.rs)&&r.halt.rh>=56&&r.halt.pleins==='tm-btn tm-next tm-resume'&&r.halt.cd,JSON.stringify(r.halt));
@@ -18339,24 +18340,27 @@ await sec('v6.19 · A1179-A1180 — la carte du cycle : ce qui vient, le signal 
   t('A1180 · « Nouvel arrêt » : une heure notée, le cycle repart de zéro, un cycle de plus',r.reprise.run&&r.reprise.cy===1&&r.reprise.la[0]==='Nouvel arrêt'&&r.reprise.la[1]==='RACS'&&!r.reprise.halt&&r.reprise.el>=0&&r.reprise.el<=2,JSON.stringify(r.reprise));
   t('A1179 · le métronome : un toucher l’allume, la pause le tait, la reprise le rend, un toucher l’éteint',r.on[0]==='true'&&r.on[1]&&r.on[2]===110&&r.pause===0&&r.repris===110&&r.off[0]==='false'&&r.off[1]===0&&!r.off[2],JSON.stringify([r.on,r.pause,r.repris,r.off]));
   t('A1179 · le signal d’avant : rien à 30 s, une fois dans la fenêtre, jamais deux fois par cycle',r.tot&&r.dans&&r.unefois,JSON.stringify([r.tot,r.dans,r.unefois]));
-  t('A1179 · le bouton relance : un cycle de plus, « Cycle 3 », « puis cycle 4 » (après une reprise)',r.suite[0]===1&&r.suite[1]==='puis cycle 4'&&/Cycle 3/i.test(r.suite[2]||''),JSON.stringify(r.suite));
+  t('A1179 · le bouton relance : un cycle de plus, « Cycle 3 » (après une reprise)',r.suite[0]===1&&/Cycle 3/i.test(r.suite[2]||''),JSON.stringify(r.suite));
   t('A1179 · le geste à passages dit sa règle, « 1 fois sur 2 », sur la ligne de « il y a », à la même taille (A1181)',r.rappel.some(x=>x==='1 fois sur 2')&&r.rapLigne&&r.rapTaille,JSON.stringify(r.rappel));
   /* A1181 : l'arrêt se MAINTIENT — un vrai toucher bref ne fait rien, l'appui de 0,8 s arrête. */
-  {const bh=await page.evaluate(()=>{const b=document.querySelector('.rt-dock.cd [data-tmhalt]'),r=b.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,sub:(b.querySelector('.th-b')||{}).textContent,h:r.height};});
+  {const bh=await page.evaluate(()=>{const b=document.querySelector('.rt-dock.cd [data-tmhalt]'),r=b.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,sub:(b.querySelector('.th-b')||{}).textContent,vis:getComputedStyle(b.querySelector('.th-b')).visibility,h:r.height};});
   await page.mouse.click(bh.x,bh.y);await calme(page,300);
   const bref=await page.evaluate(()=>!!document.querySelector('.rt-dock.cd .tmcard.halt'));
+  const mot=await page.evaluate(()=>{const b=document.querySelector('.rt-dock.cd [data-tmhalt]'),v=x=>getComputedStyle(b.querySelector(x)).visibility;return b.classList.contains('hint')&&v('.th-b')==='visible'&&v('.th-a')==='hidden';});
   await page.mouse.move(bh.x,bh.y);await page.mouse.down();await page.waitForTimeout(300);   // horloge : la jauge de l'appui long en cours
   const jauge=await page.evaluate(()=>{const b=document.querySelector('.rt-dock.cd [data-tmhalt]');return !!b&&b.classList.contains('holding')&&/RACS/.test(b.textContent);});
   await page.waitForTimeout(700);   // horloge : la durée de l'appui long (0,8 s)
   await page.mouse.up();await calme(page,400);
+  const repos=bh.vis==='hidden';
   const tenu=await page.evaluate(async()=>{const h=!!document.querySelector('.rt-dock.cd .tmcard.halt');const rs=document.querySelector('[data-tmresume]');if(rs){rs.click();await __acCalme(400);}return h;});
-  t('A1181 · « RACS » se maintient : le mot « maintenir » dans le bouton, un toucher bref ne fait rien, la jauge garde le libellé, 0,8 s arrête le cycle ; « Nouvel arrêt » reste un toucher',
-    bh.sub==='maintenir'&&bh.h>=56&&!bref&&jauge&&tenu,JSON.stringify([bh.sub,bh.h,bref,jauge,tenu]));}
+  t('A1181 · « RACS » se maintient : un toucher bref ne fait rien, la jauge garde le libellé, 0,8 s arrête le cycle ; « Nouvel arrêt » reste un toucher',
+    bh.h>=56&&!bref&&jauge&&tenu,JSON.stringify([bh.h,bref,jauge,tenu]));
+  t('A1182 · « RACS » seul au repos ; après un toucher trop bref, « maintenir » s’écrit à sa place, le bouton ne change pas de taille',bh.sub==='maintenir'&&repos&&mot,JSON.stringify([bh.sub,repos,mot]));}
   /* Très étroit : rien ne se recouvre, rien n'est coupé. */
   await page.setViewportSize({width:320,height:640});
-  const z=await page.evaluate(async()=>{applyZoom(130);await __acCalme(500);const c=document.querySelector('.rt-dock.cd .tm-big'),bx=e=>e.getBoundingClientRect(),m=c.querySelector('.tm-metro'),p=c.querySelector('.tm-halt'),a=c.querySelector('.tn-a'),k=bx(c);
-    return {recouvre:!(bx(p).bottom<=bx(m).top+1||bx(m).bottom<=bx(p).top+1||bx(p).right<=bx(m).left+1),coupe:a.scrollWidth>a.clientWidth+1,dans:bx(m).right<=k.right+1&&bx(p).left>=k.left-1,cyc:bx(c.querySelector('.tm-cyc')).height};});
-  t('A1179 · à 320 px et 130 % : « RACS » et le métronome ne se recouvrent pas, le libellé du bouton n’est pas coupé, « Cycle 1 » sur une ligne',!z.recouvre&&!z.coupe&&z.dans&&z.cyc<30,JSON.stringify(z));
+  const z=await page.evaluate(async()=>{applyZoom(130);await __acCalme(500);const c=document.querySelector('.rt-dock.cd .tm-big'),bx=e=>e.getBoundingClientRect(),m=document.querySelector('.cd-foot .tm-metro'),cb=document.getElementById('cdBloc'),p=c.querySelector('.tm-halt'),a=c.querySelector('.tn-a'),k=bx(c);
+    return {recouvre:!(bx(cb).right<=bx(m).left+1),coupe:a.scrollWidth>a.clientWidth+1,dans:bx(m).right<=k.right+1&&bx(p).left>=k.left-1&&bx(cb).width>=100,cyc:bx(c.querySelector('.tm-cyc')).height};});
+  t('A1179 · à 320 px et 130 % : « Revenir à l’aide » et le métronome ne se recouvrent pas, le libellé du bouton n’est pas coupé, « Cycle 1 » sur une ligne',!z.recouvre&&!z.coupe&&z.dans&&z.cyc<30,JSON.stringify(z));
   await page.close();
 });
 const bilanSec=sec.bilan();

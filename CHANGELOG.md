@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## [6.20.2] — 2026-12-07
+La carte du cycle allégée, d'après un essai accepté par l'auteur (A1182, `docs/decisions/lot-v6-20-2.md`). Rien n'est
+retiré de la Conduite. Rien à faire sur le serveur.
+
+- **Le métronome est dans la rangée du bas**, à droite de « ‹ Revenir à l'aide », comme dans la maquette.
+- **« RACS » s'écrit seul**, en contour neutre. Il se maintient toujours 0,8 s ; « maintenir » ne s'affiche qu'un
+  instant, à la place du mot, après un toucher trop bref.
+- **« Pause »** est un rond de 44 px à droite du temps. Le bouton plein n'a plus de seconde ligne « puis cycle n », et
+  la barre du cycle est plus fine.
+
 ## [6.20.1] — 2026-12-07
 Deux retours de l'auteur sur la v6.20.0 (A1181, `docs/decisions/lot-v6-20-1.md`). Rien à faire sur le serveur.
 
@@ -339,18 +349,3 @@ l'app en marche, A1103-A1107). Rien à faire sur le serveur ; aucun changement d
 - Passés au crible sans autre défaut : dix tailles d'écran en clair et en sombre, texte à 100, 115 et 130 % ; chaque
   contrôle de 18 écrans et des menus qu'ils ouvrent ; 50 parcours aléatoires de 40 gestes ; une session complète ;
   la rotation d'une tablette en session ; un export réimporté sur un appareil neuf, identique champ par champ.
-
-## [6.12.4] — 2026-12-04
-Chasse aux bugs (demandée par l'auteur ; chaque défaut reproduit et mesuré dans l'app en marche, A1099-A1101). Rien à
-faire sur le serveur ; aucun changement du modèle.
-
-- **« Apprendre » : la semaine commence le lundi (A1100).** Les cas de la semaine, leur « ✓ fait cette semaine » et le
-  sujet de révision changeaient le samedi à minuit, et trois fois autour du Nouvel An (le 1ᵉʳ janvier formait une
-  semaine d'un jour). La semaine suit désormais le calendrier (ISO 8601), changement d'heure compris.
-- **Au téléphone, le champ de recherche garde toute sa largeur sous une catégorie (A1101).** Choisie par le titre
-  « Afficher ▾ », une catégorie rétrécissait le champ (290 px au lieu de 346, texte coupé) et le glissait entre
-  « 1 élément » et « Tout afficher ».
-- **Les replis de la Veille répondent au survol (A1099)** — « Essais », « Autres études », « HAS, autres sujets »,
-  « SFMU, autres sujets », « Voir la demande » : « Afficher » se souligne, comme tout ce qui se clique.
-- Outillage : le banc du survol coupe le réseau et sème ses parutions — la section Veille était rouge une passe sur
-  deux en CI, selon ce que PubMed et la HAS renvoyaient.

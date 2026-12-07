@@ -10753,15 +10753,18 @@
   .rt-dock.cd .tmcard.tm-big>*,.rt-dock.cd .tmcard.tm-big .tm-ctrl>*{grid-column:1/-1;order:10}
   .rt-dock.cd .tmcard.tm-big>.tm-ctrl{display:contents}
   .rt-dock.cd .tmcard.tm-big>.tm-val{grid-column:1/span 2;order:3}
-  .rt-dock.cd .tmcard.tm-big.run>.tm-avant{grid-column:2/span 2}
-  .rt-dock.cd .tmcard.tm-big.run .tm-ctrl>.tm-main::after{content:'';position:absolute;inset:-6px}
-  .rt-dock.cd .tmcard.tm-big.run .tm-ctrl>.tm-main{grid-column:4;order:2;justify-self:end;position:relative;flex:none;width:32px;height:32px;min-height:32px;margin-block:-7px;padding:0;justify-content:center;gap:0;border:1px solid var(--line-strong);border-radius:999px;color:var(--sys-ink);font-size:0}
+  /* A1182 — la carte ALLÉGÉE : « Pause » à droite du temps (44 px), le métronome parti dans la rangée du bas, « RACS » en contour neutre. */
+  .rt-dock.cd .tmcard.tm-big.run .tm-ctrl>.tm-main{grid-column:3/-1;order:4;justify-self:end;flex:none;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;gap:0;border:1px solid var(--line-strong);border-radius:999px;color:var(--sys-ink);font-size:0}
   .rt-dock.cd .tmcard.tm-big:not(.run) .tm-halt,.rt-dock.cd .tmcard.tm-big.halt :is(.tm-main,.tm-bar-wrap,.tm-stop){display:none}
   .rt-dock.cd .tmcard.tm-big.has-halt .tm-ctrl>.tm-next{grid-column:1/span 3}
   .rt-dock.cd .tmcard.tm-big.halt .tm-ctrl>.tm-next{display:flex;grid-column:1/-1;margin-top:8px}
   .rt-dock:not(.cd) :is(.tm-halt,.tm-resume){display:none}
-  .rt-dock.cd .tmcard.tm-big .tm-ctrl>.tm-halt{grid-column:4;order:8;flex:none;min-height:56px;padding-inline:16px;border:2px solid var(--act);border-radius:var(--r-4);background:var(--work);color:var(--act);font-size:var(--t-step);font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.15}
-  .tm-halt .th-b{font-size:var(--t-cap);font-weight:600}
+  .rt-dock.cd .tmcard.tm-big .tm-ctrl>.tm-halt{grid-column:4;order:8;flex:none;min-height:56px;padding-inline:16px;border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work);color:var(--sys-ink);font-size:var(--t-step);font-weight:800;display:grid;place-items:center;line-height:1.15}
+  /* A1182 : « RACS » seul ; « maintenir » ne s'écrit qu'après un toucher trop bref, À LA PLACE du mot (même case : le bouton ne bouge pas). */
+  .tm-halt>*{grid-area:1/1}
+  .tm-halt .th-b{visibility:hidden;font-size:var(--t-meta);font-weight:700}
+  .tm-halt.hint .th-a{visibility:hidden}
+  .tm-halt.hint .th-b{visibility:visible}
   .rt-dock.cd .tmcard.tm-big .tm-ctrl>.tm-halt.holding{background-image:linear-gradient(color-mix(in srgb,var(--act) 28%,transparent),color-mix(in srgb,var(--act) 28%,transparent));background-repeat:no-repeat;background-size:0% 100%;animation:holdfill var(--hold-ms,.8s) linear forwards}
   /* A1179 — la phrase du cycle (« Analyse du rythme dans » puis le temps), le bouton à deux lignes, le métronome. */
   .rt-dock.cd .tmcard.tm-big>.tm-label{display:none}
@@ -10773,23 +10776,21 @@
   .tm-next{flex-direction:column;gap:0;line-height:1.15;white-space:normal}
   .tm-next .tn-a{display:inline-flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
   .tm-next .tn-b{font-size:var(--t-meta);font-weight:600;opacity:.85}
-  .rt-dock.cd .tmcard.tm-big .tm-ctrl>.tm-metro{order:5;grid-column:3/-1;justify-self:end;flex:none;min-height:44px;padding-inline:12px;gap:8px;border:1px solid var(--line-strong);border-radius:999px;background:var(--work);color:var(--sys-ink);font-size:var(--t-body);font-weight:700}
-  .rt-dock .tmcard .tm-metro[aria-pressed="true"]{border-color:var(--act);color:var(--act)}
-  [data-theme="dark"] .rt-dock .tmcard .tm-metro[aria-pressed="true"]{border-color:var(--sys-ink);color:var(--sys-ink)}
+  .cd-foot .tm-metro{flex:none;display:flex;align-items:center;min-height:48px;padding-inline:12px;gap:8px;border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work);color:var(--sys-ink);font-size:var(--t-body);font-weight:700}
+  .rt-dock .tm-metro[aria-pressed="true"]{border-color:var(--act);color:var(--act)}
+  [data-theme="dark"] .rt-dock .tm-metro[aria-pressed="true"]{border-color:var(--sys-ink);color:var(--sys-ink)}
   .tm-mt{display:grid;justify-items:start;line-height:1.15;font-size:var(--t-meta);font-weight:700}
   .tm-mt b{font-family:var(--f-mono);font-size:var(--t-body)}
   .tm-beat{flex:none;width:10px;height:10px;border-radius:999px;border:2px solid currentColor}
-  .tmcard.metro .tm-beat{background:currentColor}
-  @media (prefers-reduced-motion:no-preference){.tmcard.metro .tm-beat{animation:cdBeat var(--beat,.545s) linear infinite}}
+  .cd-foot.metro .tm-beat{background:currentColor}
+  @media (prefers-reduced-motion:no-preference){.cd-foot.metro .tm-beat{animation:cdBeat var(--beat,.545s) linear infinite}}
   @keyframes cdBeat{0%{transform:scale(1.5);opacity:1}35%{transform:scale(1);opacity:.45}100%{transform:scale(1);opacity:.45}}
-  .rt-dock:not(.cd) .tm-metro{display:none}
   /* Très étroit (320 px à 130 %) : les deux commandes l'une sous l'autre, le libellé du bouton sur deux lignes — rien de coupé (règle 10 : palier zw, pas media query). */
   html.zw360 .rt-dock.cd .tmcard.tm-big>.tm-avant{grid-column:1/-1}
   html.zw360 .rt-dock.cd .tmcard.tm-big>.tm-avant::before{content:none}
   html.zw360 .rt-dock.cd .tmcard.tm-big>.tm-val{grid-column:1/-1}
-  html.zw360 .rt-dock.cd .tmcard.tm-big.run .tm-ctrl>.tm-main{grid-column:1/span 2;justify-self:start;order:4;width:44px;height:44px;min-height:44px;margin-block:0}
-  html.zw360 .rt-dock.cd .tmcard.tm-big.run>.tm-avant{grid-column:1/-1}
-  html.zw360 .rt-dock.cd .tmcard.tm-big .tm-ctrl>.tm-metro{grid-column:3/-1;order:5}
+  html.zw360 .rt-dock.cd .tmcard.tm-big.run .tm-ctrl>.tm-main{grid-column:1/-1;justify-self:start}
+  html.zw360 .cd-foot .tm-mt{font-size:0}
   html.zw360 .rt-dock.cd .tmcard.tm-big.has-halt .tm-ctrl>.tm-next{grid-column:1/-1}
   html.zw360 .rt-dock.cd .tmcard.tm-big:not(.halt) .tm-ctrl>.tm-halt{grid-column:1/-1;order:9;min-height:44px;margin-top:8px}
   html.zw360 .rt-dock.cd .tm-next .tn-a{white-space:normal;text-align:center}
@@ -10797,7 +10798,7 @@
   .gst-r{color:var(--sys-ink-2)}
   .gst-log:not(:empty)+.gst-r::before{content:'· '}
   .rt-dock:not(.cd) .gst-r{display:none}
-  .rt-dock.cd .tmcard.tm-big .tm-bar-wrap{order:6;height:8px;border-radius:999px;margin:4px 0 12px}
+  .rt-dock.cd .tmcard.tm-big .tm-bar-wrap{order:6;height:4px;border-radius:999px;margin:4px 0 12px}
   .rt-dock.cd .tmcard.tm-big .tm-bar{background:var(--act)}
   .rt-dock.cd .tmcard.tm-big .tm-stop{order:7}
   .rt-dock.cd .tmcard.tm-big .tm-next{order:8;min-height:56px;background:var(--act);color:var(--on-primary);font-size:var(--t-step);border-radius:var(--r-4)}
@@ -10826,7 +10827,8 @@
   .rt-dock.cd .la-l{font-size:var(--t-item)}
   .rt-dock.cd .la-x{min-height:40px;padding-inline:14px;border:1px solid var(--line-strong);border-radius:var(--r-3);background:var(--work);color:var(--sys-ink);font-size:var(--t-body)}
   /* Le bloc en cours, collé au-dessus du quai : on ne perd jamais où l'on en est dans l'aide. */
-  .cd-bloc{position:sticky;bottom:0;z-index:2;order:99;margin-top:auto !important;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px 6px 16px;border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work);box-shadow:0 0 0 14px var(--cd-bg),0 48px 0 14px var(--cd-bg),0 96px 0 14px var(--cd-bg);color:var(--act);text-align:left;font-size:var(--t-body);font-weight:700}   /* la jupe : rien ne défile entre la rangée et le quai */
+  .cd-foot{position:sticky;bottom:0;z-index:2;order:99;margin-top:auto !important;display:flex;align-items:stretch;gap:8px;border-radius:var(--r-4);box-shadow:0 0 0 14px var(--cd-bg),0 48px 0 14px var(--cd-bg),0 96px 0 14px var(--cd-bg);background:var(--cd-bg)}
+  .cd-bloc{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px 6px 16px;border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work);color:var(--act);text-align:left;font-size:var(--t-body);font-weight:700}   /* la jupe : rien ne défile entre la rangée et le quai */
   .cd-bl{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cd-bl small{display:block;overflow:hidden;text-overflow:ellipsis;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   .la:empty{display:none}
