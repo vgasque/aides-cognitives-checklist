@@ -10760,7 +10760,9 @@
   .rt-dock.cd .tmcard.tm-big.has-halt .tm-ctrl>.tm-next{grid-column:1/span 3}
   .rt-dock.cd .tmcard.tm-big.halt .tm-ctrl>.tm-next{display:flex;grid-column:1/-1;margin-top:8px}
   .rt-dock:not(.cd) :is(.tm-halt,.tm-resume){display:none}
-  .rt-dock.cd .tmcard.tm-big .tm-ctrl>.tm-halt{grid-column:4;order:8;flex:none;min-height:56px;padding-inline:16px;border:2px solid var(--act);border-radius:var(--r-4);background:var(--work);color:var(--act);font-size:var(--t-step);font-weight:800}
+  .rt-dock.cd .tmcard.tm-big .tm-ctrl>.tm-halt{grid-column:4;order:8;flex:none;min-height:56px;padding-inline:16px;border:2px solid var(--act);border-radius:var(--r-4);background:var(--work);color:var(--act);font-size:var(--t-step);font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.15}
+  .tm-halt .th-b{font-size:var(--t-cap);font-weight:600}
+  .rt-dock.cd .tmcard.tm-big .tm-ctrl>.tm-halt.holding{background-image:linear-gradient(color-mix(in srgb,var(--act) 28%,transparent),color-mix(in srgb,var(--act) 28%,transparent));background-repeat:no-repeat;background-size:0% 100%;animation:holdfill var(--hold-ms,.8s) linear forwards}
   /* A1179 — la phrase du cycle (« Analyse du rythme dans » puis le temps), le bouton à deux lignes, le métronome. */
   .rt-dock.cd .tmcard.tm-big>.tm-label{display:none}
   .rt-dock.cd .tmcard.tm-big>.tm-cyc{grid-column:1;order:1;margin:0;font-size:var(--t-body);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sys-ink-2)}
@@ -10805,6 +10807,8 @@
   .rt-dock.cd .gst{padding:14px 12px 14px 16px;column-gap:14px}
   .rt-dock.cd .gst-n{font-size:var(--t-step)}
   .rt-dock.cd .gst-s{font-size:var(--t-body);color:var(--sys-ink)}
+  .rt-dock.cd .gst .gst-log{margin-top:0;font-size:inherit;font-weight:600;color:var(--sys-ink);font-variant-numeric:tabular-nums}   /* A1181 : une seule taille sur la ligne (le journal héritait des 11 px de `.cn-log`) */
+  .rt-dock.cd .gst .gst-log .cn-ago{font-weight:inherit}
   .rt-dock.cd .gst .cn-btn.gst-go{min-height:60px;border:2px solid var(--act);border-radius:var(--r-4);background:var(--work);color:var(--act);font-size:var(--t-item)}
   [data-theme="dark"] .rt-dock.cd .gst .cn-btn.gst-go{border-color:var(--sys-ink);color:var(--sys-ink)}
   .rt-dock.cd .gst-l+.la,.rt-dock.cd .rt-grid+.tk-head{margin-top:4px}

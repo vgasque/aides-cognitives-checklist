@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## [6.20.1] — 2026-12-07
+Deux retours de l'auteur sur la v6.20.0 (A1181, `docs/decisions/lot-v6-20-1.md`). Rien à faire sur le serveur.
+
+- **« RACS » se maintient** : un appui de 0,8 s, avec une jauge, pour ne pas arrêter le cycle par erreur. Le bouton le
+  dit (« maintenir »). « Nouvel arrêt » reste un simple toucher.
+- **La ligne d'un geste a une seule taille** (13,5 px), l'heure à l'encre et la règle en gris, comme la maquette, et
+  elle est plus courte : « il y a 00:10 · 1 fois sur 2 ».
+
 ## [6.20.0] — 2026-12-07
 La carte du cycle resserrée, « Revenir à l'aide », RACS puis nouvel arrêt (A1180, `docs/decisions/lot-v6-20.md`), après
 le retour de l'auteur sur la v6.19.0. Rien à faire sur le serveur ; deux champs facultatifs de plus sur un minuteur
@@ -346,20 +354,3 @@ faire sur le serveur ; aucun changement du modèle.
   « SFMU, autres sujets », « Voir la demande » : « Afficher » se souligne, comme tout ce qui se clique.
 - Outillage : le banc du survol coupe le réseau et sème ses parutions — la section Veille était rouge une passe sur
   deux en CI, selon ce que PubMed et la HAS renvoyaient.
-
-## [6.12.3] — 2026-12-04
-Audit de sécurité (demandé par l'auteur, failles reproduites sur banc local) : deux prises de contrôle durables d'un
-compte fermées, l'inscription réparée, la connexion durcie au tableau de bord (A1096-A1098). **Serveur à rejouer**
-(`supabase/schema.sql`) ; aucun changement d'`index.html` (l'app ne change jamais d'adresse, de numéro ni de mot de
-passe).
-- Changement d'identité gelé en base (`forbid_identity_change`, déclencheur sur `auth.users`) : `PUT /auth/v1/user`
-  ne peut plus changer l'adresse e-mail ni le numéro d'un compte. Fermait une prise de contrôle permanente — y compris
-  depuis un poste partagé, qui porte un vrai jeton du compte — quand « Confirm email » est désactivé.
-- Inscription réparée (`forbid_passwords`) : au signup par code, GoTrue pose un mot de passe provisoire aléatoire que
-  le garde-fou rejetait, bloquant toute création de compte ; il est désormais vidé à l'inscription, et seule la pose
-  d'un mot de passe par une session reste refusée.
-- Déploiement (doc opposable + modèle d'e-mail) : code de connexion à 8 chiffres valable 10 minutes (au lieu de 6 et
-  1 h), débit de vérification à abaisser, CAPTCHA conseillé ; sur une instance réelle, activer la validation des
-  comptes ou fermer l'inscription publique (sinon un compte auto-inscrit atteint la clé IA de l'établissement).
-- Vérifié sain, inchangé : isolation RLS (suite `rls-tests.sql` au vert), fonctions Edge, CSP, service worker,
-  mini-Markdown, épinglage CI, aucun secret dans l'historique git.

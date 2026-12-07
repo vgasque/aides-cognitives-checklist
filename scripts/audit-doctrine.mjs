@@ -18300,7 +18300,7 @@ await sec('v6.19 · A1179-A1180 — la carte du cycle : ce qui vient, le signal 
     const o={def:[d.pre,d.metro],avant:av&&av.textContent.trim(),a:nx&&nx.querySelector('.tn-a').textContent.trim(),b:nx&&nx.querySelector('.tn-b').textContent.trim(),nh:nx&&bx(nx).height,
       lab:!!lab&&lab.offsetParent!==null,fond:getComputedStyle(dock).backgroundColor,carte:getComputedStyle(card).backgroundColor,
       memeRang:!!mt&&bx(mt).left>=bx(vl).right&&bx(mt).top>=bx(vl).top-2&&bx(mt).bottom<=bx(vl).bottom+2,mh:mt&&bx(mt).height,sousBouton:!!pa&&Math.abs(bx(pa).top-bx(nx).top)<2&&bx(pa).left>=bx(nx).right&&bx(pa).height>=44,haut:Math.round(bx(card).height),pauseVue:!!(q('.tm-main')&&q('.tm-main').offsetParent),unLigne:Math.abs(bx(av).top-bx(q('.tm-cyc')).top)<6,
-      rappel:[...dock.querySelectorAll('.gst-r')].map(x=>x.textContent.trim()),rapLigne:[...dock.querySelectorAll('.gst-s')].every(x=>x.getBoundingClientRect().height<50)};
+      rappel:[...dock.querySelectorAll('.gst-r')].map(x=>x.textContent.trim()),rapLigne:[...dock.querySelectorAll('.gst-s')].every(x=>x.getBoundingClientRect().height<50),rapTaille:[...dock.querySelectorAll('.gst-s')].every(x=>new Set([...x.querySelectorAll('.gst-log,.cn-ago,.gst-r')].map(e=>getComputedStyle(e).fontSize)).size<=1)};
     /* Le métronome : un toucher l'allume (le point bat), un second l'éteint ; en pause il se tait. */
     mt.click();await __acCalme(250);o.on=[mt.getAttribute('aria-pressed'),card.classList.contains('metro'),metroBpm()];
     /* A1180 : « RACS » note l'heure et arrête le cycle (le métronome se tait) ; la carte dit « RACS depuis ». */
@@ -18340,7 +18340,18 @@ await sec('v6.19 · A1179-A1180 — la carte du cycle : ce qui vient, le signal 
   t('A1179 · le métronome : un toucher l’allume, la pause le tait, la reprise le rend, un toucher l’éteint',r.on[0]==='true'&&r.on[1]&&r.on[2]===110&&r.pause===0&&r.repris===110&&r.off[0]==='false'&&r.off[1]===0&&!r.off[2],JSON.stringify([r.on,r.pause,r.repris,r.off]));
   t('A1179 · le signal d’avant : rien à 30 s, une fois dans la fenêtre, jamais deux fois par cycle',r.tot&&r.dans&&r.unefois,JSON.stringify([r.tot,r.dans,r.unefois]));
   t('A1179 · le bouton relance : un cycle de plus, « Cycle 3 », « puis cycle 4 » (après une reprise)',r.suite[0]===1&&r.suite[1]==='puis cycle 4'&&/Cycle 3/i.test(r.suite[2]||''),JSON.stringify(r.suite));
-  t('A1179 · le geste à passages dit sa règle, « 1 passage sur 2 », sur la ligne de « il y a » (A1180)',r.rappel.some(x=>x==='1 passage sur 2')&&r.rapLigne,JSON.stringify(r.rappel));
+  t('A1179 · le geste à passages dit sa règle, « 1 fois sur 2 », sur la ligne de « il y a », à la même taille (A1181)',r.rappel.some(x=>x==='1 fois sur 2')&&r.rapLigne&&r.rapTaille,JSON.stringify(r.rappel));
+  /* A1181 : l'arrêt se MAINTIENT — un vrai toucher bref ne fait rien, l'appui de 0,8 s arrête. */
+  {const bh=await page.evaluate(()=>{const b=document.querySelector('.rt-dock.cd [data-tmhalt]'),r=b.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,sub:(b.querySelector('.th-b')||{}).textContent,h:r.height};});
+  await page.mouse.click(bh.x,bh.y);await calme(page,300);
+  const bref=await page.evaluate(()=>!!document.querySelector('.rt-dock.cd .tmcard.halt'));
+  await page.mouse.move(bh.x,bh.y);await page.mouse.down();await page.waitForTimeout(300);   // horloge : la jauge de l'appui long en cours
+  const jauge=await page.evaluate(()=>{const b=document.querySelector('.rt-dock.cd [data-tmhalt]');return !!b&&b.classList.contains('holding')&&/RACS/.test(b.textContent);});
+  await page.waitForTimeout(700);   // horloge : la durée de l'appui long (0,8 s)
+  await page.mouse.up();await calme(page,400);
+  const tenu=await page.evaluate(async()=>{const h=!!document.querySelector('.rt-dock.cd .tmcard.halt');const rs=document.querySelector('[data-tmresume]');if(rs){rs.click();await __acCalme(400);}return h;});
+  t('A1181 · « RACS » se maintient : le mot « maintenir » dans le bouton, un toucher bref ne fait rien, la jauge garde le libellé, 0,8 s arrête le cycle ; « Nouvel arrêt » reste un toucher',
+    bh.sub==='maintenir'&&bh.h>=56&&!bref&&jauge&&tenu,JSON.stringify([bh.sub,bh.h,bref,jauge,tenu]));}
   /* Très étroit : rien ne se recouvre, rien n'est coupé. */
   await page.setViewportSize({width:320,height:640});
   const z=await page.evaluate(async()=>{applyZoom(130);await __acCalme(500);const c=document.querySelector('.rt-dock.cd .tm-big'),bx=e=>e.getBoundingClientRect(),m=c.querySelector('.tm-metro'),p=c.querySelector('.tm-halt'),a=c.querySelector('.tn-a'),k=bx(c);
