@@ -10732,7 +10732,11 @@
      quai, qui RESTE (Fin, Tout voir, la complication, Horodater). Matière : le fond de page et des cartes de travail,
      comme la maquette — ce sont des commandes qu'on touche, plus un étage du chrome. « Cycle suivant » y est le SEUL
      bouton plein : « Continuer » n'est pas à l'écran. */
-  .rt-dock.cd{--sys:var(--amb);--sys-2:var(--work);top:0;left:0;right:0;bottom:0;z-index:21;max-height:none;border-radius:0;box-shadow:none;animation:none;
+  /* Le fond : le gris de page de la maquette (`--cd-bg`), posé en propre — la matière claire du volet est redéclarée par
+     un sélecteur à identifiant (A517), qu'un token local ne bat pas. */
+  .rt-dock.cd{--cd-bg:var(--amb-2);background:var(--cd-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+  [data-theme="dark"] .rt-dock.cd{--cd-bg:var(--amb)}
+  .rt-dock.cd{top:0;left:0;right:0;bottom:0;z-index:21;max-height:none;border-radius:0;box-shadow:none;animation:none;
     padding:var(--sat,0px) 0 calc(var(--dock-h,64px) + 16px + env(safe-area-inset-bottom,0px))}
   body.cd-on #sessionDock{z-index:22}
   .rt-dock.cd .rt-panel{display:flex;flex-direction:column;gap:12px;min-height:100%;padding:10px 14px 0}
@@ -10743,17 +10747,35 @@
   .cd-dur{flex:none;display:grid;justify-items:end;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:var(--t-step);font-weight:600;line-height:1.1;color:var(--sys-ink)}
   .cd-dur small{font-family:var(--f-ui);font-size:var(--t-cap);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sys-ink-2)}
   .rt-dock.cd :is(.tmcard,.gst){border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work)}
-  .rt-dock.cd .tmcard.tm-big{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;padding:14px 16px 16px}
+  .rt-dock.cd .tmcard.tm-big{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;padding:14px 16px 16px}
   .rt-dock.cd .tmcard.tm-big>*,.rt-dock.cd .tmcard.tm-big .tm-ctrl>*{grid-column:1/-1;order:8}
   .rt-dock.cd .tmcard.tm-big>.tm-ctrl{display:contents}
-  .rt-dock.cd .tmcard.tm-big>.tm-label{grid-column:1;order:1;margin:0;font-size:var(--t-body);letter-spacing:.08em;text-transform:uppercase}
-  .rt-dock.cd .tmcard.tm-big>.tm-cyc{grid-column:2;order:2;margin:0;font-size:var(--t-body);font-weight:700;color:var(--sys-ink)}
-  .rt-dock.cd .tmcard.tm-big>.tm-val{grid-column:1;order:3}
-  /* « Pause » : sur la ligne du temps, à droite — une commande, pas un second bouton (la rangée du métronome l'y rejoindra). */
-  .rt-dock.cd .tmcard.tm-big.run .tm-main{grid-column:2;order:4;align-self:center;flex:none;min-height:44px;padding-inline:14px;border:1px solid var(--line-strong);border-radius:999px;color:var(--sys-ink)}
-  /* Mise en page de 360 px au plus (320 px, ou 390 px à 130 %) : le temps prend sa ligne entière, « Pause » passe sous le bouton. */
-  html.zw360 .rt-dock.cd .tmcard.tm-big>.tm-val{grid-column:1/-1}
-  html.zw360 .rt-dock.cd .tmcard.tm-big.run .tm-main{grid-column:1/-1;order:8;justify-self:start;margin-top:8px}
+  .rt-dock.cd .tmcard.tm-big>.tm-val{grid-column:1/-1;order:3}
+  /* « Pause » et le métronome : une rangée discrète SOUS le bouton — des commandes, pas des seconds boutons. */
+  .rt-dock.cd .tmcard.tm-big.run .tm-main{grid-column:1;order:9;justify-self:start;margin-top:8px;flex:none;min-height:44px;padding-inline:14px;border:1px solid var(--line-strong);border-radius:999px;color:var(--sys-ink)}
+  /* A1179 — la phrase du cycle (« Analyse du rythme dans » puis le temps), le bouton à deux lignes, le métronome. */
+  .rt-dock.cd .tmcard.tm-big>.tm-label{display:none}
+  .rt-dock.cd .tmcard.tm-big>.tm-cyc{grid-column:1/-1;order:1;margin:0;font-size:var(--t-body);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sys-ink-2)}
+  .rt-dock.cd .tmcard.tm-big>.tm-avant{grid-column:1/-1;order:2;margin-top:6px;font-size:var(--t-item);font-weight:700;color:var(--sys-ink)}
+  /* Hors de la Conduite (volet du téléphone couché, colonne) la carte garde sa hauteur d'avant : ni phrase ni seconde ligne (A1139). */
+  .rt-dock:not(.cd) .tm-avant,.rt-dock:not(.cd) .tm-next .tn-b{display:none}
+  .tm-next{flex-direction:column;gap:0;line-height:1.15;white-space:normal}
+  .tm-next .tn-a{display:inline-flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .tm-next .tn-b{font-size:var(--t-meta);font-weight:600;opacity:.85}
+  .rt-dock.cd .tmcard.tm-big .tm-ctrl>.tm-metro{order:10;grid-column:2;justify-self:end;flex:none;min-height:44px;margin-top:8px;padding-inline:14px;gap:8px;border:1px solid var(--line-strong);border-radius:999px;background:var(--work);color:var(--sys-ink);font-size:var(--t-body);font-weight:700}
+  .rt-dock .tmcard .tm-metro[aria-pressed="true"]{border-color:var(--act);color:var(--act)}
+  [data-theme="dark"] .rt-dock .tmcard .tm-metro[aria-pressed="true"]{border-color:var(--sys-ink);color:var(--sys-ink)}
+  .tm-beat{flex:none;width:10px;height:10px;border-radius:999px;border:2px solid currentColor}
+  .tmcard.metro .tm-beat{background:currentColor}
+  @media (prefers-reduced-motion:no-preference){.tmcard.metro .tm-beat{animation:cdBeat var(--beat,.545s) linear infinite}}
+  @keyframes cdBeat{0%{transform:scale(1.5);opacity:1}35%{transform:scale(1);opacity:.45}100%{transform:scale(1);opacity:.45}}
+  .rt-dock:not(.cd) .tm-metro{display:none}
+  /* Très étroit (320 px à 130 %) : les deux commandes l'une sous l'autre, le libellé du bouton sur deux lignes — rien de coupé (règle 10 : palier zw, pas media query). */
+  html.zw360 .rt-dock.cd .tmcard.tm-big .tm-ctrl>.tm-metro{grid-column:1/-1;justify-self:start;order:11}
+  html.zw360 .rt-dock.cd .tm-next .tn-a{white-space:normal;text-align:center}
+  .rt-dock.cd .gst .cn-val{font-size:var(--t-val);font-weight:800}
+  .gst-r{flex-basis:100%;font-size:var(--t-meta);font-weight:600;color:var(--sys-ink-2)}
+  .rt-dock:not(.cd) .gst-r{display:none}
   .rt-dock.cd .tmcard.tm-big .tm-bar-wrap{order:5;height:8px;border-radius:999px;margin:4px 0 12px}
   .rt-dock.cd .tmcard.tm-big .tm-bar{background:var(--act)}
   .rt-dock.cd .tmcard.tm-big .tm-stop{order:6}
@@ -10781,7 +10803,7 @@
   .rt-dock.cd .la-l{font-size:var(--t-item)}
   .rt-dock.cd .la-x{min-height:40px;padding-inline:14px;border:1px solid var(--line-strong);border-radius:var(--r-3);background:var(--work);color:var(--sys-ink);font-size:var(--t-body)}
   /* Le bloc en cours, collé au-dessus du quai : on ne perd jamais où l'on en est dans l'aide. */
-  .cd-bloc{position:sticky;bottom:0;z-index:2;order:99;margin-top:auto !important;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px 6px 16px;border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work);box-shadow:0 -8px 0 var(--amb),0 48px 0 var(--amb),0 96px 0 var(--amb);color:var(--act);text-align:left;font-size:var(--t-body);font-weight:700}   /* la jupe : rien ne défile entre la rangée et le quai */
+  .cd-bloc{position:sticky;bottom:0;z-index:2;order:99;margin-top:auto !important;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px 6px 16px;border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work);box-shadow:0 0 0 14px var(--cd-bg),0 48px 0 14px var(--cd-bg),0 96px 0 14px var(--cd-bg);color:var(--act);text-align:left;font-size:var(--t-body);font-weight:700}   /* la jupe : rien ne défile entre la rangée et le quai */
   .cd-bl{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cd-bl small{display:block;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   .la:empty{display:none}

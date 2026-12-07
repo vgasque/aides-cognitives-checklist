@@ -61,6 +61,7 @@ const EXEMPTIONS = [
   /* A1178 (v6.17.1, décision de l'auteur sur maquette) : le temps de la carte du CYCLE, dans le volet
      « Conduite » — lu de loin, mains prises. Cette seule carte (`.tm-big`), ce seul corps. */
   { rx: /\.tmcard\.tm-big \.tm-val/, val: 60, motif: 'temps du cycle dans la Conduite (A1178)' },
+  /* A1179 (maquette validée) : le COMPTE d'un geste dans la Conduite plein écran — ce seul chiffre. */
   { rx: /\.pg-ttl/, val: 28, motif: 'grand titre de page, large et titre d’aide (A505)' },
 ];
 

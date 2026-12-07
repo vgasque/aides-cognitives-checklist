@@ -2386,6 +2386,12 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('momentOf : un passage sur N déjà commencé — le seuil de départ ne parle plus', P(2,true,{from:{counter:'n1',n:3}}), {st:'due',why:'pass',n:2});
     eq('momentOf : un passage sur N avant son seuil, jamais faite — attend le compte', P(1,false,{from:{counter:'n1',n:3}}), {st:'wait',why:'from'});
     // A1175 — « dernière fois il y a » : lu sur le minuteur lancé par la coche, jamais inventé.
+    // A1179 — le signal d'avant la fin et le métronome : deux champs facultatifs, bornés à l'entrée.
+    eq('tmSigField : un délai du jeu fermé, une cadence entre 60 et 160 — gardés', A.tmSigField({type:'interval',autoloop:true,pre:10,metro:110}), {pre:10,metro:110});
+    eq('tmSigField : délai hors du jeu, cadence hors bornes — rien', A.tmSigField({type:'interval',autoloop:true,pre:7,metro:300}), {});
+    eq('tmSigField : pas de métronome sans boucle, rien sur un chronomètre', [A.tmSigField({type:'interval',pre:5,metro:110}),A.tmSigField({type:'stopwatch',pre:5,metro:110}),A.tmSigField(null)], [{pre:5},{},{}]);
+    eq('migrate : pre et metro traversent, les valeurs folles tombent', (m=>[m.timers[0].pre,m.timers[0].metro,m.timers[1].pre,m.timers[1].metro])(A.migrate({title:'t',timers:[{id:'t1',label:'c',type:'interval',seconds:120,autoloop:true,pre:10,metro:110},{id:'t2',label:'d',type:'interval',seconds:60,pre:'<b>',metro:9999}],blocks:[]})), [10,110,undefined,undefined]);
+    eq('tmDueMot : le début de onDue avant le tiret ; rien d’écrit, rien', [A.tmDueMot({fiche:{timers:[{id:'t1',onDue:'**Analyse du rythme** — relais du masseur'}]}},{id:'t1'}),A.tmDueMot({fiche:{timers:[{id:'t1'}]}},{id:'t1'})], ['Analyse du rythme','']);
     eq('momSince : minuteur qui court — le temps écoulé', A.momSince({type:'interval',seconds:240,running:true,elapsedMs:0,lastStart:1000},176000), 175000);
     eq('momSince : échu, fin datée — durée + temps depuis la fin', A.momSince({type:'interval',seconds:240,running:false,elapsedMs:240000,endAt:5000},15000), 250000);
     eq('momSince : échu sans date (session reprise) — la borne seule', A.momSince({type:'interval',seconds:240,running:false,elapsedMs:240000},15000), {plus:240000});

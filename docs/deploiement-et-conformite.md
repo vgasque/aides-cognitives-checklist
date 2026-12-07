@@ -575,6 +575,13 @@ cycle sur deux ». Passé à la grille :
   seuil, aucune dose, aucune heure de prochain geste. « Retirer » défait une trace de l'équipe (compte rendu, repère
   barré et rétablissable) — il ne déduit rien. La ligne à ne pas franchir reste celle d'A1173 : le jour où l'écran
   proposerait un geste que l'auteur n'a pas écrit, ou un délai calculé, la qualification serait à rouvrir.
+- **Le signal d'avant la fin et le métronome (v6.19, A1179) — écrit avant le commit.** L'auteur de l'aide peut écrire,
+  sur un minuteur, un délai de signal (5 à 30 s avant la fin) et, sur le minuteur bouclé, une cadence de métronome
+  (60 à 160 par minute). L'écran joue ce qui est écrit : deux notes avant l'échéance, un battement régulier quand
+  l'équipe l'allume. Il ne mesure ni le patient ni le massage, ne compare aucune cadence à une cible, ne calcule aucun
+  délai ; la carte du cycle redit en mots l'échéance que l'auteur a écrite (« Analyse du rythme dans »). Qualification
+  inchangée (*afficher*). La ligne à ne pas franchir : un métronome qui s'ajusterait à une mesure, ou un retour sur la
+  qualité du massage, serait une sortie individualisée.
 
 ### Ce qui ferait BASCULER l'app en dispositif médical (à éviter, ou à assumer)
 Toute fonctionnalité produisant une **recommandation ou un calcul individualisé** :

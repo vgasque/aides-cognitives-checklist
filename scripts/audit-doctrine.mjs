@@ -18274,13 +18274,62 @@ await sec('v6.17 · A1176-A1177 — la conduite : un geste par rangée, « Retir
   t('A1176 · passage suivant : « Pas encore » ; deux passages : « C’est le moment », la rangée au bleu de l’action',/^Pas encore$/.test(r.d.tag)&&!r.d.go&&/^C’est le moment$/.test(r.e.tag)&&r.e.go,JSON.stringify([r.d,r.e]));
   t('A1177 · au plus trois dernières actions, chacune avec « Retirer »',r.e.la.length>0&&r.e.la.length<=3&&r.e.ret===r.e.la.length,JSON.stringify(r.e.la));
   t('A1176 · ACR d’exemple : la dose comptée relance « prochaine dose »',r.tm,JSON.stringify(r.tm));
-  t('A1176 · le cycle : carte pleine largeur en tête du volet, « Cycle suivant » de 44 px au moins — il relance et compte un cycle',
+  t('A1176 · le cycle : carte pleine largeur en tête du volet, le bouton du cycle de 44 px au moins — il relance et compte un cycle',
     r.big.la&&r.big.premier&&r.big.large>=90&&r.big.vu&&r.big.h>=44&&r.big.c1===r.big.c0+1&&r.big.repart,JSON.stringify(r.big));
-  t('A1178 · un seul bouton plein à l’écran : « Cycle suivant » — le bloc, donc « Continuer », est couvert',r.pleins===1&&r.plein.cont!=='vu',JSON.stringify([r.pleins,r.plein.cont]));
+  t('A1178 · un seul bouton plein à l’écran, celui du cycle — le bloc, donc « Continuer », est couvert',r.pleins===1&&r.plein.cont!=='vu',JSON.stringify([r.pleins,r.plein.cont]));
   t('A1178 · plein écran : du haut de la fenêtre au bas, la capsule couverte (rien dit deux fois), le quai toujours touchable',r.plein.haut===0&&r.plein.bas===0&&r.plein.caps!=='vu'&&r.plein.quai,JSON.stringify(r.plein));
   t('A1178 · le temps du cycle à 60 px, dans sa carte',r.plein.corps===60&&r.plein.dans,JSON.stringify(r.plein));
   t('A1178 · la rangée du bloc en cours : son nom, 44 px au moins, et elle ramène au bloc',r.bloc.vu&&/^Bloc \d+ · /.test(r.bloc.txt)&&r.bloc.h>=44&&r.bloc.ferme,JSON.stringify(r.bloc));
   t('A1178 · à 320 px et 130 % : le temps tient dans sa carte, « Pause » ne le recouvre pas (elle passe dessous)',!!z&&z.deb<=0&&z.val[1]<=z.carte[1]&&z.pause<=z.carte[1]&&z.chev,JSON.stringify(z));
+  await page.close();
+});
+/* ══ v6.19 · A1179 — LA CARTE DU CYCLE DIT CE QUI VIENT, PRÉVIENT, ET BAT LA CADENCE ═══════════════════════════════ */
+await sec('v6.19 · A1179 — la carte du cycle : ce qui vient, le signal d’avant, le métronome', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  await ouvrirFiche(page,'Arrêt cardiaque');
+  await demarrerSession(page);
+  const r=await page.evaluate(async()=>{
+    const R=Runtime,d=R.fiche.timers.find(x=>x.autoloop&&x.metro),t=R.timers[d.id];
+    document.getElementById('cbTimers').click();await __acCalme(500);
+    if(!t.running){document.getElementById('tmcard-'+d.id).querySelector('.tm-main').click();await __acCalme(400);}
+    const dock=document.querySelector('.rt-dock.cd'),card=document.getElementById('tmcard-'+d.id),q=x=>card.querySelector(x),bx=e=>e.getBoundingClientRect();
+    const av=q('.tm-avant'),nx=q('.tm-next'),mt=q('.tm-metro'),pa=q('.tm-main'),lab=q('.tm-label');
+    const o={def:[d.pre,d.metro],avant:av&&av.textContent.trim(),a:nx&&nx.querySelector('.tn-a').textContent.trim(),b:nx&&nx.querySelector('.tn-b').textContent.trim(),nh:nx&&bx(nx).height,
+      lab:!!lab&&lab.offsetParent!==null,fond:getComputedStyle(dock).backgroundColor,carte:getComputedStyle(card).backgroundColor,
+      memeRang:!!mt&&!!pa&&Math.abs(bx(mt).top-bx(pa).top)<2&&bx(pa).right<=bx(mt).left,mh:mt&&bx(mt).height,sousBouton:!!mt&&bx(mt).top>=bx(nx).bottom,
+      rappel:[...dock.querySelectorAll('.gst-r')].map(x=>x.textContent.trim())};
+    /* Le métronome : un toucher l'allume (le point bat), un second l'éteint ; en pause il se tait. */
+    mt.click();await __acCalme(250);o.on=[mt.getAttribute('aria-pressed'),card.classList.contains('metro'),metroBpm()];
+    pa.click();await __acCalme(250);o.pause=metroBpm();
+    document.getElementById('tmcard-'+d.id).querySelector('.tm-main').click();await __acCalme(250);o.repris=metroBpm();
+    document.querySelector('[data-tmmetro]').click();await __acCalme(250);o.off=[document.querySelector('[data-tmmetro]').getAttribute('aria-pressed'),metroBpm(),R.metroOn];
+    /* Le signal d'avant : une fois par cycle, dans la fenêtre du délai — jamais avant, jamais deux fois. */
+    const now=Date.now();let n=0;const live=document.getElementById('live')||document.querySelector('[aria-live]');
+    t.elapsedMs=0;t.lastStart=now-((t.seconds-30)*1000);delete t._pre;tmPreWatch(R,t,now);o.tot=t._pre===undefined;
+    t.lastStart=now-((t.seconds-d.pre+1)*1000);tmPreWatch(R,t,now);o.dans=t._pre===t.cycles;
+    t._pre=t.cycles;const c0=t._pre;tmPreWatch(R,t,now);o.unefois=t._pre===c0;
+    t.lastStart=now;
+    /* Le bouton relance : le compte de cycles avance, sa seconde ligne aussi. */
+    const cy=t.cycles;document.querySelector('[data-tmnext]').click();await __acCalme(400);
+    o.suite=[t.cycles-cy,(document.querySelector('.tm-next .tn-b')||{}).textContent,(document.querySelector('.tm-big .tm-cyc')||{}).textContent];
+    return o;});
+  t('A1179 · ACR d’exemple : le cycle porte un signal 10 s avant la fin et un métronome à 110',r.def[0]===10&&r.def[1]===110,JSON.stringify(r.def));
+  t('A1179 · la carte dit ce qui vient : « Analyse du rythme dans », puis le temps — le nom du minuteur ne se répète pas',r.avant==='Analyse du rythme dans'&&!r.lab,JSON.stringify([r.avant,r.lab]));
+  t('A1179 · le bouton dit ce qu’on confirme et la suite : « Analyse du rythme », « puis cycle 2 », 56 px',/^Analyse du rythme$/.test(r.a)&&r.b==='puis cycle 2'&&r.nh>=56,JSON.stringify([r.a,r.b,r.nh]));
+  t('A1179 · le fond de la Conduite n’est pas celui des cartes (gris sous des cartes blanches)',r.fond!==r.carte&&r.fond!=='rgba(0, 0, 0, 0)',JSON.stringify([r.fond,r.carte]));
+  t('A1179 · « Pause » et « Métronome 110 » : une seule rangée, sous le bouton, 44 px',r.memeRang&&r.sousBouton&&r.mh>=44,JSON.stringify([r.memeRang,r.sousBouton,r.mh]));
+  t('A1179 · le métronome : un toucher l’allume, la pause le tait, la reprise le rend, un toucher l’éteint',r.on[0]==='true'&&r.on[1]&&r.on[2]===110&&r.pause===0&&r.repris===110&&r.off[0]==='false'&&r.off[1]===0&&!r.off[2],JSON.stringify([r.on,r.pause,r.repris,r.off]));
+  t('A1179 · le signal d’avant : rien à 30 s, une fois dans la fenêtre, jamais deux fois par cycle',r.tot&&r.dans&&r.unefois,JSON.stringify([r.tot,r.dans,r.unefois]));
+  t('A1179 · le bouton relance : un cycle de plus, « Cycle 2 », « puis cycle 3 »',r.suite[0]===1&&r.suite[1]==='puis cycle 3'&&/Cycle 2/i.test(r.suite[2]||''),JSON.stringify(r.suite));
+  t('A1179 · le geste à passages dit son rappel : « rappel : 1 passage sur 2 »',r.rappel.some(x=>x==='rappel : 1 passage sur 2'),JSON.stringify(r.rappel));
+  /* Très étroit : rien ne se recouvre, rien n'est coupé. */
+  await page.setViewportSize({width:320,height:640});
+  const z=await page.evaluate(async()=>{applyZoom(130);await __acCalme(500);const c=document.querySelector('.rt-dock.cd .tm-big'),bx=e=>e.getBoundingClientRect(),m=c.querySelector('.tm-metro'),p=c.querySelector('.tm-main'),a=c.querySelector('.tn-a'),k=bx(c);
+    return {recouvre:!(bx(p).bottom<=bx(m).top+1||bx(m).bottom<=bx(p).top+1||bx(p).right<=bx(m).left+1),coupe:a.scrollWidth>a.clientWidth+1,dans:bx(m).right<=k.right+1&&bx(p).left>=k.left-1,cyc:bx(c.querySelector('.tm-cyc')).height};});
+  t('A1179 · à 320 px et 130 % : « Pause » et le métronome ne se recouvrent pas, le libellé du bouton n’est pas coupé, « Cycle 1 » sur une ligne',!z.recouvre&&!z.coupe&&z.dans&&z.cyc<30,JSON.stringify(z));
   await page.close();
 });
 const bilanSec=sec.bilan();

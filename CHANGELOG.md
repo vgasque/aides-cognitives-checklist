@@ -1,5 +1,26 @@
 # Journal des modifications
 
+## [6.19.0] — 2026-12-07
+La carte du cycle dit ce qui vient, prévient avant la fin, et bat la cadence (A1179, `docs/decisions/lot-v6-19.md`),
+après le retour de l'auteur sur la v6.18.0. Rien à faire sur le serveur ; deux champs facultatifs de plus sur un
+minuteur (`pre`, `metro`), ignorés par une version antérieure.
+
+- **Fond gris, cartes blanches**, comme sur la maquette.
+- **« Analyse du rythme dans 01:46 ».** La carte du cycle dit en une phrase ce qui vient et dans combien de temps : le
+  mot est le début du texte d'échéance écrit sur le minuteur, avant son tiret. Sans texte : « Fin du cycle dans ».
+- **Le bouton dit ce qu'on confirme et la suite** : « ✓ Analyse du rythme », dessous « puis cycle 2 ».
+- **Un signal avant la fin.** Deux notes brèves, 10 secondes avant la fin du cycle dans l'ACR d'exemple, pour préparer
+  le relais. Le délai (5 à 30 s) se règle par minuteur dans l'éditeur : « Signal avant la fin ». Le son coupé le coupe.
+- **Un métronome.** « Métronome 110 » dans la carte du cycle : éteint au départ, un toucher l'allume, un autre
+  l'éteint ; il se tait quand le cycle est en pause. La cadence (60 à 160) se règle dans l'éditeur, sur le minuteur
+  bouclé.
+- **« Pause » et le métronome** sur une rangée sous le bouton ; l'une sous l'autre sur un écran très étroit.
+- **« rappel : 1 passage sur 2 »** sous un geste qui revient un passage sur N.
+- **Écarts gardés avec la maquette** : le temps affiché en grand est celui qui RESTE (un seul temps dans la carte) ; le
+  métronome est dans la carte du cycle, la barre du bas reste celle de l'aide ; « Retirer » n'est pas rouge.
+- **Pas encore fait** (maquette) : « Régler les gestes », la disposition tablette et bureau, les étapes refaites.
+- **Non vérifié** : WebKit (absent du poste), le son réel sur un téléphone.
+
 ## [6.18.0] — 2026-12-07
 Au téléphone, la Conduite prend l'écran, au dessin de la maquette (A1178, `docs/decisions/lot-v6-18.md`), après le
 retour de l'auteur sur la v6.17.0. Rien à faire sur le serveur ; aucun changement du modèle.
@@ -335,20 +356,3 @@ Revenir à sa place, et quelques alignements (A1093-A1095). Rien à faire sur le
   suit.
 - **« Gérer » des collections, au bureau et sur tablette, ouvre un menu sous le bouton (A1095)**, comme les autres
   choix ; la feuille du bas reste au téléphone.
-
-## [6.12.1] — 2026-12-04
-La veille ne repart plus de zéro au lancement (A1092), et un élément au titre français trouve son terme (A1089-A1090).
-Rien à faire sur le serveur : la tâche `mesh` de la fonction `ia` existe depuis la 6.7.
-
-- **L'état de la veille survit au lancement (A1092).** Depuis la 6.7, dès qu'un protocole était suivi par sections,
-  la relecture de l'état au démarrage échouait sans rien dire : la veille repartait éteinte, sans les « Pas de veille »
-  ni les parutions écartées, et ce vide était enregistré par-dessus. Ce n'était pas la mise à jour mais chaque
-  lancement à froid. Corrigé ; un état illisible est désormais mis de côté au lieu d'être écrasé. Les choix perdus
-  avant cette version sont à refaire une fois.
-- **Le titre aussi cherché en expression entière (A1089).** « État de mal tonico-clonique » perdait « mal » (trop
-  court) et son trait d'union ; le titre entier est désormais cherché d'abord, puis ses mots comme avant.
-- **L'IA branchée écrit le terme MeSH d'un titre (A1090).** Ce qui ne servait qu'aux protocoles à plusieurs sections
-  vaut pour tout élément dont le titre ne donne pas de terme sûr : l'IA écrit le descripteur (« Status
-  Epilepticus »), l'app le vérifie dans MeSH, et le réglage le dit (« terme écrit par l'IA »). Seul le titre part,
-  au plus une fois par semaine et par élément, avec l'usage « Lire une parution » allumé et la bibliothèque ouverte à
-  l'IA. Registre RGPD § 3.4 et § 3.7 mis à jour.
