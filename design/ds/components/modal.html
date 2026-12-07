@@ -10808,6 +10808,8 @@
   .rt-dock.cd .gst{padding:14px 12px 14px 16px;column-gap:14px}
   .rt-dock.cd .gst-n{font-size:var(--t-step)}
   .rt-dock.cd .gst-s{font-size:var(--t-body);color:var(--sys-ink)}
+  /* A1184 : sans seconde ligne (ni étiquette, ni « il y a », ni règle), la ligne ne réserve plus sa hauteur — le nom se centre sur le chiffre ; le bouton de 60 px tient la hauteur de la carte, rien ne saute quand la ligne arrive. */
+  .rt-dock.cd .gst-s:not(:has(.gst-tag:not(:empty),.gst-log:not(:empty),.gst-r)){display:none}
   .rt-dock.cd .gst .gst-log{margin-top:0;font-size:inherit;font-weight:600;color:var(--sys-ink);font-variant-numeric:tabular-nums}   /* A1181 : une seule taille sur la ligne (le journal héritait des 11 px de `.cn-log`) */
   .rt-dock.cd .gst .gst-log .cn-ago{font-weight:inherit}
   .rt-dock.cd .gst .cn-btn.gst-go{min-height:60px;border:2px solid var(--act);border-radius:var(--r-4);background:var(--work);color:var(--act);font-size:var(--t-item)}

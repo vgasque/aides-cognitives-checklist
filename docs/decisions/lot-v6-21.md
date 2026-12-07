@@ -2,6 +2,9 @@
 
 Question de l'auteur sur « RACS » : « et utile de faire le lien avec l'aide ? et inversement si ACR de nouveau ».
 
+> **Amendé par A1185 (lot v6.21.1)** : la cible n'est plus une complication mais un bloc de l'aide ; l'auteur l'a refusé
+> (« un RACS n'est pas une complication »). Ce qui suit décrit la v6.21.0.
+
 ## A1183 — « RACS » ouvre la complication choisie par l'auteur, « Nouvel arrêt » ramène au bloc interrompu
 
 Un champ facultatif de plus sur le minuteur bouclé qui porte un arrêt (`halt`) : **`haltTo`**, l'identifiant du bloc

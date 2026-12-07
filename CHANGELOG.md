@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.21.1] — 2026-12-07
+Trois retours de l'auteur (A1184 à A1186, `docs/decisions/lot-v6-21-1.md`). Rien à faire sur le serveur.
+
+- **« RACS » mène à un bloc de l'aide, plus à une complication** : celui que désigne déjà le choix « RACS » de la
+  réévaluation. Il se choisit dans la feuille du minuteur du cycle (« « RACS » mène au bloc »). « Nouvel arrêt » mène au
+  bloc que vous choisissez, à défaut à celui d'où l'on venait. Un lien posé en v6.21.0 vers une complication reste
+  valable : il vise le même bloc.
+- **Un geste sans seconde ligne** (avant le premier toucher, sans règle de passage) : son nom est centré sur son
+  chiffre. La carte garde la même hauteur.
+- **Le prompt pour créer une aide avec une IA** réserve l'écran de Conduite à l'urgence vitale absolue : pas de
+  compteur ni de cycle pour une simple réévaluation.
+
 ## [6.21.0] — 2026-12-07
 L'arrêt du cycle fait le lien avec l'aide (A1183, `docs/decisions/lot-v6-21.md`). Rien à faire sur le serveur.
 
@@ -326,15 +338,3 @@ sur planche). Rien à faire sur le serveur ; aucun changement du modèle.
   minuteur prêt et les compteurs sont dans la capsule du haut, le reste à un toucher.
 - Rien ne change à 100 et 115 %, en paysage, ni sur un iPad de 1 024 px. Changer la taille du texte ou tourner la
   tablette en pleine session replie ou rend la colonne sans rien perdre.
-
-## [6.12.7] — 2026-12-04
-Le dock du téléphone redessiné (demandé par l'auteur, sur capture d'iPhone ; A1102). Rien à faire sur le serveur ; aucun
-changement du modèle.
-
-- **Les mots du dock à égale distance.** « Accueil », « Bibliothèques », « Suivi » et « Moi » étaient dans des cases
-  égales, si bien que les vides entre les mots variaient avec leur longueur (33, 40 puis 67 px à 402 px de large). Le
-  même vide sépare désormais deux mots voisins, et le bord du premier et du dernier (40 · 43 · 43 · 43 · 40 px).
-- **La pastille de l'onglet courant épouse son mot**, au lieu de couvrir toute sa case : elle ne vient plus toucher le
-  mot voisin. Le glissé du doigt garde la même largeur.
-- **Les onglets inactifs en gris, l'onglet courant en gras** : la barre se lit d'un coup d'œil, la pastille reste le
-  seul aplat (piste choisie par l'auteur parmi trois aperçus).

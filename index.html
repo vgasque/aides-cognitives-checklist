@@ -332,7 +332,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-ddYHQG2wVZQyP2xmnO7JwgTTO5QrQjBs51jlDYgq68M='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-GbbstJDEjtD3rM6wvUsxQvZ5l3+j25+tzg1hbiZp/tI='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11211,6 +11211,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .rt-dock.cd .gst{padding:14px 12px 14px 16px;column-gap:14px}
   .rt-dock.cd .gst-n{font-size:var(--t-step)}
   .rt-dock.cd .gst-s{font-size:var(--t-body);color:var(--sys-ink)}
+  /* A1184 : sans seconde ligne (ni étiquette, ni « il y a », ni règle), la ligne ne réserve plus sa hauteur — le nom se centre sur le chiffre ; le bouton de 60 px tient la hauteur de la carte, rien ne saute quand la ligne arrive. */
+  .rt-dock.cd .gst-s:not(:has(.gst-tag:not(:empty),.gst-log:not(:empty),.gst-r)){display:none}
   .rt-dock.cd .gst .gst-log{margin-top:0;font-size:inherit;font-weight:600;color:var(--sys-ink);font-variant-numeric:tabular-nums}   /* A1181 : une seule taille sur la ligne (le journal héritait des 11 px de `.cn-log`) */
   .rt-dock.cd .gst .gst-log .cn-ago{font-weight:inherit}
   .rt-dock.cd .gst .cn-btn.gst-go{min-height:60px;border:2px solid var(--act);border-radius:var(--r-4);background:var(--work);color:var(--act);font-size:var(--t-item)}
@@ -12265,7 +12267,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.21.0';
+const APP_VERSION='6.21.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -19951,12 +19953,12 @@ function tmSigField(t){const o={},p=Math.round(Number(t&&t.pre))||0,m=Math.round
   if(t&&t.type==='interval'&&t.autoloop&&m>=60&&m<=160)o.metro=m;
   /* A1180 : ce qui ARRÊTE le cycle (« RACS ») et ce qui le reprend (« Nouvel arrêt ») — deux mots de l'auteur. */
   {const h=t&&t.type==='interval'&&t.autoloop?sstr(t.halt,24).trim():'';if(h){o.halt=h;const r=sstr(t.resume,48).trim();if(r)o.resume=r;
-    /* A1183 : la complication que l'arrêt OUVRE (l'id de son bloc) — une référence, vérifiée contre `excursions` par `tmHaltToOk`. */
-    if(typeof t.haltTo==='string'&&SAFE_ID.test(t.haltTo)&&!badKey(t.haltTo))o.haltTo=t.haltTo;}}
+    /* A1183, A1185 : le bloc où MÈNE l'arrêt, et celui où mène la reprise — deux références, vérifiées contre `blocks` par `tmHaltToOk`. */
+    ['haltTo','resumeTo'].forEach(k=>{if(typeof t[k]==='string'&&SAFE_ID.test(t[k])&&!badKey(t[k]))o[k]=t[k];});}}
   return o;}
-/* A1183 : `haltTo` ne vaut que s'il vise le bloc d'une complication DÉCLARÉE de cette aide ; sinon il part (règle 5). */
-function tmHaltToOk(f){const ex=Object.create(null),bl=Object.create(null);((f&&f.excursions)||[]).forEach(c=>{if(c&&c.target)ex[c.target]=1;});((f&&f.blocks)||[]).forEach(b=>{if(b&&b.id)bl[b.id]=1;});
-  ((f&&f.timers)||[]).forEach(t=>{if(t&&t.haltTo&&!(ex[t.haltTo]&&bl[t.haltTo]))delete t.haltTo;});}
+/* A1185 : `haltTo` et `resumeTo` ne valent que s'ils visent un bloc de cette aide (pas une revue) ; sinon ils partent (règle 5). */
+function tmHaltToOk(f){const bl=Object.create(null);((f&&f.blocks)||[]).forEach(b=>{if(b&&b.id&&b.kind!=='review')bl[b.id]=1;});
+  ((f&&f.timers)||[]).forEach(t=>{if(!t)return;['haltTo','resumeTo'].forEach(k=>{if(t[k]&&!bl[t[k]])delete t[k];});if(!t.haltTo)delete t.resumeTo;});}
 const tmDef=(R,t)=>((R&&R.fiche&&R.fiche.timers)||[]).find(x=>x&&x.id===t.id)||null;
 /* Le mot de l'échéance, pour la carte du cycle : la première partie de `onDue` (« Analyse du rythme — relais du masseur »
    → « Analyse du rythme »), bornée. Rien d'écrit : la carte dit « Fin du cycle ». */
@@ -31871,13 +31873,13 @@ function bindReadEvents(f,blk,cur){
   /* A1181 : l'ARRÊT se maintient (0,8 s, jauge) — un toucher par erreur arrêterait le cycle en pleine réanimation ; la REPRISE reste un toucher. */
   main.querySelectorAll('[data-tmhalt],[data-tmresume]').forEach(b=>{const h=b.dataset.tmhalt!=null?1:2,go=()=>{const t=Runtime.timers[h===1?b.dataset.tmhalt:b.dataset.tmresume];if(!t)return;
     tick();tmHaltGo(Runtime,t,h);persistLive(Runtime,true);
-    /* A1183 — LE LIEN AVEC L'AIDE : l'arrêt OUVRE la complication choisie par l'auteur (`haltTo`), par la porte de la touche ⚡
-       (`cxGo`) ; la reprise, si l'on y est encore, REVIENT au passage interrompu (`cxResume`, le geste de « Reprendre »). La
-       Conduite reste ouverte : seule sa rangée du bas change de bloc. Sans `haltTo`, rien de plus qu'avant. */
-    const f=Runtime.fiche,d=tmDef(Runtime,t),to=d&&d.haltTo,cur=state.nav[state.navPos];
-    if(to&&f===state.fiche&&cxAll(f).some(c=>c.kind==='block'&&c.target===to)){
-      if(h===1&&cur!==to){cxGo(f,to);render();return;}
-      if(h===2&&cur===to){const bk=(Runtime.cxBack||{})[state.navSeq[state.navPos]];if(bk&&bk.id){cxResume(f,bk.id);render();return;}}}
+    /* A1183, A1185 — LE LIEN AVEC L'AIDE : l'arrêt MÈNE au bloc choisi par l'auteur (`haltTo` — celui du choix « RACS » de la
+       réévaluation ; un RACS n'est pas une complication), comme une réponse à la décision : un passage de plus au bout du fil.
+       La reprise, si l'on y est encore, mène à `resumeTo`, à défaut au bloc d'où l'on venait. La Conduite reste ouverte : seule
+       sa rangée du bas change de bloc. Sans `haltTo`, rien de plus qu'avant. */
+    const f=Runtime.fiche,d=tmDef(Runtime,t),to=d&&d.haltTo,ok=id=>!!id&&(f.blocks||[]).some(x=>x&&x.id===id&&x.kind!=='review'),cur=state.nav[state.navPos];
+    if(f===state.fiche&&ok(to)){const va=h===1?(cur!==to?to:''):(cur===to?(ok(d.resumeTo)?d.resumeTo:state.nav[state.navPos-1]):'');
+      if(ok(va)){ovDropOpens();state.flowEnded=false;state.ovVerify=null;linkEnter(f,va);navAdvance(va);}}
     render();};if(h===1)holdToReset(b,go,800,true);else b.onclick=go;});
   main.querySelectorAll('[data-tmrestart]').forEach(b=>b.onclick=()=>{const t=Runtime.timers[b.dataset.tmrestart];if(!t)return;
     tmRestart(t);persistLive(Runtime,true);render();});
@@ -36549,9 +36551,10 @@ function tmSetHtml(f,k,i,o,court){const w=tmKind(k,o),iv=k==='t'&&o.type==='inte
         +`<label class="sst-h" for="tmsHalt">Ce qui arrête le cycle</label><input type="text" id="tmsHalt" class="mi-capin" data-tms="halt" value="${esc(o.halt||'')}" maxlength="24" placeholder="ex. RACS" autocomplete="off">`
         +`<label class="sst-h" for="tmsResume">Ce qui le reprend</label><input type="text" id="tmsResume" class="mi-capin" data-tms="resume" value="${esc(o.resume||'')}" maxlength="48" placeholder="ex. Nouvel arrêt — reprendre la RCP" autocomplete="off">`
         +`<p class="sst-ex tms-ex">Deux boutons de la Conduite : le premier note l’heure et arrête le cycle, le second note l’heure et le relance. Vide : « Pause ».</p>`
-        +(o.halt?(()=>{const cx=cxAll(f).filter(c=>c.kind==='block');   /* A1183 : l'arrêt ouvre une complication de l'aide */
-          return `<label class="sst-h" for="tmsHaltTo">${esc(guil(o.halt))} ouvre la complication</label><select id="tmsHaltTo" class="mi-capin" data-tms="haltTo"${cx.length?'':' disabled'}><option value="">Aucune</option>${cx.map(c=>`<option value="${esc(c.target)}"${o.haltTo===c.target?' selected':''}>${esc(stripBold(c.label))}</option>`).join('')}</select>`
-            +`<p class="sst-ex tms-ex">${cx.length?'Son bloc devient le bloc en cours ; la reprise du cycle ramène là où l’on était.':'Aucune complication dans cette aide : ajoutez-en une pour la lier ici.'}</p>`;})():''):'');}
+        +(o.halt?(()=>{const bl=(f.blocks||[]).filter(b=>b&&b.kind!=='review'),op=(v,vide)=>`<option value="">${vide}</option>`+bl.map((b,n)=>`<option value="${esc(b.id)}"${v===b.id?' selected':''}>Bloc ${n+1}${b.title?' · '+esc(stripBold(b.title)):''}</option>`).join('');   /* A1185 : l'arrêt mène à un bloc de l'aide */
+          return `<label class="sst-h" for="tmsHaltTo">${esc(guil(o.halt))} mène au bloc</label><select id="tmsHaltTo" class="mi-capin" data-tms="haltTo">${op(o.haltTo,'Aucun : on reste où l’on est')}</select>`
+            +(o.haltTo?`<label class="sst-h" for="tmsResumeTo">${esc(guil(tmMot1(o.resume)||'La reprise'))} mène au bloc</label><select id="tmsResumeTo" class="mi-capin" data-tms="resumeTo">${op(o.resumeTo,'Celui d’où l’on venait')}</select>`:'')
+            +`<p class="sst-ex tms-ex">Ce bloc devient le bloc en cours, comme si on l’avait choisi à la réévaluation. La Conduite reste ouverte.</p>`;})():''):'');}
   else if(k==='t')h+=`<p class="sst-note">Un chronomètre compte le temps écoulé : il ne sonne pas. Pour une alarme, prenez un minuteur.</p>`;
   if(k==='t'){const L=tmLanceurs(f,o.id),pas=(f.blocks||[]).some(b=>b&&b.kind!=='decision'&&stepsOf(b).some(s=>String(s||'').trim()));
     /* A940 — « LANCÉ PAR » : le lien d'A377 se lit aussi depuis le minuteur. Chaque étape ouvre ses Réglages ; un
@@ -36610,7 +36613,8 @@ function tmSetApply(focus){tmSetRedoEd();tmSetPaint(focus);}
   bd.addEventListener('change',e=>{const t=e.target,c=tmSetCtx();if(!c||!t.dataset||t.dataset.tms==null)return;
     if(t.dataset.tms==='timerId'){c.o.timerId=t.value;tmSetApply('[data-tms="timerId"]');return;}
     if(t.dataset.tms==='pre'){const n=parseInt(t.value||0)||0;if(TM_PRE.indexOf(n)>=0)c.o.pre=n;else delete c.o.pre;edTouch(false);return;}
-    if(t.dataset.tms==='haltTo'){if(t.value)c.o.haltTo=t.value;else delete c.o.haltTo;edTouch(false);return;}
+    if(t.dataset.tms==='haltTo'){if(t.value)c.o.haltTo=t.value;else{delete c.o.haltTo;delete c.o.resumeTo;}tmSetApply('[data-tms="haltTo"]');return;}
+    if(t.dataset.tms==='resumeTo'){if(t.value)c.o.resumeTo=t.value;else delete c.o.resumeTo;edTouch(false);return;}
     if(t.dataset.tms==='halt'){tmSetApply('[data-tms="halt"]');return;}   // A1183 : le réglage du lien paraît dès que l'arrêt a un nom
     if(['onDue','metro','resume'].indexOf(t.dataset.tms)<0)tmSetRedoEd();});
   bd.addEventListener('click',e=>{const t=e.target.closest('button'),c=t&&tmSetCtx();if(!c)return;const {f,k,i,o}=c,d=t.dataset;
@@ -37953,7 +37957,7 @@ function edSnapshot(kind){
   d.timers=(d.timers||[]).map(t=>({id:t.id,label:(t.label||'').trim(),type:t.type==='interval'?'interval':'stopwatch',seconds:Math.max(0,parseInt(t.seconds||0)||0),autoloop:!!t.autoloop,onDue:(t.onDue||'').trim(),...shortField(t),...tmSigField(t)}));   // A660 : le nom court se publie
   d.counters=(d.counters||[]).map(c=>({id:c.id,label:(c.label||'').trim(),step:Math.max(1,parseInt(c.step||1)||1),start:parseInt(c.start||0)||0,timerId:(d.timers||[]).some(t=>t.id===c.timerId)?c.timerId:'',...shortField(c)}));
   d.excursions=(d.excursions||[]).filter(c=>c&&(c.label||'').trim()&&c.target);
-  tmHaltToOk(d);   // A1183 : une complication supprimée emporte le lien de l'arrêt
+  tmHaltToOk(d);   // A1185 : un bloc supprimé emporte le lien de l'arrêt
   // A377 : un minuteur ou un compteur supprimé emporte ses liens.
   {const tm=new Set(d.timers.map(t=>t.id)),cn=new Set(d.counters.map(c=>c.id));
    d.blocks.forEach(b=>{if(b.timer&&!tm.has(b.timer))delete b.timer;});
@@ -39194,8 +39198,16 @@ MINUTEURS ET COMPTEURS LIÉS AUX ÉTAPES (facultatif — RARE, réservé à l'es
 - Sur le minuteur "autoloop", "halt" (24 c.) nomme l'événement qui ARRÊTE le cycle et "resume"
   (48 c.) celui qui le reprend (ex. "halt": "RACS", "resume": "Nouvel arrêt — reprendre la RCP") :
   deux boutons qui notent l'heure. À n'écrire que si la source décrit cet aller-retour.
-  "haltTo" (facultatif) = l'"target" d'une complication de "excursions" que cet arrêt ouvre
-  (ex. les soins après RACS) ; la reprise ramène au bloc interrompu.
+  "haltTo" (facultatif) = l'"id" du bloc où mène cet arrêt — celui que désigne déjà l'option
+  correspondante de la décision de réévaluation (ex. le bloc des soins après RACS ; ce n'est PAS
+  une complication) ; "resumeTo" (facultatif) = l'"id" du bloc où mène la reprise (à défaut, le
+  bloc d'où l'on venait).
+- USAGE RAISONNÉ DE L'ÉCRAN « CONDUITE ». Dès qu'une fiche déclare un compteur, sa session ouvre
+  cet écran plein (cycle, gestes comptés, métronome, arrêt et reprise). Il est fait pour
+  l'URGENCE VITALE ABSOLUE, où l'on répète et compte des gestes en boucle (arrêt cardiaque,
+  réanimation) — PAS pour une simple réévaluation, une surveillance ou un délai entre deux
+  étapes. Hors de ce cas : aucun compteur, aucun minuteur "autoloop", ni "metro", ni "halt" ;
+  un minuteur simple ou une étape suffit. Dans le doute, ne les écris pas.
 - L'objet visé doit EXISTER dans "timers" / "counters" (même "id"). Sinon, ne pose pas le lien.
 
 MOMENT D'UNE ÉTAPE DANS UNE BOUCLE (facultatif — seulement dans un bloc parcouru plusieurs fois)
