@@ -582,6 +582,10 @@ cycle sur deux ». Passé à la grille :
   délai ; la carte du cycle redit en mots l'échéance que l'auteur a écrite (« Analyse du rythme dans »). Qualification
   inchangée (*afficher*). La ligne à ne pas franchir : un métronome qui s'ajusterait à une mesure, ou un retour sur la
   qualité du massage, serait une sortie individualisée.
+- **L'arrêt du cycle et sa reprise (v6.20, A1180) — écrit avant le commit.** L'auteur peut nommer, sur le minuteur
+  bouclé, ce qui arrête le cycle (« RACS ») et ce qui le reprend (« Nouvel arrêt »). Ce sont deux boutons : chacun
+  note une heure et arrête ou relance ce minuteur. L'écran ne déduit jamais l'un de ces états d'une mesure, d'une
+  durée ou d'une absence de geste, et n'en tire aucune consigne. Qualification inchangée (*afficher/archiver*).
 
 ### Ce qui ferait BASCULER l'app en dispositif médical (à éviter, ou à assumer)
 Toute fonctionnalité produisant une **recommandation ou un calcul individualisé** :

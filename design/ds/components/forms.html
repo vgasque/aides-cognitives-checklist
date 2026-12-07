@@ -5539,7 +5539,7 @@
   body.share-dead #main :is([data-ck],[data-cninc],[data-cndec],[data-cnreset],[data-tmtoggle],[data-tmreset],
     [data-ovnext],[data-ovend],[data-ovredo],[data-ovopt],[data-plgo],[data-svgo],[data-svref],
     [data-rmok],[data-rmgap],[data-cxback],
-    [data-ovverify],[data-ovvok],[data-ovvgap],[data-tkdel],[data-evret],[data-tmnext],[data-tktime],#tkKey),
+    [data-ovverify],[data-ovvok],[data-ovvgap],[data-tkdel],[data-evret],[data-tmnext],[data-tmhalt],[data-tmresume],[data-tktime],#tkKey),
   body.share-dead #main .btn:is([data-ovnext],[data-ovend],[data-ovopt],[data-ovverify]){
     color:var(--ink-soft);border-color:var(--line);background:var(--amb-2);
     box-shadow:none;cursor:not-allowed;font-weight:600}
@@ -10747,40 +10747,59 @@
   .cd-dur{flex:none;display:grid;justify-items:end;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:var(--t-step);font-weight:600;line-height:1.1;color:var(--sys-ink)}
   .cd-dur small{font-family:var(--f-ui);font-size:var(--t-cap);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sys-ink-2)}
   .rt-dock.cd :is(.tmcard,.gst){border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work)}
-  .rt-dock.cd .tmcard.tm-big{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;padding:14px 16px 16px}
-  .rt-dock.cd .tmcard.tm-big>*,.rt-dock.cd .tmcard.tm-big .tm-ctrl>*{grid-column:1/-1;order:8}
+  /* A1180 — la carte du cycle RESSERRÉE : « CYCLE 1 · Analyse du rythme dans » sur une ligne, « Pause » et le métronome
+     À CÔTÉ du temps (ils ne coûtent plus une rangée), l'arrêt du cycle (« RACS ») à côté du bouton plein. */
+  .rt-dock.cd .tmcard.tm-big{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:8px;align-items:center;padding:12px 16px 14px}
+  .rt-dock.cd .tmcard.tm-big>*,.rt-dock.cd .tmcard.tm-big .tm-ctrl>*{grid-column:1/-1;order:10}
   .rt-dock.cd .tmcard.tm-big>.tm-ctrl{display:contents}
-  .rt-dock.cd .tmcard.tm-big>.tm-val{grid-column:1/-1;order:3}
-  /* « Pause » et le métronome : une rangée discrète SOUS le bouton — des commandes, pas des seconds boutons. */
-  .rt-dock.cd .tmcard.tm-big.run .tm-main{grid-column:1;order:9;justify-self:start;margin-top:8px;flex:none;min-height:44px;padding-inline:14px;border:1px solid var(--line-strong);border-radius:999px;color:var(--sys-ink)}
+  .rt-dock.cd .tmcard.tm-big>.tm-val{grid-column:1/span 2;order:3}
+  .rt-dock.cd .tmcard.tm-big.run>.tm-avant{grid-column:2/span 2}
+  .rt-dock.cd .tmcard.tm-big.run .tm-ctrl>.tm-main::after{content:'';position:absolute;inset:-6px}
+  .rt-dock.cd .tmcard.tm-big.run .tm-ctrl>.tm-main{grid-column:4;order:2;justify-self:end;position:relative;flex:none;width:32px;height:32px;min-height:32px;margin-block:-7px;padding:0;justify-content:center;gap:0;border:1px solid var(--line-strong);border-radius:999px;color:var(--sys-ink);font-size:0}
+  .rt-dock.cd .tmcard.tm-big:not(.run) .tm-halt,.rt-dock.cd .tmcard.tm-big.halt :is(.tm-main,.tm-bar-wrap,.tm-stop){display:none}
+  .rt-dock.cd .tmcard.tm-big.has-halt .tm-ctrl>.tm-next{grid-column:1/span 3}
+  .rt-dock.cd .tmcard.tm-big.halt .tm-ctrl>.tm-next{display:flex;grid-column:1/-1;margin-top:8px}
+  .rt-dock:not(.cd) :is(.tm-halt,.tm-resume){display:none}
+  .rt-dock.cd .tmcard.tm-big .tm-ctrl>.tm-halt{grid-column:4;order:8;flex:none;min-height:56px;padding-inline:16px;border:2px solid var(--act);border-radius:var(--r-4);background:var(--work);color:var(--act);font-size:var(--t-step);font-weight:800}
   /* A1179 — la phrase du cycle (« Analyse du rythme dans » puis le temps), le bouton à deux lignes, le métronome. */
   .rt-dock.cd .tmcard.tm-big>.tm-label{display:none}
-  .rt-dock.cd .tmcard.tm-big>.tm-cyc{grid-column:1/-1;order:1;margin:0;font-size:var(--t-body);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sys-ink-2)}
-  .rt-dock.cd .tmcard.tm-big>.tm-avant{grid-column:1/-1;order:2;margin-top:6px;font-size:var(--t-item);font-weight:700;color:var(--sys-ink)}
+  .rt-dock.cd .tmcard.tm-big>.tm-cyc{grid-column:1;order:1;margin:0;font-size:var(--t-body);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sys-ink-2)}
+  .rt-dock.cd .tmcard.tm-big>.tm-avant{grid-column:2/-1;order:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body);font-weight:700;color:var(--sys-ink)}
+  .rt-dock.cd .tmcard.tm-big>.tm-avant::before{content:'· '}
   /* Hors de la Conduite (volet du téléphone couché, colonne) la carte garde sa hauteur d'avant : ni phrase ni seconde ligne (A1139). */
   .rt-dock:not(.cd) .tm-avant,.rt-dock:not(.cd) .tm-next .tn-b{display:none}
   .tm-next{flex-direction:column;gap:0;line-height:1.15;white-space:normal}
   .tm-next .tn-a{display:inline-flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
   .tm-next .tn-b{font-size:var(--t-meta);font-weight:600;opacity:.85}
-  .rt-dock.cd .tmcard.tm-big .tm-ctrl>.tm-metro{order:10;grid-column:2;justify-self:end;flex:none;min-height:44px;margin-top:8px;padding-inline:14px;gap:8px;border:1px solid var(--line-strong);border-radius:999px;background:var(--work);color:var(--sys-ink);font-size:var(--t-body);font-weight:700}
+  .rt-dock.cd .tmcard.tm-big .tm-ctrl>.tm-metro{order:5;grid-column:3/-1;justify-self:end;flex:none;min-height:44px;padding-inline:12px;gap:8px;border:1px solid var(--line-strong);border-radius:999px;background:var(--work);color:var(--sys-ink);font-size:var(--t-body);font-weight:700}
   .rt-dock .tmcard .tm-metro[aria-pressed="true"]{border-color:var(--act);color:var(--act)}
   [data-theme="dark"] .rt-dock .tmcard .tm-metro[aria-pressed="true"]{border-color:var(--sys-ink);color:var(--sys-ink)}
+  .tm-mt{display:grid;justify-items:start;line-height:1.15;font-size:var(--t-meta);font-weight:700}
+  .tm-mt b{font-family:var(--f-mono);font-size:var(--t-body)}
   .tm-beat{flex:none;width:10px;height:10px;border-radius:999px;border:2px solid currentColor}
   .tmcard.metro .tm-beat{background:currentColor}
   @media (prefers-reduced-motion:no-preference){.tmcard.metro .tm-beat{animation:cdBeat var(--beat,.545s) linear infinite}}
   @keyframes cdBeat{0%{transform:scale(1.5);opacity:1}35%{transform:scale(1);opacity:.45}100%{transform:scale(1);opacity:.45}}
   .rt-dock:not(.cd) .tm-metro{display:none}
   /* Très étroit (320 px à 130 %) : les deux commandes l'une sous l'autre, le libellé du bouton sur deux lignes — rien de coupé (règle 10 : palier zw, pas media query). */
-  html.zw360 .rt-dock.cd .tmcard.tm-big .tm-ctrl>.tm-metro{grid-column:1/-1;justify-self:start;order:11}
+  html.zw360 .rt-dock.cd .tmcard.tm-big>.tm-avant{grid-column:1/-1}
+  html.zw360 .rt-dock.cd .tmcard.tm-big>.tm-avant::before{content:none}
+  html.zw360 .rt-dock.cd .tmcard.tm-big>.tm-val{grid-column:1/-1}
+  html.zw360 .rt-dock.cd .tmcard.tm-big.run .tm-ctrl>.tm-main{grid-column:1/span 2;justify-self:start;order:4;width:44px;height:44px;min-height:44px;margin-block:0}
+  html.zw360 .rt-dock.cd .tmcard.tm-big.run>.tm-avant{grid-column:1/-1}
+  html.zw360 .rt-dock.cd .tmcard.tm-big .tm-ctrl>.tm-metro{grid-column:3/-1;order:5}
+  html.zw360 .rt-dock.cd .tmcard.tm-big.has-halt .tm-ctrl>.tm-next{grid-column:1/-1}
+  html.zw360 .rt-dock.cd .tmcard.tm-big:not(.halt) .tm-ctrl>.tm-halt{grid-column:1/-1;order:9;min-height:44px;margin-top:8px}
   html.zw360 .rt-dock.cd .tm-next .tn-a{white-space:normal;text-align:center}
   .rt-dock.cd .gst .cn-val{font-size:var(--t-val);font-weight:800}
-  .gst-r{flex-basis:100%;font-size:var(--t-meta);font-weight:600;color:var(--sys-ink-2)}
+  .gst-r{color:var(--sys-ink-2)}
+  .gst-log:not(:empty)+.gst-r::before{content:'· '}
   .rt-dock:not(.cd) .gst-r{display:none}
-  .rt-dock.cd .tmcard.tm-big .tm-bar-wrap{order:5;height:8px;border-radius:999px;margin:4px 0 12px}
+  .rt-dock.cd .tmcard.tm-big .tm-bar-wrap{order:6;height:8px;border-radius:999px;margin:4px 0 12px}
   .rt-dock.cd .tmcard.tm-big .tm-bar{background:var(--act)}
-  .rt-dock.cd .tmcard.tm-big .tm-stop{order:6}
-  .rt-dock.cd .tmcard.tm-big .tm-next{order:7;min-height:56px;background:var(--act);color:var(--on-primary);font-size:var(--t-step);border-radius:var(--r-4)}
-  .rt-dock.cd .tmcard.tm-big:not(.run) .tm-main{order:7;min-height:56px;justify-content:center;border-radius:var(--r-4);background:var(--act);color:var(--on-primary);font-size:var(--t-step)}
+  .rt-dock.cd .tmcard.tm-big .tm-stop{order:7}
+  .rt-dock.cd .tmcard.tm-big .tm-next{order:8;min-height:56px;background:var(--act);color:var(--on-primary);font-size:var(--t-step);border-radius:var(--r-4)}
+  .rt-dock.cd .tmcard.tm-big:not(.run) .tm-main{order:8;min-height:56px;justify-content:center;border-radius:var(--r-4);background:var(--act);color:var(--on-primary);font-size:var(--t-step)}
   .rt-dock.cd .tmcard.tm-big .tm-ack{min-height:44px;margin-top:8px}
   .rt-dock.cd .gst-l{gap:12px}
   .rt-dock.cd .gst{padding:14px 12px 14px 16px;column-gap:14px}
@@ -10805,7 +10824,7 @@
   /* Le bloc en cours, collé au-dessus du quai : on ne perd jamais où l'on en est dans l'aide. */
   .cd-bloc{position:sticky;bottom:0;z-index:2;order:99;margin-top:auto !important;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px 6px 16px;border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work);box-shadow:0 0 0 14px var(--cd-bg),0 48px 0 14px var(--cd-bg),0 96px 0 14px var(--cd-bg);color:var(--act);text-align:left;font-size:var(--t-body);font-weight:700}   /* la jupe : rien ne défile entre la rangée et le quai */
   .cd-bl{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .cd-bl small{display:block;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
+  .cd-bl small{display:block;overflow:hidden;text-overflow:ellipsis;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   .la:empty{display:none}
   .la-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;align-items:center;min-height:44px;border-top:1px solid var(--sys-line);color:var(--sys-ink)}
   .la .tk-head+.la-r{border-top:0}
