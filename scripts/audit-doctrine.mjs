@@ -18283,6 +18283,44 @@ await sec('v6.17 · A1176-A1177 — la conduite : un geste par rangée, « Retir
   t('A1178 · à 320 px et 130 % : le temps tient dans sa carte, le métronome ne le recouvre pas (A1180 : il passe dessous)',!!z&&z.deb<=0&&z.val[1]<=z.carte[1]&&z.pause<=z.carte[1]&&z.chev,JSON.stringify(z));
   await page.close();
 });
+/* ══ v6.21 · A1183 — L'ARRÊT DU CYCLE OUVRE UNE COMPLICATION DE L'AIDE, LA REPRISE Y RAMÈNE ═══════════════════════ */
+await sec('v6.21 · A1183 — « RACS » ouvre la complication choisie, « Nouvel arrêt » ramène au bloc interrompu', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  await ouvrirFiche(page,'Arrêt cardiaque');
+  await demarrerSession(page);
+  const r=await page.evaluate(async()=>{
+    const R=Runtime,f=R.fiche,d=f.timers.find(x=>x.autoloop&&x.halt),t=R.timers[d.id],cx=f.excursions[0],o={};
+    const bas=()=>{const b=document.getElementById('cdBloc');return b?b.textContent.trim():'';};
+    /* Le modèle : une cible qui n'est pas une complication de l'aide part ; une vraie reste. */
+    const m1=migrate(JSON.parse(JSON.stringify(Object.assign({},f,{timers:f.timers.map(x=>x.id===d.id?Object.assign({},x,{haltTo:cx.target}):x)}))));
+    const m2=migrate(JSON.parse(JSON.stringify(Object.assign({},f,{timers:f.timers.map(x=>x.id===d.id?Object.assign({},x,{haltTo:f.blocks[0].id}):x)}))));
+    o.mig=[m1.timers.find(x=>x.halt).haltTo===m1.excursions[0].target,m2.timers.find(x=>x.halt).haltTo===undefined];
+    document.getElementById('cbTimers').click();await __acCalme(500);
+    if(!t.running){document.getElementById('tmcard-'+d.id).querySelector('.tm-main').click();await __acCalme(400);}
+    /* Sans lien : « RACS » ne change pas de bloc. */
+    const avant=state.nav[state.navPos];o.bas0=bas();
+    document.querySelector('[data-tmhalt]').click();await __acCalme(400);o.sans=state.nav[state.navPos]===avant;
+    document.querySelector('[data-tmresume]').click();await __acCalme(400);
+    /* Avec lien. */
+    d.haltTo=cx.target;const n0=state.nav.length;
+    document.querySelector('[data-tmhalt]').click();await __acCalme(500);
+    o.halt={cur:state.nav[state.navPos]===cx.target,nav:state.nav.length-n0,cd:!!document.querySelector('.rt-dock.cd'),bas:bas(),arret:!t.running,carte:!!document.querySelector('.tmcard.halt')};
+    document.querySelector('[data-tmresume]').click();await __acCalme(500);
+    o.rep={cur:state.nav[state.navPos]===avant,nav:state.nav.length-n0,cd:!!document.querySelector('.rt-dock.cd'),bas:bas(),run:t.running};
+    /* La feuille du minuteur propose les complications de l'aide. */
+    const h=tmSetHtml(f,'t',f.timers.indexOf(d),d,false);const tmp=document.createElement('div');tmp.innerHTML=h;const sel=tmp.querySelector('[data-tms="haltTo"]');
+    o.sel=sel?[...sel.options].map(x=>x.textContent.trim()+(x.selected?'*':'')):null;
+    return o;});
+  t('A1183 · le modèle : une cible de complication reste, un bloc qui n’en est pas une part',r.mig[0]&&r.mig[1],JSON.stringify(r.mig));
+  t('A1183 · sans lien, « RACS » ne change pas de bloc',r.sans,JSON.stringify(r.sans));
+  t('A1183 · « RACS » : le bloc de la complication devient le bloc en cours, la rangée du bas le dit, la Conduite reste ouverte',r.halt.cur&&r.halt.nav===1&&r.halt.cd&&/FV réfractaire/.test(r.halt.bas)&&r.halt.arret&&r.halt.carte,JSON.stringify(r.halt));
+  t('A1183 · « Nouvel arrêt » : retour au bloc interrompu (même passage), le cycle repart, la rangée du bas redit ce bloc',r.rep.cur&&r.rep.nav===1&&r.rep.cd&&r.rep.bas===r.bas0&&r.rep.run,JSON.stringify([r.rep,r.bas0]));
+  t('A1183 · la feuille du minuteur : « Aucune » puis les complications de l’aide, la choisie cochée',!!r.sel&&r.sel[0]==='Aucune'&&r.sel.some(x=>/FV réfractaire.*\*$/.test(x)),JSON.stringify(r.sel));
+  await page.close();
+});
 /* ══ v6.19 · A1179 — LA CARTE DU CYCLE DIT CE QUI VIENT, PRÉVIENT, ET BAT LA CADENCE ═══════════════════════════════ */
 await sec('v6.19 · A1179-A1180 — la carte du cycle : ce qui vient, le signal d’avant, le métronome, RACS puis nouvel arrêt', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
