@@ -18313,6 +18313,11 @@ await sec('v6.21 · A1183-A1185 — « RACS » mène au bloc choisi, « Nouvel a
     o.halt={cur:state.nav[state.navPos]===cible.id,nav:state.nav.length-n0,cd:!!document.querySelector('.rt-dock.cd'),bas:bas(),arret:!t.running,carte:!!document.querySelector('.tmcard.halt')};
     document.querySelector('[data-tmresume]').click();await __acCalme(500);
     o.rep={cur:state.nav[state.navPos]===avant,nav:state.nav.length-n0,cd:!!document.querySelector('.rt-dock.cd'),bas:bas(),run:t.running};
+    /* A1187 : « Revenir à l'aide » depuis le bloc de l'arrêt — ce bloc est à l'écran, sans barre « Revenir au bloc ». */
+    document.querySelector('[data-tmhalt]').click();await __acCalme(500);document.getElementById('cdBloc').click();await __acCalme(900);
+    {const el=[...document.querySelectorAll('.ov-block[data-ovb="'+cible.id+'"]')].pop(),b=el&&el.getBoundingClientRect(),q=document.getElementById('sessionDock').getBoundingClientRect();
+     o.ret={ferme:!document.querySelector('.rt-dock.cd'),vu:!!b&&b.top>=0&&b.top<q.top-80,cur:!!el&&el.classList.contains('cur')};}
+    document.getElementById('cbTimers').click();await __acCalme(500);document.querySelector('[data-tmresume]').click();await __acCalme(500);
     /* Avec un bloc de reprise choisi. */
     d.resumeTo=dec.id;
     document.querySelector('[data-tmhalt]').click();await __acCalme(500);document.querySelector('[data-tmresume]').click();await __acCalme(500);
@@ -18327,6 +18332,7 @@ await sec('v6.21 · A1183-A1185 — « RACS » mène au bloc choisi, « Nouvel a
   t('A1183 · sans lien, « RACS » ne change pas de bloc',r.sans,JSON.stringify(r.sans));
   t('A1185 · « RACS » : le bloc choisi devient le bloc en cours (un passage de plus), la rangée du bas le dit, la Conduite reste ouverte',r.halt.cur&&r.halt.nav===1&&r.halt.cd&&/Non choquable/.test(r.halt.bas)&&r.halt.arret&&r.halt.carte,JSON.stringify(r.halt));
   t('A1185 · « Nouvel arrêt » sans bloc de reprise : retour au bloc d’où l’on venait, le cycle repart',r.rep.cur&&r.rep.nav===2&&r.rep.cd&&r.rep.bas===r.bas0&&r.rep.run,JSON.stringify([r.rep,r.bas0]));
+  t('A1187 · « Revenir à l’aide » : la Conduite se replie et le bloc nommé est à l’écran, en cours',r.ret.ferme&&r.ret.vu&&r.ret.cur,JSON.stringify(r.ret));
   t('A1185 · « Nouvel arrêt » avec un bloc de reprise : c’est lui le bloc en cours',r.rep2,JSON.stringify(r.rep2));
   t('A1185 · la feuille du minuteur : les blocs de l’aide (sans la revue) pour l’arrêt et pour la reprise, le choisi coché',!!r.sel&&r.sel.length===r.nb+1&&/^Aucun/.test(r.sel[0])&&r.sel.some(x=>/Non choquable.*\*$/.test(x))&&!!r.sel2&&/^Celui d’où/.test(r.sel2[0])&&r.sel2.some(x=>/Analyse du rythme.*\*$/.test(x)),JSON.stringify([r.sel,r.sel2]));
   await page.close();

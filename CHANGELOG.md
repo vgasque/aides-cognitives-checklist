@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## [6.21.2] — 2026-12-07
+Un défaut vu sur la v6.21.1 (A1187, `docs/decisions/lot-v6-21-2.md`). Rien à faire sur le serveur.
+
+- **« Revenir à l'aide »**, en bas de la Conduite, arrive sur le bloc qu'il nomme. Après « RACS », il fallait encore
+  toucher « Revenir au bloc ».
+
 ## [6.21.1] — 2026-12-07
 Trois retours de l'auteur (A1184 à A1186, `docs/decisions/lot-v6-21-1.md`). Rien à faire sur le serveur.
 
@@ -327,14 +333,3 @@ défaut reproduit et mesuré dans l'app en marche, A1109-A1114). Rien à faire s
   « Affichage et alarmes » ne s'écrit plus « Affich… » dans Moi (A1114).
 - Relevé pour arbitrage, non modifié : sur un petit téléphone couché avec le texte à 130 %, la tête de « Tout voir »
   occupe les deux tiers de l'écran (`docs/decisions/lot-v6-12-9.md`).
-
-## [6.12.8] — 2026-12-04
-Sur une tablette tenue debout avec le texte à 130 %, la session retrouve toute sa largeur (A1108, décision de l'auteur
-sur planche). Rien à faire sur le serveur ; aucun changement du modèle.
-
-- **La colonne des minuteurs et des compteurs se replie quand la place manque (A1108).** Sur un iPad debout, texte à
-  130 %, elle gardait 280 px et ne laissait que 295 px aux étapes — la largeur d'un téléphone. Sous 700 px de place
-  réelle, la lecture d'une aide est maintenant celle du téléphone : les étapes prennent toute la largeur (591 px), le
-  minuteur prêt et les compteurs sont dans la capsule du haut, le reste à un toucher.
-- Rien ne change à 100 et 115 %, en paysage, ni sur un iPad de 1 024 px. Changer la taille du texte ou tourner la
-  tablette en pleine session replie ou rend la colonne sans rien perdre.
