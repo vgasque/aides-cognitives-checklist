@@ -1,6 +1,6 @@
 /* LOT 7 — volet DOCTRINE : ECAM / QRH / FAA AC 120-71B, mesuré sur l'app réelle.
    Chaque contrôle traduit une règle de sûreté en invariant observable. */
-import { serveApp, moteur, NOM_MOTEUR, ROOT , items, amorce, ouvrirFiche, demarrerSession, secRunner, ouvrirRecherche, remplir, ouvrirBloc, calme } from './harness.mjs';
+import { serveApp, moteur, NOM_MOTEUR, ROOT , items, amorce, ouvrirFiche, demarrerSession, secRunner, ouvrirRecherche, remplir, ouvrirBloc, calme, acrEcheance } from './harness.mjs';
 /* ATTENDRE QUE L'ÉCRAN SE POSE, PAS UNE DURÉE (A564). Une pause de RENDU (moins de 700 ms : après une ouverture, un
    clic, une frappe, un re-rendu) s'écrit `__acCalme(N)` dans la page et `calme(page, N)` côté Node : elle rend la
    main dès que l'écran est posé, au plus N ms — jamais plus tard qu'avant (cf. installeCalme, harness.mjs).
@@ -5353,7 +5353,7 @@ await sec('v5.32 · A382 — le moment d’une étape', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);
-  await amorce(page);
+  await amorce(page);await acrEcheance(page);   // A1173 : ce témoin mesure « à l’échéance »
   await ouvrirFiche(page,'Arrêt cardiaque');
   await demarrerSession(page);
   const r=await page.evaluate(async()=>{const w=m=>new Promise(x=>setTimeout(x,m));
@@ -5530,7 +5530,7 @@ await sec('v5.88 · A570 — liste à filets, tête en mots, pied court', async 
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);
-  await amorce(page);
+  await amorce(page);await acrEcheance(page);   // A1173 : ce témoin mesure « à l’échéance »
   await ouvrirFiche(page,'Arrêt cardiaque');
   await demarrerSession(page);
   const r=await page.evaluate(async()=>{const w=m=>new Promise(x=>setTimeout(x,m));
@@ -5598,7 +5598,7 @@ await sec('v5.87 · A569 — étapes complexes à plat, étiquettes au registre'
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);
-  await amorce(page);
+  await amorce(page);await acrEcheance(page);   // A1173 : ce témoin mesure « à l’échéance »
   await ouvrirFiche(page,'Arrêt cardiaque');
   await demarrerSession(page);
   const r=await page.evaluate(async()=>{const w=m=>new Promise(x=>setTimeout(x,m));   // horloge : l'instant du seuil dure 1,2 s
@@ -8995,7 +8995,7 @@ await sec('Page · A391 entrées, retours, échelle, moments en mots', async () 
   const page=await br.newPage({viewport:{width:1280,height:1100}});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);
-  await amorce(page);
+  await amorce(page);await acrEcheance(page);   // A1173 : ce témoin mesure « à l’échéance »
   const r=await page.evaluate(async()=>{const w=m=>new Promise(x=>setTimeout(x,m));const it=a=>a.map(x=>v4MakeItem(uid('i'),'do',x));
     const f=migrate({id:'a391',title:'Sonde A391',start:'b1',blocks:[
       {id:'b1',kind:'do',title:'Départ',items:it(['a']),next:'d0'},
@@ -11108,7 +11108,7 @@ await sec('Parcours · A388 lieu, repli, conditions en mots', async () => {
   const page=await br.newPage({viewport:{width:1280,height:900}});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);
-  await amorce(page);
+  await amorce(page);await acrEcheance(page);   // A1173 : ce témoin mesure « à l’échéance »
   await ouvrirFiche(page,/Arrêt cardiaque/);
   const col=()=>page.evaluate(()=>{const r=document.querySelector('.read-plan .pf-flat');if(!r)return null;
     const t=r.querySelector('.pf-title');
@@ -18160,6 +18160,53 @@ await sec('Éditeur de protocole · A1171 un bloc vide ouvert ne prend pas la pl
   await vider('Beta');await page.keyboard.type('Beta bis');await calme(page,200);
   const b1=await page.evaluate(()=>({rangs:[...document.querySelectorAll('#mdDoc .mdb[data-mdb]')].map(b=>b.dataset.mdb).join(),foyer:document.activeElement.classList.contains('mdb-ta'),corps:state.pdraft.body}));
   t('A1171 · vidé puis retapé : les rangs reviennent, le champ garde le focus',b1.rangs==='0,1,2,3'&&b1.foyer&&/Alpha un\n+Beta bis\n+Gamma trois/.test(b1.corps),JSON.stringify(b1));
+  await page.close();
+});
+/* ══ v6.16 · A1173-A1174 — UNE ÉTAPE REVIENT UN PASSAGE SUR N, ET NE RETIENT PLUS ═══════════════════════════════════
+   L'ACR d'exemple tel qu'il est livré (PAS `acrEcheance` ici : c'est le réglage par défaut qu'on mesure). */
+await sec('v6.16 · A1173-A1174 — un passage sur N : jamais retenue, comptée sur la boucle, dite sur la décision', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  await ouvrirFiche(page,'Arrêt cardiaque');
+  await demarrerSession(page);
+  const r=await page.evaluate(async()=>{
+    const cur=()=>document.querySelector('.ov-block.cur');
+    const tout=async()=>{for(let g=0;g<8;g++){const li=[...cur().querySelectorAll('li[data-ck]:not([data-cko])')].find(x=>!x.classList.contains('done'));if(!li)break;li.click();await __acCalme(150);}};
+    const rang=re=>[...cur().querySelectorAll('ol.steps li')].find(x=>re.test(x.textContent));
+    const opt=async i=>{[...cur().querySelectorAll('[data-ovopt]')][i].click();await __acCalme(300);};
+    const suite=async()=>{cur().querySelector('[data-ovnext]').click();await __acCalme(300);};
+    const cont=()=>{const b=cur().querySelector('[data-ovnext]');return !!b&&!b.hidden;};
+    const dec=()=>(cur().querySelector('.mo-nextw')||{}).textContent||'';
+    const et=()=>{const a=rang(/Adrénaline/);return {soft:a.classList.contains('mo-soft'),ck:a.hasAttribute('data-ck'),arm:!!a.querySelector('[data-ckarm]'),done:a.classList.contains('done'),
+      tag:(a.querySelector('.stp-mk.mo')||{}).textContent||'',ok:!!a.querySelector('.stp-mk.mo-go'),pips:a.querySelectorAll('.mo-pips i').length,wt:(a.querySelector('[data-wt^="p|"]')||{}).textContent||'',vig:/VIGILANCE/i.test(a.textContent),cont:cont()};};
+    const o={};
+    await tout();await suite();o.d0=dec();await opt(1);await tout();
+    o.p1=et();                                             // 1ᵉʳ passage : jamais faite — « Continuer » ne l'attend pas
+    rang(/Adrénaline/).click();await __acCalme(300);await suite();o.d1=dec();
+    await opt(1);o.p2=et();                                // hors de son tour
+    const h2=Math.round(rang(/Adrénaline/).getBoundingClientRect().height);
+    await tout();o.p2c=cont();await suite();o.d2=dec();    // sur la décision : c'est le prochain
+    await opt(0);o.p3=et();                                // l'AUTRE branche (choquable, seuil 3 chocs non atteint) : son tour
+    await tout();o.p3c=cont();await suite();o.d3=dec();    // non faite à son tour : reste due
+    await opt(1);o.p4=et();o.h=[h2,Math.round(rang(/Adrénaline/).getBoundingClientRect().height)];
+    rang(/Adrénaline/).click();await __acCalme(300);o.p4d=et();
+    await tout();await suite();o.d4=dec();await opt(1);o.p5=et();
+    rang(/Adrénaline/).click();await __acCalme(300);o.p5d=et();   // hors de son tour : UN toucher la coche quand même
+    o.adr=Object.keys(state.checked).filter(k=>state.checked[k]).length;
+    return o;});
+  t('A1173 · 1ᵉʳ passage : l’adrénaline est une case ordinaire, sans étiquette, et « Continuer » ne l’attend pas',r.p1.ck&&!r.p1.soft&&!r.p1.tag&&r.p1.cont,JSON.stringify(r.p1));
+  t('A1173 · passage suivant : estompée, « Pas encore » et « dernière fois il y a mm:ss » (A1175), ni jauge ni son mot VIGILANCE — toujours une case, rien à armer',
+    r.p2.soft&&r.p2.ck&&!r.p2.arm&&/^Pas encore$/.test(r.p2.tag.trim())&&/dernière fois il y a \d\d:\d\d/.test(r.p2.wt)&&r.p2.pips===0&&!r.p2.vig&&r.p2c,JSON.stringify([r.p2,r.p2c]));
+  t('A1174 · sur la décision : rien après la dose, « Adrénaline au prochain passage » quand c’est le prochain, rien d’autre',
+    r.d0===''&&r.d1===''&&/Adrénaline\s*au prochain passage/.test(r.d2)&&r.d4==='',JSON.stringify([r.d0,r.d1,r.d2,r.d4]));
+  t('A1173 · son tour, dans l’AUTRE branche (même minuteur lancé) : case pleine, « C’est le moment » en bleu (A1175), le seuil « 3 chocs » ne parle plus — et « Continuer » reste libre',
+    !r.p3.soft&&r.p3.ck&&!r.p3.arm&&r.p3.ok&&/^C’est le moment$/.test(r.p3.tag.trim())&&/dernière fois il y a/.test(r.p3.wt)&&r.p3c,JSON.stringify([r.p3,r.p3c]));
+  t('A1173 · non faite à son tour : elle reste due au passage suivant, la décision le redit',/au prochain passage/.test(r.d3)&&!r.p4.soft&&r.p4.ok,JSON.stringify([r.d3,r.p4]));
+  t('A1173 · cochée : plus d’étiquette, la case le dit ; au passage d’après elle est de nouveau hors de son tour',r.p4d.done&&!r.p4d.tag&&r.p5.soft,JSON.stringify([r.p4d,r.p5]));
+  t('A1173 · hors de son tour, un seul toucher la coche (« cocher quand je veux »)',r.p5d.done,JSON.stringify(r.p5d));
+  t('A9 · la rangée a la même hauteur hors de son tour et à son tour',Math.abs(r.h[0]-r.h[1])<=1,JSON.stringify(r.h));
   await page.close();
 });
 const bilanSec=sec.bilan();

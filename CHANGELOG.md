@@ -1,5 +1,25 @@
 # Journal des modifications
 
+## [6.16.0] — 2026-12-07
+Une étape revient « un passage sur N » et ne retient plus « Continuer » (A1173-A1175, `docs/decisions/lot-v6-16.md`),
+après un arrêt cardiaque réel. Rien à faire sur le serveur ; le modèle gagne un champ (`every`), aucun n'est retiré.
+
+- **Le défaut signalé.** Dans l'ACR, l'adrénaline revenait à l'échéance d'un minuteur de 4 min relancé par sa coche,
+  donc décalé du cycle de 2 min : elle devenait due au milieu d'un cycle, « Continuer » disparaissait sous le doigt,
+  et rien ne disait si le passage suivant était le sien.
+- **« Puis revient : un passage sur… »** (éditeur, réglages de l'étape, de 2 à 9). Le compte part de la dernière coche
+  et réunit les étapes dont la coche lance le même minuteur ou compte sur le même compteur : l'adrénaline du bloc
+  choquable et celle du bloc non choquable sont comptées ensemble.
+- **Elle ne bloque jamais.** Hors de son tour, l'étape est estompée, « Pas encore » écrit au-dessus, et se coche
+  d'un toucher. À son tour elle revient pleine, « C'est le moment » en bleu. Dessous, « dernière fois il y a 02:55 »,
+  lu sur le minuteur que sa coche lance. Dans les deux cas « Continuer » ne l'attend pas ; non faite, elle
+  reste due au passage suivant.
+- **Sur « Analyse du rythme »**, une ligne « Adrénaline au prochain passage », seulement quand c'est le prochain.
+- **L'ACR d'exemple** passe à un passage sur deux. **Une aide que vous avez déjà n'est pas modifiée** : ouvrez l'étape
+  dans l'éditeur, « Puis revient », « Un passage sur… ». La consigne donnée à une IA connaît le nouveau réglage.
+- **Inchangé** : « à l'échéance » (il retient toujours à l'échéance), « une seule fois », « au besoin ».
+- **Non vérifié** : WebKit (absent du poste).
+
 ## [6.15.2] — 2026-12-07
 Chasse aux bugs du 07/12/2026 (A1172, `docs/decisions/lot-v6-15-2.md`). Rien à faire sur le serveur ; aucun changement
 du modèle.
@@ -338,15 +358,3 @@ ni des protocoles.
   de « Partager » passent de 48 à 44 px.
 - **Non fait, et dit** (A1086) : « Essayer » garde son mot au téléphone (A520) ; les rangées de 48 px ne sont pas
   touchées.
-
-## [6.10.3] — 2026-12-04
-Un protocole illustré s'ouvre vite (A1070). Rien à faire sur le serveur ; aucun changement du modèle ; le plafond de
-10 Mo d'images par aide ou par protocole ne change pas.
-
-- **Les images ne sont plus recopiées dans la page.** Chaque photo y était écrite deux fois, pour l'affichage et pour
-  l'agrandissement. Elle se montre désormais par une adresse locale, faite une fois et resservie. Mesuré avec un
-  processeur ralenti six fois (un téléphone d'entrée de gamme) : ouvrir un protocole de 20 Mo d'images passe de 2,3 à
-  2,8 s à 0,7 à 1 s la première fois, puis à environ 0,2 s.
-- **Préparé à l'avance.** Les protocoles illustrés que vous ouvrez le plus, et ceux qu'une aide cite dès qu'on l'ouvre,
-  sont préparés en fond, quand l'app est au calme : ils s'ouvrent en 0,2 s environ même la première fois.
-- **L'éditeur d'un protocole illustré s'ouvre aussi plus vite** (10 Mo d'images : 3,7 s → 2,3 s, même téléphone).

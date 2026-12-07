@@ -550,6 +550,25 @@ qui manque dessous) et ne retient pas « Continuer ». Passé à la grille :
 minuteur de l'équipe (paramètre patient, inaction, heure écoulée depuis une étape non cochée), ou
 une étape qui disparaîtrait sans trace, rouvrirait la qualification.
 
+**« Un passage sur N » (v6.16.0, A1173-A1175) — écrit avant le code, demandé par l'auteur après un usage réel
+(07/12/2026).** L'auteur peut dire qu'une étape *revient un passage sur N* (2 à 9) dans une boucle : « adrénaline un
+cycle sur deux ». Passé à la grille :
+
+- **La règle est celle de l'auteur, appliquée à un compte de passages faits par l'équipe** — le régime des jalons
+  `au n-ième passage` (v5.5.0), déjà qualifié. Le compte part de la dernière coche de ce geste, lue dans le parcours ;
+  aucune heure, aucun paramètre patient n'y entre.
+- **L'étape ne retient jamais « Continuer » et se coche à tout passage.** Hors de son tour elle est estompée, sa règle
+  écrite au-dessus ; à son tour elle revient pleine. Rien n'est caché, rien n'est décidé, rien n'est exigé.
+- **La ligne « … au prochain passage »** au pied de la décision de la boucle redit cette même règle au même compte. Elle
+  ne porte aucune heure et ne dit jamais qu'un geste est en retard ou a été omis ; elle disparaît dès qu'elle n'a rien
+  à dire. Elle **amende A379** sur ce seul point (« l'application ne prédit pas la dose suivante ») : elle n'annonce pas
+  une dose, elle lit la règle de passage que l'auteur a écrite.
+- **« Pas encore » / « C'est le moment » / « dernière fois il y a mm:ss » (A1175).** Les deux premiers disent le même
+  compte en mots. Le troisième redit, sur l'étape, le chronomètre que la coche de ce geste a lancé — une durée
+  écoulée déjà affichée dans la capsule, jamais une heure de prochaine dose, jamais « en retard ».
+- **Qualification MDCG 2019-11** inchangée : *afficher/archiver*. La ligne à ne pas franchir reste celle du paragraphe
+  précédent.
+
 ### Ce qui ferait BASCULER l'app en dispositif médical (à éviter, ou à assumer)
 Toute fonctionnalité produisant une **recommandation ou un calcul individualisé** :
 

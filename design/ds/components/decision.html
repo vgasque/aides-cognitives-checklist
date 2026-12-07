@@ -4809,6 +4809,7 @@
   ol.steps li.mo-gone .txt{padding-top:6px;font-weight:600}   /* faite à un passage d'avant : l'encre et la graisse d'une étape cochée, la case sur sa 1ʳᵉ ligne comme ses voisines */
   ol.steps li .stp-mks .stp-mk.mo{color:var(--ink-2)}
   ol.steps li .stp-mks .stp-mk.mo-ok{color:var(--ok)}
+  ol.steps li .stp-mks .stp-mk.mo-go{color:var(--act);font-weight:800}   /* A1175 : « C’est le moment » — le bleu de l’action (règle 8), jamais le vert du fait */
   ol.steps li .stp-mks .stp-mk.mk-dual{color:var(--ink-2)}
   ol.steps li .stp-mks .stp-mk~.stp-mk::before{content:"·";margin-right:6px;color:var(--ctl-line)}
   /* UNE seule coche dans l'étape : l'icône de la case, réduite, devant un mot de la tête (seuil atteint, déjà faite,
@@ -5047,6 +5048,13 @@
   .jl-row.on .jl-prog{background:var(--work);color:var(--warn)}
   .jl-row.on+.jl-row{border-top:0}
   .jl-go{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border:1px solid var(--crit-line);border-radius:var(--r-1);background:var(--work);font-family:inherit;font-size:13.5px;font-weight:700;color:var(--crit);cursor:pointer;flex:0 0 auto}
+  /* A1174 — où en est un geste « un passage sur N », au pied de la décision de la boucle : une ligne, le nom en encre. */
+  .mo-nextw{margin:0 0 10px}
+  .mo-next{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:6px 8px;font-size:13.5px;color:var(--ink)}
+  .mo-next .mn-n{font-weight:700}
+  /* A1173 — hors de son tour : la case en pointillé et le libellé estompé de l'étape en attente (A382), mais cochable. */
+  ol.steps li.mo-soft .box{border-color:color-mix(in srgb,var(--ctl-line) 50%,transparent)}
+  ol.steps li.mo-soft .txt{color:var(--ink-2)}
   .jl-go:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   /* Éditeur des jalons : carte au ton du chrome (--amb-2), et le champ NUMÉRIQUE reçoit son
      gabarit EXPLICITEMENT — input[type=number] n'hérite de rien (leçon v4.78.0). */

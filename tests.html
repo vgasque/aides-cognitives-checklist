@@ -2377,6 +2377,33 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('momentOf : une seule fois, déjà faite — plus de case', M({from:fr,repeat:'once'},5,'',1), {st:'gone'});
     eq('momentOf : une seule fois, pas encore faite — retient', M({repeat:'once'},0,''), null);
     eq('momentOf : au besoin — jamais attendue', M({repeat:'need'},0,''), {st:'need'});}
+   // A1173 — « un passage sur N » : jamais retenue, comptée sur la boucle depuis la dernière coche du groupe.
+   {const P=(since,ever,it)=>A.momentOf(Object.assign({repeat:'pass',every:2},it),()=>0,()=>'',false,'',{ever,since});
+    eq('momentOf : un passage sur 2, jamais faite — rien à dire, ne retient pas', P(1,false), {st:'due',why:'pass',first:1,n:2});
+    eq('momentOf : un passage sur 2, hors de son tour — en attente', P(1,true), {st:'wait',why:'pass',at:1,n:2});
+    eq('momentOf : un passage sur 2, à son tour — revient, ne retient pas', P(2,true), {st:'due',why:'pass',n:2});
+    eq('momentOf : un passage sur 2, non faite à son tour — reste due au suivant', P(3,true), {st:'due',why:'pass',n:2});
+    eq('momentOf : un passage sur N déjà commencé — le seuil de départ ne parle plus', P(2,true,{from:{counter:'n1',n:3}}), {st:'due',why:'pass',n:2});
+    eq('momentOf : un passage sur N avant son seuil, jamais faite — attend le compte', P(1,false,{from:{counter:'n1',n:3}}), {st:'wait',why:'from'});
+    // A1175 — « dernière fois il y a » : lu sur le minuteur lancé par la coche, jamais inventé.
+    eq('momSince : minuteur qui court — le temps écoulé', A.momSince({type:'interval',seconds:240,running:true,elapsedMs:0,lastStart:1000},176000), 175000);
+    eq('momSince : échu, fin datée — durée + temps depuis la fin', A.momSince({type:'interval',seconds:240,running:false,elapsedMs:240000,endAt:5000},15000), 250000);
+    eq('momSince : échu sans date (session reprise) — la borne seule', A.momSince({type:'interval',seconds:240,running:false,elapsedMs:240000},15000), {plus:240000});
+    eq('momSince : jamais lancé ou en pause — rien', [A.momSince({type:'interval',seconds:240,running:false,elapsedMs:0},9),A.momSince({type:'interval',seconds:240,running:false,elapsedMs:5000,stoppedAt:3},9),A.momSince(null,9)], [null,null,null]);
+    const f=A.migrate({title:'t',timers:[{id:'t1',label:'dose',type:'interval',seconds:240}],
+      blocks:[{id:'b2',kind:'do',next:'b3',items:[{do:'Adré',starts:'t1',repeat:'pass',every:2}]},
+              {id:'b3',kind:'do',next:'b2',items:[{do:'RCP'},{do:'Adré',starts:'t1',repeat:'pass',every:50},{do:'X',repeat:'due',every:4}]}]});
+    const B2=f.blocks[0].id,B3=f.blocks[1].id,its=f.items.filter(x=>x.repeat==='pass'),it=its[0];
+    eq('migrate : "every" borné à 2–9, absent hors de "pass"', f.items.map(x=>x.every||0).filter(Boolean).concat(f.items.filter(x=>x.repeat==='due').map(x=>'every' in x)), [2,9,false]);
+    const nav=[B3,B2,B3,B3],sq=[1,2,3,4],ck={};ck['1:'+B3+':1']=true;
+    eq('momPass : avant toute coche — jamais faite', A.momPass(f,nav,sq,{},it,1), {ever:false,since:1});
+    eq('momPass : le passage suivant, dans l’AUTRE branche (même minuteur lancé) — 1', A.momPass(f,nav,sq,ck,it,2), {ever:true,since:1});
+    eq('momPass : deux passages après la coche — 2', A.momPass(f,nav,sq,ck,it,3), {ever:true,since:2});
+    eq('momPass : trois passages sans le geste — 3', A.momPass(f,nav,sq,ck,it,4), {ever:true,since:3});
+    {const c2=Object.assign({},ck);c2['3:'+B3+':1']=true;
+     eq('momPass : une coche à son tour remet le compte à zéro', A.momPass(f,nav,sq,c2,it,4), {ever:true,since:1});
+     eq('momPass : la coche du passage COURANT ne change pas son état', A.momPass(f,nav,sq,c2,it,3), {ever:true,since:2});
+     eq('momPass : au bout du parcours (sans passage visé) — ce qui s’est écoulé', A.momPass(f,nav,sq,ck,it,null), {ever:true,since:3});}}
    const T=o=>Object.assign({label:'Tentative',type:'interval',seconds:60,elapsedMs:0,running:false,lastStart:0,onDue:''},o);
    eq('wtTimerModel : au repos — gris, la durée d’abord, le déclencheur en toutes lettres',
      A.wtTimerModel(T({}),0,{lat:'à chaque entrée'}), {cls:'',g:'watch',v:'01:00',n:'à chaque entrée · Tentative'});

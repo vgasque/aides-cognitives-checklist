@@ -335,6 +335,14 @@ async function repertoire(page) {
   await page.waitForFunction(() => !!document.querySelector('.card-open'));
 }
 
+/* A1173 — L'ACR D'EXEMPLE REVIENT « UN PASSAGE SUR 2 » (il revenait « à l'échéance » jusqu'à la v6.15.2). Les témoins
+   écrits contre « à l'échéance » sur cet exemple (A382, A569, A570, A391) gardent leur objet — ce réglage existe
+   toujours et l'Anaphylaxie le porte — : ils le reposent ici, APRÈS `amorce()` et AVANT d'ouvrir l'aide. Le réglage
+   par défaut de l'exemple a son témoin propre (audit-doctrine, section A1173-A1174). */
+export async function acrEcheance(page) {
+  await page.evaluate(() => { fiches.forEach(f => (f.items || []).forEach(it => { if (it.repeat === 'pass') { it.repeat = 'due'; delete it.every; } })); });
+}
+
 /* Ouvrir une fiche par son bouton-titre `.card-open` — le sélecteur que la doctrine protège
    (« quatorze harnais ouvrent une fiche par ce sélecteur »). `motif` : RegExp ou chaîne testée
    sur le libellé. Aucune rangée ne correspond → échec BRUYANT, jamais un écran d'accueil mesuré
