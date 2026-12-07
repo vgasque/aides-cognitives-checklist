@@ -330,7 +330,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-OkkRGth7jY84LEuLIe453pqtbBJpaLNCduA3QgxB64s='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-p0JmyHVGs3Py+8taoSKObF4npL+v23kwCaHDgW9H0qw='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11122,9 +11122,69 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      plein sous « Continuer ») — visible dès que le cycle a tourné. */
   .rt-dock .tmcard.tm-big{grid-column:1/-1}
   .rt-dock .tmcard.tm-big .tm-label{min-height:0}
+  /* A1178 — le temps du CYCLE se lit à deux mètres : 60 px, hors échelle (exemption NOMMÉE dans `check-type`, cette seule
+     carte). Une seule par volet, pleine largeur : à 320 px sous zoom 130 %, « 00:00 » y tient (mesuré, `audit-doctrine`). */
+  .rt-dock .tmcard.tm-big .tm-val{font-size:60px;line-height:1;letter-spacing:-.02em;margin-block:4px 2px}
   .rt-dock .tmcard .tm-next{position:relative;z-index:1;flex:2 1 0;min-height:56px;border-color:transparent;border-radius:var(--r-3);background:var(--primary-soft);color:var(--act);font-size:var(--t-item);font-weight:800}
   .rt-dock .tmcard:not(.run) .tm-next{display:none}
   .rt-dock .tmcard.tm-big.run .tm-main{flex:1 1 0}
+  /* ══ A1178 — LA CONDUITE EN PLEIN ÉCRAN (téléphone) ════════════════════════════════════════════════════════════════
+     Le volet coupé à 80 % montrait un geste sur deux et redisait la capsule ; la Conduite prend l'écran, du haut jusqu'au
+     quai, qui RESTE (Fin, Tout voir, la complication, Horodater). Matière : le fond de page et des cartes de travail,
+     comme la maquette — ce sont des commandes qu'on touche, plus un étage du chrome. « Cycle suivant » y est le SEUL
+     bouton plein : « Continuer » n'est pas à l'écran. */
+  .rt-dock.cd{--sys:var(--amb);--sys-2:var(--work);top:0;left:0;right:0;bottom:0;z-index:21;max-height:none;border-radius:0;box-shadow:none;animation:none;
+    padding:var(--sat,0px) 0 calc(var(--dock-h,64px) + 16px + env(safe-area-inset-bottom,0px))}
+  body.cd-on #sessionDock{z-index:22}
+  .rt-dock.cd .rt-panel{display:flex;flex-direction:column;gap:12px;min-height:100%;padding:10px 14px 0}
+  .rt-dock.cd .rt-panel>*{margin-block:0}
+  .cd-top{flex-wrap:nowrap;gap:12px;min-height:48px;margin:0}
+  .cd-back{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding-inline:12px 14px;border:1px solid var(--line-strong);border-radius:999px;background:var(--work);color:var(--act);font-size:var(--t-body);font-weight:700}
+  .rt-dock .rt-head b.cd-ttl{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sys-ink);font-size:var(--t-item);font-weight:800;letter-spacing:0;text-transform:none}
+  .cd-dur{flex:none;display:grid;justify-items:end;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:var(--t-step);font-weight:600;line-height:1.1;color:var(--sys-ink)}
+  .cd-dur small{font-family:var(--f-ui);font-size:var(--t-cap);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sys-ink-2)}
+  .rt-dock.cd :is(.tmcard,.gst){border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work)}
+  .rt-dock.cd .tmcard.tm-big{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;padding:14px 16px 16px}
+  .rt-dock.cd .tmcard.tm-big>*,.rt-dock.cd .tmcard.tm-big .tm-ctrl>*{grid-column:1/-1;order:8}
+  .rt-dock.cd .tmcard.tm-big>.tm-ctrl{display:contents}
+  .rt-dock.cd .tmcard.tm-big>.tm-label{grid-column:1;order:1;margin:0;font-size:var(--t-body);letter-spacing:.08em;text-transform:uppercase}
+  .rt-dock.cd .tmcard.tm-big>.tm-cyc{grid-column:2;order:2;margin:0;font-size:var(--t-body);font-weight:700;color:var(--sys-ink)}
+  .rt-dock.cd .tmcard.tm-big>.tm-val{grid-column:1;order:3}
+  /* « Pause » : sur la ligne du temps, à droite — une commande, pas un second bouton (la rangée du métronome l'y rejoindra). */
+  .rt-dock.cd .tmcard.tm-big.run .tm-main{grid-column:2;order:4;align-self:center;flex:none;min-height:44px;padding-inline:14px;border:1px solid var(--line-strong);border-radius:999px;color:var(--sys-ink)}
+  /* Mise en page de 360 px au plus (320 px, ou 390 px à 130 %) : le temps prend sa ligne entière, « Pause » passe sous le bouton. */
+  html.zw360 .rt-dock.cd .tmcard.tm-big>.tm-val{grid-column:1/-1}
+  html.zw360 .rt-dock.cd .tmcard.tm-big.run .tm-main{grid-column:1/-1;order:8;justify-self:start;margin-top:8px}
+  .rt-dock.cd .tmcard.tm-big .tm-bar-wrap{order:5;height:8px;border-radius:999px;margin:4px 0 12px}
+  .rt-dock.cd .tmcard.tm-big .tm-bar{background:var(--act)}
+  .rt-dock.cd .tmcard.tm-big .tm-stop{order:6}
+  .rt-dock.cd .tmcard.tm-big .tm-next{order:7;min-height:56px;background:var(--act);color:var(--on-primary);font-size:var(--t-step);border-radius:var(--r-4)}
+  .rt-dock.cd .tmcard.tm-big:not(.run) .tm-main{order:7;min-height:56px;justify-content:center;border-radius:var(--r-4);background:var(--act);color:var(--on-primary);font-size:var(--t-step)}
+  .rt-dock.cd .tmcard.tm-big .tm-ack{min-height:44px;margin-top:8px}
+  .rt-dock.cd .gst-l{gap:12px}
+  .rt-dock.cd .gst{padding:14px 12px 14px 16px;column-gap:14px}
+  .rt-dock.cd .gst-n{font-size:var(--t-step)}
+  .rt-dock.cd .gst-s{font-size:var(--t-body);color:var(--sys-ink)}
+  .rt-dock.cd .gst .cn-btn.gst-go{min-height:60px;border:2px solid var(--act);border-radius:var(--r-4);background:var(--work);color:var(--act);font-size:var(--t-item)}
+  html[data-theme="dark"] .rt-dock.cd .gst .cn-btn.gst-go{border-color:var(--sys-ink);color:var(--sys-ink)}
+  .rt-dock.cd .gst-l+.la,.rt-dock.cd .rt-grid+.tk-head{margin-top:4px}
+  .rt-dock.cd .rt-famh:has(+.gst-l){display:none}   /* les gestes n'ont pas besoin du mot « Compteurs » : chaque carte dit le sien */
+  html.zw360 .rt-dock.cd .gst{padding:12px 10px 12px 12px;column-gap:10px;grid-template-columns:minmax(28px,auto) minmax(0,1fr) auto}
+  html.zw360 .rt-dock.cd .gst-n{font-size:var(--t-item)}
+  html.zw360 .rt-dock.cd .gst .cn-btn.gst-go{min-width:64px;padding-inline:8px}
+  html.zw360 .rt-dock.cd .gst .gst-log{white-space:normal}
+  .rt-dock.cd .la .tk-head{border:0;padding:0;margin:0 4px 8px}
+  .rt-dock.cd .la-r{padding:6px 6px 6px 14px;border:1px solid var(--line-strong);border-top-width:0;background:var(--work)}
+  .rt-dock.cd .la .tk-head+.la-r{border-top:1px solid var(--line-strong);border-radius:var(--r-4) var(--r-4) 0 0}
+  .rt-dock.cd .la-r:last-child{border-radius:0 0 var(--r-4) var(--r-4)}
+  .rt-dock.cd .la .tk-head+.la-r:last-child{border-radius:var(--r-4)}
+  .rt-dock.cd .la-t{font-size:var(--t-body)}
+  .rt-dock.cd .la-l{font-size:var(--t-item)}
+  .rt-dock.cd .la-x{min-height:40px;padding-inline:14px;border:1px solid var(--line-strong);border-radius:var(--r-3);background:var(--work);color:var(--sys-ink);font-size:var(--t-body)}
+  /* Le bloc en cours, collé au-dessus du quai : on ne perd jamais où l'on en est dans l'aide. */
+  .cd-bloc{position:sticky;bottom:0;z-index:2;order:99;margin-top:auto !important;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px 6px 16px;border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work);box-shadow:0 -8px 0 var(--amb),0 48px 0 var(--amb),0 96px 0 var(--amb);color:var(--act);text-align:left;font-size:var(--t-body);font-weight:700}   /* la jupe : rien ne défile entre la rangée et le quai */
+  .cd-bl{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cd-bl small{display:block;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   .la:empty{display:none}
   .la-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;align-items:center;min-height:44px;border-top:1px solid var(--sys-line);color:var(--sys-ink)}
   .la .tk-head+.la-r{border-top:0}
@@ -12156,7 +12216,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.17.0';
+const APP_VERSION='6.18.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -20210,7 +20270,7 @@ function obsBkr(host,card){
     bkrShow(host,!e.isIntersecting);});},
     {threshold:0,rootMargin:'-'+top+'px 0px -'+bas+'px'});
   io.observe(card);return io;}
-function paintCnAgo(now){document.querySelectorAll('.cn-log[id^="cnlog-"]').forEach(el=>{
+function paintCnAgo(now){{const c=document.getElementById('cdDur');if(c&&Runtime.startedAt){const v=fmtMs((now||Date.now())-Runtime.startedAt);if(c.textContent!==v)c.textContent=v;}}cdSync();document.querySelectorAll('.cn-log[id^="cnlog-"]').forEach(el=>{
   const v=cnLogTxt(el.id.slice(6),now,el.classList.contains('gst-log'));if(el.innerHTML!==v)el.innerHTML=v;});
   document.querySelectorAll('[data-gsttag]').forEach(el=>{const g=gstTag(el.dataset.gsttag),tx=g?g[1]:'';   /* A1176 : l'étiquette suit le minuteur lié, au tick */
     if(el.textContent!==tx){el.textContent=tx;el.classList.toggle('mo-go',!!g&&g[0]);const r=el.closest('.gst');if(r)r.classList.toggle('go',!!g&&g[0]);}});}
@@ -20548,7 +20608,7 @@ function refreshTimersDOM(now){now=now||Date.now();
   // affichée : réécrire textContent/aria-label à l'identique est du churn pur).
   Object.values(Runtime.timers).forEach(t=>{const v=document.getElementById('tmval-'+t.id);if(!v)return;syncTimerBtns(t);const lbl=esc(t.label)||(t.type==='interval'?'Minuteur':'Chronomètre');
     const d=timerDisplay(t,now);if(v.textContent!==d.val)v.textContent=d.val;
-    if(t.type==='interval'){const c=document.getElementById('tmcyc-'+t.id);if(c){const ct='Cycles : '+t.cycles;if(c.textContent!==ct)c.textContent=ct;}const tf=barTf(d.bw);const bar=document.getElementById('tmbar-'+t.id);if(bar&&bar.style.transform!==tf)bar.style.transform=tf;document.querySelectorAll('[data-segbar="'+t.id+'"]').forEach(b=>{if(b.style.transform!==tf)b.style.transform=tf;});}
+    if(t.type==='interval'){const c=document.getElementById('tmcyc-'+t.id);if(c){const ct=c.closest('.tm-big')?'Cycle '+(t.cycles+1):'Cycles : '+t.cycles;if(c.textContent!==ct)c.textContent=ct;}const tf=barTf(d.bw);const bar=document.getElementById('tmbar-'+t.id);if(bar&&bar.style.transform!==tf)bar.style.transform=tf;document.querySelectorAll('[data-segbar="'+t.id+'"]').forEach(b=>{if(b.style.transform!==tf)b.style.transform=tf;});}
     const al=lbl+' : '+d.val;if(v.getAttribute('aria-label')!==al)v.setAttribute('aria-label',al);
     /* « arrêté depuis » avance comme le chrono : on n'écrit QUE le nombre — la ligne, elle, a été
        posée par le rendu au moment du geste (A9 : sa présence ne change pas au fil du temps). */
@@ -20617,7 +20677,7 @@ function holdToReset(btn,doAction,ms){if(!btn)return;let to=null;const lbl=btn.i
 /* A701 — LE VOLET S'ARRÊTE APRÈS SES INSTRUMENTS, et laisse voir l'étape en cours. Ce qui suit les deux ajouts (jalons,
    journal, son) reste dans le volet, sous le pli : sa tête dépasse de 40 px pour dire qu'il y a une suite, et le volet
    défile comme avant. Mesuré après chaque rendu, ramené au zoom (règle 10) ; jamais plus haut que le plafond CSS. */
-function dockFold(){const d=document.querySelector('.rt-dock');if(!d)return;d.style.maxHeight='';
+function dockFold(){const d=document.querySelector('.rt-dock');if(!d)return;d.style.maxHeight='';if(d.classList.contains('cd'))return;   /* A1178 : plein écran, rien à plier */
   const a=d.querySelector('.rt-adds');if(!a)return;const nx=(d.querySelector('.tm-add-d')||a).nextElementSibling;if(!nx)return;
   const cut=(nx.getBoundingClientRect().top-d.getBoundingClientRect().top+d.scrollTop)/zoomF()+40;
   if(cut<d.clientHeight)d.style.maxHeight=Math.round(cut)+'px';}
@@ -30194,7 +30254,7 @@ function timerStopHtml(t,now){
    barre et du compte de cycles (même silhouette, jamais un emplacement nouveau) ; glyphe ET mot
    (règle 8), aucune couleur (une nature, pas un état). Détail : doctrine-js.md J110. */
 function timerCard(t,big){big=big===true;   /* A1176 : `big` = la carte du CYCLE dans le volet « Conduite » (pleine largeur, « Cycle suivant ») — un index de `map` n'en est pas un */
-  const d=timerDisplay(t,Date.now());const val=d.val,bw=d.bw,cyc=t.type==='interval'?'Cycles : '+t.cycles:'';
+  const d=timerDisplay(t,Date.now());const val=d.val,bw=d.bw,cyc=t.type==='interval'?(big?'Cycle '+(t.cycles+1):'Cycles : '+t.cycles):'';
   const lbl=esc(t.label)||(t.type==='interval'?'Minuteur':'Chronomètre');
   // « ↺ + durée initiale » (décision utilisateur) : on VOIT ce que redonnera la réinitialisation
   // (ex. ↺ 05:00) ; le geste anti-accident « maintenir » reste (jauge + indice).
@@ -30558,7 +30618,20 @@ function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filt
   // ÉTROIT : boîte repliable (✕) — le JOURNAL y vit aussi depuis la v5.4.0 (un seul dépliant,
   // cf. le bloc doctrinal au-dessus de runtimePanel) : `.tk-panel` garde sa classe, donc
   // renderTkOnly le trouve et le remplace où qu'il loge.
-  return `<div class="rt-panel"><div class="rt-head">${uiIcon('stopwatch',16,{cls:'rt-ic'})}<b>Conduite</b><button class="rt-x" id="rtClose" aria-label="Replier la conduite">×</button></div>${cards}${railOn()?'':timekeeperPanel()}<div class="rt-set">${sound}</div></div>`;}
+  /* A1178 — LA CONDUITE EN PLEIN ÉCRAN (`cdOn`) : sa tête est celle d'un écran (« ‹ Aide », le nom, la durée), et son pied
+     une rangée qui dit le bloc en cours et y ramène (`cdSync` l'écrit d'après le bloc affiché). */
+  const head=cdOn()
+    ?`<div class="rt-head cd-top"><button type="button" class="cd-back" id="rtClose" aria-label="Replier la conduite, revenir à l’aide">${uiIcon('back',14)} Aide</button><b class="cd-ttl">${esc(String(f.title||'Conduite').split(' — ')[0])}</b><span class="cd-dur"><small>Durée</small><span id="cdDur">${Runtime.startedAt?fmtMs(Date.now()-Runtime.startedAt):'—'}</span></span></div>`
+    :`<div class="rt-head">${uiIcon('stopwatch',16,{cls:'rt-ic'})}<b>Conduite</b><button class="rt-x" id="rtClose" aria-label="Replier la conduite">×</button></div>`;
+  return `<div class="rt-panel">${head}${cards}${railOn()?'':timekeeperPanel()}<div class="rt-set">${sound}</div>${cdOn()?`<button type="button" class="cd-bloc" id="cdBloc" hidden></button>`:''}</div>`;}
+/* A1178 : la Conduite prend tout l'écran dès que l'aide a un GESTE à compter, au téléphone, hors exercice guidé (le guide
+   montre la capsule : il garde le volet). */
+function cdOn(){const f=Runtime&&Runtime.fiche;return !railOn()&&!!f&&((f.counters||[]).length+(Runtime.adhocCounters||[]).length)>0&&!document.body.classList.contains('gd-on')&&!document.documentElement.classList.contains('zlat');}   /* téléphone couché : le quai est latéral, le volet garde sa forme (A1139) */
+function cdSync(){const d=document.querySelector('.rt-dock.cd');document.body.classList.toggle('cd-on',!!d);if(!d)return;
+  const b=document.getElementById('cdBloc'),cur=document.querySelector('.ov-block.cur');if(!b)return;
+  const bk=cur&&((Runtime.fiche&&Runtime.fiche.blocks)||[]).find(x=>x&&x.id===cur.getAttribute('data-ovb')),n=cur&&cur.getAttribute('data-ovn'),r=cur&&cur.querySelector('[data-ovrest]:not([hidden])');
+  const tx=bk?(n?'Bloc '+n+' · ':'')+(stripBold(String(bk.title||'')).trim()||(bk.type==='decision'?'Décision':'Étapes')):'';b.hidden=!tx;
+  const h=tx?`<span class="cd-bl">${esc(tx)}${r&&r.textContent?`<small>${esc(r.textContent)}</small>`:''}</span>${uiIcon('chev',14)}`:'';if(b.innerHTML!==h)b.innerHTML=h;}
 /* timekeeperPanel : journal d'horodatage (Runtime.events / session.events) ; heure CORRIGEABLE,
    non destructive (`e.origT` + retour). REPÈRE RÉFÉRENTIEL (v4.47.0) : `{type:'counter', id, v}`,
    libellé DÉRIVÉ au RENDU par rang chronologique (« Action N » à l'écriture divergeait à deux
@@ -31321,7 +31394,7 @@ function renderRead(){
   /* LE DÉPLIANT DU QUAI : rendu EN TÊTE de la colonne d'action, donc juste sous le quai qui l'a
      ouvert. En large (≥ 780 px) le rail porte déjà les minuteurs — il n'y a rien à déplier. */
   const dockPanel=(!wideRead&&state.rtOpen==='dock')
-    ?`<div class="rt-dock${_rollOnce?' rt-roll':''}">${rtH}</div>`:'';
+    ?`<div class="rt-dock${_rollOnce?' rt-roll':''}${cdOn()?' cd':''}">${rtH}</div>`:'';
   _rollOnce=false;   // consommée : le prochain rendu ne re-déroule pas un volet déjà ouvert
   /* ⚠ ACTION 3 DE L'AUDIT — LE PRÉAMBULE AVANT LA PREMIÈRE ÉTAPE. Mesuré à 320 × 640, session
      démarrée : la première case à cocher naissait à y = 438 px, soit 68 % de l'écran consommés
@@ -31365,7 +31438,7 @@ function renderRead(){
     ${avantSession?'</div>':''}
     ${gridClose}`;
   if(_railY){const s=document.querySelector('.read-side');if(s)s.scrollTop=_railY;}
-  dockFold();
+  dockFold();cdSync();
   if(_dockY){const d=document.querySelector('.rt-dock');if(d)d.scrollTop=_dockY;}
   bindReadEvents(f,blk,cur);
   rxApres();   // A781 : ce qui manque à l'aide se relit et se dit (réceptacles, ligne sous le titre)
@@ -31602,6 +31675,7 @@ function bindReadEvents(f,blk,cur){
      A358 il passe par la porte commune des cartes de session (`data-sessfold`, bascule sur place,
      `state.sessFold` pour le rendu suivant) — plus de gestionnaire à part. */
   const rc=document.getElementById('rtClose');if(rc)rc.onclick=()=>{state.rtOpen=false;render();};
+  const cb=document.getElementById('cdBloc');if(cb)cb.onclick=()=>{state.rtOpen=false;render();};
   // Minuteur AD HOC « ＋ Minuteur PA 5:00 » (SPEC §7) : ajouté à la SESSION (pas à la fiche),
   // démarre aussitôt, supprimable (✕), persiste dans la session (extraTimers).
   main.querySelectorAll('[data-rtadd]').forEach(b=>b.onclick=()=>{

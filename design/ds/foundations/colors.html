@@ -10721,9 +10721,69 @@
      plein sous « Continuer ») — visible dès que le cycle a tourné. */
   .rt-dock .tmcard.tm-big{grid-column:1/-1}
   .rt-dock .tmcard.tm-big .tm-label{min-height:0}
+  /* A1178 — le temps du CYCLE se lit à deux mètres : 60 px, hors échelle (exemption NOMMÉE dans `check-type`, cette seule
+     carte). Une seule par volet, pleine largeur : à 320 px sous zoom 130 %, « 00:00 » y tient (mesuré, `audit-doctrine`). */
+  .rt-dock .tmcard.tm-big .tm-val{font-size:60px;line-height:1;letter-spacing:-.02em;margin-block:4px 2px}
   .rt-dock .tmcard .tm-next{position:relative;z-index:1;flex:2 1 0;min-height:56px;border-color:transparent;border-radius:var(--r-3);background:var(--primary-soft);color:var(--act);font-size:var(--t-item);font-weight:800}
   .rt-dock .tmcard:not(.run) .tm-next{display:none}
   .rt-dock .tmcard.tm-big.run .tm-main{flex:1 1 0}
+  /* ══ A1178 — LA CONDUITE EN PLEIN ÉCRAN (téléphone) ════════════════════════════════════════════════════════════════
+     Le volet coupé à 80 % montrait un geste sur deux et redisait la capsule ; la Conduite prend l'écran, du haut jusqu'au
+     quai, qui RESTE (Fin, Tout voir, la complication, Horodater). Matière : le fond de page et des cartes de travail,
+     comme la maquette — ce sont des commandes qu'on touche, plus un étage du chrome. « Cycle suivant » y est le SEUL
+     bouton plein : « Continuer » n'est pas à l'écran. */
+  .rt-dock.cd{--sys:var(--amb);--sys-2:var(--work);top:0;left:0;right:0;bottom:0;z-index:21;max-height:none;border-radius:0;box-shadow:none;animation:none;
+    padding:var(--sat,0px) 0 calc(var(--dock-h,64px) + 16px + env(safe-area-inset-bottom,0px))}
+  body.cd-on #sessionDock{z-index:22}
+  .rt-dock.cd .rt-panel{display:flex;flex-direction:column;gap:12px;min-height:100%;padding:10px 14px 0}
+  .rt-dock.cd .rt-panel>*{margin-block:0}
+  .cd-top{flex-wrap:nowrap;gap:12px;min-height:48px;margin:0}
+  .cd-back{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding-inline:12px 14px;border:1px solid var(--line-strong);border-radius:999px;background:var(--work);color:var(--act);font-size:var(--t-body);font-weight:700}
+  .rt-dock .rt-head b.cd-ttl{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sys-ink);font-size:var(--t-item);font-weight:800;letter-spacing:0;text-transform:none}
+  .cd-dur{flex:none;display:grid;justify-items:end;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:var(--t-step);font-weight:600;line-height:1.1;color:var(--sys-ink)}
+  .cd-dur small{font-family:var(--f-ui);font-size:var(--t-cap);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sys-ink-2)}
+  .rt-dock.cd :is(.tmcard,.gst){border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work)}
+  .rt-dock.cd .tmcard.tm-big{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;padding:14px 16px 16px}
+  .rt-dock.cd .tmcard.tm-big>*,.rt-dock.cd .tmcard.tm-big .tm-ctrl>*{grid-column:1/-1;order:8}
+  .rt-dock.cd .tmcard.tm-big>.tm-ctrl{display:contents}
+  .rt-dock.cd .tmcard.tm-big>.tm-label{grid-column:1;order:1;margin:0;font-size:var(--t-body);letter-spacing:.08em;text-transform:uppercase}
+  .rt-dock.cd .tmcard.tm-big>.tm-cyc{grid-column:2;order:2;margin:0;font-size:var(--t-body);font-weight:700;color:var(--sys-ink)}
+  .rt-dock.cd .tmcard.tm-big>.tm-val{grid-column:1;order:3}
+  /* « Pause » : sur la ligne du temps, à droite — une commande, pas un second bouton (la rangée du métronome l'y rejoindra). */
+  .rt-dock.cd .tmcard.tm-big.run .tm-main{grid-column:2;order:4;align-self:center;flex:none;min-height:44px;padding-inline:14px;border:1px solid var(--line-strong);border-radius:999px;color:var(--sys-ink)}
+  /* Mise en page de 360 px au plus (320 px, ou 390 px à 130 %) : le temps prend sa ligne entière, « Pause » passe sous le bouton. */
+  html.zw360 .rt-dock.cd .tmcard.tm-big>.tm-val{grid-column:1/-1}
+  html.zw360 .rt-dock.cd .tmcard.tm-big.run .tm-main{grid-column:1/-1;order:8;justify-self:start;margin-top:8px}
+  .rt-dock.cd .tmcard.tm-big .tm-bar-wrap{order:5;height:8px;border-radius:999px;margin:4px 0 12px}
+  .rt-dock.cd .tmcard.tm-big .tm-bar{background:var(--act)}
+  .rt-dock.cd .tmcard.tm-big .tm-stop{order:6}
+  .rt-dock.cd .tmcard.tm-big .tm-next{order:7;min-height:56px;background:var(--act);color:var(--on-primary);font-size:var(--t-step);border-radius:var(--r-4)}
+  .rt-dock.cd .tmcard.tm-big:not(.run) .tm-main{order:7;min-height:56px;justify-content:center;border-radius:var(--r-4);background:var(--act);color:var(--on-primary);font-size:var(--t-step)}
+  .rt-dock.cd .tmcard.tm-big .tm-ack{min-height:44px;margin-top:8px}
+  .rt-dock.cd .gst-l{gap:12px}
+  .rt-dock.cd .gst{padding:14px 12px 14px 16px;column-gap:14px}
+  .rt-dock.cd .gst-n{font-size:var(--t-step)}
+  .rt-dock.cd .gst-s{font-size:var(--t-body);color:var(--sys-ink)}
+  .rt-dock.cd .gst .cn-btn.gst-go{min-height:60px;border:2px solid var(--act);border-radius:var(--r-4);background:var(--work);color:var(--act);font-size:var(--t-item)}
+  [data-theme="dark"] .rt-dock.cd .gst .cn-btn.gst-go{border-color:var(--sys-ink);color:var(--sys-ink)}
+  .rt-dock.cd .gst-l+.la,.rt-dock.cd .rt-grid+.tk-head{margin-top:4px}
+  .rt-dock.cd .rt-famh:has(+.gst-l){display:none}   /* les gestes n'ont pas besoin du mot « Compteurs » : chaque carte dit le sien */
+  html.zw360 .rt-dock.cd .gst{padding:12px 10px 12px 12px;column-gap:10px;grid-template-columns:minmax(28px,auto) minmax(0,1fr) auto}
+  html.zw360 .rt-dock.cd .gst-n{font-size:var(--t-item)}
+  html.zw360 .rt-dock.cd .gst .cn-btn.gst-go{min-width:64px;padding-inline:8px}
+  html.zw360 .rt-dock.cd .gst .gst-log{white-space:normal}
+  .rt-dock.cd .la .tk-head{border:0;padding:0;margin:0 4px 8px}
+  .rt-dock.cd .la-r{padding:6px 6px 6px 14px;border:1px solid var(--line-strong);border-top-width:0;background:var(--work)}
+  .rt-dock.cd .la .tk-head+.la-r{border-top:1px solid var(--line-strong);border-radius:var(--r-4) var(--r-4) 0 0}
+  .rt-dock.cd .la-r:last-child{border-radius:0 0 var(--r-4) var(--r-4)}
+  .rt-dock.cd .la .tk-head+.la-r:last-child{border-radius:var(--r-4)}
+  .rt-dock.cd .la-t{font-size:var(--t-body)}
+  .rt-dock.cd .la-l{font-size:var(--t-item)}
+  .rt-dock.cd .la-x{min-height:40px;padding-inline:14px;border:1px solid var(--line-strong);border-radius:var(--r-3);background:var(--work);color:var(--sys-ink);font-size:var(--t-body)}
+  /* Le bloc en cours, collé au-dessus du quai : on ne perd jamais où l'on en est dans l'aide. */
+  .cd-bloc{position:sticky;bottom:0;z-index:2;order:99;margin-top:auto !important;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px 6px 16px;border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work);box-shadow:0 -8px 0 var(--amb),0 48px 0 var(--amb),0 96px 0 var(--amb);color:var(--act);text-align:left;font-size:var(--t-body);font-weight:700}   /* la jupe : rien ne défile entre la rangée et le quai */
+  .cd-bl{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cd-bl small{display:block;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   .la:empty{display:none}
   .la-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;align-items:center;min-height:44px;border-top:1px solid var(--sys-line);color:var(--sys-ink)}
   .la .tk-head+.la-r{border-top:0}

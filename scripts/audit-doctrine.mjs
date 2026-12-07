@@ -1,6 +1,6 @@
 /* LOT 7 — volet DOCTRINE : ECAM / QRH / FAA AC 120-71B, mesuré sur l'app réelle.
    Chaque contrôle traduit une règle de sûreté en invariant observable. */
-import { serveApp, moteur, NOM_MOTEUR, ROOT , items, amorce, ouvrirFiche, demarrerSession, secRunner, ouvrirRecherche, remplir, ouvrirBloc, calme, acrEcheance } from './harness.mjs';
+import { serveApp, moteur, NOM_MOTEUR, ROOT , items, amorce, ouvrirFiche, demarrerSession, secRunner, ouvrirRecherche, remplir, ouvrirBloc, calme, acrEcheance, voletCapsule } from './harness.mjs';
 /* ATTENDRE QUE L'ÉCRAN SE POSE, PAS UNE DURÉE (A564). Une pause de RENDU (moins de 700 ms : après une ouverture, un
    clic, une frappe, un re-rendu) s'écrit `__acCalme(N)` dans la page et `calme(page, N)` côté Node : elle rend la
    main dès que l'écran est posé, au plus N ms — jamais plus tard qu'avant (cf. installeCalme, harness.mjs).
@@ -880,7 +880,7 @@ for (const w of [320, 360, 390]) {
   const page = await br.newPage({ viewport: { width: w, height: 820 }, hasTouch: true, isMobile: true });
   await page.goto(`http://localhost:${port}/index.html`);
   await page.waitForFunction(() => !document.querySelector('.boot-load'));
-  await amorce(page);
+  await amorce(page);await voletCapsule(page);
   await ouvrirFiche(page, /Arrêt cardiaque/);
   await demarrerSession(page);
   const r = await page.evaluate(async () => {
@@ -3207,7 +3207,7 @@ for (const W of [320, 390]) {
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);
   await page.waitForFunction(()=>!document.querySelector('.boot-load'));
-  await amorce(page);
+  await amorce(page);await voletCapsule(page);
   const r = await page.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
     const f=fiches.find(x=>/Anaphylaxie/i.test(x.title))||fiches[0];
     openRead(f.id);await __acCalme(400);
@@ -4570,7 +4570,7 @@ await sec('v5.6 · le volet du quai prolonge la capsule', async () => {
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);
   await page.waitForFunction(()=>!document.querySelector('.boot-load'));
-  await amorce(page);
+  await amorce(page);await voletCapsule(page);
   await ouvrirFiche(page,'Anaphylaxie');
   await demarrerSession(page);
   const r=await page.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
@@ -5902,7 +5902,7 @@ await sec('v5.6 · veille, minuteur et compteur ad hoc', async () => {
     Object.defineProperty(navigator,'wakeLock',{value:{request:()=>{window.__wl.req++;return Promise.resolve(s);}},configurable:true});});
   await page.goto(`http://localhost:${port}/index.html`);
   await page.waitForFunction(()=>!document.querySelector('.boot-load'));
-  await amorce(page);
+  await amorce(page);await voletCapsule(page);
   await ouvrirFiche(page,/Anaphylaxie/);
   const avant=await page.evaluate(()=>({...window.__wl,tenu:wakeActive()}));
   t('hors session, aucun verrou n\'est demandé', avant.req===0&&avant.tenu===false, JSON.stringify(avant));
@@ -6051,7 +6051,7 @@ await sec('v5.6 · veille, minuteur et compteur ad hoc', async () => {
     page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
     await page.goto(`http://localhost:${port}/index.html`);
     await page.waitForFunction(()=>!document.querySelector('.boot-load'));
-    await amorce(page);
+    await amorce(page);await voletCapsule(page);
     await page.evaluate(async()=>{const f=fiches.find(x=>/Anaphylaxie/.test(x.title));
       f.timers=[];f.counters=[];await persist();});
     await ouvrirFiche(page,/Anaphylaxie/);await demarrerSession(page);
@@ -6068,7 +6068,7 @@ await sec('v5.6 · veille, minuteur et compteur ad hoc', async () => {
   await page.addInitScript(()=>{Object.defineProperty(navigator,'wakeLock',{value:undefined,configurable:true});});
   await page.goto(`http://localhost:${port}/index.html`);
   await page.waitForFunction(()=>!document.querySelector('.boot-load'));
-  await amorce(page);await ouvrirFiche(page,/Anaphylaxie/);await demarrerSession(page);
+  await amorce(page);await voletCapsule(page);await ouvrirFiche(page,/Anaphylaxie/);await demarrerSession(page);
   const r=await page.evaluate(async()=>{const w=m=>new Promise(x=>setTimeout(x,m));
     document.getElementById('cbTimers').click();await __acCalme(400);
     return {veille:!!document.getElementById('wakeToggle'),son:!!document.getElementById('soundToggle')};});
@@ -6711,7 +6711,7 @@ await sec('⚡ le volet prolonge la capsule, en crise comme en exercice', async 
   const geo=async(exo)=>{
     const page=await br.newPage({viewport:{width:390,height:820}});
     await page.goto(`http://localhost:${port}/index.html`);
-    await amorce(page);await ouvrirFiche(page,/Arrêt cardiaque/);
+    await amorce(page);await voletCapsule(page);await ouvrirFiche(page,/Arrêt cardiaque/);
     /* A963 : l'exercice DÉMARRE dès qu'on le choisit — `demarrerSession` ne vaut plus que pour la session réelle. */
     if(exo)await page.evaluate(()=>{const f=state.fiche||(typeof Runtime!=='undefined'&&Runtime.fiche);
       if(typeof startExercise==='function'&&f)startExercise(f);});
@@ -18231,7 +18231,7 @@ await sec('v6.17 · A1176-A1177 — la conduite : un geste par rangée, « Retir
       return {n:rows.length,v:a&&a.querySelector('.cn-val').textContent,tag:a&&a.querySelector('.gst-tag').textContent,go:!!a&&a.classList.contains('go'),log:a&&a.querySelector('.gst-log').textContent,
         btn:a&&a.querySelector('[data-cninc]').textContent.trim(),bh:a?Math.round(a.querySelector('[data-cninc]').getBoundingClientRect().height):0,
         la:[...document.querySelectorAll('#lastActs .la-r')].map(x=>x.querySelector('.la-l').textContent),ret:document.querySelectorAll('#lastActs [data-evret]').length,
-        dec:document.querySelectorAll('.rt-dock [data-cndec],.rt-dock [data-cnreset]').length,tete:(document.querySelector('.rt-dock .rt-head b')||{}).textContent};};
+        dec:document.querySelectorAll('.rt-dock [data-cndec],.rt-dock [data-cnreset]').length,tete:(document.querySelector('.rt-dock .rt-head b')||{}).textContent,cd:!!document.querySelector('.rt-dock.cd'),retour:((document.getElementById('rtClose')||{}).textContent||'').trim(),duree:((document.getElementById('cdDur')||{}).textContent||'')};};
     const adrBtn=()=>[...document.querySelectorAll('.rt-dock .gst')].find(x=>/Adrénaline/.test(x.textContent)).querySelector('[data-cninc]');
     const o={};
     await tout();await suite();await opt(1);await tout();          // non choquable, 1ᵉʳ passage : l'adrénaline est à cocher
@@ -18249,9 +18249,25 @@ await sec('v6.17 · A1176-A1177 — la conduite : un geste par rangée, « Retir
       vu:!!nx&&nx.getClientRects().length>0,h:nx?Math.round(nx.getBoundingClientRect().height):0,c0:cy.cycles};
     cy.lastStart=Date.now()-60000;nx.click();await __acCalme(300);
     o.big.c1=cy.cycles;o.big.repart=cy.running&&(Date.now()-cy.lastStart)<2000;
-    o.pleins=[...document.querySelectorAll('.rt-dock button')].filter(b=>getComputedStyle(b).backgroundColor===getComputedStyle(document.querySelector('.ov-block.cur [data-ovnext]')||document.body).backgroundColor).length;
+    const plein=getComputedStyle(nx).backgroundColor;
+    o.pleins=[...document.querySelectorAll('.rt-dock button')].filter(b=>b.getClientRects().length&&getComputedStyle(b).backgroundColor===plein).length;
+    /* A1178 — plein écran : du haut de la fenêtre jusqu'au quai, qui reste touchable ; « Continuer » n'est plus à l'écran. */
+    const d=document.querySelector('.rt-dock'),db=d.getBoundingClientRect(),q=document.querySelector('#sessionDock button'),qb=q.getBoundingClientRect();
+    const dessus=el=>{if(!el)return null;const b=el.getBoundingClientRect();if(!b.width||b.bottom<0||b.top>innerHeight)return 'hors';const e=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);return e&&e.closest('.rt-dock')?'couvert':(e===el||el.contains(e)?'vu':'autre');};
+    const val=big.querySelector('.tm-val'),vb=val.getBoundingClientRect(),bb=big.getBoundingClientRect();
+    o.plein={haut:Math.round(db.top),bas:Math.round(innerHeight-db.bottom),quai:document.elementFromPoint(qb.left+qb.width/2,qb.top+qb.height/2)===q||q.contains(document.elementFromPoint(qb.left+qb.width/2,qb.top+qb.height/2)),
+      cont:dessus(document.querySelector('.ov-block.cur [data-ovnext]:not([hidden])')||document.querySelector('.ov-block.cur li[data-ck]')),caps:dessus(document.getElementById('cbTimers')),
+      corps:parseFloat(getComputedStyle(val).fontSize),dans:vb.right<=bb.right+1&&val.scrollWidth<=val.clientWidth+1};
+    const cb=document.getElementById('cdBloc');o.bloc={txt:cb?cb.textContent.trim():'',h:cb?Math.round(cb.getBoundingClientRect().height):0,vu:!!cb&&!cb.hidden};
+    cb.click();await __acCalme(300);o.bloc.ferme=!document.querySelector('.rt-dock')&&!document.body.classList.contains('cd-on');
+    /* 320 px sous 130 % : le temps tient dans sa carte. */
     return o;});
-  t('A1176 · le volet se nomme « Conduite » ; un compteur = une rangée de geste, ni « − » ni « Remettre à zéro »',/Conduite/.test(r.a.tete)&&r.a.n===2&&r.a.dec===0,JSON.stringify(r.a));
+  await page.setViewportSize({width:320,height:640});
+  const z=await page.evaluate(async()=>{applyZoom(130);await __acCalme(300);document.getElementById('cbTimers').click();await __acCalme(400);
+    const big=document.querySelector('.rt-dock.cd .tmcard.tm-big'),val=big&&big.querySelector('.tm-val');if(!val)return null;const vb=val.getBoundingClientRect(),bb=big.getBoundingClientRect();
+    const nx=big.querySelector('[data-tmnext]').getBoundingClientRect(),pa=big.querySelector('.tm-main').getBoundingClientRect();
+    return {val:[Math.round(vb.left),Math.round(vb.right)],carte:[Math.round(bb.left),Math.round(bb.right)],deb:val.scrollWidth-val.clientWidth,pause:Math.round(pa.right),chev:pa.left>=vb.right-1||pa.top>=vb.bottom-1,nx:Math.round(nx.width)};});
+  t('A1178 · la Conduite a la tête d’un écran : « Aide » pour revenir, le nom de l’aide, la durée ; un compteur = une rangée de geste, ni « − » ni « Remettre à zéro »',r.a.cd&&/^Aide$/.test(r.a.retour)&&/Arrêt cardiaque/.test(r.a.tete)&&/^\d\d:\d\d/.test(r.a.duree)&&r.a.n===2&&r.a.dec===0,JSON.stringify(r.a));
   t('A1176 · avant le premier geste : ni étiquette ni « dernière fois » ; le bouton dit « ＋ 1 mg », 44 px au moins',r.a.v==='0'&&!r.a.tag&&!r.a.log&&/＋ 1 mg/.test(r.b.btn)&&r.a.bh>=44,JSON.stringify(r.a));
   t('A1176 · le bouton du geste coche la case du bloc courant : une trace, « dernière fois il y a mm:ss »',r.b.v==='1'&&r.bck&&/dernière fois il y a \d\d:\d\d/.test(r.b.log)&&/Adrénaline/.test(r.b.la[0]||''),JSON.stringify([r.b,r.bck]));
   t('A1177 · « Retirer » : le compte revient, la case se décoche, le repère est barré (jamais effacé), la ligne quitte les dernières actions',r.c.v==='0'&&!r.cck&&r.cvoid===1&&!r.c.la.some(x=>/Adrénaline/.test(x)),JSON.stringify([r.c,r.cck,r.cvoid]));
@@ -18260,7 +18276,11 @@ await sec('v6.17 · A1176-A1177 — la conduite : un geste par rangée, « Retir
   t('A1176 · ACR d’exemple : la dose comptée relance « prochaine dose »',r.tm,JSON.stringify(r.tm));
   t('A1176 · le cycle : carte pleine largeur en tête du volet, « Cycle suivant » de 44 px au moins — il relance et compte un cycle',
     r.big.la&&r.big.premier&&r.big.large>=90&&r.big.vu&&r.big.h>=44&&r.big.c1===r.big.c0+1&&r.big.repart,JSON.stringify(r.big));
-  t('A1176 · aucun bouton du volet n’a le fond plein de « Continuer » (un seul bouton plein par écran)',r.pleins===0,String(r.pleins));
+  t('A1178 · un seul bouton plein à l’écran : « Cycle suivant » — le bloc, donc « Continuer », est couvert',r.pleins===1&&r.plein.cont!=='vu',JSON.stringify([r.pleins,r.plein.cont]));
+  t('A1178 · plein écran : du haut de la fenêtre au bas, la capsule couverte (rien dit deux fois), le quai toujours touchable',r.plein.haut===0&&r.plein.bas===0&&r.plein.caps!=='vu'&&r.plein.quai,JSON.stringify(r.plein));
+  t('A1178 · le temps du cycle à 60 px, dans sa carte',r.plein.corps===60&&r.plein.dans,JSON.stringify(r.plein));
+  t('A1178 · la rangée du bloc en cours : son nom, 44 px au moins, et elle ramène au bloc',r.bloc.vu&&/^Bloc \d+ · /.test(r.bloc.txt)&&r.bloc.h>=44&&r.bloc.ferme,JSON.stringify(r.bloc));
+  t('A1178 · à 320 px et 130 % : le temps tient dans sa carte, « Pause » ne le recouvre pas (elle passe dessous)',!!z&&z.deb<=0&&z.val[1]<=z.carte[1]&&z.pause<=z.carte[1]&&z.chev,JSON.stringify(z));
   await page.close();
 });
 const bilanSec=sec.bilan();

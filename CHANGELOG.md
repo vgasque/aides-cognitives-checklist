@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## [6.18.0] — 2026-12-07
+Au téléphone, la Conduite prend l'écran, au dessin de la maquette (A1178, `docs/decisions/lot-v6-18.md`), après le
+retour de l'auteur sur la v6.17.0. Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **Un écran, plus un volet.** Quand l'aide compte un geste, toucher la capsule ouvre la Conduite sur tout l'écran :
+  « ‹ Aide » pour revenir, le nom de l'aide, la durée. La capsule n'est plus redite au-dessus, et les trois dernières
+  actions se voient sans défiler.
+- **Le cycle en très grand.** Le temps du cycle passe à 60 px, « Cycle n » dit le cycle en cours, « Cycle suivant » est
+  le bouton plein de l'écran, « Pause » une pastille à côté du temps.
+- **Des cartes blanches** pour le cycle, chaque geste et les dernières actions, comme sur la maquette.
+- **On ne perd pas l'aide.** La barre du bas reste (Fin, Tout voir, la complication, Horodater), et une rangée
+  au-dessus dit le bloc en cours et ce qui reste à cocher : la toucher y ramène.
+- **Ce qui garde le volet d'avant** : une aide sans compteur, l'exercice guidé, le téléphone couché.
+- **Pas encore fait** (maquette) : le métronome (prévu dans la carte du cycle), « Régler les gestes », la disposition
+  tablette et bureau, les étapes refaites.
+- **Non vérifié** : WebKit (absent du poste), un vrai téléphone.
+
 ## [6.17.0] — 2026-12-07
 La conduite, première version, au téléphone (A1176-A1177, `docs/decisions/lot-v6-17.md`), d'après la maquette validée
 par l'auteur. Rien à faire sur le serveur ; aucun changement du modèle.
@@ -335,20 +352,3 @@ Rien à faire sur le serveur : la tâche `mesh` de la fonction `ia` existe depui
   Epilepticus »), l'app le vérifie dans MeSH, et le réglage le dit (« terme écrit par l'IA »). Seul le titre part,
   au plus une fois par semaine et par élément, avec l'usage « Lire une parution » allumé et la bibliothèque ouverte à
   l'IA. Registre RGPD § 3.4 et § 3.7 mis à jour.
-
-## [6.12.0] — 2026-12-04
-Un protocole porte 20 Mo d'images (A1091). Rien à faire sur le serveur ; aucun changement du modèle. **Mettre à jour
-tous ses appareils** avant d'y ouvrir un protocole de plus de 17 Mo d'images : une version antérieure en couperait
-ce qui dépasse sa limite de lecture.
-
-- **20 Mo par protocole, 10 par aide.** Le compteur, la compression proposée, l'ajout, le collage et l'import suivent
-  le plafond de l'élément. L'aide garde 10 Mo : elle sert en session, et ses images de blocs comptent double.
-- **Une image très lourde ne fait plus échouer la lecture.** Le contrôle d'une image cédait vers 5 M de caractères
-  (≈ 3,9 Mo), avant sa propre limite de 6 M ; il est désormais linéaire.
-- **Un protocole trop lourd attend ses images au lieu d'être refusé.** Si l'envoi des images échoue, un protocole qui
-  les porte encore dépasserait la limite du serveur : il reste « à envoyer » sur l'appareil, la synchro le dit, et il
-  repart allégé quand ses images sont parties.
-- **La frappe reste fluide.** Le brouillon gardé toutes les 2,5 s ne recopie plus les images déjà enregistrées.
-  Mesuré à 20 Mo sur un processeur ralenti ×4 : 1,3 s de blocages pour 20 frappes au lieu de 4,3 s.
-- **Ce qui reste.** Chaque enregistrement automatique écrit encore l'élément entier : ≈ 0,4 s sur un téléphone modeste
-  à 20 Mo, une fois par pause de frappe.

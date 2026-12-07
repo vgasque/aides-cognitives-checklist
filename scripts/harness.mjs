@@ -347,6 +347,12 @@ export async function acrEcheance(page) {
     (f.counters || []).forEach(c => { if (c._av) { delete c._av; delete c.timerId; } }); }); });
 }
 
+/* A1178 — LE VOLET SOUS LA CAPSULE, pour les sections qui le mesurent. Depuis la v6.17.1, une aide qui compte un geste
+   ouvre la Conduite en PLEIN ÉCRAN au téléphone (`cdOn`) : les deux aides d'exemple en comptent, et le volet accroché à
+   la capsule ne se voit plus que sur une aide sans compteur. Ces sections gardent l'aide d'exemple et neutralisent le
+   seul prédicat — à rappeler après chaque rechargement (une déclaration de fonction du script le repose). */
+export async function voletCapsule(page) { await page.evaluate(() => { window.cdOn = () => false; }); }
+
 /* Ouvrir une fiche par son bouton-titre `.card-open` — le sélecteur que la doctrine protège
    (« quatorze harnais ouvrent une fiche par ce sélecteur »). `motif` : RegExp ou chaîne testée
    sur le libellé. Aucune rangée ne correspond → échec BRUYANT, jamais un écran d'accueil mesuré
