@@ -332,7 +332,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-9pryh6XYzBrmQPKxyXHawpAdUWg2eDLfY7M+9YHbQm0='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-h3sroTHnzeAK6pT9agPUhOnWM00m79EY19En1PnSnFg='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -12276,7 +12276,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.21.6';
+const APP_VERSION='6.21.7';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -17805,6 +17805,15 @@ function setList(f,key,arr){
   const reste=neufs.slice(k);
   if(reste.length){if(dernier<0)dernier=out.length;out.splice(dernier,0,...reste);}
   f.items=out;}
+/* A1192 — RETIRER OU DÉPLACER UNE LIGNE D'UNE DE CES LISTES PAR SON IDENTITÉ. `setList` réécrit par POSITION (la ligne n
+   garde l'identité n) : juste pour la frappe, faux pour un retrait ou un déplacement — l'identité restait à sa place et
+   prenait le texte de la voisine, si bien qu'une étape liée à un repère posologique (`item.poso`) se retrouvait liée
+   au repère d'à côté. Ici l'item lui-même part ou change de place dans le pool ; ce qui le cite le suit. */
+const listItems=(f,key)=>key==='notForget'?roleItems(f,'do').filter(it=>it.memory):(V4_ROLE_OF[key]?roleItems(f,V4_ROLE_OF[key]):[]);
+function listDel(f,key,i){const u=listItems(f,key)[i];if(!u)return;f.items=poolOf(f).filter(it=>it!==u);}
+function listMove(f,key,from,to){const L=listItems(f,key),P=poolOf(f);if(!L[from])return;
+  const slots=L.map(it=>P.indexOf(it)),N=L.slice(),[o]=N.splice(from,1);N.splice(Math.max(0,Math.min(to,N.length)),0,o);
+  slots.forEach((k,j)=>{P[k]=N[j];});}
 const stepsOf=b=>bItems(b).map(v4ItemToStr);
 /* `syncSteps` A DISPARU À L'ÉTAPE D : il n'y a plus de miroir à régénérer. En laisser un appel
    recréerait un `b.steps` que plus rien ne lit — une donnée morte qui grossirait chaque fiche et
@@ -17812,13 +17821,21 @@ const stepsOf=b=>bItems(b).map(v4ItemToStr);
 /* Écrire UNE étape par sa chaîne : le préfixe de registre et le « :: » sont décomposés dans
    l'item, l'IDENTITÉ est conservée — c'est tout l'objet du lot. */
 function setStepStr(b,i,str){
-  const it=bItems(b)[i];if(!it)return;
+  /* A1192 : la rangée vide d'un bloc SANS étape est une rangée où l'on écrit — la frappe y crée l'item. Sans cela elle
+     n'atteignait jamais le modèle, et le premier re-rendu venu (un compteur supprimé, un minuteur ajouté) l'effaçait. */
+  let it=bItems(b)[i];if(!it&&i===bItems(b).length&&String(str||'').trim())it=bItemAdd(b,i,newStepItem(''));
+  if(!it)return;
   const cr=stepCR(stepText(str));
   /* `expect` A SON PROPRE CHAMP (v5.0.0, M1) : une chaîne SANS « :: » ne dit RIEN de la réponse
      attendue, elle ne doit donc pas l'effacer. Un « :: » collé depuis un ancien contenu reste
      reconnu — c'est le seul cas où cette écriture a un sens. */
   it.do=cr.c;if(cr.r)it.expect=cr.r;it.level=v4Level(str);}
 const newStepItem=(str)=>v4MakeItem(uid('i'),'do',str||'');
+/* A1192 — UN BLOC NEUF NAÎT AVEC SON ÉTAPE DANS LE POOL. Les trois sites qui en créaient un écrivaient encore la forme
+   d'avant le pool (`steps:['']`, sans `items`) : la première étape tapée n'avait aucun item où aller. */
+function newStepBlock(f,kind,title){const it=newStepItem('');poolOf(f).push(it);
+  const b={id:uid('b'),kind:kind==='review'?'review':'do',title:title||'',items:[it.id],image:null};if(b.kind!=='review')b.next=null;
+  _poolOwner.set(b,f);return b;}
 /* ⚠ `bItems` REND UNE COPIE RÉSOLUE, PAS LE TABLEAU VIVANT — c'est la conséquence directe du pool,
    et elle est piégeuse : `bItems(b).splice(...)` compilerait, s'exécuterait, et ne ferait RIEN.
    Toute mutation passe donc par ces trois verbes, et par eux seuls. Ils tiennent les DEUX côtés
@@ -36074,13 +36091,13 @@ function edAdd(f,kind,pre){
   /* Q1 (v5.7) — « pre » pré-remplit l'objet créé depuis une PROPOSITION de relecture (la période
      lue dans la phrase de l'auteur). Absent partout ailleurs : la porte « ＋ » crée toujours des
      objets neutres, et c'est ce qui garantit qu'il n'y a QU'UN chemin de création. */
-  if(kind==='steps')f.blocks.push({id:uid('b'),kind:'do',title:'',steps:[''],image:null,next:null});
+  if(kind==='steps')f.blocks.push(newStepBlock(f,'do'));   // A1192
   else if(kind==='decision')f.blocks.push({id:uid('b'),kind:'decision',title:'',question:'',image:null,options:[{label:'Oui',target:''},{label:'Non',target:''}]});
   else if(kind==='stopwatch')f.timers.push({id:uid('t'),label:'',type:'stopwatch'});
   else if(kind==='interval')f.timers.push(newTimerObj(pre&&pre.seconds));
   else if(kind==='counter')f.counters.push(newCounterObj());
   else if(kind==='cx')(f.excursions=f.excursions||[]).push({label:'',target:''});
-  else if(kind==='review')f.blocks.push({id:uid('b'),kind:'review',title:'',steps:[''],image:null});   // A396
+  else if(kind==='review')f.blocks.push(newStepBlock(f,'review'));   // A396, A1192
   else if(ED_ADD_LIST[kind]){const key=ED_ADD_LIST[kind];edPut(f,key,edList(f,key).concat(''));}
   edAddHandoff();renderEditor();
   /* Le DOCUMENT est le seul type qui n'ajoute pas une ligne au brouillon : il ouvre le sélecteur
@@ -36576,7 +36593,7 @@ function tmRowHtml(f,k,o,i,n){const key=k==='x'?'excursions':k==='n'?'counters':
 /* ── La feuille ── */
 let _tms=null;   // {k:'t'|'n'|'x', i} : l'objet que la feuille règle
 const tmSetEl=()=>document.getElementById('tmSetModal');
-function tmSetCtx(){const f=state.draft,k=_tms&&_tms.k,L=f&&(k==='x'?f.excursions:k==='n'?f.counters:f&&f.timers),o=L&&L[_tms.i];return o?{f,k,i:_tms.i,o}:null;}
+function tmSetCtx(){if(!_tms)return null;const f=state.draft,k=_tms.k,L=f&&(k==='x'?f.excursions:k==='n'?f.counters:f&&f.timers),o=L&&L[_tms.i];return o?{f,k,i:_tms.i,o}:null;}
 const tmRowSel=(k,i)=>'.tmr[data-'+(k==='x'?'xi':k==='n'?'ci':'ti')+'="'+i+'"]';
 function tmQHtml(k,o,court){const tient=tmTientO(k,o),ou=k==='x'?'Sur le quai':'Dans la capsule';
   return `<div class="tms-q" id="tmsQ"><span class="tms-ql">${ou}</span><span class="tms-key${k==='x'?' cx':k==='n'?' cn':''}">${k==='x'?boltIcon(13):''}<span data-tmskey>${esc(tmTouche(k,o))}</span></span>`
@@ -36680,8 +36697,14 @@ function tmSetApply(focus){tmSetRedoEd();tmSetPaint(focus);}
       else{const el=main.querySelector('.blk[data-bid="'+CSS.escape(r)+'"]');if(el){edReveal(el);revGoFlash(el);}}}
     else if(t.dataset.cuse){const v=t.dataset.cuse,j=v.lastIndexOf('|');tmSetClose();modalHandoffClose(null);stepSetOpen(v.slice(0,j),+v.slice(j+1));}
     else if(d.tmsdel!=null){const L=k==='x'?f.excursions:k==='n'?f.counters:f.timers,w=tmKind(k,o);L.splice(i,1);
+      const r=edLiensOk(f);   // A1192 : les liens partent avec l'objet, tout de suite — l'éditeur montre ce qui sera publié
       _tms=null;modalHandoffClose(tmSetEl());keepAnchor('[data-edsec="'+(k==='x'?'cx':'tools')+'"]',renderEditor);
-      toast(w==='x'?'Complication supprimée — ↶ pour annuler.':w==='n'?'Compteur supprimé — ↶ pour annuler.':w==='w'?'Chronomètre supprimé — ↶ pour annuler.':'Minuteur supprimé — ↶ pour annuler.');}});}}
+      toast((w==='x'?'Complication supprimée':w==='n'?'Compteur supprimé':w==='w'?'Chronomètre supprimé':'Minuteur supprimé')+tmDelDit(r)+' — ↶ pour annuler.');}});}}
+/* A1192 — ce qu'une suppression a détaché, en mots ; les étapes restent toutes. */
+function tmDelDit(r){const p=[],n=(r.liens||0)+(r.seuils||0);
+  if(n)p.push(n>1?n+' étapes ne lui sont plus liées':'1 étape ne lui est plus liée');
+  if(r.jalons)p.push(r.jalons>1?r.jalons+' jalons retirés':'1 jalon retiré');
+  return p.length?' : '+p.join(', '):'';}
 /* « Lier une étape » : la feuille de choix de l'app (A624), les étapes par bloc ; une étape déjà liée dit à quoi. */
 function tmLierEtape(f,t,trigger){const M=pickMode(trigger),O=[],bl=(f.blocks||[]).filter(b=>b&&b.kind!=='review');
   (f.blocks||[]).forEach(b=>{if(!b||b.kind==='decision')return;const it=bItems(b),rows=[];
@@ -37459,7 +37482,7 @@ function bindEditorEvents(f){
       poolOf(f).forEach(it=>{if(it.review===bid)delete it.review;});
       f.blocks=f.blocks.filter(x=>x.id!==bid);f.blocks.forEach(x=>{if(x.next===bid)x.next=null;(x.milestones||[]).forEach(j=>{if(j&&j.go===bid)j.go='';});if(x.options)x.options.forEach(o=>{if(o.target===bid)o.target='';});});
       toast('Bloc supprimé'+(nEt?' avec '+nEt+' étape'+(nEt>1?'s':''):'')+' — ↶ pour annuler.');
-      if(f.start===bid)f.start=f.blocks[0]?f.blocks[0].id:null;if(!f.blocks.length){const nb={id:uid('b'),kind:'do',title:'Prise en charge',steps:[''],image:null,next:null};f.blocks.push(nb);f.start=nb.id;}renderEditor();};});
+      if(f.start===bid)f.start=f.blocks[0]?f.blocks[0].id:null;if(!f.blocks.length){const nb=newStepBlock(f,'do','Prise en charge');f.blocks.push(nb);f.start=nb.id;}renderEditor();};});
     /* ⚠ SIGNALÉ À L'USAGE : « il n'est plus possible de déplacer un bloc ». Diagnostic : ce
        binder tourne PAR CARTE (`main.querySelectorAll('.blk').forEach(card=>…)`), or les
        interstices de niveau BLOC (`data-drop="B:n"`) sont émis ENTRE les cartes — donc frères,
@@ -37561,6 +37584,7 @@ function bindListEditors(d,rerender){d=d||state.draft;rerender=rerender||renderE
     const ins=[...main.querySelectorAll('.list-edit :is(input,textarea)[data-key="'+CSS.escape(k)+'"]')];
     if(ins.length)ins[ins.length-1].focus();});
   main.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const k=b.dataset.rm;
+    if(ED_POOL_KEYS[k]){listDel(d,k,+b.dataset.idx);if(!edList(d,k).length)edPut(d,k,['']);rerender();return;}   // A1192 : par identité
     const a=edList(d,k).slice();a.splice(+b.dataset.idx,1);if(!a.length)a.push('');edPut(d,k,a);rerender();});
   /* PRENDRE / POSER dans une liste (lot 2, v4.75.0). Un seul binder pour les huit listes, posé ici
      avec les autres écouteurs de liste — les interstices des minuteurs et des compteurs vivent hors
@@ -37610,9 +37634,9 @@ function bindListEditors(d,rerender){d=d||state.draft;rerender=rerender||renderE
     const arr=edList(d,key);
     // Clé qui ne correspond pas, ou tableau disparu : on repose l'objet, on ne devine rien.
     if(!g||g.kind!=='l'||g.key!==key||!Array.isArray(arr)){state.edGrab=null;rerender();return;}
-    const _a=arr.slice();const [obj]=_a.splice(g.i,1);
     if(g.i<to)to--;                      // le classique du splice : retirer décale la cible
-    _a.splice(to,0,obj);edPut(d,key,_a);
+    if(ED_POOL_KEYS[key])listMove(d,key,g.i,to);   // A1192 : l'item change de place, son identité avec lui
+    else{const _a=arr.slice();const [obj]=_a.splice(g.i,1);_a.splice(to,0,obj);edPut(d,key,_a);}
     state.edGrab=null;
     keepAnchor('[data-lgrab="'+CSS.escape(key+':'+to)+'"]',rerender);});
 }
@@ -37981,6 +38005,22 @@ function clonePartage(o){if(o==null)return o;const P='\u0001'+Math.random().toSt
    « ○ Brouillon » à « △ À relire » ou « ✓ Validée ». Le modèle a déjà ces trois états depuis la
    v4.3.0 : inventer une seconde notion de « pas encore enregistré » à côté de « pas encore
    validé » ferait deux vocabulaires pour une idée — ce qu'AC 120-71B proscrit. */
+/* A1192 — CE QUI RENVOIE À UN MINUTEUR, UN COMPTEUR OU UNE COMPLICATION QUI N'EXISTE PLUS EST RETIRÉ, ICI ET PARTOUT DE
+   LA MÊME FAÇON. Les mêmes règles que `migrate` (J29, A377) : la copie publiée ne retirait ni le seuil de départ d'une
+   étape (`from`) ni le jalon d'un compteur disparu — l'étape restait « pas encore » jusqu'au prochain lancement de
+   l'application, où `migrate` la rendait. Rend ce qui a été retiré, pour que le geste le dise. */
+function edLiensOk(d){const r={liens:0,seuils:0,jalons:0};if(!d)return r;
+  const tm=new Set((d.timers||[]).map(t=>t&&t.id)),cn=new Set((d.counters||[]).map(c=>c&&c.id));
+  const ex=new Set((d.excursions||[]).map(c=>c&&c.target).filter(Boolean));
+  (d.counters||[]).forEach(c=>{if(c&&c.timerId&&!tm.has(c.timerId)){c.timerId='';r.liens++;}});
+  (d.blocks||[]).forEach(b=>{if(!b)return;if(b.timer&&!tm.has(b.timer)){delete b.timer;r.liens++;}
+    if(Array.isArray(b.milestones)){const n=b.milestones.length;
+      b.milestones=b.milestones.filter(j=>!(j&&j.at==='count'&&!cn.has(j.counter)));r.jalons+=n-b.milestones.length;
+      b.milestones.forEach(j=>{if(j&&j.go&&!ex.has(j.go))j.go='';});}});
+  poolOf(d).forEach(it=>{if(it.starts&&!tm.has(it.starts)){delete it.starts;r.liens++;}
+    if(it.counts&&!cn.has(it.counts)){delete it.counts;r.liens++;}
+    if(it.from&&!cn.has(it.from.counter)){delete it.from;r.seuils++;}});
+  return r;}
 const ED_SAVE_MS=420;    // frappe : on écrit à la pause, pas à chaque caractère
 let _edSaveT=null,_edSaveAt=0,_edSaveState='',_edPubFor=null;
 function edKind(){return _editKind();}
@@ -37994,7 +38034,12 @@ function edSnapshot(kind){
   if(typeof d.order!=='number')d.order=Date.now();
   d.docs=(d.docs||[]).map(safeAttachment).filter(Boolean);
   if(kind==='p'){d.body=sstr(d.body,MD_MAX_CHARS);return d;}
-  ['confirmation','verify','notForget','differentials','posology'].forEach(k=>edPut(d,k,clean(edList(d,k))));
+  /* A1192 : une ligne laissée vide part PAR IDENTITÉ, avant la réécriture par position — sinon les lignes suivantes
+     glissaient d'un cran sous les identités restantes, et une étape liée à un repère (`item.poso`) changeait de repère. */
+  ['confirmation','verify','notForget','differentials','posology'].forEach(k=>{
+    const vides=new Set(listItems(d,k).filter(it=>!String(v4ItemToStr(it)||'').trim()));
+    if(vides.size)d.items=poolOf(d).filter(it=>!vides.has(it));
+    edPut(d,k,clean(edList(d,k)));});
     d.sources=clean(d.sources);
   poolOwn(d);   // le brouillon est une COPIE : ses blocs doivent connaître leur aide
   d.blocks.forEach(b=>{b.title=(b.title||'').trim();
@@ -38009,11 +38054,8 @@ function edSnapshot(kind){
   d.counters=(d.counters||[]).map(c=>({id:c.id,label:(c.label||'').trim(),step:Math.max(1,parseInt(c.step||1)||1),start:parseInt(c.start||0)||0,timerId:(d.timers||[]).some(t=>t.id===c.timerId)?c.timerId:'',...shortField(c)}));
   d.excursions=(d.excursions||[]).filter(c=>c&&(c.label||'').trim()&&c.target);
   tmHaltToOk(d);   // A1185 : un bloc supprimé emporte le lien de l'arrêt
-  // A377 : un minuteur ou un compteur supprimé emporte ses liens.
-  {const tm=new Set(d.timers.map(t=>t.id)),cn=new Set(d.counters.map(c=>c.id));
-   d.blocks.forEach(b=>{if(b.timer&&!tm.has(b.timer))delete b.timer;});
-   poolOf(d).forEach(it=>{if(it.starts&&!tm.has(it.starts))delete it.starts;
-     if(it.counts&&!cn.has(it.counts))delete it.counts;});
+  edLiensOk(d);   // A377, A1192 : un minuteur, un compteur, une complication supprimés emportent leurs liens
+  {
    // A396/A397 : une revue ou un repère supprimé emporte ses renvois ; l'étape-revue garde le nom de sa revue.
    const rv=blocksById(d.blocks.filter(b=>b.kind==='review')),dose=new Set(roleItems(d,'dose').map(it=>it.id));
    poolOf(d).forEach(it=>{if(it.review){const rb=rv[it.review];if(rb){it.do=String(rb.title||'').trim();it.expect='';}else delete it.review;}
@@ -48635,7 +48677,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,

@@ -18510,6 +18510,78 @@ await sec('v6.21.5 · A1190 — signal d’avant et fin accordés, une sortie co
   t('A1190 · à 130 % (palier étroit), il reprend sa ligne sous le temps, à 12 px au moins du bouton, sans coupe',r.etroit.sous&&r.etroit.air>=12*1.3-1&&!r.etroit.coupe,JSON.stringify(r.etroit));
   await page.close();
 });
+/* ══ v6.21.7 · A1192 — SUPPRIMER UN MINUTEUR, UN COMPTEUR OU UN REPÈRE NE RETIRE NI NE DÉPLACE AUCUNE ÉTAPE ══════════
+   Signalé par l'auteur : « lorsque j'ai supprimé un compteur ou un minuteur ça a supprimé l'étape dans le bloc ». Trois
+   défauts mesurés : (1) un bloc ajouté par la porte naissait sans item — la première étape tapée n'atteignait jamais le
+   modèle, et le re-rendu qui suit toute suppression l'effaçait de l'écran ; (2) un compteur supprimé laissait le seuil de
+   départ des étapes (« pas encore », pour toujours) et son jalon ; (3) retirer ou déplacer un repère posologique liait les
+   étapes au repère d'à côté. Tout par les vrais gestes : la porte « ＋ Ajouter », le clavier, la feuille de l'objet. */
+await sec('v6.21.7 · A1192 — une suppression (compteur, minuteur, repère) ne retire ni ne déplace aucune étape', async () => {
+  const page=await br.newPage({viewport:{width:1280,height:900}});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  const porte=async k=>{await page.evaluate(()=>document.querySelector('#hdrAdd,.ed-door').click());await calme(page,500);
+    await page.evaluate(k=>document.querySelector('[data-edadd="'+k+'"]').click(),k);await calme(page,700);};
+  const etat=()=>page.evaluate(()=>{const d=state.draft,b=d.blocks.filter(x=>x.kind==='do').pop(),dom=[...document.querySelectorAll('.ed-pec .blk')].pop();
+    return {modele:stepsOf(b),ecran:[...dom.querySelectorAll('textarea[data-sf]')].map(x=>x.value),cn:d.counters.length,tm:d.timers.length};});
+  /* (1) un bloc neuf, deux étapes au clavier, puis un compteur ajouté et supprimé, un minuteur ajouté et supprimé */
+  await page.evaluate(()=>openEdit(fiches.find(f=>/Anaphylaxie/.test(f.title)).id));await calme(page,700);
+  await porte('steps');
+  const bid=await page.evaluate(()=>state.draft.blocks.filter(x=>x.kind==='do').pop().id);
+  await page.locator(`.blk[data-bid="${bid}"] textarea[data-sf]`).first().click();
+  await page.keyboard.type('Étape A');await page.keyboard.press('Enter');await calme(page,500);
+  await page.keyboard.type('Étape B');await calme(page,400);
+  const tape=await etat();
+  await porte('counter');const cnPlus=await etat();
+  await page.evaluate(()=>document.querySelector('[data-tmsdel]').click());await calme(page,800);const cnMoins=await etat();
+  await porte('interval');
+  await page.evaluate(()=>document.querySelector('[data-tmsdel]').click());await calme(page,800);const tmMoins=await etat();
+  await page.evaluate(()=>edFlush());await calme(page,500);
+  const publie=await page.evaluate(()=>{const f=fiches.find(f=>/Anaphylaxie/.test(f.title));return stepsOf(f.blocks.filter(x=>x.kind==='do').pop());});
+  const AB=JSON.stringify(['Étape A','Étape B']),J=x=>JSON.stringify(x);
+  t('A1192 · bloc ajouté par la porte : les étapes tapées sont dans le modèle',J(tape.modele)===AB&&J(tape.ecran)===AB,J(tape));
+  t('A1192 · compteur ajouté puis supprimé : les deux étapes restent, à l’écran et dans le modèle',cnPlus.cn===cnMoins.cn+1&&J(cnMoins.modele)===AB&&J(cnMoins.ecran)===AB,J([cnPlus,cnMoins]));
+  t('A1192 · minuteur ajouté puis supprimé : idem, et la copie publiée les porte',J(tmMoins.modele)===AB&&J(tmMoins.ecran)===AB&&J(publie)===AB,J([tmMoins,publie]));
+  /* (1 bis) la ceinture : un bloc resté sans item (forme d'avant) reçoit la frappe dans sa rangée vide */
+  const vide=await page.evaluate(async()=>{state.draft.blocks.push({id:'bvide1192',kind:'do',title:'Sans item',image:null,next:null});renderEditor();await __acCalme(400);
+    const ta=document.querySelector('.blk[data-bid="bvide1192"] textarea[data-sf]');if(!ta)return null;
+    ta.value='Écrite dans la rangée vide';ta.dispatchEvent(new Event('input',{bubbles:true}));renderEditor();await __acCalme(400);
+    return {modele:stepsOf(state.draft.blocks.find(b=>b.id==='bvide1192')),ecran:[...document.querySelectorAll('.blk[data-bid="bvide1192"] textarea[data-sf]')].map(x=>x.value)};});
+  t('A1192 · un bloc resté sans étape : la frappe dans sa rangée vide survit au re-rendu',!!vide&&J(vide.modele)===J(['Écrite dans la rangée vide'])&&J(vide.ecran)===J(vide.modele),J(vide));
+  /* (2) l'ACR : « Chocs délivrés » supprimé par sa feuille — les étapes à seuil ne restent pas « pas encore » */
+  await page.evaluate(()=>openEdit(fiches.find(f=>/ACR/.test(f.title)).id));await calme(page,700);
+  const r=await page.evaluate(async()=>{const d=state.draft,V=f=>f.blocks.filter(b=>b.kind!=='decision').map(b=>stepsOf(b).join('¦')).join('‖');
+    const ci=d.counters.findIndex(c=>/Chocs/.test(c.label)),cid=d.counters[ci].id,av=V(d),seuils=d.items.filter(i=>i.from&&i.from.counter===cid).length;
+    document.querySelector('[data-tmset="n:'+ci+'"]').click();await __acCalme(500);
+    let toastTxt='';const t0=window.toast;window.toast=(m,...a)=>{toastTxt=String(m);return t0(m,...a);};
+    document.querySelector('[data-tmsdel]').click();await __acCalme(800);window.toast=t0;
+    await edFlush();await __acCalme(500);
+    const f=fiches.find(x=>x.id===d.id),m=migrate(JSON.parse(JSON.stringify(f))),L=x=>JSON.stringify([x.items.map(i=>[i.starts||'',i.counts||'',i.from||'']),x.blocks.map(b=>(b.milestones||[]).length)]);
+    const o={memes:V(state.draft)===av&&V(f)===av,seuils,reste:f.items.filter(i=>i.from&&i.from.counter===cid).length,jalons:f.blocks.reduce((n,b)=>n+(b.milestones||[]).filter(j=>j.counter===cid).length,0),stable:L(f)===L(m),toastTxt};
+    edUndoDo();await __acCalme(600);
+    o.annule={cn:state.draft.counters.some(c=>c.id===cid),seuils:state.draft.items.filter(i=>i.from&&i.from.counter===cid).length,memes:V(state.draft)===av};
+    return o;});
+  t('A1192 · ACR, compteur « Chocs délivrés » supprimé : aucune étape ne part',r.memes,J(r));
+  t('A1192 · … les étapes qui l’attendaient n’ont plus de seuil, son jalon est retiré',r.seuils>=3&&r.reste===0&&r.jalons===0,J(r));
+  t('A1192 · … ce qui est publié est ce que le prochain lancement relira (rien de pendant)',r.stable,J(r));
+  t('A1192 · … la notification dit ce qui a été détaché',/Compteur supprimé : \d+ étapes ne lui sont plus liées, 1 jalon retiré/.test(r.toastTxt),r.toastTxt);
+  t('A1192 · … ↶ rend le compteur, les seuils et les étapes',r.annule.cn&&r.annule.seuils===r.seuils&&r.annule.memes,J(r.annule));
+  /* (3) repères posologiques : supprimer le premier, déplacer le dernier — l'étape garde SON repère */
+  const p=await page.evaluate(async()=>{const d=state.draft;edPut(d,'posology',['Dose A :: 1 mg','Dose B :: 2 mg','Dose C :: 3 mg']);
+    const s=bItems(d.blocks.find(b=>b.kind==='do'))[0];s.poso=roleItems(d,'dose')[1].id;renderEditor();await __acCalme(400);
+    const lie=()=>{const x=roleItems(state.draft,'dose').find(z=>z.id===bItems(state.draft.blocks.find(b=>b.kind==='do'))[0].poso);return x?x.do:'';};
+    document.querySelector('[data-lgrab="posology:2"]').click();await __acCalme(300);
+    document.querySelector('[data-ldrop^="posology:"]').click();await __acCalme(400);
+    const o={ordre:roleItems(state.draft,'dose').map(z=>z.do).join(),apresDepl:lie()};
+    document.querySelector('[data-rm="posology"][data-idx="0"]').click();await __acCalme(400);
+    o.reste=roleItems(state.draft,'dose').map(z=>z.do).join();o.apresSuppr=lie();
+    await edFlush();await __acCalme(400);
+    const f=fiches.find(x=>x.id===state.draft.id),y=roleItems(f,'dose').find(z=>z.id===bItems(f.blocks.find(b=>b.kind==='do'))[0].poso);o.publie=y?y.do:'';return o;});
+  t('A1192 · repère déplacé en tête : l’étape reste liée au même repère',p.ordre==='Dose C,Dose A,Dose B'&&p.apresDepl==='Dose B',J(p));
+  t('A1192 · repère voisin supprimé : idem, à l’écran et dans la copie publiée',p.reste==='Dose A,Dose B'&&p.apresSuppr==='Dose B'&&p.publie==='Dose B',J(p));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

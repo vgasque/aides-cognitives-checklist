@@ -4766,6 +4766,50 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('complication : le bloc qu’elle ouvre', sp(A.cxResumeTxt(f,f.excursions[0])), 'ouvre le bloc « FV réfractaire »');
    eq('complication sans cible lisible : le dire', sp(A.cxResumeTxt(f,f.excursions[1])), '△ cible à choisir');
    ok('les blocs qu’ouvre une complication (la structure les marque, A942)', A.edCxCibles(f).has('b3')&&!A.edCxCibles(f).has('b1'));}
+  /* A1192 — SUPPRIMER UN MINUTEUR, UN COMPTEUR, UNE COMPLICATION, UN REPÈRE NE TOUCHE QUE SES LIENS. */
+  group('A1192 — une suppression emporte ses liens, jamais une étape ni le lien d’à côté');
+  {const mk=()=>A.migrate({id:'d1',title:'T',start:'b1',blocks:[
+      {id:'b1',kind:'do',title:'Boucle',items:[{do:'RCP',starts:'t1'},{do:'Choc',counts:'c1'},{do:'Amiodarone',from:{counter:'c1',n:3},repeat:'once'},{do:'Adrénaline',counts:'c2',from:{counter:'c1',n:3}}],next:'b1',timer:'t1',
+       milestones:[{at:'count',n:3,counter:'c1',text:'FV réfractaire ?',go:'b2'},{at:'pass',n:2,text:'Relais',go:'b2'}]},
+      {id:'b2',kind:'do',title:'FV réfractaire',items:['Choc double']}],
+     timers:[{id:'t1',label:'Cycle',type:'interval',seconds:120}],
+     counters:[{id:'c1',label:'Chocs',timerId:'t1'},{id:'c2',label:'Adrénaline'}],
+     excursions:[{label:'FV réfractaire',target:'b2'}]});
+   const etapes=f=>A.stepsOf(f.blocks[0]).join('|');
+   {const f=mk(),av=etapes(f);f.counters.splice(0,1);const r=A.edLiensOk(f),I=A.bItems(f.blocks[0]);
+    eq('compteur supprimé : les étapes restent, toutes', etapes(f), av);
+    ok('… l’étape qui le comptait n’y est plus liée, celle d’un autre compteur le reste', !I[1].counts&&I[3].counts==='c2');
+    ok('… le seuil de départ part avec lui (l’étape ne reste pas « pas encore »), « une seule fois » reste', !I[2].from&&!I[3].from&&I[2].repeat==='once');
+    eq('… son jalon est retiré, le jalon « au passage » reste', f.blocks[0].milestones.map(j=>j.at+':'+j.text), ['pass:Relais']);
+    eq('… et le geste compte ce qu’il a détaché', [r.liens,r.seuils,r.jalons], [1,2,1]);
+    eq('… ce que dit la notification', A.tmDelDit(r), ' : 3 étapes ne lui sont plus liées, 1 jalon retiré');
+    eq('… rien à dire quand rien n’était lié', A.tmDelDit({liens:0,seuils:0,jalons:0}), '');
+    eq('… au singulier', A.tmDelDit({liens:1,seuils:0,jalons:0}), ' : 1 étape ne lui est plus liée');
+    const g=A.migrate(JSON.parse(JSON.stringify(f)));
+    eq('… `migrate` n’a plus rien à retirer : ce qui est publié est ce qui sera relu', JSON.stringify(g.items.map(i=>[i.starts,i.counts,i.from])), JSON.stringify(f.items.map(i=>[i.starts,i.counts,i.from])));}
+   {const f=mk(),av=etapes(f);f.timers.splice(0,1);const r=A.edLiensOk(f),I=A.bItems(f.blocks[0]);
+    eq('minuteur supprimé : les étapes restent', etapes(f), av);
+    ok('… ni l’étape, ni le bloc, ni le compteur ne le lancent plus', !I[0].starts&&!f.blocks[0].timer&&f.counters[0].timerId==='');
+    ok('… les liens de compteur ne sont pas touchés', I[1].counts==='c1'&&I[2].from.counter==='c1'&&r.liens===3&&!r.seuils&&!r.jalons);}
+   {const f=mk();f.excursions.splice(0,1);A.edLiensOk(f);
+    eq('complication supprimée : le jalon reste, son renvoi part', f.blocks[0].milestones.map(j=>j.text+'>'+j.go), ['FV réfractaire ?>','Relais>']);}
+   {const f=A.migrate({id:'d2',title:'T',start:'b1',blocks:[{id:'b1',kind:'do',title:'B',items:['Un']}]});
+    const b=A.newStepBlock(f,'do');f.blocks.push(b);
+    ok('un bloc neuf naît avec son étape dans le pool', Array.isArray(b.items)&&b.items.length===1&&A.bItems(b).length===1&&!('steps' in b));
+    A.setStepStr(b,0,'⚠ Première étape');
+    eq('… ce qu’on y tape arrive dans le modèle', A.stepsOf(b), ['⚠ Première étape']);
+    ok('une revue neuve aussi, sans suite', A.newStepBlock(f,'review').kind==='review'&&!('next' in A.newStepBlock(f,'review')));}
+   {const f=A.migrate({id:'d3',title:'T',start:'b1',blocks:[{id:'b1',kind:'do',title:'B',items:['Adrénaline','Amiodarone']}]});
+    A.edPut(f,'posology',['Dose A :: 1 mg','Dose B :: 2 mg','Dose C :: 3 mg']);
+    const D=A.roleItems(f,'dose'),I=A.bItems(f.blocks[0]);I[0].poso=D[1].id;I[1].poso=D[2].id;
+    const lie=i=>(A.roleItems(f,'dose').find(x=>x.id===A.bItems(f.blocks[0])[i].poso)||{do:''}).do;
+    A.listMove(f,'posology',2,0);
+    eq('repère déplacé : l’ordre change', A.roleItems(f,'dose').map(x=>x.do), ['Dose C','Dose A','Dose B']);
+    eq('… chaque étape garde SON repère', [lie(0),lie(1)], ['Dose B','Dose C']);
+    A.listDel(f,'posology',1);
+    eq('repère supprimé : les autres restent', A.roleItems(f,'dose').map(x=>x.do), ['Dose C','Dose B']);
+    eq('… et les étapes liées aux autres ne changent pas de repère', [lie(0),lie(1)], ['Dose B','Dose C']);
+    eq('… les étapes du bloc ne bougent pas', A.stepsOf(f.blocks[0]), ['Adrénaline','Amiodarone']);}}
   ok('nom court : un nom de minuteur qui tient (parenthèse retirée) n’en demande pas', A.tmTient({label:'Cycle RCP (2 min)'}));
   ok('… un nom trop long, si', !A.tmTient({label:'Adrénaline — prochaine dose'}));
   eq('nomBase : la précision finale entre parenthèses tombe', A.nomBase('  Cycle RCP   (2 min) '), 'Cycle RCP');
