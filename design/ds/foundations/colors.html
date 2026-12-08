@@ -10803,7 +10803,13 @@
   .rt-dock:not(.cd) .gst-r{display:none}
   .rt-dock.cd .tmcard.tm-big .tm-bar-wrap{order:6;height:4px;border-radius:999px;margin:4px 0 12px}
   .rt-dock.cd .tmcard.tm-big .tm-bar{background:var(--act)}
-  .rt-dock.cd .tmcard.tm-big .tm-stop{order:7}
+  .rt-dock.cd .tmcard.tm-big .tm-stop{order:7;margin:0 0 12px}
+  /* A1190 — en pause, « △ arrêté depuis mm:ss » prend la place laissée par « Pause », À DROITE du temps : le temps restant
+     et la durée de l'arrêt se lisent côte à côte, plus rien n'est collé au bouton. Le message long (application fermée)
+     et le palier très étroit gardent leur ligne entière. */
+  html:not(.zw360) .rt-dock.cd .tmcard.tm-big.paused>.tm-stop:not(.lg){grid-column:3/-1;order:4;justify-self:end;align-self:center;margin:0;display:grid;justify-items:end;text-align:right;line-height:1.2;overflow:visible}
+  html:not(.zw360) .rt-dock.cd .tmcard.tm-big.paused>.tm-stop:not(.lg) b{font-size:var(--t-step)}
+  .tm-stop.lg{-webkit-line-clamp:3}
   .rt-dock.cd .tmcard.tm-big .tm-next{order:8;min-height:56px;background:var(--act);color:var(--on-primary);font-size:var(--t-step);border-radius:var(--r-4)}
   .rt-dock.cd .tmcard.tm-big:not(.run) .tm-main{order:8;min-height:56px;justify-content:center;border-radius:var(--r-4);background:var(--act);color:var(--on-primary);font-size:var(--t-step)}
   .rt-dock.cd .tmcard.tm-big .tm-ack{min-height:44px;margin-top:8px}

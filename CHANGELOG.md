@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## [6.21.5] — 2026-12-08
+Les sons de la session et la carte du cycle en pause (A1190, `docs/decisions/lot-v6-21-5.md`). Rien à faire sur le serveur.
+
+- **Le son de fin d'un minuteur reprend le signal d'avant** : ses deux notes brèves, puis une note tenue plus haute.
+  Le signal d'avant ne change pas. Cela vaut pour tous les minuteurs.
+- **Le signal d'avant et la fin sont plus forts**, au même volume que le métronome.
+- **Sur iPhone, ces sons ne dépendent plus de l'interrupteur silencieux**, et ils reviennent après un passage par une
+  autre application, comme le métronome. Application quittée ou écran verrouillé, ils ne sonnent pas : l'iPhone
+  suspend la page.
+- **En pause, « arrêté depuis »** se lit à droite du temps restant, plus collé au bouton « Relancer ».
+
 ## [6.21.4] — 2026-12-08
 Le métronome, d'après trois retours de l'auteur (A1189, `docs/decisions/lot-v6-21-4.md`). Rien à faire sur le serveur.
 
@@ -280,24 +291,4 @@ changement du modèle.
   seule.
 - Les termes tirés d'un titre se recalculent une fois à la prochaine recherche de veille ; les réglages « À la main »
   ne changent pas.
-- Non vérifié ici : le moteur de Safari (WebKit n'est pas installé sur la machine de développement) ; la CI le joue.
-
-## [6.13.1] — 2026-12-05
-Quatrième chasse aux bugs, juste après la refonte design : sept défauts, chacun reproduit et mesuré avant d'être
-corrigé, puis remesuré (A1136-A1142, `docs/decisions/lot-v6-13-1.md`). Trois venaient de la v6.13.0. Rien à faire sur
-le serveur ; aucun changement du modèle.
-
-- **Téléphone couché : le menu ⋯ ne passe plus sous le quai (A1138).** Depuis que le quai est sur le côté, le menu
-  d'une session s'ouvrait dessous, ses rangées coupées de 100 à 130 px. Il s'ouvre à sa gauche.
-- **Téléphone couché, texte à 130 % : le volet des minuteurs se montre en entier (A1139).** « Démarrer » était coupé
-  de 13 px.
-- **Protocole : « Ajouter › Référence » pose de nouveau le curseur dans la rangée (A1140)**, et la crée si la liste
-  est vide. Depuis la v6.13.0 le curseur restait sur la page.
-- **Éditeur sur un Safari d'avant la 26.2 : les champs gardent la hauteur de leur texte (A1136).** Au téléphone,
-  ouvrir un bloc ou une section écrasait chaque champ à une ligne : 18 px pour 58 px de texte.
-- **Recherche : le compte des résultats n'est plus coupé (A1137)** sur un écran étroit ou avec le texte agrandi ; la
-  rangée des filtres passe à la ligne.
-- **Recherche : une carte sans catégorie s'aligne sur les autres (A1141).**
-- **Le retour système ferme d'abord un menu ouvert (A1142).** Avec le menu « Catégorie » ouvert dans l'éditeur, le
-  retour quittait l'éditeur en laissant le menu sur l'écran suivant ; y toucher provoquait une erreur.
 - Non vérifié ici : le moteur de Safari (WebKit n'est pas installé sur la machine de développement) ; la CI le joue.

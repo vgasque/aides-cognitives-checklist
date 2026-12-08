@@ -18454,6 +18454,39 @@ await sec('v6.21.4 · A1189 — le métronome : plus fort, programmé plus loin 
   t('A1189 · sans absence, un toucher ne refait pas le contexte',r.stable,JSON.stringify(r.stable));
   await page.close();
 });
+
+/* ══ v6.21.5 · A1190 — LE SIGNAL D'AVANT ET LA FIN PARLENT LA MÊME LANGUE ; « ARRÊTÉ DEPUIS » À DROITE DU TEMPS ══════ */
+await sec('v6.21.5 · A1190 — signal d’avant et fin accordés, une sortie commune ; « arrêté depuis » à droite du temps', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  await ouvrirFiche(page,'Arrêt cardiaque');
+  await demarrerSession(page);
+  const r=await page.evaluate(async()=>{
+    document.getElementById('cbTimers').click();await __acCalme(500);
+    const c=()=>document.querySelector('.rt-dock.cd .tm-big'),bx=e=>e.getBoundingClientRect();
+    if(!c().classList.contains('run')){c().querySelector('.tm-main').click();await __acCalme(400);}
+    /* ce que chaque son programme : fréquences dans l'ordre, crête, et par où il sort */
+    ensureAudio();const oo=AC.createOscillator.bind(AC),og=AC.createGain.bind(AC);let fr=[],pk=[],vers=[];
+    AC.createOscillator=()=>{const o=oo();setTimeout(()=>fr.push(o.frequency.value),0);return o;};
+    AC.createGain=()=>{const g=og(),f=g.gain.exponentialRampToValueAtTime.bind(g.gain),cn=g.connect.bind(g);g.gain.exponentialRampToValueAtTime=(v,t)=>{pk.push(v);return f(v,t);};g.connect=d=>{vers.push(d===AC._lim);return cn(d);};return g;};
+    const ecoute=async fn=>{fr=[];pk=[];vers=[];fn();await new Promise(r=>setTimeout(r,60));return {fr:fr.slice(),pk:Math.max(0,...pk),lim:vers.length>0&&vers.every(Boolean)};};   // horloge : les fréquences sont lues au tour suivant
+    const o={avant:await ecoute(()=>bipCourt(2)),fin:await ecoute(()=>beep()),vol:SON_VOL,limiteur:!!AC._lim&&AC._lim!==AC.destination};
+    /* en pause : le libellé à droite du temps, hors du bouton */
+    c().querySelector('.tm-main').click();
+    await new Promise(r=>setTimeout(r,1300));   // horloge : le libellé d'arrêt naît au tick suivant
+    const st=c().querySelector('.tm-stop'),v=c().querySelector('.tm-val'),b=c().querySelector('.tm-main'),k=bx(c());
+    o.pause={la:!!st,droite:!!st&&bx(st).left>=bx(v).right-1&&bx(st).right<=k.right-8,rang:!!st&&bx(st).top>=bx(v).top-1&&bx(st).bottom<=bx(v).bottom+1,air:!!st&&bx(b).top-bx(st).bottom,h:k.height};
+    applyZoom(130);await __acCalme(500);
+    {const st=c().querySelector('.tm-stop'),v=c().querySelector('.tm-val'),b=c().querySelector('.tm-main');o.etroit={sous:bx(st).top>=bx(v).bottom-1,air:bx(b).top-bx(st).bottom,coupe:st.scrollWidth>st.clientWidth+1};}
+    return o;});
+  t('A1190 · le signal d’avant : deux notes à 660 Hz, crête au volume commun, par le limiteur',r.avant.fr.join()==='660,660'&&Math.abs(r.avant.pk-r.vol)<.001&&r.avant.lim&&r.limiteur,JSON.stringify([r.avant,r.vol,r.limiteur]));
+  t('A1190 · la fin reprend ces deux notes puis les résout par une note tenue à 880 Hz, au même volume',r.fin.fr.join()==='660,660,880'&&Math.abs(r.fin.pk-r.vol)<.001&&r.fin.lim,JSON.stringify(r.fin));
+  t('A1190 · en pause, « arrêté depuis » est à droite du temps, sur son rang, à plus de 12 px du bouton',r.pause.la&&r.pause.droite&&r.pause.rang&&r.pause.air>=12,JSON.stringify(r.pause));
+  t('A1190 · à 130 % (palier étroit), il reprend sa ligne sous le temps, à 12 px au moins du bouton, sans coupe',r.etroit.sous&&r.etroit.air>=12*1.3-1&&!r.etroit.coupe,JSON.stringify(r.etroit));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

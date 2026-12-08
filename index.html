@@ -332,7 +332,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-IJ8YnGW01hJAPefvMNxdI+IlJyR5a4uW/6+FOgIfX2c='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-pF31AAoIXWQScn/8Pqu5I2WIh9iy4InzPFgWlJNoWbE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11206,7 +11206,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .rt-dock:not(.cd) .gst-r{display:none}
   .rt-dock.cd .tmcard.tm-big .tm-bar-wrap{order:6;height:4px;border-radius:999px;margin:4px 0 12px}
   .rt-dock.cd .tmcard.tm-big .tm-bar{background:var(--act)}
-  .rt-dock.cd .tmcard.tm-big .tm-stop{order:7}
+  .rt-dock.cd .tmcard.tm-big .tm-stop{order:7;margin:0 0 12px}
+  /* A1190 — en pause, « △ arrêté depuis mm:ss » prend la place laissée par « Pause », À DROITE du temps : le temps restant
+     et la durée de l'arrêt se lisent côte à côte, plus rien n'est collé au bouton. Le message long (application fermée)
+     et le palier très étroit gardent leur ligne entière. */
+  html:not(.zw360) .rt-dock.cd .tmcard.tm-big.paused>.tm-stop:not(.lg){grid-column:3/-1;order:4;justify-self:end;align-self:center;margin:0;display:grid;justify-items:end;text-align:right;line-height:1.2;overflow:visible}
+  html:not(.zw360) .rt-dock.cd .tmcard.tm-big.paused>.tm-stop:not(.lg) b{font-size:var(--t-step)}
+  .tm-stop.lg{-webkit-line-clamp:3}
   .rt-dock.cd .tmcard.tm-big .tm-next{order:8;min-height:56px;background:var(--act);color:var(--on-primary);font-size:var(--t-step);border-radius:var(--r-4)}
   .rt-dock.cd .tmcard.tm-big:not(.run) .tm-main{order:8;min-height:56px;justify-content:center;border-radius:var(--r-4);background:var(--act);color:var(--on-primary);font-size:var(--t-step)}
   .rt-dock.cd .tmcard.tm-big .tm-ack{min-height:44px;margin-top:8px}
@@ -12270,7 +12276,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.21.4';
+const APP_VERSION='6.21.5';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -19898,7 +19904,9 @@ function ensureAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioCo
 // dans le vide. On RESUME d'abord, puis on programme l'oscillateur dans le callback de resume.
 function beep(){buzz([500,200,500,200,500]);if(!soundOn)return;
   try{ensureAudio();}catch(e){}if(!AC)return;
-  const tone=()=>{try{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;o.connect(g);g.connect(AC.destination);const t0=AC.currentTime;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.32,t0+.02);g.gain.setValueAtTime(.28,t0+.02);g.gain.exponentialRampToValueAtTime(.24,t0+1.8);g.gain.exponentialRampToValueAtTime(.0001,t0+2);o.start();o.stop(t0+2);}catch(e){}};
+  /* A1190 : la fin REPREND le signal d'avant (les deux notes brèves, `bipNotes`) et les résout par une note tenue, plus
+     haute — « ti-ti » prévient, « ti-ti-taaa » dit que c'est l'heure. Même timbre, même volume (`SON_VOL`). */
+  const tone=()=>{try{const t0=AC.currentTime,fin=bipNotes(2,t0);const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;o.connect(g);g.connect(audioSortie());g.gain.setValueAtTime(.0001,fin);g.gain.exponentialRampToValueAtTime(SON_VOL,fin+.02);g.gain.exponentialRampToValueAtTime(SON_VOL*.8,fin+1.4);g.gain.exponentialRampToValueAtTime(.0001,fin+1.6);o.start(fin);o.stop(fin+1.62);}catch(e){}};
   if(AC.state==='running'){tone();}else{try{const p=AC.resume();if(p&&p.then)p.then(tone).catch(tone);else setTimeout(tone,60);}catch(e){tone();}}}
 function flashScreen(){const sf=document.getElementById('screenFlash');if(sf){sf.classList.remove('on');void sf.offsetWidth;sf.classList.add('on');}
   // Barre d'état iOS (heure/batterie) : elle suit le meta theme-color, pas l'overlay -> on la
@@ -19976,9 +19984,21 @@ function tmHalted(R,t){const d=t&&tmDef(R,t);if(!d||!d.halt||t.running)return fa
 function tmHaltGo(R,t,h){(R.events=R.events||[]).push({id:uid('e'),t:vfNow(),label:'',ref:{type:'timer',id:t.id,h}});
   if(h===1){if(t.running)toggleTimer(t);}else{t.cycles=(t.cycles||0)+1;tmRestart(t);}}
 /* Le signal court : deux notes brèves, plus graves que l'alarme — il prévient, il n'alerte pas. */
+/* A1190 — LES SONS DE LA SESSION : une sortie, un volume. Tout passe par `audioSortie()` : un limiteur par contexte, pour
+   que le métronome et une alarme superposés ne saturent pas. `SON_VOL` est la crête commune du signal d'avant et de la
+   fin (ils étaient à 0,25 et 0,32). Sur iPhone la session audio est déclarée « lecture » dès qu'un son part :
+   l'interrupteur silencieux ne tait plus ni le métronome, ni le signal, ni l'alarme. */
+const SON_VOL=.7;
+function audioSortie(){if(!AC)return null;if(AC._lim)return AC._lim;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+  try{const c=AC.createDynamicsCompressor();c.threshold.value=-3;c.knee.value=0;c.ratio.value=20;c.attack.value=.002;c.release.value=.1;c.connect(AC.destination);AC._lim=c;}catch(e){AC._lim=AC.destination;}
+  return AC._lim;}
+/* `n` notes brèves à 660 Hz à partir de `t0` ; rend l'instant où la suivante commencerait. */
+function bipNotes(n,t0){for(let k=0;k<n;k++){const o=AC.createOscillator(),g=AC.createGain(),t=t0+k*.22;o.frequency.value=660;o.connect(g);g.connect(audioSortie());
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(SON_VOL,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.14);o.start(t);o.stop(t+.16);}
+  return t0+n*.22;}
 function bipCourt(n){if(!soundOn)return;try{ensureAudio();}catch(e){}if(!AC)return;
-  const go=()=>{try{for(let k=0;k<(n||2);k++){const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+k*.22;o.frequency.value=660;o.connect(g);g.connect(AC.destination);
-    g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.25,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+.14);o.start(t0);o.stop(t0+.16);}}catch(e){}};
+  const go=()=>{try{bipNotes(n||2,AC.currentTime);}catch(e){}};
   if(AC.state==='running')go();else{try{const p=AC.resume();if(p&&p.then)p.then(go).catch(()=>{});}catch(e){}}}
 function tmPreWatch(R,t,now){const d=tmDef(R,t);if(!d||!d.pre||!t.running)return;const per=(t.seconds||0)*1000;if(per<=d.pre*1000)return;
   const rem=per-(t.elapsedMs+(now-t.lastStart));
@@ -19996,13 +20016,11 @@ function metroSync(){const bpm=metroBpm();
   document.querySelectorAll('[data-tmmetro]').forEach(b=>b.setAttribute('aria-pressed',Runtime.metroOn===b.dataset.tmmetro?'true':'false'));
   if(_metro&&_metro.bpm===bpm)return;if(_metro)metroCoupe(_metro);
   try{ensureAudio();}catch(e){}
-  /* A1189 : iPhone — la session audio passe en « lecture » tant que le métronome bat : l'interrupteur silencieux ne le coupe plus. */
-  try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
   const M={bpm,next:AC?AC.currentTime+.05:0,out:null};
   const tic=()=>{if(!metroBpm()){metroSync();return;}if(!AC||!soundOn||AC.state!=='running'){if(AC&&soundOn){try{AC.resume();}catch(e){}}M.next=AC?AC.currentTime+.05:0;return;}
     if(M.next<AC.currentTime)M.next=AC.currentTime+.02;
     if(M.ac!==AC){M.ac=AC;M.out=null;M.next=AC.currentTime+.05;}   // A1189 : le contexte a été refait au retour d'une autre application
-    if(!M.out){try{M.out=AC.createGain();M.out.connect(AC.destination);}catch(e){return;}}
+    if(!M.out){try{M.out=AC.createGain();M.out.connect(audioSortie());}catch(e){return;}}
     /* A1189 : page masquée, les minuteries du navigateur ne passent plus qu'une fois par seconde — on programme donc
        METRO_FOND secondes d'avance au lieu de 0,3 ; l'arrêt reste immédiat, il débranche la sortie (`metroCoupe`). */
     const loin=document.hidden?METRO_FOND:.3;
@@ -20013,7 +20031,7 @@ function metroSync(){const bpm=metroBpm();
 /* A1189 — le battement : une onde CARRÉE à 0,7 (elle porte ses harmoniques, un haut-parleur de téléphone la rend bien
    mieux qu'une sinusoïde à 0,2). Arrêter = débrancher la sortie : les battements déjà programmés se taisent aussitôt. */
 const METRO_VOL=.7,METRO_FOND=2.5;
-function metroCoupe(M){clearInterval(M.iv);try{if(M.out)M.out.disconnect();}catch(e){}M.out=null;try{if(navigator.audioSession)navigator.audioSession.type='auto';}catch(e){}}
+function metroCoupe(M){clearInterval(M.iv);try{if(M.out)M.out.disconnect();}catch(e){}M.out=null;}
 /* A1189 — AU RETOUR D'UNE AUTRE APPLICATION, LE SON REVIENT. Sur iPhone, quitter l'application « interrompt » le contexte
    audio, et il ne se relève pas toujours : il peut même se dire « running » et rester muet — le métronome ne repartait
    plus, même relancé. On ne lui fait donc plus confiance après une absence : au PREMIER toucher qui suit le retour (un
@@ -30383,7 +30401,7 @@ function slCamRefused(container,retry,skip,skipLbl){
 function timerStopHtml(t,now){
   if(!timerPaused(t)||!t.stoppedAt)return '';
   const d=Math.max(0,(now||Date.now())-t.stoppedAt);
-  return `<div class="tm-stop" id="tmstop-${esc(t.id)}">△ arrêté depuis <b>${fmtMs(d)}</b>${
+  return `<div class="tm-stop${t.stopClosed?' lg':''}" id="tmstop-${esc(t.id)}">△ arrêté depuis <b>${fmtMs(d)}</b>${
     t.stopClosed?' — application fermée, le temps n’a pas été rattrapé':''}</div>`;}
 /* ⚠ UN CHRONOMÈTRE DIT QU'IL EN EST UN (v5.10.8, signalé — une absence ne se lit pas ; un temps
    qui MONTE et un qui DESCEND commandent des gestes opposés). La marque occupe LA PLACE de la
