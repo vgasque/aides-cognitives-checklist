@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## [6.21.6] — 2026-12-08
+Un défaut vu par l'auteur sur son iPhone (A1191, `docs/decisions/lot-v6-21-6.md`). Rien à faire sur le serveur.
+
+- **Sur l'accueil du téléphone, la bannière « Nouvelle version disponible » ne dérange plus la page** : le champ de
+  recherche descend avec elle, et remonte quand on la ferme. Il restait à sa place d'avant, sous la rangée de
+  « Créer » : le titre « Accueil » était coupé et un vide restait au-dessus de « En cours ». Cela se produisait dès
+  que l'accueil dépassait la hauteur de l'écran, avec ou sans session en cours.
+
 ## [6.21.5] — 2026-12-08
 Les sons de la session et la carte du cycle en pause (A1190, `docs/decisions/lot-v6-21-5.md`). Rien à faire sur le serveur.
 
@@ -278,17 +286,4 @@ Le second audit design mis en œuvre, chaque écran comparé à sa planche aprè
   catégories » se lit d'abord, les catégories sans élément repliées (A1166).
 - Formes refusées par l'auteur, notées pour ne pas être reproposées : la rangée unifiée du catalogue sans pastille de
   bibliothèque, l'e-mail avant le choix Temporaire · Permanente, le Schéma ouvert à taille lisible.
-- Non vérifié ici : le moteur de Safari (WebKit n'est pas installé sur la machine de développement) ; la CI le joue.
-
-## [6.13.2] — 2026-12-05
-La veille d'un titre à préfixe (A1143, `docs/decisions/lot-v6-13-2.md`). Rien à faire sur le serveur ; aucun
-changement du modèle.
-
-- **Un titre comme « POS URGENCES ANGERS - Tachycardie ventriculaire » trouve sa veille (A1143).** Il restait
-  « À régler : trop peu d'articles » : l'app cherchait les quatre premiers mots du titre, ceux du préfixe, et PubMed
-  n'en connaît aucun article. Quand le titre entier ne trouve rien, ses parties séparées par « - », « : » ou « — »
-  sont cherchées à leur tour, la dernière d'abord. Une partie toute en capitales (« SAMU 49 ») n'est jamais cherchée
-  seule.
-- Les termes tirés d'un titre se recalculent une fois à la prochaine recherche de veille ; les réglages « À la main »
-  ne changent pas.
 - Non vérifié ici : le moteur de Safari (WebKit n'est pas installé sur la machine de développement) ; la CI le joue.

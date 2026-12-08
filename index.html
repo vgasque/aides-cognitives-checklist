@@ -332,7 +332,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-pF31AAoIXWQScn/8Pqu5I2WIh9iy4InzPFgWlJNoWbE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-9pryh6XYzBrmQPKxyXHawpAdUWg2eDLfY7M+9YHbQm0='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -12276,7 +12276,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.21.5';
+const APP_VERSION='6.21.6';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -23675,7 +23675,11 @@ function hmSrchSync(){const d=document.getElementById('homeDock'),s=main.querySe
   d.style.setProperty('--hm-top',((r.top-o.top)/z)+'px');d.style.setProperty('--hm-left',((r.left-o.left)/z)+'px');d.style.setProperty('--hm-w',(r.width/z)+'px');
   const h=d.offsetHeight;if(h&&Math.abs(h-s.offsetHeight)>=1)s.style.height=h+'px';}
 /* La réserve bouge quand ce qui la précède change de hauteur (bande de session, bannière, crans d'une recherche). */
-if('ResizeObserver' in window){const ro=new ResizeObserver(()=>hmSrchSync());ro.observe(main);ro.observe(document.getElementById('homeDock'));}
+/* A1191 — … ET LA BANNIÈRE SYSTÈME N'EST PAS DANS `main` : `#sysBanner` est sa sœur, posée juste avant. Quand elle paraît
+   ou se ferme, `main` est DÉPLACÉ sans changer de taille dès que la page dépasse l'écran (un accueil réel) : l'observateur
+   ne disait rien, et le champ restait à sa place d'avant, sous la rangée collée et sur le grand titre. Elle est observée. */
+if('ResizeObserver' in window){const ro=new ResizeObserver(()=>hmSrchSync());ro.observe(main);ro.observe(document.getElementById('homeDock'));
+  const sb=document.getElementById('sysBanner');if(sb)ro.observe(sb);}
 addEventListener('resize',()=>hmSrchSync());
 let _qEff='';   // A739 : la requête réellement montrée quand la saisie a été rapprochée — l'extrait de rangée la lit
 let _homeN=0;   // A708 : nombre d'éléments de la liste rendue (lu par `paintViewFoot`)

@@ -9229,6 +9229,29 @@ await sec('Accueil · A1101 le champ pleine largeur sous une catégorie', async 
   await page.close();
 });
 
+/* ══ A1191 — LA BANNIÈRE SYSTÈME DÉPLACE LE CHAMP DE RECHERCHE AVEC LA PAGE ═══════════════════════════════════════════
+   Capture de l'auteur (iPhone, session en cours, « Nouvelle version disponible ») : le champ restait à sa place d'avant
+   la bannière, sous la rangée collée et sur le grand titre. `#sysBanner` est SŒUR de `main` : quand la page dépasse
+   l'écran, `main` est déplacé sans changer de taille et son observateur se tait. La page est donc rendue PLUS HAUTE
+   que l'écran — sur les deux exemples seuls, `main` rétrécit et le défaut ne se voit pas. */
+await sec('Accueil · A1191 la bannière système déplace le champ de recherche', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const r=await page.evaluate(async()=>{
+    const d=document.createElement('div');d.style.height='1400px';document.querySelector('.home-main').appendChild(d);await __acCalme(300);
+    const m=()=>{const k=document.getElementById('homeDock').getBoundingClientRect(),s=document.querySelector('.hm-slot').getBoundingClientRect(),
+      tt=document.querySelector('.home-main .pg-ttl').getBoundingClientRect();return {ecart:Math.round(k.top-s.top),sousTitre:k.top>=tt.bottom-1,dock:Math.round(k.top)};};
+    const o={haute:document.documentElement.scrollHeight>innerHeight,avant:m()};
+    const b=document.getElementById('sysBanner');b.querySelector('.sb-txt').textContent='Nouvelle version disponible (v0.0.0) — rechargez la page pour l\'utiliser.';b.hidden=false;
+    await __acCalme(400);o.bandeau=m();o.h=Math.round(b.getBoundingClientRect().height);
+    b.querySelector('.sb-x').click();await __acCalme(400);o.ferme=m();o.cache=b.hidden;return o;});
+  t('A1191 · bannière parue sur une page plus haute que l\'écran : le champ suit sa réserve, sous le grand titre',
+    r.haute&&r.h>0&&r.bandeau.ecart===0&&r.bandeau.sousTitre&&r.bandeau.dock>r.avant.dock,JSON.stringify(r));
+  t('A1191 · bannière fermée : le champ remonte avec la page',r.cache&&r.ferme.ecart===0&&r.ferme.dock===r.avant.dock,JSON.stringify(r));
+  await page.close();
+});
+
 /* ══ A545 — LE TITRE CHOISIT (au téléphone) ═══════════════════════════════════════════════════════════════════
    Plus de rangée de pastilles qui défile de côté (mesurée : 15 sur 1 741 px, 3 visibles, l'active hors champ après le
    tap). Le grand titre dit ce que la liste montre et ouvre la feuille « Afficher » : listes groupées, compte par rangée,
