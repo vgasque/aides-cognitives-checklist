@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## [6.21.4] — 2026-12-08
+Le métronome, d'après trois retours de l'auteur (A1189, `docs/decisions/lot-v6-21-4.md`). Rien à faire sur le serveur.
+
+- **Le métronome est plus fort** : un son plus net, à un volume plus de trois fois supérieur. Le volume de l'appareil
+  reste le maître.
+- **Il repart après un passage par une autre application** : au premier toucher qui suit le retour, le son est
+  rétabli. Il ne repartait plus, même relancé.
+- **Sur iPhone, il ne dépend plus de l'interrupteur silencieux** tant qu'il bat.
+- **Page masquée**, il bat sans trou là où le système laisse le son. Sur iPhone, une application quittée ou un écran
+  verrouillé peuvent encore le couper : c'est le système qui décide.
+
 ## [6.21.3] — 2026-12-08
 Un défaut vu par l'auteur sur son iPhone (A1188, `docs/decisions/lot-v6-21-3.md`). Rien à faire sur le serveur.
 
@@ -289,33 +300,4 @@ le serveur ; aucun changement du modèle.
 - **Recherche : une carte sans catégorie s'aligne sur les autres (A1141).**
 - **Le retour système ferme d'abord un menu ouvert (A1142).** Avec le menu « Catégorie » ouvert dans l'éditeur, le
   retour quittait l'éditeur en laissant le menu sur l'écran suivant ; y toucher provoquait une erreur.
-- Non vérifié ici : le moteur de Safari (WebKit n'est pas installé sur la machine de développement) ; la CI le joue.
-
-## [6.13.0] — 2026-12-05
-L'audit design mis en œuvre : chaque proposition comparée à sa planche (A1115-A1135, `docs/decisions/lot-v6-13.md`).
-Une seule n'est pas faite, par décision de l'auteur : retirer la rangée des récents de l'accueil. Rien à faire sur le
-serveur ; aucun changement du modèle.
-
-- **Téléphone couché : le quai passe sur le côté (A1135).** Sur un petit téléphone tenu couché, les barres du haut et
-  du bas prenaient jusqu'aux deux tiers de l'écran avec le texte à 130 %. Le quai devient une colonne à droite, la barre
-  d'échelle de « Tout voir » monte dans l'en-tête : il reste environ quatre cinquièmes de la hauteur pour les étapes.
-- **En session, ce qu'on consulte une fois tient en une carte (A1134).** Sous le bloc, les cartes repliées (critères,
-  diagnostics différentiels, notes locales…) se regroupent en une seule, qui se déplie en rubriques.
-- **« Modifier » ouvre l'éditeur sur le bloc qu'on lisait (A1133)**, au lieu du haut de l'aide.
-- **Éditeur.** « ＋ Ajouter » ne couvre plus ce qu'on remplit : il est dans l'en-tête au bureau, en barre au bas de
-  l'écran au téléphone (A1117). Une ligne de liste s'écrit sur plusieurs lignes au lieu d'être coupée (A1118). Les
-  réglages d'une étape sont allégés, « Lier » se replie (A1122). En section, les remarques se réduisent à leur icône
-  (A1119).
-- **Listes et accueil.** Une rangée ne porte plus qu'un état, le plus utile (A1123). Les tuiles d'accès direct écrivent
-  toujours leur ligne dans le même ordre, catégorie puis état, et la bibliothèque seulement si elle est partagée
-  (A1128). L'écran de recherche s'intitule « Recherche » (A1132). « Bibliothèque » s'écrit au singulier quand il n'y
-  en a qu'une (A1121), et créer une bibliothèque porte le même nom partout (A1124).
-- **Session.** Un jalon de minuteur s'écrit en entier dans la colonne d'état (A1115). « Terminer la session ? » tient
-  en une phrase (A1129).
-- **Suivi et veille.** Dans « À faire », une revalidation est titrée par le nom de l'élément (A1116). La veille n'a plus
-  qu'un état vide, qui dit pourquoi (A1131).
-- **Moi et Administration.** Le menu ⋯ d'un protocole suit celui d'une aide (A1120). Deux réglages rares passent sous
-  « Plus de réglages » (A1130). Administration part du même bord que les autres pages (A1125) ; au téléphone, un choix
-  à cinq crans devient une liste à coche (A1126). « Gérer » les collections est plus facile à toucher (A1127). « Où
-  sont enregistrées vos données ? » décrit les chemins actuels (A1124).
 - Non vérifié ici : le moteur de Safari (WebKit n'est pas installé sur la machine de développement) ; la CI le joue.

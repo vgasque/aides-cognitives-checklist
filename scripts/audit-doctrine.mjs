@@ -18420,6 +18420,40 @@ await sec('v6.19 · A1179-A1180 — la carte du cycle : ce qui vient, le signal 
   t('A1179 · à 320 px et 130 % : « Revenir à l’aide » et le métronome ne se recouvrent pas, le libellé du bouton n’est pas coupé, « Cycle 1 » sur une ligne',!z.recouvre&&!z.coupe&&z.dans&&z.cyc<30,JSON.stringify(z));
   await page.close();
 });
+/* ══ v6.21.4 · A1189 — LE MÉTRONOME S'ENTEND, TIENT PAGE MASQUÉE, ET REVIENT APRÈS UNE AUTRE APPLICATION ═════════════ */
+await sec('v6.21.4 · A1189 — le métronome : plus fort, programmé plus loin page masquée, contexte audio refait au retour', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  await ouvrirFiche(page,'Arrêt cardiaque');
+  await demarrerSession(page);
+  const r=await page.evaluate(async()=>{
+    document.getElementById('cbTimers').click();await __acCalme(500);
+    const c=document.querySelector('.rt-dock.cd .tm-big');if(!c.classList.contains('run')){c.querySelector('.tm-main').click();await __acCalme(400);}
+    const b=()=>document.querySelector('.cd-foot .tm-metro'),cache=v=>{Object.defineProperty(document,'hidden',{get:()=>v,configurable:true});document.dispatchEvent(new Event('visibilitychange'));};
+    /* le son émis : on écoute ce que le métronome programme (type d'onde, crête du gain) */
+    const vu=[];b().click();
+    await new Promise(r=>setTimeout(r,400));   // horloge : le pas de 100 ms du métronome
+    const og=AC.createGain.bind(AC);AC.createGain=()=>{const g=og(),f=g.gain.exponentialRampToValueAtTime.bind(g.gain);g.gain.exponentialRampToValueAtTime=(v,t)=>{vu.push(v);return f(v,t);};return g;};
+    await new Promise(r=>setTimeout(r,900));   // horloge : au moins un battement à 110 par minute
+    const o={etat:AC.state,crete:Math.max(0,...vu),vol:METRO_VOL,devant:_metro.next-AC.currentTime};
+    cache(true);o.fond=_metro.next-AC.currentTime;
+    /* l'arrêt reste immédiat malgré l'avance : la sortie est débranchée */
+    const out=_metro.out;b().click();await __acCalme(200);o.arret=_metro===null&&metroBpm()===0;
+    /* retour d'une autre application : le premier toucher refait le contexte, le métronome s'y rebranche */
+    const ac0=AC;cache(false);o.avantGeste=AC===ac0;b().click();
+    await new Promise(r=>setTimeout(r,400));   // horloge : le pas de 100 ms du métronome
+    o.neuf=AC!==ac0;o.vieux=ac0.state;o.bat=!!(_metro&&_metro.out&&_metro.ac===AC)&&metroBpm()>0;o.etat2=AC.state;
+    /* sans absence, un toucher ne refait rien */
+    const ac1=AC;document.body.click();o.stable=AC===ac1;return o;});
+  t('A1189 · le battement est programmé à 0,7 (il était à 0,2)',r.etat==='running'&&r.vol>=.6&&Math.abs(r.crete-r.vol)<.001,JSON.stringify([r.etat,r.crete,r.vol]));
+  t('A1189 · page masquée, plus de 2 s de battements sont programmées d’avance (moins d’1 s à l’écran)',r.devant<1&&r.fond>2,JSON.stringify([r.devant,r.fond]));
+  t('A1189 · l’arrêt reste immédiat malgré cette avance',r.arret,JSON.stringify(r.arret));
+  t('A1189 · au retour d’une autre application, le premier toucher refait le contexte audio et le métronome y bat',r.avantGeste&&r.neuf&&r.vieux==='closed'&&r.bat&&r.etat2==='running',JSON.stringify([r.avantGeste,r.neuf,r.vieux,r.bat,r.etat2]));
+  t('A1189 · sans absence, un toucher ne refait pas le contexte',r.stable,JSON.stringify(r.stable));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 
