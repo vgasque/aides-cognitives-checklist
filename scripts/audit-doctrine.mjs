@@ -18350,8 +18350,10 @@ await sec('v6.19 · A1179-A1180 — la carte du cycle : ce qui vient, le signal 
     document.getElementById('cbTimers').click();await __acCalme(500);
     if(!t.running){document.getElementById('tmcard-'+d.id).querySelector('.tm-main').click();await __acCalme(400);}
     const dock=document.querySelector('.rt-dock.cd'),card=document.getElementById('tmcard-'+d.id),q=x=>card.querySelector(x),bx=e=>e.getBoundingClientRect();
+    /* A1188 : hors cycle (carte sans `run`), l'arrêt du cycle n'est pas dessiné — la règle était écrasée par celle qui le dessine */
+    card.classList.remove('run');const haltArret=getComputedStyle(q('.tm-halt')).display;card.classList.add('run');const haltCycle=getComputedStyle(q('.tm-halt')).display;
     const av=q('.tm-avant'),nx=q('.tm-next'),mt=dock.querySelector('.cd-foot .tm-metro'),pa=q('.tm-halt'),pz=q('.tm-main'),cbl=document.getElementById('cdBloc'),lab=q('.tm-label'),vl=q('.tm-val');
-    const o={def:[d.pre,d.metro],avant:av&&av.textContent.trim(),a:nx&&nx.querySelector('.tn-a').textContent.trim(),b:nx&&(nx.querySelector('.tn-b')||{textContent:''}).textContent.trim(),nh:nx&&bx(nx).height,
+    const o={haltArret,haltCycle,def:[d.pre,d.metro],avant:av&&av.textContent.trim(),a:nx&&nx.querySelector('.tn-a').textContent.trim(),b:nx&&(nx.querySelector('.tn-b')||{textContent:''}).textContent.trim(),nh:nx&&bx(nx).height,
       lab:!!lab&&lab.offsetParent!==null,fond:getComputedStyle(dock).backgroundColor,carte:getComputedStyle(card).backgroundColor,
       memeRang:!!mt&&!q('.tm-metro')&&bx(mt).left>=bx(cbl).right&&Math.abs(bx(mt).top-bx(cbl).top)<2&&bx(mt).right<=bx(dock).right,pauseRang:!!pz&&bx(pz).left>=bx(vl).right-1&&bx(pz).top>=bx(vl).top-2&&bx(pz).bottom<=bx(vl).bottom+2&&bx(pz).height>=44&&bx(pz).width>=44,barre:bx(q('.tm-bar-wrap')).height,bord:getComputedStyle(pa).borderTopWidth,mh:mt&&bx(mt).height,sousBouton:!!pa&&Math.abs(bx(pa).top-bx(nx).top)<2&&bx(pa).left>=bx(nx).right&&bx(pa).height>=44,haut:Math.round(bx(card).height),pauseVue:!!(q('.tm-main')&&q('.tm-main').offsetParent),unLigne:Math.abs(bx(av).top-bx(q('.tm-cyc')).top)<6,
       rappel:[...dock.querySelectorAll('.gst-r')].map(x=>x.textContent.trim()),rapLigne:[...dock.querySelectorAll('.gst-s')].every(x=>x.getBoundingClientRect().height<50),rapTaille:[...dock.querySelectorAll('.gst-s')].every(x=>new Set([...x.querySelectorAll('.gst-log,.cn-ago,.gst-r')].map(e=>getComputedStyle(e).fontSize)).size<=1)};
@@ -18383,6 +18385,7 @@ await sec('v6.19 · A1179-A1180 — la carte du cycle : ce qui vient, le signal 
     return o;});
   t('A1179 · ACR d’exemple : le cycle porte un signal 10 s avant la fin et un métronome à 110',r.def[0]===10&&r.def[1]===110,JSON.stringify(r.def));
   t('A1179 · la carte dit ce qui vient : « Analyse du rythme dans », puis le temps — le nom du minuteur ne se répète pas',r.avant==='Analyse du rythme dans'&&!r.lab,JSON.stringify([r.avant,r.lab]));
+  t('A1188 · « RACS » n’est dessiné que pendant que le cycle tourne : absent sous « Démarrer » et en pause',r.haltArret==='none'&&r.haltCycle!=='none',JSON.stringify([r.haltArret,r.haltCycle]));
   t('A1179 · le bouton dit ce qu’on confirme : « Analyse du rythme », 56 px, sans seconde ligne (A1182)',/^Analyse du rythme$/.test(r.a)&&r.b===''&&r.nh>=56,JSON.stringify([r.a,r.b,r.nh]));
   t('A1179 · le fond de la Conduite n’est pas celui des cartes (gris sous des cartes blanches)',r.fond!==r.carte&&r.fond!=='rgba(0, 0, 0, 0)',JSON.stringify([r.fond,r.carte]));
   t('A1180 · carte resserrée : « Cycle 1 · Analyse du rythme dans » sur une ligne ; moins de 215 px de haut (mesuré avant : 420)',r.unLigne&&r.haut<215,JSON.stringify([r.unLigne,r.haut]));

@@ -332,7 +332,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-eJ7SrEX4uLtDMrpz+a3w1B3s77UFC2L+cqJbyc2Bf/4='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Kbs0b6CDlmK/xiqmyfAI8NcnxxEbjfkJ+MrgV8xgqPY='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11158,11 +11158,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .rt-dock.cd .tmcard.tm-big>.tm-val{grid-column:1/span 2;order:3}
   /* A1182 — la carte ALLÉGÉE : « Pause » à droite du temps (44 px), le métronome parti dans la rangée du bas, « RACS » en contour neutre. */
   .rt-dock.cd .tmcard.tm-big.run .tm-ctrl>.tm-main{grid-column:3/-1;order:4;justify-self:end;flex:none;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;gap:0;border:1px solid var(--line-strong);border-radius:999px;color:var(--sys-ink);font-size:0}
-  .rt-dock.cd .tmcard.tm-big:not(.run) .tm-halt,.rt-dock.cd .tmcard.tm-big.halt :is(.tm-main,.tm-bar-wrap,.tm-stop){display:none}
+  .rt-dock.cd .tmcard.tm-big.halt :is(.tm-main,.tm-bar-wrap,.tm-stop){display:none}
   .rt-dock.cd .tmcard.tm-big.has-halt .tm-ctrl>.tm-next{grid-column:1/span 3}
   .rt-dock.cd .tmcard.tm-big.halt .tm-ctrl>.tm-next{display:flex;grid-column:1/-1;margin-top:8px}
   .rt-dock:not(.cd) :is(.tm-halt,.tm-resume){display:none}
   .rt-dock.cd .tmcard.tm-big .tm-ctrl>.tm-halt{grid-column:4;order:8;flex:none;min-height:56px;padding-inline:16px;border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work);color:var(--sys-ink);font-size:var(--t-step);font-weight:800;display:grid;place-items:center;line-height:1.15}
+  /* A1188 — l'arrêt du cycle n'existe que pendant que le cycle TOURNE. Écrite APRÈS la règle qui le dessine et à spécificité
+     supérieure : placée avant, elle était écrasée par son `display:grid` (« RACS » paraissait sous « Démarrer », v6.20.2). */
+  .rt-dock.cd .tmcard.tm-big:not(.run) .tm-ctrl>.tm-halt{display:none}
   /* A1182 : « RACS » seul ; « maintenir » ne s'écrit qu'après un toucher trop bref, À LA PLACE du mot (même case : le bouton ne bouge pas). */
   .tm-halt>*{grid-area:1/1}
   .tm-halt .th-b{visibility:hidden;font-size:var(--t-meta);font-weight:700}
@@ -12267,7 +12270,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.21.2';
+const APP_VERSION='6.21.3';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.

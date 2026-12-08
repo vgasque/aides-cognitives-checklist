@@ -10755,11 +10755,14 @@
   .rt-dock.cd .tmcard.tm-big>.tm-val{grid-column:1/span 2;order:3}
   /* A1182 — la carte ALLÉGÉE : « Pause » à droite du temps (44 px), le métronome parti dans la rangée du bas, « RACS » en contour neutre. */
   .rt-dock.cd .tmcard.tm-big.run .tm-ctrl>.tm-main{grid-column:3/-1;order:4;justify-self:end;flex:none;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;gap:0;border:1px solid var(--line-strong);border-radius:999px;color:var(--sys-ink);font-size:0}
-  .rt-dock.cd .tmcard.tm-big:not(.run) .tm-halt,.rt-dock.cd .tmcard.tm-big.halt :is(.tm-main,.tm-bar-wrap,.tm-stop){display:none}
+  .rt-dock.cd .tmcard.tm-big.halt :is(.tm-main,.tm-bar-wrap,.tm-stop){display:none}
   .rt-dock.cd .tmcard.tm-big.has-halt .tm-ctrl>.tm-next{grid-column:1/span 3}
   .rt-dock.cd .tmcard.tm-big.halt .tm-ctrl>.tm-next{display:flex;grid-column:1/-1;margin-top:8px}
   .rt-dock:not(.cd) :is(.tm-halt,.tm-resume){display:none}
   .rt-dock.cd .tmcard.tm-big .tm-ctrl>.tm-halt{grid-column:4;order:8;flex:none;min-height:56px;padding-inline:16px;border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work);color:var(--sys-ink);font-size:var(--t-step);font-weight:800;display:grid;place-items:center;line-height:1.15}
+  /* A1188 — l'arrêt du cycle n'existe que pendant que le cycle TOURNE. Écrite APRÈS la règle qui le dessine et à spécificité
+     supérieure : placée avant, elle était écrasée par son `display:grid` (« RACS » paraissait sous « Démarrer », v6.20.2). */
+  .rt-dock.cd .tmcard.tm-big:not(.run) .tm-ctrl>.tm-halt{display:none}
   /* A1182 : « RACS » seul ; « maintenir » ne s'écrit qu'après un toucher trop bref, À LA PLACE du mot (même case : le bouton ne bouge pas). */
   .tm-halt>*{grid-area:1/1}
   .tm-halt .th-b{visibility:hidden;font-size:var(--t-meta);font-weight:700}
