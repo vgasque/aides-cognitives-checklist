@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## [6.22.2] — 2026-12-09
+Chasse aux bugs du 09/12/2026 (A1196, `docs/decisions/lot-v6-22-2.md`). Rien à faire sur le serveur ; aucun changement
+du modèle.
+
+- **Rétablir un geste relance son minuteur.** Dans la Conduite, « Retirer » un geste (par exemple « Adrénaline IM »)
+  remet à l'arrêt le minuteur qu'il avait relancé. Le rétablir depuis le journal rendait le compte, mais le minuteur
+  restait arrêté : « Pas encore », puis « Délai écoulé », ne s'affichaient plus jusqu'au geste suivant. Le minuteur
+  repart maintenant de l'heure du geste rétabli.
+- **À 320 px et 130 %, les interrupteurs « Son » et « Écran toujours allumé » restent dans l'écran.** En bas de la
+  Conduite, le second sortait de l'écran et toute la Conduite pouvait glisser de côté. Les mots passent à la ligne
+  dans chaque bouton, et les deux restent côte à côte. Rien ne change quand ils tiennent sur une ligne.
+- **Regardé sans défaut trouvé** : 2 000 touchers au hasard dans la Conduite des deux aides d'exemple, avec contrôle
+  à chaque toucher que chaque compte égale ses gestes vivants ; la Conduite à 320, 390 et 768 px, 100 et 130 %, dans
+  les deux thèmes.
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.22.1] — 2026-12-09
 L'espace vide au-dessus du quai dans la Conduite, vu par l'auteur sur son iPhone (A1195,
 `docs/decisions/lot-v6-22-1.md`). Rien à faire sur le serveur.
@@ -257,17 +273,4 @@ du modèle.
   effacé ne change pas.
 - **Regardé sans défaut trouvé** : les gestes de la corbeille, quatorze écrans à cinq tailles et deux zooms, 7 000
   touchers au hasard dans l'app et 2 000 dans l'éditeur de protocole.
-- **Non vérifié** : WebKit (absent du poste).
-
-## [6.15.1] — 2026-12-06
-Éditeur de protocole : un bloc vide ouvert ne prend plus la place du bloc qu'on touche (A1171,
-`docs/decisions/lot-v6-15-1.md`). Rien à faire sur le serveur ; aucun changement du modèle.
-
-- **Le défaut signalé.** Après Entrée, un paragraphe vide s'ouvre. Toucher alors un autre bloc pour le modifier
-  n'ouvrait pas ce bloc : le paragraphe vide venait se placer devant lui. Le bloc touché s'ouvre maintenant, et le
-  paragraphe vide disparaît sans rien écrire.
-- **Un bloc qu'on vient de vider.** Tant qu'il restait ouvert, les blocs qui le suivent étaient décalés d'un rang :
-  toucher l'un d'eux ouvrait le suivant, sa poignée ⠿ agissait sur le suivant, et « ⋯ › Supprimer » sur le bloc vidé
-  supprimait le bloc d'après. Les rangs sont justes ; sur un bloc vidé, « Supprimer », « Dupliquer », « Déplacer » et
-  « Sélectionner » le referment simplement, et le vide est retiré.
 - **Non vérifié** : WebKit (absent du poste).

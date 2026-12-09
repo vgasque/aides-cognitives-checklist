@@ -332,7 +332,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-xNG2RZXniLhtmkxChF8MFa9RwC+qg2XflFDJywPVNJk='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-ImOeEo3OUTjO0FqTSRKF67M3T5fhl9JXkqgeJfrpcRM='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -5508,6 +5508,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .rt-ic{color:var(--act)}
   /* Le groupe des deux interrupteurs : il enroule d'un bloc, jamais en son milieu. */
   .rt-togs{display:inline-flex;align-items:center;gap:8px;flex:none}
+  /* A1196 : quand le groupe ne tient pas sur la largeur (320 px à 130 % : 246 px de mise en page pour 356 demandés), ce
+     sont les MOTS qui passent à la ligne DANS chaque bouton — les deux restent côte à côte (J115), aucun ne sort de
+     l'écran. Le groupe qui tient ne change pas d'un pixel. */
+  .rt-set .rt-togs{max-width:100%}
+  .rt-set .rt-togs>.rt-sound{flex:0 1 auto;min-width:0}
   /* Le pied de RÉGLAGES : séparé du contenu vivant par un filet, jamais par un titre — deux
      interrupteurs se reconnaissent à leur forme, les annoncer serait du bruit. */
   .rt-set{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding-top:12px;
@@ -12308,7 +12313,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.22.1';
+const APP_VERSION='6.22.2';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -30608,12 +30613,14 @@ function lastActsHtml(){const ev=Runtime.events||[],labs=tkLabels(ev,Runtime.fic
   return rows.length?`<div class="tk-head rt-famh fam-sep"><b>Dernières actions</b></div>`+rows.map(x=>`<div class="la-r"><span class="la-t">${fmtHMS(x.e.t)}</span><span class="la-l">${esc(x.l)}</span><button type="button" class="la-x" data-evret="${esc(x.e.id)}" aria-label="Retirer — ${esc(x.l)}, ${fmtHMS(x.e.t)}">Retirer</button></div>`).join(''):'';}
 function paintLastActs(){const b=document.getElementById('lastActs');if(!b)return;const h=lastActsHtml();if(b.innerHTML!==h)b.innerHTML=h;}
 /* Retirer (ou rétablir) un repère : il n'est jamais effacé (`voidAt`, J125). Celui d'un compteur rend aussi son compte,
-   et le minuteur que ce geste avait relancé repart du geste qui reste — ou revient à l'arrêt s'il n'en reste aucun. */
+   et le minuteur que ce geste avait relancé repart du geste qui reste — ou revient à l'arrêt s'il n'en reste aucun.
+   A1196 : RÉTABLIR est l'inverse exact — le geste rétabli redevient le plus récent, le minuteur repart de lui (il restait
+   à l'arrêt : compte rendu, mais « Pas encore » / « Délai écoulé » perdus jusqu'au geste suivant). */
 function evRetire(e){const R=Runtime;if(!e||e.annex)return;const on=!e.voidAt;e.voidAt=on?vfNow():null;
   if(!e.ref||e.ref.type!=='counter')return;
   const id=e.ref.id,c=((R.fiche&&R.fiche.counters)||[]).concat(R.adhocCounters||[]).find(x=>x&&x.id===id),step=(c&&c.step)||1;
   R.counters[id]=Math.max(0,(+R.counters[id]||0)+(on?-step:step));
-  const t=on&&c&&c.timerId&&R.timers[c.timerId];if(!t||t.type!=='interval'||t.autoloop)return;
+  const t=c&&c.timerId&&R.timers[c.timerId];if(!t||t.type!=='interval'||t.autoloop)return;
   const evs=cnEvents(id),last=evs[evs.length-1];
   if(!last){const cy=t.cycles;resetTimer(t);t.cycles=cy;return;}
   if(e.t<last.t)return;   // un geste plus ancien : le minuteur tient déjà au plus récent

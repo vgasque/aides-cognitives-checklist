@@ -5105,6 +5105,11 @@
   .rt-ic{color:var(--act)}
   /* Le groupe des deux interrupteurs : il enroule d'un bloc, jamais en son milieu. */
   .rt-togs{display:inline-flex;align-items:center;gap:8px;flex:none}
+  /* A1196 : quand le groupe ne tient pas sur la largeur (320 px à 130 % : 246 px de mise en page pour 356 demandés), ce
+     sont les MOTS qui passent à la ligne DANS chaque bouton — les deux restent côte à côte (J115), aucun ne sort de
+     l'écran. Le groupe qui tient ne change pas d'un pixel. */
+  .rt-set .rt-togs{max-width:100%}
+  .rt-set .rt-togs>.rt-sound{flex:0 1 auto;min-width:0}
   /* Le pied de RÉGLAGES : séparé du contenu vivant par un filet, jamais par un titre — deux
      interrupteurs se reconnaissent à leur forme, les annoncer serait du bruit. */
   .rt-set{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding-top:12px;
