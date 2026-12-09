@@ -550,6 +550,43 @@ qui manque dessous) et ne retient pas « Continuer ». Passé à la grille :
 minuteur de l'équipe (paramètre patient, inaction, heure écoulée depuis une étape non cochée), ou
 une étape qui disparaîtrait sans trace, rouvrirait la qualification.
 
+**« Un passage sur N » (v6.16.0, A1173-A1175) — écrit avant le code, demandé par l'auteur après un usage réel
+(07/12/2026).** L'auteur peut dire qu'une étape *revient un passage sur N* (2 à 9) dans une boucle : « adrénaline un
+cycle sur deux ». Passé à la grille :
+
+- **La règle est celle de l'auteur, appliquée à un compte de passages faits par l'équipe** — le régime des jalons
+  `au n-ième passage` (v5.5.0), déjà qualifié. Le compte part de la dernière coche de ce geste, lue dans le parcours ;
+  aucune heure, aucun paramètre patient n'y entre.
+- **L'étape ne retient jamais « Continuer » et se coche à tout passage.** Hors de son tour elle est estompée, sa règle
+  écrite au-dessus ; à son tour elle revient pleine. Rien n'est caché, rien n'est décidé, rien n'est exigé.
+- **La ligne « … au prochain passage »** au pied de la décision de la boucle redit cette même règle au même compte. Elle
+  ne porte aucune heure et ne dit jamais qu'un geste est en retard ou a été omis ; elle disparaît dès qu'elle n'a rien
+  à dire. Elle **amende A379** sur ce seul point (« l'application ne prédit pas la dose suivante ») : elle n'annonce pas
+  une dose, elle lit la règle de passage que l'auteur a écrite.
+- **« Pas encore » / « C'est le moment » / « dernière fois il y a mm:ss » (A1175).** Les deux premiers disent le même
+  compte en mots. Le troisième redit, sur l'étape, le chronomètre que la coche de ce geste a lancé — une durée
+  écoulée déjà affichée dans la capsule, jamais une heure de prochaine dose, jamais « en retard ».
+- **Qualification MDCG 2019-11** inchangée : *afficher/archiver*. La ligne à ne pas franchir reste celle du paragraphe
+  précédent.
+- **La conduite (v6.17, A1176-A1177) — écrit avant le code.** Dans le volet du téléphone, la rangée d'un compteur redit
+  l'état de l'étape qui le compte (« Pas encore » / « C'est le moment », même lecture du parcours et des coches qu'en
+  A1173) ou, à défaut, l'état du minuteur d'auteur qu'il relance (« Pas encore » en marche, « Délai écoulé » échu — jamais « C'est le
+  moment » : le minuteur d'une réévaluation n'ordonne pas une dose) : aucune donnée de patient, aucun
+  seuil, aucune dose, aucune heure de prochain geste. « Retirer » défait une trace de l'équipe (compte rendu, repère
+  barré et rétablissable) — il ne déduit rien. La ligne à ne pas franchir reste celle d'A1173 : le jour où l'écran
+  proposerait un geste que l'auteur n'a pas écrit, ou un délai calculé, la qualification serait à rouvrir.
+- **Le signal d'avant la fin et le métronome (v6.19, A1179) — écrit avant le commit.** L'auteur de l'aide peut écrire,
+  sur un minuteur, un délai de signal (5 à 30 s avant la fin) et, sur le minuteur bouclé, une cadence de métronome
+  (60 à 160 par minute). L'écran joue ce qui est écrit : deux notes avant l'échéance, un battement régulier quand
+  l'équipe l'allume. Il ne mesure ni le patient ni le massage, ne compare aucune cadence à une cible, ne calcule aucun
+  délai ; la carte du cycle redit en mots l'échéance que l'auteur a écrite (« Analyse du rythme dans »). Qualification
+  inchangée (*afficher*). La ligne à ne pas franchir : un métronome qui s'ajusterait à une mesure, ou un retour sur la
+  qualité du massage, serait une sortie individualisée.
+- **L'arrêt du cycle et sa reprise (v6.20, A1180) — écrit avant le commit.** L'auteur peut nommer, sur le minuteur
+  bouclé, ce qui arrête le cycle (« RACS ») et ce qui le reprend (« Nouvel arrêt »). Ce sont deux boutons : chacun
+  note une heure et arrête ou relance ce minuteur. L'écran ne déduit jamais l'un de ces états d'une mesure, d'une
+  durée ou d'une absence de geste, et n'en tire aucune consigne. Qualification inchangée (*afficher/archiver*).
+
 ### Ce qui ferait BASCULER l'app en dispositif médical (à éviter, ou à assumer)
 Toute fonctionnalité produisant une **recommandation ou un calcul individualisé** :
 

@@ -58,6 +58,10 @@ const EXEMPTIONS = [
      sous la seule classe `.pg-ttl`. Posés au lot 2 (outillage), avant leur premier usage au lot 4 :
      aucun autre sélecteur ne peut s'en servir, la discussion reste forcée pour le reste. */
   { rx: /\.pg-ttl/, val: 34, motif: 'grand titre de page, téléphone (A505)' },
+  /* A1178 (v6.17.1, décision de l'auteur sur maquette) : le temps de la carte du CYCLE, dans le volet
+     « Conduite » — lu de loin, mains prises. Cette seule carte (`.tm-big`), ce seul corps. */
+  { rx: /\.tmcard\.tm-big \.tm-val/, val: 60, motif: 'temps du cycle dans la Conduite (A1178)' },
+  /* A1179 (maquette validée) : le COMPTE d'un geste dans la Conduite plein écran — ce seul chiffre. */
   { rx: /\.pg-ttl/, val: 28, motif: 'grand titre de page, large et titre d’aide (A505)' },
 ];
 

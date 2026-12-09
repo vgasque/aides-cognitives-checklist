@@ -335,6 +335,24 @@ async function repertoire(page) {
   await page.waitForFunction(() => !!document.querySelector('.card-open'));
 }
 
+/* A1173 — L'ACR D'EXEMPLE REVIENT « UN PASSAGE SUR 2 » (il revenait « à l'échéance » jusqu'à la v6.15.2). Les témoins
+   écrits contre « à l'échéance » sur cet exemple (A382, A569, A570, A391) gardent leur objet — ce réglage existe
+   toujours et l'Anaphylaxie le porte — : ils le reposent ici, APRÈS `amorce()` et AVANT d'ouvrir l'aide. Le réglage
+   par défaut de l'exemple a son témoin propre (audit-doctrine, section A1173-A1174). */
+export async function acrEcheance(page) {
+  await page.evaluate(() => { fiches.forEach(f => { (f.items || []).forEach(it => { if (it.repeat === 'pass') { it.repeat = 'due'; delete it.every;
+      /* A1176 : l'exemple COMPTE désormais la dose (le compteur relance le minuteur) ; le réglage d'avant LANÇAIT le minuteur. */
+      const c = (f.counters || []).find(x => x.id === it.counts);
+      if (c && c.timerId) { it.starts = c.timerId; delete it.counts; c._av = 1; } } });
+    (f.counters || []).forEach(c => { if (c._av) { delete c._av; delete c.timerId; } }); }); });
+}
+
+/* A1178 — LE VOLET SOUS LA CAPSULE, pour les sections qui le mesurent. Depuis la v6.17.1, une aide qui compte un geste
+   ouvre la Conduite en PLEIN ÉCRAN au téléphone (`cdOn`) : les deux aides d'exemple en comptent, et le volet accroché à
+   la capsule ne se voit plus que sur une aide sans compteur. Ces sections gardent l'aide d'exemple et neutralisent le
+   seul prédicat — à rappeler après chaque rechargement (une déclaration de fonction du script le repose). */
+export async function voletCapsule(page) { await page.evaluate(() => { window.cdOn = () => false; }); }
+
 /* Ouvrir une fiche par son bouton-titre `.card-open` — le sélecteur que la doctrine protège
    (« quatorze harnais ouvrent une fiche par ce sélecteur »). `motif` : RegExp ou chaîne testée
    sur le libellé. Aucune rangée ne correspond → échec BRUYANT, jamais un écran d'accueil mesuré
