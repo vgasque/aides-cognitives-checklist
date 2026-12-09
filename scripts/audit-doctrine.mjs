@@ -18694,6 +18694,29 @@ await sec('v6.21.8 · A1193 — ↶ rend un geste à la fois : la frappe garde s
   t('ce qui a été annulé peut être rétabli',r.redo>0,JSON.stringify(r));
   await page.close();
 });
+/* A1195 — L'INSET BAS NE SE COMPTE QU'UNE FOIS. `--dock-h` est la hauteur MESURÉE du quai, qui contient déjà
+   `env(safe-area-inset-bottom)` (A335). L'ajouter encore laissait 50 px vides au lieu de 16 entre la rangée du bas de la
+   Conduite et le quai, sur un iPhone installé — et 0 px d'écart en navigateur, où l'inset vaut 0 : invisible à toute
+   sonde. L'inset est donc SIMULÉ : la page servie remplace `env(safe-area-inset-bottom,0px)` par 34 px, partout. */
+await sec('v6.22.1 · A1195 — Conduite : l’inset bas compté une seule fois (16 px entre la rangée du bas et le quai)', async () => {
+  const src=await readFile(ROOT+'index.html','utf8');
+  const css=(src.match(/<style>[\s\S]*?<\/style>/)||[''])[0].replace(/\/\*[\s\S]*?\*\//g,'');   // sans les commentaires : ils citent les deux termes
+  const doubles=(css.match(/[^;{}]*var\(--dock-h[^;{}]*/g)||[]).filter(d=>/env\(safe-area-inset-bottom|var\(--sab/.test(d));
+  t('aucune déclaration n’ajoute l’inset bas à `--dock-h`, qui le contient déjà',css.length>1000&&doubles.length===0,doubles.map(d=>d.trim().slice(0,90)).join(' | ')||'0 déclaration');
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.route('**/index.html',r=>r.fulfill({body:src.split('env(safe-area-inset-bottom,0px)').join('34px'),contentType:'text/html'}));
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  await ouvrirFiche(page,'Arrêt cardiaque');
+  await demarrerSession(page);
+  const g=await page.evaluate(async()=>{document.getElementById('cbTimers').click();await __acCalme(600);
+    const bx=e=>e.getBoundingClientRect(),sd=document.getElementById('sessionDock'),f=bx(document.getElementById('cdFoot')),q=bx(sd.firstElementChild);
+    return {cd:!!document.querySelector('.rt-dock.cd'),inset:parseFloat(getComputedStyle(sd).paddingBottom),ecart:Math.round(q.top-f.bottom),bas:Math.round(innerHeight-q.bottom)};});
+  t('témoin : la Conduite est ouverte et l’inset simulé pèse dans le quai (≥ 34 px sous ses touches)',g.cd&&g.inset>=34&&g.bas>=34,JSON.stringify(g));
+  t('la rangée du bas (« Revenir à l’aide », métronome) est à 16 px du quai, pas à 16 + 34',Math.abs(g.ecart-16)<=1,g.ecart+' px');
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

@@ -10769,7 +10769,7 @@
   .rt-dock.cd{--cd-bg:var(--amb-2);background:var(--cd-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
   [data-theme="dark"] .rt-dock.cd{--cd-bg:var(--amb)}
   .rt-dock.cd{top:0;left:0;right:0;bottom:0;z-index:21;max-height:none;border-radius:0;box-shadow:none;animation:none;
-    padding:var(--sat,0px) 0 calc(var(--dock-h,64px) + 16px + env(safe-area-inset-bottom,0px))}
+    padding:var(--sat,0px) 0 calc(var(--dock-h,64px) + 16px)}   /* A1195 : PAS D'INSET ICI — `--dock-h` est la hauteur mesurée du quai, qui le contient déjà (A335) ; compté deux fois, il laissait 50 px vides au lieu de 16 sur un iPhone installé */
   body.cd-on #sessionDock{z-index:22}
   .rt-dock.cd .rt-panel{display:flex;flex-direction:column;gap:12px;min-height:100%;padding:10px 14px 0}
   .rt-dock.cd .rt-panel>*{margin-block:0}
