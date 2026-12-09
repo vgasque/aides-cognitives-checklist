@@ -4766,6 +4766,43 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('complication : le bloc qu’elle ouvre', sp(A.cxResumeTxt(f,f.excursions[0])), 'ouvre le bloc « FV réfractaire »');
    eq('complication sans cible lisible : le dire', sp(A.cxResumeTxt(f,f.excursions[1])), '△ cible à choisir');
    ok('les blocs qu’ouvre une complication (la structure les marque, A942)', A.edCxCibles(f).has('b3')&&!A.edCxCibles(f).has('b1'));}
+  /* A1194 — LE RYTHME D'UN GESTE SE LIT ET S'ÉCRIT SUR SON COMPTEUR. La lecture suit l'ordre de la session (l'étape
+     « un passage sur N » d'abord, puis le minuteur sans relance) ; l'écriture ne touche que les deux champs d'avant. */
+  group('A1194 — le rythme d’un geste, réglé sur son compteur');
+  {const mk=()=>A.migrate({id:'ry',title:'T',start:'b1',blocks:[
+      {id:'b1',kind:'do',title:'Choquable',items:[{do:'Adrénaline 1 mg',counts:'c1'},{do:'Choc',counts:'c2'},'Rien'],next:'b2'},
+      {id:'b2',kind:'do',title:'Non choquable',items:[{do:'Adrénaline 1 mg',counts:'c1'}],next:'b1'}],
+     timers:[{id:'t1',label:'Cycle RCP',type:'interval',seconds:120,autoloop:true},{id:'t2',label:'Cycle Adrénaline',type:'interval',seconds:180}],
+     counters:[{id:'c1',label:'Adrénaline (mg)'},{id:'c2',label:'Chocs',timerId:'t1'},{id:'c3',label:'Libre'}]});
+   let f=mk();const c=i=>f.counters[i],its=()=>A.cnItems(f,'c1');
+   eq('sans réglage : « quand on veut »', A.cnRythme(f,c(0)).m+'|'+A.cnRythmeTxt(A.cnRythme(f,c(0))), '|quand on veut');
+   eq('un compteur qui relance un minuteur CYCLIQUE n’a pas de délai : il reste « quand on veut »', A.cnRythme(f,c(1)).m, '');
+   ok('« un passage sur… » : écrit sur TOUTES les étapes qui comptent le geste, à 2', A.cnRythmeSet(f,c(0),'pass',{})&&its().length===2&&its().every(x=>x.repeat==='pass'&&x.every===2));
+   eq('… et se relit', sp(A.cnRythmeTxt(A.cnRythme(f,c(0)))), 'un passage sur 2');
+   eq('… la rangée du compteur le dit', sp(A.cnResume(f,c(0))), 'compteur · un passage sur 2 · compté par « Adrénaline 1 mg » +1');
+   ok('… l’étape qui compte un AUTRE geste n’est pas touchée', !A.cnItems(f,'c2')[0].repeat);
+   ok('« un passage sur… » est refusé sans étape qui compte le geste, et n’écrit rien', A.cnRythmeSet(f,c(2),'pass',{})===false&&A.cnRythme(f,c(2)).m==='');
+   {const mem={};its().forEach(x=>{x.every=3;});A.cnRythmeSet(f,c(0),'delai',mem);const r=A.cnRythme(f,c(0));
+    ok('« après un délai… » : les étapes rendent leur rythme, un minuteur SANS relance est créé et lié (3 min)', r.m==='delai'&&r.t.seconds===180&&!r.t.autoloop&&r.t.id===c(0).timerId&&its().every(x=>!x.repeat&&!('every' in x))&&f.timers.length===3, JSON.stringify(r));
+    eq('… la rangée dit le délai, pas « relance »', sp(A.cnResume(f,c(0))), 'compteur · après 3 min · compté par « Adrénaline 1 mg » +1');
+    A.cnRythmeSet(f,c(0),'pass',mem);
+    ok('revenir à « un passage sur… » rend le N d’avant (3), délie et retire le minuteur que la feuille avait créé', A.cnRythme(f,c(0)).n===3&&!c(0).timerId&&f.timers.length===2, f.timers.length+'|'+c(0).timerId);
+    A.cnRythmeSet(f,c(0),'',mem);
+    ok('« quand on veut » : plus aucun rythme', A.cnRythme(f,c(0)).m===''&&its().every(x=>!x.repeat));}
+   {f=mk();c(0).timerId='t2';const mem={};
+    eq('un minuteur sans relance déjà lié par l’auteur se lit « après un délai »', sp(A.cnRythmeTxt(A.cnRythme(f,c(0)))), 'après 3 min');
+    A.cnRythmeSet(f,c(0),'pass',mem);
+    ok('quitter ce délai DÉLIE le minuteur de l’auteur sans jamais le supprimer', !c(0).timerId&&f.timers.some(t=>t.id==='t2'));
+    A.cnRythmeSet(f,c(0),'delai',mem);
+    ok('… et y revenir le reprend, sans en créer un second', c(0).timerId==='t2'&&f.timers.length===2);}
+   {f=mk();its().forEach(x=>{x.repeat='pass';x.every=2;});c(0).timerId='t2';
+    ok('les deux réglés (aide d’avant) : l’étape décide, comme en session — et rien n’est converti à la lecture', A.cnRythme(f,c(0)).m==='pass'&&c(0).timerId==='t2');
+    {const mem={};A.cnRythmeSet(f,c(0),'delai',mem);const d=A.cnRythme(f,c(0)).m;A.cnRythmeSet(f,c(0),'pass',mem);
+     ok('… passer par « après un délai » puis revenir rend le rythme ET le minuteur que le geste relançait', d==='delai'&&A.cnRythme(f,c(0)).m==='pass'&&c(0).timerId==='t2');}
+    A.cnRythmeSet(f,c(0),'',{});
+    ok('… « quand on veut » retire alors les deux', A.cnRythme(f,c(0)).m===''&&!c(0).timerId&&f.timers.length===2);}
+   {f=mk();A.cnRythmeSet(f,c(1),'',{});
+    ok('« quand on veut » ne délie pas un minuteur cyclique (réglé sous « Plus de réglages »)', c(1).timerId==='t1');}}
   /* A1192 — SUPPRIMER UN MINUTEUR, UN COMPTEUR, UNE COMPLICATION, UN REPÈRE NE TOUCHE QUE SES LIENS. */
   group('A1192 — une suppression emporte ses liens, jamais une étape ni le lien d’à côté');
   {const mk=()=>A.migrate({id:'d1',title:'T',start:'b1',blocks:[
