@@ -5319,9 +5319,19 @@ await sec('v5.33 · A383 — l’éditeur, réglages d’étape', async () => {
     o.pastilles=[...adr.querySelectorAll('.li-chip')].map(x=>x.className.replace('li-chip','').trim());
     [...document.querySelectorAll('[data-edgo]')].find(x=>x.dataset.edgo===B3.dataset.bid&&x.offsetParent).click();await __acCalme(250);   // A521 : sa page
     adr.querySelector('.li-set').click();await __acCalme(300);
+    /* A1194 — l'étape « Adrénaline » COMPTE un geste réglé « un passage sur 2 » : son rythme se lit en une ligne qui mène
+       au compteur, la grille « Puis revient » n'y est plus, « Commence » est un sélecteur. La grille se mesure donc sur
+       une étape du même bloc qui ne compte aucun geste. */
+    {const sb=document.getElementById('stepSetBody'),ry=sb.querySelector('.sst-ry');
+     o.ry=ry?ry.textContent.replace(/[\u00a0\u202f]/g,' '):'';o.rySansGrille=!sb.querySelector('[data-ssrp]')&&!sb.querySelector('[data-ssev]');o.ryCommence=!!sb.querySelector('select[data-ssfromsel]');
+     const yL=sb.querySelector('[data-lk]').getBoundingClientRect().bottom,yR=ry?ry.getBoundingClientRect().top:0,yC=sb.querySelector('[data-ssfromsel]').getBoundingClientRect().top,yF=(sb.querySelector('.sst-more')||sb.querySelector('.sst-foot')).getBoundingClientRect().top;
+     o.ryOrdre=yL<=yR&&yR<yC&&yC<yF;}
+    const B3d=state.draft.blocks.find(b=>b.id===B3.dataset.bid),iN=bItems(B3d).findIndex(it=>!it.counts&&!it.review&&String(it.do||'').trim());
+    stepSetClose();document.getElementById('stepSetModal').classList.remove('on');await __acCalme(200);
+    B3.querySelectorAll('.li')[iN].querySelector('.li-set').click();await __acCalme(300);
     o.momentBoucle=!!document.querySelector('#stepSetBody [data-ssfrom]');
     document.querySelector('#stepSetBody [data-ssrp="once"]').click();await __acCalme(250);
-    o.repeat=bItems(state.draft.blocks.find(b=>b.id===B3.dataset.bid)).find(it=>/Adrénaline/.test(it.do)).repeat;
+    o.repeat=bItems(state.draft.blocks.find(b=>b.id===B3.dataset.bid))[iN].repeat;
     o.focusGarde=!!document.activeElement.matches('#stepSetBody [data-ssrp="once"]');
     return o;});
   const bas=await mesure();
@@ -5340,11 +5350,70 @@ await sec('v5.33 · A383 — l’éditeur, réglages d’étape', async () => {
   t('A383 · … en boucle, les jalons sont là', r.optBoucle.some(x=>/Jalons/.test(x)), JSON.stringify(r.optBoucle));
   t('A383 · ce qui est réglé se lit en pastilles (lien, moment)', r.pastilles.includes('lk')&&r.pastilles.filter(x=>x==='mo').length===2, JSON.stringify(r.pastilles));
   t('A383 · feuille : la section Moment existe dans un bloc qui se répète', r.momentBoucle===true);
+  t('A1194 · une étape qui compte un geste : son rythme en une ligne, réglé sur le compteur', /^Revient un passage sur 2réglé sur le compteur « Adrénaline »/.test(r.ry), r.ry);
+  t('A1194 · … sans grille « Puis revient » ni pas « Un passage sur »', r.rySansGrille===true);
+  t('A1194 · … « Commence » en sélecteur, sous la ligne du rythme et avant le reste', r.ryCommence===true&&r.ryOrdre===true, JSON.stringify(r));
   t('A383 · … et le réglage écrit le brouillon, focus gardé', r.repeat==='once'&&r.focusGarde, JSON.stringify(r));
   t('A383 · fermer rend le focus au bouton « Réglages »', r2.retour===true);
   t('A383 · hors boucle, pas de Moment mais une phrase qui dit où il vit', r2.momentHors===true);
   t('A383 · 390 : feuille basse (collée au bas)', bas.bas===0, JSON.stringify(bas));
   t('A383 · 1280 : fenêtre centrée', large.centre&&large.bas>0, JSON.stringify(large));
+  await page.close();
+}
+});
+
+/* A1194 — LE RYTHME D'UN GESTE SE RÈGLE SUR SON COMPTEUR. La feuille pose une question, « Ce geste revient », à trois
+   réponses ; l'aperçu dit les mots de la Conduite ; le rare vit sous « Plus de réglages », replié. Le geste est fait
+   par les vrais boutons, l'état relu dans le brouillon. */
+await sec('v6.22 · A1194 — le rythme d’un geste, sur son compteur', async () => {
+{
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  const r=await page.evaluate(async()=>{const sp=x=>String(x||'').replace(/[\u00a0\u202f]/g,' ');
+    const f0=fiches.find(x=>/Arrêt cardiaque/.test(x.title));await openEdit(f0.id);await __acCalme(700);
+    const d=state.draft,ci=d.counters.findIndex(c=>/Adr/.test(c.label)),C=d.counters[ci],o={},bd=document.getElementById('tmSetBody');
+    const its=()=>cnItems(d,C.id),q=s=>bd.querySelector(s),lien0=C.timerId,nT=d.timers.length;
+    tmSetOpen('n',ci);await __acCalme(400);
+    o.trois=[...bd.querySelectorAll('[data-tmsry]')].map(b=>b.dataset.tmsry+':'+b.getAttribute('aria-checked')).join();
+    o.pvPass=sp(q('.tms-pv').textContent);
+    {const h0=q('.tms-plus').getBoundingClientRect().height;o.plusFerme=!q('.tms-plus').open&&h0>0&&h0<80;}   // replié : la hauteur de sa seule rangée
+    o.sansDoublon=bd.querySelectorAll('#tmsNom').length===1&&bd.querySelectorAll('#tmsQ').length===1;
+    q('[data-tmsev="n:1"]').click();await __acCalme(250);
+    o.trois3=its().every(x=>x.repeat==='pass'&&x.every===3)&&/1 fois sur 3/.test(q('.tms-pv').textContent)&&document.activeElement.matches('[data-tmsev="n:1"]');
+    q('[data-tmsry="delai"]').click();await __acCalme(300);
+    const r1=cnRythme(d,C);
+    o.delai=r1.m==='delai'&&its().every(x=>!x.repeat)&&!!q('[data-tms="dmin"]')&&!!q('#tmsDDue');o.pvDelai=sp(q('.tms-pv').textContent);
+    o.focusDelai=document.activeElement.matches('[data-tmsry="delai"]');
+    {const mn=q('[data-tms="dmin"]');mn.value='5';mn.dispatchEvent(new Event('input',{bubbles:true}));mn.dispatchEvent(new Event('change',{bubbles:true}));await __acCalme(250);}
+    o.cinq=cnRythme(d,C).t.seconds===300&&/après 5 min/.test(sp(document.querySelector('.tmr[data-ci="'+ci+'"]').textContent));
+    q('[data-tmsry="pass"]').click();await __acCalme(300);
+    o.retour=cnRythme(d,C).n===3&&C.timerId===lien0&&d.timers.length===nT;
+    q('[data-tmsry=""]').click();await __acCalme(300);
+    o.libre=cnRythme(d,C).m===''&&its().every(x=>!x.repeat)&&!/Pas encore|moment|écoulé/.test(q('.tms-pv').textContent);
+    q('.tms-plus summary').click();await __acCalme(250);
+    o.plus=q('.tms-plus').open&&q('#tmsPas').getBoundingClientRect().height>=40&&!!q('#tmsDep')&&!!q('#tmsRel');
+    o.cibles=[...bd.querySelectorAll('.ry-b,.num-stp button,.tms-plus summary')].every(x=>{const b=x.getBoundingClientRect();return b.height===0||b.height>=44;});
+    q('.tms-plus summary').click();tmSetClose();document.getElementById('tmSetModal').classList.remove('on');await __acCalme(200);
+    // un compteur qu'aucune étape ne compte : « un passage sur… » dit pourquoi il est fermé, et n'écrit rien
+    d.counters.push({id:'n-nu',label:'Nu',step:1,start:0});renderEditor();await __acCalme(300);
+    tmSetOpen('n',d.counters.length-1);await __acCalme(300);
+    const pb=q('[data-tmsry="pass"]');o.ferme=pb.getAttribute('aria-disabled')==='true'&&/Aucune étape ne compte/.test(pb.textContent);
+    pb.click();await __acCalme(200);o.fermeRien=cnRythme(d,d.counters[d.counters.length-1]).m==='';
+    return o;});
+  t('A1194 · trois réponses, celle de l’aide cochée (« un passage sur… »)', r.trois===':false,pass:true,delai:false', r.trois);
+  t('A1194 · l’aperçu dit les mots de la Conduite : « Pas encore », puis « C’est le moment »', /Pas encore.*1 fois sur 2.*C’est le moment/.test(r.pvPass), r.pvPass);
+  t('A1194 · « Plus de réglages » est replié, et la feuille n’a ni nom ni aperçu de capsule en double', r.plusFerme===true&&r.sansDoublon===true, JSON.stringify(r));
+  t('A1194 · le pas écrit toutes les étapes qui comptent le geste, focus gardé', r.trois3===true);
+  t('A1194 · « après un délai… » : les étapes rendent leur rythme, le délai et sa phrase s’écrivent sur place', r.delai===true&&r.focusDelai===true, JSON.stringify(r));
+  t('A1194 · … l’aperçu dit « Délai écoulé »', /Pas encore.*Délai écoulé/.test(r.pvDelai), r.pvDelai);
+  t('A1194 · … la durée écrite se relit dans la rangée du compteur', r.cinq===true);
+  t('A1194 · revenir en arrière rend le pas et le minuteur d’avant, sans rien créer', r.retour===true);
+  t('A1194 · « quand on veut » : plus de rythme, l’aperçu ne promet aucun mot', r.libre===true);
+  t('A1194 · « Plus de réglages » ouvert porte Pas, Départ et « Le ＋ relance »', r.plus===true);
+  t('A1194 · cibles de la feuille à 44 px', r.cibles===true);
+  t('A1194 · sans étape qui le compte, « un passage sur… » est fermé, dit pourquoi et n’écrit rien', r.ferme===true&&r.fermeRien===true, JSON.stringify(r));
   await page.close();
 }
 });

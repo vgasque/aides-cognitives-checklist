@@ -332,7 +332,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-4tloARPYLK9ZDaM73iV01o6hfvt3GjEo+P8lgVjFhfo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-fyrelPSRR+Ixpboq+RZSAnY9sZqTA1Ksn5bkPVHRMeg='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -6792,6 +6792,38 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .tms-qs{font-size:var(--t-meta);color:var(--ink-2)}
   .tms-qb{min-height:32px}
   .tms-ex{margin:6px 0 0}
+  /* A1194 — « Ce geste revient » : trois réponses en rangées, la choisie cerclée du bleu de l'action et ouverte sur son
+     réglage ; l'aperçu reprend la rangée d'un geste de la Conduite, en plus petit. */
+  .ry{display:grid;gap:8px}
+  .ry-o{border-radius:var(--r-3);box-shadow:inset 0 0 0 1px var(--line)}
+  .ry-o.on{box-shadow:inset 0 0 0 2px var(--act);background:var(--amb-2)}
+  .ry-b{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:52px;padding:12px;border:0;border-radius:var(--r-3);background:none;font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
+  .ry-b:hover .ry-t b{color:var(--act)}
+  .ry-b:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .ry-b[aria-disabled="true"]{cursor:default}
+  .ry-b[aria-disabled="true"] .ry-t b{color:var(--ink-2)}
+  .ry-b[aria-disabled="true"]:hover .ry-t b{color:var(--ink-2)}
+  .ry-d{flex:none;width:20px;height:20px;margin-top:2px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ctl-line)}
+  .ry-o.on .ry-d{box-shadow:inset 0 0 0 6px var(--act)}
+  .ry-t{flex:1;min-width:0}
+  .ry-t b{display:block;font-size:15px;font-weight:800}
+  .ry-t small{display:block;margin-top:2px;font-size:13.5px;font-weight:600;line-height:1.4;color:var(--ink-2)}
+  .ry-x{padding:0 12px 12px 40px}
+  .ry-x .ry-in{margin-top:0;align-items:center}
+  .ry-x .ry-in .sst-tl{flex:1}
+  .ry-x .num-stp,.ry-x .mi-capin{background:var(--work)}
+  .ry-l{display:block;margin:12px 0 4px;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+  .tms-pv{display:grid;gap:8px;padding:12px;border-radius:var(--r-3);background:var(--amb-2)}
+  .pv-g{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 8px 4px 12px;border-radius:var(--r-3);background:var(--work);box-shadow:inset 0 0 0 1px var(--work-line)}
+  .pv-c{flex:none;min-width:20px;text-align:center;font-family:var(--f-mono);font-size:21px;font-weight:700}
+  .pv-t{flex:1;min-width:0}
+  .pv-n{display:block;font-size:15px;font-weight:700}
+  .pv-tag{font-size:13.5px;font-weight:700;color:var(--ink-2)}
+  .pv-tag.mo-go{color:var(--act);font-weight:800}
+  .pv-t small{display:block;font-size:12px;font-weight:600;color:var(--ink-2)}
+  .pv-p{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-3);box-shadow:inset 0 0 0 1px var(--act);font-size:17.5px;font-weight:700;color:var(--act)}
+  .tms-plus .tms-q{margin-top:0}
+  .sst-ry{margin-top:8px;border-bottom:0}
   .tms-dur{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
   .tms-dur input[type=number]{flex:none;width:88px}
   .tms-dur>span,.tms-l{font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
@@ -12276,7 +12308,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.21.8';
+const APP_VERSION='6.22.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -36431,23 +36463,32 @@ const segHtml=(k,lbl,opts,i)=>`<div class="seg" role="radiogroup" aria-labelledb
 function stepSetHtml(f,b,i){const it=bItems(b)[i]||{},s=String(stepsOf(b)[i]||''),reg=stepIsCrit(s)?2:(stepIsVigil(s)?1:0),loop=blkInLoop(f,b.id);
   const cs=(f.counters||[]).filter(c=>c&&c.id),hasTC=(f.timers||[]).some(t=>t&&t.id)||cs.length,fr=it.from,r=it.repeat||'',tid=momTid(f,it),T=tid&&(f.timers||[]).find(x=>x&&x.id===tid);
   const tog=(k,l,sub,on)=>`<div class="sst-tg"><span class="sst-tl" id="sst-${k}">${l}<small>${sub}</small></span>${swHtml(on,`data-sst="${k}" aria-labelledby="sst-${k}"`)}</div>`;
-  const rp=[['','À chaque passage'],['pass','Un passage sur…','compté sur la boucle'],['due','À l’échéance',T?'de « '+esc(tmName(T))+' »':'aucun minuteur lié'],['once','Une seule fois'],['need','Au besoin']];
+  /* A1194 — une étape qui COMPTE un geste ne règle plus son retour ici : le rythme est celui du compteur, redit en
+     une ligne qui mène à sa feuille. « Un passage sur… » quitte alors la grille (il s'écrit sur le compteur, pour
+     toutes les étapes qui le comptent) ; les autres moments restent, tant que le geste revient « quand on veut ». */
+  const C=it.counts&&cs.find(c=>c.id===it.counts),ry=C&&cnRythme(f,C),cnm=C&&(tmLabelParts(C.label).name||'Compteur');
+  const rp=[['','À chaque passage'],['pass','Un passage sur…','compté sur la boucle'],['due','À l’échéance',T?'de « '+esc(tmName(T))+' »':'aucun minuteur lié'],['once','Une seule fois'],['need','Au besoin']].filter(x=>!C||x[0]!=='pass');
+  const ryRow=C?`<button type="button" class="cn-use sst-ry" data-sstcn="${esc(C.id)}" aria-label="Ouvrir le compteur ${esc(guil(cnm))}"><span><b>Revient ${esc(cnRythmeTxt(ry))}</b><small>réglé sur le compteur ${esc(guil(cnm))}${ry.m!=='delai'&&T?' · son ＋ relance '+esc(guil(tmName(T))):''}</small></span>${uiIcon('chev',14,{sw:2.2,cls:''})}</button>`+(tmCyc(T)?lkWarnHtml():''):'';
+  const MOM=''
+    +(it.review?'':loop||fr||r?(C?`<label class="sst-h" for="sstFrSel">Commence</label><select id="sstFrSel" class="sst-sel${fr?' on':''}" data-ssfromsel><option value="0"${fr?'':' selected'}>Dès le 1ᵉʳ passage</option><option value="1"${fr?' selected':''}>À partir d’un compte</option></select>`
+      :`<h4 class="sst-h" id="sstFr">Moment${loop?' <i>· le bloc se répète</i>':''}</h4><p class="sst-ex">ex. « Amiodarone » commence à partir de 3 chocs ; « Adrénaline » revient un passage sur deux.</p>`
+      +segHtml('ssfrom','sstFr',[[0,'Dès le 1ᵉʳ passage'],[1,'À partir d’un compte',cs.length?'':' aria-disabled="true"']],fr?1:0))
+      +(fr?`<div class="sst-in"><select class="sst-sel" data-momfr aria-label="Compteur">${cs.map(c=>`<option value="${esc(c.id)}"${c.id===fr.counter?' selected':''}>${esc(tmLabelParts(c.label).name||'Compteur')}</option>`).join('')}</select>`
+        +numStpHtml('data-ssn','n',fr.n,'Seuil du compteur')+`</div>`
+        :(cs.length?'':`<p class="sst-note">L’aide n’a pas de compteur.</p>`))
+      +(C&&ry.m==='pass'?'':`<h4 class="sst-h" id="sstRp">Puis revient</h4><div class="sst-grid" role="radiogroup" aria-labelledby="sstRp">`
+      +rp.map(([v,l,sub])=>`<button type="button" role="radio" aria-checked="${v===r}" data-ssrp="${v}"${v==='due'&&!tid&&r!=='due'?' aria-disabled="true"':''}>${l}${sub?`<small>${sub}</small>`:''}</button>`).join('')+`</div>`)
+      +(r==='pass'&&!C?`<div class="sst-in"><span class="sst-tl">Un passage sur</span>`+numStpHtml('data-ssev','n',momEvery(it),'Nombre de passages')+`</div><p class="sst-note">${momEvery(it)===2?'Un passage sur deux':'Un passage sur '+momEvery(it)} après la première fois${(()=>{const c=((f.timers||[]).filter(t=>t&&t.type==='interval'&&t.autoloop&&t.seconds>0));return c.length===1?' — avec « '+esc(tmName(c[0]))+' », environ toutes les '+durTxt(c[0].seconds*momEvery(it)):'';})()}. Les étapes dont la coche lance le même minuteur ou compte sur le même compteur sont comptées ensemble.</p>`:'')
+      +(r==='due'&&!tid?'<p class="sst-note ko">△ La coche ne relance aucun minuteur : l’étape est lue « à chaque passage ».</p>':'')
+      :'');
   return `<p class="sst-step">${esc(String(it.do||'').trim()||'Étape '+(i+1))}${String(it.expect||'').trim()?' — '+esc(it.expect):''}</p>`
     +`<h4 class="sst-h" id="sstImp">Importance</h4>`+segHtml('ssreg','sstImp',[[0,'Normale'],[1,'△ Vigilance'],[2,uiIcon('warn',14)+' Critique']],reg)
     +tog('mem','★ Rappel en mémoire','affichée aussi dans « Ne pas oublier »',!!it.memory)+tog('dual','Double contrôle','en session, marquée « Double contrôle » : les deux soignants la vérifient à voix haute',!!it.dual)
     +`<h4 class="sst-h">Ce que fait la coche</h4>`
-    +(hasTC?edLinkSel(b,i)+stepSetChainHtml(f,it):`<p class="sst-note">L’aide n’a ni minuteur ni compteur.</p><div class="sst-mk"><button type="button" class="btn sm" data-sstmk="t">＋ Créer un minuteur</button><button type="button" class="btn sm" data-sstmk="n">＋ Créer un compteur</button></div>`)
+    +(hasTC?edLinkSel(b,i)+(C?ryRow:stepSetChainHtml(f,it)):`<p class="sst-note">L’aide n’a ni minuteur ni compteur.</p><div class="sst-mk"><button type="button" class="btn sm" data-sstmk="t">＋ Créer un minuteur</button><button type="button" class="btn sm" data-sstmk="n">＋ Créer un compteur</button></div>`)
+    +(C?MOM:'')
     +stepSetLinksHtml(f,b,it,!(it.review||loop||fr||r))
-    +(it.review?'':loop||fr||r?`<h4 class="sst-h" id="sstFr">Moment${loop?' <i>· le bloc se répète</i>':''}</h4><p class="sst-ex">ex. « Amiodarone » commence à partir de 3 chocs ; « Adrénaline » revient un passage sur deux.</p>`
-      +segHtml('ssfrom','sstFr',[[0,'Dès le 1ᵉʳ passage'],[1,'À partir d’un compte',cs.length?'':' aria-disabled="true"']],fr?1:0)
-      +(fr?`<div class="sst-in"><select class="sst-sel" data-momfr aria-label="Compteur">${cs.map(c=>`<option value="${esc(c.id)}"${c.id===fr.counter?' selected':''}>${esc(tmLabelParts(c.label).name||'Compteur')}</option>`).join('')}</select>`
-        +numStpHtml('data-ssn','n',fr.n,'Seuil du compteur')+`</div>`
-        :(cs.length?'':`<p class="sst-note">L’aide n’a pas de compteur.</p>`))
-      +`<h4 class="sst-h" id="sstRp">Puis revient</h4><div class="sst-grid" role="radiogroup" aria-labelledby="sstRp">`
-      +rp.map(([v,l,sub])=>`<button type="button" role="radio" aria-checked="${v===r}" data-ssrp="${v}"${v==='due'&&!tid&&r!=='due'?' aria-disabled="true"':''}>${l}${sub?`<small>${sub}</small>`:''}</button>`).join('')+`</div>`
-      +(r==='pass'?`<div class="sst-in"><span class="sst-tl">Un passage sur</span>`+numStpHtml('data-ssev','n',momEvery(it),'Nombre de passages')+`</div><p class="sst-note">${momEvery(it)===2?'Un passage sur deux':'Un passage sur '+momEvery(it)} après la première fois${(()=>{const c=((f.timers||[]).filter(t=>t&&t.type==='interval'&&t.autoloop&&t.seconds>0));return c.length===1?' — avec « '+esc(tmName(c[0]))+' », environ toutes les '+durTxt(c[0].seconds*momEvery(it)):'';})()}. Les étapes dont la coche lance le même minuteur ou compte sur le même compteur sont comptées ensemble.</p>`:'')
-      +(r==='due'&&!tid?'<p class="sst-note ko">△ La coche ne relance aucun minuteur : l’étape est lue « à chaque passage ».</p>':'')
-      :'')
+    +(C?'':MOM)
     +`<div class="sst-foot"><button type="button" class="btn sm danger" data-rmstep>Supprimer l’étape</button></div>`;}
 /* A440 — ce que la coche fait PAR le compteur se lit dans la feuille de l'étape (le lien vit sur le compteur :
    son ＋ relance aussi), et un minuteur cyclique relancé par un geste se signale (A379). */
@@ -36508,7 +36549,14 @@ function stepSetApply(focus,lk){const k=_sst;keepAnchor(stepRowSel(k.bid,k.i),re
       _sst=null;modalHandoffClose(stepSetEl());keepAnchor('.blk[data-bid="'+CSS.escape(b.id)+'"]',renderEditor);toast('Étape supprimée — ↶ pour annuler.');   // A660 : accusé, comme pour une image
       const n=main.querySelector(stepRowSel(b.id,Math.min(i,bItems(b).length-1))+' textarea[data-sf]');if(n)n.focus({preventScroll:true});}});
   bd.addEventListener('change',e=>{const t=e.target,c=stepSetCtx();if(!c)return;const {it}=c,v=String(t.value||'');
-    if(t.matches('[data-lk]')){delete it.starts;delete it.counts;if(v.slice(0,2)==='t:')it.starts=v.slice(2);else if(v.slice(0,2)==='n:')it.counts=v.slice(2);stepSetApply('[data-lk]',true);}
+    if(t.matches('[data-lk]')){const etait=it.counts&&it.repeat==='pass';delete it.starts;delete it.counts;if(v.slice(0,2)==='t:')it.starts=v.slice(2);
+      else if(v.slice(0,2)==='n:'){   // A1194 : l'étape prend le rythme du geste qu'elle se met à compter (lu AVANT de s'y joindre)
+        const C=(c.f.counters||[]).find(x=>x&&x.id===v.slice(2)),r=C&&cnRythme(c.f,C),seule=C&&!cnItems(c.f,C.id).length;it.counts=v.slice(2);
+        if(r&&r.m==='pass'){it.repeat='pass';it.every=r.n;}else if(it.repeat==='pass'&&!(seule&&r&&!r.m)){delete it.repeat;delete it.every;}}   // première à compter un geste sans rythme : son « passage sur N » devient celui du geste
+      else if(etait){delete it.repeat;delete it.every;}   // déliée d'un compteur : elle ne garde pas son rythme
+      stepSetApply('[data-lk]',true);}
+    else if(t.matches('[data-ssfromsel]')){const cs=(c.f.counters||[]).filter(x=>x&&x.id);
+      if(+v&&cs.length)it.from={counter:(it.from&&it.from.counter)||cs[0].id,n:(it.from&&it.from.n)||3};else delete it.from;stepSetApply('[data-ssfromsel]');}
     else if(t.matches('[data-ssrev]')){delete it.review;const rb=v&&blocksById(c.f.blocks||[])[v];if(rb){it.review=v;it.do=String(rb.title||'');it.expect='';delete it.from;delete it.repeat;}stepSetApply('[data-ssrev]',true);}
     else if(t.matches('[data-ssposo]')){if(v)it.poso=v;else delete it.poso;stepSetApply('[data-ssposo]',true);}
     else if(t.matches('[data-momfr]')&&it.from){it.from.counter=v;stepSetApply('[data-momfr]');}});}}
@@ -36555,9 +36603,35 @@ function tmResume(f,t){const iv=t.type==='interval',L=tmLanceurs(f,t.id),p=[];
   if(iv){p.push(t.seconds>0?durTxt(t.seconds):'△ sans durée');p.push(t.autoloop?'se relance':'une fois');if(t.pre)p.push('signal '+t.pre+' s avant');if(t.metro&&t.autoloop)p.push('métronome '+t.metro);if(t.halt&&t.autoloop)p.push('arrêt « '+t.halt+' »');}else p.push('chronomètre');
   if(L.length)p.push('lancé par '+lanceGuil(L));
   return p.join(' · ');}
-function cnResume(f,c){const T=c.timerId&&(f.timers||[]).find(x=>x&&x.id===c.timerId),us=cnComptes(f,c.id),p=['compteur'];
+/* A1194 — LE RYTHME D'UN GESTE SE RÈGLE SUR SON COMPTEUR, EN UNE QUESTION. Il se LIT de ce que la session lit déjà
+   (`gstTag`, même ordre) : une étape qui le compte « un passage sur N » → `pass` ; sinon un minuteur sans relance que
+   son ＋ relance → `delai` ; sinon rien. Rien n'est ajouté au modèle : la feuille écrit les deux champs d'avant, à un
+   seul endroit. PURE. Détail : docs/decisions/lot-v6-22.md. */
+function cnRythme(f,c){if(!c)return {m:''};const it=gstStep(f,c.id);if(it)return {m:'pass',n:momEvery(it)};
+  const T=c.timerId&&((f&&f.timers)||[]).find(t=>t&&t.id===c.timerId);
+  return T&&T.type==='interval'&&!T.autoloop?{m:'delai',t:T}:{m:''};}
+const cnRythmeTxt=r=>r.m==='pass'?'un passage sur '+r.n:r.m==='delai'?(r.t.seconds>0?'après '+durTxt(r.t.seconds):'après un délai'):'quand on veut';
+// Les étapes qui comptent ce geste (hors revue : elle ne se répète pas). PURE.
+function cnItems(f,id){const us=[];((f&&f.blocks)||[]).forEach(b=>{if(b&&b.kind!=='decision'&&b.kind!=='review')bItems(b).forEach(it=>{if(it&&it.counts===id)us.push(it);});});return us;}
+/* Écrire le rythme choisi. `mem` retient, le temps d'une feuille, le N et le minuteur du mode qu'on quitte : revenir
+   en arrière rend ce qu'on avait. Un minuteur que CETTE feuille vient de créer repart avec le mode s'il ne sert à rien
+   d'autre ; un minuteur de l'auteur n'est jamais supprimé, seulement délié. Rend false si le mode est impossible. */
+function cnRythmeSet(f,c,m,mem){mem=mem||{};const us=cnItems(f,c.id),cur=cnRythme(f,c),simple=id=>(f.timers||[]).find(t=>t&&t.id===id&&t.type==='interval'&&!t.autoloop);
+  const lie=c.timerId&&simple(c.timerId);if(lie)mem.t=lie.id;
+  if(cur.m==='pass'){mem.n=cur.n;mem.passT=lie?lie.id:'';}   // un geste compté par passages peut AUSSI relancer un minuteur (l'ACR d'exemple) : ce lien revient avec le mode
+  if(m==='pass'){if(!us.length)return false;us.forEach(it=>{it.repeat='pass';it.every=mem.n||2;});
+    if(cur.m!=='pass'&&lie)c.timerId=mem.passT&&simple(mem.passT)?mem.passT:'';}
+  else{us.forEach(it=>{if(it.repeat==='pass'){delete it.repeat;delete it.every;}});
+    if(m==='delai'){let T=lie||(mem.t&&simple(mem.t));
+      if(!T){T=newTimerObj(180,'Délai '+(tmLabelParts(c.label).name||'du geste'));(f.timers=f.timers||[]).push(T);mem.neuf=T.id;mem.t=T.id;}
+      c.timerId=T.id;}
+    else if(lie)c.timerId='';}
+  if(mem.neuf&&c.timerId!==mem.neuf&&!tmLanceurs(f,mem.neuf).length){f.timers=(f.timers||[]).filter(t=>t&&t.id!==mem.neuf);if(mem.t===mem.neuf)delete mem.t;delete mem.neuf;}
+  return true;}
+function cnResume(f,c){const T=c.timerId&&(f.timers||[]).find(x=>x&&x.id===c.timerId),us=cnComptes(f,c.id),p=['compteur'],r=cnRythme(f,c);
   if((+c.step||1)!==1)p.push('pas de '+(+c.step));if(+c.start)p.push('départ '+(+c.start));
-  if(us.length)p.push('compté par '+lanceGuil(us));if(T)p.push('relance '+guil(tmName(T)));
+  if(r.m)p.push(cnRythmeTxt(r));
+  if(us.length)p.push('compté par '+lanceGuil(us));if(T&&r.m!=='delai')p.push('relance '+guil(tmName(T)));
   return p.join(' · ');}
 function cxCible(f,c){const blk=(f.blocks||[]).find(b=>b&&b.id===c.target),ext=blk?null:relTarget(c.target);
   return blk?{blk,nom:String(stripBold(blk.title||'')).trim()||('Bloc sans titre ('+((f.blocks||[]).indexOf(blk)+1)+')')}   /* A709 : par son rang, jamais par son identifiant */
@@ -36602,7 +36676,7 @@ function tmQHtml(k,o,court){const tient=tmTientO(k,o),ou=k==='x'?'Sur le quai':'
 function tmSetHtml(f,k,i,o,court){const w=tmKind(k,o),iv=k==='t'&&o.type==='interval';
   const ph={t:iv?'ex. Cycle adrénaline (5 à 10 min)':'ex. Temps écoulé',n:'ex. Adrénaline (mg)',x:'Événement (ex. Laryngospasme)'}[k];
   let h=`<label class="sst-h" for="tmsNom">Nom</label><input type="text" id="tmsNom" class="mi-capin" data-tms="label" value="${esc(o.label||'')}" maxlength="120" placeholder="${esc(ph)}" autocomplete="off">`
-    +(k==='n'?`<p class="sst-ex tms-ex">Il nomme les repères du journal et le compteur du compte rendu : court, lisible hors contexte.</p>`:'');
+    ;if(k==='n')return h+tmSetCnHtml(f,o,court)+`<div class="sst-foot"><button type="button" class="btn sm danger" data-tmsdel>Supprimer ${TM_NOM[w]}</button></div>`;   // A1194 : le compteur a sa propre feuille
   /* Le champ « Nom court » s'ouvre à l'ouverture de la feuille (nom trop long, ou nom court déjà écrit) ou au geste
      « Nom court… » : jamais au fil de la frappe — une feuille qui change de hauteur sous le doigt (A806). */
   const auto=k==='x'?autoShortHead(cxKeyLabel(stripBold(o.label||'')),SHORT_CX):k==='n'?(o.label||''):autoShort(o.label||'',SHORT_TM);
@@ -36634,15 +36708,36 @@ function tmSetHtml(f,k,i,o,court){const w=tmKind(k,o),iv=k==='t'&&o.type==='inte
         :`<p class="sst-note">Rien ne le lance : il part à la main, depuis sa tuile.</p>`)
       +(pas?`<div class="sst-mk"><button type="button" class="btn sm" data-tmslier>＋ Lier une étape…</button></div>`:'')
       +(tmCyc(o)&&L.length?lkWarnHtml():'');}
-  if(k==='n'){const ivs=(f.timers||[]).filter(t=>t&&t.type==='interval'),us=cnComptes(f,o.id),T=o.timerId&&(f.timers||[]).find(t=>t&&t.id===o.timerId);
-    h+=`<div class="tms-dur tms-cn"><label class="tms-l" for="tmsPas">Pas</label><input type="number" id="tmsPas" class="mi-capin" data-tms="step" value="${o.step||1}"><label class="tms-l" for="tmsDep">Départ</label><input type="number" id="tmsDep" class="mi-capin" data-tms="start" value="${o.start||0}"></div>`
-      +(ivs.length?`<label class="sst-h" for="tmsRel">Le ＋ relance</label><select id="tmsRel" class="sst-sel${o.timerId?' on':''}" data-tms="timerId"><option value="">Rien</option>${ivs.map(t=>`<option value="${esc(t.id)}"${o.timerId===t.id?' selected':''}>${esc(guil(tmName(t)))}</option>`).join('')}</select>`:'')
-      +(us.length?`<h4 class="sst-h">Compté par</h4>`+us.map(x=>`<button type="button" class="cn-use" data-cuse="${esc(x.bid)}|${x.i}"><span><b>${esc(x.nom)}</b><small>${esc(x.ou)}</small></span>${uiIcon('chev',14,{sw:2.2,cls:''})}</button>`).join('')
-        +(T?`<p class="sst-note">Chaque coche de ${us.length>1?'ces étapes':'cette étape'}, comme le ＋ de la tuile, relance ${esc(guil(tmName(T)))}.</p>`:''):'')
-      +(tmCyc(T)?lkWarnHtml():'');}
   if(k==='x'){const c=cxCible(f,o);
     h+=`<h4 class="sst-h">Ouvre</h4><button type="button" class="sst-sel tms-pick${c?'':' vide'}" data-tmscible aria-haspopup="listbox">${c?esc(c.blk?'Bloc — '+c.nom:c.nom):'Choisir la cible…'}${uiIcon('chev',16,{cls:'tms-pick-chev'})}</button>`;}
   return h+`<div class="sst-foot"><button type="button" class="btn sm danger" data-tmsdel>Supprimer ${TM_NOM[w]}</button></div>`;}
+/* A1194 — LA FEUILLE D'UN COMPTEUR : le nom, puis UNE question — « Ce geste revient » — à trois réponses, chacune avec
+   son seul réglage ; dessous, ce que la Conduite dira (les mots de `gstTag`, sur des heures d'exemple). Ce qui sert
+   rarement (nom court, pas, départ, minuteur cyclique relancé) vit sous « Plus de réglages ». */
+function cnPvHtml(o,r){const nm=esc(tmLabelParts(o.label).name||'Compteur'),d=r.m==='delai'?(r.t.seconds||0)*1000:0;
+  const row=(tag,go,sub)=>`<div class="pv-g"><b class="pv-c">1</b><span class="pv-t"><span class="pv-n"><b data-pvn>${nm}</b>${tag?` <span class="pv-tag${go?' mo-go':''}">· ${tag}</span>`:''}</span><small>${sub}</small></span><span class="pv-p" aria-hidden="true">＋</span></div>`;
+  return `<h4 class="sst-h">En session, la Conduite dira</h4><div class="tms-pv">`
+    +(r.m==='pass'?row('Pas encore',0,'il y a 01:50 · 1 fois sur '+r.n)+row('C’est le moment',1,'il y a 04:10 · 1 fois sur '+r.n)
+      :r.m==='delai'?row('Pas encore',0,'il y a '+fmtMs(d>0?d/2:60000))+row('Délai écoulé',1,'il y a '+fmtMs(d>0?d+5000:180000))
+      :row('',0,'il y a 01:50'))+`</div>`;}
+function tmSetCnHtml(f,o,court){const r=cnRythme(f,o),us=cnComptes(f,o.id),nIt=cnItems(f,o.id).length,ivs=(f.timers||[]).filter(t=>t&&t.type==='interval'&&(r.m!=='delai'||t.id!==r.t.id)),T=o.timerId&&(f.timers||[]).find(t=>t&&t.id===o.timerId);
+  const opt=(m,l,sub,x,off)=>`<div class="ry-o${r.m===m?' on':''}"><button type="button" class="ry-b" role="radio" aria-checked="${r.m===m}" data-tmsry="${m}"${off?' aria-disabled="true"':''}><i class="ry-d" aria-hidden="true"></i><span class="ry-t"><b>${l}</b><small>${sub}</small></span></button>${r.m===m&&x?`<div class="ry-x">${x}</div>`:''}</div>`;
+  const auto=o.label||'';
+  let h=`<h4 class="sst-h" id="tmsRy">Ce geste revient</h4><div class="ry" role="radiogroup" aria-labelledby="tmsRy">`
+    +opt('','Quand on veut','Rien n’est annoncé : le bouton compte, c’est tout.')
+    +opt('pass','Un passage sur…',nIt?'Compté sur le bloc qui se répète.':'Aucune étape ne compte encore ce geste : liez-en une depuis ses réglages.',`<div class="sst-in ry-in"><span class="sst-tl">Un passage sur</span>`+numStpHtml('data-tmsev','n',r.n||2,'Nombre de passages')+`</div>`,!nIt)
+    +opt('delai','Après un délai…','Le délai repart à chaque geste.',r.m==='delai'?`<div class="tms-dur" role="group" aria-label="Délai"><input type="number" class="mi-capin" min="0" data-tms="dmin" value="${Math.floor((r.t.seconds||0)/60)}" aria-label="Minutes"><span>min</span><input type="number" class="mi-capin" min="0" max="59" data-tms="dsec" value="${(r.t.seconds||0)%60}" aria-label="Secondes"><span>s</span></div>`
+      +`<label class="ry-l" for="tmsDDue">À la fin du délai, l’alarme dit</label><input type="text" id="tmsDDue" class="mi-capin" data-tms="dDue" value="${esc(r.t.onDue||'')}" maxlength="120" placeholder="ex. Renouveler l’adrénaline" autocomplete="off">`:'')
+    +`</div>`+cnPvHtml(o,r);
+  if(us.length)h+=`<h4 class="sst-h">Compté par</h4>`+us.map(x=>`<button type="button" class="cn-use" data-cuse="${esc(x.bid)}|${x.i}"><span><b>${esc(x.nom)}</b><small>${esc(x.ou)}</small></span>${uiIcon('chev',14,{sw:2.2,cls:''})}</button>`).join('');
+  h+=`<details class="sst-more tms-plus" data-fold="tmsplus"${_foldOpen.has('tmsplus')?' open':''}><summary><span class="sst-tl">Plus de réglages<small>Nom court · Pas · Départ</small></span><span class="sst-chev" aria-hidden="true">${uiIcon('chev',16)}</span></summary>`
+    +`<p class="sst-ex tms-ex">Le nom désigne les repères du journal et le compteur du compte rendu : court, lisible hors contexte.</p>`
+    +tmQHtml('n',o,court)+(court?`<label class="sst-h" for="tmsCourt">Nom court</label><input type="text" id="tmsCourt" class="mi-capin" data-tms="short" value="${esc(o.short||'')}" maxlength="24" placeholder="${esc(auto)}" autocomplete="off" aria-describedby="tmsQ">`:'')
+    +`<div class="tms-dur tms-cn"><label class="tms-l" for="tmsPas">Pas</label><input type="number" id="tmsPas" class="mi-capin" data-tms="step" value="${o.step||1}"><label class="tms-l" for="tmsDep">Départ</label><input type="number" id="tmsDep" class="mi-capin" data-tms="start" value="${o.start||0}"></div>`
+    +(r.m!=='delai'&&ivs.length?`<label class="sst-h" for="tmsRel">Le ＋ relance</label><select id="tmsRel" class="sst-sel${o.timerId?' on':''}" data-tms="timerId"><option value="">Rien</option>${ivs.map(t=>`<option value="${esc(t.id)}"${o.timerId===t.id?' selected':''}>${esc(guil(tmName(t)))}</option>`).join('')}</select>`
+      +(T&&us.length?`<p class="sst-note">Chaque coche de ${us.length>1?'ces étapes':'cette étape'}, comme le ＋ du geste, relance ${esc(guil(tmName(T)))}.</p>`:'')+(tmCyc(T)?lkWarnHtml():''):'')
+    +`</details>`;
+  return h;}
 function tmSetTitre(c){document.getElementById('tmSetTitle').textContent=String(stripBold(c.o.label||'')).trim()||tmNomVide(c.k,c.o);}
 function tmSetPaint(focus){const c=tmSetCtx();if(!c){tmSetClose();return;}
   const bd=document.getElementById('tmSetBody');
@@ -36668,6 +36763,7 @@ function tmSetApply(focus){tmSetRedoEd();tmSetPaint(focus);}
       const kk=bd.querySelector('[data-tmskey]');if(kk)kk.textContent=tmTouche(k,o);
       const tient=tmTientO(k,o),qs=bd.querySelector('[data-tmsqs]'),qb=bd.querySelector('[data-tmscourt]');
       if(qs)qs.textContent=tmQEtat(k,o);if(qb)qb.hidden=tient;
+      if(d==='label')bd.querySelectorAll('[data-pvn]').forEach(x=>{x.textContent=tmLabelParts(v).name||'Compteur';});
       if(d==='label'){tmSetTitre(c);const sh=document.getElementById('tmsCourt');
         if(sh)sh.placeholder=k==='x'?autoShortHead(cxKeyLabel(stripBold(v)),SHORT_CX):k==='n'?v:autoShort(v,SHORT_TM);}}
     else if(d==='onDue')o.onDue=v;
@@ -36675,6 +36771,8 @@ function tmSetApply(focus){tmSetRedoEd();tmSetPaint(focus);}
     else if(d==='pre'){const n=parseInt(v||0)||0;if(TM_PRE.indexOf(n)>=0)o.pre=n;else delete o.pre;}
     else if(d==='metro'){const n=parseInt(v||0)||0;if(n>=60&&n<=160)o.metro=n;else delete o.metro;}
     else if(d==='halt'||d==='resume'){const x=v.trim();if(x)o[d]=x;else delete o[d];}
+    else if(d==='dmin'||d==='dsec'||d==='dDue'){const T=k==='n'&&cnRythme(c.f,o).t;   // A1194 : le délai du geste, écrit sur son minuteur
+      if(T){if(d==='dDue')T.onDue=v;else{const mn=bd.querySelector('[data-tms="dmin"]'),sc=bd.querySelector('[data-tms="dsec"]');T.seconds=Math.min(86400,(parseInt(mn.value||0)||0)*60+(parseInt(sc.value||0)||0));}}}
     else if(d==='step')o.step=parseInt(v||1)||1;
     else if(d==='start')o.start=parseInt(v||0)||0;
     edTouch(false);});
@@ -36684,9 +36782,13 @@ function tmSetApply(focus){tmSetRedoEd();tmSetPaint(focus);}
     if(t.dataset.tms==='haltTo'){if(t.value)c.o.haltTo=t.value;else{delete c.o.haltTo;delete c.o.resumeTo;}tmSetApply('[data-tms="haltTo"]');return;}
     if(t.dataset.tms==='resumeTo'){if(t.value)c.o.resumeTo=t.value;else delete c.o.resumeTo;edTouch(false);return;}
     if(t.dataset.tms==='halt'){tmSetApply('[data-tms="halt"]');return;}   // A1183 : le réglage du lien paraît dès que l'arrêt a un nom
-    if(['onDue','metro','resume'].indexOf(t.dataset.tms)<0)tmSetRedoEd();});
+    if(t.dataset.tms==='dmin'||t.dataset.tms==='dsec'){tmSetApply('[data-tms="'+t.dataset.tms+'"]');return;}   // l'aperçu suit le délai
+    if(['onDue','metro','resume','dDue'].indexOf(t.dataset.tms)<0)tmSetRedoEd();});
   bd.addEventListener('click',e=>{const t=e.target.closest('button'),c=t&&tmSetCtx();if(!c)return;const {f,k,i,o}=c,d=t.dataset;
     if(d.tmscourt!=null){_tms.court=true;tmSetPaint('#tmsCourt');}
+    else if(d.tmsry!=null&&k==='n'){   // A1194 : un cran fermé dit sa cause (la sous-ligne) et ne change rien
+      if(t.getAttribute('aria-disabled')!=='true'&&cnRythmeSet(f,o,d.tmsry,_tms.mem=_tms.mem||{}))tmSetApply('[data-tmsry="'+d.tmsry+'"]');}
+    else if(d.tmsev&&k==='n'){const r=cnRythme(f,o);if(r.m==='pass'){const n=Math.max(2,Math.min(9,r.n+(+d.tmsev.split(':')[1])));cnItems(f,o.id).forEach(it=>{if(it.repeat==='pass')it.every=n;});tmSetApply('[data-tmsev="'+d.tmsev+'"]');}}
     else if(d.tmsloop!=null){o.autoloop=!o.autoloop;tmSetApply('[data-tmsloop]');}
     else if(d.tmscible!=null)openCxTargetPicker(f,i,()=>tmSetApply('[data-tmscible]'),t);
     else if(d.tmslier!=null)tmLierEtape(f,o,t);
@@ -36697,6 +36799,7 @@ function tmSetApply(focus){tmSetRedoEd();tmSetPaint(focus);}
       else{const el=main.querySelector('.blk[data-bid="'+CSS.escape(r)+'"]');if(el){edReveal(el);revGoFlash(el);}}}
     else if(t.dataset.cuse){const v=t.dataset.cuse,j=v.lastIndexOf('|');tmSetClose();modalHandoffClose(null);stepSetOpen(v.slice(0,j),+v.slice(j+1));}
     else if(d.tmsdel!=null){const L=k==='x'?f.excursions:k==='n'?f.counters:f.timers,w=tmKind(k,o);L.splice(i,1);
+      {const nf=k==='n'&&_tms.mem&&_tms.mem.neuf;if(nf&&!tmLanceurs(f,nf).length)f.timers=(f.timers||[]).filter(t=>t&&t.id!==nf);}   // A1194 : le minuteur que cette feuille venait de créer pour le délai part avec le geste
       const r=edLiensOk(f);   // A1192 : les liens partent avec l'objet, tout de suite — l'éditeur montre ce qui sera publié
       _tms=null;modalHandoffClose(tmSetEl());keepAnchor('[data-edsec="'+(k==='x'?'cx':'tools')+'"]',renderEditor);
       toast((w==='x'?'Complication supprimée':w==='n'?'Compteur supprimé':w==='w'?'Chronomètre supprimé':'Minuteur supprimé')+tmDelDit(r)+' — ↶ pour annuler.');}});}}
@@ -48696,7 +48799,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,

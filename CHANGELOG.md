@@ -1,5 +1,26 @@
 # Journal des modifications
 
+## [6.22.0] — 2026-12-09
+Le rythme d'un geste se règle à un seul endroit, après le signalement de l'auteur (« un peu compliqué… une interface
+simplifiée et unifiée pour limiter les mini options » — piste A validée sur maquette, A1194,
+`docs/decisions/lot-v6-22.md`). Rien à faire sur le serveur.
+
+- **« Ce geste revient »** : la feuille d'un compteur propose trois réponses, **Quand on
+  veut**, **Un passage sur N**, **Après un délai** (minutes, secondes, ce que dit l'alarme). Avant, il fallait régler
+  « Un passage sur N » sur l'étape, ou lier un minuteur par « Le ＋ relance » sur le compteur, sans rien qui dise que
+  les deux répondaient à la même question.
+- **« En session, la Conduite dira »** : sous le choix, la rangée du geste telle qu'elle paraîtra, avec ses mots
+  (« Pas encore », « C'est le moment », « Délai écoulé »).
+- **« Plus de réglages »** replie « Nom court », « Pas », « Départ » et « Le ＋ relance » (qui reste pour relancer un
+  minuteur en cycle).
+- **La feuille d'une étape qui compte un geste** ne règle plus le rythme : elle dit « Revient un passage sur 2 · réglé
+  sur le compteur « … » » et y mène. Une étape qui ne compte aucun geste garde « Puis revient » comme avant.
+- **Rien ne change dans les aides existantes ni en session** : aucun champ n'est ajouté, retiré ni converti. Une aide
+  qui portait les deux réglages (l'ACR d'exemple) se lit « Un passage sur N », comme la session le faisait déjà.
+- Écarts avec la maquette : « Délai écoulé » est bleu comme dans la vraie Conduite ; le minuteur d'un délai reste
+  visible dans la liste des minuteurs (« Délai ‹nom› »).
+- Non vérifié ici : le moteur de Safari (WebKit n'est pas installé sur la machine de développement) ; la CI le joue.
+
 ## [6.21.8] — 2026-12-09
 L'annulation dans l'éditeur, vérifiée après le signalement de l'auteur (« je ne pouvais revenir en arrière qu'une
 fois » — A1193, `docs/decisions/lot-v6-21-8.md`). Rien à faire sur le serveur.
@@ -265,13 +286,3 @@ du modèle.
   il restait jusqu'ici sans limite), `att_cite` (un fichier d'un élément de la corbeille n'est pas « sans élément »),
   `set_quotas` (clé `trash`). Sans le schéma rejoué, la corbeille marche à 30 jours ; la durée ne se règle pas.
 - Non vérifié : WebKit (absent du poste de ce lot), et le schéma sur un vrai projet Supabase.
-
-## [6.14.2] — 2026-12-06
-Administration › Stockage dit ses images et ses vidéos (A1169, `docs/decisions/lot-v6-14-2.md`). **Serveur à
-rejouer** (`supabase/schema.sql`) ; aucun changement du modèle.
-
-- **Stockage (A1169).** La ligne « Documents PDF » affichait le poids de tous les fichiers du serveur : les PDF, mais
-  aussi les images (depuis la v5.137) et les vidéos (depuis la v5.134). La carte a maintenant quatre lignes — Données
-  (aides, sessions), Documents PDF, Images, Vidéos — et une part de barre pour chacune. Le total ne change pas.
-- **Serveur.** `get_instance_stats` rend deux chiffres de plus, `images_bytes` et `videos_bytes`. Tant que le schéma
-  n'est pas rejoué, « Documents PDF » porte encore le total, et Images et Vidéos affichent 0 o.
