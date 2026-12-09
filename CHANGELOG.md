@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.22.1] — 2026-12-09
+L'espace vide au-dessus du quai dans la Conduite, vu par l'auteur sur son iPhone (A1195,
+`docs/decisions/lot-v6-22-1.md`). Rien à faire sur le serveur.
+
+- **Conduite, application installée sur iPhone** : la rangée du bas (« Revenir à l'aide », métronome) est à 16 px du
+  quai, au lieu de 50. La marge basse de l'iPhone (34 px) était comptée deux fois : une fois dans la hauteur mesurée
+  du quai, une fois de plus dans la place que la Conduite lui réserve. La liste au-dessus gagne ces 34 px (le minuteur
+  « Délai Adrénaline » était coupé d'autant).
+- Rien ne change en navigateur, ni sur Android : la marge basse y vaut 0, ce qui a caché le défaut depuis la v6.18.
+- Vérifié à 390 px avec une marge simulée de 34 px, sous Chromium. Non vérifié ici : le moteur de Safari (WebKit n'est
+  pas installé sur la machine de développement) ; la CI le joue.
+
 ## [6.22.0] — 2026-12-09
 Le rythme d'un geste se règle à un seul endroit, après le signalement de l'auteur (« un peu compliqué… une interface
 simplifiée et unifiée pour limiter les mini options » — piste A validée sur maquette, A1194,
@@ -259,30 +271,3 @@ du modèle.
   supprimait le bloc d'après. Les rangs sont justes ; sur un bloc vidé, « Supprimer », « Dupliquer », « Déplacer » et
   « Sélectionner » le referment simplement, et le vide est retiré.
 - **Non vérifié** : WebKit (absent du poste).
-
-## [6.15.0] — 2026-12-06
-La corbeille : une aide ou un protocole supprimé se reprend pendant 30 jours (A1170, `docs/decisions/lot-v6-15.md`).
-**Serveur à rejouer** (`supabase/schema.sql`) — ⚠ reprendre d'abord, dans l'éditeur SQL, ce qui a été supprimé depuis
-plus de 30 jours et qu'on veut garder : au premier passage, le serveur vide le contenu de ces lignes. Aucun changement
-du modèle.
-
-- **Corbeille (Moi › Données).** Supprimer une aide ou un protocole ne l'efface plus : il reste 30 jours dans la
-  corbeille, avec ses images et ses documents. « Restaurer » le rend tel quel ; « Supprimer… » et « Vider la
-  corbeille… » l'effacent pour de bon. Elle existe sans compte, et suit d'un appareil à l'autre avec un compte. Seuls
-  ceux qui peuvent modifier l'élément la voient ; un appareil temporaire n'en a pas.
-- **Ce qui a été supprimé avant cette version**, depuis moins de 30 jours et avec un compte, remonte de lui-même dans
-  la corbeille à la première synchronisation.
-- **Les mots de la suppression.** La question nomme l'élément (« Supprimer « Intubation (copie) » ? ») et annonce la
-  corbeille ; « définitivement » ne se dit plus que pour la corbeille elle-même.
-- **« Dupliquer dans Perso » mène à la copie.** On restait sur l'original, que l'on pouvait prendre pour la copie et
-  supprimer. La copie s'ouvre maintenant — en lecture, ou dans l'éditeur si l'on dupliquait depuis l'éditeur — et
-  l'écran le dit. Pendant une session, on reste sur l'aide en cours.
-- **Durée de la corbeille (Administration › Règles › « Quotas et corbeille »).** De 1 à 365 jours, 30 par défaut, pour
-  toute l'application. Raccourcir la durée efface ce qui a été supprimé depuis plus longtemps : l'écran le dit avant
-  d'enregistrer.
-- **Ce que la corbeille ne couvre pas.** Les comptes rendus de session d'une aide supprimée partent avec elle ;
-  supprimer une bibliothèque entière reste définitif.
-- **Serveur.** `trash_days`, `trash_purge` (le contenu des lignes supprimées est vidé après la durée de la corbeille —
-  il restait jusqu'ici sans limite), `att_cite` (un fichier d'un élément de la corbeille n'est pas « sans élément »),
-  `set_quotas` (clé `trash`). Sans le schéma rejoué, la corbeille marche à 30 jours ; la durée ne se règle pas.
-- Non vérifié : WebKit (absent du poste de ce lot), et le schéma sur un vrai projet Supabase.
