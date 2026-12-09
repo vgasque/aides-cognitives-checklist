@@ -332,7 +332,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-h3sroTHnzeAK6pT9agPUhOnWM00m79EY19En1PnSnFg='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-4tloARPYLK9ZDaM73iV01o6hfvt3GjEo+P8lgVjFhfo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -12276,7 +12276,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.21.7';
+const APP_VERSION='6.21.8';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -38022,7 +38022,7 @@ function edLiensOk(d){const r={liens:0,seuils:0,jalons:0};if(!d)return r;
     if(it.from&&!cn.has(it.from.counter)){delete it.from;r.seuils++;}});
   return r;}
 const ED_SAVE_MS=420;    // frappe : on écrit à la pause, pas à chaque caractère
-let _edSaveT=null,_edSaveAt=0,_edSaveState='',_edPubFor=null;
+let _edSaveT=null,_edSaveAt=0,_edSaveState='',_edPubFor=null,_edNotePend=false;   // _edNotePend : une frappe attend son point de reprise (A1193)
 function edKind(){return _editKind();}
 /* Copie NORMALISÉE prête à publier. `draftReadStatusFields` lit d'abord le DOM dans le brouillon
    vivant (l'état éditorial n'est pas dans le modèle tant qu'on ne l'a pas relu). */
@@ -38151,8 +38151,19 @@ function edKeepCx(raw,d){
   d.excursions=raw.excursions.slice(0,8).filter(c=>c&&typeof c==='object')
     .map(c=>({label:sstr(c.label,120),target:(typeof c.target==='string'&&SAFE_ID.test(c.target)&&!badKey(c.target))?c.target:'',...shortField(c)}));
   return d;}
+/* A1193 — UN ↶ = UN GESTE, MÊME QUAND ON VA VITE. La frappe ne pose son point qu'à la PAUSE (420 ms) ; un toucher arrivé
+   avant — « Supprimer », « ＋ Ajouter », ↶ lui-même — trouvait donc `_edPrev` encore à l'état d'AVANT la frappe, et le
+   point suivant couvrait la frappe ET le geste : annuler la suppression d'un compteur retirait aussi le nom tapé une
+   demi-seconde plus tôt. `edUndoSolde` pose ce point en attente AVANT que le geste ne touche au brouillon (écouteur
+   `pointerdown` en capture, plus bas) ; l'enregistrement différé, lui, garde son échéance. Sans frappe en attente, rien
+   n'est calculé. */
+function edUndoSolde(){if(!_edNotePend)return;_edNotePend=false;if(edKind())edUndoNote();}
+document.addEventListener('pointerdown',edUndoSolde,true);
+const edUndoMot=n=>n?' — encore '+n+' en mémoire.':' — plus rien à annuler.';
 function edUndoDo(){
-  const k=edKind();if(!k||!_edUndo.length)return;
+  const k=edKind();if(!k)return;
+  edUndoSolde();
+  if(!_edUndo.length)return;
   const snap=_edUndo.pop();
   _edRedo.push(edSig(k==='f'?state.draft:state.pdraft));if(_edRedo.length>ED_UNDO_MAX)_edRedo.shift();   // A553 : l'état quitté, frappe en cours comprise
   /* Une donnée qui rentre repasse par son point d'entrée, même si elle vient de nous : règle 5.
@@ -38168,21 +38179,23 @@ function edUndoDo(){
      modifiée) ; or annuler jusqu'à l'état d'ouverture produit EXACTEMENT cette égalité, si bien
      que la bibliothèque gardait la version modifiée alors que l'écran affichait l'originale.
      L'annulation est un geste explicite : elle écrit, toujours. */
-  edCommit(k);
+  edCommit(k);edUndoPaint();   // A1193 : le bouton redit ce qui reste (son titre gardait le compte d'avant)
   /* Snackbar en RÉPONSE À UN GESTE (troisième argument explicite, v4.55.4) : ce n'est pas une
      nouvelle de fond, c'est l'accusé de réception du bouton qu'on vient de presser. */
-  toast('↶ Geste annulé.',2000,true);}
+  toast('↶ Geste annulé'+edUndoMot(_edUndo.length),2600,true);}   // A1193 : dit ce qui reste — on sait qu'on peut continuer
 /* A553 — ↷ : le chemin exact de ↶ en sens inverse. L'état présent retourne sur l'anneau (un ↶ le rendra), l'état rétabli
    repasse par son point d'entrée (règle 5) et s'écrit par `edCommit` (même raison que ↶). */
 function edRedoDo(){
-  const k=edKind();if(!k||!_edRedo.length)return;
+  const k=edKind();if(!k)return;
+  edUndoSolde();                     // A1193 : une frappe en attente est un geste nouveau — elle clôt ce qui avait été annulé
+  if(!_edRedo.length)return;
   const snap=_edRedo.pop();
   _edUndo.push(edSig(k==='f'?state.draft:state.pdraft));if(_edUndo.length>ED_UNDO_MAX)_edUndo.shift();
   if(k==='f'){const raw=edUnsig(snap);state.draft=edKeepCx(raw,migrate(raw));}
   else state.pdraft=migrateProtocol(edUnsig(snap));
   state.edGrab=null;_edPrev=null;
   (k==='f'?renderEditor:renderProtocolEdit)();
-  edCommit(k);
+  edCommit(k);edUndoPaint();
   toast('↷ Geste rétabli.',2000,true);}
 /* A1005 (planche 17) — LE POINT DE VERSION D'UNE SÉANCE D'ÉDITION, POUR L'AIDE ET LE PROTOCOLE. `versRetenir` garde en
    mémoire l'élément PUBLIÉ tel qu'il est à l'ouverture de l'éditeur ; `versPoser` l'écrit au store `backups`, une fois,
@@ -38233,15 +38246,21 @@ function edTouch(now){
      présentée comme vivante, et l'ordre des deux tests suffit à la produire. */
   if(!d)return;
   const snap=edSig(d);   // A1051 : la signature, sans recopier les images
-  if(edUntitled(k)){clearTimeout(_edSaveT);edSaySave('untitled');return;}
+  /* A1193 : SANS TITRE, RIEN NE S'ÉCRIT — MAIS LA FRAPPE GARDE SON POINT DE REPRISE. La sortie ci-dessous passait avant
+     la pose du point : dans une aide neuve pas encore nommée, tout ce qu'on tapait se fondait dans le geste suivant, et
+     ↶ sur une suppression retirait aussi les étapes écrites juste avant. */
+  if(edUntitled(k)){clearTimeout(_edSaveT);_edNotePend=false;edSaySave('untitled');
+    if(!now){_edNotePend=true;_edSaveT=setTimeout(()=>{_edNotePend=false;edUndoNote();},ED_SAVE_MS);}
+    return;}
   /* A707 : revenu à l'état d'ouverture APRÈS une publication (un « Z » ajouté puis effacé), il faut republier —
      sinon la bibliothèque gardait l'état abandonné sous un badge « ✓ Enregistré ». */
   if(snap===draftBase&&_edPubFor!==draftBase)return;
-  clearTimeout(_edSaveT);
+  clearTimeout(_edSaveT);_edNotePend=false;
   if(now){edCommit(k);return;}
   edSaySave('saving');
   // À LA PAUSE de frappe : un point de reprise (une rafale = un point) PUIS la publication.
-  _edSaveT=setTimeout(()=>{edUndoNote();edCommit(k);},ED_SAVE_MS);}
+  _edNotePend=true;
+  _edSaveT=setTimeout(()=>{_edNotePend=false;edUndoNote();edCommit(k);},ED_SAVE_MS);}
 async function edFlush(){const k=edKind();if(!k)return;clearTimeout(_edSaveT);await edCommit(k);}
 /* Un onglet mobile meurt sans prévenir : on écrit AVANT de disparaître. Même motif que le billet
    de reprise du partage — ce qui n'est pas écrit à cet instant-là n'existe plus. */

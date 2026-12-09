@@ -18582,6 +18582,49 @@ await sec('v6.21.7 · A1192 — une suppression (compteur, minuteur, repère) ne
   t('A1192 · repère voisin supprimé : idem, à l’écran et dans la copie publiée',p.reste==='Dose A,Dose B'&&p.apresSuppr==='Dose B'&&p.publie==='Dose B',J(p));
   await page.close();
 });
+
+/* v6.21.8 · A1193 — ↶ REND UN GESTE À LA FOIS, MÊME QUAND ON VA VITE ET DANS UNE AIDE PAS ENCORE NOMMÉE. Signalé par
+   l'auteur : « je ne pouvais revenir en arrière qu'une fois ». La pile tenait (mesuré : huit retours de suite), mais la
+   frappe ne posait son point qu'à la pause — jamais dans une aide sans titre — et se fondait dans le geste suivant :
+   annuler la suppression d'un compteur retirait aussi l'étape écrite juste avant. */
+await sec('v6.21.8 · A1193 — ↶ rend un geste à la fois : la frappe garde son point, sans titre aussi', async () => {
+  const page=await br.newPage({viewport:{width:1280,height:900}});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  await page.evaluate(()=>{window.__t=[];const o=window.toast;window.toast=function(m){window.__t.push(String(m));return o.apply(this,arguments);};});
+  const etat=()=>page.evaluate(()=>{const d=state.draft,u=document.getElementById('hdrUndo');
+    return {n:_edUndo.length,cn:d.counters.map(c=>c.label),etapes:d.blocks.map(b=>bItems(b).map(i=>i.do||'').join('¦')).join('|'),
+      titre:u.title,vu:!u.hidden,toast:window.__t[window.__t.length-1]||''};});
+  const annule=async()=>{await page.locator('#hdrUndo').click();await calme(page,500);return etat();};
+  /* une aide NEUVE, jamais nommée : un compteur nommé, un bloc, une étape tapée, et « Supprimer » le compteur SANS pause */
+  await page.evaluate(()=>newFiche());await calme(page,900);
+  await page.evaluate(()=>edAdd(state.draft,'counter'));await calme(page,700);
+  await page.keyboard.type('Doses');
+  await page.waitForTimeout(700);   // horloge : la pause de frappe (420 ms) doit être passée pour que le nom ait son point
+  await page.keyboard.press('Escape');await calme(page,500);
+  await page.evaluate(()=>edAdd(state.draft,'steps'));await calme(page,600);
+  const bid=await page.evaluate(()=>state.draft.blocks[state.draft.blocks.length-1].id);
+  const ta=page.locator(`.blk[data-bid="${bid}"] textarea[data-sf]`).first();
+  await ta.click();await ta.pressSequentially('Adrenaline');
+  await page.evaluate(()=>{const e=document.querySelector('[data-tmset="n:0"]');e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));e.click();});
+  await calme(page,500);
+  await page.evaluate(()=>document.querySelector('#tmSetModal [data-tmsdel]').click());await calme(page,700);
+  const e0=await etat(),e1=await annule(),e2=await annule(),e3=await annule();
+  t('aide sans titre : le compteur supprimé, l’étape tapée est dans le brouillon',e0.cn.length===0&&/Adrenaline/.test(e0.etapes),JSON.stringify(e0));
+  t('↶ une fois : le compteur revient avec son nom, et l’étape tapée juste avant RESTE',e1.cn.join()==='Doses'&&/Adrenaline/.test(e1.etapes),JSON.stringify(e1));
+  t('↶ deux fois : c’est la frappe de l’étape qui part, seule',e2.cn.join()==='Doses'&&!/Adrenaline/.test(e2.etapes),JSON.stringify(e2));
+  t('↶ trois fois : la pile continue de descendre',e3.n===e2.n-1&&e2.n===e1.n-1&&e1.n===e0.n-1,[e0.n,e1.n,e2.n,e3.n].join(' → '));
+  t('l’accusé dit ce qui reste (« encore n en mémoire »)',new RegExp('encore '+e1.n+' en mémoire').test(e1.toast),e1.toast);
+  t('le bouton ↶ redit le compte après chaque retour',e1.titre.includes('('+e1.n+' en mémoire)')&&e3.titre.includes('('+e3.n+' en mémoire)'),e1.titre+' / '+e3.titre);
+  /* jusqu'au bout : le dernier retour le dit, et le bouton s'efface */
+  let e=e3,garde=0;while(e.n>0&&garde++<25)e=await annule();
+  t('au bout de la pile : « plus rien à annuler », bouton retiré',e.n===0&&/plus rien à annuler/.test(e.toast)&&!e.vu,JSON.stringify(e));
+  /* ↷ après une frappe : la frappe est un geste nouveau, elle clôt ce qui avait été annulé */
+  const r=await page.evaluate(()=>({redo:_edRedo.length}));
+  t('ce qui a été annulé peut être rétabli',r.redo>0,JSON.stringify(r));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

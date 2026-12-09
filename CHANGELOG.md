@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [6.21.8] — 2026-12-09
+L'annulation dans l'éditeur, vérifiée après le signalement de l'auteur (« je ne pouvais revenir en arrière qu'une
+fois » — A1193, `docs/decisions/lot-v6-21-8.md`). Rien à faire sur le serveur.
+
+- **Annuler une suppression ne retire plus ce qu'on venait de taper.** Dans une aide pas encore nommée, ou quand on
+  supprimait un minuteur ou un compteur dans la demi-seconde qui suivait une frappe, ↶ rendait l'objet supprimé mais
+  effaçait aussi l'étape écrite juste avant. Un ↶ rend maintenant un seul geste.
+- **↶ dit ce qui reste** : « Geste annulé — encore 4 en mémoire. », puis « plus rien à annuler. ». Le bouton redit aussi
+  son compte après chaque retour.
+- Mesuré : la pile elle-même tenait (huit retours de suite, ordinateur et téléphone). L'étape qui ne revenait jamais
+  était celle du défaut corrigé en 6.21.7 : elle n'avait pas été enregistrée, aucun retour ne pouvait la rendre.
+- Non vérifié ici : le moteur de Safari (WebKit n'est pas installé sur la machine de développement) ; la CI le joue.
+
 ## [6.21.7] — 2026-12-08
 Un défaut grave signalé par l'auteur dans l'éditeur d'aide, et deux autres du même type trouvés en le cherchant
 (A1192, `docs/decisions/lot-v6-21-7.md`). Rien à faire sur le serveur.
@@ -262,10 +275,3 @@ rejouer** (`supabase/schema.sql`) ; aucun changement du modèle.
   (aides, sessions), Documents PDF, Images, Vidéos — et une part de barre pour chacune. Le total ne change pas.
 - **Serveur.** `get_instance_stats` rend deux chiffres de plus, `images_bytes` et `videos_bytes`. Tant que le schéma
   n'est pas rejoué, « Documents PDF » porte encore le total, et Images et Vidéos affichent 0 o.
-
-## [6.14.1] — 2026-12-05
-Un correctif de la v6.14.0 (rectificatif d'A1149, `docs/decisions/lot-v6-14.md`). Rien à faire sur le serveur.
-
-- **Bibliothèques, au téléphone.** Avec une seule bibliothèque, vide, la carte « Rien dans la bibliothèque » avait
-  fait disparaître la rangée « Gérer… » : plus aucune porte vers les catégories, « Nouvelle bibliothèque » ni les
-  collections. La rangée revient sous la carte.
