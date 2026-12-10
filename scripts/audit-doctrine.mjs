@@ -5320,19 +5320,19 @@ await sec('v5.33 · A383 — l’éditeur, réglages d’étape', async () => {
     [...document.querySelectorAll('[data-edgo]')].find(x=>x.dataset.edgo===B3.dataset.bid&&x.offsetParent).click();await __acCalme(250);   // A521 : sa page
     adr.querySelector('.li-set').click();await __acCalme(300);
     /* A1194 — l'étape « Adrénaline » COMPTE un geste réglé « un passage sur 2 » : son rythme se lit en une ligne qui mène
-       au compteur, la grille « Puis revient » n'y est plus, « Commence » est un sélecteur. La grille se mesure donc sur
+       au compteur, la grille « Puis revient » n'y est plus, « Commence » est un sélecteur. A1197 : la liste « Revient » se mesure donc sur
        une étape du même bloc qui ne compte aucun geste. */
     {const sb=document.getElementById('stepSetBody'),ry=sb.querySelector('.sst-ry');
-     o.ry=ry?ry.textContent.replace(/[\u00a0\u202f]/g,' '):'';o.rySansGrille=!sb.querySelector('[data-ssrp]')&&!sb.querySelector('[data-ssev]');o.ryCommence=!!sb.querySelector('select[data-ssfromsel]');
+     o.ry=ry?ry.textContent.replace(/[\u00a0\u202f]/g,' '):'';o.rySansGrille=!sb.querySelector('[data-ssrpsel]')&&!sb.querySelector('[data-ssev]');o.ryCommence=!!sb.querySelector('select[data-ssfromsel]');
      const yL=sb.querySelector('[data-lk]').getBoundingClientRect().bottom,yR=ry?ry.getBoundingClientRect().top:0,yC=sb.querySelector('[data-ssfromsel]').getBoundingClientRect().top,yF=(sb.querySelector('.sst-more')||sb.querySelector('.sst-foot')).getBoundingClientRect().top;
-     o.ryOrdre=yL<=yR&&yR<yC&&yC<yF;}
+     o.ryOrdre=yL<=yC&&yC<yR&&yR<yF;}
     const B3d=state.draft.blocks.find(b=>b.id===B3.dataset.bid),iN=bItems(B3d).findIndex(it=>!it.counts&&!it.review&&String(it.do||'').trim());
     stepSetClose();document.getElementById('stepSetModal').classList.remove('on');await __acCalme(200);
     B3.querySelectorAll('.li')[iN].querySelector('.li-set').click();await __acCalme(300);
-    o.momentBoucle=!!document.querySelector('#stepSetBody [data-ssfrom]');
-    document.querySelector('#stepSetBody [data-ssrp="once"]').click();await __acCalme(250);
+    o.momentBoucle=!!document.querySelector('#stepSetBody #sstFrSel')&&!!document.querySelector('#stepSetBody #sstRpSel');
+    {const sel=document.querySelector('#stepSetBody #sstRpSel');sel.focus();sel.value='once';sel.dispatchEvent(new Event('change',{bubbles:true}));}await __acCalme(250);
     o.repeat=bItems(state.draft.blocks.find(b=>b.id===B3.dataset.bid))[iN].repeat;
-    o.focusGarde=!!document.activeElement.matches('#stepSetBody [data-ssrp="once"]');
+    o.focusGarde=!!document.activeElement.matches('#stepSetBody #sstRpSel');
     return o;});
   const bas=await mesure();
   await page.keyboard.press('Escape');await calme(page, 250);
@@ -5340,7 +5340,7 @@ await sec('v5.33 · A383 — l’éditeur, réglages d’étape', async () => {
     const B1=[...document.querySelectorAll('.blk')].find(b=>/^Reconnaissance/.test(b.querySelector('[data-bf=title]').value));
     const o={retour:!!document.activeElement.matches('.li-set')};
     B1.querySelector('.li-set').click();await __acCalme(300);
-    o.momentHors=!document.querySelector('#stepSetBody [data-ssfrom]')&&/bloc qui se répète/.test(document.getElementById('stepSetBody').textContent);
+    o.momentHors=!document.querySelector('#stepSetBody #sstFrSel')&&/bloc qui se répète/.test(document.getElementById('stepSetBody').textContent);
     return o;});
   await page.setViewportSize({width:1280,height:900});await calme(page, 300);
   const large=await mesure();
@@ -5350,9 +5350,9 @@ await sec('v5.33 · A383 — l’éditeur, réglages d’étape', async () => {
   t('A383 · … en boucle, les jalons sont là', r.optBoucle.some(x=>/Jalons/.test(x)), JSON.stringify(r.optBoucle));
   t('A383 · ce qui est réglé se lit en pastilles (lien, moment)', r.pastilles.includes('lk')&&r.pastilles.filter(x=>x==='mo').length===2, JSON.stringify(r.pastilles));
   t('A383 · feuille : la section Moment existe dans un bloc qui se répète', r.momentBoucle===true);
-  t('A1194 · une étape qui compte un geste : son rythme en une ligne, réglé sur le compteur', /^Revient un passage sur 2réglé sur le compteur « Adrénaline »/.test(r.ry), r.ry);
+  t('A1194 · une étape qui compte un geste : son rythme en une ligne, réglé sur le compteur', /^Un passage sur 2réglé sur le compteur « Adrénaline »/.test(r.ry), r.ry);
   t('A1194 · … sans grille « Puis revient » ni pas « Un passage sur »', r.rySansGrille===true);
-  t('A1194 · … « Commence » en sélecteur, sous la ligne du rythme et avant le reste', r.ryCommence===true&&r.ryOrdre===true, JSON.stringify(r));
+  t('A1197 · … sous « Quand la proposer » : « Commence » puis « Revient », après la coche et avant le reste', r.ryCommence===true&&r.ryOrdre===true, JSON.stringify(r));
   t('A383 · … et le réglage écrit le brouillon, focus gardé', r.repeat==='once'&&r.focusGarde, JSON.stringify(r));
   t('A383 · fermer rend le focus au bouton « Réglages »', r2.retour===true);
   t('A383 · hors boucle, pas de Moment mais une phrase qui dit où il vit', r2.momentHors===true);
@@ -5384,7 +5384,7 @@ await sec('v6.22 · A1194 — le rythme d’un geste, sur son compteur', async (
     o.trois3=its().every(x=>x.repeat==='pass'&&x.every===3)&&/1 fois sur 3/.test(q('.tms-pv').textContent)&&document.activeElement.matches('[data-tmsev="n:1"]');
     q('[data-tmsry="delai"]').click();await __acCalme(300);
     const r1=cnRythme(d,C);
-    o.delai=r1.m==='delai'&&its().every(x=>!x.repeat)&&!!q('[data-tms="dmin"]')&&!!q('#tmsDDue');o.pvDelai=sp(q('.tms-pv').textContent);
+    o.delai=r1.m==='delai'&&its().every(x=>x.repeat==='due'&&!('every' in x))&&!!q('[data-tms="dmin"]')&&!!q('#tmsDDue');o.pvDelai=sp(q('.tms-pv').textContent);
     o.focusDelai=document.activeElement.matches('[data-tmsry="delai"]');
     {const mn=q('[data-tms="dmin"]');mn.value='5';mn.dispatchEvent(new Event('input',{bubbles:true}));mn.dispatchEvent(new Event('change',{bubbles:true}));await __acCalme(250);}
     o.cinq=cnRythme(d,C).t.seconds===300&&/après 5 min/.test(sp(document.querySelector('.tmr[data-ci="'+ci+'"]').textContent));
@@ -5406,7 +5406,7 @@ await sec('v6.22 · A1194 — le rythme d’un geste, sur son compteur', async (
   t('A1194 · l’aperçu dit les mots de la Conduite : « Pas encore », puis « C’est le moment »', /Pas encore.*1 fois sur 2.*C’est le moment/.test(r.pvPass), r.pvPass);
   t('A1194 · « Plus de réglages » est replié, et la feuille n’a ni nom ni aperçu de capsule en double', r.plusFerme===true&&r.sansDoublon===true, JSON.stringify(r));
   t('A1194 · le pas écrit toutes les étapes qui comptent le geste, focus gardé', r.trois3===true);
-  t('A1194 · « après un délai… » : les étapes rendent leur rythme, le délai et sa phrase s’écrivent sur place', r.delai===true&&r.focusDelai===true, JSON.stringify(r));
+  t('A1197 · « après un délai… » : les étapes reviennent à l’échéance, le délai et sa phrase s’écrivent sur place', r.delai===true&&r.focusDelai===true, JSON.stringify(r));
   t('A1194 · … l’aperçu dit « Délai écoulé »', /Pas encore.*Délai écoulé/.test(r.pvDelai), r.pvDelai);
   t('A1194 · … la durée écrite se relit dans la rangée du compteur', r.cinq===true);
   t('A1194 · revenir en arrière rend le pas et le minuteur d’avant, sans rien créer', r.retour===true);
@@ -5414,6 +5414,61 @@ await sec('v6.22 · A1194 — le rythme d’un geste, sur son compteur', async (
   t('A1194 · « Plus de réglages » ouvert porte Pas, Départ et « Le ＋ relance »', r.plus===true);
   t('A1194 · cibles de la feuille à 44 px', r.cibles===true);
   t('A1194 · sans étape qui le compte, « un passage sur… » est fermé, dit pourquoi et n’écrit rien', r.ferme===true&&r.fermeRien===true, JSON.stringify(r));
+  await page.close();
+}
+});
+
+/* A1197 — L'ÉTAPE SUIT LE RYTHME DE SON COMPTEUR. Sous « Quand la proposer » : « Commence », puis « Revient ». Une étape qui
+   compte un geste réglé lit ce rythme en une rangée qui mène au compteur ; un écart laissé par une aide d'avant se dit et se
+   répare d'un bouton, jamais en silence. Une étape qui compte un geste sans rythme règle le compteur depuis sa liste. */
+await sec('v6.23 · A1197 — « Quand la proposer » : l’étape suit son compteur', async () => {
+{
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  const r=await page.evaluate(async()=>{const sp=x=>String(x||'').replace(/[\u00a0\u202f]/g,' ');
+    const f0=fiches.find(x=>/Arrêt cardiaque/.test(x.title));await openEdit(f0.id);await __acCalme(700);
+    const d=state.draft,ci=d.counters.findIndex(c=>/Adr/.test(c.label)),C=d.counters[ci],o={},bd=()=>document.getElementById('stepSetBody');
+    const its=()=>cnItems(d,C.id);
+    const ouvrir=async(bid,i)=>{stepSetClose();document.getElementById('stepSetModal').classList.remove('on');await __acCalme(150);
+      const B=document.querySelector('.blk[data-bid="'+bid+'"]');const go=[...document.querySelectorAll('[data-edgo]')].find(x=>x.dataset.edgo===bid&&x.offsetParent);if(go){go.click();await __acCalme(250);}
+      document.querySelector('.blk[data-bid="'+bid+'"]').querySelectorAll('.li')[i].querySelector('.li-set').click();await __acCalme(300);};
+    const ou=()=>{for(const b of d.blocks){const i=bItems(b).findIndex(x=>x.counts===C.id);if(i>=0)return [b.id,i];}};
+    const [bid,i]=ou();
+    // 1. le compteur passe à « après un délai » : l'étape le lit, sans liste ni grille
+    cnRythmeSet(d,C,'delai',{});renderEditor();await __acCalme(300);
+    await ouvrir(bid,i);
+    o.titre=/Quand la proposer/.test(bd().textContent);
+    o.ligne=sp((bd().querySelector('.sst-ry')||{}).textContent);
+    o.sansListe=!bd().querySelector('#sstRpSel')&&!bd().querySelector('[data-ssev]')&&!bd().querySelector('.sst-note.ko');
+    o.due=its().every(x=>x.repeat==='due');
+    // 2. un écart laissé par une aide d'avant : dit, réparé d'un bouton
+    bItems(d.blocks.find(b=>b.id===bid))[i].repeat='once';renderEditor();await __acCalme(300);
+    await ouvrir(bid,i);
+    o.ecart=!!bd().querySelector('.sst-note.ko')&&!!bd().querySelector('[data-sstalign]');
+    o.pasConverti=bItems(d.blocks.find(b=>b.id===bid))[i].repeat==='once';
+    bd().querySelector('[data-sstalign]').click();await __acCalme(300);
+    o.aligne=bItems(d.blocks.find(b=>b.id===bid))[i].repeat==='due'&&!bd().querySelector('.sst-note.ko');
+    // 3. compteur sans rythme : l'étape le règle depuis sa liste « Revient »
+    cnRythmeSet(d,C,'',{});renderEditor();await __acCalme(300);
+    await ouvrir(bid,i);
+    const sel=bd().querySelector('#sstRpSel');o.liste=!!sel&&[...sel.options].some(x=>x.value==='cn:pass')&&[...sel.options].some(x=>x.value==='cn:delai');
+    if(sel){sel.focus();sel.value='cn:pass';sel.dispatchEvent(new Event('change',{bubbles:true}));await __acCalme(300);}
+    o.passe=cnRythme(d,C).m==='pass'&&its().every(x=>x.repeat==='pass')&&!!bd().querySelector('.sst-ry')&&!bd().querySelector('#sstRpSel');
+    // 4. l'ordre : la coche, puis Commence, puis Revient, puis « Lier à »
+    {const y=s=>{const e=bd().querySelector(s);return e?e.getBoundingClientRect().top:-1;};
+     const yL=y('[data-lk]'),yC=y('#sstFrSel'),yR=y('.sst-ry'),yF=y('.sst-more')>0?y('.sst-more'):y('.sst-foot');o.ordre=yL<yC&&yC<yR&&(yF<0||yR<yF);o.y=[yL,yC,yR,yF];}
+    o.cibles=[...bd().querySelectorAll('#sstFrSel,.sst-ry,[data-sstalign]')].every(x=>{const b=x.getBoundingClientRect();return b.height===0||b.height>=32;});
+    return o;});
+  t('A1197 · un seul titre, « Quand la proposer »', r.titre===true);
+  t('A1197 · compteur « après un délai » : l’étape le lit en une rangée (« Après 3 min »), sans liste ni grille', /^Après \d+ min/.test(r.ligne)&&r.sansListe===true, r.ligne);
+  t('A1197 · … et ses étapes reviennent à l’échéance', r.due===true);
+  t('A1197 · un écart d’une aide d’avant se dit, rien n’est converti à l’ouverture', r.ecart===true&&r.pasConverti===true);
+  t('A1197 · … « Suivre le compteur » le répare', r.aligne===true);
+  t('A1197 · compteur sans rythme : « Revient » est une liste qui le règle (« un passage sur… »)', r.liste===true&&r.passe===true, JSON.stringify(r));
+  t('A1197 · ordre : la coche, Commence, Revient, puis le reste', r.ordre===true, JSON.stringify(r.y));
+  t('A1197 · cibles de la section à 32 px', r.cibles===true);
   await page.close();
 }
 });

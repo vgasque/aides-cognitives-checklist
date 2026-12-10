@@ -332,7 +332,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-ImOeEo3OUTjO0FqTSRKF67M3T5fhl9JXkqgeJfrpcRM='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-WFFUC+TaPZDakfadeP0Z/wrxmxjsLRS+Idj1BYKYzUE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -6678,12 +6678,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .jl-edit .num-stp{min-height:40px;background:var(--work)}
   .jl-edit .num-stp button{height:40px}
   .jl-ge{flex:none;font-size:15px;font-weight:700;color:var(--warn)}
-  .sst-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:var(--r-3);background:var(--amb-2)}
-  .sst-grid button{min-height:44px;padding:4px 8px;border:1px solid transparent;border-radius:var(--r-2);background:none;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--ink-2);cursor:pointer}
-  .sst-grid button small{display:block;font-size:11px;font-weight:600;color:var(--ink-2)}
-  .sst-grid button[aria-checked="true"]{background:var(--work);border-color:var(--work-line);box-shadow:var(--shadow-work);color:var(--ink)}
-  .sst-grid button[aria-disabled="true"]{color:var(--ink-soft)}
-  .sst-grid button:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .sst-note{margin:8px 0 0;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
   /* A466 : « Prendre en main » — rangées dépliables à filets, glossaire en liste de définitions. */
   .gd-row+.gd-row{border-top:1px solid var(--line)}
@@ -12313,7 +12307,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.22.2';
+const APP_VERSION='6.23.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -36474,28 +36468,32 @@ function stepSetHtml(f,b,i){const it=bItems(b)[i]||{},s=String(stepsOf(b)[i]||''
      une ligne qui mène à sa feuille. « Un passage sur… » quitte alors la grille (il s'écrit sur le compteur, pour
      toutes les étapes qui le comptent) ; les autres moments restent, tant que le geste revient « quand on veut ». */
   const C=it.counts&&cs.find(c=>c.id===it.counts),ry=C&&cnRythme(f,C),cnm=C&&(tmLabelParts(C.label).name||'Compteur');
-  const rp=[['','À chaque passage'],['pass','Un passage sur…','compté sur la boucle'],['due','À l’échéance',T?'de « '+esc(tmName(T))+' »':'aucun minuteur lié'],['once','Une seule fois'],['need','Au besoin']].filter(x=>!C||x[0]!=='pass');
-  const ryRow=C?`<button type="button" class="cn-use sst-ry" data-sstcn="${esc(C.id)}" aria-label="Ouvrir le compteur ${esc(guil(cnm))}"><span><b>Revient ${esc(cnRythmeTxt(ry))}</b><small>réglé sur le compteur ${esc(guil(cnm))}${ry.m!=='delai'&&T?' · son ＋ relance '+esc(guil(tmName(T))):''}</small></span>${uiIcon('chev',14,{sw:2.2,cls:''})}</button>`+(tmCyc(T)?lkWarnHtml():''):'';
-  const MOM=''
-    +(it.review?'':loop||fr||r?(C?`<label class="sst-h" for="sstFrSel">Commence</label><select id="sstFrSel" class="sst-sel${fr?' on':''}" data-ssfromsel><option value="0"${fr?'':' selected'}>Dès le 1ᵉʳ passage</option><option value="1"${fr?' selected':''}>À partir d’un compte</option></select>`
-      :`<h4 class="sst-h" id="sstFr">Moment${loop?' <i>· le bloc se répète</i>':''}</h4><p class="sst-ex">ex. « Amiodarone » commence à partir de 3 chocs ; « Adrénaline » revient un passage sur deux.</p>`
-      +segHtml('ssfrom','sstFr',[[0,'Dès le 1ᵉʳ passage'],[1,'À partir d’un compte',cs.length?'':' aria-disabled="true"']],fr?1:0))
-      +(fr?`<div class="sst-in"><select class="sst-sel" data-momfr aria-label="Compteur">${cs.map(c=>`<option value="${esc(c.id)}"${c.id===fr.counter?' selected':''}>${esc(tmLabelParts(c.label).name||'Compteur')}</option>`).join('')}</select>`
-        +numStpHtml('data-ssn','n',fr.n,'Seuil du compteur')+`</div>`
-        :(cs.length?'':`<p class="sst-note">L’aide n’a pas de compteur.</p>`))
-      +(C&&ry.m==='pass'?'':`<h4 class="sst-h" id="sstRp">Puis revient</h4><div class="sst-grid" role="radiogroup" aria-labelledby="sstRp">`
-      +rp.map(([v,l,sub])=>`<button type="button" role="radio" aria-checked="${v===r}" data-ssrp="${v}"${v==='due'&&!tid&&r!=='due'?' aria-disabled="true"':''}>${l}${sub?`<small>${sub}</small>`:''}</button>`).join('')+`</div>`)
-      +(r==='pass'&&!C?`<div class="sst-in"><span class="sst-tl">Un passage sur</span>`+numStpHtml('data-ssev','n',momEvery(it),'Nombre de passages')+`</div><p class="sst-note">${momEvery(it)===2?'Un passage sur deux':'Un passage sur '+momEvery(it)} après la première fois${(()=>{const c=((f.timers||[]).filter(t=>t&&t.type==='interval'&&t.autoloop&&t.seconds>0));return c.length===1?' — avec « '+esc(tmName(c[0]))+' », environ toutes les '+durTxt(c[0].seconds*momEvery(it)):'';})()}. Les étapes dont la coche lance le même minuteur ou compte sur le même compteur sont comptées ensemble.</p>`:'')
-      +(r==='due'&&!tid?'<p class="sst-note ko">△ La coche ne relance aucun minuteur : l’étape est lue « à chaque passage ».</p>':'')
-      :'');
+  const ryRow=C?`<button type="button" class="cn-use sst-ry" data-sstcn="${esc(C.id)}" aria-label="Ouvrir le compteur ${esc(guil(cnm))}"><span><b>${esc(cnRythmeLbl(ry))}</b><small>réglé sur le compteur ${esc(guil(cnm))}${ry.m!=='delai'&&T?' · son ＋ relance '+esc(guil(tmName(T))):''}</small></span>${uiIcon('chev',14,{sw:2.2,cls:''})}</button>`+(tmCyc(T)?lkWarnHtml():''):'';
+  /* A1197 — « QUAND LA PROPOSER » : un titre, deux lignes, Commence puis Revient. Une étape qui compte un geste réglé
+     « un passage sur N » ou « après un délai » REVIENT comme le geste : la ligne mène au compteur, et l'étape suit seule
+     (`cnRythmeSet` écrit `pass` ou `due`). Sinon « Revient » est une liste ; pour un geste compté, ses deux dernières
+     réponses règlent le compteur. La grille de quatre cases est purgée. */
+  const cyc=c=>((f.timers||[]).filter(t=>t&&t.type==='interval'&&t.autoloop&&t.seconds>0)),c1=cyc();
+  const ryOk=C&&ry.m?(ry.m==='pass'?'pass':'due'):null,ecart=ryOk&&r!==ryOk;
+  const rpo=C?[['','À chaque passage']].concat(tid&&!ry.m?[['due','À l’échéance de « '+esc(tmName(T))+' »']]:[],[['once','Une seule fois'],['need','Au besoin'],['cn:pass','Un passage sur… (sur le compteur)'],['cn:delai','Après un délai… (sur le compteur)']])
+    :[['','À chaque passage'],['pass','Un passage sur…'],['due',T?'À l’échéance de « '+esc(tmName(T))+' »':'À l’échéance (aucun minuteur lié)'],['once','Une seule fois'],['need','Au besoin']];
+  const MOM=it.review||!(loop||fr||r||(C&&ry.m))?'':`<h4 class="sst-h">Quand la proposer${loop?' <i>· le bloc se répète</i>':''}</h4>`
+    +`<label class="ry-l" for="sstFrSel">Commence</label><select id="sstFrSel" class="sst-sel${fr?' on':''}" data-ssfromsel><option value="0"${fr?'':' selected'}>Dès le 1ᵉʳ passage</option><option value="1"${fr?' selected':''}${cs.length?'':' disabled'}>À partir d’un compte</option></select>`
+    +(fr?`<div class="sst-in"><select class="sst-sel" data-momfr aria-label="Compteur">${cs.map(c=>`<option value="${esc(c.id)}"${c.id===fr.counter?' selected':''}>${esc(tmLabelParts(c.label).name||'Compteur')}</option>`).join('')}</select>`
+      +numStpHtml('data-ssn','n',fr.n,'Seuil du compteur')+`</div>`
+      :(cs.length?'':`<p class="sst-note">L’aide n’a pas de compteur.</p>`))
+    +(C&&ry.m?`<span class="ry-l" id="sstRv">Revient</span>`+ryRow
+      +(ecart?`<p class="sst-note ko">△ Dans le bloc, cette étape revient encore « ${esc((rpo.find(x=>x[0]===r)||['','à chaque passage'])[1].toLowerCase())} ».</p><div class="sst-mk"><button type="button" class="btn sm" data-sstalign>Suivre le compteur</button></div>`:'')
+      :`<label class="ry-l" for="sstRpSel">Revient</label><select id="sstRpSel" class="sst-sel${r?' on':''}" data-ssrpsel>${rpo.map(([v,l])=>`<option value="${v}"${v===r?' selected':''}${v==='due'&&!tid&&r!=='due'?' disabled':''}>${l}</option>`).join('')}</select>`
+      +(r==='pass'&&!C?`<div class="sst-in"><span class="sst-tl">Un passage sur</span>`+numStpHtml('data-ssev','n',momEvery(it),'Nombre de passages')+`</div><p class="sst-note">${momEvery(it)===2?'Un passage sur deux':'Un passage sur '+momEvery(it)} après la première fois${c1.length===1?' — avec « '+esc(tmName(c1[0]))+' », environ toutes les '+durTxt(c1[0].seconds*momEvery(it)):''}. Les étapes dont la coche lance le même minuteur ou compte sur le même compteur sont comptées ensemble.</p>`:'')
+      +(r==='due'&&!tid?'<p class="sst-note ko">△ La coche ne relance aucun minuteur : l’étape est lue « à chaque passage ».</p>':''));
   return `<p class="sst-step">${esc(String(it.do||'').trim()||'Étape '+(i+1))}${String(it.expect||'').trim()?' — '+esc(it.expect):''}</p>`
     +`<h4 class="sst-h" id="sstImp">Importance</h4>`+segHtml('ssreg','sstImp',[[0,'Normale'],[1,'△ Vigilance'],[2,uiIcon('warn',14)+' Critique']],reg)
     +tog('mem','★ Rappel en mémoire','affichée aussi dans « Ne pas oublier »',!!it.memory)+tog('dual','Double contrôle','en session, marquée « Double contrôle » : les deux soignants la vérifient à voix haute',!!it.dual)
     +`<h4 class="sst-h">Ce que fait la coche</h4>`
-    +(hasTC?edLinkSel(b,i)+(C?ryRow:stepSetChainHtml(f,it)):`<p class="sst-note">L’aide n’a ni minuteur ni compteur.</p><div class="sst-mk"><button type="button" class="btn sm" data-sstmk="t">＋ Créer un minuteur</button><button type="button" class="btn sm" data-sstmk="n">＋ Créer un compteur</button></div>`)
-    +(C?MOM:'')
-    +stepSetLinksHtml(f,b,it,!(it.review||loop||fr||r))
-    +(C?'':MOM)
+    +(hasTC?edLinkSel(b,i)+(C&&ry.m?'':stepSetChainHtml(f,it)):`<p class="sst-note">L’aide n’a ni minuteur ni compteur.</p><div class="sst-mk"><button type="button" class="btn sm" data-sstmk="t">＋ Créer un minuteur</button><button type="button" class="btn sm" data-sstmk="n">＋ Créer un compteur</button></div>`)
+    +MOM
+    +stepSetLinksHtml(f,b,it,!(it.review||MOM))
     +`<div class="sst-foot"><button type="button" class="btn sm danger" data-rmstep>Supprimer l’étape</button></div>`;}
 /* A440 — ce que la coche fait PAR le compteur se lit dans la feuille de l'étape (le lien vit sur le compteur :
    son ＋ relance aussi), et un minuteur cyclique relancé par un geste se signale (A379). */
@@ -36547,21 +36545,24 @@ function stepSetApply(focus,lk){const k=_sst;keepAnchor(stepRowSel(k.bid,k.i),re
       stepSetApply('[data-lk]',true);}
     // Un cran fermé dit sa cause en menant à ce qui le débloque (A235).
     else if(t.getAttribute('aria-disabled')==='true'){const g=bd.querySelector('[data-lk],[data-sstmk]');if(g)g.focus();}
-    else if(d.ssfrom!=null){const cs=(f.counters||[]).filter(x=>x&&x.id);
-      if(+d.ssfrom)it.from={counter:(it.from&&it.from.counter)||cs[0].id,n:(it.from&&it.from.n)||3};else delete it.from;stepSetApply('[data-ssfrom="'+d.ssfrom+'"]');}
     else if(d.ssn&&it.from){it.from.n=Math.max(1,Math.min(99,it.from.n+(+d.ssn.split(':')[1])));stepSetApply('[data-ssn="'+d.ssn+'"]');}
     else if(d.ssev&&it.repeat==='pass'){it.every=Math.max(2,Math.min(9,momEvery(it)+(+d.ssev.split(':')[1])));stepSetApply('[data-ssev="'+d.ssev+'"]');}
-    else if(d.ssrp!=null){if(d.ssrp)it.repeat=d.ssrp;else delete it.repeat;if(it.repeat==='pass')it.every=momEvery(it);else delete it.every;stepSetApply('[data-ssrp="'+d.ssrp+'"]');}
+    else if(d.sstalign!=null){const C=(f.counters||[]).find(x=>x&&x.id===it.counts),r=C&&cnRythme(f,C);   // A1197 : l'étape reprend le rythme de son geste
+      if(r&&r.m==='pass'){it.repeat='pass';it.every=r.n;}else if(r&&r.m==='delai'){it.repeat='due';delete it.every;}stepSetApply('#sstRv+.sst-ry');}
     else if(t.hasAttribute('data-rmstep')){bItemDel(b,i);if(!bItems(b).length)bItemAdd(b,0,newStepItem(''));
       _sst=null;modalHandoffClose(stepSetEl());keepAnchor('.blk[data-bid="'+CSS.escape(b.id)+'"]',renderEditor);toast('Étape supprimée — ↶ pour annuler.');   // A660 : accusé, comme pour une image
       const n=main.querySelector(stepRowSel(b.id,Math.min(i,bItems(b).length-1))+' textarea[data-sf]');if(n)n.focus({preventScroll:true});}});
   bd.addEventListener('change',e=>{const t=e.target,c=stepSetCtx();if(!c)return;const {it}=c,v=String(t.value||'');
-    if(t.matches('[data-lk]')){const etait=it.counts&&it.repeat==='pass';delete it.starts;delete it.counts;if(v.slice(0,2)==='t:')it.starts=v.slice(2);
+    if(t.matches('[data-lk]')){const etait=it.counts&&(it.repeat==='pass'||it.repeat==='due');delete it.starts;delete it.counts;if(v.slice(0,2)==='t:')it.starts=v.slice(2);
       else if(v.slice(0,2)==='n:'){   // A1194 : l'étape prend le rythme du geste qu'elle se met à compter (lu AVANT de s'y joindre)
         const C=(c.f.counters||[]).find(x=>x&&x.id===v.slice(2)),r=C&&cnRythme(c.f,C),seule=C&&!cnItems(c.f,C.id).length;it.counts=v.slice(2);
-        if(r&&r.m==='pass'){it.repeat='pass';it.every=r.n;}else if(it.repeat==='pass'&&!(seule&&r&&!r.m)){delete it.repeat;delete it.every;}}   // première à compter un geste sans rythme : son « passage sur N » devient celui du geste
-      else if(etait){delete it.repeat;delete it.every;}   // déliée d'un compteur : elle ne garde pas son rythme
+        if(r&&r.m==='pass'){it.repeat='pass';it.every=r.n;}else if(r&&r.m==='delai'){it.repeat='due';delete it.every;}   // A1197 : le délai aussi
+        else if(it.repeat==='pass'&&!(seule&&r&&!r.m)){delete it.repeat;delete it.every;}}   // première à compter un geste sans rythme : son « passage sur N » devient celui du geste
+      else if(etait&&!(it.starts&&it.repeat==='due')){delete it.repeat;delete it.every;}   // déliée d'un compteur : elle ne garde pas son rythme (l'échéance vaut pour un minuteur qu'elle lance)
       stepSetApply('[data-lk]',true);}
+    else if(t.matches('[data-ssrpsel]')){const C=it.counts&&(c.f.counters||[]).find(x=>x&&x.id===it.counts);   // A1197 : « Revient » en liste
+      if(v.slice(0,3)==='cn:'){if(C)cnRythmeSet(c.f,C,v.slice(3),{});stepSetApply('#sstRv+.sst-ry');return;}
+      if(v)it.repeat=v;else delete it.repeat;if(it.repeat==='pass')it.every=momEvery(it);else delete it.every;stepSetApply('[data-ssrpsel]');}
     else if(t.matches('[data-ssfromsel]')){const cs=(c.f.counters||[]).filter(x=>x&&x.id);
       if(+v&&cs.length)it.from={counter:(it.from&&it.from.counter)||cs[0].id,n:(it.from&&it.from.n)||3};else delete it.from;stepSetApply('[data-ssfromsel]');}
     else if(t.matches('[data-ssrev]')){delete it.review;const rb=v&&blocksById(c.f.blocks||[])[v];if(rb){it.review=v;it.do=String(rb.title||'');it.expect='';delete it.from;delete it.repeat;}stepSetApply('[data-ssrev]',true);}
@@ -36618,6 +36619,7 @@ function cnRythme(f,c){if(!c)return {m:''};const it=gstStep(f,c.id);if(it)return
   const T=c.timerId&&((f&&f.timers)||[]).find(t=>t&&t.id===c.timerId);
   return T&&T.type==='interval'&&!T.autoloop?{m:'delai',t:T}:{m:''};}
 const cnRythmeTxt=r=>r.m==='pass'?'un passage sur '+r.n:r.m==='delai'?(r.t.seconds>0?'après '+durTxt(r.t.seconds):'après un délai'):'quand on veut';
+const cnRythmeLbl=r=>{const x=cnRythmeTxt(r);return x.charAt(0).toUpperCase()+x.slice(1);};   // A1197 : la ligne « Revient » de l'étape
 // Les étapes qui comptent ce geste (hors revue : elle ne se répète pas). PURE.
 function cnItems(f,id){const us=[];((f&&f.blocks)||[]).forEach(b=>{if(b&&b.kind!=='decision'&&b.kind!=='review')bItems(b).forEach(it=>{if(it&&it.counts===id)us.push(it);});});return us;}
 /* Écrire le rythme choisi. `mem` retient, le temps d'une feuille, le N et le minuteur du mode qu'on quitte : revenir
@@ -36626,13 +36628,15 @@ function cnItems(f,id){const us=[];((f&&f.blocks)||[]).forEach(b=>{if(b&&b.kind!
 function cnRythmeSet(f,c,m,mem){mem=mem||{};const us=cnItems(f,c.id),cur=cnRythme(f,c),simple=id=>(f.timers||[]).find(t=>t&&t.id===id&&t.type==='interval'&&!t.autoloop);
   const lie=c.timerId&&simple(c.timerId);if(lie)mem.t=lie.id;
   if(cur.m==='pass'){mem.n=cur.n;mem.passT=lie?lie.id:'';}   // un geste compté par passages peut AUSSI relancer un minuteur (l'ACR d'exemple) : ce lien revient avec le mode
+  if(!cur.m)mem.rp=us.map(it=>it.repeat||'');   // A1197 : « une seule fois », « au besoin »… reviennent avec « quand on veut »
+  const back=(it,k)=>{const p=mem.rp&&mem.rp[k];if(p&&p!=='pass'&&p!=='due')it.repeat=p;else delete it.repeat;delete it.every;};
   if(m==='pass'){if(!us.length)return false;us.forEach(it=>{it.repeat='pass';it.every=mem.n||2;});
     if(cur.m!=='pass'&&lie)c.timerId=mem.passT&&simple(mem.passT)?mem.passT:'';}
-  else{us.forEach(it=>{if(it.repeat==='pass'){delete it.repeat;delete it.every;}});
-    if(m==='delai'){let T=lie||(mem.t&&simple(mem.t));
-      if(!T){T=newTimerObj(180,'Délai '+(tmLabelParts(c.label).name||'du geste'));(f.timers=f.timers||[]).push(T);mem.neuf=T.id;mem.t=T.id;}
-      c.timerId=T.id;}
-    else if(lie)c.timerId='';}
+  else if(m==='delai'){let T=lie||(mem.t&&simple(mem.t));
+    if(!T){T=newTimerObj(180,'Délai '+(tmLabelParts(c.label).name||'du geste'));(f.timers=f.timers||[]).push(T);mem.neuf=T.id;mem.t=T.id;}
+    c.timerId=T.id;us.forEach(it=>{it.repeat='due';delete it.every;});}   // A1197 : l'étape revient à l'échéance du délai, comme le geste
+  else{us.forEach((it,k)=>{if(it.repeat==='pass'||(cur.m==='delai'&&it.repeat==='due'))back(it,k);});
+    if(lie)c.timerId='';}
   if(mem.neuf&&c.timerId!==mem.neuf&&!tmLanceurs(f,mem.neuf).length){f.timers=(f.timers||[]).filter(t=>t&&t.id!==mem.neuf);if(mem.t===mem.neuf)delete mem.t;delete mem.neuf;}
   return true;}
 function cnResume(f,c){const T=c.timerId&&(f.timers||[]).find(x=>x&&x.id===c.timerId),us=cnComptes(f,c.id),p=['compteur'],r=cnRythme(f,c);

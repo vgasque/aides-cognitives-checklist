@@ -4783,7 +4783,7 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    ok('… l’étape qui compte un AUTRE geste n’est pas touchée', !A.cnItems(f,'c2')[0].repeat);
    ok('« un passage sur… » est refusé sans étape qui compte le geste, et n’écrit rien', A.cnRythmeSet(f,c(2),'pass',{})===false&&A.cnRythme(f,c(2)).m==='');
    {const mem={};its().forEach(x=>{x.every=3;});A.cnRythmeSet(f,c(0),'delai',mem);const r=A.cnRythme(f,c(0));
-    ok('« après un délai… » : les étapes rendent leur rythme, un minuteur SANS relance est créé et lié (3 min)', r.m==='delai'&&r.t.seconds===180&&!r.t.autoloop&&r.t.id===c(0).timerId&&its().every(x=>!x.repeat&&!('every' in x))&&f.timers.length===3, JSON.stringify(r));
+    ok('« après un délai… » : les étapes reviennent à l’échéance (A1197), un minuteur SANS relance est créé et lié (3 min)', r.m==='delai'&&r.t.seconds===180&&!r.t.autoloop&&r.t.id===c(0).timerId&&its().every(x=>x.repeat==='due'&&!('every' in x))&&f.timers.length===3, JSON.stringify(r));
     eq('… la rangée dit le délai, pas « relance »', sp(A.cnResume(f,c(0))), 'compteur · après 3 min · compté par « Adrénaline 1 mg » +1');
     A.cnRythmeSet(f,c(0),'pass',mem);
     ok('revenir à « un passage sur… » rend le N d’avant (3), délie et retire le minuteur que la feuille avait créé', A.cnRythme(f,c(0)).n===3&&!c(0).timerId&&f.timers.length===2, f.timers.length+'|'+c(0).timerId);
@@ -4803,6 +4803,21 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     ok('… « quand on veut » retire alors les deux', A.cnRythme(f,c(0)).m===''&&!c(0).timerId&&f.timers.length===2);}
    {f=mk();A.cnRythmeSet(f,c(1),'',{});
     ok('« quand on veut » ne délie pas un minuteur cyclique (réglé sous « Plus de réglages »)', c(1).timerId==='t1');}}
+  /* A1197 — L'ÉTAPE SUIT LE RYTHME DE SON COMPTEUR : « après un délai » pose « à l'échéance » sur les étapes qui comptent le geste,
+     « quand on veut » rend le rythme d'avant (une fois, à la demande), rien n'est converti à la lecture. */
+  group('A1197 — l’étape qui compte un geste suit le rythme de son compteur');
+  {const mk=()=>A.migrate({id:'ry2',title:'T',start:'b1',blocks:[
+      {id:'b1',kind:'do',title:'Boucle',items:[{do:'Adrénaline 1 mg',counts:'c1',repeat:'once'},{do:'Autre',counts:'c1'}],next:'b1'}],
+     timers:[],counters:[{id:'c1',label:'Adrénaline'}]});
+   let f=mk();const c=()=>f.counters[0],its=()=>A.cnItems(f,'c1');
+   eq('une étape « une fois » qui compte le geste : le compteur reste « quand on veut »', A.cnRythme(f,c()).m, '');
+   {const mem={};A.cnRythmeSet(f,c(),'delai',mem);
+    ok('« après un délai » : toutes les étapes qui comptent le geste reviennent à l’échéance', its().every(x=>x.repeat==='due')&&A.cnRythme(f,c()).m==='delai');
+    eq('… et la session l’attend : minuteur du compteur en cours, l’étape attend son échéance', A.momentOf(its()[0],()=>0,()=>'run',false,c().timerId), {st:'wait',why:'due'});
+    A.cnRythmeSet(f,c(),'',mem);
+    ok('« quand on veut » rend « une fois » à la première, rien à la seconde, et délie le minuteur créé', its()[0].repeat==='once'&&!its()[1].repeat&&!c().timerId&&f.timers.length===0, JSON.stringify(its()));}
+   {f=mk();its().forEach(x=>{x.repeat='due';});const r=A.cnRythme(f,c());
+    ok('une étape « à l’échéance » sans minuteur lié n’est pas convertie à la lecture', r.m===''&&its().every(x=>x.repeat==='due'));}}
   /* A1192 — SUPPRIMER UN MINUTEUR, UN COMPTEUR, UNE COMPLICATION, UN REPÈRE NE TOUCHE QUE SES LIENS. */
   group('A1192 — une suppression emporte ses liens, jamais une étape ni le lien d’à côté');
   {const mk=()=>A.migrate({id:'d1',title:'T',start:'b1',blocks:[
