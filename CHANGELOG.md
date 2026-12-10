@@ -1,5 +1,25 @@
 # Journal des modifications
 
+## [6.23.1] — 2026-12-10
+Retour de l'auteur sur la v6.23.0 : « Terminé » sur le compteur ouvert depuis « Revient » fermait toutes les
+fenêtres. Le même défaut a été cherché dans toute l'app (A1198, `docs/decisions/lot-v6-23-1.md`). Rien à faire sur le
+serveur ; aucun changement du modèle.
+
+- **Une fenêtre ouverte depuis une autre y revient.** Depuis la feuille d'une étape, « Revient » ouvre le compteur ;
+  « Terminé », ✕ ou Échap ramènent à l'étape. Même chose dans l'autre sens, du compteur vers l'étape (« compté
+  par »). Le retour ne remonte que d'une fenêtre.
+- **Deux autres cas du même type corrigés.** « Écrire une remarque dans son suivi », à la fin d'une séance
+  d'« Apprendre », s'ouvre au-dessus de la séance au lieu de la remettre à zéro. « Gérer les catégories », ouvert
+  depuis la feuille « Affichage », y revient.
+- **Ce qui ne change pas** : quatre fenêtres mènent à un autre lieu et ne sont pas des sous-fenêtres. Ce sont la page
+  Veille depuis « Veille et IA », « Se connecter » depuis « Où sont mes données », « Rejoindre une session » et
+  « Revoir l'accueil ».
+- **La feuille d'une étape suit les maquettes de la piste A** sur trois points :
+  - la rangée « Revient » dit « pour les 2 étapes qui le comptent » ;
+  - le titre « Quand la proposer » ne porte plus « · le bloc se répète » ;
+  - une phrase sous la liste « Revient » rappelle les choix possibles.
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.23.0] — 2026-12-10
 Le moment d'une étape se règle sous un seul titre, après la question de l'auteur (« C'est quoi la différence entre
 "Puis revient" et "revient après 4 min" ? ») : piste A retenue sur maquette (A1197, `docs/decisions/lot-v6-23.md`).
@@ -258,24 +278,4 @@ par l'auteur. Rien à faire sur le serveur ; aucun changement du modèle.
   L'Anaphylaxie d'exemple était déjà écrite ainsi : son bouton dit « Pas encore » puis « Délai écoulé », d'après le
   minuteur de réévaluation.
 - **Pas encore fait** (maquette) : la disposition tablette et bureau, les étapes refaites, « Régler les gestes ».
-- **Non vérifié** : WebKit (absent du poste).
-
-## [6.16.0] — 2026-12-07
-Une étape revient « un passage sur N » et ne retient plus « Continuer » (A1173-A1175, `docs/decisions/lot-v6-16.md`),
-après un arrêt cardiaque réel. Rien à faire sur le serveur ; le modèle gagne un champ (`every`), aucun n'est retiré.
-
-- **Le défaut signalé.** Dans l'ACR, l'adrénaline revenait à l'échéance d'un minuteur de 4 min relancé par sa coche,
-  donc décalé du cycle de 2 min : elle devenait due au milieu d'un cycle, « Continuer » disparaissait sous le doigt,
-  et rien ne disait si le passage suivant était le sien.
-- **« Puis revient : un passage sur… »** (éditeur, réglages de l'étape, de 2 à 9). Le compte part de la dernière coche
-  et réunit les étapes dont la coche lance le même minuteur ou compte sur le même compteur : l'adrénaline du bloc
-  choquable et celle du bloc non choquable sont comptées ensemble.
-- **Elle ne bloque jamais.** Hors de son tour, l'étape est estompée, « Pas encore » écrit au-dessus, et se coche
-  d'un toucher. À son tour elle revient pleine, « C'est le moment » en bleu. Dessous, « dernière fois il y a 02:55 »,
-  lu sur le minuteur que sa coche lance. Dans les deux cas « Continuer » ne l'attend pas ; non faite, elle
-  reste due au passage suivant.
-- **Sur « Analyse du rythme »**, une ligne « Adrénaline au prochain passage », seulement quand c'est le prochain.
-- **L'ACR d'exemple** passe à un passage sur deux. **Une aide que vous avez déjà n'est pas modifiée** : ouvrez l'étape
-  dans l'éditeur, « Puis revient », « Un passage sur… ». La consigne donnée à une IA connaît le nouveau réglage.
-- **Inchangé** : « à l'échéance » (il retient toujours à l'échéance), « une seule fois », « au besoin ».
 - **Non vérifié** : WebKit (absent du poste).
