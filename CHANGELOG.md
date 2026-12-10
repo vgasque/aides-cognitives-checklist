@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## [6.23.0] — 2026-12-10
+Le moment d'une étape se règle sous un seul titre, après la question de l'auteur (« C'est quoi la différence entre
+"Puis revient" et "revient après 4 min" ? ») : piste A retenue sur maquette (A1197, `docs/decisions/lot-v6-23.md`).
+Rien à faire sur le serveur ; aucun champ du modèle ne change.
+
+- **« Quand la proposer »** : sur la feuille d'une étape, deux lignes, **Commence** puis **Revient**, après « Ce que
+  fait la coche ». Commence est une liste pour toutes les étapes. La grille de quatre cases « Puis revient » disparaît.
+- **Une étape qui compte un geste suit le rythme de son compteur.** Revient y est une rangée qui le dit (« Après
+  4 min », « Un passage sur 2 ») et mène au compteur : il n'y a plus deux réglages qui peuvent se contredire. Régler le
+  compteur « après un délai » fait revenir ces étapes à l'échéance de son minuteur (avant, elles perdaient leur
+  rythme). « Quand on veut » leur rend le rythme qu'elles avaient (« une fois », « à la demande »).
+- **Les autres étapes** gardent une liste : à chaque passage, à l'échéance d'un minuteur lié, une seule fois, à la
+  demande. Si l'étape compte un geste sans rythme, la liste peut régler le compteur sans quitter la feuille.
+- **Une aide d'avant n'est pas modifiée en douce.** Si une étape dit autre chose que son compteur, la feuille l'écrit
+  et propose « Suivre le compteur ». En session, rien ne change tant qu'on n'a pas touché ce bouton.
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.22.2] — 2026-12-09
 Chasse aux bugs du 09/12/2026 (A1196, `docs/decisions/lot-v6-22-2.md`). Rien à faire sur le serveur ; aucun changement
 du modèle.
@@ -261,16 +278,4 @@ après un arrêt cardiaque réel. Rien à faire sur le serveur ; le modèle gagn
 - **L'ACR d'exemple** passe à un passage sur deux. **Une aide que vous avez déjà n'est pas modifiée** : ouvrez l'étape
   dans l'éditeur, « Puis revient », « Un passage sur… ». La consigne donnée à une IA connaît le nouveau réglage.
 - **Inchangé** : « à l'échéance » (il retient toujours à l'échéance), « une seule fois », « au besoin ».
-- **Non vérifié** : WebKit (absent du poste).
-
-## [6.15.2] — 2026-12-07
-Chasse aux bugs du 07/12/2026 (A1172, `docs/decisions/lot-v6-15-2.md`). Rien à faire sur le serveur ; aucun changement
-du modèle.
-
-- **La corbeille compte ses jours au calendrier.** Un élément supprimé la veille à 23 h se disait, le lendemain matin,
-  « supprimé aujourd'hui · effacé dans 30 jours » : les jours se comptaient en tranches de 24 h. Il se dit maintenant
-  « supprimé hier · effacé dans 29 jours », comme l'historique des sessions dit « Hier ». Le moment où l'élément est
-  effacé ne change pas.
-- **Regardé sans défaut trouvé** : les gestes de la corbeille, quatorze écrans à cinq tailles et deux zooms, 7 000
-  touchers au hasard dans l'app et 2 000 dans l'éditeur de protocole.
 - **Non vérifié** : WebKit (absent du poste).
