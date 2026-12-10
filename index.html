@@ -332,7 +332,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-WFFUC+TaPZDakfadeP0Z/wrxmxjsLRS+Idj1BYKYzUE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-W5OtZ7b+IMmZPqA3b9AI728HO1jvHQU7I1eQj7c2dns='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -12037,6 +12037,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   <div class="ai-top"><h3 id="suiviModalTitle">À faire</h3><button class="ai-x" aria-label="Fermer">×</button></div>
   <div class="ai-body" id="suiviView"></div>
 </div></div>
+<!-- A853 : la révision. Une fenêtre-page au téléphone, une page de la colonne au bureau (comme « À faire », A628).
+     A1198 : déclarée AVANT la fenêtre d’une note, qui s’ouvre depuis elle (« Écrire une remarque », A616). -->
+<div class="ai-modal page" id="apprModal" role="dialog" aria-modal="true" aria-labelledby="apprModalTitle"><div class="ai-card">
+  <div class="ai-top"><h3 id="apprModalTitle">Apprendre</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-body" id="apprView"></div>
+</div></div>
 <div class="ai-modal" id="suiviEdModal" role="dialog" aria-modal="true" aria-labelledby="suiviEdTitle"><div class="ai-card">
   <div class="ai-top"><h3 id="suiviEdTitle">Nouvelle note</h3><button class="ai-x" aria-label="Fermer">×</button></div>
   <div class="ai-body" id="suiviEdBody"></div>
@@ -12048,11 +12054,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
 <div class="ai-modal page" id="veilleModal" role="dialog" aria-modal="true" aria-labelledby="veilleModalTitle"><div class="ai-card">
   <div class="ai-top"><h3 id="veilleModalTitle">Veille</h3><button class="ai-x" aria-label="Fermer">×</button></div>
   <div class="ai-body" id="veilleView"></div>
-</div></div>
-<!-- A853 : la révision. Une fenêtre-page au téléphone, une page de la colonne au bureau (comme « À faire », A628). -->
-<div class="ai-modal page" id="apprModal" role="dialog" aria-modal="true" aria-labelledby="apprModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="apprModalTitle">Apprendre</h3><button class="ai-x" aria-label="Fermer">×</button></div>
-  <div class="ai-body" id="apprView"></div>
 </div></div>
 <!-- A854 : l'IA par copier-coller. Déclarées APRÈS la veille et « Apprendre » : elles s'ouvrent depuis elles (A616). -->
 <div class="ai-modal" id="iaSetModal" role="dialog" aria-modal="true" aria-labelledby="iaSetTitle"><div class="ai-card">
@@ -12307,7 +12308,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.23.0';
+const APP_VERSION='6.23.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -16476,7 +16477,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
     if(apprNon(id)){delete appr.non[id];toast('« '+(String(en.title||'').trim()||'Sans titre')+' » sera de nouveau proposé.',3000,true);}
     else{appr.non[id]=1;toast('« '+(String(en.title||'').trim()||'Sans titre')+' » ne sera plus proposé. Vous pouvez toujours le choisir.',4000,true);}
     apprSave();apprRepaint();return;}
-  if((b=cl('[data-apnoter]'))){const id=b.dataset.apnoter;apprModal.classList.remove('on');apprHome();suiviEdOpen({ent:id,k:'note'});return;}   // la fenêtre de la note est déclarée AVANT « Apprendre » (A616) : on la ferme
+  if((b=cl('[data-apnoter]'))){suiviEdOpen({ent:b.dataset.apnoter,k:'note'});return;}   // A1198 : la note s'ouvre AU-DESSUS de la séance, qui reste là quand on la ferme
   if((b=cl('[data-apopen]'))){const id=b.dataset.apopen,run=_ap.v==='run';apprModal.classList.remove('on');if(fiches.some(x=>x.id===id))openRead(id);else openProtocolRead(id);
     if(run)toast('La séance reste ouverte : vous la retrouvez dans « Apprendre ».',4000,true);return;}   // A907
   const x=_ap.v==='run'?_ap.exos[_ap.i]:null;if(!x)return;
@@ -22287,9 +22288,13 @@ function syncNewBtn(){const hn=document.getElementById('hdrNew');if(!hn)return;
   hn.hidden=false;
   hn.title=state.section==='protocols'?'Créer un protocole':'Créer une aide cognitive';
   hn.onclick=()=>openCreateDlg();}   // dialogue « Créer » (SPEC §2.1) : 3 méthodes
-function openHomeMgr(){if(!mgrDeux()){if(catMgrOn())openCatMgr();return;}
+function openHomeMgr(){_vsRet=null;if(!mgrDeux()){if(catMgrOn())openCatMgr();return;}
   mgrSheet.classList.add('on');paintMgrSheet();}
-function closeMgrSheet(){mgrSheet.classList.remove('on');}
+function closeMgrSheet(){mgrSheet.classList.remove('on');vsRevient(mgrSheet);}
+/* A1198 — « Gérer… » ouvert depuis la feuille « Affichage » y revient quand on le ferme (une feuille ouverte depuis
+   une autre y revient). `_vsRet` retient la fenêtre ouverte et le rendu de la feuille ; ouvert d'ailleurs, rien. */
+let _vsRet=null;
+function vsRevient(el){const r=_vsRet;if(!r||r.el!==el)return;_vsRet=null;openViewSheet(r.rr);}
 function paintMgrSheet(){const b=document.getElementById('mgrSheetBody');if(!b)return;
   const vis=(fiches||[]).concat(protocols||[]).filter(x=>x&&!x.deletedAt);
   const num=n=>`<span class="hs-n">${n}</span>`;
@@ -36467,8 +36472,8 @@ function stepSetHtml(f,b,i){const it=bItems(b)[i]||{},s=String(stepsOf(b)[i]||''
   /* A1194 — une étape qui COMPTE un geste ne règle plus son retour ici : le rythme est celui du compteur, redit en
      une ligne qui mène à sa feuille. « Un passage sur… » quitte alors la grille (il s'écrit sur le compteur, pour
      toutes les étapes qui le comptent) ; les autres moments restent, tant que le geste revient « quand on veut ». */
-  const C=it.counts&&cs.find(c=>c.id===it.counts),ry=C&&cnRythme(f,C),cnm=C&&(tmLabelParts(C.label).name||'Compteur');
-  const ryRow=C?`<button type="button" class="cn-use sst-ry" data-sstcn="${esc(C.id)}" aria-label="Ouvrir le compteur ${esc(guil(cnm))}"><span><b>${esc(cnRythmeLbl(ry))}</b><small>réglé sur le compteur ${esc(guil(cnm))}${ry.m!=='delai'&&T?' · son ＋ relance '+esc(guil(tmName(T))):''}</small></span>${uiIcon('chev',14,{sw:2.2,cls:''})}</button>`+(tmCyc(T)?lkWarnHtml():''):'';
+  const C=it.counts&&cs.find(c=>c.id===it.counts),ry=C&&cnRythme(f,C),cnm=C&&(tmLabelParts(C.label).name||'Compteur'),nC=C?cnItems(f,C.id).length:0;
+  const ryRow=C?`<button type="button" class="cn-use sst-ry" data-sstcn="${esc(C.id)}" aria-label="Ouvrir le compteur ${esc(guil(cnm))}"><span><b>${esc(cnRythmeLbl(ry))}</b><small>réglé sur le compteur ${esc(guil(cnm))}${nC>1?', pour les '+nC+' étapes qui le comptent':''}${ry.m!=='delai'&&T?' · son ＋ relance '+esc(guil(tmName(T))):''}</small></span>${uiIcon('chev',14,{sw:2.2,cls:''})}</button>`+(tmCyc(T)?lkWarnHtml():''):'';
   /* A1197 — « QUAND LA PROPOSER » : un titre, deux lignes, Commence puis Revient. Une étape qui compte un geste réglé
      « un passage sur N » ou « après un délai » REVIENT comme le geste : la ligne mène au compteur, et l'étape suit seule
      (`cnRythmeSet` écrit `pass` ou `due`). Sinon « Revient » est une liste ; pour un geste compté, ses deux dernières
@@ -36477,7 +36482,7 @@ function stepSetHtml(f,b,i){const it=bItems(b)[i]||{},s=String(stepsOf(b)[i]||''
   const ryOk=C&&ry.m?(ry.m==='pass'?'pass':'due'):null,ecart=ryOk&&r!==ryOk;
   const rpo=C?[['','À chaque passage']].concat(tid&&!ry.m?[['due','À l’échéance de « '+esc(tmName(T))+' »']]:[],[['once','Une seule fois'],['need','Au besoin'],['cn:pass','Un passage sur… (sur le compteur)'],['cn:delai','Après un délai… (sur le compteur)']])
     :[['','À chaque passage'],['pass','Un passage sur…'],['due',T?'À l’échéance de « '+esc(tmName(T))+' »':'À l’échéance (aucun minuteur lié)'],['once','Une seule fois'],['need','Au besoin']];
-  const MOM=it.review||!(loop||fr||r||(C&&ry.m))?'':`<h4 class="sst-h">Quand la proposer${loop?' <i>· le bloc se répète</i>':''}</h4>`
+  const MOM=it.review||!(loop||fr||r||(C&&ry.m))?'':`<h4 class="sst-h">Quand la proposer</h4>`
     +`<label class="ry-l" for="sstFrSel">Commence</label><select id="sstFrSel" class="sst-sel${fr?' on':''}" data-ssfromsel><option value="0"${fr?'':' selected'}>Dès le 1ᵉʳ passage</option><option value="1"${fr?' selected':''}${cs.length?'':' disabled'}>À partir d’un compte</option></select>`
     +(fr?`<div class="sst-in"><select class="sst-sel" data-momfr aria-label="Compteur">${cs.map(c=>`<option value="${esc(c.id)}"${c.id===fr.counter?' selected':''}>${esc(tmLabelParts(c.label).name||'Compteur')}</option>`).join('')}</select>`
       +numStpHtml('data-ssn','n',fr.n,'Seuil du compteur')+`</div>`
@@ -36486,6 +36491,7 @@ function stepSetHtml(f,b,i){const it=bItems(b)[i]||{},s=String(stepsOf(b)[i]||''
       +(ecart?`<p class="sst-note ko">△ Dans le bloc, cette étape revient encore « ${esc((rpo.find(x=>x[0]===r)||['','à chaque passage'])[1].toLowerCase())} ».</p><div class="sst-mk"><button type="button" class="btn sm" data-sstalign>Suivre le compteur</button></div>`:'')
       :`<label class="ry-l" for="sstRpSel">Revient</label><select id="sstRpSel" class="sst-sel${r?' on':''}" data-ssrpsel>${rpo.map(([v,l])=>`<option value="${v}"${v===r?' selected':''}${v==='due'&&!tid&&r!=='due'?' disabled':''}>${l}</option>`).join('')}</select>`
       +(r==='pass'&&!C?`<div class="sst-in"><span class="sst-tl">Un passage sur</span>`+numStpHtml('data-ssev','n',momEvery(it),'Nombre de passages')+`</div><p class="sst-note">${momEvery(it)===2?'Un passage sur deux':'Un passage sur '+momEvery(it)} après la première fois${c1.length===1?' — avec « '+esc(tmName(c1[0]))+' », environ toutes les '+durTxt(c1[0].seconds*momEvery(it)):''}. Les étapes dont la coche lance le même minuteur ou compte sur le même compteur sont comptées ensemble.</p>`:'')
+      +(!r?`<p class="sst-note">${C?'Au choix : à chaque passage, une seule fois, au besoin — ou un rythme réglé sur le compteur (un passage sur N, après un délai).':'Au choix : à chaque passage, un passage sur N, à l’échéance d’un minuteur, une seule fois, au besoin.'}</p>`:'')   // A1198 : la phrase de la maquette A2
       +(r==='due'&&!tid?'<p class="sst-note ko">△ La coche ne relance aucun minuteur : l’étape est lue « à chaque passage ».</p>':''));
   return `<p class="sst-step">${esc(String(it.do||'').trim()||'Étape '+(i+1))}${String(it.expect||'').trim()?' — '+esc(it.expect):''}</p>`
     +`<h4 class="sst-h" id="sstImp">Importance</h4>`+segHtml('ssreg','sstImp',[[0,'Normale'],[1,'△ Vigilance'],[2,uiIcon('warn',14)+' Critique']],reg)
@@ -36525,9 +36531,16 @@ function stepSetPaint(focus){const c=stepSetCtx();if(!c){stepSetClose();return;}
   if(focus){const e=bd.querySelector(focus);if(e)e.focus();}}
 function stepSetOpen(bid,i){_sst={bid,i};stepSetPaint();stepSetEl().classList.add('on');}
 // Le bouton d'origine a été remplacé par le re-rendu : le focus revient à son successeur.
-function stepSetClose(){const k=_sst;_sst=null;
-  const nb=k&&main.querySelector(stepRowSel(k.bid,k.i)+' .li-set');if(nb)_modalReturnFocus=nb;
-  stepSetEl().classList.remove('on');}
+function stepSetClose(){const k=_sst;_sst=null;const back=k&&k.ret&&tmSetPeut(k.ret)?k.ret:null;
+  const nb=!back&&k&&main.querySelector(stepRowSel(k.bid,k.i)+' .li-set');if(nb)_modalReturnFocus=nb;
+  stepSetEl().classList.remove('on');
+  if(back){modalHandoffClose(null);tmSetOpen(back.k,back.i);_tms.ret=null;}}   // A1198 : ouverte depuis un compteur, elle y revient
+/* A1198 — UNE FEUILLE OUVERTE DEPUIS UNE AUTRE Y REVIENT. L'étape et le compteur se passent la main (l'une ferme,
+   l'autre ouvre : elles ne peuvent pas s'empiler dans les deux sens). La feuille ouverte retient d'où elle vient
+   (`ret`) ; « Terminé », ✕, Échap, le voile ou le geste vers le bas la referment sur celle-là, repeinte. Un seul cran :
+   on revient à la feuille d'avant, jamais plus loin. Ce qui n'existe plus (étape ou compteur supprimé) ne rouvre rien. */
+function stepSetPeut(r){const k=_sst;_sst={bid:r.bid,i:r.i};const ok=!!stepSetCtx();_sst=k;return ok;}
+function tmSetPeut(r){const k=_tms;_tms={k:r.k,i:r.i};const ok=!!tmSetCtx();_tms=k;return ok;}
 // Un réglage : le brouillon change, l'éditeur se re-rend ancré sur la rangée, la feuille se repeint (focus gardé).
 function stepSetApply(focus,lk){const k=_sst;keepAnchor(stepRowSel(k.bid,k.i),renderEditor);
   if(lk){const w=main.querySelector(stepRowSel(k.bid,k.i)+' .li-chip.lk');if(w)w.classList.add('wt-new');}   // A378 : la pastille naît
@@ -36538,7 +36551,7 @@ function stepSetApply(focus,lk){const k=_sst;keepAnchor(stepRowSel(k.bid,k.i),re
     if(d.ssreg!=null){const x=stepText(String(stepsOf(b)[i]||''));setStepStr(b,i,[x,'△ '+x,'⚠ '+x][+d.ssreg]);stepSetApply('[data-ssreg="'+d.ssreg+'"]');}
     else if(d.sst){const k=d.sst==='mem'?'memory':'dual';it[k]=!it[k];stepSetApply('[data-sst="'+d.sst+'"]');}
     else if(t.dataset.sstcn){const ci=(f.counters||[]).findIndex(x=>x&&x.id===t.dataset.sstcn);   // A440 : vers le compteur — sa feuille (A938)
-      _sst=null;modalHandoffClose(stepSetEl());if(ci>=0)tmSetOpen('n',ci);}
+      const s=_sst;_sst=null;modalHandoffClose(stepSetEl());if(ci>=0){tmSetOpen('n',ci);_tms.ret={bid:s.bid,i:s.i};}}   // A1198 : le compteur reviendra à l'étape
     else if(t.dataset.sstmk){const l=stepText(String(stepsOf(b)[i]||'')).trim().slice(0,40);
       if(t.dataset.sstmk==='n'){const o=newCounterObj(l);(f.counters=f.counters||[]).push(o);it.counts=o.id;}
       else{const o=newTimerObj(120,l);(f.timers=f.timers||[]).push(o);it.starts=o.id;}
@@ -36761,8 +36774,10 @@ function tmSetOpen(k,i,neuf){_tms={k,i:+i,court:null};tmSetPaint();tmSetEl().cla
 /* Fermer : le champ en cours rend sa valeur (blur → change → l'éditeur se relit, A716), puis le focus revient à la
    rangée — la NOUVELLE, l'ancienne a été remplacée par le rendu. */
 function tmSetClose(){const a=document.activeElement,m=tmSetEl();if(a&&m.contains(a)&&a.matches('input,select'))a.blur();
-  const k=_tms;_tms=null;const nb=k&&main.querySelector(tmRowSel(k.k,k.i)+' .tmr-b');if(nb)_modalReturnFocus=nb;
-  m.classList.remove('on');}
+  const k=_tms;_tms=null;const back=k&&k.ret&&stepSetPeut(k.ret)?k.ret:null;
+  const nb=!back&&k&&main.querySelector(tmRowSel(k.k,k.i)+' .tmr-b');if(nb)_modalReturnFocus=nb;
+  m.classList.remove('on');
+  if(back){modalHandoffClose(null);stepSetOpen(back.bid,back.i);}}   // A1198 : ouverte depuis une étape, elle y revient
 // A716 — l'éditeur se relit derrière la feuille (étapes liées, réglages, jalons, rangée) ; la feuille n'est pas touchée.
 function tmSetRedoEd(){if(!edKind()||!state.draft)return;const k=_tms;if(k)keepAnchor(tmRowSel(k.k,k.i),renderEditor);else renderEditor();}
 // Un réglage qui change la feuille elle-même (interrupteur, cible, lien) : l'éditeur, puis la feuille, focus gardé.
@@ -36804,15 +36819,16 @@ function tmSetApply(focus){tmSetRedoEd();tmSetPaint(focus);}
     else if(d.tmscible!=null)openCxTargetPicker(f,i,()=>tmSetApply('[data-tmscible]'),t);
     else if(d.tmslier!=null)tmLierEtape(f,o,t);
     else if(t.dataset.tmsgo){const v=t.dataset.tmsgo,ty=v[0],r=v.slice(2);
-      if(ty==='n'){_tms={k:'n',i:+r,court:null};tmSetPaint();return;}
-      tmSetClose();modalHandoffClose(null);
-      if(ty==='s'){const j=r.lastIndexOf('|');stepSetOpen(r.slice(0,j),+r.slice(j+1));}
+      if(ty==='n'){_tms={k:'n',i:+r,court:null,ret:_tms.ret};tmSetPaint();return;}
+      const de={k:_tms.k,i:_tms.i};_tms.ret=null;tmSetClose();modalHandoffClose(null);
+      if(ty==='s'){const j=r.lastIndexOf('|');stepSetOpen(r.slice(0,j),+r.slice(j+1));_sst.ret=de;}   // A1198
       else{const el=main.querySelector('.blk[data-bid="'+CSS.escape(r)+'"]');if(el){edReveal(el);revGoFlash(el);}}}
-    else if(t.dataset.cuse){const v=t.dataset.cuse,j=v.lastIndexOf('|');tmSetClose();modalHandoffClose(null);stepSetOpen(v.slice(0,j),+v.slice(j+1));}
+    else if(t.dataset.cuse){const v=t.dataset.cuse,j=v.lastIndexOf('|'),de={k:_tms.k,i:_tms.i};_tms.ret=null;tmSetClose();modalHandoffClose(null);stepSetOpen(v.slice(0,j),+v.slice(j+1));_sst.ret=de;}   // A1198
     else if(d.tmsdel!=null){const L=k==='x'?f.excursions:k==='n'?f.counters:f.timers,w=tmKind(k,o);L.splice(i,1);
       {const nf=k==='n'&&_tms.mem&&_tms.mem.neuf;if(nf&&!tmLanceurs(f,nf).length)f.timers=(f.timers||[]).filter(t=>t&&t.id!==nf);}   // A1194 : le minuteur que cette feuille venait de créer pour le délai part avec le geste
       const r=edLiensOk(f);   // A1192 : les liens partent avec l'objet, tout de suite — l'éditeur montre ce qui sera publié
-      _tms=null;modalHandoffClose(tmSetEl());keepAnchor('[data-edsec="'+(k==='x'?'cx':'tools')+'"]',renderEditor);
+      const back=_tms.ret;_tms=null;modalHandoffClose(tmSetEl());keepAnchor('[data-edsec="'+(k==='x'?'cx':'tools')+'"]',renderEditor);
+      if(back&&stepSetPeut(back))stepSetOpen(back.bid,back.i);   // A1198 : supprimé depuis une étape, on revient à l'étape
       toast((w==='x'?'Complication supprimée':w==='n'?'Compteur supprimé':w==='w'?'Chronomètre supprimé':'Minuteur supprimé')+tmDelDit(r)+' — ↶ pour annuler.');}});}}
 /* A1192 — ce qu'une suppression a détaché, en mots ; les étapes restent toutes. */
 function tmDelDit(r){const p=[],n=(r.liens||0)+(r.seuils||0);
@@ -39956,7 +39972,8 @@ function paintViewSheet(){const body=document.getElementById('viewSheetBody');if
     state.homeLib=v==='*'?null:v;state.libLimit=LIB_PAGE;viewSheetRedo();paintViewSheet();});
   body.querySelectorAll('[data-cat]').forEach(x=>x.onclick=()=>{const c=x.dataset.cat;state.cat=(c&&state.cat===c)?'':c;state.libLimit=LIB_PAGE;
     viewSheetRedo();paintViewSheet();});
-  const cm=body.querySelector('[data-catmgr]');if(cm)cm.onclick=()=>{closeViewSheet();openHomeMgr();};   // la feuille « Gérer » (A287) ou le gestionnaire, selon ce qui se gère
+  const cm=body.querySelector('[data-catmgr]');if(cm)cm.onclick=()=>{const rr=_viewRerender;closeViewSheet();openHomeMgr();
+    const el=mgrSheet.classList.contains('on')?mgrSheet:catModal.classList.contains('on')?catModal:null;if(el)_vsRet={el,rr};};   // la feuille « Gérer » (A287) ou le gestionnaire, selon ce qui se gère
   paintViewFoot();}
 /* LE PIED ANNONCE LE RÉSULTAT — le compte de la liste RÉELLEMENT rendue dessous, jamais un second
    comptage qui pourrait diverger. « Tout effacer » ne paraît que s'il y a un filtre à effacer. */
@@ -39999,7 +40016,8 @@ function closeCatMgr(){catModal.classList.remove('on');_catScopeForce=undefined;
   // (les catégories neuves doivent paraître dans ses menus), et surtout on ne re-rend PAS la
   // vue de fond, qui la détruirait sous elle.
   if(document.getElementById('impModal').classList.contains('on')){paintImpList();return;}
-  if(state.view==='edit')renderEditor();else if(state.view==='protocolEdit')renderProtocolEdit();else if(state.view==='library')renderLibrary();}
+  if(state.view==='edit')renderEditor();else if(state.view==='protocolEdit')renderProtocolEdit();else if(state.view==='library')renderLibrary();
+  vsRevient(catModal);}   // A1198
 /* SECTIONS PAR BIBLIOTHÈQUE (signalé à l'usage) : sur « Toutes », le gestionnaire liste chaque
    périmètre sous son propre intitulé, avec sa palette et son « ＋ Ajouter » — c'est le seul
    endroit où deux catégories homonymes se distinguent (la colonne gauche, elle, les fusionne :

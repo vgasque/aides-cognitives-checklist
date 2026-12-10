@@ -5473,6 +5473,70 @@ await sec('v6.23 · A1197 — « Quand la proposer » : l’étape suit son comp
 }
 });
 
+/* A1198 — UNE FEUILLE OUVERTE DEPUIS UNE AUTRE Y REVIENT. Signalé par l'auteur : toucher « Revient » ouvre le compteur,
+   et son « Terminé » fermait tout. Témoins : étape → compteur → Terminé (et Échap) rend l'étape ; compteur → étape → ✕
+   rend le compteur ; un seul cran ; la remarque écrite depuis « Apprendre » s'ouvre AU-DESSUS de la séance, qui reste ;
+   « Gérer » ouvert depuis la feuille « Affichage » y revient. Et les écarts aux maquettes de la piste A. */
+await sec('v6.23.1 · A1198 — une feuille ouverte depuis une autre y revient', async () => {
+{
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  const r=await page.evaluate(async()=>{const o={},on=id=>document.getElementById(id).classList.contains('on'),sp=x=>String(x||'').replace(/[\u00a0\u202f]/g,' ');
+    const f0=fiches.find(x=>/Arrêt cardiaque/.test(x.title));await openEdit(f0.id);await __acCalme(700);
+    const d=state.draft,C=d.counters.find(c=>/Adr/.test(c.label)),ci=d.counters.indexOf(C);
+    let bid,i;for(const b of d.blocks){const k=bItems(b).findIndex(x=>x.counts===C.id);if(k>=0){bid=b.id;i=k;break;}}
+    const go=[...document.querySelectorAll('[data-edgo]')].find(x=>x.dataset.edgo===bid&&x.offsetParent);if(go){go.click();await __acCalme(250);}
+    stepSetOpen(bid,i);await __acCalme(300);
+    o.sous=sp(document.querySelector('#stepSetBody .sst-ry small').textContent);
+    o.titre=sp(document.querySelector('#stepSetBody .sst-h:nth-of-type(n)')&&[...document.querySelectorAll('#stepSetBody .sst-h')].map(h=>h.textContent).find(t=>/Quand/.test(t)));
+    document.querySelector('#stepSetBody [data-sstcn]').click();await __acCalme(300);
+    o.ouvre=!on('stepSetModal')&&on('tmSetModal');
+    document.querySelector('#tmSetModal .ai-x').click();await __acCalme(300);
+    o.termine=on('stepSetModal')&&!on('tmSetModal');
+    document.querySelector('#stepSetBody [data-sstcn]').click();await __acCalme(300);
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(300);
+    o.echap=on('stepSetModal')&&!on('tmSetModal');
+    document.querySelector('#stepSetModal .ai-x').click();await __acCalme(300);
+    o.unCran=document.querySelectorAll('.ai-modal.on').length===0;
+    tmSetOpen('n',ci);await __acCalme(300);
+    const cu=document.querySelector('#tmSetBody [data-cuse],#tmSetBody [data-tmsgo^="s"]');
+    if(cu){cu.click();await __acCalme(300);document.querySelector('#stepSetModal .ai-x').click();await __acCalme(300);
+      o.inverse=on('tmSetModal')&&!on('stepSetModal');document.querySelector('#tmSetModal .ai-x').click();await __acCalme(300);}
+    o.fin=document.querySelectorAll('.ai-modal.on').length===0;
+    // une étape sans geste compté, au repos : la phrase de la maquette A2
+    let b0=null,j=-1;for(const b of d.blocks){if(b.kind==='decision'||!blkInLoop(d,b.id))continue;const k=bItems(b).findIndex(x=>!x.counts&&!x.review&&!x.repeat&&!x.from&&String(x.do||'').trim());if(k>=0){b0=b;j=k;break;}}
+    o.aide=false;if(j>=0){stepSetOpen(b0.id,j);await __acCalme(300);o.aide=/Au choix : à chaque passage, un passage sur N/.test(document.getElementById('stepSetBody').textContent);
+      document.querySelector('#stepSetModal .ai-x').click();await __acCalme(300);}
+    // « Apprendre » : la remarque au-dessus de la séance, la séance reste
+    apprOpenView();await __acCalme(300);
+    _ap={v:'fin',el:f0.id,exos:[{k:'ouv',q:'x',id:'q'}],i:0,st:null,sco:['ko']};apprRepaint();await __acCalme(300);
+    const nb=[...document.querySelectorAll('[data-apnoter]')].find(x=>x.offsetParent);
+    if(nb){nb.click();await __acCalme(400);const x=document.querySelector('#suiviEdModal .ai-x'),rc=x.getBoundingClientRect(),hit=document.elementFromPoint(rc.left+rc.width/2,rc.top+rc.height/2);
+      o.noteDessus=on('suiviEdModal')&&!!(hit&&hit.closest('#suiviEdModal'));x.click();await __acCalme(400);o.seance=_ap.v==='fin';}
+    return o;});
+  await page.setViewportSize({width:1280,height:900});await calme(page,300);
+  const r2=await page.evaluate(async()=>{const on=id=>document.getElementById(id).classList.contains('on');
+    document.querySelectorAll('.ai-modal.on .ai-x').forEach(b=>b.click());await __acCalme(300);
+    openViewSheet();await __acCalme(300);const cm=document.querySelector('#viewSheet [data-catmgr]');if(!cm)return {cm:false};
+    cm.click();await __acCalme(300);const el=['mgrSheet','catModal'].find(on);
+    document.getElementById(el).querySelector('.ai-x').click();await __acCalme(300);
+    const o={cm:true,retour:on('viewSheet')};document.querySelector('#viewSheet .ai-x').click();await __acCalme(300);
+    o.fin=document.querySelectorAll('.ai-modal.on').length===0;return o;});
+  t('A1198 · maquette A1 : « réglé sur le compteur « Adrénaline », pour les 2 étapes qui le comptent »', /réglé sur le compteur « Adrénaline », pour les 2 étapes qui le comptent/.test(r.sous), r.sous);
+  t('A1198 · maquette : le titre dit « Quand la proposer », rien de plus', r.titre==='Quand la proposer', r.titre);
+  t('A1198 · maquette A2 : sous « Revient », la phrase qui dit les choix', r.aide===true);
+  t('A1198 · « Revient » ouvre le compteur ; son « Terminé » rend l’étape', r.ouvre===true&&r.termine===true, JSON.stringify(r));
+  t('A1198 · … Échap aussi', r.echap===true);
+  t('A1198 · … un seul cran : fermer l’étape ensuite ferme tout', r.unCran===true);
+  t('A1198 · compteur → étape → ✕ rend le compteur', r.inverse===true&&r.fin===true, JSON.stringify(r));
+  t('A1198 · « Apprendre » : la remarque s’ouvre au-dessus, la séance reste quand on la ferme', r.noteDessus===true&&r.seance===true, JSON.stringify(r));
+  t('A1198 · « Gérer » ouvert depuis « Affichage » y revient', r2.cm===true&&r2.retour===true&&r2.fin===true, JSON.stringify(r2));
+  await page.close();
+}
+});
+
 await sec('v5.32 · A382 — le moment d’une étape', async () => {
 {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
