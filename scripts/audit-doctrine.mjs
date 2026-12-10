@@ -18717,6 +18717,43 @@ await sec('v6.22.1 · A1195 — Conduite : l’inset bas compté une seule fois 
   t('la rangée du bas (« Revenir à l’aide », métronome) est à 16 px du quai, pas à 16 + 34',Math.abs(g.ecart-16)<=1,g.ecart+' px');
   await page.close();
 });
+/* A1196 — CHASSE AUX BUGS DU 09/12/2026. (1) RÉTABLIR UN GESTE REND SON MINUTEUR : « Retirer » remettait à l'arrêt le
+   minuteur que le geste avait relancé, « rétablir » (le × du journal sur un repère barré) rendait le compte sans le
+   relancer — « Pas encore » disparaissait de la rangée du geste. Mesuré sur l'Anaphylaxie d'exemple (le ＋ de
+   « Adrénaline IM » relance la réévaluation). (2) À 320 px ET 130 %, LES DEUX INTERRUPTEURS DU PIED de la Conduite
+   (356 px demandés, 246 disponibles) sortaient de l'écran et la Conduite entière défilait de côté : les mots passent à
+   la ligne dans chaque bouton, côte à côte (J115). */
+await sec('v6.22.2 · A1196 — rétablir un geste relance son minuteur ; les interrupteurs de la Conduite tiennent à 320 px et 130 %', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  await ouvrirFiche(page,'Anaphylaxie');
+  await demarrerSession(page);
+  const r=await page.evaluate(async()=>{const c=Runtime.fiche.counters.find(x=>x&&x.timerId),T=()=>Runtime.timers[c.timerId];
+    const st=()=>({v:Runtime.counters[c.id]||0,run:!!T().running,depuis:T().lastStart?Date.now()-T().lastStart:-1,tag:(gstTag(c.id)||[])[1]||''});
+    document.getElementById('cbTimers').click();await __acCalme(400);
+    const b=[...document.querySelectorAll('.rt-dock [data-cninc]')].find(x=>x.dataset.cninc===c.id);b.click();await __acCalme(300);
+    const ev=(Runtime.events||[]).filter(e=>e.ref&&e.ref.type==='counter'&&e.ref.id===c.id).pop();
+    ev.t-=30000;T().lastStart-=30000;   // le geste date de 30 s : le minuteur repart de lui, pas du toucher de « rétablir »
+    const o={a:st()};
+    document.querySelector('.tk-panel [data-tkdel="'+ev.id+'"]').click();await __acCalme(300);o.b=st();
+    document.querySelector('.tk-panel [data-tkdel="'+ev.id+'"]').click();await __acCalme(300);o.c=st();o.barre=!!ev.voidAt;
+    return o;});
+  t('témoin : le ＋ du geste compte et relance son minuteur, « Pas encore »',r.a.v===1&&r.a.run&&r.a.tag==='Pas encore',JSON.stringify(r.a));
+  t('« Retirer » : le compte revient à 0, le minuteur à l’arrêt (A1177)',r.b.v===0&&!r.b.run&&!r.b.tag,JSON.stringify(r.b));
+  t('A1196 · « rétablir » : le compte revient à 1 et le minuteur repart du geste rétabli (30 s), « Pas encore » revient',
+    r.c.v===1&&!r.barre&&r.c.run&&r.c.depuis>=29000&&r.c.depuis<35000&&r.c.tag==='Pas encore',JSON.stringify(r.c));
+  await page.setViewportSize({width:320,height:640});
+  const z=await page.evaluate(async()=>{applyZoom(130);await __acCalme(400);
+    const d=document.querySelector('.rt-dock'),g=d&&d.querySelector('.rt-set .rt-togs');if(!g)return null;
+    const zb=d.getBoundingClientRect(),bs=[...g.children].map(x=>x.getBoundingClientRect());
+    return {cd:d.classList.contains('cd'),cote:bs.length===2&&Math.abs(bs[0].top-bs[1].top)<1,dedans:bs.every(b=>b.left>=zb.left-1&&b.right<=zb.right+1),
+      defile:d.scrollWidth-d.clientWidth,haut:bs.map(b=>Math.round(b.height))};});
+  t('A1196 · 320 px, 130 % : les deux interrupteurs côte à côte, dans l’écran, et la Conduite ne défile plus de côté',
+    !!z&&z.cd&&z.cote&&z.dedans&&z.defile<=0,JSON.stringify(z));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 
