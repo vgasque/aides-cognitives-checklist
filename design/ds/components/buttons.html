@@ -6349,7 +6349,7 @@
   .sst-r+.sst-r{background:linear-gradient(var(--line),var(--line)) 12px 0/calc(100% - 24px) 1px no-repeat}
   .sst-r.open{background-color:var(--amb-2)}
   .sst-rb{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;border:0;background:none;font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
-  .sst-rb:focus-visible{outline:2px solid var(--act);outline-offset:-2px;border-radius:var(--r-3)}
+  .sst-rb:focus-visible,#stepSetModal .sst-rb.dlg-ring:focus{outline:2px solid var(--act);outline-offset:-2px;border-radius:var(--r-3)}   /* dedans : `.sst-rows` coupe ce qui dépasse, l'anneau d'ouverture (A492) était rogné */
   .sst-k{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
   .sst-k small{font-size:13.5px;font-weight:600;color:var(--ink-2)}
   .sst-v{font-size:15px;font-weight:800;line-height:1.35;color:var(--act);overflow-wrap:anywhere}
@@ -6376,7 +6376,7 @@
   .sst-c.on{background:var(--act);box-shadow:none;color:var(--on-primary)}
   .sst-c[aria-disabled="true"]{color:var(--ink-soft);cursor:default}
   .sst-c:focus-visible{outline:2px solid var(--act);outline-offset:2px}
-  .sst-c.add{background:none;box-shadow:inset 0 0 0 1px var(--ctl-line);outline:1px dashed var(--ctl-line);outline-offset:-1px;color:var(--ink-2)}
+  .sst-c.add{background:none;box-shadow:none;border:1px dashed var(--ctl-line);color:var(--ink-2)}   /* un seul trait, tireté : ce qui s'ajoute (maquette Q) */
   .sst-add{margin-top:12px}
   .sst-ev{align-items:center}
   .sst-ev .sst-tl{flex:none;font-size:13.5px;font-weight:600;color:var(--ink-2)}
@@ -6385,7 +6385,13 @@
   .sst-fz i{font-style:normal;font-size:12px;font-weight:700;color:var(--ink-2)}
   .sst-fz b{display:grid;place-items:center;width:100%;height:28px;border-radius:var(--r-2);background:var(--amb-2);font-size:13.5px;color:var(--ink-soft)}
   .sst-fz b.on{background:var(--act);color:var(--on-primary)}
-  .sst-im{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .sst-im{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .sst-mi>b,.sst-mi>small{max-width:100%;overflow-wrap:break-word;hyphens:auto}
+  /* Étroit (320 px à 130 %) : trois colonnes coupaient « Étape » et débordaient la carte — une image par ligne,
+     l'image à gauche, le mot et son sens à droite. Palier de mise en page (règle 10), pas une media query. */
+  html.zw360 .sst-im{grid-template-columns:minmax(0,1fr)}
+  html.zw360 .sst-mi{display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:12px;align-items:center}
+  html.zw360 .sst-mi>.sst-mv{grid-row:1/3;width:auto;margin:0}
   .sst-mi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:8px;border:0;border-radius:var(--r-3);background:var(--work);box-shadow:inset 0 0 0 1px var(--line);font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
   .sst-mi.on{box-shadow:inset 0 0 0 2px var(--act)}
   .sst-mi:focus-visible{outline:2px solid var(--act);outline-offset:2px}
@@ -6395,7 +6401,7 @@
   .sst-mv .sst-rg{font-size:11px;letter-spacing:.02em}
   .sst-mi>b{font-size:13.5px;font-weight:800}
   .sst-mi>small{font-size:12px;font-weight:600;line-height:1.3;color:var(--ink-2)}
-  .sst-like{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:12px;padding:8px 12px;border:0;border-radius:var(--r-3);background:var(--amb-2);font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
+  .sst-like{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:12px;padding:8px 12px;border:0;border-radius:var(--r-3);background:var(--primary-soft);box-shadow:inset 0 0 0 1px var(--primary-100);font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}   /* teinte d'action : un geste proposé (maquette Q1) */
   .sst-like>span{flex:1;min-width:0}
   .sst-like b{display:block;font-size:15px;font-weight:700;overflow-wrap:anywhere}
   .sst-like small{display:block;font-size:12px;font-weight:600;color:var(--ink-2)}

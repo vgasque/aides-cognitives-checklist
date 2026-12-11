@@ -332,7 +332,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-jvyTI5/0XV+yx0cmLHGSQm5Xx6TRA+h550Icxw8ZqyU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-YBczTVHntu/buuWemYIZZ2hTAS0r/+oEUzIwybL5pzo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -6752,7 +6752,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .sst-r+.sst-r{background:linear-gradient(var(--line),var(--line)) 12px 0/calc(100% - 24px) 1px no-repeat}
   .sst-r.open{background-color:var(--amb-2)}
   .sst-rb{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;border:0;background:none;font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
-  .sst-rb:focus-visible{outline:2px solid var(--act);outline-offset:-2px;border-radius:var(--r-3)}
+  .sst-rb:focus-visible,#stepSetModal .sst-rb.dlg-ring:focus{outline:2px solid var(--act);outline-offset:-2px;border-radius:var(--r-3)}   /* dedans : `.sst-rows` coupe ce qui dépasse, l'anneau d'ouverture (A492) était rogné */
   .sst-k{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
   .sst-k small{font-size:13.5px;font-weight:600;color:var(--ink-2)}
   .sst-v{font-size:15px;font-weight:800;line-height:1.35;color:var(--act);overflow-wrap:anywhere}
@@ -6779,7 +6779,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .sst-c.on{background:var(--act);box-shadow:none;color:var(--on-primary)}
   .sst-c[aria-disabled="true"]{color:var(--ink-soft);cursor:default}
   .sst-c:focus-visible{outline:2px solid var(--act);outline-offset:2px}
-  .sst-c.add{background:none;box-shadow:inset 0 0 0 1px var(--ctl-line);outline:1px dashed var(--ctl-line);outline-offset:-1px;color:var(--ink-2)}
+  .sst-c.add{background:none;box-shadow:none;border:1px dashed var(--ctl-line);color:var(--ink-2)}   /* un seul trait, tireté : ce qui s'ajoute (maquette Q) */
   .sst-add{margin-top:12px}
   .sst-ev{align-items:center}
   .sst-ev .sst-tl{flex:none;font-size:13.5px;font-weight:600;color:var(--ink-2)}
@@ -6788,7 +6788,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .sst-fz i{font-style:normal;font-size:12px;font-weight:700;color:var(--ink-2)}
   .sst-fz b{display:grid;place-items:center;width:100%;height:28px;border-radius:var(--r-2);background:var(--amb-2);font-size:13.5px;color:var(--ink-soft)}
   .sst-fz b.on{background:var(--act);color:var(--on-primary)}
-  .sst-im{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .sst-im{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .sst-mi>b,.sst-mi>small{max-width:100%;overflow-wrap:break-word;hyphens:auto}
+  /* Étroit (320 px à 130 %) : trois colonnes coupaient « Étape » et débordaient la carte — une image par ligne,
+     l'image à gauche, le mot et son sens à droite. Palier de mise en page (règle 10), pas une media query. */
+  html.zw360 .sst-im{grid-template-columns:minmax(0,1fr)}
+  html.zw360 .sst-mi{display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:12px;align-items:center}
+  html.zw360 .sst-mi>.sst-mv{grid-row:1/3;width:auto;margin:0}
   .sst-mi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:8px;border:0;border-radius:var(--r-3);background:var(--work);box-shadow:inset 0 0 0 1px var(--line);font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
   .sst-mi.on{box-shadow:inset 0 0 0 2px var(--act)}
   .sst-mi:focus-visible{outline:2px solid var(--act);outline-offset:2px}
@@ -6798,7 +6804,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .sst-mv .sst-rg{font-size:11px;letter-spacing:.02em}
   .sst-mi>b{font-size:13.5px;font-weight:800}
   .sst-mi>small{font-size:12px;font-weight:600;line-height:1.3;color:var(--ink-2)}
-  .sst-like{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:12px;padding:8px 12px;border:0;border-radius:var(--r-3);background:var(--amb-2);font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
+  .sst-like{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:12px;padding:8px 12px;border:0;border-radius:var(--r-3);background:var(--primary-soft);box-shadow:inset 0 0 0 1px var(--primary-100);font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}   /* teinte d'action : un geste proposé (maquette Q1) */
   .sst-like>span{flex:1;min-width:0}
   .sst-like b{display:block;font-size:15px;font-weight:700;overflow-wrap:anywhere}
   .sst-like small{display:block;font-size:12px;font-weight:600;color:var(--ink-2)}
@@ -12373,7 +12379,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.24.0';
+const APP_VERSION='6.24.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -36602,14 +36608,16 @@ function stepSetHtml(f,b,i){const it=bItems(b)[i]||{},s=String(stepsOf(b)[i]||''
     +(ecart?`<p class="sst-note ko">△ Dans le bloc, cette étape revient encore « ${esc(sstPuisTxt(f,it,r))} ».</p><div class="sst-mk"><button type="button" class="btn sm" data-sstalign>Suivre le compteur</button></div>`:'')
     +(v==='due'&&!tid?'<p class="sst-note ko">△ La coche ne relance aucun minuteur : l’étape est lue « à chaque passage ».</p>':'')
     +(v==='pass'&&!C?'<p class="sst-note">Les étapes dont la coche lance le même minuteur ou compte sur le même compteur sont comptées ensemble.</p>':'');
-  const momOn=!it.review&&(loop||fr||r||(C&&ry.m));
+  /* Hors boucle, un rythme qu'on retire ne fait plus disparaître la rangée sous le doigt : ouverte, elle reste (focus
+     gardé) et dit « une fois » — elle redevient la ligne fixe à sa fermeture. */
+  const momReg=loop||fr||r||(C&&ry.m),momOn=!it.review&&(momReg||op==='mom');
   const off=(k,txt)=>`<p class="sst-note">${txt}</p><div class="sst-mk"><button type="button" class="btn sm" data-sstoff="${k}">Retirer</button></div>`;
-  const rows=row('imp','Cette étape est',SST_REG[reg][0],imp,reg?'r'+reg:'def')
-    +(it.memory?row('mem','Elle figure dans « Ne pas oublier »','',off('mem','En session, elle s’affiche aussi dans la liste « Ne pas oublier ».')):'')
-    +(it.dual?row('dual','Elle se vérifie à deux','',off('dual','En session, elle est marquée « Double contrôle » : les deux soignants la vérifient à voix haute.')):'')
+  const rows=row('imp','Cette étape est',SST_REG[reg][0]+(reg?' : '+SST_REG[reg][1]:''),imp,reg?'r'+reg:'def')
+    +(it.memory?row('mem','Elle figure','dans « Ne pas oublier »',off('mem','En session, elle s’affiche aussi dans la liste « Ne pas oublier ».')):'')
+    +(it.dual?row('dual','Elle se vérifie','à deux',off('dual','En session, elle est marquée « Double contrôle » : les deux soignants la vérifient à voix haute.')):'')
     +(it.review||op==='rev'?row('rev','Elle ouvre la revue',R?esc(R.title||'Revue'):'aucune',`<select class="sst-sel${it.review?' on':''}" data-ssrev aria-label="Revue ouverte par cette étape"><option value="">Aucune — une étape ordinaire</option>${revs.map(x=>`<option value="${esc(x.id)}"${it.review===x.id?' selected':''}>${esc(x.title||'Revue')}</option>`).join('')}</select><p class="sst-note">L’étape prend le nom de la revue ; ses hypothèses se cochent dans sa boîte, sans retenir « Continuer ».</p>`):'')
     +row('coche','La cocher',esc(sstCocheTxt(f,it)),coche,it.starts||it.counts?'':'def')
-    +(momOn?row('mom','On la propose',esc(sstMomTxt(f,it)),mom,fr||r||(C&&ry.m)?'':'def')
+    +(momOn?row('mom','On la propose',momReg?esc(sstMomTxt(f,it)):'une fois : ce bloc ne se répète pas',mom,fr||r||(C&&ry.m)?'':'def')
       :it.review?'':`<div class="sst-r sst-r0"><span class="sst-k"><small>On la propose</small><b class="sst-v">une fois : ce bloc ne se répète pas</b></span></div>`)
     +(D||op==='poso'?row('poso','Elle rappelle',D?'la dose '+esc(posoParts(v4ItemToStr(D)).name||'repère'):'aucune dose',`<select class="sst-sel${it.poso?' on':''}" data-ssposo aria-label="Repère posologique lié"><option value="">Aucun</option>${doses.map(x=>`<option value="${esc(x.id)}"${it.poso===x.id?' selected':''}>${esc(posoParts(v4ItemToStr(x)).name||stepText(v4ItemToStr(x)).slice(0,40))}</option>`).join('')}</select><p class="sst-note">En session, le repère rejoint « Repères de ce bloc » au pied du bloc, avec son état : fait · à faire · à préparer.</p>`):'');
   const add=[!it.poso&&op!=='poso'&&doses.length&&['poso','Une dose à rappeler'],!it.dual&&['dual','À vérifier à deux'],!it.memory&&['mem','Dans « Ne pas oublier »'],!it.review&&op!=='rev'&&revs.length&&['rev','Faire une revue']].filter(Boolean);

@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [6.24.1] — 2026-12-11
+La feuille « Réglages de l'étape » comparée aux maquettes retenues, puis éprouvée geste par geste (A1200,
+`docs/decisions/lot-v6-24-1.md`). Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **Aux maquettes** : la rangée d'importance dit son sens (« critique : l'oublier peut tuer ») ; « Ne pas oublier »
+  et « à deux » se lisent sur deux lignes comme les autres rangées ; les pastilles « ＋ » ont un seul trait tireté ;
+  « Régler comme… » prend la teinte bleue d'un geste proposé.
+- **Hors boucle, « On la propose » ne se ferme plus sous le doigt** quand on revient à « à chaque passage » : la
+  rangée reste ouverte, le focus aussi, et elle dit « une fois : ce bloc ne se répète pas ».
+- **À 320 px et 130 %, les trois images d'importance tiennent dans la carte** : l'une sous l'autre, sans mot coupé.
+- **L'anneau du clavier sur la première rangée se voit en entier** (il était rogné, seul un trait bleu restait).
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
+
 ## [6.24.0] — 2026-12-11
 La feuille « Réglages de l'étape » est redessinée après un audit de sa clarté et six tours de maquettes : piste Q,
 retenue par l'auteur (A1199, `docs/decisions/lot-v6-24.md`). Rien à faire sur le serveur ; aucun champ du modèle ne
@@ -265,19 +279,3 @@ minuteur (`pre`, `metro`), ignorés par une version antérieure.
 - **Pas encore fait** (maquette) : « Régler les gestes », la disposition tablette et bureau, les étapes refaites.
 - **Non vérifié** : WebKit (absent du poste), le son réel sur un téléphone.
 
-## [6.18.0] — 2026-12-07
-Au téléphone, la Conduite prend l'écran, au dessin de la maquette (A1178, `docs/decisions/lot-v6-18.md`), après le
-retour de l'auteur sur la v6.17.0. Rien à faire sur le serveur ; aucun changement du modèle.
-
-- **Un écran, plus un volet.** Quand l'aide compte un geste, toucher la capsule ouvre la Conduite sur tout l'écran :
-  « ‹ Aide » pour revenir, le nom de l'aide, la durée. La capsule n'est plus redite au-dessus, et les trois dernières
-  actions se voient sans défiler.
-- **Le cycle en très grand.** Le temps du cycle passe à 60 px, « Cycle n » dit le cycle en cours, « Cycle suivant » est
-  le bouton plein de l'écran, « Pause » une pastille à côté du temps.
-- **Des cartes blanches** pour le cycle, chaque geste et les dernières actions, comme sur la maquette.
-- **On ne perd pas l'aide.** La barre du bas reste (Fin, Tout voir, la complication, Horodater), et une rangée
-  au-dessus dit le bloc en cours et ce qui reste à cocher : la toucher y ramène.
-- **Ce qui garde le volet d'avant** : une aide sans compteur, l'exercice guidé, le téléphone couché.
-- **Pas encore fait** (maquette) : le métronome (prévu dans la carte du cycle), « Régler les gestes », la disposition
-  tablette et bureau, les étapes refaites.
-- **Non vérifié** : WebKit (absent du poste), un vrai téléphone.

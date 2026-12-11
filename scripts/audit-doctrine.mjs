@@ -5568,18 +5568,31 @@ await sec('v6.24 · A1199 — la feuille de l’étape en rangées-phrases', asy
     const lk=q('.sst-like');o.like=lk?lk.textContent.replace(/[\u00a0\u202f]/g,' '):'';
     if(lk){lk.click();await __acCalme(300);}
     o.copie=bItems(b1)[i1].dual===true&&!q('.sst-like');
+    // Hors boucle, retirer le rythme ne fait pas disparaître la rangée sous le doigt (chasse aux bugs de la v6.24).
+    stepSetClose();await __acCalme(200);
+    let H=null;d.blocks.forEach(b=>{if(H||b.kind==='decision'||blkInLoop(d,b.id))return;bItems(b).forEach((it,i)=>{if(!H&&!it.review&&!it.counts)H=[b,i];});});
+    if(H){const [hb,hi]=H,it=bItems(hb)[hi];it.repeat='need';stepSetOpen(hb.id,hi);await __acCalme(300);
+      q('[data-sstrow="mom"]').click();await __acCalme(200);q('[data-ssrp=""]').click();await __acCalme(250);
+      const rb=q('[data-sstrow="mom"]');o.horsBoucle={ouverte:!!rb&&rb.getAttribute('aria-expanded')==='true',focus:document.activeElement===q('[data-ssrp=""]'),mot:rb?rb.textContent:''};
+      rb&&rb.click();await __acCalme(200);o.horsBoucle.fixe=!q('[data-sstrow="mom"]')&&!!q('.sst-r0');}
+    o.imp=(()=>{stepSetClose();return null;})();
+    stepSetOpen(b0.id,i0);await __acCalme(300);q('[data-sstrow="imp"]').click();await __acCalme(200);
     return o;});
   await page.setViewportSize({width:320,height:844});
   const r2=await page.evaluate(async()=>{applyZoom(130);await __acCalme(400);
     const t=document.getElementById('stepSetTitle'),dd=t.querySelector('.sst-do'),x=document.querySelector('#stepSetModal .sst-ok');
     const rg=document.createRange();rg.selectNodeContents(dd);const lignes=new Set([...rg.getClientRects()].map(c=>Math.round(c.top))).size;
-    const o={lignes,pleine:dd.getBoundingClientRect().width>150,dessus:x.getBoundingClientRect().bottom<=t.getBoundingClientRect().top+1};applyZoom(100);return o;});
+    const card=document.querySelector('#stepSetModal .ai-card').getBoundingClientRect(),mi=[...document.querySelectorAll('#stepSetBody .sst-mi')];
+    const o={lignes,pleine:dd.getBoundingClientRect().width>150,dessus:x.getBoundingClientRect().bottom<=t.getBoundingClientRect().top+1,
+      images:mi.length===3&&mi.every(m=>m.getBoundingClientRect().right<=card.right+0.5&&[...m.querySelectorAll('*')].every(e=>e.scrollWidth<=e.clientWidth+1||getComputedStyle(e).overflow==='visible'))&&new Set(mi.map(m=>Math.round(m.getBoundingClientRect().left))).size===1};applyZoom(100);return o;});
   t('A1199 · l’en-tête est l’étape', r.titre===true);
   t('A1199 · une seule rangée ouverte à la fois', r.uneOuverte===true);
   t('A1199 · frise « un passage sur 2 » : passages 1, 3, 5, 7', r.frise==='10101010', r.frise);
   t('A1199 · « ＋ Dans « Ne pas oublier » » pose le réglage, sa rangée paraît', r.pose===true);
   t('A1199 · … « Retirer » le rend, la pastille revient', r.retire===true);
   t('A1199 · « Régler comme « Adrénaline » du bloc … » recopie, puis s’efface', /^Régler comme « Adrénaline » du bloc/.test(r.like)&&r.copie===true, r.like);
+  t('A1199 · hors boucle, « à chaque passage » garde la rangée ouverte et le focus, dit « une fois », puis redevient la ligne fixe', !!r.horsBoucle&&r.horsBoucle.ouverte&&r.horsBoucle.focus&&/une fois/.test(r.horsBoucle.mot)&&r.horsBoucle.fixe, JSON.stringify(r.horsBoucle));
+  t('A1199 · 320 px à 130 % : les trois images d’importance l’une sous l’autre, dans la carte, rien de rogné', r2.images===true, JSON.stringify(r2));
   t('A1199 · 320 px à 130 % : le nom sur sa ligne, « Terminé » au-dessus, aucun mot coupé', r2.lignes===1&&r2.pleine&&r2.dessus, JSON.stringify(r2));
   await page.close();
 }
