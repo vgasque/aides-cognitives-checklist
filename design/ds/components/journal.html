@@ -4799,7 +4799,7 @@
      n'ont plus besoin des 32 px réservés à la pastille de 20 px : 28 (échelle fermée). */
   ol.steps:not(.rev)>li:has(>.txt>.stp-mks),:is(html.zw360,html.zw300) ol.steps:not(.rev)>li:has(>.txt>.stp-mks){padding-top:28px;align-items:flex-start}
   ol.steps:not(.rev)>li:has(>.txt>.stp-mks)>.txt{padding-top:6px}
-  ol.steps:not(.rev)>li>.txt>.stp-mks{top:17px}
+  ol.steps:not(.rev)>li>.txt>.stp-mks{top:auto;bottom:calc(100% - 29px);flex-wrap:wrap;row-gap:2px;hyphens:manual}   /* A1199 : posée par son BAS (17 + 12 : au pixel près la place d'avant) — une tête qui ne tient pas sur une ligne (« Critique · Double contrôle » à 390 px et 130 %) passe un mot entier à la ligne VERS LE HAUT, dans la réserve ; posée par le haut, elle coupait « CRI-TIQUE » et descendait sur le libellé */
   ol.steps li.mo-gone{align-items:flex-start}
   ol.steps li.mo-gone .txt{padding-top:6px;font-weight:600}   /* faite à un passage d'avant : l'encre et la graisse d'une étape cochée, la case sur sa 1ʳᵉ ligne comme ses voisines */
   ol.steps li .stp-mks .stp-mk.mo{color:var(--ink-2)}
@@ -8370,6 +8370,7 @@
      graisse selon la largeur de sa fenêtre, ce qui ne dit rien de plus et se lit comme une
      inattention (l'argument qui a fermé l'échelle typographique en v4.71.1). */
   .ai-card h3{margin:0;font-size:var(--t-step);font-weight:800;flex:1}
+  .ai-card .ai-top h3{min-width:0;overflow-wrap:anywhere;hyphens:auto}   /* A1199 : la règle de C116 enfin écrite — un titre fait d'un mot long (le nom d'une complication, « Bronchospasme réfractaire » à 320 px et 130 %) se coupe à la syllabe ; il poussait « Terminé » hors de l'écran */
   /* Fermeture des fenêtres : cible 44x44 (marges négatives -> l'en-tête de la carte ne grossit pas). */
   .ai-card .ai-x{background:none;border:0;color:var(--ink-soft);font-size:17.5px;line-height:1;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;margin:-10px -10px -10px 0;flex:none}
   .ai-card .ai-x:hover{background:var(--amb-2);color:var(--ink)}

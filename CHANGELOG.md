@@ -1,5 +1,24 @@
 # Journal des modifications
 
+## [6.23.2] — 2026-12-11
+Chasse aux bugs du 11/12/2026 (A1199, `docs/decisions/lot-v6-23-2.md`). Rien à faire sur le serveur ; aucun changement
+du modèle.
+
+- **La feuille d'une étape dit le vrai moment de l'écart.** Quand une étape compte un geste réglé « un passage sur N »
+  mais revient encore « à l'échéance » (une aide écrite avant la v6.23.0), la feuille disait « revient encore « à chaque
+  passage » ». Elle dit maintenant « revient encore à l'échéance de « Adrénaline — prochaine dose » ».
+- **« Terminé » ne sort plus de l'écran.** À 320 px et texte à 130 %, la feuille de la complication « Bronchospasme
+  réfractaire » poussait « Terminé » hors de l'écran : le titre ne se coupait pas. Un titre de feuille fait d'un mot
+  long se coupe maintenant à la syllabe (« Bronchos- / pasme »). Le défaut venait du nom écrit par l'auteur : il
+  touchait toute feuille de minuteur, de compteur ou de complication au nom long.
+- **« Critique · Double contrôle » ne couvre plus le libellé de l'étape.** En session, texte à 130 % (320 à 390 px),
+  la tête de l'étape « Adrénaline IM » se coupait en « CRI- / TIQUE » et « DOUBLE / CONTRÔLE », et sa seconde ligne se
+  posait sur « Adrénaline IM ». Un mot entier passe maintenant à la ligne, vers le haut, au-dessus du libellé. Une tête
+  qui tient sur une ligne ne bouge pas.
+- **Regardé sans défaut trouvé** : l'application parcourue au hasard par de vrais touchers et clics (320 à 1 280 px,
+  100 et 130 %, clair et sombre, téléphone couché), sans erreur de page ni défilement de côté.
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.23.1] — 2026-12-10
 Retour de l'auteur sur la v6.23.0 : « Terminé » sur le compteur ouvert depuis « Revient » fermait toutes les
 fenêtres. Le même défaut a été cherché dans toute l'app (A1198, `docs/decisions/lot-v6-23-1.md`). Rien à faire sur le
@@ -256,26 +275,3 @@ retour de l'auteur sur la v6.17.0. Rien à faire sur le serveur ; aucun changeme
 - **Pas encore fait** (maquette) : le métronome (prévu dans la carte du cycle), « Régler les gestes », la disposition
   tablette et bureau, les étapes refaites.
 - **Non vérifié** : WebKit (absent du poste), un vrai téléphone.
-
-## [6.17.0] — 2026-12-07
-La conduite, première version, au téléphone (A1176-A1177, `docs/decisions/lot-v6-17.md`), d'après la maquette validée
-par l'auteur. Rien à faire sur le serveur ; aucun changement du modèle.
-
-- **Le volet de la capsule se nomme « Conduite »**, dans cet ordre : le cycle, les gestes, les dernières actions, les
-  autres minuteurs.
-- **Le cycle.** Un minuteur bouclé est une carte pleine largeur ; dès qu'il tourne, « Cycle suivant » le fait repartir
-  maintenant et compte un cycle de plus.
-- **Un geste par rangée.** Chaque compteur montre son compte, « C'est le moment » ou « Pas encore », « dernière fois il
-  y a 03:50 », et un seul bouton (« ＋ 1 mg »). Quand le bloc en cours porte l'étape qui compte ce geste, le bouton la
-  coche : une seule trace. « − » et « Remettre à zéro » quittent ce volet (ils restent dans la colonne du bureau).
-- **« Dernières actions ».** Les trois plus récentes, chacune avec « Retirer » : le compte revient, la case se décoche,
-  le minuteur lié repart du geste qui reste. Rien n'est effacé : le repère est barré dans le journal, où on peut le
-  rétablir. Le × du journal rend maintenant lui aussi le compte.
-- **L'ACR d'exemple** : la dose d'adrénaline cochée compte « Adrénaline (mg) », qui relance « prochaine dose ». **Une
-  aide que vous avez déjà n'est pas modifiée.**
-- **La consigne donnée à une IA** connaît l'écran : un geste répété et compté s'écrit avec un compteur (`counts`,
-  `timerId`), son unité entre parenthèses (« Adrénaline (mg) » donne « ＋ 1 mg »), un seul minuteur bouclé pour le cycle.
-  L'Anaphylaxie d'exemple était déjà écrite ainsi : son bouton dit « Pas encore » puis « Délai écoulé », d'après le
-  minuteur de réévaluation.
-- **Pas encore fait** (maquette) : la disposition tablette et bureau, les étapes refaites, « Régler les gestes ».
-- **Non vérifié** : WebKit (absent du poste).

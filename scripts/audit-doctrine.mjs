@@ -18873,6 +18873,47 @@ await sec('v6.22.2 · A1196 — rétablir un geste relance son minuteur ; les in
     !!z&&z.cd&&z.cote&&z.dedans&&z.defile<=0,JSON.stringify(z));
   await page.close();
 });
+/* A1199 — CHASSE AUX BUGS DU 11/12/2026. Trois défauts reproduits et mesurés avant correction (lot-v6-23-2.md). */
+await sec('v6.23.2 · A1199 — l’écart d’une étape nomme l’échéance ; un titre long ne pousse plus « Terminé » ; la tête d’une étape ne couvre plus son libellé', async () => {
+  const page=await br.newPage({viewport:{width:320,height:700},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  /* 1. Une étape qui compte un geste réglé « un passage sur N », mais qui revient encore « à l'échéance » (aide d'avant
+        A1197) : la feuille dit l'écart avec le VRAI moment, pas « à chaque passage ». */
+  const e=await page.evaluate(async()=>{const f0=fiches.find(x=>/Arrêt cardiaque/.test(x.title));await openEdit(f0.id);await __acCalme(500);
+    const d=state.draft,b=d.blocks.filter(x=>x&&x.kind!=='decision'&&x.kind!=='review').find(x=>stepsOf(x).some(s=>/^△ Adrénaline/.test(String(s))));
+    const i=stepsOf(b).findIndex(s=>/^△ Adrénaline/.test(String(s)));stepSetOpen(b.id,i);await __acCalme(200);
+    const it=stepSetCtx().it;it.repeat='due';delete it.every;stepSetPaint();await __acCalme(200);
+    const ko=document.querySelector('#stepSetBody .sst-note.ko');const o={txt:ko&&ko.textContent};stepSetClose();await __acCalme(200);return o;});
+  t('A1199 · l’écart d’une étape « à l’échéance » nomme l’échéance (pas « à chaque passage »)',
+    !!e.txt&&/à l’échéance de « Adrénaline — prochaine dose »/.test(e.txt)&&!/chaque passage/.test(e.txt),e.txt);
+  /* 2. 320 px, 130 % : la feuille d'une complication au nom long (« Bronchospasme réfractaire ») garde « Terminé » dans
+        l'écran — le titre se coupe à la syllabe (C116). */
+  const x=await page.evaluate(async()=>{applyZoom(130);await __acCalme(300);const f0=fiches.find(x=>/Anaphylaxie/.test(x.title));await openEdit(f0.id);await __acCalme(500);
+    const k=state.draft.excursions.findIndex(c=>/Bronchospasme/.test(c.label||''));tmSetOpen('x',k);await __acCalme(300);
+    const m=document.getElementById('tmSetModal'),ok=m.querySelector('.ai-x'),top=ok.parentElement,c=m.querySelector('.ai-card').getBoundingClientRect(),r=ok.getBoundingClientRect();
+    const o={titre:document.getElementById('tmSetTitle').textContent,dedans:r.right<=c.right+0.5&&r.right<=innerWidth+0.5,deborde:top.scrollWidth-top.clientWidth};tmSetClose();await __acCalme(200);return o;});
+  t('A1199 · 320 px, 130 % : « Terminé » reste dans la feuille d’une complication au nom long',x.dedans,JSON.stringify(x));
+  /* 3. 320 et 390 px, 130 % : « Critique · Double contrôle » ne tient pas sur une ligne — la tête passe un mot entier à la
+        ligne vers le haut et ne descend jamais sur le libellé ; à 100 %, elle reste au pixel où elle était (top 17). */
+  const mesure=()=>page.evaluate(()=>{const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
+    return [...document.querySelectorAll('ol.steps:not(.rev)>li>.txt>.stp-mks')].filter(m=>m.offsetParent&&m.querySelector('.mk-dual')).map(m=>{const L=m.closest('li').getBoundingClientRect(),M=m.getBoundingClientRect();
+      let n=m.nextSibling;while(n&&!(n.nodeType===3&&n.textContent.trim()))n=n.nextSibling;const rg=document.createRange();rg.setStart(n,0);rg.setEnd(n,1);const lt=rg.getBoundingClientRect().top;
+      return {haut:+((M.top-L.top)/z).toFixed(1),bas:+((M.bottom-L.top)/z).toFixed(1),libelle:+((lt-L.top)/z).toFixed(1),mots:[...m.querySelectorAll('.stp-mk')].map(k=>Math.round(k.getBoundingClientRect().height/z))};});});
+  await page.evaluate(()=>{state.draft=null;state.view='library';render();});await calme(page,300);
+  await ouvrirFiche(page,'Anaphylaxie');await demarrerSession(page);
+  const a=await mesure();
+  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.dispatchEvent(new Event('resize')));await calme(page,300);
+  const b=await mesure();
+  await page.evaluate(()=>{applyZoom(100);window.dispatchEvent(new Event('resize'));});await calme(page,300);
+  const c=await mesure();
+  const net=L=>L.length>0&&L.every(o=>o.bas<=o.libelle-3&&o.haut>=1&&o.mots.every(h=>h<=13));
+  t('A1199 · 320 px, 130 % : « Critique · Double contrôle » au-dessus du libellé, aucun mot coupé',net(a),JSON.stringify(a));
+  t('A1199 · 390 px, 130 % : idem',net(b),JSON.stringify(b));
+  t('A1199 · 390 px, 100 % : la tête tient sur une ligne, à sa place d’avant (17 → 29, libellé à 33)',c.length>0&&c.every(o=>o.haut===17&&o.bas===29&&o.libelle===33),JSON.stringify(c));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

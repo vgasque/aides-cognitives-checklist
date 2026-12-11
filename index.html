@@ -332,7 +332,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-W5OtZ7b+IMmZPqA3b9AI728HO1jvHQU7I1eQj7c2dns='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-aUdGdzAsOq+qamLDVdRKNrwg+A+kVbq3lJJ2Yeb5ClE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -5202,7 +5202,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      n'ont plus besoin des 32 px réservés à la pastille de 20 px : 28 (échelle fermée). */
   ol.steps:not(.rev)>li:has(>.txt>.stp-mks),:is(html.zw360,html.zw300) ol.steps:not(.rev)>li:has(>.txt>.stp-mks){padding-top:28px;align-items:flex-start}
   ol.steps:not(.rev)>li:has(>.txt>.stp-mks)>.txt{padding-top:6px}
-  ol.steps:not(.rev)>li>.txt>.stp-mks{top:17px}
+  ol.steps:not(.rev)>li>.txt>.stp-mks{top:auto;bottom:calc(100% - 29px);flex-wrap:wrap;row-gap:2px;hyphens:manual}   /* A1199 : posée par son BAS (17 + 12 : au pixel près la place d'avant) — une tête qui ne tient pas sur une ligne (« Critique · Double contrôle » à 390 px et 130 %) passe un mot entier à la ligne VERS LE HAUT, dans la réserve ; posée par le haut, elle coupait « CRI-TIQUE » et descendait sur le libellé */
   ol.steps li.mo-gone{align-items:flex-start}
   ol.steps li.mo-gone .txt{padding-top:6px;font-weight:600}   /* faite à un passage d'avant : l'encre et la graisse d'une étape cochée, la case sur sa 1ʳᵉ ligne comme ses voisines */
   ol.steps li .stp-mks .stp-mk.mo{color:var(--ink-2)}
@@ -8773,6 +8773,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      graisse selon la largeur de sa fenêtre, ce qui ne dit rien de plus et se lit comme une
      inattention (l'argument qui a fermé l'échelle typographique en v4.71.1). */
   .ai-card h3{margin:0;font-size:var(--t-step);font-weight:800;flex:1}
+  .ai-card .ai-top h3{min-width:0;overflow-wrap:anywhere;hyphens:auto}   /* A1199 : la règle de C116 enfin écrite — un titre fait d'un mot long (le nom d'une complication, « Bronchospasme réfractaire » à 320 px et 130 %) se coupe à la syllabe ; il poussait « Terminé » hors de l'écran */
   /* Fermeture des fenêtres : cible 44x44 (marges négatives -> l'en-tête de la carte ne grossit pas). */
   .ai-card .ai-x{background:none;border:0;color:var(--ink-soft);font-size:17.5px;line-height:1;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;margin:-10px -10px -10px 0;flex:none}
   .ai-card .ai-x:hover{background:var(--amb-2);color:var(--ink)}
@@ -12308,7 +12309,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.23.1';
+const APP_VERSION='6.23.2';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -36488,7 +36489,7 @@ function stepSetHtml(f,b,i){const it=bItems(b)[i]||{},s=String(stepsOf(b)[i]||''
       +numStpHtml('data-ssn','n',fr.n,'Seuil du compteur')+`</div>`
       :(cs.length?'':`<p class="sst-note">L’aide n’a pas de compteur.</p>`))
     +(C&&ry.m?`<span class="ry-l" id="sstRv">Revient</span>`+ryRow
-      +(ecart?`<p class="sst-note ko">△ Dans le bloc, cette étape revient encore « ${esc((rpo.find(x=>x[0]===r)||['','à chaque passage'])[1].toLowerCase())} ».</p><div class="sst-mk"><button type="button" class="btn sm" data-sstalign>Suivre le compteur</button></div>`:'')
+      +(ecart?`<p class="sst-note ko">△ Dans le bloc, cette étape revient encore ${r==='due'?(T?'à l’échéance de « '+esc(tmName(T))+' »':'« à l’échéance »'):'« '+esc((rpo.find(x=>x[0]===r)||['','à chaque passage'])[1].toLowerCase())+' »'}.</p><div class="sst-mk"><button type="button" class="btn sm" data-sstalign>Suivre le compteur</button></div>`:'')   // A1199 : l'écart nomme le vrai moment — « à l'échéance » n'est pas dans la liste d'une étape qui compte (elle disait « à chaque passage »)
       :`<label class="ry-l" for="sstRpSel">Revient</label><select id="sstRpSel" class="sst-sel${r?' on':''}" data-ssrpsel>${rpo.map(([v,l])=>`<option value="${v}"${v===r?' selected':''}${v==='due'&&!tid&&r!=='due'?' disabled':''}>${l}</option>`).join('')}</select>`
       +(r==='pass'&&!C?`<div class="sst-in"><span class="sst-tl">Un passage sur</span>`+numStpHtml('data-ssev','n',momEvery(it),'Nombre de passages')+`</div><p class="sst-note">${momEvery(it)===2?'Un passage sur deux':'Un passage sur '+momEvery(it)} après la première fois${c1.length===1?' — avec « '+esc(tmName(c1[0]))+' », environ toutes les '+durTxt(c1[0].seconds*momEvery(it)):''}. Les étapes dont la coche lance le même minuteur ou compte sur le même compteur sont comptées ensemble.</p>`:'')
       +(!r?`<p class="sst-note">${C?'Au choix : à chaque passage, une seule fois, au besoin — ou un rythme réglé sur le compteur (un passage sur N, après un délai).':'Au choix : à chaque passage, un passage sur N, à l’échéance d’un minuteur, une seule fois, au besoin.'}</p>`:'')   // A1198 : la phrase de la maquette A2
