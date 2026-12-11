@@ -1,5 +1,30 @@
 # Journal des modifications
 
+## [6.24.0] — 2026-12-11
+La feuille « Réglages de l'étape » est redessinée après un audit de sa clarté et six tours de maquettes : piste Q,
+retenue par l'auteur (A1199, `docs/decisions/lot-v6-24.md`). Rien à faire sur le serveur ; aucun champ du modèle ne
+change.
+
+- **En tête, l'étape telle qu'elle paraîtra en session** : son nom, sa réponse attendue, et « △ Vigilance » ou
+  « ⚠ Critique » s'il y a lieu. Elle change avec les réglages.
+- **Une rangée par réglage, qui se lit comme une phrase** : « Cette étape est normale », « La cocher compte ＋1
+  Adrénaline », « On la propose quand « Chocs délivrés » atteint 3, puis un passage sur 2 », « Elle rappelle la dose
+  … ». Toucher une rangée l'ouvre sur place, une seule à la fois. Ce qui est réglé est en bleu.
+- **« On la propose » en choix tout faits** : « D'abord » (dès le 1ᵉʳ passage, à partir d'un compte), puis « puis »
+  (à chaque passage, un passage sur 2 à 9, à l'échéance, une seule fois, au besoin). Une frise montre les passages 1
+  à 8 où l'étape revient. Pour une étape qui compte un geste, le rythme reste réglé sur le compteur, et une rangée y
+  mène.
+- **L'importance se choisit sur trois petites images** de l'étape, avec ce qu'elle veut dire : « rien de
+  particulier », « on peut se tromper », « l'oublier peut tuer ».
+- **Ce qui est rare attend en pastilles « ＋ »** : une dose à rappeler, à vérifier à deux, dans « Ne pas oublier »,
+  faire une revue. Posé, il devient une rangée qui se retire.
+- **« Régler comme « Adrénaline » du bloc … »** quand une étape du même nom existe ailleurs, réglée autrement : un
+  toucher recopie ses réglages ; ↶ annule.
+- **Moins d'ambre** : un minuteur cyclique lancé par la coche (le cycle RCP) n'est plus signalé en ambre ; relancé
+  par un geste, il garde son avertissement.
+- **Plus court** : 508 px pour l'Adrénaline de l'ACR d'exemple, contre 1 056.
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.23.1] — 2026-12-10
 Retour de l'auteur sur la v6.23.0 : « Terminé » sur le compteur ouvert depuis « Revient » fermait toutes les
 fenêtres. Le même défaut a été cherché dans toute l'app (A1198, `docs/decisions/lot-v6-23-1.md`). Rien à faire sur le
@@ -256,26 +281,3 @@ retour de l'auteur sur la v6.17.0. Rien à faire sur le serveur ; aucun changeme
 - **Pas encore fait** (maquette) : le métronome (prévu dans la carte du cycle), « Régler les gestes », la disposition
   tablette et bureau, les étapes refaites.
 - **Non vérifié** : WebKit (absent du poste), un vrai téléphone.
-
-## [6.17.0] — 2026-12-07
-La conduite, première version, au téléphone (A1176-A1177, `docs/decisions/lot-v6-17.md`), d'après la maquette validée
-par l'auteur. Rien à faire sur le serveur ; aucun changement du modèle.
-
-- **Le volet de la capsule se nomme « Conduite »**, dans cet ordre : le cycle, les gestes, les dernières actions, les
-  autres minuteurs.
-- **Le cycle.** Un minuteur bouclé est une carte pleine largeur ; dès qu'il tourne, « Cycle suivant » le fait repartir
-  maintenant et compte un cycle de plus.
-- **Un geste par rangée.** Chaque compteur montre son compte, « C'est le moment » ou « Pas encore », « dernière fois il
-  y a 03:50 », et un seul bouton (« ＋ 1 mg »). Quand le bloc en cours porte l'étape qui compte ce geste, le bouton la
-  coche : une seule trace. « − » et « Remettre à zéro » quittent ce volet (ils restent dans la colonne du bureau).
-- **« Dernières actions ».** Les trois plus récentes, chacune avec « Retirer » : le compte revient, la case se décoche,
-  le minuteur lié repart du geste qui reste. Rien n'est effacé : le repère est barré dans le journal, où on peut le
-  rétablir. Le × du journal rend maintenant lui aussi le compte.
-- **L'ACR d'exemple** : la dose d'adrénaline cochée compte « Adrénaline (mg) », qui relance « prochaine dose ». **Une
-  aide que vous avez déjà n'est pas modifiée.**
-- **La consigne donnée à une IA** connaît l'écran : un geste répété et compté s'écrit avec un compteur (`counts`,
-  `timerId`), son unité entre parenthèses (« Adrénaline (mg) » donne « ＋ 1 mg »), un seul minuteur bouclé pour le cycle.
-  L'Anaphylaxie d'exemple était déjà écrite ainsi : son bouton dit « Pas encore » puis « Délai écoulé », d'après le
-  minuteur de réévaluation.
-- **Pas encore fait** (maquette) : la disposition tablette et bureau, les étapes refaites, « Régler les gestes ».
-- **Non vérifié** : WebKit (absent du poste).

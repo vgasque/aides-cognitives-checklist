@@ -6254,12 +6254,8 @@
       padding:8px 16px calc(16px + var(--sab));max-height:calc(92dvh / var(--zf,1));overflow-y:auto;overscroll-behavior:contain;box-shadow:var(--shadow-up)}
     :is(#createModal,#viewSheet) .ai-card::before{content:"";display:block;width:40px;height:4px;border-radius:999px;background:var(--line-strong);margin:0 auto 8px}
   }
-  .sst-step{margin:2px 0 0;font-size:13.5px;font-weight:600;color:var(--ink-2)}
   .sst-h{display:flex;align-items:baseline;gap:6px;margin:16px 0 8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
   .sst-h i{font-style:normal;font-weight:700;letter-spacing:0;text-transform:none;color:var(--act)}
-  #stepSetBody .seg-btn.on[data-ssreg="1"]{color:var(--warn)}
-  #stepSetBody .seg-btn.on[data-ssreg="2"]{color:var(--crit)}
-  #stepSetBody .seg-btn[aria-disabled="true"]{color:var(--ink-soft)}
   .sst-tg{display:flex;align-items:center;gap:12px;min-height:52px}
   .seg+.sst-tg{margin-top:8px}   /* l'interrupteur ne colle pas au sélecteur « Importance » */
   .sst-tl{flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ink)}
@@ -6334,9 +6330,78 @@
   .sst-more>.sst-h:first-of-type{margin-top:4px}
   .sst-ex{margin:-4px 0 8px;font-size:var(--t-meta);line-height:1.4;color:var(--ink-2)}   /* A465 : un exemple sous chaque section des réglages */
   .sst-note.ko{color:var(--warn)}
-  .sst-note.sst-sep{margin-top:20px}
   .sst-mk{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
   .sst-foot{display:flex;margin-top:20px}
+  /* A1199 — LA FEUILLE EN RANGÉES-PHRASES (piste Q). En tête, l'étape telle qu'en session ; puis une carte de rangées,
+     chacune « mots fixes, puis la valeur » (petit libellé, valeur en gras dessous : à 320 px et 130 % rien ne se recompose),
+     ouverte sur place, une à la fois ; filets à 12 px des bords, comme les listes groupées. */
+  #stepSetTitle{display:flex;align-items:flex-start;gap:12px;min-width:0;font-size:17.5px}
+  .sst-o{flex:none;width:28px;height:28px;margin-top:2px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ctl-line)}
+  .sst-o.r1{box-shadow:inset 0 0 0 2px var(--warn)}
+  .sst-o.r2{box-shadow:inset 0 0 0 2px var(--crit)}
+  .sst-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .sst-do{font-weight:800;line-height:1.3;overflow-wrap:break-word}
+  .sst-tt small{font-size:13.5px;font-weight:600;line-height:1.35;color:var(--ink-2);overflow-wrap:break-word}
+  .sst-rg{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  .sst-rg.crit{color:var(--crit)}
+  .sst-rg.vig{color:var(--warn)}
+  .sst-rows{margin-top:12px;border-radius:var(--r-3);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+  .sst-r+.sst-r{background:linear-gradient(var(--line),var(--line)) 12px 0/calc(100% - 24px) 1px no-repeat}
+  .sst-r.open{background-color:var(--amb-2)}
+  .sst-rb{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;border:0;background:none;font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
+  .sst-rb:focus-visible{outline:2px solid var(--act);outline-offset:-2px;border-radius:var(--r-3)}
+  .sst-k{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .sst-k small{font-size:13.5px;font-weight:600;color:var(--ink-2)}
+  .sst-v{font-size:15px;font-weight:800;line-height:1.35;color:var(--act);overflow-wrap:anywhere}
+  .sst-v.solo,.sst-r.def .sst-v{color:var(--ink)}   /* ce qui est réglé est en bleu, le défaut à l'encre */
+  .sst-r.r1 .sst-v{color:var(--warn)}
+  .sst-r.r2 .sst-v{color:var(--crit)}
+  .sst-r0 .sst-k{padding:8px 12px;min-height:56px;box-sizing:border-box;justify-content:center}
+  .sst-r0 .sst-v{color:var(--ink-2)}
+  .sst-rb .sst-chev{transform:rotate(90deg)}
+  .sst-r.open .sst-rb .sst-chev{transform:rotate(-90deg)}
+  .sst-pan{padding:0 12px 12px}
+  .sst-pan>.sst-sel{background:var(--work)}
+  .sst-pan .num-stp,.sst-pan .sst-in .sst-sel{background:var(--work)}
+  .sst-pan .sst-in{flex-wrap:wrap}
+  .sst-pan .sst-in .sst-sel{flex:1 1 144px}
+  /* 320 px à 130 % (A10) : le nom de l'étape prend toute la ligne, « Terminé » au-dessus à droite — jamais un mot coupé. */
+  html.zw360 #stepSetModal .ai-top{flex-wrap:wrap;row-gap:8px}
+  html.zw360 #stepSetTitle{order:2;flex-basis:100%}
+  html.zw360 #stepSetModal .ai-x.sst-ok{margin-left:auto}
+  .sst-pl{margin:8px 0 6px;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+  .sst-cs,.sst-add{display:flex;flex-wrap:wrap;gap:8px}
+  .sst-c{min-height:32px;padding:4px 12px;border:0;border-radius:999px;background:var(--work);box-shadow:inset 0 0 0 1px var(--line);font-family:inherit;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer}
+  .sst-c:hover{color:var(--act)}
+  .sst-c.on{background:var(--act);box-shadow:none;color:var(--on-primary)}
+  .sst-c[aria-disabled="true"]{color:var(--ink-soft);cursor:default}
+  .sst-c:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .sst-c.add{background:none;box-shadow:inset 0 0 0 1px var(--ctl-line);outline:1px dashed var(--ctl-line);outline-offset:-1px;color:var(--ink-2)}
+  .sst-add{margin-top:12px}
+  .sst-ev{align-items:center}
+  .sst-ev .sst-tl{flex:none;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+  .sst-fz{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:12px;padding:8px;border-radius:var(--r-3);background:var(--work);box-shadow:inset 0 0 0 1px var(--line)}
+  .sst-fz span{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .sst-fz i{font-style:normal;font-size:12px;font-weight:700;color:var(--ink-2)}
+  .sst-fz b{display:grid;place-items:center;width:100%;height:28px;border-radius:var(--r-2);background:var(--amb-2);font-size:13.5px;color:var(--ink-soft)}
+  .sst-fz b.on{background:var(--act);color:var(--on-primary)}
+  .sst-im{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .sst-mi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:8px;border:0;border-radius:var(--r-3);background:var(--work);box-shadow:inset 0 0 0 1px var(--line);font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
+  .sst-mi.on{box-shadow:inset 0 0 0 2px var(--act)}
+  .sst-mi:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .sst-mi:hover b{color:var(--act)}
+  .sst-mv{display:flex;align-items:flex-start;gap:6px;width:100%;min-height:44px;margin-bottom:6px;padding:6px;box-sizing:border-box;border-radius:var(--r-2);background:var(--amb-2);font-size:12px;font-weight:700;overflow:hidden}
+  .sst-mv .sst-o{width:16px;height:16px;margin:0}
+  .sst-mv .sst-rg{font-size:11px;letter-spacing:.02em}
+  .sst-mi>b{font-size:13.5px;font-weight:800}
+  .sst-mi>small{font-size:12px;font-weight:600;line-height:1.3;color:var(--ink-2)}
+  .sst-like{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:12px;padding:8px 12px;border:0;border-radius:var(--r-3);background:var(--amb-2);font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
+  .sst-like>span{flex:1;min-width:0}
+  .sst-like b{display:block;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+  .sst-like small{display:block;font-size:12px;font-weight:600;color:var(--ink-2)}
+  .sst-like>svg{flex:none;color:var(--ink-2)}
+  .sst-like:hover b,.sst-rb:hover .sst-k small{color:var(--act)}
+  .sst-like:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   /* A440 — la relance par le compteur, lue dans la feuille de l'étape ; l'avertissement « cyclique » (A379). */
   .sst-chain{display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px 12px;border-radius:var(--r-3);box-shadow:inset 0 0 0 1px var(--line)}
   .sst-chain>svg{flex:none;color:var(--ink-2)}

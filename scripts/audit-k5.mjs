@@ -615,6 +615,7 @@ console.log('=== A383 : écrire n’ouvre rien, les réglages agissent vraiment 
   t('écrire une étape n’ouvre aucun réglage', vus.reglages===0&&!vus.fenetre&&vus.bouton, JSON.stringify(vus));
   const av=await etapes();
   await p.click('.blk:not(.blk-dec) .li[data-si="0"] .li-set'); await calme(p, 350);
+  await p.click('#stepSetBody [data-sstrow="imp"]'); await calme(p, 300);   // A1199 : « Cette étape est » s'ouvre sur place
   await p.click('#stepSetBody [data-ssreg]:not(.on)'); await calme(p, 400);
   const ap=await etapes();
   t('le registre choisi dans la fenêtre change bien l’étape', av[0]!==ap[0], `« ${av[0]} » → « ${ap[0]} »`);

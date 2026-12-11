@@ -332,7 +332,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-W5OtZ7b+IMmZPqA3b9AI728HO1jvHQU7I1eQj7c2dns='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-jvyTI5/0XV+yx0cmLHGSQm5Xx6TRA+h550Icxw8ZqyU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -6657,12 +6657,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
       padding:8px 16px calc(16px + var(--sab));max-height:calc(92dvh / var(--zf,1));overflow-y:auto;overscroll-behavior:contain;box-shadow:var(--shadow-up)}
     :is(#createModal,#viewSheet) .ai-card::before{content:"";display:block;width:40px;height:4px;border-radius:999px;background:var(--line-strong);margin:0 auto 8px}
   }
-  .sst-step{margin:2px 0 0;font-size:13.5px;font-weight:600;color:var(--ink-2)}
   .sst-h{display:flex;align-items:baseline;gap:6px;margin:16px 0 8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
   .sst-h i{font-style:normal;font-weight:700;letter-spacing:0;text-transform:none;color:var(--act)}
-  #stepSetBody .seg-btn.on[data-ssreg="1"]{color:var(--warn)}
-  #stepSetBody .seg-btn.on[data-ssreg="2"]{color:var(--crit)}
-  #stepSetBody .seg-btn[aria-disabled="true"]{color:var(--ink-soft)}
   .sst-tg{display:flex;align-items:center;gap:12px;min-height:52px}
   .seg+.sst-tg{margin-top:8px}   /* l'interrupteur ne colle pas au sélecteur « Importance » */
   .sst-tl{flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ink)}
@@ -6737,9 +6733,78 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .sst-more>.sst-h:first-of-type{margin-top:4px}
   .sst-ex{margin:-4px 0 8px;font-size:var(--t-meta);line-height:1.4;color:var(--ink-2)}   /* A465 : un exemple sous chaque section des réglages */
   .sst-note.ko{color:var(--warn)}
-  .sst-note.sst-sep{margin-top:20px}
   .sst-mk{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
   .sst-foot{display:flex;margin-top:20px}
+  /* A1199 — LA FEUILLE EN RANGÉES-PHRASES (piste Q). En tête, l'étape telle qu'en session ; puis une carte de rangées,
+     chacune « mots fixes, puis la valeur » (petit libellé, valeur en gras dessous : à 320 px et 130 % rien ne se recompose),
+     ouverte sur place, une à la fois ; filets à 12 px des bords, comme les listes groupées. */
+  #stepSetTitle{display:flex;align-items:flex-start;gap:12px;min-width:0;font-size:17.5px}
+  .sst-o{flex:none;width:28px;height:28px;margin-top:2px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ctl-line)}
+  .sst-o.r1{box-shadow:inset 0 0 0 2px var(--warn)}
+  .sst-o.r2{box-shadow:inset 0 0 0 2px var(--crit)}
+  .sst-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .sst-do{font-weight:800;line-height:1.3;overflow-wrap:break-word}
+  .sst-tt small{font-size:13.5px;font-weight:600;line-height:1.35;color:var(--ink-2);overflow-wrap:break-word}
+  .sst-rg{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  .sst-rg.crit{color:var(--crit)}
+  .sst-rg.vig{color:var(--warn)}
+  .sst-rows{margin-top:12px;border-radius:var(--r-3);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+  .sst-r+.sst-r{background:linear-gradient(var(--line),var(--line)) 12px 0/calc(100% - 24px) 1px no-repeat}
+  .sst-r.open{background-color:var(--amb-2)}
+  .sst-rb{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;border:0;background:none;font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
+  .sst-rb:focus-visible{outline:2px solid var(--act);outline-offset:-2px;border-radius:var(--r-3)}
+  .sst-k{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .sst-k small{font-size:13.5px;font-weight:600;color:var(--ink-2)}
+  .sst-v{font-size:15px;font-weight:800;line-height:1.35;color:var(--act);overflow-wrap:anywhere}
+  .sst-v.solo,.sst-r.def .sst-v{color:var(--ink)}   /* ce qui est réglé est en bleu, le défaut à l'encre */
+  .sst-r.r1 .sst-v{color:var(--warn)}
+  .sst-r.r2 .sst-v{color:var(--crit)}
+  .sst-r0 .sst-k{padding:8px 12px;min-height:56px;box-sizing:border-box;justify-content:center}
+  .sst-r0 .sst-v{color:var(--ink-2)}
+  .sst-rb .sst-chev{transform:rotate(90deg)}
+  .sst-r.open .sst-rb .sst-chev{transform:rotate(-90deg)}
+  .sst-pan{padding:0 12px 12px}
+  .sst-pan>.sst-sel{background:var(--work)}
+  .sst-pan .num-stp,.sst-pan .sst-in .sst-sel{background:var(--work)}
+  .sst-pan .sst-in{flex-wrap:wrap}
+  .sst-pan .sst-in .sst-sel{flex:1 1 144px}
+  /* 320 px à 130 % (A10) : le nom de l'étape prend toute la ligne, « Terminé » au-dessus à droite — jamais un mot coupé. */
+  html.zw360 #stepSetModal .ai-top{flex-wrap:wrap;row-gap:8px}
+  html.zw360 #stepSetTitle{order:2;flex-basis:100%}
+  html.zw360 #stepSetModal .ai-x.sst-ok{margin-left:auto}
+  .sst-pl{margin:8px 0 6px;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+  .sst-cs,.sst-add{display:flex;flex-wrap:wrap;gap:8px}
+  .sst-c{min-height:32px;padding:4px 12px;border:0;border-radius:999px;background:var(--work);box-shadow:inset 0 0 0 1px var(--line);font-family:inherit;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer}
+  .sst-c:hover{color:var(--act)}
+  .sst-c.on{background:var(--act);box-shadow:none;color:var(--on-primary)}
+  .sst-c[aria-disabled="true"]{color:var(--ink-soft);cursor:default}
+  .sst-c:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .sst-c.add{background:none;box-shadow:inset 0 0 0 1px var(--ctl-line);outline:1px dashed var(--ctl-line);outline-offset:-1px;color:var(--ink-2)}
+  .sst-add{margin-top:12px}
+  .sst-ev{align-items:center}
+  .sst-ev .sst-tl{flex:none;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+  .sst-fz{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:12px;padding:8px;border-radius:var(--r-3);background:var(--work);box-shadow:inset 0 0 0 1px var(--line)}
+  .sst-fz span{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .sst-fz i{font-style:normal;font-size:12px;font-weight:700;color:var(--ink-2)}
+  .sst-fz b{display:grid;place-items:center;width:100%;height:28px;border-radius:var(--r-2);background:var(--amb-2);font-size:13.5px;color:var(--ink-soft)}
+  .sst-fz b.on{background:var(--act);color:var(--on-primary)}
+  .sst-im{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .sst-mi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:8px;border:0;border-radius:var(--r-3);background:var(--work);box-shadow:inset 0 0 0 1px var(--line);font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
+  .sst-mi.on{box-shadow:inset 0 0 0 2px var(--act)}
+  .sst-mi:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .sst-mi:hover b{color:var(--act)}
+  .sst-mv{display:flex;align-items:flex-start;gap:6px;width:100%;min-height:44px;margin-bottom:6px;padding:6px;box-sizing:border-box;border-radius:var(--r-2);background:var(--amb-2);font-size:12px;font-weight:700;overflow:hidden}
+  .sst-mv .sst-o{width:16px;height:16px;margin:0}
+  .sst-mv .sst-rg{font-size:11px;letter-spacing:.02em}
+  .sst-mi>b{font-size:13.5px;font-weight:800}
+  .sst-mi>small{font-size:12px;font-weight:600;line-height:1.3;color:var(--ink-2)}
+  .sst-like{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:12px;padding:8px 12px;border:0;border-radius:var(--r-3);background:var(--amb-2);font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
+  .sst-like>span{flex:1;min-width:0}
+  .sst-like b{display:block;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+  .sst-like small{display:block;font-size:12px;font-weight:600;color:var(--ink-2)}
+  .sst-like>svg{flex:none;color:var(--ink-2)}
+  .sst-like:hover b,.sst-rb:hover .sst-k small{color:var(--act)}
+  .sst-like:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   /* A440 — la relance par le compteur, lue dans la feuille de l'étape ; l'avertissement « cyclique » (A379). */
   .sst-chain{display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px 12px;border-radius:var(--r-3);box-shadow:inset 0 0 0 1px var(--line)}
   .sst-chain>svg{flex:none;color:var(--ink-2)}
@@ -12308,7 +12373,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.23.1';
+const APP_VERSION='6.24.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -36466,70 +36531,109 @@ const numStpHtml=(attr,i,n,lbl)=>`<span class="num-stp" role="group" aria-label=
 // Sélecteur segmenté de l'app (pastille glissante), une clé data-* par cran.
 const segHtml=(k,lbl,opts,i)=>`<div class="seg" role="radiogroup" aria-labelledby="${lbl}" style="--seg-n:${opts.length};--seg-i:${i}"><span class="seg-pill" aria-hidden="true"></span>`
   +opts.map(([v,l,x],j)=>`<button type="button" class="seg-btn${j===i?' on':''}" role="radio" aria-checked="${j===i}" data-${k}="${v}"${x||''}>${l}</button>`).join('')+`</div>`;
-function stepSetHtml(f,b,i){const it=bItems(b)[i]||{},s=String(stepsOf(b)[i]||''),reg=stepIsCrit(s)?2:(stepIsVigil(s)?1:0),loop=blkInLoop(f,b.id);
+/* ══ A1199 — LA FEUILLE DE L'ÉTAPE SE LIT COMME UN PETIT TEXTE (piste Q, la synthèse retenue par l'auteur) ═════════
+   En tête, l'étape telle qu'elle paraîtra en session (registre, texte, réponse attendue), qui change avec les réglages.
+   Puis une RANGÉE PAR RÉGLAGE, écrite comme une phrase — quelques mots fixes, puis la valeur, toujours en bout de ligne
+   (elle passe sous ses mots fixes à 320 px et 130 %, sans jamais couper la phrase : A383 et la phrase à trous de la
+   v6.23 restent refusées) ; toucher une rangée l'ouvre SUR PLACE, une seule à la fois (`_sst.open`). « On la propose »
+   ouvert : des choix tout faits et la frise des passages 1 à 8. L'importance se choisit sur trois petites images de
+   l'étape. Ce qui est rare (à deux, « Ne pas oublier », revue, dose) attend en pastilles « ＋ » en pointillé. Quand la
+   même étape existe ailleurs dans l'aide, réglée autrement, « Régler comme… » recopie ses réglages en un toucher.
+   Aucun champ du modèle ne change : la feuille écrit les champs d'avant. Détail : docs/decisions/lot-v6-24.md. */
+const SST_REG=[['normale','rien de particulier'],['sous vigilance','on peut se tromper'],['critique','l’oublier peut tuer']];
+const sstRegBadge=r=>r===2?`<b class="sst-rg crit">${uiIcon('warn',12)} Critique</b>`:r===1?`<b class="sst-rg vig">△ Vigilance</b>`:'';
+// L'étape telle qu'elle paraîtra en session : peinte dans le titre de la feuille (lu par `aria-labelledby`).
+function stepSetHeadHtml(b,i){const it=bItems(b)[i]||{},s=String(stepsOf(b)[i]||''),r=stepIsCrit(s)?2:(stepIsVigil(s)?1:0),x=String(it.expect||'').trim();
+  return `<span class="sr-only">Réglages de l’étape : </span><span class="sst-o${r?' r'+r:''}" aria-hidden="true"></span><span class="sst-tt">${sstRegBadge(r)}<span class="sst-do">${esc(String(it.do||'').trim()||'Étape '+(i+1))}</span>${x?`<small>${esc(x)}</small>`:''}</span>`;}
+// Ce que dit la rangée « La cocher ».
+function sstCocheTxt(f,it){const T=it.starts&&(f.timers||[]).find(x=>x&&x.id===it.starts),C=it.counts&&(f.counters||[]).find(x=>x&&x.id===it.counts);
+  if(T)return 'lance '+guil(tmName(T))+(T.type==='interval'&&T.seconds>0?' · '+durTxt(T.seconds):'')+(tmCyc(T)?', qui se relance':'');
+  if(C){const R=C.timerId&&(f.timers||[]).find(x=>x&&x.id===C.timerId),ry=cnRythme(f,C);
+    return 'compte ＋'+Math.max(1,+C.step||1)+' '+(tmLabelParts(C.label).name||'Compteur')+(R&&ry.m!=='delai'?' · relance '+guil(tmName(R)):'');}
+  return 'ne fait rien d’autre';}
+// Le retour d'une étape : la valeur choisie parmi les choix tout faits (`cn:` = réglé sur le compteur, A1194).
+function sstPuis(f,it){const C=it.counts&&(f.counters||[]).find(x=>x&&x.id===it.counts),ry=C?cnRythme(f,C):{m:''};return C&&ry.m?'cn:'+ry.m:(it.repeat||'');}
+function sstPuisTxt(f,it,v){const C=it.counts&&(f.counters||[]).find(x=>x&&x.id===it.counts),tid=momTid(f,it),T=tid&&(f.timers||[]).find(x=>x&&x.id===tid);
+  if(v==='cn:pass'||v==='pass')return 'un passage sur '+(v==='pass'?momEvery(it):cnRythme(f,C).n);
+  if(v==='cn:delai')return cnRythmeTxt(cnRythme(f,C));
+  return v==='due'?(T?'à l’échéance de '+guil(tmName(T)):'à l’échéance d’un minuteur'):v==='once'?'une seule fois':v==='need'?'au besoin':'à chaque passage';}
+function sstMomTxt(f,it){const v=sstPuis(f,it),p=sstPuisTxt(f,it,v),fr=it.from,c=fr&&(f.counters||[]).find(x=>x&&x.id===fr.counter);
+  const d=fr?'quand '+guil(tmLabelParts(c&&c.label).name||'Compteur')+' atteint '+fr.n:'';
+  if(v==='once'||v==='need')return (d?d+', ':'')+p;
+  return d?d+', puis '+p:(v?'la 1ʳᵉ fois, puis '+p:p);}
+// La frise : les passages 1 à 8 depuis la 1ʳᵉ fois, ✓ où l'étape est proposée (si on la coche chaque fois). PURE.
+function sstFrise(v,n){return [1,2,3,4,5,6,7,8].map(k=>v==='once'?k===1:(v==='pass'||v==='cn:pass')?(k-1)%n===0:true);}
+// « Régler comme… » : la même étape (même texte) ailleurs dans l'aide, réglée, et réglée autrement. PURE.
+const SST_CFG=['memory','dual','starts','counts','from','repeat','every','poso'];
+function sstCfg(b,i){const it=bItems(b)[i]||{},s=String(stepsOf(b)[i]||''),o={reg:stepIsCrit(s)?2:(stepIsVigil(s)?1:0)};SST_CFG.forEach(k=>{if(it[k]!=null&&it[k]!==false&&it[k]!=='')o[k]=it[k];});return JSON.stringify(o);}
+function sstJumelle(f,b,i){const nt=x=>stepText(String((x&&x.do)||'')).replace(/\s+/g,' ').trim().toLowerCase(),me=nt(bItems(b)[i]),cfg=sstCfg(b,i);if(!me)return null;let r=null;   // le même NOM d'étape : la réponse attendue peut différer (« 1 mg immédiatement »)
+  (f.blocks||[]).some(o=>o&&o.kind!=='decision'&&o.kind!=='review'&&bItems(o).some((it,k)=>{if((o===b&&k===i)||!it||it.review||nt(it)!==me)return false;
+    if(!stepSetOn(String(stepsOf(o)[k]||''),it)||sstCfg(o,k)===cfg)return false;r={b:o,i:k,it};return true;}));
+  return r;}
+function stepSetHtml(f,b,i){const it=bItems(b)[i]||{},s=String(stepsOf(b)[i]||''),reg=stepIsCrit(s)?2:(stepIsVigil(s)?1:0),loop=blkInLoop(f,b.id),op=(_sst&&_sst.open)||'';
   const cs=(f.counters||[]).filter(c=>c&&c.id),hasTC=(f.timers||[]).some(t=>t&&t.id)||cs.length,fr=it.from,r=it.repeat||'',tid=momTid(f,it),T=tid&&(f.timers||[]).find(x=>x&&x.id===tid);
-  const tog=(k,l,sub,on)=>`<div class="sst-tg"><span class="sst-tl" id="sst-${k}">${l}<small>${sub}</small></span>${swHtml(on,`data-sst="${k}" aria-labelledby="sst-${k}"`)}</div>`;
-  /* A1194 — une étape qui COMPTE un geste ne règle plus son retour ici : le rythme est celui du compteur, redit en
-     une ligne qui mène à sa feuille. « Un passage sur… » quitte alors la grille (il s'écrit sur le compteur, pour
-     toutes les étapes qui le comptent) ; les autres moments restent, tant que le geste revient « quand on veut ». */
-  const C=it.counts&&cs.find(c=>c.id===it.counts),ry=C&&cnRythme(f,C),cnm=C&&(tmLabelParts(C.label).name||'Compteur'),nC=C?cnItems(f,C.id).length:0;
-  const ryRow=C?`<button type="button" class="cn-use sst-ry" data-sstcn="${esc(C.id)}" aria-label="Ouvrir le compteur ${esc(guil(cnm))}"><span><b>${esc(cnRythmeLbl(ry))}</b><small>réglé sur le compteur ${esc(guil(cnm))}${nC>1?', pour les '+nC+' étapes qui le comptent':''}${ry.m!=='delai'&&T?' · son ＋ relance '+esc(guil(tmName(T))):''}</small></span>${uiIcon('chev',14,{sw:2.2,cls:''})}</button>`+(tmCyc(T)?lkWarnHtml():''):'';
-  /* A1197 — « QUAND LA PROPOSER » : un titre, deux lignes, Commence puis Revient. Une étape qui compte un geste réglé
-     « un passage sur N » ou « après un délai » REVIENT comme le geste : la ligne mène au compteur, et l'étape suit seule
-     (`cnRythmeSet` écrit `pass` ou `due`). Sinon « Revient » est une liste ; pour un geste compté, ses deux dernières
-     réponses règlent le compteur. La grille de quatre cases est purgée. */
-  const cyc=c=>((f.timers||[]).filter(t=>t&&t.type==='interval'&&t.autoloop&&t.seconds>0)),c1=cyc();
-  const ryOk=C&&ry.m?(ry.m==='pass'?'pass':'due'):null,ecart=ryOk&&r!==ryOk;
-  const rpo=C?[['','À chaque passage']].concat(tid&&!ry.m?[['due','À l’échéance de « '+esc(tmName(T))+' »']]:[],[['once','Une seule fois'],['need','Au besoin'],['cn:pass','Un passage sur… (sur le compteur)'],['cn:delai','Après un délai… (sur le compteur)']])
-    :[['','À chaque passage'],['pass','Un passage sur…'],['due',T?'À l’échéance de « '+esc(tmName(T))+' »':'À l’échéance (aucun minuteur lié)'],['once','Une seule fois'],['need','Au besoin']];
-  const MOM=it.review||!(loop||fr||r||(C&&ry.m))?'':`<h4 class="sst-h">Quand la proposer</h4>`
-    +`<label class="ry-l" for="sstFrSel">Commence</label><select id="sstFrSel" class="sst-sel${fr?' on':''}" data-ssfromsel><option value="0"${fr?'':' selected'}>Dès le 1ᵉʳ passage</option><option value="1"${fr?' selected':''}${cs.length?'':' disabled'}>À partir d’un compte</option></select>`
-    +(fr?`<div class="sst-in"><select class="sst-sel" data-momfr aria-label="Compteur">${cs.map(c=>`<option value="${esc(c.id)}"${c.id===fr.counter?' selected':''}>${esc(tmLabelParts(c.label).name||'Compteur')}</option>`).join('')}</select>`
-      +numStpHtml('data-ssn','n',fr.n,'Seuil du compteur')+`</div>`
+  const C=it.counts&&cs.find(c=>c.id===it.counts),ry=C?cnRythme(f,C):{m:''},cnm=C&&(tmLabelParts(C.label).name||'Compteur'),nC=C?cnItems(f,C.id).length:0;
+  const revs=b.kind==='review'?[]:revBlocks(f),doses=roleItems(f,'dose'),R=it.review&&revs.find(x=>x.id===it.review),D=it.poso&&doses.find(x=>x.id===it.poso);
+  // Une rangée : ses mots fixes, sa valeur en bout de ligne, son volet ouvert sur place.
+  const row=(k,lbl,val,pan,cls)=>{const on=op===k;return `<div class="sst-r${on?' open':''}${cls?' '+cls:''}"><button type="button" class="sst-rb" data-sstrow="${k}" aria-expanded="${on}"${pan?` aria-controls="sstp-${k}"`:''}><span class="sst-k">${val?`<small>${lbl}</small><b class="sst-v">${val}</b>`:`<b class="sst-v solo">${lbl}</b>`}</span><span class="sst-chev" aria-hidden="true">${uiIcon('chev',16)}</span></button>${on?`<div class="sst-pan" id="sstp-${k}">${pan}</div>`:''}</div>`;};
+  const chip=(attr,v,l,on,x)=>`<button type="button" class="sst-c${on?' on':''}" ${attr}="${v}" aria-pressed="${!!on}"${x||''}>${l}</button>`;
+  // Importance : trois petites images de l'étape (A408 : le mot et le glyphe, jamais la couleur seule).
+  const imp=`<div class="sst-im" role="radiogroup" aria-label="Importance de l’étape">${SST_REG.map(([m,d],k)=>`<button type="button" class="sst-mi${k===reg?' on':''}" role="radio" aria-checked="${k===reg}" data-ssreg="${k}"><span class="sst-mv" aria-hidden="true"><span class="sst-o${k?' r'+k:''}"></span>${k?`<b class="sst-rg ${k===2?'crit':'vig'}">${k===2?uiIcon('warn',12):'△'}</b>`:''}<span>Étape</span></span><b>${m}</b><small>${d}</small></button>`).join('')}</div>`;
+  // La coche : le choix d'avant (`edLinkSel`), puis ce qu'elle relance ; un cycle voulu se dit en gris, un cycle relancé par un geste reste signalé (A379).
+  const TS=it.starts&&(f.timers||[]).find(x=>x&&x.id===it.starts);
+  const coche=hasTC?edLinkSel(b,i)+(C&&ry.m?'':stepSetChainHtml(f,it))+(TS&&tmCyc(TS)?`<p class="sst-note">${esc(guil(tmName(TS)))} repart aussi seul à chaque sonnerie : voulu pour un cycle. Pour un délai qui court depuis le geste, éteignez « Se relance » dans le minuteur.</p>`:'')
+    :`<p class="sst-note">L’aide n’a ni minuteur ni compteur.</p><div class="sst-mk"><button type="button" class="btn sm" data-sstmk="t">＋ Créer un minuteur</button><button type="button" class="btn sm" data-sstmk="n">＋ Créer un compteur</button></div>`;
+  // On la propose : D'abord, puis, la frise.
+  const v=sstPuis(f,it),c1=(f.timers||[]).filter(t=>t&&t.type==='interval'&&t.autoloop&&t.seconds>0);
+  const pv=C?[['','à chaque passage']].concat(tid&&!ry.m?[['due',sstPuisTxt(f,it,'due')]]:[],[['once','une seule fois'],['need','au besoin'],['cn:pass',ry.m==='pass'?sstPuisTxt(f,it,'cn:pass'):'un passage sur…'],['cn:delai',ry.m==='delai'?sstPuisTxt(f,it,'cn:delai'):'après un délai…']])
+    :[['','à chaque passage'],['pass',r==='pass'?sstPuisTxt(f,it,'pass'):'un passage sur…'],['due',sstPuisTxt(f,it,'due')],['once','une seule fois'],['need','au besoin']];
+  const nP=v==='cn:pass'?ry.n:momEvery(it),fz=v==='due'||v==='need'||v==='cn:delai'?null:sstFrise(v,nP);
+  const rangs=fz?fz.map((x,k)=>x?k+1:0).filter(Boolean):[],ord=k=>k===1?'1ᵉʳ':k+'ᵉ';
+  const fzTxt=!fz?'':v==='once'?'Une fois cochée, elle ne revient plus.':v===''?'À chaque passage dans le bloc.'
+    :'Si on la coche chaque fois qu’elle est proposée : au '+rangs.map(ord).join(', au ')+' passage'+(c1.length===1?', soit environ toutes les '+durTxt(c1[0].seconds*nP):'')+'.';
+  const ecart=C&&ry.m&&r!==(ry.m==='pass'?'pass':'due');
+  const mom=`<p class="sst-pl">D’abord</p><div class="sst-cs">${chip('data-ssfr',0,'dès le 1ᵉʳ passage',!fr)}${chip('data-ssfr',1,'à partir d’un compte',!!fr,cs.length?'':' aria-disabled="true"')}</div>`
+    +(fr?`<div class="sst-in"><select class="sst-sel" data-momfr aria-label="Compteur">${cs.map(c=>`<option value="${esc(c.id)}"${c.id===fr.counter?' selected':''}>${esc(tmLabelParts(c.label).name||'Compteur')}</option>`).join('')}</select>`+numStpHtml('data-ssn','n',fr.n,'Seuil du compteur')+`</div>`
       :(cs.length?'':`<p class="sst-note">L’aide n’a pas de compteur.</p>`))
-    +(C&&ry.m?`<span class="ry-l" id="sstRv">Revient</span>`+ryRow
-      +(ecart?`<p class="sst-note ko">△ Dans le bloc, cette étape revient encore « ${esc((rpo.find(x=>x[0]===r)||['','à chaque passage'])[1].toLowerCase())} ».</p><div class="sst-mk"><button type="button" class="btn sm" data-sstalign>Suivre le compteur</button></div>`:'')
-      :`<label class="ry-l" for="sstRpSel">Revient</label><select id="sstRpSel" class="sst-sel${r?' on':''}" data-ssrpsel>${rpo.map(([v,l])=>`<option value="${v}"${v===r?' selected':''}${v==='due'&&!tid&&r!=='due'?' disabled':''}>${l}</option>`).join('')}</select>`
-      +(r==='pass'&&!C?`<div class="sst-in"><span class="sst-tl">Un passage sur</span>`+numStpHtml('data-ssev','n',momEvery(it),'Nombre de passages')+`</div><p class="sst-note">${momEvery(it)===2?'Un passage sur deux':'Un passage sur '+momEvery(it)} après la première fois${c1.length===1?' — avec « '+esc(tmName(c1[0]))+' », environ toutes les '+durTxt(c1[0].seconds*momEvery(it)):''}. Les étapes dont la coche lance le même minuteur ou compte sur le même compteur sont comptées ensemble.</p>`:'')
-      +(!r?`<p class="sst-note">${C?'Au choix : à chaque passage, une seule fois, au besoin — ou un rythme réglé sur le compteur (un passage sur N, après un délai).':'Au choix : à chaque passage, un passage sur N, à l’échéance d’un minuteur, une seule fois, au besoin.'}</p>`:'')   // A1198 : la phrase de la maquette A2
-      +(r==='due'&&!tid?'<p class="sst-note ko">△ La coche ne relance aucun minuteur : l’étape est lue « à chaque passage ».</p>':''));
-  return `<p class="sst-step">${esc(String(it.do||'').trim()||'Étape '+(i+1))}${String(it.expect||'').trim()?' — '+esc(it.expect):''}</p>`
-    +`<h4 class="sst-h" id="sstImp">Importance</h4>`+segHtml('ssreg','sstImp',[[0,'Normale'],[1,'△ Vigilance'],[2,uiIcon('warn',14)+' Critique']],reg)
-    +tog('mem','★ Rappel en mémoire','affichée aussi dans « Ne pas oublier »',!!it.memory)+tog('dual','Double contrôle','en session, marquée « Double contrôle » : les deux soignants la vérifient à voix haute',!!it.dual)
-    +`<h4 class="sst-h">Ce que fait la coche</h4>`
-    +(hasTC?edLinkSel(b,i)+(C&&ry.m?'':stepSetChainHtml(f,it)):`<p class="sst-note">L’aide n’a ni minuteur ni compteur.</p><div class="sst-mk"><button type="button" class="btn sm" data-sstmk="t">＋ Créer un minuteur</button><button type="button" class="btn sm" data-sstmk="n">＋ Créer un compteur</button></div>`)
-    +MOM
-    +stepSetLinksHtml(f,b,it,!(it.review||MOM))
+    +`<p class="sst-pl">puis</p><div class="sst-cs">${pv.map(([k,l])=>chip('data-ssrp',k,esc(l),k===v,k==='due'&&!tid&&r!=='due'?' aria-disabled="true"':'')).join('')}</div>`
+    +(v==='pass'||v==='cn:pass'?`<div class="sst-in sst-ev"><span class="sst-tl">Un passage sur</span>`+numStpHtml('data-ssev','n',nP,'Nombre de passages')+`</div>`:'')
+    +(fz?`<div class="sst-fz" aria-hidden="true">${fz.map((x,k)=>`<span><i>${k+1}</i><b class="${x?'on':''}">${x?uiIcon('check',14):'–'}</b></span>`).join('')}</div><p class="sst-note">${fzTxt}${fr?' Les passages se comptent depuis la 1ʳᵉ fois où elle est proposée.':''}</p>`:'')
+    +(C&&ry.m?`<button type="button" class="cn-use sst-ry" data-sstcn="${esc(C.id)}" aria-label="Ouvrir le compteur ${esc(guil(cnm))}"><span><b>Réglé sur le compteur ${esc(guil(cnm))}</b><small>${nC>1?'vaut pour les '+nC+' étapes qui le comptent':'vaut pour toute étape qui le compte'}${ry.m==='delai'?' · le délai se règle là':''}</small></span>${uiIcon('chev',14,{sw:2.2,cls:''})}</button>`:'')
+    +(ecart?`<p class="sst-note ko">△ Dans le bloc, cette étape revient encore « ${esc(sstPuisTxt(f,it,r))} ».</p><div class="sst-mk"><button type="button" class="btn sm" data-sstalign>Suivre le compteur</button></div>`:'')
+    +(v==='due'&&!tid?'<p class="sst-note ko">△ La coche ne relance aucun minuteur : l’étape est lue « à chaque passage ».</p>':'')
+    +(v==='pass'&&!C?'<p class="sst-note">Les étapes dont la coche lance le même minuteur ou compte sur le même compteur sont comptées ensemble.</p>':'');
+  const momOn=!it.review&&(loop||fr||r||(C&&ry.m));
+  const off=(k,txt)=>`<p class="sst-note">${txt}</p><div class="sst-mk"><button type="button" class="btn sm" data-sstoff="${k}">Retirer</button></div>`;
+  const rows=row('imp','Cette étape est',SST_REG[reg][0],imp,reg?'r'+reg:'def')
+    +(it.memory?row('mem','Elle figure dans « Ne pas oublier »','',off('mem','En session, elle s’affiche aussi dans la liste « Ne pas oublier ».')):'')
+    +(it.dual?row('dual','Elle se vérifie à deux','',off('dual','En session, elle est marquée « Double contrôle » : les deux soignants la vérifient à voix haute.')):'')
+    +(it.review||op==='rev'?row('rev','Elle ouvre la revue',R?esc(R.title||'Revue'):'aucune',`<select class="sst-sel${it.review?' on':''}" data-ssrev aria-label="Revue ouverte par cette étape"><option value="">Aucune — une étape ordinaire</option>${revs.map(x=>`<option value="${esc(x.id)}"${it.review===x.id?' selected':''}>${esc(x.title||'Revue')}</option>`).join('')}</select><p class="sst-note">L’étape prend le nom de la revue ; ses hypothèses se cochent dans sa boîte, sans retenir « Continuer ».</p>`):'')
+    +row('coche','La cocher',esc(sstCocheTxt(f,it)),coche,it.starts||it.counts?'':'def')
+    +(momOn?row('mom','On la propose',esc(sstMomTxt(f,it)),mom,fr||r||(C&&ry.m)?'':'def')
+      :it.review?'':`<div class="sst-r sst-r0"><span class="sst-k"><small>On la propose</small><b class="sst-v">une fois : ce bloc ne se répète pas</b></span></div>`)
+    +(D||op==='poso'?row('poso','Elle rappelle',D?'la dose '+esc(posoParts(v4ItemToStr(D)).name||'repère'):'aucune dose',`<select class="sst-sel${it.poso?' on':''}" data-ssposo aria-label="Repère posologique lié"><option value="">Aucun</option>${doses.map(x=>`<option value="${esc(x.id)}"${it.poso===x.id?' selected':''}>${esc(posoParts(v4ItemToStr(x)).name||stepText(v4ItemToStr(x)).slice(0,40))}</option>`).join('')}</select><p class="sst-note">En session, le repère rejoint « Repères de ce bloc » au pied du bloc, avec son état : fait · à faire · à préparer.</p>`):'');
+  const add=[!it.poso&&op!=='poso'&&doses.length&&['poso','Une dose à rappeler'],!it.dual&&['dual','À vérifier à deux'],!it.memory&&['mem','Dans « Ne pas oublier »'],!it.review&&op!=='rev'&&revs.length&&['rev','Faire une revue']].filter(Boolean);
+  const J=sstJumelle(f,b,i),jq=J&&(()=>{const o=J.it,w=[];const sj=String(stepsOf(J.b)[J.i]||'');if(stepIsCrit(sj)||stepIsVigil(sj))w.push('même importance');
+    if(o.counts)w.push('même compteur');else if(o.starts)w.push('même minuteur');if(o.from||o.repeat)w.push('même rythme');if(o.poso)w.push('même repère');if(o.memory||o.dual)w.push('mêmes rappels');return w.join(', ');})();
+  return `<div class="sst-rows">${rows}</div>`
+    +(add.length?`<div class="sst-add">${add.map(([k,l])=>`<button type="button" class="sst-c add" data-sstadd="${k}">＋ ${l}</button>`).join('')}</div>`:'')
+    +(J?`<button type="button" class="sst-like" data-sstcopy="${esc(J.b.id)}:${J.i}"><span><b>Régler comme ${esc(guil(stepText(String(J.it.do||'')).trim()))} du bloc ${esc(guil(stripBold(J.b.title||'').trim()||'sans titre'))}</b><small>${esc(jq||'mêmes réglages')}</small></span>${uiIcon('chev',14,{sw:2.2,cls:''})}</button>`:'')
     +`<div class="sst-foot"><button type="button" class="btn sm danger" data-rmstep>Supprimer l’étape</button></div>`;}
 /* A440 — ce que la coche fait PAR le compteur se lit dans la feuille de l'étape (le lien vit sur le compteur :
    son ＋ relance aussi), et un minuteur cyclique relancé par un geste se signale (A379). */
 const lkWarnHtml=()=>`<div class="lk-warn"><b>△ Minuteur cyclique</b>Il repart aussi seul à chaque sonnerie : relancé par un geste, il compte depuis ce geste, puis depuis chaque sonnerie.<small>Voulu pour un cycle de relais. Pour un délai qui court depuis un geste (prochaine dose), éteignez « Se relance » dans les réglages du minuteur.</small></div>`;
 function stepSetChainHtml(f,it){
-  const C=it.counts&&(f.counters||[]).find(x=>x&&x.id===it.counts),tid=C?C.timerId:it.starts,T=tid&&(f.timers||[]).find(x=>x&&x.id===tid);
-  if(!T)return '';
-  return (C?`<div class="sst-chain">${uiIcon('stopwatch',18,{cls:''})}<span class="sst-cl">et relance ${esc(guil(tmName(T)))}${T.type==='interval'&&T.seconds>0?' · '+durTxt(T.seconds):''}${tmCyc(T)?', cyclique':''}<small>réglé sur le compteur : son ＋ le relance aussi</small></span><button type="button" class="btn sm" data-sstcn="${esc(C.id)}" aria-label="Ouvrir le compteur ${esc(guil(tmLabelParts(C.label).name||'Compteur'))}">Compteur</button></div>`:'')
+  const C=it.counts&&(f.counters||[]).find(x=>x&&x.id===it.counts),T=C&&C.timerId&&(f.timers||[]).find(x=>x&&x.id===C.timerId);
+  if(!T)return '';   // A1199 : un minuteur lancé directement se dit dans la valeur de la rangée et, cyclique, en note grise
+  return `<div class="sst-chain">${uiIcon('stopwatch',18,{cls:''})}<span class="sst-cl">et relance ${esc(guil(tmName(T)))}${T.type==='interval'&&T.seconds>0?' · '+durTxt(T.seconds):''}${tmCyc(T)?', cyclique':''}<small>réglé sur le compteur : son ＋ le relance aussi</small></span><button type="button" class="btn sm" data-sstcn="${esc(C.id)}" aria-label="Ouvrir le compteur ${esc(guil(tmLabelParts(C.label).name||'Compteur'))}">Compteur</button></div>`
     +(tmCyc(T)?lkWarnHtml():'');}
-/* A396/A397 — deux renvois de plus dans la feuille : la REVUE que l'étape ouvre (l'étape prend son nom) et le
-   REPÈRE posologique qu'elle rejoint dans la bande du bloc. Rien si la fiche n'en a pas (aucun contrôle mort). */
-/* A1122 : ces deux renvois sont RARES — ils vivent derrière une rangée « Lier à une revue ou à un repère », qui dit son état
-   (« aucun lien », ou le nom du lien) et s'ouvre d'elle-même dès qu'un lien existe. La feuille empilait quatre groupes et
-   154 mots pour une étape ; neuf sur dix n'ont besoin que de l'importance. Les deux exemples permanents sont partis avec. */
-function stepSetLinksHtml(f,b,it,moment){
-  const opt=(v,l,cur)=>`<option value="${esc(v)}"${cur===v?' selected':''}>${l}</option>`;
-  const revs=b.kind==='review'?[]:revBlocks(f),doses=roleItems(f,'dose');
-  const R=it.review&&revs.find(x=>x.id===it.review),D=it.poso&&doses.find(x=>x.id===it.poso);
-  const etat=[R?(R.title||'Revue'):'',D?(posoParts(v4ItemToStr(D)).name||'repère'):''].filter(Boolean).join(' · ')||'aucun lien';
-  const mom=moment?`<p class="sst-note">Le moment d’une étape — à partir d’un compte, à une échéance, une seule fois — se règle dans un bloc qui se répète.</p>`:'';
-  if(!revs.length&&!doses.length)return mom?`<p class="sst-note sst-sep">${mom.replace(/^<p class="sst-note">|<\/p>$/g,'')}</p>`:'';
-  const quoi=revs.length&&doses.length?'une revue ou à un repère':revs.length?'une revue':'un repère';
-  return `<details class="sst-more" data-fold="sstlk"${_foldOpen.has('sstlk')||R||D?' open':''}><summary><span class="sst-tl">Lier à ${quoi}<small>${esc(etat)}</small></span><span class="sst-chev" aria-hidden="true">${uiIcon('chev',16)}</span></summary>`+(revs.length?`<h4 class="sst-h">Revue</h4><select class="sst-sel${it.review?' on':''}" data-ssrev aria-label="Revue ouverte par cette étape"><option value="">Aucune — une étape ordinaire</option>${revs.map(x=>opt(x.id,uiIcon('grid',12)+' '+esc(x.title||'Revue'),it.review||'')).join('')}</select><p class="sst-note">L’étape prend le nom de la revue ; ses hypothèses se cochent dans sa boîte, sans retenir « Continuer ».</p>`:'')
-    +(doses.length?`<h4 class="sst-h">Repère posologique</h4><select class="sst-sel${it.poso?' on':''}" data-ssposo aria-label="Repère posologique lié"><option value="">Aucun</option>${doses.map(x=>opt(x.id,esc(posoParts(v4ItemToStr(x)).name||stepText(v4ItemToStr(x)).slice(0,40)),it.poso||'')).join('')}</select><p class="sst-note">En session, le repère rejoint « Repères de ce bloc » au pied du bloc, avec son état : fait · à faire · à préparer.</p>`:'')+mom+`</details>`;}
 const stepSetEl=()=>document.getElementById('stepSetModal');
 const stepRowSel=(bid,i)=>'.blk[data-bid="'+CSS.escape(bid)+'"] .li[data-si="'+i+'"]';
 function stepSetPaint(focus){const c=stepSetCtx();if(!c){stepSetClose();return;}
   const bd=document.getElementById('stepSetBody');bd.innerHTML=stepSetHtml(c.f,c.b,c.i);
+  document.getElementById('stepSetTitle').innerHTML=stepSetHeadHtml(c.b,c.i);   // A1199 : l'étape telle qu'en session
   if(focus){const e=bd.querySelector(focus);if(e)e.focus();}}
-function stepSetOpen(bid,i){_sst={bid,i};stepSetPaint();stepSetEl().classList.add('on');}
+function stepSetOpen(bid,i,open){_sst={bid,i,open:open||null};stepSetPaint();stepSetEl().classList.add('on');}   // A1199 : `open` = la rangée ouverte (retour d'un compteur)
 // Le bouton d'origine a été remplacé par le re-rendu : le focus revient à son successeur.
 function stepSetClose(){const k=_sst;_sst=null;const back=k&&k.ret&&tmSetPeut(k.ret)?k.ret:null;
   const nb=!back&&k&&main.querySelector(stepRowSel(k.bid,k.i)+' .li-set');if(nb)_modalReturnFocus=nb;
@@ -36548,10 +36652,23 @@ function stepSetApply(focus,lk){const k=_sst;keepAnchor(stepRowSel(k.bid,k.i),re
 {const m=stepSetEl(),bd=document.getElementById('stepSetBody');
  if(m&&bd){bindModalDismiss(m,stepSetClose);
   bd.addEventListener('click',e=>{const t=e.target.closest('button'),c=t&&stepSetCtx();if(!c)return;const {f,b,i,it}=c,d=t.dataset;
+    if(d.sstrow){const k=d.sstrow;_sst.open=_sst.open===k?null:k;stepSetPaint('[data-sstrow="'+k+'"]');return;}   // A1199 : une rangée ouverte à la fois
+    if(t.dataset.sstadd){const k=t.dataset.sstadd;if(k==='mem'||k==='dual'){it[k==='mem'?'memory':'dual']=true;_sst.open=null;stepSetApply('[data-sstrow="'+k+'"]');}
+      else{_sst.open=k;stepSetPaint(k==='rev'?'[data-ssrev]':'[data-ssposo]');}return;}
+    if(t.dataset.sstoff){it[t.dataset.sstoff==='mem'?'memory':'dual']=false;_sst.open=null;stepSetApply('[data-sstrow="imp"]');return;}
+    if(t.dataset.sstcopy){const sc=t.dataset.sstcopy,[jb,ji]=[sc.slice(0,sc.lastIndexOf(':')),+sc.slice(sc.lastIndexOf(':')+1)],ob=(f.blocks||[]).find(x=>x&&x.id===jb),o=ob&&bItems(ob)[ji];
+      if(o){const sj=String(stepsOf(ob)[ji]||''),x=stepText(String(stepsOf(b)[i]||''));setStepStr(b,i,(stepIsCrit(sj)?'⚠ ':stepIsVigil(sj)?'△ ':'')+x);
+        SST_CFG.forEach(k=>{delete it[k];if(o[k]!=null&&o[k]!==false&&o[k]!=='')it[k]=k==='from'?{counter:o.from.counter,n:o.from.n}:o[k];});
+        _sst.open=null;stepSetApply('[data-sstrow="imp"]',true);toast('Réglée comme '+guil(stepText(String(o.do||'')).trim())+' — ↶ pour annuler.');}return;}
+    if(d.ssfr!=null){if(t.getAttribute('aria-disabled')==='true')return;const cs=(f.counters||[]).filter(x=>x&&x.id);
+      if(+d.ssfr&&cs.length)it.from={counter:(it.from&&it.from.counter)||cs[0].id,n:(it.from&&it.from.n)||3};else delete it.from;stepSetApply('[data-ssfr="'+d.ssfr+'"]');return;}
+    if(d.ssrp!=null){if(t.getAttribute('aria-disabled')==='true')return;const v=d.ssrp,C=it.counts&&(f.counters||[]).find(x=>x&&x.id===it.counts),m=_sst.mem=_sst.mem||{};
+      if(v.slice(0,3)==='cn:'){if(C)cnRythmeSet(f,C,v.slice(3),m);}
+      else{if(C&&cnRythme(f,C).m)cnRythmeSet(f,C,'',m);if(v)it.repeat=v;else delete it.repeat;if(it.repeat==='pass')it.every=momEvery(it);else delete it.every;}
+      stepSetApply('[data-ssrp="'+v+'"]');return;}
     if(d.ssreg!=null){const x=stepText(String(stepsOf(b)[i]||''));setStepStr(b,i,[x,'△ '+x,'⚠ '+x][+d.ssreg]);stepSetApply('[data-ssreg="'+d.ssreg+'"]');}
-    else if(d.sst){const k=d.sst==='mem'?'memory':'dual';it[k]=!it[k];stepSetApply('[data-sst="'+d.sst+'"]');}
     else if(t.dataset.sstcn){const ci=(f.counters||[]).findIndex(x=>x&&x.id===t.dataset.sstcn);   // A440 : vers le compteur — sa feuille (A938)
-      const s=_sst;_sst=null;modalHandoffClose(stepSetEl());if(ci>=0){tmSetOpen('n',ci);_tms.ret={bid:s.bid,i:s.i};}}   // A1198 : le compteur reviendra à l'étape
+      const s=_sst;_sst=null;modalHandoffClose(stepSetEl());if(ci>=0){tmSetOpen('n',ci);_tms.ret={bid:s.bid,i:s.i,open:s.open};}}   // A1198 : le compteur reviendra à l'étape
     else if(t.dataset.sstmk){const l=stepText(String(stepsOf(b)[i]||'')).trim().slice(0,40);
       if(t.dataset.sstmk==='n'){const o=newCounterObj(l);(f.counters=f.counters||[]).push(o);it.counts=o.id;}
       else{const o=newTimerObj(120,l);(f.timers=f.timers||[]).push(o);it.starts=o.id;}
@@ -36559,9 +36676,11 @@ function stepSetApply(focus,lk){const k=_sst;keepAnchor(stepRowSel(k.bid,k.i),re
     // Un cran fermé dit sa cause en menant à ce qui le débloque (A235).
     else if(t.getAttribute('aria-disabled')==='true'){const g=bd.querySelector('[data-lk],[data-sstmk]');if(g)g.focus();}
     else if(d.ssn&&it.from){it.from.n=Math.max(1,Math.min(99,it.from.n+(+d.ssn.split(':')[1])));stepSetApply('[data-ssn="'+d.ssn+'"]');}
-    else if(d.ssev&&it.repeat==='pass'){it.every=Math.max(2,Math.min(9,momEvery(it)+(+d.ssev.split(':')[1])));stepSetApply('[data-ssev="'+d.ssev+'"]');}
+    else if(d.ssev){const C=it.counts&&(f.counters||[]).find(x=>x&&x.id===it.counts),r=C&&cnRythme(f,C),dn=+d.ssev.split(':')[1];
+      if(r&&r.m==='pass'){const n=Math.max(2,Math.min(9,r.n+dn));cnItems(f,C.id).forEach(x=>{if(x.repeat==='pass')x.every=n;});stepSetApply('[data-ssev="'+d.ssev+'"]');}   // A1194 : sur le compteur, pour toutes ses étapes
+      else if(it.repeat==='pass'){it.every=Math.max(2,Math.min(9,momEvery(it)+dn));stepSetApply('[data-ssev="'+d.ssev+'"]');}}
     else if(d.sstalign!=null){const C=(f.counters||[]).find(x=>x&&x.id===it.counts),r=C&&cnRythme(f,C);   // A1197 : l'étape reprend le rythme de son geste
-      if(r&&r.m==='pass'){it.repeat='pass';it.every=r.n;}else if(r&&r.m==='delai'){it.repeat='due';delete it.every;}stepSetApply('#sstRv+.sst-ry');}
+      if(r&&r.m==='pass'){it.repeat='pass';it.every=r.n;}else if(r&&r.m==='delai'){it.repeat='due';delete it.every;}stepSetApply('.sst-ry');}
     else if(t.hasAttribute('data-rmstep')){bItemDel(b,i);if(!bItems(b).length)bItemAdd(b,0,newStepItem(''));
       _sst=null;modalHandoffClose(stepSetEl());keepAnchor('.blk[data-bid="'+CSS.escape(b.id)+'"]',renderEditor);toast('Étape supprimée — ↶ pour annuler.');   // A660 : accusé, comme pour une image
       const n=main.querySelector(stepRowSel(b.id,Math.min(i,bItems(b).length-1))+' textarea[data-sf]');if(n)n.focus({preventScroll:true});}});
@@ -36573,11 +36692,6 @@ function stepSetApply(focus,lk){const k=_sst;keepAnchor(stepRowSel(k.bid,k.i),re
         else if(it.repeat==='pass'&&!(seule&&r&&!r.m)){delete it.repeat;delete it.every;}}   // première à compter un geste sans rythme : son « passage sur N » devient celui du geste
       else if(etait&&!(it.starts&&it.repeat==='due')){delete it.repeat;delete it.every;}   // déliée d'un compteur : elle ne garde pas son rythme (l'échéance vaut pour un minuteur qu'elle lance)
       stepSetApply('[data-lk]',true);}
-    else if(t.matches('[data-ssrpsel]')){const C=it.counts&&(c.f.counters||[]).find(x=>x&&x.id===it.counts);   // A1197 : « Revient » en liste
-      if(v.slice(0,3)==='cn:'){if(C)cnRythmeSet(c.f,C,v.slice(3),{});stepSetApply('#sstRv+.sst-ry');return;}
-      if(v)it.repeat=v;else delete it.repeat;if(it.repeat==='pass')it.every=momEvery(it);else delete it.every;stepSetApply('[data-ssrpsel]');}
-    else if(t.matches('[data-ssfromsel]')){const cs=(c.f.counters||[]).filter(x=>x&&x.id);
-      if(+v&&cs.length)it.from={counter:(it.from&&it.from.counter)||cs[0].id,n:(it.from&&it.from.n)||3};else delete it.from;stepSetApply('[data-ssfromsel]');}
     else if(t.matches('[data-ssrev]')){delete it.review;const rb=v&&blocksById(c.f.blocks||[])[v];if(rb){it.review=v;it.do=String(rb.title||'');it.expect='';delete it.from;delete it.repeat;}stepSetApply('[data-ssrev]',true);}
     else if(t.matches('[data-ssposo]')){if(v)it.poso=v;else delete it.poso;stepSetApply('[data-ssposo]',true);}
     else if(t.matches('[data-momfr]')&&it.from){it.from.counter=v;stepSetApply('[data-momfr]');}});}}
@@ -36632,7 +36746,6 @@ function cnRythme(f,c){if(!c)return {m:''};const it=gstStep(f,c.id);if(it)return
   const T=c.timerId&&((f&&f.timers)||[]).find(t=>t&&t.id===c.timerId);
   return T&&T.type==='interval'&&!T.autoloop?{m:'delai',t:T}:{m:''};}
 const cnRythmeTxt=r=>r.m==='pass'?'un passage sur '+r.n:r.m==='delai'?(r.t.seconds>0?'après '+durTxt(r.t.seconds):'après un délai'):'quand on veut';
-const cnRythmeLbl=r=>{const x=cnRythmeTxt(r);return x.charAt(0).toUpperCase()+x.slice(1);};   // A1197 : la ligne « Revient » de l'étape
 // Les étapes qui comptent ce geste (hors revue : elle ne se répète pas). PURE.
 function cnItems(f,id){const us=[];((f&&f.blocks)||[]).forEach(b=>{if(b&&b.kind!=='decision'&&b.kind!=='review')bItems(b).forEach(it=>{if(it&&it.counts===id)us.push(it);});});return us;}
 /* Écrire le rythme choisi. `mem` retient, le temps d'une feuille, le N et le minuteur du mode qu'on quitte : revenir
@@ -36777,7 +36890,7 @@ function tmSetClose(){const a=document.activeElement,m=tmSetEl();if(a&&m.contain
   const k=_tms;_tms=null;const back=k&&k.ret&&stepSetPeut(k.ret)?k.ret:null;
   const nb=!back&&k&&main.querySelector(tmRowSel(k.k,k.i)+' .tmr-b');if(nb)_modalReturnFocus=nb;
   m.classList.remove('on');
-  if(back){modalHandoffClose(null);stepSetOpen(back.bid,back.i);}}   // A1198 : ouverte depuis une étape, elle y revient
+  if(back){modalHandoffClose(null);stepSetOpen(back.bid,back.i,back.open);}}   // A1198 : ouverte depuis une étape, elle y revient
 // A716 — l'éditeur se relit derrière la feuille (étapes liées, réglages, jalons, rangée) ; la feuille n'est pas touchée.
 function tmSetRedoEd(){if(!edKind()||!state.draft)return;const k=_tms;if(k)keepAnchor(tmRowSel(k.k,k.i),renderEditor);else renderEditor();}
 // Un réglage qui change la feuille elle-même (interrupteur, cible, lien) : l'éditeur, puis la feuille, focus gardé.
@@ -36828,7 +36941,7 @@ function tmSetApply(focus){tmSetRedoEd();tmSetPaint(focus);}
       {const nf=k==='n'&&_tms.mem&&_tms.mem.neuf;if(nf&&!tmLanceurs(f,nf).length)f.timers=(f.timers||[]).filter(t=>t&&t.id!==nf);}   // A1194 : le minuteur que cette feuille venait de créer pour le délai part avec le geste
       const r=edLiensOk(f);   // A1192 : les liens partent avec l'objet, tout de suite — l'éditeur montre ce qui sera publié
       const back=_tms.ret;_tms=null;modalHandoffClose(tmSetEl());keepAnchor('[data-edsec="'+(k==='x'?'cx':'tools')+'"]',renderEditor);
-      if(back&&stepSetPeut(back))stepSetOpen(back.bid,back.i);   // A1198 : supprimé depuis une étape, on revient à l'étape
+      if(back&&stepSetPeut(back))stepSetOpen(back.bid,back.i,back.open);   // A1198 : supprimé depuis une étape, on revient à l'étape
       toast((w==='x'?'Complication supprimée':w==='n'?'Compteur supprimé':w==='w'?'Chronomètre supprimé':'Minuteur supprimé')+tmDelDit(r)+' — ↶ pour annuler.');}});}}
 /* A1192 — ce qu'une suppression a détaché, en mots ; les étapes restent toutes. */
 function tmDelDit(r){const p=[],n=(r.liens||0)+(r.seuils||0);
