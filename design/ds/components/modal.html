@@ -6332,6 +6332,7 @@
   .sst-note.ko{color:var(--warn)}
   .sst-mk{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
   .sst-foot{display:flex;margin-top:20px}
+  .sst-foot .btn{box-shadow:none}   /* l'ombre portée de .btn, rognée au bas du corps de la feuille, dessinait un rectangle gris autour du bouton */
   /* A1199 — LA FEUILLE EN RANGÉES-PHRASES (piste Q). En tête, l'étape telle qu'en session ; puis une carte de rangées,
      chacune « mots fixes, puis la valeur » (petit libellé, valeur en gras dessous : à 320 px et 130 % rien ne se recompose),
      ouverte sur place, une à la fois ; filets à 12 px des bords, comme les listes groupées. */
@@ -6345,7 +6346,7 @@
   .sst-rg{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
   .sst-rg.crit{color:var(--crit)}
   .sst-rg.vig{color:var(--warn)}
-  .sst-rows{margin-top:12px;border-radius:var(--r-3);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+  .sst-rows{margin-top:12px;border-radius:var(--r-3);background:var(--work);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}   /* la matière de carte : en sombre, le groupe se perdait dans le fond de la feuille */
   .sst-r+.sst-r{background:linear-gradient(var(--line),var(--line)) 12px 0/calc(100% - 24px) 1px no-repeat}
   .sst-r.open{background-color:var(--amb-2)}
   .sst-rb{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;border:0;background:none;font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
@@ -6370,6 +6371,7 @@
   html.zw360 #stepSetTitle{order:2;flex-basis:100%}
   html.zw360 #stepSetModal .ai-x.sst-ok{margin-left:auto}
   .sst-pl{margin:8px 0 6px;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+  .sst-pl:not(:first-child){margin-top:16px}   /* « puis » collait au compteur choisi au-dessus */
   .sst-cs,.sst-add{display:flex;flex-wrap:wrap;gap:8px}
   .sst-c{min-height:32px;padding:4px 12px;border:0;border-radius:999px;background:var(--work);box-shadow:inset 0 0 0 1px var(--line);font-family:inherit;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer}
   .sst-c:hover{color:var(--act)}
@@ -6385,18 +6387,27 @@
   .sst-fz i{font-style:normal;font-size:12px;font-weight:700;color:var(--ink-2)}
   .sst-fz b{display:grid;place-items:center;width:100%;height:28px;border-radius:var(--r-2);background:var(--amb-2);font-size:13.5px;color:var(--ink-soft)}
   .sst-fz b.on{background:var(--act);color:var(--on-primary)}
+  /* Étroit : huit cases étroites devenaient des gélules hautes — des pastilles rondes, 24 px au plus, à leur proportion. */
+  html.zw360 .sst-fz{gap:2px;padding:8px 6px}
+  html.zw360 .sst-fz{grid-template-columns:repeat(8,minmax(0,1fr))}
+  html.zw360 .sst-fz b{width:100%;max-width:24px;height:auto;aspect-ratio:1;border-radius:50%}
   .sst-im{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .sst-mi>b,.sst-mi>small{max-width:100%;overflow-wrap:break-word;hyphens:auto}
   /* Étroit (320 px à 130 %) : trois colonnes coupaient « Étape » et débordaient la carte — une image par ligne,
      l'image à gauche, le mot et son sens à droite. Palier de mise en page (règle 10), pas une media query. */
   html.zw360 .sst-im{grid-template-columns:minmax(0,1fr)}
-  html.zw360 .sst-mi{display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:12px;align-items:center}
-  html.zw360 .sst-mi>.sst-mv{grid-row:1/3;width:auto;margin:0}
+  html.zw360 .sst-mi{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:12px;align-items:center}
+  html.zw360 .sst-mi>.sst-mv{grid-row:1/3;width:auto;margin:0;justify-content:center;align-items:center}
+  html.zw360 .sst-mv>span:last-child{display:none}   /* étroit : le rond et son glyphe suffisent, le mot laisse la place au sens */
   .sst-mi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:8px;border:0;border-radius:var(--r-3);background:var(--work);box-shadow:inset 0 0 0 1px var(--line);font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
-  .sst-mi.on{box-shadow:inset 0 0 0 2px var(--act)}
+  /* Choisi : teinte d'action et ✓, PAS un anneau — un anneau bleu dans la rangée ouverte se lisait comme un second
+     focus emboîté (retour de l'auteur sur la v6.24.1). */
+  .sst-mi.on{background:var(--primary-soft);box-shadow:inset 0 0 0 1px var(--primary-100)}
+  .sst-mi.on .sst-mv{background:var(--work)}
+  .sst-mi>b svg{vertical-align:-2px;margin-right:4px;color:var(--act)}
   .sst-mi:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .sst-mi:hover b{color:var(--act)}
-  .sst-mv{display:flex;align-items:flex-start;gap:6px;width:100%;min-height:44px;margin-bottom:6px;padding:6px;box-sizing:border-box;border-radius:var(--r-2);background:var(--amb-2);font-size:12px;font-weight:700;overflow:hidden}
+  .sst-mv{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin-bottom:6px;padding:6px;box-sizing:border-box;border-radius:var(--r-2);background:var(--amb-2);font-size:12px;font-weight:700;overflow:hidden}
   .sst-mv .sst-o{width:16px;height:16px;margin:0}
   .sst-mv .sst-rg{font-size:11px;letter-spacing:.02em}
   .sst-mi>b{font-size:13.5px;font-weight:800}

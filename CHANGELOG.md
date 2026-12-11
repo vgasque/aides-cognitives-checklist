@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [6.24.2] — 2026-12-11
+La feuille « Réglages de l'étape » revue sur ses captures, d'après le retour de l'auteur (A1201,
+`docs/decisions/lot-v6-24-2.md`). Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **L'importance choisie se voit par une teinte et un ✓**, plus par un anneau bleu qui se lisait comme un second
+  contour emboîté dans la rangée ouverte.
+- **À 320 px et 130 %** : l'image d'importance réduite à son rond et son glyphe, le mot et son sens à côté ; la frise
+  des passages en pastilles rondes au lieu de gélules étroites.
+- **Coupures** : « puis » détaché du compteur au-dessus ; guillemets, deux-points et tiret d'une dose insécables.
+- **« Supprimer l'étape »** sans le rectangle gris de son ombre rognée ; le groupe des rangées sur la matière de carte.
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
+
 ## [6.24.1] — 2026-12-11
 La feuille « Réglages de l'étape » comparée aux maquettes retenues, puis éprouvée geste par geste (A1200,
 `docs/decisions/lot-v6-24-1.md`). Rien à faire sur le serveur ; aucun changement du modèle.
@@ -257,25 +270,4 @@ bouclé (`halt`, `resume`), ignorés par une version antérieure.
 - **Pas encore fait** : mener d'office à un bloc « Après RACS » (l'aide d'exemple n'en a pas) ; ces boutons hors du
   téléphone (colonne du bureau) ; « Régler les gestes » ; la disposition tablette et bureau ; les étapes refaites.
 - **Non vérifié** : WebKit (absent du poste), un vrai téléphone, une session partagée à deux appareils.
-
-## [6.19.0] — 2026-12-07
-La carte du cycle dit ce qui vient, prévient avant la fin, et bat la cadence (A1179, `docs/decisions/lot-v6-19.md`),
-après le retour de l'auteur sur la v6.18.0. Rien à faire sur le serveur ; deux champs facultatifs de plus sur un
-minuteur (`pre`, `metro`), ignorés par une version antérieure.
-
-- **Fond gris, cartes blanches**, comme sur la maquette.
-- **« Analyse du rythme dans 01:46 ».** La carte du cycle dit en une phrase ce qui vient et dans combien de temps : le
-  mot est le début du texte d'échéance écrit sur le minuteur, avant son tiret. Sans texte : « Fin du cycle dans ».
-- **Le bouton dit ce qu'on confirme et la suite** : « ✓ Analyse du rythme », dessous « puis cycle 2 ».
-- **Un signal avant la fin.** Deux notes brèves, 10 secondes avant la fin du cycle dans l'ACR d'exemple, pour préparer
-  le relais. Le délai (5 à 30 s) se règle par minuteur dans l'éditeur : « Signal avant la fin ». Le son coupé le coupe.
-- **Un métronome.** « Métronome 110 » dans la carte du cycle : éteint au départ, un toucher l'allume, un autre
-  l'éteint ; il se tait quand le cycle est en pause. La cadence (60 à 160) se règle dans l'éditeur, sur le minuteur
-  bouclé.
-- **« Pause » et le métronome** sur une rangée sous le bouton ; l'une sous l'autre sur un écran très étroit.
-- **« rappel : 1 passage sur 2 »** sous un geste qui revient un passage sur N.
-- **Écarts gardés avec la maquette** : le temps affiché en grand est celui qui RESTE (un seul temps dans la carte) ; le
-  métronome est dans la carte du cycle, la barre du bas reste celle de l'aide ; « Retirer » n'est pas rouge.
-- **Pas encore fait** (maquette) : « Régler les gestes », la disposition tablette et bureau, les étapes refaites.
-- **Non vérifié** : WebKit (absent du poste), le son réel sur un téléphone.
 
