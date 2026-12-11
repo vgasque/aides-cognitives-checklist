@@ -1775,7 +1775,7 @@ await sec('T7 · ★ mémoire — de l\'éditeur au chapeau', async () => {
     openEdit(f.id); await w(700);
     // A383 : l'étoile se pose dans la feuille « Réglages de l'étape ».
     {const o=document.querySelector('.blk .li[data-si="1"] .li-set');if(o)o.click();}await __acCalme(300);
-    const btn=document.querySelector('#stepSetBody [data-sst="mem"]');
+    const btn=document.querySelector('#stepSetBody [data-sstadd="mem"]');
     /* v5.0.0, étape B : le bloc ne porte que des IDENTIFIANTS — on passe par le résolveur, qui
        est aussi ce que fait l'éditeur. */
     const txt=bItems(state.draft.blocks[0])[1].do;
@@ -5319,20 +5319,23 @@ await sec('v5.33 · A383 — l’éditeur, réglages d’étape', async () => {
     o.pastilles=[...adr.querySelectorAll('.li-chip')].map(x=>x.className.replace('li-chip','').trim());
     [...document.querySelectorAll('[data-edgo]')].find(x=>x.dataset.edgo===B3.dataset.bid&&x.offsetParent).click();await __acCalme(250);   // A521 : sa page
     adr.querySelector('.li-set').click();await __acCalme(300);
-    /* A1194 — l'étape « Adrénaline » COMPTE un geste réglé « un passage sur 2 » : son rythme se lit en une ligne qui mène
-       au compteur, la grille « Puis revient » n'y est plus, « Commence » est un sélecteur. A1197 : la liste « Revient » se mesure donc sur
-       une étape du même bloc qui ne compte aucun geste. */
-    {const sb=document.getElementById('stepSetBody'),ry=sb.querySelector('.sst-ry');
-     o.ry=ry?ry.textContent.replace(/[\u00a0\u202f]/g,' '):'';o.rySansGrille=!sb.querySelector('[data-ssrpsel]')&&!sb.querySelector('[data-ssev]');o.ryCommence=!!sb.querySelector('select[data-ssfromsel]');
-     const yL=sb.querySelector('[data-lk]').getBoundingClientRect().bottom,yR=ry?ry.getBoundingClientRect().top:0,yC=sb.querySelector('[data-ssfromsel]').getBoundingClientRect().top,yF=(sb.querySelector('.sst-more')||sb.querySelector('.sst-foot')).getBoundingClientRect().top;
-     o.ryOrdre=yL<=yC&&yC<yR&&yR<yF;}
+    /* A1199 — la feuille en rangées-phrases : importance, coche, moment, dose, dans cet ordre ; « On la propose » se lit en
+       une valeur, et s'ouvre sur place sur ses choix tout faits. A1194 : l'étape « Adrénaline » COMPTE un geste réglé « un
+       passage sur 2 » — le choix « un passage sur 2 » est posé sur le compteur, et une rangée y mène. */
+    {const sb=document.getElementById('stepSetBody'),y=k=>{const e=sb.querySelector('[data-sstrow="'+k+'"]');return e?e.getBoundingClientRect().top:-1;};
+     o.ryOrdre=y('imp')>=0&&y('imp')<y('coche')&&y('coche')<y('mom')&&y('mom')<y('poso');
+     o.ryVal=(sb.querySelector('[data-sstrow="mom"] .sst-v')||{}).textContent||'';
+     sb.querySelector('[data-sstrow="mom"]').click();await __acCalme(300);
+     const ry=sb.querySelector('.sst-ry');o.ry=ry?ry.textContent.replace(/[\u00a0\u202f]/g,' '):'';
+     o.ryChoix=!!sb.querySelector('[data-ssrp="cn:pass"].on')&&!!sb.querySelector('[data-ssfr="1"].on')&&!!sb.querySelector('.sst-fz')&&sb.querySelectorAll('[data-sstrow][aria-expanded="true"]').length===1;}
     const B3d=state.draft.blocks.find(b=>b.id===B3.dataset.bid),iN=bItems(B3d).findIndex(it=>!it.counts&&!it.review&&String(it.do||'').trim());
     stepSetClose();document.getElementById('stepSetModal').classList.remove('on');await __acCalme(200);
     B3.querySelectorAll('.li')[iN].querySelector('.li-set').click();await __acCalme(300);
-    o.momentBoucle=!!document.querySelector('#stepSetBody #sstFrSel')&&!!document.querySelector('#stepSetBody #sstRpSel');
-    {const sel=document.querySelector('#stepSetBody #sstRpSel');sel.focus();sel.value='once';sel.dispatchEvent(new Event('change',{bubbles:true}));}await __acCalme(250);
+    o.momentBoucle=!!document.querySelector('#stepSetBody [data-sstrow="mom"]');
+    document.querySelector('#stepSetBody [data-sstrow="mom"]').click();await __acCalme(250);
+    document.querySelector('#stepSetBody [data-ssrp="once"]').click();await __acCalme(250);
     o.repeat=bItems(state.draft.blocks.find(b=>b.id===B3.dataset.bid))[iN].repeat;
-    o.focusGarde=!!document.activeElement.matches('#stepSetBody #sstRpSel');
+    o.focusGarde=!!document.activeElement.matches('#stepSetBody [data-ssrp="once"].on');
     return o;});
   const bas=await mesure();
   await page.keyboard.press('Escape');await calme(page, 250);
@@ -5340,7 +5343,7 @@ await sec('v5.33 · A383 — l’éditeur, réglages d’étape', async () => {
     const B1=[...document.querySelectorAll('.blk')].find(b=>/^Reconnaissance/.test(b.querySelector('[data-bf=title]').value));
     const o={retour:!!document.activeElement.matches('.li-set')};
     B1.querySelector('.li-set').click();await __acCalme(300);
-    o.momentHors=!document.querySelector('#stepSetBody #sstFrSel')&&/bloc qui se répète/.test(document.getElementById('stepSetBody').textContent);
+    o.momentHors=!document.querySelector('#stepSetBody [data-sstrow="mom"]')&&/ce bloc ne se répète pas/.test(document.getElementById('stepSetBody').textContent);
     return o;});
   await page.setViewportSize({width:1280,height:900});await calme(page, 300);
   const large=await mesure();
@@ -5350,9 +5353,9 @@ await sec('v5.33 · A383 — l’éditeur, réglages d’étape', async () => {
   t('A383 · … en boucle, les jalons sont là', r.optBoucle.some(x=>/Jalons/.test(x)), JSON.stringify(r.optBoucle));
   t('A383 · ce qui est réglé se lit en pastilles (lien, moment)', r.pastilles.includes('lk')&&r.pastilles.filter(x=>x==='mo').length===2, JSON.stringify(r.pastilles));
   t('A383 · feuille : la section Moment existe dans un bloc qui se répète', r.momentBoucle===true);
-  t('A1194 · une étape qui compte un geste : son rythme en une ligne, réglé sur le compteur', /^Un passage sur 2réglé sur le compteur « Adrénaline »/.test(r.ry), r.ry);
-  t('A1194 · … sans grille « Puis revient » ni pas « Un passage sur »', r.rySansGrille===true);
-  t('A1197 · … sous « Quand la proposer » : « Commence » puis « Revient », après la coche et avant le reste', r.ryCommence===true&&r.ryOrdre===true, JSON.stringify(r));
+  t('A1199 · rangées dans l’ordre : importance, coche, moment, dose', r.ryOrdre===true, JSON.stringify(r));
+  t('A1199 · « On la propose » se lit en une valeur', /atteint 3, puis un passage sur 2/.test(r.ryVal.replace(/[\u00a0\u202f]/g,' ')), r.ryVal);
+  t('A1194 · ouverte, l’étape qui compte un geste : « un passage sur 2 » posé, réglé sur le compteur, frise, une rangée ouverte', r.ryChoix===true&&/^Réglé sur le compteur « Adrénaline »/.test(r.ry), r.ry);
   t('A383 · … et le réglage écrit le brouillon, focus gardé', r.repeat==='once'&&r.focusGarde, JSON.stringify(r));
   t('A383 · fermer rend le focus au bouton « Réglages »', r2.retour===true);
   t('A383 · hors boucle, pas de Moment mais une phrase qui dit où il vit', r2.momentHors===true);
@@ -5433,15 +5436,16 @@ await sec('v6.23 · A1197 — « Quand la proposer » : l’étape suit son comp
     const its=()=>cnItems(d,C.id);
     const ouvrir=async(bid,i)=>{stepSetClose();document.getElementById('stepSetModal').classList.remove('on');await __acCalme(150);
       const B=document.querySelector('.blk[data-bid="'+bid+'"]');const go=[...document.querySelectorAll('[data-edgo]')].find(x=>x.dataset.edgo===bid&&x.offsetParent);if(go){go.click();await __acCalme(250);}
-      document.querySelector('.blk[data-bid="'+bid+'"]').querySelectorAll('.li')[i].querySelector('.li-set').click();await __acCalme(300);};
+      document.querySelector('.blk[data-bid="'+bid+'"]').querySelectorAll('.li')[i].querySelector('.li-set').click();await __acCalme(300);
+      bd().querySelector('[data-sstrow="mom"]').click();await __acCalme(250);};   // A1199 : « On la propose » s'ouvre sur place
     const ou=()=>{for(const b of d.blocks){const i=bItems(b).findIndex(x=>x.counts===C.id);if(i>=0)return [b.id,i];}};
     const [bid,i]=ou();
     // 1. le compteur passe à « après un délai » : l'étape le lit, sans liste ni grille
     cnRythmeSet(d,C,'delai',{});renderEditor();await __acCalme(300);
     await ouvrir(bid,i);
-    o.titre=/Quand la proposer/.test(bd().textContent);
-    o.ligne=sp((bd().querySelector('.sst-ry')||{}).textContent);
-    o.sansListe=!bd().querySelector('#sstRpSel')&&!bd().querySelector('[data-ssev]')&&!bd().querySelector('.sst-note.ko');
+    o.titre=/On la propose/.test(bd().textContent);
+    o.ligne=sp((bd().querySelector('[data-ssrp="cn:delai"].on')||{}).textContent);
+    o.sansListe=!!bd().querySelector('.sst-ry')&&!bd().querySelector('[data-ssev]')&&!bd().querySelector('.sst-note.ko');
     o.due=its().every(x=>x.repeat==='due');
     // 2. un écart laissé par une aide d'avant : dit, réparé d'un bouton
     bItems(d.blocks.find(b=>b.id===bid))[i].repeat='once';renderEditor();await __acCalme(300);
@@ -5453,21 +5457,21 @@ await sec('v6.23 · A1197 — « Quand la proposer » : l’étape suit son comp
     // 3. compteur sans rythme : l'étape le règle depuis sa liste « Revient »
     cnRythmeSet(d,C,'',{});renderEditor();await __acCalme(300);
     await ouvrir(bid,i);
-    const sel=bd().querySelector('#sstRpSel');o.liste=!!sel&&[...sel.options].some(x=>x.value==='cn:pass')&&[...sel.options].some(x=>x.value==='cn:delai');
-    if(sel){sel.focus();sel.value='cn:pass';sel.dispatchEvent(new Event('change',{bubbles:true}));await __acCalme(300);}
-    o.passe=cnRythme(d,C).m==='pass'&&its().every(x=>x.repeat==='pass')&&!!bd().querySelector('.sst-ry')&&!bd().querySelector('#sstRpSel');
-    // 4. l'ordre : la coche, puis Commence, puis Revient, puis « Lier à »
+    o.liste=!!bd().querySelector('[data-ssrp="cn:pass"]')&&!!bd().querySelector('[data-ssrp="cn:delai"]')&&!bd().querySelector('.sst-ry');
+    {const c=bd().querySelector('[data-ssrp="cn:pass"]');if(c){c.click();await __acCalme(300);}}
+    o.passe=cnRythme(d,C).m==='pass'&&its().every(x=>x.repeat==='pass')&&!!bd().querySelector('.sst-ry')&&!!bd().querySelector('[data-ssrp="cn:pass"].on');
+    // 4. l'ordre (A1199) : la coche, puis « On la propose » — D'abord, puis, la rangée du compteur —, puis la dose
     {const y=s=>{const e=bd().querySelector(s);return e?e.getBoundingClientRect().top:-1;};
-     const yL=y('[data-lk]'),yC=y('#sstFrSel'),yR=y('.sst-ry'),yF=y('.sst-more')>0?y('.sst-more'):y('.sst-foot');o.ordre=yL<yC&&yC<yR&&(yF<0||yR<yF);o.y=[yL,yC,yR,yF];}
-    o.cibles=[...bd().querySelectorAll('#sstFrSel,.sst-ry,[data-sstalign]')].every(x=>{const b=x.getBoundingClientRect();return b.height===0||b.height>=32;});
+     const yL=y('[data-sstrow="coche"]'),yC=y('[data-ssfr]'),yP=y('[data-ssrp]'),yR=y('.sst-ry'),yF=y('[data-sstrow="poso"]')>0?y('[data-sstrow="poso"]'):y('.sst-foot');o.ordre=yL<yC&&yC<yP&&yP<yR&&yR<yF;o.y=[yL,yC,yP,yR,yF];}
+    o.cibles=[...bd().querySelectorAll('[data-sstrow],[data-ssfr],[data-ssrp],.sst-ry,[data-sstalign]')].every(x=>{const b=x.getBoundingClientRect();return b.height===0||b.height>=32;});
     return o;});
-  t('A1197 · un seul titre, « Quand la proposer »', r.titre===true);
-  t('A1197 · compteur « après un délai » : l’étape le lit en une rangée (« Après 3 min »), sans liste ni grille', /^Après \d+ min/.test(r.ligne)&&r.sansListe===true, r.ligne);
+  t('A1199 · la rangée « On la propose »', r.titre===true);
+  t('A1197 · compteur « après un délai » : le choix « après 3 min » posé, réglé sur le compteur, sans pas', /^après \d+ min/.test(r.ligne)&&r.sansListe===true, r.ligne);
   t('A1197 · … et ses étapes reviennent à l’échéance', r.due===true);
   t('A1197 · un écart d’une aide d’avant se dit, rien n’est converti à l’ouverture', r.ecart===true&&r.pasConverti===true);
   t('A1197 · … « Suivre le compteur » le répare', r.aligne===true);
-  t('A1197 · compteur sans rythme : « Revient » est une liste qui le règle (« un passage sur… »)', r.liste===true&&r.passe===true, JSON.stringify(r));
-  t('A1197 · ordre : la coche, Commence, Revient, puis le reste', r.ordre===true, JSON.stringify(r.y));
+  t('A1197 · compteur sans rythme : les choix « puis » le règlent (« un passage sur… »)', r.liste===true&&r.passe===true, JSON.stringify(r));
+  t('A1197 · ordre : la coche, D’abord, puis, le compteur, puis la dose', r.ordre===true, JSON.stringify(r.y));
   t('A1197 · cibles de la section à 32 px', r.cibles===true);
   await page.close();
 }
@@ -5488,9 +5492,8 @@ await sec('v6.23.1 · A1198 — une feuille ouverte depuis une autre y revient',
     const d=state.draft,C=d.counters.find(c=>/Adr/.test(c.label)),ci=d.counters.indexOf(C);
     let bid,i;for(const b of d.blocks){const k=bItems(b).findIndex(x=>x.counts===C.id);if(k>=0){bid=b.id;i=k;break;}}
     const go=[...document.querySelectorAll('[data-edgo]')].find(x=>x.dataset.edgo===bid&&x.offsetParent);if(go){go.click();await __acCalme(250);}
-    stepSetOpen(bid,i);await __acCalme(300);
-    o.sous=sp(document.querySelector('#stepSetBody .sst-ry small').textContent);
-    o.titre=sp(document.querySelector('#stepSetBody .sst-h:nth-of-type(n)')&&[...document.querySelectorAll('#stepSetBody .sst-h')].map(h=>h.textContent).find(t=>/Quand/.test(t)));
+    stepSetOpen(bid,i);await __acCalme(300);document.querySelector('#stepSetBody [data-sstrow="mom"]').click();await __acCalme(250);
+    o.sous=sp(document.querySelector('#stepSetBody .sst-ry').textContent);
     document.querySelector('#stepSetBody [data-sstcn]').click();await __acCalme(300);
     o.ouvre=!on('stepSetModal')&&on('tmSetModal');
     document.querySelector('#tmSetModal .ai-x').click();await __acCalme(300);
@@ -5507,7 +5510,8 @@ await sec('v6.23.1 · A1198 — une feuille ouverte depuis une autre y revient',
     o.fin=document.querySelectorAll('.ai-modal.on').length===0;
     // une étape sans geste compté, au repos : la phrase de la maquette A2
     let b0=null,j=-1;for(const b of d.blocks){if(b.kind==='decision'||!blkInLoop(d,b.id))continue;const k=bItems(b).findIndex(x=>!x.counts&&!x.review&&!x.repeat&&!x.from&&String(x.do||'').trim());if(k>=0){b0=b;j=k;break;}}
-    o.aide=false;if(j>=0){stepSetOpen(b0.id,j);await __acCalme(300);o.aide=/Au choix : à chaque passage, un passage sur N/.test(document.getElementById('stepSetBody').textContent);
+    o.aide=false;if(j>=0){stepSetOpen(b0.id,j);await __acCalme(300);document.querySelector('#stepSetBody [data-sstrow="mom"]').click();await __acCalme(250);
+      o.aide=['','pass','due','once','need'].every(v=>!!document.querySelector('#stepSetBody [data-ssrp="'+v+'"]'))&&!!document.querySelector('#stepSetBody [data-ssrp=""].on')&&document.querySelectorAll('#stepSetBody .sst-fz b.on').length===8;
       document.querySelector('#stepSetModal .ai-x').click();await __acCalme(300);}
     // « Apprendre » : la remarque au-dessus de la séance, la séance reste
     apprOpenView();await __acCalme(300);
@@ -5524,15 +5528,72 @@ await sec('v6.23.1 · A1198 — une feuille ouverte depuis une autre y revient',
     document.getElementById(el).querySelector('.ai-x').click();await __acCalme(300);
     const o={cm:true,retour:on('viewSheet')};document.querySelector('#viewSheet .ai-x').click();await __acCalme(300);
     o.fin=document.querySelectorAll('.ai-modal.on').length===0;return o;});
-  t('A1198 · maquette A1 : « réglé sur le compteur « Adrénaline », pour les 2 étapes qui le comptent »', /réglé sur le compteur « Adrénaline », pour les 2 étapes qui le comptent/.test(r.sous), r.sous);
-  t('A1198 · maquette : le titre dit « Quand la proposer », rien de plus', r.titre==='Quand la proposer', r.titre);
-  t('A1198 · maquette A2 : sous « Revient », la phrase qui dit les choix', r.aide===true);
+  t('A1199 · « Réglé sur le compteur « Adrénaline » », vaut pour les 2 étapes qui le comptent', /Réglé sur le compteur « Adrénaline »vaut pour les 2 étapes qui le comptent/.test(r.sous), r.sous);
+  t('A1199 · étape ordinaire : les cinq choix « puis » écrits, « à chaque passage » posé, frise pleine', r.aide===true);
   t('A1198 · « Revient » ouvre le compteur ; son « Terminé » rend l’étape', r.ouvre===true&&r.termine===true, JSON.stringify(r));
   t('A1198 · … Échap aussi', r.echap===true);
   t('A1198 · … un seul cran : fermer l’étape ensuite ferme tout', r.unCran===true);
   t('A1198 · compteur → étape → ✕ rend le compteur', r.inverse===true&&r.fin===true, JSON.stringify(r));
   t('A1198 · « Apprendre » : la remarque s’ouvre au-dessus, la séance reste quand on la ferme', r.noteDessus===true&&r.seance===true, JSON.stringify(r));
   t('A1198 · « Gérer » ouvert depuis « Affichage » y revient', r2.cm===true&&r2.retour===true&&r2.fin===true, JSON.stringify(r2));
+  await page.close();
+}
+});
+
+/* A1199 — LA FEUILLE DE L'ÉTAPE EN RANGÉES-PHRASES (piste Q). Une rangée ouverte à la fois ; les pastilles « ＋ » posent ce
+   qui est rare et la rangée paraît ; « Retirer » la rend ; « Régler comme… » recopie les réglages d'une étape du même nom,
+   et s'efface ; la frise dit « un passage sur 2 » aux passages 1, 3, 5, 7. À 320 px et 130 %, l'en-tête ne coupe aucun mot. */
+await sec('v6.24 · A1199 — la feuille de l’étape en rangées-phrases', async () => {
+{
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  const r=await page.evaluate(async()=>{const o={},bd=()=>document.getElementById('stepSetBody'),q=x=>bd().querySelector(x);
+    const f0=fiches.find(x=>/Arrêt cardiaque/.test(x.title));await openEdit(f0.id);await __acCalme(700);
+    const d=state.draft,L=[];d.blocks.forEach(b=>{if(b.kind!=='decision')bItems(b).forEach((it,i)=>{if(/^Adrénaline$/.test(String(it.do||'').trim())&&it.counts)L.push([b,i]);});});
+    const [[b0,i0],[b1,i1]]=L;
+    stepSetOpen(b0.id,i0);await __acCalme(300);
+    o.titre=/Adrénaline/.test(document.getElementById('stepSetTitle').textContent);
+    q('[data-sstrow="imp"]').click();await __acCalme(200);q('[data-sstrow="coche"]').click();await __acCalme(200);
+    o.uneOuverte=bd().querySelectorAll('[aria-expanded="true"]').length===1&&!!q('[data-sstrow="coche"][aria-expanded="true"]');
+    q('[data-sstrow="mom"]').click();await __acCalme(200);
+    o.frise=[...bd().querySelectorAll('.sst-fz b')].map(b=>b.classList.contains('on')?1:0).join('');
+    q('[data-sstadd="mem"]').click();await __acCalme(250);
+    o.pose=bItems(b0)[i0].memory===true&&!!q('[data-sstrow="mem"]')&&!q('[data-sstadd="mem"]');
+    q('[data-sstrow="mem"]').click();await __acCalme(200);q('[data-sstoff="mem"]').click();await __acCalme(250);
+    o.retire=!bItems(b0)[i0].memory&&!q('[data-sstrow="mem"]')&&!!q('[data-sstadd="mem"]');
+    q('[data-sstadd="dual"]').click();await __acCalme(250);
+    stepSetClose();await __acCalme(200);stepSetOpen(b1.id,i1);await __acCalme(300);
+    const lk=q('.sst-like');o.like=lk?lk.textContent.replace(/[\u00a0\u202f]/g,' '):'';
+    if(lk){lk.click();await __acCalme(300);}
+    o.copie=bItems(b1)[i1].dual===true&&!q('.sst-like');
+    // Hors boucle, retirer le rythme ne fait pas disparaître la rangée sous le doigt (chasse aux bugs de la v6.24).
+    stepSetClose();await __acCalme(200);
+    let H=null;d.blocks.forEach(b=>{if(H||b.kind==='decision'||blkInLoop(d,b.id))return;bItems(b).forEach((it,i)=>{if(!H&&!it.review&&!it.counts)H=[b,i];});});
+    if(H){const [hb,hi]=H,it=bItems(hb)[hi];it.repeat='need';stepSetOpen(hb.id,hi);await __acCalme(300);
+      q('[data-sstrow="mom"]').click();await __acCalme(200);q('[data-ssrp=""]').click();await __acCalme(250);
+      const rb=q('[data-sstrow="mom"]');o.horsBoucle={ouverte:!!rb&&rb.getAttribute('aria-expanded')==='true',focus:document.activeElement===q('[data-ssrp=""]'),mot:rb?rb.textContent:''};
+      rb&&rb.click();await __acCalme(200);o.horsBoucle.fixe=!q('[data-sstrow="mom"]')&&!!q('.sst-r0');}
+    o.imp=(()=>{stepSetClose();return null;})();
+    stepSetOpen(b0.id,i0);await __acCalme(300);q('[data-sstrow="imp"]').click();await __acCalme(200);
+    return o;});
+  await page.setViewportSize({width:320,height:844});
+  const r2=await page.evaluate(async()=>{applyZoom(130);await __acCalme(400);
+    const t=document.getElementById('stepSetTitle'),dd=t.querySelector('.sst-do'),x=document.querySelector('#stepSetModal .sst-ok');
+    const rg=document.createRange();rg.selectNodeContents(dd);const lignes=new Set([...rg.getClientRects()].map(c=>Math.round(c.top))).size;
+    const card=document.querySelector('#stepSetModal .ai-card').getBoundingClientRect(),mi=[...document.querySelectorAll('#stepSetBody .sst-mi')];
+    const o={lignes,pleine:dd.getBoundingClientRect().width>150,dessus:x.getBoundingClientRect().bottom<=t.getBoundingClientRect().top+1,
+      images:mi.length===3&&mi.every(m=>m.getBoundingClientRect().right<=card.right+0.5&&[...m.querySelectorAll('*')].every(e=>e.scrollWidth<=e.clientWidth+1||getComputedStyle(e).overflow==='visible'))&&new Set(mi.map(m=>Math.round(m.getBoundingClientRect().left))).size===1};applyZoom(100);return o;});
+  t('A1199 · l’en-tête est l’étape', r.titre===true);
+  t('A1199 · une seule rangée ouverte à la fois', r.uneOuverte===true);
+  t('A1199 · frise « un passage sur 2 » : passages 1, 3, 5, 7', r.frise==='10101010', r.frise);
+  t('A1199 · « ＋ Dans « Ne pas oublier » » pose le réglage, sa rangée paraît', r.pose===true);
+  t('A1199 · … « Retirer » le rend, la pastille revient', r.retire===true);
+  t('A1199 · « Régler comme « Adrénaline » du bloc … » recopie, puis s’efface', /^Régler comme « Adrénaline » du bloc/.test(r.like)&&r.copie===true, r.like);
+  t('A1199 · hors boucle, « à chaque passage » garde la rangée ouverte et le focus, dit « une fois », puis redevient la ligne fixe', !!r.horsBoucle&&r.horsBoucle.ouverte&&r.horsBoucle.focus&&/une fois/.test(r.horsBoucle.mot)&&r.horsBoucle.fixe, JSON.stringify(r.horsBoucle));
+  t('A1199 · 320 px à 130 % : les trois images d’importance l’une sous l’autre, dans la carte, rien de rogné', r2.images===true, JSON.stringify(r2));
+  t('A1199 · 320 px à 130 % : le nom sur sa ligne, « Terminé » au-dessus, aucun mot coupé', r2.lignes===1&&r2.pleine&&r2.dessus, JSON.stringify(r2));
   await page.close();
 }
 });

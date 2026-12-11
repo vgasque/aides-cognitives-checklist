@@ -1,5 +1,57 @@
 # Journal des modifications
 
+## [6.24.2] — 2026-12-11
+La feuille « Réglages de l'étape » revue sur ses captures, d'après le retour de l'auteur (A1201,
+`docs/decisions/lot-v6-24-2.md`). Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **L'importance choisie se voit par une teinte et un ✓**, plus par un anneau bleu qui se lisait comme un second
+  contour emboîté dans la rangée ouverte.
+- **À 320 px et 130 %** : l'image d'importance réduite à son rond et son glyphe, le mot et son sens à côté ; la frise
+  des passages en pastilles rondes au lieu de gélules étroites.
+- **Coupures** : « puis » détaché du compteur au-dessus ; guillemets, deux-points et tiret d'une dose insécables.
+- **« Supprimer l'étape »** sans le rectangle gris de son ombre rognée ; le groupe des rangées sur la matière de carte.
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
+
+## [6.24.1] — 2026-12-11
+La feuille « Réglages de l'étape » comparée aux maquettes retenues, puis éprouvée geste par geste (A1200,
+`docs/decisions/lot-v6-24-1.md`). Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **Aux maquettes** : la rangée d'importance dit son sens (« critique : l'oublier peut tuer ») ; « Ne pas oublier »
+  et « à deux » se lisent sur deux lignes comme les autres rangées ; les pastilles « ＋ » ont un seul trait tireté ;
+  « Régler comme… » prend la teinte bleue d'un geste proposé.
+- **Hors boucle, « On la propose » ne se ferme plus sous le doigt** quand on revient à « à chaque passage » : la
+  rangée reste ouverte, le focus aussi, et elle dit « une fois : ce bloc ne se répète pas ».
+- **À 320 px et 130 %, les trois images d'importance tiennent dans la carte** : l'une sous l'autre, sans mot coupé.
+- **L'anneau du clavier sur la première rangée se voit en entier** (il était rogné, seul un trait bleu restait).
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
+
+## [6.24.0] — 2026-12-11
+La feuille « Réglages de l'étape » est redessinée après un audit de sa clarté et six tours de maquettes : piste Q,
+retenue par l'auteur (A1199, `docs/decisions/lot-v6-24.md`). Rien à faire sur le serveur ; aucun champ du modèle ne
+change.
+
+- **En tête, l'étape telle qu'elle paraîtra en session** : son nom, sa réponse attendue, et « △ Vigilance » ou
+  « ⚠ Critique » s'il y a lieu. Elle change avec les réglages.
+- **Une rangée par réglage, qui se lit comme une phrase** : « Cette étape est normale », « La cocher compte ＋1
+  Adrénaline », « On la propose quand « Chocs délivrés » atteint 3, puis un passage sur 2 », « Elle rappelle la dose
+  … ». Toucher une rangée l'ouvre sur place, une seule à la fois. Ce qui est réglé est en bleu.
+- **« On la propose » en choix tout faits** : « D'abord » (dès le 1ᵉʳ passage, à partir d'un compte), puis « puis »
+  (à chaque passage, un passage sur 2 à 9, à l'échéance, une seule fois, au besoin). Une frise montre les passages 1
+  à 8 où l'étape revient. Pour une étape qui compte un geste, le rythme reste réglé sur le compteur, et une rangée y
+  mène.
+- **L'importance se choisit sur trois petites images** de l'étape, avec ce qu'elle veut dire : « rien de
+  particulier », « on peut se tromper », « l'oublier peut tuer ».
+- **Ce qui est rare attend en pastilles « ＋ »** : une dose à rappeler, à vérifier à deux, dans « Ne pas oublier »,
+  faire une revue. Posé, il devient une rangée qui se retire.
+- **« Régler comme « Adrénaline » du bloc … »** quand une étape du même nom existe ailleurs, réglée autrement : un
+  toucher recopie ses réglages ; ↶ annule.
+- **Moins d'ambre** : un minuteur cyclique lancé par la coche (le cycle RCP) n'est plus signalé en ambre ; relancé
+  par un geste, il garde son avertissement.
+- **Plus court** : 508 px pour l'Adrénaline de l'ACR d'exemple, contre 1 056.
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.23.1] — 2026-12-10
 Retour de l'auteur sur la v6.23.0 : « Terminé » sur le compteur ouvert depuis « Revient » fermait toutes les
 fenêtres. Le même défaut a été cherché dans toute l'app (A1198, `docs/decisions/lot-v6-23-1.md`). Rien à faire sur le
@@ -219,63 +271,3 @@ bouclé (`halt`, `resume`), ignorés par une version antérieure.
   téléphone (colonne du bureau) ; « Régler les gestes » ; la disposition tablette et bureau ; les étapes refaites.
 - **Non vérifié** : WebKit (absent du poste), un vrai téléphone, une session partagée à deux appareils.
 
-## [6.19.0] — 2026-12-07
-La carte du cycle dit ce qui vient, prévient avant la fin, et bat la cadence (A1179, `docs/decisions/lot-v6-19.md`),
-après le retour de l'auteur sur la v6.18.0. Rien à faire sur le serveur ; deux champs facultatifs de plus sur un
-minuteur (`pre`, `metro`), ignorés par une version antérieure.
-
-- **Fond gris, cartes blanches**, comme sur la maquette.
-- **« Analyse du rythme dans 01:46 ».** La carte du cycle dit en une phrase ce qui vient et dans combien de temps : le
-  mot est le début du texte d'échéance écrit sur le minuteur, avant son tiret. Sans texte : « Fin du cycle dans ».
-- **Le bouton dit ce qu'on confirme et la suite** : « ✓ Analyse du rythme », dessous « puis cycle 2 ».
-- **Un signal avant la fin.** Deux notes brèves, 10 secondes avant la fin du cycle dans l'ACR d'exemple, pour préparer
-  le relais. Le délai (5 à 30 s) se règle par minuteur dans l'éditeur : « Signal avant la fin ». Le son coupé le coupe.
-- **Un métronome.** « Métronome 110 » dans la carte du cycle : éteint au départ, un toucher l'allume, un autre
-  l'éteint ; il se tait quand le cycle est en pause. La cadence (60 à 160) se règle dans l'éditeur, sur le minuteur
-  bouclé.
-- **« Pause » et le métronome** sur une rangée sous le bouton ; l'une sous l'autre sur un écran très étroit.
-- **« rappel : 1 passage sur 2 »** sous un geste qui revient un passage sur N.
-- **Écarts gardés avec la maquette** : le temps affiché en grand est celui qui RESTE (un seul temps dans la carte) ; le
-  métronome est dans la carte du cycle, la barre du bas reste celle de l'aide ; « Retirer » n'est pas rouge.
-- **Pas encore fait** (maquette) : « Régler les gestes », la disposition tablette et bureau, les étapes refaites.
-- **Non vérifié** : WebKit (absent du poste), le son réel sur un téléphone.
-
-## [6.18.0] — 2026-12-07
-Au téléphone, la Conduite prend l'écran, au dessin de la maquette (A1178, `docs/decisions/lot-v6-18.md`), après le
-retour de l'auteur sur la v6.17.0. Rien à faire sur le serveur ; aucun changement du modèle.
-
-- **Un écran, plus un volet.** Quand l'aide compte un geste, toucher la capsule ouvre la Conduite sur tout l'écran :
-  « ‹ Aide » pour revenir, le nom de l'aide, la durée. La capsule n'est plus redite au-dessus, et les trois dernières
-  actions se voient sans défiler.
-- **Le cycle en très grand.** Le temps du cycle passe à 60 px, « Cycle n » dit le cycle en cours, « Cycle suivant » est
-  le bouton plein de l'écran, « Pause » une pastille à côté du temps.
-- **Des cartes blanches** pour le cycle, chaque geste et les dernières actions, comme sur la maquette.
-- **On ne perd pas l'aide.** La barre du bas reste (Fin, Tout voir, la complication, Horodater), et une rangée
-  au-dessus dit le bloc en cours et ce qui reste à cocher : la toucher y ramène.
-- **Ce qui garde le volet d'avant** : une aide sans compteur, l'exercice guidé, le téléphone couché.
-- **Pas encore fait** (maquette) : le métronome (prévu dans la carte du cycle), « Régler les gestes », la disposition
-  tablette et bureau, les étapes refaites.
-- **Non vérifié** : WebKit (absent du poste), un vrai téléphone.
-
-## [6.17.0] — 2026-12-07
-La conduite, première version, au téléphone (A1176-A1177, `docs/decisions/lot-v6-17.md`), d'après la maquette validée
-par l'auteur. Rien à faire sur le serveur ; aucun changement du modèle.
-
-- **Le volet de la capsule se nomme « Conduite »**, dans cet ordre : le cycle, les gestes, les dernières actions, les
-  autres minuteurs.
-- **Le cycle.** Un minuteur bouclé est une carte pleine largeur ; dès qu'il tourne, « Cycle suivant » le fait repartir
-  maintenant et compte un cycle de plus.
-- **Un geste par rangée.** Chaque compteur montre son compte, « C'est le moment » ou « Pas encore », « dernière fois il
-  y a 03:50 », et un seul bouton (« ＋ 1 mg »). Quand le bloc en cours porte l'étape qui compte ce geste, le bouton la
-  coche : une seule trace. « − » et « Remettre à zéro » quittent ce volet (ils restent dans la colonne du bureau).
-- **« Dernières actions ».** Les trois plus récentes, chacune avec « Retirer » : le compte revient, la case se décoche,
-  le minuteur lié repart du geste qui reste. Rien n'est effacé : le repère est barré dans le journal, où on peut le
-  rétablir. Le × du journal rend maintenant lui aussi le compte.
-- **L'ACR d'exemple** : la dose d'adrénaline cochée compte « Adrénaline (mg) », qui relance « prochaine dose ». **Une
-  aide que vous avez déjà n'est pas modifiée.**
-- **La consigne donnée à une IA** connaît l'écran : un geste répété et compté s'écrit avec un compteur (`counts`,
-  `timerId`), son unité entre parenthèses (« Adrénaline (mg) » donne « ＋ 1 mg »), un seul minuteur bouclé pour le cycle.
-  L'Anaphylaxie d'exemple était déjà écrite ainsi : son bouton dit « Pas encore » puis « Délai écoulé », d'après le
-  minuteur de réévaluation.
-- **Pas encore fait** (maquette) : la disposition tablette et bureau, les étapes refaites, « Régler les gestes ».
-- **Non vérifié** : WebKit (absent du poste).
