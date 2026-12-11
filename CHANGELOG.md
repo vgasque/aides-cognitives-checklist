@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.24.3] — 2026-12-11
+Chasse aux bugs du 11/12/2026 (A1202, `docs/decisions/lot-v6-24-3.md`) : deux défauts d'affichage à 130 %, reproduits
+et mesurés avant correction. Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **« Terminé » reste dans l'écran** : la feuille d'une complication au nom long (« Bronchospasme réfractaire ») le
+  poussait à 332 px dans un écran de 320 à 130 % ; le titre se coupe désormais à la syllabe.
+- **En session, « Critique · Double contrôle » ne couvre plus le libellé de l'étape** : à 130 %, de 320 à 390 px, la
+  tête coupait « CRI-TIQUE » et descendait sur le texte ; elle monte maintenant d'une ligne, mot entier, dans la place
+  réservée au-dessus. À 100 %, rien ne bouge.
+- **Témoin durable** : section « v6.24.3 · A1202 » d'`audit-doctrine`, rouge sur la v6.24.2.
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.24.2] — 2026-12-11
 La feuille « Réglages de l'étape » revue sur ses captures, d'après le retour de l'auteur (A1201,
 `docs/decisions/lot-v6-24-2.md`). Rien à faire sur le serveur ; aucun changement du modèle.
@@ -248,26 +260,3 @@ Deux retours de l'auteur sur la v6.20.0 (A1181, `docs/decisions/lot-v6-20-1.md`)
   dit (« maintenir »). « Nouvel arrêt » reste un simple toucher.
 - **La ligne d'un geste a une seule taille** (13,5 px), l'heure à l'encre et la règle en gris, comme la maquette, et
   elle est plus courte : « il y a 00:10 · 1 fois sur 2 ».
-
-## [6.20.0] — 2026-12-07
-La carte du cycle resserrée, « Revenir à l'aide », RACS puis nouvel arrêt (A1180, `docs/decisions/lot-v6-20.md`), après
-le retour de l'auteur sur la v6.19.0. Rien à faire sur le serveur ; deux champs facultatifs de plus sur un minuteur
-bouclé (`halt`, `resume`), ignorés par une version antérieure.
-
-- **La carte du cycle prend deux fois moins de hauteur** pour la même information : « Cycle 1 · Analyse du rythme
-  dans » sur une ligne, le métronome à côté du temps. Les gestes et les dernières actions remontent d'autant.
-- **La rangée du bas dit ce qu'elle fait** : « ‹ Revenir à l'aide · 3 étapes restantes », puis le nom du bloc.
-- **« RACS », puis « Nouvel arrêt ».** À côté du bouton bleu, « RACS » note l'heure et arrête le cycle (le signal et le
-  métronome se taisent) ; la carte dit « RACS depuis 02:14 ». Le bouton devient « Nouvel arrêt · reprendre la RCP » :
-  il note l'heure, le cycle repart de zéro et compte un cycle de plus. Autant de fois qu'il faut ; les comptes de
-  chocs et d'adrénaline ne bougent pas, et chaque bascule est datée dans le compte-rendu.
-- **Les deux mots sont les vôtres** : dans l'éditeur, sur le minuteur qui se relance, « Ce qui arrête le cycle » et
-  « Ce qui le reprend ».
-- **« Pause » reste**, en petit bouton rond au bout de la ligne « Cycle n » : elle arrête le cycle sans rien noter,
-  et l'aide reste à portée par « Revenir à l'aide ».
-- **La ligne d'un geste est plus courte** : « il y a 00:10 · 1 passage sur 2 », sur une ligne.
-- **« Retirer »** un « RACS » noté par erreur défait l'arrêt.
-- **Pas encore fait** : mener d'office à un bloc « Après RACS » (l'aide d'exemple n'en a pas) ; ces boutons hors du
-  téléphone (colonne du bureau) ; « Régler les gestes » ; la disposition tablette et bureau ; les étapes refaites.
-- **Non vérifié** : WebKit (absent du poste), un vrai téléphone, une session partagée à deux appareils.
-
