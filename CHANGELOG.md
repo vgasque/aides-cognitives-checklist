@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [6.28.1] — 2026-12-12
+Finition des gestes livrés aujourd'hui (A1220, `docs/decisions/lot-v6-28-1.md`). Rien à faire sur le serveur, aucun
+changement du modèle.
+
+- **Moins d'attente** : de la Conduite à « Tout voir », la page n'est plus rendue deux fois (198 → 140 ms sur un
+  téléphone d'entrée de gamme simulé) ; « Tout voir » depuis le bloc passe de 187 à 156 ms. La mesure des mots du quai
+  ne se rejoue plus trois fois par geste.
+- **Tout répond sous le doigt** : les touches du quai, la capsule, les pastilles du fil et la rangée du fil dans la
+  Conduite marquent l'appui avant que la vue change.
+- **Le pincer dit quand il va basculer** : passé la moitié du geste, la vue s'estompe d'un cran ; lâcher bascule,
+  revenir en deçà annule.
+- **Non vérifié** : un iPhone réel ; la CI joue WebKit.
+
 ## [6.28.0] — 2026-12-12
 La Conduite entre dans le même mouvement que le bloc et « Tout voir » ; le pincer ; la ligne « Parcours » de la Frise
 (A1216-A1219, `docs/decisions/lot-v6-28.md`). Rien à faire sur le serveur. Le modèle des sessions **gagne un champ**
@@ -298,14 +311,3 @@ Un défaut vu par l'auteur sur son iPhone (A1191, `docs/decisions/lot-v6-21-6.md
   recherche descend avec elle, et remonte quand on la ferme. Il restait à sa place d'avant, sous la rangée de
   « Créer » : le titre « Accueil » était coupé et un vide restait au-dessus de « En cours ». Cela se produisait dès
   que l'accueil dépassait la hauteur de l'écran, avec ou sans session en cours.
-
-## [6.21.5] — 2026-12-08
-Les sons de la session et la carte du cycle en pause (A1190, `docs/decisions/lot-v6-21-5.md`). Rien à faire sur le serveur.
-
-- **Le son de fin d'un minuteur reprend le signal d'avant** : ses deux notes brèves, puis une note tenue plus haute.
-  Le signal d'avant ne change pas. Cela vaut pour tous les minuteurs.
-- **Le signal d'avant et la fin sont plus forts**, au même volume que le métronome.
-- **Sur iPhone, ces sons ne dépendent plus de l'interrupteur silencieux**, et ils reviennent après un passage par une
-  autre application, comme le métronome. Application quittée ou écran verrouillé, ils ne sonnent pas : l'iPhone
-  suspend la page.
-- **En pause, « arrêté depuis »** se lit à droite du temps restant, plus collé au bouton « Relancer ».
