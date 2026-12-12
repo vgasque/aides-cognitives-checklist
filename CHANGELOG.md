@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.25.0] — 2026-12-12
+« Compter et relancer » se voit dans la feuille de l'étape, d'après le retour de l'auteur (A1203,
+`docs/decisions/lot-v6-25.md`). Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **Une coche qui compte dit le minuteur que son compteur relance**, aussi quand ce minuteur est le délai du rythme
+  (« compte ＋1 Adrénaline et relance « Délai Adrénaline » ») ; la liste l'écrit sur l'option
+  (« ＋1 Adrénaline et relance ⏱ … »).
+- **Qui choisit le minuteur est orienté** : si un compteur le relance déjà, « Pour qu'elle compte aussi » et un bouton
+  « Compter et relancer » ; sinon, où faire relancer ce minuteur par un compteur. Qui choisit un compteur qui ne relance
+  rien apprend où régler « Le ＋ relance », avec le bouton « Compteur ».
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.24.3] — 2026-12-11
 Chasse aux bugs du 11/12/2026 (A1202, `docs/decisions/lot-v6-24-3.md`) : deux défauts d'affichage à 130 %, reproduits
 et mesurés avant correction. Rien à faire sur le serveur ; aucun changement du modèle.
@@ -252,11 +264,3 @@ retiré de la Conduite. Rien à faire sur le serveur.
   instant, à la place du mot, après un toucher trop bref.
 - **« Pause »** est un rond de 44 px à droite du temps. Le bouton plein n'a plus de seconde ligne « puis cycle n », et
   la barre du cycle est plus fine.
-
-## [6.20.1] — 2026-12-07
-Deux retours de l'auteur sur la v6.20.0 (A1181, `docs/decisions/lot-v6-20-1.md`). Rien à faire sur le serveur.
-
-- **« RACS » se maintient** : un appui de 0,8 s, avec une jauge, pour ne pas arrêter le cycle par erreur. Le bouton le
-  dit (« maintenir »). « Nouvel arrêt » reste un simple toucher.
-- **La ligne d'un geste a une seule taille** (13,5 px), l'heure à l'encre et la règle en gris, comme la maquette, et
-  elle est plus courte : « il y a 00:10 · 1 fois sur 2 ».

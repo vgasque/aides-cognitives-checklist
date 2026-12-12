@@ -5568,6 +5568,13 @@ await sec('v6.24 · A1199 — la feuille de l’étape en rangées-phrases', asy
     const lk=q('.sst-like');o.like=lk?lk.textContent.replace(/[\u00a0\u202f]/g,' '):'';
     if(lk){lk.click();await __acCalme(300);}
     o.copie=bItems(b1)[i1].dual===true&&!q('.sst-like');
+    // A1203 : un compteur qui relance un minuteur le dit (valeur, liste) ; qui choisit le minuteur est orienté vers lui.
+    stepSetClose();await __acCalme(200);stepSetOpen(b0.id,i0);await __acCalme(300);q('[data-sstrow="coche"]').click();await __acCalme(200);
+    {const C=d.counters.find(x=>x.id===bItems(b0)[i0].counts),sel=q('[data-lk]'),nb=x=>x.replace(/[\u00a0\u202f]/g,' ');
+      o.deux={val:nb(q('[data-sstrow="coche"]').textContent),opt:nb([...sel.options].find(x=>x.value==='n:'+C.id).textContent)};
+      sel.value='t:'+C.timerId;sel.dispatchEvent(new Event('change',{bubbles:true}));await __acCalme(250);
+      const bt=q('[data-sstboth]');o.deux.note=bt?nb(bt.parentNode.previousElementSibling.textContent):'';
+      if(bt){bt.click();await __acCalme(250);}o.deux.rendu=bItems(b0)[i0].counts===C.id&&!bItems(b0)[i0].starts;}
     // Hors boucle, retirer le rythme ne fait pas disparaître la rangée sous le doigt (chasse aux bugs de la v6.24).
     stepSetClose();await __acCalme(200);
     let H=null;d.blocks.forEach(b=>{if(H||b.kind==='decision'||blkInLoop(d,b.id))return;bItems(b).forEach((it,i)=>{if(!H&&!it.review&&!it.counts)H=[b,i];});});
@@ -5591,6 +5598,8 @@ await sec('v6.24 · A1199 — la feuille de l’étape en rangées-phrases', asy
   t('A1199 · « ＋ Dans « Ne pas oublier » » pose le réglage, sa rangée paraît', r.pose===true);
   t('A1199 · … « Retirer » le rend, la pastille revient', r.retire===true);
   t('A1199 · « Régler comme « Adrénaline » du bloc … » recopie, puis s’efface', /^Régler comme « Adrénaline » du bloc/.test(r.like)&&r.copie===true, r.like);
+  t('A1203 · la coche qui compte dit le minuteur relancé, dans sa valeur et dans la liste', /compte ＋1 Adrénaline et relance « Adrénaline — prochaine dose »/.test(r.deux.val)&&/^＋1 Adrénaline et relance ⏱ Adrénaline/.test(r.deux.opt), JSON.stringify(r.deux));
+  t('A1203 · le minuteur choisi : « Pour qu’elle compte aussi », et « Compter et relancer » rend le compteur', /^Pour qu’elle compte aussi : choisissez « ＋1 Adrénaline »/.test(r.deux.note)&&r.deux.rendu===true, JSON.stringify(r.deux));
   t('A1199 · hors boucle, « à chaque passage » garde la rangée ouverte et le focus, dit « une fois », puis redevient la ligne fixe', !!r.horsBoucle&&r.horsBoucle.ouverte&&r.horsBoucle.focus&&/une fois/.test(r.horsBoucle.mot)&&r.horsBoucle.fixe, JSON.stringify(r.horsBoucle));
   t('A1199 · 320 px à 130 % : les trois images d’importance l’une sous l’autre, dans la carte, rien de rogné', r2.images===true, JSON.stringify(r2));
   t('A1199 · 320 px à 130 % : le nom sur sa ligne, « Terminé » au-dessus, aucun mot coupé', r2.lignes===1&&r2.pleine&&r2.dessus, JSON.stringify(r2));
