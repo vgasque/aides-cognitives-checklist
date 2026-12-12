@@ -712,7 +712,8 @@ nomme une **densité** : combien de la fiche on veut voir.
   **Sur une tablette tenue debout** (moins de 900 px de mise en page, palier `html.zw900`), « Tout
   voir » en session replie la colonne d'état dans la capsule, comme au téléphone : la feuille tient
   à 100 % ; la colonne revient dès qu'on quitte « Tout voir » (A981).
-  **Un nom et une icône par vue** (A461) : Tout voir · Liste · Page · Schéma · Moniteur.
+  **Un nom et une icône par vue** (A461) : Tout voir · Liste · Page · Schéma · Conduite (le Moniteur est
+  purgé depuis A1204 : la Conduite en « Plein écran » le remplace).
   ⚠ **La Page n'a qu'UN axe vertical** (A343) : la fenêtre qui la porte défilait elle-même en
   plus du document, sur les deux moteurs. Le défileur du SCHÉMA, lui, garde le sien — il a un
   contenu plus large que l'écran, ce que la Page n'a jamais.
@@ -909,8 +910,8 @@ Trois mots, jamais d'autres : **aide** (un parcours à cocher), **protocole** (u
 **données** (les deux, pour le compte, la synchro, le stockage). **« Fiche » est BANNI de la prose
 affichée** — `check-lexique.mjs` le refuse (le prompt de rédaction IA est exempté). Le code et la
 doctrine gardent leurs anciens noms (`fiches`, `openRead`) : ce sont des identifiants, pas du texte
-lu. Un nom et une icône par vue : Tout voir · Liste · Page · Schéma · Moniteur ; `expand` est
-réservé à « Plein écran ».
+lu. Un nom et une icône par vue : Tout voir · Liste · Page · Schéma · Conduite ; `expand` est
+réservé à « Plein écran » (celui de la Conduite compris, A1204).
 
 ## Ce que fait la coche, et quand (A377-A382, A440, A474)
 
@@ -936,7 +937,7 @@ réservé à « Plein écran ».
   dit ce qui reste — « Prévue dans 2 chocs délivrés. », « Prévue dans 03:56. » — avec « Cocher » /
   « Annuler ». Aucune ligne vide sous une étape en attente. Une seule police
   dans la rangée : la réponse attendue en Manrope 15 / 500, encre douce (distincte du libellé par
-  la taille et l'encre) ; le mono ne reste qu'aux chronos de la capsule et du moniteur. Les étapes forment une LISTE À FILETS : aucun cadre,
+  la taille et l'encre) ; le mono ne reste qu'aux chronos de la capsule et de la Conduite. Les étapes forment une LISTE À FILETS : aucun cadre,
   aucun aplat de rangée ; l'état se lit par la case et l'encre (seule l'étape à faire est noire).
 - Micro-mouvements (A378) : cocher fait MONTER le chiffre ou REMPLIR l'anneau, décocher fait
   redescendre ; rien sous mouvement réduit.
@@ -1506,6 +1507,10 @@ qu'aucune purge, règle 14) :
   liste éditoriale, quelle que soit la largeur.
 - **Le bouton de filtres ≥ 780 px** (lot v5.18) : les deux clés de la sidebar FILTRENT
   directement — un filtre posé ne se cache jamais derrière un bouton.
+- **Le mode Moniteur tout entier** (`#monMode`, `.mon-*`, `.mb-*`, `monOpen`, `monBandData`, l'entrée
+  « Moniteur » du menu ⋯ — A1204) : il redisait la Conduite sous un autre dessin. L'appareil posé à
+  distance a maintenant la Conduite en « Plein écran » (Cartes · Frise) et son cadenas « Lecture
+  seule » ; la bande de temps est devenue la Frise.
 - **Le pied du moniteur** (`.mon-foot`, `.mb-dot b` — A342) : la bande portait déjà un point par
   repère, mais ANONYME, pendant que le pied disait quoi et quand sans position — deux objets
   pour un fait. Le dernier repère se pose désormais SUR la bande, à son instant.

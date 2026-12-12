@@ -391,24 +391,6 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   // P3-8 : pas de secondes dans une liste (elles vivent dans le compte-rendu).
   ok('horodatage de liste sans secondes', /^\d{2}\/\d{2}\/\d{4} · \d{2}:\d{2}$/.test(A.sessStamp(Date.UTC(2026,6,28,10,28,53))));
 
-  group('mode moniteur (v4.60.0) — monPick : que montre l’afficheur ?');
-  /* `lastStart` est un HORODATAGE, pas un délai : posé à 0 sur un minuteur qui tourne, il fait
-      croire à `now` millisecondes écoulées — les deux minuteurs paraissaient alors échus et le
-      test mesurait l'ordre de la fiche, pas le tri. Ici il vaut `now` (vient de démarrer). */
-  {const T=(id,sec,elapsed,running,cycles)=>({id,type:'interval',seconds:sec,elapsedMs:elapsed,lastStart:1000000,running:!!running,cycles:cycles||0});
-   const now=1000000;
-   // Un ÉCHU l'emporte TOUJOURS : annonciateur ECAM — l'écart passe avant le nominal.
-   eq('un minuteur échu passe devant un actif plus urgent',
-     A.monPick({a:T('a',120,30000,true),b:T('b',120,120000,false)},now).id, 'b');
-   // Sinon : le plus proche de son échéance PARMI CEUX QUI TOURNENT.
-   eq('sinon, le plus proche de l’échéance parmi ceux qui tournent',
-     A.monPick({a:T('a',300,10000,true),b:T('b',120,90000,true)},now).id, 'b');
-   eq('aucun ne tourne : le plus proche quand même (on montre l’état, pas le mouvement)',
-     A.monPick({a:T('a',300,10000,false),b:T('b',120,60000,false)},now).id, 'b');
-   ok('un CHRONOMÈTRE n’est pas un minuteur d’échéance (jamais choisi)',
-     A.monPick({c:{id:'c',type:'stopwatch',elapsedMs:5000,running:true}},now)===null);
-   ok('rien à montrer → null (l’écran le dit, il n’invente pas)', A.monPick({},now)===null);}
-
   group('v5.6 (planche 11j) — tmStopFrom : depuis quand ce minuteur est-il arrêté ?');
   /* Le temps passé application fermée n'est PAS rattrapé — le rattraper fabriquerait un temps que
      personne n'a mesuré. Mais un minuteur figé à 4:22 se lit comme un minuteur qui tourne à 4:22 :
@@ -4575,83 +4557,6 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    (f.items||[])[0].memory=true;
    ok('une ★ existe déjà → plus aucune proposition ★', _kinds(f).indexOf('memory')<0);}
   eq('aucune fiche → aucune proposition', A.reviewOffers(null), []);
-
-  /* ══ F2 (v5.7, volet 3) — la bande de temps du moniteur ════════════════════════════════
-     L'axe ne porte que ce qui a une ÉCHÉANCE DATÉE ; tout le reste va « sans heure ». */
-  group('F2 — le plan de vol du moniteur (monBandData)');
-  const _now=1000000;
-  const _t2=(o)=>Object.assign({type:'interval',seconds:120,elapsedMs:0,running:false,lastStart:0,cycles:0},o);
-  {const d=A.monBandData({a:_t2({id:'a',running:true,lastStart:_now,elapsedMs:60000})},[],_now);
-   eq('un minuteur qui tourne est DATÉ', d.dated.length, 1);
-   ok('… et placé après « maintenant »', d.dated[0].x>A.MON_NOW, String(d.dated[0].x));
-   eq('… et rien ne va « sans heure »', d.sans.length, 0);}
-  /* ⚠ UN MINUTEUR EN PAUSE N'A PAS D'HEURE — il a un reste. C'est toute la règle de la bande. */
-  {const d=A.monBandData({a:_t2({id:'a',elapsedMs:60000})},[],_now);
-   eq('en pause → aucun marqueur sur l’axe', d.dated.length, 0);
-   eq('… mais une chip sans heure', d.sans.length, 1);
-   eq('… qui dit le RESTE, pas une date', d.sans[0].val, '01:00');}
-  /* Un échu est PASSÉ : il ne se place pas devant. */
-  {const d=A.monBandData({a:_t2({id:'a',elapsedMs:120000})},[],_now);
-   ok('échu → sans heure, et dit « échu »', d.dated.length===0&&d.sans.length===1&&d.sans[0].val==='échu');}
-  /* Un chronomètre ne finit jamais : aucune échéance à dessiner. */
-  {const d=A.monBandData({a:_t2({id:'a',type:'stopwatch',running:true})},[],_now);
-   ok('chronomètre → jamais sur l’axe', d.dated.length===0&&d.sans.length===1);}
-  /* Les tours suivants d'un CYCLIQUE sont projetés ; ceux d'un non-cyclique n'existent pas. */
-  {const c=A.monBandData({a:_t2({id:'a',running:true,lastStart:_now,autoloop:true})},[],_now);
-   ok('un cyclique projette ses tours suivants', c.dated[0].ghosts.length>=1, String(c.dated[0].ghosts.length));
-   const nc=A.monBandData({a:_t2({id:'a',running:true,lastStart:_now})},[],_now);
-   eq('un non-cyclique n’en projette aucun', nc.dated[0].ghosts.length, 0);}
-  /* ⚠ PLUSIEURS MINUTEURS À LA FOIS — LE CAS QUI MANQUAIT, ET C'EST LUI QUI A CASSÉ (v5.17.1,
-     signalé à l'usage : « lorsque plusieurs minuteurs, timeline ne s'affichent plus »). Tous les
-     témoins ci-dessus n'exerçaient qu'UN minuteur : la structure ne pouvait pas dire qu'à
-     quatre, les étiquettes s'empilaient au même endroit et sortaient de l'écran. Un jeu de
-     témoins qui ne rencontre jamais la pluralité ne prouve rien sur elle. */
-  {const q=A.monBandData({
-     a:_t2({id:'a',label:'Cycle RCP',seconds:120,running:true,lastStart:_now,autoloop:true}),
-     b:_t2({id:'b',label:'Adrénaline',seconds:240,running:true,lastStart:_now}),
-     c:_t2({id:'c',label:'Gaz du sang',seconds:180,running:true,lastStart:_now})},[],_now);
-   eq('quatre minuteurs qui tournent → autant d’échéances datées', q.dated.length, 3);
-   ok('… triées par date, la plus proche d’abord',
-      q.dated[0].t<=q.dated[1].t&&q.dated[1].t<=q.dated[2].t,
-      q.dated.map(x=>x.lab).join(' < '));
-   ok('… chacune GARDE SON LIBELLÉ (aucune ne se perd)',
-      q.dated.map(x=>x.lab).join('|')==='Cycle RCP|Gaz du sang|Adrénaline', q.dated.map(x=>x.lab).join('|'));
-   /* Les tours projetés appartiennent à LEUR minuteur : versés dans un tas commun, un tiret ne
-      disait plus de qui il était le tour suivant — l'information même que la bande porte. */
-   ok('… et les tours projetés suivent leur minuteur, pas un tas commun',
-      q.dated.find(x=>x.lab==='Cycle RCP').ghosts.length>=1
-      && q.dated.find(x=>x.lab==='Adrénaline').ghosts.length===0);
-   ok('… aucune position hors de l’axe', q.dated.every(x=>x.x>=0&&x.x<=1),
-      q.dated.map(x=>x.x.toFixed(3)).join(' '));}
-  /* A342 — LE PASSÉ SE NOMME : trois libellés au plus, et ceux-là ne fusionnent JAMAIS ; les plus
-     anciens fusionnent entre eux et restent muets, comptés par la bande. */
-  {const ev=[{t:_now-100000},{t:_now-80000},{t:_now-60000},{t:_now-40000}];
-   const d=A.monBandData({},ev,_now,['Un','Deux','Trois','Quatre']);
-   eq('trois repères nommés au plus', d.past.filter(p=>p.lab).length, 3);
-   eq('… et ce sont les plus RÉCENTS', d.past.filter(p=>p.lab).map(p=>p.lab).join(' '), 'Deux Trois Quatre');
-   ok('… le plus ancien reste muet', d.past.some(p=>!p.lab));
-   /* Sans libellé, la rangée ne s'invente pas un mot : elle dit « Heure notée » (A928 ; « Repère » avant), comme le pied le
-      faisait (règle du journal référentiel). */
-   ok('… une heure sans libellé retombe sur « Heure notée », jamais sur un mot inventé',
-      A.monBandData({},ev,_now).past.filter(p=>p.lab).every(p=>p.lab==='Heure notée'));}
-  /* Deux points collés : ils fusionnent tant qu'ils ne sont pas nommés — le fait que le pied
-     portait ne peut pas se dissoudre dans un compte. */
-  {const col=A.monBandData({},[{t:_now-90000},{t:_now-89000},{t:_now-60000},{t:_now-40000},{t:_now-20000}],_now,
-     ['A','B','C','D','E']);
-   ok('deux repères muets collés fusionnent et se comptent',
-      col.past.filter(p=>!p.lab).length===1&&col.past.filter(p=>!p.lab)[0].n===2,
-      JSON.stringify(col.past.map(p=>[p.lab,p.n])));
-   const prox=A.monBandData({},[{t:_now-60000},{t:_now-59000}],_now,['A','B']);
-   ok('… mais deux repères NOMMÉS ne fusionnent jamais, si collés soient-ils',
-      prox.past.length===2&&prox.past.every(p=>p.n===1));}
-  /* Un repère hors fenêtre (plus de 2 min) ne se place pas. */
-  {const d=A.monBandData({},[{t:_now-200000}],_now);
-   eq('un repère trop ancien sort de la fenêtre', d.past.length, 0);}
-  /* Un repère ANNULÉ n'est pas un fait : il ne se dessine pas. */
-  {const d=A.monBandData({},[{t:_now-10000,voidAt:_now}],_now);
-   eq('un repère annulé ne se dessine pas', d.past.length, 0);}
-  eq('rien du tout → rien à dessiner',
-     JSON.stringify(A.monBandData({},[],_now)), JSON.stringify({past:[],dated:[],sans:[]}));
 
   /* ══ A131 — LEQUEL DES DEUX EST LE PLUS RÉCENT ? ═══════════════════════════════════════════
      Le prédicat que la rangée de l'atelier consulte pour dire ce que la question « Doublons »

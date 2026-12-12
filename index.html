@@ -82,7 +82,8 @@
      position dans l'arbre, compteurs, temps/cycles des minuteurs) sous un nom,
      pour la REPRENDRE plus tard ou la SUPPRIMER. Stockées par appareil ; historique des
      sessions TERMINÉES synchronisable en option (défaut fermé). Mode Exercice et exercice
-     guidé (GUIDE_ETAPES) ; « Tout voir » (Liste, Page imprimable, Schéma), Moniteur.
+     guidé (GUIDE_ETAPES) ; « Tout voir » (Liste, Page imprimable, Schéma), Conduite
+     (téléphone plein écran ; colonne compacte et « Plein écran » ailleurs, A1204).
   8. EXPORT / IMPORT JSON (fiches + catégories ; PAS les sessions) = sauvegarde
      et transfert manuel, surtout utile SANS compte (filet de sécurité local) ; conteneur
      .zip « avec documents » quand des PDF sont joints.
@@ -332,7 +333,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-gZ75MDMUyvb72X+bAHH7CwlhWVVcpPXjHjry+yKTUlk='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-9oNmCyS96GH1bcR9JIeFQAJp9L7GTV+pHfB+Hx3t38s='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -877,7 +878,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
        était morte avec un commentaire qui annonçait 220 au-dessus d'une ligne écrivant 240).
        Purgé à l'audit v5.19.3 : ne pas réintroduire de géométrie de grille dans CE bloc — la
        copie vivante est l'autre. Ne reste ici que la taille des chiffres du rail. */
-    body.view-read .read-side .tm-val,body.view-read .read-side .cn-val{font-size:17.5px}
+    body.view-read .read-side .tm-val:where(:not(.cdv *)),body.view-read .read-side .cn-val:where(:not(.cdv *)){font-size:17.5px}
   }
   /* EN-TÊTE CLAIR PARTOUT, hauteur CONSTANTE (rien ne se replie au défilement ; la crise se dit
      par le bandeau sous la barre — trois canaux redondants) ; il suit le viewport visuel via
@@ -1406,7 +1407,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      page (`--ok`, `--warn`, `--crit`) — les « -sys » font 1,6 à 2:1 sur un fond clair. Le contraste se mesure AU
      PIXEL sous la barre (`audit-verre`). En thème sombre, rien ne change (A503).
      A574 : la barre « ↩ Bloc » (`.bkr`, objet du quai) en est — oubliée, elle gardait le vert « -sys » nocturne. */
-  html:not([data-theme="dark"]) :is(#cbTimers,.sd-in,.ds-card,.rt-dock,.bkr){
+  html:not([data-theme="dark"]) :is(#cbTimers,.sd-in,.ds-card,.rt-dock,.bkr,.cdv){   /* A1204 : la Conduite de la colonne lit l'encre des cartes */
     --sys:var(--glass);--sys-hi:var(--amb-2);--sys-2:color-mix(in srgb,var(--ink) 6%,transparent);--sys-line:var(--line-strong);
     --sys-ink:var(--ink);--sys-ink-2:var(--ink-2);--sys-key:color-mix(in srgb,var(--ink) 7%,transparent);--sys-edge:var(--work-line);
     --ok-sys:var(--ok);--warn-sys:var(--warn);--crit-sys:var(--crit);--warn-sys-bg:var(--warn-soft);--on-sys-fill:var(--work);
@@ -2245,7 +2246,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A462 : tuile de compteur en ligne — la valeur d'abord, le nom entier à droite sur deux lignes au plus (casse de phrase, 12). */
   #cbTimers .seg.cnt{flex-direction:row;align-items:center;gap:8px}
   #cbTimers .seg.cnt .seg-t{order:-1}
+  #cbTimers .seg.cnt.cnt-nx{flex-direction:column;align-items:flex-start;gap:0}   /* A1204 : « Adrénaline dans » puis le temps, comme une tuile de minuteur */
+  #cbTimers .seg.cnt.cnt-nx .seg-t{order:0}
   #cbTimers .seg.cnt .seg-l{max-width:96px;font-size:var(--t-meta);font-weight:700;letter-spacing:0;text-transform:none;line-height:1.15;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  #cbTimers .seg.cnt.cnt-nx .seg-l{max-width:150px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* une ligne : coupé, la tuile ne « tient » pas (`tient`) et cède */
   #cbTimers .seg-bar{display:block;width:100%;min-width:0;height:3px;border-radius:3px;background:var(--sys-line);overflow:hidden}
   #cbTimers .seg-fill{display:block;height:100%;width:100%;background:var(--sys-ink-2);transform-origin:left;transition:transform 1s linear}
   #cbTimers .seg.due{padding:0 10px}
@@ -5225,7 +5229,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* UNE police dans la rangée (amende A411, arbitrage de l'auteur sur planche « Polices et bouton », variante B) : la
      réponse attendue reste DISTINCTE du libellé (challenge-response) par la taille, la graisse et l'encre — 15/500 en
      encre douce contre 17,5/700 en encre pleine — et non plus par le mono, qui ne sert plus qu'aux chronos de la
-     capsule et du moniteur (sa place d'origine : « une valeur qui ne doit jamais être amputée »). La règle vit sur
+     capsule et de la Conduite (sa place d'origine : « une valeur qui ne doit jamais être amputée »). La règle vit sur
      `ol.steps li .stp-r`, plus bas (une surcharge ici perdait contre elle, à spécificité égale). */
   /* A570 §9 — la case d'une étape en attente est un bouton : elle ARME, la ligne du dessous pose la question sur place. */
   ol.steps li.mo-wait>button.box{padding:0;font:inherit;cursor:pointer}
@@ -5545,30 +5549,30 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      Le rail AFFICHE, les commandes paraissent au tap — deux exceptions : « RELANCER » d'un échu
      (acquittement) et les ± d'un compteur ; tout visible fait 44 px (A8). ⚠ Borné au rail :
      panneau et volet gardent la carte complète. Détail : doctrine-css.md C79. */
-  body.view-read .read-side .tmcard,body.view-read .read-plan .tmcard,
+  body.view-read .read-side .tmcard:where(:not(.cdv *)),body.view-read .read-plan .tmcard,
   body.view-read .read-side .cncard{min-height:76px;padding:10px 12px;border-width:1px;border-radius:var(--r-2);gap:2px}
   /* ⚠ `--ink-3` EST RÉSERVÉ AUX ÉTIQUETTES, JAMAIS À DU TEXTE PORTEUR (règle du dossier depuis
      la v4.5) — et le harnais l'a mesuré à 2,32:1 sur la maquette reprise telle quelle. Le NOM
      d'un minuteur EST porteur : c'est lui qui dit lequel des trois sonne. Encre secondaire. */
-  body.view-read .read-side .tmcard .tm-label{font-size:11px;font-weight:700;color:var(--ink-2);margin:0;min-height:0;-webkit-line-clamp:1}
-  body.view-read .read-side .tmcard.due .tm-label{color:var(--warn);font-weight:800}
-  body.view-read .read-side .tmcard .tm-meta,
-  body.view-read .read-side .tmcard .tm-bar-wrap,
-  body.view-read .read-side .tmcard .tm-cyc,
+  body.view-read .read-side .tmcard:where(:not(.cdv *)) .tm-label{font-size:11px;font-weight:700;color:var(--ink-2);margin:0;min-height:0;-webkit-line-clamp:1}
+  body.view-read .read-side .tmcard:where(:not(.cdv *)).due .tm-label{color:var(--warn);font-weight:800}
+  body.view-read .read-side .tmcard:where(:not(.cdv *)) .tm-meta,
+  body.view-read .read-side .tmcard:where(:not(.cdv *)) .tm-bar-wrap,
+  body.view-read .read-side .tmcard:where(:not(.cdv *)) .tm-cyc,
   /* La marque de nature suit la barre et les cycles : le rail resserre les cartes à la valeur et
      aux commandes, et une seule des trois lignes qui reste serait une asymétrie sans raison. */
-  body.view-read .read-side .tmcard .tm-kind{display:none}
+  body.view-read .read-side .tmcard:where(:not(.cdv *)) .tm-kind{display:none}
   body.view-read .read-side .tm-val{font-size:17.5px}
   /* Les commandes se déplient au tap ; l'échu montre les siennes d'emblée. */
-  body.view-read .read-side .tmcard:not(.tm-open):not(.due) .tm-ctrl{display:none}
-  body.view-read .read-side .tmcard.due .tm-ctrl{margin-top:0}
-  body.view-read .read-side .tmcard.due .tm-reset{display:none}
-  body.view-read .read-side .tmcard .tm-ctrl{margin-top:8px}
-  body.view-read .read-side .tmcard .tm-btn{min-height:44px;font-size:11px;font-weight:800}
+  body.view-read .read-side .tmcard:where(:not(.cdv *)):not(.tm-open):not(.due) .tm-ctrl{display:none}
+  body.view-read .read-side .tmcard:where(:not(.cdv *)).due .tm-ctrl{margin-top:0}
+  body.view-read .read-side .tmcard:where(:not(.cdv *)).due .tm-reset{display:none}
+  body.view-read .read-side .tmcard:where(:not(.cdv *)) .tm-ctrl{margin-top:8px}
+  body.view-read .read-side .tmcard:where(:not(.cdv *)) .tm-btn{min-height:44px;font-size:11px;font-weight:800}
   /* La ligne d'une valeur : le temps à gauche, le geste à droite — jamais empilés. */
-  body.view-read .read-side .tmcard.due{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px}
-  body.view-read .read-side .tmcard.due .tm-label{grid-column:1/-1}
-  body.view-read .read-side .tmcard.due .tm-ctrl{display:flex;margin:0}
+  body.view-read .read-side .tmcard:where(:not(.cdv *)).due{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px}
+  body.view-read .read-side .tmcard:where(:not(.cdv *)).due .tm-label{grid-column:1/-1}
+  body.view-read .read-side .tmcard:where(:not(.cdv *)).due .tm-ctrl{display:flex;margin:0}
   /* Un COMPTEUR du rail est une RANGÉE : nom · valeur · ± . La remise à zéro vit dans le panneau,
      où l'on va pour régler — elle n'a rien à faire sous le doigt qui incrémente. */
   body.view-read .read-side .rt-counters{display:block;margin-top:0}
@@ -5610,7 +5614,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   body.view-read .read-side .cncard .cn-btn[data-cndec]{order:1;margin-left:auto}
   body.view-read .read-side .cncard .cn-val{order:2;min-width:32px;justify-content:center}
   body.view-read .read-side .cncard .cn-btn[data-cninc]{order:3}
-  body.view-read .read-side .tmcard:not(.due){background:var(--amb-2);border-color:transparent}
+  body.view-read .read-side .tmcard:where(:not(.cdv *)):not(.due){background:var(--amb-2);border-color:transparent}
   body.view-read .read-side .cncard .cn-btn{flex:none;min-width:44px;min-height:44px;border-color:var(--ctl-line)}
   /* ═══ A571 — LE RAIL EN LISTES GROUPÉES (A506, validé sur planche) ═══
      Un minuteur : nom · temps · commande visible, sur UNE rangée (renverse « les commandes paraissent au tap », C79) ;
@@ -5620,27 +5624,27 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   body.view-read .read-side .rt-gl>.rt-grid,body.view-read .read-side .rt-gl>.rt-counters{display:block;margin:0}
   body.view-read .read-side .rt-gl :is(.tmcard,.cncard){position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:12px;row-gap:0;min-height:58px;margin:0;padding:6px 14px;border:0;border-radius:0;background:none;text-align:left}
   body.view-read .read-side .rt-gl :is(.tmcard,.cncard)+:is(.tmcard,.cncard){border-top:1px solid var(--work-line)}
-  body.view-read .read-side .rt-gl .tmcard{grid-template-columns:minmax(0,1fr) auto;padding:8px 14px}
-  body.view-read .read-side .rt-gl .tmcard .tm-label{grid-row:1}
-  body.view-read .read-side .rt-gl .tmcard .tm-label,body.view-read .read-side .rt-gl .cncard .tm-label{grid-column:1;font-size:var(--t-item);font-weight:600;color:var(--ink);margin:0;min-height:0;-webkit-line-clamp:2}
-  body.view-read .read-side .rt-gl .tmcard .tm-val{grid-row:2;grid-column:1;font-size:17.5px}
-  body.view-read .read-side .rt-gl .tmcard:not(.run):not(.paused):not(.due) .tm-ctrl{grid-row:1/3;grid-column:2;display:flex;gap:6px;margin:0}   /* au repos seulement ; en marche, la rangée s'empile (A573) */
-  body.view-read .read-side .rt-gl .tmcard:not(.run):not(.paused) .tm-reset{display:none}
-  body.view-read .read-side .rt-gl .tmcard .tm-btn{min-height:44px;padding:0 14px;border-radius:999px;font-size:var(--t-body);font-weight:700}
-  body.view-read .read-side .rt-gl .tmcard:is(.run,.paused) .tm-bar-wrap{display:block;grid-column:1/-1;margin:6px 0 2px}
-  body.view-read .read-side .rt-gl .tmcard.due{background:var(--warn-soft)}
-  body.view-read .read-side .rt-gl .tmcard.due .tm-label{grid-column:1}
+  body.view-read .read-side .rt-gl .tmcard:where(:not(.cdv *)){grid-template-columns:minmax(0,1fr) auto;padding:8px 14px}
+  body.view-read .read-side .rt-gl .tmcard:where(:not(.cdv *)) .tm-label{grid-row:1}
+  body.view-read .read-side .rt-gl .tmcard:where(:not(.cdv *)) .tm-label,body.view-read .read-side .rt-gl .cncard .tm-label{grid-column:1;font-size:var(--t-item);font-weight:600;color:var(--ink);margin:0;min-height:0;-webkit-line-clamp:2}
+  body.view-read .read-side .rt-gl .tmcard:where(:not(.cdv *)) .tm-val{grid-row:2;grid-column:1;font-size:17.5px}
+  body.view-read .read-side .rt-gl .tmcard:where(:not(.cdv *)):not(.run):not(.paused):not(.due) .tm-ctrl{grid-row:1/3;grid-column:2;display:flex;gap:6px;margin:0}   /* au repos seulement ; en marche, la rangée s'empile (A573) */
+  body.view-read .read-side .rt-gl .tmcard:where(:not(.cdv *)):not(.run):not(.paused) .tm-reset{display:none}
+  body.view-read .read-side .rt-gl .tmcard:where(:not(.cdv *)) .tm-btn{min-height:44px;padding:0 14px;border-radius:999px;font-size:var(--t-body);font-weight:700}
+  body.view-read .read-side .rt-gl .tmcard:where(:not(.cdv *)):is(.run,.paused) .tm-bar-wrap{display:block;grid-column:1/-1;margin:6px 0 2px}
+  body.view-read .read-side .rt-gl .tmcard:where(:not(.cdv *)).due{background:var(--warn-soft)}
+  body.view-read .read-side .rt-gl .tmcard:where(:not(.cdv *)).due .tm-label{grid-column:1}
   /* A573 — EN MARCHE, EN PAUSE OU ÉCHU, LA RANGÉE S'EMPILE : deux boutons (« Relancer », « ↺ 02:00 maintenir ») et une
      ligne d'état ne tiennent pas à côté du nom dans 300 px — ils coupaient le nom (« Cycle de… »), l'état (« arrêté
      depuis… ») et le bouton (« MAINTEN… »). Ligne 1 : nom · temps ; la barre ; l'état ; les boutons sur leur ligne. */
-  body.view-read .read-side .rt-gl .tmcard:is(.run,.paused,.due){grid-template-columns:minmax(0,1fr) auto;padding:10px 14px 12px}
-  body.view-read .read-side .rt-gl .tmcard:is(.run,.paused,.due) .tm-label{grid-row:1;grid-column:1;align-self:center;-webkit-line-clamp:2}
-  body.view-read .read-side .rt-gl .tmcard:is(.run,.paused,.due) .tm-val{grid-row:1;grid-column:2;align-self:center}
-  body.view-read .read-side .rt-gl .tmcard:is(.run,.paused,.due) .tm-bar-wrap{grid-row:2;grid-column:1/-1;margin:8px 0 0}
-  body.view-read .read-side .rt-gl .tmcard:is(.run,.paused,.due) .tm-stop{grid-row:3;grid-column:1/-1;margin:6px 0 0}
-  body.view-read .read-side .rt-gl .tmcard:is(.run,.paused,.due) .tm-ctrl{grid-row:4;grid-column:1/-1;margin:10px 0 0;display:flex;gap:8px}
-  body.view-read .read-side .rt-gl .tmcard:is(.run,.paused,.due) .tm-ctrl .tm-main{flex:1 1 auto}
-  body.view-read .read-side .rt-gl .tmcard:is(.run,.paused,.due) .tm-ctrl .tm-reset{flex:none;border-radius:999px}
+  body.view-read .read-side .rt-gl .tmcard:where(:not(.cdv *)):is(.run,.paused,.due){grid-template-columns:minmax(0,1fr) auto;padding:10px 14px 12px}
+  body.view-read .read-side .rt-gl .tmcard:where(:not(.cdv *)):is(.run,.paused,.due) .tm-label{grid-row:1;grid-column:1;align-self:center;-webkit-line-clamp:2}
+  body.view-read .read-side .rt-gl .tmcard:where(:not(.cdv *)):is(.run,.paused,.due) .tm-val{grid-row:1;grid-column:2;align-self:center}
+  body.view-read .read-side .rt-gl .tmcard:where(:not(.cdv *)):is(.run,.paused,.due) .tm-bar-wrap{grid-row:2;grid-column:1/-1;margin:8px 0 0}
+  body.view-read .read-side .rt-gl .tmcard:where(:not(.cdv *)):is(.run,.paused,.due) .tm-stop{grid-row:3;grid-column:1/-1;margin:6px 0 0}
+  body.view-read .read-side .rt-gl .tmcard:where(:not(.cdv *)):is(.run,.paused,.due) .tm-ctrl{grid-row:4;grid-column:1/-1;margin:10px 0 0;display:flex;gap:8px}
+  body.view-read .read-side .rt-gl .tmcard:where(:not(.cdv *)):is(.run,.paused,.due) .tm-ctrl .tm-main{flex:1 1 auto}
+  body.view-read .read-side .rt-gl .tmcard:where(:not(.cdv *)):is(.run,.paused,.due) .tm-ctrl .tm-reset{flex:none;border-radius:999px}
   /* La consignation d'un compteur : une sous-ligne en police de l'interface, alignée sur le nom (plus de mono sur liseré). */
   /* La consignation d'un compteur : SOUS-TITRE du nom (cellule iOS), la pilule « − n + » centrée sur les deux lignes —
      posée sous la pilule, elle y était collée (signalé). Police de l'interface, plus de mono sur liseré. */
@@ -5821,6 +5825,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .tk-pick:focus-visible{outline:2px solid var(--act);outline-offset:2px}
 
   .tk-lab{flex:1;min-width:0;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--work);color:var(--ink);font-size:13.5px}
+  /* A1204 : à 320 px et 130 %, le libellé tombait à 30 px (« ( ») ; il passe sous l'heure, pleine largeur, le ✕ reste au bout de l'heure. */
+  html.zw360 .tk-row{flex-wrap:wrap;row-gap:4px}
+  html.zw360 .tk-row>.tk-lab{order:5;flex:1 1 100%}
+  html.zw360 .tk-row>.tk-del{margin-left:auto}
   .tk-lab:focus{outline:2px solid var(--act);border-color:transparent}
   .tk-del{flex-shrink:0;width:44px;height:44px;border:0;border-radius:8px;background:var(--amb);color:var(--ink-soft);font-size:15px}
   /* REPÈRE ANNULÉ — barré et estompé, jamais retiré : le journal alimente le compte-rendu, et une
@@ -6015,9 +6023,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   :is(.ls-card .btn,.ds-chip,.ds-in,.sd-key.sd-exo){border-color:var(--ctl-sys)}
   .tag.libtag{display:inline-flex;align-items:center;gap:4px;background:var(--primary-soft);color:var(--act);max-width:55vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tag.libtag svg{flex:none;opacity:.85}
   /* Banderoles d'alerte (minuteur d'une session non visible) */
-  /* A662 : z 98 — une alarme passe AU-DESSUS de tout ce qui couvre l'écran (schéma plein écran 90, moniteur 92,
+  /* A662 : z 98 — une alarme passe AU-DESSUS de tout ce qui couvre l'écran (schéma plein écran 90,
      partage 94, confirmation 95, écran d'entrée 96, viseur 97) et sous le seul flash (99). À 80, elle sonnait
-     derrière le schéma ou le moniteur : entendue, jamais vue. Le conteneur reste `pointer-events:none`. */
+     derrière le schéma ou l'ancien moniteur (purgé, A1204) : entendue, jamais vue. Le conteneur reste `pointer-events:none`. */
   #alerts{position:fixed;left:0;right:0;top:0;z-index:98;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(8px + var(--sat)) 12px 0;pointer-events:none}
   /* Banderole d'alarme : AMBRE, jamais le vert de l'en-tête (les deux bandeaux se confondraient).
      ⚠ 520 n'est PAS une quatrième largeur de fenêtre (audit 9b) : elle mesure une PHRASE, ne pas
@@ -7716,135 +7724,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .v-act button:focus-visible,.ov-block [data-ovvx]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .v-end{margin-top:10px;border:1px solid var(--warn-line);background:var(--warn-soft);border-radius:8px;padding:10px 12px;font-size:13.5px;color:var(--ink)}
   .v-end.ok{border-color:var(--done-line);background:var(--ok-soft);color:var(--ok)}
-  /* MODE MONITEUR (D3) : même coquille que le lecteur (z 92, sous le flash d'alarme à 99),
-     corps calibrés pour une lecture À DEUX MÈTRES. Registres INCHANGÉS : un minuteur échu y est
-     ambre + le mot « échu », jamais la couleur seule. */
-  #monMode{position:fixed;inset:0;z-index:92;background:var(--amb);display:none;flex-direction:column;padding:calc(14px + var(--sat)) calc(18px + var(--sar) / var(--zf,1)) calc(14px + env(safe-area-inset-bottom)) calc(18px + var(--sal) / var(--zf,1));cursor:pointer}
-  #monMode.on{display:flex}
-  @supports (height:100dvh){#monMode{bottom:auto;top:calc(var(--vvt,0px) / var(--zf,1));height:calc(var(--vvh,100dvh) / var(--zf,1))}}   /* --vvt : cf. « une hauteur ne suffit pas » (couches plein écran) */
-  .mon-top{display:flex;align-items:baseline;gap:12px;flex:none}
-  .mon-sess{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:clamp(30px,7vw,46px);font-weight:700;line-height:1;color:var(--ok)}
-  .mon-sess.exo{color:var(--act)}
-  .mon-hint{margin-left:auto;font-size:12px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.07em}
-  /* ⚠ PAYSAGE (v5.10.5, signalé à l'usage : « tout se superpose ») : deux défauts conjugués —
-     le grand corps était calibré en `vw` SEUL (20 vw de 844 px = 169 px sur un écran de 390 de
-     haut : la colonne déborde), et `justify-content:center` DÉVERSE le débordement des deux
-     côtés, donc PAR-DESSUS la rangée du haut (« 00:01 » sur « Cycle RCP », mesuré à la capture).
-     Le corps se borne désormais aussi par la HAUTEUR (min(20vw, 32vh) — inchangé en portrait,
-     où 20 vw est déjà le plus petit des deux), et le centrage est `safe` : quand ça ne tient
-     pas, on aligne au début au lieu de recouvrir. */
-  .mon-main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:safe center;gap:6px}
-  .mon-lbl{font-size:clamp(15px,3.4vw,22px);font-weight:700;color:var(--ink-soft);line-height:1.2}
-  /* ⚠ LE GRAND CHIFFRE PLAFONNE SOUS LA BANDE (v5.17.1). Il est l'objet PRIMAIRE de l'afficheur,
-     et c'est pour cela qu'il cède : sur un téléphone COUCHÉ (667×375), 32vh lui donnent 120 px
-     quand la place réelle sous l'en-tête, le pied et la bande n'en laisse que 79 — mesuré, il se
-     faisait recouvrir de 26 px, et un chiffre recouvert ne se lit pas du tout tandis qu'un
-     chiffre plus petit se lit encore très bien à deux mètres. `--mon-vmax` est posée par
-     `monPlace` sur la surface elle-même ; en son absence, rien ne change (190 px, le plafond
-     d'origine). Le plancher de 64 px du `clamp` reste intouchable — c'est lui que `monPlace`
-     réserve avant de compter ses rangées. */
-  .mon-val{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:min(clamp(64px,min(28vw,32vh),190px),var(--mon-vmax,190px));font-weight:700;line-height:.95;letter-spacing:-2px;color:var(--ink)}
-  .mon-val.due{color:var(--warn-line)}
-  .mon-due{font-size:clamp(16px,4vw,26px);font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--warn-line)}
-  .mon-none{font-size:clamp(16px,3.6vw,24px);color:var(--ink-soft)}
-  /* F2 (v5.7) — LA BANDE DE TEMPS DU MONITEUR. Trois registres de trait : point = c'est arrivé,
-     trait plein = c'est daté, tiret = c'est projeté. Aucune animation : les marqueurs se reposent
-     au tick (1 px/s sur 300 px — une aiguille d'horloge), en position, sans transition.
-     ⚠ AUCUN 11 px ICI, ET LE CLIQUET DE `check-type` A EU RAISON DE LE REFUSER : le moniteur se
-     lit À DEUX MÈTRES, c'est sa seule raison d'être. Le plancher typographique est une exception
-     motivée pour des étiquettes qu'on lit à trente centimètres ; sur un afficheur, il n'a aucun
-     sens. Tout y part donc du cran au-dessus (12 px), et le grand chiffre reste en `clamp`. */
-  .mon-band{flex:none;margin-top:12px}
-  .mon-band[hidden]{display:none}
-  .mb-ax{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:12px;
-    color:var(--ink-soft);margin-bottom:4px}
-  /* LE PASSÉ SE NOMME (v5.28.3, A342) — une pile d'étiquettes qui COMMENCENT à leur instant : le
-     bord gauche du texte EST le moment, donc aucun segment horizontal, donc rien à croiser. Le plus
-     récent occupe la rangée du bas, contre la bande ; les plus anciens montent, et ce qui n'est pas
-     nommé se compte en tête (`.mb-back`, le pendant de `.mb-plus` du côté du futur).
-     ⚠ Le trait de rappel est 1 px en encre douce : 2 px en encre pleine est le registre « daté »
-     et se lirait comme une échéance. Détail : lot-v5-28.md A342. */
-  .mb-past{position:relative}
-  .mb-dot{position:absolute;bottom:1px;width:8px;height:8px;margin-left:-4px;border-radius:50%;
-    background:var(--ink-soft)}
-  .mb-dot.now{background:var(--ink)}
-  .mb-lead{position:absolute;width:1px;background:var(--ink-soft)}
-  .mb-rep{position:absolute;height:16px;padding-left:4px;display:inline-flex;align-items:center;gap:6px;
-    font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
-  .mb-rep i{font-family:var(--f-mono);font-style:normal;font-weight:600;color:var(--ink-2)}   /* A662 : une heure se lit */
-  .mb-back{position:absolute;top:0;left:0;height:16px;display:inline-flex;align-items:center;
-    font-size:12px;font-weight:700;color:var(--ink-soft);white-space:nowrap}
-  /* HORS DE L'AXE : demi-point au bord, chevron, et l'âge — on ne place pas ce qu'on ne peut situer. */
-  .mb-old{position:absolute;inset:0;display:flex;align-items:center;gap:6px;font-size:12px;
-    font-weight:700;color:var(--ink);white-space:nowrap}
-  .mb-oh{flex:none;width:4px;height:8px;border-radius:0 8px 8px 0;background:var(--ink)}
-  .mb-oa{font-family:var(--f-mono);font-weight:600;color:var(--ink-2)}   /* A662 : idem */
-  /* La bande GRANDIT AVEC SES ÉCHÉANCES (v5.17.1) : une rangée chacune, sur le même axe. Le
-     `min-height` garde son corps quand rien n'est daté — l'axe au-dessus doit rester posé sur
-     quelque chose. */
-  .mb-line{position:relative;display:flex;flex-direction:column;gap:2px;min-height:32px;padding:4px 0;
-    border-radius:var(--r-1);
-    background:linear-gradient(90deg,var(--amb-2) 0 28%,var(--amb-2) 28%,var(--amb-2))}
-  .mb-now{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ok);z-index:1}
-  .mb-row{position:relative;height:20px}
-  /* L'étiquette est CENTRÉE SUR SA HAUTEUR DE RANGÉE et non calée à un `top` absolu : c'est ce
-     `top:8px` commun qui empilait les quatre libellés au même endroit. */
-  .mb-due{position:absolute;top:0;height:20px;display:inline-flex;align-items:center;
-    font-size:12px;font-weight:700;color:var(--ink);
-    border-left:2px solid var(--ink);padding-left:4px;white-space:nowrap}
-  /* Passé la moitié de l'axe, l'étiquette se pose À GAUCHE de sa marque : le filet change de
-     côté avec elle, sinon la marque ne désignerait plus l'instant. */
-  .mb-due.gche{border-left:0;padding-left:0;border-right:2px solid var(--ink);padding-right:4px}
-  .mb-ghost{position:absolute;top:1px;height:18px;border-left:2px dashed var(--ink-soft)}
-  .mb-leg{font-size:12px;color:var(--ink-soft);margin-top:4px}
-  .mb-plus{font-size:12px;font-weight:700;color:var(--ink-soft);margin-top:4px}
-  .mb-sans{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
-  .mb-sh{font-family:var(--f-mono);font-size:12px;letter-spacing:.07em;text-transform:uppercase;
-    color:var(--ink-soft);width:100%}
-  .mb-chip{font-size:12px;font-weight:600;color:var(--ink-soft);border:1px solid var(--line-strong);
-    border-radius:var(--r-1);padding:2px 8px}
-  .mb-chip.due{color:var(--warn);border-color:var(--verify-line)}
-  .mb-chip b{font-family:var(--f-mono);color:var(--ink);font-weight:700}
-  .mb-chip.due b{color:var(--warn)}
-  /* ═══ A518 — LE MONITEUR NATIF (A509, planche « Moniteur Natif » validée) ═══════════════════════════════════
-     Il reste un AFFICHEUR plein écran, lu à deux mètres : seuls changent sa matière et sa bande. « ● Session » nomme
-     le chrono vert ; « Revenir » est nommé dans une pilule de verre (le toucher partout ferme toujours) ; une barre
-     de progression épaisse et NEUTRE sous le grand chiffre ; la bande devient une CARTE à rangées NOMMÉES — le nom en
-     tête de rangée, l'étiquette ne dit plus que le temps, « maintenant » au-dessus de sa ligne, l'axe dessous, le
-     passé estompé. Le grand chiffre monte à 220 px sur une tablette posée (plafond toujours pris sur la bande, A341). */
-  .mon-top{align-items:center}
-  .mon-sk{flex:none;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ok)}
-  .mon-sk.exo{color:var(--act)}
-  .mon-hint{display:inline-flex;align-items:center;height:40px;padding:0 16px;border:1px solid var(--work-line);border-radius:999px;
-    background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
-    font-size:var(--t-item);font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-2)}
-  .mon-val{font-size:min(clamp(64px,min(28vw,32vh),220px),var(--mon-vmax,220px))}   /* A533 : 28vw (était 20) — en portrait la largeur bridait le chiffre lu à 2 m */
-  .mon-prog{display:block;width:100%;max-width:640px;height:8px;margin-top:8px;border-radius:999px;background:var(--amb-2);overflow:hidden}
-  .mon-prog>i{display:block;height:100%;border-radius:999px;background:var(--ink-2)}
-  .mon-due{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:var(--warn-soft);color:var(--warn)}
-  .mon-band{--nw:clamp(84px,24%,180px);padding:12px 14px;border-radius:var(--r-4);background:var(--work);box-shadow:var(--shadow-work)}
-  html[data-theme="dark"] .mon-band{box-shadow:inset 0 0 0 1px var(--work-line)}
-  .mb-ax,.mb-past,.mb-line,.mb-leg,.mb-plus{margin-left:var(--nw)}
-  .mb-axt{position:relative;display:block;height:16px;margin-bottom:4px}
-  .mb-axt>span{position:absolute;transform:translateX(-50%);color:var(--ok);font-weight:600}
-  .mb-axb{margin:6px 0 0 var(--nw)}
-  .mb-line{gap:0;padding:0;min-height:36px;background:none}
-  .mb-row{height:36px}
-  .mb-row+.mb-row{border-top:1px solid var(--line)}
-  .mb-row::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:var(--mb-now);border-radius:var(--r-1) 0 0 var(--r-1);background:var(--amb-2)}
-  .mb-nm{position:absolute;right:100%;top:0;width:var(--nw);padding-right:10px;line-height:36px;font-size:var(--t-body);font-weight:700;
-    color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mb-due{top:50%;height:22px;transform:translateY(-50%);z-index:1;font-family:var(--f-mono);background:var(--work);border-left-width:4px;padding-right:6px}
-  .mb-due.gche{border-right-width:4px;padding-left:6px}
-  .mb-ghost{top:10px;height:16px;border-left-color:var(--ink-3)}
-  /* Paysage bas : la hauteur est rare (A511) — la carte se resserre, rangées de 28 px (`monRangH`). */
-  html.zh500 .mon-band{padding:6px 10px}
-  html.zh500 :is(.mb-row,.mb-line){height:28px;min-height:28px}
-  html.zh500 .mb-nm{line-height:28px}
-  html.zh500 .mb-row::before{top:5px;bottom:5px}
-  html.zh500 .mb-ghost{top:6px}
-  html.zh500 .mb-axt{height:14px;margin-bottom:2px}
-  html.zh500 .mb-axb{margin-top:2px}
   /* I4 — densité « LECTEUR » : la liste est celle de la page, seuls les CORPS changent (modèle
      ECL : liste entière + curseur, pastilles du rail — jamais d'alerte). L'état ne disparaît
      jamais (ECAM) : le lecteur porte sa PROPRE bande de minuteurs, échus d'abord, jamais de
@@ -11190,35 +11069,35 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      · COMPTEUR : plus une tuile — une rangée de GESTE (`.gst`, A1176).
      · « ＋ Minuteur » et « ＋ Compteur » partagent UNE rangée, sous les tuiles. */
   .rt-dock .tmcard{position:relative;min-height:0;padding:12px;border-color:transparent;border-radius:var(--r-4)}
-  .rt-dock .tmcard{--tbd:transparent;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:baseline;align-content:start}
-  .rt-dock .tmcard>:is(.tm-label,.tm-bar-wrap,.tm-kind,.tm-stop,.tm-ctrl){grid-column:1/-1}
-  .rt-dock .tmcard>.tm-meta{display:none}
-  .rt-dock .tmcard>.tm-val{order:1}
-  .rt-dock .tmcard>.tm-cyc{order:2;margin:0}
-  .rt-dock .tmcard>:is(.tm-bar-wrap,.tm-kind){order:3}
-  .rt-dock .tmcard>.tm-stop{order:4}
-  .rt-dock .tmcard>.tm-ctrl{order:5}
+  :is(.rt-dock,.cdv) .tmcard{--tbd:transparent;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:baseline;align-content:start}
+  :is(.rt-dock,.cdv) .tmcard>:is(.tm-label,.tm-bar-wrap,.tm-kind,.tm-stop,.tm-ctrl){grid-column:1/-1}
+  :is(.rt-dock,.cdv) .tmcard>.tm-meta{display:none}
+  :is(.rt-dock,.cdv) .tmcard>.tm-val{order:1}
+  :is(.rt-dock,.cdv) .tmcard>.tm-cyc{order:2;margin:0}
+  :is(.rt-dock,.cdv) .tmcard>:is(.tm-bar-wrap,.tm-kind){order:3}
+  :is(.rt-dock,.cdv) .tmcard>.tm-stop{order:4}
+  :is(.rt-dock,.cdv) .tmcard>.tm-ctrl{order:5}
   /* Le nom garde son corps de 11 px (`--t-cap`) : à 12, un nom tenant sur une ligne en prenait deux en colonne étroite,
      et le témoin A9 (« une ligne au nominal, deux en échéant ») ne prouvait plus rien. */
-  .rt-dock .tmcard .tm-label{margin-bottom:2px}
-  .rt-dock .tm-val{font-size:var(--t-val);font-weight:600}
-  .rt-dock .tmcard .tm-bar-wrap{margin-top:4px}
-  .rt-dock .tmcard:not(.run,.paused,.due) .tm-bar-wrap{visibility:hidden}
-  .rt-dock .tmcard .tm-ctrl{flex-direction:row;flex-wrap:nowrap;gap:8px;margin-top:4px}
-  .rt-dock .tmcard .tm-main{flex:1 1 0;min-width:0;justify-content:flex-start;padding-inline:0;border-color:transparent;background:none;font-size:var(--t-body);font-weight:700;color:var(--act)}
-  .rt-dock .tmcard.run .tm-main{color:var(--sys-ink)}
+  :is(.rt-dock,.cdv) .tmcard .tm-label{margin-bottom:2px}
+  :is(.rt-dock,.cdv) .tm-val{font-size:var(--t-val);font-weight:600}
+  :is(.rt-dock,.cdv) .tmcard .tm-bar-wrap{margin-top:4px}
+  :is(.rt-dock,.cdv) .tmcard:not(.run,.paused,.due) .tm-bar-wrap{visibility:hidden}
+  :is(.rt-dock,.cdv) .tmcard .tm-ctrl{flex-direction:row;flex-wrap:nowrap;gap:8px;margin-top:4px}
+  :is(.rt-dock,.cdv) .tmcard .tm-main{flex:1 1 0;min-width:0;justify-content:flex-start;padding-inline:0;border-color:transparent;background:none;font-size:var(--t-body);font-weight:700;color:var(--act)}
+  :is(.rt-dock,.cdv) .tmcard.run .tm-main{color:var(--sys-ink)}
   /* La nuit, `--act` sur la tuile ne tient que 3,8:1 (mesuré, `audit-a11y`) : la commande y passe en encre système — le
      glyphe ▸ et le mot disent l'action. */
   html[data-theme="dark"] .rt-dock .tmcard .tm-main{color:var(--sys-ink)}
-  .rt-dock .tmcard:not(.run,.due) .tm-main{position:static}
-  .rt-dock .tmcard:not(.run,.due) .tm-main::after{inset:0}
+  :is(.rt-dock,.cdv) .tmcard:not(.run,.due) .tm-main{position:static}
+  :is(.rt-dock,.cdv) .tmcard:not(.run,.due) .tm-main::after{inset:0}
   /* Le « ↺ » : hors de l'œil, pas hors du clavier (WCAG 2.5.1 : jamais un geste obligatoire). */
-  .rt-dock .tmcard .tm-reset{position:absolute;top:6px;right:6px;z-index:2;width:auto;margin:0;background:var(--work)}
+  :is(.rt-dock,.cdv) .tmcard .tm-reset{position:absolute;top:6px;right:6px;z-index:2;width:auto;margin:0;background:var(--work)}
   /* Hors focus : une boîte de taille NULLE (ni cible ni texte à l'écran), mais toujours dans l'ordre de tabulation.
      Ni `pointer-events:none` (A68/4 : rien n'est inerte au pointeur) ni `opacity:0` (ses textes se mesureraient 1:1). */
-  .rt-dock .tmcard .tm-reset:not(:focus-visible){width:0;height:0;min-width:0;min-height:0;padding:0;border:0;overflow:hidden}
+  :is(.rt-dock,.cdv) .tmcard .tm-reset:not(:focus-visible){width:0;height:0;min-width:0;min-height:0;padding:0;border:0;overflow:hidden}
   /* La jauge du maintien, sur la tuile : le même remplissage que le bouton « maintenir » (`holdfill`). */
-  .rt-dock .tmcard.tile-hold{background-image:linear-gradient(color-mix(in srgb,var(--crit-line) 45%,transparent),color-mix(in srgb,var(--crit-line) 45%,transparent));background-repeat:no-repeat;background-size:0 100%;animation:holdfill 800ms linear forwards}
+  :is(.rt-dock,.cdv) .tmcard.tile-hold{background-image:linear-gradient(color-mix(in srgb,var(--crit-line) 45%,transparent),color-mix(in srgb,var(--crit-line) 45%,transparent));background-repeat:no-repeat;background-size:0 100%;animation:holdfill 800ms linear forwards}
   .rt-hold{margin:10px 4px 0;font-size:var(--t-meta);font-weight:600;color:var(--sys-ink-2)}
   /* A1176 — la rangée d'un GESTE et les dernières actions (volet « Conduite »). Le compte à gauche, le nom et son état,
      UN bouton de 44 px au moins à droite ; l'étiquette et le « dernière fois » réservent LEUR ligne (rien ne bouge au tap). */
@@ -11236,14 +11115,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   html[data-theme="dark"] .gst.go .cn-btn.gst-go{border-color:var(--sys-ink);color:var(--sys-ink)}
   /* La carte du CYCLE : pleine largeur, le temps à gauche, « Cycle suivant » en masse tonale (jamais un second bouton
      plein sous « Continuer ») — visible dès que le cycle a tourné. */
-  .rt-dock .tmcard.tm-big{grid-column:1/-1}
-  .rt-dock .tmcard.tm-big .tm-label{min-height:0}
+  :is(.rt-dock,.cdv) .tmcard.tm-big{grid-column:1/-1}
+  :is(.rt-dock,.cdv) .tmcard.tm-big .tm-label{min-height:0}
   /* A1178 — le temps du CYCLE se lit à deux mètres : 60 px, hors échelle (exemption NOMMÉE dans `check-type`, cette seule
      carte). Une seule par volet, pleine largeur : à 320 px sous zoom 130 %, « 00:00 » y tient (mesuré, `audit-doctrine`). */
-  .rt-dock .tmcard.tm-big .tm-val{font-size:60px;line-height:1;letter-spacing:-.02em;margin-block:4px 2px}
-  .rt-dock .tmcard .tm-next{position:relative;z-index:1;flex:2 1 0;min-height:56px;border-color:transparent;border-radius:var(--r-3);background:var(--primary-soft);color:var(--act);font-size:var(--t-item);font-weight:800}
-  .rt-dock .tmcard:not(.run) .tm-next{display:none}
-  .rt-dock .tmcard.tm-big.run .tm-main{flex:1 1 0}
+  :is(.rt-dock,.cdv) .tmcard.tm-big .tm-val{font-size:60px;line-height:1;letter-spacing:-.02em;margin-block:4px 2px}
+  :is(.rt-dock,.cdv) .tmcard .tm-next{position:relative;z-index:1;flex:2 1 0;min-height:56px;border-color:transparent;border-radius:var(--r-3);background:var(--primary-soft);color:var(--act);font-size:var(--t-item);font-weight:800}
+  :is(.rt-dock,.cdv) .tmcard:not(.run) .tm-next{display:none}
+  :is(.rt-dock,.cdv) .tmcard.tm-big.run .tm-main{flex:1 1 0}
   /* ══ A1178 — LA CONDUITE EN PLEIN ÉCRAN (téléphone) ════════════════════════════════════════════════════════════════
      Le volet coupé à 80 % montrait un geste sur deux et redisait la capsule ; la Conduite prend l'écran, du haut jusqu'au
      quai, qui RESTE (Fin, Tout voir, la complication, Horodater). Matière : le fond de page et des cartes de travail,
@@ -11263,42 +11142,42 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .rt-dock .rt-head b.cd-ttl{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sys-ink);font-size:var(--t-item);font-weight:800;letter-spacing:0;text-transform:none}
   .cd-dur{flex:none;display:grid;justify-items:end;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:var(--t-step);font-weight:600;line-height:1.1;color:var(--sys-ink)}
   .cd-dur small{font-family:var(--f-ui);font-size:var(--t-cap);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sys-ink-2)}
-  .rt-dock.cd :is(.tmcard,.gst){border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work)}
+  :is(.rt-dock.cd,.cdv) :is(.tmcard,.gst){border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work)}
   /* A1180 — la carte du cycle RESSERRÉE : « CYCLE 1 · Analyse du rythme dans » sur une ligne, « Pause » et le métronome
      À CÔTÉ du temps (ils ne coûtent plus une rangée), l'arrêt du cycle (« RACS ») à côté du bouton plein. */
-  .rt-dock.cd .tmcard.tm-big{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:8px;align-items:center;padding:12px 16px 14px}
-  .rt-dock.cd .tmcard.tm-big>*,.rt-dock.cd .tmcard.tm-big .tm-ctrl>*{grid-column:1/-1;order:10}
-  .rt-dock.cd .tmcard.tm-big>.tm-ctrl{display:contents}
-  .rt-dock.cd .tmcard.tm-big>.tm-val{grid-column:1/span 2;order:3}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:8px;align-items:center;padding:12px 16px 14px}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big>*,:is(.rt-dock.cd,.cdv) .tmcard.tm-big .tm-ctrl>*{grid-column:1/-1;order:10}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big>.tm-ctrl{display:contents}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big>.tm-val{grid-column:1/span 2;order:3}
   /* A1182 — la carte ALLÉGÉE : « Pause » à droite du temps (44 px), le métronome parti dans la rangée du bas, « RACS » en contour neutre. */
-  .rt-dock.cd .tmcard.tm-big.run .tm-ctrl>.tm-main{grid-column:3/-1;order:4;justify-self:end;flex:none;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;gap:0;border:1px solid var(--line-strong);border-radius:999px;color:var(--sys-ink);font-size:0}
-  .rt-dock.cd .tmcard.tm-big.halt :is(.tm-main,.tm-bar-wrap,.tm-stop){display:none}
-  .rt-dock.cd .tmcard.tm-big.has-halt .tm-ctrl>.tm-next{grid-column:1/span 3}
-  .rt-dock.cd .tmcard.tm-big.halt .tm-ctrl>.tm-next{display:flex;grid-column:1/-1;margin-top:8px}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big.run .tm-ctrl>.tm-main{grid-column:3/-1;order:4;justify-self:end;flex:none;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;gap:0;border:1px solid var(--line-strong);border-radius:999px;color:var(--sys-ink);font-size:0}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big.halt :is(.tm-main,.tm-bar-wrap,.tm-stop){display:none}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big.has-halt .tm-ctrl>.tm-next{grid-column:1/span 3}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big.halt .tm-ctrl>.tm-next{display:flex;grid-column:1/-1;margin-top:8px}
   .rt-dock:not(.cd) :is(.tm-halt,.tm-resume){display:none}
-  .rt-dock.cd .tmcard.tm-big .tm-ctrl>.tm-halt{grid-column:4;order:8;flex:none;min-height:56px;padding-inline:16px;border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work);color:var(--sys-ink);font-size:var(--t-step);font-weight:800;display:grid;place-items:center;line-height:1.15}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big .tm-ctrl>.tm-halt{grid-column:4;order:8;flex:none;min-height:56px;padding-inline:16px;border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work);color:var(--sys-ink);font-size:var(--t-step);font-weight:800;display:grid;place-items:center;line-height:1.15}
   /* A1188 — l'arrêt du cycle n'existe que pendant que le cycle TOURNE. Écrite APRÈS la règle qui le dessine et à spécificité
      supérieure : placée avant, elle était écrasée par son `display:grid` (« RACS » paraissait sous « Démarrer », v6.20.2). */
-  .rt-dock.cd .tmcard.tm-big:not(.run) .tm-ctrl>.tm-halt{display:none}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big:not(.run) .tm-ctrl>.tm-halt{display:none}
   /* A1182 : « RACS » seul ; « maintenir » ne s'écrit qu'après un toucher trop bref, À LA PLACE du mot (même case : le bouton ne bouge pas). */
   .tm-halt>*{grid-area:1/1}
   .tm-halt .th-b{visibility:hidden;font-size:var(--t-meta);font-weight:700}
   .tm-halt.hint .th-a{visibility:hidden}
   .tm-halt.hint .th-b{visibility:visible}
-  .rt-dock.cd .tmcard.tm-big .tm-ctrl>.tm-halt.holding{background-image:linear-gradient(color-mix(in srgb,var(--act) 28%,transparent),color-mix(in srgb,var(--act) 28%,transparent));background-repeat:no-repeat;background-size:0% 100%;animation:holdfill var(--hold-ms,.8s) linear forwards}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big .tm-ctrl>.tm-halt.holding{background-image:linear-gradient(color-mix(in srgb,var(--act) 28%,transparent),color-mix(in srgb,var(--act) 28%,transparent));background-repeat:no-repeat;background-size:0% 100%;animation:holdfill var(--hold-ms,.8s) linear forwards}
   /* A1179 — la phrase du cycle (« Analyse du rythme dans » puis le temps), le bouton à deux lignes, le métronome. */
-  .rt-dock.cd .tmcard.tm-big>.tm-label{display:none}
-  .rt-dock.cd .tmcard.tm-big>.tm-cyc{grid-column:1;order:1;margin:0;font-size:var(--t-body);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sys-ink-2)}
-  .rt-dock.cd .tmcard.tm-big>.tm-avant{grid-column:2/-1;order:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body);font-weight:700;color:var(--sys-ink)}
-  .rt-dock.cd .tmcard.tm-big>.tm-avant::before{content:'· '}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big>.tm-label{display:none}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big>.tm-cyc{grid-column:1;order:1;margin:0;font-size:var(--t-body);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sys-ink-2)}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big>.tm-avant{grid-column:2/-1;order:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body);font-weight:700;color:var(--sys-ink)}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big>.tm-avant::before{content:'· '}
   /* Hors de la Conduite (volet du téléphone couché, colonne) la carte garde sa hauteur d'avant : ni phrase ni seconde ligne (A1139). */
   .rt-dock:not(.cd) .tm-avant,.rt-dock:not(.cd) .tm-next .tn-b{display:none}
   .tm-next{flex-direction:column;gap:0;line-height:1.15;white-space:normal}
   .tm-next .tn-a{display:inline-flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
   .tm-next .tn-b{font-size:var(--t-meta);font-weight:600;opacity:.85}
-  .cd-foot .tm-metro{flex:none;display:flex;align-items:center;min-height:48px;padding-inline:12px;gap:8px;border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work);color:var(--sys-ink);font-size:var(--t-body);font-weight:700}
-  .rt-dock .tm-metro[aria-pressed="true"]{border-color:var(--act);color:var(--act)}
-  html[data-theme="dark"] .rt-dock .tm-metro[aria-pressed="true"]{border-color:var(--sys-ink);color:var(--sys-ink)}
+  :is(.cd-foot,.cdv-met) .tm-metro{flex:none;display:flex;align-items:center;min-height:48px;padding-inline:12px;gap:8px;border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work);color:var(--sys-ink);font-size:var(--t-body);font-weight:700}
+  :is(.rt-dock,.cdv) .tm-metro[aria-pressed="true"]{border-color:var(--act);color:var(--act)}
+  html[data-theme="dark"] :is(.rt-dock,.cdv) .tm-metro[aria-pressed="true"]{border-color:var(--sys-ink);color:var(--sys-ink)}
   .tm-mt{display:grid;justify-items:start;line-height:1.15;font-size:var(--t-meta);font-weight:700}
   .tm-mt b{font-family:var(--f-mono);font-size:var(--t-body)}
   .tm-beat{flex:none;width:10px;height:10px;border-radius:999px;border:2px solid currentColor}
@@ -11314,46 +11193,158 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   html.zw360 .rt-dock.cd .tmcard.tm-big.has-halt .tm-ctrl>.tm-next{grid-column:1/-1}
   html.zw360 .rt-dock.cd .tmcard.tm-big:not(.halt) .tm-ctrl>.tm-halt{grid-column:1/-1;order:9;min-height:44px;margin-top:8px}
   html.zw360 .rt-dock.cd .tm-next .tn-a{white-space:normal;text-align:center}
-  .rt-dock.cd .gst .cn-val{font-size:var(--t-val);font-weight:800}
+  :is(.rt-dock.cd,.cdv) .gst .cn-val{font-size:var(--t-val);font-weight:800}
   .gst-r{color:var(--sys-ink-2)}
   .gst-log:not(:empty)+.gst-r::before{content:'· '}
   .rt-dock:not(.cd) .gst-r{display:none}
-  .rt-dock.cd .tmcard.tm-big .tm-bar-wrap{order:6;height:4px;border-radius:999px;margin:4px 0 12px}
-  .rt-dock.cd .tmcard.tm-big .tm-bar{background:var(--act)}
-  .rt-dock.cd .tmcard.tm-big .tm-stop{order:7;margin:0 0 12px}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big .tm-bar-wrap{order:6;height:4px;border-radius:999px;margin:4px 0 12px}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big .tm-bar{background:var(--act)}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big .tm-stop{order:7;margin:0 0 12px}
   /* A1190 — en pause, « △ arrêté depuis mm:ss » prend la place laissée par « Pause », À DROITE du temps : le temps restant
      et la durée de l'arrêt se lisent côte à côte, plus rien n'est collé au bouton. Le message long (application fermée)
      et le palier très étroit gardent leur ligne entière. */
   html:not(.zw360) .rt-dock.cd .tmcard.tm-big.paused>.tm-stop:not(.lg){grid-column:3/-1;order:4;justify-self:end;align-self:center;margin:0;display:grid;justify-items:end;text-align:right;line-height:1.2;overflow:visible}
   html:not(.zw360) .rt-dock.cd .tmcard.tm-big.paused>.tm-stop:not(.lg) b{font-size:var(--t-step)}
   .tm-stop.lg{-webkit-line-clamp:3}
-  .rt-dock.cd .tmcard.tm-big .tm-next{order:8;min-height:56px;background:var(--act);color:var(--on-primary);font-size:var(--t-step);border-radius:var(--r-4)}
-  .rt-dock.cd .tmcard.tm-big:not(.run) .tm-main{order:8;min-height:56px;justify-content:center;border-radius:var(--r-4);background:var(--act);color:var(--on-primary);font-size:var(--t-step)}
-  .rt-dock.cd .tmcard.tm-big .tm-ack{min-height:44px;margin-top:8px}
-  .rt-dock.cd .gst-l{gap:12px}
-  .rt-dock.cd .gst{padding:14px 12px 14px 16px;column-gap:14px}
-  .rt-dock.cd .gst-n{font-size:var(--t-step)}
-  .rt-dock.cd .gst-s{font-size:var(--t-body);color:var(--sys-ink)}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big .tm-next{order:8;min-height:56px;background:var(--act);color:var(--on-primary);font-size:var(--t-step);border-radius:var(--r-4)}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big:not(.run) .tm-main{order:8;min-height:56px;justify-content:center;border-radius:var(--r-4);background:var(--act);color:var(--on-primary);font-size:var(--t-step)}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big .tm-ack{min-height:44px;margin-top:8px}
+  :is(.rt-dock.cd,.cdv) .gst-l{gap:12px}
+  :is(.rt-dock.cd,.cdv) .gst{padding:14px 12px 14px 16px;column-gap:14px}
+  :is(.rt-dock.cd,.cdv) .gst-n{font-size:var(--t-step)}
+  :is(.rt-dock.cd,.cdv) .gst-s{font-size:var(--t-body);color:var(--sys-ink)}
   /* A1184 : sans seconde ligne (ni étiquette, ni « il y a », ni règle), la ligne ne réserve plus sa hauteur — le nom se centre sur le chiffre ; le bouton de 60 px tient la hauteur de la carte, rien ne saute quand la ligne arrive. */
-  .rt-dock.cd .gst-s:not(:has(.gst-tag:not(:empty),.gst-log:not(:empty),.gst-r)){display:none}
-  .rt-dock.cd .gst .gst-log{margin-top:0;font-size:inherit;font-weight:600;color:var(--sys-ink);font-variant-numeric:tabular-nums}   /* A1181 : une seule taille sur la ligne (le journal héritait des 11 px de `.cn-log`) */
-  .rt-dock.cd .gst .gst-log .cn-ago{font-weight:inherit}
-  .rt-dock.cd .gst .cn-btn.gst-go{min-height:60px;border:2px solid var(--act);border-radius:var(--r-4);background:var(--work);color:var(--act);font-size:var(--t-item)}
-  html[data-theme="dark"] .rt-dock.cd .gst .cn-btn.gst-go{border-color:var(--sys-ink);color:var(--sys-ink)}
-  .rt-dock.cd .gst-l+.la,.rt-dock.cd .rt-grid+.tk-head{margin-top:4px}
-  .rt-dock.cd .rt-famh:has(+.gst-l){display:none}   /* les gestes n'ont pas besoin du mot « Compteurs » : chaque carte dit le sien */
+  :is(.rt-dock.cd,.cdv) .gst-s:not(:has(.gst-tag:not(:empty),.gst-log:not(:empty),.gst-r)){display:none}
+  :is(.rt-dock.cd,.cdv) .gst .gst-log{margin-top:0;font-size:inherit;font-weight:600;color:var(--sys-ink);font-variant-numeric:tabular-nums}   /* A1181 : une seule taille sur la ligne (le journal héritait des 11 px de `.cn-log`) */
+  :is(.rt-dock.cd,.cdv) .gst .gst-log .cn-ago{font-weight:inherit}
+  :is(.rt-dock.cd,.cdv) .gst .cn-btn.gst-go{min-height:60px;border:2px solid var(--act);border-radius:var(--r-4);background:var(--work);color:var(--act);font-size:var(--t-item)}
+  html[data-theme="dark"] :is(.rt-dock.cd,.cdv) .gst .cn-btn.gst-go{border-color:var(--sys-ink);color:var(--sys-ink)}
+  :is(.rt-dock.cd,.cdv) .gst-l+.la,:is(.rt-dock.cd,.cdv) .rt-grid+.tk-head{margin-top:4px}
+  :is(.rt-dock.cd,.cdv) .rt-famh:has(+.gst-l){display:none}   /* les gestes n'ont pas besoin du mot « Compteurs » : chaque carte dit le sien */
   html.zw360 .rt-dock.cd .gst{padding:12px 10px 12px 12px;column-gap:10px;grid-template-columns:minmax(28px,auto) minmax(0,1fr) auto}
   html.zw360 .rt-dock.cd .gst-n{font-size:var(--t-item)}
   html.zw360 .rt-dock.cd .gst .cn-btn.gst-go{min-width:64px;padding-inline:8px}
   html.zw360 .rt-dock.cd .gst .gst-log{white-space:normal}
-  .rt-dock.cd .la .tk-head{border:0;padding:0;margin:0 4px 8px}
-  .rt-dock.cd .la-r{padding:6px 6px 6px 14px;border:1px solid var(--line-strong);border-top-width:0;background:var(--work)}
-  .rt-dock.cd .la .tk-head+.la-r{border-top:1px solid var(--line-strong);border-radius:var(--r-4) var(--r-4) 0 0}
-  .rt-dock.cd .la-r:last-child{border-radius:0 0 var(--r-4) var(--r-4)}
-  .rt-dock.cd .la .tk-head+.la-r:last-child{border-radius:var(--r-4)}
-  .rt-dock.cd .la-t{font-size:var(--t-body)}
-  .rt-dock.cd .la-l{font-size:var(--t-item)}
-  .rt-dock.cd .la-x{min-height:40px;padding-inline:14px;border:1px solid var(--line-strong);border-radius:var(--r-3);background:var(--work);color:var(--sys-ink);font-size:var(--t-body)}
+  :is(.rt-dock.cd,.cdv) .la .tk-head{border:0;padding:0;margin:0 4px 8px}
+  :is(.rt-dock.cd,.cdv) .la-r{padding:6px 6px 6px 14px;border:1px solid var(--line-strong);border-top-width:0;background:var(--work)}
+  :is(.rt-dock.cd,.cdv) .la .tk-head+.la-r{border-top:1px solid var(--line-strong);border-radius:var(--r-4) var(--r-4) 0 0}
+  :is(.rt-dock.cd,.cdv) .la-r:last-child{border-radius:0 0 var(--r-4) var(--r-4)}
+  :is(.rt-dock.cd,.cdv) .la .tk-head+.la-r:last-child{border-radius:var(--r-4)}
+  :is(.rt-dock.cd,.cdv) .la-t{font-size:var(--t-body)}
+  :is(.rt-dock.cd,.cdv) .la-l{font-size:var(--t-item)}
+  :is(.rt-dock.cd,.cdv) .la-x{min-height:40px;padding-inline:14px;border:1px solid var(--line-strong);border-radius:var(--r-3);background:var(--work);color:var(--sys-ink);font-size:var(--t-body)}
+  /* A1204 — LA CONDUITE v4 : les gestes en cartes, deux par rangée (une carte seule prend la rangée) ; chaque carte dit son
+     nom, son compte, puis UNE ligne d'état : « Pas encore » ou « C'est le moment », et « il y a mm:ss » (allégée à la
+     demande de l'auteur : l'échéance chiffrée est dans la capsule et sur la Frise). « 1 fois sur N » quitte la carte. */
+  :is(.rt-dock.cd,.cdv) .gst-l{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :is(.rt-dock.cd,.cdv) .gst-l>.gst:last-child:nth-child(odd){grid-column:1/-1}
+  :is(.rt-dock.cd,.cdv) .gst{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:12px 14px 14px}
+  :is(.rt-dock.cd,.cdv) .gst.go{border:2px solid var(--act)}
+  :is(.rt-dock.cd,.cdv) .gst-b{display:contents}
+  :is(.rt-dock.cd,.cdv) .gst-n{order:1;font-size:var(--t-meta);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sys-ink-2)}
+  :is(.rt-dock.cd,.cdv) .gst .cn-val{order:2;font-family:var(--f-mono);font-size:48px;font-weight:700;line-height:1.05;text-align:left;font-variant-numeric:tabular-nums}
+  :is(.rt-dock.cd,.cdv) .gst-s{order:3;margin-top:0}
+  :is(.rt-dock.cd,.cdv) .gst-r{display:none}
+    :is(.rt-dock.cd,.cdv) .gst .cn-btn.gst-go{order:6;margin-top:auto;width:100%;min-height:56px}
+  html.zw360 .rt-dock.cd .gst{padding:10px 10px 12px}
+  /* À 320 px et 130 %, deux cartes côte à côte coupaient le nom au milieu (« ADRÉNAL·INE ») : une carte par rangée, le
+     compte à gauche, le nom et l'état à droite, le bouton dessous. */
+  html.zw360 .rt-dock.cd .gst-l,.cdv.cdv .gst-l,.rt-dock.cd .cdx .gst-l{grid-template-columns:minmax(0,1fr)}
+  html.zw360 .rt-dock.cd .gst,.cdv.cdv .gst,.rt-dock.cd .cdx .gst{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:center}
+  html.zw360 .rt-dock.cd .gst .cn-val,.cdv.cdv .gst .cn-val,.rt-dock.cd .cdx .gst .cn-val{grid-column:1;grid-row:1/span 2}
+  html.zw360 .rt-dock.cd .gst-n,html.zw360 .rt-dock.cd .gst-s,.cdv.cdv .gst-n,.cdv.cdv .gst-s,.rt-dock.cd .cdx .gst-n,.rt-dock.cd .cdx .gst-s{grid-column:2;min-width:0}
+  html.zw360 .rt-dock.cd .gst .cn-btn.gst-go,.cdv.cdv .gst .cn-btn.gst-go,.rt-dock.cd .cdx .gst .cn-btn.gst-go{grid-column:1/-1;margin-top:8px}
+  .rt-dock .rt-head .cd-tt{flex:1 1 0;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+  .rt-dock .rt-head .cd-tt b.cd-ttl{flex:none}
+  .cd-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-meta);font-weight:600;color:var(--sys-ink-2)}
+  /* Le journal de la Conduite : l'heure, et le T+ dessous ; ce qui revient en tête, sous un trait ; l'arrêt et la reprise
+     du cycle en gras. */
+  .la-t small{display:block;font-size:var(--t-meta);color:var(--sys-ink-2);font-weight:600}
+  .la-r.la-hr .la-l,.la-r.la-hr .la-t{color:var(--sys-ink);font-weight:800}
+  /* A1204 — LA CONDUITE DANS LA COLONNE (`.cdv`, tablette et bureau) : la même Conduite que le téléphone, à la largeur de
+     la colonne — le cycle en carte, un geste par rangée (le dessin du téléphone à 320 px et 130 %), le journal, le
+     métronome. « Plein écran » en tête ouvre le mode étendu. */
+  .cdv{display:flex;flex-direction:column;gap:12px}
+  .cdv-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .cdv-full{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding-inline:12px 14px;border:1px solid var(--line-strong);border-radius:999px;background:var(--work);color:var(--act);font-size:var(--t-body);font-weight:700}
+  .cdv-full:hover{background:var(--amb-2)}
+  .cdv .rt-grid{grid-template-columns:minmax(0,1fr)}
+  .cdv.cdv .gst .cn-val{font-size:var(--t-step-l)}
+  .cdv-met{display:flex}
+  .cdv.cdv .tmcard.tm-big .tm-val{color:var(--sys-ink)}
+  .cdv.cdv .tm-next .tn-a{white-space:normal;text-align:center}
+  /* Dans la colonne et en mode étendu, la rangée d'un geste porte son bouton à droite (maquette), pas dessous. */
+  .cdv.cdv .gst,.rt-dock.cd .cdx .gst{grid-template-columns:auto minmax(0,1fr) auto}
+  .cdv.cdv .gst .cn-btn.gst-go,.rt-dock.cd .cdx .gst .cn-btn.gst-go{grid-column:3;grid-row:1/span 2;align-self:center;width:auto;min-width:88px;margin-top:0}
+  .cdv-met .tm-metro{flex:1 1 auto;justify-content:center}
+  /* A1204 — LE MODE ÉTENDU (`.cdx`) : la Conduite sur tout l'écran ; en Cartes deux colonnes (le cycle et les gestes · le
+     journal et la rangée du bas), en Frise le cycle puis la frise. Les nombres grandissent : on les lit de loin. */
+  .rt-dock.cd .rt-panel.cdx{height:100%;padding:12px 24px 0;gap:14px}
+  .cdx-h .cdx-seg{flex:none;width:200px}
+  .cdx-ro{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding-inline:14px;border:1px solid var(--line-strong);border-radius:999px;background:var(--work);color:var(--sys-ink);font-size:var(--t-body);font-weight:700}
+  .cdx-ro:hover{background:var(--amb-2)}
+  .cdx-ro.on{border-color:var(--act);color:var(--act);box-shadow:inset 0 0 0 1px var(--act)}
+  .cdx-g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+  .cdx-a,.cdx-b,.cdx-f{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .rt-dock.cd .cdx .gst-l{grid-template-columns:minmax(0,1fr)}
+  .rt-dock.cd .cdx .tmcard.tm-big .tm-val{font-size:120px}
+  .rt-dock.cd .cdx.ro .tmcard.tm-big .tm-val{font-size:160px}
+  .rt-dock.cd .cdx .gst .cn-val{font-size:72px}
+  .rt-dock.cd .cdx .gst .cn-val,.rt-dock.cd .cdx .gst-n{letter-spacing:0}
+  .rt-dock.cd .cdx .gst-n{font-size:var(--t-step-l);text-transform:none;color:var(--sys-ink)}
+  .cdx-b .cd-foot{margin-top:8px}
+  .rt-dock.cd .rt-panel.cdx{align-items:stretch}
+  .cdx-f{flex:1 1 auto}
+  /* En Frise, la carte du cycle tient sur une bande (maquette) : ce qui vient et son temps, puis les deux boutons. */
+  .rt-dock.cd .cdx-f .tmcard.tm-big{grid-template-columns:auto auto auto minmax(0,1fr) auto;column-gap:20px;padding:14px 24px}
+  .rt-dock.cd .cdx-f .tmcard.tm-big>.tm-cyc{grid-column:1;grid-row:1}
+  .rt-dock.cd .cdx-f .tmcard.tm-big>.tm-avant{grid-column:1;grid-row:2;white-space:normal;font-size:var(--t-step-l)}
+  .rt-dock.cd .cdx-f .tmcard.tm-big>.tm-avant::before{content:none}
+  .rt-dock.cd .cdx-f .tmcard.tm-big>.tm-val{grid-column:2;grid-row:1/span 2;margin:0}
+  .rt-dock.cd .cdx-f .tmcard.tm-big.run .tm-ctrl>.tm-main{grid-column:3;grid-row:1/span 2;align-self:center}
+  .rt-dock.cd .cdx-f .tmcard.tm-big .tm-ctrl>.tm-next{grid-column:4;grid-row:1/span 2;align-self:center;justify-self:end;width:auto;min-width:240px;padding-inline:24px}
+  .rt-dock.cd .cdx-f .tmcard.tm-big .tm-ctrl>.tm-halt{grid-column:5;grid-row:1/span 2;align-self:center;margin:0}
+  .rt-dock.cd .cdx-f .tmcard.tm-big .tm-bar-wrap{grid-column:1/-1;grid-row:3;margin:10px 0 0}
+  .rt-dock.cd .cdx-f .tmcard.tm-big .tm-stop{grid-column:3/-1;grid-row:1/span 2}
+  .cdx-rot{margin:0;text-align:center;font-size:var(--t-item);color:var(--sys-ink-2)}
+  /* Lecture seule : rien ne se touche — les boutons partent, et ce qui reste ne répond plus (la tête seule garde la main). */
+  .rt-dock.cd .rt-panel.cdx.ro :is(.cn-btn,.la-x,.tm-ctrl>*,.tm-ack,.tm-reset,.cn-nm,.tm-stop,.tmm-b){display:none}
+  body.cd-ro #sessionDock{display:none}   /* le quai aussi : l'appareil posé ne fait que montrer ; le cadenas de la tête rend la main */
+  .rt-dock.cd .cdx.ro :is(.cdx-g,.cdx-f){pointer-events:none}
+  /* La frise : une rangée par chose qui tourne — sa valeur, son nom, puis sa piste sur l'axe du temps. */
+  .cdx-fz{padding:10px 20px 14px;border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work);overflow:hidden}
+  .cfz-r{display:grid;grid-template-columns:72px 168px minmax(0,1fr);column-gap:16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+  .cfz-r.cfz-ax{border-top:0;padding:0 0 6px}
+  .cfz-ax>span:first-child{grid-column:1/span 2}
+  .cfz-v{font-family:var(--f-mono);font-size:var(--t-val);font-weight:700;color:var(--sys-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cfz-rt .cfz-v{font-size:var(--t-item)}
+  .cfz-n{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+  .cfz-n b{font-size:var(--t-item);font-weight:800;color:var(--sys-ink);overflow-wrap:anywhere}
+  .cfz-n small{font-size:var(--t-body);font-weight:600;color:var(--sys-ink-2)}
+  .cfz-axl,.cfz-ln{position:relative;margin-right:96px}
+  .cfz-axl{height:52px}
+  .cfz-ln{height:56px}
+  .cfz-tk{position:absolute;bottom:0;transform:translateX(-50%);font-family:var(--f-mono);font-size:var(--t-meta);font-weight:600;color:var(--sys-ink-2)}
+  .cfz-mk{position:absolute;top:0;display:flex;flex-direction:column;padding-left:8px;font-family:var(--f-mono);font-size:var(--t-meta);font-weight:600;line-height:1.2;white-space:nowrap;color:var(--sys-ink)}
+  .cfz-mk.r{transform:translateX(-100%);align-items:flex-end;padding:0 8px 0 0}
+  .cfz-mk b{font-family:var(--f-ui);font-size:var(--t-body);font-weight:800}
+  .cfz-hb{position:absolute;top:-10px;bottom:-10px;background:repeating-linear-gradient(135deg,var(--line) 0 6px,transparent 6px 12px);border-inline:2px solid var(--sys-ink-2)}
+  .cfz-now{position:absolute;top:-10px;bottom:-10px;width:2px;margin-left:-1px;background:var(--ok)}
+  .cfz-seg{position:absolute;bottom:10px;height:30px;display:grid;place-items:center;box-sizing:border-box;border-radius:8px;background:var(--sys-2)}
+  .cfz-seg.cur{background:color-mix(in srgb,var(--act) 12%,transparent);box-shadow:inset 0 0 0 1.5px var(--act)}
+  .cfz-seg.fut{background:none;outline:1.5px dashed var(--line-strong);outline-offset:-1.5px}
+  .cfz-seg b{font-family:var(--f-mono);font-size:var(--t-body);color:var(--sys-ink)}
+  .cfz-dt{position:absolute;bottom:12px;width:12px;height:12px;margin-left:-6px;border-radius:999px;background:var(--sys-ink)}
+  .cfz-dt.fut{box-sizing:border-box;background:none;border:2px dashed var(--act)}
+  .cfz-lb{position:absolute;top:0;z-index:1;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;padding:0 4px;border-radius:3px;background:var(--work);font-family:var(--f-mono);font-size:var(--t-meta);font-weight:700;line-height:1.15;white-space:nowrap;color:var(--sys-ink)}
+  .cfz-lb small{font-size:var(--t-meta);font-weight:600;color:var(--sys-ink-2)}
+  .cfz-nx{position:absolute;top:0;z-index:1;display:flex;flex-direction:column;padding-left:6px;border-left:3px solid var(--sys-ink);line-height:1.15;white-space:nowrap}
+  .cfz-nx b{font-family:var(--f-mono);font-size:var(--t-body);color:var(--sys-ink)}
+  .cfz-nx small{font-size:var(--t-meta);font-weight:600;color:var(--sys-ink-2)}
+  .cfz-bar{position:absolute;bottom:16px;height:12px;border-radius:8px 0 0 8px;background:var(--sys-ink-2)}
+  .cfz-bar.fut{background:none;outline:1.5px dashed var(--line-strong);outline-offset:-1.5px;border-radius:0 8px 8px 0}
+  .cfz-sec{padding:12px 0 4px;border-top:1px solid var(--line);font-size:var(--t-meta);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sys-ink-2)}
+  .cfz-sec+.cfz-r{border-top:0}
   /* Le bloc en cours, collé au-dessus du quai : on ne perd jamais où l'on en est dans l'aide. */
   .cd-foot{position:sticky;bottom:0;z-index:2;order:99;margin-top:auto !important;display:flex;align-items:stretch;gap:8px;border-radius:var(--r-4);box-shadow:0 0 0 14px var(--cd-bg),0 48px 0 14px var(--cd-bg),0 96px 0 14px var(--cd-bg);background:var(--cd-bg)}
   .cd-bloc{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px 6px 16px;border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work);color:var(--act);text-align:left;font-size:var(--t-body);font-weight:700}   /* la jupe : rien ne défile entre la rangée et le quai */
@@ -11971,7 +11962,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      sens propre : un écran d'état qu'on lit sans le toucher, à 2 m. AUCUN contrôle : un tap
      n'importe où revient à la fiche (une surface sans commande ne peut pas être actionnée par
      erreur, et c'est précisément ce qu'on veut d'un appareil posé). -->
-<div id="monMode" role="dialog" aria-modal="true" aria-label="Mode moniteur — affichage seul"><div class="mon-top"><span class="mon-sk" id="monSk">● Session</span><span class="mon-sess" id="monSess"></span><span class="mon-hint">Revenir</span></div><div class="mon-main" id="monMain"></div><div class="mon-band" id="monBand"></div></div>
 <div id="flowFull" role="dialog" aria-modal="true" aria-label="Schéma — plein écran"><div class="ff-bar"><button class="fz" data-zoomf="out" aria-label="Dézoomer">−</button><span class="fzv">100%</span><button class="fz" data-zoomf="in" aria-label="Zoomer">+</button><button class="fz fz-r" data-zoomf="reset" title="Ajuster le schéma à la largeur">Largeur</button><span class="fz-spc"></span><button class="fz fz-r" id="ffClose">Fermer ✕</button></div><div class="ff-scroll"></div></div>
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image agrandie"><button class="x" id="lbX" aria-label="Fermer l'image">×</button><div class="lb-scroll" id="lbScroll"><img id="lbImg" alt=""></div><div class="cap" id="lbCap"></div></div>
 <!-- Dialogue « Créer » (SPEC gestion §2.1) : point d'entrée UNIQUE de la création — 3 méthodes
@@ -12391,7 +12381,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.25.0';
+const APP_VERSION='6.26.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -20444,8 +20434,7 @@ function tickAll(){
   if(state.view==='read'&&Runtime.fiche){refreshTimersDOM(now);paintCnAgo(now);tmReflow(now);paintWitness();if(Runtime.started)momWatch();
     if(state.resumeSince)paintResume();}
   metroSync();updateRtStrip(now);syncBrandCap();
-  syncBlkReturn();   // P1 — idempotent : ne réinstalle rien tant que la carte courante ne change pas
-  monRender();}   // D3 : l'afficheur suit le même tick que le quai — aucune horloge en plus
+  syncBlkReturn();}   // P1 — idempotent : ne réinstalle rien tant que la carte courante ne change pas
 /* Rappel MINUTEURS dans l'en-tête sticky : le chrono compact #cbTimers du bandeau de crise reprend
    l'ancien #rtStrip — temps lisible quand le panneau est hors écran, tap -> re-scrolle au panneau.
    `_rtShowDirty` SUPPRIMÉ en v4.44.0 (règle 14 : écrit 4 fois, lu 0) — ne pas le réintroduire sans
@@ -20559,7 +20548,12 @@ function obsBkr(host,card){
 function paintCnAgo(now){{const c=document.getElementById('cdDur');if(c&&Runtime.startedAt){const v=fmtMs((now||Date.now())-Runtime.startedAt);if(c.textContent!==v)c.textContent=v;}}cdSync();document.querySelectorAll('.cn-log[id^="cnlog-"]').forEach(el=>{
   const v=cnLogTxt(el.id.slice(6),now,el.classList.contains('gst-log'));if(el.innerHTML!==v)el.innerHTML=v;});
   document.querySelectorAll('[data-gsttag]').forEach(el=>{const g=gstTag(el.dataset.gsttag),tx=g?g[1]:'';   /* A1176 : l'étiquette suit le minuteur lié, au tick */
-    if(el.textContent!==tx){el.textContent=tx;el.classList.toggle('mo-go',!!g&&g[0]);const r=el.closest('.gst');if(r)r.classList.toggle('go',!!g&&g[0]);}});}
+    if(el.textContent!==tx){el.textContent=tx;el.classList.toggle('mo-go',!!g&&g[0]);const r=el.closest('.gst');if(r)r.classList.toggle('go',!!g&&g[0]);}});
+  /* A1204 : l'échéance de la capsule, la tête, le journal et la Frise de la Conduite suivent l'horloge. */
+  document.querySelectorAll('[data-cnnx]').forEach(el=>{const n=gstNext(el.dataset.cnnx,now),v=n&&n.ms!=null?fmtMs(n.ms):'—';if(el.textContent!==v)el.textContent=v;});
+  {const sb=document.getElementById('cdSub');if(sb){const v=cdSubTxt();if(sb.textContent!==v){sb.textContent=v;sb.hidden=!v;}}}
+  paintLastActs();
+  {const fz=document.getElementById('cdFrise');if(fz){const v=cdFriseHtml(now);if(fz._h!==v){fz._h=v;fz.innerHTML=v;}}}}
 /* ÉCHU — prédicat UNIQUE (v5.7). Il vivait dans `updateRtStrip` et le panneau ne pouvait
    pas s'en servir : deux rédactions du même état auraient divergé, ce que ce fichier a déjà
    payé quatre fois. Un minuteur d'intervalle arrêté au bout de sa période est échu. */
@@ -20712,7 +20706,8 @@ function updateRtStrip(now){
      n'est pas montré. Sacrifié avant tout minuteur (kc = 0), jamais l'inverse. */
   /* Deux compteurs au plus, le second seulement s'il tient (la boucle essaie 2, 1, 0) — un seul laissait le
      second au rappel alors que la place y était. */
-  const cnts=(!wideRail&&started&&crisis)?((Runtime.fiche&&Runtime.fiche.counters)||[]).filter(c=>c&&c.id).slice(0,2):[];
+  /* A1204 : un geste qui dit quand il revient passe devant (il porte l'échéance ; le compte reste dans la Conduite). */
+  const cnts=(!wideRail&&started&&crisis)?((Runtime.fiche&&Runtime.fiche.counters)||[]).filter(c=>c&&c.id).map((c,i)=>{const n=gstNext(c.id,now);return {c,k:(n&&n.ms!=null?0:1)*100+i};}).sort((a,b)=>a.k-b.k).map(x=>x.c).slice(0,2):[];
   /* A462 : la tuile dit le nom ENTIER (ou le nom court posé par l'auteur) sur deux lignes, valeur devant —
      l'abrégé d'office puis l'ellipse donnaient « CHOCS DE… ». */
   const cnTile=c=>(c.short||c.label||'Compteur');
@@ -20729,7 +20724,12 @@ function updateRtStrip(now){
   const rdy=(!wideRail&&started&&crisis&&!tmFiche.some(t=>t.running||timerStarted(t)||tmIsDue(t)))
     ?tmFiche.find(t=>(t.type!=='interval'||t.seconds>0)&&!want.some(x=>x.t===t)):null;
   const rdyOf=rd=>rd&&rdy?'<span class="seg rdy'+(rd===2?' rdy-w':'')+'" data-segrdy="'+esc(rdy.id)+'"><span class="seg-l">'+uiIcon('play',11,{cls:'seg-pl'})+esc(tmShort(rdy)||(rdy.type==='interval'?'Minuteur':'Chrono'))+'<span class="sr-only"> — prêt, toucher pour lancer</span></span><span class="seg-t">'+esc(timerDisplay(rdy,now).val)+'</span></span>':'';
-  const cntOf=kc=>cnts.slice(0,kc).map(c=>'<span class="seg cnt"><span class="seg-l" title="'+esc(c.label||'')+'">'+esc(cnTile(c))+'</span><span class="seg-t" data-cntval="'+esc(c.id)+'">'+esc(String((Runtime.counters||{})[c.id]||0))+'</span></span>').join('');
+  /* A1204 — la capsule, mini-Conduite : un geste dont l'auteur a réglé le rythme y dit QUAND il revient (« Adré. dans
+     03:30 », repeint au tick par `paintCnAgo`), au lieu de son compte ; les autres gardent leur compte. */
+  const cnNx=c=>{const n=gstNext(c.id,now);return !!(n&&n.ms!=null);};
+  const cntOf=kc=>cnts.slice(0,kc).map(c=>cnNx(c)
+    ?'<span class="seg cnt cnt-nx"><span class="seg-l" title="'+esc(c.label||'')+'">'+esc(c.short||tmLabelParts(c.label).name||cnTile(c))+' dans</span><span class="seg-t" data-cnnx="'+esc(c.id)+'">'+esc(fmtMs(gstNext(c.id,now).ms).replace(/\d/g,'0'))+'</span></span>'
+    :'<span class="seg cnt"><span class="seg-l" title="'+esc(c.label||'')+'">'+esc(cnTile(c))+'</span><span class="seg-t" data-cntval="'+esc(c.id)+'">'+esc(String((Runtime.counters||{})[c.id]||0))+'</span></span>').join('');
   const chevLblOf=(n,kc,rd)=>{const ct=Math.max(0,decl.t-n-(rd?1:0)),cc=Math.max(0,decl.c-(kc||0));n=n+(rd?1:0);
     return (!wideRail&&started&&(ct||cc))
       /* « + » quand une partie de la même sorte est DÉJÀ montrée : « 1 compteur » à côté d'une tuile de
@@ -20759,7 +20759,7 @@ function updateRtStrip(now){
     +'|'+want.map(x=>tmShort(x.t).length).join(',')+'|'+globLbl.length
     +'|'+want.map(x=>x.due?1:0).join('')   // l'échéance AJOUTE le glyphe △ : c'est une largeur
     +'|'+chevLbl.length+'|'+decl.t+'/'+decl.c    // … le rappel, et les comptes dont il dérive
-    +'|'+cnts.map(c=>String((Runtime.counters||{})[c.id]||0).length+':'+cnTile(c).length).join(',')
+    +'|'+cnts.map(c=>String((Runtime.counters||{})[c.id]||0).length+':'+cnTile(c).length+(cnNx(c)?'n':'')+fmtMs((gstNext(c.id,now)||{}).ms||0).length).join(',')
     /* ⚠ L'ÉTAT DE CHARGEMENT DES POLICES EST UN TERME DE LA CLÉ, et c'était la cause EXACTE de
        l'intermittence mesurée : une largeur mesurée avec la fonte de repli n'est pas celle qu'on
        aura. Sans ce terme, la première mesure — souvent faite avant que Manrope ne s'applique —
@@ -20775,7 +20775,9 @@ function updateRtStrip(now){
   const valsFor=n=>(globVal!=null?[globVal]:[]).concat(want.slice(0,n).map(x=>x.d.val));
   const poserVals=(root,n)=>{const ts=root.querySelectorAll('.seg-t'),vals=valsFor(n);
     for(let i=0;i<ts.length&&i<vals.length;i++){if(ts[i].textContent!==vals[i])ts[i].textContent=vals[i];}};
-  const paintVals=(n)=>poserVals(el,n);
+  /* A1204 : le temps d'un geste (« Adrénaline dans ») est un GABARIT dans la structure (chiffres tabulaires, même
+     largeur) et peint ici, comme les autres valeurs — sinon la capsule se reconstruisait à chaque seconde. */
+  const paintVals=(n)=>{poserVals(el,n);el.querySelectorAll('[data-cnnx]').forEach(x=>{const g=gstNext(x.dataset.cnnx,now),v=g&&g.ms!=null?fmtMs(g.ms):'';if(x.textContent!==v)x.textContent=v;});};
   const fresh=()=>{if(!_cf)return;const nd=el.querySelector('[data-seg="'+CSS.escape(_cf)+'"]:not(.due)');
     if(nd){_capFresh=null;nd.classList.add('seg-in');nd.addEventListener('animationend',()=>nd.classList.remove('seg-in'),{once:true});}
     else if(!run.some(t=>t.id===_cf))_capFresh=null;};
@@ -30681,19 +30683,107 @@ function gstLi(id){const f=Runtime.fiche;if(!f)return null;
   return [...main.querySelectorAll('.ov-block.cur li[data-ck]:not(.done)')].find(li=>{const x=ckItem(f,li.dataset.ck);return !!(x&&x.it&&x.it.counts===id);})||null;}
 /* A1179 : le rythme de l'étape qui compte ce geste, redit sur sa rangée (« rappel : 1 passage sur 2 ») — le réglage de l'auteur, rien de calculé. */
 function gstRappel(id){const it=gstStep(Runtime.fiche,id);if(!it)return '';const n=momEvery(it);return `<span class="gst-r">1 fois sur ${n}</span>`;}   // A1180 : sur la ligne de « il y a », sans « rappel : »
+/* A1204 — LA CONDUITE v4 (une seule Conduite, décision de l'auteur) : UNE ligne d'état par geste (allégée à la demande de
+   l'auteur) — « il y a mm:ss », ou, quand l'auteur a réglé son rythme, QUAND il reviendra (`gstNext`) ; l'heure et le T+ de
+   chaque repère sont au journal, juste dessous, et sur la frise, jamais redits sur la carte. La prochaine échéance n'est
+   qu'une règle de l'aide appliquée à l'horloge : « un passage sur N » → le cycle où il revient, son heure approchée
+   (« vers », le cycle peut s'allonger) ; « après un délai » → la fin du minuteur que le geste relance (exacte). Aucun
+   paramètre du patient, aucune suggestion : un geste « quand on veut » n'en a pas. Détail : docs/decisions/lot-v6-26.md. */
+const cdCycle=()=>Object.values((Runtime&&Runtime.timers)||{}).find(t=>t&&!t.adhoc&&t.type==='interval'&&t.autoloop&&(t.seconds||0)>0)||null;
+const tmReste=(t,now)=>Math.max(0,(t.seconds||0)*1000-(t.elapsedMs+(t.running?now-t.lastStart:0)));
+const hhmm=t=>fmtHMS(t).slice(0,5);
+function gstNext(id,now){now=now||Date.now();const R=Runtime,f=R&&R.fiche;if(!f||!R.started)return null;
+  const it=gstStep(f,id);
+  if(it){const ps=momPass(f,state.nav,state.navSeq,state.checked,it,null);if(!ps.ever)return null;
+    const N=momEvery(it),r=N-ps.since;if(r<=0)return null;   // c'est le moment : l'étiquette le dit
+    const cy=cdCycle();
+    if(cy&&cy.running&&!tmHalted(R,cy)){const ms=tmReste(cy,now)+(r-1)*(cy.seconds||0)*1000;
+      return {ms,sub:'cycle '+((cy.cycles||0)+1+r)+' · vers '+hhmm(now+ms),approx:true};}
+    return {ms:null,sub:r===1?'au prochain passage':'dans '+r+' passages'};}
+  const c=(f.counters||[]).find(x=>x&&x.id===id),t=c&&c.timerId&&R.timers[c.timerId];
+  if(t&&t.type==='interval'&&!t.autoloop&&t.running){const ms=tmReste(t,now);return {ms,sub:'à '+hhmm(now+ms)};}
+  return null;}
 function gestRow(c){const v=Runtime.counters[c.id]||0,lp=tmLabelParts(c.label),lbl=esc(c.label)||'Compteur';
   const nom=c.adhoc?`<button type="button" class="cn-nm" data-cnname="${esc(c.id)}" aria-label="Nommer ce compteur">${c.label?uiIcon('pen',13):'— nommer'}</button><button type="button" class="cn-nm cn-rm" data-cnrm="${esc(c.id)}" aria-label="Supprimer ce compteur">✕</button>`:'';
   const g=gstTag(c.id),step=c.step||1;
   return `<div class="gst${g&&g[0]?' go':''}" role="group" aria-label="${lbl}"><div class="cn-val" id="cnval-${esc(c.id)}" role="status" aria-label="${lbl} : ${v}">${v}</div>`
     +`<div class="gst-b"><div class="gst-n">${c.adhoc&&!c.label?'Compteur '+((Runtime.adhocCounters||[]).indexOf(c)+1):esc(lp.name||c.label)}${nom}</div>`
-    +`<div class="gst-s"><span class="gst-tag${g&&g[0]?' mo-go':''}" data-gsttag="${esc(c.id)}">${g?esc(g[1]):''}</span><span class="cn-log gst-log" id="cnlog-${esc(c.id)}">${cnLogTxt(c.id,0,true)}</span>${gstRappel(c.id)}</div></div>`
+    +`<div class="gst-s"><span class="gst-tag${g&&g[0]?' mo-go':''}" data-gsttag="${esc(c.id)}">${g?esc(g[1]):''}</span><span class="cn-log gst-log" id="cnlog-${esc(c.id)}">${cnLogTxt(c.id,0,true)}</span>${gstRappel(c.id)}</div>`
+    /* A1204 : la carte dit l'état (« Pas encore » / « C'est le moment ») et « il y a », rien d'autre : l'échéance chiffrée
+       (« dans mm:ss ») est dans la capsule et sur la Frise ; l'heure et le T+ des repères au journal (choix de l'auteur). */
+    +`</div>`
     +`<button class="cn-btn gst-go" data-cninc="${esc(c.id)}" data-step="${step}" aria-label="Noter — ${lbl}">＋ ${step}${lp.meta&&lp.meta.length<=6?' '+esc(lp.meta):''}</button></div>`;}
 /* Les dernières actions : les trois repères vivants les plus récents, le plus récent en tête, chacun avec « Retirer ».
    Le journal complet reste dessous. Rien à dire → rien (la boîte reste, vide, pour être repeinte sur place). */
-function lastActsHtml(){const ev=Runtime.events||[],labs=tkLabels(ev,Runtime.fiche,myTags(),rtExtra());
-  const rows=ev.map((e,ix)=>({e,l:labs[ix]})).filter(x=>x.e&&!x.e.voidAt&&!x.e.annex).slice(-3).reverse();
-  return rows.length?`<div class="tk-head rt-famh fam-sep"><b>Dernières actions</b></div>`+rows.map(x=>`<div class="la-r"><span class="la-t">${fmtHMS(x.e.t)}</span><span class="la-l">${esc(x.l)}</span><button type="button" class="la-x" data-evret="${esc(x.e.id)}" aria-label="Retirer — ${esc(x.l)}, ${fmtHMS(x.e.t)}">Retirer</button></div>`).join(''):'';}
-function paintLastActs(){const b=document.getElementById('lastActs');if(!b)return;const h=lastActsHtml();if(b.innerHTML!==h)b.innerHTML=h;}
+/* A1204 — « JOURNAL » (ex-« Dernières actions ») : les quatre repères vivants les plus récents (ce qui revient est dit
+   sur la carte du geste, jamais redit ici), chacun avec son heure ET son T+ (la convention du compte rendu) ; l'arrêt
+   du cycle et sa reprise (« RACS », « Nouvel arrêt ») en gras. Le journal complet reste sous les minuteurs, avec ses
+   libellés. */
+function lastActsHtml(now){const R=Runtime,ev=R.events||[],labs=tkLabels(ev,R.fiche,myTags(),rtExtra()),t0=R.startedAt||0;
+  const rows=ev.map((e,ix)=>({e,l:labs[ix]})).filter(x=>x.e&&!x.e.voidAt&&!x.e.annex).slice(-4).reverse();
+  if(!rows.length)return '';
+  return `<div class="tk-head rt-famh fam-sep"><b>${cdHas()?'Journal':'Dernières actions'}</b></div>`+rows.map(x=>{const hr=!!(x.e.ref&&x.e.ref.type==='timer'&&x.e.ref.h);
+    return `<div class="la-r${hr?' la-hr':''}"><span class="la-t">${fmtHMS(x.e.t)}${t0?`<small>T+${fmtMs(Math.max(0,x.e.t-t0))}</small>`:''}</span><span class="la-l">${esc(x.l)}</span><button type="button" class="la-x" data-evret="${esc(x.e.id)}" aria-label="Retirer — ${esc(x.l)}, ${fmtHMS(x.e.t)}">Retirer</button></div>`;}).join('');}
+/* La tête de la Conduite dit la dernière reprise du cycle (« Nouvel arrêt à 10:19:58 ») : une heure notée par l'équipe. */
+function cdSubTxt(){const R=Runtime,cy=cdCycle();if(!cy)return '';const d=tmDef(R,cy),e=tmHaltEv(R,cy);
+  return d&&d.resume&&e&&e.ref.h===2?(tmMot1(d.resume)||'Reprise')+' à '+fmtHMS(e.t):'';}
+/* A1204 — LA FRISE DU MODE ÉTENDU : l'axe du temps depuis le début de la session, une ligne par chose qui tourne.
+   ⚠ CE QUE LE MODÈLE NE DATE PAS N'EST PAS TRACÉ (A700) : les cycles passés n'ont pas d'heure (seul le cycle en cours
+   a son départ) — la ligne du cycle montre donc le cycle en cours, puis deux cycles PROJETÉS en tireté ; les repères d'un
+   geste sont des points à leur heure, la prochaine fois un cercle tireté (la règle de l'auteur, `gstNext`) ; l'arrêt et
+   la reprise du cycle une bande hachurée sur toutes les lignes ; un autre minuteur une barre de son lancement à
+   maintenant, puis un tireté jusqu'à sa fin. Trois registres de trait, comme la bande d'avant (J178) : point = arrivé,
+   plein = daté, tireté = projeté. */
+/* A1204 — le minuteur qu'un geste relance vit dans la carte du geste (« dans mm:ss · vers hh:mm ») et se tait dans la
+   liste… tant qu'il n'a besoin de personne : échu (« ✓ Vu » est sur sa carte) ou en pause (le relancer), sa carte revient. */
+function cdLieTu(t,lies){return !!t&&lies.has(t.id)&&!tmIsDue(t)&&!(!t.running&&(t.elapsedMs||0)>0);}
+function cdFriseHtml(now){now=now||Date.now();const R=Runtime,f=R&&R.fiche;if(!f||!R.startedAt)return '';
+  const t0=R.startedAt,ev=(R.events||[]).filter(e=>e&&!e.voidAt&&!e.annex),cyc=cdCycle();
+  const cl=(f.counters||[]).concat(R.adhocCounters||[]),lies=new Set(cl.map(c=>c&&c.timerId).filter(Boolean));
+  const autres=Object.values(R.timers||{}).filter(t=>t&&t!==cyc&&!lies.has(t.id)&&(t.running||timerStarted(t)||tmIsDue(t)));
+  const nx=cl.map(c=>({c,n:gstNext(c.id,now)}));
+  let fin=now+Math.max(240000,(now-t0)*0.2);
+  const per=cyc?(cyc.seconds||0)*1000:0,cycDeb=cyc&&cyc.running?now-(cyc.elapsedMs+(now-cyc.lastStart)):0;
+  if(cyc&&cyc.running&&per)fin=Math.max(fin,cycDeb+3*per);
+  nx.forEach(x=>{if(x.n&&x.n.ms!=null)fin=Math.max(fin,now+x.n.ms+30000);});
+  autres.forEach(t=>{if(t.type==='interval'&&t.running)fin=Math.max(fin,now+tmReste(t,now)+30000);});
+  const span=Math.max(60000,fin-t0),X=t=>Math.max(0,Math.min(100,(t-t0)/span*100)),P=v=>v.toFixed(2)+'%';
+  const tp=t=>'T+'+fmtMs(Math.max(0,t-t0));
+  // l'arrêt du cycle (h:1) jusqu'à sa reprise (h:2), ou jusqu'à maintenant
+  const bands=[];if(cyc){let a=0;ev.filter(e=>e.ref&&e.ref.type==='timer'&&e.ref.id===cyc.id&&e.ref.h).sort((p,q)=>p.t-q.t)
+    .forEach(e=>{if(e.ref.h===1&&!a)a=e.t;else if(e.ref.h===2&&a){bands.push([a,e.t]);a=0;}});if(a)bands.push([a,now]);}
+  const bandH=bands.map(([a,b])=>`<span class="cfz-hb" style="left:${P(X(a))};width:${P(Math.max(.4,X(b)-X(a)))}"></span>`).join('');
+  const nowH=`<span class="cfz-now" style="left:${P(X(now))}"></span>`;
+  const ln=(inner,cls)=>`<div class="cfz-ln${cls?' '+cls:''}">${bandH}${inner}${nowH}</div>`;
+  const lab=(t,a,b)=>`<span class="cfz-lb" style="left:${P(X(t))}"><span>${a}</span>${b?`<small>${b}</small>`:''}</span>`;
+  // l'axe : un pas rond qui donne 4 à 8 graduations ; les heures de l'arrêt et de la reprise au-dessus
+  const pas=[60000,120000,300000,600000,900000,1800000,3600000].find(x=>span/x<=8)||3600000;
+  let ax='';for(let m=Math.ceil(t0/pas)*pas;m<=t0+span;m+=pas){if(bands.some(([a,b])=>Math.abs(X(m)-X(a))<5||Math.abs(X(m)-X(b))<5))continue;ax+=`<span class="cfz-tk" style="left:${P(X(m))}">${fmtHMS(m).slice(0,5)}</span>`;}
+  const d=cyc&&tmDef(R,cyc);
+  bands.forEach(([a,b])=>{ax+=`<span class="cfz-mk r" style="left:${P(X(a))}"><b>${esc(d&&d.halt||'Arrêt')}</b>${fmtHMS(a)} · ${tp(a)}</span>`;
+    if(b<now||ev.some(e=>e.t===b))ax+=`<span class="cfz-mk" style="left:${P(X(b))}"><b>${esc(tmMot1(d&&d.resume||'')||'Reprise')}</b>${fmtHMS(b)} · ${tp(b)}</span>`;});
+  const row=(val,nom,sub,tr,cls)=>`<div class="cfz-r${cls?' '+cls:''}"><span class="cfz-v">${val}</span><span class="cfz-n"><b>${esc(nom)}</b>${sub?`<small>${sub}</small>`:''}</span>${tr}</div>`;
+  let h=`<div class="cfz-r cfz-ax"><span></span><div class="cfz-axl">${ax}</div></div>`;
+  if(cyc){let tr='';if(cyc.running&&per){const n=cyc.cycles+1;
+      tr+=`<span class="cfz-seg cur" style="left:${P(X(cycDeb))};width:${P(X(cycDeb+per)-X(cycDeb))}"><b>${n}</b></span>`;
+      for(let k=1;k<=2;k++){const a=cycDeb+k*per;if(a>t0+span)break;tr+=`<span class="cfz-seg fut" style="left:${P(X(a))};width:${P(X(Math.min(a+per,t0+span))-X(a))}"><b>${n+k}</b></span>`;}}
+    h+=row(String(cyc.cycles+1),tmShort(cyc)||cyc.label||'Cycle',per?fmtMs(per)+' chacun':'',ln(tr,'cfz-cy'));}
+  nx.forEach(({c,n})=>{const es=ev.filter(e=>e.ref&&e.ref.type==='counter'&&e.ref.id===c.id).sort((p,q)=>p.t-q.t);
+    let tr=es.map(e=>`<span class="cfz-dt" style="left:${P(X(e.t))}"></span>`).join('');
+    // les heures des trois derniers repères seulement : au-delà, elles se chevauchent (le journal les porte toutes)
+    let der=-1e9;es.slice(-3).forEach(e=>{if(X(e.t)-der<7)return;der=X(e.t);tr+=lab(e.t,fmtHMS(e.t),tp(e.t));});
+    if(n&&n.ms!=null){const a=now+n.ms;tr+=`<span class="cfz-dt fut" style="left:${P(X(a))}"></span><span class="cfz-nx" style="left:${P(X(a))}"><b>dans ${fmtMs(n.ms)}</b><small>vers ${fmtHMS(a).slice(0,5)}</small></span>`;}
+    const l=es[es.length-1];
+    h+=row(String((R.counters||{})[c.id]||0),tmLabelParts(c.label).name||c.label||'Compteur',n&&n.ms!=null?'dans '+fmtMs(n.ms):(l?'il y a '+fmtMs(now-l.t):''),ln(tr));});
+  if(autres.length){h+=`<div class="cfz-sec">Minuteurs · ${autres.length}</div>`;
+    tmLiveOrder(autres,now).forEach(t=>{const deb=tmFirstFrom(t)||(t.running?now-(t.elapsedMs+(now-t.lastStart)):0);
+      const iv=t.type==='interval',reste=iv?tmReste(t,now):0,fn=iv&&t.running?now+reste:0;
+      let tr=deb?`<span class="cfz-bar" style="left:${P(X(deb))};width:${P(Math.max(.4,X(t.running?now:deb+(t.elapsedMs||0))-X(deb)))}"></span>`+lab(deb,fmtHMS(deb),tp(deb)):'';
+      if(fn)tr+=`<span class="cfz-bar fut" style="left:${P(X(now))};width:${P(X(fn)-X(now))}"></span><span class="cfz-nx" style="left:${P(X(fn))}"><b>fin ${fmtHMS(fn).slice(0,5)}</b></span>`;
+      const v=tmIsDue(t)?'échu':timerDisplay(t,now).val;
+      h+=row(esc(v),tmShort(t)||t.label||(iv?'Minuteur':'Chrono'),iv?(t.running?'en cours':tmIsDue(t)?'△ échu':'en pause'):(t.running?'chrono':'chrono en pause'),ln(tr,'cfz-tm'),'cfz-rt');});}
+  return h;}
+function paintLastActs(){const b=document.getElementById('lastActs');if(!b)return;const h=lastActsHtml();if(b._h!==h){b._h=h;b.innerHTML=h;}}   // A1204 : repeint au tick — comparé à la chaîne posée, pas au HTML relu (sérialisé autrement, il repeindrait à chaque tour)
 /* Retirer (ou rétablir) un repère : il n'est jamais effacé (`voidAt`, J125). Celui d'un compteur rend aussi son compte,
    et le minuteur que ce geste avait relancé repart du geste qui reste — ou revient à l'arrêt s'il n'en reste aucun.
    A1196 : RÉTABLIR est l'inverse exact — le geste rétabli redevient le plus récent, le minuteur repart de lui (il restait
@@ -30837,7 +30927,7 @@ function tmReflow(now){
       el.style.transition='none';el.style.transform='translateY('+dy+'px)';
       requestAnimationFrame(()=>{el.style.transition='';el.classList.add('tm-flip');el.style.transform='';
         el.addEventListener('transitionend',()=>{el.classList.remove('tm-flip');el.style.transform='';},{once:true});});});});}
-function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filter(t=>!t.adhoc));const minis=Object.values(Runtime.timers).filter(t=>t.adhoc);const cl=(f.counters||[]).concat(Runtime.adhocCounters||[]);
+function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filter(t=>!t.adhoc));const minis=tmLiveOrder(Object.values(Runtime.timers).filter(t=>t.adhoc));const cl=(f.counters||[]).concat(Runtime.adhocCounters||[]);
   /* v5.4.2 — LE QUAI EST L'ACCÈS UNIQUE EN ÉTROIT (décision utilisateur : « il appartient
      maintenant au rail ») : la RANGÉE REPLIÉE du flux est SUPPRIMÉE. Le double accès de la
      v5.4.1 (« pousser sans couvrir » dans le flux / « suivre en couvrant » depuis le quai) a
@@ -30848,8 +30938,8 @@ function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filt
      vit). En LARGE, rien ne change : rail, et '' quand il n'y a rien à montrer (le journal y a
      sa propre section). Le panneau s'ouvre par le quai (#cbTimers) — jamais automatiquement,
      l'échéance s'annonce sur place (règle 11). */
-  const rail=railOn();   // A981
-  if(!rail&&!state.rtOpen)return '';
+  const rail=railOn()&&!cdFull();   // A981 ; A1204 : le mode étendu prend la forme de la Conduite plein écran
+  if(!rail&&!state.rtOpen&&!cdFull())return '';
   /* ⚠ LE RAIL NE SE TAIT PLUS QUAND LA FICHE N'A RIEN (v5.6, signalé à l'usage : « lorsque la
      session n'a pas de minuteur ou chronomètre pré-défini, l'option d'ajouter ne s'affiche
      pas »). Le panneau entier sortait à vide — donc les deux PORTES avec lui, et il devenait
@@ -30899,6 +30989,18 @@ function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filt
      est la seule porte, à toute largeur ; la fenêtre « Terminer la session ? » reste la confirmation.) */
   // LARGE (rail) : titre de section + cartes À NU (canvas) — pas de boîte, pas de ✕.
   if(rail){
+    /* A1204 — UNE SEULE CONDUITE : dès qu'une aide compte un geste, la colonne porte la Conduite v4 compacte au lieu des
+       familles « Minuteurs / Compteurs » — le cycle en carte, un geste par rangée (compte, dernier repère, échéance,
+       bouton), le journal, puis les autres minuteurs. En tête, « Plein écran » ouvre le mode étendu (`cdFull`). */
+    if(cl.length){const cyc=cdCycle(),lies=new Set(cl.map(c=>c&&c.timerId).filter(Boolean)),autres=tl.filter(t=>t!==cyc&&!cdLieTu(t,lies)),na=autres.length+minis.length;
+      return `<div class="cdv"><div class="rail-head cdv-h"><span class="rail-title">Conduite</span>${Runtime.started?`<button type="button" class="cdv-full" data-cdfull="1">${uiIcon('expand',14)}Plein écran</button>`:''}</div>`
+        +(cyc?`<div class="rt-grid">${timerCard(cyc,true)}</div>`:'')
+        +`<div class="gst-l">${cl.map(gestRow).join('')}</div>`
+        +`<div class="la" id="lastActs">${lastActsHtml()}</div>`
+        +(cyc&&tmMetroHtml(cyc)?`<div class="cdv-met">${tmMetroHtml(cyc)}</div>`:'')
+        +`<div class="rail-head rail-fam"><span class="rail-title">Minuteurs</span>${na>1?`<span class="rail-n">${na}</span>`:''}</div><div class="rt-gl">${autres.length?`<div class="rt-grid">${autres.map(t=>timerCard(t)).join('')}</div>`:''}${minis.map(timerMiniRow).join('')}${tmAddBtn(1)}${cnAddHtml(1)}</div>${tmAddDur()}`
+        +(jalonsB?`<div class="rail-head rail-fam"><span class="rail-title">Jalons</span>${jalons.length>1?`<span class="rail-n">${jalons.length}</span>`:''}</div><div class="rt-gl rt-gl-jl">${jalonsB}</div>`:'')
+        +`<div class="rail-head rail-fam"><span class="rail-title">Pendant la session</span></div><div class="rt-set rt-gl">${sound}</div></div>`;}
     /* A571 (renverse A309 pour le rail) : chaque famille est une LISTE GROUPÉE ; « Ajouter un … » en rangée bleue au
        pied de SA liste ; le son et la veille en rangées à interrupteur sous « Pendant la session ». */
     return `<div class="rail-head"><span class="rail-title">Minuteurs</span>${nt>1?`<span class="rail-n">${nt}</span>`:''}</div><div class="rt-gl">${timersC}${tmAddBtn(1)}</div>${tmAddDur()}`
@@ -30915,7 +31017,10 @@ function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filt
   /* A1176 — L'ORDRE DE LA CONDUITE : le CYCLE (minuteur bouclé, en carte pleine largeur), les GESTES, les dernières
      actions, puis les autres minuteurs. Sans compteur, les minuteurs restent en tête, comme avant. Deux grilles : le tri
      vivant (`tmReflow`) réordonne par conteneur, il ne mélange pas les deux. */
-  const estCyc=t=>t.type==='interval'&&!!t.autoloop,tlB=cl.length?tl.filter(estCyc):[],tlR=cl.length?tl.filter(t=>!estCyc(t)):tl;
+  /* A1204 : UN cycle en grande carte (le premier minuteur bouclé dans l'ordre de l'auteur, celui de `cdCycle`) ; le
+     minuteur qu'un compteur relance vit dans la tuile de son geste (« dans mm:ss »), jamais une seconde fois ici. */
+  const cyc0=cl.length?cdCycle():null,lies=new Set(cl.map(c=>c&&c.timerId).filter(Boolean));
+  const estCyc=t=>!!cyc0&&t===cyc0,tlB=cyc0?[cyc0]:[],tlR=cl.length?tl.filter(t=>!estCyc(t)&&!cdLieTu(t,lies)):tl;
   const grille=l=>l.length?`<div class="rt-grid">${l.map(t=>timerCard(t,estCyc(t))).join('')}</div>`:'';
   const hold=tl.length?`<p class="rt-hold">Maintenir un minuteur : réarmer ou remettre à zéro</p>`:'';
   const cards=(cl.length?grille(tlB)
@@ -30930,14 +31035,34 @@ function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filt
   // renderTkOnly le trouve et le remplace où qu'il loge.
   /* A1178 — LA CONDUITE EN PLEIN ÉCRAN (`cdOn`) : sa tête est celle d'un écran (« ‹ Aide », le nom, la durée), et son pied
      une rangée qui dit le bloc en cours et y ramène (`cdSync` l'écrit d'après le bloc affiché). */
-  const head=cdOn()
-    ?`<div class="rt-head cd-top"><button type="button" class="cd-back" id="rtClose" aria-label="Replier la conduite, revenir à l’aide">${uiIcon('back',14)} Aide</button><b class="cd-ttl">${esc(String(f.title||'Conduite').split(' — ')[0])}</b><span class="cd-dur"><small>Durée</small><span id="cdDur">${Runtime.startedAt?fmtMs(Date.now()-Runtime.startedAt):'—'}</span></span></div>`
+  const full=cdFull(),vue=state.cdVue==='f'?'f':'c',ro=full&&!!state.cdRo;
+  const head=full
+    ?`<div class="rt-head cd-top cdx-h"><button type="button" class="cd-back" data-cdfull="0" aria-label="Revenir à l’aide et à sa colonne">${uiIcon('back',14)} Côte à côte</button><span class="cd-tt"><b class="cd-ttl">${esc(String(f.title||'Conduite').split(' — ')[0])}</b><small class="cd-sub" id="cdSub"${cdSubTxt()?'':' hidden'}>${esc(cdSubTxt())}</small></span>`
+      +apSegHtml('Présentation','data-cdvue',vue,[['c','Cartes'],['f','Frise']],'cdx-seg')
+      +`<button type="button" class="cdx-ro${ro?' on':''}" data-cdro="1" aria-pressed="${ro}">${uiIcon('lock',14)}Lecture seule</button>`
+      +`<span class="cd-dur"><small>Durée</small><span id="cdDur">${Runtime.startedAt?fmtMs(Date.now()-Runtime.startedAt):'—'}</span></span></div>`
+    :cdOn()
+    ?`<div class="rt-head cd-top"><button type="button" class="cd-back" id="rtClose" aria-label="Replier la conduite, revenir à l’aide">${uiIcon('back',14)} Aide</button><span class="cd-tt"><b class="cd-ttl">${esc(String(f.title||'Conduite').split(' — ')[0])}</b><small class="cd-sub" id="cdSub"${cdSubTxt()?'':' hidden'}>${esc(cdSubTxt())}</small></span><span class="cd-dur"><small>Durée</small><span id="cdDur">${Runtime.startedAt?fmtMs(Date.now()-Runtime.startedAt):'—'}</span></span></div>`
     :`<div class="rt-head">${uiIcon('stopwatch',16,{cls:'rt-ic'})}<b>Conduite</b><button class="rt-x" id="rtClose" aria-label="Replier la conduite">×</button></div>`;
+  const foot=`<div class="cd-foot${Runtime.metroOn&&metroBpm()?' metro':''}" id="cdFoot"><button type="button" class="cd-bloc" id="cdBloc" hidden></button>${tlB.map(tmMetroHtml).find(Boolean)||''}</div>`;
+  /* A1204 — le mode étendu : en Cartes, le cycle et les gestes à gauche, le journal et la rangée du bas à droite ; en Frise,
+     le cycle puis la frise (`cdFriseHtml`) sur toute la largeur. En lecture seule, aucun geste ne se touche (CSS `.ro`). */
+  if(full)return `<div class="rt-panel cdx${ro?' ro':''}${vue==='f'?' fz':''}">${head}`
+    +(vue==='f'
+      ?`<div class="cdx-f">${grille(tlB)}<div class="cdx-fz" id="cdFrise">${cdFriseHtml()}</div></div>${ro?'':foot}`
+      :`<div class="cdx-g"><div class="cdx-a">${grille(tlB)}<div class="gst-l">${cl.map(gestRow).join('')}</div>${tlR.length||minis.length?`<div class="tk-head rt-famh fam-sep"><b>Minuteurs${famN(tlR.length+minis.length)}</b></div>`+grille(tlR)+minis.map(timerMiniRow).join(''):''}</div>`
+        +`<div class="cdx-b"><div class="la" id="lastActs">${lastActsHtml()}</div>${jalonsB?`<div class="tk-head rt-famh fam-sep"><b>Jalons${famN(jalons.length)}</b></div>${jalonsB}`:''}${ro?'':foot}</div></div>`)
+    +(ro?`<p class="cdx-rot">Lecture seule : aucun geste ne se touche. Le cadenas rend la main.</p>`:'')+`</div>`;
   return `<div class="rt-panel">${head}${cards}${railOn()?'':timekeeperPanel()}<div class="rt-set">${sound}</div>${cdOn()?`<div class="cd-foot${Runtime.metroOn&&metroBpm()?' metro':''}" id="cdFoot"><button type="button" class="cd-bloc" id="cdBloc" hidden></button>${tlB.map(tmMetroHtml).find(Boolean)||''}</div>`:''}</div>`;}
 /* A1178 : la Conduite prend tout l'écran dès que l'aide a un GESTE à compter, au téléphone, hors exercice guidé (le guide
    montre la capsule : il garde le volet). */
-function cdOn(){const f=Runtime&&Runtime.fiche;return !railOn()&&!!f&&((f.counters||[]).length+(Runtime.adhocCounters||[]).length)>0&&!document.body.classList.contains('gd-on')&&!document.documentElement.classList.contains('zlat');}   /* téléphone couché : le quai est latéral, le volet garde sa forme (A1139) */
-function cdSync(){const d=document.querySelector('.rt-dock.cd');document.body.classList.toggle('cd-on',!!d);if(!d)return;
+function cdHas(){const f=Runtime&&Runtime.fiche;return !!f&&((f.counters||[]).length+(Runtime.adhocCounters||[]).length)>0;}
+/* A1204 — LE MODE ÉTENDU (tablette et bureau) : « Plein écran », en tête de la Conduite de la colonne, ouvre la même Conduite
+   sur tout l'écran, en Cartes ou en Frise (`state.cdVue`), avec un cadenas « Lecture seule » (`state.cdRo`) pour un appareil
+   posé. État transitoire : un geste, pas un réglage. Il n'existe que là où la colonne existe (`railOn`). */
+function cdFull(){return railOn()&&!!state.cdFull&&cdHas()&&!!(Runtime&&Runtime.started);}
+function cdOn(){return cdFull()||(!railOn()&&cdHas()&&!document.body.classList.contains('gd-on')&&!document.documentElement.classList.contains('zlat'));}   /* téléphone couché : le quai est latéral, le volet garde sa forme (A1139) */
+function cdSync(){const d=document.querySelector('.rt-dock.cd');document.body.classList.toggle('cd-on',!!d);document.body.classList.toggle('cd-ro',!!document.querySelector('.cdx.ro'));if(!d)return;
   const b=document.getElementById('cdBloc'),cur=document.querySelector('.ov-block.cur');if(!b)return;
   const bk=cur&&((Runtime.fiche&&Runtime.fiche.blocks)||[]).find(x=>x&&x.id===cur.getAttribute('data-ovb')),n=cur&&cur.getAttribute('data-ovn'),r=cur&&cur.querySelector('[data-ovrest]:not([hidden])');
   const tx=bk?(n?'Bloc '+n+' · ':'')+(stripBold(String(bk.title||'')).trim()||(bk.type==='decision'?'Décision':'Étapes')):'';b.hidden=!tx;
@@ -31568,7 +31693,7 @@ function renderRead(){
     +(avantSession?`<div class="rail-sec">${preStartHtml(f)}</div>`
         +(posRail?`<div class="rail-sec">${posRail}</div>`:'')
         +preLastSessHtml(f)
-      :`<div class="rail-sec">${rtH}</div>`
+      :`<div class="rail-sec">${cdFull()?'':rtH}</div>`
     /* v5.4.2-r (R1) : le JOURNAL contre les compteurs, en dépliant — les trois familles de
        traçabilité voisines à toutes les largeurs (la décision v5.4.0 portée au rail). Puis la
        posologie ; puis, sous 1200 seulement, l'Échelle en dépliant (R2 — cf. doctrine près de
@@ -31704,7 +31829,7 @@ function renderRead(){
     if(i>0)stages.unshift(stages.splice(i,1)[0]);}
   /* LE DÉPLIANT DU QUAI : rendu EN TÊTE de la colonne d'action, donc juste sous le quai qui l'a
      ouvert. En large (≥ 780 px) le rail porte déjà les minuteurs — il n'y a rien à déplier. */
-  const dockPanel=(!wideRead&&state.rtOpen==='dock')
+  const dockPanel=((!wideRead&&state.rtOpen==='dock')||cdFull())
     ?`<div class="rt-dock${_rollOnce?' rt-roll':''}${cdOn()?' cd':''}">${rtH}</div>`:'';
   _rollOnce=false;   // consommée : le prochain rendu ne re-déroule pas un volet déjà ouvert
   /* ⚠ ACTION 3 DE L'AUDIT — LE PRÉAMBULE AVANT LA PREMIÈRE ÉTAPE. Mesuré à 320 × 640, session
@@ -31856,9 +31981,8 @@ function bindReadEvents(f,blk,cur){
   /* A337 : EN SESSION LE MENU NE RÉPÈTE PAS LE DOCK — « Complication » y est une touche constante
      (la double entrée datait de v4.26.1, avant le dock de v5.6). A367 : « Consulter » a vécu, la page porte ses cartes.
      A964 (planche 5, amende A337) : les TUILES d'ouverture ont vécu — « Se repérer » et « Schéma » sont des vues de
-     « Tout voir », plus des rangées du menu ; « Moniteur », seule ouverture qui n'a pas d'autre porte, devient une
-     rangée ordinaire (la nature `{tiles}` et `.mm-tile` sont purgées, règle 14). */
-  const conduiteRows=()=>(Runtime.started&&Runtime.ficheId===f.id?[{label:'Moniteur',ic:uiIcon('monitor',16),sub:'appareil posé, lisible à 2 m',act:monOpen}]:[]);
+     « Tout voir », plus des rangées du menu (la nature `{tiles}` et `.mm-tile` sont purgées, règle 14). A1204 : la rangée
+     « Moniteur » est partie avec le moniteur — l'appareil posé a le mode étendu de la Conduite, « Lecture seule ». */
   _moreBuild=null;
   if(!state.previewFrom&&sharedShown())_moreBuild=()=>setMoreMenu([
     /* PRENDRE LA MAIN — DANS LE MENU DE L'INVITÉ, et c'est le seul endroit où elle a un sens :
@@ -31870,7 +31994,6 @@ function bindReadEvents(f,blk,cur){
       ? [{label:'Prendre la main',ic:'⇄',sub:'vous conduirez la checklist',
           act:()=>{if(Share.takeLead()){announce('Vous avez pris la main.');shareMenuRefresh();}}}]
       : []),
-    ...conduiteRows(),
     /* CONTINUER SEUL — n'apparaît QUE quand le lien est silencieux. C'est le repli hors dispositif
        (AC 120-64 §9.a) : plutôt qu'un écran figé, l'invité reprend la main sur l'instantané qu'il a
        déjà. La rangée n'existe pas tant que le lien est bon — proposer de bifurquer à quelqu'un qui
@@ -31891,7 +32014,7 @@ function bindReadEvents(f,blk,cur){
   ]);
   else if(state.previewFrom)_moreBuild=()=>setMoreMenu([   // A390 : l'essai garde ce qui sert à le dérouler, rien de gestion ni de partage
     /* A909 : plus de « Complication » avant la session, ici comme dans l'app (A390 : l'essai est fidèle). */
-    ...conduiteRows()]);
+    ]);
   else _moreBuild=()=>setMoreMenu([
     /* L'invité qui consulte UNE AUTRE aide garde un chemin de RETOUR à position constante —
        c'était le « impossible de revenir » signalé. */
@@ -31902,14 +32025,14 @@ function bindReadEvents(f,blk,cur){
     /* A909 : « Complication » quitte le menu d'AVANT la session. Elle y entrait sans session démarrée ; dès le
        démarrage (un toucher), la touche ⚡ du quai la porte à position constante — c'est sa seule porte. */
     /* A964 (planche 5, renverse A909 et amende A337) — DEUX MENUS COURTS, UN PAR ÉTAT, PLUS DE PLI « L'aide › ».
-       EN SESSION : quatre rangées, aucun sous-menu — Moniteur, Partager, Recommencer le parcours, Thème. Rien de la
+       EN SESSION : trois rangées depuis A1204 (« Moniteur » purgé), aucun sous-menu — Partager, Recommencer le parcours, Thème. Rien de la
        gestion de l'aide ne sert pendant le soin (deux de ses sept rangées y étaient éteintes, une renvoyait ailleurs) ;
        « Terminer » est au quai, le menu ne le répète plus ; l'historique des sessions se lit hors session.
        AVANT : « Modifier » au premier niveau (4 touchers → 3 depuis l'accueil), Partager, Ajouter à une collection,
        « Exporter… » (UNE rangée, fichier ou PDF), puis « Plus › » (versions, dupliquer, lien, historique). « Thème »
        n'y est plus : Moi › Affichage suffit hors du soin. La rangée « S'entraîner sur cette aide » est partie avec
        l'état armé (A963 : une porte, la touche « ▲ Exercice »). */
-    ...(started?[...conduiteRows(),...partageRows(),
+    ...(started?[...partageRows(),
       // A337 : rien à recommencer avant le premier geste — la rangée n'existe qu'en session.
       ...(hasFlow(f)?[{label:'Recommencer le parcours',ic:uiIcon('undo',16),sub:'repart du début',act:()=>restartCourse(f)}]:[]),
       (()=>{const r=themeMenuRow();return Object.assign(r,{label:'Thème',sub:r.label.replace(/^Thème : /,'')});})()]
@@ -31986,7 +32109,11 @@ function bindReadEvents(f,blk,cur){
      A358 il passe par la porte commune des cartes de session (`data-sessfold`, bascule sur place,
      `state.sessFold` pour le rendu suivant) — plus de gestionnaire à part. */
   const rc=document.getElementById('rtClose');if(rc)rc.onclick=()=>{state.rtOpen=false;render();};
-  const cb=document.getElementById('cdBloc');if(cb)cb.onclick=()=>{state.rtOpen=false;render();
+  /* A1204 : « Plein écran » / « Côte à côte », Cartes · Frise, le cadenas. Transitoires : des gestes, pas des réglages. */
+  main.querySelectorAll('[data-cdfull]').forEach(b=>b.onclick=()=>{state.cdFull=b.dataset.cdfull==='1';if(!state.cdFull)state.cdRo=false;render();});
+  main.querySelectorAll('[data-cdvue]').forEach(b=>b.onclick=()=>{state.cdVue=b.dataset.cdvue==='f'?'f':'c';render();});
+  main.querySelectorAll('[data-cdro]').forEach(b=>b.onclick=()=>{state.cdRo=!state.cdRo;render();});
+  const cb=document.getElementById('cdBloc');if(cb)cb.onclick=()=>{state.rtOpen=false;state.cdFull=false;state.cdRo=false;render();
     /* A1187 : la rangée NOMME le bloc en cours — elle y mène (navigation demandée, pas un défilement d'office : même règle que l'entrée dans une complication). */
     const id=state.nav[state.navPos];if(id)cxScrollTo(id);};
   // Minuteur AD HOC « ＋ Minuteur PA 5:00 » (SPEC §7) : ajouté à la SESSION (pas à la fiche),
@@ -35365,267 +35492,6 @@ function renderSvOnly(){
  window.addEventListener('resize',()=>{
    if(!(state.view==='read'&&state.readMode==='static'&&state.fiche&&hasFlow(state.fiche)))return;
    clearTimeout(_svTm);_svTm=setTimeout(svPaintArrows,40);});}
-/* ===== MODE MONITEUR (v4.60.0, audit design D3) =====
-   Le téléphone POSÉ devient un afficheur : chariot, tableau de bord d'ambulance, second appareil
-   de l'invité. On y lit à deux mètres — chrono de session, PROCHAIN minuteur (nom + temps), et le
-   dernier repère horodaté. AUCUN contrôle : un tap n'importe où revient à la fiche. C'est ce qui
-   rend l'écran sûr pour un appareil posé — il n'y a rien à actionner par mégarde.
-   `monPick` est PURE (testée) : elle choisit CE QU'IL FAUT MONTRER parmi les minuteurs — un ÉCHU
-   l'emporte toujours (annonciateur ECAM : l'écart passe avant le nominal), sinon le plus proche
-   de son échéance parmi ceux qui TOURNENT ; à égalité, l'ordre de la fiche. Rien -> null. */
-function monPick(timers,now){
-  const arr=Object.values(timers||{}).filter(t=>t&&t.type==='interval');
-  if(!arr.length)return null;
-  const reste=t=>Math.max(0,(t.seconds||0)*1000-(t.elapsedMs+(t.running?(now-t.lastStart):0)));
-  const echus=arr.filter(t=>timerDue(t));
-  if(echus.length)return echus[0];
-  const actifs=arr.filter(t=>t.running);
-  const pool=actifs.length?actifs:arr;
-  return pool.slice().sort((a,b)=>reste(a)-reste(b))[0];}
-const monMode=()=>document.getElementById('monMode');
-const monOn=()=>{const el=monMode();return !!el&&el.classList.contains('on');};
-function monOpen(){const R=Runtime;if(!R||!R.fiche)return;
-  const el=monMode();el.classList.add('on');monRender();
-  /* Le tap de FERMETURE est posé à l'ouverture et retiré à la fermeture : un écouteur permanent
-     sur une surface masquée capterait des gestes destinés à la page. */
-  el.onclick=monClose;
-  el.onkeydown=e=>{if(e.key==='Escape'||e.key==='Enter'||e.key===' '){e.preventDefault();monClose();}};
-  el.tabIndex=-1;el.focus();}
-function monClose(){const el=monMode();if(!el||!el.classList.contains('on'))return;
-  el.classList.remove('on');el.onclick=null;el.onkeydown=null;
-  const b=document.getElementById('hdrMore');if(b&&!b.hidden)b.focus({preventScroll:true});}   // A711 : fermer le moniteur ne fait pas défiler la page (règle 11)
-/* ═══ F2 (v5.7, volet 3) — LE PLAN DE VOL, DANS LE MONITEUR ET NULLE PART AILLEURS ═══════
-   Bande REFUSÉE sur le chrome de crise après mesure (budget de chrome tenu à 30 % par harnais) ;
-   ici l'écran entier est un afficheur. ⚠ TROIS REGISTRES DE TRAIT : point derrière = ARRIVÉ,
-   plein devant = DATÉ (minuteur qui tourne), tiret = PROJETÉ — jamais confondre fait et promesse.
-   ⚠ Ce qui n'a pas d'heure n'a pas de position (pause, échu, chrono → rangée « sans heure »).
-   ⚠ Un JALON COMPTÉ n'y entre JAMAIS (dater le 3ᵉ choc = prédire le rythme de l'équipe).
-   Détail : doctrine-js.md J178. */
-const MON_PAST_MS=120000, MON_FUT_MS=300000, MON_NOW=MON_PAST_MS/(MON_PAST_MS+MON_FUT_MS);
-function monBandData(timers,events,now,labels){
-  now=now||Date.now();
-  const pos=t=>(t-now+MON_PAST_MS)/(MON_PAST_MS+MON_FUT_MS);
-  const dated=[],sans=[];
-  Object.values(timers||{}).forEach(t=>{
-    if(!t)return;
-    if(t.type!=='interval'){if(t.running)sans.push({lab:t.label||'Chronomètre',val:'en cours',kind:'chrono'});return;}
-    const per=(t.seconds*1000)||0;
-    if(tmIsDue(t)){sans.push({lab:t.label||'Minuteur',val:'échu',kind:'due'});return;}
-    if(!t.running){if(per)sans.push({lab:t.label||'Minuteur',val:fmtMs(Math.max(0,per-t.elapsedMs)),kind:'pause'});return;}
-    const fin=now+Math.max(0,per-(t.elapsedMs+(now-t.lastStart)));
-    if(pos(fin)>1)return;
-    const d={lab:t.label||'Minuteur',x:pos(fin),t:fin,ghosts:[]};
-    /* Les tours SUIVANTS, en creux : déterministes tant que personne n'y touche. Sans libellé —
-       ce ne sont pas des promesses, ce sont des projections, et le tiret le dit.
-       ⚠ ILS SONT ATTACHÉS À LEUR MINUTEUR (v5.17.1) et non plus versés dans un tas commun : avec
-       plusieurs minuteurs, un tiret anonyme sur la ligne ne disait plus DE QUI il était le tour
-       suivant — l'information exacte que la bande existe pour porter.
-       Le `return` anticipé ci-dessus ne retire aucun tour : si la PREMIÈRE échéance sort déjà de
-       la fenêtre, `fin + k·per` en sort a fortiori et la boucle cassait dès k=1. */
-    if(t.autoloop&&per>0)for(let k=1;k<=3;k++){const g=pos(fin+k*per);if(g>1)break;d.ghosts.push(g);}
-    dated.push(d);
-  });
-  dated.sort((a,b)=>a.t-b.t);
-  /* LE PASSÉ SE NOMME (v5.28.3, A342) — les TROIS derniers repères portent leur libellé et ne
-     fusionnent JAMAIS : c'est le fait que le pied portait, il ne peut pas se dissoudre dans un
-     compte. Les plus anciens de la fenêtre fusionnent entre eux quand deux points se touchent
-     (à −2 min sur 300 px, une session chargée en met huit) et restent MUETS — ils sont comptés,
-     pas nommés, et c'est la bande qui le dit en toutes lettres. `labels` s'aligne sur `events`
-     (source unique `tkLabels`, celle du compte-rendu) ; sans lui, le passé reste anonyme comme
-     avant. Détail : lot-v5-28.md A342. */
-  const fen=[];
-  (events||[]).forEach((e,i)=>{if(e&&!e.voidAt&&now-e.t<=MON_PAST_MS)
-    fen.push({t:e.t,lab:(labels&&labels[i])||''});});
-  const past=[];
-  fen.forEach((e,i)=>{const x=pos(e.t);const nom=i>=fen.length-MON_REP_NOM;const p=past[past.length-1];
-    if(!nom&&p&&!p.lab&&x-p.x<0.045){p.n++;return;}
-    past.push({x,n:1,lab:nom?(e.lab||'Heure notée'):'',t:e.t});});
-  return {past,dated,sans};}
-/* COMBIEN DE RANGÉES LA HAUTEUR PERMET (v5.17.1) — on MESURE la place restante, pas un palier.
-   ⚠ Additionner les ENFANTS de `.mon-main`, jamais son `scrollHeight` (conteneur `flex:1` étiré =
-   scrollHeight vaut la BOÎTE, pas le contenu — bande tombée à 2 rangées pour 534 px libres).
-   ⚠ Tout en `offset/clientHeight`, jamais `getBoundingClientRect` (zoom : mise en page vs pixels
-   peints, règle 10). Le chrome se calcule sur les DONNÉES ; les deux lignes de pied sont MAJORÉES
-   d'office (seule sortie non circulaire, tombe du bon côté) ; le cap n'est jamais silencieux
-   (`.mb-plus`). Détail : doctrine-js.md J179. */
-const MON_RANGS_MAX=4, MON_VAL_MIN=64, MON_VAL_ABS=24;
-/* A518 : rangées nommées de 36 px (A509), 28 en paysage bas (la hauteur y est rare, A511). */
-const monRangH=()=>document.documentElement.classList.contains('zh500')?28:36;
-/* Le passé nommé : trois rangées au plus, 16 px chacune, 10 px pour la ligne des points. */
-const MON_REP_NOM=3, MON_REP_H=16, MON_REP_PTS=10;
-/* L'ÂGE D'UN REPÈRE SORTI DE L'AXE : en toutes lettres, parce qu'il n'a plus de position à lire.
-   Arrondi à la minute — on ne feint pas une précision que l'axe ne montre plus. */
-const monAge=ms=>{const m=Math.max(0,Math.round(ms/60000));
-  return m<60?('il y a '+m+' min'):('il y a '+Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'));};
-/* ⚠ LE PLANCHER DU CHIFFRE EST UNE TAILLE VUE, PAS UNE TAILLE DE MISE EN PAGE (v5.28.2, règle 10).
-   Écrit en px de mise en page, il ne cédait jamais sous le réglage de taille du texte : à 130 % en
-   paysage la place tombe à 300 px de haut et le chiffre, bloqué à 64, RECOUVRAIT la bande de 18 à
-   60 px — ce qu'A232 interdit. Divisé par le zoom, 64 px vus valent 49 px de mise en page à 130 % :
-   l'utilisateur qui grossit le texte ne perd rien de ce qu'il voit. `MON_VAL_ABS` est le dernier
-   filet quand même cela ne tient pas : le chiffre prend la place restante — plus petit se lit
-   encore, recouvert ne se lit pas du tout (A232). Détail : lot-v5-28.md A341. */
-const monValMin=()=>MON_VAL_MIN/zoomF();
-function monPlace(d){
-  const el=monMode();
-  if(!el)return{rangs:MON_RANGS_MAX,vmax:0};
-  const hh=q=>{const n=el.querySelector(q);return n?n.offsetHeight:0;};
-  /* TOUT CE QUE `.mon-main` PORTE EN PLUS DU CHIFFRE — et pas seulement son étiquette : quand un
-     minuteur est ÉCHU, une TROISIÈME ligne s'ajoute (« △ échu — à réévaluer »), et ne réserver
-     que l'étiquette laissait 8 px de recouvrement dans ce cas précis (attrapé par le témoin, pas
-     par moi : ma sonde à la main n'avait pas d'échu). On additionne donc les enfants réels, le
-     chiffre excepté — c'est lui qu'on est en train de dimensionner. */
-  const main0=document.getElementById('monMain');
-  const kids=main0?[...main0.children]:[];
-  const autres=kids.filter(n=>!n.classList.contains('mon-val'))
-                   .reduce((a,n)=>a+n.offsetHeight,0)+Math.max(0,kids.length-1)*6;   // .mon-main{gap:6px}
-  /* L'ORDRE DES DEUX DÉCISIONS EST CE QUI ÉVITE LA BOUCLE. On réserve d'abord à `.mon-main` son
-     PLANCHER (l'étiquette + les 64 px sous lesquels le chiffre ne descend jamais, plancher déjà
-     posé par son `clamp`), on en déduit les rangées, puis on rend au chiffre TOUT ce qui reste.
-     Aucune des deux étapes ne lit la hauteur de l'autre. */
-  const chrome=20/*axe*/+18/*axe du bas, A518*/+24/*carte, A518*/+14/*passé*/+12/*marge*/
-    +((d&&d.sans.length)?44:0)                        /* « sans heure » : son intitulé + ses chips */
-    +((d&&d.dated.some(x=>x.ghosts.length))?22:0)     /* légende des tours projetés */
-    +((d&&d.dated.length>1)?22:0);                    /* « + n plus tard », majoré */
-  /* ⚠ `clientHeight` COMPREND LE REMBOURRAGE, et celui-ci n'est pas négligeable ici : il porte
-     `env(safe-area-inset-*)`, soit 28 px au minimum et davantage sur un appareil à encoche. Les
-     enfants, eux, vivent dans la BOÎTE DE CONTENU — les compter contre `clientHeight` offrait au
-     calcul 28 px qui n'existent pas, et le recouvrement revenait (mesuré : 19 px à 844×390 avec
-     quatre rangées). Le style calculé résout `env()` en pixels : c'est la seule lecture juste. */
-  const util=monUtil();
-  /* ⚠ LE CHROME DE LA BANDE SE MESURE DÈS QU'ON L'A VU (v5.28.2) : les littéraux ci-dessus sont
-     une estimation d'un rendu à 100 % de taille de texte, et sous le réglage de l'utilisateur ils
-     SOUS-ESTIMENT (mesuré à 130 %, paysage : 146 px rendus pour 90 estimés) — le grand chiffre
-     débordait alors sur la bande de 18 à 60 px, ce qu'A232 interdit. `_monChrome` retient ce que
-     la bande a réellement coûté HORS rangées au dernier rendu : la valeur ne dépend pas du
-     chiffre, donc rien ne boucle. Détail : lot-v5-28.md A341. */
-  const chr=(_monChrome>=0)?_monChrome:chrome;
-  const rangs=Math.max(1,Math.min(MON_RANGS_MAX,Math.floor((util-monValMin()-chr)/monRangH())));
-  return {rangs, vmax:Math.max(MON_VAL_ABS,util-chr-rangs*monRangH())};}
-/* LA PLACE LIBRE HORS BANDE — même lecture pour le nombre de rangées et pour le plafond du
-   chiffre (une seule mesure, donc jamais deux qui divergent). */
-function monUtil(){
-  const el=monMode();if(!el)return 0;
-  const hh=q=>{const n=el.querySelector(q);return n?n.offsetHeight:0;};
-  const main0=document.getElementById('monMain');
-  const kids=main0?[...main0.children]:[];
-  const autres=kids.filter(n=>!n.classList.contains('mon-val'))
-                   .reduce((a,n)=>a+n.offsetHeight,0)+Math.max(0,kids.length-1)*6;
-  const cs=getComputedStyle(el);
-  const hPad=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
-  return el.clientHeight-hPad-hh('.mon-top')-autres;}
-/* Hauteur RÉELLE de la bande, marge haute comprise (elle sépare la bande du chiffre). */
-function monBandH(el){
-  if(!el||el.hidden)return 0;
-  return el.offsetHeight+(parseFloat(getComputedStyle(el).marginTop)||0);}
-/* Écriture IDEMPOTENTE du plafond : `monRender` tourne à chaque tic (300 ms) et une écriture de
-   propriété custom invalide le style de la sous-arborescence. 0 = pas de plafond. */
-let _monVMax=-1, _monChrome=-1;
-function monVMax(px){
-  if(px===_monVMax)return;
-  _monVMax=px;
-  const el=monMode();if(!el)return;
-  if(px)el.style.setProperty('--mon-vmax',px+'px');else el.style.removeProperty('--mon-vmax');}
-function monRender(){
-  if(!monOn())return;
-  const R=Runtime,now=Date.now(),f=R.fiche;
-  const exo=!!R.exercise;
-  {const el=document.getElementById('monSess');
-   const v=R.started?fmtMs(now-(R.startedAt||now)):'—';
-   if(el.textContent!==v)el.textContent=v;
-   el.classList.toggle('exo',exo);
-   el.setAttribute('aria-label',(exo?'Exercice':'Session')+' — durée '+v);
-   const sk=document.getElementById('monSk');if(sk){const k=exo?'▲ Exercice':'● Session';if(sk.textContent!==k)sk.textContent=k;sk.classList.toggle('exo',exo);}}
-  const t=monPick(R.timers,now);
-  const due=t&&timerDue(t);
-  const h=t
-    ? `<span class="mon-lbl">${esc(tmLabelParts(t.label).name||'Minuteur')}</span>`
-      +`<span class="mon-val${due?' due':''}">${esc(timerDisplay(t,now).val)}</span>`
-      /* A518 (A509) : barre de progression ÉPAISSE et NEUTRE — jamais bleue (A407), c'est un état qui tourne. */
-      +(due?'<span class="mon-due">△ échu — à réévaluer</span>'
-        :(t.seconds?`<span class="mon-prog" aria-hidden="true"><i style="width:${Math.min(100,Math.round((t.elapsedMs+(t.running?now-t.lastStart:0))/(t.seconds*10)))}%"></i></span>`:''))
-    : '<span class="mon-none">Aucun minuteur en cours</span>';
-  {const el=document.getElementById('monMain');if(el.innerHTML!==h)el.innerHTML=h;}
-  /* Le DERNIER REPÈRE, en toutes lettres quand le vocabulaire le permet — `tkLabels` est la même
-     source que le compte-rendu : aucune seconde vérité, et un repère sans étiquette retombe sur
-     « Repère n » plutôt que sur un mot inventé (règle du journal référentiel). Il ne vit plus dans
-     un PIED (v5.28.3, A342) : il est posé sur la bande, à son instant. */
-  const evs=(R.events||[]).filter(e=>!e.voidAt);
-  const labs=tkLabels(evs,f,myTags());
-  /* La bande. Elle n'existe que s'il y a au moins DEUX objets à mettre en relation — un axe qui
-     ne porte qu'un marqueur redit le grand chiffre. UNE exception depuis A342 : un repère suffit,
-     parce qu'il n'a plus d'autre endroit où se dire. */
-  {const d=monBandData(R.timers,evs,now,labs),el=document.getElementById('monBand');
-   if(!el)return;
-   /* HORS FENÊTRE : le dernier repère a plus de 2 min et n'a donc pas de position. Il se pose au
-      BORD GAUCHE, demi-point et âge en toutes lettres — la convention hors-échelle. Sans cela on
-      perdrait ce que le pied garantissait : le dernier repère, quel que soit son âge. */
-   const dep=(!d.past.length&&evs.length)
-     ?{lab:labs[evs.length-1]||'Heure notée',age:monAge(now-evs[evs.length-1].t)}:null;
-   const nRep=d.past.length+(dep?1:0);
-   const n=nRep+d.dated.length+d.sans.length;
-   /* ⚠ LE CHIFFRE REPREND TOUTE SA TAILLE QUAND LA BANDE N'EST PAS LÀ : le plafond est POSÉ par
-      la bande, il doit donc partir avec elle — sinon un minuteur qu'on arrête laisserait
-      l'afficheur avec un chiffre rapetissé sans raison visible. */
-   if(nRep<1&&n<2){if(el.innerHTML!==''){el.innerHTML='';}el.hidden=true;monVMax(0);_monChrome=-1;return;}
-   el.hidden=false;
-   const pct=x=>(Math.max(0,Math.min(1,x))*100).toFixed(2)+'%';
-   /* ⚠ UNE ÉCHÉANCE PAR RANGÉE (v5.17.1, signalé à l'usage) — même axe, la ligne « maintenant »
-      traverse tout ; ⚠ l'étiquette bascule à GAUCHE de sa marque passé la moitié de l'axe (elle
-      grandit vers le centre : 18 signes ≈ 115 px contre 142 px de demi-bande à 320 px — garantie
-      arithmétique, pas espérée). Détail : doctrine-js.md J180. */
-   const place=monPlace(d), RANGS=place.rangs;
-   /* A518 (A509-A510) : le NOM du minuteur est en tête de sa rangée ; l'étiquette ne porte plus que le TEMPS
-      (« dans 00:48 », « échu ») — 11 signes au plus, la garantie d'A511 (plafond de signes) devient sans objet. */
-   monVMax(place.vmax);
-   const vus=d.dated.slice(0,RANGS), reste=d.dated.length-vus.length;
-   /* ⚠ L'ÉTIQUETTE COMMENCE À SON INSTANT (A342) : son bord gauche EST le moment, donc il n'y a
-      AUCUN segment horizontal — et donc rien à croiser. Le plus récent occupe la rangée du BAS,
-      contre la bande ; les plus anciens montent. La propriété tient par construction : le trait
-      d'un repère plus ancien est toujours à GAUCHE des étiquettes des plus récents, qui commencent
-      plus à droite que lui. ⚠ Le trait de rappel fait 1 px en encre douce — 2 px en encre pleine
-      est le registre « daté », il se lirait comme une échéance. */
-   const nommes=d.past.filter(p=>p.lab).slice(-Math.max(1,Math.min(MON_REP_NOM,RANGS)));
-   const avant=d.past.reduce((a,p)=>a+p.n,0)-nommes.length;
-   const nRang=nommes.length+(avant>0?1:0);
-   const hPast=dep?18:(nRang*MON_REP_H+MON_REP_PTS);
-   const yBas=(k)=>((avant>0?1:0)+k)*MON_REP_H;   // rangée 0 = le compte, puis du plus ancien au plus récent
-   const passeH=dep
-     ? '<span class="mb-old"><span class="mb-oh" aria-hidden="true"></span>'
-       +'<span class="mb-ol">‹ '+esc(sstr(dep.lab,18))+'</span><span class="mb-oa">'+esc(dep.age)+'</span></span>'
-     : (avant>0?'<span class="mb-back">+ '+avant+' heure'+(avant>1?'s':'')+' notée'+(avant>1?'s':'')+' avant</span>':'')
-       +nommes.map((p,k)=>{const y=yBas(k);
-         return '<span class="mb-lead" style="left:'+pct(p.x)+';top:'+(y+MON_REP_H-3)+'px;height:'
-             +Math.max(0,hPast-5-(y+MON_REP_H-3))+'px"></span>'
-           +'<span class="mb-rep" style="left:'+pct(p.x)+';top:'+y+'px">'+esc(sstr(p.lab,18))
-           +'<i>'+esc(fmtHM(p.t))+'</i></span>';}).join('')
-       +d.past.map(p=>'<span class="mb-dot'+(p===nommes[nommes.length-1]?' now':'')
-           +'" style="left:'+pct(p.x)+'"></span>').join('');
-   const h='<div class="mb-ax mb-axt"><span style="left:'+pct(MON_NOW)+'">maintenant</span></div>'
-     +'<div class="mb-past" style="height:'+hPast+'px">'+passeH+'</div>'
-     +'<div class="mb-line" style="--mb-now:'+pct(MON_NOW)+'"><span class="mb-now" style="left:'+pct(MON_NOW)+'"></span>'
-       +vus.map(x=>'<span class="mb-row"><span class="mb-nm">'+esc(tmLabelParts(x.lab).name||'Minuteur')+'</span>'
-         +x.ghosts.map(g=>'<span class="mb-ghost" style="left:'+pct(g)+'"></span>').join('')
-         +'<span class="mb-due'+(x.x>0.5?' gche':'')+'" style="'
-           +(x.x>0.5?'right:'+pct(1-x.x):'left:'+pct(x.x))+'">'
-         +esc(x.t<=now?'échu':'dans '+fmtMs(x.t-now))+'</span></span>').join('')
-     +'</div>'
-     +'<div class="mb-ax mb-axb"><span>−2 min</span><span>+5 min</span></div>'
-     /* AUCUN ÉCART TU : au-delà de quatre rangées la bande mangerait le grand chiffre (elle est
-        `flex:none` au-dessus d'un `.mon-main` qui cède). On garde les échéances les plus PROCHES
-        — `dated` est trié par date — et l'on DIT combien attendent derrière. */
-     +(reste>0?'<div class="mb-plus">+ '+reste+' minuteur'+(reste>1?'s':'')+' plus tard</div>':'')
-     +(vus.some(x=>x.ghosts.length)?'<div class="mb-leg">┄ tours suivants — si rien n\'est touché</div>':'')
-     +(d.sans.length?'<div class="mb-sans"><span class="mb-sh">sans heure</span>'
-       +d.sans.map(u=>'<span class="mb-chip'+(u.kind==='due'?' due':'')+'">'
-         +esc(sstr(tmLabelParts(u.lab).name||'Minuteur',16))+' · <b>'+esc(u.val)+'</b></span>').join('')+'</div>':'');
-   if(el.innerHTML!==h)el.innerHTML=h;
-   /* ⚠ LE PLAFOND DU CHIFFRE SE PREND SUR LA BANDE RENDUE, PAS SUR SON ESTIMATION : la hauteur de
-      la bande ne dépend que de ses rangées et de ses chips — jamais du chiffre —, donc la mesurer
-      APRÈS l'avoir écrite n'est pas circulaire, et c'est la seule valeur juste sous zoom. */
-   const hb=monBandH(el);
-   _monChrome=Math.max(0,Math.round(hb-vus.length*monRangH()));
-   monVMax(Math.max(MON_VAL_ABS,Math.round(monUtil()-hb)));}}
-
 /* ===== Editor =====
    Briques HTML : listEditor() (listes simples), targetSelect() (bloc cible), imageEditor(),
    blockEditor() ('steps'/'decision'), timerEditorRow(), counterEditorRow(). renderEditor()
@@ -46890,7 +46756,7 @@ function backToShared(){
   Runtime=R;_shParked=null;
   bindStateToRuntime();
   state.fiche=Runtime.fiche;state.view='read';state.readStack=[];
-  state.confOpen=false;state.showFlow=false;state.previewFrom=null;state.rtOpen=false;
+  state.confOpen=false;state.showFlow=false;state.previewFrom=null;state.rtOpen=false;state.cdFull=false;state.cdRo=false;
   render();}
 function openSharedFiche(){
   const snap=Share.fiche;if(!snap)return false;
@@ -46917,7 +46783,7 @@ function openSharedFiche(){
   Runtime.exercise=!!fold.exercise;
   bindStateToRuntime();
   flowScroll={left:null,top:0};
-  state.rtOpen=false;state.noteEdit=false;state.previewFrom=null;state.ovFold={};state.ovVerify=null;
+  state.rtOpen=false;state.cdFull=false;state.cdRo=false;state.noteEdit=false;state.previewFrom=null;state.ovFold={};state.ovVerify=null;
   state.flowEnded=!!fold.flowEnded;state.readMode=currentReadMode();state.showFlow=false;
   /* L'ÉTAPE ① NE S'OUVRE PAS CHEZ L'INVITÉ. Il ne confirme pas un diagnostic — il rejoint une
      prise en charge déjà engagée, et le bloc « Confirmer le diagnostic » plus son bouton de
@@ -48757,7 +48623,7 @@ function modalHandoffClose(m){
   _modalReturnFocus=null;
   if(!_topModal())_bgUnlock(false);}
 // A430 : les couches de la pile de retour s'OBSERVENT ici — aucune ouverture ni fermeture n'a à s'en souvenir.
-const _H_WATCH=new Set(['joinScreen','dockSheet','monMode','flowFull','lightbox']);
+const _H_WATCH=new Set(['joinScreen','dockSheet','flowFull','lightbox']);
 new MutationObserver(muts=>{muts.forEach(m=>{
   const el=m.target;if(!el.classList)return;
   if(el.classList.contains('ai-modal')||_H_WATCH.has(el.id))_histSync();
@@ -48894,7 +48760,7 @@ const _H_LAYERS=[
     return()=>{if(x)x.click();else m.dispatchEvent(new MouseEvent('click',{bubbles:true}));};}],
   [()=>{const d=_hEl('dockSheet');return d&&!d.hidden?1:0;},()=>dockSheetClose],
   [()=>state.rtOpen==='dock'&&document.querySelector('.rt-dock')?1:0,()=>()=>{state.rtOpen=false;renderKeepAnchor('#cbTimers');}],
-  [()=>monOn()?1:0,()=>monClose],
+  [()=>cdFull()?1:0,()=>()=>{state.cdFull=false;state.cdRo=false;render();}],   // A1204 : le mode étendu est un niveau du retour
   [()=>_hOn('flowFull')?1:0,()=>closeFlowFull],
   [()=>_hOn('lightbox')?1:0,()=>closeLightbox],
   [()=>edFocusOn()?1:0,()=>()=>edFocusSet(null)],   // A521 : la page d'un bloc est un niveau
@@ -48973,13 +48839,13 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,monBandData,MON_NOW,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,momPass,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
-    pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,monPick,reviewNotes,stepNote,stepShortcut,carryParts,stepsDone,stepsSurTxt,
+    pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,reviewNotes,stepNote,stepShortcut,carryParts,stepsDone,stepsSurTxt,
     autoShort,autoShortHead,tmShort,cxShort,forgetItemHtml,catRegNear,catSafeTwin,
     crc32,zipBuild,zipParse,isPdfBytes,mdTask,bItems,bItemAdd,bItemDel,bItemMove,listOf,setList,roleItems,poolOf,stepsOf,setStepStr,newStepItem,memItemsOf,forgetAll,v4SanItem,v4MakeItem,v4ItemToStr,v4Level,V4_ROLES,latestPass,offPathSet,minimapData,passInfo,instComplete,flowPlan,stepCR,stepGuardTxt,optAbbr,ovPresList,
     svTreePlan,svValidWarn,svSources,svCountsTxt,posoParts,SV_COL,

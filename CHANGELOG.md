@@ -1,5 +1,26 @@
 # Journal des modifications
 
+## [6.26.0] — 2026-12-12
+Une seule Conduite (A1204, `docs/decisions/lot-v6-26.md`) : le mode Moniteur et la Conduite fusionnent, au choix de
+l'auteur. Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **Au téléphone, la Conduite au dessin v4** : les gestes en cartes (une par rangée à 320 px et 130 %), chacune avec
+  son compte et une seule ligne d'état, « Pas encore » ou « C'est le moment » et « il y a mm:ss ». Le **Journal**
+  (ex-« Dernières actions ») donne l'heure et le T+ de chaque repère ; la tête dit « Nouvel arrêt à … ».
+- **La capsule, mini-Conduite** : le cycle, puis le geste dont l'échéance réglée par l'auteur est la plus proche
+  (« Adrénaline dans 01:06 »). L'échéance n'est que la règle de l'aide appliquée à l'horloge (« un passage sur N »,
+  « après un délai ») : aucune suggestion.
+- **Sur tablette et au bureau**, une aide qui compte un geste a la Conduite compacte dans la colonne, et **« Plein
+  écran »** : Cartes (deux colonnes) ou **Frise** (l'axe de la session, une ligne pour le cycle et par geste,
+  l'arrêt et la reprise en bandes, les autres minuteurs en barres), et un cadenas **« Lecture seule »** pour l'écran
+  posé à distance. Le retour système ou « Côte à côte » le referme.
+- **Plusieurs minuteurs** : le cycle est le premier minuteur bouclé ; le minuteur qu'un geste relance vit dans la
+  carte du geste et ne revient dans la liste que s'il est échu ou en pause ; les autres par échéance.
+- **Le mode Moniteur est retiré**, avec sa rangée du menu ⋯ (trois rangées en session) : la Conduite en plein écran
+  le remplace.
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue. Reste à purger au lot suivant : la carte de compteur
+  du rail (`counterCard`, `.cncard`), qui n'est plus affichée.
+
 ## [6.25.0] — 2026-12-12
 « Compter et relancer » se voit dans la feuille de l'étape, d'après le retour de l'auteur (A1203,
 `docs/decisions/lot-v6-25.md`). Rien à faire sur le serveur ; aucun changement du modèle.
@@ -254,13 +275,3 @@ L'arrêt du cycle fait le lien avec l'aide (A1183, `docs/decisions/lot-v6-21.md`
 - **« Nouvel arrêt » ramène au bloc où l'on était**, avec ses coches.
 - Le lien se choisit dans la feuille du minuteur du cycle (« « RACS » ouvre la complication »). Sans choix, rien ne
   change. L'aide d'exemple n'a pas encore ce lien.
-
-## [6.20.2] — 2026-12-07
-La carte du cycle allégée, d'après un essai accepté par l'auteur (A1182, `docs/decisions/lot-v6-20-2.md`). Rien n'est
-retiré de la Conduite. Rien à faire sur le serveur.
-
-- **Le métronome est dans la rangée du bas**, à droite de « ‹ Revenir à l'aide », comme dans la maquette.
-- **« RACS » s'écrit seul**, en contour neutre. Il se maintient toujours 0,8 s ; « maintenir » ne s'affiche qu'un
-  instant, à la place du mot, après un toucher trop bref.
-- **« Pause »** est un rond de 44 px à droite du temps. Le bouton plein n'a plus de seconde ligne « puis cycle n », et
-  la barre du cycle est plus fine.

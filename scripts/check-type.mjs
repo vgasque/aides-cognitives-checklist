@@ -62,6 +62,13 @@ const EXEMPTIONS = [
      « Conduite » — lu de loin, mains prises. Cette seule carte (`.tm-big`), ce seul corps. */
   { rx: /\.tmcard\.tm-big \.tm-val/, val: 60, motif: 'temps du cycle dans la Conduite (A1178)' },
   /* A1179 (maquette validée) : le COMPTE d'un geste dans la Conduite plein écran — ce seul chiffre. */
+  /* A1204 (Conduite v4, maquette validée par l'auteur) : le COMPTE d'un geste, sur sa carte de la Conduite — lu à distance. */
+  { rx: /\.rt-dock\.cd,\.cdv\) \.gst \.cn-val/, val: 48, motif: 'compte d’un geste dans la Conduite (A1204)' },
+  /* A1204 (mode étendu, maquette validée par l'auteur) : la Conduite sur tout l'écran d'une tablette ou d'un bureau, lue de
+     loin — le temps du cycle (plus grand encore en lecture seule, appareil posé) et le compte d'un geste. */
+  { rx: /^\.rt-dock\.cd \.cdx \.tmcard\.tm-big \.tm-val$/, val: 120, motif: 'temps du cycle, mode étendu (A1204)' },
+  { rx: /^\.rt-dock\.cd \.cdx\.ro \.tmcard\.tm-big \.tm-val$/, val: 160, motif: 'temps du cycle, mode étendu en lecture seule (A1204)' },
+  { rx: /^\.rt-dock\.cd \.cdx \.gst \.cn-val$/, val: 72, motif: 'compte d’un geste, mode étendu (A1204)' },
   { rx: /\.pg-ttl/, val: 28, motif: 'grand titre de page, large et titre d’aide (A505)' },
 ];
 

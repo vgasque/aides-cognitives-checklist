@@ -15,8 +15,8 @@ pour l'usage en temps réel.
   minuteurs et compteurs (une coche peut lancer un minuteur ou compter), moment d'une étape
   (« à partir de n chocs », « à chaque échéance »), complications « à tout moment » avec retour
   au passage interrompu, revue « à tout moment » (ex. causes réversibles), journal horodaté,
-  vues **Se repérer**, **Page** (l'algorithme entier, imprimable en PDF), **Schéma** et
-  **Moniteur** ; mode **Exercice** et **exercice guidé** sur les aides d'exemple.
+  vues **Liste**, **Page** (l'algorithme entier, imprimable en PDF), **Schéma**, et la
+  **Conduite** (cycle, gestes à compter, journal ; en « Plein écran » : Cartes · Frise, « Lecture seule ») ; mode **Exercice** et **exercice guidé** sur les aides d'exemple.
 - **Partage de session en direct** entre appareils (en ligne, en direct sur le réseau local,
   ou « par l'écran » par QR codes) — miroir sans texte libre, jamais bloquant.
 - **Rangement** : catégories (par bibliothèque, couleur), **collections** personnelles (une aide

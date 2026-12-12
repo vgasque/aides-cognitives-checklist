@@ -399,9 +399,6 @@ const SURFACES = [
   { nom:'mode statique',       w:390,  prep:'read', fn: async()=>{
       const b=document.getElementById('allBtn'); if(b)b.click();
       await __acCalme(500); } },
-  { nom:'mode moniteur',       w:390,  scope:'#monMode', prep:'read', fn: async()=>{
-      if(typeof monOpen==='function')monOpen();
-      await __acCalme(400); } },
   { nom:'lecture de référence',w:390,  fn: async()=>{
       protocols.push(migrateProtocol({id:'pA11y',title:'Référence témoin',kind:'reference',
         body:'# Titre A\n\ntexte de la référence\n\n## Sous-titre\n\n- [ ] tâche\n\n## Autre\n\ntexte'}));
