@@ -1,5 +1,26 @@
 # Journal des modifications
 
+## [6.28.0] — 2026-12-12
+La Conduite entre dans le même mouvement que le bloc et « Tout voir » ; le pincer ; la ligne « Parcours » de la Frise
+(A1216-A1219, `docs/decisions/lot-v6-28.md`). Rien à faire sur le serveur. Le modèle des sessions **gagne un champ**
+(`parc`, l'heure d'entrée dans chaque bloc) : rien à convertir, une session d'avant n'a simplement pas de ligne
+« Parcours ».
+
+- **Le fil dans la Conduite du téléphone** : sous la tête « ‹ Aide · nom · durée », un toucher mène droit à « Tout
+  voir », sans repasser par le bloc ; la capsule y rouvre la Conduite.
+- **La rangée « ‹ Revenir à l'aide · Bloc n » est retirée** : la touche du quai passe au vert dans la Conduite, dit
+  « Bloc n » et y ramène — comme « ‹ Aide » et « Côte à côte ». Le métronome reste seul en bas, à droite.
+- **Le mode étendu de la tablette** ne se rouvre plus tout seul après un aller-retour par « Tout voir ».
+- **Les mouvements de la maquette** : la Conduite naît de la capsule ; de la Conduite vers « Tout voir » ou le bloc,
+  un fondu de 200 ms. Mouvement réduit : un fondu court.
+- **Le pincer**, en session : rapprocher deux doigts sur le bloc ouvre « Tout voir », les écarter sur la Liste revient
+  au bloc. La vue suit les doigts et ne bascule qu'au-delà de la moitié du geste. La Page et le Schéma gardent leur
+  zoom. En session, deux doigts n'agrandissent plus la page : la taille du texte reste dans Moi › Affichage.
+- **La ligne « Parcours » de la Frise** (plein écran de la tablette) : un segment par passage, numéro du bloc, ⚡ en
+  ambre pour une complication, ICI en bleu. Chaque passage est daté sur l'appareil, enregistré avec la session (le
+  registre RGPD le dit), jamais transmis dans un partage ; aucune durée ni écart calculé.
+- **Non vérifié** : WebKit et un iPhone réel (le pincer surtout) ; la CI joue WebKit.
+
 ## [6.27.2] — 2026-12-12
 Retours sur la v6.27.0 (A1213-A1215, `docs/decisions/lot-v6-27-2.md`). Rien à faire sur le serveur ; aucun
 changement du modèle.
@@ -288,14 +309,3 @@ Les sons de la session et la carte du cycle en pause (A1190, `docs/decisions/lot
   autre application, comme le métronome. Application quittée ou écran verrouillé, ils ne sonnent pas : l'iPhone
   suspend la page.
 - **En pause, « arrêté depuis »** se lit à droite du temps restant, plus collé au bouton « Relancer ».
-
-## [6.21.4] — 2026-12-08
-Le métronome, d'après trois retours de l'auteur (A1189, `docs/decisions/lot-v6-21-4.md`). Rien à faire sur le serveur.
-
-- **Le métronome est plus fort** : un son plus net, à un volume plus de trois fois supérieur. Le volume de l'appareil
-  reste le maître.
-- **Il repart après un passage par une autre application** : au premier toucher qui suit le retour, le son est
-  rétabli. Il ne repartait plus, même relancé.
-- **Sur iPhone, il ne dépend plus de l'interrupteur silencieux** tant qu'il bat.
-- **Page masquée**, il bat sans trou là où le système laisse le son. Sur iPhone, une application quittée ou un écran
-  verrouillé peuvent encore le couper : c'est le système qui décide.
