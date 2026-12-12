@@ -333,7 +333,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-C66f5o+A9nu7wltmNF+OC2UnhApqYLriLjjOBg/j90E='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-v9d/35zwI/Ewv6iievFWxHD62MkfeIZcauhdLYoLthg='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -7059,7 +7059,17 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     .pk-in-r{animation:pkR 220ms var(--ease-out),zmF 160ms ease}
     .pk-in-l{animation:pkL 220ms var(--ease-out),zmF 160ms ease}
   }
-  @media (prefers-reduced-motion:reduce){.zm-tout,.zm-bloc,.pk-in-r,.pk-in-l{animation:zmF 120ms linear}}
+  /* A1217 : la capsule grandit en Conduite (le téléphone) — le volet part du point de la capsule ; d'une vue d'ensemble à
+   l'autre (Conduite ⇄ Tout voir, Conduite → bloc), un fondu croisé de 200 ms : la capsule et le fil ne bougent pas. */
+@keyframes zmC{from{transform:scale(.86)}}
+@media (prefers-reduced-motion:no-preference){
+  .rt-dock.cd.zm-cd{transform-origin:var(--zo,50% 0);animation:zmC 240ms var(--ease-out),zmF 200ms ease}
+  .zm-fd{animation:zmF 200ms ease}
+}
+@media (prefers-reduced-motion:reduce){.rt-dock.cd.zm-cd,.zm-fd{animation:zmF 120ms linear}}
+/* A1218 : un pincer qui n'a pas franchi la moitié rend la vue à sa taille. */
+.pz-back{transition:transform var(--dur-2) var(--ease-out)}
+@media (prefers-reduced-motion:reduce){.zm-tout,.zm-bloc,.pk-in-r,.pk-in-l{animation:zmF 120ms linear}}
   /* Section de bloc : pastille bleu = position, vert ✓ = complet, JAMAIS d'ambre/rouge (registres
      d'alerte) ; la décision garde sa carte ambrée. La carte est une SURFACE (v4.74.2, `--work`) ;
      depuis la maquette v5.6 le liseré 4 px et le cadre bleu du courant sont RETIRÉS — la position
@@ -11428,6 +11438,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .cfz-seg.cur{background:color-mix(in srgb,var(--act) 12%,transparent);box-shadow:inset 0 0 0 1.5px var(--act)}
   .cfz-seg.fut{background:none;outline:1.5px dashed var(--line-strong);outline-offset:-1.5px}
   .cfz-seg b{font-family:var(--f-mono);font-size:var(--t-body);color:var(--sys-ink)}
+  /* A1219 : la ligne « Parcours » — un passage fait est neutre, ICI au bleu de l'action, une complication en ambre ;
+     les passages fondus (plus de 60) se lisent en gris, sans numéro. Deux segments voisins gardent un filet entre eux. */
+  .cfz-seg.pc{box-shadow:inset -2px 0 0 var(--cd-bg,var(--work))}
+  .cfz-seg.pc.cx{background:var(--warn-soft);box-shadow:inset 0 0 0 1.5px var(--warn-line),inset -2px 0 0 var(--cd-bg,var(--work))}
+  .cfz-seg.pc.cx b{color:var(--warn)}
+  .cfz-seg.pc.cur{box-shadow:inset 0 0 0 1.5px var(--act)}
+  .cfz-seg.pc.fd{background:var(--line)}
   .cfz-dt{position:absolute;bottom:12px;width:12px;height:12px;margin-left:-6px;border-radius:999px;background:var(--sys-ink)}
   .cfz-dt.fut{box-sizing:border-box;background:none;border:2px dashed var(--act)}
   .cfz-lb{position:absolute;top:0;z-index:1;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;padding:0 4px;border-radius:3px;background:var(--work);font-family:var(--f-mono);font-size:var(--t-meta);font-weight:700;line-height:1.15;white-space:nowrap;color:var(--sys-ink)}
@@ -11439,11 +11456,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .cfz-bar.fut{background:none;outline:1.5px dashed var(--line-strong);outline-offset:-1.5px;border-radius:0 8px 8px 0}
   .cfz-sec{padding:12px 0 4px;border-top:1px solid var(--line);font-size:var(--t-meta);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sys-ink-2)}
   .cfz-sec+.cfz-r{border-top:0}
-  /* Le bloc en cours, collé au-dessus du quai : on ne perd jamais où l'on en est dans l'aide. */
-  .cd-foot{position:sticky;bottom:0;z-index:2;order:99;margin-top:auto !important;display:flex;align-items:stretch;gap:8px;border-radius:var(--r-4);box-shadow:0 0 0 14px var(--cd-bg),0 48px 0 14px var(--cd-bg),0 96px 0 14px var(--cd-bg);background:var(--cd-bg)}
-  .cd-bloc{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px 6px 16px;border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work);color:var(--act);text-align:left;font-size:var(--t-body);font-weight:700}   /* la jupe : rien ne défile entre la rangée et le quai */
-  .cd-bl{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .cd-bl small{display:block;overflow:hidden;text-overflow:ellipsis;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
+  /* Le métronome, collé au-dessus du quai, à droite (A1216 : la rangée du bloc en cours qui le précédait est retirée —
+     la touche verte du quai ramène au bloc). La jupe : rien ne défile entre la rangée et le quai. */
+  .cd-foot{position:sticky;bottom:0;z-index:2;order:99;margin-top:auto !important;display:flex;align-items:stretch;justify-content:flex-end;gap:8px;border-radius:var(--r-4);box-shadow:0 0 0 14px var(--cd-bg),0 48px 0 14px var(--cd-bg),0 96px 0 14px var(--cd-bg);background:var(--cd-bg)}
+  /* A1216 : le fil sous la tête de la Conduite — un seul bouton, qui mène à « Tout voir ». */
+  .cd-fil{width:100%;flex:none;margin:0;padding:0 0 0 4px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .cd-fil .fil-p{cursor:inherit}
+  .cd-fil:disabled{cursor:default;opacity:.6}
   .la:empty{display:none}
   .la-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;align-items:center;min-height:44px;border-top:1px solid var(--sys-line);color:var(--sys-ink)}
   .la .tk-head+.la-r{border-top:0}
@@ -12475,7 +12494,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.27.2';
+const APP_VERSION='6.28.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -13061,7 +13080,7 @@ const RO_EDIT_TOAST='Lecture seule : vous n\'avez pas les droits d\'édition sur
    conflater détruit la vérification). Stockés dans la SESSION uniquement, un client antérieur
    les ignore. `counters`/`timers` en Object.create(null) : ids de fiche importables, l'invariant
    devient local (v5.10.2, audit sécurité). Détail : doctrine-js.md J5. */
-function makeRuntime(){return {fiche:null,ficheId:null,sessionId:null,name:'',started:false,startedAt:0,aidRev:0,exercise:false,checked:{},verified:{},vgaps:{},cxBack:{},nav:[],navSeq:[],seq:0,counters:Object.create(null),timers:Object.create(null),events:[]};}
+function makeRuntime(){return {fiche:null,ficheId:null,sessionId:null,name:'',started:false,startedAt:0,aidRev:0,exercise:false,checked:{},verified:{},vgaps:{},cxBack:{},nav:[],navSeq:[],seq:0,parc:[],counters:Object.create(null),timers:Object.create(null),events:[]};}
 let Runtime=makeRuntime();
 const liveSessions=Object.create(null);   // A664 : indexée par id d'aide — jamais de prototype
 let soundOn=true;
@@ -19734,6 +19753,7 @@ function buildRuntime(f,session){
   if(session&&session.shared&&navMismatch){R.navSeq=session.navSeq.slice();R.navBad=true;}
   else R.navSeq=(session&&session.navSeq&&session.navSeq.length===R.nav.length)?session.navSeq.slice():R.nav.map((_,i)=>i+1);
   R.seq=R.navSeq.reduce((m,v)=>Math.max(m,v),0);
+  R.parc=Array.isArray(session&&session.parc)?session.parc.map(p=>({s:p.s,b:p.b,t:p.t})):[];   // A1219 : l'heure d'entrée dans chaque passage (borné par sanitizeSession)
   R.counters=Object.create(null);(f.counters||[]).forEach(c=>{R.counters[c.id]=(session&&session.counters&&(c.id in session.counters))?session.counters[c.id]:(c.start||0);});
   /* ══ COMPTEURS AD HOC — l'asymétrie que la planche 11i a mesurée (v5.6) ═══════════════════════
      Les compteurs ne venaient que de `f.counters` : rien n'en créait en session, alors que les
@@ -19840,7 +19860,7 @@ function snapshotSession(R,live){const now=Date.now();const tsnap={};
      était fermée pendant qu'il tournait » d'« il était déjà en pause depuis 10 minutes ». Deux
      champs FACULTATIFS : un client antérieur les ignore, et leur absence retombe sur `savedAt`. */
   Object.values(R.timers).forEach(t=>{const within=t.elapsedMs+(t.running?(now-t.lastStart):0);tsnap[t.id]={elapsedMs:t.type==='interval'?Math.min(t.seconds*1000,within):within,cycles:t.cycles,running:!!t.running,stoppedAt:t.stoppedAt||0};if(t.firstAt>0)tsnap[t.id].firstAt=t.firstAt;});   // A1028
-  return {id:R.sessionId,ficheId:R.fiche.id,ficheTitle:R.fiche.title,aidRev:R.aidRev||0,name:R.name,savedAt:now,startedAt:R.startedAt||now,live:!!live,checked:{...R.checked},verified:{...(R.verified||{})},vgaps:{...(R.vgaps||{})},stepTexts:stepTextsFor(R),cxBack:{...(R.cxBack||{})},exercise:!!R.exercise,nav:R.nav.slice(),navSeq:R.navSeq.slice(),counters:{...R.counters},timers:tsnap,
+  return {id:R.sessionId,ficheId:R.fiche.id,ficheTitle:R.fiche.title,aidRev:R.aidRev||0,name:R.name,savedAt:now,startedAt:R.startedAt||now,live:!!live,checked:{...R.checked},verified:{...(R.verified||{})},vgaps:{...(R.vgaps||{})},stepTexts:stepTextsFor(R),cxBack:{...(R.cxBack||{})},exercise:!!R.exercise,nav:R.nav.slice(),navSeq:R.navSeq.slice(),parc:(R.parc||[]).map(p=>({s:p.s,b:p.b,t:p.t})),counters:{...R.counters},timers:tsnap,
     extraTimers:Object.values(R.timers).filter(t=>t.adhoc).map(t=>({id:t.id,label:t.label,seconds:t.seconds,autoloop:!!t.autoloop})),
     extraCounters:(R.adhocCounters||[]).map(c=>({id:c.id,label:c.label})),
     linkArm:linkArmSnap(R.linkArm),   // A377 : qui a armé quel minuteur (bloc, sortie de boucle)
@@ -21012,7 +21032,10 @@ function updateRtStrip(now){
       (`.rt-dock`), niveau de la pile de retour comme toute surface qui recouvre (A430). Détail : doctrine-js.md J58. */
    if(!railOn()){const open=!state.rtOpen;state.rtOpen=open?'dock':false;
      if(open)_rollOnce=true;                        // le déroulé appartient à CE tap, et à lui seul
-     renderKeepAnchor('#cbTimers');return;}
+     renderKeepAnchor('#cbTimers');
+     /* A1217 : la Conduite plein écran naît de la capsule (son point d'origine), et le bloc revient en fondu. */
+     if(open)cdZoomDepuisCapsule();else cdFonduRetour();
+     return;}
    const p=document.querySelector('.rt-panel');if(p)p.scrollIntoView({behavior:'smooth',block:'start'});};}
 function refreshTimersDOM(now){now=now||Date.now();
   /* P4 (v5.7) — L'IMMINENCE SE VOIT AUSSI SUR LA CARTE (volet et rail), pas seulement dans la
@@ -30875,6 +30898,7 @@ function cdFriseHtml(now){now=now||Date.now();const R=Runtime,f=R&&R.fiche;if(!f
   const plus=c=>{const lp=tmLabelParts(c.label),step=c.step||1,lbl=esc(c.label)||'Compteur';
     return `<button type="button" class="cn-btn gst-go" data-cninc="${esc(c.id)}" data-step="${step}" aria-label="Noter — ${lbl}">＋ ${step}${lp.meta&&lp.meta.length<=6?' '+esc(lp.meta):''}</button>`;};
   let h=`<div class="cfz-r cfz-ax"><span></span><div class="cfz-axl">${ax}</div><span class="cfz-b"></span></div>`;
+  h+=cdParcRow(t0,now,X,P,ln,row);
   if(cyc){let tr='';if(cyc.running&&per){const n=cyc.cycles+1;
       tr+=`<span class="cfz-seg cur" style="left:${P(X(cycDeb))};width:${P(X(cycDeb+per)-X(cycDeb))}"><b>${n}</b></span>`;
       for(let k=1;k<=2;k++){const a=cycDeb+k*per;if(a>t0+span)break;tr+=`<span class="cfz-seg fut" style="left:${P(X(a))};width:${P(X(Math.min(a+per,t0+span))-X(a))}"><b>${n+k}</b></span>`;}}
@@ -30896,6 +30920,27 @@ function cdFriseHtml(now){now=now||Date.now();const R=Runtime,f=R&&R.fiche;if(!f
       const v=tmIsDue(t)?'échu':timerDisplay(t,now).val;
       h+=row(esc(v),tmShort(t)||t.label||(iv?'Minuteur':'Chrono'),iv?(t.running?'en cours':tmIsDue(t)?'△ échu':'en pause'):(t.running?'chrono':'chrono en pause'),ln(tr,'cfz-tm'),'cfz-rt');});}
   return h;}
+/* A1219 — LA LIGNE « PARCOURS » DE LA FRISE : un segment par passage, de son heure d'entrée au passage suivant (le
+   dernier jusqu'à maintenant, ICI). Numéro du bloc, ⚡ pour une complication (ambre, le registre d'A918) ; un segment
+   trop étroit pour son numéro reste muet ; au-delà de 60 passages, les segments de moins d'un demi pour cent se fondent
+   en un seul, muet. Calcul gardé tant que le parcours et l'échelle n'ont pas changé (la Frise repeint chaque seconde). */
+let _parcK='',_parcH='';
+function cdParcRow(t0,now,X,P,ln,row){const R=Runtime,f=R&&R.fiche;parcSync();const pc=(R.parc||[]).filter(p=>p.t>=t0-60000);if(!f||!pc.length)return '';
+  const ord=flowPlan(f).order,num=b=>{const i=ord.indexOf(b);return i>=0?i+1:null;};
+  const k=pc.length+'|'+pc[pc.length-1].s+'|'+Math.round(X(pc[0].t)*10)+'|'+Math.round(X(now)*4)+'|'+_cfzW;
+  if(k===_parcK)return _parcH;
+  const segs=pc.map((p,i)=>({b:p.b,n:num(p.b),a:Math.max(t0,p.t),z:i<pc.length-1?pc[i+1].t:now,cur:i===pc.length-1}));
+  let tr='';const fondre=segs.length>60;let fa=null,fz=0;
+  const flush=()=>{if(fa!=null){tr+=`<span class="cfz-seg pc fd" style="left:${P(X(fa))};width:${P(Math.max(.2,X(fz)-X(fa)))}"></span>`;fa=null;}};
+  segs.forEach(g=>{const w=X(g.z)-X(g.a);
+    if(fondre&&!g.cur&&w<.5){if(fa==null)fa=g.a;fz=g.z;return;}flush();
+    const px=w/100*_cfzW,lb=g.n?String(g.n):boltIcon(12),muet=px<(g.n&&g.n>9?30:22);
+    tr+=`<span class="cfz-seg pc${g.cur?' cur':''}${g.n?'':' cx'}" style="left:${P(X(g.a))};width:${P(Math.max(.2,w))}">${muet?'':`<b>${lb}</b>`}</span>`;});
+  flush();
+  const ici=segs[segs.length-1],passes=segs.filter(g=>g.b===ici.b).length;
+  const sub=(ici.n?'ici bloc '+ici.n:'ici, complication')+(passes>1?' · '+passes+'ᵉ passage':'');
+  _parcK=k;_parcH=row(ici.n?String(ici.n):boltIcon(18),'Parcours',esc(sub),ln(tr,'cfz-pcl'),'cfz-pc');
+  return _parcH;}
 function paintLastActs(){const b=document.getElementById('lastActs');if(!b)return;const h=lastActsHtml();if(b._h!==h){b._h=h;b.innerHTML=h;}}   // A1204 : repeint au tick — comparé à la chaîne posée, pas au HTML relu (sérialisé autrement, il repeindrait à chaque tour)
 /* Retirer (ou rétablir) un repère : il n'est jamais effacé (`voidAt`, J125). Celui d'un compteur rend aussi son compte,
    et le minuteur que ce geste avait relancé repart du geste qui reste — ou revient à l'arrêt s'il n'en reste aucun.
@@ -31146,8 +31191,10 @@ function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filt
   // ÉTROIT : boîte repliable (✕) — le JOURNAL y vit aussi depuis la v5.4.0 (un seul dépliant,
   // cf. le bloc doctrinal au-dessus de runtimePanel) : `.tk-panel` garde sa classe, donc
   // renderTkOnly le trouve et le remplace où qu'il loge.
-  /* A1178 — LA CONDUITE EN PLEIN ÉCRAN (`cdOn`) : sa tête est celle d'un écran (« ‹ Aide », le nom, la durée), et son pied
-     une rangée qui dit le bloc en cours et y ramène (`cdSync` l'écrit d'après le bloc affiché). */
+  /* A1178 — LA CONDUITE EN PLEIN ÉCRAN (`cdOn`) : sa tête est celle d'un écran (« ‹ Aide », le nom, la durée).
+     A1216 : sous la tête, le fil (`filHtml(f,{cd:true})`), qui mène à « Tout voir » ; la rangée du bas « ‹ Revenir à
+     l'aide · Bloc n » est RETIRÉE (elle faisait double emploi avec la touche verte du quai) — le pied ne porte plus que
+     le métronome, et n'existe que s'il y en a un. */
   const full=cdFull(),vue=state.cdVue==='f'?'f':'c',ro=full&&!!state.cdRo;
   const head=full
     ?`<div class="rt-head cd-top cdx-h"><button type="button" class="cd-back" data-cdfull="0" aria-label="Revenir à l’aide et à sa colonne">${uiIcon('back',14)} Côte à côte</button><span class="cd-tt"><b class="cd-ttl">${esc(String(f.title||'Conduite').split(' — ')[0])}</b><small class="cd-sub" id="cdSub"${cdSubTxt()?'':' hidden'}>${esc(cdSubTxt())}</small></span>`
@@ -31157,7 +31204,8 @@ function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filt
     :cdOn()
     ?`<div class="rt-head cd-top"><button type="button" class="cd-back" id="rtClose" aria-label="Replier la conduite, revenir à l’aide">${uiIcon('back',14)} Aide</button><span class="cd-tt"><b class="cd-ttl">${esc(String(f.title||'Conduite').split(' — ')[0])}</b><small class="cd-sub" id="cdSub"${cdSubTxt()?'':' hidden'}>${esc(cdSubTxt())}</small></span><span class="cd-dur"><small>Durée</small><span id="cdDur">${Runtime.startedAt?fmtMs(Date.now()-Runtime.startedAt):'—'}</span></span></div>`
     :`<div class="rt-head">${uiIcon('stopwatch',16,{cls:'rt-ic'})}<b>Conduite</b><button class="rt-x" id="rtClose" aria-label="Replier la conduite">×</button></div>`;
-  const foot=`<div class="cd-foot${Runtime.metroOn&&metroBpm()?' metro':''}" id="cdFoot"><button type="button" class="cd-bloc" id="cdBloc" hidden></button>${tlB.map(tmMetroHtml).find(Boolean)||''}</div>`;
+  const metH=tlB.map(tmMetroHtml).find(Boolean)||'';
+  const foot=metH?`<div class="cd-foot${Runtime.metroOn&&metroBpm()?' metro':''}" id="cdFoot">${metH}</div>`:'';
   /* A1204 — le mode étendu : en Cartes, le cycle et les gestes à gauche, le journal et la rangée du bas à droite ; en Frise,
      le cycle puis la frise (`cdFriseHtml`) sur toute la largeur. En lecture seule, aucun geste ne se touche (CSS `.ro`). */
   /* A1205 : le panneau en Frise ne porte plus la classe « fz », celle des boutons d'outils (`.fz` : 40 px de haut, halo
@@ -31169,7 +31217,8 @@ function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filt
       :`<div class="cdx-g"><div class="cdx-a">${grille(tlB)}<div class="gst-l">${cl.map(gestRow).join('')}</div>${tlR.length||minis.length?`<div class="tk-head rt-famh fam-sep"><b>Minuteurs${famN(tlR.length+minis.length)}</b></div>`+grille(tlR)+minis.map(timerMiniRow).join(''):''}</div>`
         +`<div class="cdx-b"><div class="la" id="lastActs">${lastActsHtml()}</div>${jalonsB?`<div class="tk-head rt-famh fam-sep"><b>Jalons${famN(jalons.length)}</b></div>${jalonsB}`:''}${ro?'':foot}</div></div>`)
     +(ro?`<p class="cdx-rot">Lecture seule : aucun geste ne se touche. Le cadenas rend la main.</p>`:'')+`</div>`;
-  return `<div class="rt-panel">${head}${cards}${railOn()?'':timekeeperPanel()}<div class="rt-set">${sound}</div>${cdOn()?`<div class="cd-foot${Runtime.metroOn&&metroBpm()?' metro':''}" id="cdFoot"><button type="button" class="cd-bloc" id="cdBloc" hidden></button>${tlB.map(tmMetroHtml).find(Boolean)||''}</div>`:''}</div>`;}
+  const cdp=cdOn();
+  return `<div class="rt-panel">${head}${cdp?filHtml(f,{cd:true}):''}${cards}${railOn()?'':timekeeperPanel()}<div class="rt-set">${sound}</div>${cdp?foot:''}</div>`;}
 /* A1178 : la Conduite prend tout l'écran dès que l'aide a un GESTE à compter, au téléphone, hors exercice guidé (le guide
    montre la capsule : il garde le volet). */
 function cdHas(){const f=Runtime&&Runtime.fiche;return !!f&&((f.counters||[]).length+(Runtime.adhocCounters||[]).length)>0;}
@@ -31178,11 +31227,22 @@ function cdHas(){const f=Runtime&&Runtime.fiche;return !!f&&((f.counters||[]).le
    posé. État transitoire : un geste, pas un réglage. Il n'existe que là où la colonne existe (`railOn`). */
 function cdFull(){return railOn()&&!!state.cdFull&&cdHas()&&!!(Runtime&&Runtime.started);}
 function cdOn(){return cdFull()||(!railOn()&&cdHas()&&!document.body.classList.contains('gd-on')&&!document.documentElement.classList.contains('zlat'));}   /* téléphone couché : le quai est latéral, le volet garde sa forme (A1139) */
-function cdSync(){const d=document.querySelector('.rt-dock.cd');document.body.classList.toggle('cd-on',!!d);document.body.classList.toggle('cd-ro',!!document.querySelector('.cdx.ro'));if(!d)return;
-  const b=document.getElementById('cdBloc'),cur=document.querySelector('.ov-block.cur');if(!b)return;
-  const bk=cur&&((Runtime.fiche&&Runtime.fiche.blocks)||[]).find(x=>x&&x.id===cur.getAttribute('data-ovb')),n=cur&&cur.getAttribute('data-ovn'),r=cur&&cur.querySelector('[data-ovrest]:not([hidden])');
-  const tx=bk?(n?'Bloc '+n+' · ':'')+(stripBold(String(bk.title||'')).trim()||(bk.type==='decision'?'Décision':'Étapes')):'';b.hidden=!tx;
-  const h=tx?`${uiIcon('back',14)}<span class="cd-bl"><small>Revenir à l’aide${r&&r.textContent?' · '+esc(r.textContent):''}</small>${esc(tx)}</span>`:'';if(b.innerHTML!==h)b.innerHTML=h;}
+function cdSync(){const d=document.querySelector('.rt-dock.cd');document.body.classList.toggle('cd-on',!!d);document.body.classList.toggle('cd-ro',!!document.querySelector('.cdx.ro'));}
+/* A1216 — LA CONDUITE EST-ELLE À L'ÉCRAN ? (plein écran du téléphone, ou mode étendu de la tablette) : c'est « loin de chez
+   soi », la touche du quai passe au vert et y ramène (`allBtnSync`). */
+function cdVisible(){return !!(Runtime&&Runtime.started)&&(cdFull()||(cdOn()&&state.rtOpen==='dock'));}
+/* Fermer la Conduite et revenir au bloc en cours (A1187, A1216) : « ‹ Aide », « Côte à côte » et la touche verte font la
+   même chose — navigation demandée (même règle que l'entrée dans une complication), jamais un défilement d'office. */
+function cdFermer(){state.rtOpen=false;state.cdFull=false;state.cdRo=false;}
+function cdRetourBloc(){cdFermer();render();const id=state.nav[state.navPos];if(id)cxScrollTo(id);cdFonduRetour();}
+function cdZoomDepuisCapsule(){const d=document.querySelector('.rt-dock.cd'),c=document.getElementById('cbTimers');if(!d)return;
+  if(c){const a=c.getBoundingClientRect(),b=d.getBoundingClientRect();d.style.setProperty('--zo',Math.round(a.left+a.width/2-b.left)+'px '+Math.round(a.top+a.height/2-b.top)+'px');}
+  animIn(d,'zm-cd',['--zo']);}
+function cdFonduRetour(){animIn(main.querySelector(state.readMode==='static'?'.sv-wrap':'.care-flat,.ov-wrap'),'zm-fd');}
+/* A1216 : de la Conduite à « Tout voir » d'un toucher (le fil), sans repasser par le bloc ; la touche verte du quai, elle,
+   ramène au bloc (l'ancre de départ `allFrom` est posée par la bascule, comme depuis le bloc). */
+function cdVersTout(){cdFermer();render();if(state.readMode==='static'){cdFonduRetour();return;}const ab=document.getElementById('allBtn');if(ab&&!ab.hidden)ab.click();
+  cdFonduRetour();}   // le fondu croisé remplace le zoom de la bascule : on ne part pas du bloc
 /* timekeeperPanel : journal d'horodatage (Runtime.events / session.events) ; heure CORRIGEABLE,
    non destructive (`e.origT` + retour). REPÈRE RÉFÉRENTIEL (v4.47.0) : `{type:'counter', id, v}`,
    libellé DÉRIVÉ au RENDU par rang chronologique (« Action N » à l'écriture divergeait à deux
@@ -32224,14 +32284,13 @@ function bindReadEvents(f,blk,cur){
   /* T3 — le chapeau se déplie SANS RE-RENDRE (un `render()` reconstruirait le DOM sous le doigt) : depuis
      A358 il passe par la porte commune des cartes de session (`data-sessfold`, bascule sur place,
      `state.sessFold` pour le rendu suivant) — plus de gestionnaire à part. */
-  const rc=document.getElementById('rtClose');if(rc)rc.onclick=()=>{state.rtOpen=false;render();};
+  const rc=document.getElementById('rtClose');if(rc)rc.onclick=()=>{if(cdOn())cdRetourBloc();else{state.rtOpen=false;render();}};
   /* A1204 : « Plein écran » / « Côte à côte », Cartes · Frise, le cadenas. Transitoires : des gestes, pas des réglages. */
-  main.querySelectorAll('[data-cdfull]').forEach(b=>b.onclick=()=>{state.cdFull=b.dataset.cdfull==='1';if(!state.cdFull)state.cdRo=false;render();});
+  main.querySelectorAll('[data-cdfull]').forEach(b=>b.onclick=()=>{if(b.dataset.cdfull!=='1'){cdRetourBloc();return;}state.cdFull=true;render();});
   main.querySelectorAll('[data-cdvue]').forEach(b=>b.onclick=()=>{state.cdVue=b.dataset.cdvue==='f'?'f':'c';render();});
   main.querySelectorAll('[data-cdro]').forEach(b=>b.onclick=()=>{state.cdRo=!state.cdRo;render();});
-  const cb=document.getElementById('cdBloc');if(cb)cb.onclick=()=>{state.rtOpen=false;state.cdFull=false;state.cdRo=false;render();
-    /* A1187 : la rangée NOMME le bloc en cours — elle y mène (navigation demandée, pas un défilement d'office : même règle que l'entrée dans une complication). */
-    const id=state.nav[state.navPos];if(id)cxScrollTo(id);};
+  /* A1216 : le fil de la Conduite mène à « Tout voir » d'un toucher, sans repasser par le bloc. */
+  const cf=main.querySelector('[data-cdfil]');if(cf)cf.onclick=()=>{if(!cf.disabled)cdVersTout();};
   // Minuteur AD HOC « ＋ Minuteur PA 5:00 » (SPEC §7) : ajouté à la SESSION (pas à la fiche),
   // démarre aussitôt, supprimable (✕), persiste dans la session (extraTimers).
   main.querySelectorAll('[data-rtadd]').forEach(b=>b.onclick=()=>{
@@ -32451,8 +32510,8 @@ function allBtnSync(enSession){if(enSession===undefined)enSession=_abEnS;else _a
          permanent. La condition n'est donc pas « je suis en statique » mais « je ne suis pas dans
          MON format d'ouverture ». C'est symétrique par construction : qui lit d'ordinaire la fiche
          entière voit un ⤢ neutre au repos, et un ↩ vert quand il est allé voir un bloc. */
-      const pk=peekValid();
-      const chezSoi=state.readMode===currentReadMode()&&!pk;   // A1207 : un aperçu ouvert, c'est être loin de chez soi
+      const pk=peekValid(),cdv=cdVisible();
+      const chezSoi=state.readMode===currentReadMode()&&!pk&&!cdv;   // A1207 : un aperçu ouvert, c'est être loin de chez soi ; A1216 : la Conduite aussi
       /* ⚠ UNE SEULE PRIMAIRE VERTE — LE SOMMET DE PILE (v5.19.1, audit design v5.19 : « Page +
          Consulter ouverts, le quai montrait DEUX primaires vertes côte à côte »). Le vert dit
          « ceci vous ramène d'où vous venez » ; deux retours remplis côte à côte, c'est deux
@@ -32461,7 +32520,7 @@ function allBtnSync(enSession){if(enSession===undefined)enSession=_abEnS;else _a
          pile : « Un bloc » reste présent et actif (il dépile les deux niveaux d'un tap), mais
          il rend le vert au retour du dessus. */
       ab.classList.toggle('dp-back',!chezSoi);
-      const versBloc=st||pk,num=boutNum(),bb=(state.fiche.blocks||[]).find(x=>x&&x.id===state.nav[state.nav.length-1]);
+      const versBloc=st||pk||cdv,num=boutNum(),bb=(state.fiche.blocks||[]).find(x=>x&&x.id===state.nav[state.nav.length-1]);
       const ttl=String(stripBold((bb&&bb.title)||'')).trim();
       const lb=ab.querySelector('.dp-lbl');
       if(!versBloc)lb.textContent='Tout voir';
@@ -32512,10 +32571,26 @@ function peekCardHtml(f){const pk=state.peek,b=(f.blocks||[]).find(x=>x&&x.id===
   return `<section class="pk-card${dec?' dec':''}" id="pkCard" tabindex="-1" aria-label="Aperçu${n?' du bloc '+n:''}"><div class="pk-h"><span class="pk-tag">Aperçu</span><span class="pk-w">${n?'Bloc '+n+' · ':''}${esc(why)}</span></div><h3 class="pk-t">${esc(tt)}</h3>${img}${body}<div class="pk-act"><button type="button" class="btn pk-back" data-pkback>${uiIcon('backto',15,{sw:2.2})}<span>${esc(back)}</span></button>${go}</div><p class="pk-note">Regarder ne coche rien et ne change pas le parcours.</p></section>`;}
 /* Le parcours a changé (avancée, reprise, réponse, recommencer, partage) : l'aperçu se ferme. Le re-rendu reste à
    l'appelant, comme pour `navAdvance`. */
-function navBout(){if(state.peek){state.peek=null;_histSync();}}
+function navBout(){if(state.peek){state.peek=null;_histSync();}
+  parcSync();queueMicrotask(parcSync);}   // le passage qu'on quitte est daté s'il ne l'était pas (le premier : l'heure du début)   // A1219 : l'appelant pousse le passage APRÈS navBout — on le date une fois la tâche finie
+/* A1219 — LE PARCOURS DATÉ (`Runtime.parc` = [{s, b, t}] : numéro de passage, bloc, heure où il devient le bloc en
+   cours). Écrit ici seul, par la porte unique du parcours (`navBout`, les quatre chemins locaux et la réception d'un
+   partage : l'hôte date alors à la RÉCEPTION — la ligne dit ce qui était à l'écran ici, rien d'autre). Les heures ne
+   voyagent pas (`shareSnap`/`shareDiff` inchangés, règle 15). Le premier passage prend l'heure du début de session.
+   Aucune durée écrite, aucune cible, aucun écart coloré (§ 2, A700) : la ligne recopie des heures. */
+const PARC_MAX=2000;
+function parcSync(){const R=Runtime;if(!R||!R.started||!R.nav||!R.nav.length)return;if(!Array.isArray(R.parc))R.parc=[];
+  const L=R.nav.length,s=R.navSeq[L-1],b=R.nav[L-1],der=R.parc[R.parc.length-1];
+  if(der&&der.s===s&&der.b===b)return;
+  R.parc.push({s,b,t:R.parc.length?Date.now():(R.startedAt||Date.now())});
+  if(R.parc.length>PARC_MAX)R.parc.splice(0,R.parc.length-PARC_MAX);}
+function parcNorm(v,t0,t1){if(!Array.isArray(v))return [];const out=[];const lo=(+t0||0)-60000,hi=(+t1||Date.now())+60000;
+  for(const p of v.slice(-PARC_MAX)){if(!p||typeof p!=='object')continue;const s=Math.floor(+p.s),t=+p.t,b=safeId(p.b,'');
+    if(!(s>=1&&s<=1e7)||!b||!isFinite(t)||t<=0||(t0&&t<lo)||t>hi)continue;out.push({s,b,t});}
+  return out.sort((a,b)=>a.t-b.t);}
 /* A1214 — pose une classe d'entrée et la retire à la fin de SON mouvement (le fondu, plus court, finit avant : il ne
    doit pas couper le zoom ni le glissement) ; filet de 400 ms si aucune animation ne court (mouvement réduit). */
-function animIn(el,cls,vars){if(!el)return;el.classList.remove('zm-tout','zm-bloc','pk-in-r','pk-in-l');void el.offsetWidth;el.classList.add(cls);
+function animIn(el,cls,vars){if(!el)return;el.classList.remove('zm-tout','zm-bloc','pk-in-r','pk-in-l','zm-cd','zm-fd');void el.offsetWidth;el.classList.add(cls);
   let t=0;const off=e=>{if(e&&(e.target!==el||e.animationName==='zmF'))return;clearTimeout(t);el.classList.remove(cls);
     (vars||[]).forEach(v=>el.style.removeProperty(v));el.removeEventListener('animationend',off);};
   el.addEventListener('animationend',off);t=setTimeout(off,400);}
@@ -32550,15 +32625,18 @@ function peekGo(id){const f=state.fiche;if(!f||!peekPeutAller(id))return;
    tablette n'a alors aucun parcours sous les yeux, et c'est elle qui en a le plus besoin. `histKey` : la clé de la carte « Historique »
    du journal (A369), que les points et les boucles déplient — rien n'est perdu de la bulle qu'il remplace. */
 function filKeep(){const h=document.documentElement.classList;return h.contains('zw360')?0:(h.contains('zw430')?2:3);}
-function filHtml(f,ctx){if(!Runtime.started||(railOn()&&mqCock.matches&&!(ctx&&ctx.stat)))return '';
+function filHtml(f,ctx){if(!Runtime.started||(railOn()&&mqCock.matches&&!(ctx&&(ctx.stat||ctx.cd))))return '';
   const m=filModel(f,state.nav,state.navSeq,state.checked,Runtime.cxBack,filKeep());if(!m.here)return '';
-  const pk=state.peek&&state.peek.id,hk=ctx&&ctx.histKey,hOpen=!!(ctx&&ctx.histOpen),stat=!!(ctx&&ctx.stat);
+  const pk=state.peek&&state.peek.id,hk=ctx&&ctx.histKey,hOpen=!!(ctx&&ctx.histOpen),cd=!!(ctx&&ctx.cd),stat=!!(ctx&&ctx.stat)||cd;
+  /* A1216 : dans la Conduite du téléphone, le fil est UN SEUL bouton (`[data-cdfil]`, qui mène à « Tout voir ») — ses
+     pastilles y sont des dessins, sans commande ni nom propre : le nom accessible est celui du bouton. */
+  const B=cd?'span':'button',T=cd?'':' type="button"',A=(a,l)=>cd?'':` ${a} aria-label="${esc(l)}"`;
   const lab=u=>u.num?String(u.num):boltIcon(13);
   /* La pastille regardée : par passage pour le passé, sans passage pour une suite (un bloc qui boucle a les deux). */
   const isLook=u=>!!state.peek&&u.id===pk&&(u.idx!=null?state.peek.idx===u.idx:state.peek.idx==null);
   const nom=u=>u.num?'bloc '+u.num:'complication';
-  const p=(u,st,attrs,txt,aria,badge)=>`<button type="button" class="fil-p ${st}${u.dec?' dec':''}${u.cx?' cx':''}${st!=='ici'&&isLook(u)?' look':''}" ${attrs} aria-label="${esc(aria)}"><span class="fil-d"><span class="fil-l">${txt}</span></span>${st==='done'?`<span class="fil-ok" aria-hidden="true">${uiIcon('check',9,{sw:3.6,cls:''})}</span>`:''}${badge?`<span class="fil-x" aria-hidden="true">${badge}</span>`:''}</button>`;
-  const hist=(inner,aria)=>hk&&!stat?`<button type="button" class="fil-h" data-ovrun="${esc(hk)}" aria-expanded="${hOpen?'true':'false'}" aria-label="${esc(aria)}">${inner}</button>`:`<span class="fil-h" role="img" aria-label="${esc(aria)}">${inner}</span>`;
+  const p=(u,st,attrs,txt,aria,badge)=>`<${B}${T} class="fil-p ${st}${u.dec?' dec':''}${u.cx?' cx':''}${st!=='ici'&&isLook(u)?' look':''}"${A(attrs,aria)}><span class="fil-d"><span class="fil-l">${txt}</span></span>${st==='done'?`<span class="fil-ok" aria-hidden="true">${uiIcon('check',9,{sw:3.6,cls:''})}</span>`:''}${badge?`<span class="fil-x" aria-hidden="true">${badge}</span>`:''}</${B}>`;
+  const hist=(inner,aria)=>cd?`<span class="fil-h">${inner}</span>`:hk&&!stat?`<button type="button" class="fil-h" data-ovrun="${esc(hk)}" aria-expanded="${hOpen?'true':'false'}" aria-label="${esc(aria)}">${inner}</button>`:`<span class="fil-h" role="img" aria-label="${esc(aria)}">${inner}</span>`;
   let out='',prev=null;
   const sep=fu=>`<span class="fil-s${fu?' fu':''}" aria-hidden="true"></span>`;
   m.items.forEach(u=>{
@@ -32570,10 +32648,12 @@ function filHtml(f,ctx){if(!Runtime.started||(railOn()&&mqCock.matches&&!(ctx&&c
     else if(u.k==='here')out+=p(u,'ici','data-filici aria-current="step"',lab(u),`Ici : ${nom(u)}${u.total>1?', passage '+u.pass+' sur '+u.total:''} — revenir à sa carte`,u.total>1?'×'+u.pass:'');
     else if(u.k==='next')out+=p(u,'off',`data-filpk="${esc(u.id)}"`,(u.again?'↺':'')+lab(u),`Suite : ${nom(u)}${u.again?', déjà parcouru':''} — voir l’aperçu`);
     else if(u.k==='fork'){
-      if(u.opts.length>3)out+=`<button type="button" class="fil-more" data-filall aria-label="${u.opts.length} suites possibles — tout voir">${u.opts.length} suites ›</button>`;
-      else out+=`<span class="fil-fork" role="group" aria-label="Suites possibles">${u.opts.map(o=>p(o,'off',`data-filpk="${esc(o.id)}"`,(o.again?'↺':'')+lab(o),`Suite possible : ${nom(o)}${o.again?', déjà parcouru':''} — voir l’aperçu`)).join('<span class="fil-ou" aria-hidden="true">ou</span>')}</span>`;}
-    else if(u.k==='resume')out+=`<button type="button" class="fil-res" data-filres="${esc(u.id)}" aria-label="Reprendre ${u.num?'le bloc '+u.num:'le parcours'}">${uiIcon('backto',13,{sw:2.4})}<span>Reprendre${u.num?' '+u.num:''}</span></button>`;});
+      if(u.opts.length>3)out+=`<${B}${T} class="fil-more"${A('data-filall',u.opts.length+' suites possibles — tout voir')}>${u.opts.length} suites ›</${B}>`;
+      else out+=`<span class="fil-fork"${cd?'':' role="group" aria-label="Suites possibles"'}>${u.opts.map(o=>p(o,'off',`data-filpk="${esc(o.id)}"`,(o.again?'↺':'')+lab(o),`Suite possible : ${nom(o)}${o.again?', déjà parcouru':''} — voir l’aperçu`)).join('<span class="fil-ou" aria-hidden="true">ou</span>')}</span>`;}
+    else if(u.k==='resume')out+=`<${B}${T} class="fil-res"${A(`data-filres="${esc(u.id)}"`,'Reprendre '+(u.num?'le bloc '+u.num:'le parcours'))}>${uiIcon('backto',13,{sw:2.4})}<span>Reprendre${u.num?' '+u.num:''}</span></${B}>`;});
   if(hk&&m.items[0]&&m.items[0].k!=='dots'&&m.items[0].k!=='loop')out=hist(uiIcon('history',15,{sw:2.2,cls:''}),ctx.histLbl||'Historique')+sep(false)+out;
+  if(cd){const ro=!!state.cdRo;   // en Lecture seule (plein écran de la tablette), le fil ne répond pas
+    return `<button type="button" class="fil cd-fil" data-cdfil${ro?' disabled':''} aria-label="Parcours${m.here.num?', ici bloc '+m.here.num:''} — tout voir"><span class="fil-r">${out}</span><span class="fil-all" aria-hidden="true">${uiIcon('doc',15,{sw:2.2})}</span></button>`;}
   const all=stat?'':`<button type="button" class="fil-all" data-filall aria-label="Tout voir">${uiIcon('doc',15,{sw:2.2})}</button>`;
   return `<nav class="fil" aria-label="Parcours"><div class="fil-r">${out}</div>${all}</nav>`;}
 /* Un seul écouteur délégué sur `main` (même régime que les délégations L26613…) : le fil et l'aperçu vivent dans
@@ -32593,6 +32673,39 @@ main.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest||state.view
   if(t.closest('[data-filall]')){const ab=document.getElementById('allBtn');
     if(state.peek)state.peek=null;
     if(readModeOf(f)!=='static'&&ab&&!ab.hidden)ab.click();else peekRepaint();return;}});
+/* A1218 — LE PINCER, LA MÊME BASCULE AU DOIGT. En session, sur le journal du bloc, rapprocher deux doigts ouvre « Tout
+   voir » ; sur la Liste de « Tout voir », les écarter revient au bloc en cours. La vue suit les doigts (échelle bornée
+   à ±30 %) et ne bascule qu'au relâchement, passé la moitié du geste ; en deçà, elle revient (règle de la pastille
+   glissée, v4.29.0). La Page et le Schéma gardent leur propre pincer, qui zoome (`pinchBind`, conteneurs marqués
+   `_pz`) : on en sort par la touche verte. Jamais hors session, dans la Conduite, sous une fenêtre, ni quand un champ
+   a le clavier. Conséquence assumée : en session, deux doigts sur le journal n'agrandissent plus la page — la taille
+   du texte reste réglable (Moi › Affichage). */
+const PZ_COURSE=.3;
+function pzPeut(){const ab=document.getElementById('allBtn');
+  return state.view==='read'&&!!state.fiche&&!!(Runtime&&Runtime.started)&&hasFlow(state.fiche)&&!!ab&&!ab.hidden
+    &&!_topModal()&&!document.body.classList.contains('cd-on')&&!champActif();}
+{let P=null;
+ const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)||1;
+ const lache=Q=>{Q.w.style.transform='';Q.w.style.transformOrigin='';Q.w.style.willChange='';};
+ document.addEventListener('touchstart',e=>{if(e.touches.length!==2){if(e.touches.length>2&&P){lache(P);P=null;}return;}
+   P=null;if(!pzPeut())return;const t=e.target;if(!t||!t.closest||!main.contains(t))return;
+   for(let p=t;p&&p!==main;p=p.parentElement)if(p._pz)return;   // Page, Schéma, PDF : leur propre zoom
+   const st=state.readMode==='static';
+   if(st&&!t.closest('.all-liste'))return;
+   const w=main.querySelector(st?'.sv-wrap':'.care-flat,.ov-wrap');if(!w)return;
+   const z=zoomF(),r=w.getBoundingClientRect(),mx=(e.touches[0].clientX+e.touches[1].clientX)/2,my=(e.touches[0].clientY+e.touches[1].clientY)/2;
+   P={w,st,d0:dist(e.touches),k:1,o:Math.round((mx-r.left)/z)+'px '+Math.round((my-r.top)/z)+'px'};},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!P||e.touches.length<2)return;if(e.cancelable)e.preventDefault();
+   const r=dist(e.touches)/P.d0;P.k=P.st?Math.min(1+PZ_COURSE,Math.max(1,r)):Math.max(1-PZ_COURSE,Math.min(1,r));
+   P.w.style.transformOrigin=P.o;P.w.style.willChange='transform';P.w.style.transform='scale('+P.k.toFixed(3)+')';},{passive:false});
+ const fin=e=>{if(!P||(e&&e.touches&&e.touches.length>=2))return;const Q=P;P=null;
+   const pr=Math.abs(Q.k-1)/PZ_COURSE;
+   if(e&&e.type==='touchend'&&pr>=.5){lache(Q);const ab=document.getElementById('allBtn');if(ab&&!ab.hidden)ab.click();return;}
+   if(pr<.01){lache(Q);return;}
+   Q.w.classList.add('pz-back');lache(Q);setTimeout(()=>Q.w.classList.remove('pz-back'),400);};
+ document.addEventListener('touchend',fin);document.addEventListener('touchcancel',fin);
+ /* Safari : sans cela, le pincer agrandit la page par-dessus le geste. */
+ document.addEventListener('gesturestart',e=>{if(P)e.preventDefault();},{passive:false});}
 /* Échap referme l'aperçu et rend la position d'avant (même chemin que le retour système) ; jamais par-dessus une
    fenêtre, jamais quand un champ a la main. */
 document.addEventListener('keydown',e=>{
@@ -32976,6 +33089,7 @@ bindModalDismiss(planModal,closePlanSheet);
       une consultation est transitoire par nature. Le format PAR DÉFAUT se choisit à froid, dans
       Compte › Affichage. */
    state.readMode=m;
+   state.cdFull=false;state.cdRo=false;   // A1216 : le mode étendu ne survit pas à un aller-retour par « Tout voir » (il se rouvrait au retour)
    if(mqRail.matches)state.rtOpen=false;   // A981 : le volet ouvert depuis la capsule repliée ne survit pas au retour de la colonne
    /* BASCULE DE VUE : L'ANCRE EST « CE QU'ON REGARDE » (v4.74.2 puis v4.77.0, signalés à l'usage).
       `keepAnchor` sur le premier bloc dont le bas passe sous les couches collantes — l'ID se
@@ -33041,6 +33155,11 @@ bindModalDismiss(planModal,closePlanSheet);
   /* A1208 : pendant un aperçu, la touche ramène au bloc en cours d'un toucher — elle ferme l'aperçu et, si l'on est
      venu du bloc, « Tout voir » avec (l'ancre `allFrom` repose ce qu'on regardait, J150). */
   seg.onclick=()=>{
+    /* A1216 : la Conduite à l'écran, la touche verte la ferme, puis « Tout voir » si l'on y était venu du bloc, et pose la
+       carte en cours — la même chose que « ‹ Aide ». */
+    if(cdVisible()){state.peek=null;cdFermer();
+      if(state.readMode==='static'&&currentReadMode()!=='static')go('overview');else render();
+      const id=state.nav[state.navPos];if(id)cxScrollTo(id);cdFonduRetour();allBtnSync();_histSync();seg.focus({preventScroll:true});return;}
     if(peekValid()){if(state.readMode==='static'&&currentReadMode()!=='static'){state.peek=null;go('overview');allBtnSync();_histSync();}
       else{peekClose();seg.focus({preventScroll:true});}
       return;}
@@ -45114,6 +45233,7 @@ function sanitizeSession(d){sansPiege(d);   // A1113
     out[k]=m;});
   {const nv=shareNavNorm(out.nav,out.navSeq);
    out.nav=nv?nv.nav:[];out.navSeq=nv?nv.navSeq:[];}
+  out.parc=parcNorm(out.parc,out.startedAt,out.savedAt);   // A1219
   {const src=(out.counters&&typeof out.counters==='object')?out.counters:{};const m=Object.create(null);let n=0;
    for(const key of Object.keys(src)){if(n>=500)break;if(!SAFE_ID.test(key))continue;m[key]=+src[key]||0;n++;}
    out.counters=m;}

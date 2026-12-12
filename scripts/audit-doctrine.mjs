@@ -18388,8 +18388,9 @@ await sec('v6.17 · A1176-A1177 — la conduite : un geste par rangée, « Retir
     o.plein={haut:Math.round(db.top),bas:Math.round(innerHeight-db.bottom),quai:document.elementFromPoint(qb.left+qb.width/2,qb.top+qb.height/2)===q||q.contains(document.elementFromPoint(qb.left+qb.width/2,qb.top+qb.height/2)),
       cont:dessus(document.querySelector('.ov-block.cur [data-ovnext]:not([hidden])')||document.querySelector('.ov-block.cur li[data-ck]')),caps:dessus(document.getElementById('cbTimers')),
       corps:parseFloat(getComputedStyle(val).fontSize),dans:vb.right<=bb.right+1&&val.scrollWidth<=val.clientWidth+1};
-    const cb=document.getElementById('cdBloc');o.bloc={txt:cb?cb.textContent.trim():'',h:cb?Math.round(cb.getBoundingClientRect().height):0,vu:!!cb&&!cb.hidden};
-    cb.click();await __acCalme(300);o.bloc.ferme=!document.querySelector('.rt-dock')&&!document.body.classList.contains('cd-on');
+    /* A1216 (amende A1178, A1180, A1187) : plus de rangée « Revenir à l'aide » en bas — la touche verte du quai dit le bloc et y ramène. */
+    const ab=document.getElementById('allBtn');o.bloc={rangee:!!document.getElementById('cdBloc'),vert:!!ab&&ab.classList.contains('dp-back'),txt:ab?ab.textContent.trim():'',h:ab?Math.round(ab.getBoundingClientRect().height):0};
+    ab.click();await __acCalme(300);o.bloc.ferme=!document.querySelector('.rt-dock')&&!document.body.classList.contains('cd-on');
     /* 320 px sous 130 % : le temps tient dans sa carte. */
     return o;});
   await page.setViewportSize({width:320,height:640});
@@ -18409,7 +18410,7 @@ await sec('v6.17 · A1176-A1177 — la conduite : un geste par rangée, « Retir
   t('A1178 · un seul bouton plein à l’écran, celui du cycle — le bloc, donc « Continuer », est couvert',r.pleins===1&&r.plein.cont!=='vu',JSON.stringify([r.pleins,r.plein.cont]));
   t('A1178 · plein écran : du haut de la fenêtre au bas, la capsule couverte (rien dit deux fois), le quai toujours touchable',r.plein.haut===0&&r.plein.bas===0&&r.plein.caps!=='vu'&&r.plein.quai,JSON.stringify(r.plein));
   t('A1178 · le temps du cycle à 60 px, dans sa carte',r.plein.corps===60&&r.plein.dans,JSON.stringify(r.plein));
-  t('A1178 · la rangée du bloc en cours dit « Revenir à l’aide » (A1180) et son nom, 44 px au moins, et elle y ramène',r.bloc.vu&&/^Revenir à l’aide.*Bloc \d+ · /.test(r.bloc.txt)&&r.bloc.h>=44&&r.bloc.ferme,JSON.stringify(r.bloc));
+  t('A1216 · plus de rangée du bloc en bas de la Conduite : la touche du quai, verte, dit « Bloc n » (44 px au moins) et y ramène',!r.bloc.rangee&&r.bloc.vert&&/Bloc \d+/.test(r.bloc.txt)&&r.bloc.h>=44&&r.bloc.ferme,JSON.stringify(r.bloc));
   t('A1178 · à 320 px et 130 % : le temps tient dans sa carte, le métronome ne le recouvre pas (A1180 : il passe dessous)',!!z&&z.deb<=0&&z.val[1]<=z.carte[1]&&z.pause<=z.carte[1]&&z.chev,JSON.stringify(z));
   await page.close();
 });
@@ -18424,7 +18425,7 @@ await sec('v6.21 · A1183-A1185 — « RACS » mène au bloc choisi, « Nouvel a
   const r=await page.evaluate(async()=>{
     const R=Runtime,f=R.fiche,d=f.timers.find(x=>x.autoloop&&x.halt),t=R.timers[d.id],o={};
     const cible=f.blocks.find(b=>b.kind==='do'&&/Non choquable/.test(b.title)),dec=f.blocks.find(b=>b.kind==='decision'),rev=f.blocks.find(b=>b.kind==='review');
-    const bas=()=>{const b=document.getElementById('cdBloc');return b?b.textContent.trim():'';};
+    const bas=()=>{const b=document.querySelector('#allBtn .dp-lbl');return b?b.textContent.trim():'';};   // A1216 : la touche du quai dit le bloc en cours
     /* Le modèle : un bloc de l'aide reste ; une revue, un id inconnu, une reprise sans arrêt partent. */
     const mg=x=>migrate(JSON.parse(JSON.stringify(Object.assign({},f,{timers:f.timers.map(y=>y.id===d.id?Object.assign({},y,x):y)})))).timers.find(y=>y.halt);
     const m1=mg({haltTo:cible.id,resumeTo:dec.id}),m2=mg({haltTo:rev.id,resumeTo:dec.id}),m3=mg({haltTo:'bzzzz9'});
@@ -18444,7 +18445,7 @@ await sec('v6.21 · A1183-A1185 — « RACS » mène au bloc choisi, « Nouvel a
     document.querySelector('[data-tmresume]').click();await __acCalme(500);
     o.rep={cur:state.nav[state.navPos]===avant,nav:state.nav.length-n0,cd:!!document.querySelector('.rt-dock.cd'),bas:bas(),run:t.running};
     /* A1187 : « Revenir à l'aide » depuis le bloc de l'arrêt — ce bloc est à l'écran, sans barre « Revenir au bloc ». */
-    document.querySelector('[data-tmhalt]').click();await __acCalme(500);document.getElementById('cdBloc').click();await __acCalme(900);
+    document.querySelector('[data-tmhalt]').click();await __acCalme(500);document.getElementById('rtClose').click();await __acCalme(900);   // A1216 : « ‹ Aide » ramène au bloc en cours
     {const el=[...document.querySelectorAll('.ov-block[data-ovb="'+cible.id+'"]')].pop(),b=el&&el.getBoundingClientRect(),q=document.getElementById('sessionDock').getBoundingClientRect();
      o.ret={ferme:!document.querySelector('.rt-dock.cd'),vu:!!b&&b.top>=0&&b.top<q.top-80,cur:!!el&&el.classList.contains('cur')};}
     document.getElementById('cbTimers').click();await __acCalme(500);document.querySelector('[data-tmresume]').click();await __acCalme(500);
@@ -18462,9 +18463,9 @@ await sec('v6.21 · A1183-A1185 — « RACS » mène au bloc choisi, « Nouvel a
      cartes d'une rangée ont une seule hauteur, qu'un geste ait ou non sa ligne d'état. */
   t('A1184, A1204 · un geste sans seconde ligne : la carte à la hauteur de celle qui a sa ligne, le nom au-dessus du compte',r.ali.some(x=>x.vide)&&r.ali.every(x=>x.ecart>=8)&&new Set(r.ali.map(x=>x.h)).size===1,JSON.stringify(r.ali));
   t('A1183 · sans lien, « RACS » ne change pas de bloc',r.sans,JSON.stringify(r.sans));
-  t('A1185 · « RACS » : le bloc choisi devient le bloc en cours (un passage de plus), la rangée du bas le dit, la Conduite reste ouverte',r.halt.cur&&r.halt.nav===1&&r.halt.cd&&/Non choquable/.test(r.halt.bas)&&r.halt.arret&&r.halt.carte,JSON.stringify(r.halt));
+  t('A1185 · « RACS » : le bloc choisi devient le bloc en cours (un passage de plus), la touche du quai le dit (A1216), la Conduite reste ouverte',r.halt.cur&&r.halt.nav===1&&r.halt.cd&&/^Bloc \d+$/.test(r.halt.bas)&&r.halt.bas!==r.bas0&&r.halt.arret&&r.halt.carte,JSON.stringify(r.halt));
   t('A1185 · « Nouvel arrêt » sans bloc de reprise : retour au bloc d’où l’on venait, le cycle repart',r.rep.cur&&r.rep.nav===2&&r.rep.cd&&r.rep.bas===r.bas0&&r.rep.run,JSON.stringify([r.rep,r.bas0]));
-  t('A1187 · « Revenir à l’aide » : la Conduite se replie et le bloc nommé est à l’écran, en cours',r.ret.ferme&&r.ret.vu&&r.ret.cur,JSON.stringify(r.ret));
+  t('A1187 · A1216 · « ‹ Aide » : la Conduite se replie et le bloc nommé est à l’écran, en cours',r.ret.ferme&&r.ret.vu&&r.ret.cur,JSON.stringify(r.ret));
   t('A1185 · « Nouvel arrêt » avec un bloc de reprise : c’est lui le bloc en cours',r.rep2,JSON.stringify(r.rep2));
   t('A1185 · la feuille du minuteur : les blocs de l’aide (sans la revue) pour l’arrêt et pour la reprise, le choisi coché',!!r.sel&&r.sel.length===r.nb+1&&/^Aucun/.test(r.sel[0])&&r.sel.some(x=>/Non choquable.*\*$/.test(x))&&!!r.sel2&&/^Celui d’où/.test(r.sel2[0])&&r.sel2.some(x=>/Analyse du rythme.*\*$/.test(x)),JSON.stringify([r.sel,r.sel2]));
   await page.close();
@@ -18484,10 +18485,10 @@ await sec('v6.19 · A1179-A1180 — la carte du cycle : ce qui vient, le signal 
     const dock=document.querySelector('.rt-dock.cd'),card=document.getElementById('tmcard-'+d.id),q=x=>card.querySelector(x),bx=e=>e.getBoundingClientRect();
     /* A1188 : hors cycle (carte sans `run`), l'arrêt du cycle n'est pas dessiné — la règle était écrasée par celle qui le dessine */
     card.classList.remove('run');const haltArret=getComputedStyle(q('.tm-halt')).display;card.classList.add('run');const haltCycle=getComputedStyle(q('.tm-halt')).display;
-    const av=q('.tm-avant'),nx=q('.tm-next'),mt=dock.querySelector('.cd-foot .tm-metro'),pa=q('.tm-halt'),pz=q('.tm-main'),cbl=document.getElementById('cdBloc'),lab=q('.tm-label'),vl=q('.tm-val');
+    const av=q('.tm-avant'),nx=q('.tm-next'),mt=dock.querySelector('.cd-foot .tm-metro'),pa=q('.tm-halt'),pz=q('.tm-main'),lab=q('.tm-label'),vl=q('.tm-val');
     const o={haltArret,haltCycle,def:[d.pre,d.metro],avant:av&&av.textContent.trim(),a:nx&&nx.querySelector('.tn-a').textContent.trim(),b:nx&&(nx.querySelector('.tn-b')||{textContent:''}).textContent.trim(),nh:nx&&bx(nx).height,
       lab:!!lab&&lab.offsetParent!==null,fond:getComputedStyle(dock).backgroundColor,carte:getComputedStyle(card).backgroundColor,
-      memeRang:!!mt&&!q('.tm-metro')&&bx(mt).left>=bx(cbl).right&&Math.abs(bx(mt).top-bx(cbl).top)<2&&bx(mt).right<=bx(dock).right,pauseRang:!!pz&&bx(pz).left>=bx(vl).right-1&&bx(pz).top>=bx(vl).top-2&&bx(pz).bottom<=bx(vl).bottom+2&&bx(pz).height>=44&&bx(pz).width>=44,barre:bx(q('.tm-bar-wrap')).height,bord:getComputedStyle(pa).borderTopWidth,mh:mt&&bx(mt).height,sousBouton:!!pa&&Math.abs(bx(pa).top-bx(nx).top)<2&&bx(pa).left>=bx(nx).right&&bx(pa).height>=44,haut:Math.round(bx(card).height),pauseVue:!!(q('.tm-main')&&q('.tm-main').offsetParent),unLigne:Math.abs(bx(av).top-bx(q('.tm-cyc')).top)<6,
+      memeRang:!!mt&&!q('.tm-metro')&&Math.abs(bx(mt).right-bx(document.getElementById('cdFoot')).right)<2&&bx(mt).right<=bx(dock).right,pauseRang:!!pz&&bx(pz).left>=bx(vl).right-1&&bx(pz).top>=bx(vl).top-2&&bx(pz).bottom<=bx(vl).bottom+2&&bx(pz).height>=44&&bx(pz).width>=44,barre:bx(q('.tm-bar-wrap')).height,bord:getComputedStyle(pa).borderTopWidth,mh:mt&&bx(mt).height,sousBouton:!!pa&&Math.abs(bx(pa).top-bx(nx).top)<2&&bx(pa).left>=bx(nx).right&&bx(pa).height>=44,haut:Math.round(bx(card).height),pauseVue:!!(q('.tm-main')&&q('.tm-main').offsetParent),unLigne:Math.abs(bx(av).top-bx(q('.tm-cyc')).top)<6,
       rappel:[...dock.querySelectorAll('.gst-r')].map(x=>x.textContent.trim()),rapLigne:[...dock.querySelectorAll('.gst-s')].every(x=>x.getBoundingClientRect().height<50),rapTaille:[...dock.querySelectorAll('.gst-s')].every(x=>new Set([...x.querySelectorAll('.gst-log,.cn-ago,.gst-r')].map(e=>getComputedStyle(e).fontSize)).size<=1)};
     /* Le métronome : un toucher l'allume (le point bat), un second l'éteint ; en pause il se tait. */
     mt.click();await __acCalme(250);o.on=[mt.getAttribute('aria-pressed'),document.getElementById('cdFoot').classList.contains('metro'),metroBpm()];
@@ -18547,9 +18548,9 @@ await sec('v6.19 · A1179-A1180 — la carte du cycle : ce qui vient, le signal 
   t('A1182 · « RACS » seul au repos ; après un toucher trop bref, « maintenir » s’écrit à sa place, le bouton ne change pas de taille',bh.sub==='maintenir'&&repos&&mot,JSON.stringify([bh.sub,repos,mot]));}
   /* Très étroit : rien ne se recouvre, rien n'est coupé. */
   await page.setViewportSize({width:320,height:640});
-  const z=await page.evaluate(async()=>{applyZoom(130);await __acCalme(500);const c=document.querySelector('.rt-dock.cd .tm-big'),bx=e=>e.getBoundingClientRect(),m=document.querySelector('.cd-foot .tm-metro'),cb=document.getElementById('cdBloc'),p=c.querySelector('.tm-halt'),a=c.querySelector('.tn-a'),k=bx(c);
-    return {recouvre:!(bx(cb).right<=bx(m).left+1),coupe:a.scrollWidth>a.clientWidth+1,dans:bx(m).right<=k.right+1&&bx(p).left>=k.left-1&&bx(cb).width>=100,cyc:bx(c.querySelector('.tm-cyc')).height};});
-  t('A1179 · à 320 px et 130 % : « Revenir à l’aide » et le métronome ne se recouvrent pas, le libellé du bouton n’est pas coupé, « Cycle 1 » sur une ligne',!z.recouvre&&!z.coupe&&z.dans&&z.cyc<30,JSON.stringify(z));
+  const z=await page.evaluate(async()=>{applyZoom(130);await __acCalme(500);const c=document.querySelector('.rt-dock.cd .tm-big'),bx=e=>e.getBoundingClientRect(),m=document.querySelector('.cd-foot .tm-metro'),p=c.querySelector('.tm-halt'),a=c.querySelector('.tn-a'),k=bx(c);
+    return {recouvre:bx(m).left<k.left-1,coupe:a.scrollWidth>a.clientWidth+1,dans:bx(m).right<=k.right+1&&bx(p).left>=k.left-1,cyc:bx(c.querySelector('.tm-cyc')).height};});
+  t('A1179 · à 320 px et 130 % : le métronome tient dans la largeur (A1216 : seul dans sa rangée), le libellé du bouton n’est pas coupé, « Cycle 1 » sur une ligne',!z.recouvre&&!z.coupe&&z.dans&&z.cyc<30,JSON.stringify(z));
   await page.close();
 });
 /* ══ v6.21.4 · A1189 — LE MÉTRONOME S'ENTEND, TIENT PAGE MASQUÉE, ET REVIENT APRÈS UNE AUTRE APPLICATION ═════════════ */
@@ -19026,6 +19027,70 @@ await sec('A1213-A1215 · bande du fil, zoom et glissement, Page au téléphone'
     const k=document.querySelector('[data-alltab="page"]');if(k){k.click();await __acCalme(500);}
     return {ong,page:!!document.querySelector('.sv-sheet')};});
   t('A1215 · au téléphone, « Tout voir » offre de nouveau la Page, et elle se dessine',b.ong==='Liste|Page|Schéma'&&b.page,JSON.stringify(b));
+  await page.close();
+});
+/* A1216-A1219 (lot v6.28) — la Conduite dans le même mouvement que le bloc et « Tout voir » ; le pincer ; la ligne
+   « Parcours » de la Frise. */
+await sec('A1216-A1219 · Conduite ⇄ Tout voir, pincer, ligne « Parcours »', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await ouvrirFiche(page,/Arrêt cardiaque/);await demarrerSession(page);await calme(page,300);
+  const a=await page.evaluate(async()=>{const o={},R=Runtime,ids=flowPlan(R.fiche).order;
+    navAdvance(ids[1],false);await __acCalme(200);render();await __acCalme(300);
+    const ab=document.getElementById('allBtn'),lbl=()=>ab.querySelector('.dp-lbl').textContent.trim();
+    o.av={vert:ab.classList.contains('dp-back'),lbl:lbl()};
+    document.getElementById('cbTimers').click();await new Promise(r=>setTimeout(r,40));   // horloge : on lit l'animation en cours
+    const d=document.querySelector('.rt-dock.cd');o.zoom=!!d&&d.classList.contains('zm-cd');await __acCalme(500);
+    const fil=document.querySelector('.rt-dock.cd [data-cdfil]'),hd=document.querySelector('.rt-dock.cd .cd-top');
+    o.cd={fil:!!fil,sousTete:!!fil&&!!hd&&fil.getBoundingClientRect().top>=hd.getBoundingClientRect().bottom-1,
+      bouton:!!fil&&fil.tagName==='BUTTON'&&!fil.querySelector('button')&&fil.getBoundingClientRect().height>=44,
+      rangee:!!document.getElementById('cdBloc'),vert:ab.classList.contains('dp-back'),lbl:lbl(),ici:!!fil&&!!fil.querySelector('.fil-p.ici')};
+    /* le fil mène à « Tout voir » ; la capsule y rouvre la Conduite ; la touche verte ramène au bloc */
+    fil.click();await __acCalme(500);o.tout={mode:state.readMode,cd:document.body.classList.contains('cd-on'),vert:ab.classList.contains('dp-back')};
+    document.getElementById('cbTimers').click();await __acCalme(500);o.retourCd=document.body.classList.contains('cd-on')&&state.readMode==='static';
+    ab.click();await __acCalme(700);
+    const cur=[...document.querySelectorAll('.ov-block.cur')].pop(),q=document.getElementById('sessionDock').getBoundingClientRect(),b=cur&&cur.getBoundingClientRect();
+    o.bloc={mode:state.readMode,cd:document.body.classList.contains('cd-on'),vert:ab.classList.contains('dp-back'),vu:!!b&&b.top>=0&&b.top<q.top-60};
+    /* « ‹ Aide » : même chose */
+    document.getElementById('cbTimers').click();await __acCalme(400);document.getElementById('rtClose').click();await __acCalme(500);
+    o.aide=!document.body.classList.contains('cd-on')&&state.readMode==='overview';
+    return o;});
+  t('A1216 · la Conduite à l’écran, la touche du quai est verte et dit le bloc en cours ; au bloc, elle redit « Tout voir »',!a.av.vert&&a.av.lbl==='Tout voir'&&a.cd.vert&&/^Bloc \d+$/.test(a.cd.lbl),JSON.stringify([a.av,a.cd]));
+  t('A1216 · le fil sous la tête de la Conduite, un seul bouton de 44 px au moins, ICI marqué ; la rangée du bas est retirée',a.cd.fil&&a.cd.sousTete&&a.cd.bouton&&a.cd.ici&&!a.cd.rangee,JSON.stringify(a.cd));
+  t('A1216 · le fil mène droit à « Tout voir », la capsule y rouvre la Conduite, la touche verte ramène au bloc en cours, à l’écran',a.tout.mode==='static'&&!a.tout.cd&&a.tout.vert&&a.retourCd&&a.bloc.mode==='overview'&&!a.bloc.cd&&!a.bloc.vert&&a.bloc.vu&&a.aide,JSON.stringify([a.tout,a.retourCd,a.bloc,a.aide]));
+  t('A1217 · la Conduite naît de la capsule (zoom), mouvement non réduit',a.zoom,JSON.stringify(a.zoom));
+  /* A1218 — le pincer : court, il revient ; long, il bascule ; écarter sur la Liste revient au bloc. */
+  const b=await page.evaluate(async()=>{
+    const pinch=async(sel,d0,d1)=>{const el=document.querySelector(sel);const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=Math.min(r.top+160,innerHeight/2);
+      const T=(id,x)=>new Touch({identifier:id,target:el,clientX:x,clientY:cy});
+      const ev=(type,d)=>{const ts=d==null?[]:[T(1,cx-d/2),T(2,cx+d/2)];el.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches:ts,targetTouches:ts,changedTouches:ts.length?ts:[T(1,cx),T(2,cx)]}));};
+      ev('touchstart',d0);let mid='';for(let i=1;i<=6;i++){ev('touchmove',d0+(d1-d0)*i/6);if(i===3)mid=(document.querySelector('.ov-wrap,.care-flat,.sv-wrap')||{style:{}}).style.transform;}
+      ev('touchend',null);await __acCalme(500);return {mid,mode:state.readMode};};
+    const o={};o.court=await pinch('.ov-wrap,.care-flat',200,180);o.long=await pinch('.ov-wrap,.care-flat',200,110);
+    const li=document.querySelector('[data-alltab="liste"]');if(li)li.click();await __acCalme(400);
+    o.liste=!!document.querySelector('.all-liste');o.ecart=await pinch('.all-liste',140,240);
+    /* hors session : rien */
+    return o;});
+  t('A1218 · pincer : la vue suit les doigts ; en deçà de la moitié elle revient, au-delà « Tout voir » s’ouvre ; écarter sur la Liste revient au bloc',/scale\(0\.9/.test(b.court.mid)&&b.court.mode==='overview'&&b.long.mode==='static'&&b.liste&&b.ecart.mode==='overview',JSON.stringify(b));
+  /* A1219 — la ligne « Parcours » : chaque passage daté, rangé avec la session, relu borné. */
+  await page.setViewportSize({width:1180,height:820});await calme(page,300);
+  const c=await page.evaluate(async()=>{const R=Runtime,ids=flowPlan(R.fiche).order,o={};
+    for(const i of [2,1,2]){navAdvance(ids[i],false);await Promise.resolve();}
+    o.parc=R.parc.map(p=>p.b===ids[0]?1:ids.indexOf(p.b)+1);o.t0=R.parc[0].t===R.startedAt;o.croit=R.parc.every((p,i)=>!i||p.t>=R.parc[i-1].t);
+    const sn=snapshotSession(R,true);o.snap=Array.isArray(sn.parc)&&sn.parc.length===R.parc.length;
+    const sz=sanitizeSession(JSON.parse(JSON.stringify(Object.assign({},sn,{parc:sn.parc.concat([{s:'x',b:'__proto__',t:1},{s:5,b:'ok1',t:sn.startedAt+1e12},'z',{s:6,b:'bq',t:sn.startedAt+10}])}))));
+    o.borne=sz.parc.length===sn.parc.length+1&&sz.parc.every(p=>typeof p.s==='number'&&typeof p.t==='number');
+    state.cdFull=true;state.cdVue='f';render();await __acCalme(500);
+    const row=document.querySelector('.cfz-r.cfz-pc'),segs=row?[...row.querySelectorAll('.cfz-seg.pc')]:[];
+    o.row={vu:!!row,premier:!!row&&row.previousElementSibling&&row.previousElementSibling.classList.contains('cfz-ax'),n:segs.length,cur:segs.filter(x=>x.classList.contains('cur')).length,dernier:!!segs.length&&segs[segs.length-1].classList.contains('cur'),txt:row?row.querySelector('.cfz-n').textContent.trim():''};
+    /* partage : rien de daté ne voyage */
+    o.partage=!/parc/.test(JSON.stringify(shareSnap(R)));
+    state.cdFull=false;render();return o;});
+  t('A1219 · chaque passage est daté par la porte du parcours (le premier à l’heure du début), dans l’ordre',c.parc.join(',')==='1,2,3,2,3'&&c.t0&&c.croit,JSON.stringify(c));
+  t('A1219 · le parcours daté s’enregistre avec la session et se relit borné (entrées impropres écartées)',c.snap&&c.borne,JSON.stringify([c.snap,c.borne]));
+  t('A1219 · la Frise a sa ligne « Parcours » en tête, un segment par passage, le dernier ICI ; rien de daté dans le partage',c.row.vu&&c.row.premier&&c.row.n===5&&c.row.cur===1&&c.row.dernier&&/^Parcours/.test(c.row.txt)&&c.partage,JSON.stringify(c.row));
   await page.close();
 });
 const bilanSec=sec.bilan();
