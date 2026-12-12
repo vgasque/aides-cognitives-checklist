@@ -518,7 +518,7 @@ const E2=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
 t('essai : la hachure est posée sur le bandeau', E2.classe&&E2.hachure==='1', JSON.stringify(E2.hachure));
 t('… et sur la barre, pour le relais au défilement', E2.barre);
 t('AUCUNE étiquette de bandeau (la barre porte déjà les mots)', E2.etiquetteCachee);
-t('… les mots sont bien dans la barre', /Aperçu/.test(E2.pilule)&&/rien n’est enregistré/.test(E2.badge),
+t('… les mots sont bien dans la barre', /Essai/.test(E2.pilule)&&/rien n’est enregistré/.test(E2.badge),
   E2.pilule+' | '+E2.badge);
 t('COÛT NUL en hauteur de bandeau', E2.hauteur===E2.hAvant, `${E2.hAvant} → ${E2.hauteur}`);
 

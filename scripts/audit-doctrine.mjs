@@ -1097,7 +1097,7 @@ for (const w of [320, 390, 820]) {   // 820 : la Page, là où elle est encore o
      DESTINATION, il ne BOUGE PAS d'un pixel (ni lui ni la rangée), et l'excursion n'écrit PAS la
      préférence — regarder n'est pas régler. */
   t(`${w} · le contrôle nomme sa DESTINATION, à l'aller comme au retour`,
-    r.seg[0]==='Tout voir'&&r.segRetour==='Un bloc', `${r.seg[0]} → ${r.segRetour}`);
+    r.seg[0]==='Tout voir'&&/^(Bloc )?\d+$/.test(r.segRetour), `${r.seg[0]} → ${r.segRetour}`);   // A1208 : le retour dit « Bloc n » (« n » sous zw360)
   if(w<700)t(`${w} · … et il ne bouge pas d'un pixel (ni lui, ni la rangée)`,   // propriété du quai du téléphone ; à 820 la colonne se replie (A981)
     r.xAv===r.xAp&&r.hAv===r.hAp, `x ${r.xAv}→${r.xAp}, rangée ${r.hAv}→${r.hAp}`);
   t(`${w} · … et l'excursion n'écrit pas la préférence`,
@@ -6559,10 +6559,12 @@ await sec('v5.6 · « Diagnostic confirmé » vit dans le journal, en tête', as
   await page.goto(`http://localhost:${port}/index.html`);
   await amorce(page); await ouvrirFiche(page, /Anaphylaxie/);
   const lire = () => page.evaluate(() => {
-    const rl = main.querySelector('.ov-runline'), j = main.querySelector('.ov-journal');
+    /* A1206 : en session au téléphone, le FIL prend la place de la bulle ; sa pastille d'historique (`.fil-h`) déplie
+       la même carte et dit la même chose dans son nom accessible. */
+    const rl = main.querySelector('.ov-runline') || main.querySelector('.ov-prog button.fil-h'), j = main.querySelector('.ov-journal');
     return { carte: !!main.querySelector('.conf-block.entry'),
       flux: !!main.querySelector('.conf-block:not(.entry):not(.fold-card)'),   /* v5.30 : cartes dépliables à part */
-      lbl: rl ? rl.textContent.replace(/\s+/g, ' ').trim() : null,
+      lbl: rl ? (rl.classList.contains('fil-h') ? rl.getAttribute('aria-label') : rl.textContent).replace(/\s+/g, ' ').trim() : null,
       enTete: !!(rl && (rl.closest('.ov-prog') || (j && j.firstElementChild && j.firstElementChild.contains(rl)))),   /* A369 : la bulle vit sur la ligne « Parcours » */
       y: rl ? Math.round(rl.getBoundingClientRect().top + window.scrollY) : null,
       rangees: [...main.querySelectorAll('.ov-hist .ovh-row:not(.ovh-crit)')].length,
@@ -6585,11 +6587,11 @@ await sec('v5.6 · « Diagnostic confirmé » vit dans le journal, en tête', as
     const n = main.querySelector('[data-ovnext]'); if (n) n.click(); await __acCalme(500); });
   const d1 = await lire();
   t('témoin : la ligne-bilan des blocs faits l\'a bien absorbée',
-    /^Historique · 1 bloc$/.test((d1.lbl || '').trim()), d1.lbl);   // A571 : « Historique · n blocs », la confirmation est DEDANS (rangée en tête du déplié)
+    /^Historique (· 1 bloc$|: 1 bloc fait)/.test((d1.lbl || '').trim()), d1.lbl);   // A1206 : le nom accessible de la pastille du fil   // A571 : « Historique · n blocs », la confirmation est DEDANS (rangée en tête du déplié)
   t('… et la ligne n\'a pas déménagé (A107)',
     d1.enTete === true && d1.y != null && Math.abs(d1.y - d0.y) <= 2, `${d0.y} → ${d1.y} px`);
 
-  await page.evaluate(() => main.querySelector('.ov-runline').click());
+  await page.evaluate(() => (main.querySelector('.ov-runline') || main.querySelector('.ov-prog button.fil-h')).click());
   await calme(page, 300);
   const ouv = await lire();
   t('dépliée : une RANGÉE, comme les blocs — pas les critères en vrac',
@@ -17293,7 +17295,7 @@ await sec('Session · A918-A919 ⚡ reste vive dans sa complication ; la barre d
   await page.evaluate(async()=>{window.scrollTo(0,0);await __acCalme(200);document.getElementById('allBtn').click();await __acCalme(500);});
   await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await calme(page,600);
   const tout=await vu();
-  t('A919 · témoin : en « Tout voir », la page a défilé et la touche dit « Un bloc »',/Un bloc/.test(tout.touche)&&tout.y>100,JSON.stringify(tout));
+  t('A919 · témoin : en « Tout voir », la page a défilé et la touche dit « Bloc n »',/Bloc \d+/.test(tout.touche)&&tout.y>100,JSON.stringify(tout));   // A1208
   t('A919 · … et la barre se TAIT : la touche du quai est déjà le retour',!tout.vue,JSON.stringify(tout));
   await page.close();
 });
@@ -18892,6 +18894,68 @@ await sec('v6.26 · A1204 — une seule Conduite : téléphone, colonne, plein �
   const c=await page.evaluate(()=>({full:cdFull(),cdv:!!document.querySelector('.cdv'),cdx:!!document.querySelector('.cdx'),ro:document.body.classList.contains('cd-ro')}));
   t('A1204 · le retour système ferme le mode étendu et rend la colonne (cadenas levé)',!c.full&&c.cdv&&!c.cdx&&!c.ro,JSON.stringify(c));
   await page.close();}
+});
+/* A1206-A1209 (lot v6.27) — le fil, l'aperçu, la touche « Bloc n », un toucher qui montre. Témoins de PROPRIÉTÉ :
+   regarder ne coche rien et ne change pas le parcours ; toute avancée ferme l'aperçu ; la carte en cours reste dans la
+   page (un geste compté pendant l'aperçu coche son étape) ; la touche ramène au passage EN COURS ; le retour système
+   ferme l'aperçu ; dans « Tout voir », un toucher montre et seul « Aller à ce bloc » fait avancer. */
+await sec('A1206-A1209 · le fil, l’aperçu, la touche « Bloc n »', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await ouvrirFiche(page,/Arrêt cardiaque/);await demarrerSession(page);await calme(page,300);
+  const a=await page.evaluate(async()=>{const o={};
+    const sig=()=>JSON.stringify([state.nav,state.navSeq,Object.keys(state.checked).filter(k=>state.checked[k]).sort()]);
+    o.fil=!!document.querySelector('.ov-prog .fil');
+    o.ici=(document.querySelector('.fil [data-filici]')||{}).textContent||'';
+    const s0=sig();
+    const p=document.querySelector('.fil [data-filpk]');o.suite=!!p;if(p)p.click();await __acCalme(400);
+    const c=document.getElementById('pkCard');o.peek=!!state.peek&&!!c;
+    o.tag=c?/APERÇU/i.test((c.querySelector('.pk-tag')||{}).textContent||''):false;
+    o.cmd=c?c.querySelectorAll('[data-ck],input,[role=checkbox],[data-ovnext],[data-ovopt],[data-cninc]').length:-1;
+    o.curDansPage=!!document.querySelector('.ov-block.cur');o.journalMasque=!!document.querySelector('.ov-journal[hidden]');
+    o.touche=(document.querySelector('#allBtn .dp-lbl')||{}).textContent;o.vert=document.getElementById('allBtn').classList.contains('dp-back');
+    o.barre=!!document.querySelector('#blkReturn .bkr')&&!document.getElementById('blkReturn').hidden;
+    if(c)c.querySelectorAll('li,.pk-t,.pk-h').forEach(e=>e.click());await __acCalme(300);
+    o.rien=sig()===s0&&!!state.peek;
+    /* un geste compté pendant l'aperçu coche toujours l'étape de la carte en cours */
+    const li=document.querySelector('.ov-block.cur li[data-ck]');o.gst=typeof gstLi==='function'&&!!li;
+    document.getElementById('allBtn').click();await __acCalme(500);
+    o.ferme=!state.peek&&!document.getElementById('pkCard');o.toucheApres=(document.querySelector('#allBtn .dp-lbl')||{}).textContent;
+    const cur=document.querySelector('.ov-block.cur'),r=cur&&cur.getBoundingClientRect();o.pose=!!r&&r.top>=0&&r.top<window.innerHeight;
+    /* toute avancée ferme l'aperçu */
+    const p2=document.querySelector('.fil [data-filpk]');if(p2)p2.click();await __acCalme(300);
+    const av=!!state.peek;navAdvance(flowPlan(state.fiche).order[1]);renderOvOnly();await __acCalme(300);
+    o.navBout=av&&!state.peek&&!document.getElementById('pkCard')&&!document.querySelector('.ov-journal[hidden]');
+    return o;});
+  t('A1206 · en session au téléphone, le fil est sur la ligne du parcours, ICI dit le numéro',a.fil&&/\d/.test(a.ici),JSON.stringify(a));
+  t('A1207 · toucher une suite ouvre l’aperçu : « APERÇU », aucune commande, la carte en cours reste dans la page (masquée)',
+    a.suite&&a.peek&&a.tag&&a.cmd===0&&a.curDansPage&&a.journalMasque,JSON.stringify(a));
+  t('A1208 · … la touche dit « Bloc n » en vert, la barre de retour se tait',/^Bloc \d+$/.test(a.touche||'')&&a.vert&&!a.barre,JSON.stringify(a));
+  t('A1207 · toucher dans l’aperçu ne coche rien et ne change pas le parcours',a.rien,JSON.stringify(a));
+  t('A1208 · la touche ferme l’aperçu et pose la carte en cours ; elle redit « Tout voir »',a.ferme&&a.pose&&a.toucheApres==='Tout voir',JSON.stringify(a));
+  t('A1207 · une avancée du parcours ferme l’aperçu (`navBout`)',a.navBout,JSON.stringify(a));
+  /* le retour système */
+  await page.evaluate(async()=>{const p=document.querySelector('.fil [data-filpk]');if(p)p.click();await __acCalme(300);});
+  const ouvert=await page.evaluate(()=>!!state.peek);
+  await page.goBack();await calme(page,600);
+  const b=await page.evaluate(()=>({peek:!!state.peek,lu:state.view==='read'}));
+  t('A1207 · le retour système ferme l’aperçu et reste dans l’aide',ouvert&&!b.peek&&b.lu,JSON.stringify({ouvert,...b}));
+  /* Tout voir : un toucher montre, « Aller à ce bloc » avance */
+  await page.setViewportSize({width:1180,height:820});await calme(page,500);
+  const c=await page.evaluate(async()=>{const o={};
+    if(state.readMode!=='static'){document.getElementById('allBtn').click();await __acCalme(500);}
+    const k=document.querySelector('[data-alltab="page"]');if(k){k.click();await __acCalme(500);}
+    const n0=state.nav.length,tgt=flowPlan(state.fiche).order.find(i=>!state.nav.includes(i));
+    const el=document.querySelector('.sv-wrap [data-svgo="'+CSS.escape(tgt)+'"]');o.cell=!!el;
+    if(el)el.click();await __acCalme(500);
+    o.montre=!!state.peek&&state.peek.id===tgt&&state.nav.length===n0;
+    const g=document.querySelector('[data-pkgo]');o.go=!!g;if(g)g.click();await __acCalme(500);
+    o.avance=state.nav.length===n0+1&&state.nav[state.nav.length-1]===tgt&&!state.peek;
+    return o;});
+  t('A1209 · en « Tout voir », toucher une cellule d’un bloc jamais atteint le montre sans avancer',c.cell&&c.montre,JSON.stringify(c));
+  t('A1209 · … « Aller à ce bloc » le fait entrer dans le parcours et ferme l’aperçu',c.go&&c.avance,JSON.stringify(c));
+  await page.close();
 });
 const bilanSec=sec.bilan();
 await br.close();srv.close();
