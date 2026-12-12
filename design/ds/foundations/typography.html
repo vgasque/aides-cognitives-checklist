@@ -10908,6 +10908,9 @@
   body.cd-ro #sessionDock{display:none}   /* le quai aussi : l'appareil posé ne fait que montrer ; le cadenas de la tête rend la main */
   .rt-dock.cd .cdx.ro :is(.cdx-g,.cdx-f){pointer-events:none}
   /* La frise : une rangée par chose qui tourne — sa valeur, son nom, puis sa piste sur l'axe du temps. */
+  .cdx-gb{display:flex;flex-wrap:wrap;gap:12px}
+  .rt-dock.cd .cdx-gb .cn-btn.gst-go{flex:1 1 0;min-width:0;min-height:56px;padding-inline:16px;border-radius:var(--r-4);font-size:var(--t-step-l)}
+  .cdx-gb .cn-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cdx-fz{padding:10px 20px 14px;border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work);overflow:hidden}
   .cfz-r{display:grid;grid-template-columns:72px 168px minmax(0,1fr);column-gap:16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
   .cfz-r.cfz-ax{border-top:0;padding:0 0 6px}

@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## [6.26.1] — 2026-12-12
+Correctif de la Conduite en « Plein écran » (A1205, `docs/decisions/lot-v6-26-1.md`). Rien à faire sur le serveur ;
+aucun changement du modèle.
+
+- **La Frise ne fige plus la page** : une fois « Frise » choisie, « Cartes », « Lecture seule » et « Côte à côte » ne
+  répondaient plus (un halo invisible, emprunté par erreur aux boutons de zoom, couvrait la tête). Ils répondent.
+- **Les gestes se notent en Frise** : une rangée de boutons « ＋ 1 Adrénaline », « ＋ 1 Chocs délivrés »… entre le
+  cycle et la frise ; masquée en « Lecture seule ».
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.26.0] — 2026-12-12
 Une seule Conduite (A1204, `docs/decisions/lot-v6-26.md`) : le mode Moniteur et la Conduite fusionnent, au choix de
 l'auteur. Rien à faire sur le serveur ; aucun changement du modèle.
@@ -266,12 +276,3 @@ Trois retours de l'auteur (A1184 à A1186, `docs/decisions/lot-v6-21-1.md`). Rie
   chiffre. La carte garde la même hauteur.
 - **Le prompt pour créer une aide avec une IA** réserve l'écran de Conduite à l'urgence vitale absolue : pas de
   compteur ni de cycle pour une simple réévaluation.
-
-## [6.21.0] — 2026-12-07
-L'arrêt du cycle fait le lien avec l'aide (A1183, `docs/decisions/lot-v6-21.md`). Rien à faire sur le serveur.
-
-- **« RACS » peut ouvrir une complication de l'aide** (par exemple les soins après RACS) : son bloc devient le bloc en
-  cours et la rangée du bas de la Conduite le dit. La Conduite reste ouverte, l'écran ne saute pas.
-- **« Nouvel arrêt » ramène au bloc où l'on était**, avec ses coches.
-- Le lien se choisit dans la feuille du minuteur du cycle (« « RACS » ouvre la complication »). Sans choix, rien ne
-  change. L'aide d'exemple n'a pas encore ce lien.
