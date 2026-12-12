@@ -333,7 +333,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-X3KgMt6kbSDFIEhZIhW1Uma3YVfrbdUbgPNUw8WFsPk='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-C66f5o+A9nu7wltmNF+OC2UnhApqYLriLjjOBg/j90E='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -7042,17 +7042,24 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* §8 fin d'algorithme : état annoncé + la session CONTINUE (Terminer ≠ terminer la session). */
   .flow-end{margin-top:16px;padding:14px;text-align:center;border:2px solid var(--done-line);border-radius:8px;color:var(--ok);font-size:15px;font-weight:800;letter-spacing:1px}
   /* ----- Vue d'ensemble du mode crise (v4.6.0) : tous les blocs à la suite ----- */
-  /* Entrée du contenu à la bascule de mode (v4.21.0) : mêmes keyframes/durée/courbe que la
-     bascule de section de l'accueil (secInL/R) — transform/opacity SEULEMENT (compositeur :
-     NON BLOQUANT, la vue reste utilisable pendant les 300 ms, aucune attente imposée).
-     Enveloppé dans no-preference : sous prefers-reduced-motion les classes sont INERTES et
-     aucun animationend ne les retire. (L'ancienne garde #plPin — fixed dans un ancêtre
-     transformé — a disparu avec la pile synthétique, v4.22.1 : les cartes épinglées sont en
-     position:sticky, insensible au containing block créé par un transform.) */
+  /* A1214 — LES DEUX GESTES DE LA MAQUETTE « Prototype » (lot v6.27), aux valeurs de la planche. Bloc ⇄ « Tout voir »
+     est un ZOOM, plus un glissement : « Tout voir » arrive de 110 % (on recule pour voir l'ensemble), le bloc de 88 %
+     (on s'approche), 240 ms sur la courbe `--ease-out`, le fondu en 200 ms ; l'origine est le bloc qu'on regardait
+     (`--zo`, posée par le script), sinon le haut du tiers. L'aperçu GLISSE de 40 px du côté où il se trouve (une suite
+     arrive de droite, un passage fait de gauche), 220 ms, fondu en 160 ms ; refermé, le bloc en cours revient du
+     côté opposé. Transform et opacité seulement : rien n'attend la fin. Mouvement réduit : le seul fondu, 120 ms. */
+  @keyframes zmT{from{transform:scale(1.1)}}
+  @keyframes zmB{from{transform:scale(.88)}}
+  @keyframes zmF{from{opacity:0}}
+  @keyframes pkR{from{transform:translateX(40px)}}
+  @keyframes pkL{from{transform:translateX(-40px)}}
   @media (prefers-reduced-motion:no-preference){
-    .rm-anim-l{animation:secInL .3s cubic-bezier(.25,.1,.25,1)}
-    .rm-anim-r{animation:secInR .3s cubic-bezier(.25,.1,.25,1)}
+    .zm-tout{transform-origin:var(--zo,50% 40%);animation:zmT 240ms var(--ease-out),zmF 200ms ease}
+    .zm-bloc{transform-origin:var(--zo,50% 30%);animation:zmB 240ms var(--ease-out),zmF 200ms ease}
+    .pk-in-r{animation:pkR 220ms var(--ease-out),zmF 160ms ease}
+    .pk-in-l{animation:pkL 220ms var(--ease-out),zmF 160ms ease}
   }
+  @media (prefers-reduced-motion:reduce){.zm-tout,.zm-bloc,.pk-in-r,.pk-in-l{animation:zmF 120ms linear}}
   /* Section de bloc : pastille bleu = position, vert ✓ = complet, JAMAIS d'ambre/rouge (registres
      d'alerte) ; la décision garde sa carte ambrée. La carte est une SURFACE (v4.74.2, `--work`) ;
      depuis la maquette v5.6 le liseré 4 px et le cadre bleu du courant sont RETIRÉS — la position
@@ -7168,6 +7175,15 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .fil-all{flex:none;width:40px;height:40px;padding:0;border:0;border-radius:var(--r-2);background:var(--amb-2);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
   .fil-all::after{content:"";position:absolute;inset:-2px}
   html.zw360 .fil-s{width:6px}
+  /* A1213 — sur tablette et au bureau (palier zw700 levé), le fil est une BANDE posée au-dessus de la carte, à sa
+     largeur : matière de carte, filet, le compte « x/y étapes » sur la même ligne, juste avant le document. Au
+     téléphone, la ligne nue et le compte dessous ne changent pas. */
+  html:not(.zw700) .ov-prog.has-fil,html:not(.zw700) .sv-wrap>.fil{flex-wrap:nowrap;gap:12px;box-sizing:border-box;min-height:56px;padding:4px 4px 4px 8px;background:var(--work);border:1px solid var(--line);border-radius:var(--r-3)}
+  html:not(.zw700) .ov-prog.has-fil{margin:0 0 12px}
+  html:not(.zw700) .sv-wrap>.fil{margin:0 0 12px}
+  html:not(.zw700) .ov-prog.has-fil>.fil{display:contents}
+  html:not(.zw700) .ov-prog.has-fil>.ovp-n{order:1;flex:none;text-align:right}
+  html:not(.zw700) .ov-prog.has-fil .fil-all{order:2}
   /* A1207 — L'APERÇU (planche « Aperçu ») : une carte sans commande, bord TIRETÉ, « APERÇU » écrit — jamais la
      couleur seule pour la distinguer de la carte en cours (bord plein bleu, « EN COURS »). */
   .pk-card{background:var(--work);border:2px dashed var(--ink-3);border-radius:var(--r-4);padding:14px 16px 16px;margin:0 0 10px;scroll-margin-top:72px}
@@ -9746,14 +9762,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* Transition de CONTENU entre sections : la nouvelle liste entre en glissement + fondu (dans le
      sens de la bascule). transform/opacity seulement -> aucune interaction bloquée pendant l'animation. */
   @keyframes secInL{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
-  @keyframes secInR{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
   /* ⚠ LA BASCULE Tout / Aides / Protocoles N'ANIME PLUS (v5.6, demande de l'auteur). `.sec-anim-l`
      et `.sec-anim-r` sont PURGÉES avec leur mécanique (règle 14) : c'est un changement de FILTRE,
      pas une navigation — la liste reste la même liste, seule sa clé change, et l'y faire glisser
      lui donnait l'allure d'un changement d'écran. Le glissement de la pastille du sélecteur suffit
      à accuser le geste, et il est, lui, la manipulation directe.
-     Les keyframes `secInL/R` RESTENT : elles servent encore la pile de retour (`main.back-anim`)
-     et la bascule de format en lecture (`.rm-anim-l/r`), qui sont deux vraies navigations. */
+     `secInL` RESTE (`secInR` est purgée, A1214) : elle sert encore la pile de retour (`main.back-anim`), une vraie
+     navigation ; la bascule de format en lecture (ex-`.rm-anim-l/r`) est un zoom depuis A1214 (`.zm-tout`, `.zm-bloc`). */
   @media (prefers-reduced-motion:reduce){.seg-pill,.seg-btn{transition:none}ol.steps li.done .box svg,.pinbtn.on.pop svg,li.md-task.done .md-tkbox svg{animation:none}}
   /* ----- Contenu rédigé des protocoles (mini-Markdown) : lecture + éditeur ----- */
   .md-body{line-height:1.55;font-size:15px}
@@ -12460,7 +12475,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.27.1';
+const APP_VERSION='6.27.2';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -22053,7 +22068,7 @@ function setSection(s,keepQuery,opts){opts=opts||{};
   {const y=_homeScroll[s]||0;const sc=main.querySelector('.home-main');
    if(mqHomeWide.matches&&sc)sc.scrollTop=y;else window.scrollTo(0,y);}
   /* (Plus d'animation de contenu ici : changer de cran est un changement de FILTRE, pas une
-     navigation — cf. le commentaire de `secInL/R` dans la feuille. `dir` reste calculé pour la
+     navigation — cf. le commentaire de `secInL` dans la feuille. `dir` reste calculé pour la
      pastille du sélecteur, qui glisse, elle.) */
 }
 // Barre BIBLIOTHÈQUE en chips (accueil ÉTROIT, visible seulement connecté) : Perso + bibliothèques
@@ -32498,6 +32513,12 @@ function peekCardHtml(f){const pk=state.peek,b=(f.blocks||[]).find(x=>x&&x.id===
 /* Le parcours a changé (avancée, reprise, réponse, recommencer, partage) : l'aperçu se ferme. Le re-rendu reste à
    l'appelant, comme pour `navAdvance`. */
 function navBout(){if(state.peek){state.peek=null;_histSync();}}
+/* A1214 — pose une classe d'entrée et la retire à la fin de SON mouvement (le fondu, plus court, finit avant : il ne
+   doit pas couper le zoom ni le glissement) ; filet de 400 ms si aucune animation ne court (mouvement réduit). */
+function animIn(el,cls,vars){if(!el)return;el.classList.remove('zm-tout','zm-bloc','pk-in-r','pk-in-l');void el.offsetWidth;el.classList.add(cls);
+  let t=0;const off=e=>{if(e&&(e.target!==el||e.animationName==='zmF'))return;clearTimeout(t);el.classList.remove(cls);
+    (vars||[]).forEach(v=>el.style.removeProperty(v));el.removeEventListener('animationend',off);};
+  el.addEventListener('animationend',off);t=setTimeout(off,400);}
 function peekRepaint(){const f=state.fiche;if(!f)return;
   if(readModeOf(f)==='static')renderSvOnly();else if(hasFlow(f))renderOvOnly();else render();
   allBtnSync();syncBlkReturn();_histSync();}
@@ -32509,12 +32530,14 @@ function peekOpen(id,idx){const f=state.fiche;if(!f||!(f.blocks||[]).some(b=>b&&
   /* On pose le FIL (ou, sans fil, la carte) sous les couches collantes : la ligne qui dit où l'on est reste visible
      au-dessus de ce qu'on regarde. */
   const fl=main.querySelector('.ov-prog.has-fil,.sv-wrap>.fil');
-  if(c){ovScrollEl(fl||c);c.focus({preventScroll:true});}}   // navigation DEMANDÉE d'un toucher (règle 11 respectée)
+  if(c){ovScrollEl(fl||c);c.focus({preventScroll:true});animIn(c,state.peek.idx!=null?'pk-in-l':'pk-in-r');}}   // navigation DEMANDÉE d'un toucher (règle 11 respectée)
 /* `how` : 'y' rend la position d'avant l'aperçu (retour système, Échap) ; sinon le bloc en cours est posé sous les
    couches collantes — celui du passage EN COURS, jamais le premier passage d'un bloc qui boucle (`boutEl`). */
-function peekClose(how){if(!state.peek)return;const y=state.peek.y;state.peek=null;peekRepaint();
-  if(how==='y'){window.scrollTo(0,Math.max(0,Math.min(y,document.documentElement.scrollHeight-window.innerHeight)));return;}
-  const el=boutEl();if(el){ovScrollEl(el);el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),900);}}
+function peekClose(how){if(!state.peek)return;const y=state.peek.y,passe=state.peek.idx!=null;state.peek=null;peekRepaint();
+  /* A1214 : le bloc en cours revient du côté opposé à celui d'où l'aperçu était venu */
+  const bc=boutEl(),sens=passe?'pk-in-r':'pk-in-l';
+  if(how==='y'){window.scrollTo(0,Math.max(0,Math.min(y,document.documentElement.scrollHeight-window.innerHeight)));animIn(bc,sens);return;}
+  const el=bc;if(el){animIn(el,sens);ovScrollEl(el);el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),900);}}
 function peekGo(id){const f=state.fiche;if(!f||!peekPeutAller(id))return;
   state.peek=null;ovDropOpens();navAdvance(id);
   if(readModeOf(f)==='static'){renderSvOnly();const el=main.querySelector('.sv-wrap [data-svgo="'+CSS.escape(id)+'"]');
@@ -32914,7 +32937,6 @@ function renderPlanSheet(){
      feuille est ouverte — le tableau réorganise ses colonnes aux paliers. */
   if(page)requestAnimationFrame(()=>{if(planSheetOpen())svPaintArrows(pbody);});}
 addEventListener('resize',()=>{if(!planSheetOpen()||_pmVue!=='page')return;
-  if(_pmTabs&&pageEtroite()){_pmVue=allTabPref();renderPlanSheet();return;}   // A1154 : la fenêtre passe sous 700 px, la Page n'est plus offerte
   svPaintArrows(document.getElementById('planBody'));});
 function openPlanSheet(vue){
   const f=state.fiche;if(!f)return;
@@ -33007,9 +33029,12 @@ bindModalDismiss(planModal,closePlanSheet);
    else if(toStatic&&selAp){const fl=main.querySelector('.rt-find-liste'),cu=main.querySelector(selAp);
      if(fl&&cu){const dd=fl.getBoundingClientRect().bottom+8-cu.getBoundingClientRect().top;if(dd>0)window.scrollBy(0,-dd);}}}
    const w=main.querySelector(toStatic?'.sv-wrap':'.care-flat,.ov-wrap');
-   if(w){w.classList.add(toStatic?'rm-anim-r':'rm-anim-l');
-     const off=()=>w.classList.remove('rm-anim-l','rm-anim-r');
-     w.addEventListener('animationend',off,{once:true});setTimeout(off,500);}
+   if(w){const ic=state.nav&&state.nav[state.nav.length-1],   // A1214 : le zoom part du bloc en cours, s'il est à l'écran
+       cu0=ic?(toStatic?main.querySelector('.sv-wrap [data-svgo="'+CSS.escape(ic)+'"],.all-liste [data-plln="'+CSS.escape(ic)+'"]'):boutEl()):null,
+       cu=cu0&&(r=>r.bottom>0&&r.top<innerHeight)(cu0.getBoundingClientRect())?cu0:null;
+     if(cu){const a=cu.getBoundingClientRect(),b=w.getBoundingClientRect();
+       w.style.setProperty('--zo',Math.round(a.left+a.width/2-b.left)+'px '+Math.round(a.top+Math.min(a.height,240)/2-b.top)+'px');}
+     animIn(w,toStatic?'zm-tout':'zm-bloc',['--zo']);}
    /* Le focus reste sur le bouton, qui n'a pas bougé d'un pixel : c'est le même contrôle, à la
       même place, qui porte maintenant le retour. */
    seg.focus({preventScroll:true});};
@@ -34512,13 +34537,14 @@ const ALL_TABS=['liste','page','schema'];
 const ALL_TAB_KEY='ac-all-tab';
 /* A1154 — SOUS 700 px DE MISE EN PAGE, PAS DE VUE « PAGE » POUR UNE AIDE À ALGORITHME (audit design, K3) : la feuille
    entière y est réduite à 26 % et ne se lit qu'en pinçant, alors que la Liste et le Schéma disent la même aide à taille
-   lisible. Le sélecteur n'offre plus que Liste · Schéma, et une préférence « Page » retenue ailleurs se replie sur la
-   Liste SANS être réécrite (elle revaut dès que l'écran s'élargit). Le Schéma n'est pas concerné : vue globale puis pincer
+   lisible. ⚠ AMENDÉ PAR A1215 (v6.27.2, décision de l'auteur) : la Page est de nouveau OFFERTE (Liste · Page · Schéma
+   partout) ; sous `pageEtroite()` elle n'est simplement plus la vue d'ouverture par défaut (la Liste l'est, avec son
+   champ de recherche), et un choix « Page » fait sur cet appareil est retenu comme ailleurs (A978). Le Schéma n'est pas concerné : vue globale puis pincer
    reste sa règle (A1075). Une aide sans algorithme n'a que sa Page : rien ne change pour elle, ni pour l'impression, ni
    pour « Voir sur la Page » d'Apprendre (`openPlanSheet('page')`, demande explicite). Palier `zw700` (règle 10). */
 const pageEtroite=()=>document.documentElement.classList.contains('zw700')&&!!state.fiche&&hasFlow(state.fiche);
-const allTabs=()=>pageEtroite()?['liste','schema']:ALL_TABS;
-function allTabPref(){const T=allTabs(),d=T.indexOf('page')>=0?'page':'liste';
+const allTabs=()=>ALL_TABS;   // A1215 : la Page revient au téléphone (amende A1154) ; elle n'y est plus l'ouverture par défaut
+function allTabPref(){const T=allTabs(),d=pageEtroite()?'liste':'page';
   try{const v=localStorage.getItem(spaceKey(ALL_TAB_KEY));return T.indexOf(v)>=0?v:d;}catch(e){return d;}}
 function allTabSet(k){if(ALL_TABS.indexOf(k)<0)return;state.allTab=k;try{localStorage.setItem(spaceKey(ALL_TAB_KEY),k);}catch(e){}}
 /* L'ONGLET RÉELLEMENT AFFICHÉ — repli compris. `state.allTab` vaut `undefined` tant qu'`openRead`

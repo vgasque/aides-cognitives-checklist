@@ -1035,9 +1035,9 @@ for (const w of [320, 390, 820]) {   // 820 : la Page, là où elle est encore o
     const xAp=Math.round(document.getElementById('allBtn').getBoundingClientRect().left);
     const hAp=Math.round(document.querySelector('#sessionDock .sd-in').getBoundingClientRect().height);
     const prefAp=currentReadMode();
-    /* A1154 : sous 700 px, l'aide à algorithme n'offre plus la Page — la vue TEXTUELLE est la Liste, qui porte alors
-       le champ de recherche. Le témoin suit la vue textuelle offerte, quelle qu'elle soit. */
-    const TXT=document.querySelector('[data-alltab="page"]')?'page':'liste',RAC=TXT==='page'?'.sv-sheet':'.all-liste';
+    /* A1154, amendé par A1215 : sous 700 px, la vue textuelle d'OUVERTURE d'une aide à algorithme est la Liste, qui
+       porte alors le champ de recherche (la Page reste offerte). Le témoin suit la vue textuelle ouverte. */
+    const TXT=document.querySelector('[data-alltab="page"].on')?'page':'liste',RAC=TXT==='page'?'.sv-sheet':'.all-liste';
     const ong=[...document.querySelectorAll('.at-b')].map(e=>e.textContent.trim());
     const defaut=(document.querySelector('.at-b.on')||{}).textContent||'';
     const pageOk=!!document.querySelector(RAC);
@@ -1125,8 +1125,8 @@ for (const w of [320, 390, 820]) {   // 820 : la Page, là où elle est encore o
     r.champH>=44&&r.champFs==='16px'&&r.fleches.every(v=>v>=44),
     `champ ${r.champH} px / ${r.champFs}, flèches ${JSON.stringify(r.fleches)}`);
   t(`${w} · « Se repérer » a quitté la rangée de commandes`, r.planBtn===false);
-  t(`${w} · les façons de regarder l'aide entière (A977 : Liste · Page · Schéma ; A1154 : sans la Page sous 700 px)`,
-    r.ong.join('|')===(w<700?'Liste|Schéma':'Liste|Page|Schéma'), r.ong.join('|'));
+  t(`${w} · les façons de regarder l'aide entière (A977 : Liste · Page · Schéma ; A1215 : la Page aussi sous 700 px)`,
+    r.ong.join('|')==='Liste|Page|Schéma', r.ong.join('|'));
   /* LA PAGE RESTE LE DÉFAUT : un lot qui AJOUTE deux vues n'a pas à changer par surprise ce que
      voit celui qui n'a rien demandé. */
   t(`${w} · … et la vue textuelle (la Page, la Liste sous 700 px) reste ce qu'on voit d'abord`, r.defaut===(w<700?'Liste':'Page')&&r.pageOk, r.defaut);
@@ -3821,8 +3821,8 @@ await sec('CHAPEAU · condition d’entrée → memory items → bouton', async 
       const vues=[...pm.querySelectorAll('#pmSeg .at-b')].map(e=>e.textContent.trim()).join('|');
       const vue0=(pm.querySelector('#pmSeg .at-b.on')||{}).textContent||'';
       const titre=document.getElementById('planModalTitle').textContent.trim();
-      /* A1154 : sous 700 px l'aide à algorithme n'a pas de Page — la vue d'ouverture est la Liste, ses rangées tiennent lieu de cellules. */
-      const PG=!!pm.querySelector('#pmSeg [data-alltab="page"]'),CEL=PG?'.sv-cell':'.all-liste .pf-row';
+      /* A1154, amendé par A1215 : sous 700 px la vue d'ouverture d'une aide à algorithme est la Liste (la Page reste offerte) ; ses rangées tiennent lieu de cellules. */
+      const PG=!!pm.querySelector('#pmSeg [data-alltab="page"].on'),CEL=PG?'.sv-cell':'.all-liste .pf-row';
       const cellules=pm.querySelectorAll(CEL).length;
       pm.querySelector('#pmSeg [data-alltab="schema"]').click();await __acCalme(450);
       const svg={ouvert:pm.classList.contains('on')&&!!pm.querySelector('.all-svg svg'),
@@ -3853,8 +3853,8 @@ await sec('CHAPEAU · condition d’entrée → memory items → bouton', async 
        largeurs ; « Page » et « Schéma » n'y sont plus des boutons. */
     t(`${nom} · A977 · un seul bouton « Tout voir » dans l'en-tête de l'écran d'entrée (ni « Page » ni « Schéma »)`,
       r.av.hdrAll==='Tout voir'&&!r.av.hdrSvg&&!r.av.hdrPage, JSON.stringify({tout:r.av.hdrAll,schema:r.av.hdrSvg,page:r.av.hdrPage}));
-    t(`${nom} · A977 · il ouvre une feuille « Tout voir » à trois vues, la Page d'abord (A1154 : Liste · Schéma sous 700 px)`,
-      r.trois.vues===(W<700?'Liste|Schéma':'Liste|Page|Schéma')&&r.trois.vue0===(W<700?'Liste':'Page')&&/^Tout voir/.test(r.trois.titre)&&r.trois.liste>0, JSON.stringify(r.trois));
+    t(`${nom} · A977 · il ouvre une feuille « Tout voir » à trois vues, la Page d'abord (A1215 : la Liste d'abord sous 700 px)`,
+      r.trois.vues==='Liste|Page|Schéma'&&r.trois.vue0===(W<700?'Liste':'Page')&&/^Tout voir/.test(r.trois.titre)&&r.trois.liste>0, JSON.stringify(r.trois));
     t(`${nom} · A978 · la vue choisie se retient ; fermée, la feuille ne laisse pas de sélecteur dans le document`,
       r.trois.retenue==='Liste'&&r.trois.segVide===true, JSON.stringify(r.trois));
     t(`${nom} · … et « Prise en charge » n'est plus un titre de l'écran d'entrée`, r.av.pec===0, `${r.av.pec} .cp-h`);
@@ -18989,6 +18989,43 @@ await sec('A1206-A1209 · le fil, l’aperçu, la touche « Bloc n »', async ()
     return o;});
   t('A1209 · en « Tout voir », toucher une cellule d’un bloc jamais atteint le montre sans avancer',c.cell&&c.montre,JSON.stringify(c));
   t('A1209 · … « Aller à ce bloc » le fait entrer dans le parcours et ferme l’aperçu',c.go&&c.avance,JSON.stringify(c));
+  await page.close();
+});
+/* A1213-A1215 (lot v6.27.2) — la bande du fil sur tablette, les deux gestes de la maquette, la Page au téléphone. */
+await sec('A1213-A1215 · bande du fil, zoom et glissement, Page au téléphone', async () => {
+  const page=await br.newPage({viewport:{width:1180,height:820}});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await ouvrirFiche(page,/Arrêt cardiaque/);await demarrerSession(page);await calme(page,300);
+  const a=await page.evaluate(async()=>{const o={};
+    const pr=document.querySelector('.ov-prog.has-fil'),n=pr&&pr.querySelector('.ovp-n'),d=pr&&pr.querySelector('.fil-all');
+    const rp=pr&&pr.getBoundingClientRect(),rn=n&&n.getBoundingClientRect(),rd=d&&d.getBoundingClientRect();
+    const card=document.querySelector('.ov-block.cur'),rc=card&&card.getBoundingClientRect();
+    o.bande=!!pr&&getComputedStyle(pr).borderTopWidth!=='0px';
+    o.uneLigne=!!(rn&&rd)&&Math.abs((rn.top+rn.bottom)/2-(rd.top+rd.bottom)/2)<=2&&rn.right<=rd.left;
+    o.largeur=!!(rp&&rc)&&Math.abs(rp.left-rc.left)<=1&&Math.abs(rp.right-rc.right)<=1;
+    const cls=()=>[...document.querySelectorAll('.zm-tout,.zm-bloc,.pk-in-r,.pk-in-l')].map(e=>(e.className.match(/zm-\w+|pk-in-\w/)||[''])[0]);
+    document.getElementById('allBtn').click();await new Promise(r=>setTimeout(r,40));   // horloge : on lit l'animation en cours
+    o.zmTout=cls();await __acCalme(600);o.finTout=cls();
+    document.getElementById('allBtn').click();await new Promise(r=>setTimeout(r,40));   // horloge : idem
+    o.zmBloc=cls();await __acCalme(600);
+    const p=document.querySelector('.fil [data-filpk]:not([data-filix])');if(p)p.click();await new Promise(r=>setTimeout(r,40));   // horloge : idem
+    o.pk=cls();await __acCalme(500);
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await new Promise(r=>setTimeout(r,40));   // horloge : idem
+    o.retour=cls();await __acCalme(500);o.fin=cls();
+    return o;});
+  t('A1213 · sur tablette, le fil est une bande à la largeur de la carte, le compte sur sa ligne avant le document',a.bande&&a.uneLigne&&a.largeur,JSON.stringify(a));
+  t('A1214 · « Tout voir » entre en zoom (110 %), le bloc revient en zoom (88 %), et la classe part à la fin',
+    a.zmTout.includes('zm-tout')&&a.zmBloc.includes('zm-bloc')&&a.finTout.length===0,JSON.stringify(a));
+  t('A1214 · une suite glisse depuis la droite, le bloc en cours revient depuis la gauche',
+    a.pk.includes('pk-in-r')&&a.retour.includes('pk-in-l')&&a.fin.length===0,JSON.stringify(a));
+  await page.setViewportSize({width:390,height:844});await calme(page,500);
+  const b=await page.evaluate(async()=>{if(state.readMode!=='static'){document.getElementById('allBtn').click();await __acCalme(500);}
+    const ong=[...document.querySelectorAll('.at-b')].map(e=>e.textContent.trim()).join('|');
+    const k=document.querySelector('[data-alltab="page"]');if(k){k.click();await __acCalme(500);}
+    return {ong,page:!!document.querySelector('.sv-sheet')};});
+  t('A1215 · au téléphone, « Tout voir » offre de nouveau la Page, et elle se dessine',b.ong==='Liste|Page|Schéma'&&b.page,JSON.stringify(b));
   await page.close();
 });
 const bilanSec=sec.bilan();
