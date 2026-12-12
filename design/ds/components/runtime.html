@@ -6758,6 +6758,7 @@
   .sv-wrap>.fil{margin:0 4px 8px}
   .fil-r{flex:1 1 auto;min-width:0;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:2px 2px 4px}
   .fil-r::-webkit-scrollbar{display:none}
+  .fil-r.fd-l{-webkit-mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 24px);mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 24px)}   /* A1222 : le passé continue à gauche */
   .fil-s{flex:none;width:8px;border-top:2px solid var(--line-strong)}
   .fil-s.fu{border-top-style:dashed;border-top-color:var(--line)}
   .fil-p{position:relative;flex:none;width:40px;height:40px;padding:0;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
@@ -10973,13 +10974,16 @@
   .cdv-full:hover{background:var(--amb-2)}
   .cdv .rt-grid{grid-template-columns:minmax(0,1fr)}
   .cdv.cdv .gst .cn-val{font-size:var(--t-step-l)}
-  .cdv-met{display:flex}
+  .cdv-h{flex-wrap:nowrap}
+  .cdv-h .rail-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cdv-h .cdv-met{margin-left:auto}
   .cdv.cdv .tmcard.tm-big .tm-val{color:var(--sys-ink)}
   .cdv.cdv .tm-next .tn-a{white-space:normal;text-align:center}
   /* Dans la colonne et en mode étendu, la rangée d'un geste porte son bouton à droite (maquette), pas dessous. */
   .cdv.cdv .gst,.rt-dock.cd .cdx .gst{grid-template-columns:auto minmax(0,1fr) auto}
   .cdv.cdv .gst .cn-btn.gst-go,.rt-dock.cd .cdx .gst .cn-btn.gst-go{grid-column:3;grid-row:1/span 2;align-self:center;width:auto;min-width:88px;margin-top:0}
-  .cdv-met .tm-metro{flex:1 1 auto;justify-content:center}
+  .cdv-met .tm-metro{min-height:44px;padding-inline:10px}
+  .cdv-met .tm-mt{font-size:0}   /* la tête de la colonne est étroite (260 à 300 px) : le point qui bat et la cadence, le nom dans l’étiquette accessible (comme sous zw360, A1182) */
   /* A1204 — LE MODE ÉTENDU (`.cdx`) : la Conduite sur tout l'écran ; en Cartes deux colonnes (le cycle et les gestes · le
      journal et la rangée du bas), en Frise le cycle puis la frise. Les nombres grandissent : on les lit de loin. */
   .rt-dock.cd .rt-panel.cdx{height:100%;padding:12px 24px 0;gap:14px}
@@ -10995,7 +10999,6 @@
   .rt-dock.cd .cdx .gst .cn-val{font-size:72px}
   .rt-dock.cd .cdx .gst .cn-val,.rt-dock.cd .cdx .gst-n{letter-spacing:0}
   .rt-dock.cd .cdx .gst-n{font-size:var(--t-step-l);text-transform:none;color:var(--sys-ink)}
-  .cdx-b .cd-foot{margin-top:8px}
   .rt-dock.cd .rt-panel.cdx{align-items:stretch}
   .cdx-f{flex:1 1 auto}
   /* En Frise, la carte du cycle tient sur une bande (maquette) : ce qui vient et son temps, puis les deux boutons. */
@@ -11035,6 +11038,7 @@
   .cfz-b{display:flex;justify-content:flex-end}
   .rt-dock.cd .cfz-b .cn-btn.gst-go{width:auto;min-width:96px;min-height:44px;margin:0;padding-inline:16px}
   .cfz-axl{height:52px}
+  .cfz-axl.nb{height:24px}   /* A1221 : sans arrêt ni reprise à écrire au-dessus des heures, l'axe ne réserve pas leur place */
   .cfz-ln{height:56px}
   .cfz-tk{position:absolute;bottom:0;transform:translateX(-50%);font-family:var(--f-mono);font-size:var(--t-meta);font-weight:600;color:var(--sys-ink-2)}
   .cfz-mk{position:absolute;top:0;display:flex;flex-direction:column;padding-left:8px;font-family:var(--f-mono);font-size:var(--t-meta);font-weight:600;line-height:1.2;white-space:nowrap;color:var(--sys-ink)}
@@ -11064,9 +11068,14 @@
   .cfz-bar.fut{background:none;outline:1.5px dashed var(--line-strong);outline-offset:-1.5px;border-radius:0 8px 8px 0}
   .cfz-sec{padding:12px 0 4px;border-top:1px solid var(--line);font-size:var(--t-meta);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sys-ink-2)}
   .cfz-sec+.cfz-r{border-top:0}
-  /* Le métronome, collé au-dessus du quai, à droite (A1216 : la rangée du bloc en cours qui le précédait est retirée —
-     la touche verte du quai ramène au bloc). La jupe : rien ne défile entre la rangée et le quai. */
-  .cd-foot{position:sticky;bottom:0;z-index:2;order:99;margin-top:auto !important;display:flex;align-items:stretch;justify-content:flex-end;gap:8px;border-radius:var(--r-4);box-shadow:0 0 0 14px var(--cd-bg),0 48px 0 14px var(--cd-bg),0 96px 0 14px var(--cd-bg);background:var(--cd-bg)}
+  /* A1221 — le métronome n'a plus de rangée à lui seul (il était collé au-dessus du quai, sa jupe masquait 76 px) : au
+     téléphone, au bout de la rangée du fil ; en plein écran de la tablette, dans la tête, avant « Cartes · Frise ». */
+  .cd-foot{flex:none;display:flex;align-items:stretch}
+  .cd-filr{flex:none;display:flex;align-items:center;gap:8px;min-width:0}
+  .cd-filr>.cd-fil{flex:1 1 auto;width:auto;min-width:0}
+  .cd-filr>.cd-foot{margin-left:auto}
+  .cd-filr .tm-metro{min-height:44px}
+  html.zw900 .cdx-h .cd-foot .tm-mt{font-size:0}
   /* A1216 : le fil sous la tête de la Conduite — un seul bouton, qui mène à « Tout voir ». */
   .cd-fil{width:100%;flex:none;margin:0;padding:0 0 0 4px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
   .cd-fil .fil-p{cursor:inherit}

@@ -18752,10 +18752,11 @@ await sec('v6.22.1 · A1195 — Conduite : l’inset bas compté une seule fois 
   await ouvrirFiche(page,'Arrêt cardiaque');
   await demarrerSession(page);
   const g=await page.evaluate(async()=>{document.getElementById('cbTimers').click();await __acCalme(600);
-    const bx=e=>e.getBoundingClientRect(),sd=document.getElementById('sessionDock'),f=bx(document.getElementById('cdFoot')),q=bx(sd.firstElementChild);
+    const bx=e=>e.getBoundingClientRect(),sd=document.getElementById('sessionDock'),dk=document.querySelector('.rt-dock.cd');dk.scrollTop=1e6;await __acCalme(200);
+    const f=bx(dk.querySelector('.rt-panel').lastElementChild),q=bx(sd.firstElementChild);   // A1221 : plus de rangée collée — le bas du contenu défilé jusqu'au bout
     return {cd:!!document.querySelector('.rt-dock.cd'),inset:parseFloat(getComputedStyle(sd).paddingBottom),ecart:Math.round(q.top-f.bottom),bas:Math.round(innerHeight-q.bottom)};});
   t('témoin : la Conduite est ouverte et l’inset simulé pèse dans le quai (≥ 34 px sous ses touches)',g.cd&&g.inset>=34&&g.bas>=34,JSON.stringify(g));
-  t('la rangée du bas (« Revenir à l’aide », métronome) est à 16 px du quai, pas à 16 + 34',Math.abs(g.ecart-16)<=1,g.ecart+' px');
+  t('le bas de la Conduite, défilée jusqu’au bout, est à 16 px du quai, pas à 16 + 34',Math.abs(g.ecart-16)<=1,g.ecart+' px');
   await page.close();
 });
 /* A1196 — CHASSE AUX BUGS DU 09/12/2026. (1) RÉTABLIR UN GESTE REND SON MINUTEUR : « Retirer » remettait à l'arrêt le
@@ -19091,6 +19092,46 @@ await sec('A1216-A1219 · Conduite ⇄ Tout voir, pincer, ligne « Parcours »',
   t('A1219 · chaque passage est daté par la porte du parcours (le premier à l’heure du début), dans l’ordre',c.parc.join(',')==='1,2,3,2,3'&&c.t0&&c.croit,JSON.stringify(c));
   t('A1219 · le parcours daté s’enregistre avec la session et se relit borné (entrées impropres écartées)',c.snap&&c.borne,JSON.stringify([c.snap,c.borne]));
   t('A1219 · la Frise a sa ligne « Parcours » en tête, un segment par passage, le dernier ICI ; rien de daté dans le partage',c.row.vu&&c.row.premier&&c.row.n===5&&c.row.cur===1&&c.row.dernier&&/^Parcours/.test(c.row.txt)&&c.partage,JSON.stringify(c.row));
+  await page.close();
+});
+/* A1221-A1222 (lot v6.28.2) — le métronome sans rangée à lui seul ; le fil qui montre toujours « ici ». */
+await sec('A1221-A1222 · métronome dans la rangée du fil, fil posé sur « ici »', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await ouvrirFiche(page,/Arrêt cardiaque/);await demarrerSession(page);await calme(page,300);
+  const lire=async()=>page.evaluate(async()=>{const bx=e=>e.getBoundingClientRect(),o={};
+    const fr=document.querySelector('.rt-dock.cd .cd-filr'),fil=fr&&fr.querySelector('[data-cdfil]'),m=fr&&fr.querySelector('.cd-foot .tm-metro');
+    o.rangee=!!fil&&!!m&&!fil.contains(m)&&Math.abs((bx(m).top+bx(m).bottom)/2-(bx(fil).top+bx(fil).bottom)/2)<4&&bx(m).left>=bx(fil).right-1&&bx(m).right<=innerWidth+1&&bx(m).height>=44;
+    o.seul=document.querySelectorAll('.rt-dock.cd .cd-foot').length===1;
+    const r=fr&&fr.querySelector('.fil-r'),i=r&&r.querySelector('.fil-p.ici');o.ici=!!i&&bx(i).left>=bx(r).left-1&&bx(i).right<=bx(r).right+1;
+    o.deb=!!r&&r.scrollWidth>r.clientWidth+1;o.fd=!!r&&(r.scrollLeft>2)===r.classList.contains('fd-l');
+    if(m){m.click();await __acCalme(250);o.cd=document.body.classList.contains('cd-on')&&state.readMode!=='static';o.bat=!!document.querySelector('.cd-filr .cd-foot.metro');m.click();await __acCalme(150);}
+    return o;});
+  const a=await page.evaluate(async()=>{const R=Runtime,ids=flowPlan(R.fiche).order;for(const i of [1,2,1,2])navAdvance(ids[i],false);
+    const t=Object.values(R.timers).find(t=>t.type==='interval');if(t&&!t.running)toggleTimer(t);render();await __acCalme(300);
+    document.getElementById('cbTimers').click();await __acCalme(600);return true;});
+  const b=await lire();
+  t('A1221 · au téléphone, le métronome est au bout de la rangée du fil (frère du bouton, jamais dedans), à 44 px, une seule fois',a&&b.rangee&&b.seul,JSON.stringify(b));
+  t('A1221 · le toucher du métronome le lance sans quitter la Conduite, et le point bat',b.cd&&b.bat,JSON.stringify(b));
+  await page.setViewportSize({width:320,height:640});await page.evaluate(async()=>{applyZoom(130);render();await __acCalme(500);});
+  const c=await lire();
+  t('A1222 · à 320 px et 130 %, le fil déborde et montre pourtant « ici » ; le passé coupé se fond à gauche',c.deb&&c.ici&&c.fd&&c.rangee,JSON.stringify(c));
+  const d=await page.evaluate(async()=>{document.getElementById('allBtn').click();await __acCalme(500);
+    const r=document.querySelector('.fil-r'),i=r&&r.querySelector('.fil-p.ici'),bx=e=>e.getBoundingClientRect();
+    const o={vu:!!i&&bx(i).left>=bx(r).left-1&&bx(i).right<=bx(r).right+1};r.scrollLeft=0;await __acCalme(150);
+    o.garde=r.scrollLeft===0&&!r.classList.contains('fd-l');syncDock();o.pasRepris=r.scrollLeft===0;applyZoom(100);return o;});
+  t('A1222 · au bloc aussi ; une bande que le doigt a ramenée au début n’est pas reprise',d.vu&&d.garde&&d.pasRepris,JSON.stringify(d));
+  /* tablette : la tête de la colonne et celle du plein écran portent le métronome ; la Frise sans arrêt n'a pas d'axe vide */
+  await page.setViewportSize({width:1180,height:820});
+  const e=await page.evaluate(async()=>{const bx=e=>e.getBoundingClientRect(),o={};render();await __acCalme(400);
+    const h=document.querySelector('.cdv-h'),m=h&&h.querySelector('.tm-metro'),fu=h&&h.querySelector('.cdv-full');
+    o.rail=!!m&&!!fu&&Math.abs(bx(m).top-bx(fu).top)<6&&!document.querySelector('.cdv>.cdv-met');
+    state.cdFull=true;state.cdVue='f';render();await __acCalme(500);
+    const hx=document.querySelector('.cdx-h'),mx=hx&&hx.querySelector('.tm-metro');o.tete=!!mx&&bx(mx).bottom<=bx(hx).bottom+1&&document.querySelectorAll('.rt-dock.cd .cd-foot').length===1;
+    const ax=document.querySelector('.cfz-axl');o.axe=!!ax&&ax.classList.contains('nb')&&bx(ax).height<=30;
+    state.cdFull=false;render();return o;});
+  t('A1221 · tablette : le métronome dans la tête de la Conduite (colonne et plein écran), plus de rangée ; la Frise sans arrêt n’a pas d’axe vide',e.rail&&e.tete&&e.axe,JSON.stringify(e));
   await page.close();
 });
 const bilanSec=sec.bilan();
