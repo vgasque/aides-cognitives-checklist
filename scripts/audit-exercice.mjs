@@ -167,8 +167,8 @@ const e3=await p.evaluate(async()=>{
  if(btn){btn.click();await new Promise(r=>setTimeout(r,500));}
  const card=document.querySelector('.last-sess');
  return {lbl,menu,carte:card?card.textContent.replace(/\s+/g,' ').trim().slice(0,60):null,exo:card&&card.classList.contains('exo')};});
-t('A964 · en session le menu ⋯ tient en 4 rangées : Moniteur, Partager, Recommencer, Thème — ni « Terminer », ni « L’aide › »',
-  e3.menu.length===4&&/^Moniteur/.test(e3.menu[0])&&/Partager la session/.test(e3.menu[1])&&/^Recommencer le parcours/.test(e3.menu[2])&&/^Thème/.test(e3.menu[3]), JSON.stringify(e3.menu));
+t('A964 · A1204 · en session le menu ⋯ tient en 3 rangées : Partager, Recommencer, Thème — ni « Moniteur » (purgé), ni « Terminer », ni « L’aide › »',
+  e3.menu.length===3&&/Partager la session/.test(e3.menu[0])&&/^Recommencer le parcours/.test(e3.menu[1])&&/^Thème/.test(e3.menu[2]), JSON.stringify(e3.menu));
 t('la touche du quai ouvre « Terminer l’exercice ? »', !!e3.lbl&&/exercice/.test(e3.lbl), ''+e3.lbl);
 t('carte-bilan « Exercice terminé », registre exercice', e3.exo&&/Exercice terminé/.test(e3.carte), ''+e3.carte);
 const e4=await p.evaluate(async()=>{

@@ -3439,9 +3439,6 @@ await sec('ZONES SÛRES LATÉRALES : rien sous l\u2019île en paysage (A511, rel
       return {retour:R('#hdrBack').left,quaiG:Math.min(...quai.map(r=>r.left)),quaiD:Math.max(...quai.map(r=>r.right)),bloc:R('.ov-block.cur')?R('.ov-block.cur').left:null,W:innerWidth};});
     t(`${W} × ${H} · ${z} % · session : retour, bloc et quai commencent après l'inset gauche`, m.retour>=ins-1&&m.bloc>=ins-1&&m.quaiG>=ins-1, JSON.stringify(m));
     t(`${W} × ${H} · ${z} % · session : le quai finit avant l'inset droit`, m.quaiD<=m.W-ins+1, JSON.stringify(m));
-    await page.evaluate(()=>monOpen());await __acCalme(500);
-    const mo = await page.evaluate(()=>{const e=document.getElementById('monSess');return e?e.getBoundingClientRect().left:null;});
-    t(`${W} × ${H} · ${z} % · moniteur : le chrono commence après l'inset`, mo!==null&&mo>=ins-1, String(mo));
     await page.close();
   }
 });
@@ -4876,6 +4873,10 @@ await sec('v5.6 · A9/A6/A11 — hauteurs d\'état, échelle au rendu, une seule
     /* ── A9 ── On ouvre le volet pour avoir les cartes de minuteur sous la main, puis on fait
        ÉCHOIR le minuteur sans toucher à rien d'autre : c'est le changement d'état non commandé
        que la règle vise. */
+    /* A1204 : le minuteur qu'un geste relance se tait dans la liste tant qu'il tourne (il vit dans la carte du geste) ;
+       la règle mesurée ici vaut pour une CARTE de minuteur — le lien est donc défait d'abord, la carte est là avant
+       l'échéance comme avant. */
+    (Runtime.fiche.counters||[]).forEach(c=>{if(c)delete c.timerId;});render();await __acCalme(300);
     document.getElementById('cbTimers').click();await __acCalme(450);
     const sel='.rt-dock .tmcard';
     const avant={capsule:H('#cbTimers'),carte:H(sel)};
@@ -4907,6 +4908,8 @@ await sec('v5.6 · A9/A6/A11 — hauteurs d\'état, échelle au rendu, une seule
       /* `.sr-only` n'est PAS peint : sa taille ne dit rien de l'écran, et l'imposer sur l'échelle
          serait mesurer une chose qui n'existe pas visuellement. */
       if(el.closest('.sr-only'))return;
+      /* Les exemptions NOMMÉES de `check-type` dans la Conduite : le temps du cycle (A1178) et le compte d'un geste (A1204). */
+      if(el.closest('.rt-dock.cd')&&el.matches('.gst .cn-val,.tm-big .tm-val'))return;
       const cs=getComputedStyle(el);
       if(cs.display==='none'||cs.visibility==='hidden')return;
       const own=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim().length);
@@ -6433,6 +6436,9 @@ await sec('v5.6 · le minuteur armé rejoint la capsule, et le quai annonce ce q
        police de repli, elle peut retenir un segment de moins et ne jamais se redire. Sans cette
        attente, le témoin mesure le hasard du chargement, pas l'application. */
     await page.evaluate(()=>document.fonts&&document.fonts.ready);
+    /* A1204 : le minuteur que le geste relance se tait dans la Conduite tant qu'il n'a besoin de personne ; on défait
+       le lien pour que sa carte et son « Démarrer » soient là — la règle mesurée vaut pour tout minuteur armé. */
+    await page.evaluate(()=>{(Runtime.fiche.counters||[]).forEach(c=>{if(c)delete c.timerId;});render();});
     await page.click('#cbTimers');await calme(page, 400);
     /* L'entrée se CAPTE à sa naissance (animationstart, posé avant le clic) : la lecture après une
        pause ne voyait plus rien quand la charge d'une passe complète retardait le rendu au-delà de
@@ -6742,6 +6748,9 @@ await sec('Q2 · la reprise après interruption', async () => {
    partir de DEUX minuteurs déclarés, et la fiche ACR en porte deux depuis la v5.7. */
 await sec('P4b · le tri vivant des minuteurs', async () => {
   const page=await session(1280);
+  /* A1204 : une aide qui compte un geste a la Conduite dans la colonne (le cycle à part, le minuteur relancé dans sa
+     carte) ; le tri vivant se mesure sur la colonne d'une aide SANS geste compté — on retire donc les compteurs. */
+  await page.evaluate(()=>{Runtime.fiche.counters=[];render();});
   await page.waitForTimeout(500);
   const ordre=()=>page.evaluate(()=>[...document.querySelectorAll('.tmcard[id^="tmcard-"]')].map(e=>e.id.slice(7)));
   const ids=await ordre();
@@ -8902,95 +8911,6 @@ await sec('SÉLECTION · ce qu\'on déplace ne disparaît pas de l\'écran', asy
 }
 });
 
-/* ══ MONITEUR — LA BANDE DE TEMPS TIENT À PLUSIEURS MINUTEURS ══════════════════════════════
-   Signalé à l'usage : « lorsque plusieurs minuteurs, timeline ne s'affichent plus ». Le défaut
-   était GÉOMÉTRIQUE, et c'est pourquoi il vit ici et non dans `tests.html` : `monBandData` est
-   pure et ses onze témoins étaient verts — ils n'exerçaient qu'UN minuteur, et aucune fonction
-   pure ne peut voir que quatre étiquettes se peignent au même `top`. Mesuré avant correctif à
-   390 px : quatre chevauchements deux à deux, et deux étiquettes ENTIÈREMENT hors de l'écran.
-   Le paysage est dans la table à dessein : c'est là que le correctif a lui-même ouvert une
-   collision VERTICALE (la bande recouvrait le grand chiffre de 44 px), invisible en portrait. */
-await sec('MONITEUR · la bande de temps tient à plusieurs minuteurs', async () => {
-const CAS=[
-  {nom:'six qui tournent', t:[
-    {lab:'Cycle RCP (2 min)',sec:120,run:true,loop:true},{lab:'Adrénaline — prochaine dose',sec:240,run:true},
-    {lab:'Gaz du sang',sec:180,run:true},{lab:'Amiodarone — 2ᵉ dose',sec:200,run:true},
-    {lab:'Température centrale',sec:260,run:true},{lab:'Glycémie capillaire',sec:280,run:true}]},
-  {nom:'deux datés + une pause + un échu', t:[
-    {lab:'Cycle RCP (2 min)',sec:120,run:true,loop:true},{lab:'Adrénaline — prochaine dose',sec:240,run:true},
-    {lab:'Réévaluation neuro',sec:300,ago:120000},{lab:'Antibiothérapie',sec:120,ago:120000}]}];
-for (const {nom,t:spec} of CAS) {
-/* ⚠ LE ZOOM EST UNE DIMENSION DU CAS, PAS UN DÉTAIL (A341) : le plancher du chiffre était écrit en
-   px de MISE EN PAGE, donc il ne cédait jamais sous le réglage de taille du texte — à 130 % en
-   paysage, le chiffre recouvrait la bande de 18 à 60 px, et le témoin, qui ne jouait qu'à 100 %,
-   restait vert. Un régime que l'utilisateur peut changer d'un tap se mesure. */
-for (const [W,H,Z] of [[320,844,100],[390,844,100],[844,390,100],[667,375,100],[844,390,130],[667,375,130],[390,844,130]]) {
-  const page=await br.newPage({viewport:{width:W,height:H},hasTouch:true});
-  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
-  await page.goto(`http://localhost:${port}/index.html`);
-  await amorce(page); await ouvrirFiche(page,/Arrêt cardiaque/); await demarrerSession(page);
-  const r=await page.evaluate(async ({spec,Z})=>{
-    const w=ms=>new Promise(r=>setTimeout(r,ms)); const now=Date.now();
-    applyZoom(Z); await __acCalme(150);
-    const T={}; spec.forEach((v,i)=>{T['k'+i]={id:'k'+i,label:v.lab,type:'interval',seconds:v.sec,
-      autoloop:!!v.loop,elapsedMs:v.ago||0,cycles:0,running:!!v.run,lastStart:now,stoppedAt:0};});
-    Runtime.timers=T; Runtime.events=[{t:now-45000},{t:now-20000}];
-    monOpen(); await __acCalme(400);
-    const el=document.getElementById('monBand');
-    if(el.hidden)return {vide:true};
-    const R=n=>{const q=n.getBoundingClientRect();
-      return {l:q.left,r:q.right,t:q.top,b:q.bottom};};
-    const marks=[...el.querySelectorAll('.mb-due')].map(n=>Object.assign(R(n),{txt:n.textContent}));
-    let chev=0;
-    for(let i=0;i<marks.length;i++)for(let j=i+1;j<marks.length;j++){const A=marks[i],B=marks[j];
-      if(A.l<B.r-0.5&&B.l<A.r-0.5&&A.t<B.b-0.5&&B.t<A.b-0.5)chev++;}
-    const li=R(el.querySelector('.mb-line'));
-    const dehors=marks.filter(m=>m.r>innerWidth+0.5||m.l<-0.5||m.r>li.r+0.5||m.l<li.l-0.5).map(m=>m.txt);
-    const val=document.querySelector('.mon-val');
-    const bande=R(el), vr=val?R(val):null;
-    const recouvre=vr?Math.max(0,Math.min(vr.b,bande.b)-Math.max(vr.t,bande.t)):0;
-    // Les tours PROJETÉS appartiennent à une rangée, donc à un minuteur nommé.
-    const ghOrphelins=[...el.querySelectorAll('.mb-ghost')].filter(g=>!g.closest('.mb-row')).length;
-    const plus=(el.querySelector('.mb-plus')||{}).textContent||'';
-    const dates=monBandData(Runtime.timers,Runtime.events,Date.now()).dated.length;
-    return {n:marks.length, chev, dehors, recouvre:Math.round(recouvre), ghOrphelins, plus, dates,
-      police:parseFloat(getComputedStyle(val).fontSize), zf:+(getComputedStyle(document.documentElement).getPropertyValue('--zf')||1),
-      /* La place qui reste au chiffre une fois la bande RENDUE : sous le dernier filet (24 px),
-         l'écran est sur-souscrit et aucun réglage ne peut tout loger — on mesure alors le MANQUE. */
-      libre:Math.round(monUtil()-monBandH(el))};}, {spec,Z});
-  const P=`${nom} · ${W}×${H}${Z===100?'':' · texte '+Z+'%'}`;
-  if(r.vide){t(`${P} : la bande est rendue`, false, 'bande masquée — le cas ne rencontre pas son objet'); await page.close(); continue;}
-  t(`${P} : aucune étiquette n'en recouvre une autre`, r.chev===0, `${r.chev} chevauchement(s)`);
-  t(`${P} : aucune étiquette hors de la bande ni de l'écran`, r.dehors.length===0, r.dehors.join(' | '));
-  /* ⚠ L'ÉCRAN SUR-SOUSCRIT EST UN CAS À PART, ET IL SE MESURE (A341) : à 130 % de taille de texte
-     en paysage, l'afficheur dispose de 300 px de mise en page pour 388 px de contenu — en-tête,
-     étiquette, mention « échu », bande à une rangée avec ses chips « sans heure », pied. Il manque
-     88 px MESURÉS : rien, du côté du chiffre, ne peut les rendre. On n'exempte pas pour autant —
-     on borne : le recouvrement ne dépasse jamais le manque, c'est-à-dire que le chiffre a bien
-     cédé tout ce qu'il pouvait. Ce qu'il faut couper au-delà (le pied ? le chrono de session ?
-     la légende ?) est une décision d'auteur, pas un réglage. */
-  if(r.libre>=24)
-    t(`${P} : la bande ne recouvre pas le grand chiffre`, r.recouvre===0, `${r.recouvre} px de recouvrement`);
-  else
-    t(`${P} : écran sur-souscrit — le chiffre a cédé tout ce qu'il pouvait`,
-      r.recouvre<=(24-r.libre)+2, `${r.recouvre} px de recouvrement pour ${24-r.libre} px qui manquent`);
-  /* ⚠ LE PLANCHER EST UNE TAILLE VUE (A341, règle 10) : 64 px de mise en page à 100 %, mais
-     64 ÷ zoom quand l'utilisateur grossit le texte — c'est la même hauteur À L'ŒIL. Sous ce
-     plancher, une seule sortie admise : le chiffre prend la place restante plutôt que de
-     recouvrir la bande (A232), jamais moins de 24 px de mise en page. */
-  const plancher=64/(r.zf||1);
-  t(`${P} : le grand chiffre garde son plancher (64 px VUS)`,
-    r.police>=plancher-0.5||r.police>=24, `${r.police} px pour un plancher de ${Math.round(plancher)} (zoom ${r.zf})`);
-  t(`${P} : les tours projetés appartiennent tous à un minuteur`, r.ghOrphelins===0, `${r.ghOrphelins} orphelin(s)`);
-  // AUCUN ÉCART TU : ce qui n'est pas montré est COMPTÉ à l'écran.
-  const cache=r.dates-r.n;
-  t(`${P} : ce qui ne tient pas est DIT (${r.dates} datés, ${r.n} montrés)`,
-    cache<=0 ? r.plus==='' : r.plus.includes('+ '+cache+' minuteur'),
-    `« ${r.plus} »`);
-  await page.close();
-}}
-});
-
 /* ══ FERMER UNE PHOTO NE REMONTE PAS LA PAGE (A340) ══════════════════════════════════════════
    Signalé à l'usage : « fermeture photo sur protocole remet le scroll tout en haut », et SEULEMENT
    page défilée tout en bas. Mesuré sur iPhone (Safari réel) : juste après la fermeture la position
@@ -9033,79 +8953,6 @@ await sec('PROTOCOLE · fermer une photo garde la page où elle était', async (
   await essai('tap hors image', "document.getElementById('lightbox').dispatchEvent(new MouseEvent('click',{bubbles:true}))");
   await page.close();
 }
-});
-
-/* ══ MONITEUR · LE PASSÉ SE NOMME, ET IL TIENT EN RAFALE (A342) ══════════════════════════════
-   La zone du passé fait 101 px pour 120 s : 1 px ≈ 1,2 s. Quatre repères d'un ACR en 80 s tiennent
-   dans 61 px quand une étiquette en fait 90 à 115 — aucune ne peut se poser à côté d'une autre.
-   L'invariant n'est donc pas « ça rentre » mais : chaque étiquette COMMENCE à son instant (aucun
-   segment horizontal, donc rien à croiser), le plus récent est en bas, ce qui n'est pas nommé est
-   COMPTÉ, et le dernier repère existe toujours quelque part — même sorti de la fenêtre. */
-await sec('MONITEUR · le passé se nomme, et il tient en rafale', async () => {
-const CAS={
-  'rafale de 4 en 80 s': [80, 42, 29, 8],
-  'un seul repère':      [35],
-  'huit repères serrés': [110, 96, 84, 71, 58, 40, 22, 6],
-  'dernier hors fenêtre':[420, 300],
-};
-for (const [nom, ages] of Object.entries(CAS)) {
-for (const [W,H,Z] of [[390,844,100],[320,568,100],[844,390,130]]) {
-  const page=await br.newPage({viewport:{width:W,height:H},hasTouch:true});
-  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
-  await page.goto(`http://localhost:${port}/index.html`);
-  await amorce(page); await ouvrirFiche(page,/Arrêt cardiaque/); await demarrerSession(page);
-  const r=await page.evaluate(async ({ages,Z})=>{
-    const w=ms=>new Promise(r=>setTimeout(r,ms)); const now=Date.now();
-    applyZoom(Z); await __acCalme(120);
-    Runtime.timers={k0:{id:'k0',label:'Cycle RCP',type:'interval',seconds:120,autoloop:true,
-        elapsedMs:30000,cycles:0,running:true,lastStart:now,stoppedAt:0},
-      k1:{id:'k1',label:'Adrénaline — prochaine dose',type:'interval',seconds:240,autoloop:false,
-        elapsedMs:0,cycles:0,running:true,lastStart:now,stoppedAt:0}};
-    /* Les repères se posent du plus ANCIEN au plus récent : `Runtime.events` est chronologique. */
-    Runtime.events=ages.slice().sort((a,b)=>b-a).map((a,i)=>({t:now-a*1000,kind:'mark',tag:'Geste '+(i+1)}));
-    monOpen(); await w(900);
-    const el=document.getElementById('monMode'), band=document.getElementById('monBand');
-    const R=n=>{const q=n.getBoundingClientRect();return {l:q.left,r:q.right,t:q.top,b:q.bottom};};
-    const reps=[...band.querySelectorAll('.mb-rep')].map(n=>Object.assign(R(n),{txt:n.textContent}));
-    const leads=[...band.querySelectorAll('.mb-lead')].map(R);
-    /* ⚠ Un trait se glisse SOUS sa propre étiquette (3 px) : c'est le rattachement, pas un
-       croisement. On ne compte que les traits qui traversent l'étiquette d'une AUTRE rangée. */
-    let croise=0;
-    leads.forEach((L,i)=>reps.forEach((E,j)=>{
-      if(i!==j&&L.l<E.r-0.5&&E.l<L.r-0.5&&L.t<E.b-0.5&&E.t<L.b-0.5)croise++;}));
-    let chev=0;
-    for(let i=0;i<reps.length;i++)for(let j=i+1;j<reps.length;j++){const A=reps[i],B=reps[j];
-      if(A.l<B.r-0.5&&B.l<A.r-0.5&&A.t<B.b-0.5&&B.t<A.b-0.5)chev++;}
-    const cadre=R(el);
-    const dehors=reps.filter(e=>e.r>cadre.r-1||e.l<cadre.l-1).map(e=>e.txt);
-    const val=el.querySelector('.mon-val');
-    const recouvre=val?Math.max(0,Math.min(R(val).b,R(band).b)-Math.max(R(val).t,R(band).t)):0;
-    /* Le plus récent occupe la rangée du BAS : c'est le geste qu'on cherche en premier. */
-    const bas=reps.length?reps.reduce((a,b)=>a.t>=b.t?a:b):null;
-    const dernier=Runtime.events[Runtime.events.length-1];
-    return {n:reps.length, croise, chev, dehors, recouvre:Math.round(recouvre),
-      back:(band.querySelector('.mb-back')||{}).textContent||'',
-      old:(band.querySelector('.mb-old')||{}).textContent||'',
-      basEstDernier:!!(bas&&dernier&&bas.txt.indexOf(tkLabels(Runtime.events,Runtime.fiche,myTags()).slice(-1)[0])===0),
-      pied:document.querySelectorAll('.mon-foot').length,
-      total:Runtime.events.length};}, {ages,Z});
-  const P=`${nom} · ${W}×${H}${Z===100?'':' · texte '+Z+'%'}`;
-  t(`${P} : aucun trait ne traverse une autre étiquette`, r.croise===0, `${r.croise} croisement(s)`);
-  t(`${P} : aucune étiquette n'en recouvre une autre`, r.chev===0, `${r.chev} chevauchement(s)`);
-  t(`${P} : aucune étiquette hors de l'écran`, r.dehors.length===0, r.dehors.join(' | '));
-  t(`${P} : le passé ne recouvre pas le grand chiffre`, r.recouvre===0, `${r.recouvre} px`);
-  /* LE DERNIER REPÈRE EXISTE TOUJOURS : nommé sur l'axe, ou posé au bord quand il en est sorti.
-     C'est ce que le pied garantissait et qu'A342 lui reprend — il ne peut pas se perdre en route. */
-  t(`${P} : le dernier repère est dit (nommé, ou posé au bord s'il est sorti de l'axe)`,
-    (r.n>0&&r.basEstDernier)||/il y a/.test(r.old), `${r.n} nommé(s) · « ${r.old} »`);
-  /* AUCUN ÉCART TU : ce qui n'est pas nommé est compté, et le compte est JUSTE. */
-  const cache=r.old?0:r.total-r.n;
-  t(`${P} : ce qui n'est pas nommé est compté (${cache} sur ${r.total})`,
-    cache<=0 ? r.back==='' : r.back.replace(/\s+/g,' ')===`+ ${cache} heure${cache>1?'s':''} notée${cache>1?'s':''} avant`,
-    `« ${r.back} »`);
-  t(`${P} : le pied a disparu, la bande porte seule le dernier repère`, r.pied===0, String(r.pied));
-  await page.close();
-}}
 });
 
 /* ══ A392 — IMPRESSION DE LA PAGE, PAGE SANS DOUBLON, LOSANGE CENTRÉ, EXPORT D'UNE SÉLECTION, LIENS PDF, « ✓ FAITE » ══════
@@ -9315,7 +9162,7 @@ await sec('Page · A391 entrées, retours, échelle, moments en mots', async () 
 }
 });
 
-/* ══ A530-A533 — REMESURE DE LA REFONTE (survols, intertitres en phrase, téléphone tourné, moniteur) ══════════ */
+/* ══ A530-A533 — REMESURE DE LA REFONTE (survols, intertitres en phrase, téléphone tourné ; A533 purgé avec le moniteur, A1204) ══════════ */
 await sec('Remesure · A530-A533', async () => {
   // A530 : une rangée se teinte sans se soulever ; un contrôle gris s'assombrit au survol.
   {const page=await br.newPage({viewport:{width:1280,height:800}});
@@ -9330,7 +9177,7 @@ await sec('Remesure · A530-A533', async () => {
     t('A530 · « Affichage » (bouton gris) change de fond au survol',r.gris&&r.gris.z&&r.gris.z.bg!==r.gris.a.bg,JSON.stringify(r.gris));
     // A531 : aucun intertitre en capitales — seuls les MOTS D'ÉTAT et l'eyebrow de l'en-tête le restent.
     await ouvrirFiche(page,/Arrêt cardiaque/);await demarrerSession(page);
-    const caps=await page.evaluate(async()=>{const ok=/\b(bs-|code|seg-sess|ov-cur|stp-mk|pf-here|fs-mk|tm-kind|cx-tag|tmm-l|sd-|dp-|rf-here|sv-|mon-)/;const L=[];
+    const caps=await page.evaluate(async()=>{const ok=/\b(bs-|code|seg-sess|ov-cur|stp-mk|pf-here|fs-mk|tm-kind|cx-tag|tmm-l|sd-|dp-|rf-here|sv-|tm-cyc|tmr-hint|gst-n)/;/* A1204 : étiquettes d'instrument de la Conduite (« Cycle n », le nom d'un geste, « maintenir »), comme tmm-l ; mon- purgé */const L=[];
       const scan=()=>{for(const e of document.querySelectorAll('main *,#crisisDock *')){if(!e.offsetParent)continue;if(getComputedStyle(e).textTransform!=='uppercase')continue;
         const tx=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('').trim();if(tx.length<3)continue;
         const k=(e.className&&e.className.baseVal===undefined?e.className:'')||e.tagName;if(ok.test(k)||e.closest('.sv-sheet'))continue;L.push(k+' «'+tx.slice(0,20)+'»');}};
@@ -9342,12 +9189,6 @@ await sec('Remesure · A530-A533', async () => {
     await page.goto(`http://localhost:${port}/index.html`);await amorce(page);await ouvrirFiche(page,/Arrêt cardiaque/);
     const r=await page.evaluate(()=>({svg:!!document.getElementById('hdrSvg'),tout:!document.getElementById('hdrAll').hidden}));
     t('A532, A977 · 844 × 390, avant la session : « Tout voir » dans l\'en-tête, aucun bouton « Schéma »',r.tout&&!r.svg,JSON.stringify(r));
-    await page.close();}
-  // A533 : en portrait, le grand chiffre du moniteur n'est plus bridé par 20 % de la largeur.
-  {const page=await br.newPage({viewport:{width:820,height:1180}});
-    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);await ouvrirFiche(page,/Arrêt cardiaque/);await demarrerSession(page);
-    const fs=await page.evaluate(async()=>{monOpen();await __acCalme(500);const v=document.querySelector('#monMode .mon-val');return v?parseFloat(getComputedStyle(v).fontSize):0;});
-    t('A533 · iPad en portrait : le grand chiffre du moniteur atteint son plafond de 220 px',fs>=219,`${fs} px`);
     await page.close();}
 });
 
@@ -9381,7 +9222,7 @@ await sec('Tout voir · trois vues, colonne repliée sur tablette debout (A977-A
     const d=document.querySelector('.rt-dock');const o={ouvert:!!d,cartes:d?d.querySelectorAll('.tmcard,.gst').length:0,bouge:Math.abs(scrollY-sy)};
     document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(400);o.ferme=!document.querySelector('.rt-dock');return o;});
   t('… toucher la capsule ouvre le volet des minuteurs et des compteurs, sans défilement ; Échap le referme',
-    volet.ouvert&&volet.cartes>=4&&volet.bouge<=1&&volet.ferme,JSON.stringify(volet));
+    volet.ouvert&&volet.cartes>=3&&volet.bouge<=1&&volet.ferme,JSON.stringify(volet));   // A1204 : le cycle et deux gestes (le minuteur que l'Adrénaline relance vit dans sa carte)
   /* Les trois vues, et la Liste : « ICI », les renvois, sans conduire le parcours. */
   const vues=await page.evaluate(async()=>{const o={ong:[...document.querySelectorAll('main .at-b')].map(e=>e.textContent.trim()).join('|')};
     const nav0=(state.nav||[]).length;
@@ -10749,19 +10590,19 @@ await sec('Bords · A536 barre pleine largeur, Fermer, rien de fixé sous une fe
 });
 
 /* ══ A535 — LE RAIL DE SESSION AU DESSIN DE LA MAQUETTE ═══════════════════════════════════════════════════════ */
-await sec('Session · A535 rail : « − 1 + », minuteur gris, jalon à jauge', async () => {
+await sec('Session · A535 rail : minuteur gris, jalon à jauge (A1204 : le compteur du rail est devenu un geste de la Conduite)', async () => {
   const page=await br.newPage({viewport:{width:1280,height:800}});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);await amorce(page);await ouvrirFiche(page,/Arrêt cardiaque/);await demarrerSession(page);
-  const r=await page.evaluate(()=>{const S=document.querySelector('.read-side');const c=S.querySelector('.cncard');
-    const x=sel=>Math.round(c.querySelector(sel).getBoundingClientRect().left);
+  /* Le jalon se lit dans la Conduite de la colonne ; le minuteur en rangée, dans la colonne d'une aide sans geste
+     compté (on retire les compteurs, A1204) — « − valeur + » n'a plus de lieu : un geste se compte au ＋ de sa carte,
+     il se retire au Journal. */
+  const r=await page.evaluate(async()=>{const S=()=>document.querySelector('.read-side');
+    const jl=S().querySelector('.cdv .rt-jl'),o={pips:jl?jl.querySelectorAll('.mo-pips i').length:-1,sous:!!(jl&&jl.querySelector('.rt-jlc small'))};
+    Runtime.fiche.counters=[];render();await __acCalme(400);
     const sonde=document.createElement('i');sonde.style.cssText='background:var(--amb-2);position:absolute';document.body.appendChild(sonde);const gris=getComputedStyle(sonde).backgroundColor;sonde.remove();
-    const tm=S.querySelector('.tmcard:not(.due)'),jl=S.querySelector('.rt-jl');
-    /* A571 (renverse l'aplat gris d'A535) : le minuteur est une RANGÉE d'une liste groupée, sa commande visible. */
-    const mb=tm&&tm.querySelector('.tm-main');
-    return {ordre:x('[data-cndec]')<x('.cn-val')&&x('.cn-val')<x('[data-cninc]'),tm:tm?(!!tm.closest('.rt-gl')&&!!mb&&!!mb.offsetParent&&getComputedStyle(tm).backgroundColor!==gris):null,
-      pips:jl?jl.querySelectorAll('.mo-pips i').length:-1,sous:!!(jl&&jl.querySelector('.rt-jlc small'))};});
-  t('A535 · compteur du rail : « − valeur + »',r.ordre===true,JSON.stringify(r));
+    const tm=S().querySelector('.tmcard:not(.due)'),mb=tm&&tm.querySelector('.tm-main');
+    o.tm=tm?(!!tm.closest('.rt-gl')&&!!mb&&!!mb.offsetParent&&getComputedStyle(tm).backgroundColor!==gris):null;return o;});
   t('A571 · minuteur du rail : une rangée de liste, « Démarrer » visible (renverse l\'aplat gris d\'A535)',r.tm===true,JSON.stringify(r));
   t('A535 · jalon : jauge à points et texte de l\'auteur en sous-ligne',r.pips>=2&&r.sous,JSON.stringify(r));
   await page.close();
@@ -11771,7 +11612,13 @@ await sec('RAIL · chaque ajout au pied de sa liste (A571, ex-A309)', async () =
     if(!tm||!cn)return {absent:true,tm:!!tm,cn:!!cn};
     /* A571 (renverse A309 dans le rail) : chaque ajout est la DERNIÈRE rangée de SA liste groupée. */
     const gTm=tm.closest('.rt-gl'),gCn=cn.closest('.rt-gl');const cnt=side.querySelector('.rt-counters');
-    const out={memeRangee:!!gTm&&!!gTm.querySelector('.rt-grid')&&gTm.lastElementChild===tm,
+    /* A1204 : une aide qui compte un geste a la Conduite dans la colonne — les gestes en tête, puis UNE liste
+       « Minuteurs » dont les deux ajouts sont le pied (« Ajouter un minuteur », puis « Ajouter un compteur »). */
+    const cdv=side.querySelector('.cdv');
+    const out=cdv?{memeRangee:!!gTm&&gTm===gCn&&gTm.lastElementChild===cn&&cn.previousElementSibling===tm,
+      apresCompteurs:!!gCn&&!!side.querySelector('.cdv .gst-l')&&!!(side.querySelector('.cdv .gst-l').compareDocumentPosition(gCn)&Node.DOCUMENT_POSITION_FOLLOWING),cdv:true,
+      hTm:Math.round(tm.getBoundingClientRect().height),hCn:Math.round(cn.getBoundingClientRect().height),
+      coteACote:true,rangeeH:0}:{memeRangee:!!gTm&&!!gTm.querySelector('.rt-grid')&&gTm.lastElementChild===tm,
       apresCompteurs:!!gCn&&!!cnt&&gCn.contains(cnt)&&gCn.lastElementChild===cn,
       hTm:Math.round(tm.getBoundingClientRect().height),hCn:Math.round(cn.getBoundingClientRect().height),
       coteACote:true,rangeeH:0};
@@ -11785,7 +11632,7 @@ await sec('RAIL · chaque ajout au pied de sa liste (A571, ex-A309)', async () =
     document.querySelector('.read-side [data-rtadd]').click();await __acCalme(200);
     return out;});
   const r=await mesure();
-  t('rail (A571) : « Ajouter un minuteur » au pied de la liste des minuteurs',r.memeRangee===true,JSON.stringify(r));
+  t('rail (A571 ; A1204 : Conduite) : « Ajouter un minuteur » au pied de la liste des minuteurs',r.memeRangee===true,JSON.stringify(r));
   t('… « Ajouter un compteur » au pied de la liste des compteurs',r.apresCompteurs===true,JSON.stringify(r));
   t('… rangées de 44 px au moins',r.hTm>=44&&r.hCn>=44,JSON.stringify([r.hTm,r.hCn]));
   t('le dock flottant s\'arrête au bord de la colonne d\'action (A310)',r.dockEcart!==null&&Math.abs(r.dockEcart)<=3,`écart ${r.dockEcart} px (2 px de rembourrage attendus ; −42 avant A310)`);
@@ -11795,7 +11642,7 @@ await sec('RAIL · chaque ajout au pied de sa liste (A571, ex-A309)', async () =
   const e=await page.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));
     const b=document.getElementById('cbTimers');if(b)b.click();await __acCalme(400);
     const tm=document.querySelector('.rt-dock [data-rtadd]'),cnt=document.querySelector('.rt-dock .rt-counters, .rt-dock [data-cnadd]');
-    const rg=document.querySelector('.rt-dock .rt-adds'),tuiles=document.querySelector('.rt-dock .rt-counters')||document.querySelector('.rt-dock .rt-grid');
+    const rg=document.querySelector('.rt-dock .rt-adds'),tuiles=document.querySelector('.rt-dock .gst-l')||document.querySelector('.rt-dock .rt-counters')||document.querySelector('.rt-dock .rt-grid');   // A1204 : les gestes de la Conduite
     return {tm:!!tm,rangee:!!rg&&!!rg.querySelector('[data-rtadd]')&&!!rg.querySelector('[data-cnadd]'),
       apres:!!rg&&!!tuiles&&!!(tuiles.compareDocumentPosition(rg)&Node.DOCUMENT_POSITION_FOLLOWING),
       consigne:/Maintenir un minuteur/.test((document.querySelector('.rt-dock .rt-hold')||{}).textContent||'')};});
@@ -18609,7 +18456,9 @@ await sec('v6.21 · A1183-A1185 — « RACS » mène au bloc choisi, « Nouvel a
     o.sel=lire('[data-tms="haltTo"]');o.sel2=lire('[data-tms="resumeTo"]');o.nb=f.blocks.filter(b=>b.kind!=='review').length;
     return o;});
   t('A1185 · le modèle : un bloc de l’aide reste (arrêt et reprise) ; une revue, un bloc inconnu, une reprise sans arrêt partent',r.mig.every(Boolean),JSON.stringify(r.mig));
-  t('A1184 · un geste sans seconde ligne : le nom centré sur le chiffre (2 px au plus), la carte à la hauteur de celle qui a sa ligne',r.ali.some(x=>x.vide)&&r.ali.filter(x=>x.vide).every(x=>x.ecart<=2)&&new Set(r.ali.map(x=>x.h)).size===1,JSON.stringify(r.ali));
+  /* A1204 (amende A1184) : en v4 le nom du geste est l'étiquette AU-DESSUS du compte, pour toute carte ; reste que les
+     cartes d'une rangée ont une seule hauteur, qu'un geste ait ou non sa ligne d'état. */
+  t('A1184, A1204 · un geste sans seconde ligne : la carte à la hauteur de celle qui a sa ligne, le nom au-dessus du compte',r.ali.some(x=>x.vide)&&r.ali.every(x=>x.ecart>=8)&&new Set(r.ali.map(x=>x.h)).size===1,JSON.stringify(r.ali));
   t('A1183 · sans lien, « RACS » ne change pas de bloc',r.sans,JSON.stringify(r.sans));
   t('A1185 · « RACS » : le bloc choisi devient le bloc en cours (un passage de plus), la rangée du bas le dit, la Conduite reste ouverte',r.halt.cur&&r.halt.nav===1&&r.halt.cd&&/Non choquable/.test(r.halt.bas)&&r.halt.arret&&r.halt.carte,JSON.stringify(r.halt));
   t('A1185 · « Nouvel arrêt » sans bloc de reprise : retour au bloc d’où l’on venait, le cycle repart',r.rep.cur&&r.rep.nav===2&&r.rep.cd&&r.rep.bas===r.bas0&&r.rep.run,JSON.stringify([r.rep,r.bas0]));
@@ -18974,6 +18823,63 @@ await sec('v6.24.3 · A1202 — un titre long ne pousse plus « Terminé » ; la
   t('A1202 · 390 px, 130 % : idem',net(b),JSON.stringify(b));
   t('A1202 · 390 px, 100 % : la tête tient sur une ligne, à sa place d’avant (17 → 29, libellé à 33)',c.length>0&&c.every(o=>o.haut===17&&o.bas===29&&o.libelle===33),JSON.stringify(c));
   await page.close();
+});
+/* A1204 — UNE SEULE CONDUITE (lot-v6-26.md). Au téléphone : une ligne d'état par geste, l'échéance réglée par l'auteur
+   dite « dans mm:ss · vers hh:mm », le journal sans « à venir ». Sur tablette couchée : la Conduite compacte dans la
+   colonne, « Plein écran » (Cartes · Frise), « Lecture seule », retour système. Le Moniteur n'existe plus. */
+await sec('v6.26 · A1204 — une seule Conduite : téléphone, colonne, plein écran, frise, lecture seule', async () => {
+  {const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  const purge=await page.evaluate(()=>({mon:!!document.getElementById('monMode'),fn:typeof window.monOpen,band:typeof window.monBandData}));
+  t('A1204 · le Moniteur est purgé (#monMode, monOpen, monBandData)',!purge.mon&&purge.fn==='undefined'&&purge.band==='undefined',JSON.stringify(purge));
+  await ouvrirFiche(page,'Anaphylaxie');
+  await demarrerSession(page);
+  const r=await page.evaluate(async()=>{const c=Runtime.fiche.counters.find(x=>x&&x.timerId);
+    document.getElementById('cbTimers').click();await __acCalme(400);
+    [...document.querySelectorAll('.rt-dock [data-cninc]')].find(x=>x.dataset.cninc===c.id).click();await __acCalme(400);
+    const g=document.querySelector('.rt-dock.cd .gst [data-cninc="'+c.id+'"]'),la=document.getElementById('lastActs'),G=g&&g.closest('.gst');
+    const tag=G&&G.querySelector('.gst-tag'),vu=e=>!!e&&e.getClientRects().length>0;
+    return {cd:!!document.querySelector('.rt-dock.cd'),tag:vu(tag)?tag.textContent.trim():null,nxCarte:G?G.querySelectorAll('.gst-nx,.gst-mk,[data-gstnx]').length:-1,
+      journal:la?(la.querySelector('h3,.la-h,.rt-h')||la).textContent.slice(0,40):null,
+      aVenir:document.querySelectorAll('.la-nx').length,laR:la?la.querySelectorAll('.la-r').length:0,
+      laT:la?[...la.querySelectorAll('.la-r')].map(x=>x.textContent.replace(/\s+/g,' ').trim()).join(' | '):''};});
+  t('A1204 · téléphone : la carte du geste dit son état (« Pas encore »), sans échéance chiffrée ni heure du repère',
+    r.cd&&r.tag==='Pas encore'&&r.nxCarte===0,JSON.stringify({tag:r.tag,nx:r.nxCarte}));
+  const cap=await page.evaluate(async()=>{await __acCalme(1200);const e=document.querySelector('#cbTimers [data-cnnx]');return e?e.closest('.seg').textContent.replace(/\s+/g,' ').trim():null;});
+  t('A1204 · l’échéance chiffrée est dans la capsule : « … dans mm:ss », repeinte au tick',/ dans\s*\d\d:\d\d$/.test(cap||''),String(cap));
+  t('A1204 · le journal dit l’heure et le T+ du repère, sans ligne « à venir »',r.laR>=1&&/\d\d:\d\d/.test(r.laT)&&/T\+/.test(r.laT)&&r.aVenir===0,r.laT);
+  await page.close();}
+  {const page=await br.newPage({viewport:{width:1180,height:820},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  await ouvrirFiche(page,'Arrêt cardiaque');
+  await demarrerSession(page);
+  const a=await page.evaluate(async()=>{await __acCalme(400);const v=document.querySelector('.cdv');
+    return {cdv:!!v,full:!!(v&&v.querySelector('[data-cdfull="1"]')),cycle:!!(v&&v.querySelector('.tmcard.tm-big')),gestes:v?v.querySelectorAll('.gst').length:0,
+      menu:[...document.querySelectorAll('[data-mm]')].map(x=>x.textContent.trim()).filter(x=>/Moniteur/.test(x)).length};});
+  t('A1204 · tablette : la colonne porte la Conduite compacte (cycle, gestes, « Plein écran »)',a.cdv&&a.full&&a.cycle&&a.gestes>=1,JSON.stringify(a));
+  const b=await page.evaluate(async()=>{const tg=document.querySelector('.cdv .tmcard.tm-big [data-tmtoggle]');if(tg)tg.click();await __acCalme(300);   // le cycle tourne
+    document.querySelector('.cdv [data-cdfull="1"]').click();await __acCalme(500);
+    const x=document.querySelector('.rt-dock.cd .cdx'),o={cdx:!!x,cartes:!!document.querySelector('.cdx-g'),cdv:!!document.querySelector('.cdv'),
+      seg:document.querySelectorAll('[data-cdvue]').length,dans:x?(()=>{const q=x.getBoundingClientRect();return q.width>=1100;})():false};
+    document.querySelector('[data-cdvue="f"]').click();await __acCalme(500);
+    const fz=document.getElementById('cdFrise');o.frise=fz?fz.querySelectorAll('.cfz-r').length:0;o.segCycle=fz?fz.querySelectorAll('.cfz-seg').length:0;
+    o.now=!!(fz&&fz.querySelector('.cfz-now'));
+    document.querySelector('[data-cdro]').click();await __acCalme(500);
+    const vis=e=>!!e&&e.getClientRects().length>0;
+    o.ro=!!document.querySelector('.cdx.ro');o.btns=[...document.querySelectorAll('.cdx .cn-btn,.cdx .tm-ctrl > *')].filter(vis).length;
+    o.quai=vis(document.querySelector('#sessionDock'));o.phrase=(document.querySelector('.cdx-rot')||{}).textContent||'';
+    return o;});
+  t('A1204 · « Plein écran » : le mode étendu prend l’écran, en Cartes, avec le segmenté Cartes · Frise',b.cdx&&b.cartes&&b.seg===2&&b.dans,JSON.stringify(b));
+  t('A1204 · Frise : une ligne pour le cycle et une par geste, le cycle en cours et ses projetés, « maintenant »',b.frise>=2&&b.segCycle>=2&&b.now,JSON.stringify({f:b.frise,s:b.segCycle,n:b.now}));
+  t('A1204 · « Lecture seule » : aucun bouton de geste ni de minuteur, quai masqué, la phrase le dit',b.ro&&b.btns===0&&!b.quai&&/Lecture seule/.test(b.phrase),JSON.stringify({ro:b.ro,btns:b.btns,quai:b.quai,phrase:b.phrase}));
+  await page.goBack();await calme(page,600);
+  const c=await page.evaluate(()=>({full:cdFull(),cdv:!!document.querySelector('.cdv'),cdx:!!document.querySelector('.cdx'),ro:document.body.classList.contains('cd-ro')}));
+  t('A1204 · le retour système ferme le mode étendu et rend la colonne (cadenas levé)',!c.full&&c.cdv&&!c.cdx&&!c.ro,JSON.stringify(c));
+  await page.close();}
 });
 const bilanSec=sec.bilan();
 await br.close();srv.close();
