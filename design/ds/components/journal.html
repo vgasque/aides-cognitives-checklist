@@ -10751,8 +10751,12 @@
   /* La nuit, `--act` sur la tuile ne tient que 3,8:1 (mesuré, `audit-a11y`) : la commande y passe en encre système — le
      glyphe ▸ et le mot disent l'action. */
   [data-theme="dark"] .rt-dock .tmcard .tm-main{color:var(--sys-ink)}
-  :is(.rt-dock,.cdv) .tmcard:not(.run,.due) .tm-main{position:static}
-  :is(.rt-dock,.cdv) .tmcard:not(.run,.due) .tm-main::after{inset:0}
+  /* A1212 : la tuile d'un minuteur se lance d'un toucher n'importe où sur elle (halo du bouton à la taille de la carte) —
+     mais pas la carte du cycle (`.tm-big`), qui a son bouton « Démarrer » / « Relancer » de 56 px : son halo couvrait
+     toute la carte, et dans la colonne (où `.cdv .tmcard` n'était pas positionnée) toute la hauteur de la colonne. */
+  .cdv .tmcard{position:relative}
+  :is(.rt-dock,.cdv) .tmcard:not(.run,.due,.tm-big) .tm-main{position:static}
+  :is(.rt-dock,.cdv) .tmcard:not(.run,.due,.tm-big) .tm-main::after{inset:0}
   /* Le « ↺ » : hors de l'œil, pas hors du clavier (WCAG 2.5.1 : jamais un geste obligatoire). */
   :is(.rt-dock,.cdv) .tmcard .tm-reset{position:absolute;top:6px;right:6px;z-index:2;width:auto;margin:0;background:var(--work)}
   /* Hors focus : une boîte de taille NULLE (ni cible ni texte à l'écran), mais toujours dans l'ordre de tabulation.
@@ -10968,6 +10972,13 @@
   .rt-dock.cd .cdx-f .tmcard.tm-big .tm-ctrl>.tm-halt{grid-column:5;grid-row:1/span 2;align-self:center;margin:0}
   .rt-dock.cd .cdx-f .tmcard.tm-big .tm-bar-wrap{grid-column:1/-1;grid-row:3;margin:10px 0 0}
   .rt-dock.cd .cdx-f .tmcard.tm-big .tm-stop{grid-column:3/-1;grid-row:1/span 2}
+  /* A1211 : sous 1200 px de mise en page, le temps et les deux boutons ne tiennent plus sur une rangée (« Analyse du
+     rythme » couvrait le temps à 820 et à 1024 px) : les boutons passent dessous, la barre en dernier ;
+     en Cartes, sous 900 px, le temps à 96 px (le bouton de pause mordait sur le dernier chiffre) */
+  html.zw1200 .rt-dock.cd .cdx-f .tmcard.tm-big .tm-ctrl>.tm-next{grid-column:1/5;grid-row:3;justify-self:stretch;min-width:0;margin-top:10px}
+  html.zw1200 .rt-dock.cd .cdx-f .tmcard.tm-big .tm-ctrl>.tm-halt{grid-column:5;grid-row:3;margin-top:10px}
+  html.zw1200 .rt-dock.cd .cdx-f .tmcard.tm-big .tm-bar-wrap{grid-row:4}
+  html.zw900 .rt-dock.cd .cdx:not(.ro) .cdx-g .tmcard.tm-big .tm-val{font-size:96px}
   .cdx-rot{margin:0;text-align:center;font-size:var(--t-item);color:var(--sys-ink-2)}
   /* Lecture seule : rien ne se touche — les boutons partent, et ce qui reste ne répond plus (la tête seule garde la main). */
   .rt-dock.cd .rt-panel.cdx.ro :is(.cn-btn,.la-x,.tm-ctrl>*,.tm-ack,.tm-reset,.cn-nm,.tm-stop,.tmm-b){display:none}

@@ -18894,6 +18894,40 @@ await sec('v6.26 · A1204 — une seule Conduite : téléphone, colonne, plein �
   const c=await page.evaluate(()=>({full:cdFull(),cdv:!!document.querySelector('.cdv'),cdx:!!document.querySelector('.cdx'),ro:document.body.classList.contains('cd-ro')}));
   t('A1204 · le retour système ferme le mode étendu et rend la colonne (cadenas levé)',!c.full&&c.cdv&&!c.cdx&&!c.ro,JSON.stringify(c));
   await page.close();}
+  /* A1211 : à 820 px (tablette debout) — en Frise, « Analyse du rythme » couvrait le temps et les heures des chocs se
+     chevauchaient ; en Cartes, la pause mordait sur le dernier chiffre. Mesuré : aucune boîte ne se croise. */
+  {const page=await br.newPage({viewport:{width:820,height:1180},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  await ouvrirFiche(page,'Arrêt cardiaque');
+  await demarrerSession(page);
+  const d=await page.evaluate(async()=>{const tg=document.querySelector('.cdv .tmcard.tm-big [data-tmtoggle]');
+    /* A1212 : « Démarrer » / « Relancer » de la carte du cycle ne se touche que sur lui-même : son halo couvrait la carte,
+       et dans la colonne toute sa hauteur (les gestes au-dessous compris) */
+    const hors=[document.querySelector('.cdv .tmcard.tm-big .tm-val'),document.querySelector('.cdv .gst'),document.querySelector('.cdv')].map(e=>{const r=e&&e.getBoundingClientRect();
+      if(!r)return false;const x=r.left+12,y=e.classList.contains('cdv')?Math.min(r.bottom,innerHeight)-12:r.top+r.height/2,h=document.elementFromPoint(x,y);return !h||!tg.contains(h);});
+    const hitTg=hors.every(Boolean);
+    if(tg)tg.click();await __acCalme(300);
+    const c=Runtime.fiche.counters.find(x=>x&&!x.timerId)||Runtime.fiche.counters[0],b=document.querySelector('.cdv [data-cninc="'+c.id+'"]');
+    for(let i=0;i<4;i++){b.click();await __acCalme(60);}
+    const now=Date.now();Runtime.events.filter(e=>e.ref&&e.ref.type==='counter'&&e.ref.id===c.id).sort((p,q)=>p.t-q.t).forEach((e,i,a)=>{e.t=now-(a.length-1-i)*25000;});
+    if(Runtime.startedAt>now-120000)Runtime.startedAt=now-120000;
+    const R=e=>e&&e.getClientRects().length?e.getBoundingClientRect():null,X=(p,q)=>!!p&&!!q&&p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1;
+    document.querySelector('.cdv [data-cdfull="1"]').click();await __acCalme(500);
+    const k=document.querySelector('.cdx-g .tmcard.tm-big'),o={};
+    o.cartes=!!k&&!X(R(k.querySelector('.tm-val')),R(k.querySelector('.tm-ctrl>.tm-main')));
+    document.querySelector('[data-cdvue="f"]').click();await __acCalme(500);
+    await new Promise(r=>setTimeout(r,1300));   // horloge : le tick repeint la frise à la largeur mesurée
+    const f=document.querySelector('.cdx-f .tmcard.tm-big'),v=R(f&&f.querySelector('.tm-val'));
+    o.tete=!!v&&[...f.querySelectorAll('.tm-ctrl>*')].map(R).filter(Boolean).every(q=>!X(v,q));
+    const lb=[...document.querySelectorAll('#cdFrise .cfz-lb,#cdFrise .cfz-tk')].map(R).filter(Boolean);
+    o.n=lb.length;o.lb=document.querySelectorAll('#cdFrise .cfz-lb').length;o.tk=document.querySelectorAll('#cdFrise .cfz-tk').length;o.heures=lb.every((p,i)=>lb.every((q,j)=>i===j||!X(p,q)));
+    o.hitTg=hitTg;return o;});
+  t('A1212 · colonne : « Démarrer » de la carte du cycle ne se touche que sur lui-même (ni le temps, ni les gestes, ni le bas de la colonne)',d.hitTg,JSON.stringify({hitTg:d.hitTg}));
+  t('A1211 · 820 px : en Frise, « Analyse du rythme » et RACS ne couvrent plus le temps ; en Cartes, la pause non plus',d.cartes&&d.tete,JSON.stringify(d));
+  t('A1211 · 820 px : les heures de la Frise (axe et repères des chocs) ne se chevauchent plus',d.lb>=1&&d.tk>=1&&d.n>=2&&d.heures,JSON.stringify(d));
+  await page.close();}
 });
 /* A1206-A1209 (lot v6.27) — le fil, l'aperçu, la touche « Bloc n », un toucher qui montre. Témoins de PROPRIÉTÉ :
    regarder ne coche rien et ne change pas le parcours ; toute avancée ferme l'aperçu ; la carte en cours reste dans la

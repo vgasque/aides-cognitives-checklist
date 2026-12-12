@@ -333,7 +333,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-ZFu/hpSmXzhir5UUEYF7W/UYvuUsxd6k/wzPSODSBoU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-X3KgMt6kbSDFIEhZIhW1Uma3YVfrbdUbgPNUw8WFsPk='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11155,8 +11155,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* La nuit, `--act` sur la tuile ne tient que 3,8:1 (mesuré, `audit-a11y`) : la commande y passe en encre système — le
      glyphe ▸ et le mot disent l'action. */
   html[data-theme="dark"] .rt-dock .tmcard .tm-main{color:var(--sys-ink)}
-  :is(.rt-dock,.cdv) .tmcard:not(.run,.due) .tm-main{position:static}
-  :is(.rt-dock,.cdv) .tmcard:not(.run,.due) .tm-main::after{inset:0}
+  /* A1212 : la tuile d'un minuteur se lance d'un toucher n'importe où sur elle (halo du bouton à la taille de la carte) —
+     mais pas la carte du cycle (`.tm-big`), qui a son bouton « Démarrer » / « Relancer » de 56 px : son halo couvrait
+     toute la carte, et dans la colonne (où `.cdv .tmcard` n'était pas positionnée) toute la hauteur de la colonne. */
+  .cdv .tmcard{position:relative}
+  :is(.rt-dock,.cdv) .tmcard:not(.run,.due,.tm-big) .tm-main{position:static}
+  :is(.rt-dock,.cdv) .tmcard:not(.run,.due,.tm-big) .tm-main::after{inset:0}
   /* Le « ↺ » : hors de l'œil, pas hors du clavier (WCAG 2.5.1 : jamais un geste obligatoire). */
   :is(.rt-dock,.cdv) .tmcard .tm-reset{position:absolute;top:6px;right:6px;z-index:2;width:auto;margin:0;background:var(--work)}
   /* Hors focus : une boîte de taille NULLE (ni cible ni texte à l'écran), mais toujours dans l'ordre de tabulation.
@@ -11372,6 +11376,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .rt-dock.cd .cdx-f .tmcard.tm-big .tm-ctrl>.tm-halt{grid-column:5;grid-row:1/span 2;align-self:center;margin:0}
   .rt-dock.cd .cdx-f .tmcard.tm-big .tm-bar-wrap{grid-column:1/-1;grid-row:3;margin:10px 0 0}
   .rt-dock.cd .cdx-f .tmcard.tm-big .tm-stop{grid-column:3/-1;grid-row:1/span 2}
+  /* A1211 : sous 1200 px de mise en page, le temps et les deux boutons ne tiennent plus sur une rangée (« Analyse du
+     rythme » couvrait le temps à 820 et à 1024 px) : les boutons passent dessous, la barre en dernier ;
+     en Cartes, sous 900 px, le temps à 96 px (le bouton de pause mordait sur le dernier chiffre) */
+  html.zw1200 .rt-dock.cd .cdx-f .tmcard.tm-big .tm-ctrl>.tm-next{grid-column:1/5;grid-row:3;justify-self:stretch;min-width:0;margin-top:10px}
+  html.zw1200 .rt-dock.cd .cdx-f .tmcard.tm-big .tm-ctrl>.tm-halt{grid-column:5;grid-row:3;margin-top:10px}
+  html.zw1200 .rt-dock.cd .cdx-f .tmcard.tm-big .tm-bar-wrap{grid-row:4}
+  html.zw900 .rt-dock.cd .cdx:not(.ro) .cdx-g .tmcard.tm-big .tm-val{font-size:96px}
   .cdx-rot{margin:0;text-align:center;font-size:var(--t-item);color:var(--sys-ink-2)}
   /* Lecture seule : rien ne se touche — les boutons partent, et ce qui reste ne répond plus (la tête seule garde la main). */
   .rt-dock.cd .rt-panel.cdx.ro :is(.cn-btn,.la-x,.tm-ctrl>*,.tm-ack,.tm-reset,.cn-nm,.tm-stop,.tmm-b){display:none}
@@ -12449,7 +12460,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.27.0';
+const APP_VERSION='6.27.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -30814,7 +30825,8 @@ function cdSubTxt(){const R=Runtime,cy=cdCycle();if(!cy)return '';const d=tmDef(
 function cdLieTu(t,lies){return !!t&&lies.has(t.id)&&!tmIsDue(t)&&!(!t.running&&(t.elapsedMs||0)>0);}
 /* A1205 : repeindre la frise sans recréer les « ＋ » : chaque bouton déjà posé (son écouteur, un toucher commencé) est
    déplacé dans la nouvelle ligne de son geste au lieu d'être remplacé par un bouton neuf, sans écouteur. */
-function cdFrisePaint(fz,v){if(fz._h===v)return;fz._h=v;const t=document.createElement('template');t.innerHTML=v;
+let _cfzW=600;   // A1211 : largeur de la piste de la Frise, mesurée au repeint (la frise suivante en tient compte)
+function cdFrisePaint(fz,v){{const l=fz.querySelector('.cfz-ln');if(l&&l.clientWidth)_cfzW=l.clientWidth;}if(fz._h===v)return;fz._h=v;const t=document.createElement('template');t.innerHTML=v;
   const old=Object.create(null);fz.querySelectorAll('.cfz-b [data-cninc]').forEach(b=>{old[b.dataset.cninc]=b;});
   t.content.querySelectorAll('.cfz-b [data-cninc]').forEach(b=>{const o=old[b.dataset.cninc];if(o){if(o.outerHTML!==b.outerHTML)o.innerHTML=b.innerHTML;b.replaceWith(o);}});
   fz.replaceChildren(t.content);}
@@ -30838,7 +30850,7 @@ function cdFriseHtml(now){now=now||Date.now();const R=Runtime,f=R&&R.fiche;if(!f
   const ln=(inner,cls)=>`<div class="cfz-ln${cls?' '+cls:''}">${bandH}${inner}${nowH}</div>`;
   const lab=(t,a,b)=>`<span class="cfz-lb" style="left:${P(X(t))}"><span>${a}</span>${b?`<small>${b}</small>`:''}</span>`;
   // l'axe : un pas rond qui donne 4 à 8 graduations ; les heures de l'arrêt et de la reprise au-dessus
-  const pas=[60000,120000,300000,600000,900000,1800000,3600000].find(x=>span/x<=8)||3600000;
+  const pas=[60000,120000,300000,600000,900000,1800000,3600000].find(x=>span/x<=Math.min(8,_cfzW/64))||3600000;   // A1211 : 64 px au moins entre deux heures
   let ax='';for(let m=Math.ceil(t0/pas)*pas;m<=t0+span;m+=pas){if(bands.some(([a,b])=>Math.abs(X(m)-X(a))<5||Math.abs(X(m)-X(b))<5))continue;ax+=`<span class="cfz-tk" style="left:${P(X(m))}">${fmtHMS(m).slice(0,5)}</span>`;}
   const d=cyc&&tmDef(R,cyc);
   bands.forEach(([a,b])=>{ax+=`<span class="cfz-mk r" style="left:${P(X(a))}"><b>${esc(d&&d.halt||'Arrêt')}</b>${fmtHMS(a)} · ${tp(a)}</span>`;
@@ -30855,7 +30867,9 @@ function cdFriseHtml(now){now=now||Date.now();const R=Runtime,f=R&&R.fiche;if(!f
   nx.forEach(({c,n})=>{const es=ev.filter(e=>e.ref&&e.ref.type==='counter'&&e.ref.id===c.id).sort((p,q)=>p.t-q.t);
     let tr=es.map(e=>`<span class="cfz-dt" style="left:${P(X(e.t))}"></span>`).join('');
     // les heures des trois derniers repères seulement : au-delà, elles se chevauchent (le journal les porte toutes)
-    let der=-1e9;es.slice(-3).forEach(e=>{if(X(e.t)-der<7)return;der=X(e.t);tr+=lab(e.t,fmtHMS(e.t),tp(e.t));});
+    // A1211 : l'écart se compte en pixels de la piste mesurée (`_cfzW`), pas en pour-cent : à 820 px, 7 % faisaient 20 px pour une heure de 64 ;
+    // on part du plus récent, qui garde toujours son heure
+    const ecart=Math.max(7,72/_cfzW*100);let der=1e9;es.slice(-3).reverse().forEach(e=>{if(der-X(e.t)<ecart)return;der=X(e.t);tr+=lab(e.t,fmtHMS(e.t),tp(e.t));});
     if(n&&n.ms!=null){const a=now+n.ms;tr+=`<span class="cfz-dt fut" style="left:${P(X(a))}"></span><span class="cfz-nx" style="left:${P(X(a))}"><b>dans ${fmtMs(n.ms)}</b><small>vers ${fmtHMS(a).slice(0,5)}</small></span>`;}
     const l=es[es.length-1];
     h+=row(String((R.counters||{})[c.id]||0),tmLabelParts(c.label).name||c.label||'Compteur',n&&n.ms!=null?'dans '+fmtMs(n.ms):(l?'il y a '+fmtMs(now-l.t):''),ln(tr),'',plus(c));});

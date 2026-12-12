@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [6.27.1] — 2026-12-12
+La Conduite sur une tablette debout, et « Démarrer » / « Relancer » à leur taille (A1211-A1212,
+`docs/decisions/lot-v6-27-1.md`). Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **En Frise, « Analyse du rythme » ne couvre plus le temps** : sous 1 200 px de large, les deux boutons du cycle
+  passent sur une rangée sous le temps, « RACS » au bout.
+- **Les heures de la frise ne se chevauchent plus** : l'écart entre deux heures se mesure sur la largeur réelle de
+  la frise ; le choc le plus récent garde toujours la sienne, et l'axe espace ses graduations de la même façon.
+- **En Cartes**, sous 900 px, le temps du cycle passe à 96 px : la pause ne mord plus sur le dernier chiffre.
+- **« Démarrer » / « Relancer » ne répondent plus que sur eux-mêmes** : dans la colonne de la Conduite, le bouton
+  répondait sur toute la hauteur de la colonne ; au téléphone, toucher le temps lançait le cycle. Les tuiles des
+  autres minuteurs se lancent toujours d'un toucher n'importe où sur elles.
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.27.0] — 2026-12-12
 Du bloc à « Tout voir », et retour — premier des quatre lots décidés sur maquettes (A1206-A1210,
 `docs/decisions/lot-v6-27.md`). Rien à faire sur le serveur ; aucun changement du modèle.
@@ -277,9 +291,3 @@ Un défaut vu par l'auteur sur son iPhone (A1188, `docs/decisions/lot-v6-21-3.md
 
 - **« RACS » ne paraît plus avant « Démarrer »**, ni en pause : il n'est dessiné que pendant que le cycle tourne. Il
   s'affichait sous le bouton, collé à droite. Une fois le cycle lancé, rien ne change.
-
-## [6.21.2] — 2026-12-07
-Un défaut vu sur la v6.21.1 (A1187, `docs/decisions/lot-v6-21-2.md`). Rien à faire sur le serveur.
-
-- **« Revenir à l'aide »**, en bas de la Conduite, arrive sur le bloc qu'il nomme. Après « RACS », il fallait encore
-  toucher « Revenir au bloc ».
