@@ -332,7 +332,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-hwRNIyRuykYOsNX/4RoPPYJgB5ZRlAgDZJ1SYCyb+Ww='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-gZ75MDMUyvb72X+bAHH7CwlhWVVcpPXjHjry+yKTUlk='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -12391,7 +12391,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.24.3';
+const APP_VERSION='6.25.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -36494,7 +36494,7 @@ function edLinkSel(b,i){const f=state.draft||{};
   const opt=(v,l)=>`<option value="${esc(v)}"${cur===v?' selected':''}>${l}</option>`;
   return `<select class="sst-sel${cur?' on':''}" data-lk="${i}" aria-label="Ce que fait la coche" title="La coche peut lancer un minuteur ou compter — à réserver aux gestes essentiels"><option value="">Rien d’autre</option>`
     +(ts.length?`<optgroup label="La coche lance">${ts.map(t=>opt('t:'+t.id,tmOptLbl(t))).join('')}</optgroup>`:'')
-    +(cs.length?`<optgroup label="La coche compte">${cs.map(c=>opt('n:'+c.id,'＋'+Math.max(1,+c.step||1)+' '+esc(tmLabelParts(c.label).name||'Compteur'))).join('')}</optgroup>`:'')
+    +(cs.length?`<optgroup label="La coche compte">${cs.map(c=>{const R=c.timerId&&ts.find(t=>t.id===c.timerId);return opt('n:'+c.id,'＋'+Math.max(1,+c.step||1)+' '+esc(tmLabelParts(c.label).name||'Compteur')+(R?' et relance ⏱ '+esc(tmName(R)):''));}).join('')}</optgroup>`:'')
     +`</select>`;}
 /* A382 — le moment : « commence » (1ᵉʳ passage | compteur ≥ n) et « puis » ; « à l'échéance » suit le
    minuteur que relance la coche : sans lui, l'option reste visible, grisée, et dit pourquoi. */
@@ -36567,7 +36567,7 @@ function stepSetHeadHtml(b,i){const it=bItems(b)[i]||{},s=String(stepsOf(b)[i]||
 function sstCocheTxt(f,it){const T=it.starts&&(f.timers||[]).find(x=>x&&x.id===it.starts),C=it.counts&&(f.counters||[]).find(x=>x&&x.id===it.counts);
   if(T)return 'lance '+guil(tmName(T))+(T.type==='interval'&&T.seconds>0?' · '+durTxt(T.seconds):'')+(tmCyc(T)?', qui se relance':'');
   if(C){const R=C.timerId&&(f.timers||[]).find(x=>x&&x.id===C.timerId),ry=cnRythme(f,C);
-    return 'compte ＋'+Math.max(1,+C.step||1)+' '+(tmLabelParts(C.label).name||'Compteur')+(R&&ry.m!=='delai'?' · relance '+guil(tmName(R)):'');}
+    return 'compte ＋'+Math.max(1,+C.step||1)+' '+(tmLabelParts(C.label).name||'Compteur')+(R?' et relance '+guil(tmName(R)):'');}   // A1203 : dit aussi quand le minuteur relancé est le délai du rythme
   return 'ne fait rien d’autre';}
 // Le retour d'une étape : la valeur choisie parmi les choix tout faits (`cn:` = réglé sur le compteur, A1194).
 function sstPuis(f,it){const C=it.counts&&(f.counters||[]).find(x=>x&&x.id===it.counts),ry=C?cnRythme(f,C):{m:''};return C&&ry.m?'cn:'+ry.m:(it.repeat||'');}
@@ -36599,7 +36599,7 @@ function stepSetHtml(f,b,i){const it=bItems(b)[i]||{},s=String(stepsOf(b)[i]||''
   const imp=`<div class="sst-im" role="radiogroup" aria-label="Importance de l’étape">${SST_REG.map(([m,d],k)=>`<button type="button" class="sst-mi${k===reg?' on':''}" role="radio" aria-checked="${k===reg}" data-ssreg="${k}"><span class="sst-mv" aria-hidden="true"><span class="sst-o${k?' r'+k:''}"></span>${k?`<b class="sst-rg ${k===2?'crit':'vig'}">${k===2?uiIcon('warn',12):'△'}</b>`:''}<span>Étape</span></span><b>${k===reg?uiIcon('check',14):''}${m}</b><small>${d}</small></button>`).join('')}</div>`;
   // La coche : le choix d'avant (`edLinkSel`), puis ce qu'elle relance ; un cycle voulu se dit en gris, un cycle relancé par un geste reste signalé (A379).
   const TS=it.starts&&(f.timers||[]).find(x=>x&&x.id===it.starts);
-  const coche=hasTC?edLinkSel(b,i)+(C&&ry.m?'':stepSetChainHtml(f,it))+(TS&&tmCyc(TS)?`<p class="sst-note">${esc(guil(tmName(TS)))} repart aussi seul à chaque sonnerie : voulu pour un cycle. Pour un délai qui court depuis le geste, éteignez « Se relance » dans le minuteur.</p>`:'')
+  const coche=hasTC?edLinkSel(b,i)+stepSetChainHtml(f,it)+stepSetBothHtml(f,it)+(TS&&tmCyc(TS)?`<p class="sst-note">${esc(guil(tmName(TS)))} repart aussi seul à chaque sonnerie : voulu pour un cycle. Pour un délai qui court depuis le geste, éteignez « Se relance » dans le minuteur.</p>`:'')
     :`<p class="sst-note">L’aide n’a ni minuteur ni compteur.</p><div class="sst-mk"><button type="button" class="btn sm" data-sstmk="t">＋ Créer un minuteur</button><button type="button" class="btn sm" data-sstmk="n">＋ Créer un compteur</button></div>`;
   // On la propose : D'abord, puis, la frise.
   const v=sstPuis(f,it),c1=(f.timers||[]).filter(t=>t&&t.type==='interval'&&t.autoloop&&t.seconds>0);
@@ -36645,8 +36645,19 @@ const lkWarnHtml=()=>`<div class="lk-warn"><b>△ Minuteur cyclique</b>Il repart
 function stepSetChainHtml(f,it){
   const C=it.counts&&(f.counters||[]).find(x=>x&&x.id===it.counts),T=C&&C.timerId&&(f.timers||[]).find(x=>x&&x.id===C.timerId);
   if(!T)return '';   // A1199 : un minuteur lancé directement se dit dans la valeur de la rangée et, cyclique, en note grise
-  return `<div class="sst-chain">${uiIcon('stopwatch',18,{cls:''})}<span class="sst-cl">et relance ${esc(guil(tmName(T)))}${T.type==='interval'&&T.seconds>0?' · '+durTxt(T.seconds):''}${tmCyc(T)?', cyclique':''}<small>réglé sur le compteur : son ＋ le relance aussi</small></span><button type="button" class="btn sm" data-sstcn="${esc(C.id)}" aria-label="Ouvrir le compteur ${esc(guil(tmLabelParts(C.label).name||'Compteur'))}">Compteur</button></div>`
+  return `<div class="sst-chain">${uiIcon('stopwatch',18,{cls:''})}<span class="sst-cl">${esc(guil(tmName(T)))}${T.type==='interval'&&T.seconds>0?' · '+durTxt(T.seconds):''}${tmCyc(T)?', cyclique':''}<small>${cnRythme(f,C).m==='delai'?'le délai de son rythme : il se règle sur le compteur':'relancé par le compteur : le lien se règle sur lui'}</small></span><button type="button" class="btn sm" data-sstcn="${esc(C.id)}" aria-label="Ouvrir le compteur ${esc(guil(tmLabelParts(C.label).name||'Compteur'))}">Compteur</button></div>`
     +(tmCyc(T)?lkWarnHtml():'');}
+/* A1203 — Une coche ne fait qu'une chose, mais un compteur peut relancer un minuteur : c'est la seule façon de
+   « compter ET lancer ». Celui qui a choisi le minuteur, ou un compteur qui ne relance rien, est orienté sur place. */
+function stepSetBothHtml(f,it){const cs=(f.counters||[]).filter(c=>c&&c.id),cnm=c=>tmLabelParts(c.label).name||'Compteur';
+  const T=it.starts&&(f.timers||[]).find(x=>x&&x.id===it.starts);
+  if(T){const c=cs.find(x=>x.timerId===T.id);
+    return c?`<p class="sst-note">Pour qu’elle compte aussi : choisissez « ＋${Math.max(1,+c.step||1)} ${esc(cnm(c))} », qui relance déjà ${esc(guil(tmName(T)))}.</p><div class="sst-mk"><button type="button" class="btn sm" data-sstboth="${esc(c.id)}">Compter et relancer</button></div>`
+      :cs.length&&!tmCyc(T)?`<p class="sst-note">Une coche lance un minuteur ou compte, pas les deux. Pour les deux, choisissez un compteur, puis faites-lui relancer ${esc(guil(tmName(T)))} (sur le compteur, « Plus de réglages »).</p>`:'';}
+  const C=it.counts&&cs.find(x=>x.id===it.counts);
+  if(C&&!C.timerId&&cnRythme(f,C).m!=='delai'&&(f.timers||[]).some(t=>t&&t.type==='interval'))
+    return `<p class="sst-note">Pour qu’elle lance aussi un minuteur : sur le compteur, « Plus de réglages › Le ＋ relance ».</p><div class="sst-mk"><button type="button" class="btn sm" data-sstcn="${esc(C.id)}" aria-label="Ouvrir le compteur ${esc(guil(cnm(C)))}">Compteur</button></div>`;
+  return '';}
 const stepSetEl=()=>document.getElementById('stepSetModal');
 const stepRowSel=(bid,i)=>'.blk[data-bid="'+CSS.escape(bid)+'"] .li[data-si="'+i+'"]';
 function stepSetPaint(focus){const c=stepSetCtx();if(!c){stepSetClose();return;}
@@ -36687,6 +36698,7 @@ function stepSetApply(focus,lk){const k=_sst;keepAnchor(stepRowSel(k.bid,k.i),re
       else{if(C&&cnRythme(f,C).m)cnRythmeSet(f,C,'',m);if(v)it.repeat=v;else delete it.repeat;if(it.repeat==='pass')it.every=momEvery(it);else delete it.every;}
       stepSetApply('[data-ssrp="'+v+'"]');return;}
     if(d.ssreg!=null){const x=stepText(String(stepsOf(b)[i]||''));setStepStr(b,i,[x,'△ '+x,'⚠ '+x][+d.ssreg]);stepSetApply('[data-ssreg="'+d.ssreg+'"]');}
+    else if(t.dataset.sstboth){const sel=bd.querySelector('[data-lk]');if(sel){sel.value='n:'+t.dataset.sstboth;sel.dispatchEvent(new Event('change',{bubbles:true}));}}   // A1203 : le compteur qui fait les deux
     else if(t.dataset.sstcn){const ci=(f.counters||[]).findIndex(x=>x&&x.id===t.dataset.sstcn);   // A440 : vers le compteur — sa feuille (A938)
       const s=_sst;_sst=null;modalHandoffClose(stepSetEl());if(ci>=0){tmSetOpen('n',ci);_tms.ret={bid:s.bid,i:s.i,open:s.open};}}   // A1198 : le compteur reviendra à l'étape
     else if(t.dataset.sstmk){const l=stepText(String(stepsOf(b)[i]||'')).trim().slice(0,40);
