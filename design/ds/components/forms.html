@@ -1353,6 +1353,8 @@
   /* LA CAPSULE — matière SYSTÈME, gabarit CONSTANT de 50 px (A9). C'est l'un des deux seuls
      objets sombres du produit : on la trouve sans lire, et c'est tout son office. */
   #cbTimers{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:var(--sys);border:0;color:var(--sys-ink);border-radius:var(--r-3);padding:10px 16px;min-height:50px;font-family:inherit;cursor:pointer;text-align:left;overflow:hidden}
+  #cbTimers{transition:transform var(--dur-1) var(--ease-out)}
+  #cbTimers:active{transform:scale(.98);transition:none}   /* A1220 : la capsule répond à l'appui, avant que la Conduite s'ouvre */
   /* Accès au Plan : CONTOUR, jamais rempli (« un seul bouton rempli par écran » — le rempli est
      « Continuer »). Corps 15 px : même corps que l'autre contrôle de navigation — la saillance
      suit le rôle. ⚠ MÊME hauteur à toutes les largeurs : le rétrécissement sous 780 ne rendait
@@ -1675,6 +1677,11 @@
      et son « ↩ Revenir » rempli. */
   .sd-key:hover{background:var(--sys-2)}
   .sd-key.dp-back:hover{background:var(--ok-sys)}
+  /* A1220 : la touche répond au doigt AVANT que la vue change. Sur un téléphone lent, la bascule coûte 100 à 150 ms : sans
+     état d'appui, rien ne bougeait sous le doigt pendant ce temps et l'on retouchait. Instantané à l'appui, rendu en douceur. */
+  .sd-key{transition:transform var(--dur-1) var(--ease-out)}
+  .sd-key:active{background:var(--sys-2);transform:scale(.96);transition:none}
+  .sd-key.dp-back:active{background:var(--ok-sys);filter:brightness(.9)}
   .sd-key:focus-visible{outline:2px solid var(--sys-ink);outline-offset:-3px}
   /* Sur le geste d'entrée, l'anneau générique (-3 px) se dessinerait SUR l'aplat bleu clair, où
      --sys-ink ne tient que ~3,2:1 : il SORT de 2 px et se pose sur la barre sombre (9,4:1).
@@ -6665,6 +6672,7 @@
 @media (prefers-reduced-motion:reduce){.rt-dock.cd.zm-cd,.zm-fd{animation:zmF 120ms linear}}
 /* A1218 : un pincer qui n'a pas franchi la moitié rend la vue à sa taille. */
 .pz-back{transition:transform var(--dur-2) var(--ease-out)}
+  .pz-arm{opacity:.82;transition:opacity var(--dur-1) var(--ease-out)}
 @media (prefers-reduced-motion:reduce){.zm-tout,.zm-bloc,.pk-in-r,.pk-in-l{animation:zmF 120ms linear}}
   /* Section de bloc : pastille bleu = position, vert ✓ = complet, JAMAIS d'ambre/rouge (registres
      d'alerte) ; la décision garde sa carte ambrée. La carte est une SURFACE (v4.74.2, `--work`) ;
@@ -6754,6 +6762,9 @@
   .fil-s.fu{border-top-style:dashed;border-top-color:var(--line)}
   .fil-p{position:relative;flex:none;width:40px;height:40px;padding:0;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
   .fil-p::after{content:"";position:absolute;inset:-2px}
+  .fil-p .fil-d{transition:transform var(--dur-1) var(--ease-out)}
+  .fil-p:active .fil-d{transform:scale(.86);transition:none}
+  .fil-p.dec:active .fil-d{transform:rotate(45deg) scale(.86)}   /* A1220 : le losange garde son angle à l'appui */
   .fil-d{width:32px;height:32px;box-sizing:border-box;border-radius:var(--r-2);border:2px solid var(--ink-3);background:var(--work);display:inline-flex;align-items:center;justify-content:center;font-size:var(--t-item);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
   .fil-p.dec .fil-d{width:26px;height:26px;border-radius:var(--r-1);transform:rotate(45deg)}
   .fil-p.dec .fil-l{transform:rotate(-45deg)}
@@ -6780,6 +6791,7 @@
   .fil-res::after{content:"";position:absolute;inset:-4px -2px}
   .fil-all{flex:none;width:40px;height:40px;padding:0;border:0;border-radius:var(--r-2);background:var(--amb-2);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
   .fil-all::after{content:"";position:absolute;inset:-2px}
+  .fil-all:active{transform:scale(.92)}   /* A1220 */
   html.zw360 .fil-s{width:6px}
   /* A1213 — sur tablette et au bureau (palier zw700 levé), le fil est une BANDE posée au-dessus de la carte, à sa
      largeur : matière de carte, filet, le compte « x/y étapes » sur la même ligne, juste avant le document. Au
@@ -11059,6 +11071,8 @@
   .cd-fil{width:100%;flex:none;margin:0;padding:0 0 0 4px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
   .cd-fil .fil-p{cursor:inherit}
   .cd-fil:disabled{cursor:default;opacity:.6}
+  .cd-fil{border-radius:var(--r-3);transition:background-color var(--dur-1) var(--ease-out)}
+  .cd-fil:not(:disabled):active{background:var(--work);transition:none}   /* A1220 : toute la rangée répond à l'appui */
   .la:empty{display:none}
   .la-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;align-items:center;min-height:44px;border-top:1px solid var(--sys-line);color:var(--sys-ink)}
   .la .tk-head+.la-r{border-top:0}
