@@ -6638,17 +6638,24 @@
   /* §8 fin d'algorithme : état annoncé + la session CONTINUE (Terminer ≠ terminer la session). */
   .flow-end{margin-top:16px;padding:14px;text-align:center;border:2px solid var(--done-line);border-radius:8px;color:var(--ok);font-size:15px;font-weight:800;letter-spacing:1px}
   /* ----- Vue d'ensemble du mode crise (v4.6.0) : tous les blocs à la suite ----- */
-  /* Entrée du contenu à la bascule de mode (v4.21.0) : mêmes keyframes/durée/courbe que la
-     bascule de section de l'accueil (secInL/R) — transform/opacity SEULEMENT (compositeur :
-     NON BLOQUANT, la vue reste utilisable pendant les 300 ms, aucune attente imposée).
-     Enveloppé dans no-preference : sous prefers-reduced-motion les classes sont INERTES et
-     aucun animationend ne les retire. (L'ancienne garde #plPin — fixed dans un ancêtre
-     transformé — a disparu avec la pile synthétique, v4.22.1 : les cartes épinglées sont en
-     position:sticky, insensible au containing block créé par un transform.) */
+  /* A1214 — LES DEUX GESTES DE LA MAQUETTE « Prototype » (lot v6.27), aux valeurs de la planche. Bloc ⇄ « Tout voir »
+     est un ZOOM, plus un glissement : « Tout voir » arrive de 110 % (on recule pour voir l'ensemble), le bloc de 88 %
+     (on s'approche), 240 ms sur la courbe `--ease-out`, le fondu en 200 ms ; l'origine est le bloc qu'on regardait
+     (`--zo`, posée par le script), sinon le haut du tiers. L'aperçu GLISSE de 40 px du côté où il se trouve (une suite
+     arrive de droite, un passage fait de gauche), 220 ms, fondu en 160 ms ; refermé, le bloc en cours revient du
+     côté opposé. Transform et opacité seulement : rien n'attend la fin. Mouvement réduit : le seul fondu, 120 ms. */
+  @keyframes zmT{from{transform:scale(1.1)}}
+  @keyframes zmB{from{transform:scale(.88)}}
+  @keyframes zmF{from{opacity:0}}
+  @keyframes pkR{from{transform:translateX(40px)}}
+  @keyframes pkL{from{transform:translateX(-40px)}}
   @media (prefers-reduced-motion:no-preference){
-    .rm-anim-l{animation:secInL .3s cubic-bezier(.25,.1,.25,1)}
-    .rm-anim-r{animation:secInR .3s cubic-bezier(.25,.1,.25,1)}
+    .zm-tout{transform-origin:var(--zo,50% 40%);animation:zmT 240ms var(--ease-out),zmF 200ms ease}
+    .zm-bloc{transform-origin:var(--zo,50% 30%);animation:zmB 240ms var(--ease-out),zmF 200ms ease}
+    .pk-in-r{animation:pkR 220ms var(--ease-out),zmF 160ms ease}
+    .pk-in-l{animation:pkL 220ms var(--ease-out),zmF 160ms ease}
   }
+  @media (prefers-reduced-motion:reduce){.zm-tout,.zm-bloc,.pk-in-r,.pk-in-l{animation:zmF 120ms linear}}
   /* Section de bloc : pastille bleu = position, vert ✓ = complet, JAMAIS d'ambre/rouge (registres
      d'alerte) ; la décision garde sa carte ambrée. La carte est une SURFACE (v4.74.2, `--work`) ;
      depuis la maquette v5.6 le liseré 4 px et le cadre bleu du courant sont RETIRÉS — la position
@@ -6764,6 +6771,15 @@
   .fil-all{flex:none;width:40px;height:40px;padding:0;border:0;border-radius:var(--r-2);background:var(--amb-2);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
   .fil-all::after{content:"";position:absolute;inset:-2px}
   html.zw360 .fil-s{width:6px}
+  /* A1213 — sur tablette et au bureau (palier zw700 levé), le fil est une BANDE posée au-dessus de la carte, à sa
+     largeur : matière de carte, filet, le compte « x/y étapes » sur la même ligne, juste avant le document. Au
+     téléphone, la ligne nue et le compte dessous ne changent pas. */
+  html:not(.zw700) .ov-prog.has-fil,html:not(.zw700) .sv-wrap>.fil{flex-wrap:nowrap;gap:12px;box-sizing:border-box;min-height:56px;padding:4px 4px 4px 8px;background:var(--work);border:1px solid var(--line);border-radius:var(--r-3)}
+  html:not(.zw700) .ov-prog.has-fil{margin:0 0 12px}
+  html:not(.zw700) .sv-wrap>.fil{margin:0 0 12px}
+  html:not(.zw700) .ov-prog.has-fil>.fil{display:contents}
+  html:not(.zw700) .ov-prog.has-fil>.ovp-n{order:1;flex:none;text-align:right}
+  html:not(.zw700) .ov-prog.has-fil .fil-all{order:2}
   /* A1207 — L'APERÇU (planche « Aperçu ») : une carte sans commande, bord TIRETÉ, « APERÇU » écrit — jamais la
      couleur seule pour la distinguer de la carte en cours (bord plein bleu, « EN COURS »). */
   .pk-card{background:var(--work);border:2px dashed var(--ink-3);border-radius:var(--r-4);padding:14px 16px 16px;margin:0 0 10px;scroll-margin-top:72px}
@@ -9342,14 +9358,13 @@
   /* Transition de CONTENU entre sections : la nouvelle liste entre en glissement + fondu (dans le
      sens de la bascule). transform/opacity seulement -> aucune interaction bloquée pendant l'animation. */
   @keyframes secInL{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
-  @keyframes secInR{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
   /* ⚠ LA BASCULE Tout / Aides / Protocoles N'ANIME PLUS (v5.6, demande de l'auteur). `.sec-anim-l`
      et `.sec-anim-r` sont PURGÉES avec leur mécanique (règle 14) : c'est un changement de FILTRE,
      pas une navigation — la liste reste la même liste, seule sa clé change, et l'y faire glisser
      lui donnait l'allure d'un changement d'écran. Le glissement de la pastille du sélecteur suffit
      à accuser le geste, et il est, lui, la manipulation directe.
-     Les keyframes `secInL/R` RESTENT : elles servent encore la pile de retour (`main.back-anim`)
-     et la bascule de format en lecture (`.rm-anim-l/r`), qui sont deux vraies navigations. */
+     `secInL` RESTE (`secInR` est purgée, A1214) : elle sert encore la pile de retour (`main.back-anim`), une vraie
+     navigation ; la bascule de format en lecture (ex-`.rm-anim-l/r`) est un zoom depuis A1214 (`.zm-tout`, `.zm-bloc`). */
   @media (prefers-reduced-motion:reduce){.seg-pill,.seg-btn{transition:none}ol.steps li.done .box svg,.pinbtn.on.pop svg,li.md-task.done .md-tkbox svg{animation:none}}
   /* ----- Contenu rédigé des protocoles (mini-Markdown) : lecture + éditeur ----- */
   .md-body{line-height:1.55;font-size:15px}

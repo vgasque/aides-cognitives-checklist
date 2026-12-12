@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [6.27.2] — 2026-12-12
+Retours sur la v6.27.0 (A1213-A1215, `docs/decisions/lot-v6-27-2.md`). Rien à faire sur le serveur ; aucun
+changement du modèle.
+
+- **Le fil s'intègre sur tablette** : au-dessus de 700 px, il devient une bande à la largeur de la carte en cours,
+  avec le fond et le filet d'une carte, et « x/y étapes » sur la même ligne, juste avant le document. Le téléphone
+  ne change pas.
+- **Les animations de la maquette** : bloc ⇄ « Tout voir » est un zoom (« Tout voir » arrive de 110 %, le bloc de
+  88 %, 240 ms, depuis le bloc en cours) au lieu d'un glissement de 16 px ; l'aperçu glisse de 40 px (une suite par
+  la droite, un passage fait par la gauche) et le bloc en cours revient du côté opposé. Mouvement réduit : un fondu.
+- **La Page revient au téléphone** dans « Tout voir » (Liste · Page · Schéma) ; la Liste reste la vue d'ouverture
+  sous 700 px, et un choix « Page » est retenu (amende A1154).
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.27.1] — 2026-12-12
 La Conduite sur une tablette debout, et « Démarrer » / « Relancer » à leur taille (A1211-A1212,
 `docs/decisions/lot-v6-27-1.md`). Rien à faire sur le serveur ; aucun changement du modèle.
@@ -285,9 +299,3 @@ Le métronome, d'après trois retours de l'auteur (A1189, `docs/decisions/lot-v6
 - **Sur iPhone, il ne dépend plus de l'interrupteur silencieux** tant qu'il bat.
 - **Page masquée**, il bat sans trou là où le système laisse le son. Sur iPhone, une application quittée ou un écran
   verrouillé peuvent encore le couper : c'est le système qui décide.
-
-## [6.21.3] — 2026-12-08
-Un défaut vu par l'auteur sur son iPhone (A1188, `docs/decisions/lot-v6-21-3.md`). Rien à faire sur le serveur.
-
-- **« RACS » ne paraît plus avant « Démarrer »**, ni en pause : il n'est dessiné que pendant que le cycle tourne. Il
-  s'affichait sous le bouton, collé à droite. Une fois le cycle lancé, rien ne change.

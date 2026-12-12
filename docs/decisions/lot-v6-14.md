@@ -103,6 +103,8 @@ les parts égales d'A1034 (déjà refusées : mots à 40 puis 67 px).
 
 ## A1154 — Sous 700 px, « Tout voir » n'offre plus la vue « Page » d'une aide à algorithme
 
+> **Amendée par A1215 (v6.27.2, décision de l'auteur)** : la Page est de nouveau offerte au téléphone ; la Liste y reste la vue d'ouverture par défaut, avec son champ.
+
 **Mesuré.** Au téléphone la feuille entière est réduite à 26 % et ne se lit qu'en pinçant ; la Liste et le Schéma
 disent la même aide à taille lisible. **Décision.** `pageEtroite()` (palier `zw700`, aide à algorithme) : le sélecteur
 n'offre que Liste · Schéma (`allTabs()`), une préférence « Page » se replie sur la Liste sans être réécrite. Inchangés :
