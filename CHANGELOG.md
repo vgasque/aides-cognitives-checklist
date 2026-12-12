@@ -6,8 +6,8 @@ aucun changement du modèle.
 
 - **La Frise ne fige plus la page** : une fois « Frise » choisie, « Cartes », « Lecture seule » et « Côte à côte » ne
   répondaient plus (un halo invisible, emprunté par erreur aux boutons de zoom, couvrait la tête). Ils répondent.
-- **Les gestes se notent en Frise** : une rangée de boutons « ＋ 1 Adrénaline », « ＋ 1 Chocs délivrés »… entre le
-  cycle et la frise ; masquée en « Lecture seule ».
+- **Les gestes se notent en Frise** : le « ＋ » de chaque geste au bout de sa ligne, à la même place qu'en Cartes ;
+  masqué en « Lecture seule ».
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
 
 ## [6.26.0] — 2026-12-12

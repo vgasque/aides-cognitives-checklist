@@ -18872,7 +18872,12 @@ await sec('v6.26 · A1204 — une seule Conduite : téléphone, colonne, plein �
        couvrait la tête) et les gestes se notent hors de la frise repeinte */
     o.tete=['[data-cdvue="c"]','[data-cdro]','.cdx-h [data-cdfull="0"]'].every(q=>{const e=document.querySelector(q),r=e&&e.getBoundingClientRect();
       return !!r&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
-    o.gb=document.querySelectorAll('.cdx-gb [data-cninc]').length;o.gbHors=!document.querySelector('#cdFrise [data-cninc]');
+    /* le « ＋ » au bout de la ligne de son geste (comme sur la carte du geste en Cartes), et le MÊME bouton après le repeint du tick */
+    const bs=[...document.querySelectorAll('#cdFrise .cfz-r .cfz-b [data-cninc]')],b0=bs[0];
+    o.gb=bs.length;o.alignes=bs.every(b=>{const r=b.closest('.cfz-r').querySelector('.cfz-ln').getBoundingClientRect(),q=b.getBoundingClientRect();return q.left>=r.right-1&&Math.abs((q.top+q.bottom)/2-(r.top+r.bottom)/2)<=8;});
+    await new Promise(r=>setTimeout(r,1300));   // horloge : un tick repeint la frise
+    o.garde=!!b0&&document.contains(b0)&&!!b0.onclick;
+    if(b0){const id=b0.dataset.cninc,v=Runtime.counters[id]||0;b0.click();await __acCalme(300);o.compte=(Runtime.counters[id]||0)>v;}
     document.querySelector('[data-cdro]').click();await __acCalme(500);
     const vis=e=>!!e&&e.getClientRects().length>0;
     o.ro=!!document.querySelector('.cdx.ro');o.btns=[...document.querySelectorAll('.cdx .cn-btn,.cdx .tm-ctrl > *')].filter(vis).length;
@@ -18880,7 +18885,8 @@ await sec('v6.26 · A1204 — une seule Conduite : téléphone, colonne, plein �
     return o;});
   t('A1204 · « Plein écran » : le mode étendu prend l’écran, en Cartes, avec le segmenté Cartes · Frise',b.cdx&&b.cartes&&b.seg===2&&b.dans,JSON.stringify(b));
   t('A1204 · Frise : une ligne pour le cycle et une par geste, le cycle en cours et ses projetés, « maintenant »',b.frise>=2&&b.segCycle>=2&&b.now,JSON.stringify({f:b.frise,s:b.segCycle,n:b.now}));
-  t('A1205 · Frise : la tête répond au clic (Cartes, Lecture seule, Côte à côte) et chaque geste a son bouton, hors de la frise repeinte',b.tete&&b.gb>=2&&b.gbHors,JSON.stringify({tete:b.tete,gb:b.gb,hors:b.gbHors}));
+  t('A1205 · Frise : la tête répond au clic (Cartes, Lecture seule, Côte à côte)',b.tete,JSON.stringify({tete:b.tete}));
+  t('A1205 · Frise : le « ＋ » de chaque geste au bout de sa ligne, gardé d’un repeint à l’autre, il compte',b.gb>=2&&b.alignes&&b.garde&&b.compte,JSON.stringify({gb:b.gb,alignes:b.alignes,garde:b.garde,compte:b.compte}));
   t('A1204 · « Lecture seule » : aucun bouton de geste ni de minuteur, quai masqué, la phrase le dit',b.ro&&b.btns===0&&!b.quai&&/Lecture seule/.test(b.phrase),JSON.stringify({ro:b.ro,btns:b.btns,quai:b.quai,phrase:b.phrase}));
   await page.goBack();await calme(page,600);
   const c=await page.evaluate(()=>({full:cdFull(),cdv:!!document.querySelector('.cdv'),cdx:!!document.querySelector('.cdx'),ro:document.body.classList.contains('cd-ro')}));

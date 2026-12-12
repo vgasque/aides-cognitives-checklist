@@ -10908,11 +10908,8 @@
   body.cd-ro #sessionDock{display:none}   /* le quai aussi : l'appareil posé ne fait que montrer ; le cadenas de la tête rend la main */
   .rt-dock.cd .cdx.ro :is(.cdx-g,.cdx-f){pointer-events:none}
   /* La frise : une rangée par chose qui tourne — sa valeur, son nom, puis sa piste sur l'axe du temps. */
-  .cdx-gb{display:flex;flex-wrap:wrap;gap:12px}
-  .rt-dock.cd .cdx-gb .cn-btn.gst-go{flex:1 1 0;min-width:0;min-height:56px;padding-inline:16px;border-radius:var(--r-4);font-size:var(--t-step-l)}
-  .cdx-gb .cn-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cdx-fz{padding:10px 20px 14px;border:1px solid var(--line-strong);border-radius:var(--r-4);background:var(--work);overflow:hidden}
-  .cfz-r{display:grid;grid-template-columns:72px 168px minmax(0,1fr);column-gap:16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+  .cfz-r{display:grid;grid-template-columns:72px 168px minmax(0,1fr) 96px;column-gap:16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
   .cfz-r.cfz-ax{border-top:0;padding:0 0 6px}
   .cfz-ax>span:first-child{grid-column:1/span 2}
   .cfz-v{font-family:var(--f-mono);font-size:var(--t-val);font-weight:700;color:var(--sys-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -10921,6 +10918,8 @@
   .cfz-n b{font-size:var(--t-item);font-weight:800;color:var(--sys-ink);overflow-wrap:anywhere}
   .cfz-n small{font-size:var(--t-body);font-weight:600;color:var(--sys-ink-2)}
   .cfz-axl,.cfz-ln{position:relative;margin-right:96px}
+  .cfz-b{display:flex;justify-content:flex-end}
+  .rt-dock.cd .cfz-b .cn-btn.gst-go{width:auto;min-width:96px;min-height:44px;margin:0;padding-inline:16px}
   .cfz-axl{height:52px}
   .cfz-ln{height:56px}
   .cfz-tk{position:absolute;bottom:0;transform:translateX(-50%);font-family:var(--f-mono);font-size:var(--t-meta);font-weight:600;color:var(--sys-ink-2)}
