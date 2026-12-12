@@ -333,7 +333,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-S5ikDcGmvlrT12ZVuWG3UW7okb0RY9aHgjjSyColqjo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-VrOP1JefQr4ALyDf5PM8ad5ByO++KrJGIWF68P3+X4A='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -7162,6 +7162,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .sv-wrap>.fil{margin:0 4px 8px}
   .fil-r{flex:1 1 auto;min-width:0;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:2px 2px 4px}
   .fil-r::-webkit-scrollbar{display:none}
+  .fil-r.fd-l{-webkit-mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 24px);mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 24px)}   /* A1222 : le passé continue à gauche */
   .fil-s{flex:none;width:8px;border-top:2px solid var(--line-strong)}
   .fil-s.fu{border-top-style:dashed;border-top-color:var(--line)}
   .fil-p{position:relative;flex:none;width:40px;height:40px;padding:0;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
@@ -11377,13 +11378,16 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .cdv-full:hover{background:var(--amb-2)}
   .cdv .rt-grid{grid-template-columns:minmax(0,1fr)}
   .cdv.cdv .gst .cn-val{font-size:var(--t-step-l)}
-  .cdv-met{display:flex}
+  .cdv-h{flex-wrap:nowrap}
+  .cdv-h .rail-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cdv-h .cdv-met{margin-left:auto}
   .cdv.cdv .tmcard.tm-big .tm-val{color:var(--sys-ink)}
   .cdv.cdv .tm-next .tn-a{white-space:normal;text-align:center}
   /* Dans la colonne et en mode étendu, la rangée d'un geste porte son bouton à droite (maquette), pas dessous. */
   .cdv.cdv .gst,.rt-dock.cd .cdx .gst{grid-template-columns:auto minmax(0,1fr) auto}
   .cdv.cdv .gst .cn-btn.gst-go,.rt-dock.cd .cdx .gst .cn-btn.gst-go{grid-column:3;grid-row:1/span 2;align-self:center;width:auto;min-width:88px;margin-top:0}
-  .cdv-met .tm-metro{flex:1 1 auto;justify-content:center}
+  .cdv-met .tm-metro{min-height:44px;padding-inline:10px}
+  .cdv-met .tm-mt{font-size:0}   /* la tête de la colonne est étroite (260 à 300 px) : le point qui bat et la cadence, le nom dans l’étiquette accessible (comme sous zw360, A1182) */
   /* A1204 — LE MODE ÉTENDU (`.cdx`) : la Conduite sur tout l'écran ; en Cartes deux colonnes (le cycle et les gestes · le
      journal et la rangée du bas), en Frise le cycle puis la frise. Les nombres grandissent : on les lit de loin. */
   .rt-dock.cd .rt-panel.cdx{height:100%;padding:12px 24px 0;gap:14px}
@@ -11399,7 +11403,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .rt-dock.cd .cdx .gst .cn-val{font-size:72px}
   .rt-dock.cd .cdx .gst .cn-val,.rt-dock.cd .cdx .gst-n{letter-spacing:0}
   .rt-dock.cd .cdx .gst-n{font-size:var(--t-step-l);text-transform:none;color:var(--sys-ink)}
-  .cdx-b .cd-foot{margin-top:8px}
   .rt-dock.cd .rt-panel.cdx{align-items:stretch}
   .cdx-f{flex:1 1 auto}
   /* En Frise, la carte du cycle tient sur une bande (maquette) : ce qui vient et son temps, puis les deux boutons. */
@@ -11439,6 +11442,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .cfz-b{display:flex;justify-content:flex-end}
   .rt-dock.cd .cfz-b .cn-btn.gst-go{width:auto;min-width:96px;min-height:44px;margin:0;padding-inline:16px}
   .cfz-axl{height:52px}
+  .cfz-axl.nb{height:24px}   /* A1221 : sans arrêt ni reprise à écrire au-dessus des heures, l'axe ne réserve pas leur place */
   .cfz-ln{height:56px}
   .cfz-tk{position:absolute;bottom:0;transform:translateX(-50%);font-family:var(--f-mono);font-size:var(--t-meta);font-weight:600;color:var(--sys-ink-2)}
   .cfz-mk{position:absolute;top:0;display:flex;flex-direction:column;padding-left:8px;font-family:var(--f-mono);font-size:var(--t-meta);font-weight:600;line-height:1.2;white-space:nowrap;color:var(--sys-ink)}
@@ -11468,9 +11472,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .cfz-bar.fut{background:none;outline:1.5px dashed var(--line-strong);outline-offset:-1.5px;border-radius:0 8px 8px 0}
   .cfz-sec{padding:12px 0 4px;border-top:1px solid var(--line);font-size:var(--t-meta);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sys-ink-2)}
   .cfz-sec+.cfz-r{border-top:0}
-  /* Le métronome, collé au-dessus du quai, à droite (A1216 : la rangée du bloc en cours qui le précédait est retirée —
-     la touche verte du quai ramène au bloc). La jupe : rien ne défile entre la rangée et le quai. */
-  .cd-foot{position:sticky;bottom:0;z-index:2;order:99;margin-top:auto !important;display:flex;align-items:stretch;justify-content:flex-end;gap:8px;border-radius:var(--r-4);box-shadow:0 0 0 14px var(--cd-bg),0 48px 0 14px var(--cd-bg),0 96px 0 14px var(--cd-bg);background:var(--cd-bg)}
+  /* A1221 — le métronome n'a plus de rangée à lui seul (il était collé au-dessus du quai, sa jupe masquait 76 px) : au
+     téléphone, au bout de la rangée du fil ; en plein écran de la tablette, dans la tête, avant « Cartes · Frise ». */
+  .cd-foot{flex:none;display:flex;align-items:stretch}
+  .cd-filr{flex:none;display:flex;align-items:center;gap:8px;min-width:0}
+  .cd-filr>.cd-fil{flex:1 1 auto;width:auto;min-width:0}
+  .cd-filr>.cd-foot{margin-left:auto}
+  .cd-filr .tm-metro{min-height:44px}
+  html.zw900 .cdx-h .cd-foot .tm-mt{font-size:0}
   /* A1216 : le fil sous la tête de la Conduite — un seul bouton, qui mène à « Tout voir ». */
   .cd-fil{width:100%;flex:none;margin:0;padding:0 0 0 4px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
   .cd-fil .fil-p{cursor:inherit}
@@ -12508,7 +12517,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.28.1';
+const APP_VERSION='6.28.2';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -20302,7 +20311,7 @@ function metroSync(){const bpm=metroBpm();
   if(!bpm){if(_metro&&!(Runtime&&Runtime.metroOn&&Runtime.timers[Runtime.metroOn]&&state.view==='read'&&Runtime.started)){if(Runtime)Runtime.metroOn=null;}
     if(_metro){metroCoupe(_metro);_metro=null;}document.querySelectorAll('.cd-foot.metro').forEach(c=>c.classList.remove('metro'));
     document.querySelectorAll('[data-tmmetro]').forEach(b=>b.setAttribute('aria-pressed',Runtime&&Runtime.metroOn===b.dataset.tmmetro?'true':'false'));return;}
-  const c=document.getElementById('cdFoot');if(c&&!c.classList.contains('metro'))c.classList.add('metro');
+  document.querySelectorAll('.cd-foot:not(.metro)').forEach(c=>c.classList.add('metro'));   // A1221 : la Conduite de la colonne bat aussi
   document.querySelectorAll('[data-tmmetro]').forEach(b=>b.setAttribute('aria-pressed',Runtime.metroOn===b.dataset.tmmetro?'true':'false'));
   if(_metro&&_metro.bpm===bpm)return;if(_metro)metroCoupe(_metro);
   try{ensureAudio();}catch(e){}
@@ -30911,7 +30920,7 @@ function cdFriseHtml(now){now=now||Date.now();const R=Runtime,f=R&&R.fiche;if(!f
   /* A1205 : le « ＋ » d'un geste au bout de sa ligne ; `cdFrisePaint` le garde d'un repeint à l'autre (écouteur et toucher) */
   const plus=c=>{const lp=tmLabelParts(c.label),step=c.step||1,lbl=esc(c.label)||'Compteur';
     return `<button type="button" class="cn-btn gst-go" data-cninc="${esc(c.id)}" data-step="${step}" aria-label="Noter — ${lbl}">＋ ${step}${lp.meta&&lp.meta.length<=6?' '+esc(lp.meta):''}</button>`;};
-  let h=`<div class="cfz-r cfz-ax"><span></span><div class="cfz-axl">${ax}</div><span class="cfz-b"></span></div>`;
+  let h=`<div class="cfz-r cfz-ax"><span></span><div class="cfz-axl${bands.length?'':' nb'}">${ax}</div><span class="cfz-b"></span></div>`;
   h+=cdParcRow(t0,now,X,P,ln,row);
   if(cyc){let tr='';if(cyc.running&&per){const n=cyc.cycles+1;
       tr+=`<span class="cfz-seg cur" style="left:${P(X(cycDeb))};width:${P(X(cycDeb+per)-X(cycDeb))}"><b>${n}</b></span>`;
@@ -31165,11 +31174,12 @@ function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filt
        familles « Minuteurs / Compteurs » — le cycle en carte, un geste par rangée (compte, dernier repère, échéance,
        bouton), le journal, puis les autres minuteurs. En tête, « Plein écran » ouvre le mode étendu (`cdFull`). */
     if(cl.length){const cyc=cdCycle(),lies=new Set(cl.map(c=>c&&c.timerId).filter(Boolean)),autres=tl.filter(t=>t!==cyc&&!cdLieTu(t,lies)),na=autres.length+minis.length;
-      return `<div class="cdv"><div class="rail-head cdv-h"><span class="rail-title">Conduite</span>${Runtime.started?`<button type="button" class="cdv-full" data-cdfull="1">${uiIcon('expand',14)}Plein écran</button>`:''}</div>`
+      /* A1221 : le métronome dans la tête de la Conduite, entre son nom et « Plein écran » — plus une rangée à lui seul. */
+      const met=cyc?tmMetroHtml(cyc):'';
+      return `<div class="cdv"><div class="rail-head cdv-h"><span class="rail-title">Conduite</span>${met?`<span class="cdv-met cd-foot${Runtime.metroOn&&metroBpm()?' metro':''}">${met}</span>`:''}${Runtime.started?`<button type="button" class="cdv-full" data-cdfull="1">${uiIcon('expand',14)}Plein écran</button>`:''}</div>`
         +(cyc?`<div class="rt-grid">${timerCard(cyc,true)}</div>`:'')
         +`<div class="gst-l">${cl.map(gestRow).join('')}</div>`
         +`<div class="la" id="lastActs">${lastActsHtml()}</div>`
-        +(cyc&&tmMetroHtml(cyc)?`<div class="cdv-met">${tmMetroHtml(cyc)}</div>`:'')
         +`<div class="rail-head rail-fam"><span class="rail-title">Minuteurs</span>${na>1?`<span class="rail-n">${na}</span>`:''}</div><div class="rt-gl">${autres.length?`<div class="rt-grid">${autres.map(t=>timerCard(t)).join('')}</div>`:''}${minis.map(timerMiniRow).join('')}${tmAddBtn(1)}${cnAddHtml(1)}</div>${tmAddDur()}`
         +(jalonsB?`<div class="rail-head rail-fam"><span class="rail-title">Jalons</span>${jalons.length>1?`<span class="rail-n">${jalons.length}</span>`:''}</div><div class="rt-gl rt-gl-jl">${jalonsB}</div>`:'')
         +`<div class="rail-head rail-fam"><span class="rail-title">Pendant la session</span></div><div class="rt-set rt-gl">${sound}</div></div>`;}
@@ -31210,16 +31220,16 @@ function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filt
      l'aide · Bloc n » est RETIRÉE (elle faisait double emploi avec la touche verte du quai) — le pied ne porte plus que
      le métronome, et n'existe que s'il y en a un. */
   const full=cdFull(),vue=state.cdVue==='f'?'f':'c',ro=full&&!!state.cdRo;
+  const metH=tlB.map(tmMetroHtml).find(Boolean)||'';
+  const foot=metH?`<div class="cd-foot${Runtime.metroOn&&metroBpm()?' metro':''}" id="cdFoot">${metH}</div>`:'';
   const head=full
     ?`<div class="rt-head cd-top cdx-h"><button type="button" class="cd-back" data-cdfull="0" aria-label="Revenir à l’aide et à sa colonne">${uiIcon('back',14)} Côte à côte</button><span class="cd-tt"><b class="cd-ttl">${esc(String(f.title||'Conduite').split(' — ')[0])}</b><small class="cd-sub" id="cdSub"${cdSubTxt()?'':' hidden'}>${esc(cdSubTxt())}</small></span>`
-      +apSegHtml('Présentation','data-cdvue',vue,[['c','Cartes'],['f','Frise']],'cdx-seg')
+      +(ro?'':foot)+apSegHtml('Présentation','data-cdvue',vue,[['c','Cartes'],['f','Frise']],'cdx-seg')
       +`<button type="button" class="cdx-ro${ro?' on':''}" data-cdro="1" aria-pressed="${ro}">${uiIcon('lock',14)}Lecture seule</button>`
       +`<span class="cd-dur"><small>Durée</small><span id="cdDur">${Runtime.startedAt?fmtMs(Date.now()-Runtime.startedAt):'—'}</span></span></div>`
     :cdOn()
     ?`<div class="rt-head cd-top"><button type="button" class="cd-back" id="rtClose" aria-label="Replier la conduite, revenir à l’aide">${uiIcon('back',14)} Aide</button><span class="cd-tt"><b class="cd-ttl">${esc(String(f.title||'Conduite').split(' — ')[0])}</b><small class="cd-sub" id="cdSub"${cdSubTxt()?'':' hidden'}>${esc(cdSubTxt())}</small></span><span class="cd-dur"><small>Durée</small><span id="cdDur">${Runtime.startedAt?fmtMs(Date.now()-Runtime.startedAt):'—'}</span></span></div>`
     :`<div class="rt-head">${uiIcon('stopwatch',16,{cls:'rt-ic'})}<b>Conduite</b><button class="rt-x" id="rtClose" aria-label="Replier la conduite">×</button></div>`;
-  const metH=tlB.map(tmMetroHtml).find(Boolean)||'';
-  const foot=metH?`<div class="cd-foot${Runtime.metroOn&&metroBpm()?' metro':''}" id="cdFoot">${metH}</div>`:'';
   /* A1204 — le mode étendu : en Cartes, le cycle et les gestes à gauche, le journal et la rangée du bas à droite ; en Frise,
      le cycle puis la frise (`cdFriseHtml`) sur toute la largeur. En lecture seule, aucun geste ne se touche (CSS `.ro`). */
   /* A1205 : le panneau en Frise ne porte plus la classe « fz », celle des boutons d'outils (`.fz` : 40 px de haut, halo
@@ -31227,12 +31237,14 @@ function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filt
      de frise (`cdFriseHtml`), gardé d'un repeint à l'autre (`cdFrisePaint`). */
   if(full)return `<div class="rt-panel cdx${ro?' ro':''}">${head}`
     +(vue==='f'
-      ?`<div class="cdx-f">${grille(tlB)}<div class="cdx-fz" id="cdFrise">${cdFriseHtml()}</div></div>${ro?'':foot}`
+      ?`<div class="cdx-f">${grille(tlB)}<div class="cdx-fz" id="cdFrise">${cdFriseHtml()}</div></div>`
       :`<div class="cdx-g"><div class="cdx-a">${grille(tlB)}<div class="gst-l">${cl.map(gestRow).join('')}</div>${tlR.length||minis.length?`<div class="tk-head rt-famh fam-sep"><b>Minuteurs${famN(tlR.length+minis.length)}</b></div>`+grille(tlR)+minis.map(timerMiniRow).join(''):''}</div>`
-        +`<div class="cdx-b"><div class="la" id="lastActs">${lastActsHtml()}</div>${jalonsB?`<div class="tk-head rt-famh fam-sep"><b>Jalons${famN(jalons.length)}</b></div>${jalonsB}`:''}${ro?'':foot}</div></div>`)
+        +`<div class="cdx-b"><div class="la" id="lastActs">${lastActsHtml()}</div>${jalonsB?`<div class="tk-head rt-famh fam-sep"><b>Jalons${famN(jalons.length)}</b></div>${jalonsB}`:''}</div></div>`)
     +(ro?`<p class="cdx-rot">Lecture seule : aucun geste ne se touche. Le cadenas rend la main.</p>`:'')+`</div>`;
-  const cdp=cdOn();
-  return `<div class="rt-panel">${head}${cdp?filHtml(f,{cd:true}):''}${cards}${railOn()?'':timekeeperPanel()}<div class="rt-set">${sound}</div>${cdp?foot:''}</div>`;}
+  /* A1221 — le métronome n'a plus de rangée à lui seul : au téléphone il est au bout de la rangée du fil (frère du
+     bouton `[data-cdfil]`, jamais dedans) ; la bande collée au-dessus du quai, qui masquait 76 px de la Conduite, est partie. */
+  const cdp=cdOn(),filC=cdp?filHtml(f,{cd:true}):'';
+  return `<div class="rt-panel">${head}${cdp&&(filC||foot)?`<div class="cd-filr">${filC}${foot}</div>`:''}${cards}${railOn()?'':timekeeperPanel()}<div class="rt-set">${sound}</div></div>`;}
 /* A1178 : la Conduite prend tout l'écran dès que l'aide a un GESTE à compter, au téléphone, hors exercice guidé (le guide
    montre la capsule : il garde le volet). */
 function cdHas(){const f=Runtime&&Runtime.fiche;return !!f&&((f.counters||[]).length+(Runtime.adhocCounters||[]).length)>0;}
@@ -33658,8 +33670,18 @@ function fitQuaiLbls0(d){
   for(const c of (lat?['lbl-s','lbl-xs']:['lbl-s','lbl-xs','lbl-fit'])){if(!deborde())return;d.classList.add(c);}}
 /* A1135 : le quai latéral — PURE sur l'état du moment. Paysage bas (A511), moins de 420 px de mise en page, en session. */
 function quaiLateral(){return paysageBas()&&window.innerHeight/zoomF()<420&&state.view==='read'&&!!state.fiche&&Runtime.started;}
+/* A1222 — LE FIL MONTRE TOUJOURS « ICI » : quand il déborde (320 px à 130 %, un long parcours dont le passé n'est pas
+   fait — un passage incomplet ne se replie jamais en points), sa bande défile de côté et s'ouvrait au DÉBUT : la case du
+   bloc en cours était hors de l'écran. Une bande neuve se pose sur « ici » et ce qui suit ; une seule fois par bande
+   (marque `_iv`), donc jamais contre un doigt qui l'a fait défiler. */
+function filIciVoir(){document.querySelectorAll('.fil-r').forEach(r=>{if(r._iv)return;const w=r.clientWidth;if(!w)return;r._iv=1;
+  if(r.scrollWidth<=w+1)return;const ici=r.querySelector('.fil-p.ici');if(!ici)return;
+  const o=r.getBoundingClientRect().left-r.scrollLeft,a=ici.getBoundingClientRect().left-o,
+    z=r.lastElementChild?r.lastElementChild.getBoundingClientRect().right-o:a;
+  r.scrollLeft=Math.max(0,Math.min(z+4-w,a-4));
+  const fd=()=>r.classList.toggle('fd-l',r.scrollLeft>2);fd();r.addEventListener('scroll',fd,{passive:true});});}
 function syncDock(){
-  syncSheetH();
+  syncSheetH();filIciVoir();
   // Rangée d'ÉTAT : visible si un état vit (session ou minuteur).
   {const d=document.getElementById('crisisDock'),t=document.getElementById('cbTimers');
    if(d)d.hidden=!t||t.hidden;}

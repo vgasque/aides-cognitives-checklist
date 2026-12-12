@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## [6.28.2] — 2026-12-12
+Audit du jour (A1221-A1222, `docs/decisions/lot-v6-28-2.md`). Rien à faire sur le serveur, aucun changement du modèle.
+
+- **Le métronome n'a plus de ligne à lui seul** : au téléphone, il est au bout de la rangée du fil, en haut de la
+  Conduite ; la bande collée au-dessus du quai, qui masquait 76 px, est partie (à 320 px et 130 %, la carte du cycle
+  tient en entier). Sur tablette, il est dans la tête de la Conduite, dans la colonne comme en plein écran.
+- **Le fil montre toujours « ici »** : quand il déborde (320 px et 130 %, long parcours), il se pose sur le bloc en cours
+  et ce qui suit, le passé fondu à gauche ; un fil qu'on a fait défiler à la main n'est pas repris.
+- **La Frise sans arrêt** n'a plus d'axe vide au-dessus des heures.
+- **Non vérifié** : un iPhone réel ; la CI joue WebKit.
+
 ## [6.28.1] — 2026-12-12
 Finition des gestes livrés aujourd'hui (A1220, `docs/decisions/lot-v6-28-1.md`). Rien à faire sur le serveur, aucun
 changement du modèle.
@@ -303,11 +314,3 @@ Un défaut grave signalé par l'auteur dans l'éditeur d'aide, et deux autres du
   retrouvait liée au repère voisin. Même correction pour les autres listes du haut de l'aide.
 - Vérifié sans défaut : supprimer un chronomètre, une complication ou un bloc, et la corbeille.
 - Non vérifié ici : le moteur de Safari (WebKit n'est pas installé sur la machine de développement) ; la CI le joue.
-
-## [6.21.6] — 2026-12-08
-Un défaut vu par l'auteur sur son iPhone (A1191, `docs/decisions/lot-v6-21-6.md`). Rien à faire sur le serveur.
-
-- **Sur l'accueil du téléphone, la bannière « Nouvelle version disponible » ne dérange plus la page** : le champ de
-  recherche descend avec elle, et remonte quand on la ferme. Il restait à sa place d'avant, sous la rangée de
-  « Créer » : le titre « Accueil » était coupé et un vide restait au-dessus de « En cours ». Cela se produisait dès
-  que l'accueil dépassait la hauteur de l'écran, avec ou sans session en cours.
