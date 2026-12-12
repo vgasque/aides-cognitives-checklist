@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## [6.26.2] — 2026-12-12
+La Conduite en « Plein écran » sur une tablette debout (A1206, `docs/decisions/lot-v6-26-2.md`). Rien à faire sur le
+serveur ; aucun changement du modèle.
+
+- **En Frise, « Analyse du rythme » ne couvre plus le temps** : sous 1 200 px de large, les deux boutons du cycle
+  passent sur une rangée sous le temps, « RACS » au bout.
+- **Les heures de la frise ne se chevauchent plus** : l'écart entre deux heures se mesure sur la largeur réelle de
+  la frise ; le choc le plus récent garde toujours la sienne, et l'axe espace ses graduations de la même façon.
+- **En Cartes**, sous 900 px, le temps du cycle passe à 96 px : la pause ne mord plus sur le dernier chiffre.
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.26.1] — 2026-12-12
 Correctif de la Conduite en « Plein écran » (A1205, `docs/decisions/lot-v6-26-1.md`). Rien à faire sur le serveur ;
 aucun changement du modèle.
@@ -264,15 +275,3 @@ Un défaut vu sur la v6.21.1 (A1187, `docs/decisions/lot-v6-21-2.md`). Rien à f
 
 - **« Revenir à l'aide »**, en bas de la Conduite, arrive sur le bloc qu'il nomme. Après « RACS », il fallait encore
   toucher « Revenir au bloc ».
-
-## [6.21.1] — 2026-12-07
-Trois retours de l'auteur (A1184 à A1186, `docs/decisions/lot-v6-21-1.md`). Rien à faire sur le serveur.
-
-- **« RACS » mène à un bloc de l'aide, plus à une complication** : celui que désigne déjà le choix « RACS » de la
-  réévaluation. Il se choisit dans la feuille du minuteur du cycle (« « RACS » mène au bloc »). « Nouvel arrêt » mène au
-  bloc que vous choisissez, à défaut à celui d'où l'on venait. Un lien posé en v6.21.0 vers une complication reste
-  valable : il vise le même bloc.
-- **Un geste sans seconde ligne** (avant le premier toucher, sans règle de passage) : son nom est centré sur son
-  chiffre. La carte garde la même hauteur.
-- **Le prompt pour créer une aide avec une IA** réserve l'écran de Conduite à l'urgence vitale absolue : pas de
-  compteur ni de cycle pour une simple réévaluation.

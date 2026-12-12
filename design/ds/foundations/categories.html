@@ -10902,6 +10902,13 @@
   .rt-dock.cd .cdx-f .tmcard.tm-big .tm-ctrl>.tm-halt{grid-column:5;grid-row:1/span 2;align-self:center;margin:0}
   .rt-dock.cd .cdx-f .tmcard.tm-big .tm-bar-wrap{grid-column:1/-1;grid-row:3;margin:10px 0 0}
   .rt-dock.cd .cdx-f .tmcard.tm-big .tm-stop{grid-column:3/-1;grid-row:1/span 2}
+  /* A1206 : sous 1200 px de mise en page, le temps et les deux boutons ne tiennent plus sur une rangée (« Analyse du
+     rythme » couvrait le temps à 820 et à 1024 px) : les boutons passent dessous, la barre en dernier ;
+     en Cartes, sous 900 px, le temps à 96 px (le bouton de pause mordait sur le dernier chiffre) */
+  html.zw1200 .rt-dock.cd .cdx-f .tmcard.tm-big .tm-ctrl>.tm-next{grid-column:1/5;grid-row:3;justify-self:stretch;min-width:0;margin-top:10px}
+  html.zw1200 .rt-dock.cd .cdx-f .tmcard.tm-big .tm-ctrl>.tm-halt{grid-column:5;grid-row:3;margin-top:10px}
+  html.zw1200 .rt-dock.cd .cdx-f .tmcard.tm-big .tm-bar-wrap{grid-row:4}
+  html.zw900 .rt-dock.cd .cdx:not(.ro) .cdx-g .tmcard.tm-big .tm-val{font-size:96px}
   .cdx-rot{margin:0;text-align:center;font-size:var(--t-item);color:var(--sys-ink-2)}
   /* Lecture seule : rien ne se touche — les boutons partent, et ce qui reste ne répond plus (la tête seule garde la main). */
   .rt-dock.cd .rt-panel.cdx.ro :is(.cn-btn,.la-x,.tm-ctrl>*,.tm-ack,.tm-reset,.cn-nm,.tm-stop,.tmm-b){display:none}
