@@ -1,5 +1,24 @@
 # Journal des modifications
 
+## [6.27.0] — 2026-12-12
+Du bloc à « Tout voir », et retour — premier des quatre lots décidés sur maquettes (A1206-A1210,
+`docs/decisions/lot-v6-27.md`). Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **Le fil, sous la capsule** (téléphone et tablette) : le parcours sur une ligne — les blocs faits (✓), « ICI » en
+  bleu, puis les suites possibles (« 3 ou 4 », « ↺2 » pour un bloc déjà parcouru, « Reprendre n » dans une
+  complication). Une boucle se resserre en « ↻ 2→3 ×2 », le passé lointain en points ; un bloc pas terminé n'est
+  jamais resserré. Il prend la place de la ligne « Historique », dont il déplie la même carte. Au bureau, la colonne
+  de gauche montre déjà le parcours : pas de fil en « Un bloc ».
+- **L'aperçu d'un bloc** : toucher une pastille montre le bloc sans y aller — « APERÇU », bord tireté, aucune case.
+  « Revenir au bloc n » ramène au bloc en cours ; « Aller à ce bloc » pour un bloc jamais atteint. Toute avancée du
+  parcours, Échap et le retour système le ferment. La carte en cours reste en place : la Conduite coche toujours.
+- **La touche du quai dit « Bloc n »** (« ↩ Bloc 3 ») dans « Tout voir » et pendant un aperçu, en vert quand on est
+  loin de son bloc ; elle disait « Un bloc ».
+- **Dans « Tout voir », un toucher montre** : une cellule de la Page ou un nœud du Schéma ouvre l'aperçu ; il ne fait
+  plus avancer le parcours. La Liste ne change pas.
+- **« ■ Essai »** remplace « ■ Aperçu » quand on essaie une aide depuis l'éditeur.
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.26.1] — 2026-12-12
 Correctif de la Conduite en « Plein écran » (A1205, `docs/decisions/lot-v6-26-1.md`). Rien à faire sur le serveur ;
 aucun changement du modèle.
@@ -264,15 +283,3 @@ Un défaut vu sur la v6.21.1 (A1187, `docs/decisions/lot-v6-21-2.md`). Rien à f
 
 - **« Revenir à l'aide »**, en bas de la Conduite, arrive sur le bloc qu'il nomme. Après « RACS », il fallait encore
   toucher « Revenir au bloc ».
-
-## [6.21.1] — 2026-12-07
-Trois retours de l'auteur (A1184 à A1186, `docs/decisions/lot-v6-21-1.md`). Rien à faire sur le serveur.
-
-- **« RACS » mène à un bloc de l'aide, plus à une complication** : celui que désigne déjà le choix « RACS » de la
-  réévaluation. Il se choisit dans la feuille du minuteur du cycle (« « RACS » mène au bloc »). « Nouvel arrêt » mène au
-  bloc que vous choisissez, à défaut à celui d'où l'on venait. Un lien posé en v6.21.0 vers une complication reste
-  valable : il vise le même bloc.
-- **Un geste sans seconde ligne** (avant le premier toucher, sans règle de passage) : son nom est centré sur son
-  chiffre. La carte garde la même hauteur.
-- **Le prompt pour créer une aide avec une IA** réserve l'écran de Conduite à l'urgence vitale absolue : pas de
-  compteur ni de cycle pour une simple réévaluation.

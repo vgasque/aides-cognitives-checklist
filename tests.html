@@ -2123,6 +2123,35 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   ok('minimapData : décision non répondue → incomplète, aucune option prise', mD2.dec===true&&mD2.complete===false&&mD2.taken===null);
   eq('format de session INCHANGÉ : la clé seq:bloc:index reste résoluble (compte-rendu)', A.stepTextFromKey(ovF,'5:R:0').step, 'r1');
   eq('passInfo (journal v4.9.0) : rang du passage affiché', A.passInfo(['A','D','R','D','R'],4), {pass:2,total:2});
+
+  group('Le fil (A1206) — filModel');
+  {const ck=(nav,seq)=>{const c={};nav.forEach((id,i)=>{const b=ovF.blocks.find(x=>x.id===id);(b.items||[]).forEach((_,j)=>{c[seq[i]+':'+id+':'+j]=true;});});return c;};
+   const kinds=m=>m.items.map(x=>x.k).join(',');
+   const m0=A.filModel(ovF,['A'],[1],{},{},3);
+   eq('filModel : au départ, ICI puis la suite unique', kinds(m0), 'here,next');
+   ok('filModel : ICI porte le numéro du plan et son passage', m0.here.id==='A'&&m0.here.num===1&&m0.here.pass===1&&m0.here.total===1);
+   const m1=A.filModel(ovF,['A','D'],[1,2],ck(['A'],[1]),{},3);
+   const fk=m1.items[m1.items.length-1];
+   ok('filModel : une décision ouvre une fourche de ses cibles', fk.k==='fork'&&fk.opts.map(o=>o.id).join()==='S,R'&&fk.opts.every(o=>!o.again));
+   const nv=['A','D','R','D','R','D','R'],sq=[1,2,3,4,5,6,7];
+   const m2=A.filModel(ovF,nv,sq,ck(nv.slice(0,6),sq),{},3);
+   eq('filModel : une boucle complète se resserre en « ↻ a→b ×n »', kinds(m2), 'past,loop,past,here,next');
+   const lp=m2.items[1];
+   ok('filModel : la boucle dit ses bornes et son compte', lp.a===2&&lp.n===2&&lp.m===4);
+   ok('filModel : ICI au 3ᵉ passage', m2.here.pass===3&&m2.here.total===3);
+   const nx=m2.items[m2.items.length-1];
+   ok('filModel : une suite déjà parcourue est marquée « ↺ »', nx.k==='next'&&nx.id==='D'&&nx.again===true);
+   const m3=A.filModel(ovF,nv,sq,ck(nv.slice(0,6),sq),{},0);
+   eq('filModel : au-delà de keep, le passé complet se resserre en points', kinds(m3), 'dots,here,next');
+   eq('filModel : les points comptent les passages', m3.items[0].n, 6);
+   const ckI=ck(nv.slice(0,6),sq);delete ckI['1:A:0'];
+   const m4=A.filModel(ovF,nv,sq,ckI,{},0);
+   ok('filModel : un passage INCOMPLET ne se resserre jamais (R6)', m4.items[0].k==='past'&&m4.items[0].id==='A'&&m4.items[0].done===false);
+   const m5=A.filModel(ovF,['A','D','X'],[1,2,3],ck(['A'],[1]),{3:'D'},3);
+   const rs=m5.items[m5.items.length-1];
+   ok('filModel : dans une complication, la suite est « Reprendre »', rs.k==='resume'&&rs.id==='D');
+   ok('filModel : un bloc sans numéro du plan est marqué hors tronc', m5.here.cx===!m5.here.num);
+   eq('filModel : chemin vide ou bout inconnu → rien', A.filModel(ovF,['zz'],[1],{},{},3).items.length, 0);}
   eq('passInfo : première visite d’un bloc rebouclé', A.passInfo(['A','D','R','D','R'],2), {pass:1,total:2});
   ok('instComplete : bloc d’étapes tout coché pour CE passage', A.instComplete(ovF,['A'],[1],{'1:A:0':true,'1:A:1':true},0)===true&&A.instComplete(ovF,['A'],[1],{'1:A:0':true},0)===false);
   ok('instComplete : les coches d’un AUTRE passage ne comptent pas', A.instComplete(ovF,['A','D','R','D','R'],[1,2,3,4,5],{'3:R:0':true},4)===false);
