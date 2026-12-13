@@ -1,5 +1,23 @@
 # Journal des modifications
 
+## [6.31.0] — 2026-12-13
+Retours de l'auteur sur la Conduite et la feuille d'un compteur (A1233-A1235, `docs/decisions/lot-v6-31.md`). Planches
+avant / après validées avant le code. Rien à faire sur le serveur ; un champ de session ajouté (`timers[id].deb`),
+rien de retiré.
+
+- **Le métronome sur Safari du Mac** (le point battait sans son) : la session audio « lecture » est déclarée avant de
+  créer le son, plus après ; un son qui reste muet cinq battements, ou dont l'horloge s'arrête, est refait au toucher
+  suivant ; le bouton du métronome le refait aussitôt. Non vérifié sur un Mac : à essayer.
+- **La Frise montre ce qui s'est passé** : chaque cycle a désormais son heure de début, enregistrée avec la session ;
+  les cycles passés sont dessinés en gris avant le cycle en cours. Un arrêt « RACS » garde sa bande hachurée.
+- **La ligne « Parcours » quitte la Frise** (le temps passé sur chaque bloc). Les heures de passage restent
+  enregistrées.
+- **La feuille d'un compteur dit son minuteur** : « Ce geste revient » écrit « et chaque ＋ relance « Adrénaline —
+  prochaine dose » (4 min) » ; « Quand on veut » ne dit plus « le bouton compte, c'est tout » quand ce n'est pas vrai.
+- **Supprimer un minuteur dit ce que ça change** : « « Adrénaline » ne relance plus de minuteur », ou « « Chocs »
+  revient désormais quand on veut ».
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.30.2] — 2026-12-13
 Audit de réactivité, mesuré avant et après (A1232, `docs/decisions/lot-v6-30-2.md`). Rien à faire sur le serveur ;
 aucun changement du modèle.
@@ -275,30 +293,4 @@ La feuille « Réglages de l'étape » comparée aux maquettes retenues, puis é
   rangée reste ouverte, le focus aussi, et elle dit « une fois : ce bloc ne se répète pas ».
 - **À 320 px et 130 %, les trois images d'importance tiennent dans la carte** : l'une sous l'autre, sans mot coupé.
 - **L'anneau du clavier sur la première rangée se voit en entier** (il était rogné, seul un trait bleu restait).
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-
-## [6.24.0] — 2026-12-11
-La feuille « Réglages de l'étape » est redessinée après un audit de sa clarté et six tours de maquettes : piste Q,
-retenue par l'auteur (A1199, `docs/decisions/lot-v6-24.md`). Rien à faire sur le serveur ; aucun champ du modèle ne
-change.
-
-- **En tête, l'étape telle qu'elle paraîtra en session** : son nom, sa réponse attendue, et « △ Vigilance » ou
-  « ⚠ Critique » s'il y a lieu. Elle change avec les réglages.
-- **Une rangée par réglage, qui se lit comme une phrase** : « Cette étape est normale », « La cocher compte ＋1
-  Adrénaline », « On la propose quand « Chocs délivrés » atteint 3, puis un passage sur 2 », « Elle rappelle la dose
-  … ». Toucher une rangée l'ouvre sur place, une seule à la fois. Ce qui est réglé est en bleu.
-- **« On la propose » en choix tout faits** : « D'abord » (dès le 1ᵉʳ passage, à partir d'un compte), puis « puis »
-  (à chaque passage, un passage sur 2 à 9, à l'échéance, une seule fois, au besoin). Une frise montre les passages 1
-  à 8 où l'étape revient. Pour une étape qui compte un geste, le rythme reste réglé sur le compteur, et une rangée y
-  mène.
-- **L'importance se choisit sur trois petites images** de l'étape, avec ce qu'elle veut dire : « rien de
-  particulier », « on peut se tromper », « l'oublier peut tuer ».
-- **Ce qui est rare attend en pastilles « ＋ »** : une dose à rappeler, à vérifier à deux, dans « Ne pas oublier »,
-  faire une revue. Posé, il devient une rangée qui se retire.
-- **« Régler comme « Adrénaline » du bloc … »** quand une étape du même nom existe ailleurs, réglée autrement : un
-  toucher recopie ses réglages ; ↶ annule.
-- **Moins d'ambre** : un minuteur cyclique lancé par la coche (le cycle RCP) n'est plus signalé en ambre ; relancé
-  par un geste, il garde son avertissement.
-- **Plus court** : 508 px pour l'Adrénaline de l'ACR d'exemple, contre 1 056.
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.

@@ -240,7 +240,8 @@
                   sur un bloc lors d'une boucle a un seq distinct -> cases neuves,
                   les cases des visites précédentes ne sont pas effacées),
                 counters{idCompteur:valeur},
-                timers{idMinuteur:{elapsedMs, cycles, running, stoppedAt, firstAt?(heure du 1er lancement, A1028)}},
+                timers{idMinuteur:{elapsedMs, cycles, running, stoppedAt, firstAt?(heure du 1er lancement, A1028),
+                  deb?[[n, t]…](début de chaque cycle d'un minuteur qui se relance, A1234)}},
                 events[ {id, t(horodatage ms), label?, ref?, origT?, voidAt?, a?, annex?} ]
                   (journal d'horodatage des actions. `id` et `t` seuls sont TOUJOURS présents ;
                    les six autres clés dépendent du chemin qui a créé le repère.
@@ -333,7 +334,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-GacY+I9CmgkvV1jkEXGeeZtauUbZ9+Pk+a3hNSwMlCs='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-sXgAr3GowQvMU1sUb0cNW6jF9ocl+G075Alg8LMFMAQ='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11525,13 +11526,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .cfz-seg.cur{background:color-mix(in srgb,var(--act) 12%,transparent);box-shadow:inset 0 0 0 1.5px var(--act)}
   .cfz-seg.fut{background:none;outline:1.5px dashed var(--line-strong);outline-offset:-1.5px}
   .cfz-seg b{font-family:var(--f-mono);font-size:var(--t-body);color:var(--sys-ink)}
-  /* A1219 : la ligne « Parcours » — un passage fait est neutre, ICI au bleu de l'action, une complication en ambre ;
-     les passages fondus (plus de 60) se lisent en gris, sans numéro. Deux segments voisins gardent un filet entre eux. */
-  .cfz-seg.pc{box-shadow:inset -2px 0 0 var(--cd-bg,var(--work))}
-  .cfz-seg.pc.cx{background:var(--warn-soft);box-shadow:inset 0 0 0 1.5px var(--warn-line),inset -2px 0 0 var(--cd-bg,var(--work))}
-  .cfz-seg.pc.cx b{color:var(--warn)}
-  .cfz-seg.pc.cur{box-shadow:inset 0 0 0 1.5px var(--act)}
-  .cfz-seg.pc.fd{background:var(--line)}
+  /* A1234 : un cycle passé — neutre, son numéro en gris ; deux cycles voisins gardent un filet entre eux. La ligne
+     « Parcours » d'A1219 est retirée de la Frise. */
+  .cfz-seg.pas{box-shadow:inset -2px 0 0 var(--cd-bg,var(--work))}
+  .cfz-seg.pas b{color:var(--sys-ink-2)}
   .cfz-dt{position:absolute;bottom:12px;width:12px;height:12px;margin-left:-6px;border-radius:999px;background:var(--sys-ink)}
   .cfz-dt.fut{box-sizing:border-box;background:none;border:2px dashed var(--act)}
   .cfz-lb{position:absolute;top:0;z-index:1;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;padding:0 4px;border-radius:3px;background:var(--work);font-family:var(--f-mono);font-size:var(--t-meta);font-weight:700;line-height:1.15;white-space:nowrap;color:var(--sys-ink)}
@@ -12585,7 +12583,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.30.2';
+const APP_VERSION='6.31.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -19935,12 +19933,12 @@ function buildRuntime(f,session){
   // fait pas « rattraper » le temps passé app fermée. Une session vive rechargée reprend en pause.
   /* A664 : tables SANS prototype (comme `makeRuntime`). En `{}`, `R.timers['__proto__']` rendait
      `Object.prototype` — qu'un évènement de partage `timer_arm` écrivait alors chez tous les pairs. */
-  R.timers=Object.create(null);(f.timers||[]).forEach(t=>{const sv=session&&session.timers&&session.timers[t.id];R.timers[t.id]={id:t.id,label:t.label,short:t.short||'',type:t.type,seconds:t.seconds||0,autoloop:!!t.autoloop,elapsedMs:sv?sv.elapsedMs:0,cycles:sv?sv.cycles:0,running:false,lastStart:0,firstAt:tmFirstFrom(sv),...tmStopFrom(sv,session)};});
+  R.timers=Object.create(null);(f.timers||[]).forEach(t=>{const sv=session&&session.timers&&session.timers[t.id];R.timers[t.id]={id:t.id,label:t.label,short:t.short||'',type:t.type,seconds:t.seconds||0,autoloop:!!t.autoloop,elapsedMs:sv?sv.elapsedMs:0,cycles:sv?sv.cycles:0,running:false,lastStart:0,firstAt:tmFirstFrom(sv),deb:tmDebFrom(sv),...tmStopFrom(sv,session)};});
   // Minuteurs AD HOC de la session (« ＋ Minuteur PA 5:00 », SPEC §7) : définitions embarquées
   // dans la session (extraTimers) — restaurés en pause, comme les autres.
   (session&&Array.isArray(session.extraTimers)?session.extraTimers:[]).forEach(x=>{if(!x||typeof x.id!=='string'||!SAFE_ID.test(x.id)||badKey(x.id)||R.timers[x.id])return;   // A664 : la clé EST l'id assaini
     const sv=session.timers&&session.timers[x.id];
-    R.timers[x.id]={id:x.id,label:sstr(x.label,120),type:'interval',seconds:Math.max(0,Math.min(86400,Math.round(+x.seconds)||300)),autoloop:!!x.autoloop,elapsedMs:sv?sv.elapsedMs:0,cycles:sv?sv.cycles:0,running:false,lastStart:0,adhoc:true,firstAt:tmFirstFrom(sv),...tmStopFrom(sv,session)};});
+    R.timers[x.id]={id:x.id,label:sstr(x.label,120),type:'interval',seconds:Math.max(0,Math.min(86400,Math.round(+x.seconds)||300)),autoloop:!!x.autoloop,elapsedMs:sv?sv.elapsedMs:0,cycles:sv?sv.cycles:0,running:false,lastStart:0,adhoc:true,firstAt:tmFirstFrom(sv),deb:tmDebFrom(sv),...tmStopFrom(sv,session)};});
   R.events=(session&&Array.isArray(session.events))?session.events.map(e=>({...e})):[];
   R.linkArm=linkArmSnap(session&&session.linkArm);R.linkGrace={};   // A377 : la grâce de 10 s ne survit pas à un rechargement
   return R;
@@ -19991,6 +19989,20 @@ function evDeltas(evs){
    remise à zéro ; écrite dans l'instantané seulement quand elle existe. Champ AJOUTÉ (règle 12 : libre) ; une session
    d'avant ne l'a pas, et le compte-rendu ne trace alors rien (A700). Rien ne change dans ce que le partage transmet. */
 const tmFirstFrom=sv=>(sv&&typeof sv.firstAt==='number'&&isFinite(sv.firstAt)&&sv.firstAt>0)?sv.firstAt:0;
+/* A1234 — L'HEURE DE DÉBUT DE CHAQUE CYCLE (`deb` : [[n, t]…], n le numéro du cycle, t son heure de début), pour un
+   minuteur qui se relance. La Frise ne savait dessiner que le cycle en cours et les deux suivants : le passé n'était
+   écrit nulle part. Noté au tick, une fois par numéro (une pause ne le déplace pas) ; les cycles passés app masquée sont
+   rattrapés à leur durée. Champ AJOUTÉ (règle 12 : libre), local comme `firstAt` : le partage ne le transmet pas (règle 15). */
+const TM_DEB_MAX=500;
+function tmDebFrom(sv){const v=sv&&sv.deb;if(!Array.isArray(v))return [];const out=[];let pn=0,pt=0;
+  for(const x of v.slice(-TM_DEB_MAX)){if(!Array.isArray(x))continue;const n=Math.floor(+x[0]),t=+x[1];
+    if(!(n>=1&&n<=1e6)||!isFinite(t)||t<=0||n<=pn||t<=pt)continue;out.push([n,t]);pn=n;pt=t;}
+  return out;}
+function tmDebNote(t){if(!tmCyc(t)||!t.running)return;if(!Array.isArray(t.deb))t.deb=[];
+  const d=t.deb,n=(t.cycles||0)+1,a=t.lastStart-(t.elapsedMs||0),per=(t.seconds||0)*1000;let der=d[d.length-1];
+  if(der&&der[0]===n)return;if(der&&n<der[0]){d.length=0;der=null;}   // remis à zéro : on recompte
+  if(der&&per>0)for(let k=der[0]+1;k<n;k++){const tk=a-(n-k)*per;if(tk>d[d.length-1][1])d.push([k,tk]);}
+  const z=d.length?d[d.length-1][1]:0;d.push([n,Math.max(a,z+1)]);if(d.length>TM_DEB_MAX)d.splice(0,d.length-TM_DEB_MAX);}
 function tmStopFrom(sv,session){
   if(!sv)return {stoppedAt:0,stopClosed:false};
   const sav=(session&&session.savedAt)||0;
@@ -20022,7 +20034,7 @@ function snapshotSession(R,live){const now=Date.now();const tsnap={};
      minuteur est restauré EN PAUSE, et sans eux on ne pourrait pas distinguer « l'application
      était fermée pendant qu'il tournait » d'« il était déjà en pause depuis 10 minutes ». Deux
      champs FACULTATIFS : un client antérieur les ignore, et leur absence retombe sur `savedAt`. */
-  Object.values(R.timers).forEach(t=>{const within=t.elapsedMs+(t.running?(now-t.lastStart):0);tsnap[t.id]={elapsedMs:t.type==='interval'?Math.min(t.seconds*1000,within):within,cycles:t.cycles,running:!!t.running,stoppedAt:t.stoppedAt||0};if(t.firstAt>0)tsnap[t.id].firstAt=t.firstAt;});   // A1028
+  Object.values(R.timers).forEach(t=>{const within=t.elapsedMs+(t.running?(now-t.lastStart):0);tsnap[t.id]={elapsedMs:t.type==='interval'?Math.min(t.seconds*1000,within):within,cycles:t.cycles,running:!!t.running,stoppedAt:t.stoppedAt||0};if(t.firstAt>0)tsnap[t.id].firstAt=t.firstAt;if(t.deb&&t.deb.length)tsnap[t.id].deb=t.deb.map(x=>x.slice());});   // A1028, A1234
   return {id:R.sessionId,ficheId:R.fiche.id,ficheTitle:R.fiche.title,aidRev:R.aidRev||0,name:R.name,savedAt:now,startedAt:R.startedAt||now,live:!!live,checked:{...R.checked},verified:{...(R.verified||{})},vgaps:{...(R.vgaps||{})},stepTexts:stepTextsFor(R),cxBack:{...(R.cxBack||{})},exercise:!!R.exercise,nav:R.nav.slice(),navSeq:R.navSeq.slice(),parc:(R.parc||[]).map(p=>({s:p.s,b:p.b,t:p.t})),counters:{...R.counters},timers:tsnap,
     extraTimers:Object.values(R.timers).filter(t=>t.adhoc).map(t=>({id:t.id,label:t.label,seconds:t.seconds,autoloop:!!t.autoloop})),
     extraCounters:(R.adhocCounters||[]).map(c=>({id:c.id,label:c.label})),
@@ -20337,7 +20349,11 @@ function buzz(p){if(!VIBE_OK)return;try{navigator.vibrate(p);}catch(e){}}
    qui sur un compteur FAUSSE la donnée. ~18 ms : perceptible, jamais une alarme (l'alarme, elle,
    est un motif long — beep()). Inerte si l'OS refuse ou n'expose rien (iOS). */
 function tick(){buzz(18);}
-function ensureAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();}catch(e){}if(VIBE_OK&&!vibePrimed){vibePrimed=true;try{navigator.vibrate(0);}catch(e){}}}
+/* A1233 — LA SESSION AUDIO « LECTURE » SE DÉCLARE AVANT LE CONTEXTE, jamais après : sur iPhone, changer la catégorie de la
+   session audio pendant qu'un contexte joue peut l'« interrompre », et un contexte interrompu ne se relance que sous un
+   toucher. Déclarée au premier son (A1190), elle coupait le métronome à son premier battement. Rien si elle l'est déjà. */
+function audioLecture(){try{const s=navigator.audioSession;if(s&&s.type!=='playback')s.type='playback';}catch(e){}}
+function ensureAudio(){try{if(!AC)audioLecture();AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();}catch(e){}if(VIBE_OK&&!vibePrimed){vibePrimed=true;try{navigator.vibrate(0);}catch(e){}}}
 // Génère le bip. tone() est appelé QUAND le contexte tourne : c'est la clé de fiabilité, car un
 // AudioContext 'suspended'/'interrupted' (iOS, app revenue au 1er plan, onglet en veille) jouerait
 // dans le vide. On RESUME d'abord, puis on programme l'oscillateur dans le callback de resume.
@@ -20429,7 +20445,7 @@ function tmHaltGo(R,t,h){(R.events=R.events||[]).push({id:uid('e'),t:vfNow(),lab
    l'interrupteur silencieux ne tait plus ni le métronome, ni le signal, ni l'alarme. */
 const SON_VOL=.7;
 function audioSortie(){if(!AC)return null;if(AC._lim)return AC._lim;
-  try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+  audioLecture();   // A1233 : déjà déclarée par `ensureAudio` ; ici sans effet
   try{const c=AC.createDynamicsCompressor();c.threshold.value=-3;c.knee.value=0;c.ratio.value=20;c.attack.value=.002;c.release.value=.1;c.connect(AC.destination);AC._lim=c;}catch(e){AC._lim=AC.destination;}
   return AC._lim;}
 /* `n` notes brèves à 660 Hz à partir de `t0` ; rend l'instant où la suivante commencerait. */
@@ -20455,8 +20471,15 @@ function metroSync(){const bpm=metroBpm();
   document.querySelectorAll('[data-tmmetro]').forEach(b=>b.setAttribute('aria-pressed',Runtime.metroOn===b.dataset.tmmetro?'true':'false'));
   if(_metro&&_metro.bpm===bpm)return;if(_metro)metroCoupe(_metro);
   try{ensureAudio();}catch(e){}
-  const M={bpm,next:AC?AC.currentTime+.05:0,out:null};
-  const tic=()=>{if(!metroBpm()){metroSync();return;}if(!AC||!soundOn||AC.state!=='running'){if(AC&&soundOn){try{AC.resume();}catch(e){}}M.next=AC?AC.currentTime+.05:0;return;}
+  const M={bpm,next:AC?AC.currentTime+.05:0,out:null,ko:0};
+  const tic=()=>{if(!metroBpm()){metroSync();return;}if(!AC||!soundOn||AC.state!=='running'){if(AC&&soundOn){try{AC.resume();}catch(e){}
+      /* A1233 : un contexte qui ne repart pas en une demi-seconde est refait au prochain toucher (`audioNeuf`) — hors d'un
+         toucher, Safari refuse de relancer un contexte interrompu, et le métronome restait muet sans rien dire. */
+      if(++M.ko>=5)_acDoute=true;}M.next=AC?AC.currentTime+.05:0;return;}
+    M.ko=0;
+    /* A1233 : un contexte qui se dit « running » mais dont l'horloge ne bouge plus (Safari, après un changement de sortie
+       ou de session audio) ne joue rien : il est refait au prochain toucher, comme un contexte arrêté. */
+    {const n=performance.now();if(M.lt!==AC.currentTime){M.lt=AC.currentTime;M.lw=n;}else if(M.lw&&n-M.lw>600)_acDoute=true;}
     if(M.next<AC.currentTime)M.next=AC.currentTime+.02;
     if(M.ac!==AC){M.ac=AC;M.out=null;M.next=AC.currentTime+.05;}   // A1189 : le contexte a été refait au retour d'une autre application
     if(!M.out){try{M.out=AC.createGain();M.out.connect(audioSortie());}catch(e){return;}}
@@ -20477,7 +20500,7 @@ function metroCoupe(M){clearInterval(M.iv);try{if(M.out)M.out.disconnect();}catc
    contexte ne naît sonore que dans un geste), on en fait un NEUF ; le métronome s'y rebranche de lui-même (`M.ac`). */
 let _acAbsent=false,_acDoute=false;
 function audioNeuf(){if(!_acDoute)return;_acDoute=false;const old=AC;if(!old)return;
-  try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=old;return;}
+  audioLecture();try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=old;return;}
   try{old.close();}catch(e){}try{if(AC.state!=='running')AC.resume();}catch(e){}
   if(_metro&&_metro.tic)_metro.tic();}
 document.addEventListener('visibilitychange',()=>{
@@ -20746,7 +20769,8 @@ function tickAll(){
   if(Runtime&&Runtime.started&&Runtime.essai&&Runtime.fiche&&vifs.indexOf(Runtime)<0)vifs.push(Runtime);
   vifs.forEach(R=>{Object.values(R.timers).forEach(t=>{if(t.type==='interval'&&t.running&&t.seconds>0){const per=t.seconds*1000||1;const within=t.elapsedMs+(now-t.lastStart);
     tmPreWatch(R,t,now);
-    if(within>=per){const comp=Math.floor(within/per);t.cycles+=comp;const left=within-comp*per;if(t.autoloop){t.elapsedMs=0;t.lastStart=now-left;}else{t.running=false;t.elapsedMs=per;t.lastStart=0;t.endAt=now-left;}onTimerFired(R,t);fired=R;}}});});
+    if(within>=per){const comp=Math.floor(within/per);t.cycles+=comp;const left=within-comp*per;if(t.autoloop){t.elapsedMs=0;t.lastStart=now-left;}else{t.running=false;t.elapsedMs=per;t.lastStart=0;t.endAt=now-left;}onTimerFired(R,t);fired=R;}
+    tmDebNote(t);}});});   // A1234
   if(fired)persistLive(fired,true,true);
   if(state.view==='read'&&Runtime.fiche){refreshTimersDOM(now);paintCnAgo(now);tmReflow(now);paintWitness();if(Runtime.started)momWatch();
     if(state.resumeSince)paintResume();}
@@ -31070,8 +31094,13 @@ function cdFriseHtml(now){now=now||Date.now();const R=Runtime,f=R&&R.fiche;if(!f
   const plus=c=>{const lp=tmLabelParts(c.label),step=c.step||1,lbl=esc(c.label)||'Compteur';
     return `<button type="button" class="cn-btn gst-go" data-cninc="${esc(c.id)}" data-step="${step}" aria-label="Noter — ${lbl}">＋ ${step}${lp.meta&&lp.meta.length<=6?' '+esc(lp.meta):''}</button>`;};
   let h=`<div class="cfz-r cfz-ax"><span></span><div class="cfz-axl${bands.length?'':' nb'}">${ax}</div><span class="cfz-b"></span></div>`;
-  h+=cdParcRow(t0,now,X,P,ln,row);
-  if(cyc){let tr='';if(cyc.running&&per){const n=cyc.cycles+1;
+  /* A1234 : les cycles passés, à leur heure (`deb`) : chacun jusqu'au début du suivant — un arrêt ou une pause entre
+     deux le borne à sa durée. Le cycle arrêté (« RACS ») est passé lui aussi, jusqu'à son arrêt. Numéro muet s'il ne tient pas. */
+  if(cyc){let tr='';const n0=cyc.cycles+1,db=(cyc.deb||[]).filter(x=>x[1]<now&&(x[0]<n0||!cyc.running));
+    db.forEach((x,i)=>{let z=i<db.length-1?db[i+1][1]:(cyc.running&&per?cycDeb:(cyc.stoppedAt||now));if(per&&z-x[1]>1.5*per)z=x[1]+per;
+      if(z<=t0)return;const w=Math.max(.2,X(z)-X(x[1]));
+      tr+=`<span class="cfz-seg pas" style="left:${P(X(x[1]))};width:${P(w)}">${w/100*_cfzW<(x[0]>9?30:22)?'':`<b>${x[0]}</b>`}</span>`;});
+    if(cyc.running&&per){const n=n0;
       tr+=`<span class="cfz-seg cur" style="left:${P(X(cycDeb))};width:${P(X(cycDeb+per)-X(cycDeb))}"><b>${n}</b></span>`;
       for(let k=1;k<=2;k++){const a=cycDeb+k*per;if(a>t0+span)break;tr+=`<span class="cfz-seg fut" style="left:${P(X(a))};width:${P(X(Math.min(a+per,t0+span))-X(a))}"><b>${n+k}</b></span>`;}}
     h+=row(String(cyc.cycles+1),tmShort(cyc)||cyc.label||'Cycle',per?fmtMs(per)+' chacun':'',ln(tr,'cfz-cy'));}
@@ -31092,27 +31121,6 @@ function cdFriseHtml(now){now=now||Date.now();const R=Runtime,f=R&&R.fiche;if(!f
       const v=tmIsDue(t)?'échu':timerDisplay(t,now).val;
       h+=row(esc(v),tmShort(t)||t.label||(iv?'Minuteur':'Chrono'),iv?(t.running?'en cours':tmIsDue(t)?'△ échu':'en pause'):(t.running?'chrono':'chrono en pause'),ln(tr,'cfz-tm'),'cfz-rt');});}
   return h;}
-/* A1219 — LA LIGNE « PARCOURS » DE LA FRISE : un segment par passage, de son heure d'entrée au passage suivant (le
-   dernier jusqu'à maintenant, ICI). Numéro du bloc, ⚡ pour une complication (ambre, le registre d'A918) ; un segment
-   trop étroit pour son numéro reste muet ; au-delà de 60 passages, les segments de moins d'un demi pour cent se fondent
-   en un seul, muet. Calcul gardé tant que le parcours et l'échelle n'ont pas changé (la Frise repeint chaque seconde). */
-let _parcK='',_parcH='';
-function cdParcRow(t0,now,X,P,ln,row){const R=Runtime,f=R&&R.fiche;parcSync();const pc=(R.parc||[]).filter(p=>p.t>=t0-60000);if(!f||!pc.length)return '';
-  const ord=flowPlan(f).order,num=b=>{const i=ord.indexOf(b);return i>=0?i+1:null;};
-  const k=pc.length+'|'+pc[pc.length-1].s+'|'+Math.round(X(pc[0].t)*10)+'|'+Math.round(X(now)*4)+'|'+_cfzW;
-  if(k===_parcK)return _parcH;
-  const segs=pc.map((p,i)=>({b:p.b,n:num(p.b),a:Math.max(t0,p.t),z:i<pc.length-1?pc[i+1].t:now,cur:i===pc.length-1}));
-  let tr='';const fondre=segs.length>60;let fa=null,fz=0;
-  const flush=()=>{if(fa!=null){tr+=`<span class="cfz-seg pc fd" style="left:${P(X(fa))};width:${P(Math.max(.2,X(fz)-X(fa)))}"></span>`;fa=null;}};
-  segs.forEach(g=>{const w=X(g.z)-X(g.a);
-    if(fondre&&!g.cur&&w<.5){if(fa==null)fa=g.a;fz=g.z;return;}flush();
-    const px=w/100*_cfzW,lb=g.n?String(g.n):boltIcon(12),muet=px<(g.n&&g.n>9?30:22);
-    tr+=`<span class="cfz-seg pc${g.cur?' cur':''}${g.n?'':' cx'}" style="left:${P(X(g.a))};width:${P(Math.max(.2,w))}">${muet?'':`<b>${lb}</b>`}</span>`;});
-  flush();
-  const ici=segs[segs.length-1],passes=segs.filter(g=>g.b===ici.b).length;
-  const sub=(ici.n?'ici bloc '+ici.n:'ici, complication')+(passes>1?' · '+passes+'ᵉ passage':'');
-  _parcK=k;_parcH=row(ici.n?String(ici.n):boltIcon(18),'Parcours',esc(sub),ln(tr,'cfz-pcl'),'cfz-pc');
-  return _parcH;}
 function paintLastActs(){const b=document.getElementById('lastActs');if(!b)return;const h=lastActsHtml();if(b._h!==h){b._h=h;b.innerHTML=h;}}   // A1204 : repeint au tick — comparé à la chaîne posée, pas au HTML relu (sérialisé autrement, il repeindrait à chaque tour)
 /* Retirer (ou rétablir) un repère : il n'est jamais effacé (`voidAt`, J125). Celui d'un compteur rend aussi son compte,
    et le minuteur que ce geste avait relancé repart du geste qui reste — ou revient à l'arrêt s'il n'en reste aucun.
@@ -32536,7 +32544,11 @@ function bindReadEvents(f,blk,cur){
     delete Runtime.timers[b.dataset.tmrm];persistLive(Runtime,true);render();});
   // ⟲ des rangées compactes : RELANCE le minuteur ad hoc (repart du plein, démarre aussitôt).
   /* A1176 : « Cycle suivant » — le cycle repart MAINTENANT (l'analyse vient d'être faite), un cycle de plus au compte. */
-  main.querySelectorAll('[data-tmmetro]').forEach(b=>b.onclick=()=>{const id=b.dataset.tmmetro;ensureAudio();Runtime.metroOn=Runtime.metroOn===id?null:id;metroSync();});
+  main.querySelectorAll('[data-tmmetro]').forEach(b=>b.onclick=()=>{const id=b.dataset.tmmetro;ensureAudio();
+    /* A1233 : sous ce toucher, un contexte arrêté ou interrompu est refait sur-le-champ — hors d'un toucher, Safari ne le
+       relance plus. Le métronome qu'on allume part donc toujours sur un contexte qui joue. */
+    if(AC&&AC.state!=='running'&&AC.state!=='suspended'){_acDoute=true;audioNeuf();}
+    Runtime.metroOn=Runtime.metroOn===id?null:id;metroSync();});
   main.querySelectorAll('[data-tmnext]').forEach(b=>b.onclick=()=>{const t=Runtime.timers[b.dataset.tmnext];if(!t)return;tick();
     t.cycles=(t.cycles||0)+1;tmRestart(t);persistLive(Runtime,true);syncTimerBtns(t);refreshTimersDOM();updateRtStrip();});
   /* A1180 : « RACS » note l'heure et arrête le cycle ; « Nouvel arrêt » note l'heure, le cycle repart, un de plus. */
@@ -37371,9 +37383,11 @@ function tmsVals(f,k,o){const V={};
   if(k==='n'){const lp=tmLabelParts(o.label),r=cnRythme(f,o),us=cnComptes(f,o.id),st=Math.max(1,+o.step||1),T=o.timerId&&(f.timers||[]).find(t=>t&&t.id===o.timerId);
     V.nom=[esc(lp.name||'Compteur'),lp.meta?'unité : '+esc(lp.meta):'',!lp.name];
     V.btn=[esc('＋ '+st+(lp.meta?' '+lp.meta:'')),+o.start?'départ à '+(+o.start):'',st===1&&!lp.meta&&!+o.start];
-    V.ry=[esc(cnRythmeTxt(r)),'',!r.m];
+    /* A1235 : le minuteur que le ＋ relance se dit dans la rangée du rythme, avec sa durée — il décide de « dans mm:ss » en
+       session, et la feuille le taisait (un auteur le croyait superflu, le supprimait, et découvrait le délai en le perdant). */
+    V.ry=[esc(cnRythmeTxt(r)),T?(r.m==='delai'?'tenu par le minuteur '+esc(guil(tmName(T))):'et chaque ＋ relance '+esc(guil(tmName(T)))+(T.seconds>0?' ('+esc(durTxt(T.seconds))+')':'')):'',!r.m&&!T];
     V.cpt=us.length?[esc(us.length>1?us.length+' étapes'+(us.every(x=>x.nom===us[0].nom)?' '+guil(us[0].nom):''):guil(us[0].nom)),esc(us.slice(0,2).map(x=>x.ou).join(', ')+(us.length>2?'…':'')),false]:['aucune','',true];
-    V.rel=[T?esc(guil(tmName(T))):'aucun','',!T];
+    V.rel=[T?esc(guil(tmName(T))):'aucun','',!T];   // A1235 : la durée se dit une fois, dans la rangée du rythme
     return V;}
   const iv=o.type==='interval',L=tmLanceurs(f,o.id);
   V.nom=[esc(String(stripBold(o.label||'')).trim()||tmNomVide(k,o)),'',!String(o.label||'').trim()];
@@ -37479,12 +37493,12 @@ function cnPvHtml(o,r){const nm=esc(tmLabelParts(o.label).name||'Compteur'),d=r.
       :r.m==='delai'?row('Pas encore',0,'il y a '+fmtMs(d>0?d/2:60000))+row('Délai écoulé',1,'il y a '+fmtMs(d>0?d+5000:180000))
       :row('',0,'il y a 01:50'))+`<div class="tmp-k"><span>Dans la capsule</span><span class="tms-key cn"><span data-tmskey>${esc(tmTouche('n',o))}</span></span></div></div>`;}
 // « Ce geste revient » (A1194) : trois réponses, chacune avec son seul réglage — le volet de la rangée.
-function tmsRyHtml(f,o,r){const nIt=cnItems(f,o.id).length;
+function tmsRyHtml(f,o,r){const nIt=cnItems(f,o.id).length,T=o.timerId&&(f.timers||[]).find(t=>t&&t.id===o.timerId),tn=T?esc(guil(tmName(T)))+(T.seconds>0?' ('+esc(durTxt(T.seconds))+')':''):'';
   const opt=(m,l,sub,x,off)=>`<div class="ry-o${r.m===m?' on':''}"><button type="button" class="ry-b" role="radio" aria-checked="${r.m===m}" data-tmsry="${m}"${off?' aria-disabled="true"':''}><i class="ry-d" aria-hidden="true"></i><span class="ry-t"><b>${l}</b><small>${sub}</small></span></button>${r.m===m&&x?`<div class="ry-x">${x}</div>`:''}</div>`;
   return `<div class="ry" role="radiogroup" aria-label="Ce geste revient">`
-    +opt('','Quand on veut','Rien n’est annoncé : le bouton compte, c’est tout.')
+    +opt('','Quand on veut',T&&r.m!=='delai'?'Rien n’est annoncé ; chaque ＋ relance quand même '+tn+'.':'Rien n’est annoncé : le bouton compte, c’est tout.')   // A1235
     +opt('pass','Un passage sur…',nIt?'Compté sur le bloc qui se répète.':'Aucune étape ne compte encore ce geste : liez-en une depuis ses réglages.',`<div class="sst-in ry-in"><span class="sst-tl">Un passage sur</span>`+numStpHtml('data-tmsev','n',r.n||2,'Nombre de passages')+`</div>`,!nIt)
-    +opt('delai','Après un délai…','Le délai repart à chaque geste.',r.m==='delai'?`<div class="tms-dur" role="group" aria-label="Délai"><input type="number" class="mi-capin" min="0" data-tms="dmin" value="${Math.floor((r.t.seconds||0)/60)}" aria-label="Minutes"><span>min</span><input type="number" class="mi-capin" min="0" max="59" data-tms="dsec" value="${(r.t.seconds||0)%60}" aria-label="Secondes"><span>s</span></div>`
+    +opt('delai','Après un délai…',r.m==='delai'&&T?'Le délai repart à chaque geste. Il est tenu par le minuteur '+esc(guil(tmName(T)))+' : le supprimer retire le délai.':'Le délai repart à chaque geste.',r.m==='delai'?`<div class="tms-dur" role="group" aria-label="Délai"><input type="number" class="mi-capin" min="0" data-tms="dmin" value="${Math.floor((r.t.seconds||0)/60)}" aria-label="Minutes"><span>min</span><input type="number" class="mi-capin" min="0" max="59" data-tms="dsec" value="${(r.t.seconds||0)%60}" aria-label="Secondes"><span>s</span></div>`
       +`<label class="ry-l" for="tmsDDue">À la fin du délai, l’alarme dit</label><input type="text" id="tmsDDue" class="mi-capin" data-tms="dDue" value="${esc(r.t.onDue||'')}" maxlength="120" placeholder="ex. Renouveler l’adrénaline" autocomplete="off">`:'')
     +`</div>`;}
 const TMS_OV={t:'Minuteur',w:'Chronomètre',n:'Compteur · un geste',x:'Complication'};
@@ -37578,6 +37592,7 @@ function tmSetApply(focus){tmSetRedoEd();tmSetPaint(focus);}
 function tmDelDit(r){const p=[],n=(r.liens||0)+(r.seuils||0);
   if(n)p.push(n>1?n+' étapes ne lui sont plus liées':'1 étape ne lui est plus liée');
   if(r.jalons)p.push(r.jalons>1?r.jalons+' jalons retirés':'1 jalon retiré');
+  (r.cns||[]).forEach(c=>p.push(guil(c.n)+(c.q?' revient désormais quand on veut':' ne relance plus de minuteur')));   // A1235 : le délai d'un geste partait sans un mot
   return p.length?' : '+p.join(', '):'';}
 /* « Lier une étape » : la feuille de choix de l'app (A624), les étapes par bloc ; une étape déjà liée dit à quoi. */
 function tmLierEtape(f,t,trigger){const M=pickMode(trigger),O=[],bl=(f.blocks||[]).filter(b=>b&&b.kind!=='review');
@@ -38883,10 +38898,10 @@ function clonePartage(o){if(o==null)return o;const P='\u0001'+Math.random().toSt
    LA MÊME FAÇON. Les mêmes règles que `migrate` (J29, A377) : la copie publiée ne retirait ni le seuil de départ d'une
    étape (`from`) ni le jalon d'un compteur disparu — l'étape restait « pas encore » jusqu'au prochain lancement de
    l'application, où `migrate` la rendait. Rend ce qui a été retiré, pour que le geste le dise. */
-function edLiensOk(d){const r={liens:0,seuils:0,jalons:0};if(!d)return r;
+function edLiensOk(d){const r={liens:0,seuils:0,jalons:0,cns:[]};if(!d)return r;
   const tm=new Set((d.timers||[]).map(t=>t&&t.id)),cn=new Set((d.counters||[]).map(c=>c&&c.id));
   const ex=new Set((d.excursions||[]).map(c=>c&&c.target).filter(Boolean));
-  (d.counters||[]).forEach(c=>{if(c&&c.timerId&&!tm.has(c.timerId)){c.timerId='';r.liens++;}});
+  (d.counters||[]).forEach(c=>{if(c&&c.timerId&&!tm.has(c.timerId)){c.timerId='';r.cns.push({n:tmLabelParts(c.label).name||'Compteur',q:!cnRythme(d,c).m});}});   // A1235 : un compteur n'est pas une étape, il se dit par son nom
   (d.blocks||[]).forEach(b=>{if(!b)return;if(b.timer&&!tm.has(b.timer)){delete b.timer;r.liens++;}
     if(Array.isArray(b.milestones)){const n=b.milestones.length;
       b.milestones=b.milestones.filter(j=>!(j&&j.at==='count'&&!cn.has(j.counter)));r.jalons+=n-b.milestones.length;
@@ -45539,7 +45554,7 @@ function sanitizeSession(d){sansPiege(d);   // A1113
    out.counters=m;}
   {const src=(out.timers&&typeof out.timers==='object')?out.timers:{};const m=Object.create(null);let n=0;
    for(const key of Object.keys(src)){if(n>=200)break;if(!SAFE_ID.test(key))continue;const t=src[key]&&typeof src[key]==='object'?src[key]:{};
-     m[key]={elapsedMs:+t.elapsedMs||0,cycles:+t.cycles||0,running:!!t.running,stoppedAt:+t.stoppedAt||0};if(tmFirstFrom(t))m[key].firstAt=t.firstAt;n++;}   // A1028
+     m[key]={elapsedMs:+t.elapsedMs||0,cycles:+t.cycles||0,running:!!t.running,stoppedAt:+t.stoppedAt||0};if(tmFirstFrom(t))m[key].firstAt=t.firstAt;{const db=tmDebFrom(t);if(db.length)m[key].deb=db;}n++;}   // A1028, A1234
    out.timers=m;}
   {const src=(out.cxBack&&typeof out.cxBack==='object')?out.cxBack:{};const m=Object.create(null);
    for(const key of Object.keys(src)){if(!/^\d{1,6}$/.test(key))continue;const v=src[key];

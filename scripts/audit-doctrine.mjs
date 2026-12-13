@@ -19048,7 +19048,7 @@ await sec('A1213-A1215 · bande du fil, zoom et glissement, Page au téléphone'
 });
 /* A1216-A1219 (lot v6.28) — la Conduite dans le même mouvement que le bloc et « Tout voir » ; le pincer ; la ligne
    « Parcours » de la Frise. */
-await sec('A1216-A1219 · Conduite ⇄ Tout voir, pincer, ligne « Parcours »', async () => {
+await sec('A1216-A1219, A1234 · Conduite ⇄ Tout voir, pincer, parcours daté, cycles passés', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.emulateMedia({reducedMotion:'no-preference'});
@@ -19100,14 +19100,25 @@ await sec('A1216-A1219 · Conduite ⇄ Tout voir, pincer, ligne « Parcours »',
     const sz=sanitizeSession(JSON.parse(JSON.stringify(Object.assign({},sn,{parc:sn.parc.concat([{s:'x',b:'__proto__',t:1},{s:5,b:'ok1',t:sn.startedAt+1e12},'z',{s:6,b:'bq',t:sn.startedAt+10}])}))));
     o.borne=sz.parc.length===sn.parc.length+1&&sz.parc.every(p=>typeof p.s==='number'&&typeof p.t==='number');
     state.cdFull=true;state.cdVue='f';render();await __acCalme(500);
-    const row=document.querySelector('.cfz-r.cfz-pc'),segs=row?[...row.querySelectorAll('.cfz-seg.pc')]:[];
-    o.row={vu:!!row,premier:!!row&&row.previousElementSibling&&row.previousElementSibling.classList.contains('cfz-ax'),n:segs.length,cur:segs.filter(x=>x.classList.contains('cur')).length,dernier:!!segs.length&&segs[segs.length-1].classList.contains('cur'),txt:row?row.querySelector('.cfz-n').textContent.trim():''};
+    /* A1234 : la ligne « Parcours » a quitté la Frise ; les cycles passés y sont dessinés, à leur heure */
+    o.row={parcours:[...document.querySelectorAll('.cfz-n b')].some(b=>b.textContent==='Parcours')};
+    const cy=cdCycle();if(cy){if(!cy.running)toggleTimer(cy);tickAll();const per=cy.seconds*1000;   /* on vieillit la session de 2,5 cycles, l'heure notée du 1er comprise */
+      R.startedAt-=per*3;cy.lastStart-=per*2.5;if(cy.deb&&cy.deb[0])cy.deb[0][1]-=per*2.5;tickAll();
+      o.deb=(cy.deb||[]).map(x=>x[0]).join(',');o.cyc=cy.cycles+1;render();await __acCalme(500);
+      o.pas=[...document.querySelectorAll('.cfz-cy .cfz-seg.pas')].map(x=>x.textContent).join(',');
+      o.cur=(document.querySelector('.cfz-cy .cfz-seg.cur')||{}).textContent;
+      const sn=sanitizeSession(JSON.parse(JSON.stringify(snapshotSession(R,true)))),d=sn.timers[cy.id].deb||[];
+      o.garde=d.length===(cy.deb||[]).length&&d.every((x,i)=>x[0]===cy.deb[i][0]&&x[1]===cy.deb[i][1]);
+      const sz=sanitizeSession(JSON.parse(JSON.stringify(Object.assign({},sn,{timers:{[cy.id]:Object.assign({},sn.timers[cy.id],{deb:[[1,5],[1,6],['x',7],[3,4],[0,9],'z',[4,10]]})}}))));
+      o.borne=JSON.stringify(sz.timers[cy.id].deb)==='[[1,5],[4,10]]';}
     /* partage : rien de daté ne voyage */
     o.partage=!/parc/.test(JSON.stringify(shareSnap(R)));
     state.cdFull=false;render();return o;});
   t('A1219 · chaque passage est daté par la porte du parcours (le premier à l’heure du début), dans l’ordre',c.parc.join(',')==='1,2,3,2,3'&&c.t0&&c.croit,JSON.stringify(c));
   t('A1219 · le parcours daté s’enregistre avec la session et se relit borné (entrées impropres écartées)',c.snap&&c.borne,JSON.stringify([c.snap,c.borne]));
-  t('A1219 · la Frise a sa ligne « Parcours » en tête, un segment par passage, le dernier ICI ; rien de daté dans le partage',c.row.vu&&c.row.premier&&c.row.n===5&&c.row.cur===1&&c.row.dernier&&/^Parcours/.test(c.row.txt)&&c.partage,JSON.stringify(c.row));
+  t('A1234 · la Frise n’a plus de ligne « Parcours » ; rien de daté dans le partage',!c.row.parcours&&c.partage,JSON.stringify(c.row));
+  t('A1234 · chaque cycle a son heure de début, rattrapée app absente ; les cycles passés sont dessinés avant le cycle en cours',c.deb==='1,2,3'&&c.cyc===3&&c.pas==='1,2'&&c.cur==='3',JSON.stringify(c));
+  t('A1234 · les débuts de cycle s’enregistrent avec la session et se relisent bornés (croissants, entrées impropres écartées)',c.garde&&c.borne,JSON.stringify([c.garde,c.borne]));
   await page.close();
 });
 /* A1221-A1222 (lot v6.28.2) — le métronome sans rangée à lui seul ; le fil qui montre toujours « ici ». */
