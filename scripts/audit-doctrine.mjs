@@ -19352,8 +19352,12 @@ await sec('v6.30.2 · A1232 — la ligne d’information d’une aide tient dans
       const tetes=[...L.entries()].sort((a,b)=>a[0]-b[0]).slice(1).map(([,v])=>Math.round(v));
       const h=document.querySelector('#main .read-head h2'),g=document.createRange();g.selectNodeContents(h.firstChild);
       const bords=[...L.entries()].sort((a,b)=>a[0]-b[0]).map(([,v])=>+(v+x0-g.getClientRects()[0].left).toFixed(1));
-      return {bords,deborde:e.scrollWidth-e.clientWidth,hors:k.filter(c=>c.getBoundingClientRect().right>innerWidth+0.5).map(c=>c.textContent.trim()),lignes:L.size,tetes};});
-    t(`A1232 · ${W} px : la ligne d’information ne sort pas de l’écran (« exemple », qui se touche, compris)`,m.deborde<=0&&m.hors.length===0,JSON.stringify(m));
+      /* le débord se mesure sur ce qui SE VOIT (texte, éléments) contre le bord de la ligne : `scrollWidth` compte aussi le halo
+         tactile invisible de « à relire » (`.read-st[data-todo]::after`, 6 px à droite), qui dépasse le rembourrage de 2 px quand
+         le mot finit au bord — rouge en CI pour 1 px sans rien de visible. Le halo, lui, doit rester dans l'écran (`hors`). */
+      const dr=Math.max(0,...rs.map(q=>q.right-eb.right),...k.map(c=>c.getBoundingClientRect().right-eb.right));
+      return {bords,deborde:+dr.toFixed(1),hors:k.filter(c=>c.getBoundingClientRect().right+(c.matches('[data-todo]')?6:0)>innerWidth+0.5).map(c=>c.textContent.trim()),lignes:L.size,tetes};});
+    t(`A1232 · ${W} px : la ligne d’information ne sort pas de l’écran (« exemple », qui se touche, compris)`,m.deborde<=0.5&&m.hors.length===0,JSON.stringify(m));
     t(`A1232 · ${W} px : une ligne coupée commence au mot, jamais au « · »`,m.tetes.every(x=>x<=2),JSON.stringify(m));
     t(`A1232 · ${W} px : chaque ligne de l’information part du bord du titre`,m.bords.every(x=>Math.abs(x)<=0.5),JSON.stringify(m));
   }
