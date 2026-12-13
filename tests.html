@@ -4776,7 +4776,9 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    {const f=mk(),av=etapes(f);f.timers.splice(0,1);const r=A.edLiensOk(f),I=A.bItems(f.blocks[0]);
     eq('minuteur supprimé : les étapes restent', etapes(f), av);
     ok('… ni l’étape, ni le bloc, ni le compteur ne le lancent plus', !I[0].starts&&!f.blocks[0].timer&&f.counters[0].timerId==='');
-    ok('… les liens de compteur ne sont pas touchés', I[1].counts==='c1'&&I[2].from.counter==='c1'&&r.liens===3&&!r.seuils&&!r.jalons);}
+    ok('… les liens de compteur ne sont pas touchés', I[1].counts==='c1'&&I[2].from.counter==='c1'&&r.liens===2&&!r.seuils&&!r.jalons);
+    eq('A1233 · le compteur qui le relançait est nommé, pas compté parmi les étapes', r.cns.map(c=>c.n), ['Chocs']);
+    eq('A1233 · … et la suppression dit que son geste revient quand on veut', A.tmDelDit(r), ' : 2 étapes ne lui sont plus liées, «\u00a0Chocs\u00a0» revient désormais quand on veut');}
    {const f=mk();f.excursions.splice(0,1);A.edLiensOk(f);
     eq('complication supprimée : le jalon reste, son renvoi part', f.blocks[0].milestones.map(j=>j.text+'>'+j.go), ['FV réfractaire ?>','Relais>']);}
    {const f=A.migrate({id:'d2',title:'T',start:'b1',blocks:[{id:'b1',kind:'do',title:'B',items:['Un']}]});
