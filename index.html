@@ -333,7 +333,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-+trHJ0H3N5KmkRAnBfHja+PF0/2AsY+lu0WWKlcIA2o='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-UYv/64tPhRbnAxYx2pfcLkwSf6e7S1nfPIT9i6TcGls='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -6924,6 +6924,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .tms-plus .tms-q{margin-top:0}
   .sst-ry{margin-top:8px;border-bottom:0}
   .tms-dur{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .tms-nu{display:flex;gap:8px;align-items:flex-end}   /* A1226 : Nom · Unité sur une ligne */
+  .tms-nu>span{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+  .tms-nu>.tms-u{flex:0 0 96px}
   .tms-dur input[type=number]{flex:none;width:88px}
   .tms-dur>span,.tms-l{font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
   .tms-cn{margin-top:16px}
@@ -20896,7 +20899,9 @@ function updateRtStrip(now){
   const cnts=(!wideRail&&started&&crisis)?((Runtime.fiche&&Runtime.fiche.counters)||[]).filter(c=>c&&c.id).map((c,i)=>{const n=gstNext(c.id,now);return {c,k:(n&&n.ms!=null?0:1)*100+i};}).sort((a,b)=>a.k-b.k).map(x=>x.c).slice(0,2):[];
   /* A462 : la tuile dit le nom ENTIER (ou le nom court posé par l'auteur) sur deux lignes, valeur devant —
      l'abrégé d'office puis l'ellipse donnaient « CHOCS DE… ». */
-  const cnTile=c=>(c.short||c.label||'Compteur');
+  /* A1225 : le nom, sans sa précision entre parenthèses (« CEE (choc) » → « CEE ») : la précision est l'unité du geste,
+     dite par le bouton « ＋ 1 choc » de la Conduite (A1176), pas une partie du nom. Le libellé entier reste dans `title`. */
+  const cnTile=c=>(c.short||tmLabelParts(c.label).name||'Compteur');
   /* A916 — LE MINUTEUR PRÊT ENTRE DANS LA CAPSULE QUAND LA PLACE LE PERMET (planche 1 révisée, R16). La capsule
      montrait un minuteur EN MARCHE, jamais un minuteur PRÊT : le cycle RCP, qui rythme toute la réanimation, n'y avait
      pas de place avant qu'on ouvre le volet. Le premier minuteur déclaré qui n'a jamais tourné (ni en marche, ni en
@@ -37192,7 +37197,7 @@ function cnMesure(s){if(!_cnCv)_cnCv=document.createElement('canvas').getContext
   return _cnCv.measureText(s).width;}
 const tmTientO=(k,o)=>k==='x'?cxTient(o):k==='n'?cnTient(o.label,cnMesure):tmTient(o);
 // La touche telle qu'elle paraîtra : le nom court posé, sinon l'abrégé d'office (minuteur, complication) ou le nom entier.
-const tmTouche=(k,o)=>k==='x'?cxShort(o):k==='n'?(o.short||o.label||'Compteur'):(tmShort(o)||'Minuteur');   // la tuile d'un compteur : `cnTile`
+const tmTouche=(k,o)=>k==='x'?cxShort(o):k==='n'?(o.short||tmLabelParts(o.label).name||'Compteur'):(tmShort(o)||'Minuteur');   // la tuile d'un compteur : `cnTile`
 // Ce que l'aperçu dit de la touche : un compteur ne s'abrège pas, sa tuile coupe la troisième ligne (A462).
 const tmQEtat=(k,o)=>o.short?'nom court':tmTientO(k,o)?'tient en entier':k==='n'?'coupé dans sa tuile':'abrégé d’office';
 const tmNomVide=(k,o)=>({t:'Minuteur',w:'Chronomètre',n:'Compteur',x:'Complication'})[tmKind(k,o)];
@@ -37212,7 +37217,11 @@ function tmQHtml(k,o,court){const tient=tmTientO(k,o),ou=k==='x'?'Sur le quai':'
 function tmSetHtml(f,k,i,o,court){const w=tmKind(k,o),iv=k==='t'&&o.type==='interval';
   const ph={t:iv?'ex. Cycle adrénaline (5 à 10 min)':'ex. Temps écoulé',n:'ex. Adrénaline (mg)',x:'Événement (ex. Laryngospasme)'}[k];
   let h=`<label class="sst-h" for="tmsNom">Nom</label><input type="text" id="tmsNom" class="mi-capin" data-tms="label" value="${esc(o.label||'')}" maxlength="120" placeholder="${esc(ph)}" autocomplete="off">`
-    ;if(k==='n')return h+tmSetCnHtml(f,o,court)+`<div class="sst-foot"><button type="button" class="btn sm danger" data-tmsdel>Supprimer ${TM_NOM[w]}</button></div>`;   // A1194 : le compteur a sa propre feuille
+    ;if(k==='n'){const lp=tmLabelParts(o.label);   /* A1226 : le nom et l'unité en deux champs, écrits dans le seul `label` (« Nom (unité) ») — aucun champ du modèle */
+      h=`<div class="tms-nu"><span><label class="sst-h" for="tmsNom">Nom</label><input type="text" id="tmsNom" class="mi-capin" data-tms="cnNom" value="${esc(lp.name)}" maxlength="110" placeholder="ex. Adrénaline" autocomplete="off"></span>`
+        +`<span class="tms-u"><label class="sst-h" for="tmsUnit">Unité</label><input type="text" id="tmsUnit" class="mi-capin" data-tms="cnUnit" value="${esc(lp.meta)}" maxlength="6" placeholder="ex. mg" autocomplete="off" aria-describedby="tmsUnitEx"></span></div>`
+        +`<p class="sst-ex tms-ex" id="tmsUnitEx" data-tmsunitex>${cnUnitTxt(o)}</p>`;
+      return h+tmSetCnHtml(f,o,court)+`<div class="sst-foot"><button type="button" class="btn sm danger" data-tmsdel>Supprimer ${TM_NOM[w]}</button></div>`;}   // A1194 : le compteur a sa propre feuille
   /* Le champ « Nom court » s'ouvre à l'ouverture de la feuille (nom trop long, ou nom court déjà écrit) ou au geste
      « Nom court… » : jamais au fil de la frappe — une feuille qui change de hauteur sous le doigt (A806). */
   const auto=k==='x'?autoShortHead(cxKeyLabel(stripBold(o.label||'')),SHORT_CX):k==='n'?(o.label||''):autoShort(o.label||'',SHORT_TM);
@@ -37250,6 +37259,10 @@ function tmSetHtml(f,k,i,o,court){const w=tmKind(k,o),iv=k==='t'&&o.type==='inte
 /* A1194 — LA FEUILLE D'UN COMPTEUR : le nom, puis UNE question — « Ce geste revient » — à trois réponses, chacune avec
    son seul réglage ; dessous, ce que la Conduite dira (les mots de `gstTag`, sur des heures d'exemple). Ce qui sert
    rarement (nom court, pas, départ, minuteur cyclique relancé) vit sous « Plus de réglages ». */
+/* A1226 : ce que dit l'unité, sous son champ — le bouton de la Conduite tel qu'il sera (`＋ pas unité`, A1176). */
+function cnUnitTxt(o){const u=tmLabelParts(o.label).meta,st=Math.max(1,+o.step||1);
+  const b=x=>'«\u00a0＋\u00a0'+st+'\u00a0'+x+'\u00a0»';   // insécable : le bouton cité ne se coupe pas
+  return u?'Le bouton de la Conduite dira '+b(u)+'.':'Facultatif : 2 à 6 caractères, dits dans le bouton de la Conduite ('+b('mg')+').';}
 function cnPvHtml(o,r){const nm=esc(tmLabelParts(o.label).name||'Compteur'),d=r.m==='delai'?(r.t.seconds||0)*1000:0;
   const row=(tag,go,sub)=>`<div class="pv-g"><b class="pv-c">1</b><span class="pv-t"><span class="pv-n"><b data-pvn>${nm}</b>${tag?` <span class="pv-tag${go?' mo-go':''}">· ${tag}</span>`:''}</span><small>${sub}</small></span><span class="pv-p" aria-hidden="true">＋</span></div>`;
   return `<h4 class="sst-h">En session, la Conduite dira</h4><div class="tms-pv">`
@@ -37258,7 +37271,7 @@ function cnPvHtml(o,r){const nm=esc(tmLabelParts(o.label).name||'Compteur'),d=r.
       :row('',0,'il y a 01:50'))+`</div>`;}
 function tmSetCnHtml(f,o,court){const r=cnRythme(f,o),us=cnComptes(f,o.id),nIt=cnItems(f,o.id).length,ivs=(f.timers||[]).filter(t=>t&&t.type==='interval'&&(r.m!=='delai'||t.id!==r.t.id)),T=o.timerId&&(f.timers||[]).find(t=>t&&t.id===o.timerId);
   const opt=(m,l,sub,x,off)=>`<div class="ry-o${r.m===m?' on':''}"><button type="button" class="ry-b" role="radio" aria-checked="${r.m===m}" data-tmsry="${m}"${off?' aria-disabled="true"':''}><i class="ry-d" aria-hidden="true"></i><span class="ry-t"><b>${l}</b><small>${sub}</small></span></button>${r.m===m&&x?`<div class="ry-x">${x}</div>`:''}</div>`;
-  const auto=o.label||'';
+  const auto=tmLabelParts(o.label).name||'';
   let h=`<h4 class="sst-h" id="tmsRy">Ce geste revient</h4><div class="ry" role="radiogroup" aria-labelledby="tmsRy">`
     +opt('','Quand on veut','Rien n’est annoncé : le bouton compte, c’est tout.')
     +opt('pass','Un passage sur…',nIt?'Compté sur le bloc qui se répète.':'Aucune étape ne compte encore ce geste : liez-en une depuis ses réglages.',`<div class="sst-in ry-in"><span class="sst-tl">Un passage sur</span>`+numStpHtml('data-tmsev','n',r.n||2,'Nombre de passages')+`</div>`,!nIt)
@@ -37274,7 +37287,7 @@ function tmSetCnHtml(f,o,court){const r=cnRythme(f,o),us=cnComptes(f,o.id),nIt=c
       +(T&&us.length?`<p class="sst-note">Chaque coche de ${us.length>1?'ces étapes':'cette étape'}, comme le ＋ du geste, relance ${esc(guil(tmName(T)))}.</p>`:'')+(tmCyc(T)?lkWarnHtml():''):'')
     +`</details>`;
   return h;}
-function tmSetTitre(c){document.getElementById('tmSetTitle').textContent=String(stripBold(c.o.label||'')).trim()||tmNomVide(c.k,c.o);}
+function tmSetTitre(c){const l=String(stripBold(c.o.label||'')).trim();document.getElementById('tmSetTitle').textContent=(c.k==='n'?tmLabelParts(l).name:l)||tmNomVide(c.k,c.o);}   // A1226 : un compteur titré par son nom, l'unité a son champ
 function tmSetPaint(focus){const c=tmSetCtx();if(!c){tmSetClose();return;}
   const bd=document.getElementById('tmSetBody');
   if(_tms.court==null)_tms.court=!!c.o.short||!tmTientO(c.k,c.o);
@@ -37297,7 +37310,13 @@ function tmSetApply(focus){tmSetRedoEd();tmSetPaint(focus);}
 {const m=tmSetEl(),bd=document.getElementById('tmSetBody');
  if(m&&bd){bindModalDismiss(m,tmSetClose);
   bd.addEventListener('input',e=>{const t=e.target,c=tmSetCtx();if(!c||!t.dataset||t.dataset.tms==null)return;const {k,o}=c,v=t.value,d=t.dataset.tms;
-    if(d==='label'||d==='short'){if(d==='label')o.label=v;else{const s=v.trim();if(s)o.short=s;else delete o.short;}
+    if(d==='cnNom'||d==='cnUnit'){const nm=(bd.querySelector('[data-tms="cnNom"]')||{}).value||'',un=((bd.querySelector('[data-tms="cnUnit"]')||{}).value||'').trim().replace(/[()]/g,'');
+      o.label=un?nm.trim()+' ('+un+')':nm;const ex=bd.querySelector('[data-tmsunitex]');if(ex)ex.textContent=cnUnitTxt(o);
+      const kk=bd.querySelector('[data-tmskey]');if(kk)kk.textContent=tmTouche(k,o);const qs=bd.querySelector('[data-tmsqs]'),qb=bd.querySelector('[data-tmscourt]');
+      if(qs)qs.textContent=tmQEtat(k,o);if(qb)qb.hidden=tmTientO(k,o);
+      bd.querySelectorAll('[data-pvn]').forEach(x=>{x.textContent=tmLabelParts(o.label).name||'Compteur';});tmSetTitre(c);
+      const sh=document.getElementById('tmsCourt');if(sh)sh.placeholder=tmLabelParts(o.label).name;}
+    else if(d==='label'||d==='short'){if(d==='label')o.label=v;else{const s=v.trim();if(s)o.short=s;else delete o.short;}
       const kk=bd.querySelector('[data-tmskey]');if(kk)kk.textContent=tmTouche(k,o);
       const tient=tmTientO(k,o),qs=bd.querySelector('[data-tmsqs]'),qb=bd.querySelector('[data-tmscourt]');
       if(qs)qs.textContent=tmQEtat(k,o);if(qb)qb.hidden=tient;
@@ -37311,7 +37330,7 @@ function tmSetApply(focus){tmSetRedoEd();tmSetPaint(focus);}
     else if(d==='halt'||d==='resume'){const x=v.trim();if(x)o[d]=x;else delete o[d];}
     else if(d==='dmin'||d==='dsec'||d==='dDue'){const T=k==='n'&&cnRythme(c.f,o).t;   // A1194 : le délai du geste, écrit sur son minuteur
       if(T){if(d==='dDue')T.onDue=v;else{const mn=bd.querySelector('[data-tms="dmin"]'),sc=bd.querySelector('[data-tms="dsec"]');T.seconds=Math.min(86400,(parseInt(mn.value||0)||0)*60+(parseInt(sc.value||0)||0));}}}
-    else if(d==='step')o.step=parseInt(v||1)||1;
+    else if(d==='step'){o.step=parseInt(v||1)||1;const ex=bd.querySelector('[data-tmsunitex]');if(ex)ex.textContent=cnUnitTxt(o);}
     else if(d==='start')o.start=parseInt(v||0)||0;
     edTouch(false);});
   bd.addEventListener('change',e=>{const t=e.target,c=tmSetCtx();if(!c||!t.dataset||t.dataset.tms==null)return;

@@ -19170,6 +19170,36 @@ await sec('A1224 · feuille du bas, clavier ouvert : titre et champ restent atte
   t('A1224 · feuille d’un compteur, 420 px visibles : la carte tient de 0 à 420, titre et « Nom » visibles',r.ok,JSON.stringify(r));
   await page.close();
 });
+/* A1225 (lot v6.28.3) — la tuile du compteur dans la capsule dit le nom sans la précision entre parenthèses. */
+await sec('A1225 · capsule : le compteur sans sa précision entre parenthèses', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await ouvrirFiche(page,/Arrêt cardiaque/);await demarrerSession(page);await calme(page,300);
+  const r=await page.evaluate(async()=>{const cs=Runtime.fiche.counters;cs.forEach(c=>{if(!/\(/.test(c.label))c.label=c.label+' (choc)';c.short='';});
+    render();await __acCalme(500);
+    const ls=[...document.querySelectorAll('.seg.cnt .seg-l')];
+    return {n:ls.length,txt:ls.map(l=>l.textContent),titre:ls.map(l=>l.title)};});
+  t('A1225 · la tuile ne montre pas « (…) », le libellé entier reste dans le titre',r.n>0&&r.txt.every(x=>!/\(/.test(x))&&r.titre.every(x=>/\(/.test(x)),JSON.stringify(r));
+  await page.close();
+});
+/* A1226 (lot v6.28.3) — la feuille d'un compteur : Nom et Unité, écrits dans le seul libellé « Nom (unité) ». */
+await sec('A1226 · feuille d’un compteur : Nom · Unité', async () => {
+  const page=await br.newPage({viewport:{width:320,height:640},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const r=await page.evaluate(async()=>{applyZoom(130);const f0=fiches.find(x=>/Arrêt cardiaque/.test(x.title));await openEdit(f0.id);await __acCalme(700);
+    const d=state.draft,ci=d.counters.findIndex(c=>/Adr/.test(c.label)),C=d.counters[ci];C.label='Adrénaline';tmSetOpen('n',ci);await __acCalme(400);
+    const bd=document.getElementById('tmSetBody'),nm=bd.querySelector('[data-tms="cnNom"]'),un=bd.querySelector('[data-tms="cnUnit"]'),bx=e=>e.getBoundingClientRect();
+    const o={deux:!!nm&&!!un,uneLigne:!!nm&&!!un&&Math.abs(bx(nm).top-bx(un).top)<2&&bx(un).right<=innerWidth+1};
+    un.value='mg';un.dispatchEvent(new Event('input',{bubbles:true}));await __acCalme(100);
+    o.label=C.label;o.ex=bd.querySelector('[data-tmsunitex]').textContent;
+    nm.value='Adré IV';nm.dispatchEvent(new Event('input',{bubbles:true}));o.label2=C.label;
+    un.value='';un.dispatchEvent(new Event('input',{bubbles:true}));o.label3=C.label;applyZoom(100);return o;});
+  t('A1226 · deux champs sur une ligne à 320 px et 130 % ; « mg » écrit « Adrénaline (mg) » et le bouton dit « ＋ 1 mg » ; unité vidée, la parenthèse part',
+    r.deux&&r.uneLigne&&r.label==='Adrénaline (mg)'&&/＋\s1\smg/.test(r.ex)&&r.label2==='Adré IV (mg)'&&r.label3==='Adré IV',JSON.stringify(r));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

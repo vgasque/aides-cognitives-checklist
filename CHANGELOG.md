@@ -1,7 +1,7 @@
 # Journal des modifications
 
 ## [6.28.3] — 2026-12-13
-Deux correctifs (A1223-A1224, `docs/decisions/lot-v6-28-3.md`). Rien à faire sur le serveur, aucun changement du modèle.
+Trois correctifs et un champ (A1223-A1226, `docs/decisions/lot-v6-28-3.md`). Rien à faire sur le serveur, aucun changement du modèle.
 
 - **Toucher la case suivante du fil n'ouvre plus « Tout voir » par erreur** : au téléphone, depuis la 6.28.2, la case
   suivante arrivait à 10 px de la porte « Tout voir » ; un pouce un peu à droite ouvrait « Tout voir » sur sa dernière
@@ -9,6 +9,10 @@ Deux correctifs (A1223-A1224, `docs/decisions/lot-v6-28-3.md`). Rien à faire su
 - **Clavier ouvert, une feuille du bas reste lisible** : en modifiant un compteur, toucher le nom ouvrait le clavier et
   la feuille remontait hors de l'écran, sans défilement possible. Les feuilles du bas (compteur, minuteur, étape,
   « Créer », « Affichage », import) se bornent maintenant à la hauteur visible : la tête reste, le contenu défile.
+- **Le compteur de la capsule dit son nom seul** : « CEE », plus « CEE (choc) » ; la précision entre parenthèses reste
+  dans le bouton de la Conduite (« ＋ 1 choc »).
+- **Un champ « Unité » pour un compteur** : à côté du nom, dans sa feuille ; une phrase dit le bouton tel qu'il sera
+  (« ＋ 1 mg »). Plus besoin d'écrire la parenthèse à la main ; les aides existantes s'ouvrent telles quelles.
 - **Non vérifié** : un iPhone réel ; la CI joue WebKit.
 
 ## [6.28.2] — 2026-12-12
