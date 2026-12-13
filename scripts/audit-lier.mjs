@@ -382,7 +382,10 @@ await ctx.close();
   await pa.goto(URL0); await amorce(pa);
   const adm = await pa.evaluate(async () => {
     myIsAppAdmin = true; _admD = null;
-    await openAdmin('regles','temp'); await __acCalme(800);   // A1016 : la page « Connexion temporaire » de Règles
+    /* ⚠ ON ATTEND LE CHARGEMENT, PAS UNE DURÉE : `openAdmin` lance `admRefresh` (plusieurs appels bouchonnés) et la
+       page n'a ses rangées qu'à son retour. `__acCalme(800)` seul rendait la main au plafond sous la charge de la CI
+       (« rows:0 », 5 rouges du 04/12 au 12/12 sur une application saine) — on attend donc la promesse en vol. */
+    openAdmin('regles','temp'); await admRefresh(); await __acCalme(800);   // A1016 : la page « Connexion temporaire » de Règles
     /* A947 (v6.4) : Règles porte aussi la section « Veille app fermée » (une rangée d'état) — on ne compte que celles
        de la connexion temporaire. */
     const rows = [...document.querySelectorAll('.adm-trow')].filter(r => !/Recherche chaque semaine par le serveur/.test(r.textContent)).length;
@@ -391,6 +394,10 @@ await ctx.close();
     // A661 : le tap DEMANDE (rien ne part), « Confirmer » applique.
     const avant = !!document.querySelector('[data-admyes="tr"]');
     const y = document.querySelector('[data-admyes="tr"]'); if (y) y.click();
+    /* « Confirmer » attend `set_temp_rules` PUIS relit les règles (`linkRulesFetch`) avant de repeindre : on attend
+       cette fin, pas une durée (même course que ci-dessus, sous charge). */
+    if (y) for (const t0 = Date.now(); Date.now() - t0 < 15000; await __acCalme(100))
+      if (_admD && _admD.temp && _admD.temp.edit === 'non' && _linkRules) break;
     await __acCalme(800);
     return { rows, bouton: !!b, demande: avant };
   });
