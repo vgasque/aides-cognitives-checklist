@@ -333,7 +333,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-x8CF3aHFe/zKkmWPiqVmOB6HlVoJQrihUlbn3hCbccw='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-F2s+ctPK7+0ObuSVAx6YDq0kLyaj67t10bqgoOyk8o8='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -12555,7 +12555,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.29.0';
+const APP_VERSION='6.29.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -18663,7 +18663,7 @@ function seed(catId){const b1=uid('b'),b2=uid('b'),b3=uid('b'),bd=uid('b'),bx=ui
     // `onDue` : une alarme qui NOMME le minuteur dit QUOI a sonné, jamais QUOI FAIRE (K7).
     timers:[{id:tRe,label:'Réévaluation après adrénaline',type:'interval',seconds:300,autoloop:false,onDue:'Réévaluer : 2ᵉ dose IM si pas d’amélioration'}],
     // A377/A379 : l'injection cochée compte et relance la réévaluation (`timerId`) ; jamais seule à la sonnerie.
-    counters:[{id:nAdr,label:'Adrénaline IM',step:1,start:0,timerId:tRe}],
+    counters:[{id:nAdr,label:'Adrénaline IM (dose)',step:1,start:0,timerId:tRe}],   // A1226 : l'unité dit le bouton de la Conduite, « ＋ 1 dose »
     start:b1,
     // v4.11.1 : les exemples ILLUSTRENT les registres ⚠/△ et le format « challenge :: réponse »
     // (la pilule = valeur à confirmer en lecture) — les valeurs restent des placeholders à adapter.
@@ -18717,7 +18717,7 @@ function seed2(catId){const b1=uid('b'),bd=uid('b'),b2=uid('b'),b3=uid('b'),bx=u
        (on relance après avoir injecté). Détail : doctrine-js.md J30. */
     timers:[{id:uid('t'),label:'Cycle RCP (2 min)',type:'interval',seconds:120,autoloop:true,onDue:'Analyse du rythme — relais du masseur',pre:10,metro:110,halt:'RACS',resume:'Nouvel arrêt — reprendre la RCP'},
             {id:uid('t'),label:'Adrénaline — prochaine dose',type:'interval',seconds:240,autoloop:false,onDue:'Adrénaline 1 mg IV — relancer après injection'}],
-    counters:[{id:cn1,label:'Chocs délivrés',step:1,start:0},{id:uid('n'),label:'Adrénaline (mg)',step:1,start:0}],
+    counters:[{id:cn1,label:'Chocs délivrés (choc)',step:1,start:0},{id:uid('n'),label:'Adrénaline (mg)',step:1,start:0}],   // A1226 : « ＋ 1 choc », « ＋ 1 mg »
     /* UNE COMPLICATION « à tout moment » (lot T13 : les exemples exercent la doctrine — c'est
        aussi la porte du JALON ci-dessous) : bloc HORS chaîne, on y entre par l'événement et le
        retour ramène à l'analyse commune, qui reste toutes les 2 min. */
@@ -19095,7 +19095,7 @@ function jalonProg(j,pass,cnt){
 function jalonCondLbl(f,j){
   if(!j)return '';
   if(j.at==='count'){const c=((f&&f.counters)||[]).find(x=>x&&x.id===j.counter);
-    return ((c&&c.label)||'compteur')+' ≥ '+j.n;}
+    return ((c&&tmLabelParts(c.label).name)||'compteur')+' ≥ '+j.n;}   // A1225 : le nom sans l'unité (« Chocs délivrés ≥ 3 », pas « … (choc) ≥ 3 »)
   return 'à partir du '+(j.n===1?'1ᵉʳ':j.n+'ᵉ')+' passage';}
 /* P4 (v5.5.0) — L'ANNOTATION DE CYCLE d'une boucle : quand la fiche déclare UN SEUL minuteur à
    cycles (interval + autoloop), sa période annote les renvois de boucle TEXTUELS (« ↺ reprendre
