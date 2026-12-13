@@ -17161,6 +17161,72 @@ await sec('Éditeur · A849 glisser une image de la page : la déplacer, jamais 
   await page.close();
 });
 
+/* ══ A1238 — UN GLISSER DANS LA PAGE SE TERMINE, MÊME SI SA SOURCE A ÉTÉ REDESSINÉE ══════════════════════════════════
+   Le « Déplacement » redessine le document : la source n'y est plus, le navigateur lui envoie `dragend` DÉTACHÉE, et le
+   document ne l'entend pas. On rejoue ce que fait le navigateur (`dragend` sur la source détachée, jamais sur le
+   document), puis on dépose un fichier : il doit être admis. Même chose après un `dragstart` annulé, et après la poignée. */
+await sec('Éditeur · A1238 après un glisser dans la page, un fichier déposé est encore admis', async () => {
+  const page=await br.newPage({viewport:{width:1280,height:900}});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const r=await page.evaluate(async c=>{try{localStorage.removeItem('ac-mdlive');}catch(e){}const cv=document.createElement('canvas');cv.width=40;cv.height=30;cv.getContext('2d').fillRect(0,0,40,30);const d=cv.toDataURL('image/png');
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    const ouvrir=async()=>{const id='p1237'+Math.random().toString(36).slice(2,6);protocols.push(migrateProtocol({id,title:'Témoin A1238',body:c,images:['iA','iB'].map(x=>({id:x,data:d,w:40,h:30}))}));await openProtocolEdit(id);await __acCalme(500);};
+    const n=()=>(state.pdraft.body.match(/\]\(img:/g)||[]).length;
+    const deposer=async()=>{const dt=new DataTransfer();dt.items.add(new File([blob],'photo.png',{type:'image/png'}));const el=document.querySelector('#mdDoc .mdb[data-mdb="1"]'),R=el.getBoundingClientRect();
+      const o={bubbles:true,cancelable:true,dataTransfer:dt,clientX:R.left+R.width/2,clientY:R.top+R.height/2};const n0=n();
+      el.dispatchEvent(new DragEvent('dragenter',o));const ov=new DragEvent('dragover',o);el.dispatchEvent(ov);el.dispatchEvent(new DragEvent('drop',o));await __acCalme(800);
+      return {admis:ov.defaultPrevented,plus:n()-n0,ici:_dragIci};};
+    const o={};
+    await ouvrir();{const img=document.querySelector('#mdDoc .mdb:not(:has(li)) figure img'),dt=new DataTransfer();
+      img.dispatchEvent(new DragEvent('dragstart',{bubbles:true,cancelable:true,dataTransfer:dt}));await __acCalme(250);
+      o.detache=!document.contains(img);const dz=[...document.querySelectorAll('#mdDoc [data-mdbdrop]')].pop();dz.dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:dt}));dz.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));
+      img.dispatchEvent(new DragEvent('dragend',{bubbles:true}));await __acCalme(300);o.image=await deposer();}
+    await ouvrir();{const g=document.querySelector('[data-mdbgrab="1"]'),dt=new DataTransfer();
+      g.dispatchEvent(new DragEvent('dragstart',{bubbles:true,cancelable:true,dataTransfer:dt}));await __acCalme(250);
+      const dz=[...document.querySelectorAll('#mdDoc [data-mdbdrop]')].pop();dz.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));
+      g.dispatchEvent(new DragEvent('dragend',{bubbles:true}));await __acCalme(300);o.poignee=await deposer();}
+    await ouvrir();{const li=document.querySelector('#mdDoc li img');li.dispatchEvent(new DragEvent('dragstart',{bubbles:true,cancelable:true,dataTransfer:new DataTransfer()}));await __acCalme(100);o.annule=await deposer();}
+    return o;},'## Technique\n\nSonde linéaire.\n\n![Écho](img:iA)\n\n- Un\n  ![](img:iB)\n- Deux\n\n## Fin\n\nTexte.');
+  t('A1238 · l’image tirée quitte la page au « Déplacement » (le cas du navigateur : `dragend` sur une source détachée)',r.detache,JSON.stringify(r));
+  t('A1238 · après avoir déplacé une image en la glissant, un fichier déposé est admis et posé',r.image.admis&&r.image.plus===1&&r.image.ici===null,JSON.stringify(r.image));
+  t('A1238 · après avoir glissé la poignée ⠿ d’un bloc, un fichier déposé est admis et posé',r.poignee.admis&&r.poignee.plus===1&&r.poignee.ici===null,JSON.stringify(r.poignee));
+  t('A1238 · après un glisser annulé (image de liste), un fichier déposé est admis et posé',r.annule.admis&&r.annule.plus===1&&r.annule.ici===null,JSON.stringify(r.annule));
+  await page.close();
+});
+
+/* ══ A1239 — UN MÉDIA SE POSE DANS UN ÉLÉMENT DE LISTE ═════════════════════════════════════════════════════════════════
+   Le « Déplacement » d'un bloc qui n'est qu'une image : les éléments d'une liste sont des cibles, comme les cases (A847). */
+await sec('Éditeur · A1239 glisser une image dans un élément de liste', async () => {
+  const corps='## A\n\n![Écho](img:i1)\n\n- Un\n- Deux\n    - Sous\n- Trois\n\n> - Puce d’encadré\n\n## B\n\nFin.';
+  for(const tel of [false,true]){
+    const page=await br.newPage(tel?{viewport:{width:390,height:844},hasTouch:true,isMobile:true}:{viewport:{width:1280,height:900}});
+    page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);const L=tel?'téléphone':'bureau';
+    const r=await page.evaluate(async([c,tel])=>{try{localStorage.removeItem('ac-mdlive');}catch(e){}const cv=document.createElement('canvas');cv.width=40;cv.height=30;cv.getContext('2d').fillRect(0,0,40,30);const d=cv.toDataURL('image/png');
+      const ouvrir=async()=>{const id='p1239'+Math.random().toString(36).slice(2,6);protocols.push(migrateProtocol({id,title:'Témoin A1239',body:c,images:[{id:'i1',data:d,w:40,h:30}]}));await openProtocolEdit(id);await __acCalme(500);};
+      const liDe=m=>[...document.querySelectorAll('#mdDoc li')].find(x=>x.firstChild&&m.test(x.firstChild.textContent||x.textContent));
+      const o={};await ouvrir();
+      if(!tel){const img=document.querySelector('#mdDoc figure img'),dt=new DataTransfer();img.dispatchEvent(new DragEvent('dragstart',{bubbles:true,cancelable:true,dataTransfer:dt}));await __acCalme(250);
+        o.h0=(document.querySelector('.ed-grab .eg-h')||{}).textContent;
+        const q=liDe(/Puce d’encadré/);const oq=new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:dt});q.dispatchEvent(oq);o.encadre=oq.defaultPrevented;
+        const li=liDe(/^Sous/);const ov=new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:dt});li.dispatchEvent(ov);
+        o.vise=ov.defaultPrevented&&li.classList.contains('li-on');o.h=document.querySelector('.ed-grab .eg-h').textContent;
+        li.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));img.dispatchEvent(new DragEvent('dragend',{bubbles:true}));await __acCalme(400);}
+      else{document.querySelector('[data-mdbgrab="1"]').click();await __acCalme(300);document.querySelector('.popmenu [data-pickopt="mv"]').click();await __acCalme(300);
+        o.h0=(document.querySelector('.ed-grab .eg-h')||{}).textContent;liDe(/^Deux/).click();await __acCalme(400);}
+      o.body=state.pdraft.body;o.mode=!!document.querySelector('.ed-grab');
+      // un seul ↶ rend le texte d'avant
+      const u=document.getElementById('hdrUndo');for(let k=0;k<30&&u&&u.hidden;k++)await __acCalme(100);if(u){u.click();await __acCalme(300);o.undo=state.pdraft.body===c;}
+      return o;},[corps,tel]);
+    t('A1239 · '+L+' · le bandeau du Déplacement nomme « un élément de liste »',/ou un élément de liste/.test(r.h0||''),JSON.stringify(r));
+    if(!tel){t('A1239 · bureau · glissée sur un élément, il est cadré et nommé ; une puce d’encadré n’est pas une cible',r.vise&&/Dans l’élément/.test(r.h)&&!r.encadre,JSON.stringify(r));
+      t('A1239 · bureau · lâchée, l’image passe SOUS le texte de l’élément (une seule fois), son bloc est retiré',r.body==='## A\n\n- Un\n- Deux\n    - Sous\n      ![Écho](img:i1)\n- Trois\n\n> - Puce d’encadré\n\n## B\n\nFin.'&&!r.mode,r.body);}
+    else t('A1239 · téléphone · « Déplacer » puis toucher un élément : l’image y est posée, avant sa sous-liste',r.body==='## A\n\n- Un\n- Deux\n  ![Écho](img:i1)\n    - Sous\n- Trois\n\n> - Puce d’encadré\n\n## B\n\nFin.'&&!r.mode,r.body);
+    if(r.undo!=null)t('A1239 · '+L+' · un seul ↶ rend le texte d’avant',r.undo,JSON.stringify(r.undo));
+    await page.close();}
+});
+
 /* LOT v6.4 L3 — la recherche partout, le contexte en tête (A934) ; une seule bibliothèque (A935) ; « Ouvertes
    récemment » sans les tuiles (A936) ; « Journal : étiquettes et synchro » (A937) ; le statut d'auteur en gris et
    « Relecture · n » neutre (A933). Les trois contextes de la recherche sont ceux MESURÉS en défaut sur la v6.3.1 :

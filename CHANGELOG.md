@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## [6.33.0] — 2026-12-13
+Signalé à l'usage : dans l'éditeur de protocole, le glisser-déposer d'une image ne marchait plus après avoir supprimé
+ou remis une image, et une image refusait d'aller dans une liste (A1238-A1239, `docs/decisions/lot-v6-33.md`). Rien à
+faire sur le serveur ; aucun changement du modèle.
+
+- **La cause du dépôt refusé** : tirer une image ou une poignée ⠿ dans la page ouvre le « Déplacement », qui redessine
+  le document ; le signal « glisser terminé » partait alors vers l'élément disparu et l'application ne l'entendait
+  plus. Elle croyait un glisser toujours en cours et refusait, en silence, tout fichier déposé ensuite, jusqu'au
+  rechargement. Supprimer une image ou en remettre une du même nom ne jouait pas (vérifié à part).
+- **Corrigé** : la fin d'un glisser est écoutée sur l'élément tiré lui-même, un glisser annulé n'est jamais retenu,
+  et un nouveau clic efface ce qui resterait.
+- **Une image se pose dans une liste** : pendant le « Déplacement » d'une image (glissée, ou ⠿ › Déplacer), chaque
+  élément d'une liste est une destination, comme une case de tableau : il s'entoure au survol, le bandeau le nomme,
+  un lâcher ou un toucher y pose l'image, sous son texte. Un seul ↶ rend tout.
+- **Non vérifié** : WebKit (Safari, iPhone) absent du poste ; la CI le joue. À essayer sur Safari.
+
 ## [6.32.1] — 2026-12-13
 Signalé à l'usage : en lisant un protocole, la page remontait parfois tout en haut d'elle-même, sur iPhone et sur Safari
 du Mac (A1237, `docs/decisions/lot-v6-32-1.md`). Rien à faire sur le serveur ; aucun changement du modèle.
@@ -282,16 +298,4 @@ l'auteur. Rien à faire sur le serveur ; aucun changement du modèle.
 - **Qui choisit le minuteur est orienté** : si un compteur le relance déjà, « Pour qu'elle compte aussi » et un bouton
   « Compter et relancer » ; sinon, où faire relancer ce minuteur par un compteur. Qui choisit un compteur qui ne relance
   rien apprend où régler « Le ＋ relance », avec le bouton « Compteur ».
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.24.3] — 2026-12-11
-Chasse aux bugs du 11/12/2026 (A1202, `docs/decisions/lot-v6-24-3.md`) : deux défauts d'affichage à 130 %, reproduits
-et mesurés avant correction. Rien à faire sur le serveur ; aucun changement du modèle.
-
-- **« Terminé » reste dans l'écran** : la feuille d'une complication au nom long (« Bronchospasme réfractaire ») le
-  poussait à 332 px dans un écran de 320 à 130 % ; le titre se coupe désormais à la syllabe.
-- **En session, « Critique · Double contrôle » ne couvre plus le libellé de l'étape** : à 130 %, de 320 à 390 px, la
-  tête coupait « CRI-TIQUE » et descendait sur le texte ; elle monte maintenant d'une ligne, mot entier, dans la place
-  réservée au-dessus. À 100 %, rien ne bouge.
-- **Témoin durable** : section « v6.24.3 · A1202 » d'`audit-doctrine`, rouge sur la v6.24.2.
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
