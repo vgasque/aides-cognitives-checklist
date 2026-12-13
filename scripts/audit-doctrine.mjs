@@ -5381,11 +5381,12 @@ await sec('v6.22 · A1194 — le rythme d’un geste, sur son compteur', async (
     const f0=fiches.find(x=>/Arrêt cardiaque/.test(x.title));await openEdit(f0.id);await __acCalme(700);
     const d=state.draft,ci=d.counters.findIndex(c=>/Adr/.test(c.label)),C=d.counters[ci],o={},bd=document.getElementById('tmSetBody');
     const its=()=>cnItems(d,C.id),q=s=>bd.querySelector(s),lien0=C.timerId,nT=d.timers.length;
-    tmSetOpen('n',ci);await __acCalme(400);
+    const ouvre=async k=>{const b=q('[data-tmsrow="'+k+'"]');if(b&&b.getAttribute('aria-expanded')!=='true'){b.click();await __acCalme(250);}};
+    tmSetOpen('n',ci);await __acCalme(400);await ouvre('ry');
     o.trois=[...bd.querySelectorAll('[data-tmsry]')].map(b=>b.dataset.tmsry+':'+b.getAttribute('aria-checked')).join();
     o.pvPass=sp(q('.tms-pv').textContent);
-    {const h0=q('.tms-plus').getBoundingClientRect().height;o.plusFerme=!q('.tms-plus').open&&h0>0&&h0<80;}   // replié : la hauteur de sa seule rangée
-    o.sansDoublon=bd.querySelectorAll('#tmsNom').length===1&&bd.querySelectorAll('#tmsQ').length===1;
+    o.plusFerme=bd.querySelectorAll('.sst-pan').length===1&&!!q('#tmsp-ry');   // A1227 : une seule rangée ouverte
+    {const ks=[...bd.querySelectorAll('[data-tmsrow]')].map(b=>b.dataset.tmsrow);o.sansDoublon=ks.length>=4&&new Set(ks).size===ks.length;}
     q('[data-tmsev="n:1"]').click();await __acCalme(250);
     o.trois3=its().every(x=>x.repeat==='pass'&&x.every===3)&&/1 fois sur 3/.test(q('.tms-pv').textContent)&&document.activeElement.matches('[data-tmsev="n:1"]');
     q('[data-tmsry="delai"]').click();await __acCalme(300);
@@ -5398,13 +5399,12 @@ await sec('v6.22 · A1194 — le rythme d’un geste, sur son compteur', async (
     o.retour=cnRythme(d,C).n===3&&C.timerId===lien0&&d.timers.length===nT;
     q('[data-tmsry=""]').click();await __acCalme(300);
     o.libre=cnRythme(d,C).m===''&&its().every(x=>!x.repeat)&&!/Pas encore|moment|écoulé/.test(q('.tms-pv').textContent);
-    q('.tms-plus summary').click();await __acCalme(250);
-    o.plus=q('.tms-plus').open&&q('#tmsPas').getBoundingClientRect().height>=40&&!!q('#tmsDep')&&!!q('#tmsRel');
-    o.cibles=[...bd.querySelectorAll('.ry-b,.num-stp button,.tms-plus summary')].every(x=>{const b=x.getBoundingClientRect();return b.height===0||b.height>=44;});
-    q('.tms-plus summary').click();tmSetClose();document.getElementById('tmSetModal').classList.remove('on');await __acCalme(200);
+    o.cibles=[...bd.querySelectorAll('.ry-b,.num-stp button,.sst-rb')].every(x=>{const b=x.getBoundingClientRect();return b.height===0||b.height>=44;});
+    await ouvre('btn');{const ok=q('#tmsPas').getBoundingClientRect().height>=40&&!!q('#tmsDep')&&!q('#tmsp-ry');await ouvre('rel');o.plus=ok&&!!q('#tmsRel')&&!q('#tmsPas');}
+    tmSetClose();document.getElementById('tmSetModal').classList.remove('on');await __acCalme(200);
     // un compteur qu'aucune étape ne compte : « un passage sur… » dit pourquoi il est fermé, et n'écrit rien
     d.counters.push({id:'n-nu',label:'Nu',step:1,start:0});renderEditor();await __acCalme(300);
-    tmSetOpen('n',d.counters.length-1);await __acCalme(300);
+    tmSetOpen('n',d.counters.length-1);await __acCalme(300);await ouvre('ry');
     const pb=q('[data-tmsry="pass"]');o.ferme=pb.getAttribute('aria-disabled')==='true'&&/Aucune étape ne compte/.test(pb.textContent);
     pb.click();await __acCalme(200);o.fermeRien=cnRythme(d,d.counters[d.counters.length-1]).m==='';
     return o;});
@@ -5507,6 +5507,7 @@ await sec('v6.23.1 · A1198 — une feuille ouverte depuis une autre y revient',
     document.querySelector('#stepSetModal .ai-x').click();await __acCalme(300);
     o.unCran=document.querySelectorAll('.ai-modal.on').length===0;
     tmSetOpen('n',ci);await __acCalme(300);
+    {const rb=document.querySelector('#tmSetBody [data-tmsrow="cpt"]');if(rb){rb.click();await __acCalme(250);}}
     const cu=document.querySelector('#tmSetBody [data-cuse],#tmSetBody [data-tmsgo^="s"]');
     if(cu){cu.click();await __acCalme(300);document.querySelector('#stepSetModal .ai-x').click();await __acCalme(300);
       o.inverse=on('tmSetModal')&&!on('stepSetModal');document.querySelector('#tmSetModal .ai-x').click();await __acCalme(300);}
@@ -16181,6 +16182,7 @@ await sec('Éditeur · A806-A807 aides d’une ligne, détail au focus ; listes 
        geste qui ouvre le champ. */
     {const d=state.draft;d.timers=[{id:'tm-806',label:'Cycle',type:'interval',seconds:120,autoloop:true}];renderEditor();await __acCalme(400);
      q('.tmr[data-ti="0"] .tmr-b').click();await __acCalme(400);
+     q('#tmSetBody [data-tmsrow="nom"]').click();await __acCalme(250);   // A1227 : le nom vit dans sa rangée
      const qq=document.getElementById('tmsQ'),h0=qq.getBoundingClientRect().height,nom=document.getElementById('tmsNom');
      o.tmCache=!q('#tmsCourt')&&q('[data-tmscourt]').hidden;
      nom.value='Cycle de réanimation cardio-pulmonaire';nom.dispatchEvent(new Event('input',{bubbles:true}));await __acCalme(150);
@@ -18454,7 +18456,7 @@ await sec('v6.21 · A1183-A1185 — « RACS » mène au bloc choisi, « Nouvel a
     document.querySelector('[data-tmhalt]').click();await __acCalme(500);document.querySelector('[data-tmresume]').click();await __acCalme(500);
     o.rep2=state.nav[state.navPos]===dec.id;
     /* La feuille du minuteur propose les blocs de l'aide, pour l'arrêt et pour la reprise. */
-    const tmp=document.createElement('div');tmp.innerHTML=tmSetHtml(f,'t',f.timers.indexOf(d),d,false);
+    const tmp=document.createElement('div'),sv=_tms;_tms={open:'halt'};tmp.innerHTML=tmSetHtml(f,'t',f.timers.indexOf(d),d,false);_tms=sv;   // A1227 : la rangée « Bouton d'arrêt » ouverte
     const lire=q=>{const s=tmp.querySelector(q);return s?[...s.options].map(x=>x.textContent.trim()+(x.selected?'*':'')):null;};
     o.sel=lire('[data-tms="haltTo"]');o.sel2=lire('[data-tms="resumeTo"]');o.nb=f.blocks.filter(b=>b.kind!=='review').length;
     return o;});
@@ -18467,7 +18469,7 @@ await sec('v6.21 · A1183-A1185 — « RACS » mène au bloc choisi, « Nouvel a
   t('A1185 · « Nouvel arrêt » sans bloc de reprise : retour au bloc d’où l’on venait, le cycle repart',r.rep.cur&&r.rep.nav===2&&r.rep.cd&&r.rep.bas===r.bas0&&r.rep.run,JSON.stringify([r.rep,r.bas0]));
   t('A1187 · A1216 · « ‹ Aide » : la Conduite se replie et le bloc nommé est à l’écran, en cours',r.ret.ferme&&r.ret.vu&&r.ret.cur,JSON.stringify(r.ret));
   t('A1185 · « Nouvel arrêt » avec un bloc de reprise : c’est lui le bloc en cours',r.rep2,JSON.stringify(r.rep2));
-  t('A1185 · la feuille du minuteur : les blocs de l’aide (sans la revue) pour l’arrêt et pour la reprise, le choisi coché',!!r.sel&&r.sel.length===r.nb+1&&/^Aucun/.test(r.sel[0])&&r.sel.some(x=>/Non choquable.*\*$/.test(x))&&!!r.sel2&&/^Celui d’où/.test(r.sel2[0])&&r.sel2.some(x=>/Analyse du rythme.*\*$/.test(x)),JSON.stringify([r.sel,r.sel2]));
+  t('A1185 · la feuille du minuteur : les blocs de l’aide (sans la revue) pour l’arrêt et pour la reprise, le choisi coché',!!r.sel&&r.sel.length===r.nb+1&&/^Aucun/.test(r.sel[0])&&r.sel.some(x=>/Non choquable.*\*$/.test(x))&&!!r.sel2&&/d’où l’on venait/.test(r.sel2[0])&&r.sel2.some(x=>/Analyse du rythme.*\*$/.test(x)),JSON.stringify([r.sel,r.sel2]));
   await page.close();
 });
 /* ══ v6.19 · A1179 — LA CARTE DU CYCLE DIT CE QUI VIENT, PRÉVIENT, ET BAT LA CADENCE ═══════════════════════════════ */
@@ -19162,6 +19164,7 @@ await sec('A1224 · feuille du bas, clavier ouvert : titre et champ restent atte
   const r=await page.evaluate(async()=>{const f0=fiches.find(x=>/Arrêt cardiaque/.test(x.title));await openEdit(f0.id);await __acCalme(700);
     const d=state.draft,ci=d.counters.findIndex(c=>/Adr/.test(c.label)),bx=e=>e.getBoundingClientRect();
     tmSetOpen('n',ci);await __acCalme(400);
+    document.querySelector('#tmSetBody [data-tmsrow="nom"]').click();await __acCalme(250);   // A1227 : le nom vit dans sa rangée
     const m=document.getElementById('tmSetModal'),c=m.querySelector('.ai-card'),t=document.getElementById('tmSetTitle'),n=document.getElementById('tmsNom');
     document.documentElement.style.setProperty('--vvh','420px');await __acCalme(300);
     const o={carte:Math.round(bx(c).top),bas:Math.round(bx(c).bottom),titre:Math.round(bx(t).top),nom:Math.round(bx(n).top)};
@@ -19190,6 +19193,7 @@ await sec('A1226 · feuille d’un compteur : Nom · Unité', async () => {
   await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
   const r=await page.evaluate(async()=>{applyZoom(130);const f0=fiches.find(x=>/Arrêt cardiaque/.test(x.title));await openEdit(f0.id);await __acCalme(700);
     const d=state.draft,ci=d.counters.findIndex(c=>/Adr/.test(c.label)),C=d.counters[ci];C.label='Adrénaline';tmSetOpen('n',ci);await __acCalme(400);
+    document.querySelector('#tmSetBody [data-tmsrow="nom"]').click();await __acCalme(250);   // A1227 : le nom vit dans sa rangée
     const bd=document.getElementById('tmSetBody'),nm=bd.querySelector('[data-tms="cnNom"]'),un=bd.querySelector('[data-tms="cnUnit"]'),bx=e=>e.getBoundingClientRect();
     const o={deux:!!nm&&!!un,uneLigne:!!nm&&!!un&&Math.abs(bx(nm).top-bx(un).top)<2&&bx(un).right<=innerWidth+1};
     un.value='mg';un.dispatchEvent(new Event('input',{bubbles:true}));await __acCalme(100);
@@ -19198,6 +19202,62 @@ await sec('A1226 · feuille d’un compteur : Nom · Unité', async () => {
     un.value='';un.dispatchEvent(new Event('input',{bubbles:true}));o.label3=C.label;applyZoom(100);return o;});
   t('A1226 · deux champs sur une ligne à 320 px et 130 % ; « mg » écrit « Adrénaline (mg) » et le bouton dit « ＋ 1 mg » ; unité vidée, la parenthèse part',
     r.deux&&r.uneLigne&&r.label==='Adrénaline (mg)'&&/＋\s1\smg/.test(r.ex)&&r.label2==='Adré IV (mg)'&&r.label3==='Adré IV',JSON.stringify(r));
+  await page.close();
+});
+/* A1227 (lot v6.29) — LA FEUILLE D'UN MINUTEUR, D'UN CHRONOMÈTRE, D'UN COMPTEUR SE LIT COMME CELLE DE L'ÉTAPE : l'objet
+   tel qu'il paraît en session, puis une rangée par réglage, ouverte sur place, une à la fois ; le rare derrière « ＋ ».
+   Tout geste passe par les vrais boutons, l'état est relu dans le brouillon. */
+await sec('v6.29 · A1227 — les feuilles des minuteurs et compteurs en rangées', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const r=await page.evaluate(async()=>{const f0=fiches.find(x=>/Arrêt cardiaque/.test(x.title));await openEdit(f0.id);await __acCalme(700);
+    const d=state.draft,bd=document.getElementById('tmSetBody'),q=s=>bd.querySelector(s),o={};
+    const ti=d.timers.findIndex(t=>t.type==='interval'&&t.autoloop),T=d.timers[ti];
+    const haut=()=>Math.round(document.querySelector('#tmSetModal .ai-card').scrollHeight);
+    const deb=()=>[...bd.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).length;
+    tmSetOpen('t',ti);await __acCalme(400);
+    o.ferme={h:haut(),pans:bd.querySelectorAll('.sst-pan').length,pv:!!q('.tms-pv'),rows:[...bd.querySelectorAll('[data-tmsrow]')].map(b=>b.dataset.tmsrow).join()};
+    o.ov=document.getElementById('tmSetTitle').textContent;
+    q('[data-tmsrow="dur"]').click();await __acCalme(250);
+    q('[data-tmsrow="due"]').click();await __acCalme(250);
+    o.une=bd.querySelectorAll('.sst-pan').length===1&&!!q('#tmsp-due')&&q('[data-tmsrow="dur"]').getAttribute('aria-expanded')==='false';
+    q('[data-tmsrow="dur"]').click();await __acCalme(250);
+    q('[data-tmsloop="0"]').click();await __acCalme(250);o.attend=T.autoloop===false&&/sonne une fois/.test(document.getElementById('tmSetTitle').textContent);
+    q('[data-tmsloop="1"]').click();await __acCalme(250);o.repart=T.autoloop===true;
+    q('[data-tmsdur="180"]').click();await __acCalme(250);o.dur=T.seconds===180&&/3\smin/.test(q('[data-tmsv="dur"]').textContent);o.durV=T.seconds;
+    q('[data-tmsrow="metro"]').click();await __acCalme(250);
+    q('[data-tmsoff="metro"]').click();await __acCalme(250);
+    o.sansMetro=!('metro' in T)||!T.metro;o.chipMetro=!!q('[data-tmsadd="metro"]')&&!q('[data-tmsrow="metro"]');
+    q('[data-tmsadd="metro"]').click();await __acCalme(250);
+    o.avecMetro=T.metro===110&&!!q('#tmsp-metro');
+    o.cibles=[...bd.querySelectorAll('.sst-rb,.sst-c,.tms-cc')].every(x=>{const b=x.getBoundingClientRect();return b.height===0||b.height>=32;});
+    tmSetClose();await __acCalme(200);
+    /* un chronomètre : « Le faire sonner » en fait un minuteur, la rangée Durée ouverte */
+    d.timers.push({id:'t-chr',label:'Durée de l’arrêt',type:'up'});renderEditor();await __acCalme(300);
+    const ci=d.timers.length-1,C=d.timers[ci];tmSetOpen('t',ci);await __acCalme(300);
+    o.chrono=/Chronomètre/.test(document.getElementById('tmSetTitle').textContent)&&!q('[data-tmsrow="due"]')&&!q('[data-tmsrow="dur"]');
+    q('[data-tmsrow="type"]').click();await __acCalme(250);q('[data-tmssonne]').click();await __acCalme(300);
+    o.sonne=C.type==='interval'&&!C.autoloop&&!!q('#tmsp-dur')&&!!q('[data-tmsrow="due"]');
+    tmSetClose();await __acCalme(200);
+    /* un compteur : rangées Nom · Bouton · Ce geste revient · Étapes */
+    const ni=d.counters.findIndex(c=>/Adr/.test(c.label));tmSetOpen('n',ni);await __acCalme(300);
+    o.cpt={h:haut(),rows:[...bd.querySelectorAll('[data-tmsrow]')].map(b=>b.dataset.tmsrow).join(),ov:document.getElementById('tmSetTitle').textContent};
+    tmSetClose();await __acCalme(200);
+    /* 320 px à 130 % : rien ne déborde, rangées ouvertes comprises */
+    applyZoom(130);await __acCalme(300);o.etroit={};
+    for(const [k,i,row] of [['t',ti,null],['t',ti,'dur'],['t',ti,'halt'],['n',ni,'ry'],['n',ni,'nom']]){tmSetOpen(k,i);await __acCalme(300);
+      if(row){q('[data-tmsrow="'+row+'"]').click();await __acCalme(250);}o.etroit[k+(row||'')]=deb();tmSetClose();await __acCalme(150);}
+    applyZoom(100);return o;});
+  t('A1227 · cycle : l’aperçu en tête, sept rangées fermées, aucune ouverte, la feuille sous 800 px (1 417 avant)',r.ferme.pv&&r.ferme.pans===0&&r.ferme.h<800&&/nom,dur,due,lance,metro,halt/.test(r.ferme.rows),JSON.stringify(r.ferme));
+  t('A1227 · le titre dit la nature (« Minuteur · repart seul »)',/Minuteur · repart seul/.test(r.ov),r.ov);
+  t('A1227 · une seule rangée ouverte à la fois',r.une);
+  t('A1227 · « Il attend » / « Il repart seul » écrivent autoloop ; le titre suit ; « 3 min » écrit 180 s',r.attend&&r.repart&&r.dur,JSON.stringify(r));
+  t('A1227 · « Retirer le métronome » le retire et rend la pastille « ＋ » ; la pastille le pose à 110 et ouvre sa rangée',r.sansMetro&&r.chipMetro&&r.avecMetro,JSON.stringify(r));
+  t('A1227 · cibles des rangées, pastilles et cartes de choix ≥ 32 px',r.cibles);
+  t('A1227 · chronomètre : ni Durée ni alarme ; « Le faire sonner » en fait un minuteur qui attend, Durée ouverte',r.chrono&&r.sonne,JSON.stringify(r));
+  t('A1227 · compteur : rangées Nom · Bouton · Ce geste revient · Étapes, la feuille sous 760 px (887 avant)',/^nom,btn,ry,cpt/.test(r.cpt.rows)&&r.cpt.h<760&&/Compteur · un geste/.test(r.cpt.ov),JSON.stringify(r.cpt));
+  t('A1227 · 390 px à 130 % : aucun élément ne déborde, rangées ouvertes comprises',Object.values(r.etroit).every(n=>n===0),JSON.stringify(r.etroit));
   await page.close();
 });
 const bilanSec=sec.bilan();

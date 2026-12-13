@@ -1,5 +1,24 @@
 # Journal des modifications
 
+## [6.29.0] — 2026-12-13
+Les réglages des minuteurs, des chronomètres et des compteurs revus comme ceux d'une étape (A1227,
+`docs/decisions/lot-v6-29.md`). Rien à faire sur le serveur, aucun changement du modèle : les aides existantes
+s'ouvrent telles quelles.
+
+- **Une feuille plus courte, qui se lit** : en tête, ce que la Conduite montrera en session ; puis une rangée par
+  réglage, qui dit sa valeur et s'ouvre sur place, une à la fois. Le cycle RCP passe de 1 417 à 701 px de haut, le
+  compteur « Adrénaline » de 887 à 673.
+- **Le titre dit ce que c'est** : « Minuteur · repart seul », « Minuteur · sonne une fois », « Chronomètre »,
+  « Compteur · un geste ».
+- **Des mots plus clairs** : « Quand il sonne, l'alarme dit », « Ce qui le lance », « Bouton de la Conduite »,
+  « Ce geste revient », « Étapes qui le comptent », « Chaque ＋ relance le minuteur ». À la sonnerie, deux cartes au
+  choix : « Il repart seul » (un cycle après l'autre) ou « Il attend » (jusqu'à ce qu'on le relance).
+- **Le rare se pose d'un toucher** : « ＋ Signal avant la fin », « ＋ Métronome », « ＋ Bouton d'arrêt du cycle »,
+  « ＋ Nom court » ; ce qui est posé se retire dans sa rangée. Durées et cadences en pastilles (1 à 5 min, 100 à
+  120 / min), « Autre… » pour le reste.
+- **Un chronomètre devient un minuteur** par « Le faire sonner ».
+- **Non vérifié** : un iPhone réel ; la CI joue WebKit.
+
 ## [6.28.3] — 2026-12-13
 Trois correctifs et un champ (A1223-A1226, `docs/decisions/lot-v6-28-3.md`). Rien à faire sur le serveur, aucun changement du modèle.
 
@@ -299,17 +318,3 @@ simplifiée et unifiée pour limiter les mini options » — piste A validée su
 - Écarts avec la maquette : « Délai écoulé » est bleu comme dans la vraie Conduite ; le minuteur d'un délai reste
   visible dans la liste des minuteurs (« Délai ‹nom› »).
 - Non vérifié ici : le moteur de Safari (WebKit n'est pas installé sur la machine de développement) ; la CI le joue.
-
-## [6.21.8] — 2026-12-09
-L'annulation dans l'éditeur, vérifiée après le signalement de l'auteur (« je ne pouvais revenir en arrière qu'une
-fois » — A1193, `docs/decisions/lot-v6-21-8.md`). Rien à faire sur le serveur.
-
-- **Annuler une suppression ne retire plus ce qu'on venait de taper.** Dans une aide pas encore nommée, ou quand on
-  supprimait un minuteur ou un compteur dans la demi-seconde qui suivait une frappe, ↶ rendait l'objet supprimé mais
-  effaçait aussi l'étape écrite juste avant. Un ↶ rend maintenant un seul geste.
-- **↶ dit ce qui reste** : « Geste annulé — encore 4 en mémoire. », puis « plus rien à annuler. ». Le bouton redit aussi
-  son compte après chaque retour.
-- Mesuré : la pile elle-même tenait (huit retours de suite, ordinateur et téléphone). L'étape qui ne revenait jamais
-  était celle du défaut corrigé en 6.21.7 : elle n'avait pas été enregistrée, aucun retour ne pouvait la rendre.
-- Non vérifié ici : le moteur de Safari (WebKit n'est pas installé sur la machine de développement) ; la CI le joue.
-

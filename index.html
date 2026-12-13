@@ -333,7 +333,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-UYv/64tPhRbnAxYx2pfcLkwSf6e7S1nfPIT9i6TcGls='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-x8CF3aHFe/zKkmWPiqVmOB6HlVoJQrihUlbn3hCbccw='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -6677,8 +6677,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   }
   .sst-h{display:flex;align-items:baseline;gap:6px;margin:16px 0 8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
   .sst-h i{font-style:normal;font-weight:700;letter-spacing:0;text-transform:none;color:var(--act)}
-  .sst-tg{display:flex;align-items:center;gap:12px;min-height:52px}
-  .seg+.sst-tg{margin-top:8px}   /* l'interrupteur ne colle pas au sélecteur « Importance » */
   .sst-tl{flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ink)}
   .sst-tl small{display:block;font-size:12px;font-weight:600;color:var(--ink-2)}
   .sst-sel{width:100%;min-height:44px;padding:0 12px;border:0;border-radius:var(--r-3);background:var(--amb-2);color:var(--ink);font-family:inherit;font-size:15px;font-weight:700}
@@ -6741,14 +6739,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   #sessionDock .gd-tgt{outline-color:var(--sys-ink)!important}   /* dans le quai sombre : l'encre du système, jamais un registre */
   #gdVeil{position:fixed;inset:0;z-index:57;pointer-events:none;background:var(--gd-veil);opacity:0;transition:opacity var(--dur-2)}
   #gdVeil.on{opacity:1}
-  /* A1122 : la rangée « Lier à… » — un repli au dessin d'une rangée de la feuille (52 px, chevron qui tourne). */
-  .sst-more{margin-top:16px;border-top:1px solid var(--line)}
-  .sst-more>summary{display:flex;align-items:center;gap:12px;min-height:52px;cursor:pointer;list-style:none}
-  .sst-more>summary::-webkit-details-marker{display:none}
-  .sst-more>summary:hover .sst-tl{color:var(--act)}
+  /* le chevron d'une rangée de feuille (A1199, A1227) : il tourne quand elle s'ouvre */
   .sst-chev{flex:none;display:inline-flex;color:var(--ink-2);transition:transform var(--dur-1) var(--ease-out)}
-  .sst-more[open]>summary .sst-chev{transform:rotate(90deg)}
-  .sst-more>.sst-h:first-of-type{margin-top:4px}
   .sst-ex{margin:-4px 0 8px;font-size:var(--t-meta);line-height:1.4;color:var(--ink-2)}   /* A465 : un exemple sous chaque section des réglages */
   .sst-note.ko{color:var(--warn)}
   .sst-mk{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -6800,6 +6792,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .sst-c[aria-disabled="true"]{color:var(--ink-soft);cursor:default}
   .sst-c:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .sst-c.add{background:none;box-shadow:none;border:1px dashed var(--ctl-line);color:var(--ink-2)}   /* un seul trait, tireté : ce qui s'ajoute (maquette Q) */
+  .sst-c.add:hover{color:var(--act)}   /* A1227 : la pastille « ＋ » répond au survol comme ses sœurs (A914) */
   .sst-add{margin-top:12px}
   .sst-ev{align-items:center}
   .sst-ev .sst-tl{flex:none;font-size:13.5px;font-weight:600;color:var(--ink-2)}
@@ -6909,7 +6902,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ry-t small{display:block;margin-top:2px;font-size:13.5px;font-weight:600;line-height:1.4;color:var(--ink-2)}
   .ry-x{padding:0 12px 12px 40px}
   .ry-x .ry-in{margin-top:0;align-items:center}
-  .ry-x .ry-in .sst-tl{flex:1}
+  .ry-x .ry-in{flex-wrap:wrap}
+  .ry-x .ry-in .sst-tl{flex:1 0 auto}
   .ry-x .num-stp,.ry-x .mi-capin{background:var(--work)}
   .ry-l{display:block;margin:12px 0 4px;font-size:13.5px;font-weight:600;color:var(--ink-2)}
   .tms-pv{display:grid;gap:8px;padding:12px;border-radius:var(--r-3);background:var(--amb-2)}
@@ -6921,18 +6915,50 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .pv-tag.mo-go{color:var(--act);font-weight:800}
   .pv-t small{display:block;font-size:12px;font-weight:600;color:var(--ink-2)}
   .pv-p{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-3);box-shadow:inset 0 0 0 1px var(--act);font-size:17.5px;font-weight:700;color:var(--act)}
-  .tms-plus .tms-q{margin-top:0}
   .sst-ry{margin-top:8px;border-bottom:0}
   .tms-dur{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
   .tms-nu{display:flex;gap:8px;align-items:flex-end}   /* A1226 : Nom · Unité sur une ligne */
   .tms-nu>span{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
   .tms-nu>.tms-u{flex:0 0 96px}
+  html.zw360 .tms-nu>.tms-u{flex-basis:64px}
   .tms-dur input[type=number]{flex:none;width:88px}
   .tms-dur>span,.tms-l{font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
   .tms-cn{margin-top:16px}
   .tms-cn .tms-l+input{margin-right:8px}
   .tms-pick{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer}
   .tms-pick.vide{color:var(--ink-soft);font-weight:600}
+  /* A1227 — LA FEUILLE EN RANGÉES (forme d'A1199) : la nature au-dessus du nom ; l'aperçu de session en tête, sur la
+     matière des cartes ; la sous-ligne d'une rangée (ce qui l'accompagne : « deux notes 10 s avant », l'unité) ; les deux
+     réponses « À la sonnerie » en cartes avec leur frise. */
+  #tmSetTitle{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .tms-ov{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+  .tms-tt{overflow-wrap:break-word;hyphens:auto}
+  .tms-pv{margin-bottom:12px}
+  .tmp-w{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+  .tmp-c{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:56px;padding:8px 12px;border-radius:var(--r-3);background:var(--work);box-shadow:inset 0 0 0 1px var(--work-line)}
+  .tmp-t{flex:none;font-family:var(--f-mono);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+  .tmp-s{flex:1 1 128px;min-width:0;font-size:13.5px;font-weight:600;line-height:1.35;color:var(--ink-2);overflow-wrap:anywhere}
+  .tmp-s b{display:block;font-size:15px;font-weight:800;color:var(--ink)}
+  .tmp-m{flex:none;font-size:12px;font-weight:700;color:var(--ink-2)}
+  .tmp-m b{display:block;font-family:var(--f-mono);font-size:15px;color:var(--ink)}
+  /* 320 px à 130 % (A10) : comme la feuille de l'étape (A1199), le nom prend toute la ligne, « Terminé » au-dessus */
+  html.zw360 #tmSetModal .ai-top{flex-wrap:wrap;row-gap:8px}
+  html.zw360 #tmSetTitle{order:2;flex-basis:100%}
+  html.zw360 #tmSetModal .ai-x.sst-ok{margin-left:auto}
+  .tmp-k{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+  .sst-k .tms-em{font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+  .tms-ch2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tms-cc{display:flex;flex-direction:column;gap:6px;min-height:44px;padding:8px 10px;border:0;border-radius:var(--r-3);background:var(--work);box-shadow:inset 0 0 0 1px var(--line);font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
+  .tms-cc b{font-size:15px;font-weight:800}
+  .tms-cc small{font-size:12px;font-weight:600;line-height:1.3;color:var(--ink-2)}
+  .tms-cc.on{background:var(--amb-2);box-shadow:inset 0 0 0 2px var(--act)}
+  .tms-cc:hover b{color:var(--act)}
+  .tms-cc:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .tms-fz{display:flex;gap:4px}
+  .tms-fz i{flex:1;height:8px;border-radius:3px;background:var(--act)}
+  .tms-fz i.g{background:var(--ctl-line)}
+  .tms-durx{margin-top:8px}
+  .sst-pan .tms-dur input[type=number],.sst-pan .mi-capin{background:var(--work)}
   .tms-pick-chev{flex:none;color:var(--ink-soft)}
   .blk-n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
     background:var(--act);color:var(--on-primary);font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums}
@@ -12529,7 +12555,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.28.3';
+const APP_VERSION='6.29.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -37214,87 +37240,150 @@ function tmQHtml(k,o,court){const tient=tmTientO(k,o),ou=k==='x'?'Sur le quai':'
   return `<div class="tms-q" id="tmsQ"><span class="tms-ql">${ou}</span><span class="tms-key${k==='x'?' cx':k==='n'?' cn':''}">${k==='x'?boltIcon(13):''}<span data-tmskey>${esc(tmTouche(k,o))}</span></span>`
     +`<span class="tms-qe"><span class="tms-qs" data-tmsqs>${tmQEtat(k,o)}</span>`
     +(court?'':`<button type="button" class="linkbtn tms-qb" data-tmscourt${tient?' hidden':''}>Nom court…</button>`)+`</span></div>`;}
-function tmSetHtml(f,k,i,o,court){const w=tmKind(k,o),iv=k==='t'&&o.type==='interval';
-  const ph={t:iv?'ex. Cycle adrénaline (5 à 10 min)':'ex. Temps écoulé',n:'ex. Adrénaline (mg)',x:'Événement (ex. Laryngospasme)'}[k];
-  let h=`<label class="sst-h" for="tmsNom">Nom</label><input type="text" id="tmsNom" class="mi-capin" data-tms="label" value="${esc(o.label||'')}" maxlength="120" placeholder="${esc(ph)}" autocomplete="off">`
-    ;if(k==='n'){const lp=tmLabelParts(o.label);   /* A1226 : le nom et l'unité en deux champs, écrits dans le seul `label` (« Nom (unité) ») — aucun champ du modèle */
-      h=`<div class="tms-nu"><span><label class="sst-h" for="tmsNom">Nom</label><input type="text" id="tmsNom" class="mi-capin" data-tms="cnNom" value="${esc(lp.name)}" maxlength="110" placeholder="ex. Adrénaline" autocomplete="off"></span>`
+/* ══ A1227 — LA FEUILLE D'UN MINUTEUR, D'UN CHRONOMÈTRE, D'UN COMPTEUR SE LIT COMME CELLE DE L'ÉTAPE (piste A) ════════
+   La forme d'A1199, reprise telle quelle : en tête, l'objet tel qu'il paraîtra en session (la carte du cycle de la
+   Conduite, la tuile de la capsule, la rangée d'un geste) ; puis UNE RANGÉE PAR RÉGLAGE — un libellé court, la valeur
+   en gras dessous, en bleu si elle est réglée, à l'encre si c'est le défaut —, ouverte SUR PLACE, une seule à la fois
+   (`_tms.open`). Ce qui est rare (signal avant la fin, métronome, bouton d'arrêt du cycle, nom court) attend en
+   pastilles « ＋ » en pointillé, et le métronome comme l'arrêt n'existent que pour un minuteur qui repart seul. Les
+   libellés disent ce que règle la rangée (« Durée », « Ce qui le lance »), pas une phrase à compléter (retour de
+   l'auteur sur les maquettes : « il part » n'était pas clair). Aucun champ du modèle ne change. Détail :
+   docs/decisions/lot-v6-29.md. */
+const TM_DUR=[60,120,180,240,300],TM_METRO=[100,110,120];
+const tmsChip=(attr,v,l,on,x)=>`<button type="button" class="sst-c${on?' on':''}" ${attr}="${v}" aria-pressed="${!!on}"${x||''}>${l}</button>`;
+// Le n° d'un bloc tel que l'éditeur le montre (les revues hors numérotation).
+const tmsBlocN=(f,id)=>{const bl=(f.blocks||[]).filter(b=>b&&b.kind!=='review'),n=bl.findIndex(b=>b.id===id);return n<0?'':'bloc '+(n+1);};
+// Les valeurs des rangées : { clé: [valeur (HTML échappé), sous-ligne, défaut ?] }. Relues à chaque frappe (`tmsLive`).
+function tmsVals(f,k,o){const V={};
+  if(k==='n'){const lp=tmLabelParts(o.label),r=cnRythme(f,o),us=cnComptes(f,o.id),st=Math.max(1,+o.step||1),T=o.timerId&&(f.timers||[]).find(t=>t&&t.id===o.timerId);
+    V.nom=[esc(lp.name||'Compteur'),lp.meta?'unité : '+esc(lp.meta):'',!lp.name];
+    V.btn=[esc('＋ '+st+(lp.meta?' '+lp.meta:'')),+o.start?'départ à '+(+o.start):'',st===1&&!lp.meta&&!+o.start];
+    V.ry=[esc(cnRythmeTxt(r)),'',!r.m];
+    V.cpt=us.length?[esc(us.length>1?us.length+' étapes'+(us.every(x=>x.nom===us[0].nom)?' '+guil(us[0].nom):''):guil(us[0].nom)),esc(us.slice(0,2).map(x=>x.ou).join(', ')+(us.length>2?'…':'')),false]:['aucune','',true];
+    V.rel=[T?esc(guil(tmName(T))):'aucun','',!T];
+    return V;}
+  const iv=o.type==='interval',L=tmLanceurs(f,o.id);
+  V.nom=[esc(String(stripBold(o.label||'')).trim()||tmNomVide(k,o)),'',!String(o.label||'').trim()];
+  if(iv){V.dur=[o.seconds>0?esc(durTxt(o.seconds))+', puis '+(o.autoloop?'il repart seul':'il attend qu’on le relance'):'△ sans durée','',false];
+    const due=stripBold(String(o.onDue||'')).trim();V.due=[due?esc(guil(due)):'son nom, sans consigne',o.pre?'deux notes '+o.pre+' s avant':'',!due];
+    V.metro=[o.metro?o.metro+' battements par minute':'aucun','',!o.metro];
+    V.halt=[o.halt?esc(guil(o.halt))+(o.haltTo&&tmsBlocN(f,o.haltTo)?', mène au '+tmsBlocN(f,o.haltTo):''):'aucun',o.halt?'reprise : '+esc(guil(tmMot1(o.resume)||'Reprendre le cycle')):'',!o.halt];}
+  else V.type=['chronomètre : il compte, il ne sonne pas','',true];
+  const x=L[0],plus=L.length>1?' et '+(L.length-1)+(L.length>2?' autres':' autre'):'';
+  V.lance=x?[esc((x.k==='s'?'cocher '+guil(x.nom):x.k==='b'?'entrer dans le bloc '+guil(x.nom):'le ＋ du compteur '+guil(x.nom))+plus),
+    esc(x.k==='s'?x.ou:x.k==='n'?'il repart de zéro à chaque geste':''),false]:['rien : on le lance depuis sa tuile','',true];
+  return V;}
+function tmsRow(V,k,lbl,pan){const on=!!_tms&&_tms.open===k,v=V[k]||['','',true];
+  return `<div class="sst-r${on?' open':''}${v[2]?' def':''}"><button type="button" class="sst-rb" data-tmsrow="${k}" aria-expanded="${on}"${on?` aria-controls="tmsp-${k}"`:''}><span class="sst-k"><small>${lbl}</small><b class="sst-v" data-tmsv="${k}">${v[0]}</b><small class="tms-em" data-tmse="${k}"${v[1]?'':' hidden'}>${v[1]}</small></span><span class="sst-chev" aria-hidden="true">${uiIcon('chev',16)}</span></button>${on?`<div class="sst-pan" id="tmsp-${k}">${pan}</div>`:''}</div>`;}
+// Relire les valeurs sans repeindre la feuille (la frappe garde son champ).
+function tmsLive(c){const bd=document.getElementById('tmSetBody');if(!bd||!c)return;const V=tmsVals(c.f,c.k,c.o);
+  Object.keys(V).forEach(k=>{const v=bd.querySelector('[data-tmsv="'+k+'"]'),e=bd.querySelector('[data-tmse="'+k+'"]'),r=v&&v.closest('.sst-r');
+    if(v)v.innerHTML=V[k][0];if(e){e.innerHTML=V[k][1];e.hidden=!V[k][1];}if(r)r.classList.toggle('def',!!V[k][2]);});
+  bd.querySelectorAll('[data-tmskey]').forEach(x=>{x.textContent=tmTouche(c.k,c.o);});
+  bd.querySelectorAll('[data-tmsqs]').forEach(x=>{x.textContent=tmQEtat(c.k,c.o);});
+  const qb=bd.querySelector('[data-tmscourt]');if(qb)qb.hidden=tmTientO(c.k,c.o);
+  const pt=bd.querySelector('[data-tmspt]');if(pt)pt.textContent=tmsPvT(c.o);
+  const pd=bd.querySelector('[data-tmspd]');if(pd)pd.textContent=tmsPvD(c.o);
+  bd.querySelectorAll('[data-pvn]').forEach(x=>{x.textContent=tmLabelParts(c.o.label).name||'Compteur';});}
+// L'aperçu d'un minuteur : la carte de la Conduite (cycle) ou la tuile (le reste), et la touche de la capsule.
+const tmsPvT=o=>o.type!=='interval'?'0:00':o.seconds>0?fmtMs(o.seconds*1000):'–:––';
+const tmsPvD=o=>{const d=stripBold(String(o.onDue||'')).trim();return tmCyc(o)?(d.split(/\s+[—–-]\s+|[.:;]/)[0].trim()||'Fin du cycle')+' dans':o.type==='interval'?(d||tmName(o)):'compte depuis le départ, ne sonne pas';};
+function tmsPvHtml(o){const cyc=tmCyc(o),iv=o.type==='interval';
+  return `<div class="tms-pv tmp"><span class="tmp-w">${cyc?'En session, la Conduite':'En session'}</span>`
+    +`<div class="tmp-c"><b class="tmp-t" data-tmspt>${tmsPvT(o)}</b><span class="tmp-s"><b>${cyc?'Cycle 1':iv?'puis l’alarme dira':esc(tmName(o))}</b><span data-tmspd>${esc(tmsPvD(o))}</span></span>${cyc&&o.metro?`<span class="tmp-m">Métronome <b>${o.metro}</b></span>`:''}</div>`
+    +`<div class="tmp-k"><span>Dans la capsule</span><span class="tms-key"><span data-tmskey>${esc(tmTouche('t',o))}</span></span><span class="tms-qs" data-tmsqs>${tmQEtat('t',o)}</span></div></div>`;}
+// Ce que dit la pastille « Nom court… » et son champ, sous le nom (A939).
+function tmsCourtHtml(k,o,court){const auto=k==='n'?(tmLabelParts(o.label).name||''):autoShort(o.label||'',SHORT_TM);
+  return tmQHtml(k,o,court)+(court?`<label class="sst-h" for="tmsCourt">Nom court</label><input type="text" id="tmsCourt" class="mi-capin" data-tms="short" value="${esc(o.short||'')}" maxlength="24" placeholder="${esc(auto)}" autocomplete="off" aria-describedby="tmsQ">`:'');}
+function tmSetHtml(f,k,i,o,court){if(k==='x')return tmSetCxHtml(f,i,o,court);
+  const w=tmKind(k,o),V=tmsVals(f,k,o),op=_tms&&_tms.open,tient=tmTientO(k,o);
+  let h,rows,add=[];
+  if(k==='n'){const lp=tmLabelParts(o.label),r=cnRythme(f,o),us=cnComptes(f,o.id),T=o.timerId&&(f.timers||[]).find(t=>t&&t.id===o.timerId),
+      ivs=(f.timers||[]).filter(t=>t&&t.type==='interval'&&(r.m!=='delai'||t.id!==r.t.id));
+    h=cnPvHtml(o,r);
+    rows=tmsRow(V,'nom','Nom',`<div class="tms-nu"><span><label class="sst-h" for="tmsNom">Nom</label><input type="text" id="tmsNom" class="mi-capin" data-tms="cnNom" value="${esc(lp.name)}" maxlength="110" placeholder="ex. Adrénaline" autocomplete="off"></span>`
         +`<span class="tms-u"><label class="sst-h" for="tmsUnit">Unité</label><input type="text" id="tmsUnit" class="mi-capin" data-tms="cnUnit" value="${esc(lp.meta)}" maxlength="6" placeholder="ex. mg" autocomplete="off" aria-describedby="tmsUnitEx"></span></div>`
-        +`<p class="sst-ex tms-ex" id="tmsUnitEx" data-tmsunitex>${cnUnitTxt(o)}</p>`;
-      return h+tmSetCnHtml(f,o,court)+`<div class="sst-foot"><button type="button" class="btn sm danger" data-tmsdel>Supprimer ${TM_NOM[w]}</button></div>`;}   // A1194 : le compteur a sa propre feuille
-  /* Le champ « Nom court » s'ouvre à l'ouverture de la feuille (nom trop long, ou nom court déjà écrit) ou au geste
-     « Nom court… » : jamais au fil de la frappe — une feuille qui change de hauteur sous le doigt (A806). */
-  const auto=k==='x'?autoShortHead(cxKeyLabel(stripBold(o.label||'')),SHORT_CX):k==='n'?(o.label||''):autoShort(o.label||'',SHORT_TM);
-  h+=tmQHtml(k,o,court)+(court?`<label class="sst-h" for="tmsCourt">Nom court</label><input type="text" id="tmsCourt" class="mi-capin" data-tms="short" value="${esc(o.short||'')}" maxlength="24" placeholder="${esc(auto)}" autocomplete="off" aria-describedby="tmsQ">`:'');
-  if(iv){const mm=Math.floor((o.seconds||0)/60),ss=(o.seconds||0)%60;
-    h+=`<h4 class="sst-h" id="tmsDur">Durée</h4><div class="tms-dur" role="group" aria-labelledby="tmsDur"><input type="number" class="mi-capin" min="0" data-tms="min" value="${mm}" aria-label="Minutes"><span>min</span><input type="number" class="mi-capin" min="0" max="59" data-tms="sec" value="${ss}" aria-label="Secondes"><span>s</span></div>`
-      +`<div class="sst-tg"><span class="sst-tl" id="tmsLoop">Se relance<small>${o.autoloop?'repart seul à chaque sonnerie':'sonne une fois, puis attend'}</small></span>${swHtml(!!o.autoloop,'data-tmsloop aria-labelledby="tmsLoop"')}</div>`
-      +`<label class="sst-h" for="tmsDue">À l’échéance</label><input type="text" id="tmsDue" class="mi-capin" data-tms="onDue" value="${esc(o.onDue||'')}" maxlength="120" placeholder="ex. Renouveler l’adrénaline si pas de réponse" autocomplete="off">`
-      +`<p class="sst-ex tms-ex">Ce que l’alarme dira quand elle sonnera : l’action, pas le nom du minuteur.</p>`
-      +`<label class="sst-h" for="tmsPre">Signal avant la fin</label><select id="tmsPre" class="mi-capin" data-tms="pre"><option value="0"${o.pre?'':' selected'}>Aucun</option>${TM_PRE.map(n=>`<option value="${n}"${o.pre===n?' selected':''}>${n} secondes avant</option>`).join('')}</select>`
-      +`<p class="sst-ex tms-ex">Deux notes brèves pour se préparer : l’alarme sonne ensuite, à la fin.</p>`
-      +(o.autoloop?`<label class="sst-h" for="tmsMetro">Métronome</label><div class="tms-dur"><input type="number" id="tmsMetro" class="mi-capin" min="0" max="160" data-tms="metro" value="${o.metro||''}" placeholder="aucun" aria-describedby="tmsMetroEx"><span>par minute</span></div>`
-        +`<p class="sst-ex tms-ex" id="tmsMetroEx">Une cadence à battre pendant le cycle (60 à 160 ; vide : pas de métronome). On l’allume dans la Conduite.</p>`
-        +`<label class="sst-h" for="tmsHalt">Ce qui arrête le cycle</label><input type="text" id="tmsHalt" class="mi-capin" data-tms="halt" value="${esc(o.halt||'')}" maxlength="24" placeholder="ex. RACS" autocomplete="off">`
-        +`<label class="sst-h" for="tmsResume">Ce qui le reprend</label><input type="text" id="tmsResume" class="mi-capin" data-tms="resume" value="${esc(o.resume||'')}" maxlength="48" placeholder="ex. Nouvel arrêt — reprendre la RCP" autocomplete="off">`
-        +`<p class="sst-ex tms-ex">Deux boutons de la Conduite : le premier note l’heure et arrête le cycle, le second note l’heure et le relance. Vide : « Pause ».</p>`
-        +(o.halt?(()=>{const bl=(f.blocks||[]).filter(b=>b&&b.kind!=='review'),op=(v,vide)=>`<option value="">${vide}</option>`+bl.map((b,n)=>`<option value="${esc(b.id)}"${v===b.id?' selected':''}>Bloc ${n+1}${b.title?' · '+esc(stripBold(b.title)):''}</option>`).join('');   /* A1185 : l'arrêt mène à un bloc de l'aide */
-          return `<label class="sst-h" for="tmsHaltTo">${esc(guil(o.halt))} mène au bloc</label><select id="tmsHaltTo" class="mi-capin" data-tms="haltTo">${op(o.haltTo,'Aucun : on reste où l’on est')}</select>`
-            +(o.haltTo?`<label class="sst-h" for="tmsResumeTo">${esc(guil(tmMot1(o.resume)||'La reprise'))} mène au bloc</label><select id="tmsResumeTo" class="mi-capin" data-tms="resumeTo">${op(o.resumeTo,'Celui d’où l’on venait')}</select>`:'')
-            +`<p class="sst-ex tms-ex">Ce bloc devient le bloc en cours, comme si on l’avait choisi à la réévaluation. La Conduite reste ouverte.</p>`;})():''):'');}
-  else if(k==='t')h+=`<p class="sst-note">Un chronomètre compte le temps écoulé : il ne sonne pas. Pour une alarme, prenez un minuteur.</p>`;
-  if(k==='t'){const L=tmLanceurs(f,o.id),pas=(f.blocks||[]).some(b=>b&&b.kind!=='decision'&&stepsOf(b).some(s=>String(s||'').trim()));
-    /* A940 — « LANCÉ PAR » : le lien d'A377 se lit aussi depuis le minuteur. Chaque étape ouvre ses Réglages ; un
-       compteur ouvre sa feuille ; un bloc mène au bloc. « Lier une étape » écrit `item.starts` sur l'étape choisie —
-       le même champ que « Ce que fait la coche » (un seul lien par étape : il remplace celui qu'elle avait, et la
-       liste le dit). */
-    h+=`<h4 class="sst-h">Lancé par</h4>`
-      +(L.length?L.map(x=>`<button type="button" class="cn-use" data-tmsgo="${x.k==='s'?'s:'+esc(x.bid)+'|'+x.i:x.k==='b'?'b:'+esc(x.bid):'n:'+x.ci}"><span><b>${esc(x.nom)}</b><small>${esc(x.ou)}</small></span>${uiIcon('chev',14,{sw:2.2,cls:''})}</button>`).join('')
+        +`<p class="sst-ex tms-ex" id="tmsUnitEx" data-tmsunitex>${cnUnitTxt(o)}</p>`+tmsCourtHtml('n',o,court))   /* A1226 : nom et unité, écrits dans le seul `label` */
+      +tmsRow(V,'btn','Bouton de la Conduite',`<div class="tms-dur tms-cn"><label class="tms-l" for="tmsPas">Pas</label><input type="number" id="tmsPas" class="mi-capin" data-tms="step" value="${o.step||1}"><label class="tms-l" for="tmsDep">Départ</label><input type="number" id="tmsDep" class="mi-capin" data-tms="start" value="${o.start||0}"></div>`
+        +`<p class="sst-note">Le pas est ce qu’ajoute un toucher ; le départ, la valeur au début de la session.</p>`)
+      +tmsRow(V,'ry','Ce geste revient',tmsRyHtml(f,o,r))
+      +tmsRow(V,'cpt','Étapes qui le comptent',(us.length?us.map(x=>`<button type="button" class="cn-use" data-cuse="${esc(x.bid)}|${x.i}"><span><b>${esc(x.nom)}</b><small>${esc(x.ou)}</small></span>${uiIcon('chev',14,{sw:2.2,cls:''})}</button>`).join(''):'')
+        +`<p class="sst-note">Une étape compte ce geste depuis ses réglages : « La cocher », puis « ＋${Math.max(1,+o.step||1)} ${esc(lp.name||'Compteur')} ».</p>`)
+      +(r.m!=='delai'&&ivs.length?tmsRow(V,'rel','Chaque ＋ relance le minuteur',`<select id="tmsRel" class="sst-sel${o.timerId?' on':''}" data-tms="timerId" aria-label="Minuteur relancé par chaque ＋"><option value="">Aucun</option>${ivs.map(t=>`<option value="${esc(t.id)}"${o.timerId===t.id?' selected':''}>${esc(guil(tmName(t)))}</option>`).join('')}</select>`
+        +(T&&us.length?`<p class="sst-note">Chaque coche de ${us.length>1?'ces étapes':'cette étape'}, comme le ＋ du geste, relance ${esc(guil(tmName(T)))} depuis zéro.</p>`:'')+(tmCyc(T)?lkWarnHtml():'')):'');}
+  else{const iv=o.type==='interval',cyc=tmCyc(o),L=tmLanceurs(f,o.id),pas=(f.blocks||[]).some(b=>b&&b.kind!=='decision'&&stepsOf(b).some(s=>String(s||'').trim()));
+    h=tmsPvHtml(o);
+    rows=tmsRow(V,'nom','Nom',`<label class="sst-h" for="tmsNom">Nom</label><input type="text" id="tmsNom" class="mi-capin" data-tms="label" value="${esc(o.label||'')}" maxlength="120" placeholder="${esc(iv?'ex. Cycle RCP (2 min)':'ex. Durée de l’arrêt')}" autocomplete="off">`+tmsCourtHtml('t',o,court));
+    if(iv){const autre=(_tms&&_tms.autre)||(o.seconds>0&&TM_DUR.indexOf(o.seconds)<0),mm=Math.floor((o.seconds||0)/60),ss=(o.seconds||0)%60;
+      const cc=(v,b,fz,s)=>{const on=(v==='1')===!!o.autoloop;return `<button type="button" class="tms-cc${on?' on':''}" role="radio" aria-checked="${on}" data-tmsloop="${v}"><b>${b}</b><span class="tms-fz" aria-hidden="true">${fz.map(x=>`<i${x?'':' class="g"'}></i>`).join('')}</span><small>${s}</small></button>`;};
+      rows+=tmsRow(V,'dur','Durée',`<div class="sst-cs">${TM_DUR.map(s=>tmsChip('data-tmsdur',s,durTxt(s),!autre&&o.seconds===s)).join('')}${tmsChip('data-tmsdur','x','Autre…',autre)}</div>`
+          +(autre?`<div class="tms-dur tms-durx" role="group" aria-label="Durée"><input type="number" class="mi-capin" min="0" data-tms="min" value="${mm}" aria-label="Minutes"><span>min</span><input type="number" class="mi-capin" min="0" max="59" data-tms="sec" value="${ss}" aria-label="Secondes"><span>s</span></div>`:'')
+          +`<p class="sst-pl" id="tmsSon">À la sonnerie</p><div class="tms-ch2" role="radiogroup" aria-labelledby="tmsSon">${cc('1','Il repart seul',[1,1,1,1],'un cycle après l’autre')}${cc('0','Il attend',[1,0,0,0],'jusqu’à ce qu’on le relance')}</div>`
+          +(!cyc&&(o.metro||o.halt)?`<p class="sst-note">Le métronome et le bouton d’arrêt ne servent qu’à un minuteur qui repart seul : gardés, ils reviennent avec « Il repart seul ».</p>`:''))
+        +tmsRow(V,'due','Quand il sonne, l’alarme dit',`<label class="sst-h" for="tmsDue">L’alarme dit</label><input type="text" id="tmsDue" class="mi-capin" data-tms="onDue" value="${esc(o.onDue||'')}" maxlength="120" placeholder="ex. Renouveler l’adrénaline si pas de réponse" autocomplete="off">`
+          +`<p class="sst-ex tms-ex">L’action à faire, pas le nom du minuteur.</p>`
+          +`<label class="sst-h" for="tmsPre">Avant la fin</label><select id="tmsPre" class="mi-capin" data-tms="pre"><option value="0"${o.pre?'':' selected'}>Pas de signal</option>${TM_PRE.map(n=>`<option value="${n}"${o.pre===n?' selected':''}>Deux notes ${n} secondes avant</option>`).join('')}</select>`);}
+    else rows+=tmsRow(V,'type','Type',`<p class="sst-note">Un chronomètre compte le temps écoulé depuis son départ ; il ne sonne jamais.</p><div class="sst-mk"><button type="button" class="btn sm" data-tmssonne>Le faire sonner</button></div><p class="sst-note">Il devient un minuteur : on lui donne une durée et ce que dit l’alarme.</p>`);
+    rows+=tmsRow(V,'lance','Ce qui le lance',(L.length?L.map(x=>`<button type="button" class="cn-use" data-tmsgo="${x.k==='s'?'s:'+esc(x.bid)+'|'+x.i:x.k==='b'?'b:'+esc(x.bid):'n:'+x.ci}"><span><b>${esc(x.nom)}</b><small>${esc(x.ou)}</small></span>${uiIcon('chev',14,{sw:2.2,cls:''})}</button>`).join('')
         :`<p class="sst-note">Rien ne le lance : il part à la main, depuis sa tuile.</p>`)
       +(pas?`<div class="sst-mk"><button type="button" class="btn sm" data-tmslier>＋ Lier une étape…</button></div>`:'')
-      +(tmCyc(o)&&L.length?lkWarnHtml():'');}
-  if(k==='x'){const c=cxCible(f,o);
-    h+=`<h4 class="sst-h">Ouvre</h4><button type="button" class="sst-sel tms-pick${c?'':' vide'}" data-tmscible aria-haspopup="listbox">${c?esc(c.blk?'Bloc — '+c.nom:c.nom):'Choisir la cible…'}${uiIcon('chev',16,{cls:'tms-pick-chev'})}</button>`;}
-  return h+`<div class="sst-foot"><button type="button" class="btn sm danger" data-tmsdel>Supprimer ${TM_NOM[w]}</button></div>`;}
-/* A1194 — LA FEUILLE D'UN COMPTEUR : le nom, puis UNE question — « Ce geste revient » — à trois réponses, chacune avec
-   son seul réglage ; dessous, ce que la Conduite dira (les mots de `gstTag`, sur des heures d'exemple). Ce qui sert
-   rarement (nom court, pas, départ, minuteur cyclique relancé) vit sous « Plus de réglages ». */
+      /* A1199 : le cycle lancé par une coche est voulu, il se dit en gris ; relancé par un geste (compteur), il garde l'avertissement d'A379 */
+      +(cyc&&L.some(x=>x.k==='n')?lkWarnHtml():cyc&&L.length?`<p class="sst-note">Il repart aussi seul à chaque sonnerie : voulu pour un cycle.</p>`:''));
+    if(cyc&&(o.metro||op==='metro')){const autreM=(_tms&&_tms.mautre)||(o.metro&&TM_METRO.indexOf(o.metro)<0);
+      rows+=tmsRow(V,'metro','Métronome',`<div class="sst-cs">${TM_METRO.map(n=>tmsChip('data-tmsmet',n,n+' / min',!autreM&&o.metro===n)).join('')}${tmsChip('data-tmsmet','x','Autre…',autreM)}</div>`
+        +(autreM?`<div class="tms-dur tms-durx"><input type="number" id="tmsMetro" class="mi-capin" min="60" max="160" data-tms="metro" value="${o.metro||''}" aria-label="Battements par minute" aria-describedby="tmsMetroEx"><span>par minute (60 à 160)</span></div>`:'')
+        +`<p class="sst-note" id="tmsMetroEx">Une cadence à battre pendant le cycle. On l’allume dans la Conduite ; il se tait à « Pause » et quand le cycle s’arrête.</p><div class="sst-mk"><button type="button" class="btn sm" data-tmsoff="metro">Retirer le métronome</button></div>`);}
+    if(cyc&&(o.halt||op==='halt')){const bl=(f.blocks||[]).filter(b=>b&&b.kind!=='review'),opt=(v,vide)=>`<option value="">${vide}</option>`+bl.map((b,n)=>`<option value="${esc(b.id)}"${v===b.id?' selected':''}>Bloc ${n+1}${b.title?' · '+esc(stripBold(b.title)):''}</option>`).join('');   /* A1185 : l'arrêt mène à un bloc de l'aide */
+      rows+=tmsRow(V,'halt','Bouton d’arrêt du cycle',`<label class="sst-h" for="tmsHalt">Le bouton d’arrêt dit</label><input type="text" id="tmsHalt" class="mi-capin" data-tms="halt" value="${esc(o.halt||'')}" maxlength="24" placeholder="ex. RACS" autocomplete="off">`
+        +(o.halt?`<label class="sst-h" for="tmsHaltTo">puis mène au</label><select id="tmsHaltTo" class="mi-capin" data-tms="haltTo">${opt(o.haltTo,'Aucun bloc : on reste où l’on est')}</select>`:'')
+        +`<label class="sst-h" for="tmsResume">Le bouton de reprise dit</label><input type="text" id="tmsResume" class="mi-capin" data-tms="resume" value="${esc(o.resume||'')}" maxlength="48" placeholder="ex. Nouvel arrêt — reprendre la RCP" autocomplete="off">`
+        +(o.halt&&o.haltTo?`<label class="sst-h" for="tmsResumeTo">puis mène au</label><select id="tmsResumeTo" class="mi-capin" data-tms="resumeTo">${opt(o.resumeTo,'bloc d’où l’on venait')}</select>`:'')
+        +`<p class="sst-note">Deux boutons de la Conduite : le premier note l’heure et arrête le cycle (on le maintient), le second note l’heure et le relance. Le bloc choisi devient le bloc en cours ; la Conduite reste ouverte.</p><div class="sst-mk"><button type="button" class="btn sm" data-tmsoff="halt">Retirer le bouton d’arrêt</button></div>`);}
+    if(iv&&!o.pre)add.push(['pre','Signal avant la fin']);
+    if(cyc&&!o.metro&&op!=='metro')add.push(['metro','Métronome']);
+    if(cyc&&!o.halt&&op!=='halt')add.push(['halt','Bouton d’arrêt du cycle']);}
+  if(!tient&&!court)add.push(['court','Nom court']);
+  return h+`<div class="sst-rows">${rows}</div>`
+    +(add.length?`<div class="sst-add">${add.map(([x,l])=>`<button type="button" class="sst-c add" data-tmsadd="${x}">＋ ${l}</button>`).join('')}</div>`:'')
+    +`<div class="sst-foot"><button type="button" class="btn sm danger" data-tmsdel>Supprimer ${TM_NOM[w]}</button></div>`;}
+// La feuille d'une complication (A938) : son nom, sa touche sur le quai, ce qu'elle ouvre.
+function tmSetCxHtml(f,i,o,court){const c=cxCible(f,o),auto=autoShortHead(cxKeyLabel(stripBold(o.label||'')),SHORT_CX);
+  return `<label class="sst-h" for="tmsNom">Nom</label><input type="text" id="tmsNom" class="mi-capin" data-tms="label" value="${esc(o.label||'')}" maxlength="120" placeholder="Événement (ex. Laryngospasme)" autocomplete="off">`
+    +tmQHtml('x',o,court)+(court?`<label class="sst-h" for="tmsCourt">Nom court</label><input type="text" id="tmsCourt" class="mi-capin" data-tms="short" value="${esc(o.short||'')}" maxlength="24" placeholder="${esc(auto)}" autocomplete="off" aria-describedby="tmsQ">`:'')
+    +`<h4 class="sst-h">Ouvre</h4><button type="button" class="sst-sel tms-pick${c?'':' vide'}" data-tmscible aria-haspopup="listbox">${c?esc(c.blk?'Bloc — '+c.nom:c.nom):'Choisir la cible…'}${uiIcon('chev',16,{cls:'tms-pick-chev'})}</button>`
+    +`<div class="sst-foot"><button type="button" class="btn sm danger" data-tmsdel>Supprimer la complication</button></div>`;}
+/* A1194 — LE RYTHME D'UN GESTE, UNE question — « Ce geste revient » — à trois réponses, chacune avec son seul réglage ;
+   l'aperçu dit ce que la Conduite dira (les mots de `gstTag`, sur des heures d'exemple). A1227 : la question est une
+   rangée de la feuille, l'aperçu passe en tête, « Plus de réglages » est purgé (chaque réglage a sa rangée). */
 /* A1226 : ce que dit l'unité, sous son champ — le bouton de la Conduite tel qu'il sera (`＋ pas unité`, A1176). */
 function cnUnitTxt(o){const u=tmLabelParts(o.label).meta,st=Math.max(1,+o.step||1);
   const b=x=>'«\u00a0＋\u00a0'+st+'\u00a0'+x+'\u00a0»';   // insécable : le bouton cité ne se coupe pas
   return u?'Le bouton de la Conduite dira '+b(u)+'.':'Facultatif : 2 à 6 caractères, dits dans le bouton de la Conduite ('+b('mg')+').';}
 function cnPvHtml(o,r){const nm=esc(tmLabelParts(o.label).name||'Compteur'),d=r.m==='delai'?(r.t.seconds||0)*1000:0;
   const row=(tag,go,sub)=>`<div class="pv-g"><b class="pv-c">1</b><span class="pv-t"><span class="pv-n"><b data-pvn>${nm}</b>${tag?` <span class="pv-tag${go?' mo-go':''}">· ${tag}</span>`:''}</span><small>${sub}</small></span><span class="pv-p" aria-hidden="true">＋</span></div>`;
-  return `<h4 class="sst-h">En session, la Conduite dira</h4><div class="tms-pv">`
+  return `<div class="tms-pv"><span class="tmp-w">En session, la Conduite</span>`
     +(r.m==='pass'?row('Pas encore',0,'il y a 01:50 · 1 fois sur '+r.n)+row('C’est le moment',1,'il y a 04:10 · 1 fois sur '+r.n)
       :r.m==='delai'?row('Pas encore',0,'il y a '+fmtMs(d>0?d/2:60000))+row('Délai écoulé',1,'il y a '+fmtMs(d>0?d+5000:180000))
-      :row('',0,'il y a 01:50'))+`</div>`;}
-function tmSetCnHtml(f,o,court){const r=cnRythme(f,o),us=cnComptes(f,o.id),nIt=cnItems(f,o.id).length,ivs=(f.timers||[]).filter(t=>t&&t.type==='interval'&&(r.m!=='delai'||t.id!==r.t.id)),T=o.timerId&&(f.timers||[]).find(t=>t&&t.id===o.timerId);
+      :row('',0,'il y a 01:50'))+`<div class="tmp-k"><span>Dans la capsule</span><span class="tms-key cn"><span data-tmskey>${esc(tmTouche('n',o))}</span></span></div></div>`;}
+// « Ce geste revient » (A1194) : trois réponses, chacune avec son seul réglage — le volet de la rangée.
+function tmsRyHtml(f,o,r){const nIt=cnItems(f,o.id).length;
   const opt=(m,l,sub,x,off)=>`<div class="ry-o${r.m===m?' on':''}"><button type="button" class="ry-b" role="radio" aria-checked="${r.m===m}" data-tmsry="${m}"${off?' aria-disabled="true"':''}><i class="ry-d" aria-hidden="true"></i><span class="ry-t"><b>${l}</b><small>${sub}</small></span></button>${r.m===m&&x?`<div class="ry-x">${x}</div>`:''}</div>`;
-  const auto=tmLabelParts(o.label).name||'';
-  let h=`<h4 class="sst-h" id="tmsRy">Ce geste revient</h4><div class="ry" role="radiogroup" aria-labelledby="tmsRy">`
+  return `<div class="ry" role="radiogroup" aria-label="Ce geste revient">`
     +opt('','Quand on veut','Rien n’est annoncé : le bouton compte, c’est tout.')
     +opt('pass','Un passage sur…',nIt?'Compté sur le bloc qui se répète.':'Aucune étape ne compte encore ce geste : liez-en une depuis ses réglages.',`<div class="sst-in ry-in"><span class="sst-tl">Un passage sur</span>`+numStpHtml('data-tmsev','n',r.n||2,'Nombre de passages')+`</div>`,!nIt)
     +opt('delai','Après un délai…','Le délai repart à chaque geste.',r.m==='delai'?`<div class="tms-dur" role="group" aria-label="Délai"><input type="number" class="mi-capin" min="0" data-tms="dmin" value="${Math.floor((r.t.seconds||0)/60)}" aria-label="Minutes"><span>min</span><input type="number" class="mi-capin" min="0" max="59" data-tms="dsec" value="${(r.t.seconds||0)%60}" aria-label="Secondes"><span>s</span></div>`
       +`<label class="ry-l" for="tmsDDue">À la fin du délai, l’alarme dit</label><input type="text" id="tmsDDue" class="mi-capin" data-tms="dDue" value="${esc(r.t.onDue||'')}" maxlength="120" placeholder="ex. Renouveler l’adrénaline" autocomplete="off">`:'')
-    +`</div>`+cnPvHtml(o,r);
-  if(us.length)h+=`<h4 class="sst-h">Compté par</h4>`+us.map(x=>`<button type="button" class="cn-use" data-cuse="${esc(x.bid)}|${x.i}"><span><b>${esc(x.nom)}</b><small>${esc(x.ou)}</small></span>${uiIcon('chev',14,{sw:2.2,cls:''})}</button>`).join('');
-  h+=`<details class="sst-more tms-plus" data-fold="tmsplus"${_foldOpen.has('tmsplus')?' open':''}><summary><span class="sst-tl">Plus de réglages<small>Nom court · Pas · Départ</small></span><span class="sst-chev" aria-hidden="true">${uiIcon('chev',16)}</span></summary>`
-    +`<p class="sst-ex tms-ex">Le nom désigne les repères du journal et le compteur du compte rendu : court, lisible hors contexte.</p>`
-    +tmQHtml('n',o,court)+(court?`<label class="sst-h" for="tmsCourt">Nom court</label><input type="text" id="tmsCourt" class="mi-capin" data-tms="short" value="${esc(o.short||'')}" maxlength="24" placeholder="${esc(auto)}" autocomplete="off" aria-describedby="tmsQ">`:'')
-    +`<div class="tms-dur tms-cn"><label class="tms-l" for="tmsPas">Pas</label><input type="number" id="tmsPas" class="mi-capin" data-tms="step" value="${o.step||1}"><label class="tms-l" for="tmsDep">Départ</label><input type="number" id="tmsDep" class="mi-capin" data-tms="start" value="${o.start||0}"></div>`
-    +(r.m!=='delai'&&ivs.length?`<label class="sst-h" for="tmsRel">Le ＋ relance</label><select id="tmsRel" class="sst-sel${o.timerId?' on':''}" data-tms="timerId"><option value="">Rien</option>${ivs.map(t=>`<option value="${esc(t.id)}"${o.timerId===t.id?' selected':''}>${esc(guil(tmName(t)))}</option>`).join('')}</select>`
-      +(T&&us.length?`<p class="sst-note">Chaque coche de ${us.length>1?'ces étapes':'cette étape'}, comme le ＋ du geste, relance ${esc(guil(tmName(T)))}.</p>`:'')+(tmCyc(T)?lkWarnHtml():''):'')
-    +`</details>`;
-  return h;}
-function tmSetTitre(c){const l=String(stripBold(c.o.label||'')).trim();document.getElementById('tmSetTitle').textContent=(c.k==='n'?tmLabelParts(l).name:l)||tmNomVide(c.k,c.o);}   // A1226 : un compteur titré par son nom, l'unité a son champ
+    +`</div>`;}
+const TMS_OV={t:'Minuteur',w:'Chronomètre',n:'Compteur · un geste',x:'Complication'};
+function tmSetTitre(c){const l=String(stripBold(c.o.label||'')).trim(),w=tmKind(c.k,c.o),ov=w==='t'?(tmCyc(c.o)?'Minuteur · repart seul':'Minuteur · sonne une fois'):TMS_OV[w];   // A1227 : la nature au-dessus du nom
+  document.getElementById('tmSetTitle').innerHTML=`<span class="tms-ov">${ov}</span><span class="tms-tt">${esc((c.k==='n'?tmLabelParts(l).name:l)||tmNomVide(c.k,c.o))}</span>`;}   // A1226 : un compteur titré par son nom, l'unité a son champ
 function tmSetPaint(focus){const c=tmSetCtx();if(!c){tmSetClose();return;}
   const bd=document.getElementById('tmSetBody');
   if(_tms.court==null)_tms.court=!!c.o.short||!tmTientO(c.k,c.o);
   bd.innerHTML=tmSetHtml(c.f,c.k,c.i,c.o,_tms.court);tmSetTitre(c);
   if(focus){const e=bd.querySelector(focus);if(e)e.focus({preventScroll:true});}}
 // `neuf` : l'objet vient d'être créé par la porte « ＋ » — on l'écrit tout de suite, le curseur dans son nom.
-function tmSetOpen(k,i,neuf){_tms={k,i:+i,court:null};tmSetPaint();tmSetEl().classList.add('on');
+function tmSetOpen(k,i,neuf){_tms={k,i:+i,court:null,open:neuf?'nom':null};tmSetPaint();tmSetEl().classList.add('on');
   if(neuf)setTimeout(()=>{const n=document.getElementById('tmsNom');if(n&&_tms)n.focus({preventScroll:true});},0);}
 /* Fermer : le champ en cours rend sa valeur (blur → change → l'éditeur se relit, A716), puis le focus revient à la
    rangée — la NOUVELLE, l'ancienne a été remplacée par le rendu. */
@@ -37332,21 +37421,32 @@ function tmSetApply(focus){tmSetRedoEd();tmSetPaint(focus);}
       if(T){if(d==='dDue')T.onDue=v;else{const mn=bd.querySelector('[data-tms="dmin"]'),sc=bd.querySelector('[data-tms="dsec"]');T.seconds=Math.min(86400,(parseInt(mn.value||0)||0)*60+(parseInt(sc.value||0)||0));}}}
     else if(d==='step'){o.step=parseInt(v||1)||1;const ex=bd.querySelector('[data-tmsunitex]');if(ex)ex.textContent=cnUnitTxt(o);}
     else if(d==='start')o.start=parseInt(v||0)||0;
-    edTouch(false);});
+    tmsLive(c);edTouch(false);});   // A1227 : les rangées relisent leur valeur à la frappe
   bd.addEventListener('change',e=>{const t=e.target,c=tmSetCtx();if(!c||!t.dataset||t.dataset.tms==null)return;
     if(t.dataset.tms==='timerId'){c.o.timerId=t.value;tmSetApply('[data-tms="timerId"]');return;}
-    if(t.dataset.tms==='pre'){const n=parseInt(t.value||0)||0;if(TM_PRE.indexOf(n)>=0)c.o.pre=n;else delete c.o.pre;edTouch(false);return;}
+    if(t.dataset.tms==='pre'){const n=parseInt(t.value||0)||0;if(TM_PRE.indexOf(n)>=0)c.o.pre=n;else delete c.o.pre;tmSetApply('[data-tms="pre"]');return;}   // A1227 : la pastille « ＋ Signal avant la fin » suit
     if(t.dataset.tms==='haltTo'){if(t.value)c.o.haltTo=t.value;else{delete c.o.haltTo;delete c.o.resumeTo;}tmSetApply('[data-tms="haltTo"]');return;}
     if(t.dataset.tms==='resumeTo'){if(t.value)c.o.resumeTo=t.value;else delete c.o.resumeTo;edTouch(false);return;}
     if(t.dataset.tms==='halt'){tmSetApply('[data-tms="halt"]');return;}   // A1183 : le réglage du lien paraît dès que l'arrêt a un nom
     if(t.dataset.tms==='dmin'||t.dataset.tms==='dsec'){tmSetApply('[data-tms="'+t.dataset.tms+'"]');return;}   // l'aperçu suit le délai
     if(['onDue','metro','resume','dDue'].indexOf(t.dataset.tms)<0)tmSetRedoEd();});
   bd.addEventListener('click',e=>{const t=e.target.closest('button'),c=t&&tmSetCtx();if(!c)return;const {f,k,i,o}=c,d=t.dataset;
-    if(d.tmscourt!=null){_tms.court=true;tmSetPaint('#tmsCourt');}
+    if(d.tmsrow){const r=d.tmsrow;_tms.open=_tms.open===r?null:r;tmSetPaint('[data-tmsrow="'+r+'"]');}   // A1227 : une rangée ouverte à la fois
+    else if(d.tmsdur){const v=d.tmsdur;if(v==='x'){_tms.autre=true;tmSetPaint('[data-tms="min"]');}else{o.seconds=+v;_tms.autre=false;tmSetApply('[data-tmsdur="'+v+'"]');}}
+    else if(d.tmsmet){const v=d.tmsmet;if(v==='x'){_tms.mautre=true;tmSetPaint('#tmsMetro');}else{o.metro=+v;_tms.mautre=false;tmSetApply('[data-tmsmet="'+v+'"]');}}
+    else if(d.tmsadd){const v=d.tmsadd;   // le rare, ajouté : la rangée s'ouvre sur son réglage
+      if(v==='pre'){o.pre=10;_tms.open='due';tmSetApply('#tmsPre');}
+      else if(v==='metro'){o.metro=110;_tms.open='metro';tmSetApply('[data-tmsmet="110"]');}   // 110 : le milieu de la plage 100-120 de la RCP ; un toucher la change
+      else if(v==='halt'){_tms.open='halt';tmSetPaint('#tmsHalt');}
+      else if(v==='court'){_tms.court=true;_tms.open='nom';tmSetPaint('#tmsCourt');}}
+    else if(t.dataset.tmsoff){if(t.dataset.tmsoff==='metro')delete o.metro;else['halt','resume','haltTo','resumeTo'].forEach(x=>{delete o[x];});
+      _tms.open=null;tmSetApply('[data-tmsadd="'+t.dataset.tmsoff+'"]');}
+    else if(d.tmssonne!=null){o.type='interval';o.seconds=Math.max(0,+o.seconds||0);o.autoloop=false;_tms.open='dur';tmSetApply('[data-tmsdur="120"]');}   // le chronomètre devient un minuteur, sans être recréé
+    else if(d.tmscourt!=null){_tms.court=true;tmSetPaint('#tmsCourt');}
     else if(d.tmsry!=null&&k==='n'){   // A1194 : un cran fermé dit sa cause (la sous-ligne) et ne change rien
       if(t.getAttribute('aria-disabled')!=='true'&&cnRythmeSet(f,o,d.tmsry,_tms.mem=_tms.mem||{}))tmSetApply('[data-tmsry="'+d.tmsry+'"]');}
     else if(d.tmsev&&k==='n'){const r=cnRythme(f,o);if(r.m==='pass'){const n=Math.max(2,Math.min(9,r.n+(+d.tmsev.split(':')[1])));cnItems(f,o.id).forEach(it=>{if(it.repeat==='pass')it.every=n;});tmSetApply('[data-tmsev="'+d.tmsev+'"]');}}
-    else if(d.tmsloop!=null){o.autoloop=!o.autoloop;tmSetApply('[data-tmsloop]');}
+    else if(d.tmsloop!=null){o.autoloop=d.tmsloop==='1';tmSetApply('[data-tmsloop="'+d.tmsloop+'"]');}
     else if(d.tmscible!=null)openCxTargetPicker(f,i,()=>tmSetApply('[data-tmscible]'),t);
     else if(d.tmslier!=null)tmLierEtape(f,o,t);
     else if(t.dataset.tmsgo){const v=t.dataset.tmsgo,ty=v[0],r=v.slice(2);

@@ -6273,8 +6273,6 @@
   }
   .sst-h{display:flex;align-items:baseline;gap:6px;margin:16px 0 8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
   .sst-h i{font-style:normal;font-weight:700;letter-spacing:0;text-transform:none;color:var(--act)}
-  .sst-tg{display:flex;align-items:center;gap:12px;min-height:52px}
-  .seg+.sst-tg{margin-top:8px}   /* l'interrupteur ne colle pas au sélecteur « Importance » */
   .sst-tl{flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ink)}
   .sst-tl small{display:block;font-size:12px;font-weight:600;color:var(--ink-2)}
   .sst-sel{width:100%;min-height:44px;padding:0 12px;border:0;border-radius:var(--r-3);background:var(--amb-2);color:var(--ink);font-family:inherit;font-size:15px;font-weight:700}
@@ -6337,14 +6335,8 @@
   #sessionDock .gd-tgt{outline-color:var(--sys-ink)!important}   /* dans le quai sombre : l'encre du système, jamais un registre */
   #gdVeil{position:fixed;inset:0;z-index:57;pointer-events:none;background:var(--gd-veil);opacity:0;transition:opacity var(--dur-2)}
   #gdVeil.on{opacity:1}
-  /* A1122 : la rangée « Lier à… » — un repli au dessin d'une rangée de la feuille (52 px, chevron qui tourne). */
-  .sst-more{margin-top:16px;border-top:1px solid var(--line)}
-  .sst-more>summary{display:flex;align-items:center;gap:12px;min-height:52px;cursor:pointer;list-style:none}
-  .sst-more>summary::-webkit-details-marker{display:none}
-  .sst-more>summary:hover .sst-tl{color:var(--act)}
+  /* le chevron d'une rangée de feuille (A1199, A1227) : il tourne quand elle s'ouvre */
   .sst-chev{flex:none;display:inline-flex;color:var(--ink-2);transition:transform var(--dur-1) var(--ease-out)}
-  .sst-more[open]>summary .sst-chev{transform:rotate(90deg)}
-  .sst-more>.sst-h:first-of-type{margin-top:4px}
   .sst-ex{margin:-4px 0 8px;font-size:var(--t-meta);line-height:1.4;color:var(--ink-2)}   /* A465 : un exemple sous chaque section des réglages */
   .sst-note.ko{color:var(--warn)}
   .sst-mk{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -6396,6 +6388,7 @@
   .sst-c[aria-disabled="true"]{color:var(--ink-soft);cursor:default}
   .sst-c:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .sst-c.add{background:none;box-shadow:none;border:1px dashed var(--ctl-line);color:var(--ink-2)}   /* un seul trait, tireté : ce qui s'ajoute (maquette Q) */
+  .sst-c.add:hover{color:var(--act)}   /* A1227 : la pastille « ＋ » répond au survol comme ses sœurs (A914) */
   .sst-add{margin-top:12px}
   .sst-ev{align-items:center}
   .sst-ev .sst-tl{flex:none;font-size:13.5px;font-weight:600;color:var(--ink-2)}
@@ -6505,7 +6498,8 @@
   .ry-t small{display:block;margin-top:2px;font-size:13.5px;font-weight:600;line-height:1.4;color:var(--ink-2)}
   .ry-x{padding:0 12px 12px 40px}
   .ry-x .ry-in{margin-top:0;align-items:center}
-  .ry-x .ry-in .sst-tl{flex:1}
+  .ry-x .ry-in{flex-wrap:wrap}
+  .ry-x .ry-in .sst-tl{flex:1 0 auto}
   .ry-x .num-stp,.ry-x .mi-capin{background:var(--work)}
   .ry-l{display:block;margin:12px 0 4px;font-size:13.5px;font-weight:600;color:var(--ink-2)}
   .tms-pv{display:grid;gap:8px;padding:12px;border-radius:var(--r-3);background:var(--amb-2)}
@@ -6517,18 +6511,50 @@
   .pv-tag.mo-go{color:var(--act);font-weight:800}
   .pv-t small{display:block;font-size:12px;font-weight:600;color:var(--ink-2)}
   .pv-p{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-3);box-shadow:inset 0 0 0 1px var(--act);font-size:17.5px;font-weight:700;color:var(--act)}
-  .tms-plus .tms-q{margin-top:0}
   .sst-ry{margin-top:8px;border-bottom:0}
   .tms-dur{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
   .tms-nu{display:flex;gap:8px;align-items:flex-end}   /* A1226 : Nom · Unité sur une ligne */
   .tms-nu>span{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
   .tms-nu>.tms-u{flex:0 0 96px}
+  html.zw360 .tms-nu>.tms-u{flex-basis:64px}
   .tms-dur input[type=number]{flex:none;width:88px}
   .tms-dur>span,.tms-l{font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
   .tms-cn{margin-top:16px}
   .tms-cn .tms-l+input{margin-right:8px}
   .tms-pick{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer}
   .tms-pick.vide{color:var(--ink-soft);font-weight:600}
+  /* A1227 — LA FEUILLE EN RANGÉES (forme d'A1199) : la nature au-dessus du nom ; l'aperçu de session en tête, sur la
+     matière des cartes ; la sous-ligne d'une rangée (ce qui l'accompagne : « deux notes 10 s avant », l'unité) ; les deux
+     réponses « À la sonnerie » en cartes avec leur frise. */
+  #tmSetTitle{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .tms-ov{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+  .tms-tt{overflow-wrap:break-word;hyphens:auto}
+  .tms-pv{margin-bottom:12px}
+  .tmp-w{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+  .tmp-c{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:56px;padding:8px 12px;border-radius:var(--r-3);background:var(--work);box-shadow:inset 0 0 0 1px var(--work-line)}
+  .tmp-t{flex:none;font-family:var(--f-mono);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+  .tmp-s{flex:1 1 128px;min-width:0;font-size:13.5px;font-weight:600;line-height:1.35;color:var(--ink-2);overflow-wrap:anywhere}
+  .tmp-s b{display:block;font-size:15px;font-weight:800;color:var(--ink)}
+  .tmp-m{flex:none;font-size:12px;font-weight:700;color:var(--ink-2)}
+  .tmp-m b{display:block;font-family:var(--f-mono);font-size:15px;color:var(--ink)}
+  /* 320 px à 130 % (A10) : comme la feuille de l'étape (A1199), le nom prend toute la ligne, « Terminé » au-dessus */
+  html.zw360 #tmSetModal .ai-top{flex-wrap:wrap;row-gap:8px}
+  html.zw360 #tmSetTitle{order:2;flex-basis:100%}
+  html.zw360 #tmSetModal .ai-x.sst-ok{margin-left:auto}
+  .tmp-k{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+  .sst-k .tms-em{font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+  .tms-ch2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tms-cc{display:flex;flex-direction:column;gap:6px;min-height:44px;padding:8px 10px;border:0;border-radius:var(--r-3);background:var(--work);box-shadow:inset 0 0 0 1px var(--line);font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
+  .tms-cc b{font-size:15px;font-weight:800}
+  .tms-cc small{font-size:12px;font-weight:600;line-height:1.3;color:var(--ink-2)}
+  .tms-cc.on{background:var(--amb-2);box-shadow:inset 0 0 0 2px var(--act)}
+  .tms-cc:hover b{color:var(--act)}
+  .tms-cc:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .tms-fz{display:flex;gap:4px}
+  .tms-fz i{flex:1;height:8px;border-radius:3px;background:var(--act)}
+  .tms-fz i.g{background:var(--ctl-line)}
+  .tms-durx{margin-top:8px}
+  .sst-pan .tms-dur input[type=number],.sst-pan .mi-capin{background:var(--work)}
   .tms-pick-chev{flex:none;color:var(--ink-soft)}
   .blk-n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
     background:var(--act);color:var(--on-primary);font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums}
