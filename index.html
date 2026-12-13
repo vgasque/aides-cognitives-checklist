@@ -334,7 +334,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-xfQF6hDgfn7LUswlfPFzc5O2uXMPydyWNM3smsbxJv8='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-1i6OoewgS2B3GyHIWu710Rr6A0R0nbg1JVsFnnumPAM='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -10815,6 +10815,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .mi-bn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mi-tile,.mi-more{position:relative;aspect-ratio:1/1;min-height:44px;padding:0;border:1px solid var(--line);border-radius:var(--r-2);background:var(--amb-2);overflow:hidden;cursor:pointer;font:inherit}
   .mi-tile img{display:block;width:100%;height:100%;object-fit:cover}
+  @media (pointer:coarse){.mi-glis{display:none}}   /* A1240 : au doigt, une vignette ne se glisse pas */
   .mi-tile:focus-visible,.mi-more:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   /* L'USAGE, glyphe et mot (règle 8) : « ×n » à deux passages et plus, « △ hors texte » à zéro — même critère que le
      ménage de sortie (`leaveGC`), qui retirera l'image en quittant l'éditeur. */
@@ -12591,7 +12592,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.33.0';
+const APP_VERSION='6.34.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14175,14 +14176,20 @@ function upKindsIci(){return Object.keys(_upTargets).filter(k=>UP_KINDS[k]&&type
    `upHasFiles` refusait tout fichier déposé ensuite. Même effet quand un `dragstart` est annulé (image de liste, poignée
    de l'éditeur d'aide) : aucun `dragend` ne suit. La fin s'écoute donc SUR LA SOURCE elle-même, un glisser annulé
    n'est jamais retenu, et un nouveau geste du pointeur (impossible pendant un glisser) efface ce qui resterait. */
-let _dragIci=null;
-const dragFin=()=>{_dragIci=null;};
-document.addEventListener('dragstart',e=>{const t=e.target;_dragIci=t&&t.closest&&t.closest('img,video,figure')?'media':'autre';
+/* A1240 — UNE VIGNETTE D'« IMAGES DU TEXTE » SE GLISSE DANS LE TEXTE (demande de l'auteur : « glisser-déposer une image de
+   « Images du texte » directement dans le texte sans qu'elle soit remise en doublon »). Le glisser d'une vignette est
+   `tuile` : il n'est jamais un fichier (A849), la zone qui vise (A776) le dessine comme un dépôt, et le lâcher écrit
+   un PASSAGE `![](img:ID)` de la MÊME image — aucune image neuve, aucun fichier recopié. */
+let _dragIci=null,_dragTuile=null;
+const dragFin=()=>{if(_dragIci==='tuile'&&_upZone)_upZone.clear();_dragIci=null;_dragTuile=null;};
+document.addEventListener('dragstart',e=>{const t=e.target,mt=t&&t.closest&&t.closest('.mi-card [data-mitile]');
+  _dragIci=mt?'tuile':t&&t.closest&&t.closest('img,video,figure')?'media':'autre';_dragTuile=mt?mt.dataset.mitile:null;
+  if(mt){try{e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('text/plain','');}catch(x){}}
   if(t&&t.addEventListener)t.addEventListener('dragend',dragFin,{once:true});
   setTimeout(()=>{if(e.defaultPrevented)dragFin();},0);},true);
 document.addEventListener('dragend',dragFin,true);
 document.addEventListener('pointerdown',dragFin,true);
-document.addEventListener('drop',e=>{if(_dragIci==='media'&&e.target&&e.target.closest&&e.target.closest('textarea,input,[contenteditable]')){e.preventDefault();e.stopPropagation();}},true);
+document.addEventListener('drop',e=>{if((_dragIci==='media'||_dragIci==='tuile')&&e.target&&e.target.closest&&e.target.closest('textarea,input,[contenteditable]')){e.preventDefault();e.stopPropagation();}},true);
 const upHasFiles=e=>{if(_dragIci)return false;const dt=e&&e.dataTransfer;if(!dt||!dt.types)return false;
   for(let i=0;i<dt.types.length;i++)if(dt.types[i]==='Files')return true;return false;};
 let _upDragN=0;
@@ -14204,13 +14211,16 @@ function upDragHide(){_upDragN=0;const el=document.getElementById('upDrag');if(e
    `dragenter` sur l'enfant — sans compteur, la fenêtre clignoterait à chaque frontière. */
 window.addEventListener('dragenter',e=>{if(!upHasFiles(e))return;_upDragN++;if(_upDragN===1&&!(_upZone&&_upZone.over(e)))upDragShow();});
 window.addEventListener('dragleave',e=>{if(!upHasFiles(e))return;_upDragN=Math.max(0,_upDragN-1);if(!_upDragN){upDragHide();if(_upZone)_upZone.clear();}});
-window.addEventListener('dragover',e=>{if(!upHasFiles(e))return;e.preventDefault();
+window.addEventListener('dragover',e=>{
+  if(_dragIci==='tuile'){if(_upZone&&_upZone.over(e)){e.preventDefault();try{e.dataTransfer.dropEffect='copy';}catch(x){}_upZone.paint(e);}else if(_upZone)_upZone.clear();return;}   // A1240
+  if(!upHasFiles(e))return;e.preventDefault();
   // A776 : au-dessus de la zone, le voile se retire et la zone dessine où le fichier ira ; ailleurs, le voile revient.
   if(!_upZone)return;const el=document.getElementById('upDrag');
   if(_upZone.over(e)){if(el)el.classList.remove('on');_upZone.paint(e);}
   else{_upZone.clear();if(el&&!el.classList.contains('on'))upDragShow();}});
 window.addEventListener('drop',async e=>{
   if(_dragIci==='media'&&!e.defaultPrevented)e.preventDefault();   // A849 : un média tiré de la page ne s'ouvre jamais à la place de l'app
+  if(_dragIci==='tuile'){e.preventDefault();const id=_dragTuile,z=_upZone;dragFin();if(z&&id&&z.over(e))await z.drop(e,{refs:['![](img:'+id+')']});return;}   // A1240
   if(!upHasFiles(e)){upDragHide();return;}
   e.preventDefault();upDragHide();   // LE GARDE — sans lui, le navigateur quitte l'app
   const files=Array.prototype.slice.call((e.dataTransfer&&e.dataTransfer.files)||[]);
@@ -25614,7 +25624,7 @@ function mdDropZone(p,actTa,bodyTa){let cache=null,last='',cellEl=null,liEl=null
     if(t.key!==last){last=t.key;announce(t.label);}};
   const over=e=>!!target(e);
   // Le dépôt : admettre (images puis vidéos, mêmes contrôles qu'ailleurs), puis UNE écriture à l'endroit visé.
-  const drop=async(e,par)=>{const t=target(e);clear();if(!t)return false;const refs=[];
+  const drop=async(e,par)=>{const t=target(e);clear();if(!t)return false;const refs=(par.refs||[]).slice();   // A1240 : un passage d'une image déjà là
     if(par.image&&par.image.length)await upTake('image',par.image,async fs=>{const r=await pImgAdmit(p,fs);if(r){r.ids.forEach(id=>refs.push('![](img:'+id+')'));if(_pEdImgs)_pEdImgs();}});
     if(par.video&&par.video.length)await upTake('video',par.video,async fs=>{(await vidAdmit(p,fs)).forEach(id=>refs.push('![](vid:'+id+')'));});
     if(!refs.length)return true;
@@ -28103,10 +28113,10 @@ function miCardHtml(p){const ims=(p.images||[]).filter(im=>im&&im.data);if(!ims.
   const fold=_miAll!==p.id&&ims.length>MI_FOLD,vis=fold?ims.slice(0,MI_FOLD-1):ims,J=imgCardHead(p);   // A759 : le poids, et l'état « plein »
   return `<fieldset class="field ed-card mi-card"><div class="mi-head"><label>Images du texte ${J.n}</label>
     <button type="button" class="btn sm" id="miAdd"${J.over?' disabled':''}>${uiIcon('img',14)}Image</button></div>${J.band}
-    <div class="mi-grid">${vis.map((im,i)=>`<button type="button" class="mi-tile" data-mitile="${esc(im.id)}" data-miname="${esc(miName(im,i))}" aria-label="${esc(miName(im,i))}"><img src="${im.data}" alt="" loading="lazy" decoding="async"><span class="mi-use" hidden></span><span class="mi-out" hidden>△ hors texte</span></button>`).join('')}
+    <div class="mi-grid">${vis.map((im,i)=>`<button type="button" class="mi-tile" draggable="true" data-mitile="${esc(im.id)}" data-miname="${esc(miName(im,i))}" aria-label="${esc(miName(im,i))}"><img src="${im.data}" alt="" loading="lazy" decoding="async"><span class="mi-use" hidden></span><span class="mi-out" hidden>△ hors texte</span></button>`).join('')}
     ${fold?`<button type="button" class="mi-more" data-mimore>${ims.length-vis.length} de plus<span aria-hidden="true">⌄</span></button>`
       :(ims.length>MI_FOLD?'<button type="button" class="mi-more" data-mimore>Replier<span aria-hidden="true">⌃</span></button>':'')}</div>
-    <p class="hint mi-hint">Toucher une image : insérer, taille, remplacer, retirer.<span class="mi-outmsg"${ims.some(im=>!miUses(p.body)[im.id])?'':' hidden'}> Une image <b class="mi-w">△ hors texte</b> sera retirée en quittant l'éditeur.</span></p></fieldset>`;}   // A637 : la mise en garde ne paraît que s'il y a une image hors texte
+    <p class="hint mi-hint"><span class="mi-glis">Glisser une image dans le texte l’y pose, sans la recopier. </span>La toucher : insérer, taille, remplacer, retirer.<span class="mi-outmsg"${ims.some(im=>!miUses(p.body)[im.id])?'':' hidden'}> Une image <b class="mi-w">△ hors texte</b> sera retirée en quittant l'éditeur.</span></p></fieldset>`;}   // A637 : la mise en garde ne paraît que s'il y a une image hors texte
 // Peint sur place l'usage de chaque vignette (le rendu n'est pas rejoué à la frappe) et la feuille ouverte.
 function miPaintUse(p){const n=miUses(p.body);
   main.querySelectorAll('[data-mitile]').forEach(t=>{const k=n[t.dataset.mitile]||0,u=t.querySelector('.mi-use'),o=t.querySelector('.mi-out');

@@ -10410,6 +10410,7 @@
   .mi-bn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mi-tile,.mi-more{position:relative;aspect-ratio:1/1;min-height:44px;padding:0;border:1px solid var(--line);border-radius:var(--r-2);background:var(--amb-2);overflow:hidden;cursor:pointer;font:inherit}
   .mi-tile img{display:block;width:100%;height:100%;object-fit:cover}
+  @media (pointer:coarse){.mi-glis{display:none}}   /* A1240 : au doigt, une vignette ne se glisse pas */
   .mi-tile:focus-visible,.mi-more:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   /* L'USAGE, glyphe et mot (règle 8) : « ×n » à deux passages et plus, « △ hors texte » à zéro — même critère que le
      ménage de sortie (`leaveGC`), qui retirera l'image en quittant l'éditeur. */
