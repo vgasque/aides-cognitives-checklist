@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## [6.35.0] — 2026-12-13
+Demandé par l'auteur : qu'une puce puisse continuer à la ligne (« → … » sous « hyperproduction cytosolique… »), et
+qu'une ligne d'un bloc juste en dessous rejoigne la liste du dessus sans détour (A1241, `docs/decisions/lot-v6-35.md`).
+Rien à faire sur le serveur ; aucun changement du modèle — le texte écrit est du Markdown ordinaire.
+
+- **Avant** : une ligne indentée sous une puce coupait la liste en trois (liste, paragraphe, liste) et la
+  numérotation repartait à 1 ; Maj+Entrée dans une puce créait une puce neuve.
+- **Lecture** : une ligne de texte indentée juste sous un élément lui appartient et s'affiche à la ligne, dans la même
+  puce ; la liste reste une seule liste. Les protocoles importés de Notion qui portaient ces lignes se lisent
+  désormais comme dans Notion.
+- **Éditeur** : dans une puce, Maj+Entrée et « ↵ À la ligne » (la barre le montre maintenant aussi dans une liste)
+  vont à la ligne dans le même élément ; ⇥ au début d'un paragraphe juste sous une liste le rattache à la dernière
+  puce ; Effacer au début de ce paragraphe fait rejoindre la puce par sa première ligne, et ses lignes suivantes
+  la continuent. ↶ annule chaque geste.
+- Limite connue : une suite écrite après une sous-liste s'affiche avant celle-ci.
+- Témoins : six assertions de `tests.html`, section `audit-doctrine` « A1241 » (vérifiée rouge sur la 6.34.0).
+
 ## [6.34.0] — 2026-12-13
 Demandé par l'auteur : glisser une image de la carte « Images du texte » directement dans le texte, sans qu'elle soit
 ajoutée une seconde fois (A1240, `docs/decisions/lot-v6-34.md`). Rien à faire sur le serveur ; aucun changement du
@@ -280,24 +297,3 @@ aucun changement du modèle.
 - **Les gestes se notent en Frise** : le « ＋ » de chaque geste au bout de sa ligne, à la même place qu'en Cartes ;
   masqué en « Lecture seule ».
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.26.0] — 2026-12-12
-Une seule Conduite (A1204, `docs/decisions/lot-v6-26.md`) : le mode Moniteur et la Conduite fusionnent, au choix de
-l'auteur. Rien à faire sur le serveur ; aucun changement du modèle.
-
-- **Au téléphone, la Conduite au dessin v4** : les gestes en cartes (une par rangée à 320 px et 130 %), chacune avec
-  son compte et une seule ligne d'état, « Pas encore » ou « C'est le moment » et « il y a mm:ss ». Le **Journal**
-  (ex-« Dernières actions ») donne l'heure et le T+ de chaque repère ; la tête dit « Nouvel arrêt à … ».
-- **La capsule, mini-Conduite** : le cycle, puis le geste dont l'échéance réglée par l'auteur est la plus proche
-  (« Adrénaline dans 01:06 »). L'échéance n'est que la règle de l'aide appliquée à l'horloge (« un passage sur N »,
-  « après un délai ») : aucune suggestion.
-- **Sur tablette et au bureau**, une aide qui compte un geste a la Conduite compacte dans la colonne, et **« Plein
-  écran »** : Cartes (deux colonnes) ou **Frise** (l'axe de la session, une ligne pour le cycle et par geste,
-  l'arrêt et la reprise en bandes, les autres minuteurs en barres), et un cadenas **« Lecture seule »** pour l'écran
-  posé à distance. Le retour système ou « Côte à côte » le referme.
-- **Plusieurs minuteurs** : le cycle est le premier minuteur bouclé ; le minuteur qu'un geste relance vit dans la
-  carte du geste et ne revient dans la liste que s'il est échu ou en pause ; les autres par échéance.
-- **Le mode Moniteur est retiré**, avec sa rangée du menu ⋯ (trois rangées en session) : la Conduite en plein écran
-  le remplace.
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue. Reste à purger au lot suivant : la carte de compteur
-  du rail (`counterCard`, `.cncard`), qui n'est plus affichée.

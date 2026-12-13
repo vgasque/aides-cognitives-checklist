@@ -17250,6 +17250,33 @@ await sec('Éditeur · A1240 glisser une vignette d’« Images du texte » dans
   await page.close();
 });
 
+/* ══ A1241 — UN ÉLÉMENT DE LISTE CONTINUE À LA LIGNE ═══════════════════════════════════════════════════════════════ */
+await sec('Éditeur · A1241 une puce qui continue à la ligne (lecture, ⇥, ⇧⏎, « À la ligne »)', async () => {
+  const page=await br.newPage({viewport:{width:1280,height:900}});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const c='## A\n\n- Un\n- Deux\n\nSuite de deux.\n\n## B\n\nFin.';
+  const o=await page.evaluate(async c=>{try{localStorage.removeItem('ac-mdlive');}catch(e){}
+    const id='p1241'+Math.random().toString(36).slice(2,6);protocols.push(migrateProtocol({id,title:'Témoin A1241',body:c}));await openProtocolEdit(id);await __acCalme(500);
+    document.querySelector('#mdDoc .mdb[data-mdb="2"]').click();await __acCalme(300);const ta=document.querySelector('#mdDoc .mdb-ta');ta.focus();ta.setSelectionRange(0,0);
+    return {para:ta.value};},c);
+  await page.keyboard.press('Tab');await calme(page,400);
+  const a=await page.evaluate(()=>{const ta=document.querySelector('#mdDoc .mdb-ta');return {body:state.pdraft.body,val:ta&&ta.value,car:ta&&ta.selectionStart};});
+  // le curseur au bout de « Un », puis Maj+Entrée et une frappe
+  await page.evaluate(()=>{const ta=document.querySelector('#mdDoc .mdb-ta');const k=ta.value.indexOf('Un')+2;ta.focus();ta.setSelectionRange(k,k);});
+  await page.keyboard.press('ArrowLeft');await page.keyboard.press('ArrowRight');await calme(page,200);
+  const tb=await page.evaluate(()=>{const b=document.querySelector('.md-toolbar .mdt-br');return {vu:!!b&&b.getClientRects().length>0,lbl:b&&b.getAttribute('aria-label')};});
+  await page.keyboard.press('Shift+Enter');await page.keyboard.type('détail');await calme(page,200);
+  const b=await page.evaluate(()=>document.querySelector('#mdDoc .mdb-ta').value);
+  await page.keyboard.press('Escape');await calme(page,400);
+  const fin=await page.evaluate(()=>({body:state.pdraft.body,li:[...document.querySelectorAll('#mdDoc li')].map(x=>x.innerHTML.replace(/<[^>]+>/g,m=>m==='<br>'?'⏎':'')),ul:document.querySelectorAll('#mdDoc ul').length}));
+  t('A1241 · ⇥ au début d’un paragraphe sous une liste : il continue la dernière puce, à la ligne ; la liste s’ouvre, curseur sur le texte rattaché',o.para==='Suite de deux.'&&a.body==='## A\n\n- Un\n- Deux\n  Suite de deux.\n\n## B\n\nFin.'&&a.val==='- Un\n- Deux\n  Suite de deux.'&&a.car===14,JSON.stringify(a));
+  t('A1241 · dans une puce du bloc ouvert, « ↵ À la ligne » se montre et dit l’élément de liste',tb.vu&&/élément de liste/.test(tb.lbl||''),JSON.stringify(tb));
+  t('A1241 · Maj+Entrée dans une puce va à la ligne DANS la puce (au retrait de son texte), pas une puce neuve',b==='- Un\n  détail\n- Deux\n  Suite de deux.',JSON.stringify(b));
+  t('A1241 · relu : une seule liste, chaque suite dans sa puce',fin.ul===1&&fin.li.length===2&&/Un⏎détail/.test(fin.li[0])&&/Deux⏎Suite de deux\./.test(fin.li[1]),JSON.stringify(fin));
+  await page.close();
+});
+
 /* LOT v6.4 L3 — la recherche partout, le contexte en tête (A934) ; une seule bibliothèque (A935) ; « Ouvertes
    récemment » sans les tuiles (A936) ; « Journal : étiquettes et synchro » (A937) ; le statut d'auteur en gris et
    « Relecture · n » neutre (A933). Les trois contextes de la recherche sont ceux MESURÉS en défaut sur la v6.3.1 :

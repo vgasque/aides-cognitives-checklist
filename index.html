@@ -334,7 +334,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-1i6OoewgS2B3GyHIWu710Rr6A0R0nbg1JVsFnnumPAM='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-3ySRYFJPrk6dKle3TcchdDNMsKxjHonmqCV0mTFWPe4='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -10458,7 +10458,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A829 — « ↵ À la ligne » : seulement dans le PARAGRAPHE d'un bloc ouvert (mise en forme en direct), à la place qu'avaient
      ⇤ ⇥ dans une liste. La barre ne gagne AUCUN pixel de hauteur (`brFit`, mesuré) : br1 tait la touche, br2 le mot (le
      glyphe et le nom accessible restent), br3 le mot « Insérer » (son ＋ reste), br4 — en dernier — « Encadré ». Sous 400 de largeur effective, touche et mot se taisent d'office. */
-  .md-toolbar:not(.in-para) .mdt-brg{display:none}
+  .md-toolbar:not(.in-para):not(.in-lbr) .mdt-brg{display:none}   /* A1241 : aussi dans un élément de liste d'un bloc ouvert */
   .md-toolbar .mdt-br{gap:4px;padding:0 8px;color:var(--act);font-weight:700}
   .md-toolbar.br1 .mdt-br .kc,html.zw400 .md-toolbar .mdt-br .kc{display:none}
   .md-toolbar.br2 .mdt-w3,html.zw400 .md-toolbar .mdt-w3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -12592,7 +12592,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.34.0';
+const APP_VERSION='6.35.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -13435,6 +13435,8 @@ function mdInline(s){const h=esc(sstr(s,4000)).replace(/\u0000/g,'');const L=[];
 // (sub = sous-liste {t,items:[{text,sub,task}]}, récursive jusqu'à MD_MAX_DEPTH niveaux — A607 ; task = {done} si
 // l'item est une tâche « [ ] », à tout niveau, null sinon — champ ADDITIF v4.5.4) | {t:'q', lines[]} (citation) |
 // {t:'code', lines[]} (bloc ```) | {t:'hr'} | {t:'img', caption, id} | {t:'p', lines[]}.
+// A1241 : le texte d'un élément de liste, ses lignes de continuation séparées par un retour à la ligne.
+const mdLiInline=t=>String(t==null?'':t).split('\n').map(mdInline).join('<br>');
 function mdBlocks(src){
   const lines=sstr(src,MD_MAX_CHARS).split('\n').slice(0,MD_MAX_LINES);
   // `ln` (v5.44) : ligne source du bloc — l'aperçu de l'éditeur relie chaque bloc à son texte.
@@ -13505,6 +13507,14 @@ function mdBlocks(src){
         if(!last.sub)last.sub={t:st,items:[]};lstk.push(top={ind,lst:last.sub});}
       else while(lstk.length>1&&ind<top.ind){lstk.pop();top=lstk[lstk.length-1];}
       top.lst.items.push(listItem(m[3]));lastImg=false;continue;}
+    /* A1241 — UN ÉLÉMENT DE LISTE CONTINUE À LA LIGNE (demande de l'auteur : une puce suivie de lignes « → … » qui lui
+       appartiennent). Une ligne de TEXTE INDENTÉE, juste sous un élément (sans ligne vide entre deux — sinon la liste
+       est déjà fermée), appartient au dernier élément dont le retrait est inférieur au sien, comme une image (A642) :
+       elle s'ajoute à son texte après un retour à la ligne (`\n`, rendu `<br>`). Avant, elle coupait la liste en trois
+       blocs (liste, paragraphe, liste) et la numérotation repartait. Une ligne NON indentée ferme la liste (inchangé). */
+    if(list&&(m=l.match(/^(\s+)(\S.*)$/))){const ind=m[1].length;let k=lstk.length-1;while(k>0&&lstk[k].ind>=ind)k--;
+      const its=lstk[k].lst.items,it=its[its.length-1];
+      if(it&&ind>lstk[k].ind){lstk.length=k+1;it.text+='\n'+m[2].replace(/\s+$/,'');lastImg=false;continue;}}
     flushList();flushQuote();if(!para.length)paraLn=i;para.push(l);}
   if(code)out.push(code);   // ``` non refermé : dégradation propre, le contenu reste visible
   flushAll();return out;}
@@ -13566,8 +13576,8 @@ function mdRender(src,ctx){ctx=ctx||{};
     return '<figure class="md-fig md-vfig'+sz(cls,v.scale,w,al)+'" data-vid="'+esc(id)+'" data-vmime="'+esc(v.mime)+'" data-vsize="'+(v.size|0)+'"'+(dm?' data-vdw="'+(v.w|0)+'" data-vdh="'+(v.h|0)+'"':'')+'><div class="md-vbox'+(dm?' vd':'')+'">'+(dm?vidSzHtml(v.w,v.h):'')+''+(vidPosterHtml(v)||'<span class="md-vph">'+uiIcon('play',20)+'<span>Vidéo</span></span>')+'</div>'+(cap?'<figcaption>'+esc(cap)+'</figcaption>':'')+'</figure>';};
   const subHtml=it=>it.sub?'<'+it.sub.t+' class="md-'+it.sub.t+'">'+it.sub.items.map(x=>li(x)).join('')+'</'+it.sub.t+'>':'';
   const li=it=>typeof it==='string'?'<li>'+mdInline(it)+'</li>':it.task
-    ?'<li class="md-task'+(it.task.done?' done':'')+'" data-task="'+(tk++)+'"><span class="md-tkbox" aria-hidden="true">'+uiIcon('check',13,{sw:3})+'</span><span class="md-tktxt">'+mdInline(it.text)+imgsHtml(it)+subHtml(it)+'</span></li>'
-    :'<li>'+mdInline(it.text)+imgsHtml(it)+subHtml(it)+'</li>';
+    ?'<li class="md-task'+(it.task.done?' done':'')+'" data-task="'+(tk++)+'"><span class="md-tkbox" aria-hidden="true">'+uiIcon('check',13,{sw:3})+'</span><span class="md-tktxt">'+mdLiInline(it.text)+imgsHtml(it)+subHtml(it)+'</span></li>'
+    :'<li>'+mdLiInline(it.text)+imgsHtml(it)+subHtml(it)+'</li>';
   // Alignement des cellules : TABLE BLANCHE fermée au point d'insertion (défense en profondeur —
   // même idiome que la revalidation safeImg plus bas). Aucune valeur issue du texte utilisateur
   // n'atteint jamais un attribut ; le CONTENU des cellules passe par mdInline (donc esc() d'abord),
@@ -13578,7 +13588,7 @@ function mdRender(src,ctx){ctx=ctx||{};
      élément de liste, il repasse par `mdBlocks` et se rend en paragraphes et listes — rien d'autre : s'il contient un
      autre bloc (titre, tableau, code, image seule, filet, citation), il garde le rendu en ligne d'avant, à l'octet.
      Une tâche n'y est PAS cochable (le compteur `data-task` suit l'ordre du document) : son marqueur reste écrit. */
-  const qLi=it=>'<li>'+mdInline((it.task?(it.task.done?'[x] ':'[ ] '):'')+it.text)+imgsHtml(it)
+  const qLi=it=>'<li>'+mdLiInline((it.task?(it.task.done?'[x] ':'[ ] '):'')+it.text)+imgsHtml(it)
     +(it.sub?'<'+it.sub.t+' class="md-'+it.sub.t+'">'+it.sub.items.map(qLi).join('')+'</'+it.sub.t+'>':'')+'</li>';
   const qBody=L=>{const plat=()=>L.map(mdInline).join('<br>');
     if(!L.some(l=>MD_QLI_RX.test(l)))return plat();
@@ -25382,14 +25392,21 @@ function mdLiveConv(v,a){v=String(v||'');const k=mdBlkKind(v);
 const mdLiveMergeable=src=>{const k=mdBlkKind(src);return k==='p'||k==='h'||k==='list'||(k==='q'&&!mdBlkCallout(src));};
 /* Le paragraphe `cur` rejoint la fin du bloc `prev` : {lines, at} (les lignes du bloc fusionné, le curseur à la jonction dans
    son texte) ou null. Un titre n'a qu'une ligne et une puce aussi : les lignes suivantes du paragraphe restent un paragraphe
-   dessous (le format n'a pas de retour à la ligne dans un titre ni dans une puce) ; dans une citation, elles gardent « > ». */
+   dessous (un titre n'a pas de retour à la ligne) ; dans une citation, elles gardent « > » ; sous une puce, elles la
+   continuent à la ligne (A1241). */
 function mdLiveMerge(prev,cur){prev=String(prev||'').replace(/\s+$/,'');cur=String(cur||'');if(!prev.trim()||!mdLiveMergeable(prev))return null;
   const k=mdBlkKind(prev),P=prev.split('\n'),C=cur.split('\n'),last=P[P.length-1],head=P.slice(0,-1),joint=last+C[0];
   const at=(head.length?head.join('\n')+'\n':'').length+last.length,rest=C.slice(1);let lines;
   if(k==='p')lines=head.concat(joint,rest);
   else if(k==='q')lines=head.concat(joint,rest.map(l=>'> '+l));
+  else if(k==='list'){const it=[...P].reverse().find(l=>MD_LIST_RX.test(l)),pad=' '.repeat(it?it.match(MD_LIST_RX)[0].length:2);
+    lines=head.concat(joint,rest.map(l=>l.trim()?pad+l.trim():l));}   // A1241 : la suite du paragraphe continue l'élément, à la ligne
   else lines=head.concat(joint,rest.length?[''].concat(rest):[]);
   return {lines,at};}
+// A1241 : le paragraphe `cur` rattaché À LA LIGNE sous la dernière puce de la liste `prev` : {lines, at} ou null.
+function mdLiveAttach(prev,cur){prev=String(prev||'').replace(/\s+$/,'');const P=prev.split('\n'),it=[...P].reverse().find(l=>MD_LIST_RX.test(l));
+  const C=String(cur||'').split('\n').map(l=>l.trim()).filter(Boolean);if(!it||!C.length)return null;const pad=' '.repeat(it.match(MD_LIST_RX)[0].length);
+  return {lines:P.concat(C.map(l=>pad+l)),at:prev.length+1+pad.length};}
 /* A830 — UN MÉDIA INSÉRÉ DEPUIS UN BLOC OUVERT NE COUPE JAMAIS UNE LIGNE (régression d'A813 : le curseur posé au point
    touché, « Insérer › Image », une image collée ou une vidéo écrivaient `![](…)` au milieu du mot). Hors d'une liste (A772
    pose le média dans la puce) et d'un tableau, la position d'insertion est la FIN DU PARAGRAPHE courant ; sur une ligne
@@ -25435,8 +25452,10 @@ function mdListLvl(v,a,b,out){v=String(v||'');
   const ls=v.lastIndexOf('\n',a-1)+1,L=v.split('\n'),i0=v.slice(0,ls).split('\n').length-1;
   let end=v.indexOf('\n',b);if(end<0)end=v.length;let i1=i0+v.slice(ls,end).split('\n').length-1;
   if(!MD_LIST_RX.test(L[i0]))return null;
-  for(let i=i0;i<=i1;i++)if(!MD_LIST_RX.test(L[i])&&!MD_LMED_RX.test(L[i]))return null;
-  {let k=i1;while(k>i0&&!MD_LIST_RX.test(L[k]))k--;const own=mdIndOf(L[k]);while(i1+1<L.length&&MD_LMED_RX.test(L[i1+1])&&mdIndOf(L[i1+1])>own)i1++;}
+  // A1241 : une ligne de continuation (texte indenté sous l'élément) suit son élément comme un média.
+  const pend=l=>/^\s+\S/.test(l)&&!MD_LIST_RX.test(l);
+  for(let i=i0;i<=i1;i++)if(!MD_LIST_RX.test(L[i])&&!pend(L[i]))return null;
+  {let k=i1;while(k>i0&&!MD_LIST_RX.test(L[k]))k--;const own=mdIndOf(L[k]);while(i1+1<L.length&&pend(L[i1+1])&&mdIndOf(L[i1+1])>own)i1++;}
   const N=L.slice(i0,i1+1);let col=0;
   for(let i=i0;i<=i1;i++){const l=L[i],m=l.match(MD_LIST_RX);
     if(!m){if(col)N[i-i0]=' '.repeat(Math.max(0,mdIndOf(l)+col))+l.trimStart();continue;}
@@ -25516,10 +25535,14 @@ function mdMenuVal(k,ta){if(!ta||typeof ta.value!=='string')return null;const L=
   if(k==='h'){const m=/^(#{1,3})[ \t]/.exec(L[n]||'');return m?'h'+m[1].length:null;}
   if(k==='box'&&q(L[n])){while(n>0&&q(L[n-1]))n--;const m=/^[ \t]*>[ \t]?\[!\s*([A-Za-z]+)\s*\]/.exec(L[n]);return m?'c-'+m[1].toLowerCase():null;}
   return null;}
+/* A1241 — « À LA LIGNE » DANS UN ÉLÉMENT DE LISTE : la ligne suivante est une ligne de CONTINUATION de l'élément (au
+   retrait de son texte, `mdBlocks`), pas un nouvel élément. Ailleurs, un simple retour à la ligne (A829). PURE. */
+function mdBrSeg(v,a){v=String(v||'');const ln=v.slice(0,a).split('\n').length-1,it=mdListItemAt(v,ln);
+  return it?'\n'+' '.repeat(it.indent):'\n';}
 // Un geste de la barre ou du clavier (même table pour les deux).
 function mdTool(k,ta,p,takeImg){
   if(k==='out'||k==='in')mdListIndent(ta,k==='out');   // A809 : ⇤ ⇥, montrés seulement dans une liste
-  else if(k==='br'){const [a,b]=selBounds(ta);mdSplice(ta,a,b,'\n');}   // A829 : « ↵ À la ligne », même paragraphe
+  else if(k==='br'){const [a,b,v]=selBounds(ta);mdSplice(ta,a,b,mdBrSeg(v,a));}   // A829 : « ↵ À la ligne », même paragraphe ; A1241 : même élément de liste
   else if(k==='b')wrapBold(ta);
   else if(k==='i')mdWrapSel(ta,'*');
   else if(k==='mark')mdWrapSel(ta,'==');
@@ -25878,11 +25901,15 @@ const MD_LMED_RX=/^(\s+)!\[[^\]]{0,300}\]\((?:img|vid):[A-Za-z0-9_-]{1,64}\)(?:\
 /* L'élément qui porte la ligne `ln` (la ligne elle-même, ou l'élément au-dessus dont elle est le média) : {ln, n (rang
    dans son bloc, à partir de 1, toutes profondeurs), indent (retrait de son texte), text, end (dernière ligne de ses
    médias)} — ou null. */
+/* A1241 : une ligne de CONTINUATION (texte indenté sous l'élément, `mdBlocks`) lui appartient comme ses médias ; en
+   remontant, un sous-élément plus indenté qu'elle est sauté (elle continue son parent). */
 function mdListItemAt(src,ln){const L=String(src||'').split('\n');if(!(ln>=0&&ln<L.length))return null;
-  let i=ln;while(i>=0&&!MD_LITEM_RX.test(L[i])){if(!MD_LMED_RX.test(L[i]))return null;i--;}
+  let i=ln,need=Infinity;
+  while(i>=0){const mi=L[i].match(MD_LITEM_RX);if(mi){if(mi[1].length<need)break;i--;continue;}
+    const x=L[i].match(/^(\s+)\S/);if(!x)return null;need=Math.min(need,x[1].length);i--;}
   if(i<0)return null;const m=L[i].match(MD_LITEM_RX),own=m[1].length;
   const B=mdBlockRanges(src).find(r=>r.a<=i&&i<r.e),a=B?B.a:i;let n=0;for(let k=a;k<=i;k++)if(MD_LITEM_RX.test(L[k]))n++;
-  let end=i;while(end+1<L.length){const x=L[end+1].match(MD_LMED_RX);if(!x||x[1].length<=own)break;end++;}
+  let end=i;while(end+1<L.length){const y=L[end+1],x=y.match(/^(\s+)\S/);if(!x||x[1].length<=own||MD_LITEM_RX.test(y))break;end++;}
   return {ln:i,n,indent:m[0].length,text:L[i].slice(m[0].length).trim(),end};}
 // Pose les lignes média `refs` (« ![](img:ID) ») sous l'élément de la ligne `ln` : {v, ln de la dernière posée} ou null.
 function mdListMediaIns(src,ln,refs){const it=mdListItemAt(src,ln),R=(refs||[]).filter(Boolean);if(!it||!R.length)return null;
@@ -26263,6 +26290,18 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
      à moins de 400 ms — le texte du bloc précédent n'est jamais entamé par un doigt resté appuyé. Un franchissement est UN
      point de reprise : ⌘Z ou ↶ le défont d'un coup (comme une coupe, A829). */
   let bsKd=-1e9,bsGuard=0;
+  /* A1241 — ⇥ DANS UN PARAGRAPHE JUSTE SOUS UNE LISTE : il rejoint la liste, À LA LIGNE, sous sa dernière puce (ses
+     lignes deviennent des lignes de continuation de l'élément, `mdLiveAttach`) ; la liste s'ouvre, le curseur au début
+     du texte rattaché. Effacer, lui, garde la jonction stricte d'A832. */
+  const attach=(t,e)=>{const v=t.value;if(!blk||!v.trim()||mdBlkKind(v)!=='p')return false;
+    const L=lines(),R=mdBlockRanges(p.body),prv=R.filter(r=>r.e<=blk.a).pop();if(!prv||(prv.t!=='ul'&&prv.t!=='ol'))return false;
+    const m=mdLiveAttach(L.slice(prv.a,prv.e).join('\n'),v);if(!m)return false;
+    e.preventDefault();e.stopImmediatePropagation();
+    const nv=mdGlue(L.slice(0,prv.a),m.lines,L.slice(blk.a+blk.n)).join('\n');
+    said();pasted=false;if(nv!==p.body){edUndoNote();push(nv);edUndoNote();}
+    vopen=false;msel=null;sel=new Set();selMode=false;
+    const i=mdBlockRanges(p.body).findIndex(r=>r.a===prv.a);if(i<0){open=-1;paint(false);return true;}
+    open=i;paint([m.at,m.at]);undoVal=(doc.querySelector('.mdb-ta')||{}).value;return true;};
   const back=(t,e,rep)=>{const v=t.value,[a,b]=selBounds(t);if(a!==b)return false;
     // 1. Titre, citation simple, puce : redevient un paragraphe (sans quitter le bloc).
     let cv=mdLiveConv(v,a);
@@ -26287,7 +26326,7 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
     open=i;paint([at,at]);undoVal=nv!=null?(doc.querySelector('.mdb-ta')||{}).value:null;return true;};
   const enter=(t,e,maj)=>{const v=t.value,k=mdBlkKind(v),[a,b]=selBounds(t);let x=null;
     if(maj&&k!=='h'&&k!=='list')return;
-    if(maj&&k==='list'){if(mdListEnter(t))e.preventDefault();else return;}
+    if(maj&&k==='list'){const [a0,,v0]=selBounds(t);e.preventDefault();mdSplice(t,a0,b,mdBrSeg(v0,a0));return;}   // A1241 : Maj+Entrée va à la ligne DANS l'élément
     if(e.defaultPrevented){if(k!=='list'&&k!=='q')return;x=mdLiveExit(t.value,t.selectionStart,k);if(!x)return;}
     else{x=mdLiveEnter(v,a,b);if(!x)return;e.preventDefault();if(x.noop)return;}
     split(t,x);};
@@ -26365,6 +26404,7 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
       // A829 : ⌘Z dans le bloc ouvert par une coupe, avant toute frappe — la coupe se défait d'un coup (anneau de l'éditeur).
       if((e.key==='z'||e.key==='Z')&&(e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&undoVal!=null&&t.value===undoVal&&_edUndo.length){e.preventDefault();e.stopPropagation();undoVal=null;edUndoDo();return;}
       if(e.key==='Enter'&&!e.altKey){entKd=performance.now();enter(t,e,e.shiftKey);}
+      if(e.key==='Tab'&&!e.shiftKey&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&attach(t,e))return;   // A1241
       // A832 : Effacer au début du bloc. Un appui neuf lève la garde ; une répétition qui suit un franchissement est absorbée.
       if(e.key==='Backspace'&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){const now=performance.now();bsKd=now;
         if(e.repeat&&now<bsGuard){e.preventDefault();bsGuard=now+400;return;}if(!e.repeat)bsGuard=0;back(t,e,e.repeat);}});
@@ -28272,6 +28312,10 @@ function renderProtocolEdit(){
   const lvlPaint=f=>{if(!tbar||(act&&f!==act&&document.contains(act)))return;const [a,,v]=selBounds(f),ls=v.lastIndexOf('\n',a-1)+1;let e=v.indexOf('\n',a);if(e<0)e=v.length;
     const li=MD_LIST_RX.test(v.slice(ls,e)),pa=!li&&f.classList.contains('mdb-ta')&&mdBlkKind(v)==='p';
     tbar.classList.toggle('in-list',li);
+    /* A1241 : dans un élément de liste d'un bloc ouvert (sa ligne ou une ligne qui le continue), « ↵ À la ligne » va à la
+       ligne DANS l'élément ; la barre le montre aussi, mesurée de même (`in-lbr`). */
+    const lb=f.classList.contains('mdb-ta')&&mdBlkKind(v)==='list'&&!!mdListItemAt(v,v.slice(0,a).split('\n').length-1);
+    if(tbar.classList.contains('in-lbr')!==lb){tbar.classList.toggle('in-lbr',lb);const bt=tbar.querySelector('.mdt-br');if(bt)bt.setAttribute('aria-label',lb?'Aller à la ligne dans le même élément de liste':'Aller à la ligne dans le même paragraphe');requestAnimationFrame(brFit);}
     if(pa&&!tbar.classList.contains('in-para'))requestAnimationFrame(brFit);
     /* A829 : « ↵ À la ligne » dans le PARAGRAPHE d'un bloc ouvert (mise en forme en direct) — la barre ne gagne aucun pixel de
        hauteur : la touche se tait, puis le mot, puis « Encadré », tant que la rangée passerait à la ligne (mesuré). */
@@ -49680,7 +49724,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,

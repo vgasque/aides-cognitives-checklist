@@ -10053,7 +10053,7 @@
   /* A829 — « ↵ À la ligne » : seulement dans le PARAGRAPHE d'un bloc ouvert (mise en forme en direct), à la place qu'avaient
      ⇤ ⇥ dans une liste. La barre ne gagne AUCUN pixel de hauteur (`brFit`, mesuré) : br1 tait la touche, br2 le mot (le
      glyphe et le nom accessible restent), br3 le mot « Insérer » (son ＋ reste), br4 — en dernier — « Encadré ». Sous 400 de largeur effective, touche et mot se taisent d'office. */
-  .md-toolbar:not(.in-para) .mdt-brg{display:none}
+  .md-toolbar:not(.in-para):not(.in-lbr) .mdt-brg{display:none}   /* A1241 : aussi dans un élément de liste d'un bloc ouvert */
   .md-toolbar .mdt-br{gap:4px;padding:0 8px;color:var(--act);font-weight:700}
   .md-toolbar.br1 .mdt-br .kc,html.zw400 .md-toolbar .mdt-br .kc{display:none}
   .md-toolbar.br2 .mdt-w3,html.zw400 .md-toolbar .mdt-w3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

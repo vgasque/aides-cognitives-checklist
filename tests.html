@@ -1959,6 +1959,13 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   eq('A832 : jamais devant une image, un tableau, un séparateur, un encadré ou du code', ['![](img:x)','| a | b |\n|---|---|\n| 1 | 2 |','---','> [!CAUTION]\n> Alerte','```\ncode\n```'].map(s=>A.mdLiveMerge(s,'texte')), [null,null,null,null,null]);
   eq('A832 : ce qui peut recevoir un paragraphe', ['Texte','## T','- a','> q','> [!NOTE]\n> n','![](img:x)'].map(A.mdLiveMergeable), [true,true,true,true,false,false]);
   ok('A832 : un encadré se reconnaît à son marqueur', A.mdBlkCallout('> [!TIP]\n> ok')&&!A.mdBlkCallout('> citation'));
+  // A1241 — un élément de liste continue à la ligne
+  eq('A1241 : une ligne indentée sous une puce la continue (un seul bloc, un retour à la ligne)', [A.mdBlockRanges('- a\n  b\n- c').map(r=>r.t+r.a+'-'+r.e).join(' '),A.mdRender('- a\n  b\n- c').replace(/\s+/g,' ')], ['ul0-3','<ul class="md-ul"><li>a<br>b</li><li>c</li></ul>']);
+  eq('A1241 : non indentée, ou après une ligne vide, elle reste un paragraphe', [A.mdBlockRanges('- a\nb').map(r=>r.t).join(' '),A.mdBlockRanges('- a\n\n  b').map(r=>r.t).join(' ')], ['ul p','ul p']);
+  eq('A1241 : mdListItemAt — une ligne de continuation appartient à son élément, sa fin la couvre', [A.mdListItemAt('1. a\n   b\n2. c',1),A.mdListItemAt('1. a\n   b\n2. c',0).end].map(x=>x&&x.ln!=null?x.ln:x), [0,1]);
+  eq('A1241 : « À la ligne » dans une puce : au retrait de son texte ; ailleurs : un retour simple', [A.mdBrSeg('- a',3),A.mdBrSeg('1. a\n   b',9),A.mdBrSeg('Texte',5)], ['\n  ','\n   ','\n']);
+  eq('A1241 : un paragraphe fusionné dans une liste la continue à la ligne', A.mdLiveMerge('- a\n- b','c\nd'), {lines:['- a','- bc','  d'],at:7});
+  eq('A1241 : ⇥ rattache un paragraphe sous la dernière puce, à la ligne', A.mdLiveAttach('- a\n- b','c\nd'), {lines:['- a','- b','  c','  d'],at:10});
   // A829 — Entrée dans un bloc ouvert (mise en forme en direct) : la règle par nature de bloc
   group('A829-A830 — Entrée termine le bloc et ouvre le suivant ; un média ne coupe jamais une ligne (v5.160)');
   eq('A829 : nature du bloc d’après sa première ligne', ['## T','Texte','- a','1. a','> [!WARNING]','```','| a |','![](img:x)','---'].map(A.mdBlkKind), ['h','p','list','list','q','code','other','other','other']);
