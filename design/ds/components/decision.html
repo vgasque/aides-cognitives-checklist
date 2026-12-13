@@ -3661,10 +3661,10 @@
   /* Une AIDE : la méta se lit d'un trait (bibliothèque · catégorie · validation · état) ; le protocole garde ses chips. */
   body.view-read .read-meta{display:block;padding:0 8px;font-size:var(--t-meta);line-height:1.5;color:var(--ink-2)}
   body.view-read .read-meta :is(.tag,.status-tag,.card-date){display:inline;padding:0;border-radius:0;background:none;color:var(--ink-2);font-weight:600;font-size:var(--t-meta);font-family:inherit}
-  /* A1231 : la pastille n'est pas dessinée ici (`inline`, sans contenu : 0 px) ; sa marge de 4 px n'alignait que la PREMIÈRE ligne
+  /* A1232 : la pastille n'est pas dessinée ici (`inline`, sans contenu : 0 px) ; sa marge de 4 px n'alignait que la PREMIÈRE ligne
      sur le titre — une ligne coupée partait 4 px plus à gauche. L'alignement vient du rembourrage, pour toutes les lignes. */
   body.view-read .read-meta .tag.cat .cat-dot{display:none}
-  /* A1231 : le point porte la SEULE coupure de la ligne — une espace ordinaire derrière lui, en `white-space:normal`.
+  /* A1232 : le point porte la SEULE coupure de la ligne — une espace ordinaire derrière lui, en `white-space:normal`.
      Les informations sont des atomes insécables (A1145) et collées sans espace dans le HTML : sans cette coupure, la
      ligne ne passait jamais à la ligne et « à relire », « exemple » (qui se touche) sortaient de l'écran à 320-430 px.
      La coupure vient APRÈS le point : une ligne coupée finit par « · », la suivante commence au mot (A621). */
@@ -8491,7 +8491,7 @@
   .ai-card>.ai-body{padding:4px;margin:-4px;scroll-padding-block:4px}
   /* Tout ce qui n'est pas le corps est FIXE : l'en-tête, le sélecteur de type de « Créer », le
      champ de filtre des sélecteurs, le pied d'actions et la note de bas de fenêtre. */
-  /* A1231 : MÊMES éléments qu'avec `.ai-card:has(>.ai-body)>:not(.ai-body)` — un frère avant ou après le corps nommé —,
+  /* A1232 : MÊMES éléments qu'avec `.ai-card:has(>.ai-body)>:not(.ai-body)` — un frère avant ou après le corps nommé —,
      mais sans `:has()` sur le PARENT : ce sujet universel faisait recalculer le style de tout le document à chaque
      insertion dans la page (mesuré : 3,4 ms par mesure fantôme de la capsule, 1,4 ms avec ce sélecteur ; 31 recalculs
      au démarrage d'une session). */

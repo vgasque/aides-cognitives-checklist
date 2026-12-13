@@ -1,7 +1,7 @@
 # Journal des modifications
 
-## [6.30.1] — 2026-12-13
-Audit de réactivité, mesuré avant et après (A1231, `docs/decisions/lot-v6-30-1.md`). Rien à faire sur le serveur ;
+## [6.30.2] — 2026-12-13
+Audit de réactivité, mesuré avant et après (A1232, `docs/decisions/lot-v6-30-2.md`). Rien à faire sur le serveur ;
 aucun changement du modèle.
 
 - **Démarrer une session est plus rapide** : une règle de style des fenêtres (`:has()` sur le parent) faisait
@@ -14,6 +14,16 @@ aucun changement du modèle.
 - **Non corrigé, à décider** : `index.html` pèse 1,23 Mo compressé à chaque mise à jour, dont la moitié de
   commentaires ; les retirer demande une étape de construction que la doctrine refuse.
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
+## [6.30.1] — 2026-12-13
+Le minuteur qu'on arme entre toujours en fondu dans la capsule (A1231, `docs/decisions/lot-v6-30-1.md`). Rien à faire
+sur le serveur ; aucun changement du modèle.
+
+- **Le fondu d'entrée survit à une réécriture de la capsule** : quand deux peintures se suivaient avant la première
+  image, le segment du minuteur armé apparaissait sans son entrée de 140 ms. Le drapeau d'entrée tombe désormais quand
+  l'animation démarre, plus quand la classe est posée ; en mouvement réduit, rien ne change.
+- **Témoin** : la section « le minuteur armé rejoint la capsule » d'`audit-doctrine` joue cette course à chaque passe
+  (rouge sur la v6.30.0, vert ici). Elle avait rougi une fois en CI sur la v6.28.3.
 
 ## [6.30.0] — 2026-12-13
 La liste des éléments suivis par la veille : une page, rangée par état, avec un réglage en lot (A1229,
@@ -291,24 +301,4 @@ change.
 - **Moins d'ambre** : un minuteur cyclique lancé par la coche (le cycle RCP) n'est plus signalé en ambre ; relancé
   par un geste, il garde son avertissement.
 - **Plus court** : 508 px pour l'Adrénaline de l'ACR d'exemple, contre 1 056.
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.23.1] — 2026-12-10
-Retour de l'auteur sur la v6.23.0 : « Terminé » sur le compteur ouvert depuis « Revient » fermait toutes les
-fenêtres. Le même défaut a été cherché dans toute l'app (A1198, `docs/decisions/lot-v6-23-1.md`). Rien à faire sur le
-serveur ; aucun changement du modèle.
-
-- **Une fenêtre ouverte depuis une autre y revient.** Depuis la feuille d'une étape, « Revient » ouvre le compteur ;
-  « Terminé », ✕ ou Échap ramènent à l'étape. Même chose dans l'autre sens, du compteur vers l'étape (« compté
-  par »). Le retour ne remonte que d'une fenêtre.
-- **Deux autres cas du même type corrigés.** « Écrire une remarque dans son suivi », à la fin d'une séance
-  d'« Apprendre », s'ouvre au-dessus de la séance au lieu de la remettre à zéro. « Gérer les catégories », ouvert
-  depuis la feuille « Affichage », y revient.
-- **Ce qui ne change pas** : quatre fenêtres mènent à un autre lieu et ne sont pas des sous-fenêtres. Ce sont la page
-  Veille depuis « Veille et IA », « Se connecter » depuis « Où sont mes données », « Rejoindre une session » et
-  « Revoir l'accueil ».
-- **La feuille d'une étape suit les maquettes de la piste A** sur trois points :
-  - la rangée « Revient » dit « pour les 2 étapes qui le comptent » ;
-  - le titre « Quand la proposer » ne porte plus « · le bloc se répète » ;
-  - une phrase sous la liste « Revient » rappelle les choix possibles.
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.

@@ -6449,7 +6449,11 @@ await sec('v5.6 · le minuteur armé rejoint la capsule, et le quai annonce ce q
       window.__segInH=h;document.addEventListener('animationstart',h,true);
       const b=[...document.querySelectorAll('.rt-dock button')]
       .find(x=>/^Démarrer/.test((x.textContent||'').trim()));
-      if(!b)throw new Error('bouton Démarrer introuvable');b.click();});
+      if(!b)throw new Error('bouton Démarrer introuvable');b.click();
+      /* LA COURSE, JOUÉE À CHAQUE FOIS : une seconde peinture dans la même tâche réécrit la capsule avant la
+         première image. Le drapeau d'entrée tombait à la pose de la classe, le nœud marqué partait sans avoir
+         joué, et le segment neuf entrait sans fondu (rouge de la CI sur la v6.28.3, « marques 0 »). */
+      _rtsHtml='';updateRtStrip(Date.now());});
     /* ⚠ LA CLASSE EST RETIRÉE PAR `animationend` : un témoin qui la cherche APRÈS une pause mesure
        sa propre lenteur (50 ms suffisaient seul, pas sous charge). D'où la capture à la naissance,
        ci-dessus ; la pause ne sert plus qu'à laisser le quai se poser avant de lire segments et rappel. */
@@ -19331,8 +19335,8 @@ await sec('A1229 · « Éléments suivis » : sections par état, recherche, ré
     z.mots==='Suivre|Arrêter'&&z.noms==='Automatique|Pas de veille'&&z.ligne&&z.dedans&&z.deborde<=0,JSON.stringify(z));
   await page.close();
 });
-/* A1231 — RÉACTIVITÉ ET LIGNE D'INFORMATION (lot-v6-30-1.md). Deux défauts mesurés avant correction. */
-await sec('v6.30.1 · A1231 — la ligne d’information d’une aide tient dans l’écran ; le corps des fenêtres sans :has() parent', async () => {
+/* A1232 — RÉACTIVITÉ ET LIGNE D'INFORMATION (lot-v6-30-2.md). Deux défauts mesurés avant correction. */
+await sec('v6.30.2 · A1232 — la ligne d’information d’une aide tient dans l’écran ; le corps des fenêtres sans :has() parent', async () => {
   const page=await br.newPage({viewport:{width:320,height:700},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);
@@ -19349,19 +19353,19 @@ await sec('v6.30.1 · A1231 — la ligne d’information d’une aide tient dans
       const h=document.querySelector('#main .read-head h2'),g=document.createRange();g.selectNodeContents(h.firstChild);
       const bords=[...L.entries()].sort((a,b)=>a[0]-b[0]).map(([,v])=>+(v+x0-g.getClientRects()[0].left).toFixed(1));
       return {bords,deborde:e.scrollWidth-e.clientWidth,hors:k.filter(c=>c.getBoundingClientRect().right>innerWidth+0.5).map(c=>c.textContent.trim()),lignes:L.size,tetes};});
-    t(`A1231 · ${W} px : la ligne d’information ne sort pas de l’écran (« exemple », qui se touche, compris)`,m.deborde<=0&&m.hors.length===0,JSON.stringify(m));
-    t(`A1231 · ${W} px : une ligne coupée commence au mot, jamais au « · »`,m.tetes.every(x=>x<=2),JSON.stringify(m));
-    t(`A1231 · ${W} px : chaque ligne de l’information part du bord du titre`,m.bords.every(x=>Math.abs(x)<=0.5),JSON.stringify(m));
+    t(`A1232 · ${W} px : la ligne d’information ne sort pas de l’écran (« exemple », qui se touche, compris)`,m.deborde<=0&&m.hors.length===0,JSON.stringify(m));
+    t(`A1232 · ${W} px : une ligne coupée commence au mot, jamais au « · »`,m.tetes.every(x=>x<=2),JSON.stringify(m));
+    t(`A1232 · ${W} px : chaque ligne de l’information part du bord du titre`,m.bords.every(x=>Math.abs(x)<=0.5),JSON.stringify(m));
   }
   /* 2. Le corps nommé d'une fenêtre : ses frères (avant ET après) restent fixes, le corps seul cède. (Les cartes SANS
-        corps : l'équivalence avec l'ancien sélecteur a été mesurée sur toutes les cartes du document, lot-v6-30-1.md.) */
+        corps : l'équivalence avec l'ancien sélecteur a été mesurée sur toutes les cartes du document, lot-v6-30-2.md.) */
   const c=await page.evaluate(()=>{const o={avec:[],sans:[]};for(const card of document.querySelectorAll('.ai-card')){const b=card.querySelector(':scope>.ai-body');
     for(const k of card.children){const f=getComputedStyle(k).flexShrink;if(b)o.avec.push(k===b?(f==='1'?'ok':'corps '+f):(f==='0'?'ok':(k.className||k.tagName)+' '+f));}}
     const pas=a=>a.filter(x=>x!=='ok');return {n:o.avec.length,avec:pas(o.avec)};});
-  t('A1231 · fenêtre à corps nommé : ses frères, avant comme après, restent fixes ; le corps seul rétrécit',c.n>20&&c.avec.length===0,JSON.stringify(c));
+  t('A1232 · fenêtre à corps nommé : ses frères, avant comme après, restent fixes ; le corps seul rétrécit',c.n>20&&c.avec.length===0,JSON.stringify(c));
   /* 3. Aucune règle ne reprend la forme coûteuse. */
   const has=await page.evaluate(()=>{let n=0;const w=l=>{for(const r of l){if(r.cssRules&&!r.selectorText)w(r.cssRules);else if(r.selectorText&&/\.ai-card:has\(/.test(r.selectorText)&&/>\s*:not\(\.ai-body\)/.test(r.selectorText))n++;}};for(const s of document.styleSheets)w(s.cssRules);return n;});
-  t('A1231 · plus de `.ai-card:has(>.ai-body)>:not(.ai-body)` dans la feuille',has===0,String(has));
+  t('A1232 · plus de `.ai-card:has(>.ai-body)>:not(.ai-body)` dans la feuille',has===0,String(has));
   await page.close();
 });
 const bilanSec=sec.bilan();
