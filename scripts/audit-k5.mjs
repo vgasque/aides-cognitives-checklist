@@ -788,7 +788,7 @@ const W=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   /* (2) UN CYCLE, LUI, GARDE LE CHAMP. */
   await cree('interval');
   const cyc=[...document.querySelectorAll('.tmr[data-ti]')].pop();
-  const cycle={due:!!document.querySelector('#tmSetBody [data-tms="onDue"]'),vu:vuR(cyc)};
+  const cycle={due:!!document.querySelector('#tmSetBody [data-tmsrow="due"]'),vu:vuR(cyc)};   // A1227 : le champ vit dans sa rangée
   /* (3) LA CIBLE DE DÉFILEMENT DISTINGUE minuteur et compteur — ils partagent `.tmr` (A938 ; `.tmedit` avant).
      L'ORDRE DU CONTRÔLE EST LE CONTRÔLE : les compteurs sont rendus APRÈS les minuteurs, donc la
      dernière rangée de la section est un COMPTEUR. Créer un compteur en dernier ne prouverait
@@ -807,9 +807,11 @@ const W=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
      — une page et une feuille n'ont pas le même champ, deux champs voisins d'une même feuille si. On mesure ce que
      v4.78.0 promettait : pas la bordure « inset » du navigateur, mais le filet, le rayon et le fond du voisin. */
   await cree('counter');
+  /* A1227 : une rangée ouverte à la fois — le gabarit du Nom est relevé, puis la rangée « Bouton » ouverte. */
+  const ref=(({borderTopLeftRadius,borderTopWidth,backgroundColor})=>({borderTopLeftRadius,borderTopWidth,backgroundColor}))(getComputedStyle(document.getElementById('tmsNom')));
+  document.querySelector('#tmSetBody [data-tmsrow="btn"]').click();await __acCalme(250);
   const num=document.querySelector('#tmSetBody input[type=number]');
   const cs=getComputedStyle(num);
-  const ref=getComputedStyle(document.getElementById('tmsNom'));
   const champ={hauteur:Math.round(num.getBoundingClientRect().height)>=44,
     rayon:parseFloat(cs.borderTopLeftRadius)>=8&&cs.borderTopLeftRadius===ref.borderTopLeftRadius,
     largeurFilet:Math.round(parseFloat(cs.borderTopWidth))-Math.round(parseFloat(ref.borderTopWidth))+1,   // = 1 si même filet que le champ de référence
