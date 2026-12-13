@@ -4453,15 +4453,13 @@
   .es-h{color:var(--ink-soft);font-size:var(--t-item)}
   .es-mv.grabbed{background:var(--primary-soft);box-shadow:inset 0 0 0 2px var(--act)}
   .es-mv.grabbed .es-h{color:var(--act)}
-  .esl-grp>.ed-drop{width:calc(100% - 16px);margin:6px 8px}
-  .es-mvl>.ed-drop{margin:4px 0}
   .ed-struct .eds-row.es-mv{grid-template-columns:24px minmax(0,1fr) auto}
   .ed-struct .eds-row.es-mv .eds-n{grid-row:auto}   /* A808 : une seule ligne en tri — le « span 2 » de la rangée à compte centrait le numéro sur une ligne vide */
   /* A521 : UN BLOC SUR SA PAGE. Vue d'ensemble (`ed-ov`) : les blocs vivent dans la liste, « Prise en charge » se
      retire ; page d'un bloc (`ed-focus`) : seul le bloc `.ed-cur` reste, avec la porte « Ajouter ». */
   body.view-edit.ed-ov .ed-pec{display:none}
-  body.view-edit.ed-focus #main>:not(.read-grid):not(.ed-pec):not(.ed-door),
-  body.view-edit.ed-focus .ed-cockpit>.read-main>:not(.ed-pec):not(.ed-door),
+  body.view-edit.ed-focus #main>:not(.read-grid):not(.ed-pec):not(.ed-door):not(.ed-grab),
+  body.view-edit.ed-focus .ed-cockpit>.read-main>:not(.ed-pec):not(.ed-door):not(.ed-grab),
   body.view-edit.ed-focus .ed-pec>:not(.ed-cur){display:none}
   /* A521 : la colonne Structure (≥ 1200 px) prend le dessin de la maquette — intitulé en phrase, rangée sur deux
      lignes (titre, compte), sans filet ; le bloc ouvert est surligné, son numéro plein. */
@@ -6151,19 +6149,24 @@
      bornée à six ; `transform`/`opacity` SEULEMENT (check-anim), inerte sous reduced-motion.
      Détail : doctrine-css.md C90. */
   @media (prefers-reduced-motion:no-preference){
-    .ed-drop{animation:dropIn .18s cubic-bezier(.2,0,0,1) both;animation-delay:calc(var(--i,0) * 22ms)}
     :is(.blk,.li,.tmr,.mdb).grabbed{animation:grabWake .5s cubic-bezier(.3,.05,.3,1)}
     .ed-grab{animation:grabBanIn .22s cubic-bezier(.2,0,0,1)}
   }
-  @keyframes dropIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
   @keyframes grabWake{0%{transform:none}22%{transform:rotate(-.7deg) scale(1.015)}55%{transform:rotate(.4deg) scale(1.006)}80%{transform:rotate(-.15deg)}100%{transform:none}}
   @keyframes grabBanIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
-  .ed-drop{display:block;width:100%;min-height:44px;margin:6px 0;border:1.5px dashed var(--act);border-radius:var(--r-1);
-    background:var(--work);color:var(--act);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
-  .ed-drop:hover{background:var(--primary-soft)}
-  .ed-drop:focus-visible{outline:2px solid var(--act);outline-offset:2px}
-  .ed-drop.warn{border-color:var(--warn-line);color:var(--warn)}
-  .ed-drop.warn:hover{background:var(--warn-soft)}
+  /* A1246 — LE GLISSER POSE SUR UNE LIGNE. Les destinations « Poser ici » ne sont plus dessinées : chaque `.ed-drop` est un
+     REPÈRE sans hauteur (la page ne s'allonge plus quand on prend un objet), et la ligne `#glLine` (le dessin d'A776) se
+     cale sur le repère le plus proche du pointeur, du doigt ou des flèches. Au doigt, hors glisser, elle porte le seul
+     bouton « Poser ici ». Détail : lot-v6-37.md. */
+  .ed-drop{display:block;width:100%;height:0;min-height:0;margin:0;padding:0;border:0;overflow:hidden;visibility:hidden}
+  .gl-pose{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-height:44px;padding:0 24px;border:0;border-radius:999px;background:var(--act);color:var(--on-primary);
+    font-family:inherit;font-size:var(--t-item);font-weight:700;box-shadow:var(--shadow-float);pointer-events:auto;cursor:pointer;white-space:nowrap}
+  .gl-pose:focus-visible{outline:2px solid var(--act);outline-offset:3px}
+  .gl-line.gl-tap .mdd-lbl{display:none}   /* au doigt, le bandeau dit la destination : le bouton suffit sur la ligne */
+  .gl-chip{position:absolute;left:0;bottom:58px;max-width:260px;padding:8px 12px;border-radius:var(--r-2);background:var(--work);border:1.5px solid var(--act);color:var(--ink);
+    font-size:var(--t-body);font-weight:700;box-shadow:var(--shadow-float);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.gl-lift,html.gl-lift *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  @media (pointer:coarse){.md-doc .mdb:not(.on){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
   /* LE GLYPHE ⠿ EST DU TEXTE, PAS UN ORNEMENT (v4.75.0, trouvé par `audit-a11y`). Les trois
      poignées étaient en `--ink-3` — mesuré 2,62:1, sous le seuil AA de 4,5:1 — alors que la règle
      est écrite depuis la v4.5 : « --ink-3 est DÉCORATIF seulement, jamais une couleur de TEXTE ;
@@ -9824,6 +9827,7 @@
   .md-doc .mdb-ta{display:block;width:100%;min-height:44px;box-sizing:border-box;resize:none;overflow:hidden;padding:6px 10px;border:1.5px solid var(--act);border-radius:var(--r-1);font-weight:400;
     background:var(--work);color:var(--ink);font-family:var(--f-ui);font-size:var(--t-item);line-height:1.55}   /* A550 : Plex Mono n’est embarquée qu’en 600 — un champ d’écriture se lit en police d’interface */
   @media (pointer:coarse){.md-doc .mdb-ta{font-size:16px}}   /* règle 9 : sous 16 px, Safari iOS zoome au focus */
+  @media (hover:hover) and (pointer:fine){.md-doc .mdb-ta{min-height:0}}   /* A1248 : à la souris, le champ a la hauteur de son texte — 44 px est la cible du doigt */
   /* A843 : le champ (et son calque) à la taille et la graisse du titre qu'il écrit ; au doigt, jamais sous 16 px. */
   .md-doc .mdb-hlw.ta-h1 :is(.mdb-ta,.md-hl){font-size:var(--t-step-l);font-weight:800;line-height:1.3}
   .md-doc .mdb-hlw.ta-h2 :is(.mdb-ta,.md-hl){font-size:var(--t-step);font-weight:800;line-height:1.3}
@@ -10033,7 +10037,9 @@
     mask-image:linear-gradient(90deg,var(--ink) calc(100% - 24px),transparent);-webkit-mask-image:linear-gradient(90deg,var(--ink) calc(100% - 24px),transparent)}
   html.zw560 .md-toolbar .mdt-scr::-webkit-scrollbar{display:none}
   html.zw560 .md-toolbar .mdt-scr>*{flex:none}
-  html.zw560 .md-toolbar :is(.mdt-end,.mdt-fin){flex:none;margin-left:0}
+  html.zw560 .md-toolbar :is(.mdt-blk,.mdt-end,.mdt-fin){flex:none;margin-left:0}   /* A1243 : « ⋯ » sort de la bande qui défile */
+  html.zw560 .md-toolbar .mdt-more{min-width:40px}
+  html.zw560 .md-toolbar .mdt-scr{padding-right:24px}   /* A1243 : le dernier outil sort du bord fondu */
   html.zw560 .md-toolbar .mdt-w2,html.zw560 .md-toolbar .mdt-w4{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   html.zw560 .md-toolbar .mdt-ins{min-width:40px;padding:0;justify-content:center}
   html.zw560 .md-toolbar .mdt-ok{min-width:40px;padding:0;justify-content:center}
@@ -10103,7 +10109,16 @@
   /* Le bloc où l'on écrit, dans l'aperçu : registre « bloc courant » (bleu doux, sans aplat fort). */
   .md-here{background:color-mix(in srgb,var(--act) 8%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--act) 8%,transparent);border-radius:3px}
   .md-preview [data-ln],#editSide .ep-md [data-ln]{cursor:pointer}
+  /* A1249 : au téléphone, le mode Markdown tient sa tête sur UNE rangée (« ≡ ⌄ » · Écrire | Aperçu · l'interrupteur) et le
+     champ prend la hauteur de l'écran — il montrait treize lignes sous trois rangées. */
+  html.zw560 .md-ed:not(.mdl) .md-head{flex-wrap:nowrap;gap:6px}
+  html.zw560 .md-ed:not(.mdl) .md-head .md-plan-g{flex:none}
+  html.zw560 .md-ed:not(.mdl) .md-head .md-plan-t{display:none}
+  html.zw560 .md-ed:not(.mdl) .md-head .md-seg{flex:1 1 0;width:auto;min-width:0}
+  html.zw560 .md-ed:not(.mdl) .md-head .md-live{flex:none;white-space:nowrap}
+  html.zw560 .md-ed:not(.mdl)>label .hint{display:none}
   @media (max-width:779.98px){
+    #p-body{min-height:calc(60dvh / var(--zf,1))}
     .md-ed.md-pv :is(.md-toolbar,.md-wpane){display:none}
     .md-ed:not(.md-pv) .md-ppane{display:none}
     .md-ed.md-pv .md-prev-h{display:none}

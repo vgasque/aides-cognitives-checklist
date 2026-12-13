@@ -10326,6 +10326,9 @@ t('A793 · téléphone · « 1ʳᵉ colonne en en-tête » choisi dans « ⋯ »
 await page.evaluate(()=>document.documentElement.classList.add('tbl-libre'));await calme(page,150);const lib=await st();await page.evaluate(()=>document.documentElement.classList.remove('tbl-libre'));
 t('A793 · téléphone · « Tout défile » (Moi › Affichage) libère aussi la colonne de la grille',lib==='relative/relative',lib);
 await page.tap('#mdToolModal .ai-top [data-mdtw="x"]');await calme(page,400);
+{const q=await page.evaluate(()=>({q:document.getElementById('confirmModal').classList.contains('on'),g:document.getElementById('mdToolModal').classList.contains('on')}));
+ t('A1247 · téléphone · quitter une grille modifiée demande d’abord (la fenêtre reste dessous)',q.q&&q.g,JSON.stringify(q));
+ await page.tap('#confirmYes');await calme(page,400);}
 await page.evaluate(async()=>{document.querySelectorAll('#mdDoc table')[1].closest('.mdb').querySelector('.md-tw').click();await __acCalme(500);});
 await page.tap('#mdToolModal .mdg-thumb [data-mdtw="plus"]');await calme(page,400);
 const f=await page.evaluate(()=>({n:document.querySelectorAll('.popmenu [data-pickopt]').length,filtre:!!document.querySelector('.popmenu .catmenu-filter'),cell:!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('input,textarea'))}));
@@ -10388,7 +10391,8 @@ await sec('Éditeur · A561 toucher à côté annule le déplacement', async () 
   await calme(page, 500);
   await page.evaluate(async()=>{document.querySelector('#mdDoc [data-mdbgrab="2"]').click();await __acCalme(150);document.querySelector('.popmenu [data-pickopt="mv"]').click();});await calme(page, 200);   // A833 : ⠿ → menu → « Déplacer »
   const b0=await page.evaluate(()=>!!document.querySelector('#mdDoc .ed-grab'));
-  {const r=await page.evaluate(()=>{const e=document.querySelector('#mdDoc .mdb[data-mdb="0"]').getBoundingClientRect();return {x:Math.round(e.left+e.width/2),y:Math.round(e.top+e.height/2)};});
+  // A1246 : dans le document, un clic POSE sur la ligne visée ; c'est le clic HORS du document qui repose l'objet (ici, la marge de la page).
+  {const r=await page.evaluate(()=>{const e=document.querySelector('#mdDoc .mdb[data-mdb="0"]').getBoundingClientRect(),c=document.querySelector('.md-ed').getBoundingClientRect();return {x:Math.max(2,Math.round(c.left-12)),y:Math.round(e.top+e.height/2)};});
    await page.mouse.click(r.x,r.y);}
   await calme(page, 250);
   const b1=await page.evaluate(()=>({mode:!!document.querySelector('#mdDoc .ed-grab'),ouvert:!!document.querySelector('#mdDoc .mdb-ta'),corps:state.pdraft.body,plan:document.querySelector('[data-mdplan]').disabled}));
@@ -10397,7 +10401,7 @@ await sec('Éditeur · A561 toucher à côté annule le déplacement', async () 
    await page.mouse.click(r.x,r.y);}
   await calme(page, 250);
   const b2=await page.evaluate(()=>state.pdraft.body.split('\n')[0]);
-  t('A561 · référence : un bloc pris, un clic sur un autre bloc le repose sans l\'ouvrir ni rien déplacer',
+  t('A561 (A1246) · référence : un bloc pris, un clic hors du document le repose sans rien ouvrir ni déplacer',
     b0&&!b1.mode&&!b1.ouvert&&b1.corps==='## A\n\nUn.\n\nDeux.'&&!b1.plan,JSON.stringify(b1));
   t('A561 · … et poser sur une cible déplace toujours',b2==='Deux.',b2);
   await page.close();
@@ -16828,7 +16832,7 @@ for(const W of [1280,390]){const pg=await proto819(W,W<500?844:900,corps);
   const t1=await tt();await pg.keyboard.press('Escape');await calme(pg,400);const t2=await tt();
   const tete=await pg.evaluate(()=>{const h=document.querySelector('.md-ed .md-head');const f=new Set([...h.querySelectorAll('*')].filter(e=>e.children.length===0&&e.textContent.trim()&&e.getClientRects().length).map(e=>getComputedStyle(e).fontSize));
     return {h:Math.round(h.getBoundingClientRect().height),tailles:[...f].join(' '),aide:!!document.querySelector('.md-ed .md-tap'),entete:[...document.querySelector('header.bar').classList].filter(c=>/plan-ed/.test(c)).join('')};});
-  t(`A839 · ${W} px · bloc ouvert : les outils à la place de la tête ; refermé, rien ne bouge (avant : −46 px)`,etat.outils&&!etat.tete&&Math.abs(t2.y-t1.y)<=1,JSON.stringify({etat,ouvrir:t1.y-t0.y,refermer:t2.y-t1.y}));
+  t(`A839 · ${W} px · bloc ouvert : les outils à la place de la tête ; refermé, la page est revenue où elle était (A1248 : un cycle laissait 13 px)`,etat.outils&&!etat.tete&&Math.abs(t2.y-t0.y)<=1,JSON.stringify({etat,ouvrir:t1.y-t0.y,refermer:t2.y-t1.y,cycle:t2.y-t0.y}));
   t(`A839 · ${W} px · la tête : une rangée de 40 px, une seule taille (13,5), plus de ligne d’aide ; refermé, l’en-tête rend le titre`,tete.h>=40&&tete.h<=42&&tete.tailles==='13.5px'&&!tete.aide&&!tete.entete,JSON.stringify(tete));
   await pg.evaluate(()=>scrollTo(0,0));await calme(pg,250);const g2=await ligne(pg,'^Gaz');
   if(W<500)await pg.touchscreen.tap(g2.x+30,g2.y+8);else await pg.mouse.click(g2.x+30,g2.y+8);await calme(pg,400);
@@ -17250,6 +17254,116 @@ await sec('Éditeur · A1240 glisser une vignette d’« Images du texte » dans
   t('A1240 · lâchée, un passage de la MÊME image est écrit là ; aucune image neuve',r.body==='## A\n\nPara un.\n\n![](img:i2)\n\n![Écho](img:i1)\n\n## B\n\nFin.'&&r.n===2,JSON.stringify(r));
   t('A1240 · le glisser se termine : rien de retenu, la ligne retirée',r.ici===null&&!r.ligne,JSON.stringify(r));
   await page.close();
+});
+
+/* ══ A1243-A1250 — L'AUDIT DE L'ÉDITEUR DE PROTOCOLE ; LE GLISSER POSE SUR UNE LIGNE ═══════════════════════════════════
+   Les entrées sont de VRAIES touches, de vrais clics et de vrais touchers : un clic programmatique garde l'ancienne voie
+   (repère cliqué) et ne prouverait rien du moteur. L'appui long passe par CDP (Chromium seul) ; sous WebKit, ce témoin
+   est annoncé non joué. */
+await sec('Éditeur · A1243-A1250 clavier d’un bloc à l’autre, focus après ↶, glisser sur une ligne (souris, clavier, doigt), « Tableau » qui demande', async () => {
+  const B='# Titre\n\nUn.\n\nDeux.\n\nTrois.\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\nFin.';
+  const ouvre=(page,body,live)=>page.evaluate(async([body,live])=>{try{if(live)localStorage.removeItem('ac-mdlive');else localStorage.setItem('ac-mdlive','0');}catch(e){}
+    const id='p1243'+Math.random().toString(36).slice(2,6);protocols.push(migrateProtocol({id,title:'Témoin A1243',body}));await openProtocolEdit(id);await __acCalme(600);},[body,live]);
+  const etat=page=>page.evaluate(()=>{const o=document.querySelector('#mdDoc .mdb.on'),ta=o&&o.querySelector('.mdb-ta'),a=document.activeElement;
+    return {ouvert:o?+o.dataset.mdb:-1,car:ta?ta.selectionStart:null,champ:!!ta&&a===ta,crayon:a&&a.dataset&&a.dataset.mdbopen!=null?+a.dataset.mdbopen:-1,corps:state.pdraft.body,pris:!!document.querySelector('#mdDoc .ed-grab')};});
+  const milieu=(page,sel)=>page.evaluate(sel=>{const r=document.querySelector(sel).getBoundingClientRect();return {x:r.left+Math.min(160,r.width/2),y:r.top+r.height/2,t:r.top,b:r.bottom};},sel);
+  {const page=await br.newPage({viewport:{width:1280,height:900}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);await ouvre(page,B,true);
+    // A1244 — d'un bloc à l'autre
+    {const m=await milieu(page,'#mdDoc .mdb[data-mdb="1"]');await page.mouse.click(m.x,m.y);await calme(page,300);}
+    await page.keyboard.press('Control+End');await page.keyboard.press('ArrowDown');await calme(page,250);const k1=await etat(page);
+    await page.keyboard.press('ArrowUp');await calme(page,250);const k2=await etat(page);
+    t('A1244 · ↓ à la fin du bloc ouvert ouvre le suivant, curseur au début ; ↑ au début revient, curseur à la fin',k1.ouvert===2&&k1.car===0&&k1.champ&&k2.ouvert===1&&k2.car===3,JSON.stringify([k1.ouvert,k1.car,k2.ouvert,k2.car]));
+    await page.keyboard.press('Alt+ArrowDown');await calme(page,250);const k3=await etat(page);
+    t('A1244 · ⌥↓ déplace le bloc ouvert d’un cran, il reste ouvert',/^# Titre\n\nDeux\.\n\nUn\./.test(k3.corps)&&k3.ouvert===2&&k3.champ,JSON.stringify(k3));
+    await page.keyboard.press('Alt+ArrowUp');await calme(page,250);
+    // A1245 — une coupe annulée rend le bloc et le curseur
+    await page.keyboard.press('Home');await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');await calme(page,300);const c1=await etat(page);
+    await page.keyboard.press('Control+z');await calme(page,400);const c2=await etat(page);
+    t('A1245 · une coupe annulée (⌘Z) rouvre le bloc, le curseur là où l’on avait coupé — le focus n’est plus perdu',c1.corps!==B&&c2.corps===B&&c2.ouvert===1&&c2.champ&&c2.car===1,JSON.stringify([c1.ouvert,c2]));
+    await page.keyboard.press('Escape');await calme(page,250);const e1=await etat(page);
+    await page.keyboard.press('ArrowDown');await calme(page,150);const e2=await etat(page);
+    t('A1244 · bloc refermé, le focus est sur son crayon ; ↓ passe au crayon du bloc suivant',e1.ouvert<0&&e1.crayon===1&&e2.crayon===2,JSON.stringify([e1.crayon,e2.crayon]));
+    // A1243 — ⌘Z dans la foulée d'un geste (moins de 420 ms)
+    await page.keyboard.press('Delete');const zm=await etat(page);await page.keyboard.press('Control+z');await calme(page,400);const z=await etat(page);   // horloge : sans pause, le point de reprise est encore en attente
+    t('A1243 · Suppr sur le crayon puis ⌘Z aussitôt : le bloc revient (le point en attente est soldé avant le test de l’anneau)',zm.corps!==B&&z.corps===B,JSON.stringify([zm.corps,z.corps]));
+    await page.keyboard.press('Control+a');await calme(page,200);const nSel=await page.evaluate(()=>document.querySelectorAll('#mdDoc .mdb.sel').length);
+    await page.keyboard.press('Escape');await calme(page,200);
+    t('A1244 · ⌘A, focus dans le document, sélectionne tous les blocs',nSel===6,String(nSel));
+    // A1246 — souris : objet pris, la page ne s'allonge que du bandeau, la ligne suit, le clic pose
+    const h0=await page.evaluate(()=>document.documentElement.scrollHeight);
+    await page.evaluate(async()=>{document.querySelector('#mdDoc [data-mdbgrab="1"]').click();await __acCalme(150);document.querySelector('.popmenu [data-pickopt="mv"]').click();await __acCalme(300);});
+    const g=await page.evaluate(()=>({h:document.documentElement.scrollHeight,zones:[...document.querySelectorAll('#mdDoc .ed-drop')].map(x=>Math.round(x.getBoundingClientRect().height)),pris:!!document.querySelector('#mdDoc .ed-grab')}));
+    t('A1246 · un bloc pris : les repères n’ont aucune hauteur, la page ne s’allonge que du bandeau (avant : une zone de 44 px par bloc)',g.pris&&g.zones.length>=5&&g.zones.every(x=>x===0)&&g.h-h0<90,JSON.stringify({d:g.h-h0,zones:g.zones}));
+    {const m=await milieu(page,'#mdDoc .mdb[data-mdb="3"]');await page.mouse.move(m.x,m.b-3);await calme(page,200);
+      const l=await page.evaluate(()=>{const l=document.getElementById('glLine');return l?{lbl:l.querySelector('.mdd-lbl').textContent,pose:!l.querySelector('.gl-pose').hidden,bandeau:document.querySelector('.ed-grab .eg-h').textContent}:null;});
+      t('A1246 · souris : la ligne se cale sous le pointeur et dit sa destination, le bandeau aussi ; pas de bouton « Poser ici »',!!l&&/^Ici · après « Trois/.test(l.lbl)&&!l.pose&&l.bandeau==='→ '+l.lbl,JSON.stringify(l));
+      await page.mouse.click(m.x,m.b-3);await calme(page,300);const a=await etat(page);
+      t('A1246 · … un clic pose sur la ligne : le bloc a changé de place, rien n’est ouvert, le mode est quitté',/^# Titre\n\nDeux\.\n\nTrois\.\n\nUn\./.test(a.corps)&&!a.pris&&a.ouvert<0,JSON.stringify(a));}
+    // clavier : ↑ ↓ mènent la ligne, Entrée pose ; Échap annule
+    await page.evaluate(async()=>{document.querySelector('#mdDoc [data-mdbgrab="3"]').click();await __acCalme(150);document.querySelector('.popmenu [data-pickopt="mv"]').click();await __acCalme(300);});
+    await page.keyboard.press('ArrowUp');await page.keyboard.press('ArrowUp');await calme(page,200);
+    const kl=await page.evaluate(()=>(document.querySelector('#glLine .mdd-lbl')||{}).textContent||'');
+    await page.keyboard.press('Enter');await calme(page,300);const kb=await etat(page);
+    t('A1246 · clavier : ↑ ↑ mènent la ligne de repère en repère, Entrée pose',/Titre/.test(kl)&&/^# Titre\n\nUn\.\n\nDeux\.\n\nTrois\./.test(kb.corps)&&!kb.pris,JSON.stringify([kl,kb.corps]));
+    // A1247 — « Tableau »
+    {const m=await milieu(page,'#mdDoc .mdb table td');await page.mouse.click(m.x,m.y);await calme(page,500);}
+    const fen=()=>page.evaluate(()=>({g:document.getElementById('mdToolModal').classList.contains('on'),q:document.getElementById('confirmModal').classList.contains('on')}));
+    const f0=await fen();await page.keyboard.press('Escape');await calme(page,300);const f1=await fen();
+    t('A1247 · « Tableau » intact : Échap ferme sans question',f0.g&&!f1.g&&!f1.q,JSON.stringify([f0,f1]));
+    {const m=await milieu(page,'#mdDoc .mdb table td');await page.mouse.click(m.x,m.y);await calme(page,500);}
+    await page.evaluate(()=>document.querySelectorAll('#mdToolModal .mdg-in')[3].focus());await page.keyboard.type('ZZ');await calme(page,150);
+    await page.keyboard.press('Escape');await calme(page,300);const f2=await fen();
+    await page.keyboard.press('Escape');await calme(page,300);const f3=await fen();
+    await page.keyboard.press('Escape');await calme(page,300);await page.click('#confirmYes');await calme(page,300);const f4=await fen(),tb=(await etat(page)).corps;
+    t('A1247 · grille modifiée : Échap demande ; Échap dans la question revient au tableau ; « Abandonner » ferme sans rien écrire',f2.g&&f2.q&&f3.g&&!f3.q&&!f4.g&&!f4.q&&!/ZZ/.test(tb),JSON.stringify([f2,f3,f4]));
+    // A1250 — ⌘K pose et retire ; relecture ; pastille « 1 passage sur N »
+    {const m=await milieu(page,'#mdDoc .mdb[data-mdb="1"]');await page.mouse.click(m.x,m.y);await calme(page,300);}
+    await page.keyboard.press('Control+a');await page.keyboard.press('Control+k');await calme(page,150);const l1=await page.evaluate(()=>document.querySelector('#mdDoc .mdb-ta').value);
+    await page.keyboard.press('Control+k');await calme(page,150);const l2=await page.evaluate(()=>document.querySelector('#mdDoc .mdb-ta').value);
+    await page.keyboard.press('Escape');await calme(page,200);
+    const div=await page.evaluate(()=>({lint:mdLint('Voir [la notice](https://).',[]).map(x=>x.cible),puce:edStepSum({},{repeat:'pass',every:3},'Adrénaline')}));
+    t('A1250 · ⌘K pose le gabarit du lien, un second ⌘K le retire ; la relecture signale « Lien sans adresse »',/^\[.+\]\(https:\/\/\)$/.test(l1)&&!/\]\(/.test(l2)&&div.lint.includes('Lien sans adresse'),JSON.stringify([l1,l2,div.lint]));
+    t('A1250 · éditeur d’aide : une étape « un passage sur 3 » a sa pastille (elle disait « undefined »)',/1 passage sur 3/.test(div.puce)&&!/undefined/.test(div.puce),div.puce);
+    await page.close();}
+  // Téléphone
+  {const ctx=await br.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2});const page=await ctx.newPage();page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);await ouvre(page,B+Array.from({length:30},(_,i)=>'\n\nLigne '+(i+1)+'.').join(''),true);   // un document long : le bandeau se compense par un défilement
+    {const m=await milieu(page,'#mdDoc .mdb[data-mdb="1"]');await page.touchscreen.tap(m.x,m.y);await calme(page,500);}
+    const tb=await page.evaluate(()=>{const r=s=>{const e=document.querySelector(s),q=e&&e.getBoundingClientRect();return q?{x:q.left+q.width/2,y:q.top+q.height/2,w:Math.round(q.width)}:null;};
+      return {plus:r('.md-toolbar .mdt-more'),ok:r('.md-toolbar .mdt-ok'),dansDefil:!!document.querySelector('.md-toolbar .mdt-scr .mdt-more')};});
+    await page.touchscreen.tap(tb.plus.x,tb.plus.y);await calme(page,400);
+    const menu=await page.evaluate(()=>{const o=!!_pickClose;if(_pickClose)_pickClose(false);return o;});await calme(page,300);
+    const ouvert=await page.evaluate(()=>!!document.querySelector('#mdDoc .mdb.on'));
+    await page.touchscreen.tap(tb.ok.x,tb.ok.y);await calme(page,400);const ferme=await page.evaluate(()=>!document.querySelector('#mdDoc .mdb.on'));
+    t('A1243 · téléphone · bloc ouvert : un toucher sur « ⋯ » ouvre son menu, un toucher sur « ✓ » referme ; « ⋯ » est hors de la partie qui défile, 40 px au moins',menu&&ouvert&&ferme&&!tb.dansDefil&&tb.plus.w>=40,JSON.stringify({menu,ouvert,ferme,tb}));
+    // A1246 — doigt : appui long, glisser, relâcher (CDP : Chromium seul)
+    if(NOM_MOTEUR==='chromium'){const cdp=await ctx.newCDPSession(page),tch=(type,p)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:p?[{x:p[0],y:p[1],id:1}]:[]});
+      const m=await milieu(page,'#mdDoc .mdb[data-mdb="1"]'),y0=await page.evaluate(()=>scrollY);
+      await tch('touchStart',[m.x,m.y]);await page.waitForTimeout(1150);   // horloge : l'appui long vaut 450 ms, puis l'oscillation de l'objet pris (0,5 s) fausserait sa mesure
+      const lv=await page.evaluate(()=>({pris:!!document.querySelector('#mdDoc .ed-grab'),leve:document.documentElement.classList.contains('gl-lift'),ouvert:!!document.querySelector('#mdDoc .mdb.on'),haut:(document.querySelector('#mdDoc .mdb.grabbed')||document.body).getBoundingClientRect().top}));
+      const c=await milieu(page,'#mdDoc .mdb[data-mdb="3"]');for(let k=1;k<=6;k++){await tch('touchMove',[m.x+4,m.y+(c.b-2-m.y)*k/6]);await page.waitForTimeout(40);}   // horloge : un doigt qui avance
+      await calme(page,200);const dr=await page.evaluate(()=>({lbl:(document.querySelector('#glLine .mdd-lbl')||{}).textContent||'',chip:(document.querySelector('.gl-chip')||{}).textContent||'',y:scrollY}));
+      await tch('touchEnd');await calme(page,500);const fin=await etat(page);
+      t('A1246 · doigt : l’appui long soulève le bloc sans l’ouvrir ; la ligne suit le doigt, une étiquette nomme le bloc, il n’a pas bougé sous le doigt ; relâcher pose',
+        lv.pris&&lv.leve&&!lv.ouvert&&/^Ici · après « Trois/.test(dr.lbl)&&/Un\./.test(dr.chip)&&Math.abs(lv.haut-m.t)<=2&&/^# Titre\n\nDeux\.\n\nTrois\.\n\nUn\./.test(fin.corps)&&!fin.pris&&fin.ouvert<0,JSON.stringify({mt:m.t,lv,dr,fin:fin.corps.slice(0,40)}));
+      // un balayage immédiat reste un défilement
+      await tch('touchStart',[200,600]);for(let k=1;k<=6;k++){await tch('touchMove',[200,600-k*40]);await page.waitForTimeout(20);}await tch('touchEnd');await calme(page,500);   // horloge : un balayage
+      const sc=await page.evaluate(()=>({pris:!!document.querySelector('#mdDoc .ed-grab'),y:scrollY}));
+      t('A1246 · doigt : un balayage sans appui long fait défiler, rien n’est pris',!sc.pris&&sc.y>y0,JSON.stringify(sc));
+      // relâché sans bouger : l'objet reste pris, un toucher vise, « Poser ici » confirme
+      await page.evaluate(()=>scrollTo(0,0));await calme(page,300);
+      const a=await milieu(page,'#mdDoc .mdb[data-mdb="1"]');await tch('touchStart',[a.x,a.y]);await page.waitForTimeout(650);await tch('touchEnd');await calme(page,400);   // horloge : l'appui long
+      const tenu=await etat(page);const d=await milieu(page,'#mdDoc .mdb[data-mdb="0"]');await page.touchscreen.tap(d.x,d.t+2);await calme(page,400);
+      const vise=await page.evaluate(()=>{const b=document.querySelector('#glLine .gl-pose'),r=b&&!b.hidden?b.getBoundingClientRect():null;return r?{x:r.left+r.width/2,y:r.top+r.height/2,h:Math.round(r.height)}:null;});
+      const avant=(await etat(page)).corps;if(vise)await page.touchscreen.tap(vise.x,vise.y);await calme(page,400);const pose=await etat(page);
+      t('A1246 · doigt : relâché sans bouger, le bloc reste pris ; un toucher vise (rien n’est écrit), « Poser ici » (44 px) confirme',tenu.pris&&tenu.ouvert<0&&!!vise&&vise.h>=44&&avant===tenu.corps&&/^Deux\.\n\n# Titre/.test(pose.corps)&&!pose.pris,JSON.stringify({tenu:tenu.pris,vise,pose:pose.corps}));}
+    else console.log('  · A1246 · appui long au doigt : NON JOUÉ sous '+NOM_MOTEUR+' (CDP, Chromium seul)');
+    // A1249 — mode Markdown du téléphone
+    await ouvre(page,B,false);await page.evaluate(()=>document.querySelector('.md-ed').scrollIntoView());await calme(page,300);
+    const md=await page.evaluate(()=>{const h=document.querySelector('.md-ed .md-head').getBoundingClientRect(),ta=document.getElementById('p-body').getBoundingClientRect();return {tete:Math.round(h.height),champ:Math.round(ta.height),lab:document.querySelector('.md-ed>label').textContent};});
+    t('A1249 · téléphone · Markdown : la tête sur une rangée, le champ à 60 % de la hauteur au moins (avant : 92 px de tête, 320 px de champ) ; plus de « aperçu à côté »',md.tete<=56&&md.champ>=500&&!/à côté/.test(md.lab),JSON.stringify(md));
+    await ctx.close();}
 });
 
 /* ══ A1242 — LE MÉDIA D'UN ÉLÉMENT DE LISTE SE DÉPLACE ; UNE CASE VERS UNE AUTRE DU MÊME TABLEAU ══════════════════════ */

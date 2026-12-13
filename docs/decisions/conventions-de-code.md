@@ -2193,6 +2193,10 @@
   le CLIC de la poignée : l'utilisateur apprend le bon geste EN FAISANT le mauvais. `dragstart`
   n'existe qu'au POINTEUR — sur tactile rien ne change, et **aucun `touch-action` n'est posé sur la
   poignée** : en poser un empêcherait de faire défiler la page depuis elle.
+> **Amendé par A1246 (lot v6.37)** : le glisser POSE (souris, clavier, appui long au doigt) ; les interstices « Poser
+> ici » ne sont plus dessinés (repères sans hauteur, une ligne visée) et leur fondu cascadé (`dropIn`) est purgé.
+> L'oscillation de l'objet pris et l'entrée du bandeau restent.
+
 - **MICRO-ANIMATIONS DU PASSAGE EN MODE DÉPLACEMENT (v4.75.0, proposition utilisateur)** : les
   interstices « Poser ici » entrent en FONDU CASCADÉ (22 ms par rang, borné à six — au-delà, un
   décalage n'informe plus, il fait attendre), l'objet pris fait **UNE oscillation AMORTIE**, et le
