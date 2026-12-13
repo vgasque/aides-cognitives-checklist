@@ -300,6 +300,12 @@ t('glisser une poignée ⠿ n’ouvre pas la fenêtre de dépôt',
 console.log('\n══ A689-A690 · un document appartient à un seul espace ══');
 {
   const q = await br.newPage({ viewport: { width: 390, height: 900 } });
+  /* ⚠ RÉSEAU COUPÉ VERS SUPABASE (même raison qu'A1099 pour `audit-survol`). La section pose une FAUSSE session
+     (`Auth.session`, jeton « x ») : un appel de fond de l'app qui partait vers le vrai projet recevait 401, et
+     `Auth.refresh()` déconnectait alors la page en pleine section — `Auth.user()` nul dans `_syncAttachments`,
+     selon l'heure d'arrivée de la réponse (rouge sur la v6.29.1, vert à la relance). Une panne réseau, elle, ne
+     déconnecte jamais (règle d'`Auth.refresh`) : c'est l'état que la section suppose. */
+  await q.route('**/*.supabase.co/**', r => r.abort());
   await q.goto(`http://localhost:${port}/index.html`);
   await amorce(q);
   const r = await q.evaluate(async () => {
