@@ -6449,7 +6449,11 @@ await sec('v5.6 · le minuteur armé rejoint la capsule, et le quai annonce ce q
       window.__segInH=h;document.addEventListener('animationstart',h,true);
       const b=[...document.querySelectorAll('.rt-dock button')]
       .find(x=>/^Démarrer/.test((x.textContent||'').trim()));
-      if(!b)throw new Error('bouton Démarrer introuvable');b.click();});
+      if(!b)throw new Error('bouton Démarrer introuvable');b.click();
+      /* LA COURSE, JOUÉE À CHAQUE FOIS : une seconde peinture dans la même tâche réécrit la capsule avant la
+         première image. Le drapeau d'entrée tombait à la pose de la classe, le nœud marqué partait sans avoir
+         joué, et le segment neuf entrait sans fondu (rouge de la CI sur la v6.28.3, « marques 0 »). */
+      _rtsHtml='';updateRtStrip(Date.now());});
     /* ⚠ LA CLASSE EST RETIRÉE PAR `animationend` : un témoin qui la cherche APRÈS une pause mesure
        sa propre lenteur (50 ms suffisaient seul, pas sous charge). D'où la capture à la naissance,
        ci-dessus ; la pause ne sert plus qu'à laisser le quai se poser avant de lire segments et rappel. */

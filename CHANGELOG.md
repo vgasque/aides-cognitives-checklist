@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## [6.30.1] — 2026-12-13
+Le minuteur qu'on arme entre toujours en fondu dans la capsule (A1231, `docs/decisions/lot-v6-30-1.md`). Rien à faire
+sur le serveur ; aucun changement du modèle.
+
+- **Le fondu d'entrée survit à une réécriture de la capsule** : quand deux peintures se suivaient avant la première
+  image, le segment du minuteur armé apparaissait sans son entrée de 140 ms. Le drapeau d'entrée tombe désormais quand
+  l'animation démarre, plus quand la classe est posée ; en mouvement réduit, rien ne change.
+- **Témoin** : la section « le minuteur armé rejoint la capsule » d'`audit-doctrine` joue cette course à chaque passe
+  (rouge sur la v6.30.0, vert ici). Elle avait rougi une fois en CI sur la v6.28.3.
+
 ## [6.30.0] — 2026-12-13
 La liste des éléments suivis par la veille : une page, rangée par état, avec un réglage en lot (A1229,
 `docs/decisions/lot-v6-30.md`). Forme « C + sélection » choisie sur maquettes. Rien à faire sur le serveur ; aucun
@@ -297,21 +307,3 @@ serveur ; aucun changement du modèle.
   - le titre « Quand la proposer » ne porte plus « · le bloc se répète » ;
   - une phrase sous la liste « Revient » rappelle les choix possibles.
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.23.0] — 2026-12-10
-Le moment d'une étape se règle sous un seul titre, après la question de l'auteur (« C'est quoi la différence entre
-"Puis revient" et "revient après 4 min" ? ») : piste A retenue sur maquette (A1197, `docs/decisions/lot-v6-23.md`).
-Rien à faire sur le serveur ; aucun champ du modèle ne change.
-
-- **« Quand la proposer »** : sur la feuille d'une étape, deux lignes, **Commence** puis **Revient**, après « Ce que
-  fait la coche ». Commence est une liste pour toutes les étapes. La grille de quatre cases « Puis revient » disparaît.
-- **Une étape qui compte un geste suit le rythme de son compteur.** Revient y est une rangée qui le dit (« Après
-  4 min », « Un passage sur 2 ») et mène au compteur : il n'y a plus deux réglages qui peuvent se contredire. Régler le
-  compteur « après un délai » fait revenir ces étapes à l'échéance de son minuteur (avant, elles perdaient leur
-  rythme). « Quand on veut » leur rend le rythme qu'elles avaient (« une fois », « à la demande »).
-- **Les autres étapes** gardent une liste : à chaque passage, à l'échéance d'un minuteur lié, une seule fois, à la
-  demande. Si l'étape compte un geste sans rythme, la liste peut régler le compteur sans quitter la feuille.
-- **Une aide d'avant n'est pas modifiée en douce.** Si une étape dit autre chose que son compteur, la feuille l'écrit
-  et propose « Suivre le compteur ». En session, rien ne change tant qu'on n'a pas touché ce bouton.
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
