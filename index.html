@@ -334,7 +334,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-3ySRYFJPrk6dKle3TcchdDNMsKxjHonmqCV0mTFWPe4='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-I4aHlvY006ssytOgLrxyzpau2VleZjdqQXMm//rHfhw='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -10773,9 +10773,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .md-hlw{position:relative}
   .md-hlw #p-body{display:block}
   .md-hl{display:none}
-  .hl-imc{position:absolute;display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:0 6px 0 0;border-radius:var(--r-1);
+  .hl-imc{position:absolute;display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:0;border-radius:var(--r-1);
     background:var(--amb-2);font-family:var(--f-ui);font-size:var(--t-meta);font-weight:600;color:var(--ink-2);white-space:nowrap}   /* A546 */
-  .hl-imc[data-s]::after{content:attr(data-s)}   /* la taille en CSS : le texte du calque reste octet pour octet celui du champ */
+  /* A1242 : plus de taille dans la pastille — elle disait `im.scale` (« 100 % »), l'ancien modèle, quand la largeur
+     vit dans le texte, juste à côté (`{width=60%}`, A784) : deux nombres, le faux en dernier. La vignette seule. */
   .hl-imc img{height:1.4em;width:auto;max-width:48px;border-radius:var(--r-1);object-fit:cover}
   .md-hlw.on .md-hl{display:block;position:absolute;inset:0;margin:0;overflow:hidden;padding:10px 12px;border:1px solid transparent;border-radius:var(--r-1);background:var(--work);color:var(--ink);font-family:var(--f-mono);font-size:13.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:break-word}
   .md-hlw.on #p-body{position:relative;background:transparent;color:transparent;caret-color:var(--ink)}
@@ -12592,7 +12593,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.35.0';
+const APP_VERSION='6.36.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -25916,6 +25917,18 @@ function mdListMediaIns(src,ln,refs){const it=mdListItemAt(src,ln),R=(refs||[]).
   const L=String(src).split('\n'),pad=' '.repeat(it.indent);L.splice(it.end+1,0,...R.map(r=>pad+r));return {v:L.join('\n'),ln:it.end+R.length};}
 // La ligne du k-ième élément d'un texte (0 = le premier, toutes profondeurs, dans l'ordre du texte = l'ordre des <li>), ou -1.
 const mdListNth=(src,k)=>{const L=String(src||'').split('\n');let n=-1;for(let i=0;i<L.length;i++)if(MD_LITEM_RX.test(L[i])&&++n===k)return i;return -1;};
+/* A1242 — LE MÉDIA D'UN ÉLÉMENT DE LISTE SE DÉPLACE (signalé par l'auteur : « une image dans une liste ne peut pas être
+   déplacée par glisser-déposer »). `mdListMedLn` : la ligne du média `id` (son o-ième passage) sous le k-ième élément
+   (ordre des <li>, toutes profondeurs), d'après la lecture même (`it.imgs[].ln`), ou -1. `mdListMedOte` : retire cette
+   ligne et les lignes vides qui l'entourent (la forme de Notion : sans elles, la liste se couperait) — {v, ref, k, id,
+   cap} ou null. Fonctions PURES. */
+function mdListMedLn(src,k,id,o){const l=mdBlocks(src).find(b=>b.t==='ul'||b.t==='ol');if(!l)return -1;let n=-1,r=-1,fin=false;
+  const walk=its=>{for(const it of its||[]){if(fin)return;if(++n===k){fin=true;const x=(it.imgs||[]).filter(y=>y.id===id)[o|0];r=x?x.ln:-1;return;}if(it.sub)walk(it.sub.items);}};
+  walk(l.items);return r;}
+function mdListMedOte(src,ln){const L=String(src||'').split('\n'),l=L[ln];if(l==null||!MD_LMED_RX.test(l))return null;
+  const m=l.trim().match(/^!\[([^\]]{0,300})\]\((img|vid):([A-Za-z0-9_-]{1,64})\)/);if(!m)return null;
+  let a=ln,e=ln+1;while(a>0&&!L[a-1].trim())a--;while(e<L.length&&!L[e].trim())e++;L.splice(a,e-a);
+  return {v:L.join('\n'),ref:l.trim(),k:m[2],id:m[3],cap:m[1]};}
 /* A773 — UN MÉDIA DANS UNE CASE DE TABLEAU (forme 1C) : une case = son texte (le libellé) puis ses lignes média, chacune
    SEULE entre deux <br> (la forme d'A755, rien de neuf dans le texte écrit). Fonctions PURES. */
 const MD_CMED_RX=/^!\[([^\]]{0,300})\]\((img|vid):([A-Za-z0-9_-]{1,64})\)(\{(?:width=\d{1,3}%|align=(?:left|center|right))(?: (?:width=\d{1,3}%|align=(?:left|center|right)))?\})?$/;
@@ -26040,15 +26053,16 @@ function mdLinesIns(v,k,refs){const L=String(v||'').split('\n'),R=(refs||[]).fil
 // A776 : le nom d'un bloc, sans ses lignes média (une case de grille se nommait « Normal ![](img:…) »).
 const mdBlkLabel=src=>{const t=mdStrip(String(src||'').replace(/^>\s*\[![^\]]*\]\s*/,'').replace(/!\[[^\]]{0,300}\]\((?:img|vid):[A-Za-z0-9_-]{1,64}\)(?:\{(?:width=\d{1,3}%|align=(?:left|center|right))(?: (?:width=\d{1,3}%|align=(?:left|center|right)))?\})?/g,' ')).replace(/\s+/g,' ').trim();return t?'« '+(t.length>60?t.slice(0,59)+'…':t)+' »':'ce bloc';};
 function mdGrabHtml(p,grab,many,cel){const R=mdBlockRanges(p.body),L=String(p.body||'').split('\n'),src=r=>L.slice(r.a,r.e).join('\n');
-  const G=new Set(many&&many.length>1?many:[grab]),lbl=cel?(cel.cap?'« '+cel.cap+' »':(cel.k==='vid'?'la vidéo':'l’image'))+' du tableau':G.size>1?G.size+' blocs':mdBlkLabel(src(R[grab]));   // A848 : un média d'une case
+  const G=new Set(many&&many.length>1?many:[grab]),lbl=cel?(cel.cap?'« '+cel.cap+' »':(cel.k==='vid'?'la vidéo':'l’image'))+(cel.li?' de la liste':' du tableau'):G.size>1?G.size+' blocs':mdBlkLabel(src(R[grab]));   // A848 : un média d'une case
   // A847 : des médias seuls se posent aussi DANS UNE CASE d'un tableau (le bandeau le dit, puis nomme la case visée).
   // A1239 : … et DANS UN ÉLÉMENT DE LISTE (un bloc qui commence par une puce ; pas la vignette d'une case, `cel`).
   const seuls=[...G].every(i=>R[i]&&(x=>x.indexOf('\n')<0&&MD_CMED_RX.test(x))(src(R[i]).trim()));
-  const tbl=(cel||seuls)&&R.some((r,i)=>r.t==='tbl'&&!G.has(i)),lst=!cel&&seuls&&R.some((r,i)=>!G.has(i)&&r.t!=='tbl'&&MD_LITEM_RX.test(L[r.a]||'')),med=tbl||lst;
+  const tbl=(cel||seuls)&&R.some((r,i)=>r.t==='tbl'&&(!G.has(i)||cel&&!cel.li)),lst=(cel||seuls)&&R.some((r,i)=>(!G.has(i)||cel&&cel.li)&&r.t!=='tbl'&&MD_LITEM_RX.test(L[r.a]||'')),med=tbl||lst;   // A1242 : la vignette d'une case ou d'une liste va dans une liste
   const eh=tbl&&lst?'touchez une destination, une case d’un tableau ou un élément de liste':tbl?'touchez une destination, ou une case d’un tableau':lst?'touchez une destination, ou un élément de liste':'touchez une destination';
   const drop=k=>`<button type="button" class="ed-drop" style="--i:${Math.min(k,6)}" data-mdbdrop="${k}">${k===0?'Poser en tête':k===R.length?'Poser en fin':'Poser ici'}</button>`;
   return `<div class="ed-grab${med?' eg-med':''}" role="status"><span class="eg-l"><b>Déplacement</b> : ${esc(lbl)}</span><span class="eg-h" data-h="${eh}">${eh}</span><button type="button" class="eg-x" data-mdbgrabx aria-label="Annuler le déplacement">✕</button></div>`
-    +R.map((r,i)=>drop(i)+`<div class="mdb${G.has(i)?' grabbed':''}" data-mdb="${i}"${G.has(i)?' data-mdbgrabx':''}>${mdRender(src(r),{images:p.images,videos:p.videos,attente:p.imgAttente})||`<p class="mdb-raw">${esc(src(r))}</p>`}</div>`).join('')+drop(R.length);}
+    +R.map((r,i)=>{const g=G.has(i)&&!cel;   // A1242 : la liste ou le tableau d'où vient la vignette reste une destination
+      return drop(i)+`<div class="mdb${g?' grabbed':''}" data-mdb="${i}"${g?' data-mdbgrabx':''}>${mdRender(src(r),{images:p.images,videos:p.videos,attente:p.imgAttente})||`<p class="mdb-raw">${esc(src(r))}</p>`}</div>`;}).join('')+drop(R.length);}
 function mdDocHtml(p,open,grab,many,virt,cel){if(grab>=0&&mdBlockRanges(p.body)[grab])return mdGrabHtml(p,grab,many,cel);
   const R=mdBlockRanges(p.body),L=String(p.body||'').split('\n');
   /* A829 : `virt` (une position de bloc) — le paragraphe VIDE qu'Entrée vient d'ouvrir. Il n'existe pas encore dans le
@@ -26536,7 +26550,7 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
      les nomme, un clic ou un lâcher pose le média sous le texte de l'élément (`mdListMediaIns`, la forme qu'écrit l'import
      Notion et le dépôt d'un fichier, A772) ; les blocs déplacés sont retirés — une écriture, un seul ↶. Jamais une liste
      dans une case de tableau (la case reste la cible), jamais la vignette d'une case (`celSrc`, A848, inchangé). */
-  const liCible=t=>{if(grab<0||celSrc||!doc.querySelector('.ed-grab.eg-med'))return null;const li=t&&t.closest&&t.closest('li'),b=li&&li.closest('.mdb[data-mdb]');
+  const liCible=t=>{if(grab<0||!doc.querySelector('.ed-grab.eg-med'))return null;const li=t&&t.closest&&t.closest('li'),b=li&&li.closest('.mdb[data-mdb]');   // A1242 : la vignette d'une case ou d'une liste aussi
     if(!b||!doc.contains(b)||b.classList.contains('grabbed')||li.closest('td,th'))return null;
     const R=mdBlockRanges(p.body),r=R[+b.dataset.mdb];return r&&MD_LITEM_RX.test(lines()[r.a]||'')?li:null;};   // une liste, pas une puce d'encadré
   const liN=li=>{const b=li.closest('.mdb[data-mdb]');return {blk:+b.dataset.mdb,k:[...b.querySelectorAll('li')].indexOf(li)};};
@@ -26551,22 +26565,27 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
     grab=-1;grabMany=null;_mdGrabCancel=null;sel=new Set();selMode=false;anchor=-1;open=-1;push(v);paint(false);
     const b=doc.querySelector('[data-mdb="'+bi+'"]');if(b)b.scrollIntoView({block:'nearest'});
     toast((med.length>1?med.length+' médias déplacés':'Déplacé')+' dans la liste — ↶ pour annuler.',4000,true);return true;};
-  const liPose=li=>{const x=liN(li);return versListe(grabMany||[grab],x.blk,x.k);};
+  const liPose=li=>{const x=liN(li);if(celSrc)return celLi(x.blk,x.k);return versListe(grabMany||[grab],x.blk,x.k);};
+  // A1242 : le média d'une case ou d'un élément de liste posé sous un élément de liste (le même élément : il passe en dernier).
+  const celLi=(blk,k)=>{const h=celHors();if(!h)return celFin(null);const v0=h.L.join('\n'),R=mdBlockRanges(v0),L=v0.split('\n');if(!R[blk])return celFin(null);
+    const s=L.slice(R[blk].a,R[blk].e).join('\n'),ln=mdListNth(s,k),r=ln>=0&&mdListMediaIns(s,ln,[h.q.ref]);if(!r)return celFin(null);
+    celFin(L.slice(0,R[blk].a).concat(r.v.split('\n'),L.slice(R[blk].e)).join('\n'),'Déplacé dans la liste — ↶ pour annuler.');return true;};
   /* A848 — GLISSER UNE VIGNETTE HORS DU TABLEAU (au pointeur fin) : la vignette d'une case se tire ; le mode
      « Déplacement » s'ouvre avec elle (`celSrc`) — « Poser ici » entre les blocs (elle redevient un bloc, `celSors`), ou
      une case d'un AUTRE tableau (`celVers`). Une seule écriture, un seul ↶ ; Échap ou ✕ : rien ne bouge. */
   const capOf=(k,id)=>{const x=((k==='vid'?p.videos:p.images)||[]).find(y=>y&&y.id===id);return k==='img'&&x&&x.caption||'';};   // A848
   const celHors=()=>{const c=celSrc,R=mdBlockRanges(p.body),L=lines();if(!c||!R[c.blk])return null;
-    const q=mdTblCellOte(L.slice(R[c.blk].a,R[c.blk].e).join('\n'),c.r,c.c,c.i);if(!q)return null;
+    const s=L.slice(R[c.blk].a,R[c.blk].e).join('\n'),q=c.li?mdListMedOte(s,c.ln):mdTblCellOte(s,c.r,c.c,c.i);if(!q||q.id!==c.id)return null;   // A1242 : ou d'un élément de liste
     return {L:L.slice(0,R[c.blk].a).concat(q.v.split('\n'),L.slice(R[c.blk].e)),q};};
   const celFin=(v,msg)=>{grab=-1;grabMany=null;celSrc=null;_mdGrabCancel=null;sel=new Set();selMode=false;open=-1;if(v!=null)push(v);paint(false);if(v!=null)toast(msg,4000,true);};
-  const celSors=k=>{const h=celHors();if(!h)return celFin(null);const c=!h.q.cap&&mdCapNet(capOf(h.q.k,h.q.id)),r=mdBlkIns(h.L.join('\n'),k-1,c?'!['+c+']('+h.q.k+':'+h.q.id+')':h.q.ref);celFin(r.v,'Sortie du tableau — ↶ pour annuler.');
+  const celSors=k=>{const h=celHors();if(!h)return celFin(null);const c=!h.q.cap&&mdCapNet(capOf(h.q.k,h.q.id)),r=mdBlkIns(h.L.join('\n'),k-1,c?'!['+c+']('+h.q.k+':'+h.q.id+')':h.q.ref);celFin(r.v,(celSrc&&celSrc.li?'Sortie de la liste':'Sortie du tableau')+' — ↶ pour annuler.');
     const b=doc.querySelector('[data-mdb="'+r.i+'"]');if(b)b.scrollIntoView({block:'nearest'});};
-  const celVers=(tb,r,c)=>{const src=celSrc;if(!src||tb===src.blk)return false;const h=celHors();if(!h)return celFin(null);
+  const celVers=(tb,r,c)=>{const src=celSrc;if(!src)return false;   // A1242 : une autre case du MÊME tableau aussi
+   const h=celHors();if(!h)return celFin(null);
     const v0=h.L.join('\n'),R=mdBlockRanges(v0),L=v0.split('\n');if(!R[tb])return celFin(null);const ns=mdTblPlace(L.slice(R[tb].a,R[tb].e).join('\n'),r,c,[h.q.ref]);if(ns==null)return celFin(null);
     celFin(L.slice(0,R[tb].a).concat(ns.split('\n'),L.slice(R[tb].e)).join('\n'),'Déplacé dans le tableau — ↶ pour annuler.');return true;};
   // La vignette d'une case se tire (une image l'est déjà ; une vidéo le devient au survol).
-  doc.addEventListener('mouseover',e=>{if(grab>=0||!matchMedia('(pointer:fine)').matches)return;const f=e.target.closest&&e.target.closest('.mdb:not(.on) :is(td,th) figure');if(f&&!f.draggable)f.draggable=true;});
+  doc.addEventListener('mouseover',e=>{if(grab>=0||!matchMedia('(pointer:fine)').matches)return;const f=e.target.closest&&e.target.closest('.mdb:not(.on) :is(td,th,li) figure');if(f&&!f.draggable)f.draggable=true;});   // A1242 : celle d'un élément de liste aussi
   doc.addEventListener('mouseover',e=>{if(grab<0)return;celVise(celCible(e.target));liVise(liCible(e.target));});
   doc.addEventListener('click',e=>{
     if(grab>=0){const d=e.target.closest('[data-mdbdrop]');if(d)return drop(+d.dataset.mdbdrop);
@@ -26657,8 +26676,16 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
         const m=t&&k>=0&&mdTblG(t)[x.r]&&mdCellSplit(mdTblG(t)[x.r][x.c]).med[k];
         if(m){try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');}catch(z){}
           const cs={blk:i,r:x.r,c:x.c,i:k,k:m.k,id:m.id,cap:m.cap||capOf(m.k,m.id)};setTimeout(()=>take(i,cs),0);return;}}}
+    /* A1242 : le média d'un élément de liste, tiré, se DÉPLACE (`celSrc` avec `li`) — « Poser ici » (il redevient un bloc),
+       un autre élément de liste, une case d'un tableau. Jamais de copie : sa ligne quitte la liste au moment de poser. */
+    {const f=grab<0&&e.target.closest&&e.target.closest('.mdb:not(.on) li :is(figure,img,video)'),li=f&&!f.closest('td,th')&&f.closest('li'),b=li&&li.closest('.mdb[data-mdb]');
+      if(b&&doc.contains(b)){const fg=f.closest('figure')||f,id=fg.dataset.med||fg.dataset.vid||fg.dataset.iatt||'',i=+b.dataset.mdb,R=mdBlockRanges(p.body),s=R[i]?lines().slice(R[i].a,R[i].e).join('\n'):'',
+          k=[...b.querySelectorAll('li')].indexOf(li),o=[...li.querySelectorAll('figure')].filter(x=>x.closest('li')===li&&(x.dataset.med||x.dataset.vid||x.dataset.iatt)===id).indexOf(fg),
+          ln=id&&k>=0&&o>=0?mdListMedLn(s,k,id,o):-1,q=ln>=0&&mdListMedOte(s,ln);
+        if(q){try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');}catch(z){}
+          const cs={blk:i,li:true,ln,k:q.k,id:q.id,cap:q.cap||capOf(q.k,q.id)};setTimeout(()=>take(i,cs),0);return;}}}
     /* A849 : une image (ou vidéo) seule dans son bloc, tirée, se DÉPLACE comme son bloc (⠿) — « Poser ici », ou une case ;
-       un autre média tiré (dans une liste, un paragraphe) ne se glisse pas : jamais de copie. */
+       un autre média tiré (dans un paragraphe) ne se glisse pas : jamais de copie ; celui d'une liste se déplace (A1242, plus haut). */
     {const f=grab<0&&e.target.closest&&e.target.closest('.mdb:not(.on) :is(figure,img,video)'),b=f&&!f.closest('td,th')&&f.closest('.mdb[data-mdb]');
       if(b&&doc.contains(b)){const i=+b.dataset.mdb;
         if(medBlocs([i]).length){try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');}catch(z){}setTimeout(()=>take(i),0);return;}
@@ -28085,12 +28112,12 @@ function mdLintAct(ta,x,niv,p){if(!x)return;
    Pointeur fin sans écran tactile seulement (le champ d'iOS décale son texte de quelques px). */
 const MD_HL=[[1,'hl-m'],[2,'hl-h'],[4,'hl-crit'],[8,'hl-vig'],[16,'hl-info'],[32,'hl-ok'],[64,'hl-lint'],[128,'hl-b']],MD_HL_K={crit:4,vig:8,info:16,ok:32};
 function mdHlHtml(body,lint,imgs){const v=String(body||''),C=new Uint8Array(v.length);
-  /* A546 : au bout d'une ligne « ![…](img:ID) », la VIGNETTE de l'image et sa taille — l'identifiant seul ne disait
+  /* A546 : au bout d'une ligne « ![…](img:ID) », la VIGNETTE de l’image (sa taille ne s’y dit plus : A1242) — l’identifiant seul ne disait
      ni laquelle ni à quelle taille. Posée en absolu : elle ne prend aucune place dans la ligne (métriques du champ). */
   const IM=Object.create(null);(imgs||[]).forEach(im=>{if(im&&im.id&&!badKey(im.id))IM[im.id]=im;});const brk=new Map();
   let o=0,code=false,qk=0;
   v.split('\n').forEach(l=>{{const mi=!code&&l.match(/^\s*!\[[^\]]{0,300}\]\(img:([A-Za-z0-9_-]{1,64})\)(?:\{(?:width=\d{1,3}%|align=(?:left|center|right))(?: (?:width=\d{1,3}%|align=(?:left|center|right)))?\})?\s*$/),im=mi&&IM[mi[1]],src=im&&safeImg(im.data);
-      if(src)brk.set(o+l.replace(/\s+$/,'').length,`<span class="hl-imc" data-s="${esc((im.scale||100)+' %')}"><img src="${src}" alt=""></span>`);}const set=(i,n,b)=>{for(let k=o+i,e=Math.min(o+i+n,C.length);k<e;k++)C[k]|=b;};let m;
+      if(src)brk.set(o+l.replace(/\s+$/,'').length,`<span class="hl-imc"><img src="${src}" alt=""></span>`);}const set=(i,n,b)=>{for(let k=o+i,e=Math.min(o+i+n,C.length);k<e;k++)C[k]|=b;};let m;
     if(/^```/.test(l)){code=!code;set(0,l.length,1);}
     else if(!code){
       if((m=l.match(/^>\s?/))){const c=mdCallout(l.slice(m[0].length));if(c.kind)qk=MD_HL_K[c.kind]||0;
@@ -49724,7 +49751,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,

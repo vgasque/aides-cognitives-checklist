@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## [6.36.0] — 2026-12-13
+Signalé par l'auteur : une image dans une liste ne se déplaçait pas par glisser-déposer (« et dans un tableau ? ») ;
+à côté de sa largeur, dans le Markdown, la pastille disait un pourcentage faux (A1242, `docs/decisions/lot-v6-36.md`).
+Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **Avant** : tirer l'image d'un élément de liste ne faisait rien. La vignette d'une case n'allait que dans un autre
+  tableau. Dans le Markdown, la pastille au bout de `![…](img:…){width=60%}` affichait « 100 % » (l'ancienne taille).
+- **Liste** : l'image (ou la vidéo) d'un élément se tire. Le « Déplacement » la nomme, et on la pose sous un autre
+  élément de la même liste ou d'une autre, entre les blocs (« Poser ici ») ou dans une case. Elle quitte sa place,
+  lignes vides comprises ; sa largeur la suit, sauf dans une case. Un ↶ annule.
+- **Tableau** : la vignette d'une case va aussi dans une autre case du même tableau, et dans un élément de liste.
+- **Markdown** : la pastille ne montre plus que la vignette ; la largeur est celle écrite dans le texte.
+- Au doigt, rien ne change (glisser est un geste de la souris).
+- Témoins : quatre assertions de `tests.html`, section `audit-doctrine` « A1242 » (4 ✗ sur la 6.35.0).
+
 ## [6.35.0] — 2026-12-13
 Demandé par l'auteur : qu'une puce puisse continuer à la ligne (« → … » sous « hyperproduction cytosolique… »), et
 qu'une ligne d'un bloc juste en dessous rejoigne la liste du dessus sans détour (A1241, `docs/decisions/lot-v6-35.md`).
@@ -286,14 +301,4 @@ Du bloc à « Tout voir », et retour — premier des quatre lots décidés sur 
 - **Dans « Tout voir », un toucher montre** : une cellule de la Page ou un nœud du Schéma ouvre l'aperçu ; il ne fait
   plus avancer le parcours. La Liste ne change pas.
 - **« ■ Essai »** remplace « ■ Aperçu » quand on essaie une aide depuis l'éditeur.
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.26.1] — 2026-12-12
-Correctif de la Conduite en « Plein écran » (A1205, `docs/decisions/lot-v6-26-1.md`). Rien à faire sur le serveur ;
-aucun changement du modèle.
-
-- **La Frise ne fige plus la page** : une fois « Frise » choisie, « Cartes », « Lecture seule » et « Côte à côte » ne
-  répondaient plus (un halo invisible, emprunté par erreur aux boutons de zoom, couvrait la tête). Ils répondent.
-- **Les gestes se notent en Frise** : le « ＋ » de chaque geste au bout de sa ligne, à la même place qu'en Cartes ;
-  masqué en « Lecture seule ».
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.

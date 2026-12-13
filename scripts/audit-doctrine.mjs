@@ -17137,7 +17137,7 @@ await sec('Éditeur · A848 sortir une image d’un tableau : ✕ de la vignette
 
 /* ══ A849 — UN GLISSER NÉ DANS LA PAGE N'EST PAS UN DÉPÔT DE FICHIER ════════════════════════════════════════════════
    Chromium joint l'image tirée comme un fichier : elle était admise en double. Une image seule tirée se déplace comme son
-   bloc ; un média d'une liste ne se glisse pas ; un dépôt pendant un glisser de la page n'ajoute aucune image. */
+   bloc ; un média d'une liste se déplace aussi (A1242 ; il ne se glissait pas) ; un dépôt pendant un glisser de la page n'ajoute aucune image. */
 await sec('Éditeur · A849 glisser une image de la page : la déplacer, jamais la recopier', async () => {
   const page=await br.newPage({viewport:{width:1280,height:900}});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
@@ -17153,11 +17153,12 @@ await sec('Éditeur · A849 glisser une image de la page : la déplacer, jamais 
     const dz=[...document.querySelectorAll('#mdDoc [data-mdbdrop]')].pop();if(dz)dz.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));
     img.dispatchEvent(new DragEvent('dragend',{bubbles:true}));await __acCalme(300);
     o.body=state.pdraft.body;o.n2=state.pdraft.images.length;
-    const li=document.querySelector('#mdDoc li img');const ds=new DragEvent('dragstart',{bubbles:true,cancelable:true,dataTransfer:new DataTransfer()});li.dispatchEvent(ds);o.li=ds.defaultPrevented;
-    li.dispatchEvent(new DragEvent('dragend',{bubbles:true}));return o;},'## Technique\n\nSonde linéaire.\n\n![Écho](img:iA)\n\n- Un\n  ![](img:iB)\n- Deux\n\n## Fin\n\nTexte.');
+    const li=document.querySelector('#mdDoc li img');const ds=new DragEvent('dragstart',{bubbles:true,cancelable:true,dataTransfer:new DataTransfer()});li.dispatchEvent(ds);await __acCalme(250);
+    o.li=!ds.defaultPrevented&&!!document.querySelector('.ed-grab')&&state.pdraft.images.length===2;   // A1242 : elle se DÉPLACE (renverse ce témoin d'A849)
+    const x=document.querySelector('[data-mdbgrabx]');if(x)x.click();li.dispatchEvent(new DragEvent('dragend',{bubbles:true}));return o;},'## Technique\n\nSonde linéaire.\n\n![Écho](img:iA)\n\n- Un\n  ![](img:iB)\n- Deux\n\n## Fin\n\nTexte.');
   t('A849 · une image seule tirée ouvre le « Déplacement » de son bloc ; un dépôt pendant ce glisser n’ajoute AUCUNE image',r.mode&&r.n1===2&&r.n2===2,JSON.stringify(r));
   t('A849 · posée, elle a changé de place (une seule fois dans le texte)',/Texte\.\n\n!\[Écho\]\(img:iA\)$/.test(r.body)&&(r.body.match(/img:iA/g)||[]).length===1,r.body);
-  t('A849 · une image d’élément de liste ne se glisse pas (jamais de copie)',r.li,JSON.stringify(r));
+  t('A849 · une image d’élément de liste tirée ouvre le « Déplacement », sans copie (A1242 : avant, elle ne se glissait pas)',r.li,JSON.stringify(r));
   await page.close();
 });
 
@@ -17186,12 +17187,13 @@ await sec('Éditeur · A1238 après un glisser dans la page, un fichier déposé
       g.dispatchEvent(new DragEvent('dragstart',{bubbles:true,cancelable:true,dataTransfer:dt}));await __acCalme(250);
       const dz=[...document.querySelectorAll('#mdDoc [data-mdbdrop]')].pop();dz.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));
       g.dispatchEvent(new DragEvent('dragend',{bubbles:true}));await __acCalme(300);o.poignee=await deposer();}
-    await ouvrir();{const li=document.querySelector('#mdDoc li img');li.dispatchEvent(new DragEvent('dragstart',{bubbles:true,cancelable:true,dataTransfer:new DataTransfer()}));await __acCalme(100);o.annule=await deposer();}
+    await ouvrir();{const li=document.querySelector('#mdDoc li img');li.dispatchEvent(new DragEvent('dragstart',{bubbles:true,cancelable:true,dataTransfer:new DataTransfer()}));await __acCalme(250);
+      const x=document.querySelector('[data-mdbgrabx]');if(x)x.click();li.dispatchEvent(new DragEvent('dragend',{bubbles:true}));await __acCalme(300);o.annule=await deposer();}   // A1242 : l'image de liste se glisse ; le Déplacement est annulé par ✕
     return o;},'## Technique\n\nSonde linéaire.\n\n![Écho](img:iA)\n\n- Un\n  ![](img:iB)\n- Deux\n\n## Fin\n\nTexte.');
   t('A1238 · l’image tirée quitte la page au « Déplacement » (le cas du navigateur : `dragend` sur une source détachée)',r.detache,JSON.stringify(r));
   t('A1238 · après avoir déplacé une image en la glissant, un fichier déposé est admis et posé',r.image.admis&&r.image.plus===1&&r.image.ici===null,JSON.stringify(r.image));
   t('A1238 · après avoir glissé la poignée ⠿ d’un bloc, un fichier déposé est admis et posé',r.poignee.admis&&r.poignee.plus===1&&r.poignee.ici===null,JSON.stringify(r.poignee));
-  t('A1238 · après un glisser annulé (image de liste), un fichier déposé est admis et posé',r.annule.admis&&r.annule.plus===1&&r.annule.ici===null,JSON.stringify(r.annule));
+  t('A1238 · après un Déplacement annulé (image de liste glissée, puis ✕), un fichier déposé est admis et posé',r.annule.admis&&r.annule.plus===1&&r.annule.ici===null,JSON.stringify(r.annule));
   await page.close();
 });
 
@@ -17247,6 +17249,33 @@ await sec('Éditeur · A1240 glisser une vignette d’« Images du texte » dans
   t('A1240 · la vignette se glisse ; au-dessus du texte, la ligne dit l’endroit, sans le voile du dépôt de fichiers',r.glisse&&r.vise&&!r.voile,JSON.stringify(r));
   t('A1240 · lâchée, un passage de la MÊME image est écrit là ; aucune image neuve',r.body==='## A\n\nPara un.\n\n![](img:i2)\n\n![Écho](img:i1)\n\n## B\n\nFin.'&&r.n===2,JSON.stringify(r));
   t('A1240 · le glisser se termine : rien de retenu, la ligne retirée',r.ici===null&&!r.ligne,JSON.stringify(r));
+  await page.close();
+});
+
+/* ══ A1242 — LE MÉDIA D'UN ÉLÉMENT DE LISTE SE DÉPLACE ; UNE CASE VERS UNE AUTRE DU MÊME TABLEAU ══════════════════════ */
+await sec('Éditeur · A1242 glisser l’image d’une puce (puce, case, entre les blocs) ; une case vers une autre du même tableau', async () => {
+  const page=await br.newPage({viewport:{width:1280,height:900}});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const run=(body,src,tgt)=>page.evaluate(async([body,src,tgt])=>{try{localStorage.removeItem('ac-mdlive');}catch(e){}
+    const c=document.createElement('canvas');c.width=200;c.height=120;const x=c.getContext('2d');x.fillStyle='#38f';x.fillRect(0,0,200,120);const data=c.toDataURL('image/png');
+    const id='p1242'+Math.random().toString(36).slice(2,6);protocols.push(migrateProtocol({id,title:'Témoin A1242',body,images:[{id:'im1',data,caption:'Schéma'},{id:'im2',data,caption:'Autre'}]}));await openProtocolEdit(id);await __acCalme(600);
+    const img=document.querySelector(src);if(!img)return {err:'source'};const dt=new DataTransfer();const ev=new DragEvent('dragstart',{bubbles:true,cancelable:true,dataTransfer:dt});img.dispatchEvent(ev);await __acCalme(300);
+    const bar=document.querySelector('.ed-grab');const T=tgt==='fin'?[...document.querySelectorAll('.ed-drop')].pop():document.querySelector(tgt);if(!T)return {err:'cible',bar:!!bar,pris:ev.defaultPrevented};
+    T.dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:dt}));const lab=bar&&bar.querySelector('.eg-h').textContent;
+    T.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));await __acCalme(300);
+    return {lbl:bar&&bar.querySelector('.eg-l').textContent,lab,body:state.pdraft.body};},[body,src,tgt]);
+  const L='- Un\n\n  ![Schéma](img:im1){width=60%}\n\n- Deux\n- Trois\n\n| x | y |\n|---|---|\n| a | b |\n\nFin.';
+  const a=await run(L,'#mdDoc li figure[data-med="im1"] img','#mdDoc .mdb li:nth-child(2)');
+  t('A1242 · l’image d’une puce se tire : « Déplacement » la nomme, une autre puce est une destination ; posée, elle y passe, sa largeur gardée, et quitte la première (lignes vides comprises)',
+    a.lbl==='Déplacement : « Schéma » de la liste'&&a.lab==='→ Dans l’élément 2'&&a.body==='- Un\n- Deux\n  ![Schéma](img:im1){width=60%}\n- Trois\n\n| x | y |\n|---|---|\n| a | b |\n\nFin.',JSON.stringify(a));
+  const b=await run(L,'#mdDoc li figure[data-med="im1"] img','#mdDoc td:last-child');
+  t('A1242 · … vers une case d’un tableau',/\| b<br>!\[Schéma\]\(img:im1\) \|/.test(b.body||'')&&/^- Un\n- Deux\n- Trois/.test(b.body||''),JSON.stringify(b));
+  const c=await run(L,'#mdDoc li figure[data-med="im1"] img','fin');
+  t('A1242 · … ou entre les blocs, où elle redevient un bloc',/^- Un\n- Deux\n- Trois[\s\S]*Fin\.\n\n!\[Schéma\]\(img:im1\)\{width=60%\}$/.test(c.body||''),JSON.stringify(c));
+  const T='| x | y |\n|---|---|\n| a<br>![Schéma](img:im1) | b |\n| c | d |\n\nFin.';
+  const d=await run(T,'#mdDoc td figure[data-med="im1"] img','#mdDoc tr:last-child td:last-child');
+  t('A1242 · la vignette d’une case va dans une autre case du MÊME tableau',/\| a +\| b +\|\n\| c +\| d<br>!\[Schéma\]\(img:im1\) \|/.test(d.body||''),JSON.stringify(d));
   await page.close();
 });
 

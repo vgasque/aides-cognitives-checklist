@@ -1959,6 +1959,11 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   eq('A832 : jamais devant une image, un tableau, un séparateur, un encadré ou du code', ['![](img:x)','| a | b |\n|---|---|\n| 1 | 2 |','---','> [!CAUTION]\n> Alerte','```\ncode\n```'].map(s=>A.mdLiveMerge(s,'texte')), [null,null,null,null,null]);
   eq('A832 : ce qui peut recevoir un paragraphe', ['Texte','## T','- a','> q','> [!NOTE]\n> n','![](img:x)'].map(A.mdLiveMergeable), [true,true,true,true,false,false]);
   ok('A832 : un encadré se reconnaît à son marqueur', A.mdBlkCallout('> [!TIP]\n> ok')&&!A.mdBlkCallout('> citation'));
+  // A1242 — le média d'un élément de liste se déplace
+  eq('A1242 : mdListMedLn — la ligne du média sous le k-ième élément, son o-ième passage ; -1 sinon', [A.mdListMedLn('- a\n  ![x](img:i1)\n- b\n  ![y](img:i2)\n  ![y](img:i2)',1,'i2',1),A.mdListMedLn('- a\n  - s\n    ![x](img:i1)',1,'i1',0),A.mdListMedLn('- a\n- b',0,'i1',0)], [4,2,-1]);
+  eq('A1242 : mdListMedOte — la ligne part avec ses lignes vides (forme de Notion), largeur gardée dans le passage', A.mdListMedOte('- a\n\n  ![Cap](img:i1){width=60%}\n\n- b',2), {v:'- a\n- b',ref:'![Cap](img:i1){width=60%}',k:'img',id:'i1',cap:'Cap'});
+  eq('A1242 : mdListMedOte — une ligne qui n’est pas un média d’élément : rien', [A.mdListMedOte('- a\n  b',1),A.mdListMedOte('- a',0)], [null,null]);
+  eq('A1242 : la pastille du calque n’écrit plus de taille (la largeur est dans le texte)', /data-s=|100 %/.test(A.mdHlHtml('- a\n  ![x](img:i1){width=60%}',[],[{id:'i1',data:'data:image/png;base64,iVBORw0KGgo=',scale:100}])), false);
   // A1241 — un élément de liste continue à la ligne
   eq('A1241 : une ligne indentée sous une puce la continue (un seul bloc, un retour à la ligne)', [A.mdBlockRanges('- a\n  b\n- c').map(r=>r.t+r.a+'-'+r.e).join(' '),A.mdRender('- a\n  b\n- c').replace(/\s+/g,' ')], ['ul0-3','<ul class="md-ul"><li>a<br>b</li><li>c</li></ul>']);
   eq('A1241 : non indentée, ou après une ligne vide, elle reste un paragraphe', [A.mdBlockRanges('- a\nb').map(r=>r.t).join(' '),A.mdBlockRanges('- a\n\n  b').map(r=>r.t).join(' ')], ['ul p','ul p']);
@@ -1991,9 +1996,9 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   ok('coloration : texte rendu à l\'identique, échappé', (()=>{const src='## Titre <b>\n> [!CAUTION]\n> **x** .5 mg\n| a |\n|---|';const h=A.mdHlHtml(src,A.mdLint(src,[]));
     const d=document.createElement('div');d.innerHTML=h;return d.textContent===src&&A.mdHlHtml('a\n',[]).endsWith('\n ')&&!d.querySelector('b')&&d.querySelector('.hl-crit')&&d.querySelector('.hl-lint').textContent==='.5'&&d.querySelector('.hl-h').textContent.startsWith('Titre');})());
   /* A546 — vignette d'image dans le calque, sections déplacées par le Plan, bloc au curseur (bande du téléphone). */
-  ok('A546 calque : vignette au bout de la ligne d\'image, texte du calque inchangé', (()=>{const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  ok('A546 calque : vignette au bout de la ligne d\'image, texte du calque inchangé (sans taille depuis A1242)', (()=>{const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
     const src='![Site](img:i1)\nsuite';const h=A.mdHlHtml(src,[],[{id:'i1',data:png,scale:60}]);const d=document.createElement('div');d.innerHTML=h;
-    const c=d.querySelector('.hl-imc');return d.textContent===src&&!!c&&c.dataset.s==='60 %'&&!!c.querySelector('img')&&!A.mdHlHtml('![x](img:absente)',[],[]).includes('hl-imc');})());
+    const c=d.querySelector('.hl-imc');return d.textContent===src&&!!c&&c.dataset.s===undefined&&!!c.querySelector('img')&&!A.mdHlHtml('![x](img:absente)',[],[]).includes('hl-imc');})());
   ok('A546 sections : monter, descendre, dupliquer, supprimer — voisines de même niveau seulement', (()=>{const B='Intro\n\n## A\na1\n\n### A.1\nx\n\n## B\nb1\n\n## C\nc1';
     const up=A.mdSecMove(B,8,-1),dn=A.mdSecMove(B,2,1),dup=A.mdSecDup(B,8),del=A.mdSecDel(B,2),last=A.mdSecMove(B,8,1);
     return up.v==='Intro\n\n## B\nb1\n\n## A\na1\n\n### A.1\nx\n\n## C\nc1'&&up.at===2&&dn.v===up.v&&dn.at===5
