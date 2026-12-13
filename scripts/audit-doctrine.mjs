@@ -17356,9 +17356,21 @@ await sec('Éditeur · A1243-A1250 clavier d’un bloc à l’autre, focus aprè
       const a=await milieu(page,'#mdDoc .mdb[data-mdb="1"]');await tch('touchStart',[a.x,a.y]);await page.waitForTimeout(650);await tch('touchEnd');await calme(page,400);   // horloge : l'appui long
       const tenu=await etat(page);const d=await milieu(page,'#mdDoc .mdb[data-mdb="0"]');await page.touchscreen.tap(d.x,d.t+2);await calme(page,400);
       const vise=await page.evaluate(()=>{const b=document.querySelector('#glLine .gl-pose'),r=b&&!b.hidden?b.getBoundingClientRect():null;return r?{x:r.left+r.width/2,y:r.top+r.height/2,h:Math.round(r.height)}:null;});
+      /* A1251 : la ligne est ancrée au document — elle suit un défilement dans la même tâche, sans attendre l'évènement `scroll`
+         (en `position:fixed`, recalée à l'évènement, elle restait une image en retard sur iPhone : « Poser ici » sautait). */
+      const anc=await page.evaluate(()=>{const l=document.getElementById('glLine');if(!l)return null;const a0=l.getBoundingClientRect().top,y0=scrollY;scrollBy(0,60);const d=a0-l.getBoundingClientRect().top,s=scrollY-y0;scrollTo(0,y0);return {d:Math.round(d),s:Math.round(s),pos:getComputedStyle(l).position};});
+      t('A1251 · la ligne et « Poser ici » défilent avec la page, sans recalage : 60 px de défilement la déplacent de 60 px dans la même tâche',!!anc&&anc.s>0&&anc.d===anc.s,JSON.stringify(anc));
       const avant=(await etat(page)).corps;if(vise)await page.touchscreen.tap(vise.x,vise.y);await calme(page,400);const pose=await etat(page);
       t('A1246 · doigt : relâché sans bouger, le bloc reste pris ; un toucher vise (rien n’est écrit), « Poser ici » (44 px) confirme',tenu.pris&&tenu.ouvert<0&&!!vise&&vise.h>=44&&avant===tenu.corps&&/^Deux\.\n\n# Titre/.test(pose.corps)&&!pose.pris,JSON.stringify({tenu:tenu.pris,vise,pose:pose.corps}));}
     else console.log('  · A1246 · appui long au doigt : NON JOUÉ sous '+NOM_MOTEUR+' (CDP, Chromium seul)');
+    /* A1252 — le vide du document est « en dehors » : y toucher referme le bloc ouvert, et le clic du même toucher n'ouvre
+       pas le bloc venu sous le doigt. À la souris ici : un toucher simulé est attiré vers le champ voisin (ajustement tactile). */
+    await ouvre(page,B,true);await page.evaluate(()=>scrollTo(0,0));await calme(page,300);
+    {const q=await milieu(page,'#mdDoc .mdb[data-mdb="1"]');await page.mouse.click(q.x,q.y);await calme(page,400);
+     const g=await page.evaluate(()=>{const o=document.querySelector('#mdDoc .mdb.on'),n=o&&o.nextElementSibling;if(!o)return null;const a=o.getBoundingClientRect(),b=n?n.getBoundingClientRect():null,y=b&&b.top-a.bottom>=4?(a.bottom+b.top)/2:a.bottom+3,x=a.left+a.width/2,e=document.elementFromPoint(x,y);
+       return {x,y,vide:!!e&&!!e.closest('#mdDoc')&&!e.closest('.mdb,button')};});
+     if(g)await page.mouse.click(g.x,g.y);await calme(page,500);const ap=await etat(page);
+     t('A1252 · bloc ouvert : un toucher dans le vide du document (entre deux blocs) le referme et le remet en forme, sans en ouvrir un autre',!!g&&g.vide&&ap.ouvert<0&&await page.evaluate(()=>!document.querySelector('#mdDoc .mdb.on,#mdDoc .mdb-ta')),JSON.stringify({g,ouvert:ap.ouvert}));}
     // A1249 — mode Markdown du téléphone
     await ouvre(page,B,false);await page.evaluate(()=>document.querySelector('.md-ed').scrollIntoView());await calme(page,300);
     const md=await page.evaluate(()=>{const h=document.querySelector('.md-ed .md-head').getBoundingClientRect(),ta=document.getElementById('p-body').getBoundingClientRect();return {tete:Math.round(h.height),champ:Math.round(ta.height),lab:document.querySelector('.md-ed>label').textContent};});

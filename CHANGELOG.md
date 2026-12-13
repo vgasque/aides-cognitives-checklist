@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [6.37.1] — 2026-12-13
+Deux retours de l'auteur sur iPhone et tablette après la 6.37.0 (A1251-A1252, `docs/decisions/lot-v6-37-1.md`). Rien à
+faire sur le serveur ; aucun changement du modèle.
+
+- **La ligne de pose ne saute plus au défilement** : elle est posée dans la page, plus sur la fenêtre. Elle défile
+  avec le contenu, « Poser ici » aussi, au lieu d'être recalée une image en retard. D'une destination à la suivante,
+  elle glisse.
+- **Défilement automatique d'un glisser au doigt plus régulier** : la vitesse monte en douceur quand le doigt
+  approche du bord, et elle est la même sur un écran à 120 Hz (elle y doublait).
+- **Éditeur de protocole, bloc ouvert** : toucher le vide du document (entre deux blocs, sous le dernier) referme le
+  bloc et le remet en forme. Le clavier partait, le bloc restait en texte brut.
+- **Non vérifié** : WebKit (absent du poste), la CI le joue ; le ressenti sur un vrai iPhone.
+
 ## [6.37.0] — 2026-12-13
 Audit d'usage de l'éditeur de protocole, demandé par l'auteur, et ses onze constats mis en œuvre ; le glisser-déposer
 refait, à la souris, au clavier et au doigt, pour les blocs, les images et l'éditeur d'aide (A1243-A1250,
@@ -302,18 +315,4 @@ changement du modèle.
   la droite, un passage fait par la gauche) et le bloc en cours revient du côté opposé. Mouvement réduit : un fondu.
 - **La Page revient au téléphone** dans « Tout voir » (Liste · Page · Schéma) ; la Liste reste la vue d'ouverture
   sous 700 px, et un choix « Page » est retenu (amende A1154).
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.27.1] — 2026-12-12
-La Conduite sur une tablette debout, et « Démarrer » / « Relancer » à leur taille (A1211-A1212,
-`docs/decisions/lot-v6-27-1.md`). Rien à faire sur le serveur ; aucun changement du modèle.
-
-- **En Frise, « Analyse du rythme » ne couvre plus le temps** : sous 1 200 px de large, les deux boutons du cycle
-  passent sur une rangée sous le temps, « RACS » au bout.
-- **Les heures de la frise ne se chevauchent plus** : l'écart entre deux heures se mesure sur la largeur réelle de
-  la frise ; le choc le plus récent garde toujours la sienne, et l'axe espace ses graduations de la même façon.
-- **En Cartes**, sous 900 px, le temps du cycle passe à 96 px : la pause ne mord plus sur le dernier chiffre.
-- **« Démarrer » / « Relancer » ne répondent plus que sur eux-mêmes** : dans la colonne de la Conduite, le bouton
-  répondait sur toute la hauteur de la colonne ; au téléphone, toucher le temps lançait le cycle. Les tuiles des
-  autres minuteurs se lancent toujours d'un toucher n'importe où sur elles.
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.

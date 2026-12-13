@@ -6162,6 +6162,11 @@
   .gl-pose{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-height:44px;padding:0 24px;border:0;border-radius:999px;background:var(--act);color:var(--on-primary);
     font-family:inherit;font-size:var(--t-item);font-weight:700;box-shadow:var(--shadow-float);pointer-events:auto;cursor:pointer;white-space:nowrap}
   .gl-pose:focus-visible{outline:2px solid var(--act);outline-offset:3px}
+  /* A1251 — LA LIGNE EST ANCRÉE AU DOCUMENT, plus à la fenêtre : `position:fixed` recalée à chaque `scroll` arrivait une
+     image en retard sur iPhone (le défilement est composé avant l'évènement) et la ligne, avec « Poser ici », sautait.
+     Posée dans le repère de la page, elle défile avec elle sans code ; et elle GLISSE d'un repère au suivant. */
+  .mdd-line.gl-line{position:absolute;top:0;left:0}   /* sa place est un `transform` : la glissade est composée (check-anim) */
+  @media (prefers-reduced-motion:no-preference){.mdd-line.gl-line{transition:transform var(--dur-1) var(--ease-out)}}
   .gl-line.gl-tap .mdd-lbl{display:none}   /* au doigt, le bandeau dit la destination : le bouton suffit sur la ligne */
   .gl-chip{position:absolute;left:0;bottom:58px;max-width:260px;padding:8px 12px;border-radius:var(--r-2);background:var(--work);border:1.5px solid var(--act);color:var(--ink);
     font-size:var(--t-body);font-weight:700;box-shadow:var(--shadow-float);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

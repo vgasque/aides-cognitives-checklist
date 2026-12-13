@@ -334,7 +334,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-hXDiwxkr29tgZwPoZXhgBqEsByYP/sDOv3G5ttU6Aao='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-E1xCI63TAwiEuohRw3ZOGUVfNaqrpa6GhMKzyn2n3zY='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -6567,6 +6567,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .gl-pose{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-height:44px;padding:0 24px;border:0;border-radius:999px;background:var(--act);color:var(--on-primary);
     font-family:inherit;font-size:var(--t-item);font-weight:700;box-shadow:var(--shadow-float);pointer-events:auto;cursor:pointer;white-space:nowrap}
   .gl-pose:focus-visible{outline:2px solid var(--act);outline-offset:3px}
+  /* A1251 — LA LIGNE EST ANCRÉE AU DOCUMENT, plus à la fenêtre : `position:fixed` recalée à chaque `scroll` arrivait une
+     image en retard sur iPhone (le défilement est composé avant l'évènement) et la ligne, avec « Poser ici », sautait.
+     Posée dans le repère de la page, elle défile avec elle sans code ; et elle GLISSE d'un repère au suivant. */
+  .mdd-line.gl-line{position:absolute;top:0;left:0}   /* sa place est un `transform` : la glissade est composée (check-anim) */
+  @media (prefers-reduced-motion:no-preference){.mdd-line.gl-line{transition:transform var(--dur-1) var(--ease-out)}}
   .gl-line.gl-tap .mdd-lbl{display:none}   /* au doigt, le bandeau dit la destination : le bouton suffit sur la ligne */
   .gl-chip{position:absolute;left:0;bottom:58px;max-width:260px;padding:8px 12px;border-radius:var(--r-2);background:var(--work);border:1.5px solid var(--act);color:var(--ink);
     font-size:var(--t-body);font-weight:700;box-shadow:var(--shadow-float);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -12608,7 +12613,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.37.0';
+const APP_VERSION='6.37.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -26844,11 +26849,17 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
      Safari iOS n'émet pas de clic sur le fond de page. Restent dehors de ce geste : la barre et ses menus, les
      fenêtres (grille de tableau, collage depuis Word), le document lui-même (un autre bloc s'ouvre par son propre geste).
      Rien ne reprend le focus : un toucher dans le titre y laisse le curseur. */
-  let pd=null;const inside=t=>!t||!t.closest||!!t.closest('#mdDoc,.md-toolbar,.popmenu,.popmenu-veil,.ai-modal,.toast');
+  /* A1252 (signalé sur iPhone et tablette) : le VIDE du document — l'écart entre deux blocs, la marge sous le dernier —
+     est « en dehors » lui aussi. Au téléphone le document occupe presque tout l'écran : y toucher retirait le clavier
+     (le champ perd le focus) et laissait le bloc ouvert, en texte brut. Un bloc, un bouton, un média gardent leur geste. */
+  const docVide=t=>!!t.closest('#mdDoc')&&!t.closest('.mdb,button,a,input,textarea,select,label,figure,.mdm,.mdm-bar,.ed-grab');
+  let pd=null;const inside=t=>!t||!t.closest||!!t.closest('.md-toolbar,.popmenu,.popmenu-veil,.ai-modal,.toast')||(!!t.closest('#mdDoc')&&!docVide(t));
   const down_=e=>{if(!document.contains(doc)){document.removeEventListener('pointerdown',down_,true);document.removeEventListener('pointerup',up_,true);return;}
     pd=open>=0&&grab<0&&!inside(e.target)?{x:e.clientX,y:e.clientY}:null;};
   const up_=e=>{const d0=pd;pd=null;if(!d0||open<0||grab>=0||inside(e.target))return;
-    if(Math.hypot(e.clientX-d0.x,e.clientY-d0.y)>10)return;said();dropEmpty();open=-1;paint(false);};
+    if(Math.hypot(e.clientX-d0.x,e.clientY-d0.y)>10)return;
+    if(e.target.closest('#mdDoc')){skipClick=true;setTimeout(()=>{skipClick=false;},300);}   // A1252 : le bloc refermé, la page a bougé — le clic du même toucher n'ouvre pas le bloc venu sous le doigt
+    said();dropEmpty();open=-1;paint(false);};
   document.addEventListener('pointerdown',down_,true);document.addEventListener('pointerup',up_,true);
   // Un changement venu d'ailleurs (relecture, Plan, ↶) : le document se redessine, bloc refermé.
   ta.addEventListener('input',()=>{if(self)return;open=-1;sel=new Set();selMode=false;paint(false);});
@@ -37214,7 +37225,8 @@ function glShow(o){const pv=Gl.cur;if(pv&&pv.into&&(!o||!o.into||o.into.el!==pv.
   if(!l){l=document.createElement('div');l.id='glLine';l.className='mdd-line gl-line';l.innerHTML='<span class="mdd-lbl" aria-hidden="true"></span><button type="button" class="gl-pose" data-glpose>Poser ici</button>';document.body.appendChild(l);}
   const z=zoomF()||1;let r,y;
   if(o.into){o.into.vise(true);r=o.into.el.getBoundingClientRect();y=o.into.y?o.into.y():r.bottom+3;}else{r=o.slot.getBoundingClientRect();y=r.top;}
-  l.style.top=(y/z)+'px';l.style.left=(r.left/z)+'px';l.style.width=Math.max(40,r.width/z)+'px';
+  {const o0=document.body.getBoundingClientRect();   // A1251 : dans le repère du DOCUMENT (l'origine de `body`, mesurée dans la même unité que la cible, zoom compris) — elle défile avec la page
+   l.style.transform='translate('+((r.left-o0.left)/z)+'px,'+((y-o0.top)/z)+'px)';l.style.width=Math.max(40,r.width/z)+'px';}
   l.firstChild.textContent=o.label;l.lastChild.hidden=!Gl.tap;l.classList.toggle('gl-tap',!!Gl.tap);
   if(h){if(!h.dataset.h)h.dataset.h=h.textContent;h.textContent='→ '+o.label;}
   const k=(o.slot?'s'+(o.slot.dataset.mdbdrop||o.slot.dataset.drop||o.slot.dataset.ldrop||''):'i')+o.label;if(k!==Gl.key){Gl.key=k;announce(o.label);}}
@@ -37262,10 +37274,13 @@ function glSrc(t){if(glOn())return t.closest('.grabbed')?()=>{}:null;
   if(state.view==='edit'){const h=t.closest('[data-grab],[data-lgrab],[data-eslgrab]');if(!h||h.disabled)return null;
     return ()=>{_glLoc=!!h.closest('.blk.ed-cur')&&/^s:/.test(h.dataset.grab||'');try{h.click();}finally{_glLoc=false;}};}
   return null;}
-function glAuto(){const L=Gl.lift;if(!L||L.raf)return;const pas=()=>{const L=Gl.lift;if(!L||!L.up)return;L.raf=requestAnimationFrame(pas);
-    const haut=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h'))||64)*(zoomF()||1)+56,bas=innerHeight-96,y=L.y1;let d=0;
-    if(y<haut)d=-Math.min(16,(haut-y)/5+2);else if(y>bas)d=Math.min(16,(y-bas)/5+2);
-    if(d){const y0=scrollY;scrollBy(0,d);if(scrollY!==y0)glAim(L.x1,L.y1);}};L.raf=requestAnimationFrame(pas);}
+/* A1251 : la vitesse se compte en px PAR SECONDE (elle doublait sur un écran à 120 Hz), monte en douceur avec la
+   profondeur dans la marge (de 90 à 840 px/s) et se lisse d'une image à l'autre ; le reste de pixel est reporté. */
+function glAuto(){const L=Gl.lift;if(!L||L.raf)return;const z=zoomF()||1,haut=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h'))||64)*z+56;let t0=0,v=0,rest=0;
+  const pas=t=>{const L=Gl.lift;if(!L||!L.up)return;L.raf=requestAnimationFrame(pas);const dt=t0?Math.min(48,t-t0):16;t0=t;
+    const bas=innerHeight-96,y=L.y1,k=y<haut?-Math.min(1,(haut-y)/72):y>bas?Math.min(1,(y-bas)/72):0,cible=k?Math.sign(k)*(90+750*k*k):0;
+    v+=(cible-v)*Math.min(1,dt/110);if(Math.abs(v)<4&&!cible){v=0;rest=0;return;}
+    rest+=v*dt/1000;const d=Math.trunc(rest);if(!d)return;rest-=d;const y0=scrollY;scrollBy(0,d);if(scrollY!==y0)glAim(L.x1,L.y1);else v=0;};L.raf=requestAnimationFrame(pas);}
 document.addEventListener('touchstart',e=>{if(e.touches.length!==1){if(Gl.lift&&!Gl.lift.up)Gl.lift.fin();return;}if(Gl.lift)return;const t=e.target;if(!(t instanceof Element))return;
   if(t.closest('input,textarea,select,a,.mdm,.mdm-bar,.ed-grab,.popmenu,.ai-modal,[data-glpose]')||(t.closest('button')&&!t.closest('[data-grab],[data-lgrab],[data-eslgrab]')))return;
   const src=glSrc(t);if(!src)return;const p0=e.touches[0],L=Gl.lift={x:p0.clientX,y:p0.clientY,x1:p0.clientX,y1:p0.clientY,up:false,moved:false,raf:0};
