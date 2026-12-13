@@ -334,7 +334,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-E1xCI63TAwiEuohRw3ZOGUVfNaqrpa6GhMKzyn2n3zY='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-vSFPOJ8NgFda12Kevxe/rYzh/4cY0IvpwVqii0X7J6k='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -6570,7 +6570,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A1251 — LA LIGNE EST ANCRÉE AU DOCUMENT, plus à la fenêtre : `position:fixed` recalée à chaque `scroll` arrivait une
      image en retard sur iPhone (le défilement est composé avant l'évènement) et la ligne, avec « Poser ici », sautait.
      Posée dans le repère de la page, elle défile avec elle sans code ; et elle GLISSE d'un repère au suivant. */
-  .mdd-line.gl-line{position:absolute;top:0;left:0}   /* sa place est un `transform` : la glissade est composée (check-anim) */
+  .mdd-line.gl-line{position:absolute;top:0;left:0;z-index:5}   /* A1254 : sous la bande d'en-tête (20) et sous le bandeau du déplacement (6) — posée dans la page, elle passe DESSOUS en défilant */   /* sa place est un `transform` : la glissade est composée (check-anim) */
   @media (prefers-reduced-motion:no-preference){.mdd-line.gl-line{transition:transform var(--dur-1) var(--ease-out)}}
   .gl-line.gl-tap .mdd-lbl{display:none}   /* au doigt, le bandeau dit la destination : le bouton suffit sur la ligne */
   .gl-chip{position:absolute;left:0;bottom:58px;max-width:260px;padding:8px 12px;border-radius:var(--r-2);background:var(--work);border:1.5px solid var(--act);color:var(--ink);
@@ -12613,7 +12613,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.37.1';
+const APP_VERSION='6.37.2';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -21822,7 +21822,11 @@ function render(){_renderN++;
      (`lectAncre`, A1093), lu AVANT que la vue ne soit réécrite. */
   const _pPlace=state.view==='protocolRead'&&_lastView==='protocolRead'&&state.protocol&&state.protocol.id===_lastProtoId
     ?{y:window.scrollY,an:window.scrollY?lectAncre():null}:null;
-  if(_pPlace&&_pPlace.an){_pPlace.an.y=_pPlace.an.top;_pPlace.an.exact=true;}   // à la même hauteur exacte, pas posée sous la barre (A1093)
+  if(_pPlace&&_pPlace.an){_pPlace.an.y=_pPlace.an.top;_pPlace.an.exact=true;}
+  /* A1253 : le MÊME brouillon redessiné (un rendu venu d'ailleurs que la synchro) garde aussi sa place ; seule l'arrivée
+     sur un éditeur, ou un autre brouillon, remonte en haut. */
+  const _edId=state.view==='edit'?(state.draft&&state.draft.id)||'':state.view==='protocolEdit'?(state.pdraft&&state.pdraft.id)||'':null;
+  const _edPlace=_edId&&_lastView===state.view&&_edId===_lastEdId?window.scrollY:null;   // à la même hauteur exacte, pas posée sous la barre (A1093)
   // Chrome d'en-tête + classes de vue (toggles crise/accueil/largeurs, bandeau titre, boutons
   // Créer/Enregistrer/Aperçu, recherche, pied nomade) : extrait pour que render() se lise comme
   // « capture du défilement -> chrome -> dispatch de vue -> défilement final » (audit v4.1.0).
@@ -21848,6 +21852,7 @@ function render(){_renderN++;
   const _arriveeRead=state.view==='read'&&(_lastView!=='read'||_fid!==_lastFicheId);
   if(state.view==='library'){if(_lastView&&_lastView!=='library')window.scrollTo(0,_libScrollY);}
   else if(_pPlace){if(!lectAncreApply(_pPlace.an))window.scrollTo(0,_pPlace.y);}   // A1237
+  else if(_edPlace!=null)window.scrollTo(0,_edPlace);   // A1253
   else if(state.view!=='read'||_lastView!=='read'||_fid!==_lastFicheId)window.scrollTo(0,0);
   const _retF=edRetArrivee();   // A1093 : retour d'un éditeur à sa lecture, ou éditeur ouvert à la section lue
   // ARRIVÉE sur un éditeur : le haut de page est RÉ-AFFIRMÉ dans les instants qui suivent
@@ -21863,7 +21868,7 @@ function render(){_renderN++;
     requestAnimationFrame(()=>{if(state.view===v&&window.scrollY)window.scrollTo(0,0);});
     setTimeout(()=>{if(state.view===v&&window.scrollY&&window.scrollY<160)window.scrollTo(0,0);},300);
   }
-  _lastView=state.view;_lastFicheId=_fid;_lastProtoId=state.view==='protocolRead'&&state.protocol?state.protocol.id:null;
+  _lastView=state.view;_lastFicheId=_fid;_lastEdId=_edId;_lastProtoId=state.view==='protocolRead'&&state.protocol?state.protocol.id:null;
   // Retour système (v4.30.0) : hors accueil, la sentinelle d'historique doit être armée —
   // idempotent, et render() est LE point de passage de tout changement de vue.
   _histSync();
@@ -22002,7 +22007,7 @@ function edRetArrivee(){const R=_edRet;if(!R)return null;const v=state.view;
 /* A1093 — la PLACE d'un lieu de l'accueil : un retour ou un redessin qui revient au même lieu y retrouve sa hauteur. */
 const homePlaceCle=()=>homeTab()+'|'+JSON.stringify(state.cnav||{})+'|'+(state.coll||'');
 // Transition de vue (défilement ci-dessus) : vue du rendu précédent, fiche affichée, position bibliothèque.
-let _lastView=null,_lastFicheId=null,_lastProtoId=null,_libScrollY=0,_libInner=null;   // _libInner (A491) : défileurs internes de l'accueil large
+let _lastView=null,_lastFicheId=null,_lastProtoId=null,_lastEdId=null,_libScrollY=0,_libInner=null;   // _libInner (A491) : défileurs internes de l'accueil large
 let _qDebounce=null;   // debounce du champ de recherche (voir l'écouteur 'input' ci-dessous)
 /* ----- Chrome COMMUN de la page d'accueil (partagé entre renderFiches et renderProtocols,
    jamais dupliqué) : sélecteur de section, barre de bibliothèques, rangée de catégories. ----- */
@@ -46162,6 +46167,11 @@ function toast(msg,ms,direct){
    RETENUES (`Sync._later`) et posées à la sortie de crise, par le même passage que les notifications en attente
    (`flushHeldToasts`, appelé par tout rendu hors crise). Un réglage changé ICI entre-temps gagne (document marqué). */
 const syncLive=()=>document.body.classList.contains('crisis-live');
+/* A1253 — NI PENDANT UN SOIN, NI PENDANT UNE SAISIE. Une synchro qui ramène un changement redessinait l'éditeur ouvert :
+   la page remontait tout en haut, le bloc ouvert se refermait, le clavier partait (signalé sur iPhone, protocole en
+   cours de modification). Même raisonnement que J214 : la mémoire est déjà à jour, le brouillon ne dépend pas d'elle,
+   et quitter l'éditeur passe par `render()`. */
+const syncCalme=()=>syncLive()||state.view==='edit'||state.view==='protocolEdit';
 function syncFlushLater(){const d=Sync._later;if(!d)return;Sync._later=null;
   try{if(localStorage.getItem(spaceKey('ac-cats-dirty:'))==='1')return;}catch(e){}
   if(d.th&&d.th!==(localStorage.getItem(spaceKey('ac-theme'))||'auto'))applyTheme(d.th);
@@ -46540,7 +46550,7 @@ const Sync={
     // render() — pas de drapeau à tenir. VOULU : la fiche OUVERTE ne change pas sous les yeux ;
     // la version fraîche arrive à la RÉOUVERTURE (openRead), jamais en cours de geste.
     // Détail : doctrine-js.md J214.
-    if(applied&&!document.body.classList.contains('crisis-live'))render();
+    if(applied&&!syncCalme())render();   // A1253
     return conflicts;},
   async _pull(){return this._pullTable({table:'cognitive_aids',store:'fiches',cursorKey:this._cursorKey,
     getAllLocal:()=>Data.getAll(),fromRow:ficheFromRow,trash:true,...memOps(fiches),
@@ -46643,7 +46653,7 @@ const Sync={
           try{await cfg.repair(o);repaired=true;await send([o]);}
           catch(e){if(!firstErr)firstErr=e;}
         }
-        if(repaired&&!syncLive())render();   // A661
+        if(repaired&&!syncCalme())render();   // A661
       }else if(!firstErr)firstErr=new Error('REST 403 (espace personnel indisponible en écriture)');
     }
     if(firstErr)throw firstErr;
@@ -46979,7 +46989,7 @@ const Sync={
           try{localStorage.removeItem(spaceKey('ac-cats-dirty:'+s.key));}catch(e){}}catch(e){}
       }
     }
-    if(changed){await Data.setCats(categories);if(!syncLive())render();}},   // A661 : jamais pendant un soin (J214)
+    if(changed){await Data.setCats(categories);if(!syncCalme())render();}},   // A661 : jamais pendant un soin (J214)
   // NOTES PERSONNELLES par fiche : table aid_notes, ex-fiche_notes (RLS : chacun ne voit que les siennes).
   // Volume minuscule (du texte) -> PULL complet à chaque synchro (pas de curseur), LWW par fiche
   // via `at`/updated_at, puis PUSH des entrées `dirty` (upsert ; t vide = note effacée).
@@ -47106,7 +47116,7 @@ const Sync={
        sous les yeux (règle 11) : le retrait attend la synchro suivante. */
     const garde=id=>!!liveSessions[id]||(Runtime&&Runtime.started&&Runtime.ficheId===id)||(state.view==='read'&&state.fiche&&state.fiche.id===id)||(state.view==='protocolRead'&&state.protocol&&state.protocol.id===id);
     for(const f of all){if(f.library&&!f.dirty&&!ids.has(f.id)&&!garde(f.id)){await dataDel(f.id);const i=mem.findIndex(x=>x.id===f.id);if(i>=0)mem.splice(i,1);changed=true;}}
-    if(changed&&!syncLive())render();},   // A661 : la mémoire est à jour, la sortie de crise repeint (J214)
+    if(changed&&!syncCalme())render();},   // A661 : la mémoire est à jour, la sortie de crise repeint (J214)
     /* A796 — UNE BIBLIOTHÈQUE REJOINTE, UN RÔLE QUI MONTE : TOUT CE QUI M'EST DEVENU LISIBLE ARRIVE. Le tirage ne demande que
      ce qui a changé depuis son curseur : les éléments plus ANCIENS d'une bibliothèque rejointe — et, depuis que le serveur
      cache les brouillons aux lecteurs, les brouillons d'un lecteur devenu éditeur — n'arrivaient jamais. Le curseur des
@@ -49368,7 +49378,7 @@ function renderTrash(){const body=document.getElementById('trashBody');if(!body)
     +`<div class="auth-actions" style="margin-top:16px"><button type="button" class="btn danger" id="trashEmpty">Vider la corbeille…</button></div>`;
   body.querySelectorAll('[data-trres]').forEach(b=>b.onclick=async()=>{b.disabled=true;
     const o=await trashRestore(b.dataset.trres,b.dataset.trk);b.disabled=false;
-    if(o&&!syncLive())render();});
+    if(o&&!syncCalme())render();});
   body.querySelectorAll('[data-trdel]').forEach(b=>b.onclick=async()=>{const x=trashMem.find(y=>y.id===b.dataset.trdel);if(!x)return;
     if(linkDelGate(()=>b.click()))return;
     if(!await confirmDlg('Supprimer définitivement « '+(x.title.trim()||'Sans titre')+' » ?\nCette fois, rien ne permettra de le reprendre.',{title:'Supprimer définitivement',yes:'Supprimer',danger:true}))return;
