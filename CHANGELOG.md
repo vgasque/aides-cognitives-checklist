@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## [6.37.3] — 2026-12-13
+Un retour de l'auteur après la 6.37.0 (A1255, `docs/decisions/lot-v6-37-3.md`). Rien à faire sur le serveur ; aucun
+changement du modèle.
+
+- **Pendant un déplacement, les blocs ne s'écartent plus** : dans l'éditeur de protocole, l'espace entre deux blocs
+  reste celui du document au repos (24 px devenaient 32 autour d'un titre). Les repères de pose, invisibles, étaient
+  restés dans la mise en page et empêchaient les marges de fusionner ; ils en sont sortis. L'éditeur d'aide suit.
+- **Non vérifié** : WebKit, absent du poste, que la CI joue.
+
 ## [6.37.2] — 2026-12-13
 Deux retours de l'auteur sur iPhone après la 6.37.1 (A1253-A1254, `docs/decisions/lot-v6-37-2.md`). Rien à faire sur
 le serveur ; aucun changement du modèle.
@@ -292,24 +301,3 @@ changement du modèle.
 - **Le pincer dit quand il va basculer** : passé la moitié du geste, la vue s'estompe d'un cran ; lâcher bascule,
   revenir en deçà annule.
 - **Non vérifié** : un iPhone réel ; la CI joue WebKit.
-
-## [6.28.0] — 2026-12-12
-La Conduite entre dans le même mouvement que le bloc et « Tout voir » ; le pincer ; la ligne « Parcours » de la Frise
-(A1216-A1219, `docs/decisions/lot-v6-28.md`). Rien à faire sur le serveur. Le modèle des sessions **gagne un champ**
-(`parc`, l'heure d'entrée dans chaque bloc) : rien à convertir, une session d'avant n'a simplement pas de ligne
-« Parcours ».
-
-- **Le fil dans la Conduite du téléphone** : sous la tête « ‹ Aide · nom · durée », un toucher mène droit à « Tout
-  voir », sans repasser par le bloc ; la capsule y rouvre la Conduite.
-- **La rangée « ‹ Revenir à l'aide · Bloc n » est retirée** : la touche du quai passe au vert dans la Conduite, dit
-  « Bloc n » et y ramène — comme « ‹ Aide » et « Côte à côte ». Le métronome reste seul en bas, à droite.
-- **Le mode étendu de la tablette** ne se rouvre plus tout seul après un aller-retour par « Tout voir ».
-- **Les mouvements de la maquette** : la Conduite naît de la capsule ; de la Conduite vers « Tout voir » ou le bloc,
-  un fondu de 200 ms. Mouvement réduit : un fondu court.
-- **Le pincer**, en session : rapprocher deux doigts sur le bloc ouvre « Tout voir », les écarter sur la Liste revient
-  au bloc. La vue suit les doigts et ne bascule qu'au-delà de la moitié du geste. La Page et le Schéma gardent leur
-  zoom. En session, deux doigts n'agrandissent plus la page : la taille du texte reste dans Moi › Affichage.
-- **La ligne « Parcours » de la Frise** (plein écran de la tablette) : un segment par passage, numéro du bloc, ⚡ en
-  ambre pour une complication, ICI en bleu. Chaque passage est daté sur l'appareil, enregistré avec la session (le
-  registre RGPD le dit), jamais transmis dans un partage ; aucune durée ni écart calculé.
-- **Non vérifié** : WebKit et un iPhone réel (le pincer surtout) ; la CI joue WebKit.
