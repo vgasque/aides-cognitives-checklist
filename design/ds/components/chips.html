@@ -10368,9 +10368,10 @@
   .md-hlw{position:relative}
   .md-hlw #p-body{display:block}
   .md-hl{display:none}
-  .hl-imc{position:absolute;display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:0 6px 0 0;border-radius:var(--r-1);
+  .hl-imc{position:absolute;display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:0;border-radius:var(--r-1);
     background:var(--amb-2);font-family:var(--f-ui);font-size:var(--t-meta);font-weight:600;color:var(--ink-2);white-space:nowrap}   /* A546 */
-  .hl-imc[data-s]::after{content:attr(data-s)}   /* la taille en CSS : le texte du calque reste octet pour octet celui du champ */
+  /* A1242 : plus de taille dans la pastille — elle disait `im.scale` (« 100 % »), l'ancien modèle, quand la largeur
+     vit dans le texte, juste à côté (`{width=60%}`, A784) : deux nombres, le faux en dernier. La vignette seule. */
   .hl-imc img{height:1.4em;width:auto;max-width:48px;border-radius:var(--r-1);object-fit:cover}
   .md-hlw.on .md-hl{display:block;position:absolute;inset:0;margin:0;overflow:hidden;padding:10px 12px;border:1px solid transparent;border-radius:var(--r-1);background:var(--work);color:var(--ink);font-family:var(--f-mono);font-size:13.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:break-word}
   .md-hlw.on #p-body{position:relative;background:transparent;color:transparent;caret-color:var(--ink)}
