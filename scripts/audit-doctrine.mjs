@@ -12073,7 +12073,11 @@ await sec('A558 · pincer pour zoomer le plein écran du schéma', async () => {
     if(!s)return {z:flowZoom,w:0,fx:NaN,fy:NaN,tr:'',on:document.getElementById('flowFull').classList.contains('on')};   // fermé : un ROUGE lisible, pas une exception
     const b=s.getBoundingClientRect();
     return {z:flowZoom,w:Math.round(b.width),fx:(x-b.left)/b.width,fy:(y-b.top)/b.height,tr:s.style.transform||'',on:document.getElementById('flowFull').classList.contains('on')};},[x,y]);
-  const a0=await m(200,300);
+  /* Le point pincé est pris AU TIERS HAUT du dessin, pas à y=300 fixe : depuis A1230 l'ACR d'exemple a trois branches et
+     s'ouvre plus large que haut (385 px) ; à 60 % de sa hauteur, garder le point sous les doigts à ×2,5 demandait 344 px
+     de défilement vertical quand il n'en existe que ~200 — l'app avait raison, le point était hors d'atteinte. */
+  const cy=await page.evaluate(()=>{const b=document.querySelector('#flowFull .ff-scroll svg').getBoundingClientRect();return Math.round(b.top+b.height/3);});
+  const a0=await m(200,cy);
   const ok2=await page.evaluate(async([cx,cy,d0,d1])=>{if(typeof Touch!=='function')return false;
     const sc=document.querySelector('#flowFull .ff-scroll'),w=ms=>new Promise(r=>setTimeout(r,ms));
     const tt=d=>[new Touch({identifier:1,target:sc,clientX:cx-d/2,clientY:cy}),new Touch({identifier:2,target:sc,clientX:cx+d/2,clientY:cy})];
@@ -12081,9 +12085,9 @@ await sec('A558 · pincer pour zoomer le plein écran du schéma', async () => {
     ev('touchstart',tt(d0));for(let i=1;i<=6;i++){ev('touchmove',tt(d0+(d1-d0)*i/6));await w(20);}
     ev('touchend',[]);await w(60);
     const n=document.elementFromPoint(cx,cy);if(n)n.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:cx,clientY:cy}));   // le « tap » du lever des doigts
-    await w(200);return true;},[200,300,80,200]);
+    await w(200);return true;},[200,cy,80,200]);
   if(!ok2)console.log('  · moteur sans constructeur Touch : pincer tactile non simulé ici');
-  else{const a1=await m(200,300);
+  else{const a1=await m(200,cy);
     t('le pincer agrandit le schéma (×2,5)',Math.abs(a1.z-a0.z*2.5)<0.02&&a1.w>a0.w*2.4,JSON.stringify([a0,a1]));   // A1075 : le schéma s'ouvre ajusté, le pincer part de là
     t('le point pincé reste sous les doigts (écart < 1 %)',Math.abs(a1.fx-a0.fx)<0.01&&Math.abs(a1.fy-a0.fy)<0.01,JSON.stringify([a0,a1]));
     t('au lâcher, aucune transformation résiduelle (le SVG porte la taille)',!a1.tr,a1.tr);
