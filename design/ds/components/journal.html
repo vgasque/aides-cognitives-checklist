@@ -3830,6 +3830,7 @@
   .pf-all:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   /* A388 : une décision repliée garde ses branches sur une ligne — le mot court, puis où il mène. */
   .pf-brief{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
+  .pf-brief:has(>.pf-opt:nth-child(3)){row-gap:12px}   /* A1230 : trois réponses ou plus passent sur deux lignes — la seconde ne couvre plus le halo d'un renvoi de la première (6 + 6) */
   .pf-brief .pf-opt{min-height:32px;max-width:100%;padding:0;gap:2px;flex-wrap:nowrap}   /* A448 : réponse + destination + « · » insécables */
   .pf-brief .pf-opt>b{min-width:0;overflow-wrap:anywhere}
   .pf-brief .pf-opt>:not(b){flex:none}
@@ -4884,6 +4885,7 @@
   .question{font-size:var(--t-step-l);font-weight:800;line-height:1.2;letter-spacing:-.01em;margin:2px 0 12px;overflow-wrap:break-word;text-wrap:balance}
   .options{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
   @media (min-width:1000px){.options{grid-template-columns:1fr}}
+  .options:has(>.opt:nth-child(3)){grid-template-columns:1fr}   /* A1230 : trois réponses ou plus, une par ligne — en deux colonnes la troisième restait seule, et les mots se coupaient en syllabes au téléphone */
   /* Options de décision : même hauteur que les rangées d'étapes (64 px), corps 16,5 px, graisse
      700 (un CHOIX, pas une action) ; issues de poids STRICTEMENT égal, aucune suggérée (A17). ⚠ Le
      contour prend le registre de SA carte (ambre sur bloc conditionnel — jamais deux registres sur
@@ -6318,6 +6320,7 @@
   .gd-k{margin:0 0 4px;font-size:var(--t-meta);font-weight:800;letter-spacing:.04em;color:var(--sys-ink-2)}
   .gd-t{margin:0 0 4px;font-size:var(--t-item);font-weight:800}
   .gd-x{margin:0;font-size:var(--t-body);line-height:1.5}
+  .gd-tip.serre .gd-x{display:none}   /* A1230 : une cible trop haute pour la bande au-dessus de la carte — la carte garde son titre et ses boutons */
   .gd-act{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
   .gd-act button{min-height:44px;padding:0 16px;border-radius:var(--r-3);font:inherit;font-size:var(--t-body);font-weight:800;cursor:pointer}
   .gd-l{background:none;border:0;color:var(--sys-ink);padding:0 4px!important;text-decoration:underline;text-underline-offset:3px}

@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [6.29.2] — 2026-12-13
+Le RACS a sa place dans l'aide d'exemple de l'arrêt cardiaque (A1230, `docs/decisions/lot-v6-29-2.md`). Rien à faire
+sur le serveur, aucun changement du modèle. Les exemples déjà ajoutés sur un appareil ne changent pas.
+
+- **« RACS — pouls repris »**, troisième réponse de l'analyse du rythme, mène au bloc « RACS — soins
+  post-réanimation » ; le bouton « RACS » du cycle RCP (maintenu) y mène aussi. L'aide compte 16 étapes.
+- **La Page dit comment on arrive à un bloc** que seul le bouton d'arrêt d'un minuteur atteint : « SUR RACS · Cycle
+  RCP » au lieu d'« Autre entrée ».
+- **Trois réponses ou plus s'affichent une par ligne** en session (la troisième ne reste plus seule, les mots ne se
+  coupent plus en syllabes au téléphone).
+- Dans la colonne, la ligne de réponses repliée ne rogne plus la cible d'un renvoi quand elle passe sur deux lignes.
+- **L'exercice guidé** : quand la question ne tient pas au-dessus de la carte, la carte se resserre (titre et boutons).
+- **Non vérifié** : un iPhone réel ; la CI joue WebKit.
+
 ## [6.29.1] — 2026-12-13
 Les deux aides d'exemple à jour des dernières nouveautés (A1228, `docs/decisions/lot-v6-29-1.md`). Rien à faire sur le
 serveur, aucun changement du modèle. Les exemples déjà ajoutés sur un appareil ne changent pas : seuls ceux qu'on
@@ -298,14 +312,3 @@ du modèle.
   les deux thèmes.
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
 
-## [6.22.1] — 2026-12-09
-L'espace vide au-dessus du quai dans la Conduite, vu par l'auteur sur son iPhone (A1195,
-`docs/decisions/lot-v6-22-1.md`). Rien à faire sur le serveur.
-
-- **Conduite, application installée sur iPhone** : la rangée du bas (« Revenir à l'aide », métronome) est à 16 px du
-  quai, au lieu de 50. La marge basse de l'iPhone (34 px) était comptée deux fois : une fois dans la hauteur mesurée
-  du quai, une fois de plus dans la place que la Conduite lui réserve. La liste au-dessus gagne ces 34 px (le minuteur
-  « Délai Adrénaline » était coupé d'autant).
-- Rien ne change en navigateur, ni sur Android : la marge basse y vaut 0, ce qui a caché le défaut depuis la v6.18.
-- Vérifié à 390 px avec une marge simulée de 34 px, sous Chromium. Non vérifié ici : le moteur de Safari (WebKit n'est
-  pas installé sur la machine de développement) ; la CI le joue.
