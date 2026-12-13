@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## [6.28.3] — 2026-12-13
+Trois correctifs et un champ (A1223-A1226, `docs/decisions/lot-v6-28-3.md`). Rien à faire sur le serveur, aucun changement du modèle.
+
+- **Toucher la case suivante du fil n'ouvre plus « Tout voir » par erreur** : au téléphone, depuis la 6.28.2, la case
+  suivante arrivait à 10 px de la porte « Tout voir » ; un pouce un peu à droite ouvrait « Tout voir » sur sa dernière
+  vue (souvent la Page). La porte est désormais à 18 px, derrière un filet.
+- **Clavier ouvert, une feuille du bas reste lisible** : en modifiant un compteur, toucher le nom ouvrait le clavier et
+  la feuille remontait hors de l'écran, sans défilement possible. Les feuilles du bas (compteur, minuteur, étape,
+  « Créer », « Affichage », import) se bornent maintenant à la hauteur visible : la tête reste, le contenu défile.
+- **Le compteur de la capsule dit son nom seul** : « CEE », plus « CEE (choc) » ; la précision entre parenthèses reste
+  dans le bouton de la Conduite (« ＋ 1 choc »).
+- **Un champ « Unité » pour un compteur** : à côté du nom, dans sa feuille ; une phrase dit le bouton tel qu'il sera
+  (« ＋ 1 mg »). Plus besoin d'écrire la parenthèse à la main ; les aides existantes s'ouvrent telles quelles.
+- **Non vérifié** : un iPhone réel ; la CI joue WebKit.
+
 ## [6.28.2] — 2026-12-12
 Audit du jour (A1221-A1222, `docs/decisions/lot-v6-28-2.md`). Rien à faire sur le serveur, aucun changement du modèle.
 
@@ -298,19 +313,3 @@ fois » — A1193, `docs/decisions/lot-v6-21-8.md`). Rien à faire sur le serveu
   était celle du défaut corrigé en 6.21.7 : elle n'avait pas été enregistrée, aucun retour ne pouvait la rendre.
 - Non vérifié ici : le moteur de Safari (WebKit n'est pas installé sur la machine de développement) ; la CI le joue.
 
-## [6.21.7] — 2026-12-08
-Un défaut grave signalé par l'auteur dans l'éditeur d'aide, et deux autres du même type trouvés en le cherchant
-(A1192, `docs/decisions/lot-v6-21-7.md`). Rien à faire sur le serveur.
-
-- **Supprimer un compteur ou un minuteur n'efface plus une étape.** Dans un bloc qu'on venait d'ajouter, la première
-  étape tapée n'était pas enregistrée : elle ne se voyait qu'à l'écran, et le premier geste qui redessinait l'éditeur
-  (supprimer ou ajouter un minuteur ou un compteur, presser Entrée) la faisait disparaître. Elle est maintenant
-  enregistrée à la frappe.
-- **Un compteur supprimé emporte ses liens, et le dit.** Les étapes qui attendaient ce compteur (« à partir de
-  3 chocs ») restaient « pas encore » jusqu'au prochain lancement de l'application, et son jalon restait affiché.
-  Elles redeviennent des étapes ordinaires tout de suite ; la notification dit combien d'étapes ne lui sont plus liées
-  et si un jalon a été retiré. ↶ rend tout.
-- **Supprimer ou déplacer un repère posologique ne change plus le repère des étapes.** Une étape liée à un repère se
-  retrouvait liée au repère voisin. Même correction pour les autres listes du haut de l'aide.
-- Vérifié sans défaut : supprimer un chronomètre, une complication ou un bloc, et la corbeille.
-- Non vérifié ici : le moteur de Safari (WebKit n'est pas installé sur la machine de développement) ; la CI le joue.
