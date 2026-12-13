@@ -361,14 +361,14 @@ const L=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   const dropsT=[...document.querySelectorAll('[data-ldrop]')].map(b=>b.dataset.ldrop);
   document.querySelector('[data-ldrop="timers:0"]').click();await __acCalme(500);
   const tApres=(d.timers||[]).map(t=>t.label);
-  // LE GLISSER AMORCE LE MODE (et le glisser natif est annulé)
+  // LE GLISSER PREND L'OBJET, et le glisser natif CONTINUE (A1246 : il pose sur la ligne — renverse v4.75, où il était annulé)
   const h=H('differentials:1');
   const ev=new DragEvent('dragstart',{bubbles:true,cancelable:true});
   h.dispatchEvent(ev);await __acCalme(350);
   const amorce=!!state.edGrab&&state.edGrab.kind==='l'&&state.edGrab.i===1;
   const annule=ev.defaultPrevented;
-  // les micro-animations existent et cascadent
-  const dl=[...document.querySelectorAll('.ed-drop')].map(x=>getComputedStyle(x).animationDelay);
+  // les micro-animations de l'objet pris et du bandeau restent ; le fondu cascadé des interstices est purgé (A1246)
+  const dl=[...document.querySelectorAll('.ed-drop')].map(x=>Math.round(x.getBoundingClientRect().height));   // A1246 : des repères sans hauteur
   const animObjet=(()=>{const e=document.querySelector('.li.grabbed');return e?getComputedStyle(e).animationName:'';})();
   const animBan=(()=>{const e=document.querySelector('.ed-grab');return e?getComputedStyle(e).animationName:'';})();
   state.edGrab=null;renderEditor();await __acCalme(300);
@@ -392,8 +392,8 @@ t('Échap repose l’objet sans rien déplacer',
 t('une liste d’OBJETS passe par le même chemin',
   L.dropsT.every(x=>x.startsWith('timers:'))&&L.tApres[0]==='Minuteur B', JSON.stringify(L.tApres));
 t('le GLISSER amorce le mode déplacement', L.amorce);
-t('… et le glisser natif est annulé', L.annule);
-t('les interstices cascadent (un délai par rang)', new Set(L.dl).size>1, L.dl.join(' '));
+t('A1246 · … et le glisser natif n’est plus annulé (il pose sur la ligne)', !L.annule);
+t('A1246 · les repères de dépôt n’ont aucune hauteur : la page ne s’allonge pas', L.dl.length>0&&L.dl.every(h=>h===0), L.dl.join(' '));
 t('l’objet pris s’anime UNE fois (pas une boucle)', L.animObjet==='grabWake', L.animObjet);
 t('le bandeau entre dans le sens du geste', L.animBan==='grabBanIn', L.animBan);
 

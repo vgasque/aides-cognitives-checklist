@@ -1,5 +1,39 @@
 # Journal des modifications
 
+## [6.37.0] — 2026-12-13
+Audit d'usage de l'éditeur de protocole, demandé par l'auteur, et ses onze constats mis en œuvre ; le glisser-déposer
+refait, à la souris, au clavier et au doigt, pour les blocs, les images et l'éditeur d'aide (A1243-A1250,
+`docs/decisions/lot-v6-37.md`). Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **Glisser-déposer, nouveau** : pendant un déplacement, la page ne s'allonge plus. Les zones « Poser ici » entre chaque
+  bloc ont disparu ; une ligne bleue montre où l'objet ira et le dit en mots, le bandeau aussi.
+  - Souris : glisser la poignée ou l'image, lâcher pose ; lâcher ailleurs ou Échap annule. Objet pris par le menu
+    « Déplacer » : la ligne suit le pointeur, un clic pose.
+  - Clavier : objet pris, ↑ ↓ mènent la ligne, Entrée pose.
+  - Doigt : appui long sur un bloc fermé, une image ou une poignée ; il se soulève, on glisse, relâcher pose. Relâché
+    sans bouger, il reste pris : toucher la destination, puis « Poser ici ». « ⋯ › Déplacer » mène au même état.
+  - Protocole : blocs, sélection de blocs, images et vidéos (entre les blocs, dans un élément de liste, dans une case).
+  - Aide : étapes, lignes des listes, minuteurs et compteurs, blocs. Glisser une étape la range dans le bloc ouvert sans
+    déplier les autres ; un toucher sur sa poignée garde le mode à tous les blocs.
+- **Au doigt, « ✓ » et « ⋯ » du bloc ouvert répondent** (constat confirmé sur iPhone) ; « ⋯ » ne passe plus sous le fondu
+  de la barre. ⌘Z juste après un geste l'annule.
+- **Au clavier** : ↑ ↓ passent d'un bloc à l'autre, ⌥↑ ⌥↓ déplacent le bloc, ⌘⇧D le duplique, Entrée referme un bloc neuf
+  resté vide ; bloc fermé, Suppr le supprime ; ⌘A et ⌘X sur les blocs.
+- **Le focus revient** après ↶ et ↷ (le bloc se rouvre, curseur à l'endroit du geste) et après un changement de mode.
+- **Tableau** : quitter la fenêtre avec une grille modifiée demande d'abord (« Abandonner » ou « Revenir au tableau »).
+- **Bloc ouvert** : le refermer rend la page où elle était (13 px de dérive par cycle) ; à la souris, le champ a la
+  hauteur de son texte.
+- **Markdown au téléphone** : la tête sur une rangée, le champ passe de 320 à 506 px sur un écran de 844.
+- **Détails** : ⌘K retire un lien resté sans adresse, la relecture le signale ; l'accusé « Bloc supprimé » ne reste plus
+  sur la fenêtre « Tableau » ; « ⌘Z » n'est plus cité au téléphone ; dans l'éditeur d'aide, la pastille « undefined »
+  d'une étape « un passage sur N » dit « 1 passage sur N ».
+- **Renverse** la règle de la v4.75 (« le glisser amorce le mode ») et la forme écartée d'A808 ; les raisons d'alors et
+  leurs réponses sont dans la décision A1246.
+- **Non vérifié** : WebKit (absent du poste) ; le ressenti de l'appui long sur un iPhone réel (durée, défilement au
+  bord), à régler à l'usage.
+- Témoins : section `audit-doctrine` « A1243-A1250 » (19 contrôles, vérifiée rouge sur la 6.36.0) ; témoins A561, A839, A793
+  et `audit-k5` mis à jour.
+
 ## [6.36.0] — 2026-12-13
 Signalé par l'auteur : une image dans une liste ne se déplaçait pas par glisser-déposer (« et dans un tableau ? ») ;
 à côté de sa largeur, dans le Markdown, la pastille disait un pourcentage faux (A1242, `docs/decisions/lot-v6-36.md`).
@@ -282,23 +316,4 @@ La Conduite sur une tablette debout, et « Démarrer » / « Relancer » à leur
 - **« Démarrer » / « Relancer » ne répondent plus que sur eux-mêmes** : dans la colonne de la Conduite, le bouton
   répondait sur toute la hauteur de la colonne ; au téléphone, toucher le temps lançait le cycle. Les tuiles des
   autres minuteurs se lancent toujours d'un toucher n'importe où sur elles.
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.27.0] — 2026-12-12
-Du bloc à « Tout voir », et retour — premier des quatre lots décidés sur maquettes (A1206-A1210,
-`docs/decisions/lot-v6-27.md`). Rien à faire sur le serveur ; aucun changement du modèle.
-
-- **Le fil, sous la capsule** (téléphone et tablette) : le parcours sur une ligne — les blocs faits (✓), « ICI » en
-  bleu, puis les suites possibles (« 3 ou 4 », « ↺2 » pour un bloc déjà parcouru, « Reprendre n » dans une
-  complication). Une boucle se resserre en « ↻ 2→3 ×2 », le passé lointain en points ; un bloc pas terminé n'est
-  jamais resserré. Il prend la place de la ligne « Historique », dont il déplie la même carte. Au bureau, la colonne
-  de gauche montre déjà le parcours : pas de fil en « Un bloc ».
-- **L'aperçu d'un bloc** : toucher une pastille montre le bloc sans y aller — « APERÇU », bord tireté, aucune case.
-  « Revenir au bloc n » ramène au bloc en cours ; « Aller à ce bloc » pour un bloc jamais atteint. Toute avancée du
-  parcours, Échap et le retour système le ferment. La carte en cours reste en place : la Conduite coche toujours.
-- **La touche du quai dit « Bloc n »** (« ↩ Bloc 3 ») dans « Tout voir » et pendant un aperçu, en vert quand on est
-  loin de son bloc ; elle disait « Un bloc ».
-- **Dans « Tout voir », un toucher montre** : une cellule de la Page ou un nœud du Schéma ouvre l'aperçu ; il ne fait
-  plus avancer le parcours. La Liste ne change pas.
-- **« ■ Essai »** remplace « ■ Aperçu » quand on essaie une aide depuis l'éditeur.
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
