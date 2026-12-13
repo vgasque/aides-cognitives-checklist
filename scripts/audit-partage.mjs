@@ -24,6 +24,23 @@ let ok = 0, ko = 0;
 const t = (nom, cond, det) => { if (cond) { ok++; console.log('  ✓ ' + nom); }
   else { ko++; console.log('  ✗ ' + nom + (det ? '\n      ' + det : '')); } };
 
+/* DIAGNOSTIC DU LIEN, imprimé seulement quand une section de bascule rougit. Ces sections ont rougi par
+   intermittence en CI (A319, A320, A322 : 2/12, 4/12, deux fois le 9/12), jamais en local, même sous charge :
+   le rouge ne disait que « false ». Il dit désormais l'état des deux côtés — canaux de secours, connexion
+   WebRTC, retour armé, journal du lien — pour trancher entre le runner (ICE lent) et l'application. */
+async function diagLien(pages) {
+  for (const [nom, pg] of pages) {
+    const d = await pg.evaluate(() => {
+      const pc = x => x ? { c: x.connectionState, ice: x.iceConnectionState, sig: x.signalingState } : null;
+      return { mode: Share.mode, share: Share.share, status: Share.status, auto: slSb.auto, since: slSb.since,
+        dwell: slSb.dwellMs, lost: slSb.lostAt, dc: slSb.dc ? slSb.dc.readyState : null, pc: pc(slSb.pc && slSb.pc.pc),
+        dcs: slSb.dcs.map(x => ({ dc: x.dc ? x.dc.readyState : null, pc: pc(x.pc) })),
+        log: slSb.log.map(e => e.txt), t: Math.round(performance.now()) };
+    }).catch(e => ({ illisible: String(e && e.message || e) }));
+    console.log('      ⚑ diagnostic ' + nom + ' : ' + JSON.stringify(d));
+  }
+}
+
 // Bootstrap identique à celui d'audit-doctrine : on passe par les VRAIS points d'entrée.
 async function session(page) {
   await page.goto(`http://localhost:${port}/index.html`);
@@ -2396,6 +2413,7 @@ async function bancRelais() {
 }
 await sec('v5.14.9 · bascule en ligne⇄direct : les canaux dormants portent les deux sens', async () => {
   const { H, G, j, pretH, pretG, close } = await bancRelais();
+  const ko0 = ko;   // diagnostic du lien si la section rougit (diagLien)
   t('l\'invité rejoint le relais', !!(j && j.ok), JSON.stringify(j));
   t('le canal dormant s\'apparie en silence (vrais RTCPeerConnection)', pretH && pretG,
     'hôte:' + pretH + ' invité:' + pretG);
@@ -2551,11 +2569,13 @@ await sec('v5.14.9 · bascule en ligne⇄direct : les canaux dormants portent le
     return { txt: slSb.log.map(e => e.txt), li }; });
   t('le journal du lien retient les transitions (≤ 5) (A321)', jl.txt.length > 0 && jl.txt.length <= 5 && jl.txt.includes('Repasse en ligne') && jl.txt.includes('Passe en direct'), JSON.stringify(jl.txt));
   t('… et la feuille les montre', jl.li === jl.txt.length, jl.li + ' / ' + jl.txt.length);
+  if (ko > ko0) await diagLien([['hôte', H], ['invité', G]]);
   await close();
 });
 
 await sec('v5.23.5 · réseau de terrain : chute totale, panne sans canal, serveur en erreur, rechargement de l\'hôte (A322-A323)', async () => {
   const { H, G, close } = await bancRelais();
+  const ko0 = ko;   // diagnostic du lien si la section rougit (diagLien)
   /* A322 — CHUTE TOTALE DU WI-FI : le relais meurt (→ direct), puis le canal direct de l'invité meurt
      aussi ; au retour, l'hôte REPREND LE MÊME partage cloud (aucun `open` de plus) et l'invité REPREND
      SEUL avec son secret gardé ; un geste fait pendant le direct atteint le journal cloud. */
@@ -2638,6 +2658,7 @@ await sec('v5.23.5 · réseau de terrain : chute totale, panne sans canal, serve
   t('serveur revenu : l\'hôte REPREND son partage après rechargement, sans nouvel « open » (A323)', reload && opens2 === 0, 'repris=' + reload + ' opens=' + opens2);
   const stillG = await G.evaluate(() => Share.share === 'bus1' && Share.status === 'active');
   t('… et l\'invité n\'a rien eu à faire', stillG, String(stillG));
+  if (ko > ko0) await diagLien([['hôte', H], ['invité', G]]);
   await close();
 });
 
