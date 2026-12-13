@@ -334,7 +334,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-sXgAr3GowQvMU1sUb0cNW6jF9ocl+G075Alg8LMFMAQ='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-YkEoC8WmaBCGg/fAj+GPmB6x/ETZOiu+VBLxixly3ow='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -5460,7 +5460,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ov-block .flow-ctrl.has-ver .blk-ver{min-height:44px;border-radius:999px;padding:0 18px}
   /* A973 : « Relire à voix haute » est plus long que « Vérifier ». Au téléphone (< 560 px effectifs), quand « Continuer —
      … → » existe à côté, il passe sur deux lignes et lui rend la largeur — sinon la destination s'écrivait sur trois. */
-  html.zw560:not(.zw360) .ov-block .flow-ctrl.has-ver:has(.btn.cont:not([hidden])) .blk-ver{white-space:normal;max-width:8em;padding:4px 12px;line-height:1.2;text-align:center;text-wrap:balance}
+  html.zw560:not(.zw360) .ov-block .flow-ctrl.has-ver:has(.btn.cont:not([hidden]),.cont-rest:not([hidden])) .blk-ver{white-space:normal;max-width:8em;padding:4px 12px;line-height:1.2;text-align:center;text-wrap:balance}
   html.zw560 .ov-block .flow-ctrl.has-ver .btn.cont{padding:6px 12px;text-wrap:balance}
   /* Sous 360 px effectifs, dès le texte « n étapes restantes » : sur une ligne, le bouton ne lui laissait rien. */
   html.zw360 .ov-block .flow-ctrl.has-ver .blk-ver{white-space:normal;max-width:6.4em;padding:4px 8px;line-height:1.2;text-align:center;text-wrap:balance}
@@ -7102,7 +7102,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      restantes ») — l'état fermé `.idle`, un bouton qui n'en était pas un, est purgé. */
   .btn.cont{flex:1 1 auto;width:100%;min-height:56px;font-weight:800;font-size:var(--t-step);border-radius:var(--r-4);border:1px solid var(--work-line);background:var(--act);color:var(--on-primary);box-shadow:var(--shadow-work);display:flex;align-items:center;justify-content:center;gap:6px}
   .btn.cont[hidden],.cont-rest[hidden]{display:none}
-  .cont-rest{flex:1 1 0;min-width:0;min-height:48px;display:flex;align-items:center;justify-content:flex-end;padding:0 6px;text-align:right;font-size:var(--t-body);font-weight:600;line-height:1.25;color:var(--ink-2)}   /* 48 px : la hauteur du bouton qui prendra sa place — rien ne saute à la dernière coche (règle 11) */
+  /* A1236 : le bouton gris d'avant « Continuer » — même place, même capsule, 48 px ; deux lignes : ce qui reste, « Voir la suivante ↓ ». */
+  .cont-rest{flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 14px;border-radius:999px;border:1px solid var(--line-strong);background:var(--amb-2);color:var(--ink-2);font:inherit;text-align:center;line-height:1.2;cursor:pointer}   /* 48 px : la hauteur du bouton qui prendra sa place — rien ne saute à la dernière coche (règle 11) */
+  .cont-rest .cr-n{font-size:var(--t-body);font-weight:700}
+  .cont-rest .cr-s{font-size:var(--t-meta);font-weight:600;color:var(--act)}
+  @media (hover:hover){.cont-rest:hover{border-color:var(--ctl-line)}}
+  .cont-rest:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  ol.steps li.ck-voir{box-shadow:0 0 0 3px var(--act);border-radius:12px;transition:box-shadow var(--dur-2) var(--ease-out)}
   /* A662 : `.btn.okay` puis `.btn.cont`, de MÊME poids (0,2,0) — le second gagnait au repos (bleu),
      `.btn.okay:hover` (0,3,0) au survol (vert) : un bouton qui change de REGISTRE sous le pointeur.
      v5.30 fait foi : « Continuer » prêt est l'ACTION (--act, règle 8), repos comme survol. */
@@ -12583,7 +12589,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.31.0';
+const APP_VERSION='6.32.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -23089,7 +23095,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)azrAim(fals
    bouton fermé. `contCtlHtml` est la seule fabrique du pied : le texte tant qu'il reste des étapes, le bouton quand il
    existe, à la même place ; les deux nœuds sont posés d'emblée, la coche ne fait que basculer `hidden` (`ovAfterCheck`). */
 const resteLbl=n=>n>1?n+' étapes restantes':(n===1?'1 étape restante':'');
-const contCtlHtml=(attr,lbl,allDone,reste)=>`<div class="flow-ctrl"><span class="cont-rest" data-ovrest${allDone?' hidden':''}>${resteLbl(reste)}</span><button type="button" class="btn cont okay" ${attr}${allDone?'':' hidden aria-disabled="true"'}>${esc(lbl)}</button></div>`;
+/* A1236 : tant qu'il reste des étapes, la place de « Continuer » porte un BOUTON GRIS qui dit ce qui reste et MONTRE
+   l'étape suivante à cocher (`ovVoirSuivante`) — il ne coche rien, n'avance pas. Amende A972 (le texte seul), qui avait
+   écarté un bouton gris « cible qui ne répond pas » : celui-ci répond. */
+const contCtlHtml=(attr,lbl,allDone,reste)=>`<div class="flow-ctrl"><button type="button" class="cont-rest" data-ovrest${allDone?' hidden':''}><b class="cr-n">${resteLbl(reste)}</b><span class="cr-s">Voir la suivante ↓</span></button><button type="button" class="btn cont okay" ${attr}${allDone?'':' hidden aria-disabled="true"'}>${esc(lbl)}</button></div>`;
 function sessionLive(id){const L=liveSessions[id];return !!(L&&L.started);}
 function dirLiveMs(id){const L=liveSessions[id];if(!L)return 0;
   const t0=L.startedAt||(L.rt&&L.rt.startedAt)||0;return t0?Math.max(0,Date.now()-t0):0;}
@@ -33106,7 +33115,8 @@ function ovInstHtml(f,id,idx,topo,pres){
        la vue guidée et, sous une troisième forme, dans le lecteur. La TRACE de vérification
        (« ✓✓ constaté » / « △ écart », v4.23.0) y est portée pour les trois. */
     const _its=bItems(f.blocks.find(x=>x.id===id)||{});
-    const listeH=stepsListHtml(steps,seq,id,{items:_its,wt:pi.pass===pi.total})+(tip&&Runtime.started?posBandHtml(f,b,seq):'');   // A397
+    const listeH=stepsListHtml(steps,seq,id,{items:_its,wt:pi.pass===pi.total});
+    const bandeH=tip&&Runtime.started?posBandHtml(f,b,seq):'';   // A397 ; A1236 : APRÈS le pied — « Continuer » suit les étapes
     /* Le retour d'excursion, en TÊTE du corps de la carte (cf. la note au pied) : il est calculé
        ici parce que le gabarit du corps se compose plus bas, et il ne dépend que de la visite. */
     const cxBackH=cxBackHtml(f,seq,tip);
@@ -33147,7 +33157,7 @@ function ovInstHtml(f,id,idx,topo,pres){
          ctl=ctl.replace('<div class="flow-ctrl">','<div class="flow-ctrl has-ver">'+verH);
        else if(verH)ctl+=`<div class="cx-row">${verH}</div>`;
        }}
-    bodyH=`${cxBackH}${imgH}${tip?jalonsHtml(f,b,idx):''}${listeH}${ctl}`;
+    bodyH=`${cxBackH}${imgH}${tip?jalonsHtml(f,b,idx):''}${listeH}${ctl}${bandeH}`;
     count=nd.tot?dn+'/'+nd.tot:'—';}}
   const takenH=taken?`<span class="ov-ans">→ ${esc(stripBold(taken.label)||'option')}</span>`:'';
   // Boutons d'en-tête : en vérification -> ✕ seulement ; sinon « Lecteur » (bout du journal,
@@ -34588,6 +34598,19 @@ function ovToggleStep(f,li,kb){
 // Après un cochage dans une instance : compteur/✓ de la carte, bouton d'avancement du bout —
 // ciblé, sans render(). Le REPLI d'une instance complète n'arrive JAMAIS ici (rien ne bouge
 // sous le doigt) : il arrive au rendu du prochain geste de navigation (acquittement par l'action).
+/* A1236 : « Voir la suivante » — amène à l'écran la première étape non cochée du bloc (même compte que `ovAfterCheck` :
+   une étape « au besoin » non cochée ne compte pas, une revue non plus) et l'entoure 1,4 s. Un geste VOULU : la règle 11
+   interdit le défilement automatique, pas celui qu'on demande. Rien n'est coché, rien ne change d'état. */
+function ovVoirSuivante(sec){
+  if(!sec)return;
+  const li=[...sec.querySelectorAll(':scope>.ov-body>.steps>[data-ck],:scope .steps:not(.rev)>[data-ck]')]
+    .find(x=>!x.dataset.cko&&!state.checked[x.dataset.ck]);
+  if(!li)return;
+  let doux=true;try{doux=!matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(x){}
+  li.scrollIntoView({block:'center',behavior:doux?'smooth':'auto'});
+  li.classList.remove('ck-voir');void li.offsetWidth;li.classList.add('ck-voir');
+  clearTimeout(li._cv);li._cv=setTimeout(()=>li.classList.remove('ck-voir'),1400);
+  if(!_ptrNav)try{li.focus({preventScroll:true});}catch(x){}}
 function ovAfterCheck(f,sec,anchorKey){
   {const pb=sec.querySelector('.pband'),b=blocksById(f.blocks||[])[sec.dataset.ovb];   // A397 : la bande suit la coche
    let sq=String(anchorKey).split(':')[0];   // A398 : une hypothèse porte `r`, pas la visite du bloc
@@ -34608,7 +34631,7 @@ function ovAfterCheck(f,sec,anchorKey){
   const adv=sec.querySelector('[data-ovnext],[data-ovend]');
   if(adv){/* A972 : le texte « n étapes restantes » cède sa place au bouton quand il existe — même rangée, même hauteur. */
     const rst=sec.querySelector('[data-ovrest]');
-    if(rst){rst.textContent=resteLbl(boxes.length-dn);rst.hidden=all;}
+    if(rst){const n=rst.querySelector('.cr-n');if(n)n.textContent=resteLbl(boxes.length-dn);rst.hidden=all;}
     adv.hidden=!all;
     if(all)adv.removeAttribute('aria-disabled');else adv.setAttribute('aria-disabled','true');}
   // Fin déjà actée (.flow-end en bout de journal) mais on vient de décocher : le bouton
@@ -34741,6 +34764,7 @@ function bindOverviewEvents(f){
     const pbt=t.closest('[data-pbtg]');if(pbt){state.pband=state.pband===false;renderOvOnlyKeepAnchor('.pband');return;}
     const rd=t.closest('[data-ovredo]');if(rd){ovNewPass(f,rd.dataset.ovredo);return;}
     // VÉRIFICATION (v4.11.0, Do-Verify) : Constaté coche la même clé, Écart avance sans cocher.
+    const vr=t.closest('[data-ovrest]');if(vr){ovVoirSuivante(vr.closest('.ov-block'));return;}
     const vv=t.closest('[data-ovverify]');
     if(vv){state.ovVerify={idx:+vv.dataset.ovverify,i:0,gaps:[]};renderOvOnlyKeepAnchor('.ov-block[data-ovi="'+(+vv.dataset.ovverify)+'"]');return;}
     const vok=t.closest('[data-ovvok]');

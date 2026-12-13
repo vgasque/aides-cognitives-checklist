@@ -5055,7 +5055,7 @@
   .ov-block .flow-ctrl.has-ver .blk-ver{min-height:44px;border-radius:999px;padding:0 18px}
   /* A973 : « Relire à voix haute » est plus long que « Vérifier ». Au téléphone (< 560 px effectifs), quand « Continuer —
      … → » existe à côté, il passe sur deux lignes et lui rend la largeur — sinon la destination s'écrivait sur trois. */
-  html.zw560:not(.zw360) .ov-block .flow-ctrl.has-ver:has(.btn.cont:not([hidden])) .blk-ver{white-space:normal;max-width:8em;padding:4px 12px;line-height:1.2;text-align:center;text-wrap:balance}
+  html.zw560:not(.zw360) .ov-block .flow-ctrl.has-ver:has(.btn.cont:not([hidden]),.cont-rest:not([hidden])) .blk-ver{white-space:normal;max-width:8em;padding:4px 12px;line-height:1.2;text-align:center;text-wrap:balance}
   html.zw560 .ov-block .flow-ctrl.has-ver .btn.cont{padding:6px 12px;text-wrap:balance}
   /* Sous 360 px effectifs, dès le texte « n étapes restantes » : sur une ligne, le bouton ne lui laissait rien. */
   html.zw360 .ov-block .flow-ctrl.has-ver .blk-ver{white-space:normal;max-width:6.4em;padding:4px 8px;line-height:1.2;text-align:center;text-wrap:balance}
@@ -6697,7 +6697,13 @@
      restantes ») — l'état fermé `.idle`, un bouton qui n'en était pas un, est purgé. */
   .btn.cont{flex:1 1 auto;width:100%;min-height:56px;font-weight:800;font-size:var(--t-step);border-radius:var(--r-4);border:1px solid var(--work-line);background:var(--act);color:var(--on-primary);box-shadow:var(--shadow-work);display:flex;align-items:center;justify-content:center;gap:6px}
   .btn.cont[hidden],.cont-rest[hidden]{display:none}
-  .cont-rest{flex:1 1 0;min-width:0;min-height:48px;display:flex;align-items:center;justify-content:flex-end;padding:0 6px;text-align:right;font-size:var(--t-body);font-weight:600;line-height:1.25;color:var(--ink-2)}   /* 48 px : la hauteur du bouton qui prendra sa place — rien ne saute à la dernière coche (règle 11) */
+  /* A1236 : le bouton gris d'avant « Continuer » — même place, même capsule, 48 px ; deux lignes : ce qui reste, « Voir la suivante ↓ ». */
+  .cont-rest{flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 14px;border-radius:999px;border:1px solid var(--line-strong);background:var(--amb-2);color:var(--ink-2);font:inherit;text-align:center;line-height:1.2;cursor:pointer}   /* 48 px : la hauteur du bouton qui prendra sa place — rien ne saute à la dernière coche (règle 11) */
+  .cont-rest .cr-n{font-size:var(--t-body);font-weight:700}
+  .cont-rest .cr-s{font-size:var(--t-meta);font-weight:600;color:var(--act)}
+  @media (hover:hover){.cont-rest:hover{border-color:var(--ctl-line)}}
+  .cont-rest:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  ol.steps li.ck-voir{box-shadow:0 0 0 3px var(--act);border-radius:12px;transition:box-shadow var(--dur-2) var(--ease-out)}
   /* A662 : `.btn.okay` puis `.btn.cont`, de MÊME poids (0,2,0) — le second gagnait au repos (bleu),
      `.btn.okay:hover` (0,3,0) au survol (vert) : un bouton qui change de REGISTRE sous le pointeur.
      v5.30 fait foi : « Continuer » prêt est l'ACTION (--act, règle 8), repos comme survol. */

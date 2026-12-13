@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.32.0] — 2026-12-13
+Le bouton d'avant « Continuer » revient, à la demande de l'auteur (A1236, `docs/decisions/lot-v6-32.md`). Planches
+puis planche interactive validées avant le code (piste D, « bouton juste sous les étapes »). Rien à faire sur le
+serveur ; aucun changement du modèle.
+
+- **Un bouton gris tant qu'il reste des étapes** : à la place de « Continuer », même taille, « 4 étapes restantes »
+  puis « Voir la suivante ↓ ». Il devient « Continuer — … → » à la dernière coche, au même endroit.
+- **Il montre la suite** : un toucher amène à l'écran la première étape non cochée du bloc et l'entoure un instant.
+  Il ne coche rien et n'avance pas.
+- **Le bouton suit les étapes** : il passe juste sous la dernière étape, avant « Repères de ce bloc ».
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.31.0] — 2026-12-13
 Retours de l'auteur sur la Conduite et la feuille d'un compteur (A1233-A1235, `docs/decisions/lot-v6-31.md`). Planches
 avant / après validées avant le code. Rien à faire sur le serveur ; un champ de session ajouté (`timers[id].deb`),
@@ -279,18 +291,4 @@ La feuille « Réglages de l'étape » revue sur ses captures, d'après le retou
   des passages en pastilles rondes au lieu de gélules étroites.
 - **Coupures** : « puis » détaché du compteur au-dessus ; guillemets, deux-points et tiret d'une dose insécables.
 - **« Supprimer l'étape »** sans le rectangle gris de son ombre rognée ; le groupe des rangées sur la matière de carte.
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-
-## [6.24.1] — 2026-12-11
-La feuille « Réglages de l'étape » comparée aux maquettes retenues, puis éprouvée geste par geste (A1200,
-`docs/decisions/lot-v6-24-1.md`). Rien à faire sur le serveur ; aucun changement du modèle.
-
-- **Aux maquettes** : la rangée d'importance dit son sens (« critique : l'oublier peut tuer ») ; « Ne pas oublier »
-  et « à deux » se lisent sur deux lignes comme les autres rangées ; les pastilles « ＋ » ont un seul trait tireté ;
-  « Régler comme… » prend la teinte bleue d'un geste proposé.
-- **Hors boucle, « On la propose » ne se ferme plus sous le doigt** quand on revient à « à chaque passage » : la
-  rangée reste ouverte, le focus aussi, et elle dit « une fois : ce bloc ne se répète pas ».
-- **À 320 px et 130 %, les trois images d'importance tiennent dans la carte** : l'une sous l'autre, sans mot coupé.
-- **L'anneau du clavier sur la première rangée se voit en entier** (il était rogné, seul un trait bleu restait).
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.

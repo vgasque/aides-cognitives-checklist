@@ -4858,6 +4858,50 @@ await sec('A7 · « Vérifier » sur un bloc sans challenge', async () => {
 }
 });
 
+/* ══ A1236 — LE BOUTON GRIS D'AVANT « CONTINUER » MONTRE L'ÉTAPE SUIVANTE ═══════════════════
+   Demande de l'auteur (planches du 13/12/2026, piste D) : à la place de « Continuer », tant qu'il reste des étapes,
+   un BOUTON gris « n étapes restantes · Voir la suivante ↓ » ; un toucher amène la première étape non cochée et
+   l'entoure, sans rien cocher. Et le pied suit les étapes : il passe AVANT « Repères de ce bloc ». */
+await sec('A1236 · bouton gris « Voir la suivante », pied sous les étapes', async () => {
+{
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await page.waitForFunction(()=>!document.querySelector('.boot-load'));
+  await amorce(page);
+  await ouvrirFiche(page,'Anaphylaxie');
+  await demarrerSession(page);
+  const r=await page.evaluate(async()=>{
+    const cur=()=>document.querySelector('.ov-block.cur');
+    const L=()=>[...cur().querySelectorAll('.steps:not(.rev)>[data-ck]')];
+    L()[0].click();await __acCalme(300);
+    const g=cur().querySelector('[data-ovrest]'),nx=cur().querySelector('[data-ovnext]'),pb=cur().querySelector('.pband');
+    const o={bouton:!!g&&g.tagName==='BUTTON'&&!g.hidden,txt:g?g.innerText.replace(/\s+/g,' ').trim():'',h:g?Math.round(g.getBoundingClientRect().height):0,
+      suiteCachee:!!nx&&nx.hidden,avantBande:!!pb&&!!(g.closest('.flow-ctrl').compareDocumentPosition(pb)&Node.DOCUMENT_POSITION_FOLLOWING)};
+    scrollTo(0,document.documentElement.scrollHeight);await __acCalme(200);
+    const avant=Object.keys(state.checked).filter(k=>state.checked[k]).length;
+    g.click();await new Promise(x=>setTimeout(x,700));   // horloge : le défilement doux et l'anneau (1,4 s) — on lit avant sa fin
+    const v=cur().querySelector('.ck-voir');
+    o.montre=v?v===L()[1]:false;
+    if(v){const b=v.getBoundingClientRect();o.aLEcran=b.top>=0&&b.bottom<=innerHeight;}
+    o.rienCoche=Object.keys(state.checked).filter(k=>state.checked[k]).length===avant;
+    L().forEach(x=>state.checked[x.dataset.ck]=true);renderOvOnly();await __acCalme(300);
+    const g2=cur().querySelector('[data-ovrest]'),n2=cur().querySelector('[data-ovnext]');
+    o.fin=!!g2&&g2.hidden&&!!n2&&!n2.hidden;
+    return o;});
+  t('tant qu\'il reste des étapes, la place de « Continuer » porte un BOUTON', r.bouton===true);
+  t('… qui dit ce qui reste et « Voir la suivante »', /4 étapes restantes/.test(r.txt)&&/Voir la suivante/.test(r.txt), r.txt);
+  t('… cible ≥ 44 px (mode crise)', r.h>=44, r.h+' px');
+  t('… « Continuer » reste caché', r.suiteCachee===true);
+  t('le pied passe AVANT « Repères de ce bloc »', r.avantBande===true);
+  t('un toucher entoure la première étape non cochée', r.montre===true);
+  t('… et l\'amène à l\'écran', r.aLEcran===true);
+  t('… sans rien cocher', r.rienCoche===true);
+  t('tout coché : le bouton gris cède la place à « Continuer »', r.fin===true);
+  await page.close();
+}
+});
+
 await sec('v5.6 · A9/A6/A11 — hauteurs d\'état, échelle au rendu, une seule masse', async () => {
 {
   const ECHELLE=[11,12,13.5,15,17.5,21,24];
