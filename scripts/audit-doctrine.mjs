@@ -19134,6 +19134,42 @@ await sec('A1221-A1222 · métronome dans la rangée du fil, fil posé sur « ic
   t('A1221 · tablette : le métronome dans la tête de la Conduite (colonne et plein écran), plus de rangée ; la Frise sans arrêt n’a pas d’axe vide',e.rail&&e.tete&&e.axe,JSON.stringify(e));
   await page.close();
 });
+/* A1223 (lot v6.28.3) — la porte « Tout voir » du fil tenue à l'écart de la case suivante, au téléphone. */
+await sec('A1223 · porte « Tout voir » du fil à l’écart des cases', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await ouvrirFiche(page,/Arrêt cardiaque/);await demarrerSession(page);await calme(page,300);
+  const lire=async()=>page.evaluate(async()=>{const bx=e=>e.getBoundingClientRect();scrollTo(0,0);await __acCalme(200);
+    const ps=[...document.querySelectorAll('.ov-prog .fil-p')],p=ps[ps.length-1],a=document.querySelector('.ov-prog .fil-all');
+    if(!p||!a)return {ok:false};const ecart=bx(a).left-bx(p).right,y=(bx(p).top+bx(p).bottom)/2;
+    /* un toucher juste à droite de la case (dans son halo) ne vise jamais la porte */
+    const h=document.elementFromPoint(bx(p).right+1,y);return {ecart:Math.round(ecart),pasPorte:!h||!h.closest('[data-filall]')};});
+  await page.evaluate(async()=>{const ids=flowPlan(Runtime.fiche).order;for(const i of [1,2,1,2])navAdvance(ids[i],false);render();await __acCalme(400);});
+  const a=await lire();
+  t('A1223 · 390 px : au moins 16 px entre la dernière case et la porte, le halo de la case ne touche pas la porte',a.ecart>=16&&a.pasPorte,JSON.stringify(a));
+  await page.setViewportSize({width:320,height:640});await page.evaluate(async()=>{applyZoom(130);render();await __acCalme(500);});
+  const b=await lire();
+  t('A1223 · 320 px et 130 % : même écart',b.ecart>=16&&b.pasPorte,JSON.stringify(b));
+  await page.evaluate(()=>applyZoom(100));await page.close();
+});
+/* A1224 (lot v6.28.3) — clavier ouvert, une feuille du bas tient dans la hauteur visible (`--vvh`) : rien ne déborde
+   par le haut. Le clavier est simulé en posant `--vvh` (ce que fait `_vvhSync` sur iOS). */
+await sec('A1224 · feuille du bas, clavier ouvert : titre et champ restent atteignables', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const r=await page.evaluate(async()=>{const f0=fiches.find(x=>/Arrêt cardiaque/.test(x.title));await openEdit(f0.id);await __acCalme(700);
+    const d=state.draft,ci=d.counters.findIndex(c=>/Adr/.test(c.label)),bx=e=>e.getBoundingClientRect();
+    tmSetOpen('n',ci);await __acCalme(400);
+    const m=document.getElementById('tmSetModal'),c=m.querySelector('.ai-card'),t=document.getElementById('tmSetTitle'),n=document.getElementById('tmsNom');
+    document.documentElement.style.setProperty('--vvh','420px');await __acCalme(300);
+    const o={carte:Math.round(bx(c).top),bas:Math.round(bx(c).bottom),titre:Math.round(bx(t).top),nom:Math.round(bx(n).top)};
+    o.ok=o.carte>=-1&&o.bas<=421&&o.titre>=0&&o.nom>=0&&o.nom<420;
+    document.documentElement.style.removeProperty('--vvh');if(window._vvhSync)_vvhSync();return o;});
+  t('A1224 · feuille d’un compteur, 420 px visibles : la carte tient de 0 à 420, titre et « Nom » visibles',r.ok,JSON.stringify(r));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

@@ -6249,15 +6249,18 @@
   /* La feuille « Réglages de l'étape » (maquettes E4, E5) : feuille basse au téléphone (grammaire de la
      feuille ⋯, A361), fenêtre centrée dès 780 (celle de « Affichage ») — un panneau latéral sous voile
      n'aurait rien montré de plus. */
+  /* A1224 — une feuille du bas ne dépasse JAMAIS la hauteur VISIBLE (`--vvh`, que le clavier rétrécit ; `dvh` ne bouge
+     pas sur iOS). Sinon, clavier ouvert, la carte plus haute que la fenêtre déborde PAR LE HAUT (`flex-end`) : le titre
+     et le champ touché remontent hors d'atteinte, aucun défilement ne les ramène (signalé sur le nom d'un compteur). */
   :is(#stepSetModal,#miModal,#tmSetModal){align-items:flex-end;padding:0}
-  :is(#stepSetModal,#miModal,#tmSetModal) .ai-card{max-width:none;width:100%;margin:0;border-radius:var(--r-4) var(--r-4) 0 0;padding:8px 16px calc(16px + var(--sab));max-height:calc(92dvh / var(--zf,1));overflow-y:auto;box-shadow:var(--shadow-up)}
+  :is(#stepSetModal,#miModal,#tmSetModal) .ai-card{max-width:none;width:100%;margin:0;border-radius:var(--r-4) var(--r-4) 0 0;padding:8px 16px calc(16px + var(--sab));max-height:calc(min(92dvh,var(--vvh,100dvh)) / var(--zf,1));overflow-y:auto;box-shadow:var(--shadow-up)}
   .sst-hd{display:block;width:40px;height:4px;border-radius:999px;background:var(--line-strong);margin:0 auto 8px}
   :is(#stepSetModal,#miModal,#tmSetModal) .ai-top{align-items:center}
   :is(#stepSetModal,#miModal,#tmSetModal) .ai-x.sst-ok{width:auto;height:40px;margin:0;padding:0 16px;border:0;border-radius:var(--r-2);background:var(--act);color:var(--on-primary);font-family:inherit;font-size:15px;font-weight:700}
   :is(#stepSetModal,#miModal,#tmSetModal) .ai-x.sst-ok:hover{background:var(--act);color:var(--on-primary);filter:brightness(1.06)}   /* A914, trouvé par audit-survol (A938) : « OK » ne répondait pas — le survol des croix (`.ai-card .ai-x:hover`) était écrasé par l'id ; le survol d'un bouton plein (`.btn.primary`) */
   @media (min-width:780px){
     :is(#stepSetModal,#miModal,#tmSetModal){align-items:center;padding:24px}
-    :is(#stepSetModal,#miModal,#tmSetModal) .ai-card{max-width:480px;max-height:calc(100dvh / var(--zf,1) - 48px);border-radius:var(--r-4);padding:16px 20px 20px}
+    :is(#stepSetModal,#miModal,#tmSetModal) .ai-card{max-width:480px;max-height:calc(min(100dvh,var(--vvh,100dvh)) / var(--zf,1) - 48px);border-radius:var(--r-4);padding:16px 20px 20px}
     .sst-hd{display:none}}
   /* A517 (A508) — « Créer » et « Affichage » au téléphone : FEUILLES DU BAS à poignée, la grammaire de « Réglages de
      l'étape » et du menu ⋯ (A361). Un CHOIX ne prend jamais toute la hauteur (témoin « trois gabarits ») ; ✕, le voile
@@ -6265,7 +6268,7 @@
   @media (max-width:779.98px){
     #createModal,#viewSheet{align-items:flex-end;padding:0;background:var(--scrim)}
     #createModal .ai-card,#viewSheet .ai-card{max-width:none;width:100%;min-height:0;margin:0;border-radius:var(--r-4) var(--r-4) 0 0;
-      padding:8px 16px calc(16px + var(--sab));max-height:calc(92dvh / var(--zf,1));overflow-y:auto;overscroll-behavior:contain;box-shadow:var(--shadow-up)}
+      padding:8px 16px calc(16px + var(--sab));max-height:calc(min(92dvh,var(--vvh,100dvh)) / var(--zf,1));overflow-y:auto;overscroll-behavior:contain;box-shadow:var(--shadow-up)}
     :is(#createModal,#viewSheet) .ai-card::before{content:"";display:block;width:40px;height:4px;border-radius:999px;background:var(--line-strong);margin:0 auto 8px}
   }
   .sst-h{display:flex;align-items:baseline;gap:6px;margin:16px 0 8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
@@ -6793,6 +6796,12 @@
   .fil-all{flex:none;width:40px;height:40px;padding:0;border:0;border-radius:var(--r-2);background:var(--amb-2);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
   .fil-all::after{content:"";position:absolute;inset:-2px}
   .fil-all:active{transform:scale(.92)}   /* A1220 */
+  /* A1223 — au téléphone, la porte « Tout voir » est TENUE À L'ÉCART des cases : 16 px et un filet entre la dernière
+     case et elle (8 px entre deux cases). Depuis A1222 le fil pose la case suivante contre son bord droit, donc
+     contre cette porte ; un pouce un peu à droite ouvrait « Tout voir » (sur sa dernière vue, souvent la Page) au
+     lieu de l'aperçu. Les halos gardent 14 px de vide entre les deux cibles. Pas dans la Conduite : son fil entier est UNE porte (A1216). */
+  html.zw700 .fil:not(.cd-fil)>.fil-all{margin-left:8px}
+  html.zw700 .fil:not(.cd-fil)>.fil-all::before{content:"";position:absolute;left:-9px;top:6px;bottom:6px;border-left:1px solid var(--line-strong)}
   html.zw360 .fil-s{width:6px}
   /* A1213 — sur tablette et au bureau (palier zw700 levé), le fil est une BANDE posée au-dessus de la carte, à sa
      largeur : matière de carte, filet, le compte « x/y étapes » sur la même ligne, juste avant le document. Au
@@ -8774,7 +8783,7 @@
      la liste qui défile. */
   @media (max-width:779.98px){
     #impModal{align-items:flex-end;padding:0;background:var(--scrim)}
-    #impModal .ai-card{max-width:none;width:100%;min-height:0;margin:0;border-radius:var(--r-4) var(--r-4) 0 0;padding:8px 16px calc(12px + var(--sab));max-height:calc(94dvh / var(--zf,1));box-shadow:var(--shadow-up)}
+    #impModal .ai-card{max-width:none;width:100%;min-height:0;margin:0;border-radius:var(--r-4) var(--r-4) 0 0;padding:8px 16px calc(12px + var(--sab));max-height:calc(min(94dvh,var(--vvh,100dvh)) / var(--zf,1));box-shadow:var(--shadow-up)}
     #impModal .ai-card::before{content:"";display:block;flex:none;width:40px;height:4px;border-radius:999px;background:var(--line-strong);margin:0 auto 8px}
     #impModal .ai-card h3{font-size:var(--t-step);font-weight:700}
   }
