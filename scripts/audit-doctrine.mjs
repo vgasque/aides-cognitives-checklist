@@ -19346,9 +19346,12 @@ await sec('v6.30.1 · A1231 — la ligne d’information d’une aide tient dans
       const rs=[];const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!n.textContent.trim())continue;const r=document.createRange();r.selectNodeContents(n);for(const q of r.getClientRects())rs.push(q);}
       const L=new Map();for(const q of rs){const y=Math.round((q.top+q.bottom)/2/6);L.set(y,Math.min(L.has(y)?L.get(y):1e9,q.left-x0));}
       const tetes=[...L.entries()].sort((a,b)=>a[0]-b[0]).slice(1).map(([,v])=>Math.round(v));
-      return {deborde:e.scrollWidth-e.clientWidth,hors:k.filter(c=>c.getBoundingClientRect().right>innerWidth+0.5).map(c=>c.textContent.trim()),lignes:L.size,tetes};});
+      const h=document.querySelector('#main .read-head h2'),g=document.createRange();g.selectNodeContents(h.firstChild);
+      const bords=[...L.entries()].sort((a,b)=>a[0]-b[0]).map(([,v])=>+(v+x0-g.getClientRects()[0].left).toFixed(1));
+      return {bords,deborde:e.scrollWidth-e.clientWidth,hors:k.filter(c=>c.getBoundingClientRect().right>innerWidth+0.5).map(c=>c.textContent.trim()),lignes:L.size,tetes};});
     t(`A1231 · ${W} px : la ligne d’information ne sort pas de l’écran (« exemple », qui se touche, compris)`,m.deborde<=0&&m.hors.length===0,JSON.stringify(m));
     t(`A1231 · ${W} px : une ligne coupée commence au mot, jamais au « · »`,m.tetes.every(x=>x<=2),JSON.stringify(m));
+    t(`A1231 · ${W} px : chaque ligne de l’information part du bord du titre`,m.bords.every(x=>Math.abs(x)<=0.5),JSON.stringify(m));
   }
   /* 2. Le corps nommé d'une fenêtre : ses frères (avant ET après) restent fixes, le corps seul cède. (Les cartes SANS
         corps : l'équivalence avec l'ancien sélecteur a été mesurée sur toutes les cartes du document, lot-v6-30-1.md.) */

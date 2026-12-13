@@ -10,7 +10,7 @@ aucun changement du modèle.
   une étape 38 → 27-30 ms ; en session au repos, le style coûte deux fois moins. « Tout voir » : non concluant.
 - **La ligne d'information d'une aide passe à la ligne** : elle ne coupait jamais et sortait de l'écran — « à
   relire » jusqu'à 390 px, et « exemple », qui se touche, sur tous les téléphones. Le « · » finit la ligne coupée,
-  la suivante commence au mot.
+  la suivante commence au mot, au bord du titre.
 - **Non corrigé, à décider** : `index.html` pèse 1,23 Mo compressé à chaque mise à jour, dont la moitié de
   commentaires ; les retirer demande une étape de construction que la doctrine refuse.
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.

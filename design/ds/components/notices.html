@@ -3661,7 +3661,9 @@
   /* Une AIDE : la méta se lit d'un trait (bibliothèque · catégorie · validation · état) ; le protocole garde ses chips. */
   body.view-read .read-meta{display:block;padding:0 8px;font-size:var(--t-meta);line-height:1.5;color:var(--ink-2)}
   body.view-read .read-meta :is(.tag,.status-tag,.card-date){display:inline;padding:0;border-radius:0;background:none;color:var(--ink-2);font-weight:600;font-size:var(--t-meta);font-family:inherit}
-  body.view-read .read-meta .tag.cat .cat-dot{margin-right:4px}
+  /* A1231 : la pastille n'est pas dessinée ici (`inline`, sans contenu : 0 px) ; sa marge de 4 px n'alignait que la PREMIÈRE ligne
+     sur le titre — une ligne coupée partait 4 px plus à gauche. L'alignement vient du rembourrage, pour toutes les lignes. */
+  body.view-read .read-meta .tag.cat .cat-dot{display:none}
   /* A1231 : le point porte la SEULE coupure de la ligne — une espace ordinaire derrière lui, en `white-space:normal`.
      Les informations sont des atomes insécables (A1145) et collées sans espace dans le HTML : sans cette coupure, la
      ligne ne passait jamais à la ligne et « à relire », « exemple » (qui se touche) sortaient de l'écran à 320-430 px.
@@ -3676,7 +3678,7 @@
   /* A520 : la sous-ligne de la maquette — 15, encre secondaire, le discriminant à sa place. A960 : les ÉTATS sont des
      mots de la ligne (`.read-st`, encre secondaire, le point devant comme les autres) — les pastilles ont vécu ; celui
      qui se touche (`[data-todo]`) porte son halo, 44 px de haut (écran mesuré comme le mode crise). */
-  body.view-read .read-meta{padding:0 4px;font-size:var(--t-item);line-height:1.6}
+  body.view-read .read-meta{padding:0 4px 0 8px;font-size:var(--t-item);line-height:1.6}
   body.view-read .read-meta :is(.tag,.status-tag,.card-date,.read-disc){font-size:inherit;font-weight:500}
   .read-st{white-space:nowrap}
   .read-st[data-todo]{position:relative;cursor:help}
