@@ -3662,7 +3662,11 @@
   body.view-read .read-meta{display:block;padding:0 8px;font-size:var(--t-meta);line-height:1.5;color:var(--ink-2)}
   body.view-read .read-meta :is(.tag,.status-tag,.card-date){display:inline;padding:0;border-radius:0;background:none;color:var(--ink-2);font-weight:600;font-size:var(--t-meta);font-family:inherit}
   body.view-read .read-meta .tag.cat .cat-dot{margin-right:4px}
-  body.view-read .read-meta>*+*::before{content:"·";margin:0 6px;color:var(--line-strong)}
+  /* A1231 : le point porte la SEULE coupure de la ligne — une espace ordinaire derrière lui, en `white-space:normal`.
+     Les informations sont des atomes insécables (A1145) et collées sans espace dans le HTML : sans cette coupure, la
+     ligne ne passait jamais à la ligne et « à relire », « exemple » (qui se touche) sortaient de l'écran à 320-430 px.
+     La coupure vient APRÈS le point : une ligne coupée finit par « · », la suivante commence au mot (A621). */
+  body.view-read .read-meta>*+*::before{content:"· ";white-space:normal;margin-left:6px;word-spacing:2px;color:var(--line-strong)}
   body.view-read .read-meta svg{display:none}
   body.view-read .read-meta :is(.card-date,.read-st,.read-disc){white-space:nowrap}   /* A1145 : « Validation : » ne se sépare plus de sa date */
   /* A1023 (A621 : le « · » ne commence jamais une ligne) — « modifiée par ‹nom› » suit la bibliothèque ; son point est l'`::after` de
@@ -8485,7 +8489,11 @@
   .ai-card>.ai-body{padding:4px;margin:-4px;scroll-padding-block:4px}
   /* Tout ce qui n'est pas le corps est FIXE : l'en-tête, le sélecteur de type de « Créer », le
      champ de filtre des sélecteurs, le pied d'actions et la note de bas de fenêtre. */
-  .ai-card:has(>.ai-body)>:not(.ai-body){flex:0 0 auto}
+  /* A1231 : MÊMES éléments qu'avec `.ai-card:has(>.ai-body)>:not(.ai-body)` — un frère avant ou après le corps nommé —,
+     mais sans `:has()` sur le PARENT : ce sujet universel faisait recalculer le style de tout le document à chaque
+     insertion dans la page (mesuré : 3,4 ms par mesure fantôme de la capsule, 1,4 ms avec ce sélecteur ; 31 recalculs
+     au démarrage d'une session). */
+  .ai-card>.ai-body~:not(.ai-body),.ai-card>:has(~.ai-body){flex:0 0 auto}
   /* ⚠ 23ᵉ défaut de rangée flex (en-tête de fenêtre, même famille qu'A48) : un h3 a
      `min-width:auto`, le ✕ de 44 px sortait du cadre — défilement horizontal de la fenêtre entière.
      ON ENROULE, ON NE TRONQUE JAMAIS : titre `min-width:0`, texte à la ligne ; le ✕ garde ses 44 px
