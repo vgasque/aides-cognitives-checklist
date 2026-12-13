@@ -19335,6 +19335,43 @@ await sec('A1229 · « Éléments suivis » : sections par état, recherche, ré
     z.mots==='Suivre|Arrêter'&&z.noms==='Automatique|Pas de veille'&&z.ligne&&z.dedans&&z.deborde<=0,JSON.stringify(z));
   await page.close();
 });
+/* A1232 — RÉACTIVITÉ ET LIGNE D'INFORMATION (lot-v6-30-2.md). Deux défauts mesurés avant correction. */
+await sec('v6.30.2 · A1232 — la ligne d’information d’une aide tient dans l’écran ; le corps des fenêtres sans :has() parent', async () => {
+  const page=await br.newPage({viewport:{width:320,height:700},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);await ouvrirFiche(page,/arr/);await calme(page,400);
+  /* 1. À chaque largeur de téléphone, aucune information ne sort de l'écran, et aucune ligne ne commence par « · » (A621). */
+  for(const W of [320,390,430]){
+    await page.setViewportSize({width:W,height:700});await calme(page,300);
+    const m=await page.evaluate(()=>{const e=document.querySelector('#main .read-meta');const k=[...e.children];const eb=e.getBoundingClientRect(),x0=eb.left+(parseFloat(getComputedStyle(e).paddingLeft)||0);
+      /* les rectangles du TEXTE (le « · » est un pseudo-élément, hors de toute plage) groupés par ligne : la première
+         lettre de chaque ligne suivante est au bord ; une ligne ouverte par « · » commencerait ~14 px plus loin */
+      const rs=[];const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!n.textContent.trim())continue;const r=document.createRange();r.selectNodeContents(n);for(const q of r.getClientRects())rs.push(q);}
+      const L=new Map();for(const q of rs){const y=Math.round((q.top+q.bottom)/2/6);L.set(y,Math.min(L.has(y)?L.get(y):1e9,q.left-x0));}
+      const tetes=[...L.entries()].sort((a,b)=>a[0]-b[0]).slice(1).map(([,v])=>Math.round(v));
+      const h=document.querySelector('#main .read-head h2'),g=document.createRange();g.selectNodeContents(h.firstChild);
+      const bords=[...L.entries()].sort((a,b)=>a[0]-b[0]).map(([,v])=>+(v+x0-g.getClientRects()[0].left).toFixed(1));
+      /* le débord se mesure sur ce qui SE VOIT (texte, éléments) contre le bord de la ligne : `scrollWidth` compte aussi le halo
+         tactile invisible de « à relire » (`.read-st[data-todo]::after`, 6 px à droite), qui dépasse le rembourrage de 2 px quand
+         le mot finit au bord — rouge en CI pour 1 px sans rien de visible. Le halo, lui, doit rester dans l'écran (`hors`). */
+      const dr=Math.max(0,...rs.map(q=>q.right-eb.right),...k.map(c=>c.getBoundingClientRect().right-eb.right));
+      return {bords,deborde:+dr.toFixed(1),hors:k.filter(c=>c.getBoundingClientRect().right+(c.matches('[data-todo]')?6:0)>innerWidth+0.5).map(c=>c.textContent.trim()),lignes:L.size,tetes};});
+    t(`A1232 · ${W} px : la ligne d’information ne sort pas de l’écran (« exemple », qui se touche, compris)`,m.deborde<=0.5&&m.hors.length===0,JSON.stringify(m));
+    t(`A1232 · ${W} px : une ligne coupée commence au mot, jamais au « · »`,m.tetes.every(x=>x<=2),JSON.stringify(m));
+    t(`A1232 · ${W} px : chaque ligne de l’information part du bord du titre`,m.bords.every(x=>Math.abs(x)<=0.5),JSON.stringify(m));
+  }
+  /* 2. Le corps nommé d'une fenêtre : ses frères (avant ET après) restent fixes, le corps seul cède. (Les cartes SANS
+        corps : l'équivalence avec l'ancien sélecteur a été mesurée sur toutes les cartes du document, lot-v6-30-2.md.) */
+  const c=await page.evaluate(()=>{const o={avec:[],sans:[]};for(const card of document.querySelectorAll('.ai-card')){const b=card.querySelector(':scope>.ai-body');
+    for(const k of card.children){const f=getComputedStyle(k).flexShrink;if(b)o.avec.push(k===b?(f==='1'?'ok':'corps '+f):(f==='0'?'ok':(k.className||k.tagName)+' '+f));}}
+    const pas=a=>a.filter(x=>x!=='ok');return {n:o.avec.length,avec:pas(o.avec)};});
+  t('A1232 · fenêtre à corps nommé : ses frères, avant comme après, restent fixes ; le corps seul rétrécit',c.n>20&&c.avec.length===0,JSON.stringify(c));
+  /* 3. Aucune règle ne reprend la forme coûteuse. */
+  const has=await page.evaluate(()=>{let n=0;const w=l=>{for(const r of l){if(r.cssRules&&!r.selectorText)w(r.cssRules);else if(r.selectorText&&/\.ai-card:has\(/.test(r.selectorText)&&/>\s*:not\(\.ai-body\)/.test(r.selectorText))n++;}};for(const s of document.styleSheets)w(s.cssRules);return n;});
+  t('A1232 · plus de `.ai-card:has(>.ai-body)>:not(.ai-body)` dans la feuille',has===0,String(has));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 
