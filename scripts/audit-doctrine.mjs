@@ -9125,7 +9125,10 @@ await sec('Page · A391 entrées, retours, échelle, moments en mots', async () 
     const tgt=b13.classList.contains('sv-tgt');
     closePlanSheet();await __acCalme(200);
     // ACR : retours par le bas, contenu en mots
-    const acr=fiches.find(x=>/Arrêt cardiaque/.test(x.title));openRead(acr.id);await __acCalme(300);openPlanSheet('page');await w(900);
+    /* A1230 : l'ACR d'exemple a trois réponses (« RACS — pouls repris ») et se range en pile, où un retour sort par le côté.
+       Ce témoin mesure la FOURCHE à deux colonnes : la troisième réponse est retirée le temps de la mesure. */
+    const acr=fiches.find(x=>/Arrêt cardiaque/.test(x.title)),dAcr=acr.blocks.find(b=>b.kind==='decision'),opts0=dAcr.options;
+    dAcr.options=opts0.filter(o=>!/RACS/.test(o.label));openRead(acr.id);await __acCalme(300);openPlanSheet('page');await w(900);
     const sh=document.querySelector('#planModal .sv-sheet'),s2=sh.getBoundingClientRect(),Z2=s2.width/sh.offsetWidth;
     const pills=[...sh.querySelectorAll('[data-svpill]')].map(el=>{const b=el.getBoundingClientRect();return {l:(b.left-s2.left)/Z2,b:(b.bottom-s2.top)/Z2};});
     const segs=[...sh.querySelectorAll('.sv-gut path.lp')].map(p=>p.getAttribute('d').match(/-?[\d.]+/g).map(Number));
@@ -9138,7 +9141,7 @@ await sec('Page · A391 entrées, retours, échelle, moments en mots', async () 
     const avantPointe=[...sh.querySelectorAll('.sv-gut path.lph')].map(h=>{const n=h.getAttribute('d').match(/-?[\d.]+/g).map(Number);
       const tip=[n[2],n[3]];const seg=segs.find(a=>Math.abs(a[a.length-2]-tip[0])<0.6&&Math.abs(a[a.length-1]-tip[1])<0.6);
       return seg?Math.round(Math.hypot(seg[seg.length-2]-seg[seg.length-4],seg[seg.length-1]-seg[seg.length-3])):0;});
-    return {fin,tete,tgt,parLeBas,pills:pills.length,jonctions,avantPointe,
+    const rendu={fin,tete,tgt,parLeBas,pills:pills.length,jonctions,avantPointe,
       gh:[...sh.querySelectorAll('.sv-stp li.sv-gh')].map(e=>e.textContent.trim()),
       q:[...sh.querySelectorAll('.sv-stp .pf-q')].map(e=>e.textContent.trim()),
       caps:/CHOCS DÉLIVRÉS ≥ 3 · UNE SEULE FOIS|À L’ÉCHÉANCE/.test(txt)||!!sh.querySelector('.mo-rule,.wt-sv'),
@@ -9149,7 +9152,8 @@ await sec('Page · A391 entrées, retours, échelle, moments en mots', async () 
           police:[rep,jal,grp].every(e=>e&&cs(e).fontFamily===cs(rep).fontFamily&&cs(e).fontWeight===cs(rep).fontWeight),
           gris:!!jal&&!!grp&&cs(jal).color!==cs(rep).color&&cs(jal).color===cs(grp).color,dest:!!band.querySelector('.sv-opt.jl .to.jl svg')};})(),
       schema:(()=>{const d=document.createElement('div');d.innerHTML=buildFlowSVG(acr,false);const tx=[...d.querySelectorAll('text')].map(t=>t.textContent);
-        return {si:tx.filter(t=>/^Si Chocs délivrés ≥ [35]/.test(t)).length,q:tx.filter(t=>/toutes les 4\u00a0min|si pas déjà faite|\+1 Chocs délivrés/.test(t)).length};})()};});
+        return {si:tx.filter(t=>/^Si Chocs délivrés ≥ [35]/.test(t)).length,q:tx.filter(t=>/toutes les 4\u00a0min|si pas déjà faite|\+1 Chocs délivrés/.test(t)).length};})()};
+    dAcr.options=opts0;closePlanSheet();openRead(acr.id);await __acCalme(300);return rendu;});
   t('sortie vers une branche de fourche : elle finit SUR la barre, au sommet de la branche',r.fin,JSON.stringify(r));
   t('… sans seconde pointe, et sans marge de cible',!r.tete&&!r.tgt,JSON.stringify({tete:r.tete,tgt:r.tgt}));
   t('retours depuis une pilule : ils partent de son BAS',r.parLeBas,JSON.stringify({pills:r.pills,ok:r.parLeBas}));
@@ -11246,7 +11250,7 @@ await sec('Parcours · A388 lieu, repli, conditions en mots', async () => {
       titre:t?parseFloat(getComputedStyle(t).fontSize):0,exc:r.querySelectorAll('.pf-row.exc').length,tout:(r.querySelector('[data-plall]')||{}).textContent||''};});
   const avant=await col();
   t('colonne, avant la session : tout est replié (aucune étape rendue)',!!avant&&avant.ouverts===0&&avant.etapes===0,JSON.stringify(avant));
-  t('… une décision repliée garde TOUTES ses branches, chacune avec sa destination',!!avant&&avant.branches.length===2&&avant.branches.every(b=>b.nom&&b.dest),JSON.stringify(avant&&avant.branches));
+  t('… une décision repliée garde TOUTES ses branches, chacune avec sa destination',!!avant&&avant.branches.length===3&&avant.branches.every(b=>b.nom&&b.dest),JSON.stringify(avant&&avant.branches));
   t('… densité de colonne : titre à 13,5 px',!!avant&&avant.titre===13.5,String(avant&&avant.titre));
   t('… la complication « à tout moment » ferme la liste',!!avant&&avant.exc===1,String(avant&&avant.exc));
   const tout=await page.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));document.querySelector('.read-plan [data-plall]').click();await __acCalme(250);
@@ -12069,7 +12073,11 @@ await sec('A558 · pincer pour zoomer le plein écran du schéma', async () => {
     if(!s)return {z:flowZoom,w:0,fx:NaN,fy:NaN,tr:'',on:document.getElementById('flowFull').classList.contains('on')};   // fermé : un ROUGE lisible, pas une exception
     const b=s.getBoundingClientRect();
     return {z:flowZoom,w:Math.round(b.width),fx:(x-b.left)/b.width,fy:(y-b.top)/b.height,tr:s.style.transform||'',on:document.getElementById('flowFull').classList.contains('on')};},[x,y]);
-  const a0=await m(200,300);
+  /* Le point pincé est pris AU TIERS HAUT du dessin, pas à y=300 fixe : depuis A1230 l'ACR d'exemple a trois branches et
+     s'ouvre plus large que haut (385 px) ; à 60 % de sa hauteur, garder le point sous les doigts à ×2,5 demandait 344 px
+     de défilement vertical quand il n'en existe que ~200 — l'app avait raison, le point était hors d'atteinte. */
+  const cy=await page.evaluate(()=>{const b=document.querySelector('#flowFull .ff-scroll svg').getBoundingClientRect();return Math.round(b.top+b.height/3);});
+  const a0=await m(200,cy);
   const ok2=await page.evaluate(async([cx,cy,d0,d1])=>{if(typeof Touch!=='function')return false;
     const sc=document.querySelector('#flowFull .ff-scroll'),w=ms=>new Promise(r=>setTimeout(r,ms));
     const tt=d=>[new Touch({identifier:1,target:sc,clientX:cx-d/2,clientY:cy}),new Touch({identifier:2,target:sc,clientX:cx+d/2,clientY:cy})];
@@ -12077,9 +12085,9 @@ await sec('A558 · pincer pour zoomer le plein écran du schéma', async () => {
     ev('touchstart',tt(d0));for(let i=1;i<=6;i++){ev('touchmove',tt(d0+(d1-d0)*i/6));await w(20);}
     ev('touchend',[]);await w(60);
     const n=document.elementFromPoint(cx,cy);if(n)n.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:cx,clientY:cy}));   // le « tap » du lever des doigts
-    await w(200);return true;},[200,300,80,200]);
+    await w(200);return true;},[200,cy,80,200]);
   if(!ok2)console.log('  · moteur sans constructeur Touch : pincer tactile non simulé ici');
-  else{const a1=await m(200,300);
+  else{const a1=await m(200,cy);
     t('le pincer agrandit le schéma (×2,5)',Math.abs(a1.z-a0.z*2.5)<0.02&&a1.w>a0.w*2.4,JSON.stringify([a0,a1]));   // A1075 : le schéma s'ouvre ajusté, le pincer part de là
     t('le point pincé reste sous les doigts (écart < 1 %)',Math.abs(a1.fx-a0.fx)<0.01&&Math.abs(a1.fy-a0.fy)<0.01,JSON.stringify([a0,a1]));
     t('au lâcher, aucune transformation résiduelle (le SVG porte la taille)',!a1.tr,a1.tr);
@@ -18026,7 +18034,7 @@ await sec('Session · A1110 Échap dans « Terminer la session ? » vaut « Pour
   const u=await page.evaluate(async()=>{const g=blankFiche();g.title='Une étape';const b=g.blocks[0];b.items=[];bItemAdd(b,0,{id:uid('i'),do:'Appeler',expect:'',level:1});
     const m=migrate(g);fiches.push(m);state.fiche=m;state.nav=[m.blocks[0].id];state.navSeq=[1];state.navPos=0;state.checked={};
     const un=ovProgTxt(m);state.fiche=fiches.find(x=>/ACR/.test(x.code));return {un,douze:ovProgTxt(state.fiche)};});
-  t('A1112 · une aide d’une seule étape écrit « 0/1 étape », les autres « n/12 étapes »',u.un==='0/1 étape'&&/^\d+\/12 étapes$/.test(u.douze),JSON.stringify(u));
+  t('A1112 · une aide d’une seule étape écrit « 0/1 étape », les autres « n/16 étapes »',u.un==='0/1 étape'&&/^\d+\/16 étapes$/.test(u.douze),JSON.stringify(u));
   await page.close();
 });
 await sec('Données · A1113 une ligne malformée d’une bibliothèque n’arrête plus la réception', async () => {
