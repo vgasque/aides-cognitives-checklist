@@ -14727,8 +14727,9 @@ await sec('A852 · la veille sans IA : ce qui est paru depuis la validation, par
     const tk=suivi.find(x=>x.id==='vw401x'+f.id);o.tache=!!tk&&tk.t.type==='confronter'&&/PMID 401/.test(tk.t.refTxt)&&/Guidelines 2025/.test(tk.body)&&veille.st['pm:401'].s==='cf';
     // A945 (témoin réécrit) : « Réglages » ouvre « Veille et IA » ; les sociétés et les éléments sont sa page, la pause est à sa racine
     q(V+'.vl-st [data-vlset]').click();await __acCalme(300);q('#iaSetBody [data-iapg="veille"]').click();await __acCalme(300);
-    o.reglages=qa('#iaSetBody [data-vlsoc]').length===10&&/par son flux/.test(q('#iaSetBody').textContent)&&/par Crossref/.test(q('#iaSetBody').textContent)&&!!q('#iaSetBody [data-vlel="'+f.id+'"]');
-    q('#iaSetBody [data-iapg="root"]').click();await __acCalme(300);q('#iaSetBody [data-vlpause="inf"]').click();await __acCalme(300);
+    o.reglages=qa('#iaSetBody [data-vlsoc]').length===10&&/par son flux/.test(q('#iaSetBody').textContent)&&/par Crossref/.test(q('#iaSetBody').textContent)&&!!q('#iaSetBody [data-iapg="els"]');
+    q('#iaSetBody [data-iapg="els"]').click();await __acCalme(300);o.reglages=o.reglages&&!!q('#iaSetBody [data-vlel="'+f.id+'"]');   // A1229 : les éléments ont leur page
+    q('#iaSetBody [data-iapg="veille"]').click();await __acCalme(300);q('#iaSetBody [data-iapg="root"]').click();await __acCalme(300);q('#iaSetBody [data-vlpause="inf"]').click();await __acCalme(300);
     o.pause=veilleN()===0&&/En pause/.test(q(V+'.vl-st').textContent);
     q('#iaSetBody [data-vlpause=""]').click();await __acCalme(300);o.reprise=!veillePaused();document.getElementById('iaSetModal').classList.remove('on');
     return o;});
@@ -19267,6 +19268,67 @@ await sec('v6.29 · A1227 — les feuilles des minuteurs et compteurs en rangée
   t('A1227 · chronomètre : ni Durée ni alarme ; « Le faire sonner » en fait un minuteur qui attend, Durée ouverte',r.chrono&&r.sonne,JSON.stringify(r));
   t('A1227 · compteur : rangées Nom · Bouton · Ce geste revient · Étapes, la feuille sous 760 px (887 avant)',/^nom,btn,ry,cpt/.test(r.cpt.rows)&&r.cpt.h<760&&/Compteur · un geste/.test(r.cpt.ov),JSON.stringify(r.cpt));
   t('A1227 · 390 px à 130 % : aucun élément ne déborde, rangées ouvertes comprises',Object.values(r.etroit).every(n=>n===0),JSON.stringify(r.etroit));
+  await page.close();
+});
+/* A1229 — LA PAGE « ÉLÉMENTS SUIVIS » (lot-v6-30.md). Les éléments quittent « Réglages de veille » pour leur page,
+   rangée par état ; la recherche filtre sans perdre le champ ; « Sélectionner » passe plusieurs éléments en
+   Automatique ou en Pas de veille d'un coup, chacun daté ; 320 px à 130 % : libellés courts, rien ne déborde. */
+await sec('A1229 · « Éléments suivis » : sections par état, recherche, réglage en lot', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  const a=await page.evaluate(async()=>{const o={},mk=(id,title)=>{const p=migrateProtocol(Object.assign(blankProtocol(),{id,title,body:'# x',status:'validated',validatedAt:'2025-03'}));protocols.push(p);return p;};
+    const pr=mk('vq1','Plaie de la main'),pm=mk('vq2','Choc hémorragique'),po=mk('vq3','Bronchiolite'),pa=mk('vq4','Asthme aigu grave');
+    veille.ca.vq1={a:[],ids:[],ak:veilleAutoCle(pr),r:'rare'};veille.els.vq2={m:'man',t:['shock']};veille.els.vq3={m:'off',t:[]};veille.ca.vq4={a:['status asthmaticus'],ids:[],ak:veilleAutoCle(pa)};veilleSave();
+    iaSetOpen('veille');await __acCalme(300);const B=document.getElementById('iaSetBody'),q=x=>B.querySelector(x);
+    o.porte=(q('[data-iapg="els"]')||{}).textContent||'';o.plusDeListe=!q('[data-vlel]');
+    q('[data-iapg="els"]').click();await __acCalme(300);
+    o.titre=document.getElementById('iaSetTitle').textContent;o.retour=(q('.ap-top [data-iapg]')||{}).textContent||'';
+    o.secs=[...B.querySelectorAll('.vle-h>.su-sub,.vle-off>summary')].map(x=>x.textContent.replace(/\s+/g,' ').trim()).join(' | ');
+    o.replie=!!q('details.vle-off')&&!q('details.vle-off').open;
+    o.cause=/PubMed connaît trop peu/.test(q('[data-vlel="vq1"]').textContent);o.main=/shock/.test(q('[data-vlel="vq2"]').textContent);
+    // la recherche : le champ garde le focus, les sections vides se taisent
+    const f=q('[data-vleq]');f.focus();f.value='asth';f.dispatchEvent(new Event('input',{bubbles:true}));await __acCalme(200);
+    o.q=[...B.querySelectorAll('.vle-r .su-l')].map(x=>x.textContent).join('|');o.focus=document.activeElement===f;
+    f.value='';f.dispatchEvent(new Event('input',{bubbles:true}));await __acCalme(200);
+    // la sélection
+    q('[data-vlesel]').click();await __acCalme(200);o.ouverte=!q('details.vle-off')&&!!q('[data-vleck="vq3"]');o.barre0=!!q('.vle-bar')&&q('[data-vlelot="off"]').disabled;
+    q('[data-vleck="vq2"]').click();await __acCalme(100);q('[data-vleck="vq4"]').click();await __acCalme(100);q('[data-vleck="vq3"]').click();await __acCalme(100);
+    o.coches=[...B.querySelectorAll('.vle-r[aria-checked="true"]')].length;o.compte=q('.vle-bn').textContent;o.perte=(q('.vle-bar .hint')||{}).textContent||'';
+    const u0=veille.elu.vq4;q('[data-vlelot="off"]').click();await __acCalme(300);
+    o.apres=['vq2','vq3','vq4'].map(i=>veilleMode({id:i})).join(',');o.date=veille.elu.vq4!==u0;o.fin=!B.querySelector('.vle-bar')&&!_vle.sel;
+    o.toast=[...document.querySelectorAll('.toast')].map(x=>x.textContent).join('|');
+    // « Tout cocher » d'une section, puis Automatique
+    q('[data-vlesel]').click();await __acCalme(200);q('[data-vleall="off"]').click();await __acCalme(200);
+    o.tout=B.querySelectorAll('.vle-r[aria-checked="true"]').length;q('[data-vlelot="auto"]').click();await __acCalme(300);
+    o.auto=['vq2','vq3','vq4'].map(i=>veilleMode({id:i})).join(',');o.mainPerdu=!veille.els.vq2;
+    // le retour remonte à « Réglages de veille »
+    q('.ap-top [data-iapg]').click();await __acCalme(200);veilleRepaint();await __acCalme(100);   // une recherche qui finit repeint la fenêtre : le focus reste sur la porte
+    o.remonte=document.getElementById('iaSetTitle').textContent==='Réglages de veille'&&document.activeElement===q('[data-iapg="els"]');
+    return o;});
+  t('A1229 · « Réglages de veille » ne liste plus les éléments : une rangée « Éléments suivis » dit le compte et ce qui est à régler',
+    /Éléments suivis/.test(a.porte)&&/1\u00a0à\u00a0régler/.test(a.porte)&&a.plusDeListe,JSON.stringify(a));
+  t('A1229 · la page a son titre et son retour, des sections par état (À régler en tête, Pas de veille repliée), la cause et les termes dans la rangée',
+    a.titre==='Éléments suivis'&&/Réglages de veille/.test(a.retour)&&/^△ À régler · 1 \| Automatique · \d+ \| À la main · 1 \| Pas de veille · 1$/.test(a.secs)&&a.replie&&a.cause&&a.main,JSON.stringify(a));
+  t('A1229 · la recherche filtre par titre et le champ garde le focus',a.q==='Asthme aigu grave'&&a.focus,JSON.stringify(a));
+  t('A1229 · « Sélectionner » : la section repliée s’ouvre, rien de coché = boutons inactifs ; trois cochés, la perte des termes à la main est dite',
+    a.ouverte&&a.barre0&&a.coches===3&&a.compte==='3 cochés · passer en'&&/Choc hémorragique.*perdra ses termes/.test(a.perte),JSON.stringify(a));
+  t('A1229 · « Pas de veille » en lot : chaque élément passe, chaque choix est daté, la sélection se ferme, un toast compte ce qui a changé',
+    a.apres==='off,off,off'&&a.date&&a.fin&&/2 éléments passés en Pas de veille/.test(a.toast),JSON.stringify(a));
+  t('A1229 · « Tout cocher » une section puis « Automatique » ; le retour revient sur la porte « Éléments suivis »',
+    a.tout===3&&a.auto==='auto,auto,auto'&&a.mainPerdu&&a.remonte,JSON.stringify(a));
+  // 320 px à 130 % : les libellés courts, rien ne déborde de la barre
+  await page.setViewportSize({width:320,height:700});
+  const z=await page.evaluate(async()=>{applyZoom(130);await __acCalme(300);const B=document.getElementById('iaSetBody');
+    B.querySelector('[data-iapg="els"]').click();await __acCalme(300);B.querySelector('[data-vlesel]').click();await __acCalme(200);
+    B.querySelector('.vle-r').click();await __acCalme(200);const bar=B.querySelector('.vle-bar'),r=bar.getBoundingClientRect();
+    const bs=[...bar.querySelectorAll('.btn')],o={mots:bs.map(b=>b.innerText.trim()).join('|'),noms:bs.map(b=>b.getAttribute('aria-label')).join('|'),
+      ligne:bs.every(b=>{const g=document.createRange();g.selectNodeContents(b.querySelector('.vle-lc'));return new Set([...g.getClientRects()].map(x=>Math.round(x.top))).size===1;}),dedans:bs.every(b=>{const c=b.getBoundingClientRect();return c.left>=r.left-1&&c.right<=r.right+1;}),
+      deborde:B.scrollWidth-B.clientWidth};
+    applyZoom(100);document.getElementById('iaSetModal').classList.remove('on');return o;});
+  t('A1229 · 320 px, 130 % : « Suivre » et « Arrêter » à l’écran, les noms entiers pour le lecteur d’écran, rien ne déborde',
+    z.mots==='Suivre|Arrêter'&&z.noms==='Automatique|Pas de veille'&&z.ligne&&z.dedans&&z.deborde<=0,JSON.stringify(z));
   await page.close();
 });
 const bilanSec=sec.bilan();

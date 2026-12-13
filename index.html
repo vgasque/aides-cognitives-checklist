@@ -333,7 +333,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-E7Kqhs2cxP+lxwGzvNtHmb5qF1BCOUmka7b27b2eS9s='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-YgYm/ha5zeFHl0tfx3ypvEISPXqKJZYNV3a3+ZAaZ7M='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3769,7 +3769,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .su-foot .linkbtn{margin-left:0;min-height:32px}
   /* A852 — LA VEILLE. Elle reprend le dessin de « À faire » (groupes, cartes, replis) ; ne sont à elle que : la ligne
      d'état (`.vl-st`, ambre seulement en pause ou en panne — le registre de l'échéance, règle 8), la rangée d'une
-     parution (`.vl-row` : un titre qui est un LIEN vers PubMed, ses gestes dessous), la mise en avant (le rond « ↑ », `.vl-up`, est PURGÉ en A864 : la flèche prêtait à confusion ; A870 : un rond à drapeau, `.vl-flag`, et l'étiquette `.vl-tag`), et la rangée d'un élément dans les réglages (`.vl-el`). */
+     parution (`.vl-row` : un titre qui est un LIEN vers PubMed, ses gestes dessous), la mise en avant (le rond « ↑ », `.vl-up`, est PURGÉ en A864 : la flèche prêtait à confusion ; A870 : un rond à drapeau, `.vl-flag`, et l'étiquette `.vl-tag`). La rangée d'un élément dans les réglages (`.vl-el`) est PURGÉE en A1229 : les éléments ont leur page, en rangées `.vi-nav` (`.vle-r`). */
   .vl-st{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin:0 0 12px;padding:8px 12px;border-radius:var(--r-2);background:var(--work);font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
   .vl-st.warn{background:var(--warn-soft);color:var(--ink)}
   .vl-st.warn b{color:var(--warn)}
@@ -3779,13 +3779,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .vl-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
   .vl-t{font-size:var(--t-item);font-weight:700;line-height:1.3;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
   .vl-t:hover{text-decoration:underline}
-  .vl-t:focus-visible,.vl-a:focus-visible,.vl-el:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:var(--r-2)}
+  .vl-t:focus-visible,.vl-a:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:var(--r-2)}
   .vl-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
   .vl-acts .linkbtn{margin-left:0;min-height:32px}   /* sans retrait : à la ligne (texte agrandi), « Écarter » s'aligne sur « Lu » */
   .vl-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 4px 0}
   .vl-a{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;padding:0 4px;font-size:var(--t-body);font-weight:700;color:var(--act);text-decoration:none}   /* A945 : soulignée au survol seulement, comme .linkbtn (A913 : un lien souligné d'office ne répondait pas) */
-  .vl-el{display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;margin:0;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-  .su-card .vl-el:first-child{border-top:0}
   .vl-ed{display:flex;align-items:center;gap:12px}.vl-ed>.su-s{flex:1;min-width:0}.vl-ed>.btn{flex:none}   /* A881 */
   .vl-ed>.linkbtn{flex:none;margin-left:0;min-height:32px}   /* A943 : « n à lire », venu du pied « Suivi » (`.vl-line` purgée) */
   /* A853 — APPRENDRE. Les groupes, les cartes et la rangée d'un élément sont ceux de « À faire » et de la veille ; ne
@@ -3902,6 +3900,28 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .vi-nav:focus-visible{border-radius:var(--r-2)}
   .vi-card>*+*{border-top:1px solid var(--line)}
   .vi-val{flex:none;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
+  /* A1229 — LA PAGE « ÉLÉMENTS SUIVIS ». Des sections par état (tête `.vle-h` : l'intertitre et, en sélection, « Tout
+     cocher »), des rangées `.vi-nav` (`.vle-r`) ; en sélection, une case ronde (`.vle-ck`, le dessin de `.dir-ck`) et une
+     barre flottante en bas (`.vle-bar`, la matière de `.ap-juge`), au-dessus de la barre d'onglets dans la page de Moi. */
+  .vle-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:16px 0 6px}
+  .vle-h>.su-sub{margin:0}
+  .vle-h>.linkbtn{flex:none;margin-left:auto;min-height:32px}
+  .vle-top{margin:0 0 4px}
+  .vle-r .su-s{overflow-wrap:anywhere}
+  .vle-n{flex:none;font-size:var(--t-meta);font-weight:700;color:var(--act);white-space:nowrap}
+  .vle-ck{position:relative;flex:none;display:inline-grid;place-items:center;width:24px;height:24px;color:var(--work)}
+  .vle-ck::before{content:"";position:absolute;inset:1px;border:2px solid var(--line-strong);border-radius:50%;background:var(--work)}
+  .vle-ck>svg{position:relative;opacity:0}
+  .vle-r.on .vle-ck::before{background:var(--act);border-color:var(--act)}
+  .vle-r.on .vle-ck>svg{opacity:1}
+  .vle-off{margin:16px 0 0}
+  .vle-off>.vi-card{margin-top:8px}
+  .vle-bar{position:sticky;bottom:calc(8px + var(--sab));z-index:2;display:flex;flex-direction:column;gap:8px;margin:16px 0 0;padding:10px 12px 12px;border:1px solid var(--work-line);border-radius:var(--r-4);background:var(--work);box-shadow:var(--shadow-float)}
+  html.tabnav #meIaPage .vle-bar{bottom:calc(var(--tb-bot) + 62px + 8px)}   /* comme `.ap-juge` (A986) : au-dessus de la barre d'onglets */
+  .vle-bn{font-size:var(--t-body);font-weight:700}
+  .vle-b2{display:flex;gap:8px}.vle-b2>.btn{flex:1 1 0;min-width:0}
+  .vle-bar>.hint{margin:0}
+  .vle-lc{display:none}html.zw360 .vle-ll{display:none}html.zw360 .vle-lc{display:inline}   /* sous texte agrandi, « Suivre » et « Arrêter » ; le nom entier reste le nom accessible (A945) */
   /* A896 : la coche du niveau choisi (bleu d'action : c'est un choix, pas un état « fait ») ; les barres de la semaine. */
   .vi-ck{flex:none;display:grid;place-items:center;color:var(--act)}
   .vi-dis .su-l{color:var(--ink-2)}
@@ -11457,7 +11477,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .rt-dock.cd .cdx-f .tmcard.tm-big .tm-ctrl>.tm-halt{grid-column:5;grid-row:1/span 2;align-self:center;margin:0}
   .rt-dock.cd .cdx-f .tmcard.tm-big .tm-bar-wrap{grid-column:1/-1;grid-row:3;margin:10px 0 0}
   .rt-dock.cd .cdx-f .tmcard.tm-big .tm-stop{grid-column:3/-1;grid-row:1/span 2}
-  /* A1211 : sous 1200 px de mise en page, le temps et les deux boutons ne tiennent plus sur une rangée (« Analyse du
+  /* A1229 : sous 1200 px de mise en page, le temps et les deux boutons ne tiennent plus sur une rangée (« Analyse du
      rythme » couvrait le temps à 820 et à 1024 px) : les boutons passent dessous, la barre en dernier ;
      en Cartes, sous 900 px, le temps à 96 px (le bouton de pause mordait sur le dernier chiffre) */
   html.zw1200 .rt-dock.cd .cdx-f .tmcard.tm-big .tm-ctrl>.tm-next{grid-column:1/5;grid-row:3;justify-self:stretch;min-width:0;margin-top:10px}
@@ -11607,9 +11627,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .su-row:has(>button.su-tx){margin:0 -14px;padding:6px 14px;border-top-color:transparent;background:linear-gradient(var(--line),var(--line)) 14px 0/calc(100% - 28px) 1px no-repeat border-box}
   .su-card>.su-row:has(>button.su-tx):first-child{margin-top:-4px;padding-top:10px}.su-card>.su-row:has(>button.su-tx):last-child{margin-bottom:-4px;padding-bottom:10px}
   .su-card .su-row:has(>button.su-tx):first-child,.su-card-h+.su-row:has(>button.su-tx){background-image:none}
-  .su-card>.vl-el{width:calc(100% + 28px);margin:0 -14px;padding:8px 14px;border-top-color:transparent;background:linear-gradient(var(--line),var(--line)) 14px 0/calc(100% - 28px) 1px no-repeat border-box}   /* A945 : les éléments de la page « Réglages de veille » sont des rangées de page (A913) */
-  .su-card>.vl-el:first-child{background-image:none}
-  :is(.vi-card>.vi-nav,.su-row>.su-tx,.su-card>.vl-el):focus-visible{outline-offset:-2px}   /* la carte coupe ce qui la dépasse : l'anneau passe dedans */
+  :is(.vi-card>.vi-nav,.su-row>.su-tx):focus-visible{outline-offset:-2px}   /* la carte coupe ce qui la dépasse : l'anneau passe dedans */
   .cn-use{width:calc(100% + 16px);margin:0 -8px;padding:4px 8px;border-radius:8px;border-bottom-color:transparent;background:linear-gradient(var(--line),var(--line)) 8px 100%/calc(100% - 16px) 1px no-repeat border-box}
   .cn-use:last-of-type{background-image:none}
   .fp-tgl{width:calc(100% + 16px);margin:0 -8px;padding:0 8px;border-radius:8px}
@@ -11622,7 +11640,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     .cn-use:has(+.cn-use:hover){background-image:none}
     .su-row:has(>button.su-tx:hover){background:var(--amb-2)}
     .su-row:has(>button.su-tx:hover)+.su-row{background-image:none}
-    .su-card>.vl-el:hover{background:var(--amb-2)}.su-card>.vl-el:hover+.vl-el{background-image:none}
     :is(.mdb-chip,.vl-flag,.ctg-f,.ed-secs [data-edsecs]):not(.on):hover{background:var(--amb-2);border-color:var(--ctl-line)}
     .tmr:has(>.tmr-b:hover){background:var(--amb-2)}
     .tmr:has(>.tmr-b:hover)+.tmr{background-image:none}
@@ -12558,7 +12575,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.29.2';
+const APP_VERSION='6.30.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -15915,14 +15932,68 @@ function veilleViewHtml(){if(!veilleActive())return veilleOffHtml();const suivis
 /* A945 — LA PAGE DE LA VEILLE dans « Veille et IA » (elle était la fenêtre « Réglages de veille ») : les revues, les
    sociétés, chaque élément. SANS SA PAUSE : la veille n'en a qu'une, à la racine de la fenêtre (Active · Pause 7 jours ·
    En pause) — elle en avait trois (cette rangée, l'interrupteur « Recherche des parutions », « Tout mettre en pause »). */
-function veilleSetHtml(){const els=veilleEls().sort(byTitle).slice(0,300);
+function veilleSetHtml(){
   const chips=(attr,cur,opts)=>`<div class="su-chips" role="group">${opts.map(([v,l])=>`<button type="button" class="mdb-chip${cur===v?' on':''}" ${attr}="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
-  const etat=e=>{const m=veilleMode(e),t=veilleTermsOf(e)||[];return m==='off'?'Pas de veille':t.length?(m==='man'?'À la main : ':veilleOu(e)?'Par sujets : ':veilleParIa(e)?'Automatique, terme écrit par l’IA : ':'Automatique : ')+t.join(', '):m==='man'?'À régler':veilleCause(e)?'À régler : '+veilleCause(e):'Automatique : à la prochaine recherche';};
   return iaPgTete()+`<div class="ia-row"><button type="button" class="btn sm" data-vlrun${veillePaused()||_vlBusy?' disabled':''}>Vérifier maintenant</button><span class="su-s">${_vlBusy?'Recherche en cours…':veille.at?'Dernière recherche le '+suiviDay(veille.at):'Pas encore de recherche'}</span></div>`   // A857 : « Réglages » a pris sa place en tête de la page
     +`<div class="su-f"><span class="su-fl">Où chercher</span>${chips('data-vlscope',veille.scope,[['soc','Revues suivies'],['all','Toutes les revues']])}<p class="hint">Les recommandations sont cherchées dans tout PubMed, quel que soit ce choix. «\u00a0Toutes les revues\u00a0» y ajoute les méta-analyses et les essais de toutes les revues.</p></div>`
     +`<div class="su-sub">Sociétés suivies</div><div class="su-card">${veilleSocs().map(s=>{const on=veille.socs.indexOf(s.id)>=0;return `<div class="su-row"><button type="button" class="su-ck${on?' on':''}" data-vlsoc="${esc(s.id)}" aria-pressed="${on?'true':'false'}" aria-label="${esc('Suivre '+s.n)}">${uiIcon('check',13,{sw:3})}</button><span class="su-tx"><span class="su-l">${esc(s.n)}</span><span class="su-s">${s.ta?esc('Revue : '+s.ta+', par PubMed'):s.id==='has'?'Recommandations et guides, par son flux':s.id==='sfmu'?'Annales françaises de médecine d’urgence, par Crossref':'Pas de revue dans PubMed : par lien'}</span></span>${s.url?`<a class="vl-a" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc('Ouvrir le site de '+s.n)}">Site</a>`:''}${s.id.charAt(0)==='x'?`<button type="button" class="linkbtn" data-vlsocdel="${esc(s.id)}" aria-label="${esc('Retirer '+s.n)}">Retirer</button>`:''}</div>`;}).join('')}</div>`
     +`<p class="su-foot"><button type="button" class="linkbtn" data-vladd>${uiIcon('plus',14,{sw:2.4})}Ajouter une revue ou une société</button></p>`   // A863
-    +`<div class="su-sub">Éléments · ${els.length}</div>`+(els.length?`<div class="su-card">${els.map(e=>`<button type="button" class="vl-el" data-vlel="${esc(e.id)}"><span class="su-l">${esc(String(e.title||'').trim()||'Sans titre')}</span><span class="su-s">${esc(etat(e))}</span></button>`).join('')}</div>`:`<p class="hint">La veille suit les aides et les protocoles validés que vous pouvez modifier. Il n’y en a pas encore.</p>`);}
+    +`<div class="su-sub">Éléments</div><div class="vi-card">${veilleElsPorte()}</div>`;}   // A1229 : les éléments ont leur page
+/* A1229 — LA PAGE « ÉLÉMENTS SUIVIS » (demande de l'auteur : « améliorer la gestion de la liste des aides/protocoles pour
+   la veille… modification en lot, design » ; option « C + sélection » choisie sur maquette, 12/12/2026). La liste
+   quitte le bas de « Réglages de veille » pour une page de la même fenêtre (`_iaPg='els'`, retour à « Réglages de
+   veille »). Elle est rangée PAR ÉTAT — △ À régler en tête, Automatique, À la main, Pas de veille repliée : l'état se
+   lit au titre de section, la rangée ne dit plus que les termes, la cause ou la bibliothèque. Un champ filtre par titre
+   et par terme. « Sélectionner » pose une case devant chaque rangée et une barre « n cochés · passer en » :
+   Automatique ou Pas de veille, les deux noms du réglage d'un élément (« À la main » n'existe pas en lot : les termes
+   sont propres à chaque élément). Le lot écrit chaque élément comme la fenêtre d'un élément (daté un par un, A1053),
+   puis lance UNE recherche. Toucher une rangée hors sélection ouvre toujours la fenêtre de l'élément (`veilleElOpen`). */
+let _vle={q:'',sel:null};
+const VLE_SECS=[['regl','À régler'],['auto','Automatique'],['man','À la main'],['off','Pas de veille']];
+// La section d'un élément : celle que dit son réglage, sauf « À régler » — suivi, mais sans terme qui puisse partir.
+function veilleElSec(e){const m=veilleMode(e),t=veilleTermsOf(e)||[];if(m==='off')return 'off';if(t.length)return m;return m==='man'||veilleCause(e)?'regl':'auto';}
+function veilleElsStat(){const els=veilleEls(),n=Object.create(null);VLE_SECS.forEach(([k])=>{n[k]=0;});els.forEach(e=>{n[veilleElSec(e)]++;});return {tot:els.length,n,suivis:n.auto+n.man};}
+function veilleElsPorte(){const S=veilleElsStat(),chev=uiIcon('chev',16);
+  const sub=!S.tot?'Aucune aide ni aucun protocole validé à suivre':S.suivis+' suivi'+(S.suivis>1?'s':'')+' sur '+S.tot+(S.n.regl?` · <span class="su-late" aria-hidden="true">△</span> ${S.n.regl} à régler`:'');
+  return `<button type="button" class="vi-row vi-nav" data-iapg="els"><span class="vi-t"><span class="su-l">Éléments suivis</span><span class="su-s">${sub}</span></span>${chev}</button>`;}
+function veilleElSub(e,k){const t=veilleTermsOf(e)||[],c=veilleCause(e),lib=e.library?libName(e.library):'';
+  const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+  const dit=k==='off'?(fiches.indexOf(e)>=0?'Aide':'Protocole'):k==='regl'?(c?cap(c):'Aucun terme écrit'):!t.length?'À la prochaine recherche':(veilleOu(e)?'Par sujets : ':veilleParIa(e)?'Écrit par l’IA : ':'')+t.join(', ');
+  return esc(dit+(lib?' · '+lib:''));}
+function veilleElsListHtml(){const q=txNorm(_vle.q||'').trim(),sel=_vle.sel,els=veilleEls().sort(byTitle);
+  const vu=els.filter(e=>!q||txNorm(String(e.title||'')+' '+(veilleTermsOf(e)||[]).join(' ')).indexOf(q)>=0);
+  if(!els.length)return `<p class="hint">La veille suit les aides et les protocoles validés que vous pouvez modifier. Il n’y en a pas encore.</p>`;
+  if(!vu.length)return `<p class="hint" role="status">Aucun élément ne contient « ${esc(_vle.q.trim())} ».</p>`;
+  const lire=Object.create(null);if(!sel&&!veillePaused())veilleItems().forEach(it=>{if(veilleTab(it,'lire'))it.ents.forEach(x=>{lire[x.id]=(lire[x.id]||0)+1;});});
+  const ck=`<span class="vle-ck" aria-hidden="true">${uiIcon('check',13,{sw:3})}</span>`,chev=uiIcon('chev',16);
+  return VLE_SECS.map(([k,l])=>{const L=vu.filter(e=>veilleElSec(e)===k);if(!L.length)return '';
+    const rows=L.map(e=>{const id=esc(e.id),ti=esc(String(e.title||'').trim()||'Sans titre'),on=!!sel&&sel.has(e.id),n=lire[e.id]||0;
+      return sel?`<button type="button" class="vi-row vi-nav vle-r${on?' on':''}" role="checkbox" aria-checked="${on}" data-vleck="${id}">${ck}<span class="vi-t"><span class="su-l">${ti}</span><span class="su-s">${veilleElSub(e,k)}</span></span></button>`
+        :`<button type="button" class="vi-row vi-nav vle-r" data-vlel="${id}"><span class="vi-t"><span class="su-l">${ti}</span><span class="su-s">${veilleElSub(e,k)}</span></span>${n?`<span class="vle-n">${n} à lire</span>`:''}${chev}</button>`;}).join('');
+    const tete=(k==='regl'?'<span class="su-late" aria-hidden="true">△</span> ':'')+l+' · '+L.length,tout=sel?L.every(e=>sel.has(e.id)):false;
+    const card=`<div class="vi-card" role="group" aria-label="${esc(l)}">${rows}</div>`;
+    if(k==='off'&&!sel&&!q)return `<details class="acct-more vle-off" ${foldAttr('vleoff')}><summary>${tete}</summary>${card}</details>`;
+    return `<div class="vle-h"><div class="su-sub">${tete}</div>${sel?`<button type="button" class="linkbtn" data-vleall="${k}">${tout?'Tout décocher':'Tout cocher'}</button>`:''}</div>${card}`;}).join('');}
+function veilleElsBarHtml(){const sel=_vle.sel;if(!sel)return '';const ids=[...sel],n=ids.length;
+  const P=veilleEls().filter(e=>sel.has(e.id)&&veille.els[e.id]&&(veille.els[e.id].m==='man'||veille.els[e.id].m==='sj')),perd=P.length;   // termes écrits à la main, ou corrections par sujet
+  const b=(m,l,c)=>`<button type="button" class="btn" data-vlelot="${m}" aria-label="${l}"${n?'':' disabled'}><span class="vle-ll">${l}</span><span class="vle-lc" aria-hidden="true">${c}</span></button>`;
+  return `<div class="vle-bar" role="region" aria-label="Sélection"><span class="vle-bn" role="status">${n?nb(n,'coché')+' · passer en':'Touchez les éléments à régler'}</span><span class="vle-b2">${b('auto','Automatique','Suivre')}${b('off','Pas de veille','Arrêter')}</span>${n&&perd?`<p class="hint">${perd>1?perd+' éléments perdront leurs termes réglés s’ils changent de réglage.':'«\u00a0'+esc(String(P[0].title||'').trim()||'Sans titre')+'\u00a0» perdra ses termes réglés s’il change de réglage.'}</p>`:''}</div>`;}
+function veilleElsHtml(){const S=veilleElsStat(),sel=_vle.sel;
+  const tete=sel?nb(sel.size,'coché')+' sur '+S.tot:S.suivis+' suivi'+(S.suivis>1?'s':'')+' sur '+S.tot;
+  return iaPgTete()+(S.tot?`<input type="search" class="vl-q" data-vleq value="${esc(_vle.q||'')}" maxlength="80" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Chercher un élément" aria-label="Chercher un élément">`
+    +`<div class="vle-h vle-top"><span class="su-s">${esc(tete)}</span><button type="button" class="linkbtn" data-vlesel>${sel?'Annuler':'Sélectionner'}</button></div>`:'')
+    +`<div id="vleList">${veilleElsListHtml()}</div>`+veilleElsBarHtml();}
+// Repeindre la liste et la barre sans toucher au champ de recherche (le focus et le curseur y restent) ; le focus suit la rangée ou la section touchée.
+function vleRepaint(id,k){const L=document.getElementById('vleList');if(!L){iaSetPaint();return;}L.innerHTML=veilleElsListHtml();
+  const P=L.parentNode,old=P.querySelector('.vle-bar');if(old)old.outerHTML=veilleElsBarHtml();
+  const top=P.querySelector('.vle-top>.su-s');if(top&&_vle.sel)top.textContent=nb(_vle.sel.size,'coché')+' sur '+veilleEls().length;
+  const f=id?L.querySelector('[data-vleck="'+CSS.escape(id)+'"]'):k?L.querySelector('[data-vleall="'+k+'"]'):null;if(f)try{f.focus({preventScroll:true});}catch(x){}}
+function veilleElsLot(m){const sel=_vle.sel;if(!sel||!sel.size||(m!=='auto'&&m!=='off'))return;let n=0;
+  veilleEls().forEach(e=>{if(!sel.has(e.id))return;const s=veille.els[e.id];
+    if(m==='off'){if(s&&s.m==='off')return;veille.els[e.id]={m:'off',t:[]};}else{if(!s||s.m==='sj')return;delete veille.els[e.id];}   // déjà dans cet état : rien n'est réécrit, rien n'est daté
+    veille.elu[e.id]=etatTic(veille.elu[e.id]);n++;});   // A1053 : chaque choix daté, fusionné seul
+  _vle.sel=null;if(!n){iaSetPaint();toast('Rien à changer : '+(m==='off'?'ces éléments sont déjà sans veille.':'ces éléments sont déjà automatiques.'),3000,true);return;}
+  veilleSave();veilleRepaint();toast(nb(n,'élément')+(n>1?' passés':' passé')+' en '+(m==='off'?'Pas de veille':'Automatique')+'.',3000,true);if(m==='auto')veilleRun(false);}
 /* A1042 — CHERCHER UN TERME MeSH, « À la main » (question de l'auteur : « des fois le titre ne dit pas tout, ex.
    traumatisme du membre inférieur »). On écrit un mot anglais, l'app demande à PubMed les descripteurs qui y
    répondent (base MeSH, `db=mesh`) et les montre en pastilles : un toucher ajoute le terme. Le mot cherché part chez
@@ -16045,7 +16116,14 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
   if(cl('[data-vlact]')){veilleActiver();return;}   // A1025 : le seul geste qui ouvre la veille au réseau
   if((b=cl('[data-vltab]'))){_vlv.tab=b.dataset.vltab;veilleRepaint();return;}
   if(cl('[data-vlrun]')){veilleRun(true);return;}
-  if((b=cl('[data-vlset]'))){iaSetOpen(b.dataset.vlset==='els'?'veille':'root');return;}   // A945 : une seule fenêtre, « Veille et IA » ; « n éléments à régler » mène droit à la page de la veille
+  // A1229 : la page « Éléments suivis » — sélection, une section entière, le lot
+  if(cl('[data-vlesel]')){_vle.sel=_vle.sel?null:new Set();iaSetPaint();const f=document.querySelector('[data-vlesel]');if(f)try{f.focus({preventScroll:true});}catch(x){}return;}
+  if((b=cl('[data-vleck]'))){const S=_vle.sel,id=b.dataset.vleck;if(!S)return;if(S.has(id))S.delete(id);else S.add(id);vleRepaint(id);return;}
+  if((b=cl('[data-vleall]'))){const S=_vle.sel,k=b.dataset.vleall,q=txNorm(_vle.q||'').trim();if(!S)return;
+    const L=veilleEls().filter(x=>veilleElSec(x)===k&&(!q||txNorm(String(x.title||'')+' '+(veilleTermsOf(x)||[]).join(' ')).indexOf(q)>=0)),tout=L.every(x=>S.has(x.id));
+    L.forEach(x=>{if(tout)S.delete(x.id);else S.add(x.id);});vleRepaint('',k);return;}
+  if((b=cl('[data-vlelot]'))){veilleElsLot(b.dataset.vlelot);return;}
+  if((b=cl('[data-vlset]'))){iaSetOpen(b.dataset.vlset==='els'?'els':'root');return;}   // A1229 : « n à régler » ouvre « Éléments suivis »   // A945 : une seule fenêtre, « Veille et IA » ; « n éléments à régler » mène droit à la page de la veille
   if(cl('[data-vladd]')){veilleAddOpen();return;}
   if(cl('[data-vladdq]')){veilleAddCherche();return;}
   if((b=cl('[data-vladdx]'))){if(b.dataset.vladdx==='ok')veilleAddOk();else{_vlAdd=null;veilleElModal.classList.remove('on');}return;}
@@ -17481,19 +17559,20 @@ async function iaCleRpc(fn,args){const me=_ia;if(!me||me.mode!=='cle'||me.busy)r
    qui redisait la pause part ; « Tout mettre en pause » reste, il coupe tout d'un geste. Veille › « Réglages » ouvre
    cette fenêtre (`data-vlset`). L'IA est inchangée (A896), sous « Avec votre IA ». */
 let _iaPg='root';
-const IA_PG_OK=['det','conso','veille'];
+const IA_PG_OK=['det','conso','veille','els'];
 /* Une page porte SON nom dans le titre de la fenêtre (`iaSetTitre`) ; la rangée du haut ne fait que ramener à la racine —
    « Veille et IA » écrit deux fois de suite, titre puis retour, c'était un défaut vu en capture. */
-const IA_PG={root:'Veille et IA',det:'Réglages détaillés',conso:'Consommation',veille:'Réglages de veille'};
+const IA_PG={root:'Veille et IA',det:'Réglages détaillés',conso:'Consommation',veille:'Réglages de veille',els:'Éléments suivis'};
+const iaPgUp=p=>p==='els'?'veille':'root';   // A1229 : « Éléments suivis » est une page de « Réglages de veille »
 /* A1033 — DANS « MOI », « Veille et IA » est une PAGE (comme « Affichage et alarmes ») : la tête de page porte le titre et
    le retour (« ‹ Veille et IA »), la rangée de retour de la fenêtre ne s'écrit donc pas. La fenêtre reste pour les autres
    portes (Suivi › Veille › « Réglages », la page longue d'une aide). */
 let _iaPageLu=false;
-const iaPgNorm=()=>{if((_iaPg==='conso'&&!iaSrvOn())||(_iaPg==='veille'&&!veilleActive())||(_iaPg!=='root'&&IA_PG_OK.indexOf(_iaPg)<0))_iaPg='root';};   // les gardes d'`iaSetHtml`, avant d'écrire la tête
+const iaPgNorm=()=>{if((_iaPg==='conso'&&!iaSrvOn())||((_iaPg==='veille'||_iaPg==='els')&&!veilleActive())||(_iaPg!=='root'&&IA_PG_OK.indexOf(_iaPg)<0))_iaPg='root';};   // les gardes d'`iaSetHtml`, avant d'écrire la tête
 const iaEnPage=()=>!document.getElementById('iaSetModal').classList.contains('on')&&!!document.getElementById('meIaPage');
 function iaPageFocus(d){const B=document.getElementById('meIaPage');if(!B)return;window.scrollTo(0,0);{const m=meScroller();if(m)m.scrollTop=0;}
   const f=d?B.querySelector('[data-iapg="'+d+'"]'):main.querySelector('[data-meback]');if(f)try{f.focus({preventScroll:true});}catch(e){}}
-const iaPgTete=()=>iaEnPage()?'':`<div class="ap-top"><button type="button" class="linkbtn" data-iapg="root">${uiIcon('chev',14,{cls:'ap-back'})}Veille et IA</button></div>`;
+const iaPgTete=()=>{if(iaEnPage())return '';const u=iaPgUp(_iaPg);return `<div class="ap-top"><button type="button" class="linkbtn" data-iapg="${u}">${uiIcon('chev',14,{cls:'ap-back'})}${IA_PG[u]}</button></div>`;};
 function iaSetTitre(){const t=document.getElementById('iaSetTitle');if(t)t.textContent=IA_PG[_iaPg]||IA_PG.root;}
 const iaNivDit=()=>{const k=iaNiveau(ia),nom=k==='perso'?'Personnalisé':IA_NIV[k].nom,bg=vjobTier();
   return nom+'\u00a0: jusqu’à '+ia.cap+' demandes par jour, '+(ia.auto.on&&ia.t.lire?'dont '+nb(ia.auto.n,'lecture')+' que l’app lance seule.':'toutes à votre demande.')+(bg>1?' Le serveur cherche et lit aussi app fermée.':bg===1?' Le serveur cherche aussi app fermée.':'')+(k==='perso'?' Choisir un niveau remet ses réglages.':'');};
@@ -17534,7 +17613,7 @@ function iaDetHtml(){const tOn=k=>ia.on&&ia.t[k]===true,s=ia.srv,k=iaNiveau(ia);
     +(iaSrvOn()?`<div class="su-sub">Limite</div><div class="vi-card"><button type="button" class="vi-row vi-nav" data-iacap aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Demandes par jour</span><span class="su-s">tous usages, tous vos appareils</span></span><span class="vi-val">${ia.cap}</span>${uiIcon('chev',16)}</button></div>`:'')
     +`<div class="su-sub">Consignes</div><div class="vi-card">${Object.keys(IA_TASKS).map(x=>`<button type="button" class="vi-row vi-nav" data-iaedit="${x}"><span class="vi-t"><span class="su-l">${esc(IA_TASKS[x].nom)}</span>${iaEtabCons(x)?'<span class="su-s">avec celle de votre établissement</span>':''}</span><span class="vi-val">${ia.cons[x]?'Personnalisée':'D’origine'}</span>${uiIcon('chev',16)}</button>`).join('')}</div>`
     +(iaSrvOn()&&ia.on?`<p class="hint">${k==='perso'?'Ces réglages ne sont ceux d’aucun niveau\u00a0: le niveau est «\u00a0Personnalisé\u00a0».':'Ces réglages sont ceux du niveau «\u00a0'+IA_NIV[k].nom+'\u00a0». En changer un fait passer le niveau à «\u00a0Personnalisé\u00a0».'}</p>`:'');}
-function iaSetHtml(){if(_iaPg==='det')return iaDetHtml();if(_iaPg==='conso'&&iaSrvOn())return iaConsoHtml();if(_iaPg==='veille'&&veilleActive())return veilleSetHtml();_iaPg='root';
+function iaSetHtml(){if(_iaPg==='det')return iaDetHtml();if(_iaPg==='conso'&&iaSrvOn())return iaConsoHtml();if(_iaPg==='veille'&&veilleActive())return veilleSetHtml();if(_iaPg==='els'&&veilleActive())return veilleElsHtml();_iaPg='root';
   const vOn=veilleActive()&&!veillePaused(),rev=ia.rev!==false,s=ia.srv,chev=uiIcon('chev',16),niv=iaNiveau(ia),ck=`<span class="vi-ck" aria-hidden="true">${uiIcon('check',16,{sw:2.6})}</span>`;
   // A873 : la rangée qui dit COMMENT les demandes voyagent — branchée (et chez qui), ou par copier-coller
   const E=iaEtab(),persoOk=!E||(E.perso&&E.four.length>0);
@@ -17570,8 +17649,13 @@ function iaSetHtml(){if(_iaPg==='det')return iaDetHtml();if(_iaPg==='conso'&&iaS
 function iaSetPaint(){const m=document.getElementById('iaSetModal'),v=document.getElementById('iaSetBody');
   if(m&&!m.classList.contains('on')){const P=document.getElementById('meIaPage');if(!P)return;   // A1033 : la page de Moi
     if(P.getAttribute('data-iapg')!==_iaPg||meSecCur()!=='ia'){render();return;}   // une autre page : sa tête change
-    P.innerHTML=iaSetHtml();if(P.getAttribute('data-iapg')!==_iaPg)render();return;}   // `iaSetHtml` a pu revenir à la racine
-  if(!m||!v||!m.classList.contains('on'))return;const y=v.scrollTop;v.innerHTML=iaSetHtml();iaSetTitre();v.scrollTop=y;}
+    const fP=iaFocusCle(P);P.innerHTML=iaSetHtml();if(P.getAttribute('data-iapg')!==_iaPg)render();else iaFocusRend(P,fP);return;}   // `iaSetHtml` a pu revenir à la racine
+  if(!m||!v||!m.classList.contains('on'))return;const y=v.scrollTop,f=iaFocusCle(v);v.innerHTML=iaSetHtml();iaSetTitre();v.scrollTop=y;iaFocusRend(v,f);}
+/* A1229 — UN REPEINT NE VOLE PAS LE FOCUS. La fenêtre se repeint quand une recherche de veille finit ou que ce qui est
+   branché a été relu : le contrôle qui avait le focus était détruit, et le clavier repartait du haut du document. On
+   retient son premier attribut `data-*` et on le rend au même contrôle, sans défilement. */
+function iaFocusCle(B){const a=document.activeElement;if(!a||!B.contains(a))return '';const at=[...a.attributes].find(x=>x.name.indexOf('data-')===0);return at?'['+at.name+'="'+CSS.escape(at.value)+'"]':'';}
+function iaFocusRend(B,k){if(!k)return;const f=B.querySelector(k);if(f&&document.activeElement!==f)try{f.focus({preventScroll:true});}catch(e){}}
 function iaSetOpen(pg){if(linkShared())return;_iaPg=IA_PG_OK.indexOf(pg)>=0?pg:'root';document.getElementById('iaSetBody').innerHTML=iaSetHtml();iaSetTitre();iaSetModal.classList.add('on');vjobSync();iaSrvSync().then(()=>iaSetPaint());}   // A873 : ce qui est branché se relit à l'ouverture (un autre appareil a pu le changer)
 function iaSetRepaint(){vjobSync();apprRepaint();veilleRepaint();if(state.view==='library'&&homeTabsOn())render();}   // `veilleRepaint` repeint aussi cette fenêtre ; la porte « Apprendre » suit l'interrupteur « Révision »
 bindModalDismiss(iaModal,iaClose);
@@ -17583,10 +17667,11 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
   if(cl('[data-iaset]')){iaSetOpen();return;}
   if(cl('[data-viall]')){veille.pause='inf';veilleSave();ia.on=false;iaSave();iaSetRepaint();suiviRepaint();return;}   // A859
   // A896 : les pages de la fenêtre, l'interrupteur général, le niveau, le plafond du jour
-  if((b=cl('[data-iapg]'))){const v=b.dataset.iapg,d=_iaPg,pg=iaEnPage();_iaPg=IA_PG_OK.indexOf(v)>=0?v:'root';iaSetPaint();
-    if(pg){iaPageFocus(_iaPg==='root'?d:'');if(_iaPg==='conso')iaSrvSync().then(()=>iaSetPaint());return;}   // A1033
+  if((b=cl('[data-iapg]'))){const v=b.dataset.iapg,d=_iaPg,pg=iaEnPage();_iaPg=IA_PG_OK.indexOf(v)>=0?v:'root';if(_iaPg==='els'&&d!=='els')_vle.sel=null;iaSetPaint();
+    const up=iaPgUp(d)===_iaPg&&d!==_iaPg;   // A1229 : on remonte d'une page — le focus revient sur la porte d'où l'on vient
+    if(pg){iaPageFocus(up?d:'');if(_iaPg==='conso')iaSrvSync().then(()=>iaSetPaint());return;}   // A1033
     const B=document.getElementById('iaSetBody');
-    if(B){B.scrollTop=0;const f=B.querySelector(_iaPg==='root'?'[data-iapg="'+d+'"]':'[data-iapg="root"]');if(f)try{f.focus({preventScroll:true});}catch(e){}}   // le focus suit la page : au retour, sur la porte d'où l'on vient
+    if(B){B.scrollTop=0;const f=B.querySelector(up?'[data-iapg="'+d+'"]':'[data-iapg="'+iaPgUp(_iaPg)+'"]');if(f)try{f.focus({preventScroll:true});}catch(e){}}   // le focus suit la page : au retour, sur la porte d'où l'on vient
     if(_iaPg==='conso')iaSrvSync().then(()=>iaSetPaint());return;}
   if((b=cl('[data-iaon]'))){ia.on=b.dataset.iaon==='1';if(ia.on&&!Object.keys(IA_TASKS).some(y=>ia.t[y]))iaNivPose(ia,'lim');iaSave();iaSetRepaint();if(ia.on)iaAuto();return;}
   if((b=cl('[data-ianiv]'))){if(!Object.prototype.hasOwnProperty.call(IA_NIV,b.dataset.ianiv)||!iaNivOuvert(b.dataset.ianiv,iaEtab()))return;iaNivPose(ia,b.dataset.ianiv);iaSave();iaSetRepaint();iaAuto();return;}
@@ -17645,6 +17730,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
     if(!ents.length)return;if(ents.length===1){go(ents[0]);return;}
     openPickMenu(b.parentNode,Object.assign({aria:'Lire au regard de quel élément',title:'Au regard de quel élément ?',trigger:b,value:'',seuilFiltre:99,options:ents.map(en=>({val:en.id,name:String(en.title||'').trim()||'Sans titre',ic:uiIcon(fiches.indexOf(en)>=0?'list':'doc',16)})),onPick:v=>{const en=ents.find(y=>y.id===v);if(en)go(en);}},deskFlot()));return;}});
 // A858 : la recherche dans « Lues » et « Écartées » ne repeint que la LISTE — le champ garde son focus et son curseur.
+document.addEventListener('input',e=>{const t=e.target&&e.target.closest?e.target.closest('[data-vleq]'):null;if(!t)return;_vle.q=String(t.value||'').slice(0,80);vleRepaint();});   // A1229
 document.addEventListener('input',e=>{const t=e.target&&e.target.closest?e.target.closest('[data-vlq]'):null;if(!t)return;_vlv.q=String(t.value||'').slice(0,80);
   const L=t.parentNode.querySelector('.vl-list');if(L)L.innerHTML=veilleListHtml(veilleFiltre(),1);});
 // ----- FRECENCY (v4.4.6) : fréquence + récence d'OUVERTURE par fiche/protocole. N'ordonne QUE
@@ -23631,7 +23717,7 @@ function renderHomeTab(cfg){const t=homeTab();
   const tn=tabNavOn();
   if(suiviLieu(t)&&!suiviTabOk(t)){state.homeTab='todo';return renderHomeTab(cfg);}   // un onglet de « Suivi » éteint entre-temps (révision coupée, poste partagé)
   const ms=t==='me'?meSecCur():'';if(ms==='ia')iaPgNorm();else _iaPageLu=false;
-  const msT=ms==='ia'?(IA_PG[_iaPg]||IA_PG.root):ms?ME_SECS[ms][0]:'',msB=ms==='ia'&&_iaPg!=='root'?'Veille et IA':'Moi';   // A880, A886 : « Moi » est une racine de rangées, et chaque section sa page — au téléphone comme en large
+  const msT=ms==='ia'?(IA_PG[_iaPg]||IA_PG.root):ms?ME_SECS[ms][0]:'',msB=ms==='ia'&&_iaPg!=='root'?IA_PG[iaPgUp(_iaPg)]:'Moi';   // A880, A886 : « Moi » est une racine de rangées, et chaque section sa page — au téléphone comme en large
   /* A986 — « SUIVI » : un lieu, trois onglets. Les vues existantes (`suiviViewHtml`, `veilleViewHtml`, `apprViewHtml`)
      remplissent le même conteneur qu'avant (`#suiviPage`, `#veillePage`, `#apprPage`) ; seul le chapeau est commun :
      le titre « Suivi » et le sélecteur. */
@@ -30932,7 +31018,7 @@ function cdSubTxt(){const R=Runtime,cy=cdCycle();if(!cy)return '';const d=tmDef(
 function cdLieTu(t,lies){return !!t&&lies.has(t.id)&&!tmIsDue(t)&&!(!t.running&&(t.elapsedMs||0)>0);}
 /* A1205 : repeindre la frise sans recréer les « ＋ » : chaque bouton déjà posé (son écouteur, un toucher commencé) est
    déplacé dans la nouvelle ligne de son geste au lieu d'être remplacé par un bouton neuf, sans écouteur. */
-let _cfzW=600;   // A1211 : largeur de la piste de la Frise, mesurée au repeint (la frise suivante en tient compte)
+let _cfzW=600;   // A1229 : largeur de la piste de la Frise, mesurée au repeint (la frise suivante en tient compte)
 function cdFrisePaint(fz,v){{const l=fz.querySelector('.cfz-ln');if(l&&l.clientWidth)_cfzW=l.clientWidth;}if(fz._h===v)return;fz._h=v;const t=document.createElement('template');t.innerHTML=v;
   const old=Object.create(null);fz.querySelectorAll('.cfz-b [data-cninc]').forEach(b=>{old[b.dataset.cninc]=b;});
   t.content.querySelectorAll('.cfz-b [data-cninc]').forEach(b=>{const o=old[b.dataset.cninc];if(o){if(o.outerHTML!==b.outerHTML)o.innerHTML=b.innerHTML;b.replaceWith(o);}});
@@ -30957,7 +31043,7 @@ function cdFriseHtml(now){now=now||Date.now();const R=Runtime,f=R&&R.fiche;if(!f
   const ln=(inner,cls)=>`<div class="cfz-ln${cls?' '+cls:''}">${bandH}${inner}${nowH}</div>`;
   const lab=(t,a,b)=>`<span class="cfz-lb" style="left:${P(X(t))}"><span>${a}</span>${b?`<small>${b}</small>`:''}</span>`;
   // l'axe : un pas rond qui donne 4 à 8 graduations ; les heures de l'arrêt et de la reprise au-dessus
-  const pas=[60000,120000,300000,600000,900000,1800000,3600000].find(x=>span/x<=Math.min(8,_cfzW/64))||3600000;   // A1211 : 64 px au moins entre deux heures
+  const pas=[60000,120000,300000,600000,900000,1800000,3600000].find(x=>span/x<=Math.min(8,_cfzW/64))||3600000;   // A1229 : 64 px au moins entre deux heures
   let ax='';for(let m=Math.ceil(t0/pas)*pas;m<=t0+span;m+=pas){if(bands.some(([a,b])=>Math.abs(X(m)-X(a))<5||Math.abs(X(m)-X(b))<5))continue;ax+=`<span class="cfz-tk" style="left:${P(X(m))}">${fmtHMS(m).slice(0,5)}</span>`;}
   const d=cyc&&tmDef(R,cyc);
   bands.forEach(([a,b])=>{ax+=`<span class="cfz-mk r" style="left:${P(X(a))}"><b>${esc(d&&d.halt||'Arrêt')}</b>${fmtHMS(a)} · ${tp(a)}</span>`;
@@ -30975,7 +31061,7 @@ function cdFriseHtml(now){now=now||Date.now();const R=Runtime,f=R&&R.fiche;if(!f
   nx.forEach(({c,n})=>{const es=ev.filter(e=>e.ref&&e.ref.type==='counter'&&e.ref.id===c.id).sort((p,q)=>p.t-q.t);
     let tr=es.map(e=>`<span class="cfz-dt" style="left:${P(X(e.t))}"></span>`).join('');
     // les heures des trois derniers repères seulement : au-delà, elles se chevauchent (le journal les porte toutes)
-    // A1211 : l'écart se compte en pixels de la piste mesurée (`_cfzW`), pas en pour-cent : à 820 px, 7 % faisaient 20 px pour une heure de 64 ;
+    // A1229 : l'écart se compte en pixels de la piste mesurée (`_cfzW`), pas en pour-cent : à 820 px, 7 % faisaient 20 px pour une heure de 64 ;
     // on part du plus récent, qui garde toujours son heure
     const ecart=Math.max(7,72/_cfzW*100);let der=1e9;es.slice(-3).reverse().forEach(e=>{if(der-X(e.t)<ecart)return;der=X(e.t);tr+=lab(e.t,fmtHMS(e.t),tp(e.t));});
     if(n&&n.ms!=null){const a=now+n.ms;tr+=`<span class="cfz-dt fut" style="left:${P(X(a))}"></span><span class="cfz-nx" style="left:${P(X(a))}"><b>dans ${fmtMs(n.ms)}</b><small>vers ${fmtHMS(a).slice(0,5)}</small></span>`;}
@@ -43880,7 +43966,7 @@ function meSecCur(){if(!meOn()||linkLocked())return '';
 const meScroller=()=>main.querySelector('.home-main');
 function meGo(k){if(k==='ia'&&meModal()){iaSetOpen('root');return;}if(k==='ia')_iaPg='root';if(!meSecCur()){const m=meScroller();_meY=[window.scrollY||0,m?m.scrollTop:0];}state.meSec=k;if(meModal()){meRedo();return;}render();window.scrollTo(0,0);const m=meScroller();if(m)m.scrollTop=0;}
 function meBack(){let y=[0,0];
-  if(meSecCur()==='ia'&&_iaPg!=='root'){const d=_iaPg;_iaPg='root';render();iaPageFocus(d);return;}   // A1033 : une page de « Veille et IA » revient à sa racine
+  if(meSecCur()==='ia'&&_iaPg!=='root'){const d=_iaPg;_iaPg=iaPgUp(d);render();iaPageFocus(d);return;}   // A1229 : « Éléments suivis » revient à « Réglages de veille »   // A1033 : une page de « Veille et IA » revient à sa racine
   if(_authDelete){_authDelete=false;state.meSec='compte';}
   else if(!Auth.signedIn()&&_authStep.mode!=='email'){_authStep={mode:'email',email:'',msg:'',msgcls:''};state.meSec='compte';}
   else{state.meSec=null;y=Array.isArray(_meY)?_meY:[0,0];}
@@ -49379,7 +49465,7 @@ const _hOn=id=>{const e=_hEl(id);return !!e&&e.classList.contains('on');};
 function collUp(){state.coll=null;if(state.selOn)selEnd();render();const s=main.querySelector('.home-main');window.scrollTo(0,0);if(s)s.scrollTop=0;}
 function _hViewLevels(){const v=state.view,rs=(state.readStack||[]).length;
   if(v==='library'){const t=homeTab(),c=t==='biblio'?ctgDepth():(t==='aides'&&state.coll?1:0);   // A602 : un niveau du catalogue est un niveau du retour ; A617 : une collection ouverte aussi
-    const mi=t==='me'&&meSecCur()==='ia'&&_iaPg!=='root'?1:0;   // A1033 : une page de « Veille et IA » est un niveau de plus
+    const mi=t==='me'&&meSecCur()==='ia'&&_iaPg!=='root'?(_iaPg==='els'?2:1):0;   // A1033 : une page de « Veille et IA » est un niveau de plus
     if(tabNavOn())return c+(t==='me'&&meSecCur()?1:0)+mi+(t==='sessions'?1:0);   // A517 (A510 §2) : un onglet n'est pas un niveau (Administration y est une fenêtre) ; A880 : une page de « Moi » en est un ; A987 : la page des sessions aussi
     return t==='admin'?2:t!=='aides'?1+c+(t==='me'&&meSecCur()?1:0)+mi:c;}   // A494 : Administration s'ouvre depuis Moi
   const ed=w=>{const d=w==='edit'?state.draft:state.pdraft;return d&&(w==='edit'?fiches:protocols).some(x=>x.id===d.id)?2+rs:1;};

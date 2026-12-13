@@ -1,5 +1,24 @@
 # Journal des modifications
 
+## [6.30.0] — 2026-12-13
+La liste des éléments suivis par la veille : une page, rangée par état, avec un réglage en lot (A1229,
+`docs/decisions/lot-v6-30.md`). Forme « C + sélection » choisie sur maquettes. Rien à faire sur le serveur ; aucun
+changement du modèle.
+
+- **« Éléments suivis » a sa page** : dans « Réglages de veille », la longue liste en bas de page devient une rangée
+  « Éléments suivis · n suivis sur N · △ n à régler › ». « n éléments à régler », dans la Veille, y mène directement.
+- **Rangée par état** : △ À régler en tête, puis Automatique, À la main, et Pas de veille, repliée. La rangée ne
+  redit plus l'état : elle donne les termes, la cause d'un « À régler », la bibliothèque, et « n à lire ». Plus de
+  coupe à 300 éléments.
+- **Chercher un élément** : un champ filtre par titre et par terme, sans perdre le curseur.
+- **Modifier en lot** : « Sélectionner », cocher (ou « Tout cocher » une section), puis « Automatique » ou « Pas de
+  veille ». Chaque élément est écrit et daté comme depuis sa fenêtre, une seule recherche est relancée. La barre dit
+  avant le geste quand un élément réglé à la main perdra ses termes. À 320 px sous 130 %, les boutons disent
+  « Suivre » et « Arrêter ».
+- Toucher une rangée ouvre toujours la fenêtre de l'élément, inchangée.
+- **« Veille et IA » ne perd plus le focus** quand une recherche finit et repeint la fenêtre.
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.29.2] — 2026-12-13
 Le RACS a sa place dans l'aide d'exemple de l'arrêt cardiaque (A1230, `docs/decisions/lot-v6-29-2.md`). Rien à faire
 sur le serveur, aucun changement du modèle. Les exemples déjà ajoutés sur un appareil ne changent pas.
@@ -294,21 +313,5 @@ Rien à faire sur le serveur ; aucun champ du modèle ne change.
   demande. Si l'étape compte un geste sans rythme, la liste peut régler le compteur sans quitter la feuille.
 - **Une aide d'avant n'est pas modifiée en douce.** Si une étape dit autre chose que son compteur, la feuille l'écrit
   et propose « Suivre le compteur ». En session, rien ne change tant qu'on n'a pas touché ce bouton.
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.22.2] — 2026-12-09
-Chasse aux bugs du 09/12/2026 (A1196, `docs/decisions/lot-v6-22-2.md`). Rien à faire sur le serveur ; aucun changement
-du modèle.
-
-- **Rétablir un geste relance son minuteur.** Dans la Conduite, « Retirer » un geste (par exemple « Adrénaline IM »)
-  remet à l'arrêt le minuteur qu'il avait relancé. Le rétablir depuis le journal rendait le compte, mais le minuteur
-  restait arrêté : « Pas encore », puis « Délai écoulé », ne s'affichaient plus jusqu'au geste suivant. Le minuteur
-  repart maintenant de l'heure du geste rétabli.
-- **À 320 px et 130 %, les interrupteurs « Son » et « Écran toujours allumé » restent dans l'écran.** En bas de la
-  Conduite, le second sortait de l'écran et toute la Conduite pouvait glisser de côté. Les mots passent à la ligne
-  dans chaque bouton, et les deux restent côte à côte. Rien ne change quand ils tiennent sur une ligne.
-- **Regardé sans défaut trouvé** : 2 000 touchers au hasard dans la Conduite des deux aides d'exemple, avec contrôle
-  à chaque toucher que chaque compte égale ses gestes vivants ; la Conduite à 320, 390 et 768 px, 100 et 130 %, dans
-  les deux thèmes.
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
 
