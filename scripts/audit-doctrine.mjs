@@ -19427,6 +19427,32 @@ await sec('v6.30.2 · A1232 — la ligne d’information d’une aide tient dans
   t('A1232 · plus de `.ai-card:has(>.ai-body)>:not(.ai-body)` dans la feuille',has===0,String(has));
   await page.close();
 });
+/* ══ A1237 — LE MÊME PROTOCOLE REDESSINÉ GARDE LA LIGNE LUE (lot v6.32.1) ══════════════════════════════════════════ */
+await sec('A1237 · un protocole redessiné (synchro, image reçue, palier) garde la ligne lue ; un autre protocole arrive en haut', async () => {
+  for(const [W,H,mob] of [[390,844,true],[1280,900,false]]){
+    const page=await br.newPage({viewport:{width:W,height:H},...(mob?{hasTouch:true,isMobile:true}:{})});
+    page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    await page.evaluate(()=>{let body='';for(let s=1;s<=12;s++)body+=`# Section ${s}\n\n`+Array.from({length:8},(_,k)=>`Paragraphe ${s}.${k} `+'texte '.repeat(30)).join('\n\n')+'\n\n';
+      protocols.push(migrateProtocol({id:'pRe',title:'Protocole long',body}));protocols.push(migrateProtocol({id:'pRe2',title:'Autre protocole',body}));openProtocolRead('pRe');});
+    await calme(page,600);
+    await page.evaluate(()=>{const h=[...document.querySelectorAll('.md-body p')].find(x=>/Paragraphe 7\.3/.test(x.textContent));scrollTo(0,scrollY+h.getBoundingClientRect().top-200);});await calme(page,300);
+    const vu=()=>page.evaluate(()=>{const h=document.querySelector('header.bar').getBoundingClientRect().bottom;
+      const p=[...document.querySelectorAll('.md-body p,.md-body h1')].find(x=>x.getBoundingClientRect().height&&x.getBoundingClientRect().bottom>h+8);
+      const m=p&&/Paragraphe \d+\.\d+|Section \d+/.exec(p.textContent);return {lu:m&&m[0],y:Math.round(scrollY)};});
+    const a=await vu();
+    /* Le chemin réel d'une synchro qui applique une ligne (`_pullTable` → `render()`), puis un second, différé. */
+    await page.evaluate(()=>{protocols.find(x=>x.id==='pRe2').title='Autre protocole (modifié ailleurs)';render();});await calme(page,400);
+    const b=await vu();
+    await page.evaluate(()=>render());await calme(page,400);
+    const c=await vu();
+    await page.evaluate(()=>openProtocolRead('pRe2'));await calme(page,600);
+    const d=await vu();
+    t(`A1237 · ${W} px : deux re-rendus du protocole lu gardent la même ligne sous la barre ; ouvrir un autre protocole arrive en haut`,
+      a.y>500&&a.lu&&b.lu===a.lu&&c.lu===a.lu&&Math.abs(b.y-a.y)<=2&&d.y===0,JSON.stringify({a,b,c,d}));
+    await page.close();
+  }
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

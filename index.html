@@ -334,7 +334,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-YkEoC8WmaBCGg/fAj+GPmB6x/ETZOiu+VBLxixly3ow='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-qiMDF+a7wiRcVC9GUWSEn+4DoTl8BctjW1aMIYklSUU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -12589,7 +12589,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.32.0';
+const APP_VERSION='6.32.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -21762,6 +21762,13 @@ function render(){_renderN++;
     // A491 : dès 780 px la liste défile DANS `.home-main` (et la colonne dans `.hs-scroll`) — window.scrollY y vaut 0.
     const m=main.querySelector('.home-main'),h=main.querySelector('.hs-scroll');_libInner={m:m?m.scrollTop:0,s:h?h.scrollTop:0,k:homePlaceCle()};}
   edRetPrendre();   // A1093 : la lecture qu'on quitte pour son éditeur garde sa place
+  /* A1237 — LE MÊME PROTOCOLE REDESSINÉ GARDE LA LIGNE LUE. Une synchro qui ramène un changement (n'importe lequel), une
+     image reçue qui ne se pose pas sur place, un palier de largeur franchi : tous passent par ici, et la lecture d'un
+     protocole remontait tout en haut, parfois plusieurs fois par minute. Le repère est celui du retour d'un éditeur
+     (`lectAncre`, A1093), lu AVANT que la vue ne soit réécrite. */
+  const _pPlace=state.view==='protocolRead'&&_lastView==='protocolRead'&&state.protocol&&state.protocol.id===_lastProtoId
+    ?{y:window.scrollY,an:window.scrollY?lectAncre():null}:null;
+  if(_pPlace&&_pPlace.an){_pPlace.an.y=_pPlace.an.top;_pPlace.an.exact=true;}   // à la même hauteur exacte, pas posée sous la barre (A1093)
   // Chrome d'en-tête + classes de vue (toggles crise/accueil/largeurs, bandeau titre, boutons
   // Créer/Enregistrer/Aperçu, recherche, pied nomade) : extrait pour que render() se lise comme
   // « capture du défilement -> chrome -> dispatch de vue -> défilement final » (audit v4.1.0).
@@ -21786,6 +21793,7 @@ function render(){_renderN++;
   const _fid=state.view==='read'&&state.fiche?state.fiche.id:null;
   const _arriveeRead=state.view==='read'&&(_lastView!=='read'||_fid!==_lastFicheId);
   if(state.view==='library'){if(_lastView&&_lastView!=='library')window.scrollTo(0,_libScrollY);}
+  else if(_pPlace){if(!lectAncreApply(_pPlace.an))window.scrollTo(0,_pPlace.y);}   // A1237
   else if(state.view!=='read'||_lastView!=='read'||_fid!==_lastFicheId)window.scrollTo(0,0);
   const _retF=edRetArrivee();   // A1093 : retour d'un éditeur à sa lecture, ou éditeur ouvert à la section lue
   // ARRIVÉE sur un éditeur : le haut de page est RÉ-AFFIRMÉ dans les instants qui suivent
@@ -21801,7 +21809,7 @@ function render(){_renderN++;
     requestAnimationFrame(()=>{if(state.view===v&&window.scrollY)window.scrollTo(0,0);});
     setTimeout(()=>{if(state.view===v&&window.scrollY&&window.scrollY<160)window.scrollTo(0,0);},300);
   }
-  _lastView=state.view;_lastFicheId=_fid;
+  _lastView=state.view;_lastFicheId=_fid;_lastProtoId=state.view==='protocolRead'&&state.protocol?state.protocol.id:null;
   // Retour système (v4.30.0) : hors accueil, la sentinelle d'historique doit être armée —
   // idempotent, et render() est LE point de passage de tout changement de vue.
   _histSync();
@@ -21903,11 +21911,11 @@ function ttlLongSync(){const hb=document.querySelector('header.bar'),bt=document
      session ne survit pas à l'éditeur (`resetRuntime`), et le haut n'est plus l'arrivée voulue. */
 let _edRet=null,_edLu=null;
 function lectAncre(){const h=mdHautLu();
-  for(const b of main.querySelectorAll('.md-body [data-ln]')){const r=b.getBoundingClientRect();if(r.height&&r.bottom>h)return {ln:+b.dataset.ln,y:Math.max(r.top,h)};}
+  for(const b of main.querySelectorAll('.md-body [data-ln]')){const r=b.getBoundingClientRect();if(r.height&&r.bottom>h)return {ln:+b.dataset.ln,y:Math.max(r.top,h),top:r.top};}
   return null;}
 function lectAncreApply(an){if(!an)return false;let el=null;
   main.querySelectorAll('.md-body [data-ln]').forEach(b=>{if(+b.dataset.ln<=an.ln&&b.getBoundingClientRect().height)el=b;});
-  if(!el)return false;scrollBy(0,(el.getBoundingClientRect().top-Math.max(an.y,mdHautLu()))/(zoomF()||1));return true;}
+  if(!el)return false;scrollBy(0,(el.getBoundingClientRect().top-(an.exact?an.y:Math.max(an.y,mdHautLu())))/(zoomF()||1));return true;}
 /* A1133 — « MODIFIER » OUVRE L'ÉDITEUR SUR LE BLOC LU (A1093 ramenait de l'éditeur à sa place ; l'aller ne le faisait pas :
    corriger une étape qu'on vient de lire demandait cinq touchers au téléphone, dont la rangée du bloc dans le sommaire).
    Le bloc lu : le bloc courant d'une session (avant « Démarrer », l'écran d'entrée ne montre aucun bloc), sinon, en
@@ -21940,7 +21948,7 @@ function edRetArrivee(){const R=_edRet;if(!R)return null;const v=state.view;
 /* A1093 — la PLACE d'un lieu de l'accueil : un retour ou un redessin qui revient au même lieu y retrouve sa hauteur. */
 const homePlaceCle=()=>homeTab()+'|'+JSON.stringify(state.cnav||{})+'|'+(state.coll||'');
 // Transition de vue (défilement ci-dessus) : vue du rendu précédent, fiche affichée, position bibliothèque.
-let _lastView=null,_lastFicheId=null,_libScrollY=0,_libInner=null;   // _libInner (A491) : défileurs internes de l'accueil large
+let _lastView=null,_lastFicheId=null,_lastProtoId=null,_libScrollY=0,_libInner=null;   // _libInner (A491) : défileurs internes de l'accueil large
 let _qDebounce=null;   // debounce du champ de recherche (voir l'écouteur 'input' ci-dessous)
 /* ----- Chrome COMMUN de la page d'accueil (partagé entre renderFiches et renderProtocols,
    jamais dupliqué) : sélecteur de section, barre de bibliothèques, rangée de catégories. ----- */
