@@ -334,7 +334,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-qiMDF+a7wiRcVC9GUWSEn+4DoTl8BctjW1aMIYklSUU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-xfQF6hDgfn7LUswlfPFzc5O2uXMPydyWNM3smsbxJv8='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -10944,6 +10944,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A847 : mettre un média dans un tableau — les cases cibles du mode « Déplacement », la fenêtre « Choisir la case ». */
   .md-doc:has(.ed-grab.eg-med) .mdb:not(.grabbed) :is(td,th){cursor:pointer}
   .md-doc:has(.ed-grab.eg-med) .mdb:not(.grabbed) :is(td,th):hover,.md-doc .mdb :is(td,th).cel-on{outline:2px dashed var(--act);outline-offset:-3px;background:var(--primary-soft)}
+  /* A1239 : l'élément de liste visé pendant le « Déplacement » d'un média, au dessin de la case visée (A847). */
+  .md-doc .mdb li.li-on{outline:2px dashed var(--act);outline-offset:2px;border-radius:var(--r-1);background:var(--primary-soft)}
   .mdch-ctx{margin:0 0 12px;color:var(--ink-2);font-size:var(--t-body)}
   .mdch-sc{overflow-x:auto}
   .mdch-g{border-collapse:separate;border-spacing:0;width:100%;font-size:var(--t-body)}
@@ -12589,7 +12591,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.32.1';
+const APP_VERSION='6.33.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14166,9 +14168,20 @@ function upKindsIci(){return Object.keys(_upTargets).filter(k=>UP_KINDS[k]&&type
    un FICHIER (`Files`) : le dépôt de fichiers (A776) l'admettait comme une image neuve, en double. Un glisser parti de la
    page (`dragstart`) n'est jamais un dépôt de fichier ; d'un média, il ne dépose rien non plus dans un champ (le navigateur
    y écrirait son adresse, un `data:` de plusieurs centaines de Ko), et il ne fait pas quitter l'app. */
+/* A1238 — … ET IL SE TERMINE MÊME QUAND SA SOURCE A QUITTÉ LA PAGE (signalé par l'auteur : « le glisser-déposer ne
+   fonctionne plus » après avoir déplacé, supprimé, remis une image). Tirer une image ou une poignée ⠿ ouvre le
+   « Déplacement », qui REDESSINE le document : l'élément tiré n'y est plus. Le navigateur envoie alors `dragend` à cet
+   élément DÉTACHÉ, et l'événement ne remonte plus jusqu'au document — `_dragIci` restait posé jusqu'au rechargement, et
+   `upHasFiles` refusait tout fichier déposé ensuite. Même effet quand un `dragstart` est annulé (image de liste, poignée
+   de l'éditeur d'aide) : aucun `dragend` ne suit. La fin s'écoute donc SUR LA SOURCE elle-même, un glisser annulé
+   n'est jamais retenu, et un nouveau geste du pointeur (impossible pendant un glisser) efface ce qui resterait. */
 let _dragIci=null;
-document.addEventListener('dragstart',e=>{const t=e.target;_dragIci=t&&t.closest&&t.closest('img,video,figure')?'media':'autre';},true);
-document.addEventListener('dragend',()=>{_dragIci=null;},true);
+const dragFin=()=>{_dragIci=null;};
+document.addEventListener('dragstart',e=>{const t=e.target;_dragIci=t&&t.closest&&t.closest('img,video,figure')?'media':'autre';
+  if(t&&t.addEventListener)t.addEventListener('dragend',dragFin,{once:true});
+  setTimeout(()=>{if(e.defaultPrevented)dragFin();},0);},true);
+document.addEventListener('dragend',dragFin,true);
+document.addEventListener('pointerdown',dragFin,true);
 document.addEventListener('drop',e=>{if(_dragIci==='media'&&e.target&&e.target.closest&&e.target.closest('textarea,input,[contenteditable]')){e.preventDefault();e.stopPropagation();}},true);
 const upHasFiles=e=>{if(_dragIci)return false;const dt=e&&e.dataTransfer;if(!dt||!dt.types)return false;
   for(let i=0;i<dt.types.length;i++)if(dt.types[i]==='Files')return true;return false;};
@@ -25992,7 +26005,10 @@ const mdBlkLabel=src=>{const t=mdStrip(String(src||'').replace(/^>\s*\[![^\]]*\]
 function mdGrabHtml(p,grab,many,cel){const R=mdBlockRanges(p.body),L=String(p.body||'').split('\n'),src=r=>L.slice(r.a,r.e).join('\n');
   const G=new Set(many&&many.length>1?many:[grab]),lbl=cel?(cel.cap?'« '+cel.cap+' »':(cel.k==='vid'?'la vidéo':'l’image'))+' du tableau':G.size>1?G.size+' blocs':mdBlkLabel(src(R[grab]));   // A848 : un média d'une case
   // A847 : des médias seuls se posent aussi DANS UNE CASE d'un tableau (le bandeau le dit, puis nomme la case visée).
-  const med=(cel||[...G].every(i=>R[i]&&(x=>x.indexOf('\n')<0&&MD_CMED_RX.test(x))(src(R[i]).trim())))&&R.some((r,i)=>r.t==='tbl'&&!G.has(i)),eh=med?'touchez une destination, ou une case d’un tableau':'touchez une destination';
+  // A1239 : … et DANS UN ÉLÉMENT DE LISTE (un bloc qui commence par une puce ; pas la vignette d'une case, `cel`).
+  const seuls=[...G].every(i=>R[i]&&(x=>x.indexOf('\n')<0&&MD_CMED_RX.test(x))(src(R[i]).trim()));
+  const tbl=(cel||seuls)&&R.some((r,i)=>r.t==='tbl'&&!G.has(i)),lst=!cel&&seuls&&R.some((r,i)=>!G.has(i)&&r.t!=='tbl'&&MD_LITEM_RX.test(L[r.a]||'')),med=tbl||lst;
+  const eh=tbl&&lst?'touchez une destination, une case d’un tableau ou un élément de liste':tbl?'touchez une destination, ou une case d’un tableau':lst?'touchez une destination, ou un élément de liste':'touchez une destination';
   const drop=k=>`<button type="button" class="ed-drop" style="--i:${Math.min(k,6)}" data-mdbdrop="${k}">${k===0?'Poser en tête':k===R.length?'Poser en fin':'Poser ici'}</button>`;
   return `<div class="ed-grab${med?' eg-med':''}" role="status"><span class="eg-l"><b>Déplacement</b> : ${esc(lbl)}</span><span class="eg-h" data-h="${eh}">${eh}</span><button type="button" class="eg-x" data-mdbgrabx aria-label="Annuler le déplacement">✕</button></div>`
     +R.map((r,i)=>drop(i)+`<div class="mdb${G.has(i)?' grabbed':''}" data-mdb="${i}"${G.has(i)?' data-mdbgrabx':''}>${mdRender(src(r),{images:p.images,videos:p.videos,attente:p.imgAttente})||`<p class="mdb-raw">${esc(src(r))}</p>`}</div>`).join('')+drop(R.length);}
@@ -26463,6 +26479,29 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
   const celVise=td=>{doc.querySelectorAll('.cel-on').forEach(x=>{if(x!==td)x.classList.remove('cel-on');});const h=doc.querySelector('.ed-grab.eg-med .eg-h');
     if(td){td.classList.add('cel-on');if(h)h.textContent='→ '+celRC(td).lbl;}else if(h&&h.dataset.h)h.textContent=h.dataset.h;};
   const celPose=td=>{const x=celRC(td),b=td.closest('.mdb[data-mdb]');if(celSrc)return celVers(+b.dataset.mdb,x.r,x.c);return versCase(grabMany||[grab],+b.dataset.mdb,x.r,x.c);};
+  /* A1239 — UN MÉDIA SE POSE DANS UN ÉLÉMENT DE LISTE (signalé par l'auteur : « elle n'a pas voulu se glisser à l'intérieur
+     d'une liste, alors qu'avec l'import Notion ça fonctionne »). Le « Déplacement » d'un bloc qui n'est qu'un média (A849,
+     ⠿ ou « Déplacer ») n'offrait que « Poser ici » entre les blocs et les cases (A847) : une liste est UN bloc, aucune
+     cible ne menait dedans. Ses éléments deviennent des cibles, comme les cases : survol et glisser les cadrent, le bandeau
+     les nomme, un clic ou un lâcher pose le média sous le texte de l'élément (`mdListMediaIns`, la forme qu'écrit l'import
+     Notion et le dépôt d'un fichier, A772) ; les blocs déplacés sont retirés — une écriture, un seul ↶. Jamais une liste
+     dans une case de tableau (la case reste la cible), jamais la vignette d'une case (`celSrc`, A848, inchangé). */
+  const liCible=t=>{if(grab<0||celSrc||!doc.querySelector('.ed-grab.eg-med'))return null;const li=t&&t.closest&&t.closest('li'),b=li&&li.closest('.mdb[data-mdb]');
+    if(!b||!doc.contains(b)||b.classList.contains('grabbed')||li.closest('td,th'))return null;
+    const R=mdBlockRanges(p.body),r=R[+b.dataset.mdb];return r&&MD_LITEM_RX.test(lines()[r.a]||'')?li:null;};   // une liste, pas une puce d'encadré
+  const liN=li=>{const b=li.closest('.mdb[data-mdb]');return {blk:+b.dataset.mdb,k:[...b.querySelectorAll('li')].indexOf(li)};};
+  const liVise=li=>{doc.querySelectorAll('li.li-on').forEach(x=>{if(x!==li)x.classList.remove('li-on');});const h=doc.querySelector('.ed-grab.eg-med .eg-h');
+    if(li){li.classList.add('li-on');const x=liN(li),R=mdBlockRanges(p.body),s=R[x.blk]?lines().slice(R[x.blk].a,R[x.blk].e).join('\n'):'',ln=mdListNth(s,x.k),it=ln>=0&&mdListItemAt(s,ln);
+      if(h)h.textContent='→ Dans l’élément '+(it?it.n:x.k+1);}else if(h&&h.dataset.h&&!doc.querySelector('.cel-on'))h.textContent=h.dataset.h;};
+  const versListe=(M,blk,k)=>{const R=mdBlockRanges(p.body),L=lines(),med=medBlocs(M);if(!med.length||!R[blk]||med.some(o=>o.i===blk))return false;
+    const s=L.slice(R[blk].a,R[blk].e).join('\n'),ln=mdListNth(s,k),r=ln>=0&&mdListMediaIns(s,ln,med.map(o=>o.x.ref));if(!r)return false;
+    let v=L.slice(0,R[blk].a).concat(r.v.split('\n'),L.slice(R[blk].e)).join('\n');
+    med.map(o=>o.i).sort((a,b)=>b-a).forEach(i=>{const d=mdBlkDel(v,i);if(d)v=d.v;});
+    const bi=blk-med.filter(o=>o.i<blk).length;
+    grab=-1;grabMany=null;_mdGrabCancel=null;sel=new Set();selMode=false;anchor=-1;open=-1;push(v);paint(false);
+    const b=doc.querySelector('[data-mdb="'+bi+'"]');if(b)b.scrollIntoView({block:'nearest'});
+    toast((med.length>1?med.length+' médias déplacés':'Déplacé')+' dans la liste — ↶ pour annuler.',4000,true);return true;};
+  const liPose=li=>{const x=liN(li);return versListe(grabMany||[grab],x.blk,x.k);};
   /* A848 — GLISSER UNE VIGNETTE HORS DU TABLEAU (au pointeur fin) : la vignette d'une case se tire ; le mode
      « Déplacement » s'ouvre avec elle (`celSrc`) — « Poser ici » entre les blocs (elle redevient un bloc, `celSors`), ou
      une case d'un AUTRE tableau (`celVers`). Une seule écriture, un seul ↶ ; Échap ou ✕ : rien ne bouge. */
@@ -26478,11 +26517,12 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
     celFin(L.slice(0,R[tb].a).concat(ns.split('\n'),L.slice(R[tb].e)).join('\n'),'Déplacé dans le tableau — ↶ pour annuler.');return true;};
   // La vignette d'une case se tire (une image l'est déjà ; une vidéo le devient au survol).
   doc.addEventListener('mouseover',e=>{if(grab>=0||!matchMedia('(pointer:fine)').matches)return;const f=e.target.closest&&e.target.closest('.mdb:not(.on) :is(td,th) figure');if(f&&!f.draggable)f.draggable=true;});
-  doc.addEventListener('mouseover',e=>{if(grab<0)return;celVise(celCible(e.target));});
+  doc.addEventListener('mouseover',e=>{if(grab<0)return;celVise(celCible(e.target));liVise(liCible(e.target));});
   doc.addEventListener('click',e=>{
     if(grab>=0){const d=e.target.closest('[data-mdbdrop]');if(d)return drop(+d.dataset.mdbdrop);
       if(e.target.closest('[data-mdbgrabx]'))return cancel();
       {const td=celCible(e.target);if(td){e.preventDefault();return celPose(td);}}   // A847 : une case d'un tableau
+      {const li=liCible(e.target);if(li){e.preventDefault();return liPose(li);}}   // A1239 : un élément de liste
       e.preventDefault();return;}
     const sb=e.target.closest('[data-mdbsel]');if(sb){const k=sb.dataset.mdbsel;if(k==='x')return selClear();if(k==='del')return selDel();if(k==='copy')return selCopy();
       /* A755 : des blocs qui SE SUIVENT deviennent une grille ; l'écart d'une sélection trouée ne s'y perd pas. */
@@ -26575,10 +26615,12 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
         e.preventDefault();return;}}
     const g=e.target.closest&&e.target.closest('[data-mdbgrab]');if(!g||grab>=0)return;
     try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');}catch(x){}const i=+g.dataset.mdbgrab;setTimeout(()=>take(i),0);});
-  doc.addEventListener('dragover',e=>{if(grab<0)return;if(e.target.closest&&e.target.closest('[data-mdbdrop]')){e.preventDefault();try{e.dataTransfer.dropEffect='move';}catch(x){}celVise(null);return;}
-    const td=celCible(e.target);if(td){e.preventDefault();try{e.dataTransfer.dropEffect='move';}catch(x){}if(!td.classList.contains('cel-on'))celVise(td);}else celVise(null);});   // A847
+  doc.addEventListener('dragover',e=>{if(grab<0)return;if(e.target.closest&&e.target.closest('[data-mdbdrop]')){e.preventDefault();try{e.dataTransfer.dropEffect='move';}catch(x){}celVise(null);liVise(null);return;}
+    const td=celCible(e.target);if(td){e.preventDefault();try{e.dataTransfer.dropEffect='move';}catch(x){}if(!td.classList.contains('cel-on'))celVise(td);}else celVise(null);   // A847
+    const li=!td&&liCible(e.target);if(li){e.preventDefault();try{e.dataTransfer.dropEffect='move';}catch(x){}if(!li.classList.contains('li-on'))liVise(li);}else liVise(null);});   // A1239
   doc.addEventListener('drop',e=>{if(grab<0)return;const d=e.target.closest&&e.target.closest('[data-mdbdrop]');if(d){e.preventDefault();drop(+d.dataset.mdbdrop);return;}
-    const td=celCible(e.target);if(td){e.preventDefault();celPose(td);}});
+    const td=celCible(e.target);if(td){e.preventDefault();celPose(td);return;}
+    const li=liCible(e.target);if(li){e.preventDefault();liPose(li);}});   // A1239
   const esc_=e=>{if(!document.contains(doc)){document.removeEventListener('keydown',esc_,true);return;}
     if(e.key==='Escape'&&grab>=0){e.preventDefault();e.stopPropagation();cancel();return;}
     // A785 : le média sélectionné — Échap le désélectionne, Entrée (hors de la barre) ouvre son bloc.
@@ -36981,6 +37023,7 @@ const GRAB_KEEP='[data-eslgrab],[data-esreord],[data-drop],[data-ldrop],[data-gr
 function grabOutBind(){if(window._grabOutBound)return;window._grabOutBound=true;
   document.addEventListener('click',e=>{const t=e.target;if(!(t instanceof Element)||t.closest(GRAB_KEEP))return;
     if(t.closest('#mdDoc td,#mdDoc th')&&!t.closest('.grabbed')&&document.querySelector('#mdDoc .ed-grab.eg-med'))return;   // A847 : une case est une destination
+    if(t.closest('#mdDoc li')&&!t.closest('.grabbed')&&document.querySelector('#mdDoc .ed-grab.eg-med'))return;   // A1239 : un élément de liste aussi (le document tranche s'il est une cible)
     const md=_mdGrabCancel,ed=state.edGrab&&(state.view==='edit'||state.view==='protocolEdit');if(!md&&!ed)return;
     if(!t.closest('header.bar')){e.preventDefault();e.stopPropagation();}
     if(md)md();else edGrabDrop();},true);}
