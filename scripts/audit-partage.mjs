@@ -1252,7 +1252,10 @@ await sec(`PARTAGE · le miroir suit quand l'hôte avance — moteur ${NOM_MOTEU
          bougeait que de 30 px et le contrôle restait vert même sans aucun ancrage (vérifié). */
       /* ⚠ ON EN LAISSE UN : le contrôle du drain, plus bas, a besoin d'un « Continuer » local à
          faire. Tout consommer le privait de son geste (mesuré : « ABSENT »). */
-      const _lib = blocs.filter(id => Runtime.nav.indexOf(id) < 0);
+      /* v6.29.1 : seulement des blocs qui MÈNENT quelque part — un bloc hors chaîne (une complication, un bloc où
+         mène « RACS ») n'a pas de « Continuer », et finir dessus privait le contrôle du drain de son geste. */
+      const _suit = id => {const b = (state.fiche.blocks || []).find(x => x.id === id);return !!b && (b.kind === 'decision' || !!b.next);};
+      const _lib = blocs.filter(id => Runtime.nav.indexOf(id) < 0 && _suit(id));
       const suite = _lib.slice(0, Math.min(3, Math.max(1, _lib.length - 1)));
       const cibles = suite.length ? suite : [blocs[0]];
       const hJ = () => {const w = main.querySelector('.ov-wrap');

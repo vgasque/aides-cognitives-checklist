@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.29.1] — 2026-12-13
+Les deux aides d'exemple à jour des dernières nouveautés (A1228, `docs/decisions/lot-v6-29-1.md`). Rien à faire sur le
+serveur, aucun changement du modèle. Les exemples déjà ajoutés sur un appareil ne changent pas : seuls ceux qu'on
+ajoute à partir de cette version en profitent.
+
+- **Les compteurs disent leur unité** : « ＋ 1 dose » pour l'adrénaline IM de l'anaphylaxie, « ＋ 1 choc » pour les
+  chocs de l'arrêt cardiaque (l'adrénaline IV disait déjà « ＋ 1 mg »).
+- **Un seuil se lit sans l'unité** : « Chocs délivrés ≥ 3 ».
+- Déjà à jour et vérifié : signal 10 s avant la fin et métronome du cycle RCP, adrénaline un passage sur deux,
+  réévaluation de l'anaphylaxie après 5 min.
+- **Non vérifié** : un iPhone réel ; la CI joue WebKit.
+
 ## [6.29.0] — 2026-12-13
 Les réglages des minuteurs, des chronomètres et des compteurs revus comme ceux d'une étape (A1227,
 `docs/decisions/lot-v6-29.md`). Rien à faire sur le serveur, aucun changement du modèle : les aides existantes
@@ -297,24 +309,3 @@ L'espace vide au-dessus du quai dans la Conduite, vu par l'auteur sur son iPhone
 - Rien ne change en navigateur, ni sur Android : la marge basse y vaut 0, ce qui a caché le défaut depuis la v6.18.
 - Vérifié à 390 px avec une marge simulée de 34 px, sous Chromium. Non vérifié ici : le moteur de Safari (WebKit n'est
   pas installé sur la machine de développement) ; la CI le joue.
-
-## [6.22.0] — 2026-12-09
-Le rythme d'un geste se règle à un seul endroit, après le signalement de l'auteur (« un peu compliqué… une interface
-simplifiée et unifiée pour limiter les mini options » — piste A validée sur maquette, A1194,
-`docs/decisions/lot-v6-22.md`). Rien à faire sur le serveur.
-
-- **« Ce geste revient »** : la feuille d'un compteur propose trois réponses, **Quand on
-  veut**, **Un passage sur N**, **Après un délai** (minutes, secondes, ce que dit l'alarme). Avant, il fallait régler
-  « Un passage sur N » sur l'étape, ou lier un minuteur par « Le ＋ relance » sur le compteur, sans rien qui dise que
-  les deux répondaient à la même question.
-- **« En session, la Conduite dira »** : sous le choix, la rangée du geste telle qu'elle paraîtra, avec ses mots
-  (« Pas encore », « C'est le moment », « Délai écoulé »).
-- **« Plus de réglages »** replie « Nom court », « Pas », « Départ » et « Le ＋ relance » (qui reste pour relancer un
-  minuteur en cycle).
-- **La feuille d'une étape qui compte un geste** ne règle plus le rythme : elle dit « Revient un passage sur 2 · réglé
-  sur le compteur « … » » et y mène. Une étape qui ne compte aucun geste garde « Puis revient » comme avant.
-- **Rien ne change dans les aides existantes ni en session** : aucun champ n'est ajouté, retiré ni converti. Une aide
-  qui portait les deux réglages (l'ACR d'exemple) se lit « Un passage sur N », comme la session le faisait déjà.
-- Écarts avec la maquette : « Délai écoulé » est bleu comme dans la vraie Conduite ; le minuteur d'un délai reste
-  visible dans la liste des minuteurs (« Délai ‹nom› »).
-- Non vérifié ici : le moteur de Safari (WebKit n'est pas installé sur la machine de développement) ; la CI le joue.

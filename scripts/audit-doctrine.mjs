@@ -18436,7 +18436,8 @@ await sec('v6.21 · A1183-A1185 — « RACS » mène au bloc choisi, « Nouvel a
     if(!t.running){document.getElementById('tmcard-'+d.id).querySelector('.tm-main').click();await __acCalme(400);}
     /* A1184 : un geste sans seconde ligne — le nom au centre du chiffre. */
     o.ali=[...document.querySelectorAll('.rt-dock.cd .gst')].map(g=>{const c=x=>{const b=g.querySelector(x).getBoundingClientRect();return b.top+b.height/2;},s2=g.querySelector('.gst-s');return {vide:!s2.offsetParent,ecart:Math.round(Math.abs(c('.cn-val')-c('.gst-n'))),h:Math.round(g.getBoundingClientRect().height)};});
-    /* Sans lien : « RACS » ne change pas de bloc. */
+    /* Sans lien : « RACS » ne change pas de bloc (le lien est retiré s'il y en a un, pour ne pas dépendre de l'exemple). */
+    delete d.haltTo;
     const avant=state.nav[state.navPos];o.bas0=bas();
     document.querySelector('[data-tmhalt]').click();await __acCalme(400);o.sans=state.nav[state.navPos]===avant;
     document.querySelector('[data-tmresume]').click();await __acCalme(400);
