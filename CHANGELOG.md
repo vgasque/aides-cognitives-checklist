@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## [6.37.2] — 2026-12-13
+Deux retours de l'auteur sur iPhone après la 6.37.1 (A1253-A1254, `docs/decisions/lot-v6-37-2.md`). Rien à faire sur
+le serveur ; aucun changement du modèle.
+
+- **Pendant qu'on modifie une aide ou un protocole, une synchronisation ne redessine plus l'éditeur** : la page ne
+  remonte plus en haut, le bloc ouvert reste ouvert, le clavier reste. Ce qui est reçu est déjà en mémoire et paraît en
+  quittant l'éditeur. Une catégorie reçue pendant la saisie n'entre dans le sélecteur qu'ensuite.
+- **« Poser ici » et la ligne de pose passent sous la bande d'en-tête** en défilant, au lieu de la recouvrir.
+- **Non vérifié** : une vraie synchronisation contre un serveur (la cause est lue dans le code, le rendu reproduit à
+  la main) ; WebKit, absent du poste, que la CI joue.
+
 ## [6.37.1] — 2026-12-13
 Deux retours de l'auteur sur iPhone et tablette après la 6.37.0 (A1251-A1252, `docs/decisions/lot-v6-37-1.md`). Rien à
 faire sur le serveur ; aucun changement du modèle.
@@ -302,17 +313,3 @@ La Conduite entre dans le même mouvement que le bloc et « Tout voir » ; le pi
   ambre pour une complication, ICI en bleu. Chaque passage est daté sur l'appareil, enregistré avec la session (le
   registre RGPD le dit), jamais transmis dans un partage ; aucune durée ni écart calculé.
 - **Non vérifié** : WebKit et un iPhone réel (le pincer surtout) ; la CI joue WebKit.
-
-## [6.27.2] — 2026-12-12
-Retours sur la v6.27.0 (A1213-A1215, `docs/decisions/lot-v6-27-2.md`). Rien à faire sur le serveur ; aucun
-changement du modèle.
-
-- **Le fil s'intègre sur tablette** : au-dessus de 700 px, il devient une bande à la largeur de la carte en cours,
-  avec le fond et le filet d'une carte, et « x/y étapes » sur la même ligne, juste avant le document. Le téléphone
-  ne change pas.
-- **Les animations de la maquette** : bloc ⇄ « Tout voir » est un zoom (« Tout voir » arrive de 110 %, le bloc de
-  88 %, 240 ms, depuis le bloc en cours) au lieu d'un glissement de 16 px ; l'aperçu glisse de 40 px (une suite par
-  la droite, un passage fait par la gauche) et le bloc en cours revient du côté opposé. Mouvement réduit : un fondu.
-- **La Page revient au téléphone** dans « Tout voir » (Liste · Page · Schéma) ; la Liste reste la vue d'ouverture
-  sous 700 px, et un choix « Page » est retenu (amende A1154).
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.

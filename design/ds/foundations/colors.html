@@ -6165,7 +6165,7 @@
   /* A1251 — LA LIGNE EST ANCRÉE AU DOCUMENT, plus à la fenêtre : `position:fixed` recalée à chaque `scroll` arrivait une
      image en retard sur iPhone (le défilement est composé avant l'évènement) et la ligne, avec « Poser ici », sautait.
      Posée dans le repère de la page, elle défile avec elle sans code ; et elle GLISSE d'un repère au suivant. */
-  .mdd-line.gl-line{position:absolute;top:0;left:0}   /* sa place est un `transform` : la glissade est composée (check-anim) */
+  .mdd-line.gl-line{position:absolute;top:0;left:0;z-index:5}   /* A1254 : sous la bande d'en-tête (20) et sous le bandeau du déplacement (6) — posée dans la page, elle passe DESSOUS en défilant */   /* sa place est un `transform` : la glissade est composée (check-anim) */
   @media (prefers-reduced-motion:no-preference){.mdd-line.gl-line{transition:transform var(--dur-1) var(--ease-out)}}
   .gl-line.gl-tap .mdd-lbl{display:none}   /* au doigt, le bandeau dit la destination : le bouton suffit sur la ligne */
   .gl-chip{position:absolute;left:0;bottom:58px;max-width:260px;padding:8px 12px;border-radius:var(--r-2);background:var(--work);border:1.5px solid var(--act);color:var(--ink);

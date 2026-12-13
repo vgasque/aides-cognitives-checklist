@@ -17360,6 +17360,11 @@ await sec('Éditeur · A1243-A1250 clavier d’un bloc à l’autre, focus aprè
          (en `position:fixed`, recalée à l'évènement, elle restait une image en retard sur iPhone : « Poser ici » sautait). */
       const anc=await page.evaluate(()=>{const l=document.getElementById('glLine');if(!l)return null;const a0=l.getBoundingClientRect().top,y0=scrollY;scrollBy(0,60);const d=a0-l.getBoundingClientRect().top,s=scrollY-y0;scrollTo(0,y0);return {d:Math.round(d),s:Math.round(s),pos:getComputedStyle(l).position};});
       t('A1251 · la ligne et « Poser ici » défilent avec la page, sans recalage : 60 px de défilement la déplacent de 60 px dans la même tâche',!!anc&&anc.s>0&&anc.d===anc.s,JSON.stringify(anc));
+      /* A1254 : amenée sous la bande d'en-tête par le défilement, la ligne passe DESSOUS (elle était à z 62, au-dessus de tout). */
+      const sous=await page.evaluate(()=>{const b=document.querySelector('#glLine .gl-pose');if(!b||b.hidden)return null;const y0=scrollY,r=b.getBoundingClientRect();scrollBy(0,r.top-12);
+        const q=b.getBoundingClientRect(),h=document.querySelector('header.bar').getBoundingClientRect(),e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);
+        const o={y:Math.round(q.top),bas:Math.round(h.bottom),dessus:!!e&&!!e.closest('#glLine')};scrollTo(0,y0);return o;});
+      t('A1254 · « Poser ici » amené sous la bande d’en-tête par le défilement passe dessous, il ne la recouvre plus',!!sous&&sous.y<sous.bas&&!sous.dessus,JSON.stringify(sous));
       const avant=(await etat(page)).corps;if(vise)await page.touchscreen.tap(vise.x,vise.y);await calme(page,400);const pose=await etat(page);
       t('A1246 · doigt : relâché sans bouger, le bloc reste pris ; un toucher vise (rien n’est écrit), « Poser ici » (44 px) confirme',tenu.pris&&tenu.ouvert<0&&!!vise&&vise.h>=44&&avant===tenu.corps&&/^Deux\.\n\n# Titre/.test(pose.corps)&&!pose.pris,JSON.stringify({tenu:tenu.pris,vise,pose:pose.corps}));}
     else console.log('  · A1246 · appui long au doigt : NON JOUÉ sous '+NOM_MOTEUR+' (CDP, Chromium seul)');
@@ -17371,6 +17376,10 @@ await sec('Éditeur · A1243-A1250 clavier d’un bloc à l’autre, focus aprè
        return {x,y,vide:!!e&&!!e.closest('#mdDoc')&&!e.closest('.mdb,button')};});
      if(g)await page.mouse.click(g.x,g.y);await calme(page,500);const ap=await etat(page);
      t('A1252 · bloc ouvert : un toucher dans le vide du document (entre deux blocs) le referme et le remet en forme, sans en ouvrir un autre',!!g&&g.vide&&ap.ouvert<0&&await page.evaluate(()=>!document.querySelector('#mdDoc .mdb.on,#mdDoc .mdb-ta')),JSON.stringify({g,ouvert:ap.ouvert}));}
+    /* A1253 — une synchro ne redessine pas l'éditeur (`syncCalme`), et le même brouillon redessiné garde sa place. */
+    {const q=await milieu(page,'#mdDoc .mdb[data-mdb="2"]');await page.mouse.click(q.x,q.y);await calme(page,400);
+     const r=await page.evaluate(()=>{const H=document.documentElement;document.body.style.minHeight='3000px';scrollTo(0,180);const y0=scrollY,calme=syncCalme(),ta=!!document.querySelector('#mdDoc .mdb-ta');render();const y1=scrollY;document.body.style.minHeight='';return {y0,y1,calme,ta};});
+     t('A1253 · éditeur de protocole, bloc ouvert : la synchro se tait (`syncCalme`), et un rendu du même brouillon garde le défilement (il remontait à 0)',r.calme&&r.ta&&r.y0>0&&r.y1===r.y0,JSON.stringify(r));}
     // A1249 — mode Markdown du téléphone
     await ouvre(page,B,false);await page.evaluate(()=>document.querySelector('.md-ed').scrollIntoView());await calme(page,300);
     const md=await page.evaluate(()=>{const h=document.querySelector('.md-ed .md-head').getBoundingClientRect(),ta=document.getElementById('p-body').getBoundingClientRect();return {tete:Math.round(h.height),champ:Math.round(ta.height),lab:document.querySelector('.md-ed>label').textContent};});
