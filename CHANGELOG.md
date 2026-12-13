@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [6.34.0] — 2026-12-13
+Demandé par l'auteur : glisser une image de la carte « Images du texte » directement dans le texte, sans qu'elle soit
+ajoutée une seconde fois (A1240, `docs/decisions/lot-v6-34.md`). Rien à faire sur le serveur ; aucun changement du
+modèle.
+
+- **Avant** : tirer une vignette de « Images du texte » ne faisait rien (le dépôt de fichiers la refuse, pour ne pas
+  la recopier en double) ; seule sa feuille, « Insérer au curseur », la posait.
+- **Maintenant** : au-dessus du texte, la ligne bleue du dépôt suit le pointeur et dit l'endroit (« Ici · après … »,
+  un élément de liste, une case) ; lâchée, la vignette y écrit un passage de la MÊME image. Aucune image neuve, aucun
+  fichier recopié ; ↶ annule. Une image déjà dans le texte gagne un passage (« ×2 » sur la vignette) ; pour déplacer
+  un passage, on tire l'image dans le document.
+- La notice de la carte le dit à la souris ; au doigt, rien ne change (« Insérer au curseur »).
+- Témoin `audit-doctrine` « A1240 », vérifié rouge sur la 6.33.0.
+
 ## [6.33.0] — 2026-12-13
 Signalé à l'usage : dans l'éditeur de protocole, le glisser-déposer d'une image ne marchait plus après avoir supprimé
 ou remis une image, et une image refusait d'aller dans une liste (A1238-A1239, `docs/decisions/lot-v6-33.md`). Rien à
@@ -287,15 +301,3 @@ l'auteur. Rien à faire sur le serveur ; aucun changement du modèle.
   le remplace.
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue. Reste à purger au lot suivant : la carte de compteur
   du rail (`counterCard`, `.cncard`), qui n'est plus affichée.
-
-## [6.25.0] — 2026-12-12
-« Compter et relancer » se voit dans la feuille de l'étape, d'après le retour de l'auteur (A1203,
-`docs/decisions/lot-v6-25.md`). Rien à faire sur le serveur ; aucun changement du modèle.
-
-- **Une coche qui compte dit le minuteur que son compteur relance**, aussi quand ce minuteur est le délai du rythme
-  (« compte ＋1 Adrénaline et relance « Délai Adrénaline » ») ; la liste l'écrit sur l'option
-  (« ＋1 Adrénaline et relance ⏱ … »).
-- **Qui choisit le minuteur est orienté** : si un compteur le relance déjà, « Pour qu'elle compte aussi » et un bouton
-  « Compter et relancer » ; sinon, où faire relancer ce minuteur par un compteur. Qui choisit un compteur qui ne relance
-  rien apprend où régler « Le ＋ relance », avec le bouton « Compteur ».
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.

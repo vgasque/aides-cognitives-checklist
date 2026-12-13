@@ -17227,6 +17227,29 @@ await sec('Éditeur · A1239 glisser une image dans un élément de liste', asyn
     await page.close();}
 });
 
+/* ══ A1240 — UNE VIGNETTE D'« IMAGES DU TEXTE » SE GLISSE DANS LE TEXTE, SANS COPIE ══════════════════════════════════ */
+await sec('Éditeur · A1240 glisser une vignette d’« Images du texte » dans le texte', async () => {
+  const page=await br.newPage({viewport:{width:1280,height:900}});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const r=await page.evaluate(async c=>{try{localStorage.removeItem('ac-mdlive');}catch(e){}const cv=document.createElement('canvas');cv.width=40;cv.height=30;cv.getContext('2d').fillRect(0,0,40,30);const d=cv.toDataURL('image/png');
+    const id='p1240'+Math.random().toString(36).slice(2,6);protocols.push(migrateProtocol({id,title:'Témoin A1240',body:c,images:[{id:'i1',data:d,w:40,h:30},{id:'i2',data:d,w:40,h:30}]}));await openProtocolEdit(id);await __acCalme(500);
+    const tile=document.querySelector('.mi-card [data-mitile="i2"]'),o={glisse:!!tile&&tile.draggable};
+    const el=document.querySelector('#mdDoc .mdb[data-mdb="1"]'),R=el.getBoundingClientRect(),dt=new DataTransfer();
+    const op={bubbles:true,cancelable:true,dataTransfer:dt,clientX:R.left+R.width/2,clientY:R.top+R.height*0.9};
+    tile.dispatchEvent(new DragEvent('dragstart',{bubbles:true,cancelable:true,dataTransfer:dt}));
+    el.dispatchEvent(new DragEvent('dragenter',op));const ov=new DragEvent('dragover',op);el.dispatchEvent(ov);
+    o.vise=ov.defaultPrevented&&/après « Para un\. »/.test((document.getElementById('mddLine')||{}).textContent||'');o.voile=document.getElementById('upDrag').classList.contains('on');
+    el.dispatchEvent(new DragEvent('drop',op));tile.dispatchEvent(new DragEvent('dragend',{bubbles:true}));await __acCalme(500);
+    o.body=state.pdraft.body;o.n=state.pdraft.images.length;o.ici=_dragIci;o.ligne=!!document.getElementById('mddLine');
+    // un champ ne reçoit jamais l'adresse de l'image
+    const ta=document.querySelector('#mdDoc .mdb[data-mdb="0"]');return o;},'## A\n\nPara un.\n\n![Écho](img:i1)\n\n## B\n\nFin.');
+  t('A1240 · la vignette se glisse ; au-dessus du texte, la ligne dit l’endroit, sans le voile du dépôt de fichiers',r.glisse&&r.vise&&!r.voile,JSON.stringify(r));
+  t('A1240 · lâchée, un passage de la MÊME image est écrit là ; aucune image neuve',r.body==='## A\n\nPara un.\n\n![](img:i2)\n\n![Écho](img:i1)\n\n## B\n\nFin.'&&r.n===2,JSON.stringify(r));
+  t('A1240 · le glisser se termine : rien de retenu, la ligne retirée',r.ici===null&&!r.ligne,JSON.stringify(r));
+  await page.close();
+});
+
 /* LOT v6.4 L3 — la recherche partout, le contexte en tête (A934) ; une seule bibliothèque (A935) ; « Ouvertes
    récemment » sans les tuiles (A936) ; « Journal : étiquettes et synchro » (A937) ; le statut d'auteur en gris et
    « Relecture · n » neutre (A933). Les trois contextes de la recherche sont ceux MESURÉS en défaut sur la v6.3.1 :
