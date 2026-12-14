@@ -334,7 +334,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-V3Fw7RzI28IH3T+lPnPlQc9cgwSz3AM8Nu4JDNdqSMk='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-SPyrFfuOt+vWp/np0t2uQbPhDrXLW6V8oWob8N0l+1c='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -12621,7 +12621,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.38.0';
+const APP_VERSION='6.38.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -26321,7 +26321,8 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
       +seg
       +(n>1?`<button type="button" class="mdm-b" data-mdm="eqw">Même largeur</button><button type="button" class="mdm-b" data-mdm="eqh">Même hauteur</button>`:'')
       +`<button type="button" class="mdm-b" data-mdm="cap">Légende</button>`
-      +`<button type="button" class="mdm-b" data-mdm="open">Modifier…</button><button type="button" class="mdm-b mdm-x" data-mdm="x" aria-label="Désélectionner ${nom}">✕</button>`;
+      +(enBloc?`<button type="button" class="mdm-b" data-mdm="repl">Remplacer…</button>`:`<button type="button" class="mdm-b" data-mdm="open">Modifier…</button>`)   // A1258 : un média SEUL n'a pas de texte à modifier — sa barre dit tout, « Remplacer… » compris
+      +`<button type="button" class="mdm-b mdm-x" data-mdm="x" aria-label="Désélectionner ${nom}">✕</button>`;
     if(dock){doc.appendChild(bar);return;}
     host.appendChild(bar);{const z=zoomF(),hb=host.getBoundingClientRect(),mb=medBox(fg).getBoundingClientRect(),bb=bar.getBoundingClientRect(),dessus=mb.top-bb.height-12>72;
       bar.classList.toggle('sous',!dessus);bar.style.left=Math.max(0,Math.min((mb.left-hb.left)/z,(hb.width-bb.width)/z))+'px';
@@ -26342,9 +26343,21 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
     const fin=ok=>{if(fait)return;fait=true;if(!ok||!msel)return medPaint();const t=inp.value;medEdit(v=>mdMedSetCap(v,m.k,m.id,m.occ,t));};
     inp.addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Enter'){e.preventDefault();e.stopPropagation();fin(true);}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fin(false);}});
     inp.addEventListener('blur',()=>fin(true));inp.focus({preventScroll:true});inp.select();};
+  /* A1258 — « REMPLACER… » DEPUIS LA BARRE (le bloc d'un média seul ne s'ouvre plus en texte, où ce bouton vivait, A548) :
+     une image garde son identifiant (tous ses passages suivent) ; une vidéo en reçoit un neuf, écrit sur cet emplacement. */
+  const medRepl=m=>{
+    if(m.k==='vid'){const old=(p.videos||[]).find(x=>x.id===m.id);if(!old)return;
+      pickFile('video',async files=>{const ids=await vidAdmit(p,(files||[]).slice(0,1));if(!ids.length||!document.contains(doc))return;
+        const nv=p.videos.find(x=>x.id===ids[0]);if(nv&&old.scale)nv.scale=old.scale;
+        const R=mdBlockRanges(p.body)[m.i],L=lines();if(!R)return;const v0=L.slice(R.a,R.e).join('\n'),v=v0.replace('(vid:'+old.id+')','(vid:'+ids[0]+')');if(v===v0)return;
+        edUndoNote();push(L.slice(0,R.a).concat(v.split('\n'),L.slice(R.e)).join('\n'));msel={i:m.i,k:'vid',id:ids[0],occ:0};paint(false);},false);return;}
+    const im=(p.images||[]).find(x=>x.id===m.id);if(!im)return;
+    pickFile('image',async files=>{const f=files&&files[0],r=f&&await downscale(f);if(!r){if(f)toast('⚠ « '+upShortName(f.name)+' » est illisible.',6000,true);return;}
+      im.data=r.data;im.w=r.w;im.h=r.h;self=true;ta.dispatchEvent(new Event('input'));self=false;edTouch();paint(false);},false);};
   const medAct=(k,btn)=>{const m=msel;if(!m)return;const fg=medFig(m);if(!fg)return medClear();
     if(k==='x')return medClear();
     if(k==='open'){const i=m.i;msel=null;return openBlk(i);}
+    if(k==='repl')return medRepl(m);
     if(k==='pct')return medPct(btn);
     if(k==='cap')return medCap();
     if(/^al-[lcr]$/.test(k)){if(btn&&btn.disabled)return;const al={l:'',c:'center',r:'right'}[k[3]];medEdit(v=>mdMedSetAl(v,m.k,m.id,m.occ,al));
@@ -26535,7 +26548,7 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
     if(y0!=null&&p.body===v0){const k=doc.querySelector('.mdb[data-mdb="'+i+'"]'),d=k?k.getBoundingClientRect().top-y0:0;if(Math.abs(d)>2&&Math.abs(d)<innerHeight/2)scrollBy(0,d/z);}
     const b=doc.querySelector('[data-mdbopen="'+i+'"]');if(b)b.focus({preventScroll:true});};
   // A1244 : passer au bloc voisin (curseur au bord qu'on vient de franchir), déplacer le bloc ouvert d'un cran.
-  const hop=d=>{if(vopen||vide()||!blk)return false;const R=mdBlockRanges(p.body);let j=open+d;while(R[j]&&R[j].t==='tbl')j+=d;if(!R[j])return false;
+  const hop=d=>{if(vopen||vide()||!blk)return false;const R=mdBlockRanges(p.body);let j=open+d;while(R[j]&&/^(tbl|img|vid)$/.test(R[j].t))j+=d;if(!R[j])return false;   // A1258 : ni un média seul
     const c=d<0?lines().slice(R[j].a,R[j].e).join('\n').length:0;openAt(j,[c,c]);return true;};
   const nudge=d=>{if(vopen||vide()||!blk)return;const t=doc.querySelector('.mdb-ta'),[a,b]=selBounds(t),r=mdBlkMoveTo(p.body,open,d<0?open-1:open+2);if(!r)return;
     said();pasted=false;edUndoNote();push(r.v);edUndoNote();open=r.i;paint([a,b]);};
@@ -26553,6 +26566,12 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
      A785 : la même porte pour « Modifier… » d'un média de tableau, son double clic et Entrée. */
   const openBlk=(i,tp)=>{const R=mdBlockRanges(p.body);if(R[i]&&R[i].t==='tbl'){msel=null;if(open>=0){said();open=-1;}paint(false);const c=l2c(R[i].a);ta.setSelectionRange(c,c);
       mdTblOpen(ta,{p,onEnd:(how,ecrit)=>{if(how==='md'){if(ecrit)edTouch();return openAt(i);}if(how==='ok')edTouch();const h=doc.querySelector('[data-mdbopen="'+i+'"]');if(h)h.focus({preventScroll:true});}});return;}
+    /* A1258 — UN MÉDIA SEUL NE S'OUVRE PAS EN TEXTE (signalé : « pas utile ») : son bloc n'est qu'une ligne de syntaxe, et
+       tout ce qu'on y réglait est dans la barre du média (largeur, alignement, légende, « Remplacer… »). Toute porte
+       d'ouverture — crayon, double clic, Entrée, marge du bloc — SÉLECTIONNE donc le média. Sans figure dessinée (un
+       identifiant inconnu), le texte reste le seul recours : le bloc s'ouvre. */
+    if(R[i]&&(R[i].t==='img'||R[i].t==='vid')){const b=doc.querySelector('.mdb[data-mdb="'+i+'"]:not(.on)'),fg=b&&b.querySelector('figure.md-fig'),k=fg&&medKey(fg);
+      if(k){if(open>=0){said();open=-1;msel=k;paint(false);}else{msel=k;medPaint();}const f=doc.querySelector('.mdm-bar [data-mdm="pct"]');if(f)f.focus({preventScroll:true});return;}}
     openAt(i,undefined,tp);};
   const apply=(r,o)=>{if(!r)return;push(r.v);open=o==null?r.i:o;paint(open>=0?undefined:false);};
   /* A724 — FLOTTANT au bureau (`deskFlot`, A638) : « Ajouter un bloc » en pied a pour parent `.md-doc`, qui n'est pas
