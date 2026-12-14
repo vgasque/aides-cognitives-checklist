@@ -334,7 +334,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-X9nV6ujrbTfjNfOuMF0GYRsAnz+EvXZHY3IizUNUoxU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-JehgP96vOTvQCiQYF64TC/qePalXm3hEBNXBn/rKFtA='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -26601,7 +26601,7 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
            voisin. Sans mesure possible (texte très long), la règle d'A1244 : au tout début, à la toute fin. */
         const [a,b]=selBounds(t);if(a===b){const P=mdCaretPts(t),lh=parseFloat(getComputedStyle(t).lineHeight)||20,bord=d<0?0:t.value.length;
           const sur=P?Math.abs(P.top[a]-P.top[bord])<lh/2:a===bord;
-          if(sur&&hop(d,P?P.left[a]:null)){e.preventDefault();e.stopPropagation();return;}}}
+          if(sur&&hop(d,P?(hopX&&hopX.i===open&&hopX.c===a?hopX.x:P.left[a]):null)){e.preventDefault();e.stopPropagation();return;}}}   // la colonne VISÉE survit aux franchissements successifs
       if((e.key==='d'||e.key==='D')&&(e.metaKey||e.ctrlKey)&&e.shiftKey&&!e.altKey&&!vopen&&!vide()){e.preventDefault();e.stopPropagation();said();apply(mdBlkDup(p.body,open));return;}
       if(e.key==='Enter'&&!e.shiftKey&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&vopen&&!t.value.trim()){e.preventDefault();e.stopPropagation();close();return;}
       // A829 : ⌘Z dans le bloc ouvert par une coupe, avant toute frappe — la coupe se défait d'un coup (anneau de l'éditeur).
@@ -26650,8 +26650,9 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
     const t=x==null?null:doc.querySelector('.mdb-ta'),P=t&&mdCaretPts(t);
     if(P){const lh=parseFloat(getComputedStyle(t).lineHeight)||20,y=P.top[c];let m=c,dm=Infinity;
       for(let i=0;i<P.top.length;i++)if(Math.abs(P.top[i]-y)<lh/2){const dd=Math.abs(P.left[i]-x);if(dd<dm){dm=dd;m=i;}}
-      t.setSelectionRange(m,m);}
+      t.setSelectionRange(m,m);hopX={i:open,c:m,x};}
     return true;};
+  let hopX=null;   // A1263 : la colonne visée, gardée tant que le curseur n'a pas bougé depuis le dernier franchissement
   const nudge=d=>{if(vopen||vide()||!blk)return;const t=doc.querySelector('.mdb-ta'),[a,b]=selBounds(t),r=mdBlkMoveTo(p.body,open,d<0?open-1:open+2);if(!r)return;
     said();pasted=false;edUndoNote();push(r.v);edUndoNote();open=r.i;paint([a,b]);};
   /* A813 — LE BLOC S'OUVRE SUR PLACE : `tap` (posé par le toucher, `mdTapAt`) dit où le texte rendu commençait et où

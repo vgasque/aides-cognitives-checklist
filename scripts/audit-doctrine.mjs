@@ -17382,7 +17382,7 @@ await sec('Éditeur · A1243-A1250 clavier d’un bloc à l’autre, focus aprè
     await page.keyboard.press('Control+End');await page.keyboard.press('ArrowDown');await calme(page,250);const k1=await etat(page);
     await page.keyboard.press('ArrowUp');await calme(page,250);const k2=await etat(page);
     // A1263 amende A1244 : le curseur garde sa colonne d'un bloc à l'autre (« Un.| » → « Deu|x. » → « Un.| »).
-    t('A1244 · A1263 · ↓ à la fin du bloc ouvert ouvre le suivant, colonne gardée ; ↑ revient, curseur à la même colonne',k1.ouvert===2&&k1.car>=2&&k1.car<=4&&k1.champ&&k2.ouvert===1&&k2.car===3,JSON.stringify([k1.ouvert,k1.car,k2.ouvert,k2.car]));
+    t('A1244 · A1263 · ↓ à la fin du bloc ouvert ouvre le suivant, colonne gardée ; ↑ revient, curseur à la même colonne',k1.ouvert===2&&k1.car>=1&&k1.car<=4&&k1.champ&&k2.ouvert===1&&k2.car===3,JSON.stringify([k1.ouvert,k1.car,k2.ouvert,k2.car]));
     await page.keyboard.press('Alt+ArrowDown');await calme(page,250);const k3=await etat(page);
     t('A1244 · ⌥↓ déplace le bloc ouvert d’un cran, il reste ouvert',/^# Titre\n\nDeux\.\n\nUn\./.test(k3.corps)&&k3.ouvert===2&&k3.champ,JSON.stringify(k3));
     await page.keyboard.press('Alt+ArrowUp');await calme(page,250);

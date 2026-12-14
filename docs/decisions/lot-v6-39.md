@@ -43,7 +43,7 @@ sur la dernière ligne.
 
 **Décision.** Le bord est la ligne affichée, pas le caractère. ↑ sur la première ligne vue du bloc (repli compris)
 franchit le bord d'un seul appui, ↓ de même sur la dernière. Le curseur garde sa colonne : dans le bloc voisin, il se
-pose sur le caractère de la ligne d'arrivée le plus proche de son abscisse. La mesure est faite par `mdCaretPts` : un
+pose sur le caractère de la ligne d'arrivée le plus proche de son abscisse. La colonne VISÉE survit aux franchissements successifs (`hopX`) : ↓ puis ↑ ramènent le curseur exactement où il était, même quand le bloc voisin, plus court ou d'autres glyphes, l'a posé un caractère à côté (*rectificatif* : la CI, dont le rendu des polices diffère, ramenait « Un|. » au lieu de « Un.| »). La mesure est faite par `mdCaretPts` : un
 double du champ, un `<span>` par caractère, en une seule passe. Au-delà de 6 000 caractères, la mesure est sautée et la
 règle d'A1244 s'applique (au tout début, à la toute fin). Les tableaux et les médias seuls restent sautés (A1258).
 
