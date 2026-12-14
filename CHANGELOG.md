@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## [6.37.4] — 2026-12-14
+Un retour de l'auteur (A1256, `docs/decisions/lot-v6-37-4.md`). Rien à faire sur le serveur ; aucun changement du
+modèle.
+
+- **« Poser ici » ne reste plus à l'écran après un déplacement abandonné** : quitter par la croix du bandeau ou par
+  un toucher hors des blocs retire aussi la ligne de pose et son bouton. L'éditeur d'aide suit.
+- **Non vérifié** : WebKit, absent du poste, que la CI joue.
+
 ## [6.37.3] — 2026-12-13
 Un retour de l'auteur après la 6.37.0 (A1255, `docs/decisions/lot-v6-37-3.md`). Rien à faire sur le serveur ; aucun
 changement du modèle.
@@ -287,17 +295,4 @@ Audit du jour (A1221-A1222, `docs/decisions/lot-v6-28-2.md`). Rien à faire sur 
 - **Le fil montre toujours « ici »** : quand il déborde (320 px et 130 %, long parcours), il se pose sur le bloc en cours
   et ce qui suit, le passé fondu à gauche ; un fil qu'on a fait défiler à la main n'est pas repris.
 - **La Frise sans arrêt** n'a plus d'axe vide au-dessus des heures.
-- **Non vérifié** : un iPhone réel ; la CI joue WebKit.
-
-## [6.28.1] — 2026-12-12
-Finition des gestes livrés aujourd'hui (A1220, `docs/decisions/lot-v6-28-1.md`). Rien à faire sur le serveur, aucun
-changement du modèle.
-
-- **Moins d'attente** : de la Conduite à « Tout voir », la page n'est plus rendue deux fois (198 → 140 ms sur un
-  téléphone d'entrée de gamme simulé) ; « Tout voir » depuis le bloc passe de 187 à 156 ms. La mesure des mots du quai
-  ne se rejoue plus trois fois par geste.
-- **Tout répond sous le doigt** : les touches du quai, la capsule, les pastilles du fil et la rangée du fil dans la
-  Conduite marquent l'appui avant que la vue change.
-- **Le pincer dit quand il va basculer** : passé la moitié du geste, la vue s'estompe d'un cran ; lâcher bascule,
-  revenir en deçà annule.
 - **Non vérifié** : un iPhone réel ; la CI joue WebKit.

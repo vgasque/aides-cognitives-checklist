@@ -334,7 +334,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-/Ebf09v22p8eC47EiBPEMp1ddnotkEWzc68V7f0rmok='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-9ktYj3f1+l1E7p2xBn7xiVcxwRjawjIpZ1CkL7MGeeo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -12613,7 +12613,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.37.3';
+const APP_VERSION='6.37.4';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -26570,11 +26570,11 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
     const b1=doc.querySelector('.mdb[data-mdb="'+i+'"]');if(b1&&y0!=null){const d=b1.getBoundingClientRect().top-y0;if(Math.abs(d)>1)scrollBy(0,d/(zoomF()||1));}};
   const take=(i,cs)=>{celSrc=cs||null;open=-1;sel=new Set();selMode=false;grab=i;_mdGrabCancel=cancel;grabOutBind();tient(i,()=>paint(false));
     const g=doc.querySelector('.grabbed');if(g){const r=g.getBoundingClientRect();if(r.bottom<80||r.top>innerHeight-80)g.scrollIntoView({block:'nearest'});}};
-  const drop=k=>{if(celSrc)return celSors(k);const i=grab,M=grabMany;grab=-1;grabMany=null;_mdGrabCancel=null;const r=M?mdBlkMoveSet(p.body,M,k):mdBlkMoveTo(p.body,i,k);if(r)push(r.v);paint(false);
+  const drop=k=>{if(celSrc)return celSors(k);const i=grab,M=grabMany;grab=-1;grabMany=null;_mdGrabCancel=null;glClear();const r=M?mdBlkMoveSet(p.body,M,k):mdBlkMoveTo(p.body,i,k);if(r)push(r.v);paint(false);
     // A612 : les blocs posés restent SÉLECTIONNÉS — on voit où ils sont arrivés, et l'on peut les reprendre.
     if(r&&M){sel=new Set(M.map((x,j)=>r.i+j));anchor=r.i;selPaint();}
     const b=doc.querySelector('[data-mdb="'+(r?r.i:i)+'"]');if(b){b.scrollIntoView({block:'nearest'});const h=b.querySelector('.mdb-grab');if(h)h.focus({preventScroll:true});}};
-  const cancel=()=>{const i=grab,M=grabMany;grab=-1;grabMany=null;celSrc=null;_mdGrabCancel=null;tient(i,()=>paint(false));if(M){sel=new Set(M);selPaint();}const h=doc.querySelector('[data-mdbgrab="'+i+'"]');if(h)h.focus({preventScroll:true});};
+  const cancel=()=>{const i=grab,M=grabMany;grab=-1;grabMany=null;celSrc=null;_mdGrabCancel=null;glClear();tient(i,()=>paint(false));if(M){sel=new Set(M);selPaint();}const h=doc.querySelector('[data-mdbgrab="'+i+'"]');if(h)h.focus({preventScroll:true});};
   /* A847 — DES MÉDIAS DANS UN TABLEAU, depuis le document : les blocs qui ne sont qu'un média (`medBlocs`) se posent dans
      une case (`versCase` : `mdTblPlace` puis les blocs retirés — une seule écriture, un seul ↶). En mode « Déplacement »
      (⠿ glissé, ou « Déplacer » du menu, d'une sélection) les cases des tableaux sont des cibles : survol et glisser les
@@ -26586,7 +26586,7 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
     let v=L.slice(0,R[tb].a).concat(ns.split('\n'),L.slice(R[tb].e)).join('\n');
     med.map(o=>o.i).sort((a,b)=>b-a).forEach(i=>{const d=mdBlkDel(v,i);if(d)v=d.v;});
     const ti=tb-med.filter(o=>o.i<tb).length;
-    grab=-1;grabMany=null;_mdGrabCancel=null;sel=new Set();selMode=false;anchor=-1;open=-1;push(v);paint(false);
+    grab=-1;grabMany=null;_mdGrabCancel=null;glClear();sel=new Set();selMode=false;anchor=-1;open=-1;push(v);paint(false);
     const b=doc.querySelector('[data-mdb="'+ti+'"]');if(b)b.scrollIntoView({block:'nearest'});
     toast((med.length>1?med.length+' médias déplacés':'Déplacé')+' dans le tableau — ↶ pour annuler.',4000,true);return true;};
   const celCible=t=>{if(grab<0||!doc.querySelector('.ed-grab.eg-med'))return null;const td=t&&t.closest&&t.closest('td,th'),b=td&&td.closest('.mdb[data-mdb]');
@@ -26616,7 +26616,7 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
     let v=L.slice(0,R[blk].a).concat(r.v.split('\n'),L.slice(R[blk].e)).join('\n');
     med.map(o=>o.i).sort((a,b)=>b-a).forEach(i=>{const d=mdBlkDel(v,i);if(d)v=d.v;});
     const bi=blk-med.filter(o=>o.i<blk).length;
-    grab=-1;grabMany=null;_mdGrabCancel=null;sel=new Set();selMode=false;anchor=-1;open=-1;push(v);paint(false);
+    grab=-1;grabMany=null;_mdGrabCancel=null;glClear();sel=new Set();selMode=false;anchor=-1;open=-1;push(v);paint(false);
     const b=doc.querySelector('[data-mdb="'+bi+'"]');if(b)b.scrollIntoView({block:'nearest'});
     toast((med.length>1?med.length+' médias déplacés':'Déplacé')+' dans la liste — ↶ pour annuler.',4000,true);return true;};
   const liPose=li=>{const x=liN(li);if(celSrc)return celLi(x.blk,x.k);return versListe(grabMany||[grab],x.blk,x.k);};
@@ -26631,7 +26631,7 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
   const celHors=()=>{const c=celSrc,R=mdBlockRanges(p.body),L=lines();if(!c||!R[c.blk])return null;
     const s=L.slice(R[c.blk].a,R[c.blk].e).join('\n'),q=c.li?mdListMedOte(s,c.ln):mdTblCellOte(s,c.r,c.c,c.i);if(!q||q.id!==c.id)return null;   // A1242 : ou d'un élément de liste
     return {L:L.slice(0,R[c.blk].a).concat(q.v.split('\n'),L.slice(R[c.blk].e)),q};};
-  const celFin=(v,msg)=>{grab=-1;grabMany=null;celSrc=null;_mdGrabCancel=null;sel=new Set();selMode=false;open=-1;if(v!=null)push(v);paint(false);if(v!=null)toast(msg,4000,true);};
+  const celFin=(v,msg)=>{grab=-1;grabMany=null;celSrc=null;_mdGrabCancel=null;glClear();sel=new Set();selMode=false;open=-1;if(v!=null)push(v);paint(false);if(v!=null)toast(msg,4000,true);};
   const celSors=k=>{const h=celHors();if(!h)return celFin(null);const c=!h.q.cap&&mdCapNet(capOf(h.q.k,h.q.id)),r=mdBlkIns(h.L.join('\n'),k-1,c?'!['+c+']('+h.q.k+':'+h.q.id+')':h.q.ref);celFin(r.v,(celSrc&&celSrc.li?'Sortie de la liste':'Sortie du tableau')+' — ↶ pour annuler.');
     const b=doc.querySelector('[data-mdb="'+r.i+'"]');if(b)b.scrollIntoView({block:'nearest'});};
   const celVers=(tb,r,c)=>{const src=celSrc;if(!src)return false;   // A1242 : une autre case du MÊME tableau aussi
@@ -37192,7 +37192,7 @@ function edGrabAnchorSel(){
   if(g.kind==='b')return g.liste?'[data-eslgrab="'+CSS.escape(g.bid)+'"]':'.blk[data-bid="'+CSS.escape(g.bid)+'"]';
   return '.blk[data-bid="'+CSS.escape(g.bid)+'"] .li[data-si="'+g.si+'"]';}
 function edGrabDrop(){
-  const sel=edGrabAnchorSel();state.edGrab=null;
+  const sel=edGrabAnchorSel();state.edGrab=null;glClear();   /* A1256 : toute sortie du déplacement retire la ligne de pose et « Poser ici » — `glSync` n'était joué qu'au clavier */
   if(sel)keepAnchor(sel,renderEditor);else renderEditor();}
 /* A561 — TOUCHER À CÔTÉ REPOSE L'OBJET (demande de l'auteur : « cliquer en dehors désélectionne et sort du mode
    déplacer, c'est plus logique »). Un tap qui ne tombe ni sur une destination, ni sur une poignée, ni sur le bandeau

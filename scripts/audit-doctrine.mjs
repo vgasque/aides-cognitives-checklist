@@ -17297,6 +17297,12 @@ await sec('Éditeur · A1243-A1250 clavier d’un bloc à l’autre, focus aprè
     t('A1246 · un bloc pris : les repères n’ont aucune hauteur, la page ne s’allonge que du bandeau (avant : une zone de 44 px par bloc)',g.pris&&g.zones.length>=5&&g.zones.every(x=>x===0)&&g.h-h0<90,JSON.stringify({d:g.h-h0,zones:g.zones}));
     {const e1=await page.evaluate(()=>{const a=document.querySelector('#mdDoc .mdb[data-mdb="3"]'),b=document.querySelector('#mdDoc .mdb[data-mdb="4"]');a.style.marginBottom='20px';b.style.marginTop='20px';const d=Math.round(b.getBoundingClientRect().top-a.getBoundingClientRect().bottom);a.style.marginBottom='';b.style.marginTop='';return d;});
      t('A1255 · un bloc pris : les marges de deux blocs voisins fusionnent toujours par-dessus le repère (20 + 20 = 20 px ; un repère dans le flux en faisait 40, d’où 24 px devenus 32)',e1===20,String(e1));}
+    {const r=await page.evaluate(async()=>{const vise=()=>{const b=document.querySelector('#mdDoc .mdb[data-mdb="4"]').getBoundingClientRect();Gl.tap=true;glAim(b.left+40,b.bottom+2);return !!document.querySelector('#glLine .gl-pose:not([hidden])');};
+       const reprendre=async()=>{document.querySelector('#mdDoc [data-mdbgrab="1"]').click();await __acCalme(150);document.querySelector('.popmenu [data-pickopt="mv"]').click();await __acCalme(300);};
+       const o={v1:vise()};document.querySelector('.eg-x[data-mdbgrabx]').click();await __acCalme(250);o.croix=!document.getElementById('glLine')&&!document.querySelector('.ed-grab');
+       await reprendre();o.v2=vise();document.querySelector('header.bar').click();await __acCalme(250);o.dehors=!document.getElementById('glLine')&&!document.querySelector('.ed-grab');
+       await reprendre();return o;});
+     t('A1256 · « Poser ici » affiché, quitter le déplacement par la croix ou par un toucher hors des blocs retire la ligne et le bouton (ils restaient)',r.v1&&r.croix&&r.v2&&r.dehors,JSON.stringify(r));}
     {const m=await milieu(page,'#mdDoc .mdb[data-mdb="3"]');await page.mouse.move(m.x,m.b-3);await calme(page,200);
       const l=await page.evaluate(()=>{const l=document.getElementById('glLine');return l?{lbl:l.querySelector('.mdd-lbl').textContent,pose:!l.querySelector('.gl-pose').hidden,bandeau:document.querySelector('.ed-grab .eg-h').textContent}:null;});
       t('A1246 · souris : la ligne se cale sous le pointeur et dit sa destination, le bandeau aussi ; pas de bouton « Poser ici »',!!l&&/^Ici · après « Trois/.test(l.lbl)&&!l.pose&&l.bandeau==='→ '+l.lbl,JSON.stringify(l));
