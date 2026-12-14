@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [6.38.2] — 2026-12-14
+Chasse aux bugs du 14/12/2026 (A1259-A1260, `docs/decisions/lot-v6-38-2.md`). Deux défauts reproduits et mesurés,
+puis corrigés ; rien à faire sur le serveur ; aucun changement du modèle.
+
+- **Le nom d'une complication n'est plus coupé dans le quai** des téléphones à texte agrandi : « Bronchospasme »
+  (Anaphylaxie d'exemple) perdait ses dernières lettres à 360 et 375 px et 130 %, et à 320 px et 115 %. Au dernier
+  cran, « Horodater » garde la largeur de son mot et le nom prend le reste.
+- **« ＋ Créer » ne sort plus de l'écran** à 320 px et 130 %, quand l'accueil est filtré sur « Aides » : les deux
+  boutons de la rangée du haut se resserrent, sans perdre de hauteur.
+- **Reste à arbitrer** : à 320 px et 130 %, « Bronchospasme » reste coupé — les quatre mots du quai demandent 13 px de
+  plus qu'il n'y en a ; aucune correction ne tient sans revenir sur une décision (césure, mot de « Tout voir », cible
+  de 44 px, ou nom court de l'exemple).
+- **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone réel.
+
 ## [6.38.1] — 2026-12-14
 Une remarque de l'auteur (A1258, `docs/decisions/lot-v6-38-1.md`). Rien à faire sur le serveur ; aucun changement du
 modèle.
@@ -285,23 +299,4 @@ ajoute à partir de cette version en profitent.
 - **Un seuil se lit sans l'unité** : « Chocs délivrés ≥ 3 ».
 - Déjà à jour et vérifié : signal 10 s avant la fin et métronome du cycle RCP, adrénaline un passage sur deux,
   réévaluation de l'anaphylaxie après 5 min.
-- **Non vérifié** : un iPhone réel ; la CI joue WebKit.
-
-## [6.29.0] — 2026-12-13
-Les réglages des minuteurs, des chronomètres et des compteurs revus comme ceux d'une étape (A1227,
-`docs/decisions/lot-v6-29.md`). Rien à faire sur le serveur, aucun changement du modèle : les aides existantes
-s'ouvrent telles quelles.
-
-- **Une feuille plus courte, qui se lit** : en tête, ce que la Conduite montrera en session ; puis une rangée par
-  réglage, qui dit sa valeur et s'ouvre sur place, une à la fois. Le cycle RCP passe de 1 417 à 701 px de haut, le
-  compteur « Adrénaline » de 887 à 673.
-- **Le titre dit ce que c'est** : « Minuteur · repart seul », « Minuteur · sonne une fois », « Chronomètre »,
-  « Compteur · un geste ».
-- **Des mots plus clairs** : « Quand il sonne, l'alarme dit », « Ce qui le lance », « Bouton de la Conduite »,
-  « Ce geste revient », « Étapes qui le comptent », « Chaque ＋ relance le minuteur ». À la sonnerie, deux cartes au
-  choix : « Il repart seul » (un cycle après l'autre) ou « Il attend » (jusqu'à ce qu'on le relance).
-- **Le rare se pose d'un toucher** : « ＋ Signal avant la fin », « ＋ Métronome », « ＋ Bouton d'arrêt du cycle »,
-  « ＋ Nom court » ; ce qui est posé se retire dans sa rangée. Durées et cadences en pastilles (1 à 5 min, 100 à
-  120 / min), « Autre… » pour le reste.
-- **Un chronomètre devient un minuteur** par « Le faire sonner ».
 - **Non vérifié** : un iPhone réel ; la CI joue WebKit.

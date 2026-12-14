@@ -19849,6 +19849,41 @@ await sec('A1237 · un protocole redessiné (synchro, image reçue, palier) gard
     await page.close();
   }
 });
+/* A1259-A1260 — CHASSE AUX BUGS DU 14/12/2026. Deux défauts reproduits et mesurés avant correction (lot-v6-38-2.md). */
+await sec('v6.38.2 · A1259-A1260 — « Bronchospasme » entier au quai à 360-375 px et 130 % ; « Créer » dans l’écran à 320 px et 130 %', async () => {
+  /* 1. A1259 : au dernier cran du quai sous 360 px effectifs, « Horodater » prend son mot nu et le nom de la complication
+        le reste — « Bronchospasme » (Anaphylaxie) était coupé à 360 × 130, 375 × 130 et 320 × 115. */
+  for (const [W,z] of [[360,130],[375,130],[320,115]]) {
+    const page=await br.newPage({viewport:{width:W,height:700},hasTouch:true});
+    page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);
+    await amorce(page);
+    await page.evaluate(z=>applyZoom(z),z);
+    await ouvrirFiche(page,'Anaphylaxie');
+    await demarrerSession(page);
+    const m=()=>page.evaluate(()=>[...document.querySelectorAll('#sessionDock .sd-key')].filter(k=>!k.hidden&&k.getClientRects().length).map(k=>{
+      const l=[...k.querySelectorAll('.dp-lbl')].find(x=>getComputedStyle(x).display!=='none');
+      return {mot:l.textContent.trim(),coupe:l.scrollWidth>l.clientWidth||l.scrollHeight>l.clientHeight+6,w:Math.round(k.getBoundingClientRect().width)};}));
+    const a=await m();
+    await page.evaluate(()=>document.getElementById('tkKey').click());await calme(page,300);
+    const b=await m();
+    const tk=L=>(L.find(x=>/^Horodater/.test(x.mot))||{}).w;
+    t(`A1259 · ${W} px, ${z} % : « Bronchospasme » et les autres touches gardent leur mot entier ; « Horodater · 1 » ne change pas de largeur`,
+      a.length===4&&a.some(x=>x.mot==='Bronchospasme')&&!a.some(x=>x.coupe)&&!b.some(x=>x.coupe)&&tk(a)===tk(b),JSON.stringify({a,b}));
+    await page.close();
+  }
+  /* 2. A1260 : 320 px, 130 %, accueil filtré sur « Aides » — « Sélectionner » et « ＋ Créer » tiennent dans l'écran. */
+  {const page=await br.newPage({viewport:{width:320,height:700},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  const r=await page.evaluate(async()=>{applyZoom(130);setSection('fiches');render();await __acCalme(400);
+    const B=[...document.querySelectorAll('.pg-top .pg-btn,.pg-top .sel-tog')].filter(b=>b.getClientRects().length).map(b=>{const x=b.getBoundingClientRect();return {t:b.textContent.trim(),g:Math.round(x.left),d:Math.round(x.right),h:Math.round(x.height/zoomF())};});
+    setSection('all');render();return {B,vw:innerWidth};});
+  t('A1260 · 320 px, 130 % : « Sélectionner » et « Créer » dans l’écran, sans se toucher, 40 px de haut',
+    r.B.length===2&&r.B.some(b=>/Créer/.test(b.t))&&r.B.every(b=>b.g>=0&&b.d<=r.vw&&b.h===40)&&r.B[0].d<r.B[1].g,JSON.stringify(r));
+  await page.close();}
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 
