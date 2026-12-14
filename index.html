@@ -334,7 +334,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-9ktYj3f1+l1E7p2xBn7xiVcxwRjawjIpZ1CkL7MGeeo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-V3Fw7RzI28IH3T+lPnPlQc9cgwSz3AM8Nu4JDNdqSMk='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -10968,6 +10968,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .md-doc:has(.ed-grab.eg-med) .mdb:not(.grabbed) :is(td,th):hover,.md-doc .mdb :is(td,th).cel-on{outline:2px dashed var(--act);outline-offset:-3px;background:var(--primary-soft)}
   /* A1239 : l'élément de liste visé pendant le « Déplacement » d'un média, au dessin de la case visée (A847). */
   .md-doc .mdb li.li-on{outline:2px dashed var(--act);outline-offset:2px;border-radius:var(--r-1);background:var(--primary-soft)}
+  /* A1257 : la puce prise (sa liste reste lisible, c'est une destination) ; la puce survolée devient sa poignée ; « Toute la liste ». */
+  .md-doc .mdb li.li-pris{outline:2px solid var(--act);outline-offset:2px;border-radius:var(--r-1);background:var(--primary-soft);cursor:pointer}
+  .md-doc .mdb li.li-g{list-style:none}
+  .md-doc .mdb li.li-g::before{visibility:hidden}
+  .md-doc .li-grab{position:absolute;left:-30px;top:calc(.775em - 16px);width:32px;height:32px;padding:0;border:0;border-radius:var(--r-1);background:none;color:var(--act);font:inherit;font-size:15px;font-weight:700;line-height:1;cursor:grab}
+  .md-doc .li-grab:hover{background:var(--primary-soft)}
+  .ed-grab .eg-t{order:2;align-self:flex-start;min-height:32px;margin-top:4px;padding:0 12px;border:1px solid var(--act);border-radius:999px;background:none;color:var(--act);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+  .ed-grab .eg-t:hover{background:var(--work)}
   .mdch-ctx{margin:0 0 12px;color:var(--ink-2);font-size:var(--t-body)}
   .mdch-sc{overflow-x:auto}
   .mdch-g{border-collapse:separate;border-spacing:0;width:100%;font-size:var(--t-body)}
@@ -12613,7 +12621,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.37.4';
+const APP_VERSION='6.38.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -25959,6 +25967,47 @@ function mdListMedOte(src,ln){const L=String(src||'').split('\n'),l=L[ln];if(l==
   const m=l.trim().match(/^!\[([^\]]{0,300})\]\((img|vid):([A-Za-z0-9_-]{1,64})\)/);if(!m)return null;
   let a=ln,e=ln+1;while(a>0&&!L[a-1].trim())a--;while(e<L.length&&!L[e].trim())e++;L.splice(a,e-a);
   return {v:L.join('\n'),ref:l.trim(),k:m[2],id:m[3],cap:m[1]};}
+/* A1257 — UNE PUCE SE DÉPLACE, UN TEXTE ENTRE DANS UNE LISTE (demande de l'auteur ; planches « Déplacer une puce »).
+   Règle : ce qu'on pose prend la forme du lieu, et la ligne de pose le dit avant qu'on lâche — entre deux puces, une
+   puce ; entre deux blocs, un bloc. Une liste n'est JAMAIS coupée (forme refusée : la numérotation repartirait à 1), et
+   une puce sortie reste une puce. Fonctions PURES :
+   `mdLiSpan`  l'étendue [a,e) de l'élément de la ligne ln — lui, ses suites, ses médias, ses sous-éléments ;
+   `mdPuces`   les blocs `ids` écrits en puces (un paragraphe = une puce, ses lignes en suite ; une liste = ses puces ;
+               un média = sous la puce qui précède) — null dès qu'un bloc ne peut pas (titre, tableau, encadré, code) ;
+   `mdLiPose`  retire les plages `rm`, pose `pay` avant la ligne `dst.at` (au retrait `dst.ind`, au marqueur `dst.mk` ;
+               `dst.sep` : en bloc à part), renumérote les listes numérotées touchées — {v, ln} ou null. */
+function mdLiSpan(L,ln){const m=String(L[ln]==null?'':L[ln]).match(MD_LITEM_RX);if(!m)return null;const own=m[1].length;let e=ln+1;
+  while(e<L.length){let j=e;while(j<L.length&&!L[j].trim())j++;if(j>=L.length||mdIndOf(L[j])<=own||(j>e&&!MD_LITEM_RX.test(L[j])&&!MD_LMED_RX.test(L[j])))break;e=j+1;}   // après une ligne vide, seuls une sous-puce ou un média lui appartiennent encore (A1241)
+  return {a:ln,e,ind:own};}
+function mdPuces(body,ids){const R=mdBlockRanges(body),L=String(body||'').split('\n'),out=[];let n=0,non='';
+  for(const i of [...new Set(ids)].sort((a,b)=>a-b)){const r=R[i];if(!r)return null;const S=L.slice(r.a,r.e);
+    if(r.t==='p'&&!S.some(l=>MD_LITEM_RX.test(l))){S.forEach((l,k)=>out.push((k?'  ':'- ')+l.trim()));n++;}
+    else if((r.t==='ul'||r.t==='ol')&&MD_LITEM_RX.test(S[0])&&!mdIndOf(S[0])){S.forEach(l=>{out.push(l);if(MD_LITEM_RX.test(l)&&!mdIndOf(l))n++;});}
+    else if((r.t==='img'||r.t==='vid')&&S.length===1&&out.length)out.push('  '+S[0].trim());
+    else{non=r.t;break;}}
+  return non||!n?{non:non||'img'}:{lines:out,n};}
+function mdOlFix(L,T){const dans=l=>MD_LITEM_RX.test(l)||/^\s+\S/.test(l)||!l.trim(),vu=new Set();
+  T.forEach(t=>[t-1,t].forEach(s=>{if(s<0||s>=L.length||vu.has(s)||!L[s].trim()||!dans(L[s]))return;let a=s,e=s;while(a>0&&dans(L[a-1]))a--;while(e+1<L.length&&dans(L[e+1]))e++;
+    const cnt=new Map();for(let i=a;i<=e;i++){vu.add(i);const m=L[i].match(/^(\s*)(?:([-*+])|(\d{1,3})([.)]))\s+/);if(!m)continue;const d=m[1].length;
+      [...cnt.keys()].forEach(k=>{if(k>d)cnt.delete(k);});if(m[2]){cnt.delete(d);continue;}
+      const nb=cnt.has(d)?cnt.get(d)+1:+m[3];cnt.set(d,nb);if(nb!==+m[3]&&nb<1000)L[i]=m[1]+nb+L[i].slice(d+m[3].length);}}));}
+function mdLiPose(body,rm,pay,dst){const v0=String(body||''),L=v0.split('\n');rm=(rm||[]).slice().sort((x,y)=>x.a-y.a);
+  if(!pay||!pay.length||!dst||!(dst.at>=0&&dst.at<=L.length)||rm.some(r=>dst.at>r.a&&dst.at<r.e))return null;
+  const pad=' '.repeat(dst.sep?0:dst.ind|0),P=pay.map(l=>!l.trim()?'':pad+(dst.mk&&!mdIndOf(l)&&MD_LITEM_RX.test(l)?l.replace(/^(?:[-*+]|\d{1,3}[.)])/,dst.mk):l));
+  const out=[],T=[];let need=false,t0=-1,fin=false;
+  const push=l=>{if(need){need=false;if(l.trim()&&out.length&&out[out.length-1].trim())out.push('');}out.push(l);};
+  for(let i=0;i<=L.length;i++){
+    if(i===dst.at){if(dst.sep){need=false;while(out.length&&!out[out.length-1].trim())out.pop();if(out.length)out.push('');}
+      P.forEach((l,k)=>{if(!k){push(l);t0=out.length-1;}else out.push(l);});need=!!dst.sep;T.push(t0,out.length);}
+    if(i===L.length)break;
+    const r=rm.find(x=>x.a===i);
+    if(r){T.push(out.length);const pb=!out.length||!out[out.length-1].trim();let j=r.e;
+      if(j>=L.length)fin=true;else if(pb&&!L[j].trim()&&dst.at!==j)j++;else if(r.blk&&!pb&&L[j].trim())need=true;
+      i=j-1;continue;}
+    push(L[i]);}
+  if(fin&&dst.at!==L.length)while(out.length&&!out[out.length-1].trim())out.pop();
+  let k0=0;if(L[0].trim())while(k0<out.length&&!out[k0].trim())k0++;const O=out.slice(k0);mdOlFix(O,T.map(x=>x-k0));
+  const v=O.join('\n');return v===v0?null:{v,ln:Math.max(0,t0-k0)};}
 /* A773 — UN MÉDIA DANS UNE CASE DE TABLEAU (forme 1C) : une case = son texte (le libellé) puis ses lignes média, chacune
    SEULE entre deux <br> (la forme d'A755, rien de neuf dans le texte écrit). Fonctions PURES. */
 const MD_CMED_RX=/^!\[([^\]]{0,300})\]\((img|vid):([A-Za-z0-9_-]{1,64})\)(\{(?:width=\d{1,3}%|align=(?:left|center|right))(?: (?:width=\d{1,3}%|align=(?:left|center|right)))?\})?$/;
@@ -26082,18 +26131,19 @@ function mdLinesIns(v,k,refs){const L=String(v||'').split('\n'),R=(refs||[]).fil
    Mêmes classes (`.ed-grab`, `.ed-drop`, `.grabbed`) : un seul dessin du déplacement dans l'application. */
 // A776 : le nom d'un bloc, sans ses lignes média (une case de grille se nommait « Normal ![](img:…) »).
 const mdBlkLabel=src=>{const t=mdStrip(String(src||'').replace(/^>\s*\[![^\]]*\]\s*/,'').replace(/!\[[^\]]{0,300}\]\((?:img|vid):[A-Za-z0-9_-]{1,64}\)(?:\{(?:width=\d{1,3}%|align=(?:left|center|right))(?: (?:width=\d{1,3}%|align=(?:left|center|right)))?\})?/g,' ')).replace(/\s+/g,' ').trim();return t?'« '+(t.length>60?t.slice(0,59)+'…':t)+' »':'ce bloc';};
-function mdGrabHtml(p,grab,many,cel){const R=mdBlockRanges(p.body),L=String(p.body||'').split('\n'),src=r=>L.slice(r.a,r.e).join('\n');
-  const G=new Set(many&&many.length>1?many:[grab]),lbl=cel?(cel.cap?'« '+cel.cap+' »':(cel.k==='vid'?'la vidéo':'l’image'))+(cel.li?' de la liste':' du tableau'):G.size>1?G.size+' blocs':mdBlkLabel(src(R[grab]));   // A848 : un média d'une case
+function mdGrabHtml(p,grab,many,cel,pu){const R=mdBlockRanges(p.body),L=String(p.body||'').split('\n'),src=r=>L.slice(r.a,r.e).join('\n');
+  const puL=pu?mdListNth(src(R[grab]),pu.k):-1;   // A1257 : une puce prise — aucun bloc n'est « pris », sa liste reste une destination
+  const G=new Set(pu?[]:many&&many.length>1?many:[grab]),lbl=pu?'la puce '+mdBlkLabel(String(L[R[grab].a+Math.max(0,puL)]||'').replace(MD_LITEM_RX,'')):cel?(cel.cap?'« '+cel.cap+' »':(cel.k==='vid'?'la vidéo':'l’image'))+(cel.li?' de la liste':' du tableau'):G.size>1?G.size+' blocs':mdBlkLabel(src(R[grab]));   // A848 : un média d'une case
   // A847 : des médias seuls se posent aussi DANS UNE CASE d'un tableau (le bandeau le dit, puis nomme la case visée).
   // A1239 : … et DANS UN ÉLÉMENT DE LISTE (un bloc qui commence par une puce ; pas la vignette d'une case, `cel`).
-  const seuls=[...G].every(i=>R[i]&&(x=>x.indexOf('\n')<0&&MD_CMED_RX.test(x))(src(R[i]).trim()));
+  const seuls=!pu&&[...G].every(i=>R[i]&&(x=>x.indexOf('\n')<0&&MD_CMED_RX.test(x))(src(R[i]).trim()));
   const tbl=(cel||seuls)&&R.some((r,i)=>r.t==='tbl'&&(!G.has(i)||cel&&!cel.li)),lst=(cel||seuls)&&R.some((r,i)=>(!G.has(i)||cel&&cel.li)&&r.t!=='tbl'&&MD_LITEM_RX.test(L[r.a]||'')),med=tbl||lst;   // A1242 : la vignette d'une case ou d'une liste va dans une liste
   const eh=tbl&&lst?'touchez une destination, une case d’un tableau ou un élément de liste':tbl?'touchez une destination, ou une case d’un tableau':lst?'touchez une destination, ou un élément de liste':'touchez une destination';
   const drop=k=>`<button type="button" class="ed-drop" data-mdbdrop="${k}">${k===0?'Poser en tête':k===R.length?'Poser en fin':'Poser ici'}</button>`;
-  return `<div class="ed-grab${med?' eg-med':''}" role="status"><span class="eg-l"><b>Déplacement</b> : ${esc(lbl)}</span><span class="eg-h" data-h="${eh}">${eh}</span><button type="button" class="eg-x" data-mdbgrabx aria-label="Annuler le déplacement">✕</button></div>`
+  return `<div class="ed-grab${med?' eg-med':''}" role="status"><span class="eg-l"><b>Déplacement</b> : ${esc(lbl)}</span><span class="eg-h" data-h="${eh}">${eh}</span>${pu?'<button type="button" class="eg-t" data-mdbtoute>Toute la liste</button>':''}<button type="button" class="eg-x" data-mdbgrabx aria-label="Annuler le déplacement">✕</button></div>`
     +R.map((r,i)=>{const g=G.has(i)&&!cel;   // A1242 : la liste ou le tableau d'où vient la vignette reste une destination
       return drop(i)+`<div class="mdb${g?' grabbed':''}" data-mdb="${i}"${g?' data-mdbgrabx':''}>${mdRender(src(r),{images:p.images,videos:p.videos,attente:p.imgAttente})||`<p class="mdb-raw">${esc(src(r))}</p>`}</div>`;}).join('')+drop(R.length);}
-function mdDocHtml(p,open,grab,many,virt,cel){if(grab>=0&&mdBlockRanges(p.body)[grab])return mdGrabHtml(p,grab,many,cel);
+function mdDocHtml(p,open,grab,many,virt,cel,pu){if(grab>=0&&mdBlockRanges(p.body)[grab])return mdGrabHtml(p,grab,many,cel,pu);
   const R=mdBlockRanges(p.body),L=String(p.body||'').split('\n');
   /* A829 : `virt` (une position de bloc) — le paragraphe VIDE qu'Entrée vient d'ouvrir. Il n'existe pas encore dans le
      texte (un paragraphe vide n'a pas de Markdown) : il s'y écrit au premier caractère, rien s'il est quitté vide.
@@ -26170,7 +26220,7 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
      (un de plus), ou une sélection de texte glissée à travers plusieurs blocs ; au doigt, « Sélectionner » du bloc ouvert,
      puis chaque toucher coche ou décoche. Une barre (matière système, comme la barre de sélection de l'accueil, A599) dit
      combien et propose Copier · Supprimer ; Suppr / Retour arrière suppriment, Échap annule. Une seule écriture : ↶ rend tout. */
-  let sel=new Set(),selMode=false,anchor=-1,skipClick=false,grabMany=null,celSrc=null;   // A848 : `celSrc`, le média d'une case qu'on glisse
+  let sel=new Set(),selMode=false,anchor=-1,skipClick=false,grabMany=null,celSrc=null,pu=null;   // A1257 : `pu`, la puce prise {blk,k} ; A848 : `celSrc`, le média d'une case qu'on glisse
   const lines=()=>String(p.body||'').split('\n'),l2c=n=>n?lines().slice(0,n).join('\n').length+1:0;
   // Toute écriture passe par le champ entier (masqué) : enregistrement, relecture, Plan et ↶ voient le même texte.
   /* A551 : le geste d'un bloc (supprimer, déplacer, dupliquer, ajouter, registre, taille) n'est pas une frappe — l'événement
@@ -26418,7 +26468,7 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
      if(e.clientX>=tx||e.clientX<card.getBoundingClientRect().left||e.clientY<d.top||e.clientY>d.bottom)return marque(null);
      marque([...doc.querySelectorAll(':scope>.mdb[data-mdb]:not(.on)')].find(x=>{const r=x.getBoundingClientRect();return e.clientY>=r.top&&e.clientY<=r.bottom;})||null);});
    card.addEventListener('mouseleave',()=>marque(null));}
-  const paint=(sel_)=>{const sel=sel_;if(open<0)vopen=false;if(!vopen)undoVal=null;const vg=vidGarder(doc);doc.innerHTML=mdDocHtml(p,open,grab,grabMany,vopen?open:null,celSrc);vg();/* A795 : les vidéos restent posées */card.classList.toggle('mdl-open',open>=0);card.classList.toggle('mdl-v',!!vopen&&open>=0);card.dispatchEvent(new Event('mdpaint'));selPaint();medPaint();
+  const paint=(sel_)=>{const sel=sel_;if(open<0)vopen=false;if(!vopen)undoVal=null;const vg=vidGarder(doc);doc.innerHTML=mdDocHtml(p,open,grab,grabMany,vopen?open:null,celSrc,pu);vg();liSlots();/* A795 : les vidéos restent posées */card.classList.toggle('mdl-open',open>=0);card.classList.toggle('mdl-v',!!vopen&&open>=0);card.dispatchEvent(new Event('mdpaint'));selPaint();medPaint();
     // Le reste du formulaire est inerte pendant un déplacement (`disabled` natif, comme l'éditeur d'aide).
     card.querySelectorAll('[data-mdlive],[data-mdplan]').forEach(x=>{x.disabled=grab>=0;});
     const t=doc.querySelector('.mdb-ta');setAct(t||null);if(!t){blk=null;return;}
@@ -26568,13 +26618,60 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
      (`tient`), à la prise comme à l'abandon ; plus de focus sur un « Poser ici » (les repères ne se voient plus). */
   const tient=(i,fn)=>{const b0=doc.querySelector('.mdb[data-mdb="'+i+'"]'),y0=b0?b0.getBoundingClientRect().top:null;fn();
     const b1=doc.querySelector('.mdb[data-mdb="'+i+'"]');if(b1&&y0!=null){const d=b1.getBoundingClientRect().top-y0;if(Math.abs(d)>1)scrollBy(0,d/(zoomF()||1));}};
-  const take=(i,cs)=>{celSrc=cs||null;open=-1;sel=new Set();selMode=false;grab=i;_mdGrabCancel=cancel;grabOutBind();tient(i,()=>paint(false));
+  const take=(i,cs,pp)=>{celSrc=cs||null;pu=pp||null;liGripOff();open=-1;sel=new Set();selMode=false;grab=i;_mdGrabCancel=cancel;grabOutBind();tient(i,()=>paint(false));
     const g=doc.querySelector('.grabbed');if(g){const r=g.getBoundingClientRect();if(r.bottom<80||r.top>innerHeight-80)g.scrollIntoView({block:'nearest'});}};
-  const drop=k=>{if(celSrc)return celSors(k);const i=grab,M=grabMany;grab=-1;grabMany=null;_mdGrabCancel=null;glClear();const r=M?mdBlkMoveSet(p.body,M,k):mdBlkMoveTo(p.body,i,k);if(r)push(r.v);paint(false);
+  const drop=k=>{if(celSrc)return celSors(k);if(pu)return puSors(k);const i=grab,M=grabMany;grab=-1;grabMany=null;_mdGrabCancel=null;glClear();const r=M?mdBlkMoveSet(p.body,M,k):mdBlkMoveTo(p.body,i,k);if(r)push(r.v);paint(false);
     // A612 : les blocs posés restent SÉLECTIONNÉS — on voit où ils sont arrivés, et l'on peut les reprendre.
     if(r&&M){sel=new Set(M.map((x,j)=>r.i+j));anchor=r.i;selPaint();}
     const b=doc.querySelector('[data-mdb="'+(r?r.i:i)+'"]');if(b){b.scrollIntoView({block:'nearest'});const h=b.querySelector('.mdb-grab');if(h)h.focus({preventScroll:true});}};
-  const cancel=()=>{const i=grab,M=grabMany;grab=-1;grabMany=null;celSrc=null;_mdGrabCancel=null;glClear();tient(i,()=>paint(false));if(M){sel=new Set(M);selPaint();}const h=doc.querySelector('[data-mdbgrab="'+i+'"]');if(h)h.focus({preventScroll:true});};
+  const cancel=()=>{const i=grab,M=grabMany;grab=-1;grabMany=null;celSrc=null;pu=null;_mdGrabCancel=null;glClear();tient(i,()=>paint(false));if(M){sel=new Set(M);selPaint();}const h=doc.querySelector('[data-mdbgrab="'+i+'"]');if(h)h.focus({preventScroll:true});};
+  /* A1257 — UNE PUCE SE DÉPLACE, UN TEXTE ENTRE DANS UNE LISTE. `pu` : la puce prise (sa liste n'est pas « prise », elle
+     reste une destination). Tant qu'on tient une puce, ou des blocs que `mdPuces` sait écrire en puces, chaque liste du
+     document offre un repère AVANT chacun de ses éléments et un à la FIN de chaque liste, à tous les niveaux
+     (`liSlots`, `[data-lislot="bloc:k:b|e"]`) : le moteur commun les vise comme les autres (`glAim`), au retrait de
+     l'élément, et l'étiquette dit ce que la pose écrira. Entre deux blocs, une puce reste une puce (`puSors` : elle
+     rejoint la liste voisine, sinon elle en ouvre une). Une écriture, un seul ↶. */
+  const listeBlk=(R,L,i)=>{const r=R[i];return !!r&&(r.t==='ul'||r.t==='ol')&&MD_LITEM_RX.test(L[r.a]||'')&&!mdIndOf(L[r.a]);};
+  const puLn=(R,L,blk,k)=>{const r=R[blk];if(!r)return -1;const ln=mdListNth(L.slice(r.a,r.e).join('\n'),k);return ln<0?-1:r.a+ln;};
+  const puPay=()=>{const R=mdBlockRanges(p.body),L=lines();
+    if(pu){const ln=puLn(R,L,pu.blk,pu.k),sp=ln>=0&&mdLiSpan(L,ln);if(!sp)return null;
+      return {lines:L.slice(sp.a,sp.e).map(l=>l.trim()?l.slice(Math.min(sp.ind,mdIndOf(l))):''),n:1,rm:[{a:sp.a,e:sp.e,blk:sp.a===R[pu.blk].a&&sp.e>=R[pu.blk].e}]};}
+    const M=[...new Set(grabMany||[grab])].sort((a,b)=>a-b),q=mdPuces(p.body,M);if(!q||q.non)return q;q.rm=M.map(i=>({a:R[i].a,e:R[i].e,blk:true}));return q;};
+  const PU_NON={__proto__:null,h:'un titre',tbl:'un tableau',q:'un encadré',code:'du code',hr:'un filet',img:'une image',vid:'une vidéo'};
+  const liSlots=()=>{if(grab<0||celSrc)return;const R=mdBlockRanges(p.body),L=lines(),q=puPay(),G=new Set(pu?[]:(grabMany||[grab])),hasL=R.some((r,i)=>!G.has(i)&&listeBlk(R,L,i));
+    if(!q||q.non){   // sélection mêlée : elle ne se sépare pas, et le bandeau dit pourquoi les listes ne s'ouvrent pas
+      if(q&&q.non&&hasL&&grabMany&&grabMany.some(i=>R[i]&&(R[i].t==='p'||R[i].t==='ul'||R[i].t==='ol'))){const h=doc.querySelector('.ed-grab:not(.eg-med) .eg-h');
+        if(h){h.dataset.h=h.textContent='touchez une destination, hors des listes ('+(PU_NON[q.non]||(/^h\d?$/.test(q.non)?'un titre':'un bloc'))+' ne va pas dans une liste)';}}
+      return;}
+    const mot=lvl=>'Ici · '+(pu?(lvl>1?'sous-puce':'dans la liste'):'en '+(q.n>1?q.n+' ':'')+(lvl>1?'sous-puce':'puce')+(q.n>1?'s':''));
+    doc.querySelectorAll('.mdb[data-mdb]').forEach(b=>{const i=+b.dataset.mdb;if(G.has(i)||!listeBlk(R,L,i))return;b.dataset.glhost='1';
+      const lis=[...b.querySelectorAll('li')],pris=pu&&pu.blk===i?lis[pu.k]:null;if(pris)pris.classList.add('li-pris');
+      const mk=(li,pos)=>{if(pris&&pris.contains(li))return;let lvl=0;for(let x=li;x&&x!==b;x=x.parentElement)if(x.tagName==='LI')lvl++;
+        const sl=document.createElement('button');sl.type='button';sl.className='ed-drop';sl.dataset.lislot=i+':'+lis.indexOf(li)+':'+pos;sl.dataset.glli=pos;sl.dataset.gll=mot(lvl);sl.textContent='Poser ici';
+        if(pos==='b')li.prepend(sl);else li.append(sl);};
+      lis.forEach(li=>{mk(li,'b');if(!li.nextElementSibling||li.nextElementSibling.tagName!=='LI')mk(li,'e');});});
+    if(pu)doc.querySelectorAll('[data-mdbdrop]').forEach(sl=>{const k=+sl.dataset.mdbdrop;sl.dataset.gll='Ici · '+(listeBlk(R,L,k-1)||listeBlk(R,L,k)?'dans la liste':'nouvelle liste');});};
+  const puFin=(r,msg)=>{if(!r)return cancel();pu=null;grab=-1;grabMany=null;_mdGrabCancel=null;glClear();sel=new Set();selMode=false;anchor=-1;open=-1;push(r.v);paint(false);
+    const R=mdBlockRanges(p.body),bi=R.findIndex(x=>r.ln<x.e),b=doc.querySelector('[data-mdb="'+Math.max(0,bi)+'"]');if(b)b.scrollIntoView({block:'nearest'});
+    toast(msg+' — ↶ pour annuler.',4000,true);return true;};
+  const mkDe=l=>{const m=String(l||'').match(MD_LIST_RX);return m?(m[2]?'-':m[3]+m[4]):'-';};
+  const puPose=(blk,k,pos)=>{const q=puPay(),R=mdBlockRanges(p.body),L=lines(),ln=puLn(R,L,blk,k),sp=ln>=0&&mdLiSpan(L,ln);if(!q||q.non||!sp)return cancel();
+    return puFin(mdLiPose(p.body,q.rm,q.lines,{at:pos==='e'?sp.e:sp.a,ind:sp.ind,mk:mkDe(L[ln])}),pu?'Puce déplacée':q.n>1?q.n+' puces posées dans la liste':'Posé en puce dans la liste');};
+  const puSors=kb=>{const q=puPay(),R=mdBlockRanges(p.body),L=lines();if(!q||q.non)return cancel();let d;
+    if(listeBlk(R,L,kb-1))d={at:R[kb-1].e,ind:0,mk:mkDe(L[R[kb-1].a])};else if(listeBlk(R,L,kb))d={at:R[kb].a,ind:0,mk:mkDe(L[R[kb].a])};
+    else d={at:kb<R.length?R[kb].a:R[R.length-1].e,sep:true};
+    return puFin(mdLiPose(p.body,q.rm,q.lines,d),d.sep?'Puce sortie de sa liste':'Puce déplacée');};
+  /* Prendre une puce. Pointeur fin : la puce survolée devient une poignée ⠿ (`.li-grab`, un vrai bouton — cliquer prend,
+     glisser déplace) ; la poignée de marge reste celle de la liste entière. Au doigt : l'appui long sur une puce (`srcDe`). */
+  let liGrip=null;
+  const liGripOff=()=>{if(liGrip){const li=liGrip.parentElement;if(li)li.classList.remove('li-g');liGrip.remove();liGrip=null;}};
+  const liDe=t=>{const li=t&&t.closest&&t.closest('.mdb:not(.on) li'),b=li&&!li.closest('td,th,.md-q')&&li.closest('.mdb[data-mdb]');if(!b||!doc.contains(b))return null;
+    const i=+b.dataset.mdb;return listeBlk(mdBlockRanges(p.body),lines(),i)?{li,blk:i,k:[...b.querySelectorAll('li')].indexOf(li)}:null;};
+  doc.addEventListener('mouseover',e=>{if(grab>=0||selMode||!matchMedia('(pointer:fine)').matches)return liGripOff();if(e.target.closest&&e.target.closest('.li-grab'))return;
+    const x=liDe(e.target);if(!x)return liGripOff();if(liGrip&&liGrip.parentElement===x.li)return;liGripOff();
+    liGrip=document.createElement('button');liGrip.type='button';liGrip.className='li-grab';liGrip.draggable=true;liGrip.dataset.ligrab='1';liGrip.setAttribute('aria-label','Déplacer cette puce');liGrip.title='Déplacer cette puce';liGrip.textContent='⠿';
+    x.li.classList.add('li-g');x.li.prepend(liGrip);});
+  doc.addEventListener('mouseleave',liGripOff);
   /* A847 — DES MÉDIAS DANS UN TABLEAU, depuis le document : les blocs qui ne sont qu'un média (`medBlocs`) se posent dans
      une case (`versCase` : `mdTblPlace` puis les blocs retirés — une seule écriture, un seul ↶). En mode « Déplacement »
      (⠿ glissé, ou « Déplacer » du menu, d'une sélection) les cases des tableaux sont des cibles : survol et glisser les
@@ -26643,10 +26740,13 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
   doc.addEventListener('mouseover',e=>{if(grab<0)return;celVise(celCible(e.target));liVise(liCible(e.target));});
   doc.addEventListener('click',e=>{
     if(grab>=0){const d=e.target.closest('[data-mdbdrop]');if(d)return drop(+d.dataset.mdbdrop);
-      if(e.target.closest('[data-mdbgrabx]'))return cancel();
+      {const ls=e.target.closest('[data-lislot]');if(ls){const x=ls.dataset.lislot.split(':');return puPose(+x[0],+x[1],x[2]);}}   // A1257 : entre deux puces
+      if(pu&&e.target.closest('[data-mdbtoute]')){const i=pu.blk;return take(i);}   // A1257 : « Toute la liste » élargit la prise
+      if(e.target.closest('[data-mdbgrabx],.li-pris'))return cancel();
       {const td=celCible(e.target);if(td){e.preventDefault();return celPose(td);}}   // A847 : une case d'un tableau
       {const li=liCible(e.target);if(li){e.preventDefault();return liPose(li);}}   // A1239 : un élément de liste
       e.preventDefault();return;}
+    {const lg=e.target.closest('[data-ligrab]');if(lg){e.preventDefault();e.stopPropagation();const x=liDe(lg);if(x){if(open>=0)said();take(x.blk,null,{blk:x.blk,k:x.k});}return;}}   // A1257
     const sb=e.target.closest('[data-mdbsel]');if(sb){const k=sb.dataset.mdbsel;if(k==='x')return selClear();if(k==='del')return selDel();if(k==='copy')return selCopy();
       /* A755 : des blocs qui SE SUIVENT deviennent une grille ; l'écart d'une sélection trouée ne s'y perd pas. */
       if(k==='grid'){const M=[...sel].sort((a,b)=>a-b),R=mdBlockRanges(p.body);if(M.some((x,i)=>i&&x!==M[i-1]+1)){toast('Sélectionnez des blocs qui se suivent.',4000,true);return;}
@@ -26742,12 +26842,14 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
     {const f=tg.closest('.mdb:not(.on) :is(figure,img,video)'),b=f&&!f.closest('td,th')&&f.closest('.mdb[data-mdb]');
       if(b&&doc.contains(b)){const i=+b.dataset.mdb;if(medBlocs([i]).length)return ()=>take(i);if(!doigt)return false;}}
     const g=tg.closest('[data-mdbgrab]');if(g)return ()=>take(+g.dataset.mdbgrab);
+    if(tg.closest('[data-ligrab]')){const x=liDe(tg);return x?()=>take(x.blk,null,{blk:x.blk,k:x.k}):null;}   // A1257 : la poignée d'une puce
     if(!doigt)return null;
     const b=tg.closest('.mdb[data-mdb]:not(.on)');if(!b||!doc.contains(b)||(open>=0&&(vopen||vide()))||mdBlockRanges(p.body).length<2)return null;const i=+b.dataset.mdb;
     if(sel.size>1&&sel.has(i)){const M=[...sel].sort((x,y)=>x-y);return ()=>{take(M[0]);grabMany=M;paint(false);};}
+    {const x=liDe(tg);if(x)return ()=>{if(open>=0)said();take(x.blk,null,{blk:x.blk,k:x.k});};}   // A1257 : l'appui long sur une puce prend LA PUCE (« Toute la liste » est dans le bandeau)
     return ()=>{if(open>=0)said();take(i);};};
   doc.addEventListener('dragstart',e=>{const f=srcDe(e.target,false);if(f===false){e.preventDefault();return;}if(!f)return;
-    try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');const b=e.target.closest('[data-mdbgrab]')&&e.target.closest('.mdb');if(b)e.dataTransfer.setDragImage(b,24,16);}catch(x){}
+    try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');const b=e.target.closest('[data-ligrab]')?e.target.closest('li'):e.target.closest('[data-mdbgrab]')&&e.target.closest('.mdb');if(b)e.dataTransfer.setDragImage(b,24,16);}catch(x){}
     setTimeout(f,0);});
   _glSrcMd=t=>document.contains(doc)?srcDe(t,true)||null:null;
   // A847, A1239 : les cibles « dedans » (case d'un tableau, élément de liste) que le moteur vise à la place d'un interstice.
@@ -37200,7 +37302,7 @@ function edGrabDrop(){
    Le tap est ABSORBÉ (il ne fait que reposer : sans cela, il ouvrirait le bloc touché) — sauf dans la barre d'en-tête,
    où « ‹ Retour » reste un geste d'un seul tap. Un écouteur, posé une fois, en capture. */
 let _mdGrabCancel=null,_mdDocFocus=null;   // A1245 : `_mdDocFocus`, posé par le document en direct (focus après ↶ ou un changement de mode)
-const GRAB_KEEP='[data-eslgrab],[data-esreord],[data-drop],[data-ldrop],[data-grab],[data-lgrab],#edGrabX,.ed-grab,.ed-drop,[data-mdbdrop],[data-mdbgrabx],[data-mdbgrab],[data-mdbact="grab"],.ai-modal,.popmenu';
+const GRAB_KEEP='.li-pris,[data-ligrab],[data-eslgrab],[data-esreord],[data-drop],[data-ldrop],[data-grab],[data-lgrab],#edGrabX,.ed-grab,.ed-drop,[data-mdbdrop],[data-mdbgrabx],[data-mdbgrab],[data-mdbact="grab"],.ai-modal,.popmenu';
 /* ═══ A1246 — LE GLISSER POSE SUR UNE LIGNE (moteur commun aux deux éditeurs) ═══════════════════════════════════════
    L'état « pris » ne change pas (`state.edGrab`, `grab` du document en direct, leurs gestionnaires de dépôt) : ce moteur
    n'est que la FAÇON DE VISER. Les `.ed-drop` sont des repères sans hauteur ; `glAim` cale la ligne sur le plus proche
@@ -37216,12 +37318,14 @@ const glOn=()=>!!(_mdGrabCancel||(state.edGrab&&state.view==='edit'));
 const glArea=()=>_mdGrabCancel?document.getElementById('mdDoc'):document.querySelector('main');
 const glSlots=()=>{const a=glArea();return a?[...a.querySelectorAll('.ed-drop')].filter(x=>x.offsetParent!==null&&!x.disabled):[];};
 const glMot=x=>{const t=String(x||'').replace(/\s+/g,' ').replace(/^[^\p{L}\p{N}]+/u,'').trim();return t.length>34?t.slice(0,33).trimEnd()+'…':t;};
-function glLabel(sl){const w=sl.classList.contains('warn')?'△ ':'',t=sl.textContent;if(/en tête/i.test(t))return w+'En tête';
+function glLabel(sl){if(sl.dataset.gll)return sl.dataset.gll;   // A1257 : l'hôte dit ce que la pose écrira
+  const w=sl.classList.contains('warn')?'△ ':'',t=sl.textContent;if(/en tête/i.test(t))return w+'En tête';
   let pv=sl.previousElementSibling;while(pv&&(pv.classList.contains('ed-drop')||pv.classList.contains('ed-grab')||!pv.offsetParent))pv=pv.previousElementSibling;
   const f=pv&&pv.querySelector('textarea,input[type="text"]'),m=pv?glMot(f&&f.value?f.value:pv.innerText):'';
   return w+(m?'Ici · après « '+m+' »':/en fin/i.test(t)?'En fin':'Ici');}
 // A1255 : un repère est HORS FLUX et sans largeur (il ne doit ni écarter ses voisins ni compter dans un `gap`) : sa hauteur est la sienne, sa largeur celle du voisin.
-function glRect(sl){const q=sl.getBoundingClientRect();let v=sl.nextElementSibling;while(v&&(v.classList.contains('ed-drop')||!v.offsetParent))v=v.nextElementSibling;
+function glRect(sl){if(sl.dataset.glli){const r=sl.parentElement.getBoundingClientRect();return {top:sl.dataset.glli==='e'?r.bottom:r.top,left:r.left,right:r.right,width:r.width};}   // A1257 : un repère DANS un élément de liste, à son retrait
+  const q=sl.getBoundingClientRect();let v=sl.nextElementSibling;while(v&&(v.classList.contains('ed-drop')||!v.offsetParent))v=v.nextElementSibling;
   if(!v){v=sl.previousElementSibling;while(v&&(v.classList.contains('ed-drop')||v.classList.contains('ed-grab')||!v.offsetParent))v=v.previousElementSibling;}
   const r=(v||sl.parentElement).getBoundingClientRect();return {top:q.top,left:r.left,right:r.right,width:r.width};}
 function glChip(x,y){let c=document.getElementById('glChip');if(x==null){if(c)c.remove();return;}
@@ -37238,12 +37342,16 @@ function glShow(o){const pv=Gl.cur;if(pv&&pv.into&&(!o||!o.into||o.into.el!==pv.
    l.style.transform='translate('+((r.left-o0.left)/z)+'px,'+((y-o0.top)/z)+'px)';l.style.width=Math.max(40,r.width/z)+'px';}
   l.firstChild.textContent=o.label;l.lastChild.hidden=!Gl.tap;l.classList.toggle('gl-tap',!!Gl.tap);
   if(h){if(!h.dataset.h)h.dataset.h=h.textContent;h.textContent='→ '+o.label;}
-  const k=(o.slot?'s'+(o.slot.dataset.mdbdrop||o.slot.dataset.drop||o.slot.dataset.ldrop||''):'i')+o.label;if(k!==Gl.key){Gl.key=k;announce(o.label);}}
+  const k=(o.slot?'s'+(o.slot.dataset.lislot||o.slot.dataset.mdbdrop||o.slot.dataset.drop||o.slot.dataset.ldrop||''):'i')+o.label;if(k!==Gl.key){Gl.key=k;announce(o.label);}}
 function glAim(x,y){const a=glArea();if(!a)return glShow(null);let o=null;
   const el=document.elementFromPoint(x,y),into=_glInto&&el&&a.contains(el)?_glInto(el):null;
   if(into)o={into,label:into.label};
-  else{const S=glSlots();let best=null,d0=1e9,y0=1e9,y1=-1e9;
-    S.forEach(sl=>{const r=glRect(sl);if(!r.width)return;y0=Math.min(y0,r.top);y1=Math.max(y1,r.top);if(x<r.left-48||x>r.right+48)return;const d=Math.abs(r.top-y);if(d<d0){d0=d;best=sl;}});
+  else{/* A1257 : dans un bloc qui porte ses propres repères (`data-glhost`, une liste), on vise les siens ; ailleurs, ceux
+       d'entre les blocs. Deux repères à la même hauteur (fin d'une sous-liste) : le pointeur choisit le niveau, à gauche
+       le moins retiré. */
+    const host=el&&el.closest?el.closest('[data-glhost]'):null,S=glSlots().filter(sl=>host?host.contains(sl)&&sl.dataset.glli:!sl.dataset.glli),C=[];let best=null,d0=1e9,y0=1e9,y1=-1e9;
+    S.forEach(sl=>{const r=glRect(sl);if(!r.width)return;y0=Math.min(y0,r.top);y1=Math.max(y1,r.top);if(x<r.left-48||x>r.right+48)return;const d=Math.abs(r.top-y);C.push({sl,d,l:r.left});if(d<d0){d0=d;best=sl;}});
+    {const N=C.filter(c=>c.d<=d0+5);if(N.length>1){N.sort((a,b)=>a.l-b.l);best=(N.filter(c=>x>=c.l-14).pop()||N[0]).sl;}}
     if(best&&y>=y0-60&&y<=y1+60)o={slot:best,label:glLabel(best)};}
   glShow(o);return o;}
 function glClear(){glShow(null);glChip(null);Gl.tap=false;}
@@ -37277,7 +37385,7 @@ document.addEventListener('keydown',e=>{if(!glOn()){glSync();return;}const t=e.t
     glShow({slot:S[i],label:glLabel(S[i])});return;}
   if((e.key==='Enter'||e.key===' ')&&Gl.cur&&!(t instanceof Element&&t.closest('button,a'))){e.preventDefault();e.stopPropagation();glPose();}},true);
 // 4. Au doigt : l'appui long soulève (la page défile normalement avant), puis le doigt mène la ligne.
-function glSrc(t){if(glOn())return t.closest('.grabbed')?()=>{}:null;
+function glSrc(t){if(glOn())return t.closest('.grabbed,.li-pris')?()=>{}:null;
   if(document.querySelector('.ai-modal.on')||_pickClose)return null;
   if(state.view==='protocolEdit')return _glSrcMd?_glSrcMd(t):null;
   if(state.view==='edit'){const h=t.closest('[data-grab],[data-lgrab],[data-eslgrab]');if(!h||h.disabled)return null;
@@ -49974,7 +50082,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,
