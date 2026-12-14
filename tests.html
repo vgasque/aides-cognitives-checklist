@@ -1976,6 +1976,11 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   eq('A1257 : mdPuces — paragraphes et liste pris ensemble : autant de puces, dans l’ordre, les sous-puces gardées', A.mdPuces(M,[2,0,1]), {lines:['- P1','- l1','    - l1a','- l2','- P2','  suite'],n:4});
   eq('A1257 : … posés dans une liste numérotée, en une écriture', A.mdLiPose(M,[{a:0,e:1,blk:true},{a:2,e:5,blk:true},{a:6,e:8,blk:true}],A.mdPuces(M,[0,1,2]).lines,{at:10,ind:0,mk:'2.'}).v, '1. x\n2. P1\n3. l1\n    - l1a\n4. l2\n5. P2\n  suite\n6. y');
   eq('A1257 : mdPuces — un titre, un tableau ou une image en tête : la sélection n’entre pas dans une liste', [A.mdPuces('# T\n\nP',[0,1]).non,A.mdPuces('P\n\n| a |\n|---|\n| b |',[0,1]).non,A.mdPuces('![](img:i1)\n\nP',[0,1]).non,A.mdPuces('P\n\n![](img:i1)',[0,1]).lines], ['h1','tbl','img',['- P','  ![](img:i1)']]);}
+  // A1266 — ⌥↑ ⌥↓ dans le Markdown entier
+  eq('A1266 : une ligne passe sa voisine, le curseur la suit', [A.mdLineMove('a\nb\nc',2,2,-1),A.mdLineMove('a\nb\nc',2,2,1)], [{v:'b\na\nc',a:0,b:0},{v:'a\nc\nb',a:4,b:4}]);
+  eq('A1266 : une puce part avec ses sous-puces et passe sa sœur', [A.mdLineMove('- x\n  - y\n- z',0,0,1).v,A.mdLineMove('- x\n  - y\n- z',12,12,-1).v], ['- z\n- x\n  - y','- z\n- x\n  - y']);
+  eq('A1266 : une liste numérotée se renumérote et garde son premier numéro', [A.mdLineMove('1. un\n   sous\n2. deux\n3. trois',0,0,1).v,A.mdLineMove('3. a\n4. b',8,8,-1).v], ['1. deux\n2. un\n   sous\n3. trois','3. b\n4. a']);
+  eq('A1266 : au bord de sa liste, ou sans sœur, rien ne bouge', [A.mdLineMove('- x\n  - y\n- z',8,8,-1),A.mdLineMove('- x\n  - y\n- z',8,8,1),A.mdLineMove('- a\n- b',6,6,1),A.mdLineMove('a',0,0,-1)], [null,null,null,null]);
   // A1241 — un élément de liste continue à la ligne
   eq('A1241 : une ligne indentée sous une puce la continue (un seul bloc, un retour à la ligne)', [A.mdBlockRanges('- a\n  b\n- c').map(r=>r.t+r.a+'-'+r.e).join(' '),A.mdRender('- a\n  b\n- c').replace(/\s+/g,' ')], ['ul0-3','<ul class="md-ul"><li>a<br>b</li><li>c</li></ul>']);
   eq('A1241 : non indentée, ou après une ligne vide, elle reste un paragraphe', [A.mdBlockRanges('- a\nb').map(r=>r.t).join(' '),A.mdBlockRanges('- a\n\n  b').map(r=>r.t).join(' ')], ['ul p','ul p']);

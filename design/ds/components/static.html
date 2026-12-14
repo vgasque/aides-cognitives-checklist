@@ -9549,6 +9549,15 @@
      garde son filet, et rien ne s'ajoute. */
   .md-fold.closed{opacity:1}
   @media (prefers-reduced-motion:reduce){.md-fch>svg{transition:none}}
+  /* A1268 — Aperçu d'un éditeur : le titre (`.md-fgo`) ramène au texte, le chevron (`.md-fchb`) est un bouton à lui, 32 px
+     (règle 9), qui seul replie. Au survol, le titre se teinte du bleu d'action et dit son geste ; le chevron prend la
+     teinte des boutons (A914). */
+  .md-fgo{flex:1 1 auto;width:auto}
+  .md-fgo:hover{color:var(--act)}
+  @media (hover:hover) and (pointer:fine){.md-fgo:hover::before{content:'↵ Aller au texte';order:2;margin-left:auto;padding-left:12px;font-family:var(--f-ui);font-size:var(--t-meta);font-weight:600;letter-spacing:0;text-transform:none;color:var(--act);white-space:nowrap}}
+  .md-fchb{width:32px;height:32px;margin:-6px -6px -6px 0;justify-content:center;align-items:center;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+  .md-fchb:hover{background:var(--amb-2);color:var(--ink)}
+  .md-fchb:focus-visible{outline:2px solid var(--act);outline-offset:0}
   .md-p{margin:0 0 8px;color:var(--ink)}
   .md-ul,.md-ol{margin:0 0 8px;padding-left:20px}
   .md-ul li,.md-ol li{margin:2px 0}
@@ -10029,6 +10038,15 @@
   .mm-gc:hover{background:var(--amb-2)}
   .mm-gc:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .mm-gc .mdt-hx,.mm-gc svg{color:var(--act)}
+  /* A1267 — la palette « / » d'un bloc vide : DANS le bloc, sous le champ (jamais une feuille : le clavier du téléphone
+     reste ouvert) ; la pastille que prendra Entrée porte le contour d'action. */
+  .mdb-slash{margin:6px 0 2px;padding:8px 0 2px;border-top:1px solid var(--line)}
+  .mdb-slash .mm-grid{padding:4px 0 6px}
+  .mdb-slash-t{margin:0;font:700 var(--t-meta)/1.3 var(--f-ui);color:var(--ink-2)}
+  .mdb-slash-t span{font-weight:500}
+  .mdb-slash-v{margin:6px 0;font:500 var(--t-meta)/1.4 var(--f-ui);color:var(--ink-2)}
+  .mdb-slash .mm-gc.on{border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act)}
+  html.zw430 .mdb-slash .mm-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 
   .md-doc>.ed-grab{margin:0 0 4px}
   /* Ses menus (v5.48.6) : au-dessus de la barre, sur toute sa largeur, bornés à la hauteur visible. */
@@ -10403,11 +10421,16 @@
   /* A1242 : plus de taille dans la pastille — elle disait `im.scale` (« 100 % »), l'ancien modèle, quand la largeur
      vit dans le texte, juste à côté (`{width=60%}`, A784) : deux nombres, le faux en dernier. La vignette seule. */
   .hl-imc img{height:1.4em;width:auto;max-width:48px;border-radius:var(--r-1);object-fit:cover}
-  .md-hlw.on .md-hl{display:block;position:absolute;inset:0;margin:0;overflow:hidden;padding:10px 12px;border:1px solid transparent;border-radius:var(--r-1);background:var(--work);color:var(--ink);font-family:var(--f-mono);font-size:13.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:break-word}
+  .md-hlw.on .md-hl{display:block;position:absolute;inset:0;margin:0;overflow:hidden;padding:10px 12px;border:1px solid transparent;border-radius:var(--r-1);background:var(--work);color:var(--ink);font-family:var(--f-ui);font-size:var(--t-item);font-weight:400;line-height:1.55;white-space:pre-wrap;overflow-wrap:break-word}
   .md-hlw.on #p-body{position:relative;background:transparent;color:transparent;caret-color:var(--ink)}
   .md-hlw.on #p-body::selection{color:transparent;background:color-mix(in srgb,var(--act) 28%,transparent)}
   #p-body::placeholder{color:var(--ink-2)}
-  .hl-m{color:var(--ink-2)}.hl-h{font-weight:700}
+  .hl-m{color:var(--ink-2)}
+  /* A1261 — LE MARKDOWN SE LIT EN GRAISSE NORMALE, dans la police de l'interface (comme le bloc ouvert, A550). Plex Mono
+     n'est embarquée qu'en 600 et 700 : le champ demandait 400 et recevait 600, tout le texte en demi-gras, le gras écrit
+     et les titres noyés dedans. Le titre et le gras se noircissent d'un TRAIT (A814), jamais d'une graisse : en police
+     proportionnelle, une graisse élargit les glyphes et le curseur ne tomberait plus sous la lettre. */
+  .md-hlw .md-hl :is(.hl-h,.hl-b){-webkit-text-stroke:.45px currentColor}
   .hl-crit{color:var(--crit)}.hl-vig{color:var(--warn)}.hl-info{color:var(--act)}.hl-ok{color:var(--ok)}
   .hl-lint{text-decoration:underline wavy var(--warn-line);text-underline-offset:3px;text-decoration-skip-ink:none}
   /* Encadrés : chaque glyphe porte la couleur de SON registre, dans la barre comme dans son menu. */
@@ -10500,7 +10523,7 @@
   .mi-x{margin-left:auto;font-size:var(--t-meta);font-weight:500;color:var(--ink-2)}
   /* .mini a une LARGEUR FIXE (boutons carrés × ↑ ↓) : ici les libellés varient -> largeur auto. */
   .md-toolbar .mini{width:auto;min-width:32px;height:32px;padding:0 10px;font-size:13.5px;font-weight:600;white-space:nowrap}
-  #p-body{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-1);background:var(--work);color:var(--ink);font-family:var(--f-mono);font-size:13.5px;line-height:1.55;resize:vertical}
+  #p-body{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-1);background:var(--work);color:var(--ink);font-family:var(--f-ui);font-size:var(--t-item);font-weight:400;line-height:1.55;resize:vertical}
   .md-prev-h{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-soft);margin:12px 0 6px}
   .md-preview{border:1px dashed var(--line-strong);border-radius:var(--r-1);padding:12px 14px;background:var(--amb-2);min-height:44px;line-height:1.55}
   /* ----- Recherche transversale : résultats trouvés dans L'AUTRE section (bloc sous la liste) ----- */

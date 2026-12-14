@@ -16018,7 +16018,7 @@ await sec('Éditeur · A798-A799 trois niveaux de titre ; « Modifier le Markdow
       document.querySelector('.md-ed [data-mdbact="done"]').click();await __acCalme(200);return o;});
     t('A798 · '+L+' · « Ajouter un bloc » : Grand titre, Titre de section, Sous-titre ; « Sous-titre » pose « ### Sous-titre », mot sélectionné',
       /^p,h1,h,h3,c,/.test(a.opts)&&a.val==='### Sous-titre'&&a.sel==='Sous-titre',JSON.stringify(a));
-    t('A798 · A844 · '+L+' · un titre ouvert change de niveau sur place par « Titre ▾ » (H3 coché → H1 coché), écrit dans le document, rien sous le champ',a.pastilles===0&&a.chips==='h1,h2,h3*'&&a.niv==='# Sous-titre'&&/\n# Sous-titre$/.test(a.body)&&a.chips2==='h1*,h2,h3',JSON.stringify(a));
+    t('A798 · A844 · '+L+' · un titre ouvert change de niveau sur place par « Titre ▾ » (H3 coché → H1 coché ; « Texte » en tête depuis A1264), écrit dans le document, rien sous le champ',a.pastilles===0&&a.chips==='p,h1,h2,h3*'&&a.niv==='# Sous-titre'&&/\n# Sous-titre$/.test(a.body)&&a.chips2==='p,h1*,h2,h3',JSON.stringify(a));
     // A799 : saisie dans la grille, puis « Modifier le Markdown » : la saisie est écrite, le bloc ouvert en texte porte le retour
     const b=await page.evaluate(async tactile=>{const d=document.getElementById('mdDoc'),m=document.getElementById('mdToolModal');
       d.querySelector('table').closest('.mdb').click();await __acCalme(300);
@@ -17381,7 +17381,8 @@ await sec('Éditeur · A1243-A1250 clavier d’un bloc à l’autre, focus aprè
     {const m=await milieu(page,'#mdDoc .mdb[data-mdb="1"]');await page.mouse.click(m.x,m.y);await calme(page,300);}
     await page.keyboard.press('Control+End');await page.keyboard.press('ArrowDown');await calme(page,250);const k1=await etat(page);
     await page.keyboard.press('ArrowUp');await calme(page,250);const k2=await etat(page);
-    t('A1244 · ↓ à la fin du bloc ouvert ouvre le suivant, curseur au début ; ↑ au début revient, curseur à la fin',k1.ouvert===2&&k1.car===0&&k1.champ&&k2.ouvert===1&&k2.car===3,JSON.stringify([k1.ouvert,k1.car,k2.ouvert,k2.car]));
+    // A1263 amende A1244 : le curseur garde sa colonne d'un bloc à l'autre (« Un.| » → « Deu|x. » → « Un.| »).
+    t('A1244 · A1263 · ↓ à la fin du bloc ouvert ouvre le suivant, colonne gardée ; ↑ revient, curseur à la même colonne',k1.ouvert===2&&k1.car>=2&&k1.car<=4&&k1.champ&&k2.ouvert===1&&k2.car===3,JSON.stringify([k1.ouvert,k1.car,k2.ouvert,k2.car]));
     await page.keyboard.press('Alt+ArrowDown');await calme(page,250);const k3=await etat(page);
     t('A1244 · ⌥↓ déplace le bloc ouvert d’un cran, il reste ouvert',/^# Titre\n\nDeux\.\n\nUn\./.test(k3.corps)&&k3.ouvert===2&&k3.champ,JSON.stringify(k3));
     await page.keyboard.press('Alt+ArrowUp');await calme(page,250);
@@ -19883,6 +19884,74 @@ await sec('v6.38.2 · A1259-A1260 — « Bronchospasme » entier au quai à 360-
   t('A1260 · 320 px, 130 % : « Sélectionner » et « Créer » dans l’écran, sans se toucher, 40 px de haut',
     r.B.length===2&&r.B.some(b=>/Créer/.test(b.t))&&r.B.every(b=>b.g>=0&&b.d<=r.vw&&b.h===40)&&r.B[0].d<r.B[1].g,JSON.stringify(r));
   await page.close();}
+});
+/* ══ A1261-A1268 — L'ÉDITEUR DE PROTOCOLE, DEUXIÈME AUDIT ════════════════════════════════════════════════════════════
+   Vraies touches et vrais clics (Maj tenue par `keyboard.down` : `mouse.click` ignore ses `modifiers`). */
+await sec('Éditeur · A1261-A1268 Markdown en graisse normale, Tab, ↑ ↓ à la ligne vue, type au clavier, « / », Maj-clic, ⌥↑ en Markdown, titre de l’aperçu', async () => {
+  const B='# T\n\nUn paragraphe assez long pour se replier sur plusieurs lignes dans le bloc ouvert, afin de passer au bloc voisin depuis le milieu de sa première ligne vue et depuis sa dernière.\n\nCourt.\n\n## Section\n\nTrois.\n\n1. un\n2. deux\n\nFin.';
+  const ouvre=(page,body,live)=>page.evaluate(async([body,live])=>{try{if(live)localStorage.removeItem('ac-mdlive');else localStorage.setItem('ac-mdlive','0');}catch(e){}
+    const id='p1261'+Math.random().toString(36).slice(2,6);protocols.push(migrateProtocol({id,title:'Témoin A1261',body}));await openProtocolEdit(id);await __acCalme(600);},[body,live]);
+  const etat=page=>page.evaluate(()=>{const o=document.querySelector('#mdDoc .mdb.on'),ta=o&&o.querySelector('.mdb-ta'),a=document.activeElement;
+    return {ouvert:o?+o.dataset.mdb:-1,car:ta?ta.selectionStart:null,champ:!!ta&&a===ta,crayon:a&&a.dataset&&a.dataset.mdbopen!=null?+a.dataset.mdbopen:-1,corps:state.pdraft.body};});
+  const ouvrir=async(page,i)=>{await page.evaluate(i=>document.querySelector(`#mdDoc .mdb[data-mdb="${i}"]`).scrollIntoView({block:'center'}),i);await calme(page,150);
+    const r=await page.evaluate(i=>{const x=document.querySelector(`#mdDoc .mdb[data-mdb="${i}"]`).getBoundingClientRect();return {x:x.left+40,y:x.top+8};},i);await page.mouse.click(r.x,r.y);await calme(page,300);};
+  const page=await br.newPage({viewport:{width:1280,height:900}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  // A1261 — le Markdown entier en graisse normale, calque aligné
+  await ouvre(page,B,false);
+  {const f=await page.evaluate(()=>{const t=document.getElementById('p-body'),h=document.querySelector('.md-hlw.on .md-hl'),a=getComputedStyle(t),b=h&&getComputedStyle(h);
+     return {w:a.fontWeight,fam:a.fontFamily===getComputedStyle(document.body).fontFamily,cal:!h||(b.fontFamily===a.fontFamily&&b.fontSize===a.fontSize&&b.fontWeight===a.fontWeight&&h.scrollHeight===t.scrollHeight)};});
+   t('A1261 · le Markdown entier en police de l’interface, graisse 400 ; le calque a les mêmes métriques (même hauteur de texte)',f.w==='400'&&f.fam&&f.cal,JSON.stringify(f));}
+  // A1268 — le titre de l'aperçu ramène au texte, le chevron replie
+  {const r=await page.evaluate(async()=>{const go=document.querySelectorAll('#mdPreview .md-fgo')[1],ch=document.querySelectorAll('#mdPreview .md-fchb')[1];if(!go||!ch)return null;
+     go.click();await __acCalme(200);const t=document.getElementById('p-body'),v=t.value,ligne=v.slice(v.lastIndexOf('\n',t.selectionStart-1)+1).split('\n')[0];
+     const a=ch.getAttribute('aria-expanded');ch.click();await __acCalme(200);return {ligne,foc:document.activeElement===t,a,b:ch.getAttribute('aria-expanded'),h:Math.round(ch.getBoundingClientRect().height)};});
+   t('A1268 · aperçu : toucher un titre pose le curseur sur sa ligne (il ne replie plus) ; le chevron, bouton de 32 px, replie',!!r&&r.ligne==='## Section'&&r.foc&&r.a==='true'&&r.b==='false'&&r.h>=32,JSON.stringify(r));}
+  // A1266 — ⌥↑ en Markdown : la puce passe sa sœur, la liste se renumérote
+  await page.evaluate(()=>{const t=document.getElementById('p-body'),i=t.value.indexOf('2. deux');t.focus();t.setSelectionRange(i+3,i+3);});
+  await page.keyboard.press('Alt+ArrowUp');await calme(page,200);
+  {const v=await page.evaluate(()=>{const t=document.getElementById('p-body');return {l:t.value.match(/\d\. \S+\n\d\. \S+/)[0],c:t.value.slice(t.selectionStart,t.selectionStart+4)};});
+   await page.keyboard.press('Control+z');await calme(page,200);const u=await page.evaluate(()=>/1\. un\n2\. deux/.test(document.getElementById('p-body').value));
+   t('A1266 · Markdown : ⌥↑ fait passer la ligne au-dessus de sa sœur, la liste se renumérote, le curseur suit ; ⌘Z la remet',v.l==='1. deux\n2. un'&&v.c==='deux'&&u,JSON.stringify([v,u]));}
+  // Mise en forme en direct
+  await ouvre(page,B,true);
+  // A1263 — ↑ depuis le milieu de la première ligne vue, ↓ depuis la dernière
+  await ouvrir(page,1);await page.evaluate(()=>document.querySelector('#mdDoc .mdb-ta').setSelectionRange(30,30));
+  const lignes=await page.evaluate(()=>{const t=document.querySelector('#mdDoc .mdb-ta');return Math.round(t.scrollHeight/parseFloat(getComputedStyle(t).lineHeight));});
+  await page.keyboard.press('ArrowUp');await calme(page,250);const h1=await etat(page);
+  await ouvrir(page,1);await page.evaluate(()=>{const t=document.querySelector('#mdDoc .mdb-ta');t.setSelectionRange(t.value.length-15,t.value.length-15);});
+  await page.keyboard.press('ArrowDown');await calme(page,250);const h2=await etat(page);
+  t('A1263 · ↑ au milieu de la 1ʳᵉ ligne vue ouvre le bloc d’au-dessus d’un seul appui ; ↓ sur la dernière, celui d’en dessous',lignes>=2&&h1.ouvert===0&&h1.champ&&h2.ouvert===2&&h2.champ,JSON.stringify({lignes,h1:[h1.ouvert,h1.car],h2:[h2.ouvert,h2.car]}));
+  // A1262 — Tab termine le bloc, le crayon du suivant prend le focus ; ⇧Tab le précédent
+  await page.keyboard.press('Tab');await calme(page,200);const tb=await etat(page);
+  await ouvrir(page,2);await page.keyboard.press('Shift+Tab');await calme(page,200);const st=await etat(page);
+  t('A1262 · Tab hors liste referme le bloc et met le focus sur le crayon du suivant ; ⇧Tab sur celui du précédent',tb.ouvert<0&&tb.crayon===3&&st.ouvert<0&&st.crayon===1,JSON.stringify([tb.crayon,st.crayon]));
+  // A1264 — le type au clavier ; « Texte » coché dans « Titre ▾ »
+  await ouvrir(page,3);const ty=[];
+  for(const k of ['Control+Alt+0','Control+Alt+1','Control+Shift+8','Control+Shift+7','Control+Shift+7']){await page.keyboard.press(k);await calme(page,120);ty.push((await etat(page)).corps.split('\n\n')[3]);}
+  await page.click('[data-mdmenu="h"]');await calme(page,250);
+  const men=await page.evaluate(()=>[...document.querySelectorAll('.popmenu [data-pickopt]')].filter(x=>x.getClientRects().length).map(x=>x.dataset.pickopt+(x.getAttribute('aria-selected')==='true'?'*':'')+(/Ctrl\+Alt\+\d|⌘⌥\d/.test(x.textContent)?'k':'')));
+  await page.keyboard.press('Escape');await calme(page,200);
+  t('A1264 · ⌘⌥0 texte, ⌘⌥1 titre, ⌘⇧8 puces, ⌘⇧7 numéros (et de nouveau : texte) ; « Texte » en tête de « Titre ▾ », coché, chaque type avec son raccourci',
+    ty.join('|')==='Section|# Section|- Section|1. Section|Section'&&men.join(',')==='p*k,h1k,h2k,h3k',JSON.stringify([ty,men]));
+  await page.keyboard.press('Escape');await calme(page,200);
+  // A1267 — « / » dans un bloc vide
+  await ouvrir(page,4);await page.keyboard.press('End');await page.keyboard.press('Enter');await calme(page,200);await page.keyboard.type('/');await calme(page,200);
+  const s0=await page.evaluate(()=>{const s=document.querySelector('#mdDoc .mdb.on .mdb-slash');return s?{n:s.querySelectorAll('[data-slash]').length,t:s.querySelector('.mdb-slash-t').textContent}:null;});
+  await page.keyboard.type('ti');await calme(page,150);const s1=await page.evaluate(()=>[...document.querySelectorAll('.mdb-slash [data-slash]')].map(b=>b.dataset.slash+(b.classList.contains('on')?'*':'')).join(','));
+  await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');await calme(page,250);await page.keyboard.type('Neuf');const s2=await etat(page);
+  await page.keyboard.press('Escape');await calme(page,200);
+  await ouvrir(page,1);await page.keyboard.press('End');await page.keyboard.type(' 3 mg/kg');await calme(page,150);const s3=await page.evaluate(()=>!!document.querySelector('.mdb-slash'));
+  await page.keyboard.press('Escape');await calme(page,200);
+  t('A1267 · « / » au début d’un bloc vide : « Changer ce bloc en… » et les dix types ; « ti » filtre, → puis Entrée choisit, le mot à remplacer sélectionné ; « mg/kg » n’ouvre rien',
+    !!s0&&s0.n===10&&/^Changer ce bloc en…/.test(s0.t)&&s1==='h1*,h'&&s2.corps.split('\n\n')[5]==='## Neuf'&&s2.champ&&!s3,JSON.stringify([s0,s1,s2.corps.split('\n\n')[5],s3]));
+  // A1265 — Maj-clic avec un bloc ouvert : la plage part du bloc ouvert
+  await ouvrir(page,1);
+  {const r=await page.evaluate(()=>{const x=document.querySelector('#mdDoc .mdb[data-mdb="3"]').getBoundingClientRect();return {x:x.left+40,y:x.top+8};});
+   await page.keyboard.down('Shift');await page.mouse.click(r.x,r.y);await page.keyboard.up('Shift');await calme(page,250);}
+  const ms=await page.evaluate(()=>[...document.querySelectorAll('#mdDoc .mdb.sel')].map(b=>b.dataset.mdb).join(','));
+  t('A1265 · Maj-clic, un bloc ouvert : il se referme et la sélection va de lui au bloc cliqué',ms==='1,2,3'&&(await etat(page)).ouvert<0,ms);
+  await page.keyboard.press('Escape');await page.close();
 });
 const bilanSec=sec.bilan();
 await br.close();srv.close();
