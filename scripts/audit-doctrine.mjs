@@ -17233,6 +17233,74 @@ await sec('Éditeur · A1239 glisser une image dans un élément de liste', asyn
     await page.close();}
 });
 
+/* ══ A1257 — UNE PUCE SE DÉPLACE, UN TEXTE ENTRE DANS UNE LISTE ════════════════════════════════════════════════════════
+   La puce survolée est une poignée ; prise, chaque liste offre un repère entre ses puces, à tous les niveaux ; ce qu'on
+   pose prend la forme du lieu (entre deux puces : une puce ; entre deux blocs : une puce reste une puce). */
+await sec('Éditeur · A1257 déplacer une puce, poser un texte dans une liste', async () => {
+  const corps='## A\n\nPremier.\n\n- Un\n- Deux\n    - Sous\n- Trois\n\nMilieu.\n\n1. x\n2. y\n\n## B\n\nFin.';
+  for(const tel of [false,true]){
+    const page=await br.newPage(tel?{viewport:{width:390,height:844},hasTouch:true,isMobile:true}:{viewport:{width:1280,height:900}});
+    page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);const L=tel?'téléphone':'bureau';
+    const r=await page.evaluate(async([c,tel])=>{try{localStorage.removeItem('ac-mdlive');}catch(e){}
+      const ouvrir=async()=>{const id='p1257'+Math.random().toString(36).slice(2,6);protocols.push(migrateProtocol({id,title:'Témoin A1257',body:c}));await openProtocolEdit(id);await __acCalme(500);};
+      const liDe=m=>[...document.querySelectorAll('#mdDoc li')].find(x=>{const n=[...x.childNodes].find(y=>y.nodeType===3&&y.textContent.trim());return n&&m.test(n.textContent.trim());});
+      const slot=(li,pos)=>[...li.children].find(x=>x.matches('[data-lislot]')&&x.dataset.glli===pos);
+      const mv=async i=>{document.querySelector('[data-mdbgrab="'+i+'"]').click();await __acCalme(300);document.querySelector('.popmenu [data-pickopt="mv"]').click();await __acCalme(300);};
+      const o={};await ouvrir();
+      if(!tel){
+        // 1. la puce survolée devient une poignée ; cliquée, elle prend LA PUCE (sa liste reste une destination)
+        liDe(/^Deux/).dispatchEvent(new MouseEvent('mouseover',{bubbles:true}));const g=document.querySelector('#mdDoc .li-grab');o.grip=!!g&&g.parentElement===liDe(/^Deux/);
+        if(g)g.click();await __acCalme(300);
+        o.ban=(document.querySelector('.ed-grab .eg-l')||{}).textContent;o.toute=!!document.querySelector('.ed-grab [data-mdbtoute]');o.pris=!!document.querySelector('li.li-pris')&&!document.querySelector('.mdb.grabbed');
+        o.dedans=[...document.querySelectorAll('li.li-pris [data-lislot]')].length;o.nSlots=document.querySelectorAll('[data-lislot]').length;
+        o.blocs=[...document.querySelectorAll('[data-mdbdrop]')].map(x=>x.dataset.gll.replace('Ici · ',''));
+        // 3. posée avant « y » de la liste numérotée : elle prend son numéro, avec sa sous-puce
+        slot(liDe(/^y/),'b').click();await __acCalme(400);o.b1=state.pdraft.body;o.mode1=!!document.querySelector('.ed-grab');
+        {const u=document.getElementById('hdrUndo');for(let k=0;k<30&&u&&u.hidden;k++)await __acCalme(100);if(u){u.click();await __acCalme(300);o.undo=state.pdraft.body===c;}}
+        // 4. une sous-puce tirée par sa poignée, lâchée entre deux blocs : une puce, au premier niveau
+        await ouvrir();liDe(/^Sous/).dispatchEvent(new MouseEvent('mouseover',{bubbles:true}));
+        {const g2=document.querySelector('#mdDoc .li-grab'),dt=new DataTransfer();g2.dispatchEvent(new DragEvent('dragstart',{bubbles:true,cancelable:true,dataTransfer:dt}));await __acCalme(250);
+          const sl=document.querySelector('[data-mdbdrop="6"]');o.lbl4=sl&&sl.dataset.gll;sl.dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:dt}));
+          sl.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));g2.dispatchEvent(new DragEvent('dragend',{bubbles:true}));await __acCalme(400);}
+        o.b4=state.pdraft.body;
+        // 5. un paragraphe pris, posé sur une ligne de niveau 2 : l'étiquette l'annonce, il devient une sous-puce
+        await ouvrir();await mv(1);
+        // deux repères à la même hauteur (fin de la sous-liste) : le pointeur choisit le niveau
+        {const sous=liDe(/^Sous/).getBoundingClientRect(),un=liDe(/^Un/).getBoundingClientRect();
+          const a=glAim(sous.left+40,sous.bottom-1);o.droite=a&&a.label;const b=glAim(un.left+2,sous.bottom-1);o.gauche=b&&b.label;glShow(null);}
+        {const sl=slot(liDe(/^Sous/),'b');o.lbl5=sl&&sl.dataset.gll;o.hote=!!liDe(/^Sous/).closest('[data-glhost]');sl.click();await __acCalme(400);}o.b5=state.pdraft.body;
+        // 6. sélection mêlée (un titre et un paragraphe) : aucun repère dans les listes, le bandeau dit pourquoi
+        await ouvrir();[0,1].forEach(i=>document.querySelector('[data-mdbgrab="'+i+'"]').dispatchEvent(new MouseEvent('click',{bubbles:true,metaKey:true})));await __acCalme(200);
+        document.querySelector('[data-mdbsel="move"]').click();await __acCalme(300);o.melee=document.querySelectorAll('[data-lislot]').length;o.h6=(document.querySelector('.ed-grab .eg-h')||{}).textContent;
+        document.querySelector('.eg-x').click();await __acCalme(200);
+        // 7. un titre seul : pas de repère dans les listes, et pas de remarque
+        await ouvrir();await mv(0);o.titre=document.querySelectorAll('[data-lislot]').length;o.h7=(document.querySelector('.ed-grab .eg-h')||{}).textContent;}
+      else{
+        // au doigt : l'appui long sur une puce prend la puce (le geste que rend `glSrc`) ; « Toute la liste » élargit la prise
+        const f=glSrc(liDe(/^Deux/));o.src=typeof f==='function';if(f)f();await __acCalme(300);
+        o.pris=!!document.querySelector('li.li-pris')&&!document.querySelector('.mdb.grabbed');o.ban=(document.querySelector('.ed-grab .eg-l')||{}).textContent;
+        const tl=document.querySelector('.ed-grab [data-mdbtoute]');o.h32=tl?tl.getBoundingClientRect().height:0;if(tl)tl.click();await __acCalme(300);
+        o.toute=!!document.querySelector('.mdb.grabbed li')&&!document.querySelector('li.li-pris')&&!document.querySelector('[data-mdbtoute]');
+        document.querySelector('.eg-x').click();await __acCalme(200);
+        // un paragraphe pris au menu, un toucher sur le repère de fin de la liste : il devient sa dernière puce
+        await mv(3);slot(liDe(/^Trois/),'e').click();await __acCalme(400);o.b=state.pdraft.body;o.mode=!!document.querySelector('.ed-grab')||!!document.getElementById('glLine');}
+      return o;},[corps,tel]);
+    const J=JSON.stringify(r);
+    if(!tel){
+      t('A1257 · bureau · la puce survolée porte une poignée ; cliquée, le bandeau nomme la puce et offre « Toute la liste »',r.grip&&/la puce « Deux »/.test(r.ban||'')&&r.toute&&r.pris,J);
+      t('A1257 · bureau · des repères entre les puces des deux listes, aucun dans la puce prise ; entre deux blocs : « nouvelle liste », près d’une liste : « dans la liste »',r.nSlots>=5&&r.dedans===0&&r.blocs[1]==='nouvelle liste'&&r.blocs[2]==='dans la liste'&&r.blocs[6]==='nouvelle liste',J);
+      t('A1257 · bureau · en fin de sous-liste, le pointeur choisit le niveau : à droite la sous-puce, à gauche le premier niveau',r.droite==='Ici · en sous-puce'&&r.gauche==='Ici · en puce',J);
+      t('A1257 · bureau · posée avant « y » : la puce et sa sous-puce passent dans la liste numérotée, qui se renumérote ; un seul ↶',r.b1==='## A\n\nPremier.\n\n- Un\n- Trois\n\nMilieu.\n\n1. x\n2. Deux\n    - Sous\n3. y\n\n## B\n\nFin.'&&!r.mode1&&r.undo===true,J);
+      t('A1257 · bureau · une sous-puce tirée par sa poignée et lâchée entre deux blocs reste une puce, au premier niveau',/nouvelle liste/.test(r.lbl4||'')&&r.b4==='## A\n\nPremier.\n\n- Un\n- Deux\n- Trois\n\nMilieu.\n\n1. x\n2. y\n\n## B\n\n- Sous\n\nFin.',J);
+      t('A1257 · bureau · un paragraphe posé sur une ligne de niveau 2 : « en sous-puce » annoncé, puis écrit',r.lbl5==='Ici · en sous-puce'&&r.hote&&r.b5==='## A\n\n- Un\n- Deux\n    - Premier.\n    - Sous\n- Trois\n\nMilieu.\n\n1. x\n2. y\n\n## B\n\nFin.',J);
+      t('A1257 · bureau · un titre pris avec un paragraphe : aucun repère dans les listes, le bandeau dit pourquoi ; un titre seul : rien de plus',r.melee===0&&/un titre ne va pas dans une liste/.test(r.h6||'')&&r.titre===0&&!/liste/.test(r.h7||''),J);}
+    else{
+      t('A1257 · téléphone · l’appui long sur une puce prend la puce ; « Toute la liste » (≥ 32 px) prend la liste',r.src&&r.pris&&/la puce « Deux »/.test(r.ban||'')&&r.h32>=32&&r.toute,J);
+      t('A1257 · téléphone · un paragraphe posé en fin de liste devient sa dernière puce ; rien ne reste du déplacement',r.b==='## A\n\nPremier.\n\n- Un\n- Deux\n    - Sous\n- Trois\n- Milieu.\n\n1. x\n2. y\n\n## B\n\nFin.'&&!r.mode,J);}
+    await page.close();}
+});
+
 /* ══ A1240 — UNE VIGNETTE D'« IMAGES DU TEXTE » SE GLISSE DANS LE TEXTE, SANS COPIE ══════════════════════════════════ */
 await sec('Éditeur · A1240 glisser une vignette d’« Images du texte » dans le texte', async () => {
   const page=await br.newPage({viewport:{width:1280,height:900}});

@@ -1,5 +1,27 @@
 # Journal des modifications
 
+## [6.38.0] — 2026-12-14
+Une demande de l'auteur, d'après les planches « Déplacer une puce » (A1257, `docs/decisions/lot-v6-38.md`). Rien à
+faire sur le serveur ; aucun changement du modèle.
+
+- **Une puce se déplace seule**, dans l'éditeur de protocole. À la souris, la puce survolée devient une poignée ⠿ :
+  cliquer la prend, glisser la déplace. Au doigt, un appui long sur une puce la prend ; « Toute la liste », dans le
+  bandeau, prend la liste entière. La puce part avec ses sous-puces, ses lignes de suite et ses images.
+- **Des lignes de pose entre les puces**, dans toutes les listes et à tous les niveaux. La ligne se dessine au retrait
+  de la puce, et son étiquette dit ce qui sera écrit : « en puce », « en sous-puce », « nouvelle liste ». À la fin
+  d'une sous-liste, viser à gauche ou à droite choisit le niveau.
+- **Un texte entre dans une liste en devenant une puce.** Un paragraphe posé entre deux puces devient une puce, sur
+  une ligne de niveau 2 une sous-puce. Il prend les points ou les numéros de la liste, qui se renumérote.
+- **Une puce sortie de sa liste reste une puce** : entre deux paragraphes elle ouvre une liste d'un élément, contre une
+  liste elle la rejoint. Une liste n'est jamais coupée.
+- **Plusieurs blocs à la fois** restent ensemble et dans leur ordre : trois paragraphes donnent trois puces, une liste
+  prise avec eux garde ses sous-puces. Si la sélection porte un titre, un tableau ou un encadré, elle ne se pose
+  qu'entre les blocs et le bandeau le dit.
+- Un seul ↶ rend tout.
+- **Limites** : on prend une puce ou la liste, pas plusieurs puces d'une même liste ; pas de puce d'encadré ni de
+  liste dans une case de tableau ; au clavier seul, on ne peut pas encore prendre une puce.
+- **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone réel.
+
 ## [6.37.4] — 2026-12-14
 Un retour de l'auteur (A1256, `docs/decisions/lot-v6-37-4.md`). Rien à faire sur le serveur ; aucun changement du
 modèle.
@@ -284,15 +306,4 @@ Trois correctifs et un champ (A1223-A1226, `docs/decisions/lot-v6-28-3.md`). Rie
   dans le bouton de la Conduite (« ＋ 1 choc »).
 - **Un champ « Unité » pour un compteur** : à côté du nom, dans sa feuille ; une phrase dit le bouton tel qu'il sera
   (« ＋ 1 mg »). Plus besoin d'écrire la parenthèse à la main ; les aides existantes s'ouvrent telles quelles.
-- **Non vérifié** : un iPhone réel ; la CI joue WebKit.
-
-## [6.28.2] — 2026-12-12
-Audit du jour (A1221-A1222, `docs/decisions/lot-v6-28-2.md`). Rien à faire sur le serveur, aucun changement du modèle.
-
-- **Le métronome n'a plus de ligne à lui seul** : au téléphone, il est au bout de la rangée du fil, en haut de la
-  Conduite ; la bande collée au-dessus du quai, qui masquait 76 px, est partie (à 320 px et 130 %, la carte du cycle
-  tient en entier). Sur tablette, il est dans la tête de la Conduite, dans la colonne comme en plein écran.
-- **Le fil montre toujours « ici »** : quand il déborde (320 px et 130 %, long parcours), il se pose sur le bloc en cours
-  et ce qui suit, le passé fondu à gauche ; un fil qu'on a fait défiler à la main n'est pas repris.
-- **La Frise sans arrêt** n'a plus d'axe vide au-dessus des heures.
 - **Non vérifié** : un iPhone réel ; la CI joue WebKit.

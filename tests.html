@@ -1964,6 +1964,18 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   eq('A1242 : mdListMedOte — la ligne part avec ses lignes vides (forme de Notion), largeur gardée dans le passage', A.mdListMedOte('- a\n\n  ![Cap](img:i1){width=60%}\n\n- b',2), {v:'- a\n- b',ref:'![Cap](img:i1){width=60%}',k:'img',id:'i1',cap:'Cap'});
   eq('A1242 : mdListMedOte — une ligne qui n’est pas un média d’élément : rien', [A.mdListMedOte('- a\n  b',1),A.mdListMedOte('- a',0)], [null,null]);
   eq('A1242 : la pastille du calque n’écrit plus de taille (la largeur est dans le texte)', /data-s=|100 %/.test(A.mdHlHtml('- a\n  ![x](img:i1){width=60%}',[],[{id:'i1',data:'data:image/png;base64,iVBORw0KGgo=',scale:100}])), false);
+  // A1257 — une puce se déplace, un texte entre dans une liste
+  {const B='- a\n- b\n    - b1\n    - b2\n- c\n\nPara un\n\n1. x\n2. y\n3. z',L=B.split('\n');
+  eq('A1257 : mdLiSpan — une puce va jusqu’à la fin de ses sous-puces ; après une ligne vide, un paragraphe indenté ne lui appartient pas', [A.mdLiSpan(L,1),A.mdLiSpan(L,2),A.mdLiSpan('- a\n\n  b'.split('\n'),0),A.mdLiSpan(L,6)], [{a:1,e:4,ind:0},{a:2,e:3,ind:4},{a:0,e:1,ind:0},null]);
+  eq('A1257 : une puce et ses sous-puces vers une liste numérotée — elle prend son numéro, la suite se renumérote', A.mdLiPose(B,[{a:1,e:4}],L.slice(1,4),{at:9,ind:0,mk:'2.'}).v, '- a\n- c\n\nPara un\n\n1. x\n2. b\n    - b1\n    - b2\n3. y\n4. z');
+  eq('A1257 : une sous-puce sortie entre deux blocs reste une puce, au premier niveau', A.mdLiPose(B,[{a:2,e:3}],['- b1'],{at:6,sep:true}).v, '- a\n- b\n    - b2\n- c\n\n- b1\n\nPara un\n\n1. x\n2. y\n3. z');
+  eq('A1257 : un paragraphe posé sur une ligne de niveau 2 devient une sous-puce', A.mdLiPose(B,[{a:6,e:7,blk:true}],A.mdPuces(B,[1]).lines,{at:3,ind:4,mk:'-'}).v, '- a\n- b\n    - b1\n    - Para un\n    - b2\n- c\n\n1. x\n2. y\n3. z');
+  eq('A1257 : la dernière puce d’une liste partie, la liste disparaît sans laisser de vide', A.mdLiPose('Avant\n\n- seule\n\nMilieu\n\n- u\n- v',[{a:2,e:3,blk:true}],['- seule'],{at:8,ind:0,mk:'-'}).v, 'Avant\n\nMilieu\n\n- u\n- v\n- seule');
+  eq('A1257 : poser à sa place ou dans soi-même ne change rien', [A.mdLiPose(B,[{a:1,e:4}],L.slice(1,4),{at:1,ind:0,mk:'-'}),A.mdLiPose(B,[{a:1,e:4}],L.slice(1,4),{at:4,ind:0,mk:'-'}),A.mdLiPose(B,[{a:1,e:4}],L.slice(1,4),{at:2,ind:4,mk:'-'})], [null,null,null]);
+  const M='P1\n\n- l1\n    - l1a\n- l2\n\nP2\nsuite\n\n1. x\n2. y';
+  eq('A1257 : mdPuces — paragraphes et liste pris ensemble : autant de puces, dans l’ordre, les sous-puces gardées', A.mdPuces(M,[2,0,1]), {lines:['- P1','- l1','    - l1a','- l2','- P2','  suite'],n:4});
+  eq('A1257 : … posés dans une liste numérotée, en une écriture', A.mdLiPose(M,[{a:0,e:1,blk:true},{a:2,e:5,blk:true},{a:6,e:8,blk:true}],A.mdPuces(M,[0,1,2]).lines,{at:10,ind:0,mk:'2.'}).v, '1. x\n2. P1\n3. l1\n    - l1a\n4. l2\n5. P2\n  suite\n6. y');
+  eq('A1257 : mdPuces — un titre, un tableau ou une image en tête : la sélection n’entre pas dans une liste', [A.mdPuces('# T\n\nP',[0,1]).non,A.mdPuces('P\n\n| a |\n|---|\n| b |',[0,1]).non,A.mdPuces('![](img:i1)\n\nP',[0,1]).non,A.mdPuces('P\n\n![](img:i1)',[0,1]).lines], ['h1','tbl','img',['- P','  ![](img:i1)']]);}
   // A1241 — un élément de liste continue à la ligne
   eq('A1241 : une ligne indentée sous une puce la continue (un seul bloc, un retour à la ligne)', [A.mdBlockRanges('- a\n  b\n- c').map(r=>r.t+r.a+'-'+r.e).join(' '),A.mdRender('- a\n  b\n- c').replace(/\s+/g,' ')], ['ul0-3','<ul class="md-ul"><li>a<br>b</li><li>c</li></ul>']);
   eq('A1241 : non indentée, ou après une ligne vide, elle reste un paragraphe', [A.mdBlockRanges('- a\nb').map(r=>r.t).join(' '),A.mdBlockRanges('- a\n\n  b').map(r=>r.t).join(' ')], ['ul p','ul p']);
