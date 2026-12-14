@@ -9933,9 +9933,13 @@ await sec('Éditeur · A548-A549 réglages du bloc ouvert, prendre / poser un bl
     const ch=[...document.querySelectorAll('.popmenu [data-pickopt]')];o.reg={n:ch.length,mots:ch.map(x=>(x.querySelector('.mm-lb')||x).textContent.replace(/[^A-Za-zÀ-ÿ]/g,'')).join('|'),glyphes:ch.every(x=>!!x.querySelector('.mm-ic svg')||/[△⚠ℹ✓]/.test((x.querySelector('.mm-ic')||{}).textContent||'')),on:(document.querySelector('.popmenu [aria-selected="true"]')||{dataset:{}}).dataset.pickopt};
     {const c=document.querySelector('.popmenu [data-pickopt="c-caution"]');if(c){c.click();await __acCalme(150);}}o.alerte=state.pdraft.body.includes('> [!CAUTION]\n> Voie IM')&&!state.pdraft.body.includes('WARNING');
     const dn=document.querySelector('.md-ed [data-mdbact="done"]');if(dn)dn.click();await __acCalme(100);
-    const im=[...d.querySelectorAll('.mdb')].find(b=>b.querySelector('img'));if(im){im.click();await __acCalme(150);}
-    o.image={vue:!!d.querySelector('.mdb-imgv img'),tailles:d.querySelectorAll('.mdb-imgv .mds-o').length,dit:/Largeur : 100 %/.test((d.querySelector('.mdb-imgv .hint')||{}).textContent||'')};
-    o.taille={ouvert:!!d.querySelector('.mdb-ta')};   // A789 : la largeur se règle sur le document, plus dans le bloc ouvert
+    /* A1258 : le bloc d'une image seule ne s'ouvre plus en texte — l'aperçu du bloc ouvert ne se rencontre que si l'on
+       ÉCRIT la ligne d'une image dans un bloc ouvert. On l'écrit dans le premier paragraphe, puis on rend son texte. */
+    {const ln=(state.pdraft.body.match(/^!\[[^\]]*\]\(img:[^)]+\)[^\n]*$/m)||[''])[0],pb=[...d.querySelectorAll('.mdb')].find(b=>b.querySelector(':scope>p'));
+      if(pb&&ln){d.querySelector('[data-mdbopen="'+pb.dataset.mdb+'"]').click();await __acCalme(150);const ta=d.querySelector('.mdb-ta'),v0=ta.value;ta.value=ln;ta.dispatchEvent(new Event('input',{bubbles:true}));await __acCalme(150);
+        o.image={vue:!!d.querySelector('.mdb-imgv img'),tailles:d.querySelectorAll('.mdb-imgv .mds-o').length,dit:/Largeur : 100 %/.test((d.querySelector('.mdb-imgv .hint')||{}).textContent||'')};
+        o.taille={ouvert:!!d.querySelector('.mdb-ta')};   // A789 : la largeur se règle sur le document, plus dans le bloc ouvert
+        ta.value=v0;ta.dispatchEvent(new Event('input',{bubbles:true}));await __acCalme(100);}else{o.image={};o.taille={};}}
     const dn2=document.querySelector('.md-ed [data-mdbact="done"]');if(dn2)dn2.click();await __acCalme(100);
     const n=d.querySelectorAll('.mdb').length,g=d.querySelector('[data-mdbgrab="'+(n-1)+'"]');o.poignee=!!g;
     if(g){g.click();await __acCalme(150);const mv=document.querySelector('.popmenu [data-pickopt="mv"]');if(mv)mv.click();await __acCalme(150);o.mode={bandeau:/Déplacement : « Fin\. »/.test((d.querySelector('.ed-grab')||{}).textContent||''),cibles:d.querySelectorAll('.ed-drop').length,
@@ -10349,7 +10353,9 @@ await sec('Éditeur · A584 taille d\'une image par pictogrammes et poignée', a
   await page.evaluate(async()=>{try{localStorage.removeItem('ac-mdlive');}catch(e){}const c=document.createElement('canvas');c.width=40;c.height=30;c.getContext('2d').fillRect(0,0,40,30);
     const pr=migrateProtocol({title:'Témoin A584',body:'Avant.\n\n![](img:i1)\n\nFin.',images:[{id:'i1',data:c.toDataURL('image/png'),w:40,h:30,scale:100}]});protocols.push(pr);await openProtocolEdit(pr.id);});
   await calme(page, 500);
-  await page.evaluate(()=>{[...document.querySelectorAll('#mdDoc .mdb')].find(b=>b.querySelector('img')).click();});await calme(page, 300);
+  // A1258 : une image seule ne s'ouvre plus en texte — sa ligne est écrite dans le paragraphe ouvert (le seul chemin restant)
+  await page.evaluate(()=>{document.querySelector('#mdDoc [data-mdbopen="0"]').click();});await calme(page, 300);
+  await page.evaluate(()=>{const ta=document.querySelector('#mdDoc .mdb-ta');ta.value='![](img:i1)';ta.dispatchEvent(new Event('input',{bubbles:true}));});await calme(page, 300);
   const o=await page.evaluate(()=>({bloc:document.querySelectorAll('#mdDoc .mds-o').length,dit:(document.querySelector('#mdDoc .mdb-imgv .hint')||{}).textContent||''}));
   await page.evaluate(()=>document.querySelector('[data-mdbact="done"]').click());await calme(page, 200);
   await page.click('[data-mitile]');await calme(page, 300);
@@ -17299,6 +17305,40 @@ await sec('Éditeur · A1257 déplacer une puce, poser un texte dans une liste',
       t('A1257 · téléphone · l’appui long sur une puce prend la puce ; « Toute la liste » (≥ 32 px) prend la liste',r.src&&r.pris&&/la puce « Deux »/.test(r.ban||'')&&r.h32>=32&&r.toute,J);
       t('A1257 · téléphone · un paragraphe posé en fin de liste devient sa dernière puce ; rien ne reste du déplacement',r.b==='## A\n\nPremier.\n\n- Un\n- Deux\n    - Sous\n- Trois\n- Milieu.\n\n1. x\n2. y\n\n## B\n\nFin.'&&!r.mode,J);}
     await page.close();}
+});
+
+/* ══ A1258 — UN MÉDIA SEUL NE S'OUVRE PAS EN TEXTE ══════════════════════════════════════════════════════════════════════
+   Toute porte d'ouverture du bloc d'une image seule (crayon, Entrée, double clic) la SÉLECTIONNE ; sa barre porte
+   « Remplacer… » à la place de « Modifier… ». L'image d'une puce garde « Modifier… » (son bloc a du texte) ; un
+   identifiant inconnu, sans figure, s'ouvre encore en texte ; ↓ depuis le bloc d'avant saute le média. */
+await sec('Éditeur · A1258 un média seul ne s’ouvre pas en texte', async () => {
+  const page=await br.newPage({viewport:{width:1280,height:900}});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const r=await page.evaluate(async()=>{try{localStorage.removeItem('ac-mdlive');}catch(e){}
+    const c=document.createElement('canvas');c.width=400;c.height=200;c.getContext('2d').fillRect(0,0,400,200);
+    const id='p1258'+Math.random().toString(36).slice(2,6);
+    protocols.push(migrateProtocol({id,title:'Témoin A1258',body:'Avant.\n\n![Repère](img:i1)\n\n- Puce\n    ![dans](img:i1)\n\n![x](img:inconnu)\n\nAprès.',images:[{id:'i1',data:c.toDataURL('image/png'),w:400,h:200}]}));
+    await openProtocolEdit(id);await __acCalme(500);
+    const st=()=>({ta:!!document.querySelector('#mdDoc .mdb-ta'),sel:!!document.querySelector('#mdDoc .mdb[data-mdb="1"] figure.msel'),bar:[...document.querySelectorAll('.mdm-bar [data-mdm]')].map(x=>x.dataset.mdm).join(',')});
+    const o={};
+    document.querySelector('[data-mdbopen="1"]').click();await __acCalme(300);o.crayon=st();
+    document.querySelector('.mdm-bar [data-mdm="x"]').click();await __acCalme(200);
+    document.querySelector('.mdb[data-mdb="1"] figure').dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));await __acCalme(300);o.dbl=st();
+    document.querySelector('.mdm-bar [data-mdm="x"]').click();await __acCalme(200);
+    document.querySelector('.mdb[data-mdb="2"] figure').click();await __acCalme(300);o.liste=[...document.querySelectorAll('.mdm-bar [data-mdm]')].map(x=>x.dataset.mdm).join(',');
+    document.querySelector('.mdm-bar [data-mdm="x"]').click();await __acCalme(200);
+    document.querySelector('[data-mdbopen="3"]').click();await __acCalme(300);o.inconnu=!!document.querySelector('#mdDoc .mdb.on[data-mdb="3"] .mdb-ta');
+    document.querySelector('[data-mdbopen="0"]').click();await __acCalme(300);const t=document.querySelector('#mdDoc .mdb-ta');t.setSelectionRange(t.value.length,t.value.length);
+    return o;});
+  await page.keyboard.press('ArrowDown');await calme(page,400);
+  r.hop=await page.evaluate(()=>{const b=document.querySelector('#mdDoc .mdb.on');return b?b.dataset.mdb:'';});
+  const J=JSON.stringify(r);
+  t('A1258 · le crayon du bloc d’une image seule la sélectionne, sans champ de texte ; sa barre porte « Remplacer… », plus « Modifier… »',!r.crayon.ta&&r.crayon.sel&&/\brepl\b/.test(r.crayon.bar)&&!/\bopen\b/.test(r.crayon.bar),J);
+  t('A1258 · le double clic sur une image seule ne l’ouvre pas non plus',!r.dbl.ta&&r.dbl.sel,J);
+  t('A1258 · l’image d’une puce garde « Modifier… » ; un identifiant inconnu, sans figure, s’ouvre encore en texte',/\bopen\b/.test(r.liste)&&!/\brepl\b/.test(r.liste)&&r.inconnu,J);
+  t('A1258 · ↓ en fin de bloc saute le média seul et ouvre le bloc de texte suivant',r.hop==='2',J);
+  await page.close();
 });
 
 /* ══ A1240 — UNE VIGNETTE D'« IMAGES DU TEXTE » SE GLISSE DANS LE TEXTE, SANS COPIE ══════════════════════════════════ */

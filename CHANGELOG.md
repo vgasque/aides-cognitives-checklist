@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [6.38.1] — 2026-12-14
+Une remarque de l'auteur (A1258, `docs/decisions/lot-v6-38-1.md`). Rien à faire sur le serveur ; aucun changement du
+modèle.
+
+- **Une image ou une vidéo seule sur sa ligne ne s'ouvre plus en texte**, dans l'éditeur de protocole. Le crayon du
+  bloc, le double clic et Entrée sélectionnent le média : sa barre règle la largeur, l'alignement et la légende.
+- **« Remplacer… » passe dans cette barre**, à la place de « Modifier… ». Une image remplacée l'est à tous ses
+  passages ; une vidéo garde sa taille.
+- Les flèches ↑ ↓ qui passent d'un bloc ouvert au suivant sautent le média seul.
+- **Ce qui ne change pas** : l'image d'une puce ou d'une case garde « Modifier… » ; un emplacement dont l'image est
+  introuvable s'ouvre encore en texte ; le mode Markdown montre toujours la ligne.
+- **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone réel.
+
 ## [6.38.0] — 2026-12-14
 Une demande de l'auteur, d'après les planches « Déplacer une puce » (A1257, `docs/decisions/lot-v6-38.md`). Rien à
 faire sur le serveur ; aucun changement du modèle.
@@ -291,19 +304,4 @@ s'ouvrent telles quelles.
   « ＋ Nom court » ; ce qui est posé se retire dans sa rangée. Durées et cadences en pastilles (1 à 5 min, 100 à
   120 / min), « Autre… » pour le reste.
 - **Un chronomètre devient un minuteur** par « Le faire sonner ».
-- **Non vérifié** : un iPhone réel ; la CI joue WebKit.
-
-## [6.28.3] — 2026-12-13
-Trois correctifs et un champ (A1223-A1226, `docs/decisions/lot-v6-28-3.md`). Rien à faire sur le serveur, aucun changement du modèle.
-
-- **Toucher la case suivante du fil n'ouvre plus « Tout voir » par erreur** : au téléphone, depuis la 6.28.2, la case
-  suivante arrivait à 10 px de la porte « Tout voir » ; un pouce un peu à droite ouvrait « Tout voir » sur sa dernière
-  vue (souvent la Page). La porte est désormais à 18 px, derrière un filet.
-- **Clavier ouvert, une feuille du bas reste lisible** : en modifiant un compteur, toucher le nom ouvrait le clavier et
-  la feuille remontait hors de l'écran, sans défilement possible. Les feuilles du bas (compteur, minuteur, étape,
-  « Créer », « Affichage », import) se bornent maintenant à la hauteur visible : la tête reste, le contenu défile.
-- **Le compteur de la capsule dit son nom seul** : « CEE », plus « CEE (choc) » ; la précision entre parenthèses reste
-  dans le bouton de la Conduite (« ＋ 1 choc »).
-- **Un champ « Unité » pour un compteur** : à côté du nom, dans sa feuille ; une phrase dit le bouton tel qu'il sera
-  (« ＋ 1 mg »). Plus besoin d'écrire la parenthèse à la main ; les aides existantes s'ouvrent telles quelles.
 - **Non vérifié** : un iPhone réel ; la CI joue WebKit.
