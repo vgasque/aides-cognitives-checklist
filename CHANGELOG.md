@@ -1,5 +1,27 @@
 # Journal des modifications
 
+## [6.39.0] — 2026-12-14
+L'éditeur de protocole, deuxième audit d'usage (A1261-A1268, `docs/decisions/lot-v6-39.md`). Huit constats sur neuf,
+validés par l'auteur sur planches. Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **Le Markdown se lit en graisse normale.** Le texte du mode Markdown était tout en demi-gras : sa police n'existe
+  qu'en 600 et 700. Il passe dans la police de l'interface, et le gras et les titres ressortent de nouveau.
+- **Dans l'aperçu, toucher un titre ramène au texte.** Le chevron, à droite, replie la section. En lecture, rien ne
+  change.
+- **Tab termine le bloc et passe au suivant** (⇧Tab : au précédent) ; Entrée l'ouvre. Dans une liste, Tab change
+  toujours de niveau.
+- **↑ et ↓ changent de bloc en un seul appui** depuis la première ou la dernière ligne affichée, et le curseur garde sa
+  colonne.
+- **Le type d'un bloc au clavier** : ⌘⌥0 texte, ⌘⌥1 à 3 les titres, ⌘⇧8 puces, ⌘⇧7 numéros. « Titre ▾ » propose
+  « Texte » en tête, et les menus montrent les raccourcis quand il y a un clavier.
+- **« / » dans un bloc vide** ouvre « Changer ce bloc en… », sous le bloc. La frappe filtre, Entrée choisit, Échap garde
+  le texte. Au téléphone, la grille reste dans le bloc et le clavier reste ouvert. « mg/kg » ne l'ouvre jamais.
+- **Maj-clic ou ⌘-clic avec un bloc ouvert** : la sélection part du bloc ouvert.
+- **⌥↑ ⌥↓ en mode Markdown** déplacent la ligne, ou la puce avec ses sous-puces ; une liste numérotée se renumérote.
+- **En question** : ⌘Z défait encore une lettre à la fois pendant la frappe (constat 1), en attente de l'avis de
+  l'auteur.
+- **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone ou un iPad réels.
+
 ## [6.38.2] — 2026-12-14
 Chasse aux bugs du 14/12/2026 (A1259-A1260, `docs/decisions/lot-v6-38-2.md`). Deux défauts reproduits et mesurés,
 puis corrigés ; rien à faire sur le serveur ; aucun changement du modèle.
@@ -287,16 +309,4 @@ sur le serveur, aucun changement du modèle. Les exemples déjà ajoutés sur un
   coupent plus en syllabes au téléphone).
 - Dans la colonne, la ligne de réponses repliée ne rogne plus la cible d'un renvoi quand elle passe sur deux lignes.
 - **L'exercice guidé** : quand la question ne tient pas au-dessus de la carte, la carte se resserre (titre et boutons).
-- **Non vérifié** : un iPhone réel ; la CI joue WebKit.
-
-## [6.29.1] — 2026-12-13
-Les deux aides d'exemple à jour des dernières nouveautés (A1228, `docs/decisions/lot-v6-29-1.md`). Rien à faire sur le
-serveur, aucun changement du modèle. Les exemples déjà ajoutés sur un appareil ne changent pas : seuls ceux qu'on
-ajoute à partir de cette version en profitent.
-
-- **Les compteurs disent leur unité** : « ＋ 1 dose » pour l'adrénaline IM de l'anaphylaxie, « ＋ 1 choc » pour les
-  chocs de l'arrêt cardiaque (l'adrénaline IV disait déjà « ＋ 1 mg »).
-- **Un seuil se lit sans l'unité** : « Chocs délivrés ≥ 3 ».
-- Déjà à jour et vérifié : signal 10 s avant la fin et métronome du cycle RCP, adrénaline un passage sur deux,
-  réévaluation de l'anaphylaxie après 5 min.
 - **Non vérifié** : un iPhone réel ; la CI joue WebKit.

@@ -334,7 +334,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-0rFg2mvyQ2kiXvy76xvMYWISLuYIuUjPxIrKTIpcoMw='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-JehgP96vOTvQCiQYF64TC/qePalXm3hEBNXBn/rKFtA='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -9954,6 +9954,15 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      garde son filet, et rien ne s'ajoute. */
   .md-fold.closed{opacity:1}
   @media (prefers-reduced-motion:reduce){.md-fch>svg{transition:none}}
+  /* A1268 — Aperçu d'un éditeur : le titre (`.md-fgo`) ramène au texte, le chevron (`.md-fchb`) est un bouton à lui, 32 px
+     (règle 9), qui seul replie. Au survol, le titre se teinte du bleu d'action et dit son geste ; le chevron prend la
+     teinte des boutons (A914). */
+  .md-fgo{flex:1 1 auto;width:auto}
+  .md-fgo:hover{color:var(--act)}
+  @media (hover:hover) and (pointer:fine){.md-fgo:hover::before{content:'↵ Aller au texte';order:2;margin-left:auto;padding-left:12px;font-family:var(--f-ui);font-size:var(--t-meta);font-weight:600;letter-spacing:0;text-transform:none;color:var(--act);white-space:nowrap}}
+  .md-fchb{width:32px;height:32px;margin:-6px -6px -6px 0;justify-content:center;align-items:center;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+  .md-fchb:hover{background:var(--amb-2);color:var(--ink)}
+  .md-fchb:focus-visible{outline:2px solid var(--act);outline-offset:0}
   .md-p{margin:0 0 8px;color:var(--ink)}
   .md-ul,.md-ol{margin:0 0 8px;padding-left:20px}
   .md-ul li,.md-ol li{margin:2px 0}
@@ -10434,6 +10443,15 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .mm-gc:hover{background:var(--amb-2)}
   .mm-gc:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .mm-gc .mdt-hx,.mm-gc svg{color:var(--act)}
+  /* A1267 — la palette « / » d'un bloc vide : DANS le bloc, sous le champ (jamais une feuille : le clavier du téléphone
+     reste ouvert) ; la pastille que prendra Entrée porte le contour d'action. */
+  .mdb-slash{order:2;margin:6px 0 2px;padding:8px 0 2px;border-top:1px solid var(--line)}   /* le champ porte `order:1` dans le bloc ouvert (colonne flexible) */
+  .mdb-slash .mm-grid{padding:4px 0 6px}
+  .mdb-slash-t{margin:0;font:700 var(--t-meta)/1.3 var(--f-ui);color:var(--ink-2)}
+  .mdb-slash-t span{font-weight:500}
+  .mdb-slash-v{margin:6px 0;font:500 var(--t-meta)/1.4 var(--f-ui);color:var(--ink-2)}
+  .mdb-slash .mm-gc.on{border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act)}
+  html.zw430 .mdb-slash .mm-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 
   .md-doc>.ed-grab{margin:0 0 4px}
   /* Ses menus (v5.48.6) : au-dessus de la barre, sur toute sa largeur, bornés à la hauteur visible. */
@@ -10808,11 +10826,16 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A1242 : plus de taille dans la pastille — elle disait `im.scale` (« 100 % »), l'ancien modèle, quand la largeur
      vit dans le texte, juste à côté (`{width=60%}`, A784) : deux nombres, le faux en dernier. La vignette seule. */
   .hl-imc img{height:1.4em;width:auto;max-width:48px;border-radius:var(--r-1);object-fit:cover}
-  .md-hlw.on .md-hl{display:block;position:absolute;inset:0;margin:0;overflow:hidden;padding:10px 12px;border:1px solid transparent;border-radius:var(--r-1);background:var(--work);color:var(--ink);font-family:var(--f-mono);font-size:13.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:break-word}
+  .md-hlw.on .md-hl{display:block;position:absolute;inset:0;margin:0;overflow:hidden;padding:10px 12px;border:1px solid transparent;border-radius:var(--r-1);background:var(--work);color:var(--ink);font-family:var(--f-ui);font-size:var(--t-item);font-weight:400;line-height:1.55;white-space:pre-wrap;overflow-wrap:break-word}
   .md-hlw.on #p-body{position:relative;background:transparent;color:transparent;caret-color:var(--ink)}
   .md-hlw.on #p-body::selection{color:transparent;background:color-mix(in srgb,var(--act) 28%,transparent)}
   #p-body::placeholder{color:var(--ink-2)}
-  .hl-m{color:var(--ink-2)}.hl-h{font-weight:700}
+  .hl-m{color:var(--ink-2)}
+  /* A1261 — LE MARKDOWN SE LIT EN GRAISSE NORMALE, dans la police de l'interface (comme le bloc ouvert, A550). Plex Mono
+     n'est embarquée qu'en 600 et 700 : le champ demandait 400 et recevait 600, tout le texte en demi-gras, le gras écrit
+     et les titres noyés dedans. Le titre et le gras se noircissent d'un TRAIT (A814), jamais d'une graisse : en police
+     proportionnelle, une graisse élargit les glyphes et le curseur ne tomberait plus sous la lettre. */
+  .md-hlw .md-hl :is(.hl-h,.hl-b){-webkit-text-stroke:.45px currentColor}
   .hl-crit{color:var(--crit)}.hl-vig{color:var(--warn)}.hl-info{color:var(--act)}.hl-ok{color:var(--ok)}
   .hl-lint{text-decoration:underline wavy var(--warn-line);text-underline-offset:3px;text-decoration-skip-ink:none}
   /* Encadrés : chaque glyphe porte la couleur de SON registre, dans la barre comme dans son menu. */
@@ -10905,7 +10928,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .mi-x{margin-left:auto;font-size:var(--t-meta);font-weight:500;color:var(--ink-2)}
   /* .mini a une LARGEUR FIXE (boutons carrés × ↑ ↓) : ici les libellés varient -> largeur auto. */
   .md-toolbar .mini{width:auto;min-width:32px;height:32px;padding:0 10px;font-size:13.5px;font-weight:600;white-space:nowrap}
-  #p-body{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-1);background:var(--work);color:var(--ink);font-family:var(--f-mono);font-size:13.5px;line-height:1.55;resize:vertical}
+  #p-body{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-1);background:var(--work);color:var(--ink);font-family:var(--f-ui);font-size:var(--t-item);font-weight:400;line-height:1.55;resize:vertical}
   .md-prev-h{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-soft);margin:12px 0 6px}
   .md-preview{border:1px dashed var(--line-strong);border-radius:var(--r-1);padding:12px 14px;background:var(--amb-2);min-height:44px;line-height:1.55}
   /* ----- Recherche transversale : résultats trouvés dans L'AUTRE section (bloc sous la liste) ----- */
@@ -12631,7 +12654,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.38.2';
+const APP_VERSION='6.39.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -13712,6 +13735,7 @@ function mdFoldApply(root,id){
      de l'éditeur réécrit son `innerHTML` à chaque pause de frappe, et un drapeau posé sur le
      conteneur survivrait au contenu qu'il décrit — les dépliants ne seraient jamais reposés. */
   if(!root||root.querySelector(':scope>.md-fold'))return;
+  const ed=!!(root.closest&&root.closest('#mdPreview,.ep-md'));   // A1268 : un aperçu d'éditeur
   const hs=[...root.querySelectorAll(':scope>.md-h1,:scope>.md-h2,:scope>.md-h3')];
   if(!hs.length)return;
   const replies=mdFoldGet(id),vus=Object.create(null);
@@ -13733,8 +13757,20 @@ function mdFoldApply(root,id){
     const k=base+'~'+((vus[base]=(vus[base]||0)+1));
     h._fkey=k;h._sec.id='mdsect-'+safeId(catSlug(k).replace(/~/g,'-'),'s');
     const b=document.createElement('button');
-    b.type='button';b.className='md-fbtn';b.setAttribute('aria-controls',h._sec.id);
+    b.type='button';b.className='md-fbtn';
     while(h.firstChild)b.appendChild(h.firstChild);
+    /* A1268 — DANS L'APERÇU D'UN ÉDITEUR, LE TITRE RAMÈNE AU TEXTE ; LE CHEVRON SEUL REPLIE. L'aperçu promet « toucher un
+       passage ramène au texte », et le titre est la cible naturelle pour aller à une section : il repliait la section,
+       le texte ne bougeait pas. En lecture, la règle reste « taper le titre, pas viser un chevron » : rien n'y change.
+       Deux boutons frères (jamais l'un dans l'autre) : le titre (`.md-fgo`) et le chevron, qui porte l'état replié. */
+    if(ed){b.classList.add('md-fgo');b.setAttribute('aria-label','Aller au texte : '+b.textContent.trim());
+      const c=document.createElement('button');c.type='button';c.className='md-fch md-fchb';c.setAttribute('aria-controls',h._sec.id);
+      c.setAttribute('aria-label','Replier ou déplier « '+b.textContent.trim()+' »');c.innerHTML=uiIcon('chev',15,{sw:2.2});
+      h.appendChild(b);h.appendChild(c);h.classList.add('md-fold');
+      b.onclick=()=>{const ta=document.getElementById('p-body');if(ta&&h.dataset.ln!=null)mdGoLine(ta,+h.dataset.ln);};
+      c.onclick=()=>mdFoldToggle(h,id);
+      mdFoldPaint(h,!replies.has(k));return;}
+    b.setAttribute('aria-controls',h._sec.id);
     b.insertAdjacentHTML('beforeend','<span class="md-fch" aria-hidden="true">'+uiIcon('chev',15,{sw:2.2})+'</span>');
     h.appendChild(b);h.classList.add('md-fold');
     b.onclick=()=>mdFoldToggle(h,id);
@@ -13777,7 +13813,7 @@ function refTocSpy(hs){
 function mdFoldPaint(h,ouvert){
   if(!h._sec)return;
   h._sec.hidden=!ouvert;h.classList.toggle('closed',!ouvert);
-  const b=h.querySelector('.md-fbtn');if(b)b.setAttribute('aria-expanded',ouvert?'true':'false');}
+  const b=h.querySelector('button.md-fch')||h.querySelector('.md-fbtn');if(b)b.setAttribute('aria-expanded',ouvert?'true':'false');}   // A1268 : dans un aperçu d'éditeur, le chevron porte l'état
 function mdFoldToggle(h,id){
   const ouvert=!!(h._sec&&h._sec.hidden);
   mdFoldPaint(h,ouvert);
@@ -25318,6 +25354,18 @@ function mdWrapSel(inp,mark){const [a,b,v]=selBounds(inp),L=mark.length,sel=v.sl
   if(v.slice(a-L,a)===mark&&v.slice(b,b+L)===mark&&!(one&&(v[a-2]==='*'||v[b+1]==='*')))return mdSplice(inp,a-L,b+L,sel,a-L,b-L);
   if(sel.length>2*L&&sel.startsWith(mark)&&sel.endsWith(mark))return mdSplice(inp,a,b,sel.slice(L,-L),a,b-2*L);
   mdSplice(inp,a,b,mark+sel+mark,a+L,b+L);}
+/* A1264 — CHANGER LE TYPE DES LIGNES DU CURSEUR, AU CLAVIER : les marques de bloc (titre, puce, numéro, case, citation)
+   tombent, puis la nouvelle se pose — jamais « - ## titre » ni « # - élément ». `p` rend du texte ; une liste reposée sur
+   la même liste la défait (bascule, comme dans les éditeurs de texte). Le retrait d'une sous-liste est gardé. */
+const MD_BLK_MARK_RX=/^\s*(?:#{1,3}\s+|>\s?|(?:[-*+]|\d{1,3}[.)])\s+)/;
+function mdBlkType(inp,k){const [a,b,v]=selBounds(inp);
+  const ls=v.lastIndexOf('\n',a-1)+1;let end=v.indexOf('\n',b);if(end<0)end=v.length;
+  const L=v.slice(ls,end).split('\n'),ul=/^\s*[-*+]\s+(?!\[[ xX]\])/,ol=/^\s*\d{1,3}[.)]\s+/,lis=k==='ul'?ul:k==='ol'?ol:null;
+  if(lis&&L.filter(l=>l.trim()).every(l=>lis.test(l)))k='p';
+  let n=0;const seg=L.map(l=>{if(!l.trim())return l;const ind=/^\s*(?:[-*+]|\d{1,3}[.)])\s/.test(l)&&(k==='ul'||k==='ol')?/^\s*/.exec(l)[0]:'';
+    let t=l.replace(/^\s*#{1,3}\s+/,'').replace(/^\s*>\s?/,'').replace(/^\s*(?:[-*+]|\d{1,3}[.)])\s+/,'').replace(MD_TASK_RX,'');
+    return k==='p'?t:/^h[123]$/.test(k)?'#'.repeat(+k[1])+' '+t:k==='ul'?ind+'- '+t:ind+(++n)+'. '+t;}).join('\n');
+  if(seg!==v.slice(ls,end))mdSplice(inp,ls,end,seg);}
 // Un titre POSÉ SUR UN TITRE remplace son niveau (H2 puis H1 donnait « # ## texte », v4.4.2).
 function mdPrefixLines(inp,prefix,numbered){const [a,b,v]=selBounds(inp);
   const ls=v.lastIndexOf('\n',a-1)+1;let end=v.indexOf('\n',b);if(end<0)end=v.length;
@@ -25529,10 +25577,12 @@ function mdListIndent(inp,out){const [a,b,v]=selBounds(inp);const r=mdListLvl(v,
 /* BARRE D'OUTILS REGROUPÉE (v5.44) : B I S, puis quatre menus — Titre, Liste, Encadré, Insérer.
    Les menus passent par `openPickMenu` (ancré ≥ 780, feuille basse en dessous) : même dessin que
    le menu ⋯, rien de neuf à apprendre. Chaque rangée dit la syntaxe qu'elle pose (sous-ligne). */
-function mdMenus(p){const n=(p.docs||[]).length,C=(c,g)=>`<span class="${c}">${g}</span>`;
+function mdMenus(p){const n=(p.docs||[]).length,C=(c,g)=>`<span class="${c}">${g}</span>`,kf=clavierFin(),mac=kbdMod()==='⌘',kc=t=>kf?' · '+(mac?'⌘'+t:'Ctrl+'+t.replace('⌥','Alt+').replace('⇧','Maj+')):'';
   return {
-    h:{aria:'Titre',o:[['h1','Grand titre','# Titre','<b class="mdt-hx">H1</b>'],['h2','Titre','## Titre','<b class="mdt-hx">H2</b>'],['h3','Sous-titre','### Sous-titre','<b class="mdt-hx">H3</b>']]},
-    list:{aria:'Liste',o:[['ul','Liste à puces','- élément · Tab : niveau suivant',uiIcon('ul',18)],['ol','Liste numérotée','1. élément',uiIcon('ol',18)],
+    /* A1264 — « Texte » en tête de « Titre ▾ » (un titre redevient paragraphe sans effacer ses dièses à la main) ; le
+       raccourci de chaque type au bout de sa ligne, là seulement où il y a un clavier (`clavierFin`, comme A1250). */
+    h:{aria:'Titre',o:[['p','Texte','paragraphe'+kc('⌥0'),'<b class="mdt-hx">¶</b>'],['h1','Grand titre','# Titre'+kc('⌥1'),'<b class="mdt-hx">H1</b>'],['h2','Titre','## Titre'+kc('⌥2'),'<b class="mdt-hx">H2</b>'],['h3','Sous-titre','### Sous-titre'+kc('⌥3'),'<b class="mdt-hx">H3</b>']]},
+    list:{aria:'Liste',o:[['ul','Liste à puces','- élément · Tab : niveau suivant'+kc('⇧8'),uiIcon('ul',18)],['ol','Liste numérotée','1. élément'+kc('⇧7'),uiIcon('ol',18)],
       ['task','Liste cochable','- [ ] tâche · remise à zéro à chaque ouverture',uiIcon('task',18)],['q','Citation','> texte',uiIcon('quote',18)]]},
     box:{aria:'Encadré',o:[['c-caution','Alerte','ce qui tue si on l’oublie',C('mdc-crit',uiIcon('warn',18))],['c-warning','Attention','là où l’on risque de se tromper',C('mdc-vig','△')],
       ['c-note','Information','à savoir',C('mdc-info',uiIcon('info',18))],['c-tip','Confirmation','critère atteint, bon signe',C('mdc-ok',uiIcon('check',18,{sw:3}))]]},
@@ -25576,7 +25626,7 @@ function mdMenuOpen(btn,p,tool){if(btn.getAttribute('aria-expanded')==='true'&&_
 /* A844 : « Titre ▾ » et « Encadré ▾ » cochent l'état de la ligne du curseur — le niveau du titre, le registre de l'encadré
    qui la porte (son marqueur est sur la 1ʳᵉ ligne `>`). Les pastilles sous le bloc ouvert, qui le montraient, sont retirées. */
 function mdMenuVal(k,ta){if(!ta||typeof ta.value!=='string')return null;const L=ta.value.split('\n');let n=mdCaretLine(ta);const q=l=>/^[ \t]*>/.test(l||'');
-  if(k==='h'){const m=/^(#{1,3})[ \t]/.exec(L[n]||'');return m?'h'+m[1].length:null;}
+  if(k==='h'){const l=L[n]||'',m=/^(#{1,3})[ \t]/.exec(l);return m?'h'+m[1].length:(l.trim()&&!MD_BLK_MARK_RX.test(l)&&!q(l)?'p':null);}   // A1264 : « Texte » coché sur un paragraphe
   if(k==='box'&&q(L[n])){while(n>0&&q(L[n-1]))n--;const m=/^[ \t]*>[ \t]?\[!\s*([A-Za-z]+)\s*\]/.exec(L[n]);return m?'c-'+m[1].toLowerCase():null;}
   return null;}
 /* A1241 — « À LA LIGNE » DANS UN ÉLÉMENT DE LISTE : la ligne suivante est une ligne de CONTINUATION de l'élément (au
@@ -25585,7 +25635,8 @@ function mdBrSeg(v,a){v=String(v||'');const ln=v.slice(0,a).split('\n').length-1
   return it?'\n'+' '.repeat(it.indent):'\n';}
 // Un geste de la barre ou du clavier (même table pour les deux).
 function mdTool(k,ta,p,takeImg){
-  if(k==='out'||k==='in')mdListIndent(ta,k==='out');   // A809 : ⇤ ⇥, montrés seulement dans une liste
+  if(k==='p'||k==='tp1'||k==='tp2'||k==='tp3'||k==='tul'||k==='tol')mdBlkType(ta,k==='p'?'p':k.length===3&&k[1]==='p'?'h'+k[2]:k.slice(1));   // A1264
+  else if(k==='out'||k==='in')mdListIndent(ta,k==='out');   // A809 : ⇤ ⇥, montrés seulement dans une liste
   else if(k==='br'){const [a,b,v]=selBounds(ta);mdSplice(ta,a,b,mdBrSeg(v,a));}   // A829 : « ↵ À la ligne », même paragraphe ; A1241 : même élément de liste
   else if(k==='b')wrapBold(ta);
   else if(k==='i')mdWrapSel(ta,'*');
@@ -25996,6 +26047,27 @@ function mdPuces(body,ids){const R=mdBlockRanges(body),L=String(body||'').split(
     else if((r.t==='img'||r.t==='vid')&&S.length===1&&out.length)out.push('  '+S[0].trim());
     else{non=r.t;break;}}
   return non||!n?{non:non||'img'}:{lines:out,n};}
+/* A1266 — ⌥↑ ⌥↓ DANS LE MARKDOWN ENTIER : les lignes du curseur (ou de la sélection) changent de place avec leur voisine,
+   comme dans les éditeurs de code. Une PUCE part avec ses suites et ses sous-puces (`mdLiSpan`) et passe sa SŒUR, jamais
+   sa mère ni une cousine — au bord de sa liste, rien ne bouge (la sortir est le geste du glisser, A1257). Les listes
+   numérotées touchées se renumérotent (`mdOlFix`). PURE : {v, a, b} (la sélection suit les lignes) ou null. */
+function mdLineMove(v,a,b,d){v=String(v||'');const L=v.split('\n'),lnOf=c=>v.slice(0,c).split('\n').length-1;
+  let la=lnOf(a),lb=lnOf(b>a&&v[b-1]==='\n'?b-1:b);
+  const it=mdListItemAt(v,la);if(it)la=it.ln;
+  let s0=la,e0=lb+1,sib=null;
+  if(MD_LITEM_RX.test(L[la])){const sp=mdLiSpan(L,la);if(!sp)return null;let e=sp.e;while(e<=lb){const q=mdLiSpan(L,e);if(!q||q.ind!==sp.ind)return null;e=q.e;}e0=e;
+    if(d>0){let j=e0;while(j<L.length&&!L[j].trim())j++;const q=MD_LITEM_RX.test(L[j]||'')&&mdLiSpan(L,j);if(!q||q.ind!==sp.ind)return null;sib={a:e0,e:q.e};}
+    else{let k=la-1;while(k>=0&&(L[k].trim()===''||mdIndOf(L[k])>sp.ind))k--;const q=k>=0&&MD_LITEM_RX.test(L[k])&&mdLiSpan(L,k);
+      if(!q||q.ind!==sp.ind||q.e<la&&L.slice(q.e,la).some(l=>l.trim()))return null;sib={a:k,e:la};}}
+  else if(d>0){if(e0>=L.length)return null;sib={a:e0,e:e0+1};}
+  else{if(la<=0)return null;sib={a:la-1,e:la};}
+  const U=L.slice(s0,e0),S=L.slice(sib.a,sib.e),lo=Math.min(s0,sib.a),hi=Math.max(e0,sib.e);
+  const M=d<0?U.concat(S):S.concat(U),N=L.slice(0,lo).concat(M,L.slice(hi)),u0=d<0?lo:lo+S.length;
+  // La liste garde son premier numéro : celui de la ligne qui ouvrait la paire passe à celle qui l'ouvre maintenant.
+  {const rx=/^(\s*)(\d{1,3})([.)]\s)/,m0=rx.exec(L[lo]),m1=rx.exec(N[lo]);if(m0&&m1&&m0[1]===m1[1])N[lo]=m1[1]+m0[2]+N[lo].slice(m1[1].length+m1[2].length);}
+  mdOlFix(N,[u0,d<0?lo+U.length:lo]);
+  const c0=x=>x?N.slice(0,x).join('\n').length+1:0,o0=x=>x?L.slice(0,x).join('\n').length+1:0,sh=c0(u0)-o0(s0);
+  return {v:N.join('\n'),a:a+sh,b:b+sh};}
 function mdOlFix(L,T){const dans=l=>MD_LITEM_RX.test(l)||/^\s+\S/.test(l)||!l.trim(),vu=new Set();
   T.forEach(t=>[t-1,t].forEach(s=>{if(s<0||s>=L.length||vu.has(s)||!L[s].trim()||!dans(L[s]))return;let a=s,e=s;while(a>0&&dans(L[a-1]))a--;while(e+1<L.length&&dans(L[e+1]))e++;
     const cnt=new Map();for(let i=a;i<=e;i++){vu.add(i);const m=L[i].match(/^(\s*)(?:([-*+])|(\d{1,3})([.)]))\s+/);if(!m)continue;const d=m[1].length;
@@ -26516,20 +26588,33 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
         if(vide()!==z0)around();}   // A1171 : un bloc vidé sort des rangs — ses voisins se renumérotent, lui ne bouge pas
       // Les pastilles suivent le texte : un registre retapé à la main s'allume, un encadré défait les retire.
       const w=t.closest('.mdb');w.querySelectorAll('.mdb-tools,.mdb-imgv').forEach(x=>x.remove());w.insertAdjacentHTML('afterbegin',mdBlkToolsHtml(t.value,p));});
-    t.addEventListener('keydown',e=>{if(e.key==='Escape'||(e.key==='Enter'&&(e.metaKey||e.ctrlKey))){e.preventDefault();e.stopPropagation();close();return;}
+    t.addEventListener('keydown',e=>{if(slashKey(t,e))return;   // A1267 : la palette « / » ouverte a la main sur ↑ ↓ ← → Entrée Échap
+      if(e.key==='Escape'||(e.key==='Enter'&&(e.metaKey||e.ctrlKey))){e.preventDefault();e.stopPropagation();close();return;}
       if(e.isComposing||e.keyCode===229)return;
       /* A1244 — AU CLAVIER, D'UN BLOC À L'AUTRE : ↑ au tout début et ↓ à la toute fin franchissent le bord du bloc (un
          tableau, qui s'ouvre dans sa grille, est sauté) ; ⌥↑ ⌥↓ déplacent le bloc ouvert d'un cran, ⌘⇧D le duplique ;
          Entrée dans le paragraphe neuf resté vide le referme. */
       if((e.key==='ArrowUp'||e.key==='ArrowDown')&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey){const d=e.key==='ArrowUp'?-1:1;
         if(e.altKey){e.preventDefault();e.stopPropagation();nudge(d);return;}
-        const [a,b]=selBounds(t);if(a===b&&a===(d<0?0:t.value.length)&&hop(d)){e.preventDefault();e.stopPropagation();return;}}
+        /* A1263 — LE BORD EST LA LIGNE VUE, PAS LE CARACTÈRE : ↑ sur la première ligne AFFICHÉE du bloc (et ↓ sur la dernière)
+           franchit le bord d'un seul appui, comme tout éditeur à blocs ; le curseur garde sa colonne (`x`) dans le bloc
+           voisin. Sans mesure possible (texte très long), la règle d'A1244 : au tout début, à la toute fin. */
+        const [a,b]=selBounds(t);if(a===b){const P=mdCaretPts(t),lh=parseFloat(getComputedStyle(t).lineHeight)||20,bord=d<0?0:t.value.length;
+          const sur=P?Math.abs(P.top[a]-P.top[bord])<lh/2:a===bord;
+          if(sur&&hop(d,P?(hopX&&hopX.i===open&&hopX.c===a?hopX.x:P.left[a]):null)){e.preventDefault();e.stopPropagation();return;}}}   // la colonne VISÉE survit aux franchissements successifs
       if((e.key==='d'||e.key==='D')&&(e.metaKey||e.ctrlKey)&&e.shiftKey&&!e.altKey&&!vopen&&!vide()){e.preventDefault();e.stopPropagation();said();apply(mdBlkDup(p.body,open));return;}
       if(e.key==='Enter'&&!e.shiftKey&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&vopen&&!t.value.trim()){e.preventDefault();e.stopPropagation();close();return;}
       // A829 : ⌘Z dans le bloc ouvert par une coupe, avant toute frappe — la coupe se défait d'un coup (anneau de l'éditeur).
       if((e.key==='z'||e.key==='Z')&&(e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&undoVal!=null&&t.value===undoVal&&_edUndo.length){e.preventDefault();e.stopPropagation();undoVal=null;edUndoDo();return;}
       if(e.key==='Enter'&&!e.altKey){entKd=performance.now();enter(t,e,e.shiftKey);}
       if(e.key==='Tab'&&!e.shiftKey&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&attach(t,e))return;   // A1241
+      /* A1262 — TAB HORS D'UNE LISTE TERMINE LE BLOC ET PASSE AU SUIVANT : le focus allait à la poignée invisible du bloc,
+         qui restait ouvert. Le bloc se referme (« Terminé ») et le crayon du suivant prend le focus (⇧Tab : du précédent) ;
+         Entrée l'ouvre. Dans une liste, Tab garde son rôle (niveau, A809) ; sous une liste, il rattache (A1241). */
+      if(e.key==='Tab'&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.defaultPrevented){e.preventDefault();e.stopPropagation();
+        const i=open,d=e.shiftKey?-1:1;close();const R=mdBlockRanges(p.body),j=Math.max(0,Math.min(R.length-1,i+d)),
+        k=doc.querySelector('[data-mdbopen="'+j+'"]')||doc.querySelector('[data-mdbopen="'+i+'"]');
+        if(k){k.focus({preventScroll:true});k.scrollIntoView({block:'nearest'});}return;}
       // A832 : Effacer au début du bloc. Un appui neuf lève la garde ; une répétition qui suit un franchissement est absorbée.
       if(e.key==='Backspace'&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){const now=performance.now();bsKd=now;
         if(e.repeat&&now<bsGuard){e.preventDefault();bsGuard=now+400;return;}if(!e.repeat)bsGuard=0;back(t,e,e.repeat);}});
@@ -26543,6 +26628,7 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
       if(mdListEnter(t)){e.preventDefault();enter(t,{preventDefault(){},defaultPrevented:true},false);return;}
       enter(t,e,false);});
     t.addEventListener('paste',()=>{pasted=true;});
+    t.addEventListener('input',()=>slashSync(t));   // A1267 : après la mise à jour du bloc (le paragraphe vide d'Entrée est alors entré dans le texte)
     if(sel!==false){t.focus({preventScroll:true});const n=t.value.length,[x,y]=Array.isArray(sel)?sel:[n,n];t.setSelectionRange(x,y);
       const b=t.closest('.mdb'),q=b.getBoundingClientRect();if(!(tap&&(tap.y!=null||tap.y0!=null))&&(q.top<70||q.bottom>innerHeight-80))b.scrollIntoView({block:'center'});
       if(tap&&(tap.y!=null||tap.y0!=null))mdOpenKeep(t,tap);}};
@@ -26558,8 +26644,15 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
     if(y0!=null&&p.body===v0){const k=doc.querySelector('.mdb[data-mdb="'+i+'"]'),d=k?k.getBoundingClientRect().top-y0:0;if(Math.abs(d)>2&&Math.abs(d)<innerHeight/2)scrollBy(0,d/z);}
     const b=doc.querySelector('[data-mdbopen="'+i+'"]');if(b)b.focus({preventScroll:true});};
   // A1244 : passer au bloc voisin (curseur au bord qu'on vient de franchir), déplacer le bloc ouvert d'un cran.
-  const hop=d=>{if(vopen||vide()||!blk)return false;const R=mdBlockRanges(p.body);let j=open+d;while(R[j]&&/^(tbl|img|vid)$/.test(R[j].t))j+=d;if(!R[j])return false;   // A1258 : ni un média seul
-    const c=d<0?lines().slice(R[j].a,R[j].e).join('\n').length:0;openAt(j,[c,c]);return true;};
+  const hop=(d,x)=>{if(vopen||vide()||!blk)return false;const R=mdBlockRanges(p.body);let j=open+d;while(R[j]&&/^(tbl|img|vid)$/.test(R[j].t))j+=d;if(!R[j])return false;   // A1258 : ni un média seul
+    const c=d<0?lines().slice(R[j].a,R[j].e).join('\n').length:0;openAt(j,[c,c]);
+    // A1263 : la colonne suit — sur la dernière ligne vue du bloc d'au-dessus (la première de celui d'en dessous), le caractère le plus proche de `x`.
+    const t=x==null?null:doc.querySelector('.mdb-ta'),P=t&&mdCaretPts(t);
+    if(P){const lh=parseFloat(getComputedStyle(t).lineHeight)||20,y=P.top[c];let m=c,dm=Infinity;
+      for(let i=0;i<P.top.length;i++)if(Math.abs(P.top[i]-y)<lh/2){const dd=Math.abs(P.left[i]-x);if(dd<dm){dm=dd;m=i;}}
+      t.setSelectionRange(m,m);hopX={i:open,c:m,x};}
+    return true;};
+  let hopX=null;   // A1263 : la colonne visée, gardée tant que le curseur n'a pas bougé depuis le dernier franchissement
   const nudge=d=>{if(vopen||vide()||!blk)return;const t=doc.querySelector('.mdb-ta'),[a,b]=selBounds(t),r=mdBlkMoveTo(p.body,open,d<0?open-1:open+2);if(!r)return;
     said();pasted=false;edUndoNote();push(r.v);edUndoNote();open=r.i;paint([a,b]);};
   /* A813 — LE BLOC S'OUVRE SUR PLACE : `tap` (posé par le toucher, `mdTapAt`) dit où le texte rendu commençait et où
@@ -26632,6 +26725,40 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
         if(v==='sel'){said();sel=new Set([i]);selMode=true;anchor=i;return selPaint();}
         if(v==='dup')return apply(mdBlkDup(p.body,i));
         if(v==='del'){apply(mdBlkDel(p.body,i),-1);toast('Bloc supprimé — ↶ pour annuler.',4000,true);}}});};
+  /* A1267 — « / » AU DÉBUT D'UN BLOC VIDE : LA GRILLE DES TYPES, SOUS LE BLOC (le geste de Notion et de Craft). Elle
+     reprend les dix pastilles de la poignée (A836), titrée « Changer ce bloc en… » ; ce qu'on tape après la barre filtre,
+     Entrée prend la pastille marquée (la première), ↑ ↓ ← → la déplacent, Échap ferme et garde le texte. Elle n'existe
+     qu'au début d'un bloc VIDE : « mg/kg », « 1/2 » ne l'ouvrent jamais. Partout DANS LE BLOC, jamais en feuille du bas :
+     au téléphone, le clavier reste ouvert et le filtre marche (un toucher sur une pastille ne prend pas le focus). */
+  let slash=null,slashK=0;
+  const slashNorm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const slashOpts=q=>{q=slashNorm(q);const hx={'#':'h1','##':'h','###':'h3'}[q];
+    return MD_BLK_NEW.filter(([v,n])=>!q||(hx?v===hx:(slashNorm(n)+' '+slashNorm(MD_BLK_COURT[v]||'')).split(/[\s']+/).some(w=>w.startsWith(q))));};
+  const slashOff=()=>{if(slash&&slash.isConnected)slash.remove();slash=null;};
+  const slashSync=t=>{if(slash&&!slash.isConnected)slash=null;const m=/^\/([^\s/]{0,24})$/.exec(t.value);
+    if(!m||(!slash&&t.value!=='/')){slashOff();return;}   // s'ouvre à la barre tapée dans le bloc vide ; vit tant qu'on filtre
+    const O=slashOpts(m[1]);if(!slash){slashK=0;slash=document.createElement('div');slash.className='mdb-slash';slash.setAttribute('role','listbox');slash.setAttribute('aria-label','Changer ce bloc en…');
+      slash.addEventListener('pointerdown',e=>e.preventDefault());   // le champ garde le focus (et le clavier du téléphone)
+      slash.addEventListener('click',e=>{const b=e.target.closest('[data-slash]');if(b)slashPick(b.dataset.slash);});
+      t.closest('.mdb').appendChild(slash);}
+    slashK=Math.max(0,Math.min(slashK,O.length-1));
+    slash.innerHTML=`<p class="mdb-slash-t">Changer ce bloc en…${clavierFin()?'<span> · Entrée choisit, Échap garde « /'+esc(m[1])+' »</span>':''}</p>`
+      +(O.length?`<div class="mm-grid">${O.map(([v,n],k)=>`<button type="button" class="mm-gc${k===slashK?' on':''}" role="option" aria-selected="${k===slashK}" data-slash="${v}" title="${esc(n)}" tabindex="-1">${mdBlkIc(v,16)}<span>${esc(MD_BLK_COURT[v]||n)}</span></button>`).join('')}</div>`
+        :`<p class="mdb-slash-v">Aucun type ne commence par « ${esc(m[1])} ».</p>`);
+  };
+  const slashKey=(t,e)=>{if(!slash||!slash.isConnected)return false;const B=[...slash.querySelectorAll('[data-slash]')];
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();slashOff();return true;}
+    if(e.key==='Enter'&&!e.shiftKey&&!e.altKey){e.preventDefault();e.stopPropagation();if(B[slashK])slashPick(B[slashK].dataset.slash);return true;}
+    const d={ArrowRight:1,ArrowLeft:-1,ArrowDown:5,ArrowUp:-5}[e.key];
+    if(d&&!e.shiftKey&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&B.length){e.preventDefault();e.stopPropagation();slashK=Math.max(0,Math.min(B.length-1,slashK+d));
+      B.forEach((b,k)=>{b.classList.toggle('on',k===slashK);b.setAttribute('aria-selected',k===slashK?'true':'false');});return true;}
+    return false;};
+  const slashPick=v=>{const t=doc.querySelector('.mdb-ta'),T=MD_BLK_NEW.find(x=>x[0]===v);slashOff();if(!t||!T)return;
+    if(v==='img'){const i=open;mdSplice(t,0,t.value.length,'');close();addType('img',i-1);return;}
+    mdSplice(t,0,t.value.length,T[3]);
+    if(v==='hr'){close();return;}
+    const ph=MD_BLK_PH[v],k=ph?T[3].lastIndexOf(ph):-1;if(k>=0)t.setSelectionRange(k,k+ph.length);
+    if(v==='tbl'){t.setSelectionRange(0,0);mdTblOpen(t,{p,onEnd:gridEnd});}};
   const addType=(v,i)=>{const T=MD_BLK_NEW.find(x=>x[0]===v);if(!T)return;
       if(v==='img'){const R=mdBlockRanges(p.body),c=i<0||!R.length?0:l2c(R[Math.min(i,R.length-1)].e);ta.setSelectionRange(c,c);
         pickFile('image',files=>pImgTaker(p,ta)(files),true);return;}
@@ -26800,7 +26927,14 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
     {const s=getSelection(),bb=e.target.closest&&e.target.closest('.mdb:not(.on)');
      if(bb&&s&&!s.isCollapsed&&String(s).trim()&&bb.contains(s.anchorNode)){e.preventDefault();return;}}
     {const b=e.target.closest('.mdb:not(.on)');const mod=e.shiftKey||e.metaKey||e.ctrlKey;
-      if(b&&(mod||selMode)&&!e.target.closest('button:not(.mdb-ed)')){e.preventDefault();e.stopPropagation();const i=+b.dataset.mdb;
+      if(b&&(mod||selMode)&&!e.target.closest('button:not(.mdb-ed)')){e.preventDefault();e.stopPropagation();let i=+b.dataset.mdb;
+        /* A1265 — MAJ-CLIC OU ⌘-CLIC, UN BLOC ÉTANT OUVERT : la sélection part du bloc ouvert (comme d'un curseur dans un
+           traitement de texte) — il se referme et entre dans la sélection ; le clic ne prenait que le bloc touché. Les
+           blocs sont retrouvés par leur première ligne : refermer peut retirer un paragraphe vide, ou découper un collage. */
+        if(open>=0){const R=mdBlockRanges(p.body),ca=R[i]?R[i].a:-1,L0=lines().length,oa=vopen||vide()||!blk?null:blk.a,ba=blk?blk.a:-1;
+          said();dropEmpty();open=-1;paint(false);const dl=L0-lines().length,R2=mdBlockRanges(p.body);
+          i=R2.findIndex(r=>r.a===(ba>=0&&ba<ca?ca-dl:ca));if(i<0)return;
+          const oj=oa==null?-1:R2.findIndex(r=>r.a===oa);if(oj>=0&&oj!==i){sel=new Set([oj]);anchor=oj;}else anchor=-1;}
         if(e.shiftKey&&anchor>=0){const [a,z]=[Math.min(anchor,i),Math.max(anchor,i)];for(let k=a;k<=z;k++)sel.add(k);}
         else{if(sel.has(i))sel.delete(i);else sel.add(i);anchor=i;}
         try{getSelection().removeAllRanges();}catch(x){}return selPaint();}
@@ -27096,6 +27230,18 @@ function mdLineTops(ta,lns){const d=document.createElement('div'),cs=getComputed
   d.setAttribute('aria-hidden','true');document.body.appendChild(d);const o=Object.create(null);
   d.querySelectorAll('i[data-k]').forEach(x=>{o[x.dataset.k]=x.offsetTop-parseFloat(cs.paddingTop);});d.remove();
   return lns.map(n=>o[n]==null?Infinity:o[n]);}
+/* A1263 — OÙ S'AFFICHE CHAQUE POSITION DU CURSEUR, en une mesure : un double du champ (mêmes métriques qu'A546), un <span>
+   par caractère ; la position i est le coin haut-gauche du caractère i (celui qui ouvre une ligne repliée est bien sur la
+   ligne suivante), la fin du texte un repère sans largeur. `null` au-delà de 6 000 caractères : l'appelant garde la règle
+   au caractère. */
+function mdCaretPts(ta){const v=ta.value;if(v.length>6000)return null;const d=document.createElement('div'),cs=getComputedStyle(ta);
+  ['boxSizing','paddingLeft','paddingRight','paddingTop','borderLeftWidth','borderRightWidth','borderTopWidth','fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','overflowWrap','wordBreak','tabSize'].forEach(k=>d.style[k]=cs[k]);
+  Object.assign(d.style,{position:'absolute',visibility:'hidden',left:'-9999px',top:'0',whiteSpace:'pre-wrap',borderStyle:'solid',borderColor:'transparent'});
+  d.style.width=ta.clientWidth+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth)+'px';
+  let h='';for(let i=0;i<v.length;i++){const c=v.charCodeAt(i),pair=c>=0xD800&&c<0xDC00&&i+1<v.length;h+='<span>'+esc(pair?v.slice(i,i+2):v[i])+'</span>';if(pair){h+='<b hidden></b>';i++;}}
+  d.innerHTML=h+'<span>\u200b</span>';d.setAttribute('aria-hidden','true');document.body.appendChild(d);
+  const top=[],left=[];for(const x of d.children){if(x.tagName==='B'){top.push(top[top.length-1]);left.push(left[left.length-1]);continue;}top.push(x.offsetTop);left.push(x.offsetLeft);}
+  d.remove();return{top,left};}
 /* `sc` : le défileur du rendu ; `pv` : le rendu (porteur des `data-ln`) ; `off` : le retrait du haut du défileur où
    doit tomber le bloc (A593 : bordure + marge intérieure, les mêmes que le champ — la ligne et son bloc à la même
    hauteur). Les rectangles sont en px VISUELS : divisés par zoomF() (règle 10) avant d'entrer dans un scrollTop. */
@@ -27674,6 +27820,7 @@ function mdTableMd(t){const n=Math.max(1,t.head.length),cell=c=>String(c==null?'
 let _mdTw=null;
 const mdToolEl=()=>document.getElementById('mdToolModal');
 // A1250 : un raccourci clavier ne se cite que là où il y a un clavier (pointeur fin, sans écran tactile).
+const kbdMod=()=>/Mac|iPhone|iPad|iPod/i.test((navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||navigator.userAgent||'')?'⌘':'Ctrl ';   // A1264
 const clavierFin=()=>matchMedia('(hover:hover) and (pointer:fine)').matches&&!navigator.maxTouchPoints;
 function mdToolOpen(title,body,foot,o){o=o||{};document.querySelectorAll('.toast[data-g]').forEach(x=>x.remove());   /* A1250 : l'accusé d'un geste ne reste pas sur la fenêtre */document.getElementById('mdToolTitle').textContent=title;
   document.getElementById('mdToolBody').innerHTML=body;document.getElementById('mdToolFoot').innerHTML=foot;
@@ -28356,7 +28503,7 @@ function mdHlHtml(body,lint,imgs){const v=String(body||''),C=new Uint8Array(v.le
       // A607 : TOUT marqueur d'emphase se grise — « * », « *** », « ~~ » — pas seulement « ** » (le 3ᵉ astérisque de
       // « *** » restait à l'encre du texte : « il y en a un qui devient blanc »).
       for(const x of l.matchAll(/\*+|~~|==|`|!?\[(?=[^\]\n]{0,400}\]\()|\]\([^)\s]*\)|\{(?:width|align)=[^}\n]{0,40}\}/g))set(x.index,x[0].length,1);   // A819 : l'attribut d'un média aussi
-      // A814 : le texte en gras porte sa marque (`hl-b`) — le bloc ouvert le noircit ; le calque du Markdown entier, non.
+      // A814 : le texte en gras porte sa marque (`hl-b`) — le bloc ouvert le noircit, et le calque du Markdown entier depuis A1261.
       for(const x of l.matchAll(/\*\*(?=\S)([^*\n]{1,400}?)\*\*/g))set(x.index+2,x[1].length,128);}
     else set(0,l.length,1);
     o+=l.length+1;});
@@ -28607,7 +28754,17 @@ function renderProtocolEdit(){
       const r=mdListBack(v,a);if(r){e.preventDefault();mdSplice(f,r.from,r.to,r.seg,r.sa,r.sb);lvlPaint(f);}});
     f.addEventListener('keydown',e=>{if(e.isComposing)return;
       const mod=(e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey,k=mod&&{b:'b',i:'i',k:'link'}[e.key.toLowerCase()];
-      if(k){e.preventDefault();act=f;tool(k);}
+      /* A1264 — LE TYPE DU BLOC AU CLAVIER : ⌘⌥0 texte, ⌘⌥1 · 2 · 3 les titres, ⌘⇧8 puces, ⌘⇧7 numéros (les touches de
+         Google Docs et de Notion). Lu sur `code` (une disposition AZERTY tape les chiffres avec ⇧) ; Ctrl+Alt hors Mac est
+         AltGr sur bien des claviers : il n'agit que si la touche rend le chiffre lui-même, jamais « @ » ou « } ». */
+      const cm=(e.metaKey||e.ctrlKey),dg=/^Digit([0-9])$/.exec(e.code||''),ty=cm&&dg&&(e.altKey&&!e.shiftKey&&+dg[1]<=3&&(e.metaKey||e.key===dg[1])?(+dg[1]?'tp'+dg[1]:'p')
+        :e.shiftKey&&!e.altKey&&(dg[1]==='8'||dg[1]==='7')?(dg[1]==='8'?'tul':'tol'):null);
+      if(ty){e.preventDefault();e.stopPropagation();act=f;tool(ty);}
+      else if(f===ta&&e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();   // A1266
+        const [a,b,v]=selBounds(f),r=mdLineMove(v,a,b,e.key==='ArrowUp'?-1:1);if(!r)return;
+        const w=r.v;let i=0;while(i<v.length&&i<w.length&&v[i]===w[i])i++;let q=0;while(q<v.length-i&&q<w.length-i&&v[v.length-1-q]===w[w.length-1-q])q++;
+        mdSplice(f,i,v.length-q,w.slice(i,w.length-q),r.a,r.b);}
+      else if(k){e.preventDefault();act=f;tool(k);}
       else if(e.key==='Enter'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey){if(mdListEnter(f))e.preventDefault();}
       else if(e.key==='Tab'&&!e.metaKey&&!e.ctrlKey&&!e.altKey){if(mdListIndent(f,e.shiftKey))e.preventDefault();}});
     // Coller depuis Word ou un PDF : la mise en forme reconnue est proposée avant d'insérer (v5.44).
@@ -50111,7 +50268,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,
