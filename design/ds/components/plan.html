@@ -10040,7 +10040,7 @@
   .mm-gc .mdt-hx,.mm-gc svg{color:var(--act)}
   /* A1267 — la palette « / » d'un bloc vide : DANS le bloc, sous le champ (jamais une feuille : le clavier du téléphone
      reste ouvert) ; la pastille que prendra Entrée porte le contour d'action. */
-  .mdb-slash{margin:6px 0 2px;padding:8px 0 2px;border-top:1px solid var(--line)}
+  .mdb-slash{order:2;margin:6px 0 2px;padding:8px 0 2px;border-top:1px solid var(--line)}   /* le champ porte `order:1` dans le bloc ouvert (colonne flexible) */
   .mdb-slash .mm-grid{padding:4px 0 6px}
   .mdb-slash-t{margin:0;font:700 var(--t-meta)/1.3 var(--f-ui);color:var(--ink-2)}
   .mdb-slash-t span{font-weight:500}

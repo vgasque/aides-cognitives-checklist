@@ -19937,14 +19937,14 @@ await sec('Éditeur · A1261-A1268 Markdown en graisse normale, Tab, ↑ ↓ à 
   await page.keyboard.press('Escape');await calme(page,200);
   // A1267 — « / » dans un bloc vide
   await ouvrir(page,4);await page.keyboard.press('End');await page.keyboard.press('Enter');await calme(page,200);await page.keyboard.type('/');await calme(page,200);
-  const s0=await page.evaluate(()=>{const s=document.querySelector('#mdDoc .mdb.on .mdb-slash');return s?{n:s.querySelectorAll('[data-slash]').length,t:s.querySelector('.mdb-slash-t').textContent}:null;});
+  const s0=await page.evaluate(()=>{const s=document.querySelector('#mdDoc .mdb.on .mdb-slash'),t=document.querySelector('#mdDoc .mdb.on .mdb-ta');return s?{n:s.querySelectorAll('[data-slash]').length,t:s.querySelector('.mdb-slash-t').textContent,sous:s.getBoundingClientRect().top>=t.getBoundingClientRect().bottom}:null;});
   await page.keyboard.type('ti');await calme(page,150);const s1=await page.evaluate(()=>[...document.querySelectorAll('.mdb-slash [data-slash]')].map(b=>b.dataset.slash+(b.classList.contains('on')?'*':'')).join(','));
   await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');await calme(page,250);await page.keyboard.type('Neuf');const s2=await etat(page);
   await page.keyboard.press('Escape');await calme(page,200);
   await ouvrir(page,1);await page.keyboard.press('End');await page.keyboard.type(' 3 mg/kg');await calme(page,150);const s3=await page.evaluate(()=>!!document.querySelector('.mdb-slash'));
   await page.keyboard.press('Escape');await calme(page,200);
-  t('A1267 · « / » au début d’un bloc vide : « Changer ce bloc en… » et les dix types ; « ti » filtre, → puis Entrée choisit, le mot à remplacer sélectionné ; « mg/kg » n’ouvre rien',
-    !!s0&&s0.n===10&&/^Changer ce bloc en…/.test(s0.t)&&s1==='h1*,h'&&s2.corps.split('\n\n')[5]==='## Neuf'&&s2.champ&&!s3,JSON.stringify([s0,s1,s2.corps.split('\n\n')[5],s3]));
+  t('A1267 · « / » au début d’un bloc vide : « Changer ce bloc en… » et les dix types, SOUS le champ ; « ti » filtre, → puis Entrée choisit, le mot à remplacer sélectionné ; « mg/kg » n’ouvre rien',
+    !!s0&&s0.n===10&&s0.sous&&/^Changer ce bloc en…/.test(s0.t)&&s1==='h1*,h'&&s2.corps.split('\n\n')[5]==='## Neuf'&&s2.champ&&!s3,JSON.stringify([s0,s1,s2.corps.split('\n\n')[5],s3]));
   // A1265 — Maj-clic avec un bloc ouvert : la plage part du bloc ouvert
   await ouvrir(page,1);
   {const r=await page.evaluate(()=>{const x=document.querySelector('#mdDoc .mdb[data-mdb="3"]').getBoundingClientRect();return {x:x.left+40,y:x.top+8};});
