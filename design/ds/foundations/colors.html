@@ -1124,6 +1124,11 @@
   .pg-top :is(.pg-btn,.sel-tog)::after{content:"";position:absolute;inset:-2px}   /* 40 dessinés, 44 de cible (zone haute) */
   .pg-ttl{margin:2px 4px 12px;font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:var(--ink);text-wrap:balance}
   html.zw360 .pg-ttl{font-size:28px}
+  /* A1260 — À 320 PX ET 130 % (246 px de mise en page), « Sélectionner » et « ＋ Créer » demandaient 222 px pour 194 :
+     « Créer » sortait de 13 px par la droite (accueil filtré sur « Aides »). Les deux boutons se resserrent (rembourrage
+     10, icône à 4), la rangée aussi (4) — la hauteur et la cible ne bougent pas. */
+  html.zw300 .pg-top{gap:4px}
+  html.zw300 .pg-top :is(.pg-btn,.sel-tog){gap:4px;padding:0 10px}
   /* A545 — le titre choisit : la ligne du titre porte le sélecteur (le titre lui-même) et « Affichage » en rond. */
   .pg-pick{display:flex;align-items:flex-start;gap:12px;margin:2px 0 12px}
   .pg-pl{flex:1;min-width:0}
@@ -1621,6 +1626,11 @@
      réserve deux lignes, pour que la hauteur ne dépende pas du mot (A9). */
   html.zw360 .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key{flex:1 1 0}
   html.zw360 .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key .dp-lbl{min-height:2.2em}
+  /* A1259 — AU DERNIER CRAN, « HORODATER » SE RESSERRE AUSSI SOUS 360 PX EFFECTIFS (étend A1103). Les bases égales
+     partageaient la place de « Fin » et « Tout voir » (44 px chacune) à parts égales entre « Horodater » (55 px de mot) et
+     le nom d'une complication : « Bronchospasme » (86 px) était coupé dans 79 px à 360 × 130 et dans 85 à 375 × 130. La
+     base de « Horodater » prend son mot nu, comme au-dessus de 360 ; le nom de la complication prend le reste. */
+  html.zw360 #sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex:0 1 calc(5.4 * var(--t-cap) + 2px)}
   /* « Complications » + le nombre en pastille sur l'éclair (A571 : « Complications · 3 » se coupait avant « · 3 »). */
   .sd-key .dp-bdg{position:absolute;top:-6px;left:13px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--warn-sys);color:var(--sys);font-size:var(--t-cap);font-weight:800;line-height:16px;text-align:center;font-variant-numeric:tabular-nums}
   .sd-key[hidden]{display:none}
