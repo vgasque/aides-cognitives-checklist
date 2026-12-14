@@ -1629,8 +1629,8 @@
   /* A1259 — AU DERNIER CRAN, « HORODATER » SE RESSERRE AUSSI SOUS 360 PX EFFECTIFS (étend A1103). Les bases égales
      partageaient la place de « Fin » et « Tout voir » (44 px chacune) à parts égales entre « Horodater » (55 px de mot) et
      le nom d'une complication : « Bronchospasme » (86 px) était coupé dans 79 px à 360 × 130 et dans 85 à 375 × 130. La
-     base de « Horodater » prend son mot nu, comme au-dessus de 360 ; le nom de la complication prend le reste. */
-  html.zw360 #sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex:0 1 calc(5.4 * var(--t-cap) + 2px)}
+     base de « Horodater » prend son mot nu (5,75 × et non 5,4 : la CI rend les mots ~8 % plus larges, A568), le nom de la complication prend le reste. */
+  html.zw360 #sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex:0 1 calc(5.75 * var(--t-cap) + 2px)}
   /* « Complications » + le nombre en pastille sur l'éclair (A571 : « Complications · 3 » se coupait avant « · 3 »). */
   .sd-key .dp-bdg{position:absolute;top:-6px;left:13px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--warn-sys);color:var(--sys);font-size:var(--t-cap);font-weight:800;line-height:16px;text-align:center;font-variant-numeric:tabular-nums}
   .sd-key[hidden]{display:none}
