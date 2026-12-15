@@ -1246,7 +1246,7 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('iaCas : situation et question, paragraphes gardés, espaces resserrés', JSON.stringify(A.iaCas({situation:S.replace(' est pâle','   est pâle'),question:'Que faites-vous  maintenant ?',pirate:'x'})), JSON.stringify({situation:S,question:'Que faites-vous maintenant ?'}));
     eq('iaCas : les constantes et la biologie passent (mmHg, /min, %, °C, mmol/L, g/L, g/dL, mg/L)', !!A.iaCas({situation:S+' Glycémie 1,1 g/L, lactate 4 mmol/L, Hb 9 g/dL, CRP 120 mg/L.'}).situation, true);
     eq('iaCas : une dose ou un volume → le cas entier est refusé', [A.iaCas({situation:S+' Il a reçu 0,5 mg d’adrénaline.'}).err,A.iaCas({situation:S+' Remplissage de 500 mL.'}).err,A.iaCas({situation:S,question:'Donnez-vous 1 g ?'}).err].join('|'), 'dose|dose|dose');
-    eq('iaCas : trop court ou absent → rien ; question absente → « Que faites-vous ? »', [A.iaCas({situation:'Un patient.'}),A.iaCas(null),A.iaCas({situation:S}).question].join('|'), '||Que faites-vous ?');
+    eq('iaCas : trop court ou absent → rien ; question absente → « Que faites-vous ? »', [A.iaCas({situation:'Un patient.'}),A.iaCas(null),A.iaCas({situation:S}).question].join('|'), '||Que faites-vous ?');
     const P=A.iaPrompt('cas',{lieu:'SMUR',texte:'T'},'');
     eq('iaPrompt (cas) : la consigne par défaut, les règles, le lieu, le texte', [/^Tu es un médecin urgentiste senior/.test(P),/AUCUNE dose/.test(P),/=== LIEU ===\nSMUR\n\n=== TEXTE ===\nT$/.test(P)].join('|'), 'true|true|true');
     /* A1048 — le cas ciblé sur son lieu */

@@ -139,7 +139,7 @@ const e2b=await p.evaluate(async()=>{
  document.getElementById('endSessNo').click();await new Promise(r=>setTimeout(r,250));
  return {vis,txt,ttl,encore:Runtime.exercise&&Runtime.started};});
 t('bouton « Quitter l’exercice… » sur le placard → dialogue « Terminer l’exercice ? »',
-  e2b.vis&&/Quitter l’exercice/.test(e2b.txt)&&/Terminer l’exercice \?/.test(e2b.ttl), JSON.stringify(e2b));
+  e2b.vis&&/Quitter l’exercice/.test(e2b.txt)&&/Terminer l’exercice\s\?/.test(e2b.ttl), JSON.stringify(e2b));
 t('« Poursuivre » n’interrompt rien (l’exercice continue)', e2b.encore);
 // matière pour le compte-rendu : une complication + une passe de vérification avec écart
 await p.evaluate(async()=>{

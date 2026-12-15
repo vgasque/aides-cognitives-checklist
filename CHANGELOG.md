@@ -1,5 +1,27 @@
 # Journal des modifications
 
+## [6.45.2] — 2026-12-15
+L'audit du langage design, premier lot : les règles déjà écrites, appliquées partout (A1291,
+`docs/decisions/lot-v6-45-2.md`). Rien à faire sur le serveur.
+
+- **Les intertitres en phrase, partout** (A516, A531) : « Cette semaine », « Veille », « Apprendre », « À faire, dans
+  l'ordre », « Participants », « Repères de ce bloc », « Sommaire », « Minuteurs », « Compteurs », « Journal », les
+  intertitres d'Administration, des feuilles d'une étape et d'un minuteur, de la revue et de « Créer » avec l'IA : une
+  trentaine de capitales espacées reviennent à 13,5 px, graisse 600, gris. Les étiquettes de champ prennent le bas de
+  casse partout. Dans une recherche, « Protocole » s'écrit dans la ligne à points.
+- **Un dessin par mot d'état** : « Critique », « Vigilance », « En cours », « Ici » au même interlettrage partout.
+- **La ligne sous le titre d'un protocole** se lit comme celle d'une aide : code · validation · état, d'un trait, au bord
+  du titre (plus de pastilles mono décalées).
+- **Les notes sous un groupe** à 12 px, grises, au bord du groupe : « Les résultats restent sur cet appareil. »
+  (Apprendre), la note de la veille éteinte et celle du compte ne sont plus centrées.
+- **Les comptes d'intertitre** : le nombre nu, calé à droite (« Vocabulaire du journal   0 »).
+- **La corbeille vide** dit sa durée en tête, plus au bas de l'écran.
+- **Typographie** : apostrophes courbes et « ? » derrière une espace insécable dans tout le texte affiché (une centaine de
+  chaînes chacun) — le « ? » ne part plus seul à la ligne.
+- **Deux garde-fous** : `check-caps` (les capitales réservées à 60 sélecteurs nommés : mots d'état, eyebrows, Page,
+  cockpit) et `check-typo` ; `npm run check` en compte 32.
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.45.1] — 2026-12-15
 Les écrans de l'IA ramenés aux maquettes validées (A1290, `docs/decisions/lot-v6-45-1.md`), après leur comparaison côte à
 côte (planches 8 à 10 du canevas). Rien à faire sur le serveur.
@@ -339,20 +361,4 @@ modèle.
   un passage, on tire l'image dans le document.
 - La notice de la carte le dit à la souris ; au doigt, rien ne change (« Insérer au curseur »).
 - Témoin `audit-doctrine` « A1240 », vérifié rouge sur la 6.33.0.
-
-## [6.33.0] — 2026-12-13
-Signalé à l'usage : dans l'éditeur de protocole, le glisser-déposer d'une image ne marchait plus après avoir supprimé
-ou remis une image, et une image refusait d'aller dans une liste (A1238-A1239, `docs/decisions/lot-v6-33.md`). Rien à
-faire sur le serveur ; aucun changement du modèle.
-
-- **La cause du dépôt refusé** : tirer une image ou une poignée ⠿ dans la page ouvre le « Déplacement », qui redessine
-  le document ; le signal « glisser terminé » partait alors vers l'élément disparu et l'application ne l'entendait
-  plus. Elle croyait un glisser toujours en cours et refusait, en silence, tout fichier déposé ensuite, jusqu'au
-  rechargement. Supprimer une image ou en remettre une du même nom ne jouait pas (vérifié à part).
-- **Corrigé** : la fin d'un glisser est écoutée sur l'élément tiré lui-même, un glisser annulé n'est jamais retenu,
-  et un nouveau clic efface ce qui resterait.
-- **Une image se pose dans une liste** : pendant le « Déplacement » d'une image (glissée, ou ⠿ › Déplacer), chaque
-  élément d'une liste est une destination, comme une case de tableau : il s'entoure au survol, le bandeau le nomme,
-  un lâcher ou un toucher y pose l'image, sous son texte. Un seul ↶ rend tout.
-- **Non vérifié** : WebKit (Safari, iPhone) absent du poste ; la CI le joue. À essayer sur Safari.
 
