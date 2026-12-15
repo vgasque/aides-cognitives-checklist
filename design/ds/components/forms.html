@@ -8669,14 +8669,14 @@
   /* ═══ A1289 — LE DIALOGUE ET LES ÉCHECS (planches 6-7). L'étape en échec porte « ! » en ambre (là où l'on risque de se
      tromper, règle 8 — rien n'est rouge) ; l'étape qui attend vos réponses garde le bleu d'action et porte « ? » ; la barre
      d'avancement est une estimation (bleu d'action, sur la matière de travail). Le glyphe et le mot, jamais la couleur seule. */
-  .crt-st.ko .crt-n{background:var(--warn-soft);color:var(--warn);border:1.5px solid var(--warn-line);box-sizing:border-box}
+  .crt-st.ko .crt-n,.crt-st.q .crt-n{background:var(--warn-soft);color:var(--warn);border:1.5px solid var(--warn-line);box-sizing:border-box}
   .crt-prog{height:6px;border-radius:3px;background:var(--work);border:1px solid var(--line);overflow:hidden;margin-top:2px}
   .crt-prog>span{display:block;height:100%;width:0;background:var(--act);border-radius:3px}
   .ai-card .crt-qs{list-style:none;margin:8px 0 4px;padding:0;display:flex;flex-direction:column;background:var(--amb);border-radius:var(--r-3);overflow:hidden}
   .crt-q{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
   .crt-q:last-child{border-bottom:0}
-  .ai-card .crt-qq{margin:0;font-size:var(--t-body);line-height:1.45;color:var(--ink)}
-  .ai-card .crt-qp{margin:0;font-size:var(--t-meta);line-height:1.45;color:var(--ink-2)}
+  .ai-card .crt-qq{margin:0;font-size:var(--t-body);font-weight:700;line-height:1.45;color:var(--ink)}
+  .ai-card .crt-qp{margin:0;font-size:var(--t-body);line-height:1.45;color:var(--ink-2)}
   .crt-qa{display:flex;flex-wrap:wrap;gap:6px}
   .crt-ok{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--work);font-family:inherit;font-size:var(--t-meta);font-weight:700;color:var(--ink);cursor:pointer}
   .crt-ok:hover{background:var(--amb-2)}
@@ -8690,6 +8690,9 @@
   .crt-say:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .crt-sec{justify-content:center;margin-top:8px}
   .crt-sec .linkbtn{margin-left:0;min-height:32px}
+  .crt-sec.crt-ko{gap:24px}
+  .crt-sec.crt-ko .linkbtn{color:var(--ink-2);text-decoration:none;font-weight:600}
+  .crt-sec.crt-ko .linkbtn:hover{color:var(--ink);text-decoration:underline}
   .crt-rep{margin:4px 0 8px}
   .crt-rep>summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-size:var(--t-body);font-weight:600;color:var(--act)}
   /* A1277 — la source d'une aide d'après un protocole : une carte neutre, le nom et sa bibliothèque ; le chapitre. */
@@ -8715,6 +8718,17 @@
   .crt-dest .crt-dv{margin-left:auto;color:var(--ink-2)}
   .crt-part{font-size:var(--t-meta);line-height:1.45;color:var(--ink-2);background:var(--amb);border-radius:var(--r-3);padding:10px 12px;margin:8px 0}
   .crt-go{width:100%;margin-top:8px}
+  /* A1290 (planche 6 C) : l'échec se dit en ambre — là où l'on risque de se tromper (règle 8), glyphe et mots ; « Essayer
+     plutôt » en rangées ; le bouton d'une feuille de sources reste au pied, visible sans défiler (planche 1 ②). */
+  .crt-part.ko{background:var(--warn-soft);color:var(--warn)}
+  .crt-alt .crt-it{min-height:52px}
+  .crt-alt .crt-itn{font-weight:700}
+  .crt-alt .crt-chv{flex:none;margin-left:auto;color:var(--ink-2)}
+  .crt-foot{position:sticky;bottom:-4px;z-index:1;margin:8px -4px -4px;padding:8px 4px;background:var(--work);box-shadow:0 -1px 0 var(--line)}
+  .crt-foot .crt-go{margin-top:0}
+  .crt-srcc .crt-chg{flex:none;min-height:32px;padding:0 4px;border:0;background:none;font-family:inherit;font-size:var(--t-body);font-weight:600;color:var(--act);cursor:pointer}
+  .crt-srcc .crt-chg:hover{text-decoration:underline}
+  .crt-srcc .crt-chg:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:8px}
   .crt-h{margin:4px 0 12px;font-size:var(--t-step);font-weight:700;color:var(--ink)}
   /* A1282 — « À traiter » dans « Suivi › À faire ». */
   .atr-go{width:100%;border:0;background:none;font-family:inherit;text-align:left;cursor:pointer}
@@ -8750,16 +8764,20 @@
   .rv-ab{background:var(--warn-soft);border:1px solid var(--warn-line);border-radius:8px;padding:2px 8px;font-size:var(--t-meta);color:var(--warn)}
   .rv-li.rv-flash{outline:2px solid var(--act);outline-offset:-2px}
   .rv-warn{color:var(--warn)}
+  .rv-kick{display:block;font-size:var(--t-meta);font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+  #aiRevTitle{font-size:var(--t-step);line-height:1.25}
+  .rv-dout{margin-bottom:12px}
   /* A1286 : « Écrite d'après » — le protocole source d'une aide, sous sa ligne d'état ; ambre quand il a changé (règle 8 :
      là où l'on risque de se tromper — une valeur de l'aide peut ne plus être celle du protocole). */
   .src-card{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-3);font-size:var(--t-meta);color:var(--ink-2)}
   .src-card .src-p{margin:0;font-size:var(--t-body);text-align:left}
   .src-d{color:var(--ink-soft)}
-  .src-card.chg{border-color:var(--warn)}
-  .src-chg{flex-basis:100%;margin:4px 0 0;line-height:1.45}
+  .src-card{background:var(--amb);border:0}
+  .src-l{flex-basis:100%;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+  .src-chg{flex-basis:100%;margin:6px 0 0;padding:10px 12px;border-radius:var(--r-3);background:var(--warn-soft);color:var(--warn);line-height:1.45}
+  .src-chg .linkbtn{display:inline-flex;margin:4px 0 0;min-height:32px;color:var(--warn);font-weight:700;text-decoration:underline}
   .src-chg>span{color:var(--warn)}
-  .src-card .btn{margin-top:4px}
-  /* Au bureau, une section : l'intitulé en capitales, puis une carte grise de rangées (planche 3). */
+    /* Au bureau, une section : l'intitulé en capitales, puis une carte grise de rangées (planche 3). */
   .rv-g.plat{display:flex;flex-direction:column;gap:8px}
   .rv-g.plat>.rv-gh{display:flex;align-items:baseline;gap:8px}
   .rv-g.plat>.rv-gh .rv-gt{font:inherit;color:inherit}
