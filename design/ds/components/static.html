@@ -2406,6 +2406,11 @@
   .ed-anyb{margin:0 0 16px}
   .eso-h{margin:4px 16px 8px}
   .eso-fp{margin:0 0 16px}
+  /* A1273 : « Ensuite · Écrire les étapes › » sous l'Identité d'une aide sans étape (planche 4). */
+  .eso-next{margin:4px 0 16px}
+  .eso-nh{margin:0 16px 8px;font-size:var(--t-meta);color:var(--ink-2)}
+  .eso-go .eso-l{color:var(--act);font-weight:500;font-size:var(--t-item)}
+  .eso-nb{margin:8px 16px 0;font-size:var(--t-meta);color:var(--ink-2)}
   /* A808 sous A997 : « Réordonner » tient la rangée posée SOUS LE DOIGT en défilant — or le sommaire tient dans un écran,
      il n'y a rien à défiler (mesuré : la rangée finissait 96 px plus bas). Le tri donne donc de la course à la page. */
   body.view-edit.ed-som main:has(.ed-slist.es-on){min-height:calc(150dvh / var(--zf,1))}
@@ -4478,6 +4483,11 @@
   .ed-struct .eds-n{grid-row:span 2;width:24px;height:24px;border-radius:8px}
   .ed-struct .eds-t{font-size:var(--t-body);font-weight:400}
   .ed-struct .eds-c{grid-column:2;font-size:var(--t-meta);color:var(--ink-2)}
+  /* A1272 : « Vue d'ensemble » en tête de colonne, un filet avant la structure ; les touches en pied, au pointeur fin. */
+  .ed-struct .eds-sep{height:1px;background:var(--line);margin:8px 8px 10px;flex:none}
+  .ed-struct .eds-ov .eds-n{font-size:var(--t-meta)}
+  .ed-struct .eds-keys{display:none;margin:14px 8px 0;font-size:var(--t-meta);color:var(--ink-soft);line-height:1.5}
+  @media (pointer:fine){.ed-struct .eds-keys{display:block}}
   body.view-edit .eds-row.on{background:var(--primary-soft);color:var(--act)}
   body.view-edit .eds-row.on .eds-n{background:var(--act);color:var(--on-primary)}
   /* Les rangées de la colonne STRUCTURE : désaturées comme le rail de lecture — elle oriente,

@@ -334,7 +334,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-JehgP96vOTvQCiQYF64TC/qePalXm3hEBNXBn/rKFtA='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-lKXG/dKTOduk1PMg506u+kWIhtSJ4LCluH0bbAtkxBE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -2811,6 +2811,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ed-anyb{margin:0 0 16px}
   .eso-h{margin:4px 16px 8px}
   .eso-fp{margin:0 0 16px}
+  /* A1273 : « Ensuite · Écrire les étapes › » sous l'Identité d'une aide sans étape (planche 4). */
+  .eso-next{margin:4px 0 16px}
+  .eso-nh{margin:0 16px 8px;font-size:var(--t-meta);color:var(--ink-2)}
+  .eso-go .eso-l{color:var(--act);font-weight:500;font-size:var(--t-item)}
+  .eso-nb{margin:8px 16px 0;font-size:var(--t-meta);color:var(--ink-2)}
   /* A808 sous A997 : « Réordonner » tient la rangée posée SOUS LE DOIGT en défilant — or le sommaire tient dans un écran,
      il n'y a rien à défiler (mesuré : la rangée finissait 96 px plus bas). Le tri donne donc de la course à la page. */
   body.view-edit.ed-som main:has(.ed-slist.es-on){min-height:calc(150dvh / var(--zf,1))}
@@ -4883,6 +4888,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ed-struct .eds-n{grid-row:span 2;width:24px;height:24px;border-radius:8px}
   .ed-struct .eds-t{font-size:var(--t-body);font-weight:400}
   .ed-struct .eds-c{grid-column:2;font-size:var(--t-meta);color:var(--ink-2)}
+  /* A1272 : « Vue d'ensemble » en tête de colonne, un filet avant la structure ; les touches en pied, au pointeur fin. */
+  .ed-struct .eds-sep{height:1px;background:var(--line);margin:8px 8px 10px;flex:none}
+  .ed-struct .eds-ov .eds-n{font-size:var(--t-meta)}
+  .ed-struct .eds-keys{display:none;margin:14px 8px 0;font-size:var(--t-meta);color:var(--ink-soft);line-height:1.5}
+  @media (pointer:fine){.ed-struct .eds-keys{display:block}}
   body.view-edit .eds-row.on{background:var(--primary-soft);color:var(--act)}
   body.view-edit .eds-row.on .eds-n{background:var(--act);color:var(--on-primary)}
   /* Les rangées de la colonne STRUCTURE : désaturées comme le rail de lecture — elle oriente,
@@ -12654,7 +12664,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.39.0';
+const APP_VERSION='6.40.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -37187,7 +37197,10 @@ async function purgeDraftAtts(){const ids=draftNewAtts;draftNewAtts=[];
   if(!ids.length||!supportsAttachments())return;
   const ref=attCiteIds(fiches.concat(protocols));   // A768 : les vidéos aussi
   for(const id of ids){if(!ref.has(id)){try{await IDB.delAtt(id);}catch(e){}}}}
-function targetSelect(blocks,selfId,value){const opts=blocks.filter(b=>b.id!==selfId&&b.kind!=='review').map(b=>`<option value="${esc(b.id)}" ${b.id===value?'selected':''}>${esc(String(b.title||'').trim()||('Bloc sans titre ('+(blocks.indexOf(b)+1)+')'))}</option>`).join('');return `<select data-target aria-label="Bloc suivant"><option value="" ${!value?'selected':''}>— Fin / aucun —</option>${opts}</select>`;}
+/* A1274 : `neuf` (une réponse de décision) ajoute en dernier « ＋ Nouveau bloc « réponse » » — créer la suite d'une
+   réponse ne demande plus de sortir de la décision, d'ajouter un bloc en fin d'aide et de revenir le choisir. */
+function targetNeufTxt(l){l=String(l||'').trim();return '＋ Nouveau bloc'+(l?' « '+l+' »':'');}
+function targetSelect(blocks,selfId,value,neuf){const opts=blocks.filter(b=>b.id!==selfId&&b.kind!=='review').map(b=>`<option value="${esc(b.id)}" ${b.id===value?'selected':''}>${esc(String(b.title||'').trim()||('Bloc sans titre ('+(blocks.indexOf(b)+1)+')'))}</option>`).join('');return `<select data-target aria-label="Bloc suivant"><option value="" ${!value?'selected':''}>— Fin / aucun —</option>${opts}${neuf!==undefined?`<option value="__neuf" data-tneuf>${esc(targetNeufTxt(neuf))}</option>`:''}</select>`;}
 function imageEditor(b){return b.image?`<span class="imgrow"><img src="${b.image}" alt=""><button type="button" class="btn sm danger" data-bimgdel>Retirer</button></span>`:`<button type="button" class="linkbtn" data-bimg>+ Ajouter</button>`;}
 /* ═══ MK5-b (v4.64.0) — RÉORDONNER PAR « PRENDRE / POSER », DEUX TAPS, ZÉRO MAINTIEN ═══════════
    Un TAP sur la poignée ⠿ SOULÈVE l'objet et réécrit la page en CIBLES ; un TAP sur un
@@ -37278,7 +37291,17 @@ function edAdd(f,kind,pre){
   /* Q1 (v5.7) — « pre » pré-remplit l'objet créé depuis une PROPOSITION de relecture (la période
      lue dans la phrase de l'auteur). Absent partout ailleurs : la porte « ＋ » crée toujours des
      objets neutres, et c'est ce qui garantit qu'il n'y a QU'UN chemin de création. */
-  if(kind==='steps')f.blocks.push(newStepBlock(f,'do'));   // A1192
+  /* A1271 — UN BLOC NEUF SE POSE APRÈS LE BLOC OUVERT, ET S'Y RELIE. Il partait en fin d'aide et rien n'y menait : un
+     aller-retour sur le bloc d'avant pour chaque bloc ajouté. Il suit le bloc ouvert (sinon le dernier bloc du parcours) ;
+     si ce bloc n'est pas une décision, le neuf s'intercale : le bloc d'avant y mène, le neuf mène où menait le bloc d'avant.
+     Une décision n'est jamais modifiée (ses réponses sont à l'auteur). Un seul ↶ défait l'ajout et le lien. */
+  let _nb=null,_lien=null;
+  if(kind==='steps'){_nb=newStepBlock(f,'do');   // A1192
+    const bs=f.blocks,ouv=state.view==='edit'&&state.edFocus?bs.find(b=>b&&b.id===state.edFocus&&b.kind!=='review'):null;
+    const hors=edHorsParcours(f),av=ouv||bs.filter(b=>b&&b.kind!=='review'&&!hors.has(b.id)).pop()||bs.filter(b=>b&&b.kind!=='review').pop()||null;
+    if(av){bs.splice(bs.indexOf(av)+1,0,_nb);
+      if(av.kind!=='decision'){_nb.next=av.next||null;av.next=_nb.id;_lien=av;}}
+    else bs.push(_nb);}
   else if(kind==='decision')f.blocks.push({id:uid('b'),kind:'decision',title:'',question:'',image:null,options:[{label:'Oui',target:''},{label:'Non',target:''}]});
   else if(kind==='stopwatch')f.timers.push({id:uid('t'),label:'',type:'stopwatch'});
   else if(kind==='interval')f.timers.push(newTimerObj(pre&&pre.seconds));
@@ -37311,7 +37334,9 @@ function edAdd(f,kind,pre){
        repère) ; posée avant, la position était juste puis l'ancrage de défilement du navigateur la décalait d'autant —
        dans une section ouverte seule (A997), le titre de la liste sortait de l'écran (−73 px). */
     const c=r[r.length-1];if(c){edReveal(c);c.focus({preventScroll:true});edListVoir(c);}return;}
-  if(CIBLE[kind]){const r=main.querySelectorAll(CIBLE[kind]);const c=r[r.length-1];
+  if(_lien){const nom=stripBold(String(_lien.title||'').trim());
+    toast('Bloc ajouté après '+(nom?'« '+nom+' »':'le bloc précédent')+', qui y mène désormais — ↶ pour annuler.',4000,true);}
+  if(CIBLE[kind]){const r=main.querySelectorAll(_nb?'.ed-pec .blk[data-bid="'+CSS.escape(_nb.id)+'"]':CIBLE[kind]);const c=r[r.length-1];
     if(c){edReveal(c);edVoirHaut(c);
       /* A938 : un minuteur, un compteur, une complication naissent dans LEUR FEUILLE, le curseur dans le nom — la
          rangée, posée sous les couches collantes, est derrière. */
@@ -37569,7 +37594,7 @@ document.addEventListener('keydown',e=>{if(!glOn()){glSync();return;}const t=e.t
     else i=Math.max(0,Math.min(S.length-1,i+d));
     Gl.tap=false;S[i].scrollIntoView({block:'nearest'});{const r=S[i].getBoundingClientRect();if(r.top<120||r.top>innerHeight-120)scrollBy(0,(r.top-innerHeight/2)/(zoomF()||1));}
     glShow({slot:S[i],label:glLabel(S[i])});return;}
-  if((e.key==='Enter'||e.key===' ')&&Gl.cur&&!(t instanceof Element&&t.closest('button,a'))){e.preventDefault();e.stopPropagation();glPose();}},true);
+  if((e.key==='Enter'||e.key===' ')&&Gl.cur&&!(t instanceof Element&&t.closest('button,a')&&!t.closest('.grabbed,.li-pris'))){/* A1275 : la poignée de l'objet pris garde le focus — Entrée y pose aussi */e.preventDefault();e.stopPropagation();glPose();}},true);
 // 4. Au doigt : l'appui long soulève (la page défile normalement avant), puis le doigt mène la ligne.
 function glSrc(t){if(glOn())return t.closest('.grabbed,.li-pris')?()=>{}:null;
   if(document.querySelector('.ai-modal.on')||_pickClose)return null;
@@ -37618,7 +37643,7 @@ function grabOutBind(){if(window._grabOutBound)return;window._grabOutBound=true;
     if(md)md();else edGrabDrop();},true);}
 function edGrabBanner(f){
   if(!state.edGrab)return '';
-  return `<div class="ed-grab" role="status"><span class="eg-l"><b>Déplacement</b> : ${esc(edGrabLabel(f))}</span><span class="eg-h">touchez une destination</span><button type="button" class="eg-x" id="edGrabX" aria-label="Annuler le déplacement">✕</button></div>`;}
+  return `<div class="ed-grab" role="status"><span class="eg-l"><b>Déplacement</b> : ${esc(edGrabLabel(f))}</span><span class="eg-h">${matchMedia('(pointer:fine)').matches?'choisissez une destination':'touchez une destination'}</span><button type="button" class="eg-x" id="edGrabX" aria-label="Annuler le déplacement">✕</button></div>`;}
 /* Un interstice de dépôt. `at` décrit la destination : 'b:<id>:<i>' (dans un bloc, avant l'étape
    i) ou 'B:<i>' (entre deux blocs). Cible pleine largeur ≥ 44 px — c'est une cible tactile, pas
    un trait décoratif. `warn` porte le garde-fou QRH : sortir une étape ⚠ de son contexte
@@ -37919,7 +37944,7 @@ main.addEventListener('focusout',e=>{const li=e.target.closest('.blk .li');if(li
    « Bloc de départ » vivent dans « Options du bloc ». */
 function blkTopHtml(b,badge,ph,al){
   return `<div class="blk-top">${badge}<textarea rows="1" class="ta1" data-bf="title" placeholder="${ph}" aria-label="${al}">${esc(b.title)}</textarea>${blkInLoop(state.draft,b.id)?'<span class="blk-loop" title="Le parcours revient à ce bloc">↺ Se répète</span>':''}<button class="mini grab" draggable="true" data-grab="b:${esc(b.id)}" aria-label="Déplacer ce bloc" title="Déplacer le bloc — glissez-le, ou touchez puis touchez la destination">⠿</button></div>`;}
-function blockEditor(b,blocks){if(b.kind==='decision'){return `<div class="blk blk-dec${edGrabCls('b',b.id)}" data-bid="${esc(b.id)}">${blkTopHtml(b,'<span class="blk-n dec" aria-hidden="true">◆</span>','Titre (ex. Réévaluation)','Titre de la décision')}<div class="sub">Question</div><input type="text" data-bf="question" value="${esc(b.question)}" placeholder="ex. Réponse à l'adrénaline ?" aria-label="Question posée"><div class="sub">Réponses → bloc cible</div>${(b.options.length?b.options:[{label:'',target:''}]).map((o,i)=>`<div class="optedit" data-oi="${i}"><input type="text" data-of="label" value="${esc(o.label)}" placeholder="ex. Oui" aria-label="Libellé de la réponse ${i+1}">${targetSelect(blocks,b.id,o.target)}<button type="button" class="ed-ic del" data-optdel="${i}" aria-label="Supprimer la réponse">×</button></div>`).join('')}<button class="add-line" data-addopt>+ Ajouter une réponse</button>${blkOptsHtml(b,blocks)}${BLK_DEL}</div>`;}
+function blockEditor(b,blocks){if(b.kind==='decision'){return `<div class="blk blk-dec${edGrabCls('b',b.id)}" data-bid="${esc(b.id)}">${blkTopHtml(b,'<span class="blk-n dec" aria-hidden="true">◆</span>','Titre (ex. Réévaluation)','Titre de la décision')}<div class="sub">Question</div><input type="text" data-bf="question" value="${esc(b.question)}" placeholder="ex. Réponse à l'adrénaline ?" aria-label="Question posée"><div class="sub">Réponses → bloc cible</div>${(b.options.length?b.options:[{label:'',target:''}]).map((o,i)=>`<div class="optedit" data-oi="${i}"><input type="text" data-of="label" value="${esc(o.label)}" placeholder="ex. Oui" aria-label="Libellé de la réponse ${i+1}">${targetSelect(blocks,b.id,o.target,o.label||'')}<button type="button" class="ed-ic del" data-optdel="${i}" aria-label="Supprimer la réponse">×</button></div>`).join('')}<button class="add-line" data-addopt>+ Ajouter une réponse</button>${blkOptsHtml(b,blocks)}${BLK_DEL}</div>`;}
   const rev=b.kind==='review';   // A396 : une revue s'édite comme un bloc — titre, hypothèses, réglages — sans suite ni options
   return `<div class="blk${rev?' blk-rev':''}${edGrabCls('b',b.id)}" data-bid="${esc(b.id)}">${blkTopHtml(b,rev?`<span class="blk-n rev" aria-hidden="true">${uiIcon('grid',14)}</span>`:`<span class="blk-n" aria-hidden="true">${(blocks||[]).filter(x=>x&&x.kind!=='review').indexOf(b)+1}</span>`,rev?'Titre (ex. Rechercher les causes réversibles (4H / 4T))':'Titre (ex. Mesures immédiates)',rev?'Titre de la revue':'Titre du bloc')}<div class="sub">${rev?'Hypothèses':'Étapes'}</div>${(stepsOf(b).length?stepsOf(b):['']).map((s,i)=>`${(state.edGrab&&state.edGrab.kind==='s')?edDrop('b:'+b.id+':'+i,i===0?'Poser en tête':'Poser ici',edGrabIsCrit()&&state.edGrab.bid!==b.id):''}<div class="li${((bItems(b)[i]||{}).expect||'').trim()?' has-exp':''}${edGrabCls('s',b.id,i)}" data-si="${i}"><button class="mini grab li-grab" draggable="true" data-grab="s:${i}" aria-label="Déplacer l'étape ${i+1}" title="Déplacer — glissez, ou touchez puis touchez la destination">⠿</button><span class="li-fw"><textarea rows="1" class="ta1" data-sf placeholder="${rev?'Hypothèse…':'Nouvelle étape…'}" aria-label="Étape ${i+1} — ce qui se prononce"${(bItems(b)[i]||{}).review?' readonly':''}>${esc((bItems(b)[i]||{}).do||'')}</textarea></span>${stepSetBtn(b,i,s)}<textarea rows="1" class="li-exp ta1" data-sx="${i}" placeholder="${rev?'indice (facultatif)':'réponse attendue (facultatif)'}" aria-label="Étape ${i+1} — réponse attendue (facultatif)"${(bItems(b)[i]||{}).review?' hidden':''}>${esc((bItems(b)[i]||{}).expect||'')}</textarea>${edStepSum(state.draft||{},bItems(b)[i],s)}${(()=>{const nt=stepNote(s);return nt?`<span class="li-note" role="status">△ <b>Relecture</b> — ${esc(nt)}</span>`:'';})()}</div>`).join('')}${(state.edGrab&&state.edGrab.kind==='s')?edDrop('b:'+b.id+':'+(stepsOf(b).length||0),'Poser en fin',edGrabIsCrit()&&state.edGrab.bid!==b.id):''}<p class="nf-guard" data-stepguard role="status">${stepGuardTxt(stepsOf(b),'bloc')}</p><button class="add-line" data-addstep>+ Ajouter ${rev?'une hypothèse':'une étape'}</button>${rev?'':`<div class="sub">Étape suivante</div>${targetSelect(blocks,b.id,b.next)}${blkOptsHtml(b,blocks)}`}${BLK_DEL}</div>`;}
 /* ═══ A938 — MINUTEURS, COMPTEURS, COMPLICATIONS : UNE RANGÉE RÉSUMÉE, UNE FEUILLE DE RÉGLAGES ═══════════════════
@@ -38330,8 +38355,12 @@ function edStructHtml(f,o){o=o||{};
      ce qu'elle montrera. Une colonne large et vide se lit comme une panne, pas comme un état. */
   if(!bs.length)return '';
   const cx=edCxCibles(f);
-  if(!o.nohead&&esReordOn(f))return `<div class="rail-head"><span class="rail-title">Structure · ${bs.length} bloc${bs.length>1?'s':''}</span>${esReordBtn(f)}</div><div class="es-mvl">${esReordRows(f,'eds')}</div>`;   // A808
-  return (o.nohead?'':`<div class="rail-head"><span class="rail-title">Structure · ${bs.length} bloc${bs.length>1?'s':''}</span>${esReordBtn(f)}</div>`)   // A521 : l'intitulé de la maquette ; A808 : « Réordonner »
+  /* A1272 : la colonne mène aussi hors des blocs. « Vue d'ensemble » (identité, sections) en tête, allumée quand aucun
+     bloc n'est ouvert — le sommaire du téléphone ramené à une rangée ; ↑ ↓ passent d'une rangée à l'autre, Échap y revient. */
+  const ov=o.nohead?'':`<button type="button" class="eds-row eds-ov" data-edov><span class="eds-n" aria-hidden="true">≡</span><span class="eds-t">Vue d’ensemble</span><span class="eds-c">identité et sections</span></button><div class="eds-sep" aria-hidden="true"></div>`;
+  const kb=o.nohead?'':`<p class="eds-keys">↑ ↓ d’un bloc à l’autre · Échap revient à la vue d’ensemble</p>`;
+  if(!o.nohead&&esReordOn(f))return ov+`<div class="rail-head"><span class="rail-title">Structure · ${bs.length} bloc${bs.length>1?'s':''}</span>${esReordBtn(f)}</div><div class="es-mvl">${esReordRows(f,'eds')}</div>`;   // A808
+  return ov+(o.nohead?'':`<div class="rail-head"><span class="rail-title">Structure · ${bs.length} bloc${bs.length>1?'s':''}</span>${esReordBtn(f)}</div>`)   // A521 : l'intitulé de la maquette ; A808 : « Réordonner »
     /* ⚠ LE RAPPEL DES PHASES EST LA COLONNE ELLE-MÊME (demande utilisateur). Écrire une phase
        bloc par bloc sans jamais voir le découpage, c'est décider à l'aveugle : l'intertitre
        n'apparaît qu'AU CHANGEMENT de phase — c'est-à-dire là où l'auteur a effectivement décidé
@@ -38342,11 +38371,11 @@ function edStructHtml(f,o){o=o||{};
         :(clean(stepsOf(b)).length+' étape'+(clean(stepsOf(b)).length>1?'s':''));
       const ph=phaseOf(f,b.id),prev=i?phaseOf(f,bs[i-1].id):'';
       const tete=ph&&ph!==prev?`<div class="eds-ph">${esc(ph)}</div>`:'';
-      return tete+`<button type="button" class="eds-row${dec?' dec':''}" data-edgo="${esc(b.id)}"><span class="eds-n">${dec?'◆':(i+1)}</span><span class="eds-t">${esc((b.title||'').trim())||(dec?'Décision':'Sans titre')}</span><span class="eds-c">${cx.has(b.id)?boltIcon(12)+' ':''}${n}</span></button>`;}).join('')
+      return tete+`<button type="button" class="eds-row${dec?' dec':''}" data-edgo="${esc(b.id)}"${o.nohead?'':' draggable="true"'}><span class="eds-n">${dec?'◆':(i+1)}</span><span class="eds-t">${esc((b.title||'').trim())||(dec?'Décision':'Sans titre')}</span><span class="eds-c">${cx.has(b.id)?boltIcon(12)+' ':''}${n}</span></button>`;}).join('')
     /* A942 — UNE COMPLICATION, UN SEUL LIEU. Elle était listée deux fois : ici (« À tout moment · hors numérotation »)
        et dans sa section, qui seule la règle. La structure liste les BLOCS ; celui qu'une complication ouvre porte
        l'éclair et le dit (« à tout moment »), au lieu d'une seconde rangée pour le même objet. */
-    ;}
+    +kb;}
 /* A521 (lot 10, amende A390) : SOUS 1200 px, LA STRUCTURE EST UNE LISTE DANS LE FIL (maquette Natif) — rangée
    = numéro, titre, sous-ligne, chevron ; elle ouvre le bloc SUR SA PAGE (`edFocusSet`). Le schéma du téléphone
    la suit (c'est le dessin de la même structure). ≥ 1200 px, la colonne `.ed-struct` tient ce rôle. */
@@ -38406,6 +38435,10 @@ let _edSecsRaf=0;
 window.addEventListener('scroll',()=>{if(_edSecsRaf)return;_edSecsRaf=requestAnimationFrame(()=>{_edSecsRaf=0;edSecsSpy();});},{passive:true});
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#edSecs [data-edsecs]');if(!b)return;
   const d=ED_SECS.find(x=>x[0]===b.dataset.edsecs),el=d&&d[2]();if(!el)return;
+  /* A1272 : au bureau large, la liste des blocs est masquée — la colonne la remplace. La pastille y mène : focus sur la
+     première rangée de bloc, qui clignote une fois (elle ne défilait vers rien, mesuré). */
+  if(!el.getClientRects().length){const r=main.querySelector('aside.ed-struct [data-edgo]');
+    if(r&&r.getClientRects().length){r.focus({preventScroll:true});r.scrollIntoView({block:'nearest'});r.classList.add('rev-flash');setTimeout(()=>r.classList.remove('rev-flash'),1300);}return;}
   edSecsMark(b.dataset.edsecs);
   let doux=true;try{doux=!matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(x){}
   _edSecsHold=Date.now()+(doux?900:200);
@@ -38504,7 +38537,14 @@ function edSomTag(f){if(!edSomOn())return;
   {const hors=edHorsParcours(f),bs=(f.blocks||[]).filter(b=>hors.has(b.id)),cxf=main.querySelector(':scope>[data-edsec="cx"]');
    if(bs.length&&cxf)cxf.insertAdjacentHTML('afterend',`<div class="ed-anyb esl-grp" data-edz="any">${bs.map(b=>{const e=clean(stepsOf(b)).length;
      return `<button type="button" class="esl-row eso-blk" data-edgo="${esc(b.id)}"><span class="esl-n">${boltIcon(14)}</span><span class="esl-tx"><b>${esc(stripBold((b.title||'').trim()))||'Sans titre'}</b><span>${e} étape${e>1?'s':''}</span></span>${chevHtml(false,'esl-chev')}</button>`;}).join('')}</div>`);}
-  ['entry','any','tools','refs'].forEach(z=>{const a=dern(z),h=edSecAddHtml(z,f);if(a&&h)a.insertAdjacentHTML('afterend',h);});}
+  ['entry','any','tools','refs'].forEach(z=>{const a=dern(z),h=edSecAddHtml(z,f);if(a&&h)a.insertAdjacentHTML('afterend',h);});
+  /* A1273 : Identité d'une aide qui n'a pas encore d'étape — la section finissait sur « Plus de réglages », sans suite.
+     « Ensuite · Écrire les étapes › » ouvre le premier bloc, le curseur dans l'étape 1 ; la rangée part dès qu'une étape
+     existe (elle n'a plus rien à dire). */
+  {const b0=edPremierBloc(f),a=main.querySelector(':scope>.ed-ident')||dern('ident');
+   if(b0&&a&&!edAUneEtape(f))a.insertAdjacentHTML('afterend',`<div class="eso-next" data-edz="ident"><p class="eso-nh">Ensuite</p><div class="eso-grp"><button type="button" class="eso-row eso-go" data-edfirst="${esc(b0.id)}"><span class="eso-l">Écrire les étapes</span><span class="eso-s">${esc(stripBold((b0.title||'').trim())||'Sans titre')}</span>${chevHtml(false,'esl-chev')}</button></div><p class="eso-nb">‹ revient au sommaire des sections</p></div>`);}}
+function edPremierBloc(f){const hors=edHorsParcours(f);return (f.blocks||[]).find(b=>b&&b.kind==='do'&&!hors.has(b.id))||null;}
+function edAUneEtape(f){return (f.blocks||[]).some(b=>b&&b.kind!=='review'&&clean(stepsOf(b)).length);}
 // Les résumés suivent ce qui vient d'être écrit dans une section (aucun re-rendu : les rangées se repeignent sur place).
 function edSomPaint(){const f=state.draft;if(!f||!edSomOn())return;
   main.querySelectorAll(':scope>.eso-nav').forEach(n=>{const t=document.createElement('template');t.innerHTML=edSomHtml(f,n.dataset.esopart);
@@ -38515,8 +38555,10 @@ function edSecSet(z){z=z||null;if((state.edSec||null)===z)return;
   state.edSec=z;if(!z)edSomPaint();edApplyFocus();
   window.scrollTo(0,z?0:_edSomY);
   _histSync();}
-document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-edsg],[data-edsadd]');if(!t||state.view!=='edit'||!state.draft)return;
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-edsg],[data-edsadd],[data-edfirst]');if(!t||state.view!=='edit'||!state.draft)return;
   if(t.dataset.edsg){edSecSet(t.dataset.edsg);return;}
+  if(t.dataset.edfirst){const id=t.dataset.edfirst;state.edSec=null;edFocusSet(id);   // A1273 : « Écrire les étapes »
+    requestAnimationFrame(()=>edUndoMarque(stepFocus(id,0,'fin')));return;}
   const K=ED_SEC_ADD[t.dataset.edsadd]||[];
   if(K.length===1)edAdd(state.draft,K[0]);else if(K.length)edAddOpen(state.draft,K);});
 /* A521 : UN BLOC S'OUVRE SUR SA PAGE. Le DOM reste celui de l'éditeur entier (glisser, porte, relecture ne
@@ -38541,7 +38583,8 @@ function edApplyFocus(){const on=state.view==='edit';
    document.body.classList.toggle('ed-sec',som&&!!zone);
    if(som)main.querySelectorAll(':scope>[data-edz]').forEach(el=>el.classList.toggle('ed-zon',el.dataset.edz===zone));
    if(on){syncHdrScroll();hdrRevFit();}}   // le compte masqué au sommaire revient dans une section : la rangée se remesure (A933)
-  main.querySelectorAll('[data-edgo]').forEach(b=>b.classList.toggle('on',!!cur&&b.dataset.edgo===state.edFocus));}
+  main.querySelectorAll('[data-edgo]').forEach(b=>b.classList.toggle('on',!!cur&&b.dataset.edgo===state.edFocus));
+  main.querySelectorAll('[data-edov]').forEach(b=>{b.classList.toggle('on',!cur);if(cur)b.removeAttribute('aria-current');else b.setAttribute('aria-current','true');});}   // A1272
 function edFocusSet(bid){if((state.edFocus||null)===(bid||null))return;
   if(bid&&!state.edFocus&&!state.edSec&&edSomOn())_edSomY=window.scrollY;   // A997 : le sommaire retrouvera sa place
   state.edFocus=bid||null;if(!bid)edSomPaint();edApplyFocus();
@@ -38656,6 +38699,7 @@ function galInput(f,el,im){if(el.dataset.micap==null)return;im.caption=el.value;
   const ims=(f.images||[]).filter(x=>x&&x.data),i=ims.indexOf(im),tl=main.querySelector('[data-mitile="'+CSS.escape(im.id)+'"]');
   if(tl){tl.setAttribute('aria-label',galTileLabel(f,im,i));const lg=tl.parentNode.querySelector('.mi-lg');if(lg)lg.textContent=im.caption||'Sans légende';}
   document.getElementById('miTitle').textContent=miName(im,i);edTouch();}
+let _edTitreFoc=null;   // A1273 : le brouillon dont le titre a déjà reçu le curseur
 function renderEditor(){_renderN++;requestAnimationFrame(()=>taFitAll(main));   // A1077
  
   captureFlow();
@@ -38784,12 +38828,23 @@ function renderEditor(){_renderN++;requestAnimationFrame(()=>taFitAll(main));   
     keepAnchor('[data-esreord]',renderEditor);});
   main.querySelectorAll('[data-eslgrab]').forEach(b=>b.onclick=()=>{const id=b.dataset.eslgrab,g=state.edGrab;
     if(g&&g.kind==='b'&&g.bid===id){edGrabDrop();return;}
-    state.edGrab={kind:'b',bid:id,liste:true};keepAnchor('[data-eslgrab="'+CSS.escape(id)+'"]',renderEditor);});
+    state.edGrab={kind:'b',bid:id,liste:true};keepAnchor('[data-eslgrab="'+CSS.escape(id)+'"]',renderEditor);edPoseFocus('[data-eslgrab="'+CSS.escape(id)+'"]');});   // A1275 : le focus reste sur la rangée prise
+  main.querySelectorAll('[data-edov]').forEach(b=>b.onclick=()=>{if(state.edGrab)return;edFocusSet(null);});   // A1272
+  /* A1272 : dans la colonne, ↑ ↓ passent d'une rangée à l'autre (Entrée ouvre, c'est le clic du bouton). */
+  {const col=main.querySelector('aside.ed-struct');if(col)col.addEventListener('keydown',e=>{
+    if((e.key!=='ArrowDown'&&e.key!=='ArrowUp')||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||state.edGrab)return;
+    const R=[...col.querySelectorAll('[data-edov],[data-edgo]')].filter(x=>x.getClientRects().length),k=R.indexOf(document.activeElement);if(k<0)return;
+    e.preventDefault();const n=R[Math.max(0,Math.min(R.length-1,k+(e.key==='ArrowDown'?1:-1)))];n.focus();n.scrollIntoView({block:'nearest'});});}
   main.querySelectorAll('[data-edgo]').forEach(b=>b.onclick=()=>{
     const el=main.querySelector('.blk[data-bid="'+CSS.escape(b.dataset.edgo)+'"]');if(!el)return;
     if(state.edGrab||!el.closest('.ed-pec')){revGoFlash(el);return;}   // prendre / poser, ou une revue (hors « Prise en charge ») : on amène à l'endroit
     edFocusSet(b.dataset.edgo);});   // A521 : le bloc s'ouvre sur sa page
   edApplyFocus();
+  /* A1273 : une aide NEUVE s'ouvre le curseur dans son titre — le premier geste est d'écrire, il ne demandait pas de
+     viser. Une fois par brouillon, jamais sous une fenêtre ouverte, jamais un champ masqué. */
+  if(isNew&&!String(f.title||'').trim()&&_edTitreFoc!==f.id){_edTitreFoc=f.id;
+    requestAnimationFrame(()=>{const t=main.querySelector('input.ed-title-in');
+      if(t&&state.view==='edit'&&!document.querySelector('.ai-modal.on')&&t.getClientRects().length&&!champActif())t.focus();});}
   {const gx=document.getElementById('edGrabX');if(gx)gx.onclick=edGrabDrop;}
   grabOutBind();   // A561
   /* Échap repose l'objet — geste d'annulation universel de l'app (modales, lecteur, plan). Posé
@@ -38798,7 +38853,14 @@ function renderEditor(){_renderN++;requestAnimationFrame(()=>taFitAll(main));   
   if(!window._edEscBound){window._edEscBound=true;
     document.addEventListener('keydown',e=>{
       if(e.key==='Escape'&&state.edGrab&&(state.view==='edit'||state.view==='protocolEdit')){
-        e.preventDefault();edGrabDrop();}});}
+        e.preventDefault();edGrabDrop();return;}
+      /* A1272 : Échap, hors d'un champ, d'un menu et d'une fenêtre, referme le bloc ouvert de l'éditeur d'aide — la vue
+         d'ensemble revient, le focus sur la rangée du bloc dans la colonne (↑ ↓ continuent de là). */
+      if(e.key==='Escape'&&!e.defaultPrevented&&state.view==='edit'&&state.edFocus&&!state.edGrab&&!_pickClose&&!document.querySelector('.ai-modal.on')&&![...document.querySelectorAll('.popmenu')].some(m=>m.getClientRects().length)){
+        const t=e.target;if(t instanceof Element&&t.closest('input,textarea,select,[contenteditable]'))return;
+        const id=state.edFocus;e.preventDefault();edFocusSet(null);
+        const r=main.querySelector('aside.ed-struct [data-edgo="'+CSS.escape(id)+'"]')||main.querySelector('[data-edgo="'+CSS.escape(id)+'"]');
+        if(r&&r.getClientRects().length)r.focus({preventScroll:true});}});}
   flowCtx={f};
   bindFlowZoom();applyFlowZoom();restoreFlow();
   /* L'ENTREBÂILLEMENT NE RE-REND RIEN. Le schéma est déjà dans le DOM (entrebâillé, il est
@@ -38814,6 +38876,47 @@ function renderEditor(){_renderN++;requestAnimationFrame(()=>taFitAll(main));   
 }
 // Câblage des écouteurs du formulaire (seconde moitié de l'ancien renderEditor) : champs simples,
 // listes, blocs d'étapes/décisions, minuteurs/compteurs, images, fiches liées, enregistrer/supprimer.
+/* ═══ A1269-A1275 — L'ÉDITEUR D'AIDE AU CLAVIER, ET LE COLLAGE D'UNE LISTE (audit d'usage du 15/12/2026) ═══════════════
+   Une liste collée devient une étape par ligne ; le premier clic après un champ de bloc n'est plus perdu ; d'une étape
+   à l'autre au clavier, comme le contenu rédigé (A1244). Détail : docs/decisions/lot-v6-40.md. */
+/* Les lignes d'un collage, une par élément : retours à la ligne, puces et numéros de tête (« - », « • », « 1. », « a) »),
+   case de tâche (« [ ] ») et lignes vides retirés. 60 lignes au plus. PURE, testée. */
+const STEP_PUCE_RX=/^(?:[-*•‣▪◦–—+·]|\d{1,3}[.)]|[a-zA-Z][.)])\s+/;
+function stepLignes(txt){return String(txt||'').split(/\r\n|\r|\n/).map(l=>l.replace(/ /g,' ').trim().replace(STEP_PUCE_RX,'').replace(/^\[[ xX]\]\s+/,'').trim()).filter(Boolean).slice(0,60);}
+/* Le focus d'un champ de l'éditeur, retrouvé après un rendu : par son id, sinon par son rang dans son bloc (ou la page).
+   Un rendu né d'un champ QUITTÉ (`change` au blur) remplaçait le champ où l'on venait de cliquer : le clic tombait dans
+   un nœud détaché, rien n'avait le focus, et la frappe suivante ne s'écrivait nulle part (mesuré, A1270). */
+const ED_FOC='input,textarea,select,button';
+function edFocusCle(el){if(!el||!(el instanceof Element)||!main.contains(el)||el===main)return null;
+  if(el.id)return {id:el.id,s:el.selectionStart,e:el.selectionEnd};
+  const c=el.closest('[data-bid]')||main,k=[...c.querySelectorAll(ED_FOC)].indexOf(el);if(k<0)return null;
+  let s=null,e=null;try{s=el.selectionStart;e=el.selectionEnd;}catch(x){}
+  return {bid:c===main?null:c.dataset.bid,k,s,e};}
+function edFocusRend(o){if(!o)return;let el=null;
+  if(o.id)el=document.getElementById(o.id);
+  else{const c=o.bid?main.querySelector('[data-bid="'+CSS.escape(o.bid)+'"]'):main;if(c)el=[...c.querySelectorAll(ED_FOC)][o.k];}
+  if(!el||!el.isConnected)return;el.focus({preventScroll:true});
+  try{if(o.s!=null&&typeof el.setSelectionRange==='function')el.setSelectionRange(o.s,o.e);}catch(x){}}
+/* Rendre l'éditeur sans perdre le champ où l'on est : après le geste en cours (le clic qui a quitté le champ). */
+function edRendreGarde(){setTimeout(()=>{if(state.view!=='edit')return;const o=edFocusCle(document.activeElement);renderEditor();edFocusRend(o);},0);}
+/* Le champ d'une étape, curseur posé (`pos` : 'fin', un nombre, 0 par défaut). */
+function stepFocus(bid,i,pos){const t=main.querySelector('.blk[data-bid="'+CSS.escape(bid)+'"] .li[data-si="'+i+'"] textarea[data-sf]');if(!t)return null;
+  t.focus({preventScroll:true});const n=pos==='fin'?t.value.length:Math.max(0,Math.min(+pos||0,t.value.length));try{t.setSelectionRange(n,n);}catch(x){}
+  {const r=t.getBoundingClientRect(),h=innerHeight/(zoomF()||1);if(r.top<120||r.bottom>h-40)t.scrollIntoView({block:'center'});}
+  return t;}
+/* Après un geste au clavier (coupe, collage, fusion, déplacement), le champ retient sa valeur : ⌘Z avant toute frappe défait
+   le geste par l'anneau de l'éditeur — l'annulation native du champ ne le connaît pas (même règle qu'A829). */
+function edUndoMarque(t){if(t)t._a1269Undo=t.value;return t;}
+/* Une étape sans réglage (que du texte) : seule celle-là peut rejoindre sa voisine sans rien perdre. PURE. */
+function stepPlate(it){if(!it||String(it.expect||'').trim()||it.memory||it.dual||String(it.note||'').trim()||(it.level||1)!==1)return false;
+  return Object.keys(it).every(k=>['id','role','do','expect','level','memory','dual','note'].includes(k)||it[k]==null||it[k]===''||it[k]===false);}
+/* La colonne et la liste de structure suivent la frappe (nom et compte du bloc), sans rendu. */
+function edStructMaj(f,b){if(!b)return;const dec=b.kind==='decision',e=clean(stepsOf(b)).length,k=(b.options||[]).length;
+  const nom=stripBold(String(b.title||'').trim())||(dec?'Décision':'Sans titre'),bolt=edCxCibles(f).has(b.id)?boltIcon(12)+' ':'';
+  main.querySelectorAll('[data-edgo="'+CSS.escape(b.id)+'"]').forEach(r=>{
+    const t=r.querySelector('.eds-t,.esl-tx>b');if(t)t.textContent=nom;
+    const c=r.querySelector('.eds-c');if(c)c.innerHTML=bolt+(dec?k+' branche'+(k>1?'s':''):e+' étape'+(e>1?'s':''));
+    const s=r.querySelector('.esl-tx>span');if(s&&!dec&&b.kind!=='review')s.innerHTML=bolt+e+' étape'+(e>1?'s':'');});}
 function bindEditorEvents(f){
   bindNoteBlock(f.id,renderEditor);  // note personnelle : même composant qu'en lecture, dès la création
   bindEditorExit({kind:'f',list:()=>fiches,getDraft:()=>state.draft,setDraft:v=>{state.draft=v;},clearDraft:()=>{state.draft=null;state.noteEdit=false;},
@@ -38856,7 +38959,17 @@ function bindEditorEvents(f){
             const nf=main.querySelector(`[data-phnew="${CSS.escape(b.id)}"]`);if(nf)nf.focus();return;}
           b.phase=v;state.edPhaseNew=null;renderEditor();});
         return;}
-      inp.addEventListener('input',e=>{b[fld]=e.target.value;scheduleFlowPreview(f);});inp.addEventListener('change',()=>renderEditor());});
+      inp.addEventListener('input',e=>{b[fld]=e.target.value;scheduleFlowPreview(f);if(fld==='title')edStructMaj(f,b);});
+      inp.addEventListener('change',()=>{if(!inp._a1269)edRendreGarde();});   // A1270 : le champ où l'on vient de cliquer garde le focus
+      /* A1270 : « titre, puis ⏎ » (la porte « Ajouter ») — Entrée dans le titre passe au champ suivant du bloc : la question
+         d'une décision, sinon la première étape. Maj+Entrée ne fait rien de plus qu'avant (le titre tient sur une ligne). */
+      if(fld==='title'||fld==='question')inp.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing||e.altKey||e.metaKey||e.ctrlKey)return;
+        e.preventDefault();b[fld]=inp.value;inp._a1269=true;
+        keepAnchor('.blk[data-bid="'+CSS.escape(b.id)+'"]',renderEditor);
+        const c=main.querySelector('.blk[data-bid="'+CSS.escape(b.id)+'"]');if(!c)return;
+        if(b.kind==='decision'){const q=fld==='title'?c.querySelector('[data-bf="question"]'):c.querySelector('.optedit input[data-of="label"]');
+          if(q){q.focus({preventScroll:true});try{q.setSelectionRange(q.value.length,q.value.length);}catch(x){}}return;}
+        stepFocus(b.id,0,'fin');});});
     {const nf=card.querySelector('[data-phnew]');
      if(nf){const fin=()=>{b.phase=String(nf.value||'').trim().slice(0,40);state.edPhaseNew=null;renderEditor();};
        nf.addEventListener('blur',fin);
@@ -38880,7 +38993,7 @@ function bindEditorEvents(f){
       if(sc){pfx=sc.mark;e.target.value=sc.rest;
         try{e.target.setSelectionRange(sc.rest.length,sc.rest.length);}catch(_){}
         const li=e.target.closest('.li');if(li)setTimeout(()=>{edSumPaint(li,b,i);const sb=li.querySelector('.li-set');if(sb)sb.classList.add('on');});}
-      setStepStr(b,i,pfx+e.target.value);scheduleFlowPreview(f);
+      setStepStr(b,i,pfx+e.target.value);scheduleFlowPreview(f);edStructMaj(f,b);   // A1270 : la colonne compte à la frappe
       const g=card.querySelector('[data-stepguard]');if(g)g.textContent=stepGuardTxt(stepsOf(b),'bloc');
       revPanelRefresh(f);}));   // K2 : le bilan suit la frappe, sans re-rendre l'éditeur
     /* ÉTAT 3 — « ⏎ = item suivant ». UNE CHECKLIST SE DICTE : on la tape en rafale, et la
@@ -38889,13 +39002,62 @@ function bindEditorEvents(f){
        posent APRÈS, par l'interrupteur, parce qu'on écrit d'abord et qu'on qualifie ensuite.
        Le re-rendu est ANCRÉ sur l'étape d'origine : la ligne qu'on vient de quitter ne bouge pas
        d'un pixel, la neuve apparaît dessous. */
+    /* A1269 — D'UNE ÉTAPE À L'AUTRE AU CLAVIER, la grammaire du contenu rédigé (A1244) : Entrée COUPE au curseur (la
+       suite du texte part dans l'étape neuve ; au bout du texte, c'est l'étape vide d'avant) ; Retour arrière dans une
+       étape vide la retire et remonte au bout de la précédente ; ↑ au tout début et ↓ à la toute fin changent d'étape ;
+       ⌥↑ ⌥↓ déplacent l'étape d'un cran, curseur gardé. Rien pendant une composition (IME) ni un déplacement. */
+    const ancreSi=k=>'.blk[data-bid="'+CSS.escape(b.id)+'"] .li[data-si="'+k+'"]';
     card.querySelectorAll('[data-sf]').forEach((inp,i)=>inp.addEventListener('keydown',e=>{
-      if(e.key!=='Enter')return;
-      e.preventDefault();
-      bItemAdd(b,i+1,newStepItem(''));
-      keepAnchor('.blk[data-bid="'+CSS.escape(b.id)+'"] .li[data-si="'+i+'"]',renderEditor);
-      const nl=main.querySelector('.blk[data-bid="'+CSS.escape(b.id)+'"] .li[data-si="'+(i+1)+'"] textarea[data-sf]');
-      if(nl)nl.focus();}));
+      if(e.isComposing||state.edGrab)return;
+      const v=inp.value,a=inp.selectionStart,z=inp.selectionEnd,n=bItems(b).length,mod=e.metaKey||e.ctrlKey;
+      const pfx=()=>{const cur=String(stepsOf(b)[i]||'');return stepIsCrit(cur)?'⚠ ':(stepIsVigil(cur)?'△ ':'');};
+      if(e.key==='Enter'&&!e.shiftKey&&!e.altKey&&!mod){
+        e.preventDefault();
+        const suite=a<v.length?v.slice(z):'';
+        if(suite){setStepStr(b,i,pfx()+v.slice(0,a).replace(/\s+$/,''));}
+        bItemAdd(b,i+1,newStepItem(suite.replace(/^\s+/,'')));
+        keepAnchor(ancreSi(i),renderEditor);
+        edUndoMarque(stepFocus(b.id,i+1,0));return;}
+      if((e.key==='z'||e.key==='Z')&&mod&&!e.shiftKey&&!e.altKey&&inp._a1269Undo!=null&&v===inp._a1269Undo){   // le geste clavier qu'on vient de faire se défait d'un coup (comme A829)
+        edUndoSolde();if(_edUndo.length){e.preventDefault();e.stopPropagation();inp._a1269Undo=null;const bid=b.id;edUndoDo();
+          const bb=((state.draft&&state.draft.blocks)||[]).find(x=>x&&x.id===bid);const nt=bb&&state.edFocus===bid?stepFocus(bid,Math.max(0,Math.min(i,bItems(bb).length-1)),'fin'):null;
+          if(nt)nt._a1269Redo=nt.value;}return;}
+      /* … et ⌘⇧Z le rétablit, tant que le champ n'a pas été retouché (le rétablir natif ne connaît pas ce geste). */
+      if((e.key==='z'||e.key==='Z')&&mod&&e.shiftKey&&!e.altKey&&inp._a1269Redo!=null&&v===inp._a1269Redo&&_edRedo.length){
+        e.preventDefault();e.stopPropagation();inp._a1269Redo=null;const bid=b.id;edRedoDo();
+        const bb=((state.draft&&state.draft.blocks)||[]).find(x=>x&&x.id===bid);if(bb&&state.edFocus===bid)edUndoMarque(stepFocus(bid,Math.max(0,Math.min(i,bItems(bb).length-1)),'fin'));return;}
+      /* Retour arrière au tout début d'une étape : l'étape vide d'au-dessus part (l'inverse d'Entrée au début) ; sinon, si
+         l'étape n'a aucun réglage, elle rejoint la précédente (l'inverse d'Entrée au milieu). Une étape réglée ne fusionne pas. */
+      if(e.key==='Backspace'&&!mod&&!e.altKey&&a===0&&z===0&&i>0&&v!==''){
+        const P=bItems(b)[i-1],C=bItems(b)[i];if(!P||!C)return;
+        if(!String(P.do||'').trim()&&!String(P.expect||'').trim()){e.preventDefault();inp._a1269=true;bItemDel(b,i-1);
+          keepAnchor(ancreSi(i),renderEditor,ancreSi(i-1));edUndoMarque(stepFocus(b.id,i-1,0));return;}
+        if(!stepPlate(C))return;
+        e.preventDefault();inp._a1269=true;const pd=String(P.do||''),j=pd.length+(pd&&!/\s$/.test(pd)?1:0);
+        P.do=pd+(j>pd.length?' ':'')+String(C.do||'');bItemDel(b,i);
+        keepAnchor(ancreSi(i-1),renderEditor);edUndoMarque(stepFocus(b.id,i-1,j));return;}
+      if(e.key==='Backspace'&&!mod&&!e.altKey&&v===''&&n>1){
+        const it=bItems(b)[i];if(it&&String(it.expect||'').trim())return;   // une réponse attendue écrite : l'étape n'est pas vide
+        e.preventDefault();inp._a1269=true;bItemDel(b,i);
+        keepAnchor(ancreSi(Math.max(0,i-1)),renderEditor);
+        edUndoMarque(stepFocus(b.id,Math.max(0,i-1),i?'fin':0));return;}
+      if((e.key==='ArrowUp'||e.key==='ArrowDown')&&!mod&&!e.shiftKey){
+        const bas=e.key==='ArrowDown',j=i+(bas?1:-1);
+        if(e.altKey){if(j<0||j>=n||(v===''&&n>1))return;e.preventDefault();
+          bItemMove(b,i,b,j);keepAnchor(ancreSi(i),renderEditor,ancreSi(j));edUndoMarque(stepFocus(b.id,j,a));return;}
+        if(a!==z||j<0||j>=n||(bas?a<v.length:a>0))return;
+        e.preventDefault();stepFocus(b.id,j,bas?0:'fin');}}));
+    /* A1269 — UNE LISTE COLLÉE DEVIENT UNE ÉTAPE PAR LIGNE. La première ligne va au curseur, les suivantes en étapes neuves
+       juste dessous ; la fin du texte d'origine suit la dernière. Un collage d'une ligne reste un collage. Un seul ↶. */
+    card.querySelectorAll('[data-sf]').forEach((inp,i)=>inp.addEventListener('paste',e=>{
+      const cd=e.clipboardData,L=stepLignes(cd?cd.getData('text/plain'):'');if(L.length<2||state.edGrab)return;
+      e.preventDefault();const v=inp.value,a=inp.selectionStart,z=inp.selectionEnd,cur=String(stepsOf(b)[i]||'');
+      const pfx=stepIsCrit(cur)?'⚠ ':(stepIsVigil(cur)?'△ ':''),fin=v.slice(z);
+      setStepStr(b,i,pfx+v.slice(0,a)+L[0]+(L.length===1?fin:''));
+      L.slice(1).forEach((l,k)=>bItemAdd(b,i+1+k,newStepItem(k===L.length-2?l+fin:l)));
+      keepAnchor(ancreSi(i),renderEditor);
+      edUndoMarque(stepFocus(b.id,i+L.length-1,L[L.length-1].length));
+      toast(L.length+' étapes collées, une par ligne — ↶ pour annuler.',4000,true);}));
     /* « CHAMP QUITTÉ VIDE = L'ITEM DISPARAÎT, SANS DIALOGUE ». Une étape sans texte n'existe pas :
        demander confirmation pour retirer du vide serait une friction pure. On NE retire jamais la
        dernière (un bloc doit garder une ligne où écrire), et jamais pendant la frappe — seulement
@@ -38995,7 +39157,20 @@ function bindEditorEvents(f){
        en mode invité. Sans conséquence (un invité n'édite pas), mais c'est exactement la
        collision de noms que la leçon v4.23.2 proscrit. */
     card.querySelectorAll('[data-optdel]').forEach(btn=>btn.onclick=()=>{b.options.splice(+btn.dataset.optdel,1);if(!b.options.length)b.options.push({label:'',target:''});renderEditor();});
-    card.querySelectorAll('.optedit').forEach(row=>{const oi=+row.dataset.oi;const lab=row.querySelector('[data-of]');if(lab)lab.addEventListener('input',e=>{b.options[oi].label=e.target.value;scheduleFlowPreview(f);});const tgt=row.querySelector('select[data-target]');if(tgt)tgt.addEventListener('change',e=>{b.options[oi].target=e.target.value||'';renderEditor();});});
+    card.querySelectorAll('.optedit').forEach(row=>{const oi=+row.dataset.oi;const lab=row.querySelector('[data-of]');const tgt=row.querySelector('select[data-target]');
+      if(lab)lab.addEventListener('input',e=>{b.options[oi].label=e.target.value;scheduleFlowPreview(f);
+        const no=tgt&&tgt.querySelector('[data-tneuf]');if(no)no.textContent=targetNeufTxt(e.target.value);});   // A1274 : l'option dit la réponse en cours d'écriture
+      /* A1274 : Entrée dans le libellé de la DERNIÈRE réponse en ajoute une (le même geste que « + Ajouter une réponse ») ;
+         dans une autre, passe à la suivante. */
+      if(lab)lab.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey||e.metaKey||e.ctrlKey||e.isComposing)return;e.preventDefault();
+        if(oi<b.options.length-1){const n=card.querySelector('.optedit[data-oi="'+(oi+1)+'"] input[data-of="label"]');if(n)n.focus();return;}
+        const ao2=card.querySelector('[data-addopt]');if(ao2)ao2.click();});
+      if(tgt)tgt.addEventListener('change',e=>{
+        if(e.target.value==='__neuf'){   // A1274 : la suite de cette réponse, créée après la décision et choisie
+          const nb=newStepBlock(f,'do',String(b.options[oi].label||'').trim());const bs=f.blocks;bs.splice(bs.indexOf(b)+1,0,nb);
+          b.options[oi].target=nb.id;renderEditor();
+          toast('Bloc « '+(nb.title||'sans titre')+' » créé après la décision, cible de cette réponse — ↶ pour annuler.',4000);return;}
+        b.options[oi].target=e.target.value||'';renderEditor();});});
     /* JALONS DE BOUCLE (v5.5.0, P1) — gestes STRUCTURELS → renderEditor (ancré, focus rendu) ;
        la frappe écrit sans re-rendre (leçon du quai) et l'auto-enregistrement passe par la
        délégation `input` d'edCommit, comme tout le reste. */
@@ -39043,7 +39218,7 @@ function bindEditorEvents(f){
        inchangé : il dispatche déjà sur `g.kind` et sur la première lettre de la cible. */
     main.querySelectorAll('[data-drop]').forEach(btn=>btn.onclick=()=>{
       const g=state.edGrab;if(!g)return;
-      const at=btn.dataset.drop;
+      const at=btn.dataset.drop;let _pris=null;
       if(g.kind==='b'&&at.charAt(0)==='B'){
         let to=+at.slice(2);const from=f.blocks.findIndex(x=>x.id===g.bid);
         if(from<0){state.edGrab=null;renderEditor();return;}
@@ -39055,7 +39230,7 @@ function bindEditorEvents(f){
         const src=f.blocks.find(x=>x.id===g.bid);
         if(!cible||!src){state.edGrab=null;renderEditor();return;}
         let to=+p2[2];
-        const _si=g.si;
+        const _si=g.si;{const it=bItems(src)[_si];_pris=it&&it.id;}
         if(src===cible&&g.si<to)to--;
         bItemMove(src,_si,cible,to);}
       /* POSER : on ancre sur le bloc RECEVEUR — l'objet vient d'y atterrir, c'est là que le
@@ -39063,8 +39238,11 @@ function bindEditorEvents(f){
          remonte d'autant. */
       const recu=(g.kind==='b')?null:('.blk[data-bid="'+CSS.escape(at.split(':')[1])+'"]');
       state.edGrab=null;
-      if(g.kind==='b'&&g.liste){keepAnchor('[data-drop="'+CSS.escape(at)+'"]',renderEditor,'[data-eslgrab="'+CSS.escape(g.bid)+'"]');return;}   // A808 : la rangée posée là où l'on a touché
-      if(recu)keepAnchor(recu,renderEditor);else renderEditor();});
+      if(g.kind==='b'&&g.liste){keepAnchor('[data-drop="'+CSS.escape(at)+'"]',renderEditor,'[data-eslgrab="'+CSS.escape(g.bid)+'"]');edPoseFocus('[data-eslgrab="'+CSS.escape(g.bid)+'"]');return;}   // A808 : la rangée posée là où l'on a touché
+      if(recu)keepAnchor(recu,renderEditor);else renderEditor();
+      edPoseFocus(g.kind==='b'?'.blk[data-bid="'+CSS.escape(g.bid)+'"] [data-grab="b:'+CSS.escape(g.bid)+'"]'   // A1275
+        :(()=>{const p2=at.split(':'),c=f.blocks.find(x=>x.id===p2[1]),k=c?bItems(c).findIndex(x=>x&&x.id===_pris):-1;
+          return k<0?null:'.blk[data-bid="'+CSS.escape(p2[1])+'"] .li[data-si="'+k+'"] [data-grab]';})());});
   bindAttEditor(f,renderEditor);   // documents PDF (composant partagé avec l'éditeur de protocole)
   {const del=document.getElementById('delBtn');if(del)del.onclick=deleteDraft;}
   // Menu ⋯ d'éditeur (SPEC §4, sans « Modifier ») : agit sur le BROUILLON tel qu'affiché.
@@ -39108,6 +39286,16 @@ function bindListEditors(d,rerender){d=d||state.draft;rerender=rerender||renderE
     // Garde-fou memory items : recompté À LA FRAPPE (l'ajout/suppression de ligne re-rend, lui).
     if(k==='notForget'){const g=document.getElementById('nfGuard');if(g)g.textContent=nfGuardTxt(forgetAll(d));}
     revPanelRefresh(d);}));   // K2
+  /* A1269 : une liste collée dans une ligne de liste (critères, rappels, « À vérifier »…) donne une ligne par ligne. */
+  main.querySelectorAll('textarea[data-key]').forEach(inp=>inp.addEventListener('paste',e=>{
+    const cd=e.clipboardData,L=stepLignes(cd?cd.getData('text/plain'):'');if(L.length<2||state.edGrab)return;
+    const k=inp.dataset.key,i=+inp.dataset.idx;if(!Number.isFinite(i))return;
+    e.preventDefault();const v=inp.value,a0=inp.selectionStart,z=inp.selectionEnd,_a=edList(d,k).slice(),fin=v.slice(z);
+    const pfx=inp.hasAttribute('data-critlist')?(stepIsCrit(_a[i]||'')?'⚠ ':(stepIsVigil(_a[i]||'')?'△ ':'')):'';
+    _a[i]=pfx+v.slice(0,a0)+L[0];_a.splice(i+1,0,...L.slice(1));_a[i+L.length-1]+=fin;edPut(d,k,_a);rerender();
+    const j=i+L.length-1,t=main.querySelector('.list-edit :is(input,textarea)[data-key="'+CSS.escape(k)+'"][data-idx="'+j+'"]');
+    if(t){t.focus({preventScroll:true});const c=L[L.length-1].length;try{t.setSelectionRange(c,c);}catch(x){}t.scrollIntoView({block:'nearest'});}
+    toast(L.length+' lignes collées — ↶ pour annuler.',4000,true);}));
   main.querySelectorAll('[data-lnote]').forEach(t=>t.addEventListener('input',()=>{const it=roleItems(d,'dose')[+t.dataset.lnote];if(it)it.note=String(t.value||'').slice(0,500);}));   // A397
   main.querySelectorAll('[data-lcrit]').forEach(b=>b.onclick=()=>{const k=b.dataset.lkey,i=+b.dataset.lcrit;
     // v4.23.0 : la bascule des repères écrit « △ » (VIGILANCE), jamais « ⚠ ». Un « ⚠ » hérité
@@ -39187,8 +39375,12 @@ function bindListEditors(d,rerender){d=d||state.draft;rerender=rerender||renderE
     if(ED_POOL_KEYS[key])listMove(d,key,g.i,to);   // A1192 : l'item change de place, son identité avec lui
     else{const _a=arr.slice();const [obj]=_a.splice(g.i,1);_a.splice(to,0,obj);edPut(d,key,_a);}
     state.edGrab=null;
-    keepAnchor('[data-lgrab="'+CSS.escape(key+':'+to)+'"]',rerender);});
+    keepAnchor('[data-lgrab="'+CSS.escape(key+':'+to)+'"]',rerender);edPoseFocus('[data-lgrab="'+CSS.escape(key+':'+to)+'"]');});
 }
+/* A1275 : APRÈS UNE POSE, LE FOCUS VA À LA POIGNÉE DE L'OBJET POSÉ. Le rendu le laissait sur <body> : au clavier, le
+   geste suivant (Tab, Entrée, reprendre l'objet) repartait du haut de la page. Sans défilement — la pose a déjà ancré. */
+function edPoseFocus(sel){requestAnimationFrame(()=>{const el=sel&&[...document.querySelectorAll('main '+sel)].find(x=>x.getClientRects().length&&!x.disabled);   // la liste du fil et la colonne portent les mêmes rangées : la visible
+  if(el)el.focus({preventScroll:true});});}
 /* Gras dans l'éditeur : wrapBold() entoure la sélection du champ de ** (ou les retire si déjà
    présents — le même geste dé-graisse). Sans sélection : insère une paire ** vide, curseur au
    milieu. Après modification, on émet 'input' pour que les écouteurs existants reportent la
@@ -39874,6 +40066,13 @@ main.addEventListener('pointerdown',e=>{
     '.li-tools button,[data-add],[data-addstep],[data-fgadd],[data-rm],[data-rmstep],[data-lcrit],.ed-door');
   if(t&&!t.closest('[data-grab],[data-lgrab]'))e.preventDefault();});
 main.addEventListener('dragstart',e=>{
+  /* A1275 : une rangée de la colonne se tire sans passer par « Réordonner » — le glisser y entre (mêmes rangées et
+     mêmes repères qu'A808, même moteur qu'A1246) ; « Terminé » en sort comme avant. */
+  {const r=e.target&&e.target.closest&&e.target.closest('aside.ed-struct [data-edgo]');
+   if(r&&state.view==='edit'&&!state.edGrab){const id=r.dataset.edgo;
+     try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');e.dataTransfer.setDragImage(r,24,16);}catch(x){}
+     setTimeout(()=>{if(state.edGrab||state.view!=='edit')return;state.edReorder=true;state.edGrab={kind:'b',bid:id,liste:true};
+       keepAnchor('[data-eslgrab="'+CSS.escape(id)+'"]',renderEditor);},0);return;}}
   const h=e.target&&e.target.closest&&e.target.closest('[data-grab],[data-lgrab],[data-eslgrab]');
   if(!h||!edKind())return;
   /* A1246 (renverse v4.75 pour le pointeur fin) : le glisser natif CONTINUE — il prend l'objet (le clic de la poignée) et
@@ -50268,7 +50467,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,
