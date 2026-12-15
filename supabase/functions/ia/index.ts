@@ -74,7 +74,7 @@ const corsFor = (req: Request) => {
 };
 const OPTS = { auth: { persistSession: false, autoRefreshToken: false } };
 const PROVIDERS = ['claude', 'mistral', 'gemini', 'openai'];
-const TASKS = ['relire', 'lire', 'cas', 'quiz', 'mesh', 'aide', 'revue'];   // `quiz` : A878 (les questions d'une révision) ; `mesh` : A1045 (le descripteur MeSH de chaque sujet d'un protocole — la demande ne porte que son titre et ses titres de sections)
+const TASKS = ['relire', 'lire', 'cas', 'quiz', 'mesh', 'aide', 'revue', 'proto'];   // `quiz` : A878 (les questions d'une révision) ; `mesh` : A1045 (le descripteur MeSH de chaque sujet d'un protocole — la demande ne porte que son titre et ses titres de sections)
 const CAP = [15, 30, 60];        // A896 : les plafonds de demandes par jour qu'un niveau d'usage peut choisir
 const AUTO = [3, 5, 10, 20];   // A894 : les plafonds de lecture d'office qu'un utilisateur peut régler (le même jeu que l'app et que `ia_take`)
 const MODEL = /^[A-Za-z0-9._:\/-]{1,80}$/;
@@ -92,7 +92,8 @@ const PDF_OK = ['claude', 'gemini', 'openai'];   // ceux qui lisent un PDF joint
 // sources : le texte (lu sur l'appareil, 120 000 caractères au plus ; vide si les fichiers sont des images) et, au choix,
 // les fichiers eux-mêmes — 8 au plus, PDF ou images, 10 Mo décodés en tout, chez un fournisseur qui les lit. Une aide
 // est longue : 32 000 tokens de sortie, une réponse de 200 000 caractères.
-const DOC_TASKS = ['lire', 'aide', 'revue'], AIDE_TASKS = ['aide', 'revue'];
+// v6.44 (A1288) : `proto` écrit un PROTOCOLE d'après les mêmes sources, sous les mêmes bornes qu'une aide.
+const DOC_TASKS = ['lire', 'aide', 'revue', 'proto'], AIDE_TASKS = ['aide', 'revue', 'proto'];
 const MAX_DOC_AIDE = 120_000, MAX_FICS = 8, MAX_REP_AIDE = 200_000;
 const MIMES: Record<string, string> = { 'application/pdf': 'JVBERi0', 'image/png': 'iVBORw0KGgo', 'image/jpeg': '/9j/', 'image/webp': 'UklGR' };
 // Le modèle proposé d'office à qui branche Claude ; pour les autres, l'app fait choisir dans la liste.

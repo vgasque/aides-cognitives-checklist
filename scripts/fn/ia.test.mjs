@@ -117,6 +117,11 @@ r = await call(ask({ lib: 'lib-ouverte' })); t('schéma d’avant (sans p_lib) :
   r = await call(ask({ task: 'aide', doc: { t: src, f: [{ m: 'image/png', b: pdf }] } })); t('un fichier dont l’en-tête ne répond pas à son type est refusé', r.s === 400 && r.rpc.length === 0, r);
   r = await call(ask({ task: 'aide', doc: { t: src, f: Array(9).fill({ m: 'image/png', b: png }) } })); t('plus de 8 fichiers : refusé', r.s === 400, r);
   r = await call(ask({ task: 'lire', doc: { t: src, f: [{ m: 'image/png', b: png }] } })); t('une lecture ne porte jamais de liste de fichiers', r.s === 400, r);
+  // v6.44 (A1288) : `proto` écrit un protocole d'après les mêmes sources, sous les mêmes bornes.
+  r = await call(ask({ task: 'proto', doc: { t: src, f: [{ m: 'application/pdf', b: pdf }] } }));
+  t('proto chez Claude : le PDF en document, le texte des sources après la demande, 32 000 tokens de sortie', r.j.ok && globalThis.__vuClaude.messages[0].content[0].type === 'document' && globalThis.__vuClaude.max_tokens === 32000, r.j);
+  r = await call(ask({ task: 'proto' })); t('proto sans sources : refusé avant la base', r.s === 400 && r.rpc.length === 0, r);
+  r = await call(ask({ task: 'proto', auto: 5, doc: { t: src } })); t('proto d’office : refusé', r.s === 400, r);
   r = await call(ask({ task: 'revue', doc: { t: src } }));
   t('revue : admise avec ses sources, texte seul ; une revue jamais d’office', r.j.ok && typeof globalThis.__vuClaude.messages[0].content === 'string', r);
   r = await call(ask({ task: 'revue', auto: 5, doc: { t: src } })); t('revue d’office : refusée', r.s === 400, r);

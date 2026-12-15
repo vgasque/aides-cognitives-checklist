@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## [6.44.0] — 2026-12-15
+Créer un protocole avec l'IA branchée, dans la même feuille que les aides (A1288, `docs/decisions/lot-v6-44.md`), d'après
+le retour de l'auteur sur iPhone : « Protocole » renvoyait au copier-coller sous un autre titre.
+
+- **« Avec votre IA » écrit aussi un protocole.** Le segmenté Aide · Protocole change ce que l'IA écrit, plus la feuille :
+  mêmes sources (PDF ou images), même consigne, même destination. « Écrire le protocole » fait une demande ; le
+  protocole arrive en ○ Brouillon, étiqueté « mis en forme par une IA », et s'ouvre — vos PDF déjà joints, pour que
+  l'éditeur y cherche chaque valeur (A900). Fermer la feuille le laisse dans « Suivi › À faire › À traiter ».
+- **L'écart sous le segmenté.** « Sources » et le rond ① n'y sont plus collés (16 px) ; la note sous la zone de dépôt
+  retrouve sa marge.
+- **La phrase de ce qui part** ne dit plus « … de l'application : et votre consigne » sans source : « vos sources et
+  votre consigne ».
+- **Serveur** : la fonction `ia` admet la tâche `proto` (mêmes bornes qu'une aide) — **à redéployer**. Aucun schéma à
+  rejouer.
+- **Non vérifié** : un vrai fournisseur d'IA, WebKit (la CI le joue), un iPhone.
+
 ## [6.43.0] — 2026-12-15
 Créer une aide avec l'IA, troisième et dernier lot : le protocole source suivi, et la revue d'une aide qui existe
 (A1285-A1287, `docs/decisions/lot-v6-43.md`), d'après la planche 2 ③ validée par l'auteur. Rien à faire sur le serveur.
@@ -326,22 +342,3 @@ serveur ; aucun changement du modèle.
   Il ne coche rien et n'avance pas.
 - **Le bouton suit les étapes** : il passe juste sous la dernière étape, avant « Repères de ce bloc ».
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.31.0] — 2026-12-13
-Retours de l'auteur sur la Conduite et la feuille d'un compteur (A1233-A1235, `docs/decisions/lot-v6-31.md`). Planches
-avant / après validées avant le code. Rien à faire sur le serveur ; un champ de session ajouté (`timers[id].deb`),
-rien de retiré.
-
-- **Le métronome sur Safari du Mac** (le point battait sans son) : la session audio « lecture » est déclarée avant de
-  créer le son, plus après ; un son qui reste muet cinq battements, ou dont l'horloge s'arrête, est refait au toucher
-  suivant ; le bouton du métronome le refait aussitôt. Non vérifié sur un Mac : à essayer.
-- **La Frise montre ce qui s'est passé** : chaque cycle a désormais son heure de début, enregistrée avec la session ;
-  les cycles passés sont dessinés en gris avant le cycle en cours. Un arrêt « RACS » garde sa bande hachurée.
-- **La ligne « Parcours » quitte la Frise** (le temps passé sur chaque bloc). Les heures de passage restent
-  enregistrées.
-- **La feuille d'un compteur dit son minuteur** : « Ce geste revient » écrit « et chaque ＋ relance « Adrénaline —
-  prochaine dose » (4 min) » ; « Quand on veut » ne dit plus « le bouton compte, c'est tout » quand ce n'est pas vrai.
-- **Supprimer un minuteur dit ce que ça change** : « « Adrénaline » ne relance plus de minuteur », ou « « Chocs »
-  revient désormais quand on veut ».
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
