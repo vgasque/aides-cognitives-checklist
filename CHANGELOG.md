@@ -1,5 +1,23 @@
 # Journal des modifications
 
+## [6.45.1] — 2026-12-15
+Les écrans de l'IA ramenés aux maquettes validées (A1290, `docs/decisions/lot-v6-45-1.md`), après leur comparaison côte à
+côte (planches 8 à 10 du canevas). Rien à faire sur le serveur.
+
+- **« Écrire l'aide » reste visible** au pied de la feuille « Avec votre IA », sans défiler, même quand la note et
+  l'estimation des tokens s'allongent.
+- **« Faire une aide avec l'IA… » depuis un protocole** retrouve sa feuille : le protocole en « Source » avec
+  « Changer », « Quelle partie » juste dessous, « Ce que l'aide doit faire », et la phrase « Le protocole est la seule
+  source ».
+- **Les doutes de l'IA sont ouverts en tête de la revue**, chacun titré (« △ Population », « △ Illisible »…). Ce qu'il
+  cite est retrouvé à la lettre : « Voir dans l'aide », ou « La source dit « … » ».
+- **Quand l'aide est trop longue** : l'étape dit que l'IA s'est arrêtée en cours d'écriture, l'alerte est en ambre, et
+  « Essayer plutôt » propose « Une partie des sources » (la feuille rouverte sur un chapitre, vos sources gardées) ou
+  « Préciser la consigne ». Le pied « Finir par copier-coller · Retirer » est gris.
+- **Finitions** : le rond « ? » des questions en ambre, les questions en gras ; la revue titrée par le nom de l'aide,
+  avec son nombre de blocs et d'étapes ; « Écrite d'après » en carte neutre, le changement du protocole dans un encadré
+  ambre.
+
 ## [6.45.0] — 2026-12-15
 Un dialogue avec l'IA, plus un cul-de-sac (A1289, `docs/decisions/lot-v6-45.md`), d'après un échec réel de l'auteur
 (« Claude n'a pas rendu une aide ») et les planches 6-7 validées. Rien à faire sur le serveur.
@@ -338,17 +356,3 @@ faire sur le serveur ; aucun changement du modèle.
   un lâcher ou un toucher y pose l'image, sous son texte. Un seul ↶ rend tout.
 - **Non vérifié** : WebKit (Safari, iPhone) absent du poste ; la CI le joue. À essayer sur Safari.
 
-## [6.32.1] — 2026-12-13
-Signalé à l'usage : en lisant un protocole, la page remontait parfois tout en haut d'elle-même, sur iPhone et sur Safari
-du Mac (A1237, `docs/decisions/lot-v6-32-1.md`). Rien à faire sur le serveur ; aucun changement du modèle.
-
-- **La cause** : chaque fois que l'application redessinait l'écran, elle traitait la lecture d'un protocole comme une
-  arrivée et remontait en haut. Ce qui redessine pendant qu'on lit : une synchro qui ramène une modification (de
-  n'importe quel élément, faite sur un autre appareil ou par un collègue ; elle part aussi au retour sur l'app), une
-  image reçue en fond qui ne peut pas se poser à sa place (relancé jusqu'à une fois par minute), une fenêtre du Mac
-  redimensionnée au-delà de 1000, 1200 ou 1440 px.
-- **Corrigé** : quand c'est le même protocole qui est redessiné, la ligne lue reste exactement à la même hauteur.
-  Ouvrir un protocole, ou passer à un autre, arrive toujours en haut.
-- **Relevé, non corrigé ici** : les éditeurs (aide et protocole) remontent aussi en haut quand une synchro applique un
-  changement pendant qu'on écrit ; la réponse est différente (le champ actif est aussi redessiné), à décider à part.
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.

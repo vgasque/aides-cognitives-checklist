@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Ofi/JpGIrvxf89q7H9HdfuFOZsh2Ojc48vTZSoyZ7AM='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Kx/IW7v5kKyqgUrXcoGGte5W+z+A1Fxe0HxIQ58IbFQ='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -9078,14 +9078,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* ═══ A1289 — LE DIALOGUE ET LES ÉCHECS (planches 6-7). L'étape en échec porte « ! » en ambre (là où l'on risque de se
      tromper, règle 8 — rien n'est rouge) ; l'étape qui attend vos réponses garde le bleu d'action et porte « ? » ; la barre
      d'avancement est une estimation (bleu d'action, sur la matière de travail). Le glyphe et le mot, jamais la couleur seule. */
-  .crt-st.ko .crt-n{background:var(--warn-soft);color:var(--warn);border:1.5px solid var(--warn-line);box-sizing:border-box}
+  .crt-st.ko .crt-n,.crt-st.q .crt-n{background:var(--warn-soft);color:var(--warn);border:1.5px solid var(--warn-line);box-sizing:border-box}
   .crt-prog{height:6px;border-radius:3px;background:var(--work);border:1px solid var(--line);overflow:hidden;margin-top:2px}
   .crt-prog>span{display:block;height:100%;width:0;background:var(--act);border-radius:3px}
   .ai-card .crt-qs{list-style:none;margin:8px 0 4px;padding:0;display:flex;flex-direction:column;background:var(--amb);border-radius:var(--r-3);overflow:hidden}
   .crt-q{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
   .crt-q:last-child{border-bottom:0}
-  .ai-card .crt-qq{margin:0;font-size:var(--t-body);line-height:1.45;color:var(--ink)}
-  .ai-card .crt-qp{margin:0;font-size:var(--t-meta);line-height:1.45;color:var(--ink-2)}
+  .ai-card .crt-qq{margin:0;font-size:var(--t-body);font-weight:700;line-height:1.45;color:var(--ink)}
+  .ai-card .crt-qp{margin:0;font-size:var(--t-body);line-height:1.45;color:var(--ink-2)}
   .crt-qa{display:flex;flex-wrap:wrap;gap:6px}
   .crt-ok{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--work);font-family:inherit;font-size:var(--t-meta);font-weight:700;color:var(--ink);cursor:pointer}
   .crt-ok:hover{background:var(--amb-2)}
@@ -9099,6 +9099,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .crt-say:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .crt-sec{justify-content:center;margin-top:8px}
   .crt-sec .linkbtn{margin-left:0;min-height:32px}
+  .crt-sec.crt-ko{gap:24px}
+  .crt-sec.crt-ko .linkbtn{color:var(--ink-2);text-decoration:none;font-weight:600}
+  .crt-sec.crt-ko .linkbtn:hover{color:var(--ink);text-decoration:underline}
   .crt-rep{margin:4px 0 8px}
   .crt-rep>summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-size:var(--t-body);font-weight:600;color:var(--act)}
   /* A1277 — la source d'une aide d'après un protocole : une carte neutre, le nom et sa bibliothèque ; le chapitre. */
@@ -9124,6 +9127,17 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .crt-dest .crt-dv{margin-left:auto;color:var(--ink-2)}
   .crt-part{font-size:var(--t-meta);line-height:1.45;color:var(--ink-2);background:var(--amb);border-radius:var(--r-3);padding:10px 12px;margin:8px 0}
   .crt-go{width:100%;margin-top:8px}
+  /* A1290 (planche 6 C) : l'échec se dit en ambre — là où l'on risque de se tromper (règle 8), glyphe et mots ; « Essayer
+     plutôt » en rangées ; le bouton d'une feuille de sources reste au pied, visible sans défiler (planche 1 ②). */
+  .crt-part.ko{background:var(--warn-soft);color:var(--warn)}
+  .crt-alt .crt-it{min-height:52px}
+  .crt-alt .crt-itn{font-weight:700}
+  .crt-alt .crt-chv{flex:none;margin-left:auto;color:var(--ink-2)}
+  .crt-foot{position:sticky;bottom:-4px;z-index:1;margin:8px -4px -4px;padding:8px 4px;background:var(--work);box-shadow:0 -1px 0 var(--line)}
+  .crt-foot .crt-go{margin-top:0}
+  .crt-srcc .crt-chg{flex:none;min-height:32px;padding:0 4px;border:0;background:none;font-family:inherit;font-size:var(--t-body);font-weight:600;color:var(--act);cursor:pointer}
+  .crt-srcc .crt-chg:hover{text-decoration:underline}
+  .crt-srcc .crt-chg:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:8px}
   .crt-h{margin:4px 0 12px;font-size:var(--t-step);font-weight:700;color:var(--ink)}
   /* A1282 — « À traiter » dans « Suivi › À faire ». */
   .atr-go{width:100%;border:0;background:none;font-family:inherit;text-align:left;cursor:pointer}
@@ -9159,16 +9173,20 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .rv-ab{background:var(--warn-soft);border:1px solid var(--warn-line);border-radius:8px;padding:2px 8px;font-size:var(--t-meta);color:var(--warn)}
   .rv-li.rv-flash{outline:2px solid var(--act);outline-offset:-2px}
   .rv-warn{color:var(--warn)}
+  .rv-kick{display:block;font-size:var(--t-meta);font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+  #aiRevTitle{font-size:var(--t-step);line-height:1.25}
+  .rv-dout{margin-bottom:12px}
   /* A1286 : « Écrite d'après » — le protocole source d'une aide, sous sa ligne d'état ; ambre quand il a changé (règle 8 :
      là où l'on risque de se tromper — une valeur de l'aide peut ne plus être celle du protocole). */
   .src-card{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-3);font-size:var(--t-meta);color:var(--ink-2)}
   .src-card .src-p{margin:0;font-size:var(--t-body);text-align:left}
   .src-d{color:var(--ink-soft)}
-  .src-card.chg{border-color:var(--warn)}
-  .src-chg{flex-basis:100%;margin:4px 0 0;line-height:1.45}
+  .src-card{background:var(--amb);border:0}
+  .src-l{flex-basis:100%;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+  .src-chg{flex-basis:100%;margin:6px 0 0;padding:10px 12px;border-radius:var(--r-3);background:var(--warn-soft);color:var(--warn);line-height:1.45}
+  .src-chg .linkbtn{display:inline-flex;margin:4px 0 0;min-height:32px;color:var(--warn);font-weight:700;text-decoration:underline}
   .src-chg>span{color:var(--warn)}
-  .src-card .btn{margin-top:4px}
-  /* Au bureau, une section : l'intitulé en capitales, puis une carte grise de rangées (planche 3). */
+    /* Au bureau, une section : l'intitulé en capitales, puis une carte grise de rangées (planche 3). */
   .rv-g.plat{display:flex;flex-direction:column;gap:8px}
   .rv-g.plat>.rv-gh{display:flex;align-items:baseline;gap:8px}
   .rv-g.plat>.rv-gh .rv-gt{font:inherit;color:inherit}
@@ -12833,7 +12851,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.45.0';
+const APP_VERSION='6.45.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -41559,7 +41577,13 @@ function iaAddendumApp(k){const P=k==='p';
     +'- Si tu dois me questionner d’abord (la seule exception ci-dessus), rends UNIQUEMENT cet objet JSON, '+(P?'sans le protocole':'sans l’aide')+' :\n{"questions":[{"q":"la question, en une ou deux phrases","propose":"ce que tu feras si je réponds OK"}]}\n'
     +'  '+IA_QS_MAX+' questions au plus, la plus importante d’abord. Je te réponds dans l’application ; tu recevras mes réponses dans une prochaine demande, avec les mêmes sources.\n'
     +(P?'- Sinon, rends le protocole, comme demandé ci-dessus.'
-       :'- Sinon, rends l’aide, comme demandé ci-dessus. Ce qui reste incertain (une donnée absente de la source, une zone illisible, un choix fait faute de réponse) se dit dans un champ "doutes" de l’objet racine, à côté de "fiches" : une phrase par doute, '+IA_DOUT_MAX+' au plus. Les « ⚠ À COMPLÉTER » restent où ils sont.');}
+       :'- Sinon, rends l’aide, comme demandé ci-dessus. Ce qui reste incertain (une donnée absente de la source, une zone illisible, un choix fait faute de réponse) se dit dans un champ "doutes" de l’objet racine, à côté de "fiches", '+IA_DOUT_MAX+' au plus : {"doutes":[{"type":"un ou deux mots (Population, Illisible, Absent de la source…)","texte":"une phrase","cite":"les mots concernés, recopiés à la lettre de la source ou de l’aide"}]}. Les « ⚠ À COMPLÉTER » restent où ils sont.');}
+/* A1290 (planche 6 B) : un doute est {k: son type, t: sa phrase, c: ce qu'il cite} — l'ancienne forme (une phrase) reste lue,
+   sans type ni citation. Bornés ; rien d'autre n'est gardé (PURE, testée). */
+function iaDoutNorm(L){return (Array.isArray(L)?L:[]).map(d=>{if(typeof d==='string')return {k:'',t:d.trim().slice(0,300),c:''};
+    if(!d||typeof d!=='object')return null;const g=v=>typeof v==='string'?v.trim():'';
+    return {k:g(d.type!==undefined?d.type:d.k).slice(0,40),t:g(d.texte!==undefined?d.texte:d.t).slice(0,300),c:g(d.cite!==undefined?d.cite:d.c).slice(0,200)};})
+  .filter(d=>d&&d.t).slice(0,IA_DOUT_MAX);}
 // Nos échanges, tels qu'ils repartent (PURE, testée) : chaque question, ce que l'IA proposait, ma réponse (« OK » = sa proposition).
 function iaEchangesTxt(tours){const T=Array.isArray(tours)?tours:[];if(!T.length)return '';
   let s='\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===';
@@ -41642,7 +41666,7 @@ function aideIaLire(txt){const s=stripJsonFences(String(txt||'').trim());if(!s)r
   // A1289 : les questions rangées de l'addendum — l'IA demande avant d'écrire.
   if(!Array.isArray(o.fiches)&&!Array.isArray(o.aids)&&!Array.isArray(o.blocks)&&Array.isArray(o.questions)){const q=iaQsNorm(o.questions);return q.length?{qs:q}:{err:'question'};}
   // A1289 : ce qui reste incertain, dit par l'IA à côté de l'aide.
-  const dout=Array.isArray(o.doutes)?o.doutes.filter(x=>typeof x==='string'&&x.trim()).slice(0,IA_DOUT_MAX).map(x=>x.trim().slice(0,300)):[];
+  const dout=iaDoutNorm(o.doutes);
   // Une IA rend parfois l'aide seule, sans l'enveloppe demandée : elle y est remise.
   if(!Array.isArray(o.fiches)&&!Array.isArray(o.aids)&&(Array.isArray(o.blocks)||typeof o.title==='string'))return {txt:JSON.stringify({version:4,fiches:[o]}),dout};
   delete o.doutes;return {txt:JSON.stringify(o),dout};}
@@ -41703,13 +41727,13 @@ function sanitizeAtr(a){if(!Array.isArray(a))return [];const out=[];
     const qn=a=>Array.isArray(a)?a.slice(0,IA_QS_MAX).filter(q=>q&&typeof q==='object'&&typeof q.q==='string'&&q.q.trim()).map(q=>({q:sstr(q.q,600),pr:sstr(q.pr,400),r:sstr(q.r,600),au:q.au===true})):[];
     o.tours=Array.isArray(x.tours)?x.tours.slice(-IA_TOURS_MAX).filter(t=>t&&typeof t==='object').map(t=>{const q=qn(t.qs),y=q.length?{qs:q}:{dit:sstr(t.dit,IA_DIT_MAX),r:sstr(t.r,2000)};if(t.ok===true)y.ok=true;return y;}):[];
     if(etat==='questions'){const q=qn(x.qs);if(q.length){o.qs=q;o.dit='';}else{o.qs=null;o.dit=sstr(x.dit,IA_DIT_MAX);o.dr=sstr(x.dr,2000);if(!o.dit.trim())return;}}
-    o.dout=Array.isArray(x.dout)?x.dout.filter(d=>typeof d==='string'&&d.trim()).slice(0,IA_DOUT_MAX).map(d=>d.slice(0,300)):[];
+    o.dout=iaDoutNorm(x.dout);
     {const sp=x.srcP;if(sp&&typeof sp==='object'&&safeCatRef(sp.id)&&typeof sp.h==='string'&&/^[0-9a-z]{1,16}$/.test(sp.h))o.srcP={id:sp.id,h:sp.h,at:Math.max(0,Math.floor(+sp.at||0))};}
     o.rem=Array.isArray(x.rem)?x.rem.slice(0,12).filter(r=>r&&typeof r==='object'&&Object.prototype.hasOwnProperty.call(REVUE_TYPES,r.type)).map(r=>({type:r.type,cite:sstr(r.cite,320),texte:sstr(r.texte,240),ou:r.ou==='source'?'source':'aide'})):null;
     if(etat==='prete'&&!o.txt)return;out.push(o);});
   return out;}
 function atr(){if(aTraiter===null){try{aTraiter=sanitizeAtr(JSON.parse(localStorage.getItem(spaceKey(ATR_KEY))||'[]'));}catch(e){aTraiter=[];}}return aTraiter;}
-function atrSave(){try{localStorage.setItem(spaceKey(ATR_KEY),JSON.stringify(atr().map(x=>Object.assign({},x,{ac:undefined,pdfs:undefined,_qAll:undefined}))));}
+function atrSave(){try{localStorage.setItem(spaceKey(ATR_KEY),JSON.stringify(atr().map(x=>Object.assign({},x,{ac:undefined,pdfs:undefined,_qAll:undefined,_cons:undefined}))));}
   catch(e){toast('△ L’aide écrite n’a pas pu être gardée sur cet appareil (stockage plein).',8000,true);}}
 const atrN=()=>atr().filter(x=>x.etat==='prete'||x.etat==='questions').length;   // A1289 : des questions attendent aussi
 function atrRetirer(id){const L=atr(),i=L.findIndex(x=>x.id===id);if(i<0)return;const x=L[i];if(x.ac){try{x.ac.abort();}catch(e){}}L.splice(i,1);_atrMem.delete(id);atrSave();suiviRepaint();suiviLieuPaint();}
@@ -41762,6 +41786,23 @@ function crtSrvHtml(){const S=_crtSrv,p=ia.srv.p,K=_crtIa==='proto',P=K?null:crt
   const C=P?aideIaProtoSrc(P,S.proto.ch).C:[];
   const dl=S.dest.lib?libName(S.dest.lib)||'Bibliothèque partagée':'Perso',dc=S.dest.cat&&S.dest.cat!==IMP_KEEP?catName(S.dest.cat):'';
   const vide=!S.fics.length&&!P,cap=ia.cap,used=iaUsed();
+  const usage=`${nb(used,'demande')} sur ${cap} aujourd’hui ; ${K?'l’écriture en fait une':'l’écriture et la relecture en font deux'}`;
+  const estim=vide?'':`<p class="crt-note crt-estim" data-crtestim>Environ <strong>${mdNb(crtSrvEstim(S,P,K,p))} tokens</strong> envoyés par demande, plus la réponse (une estimation). Moins cher : <button type="button" class="crt-voir" data-crtcc>faire par copier-coller</button>, avec votre abonnement de chat.</p>`;
+  /* A1290 (planche 1 ②) : le bouton au pied, collé au bas de la feuille — visible sans défiler, quelle que soit la longueur. */
+  const pied=`<div class="crt-foot"><button type="button" class="btn primary crt-go" data-crtecrire${vide||S.lit?' disabled':''}>${K?'Écrire le protocole':'Écrire l’aide'}</button></div>`;
+  /* A1290 (planche 2 ②) : depuis un protocole, sa feuille à elle — le protocole est LA source (« Changer », jamais ✕ ni
+     « Ajouter un fichier ») ; « Quelle partie » juste dessous ; ce que l'aide doit faire ; la phrase « seule source ». */
+  if(P&&S.depuisP&&!K){const Sx=aideIaProtoSrc(P,S.proto.ch),ni=(Array.isArray(P.images)?P.images:[]).length;
+    const ou=[P.library?libName(P.library)||'Bibliothèque partagée':'Perso',P.category?catName(P.category):''].filter(Boolean).join(' · ');
+    return `<p class="crt-lbl">Source</p>
+    <div class="crt-grp crt-srcc"><div class="crt-it"><span class="crt-fb" aria-hidden="true">≡</span><span class="crt-itx"><span class="crt-itn">${esc(P.title||'Sans titre')}</span><span class="crt-d">${esc(ou)} · ${mdNb(Sx.md.length)} caractères${ni?' · '+nb(ni,'image'):''}</span></span><button type="button" class="crt-chg" data-crtpp aria-label="Changer de protocole">Changer</button></div></div>
+    ${C.length?'<p class="crt-lbl" aria-hidden="true">Quelle partie</p>'+apSegHtml('Quelle partie du protocole','data-crtch',S.proto.ch<0?'tout':'ch',[['tout','Tout le protocole'],['ch','Un chapitre']])
+      +(S.proto.ch>=0?`<label class="sr-only" for="crtChap">Le chapitre</label><select id="crtChap" class="crt-sel">${C.map((c,i)=>`<option value="${i}"${i===S.proto.ch?' selected':''}>${esc(c.t)}</option>`).join('')}</select>`:''):''}
+    <label class="crt-lbl" for="crtCons">Ce que l’aide doit faire</label>
+    <textarea class="ap-ta" id="crtCons" rows="2" maxlength="${AIDE_IA_CONS_MAX}" placeholder="Facultatif. Par exemple : « en SMUR, avec un minuteur pour la réinjection d’adrénaline ».">${esc(S.cons)}</textarea>
+    <div class="crt-grp"><button type="button" class="crt-it crt-dest" data-crtdest><span class="crt-itn">Arrive dans</span><span class="crt-dv">${esc(dl)}${dc?' · '+esc(dc):''} ›</span></button></div>
+    <p class="crt-part">Le protocole est la <strong>seule source</strong> : l’IA n’ajoute rien de mémoire, et chaque valeur de l’aide sera cherchée dans son texte. Part vers <strong>${esc(iaNom(p))}</strong>, par le serveur de l’application : le texte du protocole et votre consigne. ${usage}.</p>
+    ${estim}${pied}`;}
   return `<button class="crt-back" id="crtBack">‹ Créer</button>
     ${P&&_crtSrv.depuisP?'':apSegHtml('Ce que l’IA écrit','data-crtia',K?'proto':'aide',[['aide','Aide'],['proto','Protocole']])}
     <p class="crt-lbl">Sources</p>
@@ -41773,24 +41814,23 @@ function crtSrvHtml(){const S=_crtSrv,p=ia.srv.p,K=_crtIa==='proto',P=K?null:crt
     <label class="crt-lbl" for="crtCons">Ce que vous voulez</label>
     <textarea class="ap-ta" id="crtCons" rows="2" maxlength="${AIDE_IA_CONS_MAX}" placeholder="${K?'Facultatif. Par exemple : seulement l’adulte, garder les tableaux de doses.':'Facultatif. Par exemple : ACR adulte en SMUR, un minuteur de 2 min pour le cycle.'}">${esc(S.cons)}</textarea>
     <div class="crt-grp"><button type="button" class="crt-it crt-dest" data-crtdest><span class="crt-itn">Arrive dans</span><span class="crt-dv">${esc(dl)}${dc?' · '+esc(dc):''} ›</span></button></div>
-    <p class="crt-part">Part vers <strong>${esc(iaNom(p))}</strong>, par le serveur de l’application : ${(()=>{const q=(P?'le texte du protocole, ':'')+(S.fics.some(x=>x.t)?'le texte des fichiers, lu sur l’appareil, ':'')+(lit&&S.fics.some(x=>x.b64&&!x.err)?'les fichiers eux-mêmes, ':'');return q?q+'et votre consigne':'vos sources et votre consigne';})()}. ${nb(used,'demande')} sur ${cap} aujourd’hui ; ${K?'l’écriture en fait une':'l’écriture et la relecture en font deux'}.</p>
-    ${vide?'':`<p class="crt-note crt-estim" data-crtestim>Environ <strong>${mdNb(crtSrvEstim(S,P,K,p))} tokens</strong> envoyés par demande, plus la réponse (une estimation). Moins cher : <button type="button" class="crt-voir" data-crtcc>faire par copier-coller</button>, avec votre abonnement de chat.</p>`}
-    <button type="button" class="btn primary crt-go" data-crtecrire${vide||S.lit?' disabled':''}>${K?'Écrire le protocole':'Écrire l’aide'}</button>
+    <p class="crt-part">Part vers <strong>${esc(iaNom(p))}</strong>, par le serveur de l’application : ${(()=>{const q=(P?'le texte du protocole, ':'')+(S.fics.some(x=>x.t)?'le texte des fichiers, lu sur l’appareil, ':'')+(lit&&S.fics.some(x=>x.b64&&!x.err)?'les fichiers eux-mêmes, ':'');return q?q+'et votre consigne':'vos sources et votre consigne';})()}. ${usage}.</p>
+    ${K?'<p class="crt-note">Le protocole arrive en <strong>○ Brouillon</strong>, étiqueté « mis en forme par une IA », avec vos PDF joints : l’éditeur y cherchera chaque valeur. Vous restez responsable du contenu.</p>':''}
     ${vide?'<p class="crt-note">Ajoutez au moins une source : l’IA n’écrit que d’après elles.</p>':''}
-    ${K?'<p class="crt-note">Le protocole arrive en <strong>○ Brouillon</strong>, étiqueté « mis en forme par une IA », avec vos PDF joints : l’éditeur y cherchera chaque valeur. Vous restez responsable du contenu.</p>':''}`;}
+    ${estim}${pied}`;}
 function crtSrvRender(){const body=document.getElementById('createBody'),S=_crtSrv;if(!S)return;
   const y=body.scrollTop;body.innerHTML=crtSrvHtml();body.scrollTop=y;
   const P=crtSrvProto();
-  document.getElementById('crtBack').onclick=async()=>{if(S.depuisP){closeCreateDlg();return;}renderCreateDlg('methods',await getDraftPark());};
+  {const b=document.getElementById('crtBack');if(b)b.onclick=async()=>{if(S.depuisP){closeCreateDlg();return;}renderCreateDlg('methods',await getDraftPark());};}
   body.querySelectorAll('[data-crtia]').forEach(b=>b.onclick=()=>{const v=b.dataset.crtia==='proto'?'proto':'aide';if(v===_crtIa)return;_crtIa=v;if(v==='proto'&&!S.depuisP)S.proto=null;crtSrvRender();});   // A1288 : le segmenté change ce qu'on écrit, jamais la feuille
   const cons=document.getElementById('crtCons');cons.oninput=()=>{S.cons=cons.value;};
   // A1289 : le même travail, par copier-coller — la porte en étapes, ou celle d'un protocole pris pour source.
   {const b=body.querySelector('[data-crtcc]');if(b)b.onclick=()=>{if(P&&S.depuisP){_crtSrcP={id:P.id,ch:S.proto.ch};renderCreateDlg('iaproto');}else renderCreateDlg('ia');};}
   body.querySelectorAll('[data-crtfx]').forEach(b=>b.onclick=()=>{S.fics.splice(+b.dataset.crtfx,1);crtSrvRender();});
   {const b=body.querySelector('[data-crtpx]');if(b)b.onclick=()=>{S.proto=null;S.depuisP=false;crtSrvRender();};}
-  body.querySelector('[data-crtadd]').onclick=e=>{const b=e.currentTarget;   // A1281 : PDF ou image, par leurs deux natures (A757 : pas une de plus)
+  {const ad=body.querySelector('[data-crtadd]');if(ad)ad.onclick=e=>{const b=e.currentTarget;   // A1281 : PDF ou image, par leurs deux natures (A757 : pas une de plus)
     openPickMenu(document.body,Object.assign({aria:'Ajouter un fichier',title:'Ajouter un fichier',trigger:b,value:'',seuilFiltre:Infinity,options:[{val:'pdf',name:'Un PDF',sub:'Lu ici, et envoyé entier à qui sait le lire'},{val:'image',name:'Une image',sub:'PNG, JPEG ou WebP (capture, photo d’un tableau)'}],
-      onPick:k=>pickFile(k,crtSrvAjout,true)},deskFlot()));};
+      onPick:k=>pickFile(k,crtSrvAjout,true)},deskFlot()));};}
   {const b=body.querySelector('[data-crtpp]');if(b)b.onclick=()=>{const L=protocols.filter(aideIaProtoPeut);
     openPickMenu(b.parentNode,Object.assign({aria:'Quel protocole',title:'Quel protocole ?',trigger:b,value:'',seuilFiltre:8,
       options:L.length?L.map(p=>({val:p.id,name:String(p.title||'').trim()||'Sans titre',sub:p.library?libName(p.library)||'':'Perso',ic:uiIcon('doc',16)})):[{note:'Aucun protocole que l’IA peut lire.'}],
@@ -41854,7 +41894,9 @@ async function protoEcrire(){const S=_crtSrv;if(!S||!iaSrvOn())return;
   x.dem=iaDemandeEcrire('p',{cons:x.cons});
   iaLancer(x,{E,lib:S.dest.lib});}
 // L'entrée entre dans « À traiter », la feuille montre l'attente, le tour part.
-function iaLancer(x,mem){_atrMem.set(x.id,mem);atr().unshift(x);
+function iaLancer(x,mem){const S0=_crtSrv;   // A1290 : la feuille gardée en mémoire, pour « Une partie des sources » après un échec
+  if(S0){mem.S={fics:S0.fics.slice(),proto:S0.proto?Object.assign({},S0.proto):null,dest:Object.assign({},S0.dest),depuisP:!!S0.depuisP};if(S0.remplace&&S0.remplace!==x.id)atrRetirer(S0.remplace);}
+  _atrMem.set(x.id,mem);atr().unshift(x);
   while(atr().length>ATR_MAX){const y=atr().pop();_atrMem.delete(y.id);}
   atrSave();suiviRepaint();_crtSrv=null;crtAttente(x.id);iaTour(x);}
 // Un tour, puis la suite : la feuille ouverte sur lui se repeint (ou ouvre la revue) ; sinon un mot dit où le trouver.
@@ -41972,7 +42014,7 @@ function crtAttente(id){const x=atr().find(y=>y.id===id),body=document.getElemen
     const g=c==='ko'?'!':c==='q'?'?':String(k);
     return `<li class="crt-st ${c}"><span class="crt-n" aria-hidden="true">${g}</span><div class="crt-sb"><span class="crt-sl">${t}${c==='ok'?'<span class="sr-only"> — fait</span>':c==='ko'?'<span class="sr-only"> — en échec</span>':''}</span>${c==='cur'&&extra?extra:''}</div></li>`;};
   const prog=`<div class="crt-prog" data-crtprog role="progressbar" aria-label="Avancement estimé" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div><span class="crt-sd" data-crtel></span>${x.repare?`<span class="crt-sd">La réponse était mal formée : ${qui} la remet en forme.</span>`:''}`;
-  const l2=Q?(nq?qui+' pose '+nb(nq,'question'):qui+' vous répond'):qui+' écrit '+quoi;
+  const l2=Q?(nq?qui+' pose '+nb(nq,'question'):qui+' vous répond'):KO&&x.ek==='coupe'&&e===2?qui+' s’est arrêté en cours d’écriture':qui+' écrit '+quoi;
   const steps=`<ol class="crt-steps">${st(1,'Sources lues sur l’appareil')}${st(2,l2,prog)}${K?st(3,'Le brouillon s’ouvre, vos PDF joints'):st(3,'Contrôle des valeurs, sur l’appareil')+st(4,'Relecture par '+qui,prog)}</ol>`;
   const copie=`<button type="button" class="linkbtn" data-atrcp="${esc(x.id)}">Finir par copier-coller</button>`;
   let h;
@@ -41986,12 +42028,17 @@ function crtAttente(id){const x=atr().find(y=>y.id===id),body=document.getElemen
     h+=`<button type="button" class="btn primary crt-go" data-crtrep>Répondre et écrire ${quoi}</button>
       <div class="crt-gorow crt-sec">${nq&&x.qs.some(q=>q.pr)?'<button type="button" class="btn" data-crtok>OK pour tout</button>':''}<button type="button" class="btn" data-crtlater>Plus tard</button></div>
       <div class="crt-gorow crt-sec">${copie}<button type="button" class="linkbtn" data-crtatx>Retirer</button></div>`;}
-  else if(KO){const T=IA_TITRE_KO[x.ek],R=iaRelancable(x);
-    h=`<h4 class="crt-h">${x.ek==='coupe'?(K?'Le protocole est trop long pour une réponse':'L’aide est trop longue pour une réponse'):T?T:(K?'Le protocole n’a pas pu être écrit':'L’aide n’a pas pu être écrite')}</h4>${steps}
-      <p class="crt-part" role="alert"><span class="su-late" aria-hidden="true">△</span> ${esc(x.err||'La demande n’a pas abouti.')} Rien n’est perdu.${x.ek==='coupe'?' Réessayez avec une consigne plus étroite (par exemple « l’adulte seul, 5 blocs au plus »), ou moins de sources.':''}</p>
+  else if(KO){const T=IA_TITRE_KO[x.ek],R=iaRelancable(x),CP=x.ek==='coupe';
+    /* A1290 (planche 6 C) : trop long, deux issues en rangées (« Essayer plutôt ») — une partie des sources, ou la consigne
+       précisée (le champ s'ouvre sur place) — puis « Réessayer » tel quel ; l'alerte en ambre ; le pied gris et espacé. */
+    const part=CP&&R&&!!crtPartieS(x),ouvre=!CP||x._cons;
+    h=`<h4 class="crt-h">${CP?(K?'Le protocole est trop long pour une réponse':'L’aide est trop longue pour une réponse'):T?T:(K?'Le protocole n’a pas pu être écrit':'L’aide n’a pas pu être écrite')}</h4>${steps}
+      <p class="crt-part ko" role="alert"><span aria-hidden="true">△</span> ${esc(x.err||'La demande n’a pas abouti.')} Rien n’est perdu${CP?' : vos sources sont gardées':''}.</p>
       ${x.rep&&x.ek==='illisible'?`<details class="crt-rep"><summary>Voir sa réponse</summary><div class="crt-prompt" tabindex="0">${esc(x.rep)}</div></details>`:''}
-      ${R?`<label class="crt-lbl" for="crtReCons">Consigne · facultatif</label><textarea class="ap-ta" id="crtReCons" rows="2" maxlength="${AIDE_IA_CONS_MAX}" placeholder="Préciser avant de réessayer">${esc(x.cons||'')}</textarea><button type="button" class="btn primary crt-go" data-crtre>Réessayer</button>`:''}
-      <div class="crt-gorow crt-sec">${copie}<button type="button" class="linkbtn" data-crtatx>Retirer</button></div>`;}
+      ${R&&CP?`<p class="crt-lbl">Essayer plutôt</p><div class="crt-grp crt-alt">${part?`<button type="button" class="crt-it" data-crtpart><span class="crt-itx"><span class="crt-itn">Une partie des sources</span><span class="crt-d">${x.srcP&&!(x.k==='p')?'un chapitre du protocole, à choisir':'moins de fichiers, ou un chapitre'}</span></span><span class="crt-chv" aria-hidden="true">›</span></button>`:''}<button type="button" class="crt-it" data-crtcons aria-expanded="${!!x._cons}"><span class="crt-itx"><span class="crt-itn">Préciser la consigne</span><span class="crt-d">par exemple « l’adulte seul, 5 blocs au plus »</span></span><span class="crt-chv" aria-hidden="true">${x._cons?'⌄':'›'}</span></button></div>`:''}
+      ${R&&ouvre?`<label class="crt-lbl" for="crtReCons">Consigne · facultatif</label><textarea class="ap-ta" id="crtReCons" rows="2" maxlength="${AIDE_IA_CONS_MAX}" placeholder="Préciser avant de réessayer">${esc(x.cons||'')}</textarea>`:''}
+      ${R?'<button type="button" class="btn primary crt-go" data-crtre>Réessayer</button>':''}
+      <div class="crt-gorow crt-sec crt-ko">${copie}<button type="button" class="linkbtn" data-crtatx>Retirer</button></div>`;}
   else h=`<h4 class="crt-h">${qui} écrit ${quoi}</h4>${steps}<p class="crt-note">La barre est une estimation au temps écoulé. Vous pouvez aller ailleurs dans l’application. ${K?'Quand le protocole est prêt, il vous attend dans <strong>Suivi › À faire › À traiter</strong>.':'Quand l’aide est prête, elle vous attend dans <strong>Suivi › À faire › À traiter</strong>, prête pour la revue.'}</p><button type="button" class="btn crt-go" data-crtatx>Annuler</button>`;
   body.innerHTML=h;
   body.querySelectorAll('[data-crtatx]').forEach(b=>b.onclick=()=>{atrRetirer(id);_crtAtt=null;closeCreateDlg();});
@@ -42005,8 +42052,19 @@ function crtAttente(id){const x=atr().find(y=>y.id===id),body=document.getElemen
   {const t=body.querySelector('[data-crtdr]');if(t)t.oninput=()=>{x.dr=t.value.slice(0,2000);atrSave();};}
   {const b=body.querySelector('[data-crtrep]');if(b)b.onclick=()=>iaRepondre(x,false);}
   {const b=body.querySelector('[data-crtok]');if(b)b.onclick=()=>iaRepondre(x,true);}
-  {const b=body.querySelector('[data-crtre]');if(b)b.onclick=()=>{const c=body.querySelector('#crtReCons');iaReessayer(x,c?c.value:undefined);};}
+  {const b=body.querySelector('[data-crtre]');if(b)b.onclick=()=>{const c=body.querySelector('#crtReCons');x._cons=0;iaReessayer(x,c?c.value:undefined);};}
+  {const b=body.querySelector('[data-crtpart]');if(b)b.onclick=()=>crtPartie(x);}
+  {const b=body.querySelector('[data-crtcons]');if(b)b.onclick=()=>{x._cons=x._cons?0:1;crtAttente(id);const t=body.querySelector('#crtReCons');if(t&&x._cons)t.focus();};}
   if(x.etat==='ecrit'){crtTicSync();if(!_crtTic)_crtTic=setInterval(crtTicSync,1000);}}
+/* A1290 (planche 6 C, « Essayer plutôt ») : reprendre une écriture trop longue sur UNE PARTIE des sources — la feuille rouverte
+   telle qu'elle était (fichiers gardés en mémoire ; sinon le protocole source), un chapitre proposé, la consigne gardée.
+   L'entrée en échec n'est retirée qu'au lancement de la nouvelle : fermer la feuille ne perd rien. */
+function crtPartieS(x){const m=_atrMem.get(x.id);if(m&&m.S)return m.S;
+  const P=x.srcP&&protocols.find(p=>p.id===x.srcP.id);return P&&x.k!=='p'?{fics:[],proto:{id:P.id,ch:-1},dest:Object.assign({},x.dest||{}),depuisP:true}:null;}
+function crtPartie(x){const M=crtPartieS(x);if(!M)return;
+  _crtSrv={fics:M.fics.slice(),proto:M.proto?Object.assign({},M.proto):null,cons:x.cons||'',dest:Object.assign({lib:null,cat:IMP_KEEP},M.dest),lit:0,depuisP:M.depuisP,remplace:x.id};
+  const P=crtSrvProto();if(P&&_crtSrv.proto.ch<0){const C=aideIaProtoSrc(P,-1).C;if(C.length)_crtSrv.proto.ch=Math.max(0,apprChapPropose(C,[]));}
+  _crtIa=x.k==='p'?'proto':'aide';_crtAtt=null;renderCreateDlg('iasrv');}
 // Rouvrir l'entrée dans la feuille, depuis « À traiter » : ses questions, son échec, ou son attente.
 function atrVoir(id){const x=atr().find(y=>y.id===id);if(!x)return;if(x.etat==='prete'){atrOuvrir(id);return;}
   if(!createModal.classList.contains('on')){updateCreateSeg();createModal.classList.add('on');}crtAttente(id);}
@@ -42025,7 +42083,7 @@ async function revueOuvrir(txt,o){const r=aideIaLire(txt);
   const f=migrate(JSON.parse(JSON.stringify(L.imp.fiches[0])));
   /* A1282 : une aide écrite par l'IA branchée arrive avec sa relecture d'office (`o.rem`, ou `o.remErr` quand elle n'a pas
      abouti) et vient de « À traiter » (`o.atr`) : fermer la revue la laisse là-bas ; seuls « Intégrer » et « Jeter » l'en retirent. */
-  _rv={L,f,src:o.src||null,rem:Array.isArray(o.rem)?o.rem:null,remEc:o.remEc||0,remErr:o.remErr||'',ign:new Set(),dest:o.dest,from:o.from||'crt',atr:o.atr||null,p:o.p||'',vu:Object.create(null),dout:Array.isArray(o.dout)?o.dout:(r.dout||[])};
+  _rv={L,f,src:o.src||null,rem:Array.isArray(o.rem)?o.rem:null,remEc:o.remEc||0,remErr:o.remErr||'',ign:new Set(),dest:o.dest,from:o.from||'crt',atr:o.atr||null,p:o.p||'',vu:Object.create(null),dout:iaDoutNorm(Array.isArray(o.dout)?o.dout:r.dout)};
   closeCreateDlg();aiRevModal.classList.add('on');revuePeindre();
   try{aiRevModal.querySelector('.ai-x').focus();}catch(e){}}
 const revueLarge=()=>{const c=aiRevModal.querySelector('.ai-card');return !!c&&c.clientWidth>=760;};
@@ -42067,8 +42125,14 @@ function revueCorpsHtml(){const R=_rv,f=R.f,V=revueValeurs(),notes=reviewNotes(f
     +`<p class="rv-p">Seule l’absence est dite : une valeur retrouvée n’est pas validée pour autant. ${nb(V.n,'valeur')} cherchée${V.n>1?'s':''} dans ${esc(R.src.lbl||'les sources')}.</p>`,true);
   /* A1289 (planche 6 B) : ce que l'IA n'a pas pu trancher, dit par elle, en tête — en ambre (là où l'on risque de se
      tromper, règle 8), avec le glyphe et le mot. Ce n'est pas une remarque de l'application : son auteur est nommé. */
-  if(R.dout&&R.dout.length)gv=revueGroupe('d','<span class="rv-warn">△ Doutes de '+esc(R.p?iaNom(R.p):'l’IA')+'</span>',nb(R.dout.length,'doute'),
-    '<ul class="rv-rl">'+R.dout.map(d=>`<li><span>${esc(iaTypo(d))}</span></li>`).join('')+'</ul><p class="rv-p">Ce que l’IA dit n’avoir pas pu trancher dans les sources. À vérifier avant d’intégrer.</p>',true)+gv;
+  /* A1290 : OUVERTS, en tête, hors des rangées (planche 6 B) — chacun titré par son type, et ce qu'il cite retrouvé à la
+     lettre : dans l'aide (« Voir dans l'aide »), sinon dans la source (« La source dit … ») ; une citation introuvable se tait. */
+  let gd='';
+  if(R.dout&&R.dout.length){const fl=flattenFiche(f),srcN=R.src&&R.src.txt?iaNorm(R.src.txt):'';
+    gd=`<section class="rv-g plat rv-dout" data-rvg="d"><p class="rv-gh"><span class="rv-gt">Doutes de ${esc(R.p?iaNom(R.p):'l’IA')}</span><span class="rv-gn">${R.dout.length}</span></p><div class="rv-gb"><ul class="rv-rl">`
+      +R.dout.map(d=>{const cn=d.c?iaNorm(d.c):'',ln=cn?fl.find(l=>iaNorm(l).indexOf(cn)>=0):'',vv=ln?voir(ln):'',ds=!ln&&cn&&srcN.indexOf(cn)>=0;
+        return `<li><span><b class="rv-warn">△ ${esc(d.k||'Doute')}</b> · ${esc(iaTypo(d.t))}</span>${ds?`<span class="rv-q">La source dit « ${esc(d.c)} »</span>`:''}${vv?`<span class="rv-m">${vv}</span>`:''}</li>`;}).join('')
+      +'</ul><p class="rv-p">Ce que l’IA dit n’avoir pas pu trancher dans les sources. À vérifier avant d’intégrer.</p></div></section>';}
   // Structure
   const gs=revueGroupe('s','Structure',notes.length?nb(notes.length,'remarque'):'aucune remarque',
     notes.length?'<ul class="rv-rl">'+notes.map(n=>`<li><span><b>${esc(n.cible)}</b></span><span class="rv-m">${esc(String(n.txt).replace(/^△ /,''))}</span></li>`).join('')+'</ul>':'<p class="rv-p">Rien à signaler dans la forme de l’aide.</p>',true);
@@ -42085,20 +42149,22 @@ function revueCorpsHtml(){const R=_rv,f=R.f,V=revueValeurs(),notes=reviewNotes(f
       {t:'Copiez la demande de relecture',d:'L’aide'+(R.src&&R.src.txt?' et le texte des sources y sont déjà.':' y est déjà ; sans sources, l’IA ne relit que l’ordre et la longueur.'),x:crtCopyHtml('Copier')},
       {t:'Collez-la dans votre IA, rien à joindre'},
       {t:'Collez sa réponse ici',x:`<label class="sr-only" for="rvPaste">La relecture rendue par l’IA</label><textarea class="ap-ta" id="rvPaste" data-crtpaste rows="3" placeholder="Collez la relecture"></textarea><span class="crt-gorow"><button type="button" class="btn sm" data-crtgo disabled>Lire la relecture</button></span>`}]),false);
-  return [gv,gs,gr];}
+  return [gv,gs,gr,gd];}
 function revuePeindre(){const R=_rv,f=R.f;if(!R)return;
-  document.getElementById('aiRevTitle').textContent='Revue · '+(String(f.title||'').trim()||'Sans titre');
+  /* A1290 (planche 3) : « Revue » en sur-titre, le nom de l'aide en grand dessous ; la ligne dit sa taille, puis d'où elle vient. */
+  document.getElementById('aiRevTitle').innerHTML='<span class="rv-kick">Revue<span class="sr-only"> · </span></span>'+esc(String(f.title||'').trim()||'Sans titre');
+  const nbk=(f.blocks||[]).length,nst=(f.blocks||[]).reduce((a,b)=>a+stepsOf(b).length,0),taille=nb(nbk,'bloc')+' · '+nb(nst,'étape')+' · ';
   const dl=R.dest&&R.dest.lib?libName(R.dest.lib)||'la bibliothèque partagée':'Perso',dc=R.dest&&R.dest.cat&&R.dest.cat!==IMP_KEEP?catName(R.dest.cat):'';
   document.getElementById('aiRevBack').hidden=!R.atr;
-  document.getElementById('aiRevSub').textContent=R.ex?'Votre aide · '+(R.src&&R.src.lbl?'comparée à '+R.src.lbl+(R.ex.chg?', dans sa version actuelle':''):'aucune source dans l’application')
-    :(R.p?'Écrite par '+iaNom(R.p):'Écrite par une IA')+' · '+(R.src&&R.src.lbl?'d’après '+R.src.lbl:'sources hors de l’application')+' · arrivera dans « '+dl+' »'+(dc?' · '+dc:'');
+  document.getElementById('aiRevSub').textContent=taille+(R.ex?'votre aide · '+(R.src&&R.src.lbl?'comparée à '+R.src.lbl+(R.ex.chg?', dans sa version actuelle':''):'aucune source dans l’application')
+    :(R.p?'écrite par '+iaNom(R.p):'écrite par une IA')+' · '+(R.src&&R.src.lbl?'d’après '+R.src.lbl:'sources hors de l’application')+' · arrivera dans « '+dl+' »'+(dc?' · '+dc:''));
   {const ex=R.ex,f0=ex&&fiches.find(x=>x.id===ex.id),peut=!!f0&&canEditFiche(f0);   // A1286-A1287 : une aide qui existe ne s'intègre ni ne se jette
    aiRevJeter.hidden=!!ex;aiRevEdit.hidden=!!ex&&(R.from==='ed'||!peut);aiRevEdit.textContent=ex?'Modifier dans l’éditeur':'Corriger dans l’éditeur';
    aiRevGo.textContent=ex?(ex.chg&&R.from!=='ed'&&peut?'Marquer comme revue':'Fermer'):'Intégrer en brouillon';}
   const large=revueLarge(),A=document.getElementById('aiRevAide');
   A.hidden=!large;A.innerHTML=large?`<p class="rv-h">${R.ex?'L’aide':'L’aide écrite'}</p>`+revueAideHtml():'';
   const G=revueCorpsHtml();
-  document.getElementById('aiRevRem').innerHTML=large?G.join(''):R.rem?'<div class="rv-gs">'+G.join('')+revueGroupe('a','Voir l’aide','',revueAideHtml(),false)+'</div>':'<div class="rv-gs">'+G[0]+G[1]+revueGroupe('a','Voir l’aide','',revueAideHtml(),false)+'</div>'+G[2];
+  document.getElementById('aiRevRem').innerHTML=G[3]+(large?G[0]+G[1]+G[2]:R.rem?'<div class="rv-gs">'+G[0]+G[1]+G[2]+revueGroupe('a','Voir l’aide','',revueAideHtml(),false)+'</div>':'<div class="rv-gs">'+G[0]+G[1]+revueGroupe('a','Voir l’aide','',revueAideHtml(),false)+'</div>'+G[2]);
   revueLier();}
 function revueLier(){const R=_rv,body=aiRevModal;
   body.querySelectorAll('details.rv-g').forEach(d=>d.addEventListener('toggle',()=>{R.vu[d.dataset.rvg]=d.open;}));
@@ -42143,7 +42209,7 @@ function aideSrcEtat(f,L){const sp=f&&f.srcP;if(!sp)return null;const p=(L||[]).
 const srcJour=t=>{const d=new Date(+t||0);return +t>0?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear():'';};
 function aideSrcCarteHtml(f){const E=aideSrcEtat(f,protocols);if(!E||!E.p)return '';const v=srcJour(f.srcP.at);
   return `<div class="src-card${E.change?' chg':''}"><span class="src-l">Écrite d’après</span><button type="button" class="linkbtn src-p" data-srcopen="${esc(E.p.id)}">≡ ${esc(String(E.p.title||'').trim()||'Sans titre')} ›</button>${v?`<span class="src-d">version du ${esc(v)}</span>`:''}`
-    +(E.change?`<p class="src-chg"><span aria-hidden="true">△</span> <b>Le protocole a changé depuis</b>${E.depuis?' (le '+esc(srcJour(E.depuis))+')':''}. Les valeurs de l’aide n’ont pas été recherchées dans la nouvelle version.</p>${canEditFiche(f)?'<button type="button" class="btn sm" data-srcrevoir>Revoir l’aide ›</button>':''}`:'')+'</div>';}
+    +(E.change?`<p class="src-chg"><span aria-hidden="true">△</span> <b>Le protocole a changé depuis</b>${E.depuis?' (le '+esc(srcJour(E.depuis))+')':''}. Les valeurs de l’aide n’ont pas été recherchées dans la nouvelle version.${canEditFiche(f)?'<br><button type="button" class="linkbtn" data-srcrevoir>Revoir l’aide ›</button>':''}</p>`:'')+'</div>';}
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-srcopen],[data-srcrevoir]');if(!t)return;
   if(t.dataset.srcopen){openProtocolRead(t.dataset.srcopen);return;}
   const f=state.fiche&&fiches.find(x=>x.id===state.fiche.id);if(f)revueExistante(f,'read');});
@@ -51307,7 +51373,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
   window.__ac_test__={stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
-    txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,protoIaDemande,iaDemandeEcrire,protoRepLire,crtPct,iaEstimTok,aideIaDemande,aideIaProtoMd,aideTexte,sanitizeAtr,protoSig,aideSrcEtat,aideSrcTexte,aideSrcLbl,aideSrvEnvoi,aideValeurs,revueDemande,revueParse,aideIaLire,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,
+    txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,protoIaDemande,iaDemandeEcrire,protoRepLire,crtPct,iaEstimTok,iaDoutNorm,aideIaDemande,aideIaProtoMd,aideTexte,sanitizeAtr,protoSig,aideSrcEtat,aideSrcTexte,aideSrcLbl,aideSrvEnvoi,aideValeurs,revueDemande,revueParse,aideIaLire,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,momPass,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
     pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,reviewNotes,stepNote,stepShortcut,carryParts,stepsDone,stepsSurTxt,
