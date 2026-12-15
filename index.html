@@ -335,7 +335,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-BgUyI2FzbIAEPplkn160dQKBCx0c2V83QQZORhebPp4='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-XPD+aiGLhF/u/qhL4ranIWTypJng5n/qr1W7EGFjHHU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -9128,6 +9128,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .rv-a:hover{text-decoration-thickness:2px}
   .rv-a:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:8px}
   .rv-p{font-size:var(--t-meta);color:var(--ink-2);margin:0;line-height:1.45}
+  .rv-tout{align-self:flex-start;font-size:var(--t-body);margin-top:4px}
   .rv-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:12px;margin-top:4px;border-top:1px solid var(--line);flex:none}
   .rv-sp{flex:1 1 auto}
   #aiRevJeter{border-color:transparent;background:none;box-shadow:none;color:var(--ink-2)}
@@ -41584,7 +41585,11 @@ function revueAideHtml(){const f=_rv.f,V=revueValeurs(),abs=new Map();((V||{}).a
     const titre=b?esc(String(b.title||'').trim()||'Sans titre'):'Avant le parcours',num=b?String(++i):'';
     const cpt=b?(b.kind==='decision'?'décision':nb(stepsOf(b).length,'étape')):nb(r.n,'ligne');
     h+=`<li class="rv-li" data-rvs="${esc(key)}"><span class="rv-num">${num}</span><span class="rv-lt">${titre}</span><span class="rv-lc">${cpt}</span>${r.a.length?'<span class="rv-abs">'+r.a.map(t=>`<span class="rv-ab">△ ${esc(stripBold(t).replace(/^[△⚠]\s*/,'').replace(/\s*::\s*/g,' : '))}</span>`).join('')+'</span>':''}</li>`;});
-  return tete+`<ul class="rv-ul">${h}</ul>`;}
+  /* A1280 (demande de l'auteur, sur la v6.41 : « il faut pouvoir avoir la vue liste/page/schéma ») : l'aide entière, dans la
+     feuille de « Tout voir » — l'aide de la revue y est PRÊTÉE comme celle d'« Apprendre » (A907, `_pmPret`), rendue à la
+     fermeture. Rien n'est écrit. La feuille est déclarée après la revue : elle s'ouvre au-dessus (A616). */
+  const vues=hasFlow(f)?'Liste · Page · Schéma':'Page';
+  return tete+`<ul class="rv-ul">${h}</ul>`+((f.blocks||[]).length?`<button type="button" class="rv-a rv-tout" data-rvtout>Voir l’aide entière (${vues}) ›</button>`:'');}
 function revueCorpsHtml(){const R=_rv,f=R.f,V=revueValeurs(),notes=reviewNotes(f);
   const voir=ln=>{const k=String(ln||'').indexOf(' · ');const sec=k<0?'':revueSecDe(String(ln).slice(0,k));return sec?`<button type="button" class="rv-a" data-rvvoir="${esc(sec)}">Voir dans l’aide</button>`:'';};
   const ligneDe=x=>x;
@@ -41626,6 +41631,7 @@ function revueLier(){const R=_rv,body=aiRevModal;
   body.querySelectorAll('[data-rvign]').forEach(b=>b.onclick=()=>{R.ign.add(+b.dataset.rvign);revuePeindre();});
   const redo=body.querySelector('[data-rvredo]');if(redo)redo.onclick=()=>{R.rem=null;R.ign=new Set();R.vu.r=true;revuePeindre();};
   const src=body.querySelector('[data-rvsrc]');if(src)src.onclick=revueSources;
+  body.querySelectorAll('[data-rvtout]').forEach(b=>b.onclick=()=>{if(!_rv)return;if(_pmPret===undefined)_pmPret=state.fiche;state.fiche=_rv.f;openPlanSheet('tout');if(!planSheetOpen()){state.fiche=_pmPret;_pmPret=undefined;}});   // A1280
   const g=body.querySelector('details[data-rvg="r"]');
   if(g&&!R.rem&&g.querySelector('[data-crtcopy]'))crtStepsBind(g,{n:3,apres:2,avant:1,demande:()=>revueDemande(R.f,R.src&&R.src.txt),go:t=>{
     const L=revueParse(t,aideTexte(R.f),R.src&&R.src.txt||'');

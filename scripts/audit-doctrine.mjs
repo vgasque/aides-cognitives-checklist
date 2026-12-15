@@ -20033,7 +20033,7 @@ await sec('Éditeur d’aide · A1269-A1275 collage d’une liste, étapes au cl
     !!vu&&/^Écrire les étapes Prise en charge/.test(vu)&&ap.ouvert&&ap.foc&&!ap.sec&&pa,JSON.stringify([vu,ap,pa]));
   await tel.close();
 });
-await sec('IA · A1276-A1279 créer une aide par copier-coller en étapes, depuis un protocole, et la revoir avant de l’intégrer', async () => {
+await sec('IA · A1276-A1280 créer une aide par copier-coller en étapes, depuis un protocole, et la revoir avant de l’intégrer', async () => {
   for(const [w,h,tag] of [[390,844,'tel'],[1280,860,'bur']]){
   const page=await br.newPage({viewport:{width:w,height:h},hasTouch:tag==='tel',isMobile:tag==='tel'});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
@@ -20066,6 +20066,12 @@ await sec('IA · A1276-A1279 créer une aide par copier-coller en étapes, depui
     o.rem=_rv.rem.map(r=>r.type+':'+r.ou).join(',');revuePeindre();await __acCalme(200);o.q=[...M.querySelectorAll('.rv-q')].map(x=>x.textContent.slice(0,14)).join('|');return o;});
   t(`A1278-A1279 · ${tag} : des sources ajoutées, les valeurs absentes se disent en ambre (△) ; la relecture garde « Manque » cité dans la source et « Sous stress » cité dans l’aide, écarte une remarque qui porte un nombre et une citation introuvable`,
     d.abs&&d.val&&d.rem==='manque:source,stress:aide'&&/La source dit/.test(d.q)&&/L’aide dit/.test(d.q),JSON.stringify(d));
+  // 3 bis. A1280 : l'aide entière dans la feuille de « Tout voir », par-dessus la revue ; fermée, la revue est là et rien n'est prêté.
+  const v=await page.evaluate(async()=>{const o={};const a=document.querySelector('details[data-rvg="a"]');if(a)a.open=true;const b=document.querySelector('[data-rvtout]');o.lbl=b&&b.textContent;if(!b)return o;b.click();await __acCalme(500);
+    o.on=planModal.classList.contains('on');o.seg=[...document.querySelectorAll('#pmSeg [data-alltab]')].map(x=>x.textContent).join('|');o.titre=/ACR écrite par une IA/.test(document.getElementById('planModalTitle').textContent);
+    closePlanSheet();await __acCalme(200);o.rev=aiRevModal.classList.contains('on');o.rendu=_pmPret===undefined&&state.fiche===null;o.ecrit=fiches.some(x=>x.title==='ACR écrite par une IA');return o;});
+  t(`A1280 · ${tag} : « Voir l’aide entière (Liste · Page · Schéma) » ouvre la feuille de « Tout voir » sur l’aide de la revue, au-dessus d’elle ; fermée, la revue reste, l’aide prêtée est rendue, rien n’est écrit`,
+    v.lbl==='Voir l’aide entière (Liste · Page · Schéma) ›'&&v.on&&v.seg==='Liste|Page|Schéma'&&v.titre&&v.rev&&v.rendu&&!v.ecrit,JSON.stringify(v));
   // 4. Intégrer : un brouillon marqué « mis en forme par une IA », dans Perso, ouvert en lecture ; rien hors de l'origine.
   await page.click('#aiRevGo');await page.waitForFunction(()=>fiches.some(x=>x.title==='ACR écrite par une IA'),null,{timeout:8000}).catch(()=>{});await calme(page,600);
   const e=await page.evaluate(()=>{const f=fiches.find(x=>x.title==='ACR écrite par une IA');return f?{ai:f.ai,st:f.status,lib:f.library||null,vue:state.view,ferme:!aiRevModal.classList.contains('on'),meta:/brouillon · mis en forme par une IA/.test((document.querySelector('.read-meta')||{textContent:''}).textContent)}:null;});

@@ -1,7 +1,7 @@
 # Journal des modifications
 
 ## [6.41.0] — 2026-12-15
-Créer une aide avec l'IA, premier lot : par copier-coller (A1276-A1279, `docs/decisions/lot-v6-41.md`), d'après les
+Créer une aide avec l'IA, premier lot : par copier-coller (A1276-A1280, `docs/decisions/lot-v6-41.md`), d'après les
 planches validées par l'auteur. Rien à faire sur le serveur. Le modèle gagne un indicateur facultatif sur une aide
 (`ai`, vrai ou absent), comme le protocole depuis la v5.193 : aucun champ ne part (règle 12 non engagée).
 
@@ -19,9 +19,10 @@ planches validées par l'auteur. Rien à faire sur le serveur. Le modèle gagne 
   laisse rien.
 - **L'aide écrite arrive en ○ Brouillon**, marquée « mis en forme par une IA ».
 - La porte « Protocole » de « Créer › avec une IA » prend le même dessin en étapes.
-- **Écarts aux planches, dits** : « Voir l'aide entière (Liste · Page · Schéma) » depuis la revue n'est pas construit
-  (ces vues lisent une aide enregistrée) ; « Ce que l'aide doit faire », « Arrive dans » et « ‹ À traiter » viennent
-  avec l'IA branchée (v6.42).
+- **« Voir l'aide entière (Liste · Page · Schéma) »** depuis la revue, avant d'intégrer : la feuille de « Tout voir »
+  s'ouvre au-dessus de la revue, et la fermer y ramène.
+- **Écarts aux planches, dits** : « Ce que l'aide doit faire », « Arrive dans » et « ‹ À traiter » viennent avec l'IA
+  branchée (v6.42).
 - **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone réel.
 
 ## [6.40.0] — 2026-12-15

@@ -1,4 +1,4 @@
-# Lot v6.41 — Créer une aide avec l'IA, par copier-coller, et la revoir avant de l'intégrer (A1276-A1279)
+# Lot v6.41 — Créer une aide avec l'IA, par copier-coller, et la revoir avant de l'intégrer (A1276-A1280)
 
 **Origine.** Demande de l'auteur, 15/12/2026 : « maintenant que l'IA est intégrée dans l'appli, pourquoi ne pas
 l'utiliser pour créer des aides avec le prompt IA directement depuis l'appli (l'app gère tout, on met simplement les
@@ -80,9 +80,7 @@ destination déjà décidées, puis `migrate`, règle 5), « Corriger dans l'éd
 (« brouillon · mis en forme par une IA ») — le même indicateur que le protocole d'A900, gardé par `migrate` seulement
 s'il vaut `true`.
 
-**Écart à la planche, dit.** « Voir l'aide entière (Liste · Page · Schéma) » n'est pas construit : ces vues lisent une
-aide enregistrée, et la revue précède l'écriture. Le résumé et « Corriger dans l'éditeur » en tiennent lieu. « ‹ À
-traiter » vient au lot v6.42, avec la file des aides écrites par l'IA branchée.
+« ‹ À traiter » vient au lot v6.42, avec la file des aides écrites par l'IA branchée. « Voir l'aide entière » : A1280.
 
 ## A1279 — La relecture par une IA, par copier-coller
 
@@ -98,3 +96,14 @@ le dit et l'IA ne relit que l'ordre et la longueur.
 **Formes écartées.** Une relecture qui corrige l'aide elle-même (une réécriture n'est plus une relecture, et ses
 valeurs ne seraient plus celles que l'utilisateur a demandées) ; un « score » de l'aide (une évaluation par le
 logiciel, § 2).
+
+## A1280 — « Voir l'aide entière (Liste · Page · Schéma) » depuis la revue
+
+**Origine.** Remarque de l'auteur sur la PR de ce lot, qui disait l'écart : « il faut pouvoir avoir la vue
+liste/page/schéma ».
+
+**Décision.** Sous le résumé de l'aide (au bureau, en bas de la colonne ; au téléphone, dans « Voir l'aide »), « Voir
+l'aide entière (Liste · Page · Schéma) › » ouvre la feuille de « Tout voir » (`openPlanSheet('tout')`) sur l'aide de la
+revue, qui n'est pas encore enregistrée : elle y est PRÊTÉE comme l'aide d'« Apprendre » (A907, `_pmPret`) et rendue à
+la fermeture. La feuille, déclarée après la revue, s'ouvre au-dessus d'elle (A616) ; la fermer ramène à la revue. Une
+aide sans algorithme n'a que sa Page (« Voir l'aide entière (Page) »). Rien n'est écrit.
