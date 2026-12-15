@@ -1,5 +1,29 @@
 # Journal des modifications
 
+## [6.41.0] — 2026-12-15
+Créer une aide avec l'IA, premier lot : par copier-coller (A1276-A1279, `docs/decisions/lot-v6-41.md`), d'après les
+planches validées par l'auteur. Rien à faire sur le serveur. Le modèle gagne un indicateur facultatif sur une aide
+(`ai`, vrai ou absent), comme le protocole depuis la v5.193 : aucun champ ne part (règle 12 non engagée).
+
+- **« Créer › avec une IA » se fait en étapes numérotées** : une chose à faire par étape, l'étape faite en vert, la
+  courante en bleu. La consigne ne remplit plus l'écran (« Voir » la montre).
+- **La réponse se colle** : plus besoin d'enregistrer un fichier .json. La phrase d'introduction et la clôture de code
+  sont retirées ; si l'IA pose une question, l'application dit de lui répondre là-bas.
+- **Une aide d'après un protocole** : « Faire une aide avec l'IA… » dans le menu ⋯ d'un protocole. La demande contient
+  déjà le texte du protocole (en entier ou un chapitre) : rien à joindre. L'aide arrive dans la bibliothèque et la
+  catégorie du protocole. L'entrée n'apparaît pas sur un poste partagé ni dans une bibliothèque fermée à l'IA.
+- **Une revue avant d'intégrer**, sur un écran à part : l'aide résumée bloc par bloc ; les valeurs introuvables dans les
+  sources (en ambre, seule l'absence est dite) ; les remarques de structure ; une relecture par une IA, facultative, en
+  trois étapes. Chaque remarque de la relecture cite l'aide ou la source mot pour mot et ne porte aucun nombre, sinon
+  elle est écartée. Rien n'est écrit avant « Intégrer en brouillon » ou « Corriger dans l'éditeur » ; « Jeter » ne
+  laisse rien.
+- **L'aide écrite arrive en ○ Brouillon**, marquée « mis en forme par une IA ».
+- La porte « Protocole » de « Créer › avec une IA » prend le même dessin en étapes.
+- **Écarts aux planches, dits** : « Voir l'aide entière (Liste · Page · Schéma) » depuis la revue n'est pas construit
+  (ces vues lisent une aide enregistrée) ; « Ce que l'aide doit faire », « Arrive dans » et « ‹ À traiter » viennent
+  avec l'IA branchée (v6.42).
+- **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone réel.
+
 ## [6.40.0] — 2026-12-15
 L'éditeur d'aide, audit d'usage (A1269-A1275, `docs/decisions/lot-v6-40.md`). Douze constats, tous validés par
 l'auteur sur planches. Rien à faire sur le serveur ; aucun changement du modèle.
@@ -299,22 +323,3 @@ sur le serveur ; aucun changement du modèle.
   l'animation démarre, plus quand la classe est posée ; en mouvement réduit, rien ne change.
 - **Témoin** : la section « le minuteur armé rejoint la capsule » d'`audit-doctrine` joue cette course à chaque passe
   (rouge sur la v6.30.0, vert ici). Elle avait rougi une fois en CI sur la v6.28.3.
-
-## [6.30.0] — 2026-12-13
-La liste des éléments suivis par la veille : une page, rangée par état, avec un réglage en lot (A1229,
-`docs/decisions/lot-v6-30.md`). Forme « C + sélection » choisie sur maquettes. Rien à faire sur le serveur ; aucun
-changement du modèle.
-
-- **« Éléments suivis » a sa page** : dans « Réglages de veille », la longue liste en bas de page devient une rangée
-  « Éléments suivis · n suivis sur N · △ n à régler › ». « n éléments à régler », dans la Veille, y mène directement.
-- **Rangée par état** : △ À régler en tête, puis Automatique, À la main, et Pas de veille, repliée. La rangée ne
-  redit plus l'état : elle donne les termes, la cause d'un « À régler », la bibliothèque, et « n à lire ». Plus de
-  coupe à 300 éléments.
-- **Chercher un élément** : un champ filtre par titre et par terme, sans perdre le curseur.
-- **Modifier en lot** : « Sélectionner », cocher (ou « Tout cocher » une section), puis « Automatique » ou « Pas de
-  veille ». Chaque élément est écrit et daté comme depuis sa fenêtre, une seule recherche est relancée. La barre dit
-  avant le geste quand un élément réglé à la main perdra ses termes. À 320 px sous 130 %, les boutons disent
-  « Suivre » et « Arrêter ».
-- Toucher une rangée ouvre toujours la fenêtre de l'élément, inchangée.
-- **« Veille et IA » ne perd plus le focus** quand une recherche finit et repeint la fenêtre.
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.

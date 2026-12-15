@@ -8644,12 +8644,98 @@
   .crt-chev{margin-left:auto;color:var(--ink-soft);font-weight:700;font-size:15px;flex:none}
   .crt-back{display:inline-flex;align-items:center;gap:2px;border:0;background:none;padding:0;min-height:40px;margin-bottom:2px;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--act);cursor:pointer}
   .crt-back:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:8px}
-  .crt-step{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);margin:14px 0 6px}
   .crt-prompt{font-family:var(--f-mono);font-size:11px;line-height:1.55;background:var(--work);border:1px solid var(--line);border-radius:8px;padding:10px 12px;max-height:180px;overflow-y:auto;white-space:pre-wrap;color:var(--ink)}
   [data-theme="dark"] .crt-prompt{background:var(--work)}
-  .crt-copy{min-height:40px;padding:0 16px;border:0;border-radius:8px;background:var(--act);color:var(--on-primary);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
-  .crt-copy:hover{background:var(--act)}
-  .crt-copy:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  /* ═══ A1276 — LA PORTE « AVEC UNE IA » EN ÉTAPES (planche 4) : une liste numérotée ; l'étape faite en vert (✓),
+     la courante en bleu d'action, les suivantes en gris à filet. Le registre suit la règle 8 : vert = fait, bleu =
+     l'action ; rien n'est rouge. Le mot « fait » est lu par un lecteur d'écran (`.crt-fait`), la couleur jamais seule. */
+  .crt-steps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+  .crt-st{display:flex;gap:10px;align-items:flex-start}
+  .crt-n{flex:0 0 24px;height:24px;border-radius:12px;background:var(--act);color:var(--on-primary);font-size:var(--t-meta);font-weight:800;display:flex;align-items:center;justify-content:center;font-family:var(--f-mono)}
+  .crt-st.ok .crt-n{background:var(--ok)}
+  .crt-st.off .crt-n{background:var(--work);color:var(--ink-2);border:1.5px solid var(--line-strong);box-sizing:border-box}
+  .crt-fait{display:none}
+  .crt-st.ok .crt-fait{display:inline}
+  .crt-sb{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:var(--t-body);line-height:1.4}
+  .crt-sl{font-weight:700;color:var(--ink);padding-top:2px}
+  .crt-st.off .crt-sl{color:var(--ink-2)}
+  .crt-sd{font-size:var(--t-meta);color:var(--ink-2)}
+  .crt-cprow,.crt-gorow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .crt-copied{font-size:var(--t-meta);font-weight:700;color:var(--ok)}
+  .crt-voir{border:0;background:none;padding:0 4px;min-height:32px;font-family:inherit;font-size:var(--t-body);font-weight:600;color:var(--act);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+  .crt-voir:hover{text-decoration-thickness:2px}
+  .crt-voir:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:8px}
+  .crt-sb .ap-ta{width:100%;box-sizing:border-box}
+  /* A1277 — la source d'une aide d'après un protocole : une carte neutre, le nom et sa bibliothèque ; le chapitre. */
+  .crt-src{display:flex;align-items:center;gap:10px;margin:4px 0 2px;padding:10px 12px;background:var(--amb);border-radius:var(--r-3)}
+  .crt-srcb{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--work);border:1px solid var(--work-line);font-size:var(--t-meta);font-weight:800;color:var(--ink)}
+  .crt-sel{min-height:40px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);padding:0 10px;max-width:100%}
+  /* ═══ A1279 — LA REVUE AVANT INTÉGRATION (planche 3) : l'aide écrite et ce qui est à relire. Au bureau (carte mesurée
+     à 760 px et plus), deux colonnes : l'aide à gauche, les trois groupes à droite ; au téléphone, une FEUILLE DU BAS
+     (comme l'atelier, A753) et l'aide repliée sous « Voir l'aide ». Ambre (△) = une valeur introuvable : là où l'on
+     risque de se tromper (règle 8). Rien n'est vert : une revue n'est pas une validation. */
+  #aiRevModal .ai-card{display:flex;flex-direction:column;max-height:calc((100dvh - 36px) / var(--zf,1));margin:0 auto}
+  .rv-sub{font-size:var(--t-meta);color:var(--ink-2);margin:-6px 0 12px}
+  .rv-cols{display:flex;flex-direction:column;gap:16px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  @media (min-width:780px){#aiRevModal .ai-card{max-width:min(1000px,100%)}}
+  #aiRevModal .rv-cols:has(>.rv-aide:not([hidden])){flex-direction:row;align-items:flex-start}
+  .rv-cols>.rv-aide:not([hidden]){flex:0 0 40%;min-width:0;position:sticky;top:0}
+  .rv-cols>.rv-rem{flex:1 1 0;min-width:0}
+  .rv-aide,.rv-rem{display:flex;flex-direction:column;gap:16px}
+  .rv-aide{gap:6px}
+  .rv-h,.rv-g.plat>.rv-gh{margin:0;font-size:var(--t-meta);font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+  .rv-cnt{font-size:var(--t-meta);color:var(--ink-2);margin:0 0 4px}
+  .rv-ul{list-style:none;margin:0;padding:0;background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-3);box-shadow:var(--shadow-work)}
+  .rv-li{display:grid;grid-template-columns:20px 1fr auto;column-gap:10px;row-gap:6px;align-items:baseline;padding:10px 12px;font-size:var(--t-body);line-height:1.4;border-bottom:1px solid var(--line);color:var(--ink)}
+  .rv-li:last-child{border-bottom:0}
+  .rv-num{font-weight:600;color:var(--ink)}
+  .rv-lc{font-size:var(--t-meta);color:var(--ink-2);white-space:nowrap}
+  .rv-abs{grid-column:2/4;display:flex;flex-direction:column;gap:4px}
+  .rv-ab{background:var(--warn-soft);border:1px solid var(--warn-line);border-radius:8px;padding:2px 8px;font-size:var(--t-meta);color:var(--warn)}
+  .rv-li.rv-flash{outline:2px solid var(--act);outline-offset:-2px}
+  .rv-warn{color:var(--warn)}
+  /* Au bureau, une section : l'intitulé en capitales, puis une carte grise de rangées (planche 3). */
+  .rv-g.plat{display:flex;flex-direction:column;gap:8px}
+  .rv-g.plat>.rv-gh{display:flex;align-items:baseline;gap:8px}
+  .rv-g.plat>.rv-gh .rv-gt{font:inherit;color:inherit}
+  .rv-g.plat>.rv-gh .rv-gn{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500}
+  .rv-g.plat>.rv-gb{display:flex;flex-direction:column;gap:8px}
+  .rv-g.plat .rv-rl{background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-3);padding:0 12px;box-shadow:var(--shadow-work)}
+  /* Au téléphone, une carte de rangées résumées : chacune ouvre sa liste. */
+  .rv-gs{background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);box-shadow:var(--shadow-work);overflow:hidden}
+  details.rv-g+details.rv-g{border-top:1px solid var(--line)}
+  details.rv-g>.rv-gh{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;cursor:pointer;list-style:none}
+  details.rv-g>.rv-gh::-webkit-details-marker{display:none}
+  details.rv-g>.rv-gh:hover{background:var(--amb-2)}
+  details.rv-g>.rv-gh:focus-visible{outline:2px solid var(--act);outline-offset:-2px}
+  details.rv-g .rv-gt{font-size:var(--t-item);font-weight:700;color:var(--ink)}
+  details.rv-g .rv-gn{margin-left:auto;font-size:var(--t-meta);color:var(--ink-2)}
+  details.rv-g>.rv-gh svg{flex:none;color:var(--ink-2);transition:transform var(--dur-1) var(--ease-out)}
+  details.rv-g[open]>.rv-gh svg{transform:rotate(90deg)}
+  details.rv-g>.rv-gb{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+  .rv-rl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+  .rv-rl>li{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-bottom:1px solid var(--line);font-size:var(--t-body);line-height:1.45}
+  .rv-rl>li:last-child{border-bottom:0}
+  .rv-m{font-size:var(--t-meta);color:var(--ink-2)}
+  .rv-q{font-size:var(--t-meta);color:var(--ink-2);font-style:italic}
+  .rv-a{border:0;background:none;padding:0 2px;min-height:32px;font-family:inherit;font-size:var(--t-meta);font-weight:600;color:var(--act);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+  .rv-a:hover{text-decoration-thickness:2px}
+  .rv-a:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:8px}
+  .rv-p{font-size:var(--t-meta);color:var(--ink-2);margin:0;line-height:1.45}
+  .rv-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:12px;margin-top:4px;border-top:1px solid var(--line);flex:none}
+  .rv-sp{flex:1 1 auto}
+  #aiRevJeter{border-color:transparent;background:none;box-shadow:none;color:var(--ink-2)}
+  @media (max-width:779.98px){
+    #aiRevModal{align-items:flex-end;padding:0;background:var(--scrim)}
+    #aiRevModal .ai-card{max-width:none;width:100%;min-height:0;margin:0;border-radius:var(--r-4) var(--r-4) 0 0;padding:8px 16px calc(12px + var(--sab));max-height:calc(min(94dvh,var(--vvh,100dvh)) / var(--zf,1));box-shadow:var(--shadow-up)}
+    #aiRevModal .ai-card::before{content:"";display:block;flex:none;width:40px;height:4px;border-radius:999px;background:var(--line-strong);margin:0 auto 8px}
+    #aiRevModal .ai-card h3{font-size:var(--t-step);font-weight:700}
+    .rv-foot{border-top:0}
+    .rv-foot .rv-sp{display:none}
+    #aiRevGo{order:-1;flex:1 1 100%}
+    #aiRevEdit{flex:1 1 auto}
+    #aiRevJeter{order:2}
+  }
   /* ═══ ATELIER D'IMPORT (v5.7, A129) — UNE RANGÉE PAR ENTITÉ, AVANT TOUTE ÉCRITURE ═════════
      Grammaire de `.doc-hit` et de `.att-row` : ce qui se LIT et se choisit prend une LIGNE
      (A16), jamais une carte — on ne compte pas ces objets, on les parcourt. Filet
