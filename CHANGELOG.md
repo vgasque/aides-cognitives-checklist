@@ -1,5 +1,26 @@
 # Journal des modifications
 
+## [6.43.0] — 2026-12-15
+Créer une aide avec l'IA, troisième et dernier lot : le protocole source suivi, et la revue d'une aide qui existe
+(A1285-A1287, `docs/decisions/lot-v6-43.md`), d'après la planche 2 ③ validée par l'auteur. Rien à faire sur le serveur.
+Le modèle gagne un champ facultatif sur une aide (`srcP`) : un ajout, qu'une version antérieure ignore (règle 12 non
+engagée).
+
+- **Une aide écrite d'après un protocole le garde** : son identifiant, une empreinte de son texte et sa date. Le protocole
+  entre aussi dans « Voir aussi ».
+- **« Écrite d'après »** : dans l'écran de l'aide, avant la session, une carte nomme le protocole (un toucher l'ouvre) et
+  sa version.
+- **Quand le protocole a changé**, la carte passe à l'ambre : « △ Le protocole a changé depuis (le …). Les valeurs de
+  l'aide n'ont pas été recherchées dans la nouvelle version. » L'empreinte ne bouge qu'avec le texte : enregistrer sans
+  rien changer ne déclenche rien.
+- **« Revoir l'aide »** ouvre la revue de l'aide (jamais une réécriture) contre la version actuelle, relue d'office par
+  l'IA branchée. « Marquer comme revue » fait suivre à l'aide la nouvelle version ; « Modifier dans l'éditeur » y mène.
+- **« Faire relire par l'IA »** dans le menu ⋯ de l'éditeur d'aide : la même revue sur le brouillon, contre son
+  protocole source, ses protocoles liés ou ses PDF. Par l'IA branchée d'office, sinon par copier-coller.
+- **Dans la revue, « Faire relire par Claude »** relit d'un geste quand l'IA est branchée et que des sources sont là ; le
+  copier-coller reste dessous.
+- **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone réel ; un vrai fournisseur (IA simulée).
+
 ## [6.42.0] — 2026-12-15
 Créer une aide avec l'IA, deuxième lot : avec l'IA branchée (A1281-A1284, `docs/decisions/lot-v6-42.md`), d'après les
 planches 1 et 3 validées par l'auteur. **Aucun schéma à rejouer ; la fonction `ia` est à redéployer** (tâches `aide` et
@@ -322,20 +343,5 @@ rien de retiré.
   prochaine dose » (4 min) » ; « Quand on veut » ne dit plus « le bouton compte, c'est tout » quand ce n'est pas vrai.
 - **Supprimer un minuteur dit ce que ça change** : « « Adrénaline » ne relance plus de minuteur », ou « « Chocs »
   revient désormais quand on veut ».
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.30.2] — 2026-12-13
-Audit de réactivité, mesuré avant et après (A1232, `docs/decisions/lot-v6-30-2.md`). Rien à faire sur le serveur ;
-aucun changement du modèle.
-
-- **Démarrer une session est plus rapide** : une règle de style des fenêtres (`:has()` sur le parent) faisait
-  recalculer le style de toute la page à chaque mise à jour de la capsule et du quai. Réécrite à l'identique par la
-  fratrie. Mesuré sur un processeur ralenti 4 × (médianes de plusieurs séries) : démarrer 406-440 → 303-316 ms, cocher
-  une étape 38 → 27-30 ms ; en session au repos, le style coûte deux fois moins. « Tout voir » : non concluant.
-- **La ligne d'information d'une aide passe à la ligne** : elle ne coupait jamais et sortait de l'écran — « à
-  relire » jusqu'à 390 px, et « exemple », qui se touche, sur tous les téléphones. Le « · » finit la ligne coupée,
-  la suivante commence au mot, au bord du titre.
-- **Non corrigé, à décider** : `index.html` pèse 1,23 Mo compressé à chaque mise à jour, dont la moitié de
-  commentaires ; les retirer demande une étape de construction que la doctrine refuse.
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
 

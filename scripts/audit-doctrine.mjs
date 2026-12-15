@@ -20139,6 +20139,52 @@ await sec('IA · A1281-A1284 créer une aide avec l’IA branchée : sources, é
   t(`A1281 · ${tag} : aucune requête hors de l’origine`,!reseau.length,JSON.stringify(reseau));
   await page.close();}
 });
+await sec('IA · A1285-A1287 le protocole source suivi : « Écrite d’après », « Le protocole a changé depuis », « Revoir l’aide », « Faire relire par l’IA »', async () => {
+  for(const [w,h,tag] of [[390,844,'tel'],[1280,860,'bur']]){
+  const page=await br.newPage({viewport:{width:w,height:h},hasTouch:tag==='tel',isMobile:tag==='tel'});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  const reseau=[];page.on('request',q=>{const u=q.url();if(!/^http:\/\/localhost:/.test(u)&&!/^data:|^blob:/.test(u))reseau.push(u);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  // L'IA branchée simulée, comme la section A1281 ; une aide écrite d'après un protocole, intégrée par le vrai chemin.
+  await page.evaluate(async()=>{Auth.signedIn=()=>true;ia.srv={p:'claude',m:'claude-x'};ia.cap=30;window.__vus=[];
+    const f=JSON.parse(JSON.stringify(fiches.find(x=>/ACR|arrêt/i.test(x.title))||fiches[0]));delete f.id;f.title='ACR suivie';
+    window.iaSrvCall=async b=>{__vus.push(b.task+':'+((b.doc&&b.doc.t)||'').length);await new Promise(r=>setTimeout(r,150));   // horloge : le délai simulé du serveur de l’IA
+      if(b.task==='aide')return {ok:true,text:JSON.stringify({version:4,fiches:[f]}),n:1};
+      return {ok:true,text:JSON.stringify({remarques:[]}),n:2};};
+    const P=migrateProtocol({id:'pia4',title:'Arrêt cardiaque de l’adulte',body:'# Prise en charge\n\nAdrénaline 1 mg toutes les 3 à 5 minutes après le 3e choc.\n\n'+'Massage de qualité, relais toutes les 2 minutes. '.repeat(8)});P.updatedAt=Date.now()-86400000*30;protocols.push(P);
+    openCreateDlg();await __acCalme(200);document.querySelector('#createBody .crt-iaon').click();await __acCalme(200);_crtSrv.proto={id:'pia4',ch:-1};crtSrvRender();document.querySelector('#createBody [data-crtecrire]').click();
+    for(let i=0;i<60&&!aiRevModal.classList.contains('on');i++)await __acCalme(100);document.getElementById('aiRevGo').click();
+    for(let i=0;i<60&&!fiches.some(x=>x.title==='ACR suivie');i++)await __acCalme(100);await __acCalme(500);});
+  // 1. L'aide garde son protocole (et le lien dans « Voir aussi ») ; la carte le dit, sans ambre tant qu'il n'a pas changé.
+  const a=await page.evaluate(()=>{const f=fiches.find(x=>x.title==='ACR suivie'),c=document.querySelector('.src-card');
+    return {sp:!!(f&&f.srcP&&f.srcP.id==='pia4'&&f.srcP.h===protoSig(protocols.find(x=>x.id==='pia4').body)),lien:!!f&&(f.links||[]).includes('pia4'),vue:state.view,
+      c:c&&c.innerText.replace(/\s+/g,' ').trim(),chg:!!c&&c.classList.contains('chg'),revoir:!!document.querySelector('[data-srcrevoir]')};});
+  t(`A1285-A1286 · ${tag} : une aide écrite d’après un protocole garde son protocole (id, empreinte, date) et le lien dans « Voir aussi » ; la carte « Écrite d’après ≡ protocole › · version du … », sans ambre ni « Revoir » tant qu’il n’a pas changé`,
+    a.sp&&a.lien&&a.vue==='read'&&/^Écrite d’après ≡ Arrêt cardiaque de l’adulte › version du \d\d\/\d\d\/\d{4}$/.test(a.c||'')&&!a.chg&&!a.revoir,JSON.stringify(a));
+  // 2. Le protocole change : la carte passe à l'ambre, « Revoir l'aide ».
+  const b=await page.evaluate(async()=>{const P=protocols.find(x=>x.id==='pia4');P.body=P.body.replace('1 mg','2 mg');P.updatedAt=Date.now();render();await __acCalme(400);
+    const c=document.querySelector('.src-card');return {c:c&&c.innerText.replace(/\s+/g,' ').trim(),chg:!!c&&c.classList.contains('chg'),ambre:!!c&&getComputedStyle(c).borderTopColor===getComputedStyle(document.querySelector('.src-chg>span')).color};});
+  t(`A1286 · ${tag} : le protocole a changé — la carte le dit en ambre (glyphe et mots), avec sa date, que les valeurs n’ont pas été recherchées dans la nouvelle version, et « Revoir l’aide › »`,
+    b.chg&&b.ambre&&/△ Le protocole a changé depuis \(le \d\d\/\d\d\/\d{4}\)\. Les valeurs de l’aide n’ont pas été recherchées dans la nouvelle version\. Revoir l’aide ›$/.test(b.c||''),JSON.stringify(b));
+  // 3. « Revoir l'aide » : la revue de l'aide qui existe, contre la version actuelle ; relue d'office ; ni « Jeter » ni « Intégrer ».
+  const c=await page.evaluate(async()=>{const n0=__vus.length;document.querySelector('[data-srcrevoir]').click();for(let i=0;i<30&&__vus.length===n0;i++)await __acCalme(100);await __acCalme(400);
+    return {on:aiRevModal.classList.contains('on'),sub:aiRevSub.textContent,jeter:aiRevJeter.hidden,ed:aiRevEdit.hidden?'':aiRevEdit.textContent,go:aiRevGo.textContent,vus:__vus.slice(n0).map(x=>x.split(':')[0]).join(),
+      val:/absentes? des sources/.test((document.querySelector('[data-rvg="v"] .rv-gn')||{}).textContent||''),rel:(document.querySelector('[data-rvg="r"] .rv-gt')||{}).textContent,ecrit:fiches.filter(x=>x.title==='ACR suivie').length};});
+  t(`A1286-A1287 · ${tag} : « Revoir l’aide » ouvre la revue de l’aide qui existe, comparée à la version actuelle du protocole, et l’IA branchée la relit d’office ; ni « Jeter » ni « Intégrer » : « Modifier dans l’éditeur », « Marquer comme revue » ; rien n’est dupliqué`,
+    c.on&&c.sub==='Votre aide · comparée à « Arrêt cardiaque de l’adulte », dans sa version actuelle'&&c.jeter&&c.ed==='Modifier dans l’éditeur'&&c.go==='Marquer comme revue'&&c.vus==='revue'&&c.val&&c.rel==='Relecture par Claude'&&c.ecrit===1,JSON.stringify(c));
+  // 4. « Marquer comme revue » : l'aide suit la version actuelle ; la carte revient au neutre.
+  const d=await page.evaluate(async()=>{aiRevGo.click();await __acCalme(600);const f=fiches.find(x=>x.title==='ACR suivie'),c=document.querySelector('.src-card');
+    return {ferme:!aiRevModal.classList.contains('on'),h:f.srcP.h===protoSig(protocols.find(x=>x.id==='pia4').body),chg:!!c&&c.classList.contains('chg'),dirty:!!f.dirty};});
+  t(`A1286 · ${tag} : « Marquer comme revue » fait suivre à l’aide la version actuelle du protocole (enregistrée) ; la carte revient au neutre`,d.ferme&&d.h&&!d.chg&&d.dirty,JSON.stringify(d));
+  // 5. « Faire relire par l'IA » dans le menu ⋯ de l'éditeur : la même revue, sur le brouillon ; « Fermer » rend l'éditeur.
+  const e=await page.evaluate(async()=>{const f=fiches.find(x=>x.title==='ACR suivie');await openEdit(f.id);await __acCalme(600);hdrMoreBtn.click();await __acCalme(300);
+    const it=[...document.querySelectorAll('[role="menuitem"]')].find(y=>/^Faire relire par l’IA/.test(y.textContent));const o={item:it&&it.textContent};if(!it)return o;const n0=__vus.length;it.click();for(let i=0;i<30&&__vus.length===n0;i++)await __acCalme(100);await __acCalme(300);
+    o.sub=aiRevSub.textContent;o.ed=aiRevEdit.hidden;o.go=aiRevGo.textContent;o.vus=__vus.slice(n0).join();aiRevGo.click();await __acCalme(300);o.ferme=!aiRevModal.classList.contains('on');o.vue=state.view;return o;});
+  t(`A1287 · ${tag} : « Faire relire par l’IA » (menu ⋯ de l’éditeur, « par Claude, contre ses sources ») ouvre la même revue sur le brouillon, relue d’office avec le texte du protocole ; « Fermer » rend l’éditeur`,
+    e.item==='Faire relire par l’IApar Claude, contre ses sources'&&e.sub==='Votre aide · comparée à « Arrêt cardiaque de l’adulte »'&&e.ed&&e.go==='Fermer'&&/^revue:\d{3,}$/.test(e.vus||'')&&e.ferme&&e.vue==='edit',JSON.stringify(e));
+  t(`A1285 · ${tag} : aucune requête hors de l’origine`,!reseau.length,JSON.stringify(reseau));
+  await page.close();}
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 
