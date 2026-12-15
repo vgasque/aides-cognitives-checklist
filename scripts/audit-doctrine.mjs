@@ -20086,6 +20086,59 @@ await sec('IA · A1276-A1280 créer une aide par copier-coller en étapes, depui
     g.menu&&g.peut&&g.titre==='Aide depuis un protocole'&&g.n===4&&/^≡\s*Sepsis de l’adulte\s*Tout le protocole · \d+ caractères$/.test(g.carte)&&g.dem&&!g.deb,JSON.stringify(g));
   await page.close();}
 });
+await sec('IA · A1281-A1284 créer une aide avec l’IA branchée : sources, écriture puis relecture d’office, « À traiter », la revue', async () => {
+  for(const [w,h,tag] of [[390,844,'tel'],[1280,860,'bur']]){
+  const page=await br.newPage({viewport:{width:w,height:h},hasTouch:tag==='tel',isMobile:tag==='tel'});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  const reseau=[];page.on('request',q=>{const u=q.url();if(!/^http:\/\/localhost:/.test(u)&&!/^data:|^blob:/.test(u))reseau.push(u);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  /* L'IA branchée simulée : un compte (Auth.signedIn), un fournisseur choisi, et le serveur remplacé par une fonction qui note
+     ce qu'on lui envoie — la fonction `ia` elle-même a ses tests sous Node (`npm run test:fn`). Rien ne sort de l'origine. */
+  await page.evaluate(()=>{Auth.signedIn=()=>true;ia.srv={p:'claude',m:'claude-x'};ia.cap=30;window.__vus=[];
+    const f=JSON.parse(JSON.stringify(fiches.find(x=>/ACR|arrêt/i.test(x.title))||fiches[0]));delete f.id;f.title='ACR écrite par Claude';
+    window.iaSrvCall=async b=>{__vus.push({task:b.task,f:(b.doc&&b.doc.f||[]).map(x=>x.m).join(),t:(b.doc&&b.doc.t||'').length,p:b.provider});await new Promise(r=>setTimeout(r,b.task==='aide'?400:200));
+      if(window.__ko)return {ok:false,err:'plafond',max:30};
+      if(b.task==='aide')return {ok:true,text:'```json\n'+JSON.stringify({version:4,fiches:[f]})+'\n```',n:1};
+      return {ok:true,text:JSON.stringify({remarques:[{type:'manque',cite:'Adrénaline 1 mg',texte:'La voie intra-osseuse n’est pas dite.'},{type:'differe',cite:'Adrénaline 1 mg',texte:'Mettre 2 mg.'}]}),n:2};};
+    protocols.push(migrateProtocol({id:'pia2',title:'Arrêt cardiaque de l’adulte',body:'# Prise en charge\n\nAdrénaline 1 mg toutes les 3 à 5 minutes après le 3e choc.\n\n'+'Massage de qualité, relais toutes les 2 minutes. '.repeat(8)}));});
+  // 1. La porte, la feuille vide, puis remplie (un protocole et une image).
+  const a=await page.evaluate(async()=>{const o={};openCreateDlg();await __acCalme(300);const b=document.querySelector('#createBody .crt-iaon');o.porte=!!b&&/Créer avec votre IA/.test(b.textContent)&&/Claude · branchée/.test(b.textContent);if(!b)return o;b.click();await __acCalme(300);
+    const B=document.getElementById('createBody');o.titre=document.getElementById('createModalTitle').textContent;o.vide=B.querySelector('[data-crtecrire]').disabled;
+    B.querySelector('[data-crtadd]').click();await __acCalme(300);o.natures=[...document.querySelectorAll('[data-pickopt]')].map(x=>x.dataset.pickopt).join();document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(200);
+    _crtSrv.proto={id:'pia2',ch:-1};const png=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='),c=>c.charCodeAt(0));
+    await crtSrvAjout([new File([png],'doses.png',{type:'image/png'})]);await __acCalme(300);
+    o.rangs=[...B.querySelectorAll('.crt-itn')].map(x=>x.textContent).join('|');o.part=B.querySelector('.crt-part').textContent.replace(/ /g,' ');o.go=!B.querySelector('[data-crtecrire]').disabled;
+    o.petits=[...B.querySelectorAll('button')].filter(x=>{const r=x.getBoundingClientRect();return r.width&&r.height<31.5;}).map(x=>x.textContent.trim().slice(0,20));o.deb=B.scrollWidth>B.clientWidth+1;return o;});
+  t(`A1281 · ${tag} : « Créer avec votre IA » quand elle est branchée ; « Écrire l’aide » attend une source ; « Ajouter un fichier » propose un PDF ou une image (les deux natures, A757) ; la feuille dit ce qui part et vers qui ; aucun bouton sous 32 px, rien ne déborde`,
+    a.porte&&a.titre==='Avec votre IA'&&a.vide&&a.natures==='pdf,image'&&a.rangs==='Arrêt cardiaque de l’adulte|doses.png|Arrive dans'&&/^Part vers Claude, par le serveur de l’application : le texte du protocole, les fichiers eux-mêmes, et votre consigne\./.test(a.part)&&a.go&&!a.petits.length&&!a.deb,JSON.stringify(a));
+  // 2. Écrire : l'attente en étapes, puis la revue avec la relecture d'office ; deux demandes, les fichiers entiers chez Claude.
+  await page.click('#createBody [data-crtecrire]');await calme(page,150);
+  const b=await page.evaluate(()=>({h:(document.querySelector('#createBody .crt-h')||{}).textContent,cur:(document.querySelector('#createBody .crt-st.cur .crt-sl')||{}).textContent,n:atr().length}));
+  await page.waitForFunction(()=>aiRevModal.classList.contains('on'),null,{timeout:8000}).catch(()=>{});await calme(page,400);
+  const c=await page.evaluate(()=>({vus:JSON.stringify(__vus),sub:document.getElementById('aiRevSub').textContent,back:!document.getElementById('aiRevBack').hidden,
+    rel:(document.querySelector('[data-rvg="r"] .rv-gt')||{}).textContent,q:[...document.querySelectorAll('.rv-q')].map(x=>x.textContent.slice(0,14)).join('|'),ecrit:fiches.some(x=>x.title==='ACR écrite par Claude')}));
+  t(`A1282 · ${tag} : « Claude écrit l’aide » en quatre étapes, puis la REVUE s’ouvre seule avec la relecture d’office : deux demandes (aide, revue), le PDF ou l’image ENTIERS avec le texte ; une remarque qui porte un chiffre écartée ; rien n’est écrit`,
+    b.h==='Claude écrit l’aide'&&b.cur==='Claude écrit l’aide'&&b.n===1&&c.vus==='[{"task":"aide","f":"image/png","t":'+JSON.parse(c.vus)[0].t+',"p":"claude"},{"task":"revue","f":"image/png","t":'+JSON.parse(c.vus)[0].t+',"p":"claude"}]'
+    &&/^Écrite par Claude · d’après « Arrêt cardiaque de l’adulte » et « doses.png »/.test(c.sub)&&c.back&&c.rel==='Relecture par Claude'&&c.q==='La source dit '&&!c.ecrit,JSON.stringify([b,c]));
+  // 3. Fermer la revue : l'aide attend dans « Suivi › À faire › À traiter » (compte de la porte), et s'y rouvre.
+  const d=await page.evaluate(async()=>{aiRevModal.querySelector('.ai-x').click();await __acCalme(300);const o={ferme:!aiRevModal.classList.contains('on'),n:atrN(),porte:suiviDoorN()>=1};suiviGo('todo');await __acCalme(500);
+    const r=document.querySelector('[data-atr]');o.row=r&&r.textContent.replace(/\s+/g,' ').trim();o.garde=JSON.parse(localStorage.getItem(spaceKey('ac-ia-atraiter'))||'[]').length;if(r){r.click();await __acCalme(500);}o.rouvre=aiRevModal.classList.contains('on')&&document.querySelectorAll('.rv-q').length===1;return o;});
+  t(`A1283 · ${tag} : fermer la revue la laisse dans « Suivi › À faire › À traiter » (gardée sur l’appareil, comptée par la porte) ; la rangée la rouvre avec sa relecture`,
+    d.ferme&&d.n===1&&d.porte&&/^Revue · ACR écrite par Claude ?Écrite par Claude · \d\d:\d\d · d’après/.test(d.row||'')&&d.garde===1&&d.rouvre,JSON.stringify(d));
+  // 4. Intégrer la retire de « À traiter ».
+  await page.click('#aiRevGo');await page.waitForFunction(()=>fiches.some(x=>x.title==='ACR écrite par Claude'),null,{timeout:8000}).catch(()=>{});await calme(page,500);
+  const e=await page.evaluate(()=>{const f=fiches.find(x=>x.title==='ACR écrite par Claude');return {ai:f&&f.ai,st:f&&f.status,n:atr().length};});
+  t(`A1283 · ${tag} : « Intégrer en brouillon » écrit l’aide (○ Brouillon, ai:true) et la retire de « À traiter »`,e.ai===true&&e.st==='draft'&&e.n===0,JSON.stringify(e));
+  // 5. Un échec : il se dit dans la feuille avec « Copier la demande », et reste dans « À traiter ».
+  const g=await page.evaluate(async()=>{window.__ko=true;openCreateDlg();await __acCalme(200);document.querySelector('#createBody .crt-iaon').click();await __acCalme(200);_crtSrv.proto={id:'pia2',ch:-1};crtSrvRender();
+    document.querySelector('#createBody [data-crtecrire]').click();for(let i=0;i<40&&!document.querySelector('#createBody [role="alert"]');i++)await __acCalme(100);
+    const B=document.getElementById('createBody'),o={h:(B.querySelector('.crt-h')||{}).textContent,alerte:/plafond du jour est atteint/.test((B.querySelector('[role="alert"]')||{textContent:''}).textContent),copier:!!B.querySelector('[data-atrcp]'),dem:!!(atr()[0]&&atr()[0].dem)};
+    closeCreateDlg();await __acCalme(200);if(state.view!=='library'){document.getElementById('hdrBack').click();await __acCalme(400);}suiviGo('todo');await __acCalme(400);o.row=!!document.querySelector('.atr-ko [data-atrcp]');const x=document.querySelector('.atr-ko [data-atrx]');if(x){x.click();await __acCalme(200);}o.n=atr().length;return o;});
+  t(`A1283 · ${tag} : un échec (plafond atteint) se dit dans la feuille, avec « Copier la demande » pour finir par copier-coller ; il reste dans « À traiter » jusqu’à « Retirer »`,
+    g.h==='L’aide n’a pas pu être écrite'&&g.alerte&&g.copier&&g.dem&&g.row&&g.n===0,JSON.stringify(g));
+  t(`A1281 · ${tag} : aucune requête hors de l’origine`,!reseau.length,JSON.stringify(reseau));
+  await page.close();}
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

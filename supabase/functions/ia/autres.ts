@@ -5,7 +5,8 @@
 // (`^[A-Za-z0-9._:/-]{1,80}$`), n'entre dans une adresse qu'encodé.
 // Ajouter un fournisseur = une entrée ici, son nom dans `PROVIDERS` (index.ts), dans la contrainte de
 // `ai_keys.provider` et dans les deux listes de `ia_use` (schema.sql), et dans `IA_FOURN` (index.html).
-import type { Rep, RepModeles } from './claude.ts';
+import type { Rep, RepModeles, Fic } from './claude.ts';
+import { fics } from './claude.ts';
 
 type J = Record<string, any> | null;
 // `redirect: 'error'` (A874) : une clé ne suit jamais une redirection vers un autre hôte.
@@ -35,9 +36,12 @@ const porteur = (cle: string) => ({ 'Authorization': 'Bearer ' + cle, 'content-t
 const OPENAI_OUI = /^(gpt-|o[0-9]|chatgpt-)/, OPENAI_NON = /(embedding|audio|realtime|tts|transcribe|image|whisper|moderation|search|instruct)/;
 
 // A1043 : `pdf` (base64) — ChatGPT le reçoit en fichier joint ; Mistral ne le reçoit jamais (index.ts ne le lui passe pas).
-async function compatAsk(p: string, cle: string, model: string, prompt: string, signal: AbortSignal, pdf?: string): Promise<Rep> {
-  const content = pdf && p === 'openai'
-    ? [{ type: 'file', file: { filename: 'article.pdf', file_data: 'data:application/pdf;base64,' + pdf } }, { type: 'text', text: prompt }]
+async function compatAsk(p: string, cle: string, model: string, prompt: string, signal: AbortSignal, pdf?: string | Fic[]): Promise<Rep> {
+  const F = p === 'openai' ? fics(pdf) : [];   // Mistral : le texte seul
+  const content = F.length
+    ? [...F.map((f, i) => f.m === 'application/pdf'
+        ? { type: 'file', file: { filename: i ? 'source-' + (i + 1) + '.pdf' : 'article.pdf', file_data: 'data:application/pdf;base64,' + f.b } }
+        : { type: 'image_url', image_url: { url: 'data:' + f.m + ';base64,' + f.b } }), { type: 'text', text: prompt }]
     : prompt;
   const { status, j } = await appel(BASE[p] + '/chat/completions', { method: 'POST', headers: porteur(cle),
     body: JSON.stringify({ model, messages: [{ role: 'user', content }] }) }, signal);
@@ -62,10 +66,11 @@ async function compatModels(p: string, cle: string, signal: AbortSignal): Promis
 // ----- Gemini -----
 const GEM = 'https://generativelanguage.googleapis.com/v1beta/models';
 const GEM_REFUS = ['SAFETY', 'RECITATION', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII'];
-async function geminiAsk(cle: string, model: string, prompt: string, signal: AbortSignal, pdf?: string): Promise<Rep> {
+async function geminiAsk(cle: string, model: string, prompt: string, signal: AbortSignal, pdf?: string | Fic[]): Promise<Rep> {
+  const F = fics(pdf);
   const { status, j } = await appel(GEM + '/' + encodeURIComponent(model) + ':generateContent', { method: 'POST',
     headers: { 'x-goog-api-key': cle, 'content-type': 'application/json' },
-    body: JSON.stringify({ contents: [{ role: 'user', parts: pdf ? [{ inlineData: { mimeType: 'application/pdf', data: pdf } }, { text: prompt }] : [{ text: prompt }] }] }) }, signal);
+    body: JSON.stringify({ contents: [{ role: 'user', parts: [...F.map((f) => ({ inlineData: { mimeType: f.m, data: f.b } })), { text: prompt }] }] }) }, signal);
   if (status !== 200 || !j) return echec(status, j);
   const c = Array.isArray(j.candidates) ? j.candidates[0] : null;
   if (!c) return { ok: false, err: j.promptFeedback?.blockReason ? 'refus' : 'fournisseur' };
@@ -82,7 +87,7 @@ async function geminiModels(cle: string, signal: AbortSignal): Promise<RepModele
     .map((m: any) => m.name.replace(/^models\//, '')).sort() };
 }
 
-export const autreAsk = (p: string, cle: string, model: string, prompt: string, signal: AbortSignal, pdf?: string): Promise<Rep> =>
+export const autreAsk = (p: string, cle: string, model: string, prompt: string, signal: AbortSignal, pdf?: string | Fic[]): Promise<Rep> =>
   p === 'gemini' ? geminiAsk(cle, model, prompt, signal, pdf) : BASE[p] ? compatAsk(p, cle, model, prompt, signal, pdf) : Promise.resolve({ ok: false, err: 'modele' });
 export const autreModels = (p: string, cle: string, signal: AbortSignal): Promise<RepModeles> =>
   p === 'gemini' ? geminiModels(cle, signal) : BASE[p] ? compatModels(p, cle, signal) : Promise.resolve({ ok: false, err: 'modele' });

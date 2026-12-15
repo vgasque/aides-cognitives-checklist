@@ -15,10 +15,13 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@1.14.0';
 
 export type Rep = { ok: true; text: string; tin?: number; tout?: number } | { ok: false; err: string };   // A896 : `tin`, `tout` — les tokens que le fournisseur compte pour cette réponse
+// v6.41 (lots « créer avec l'IA ») : les fichiers joints — PDF et images — et un plafond de sortie par tâche.
+export type Fic = { m: string; b: string };
+export const fics = (f?: string | Fic[]): Fic[] => !f ? [] : typeof f === 'string' ? [{ m: 'application/pdf', b: f }] : f;
 export type RepModeles = { ok: true; models: string[] } | { ok: false; err: string };
 
 // Aucun rejeu automatique : un délai dépassé rejoué dépasserait la durée de vie de la fonction.
-const client = (cle: string) => new Anthropic({ apiKey: cle, authToken: null, baseURL: 'https://api.anthropic.com', maxRetries: 0, timeout: 120_000 });
+const client = (cle: string) => new Anthropic({ apiKey: cle, authToken: null, baseURL: 'https://api.anthropic.com', maxRetries: 0, timeout: 150_000 });
 
 function echec(e: unknown): { ok: false; err: string } {
   if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return { ok: false, err: 'cle' };
@@ -32,17 +35,20 @@ function echec(e: unknown): { ok: false; err: string } {
 }
 
 // A1043 : `pdf` — l'article joint par l'utilisateur (base64), lu par Claude comme un document : texte, tableaux, figures.
-export async function claudeAsk(cle: string, model: string, prompt: string, signal: AbortSignal, pdf?: string): Promise<Rep> {
+export async function claudeAsk(cle: string, model: string, prompt: string, signal: AbortSignal, pdf?: string | Fic[], max = 16000): Promise<Rep> {
+  const F = fics(pdf);
   try {
     const r = await client(cle).beta.messages.stream({
       model,
-      max_tokens: 16000,
+      max_tokens: max,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
-      messages: [{ role: 'user', content: pdf
-        ? [{ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: pdf } }, { type: 'text', text: prompt }]
+      messages: [{ role: 'user', content: F.length
+        ? [...F.map((f) => f.m === 'application/pdf'
+            ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: f.b } }
+            : { type: 'image', source: { type: 'base64', media_type: f.m, data: f.b } }), { type: 'text', text: prompt }]
         : prompt }],
-    }, { signal }).finalMessage();
+    }, { signal, timeout: 150_000 }).finalMessage();
     if (r.stop_reason === 'refusal') return { ok: false, err: 'refus' };
     if (r.stop_reason === 'max_tokens') return { ok: false, err: 'coupe' };
     let text = '';
