@@ -458,3 +458,13 @@ sont pas couvertes. Vérifié capable d'échouer (une durée `.17s` réintroduit
 appartient à l'échelle d'A375 : 32 · 40 · 44 · 56. Mesuré avant : six règles à 48 px, une à 42. Il ne garde ni les
 rangées (48 px, agrandies par leur contenu) ni les touches du quai (`audit-a11y`, A969). Vérifié capable d'échouer
 (`.invite-row .btn` remis à 42 px, rouge, fichier restauré).
+
+## check-caps et check-typo (v6.45.2, A1291)
+
+L'audit du langage design a relevé 45 dessins de capitales espacées dans la feuille, dont une trentaine d'intertitres
+que A531 avait déjà mis en phrase : des lots récents recopiaient un intertitre ancien. `check-caps` n'admet
+`text-transform:uppercase` que sous une liste NOMMÉE de sélecteurs (mots d'état, eyebrows, Page, compte-rendu, `###`,
+cockpit), chacun avec sa raison ; un usage nouveau s'y ajoute en le nommant, ou s'écrit en phrase. `check-typo` lit la
+prose comme `check-lexique` (feuille de style, commentaires et prompts d'IA blanchis) et refuse une apostrophe
+d'élision droite et une espace simple avant « ? ». Vérifiés capables d'échouer : un « Terminer la session ? » et un
+« l\'élément » réintroduits → rouge.

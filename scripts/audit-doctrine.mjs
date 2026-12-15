@@ -11960,7 +11960,7 @@ await sec('Les mots de la v6.4 : écran allumé, heure notée, quand l’utilise
     await amorce(page);await ouvrirFiche(page,/cardiaque/i);
     const lien=await page.evaluate(()=>{const a=document.getElementById('atypLink');return a?a.textContent.trim():null;});
     t('le lien du tableau atypique porte le nom de la section où il mène',
-      !!lien&&/Le tableau ne colle pas \? → \d+ diagnostics? différentiels?/.test(lien),String(lien));
+      !!lien&&/Le tableau ne colle pas\s\? → \d+ diagnostics? différentiels?/.test(lien),String(lien));
     await demarrerSession(page);
     const r=await page.evaluate(async()=>{await __acCalme(400);
       const w=document.getElementById('wakeToggle'),rail=w&&w.closest('.rt-gl');
@@ -17913,7 +17913,7 @@ await sec('A1027-A1031 · Partager dessinée avant le code ; compte-rendu sans s
   const w2=await page.evaluate(()=>{openWelcome();const l=document.getElementById('welcomeGo').textContent;document.getElementById('welcomeGo').click();return l+'|'+document.getElementById('welcomeModal').classList.contains('on');});
   t('A1031 · rouverte avec des éléments, le bouton qui ferme s’écrit « Fermer »',w2==='Fermer|false',w2);
   const c=await page.evaluate(async()=>{await openCreateDlg();await __acCalme(300);const B=document.getElementById('createBody'),o={portes:['crtManual','crtProto','crtIA','crtImport'].filter(i=>!!document.getElementById(i)).length,note:B.querySelectorAll('.crt-note').length};
-    closeCreateDlg();const e=document.getElementById('impEtat');o.atelier=!!e&&!!e.closest('#impModal')&&/Un import garde l'état de son fichier/.test(e.textContent)&&/Brouillon/.test(e.textContent);return o;});
+    closeCreateDlg();const e=document.getElementById('impEtat');o.atelier=!!e&&!!e.closest('#impModal')&&/Un import garde l[’']état de son fichier/.test(e.textContent)&&/Brouillon/.test(e.textContent);return o;});
   t('A1030 · « Créer » garde ses 4 portes sans la note ; elle est en tête de l’atelier d’import',c.portes===4&&c.note===0&&c.atelier,JSON.stringify(c));
   await ouvrirFiche(page,/Arrêt cardiaque/);await demarrerSession(page);
   // Le rassemblement réseau est TENU par le témoin : la feuille doit être dessinée pendant qu'il dure.
