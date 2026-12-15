@@ -8666,6 +8666,32 @@
   .crt-voir:hover{text-decoration-thickness:2px}
   .crt-voir:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:8px}
   .crt-sb .ap-ta{width:100%;box-sizing:border-box}
+  /* ═══ A1289 — LE DIALOGUE ET LES ÉCHECS (planches 6-7). L'étape en échec porte « ! » en ambre (là où l'on risque de se
+     tromper, règle 8 — rien n'est rouge) ; l'étape qui attend vos réponses garde le bleu d'action et porte « ? » ; la barre
+     d'avancement est une estimation (bleu d'action, sur la matière de travail). Le glyphe et le mot, jamais la couleur seule. */
+  .crt-st.ko .crt-n{background:var(--warn-soft);color:var(--warn);border:1.5px solid var(--warn-line);box-sizing:border-box}
+  .crt-prog{height:6px;border-radius:3px;background:var(--work);border:1px solid var(--line);overflow:hidden;margin-top:2px}
+  .crt-prog>span{display:block;height:100%;width:0;background:var(--act);border-radius:3px}
+  .ai-card .crt-qs{list-style:none;margin:8px 0 4px;padding:0;display:flex;flex-direction:column;background:var(--amb);border-radius:var(--r-3);overflow:hidden}
+  .crt-q{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .crt-q:last-child{border-bottom:0}
+  .ai-card .crt-qq{margin:0;font-size:var(--t-body);line-height:1.45;color:var(--ink)}
+  .ai-card .crt-qp{margin:0;font-size:var(--t-meta);line-height:1.45;color:var(--ink-2)}
+  .crt-qa{display:flex;flex-wrap:wrap;gap:6px}
+  .crt-ok{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--work);font-family:inherit;font-size:var(--t-meta);font-weight:700;color:var(--ink);cursor:pointer}
+  .crt-ok:hover{background:var(--amb-2)}
+  .crt-ok.on{background:var(--act);border-color:var(--act);color:var(--on-primary)}
+  .crt-ok:focus-visible,.crt-more:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .crt-q .ap-ta{width:100%;box-sizing:border-box}
+  .crt-more{display:block;width:100%;min-height:40px;border:0;background:none;font-family:inherit;font-size:var(--t-body);font-weight:600;color:var(--act);text-align:left;padding:0 12px;cursor:pointer}
+  .crt-more:hover{text-decoration:underline}
+  .ai-card .crt-tag{margin:10px 0 4px;font-size:var(--t-meta);font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+  .crt-say{max-height:260px;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--amb);border-left:3px solid var(--line-strong);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:var(--t-body);line-height:1.5;color:var(--ink)}
+  .crt-say:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .crt-sec{justify-content:center;margin-top:8px}
+  .crt-sec .linkbtn{margin-left:0;min-height:32px}
+  .crt-rep{margin:4px 0 8px}
+  .crt-rep>summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-size:var(--t-body);font-weight:600;color:var(--act)}
   /* A1277 — la source d'une aide d'après un protocole : une carte neutre, le nom et sa bibliothèque ; le chapitre. */
   .crt-src{display:flex;align-items:center;gap:10px;margin:4px 0 2px;padding:10px 12px;background:var(--amb);border-radius:var(--r-3)}
   /* ═══ A1281 — « AVEC VOTRE IA » (planche 1 ②) : sources en liste groupée, consigne, « Arrive dans », ce qui part. ═══ */
