@@ -20134,9 +20134,71 @@ await sec('IA · A1281-A1284 créer une aide avec l’IA branchée : sources, é
     document.querySelector('#createBody [data-crtecrire]').click();for(let i=0;i<40&&!document.querySelector('#createBody [role="alert"]');i++)await __acCalme(100);
     const B=document.getElementById('createBody'),o={h:(B.querySelector('.crt-h')||{}).textContent,alerte:/plafond du jour est atteint/.test((B.querySelector('[role="alert"]')||{textContent:''}).textContent),copier:!!B.querySelector('[data-atrcp]'),dem:!!(atr()[0]&&atr()[0].dem)};
     closeCreateDlg();await __acCalme(200);if(state.view!=='library'){document.getElementById('hdrBack').click();await __acCalme(400);}suiviGo('todo');await __acCalme(400);o.row=!!document.querySelector('.atr-ko [data-atrcp]');const x=document.querySelector('.atr-ko [data-atrx]');if(x){x.click();await __acCalme(200);}o.n=atr().length;return o;});
-  t(`A1283 · ${tag} : un échec (plafond atteint) se dit dans la feuille, avec « Copier la demande » pour finir par copier-coller ; il reste dans « À traiter » jusqu’à « Retirer »`,
-    g.h==='L’aide n’a pas pu être écrite'&&g.alerte&&g.copier&&g.dem&&g.row&&g.n===0,JSON.stringify(g));
+  t(`A1283, A1289 · ${tag} : un échec (plafond atteint) se dit dans la feuille, titré, avec « Finir par copier-coller » ; il reste dans « À traiter » jusqu’à « Retirer »`,
+    g.h==='Plafond du jour atteint'&&g.alerte&&g.copier&&g.dem&&g.row&&g.n===0,JSON.stringify(g));
   t(`A1281 · ${tag} : aucune requête hors de l’origine`,!reseau.length,JSON.stringify(reseau));
+  await page.close();}
+});
+await sec('IA · A1289 un dialogue avec l’IA : ses questions rangées, vos réponses, la barre d’avancement, les échecs et « Réessayer », l’estimation des tokens', async () => {
+  for(const [w,h,tag] of [[390,844,'tel'],[1280,860,'bur']]){
+  const page=await br.newPage({viewport:{width:w,height:h},hasTouch:tag==='tel',isMobile:tag==='tel'});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  const reseau=[];page.on('request',q=>{const u=q.url();if(!/^http:\/\/localhost:/.test(u)&&!/^data:|^blob:/.test(u))reseau.push(u);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  /* L'IA branchée simulée (comme A1281) ; `__file` dit ce que rend chaque demande d'écriture, dans l'ordre. */
+  await page.evaluate(()=>{Auth.signedIn=()=>true;ia.srv={p:'claude',m:'claude-x'};ia.cap=30;window.__vus=[];veille.on=false;   // la veille éteinte : cette section dure plus que les 8 s avant sa première recherche
+    const f=JSON.parse(JSON.stringify(fiches.find(x=>/ACR|arrêt/i.test(x.title))||fiches[0]));delete f.id;f.title='Sédation écrite par Claude';
+    window.__aide=JSON.stringify({version:4,fiches:[f],doutes:['Page 4 : la dose de kétamine IN est illisible, laissée vide.']});
+    window.__file=[];
+    window.iaSrvCall=async b=>{__vus.push({task:b.task,prompt:b.prompt});await new Promise(r=>setTimeout(r,b.task==='revue'?150:700));   // horloge : l'écriture doit durer assez pour voir la barre
+      if(b.task==='revue')return {ok:true,text:JSON.stringify({remarques:[]}),n:2};
+      const x=__file.shift();return typeof x==='string'?{ok:true,text:x,n:1}:x;};
+    protocols.push(migrateProtocol({id:'pia9',title:'Sédation procédurale',body:'# Agents\n\nKétamine 1 mg/kg IV.\n\n'+'Monitorage continu, préoxygénation. '.repeat(12)}));});
+  // 1. La feuille : l'estimation en tokens et la porte du copier-coller.
+  const a=await page.evaluate(async()=>{openCreateDlg();await __acCalme(200);document.querySelector('#createBody .crt-iaon').click();await __acCalme(200);_crtSrv.proto={id:'pia9',ch:-1};crtSrvRender();await __acCalme(100);
+    const e=document.querySelector('#createBody [data-crtestim]');return {estim:e&&e.textContent.replace(/[\s  ]+/g,' ').trim(),cc:!!(e&&e.querySelector('[data-crtcc]'))};});
+  t(`A1289 · ${tag} : avant d’envoyer, la feuille estime les tokens d’une demande (sans prix) et propose le copier-coller`,/^Environ \d[\d ]* tokens envoyés par demande, plus la réponse \(une estimation\)\. Moins cher : faire par copier-coller, avec votre abonnement de chat\.$/.test(a.estim||'')&&a.cc&&!/€/.test(a.estim||''),JSON.stringify(a));
+  // 2. Claude questionne : la barre pendant l'écriture, puis ses questions rangées (trois, puis « + n autres »).
+  await page.evaluate(()=>{__file.push(JSON.stringify({questions:[{q:'Une aide ou trois ?',propose:'Une seule aide, décision « Agent ? ».'},{q:'Propofol, « diminuer de 80 % » ?',propose:'Recopier tel quel, △ sens à confirmer.'},{q:'Anaphylaxie absente de la source ?',propose:'Pas de bloc.'},{q:'Source datée ?',propose:''},{q:'Mallampati vide ?',propose:'Omettre.'}]}));
+    document.querySelector('#createBody [data-crtecrire]').click();});
+  await calme(page,250);
+  const b=await page.evaluate(()=>{const p=document.querySelector('#createBody .crt-st.cur [data-crtprog]');return {prog:!!p,role:p&&p.getAttribute('role'),el:(document.querySelector('#createBody [data-crtel]')||{}).textContent||''};});
+  t(`A1289 · ${tag} : pendant l’écriture, l’étape courante porte une barre d’avancement (progressbar) et le temps écoulé`,b.prog&&b.role==='progressbar'&&/^Depuis \d+ s · 1 à 2 minutes, souvent\.$/.test(b.el),JSON.stringify(b));
+  await page.waitForFunction(()=>document.querySelector('#createBody .crt-qs'),null,{timeout:8000}).catch(()=>{});await calme(page,200);
+  const c=await page.evaluate(()=>{const B=document.getElementById('createBody');return {h:(B.querySelector('.crt-h')||{}).textContent,q:(B.querySelector('.crt-st.q .crt-sl')||{}).textContent,n:B.querySelectorAll('.crt-q').length,plus:(B.querySelector('[data-crtqall]')||{}).textContent,
+    ok:B.querySelectorAll('.crt-ok.on').length,go:(B.querySelector('[data-crtrep]')||{}).textContent,tout:!!B.querySelector('[data-crtok]'),etat:atr()[0]&&atr()[0].etat,porte:atrN(),
+    petits:[...B.querySelectorAll('button')].filter(x=>{const r=x.getBoundingClientRect();return r.width&&r.height<31.5;}).map(x=>x.textContent.trim().slice(0,20)),deb:B.scrollWidth>B.clientWidth+1};});
+  t(`A1289 · ${tag} : Claude a des questions — l’étape 2 le dit (« ? »), trois questions rangées avec leur proposition (« ✓ OK » choisi), « + 2 autres questions », « Répondre et écrire l’aide », « OK pour tout » ; l’entrée attend dans « À traiter » ; aucun bouton sous 32 px`,
+    c.h==='Claude a besoin de vous'&&/^Claude pose 5 questions/.test(c.q||'')&&c.n===3&&c.plus==='+ 2 autres questions'&&c.ok===3&&c.go==='Répondre et écrire l’aide'&&c.tout&&c.etat==='questions'&&c.porte===1&&!c.petits.length&&!c.deb,JSON.stringify(c));
+  // 3. Répondre : « Autre… » sur la 2ᵉ, puis la suite — la demande porte nos échanges, l'aide arrive en revue avec ses doutes en tête.
+  const d=await page.evaluate(async()=>{const B=document.getElementById('createBody');B.querySelector('[data-crtqall]').click();await __acCalme(100);
+    B.querySelector('[data-crtqau="1"]').click();await __acCalme(50);const ta=B.querySelector('[data-crtqr="1"]');const o={vu:!ta.hidden,foc:document.activeElement===ta};ta.value='Réduire à 20 % de la dose habituelle';ta.dispatchEvent(new Event('input'));
+    __file.push(__aide);B.querySelector('[data-crtrep]').click();
+    for(let i=0;i<60&&!aiRevModal.classList.contains('on');i++)await __acCalme(100);await __acCalme(300);
+    const pr=__vus.filter(v=>v.task==='aide')[1].prompt;o.ech=/NOS ÉCHANGES/.test(pr)&&/Ma réponse : OK, ta proposition\./.test(pr)&&/Ma réponse : Réduire à 20 % de la dose habituelle/.test(pr)&&/pas de réponse : fais au plus prudent/.test(pr);
+    o.add=/QUAND L’APPLICATION TRANSMET/.test(pr);o.revue=aiRevModal.classList.contains('on');
+    const g=document.querySelector('[data-rvg="d"]');o.doutes=g&&g.textContent.replace(/\s+/g,' ').slice(0,80);o.premier=!!g&&document.querySelector('#aiRevRem [data-rvg]')===g;return o;});
+  t(`A1289 · ${tag} : « Autre… » ouvre le champ (focalisé) ; la réponse repart avec nos échanges (OK = la proposition, la réponse écrite, une question sans proposition « au plus prudent ») ; la revue s’ouvre, les doutes de Claude en tête, en ambre`,
+    d.vu&&d.foc&&d.ech&&d.add&&d.revue&&/^△ Doutes de Claude ?1 doute/.test(d.doutes||'')&&d.premier,JSON.stringify(d));
+  // 4. Un échec réseau : relancé une fois de lui-même, puis « Réessayer » avec la consigne ; réessayer aboutit.
+  const e=await page.evaluate(async()=>{aiRevModal.querySelector('.ai-x').click();await __acCalme(200);atr().slice().forEach(x=>atrRetirer(x.id));__vus.length=0;
+    __file.push({ok:false,err:'reseau'},{ok:false,err:'reseau'});openCreateDlg();await __acCalme(200);document.querySelector('#createBody .crt-iaon').click();await __acCalme(200);_crtSrv.proto={id:'pia9',ch:-1};crtSrvRender();
+    document.querySelector('#createBody [data-crtecrire]').click();for(let i=0;i<120&&!document.querySelector('#createBody [role="alert"]');i++)await __acCalme(100);
+    const B=document.getElementById('createBody'),o={h:(B.querySelector('.crt-h')||{}).textContent,ko:(B.querySelector('.crt-st.ko .crt-n')||{}).textContent,deux:__vus.filter(v=>v.task==='aide').length,re:!!B.querySelector('[data-crtre]'),cons:!!B.querySelector('#crtReCons'),cp:!!B.querySelector('[data-atrcp]')};
+    B.querySelector('#crtReCons').value='Adulte seul';__file.push(__aide);B.querySelector('[data-crtre]').click();
+    for(let i=0;i<60&&!aiRevModal.classList.contains('on');i++)await __acCalme(100);
+    o.ok=aiRevModal.classList.contains('on');const pr=__vus.filter(v=>v.task==='aide').pop().prompt;o.consigne=/CE QUE JE VEUX[^\n]*\nAdulte seul/.test(pr);aiRevModal.querySelector('.ai-x').click();await __acCalme(200);return o;});
+  t(`A1289 · ${tag} : une erreur réseau est relancée une fois d’elle-même, puis se dit (« Pas de réponse », l’étape en « ! ») avec la consigne à préciser, « Réessayer » et le copier-coller ; réessayer aboutit, la consigne précisée part`,
+    e.h==='Pas de réponse'&&e.ko==='!'&&e.deux===2&&e.re&&e.cons&&e.cp&&e.ok&&e.consigne,JSON.stringify(e));
+  // 5. Une réponse en phrases (ni aide, ni questions rangées) : montrée telle quelle, avec un champ pour répondre ; et une écriture interrompue revient.
+  const f2=await page.evaluate(async()=>{atr().slice().forEach(x=>atrRetirer(x.id));__file.push('Avant d’écrire : la source parle de l’adulte et de l’enfant. Lequel ?');
+    openCreateDlg();await __acCalme(200);document.querySelector('#createBody .crt-iaon').click();await __acCalme(200);_crtSrv.proto={id:'pia9',ch:-1};crtSrvRender();
+    document.querySelector('#createBody [data-crtecrire]').click();for(let i=0;i<60&&!document.querySelector('#createBody .crt-say');i++)await __acCalme(100);
+    const B=document.getElementById('createBody'),o={say:(B.querySelector('.crt-say')||{}).textContent,dr:!!B.querySelector('[data-crtdr]'),go:!!B.querySelector('[data-crtrep]')};
+    const S=sanitizeAtr([{id:'z1',etat:'ecrit',cons:'x',src:{txt:'y'.repeat(300),lbl:'« a »'}}]);o.inter=S[0]&&S[0].etat==='echec'&&S[0].ek==='interrompu'&&iaRelancable(S[0]);closeCreateDlg();return o;});
+  t(`A1289 · ${tag} : ce que l’IA écrit en phrases est montré tel quel, avec un champ pour lui répondre ; une écriture interrompue par la fermeture revient en échec « interrompu », relançable`,
+    /^Avant d’écrire : la source parle de l’adulte et de l’enfant\. Lequel \?$/.test(f2.say||'')&&f2.dr&&f2.go&&f2.inter,JSON.stringify(f2));
+  t(`A1289 · ${tag} : aucune requête hors de l’origine`,!reseau.length,JSON.stringify(reseau));
   await page.close();}
 });
 await sec('IA · A1285-A1287 le protocole source suivi : « Écrite d’après », « Le protocole a changé depuis », « Revoir l’aide », « Faire relire par l’IA »', async () => {

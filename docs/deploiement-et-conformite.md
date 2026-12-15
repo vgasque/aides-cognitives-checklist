@@ -790,6 +790,11 @@ option A), en trois lots :
 4. *Le protocole avec l'IA branchée* (v6.44, A1288) : la mise en forme d'un protocole (option A de la sous-section
    précédente) part elle aussi depuis l'application, avec les fichiers sources ; le protocole arrive en ○ Brouillon,
    étiqueté « mis en forme par une IA », ses PDF joints pour le contrôle des valeurs d'A900. Rien d'autre ne change.
+5. *Un dialogue avec l'IA* (v6.45, A1289) : quand la source est ambiguë, l'IA branchée peut poser ses questions avant
+   d'écrire (c'est la consigne de toujours) ; l'application les montre, avec ce que l'IA propose, et l'utilisateur
+   répond. Ses réponses repartent avec la demande suivante, comme la consigne. Ce que l'IA n'a pas pu trancher arrive
+   en tête de la revue (« Doutes »). L'IA ne reçoit toujours aucune donnée de patient, et ne décide de rien : elle
+   demande, l'utilisateur choisit.
 
 Entre l'écriture et la bibliothèque, **une revue** : un écran à part montre l'aide écrite et trois listes —
 les valeurs absentes des sources, les remarques de structure (celles de l'éditeur), les remarques de la relecture.
@@ -1332,6 +1337,7 @@ en ces termes.
 | **L'article joint par l'utilisateur (v6.6)** : son texte, extrait SUR L'APPAREIL (pdf.js) ou collé, 90 000 caractères au plus ; et, si l'utilisateur le laisse coché, le PDF lui-même (10 Mo et 100 pages au plus) | l'appareil | le serveur, qui le transmet tel quel au fournisseur : le texte à tous ; le PDF à Anthropic, Google et OpenAI seulement (Mistral ne le reçoit jamais) | à chaque lecture où l'utilisateur a joint l'article ; alors le résumé n'est pas demandé à PubMed |
 | **Les sources d'une aide à écrire (v6.42)** : le texte du protocole choisi et celui des fichiers ajoutés, lu SUR L'APPAREIL (120 000 caractères au plus) ; les fichiers eux-mêmes — PDF, PNG, JPEG, WebP, huit et 10 Mo au plus — chez un fournisseur qui les lit (Claude, Gemini, ChatGPT ; jamais Mistral) ; la consigne de l'utilisateur ; puis, pour la relecture d'office, l'aide écrite avec les mêmes sources | l'appareil | le serveur, qui la transmet telle quelle au fournisseur | à « Écrire l'aide », puis aussitôt pour la relecture : deux demandes, jamais sans geste ; depuis la v6.43, une demande de relecture (l'aide et le texte de ses sources : son protocole, ses protocoles liés ou ses PDF) à « Revoir l'aide » et à « Faire relire par l'IA » |
 | **Les sources d'un protocole à écrire (v6.44)** : le texte des fichiers ajoutés, lu SUR L'APPAREIL (120 000 caractères au plus) ; les fichiers eux-mêmes — PDF, PNG, JPEG, WebP, huit et 10 Mo au plus — chez un fournisseur qui les lit (Claude, Gemini, ChatGPT ; jamais Mistral) ; la consigne de mise en forme d'A900 et celle de l'utilisateur | l'appareil | le serveur, qui la transmet telle quelle au fournisseur | à « Écrire le protocole » : une demande, jamais sans geste. Les PDF sont joints au brouillon sur l'appareil, comme un PDF qu'on joint à la main |
+| **Nos échanges avec l'IA (v6.45)** : ses questions, ce qu'elle proposait, et les réponses écrites par l'utilisateur (600 caractères au plus par réponse) ; aucune donnée de patient n'y est attendue, comme dans la consigne | l'appareil | le serveur, qui les transmet tels quels au fournisseur | avec chaque nouvelle demande d'écriture qui suit une question de l'IA |
 | Fournisseur, modèle choisi, 4 derniers caractères de la clé | le serveur | l'appareil | à l'ouverture de « Veille et IA » |
 | Le plafond de demandes par jour choisi par le compte (15, 30 ou 60 — v5.189) | l'appareil | le serveur | avec chaque demande |
 | Les nombres de tokens d'une réponse (v5.189) | le fournisseur | le serveur, qui les additionne au jour du compte | avec chaque réponse |

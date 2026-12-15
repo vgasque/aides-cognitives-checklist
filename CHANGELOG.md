@@ -1,5 +1,27 @@
 # Journal des modifications
 
+## [6.45.0] — 2026-12-15
+Un dialogue avec l'IA, plus un cul-de-sac (A1289, `docs/decisions/lot-v6-45.md`), d'après un échec réel de l'auteur
+(« Claude n'a pas rendu une aide ») et les planches 6-7 validées. Rien à faire sur le serveur.
+
+- **L'IA peut poser ses questions, et vous y répondez dans l'app.** Quand la source est ambiguë, Claude (ou une autre IA
+  branchée) les rend rangées, chacune avec ce qu'il propose : « ✓ OK », ou « Autre… » et votre réponse. « Répondre et
+  écrire l'aide » renvoie la demande avec vos réponses ; « OK pour tout » accepte ses propositions ; « Plus tard » garde
+  tout dans « À traiter ». Plusieurs allers-retours possibles. Une réponse en phrases est montrée telle quelle, avec un
+  champ pour répondre.
+- **Ce qu'il n'a pas pu trancher** arrive en tête de la revue : « △ Doutes de Claude ».
+- **Une consigne commune** au copier-coller et à l'IA branchée ; l'app y ajoute seulement un addendum qui dit la forme de
+  la réponse attendue. Modifier `AI_PROMPT` ou `AI_PROMPT_PROTO` suffit pour les deux chemins.
+- **Une barre d'avancement** sous l'étape en cours, avec le temps écoulé (une estimation au temps : aucun fournisseur ne
+  dit où il en est).
+- **Chaque échec a son titre et sa sortie.** Réseau ou IA muette : relancé une fois tout seul. Hors ligne, plafond, IA
+  plus branchée : dit avant d'envoyer. JSON abîmé : remis en forme d'abord. Puis « Réessayer », la consigne à préciser,
+  « Finir par copier-coller » (la demande et vos échanges), « Voir sa réponse ». Une erreur imprévue est attrapée ; une
+  écriture coupée par la fermeture de l'app revient « interrompue », relançable.
+- **Ce que coûte une demande**, avant d'envoyer : « Environ N tokens envoyés par demande, plus la réponse », sans prix ;
+  et « faire par copier-coller, avec votre abonnement de chat ».
+- **Non vérifié** : un vrai fournisseur d'IA, WebKit (la CI le joue), un iPhone.
+
 ## [6.44.0] — 2026-12-15
 Créer un protocole avec l'IA branchée, dans la même feuille que les aides (A1288, `docs/decisions/lot-v6-44.md`), d'après
 le retour de l'auteur sur iPhone : « Protocole » renvoyait au copier-coller sous un autre titre.
@@ -329,16 +351,4 @@ du Mac (A1237, `docs/decisions/lot-v6-32-1.md`). Rien à faire sur le serveur ; 
   Ouvrir un protocole, ou passer à un autre, arrive toujours en haut.
 - **Relevé, non corrigé ici** : les éditeurs (aide et protocole) remontent aussi en haut quand une synchro applique un
   changement pendant qu'on écrit ; la réponse est différente (le champ actif est aussi redessiné), à décider à part.
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.32.0] — 2026-12-13
-Le bouton d'avant « Continuer » revient, à la demande de l'auteur (A1236, `docs/decisions/lot-v6-32.md`). Planches
-puis planche interactive validées avant le code (piste D, « bouton juste sous les étapes »). Rien à faire sur le
-serveur ; aucun changement du modèle.
-
-- **Un bouton gris tant qu'il reste des étapes** : à la place de « Continuer », même taille, « 4 étapes restantes »
-  puis « Voir la suivante ↓ ». Il devient « Continuer — … → » à la dernière coche, au même endroit.
-- **Il montre la suite** : un toucher amène à l'écran la première étape non cochée du bloc et l'entoure un instant.
-  Il ne coche rien et n'avance pas.
-- **Le bouton suit les étapes** : il passe juste sous la dernière étape, avant « Repères de ce bloc ».
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
