@@ -1,5 +1,27 @@
 # Journal des modifications
 
+## [6.40.0] — 2026-12-15
+L'éditeur d'aide, audit d'usage (A1269-A1275, `docs/decisions/lot-v6-40.md`). Douze constats, tous validés par
+l'auteur sur planches. Rien à faire sur le serveur ; aucun changement du modèle.
+
+- **Une liste collée dans une étape donne une étape par ligne** (puces et numéros retirés). Même chose dans les listes de
+  l'aide (critères, rappels, « À vérifier »…). ⌘Z défait le collage d'un coup.
+- **Les étapes au clavier** : Entrée coupe l'étape au curseur, ⌫ au début la recolle à la précédente (si elle n'a aucun
+  réglage) ou retire une étape vide, ↑ ↓ passent d'une étape à l'autre, ⌥↑ ⌥↓ la déplacent.
+- **Le premier clic après le titre d'un bloc n'est plus perdu**, et Entrée dans ce titre passe à la première étape
+  (« titre, puis ⏎ »). La colonne de structure suit la frappe (nom, nombre d'étapes).
+- **Un bloc ajouté se pose après le bloc ouvert et s'y relie** : le bloc d'avant y mène, le neuf mène où menait le bloc
+  d'avant. Une décision n'est jamais modifiée. ↶ défait l'ajout et le lien.
+- **Au bureau, la colonne mène à la « Vue d'ensemble »** (identité et sections) ; ↑ ↓ et Entrée la parcourent, Échap
+  referme le bloc ouvert. La pastille « Structure » mène à la colonne.
+- **Une aide neuve s'ouvre le curseur dans son titre.** Au téléphone, tant qu'elle n'a pas d'étape, l'Identité finit sur
+  « Ensuite · Écrire les étapes › ».
+- **Une réponse de décision crée sa suite** : « ＋ Nouveau bloc « Oui » » en bas de la liste des cibles. Entrée dans la
+  dernière réponse en ajoute une.
+- **Déplacer au clavier garde le focus** sur l'objet posé ; à la souris le bandeau dit « choisissez une destination ».
+  Une rangée de la colonne se tire sans passer par « Réordonner ».
+- **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone ou un iPad réels.
+
 ## [6.39.0] — 2026-12-14
 L'éditeur de protocole, deuxième audit d'usage (A1261-A1268, `docs/decisions/lot-v6-39.md`). Huit constats sur neuf,
 validés par l'auteur sur planches. Rien à faire sur le serveur ; aucun changement du modèle.
@@ -296,17 +318,3 @@ changement du modèle.
 - Toucher une rangée ouvre toujours la fenêtre de l'élément, inchangée.
 - **« Veille et IA » ne perd plus le focus** quand une recherche finit et repeint la fenêtre.
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.29.2] — 2026-12-13
-Le RACS a sa place dans l'aide d'exemple de l'arrêt cardiaque (A1230, `docs/decisions/lot-v6-29-2.md`). Rien à faire
-sur le serveur, aucun changement du modèle. Les exemples déjà ajoutés sur un appareil ne changent pas.
-
-- **« RACS — pouls repris »**, troisième réponse de l'analyse du rythme, mène au bloc « RACS — soins
-  post-réanimation » ; le bouton « RACS » du cycle RCP (maintenu) y mène aussi. L'aide compte 16 étapes.
-- **La Page dit comment on arrive à un bloc** que seul le bouton d'arrêt d'un minuteur atteint : « SUR RACS · Cycle
-  RCP » au lieu d'« Autre entrée ».
-- **Trois réponses ou plus s'affichent une par ligne** en session (la troisième ne reste plus seule, les mots ne se
-  coupent plus en syllabes au téléphone).
-- Dans la colonne, la ligne de réponses repliée ne rogne plus la cible d'un renvoi quand elle passe sur deux lignes.
-- **L'exercice guidé** : quand la question ne tient pas au-dessus de la carte, la carte se resserre (titre et boutons).
-- **Non vérifié** : un iPhone réel ; la CI joue WebKit.

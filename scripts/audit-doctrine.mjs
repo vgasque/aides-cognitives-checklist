@@ -7847,12 +7847,14 @@ for (const H of [844, 667]) {
     /* OBJETS À TÊTE PROPRE : on exige l'ANCRAGE (haut ≈ --stick-top), pas la visibilité. */
     for(const [kind,sel] of [['steps','.ed-pec .blk'],['decision','.blk.blk-dec'],   // A998 : le bloc ajouté est le dernier du PARCOURS (plus le dernier `.blk`, qui peut être une revue)
         ['interval','.tmr[data-ti]'],['counter','.tmr[data-ci]'],['cx','.tmr[data-xi]']]){
-      const n0=document.querySelectorAll(sel).length;
+      const n0=document.querySelectorAll(sel).length,av=new Set([...document.querySelectorAll(sel)].map(x=>x.dataset.bid||''));
       if(!await ouvrir(kind)){out.cas[kind]={absent:true};continue;}
       /* L'objet créé paraît au rendu suivant : on l'ATTEND (au plus 2 s) au lieu de supposer 400 ms — sous charge, la
          passe complète le lisait avant qu'il existe (deux rouges, « undefined.getBoundingClientRect »). */
       for(let k=0;k<20&&document.querySelectorAll(sel).length<=n0;k++)await __acCalme(100);
-      const l=[...document.querySelectorAll(sel)];const c=l[l.length-1];if(!c){out.cas[kind]={absent:true,attendu:sel};continue;}
+      /* A1271 : un bloc neuf se pose après le bloc ouvert (ou le dernier du parcours), plus forcément en dernier : l'objet
+         créé est celui qui n'était pas là avant (un bloc a son `data-bid`) ; les rangées, elles, restent la dernière. */
+      const l=[...document.querySelectorAll(sel)];const c=l.find(x=>x.dataset.bid&&!av.has(x.dataset.bid))||l[l.length-1];if(!c){out.cas[kind]={absent:true,attendu:sel};continue;}
       const bb=c.getBoundingClientRect();
       /* A938 : minuteur, compteur, complication sont une RANGÉE résumée ; l'objet créé s'écrit dans SA feuille, ouverte
          au-dessus de la rangée ancrée — « le focus dans l'objet créé » veut dire : dans le nom de sa feuille. */
@@ -12474,7 +12476,7 @@ await sec('A_L4 · la complication en un seul lieu ; « Suivi » sur une ligne ;
        o.metaDit=(!o.cat||meta.includes(o.cat))&&(!o.disc||meta.includes(o.disc));}
       // A942 : dans la structure de l'éditeur, une rangée par BLOC — aucune pour la complication ; le bloc qu'elle ouvre porte l'éclair
       openEdit(f.id);await __acCalme(600);
-      {const rows=[...document.querySelectorAll('#main .esl-row,#main .eds-row')].filter(x=>x.getClientRects().length);
+      {const rows=[...document.querySelectorAll('#main .esl-row,#main .eds-row:not([data-edov])')].filter(x=>x.getClientRects().length);
        const cx=(f.excursions||[]).filter(c=>c&&c.target),cibles=new Set(cx.map(c=>c.target));
        o.nRows=rows.length;o.nBlocs=(f.blocks||[]).length;o.nCx=cx.length;
        o.uneParBloc=rows.length===o.nBlocs&&rows.every(x=>!!x.dataset.edgo);
@@ -19952,6 +19954,84 @@ await sec('Éditeur · A1261-A1268 Markdown en graisse normale, Tab, ↑ ↓ à 
   const ms=await page.evaluate(()=>[...document.querySelectorAll('#mdDoc .mdb.sel')].map(b=>b.dataset.mdb).join(','));
   t('A1265 · Maj-clic, un bloc ouvert : il se referme et la sélection va de lui au bloc cliqué',ms==='1,2,3'&&(await etat(page)).ouvert<0,ms);
   await page.keyboard.press('Escape');await page.close();
+});
+/* ══ A1269-A1275 — L'ÉDITEUR D'AIDE AU CLAVIER ════════════════════════════════════════════════════════════════════════
+   Vraies touches, vrais clics, une aide neuve créée par « Créer › Écrire à la main » (le vrai point d'entrée). */
+await sec('Éditeur d’aide · A1269-A1275 collage d’une liste, étapes au clavier, bloc relié, colonne, Échap, aide neuve, suite d’une réponse, focus après la pose', async () => {
+  const page=await br.newPage({viewport:{width:1280,height:900}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.click('#hdrNew');await calme(page,600);await page.click('#crtManual');await calme(page,900);
+  const st=()=>page.evaluate(()=>{const a=document.activeElement,f=state.draft,nom=id=>{const b=f.blocks.find(x=>x.id===id);return b?b.title:'∅';};
+    return {foc:a&&(a.matches('input.ed-title-in')?'titre':a.dataset&&a.dataset.sf!=null?'etape:'+a.closest('.li').dataset.si:a.dataset&&a.dataset.edgo?'col:'+nom(a.dataset.edgo):a.tagName),
+      val:a&&a.value!=null?a.value:'',ouvert:state.edFocus?nom(state.edFocus):null,
+      blocs:f.blocks.map(b=>b.title+'>'+(b.kind==='decision'?(b.options||[]).map(o=>nom(o.target)).join('|'):nom(b.next))),
+      etapes:f.blocks.map(b=>stepsOf(b).filter(x=>String(x).trim()))};});
+  // A1273 — aide neuve : le curseur dans le titre
+  {const r=await st();t('A1273 · une aide neuve s’ouvre le curseur dans son titre',r.foc==='titre',JSON.stringify(r.foc));}
+  await page.keyboard.type('Témoin A1269');
+  await page.click('aside.ed-struct [data-edgo]');await calme(page,400);
+  // A1270 — le titre du bloc : Entrée passe à l'étape 1
+  await page.click('.blk.ed-cur [data-bf="title"]');await page.keyboard.press('Control+a');await page.keyboard.type('Traitement');await page.keyboard.press('Enter');await calme(page,300);
+  {const r=await st();t('A1270 · Entrée dans le titre d’un bloc pose le curseur dans sa première étape',r.foc==='etape:0',JSON.stringify(r.foc));}
+  // A1269 — une liste collée : une étape par ligne, ↶ d'un coup
+  await page.evaluate(()=>{const t=document.activeElement,dt=new DataTransfer();dt.setData('text/plain','- Scope\n\n• ECG 12 dérivations\n3. Calcium');t.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}));});
+  await calme(page,300);
+  {const r=await st(),c=await page.evaluate(()=>document.querySelector('aside.ed-struct [data-edgo] .eds-c').textContent.trim());
+   t('A1269 · une liste collée dans une étape donne une étape par ligne (puces retirées), la colonne compte',JSON.stringify(r.etapes[0])==='["Scope","ECG 12 dérivations","Calcium"]'&&r.foc==='etape:2'&&/3 étapes/.test(c),JSON.stringify([r.etapes[0],r.foc,c]));}
+  await page.keyboard.press('Control+z');await calme(page,300);
+  {const r=await st();t('A1269 · ⌘Z juste après le collage défait tout le collage',r.etapes[0].length===0,JSON.stringify(r.etapes[0]));}
+  await page.keyboard.press('Control+Shift+z');await calme(page,300);
+  {const r=await st();t('A1269 · ⌘⇧Z rétablit le collage',r.etapes[0].length===3,JSON.stringify([r.etapes[0],r.ouvert]));}
+  if(!(await st()).ouvert){await page.click('aside.ed-struct [data-edgo]');await calme(page,300);}
+  // A1269 — Entrée coupe, ⌫ en tête fusionne, ⌥↓ déplace
+  await page.evaluate(()=>{const t=document.querySelector('.blk.ed-cur .li[data-si="1"] textarea[data-sf]');t.focus();t.setSelectionRange(3,3);});
+  await page.keyboard.press('Enter');await calme(page,250);const cp=await st();
+  await page.keyboard.press('Backspace');await calme(page,250);const fu=await st();
+  await page.keyboard.press('Alt+ArrowUp');await calme(page,250);const mv=await st();
+  t('A1269 · Entrée coupe l’étape au curseur, ⌫ en tête la recolle, ⌥↑ la fait monter, le curseur suit',
+    JSON.stringify(cp.etapes[0])==='["Scope","ECG","12 dérivations","Calcium"]'&&cp.foc==='etape:2'&&JSON.stringify(fu.etapes[0])==='["Scope","ECG 12 dérivations","Calcium"]'&&fu.foc==='etape:1'
+    &&mv.etapes[0][0]==='ECG 12 dérivations'&&mv.foc==='etape:0',JSON.stringify([cp.etapes[0],fu.etapes[0],mv.etapes[0],mv.foc]));
+  // A1271 — un bloc ajouté va après le bloc ouvert et s'y relie
+  for(const nom of ['Dialyse','Kayexalate']){if(nom==='Kayexalate'){await page.click('aside.ed-struct [data-edgo]');await calme(page,300);}
+    await page.click('#hdrAdd');await calme(page,400);await page.click('.ep-row:has-text("Bloc d’étapes")');await calme(page,500);await page.keyboard.type(nom);await calme(page,200);}
+  {const r=await st();t('A1271 · un bloc neuf se pose après le bloc ouvert et le bloc ouvert y mène (intercalé)',JSON.stringify(r.blocs)==='["Traitement>Kayexalate","Kayexalate>Dialyse","Dialyse>∅"]',JSON.stringify(r.blocs));}
+  // A1272 — Échap revient à la vue d'ensemble, ↑ ↓ dans la colonne, Entrée ouvre
+  await page.evaluate(()=>document.activeElement.blur());await page.keyboard.press('Escape');await calme(page,300);
+  const e1=await st();await page.keyboard.press('ArrowDown');const e2=await st();await page.keyboard.press('Enter');await calme(page,300);const e3=await st();
+  const ov=await page.evaluate(()=>!!document.querySelector('aside.ed-struct [data-edov]'));
+  t('A1272 · Échap ferme le bloc et pose le focus sur sa rangée ; ↓ passe à la suivante ; Entrée l’ouvre ; « Vue d’ensemble » en tête',
+    e1.ouvert===null&&e1.foc==='col:Kayexalate'&&e2.foc==='col:Dialyse'&&e3.ouvert==='Dialyse'&&ov,JSON.stringify([e1.foc,e2.foc,e3.ouvert,ov]));
+  await page.click('aside.ed-struct [data-edov]');await calme(page,300);
+  await page.click('#edSecs [data-edsecs="struct"]');await calme(page,200);
+  {const r=await st();t('A1272 · au bureau large, la pastille « Structure » mène à la colonne (focus sur la 1ʳᵉ rangée)',r.foc==='col:Traitement'&&r.ouvert===null,JSON.stringify(r));}
+  // A1274 — « ＋ Nouveau bloc « réponse » », Entrée ajoute une réponse
+  await page.click('#hdrAdd');await calme(page,400);await page.click('.ep-row:has-text("Décision")');await calme(page,500);
+  const dec=await page.evaluate(()=>state.draft.blocks.find(b=>b.kind==='decision').id);
+  await page.selectOption(`.blk[data-bid="${dec}"] .optedit[data-oi="0"] select`,'__neuf');await calme(page,300);
+  await page.click(`.blk[data-bid="${dec}"] .optedit[data-oi="1"] input`);await page.keyboard.press('Enter');await calme(page,300);
+  {const r=await page.evaluate(id=>{const b=state.draft.blocks.find(x=>x.id===id),i=state.draft.blocks.indexOf(b),n=state.draft.blocks[i+1];
+     return {cible:n&&b.options[0].target===n.id?n.title:null,n:b.options.length,foc:document.activeElement.getAttribute('aria-label')};},dec);
+   t('A1274 · « ＋ Nouveau bloc « Oui » » crée la suite après la décision et la choisit ; Entrée dans la dernière réponse en ajoute une',r.cible==='Oui'&&r.n===3&&r.foc==='Libellé de la réponse 3',JSON.stringify(r));}
+  // A1275 — prendre et poser au clavier : le focus reste sur la poignée de l'objet
+  await page.evaluate(()=>{document.activeElement.blur();state.edFocus=null;state.edReorder=true;renderEditor();});await calme(page,300);
+  await page.focus('aside.ed-struct [data-eslgrab]');await page.keyboard.press('Enter');await calme(page,300);
+  const ban=await page.evaluate(()=>document.querySelector('.ed-grab .eg-h').textContent);
+  await page.keyboard.press('ArrowDown');await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');await calme(page,400);
+  {const r=await page.evaluate(()=>({g:!!state.edGrab,t:state.draft.blocks[0].title,a:document.activeElement.dataset.eslgrab?state.draft.blocks.find(b=>b.id===document.activeElement.dataset.eslgrab).title:null}));
+   t('A1275 · au clavier : le bandeau dit « choisissez une destination », Entrée pose, le focus reste sur la rangée posée',ban==='choisissez une destination'&&!r.g&&r.t!=='Traitement'&&r.a==='Traitement',JSON.stringify([ban,r]));}
+  await page.close();
+  // A1273 — téléphone : « Ensuite · Écrire les étapes › »
+  const tel=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});tel.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await tel.goto(`http://localhost:${port}/index.html`);await amorce(tel);
+  await tel.evaluate(()=>document.querySelector('#hdrNew,.tb-new,[data-crt]').click());await calme(tel,600);await tel.tap('#crtManual');await calme(tel,900);
+  const vu=await tel.evaluate(()=>{const r=document.querySelector('[data-edfirst]');return r&&r.getClientRects().length?r.innerText.replace(/\s+/g,' ').trim():null;});
+  await tel.tap('[data-edfirst]');await calme(tel,400);
+  const ap=await tel.evaluate(()=>({sec:state.edSec,ouvert:!!state.edFocus,foc:document.activeElement.dataset.sf!=null}));
+  await tel.keyboard.type('Scope');await tel.evaluate(()=>{state.edFocus=null;state.edSec='ident';renderEditor();});await calme(tel,300);
+  const pa=await tel.evaluate(()=>!document.querySelector('[data-edfirst]'));
+  t('A1273 · téléphone : l’Identité d’une aide sans étape finit sur « Écrire les étapes › », qui ouvre le 1ᵉʳ bloc le curseur dans l’étape 1 ; la rangée part dès qu’une étape existe',
+    !!vu&&/^Écrire les étapes Prise en charge/.test(vu)&&ap.ouvert&&ap.foc&&!ap.sec&&pa,JSON.stringify([vu,ap,pa]));
+  await tel.close();
 });
 const bilanSec=sec.bilan();
 await br.close();srv.close();

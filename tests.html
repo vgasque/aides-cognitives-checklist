@@ -925,6 +925,15 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
      eq('edSecsHtml (A912) : une aide vide — les sections toujours présentes, dans l’ordre de la lecture', toc(vide), 'entry,forget,struct,local');
      const pleine=A.migrate({id:'toc1',title:'Pleine',blocks:[],verify:['Chariot'],posology:['△ **ADRÉNALINE** : 1 mg'],sources:['ERC 2021'],timers:[{id:'t1',label:'Cycle',type:'interval',seconds:120}]});
      eq('edSecsHtml (A912) : chaque section présente a sa pastille, les outils de session en dernier ; la première est allumée', toc(pleine)+'§'+/^<nav[^>]*><button[^>]*class="on"[^>]*data-edsecs="entry"|data-edsecs="entry" class="on"/.test(A.edSecsHtml(pleine)), 'entry,forget,struct,verify,poso,refs,local,tools§true');}
+    /* Lot v6.40 — A1269 : l'éditeur d'aide au clavier, le collage d'une liste, la suite d'une réponse. */
+    eq('stepLignes (A1269) : une liste collée devient une étape par ligne, puces, numéros et lignes vides retirés',
+      A.stepLignes('- Scoper\n\n• ECG 12 dérivations\r\n3. Calcium 10 %\n  a) Insuline\n[ ] Contrôle'), ['Scoper','ECG 12 dérivations','Calcium 10 %','Insuline','Contrôle']);
+    eq('stepLignes (A1269) : un tiret au milieu d’une ligne reste ; une ligne seule reste une ligne', A.stepLignes('Gluconate - 10 mL'), ['Gluconate - 10 mL']);
+    eq('stepPlate (A1269) : seule une étape sans réglage se fusionne avec sa voisine',
+      [A.stepPlate({id:'i',role:'do',do:'a',expect:'',level:1}),A.stepPlate({id:'i',role:'do',do:'a',level:2}),A.stepPlate({id:'i',role:'do',do:'a',memory:true}),A.stepPlate({id:'i',role:'do',do:'a',counts:'c1'})], [true,false,false,false]);
+    eq('targetNeufTxt (A1269) : l’option dit la réponse', [A.targetNeufTxt(' Oui '),A.targetNeufTxt('')], ['＋ Nouveau bloc « Oui »','＋ Nouveau bloc']);
+    {const vide=A.migrate({id:'ae0',title:'X',blocks:[{id:'b1',kind:'do',title:'PEC',items:[]}]}),pl=A.migrate({id:'ae1',title:'X',blocks:[{id:'b1',kind:'do',title:'PEC',items:['Scoper']}]});
+     eq('edAUneEtape (A1269) : « Écrire les étapes » ne se propose qu’à une aide sans étape', [A.edAUneEtape(vide),A.edAUneEtape(pl)], [false,true]);}
     /* Lot v6.5 (E) — A997 : le sommaire de l'éditeur d'aide au téléphone ; A1000 : l'état d'un protocole dit une fois ;
        A1004-A1005 : la fenêtre « Versions précédentes » dit d'où vient chaque version. */
     {const vide=A.migrate({id:'som0',title:'',blocks:[],sources:[]}),r0=A.edSomResume(vide);
