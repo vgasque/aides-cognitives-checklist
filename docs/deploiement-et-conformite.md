@@ -772,6 +772,47 @@ casse et les deux caractères « µ » — rien d'autre : « µg », « ug » et
 n'est pas dans le document joint » : une tolérance d'unité, un intervalle, une valeur proposée, une pastille
 « contrôlé » sur le protocole, le contrôle montré en lecture ou pendant un soin.
 
+#### Le cas de la création d'une aide avec l'IA, et de sa revue avant intégration (v6.41.0 → v6.43.0) — tranché par l'auteur le 15/12/2026
+
+> Écrite AVANT le code, d'après les planches « Créer des aides avec l'IA » que l'auteur a validées le 15/12/2026
+> (revue sur un écran à part, relecture par l'IA d'office quand elle est branchée, PDF envoyés entiers, protocole
+> source suivi). Ce qui a été construit, et ce qui s'en écarte, est dit dans les décisions du lot (A1276 et suivantes).
+
+**Ce que fait le lot.** Il étend aux AIDES ce que la v5.193.0 a fait pour les protocoles (sous-section précédente,
+option A), en trois lots :
+1. *Par copier-coller* (v6.41) : l'application rédige la demande (la consigne `AI_PROMPT`, la consigne libre de
+   l'utilisateur et, depuis un protocole, le texte de ce protocole) ; l'utilisateur la porte à l'IA de son choix et
+   colle la réponse. Une seconde demande, facultative, fait relire l'aide par une IA.
+2. *Avec l'IA branchée* (v6.42) : les mêmes demandes partent depuis l'application (§ 3.7), avec les fichiers sources ;
+   la relecture part d'office après l'écriture.
+3. *Le protocole source suivi* (v6.43) : une aide écrite d'après un protocole retient lequel, et à quelle date ;
+   quand il change, elle le dit.
+
+Entre l'écriture et la bibliothèque, **une revue** : un écran à part montre l'aide écrite et trois listes —
+les valeurs absentes des sources, les remarques de structure (celles de l'éditeur), les remarques de la relecture.
+L'utilisateur choisit : intégrer en brouillon, corriger dans l'éditeur, ou jeter.
+
+**Passé à la grille.**
+- *Aucune donnée de patient, aucune sortie individualisée* : l'IA écrit un texte de service d'après un document de
+  référence, hors de tout soin. Inchangé.
+- *Contenu sous la responsabilité de l'utilisateur* : l'aide entre en **○ Brouillon**, étiquetée « mis en forme par une
+  IA, à relire » ; la valider reste le geste daté de l'utilisateur, que la revue ne propose pas. Inchangé.
+- *Recherche simple* (MDCG 2019-11) : le contrôle des valeurs est celui d'A900, à l'identique, sur le texte des
+  sources. La relecture par l'IA ne produit que des REMARQUES de forme fermée (« manque », « ordre », « diffère »,
+  « sous stress »), chacune citant mot pour mot l'aide ou la source — l'application écarte celle dont la citation
+  n'est pas retrouvée. Elle ne propose aucune valeur, ne corrige rien, ne dit jamais « conforme ».
+
+**Garde-fous** (par le code) : ceux de la sous-section précédente, tenus tels quels — seule l'absence est dite, sans
+coche ni couleur pour une valeur retrouvée ; aucune conversion ; un brouillon, jamais une validation ; sans source,
+pas de contrôle des valeurs, et l'écran le dit ; jamais en session, jamais depuis un appareil temporaire ; aucune
+demande depuis une bibliothèque fermée à l'IA (A899). En plus : une remarque de relecture n'est jamais montrée sans
+sa citation retrouvée ; la revue ne porte aucune pastille « relue » sur l'aide ; « le protocole a changé » ne dit
+QUE la date — l'application ne compare pas les deux versions et ne réécrit rien.
+
+**Les lignes à ne pas franchir.** Celles de la sous-section précédente, et : laisser l'IA modifier une aide existante
+en place ; montrer la revue ou ses remarques pendant un soin ; résumer la revue par
+un verdict (« aide sûre », « 0 problème »).
+
 #### Le cas clinique ciblé sur son lieu, et le cas libre corrigé par une IA (v6.9.0) — tranché par l'auteur le 04/12/2026
 
 > Écrit AVANT le code. L'auteur a choisi, le 04/12/2026, « les deux : ciblé + cas libre », après qu'on lui eut dit
@@ -1250,6 +1291,15 @@ donne avec son document au service de son choix, et colle le texte rendu. Là en
 requête : ni la consigne, ni le document, ni le texte ne partent par elle. Le contrôle des valeurs lit le PDF joint
 **sur l'appareil** (pdf.js) et ne transmet rien. Le protocole ainsi créé porte un indicateur (`ai`, vrai ou absent)
 qui le suit là où il va déjà — synchronisation du compte, export — et rien d'autre de nouveau.
+
+**Depuis la v6.41**, « Créer › avec une IA » écrit aussi une **aide**, par le même copier-coller, en étapes : la
+demande copiée contient la consigne, la phrase facultative de l'utilisateur (« Dites ce que vous voulez », 600
+caractères au plus) et, quand l'aide est faite **d'après un protocole** (menu ⋯ du protocole), le texte de ce
+protocole — ou du seul chapitre choisi — sans ses images ni ses vidéos. La réponse collée passe par une **revue** avant
+d'être écrite : les valeurs y sont cherchées dans le texte des sources sur l'appareil (pdf.js pour un PDF ajouté à la
+revue), rien ne part. La **demande de relecture** copiée contient le texte de l'aide et, s'il y en a, celui des sources.
+L'aide écrite porte le même indicateur `ai` que le protocole d'A900, qui la suit là où elle va déjà ; une revue jetée ne
+laisse rien sur l'appareil.
 
 ### 3.7 IA branchée (v5.178) — ce qui sort de l'appareil
 

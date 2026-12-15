@@ -13197,11 +13197,11 @@ await sec('A900 · créer un protocole avec une IA (copier-coller) ; le contrôl
   await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
   // 1. Créer › avec une IA : « Aide » ou « Protocole » ; la consigne du protocole, le champ où coller.
   const a=await page.evaluate(async()=>{const o={};openCreateDlg();await __acCalme(300);document.getElementById('crtIA').click();await __acCalme(300);const B=document.getElementById('createBody');
-    o.seg=[...B.querySelectorAll('[data-crtia]')].map(b=>b.textContent+':'+b.getAttribute('aria-checked')).join('|');o.aide=/elle renverra un fichier JSON/.test(B.textContent);
+    o.seg=[...B.querySelectorAll('[data-crtia]')].map(b=>b.textContent+':'+b.getAttribute('aria-checked')).join('|');o.aide=/passe d’abord en revue/.test(B.textContent);
     B.querySelector('[data-crtia="proto"]').click();await __acCalme(300);
-    o.seg2=[...B.querySelectorAll('[data-crtia]')].map(b=>b.textContent+':'+b.getAttribute('aria-checked')).join('|');const P=document.getElementById('crtPrompt').textContent;
+    o.seg2=[...B.querySelectorAll('[data-crtia]')].map(b=>b.textContent+':'+b.getAttribute('aria-checked')).join('|');const P=AI_PROMPT_PROTO;
     o.consigne=/RECOPIÉE À L'IDENTIQUE/.test(P)&&/Tu ne convertis pas/.test(P)&&/\[à compléter\]/.test(P)&&/^RÔLE\nTu mets en forme un document médical/.test(P);
-    o.dit=/L’application n’envoie rien elle-même/.test(B.textContent)&&/mis en forme par une IA/.test(B.textContent);o.go=document.getElementById('crtPasteGo').disabled;o.copier=document.getElementById('crtCopy').textContent;
+    o.dit=/L’application n’envoie rien elle-même/.test(B.textContent)&&/mis en forme par une IA/.test(B.textContent);o.go=B.querySelector('[data-crtgo]').disabled;o.copier=B.querySelector('[data-crtcopy]').textContent;
     const bs=[...B.querySelectorAll('button')].filter(b=>b.getBoundingClientRect().width>0);o.petits=bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20));
     o.deb=B.scrollWidth>B.clientWidth+1||document.documentElement.scrollWidth>document.documentElement.clientWidth+1;return o;});
   t('A900 · Créer › avec une IA propose « Aide » (choisi) et « Protocole » ; « Protocole » montre SA consigne (recopier chaque valeur à l’identique, ne rien convertir, « [à compléter] »), un champ où coller, et dit que l’application n’envoie rien',
@@ -13209,8 +13209,8 @@ await sec('A900 · créer un protocole avec une IA (copier-coller) ; le contrôl
   // 2. Coller la réponse (avec la clôture de code et la phrase d'intro qu'une IA ajoute) → l'atelier → un BROUILLON étiqueté.
   const TXT='Voici le protocole demandé :\n\n```markdown\n# Sepsis de l’adulte\n\n## Remplissage\n- Cristalloïdes : 30 mL/kg en 3 à 5 min\n- Noradrénaline : 0,5 µg/kg/min\n\n## Objectifs\n- PAM ≥ 65 mmHg ; lactate < 2 mmol/L\n- Hydrocortisone 200 mg/j\n\n## Sources\nRecommandations 2025\n```';
   await page.fill('#crtPaste',TXT);
-  const b0=await page.evaluate(()=>document.getElementById('crtPasteGo').disabled);
-  await page.click('#crtPasteGo');await page.waitForSelector('#impGo',{state:'visible',timeout:8000}).catch(()=>{});await calme(page,300);
+  const b0=await page.evaluate(()=>document.querySelector('#createBody [data-crtgo]').disabled);
+  await page.click('#createBody [data-crtgo]');await page.waitForSelector('#impGo',{state:'visible',timeout:8000}).catch(()=>{});await calme(page,300);
   await page.click('#impGo');await page.waitForFunction(()=>protocols.some(x=>x.title==='Sepsis de l’adulte'),null,{timeout:8000}).catch(()=>{});await calme(page,600);
   const b=await page.evaluate(async()=>{const o={},p=protocols.find(x=>x.title==='Sepsis de l’adulte');if(!p)return {absent:true};
     o.ai=p.ai;o.status=p.status;o.body=p.body.slice(0,40);o.fence=/```/.test(p.body);o.vue=state.view;
@@ -20032,6 +20032,59 @@ await sec('Éditeur d’aide · A1269-A1275 collage d’une liste, étapes au cl
   t('A1273 · téléphone : l’Identité d’une aide sans étape finit sur « Écrire les étapes › », qui ouvre le 1ᵉʳ bloc le curseur dans l’étape 1 ; la rangée part dès qu’une étape existe',
     !!vu&&/^Écrire les étapes Prise en charge/.test(vu)&&ap.ouvert&&ap.foc&&!ap.sec&&pa,JSON.stringify([vu,ap,pa]));
   await tel.close();
+});
+await sec('IA · A1276-A1280 créer une aide par copier-coller en étapes, depuis un protocole, et la revoir avant de l’intégrer', async () => {
+  for(const [w,h,tag] of [[390,844,'tel'],[1280,860,'bur']]){
+  const page=await br.newPage({viewport:{width:w,height:h},hasTouch:tag==='tel',isMobile:tag==='tel'});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  const reseau=[];page.on('request',q=>{const u=q.url();if(!/^http:\/\/localhost:/.test(u)&&!/^data:|^blob:/.test(u))reseau.push(u);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  // 1. Les étapes : la courante en bleu, les suivantes grises ; coller la réponse fait passer à la dernière.
+  const a=await page.evaluate(async()=>{const o={};openCreateDlg();await __acCalme(300);document.getElementById('crtIA').click();await __acCalme(300);const B=document.getElementById('createBody');
+    o.n=B.querySelectorAll('.crt-st').length;o.cur=[...B.querySelectorAll('.crt-st')].map(li=>li.classList.contains('cur')?'c':li.classList.contains('off')?'o':li.classList.contains('ok')?'v':'?').join('');
+    o.cache=B.querySelector('[data-crtprompt]').hidden;B.querySelector('[data-crtvoir]').click();o.voir=/^RÔLE/.test(B.querySelector('[data-crtprompt]').textContent);
+    const bs=[...B.querySelectorAll('button')].filter(b=>b.getBoundingClientRect().width>0);o.petits=bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5;}).map(b=>b.textContent.trim().slice(0,20));
+    o.deb=B.scrollWidth>B.clientWidth+1;return o;});
+  t(`A1276 · ${tag} : « Créer › avec une IA › Aide » est une liste de cinq étapes, la 1ʳᵉ courante et les suivantes grises ; la demande ne s’affiche que sous « Voir » ; aucun bouton sous 32 px, rien ne déborde`,
+    a.n===5&&a.cur==='coooo'&&a.cache&&a.voir&&!a.petits.length&&!a.deb,JSON.stringify(a));
+  const J=await page.evaluate(()=>{const f=JSON.parse(JSON.stringify(fiches.find(x=>/arrêt|ACR/i.test(x.title))||fiches[0]));delete f.id;delete f.status;f.title='ACR écrite par une IA';return 'Voici l’aide :\n```json\n'+JSON.stringify(f)+'\n```';});
+  await page.fill('#crtPaste',J);await calme(page,200);
+  const b=await page.evaluate(()=>({go:document.querySelector('#createBody [data-crtgo]').disabled,cur:document.querySelector('#createBody .crt-st.cur').dataset.crtst}));
+  await page.click('#createBody [data-crtgo]');await calme(page,600);
+  // 2. La revue : rien n'est écrit ; l'aide résumée ; Valeurs sans source ; Structure ; la relecture en étapes.
+  const c=await page.evaluate(()=>{const M=document.getElementById('aiRevModal'),o={};o.on=M.classList.contains('on');o.ecrit=fiches.some(x=>x.title==='ACR écrite par une IA');
+    o.t=document.getElementById('aiRevTitle').textContent;o.sub=document.getElementById('aiRevSub').textContent;o.g=[...M.querySelectorAll('[data-rvg]')].map(x=>x.dataset.rvg).join('');
+    o.large=!document.getElementById('aiRevAide').hidden;o.src=!!M.querySelector('[data-rvsrc]');o.rel=M.querySelectorAll('[data-rvg="r"] .crt-st').length;
+    const C=M.querySelector('.ai-card');o.deb=C.scrollWidth>C.clientWidth+1;const go=document.getElementById('aiRevGo').getBoundingClientRect();o.pied=go.bottom<=innerHeight+1&&go.height>=40;return o;});
+  t(`A1278 · ${tag} : la réponse collée (phrase et clôture comprises) ouvre la REVUE sans rien écrire ; « Revue · nom », « Écrite par une IA · … · arrivera dans « Perso » » ; Valeurs, Structure, relecture en trois étapes${tag==='bur'?', l’aide résumée en colonne':', « Voir l’aide » en rangée'} ; le pied visible`,
+    b.go===false&&b.cur==='5'&&c.on&&!c.ecrit&&c.t==='Revue · ACR écrite par une IA'&&/^Écrite par une IA · sources hors de l’application · arrivera dans « Perso »/.test(c.sub)&&c.src&&c.rel===3&&(tag==='bur'?c.large&&c.g==='vsr':!c.large&&c.g==='vsar')&&!c.deb&&c.pied,JSON.stringify([b,c]));
+  // 3. Les sources dans la revue : seule l'absence est dite ; une relecture écarte ce qui n'est pas cité ou porte un chiffre.
+  const d=await page.evaluate(async()=>{_rv.src={txt:'Adrénaline 1 mg toutes les 3 à 5 minutes. Surveiller la capnographie pendant la réanimation.',lbl:'« reco.pdf »'};_rv.val=null;revuePeindre();await __acCalme(200);
+    const M=document.getElementById('aiRevModal'),o={};o.abs=M.querySelectorAll('.rv-ab').length>0;o.val=/absentes? des sources/.test((M.querySelector('[data-rvg="v"] .rv-gn')||{}).textContent||'');
+    const T=aideTexte(_rv.f),l=T.split('\n').find(x=>/Adrénaline/i.test(x))||T.split('\n')[2];
+    _rv.rem=revueParse(JSON.stringify({remarques:[{type:'manque',cite:'Surveiller la capnographie',texte:'La capnographie n’est pas dite.'},{type:'stress',cite:l.slice(l.indexOf(' · ')+3).slice(0,30),texte:'Ligne à relire.'},{type:'differe',cite:'Adrénaline 1 mg',texte:'Mettre 2 mg.'},{type:'ordre',cite:'phrase inventée de toutes pièces',texte:'Rien.'}]}),T,_rv.src.txt);
+    o.rem=_rv.rem.map(r=>r.type+':'+r.ou).join(',');revuePeindre();await __acCalme(200);o.q=[...M.querySelectorAll('.rv-q')].map(x=>x.textContent.slice(0,14)).join('|');return o;});
+  t(`A1278-A1279 · ${tag} : des sources ajoutées, les valeurs absentes se disent en ambre (△) ; la relecture garde « Manque » cité dans la source et « Sous stress » cité dans l’aide, écarte une remarque qui porte un nombre et une citation introuvable`,
+    d.abs&&d.val&&d.rem==='manque:source,stress:aide'&&/La source dit/.test(d.q)&&/L’aide dit/.test(d.q),JSON.stringify(d));
+  // 3 bis. A1280 : l'aide entière dans la feuille de « Tout voir », par-dessus la revue ; fermée, la revue est là et rien n'est prêté.
+  const v=await page.evaluate(async()=>{const o={};const a=document.querySelector('details[data-rvg="a"]');if(a)a.open=true;const b=document.querySelector('[data-rvtout]');o.lbl=b&&b.textContent;if(!b)return o;b.click();await __acCalme(500);
+    o.on=planModal.classList.contains('on');o.seg=[...document.querySelectorAll('#pmSeg [data-alltab]')].map(x=>x.textContent).join('|');o.titre=/ACR écrite par une IA/.test(document.getElementById('planModalTitle').textContent);
+    closePlanSheet();await __acCalme(200);o.rev=aiRevModal.classList.contains('on');o.rendu=_pmPret===undefined&&state.fiche===null;o.ecrit=fiches.some(x=>x.title==='ACR écrite par une IA');return o;});
+  t(`A1280 · ${tag} : « Voir l’aide entière (Liste · Page · Schéma) » ouvre la feuille de « Tout voir » sur l’aide de la revue, au-dessus d’elle ; fermée, la revue reste, l’aide prêtée est rendue, rien n’est écrit`,
+    v.lbl==='Voir l’aide entière (Liste · Page · Schéma) ›'&&v.on&&v.seg==='Liste|Page|Schéma'&&v.titre&&v.rev&&v.rendu&&!v.ecrit,JSON.stringify(v));
+  // 4. Intégrer : un brouillon marqué « mis en forme par une IA », dans Perso, ouvert en lecture ; rien hors de l'origine.
+  await page.click('#aiRevGo');await page.waitForFunction(()=>fiches.some(x=>x.title==='ACR écrite par une IA'),null,{timeout:8000}).catch(()=>{});await calme(page,600);
+  const e=await page.evaluate(()=>{const f=fiches.find(x=>x.title==='ACR écrite par une IA');return f?{ai:f.ai,st:f.status,lib:f.library||null,vue:state.view,ferme:!aiRevModal.classList.contains('on'),meta:/brouillon · mis en forme par une IA/.test((document.querySelector('.read-meta')||{textContent:''}).textContent)}:null;});
+  t(`A1278 · ${tag} : « Intégrer en brouillon » écrit l’aide (sans rejouer l’atelier) : ○ Brouillon, ai:true, Perso, ouverte en lecture où l’état dit « mis en forme par une IA » ; aucune requête hors de l’origine`,
+    !!e&&e.ai===true&&e.st==='draft'&&e.lib===null&&e.vue==='read'&&e.ferme&&e.meta&&!reseau.length,JSON.stringify([e,reseau]));
+  // 5. Depuis un protocole : l'entrée du menu ⋯, quatre étapes, la demande porte le protocole sans ses images.
+  const g=await page.evaluate(async()=>{const p=migrateProtocol({id:'pia1',title:'Sepsis de l’adulte',body:'# Reconnaître\n- qSOFA ≥ 2\n![](img:x){width=50%}\n\n# Traiter\n- Cristalloïdes 30 mL/kg'});protocols.push(p);openProtocolRead(p.id);await __acCalme(400);
+    const o={};if(typeof _moreBuild==='function')_moreBuild();o.menu=(_moreRows||[]).some(r=>r&&r.label==='Faire une aide avec l’IA…');o.peut=aideIaProtoPeut(p);aideDepuisProtocole(p);await __acCalme(400);const B=document.getElementById('createBody');
+    o.titre=document.getElementById('createModalTitle').textContent;o.n=B.querySelectorAll('.crt-st').length;o.carte=(B.querySelector('.crt-src')||{textContent:''}).textContent.replace(/\s+/g,' ').trim();
+    const D=aideIaDemande({proto:aideIaProtoSrc(p,-1).md});o.dem=/=== SOURCE ===/.test(D)&&/Cristalloïdes 30 mL\/kg/.test(D)&&!/img:x/.test(D);o.deb=B.scrollWidth>B.clientWidth+1;closeCreateDlg();return o;});
+  t(`A1277 · ${tag} : « Faire une aide avec l’IA… » ouvre « Aide depuis un protocole » : la carte « Tout le protocole · n caractères », quatre étapes ; la demande porte le texte du protocole, sans ses images`,
+    g.menu&&g.peut&&g.titre==='Aide depuis un protocole'&&g.n===4&&/^≡\s*Sepsis de l’adulte\s*Tout le protocole · \d+ caractères$/.test(g.carte)&&g.dem&&!g.deb,JSON.stringify(g));
+  await page.close();}
 });
 const bilanSec=sec.bilan();
 await br.close();srv.close();
