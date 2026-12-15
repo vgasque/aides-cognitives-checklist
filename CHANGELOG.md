@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## [6.45.3] — 2026-12-15
+L'audit du langage design, deuxième lot : les échelles fermées (A1292, `docs/decisions/lot-v6-45-3.md`). Rien à faire sur
+le serveur, aucune forme ne change : les écarts de rendu sont d'une demi-graisse ou de quelques centièmes d'interligne.
+
+- **Graisse** : 500 · 600 · 700 · 800, les seules que la police embarquée possède (il y en avait 13 ; un 400 s'affichait
+  déjà en 500, un 560 ou un 620 était arrondi différemment selon la plateforme).
+- **Interligne** : six valeurs, 1 · 1,1 · 1,2 · 1,3 · 1,45 · 1,55 (il y en avait 24).
+- **Interlettrage** : 0 pour le texte en phrase, .07 em pour les capitales, −.01 et −.02 em pour les grands titres (il y
+  en avait 23) ; les codes à saisir, la capsule et la pastille d'importance serrée gardent le leur, mesuré.
+- **Corps** : 434 tailles écrites en chiffres (12 px, 13,5 px…) passent par leur token (`--t-meta`, `--t-body`…).
+- **Un seul gris pour un contrôle désactivé** (`--op-off`, il y en avait six) et deux ombres nommées (`--shadow-dlg`,
+  `--shadow-menu`).
+- **A1261 écrit 500 au lieu de 400** pour le Markdown entier : Manrope commence à 500, le rendu est identique.
+- **Garde-fou** `check-echelles` ; `npm run check` en compte 33.
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.45.2] — 2026-12-15
 L'audit du langage design, premier lot : les règles déjà écrites, appliquées partout (A1291,
 `docs/decisions/lot-v6-45-2.md`). Rien à faire sur le serveur.
@@ -347,18 +363,3 @@ Rien à faire sur le serveur ; aucun changement du modèle — le texte écrit e
   la continuent. ↶ annule chaque geste.
 - Limite connue : une suite écrite après une sous-liste s'affiche avant celle-ci.
 - Témoins : six assertions de `tests.html`, section `audit-doctrine` « A1241 » (vérifiée rouge sur la 6.34.0).
-
-## [6.34.0] — 2026-12-13
-Demandé par l'auteur : glisser une image de la carte « Images du texte » directement dans le texte, sans qu'elle soit
-ajoutée une seconde fois (A1240, `docs/decisions/lot-v6-34.md`). Rien à faire sur le serveur ; aucun changement du
-modèle.
-
-- **Avant** : tirer une vignette de « Images du texte » ne faisait rien (le dépôt de fichiers la refuse, pour ne pas
-  la recopier en double) ; seule sa feuille, « Insérer au curseur », la posait.
-- **Maintenant** : au-dessus du texte, la ligne bleue du dépôt suit le pointeur et dit l'endroit (« Ici · après … »,
-  un élément de liste, une case) ; lâchée, la vignette y écrit un passage de la MÊME image. Aucune image neuve, aucun
-  fichier recopié ; ↶ annule. Une image déjà dans le texte gagne un passage (« ×2 » sur la vignette) ; pour déplacer
-  un passage, on tire l'image dans le document.
-- La notice de la carte le dit à la souris ; au doigt, rien ne change (« Insérer au curseur »).
-- Témoin `audit-doctrine` « A1240 », vérifié rouge sur la 6.33.0.
-

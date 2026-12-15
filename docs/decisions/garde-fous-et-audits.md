@@ -468,3 +468,14 @@ cockpit), chacun avec sa raison ; un usage nouveau s'y ajoute en le nommant, ou 
 prose comme `check-lexique` (feuille de style, commentaires et prompts d'IA blanchis) et refuse une apostrophe
 d'élision droite et une espace simple avant « ? ». Vérifiés capables d'échouer : un « Terminer la session ? » et un
 « l\'élément » réintroduits → rouge.
+
+## check-echelles (v6.45.3, A1292)
+
+Corps, espacement, rayons, mouvement et hauteur des boutons avaient leur garde-fou ; graisse, interligne et
+interlettrage n'en avaient aucun, et la feuille comptait 13 graisses (pour une police embarquée de 500 à 800), 24
+interlignes et 23 interlettrages. Un corps écrit en chiffres là où son token existe (434 déclarations) échappait aussi
+à l'échelle. `check-echelles` lit le `<style>` commentaires blanchis, saute `@font-face` et les étapes d'animation, et
+exige : graisse 500 · 600 · 700 · 800 ; interligne 1 · 1,1 · 1,2 · 1,3 · 1,45 · 1,55 ou une valeur en px ;
+interlettrage 0 · .07 em · −.01 em · −.02 em hors exemptions nommées (codes à saisir, capsule, pastille serrée) ; aucun
+`font-size` en chiffres égal à un token ; `opacity:var(--op-off)` sur un état désactivé. Vérifié capable d'échouer
+(`font-weight:650`, `line-height:1.4`, `font-size:12px` réintroduits → rouge, fichier restauré).
