@@ -73,6 +73,13 @@
   --f-mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
   --f-title:'Source Serif 4',Georgia,'Times New Roman',serif;
   --t-cap:11px;--t-meta:12px;--t-body:13.5px;--t-item:15px;--t-step:17.5px;--t-step-l:21px;--t-val:24px;
+  /* Audit design (A1292) — les échelles qui restaient ouvertes, fermées et gardées par `check-echelles` :
+     graisse 500 · 600 · 700 · 800 (Manrope n'existe que de 500 à 800 : un 400 s'affichait en 500) ;
+     interligne 1 · 1,1 · 1,2 · 1,3 · 1,45 · 1,55 (et des px pour une boîte de hauteur fixe) ;
+     interlettrage 0, .07 em (capitales), −.01 em et −.02 em (grands titres) ; un corps se dit par son token. */
+  --op-off:.45;   /* un contrôle désactivé, partout (il y en avait cinq : .35 à .55) */
+  --shadow-dlg:0 12px 40px rgba(0,0,0,.3);   /* une fenêtre de confirmation posée sur la page */
+  --shadow-menu:0 8px 28px rgba(0,0,0,.2);   /* un déroulant, un toast */
   --w-ui:600;--w-strong:700;
   /* A13, réaffecté v5.30 (maquette v5) : le glyphe de COMMANDE (‹ ⋯ ✕ chevrons) dans une touche
      de 44 px monte à 17,5 — un cran de l'échelle, jamais une valeur libre. */

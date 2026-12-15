@@ -19903,7 +19903,7 @@ await sec('Éditeur · A1261-A1268 Markdown en graisse normale, Tab, ↑ ↓ à 
   await ouvre(page,B,false);
   {const f=await page.evaluate(()=>{const t=document.getElementById('p-body'),h=document.querySelector('.md-hlw.on .md-hl'),a=getComputedStyle(t),b=h&&getComputedStyle(h);
      return {w:a.fontWeight,fam:a.fontFamily===getComputedStyle(document.body).fontFamily,cal:!h||(b.fontFamily===a.fontFamily&&b.fontSize===a.fontSize&&b.fontWeight===a.fontWeight&&h.scrollHeight===t.scrollHeight)};});
-   t('A1261 · le Markdown entier en police de l’interface, graisse 400 ; le calque a les mêmes métriques (même hauteur de texte)',f.w==='400'&&f.fam&&f.cal,JSON.stringify(f));}
+   t('A1261, A1292 · le Markdown entier en police de l’interface, graisse 500 (la plus fine de Manrope embarquée) ; le calque a les mêmes métriques (même hauteur de texte)',f.w==='500'&&f.fam&&f.cal,JSON.stringify(f));}
   // A1268 — le titre de l'aperçu ramène au texte, le chevron replie
   {const r=await page.evaluate(async()=>{const go=document.querySelectorAll('#mdPreview .md-fgo')[1],ch=document.querySelectorAll('#mdPreview .md-fchb')[1];if(!go||!ch)return null;
      go.click();await __acCalme(200);const t=document.getElementById('p-body'),v=t.value,ligne=v.slice(v.lastIndexOf('\n',t.selectionStart-1)+1).split('\n')[0];
