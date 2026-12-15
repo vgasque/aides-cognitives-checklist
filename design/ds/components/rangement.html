@@ -8670,7 +8670,9 @@
   .crt-src{display:flex;align-items:center;gap:10px;margin:4px 0 2px;padding:10px 12px;background:var(--amb);border-radius:var(--r-3)}
   /* ═══ A1281 — « AVEC VOTRE IA » (planche 1 ②) : sources en liste groupée, consigne, « Arrive dans », ce qui part. ═══ */
   .crt-iaon{border:1.5px solid var(--act);border-radius:var(--r-3)}
-  .crt-lbl{display:block;margin:14px 0 6px;font-size:var(--t-meta);font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+  /* A1288 : `.ai-card p` (0,1,1) mettait la marge haute de l'intitulé à zéro — « Sources » et le rond ① collés au segmenté. */
+  #createBody>.seg{margin-bottom:16px}
+  .ai-card .crt-lbl{display:block;margin:14px 0 6px;font-size:var(--t-meta);font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
   .crt-grp{display:flex;flex-direction:column;background:var(--amb);border-radius:var(--r-3);margin:8px 0;overflow:hidden}
   .crt-it{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;font-family:inherit;font-size:var(--t-body);color:var(--ink);text-align:left;width:100%;box-sizing:border-box}
   .crt-it:last-child{border-bottom:0}
@@ -9042,6 +9044,7 @@
   .up-drag-t{margin:12px 0 0;font-size:17.5px;font-weight:800;color:var(--ink)}
   .up-drag-d{margin:6px 0 0;font-size:12px;font-weight:600;color:var(--ink-soft)}
   .crt-note{font-size:11px;color:var(--ink-soft);line-height:1.5;margin:8px 0 0}
+  .ai-card p.crt-note{margin-top:8px}   /* A1288 : `.ai-card p` la collait au bloc précédent */
   /* SPEC §6 : en dessous de 780px, les DIALOGUES passent en PLEIN ÉCRAN (100 %, sans arrondi ni
      voile) — fenêtre centrée min(480px,100%) au-dessus. La visionneuse PDF a déjà son plein écran. */
   @media (max-width:779.98px){

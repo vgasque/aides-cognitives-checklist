@@ -20185,6 +20185,43 @@ await sec('IA · A1285-A1287 le protocole source suivi : « Écrite d’après �
   t(`A1285 · ${tag} : aucune requête hors de l’origine`,!reseau.length,JSON.stringify(reseau));
   await page.close();}
 });
+await sec('IA · A1288 créer un protocole avec l’IA branchée : la même feuille, ses PDF joints au brouillon ; l’écart sous le segmenté', async () => {
+  for(const [w,h,tag] of [[390,844,'tel'],[1280,860,'bur']]){
+  const page=await br.newPage({viewport:{width:w,height:h},hasTouch:tag==='tel',isMobile:tag==='tel'});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  const reseau=[];page.on('request',q=>{const u=q.url();if(!/^http:\/\/localhost:/.test(u)&&!/^data:|^blob:/.test(u))reseau.push(u);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  // 1. Sans IA branchée : la porte en étapes, le rond ① décollé du segmenté.
+  const a=await page.evaluate(async()=>{const o={};openCreateDlg();await __acCalme(300);document.getElementById('crtIA').click();await __acCalme(300);
+    const B=document.getElementById('createBody'),g=()=>{const sg=B.querySelector('.seg');return Math.round(sg.nextElementSibling.getBoundingClientRect().top-sg.getBoundingClientRect().bottom);};
+    o.aide=g();B.querySelector('[data-crtia="proto"]').click();await __acCalme(300);o.proto=g();closeCreateDlg();await __acCalme(200);return o;});
+  t(`A1288 · ${tag} : sans IA branchée, la porte en étapes laisse 16 px entre le segmenté et le rond ① (aide comme protocole)`,a.aide===16&&a.proto===16,JSON.stringify(a));
+  // 2. IA branchée (simulée comme la section A1281) : le segmenté reste dans « Avec votre IA ».
+  await page.evaluate(()=>{Auth.signedIn=()=>true;ia.srv={p:'claude',m:'claude-x'};ia.cap=30;window.__vus=[];
+    window.iaSrvCall=async b=>{__vus.push({task:b.task,f:(b.doc&&b.doc.f||[]).map(x=>x.m).join(),src:/=== SOURCES ===/.test(b.prompt),cons:/garder les tableaux/.test(b.prompt)});await new Promise(r=>setTimeout(r,200));   // horloge : le délai simulé du serveur de l’IA
+      return {ok:true,text:'Voici :\n```markdown\n# Anaphylaxie de l’adulte\n\n## Traitement\n\n- Adrénaline 0,5 mg IM\n\n## Sources\n\nSFMU 2024\n```',n:1};};});
+  const b=await page.evaluate(async()=>{const o={};openCreateDlg();await __acCalme(300);document.querySelector('#createBody .crt-iaon').click();await __acCalme(300);
+    const B=document.getElementById('createBody');o.vide=B.querySelector('.crt-part').textContent.replace(/ /g,' ');
+    B.querySelector('[data-crtia="proto"]').click();await __acCalme(300);const sg=B.querySelector('.seg');
+    o.titre=document.getElementById('createModalTitle').textContent;o.ecart=Math.round(sg.nextElementSibling.getBoundingClientRect().top-sg.getBoundingClientRect().bottom);o.lbl=sg.nextElementSibling.textContent;
+    o.btn=B.querySelector('[data-crtecrire]').textContent;o.pp=!!B.querySelector('[data-crtpp]');o.part=B.querySelector('.crt-part').textContent.replace(/ /g,' ');return o;});
+  t(`A1288 · ${tag} : IA branchée, « Protocole » reste dans « Avec votre IA » (« Écrire le protocole », une demande, pas de protocole pris pour source) ; « Sources » à 16 px du segmenté ; sans source, la phrase dit « vos sources et votre consigne »`,
+    b.titre==='Avec votre IA'&&b.ecart===16&&b.lbl==='Sources'&&b.btn==='Écrire le protocole'&&!b.pp&&/: vos sources et votre consigne\. .*l’écriture en fait une\.$/.test(b.part)&&/: vos sources et votre consigne\. .*en font deux\.$/.test(b.vide),JSON.stringify(b));
+  // 3. Un PDF, une consigne, « Écrire le protocole » : l'attente en trois étapes, puis le brouillon ouvert, le PDF joint.
+  const c=await page.evaluate(async()=>{const o={};const st='BT /F1 12 Tf 72 700 Td (Adrenaline 0,5 mg IM) Tj ET';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',`<< /Length ${st.length} >>\nstream\n${st}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let s='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(s.length);s+=`${i+1} 0 obj\n${x}\nendobj\n`;});const xr=s.length;s+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const B=document.getElementById('createBody');await crtSrvAjout([new File([s],'anaphylaxie.pdf',{type:'application/pdf'})]);await __acCalme(300);
+    const cons=document.getElementById('crtCons');cons.value='garder les tableaux';cons.dispatchEvent(new Event('input'));
+    B.querySelector('[data-crtecrire]').click();await __acCalme(50);o.h=(B.querySelector('.crt-h')||{}).textContent;o.steps=[...B.querySelectorAll('.crt-st')].length;
+    for(let i=0;i<60&&!protocols.some(p=>/Anaphylaxie/.test(p.title));i++)await __acCalme(100);await __acCalme(800);
+    const P=protocols.find(p=>/Anaphylaxie/.test(p.title));o.p=P&&{st:P.status,ai:P.ai,docs:(P.docs||[]).map(d=>d.name).join()};o.vue=state.view;o.atr=atr().length;o.vus=JSON.stringify(__vus);
+    if(P&&P.docs&&P.docs[0]){const rec=await IDB.getAtt(P.docs[0].id);o.buf=!!(rec&&await attBuf(rec));}return o;});
+  t(`A1288 · ${tag} : « Claude écrit le protocole » en trois étapes ; une seule demande (tâche proto, le PDF entier, les sources et la consigne) ; le protocole arrive en ○ Brouillon, étiqueté IA, ouvert, le PDF joint et stocké`,
+    c.h==='Claude écrit le protocole'&&c.steps===3&&c.vus==='[{"task":"proto","f":"application/pdf","src":true,"cons":true}]'&&c.p&&c.p.st==='draft'&&c.p.ai===true&&c.p.docs==='anaphylaxie.pdf'&&c.buf&&c.vue==='protocolRead'&&c.atr===0,JSON.stringify(c));
+  t(`A1288 · ${tag} : aucune requête hors de l’origine`,!reseau.length,JSON.stringify(reseau));
+  await page.close();}
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

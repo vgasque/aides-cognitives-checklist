@@ -787,6 +787,9 @@ option A), en trois lots :
    la relecture part d'office après l'écriture.
 3. *Le protocole source suivi* (v6.43) : une aide écrite d'après un protocole retient lequel, et à quelle date ;
    quand il change, elle le dit.
+4. *Le protocole avec l'IA branchée* (v6.44, A1288) : la mise en forme d'un protocole (option A de la sous-section
+   précédente) part elle aussi depuis l'application, avec les fichiers sources ; le protocole arrive en ○ Brouillon,
+   étiqueté « mis en forme par une IA », ses PDF joints pour le contrôle des valeurs d'A900. Rien d'autre ne change.
 
 Entre l'écriture et la bibliothèque, **une revue** : un écran à part montre l'aide écrite et trois listes —
 les valeurs absentes des sources, les remarques de structure (celles de l'éditeur), les remarques de la relecture.
@@ -1328,6 +1331,7 @@ en ces termes.
 | Le résumé public de la parution | PubMed | le serveur, puis le fournisseur et l'appareil | idem |
 | **L'article joint par l'utilisateur (v6.6)** : son texte, extrait SUR L'APPAREIL (pdf.js) ou collé, 90 000 caractères au plus ; et, si l'utilisateur le laisse coché, le PDF lui-même (10 Mo et 100 pages au plus) | l'appareil | le serveur, qui le transmet tel quel au fournisseur : le texte à tous ; le PDF à Anthropic, Google et OpenAI seulement (Mistral ne le reçoit jamais) | à chaque lecture où l'utilisateur a joint l'article ; alors le résumé n'est pas demandé à PubMed |
 | **Les sources d'une aide à écrire (v6.42)** : le texte du protocole choisi et celui des fichiers ajoutés, lu SUR L'APPAREIL (120 000 caractères au plus) ; les fichiers eux-mêmes — PDF, PNG, JPEG, WebP, huit et 10 Mo au plus — chez un fournisseur qui les lit (Claude, Gemini, ChatGPT ; jamais Mistral) ; la consigne de l'utilisateur ; puis, pour la relecture d'office, l'aide écrite avec les mêmes sources | l'appareil | le serveur, qui la transmet telle quelle au fournisseur | à « Écrire l'aide », puis aussitôt pour la relecture : deux demandes, jamais sans geste ; depuis la v6.43, une demande de relecture (l'aide et le texte de ses sources : son protocole, ses protocoles liés ou ses PDF) à « Revoir l'aide » et à « Faire relire par l'IA » |
+| **Les sources d'un protocole à écrire (v6.44)** : le texte des fichiers ajoutés, lu SUR L'APPAREIL (120 000 caractères au plus) ; les fichiers eux-mêmes — PDF, PNG, JPEG, WebP, huit et 10 Mo au plus — chez un fournisseur qui les lit (Claude, Gemini, ChatGPT ; jamais Mistral) ; la consigne de mise en forme d'A900 et celle de l'utilisateur | l'appareil | le serveur, qui la transmet telle quelle au fournisseur | à « Écrire le protocole » : une demande, jamais sans geste. Les PDF sont joints au brouillon sur l'appareil, comme un PDF qu'on joint à la main |
 | Fournisseur, modèle choisi, 4 derniers caractères de la clé | le serveur | l'appareil | à l'ouverture de « Veille et IA » |
 | Le plafond de demandes par jour choisi par le compte (15, 30 ou 60 — v5.189) | l'appareil | le serveur | avec chaque demande |
 | Les nombres de tokens d'une réponse (v5.189) | le fournisseur | le serveur, qui les additionne au jour du compte | avec chaque réponse |
@@ -1343,7 +1347,7 @@ relire la clé, même chiffrée. « Retirer » efface la ligne ; la suppression 
 réseau s'il faut proposer l'envoi. La réponse d'une IA n'est gardée que sur un geste, en note de suivi (§ 3.6) —
 sauf les lectures d'office (v5.186) : les 40 dernières sont gardées sur l'appareil qui les a faites (`ac-veille`),
 et une marque par parution (l'élément, le verdict en un mot, l'heure) suit le compte avec l'état de lecture (§ 3.8),
-pour qu'un autre appareil ne refasse pas la demande. Depuis la v6.42, une aide écrite par l'IA attend sa revue sur l'appareil qui l'a demandée (« À traiter », `ac-ia-atraiter`, six au plus, avec la relecture et la demande à recopier en cas d'échec) ; elle ne suit pas le compte, et « Intégrer » ou « Jeter » l'en retire.
+pour qu'un autre appareil ne refasse pas la demande. Depuis la v6.42, une aide écrite par l'IA attend sa revue sur l'appareil qui l'a demandée (« À traiter », `ac-ia-atraiter`, six au plus, avec la relecture et la demande à recopier en cas d'échec) ; elle ne suit pas le compte, et « Intégrer » ou « Jeter » l'en retire. Depuis la v6.44, un protocole écrit par l'IA y attend de même, sans ses PDF (gardés en mémoire seulement), jusqu'à ce qu'on l'ouvre.
 
 **Le fournisseur d'IA.** C'est le compte qui le choisit et qui fournit sa clé, donc son contrat avec lui : la durée
 de conservation et l'usage des demandes chez le fournisseur dépendent des conditions de CE contrat, que
