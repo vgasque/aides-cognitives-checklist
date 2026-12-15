@@ -1327,6 +1327,7 @@ en ces termes.
 | Le numéro PubMed de la parution | le serveur (pas l'appareil : PubMed ne voit pas son adresse) | PubMed (NCBI, États-Unis) | à chaque lecture d'une parution |
 | Le résumé public de la parution | PubMed | le serveur, puis le fournisseur et l'appareil | idem |
 | **L'article joint par l'utilisateur (v6.6)** : son texte, extrait SUR L'APPAREIL (pdf.js) ou collé, 90 000 caractères au plus ; et, si l'utilisateur le laisse coché, le PDF lui-même (10 Mo et 100 pages au plus) | l'appareil | le serveur, qui le transmet tel quel au fournisseur : le texte à tous ; le PDF à Anthropic, Google et OpenAI seulement (Mistral ne le reçoit jamais) | à chaque lecture où l'utilisateur a joint l'article ; alors le résumé n'est pas demandé à PubMed |
+| **Les sources d'une aide à écrire (v6.42)** : le texte du protocole choisi et celui des fichiers ajoutés, lu SUR L'APPAREIL (120 000 caractères au plus) ; les fichiers eux-mêmes — PDF, PNG, JPEG, WebP, huit et 10 Mo au plus — chez un fournisseur qui les lit (Claude, Gemini, ChatGPT ; jamais Mistral) ; la consigne de l'utilisateur ; puis, pour la relecture d'office, l'aide écrite avec les mêmes sources | l'appareil | le serveur, qui la transmet telle quelle au fournisseur | à « Écrire l'aide », puis aussitôt pour la relecture : deux demandes, jamais sans geste |
 | Fournisseur, modèle choisi, 4 derniers caractères de la clé | le serveur | l'appareil | à l'ouverture de « Veille et IA » |
 | Le plafond de demandes par jour choisi par le compte (15, 30 ou 60 — v5.189) | l'appareil | le serveur | avec chaque demande |
 | Les nombres de tokens d'une réponse (v5.189) | le fournisseur | le serveur, qui les additionne au jour du compte | avec chaque réponse |
@@ -1342,7 +1343,7 @@ relire la clé, même chiffrée. « Retirer » efface la ligne ; la suppression 
 réseau s'il faut proposer l'envoi. La réponse d'une IA n'est gardée que sur un geste, en note de suivi (§ 3.6) —
 sauf les lectures d'office (v5.186) : les 40 dernières sont gardées sur l'appareil qui les a faites (`ac-veille`),
 et une marque par parution (l'élément, le verdict en un mot, l'heure) suit le compte avec l'état de lecture (§ 3.8),
-pour qu'un autre appareil ne refasse pas la demande.
+pour qu'un autre appareil ne refasse pas la demande. Depuis la v6.42, une aide écrite par l'IA attend sa revue sur l'appareil qui l'a demandée (« À traiter », `ac-ia-atraiter`, six au plus, avec la relecture et la demande à recopier en cas d'échec) ; elle ne suit pas le compte, et « Intégrer » ou « Jeter » l'en retire.
 
 **Le fournisseur d'IA.** C'est le compte qui le choisit et qui fournit sa clé, donc son contrat avec lui : la durée
 de conservation et l'usage des demandes chez le fournisseur dépendent des conditions de CE contrat, que

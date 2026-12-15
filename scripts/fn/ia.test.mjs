@@ -103,6 +103,36 @@ r = await call(ask({ lib: 'lib-ouverte' })); t('schéma d’avant (sans p_lib) :
   r = await call(ask({ task: 'mesh', doc: { t: 'Texte de l’article. '.repeat(30) } })); t('tâche « mesh » : jamais d’article', r.s === 400, r);
   r = await call(ask({ task: 'mesh', auto: 5 })); t('tâche « mesh » : jamais d’office', r.s === 400, r);
   globalThis.fetch = f0; }
+// 10. v6.41 — CRÉER UNE AIDE AVEC L'IA : `aide` et `revue` portent leurs sources (texte et fichiers), sortie longue.
+{ const src = 'Texte de la recommandation. '.repeat(20), pdf = Buffer.from('%PDF-1.7 une source').toString('base64'), png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2]).toString('base64');
+  globalThis.__db = (qui, nom) => nom === 'ia_take' ? { data: { ok: true, uid: 'u1', provider: 'claude', model: 'claude-sonnet-5-5', n: 1, max: 60, src: 'perso' } } : { data: null };
+  globalThis.__claude = { stop_reason: 'end_turn', content: [{ type: 'text', text: '{"title":"x"}' }] }; globalThis.__vuClaude = null;
+  r = await call(ask({ task: 'aide', doc: { t: src, f: [{ m: 'application/pdf', b: pdf }, { m: 'image/png', b: png }] } }));
+  const c = globalThis.__vuClaude && globalThis.__vuClaude.messages[0].content;
+  t('aide chez Claude : le PDF en document, l’image en image, le texte des sources après la demande, 32 000 tokens de sortie', r.j.ok && r.j.pdf === true && Array.isArray(c) && c[0].type === 'document' && c[1].type === 'image' && c[1].source.media_type === 'image/png' && c[2].text.includes('=== SOURCES') && globalThis.__vuClaude.max_tokens === 32000, { j: r.j, c, mt: globalThis.__vuClaude && globalThis.__vuClaude.max_tokens });
+  r = await call(ask({ task: 'aide', doc: { t: '', f: [{ m: 'image/png', b: png }] } })); t('aide d’après une image seule : admise', r.j.ok, r);
+  r = await call(ask({ task: 'aide' })); t('aide sans sources : refusée avant la base', r.s === 400 && r.rpc.length === 0, r);
+  r = await call(ask({ task: 'aide', doc: { t: 'court' } })); t('aide sans texte suffisant ni fichier : refusée', r.s === 400 && r.rpc.length === 0, r);
+  r = await call(ask({ task: 'aide', doc: { t: src, f: [{ m: 'image/gif', b: png }] } })); t('un type de fichier hors liste est refusé', r.s === 400 && r.rpc.length === 0, r);
+  r = await call(ask({ task: 'aide', doc: { t: src, f: [{ m: 'image/png', b: pdf }] } })); t('un fichier dont l’en-tête ne répond pas à son type est refusé', r.s === 400 && r.rpc.length === 0, r);
+  r = await call(ask({ task: 'aide', doc: { t: src, f: Array(9).fill({ m: 'image/png', b: png }) } })); t('plus de 8 fichiers : refusé', r.s === 400, r);
+  r = await call(ask({ task: 'lire', doc: { t: src, f: [{ m: 'image/png', b: png }] } })); t('une lecture ne porte jamais de liste de fichiers', r.s === 400, r);
+  r = await call(ask({ task: 'revue', doc: { t: src } }));
+  t('revue : admise avec ses sources, texte seul ; une revue jamais d’office', r.j.ok && typeof globalThis.__vuClaude.messages[0].content === 'string', r);
+  r = await call(ask({ task: 'revue', auto: 5, doc: { t: src } })); t('revue d’office : refusée', r.s === 400, r);
+  const gros = 'y'.repeat(110_000); r = await call(ask({ task: 'aide', doc: { t: gros, f: [{ m: 'application/pdf', b: pdf }] }, prompt: 'Écris' }));
+  t('aide : un corps de plus de 200 Kio est admis quand il porte ses sources', r.j.ok, r.s);
+  globalThis.__claude = { stop_reason: 'end_turn', content: [{ type: 'text', text: 'z'.repeat(150_000) }] };
+  r = await call(ask({ task: 'aide', doc: { t: src } })); t('aide : une réponse de 150 000 caractères n’est pas « coupée »', r.j.ok, r.j.err);
+  globalThis.__db = (qui, nom) => nom === 'ia_take' ? { data: { ok: true, uid: 'u1', provider: 'mistral', model: 'mistral-large', n: 1, max: 60, src: 'perso' } } : { data: null };
+  globalThis.__enc = await outils.sceller(k, 'u1', 'mistral', 'une-cle-mistral-de-test-0000');
+  let vuM = null; const f0 = globalThis.fetch;
+  globalThis.fetch = async (u, o) => { vuM = JSON.parse(o.body); return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' }, finish_reason: 'stop' }] }), { status: 200, headers: { 'content-type': 'application/json' } }); };
+  r = await call(ask({ task: 'aide', provider: 'mistral', model: 'mistral-large', doc: { t: '', f: [{ m: 'image/png', b: png }] } }));
+  t('chez Mistral, une image seule ne se lit pas : « lecture », rien ne part', r.j.err === 'lecture' && vuM === null, { j: r.j, vuM });
+  r = await call(ask({ task: 'aide', provider: 'mistral', model: 'mistral-large', doc: { t: src, f: [{ m: 'application/pdf', b: pdf }] } }));
+  t('chez Mistral : le texte des sources part, les fichiers non', r.j.ok && r.j.pdf === false && typeof vuM.messages[0].content === 'string' && !JSON.stringify(vuM).includes(pdf), r.j);
+  globalThis.fetch = f0; globalThis.__enc = await outils.sceller(k, 'u1', 'claude', 'sk-ant-une-cle-de-test-0000'); }
 // 5. Les autres fournisseurs : les champs d'usage de chacun.
 const autres = await import(R + 'autres.ts'), sig = AbortSignal.timeout(5000);
 globalThis.fetch = async () => new Response(JSON.stringify({ choices: [{ message: { content: 'salut' }, finish_reason: 'stop' }], usage: { prompt_tokens: 900, completion_tokens: 40 } }), { status: 200, headers: { 'content-type': 'application/json' } });
@@ -116,6 +146,12 @@ globalThis.fetch = async () => new Response(JSON.stringify({ candidates: [{ cont
   await autres.autreAsk('openai', 'cle', 'm', 'prompt', sig, 'JVBERi0xLjc=');
   t('chatgpt : le PDF part en fichier (data:application/pdf;base64)', vu.messages[0].content[0].type === 'file' && vu.messages[0].content[0].file.file_data === 'data:application/pdf;base64,JVBERi0xLjc=', vu);
   await autres.autreAsk('mistral', 'cle', 'm', 'prompt', sig, 'JVBERi0xLjc=');
-  t('mistral : même appelé avec un PDF, il ne le transmet pas', typeof vu.messages[0].content === 'string', vu); }
+  t('mistral : même appelé avec un PDF, il ne le transmet pas', typeof vu.messages[0].content === 'string', vu);
+  globalThis.fetch = async (u, o) => { vu = JSON.parse(o.body); return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' }, finish_reason: 'stop' }] }), { status: 200, headers: { 'content-type': 'application/json' } }); };
+  await autres.autreAsk('openai', 'cle', 'm', 'prompt', sig, [{ m: 'image/jpeg', b: '/9j/AAAA' }]);
+  t('chatgpt : une image part en image_url (data:image/jpeg;base64)', vu.messages[0].content[0].type === 'image_url' && vu.messages[0].content[0].image_url.url === 'data:image/jpeg;base64,/9j/AAAA', vu);
+  globalThis.fetch = async (u, o) => { vu = JSON.parse(o.body); return f0(u, o); };
+  await autres.autreAsk('gemini', 'cle', 'm', 'prompt', sig, [{ m: 'image/webp', b: 'UklGRAAA' }]);
+  t('gemini : une image part en inlineData de son type', vu.contents[0].parts[0].inlineData.mimeType === 'image/webp', vu); }
 console.log(ko ? '\n✗ ' + ko + ' échec(s) — fonction `ia`' : '\n✓ fonction `ia` : tout est vert');
 process.exit(ko ? 1 : 0);
