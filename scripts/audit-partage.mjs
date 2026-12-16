@@ -167,7 +167,7 @@ await sec(`PARTAGE · peinture réelle du compteur et du minuteur (rail visible)
       cycles: Runtime.timers[tid].cycles, running: Runtime.timers[tid].running };
   });
   t('le panneau est bien présent à 1280 px (sinon la mesure ne prouverait rien)', r.noeudAvant === true);
-  t('le compteur distant est PEINT dans le DOM', r.dom === '7', `DOM « ${r.dom} »`);
+  t('le compteur distant est PEINT dans le DOM', r.dom === '7', `DOM « ${r.dom} »`);
   t('et son étiquette accessible suit', /: 7$/.test(r.aria || ''), String(r.aria));
   t('les cycles du minuteur distant sont repris', r.cycles === 2 && r.running === true);
   await page.close();
@@ -500,7 +500,7 @@ for (const [w, h] of [[320, 568], [390, 844]]) {
   t('quitter éteint le mode partagé', r.avant.mode === 'guest' && r.mode === 'off');
   t('quitter désarme le sondage', !r.timer);
   t('quitter libère le miroir et revient à la bibliothèque', r.vue === 'library' && !r.fiche);
-  t('quitter n’émet AUCUN « detach » (on n’affirme pas à sa place)', !r.detach);
+  t('quitter n’émet AUCUN « detach » (on n’affirme pas à sa place)', !r.detach);
   await ctx.close();
 }
 });
@@ -626,7 +626,7 @@ for (const [w, h] of [[320, 568], [390, 844]]) {
   t(`${w}×${h} · le code DISPARAÎT dès qu'un participant entre`, !r.codeApres, r.codeApres);
   t(`${w}×${h} · … et le QR avec lui`, r.qrApres === false, 'QR encore peint');
   t(`${w}×${h} · … la fenêtre dit QUI l'a consommé`, /IADE/.test(r.diApres) && /rejoint/i.test(r.diApres), r.diApres);
-  t(`${w}×${h} · … et « Inviter quelqu'un d'autre » reste offert`, r.admetApres, 'bouton absent');
+  t(`${w}×${h} · … et « Inviter quelqu'un d'autre » reste offert`, r.admetApres, 'bouton absent');
   t(`${w}×${h} · le code est affiché en clair`, /K7M2-P4Q9/.test(r.code), r.code);
   /* LA TAILLE RENDUE, PAS LA VALEUR ÉCRITE. Le code a été agrandi trois fois sans le moindre
      effet à l'écran : `.ai-card p` (spécificité 0,1,1 — une classe ET un type) l'emportait sur
@@ -647,7 +647,7 @@ for (const [w, h] of [[320, 568], [390, 844]]) {
      ou l'envoyer quand la caméra ne sert pas. */
   t(`${w}×${h} · le QR encode l'URL AVEC le code`, /^https?:\/\/.*#j=K7M2P4Q9$/.test(r.qrTexte||''),
     r.qrTexte);
-  t(`${w}×${h} · et « Envoyer le lien… » porte l'URL complète avec le code (A327)`, /#j=K7M2P4Q9$/.test(r.lien||''), r.lien);
+  t(`${w}×${h} · et « Envoyer le lien… » porte l'URL complète avec le code (A327)`, /#j=K7M2P4Q9$/.test(r.lien||''), r.lien);
   t(`${w}×${h} · le TITRE DE L'AIDE est à côté du code`, /Arrêt cardiaque/.test(r.titre), r.titre);
   // Plafond 200 -> 240 px (v5.16.0, demandé à l'usage : « lisibles de plus loin »).
   t(`${w}×${h} · le QR est présent et plafonné à 240 px`, r.qrLarge > 60 && r.qrLarge <= 240, `${r.qrLarge} px`);
@@ -659,7 +659,7 @@ for (const [w, h] of [[320, 568], [390, 844]]) {
      bouton ne devait jamais se retrouver À L'INTÉRIEUR d'une liste qui grandit, et qu'il devait
      rester atteignable. C'est donc cela qu'on mesure — plus la visibilité sans défilement sur le
      téléphone courant (390×844), où elle est atteignable sans rien sacrifier. */
-  t(`${w}×${h} · « Arrêter le partage » ferme la carte (jamais dans la liste)`, r.stopDernier === true,
+  t(`${w}×${h} · « Arrêter le partage » ferme la carte (jamais dans la liste)`, r.stopDernier === true,
     `${r.apresStop} élément(s) après lui`);
   t(`${w}×${h} · il est atteignable (visible, ou la fenêtre défile jusqu'à lui)`,
     (r.stopBas <= r.fenetre && r.stopVisible >= 44) || r.defilable === true,
@@ -679,7 +679,7 @@ for (const [w, h] of [[320, 568], [390, 844]]) {
      qui rend l'écran d'entrée trouvable. Le QR ne vaut que si l'appareil qui le scanne peut
      ATTEINDRE ce qu'il contient — servi depuis un fichier local ou `localhost`, il décode une URL
      que le téléphone d'un collègue ne joindra jamais. */
-  t(`${w}×${h} · l'adresse de jointure est portée par « Envoyer le lien… » (ou écrite si la page n'en a pas)`, /localhost|adresse/.test(r.adresse),
+  t(`${w}×${h} · l'adresse de jointure est portée par « Envoyer le lien… » (ou écrite si la page n'en a pas)`, /localhost|adresse/.test(r.adresse),
     r.adresse);
   t(`${w}×${h} · la confirmation d'arrêt passe AU-DESSUS de la fenêtre`, r.confAuDessus === true,
     `partage z=${r.zPartage}, confirmation z=${r.zConf}`);
@@ -810,8 +810,8 @@ await sec(`PARTAGE · continuer seul — moteur ${NOM_MOTEUR}`, async () => {
     `${r.avant} → ${r.apres}`);
   t('et convertie en ANNEXES (aucun état ne remonte)',
     r.genresApres.split(',').every(k => k === 'offline_mark'), r.genresApres);
-  t('le statut passe à « détaché »', r.statut === 'detached');
-  t('le mode reste « invité » (l’écran survit au lien)', r.mode === 'guest');
+  t('le statut passe à « détaché »', r.statut === 'detached');
+  t('le mode reste « invité » (l’écran survit au lien)', r.mode === 'guest');
   t('un cycle de retransmission reste armé', r.cycle === true);
   t('le lot qui porte le détachement ne porte que lui', r.lotDetach === true);
   await page.close();
@@ -1375,12 +1375,12 @@ await sec(`PARTAGE · le miroir suit quand l'hôte avance — moteur ${NOM_MOTEU
     `${r.deriveAilleurs} px de dérive (défilement compensé : ${r.scrollAilleurs} px)`);
   t('… sans banderole ni fenêtre (règle 11)', r.toasts === 0 && r.modales === 0);
   /* Le drain du régime « deferred » — SANS jamais ouvrir le lecteur. */
-  t('témoin : la file « deferred » est bien pleine avant le geste',
+  t('témoin : la file « deferred » est bien pleine avant le geste',
     r.filePleine >= 1, `${r.filePleine} en file`);
   t('… et rien n’est appliqué tant qu’aucun geste local n’a eu lieu', r.avantDrain === false);
-  t('un « Continuer » ORDINAIRE draine la file (sans le mode lecteur)',
+  t('un « Continuer » ORDINAIRE draine la file (sans le mode lecteur)',
     r.fileApres === 0 && r.apresDrain === true,
-    `file ${r.filePleine} → ${r.fileApres}, trace ${r.avantDrain} → ${r.apresDrain} · geste « ${r.btn} », rôle ${r.role}`);
+    `file ${r.filePleine} → ${r.fileApres}, trace ${r.avantDrain} → ${r.apresDrain} · geste « ${r.btn} », rôle ${r.role}`);
   await page.close();
 }
 });
@@ -1429,7 +1429,7 @@ await sec(`PARTAGE · l'avancée chez l'hôte ÉMET — moteur ${NOM_MOTEUR}`, a
         && dernier.payload.nav.length === Runtime.nav.length,
     };
   });
-  t(`le journal offre un « Continuer » (data-ovnext)`, !r.pasDeBouton);
+  t(`le journal offre un « Continuer » (data-ovnext)`, !r.pasDeBouton);
   t(`l'avancée locale a eu lieu`, !!r.avance);
   t(`l'avancée ÉMET un évènement 'nav' au fil (persistLive → shareEmitDiff)`, !!r.emis,
     `nav avancé sans émission : le miroir de l'invité resterait en arrière`);
@@ -1485,10 +1485,10 @@ await sec(`PARTAGE · couper celui qui conduit rend la main — moteur ${NOM_MOT
     out.roleApres = Share.role;
     return out;
   });
-  t('la rangée dit « Reprendre la main »', r.reprendre === true);
-  t('… et non « Donner la main » (elle est déjà donnée)', r.donner === false);
+  t('la rangée dit « Reprendre la main »', r.reprendre === true);
+  t('… et non « Donner la main » (elle est déjà donnée)', r.donner === false);
   t('le dialogue d’arrêt NOMME celui qui conduit', /IADE/.test(r.dlg), r.dlg);
-  t('… et ne prétend plus que « votre session continue »',
+  t('… et ne prétend plus que « votre session continue »',
     !/Votre session, elle, continue/.test(r.dlg), r.dlg);
   t('… annuler n’arrête rien', r.statutApresAnnule === 'active');
   t('reprendre n’écrit QU’UN rôle', r.patchsReprise.length === 1
@@ -1655,7 +1655,7 @@ await sec(`PARTAGE · le journal référentiel — moteur ${NOM_MOTEUR}`, async 
   t('taper propose des entrées RAPPROCHÉES', r.propositions.length > 0, JSON.stringify(r).slice(0, 200));
   t('… dont l’étiquette trouvée par son ALIAS', r.propositions.some(x => /Médecin régulateur/.test(x)), r.propositions.join(' | '));
   t('… cibles ≥ 44 px', r.cible44 === true);
-  t('… et le « vous seul » est dit pendant un partage', r.persoSignalee === true, r.propositions.join(' | '));
+  t('… et le « vous seul » est dit pendant un partage', r.persoSignalee === true, r.propositions.join(' | '));
   t('avant de choisir, le texte tapé reste LOCAL', r.tapeLocal === true);
   t('… et n’entre pas dans ce qui est émis (règle 15)', r.texteNEmisPas === true, r.emisAvant);
   t('choisir pose la référence', /"type":"tag"/.test(r.refPosee), r.refPosee);
@@ -1665,7 +1665,7 @@ await sec(`PARTAGE · le journal référentiel — moteur ${NOM_MOTEUR}`, async 
   t('… sans jamais faire voyager le texte tapé', r.rienDeTape === true);
   /* La résolution ÉCHOUE PROPREMENT chez qui n'a pas ce vocabulaire : « Action n », jamais un mot
      inventé. C'est la garantie qui autorise à faire voyager des références plutôt que des mots. */
-  t('… et retombe sur « Action n » sans le vocabulaire', /^Action /.test(r.sansVocab), r.sansVocab);
+  t('… et retombe sur « Action n » sans le vocabulaire', /^Action /.test(r.sansVocab), r.sansVocab);
   await page.close();
 }
 });
@@ -1897,7 +1897,7 @@ await sec(`PARTAGE · le menu suit, le lien mort refuse — moteur ${NOM_MOTEUR}
     out.detacheTravaille = (dB > dA);
     return out;
   });
-  t('témoin : « Prendre la main » n’est pas là au départ',
+  t('témoin : « Prendre la main » n’est pas là au départ',
     !r.avant.some(x => /Prendre la main/i.test(x)), r.avant.join(' | '));
   t('une offre distante FAIT APPARAÎTRE la rangée',
     r.apres.some(x => /Prendre la main/i.test(x)), r.apres.join(' | '));
@@ -1980,7 +1980,7 @@ await sec(`PARTAGE · l'hôte coupe, le CONDUCTEUR poursuit — moteur ${NOM_MOT
   t('… son écran n’est pas mis en apparence désactivée', r.pasGrise === true);
   t('… et il continue de travailler', r.travaille === true);
   t('le bandeau DIT que l’écran reste le sien', /poursuivez la checklist/i.test(r.bandeau), r.bandeau);
-  t('… sans « Rejoindre à nouveau » (il raserait la conduite en cours)', r.rejoindre === false);
+  t('… sans « Rejoindre à nouveau » (il raserait la conduite en cours)', r.rejoindre === false);
   t('… mais avec une porte de sortie', r.quitter === true);
   t('… sans banderole ni fenêtre (règle 11)', r.toasts === 0 && r.modales === 0);
   t('TÉMOIN scribe : le même arrêt gèle', r.scribeSolo === false && r.scribeFige === true);
@@ -2063,9 +2063,9 @@ await sec(`PARTAGE · le placard de l'invité et les réponses directes — mote
     r.hoteTag === '' && r.hoteHachure === '0', `«${r.hoteTag}» / ${r.hoteHachure}`);
   /* A920 (témoin réécrit — planche 15) : « SESSION » se lisait deux fois, au sur-titre (A519) et à la capsule. Le
      mode est toujours dit UNE fois — désormais par la capsule (« ● Session »), le sur-titre ne le redit plus. */
-  t('… et le mode est dit UNE fois, par la capsule (« ● Session », A920 — plus au sur-titre)', /● Session/.test(r.hoteCapsule)
+  t('… et le mode est dit UNE fois, par la capsule (« ● Session », A920 — plus au sur-titre)', /● Session/.test(r.hoteCapsule)
     && !/Session/i.test(r.hoteEnTete) && !/Session/i.test(r.hoteTag), `${r.hoteEnTete} / ${r.hoteCapsule} / «${r.hoteTag}»`);
-  t('l’invité lit « Vous suivez »', /Vous suivez/.test(r.inviteTag), r.inviteTag);
+  t('l’invité lit « Vous suivez »', /Vous suivez/.test(r.inviteTag), r.inviteTag);
   t('… et son étiquette est BLEUE, pas rouge', r.inviteCouleur===r.inviteCouleurAttendue,
     `${r.inviteCouleur} au lieu de ${r.inviteCouleurAttendue}`);
   t('… le bandeau est hachuré', r.inviteHachure === '1', r.inviteHachure);
@@ -2423,13 +2423,13 @@ await sec('v5.14.9 · bascule en ligne⇄direct : les canaux dormants portent le
     slModeApply('optic'); await new Promise(x => setTimeout(x, 200)); const opt = slSb.optic && !!document.querySelector('#slShow');
     await slModeApply('cloud'); await new Promise(x => setTimeout(x, 300));
     return { opt, meme: Share.share === avant, optic: slSb.optic, n2: (Share.participants || []).filter(p => !p.owner).length === n }; });
-  t('« par l\'écran » forcé puis « En ligne » : le MÊME partage continue, participants intacts (A328)', encore.opt && encore.meme && !encore.optic && encore.n2, JSON.stringify(encore));
+  t('« par l\'écran » forcé puis « En ligne » : le MÊME partage continue, participants intacts (A328)', encore.opt && encore.meme && !encore.optic && encore.n2, JSON.stringify(encore));
   const dot = await H.evaluate(() => { slModeSheet();
     const b = document.querySelector('#shareBody .sl-opt[data-shmode="direct"] .sl-os');
     return b ? b.textContent.trim() : null; });
-  t('la feuille « Mode » dit que le canal direct est prêt (A327)', dot === 'prêt', String(dot));
+  t('la feuille « Mode » dit que le canal direct est prêt (A327)', dot === 'prêt', String(dot));
   const saidHG = [await H.evaluate(() => slSb.said), await G.evaluate(() => slSb.said)];
-  t('« Secours prêt » est dit une fois, des deux côtés (A318)', saidHG[0] === true && saidHG[1] === true, JSON.stringify(saidHG));
+  t('« Secours prêt » est dit une fois, des deux côtés (A318)', saidHG[0] === true && saidHG[1] === true, JSON.stringify(saidHG));
 
   /* LA FILE VOYAGE (v5.14.22) : un évènement encore EN FILE chez l'invité au moment de la
      bascule doit atteindre le journal de l'hôte APRÈS — c'était le « mes modifications entre
@@ -2445,14 +2445,14 @@ await sec('v5.14.9 · bascule en ligne⇄direct : les canaux dormants portent le
     Share._io !== Share._ioRest && Share.status === 'active' && Share.share && Share.share !== 'bus1',
     null, { timeout: 20000 }).then(() => true).catch(() => false);
   const endTot = await H.evaluate(() => window.__cloudEnded);
-  t('« En direct » : l\'hôte bascule sur le hub local', basH, '');
+  t('« En direct » : l\'hôte bascule sur le hub local', basH, '');
   // A318 : le mot de transition tient 8 s au quai ; A317 : puis « ● Partagé » quel que soit le canal.
   const motD = await H.evaluate(() => { updateRtStrip(Date.now()); const e = document.querySelector('.seg-sess'); return e ? e.textContent.trim() : null; });
-  t('le quai dit « ● Passe en direct » pendant la transition (A318)', /^● Passe en direct/.test(motD || ''), String(motD));
+  t('le quai dit « ● Passe en direct » pendant la transition (A318)', /^● Passe en direct/.test(motD || ''), String(motD));
   const lblD = await H.evaluate(() => { slSb.say = null; render(); const e = document.querySelector('.seg-sess'); return e ? e.textContent.trim() : null; });
-  t('le quai dit « ● Partagé » en direct (A317)', /^● Partagé/.test(lblD || ''), String(lblD));
+  t('le quai dit « ● Partagé » en direct (A317)', /^● Partagé/.test(lblD || ''), String(lblD));
   t('… et l\'invité SUIT par son canal dormant, sans QR', basG, '');
-  t('le partage cloud n\'est terminé qu\'en DIFFÉRÉ (le « go » a le temps de partir)',
+  t('le partage cloud n\'est terminé qu\'en DIFFÉRÉ (le « go » a le temps de partir)',
     endTot === 0, 'end=' + endTot);
   const titreG = await G.evaluate(() => (Runtime && Runtime.fiche && Runtime.fiche.title) || null);
   const titreH = await H.evaluate(() => (Runtime && Runtime.fiche && Runtime.fiche.title) || null);
@@ -2473,16 +2473,16 @@ await sec('v5.14.9 · bascule en ligne⇄direct : les canaux dormants portent le
   const revG = revH && await G.waitForFunction(() =>
     Share._io === Share._ioRest && Share.share === 'bus1' && Share.status === 'active',
     null, { timeout: 20000 }).then(() => true).catch(() => false);
-  t('« En ligne » : l\'hôte repasse par le serveur', revH, '');
+  t('« En ligne » : l\'hôte repasse par le serveur', revH, '');
   /* Le mot est posé par l'hôte APRÈS l'entrée du dernier invité (fin de `slGoCloud`) et ne tient que 8 s : on attend
      qu'il soit posé avant de le lire — lu à l'instant où l'invité se dit rentré, le témoin dépendait de l'ordre de
      deux sondages (rouge sous charge, code inchangé). */
   await H.waitForFunction(() => slSb.say && /Repasse en ligne/.test(slSb.say.txt), null, { timeout: 10000 }).catch(() => {});
   const motC = await H.evaluate(() => { updateRtStrip(Date.now()); const e = document.querySelector('.seg-sess'); return e ? e.textContent.trim() : null; });
-  t('… « ● Repasse en ligne » pendant le retour (A318)', /^● Repasse en ligne/.test(motC || ''), String(motC));
+  t('… « ● Repasse en ligne » pendant le retour (A318)', /^● Repasse en ligne/.test(motC || ''), String(motC));
   const lblC = await H.evaluate(() => { slSb.say = null; render(); const e = document.querySelector('.seg-sess'); return e ? e.textContent.trim() : null; });
-  t('… et le quai dit toujours « ● Partagé » (A317)', /^● Partagé/.test(lblC || ''), String(lblC));
-  t('… et l\'invité le rejoint avec le billet « gc », sans re-saisie', revG, '');
+  t('… et le quai dit toujours « ● Partagé » (A317)', /^● Partagé/.test(lblC || ''), String(lblC));
+  t('… et l\'invité le rejoint avec le billet « gc », sans re-saisie', revG, '');
 
   /* PHASE 3 — LA PANNE BRUTALE (la question de terrain : « si perte de réseau brutale, le
      canal direct sera-t-il réellement transmis ? »). Le secours chaud doit s'être RE-FORMÉ
@@ -2535,7 +2535,7 @@ await sec('v5.14.9 · bascule en ligne⇄direct : les canaux dormants portent le
   t('RÉSEAU REVENU : l\'hôte repasse en ligne TOUT SEUL (A319)', backH, '');
   const dG = await G.evaluate(() => ({ share: Share.share, mode: Share.mode, rest: Share._io === Share._ioRest, cloud: !!slSb.cloud, fails: Share._fails, status: Share.status, sw: _slSwitching }));
   const dH = await H.evaluate(() => ({ share: Share.share, mode: Share.mode, sl: !!SL, opens: window.__opens, cloud: !!slSb.cloud }));
-  t('… et l\'invité suit par le billet « gc », sans geste', backG, JSON.stringify({ G: dG, H: dH }));
+  t('… et l\'invité suit par le billet « gc », sans geste', backG, JSON.stringify({ G: dG, H: dH }));
   const desarme = await H.evaluate(() => slSb.auto === false);
   t('… et le retour DÉSARME (pas de boucle)', desarme, String(desarme));
 
@@ -2598,7 +2598,7 @@ await sec('v5.23.5 · réseau de terrain : chute totale, panne sans canal, serve
   await G.evaluate(() => { window.__acNetOk = true; });
   const reH = d3G && await H.waitForFunction(() => Share.share === 'bus1' && Share.mode === 'host' && !SL, null, { timeout: 40000 }).then(() => true).catch(() => false);
   const opens = await H.evaluate(() => window.__opens);
-  t('retour : l\'hôte REPREND le même partage cloud, sans nouvel « open » (A322)', reH && opens === 0, 'repris=' + reH + ' opens=' + opens);
+  t('retour : l\'hôte REPREND le même partage cloud, sans nouvel « open » (A322)', reH && opens === 0, 'repris=' + reH + ' opens=' + opens);
   const reG = reH && await G.waitForFunction(() => Share._io === Share._ioRest && Share.share === 'bus1' && Share.mode === 'guest' && Share.status === 'active', null, { timeout: 40000 }).then(() => true).catch(() => false);
   const gG = await G.evaluate(async () => ({ share: Share.share, mode: Share.mode, rest: Share._io === Share._ioRest, cloud: !!slSb.cloud, fails: Share._fails, sw: _slSwitching, net: _slNet.ok, status: Share.status, tk: sessionStorage.getItem(Share._tk()), ck: slSb.cloud && slSb.cloud.k, probe: await (async () => { try { const r = await Share._ioRest.pull(slSb.cloud.k, slSb.cloud.s, 0); return { ok: !!(r && r.ok), fiche: !!(r && r.fiche), status: r && r.status, err: r && r.err, n: r && r.events && r.events.length }; } catch (e) { return String(e); } })() }));
   t('… et l\'invité REPREND SEUL avec son secret — canal mort, sans code ni geste (A322)', reG, JSON.stringify(gG));
@@ -2655,7 +2655,7 @@ await sec('v5.23.5 · réseau de terrain : chute totale, panne sans canal, serve
   await H.evaluate(() => { window.__acNetOk = true; window.__acProbeMs = 400; slNetWatch(); });
   const reload = await H.waitForFunction(() => Share.share === 'bus1' && Share.mode === 'host' && Share.status === 'active', null, { timeout: 20000 }).then(() => true).catch(() => false);
   const opens2 = await H.evaluate(() => window.__opens);
-  t('serveur revenu : l\'hôte REPREND son partage après rechargement, sans nouvel « open » (A323)', reload && opens2 === 0, 'repris=' + reload + ' opens=' + opens2);
+  t('serveur revenu : l\'hôte REPREND son partage après rechargement, sans nouvel « open » (A323)', reload && opens2 === 0, 'repris=' + reload + ' opens=' + opens2);
   const stillG = await G.evaluate(() => Share.share === 'bus1' && Share.status === 'active');
   t('… et l\'invité n\'a rien eu à faire', stillG, String(stillG));
   if (ko > ko0) await diagLien([['hôte', H], ['invité', G]]);
@@ -2679,16 +2679,16 @@ await sec('v5.23.7 · lien perdu : bannière, feuille, partage expiré (A324)', 
   await H.evaluate(() => { window.__silSain = shareSeenSilenceMs; shareSeenSilenceMs = () => 1e9; });
   const lostG = d6G && await G.waitForFunction(() => { updateRtStrip(Date.now()); return slLink().lost === true && !document.getElementById('linkBar').hidden; }, null, { timeout: 30000 }).then(() => true).catch(() => false);
   const barG = await G.evaluate(() => { const b = document.getElementById('linkBar'); return { txt: b.textContent.replace(/\s+/g, ' ').trim().slice(0, 40), rx: !!b.querySelector('[data-lk="rx"]'), ret: !!b.querySelector('[data-lk="ret"]'), why: !!b.querySelector('[data-lk="why"]'), h: Math.round(b.getBoundingClientRect().height) }; });
-  t('invité, canal mort et serveur muet : bannière « Lien perdu » avec Recevoir / Renvoyer (A324)', lostG && barG.rx && barG.ret && barG.why && /Par l’écran/.test(barG.txt), JSON.stringify(barG));
+  t('invité, canal mort et serveur muet : bannière « Lien perdu » avec Recevoir / Renvoyer (A324)', lostG && barG.rx && barG.ret && barG.why && /Par l’écran/.test(barG.txt), JSON.stringify(barG));
   t('… la bannière tient sur une rangée (≤ 48 px)', barG.h > 0 && barG.h <= 48, barG.h + ' px');
   const lostH = d6H && await H.waitForFunction(() => { updateRtStrip(Date.now()); return slLink().lost === true && !document.getElementById('linkBar').hidden; }, null, { timeout: 30000 }).then(() => true).catch(() => false);
   const barH = await H.evaluate(() => { const b = document.getElementById('linkBar'); return { show: !!b.querySelector('[data-lk="show"]'), rx: !!b.querySelector('[data-lk="rx"]'), txt: b.textContent.replace(/\s+/g, ' ').trim().slice(0, 30) }; });
-  t('hôte, invités perdus et serveur muet : bannière « ① Montrer · ② Recevoir » (A324, A327)', lostH && barH.show && barH.rx, JSON.stringify(barH));
+  t('hôte, invités perdus et serveur muet : bannière « ① Montrer · ② Recevoir » (A324, A327)', lostH && barH.show && barH.rx, JSON.stringify(barH));
   // la feuille de l'invité dit la même chose, avec les mêmes gestes
   const feuille = await G.evaluate(() => { openCurrentShare(); const b = document.getElementById('shareBody');
     const r = { note: /Connexion perdue/.test(b.textContent), rx: !!document.getElementById('slReRx'), ret: !!document.getElementById('slRet'), log: b.querySelectorAll('.sl-log li').length };
     shareModal.classList.remove('on'); return r; });
-  t('… et « Partager » chez l\'invité ouvre la même vérité : Lien perdu, Recevoir, Renvoyer, journal', feuille.note && feuille.rx && feuille.ret && feuille.log > 0, JSON.stringify(feuille));
+  t('… et « Partager » chez l\'invité ouvre la même vérité : Lien perdu, Recevoir, Renvoyer, journal', feuille.note && feuille.rx && feuille.ret && feuille.log > 0, JSON.stringify(feuille));
   // le réseau revient : tout reprend seul, la bannière s'efface des deux côtés
   await H.evaluate(() => { shareSeenSilenceMs = window.__silSain; window.__acNetOk = true; window.__acBackDwell = 1000; Share._ioRest = window.__ioSain; window.__bc.onmessage = window.__bcSain; slNetWatch(); });
   await G.evaluate(() => { window.__acNetOk = true; });
@@ -2707,7 +2707,7 @@ await sec('v5.23.7 · lien perdu : bannière, feuille, partage expiré (A324)', 
   await G.evaluate(() => { Share._io.pull = async () => { throw new Error('canal mort'); }; Share._io.push = async () => { throw new Error('canal mort'); };
     window.__ioSainG = Share._ioRest; Share._ioRest = Object.assign({}, Share._ioRest, { pull: async () => ({ ok: false, err: 'ended' }) }); window.__acNetOk = true; });
   const exp = d7G && await G.waitForFunction(() => { updateRtStrip(Date.now()); return slSb.expired === true && !!document.querySelector('#linkBar [data-lk="join"]'); }, null, { timeout: 30000 }).then(() => true).catch(() => false);
-  t('partage expiré pendant la coupure : l\'invité le sait, la bannière propose « Se reconnecter… » (A324)', exp, '');
+  t('partage expiré pendant la coupure : l\'invité le sait, la bannière propose « Se reconnecter… » (A324)', exp, '');
 
   await close();
 });
@@ -2806,9 +2806,9 @@ await sec('v5.26.2 · panne côté hôte seul : la bouée fait suivre l\'invité
   await H.evaluate(() => { window.__acNetOk = true; window.__acBackDwell = 1000; Share._ioRest = window.__ioSain; slNetWatch(); });
   const back = dH && await H.waitForFunction(() => Share.share === 'bus1' && Share.mode === 'host' && !SL, null, { timeout: 40000 }).then(() => true).catch(() => false);
   const opens = await H.evaluate(() => window.__opens);
-  t('internet revenu : l\'hôte revient seul sur le MÊME partage, par son billet, sans nouvel « open » (A332)', back && opens === 0, 'repris=' + back + ' opens=' + opens);
+  t('internet revenu : l\'hôte revient seul sur le MÊME partage, par son billet, sans nouvel « open » (A332)', back && opens === 0, 'repris=' + back + ' opens=' + opens);
   const reG = back && await G.waitForFunction(() => Share._io === Share._ioRest && Share.share === 'bus1' && Share.status === 'active' && !!Runtime.checked[window.__kH], null, { timeout: 40000 }).then(() => true).catch(() => false);
-  t('… et l\'invité repasse en ligne sur ce partage (« rc »), la coche gardée', reG, '');
+  t('… et l\'invité repasse en ligne sur ce partage (« rc »), la coche gardée', reG, '');
   await close();
 });
 
@@ -2835,11 +2835,11 @@ await sec('v5.26.3 · invité hors du réseau commun : l\'hôte silencieux se DI
   await G.evaluate(() => { window.__hsSain = shareHostSilenceMs; shareHostSilenceMs = () => 60000; });
   const bar = await G.waitForFunction(() => { const e = document.getElementById('linkBar'); return e && !e.hidden && /Hôte silencieux/.test(e.textContent) && /① Recevoir/.test(e.textContent); }, null, { timeout: 8000 }).then(() => true).catch(() => false);
   const st = await G.evaluate(() => ({ hq: slLink().hostQuiet, lost: slLink().lost, h: (document.getElementById('linkBar').getBoundingClientRect().height) }));
-  t('bandeau « △ Hôte silencieux · ① Recevoir » chez l\'invité — ni perdu ni par l\'écran, une ligne (A332)', bar && st.hq && !st.lost && st.h <= 48, JSON.stringify(st));
+  t('bandeau « △ Hôte silencieux · ① Recevoir » chez l\'invité — ni perdu ni par l\'écran, une ligne (A332)', bar && st.hq && !st.lost && st.h <= 48, JSON.stringify(st));
   const feuille = await G.evaluate(async () => { openCurrentShare(); await new Promise(r => setTimeout(r, 400));
     const b = document.getElementById('shareBody'); const ok = /ne donne plus signe/.test(b.textContent) && !!document.getElementById('slRxQ');
     document.getElementById('shareModal').classList.remove('on'); return ok; });
-  t('… et la feuille dit la même chose : la cause, que ses gestes parviennent, « Recevoir »', feuille, '');
+  t('… et la feuille dit la même chose : la cause, que ses gestes parviennent, « Recevoir »', feuille, '');
   await G.evaluate(() => { shareHostSilenceMs = window.__hsSain; });
   await H.evaluate(() => { Share._cycle = window.__cycleSain; Share._kick(0); });
   const efface = await G.waitForFunction(() => document.getElementById('linkBar').hidden, null, { timeout: 8000 }).then(() => true).catch(() => false);
@@ -2860,7 +2860,7 @@ await sec('v5.33.2 · l\'invité sur SA session de la même aide : rien de l\'h�
     openRead(id); await new Promise(r => setTimeout(r, 300)); }, fid);
   const cles = await G.evaluate(async () => { const b = document.getElementById('sessStart'); const vis = !b.hidden; b.click();
     await new Promise(r => setTimeout(r, 400)); return { vis, sid: !!Runtime.sessionId }; });
-  t('l\'invité sur son appareil voit « Démarrer » sur sa propre aide, et démarre SA session', cles.vis && cles.sid, JSON.stringify(cles));
+  t('l\'invité sur son appareil voit « Démarrer » sur sa propre aide, et démarre SA session', cles.vis && cles.sid, JSON.stringify(cles));
   const hk = await H.evaluate(async () => { const els = [...document.querySelectorAll('[data-ck]')].slice(0, 3);
     for (const el of els) { el.click(); await new Promise(r => setTimeout(r, 150)); } return els.map(e => e.dataset.ck); });
   await G.waitForFunction(k => Share.fold && Share.fold.checked && Share.fold.checked[k], hk[2], { timeout: 20000 }).catch(() => {});
@@ -2868,7 +2868,7 @@ await sec('v5.33.2 · l\'invité sur SA session de la même aide : rien de l\'h�
   t('les coches de l\'hôte n\'entrent pas dans la session locale de l\'invité, qui reste la sienne', loc.fuite === 0 && loc.sid && !loc.partage && loc.q === 0, JSON.stringify(loc));
   const ret = await G.evaluate(async ks => { backToShared(); await new Promise(r => setTimeout(r, 400));
     return { partage: sharedShown(), vues: ks.filter(k => Runtime.checked[k]).length }; }, hk);
-  t('… et « Revenir à la session partagée » les montre toutes', ret.partage && ret.vues === hk.length, JSON.stringify(ret));
+  t('… et « Revenir à la session partagée » les montre toutes', ret.partage && ret.vues === hk.length, JSON.stringify(ret));
   await close();
 });
 /* A387 — l'HÔTE qui consulte une AUTRE aide pendant le partage : les gestes de l'invité s'appliquaient
@@ -2928,7 +2928,7 @@ await sec('v5.26.2 · lien figé : minuteur daté, file de l\'hôte ET de l\'inv
   await H.evaluate(id => { toggleTimer(Runtime.timers[id]); persistLive(Runtime); }, tid);
   const date = await G.waitForFunction(id => Runtime.timers[id] && !Runtime.timers[id].running && Runtime.timers[id].stoppedAt > 0, tid, { timeout: 15000 }).then(() => true).catch(() => false);
   const ligne = date && await G.evaluate(id => /arrêté depuis/.test(timerStopHtml(Runtime.timers[id])), tid);
-  t('un minuteur arrêté par l\'hôte est daté chez l\'invité : « arrêté depuis » y paraît (A332)', date && ligne, 'daté=' + date + ' ligne=' + ligne);
+  t('un minuteur arrêté par l\'hôte est daté chez l\'invité : « arrêté depuis » y paraît (A332)', date && ligne, 'daté=' + date + ' ligne=' + ligne);
   // Chute totale sans canal : les deux perdent tout, le lien se fige (au-delà de staleLimit).
   await H.evaluate(() => { slSbReset(); window.__acNetOk = false; const io = Share._ioRest; window.__ioSain = io;
     Share._io = Object.assign({}, io, { pull: async () => { throw new Error('panne'); }, push: async () => { throw new Error('panne'); } });
@@ -2945,7 +2945,7 @@ await sec('v5.26.2 · lien figé : minuteur daté, file de l\'hôte ET de l\'inv
     // une AUTRE clé que celle de l'hôte : sinon « reçue chez l'hôte » serait vrai par sa propre coche
     const el = [...document.querySelectorAll('[data-ck]')].find(e => !Runtime.checked[e.dataset.ck] && e.dataset.ck !== hk);
     el.click(); await new Promise(r => setTimeout(r, 300)); return { k: el.dataset.ck, on: !!Runtime.checked[el.dataset.ck], tag: shareGlobTag(), q: Share._q.length }; }, hq.k);
-  t('l\'invité figé COCHE : le geste entre dans sa file, le quai dit « figé » (v5.33.2, renverse A332)', gq.on && gq.tag === 'figé' && gq.q === 1, JSON.stringify(gq));
+  t('l\'invité figé COCHE : le geste entre dans sa file, le quai dit « figé » (v5.33.2, renverse A332)', gq.on && gq.tag === 'figé' && gq.q === 1, JSON.stringify(gq));
   // Le réseau revient : la coche de l'hôte rejoint l'invité, le bridage tombe.
   await H.evaluate(() => { window.__acNetOk = true; Share._io = window.__ioSain; Share._ioRest = window.__ioSain; window.__bc.onmessage = window.__bcSain; Share._kick(0); });
   await G.evaluate(() => { window.__acNetOk = true; Share._io.pull = window.__pullSain; Share._io.push = window.__pushSain; Share._kick(0); });
@@ -3047,16 +3047,16 @@ await sec('v5.14.17 · retour de l\'invité + menu sans export sur l\'aide reçu
   t('le miroir s\'ouvre (session non stockée)', r.ok === true, JSON.stringify(r).slice(0, 120));
   t('l\'aide REÇUE : ni export, ni duplication, ni édition au menu',
     !/Exporter|Dupliquer|Modifier/.test(r.m1), r.m1.slice(0, 160));
-  t('… mais « Par l\'écran » et « Quitter le partage »',
+  t('… mais « Par l\'écran » et « Quitter le partage »',
     /Par l’écran/.test(r.m1) && /Quitter le partage/.test(r.m1), r.m1.slice(0, 160));
   t('sur SA PROPRE aide : le retour à la session partagée est au menu',
     /Revenir à la session partagée/.test(r.m2), r.m2.slice(0, 160));
-  t('… sans « Partager la session » (un invité ne devient pas hôte)',
+  t('… sans « Partager la session » (un invité ne devient pas hôte)',
     !/Partager la session/.test(r.m2), r.m2.slice(0, 160));
-  t('… et l\'export de SA propre aide reste là (rangée « Exporter… », A964)', /Exporter…/.test(r.m2), r.m2.slice(0, 200));
+  t('… et l\'export de SA propre aide reste là (rangée « Exporter… », A964)', /Exporter…/.test(r.m2), r.m2.slice(0, 200));
   t('l\'accueil porte la carte de la session reçue', r.carte && /Miroir|partagée/.test(r.carteTxt),
     r.carteTxt.slice(0, 80));
-  t('« Reprendre » ramène sur l\'aide reçue', r.retourVue === 'read' && r.partagee
+  t('« Reprendre » ramène sur l\'aide reçue', r.retourVue === 'read' && r.partagee
     && r.retourTitre === 'Aide reçue X', JSON.stringify({ v: r.retourVue, t: r.retourTitre }));
   /* L'INVITÉ EN LIGNE/DIRECT (v5.14.18, signalé : « une autre de ses aides est cochable comme
      si une session était démarrée ») : sur SA propre aide, parcours INERTE et bouton Démarrer ;
@@ -3082,7 +3082,7 @@ await sec('v5.14.17 · retour de l\'invité + menu sans export sur l\'aide reçu
       bodyCrise: document.body.classList.contains('crisis-live'),
       scribe: document.body.classList.contains('share-scribe') };
   });
-  t('la fiche PARTAGÉE d\'un invité en ligne offre le relais « Montrer à un autre écran »',
+  t('la fiche PARTAGÉE d\'un invité en ligne offre le relais « Montrer à un autre écran »',
     /Montrer à un autre écran/.test(r3.mShared) && !/Exporter/.test(r3.mShared),
     r3.mShared.slice(0, 160));
   t('SA propre aide garde son entrée — parcours inerte, zéro coche fantôme',

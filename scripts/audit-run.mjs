@@ -309,10 +309,10 @@ if (bilanFichiers) {
   for (let k = 1; k <= (n || 0); k++) if (!vus.has(k)) pb.push(`lot ${k}/${n} ABSENT — la passe n'est pas complète`);
   const parLabel = new Map();
   for (const { r } of rapports) for (const t of r.taches || []) {
-    if (parLabel.has(t.label)) pb.push(`tâche « ${t.label} » jouée deux fois`); else parLabel.set(t.label, t);
+    if (parLabel.has(t.label)) pb.push(`tâche « ${t.label} » jouée deux fois`); else parLabel.set(t.label, t);
   }
-  for (const l of attendues) if (!parLabel.has(l)) pb.push(`tâche « ${l} » jamais jouée`);
-  for (const l of parLabel.keys()) if (!attendues.includes(l)) pb.push(`tâche « ${l} » inconnue de ce lanceur (rapport d'une autre version ?)`);
+  for (const l of attendues) if (!parLabel.has(l)) pb.push(`tâche « ${l} » jamais jouée`);
+  for (const l of parLabel.keys()) if (!attendues.includes(l)) pb.push(`tâche « ${l} » inconnue de ce lanceur (rapport d'une autre version ?)`);
   for (const h of HARNAIS.filter(x => x.tranches)) {
     const runs = [...parLabel.values()].filter(t => t.nom === h.nom);
     if (runs.length !== h.tranches || runs.some(t => t.code !== 0)) continue;   // absence ou rouge : déjà dit
@@ -453,7 +453,7 @@ if (lot) {
   console.log('  (`node scripts/audit-run.mjs --bilan audit-lot-*.json`) dit si la passe est complète et verte.');
 } else if (partiel) {
   console.log(`⚠ PASSE PARTIELLE — ${liste.length}/${HARNAIS.length} harnais (${liste.map(h => h.nom.replace(/^audit-/, '')).join(', ')})${modeRouges ? ', mode --rouges' : ''}.`);
-  console.log('  Un vert partiel ne vaut PAS la suite : « avant chaque commit », npm run audit sans argument.');
+  console.log('  Un vert partiel ne vaut PAS la suite : « avant chaque commit », npm run audit sans argument.');
 }
 if (reutilises.length) {
   console.log(`≡ ${reutilises.length} harnais réutilisés — vert déjà prouvé sur ces octets exacts :`);

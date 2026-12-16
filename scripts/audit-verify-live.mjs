@@ -33,7 +33,7 @@ const a=await p.evaluate(()=>{const d=document.querySelector('.ov-block.dec.cur'
    mot:!!d.querySelector('.ov-curn.dec')&&/Décision/.test(d.querySelector('.ov-curn.dec').textContent)};});
 /* A519 (A513 §1, renverse v4.24.0) : la décision est un bloc comme les autres — contour BLEU quand elle est courante ;
    son registre passe par le MOT « ◆ Décision » en ambre, sur la ligne de « En cours ». */
-t('bloc décision COURANT : contour bleu (--act) et mot « ◆ Décision » ambre', a&&a.bord==='rgb(23, 71, 127)'&&a.mot, JSON.stringify(a));
+t('bloc décision COURANT : contour bleu (--act) et mot « ◆ Décision » ambre', a&&a.bord==='rgb(23, 71, 127)'&&a.mot, JSON.stringify(a));
 /* A12 (v5.6) — « ICI » N'EXISTE PLUS QUE DANS UNE LISTE. Sur la carte il était redondant avec
    trois signaux déjà présents ; ce qui doit rester VÉRIFIABLE, c'est qu'un de ces canaux porte
    effectivement la position, et le plus fort des trois est aussi le seul lisible par un lecteur
@@ -52,11 +52,11 @@ t('une étape cochée AVANT la passe n’affiche pas de ✓ trompeur', !c0.tags.
 // « Constaté ✓ » puis « △ Écart »
 await p.evaluate(async()=>{document.querySelector('[data-ovvok]').click();await new Promise(r=>setTimeout(r,300));});
 const c1=await p.evaluate(()=>({tally:document.querySelector('.v-tally').textContent,tags:[...document.querySelectorAll('.v-tag')].map(x=>x.textContent)}));
-t('« Constaté » s’affiche IMMÉDIATEMENT sur l’étape', c1.tags.some(x=>/constaté/.test(x)), JSON.stringify(c1.tags));
+t('« Constaté » s’affiche IMMÉDIATEMENT sur l’étape', c1.tags.some(x=>/constaté/.test(x)), JSON.stringify(c1.tags));
 t('le bilan vivant se met à jour', /1 constaté/.test(c1.tally), c1.tally);
 await p.evaluate(async()=>{document.querySelector('[data-ovvgap]').click();await new Promise(r=>setTimeout(r,300));});
 const c2=await p.evaluate(()=>({tally:document.querySelector('.v-tally').textContent,tags:[...document.querySelectorAll('.v-tag')].map(x=>x.textContent)}));
-t('« Écart » s’affiche IMMÉDIATEMENT', c2.tags.some(x=>/écart/.test(x)), JSON.stringify(c2.tags));
+t('« Écart » s’affiche IMMÉDIATEMENT', c2.tags.some(x=>/écart/.test(x)), JSON.stringify(c2.tags));
 // v4.25.2 — MÊME vocabulaire pendant et après la passe, et AUCUN bandeau ambre sur l'étape :
 // le liseré inset appartient au REGISTRE (⚠/△), pas à l'état de la passe.
 {const sortie=await p.evaluate(async()=>{const x=document.querySelector('[data-ovvx]');if(x)x.click();

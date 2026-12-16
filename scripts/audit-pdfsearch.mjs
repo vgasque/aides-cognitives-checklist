@@ -93,7 +93,7 @@ try {
   const fc = page.waitForEvent('filechooser', { timeout: 8000 }).catch(() => null);
   await page.evaluate(() => {
     const b = [...document.querySelectorAll('.ai-modal.on button')].find(x => /Document/i.test(x.textContent));
-    if (!b) throw new Error('porte ＋ : aucune entrée « Document »');
+    if (!b) throw new Error('porte ＋ : aucune entrée « Document »');
     b.click();
   });
   let chooser = await Promise.race([fc, page.waitForSelector('.popmenu [data-pickopt="+"]', { timeout: 8000 }).then(() => null).catch(() => null)]);
@@ -173,7 +173,7 @@ try {
     const b = document.querySelector('.doc-hit');
     return b ? { txt: b.textContent.replace(/\s+/g, ' ').trim(), pg: b.dataset.docpg, id: b.dataset.docgo } : null;
   });
-  t(!!hit, 'le mot du PDF sort un résultat « Dans les documents »', String(hit));
+  t(!!hit, 'le mot du PDF sort un résultat « Dans les documents »', String(hit));
   /* A750 — LE GROUPE « DANS LES DOCUMENTS » S'ALIGNE SUR LA LISTE, à toute largeur : sur un écran large la colonne est
      centrée (`.home-main>*`), et le groupe partait à gauche (sa marge écrasait le centrage). */
   {const vp = page.viewportSize(), ali = [];
@@ -183,7 +183,7 @@ try {
        return [g('.dir-wrap'), g('.dh-title'), g('.doc-hits')]; })); }
    await page.setViewportSize(vp);
    await page.waitForFunction(w => innerWidth === w && !!document.querySelector('.doc-hit'), vp.width, { timeout: 5000 }).catch(() => {});
-   t(ali.every(([l, tt, d]) => l != null && l === tt && l === d), 'écran large : « Dans les documents » aligné sur la liste des résultats (A750)', JSON.stringify(ali));}
+   t(ali.every(([l, tt, d]) => l != null && l === tt && l === d), 'écran large : « Dans les documents » aligné sur la liste des résultats (A750)', JSON.stringify(ali));}
   t(!!hit && hit.pg === '1', 'il annonce la PAGE (1 ici)', hit && hit.pg);
   t(!!hit && hit.txt.indexOf('proto') >= 0, 'il nomme le document', hit && hit.txt);
   /* Le nom hostile ne doit avoir produit NI balise, NI attribut, NI script. */
@@ -274,7 +274,7 @@ try {
   await page.fill('#pfQ', 'remplissage');
   await page.waitForFunction(() => { const b = document.getElementById('pfDocs'); return b && !b.hidden && b.querySelector('.doc-hit'); }, null, { timeout: 5000 }).catch(() => {});
   const pfd = await page.evaluate(() => { const b = document.getElementById('pfDocs'); return b && !b.hidden ? b.textContent.replace(/\s+/g, ' ').trim() : '(vide)'; });
-  t(/passage/.test(pfd) && /p\. 2/.test(pfd), 'le champ de la feuille « Toute la fiche » trouve dans le PDF joint', pfd);
+  t(/passage/.test(pfd) && /p\. 2/.test(pfd), 'le champ de la feuille « Toute la fiche » trouve dans le PDF joint', pfd);
   // … et un mot absent replie la zone au lieu de la laisser mentir.
   await page.fill('#pfQ', 'zzintrouvable');
   await page.waitForTimeout(300);
@@ -424,7 +424,7 @@ try {
   await page.click('#pdfHlNext');
   await page.waitForTimeout(200);
   const nav2 = await page.evaluate(() => ({ y: document.getElementById('pdfScroll').scrollTop, c: document.getElementById('pdfHlCount').textContent }));
-  t(nav2.y !== y0 && /2 \/ /.test(nav2.c), '« › » mène à la page d’occurrence suivante', JSON.stringify({ y0, nav2 }));
+  t(nav2.y !== y0 && /2 \/ /.test(nav2.c), '« › » mène à la page d’occurrence suivante', JSON.stringify({ y0, nav2 }));
   await page.evaluate(() => closePdfViewer());
   t(await page.evaluate(() => document.getElementById('pdfHl').hidden), 'la pilule s’éteint avec la visionneuse');
   /* Ouvert depuis sa RANGÉE (sans recherche) : ni surlignage ni pilule — on vient LIRE. La rangée
@@ -435,7 +435,7 @@ try {
      la carte Références vit sous la fiche, on l'ouvre par sa tête. */
   await page.evaluate(async () => { const dl = document.querySelector('[data-prelink="docs"]');
     if (dl) { dl.click(); return; }
-    const h = document.querySelector('[data-prefold="refs"]'); if (!h) throw new Error('ni lien « Documents » ni carte Références');
+    const h = document.querySelector('[data-prefold="refs"]'); if (!h) throw new Error('ni lien « Documents » ni carte Références');
     if (h.getAttribute('aria-expanded') !== 'true') h.click(); });
   await page.waitForFunction(() => !!document.querySelector('[data-sf="refs"]:not(.closed) [data-att]'), null, { timeout: 8000 });
   await page.evaluate(() => { document.querySelector('[data-sf="refs"] [data-att]').click(); });
@@ -465,7 +465,7 @@ try {
     return { rangee, pend };
   }, attId);
   t(!apresVersion.rangee, 'un index d’une autre version n’est PAS gardé', JSON.stringify(apresVersion));
-  t(apresVersion.pend, '… et le document redevient « à indexer » (état visible, geste possible)', JSON.stringify(apresVersion));
+  t(apresVersion.pend, '… et le document redevient « à indexer » (état visible, geste possible)', JSON.stringify(apresVersion));
 
   /* RATTRAPAGE AUTOMATIQUE (v5.3.0, vécu sur la PWA de l'auteur) : un document présent mais non
      indexé se rattrape AU DÉMARRAGE, sans aucun clic. On recharge la page avec l'index encore

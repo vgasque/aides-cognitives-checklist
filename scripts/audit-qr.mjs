@@ -38,7 +38,7 @@ try {
 } catch (e) {
   console.log(`\n⚠ audit-qr : swiftc indisponible sur cette machine — le décodage RÉEL n'a PAS été`);
   console.log(`  vérifié (contrôle macOS seulement). Les tests unitaires QR de tests.html, eux,`);
-  console.log(`  ont bien tourné dans « npm test ».`);
+  console.log(`  ont bien tourné dans « npm test ».`);
   await br.close(); srv.close();
   process.exit(0);
 }
@@ -170,7 +170,7 @@ for (const [w, h, theme] of [[320, 568, 'light'], [390, 844, 'light'], [390, 844
   let out = '';
   try { out = execFileSync(bin, [png], { encoding: 'utf8' }).trim(); } catch (e) { out = 'ERR:exécution'; }
   t(`${w}×${h} ${theme} · l'image peinte est relue par le décodeur d'Apple`, out === 'OK:' + url,
-    `attendu « ${url} », obtenu « ${out} »`);
+    `attendu « ${url} », obtenu « ${out} »`);
   await p.close();
 }
 

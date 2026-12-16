@@ -17,6 +17,7 @@ const ADMIS = {
   // eyebrow d'un en-tête (A531)
   '.pg-eye': 'eyebrow', '.brand-sur': 'eyebrow de session', '#brandSub': 'eyebrow', '#joinScreen .join-eye': 'eyebrow',
   '.coll-k': 'eyebrow d’une collection',
+  '.ctg-eye': 'eyebrow d’une bibliothèque (A1294 : le dessin de `.pg-eye`)',
   // mots d'état (A345, A531)
   '#crisisBand .cb-tag': 'état', '.fs-i .fs-mk': 'état', '.pf-tg>.pf-here': '« Ici »', '.stp-mk': 'Critique · Vigilance',
   'ol.steps li .stp-mks .stp-mk': 'Critique · Vigilance', '.pb-nm': 'état', '.pb-stt': 'état', '.cx-tag': 'état',

@@ -111,7 +111,7 @@ if(r.parse){
   t('tous les "next" existent ou sont null', r.nexts===true);
   t('la complication vise un bloc hors chaîne', r.cxOk===true);
   t('les repères posologiques passent', r.poso===2, ''+r.poso);
-  t('le prompt EXPLIQUE l’effet visuel de « :: »', r.ditBulle===true);
+  t('le prompt EXPLIQUE l’effet visuel de « :: »', r.ditBulle===true);
   t('… énonce des budgets de longueur chiffrés', r.ditBudget&&r.ditPeuTexte);
   t('… documente "discriminant" et "onDue"', r.ditDisc&&r.ditOnDue);
 

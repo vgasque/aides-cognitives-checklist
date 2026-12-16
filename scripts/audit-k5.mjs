@@ -55,12 +55,12 @@ await calme(p, 120);
 const bLarge=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   return {etat:(document.getElementById('hdrSaved')||{}).textContent||''};});
 t('… et en toutes lettres au large', /^✓ Enregistré · \d{2}:\d{2}$/.test(bLarge.etat.trim()), bLarge.etat);
-t('« Enregistrer » n’existe plus', b.plusDeSave);
+t('« Enregistrer » n’existe plus', b.plusDeSave);
 /* v4.77.0 — L'UNIQUE BOUTON REMPLI A CHANGÉ DE MAINS, et c'est un arbitrage assumé : l'action
    primaire d'un ÉDITEUR est d'écrire, donc c'est la porte « ＋ » qui porte le remplissage ; dérouler
    son brouillon vient après. La règle « un seul bouton rempli par écran » (v4.0.3) est tenue dans
    l'autre sens — le témoin la mesure donc dans l'autre sens aussi. */
-t('« ▶ Essayer » n’est plus le bouton rempli de la barre', b.boutonRempli.length===0, JSON.stringify(b.boutonRempli));
+t('« ▶ Essayer » n’est plus le bouton rempli de la barre', b.boutonRempli.length===0, JSON.stringify(b.boutonRempli));
 
 await p.setViewportSize({width:390,height:900});
 console.log('=== le statut, et lui seul, sort du brouillon ===');
@@ -78,7 +78,7 @@ t('un brouillon ne s’épingle PAS en accès direct', c.refuse);
 t('validée : le statut suit', c.valide==='', JSON.stringify(c.valide));
 t('… et elle s’épingle', c.accepte);
 
-console.log('=== « ▶ Essayer » : une session qui ne laisse RIEN ===');
+console.log('=== « ▶ Essayer » : une session qui ne laisse RIEN ===');
 const d=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   const nS=sessions.length, nL=Object.keys(liveSessions).length;
   document.getElementById('hdrPreview').click(); await __acCalme(500);
@@ -119,7 +119,7 @@ const e=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   return {av,ouv,sorti,un:un.length,deux:deux.length,src:der.src,titre:der.data&&der.data.title,t0};});
 t('ouvrir l’éditeur puis le quitter sans rien changer n’écrit AUCUNE version (A1005)', e.ouv===e.av&&e.sorti===e.av, `${e.av} → ${e.ouv} → ${e.sorti}`);
 t('la première modification enregistrée pose UN point, et un seul pour la séance', e.un===e.av+1&&e.deux===e.un, `${e.av} → ${e.un} → ${e.deux}`);
-t('… il porte l’état d’AVANT la modification et son origine (« avant modification »)', e.src==='edit'&&e.titre===e.t0, JSON.stringify({src:e.src,titre:e.titre,t0:e.t0}));
+t('… il porte l’état d’AVANT la modification et son origine (« avant modification »)', e.src==='edit'&&e.titre===e.t0, JSON.stringify({src:e.src,titre:e.titre,t0:e.t0}));
 
 
 /* ═══ AJOUTS v4.74.0 — CE QUE L'ÉCRAN DIT, ET CE QU'IL NE REFERME PAS TOUT SEUL ═══════════════
@@ -137,13 +137,13 @@ const f1=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   await w(2700);   // le parc écrit toutes les 2,5 s : c'est lui qui posait « auto-enregistré »
   const pastille=(document.getElementById('hdrStatus')||{}).textContent||'';
   return {avecTitre,sansTitre,pastille};});
-t('avec titre, la barre dit « enregistré »', /✓/.test(f1.avecTitre), f1.avecTitre);
-t('sans titre, elle dit « sans titre » — jamais « enregistrement… »',
+t('avec titre, la barre dit « enregistré »', /✓/.test(f1.avecTitre), f1.avecTitre);
+t('sans titre, elle dit « sans titre » — jamais « enregistrement… »',
   /sans titre/i.test(f1.sansTitre)&&!/⟳/.test(f1.sansTitre), f1.sansTitre);
-t('… et la pastille ne dit pas « auto-enregistré »',
+t('… et la pastille ne dit pas « auto-enregistré »',
   !/auto-enregistr/.test(f1.pastille), f1.pastille);
 
-console.log('=== le dépliant « Identité » ne se referme pas tout seul ===');
+console.log('=== le dépliant « Identité » ne se referme pas tout seul ===');
 const f2=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   const d=()=>document.querySelector('details.ed-ident');
   const neuf=d().open;                                   // fiche vierge -> ouvert d'office
@@ -158,7 +158,7 @@ t('fiche vierge : ouvert d’office', f2.neuf);
 t('titre saisi puis re-rendu : il RESTE ouvert', f2.apresRendu);
 /* A997 (lot v6.5) : sous 1000 px l'Identité est une SECTION du sommaire, ouverte seule — « Modifier ⌄ » n'y existe plus
    et il n'y a plus rien à replier. Le repli tenu se mesure donc au bureau, plus bas (« l'éditeur suit les paliers »). */
-t('téléphone (A997) : l’Identité est une section — ni « Modifier ⌄ », ni repli', !f2.tgl&&!f2.repliTenu, JSON.stringify(f2));
+t('téléphone (A997) : l’Identité est une section — ni « Modifier ⌄ », ni repli', !f2.tgl&&!f2.repliTenu, JSON.stringify(f2));
 
 console.log('=== une section vide ne s’affiche pas ===');
 const f3=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
@@ -175,7 +175,7 @@ t('aucun minuteur : la section n’est pas là', !f3.videMinuteurs);
 t('aucune complication : la section n’est pas là', !f3.videCx);
 t('un minuteur ajouté : elle revient', f3.avecMinuteurs);
 
-console.log('=== le bandeau « déplacement » tient sur un écran étroit ===');
+console.log('=== le bandeau « déplacement » tient sur un écran étroit ===');
 await p.setViewportSize({width:320,height:760});
 const f4=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   const g=document.querySelector('.blk .li .li-grab'); if(!g)return {absent:true};
@@ -245,7 +245,7 @@ t('un geste STRUCTUREL pose UN point et montre le bouton',
   E[1].pile===g.base+1&&E[1].visible&&E[1].n===g.nBase-1, JSON.stringify(E[1])+' base='+g.base);
 t('une rafale de frappe pose UN point, pas un par caractère',
   E[2].pile===g.base+2, JSON.stringify(E[2])+' base='+g.base);
-t('annuler rend le TEXTE d’avant la frappe', E[3].txt===E[3].txt0, `« ${E[3].txt} » ≠ « ${E[3].txt0} »`);
+t('annuler rend le TEXTE d’avant la frappe', E[3].txt===E[3].txt0, `« ${E[3].txt} » ≠ « ${E[3].txt0} »`);
 t('… sans toucher à la structure', E[3].n===E[2].n, `${E[2].n} → ${E[3].n}`);
 t('annuler encore rend l’étape supprimée', E[4].n===g.nBase, `${E[4].n} vs ${g.nBase}`);
 t('… ET LA BIBLIOTHÈQUE SUIT (garde anti-réécriture contournée)', E[4].pub===g.pubBase,
@@ -468,7 +468,7 @@ const P=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   return {dedansFieldset,collante,groupes,cles,vides,recree,platPendantDeplacement,
     nOptions,porteurs,memorise,detache,revZero,revUn,voletOuvert,nBlocs:(d.blocks||[]).length};});
 
-t('la porte a QUITTÉ le fieldset « Prise en charge »', !P.dedansFieldset);
+t('la porte a QUITTÉ le fieldset « Prise en charge »', !P.dedansFieldset);
 t('… et elle colle sur toute la hauteur du formulaire', P.collante==='sticky', P.collante);
 t('… et redescend dans le flux pendant un déplacement', P.platPendantDeplacement==='static', P.platPendantDeplacement);
 t('la palette est GROUPÉE', P.groupes.length===4, P.groupes.join(' | '));
@@ -481,14 +481,14 @@ t('… MAIS le chapeau et la CONDITION D’ENTRÉE restent VISIBLES même vides'
   P.vides.nf&&P.vides.conf, JSON.stringify(P.vides));
 t('chaque entrée de liste recrée sa section',
   Object.values(P.recree).every(Boolean), JSON.stringify(P.recree));
-t('le sélecteur de la vignette liste tous les blocs + « aucun »',
+t('le sélecteur de la vignette liste tous les blocs + « aucun »',
   P.nOptions===P.nBlocs+1, `${P.nOptions} options pour ${P.nBlocs} blocs`);
 t('associer une image la met sur UN SEUL bloc', P.porteurs===1, String(P.porteurs));
 t('… et le sélecteur montre le porteur', P.memorise);
-t('« aucun bloc » détache', P.detache===0, String(P.detache));
+t('« aucun bloc » détache', P.detache===0, String(P.detache));
 t('compte de relecture : masqué à zéro remarque', P.revZero);
 // A933 (planche 6) : le compte est NEUTRE, plus le △ d'une dose. A999 (lot v6.5) : il se lit « 1 remarque ».
-t('… affiché avec son compte au-delà, neutre (« 1 remarque », sans △)', !P.revUn.cache&&P.revUn.txt==='1 remarque', JSON.stringify(P.revUn));
+t('… affiché avec son compte au-delà, neutre (« 1 remarque », sans △)', !P.revUn.cache&&P.revUn.txt==='1 remarque', JSON.stringify(P.revUn));
 t('… et il ancre en DÉPLIANT le volet', P.voletOuvert);
 
 console.log('=== lot 3 : le placard de l’essai ===');
@@ -618,14 +618,14 @@ console.log('=== A383 : écrire n’ouvre rien, les réglages agissent vraiment 
   await p.click('#stepSetBody [data-sstrow="imp"]'); await calme(p, 300);   // A1199 : « Cette étape est » s'ouvre sur place
   await p.click('#stepSetBody [data-ssreg]:not(.on)'); await calme(p, 400);
   const ap=await etapes();
-  t('le registre choisi dans la fenêtre change bien l’étape', av[0]!==ap[0], `« ${av[0]} » → « ${ap[0]} »`);
+  t('le registre choisi dans la fenêtre change bien l’étape', av[0]!==ap[0], `« ${av[0]} » → « ${ap[0]} »`);
   const r=await p.evaluate(()=>({ouverte:document.getElementById('stepSetModal').classList.contains('on'),
     focus:!!(document.activeElement&&document.activeElement.matches('#stepSetBody [data-ssreg].on'))}));
   t('… la fenêtre reste ouverte, le focus sur le cran choisi', r.ouverte&&r.focus, JSON.stringify(r));
   const n0=(await etapes()).length;
   await p.click('#stepSetBody [data-rmstep]'); await calme(p, 450);
   const n1=(await etapes()).length;
-  t('« Supprimer l’étape » supprime bien l’étape', n1===n0-1, `${n0} → ${n1}`);
+  t('« Supprimer l’étape » supprime bien l’étape', n1===n0-1, `${n0} → ${n1}`);
 }
 
 console.log('=== v4.77.0 : guide replié, porte remplie, ajouts amenés à l’écran ===');
@@ -657,7 +657,7 @@ t('le guide rouge/ambre est REPLIÉ par défaut sur tous les blocs',
   R4.guides.length>0&&R4.guides.every(x=>!x), JSON.stringify(R4.guides));
 t('la porte est REMPLIE --act, l’action primaire de l’éditeur (A446)', R4.porteFond===R4.attendu, `${R4.porteFond} vs ${R4.attendu}`);
 t('… et aucun autre bouton plein ne la concurrence', R4.autresPleins.length===0, JSON.stringify(R4.autresPleins));
-t('… et « ▶ Essayer » n’est plus primaire', !R4.essayerPrimaire);
+t('… et « ▶ Essayer » n’est plus primaire', !R4.essayerPrimaire);
 t('minuteur, compteur, complication : chacun arrive DANS l’écran, et s’écrit dans sa feuille (A938)',
   Object.values(R4.vus).every(Boolean), JSON.stringify(R4.vus));
 
@@ -735,16 +735,16 @@ t('… et la réconciliation est IDEMPOTENTE', V.idem===1, String(V.idem));
 /* LE RETRAIT DOIT TENIR (v4.78.0) : c'est le défaut que l'agrégateur a créé — on sortait l'image de
    `f.images`, un bloc la portait encore, et la réconciliation la remettait au rendu suivant. Le
    témoin mesure les DEUX moitiés : elle disparaît de la galerie ET du bloc, sinon elle revient. */
-t('« Retirer » sort l’image de la galerie ET du bloc', V.retrait.images===0&&V.retrait.blocs===0,
+t('« Retirer » sort l’image de la galerie ET du bloc', V.retrait.images===0&&V.retrait.blocs===0,
   JSON.stringify(V.retrait));
-t('… et le sélecteur « Aucun bloc » ne fait que DÉTACHER', V.detache.images===1&&V.detache.blocs===0,
+t('… et le sélecteur « Aucun bloc » ne fait que DÉTACHER', V.detache.images===1&&V.detache.blocs===0,
   JSON.stringify(V.detache));
 t('le compteur est une RANGÉE résumée, la poignée sur sa ligne (A938)',
   V.compteur.carte&&V.compteur.poignee&&V.compteur.memeRangee&&V.compteur.ouvre, JSON.stringify(V.compteur));
 t('… et aucune croix dans la page : la suppression est dans sa feuille', !V.compteur.croix, JSON.stringify(V.compteur));
 t('… et `.trow`, `.tmedit` ont bien disparu (règle 14)', V.compteur.trowDisparu);
 t('un bloc sans titre se NOMME, il ne s’identifie pas', V.nomme);
-t('la marque « en déplacement » ne rétrécit plus le champ',
+t('la marque « en déplacement » ne rétrécit plus le champ',
   V.lPris>=V.lRepos-2, `${V.lRepos} px au repos → ${V.lPris} px pris`);
 /* L'OMBRE SUIT LA FORME, ET ELLE MONTE (v4.78.0) : un dégradé en `::before` est un RECTANGLE dont
    les angles ne suivent pas le rayon, et il éclaircissait vers `--amb` au lieu d'assombrir — « à
@@ -820,7 +820,7 @@ const W=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   await fermer();
   return {chrono,cycle,compteur,minApresCompteur,champ};});
 
-t('un chronomètre n’a PAS de champ « à l’échéance »', !W.chrono.due&&W.chrono.estUnChrono, JSON.stringify(W.chrono));
+t('un chronomètre n’a PAS de champ « à l’échéance »', !W.chrono.due&&W.chrono.estUnChrono, JSON.stringify(W.chrono));
 t('… et il dit pourquoi il ne sonne pas', W.chrono.dit);
 t('un cycle, lui, garde le champ', W.cycle.due);
 t('chaque minuteur créé arrive DANS l’écran', W.chrono.vu&&W.cycle.vu, JSON.stringify([W.chrono.vu,W.cycle.vu]));
@@ -858,11 +858,11 @@ const G=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   const apres=lire();
   return {avant,pendant,apres,attenduBg};});
 
-t('« Supprimer le bloc » est ROUGE au repos (le contrôle rencontre son cas)',
+t('« Supprimer le bloc » est ROUGE au repos (le contrôle rencontre son cas)',
   G.avant.stepDel.c!==G.pendant.stepDel.c, `${G.avant.stepDel.c} → ${G.pendant.stepDel.c}`);
 t('pendant un déplacement, le ✕ et le B sont grisés',
   G.pendant.stepDel.bg===G.attenduBg&&G.pendant.bold.bg===G.attenduBg, JSON.stringify(G.pendant));
-t('… avec le curseur « interdit »',
+t('… avec le curseur « interdit »',
   G.pendant.stepDel.cur==='not-allowed'&&G.pendant.bold.cur==='not-allowed', JSON.stringify(G.pendant));
 t('… et ils sont réellement inertes, pas seulement grisés',
   G.pendant.stepDel.dis&&G.pendant.bold.dis, JSON.stringify(G.pendant));
@@ -900,13 +900,13 @@ const M1=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
     deb:Math.round(mx-r.right)};});
 
 t('B1 — la rangée d’item porte DEUX champs (`do` et `expect`)', M1.nInp===2, `${M1.nInp} champ(s)`);
-t('… et ils écrivent chacun le leur, sans « :: » à composer',
+t('… et ils écrivent chacun le leur, sans « :: » à composer',
   M1.do1==='Geste témoin'&&M1.exp1==='30 mg', `do=${M1.do1} / expect=${M1.exp1}`);
 t('… retaper le geste n’EFFACE PAS la réponse attendue', M1.exp2==='30 mg', `expect=${M1.exp2}`);
 t('A4 — plus AUCUNE case à cocher dans l’éditeur', M1.cases===0&&M1.marques>0,
   `${M1.cases} case(s), ${M1.marques} marque(s)`);
 t('B7 — la poignée ⠿ est le PREMIER objet de la rangée', /li-grab/.test(M1.premier), M1.premier);
-t('B2 — le bouton « Réglages » porte son nom (A383 : les outils vivent dans la feuille)', /^Réglages de l’étape \d+$/.test(M1.reg||''), String(M1.reg));
+t('B2 — le bouton « Réglages » porte son nom (A383 : les outils vivent dans la feuille)', /^Réglages de l’étape \d+$/.test(M1.reg||''), String(M1.reg));
 t('… et la rangée ne déborde pas à 320 px', M1.deb<=0, `${M1.deb} px hors de la boîte`);
 await p.setViewportSize({width:390,height:900});
 
@@ -992,7 +992,7 @@ t('le chapeau est UNE liste : la ligne héritée y est une rangée fermée',
   U.heritee===true&&U.ferme===true&&U.memeBoite===true,
   `héritée=${U.heritee} fermée=${U.ferme} même boîte=${U.memeBoite}`);
 t('… et elle se déplace parmi les autres (ordre du pool)', U.deplace===true,
-  `« ${String(U.herTxt).slice(0,28)} » → tête « ${String(U.apresTxt).slice(0,28)} »`);
+  `« ${String(U.herTxt).slice(0,28)} » → tête « ${String(U.apresTxt).slice(0,28)} »`);
 
 /* (9) LES DEUX PORTES ONT LE MÊME GABARIT DE RANGÉE. */
 const PORTE=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));

@@ -133,7 +133,7 @@ for (const [nom, redirige] of [['hébergeur qui NORMALISE (/index.html -> 307 /)
   t('le document en cache n’est PAS une réponse redirigée', etat.docRedirige === false,
     `redirected=${etat.docRedirige} statut=${etat.docStatut}`);
   t('… et c’est bien l’application, pas une page d’erreur', etat.docEstApp === true,
-    `${etat.docOctets} octets, type « ${etat.docType} »`);
+    `${etat.docOctets} octets, type « ${etat.docType} »`);
 
   // Le symptôme lui-même : une seconde navigation est servie PAR le worker depuis ce cache.
   const rechargee = await page.reload({ timeout: 15000 })
@@ -148,7 +148,7 @@ for (const [nom, redirige] of [['hébergeur qui NORMALISE (/index.html -> 307 /)
     })
     .catch(e => ({ erreur: String(e).slice(0, 120) }));
   t('une navigation servie par le worker aboutit', !rechargee.erreur && rechargee.titre === 'Aides cognitives',
-    rechargee.erreur || `titre=« ${rechargee.titre} »`);
+    rechargee.erreur || `titre=« ${rechargee.titre} »`);
   t('… et la page est bien contrôlée par le worker', rechargee.controlee === true);
 
   await ctx.close(); srv.close();
