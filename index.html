@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-D3/zVQISKQ4l9GOgAl4i/pvaKnnYs3lbREJwFdvpNjA='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-G7+fFnKCnJewVJQ7zLSrKy25Gsczwf90EXBLi9Z8WKw='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -12887,7 +12887,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.45.6';
+const APP_VERSION='6.45.7';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -18544,6 +18544,11 @@ function listDel(f,key,i){const u=listItems(f,key)[i];if(!u)return;f.items=poolO
 function listMove(f,key,from,to){const L=listItems(f,key),P=poolOf(f);if(!L[from])return;
   const slots=L.map(it=>P.indexOf(it)),N=L.slice(),[o]=N.splice(from,1);N.splice(Math.max(0,Math.min(to,N.length)),0,o);
   slots.forEach((k,j)=>{P[k]=N[j];});}
+/* A1298 — … ET INSÉRER DES LIGNES APRÈS LA LIGNE i, PAR LEUR IDENTITÉ (le collage d'une liste, A1269). Réécrites par
+   `setList`, les lignes collées prenaient l'identité des lignes suivantes, et ces lignes repartaient sous une identité
+   neuve : l'étape liée au repère d'après (`item.poso`) rappelait la dose collée, et sa note restait à la place. */
+function listIns(f,key,i,arr){const u=listItems(f,key)[i],role=key==='notForget'?'do':V4_ROLE_OF[key];if(!u||!role)return;
+  const P=poolOf(f);P.splice(P.indexOf(u)+1,0,...(arr||[]).map(str=>v4MakeItem(uid('i'),role,str,key==='notForget')));}
 const stepsOf=b=>bItems(b).map(v4ItemToStr);
 /* `syncSteps` A DISPARU À L'ÉTAPE D : il n'y a plus de miroir à régénérer. En laisser un appel
    recréerait un `b.steps` que plus rien ne lit — une donnée morte qui grossirait chaque fiche et
@@ -39300,6 +39305,13 @@ function bindEditorEvents(f){
       if(e.key==='Enter'&&!e.shiftKey&&!e.altKey&&!mod){
         e.preventDefault();
         const suite=a<v.length?v.slice(z):'';
+        /* A1297 — ENTRÉE AU TOUT DÉBUT : l'étape vide naît AU-DESSUS, l'étape reste ce qu'elle est (l'inverse de ⌫, qui retire
+           l'étape vide d'au-dessus). Couper à 0 vidait l'étape — elle gardait sa réponse attendue, son niveau, son registre et
+           ses liens — et son texte partait nu dans l'étape neuve : à l'écran la même chose, dans le modèle deux étapes fausses. */
+        if(a===0&&suite.trim()){if(z>0)setStepStr(b,i,pfx()+suite);
+          bItemAdd(b,i,newStepItem(''));
+          keepAnchor(ancreSi(i),renderEditor,ancreSi(i+1));
+          edUndoMarque(stepFocus(b.id,i+1,0));return;}
         if(suite){setStepStr(b,i,pfx()+v.slice(0,a).replace(/\s+$/,''));}
         bItemAdd(b,i+1,newStepItem(suite.replace(/^\s+/,'')));
         keepAnchor(ancreSi(i),renderEditor);
@@ -39579,7 +39591,9 @@ function bindListEditors(d,rerender){d=d||state.draft;rerender=rerender||renderE
     const k=inp.dataset.key,i=+inp.dataset.idx;if(!Number.isFinite(i))return;
     e.preventDefault();const v=inp.value,a0=inp.selectionStart,z=inp.selectionEnd,_a=edList(d,k).slice(),fin=v.slice(z);
     const pfx=inp.hasAttribute('data-critlist')?(stepIsCrit(_a[i]||'')?'⚠ ':(stepIsVigil(_a[i]||'')?'△ ':'')):'';
-    _a[i]=pfx+v.slice(0,a0)+L[0];_a.splice(i+1,0,...L.slice(1));_a[i+L.length-1]+=fin;edPut(d,k,_a);rerender();
+    const N=L.slice(1);N[N.length-1]+=fin;_a[i]=pfx+v.slice(0,a0)+L[0];
+    if(ED_POOL_KEYS[k]){edPut(d,k,_a);listIns(d,k,i,N);}else{_a.splice(i+1,0,...N);edPut(d,k,_a);}   // A1298 : par identité
+    rerender();
     const j=i+L.length-1,t=main.querySelector('.list-edit :is(input,textarea)[data-key="'+CSS.escape(k)+'"][data-idx="'+j+'"]');
     if(t){t.focus({preventScroll:true});const c=L[L.length-1].length;try{t.setSelectionRange(c,c);}catch(x){}t.scrollIntoView({block:'nearest'});}
     toast(L.length+' lignes collées — ↶ pour annuler.',4000,true);}));
@@ -50913,11 +50927,14 @@ function renderSessHist(){const body=document.getElementById('sessView')||docume
   /* A520 (lot 8) — UNE RANGÉE PAR SESSION, GROUPÉES PAR JOUR (maquette Natif) : point de catégorie, titre, « 14:32 · durée ·
      n étapes cochées », chevron ; les actions (Rouvrir, Compte-rendu, Supprimer) dans le DÉTAIL ouvert d'un tap ; une
      session vive garde « Reprendre » à vue. Les exercices restent dans LEUR groupe (v4.27.0 : jamais mêlés). */
-  const DAY=864e5,j0=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();})();
-  const quand=x=>{const t=x.savedAt||0;return x.live?'En cours':t>=j0?'Aujourd’hui':t>=j0-DAY?'Hier':t>=j0-6*DAY?'Cette semaine'
+  /* A1296 — DES JOURS DU CALENDRIER, PAS DES TRANCHES DE 24 H : le lendemain d'un changement d'heure, minuit moins 24 h
+     tombait à 23 h ou à 1 h de l'avant-veille ou de la veille, et une session de cette heure-là changeait de groupe
+     (« Hier » pour l'avant-veille, « Cette semaine » pour la veille). Même écart que la corbeille (`trashJc`, A1172). */
+  const jc=x=>trashJc(x.savedAt||0,Date.now());
+  const quand=x=>{const t=x.savedAt||0,j=jc(x);return x.live?'En cours':j<=0?'Aujourd’hui':j===1?'Hier':j<=6?'Cette semaine'
     :new Date(t).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());};
   const row=x=>{const f=fiches.find(z=>z.id===x.ficheId),cc=f?catOf(f):null,op=_sessOpen===x.id;
-    const t=x.savedAt||0,proche=t>=j0-6*DAY;
+    const t=x.savedAt||0,proche=jc(x)<=6;
     const nm=glob&&x.ficheTitle?x.ficheTitle:(x.name||'Session');
     const sub=[x.live?'<span class="sess-livetag">● En cours</span>':'',
       // A643 : une SAUVEGARDE d'une session jamais terminée (poste perdu, réseau coupé) le dit.

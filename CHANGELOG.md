@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## [6.45.7] — 2026-12-16
+Chasse aux bugs du 16/12/2026 : trois défauts reproduits et mesurés avant correction (A1296-A1298,
+`docs/decisions/lot-v6-45-7.md`). Rien à faire sur le serveur ; aucun champ du modèle ne change.
+
+- **Une étape gardait ses réglages sans son texte** : dans l'éditeur d'aide, Entrée au tout début d'une étape vidait
+  l'étape (qui gardait sa réponse attendue, son niveau, son registre et ses liens) et envoyait son texte, nu, dans une
+  étape neuve. L'étape vide naît désormais au-dessus et l'étape reste entière (A1297).
+- **Un repère posologique prenait la dose collée** : coller une liste de plusieurs lignes dans une liste de l'aide
+  donnait aux lignes collées l'identité des lignes suivantes ; une étape liée au repère de l'amiodarone rappelait
+  « DOBUTAMINE : 5 µg/kg/min ». Les lignes collées sont désormais de nouvelles lignes, insérées par identité (A1298).
+- **L'historique des sessions au changement d'heure** : le lendemain d'un passage à l'heure d'été ou d'hiver, une
+  session de l'avant-veille à 23 h 30 se rangeait sous « Hier », une de la veille à 0 h 30 sous « Cette semaine ». Les
+  groupes suivent désormais le calendrier, comme la corbeille (A1296).
+- **Témoin** : section `audit-doctrine` « v6.45.7 · A1296-A1298 », 7 contrôles, rouge sur la 6.45.6 (5 échecs), vert
+  sur la 6.45.7.
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.45.6] — 2026-12-16
 L'alarme d'un minuteur notifie à l'heure quand l'application est en arrière-plan (A1295,
 `docs/decisions/lot-v6-45-6.md`). Rien à faire sur le serveur.
@@ -350,16 +367,3 @@ le serveur ; aucun changement du modèle.
 - **« Poser ici » et la ligne de pose passent sous la bande d'en-tête** en défilant, au lieu de la recouvrir.
 - **Non vérifié** : une vraie synchronisation contre un serveur (la cause est lue dans le code, le rendu reproduit à
   la main) ; WebKit, absent du poste, que la CI joue.
-
-## [6.37.1] — 2026-12-13
-Deux retours de l'auteur sur iPhone et tablette après la 6.37.0 (A1251-A1252, `docs/decisions/lot-v6-37-1.md`). Rien à
-faire sur le serveur ; aucun changement du modèle.
-
-- **La ligne de pose ne saute plus au défilement** : elle est posée dans la page, plus sur la fenêtre. Elle défile
-  avec le contenu, « Poser ici » aussi, au lieu d'être recalée une image en retard. D'une destination à la suivante,
-  elle glisse.
-- **Défilement automatique d'un glisser au doigt plus régulier** : la vitesse monte en douceur quand le doigt
-  approche du bord, et elle est la même sur un écran à 120 Hz (elle y doublait).
-- **Éditeur de protocole, bloc ouvert** : toucher le vide du document (entre deux blocs, sous le dernier) referme le
-  bloc et le remet en forme. Le clavier partait, le bloc restait en texte brut.
-- **Non vérifié** : WebKit (absent du poste), la CI le joue ; le ressenti sur un vrai iPhone.
