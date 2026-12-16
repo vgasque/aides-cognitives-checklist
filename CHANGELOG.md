@@ -1,5 +1,30 @@
 # Journal des modifications
 
+## [6.46.0] — 2026-12-16
+Les critères d'entrée d'une aide se rangent en groupes, à règle dite en mots, et portent une valeur (A1305,
+`docs/decisions/lot-v6-46.md`), à la suite de l'audit des critères d'entrée (scores, tableaux, listes). Rien à faire
+sur le serveur ; aucun champ ne part (un champ `grp` s'ajoute).
+
+- **Groupes** : dans l'éditeur, « ＋ Grouper les critères », puis « ＋ Ajouter un groupe « ou » ». Chaque groupe a un
+  titre facultatif et une règle choisie dans une liste fermée : « Tous », « Un seul suffit », « Au moins n parmi m »,
+  « Selon la tranche », « Score » (avec le seuil écrit par l'auteur). Deux groupes à la suite se lisent « ou ». Un seul
+  niveau.
+- **Une valeur à droite** : un critère peut porter un seuil ou des points (« PAS < 90 mmHg ou −30 % »), alignés à
+  droite en lecture, sur la Page et dans l'éditeur.
+- **L'app recopie, elle ne calcule rien** : les critères ne se cochent pas, aucun total, aucun « rempli ». Paragraphe
+  ajouté au § 2 réglementaire (`docs/deploiement-et-conformite.md`), écrit avant le code.
+- **Bugs corrigés** : le compte de « Quand l'utiliser » (et du journal, et du sommaire de l'éditeur) comptait les
+  intertitres comme des critères ; la Page imprimait une case devant un intertitre (« ET », « OU »).
+- **L'IA** : le prompt décrit les groupes (`{"groupe", "regle", "n", "seuil"}` dans `confirmation`) et ne se contredit
+  plus (« un critère cochable par ligne » alors qu'on ne coche pas) ; l'import les lit par `migrate`.
+- **L'aide d'exemple « Anaphylaxie »** prend les critères WAO 2020 : deux groupes, « ou », la valeur d'hypotension.
+- **Mis de côté, à la demande de l'auteur : le score calculé** (cocher des critères pour obtenir un total). Il ferait
+  de l'app un dispositif médical (règle 11 du MDR, classe IIa au moins) ; la piste de l'article 5.5 (fabrication en
+  interne) est notée, à évaluer avant tout code.
+- **Témoins** : `tests.html` (`entryGrpSan`, `entryGroupes`, `entryOf`, `entryRegleTxt`, `entryLignes`, aller-retour
+  par `migrate`) ; `audit-prompt` (le prompt décrit les groupes, sa forme passe `migrate`) ; section « CHAPEAU »
+  d'`audit-doctrine` tenue (les gestes à retenir restent au-dessus de « Démarrer » à 390 × 844).
+- **Non vérifié** : WebKit (absent du poste), un vrai iPhone ; la CI joue WebKit.
 ## [6.45.10] — 2026-12-16
 La veille ne perd plus de parutions quand on ajoute un protocole ou une aide (A1304,
 `docs/decisions/lot-v6-45-10.md`). Rien à faire sur le serveur ; aucun champ du modèle ne change.
@@ -14,7 +39,7 @@ La veille ne perd plus de parutions quand on ajoute un protocole ou une aide (A1
   son élément change ; elle reste citée (20 au plus), comme celles de la HAS et de la SFMU.
 
 ## [6.45.9] — 2026-12-16
-Prendre un bloc pour le déplacer ne fait plus bouger la page (A1303, `docs/decisions/lot-v6-45-9.md`). Rien à faire sur
+Prendre un bloc pour le déplacer ne fait plus bouger la page (A1305, `docs/decisions/lot-v6-45-9.md`). Rien à faire sur
 le serveur ; aucun champ du modèle ne change.
 
 - **Bug corrigé** : au bureau et sur tablette, en déplaçant un bloc d'un protocole ou d'une aide, le bandeau bleu
@@ -383,26 +408,4 @@ modèle.
 - Les flèches ↑ ↓ qui passent d'un bloc ouvert au suivant sautent le média seul.
 - **Ce qui ne change pas** : l'image d'une puce ou d'une case garde « Modifier… » ; un emplacement dont l'image est
   introuvable s'ouvre encore en texte ; le mode Markdown montre toujours la ligne.
-- **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone réel.
-
-## [6.38.0] — 2026-12-14
-Une demande de l'auteur, d'après les planches « Déplacer une puce » (A1257, `docs/decisions/lot-v6-38.md`). Rien à
-faire sur le serveur ; aucun changement du modèle.
-
-- **Une puce se déplace seule**, dans l'éditeur de protocole. À la souris, la puce survolée devient une poignée ⠿ :
-  cliquer la prend, glisser la déplace. Au doigt, un appui long sur une puce la prend ; « Toute la liste », dans le
-  bandeau, prend la liste entière. La puce part avec ses sous-puces, ses lignes de suite et ses images.
-- **Des lignes de pose entre les puces**, dans toutes les listes et à tous les niveaux. La ligne se dessine au retrait
-  de la puce, et son étiquette dit ce qui sera écrit : « en puce », « en sous-puce », « nouvelle liste ». À la fin
-  d'une sous-liste, viser à gauche ou à droite choisit le niveau.
-- **Un texte entre dans une liste en devenant une puce.** Un paragraphe posé entre deux puces devient une puce, sur
-  une ligne de niveau 2 une sous-puce. Il prend les points ou les numéros de la liste, qui se renumérote.
-- **Une puce sortie de sa liste reste une puce** : entre deux paragraphes elle ouvre une liste d'un élément, contre une
-  liste elle la rejoint. Une liste n'est jamais coupée.
-- **Plusieurs blocs à la fois** restent ensemble et dans leur ordre : trois paragraphes donnent trois puces, une liste
-  prise avec eux garde ses sous-puces. Si la sélection porte un titre, un tableau ou un encadré, elle ne se pose
-  qu'entre les blocs et le bandeau le dit.
-- Un seul ↶ rend tout.
-- **Limites** : on prend une puce ou la liste, pas plusieurs puces d'une même liste ; pas de puce d'encadré ni de
-  liste dans une case de tableau ; au clavier seul, on ne peut pas encore prendre une puce.
 - **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone réel.

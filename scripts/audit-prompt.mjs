@@ -37,6 +37,11 @@ const r=await p.evaluate(()=>{
     poso:A.listOf(f,'posology').length, promptLen:P.length,
     ditBulle:/en GRIS, dans une BULLE/.test(P), ditBudget:/BUDGETS/.test(P),
     ditPeuTexte:/PEU DE TEXTE/.test(P), ditDisc:/"discriminant"/.test(P), ditOnDue:/"onDue"/.test(P),
+    /* A1305 — les groupes de critères : le prompt les décrit, et la forme qu'il montre passe `migrate` sans perte. */
+    ditGroupes:/"regle"/.test(P)&&/"groupe"/.test(P),
+    grp:(()=>{const g=A.migrate({title:'x',confirmation:[{groupe:'',regle:'n',n:2},'FR :: ≥ 22/min','PAS :: ≤ 100 mmHg','Conscience altérée',{groupe:'Score',regle:'score',seuil:'≥ 3'},'Coma :: 1']});
+      const E=A.entryOf(g);return E.n===4&&E.groupes.length===2&&E.groupes[0].h.grp.n===2&&E.groupes[0].l[0].expect==='≥ 22/min'
+        &&A.entryRegleTxt(E.groupes[0].h.grp,E.groupes[0].l.length)==='Au moins 2 parmi 3'&&E.groupes[1].h.grp.s==='≥ 3';})(),
     /* v4.77.0 — les libellés de minuteurs et de compteurs ne servent pas qu'À L'INSTANT : ils
        nomment les repères du JOURNAL DES ACTIONS et les compteurs du COMPTE-RENDU, relus hors
        contexte et parfois par quelqu'un qui n'était pas là. Une IA qui l'ignore produit
@@ -114,6 +119,7 @@ if(r.parse){
   t('le prompt EXPLIQUE l’effet visuel de « :: »', r.ditBulle===true);
   t('… énonce des budgets de longueur chiffrés', r.ditBudget&&r.ditPeuTexte);
   t('… documente "discriminant" et "onDue"', r.ditDisc&&r.ditOnDue);
+  t('… décrit les groupes de critères (A1305), et leur forme passe migrate', r.ditGroupes&&r.grp);
 
   t('… dit que les libellés de minuteurs/compteurs se relisent APRÈS le soin', r.ditJournal===true);
   t('le prompt DOCUMENTE les jalons de boucle ("milestones") et interdit d’inventer un seuil', r.ditJalon===true);
