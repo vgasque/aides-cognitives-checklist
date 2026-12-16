@@ -17516,6 +17516,36 @@ await sec('Éditeur · A1243-A1250 clavier d’un bloc à l’autre, focus aprè
     await ctx.close();}
 });
 
+/* ══ A1303 — PRENDRE UN BLOC NE DÉPLACE RIEN ══════════════════════════════════════════════════════════════════════════
+   Le bandeau « Déplacement » flotte (ancre collante de hauteur nulle, boîte qui pend au-dessus), la marque « en
+   déplacement » est posée sur l'anneau, la place d'« Ajouter un bloc » est gardée en bas de page, et le premier titre
+   n'a plus de marge haute au repos. Témoin : AUCUN bloc ne bouge à l'écran au moment de prendre — en haut de page
+   (le bandeau poussait de ~76 px), au milieu, en bas (la page raccourcissait), dans un protocole et dans une aide.
+   Vérifié capable d'échouer sur la v6.45.8 (bandeau +64 px, marque +21, bas de page +32). */
+await sec('Éditeur · A1303 prendre un bloc ne déplace rien (bandeau flottant, marque sur l’anneau)', async () => {
+  const B=Array.from({length:30},(_,i)=>i%6===0?`# Titre ${i}`:`Paragraphe numéro ${i}, un peu de texte pour avoir une ligne.`).join('\n\n');
+  for(const [w,h] of [[1280,900],[1024,768]]){
+    const page=await br.newPage({viewport:{width:w,height:h}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    await page.evaluate(async B=>{try{localStorage.removeItem('ac-mdlive');}catch(e){}const id='p1303'+Math.random().toString(36).slice(2,6);protocols.push(migrateProtocol({id,title:'Témoin A1303',body:B}));await openProtocolEdit(id);await __acCalme(600);},B);
+    for(const sc of [0,400,99999]){
+      await page.evaluate(s=>scrollTo(0,s),sc);await calme(page,300);
+      const r=await page.evaluate(async()=>{const vis=[...document.querySelectorAll('#mdDoc .mdb')].filter(b=>{const q=b.getBoundingClientRect();return q.top>140&&q.bottom<innerHeight-40;});
+        const n=+vis[1].dataset.mdb,on=+vis[vis.length-1].dataset.mdb,pos=()=>[n,on].map(i=>document.querySelector(`#mdDoc .mdb[data-mdb="${i}"]`).getBoundingClientRect().top);
+        const a=pos();document.querySelector(`#mdDoc [data-mdbgrab="${n}"]`).click();await __acCalme(150);document.querySelector('.popmenu [data-pickopt="mv"]').click();await __acCalme(400);
+        document.querySelectorAll('.grabbed').forEach(g=>g.getAnimations().forEach(x=>x.finish()));const b=pos(),bx=(document.querySelector('#mdDoc .ed-grab .eg-b')||document.querySelector('#mdDoc .ed-grab')).getBoundingClientRect();
+        document.querySelector('[data-mdbgrabx]').click();await __acCalme(300);
+        return {d:b.map((y,i)=>Math.round(y-a[i])),ban:Math.round(bx.top),hdr:Math.round(document.querySelector('header.bar').getBoundingClientRect().bottom)};});
+      t(`A1303 · protocole ${w} px, défilé à ${sc} : prendre un bloc ne déplace ni lui ni ce qui suit ; le bandeau reste sous l’en-tête`,r.d.every(x=>Math.abs(x)<=1)&&r.ban>=r.hdr,JSON.stringify(r));}
+    await page.evaluate(async()=>{await openEdit(fiches[0].id);await __acCalme(600);scrollTo(0,0);});await calme(page,300);
+    const a=await page.evaluate(async()=>{const b=[...document.querySelectorAll('[data-lgrab]')].find(x=>x.offsetParent&&x.getBoundingClientRect().top>140);
+      const y=()=>[...document.querySelectorAll('#main h1.ed-ttl, #main .ed-ident, #main [data-lgrab]')].filter(x=>x.offsetParent).slice(0,6).map(x=>x.getBoundingClientRect().top);
+      const y0=y();b.click();await __acCalme(400);document.querySelectorAll('.grabbed').forEach(g=>g.getAnimations().forEach(x=>x.finish()));const y1=y();
+      return {pris:!!document.querySelector('#main .ed-grab'),d:y1.map((v,i)=>Math.round(v-y0[i]))};});
+    t(`A1303 · aide ${w} px, en haut de page : prendre un critère ne déplace ni le titre, ni l’identité, ni les rangées`,a.pris&&a.d.length>=4&&a.d.every(x=>Math.abs(x)<=1),JSON.stringify(a));
+    await page.close();}
+});
+
 /* ══ A1242 — LE MÉDIA D'UN ÉLÉMENT DE LISTE SE DÉPLACE ; UNE CASE VERS UNE AUTRE DU MÊME TABLEAU ══════════════════════ */
 await sec('Éditeur · A1242 glisser l’image d’une puce (puce, case, entre les blocs) ; une case vers une autre du même tableau', async () => {
   const page=await br.newPage({viewport:{width:1280,height:900}});
