@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-REseFHUZwuzevYK+5Xa2cJbN8pxw9nFbTG6bQaaJiMs='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-D3/zVQISKQ4l9GOgAl4i/pvaKnnYs3lbREJwFdvpNjA='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -12887,7 +12887,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.45.5';
+const APP_VERSION='6.45.6';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -20736,15 +20736,52 @@ function flashScreen(){const sf=document.getElementById('screenFlash');if(sf){sf
 function flash(id){const el=document.getElementById('tmcard-'+id);if(el){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1500);}flashScreen();announce('Minuteur terminé : '+((Runtime.timers[id]&&Runtime.timers[id].label)||'minuteur'));}
 // Annonce un évènement aux lecteurs d'écran via la zone aria-live (sans rien afficher).
 function announce(msg){const z=document.getElementById('srLive');if(!z)return;z.textContent='';setTimeout(()=>{z.textContent=msg;},30);}
-// Notification SYSTÈME (si autorisée) — fonctionne même app en arrière-plan.
+// Notification SYSTÈME (si autorisée) — quand l'app est en arrière-plan.
 /* A659 : par le SERVICE WORKER d'abord (`showNotification`) — Chrome Android refuse `new Notification()`
    dans une page, et l'erreur était avalée : aucune notification ne partait. Le clic revient par
-   `notificationclick` (sw.js) → message `notif-open`. Le constructeur reste le repli (bureau sans SW). */
-function osNotify(title,body,ficheId){try{if(!('Notification'in window)||Notification.permission!=='granted')return;
-  const opt={body,tag:'ac-'+(ficheId||'t'),renotify:true,data:{fid:ficheId||''}};
+   `notificationclick` (sw.js) → message `notif-open`. Le constructeur reste le repli (bureau sans SW).
+   A1295 : `k` est la clé d'UNE échéance (`alarmKey`) ; le worker a pu la montrer déjà (`alarmPlan`) — on ne la redouble pas. */
+function osNotify(title,body,ficheId,k){try{if(!('Notification'in window)||Notification.permission!=='granted')return;
+  const tag='ac-'+(ficheId||'t'),opt={body,tag,renotify:true,data:{fid:ficheId||'',k:k||''}};
   const direct=()=>{try{const n=new Notification(title,opt);n.onclick=()=>{try{window.focus();}catch(e){}if(ficheId)openRead(ficheId);n.close();};}catch(e){}};
-  if('serviceWorker'in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(title,opt)).catch(direct);
+  if('serviceWorker'in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>
+    (k&&r.getNotifications?r.getNotifications({tag}):Promise.resolve([])).then(l=>{if(k&&l.some(n=>(n.data||{}).k===k))return;return r.showNotification(title,opt);})).catch(direct);
   else direct();}catch(e){}}
+/* A1295 — L'ALARME N'ATTEND PAS LE RETOUR DANS L'APP. La notification naissait du tick de la page (`setInterval`,
+   300 ms) : app en arrière-plan, le navigateur ralentit ce tick (une fois par minute au mieux sur Chrome) ou fige la
+   page (iPhone), et l'échéance n'était constatée qu'au RETOUR — la notification se posait alors sur l'app qu'on venait
+   de rouvrir. Trois parades, sans rien qui sorte de l'appareil :
+   1. au passage en arrière-plan, les échéances à venir (30 min, 24 au plus) partent au SERVICE WORKER, qui les montre
+      à l'heure (`alarm-plan`, sw.js) — un retour au premier plan les annule ;
+   2. la page arme un minuteur UNIQUE sur la prochaine échéance (`alarmArm`) : un `setTimeout` neuf échappe au
+      ralentissement des minuteurs enchaînés, et réveille `tickAll` à l'heure ;
+   3. une échéance constatée en arrière-plan attend `ALARM_GRACE` avant de notifier : si la page redevient visible
+      entre-temps (c'est un retour, pas une absence), la capsule et la banderole suffisent — plus de notification
+      posée sur l'app qu'on rouvre.
+   ⚠ LIMITE : une page FIGÉE (PWA d'iPhone en arrière-plan) ne fait plus rien tourner, worker compris ; seule une
+   notification poussée par un serveur (Web Push) la réveillerait — non construit, ce serait une sortie de données. */
+const ALARM_HORIZON=30*60000,ALARM_MAX=24,ALARM_GRACE=700;
+function sessionsVives(){const v=Object.values(liveSessions);
+  if(Runtime&&Runtime.started&&Runtime.essai&&Runtime.fiche&&v.indexOf(Runtime)<0)v.push(Runtime);return v;}
+const alarmKey=(R,t,at)=>(R.ficheId||'t')+'|'+t.id+'|'+Math.round(at);
+const alarmTitre=t=>{const nom=tmName(t),a=String(t.onDue||'').trim();return '⏰ '+(a?nom+' — '+a:nom)+' — terminé';};
+function alarmPlan(now){const out=[];
+  sessionsVives().forEach(R=>{const ft=R.fiche?(R.fiche.title||'Aide cognitive'):'Aide cognitive';
+    Object.values(R.timers||{}).forEach(t=>{if(!(t&&t.type==='interval'&&t.running&&t.seconds>0))return;
+      const per=t.seconds*1000;let at=t.lastStart+per-t.elapsedMs;if(!(at>now))return;
+      for(let i=0;i<(t.autoloop?ALARM_MAX:1)&&at<=now+ALARM_HORIZON;i++,at+=per)
+        out.push({at,title:alarmTitre(t),body:ft,fid:R.ficheId||'',k:alarmKey(R,t,at)});});});
+  return out.sort((a,b)=>a.at-b.at).slice(0,ALARM_MAX);}
+let _alTo=null;
+function alarmArm(){clearTimeout(_alTo);_alTo=null;if(document.visibilityState!=='hidden')return;
+  const p=alarmPlan(Date.now());if(!p.length)return;
+  _alTo=setTimeout(()=>{_alTo=null;tickAll();alarmArm();},Math.max(0,p[0].at-Date.now())+20);}
+function alarmSw(plan){try{if(!('serviceWorker'in navigator)||!navigator.serviceWorker.controller)return;
+  if(plan.length&&!('Notification'in window&&Notification.permission==='granted'))return;
+  navigator.serviceWorker.controller.postMessage({type:'alarm-plan',plan});}catch(e){}}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'){alarmArm();alarmSw(alarmPlan(Date.now()));}
+  else{clearTimeout(_alTo);_alTo=null;alarmSw([]);}});
 // Banderole in-app (toast) cliquable -> ouvre la fiche concernée. Empilable, auto-disparition.
 function showBanner(ficheId,fTitle,tLabel){const host=document.getElementById('alerts');if(!host)return;
   const el=document.createElement('div');el.className='alert-toast';el.dataset.fid=ficheId||'';
@@ -20866,7 +20903,7 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden){if(AC)_acAbsent=true;}else if(_acAbsent){_acAbsent=false;_acDoute=true;}
   if(_metro&&_metro.tic)_metro.tic();});
 ['touchend','click'].forEach(ev=>document.addEventListener(ev,audioNeuf,true));
-function onTimerFired(R,t){beep();
+function onTimerFired(R,t,at){beep();
   const activeVisible=(R===Runtime)&&state.view==='read'&&document.visibilityState!=='hidden';
   const ft=R.fiche?(R.fiche.title||'Aide cognitive'):'Aide cognitive';
   /* K7 : l'alarme annonce L'ACTION quand l'auteur l'a écrite (`onDue`), le NOM sinon. Une alarme
@@ -20885,7 +20922,10 @@ function onTimerFired(R,t){beep();
     // d'écran, INVISIBLE à l'écran : la règle 11 (le mode crise ne s'interrompt pas) est
     // respectée, rien ne bouge et rien ne se pose par-dessus la checklist.
     announce('Minuteur terminé : '+tl+' — '+ft);
-    if(document.visibilityState==='hidden')osNotify('⏰ '+tl+' — terminé',ft,R.ficheId);}}
+    /* A1295 : une échéance constatée en arrière-plan attend `ALARM_GRACE` — si la page redevient visible, c'est un
+       retour (page figée qui se réveille), et la notification se serait posée sur l'app qu'on rouvre. */
+    if(document.visibilityState==='hidden'){const k=alarmKey(R,t,at);
+      setTimeout(()=>{if(document.visibilityState==='hidden')osNotify('⏰ '+tl+' — terminé',ft,R.ficheId,k);},ALARM_GRACE);}}}
 // Reprise d'un intervalle DÉJÀ TERMINÉ (non bouclé) = nouveau cycle (repart du plein).
 /* ⚠ L'ACQUITTEMENT NE SURVIT PAS À UN NOUVEAU DÉPART (v5.6) : relancé puis échu = NOUVELLE alarme.
    Le drapeau tombe aux DEUX points qui remettent en marche (armer, RAZ), et nulle part ailleurs. */
@@ -21124,11 +21164,9 @@ function tickAll(){
   /* A707 : l'ESSAI d'un brouillon (K5) n'entre pas dans `liveSessions` — ses minuteurs ne sonnaient ni ne bouclaient,
      alors qu'il existe pour vérifier qu'un cycle sonne au bon moment. Et un minuteur d'intervalle SANS durée
      (champ vidé dans l'éditeur) ne sonne pas : il « échéait » 3,3 fois par seconde, sans fin. */
-  const vifs=Object.values(liveSessions);
-  if(Runtime&&Runtime.started&&Runtime.essai&&Runtime.fiche&&vifs.indexOf(Runtime)<0)vifs.push(Runtime);
-  vifs.forEach(R=>{Object.values(R.timers).forEach(t=>{if(t.type==='interval'&&t.running&&t.seconds>0){const per=t.seconds*1000||1;const within=t.elapsedMs+(now-t.lastStart);
+  sessionsVives().forEach(R=>{Object.values(R.timers).forEach(t=>{if(t.type==='interval'&&t.running&&t.seconds>0){const per=t.seconds*1000||1;const within=t.elapsedMs+(now-t.lastStart);
     tmPreWatch(R,t,now);
-    if(within>=per){const comp=Math.floor(within/per);t.cycles+=comp;const left=within-comp*per;if(t.autoloop){t.elapsedMs=0;t.lastStart=now-left;}else{t.running=false;t.elapsedMs=per;t.lastStart=0;t.endAt=now-left;}onTimerFired(R,t);fired=R;}
+    if(within>=per){const comp=Math.floor(within/per);t.cycles+=comp;const left=within-comp*per;if(t.autoloop){t.elapsedMs=0;t.lastStart=now-left;}else{t.running=false;t.elapsedMs=per;t.lastStart=0;t.endAt=now-left;}onTimerFired(R,t,now-left);fired=R;}
     tmDebNote(t);}});});   // A1234
   if(fired)persistLive(fired,true,true);
   if(state.view==='read'&&Runtime.fiche){refreshTimersDOM(now);paintCnAgo(now);tmReflow(now);paintWitness();if(Runtime.started)momWatch();
