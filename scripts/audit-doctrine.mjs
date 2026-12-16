@@ -5977,7 +5977,8 @@ await sec('v5.6 · « ＋ Ajouter » depuis un champ focalisé', async () => {
   for(const [nom,k] of [['surveillances','verify'],['quand l\'utiliser','confirmation'],
                         ['références','sources'],['diagnostics différentiels','differentials'],
                         ['repères posologiques','posology']]){
-    await essai(nom,`textarea[data-key="${k}"]`,`[data-add="${k}"]`,
+    // A1306 : l'Anaphylaxie d'exemple a des groupes — « Quand l'utiliser » ajoute alors par le « ＋ » d'un groupe.
+    await essai(nom,`textarea[data-key="${k}"]`,k==='confirmation'?`[data-add="${k}"],[data-egcrit]`:`[data-add="${k}"]`,
       new Function('return edList(state.draft,"'+k+'").length'));
   }
   await essai('« Ne pas oublier »','.ed-forget input:not([disabled])','[data-fgadd]',

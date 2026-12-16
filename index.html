@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-KQzYjtjgFvON4f+KaEH0LPZo1DR1smsIGkqeQt6LVg4='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-rhatYEzI4L5ABW7Q3NnHTPHCKHvUYPIkSfwQRu0cnVA='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -6458,9 +6458,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .le-grp{background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);padding:0 8px 0 12px}
   .le-grp>.li{min-height:52px;margin:0}
   .le-grp>.li+.li,.le-grp>.add-line{border-top:1px solid var(--line)}
-  .le-grp>.add-line{display:flex;align-items:center;width:100%;min-height:48px;margin:0;padding:0 4px;border-left:0;border-right:0;border-bottom:0;border-radius:0;
+  :is(.le-grp,.crg-foot,.crg-gf)>.add-line{display:flex;align-items:center;width:100%;min-height:48px;margin:0;padding:0 4px;border-left:0;border-right:0;border-bottom:0;border-radius:0;
     background:none;color:var(--act);font-weight:600;text-align:left}
-  .le-grp>.add-line:hover{background:none;text-decoration:underline}
+  :is(.le-grp,.crg-foot,.crg-gf)>.add-line:hover{background:none;text-decoration:underline}
   .le-foot{margin:6px 16px 0;font-size:var(--t-meta);color:var(--ink-2)}
   .le-grp .ed-ic.del{width:32px;height:32px;min-width:32px;border:0;border-radius:999px;background:var(--amb-2);color:var(--ink-2)}
   :is(body.view-edit) :is(.ed-ident,.ed-card){box-shadow:none}
@@ -7085,9 +7085,21 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .list-edit .li.li-in{padding-left:18px;box-shadow:inset 2px 0 0 var(--line-strong)}
   .list-edit .li.li-in:focus-within{padding-left:24px}
   .list-edit .li.li-gh textarea[data-key],.list-edit .li.li-gh .li-rd{font-weight:700}
-  .list-edit .li .le-ou{flex:1 1 100%;display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
-  .list-edit .li .le-ou::before,.list-edit .li .le-ou::after{content:"";flex:1;border-top:1px solid var(--line-strong)}
-  .list-edit .li select.crg-sel{flex:none;min-height:40px;max-width:100%;padding:0 10px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:16px;font-weight:600}
+  /* A1306 : « ou » et « Sans groupe » entre les rangées (plus dedans : le focus d'un en-tête les teintait) ; les réglages d'un
+     groupe sur une ligne à eux, au bord du titre (poignée 32 + écart 8) ; ses critères en retrait, le filet du groupe à gauche,
+     jusqu'à son « ＋ Ajouter un critère ». */
+  .le-grp>.le-ou{display:flex;align-items:center;gap:8px;margin:0;padding:8px 0 4px;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
+  .le-grp>.le-ou::before,.le-grp>.le-ou::after{content:"";flex:1;border-top:1px solid var(--line-strong)}
+  .le-grp>.le-sg{margin:0;padding:12px 0 0;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
+  .list-edit .li .crg-ctl{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;padding-bottom:8px}
+  .list-edit .li .li-grab~.crg-ctl{padding-left:40px}
+  .list-edit .le-grp :is(.crg-off,.crg-tout){flex:none;min-height:40px;padding:0 8px;border:0;border-radius:var(--r-2);background:none;color:var(--ink-2);font:inherit;font-size:var(--t-body);font-weight:600}
+  .list-edit .le-grp :is(.crg-off,.crg-tout):hover{background:none;text-decoration:underline}
+  .le-grp>:is(.crg-foot,.crg-gf){display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
+  .le-grp>:is(.crg-foot,.crg-gf)>.add-line{flex:1;width:auto;border-top:0}
+  .le-grp>.crg-gf{padding-left:18px;box-shadow:inset 2px 0 0 var(--line-strong)}
+  .le-grp>.crg-gf>.add-line.crg-addc{min-height:44px}
+  .list-edit .li select.crg-sel{flex:none;width:auto;min-height:40px;max-width:100%;padding:0 10px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:16px;font-weight:600}
   .list-edit .li .crg-nl{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:var(--t-body);color:var(--ink-2)}
   .list-edit .li input.crg-n{flex:none;width:64px;min-height:40px;padding:0 8px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);font-size:16px;text-align:center}
   .list-edit .li input.crg-s{flex:1 1 100%;padding:8px 10px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);font-size:16px}
@@ -12938,7 +12950,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.46.0';
+const APP_VERSION='6.46.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -18613,6 +18625,9 @@ function listDel(f,key,i){const u=listItems(f,key)[i];if(!u)return;f.items=poolO
 function listMove(f,key,from,to){const L=listItems(f,key),P=poolOf(f);if(!L[from])return;
   const slots=L.map(it=>P.indexOf(it)),N=L.slice(),[o]=N.splice(from,1);N.splice(Math.max(0,Math.min(to,N.length)),0,o);
   slots.forEach((k,j)=>{P[k]=N[j];});}
+/* A1306 : la liste réécrite d'un coup, par identité — `N` est l'ordre voulu ; une ligne absente de `N` quitte le pool. */
+function listReorder(f,key,N){const L=listItems(f,key),keep=new Set(N);f.items=poolOf(f).filter(it=>keep.has(it)||L.indexOf(it)<0);
+  const P=poolOf(f),slots=listItems(f,key).map(it=>P.indexOf(it));slots.forEach((k,j)=>{if(N[j])P[k]=N[j];});}
 /* A1298 — … ET INSÉRER DES LIGNES APRÈS LA LIGNE i, PAR LEUR IDENTITÉ (le collage d'une liste, A1269). Réécrites par
    `setList`, les lignes collées prenaient l'identité des lignes suivantes, et ces lignes repartaient sous une identité
    neuve : l'étape liée au repère d'après (`item.poso`) rappelait la dose collée, et sa note restait à la place. */
@@ -18645,6 +18660,17 @@ function entryGroupes(items){
   out.n=out.hors.length+out.groupes.reduce((a,g)=>a+g.l.length,0);
   return out;}
 const entryOf=f=>entryGroupes(listItems(f,'confirmation'));
+/* A1306 — DÉGROUPER, DÉPLACER UN GROUPE ENTIER (PURES, testées, sur la liste des items de « Quand l'utiliser »). Un groupe est
+   POSITIONNEL (A1305) : un en-tête déplacé seul laissait ses critères au groupe d'avant, un en-tête retiré seul les y versait.
+   `entrySpan` : l'en-tête et ses critères ; `entryMoveSpan` : déplacer ce bloc (`to` = l'interstice, compté avant retrait) ;
+   `entryDegrouper` : retirer l'en-tête, ses critères rejoignent « Sans groupe » (avant le premier groupe), dans leur ordre. */
+function entrySpan(L,i){if(!L[i]||!L[i].grp)return 1;let j=i+1;while(j<L.length&&!(L[j]&&L[j].grp))j++;return j-i;}
+function entryMoveSpan(L,from,n,to){const N=L.slice();if(to>=from&&to<=from+n)return N;
+  const s=N.splice(from,n);N.splice(to>from?to-n:to,0,...s);return N;}
+function entryDegrouper(L,i){if(!L[i]||!L[i].grp)return L.slice();const n=entrySpan(L,i),m=L.slice(i+1,i+n),R=L.slice(0,i).concat(L.slice(i+n));
+  const h=R.findIndex(it=>it&&it.grp);R.splice(h<0?R.length:h,0,...m);return R;}
+/* Le groupe qui reçoit une ligne posée dans l'interstice i (avant L[i]) : l'en-tête le plus proche au-dessus, -1 = sans groupe. */
+function entryGrpAt(L,i){for(let j=Math.min(i,L.length)-1;j>=0;j--)if(L[j]&&L[j].grp)return j;return -1;}
 const entryValSuffix=el=>{const li=el&&el.closest&&el.closest('.li'),v=li&&li.querySelector('input[data-lval]');const t=v?v.value.trim():'';return t?' :: '+t:'';};
 // La règle en mots, sur la pastille (PURE, testée). M est compté sur les lignes écrites, N et le seuil sont de l'auteur.
 function entryRegleTxt(g,m){const r=g&&g.r;
@@ -37198,18 +37224,33 @@ function listEditor(legend,hint,key,arr,ordered,opts){opts=opts||{};const INV=LE
   /* A1305 : « Quand l'utiliser » écrit aussi ses groupes (en-tête : titre, règle ; critère : texte, valeur). Le champ du
      critère ne montre que son texte ; la valeur a son champ, recomposé « texte :: valeur » à la frappe (`entryValSuffix`). */
   const _eIts=key==='confirmation'?listItems(state.draft||{},'confirmation'):null;let _eDans=false,_eNg=0;
+  /* A1306 : les groupes se déplacent ENTIERS et chaque interstice dit le groupe qui reçoit — « Sans groupe », « Dans « … » ». */
+  const _eGr=!!(_eIts&&_eIts.some(it=>it.grp)),_eTient=_eIts&&edGrabInList(key)?_eIts[state.edGrab.i]:null;
+  const _eNom=j=>{let t=glMot(String(_eIts[j].do||''));if(t.length>24)t=t.slice(0,23).trimEnd()+'…';return t?'«\u00a0'+t+'\u00a0»':'le groupe '+_eIts.slice(0,j+1).filter(x=>x.grp).length;};
+  const _eSlot=_eTient?(i=>{const L=_eIts,g=state.edGrab.i,p=entryGrpAt(L,i);
+    if(_eTient.grp){const n=entrySpan(L,g);if(i===g||i===g+n||(i<L.length&&!L[i].grp))return null;
+      return p<0?'En premier groupe':'Après '+_eNom(p);}
+    const deb=i===0||p===i-1,fin=i===L.length||L[i].grp;
+    return (p<0?'Sans groupe':'Dans '+_eNom(p))+(deb&&!fin?' · en tête':fin&&!deb?' · en fin':'');}):null;
   const rows=edGrabRows(key,_src,(v,i)=>{const crit=opts.crit&&(stepIsCrit(v)||stepIsVigil(v));let _tv=opts.crit?stepText(v):v;
   const _eIt=_eIts&&_eIts[i],_eGh=!!(_eIt&&_eIt.grp);let _eCls='',_eAv='',_eAp='';
+  let _eApres='';
   if(_eIts){if(_eGh){_eDans=true;_eNg++;}
+    if(!_eGh&&!i&&_eGr)_eAv='<p class="le-sg">Sans groupe</p>';
+    /* A1306 : au pied de chaque groupe, « ＋ Ajouter un critère » qui écrit DANS ce groupe, et « Dégrouper » (gardés pendant
+       un déplacement : prendre ne déplace rien, A1303). Sur la ligne des réglages, « Dégrouper » passait seul à la ligne au téléphone. */
+    if(_eGr&&(_eDans||_eGh)&&(i+1>=_eIts.length||(_eIts[i+1]&&_eIts[i+1].grp))){const h=entryGrpAt(_eIts,i+1);
+      _eApres=`<div class="crg-gf"><button type="button" class="add-line crg-addc" data-egcrit="${h}">＋ Ajouter un critère</button><button type="button" class="crg-off" data-egoff="${h}" title="Retire le groupe, ses critères restent sans groupe">Dégrouper</button></div>`;}
     if(_eGh){const g=_eIt.grp;_eCls=' li-gh';_tv=String(_eIt.do||'');
       _eAv=_eNg>1?'<p class="le-ou" aria-hidden="true">ou</p>':'';
-      _eAp=`<select class="crg-sel" data-egr="${i}" aria-label="Règle du groupe ${_eNg}">${ENTRY_REGLES.map(r=>`<option value="${r}"${g.r===r?' selected':''}>${ENTRY_REGLE_LBL[r]}</option>`).join('')}</select>`
+      _eAp=`<span class="crg-ctl"><select class="crg-sel" data-egr="${i}" aria-label="Règle du groupe ${_eNg}">${ENTRY_REGLES.map(r=>`<option value="${r}"${g.r===r?' selected':''}>${ENTRY_REGLE_LBL[r]}</option>`).join('')}</select>`
         +(g.r==='n'?`<label class="crg-nl">au moins <input type="number" class="crg-n" data-egn="${i}" min="1" max="20" inputmode="numeric" value="${g.n||2}" aria-label="Au moins combien de critères"></label>`:'')
-        +(g.r==='score'?`<input type="text" class="crg-s" data-egs="${i}" value="${esc(g.s||'')}" placeholder="seuil : difficile si ≥ 3" aria-label="Seuil du score">`:'');}
+        +(g.r==='score'?`<input type="text" class="crg-s" data-egs="${i}" value="${esc(g.s||'')}" placeholder="seuil : difficile si ≥ 3" aria-label="Seuil du score">`:'')
++'</span>';}
     else{const cr=stepCR(stepText(v));_tv=cr.c;_eCls=_eDans?' li-in':'';
       _eAp=(cr.r?`<span class="li-vr" aria-hidden="true">${esc(cr.r)}</span>`:'')
         +`<input type="text" class="li-val" data-lval="${i}" value="${esc(cr.r||'')}" placeholder="Valeur : seuil, points… (facultatif)" aria-label="Valeur du critère ${i+1} (seuil, points…)">`;}}
-  return `<div class="li${crit?' li-vigil':''}${LI_MD.test(_tv)?' li-md':''}${_eCls}${edGrabClsL(key,i)}" data-i="${i}">${_eAv}${edGrabHandleL(key,i,_src.length,_eGh?'le groupe':'la ligne')}${ordered?`<span class="li-num">${String(i+1).padStart(2,'0')}</span>`:''}<div class="li-rd" data-lrd aria-hidden="true">${liRdHtml(_tv)}</div><textarea rows="1" class="ta1" data-key="${key}" data-idx="${i}"${opts.crit?' data-critlist':''} placeholder="${_eGh?'Titre du groupe (facultatif)':'…'}" aria-label="${esc(legend)} — ${_eGh?'titre du groupe '+_eNg:'ligne '+(i+1)}"${opts.more?` aria-describedby="lm-${key}"`:''}>${esc(_tv)}</textarea>${_eAp}<span class="li-tools">${boldBtnHtml()}${opts.crit?`<button type="button" class="ed-ic${crit?' vig':''}" data-lcrit="${i}" data-lkey="${key}" title="${crit?'Repère à VÉRIFIER (carte ambre : risque d’erreur — dose, dilution, voie) — toucher : normal':'Repère normal — toucher : à vérifier (carte ambre)'}">△</button>`:''}<span class="li-sp"></span><button type="button" class="ed-ic del" data-rm="${key}" data-idx="${i}" aria-label="Supprimer la ligne">×</button></span>${opts.note?`<input type="text" class="li-note-in" data-lnote="${i}" value="${esc((roleItems(state.draft||{},'dose')[i]||{}).note||'')}" placeholder="Préparation, dilution, administration (facultatif)" aria-label="${esc(legend)} — détail de la ligne ${i+1}">`:''}</div>`;});/* Le CHAPEAU porte son compte « n/4 » à droite du titre, et la porte dit ce qu'il RESTE :
+  return `${_eAv}<div class="li${crit?' li-vigil':''}${LI_MD.test(_tv)?' li-md':''}${_eCls}${edGrabClsL(key,i)}" data-i="${i}">${edGrabHandleL(key,i,_src.length,_eGh?'le groupe':'la ligne')}${ordered?`<span class="li-num">${String(i+1).padStart(2,'0')}</span>`:''}<div class="li-rd" data-lrd aria-hidden="true">${liRdHtml(_tv)}</div><textarea rows="1" class="ta1" data-key="${key}" data-idx="${i}"${opts.crit?' data-critlist':''} placeholder="${_eGh?'Titre du groupe (facultatif)':'…'}" aria-label="${esc(legend)} — ${_eGh?'titre du groupe '+_eNg:'ligne '+(i+1)}"${opts.more?` aria-describedby="lm-${key}"`:''}>${esc(_tv)}</textarea>${_eAp}<span class="li-tools">${boldBtnHtml()}${opts.crit?`<button type="button" class="ed-ic${crit?' vig':''}" data-lcrit="${i}" data-lkey="${key}" title="${crit?'Repère à VÉRIFIER (carte ambre : risque d’erreur — dose, dilution, voie) — toucher : normal':'Repère normal — toucher : à vérifier (carte ambre)'}">△</button>`:''}<span class="li-sp"></span><button type="button" class="ed-ic del" data-rm="${key}" data-idx="${i}" aria-label="${_eGh?'Dégrouper (les critères restent)':'Supprimer la ligne'}">×</button></span>${opts.note?`<input type="text" class="li-note-in" data-lnote="${i}" value="${esc((roleItems(state.draft||{},'dose')[i]||{}).note||'')}" placeholder="Préparation, dilution, administration (facultatif)" aria-label="${esc(legend)} — détail de la ligne ${i+1}">`:''}</div>${_eApres}`;},_eSlot);/* Le CHAPEAU porte son compte « n/4 » à droite du titre, et la porte dit ce qu'il RESTE :
    « ＋ Rappel (1 restant) ». Le garde-fou ambre ne parle qu'AU-DELÀ de 4 — avant, le compte suffit
    et il informe sans alerter. C'est la différence entre un plafond qu'on voit approcher et une
    remontrance qu'on subit. */
@@ -37218,7 +37259,7 @@ function listEditor(legend,hint,key,arr,ordered,opts){opts=opts||{};const INV=LE
   const cptH=plafond?`<span class="lst-n${n>plafond?' over':''}">${n}/${plafond}</span>`:'';
   const vide=!plafond&&!!INV&&!n;
   const addTxt=plafond?('＋ Rappel'+(reste?' ('+reste+' restant'+(reste>1?'s':'')+')':'')):INV?(vide?`<b>＋ ${INV[0]}</b>${INV[1]?`<small>${INV[1]}</small>`:''}`:'＋ '+INV[0]):'＋ Ajouter une ligne';
-  return `<fieldset class="field list-edit${opts.shell?' '+opts.shell:''}${vide?' le-vide':''}"><label>${legend}${hint&&!vide?` <span class="hint">${hint}</span>`:''}${cptH}</label><div class="le-grp">${rows}${opts.after||''}<button class="add-line${vide?' le-inv':''}" data-add="${key}">${addTxt}</button>${_eIts&&!vide?`<button class="add-line crg-add" data-egadd>${_eIts.some(it=>it.grp)?'＋ Ajouter un groupe «\u00a0ou\u00a0»':'＋ Grouper les critères'}</button>`:''}</div>${opts.more?`<p class="hint-more" id="lm-${key}">${opts.more}</p>`:''}${opts.guard?`<p class="nf-guard" id="${esc(opts.guard)}" role="status">${esc(opts.guardTxt||'')}</p>`:''}</fieldset>`;}
+  return `<fieldset class="field list-edit${opts.shell?' '+opts.shell:''}${vide?' le-vide':''}"><label>${legend}${hint&&!vide?` <span class="hint">${hint}</span>`:''}${cptH}</label><div class="le-grp">${rows}${opts.after||''}${_eGr?'':`<button class="add-line${vide?' le-inv':''}" data-add="${key}">${addTxt}</button>`}${_eIts&&!vide?`<div class="crg-foot"><button class="add-line crg-add" data-egadd>${_eGr?'＋ Ajouter un groupe «\u00a0ou\u00a0»':'＋ Grouper les critères'}</button>${_eGr?'<button type="button" class="crg-tout" data-egtout>Tout dégrouper</button>':''}</div>`:''}</div>${opts.more?`<p class="hint-more" id="lm-${key}">${opts.more}</p>`:''}${opts.guard?`<p class="nf-guard" id="${esc(opts.guard)}" role="status">${esc(opts.guardTxt||'')}</p>`:''}</fieldset>`;}
 // Garde-fou « Ne pas oublier » (v4.4.0, non bloquant — registre ATTENTION) : au-delà de 4
 // memory items, plus rien n'est saillant (doctrine QRH : ils sont rares par construction).
 // On suggère le reclassement, on n'empêche rien.
@@ -37923,23 +37964,27 @@ function edGrabClsL(key,i){return (edGrabInList(key)&&state.edGrab.i===i)?' grab
 function edGrabHandleL(key,i,n,quoi){
   if(n<2)return '';
   return `<button type="button" class="mini grab li-grab" draggable="true" data-lgrab="${esc(key)}:${i}" aria-label="Déplacer ${esc(quoi)} ${i+1}" title="Déplacer — glissez, ou touchez puis touchez la destination">⠿</button>`;}
-function edDropL(key,i,lbl){
+function edDropL(key,i,lbl,dit){
   // `--i` borne le décalage d'animation : au-delà de six rangées, la cascade cesse d'informer.
-  return `<button type="button" class="ed-drop" data-ldrop="${esc(key)}:${i}">${esc(lbl)}</button>`;}
+  // A1306 : `dit` = ce que la pose écrira (le groupe qui reçoit la ligne), lu aussi par la ligne de pose (`data-gll`).
+  return `<button type="button" class="ed-drop" data-ldrop="${esc(key)}:${i}"${dit?` data-gll="${esc(dit)}"`:''}>${esc(dit||lbl)}</button>`;}
 /* Enrobe les rangées d'une liste de ses interstices de dépôt. UN SEUL point de vérité pour les
    huit listes : la liste passe son gabarit de rangée, elle n'a pas à connaître le déplacement. */
-function edGrabRows(key,arr,rowHtml){
-  const on=edGrabInList(key);let h='';
-  (arr||[]).forEach((v,i)=>{
-    if(on)h+=edDropL(key,i,i===0?'Poser en tête':'Poser ici');
-    h+=rowHtml(v,i);});
-  if(on)h+=edDropL(key,(arr||[]).length,'Poser en fin');
+function edGrabRows(key,arr,rowHtml,slot){
+  /* A1306 : `slot(i)` (facultatif) choisit les interstices et dit où chacun pose — `null` : pas d'interstice ici, une chaîne :
+     ce que la pose écrira. Sans lui, tous les interstices, « Poser ici ». */
+  const on=edGrabInList(key),n=(arr||[]).length;let h='';
+  const dz=i=>{if(!on)return '';if(!slot)return edDropL(key,i,i===0?'Poser en tête':i===n?'Poser en fin':'Poser ici');const t=slot(i);return t==null?'':edDropL(key,i,'',t);};
+  (arr||[]).forEach((v,i)=>{h+=dz(i);h+=rowHtml(v,i);});
+  h+=dz(n);
   return h;}
 /* Le libellé du bandeau. Les listes de chaînes portent leur texte, les listes d'objets leur nom —
    et l'on retombe sur « rangée n » plutôt que sur un mot inventé quand tout est vide (même règle
    que `tagLabel` pour les repères de journal : une résolution échoue PROPREMENT). */
 function edGrabLabelL(f){
-  const g=state.edGrab;const arr=edList(f||{},g.key)||[];const v=arr[g.i];
+  const g=state.edGrab;
+  if(g.key==='confirmation'){const L=listItems(f||{},'confirmation'),it=L[g.i];   // A1306 : un en-tête part avec ses critères
+    if(it&&it.grp){const t=String(it.do||'').trim(),n=entrySpan(L,g.i)-1;return (t?'«\u00a0'+t+'\u00a0»':'le groupe '+L.slice(0,g.i+1).filter(x=>x.grp).length)+(n?' et '+(n>1?'ses '+n+' critères':'son critère'):'');}}const arr=edList(f||{},g.key)||[];const v=arr[g.i];
   const txt=(v&&typeof v==='object')?String(v.label||'').trim():stripBold(stepText(String(v||''))).trim();
   return txt?('« '+txt+' »'):('rangée '+(g.i+1));}
 function edGrabIsCrit(){const g=state.edGrab;if(!g||g.kind!=='s'||!state.draft)return false;
@@ -39801,6 +39846,19 @@ function bindListEditors(d,rerender){d=d||state.draft;rerender=rerender||renderE
     rerender();
     const t=main.querySelector('.list-edit .li-gh:last-of-type textarea[data-key]')||[...main.querySelectorAll('.list-edit .li-gh textarea[data-key]')].pop();
     if(t)t.focus();};}
+  /* A1306 — DÉGROUPER : l'en-tête part, ses critères restent et rejoignent « Sans groupe », dans leur ordre ; « Tout dégrouper »
+     rend la liste à plat. Le ✕ d'un en-tête fait la même chose : retirer un en-tête seul versait ses critères au groupe d'avant. */
+  const _egOff=i=>{const L=listItems(d,'confirmation'),h=L[i];if(!h||!h.grp)return false;
+    const n=entrySpan(L,i)-1,N=entryDegrouper(L,i);listReorder(d,'confirmation',N);rerender();
+    const r=N.indexOf(L[i+1]);   // le regard et le focus vont au premier critère dégroupé, sur sa poignée (pas d'outils ouverts)
+    const t=r>=0&&main.querySelector('.list-edit .li[data-i="'+r+'"]');if(t){t.scrollIntoView({block:'nearest'});edPoseFocus('[data-lgrab="confirmation:'+r+'"]');}
+    toast(n?(n>1?n+' critères':'Le critère')+' '+(n>1?'sont':'est')+' maintenant «\u00a0Sans groupe\u00a0» — ↶ pour annuler.':'Groupe retiré — ↶ pour annuler.',4000,true);return true;};
+  main.querySelectorAll('[data-egoff]').forEach(b=>b.onclick=()=>_egOff(+b.dataset.egoff));
+  {const b=main.querySelector('[data-egtout]');if(b)b.onclick=()=>{const L=listItems(d,'confirmation');
+    listReorder(d,'confirmation',L.filter(it=>!it.grp));rerender();toast('Plus aucun groupe — ↶ pour annuler.',4000,true);};}
+  main.querySelectorAll('[data-egcrit]').forEach(b=>b.onclick=()=>{const L=listItems(d,'confirmation'),h=+b.dataset.egcrit;if(!L[h])return;
+    const j=h+entrySpan(L,h),P=poolOf(d);P.splice(P.indexOf(L[j-1])+1,0,v4MakeItem(uid('i'),'entry','',false));rerender();
+    const t=main.querySelector('.list-edit textarea[data-key="confirmation"][data-idx="'+j+'"]');if(t)t.focus();});
   main.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add;
     /* A807 : l'invitation d'une liste vide montre sa rangée (déjà là, masquée) et y pose le curseur — sans re-rendu. */
     {const fs=b.closest('.list-edit');if(fs&&fs.classList.contains('le-vide')){fs.classList.remove('le-vide');b.classList.remove('le-inv');
@@ -39814,6 +39872,7 @@ function bindListEditors(d,rerender){d=d||state.draft;rerender=rerender||renderE
     const ins=[...main.querySelectorAll('.list-edit :is(input,textarea)[data-key="'+CSS.escape(k)+'"]')];
     if(ins.length)ins[ins.length-1].focus();});
   main.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const k=b.dataset.rm;
+    if(k==='confirmation'&&_egOff(+b.dataset.idx))return;   // A1306 : le ✕ d'un en-tête dégroupe
     if(ED_POOL_KEYS[k]){listDel(d,k,+b.dataset.idx);if(!edList(d,k).length)edPut(d,k,['']);rerender();return;}   // A1192 : par identité
     const a=edList(d,k).slice();a.splice(+b.dataset.idx,1);if(!a.length)a.push('');edPut(d,k,a);rerender();});
   /* PRENDRE / POSER dans une liste (lot 2, v4.75.0). Un seul binder pour les huit listes, posé ici
@@ -39861,6 +39920,10 @@ function bindListEditors(d,rerender){d=d||state.draft;rerender=rerender||renderE
       keepAnchor('[data-lgrab="'+CSS.escape(key+':'+to)+'"]',rerender);return;}
     /* Étape B : les cinq listes de portée fiche sont une VUE sur le pool — on lit, on réordonne,
        on réécrit. `setList` conserve les identités des lignes inchangées. */
+    /* A1306 : un en-tête part avec ses critères ; l'interstice est compté avant le retrait. */
+    if(key==='confirmation'&&g&&g.kind==='l'&&g.key===key){const L=listItems(d,key),h=L[g.i];
+      if(h&&h.grp){const N=entryMoveSpan(L,g.i,entrySpan(L,g.i),to);listReorder(d,key,N);state.edGrab=null;
+        const a='[data-lgrab="'+CSS.escape(key+':'+N.indexOf(h))+'"]';keepAnchor(a,rerender);edPoseFocus(a);return;}}
     const arr=edList(d,key);
     // Clé qui ne correspond pas, ou tableau disparu : on repose l'objet, on ne devine rien.
     if(!g||g.kind!=='l'||g.key!==key||!Array.isArray(arr)){state.edGrab=null;rerender();return;}
@@ -51704,7 +51767,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     iaEchangesTxt,txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,protoIaDemande,iaDemandeEcrire,protoRepLire,crtPct,iaEstimTok,iaDoutNorm,aideIaDemande,aideIaProtoMd,aideTexte,sanitizeAtr,protoSig,aideSrcEtat,aideSrcTexte,aideSrcLbl,aideSrvEnvoi,aideValeurs,revueDemande,revueParse,aideIaLire,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,

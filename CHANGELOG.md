@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## [6.46.1] — 2026-12-16
+Les groupes de critères se défont et se déplacent (A1306, `docs/decisions/lot-v6-46-1.md`), d'après les retours sur la
+v6.46.0. Rien à faire sur le serveur ; rien ne change dans le modèle.
+
+- **Dégrouper** : au pied de chaque groupe, « Dégrouper » à côté de « ＋ Ajouter un critère ». Le groupe part, ses
+  critères restent, rangés « Sans groupe ». « Tout dégrouper » rend la liste à plat. ↶ annule. Le ✕ d'un titre de
+  groupe dégroupe aussi : il versait les critères dans le groupe d'avant.
+- **Déplacer un groupe** l'emporte avec ses critères ; avant, son titre partait seul et ses critères changeaient de
+  groupe. Il se pose entre deux groupes, jamais au milieu d'un autre.
+- **Déplacer un critère** : chaque destination dit où il tombe : « Sans groupe », « Dans « … » · en tête », « … · en
+  fin ». C'est vrai au toucher comme au glisser.
+- **Ajouter un critère dans un groupe** : chaque groupe a son « ＋ Ajouter un critère » ; l'ajout général, qui écrivait
+  toujours dans le dernier groupe, s'efface tant qu'il y a des groupes.
+- **Marges** : la règle du groupe s'aligne sur son titre, à sa largeur ; « ou » et « Sans groupe » sont entre les
+  rangées ; le filet du groupe descend jusqu'à son pied.
+
 ## [6.46.0] — 2026-12-16
 Les critères d'entrée d'une aide se rangent en groupes, à règle dite en mots, et portent une valeur (A1305,
 `docs/decisions/lot-v6-46.md`), à la suite de l'audit des critères d'entrée (scores, tableaux, listes). Rien à faire
@@ -395,17 +411,4 @@ puis corrigés ; rien à faire sur le serveur ; aucun changement du modèle.
 - **Reste à arbitrer** : à 320 px et 130 %, « Bronchospasme » reste coupé — les quatre mots du quai demandent 13 px de
   plus qu'il n'y en a ; aucune correction ne tient sans revenir sur une décision (césure, mot de « Tout voir », cible
   de 44 px, ou nom court de l'exemple).
-- **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone réel.
-
-## [6.38.1] — 2026-12-14
-Une remarque de l'auteur (A1258, `docs/decisions/lot-v6-38-1.md`). Rien à faire sur le serveur ; aucun changement du
-modèle.
-
-- **Une image ou une vidéo seule sur sa ligne ne s'ouvre plus en texte**, dans l'éditeur de protocole. Le crayon du
-  bloc, le double clic et Entrée sélectionnent le média : sa barre règle la largeur, l'alignement et la légende.
-- **« Remplacer… » passe dans cette barre**, à la place de « Modifier… ». Une image remplacée l'est à tous ses
-  passages ; une vidéo garde sa taille.
-- Les flèches ↑ ↓ qui passent d'un bloc ouvert au suivant sautent le média seul.
-- **Ce qui ne change pas** : l'image d'une puce ou d'une case garde « Modifier… » ; un emplacement dont l'image est
-  introuvable s'ouvre encore en texte ; le mode Markdown montre toujours la ligne.
 - **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone réel.
