@@ -1,5 +1,24 @@
 # Journal des modifications
 
+## [6.45.4] — 2026-12-15
+L'audit du langage design, troisième lot : les formes retardataires (A1293, `docs/decisions/lot-v6-45-4.md`). Rien à
+faire sur le serveur.
+
+- **Un chevron pour tout dépliant sans mot** : le sommaire d'un protocole, « En savoir plus », « Plus de réglages »,
+  « Pourquoi créer un compte ? », la relecture de l'éditeur, l'aide de la syntaxe et la notice de l'invité écrivaient
+  « ▾ », « ▴ » ou « ▸ » en texte, à trois tailles ; ils prennent un chevron dessiné qui tourne à l'ouverture.
+- **Une puce de filtre** : 32 px, 13,5 px, pilule, dans la recherche comme dans les Bibliothèques ; la catégorie des
+  éditeurs prend la pilule.
+- **Des rangées dans Moi** : « Données » (Exporter mes données, Corbeille, Un problème ?) et « Alarmes » (Tester
+  l'alarme, Autoriser les notifications) quittent les boutons empilés pour des rangées à icône, comme le reste de Moi.
+- **Rangées** du catalogue et de l'Affichage à 15 px demi-gras, 52 px de haut.
+- **« Relire à voix haute »** a un seul dessin, la capsule grise du pied de bloc, aussi dans une complication.
+- **« Me connecter »** revient à 56 px ; « Aucune étiquette pour l'instant. » et « Personne pour l'instant. » prennent
+  la ligne d'état vide commune.
+- **Laissé, parce que la doctrine l'a tranché** : deux façons de fermer une fenêtre (deux matières), deux formes d'état
+  vide, le pointillé de l'Exercice, le pied « Voir n résultats » des filtres.
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.45.3] — 2026-12-15
 L'audit du langage design, deuxième lot : les échelles fermées (A1292, `docs/decisions/lot-v6-45-3.md`). Rien à faire sur
 le serveur, aucune forme ne change : les écarts de rendu sont d'une demi-graisse ou de quelques centièmes d'interligne.
@@ -346,20 +365,3 @@ Rien à faire sur le serveur ; aucun changement du modèle.
 - **Markdown** : la pastille ne montre plus que la vignette ; la largeur est celle écrite dans le texte.
 - Au doigt, rien ne change (glisser est un geste de la souris).
 - Témoins : quatre assertions de `tests.html`, section `audit-doctrine` « A1242 » (4 ✗ sur la 6.35.0).
-
-## [6.35.0] — 2026-12-13
-Demandé par l'auteur : qu'une puce puisse continuer à la ligne (« → … » sous « hyperproduction cytosolique… »), et
-qu'une ligne d'un bloc juste en dessous rejoigne la liste du dessus sans détour (A1241, `docs/decisions/lot-v6-35.md`).
-Rien à faire sur le serveur ; aucun changement du modèle — le texte écrit est du Markdown ordinaire.
-
-- **Avant** : une ligne indentée sous une puce coupait la liste en trois (liste, paragraphe, liste) et la
-  numérotation repartait à 1 ; Maj+Entrée dans une puce créait une puce neuve.
-- **Lecture** : une ligne de texte indentée juste sous un élément lui appartient et s'affiche à la ligne, dans la même
-  puce ; la liste reste une seule liste. Les protocoles importés de Notion qui portaient ces lignes se lisent
-  désormais comme dans Notion.
-- **Éditeur** : dans une puce, Maj+Entrée et « ↵ À la ligne » (la barre le montre maintenant aussi dans une liste)
-  vont à la ligne dans le même élément ; ⇥ au début d'un paragraphe juste sous une liste le rattache à la dernière
-  puce ; Effacer au début de ce paragraphe fait rejoindre la puce par sa première ligne, et ses lignes suivantes
-  la continuent. ↶ annule chaque geste.
-- Limite connue : une suite écrite après une sous-liste s'affiche avant celle-ci.
-- Témoins : six assertions de `tests.html`, section `audit-doctrine` « A1241 » (vérifiée rouge sur la 6.34.0).

@@ -341,7 +341,6 @@
   .tg-del{min-width:44px;min-height:44px;border:1px solid var(--line-strong);border-radius:8px;
     background:var(--work);color:var(--crit);font-size:var(--t-item);font-weight:800;cursor:pointer;
     font-family:inherit;touch-action:manipulation}
-  .tg-none{margin:0 0 6px;color:var(--ink-soft);font-size:var(--t-body)}
   .tg-add{margin-bottom:6px}
   @media (max-width:479.98px){.tg-row{grid-template-columns:1fr auto}
     .tg-row .tg-a{grid-column:1 / -1}}
@@ -2226,10 +2225,10 @@
      (≈ 1,6:1), pas une limite de composant : le 3:1 est le rôle de --ctl-line (A662). */
   /* `.scopebtn` (chips TYPE de la feuille de filtres) partage la grammaire : son habillage
      propre est parti avec la purge de `.scopebar` (v5.18) — même famille, même recette. */
-  .catchip,.scopebtn{display:inline-flex;align-items:center;gap:6px;min-height:32px;border:1px solid var(--line-strong);background:var(--work);padding:0 12px;border-radius:999px;font-size:var(--t-meta);font-weight:600;cursor:pointer;transition:background var(--dur-1),border-color var(--dur-1),color var(--dur-1);color:var(--ink)}
+  .catchip,.scopebtn{display:inline-flex;align-items:center;gap:6px;min-height:32px;border:1px solid var(--line-strong);background:var(--work);padding:0 12px;border-radius:999px;font-size:var(--t-body);font-weight:600;cursor:pointer;transition:background var(--dur-1),border-color var(--dur-1),color var(--dur-1);color:var(--ink)}
   /* Zone de tap >= 44px sans grossir la pastille (halo cliquable, même technique que #cbTimers
      et .tag.todo) : pastilles filtrées/choisies au pouce en mobile, tap fréquent (HIG/MD3). */
-  .catchip,.scopebtn{position:relative}
+  .catchip,.scopebtn{position:relative}   /* A1293 : une puce de filtre, un dessin — 32 px, 13,5/600, pilule (comme `.ctg-f` des Bibliothèques) */
   :is(.catchip,.scopebtn)::after{content:"";position:absolute;inset:-4px -2px}
   :is(.catchip,.scopebtn):not(.on):hover{border-color:var(--line-strong);background:var(--amb-2)}
   :is(.catchip,.scopebtn).on{background:var(--act);color:var(--on-primary);border-color:var(--act);font-weight:700}
@@ -2949,7 +2948,7 @@
   /* ══ A601 — LE CATALOGUE (lot 1 d'A600) : des rangées de navigation groupées en cartes (le dessin des rangées de
      collection, A587), un retour, et les filtres de « Tout » en puces qui ouvrent leur feuille. ══ */
   .ctg-book{margin:0 0 16px;border:1px solid var(--work-line);border-radius:var(--r-4);background:var(--work);box-shadow:var(--shadow-work);overflow:hidden}
-  .ctg-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0;padding:8px 14px 8px 16px;border:0;
+  .ctg-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin:0;padding:8px 14px 8px 16px;border:0;
     background:none;background-image:linear-gradient(var(--line),var(--line));background-repeat:no-repeat;
     background-position:right bottom;background-size:calc(100% - 16px) 1px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
   .ctg-book>.ctg-row:last-child{background-image:none}
@@ -2957,7 +2956,7 @@
   .ctg-row:focus-visible{outline:2px solid var(--act);outline-offset:-2px}
   .ctg-ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;color:var(--act)}
   .ctg-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-  .ctg-l{font-size:var(--t-item);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ctg-l{font-size:var(--t-item);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ctg-s{font-size:var(--t-meta);color:var(--ink-2)}
   .ctg-w{flex:none;font-size:var(--t-meta);font-weight:500;color:var(--ink-2)}   /* A933 : « n à relire » en texte gris, sans △ — une tâche d'auteur n'est pas un registre de soin (règle 8) ; l'ambre d'avant (A601) est retiré */
   .ctg-n{flex:none;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
@@ -4011,8 +4010,7 @@
   .rt-sum.rt-ici .rt-n:empty{display:none}
   .ref-toc .rt-lnk[aria-current]{background:var(--primary-soft);color:var(--act);font-weight:700}
   .rt-sum::-webkit-details-marker{display:none}
-  .rt-sum::after{content:"▾";flex:none;color:var(--ink-3);font-size:var(--g-cmd)}
-  details.ref-toc[open] .rt-sum::after{content:"▴"}
+  .rt-sum::after{color:var(--ink-3);margin-right:4px}
   .rt-sum .rt-h{padding:0}
   .rt-n{font-size:var(--t-cap);font-weight:700;color:var(--ink-soft)}
   /* Chercher dans la référence : le champ vit dans le SOMMAIRE. Même air de part et d'autre du
@@ -4022,8 +4020,7 @@
   .md-syn>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;cursor:pointer;
     list-style:none;font-size:var(--t-meta);font-weight:700;color:var(--ink-soft)}
   .md-syn>summary::-webkit-details-marker{display:none}
-  .md-syn>summary::before{content:"▾";font-size:var(--t-cap);color:var(--ink-soft)}
-  .md-syn[open]>summary::before{content:"▴"}
+  .md-syn>summary::before{color:var(--ink-soft)}
   .md-syn>summary:focus-visible{outline:2px solid var(--act);outline-offset:-2px;border-radius:var(--r-1)}
   .md-syn>.hint{margin:0;padding:0 12px 12px;line-height:1.9}
   .md-syn code{background:var(--amb-2);color:var(--ink-2);border-radius:3px;padding:1px 4px;
@@ -4512,8 +4509,7 @@
   .rev-panel{margin:20px 0 6px;border:1.5px solid var(--verify-line);border-left:4px solid var(--warn-line);border-radius:var(--r-3);background:var(--work)}
   .rev-panel>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;cursor:pointer;list-style:none;font-family:inherit}
   .rev-panel>summary::-webkit-details-marker{display:none}
-  .rev-panel>summary::after{content:"▾";margin-left:auto;color:var(--warn);font-size:var(--t-cap);flex:none}
-  .rev-panel[open]>summary::after{content:"▴"}
+  .rev-panel>summary::after{margin-left:auto;color:var(--warn)}
   .rev-panel>summary:focus-visible{outline:2px solid var(--act);outline-offset:-2px;border-radius:var(--r-3)}
   .rev-panel>summary b{flex:none;font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--warn)}
   .rev-res{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-meta);color:var(--ink-soft)}
@@ -5088,6 +5084,10 @@
     border:1px solid var(--line-strong);border-radius:8px;background:var(--work);
     font-family:inherit;font-size:var(--t-body);font-weight:700;color:var(--ink);cursor:pointer}
   .cx-row .blk-act:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  /* A1293 : « Relire à voix haute » a UN dessin — la capsule grise du pied de bloc (A571), aussi quand le bloc n'a pas de
+     « Continuer » (complication, dernier bloc) ; il y était un rectangle à contour. */
+  .cx-row .blk-act.blk-ver{min-height:44px;padding:0 18px;border-color:transparent;border-radius:999px;background:var(--amb-2);font-size:var(--t-item)}
+  .cx-row .blk-act.blk-ver:hover{background:var(--line)}
   /* Le retour en tête de carte : il ouvre le corps, donc pas de marge haute — c'est lui qui
      commence, et l'écart le sépare de ce qui suit. */
   .flow-ctrl.cx-back-top{margin:0 0 10px}
@@ -5792,11 +5792,11 @@
      divulgation progressive, coût visuel constant quel que soit le nombre de catégories.
      (Remplace l'ancienne rangée .catpick/.catpill de toutes les catégories.) ----- */
   .cat-picker{position:relative;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-  .cat-chip-selected{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:14px;background:color-mix(in srgb,var(--catcol) 14%,transparent);border:1.5px solid var(--catcol);color:var(--catcol);font-family:inherit;font-size:var(--t-meta);font-weight:700;cursor:pointer}
+  .cat-chip-selected{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--catcol) 14%,transparent);border:1.5px solid var(--catcol);color:var(--catcol);font-family:inherit;font-size:var(--t-meta);font-weight:700;cursor:pointer}
   [data-theme="dark"] .cat-chip-selected{color:color-mix(in srgb,var(--catcol) 60%,var(--ink))}   /* contraste texte en sombre */
   .cat-chip-selected.none{background:transparent;border-color:var(--line-strong);color:var(--ink-soft)}
   .cat-chip-selected.coll{--catcol:var(--ink-soft)}   /* A496 : un rangement personnel n'a pas de registre — neutre, le signet dit le reste */
-  .cat-chip-other{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:14px;border:1.5px solid var(--line-strong);background:transparent;color:var(--ink-soft);font-family:inherit;font-size:var(--t-meta);font-weight:700;cursor:pointer}
+  .cat-chip-other{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line-strong);background:transparent;color:var(--ink-soft);font-family:inherit;font-size:var(--t-meta);font-weight:700;cursor:pointer}
   .cat-chip-other:hover,.cat-chip-selected:hover{filter:brightness(.97)}
   /* Menu ancré (même patron que le menu ⋯) : rangées 44px pastille + nom + ✓ sur la courante.
      overscroll-behavior:contain (v4.4.4) : arrivé en butée de liste, le glissement ne « fuit »
@@ -7686,7 +7686,7 @@
   /* Un réglage = son libellé et son contrôle sur la MÊME ligne quand la place existe ; sous
      430 px le contrôle passe dessous plutôt que de comprimer l'un ou l'autre. */
   .set-row{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;min-height:52px;padding:2px 8px 2px 18px;margin-bottom:6px;background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);box-shadow:var(--shadow-work)}
-  .set-row .set-l{flex:1 1 auto;font-size:var(--t-item);font-weight:700;color:var(--ink)}
+  .set-row .set-l{flex:1 1 auto;font-size:var(--t-item);font-weight:600;color:var(--ink)}   /* A1293 : titre de rangée 15/600, comme toute rangée groupée (A506) */
   .set-row .statuseg{flex:none}
   /* ⚠ LA RANGÉE D'ACCENTS PLIE, ELLE NE FIGE PAS SA LARGEUR (v5.10.5, signalé à l'usage avec
      vidéo : « on peut scroller de gauche à droite dans la fenêtre » — connecté seulement, la
@@ -7716,8 +7716,14 @@
   .acct-more{margin-top:2px}
   .acct-more>summary{cursor:pointer;color:var(--act);font-weight:700;list-style:none;display:inline-flex;align-items:center;gap:4px;min-height:32px}   /* A713 : 32 px (règle 9) */
   .acct-more>summary::-webkit-details-marker{display:none}
-  .acct-more>summary::after{content:"▾";font-size:var(--t-cap)}
-  .acct-more[open]>summary::after{content:"▴"}
+    /* A1293 — UN chevron dessiné pour tout dépliant qui n'a pas de mot : six dépliants écrivaient « ▾ / ▴ / ▸ » en texte,
+     glyphes absents de Manrope (rendus par la police de repli, à trois tailles et trois graisses d'un écran à l'autre).
+     Fermé il pointe vers le bas, ouvert vers le haut ; il prend la couleur de son dépliant (currentColor). */
+  :is(.rt-sum,.rev-panel>summary,.acct-more>summary,.join-info>summary)::after,
+  :is(.md-syn>summary,.auth-why>summary)::before{content:"";flex:none;display:inline-block;width:6px;height:6px;margin:0 4px;
+    border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform var(--dur-1) var(--ease-out)}
+  :is(details.ref-toc[open] .rt-sum,.rev-panel[open]>summary,.acct-more[open]>summary,.join-info[open]>summary)::after,
+  :is(.md-syn[open]>summary,.auth-why[open]>summary)::before{transform:translateY(1px) rotate(-135deg)}
   .acct-more>summary:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:8px}
   .acct-more[open]{margin-bottom:4px}
   .set-more{margin-top:8px}
@@ -7978,9 +7984,7 @@
      navigateur (couleur hors palette, épaisseur non maîtrisée), seul de sa famille dans ce cas
      (cf. `.acct-more`, `.pos-more`, `.rev-panel`). Trouvé en vérifiant la découpe des anneaux. */
   .auth-why>summary:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:8px}
-  .auth-why>summary::before{content:"▸";font-size:var(--t-cap);opacity:.8;transition:transform var(--dur-1)}
-  .auth-why[open]>summary::before{transform:rotate(90deg)}
-  .auth-why-body{padding-top:6px}
+    .auth-why-body{padding-top:6px}
   /* Toast non bloquant (notifications de synchro/conflit) : n'interrompt jamais l'usage. */
   /* Snackbar V5 : ardoise bleu nuit FIXE dans les deux thèmes (tokens --rt-*), 4-6 s, une seule
      à la fois ; JAMAIS pendant une session de crise (mise en attente, cf. toast()). */
@@ -8224,7 +8228,6 @@
   .sh-p .sh-quiet{font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-soft)}
   .sh-p.off .n{color:var(--ink-soft);text-decoration:line-through}
   .sh-p.wait .r{color:var(--warn)}
-  #shareModal .sh-none{margin:4px 0 0;font-size:var(--t-body);color:var(--ink-soft)}
   #shareModal .sh-legend{margin:8px 0 0;font-size:var(--t-meta);line-height:1.45;color:var(--ink-soft)}
   .sh-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
   .sh-acts .btn{flex:1 1 auto;min-height:44px}
@@ -8381,9 +8384,7 @@
   .join-info>summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:4px;font-weight:700;color:var(--act);list-style:none}
   /* v5.39.9 : le dépliant dit qu'il se déplie — la flèche de « En savoir plus » (`.acct-more`). */
   .join-info>summary::-webkit-details-marker{display:none}
-  .join-info>summary::after{content:"▾";font-size:var(--t-cap)}
-  .join-info[open]>summary::after{content:"▴"}
-  .join-info p{margin:8px 0 0;line-height:1.45}
+    .join-info p{margin:8px 0 0;line-height:1.45}
   .ai-modal.on{display:flex}
   /* Verrou de fond (v4.21.0 ; technique changée v4.29.9) : overflow:hidden sur html ET body — plus
      JAMAIS `position:fixed` sur body (« bande morte » d'~60 px sur iPhone, invisible à toute mesure
@@ -8605,6 +8606,7 @@
      n'a rien d'autre à montrer et qu'il y a une ACTION à proposer ; `.empty-line` dans un panneau
      ou une fenêtre, où le reste de l'interface tient déjà debout. */
   .empty-line{text-align:center;padding:24px 16px;margin:0;font-size:var(--t-body);color:var(--ink-soft);line-height:1.45}
+  #shareModal .empty-line{padding:8px 16px}   /* A1293 : « Personne pour l'instant. » sous « Participants » — la fenêtre doit tenir sans défiler sur un téléphone courant (audit-partage) */
   /* Dialogue « Créer » (design exact du canvas, section 6) : fenêtre min(480px,100%) ; cartes de
      méthode 64px, bordure 1.5px srchBd, glyphe 20px + libellé + chevron › ; sous-écran IA :
      libellés d'étape « 1 · … », prompt monospace 180px max, « Copier » = SEUL bouton plein du
@@ -9135,7 +9137,7 @@
   .wl-sec{min-height:56px;background:var(--work);border:1px solid var(--work-line);color:var(--ink);font-weight:700;box-shadow:var(--shadow-up)}
   .wl-links{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;color:var(--ink-2);font-size:var(--t-item)}
   /* A908 : la porte « Me connecter » porte sa précision sur une seconde ligne, sans changer la hauteur de 56 px. */
-  .wl-sec#welcomeLogin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2}
+  .wl-sec#welcomeLogin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2;padding-block:6px}   /* A1293 : les deux lignes tenaient en 58 px ; le rembourrage les ramène à 56 */
   .wl-sub{font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   .wl-lnk{min-height:44px;padding:0 10px;border:0;background:none;font-family:inherit;font-size:var(--t-item);font-weight:700;color:var(--act);cursor:pointer}
   .wl-lnk:focus-visible{outline:2px solid var(--act);outline-offset:2px}
