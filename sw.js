@@ -32,7 +32,7 @@
 //  code et restent intactes à chaque mise à jour, tant que l'URL reste la même.
 // =============================================================================
 // IMPORTANT : garder cette version synchronisée avec APP_VERSION dans index.html.
-const CACHE = 'aides-cognitives-v6.45.5';
+const CACHE = 'aides-cognitives-v6.45.6';
 // Versionné par pdf.js (vendor/pdfjs/README.txt) : à changer UNIQUEMENT quand pdf.js est mis à jour.
 const PDFJS_CACHE = 'aides-cognitives-pdfjs-4.10.38';
 const PDFJS_ASSETS = [
@@ -196,12 +196,51 @@ self.addEventListener('activate', e => {
 self.addEventListener('message', e => {
   if (e.data && e.data.type === 'sw-version' && e.source)
     e.source.postMessage({ type: 'sw-version', version: CACHE });
+  if (e.data && e.data.type === 'alarm-plan') alarmPlan(e, e.data.plan);
 });
+
+/* A1295 — LES ÉCHÉANCES D'UNE APP PASSÉE EN ARRIÈRE-PLAN. La page, en partant, envoie ses échéances à venir (minuteurs
+   des sessions vives : heure, titre, nom de l'aide, clé) ; on les montre À L'HEURE, la page ralentie ou figée ne le
+   ferait qu'à son retour. Une nouvelle liste remplace l'ancienne ; une liste vide (retour au premier plan) l'annule.
+   Rien ne quitte l'appareil. Le navigateur peut arrêter un worker inactif (Chrome : 5 min d'attente au plus) — la page
+   garde donc son propre réveil (`alarmArm`), et la clé `k` empêche que les deux chemins montrent deux fois la même. */
+let _alStop = null;
+function alarmPlan(e, plan) {
+  if (_alStop) _alStop();
+  const list = (Array.isArray(plan) ? plan : []).slice(0, 24).map(a => ({
+    at: Number(a && a.at) || 0, title: String((a && a.title) || '').slice(0, 200),
+    body: String((a && a.body) || '').slice(0, 200), fid: String((a && a.fid) || '').slice(0, 80),
+    k: String((a && a.k) || '').slice(0, 200)
+  })).filter(a => a.at && a.title && a.k).sort((a, b) => a.at - b.at);
+  if (!list.length) return;
+  e.waitUntil(new Promise(res => {
+    let to = null, i = 0;
+    const stop = () => { clearTimeout(to); if (_alStop === stop) _alStop = null; res(); };
+    _alStop = stop;
+    const next = () => {
+      if (_alStop !== stop) return;
+      if (i >= list.length) return stop();
+      const a = list[i++];
+      to = setTimeout(() => alarmShow(a).catch(() => {}).then(next), Math.max(0, a.at - Date.now()));
+    };
+    next();
+  }));
+}
+async function alarmShow(a) {
+  // Une fenêtre visible a son alarme sur place (capsule, banderole) : pas de notification par-dessus.
+  const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  if (cs.some(c => c.visibilityState === 'visible')) return;
+  const tag = 'ac-' + (a.fid || 't');
+  const l = await self.registration.getNotifications({ tag });
+  if (l.some(n => (n.data || {}).k === a.k)) return;
+  await self.registration.showNotification(a.title, { body: a.body, tag, renotify: true, data: { fid: a.fid, k: a.k } });
+}
 
 /* A659 — CLIC SUR UNE NOTIFICATION D'ALARME. La page les émet par `registration.showNotification`
    (Chrome Android refuse `new Notification()` hors worker) ; le clic revient donc ICI. On ramène une
    fenêtre de l'app au premier plan et on lui dit quelle aide ouvrir ; sans fenêtre, on en ouvre une
-   sur le lien direct `#a=<id>` (A463). Aucun push serveur : ces notifications naissent dans la page. */
+   sur le lien direct `#a=<id>` (A463). Aucun push serveur : ces notifications naissent dans la page, ou ici à
+   l'heure qu'elle a confiée en partant (A1295). */
 self.addEventListener('notificationclick', e => {
   const fid = String((e.notification.data || {}).fid || '');
   e.notification.close();
