@@ -1,5 +1,24 @@
 # Journal des modifications
 
+## [6.45.9] — 2026-12-16
+Prendre un bloc pour le déplacer ne fait plus bouger la page (A1303, `docs/decisions/lot-v6-45-9.md`). Rien à faire sur
+le serveur ; aucun champ du modèle ne change.
+
+- **Bug corrigé** : au bureau et sur tablette, en déplaçant un bloc d'un protocole ou d'une aide, le bandeau bleu
+  « Déplacement » poussait le contenu vers le bas (64 px) tant que le haut de la page était à l'écran — il n'était
+  collant qu'une fois la page défilée. Il **flotte** désormais toujours : il ne prend aucune place, se pose sur la
+  rangée qui le précède (inerte pendant le déplacement) et reste à 6 px sous l'en-tête quand on défile. Une ombre dit
+  qu'il flotte.
+- **La marque « ⠿ en déplacement »** se pose sur l'anneau du bloc pris, comme une légende : elle ne pousse plus ce qui
+  suit (21 px, 50 px sous un titre).
+- **En bas de page**, la page ne raccourcit plus au moment de prendre (la place d'« Ajouter un bloc » est gardée) : le
+  contenu ne descend plus de 32 px.
+- **Le premier titre d'un protocole** garde sa marge haute en déplacement comme au repos : le document ne monte plus
+  de 28 px au moment de prendre.
+- **Témoin** : section `audit-doctrine` « A1303 · prendre un bloc ne déplace rien » (protocole en haut, au milieu, en
+  bas ; aide en haut de page ; 1280 et 1024 px) — rouge sur la 6.45.8, vert sur la 6.45.9.
+- **Non vérifié** : WebKit (absent du poste) et un vrai iPad ; la CI joue WebKit.
+
 ## [6.45.8] — 2026-12-16
 « Avec votre IA » au téléphone : la feuille défile au lieu de se fermer, et l'aide a le temps de s'écrire après les
 questions de l'IA, sans tours de questions sans fin (A1299-A1302, `docs/decisions/lot-v6-45-8.md`). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à
@@ -381,13 +400,4 @@ modèle.
 
 - **« Poser ici » ne reste plus à l'écran après un déplacement abandonné** : quitter par la croix du bandeau ou par
   un toucher hors des blocs retire aussi la ligne de pose et son bouton. L'éditeur d'aide suit.
-- **Non vérifié** : WebKit, absent du poste, que la CI joue.
-
-## [6.37.3] — 2026-12-13
-Un retour de l'auteur après la 6.37.0 (A1255, `docs/decisions/lot-v6-37-3.md`). Rien à faire sur le serveur ; aucun
-changement du modèle.
-
-- **Pendant un déplacement, les blocs ne s'écartent plus** : dans l'éditeur de protocole, l'espace entre deux blocs
-  reste celui du document au repos (24 px devenaient 32 autour d'un titre). Les repères de pose, invisibles, étaient
-  restés dans la mise en page et empêchaient les marges de fusionner ; ils en sont sortis. L'éditeur d'aide suit.
 - **Non vérifié** : WebKit, absent du poste, que la CI joue.

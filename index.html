@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-yXIdh/SVzXFDehONZlyeDlHvV/vdBI8Wn0q0SoIAvy4='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-KIrjrEY+TRpjYl57TTrf31QrAwf0CE3UCB7g3BgiAyo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -898,7 +898,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      l'auteur après onze correctifs) : le chrome REDEVIENT DU FLUX — sauf les couches plein écran,
      qui gardent `--vvh`/`--vvt` (v5.10.9) ; `html.kbd` est une CLASSE, jamais une media query.
      Détail : doctrine-css.md C11. */
-  html.kbd #crisisDock,html.kbd .sel-bar,html.kbd .ed-grab,html.kbd .rt-dock,html.kbd .md-toolbar,html.kbd main .sv-zoom{position:static}
+  html.kbd #crisisDock,html.kbd .sel-bar,html.kbd .rt-dock,html.kbd .md-toolbar,html.kbd main .sv-zoom{position:static}
+  html.kbd .ed-grab{position:relative;top:auto}   /* A1303 : l'ancre reste le repère de sa boîte */
   /* ⚠ L'EN-TÊTE S'EFFACE, IL NE PASSE PAS DESSOUS (correctif, capture à l'appui : « pas une bonne
      solution »). Le libérer ne suffisait pas : libéré, il défile — donc il revient en haut du
      document quand on y remonte, et se retrouvait alors DANS LA MÊME BANDE que la colonne du champ.
@@ -6532,8 +6533,16 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      v4.55.3, ligne d'état v4.56.3) : on EMPILE, et le ✕ est ANCRÉ en haut à droite avec sa place
      réservée par un rembourrage — jamais un objet de rangée qui dispute la largeur au texte.
      Ordre : la CONSIGNE d'abord (c'est l'impératif du moment), le nom de l'objet ensuite. */
-  .ed-grab{position:sticky;top:calc(var(--hdr-h,64px) + 6px);z-index:6;display:flex;flex-direction:column;align-items:stretch;gap:2px;
-    background:var(--primary-soft);border:1px solid var(--act);border-radius:var(--r-3);padding:8px 56px 10px 12px;margin:0 0 12px}
+  /* A1303 — LE BANDEAU FLOTTE, TOUJOURS. Il était collant mais DANS le flux : tant que le haut de la page restait à
+     l'écran, il la poussait de sa hauteur (≈ 76 px) au moment de prendre, et tout ce qu'on regardait descendait — au
+     bureau et sur tablette, où l'on prend souvent près du haut. `.ed-grab` n'est plus qu'une ANCRE collante de hauteur
+     nulle (ses marges, et celles des blocs voisins, la traversent : rien ne bouge) ; la boîte `.eg-b` pend AU-DESSUS
+     d'elle, en position absolue. Au repos elle couvre la rangée qui précède (inerte pendant le déplacement) ; dès que
+     l'ancre monterait sous l'en-tête, elle colle à `--hdr-h + 6 px + --eg-h` (`egFlotte` mesure la boîte) et la boîte
+     reste à 6 px sous l'en-tête. L'ombre dit qu'elle flotte. */
+  .ed-grab{position:sticky;top:calc(var(--hdr-h,64px) + 6px + var(--eg-h,64px));z-index:6;display:block;height:0;margin:0}
+  .ed-grab .eg-b{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:stretch;gap:2px;
+    background:var(--primary-soft);border:1px solid var(--act);border-radius:var(--r-3);padding:8px 56px 10px 12px;box-shadow:var(--shadow-float)}
   .ed-grab .eg-l{order:1;min-width:0;font-size:var(--t-body);color:var(--act);overflow-wrap:break-word}
   .ed-grab .eg-h{order:0;font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--act);opacity:.85}
   .ed-grab .eg-x{position:absolute;top:2px;right:2px;min-width:44px;min-height:44px;border:0;background:none;color:var(--act);font-size:var(--t-item);border-radius:8px;cursor:pointer}
@@ -6549,8 +6558,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   :is(.blk,.li,.tmr,.mdb).grabbed{outline:2px solid var(--act);outline-offset:2px;background:var(--primary-soft)}
   .tmr.grabbed{outline-offset:-2px}   /* la carte coupe ce qui la dépasse (A914) : la marque passe dedans */
   .blk.grabbed{box-shadow:var(--shadow-work)}
-  :is(.blk,.li,.tmr,.mdb).grabbed::before{content:"⠿ en déplacement";display:block;width:100%;
-    font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--act);margin-bottom:4px}
+  /* A1303 — LA MARQUE NE PREND PLUS DE PLACE : posée sur l'anneau, comme une légende, en position absolue. Dans le flux,
+     elle allongeait l'objet pris de 21 px (de 50 pour un titre, dont la marge haute ne traversait plus le bloc) et
+     poussait d'autant tout ce qui le suit, au moment même où l'on vise une destination. */
+  :is(.blk,.li,.tmr,.mdb).grabbed{position:relative}
+  :is(.blk,.li,.tmr,.mdb).grabbed::before{content:"⠿ en déplacement";position:absolute;top:-11px;left:12px;z-index:2;display:block;width:auto;margin:0;
+    padding:1px 6px;border-radius:999px;background:var(--primary-soft);white-space:nowrap;line-height:1.3;
+    font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--act)}
   .li.grabbed{border-radius:8px}
   /* LA MARQUE PASSE À LA LIGNE (v4.78.0, signalé à l'usage : « tout le champ texte est rétréci au
      profit d'un “En déplacement” qui prend beaucoup de place pour rien »). Le `::before` est un
@@ -6931,7 +6945,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .tmr{display:flex;flex-wrap:wrap;align-items:center;margin:0 -12px;padding-right:4px;
     background:linear-gradient(var(--line),var(--line)) 12px 0/calc(100% - 24px) 1px no-repeat border-box}
   .tmr-card .tmr:first-of-type{background-image:none}
-  .tmr.grabbed::before{padding:8px 12px 0}
+  .tmr.grabbed::before{top:4px}   /* la carte coupe ce qui la dépasse (A914) : la marque passe dedans */
   .tmr-b{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 8px 8px 12px;border:0;background:none;
     font-family:inherit;color:var(--ink);text-align:left;cursor:pointer}
   .tmr-b:focus-visible{outline:2px solid var(--act);outline-offset:-2px;border-radius:var(--r-2)}
@@ -10458,7 +10472,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      (un `outline`, pas une bordure). */
   .md-doc{display:block;margin:4px 0 8px}
   .mdb{position:relative;border-radius:var(--r-1);cursor:text}
-  .md-doc>.mdb:first-child>:first-child,.md-doc>.ed-grab+.ed-drop+.mdb>:first-child{margin-top:0}
+  /* A1303 : la gouttière et le crayon (`.mdb-gut`, `.mdb-ed`, absolus) ouvrent un bloc hors déplacement : « premier
+     enfant » y vise la gouttière, et le premier titre garde sa marge haute au repos. Le déplacement la lui laisse aussi
+     (plus de `.ed-grab+.ed-drop+.mdb>:first-child` ici) : la lui retirer faisait monter le document de 28 px en prenant. */
+  .md-doc>.mdb:first-child>:first-child{margin-top:0}
   @media (hover:hover){.mdb:not(.on):not(.grabbed):not(.sel):hover{outline:1px solid var(--line-strong);outline-offset:6px}}   /* A722 : le survol ne redessine pas un bloc déjà dans le cadre de sélection */
   /* A813 — LE BLOC S'OUVRE SUR PLACE (planche « Le problème de fond », action ②) : le champ a le corps, l'interligne et le
      bord gauche du rendu ; son cadre est dessiné DEHORS (marges négatives = rembourrage + bordure) et `mdOpenAlign` pose
@@ -10615,6 +10632,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     background:transparent;font:inherit;font-size:var(--t-item);font-weight:600;color:var(--act);cursor:pointer}
   .mdb-add:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .mdb-first{margin-top:0}
+  .mdb-add.eg-cale{visibility:hidden}   /* A1303 : la cale du déplacement, à la taille de la porte qu'elle remplace */
   /* A805 — la carte « Contenu rédigé » en mise en forme en direct : l'intitulé dans la rangée de tête (une ligne au
      téléphone), l'invitation du vide en pleine largeur, l'interrupteur au premier bloc (l'aide « Touchez un passage… » :
      retirée par A839). */
@@ -10676,8 +10694,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .mdb-slash .mm-gc.on{border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act)}
   html.zw430 .mdb-slash .mm-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 
-  .md-doc>.ed-grab{margin:0 0 4px}
-  /* Ses menus (v5.48.6) : au-dessus de la barre, sur toute sa largeur, bornés à la hauteur visible. */
+    /* Ses menus (v5.48.6) : au-dessus de la barre, sur toute sa largeur, bornés à la hauteur visible. */
   .md-toolbar>.popmenu.up{top:auto;bottom:calc(100% + 6px);left:12px;right:12px;width:auto;min-width:0;max-width:none;max-height:calc(var(--vvh,100dvh) / var(--zf,1) - 120px)}
   .mdt-g{position:relative;display:inline-flex}
   .mdt-sep{width:1px;height:20px;background:var(--line);margin:0 2px}
@@ -12887,7 +12904,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.45.8';
+const APP_VERSION='6.45.9';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -26529,9 +26546,9 @@ function mdGrabHtml(p,grab,many,cel,pu){const R=mdBlockRanges(p.body),L=String(p
   const tbl=(cel||seuls)&&R.some((r,i)=>r.t==='tbl'&&(!G.has(i)||cel&&!cel.li)),lst=(cel||seuls)&&R.some((r,i)=>(!G.has(i)||cel&&cel.li)&&r.t!=='tbl'&&MD_LITEM_RX.test(L[r.a]||'')),med=tbl||lst;   // A1242 : la vignette d'une case ou d'une liste va dans une liste
   const eh=tbl&&lst?'touchez une destination, une case d’un tableau ou un élément de liste':tbl?'touchez une destination, ou une case d’un tableau':lst?'touchez une destination, ou un élément de liste':'touchez une destination';
   const drop=k=>`<button type="button" class="ed-drop" data-mdbdrop="${k}">${k===0?'Poser en tête':k===R.length?'Poser en fin':'Poser ici'}</button>`;
-  return `<div class="ed-grab${med?' eg-med':''}" role="status"><span class="eg-l"><b>Déplacement</b> : ${esc(lbl)}</span><span class="eg-h" data-h="${eh}">${eh}</span>${pu?'<button type="button" class="eg-t" data-mdbtoute>Toute la liste</button>':''}<button type="button" class="eg-x" data-mdbgrabx aria-label="Annuler le déplacement">✕</button></div>`
+  return `<div class="ed-grab${med?' eg-med':''}" role="status"><div class="eg-b"><span class="eg-l"><b>Déplacement</b> : ${esc(lbl)}</span><span class="eg-h" data-h="${eh}">${eh}</span>${pu?'<button type="button" class="eg-t" data-mdbtoute>Toute la liste</button>':''}<button type="button" class="eg-x" data-mdbgrabx aria-label="Annuler le déplacement">✕</button></div></div>`
     +R.map((r,i)=>{const g=G.has(i)&&!cel;   // A1242 : la liste ou le tableau d'où vient la vignette reste une destination
-      return drop(i)+`<div class="mdb${g?' grabbed':''}" data-mdb="${i}"${g?' data-mdbgrabx':''}>${mdRender(src(r),{images:p.images,videos:p.videos,attente:p.imgAttente})||`<p class="mdb-raw">${esc(src(r))}</p>`}</div>`;}).join('')+drop(R.length);}
+      return drop(i)+`<div class="mdb${g?' grabbed':''}" data-mdb="${i}"${g?' data-mdbgrabx':''}>${mdRender(src(r),{images:p.images,videos:p.videos,attente:p.imgAttente})||`<p class="mdb-raw">${esc(src(r))}</p>`}</div>`;}).join('')+drop(R.length)+'<div class="mdb-add eg-cale" aria-hidden="true"></div>';}   // A1303 : la place d'« Ajouter un bloc », gardée — en bas de page, la page ne raccourcit plus
 function mdDocHtml(p,open,grab,many,virt,cel,pu){if(grab>=0&&mdBlockRanges(p.body)[grab])return mdGrabHtml(p,grab,many,cel,pu);
   const R=mdBlockRanges(p.body),L=String(p.body||'').split('\n');
   /* A829 : `virt` (une position de bloc) — le paragraphe VIDE qu'Entrée vient d'ouvrir. Il n'existe pas encore dans le
@@ -26870,7 +26887,7 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
      if(e.clientX>=tx||e.clientX<card.getBoundingClientRect().left||e.clientY<d.top||e.clientY>d.bottom)return marque(null);
      marque([...doc.querySelectorAll(':scope>.mdb[data-mdb]:not(.on)')].find(x=>{const r=x.getBoundingClientRect();return e.clientY>=r.top&&e.clientY<=r.bottom;})||null);});
    card.addEventListener('mouseleave',()=>marque(null));}
-  const paint=(sel_)=>{const sel=sel_;if(open<0)vopen=false;if(!vopen)undoVal=null;const vg=vidGarder(doc);doc.innerHTML=mdDocHtml(p,open,grab,grabMany,vopen?open:null,celSrc,pu);vg();liSlots();/* A795 : les vidéos restent posées */card.classList.toggle('mdl-open',open>=0);card.classList.toggle('mdl-v',!!vopen&&open>=0);card.dispatchEvent(new Event('mdpaint'));selPaint();medPaint();
+  const paint=(sel_)=>{const sel=sel_;if(open<0)vopen=false;if(!vopen)undoVal=null;const vg=vidGarder(doc);doc.innerHTML=mdDocHtml(p,open,grab,grabMany,vopen?open:null,celSrc,pu);vg();liSlots();egFlotte(doc);/* A795 : les vidéos restent posées ; A1303 : le bandeau flotte */card.classList.toggle('mdl-open',open>=0);card.classList.toggle('mdl-v',!!vopen&&open>=0);card.dispatchEvent(new Event('mdpaint'));selPaint();medPaint();
     // Le reste du formulaire est inerte pendant un déplacement (`disabled` natif, comme l'éditeur d'aide).
     card.querySelectorAll('[data-mdlive],[data-mdplan]').forEach(x=>{x.disabled=grab>=0;});
     const t=doc.querySelector('.mdb-ta');setAct(t||null);if(!t){blk=null;return;}
@@ -37949,9 +37966,15 @@ function grabOutBind(){if(window._grabOutBound)return;window._grabOutBound=true;
     const md=_mdGrabCancel,ed=state.edGrab&&(state.view==='edit'||state.view==='protocolEdit');if(!md&&!ed)return;
     if(!t.closest('header.bar')){e.preventDefault();e.stopPropagation();}
     if(md)md();else edGrabDrop();},true);}
+/* A1303 — la boîte du bandeau « Déplacement » pend au-dessus d'une ancre de hauteur nulle ; l'ancre colle à `--eg-h`
+   sous l'en-tête. Mesurée À L'ÉCRITURE (avant que `keepAnchor` ne lise), puis tenue par un ResizeObserver (consigne
+   qui change, largeur, zoom) dont les rappels passent avant la peinture. `offsetHeight` : unités de mise en page. */
+const _egRO=typeof ResizeObserver==='function'?new ResizeObserver(es=>es.forEach(e=>egFlotte1(e.target))):null;
+function egFlotte1(b){const g=b.parentElement;if(!b.isConnected||!g){if(_egRO)_egRO.unobserve(b);return;}const h=b.offsetHeight+'px';if(g.style.getPropertyValue('--eg-h')!==h)g.style.setProperty('--eg-h',h);}
+function egFlotte(root){(root||document).querySelectorAll('.ed-grab>.eg-b').forEach(b=>{egFlotte1(b);if(_egRO)_egRO.observe(b);});}
 function edGrabBanner(f){
   if(!state.edGrab)return '';
-  return `<div class="ed-grab" role="status"><span class="eg-l"><b>Déplacement</b> : ${esc(edGrabLabel(f))}</span><span class="eg-h">${matchMedia('(pointer:fine)').matches?'choisissez une destination':'touchez une destination'}</span><button type="button" class="eg-x" id="edGrabX" aria-label="Annuler le déplacement">✕</button></div>`;}
+  return `<div class="ed-grab" role="status"><div class="eg-b"><span class="eg-l"><b>Déplacement</b> : ${esc(edGrabLabel(f))}</span><span class="eg-h">${matchMedia('(pointer:fine)').matches?'choisissez une destination':'touchez une destination'}</span><button type="button" class="eg-x" id="edGrabX" aria-label="Annuler le déplacement">✕</button></div></div>`;}
 /* Un interstice de dépôt. `at` décrit la destination : 'b:<id>:<i>' (dans un bloc, avant l'étape
    i) ou 'B:<i>' (entre deux blocs). Cible pleine largeur ≥ 44 px — c'est une cible tactile, pas
    un trait décoratif. `warn` porte le garde-fou QRH : sortir une étape ⚠ de son contexte
@@ -39127,6 +39150,7 @@ function renderEditor(){_renderN++;requestAnimationFrame(()=>taFitAll(main));   
     ${fiches.some(x=>x.id===f.id)?'<div class="ed-del"><button class="btn danger" id="delBtn">Supprimer cette aide…</button></div>':''}
     ${wideEdit?`</div><aside class="ed-struct">${edStructHtml(f)}</aside><aside class="read-side" id="editSide"><div id="revPanel">${reviewPanelHtml(f)}</div>${suiviBlockHtml(f,false)}${editPreviewHtml('fiche')}</aside></div>`:''}`;
   edSomTag(f);   // A997 : les zones du sommaire (téléphone) — avant le câblage, qui lie aussi les rangées `[data-edgo]` posées ici
+  egFlotte(main);   // A1303
   bindEditorEvents(f);
   bindRevPanel();   // K2 : ancrage des remarques de relecture
   /* K11 : taper une ligne de STRUCTURE amène son bloc au centre et le fait clignoter — jamais de
