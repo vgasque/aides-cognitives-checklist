@@ -119,7 +119,7 @@ await page.exposeFunction('__lkToast', s => toasts.push(s));
   t('le poste garde la clé, jamais le secret du QR', await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('ac-shared') || '{}'); return !!o.key && !('secret' in o); }));
   await page.waitForFunction(() => { const b = document.getElementById('linkBand'); return b && !b.hidden; });
   const band = await page.evaluate(() => document.getElementById('linkBand').textContent);
-  t('la bande de l’accueil dit « Connexion temporaire », le compte et l’heure de fin', /Connexion temporaire/.test(band) && /kim@test\.local/.test(band) && /jusqu’à/.test(band), band);
+  t('la bande de l’accueil dit « Connexion temporaire », le compte et l’heure de fin', /Connexion temporaire/.test(band) && /kim@test\.local/.test(band) && /jusqu’à/.test(band), band);
   t('… sans couleur tant que rien ne presse (règle 8 : rien ne tourne mal)', await page.evaluate(() => { const b = document.getElementById('linkBand'); return b.className === 'pp-band'; }));
   // L'historique MONTE sur un poste partagé — sans que le réglage du compte ne bascule.
   const r3 = await page.evaluate(async () => {
@@ -141,7 +141,7 @@ await page.exposeFunction('__lkToast', s => toasts.push(s));
   await p2.waitForFunction(() => typeof linkShared === 'function' && !!linkShared() && !document.querySelector('.boot-load'));
   const v = await p2.evaluate(async () => { const was = linkLocked(); await newFiche();
     return { was, modal: document.getElementById('linkModal').classList.contains('on'), titre: document.getElementById('linkModalTitle').textContent, view: state.view }; });
-  t('nouvel onglet : « Créer » est retenu par le verrou', v.was && v.modal && /Déverrouiller/.test(v.titre) && v.view !== 'edit', JSON.stringify(v));
+  t('nouvel onglet : « Créer » est retenu par le verrou', v.was && v.modal && /Déverrouiller/.test(v.titre) && v.view !== 'edit', JSON.stringify(v));
   await p2.evaluate(() => { Link.close(); openAuth(); });
   const moi = await p2.evaluate(() => ({ unlock: !!document.querySelector('[data-lkunlock]'), wipe: !!document.querySelector('[data-lkwipe]'), suppr: !!document.getElementById('authDelete') }));
   t('Moi verrouillé : déverrouiller ou effacer, rien d’autre', moi.unlock && moi.wipe && !moi.suppr, JSON.stringify(moi));
@@ -209,7 +209,7 @@ await page.exposeFunction('__lkToast', s => toasts.push(s));
   const fin = await page.evaluate(() => ({ space: localStorage.getItem('ac-space'), spaces: localStorage.getItem('ac-spaces') || '', auth: localStorage.getItem('ac-auth'), open: sessionStorage.getItem('ac-shared-open') }));
   t('heure de fin passée, rien en attente : le poste s’EFFACE', fin.space === '' && !fin.auth && !fin.open, JSON.stringify(fin));
   t('… sans garder l’identifiant du compte dans le registre des espaces', fin.spaces.indexOf(UID) < 0, fin.spaces);
-  t('… et en se déclarant TERMINÉ au serveur avant de se déconnecter (il quitte « Appareils connectés », A649)', (vu.link_end || []).length >= 1 && (vu.logout || 0) >= 1, JSON.stringify({ end: (vu.link_end || []).length, logout: vu.logout }));
+  t('… et en se déclarant TERMINÉ au serveur avant de se déconnecter (il quitte « Appareils connectés », A649)', (vu.link_end || []).length >= 1 && (vu.logout || 0) >= 1, JSON.stringify({ end: (vu.link_end || []).length, logout: vu.logout }));
 }
 await ctx.close();
 {
@@ -237,7 +237,7 @@ await ctx.close();
     ends: document.querySelectorAll('[data-lkend]').length, ok: !!document.querySelector('[data-lkok]'),
     titre: document.getElementById('linkModalTitle').textContent }), S);
   t('feuille : le poste nommé dans le titre, trois nombres dont le vrai', r.nums.length === 3 && r.nums.includes(r.vrai) && /Connecter Chrome · Windows/.test(r.titre), JSON.stringify(r));
-  t('… une étape à la fois : ni heure ni « Connecter » avant le bon nombre (aucun bouton grisé, A656)', r.ends === 0 && !r.ok, JSON.stringify(r));
+  t('… une étape à la fois : ni heure ni « Connecter » avant le bon nombre (aucun bouton grisé, A656)', r.ends === 0 && !r.ok, JSON.stringify(r));
   const faux = r.nums.filter(n => n !== r.vrai);
   await ph.click(`[data-lkn="${faux[0]}"]`);
   const w = await ph.evaluate(() => ({ txt: document.getElementById('lkWarn').textContent, ok: !!document.querySelector('[data-lkok]'),
@@ -245,11 +245,11 @@ await ctx.close();
   t('mauvais nombre : refusé, dit, et rien ne part', /pas le nombre/.test(w.txt) && !w.ok && !w.fort && !(vu2.link_approve || []).length, JSON.stringify(w));
   await ph.click(`[data-lkn="${faux[1]}"]`);
   const w2 = await ph.evaluate(() => ({ txt: document.getElementById('lkWarn').textContent, fort: document.querySelector('[data-lkclose]').classList.contains('primary') }));
-  t('… au 2ᵉ faux nombre : « Annulez », et « Annuler » devient le bouton fort', /Annulez/.test(w2.txt) && w2.fort, JSON.stringify(w2));
+  t('… au 2ᵉ faux nombre : « Annulez », et « Annuler » devient le bouton fort', /Annulez/.test(w2.txt) && w2.fort, JSON.stringify(w2));
   await ph.click(`[data-lkn="${r.vrai}"]`);
   const r2 = await ph.evaluate(() => ({ ends: [...document.querySelectorAll('[data-lkend]')].map(b => b.textContent), on: !!document.querySelector('[data-lkend].on'),
     okl: (document.querySelector('.pp-okl') || {}).textContent || '', lbl: (document.querySelector('[data-lkok]') || {}).textContent || '' }));
-  t('bon nombre : il est dit, puis l’heure de fin paraît (une présélectionnée) et « Connecter jusqu’à … »', /bien l’écran/.test(r2.okl) && r2.ends.length >= 1 && r2.on && /Connecter jusqu’à \S/.test(r2.lbl), JSON.stringify(r2));
+  t('bon nombre : il est dit, puis l’heure de fin paraît (une présélectionnée) et « Connecter jusqu’à … »', /bien l’écran/.test(r2.okl) && r2.ends.length >= 1 && r2.on && /Connecter jusqu’à \S/.test(r2.lbl), JSON.stringify(r2));
   await ph.click('[data-lkok]');
   await ph.waitForFunction(() => /Appareil connecté/.test(document.getElementById('linkBody').textContent) && !!document.querySelector('[data-lkrevnow]'));
   const ap = (vu2.link_approve || [])[0] || {};
@@ -257,7 +257,7 @@ await ctx.close();
   t('approbation envoyée avec le secret et une heure de fin entre 1 h et 28 h', ap.p_id === LID && ap.p_secret === S && dt > 3600e3 - 60e3 && dt <= 28 * 3600e3, JSON.stringify(ap));
   await ph.click('[data-lkrevnow]');
   await ph.waitForFunction(() => /Appareil déconnecté/.test(document.getElementById('linkBody').textContent));
-  t('« Rien ne s’ouvre devant vous ? Déconnecter » : un geste, et le poste est déconnecté', (vu2.link_revoke || []).some(x => x && x.p_id === LID));
+  t('« Rien ne s’ouvre devant vous ? Déconnecter » : un geste, et le poste est déconnecté', (vu2.link_revoke || []).some(x => x && x.p_id === LID));
   t('le fragment du lien est effacé de l’adresse', await ph.evaluate(() => !/lier=/.test(location.href)));
   // A656 : les connexions temporaires vivent DANS Moi — une rangée par appareil, l'échéance proche en ambre ; toucher
   // une rangée ouvre « gérer » (heure de fin, prolonger, déconnecter).
@@ -270,13 +270,13 @@ await ctx.close();
   await ph.waitForSelector('#lkDevs [data-lkdev]');
   const m = await ph.evaluate(() => ({ rows: [...document.querySelectorAll('#lkDevs [data-lkdev]')].map(b => ({ t: b.textContent, soon: b.classList.contains('soon') })),
     scan: !!document.querySelector('#lkDevs [data-lkscan]'), fins: !!document.querySelector('#lkDevs [data-lkfins]'), menu2: !!document.querySelector('[data-lkdevs]') }));
-  t('Moi : les appareils connectés sur place (plus de second menu), « Connecter un appareil » et « Mes fins de garde »', m.rows.length === 2 && m.scan && m.fins && !m.menu2, JSON.stringify(m));
-  t('… l’échéance à moins d’une heure en ambre, dite par un glyphe et un mot', !m.rows[0].soon && m.rows[1].soon && /△ jusqu’à .* dans 30 min/.test(m.rows[1].t), JSON.stringify(m.rows));
+  t('Moi : les appareils connectés sur place (plus de second menu), « Connecter un appareil » et « Mes fins de garde »', m.rows.length === 2 && m.scan && m.fins && !m.menu2, JSON.stringify(m));
+  t('… l’échéance à moins d’une heure en ambre, dite par un glyphe et un mot', !m.rows[0].soon && m.rows[1].soon && /△ jusqu’à .* dans 30[ \u00a0]min/.test(m.rows[1].t), JSON.stringify(m.rows));
   await ph.click(`[data-lkdev="${LID}"]`);
   await ph.waitForSelector('#linkModal.on [data-lkext]');
   const g = await ph.evaluate(() => ({ titre: document.getElementById('linkModalTitle').textContent, endt: document.querySelector('.pp-endt').textContent,
     ext: [...document.querySelectorAll('[data-lkext]')].map(b => +b.dataset.lkext) }));
-  t('« gérer » : l’appareil nommé, son heure de fin en grand, ＋ 1 h', /Chrome · Windows/.test(g.titre) && /\d\d:\d\d/.test(g.endt) && g.ext.length >= 1, JSON.stringify(g));
+  t('« gérer » : l’appareil nommé, son heure de fin en grand, ＋ 1 h', /Chrome · Windows/.test(g.titre) && /\d\d:\d\d/.test(g.endt) && g.ext.length >= 1, JSON.stringify(g));
   await ph.click('[data-lkext]');
   /* On attend l'APPEL, pas le texte : `.pp-endt` a déjà son texte avant le geste, l'attente ne servait à rien — sous la
      charge d'une passe complète, l'appel n'était pas encore parti à la lecture (« {} » : rouge sans défaut). Plafond 5 s :
@@ -299,7 +299,7 @@ await ctx.close();
   await pg.click('[data-authk="temp"]');
   await pg.click('[data-autht="email"]');
   await pg.waitForSelector('#authEmail');
-  t('l’onglet « Par e-mail » arrête le code à viser (plus de demande ouverte en fond)', await pg.evaluate(() => !document.querySelector('#lkInline') && Link._cur !== 'inline'));
+  t('l’onglet « Par e-mail » arrête le code à viser (plus de demande ouverte en fond)', await pg.evaluate(() => !document.querySelector('#lkInline') && Link._cur !== 'inline'));
   await pg.fill('#authEmail', 'kim@test.local');
   await pg.click('#authSend');
   await pg.waitForSelector('#authCode');
@@ -353,8 +353,8 @@ await ctx.close();
     const dl = []; const ori = window.dlAnchor; window.dlAnchor = () => dl.push(1);
     await dlBlob(new Blob(['x']), 'x.txt'); o.exporter = titre(); o.dl = dl.length; window.dlAnchor = ori;
     return o; });
-  t('« Créer » interdit par la règle : refusé, et dit pourquoi', /Pas sur un appareil temporaire/.test(r.creer) && r.vue !== 'edit', JSON.stringify(r));
-  t('« Exporter » interdit par la règle : rien ne se télécharge', /Pas sur un appareil temporaire/.test(r.exporter) && r.dl === 0, JSON.stringify(r));
+  t('« Créer » interdit par la règle : refusé, et dit pourquoi', /Pas sur un appareil temporaire/.test(r.creer) && r.vue !== 'edit', JSON.stringify(r));
+  t('« Exporter » interdit par la règle : rien ne se télécharge', /Pas sur un appareil temporaire/.test(r.exporter) && r.dl === 0, JSON.stringify(r));
   await c5.close();
   // L'appareil qui approuve ne propose que des heures dans la durée maximale.
   const c6 = await br.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -402,7 +402,7 @@ await ctx.close();
     return { rows, bouton: !!b, demande: avant };
   });
   const set = (vu7.set_temp_rules || [])[0] || {};
-  t('Administration › Règles : la section « Connexion temporaire » (5 règles + 2 interdits fixes)', adm.rows === 7 && adm.bouton, JSON.stringify(adm));
+  t('Administration › Règles : la section « Connexion temporaire » (5 règles + 2 interdits fixes)', adm.rows === 7 && adm.bouton, JSON.stringify(adm));
   t('… un choix se confirme sur place avant de partir (A661)', adm.demande === true, JSON.stringify(adm));
   t('… un choix part au serveur (set_temp_rules)', set.p_rules && set.p_rules.edit === 'non', JSON.stringify(set));
   /* A704 : le sélecteur est le segmenté de l'app — une pastille qui GLISSE au tap (la racine n'est pas reconstruite :
@@ -430,7 +430,7 @@ await ctx.close();
   const deb = await pa.evaluate(() => [...document.querySelectorAll('[data-trseg]')].filter(r => r.offsetParent).map(r => [r.dataset.trseg, r.scrollWidth - r.clientWidth, Math.round(r.querySelector('.seg-btn').getBoundingClientRect().height)]));
   t('A704 : le sélecteur des règles est le segmenté de l’app, avec sa pastille', seg.pastille, JSON.stringify(seg));
   t('… un tap fait GLISSER la pastille (même racine, cran suivi) et ouvre la confirmation', seg.tap[0] && seg.tap[1] === '0' && seg.tap[2] && seg.tap[3] === 'libre' && seg.avant === '4', JSON.stringify([seg.avant, seg.tap]));
-  t('… « Annuler » la ramène en glissant, le focus revient sur le cran en vigueur', seg.annule[0] && seg.annule[1] === '4' && seg.annule[2] && seg.annule[3] === 'non', JSON.stringify(seg.annule));
+  t('… « Annuler » la ramène en glissant, le focus revient sur le cran en vigueur', seg.annule[0] && seg.annule[1] === '4' && seg.annule[2] && seg.annule[3] === 'non', JSON.stringify(seg.annule));
   t('… la pastille se GLISSE au doigt : relâchée sur un autre cran, elle le demande', !!seg.glisse && glisse[0] === 'dur' && glisse[1] === seg.glisse.vise, JSON.stringify([glisse, seg.glisse && seg.glisse.vise]));
   t('… 390 px : aucun sélecteur ne déborde, cible de 44 px', deb.length === 5 && deb.every(([, o, h]) => o <= 0 && h >= 44), JSON.stringify(deb));
   await c7.close();
@@ -455,7 +455,7 @@ await ctx.close();
     await Data.putSession({ id: 's-poste-z', ficheId: f.id, ficheTitle: 'x', savedAt: Date.now(), startedAt: Date.now() - 6e4, live: false, dirty: true,
       checked: {}, verified: {}, vgaps: {}, counters: {}, timers: {}, nav: [], navSeq: [], events: [] }); });
   const avant = await pg.evaluate(() => ({ over: linkOver(), locked: linkLocked() }));
-  t('connecté : l’appareil n’est pas « fini » (règle libre : rien de verrouillé)', !avant.over && !avant.locked, JSON.stringify(avant));
+  t('connecté : l’appareil n’est pas « fini » (règle libre : rien de verrouillé)', !avant.over && !avant.locked, JSON.stringify(avant));
   st8.poll = { ok: true, status: 'revoked', ends_at: new Date(Date.now() + 9 * 3600e3).toISOString() };
   const lus = (vu8.link_poll || []).length;
   /* Une veille déjà EN VOL rendrait `Link.watch()` sans rien faire (elle est à vol unique, `_wBusy`) : si elle a sondé
@@ -474,7 +474,7 @@ await ctx.close();
     corps: document.getElementById('linkBody').textContent, fiches: fiches.length, ask: Link._ask })).catch(e => ({ err: String(e).slice(0, 120) }));
   const recue = (vu8.sessions || []).some(x => x && x.id === 's-poste-z');
   t('la veille apprend la déconnexion : retenue sur le disque, et dit une fois', vue && !recue && r.rev === true && /Appareil déconnecté/.test(r.titre) && (vu8.link_poll || []).length > lus, JSON.stringify({ vue, recue, refusee: vu8.sessKo || [], ...r }));
-  t('… la session pas encore envoyée est NOMMÉE (PDF depuis « Sessions »), l’appareil pas effacé en silence', /pas rejoint votre historique/.test(r.corps) && r.fiches === 1 && r.ask, JSON.stringify(r));
+  t('… la session pas encore envoyée est NOMMÉE (PDF depuis « Sessions »), l’appareil pas effacé en silence', /pas rejoint votre historique/.test(r.corps) && r.fiches === 1 && r.ask, JSON.stringify(r));
   await pg.evaluate(() => Link.close());
   const g = await pg.evaluate(async () => { const o = {}; const titre = () => { const m = document.getElementById('linkModal');
       const x = m.classList.contains('on') ? document.getElementById('linkModalTitle').textContent : ''; Link.close(); return x; };
@@ -484,7 +484,7 @@ await ctx.close();
     state.view = 'library'; render();
     o.band = (document.getElementById('linkBand') || {}).textContent || '';
     return o; });
-  t('« Créer » refusé : « Appareil déconnecté », l’éditeur ne s’ouvre pas', /Appareil déconnecté/.test(g.creer) && g.vueCreer !== 'edit', JSON.stringify(g));
+  t('« Créer » refusé : « Appareil déconnecté », l’éditeur ne s’ouvre pas', /Appareil déconnecté/.test(g.creer) && g.vueCreer !== 'edit', JSON.stringify(g));
   t('… aucune NOUVELLE session ne démarre', g.demarre === false && !g.started && /Appareil déconnecté/.test(g.sess), JSON.stringify(g));
   t('… la bande de l’accueil le dit', /Déconnecté depuis un autre appareil/.test(g.band), g.band);
   /* Une synchro lancée AVANT la déconnexion (celle de la connexion) peut encore être en vol sous charge : on attend
@@ -502,7 +502,7 @@ await ctx.close();
   await pg.waitForFunction(() => typeof linkShared === 'function' && !!linkShared() && !document.querySelector('.boot-load'));
   const rl = await pg.evaluate(async () => { const over = linkOver(); await newFiche();
     const m = document.getElementById('linkModal').classList.contains('on'); return { over, m, vue: state.view }; });
-  t('rechargé : toujours fini, « Créer » toujours refusé', rl.over && rl.m && rl.vue !== 'edit', JSON.stringify(rl));
+  t('rechargé : toujours fini, « Créer » toujours refusé', rl.over && rl.m && rl.vue !== 'edit', JSON.stringify(rl));
   await c8.close();
 }
 {
@@ -586,7 +586,7 @@ await ctx.close();
     const li = document.querySelector('ol.steps li[data-ck]'); if (li) li.click(); await __acCalme(300);
     return { li: !!li, n0, n1: Object.values(Runtime.checked || {}).filter(Boolean).length,
       modal: document.getElementById('linkModal').classList.contains('on') }; });
-  t('… et ses gestes répondent (une étape se coche, sans « Appareil déconnecté »)', g.li && g.n1 > g.n0 && !g.modal, JSON.stringify(g));
+  t('… et ses gestes répondent (une étape se coche, sans « Appareil déconnecté »)', g.li && g.n1 > g.n0 && !g.modal, JSON.stringify(g));
   const d = (vu9.link_deposit || []).find(x => x && x.p_row && x.p_row.data && x.p_row.data.checkpoint);
   t('… sa sauvegarde part par le DÉPÔT, pas par les tables (fermées au poste après l’heure)', !!d && !(vu9.sessions || []).length, JSON.stringify({ dep: (vu9.link_deposit || []).length, rest: (vu9.sessions || []).length }));
   await pg.evaluate(() => { const ob = window.toast; window.__lkT = []; window.toast = (m, ...x) => { window.__lkT.push(String(m)); return ob(m, ...x); }; });
@@ -644,7 +644,7 @@ await ctx.close();
   const h = await pg.evaluate(() => ({ err: !!Sync.lastError, locked: linkLocked(),
     unlock: !!document.querySelector('#linkBand [data-lkunlock]'), chip: (document.querySelector('.acct-dot') || {}).className || '' }));
   t('fenêtre fermée au serveur : l’aide est RETENUE (rien ne part), sans erreur de synchro', aTable() === n0 && (await aEnvoyer(idB)) && !h.err, JSON.stringify(h));
-  t('… et l’onglet se reverrouille : la bande propose « Déverrouiller »', h.locked && h.unlock, JSON.stringify(h));
+  t('… et l’onglet se reverrouille : la bande propose « Déverrouiller »', h.locked && h.unlock, JSON.stringify(h));
   // L'accord d'un appareil connecté : la fenêtre rouvre, ce qui attendait part SEUL.
   st10.touch = { ok: true, rule: 'v15', open: true, del_open: true }; st10.poll = { ok: true, status: 'approved' };
   await pg.click('#linkBand [data-lkunlock]');
@@ -657,12 +657,12 @@ await ctx.close();
   await pg.evaluate(async () => { Link.close(); const f = blankFiche(); f.title = 'Aide du poste C'; f.dirty = true; fiches.push(f); await Data.put(f); window.__fC = f.id;
     Sync.lastError = null; await Sync.full(); await Link.watch(); });
   const b = await pg.evaluate(() => { const el = document.getElementById('linkBand'); return { txt: el.textContent, send: !!el.querySelector('[data-lksend]'), err: !!Sync.lastError }; });
-  t('sous « confirmer » : retenue dite dans la bande, avec « Confirmer pour envoyer »', aTable() === n1 && (await aEnvoyer(await pg.evaluate(() => __fC))) && !b.err && b.send && /attendent l’accord d’un appareil connecté/.test(b.txt), JSON.stringify(b));
+  t('sous « confirmer » : retenue dite dans la bande, avec « Confirmer pour envoyer »', aTable() === n1 && (await aEnvoyer(await pg.evaluate(() => __fC))) && !b.err && b.send && /attendent l’accord d’un appareil connecté/.test(b.txt), JSON.stringify(b));
   // Un refus NOMMÉ du serveur (course, autre onglet) : jamais une erreur rouge, jamais une réparation d'identifiant.
   const er = await pg.evaluate(() => ({ held: linkHeldErr(new Error('REST 400 {"code":"P0001","details":"edit","message":"poste_locked"}')),
     titre: explainSyncError(new Error('REST 400 {"code":"P0001","message":"poste_locked"}')).title,
     non: explainSyncError(new Error('REST 400 {"code":"P0001","message":"poste_forbidden"}')).title }));
-  t('un refus « poste_locked » n’est pas une panne ; son message dit quoi faire', er.held === true && er.titre === 'Confirmation attendue' && er.non === 'Modification non permise ici', JSON.stringify(er));
+  t('un refus « poste_locked » n’est pas une panne ; son message dit quoi faire', er.held === true && er.titre === 'Confirmation attendue' && er.non === 'Modification non permise ici', JSON.stringify(er));
   // A692 : sous « interdit », notes, suivi et catégories d'une bibliothèque se refusent à l'écran — comme le serveur.
   st10.rules = { edit: 'non', del: 'tel', repl: 'non', exp: 'oui', dur: 28 };
   const g = await pg.evaluate(async () => { await linkRulesFetch();
@@ -670,7 +670,7 @@ await ctx.close();
     const o = {}; suiviEdOpen({ ent: __fA, k: 'note' }); o.suivi = titre(); o.ed = document.getElementById('suiviEdModal').classList.contains('on');
     let fait = 0; linkThen(() => { fait++; }, 'Modifier le suivi'); o.then = titre(); o.fait = fait;
     return o; });
-  t('sous « interdit » : écrire un suivi est refusé à l’écran, et dit pourquoi', /Écrire une note ou une tâche de suivi ne se fait pas/.test(g.suivi) && !g.ed, JSON.stringify(g));
+  t('sous « interdit » : écrire un suivi est refusé à l’écran, et dit pourquoi', /Écrire une note ou une tâche de suivi ne se fait pas/.test(g.suivi) && !g.ed, JSON.stringify(g));
   t('… un geste court (cocher une tâche) aussi, sans s’exécuter', /Modifier le suivi ne se fait pas/.test(g.then) && g.fait === 0, JSON.stringify(g));
   await c10.close();
 }

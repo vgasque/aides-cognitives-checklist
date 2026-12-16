@@ -479,3 +479,12 @@ exige : graisse 500 · 600 · 700 · 800 ; interligne 1 · 1,1 · 1,2 · 1,3 · 
 interlettrage 0 · .07 em · −.01 em · −.02 em hors exemptions nommées (codes à saisir, capsule, pastille serrée) ; aucun
 `font-size` en chiffres égal à un token ; `opacity:var(--op-off)` sur un état désactivé. Vérifié capable d'échouer
 (`font-weight:650`, `line-height:1.4`, `font-size:12px` réintroduits → rouge, fichier restauré).
+
+## check-typo étendu, check-controls complété à la main (v6.45.5, A1294)
+
+`check-typo` refuse aussi un guillemet « suivi d'une espace simple, une espace simple suivie de », et un morceau
+`' ?'`, `' !'` ou `' ;'` concaténé seul (A1291 ne voyait que le texte écrit d'un bloc : 608 guillemets et une
+quinzaine de « ? » assemblés lui échappaient). Vérifié capable d'échouer sur chaque défaut réintroduit.
+`check-controls` ne lit toujours que les `.btn` : l'audit élargi a ramené à la main une vingtaine de contrôles hors
+`.btn` (sélecteurs, poignées, onglets de grille, segments) à 32 · 40 · 44 · 56 ; les étendre au garde-fou demanderait
+une liste nommée des familles de contrôles, laissée à un lot suivant.

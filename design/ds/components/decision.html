@@ -323,7 +323,7 @@
   /* v4.77.0 : une LIGNE de réglage (libellé à gauche, contrôle à droite), plus un bouton pleine
      largeur qui empruntait la forme d'une ACTION pour porter un état. Pastille + MOT, jamais la
      couleur seule ; le vert `--ok` est le registre CONFIRMATION quand c'est « Oui ». */
-  .ss-tog{flex:none;min-height:36px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;
+  .ss-tog{flex:none;min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;
     border:1px solid var(--line-strong);border-radius:12px;background:var(--work);color:var(--ink);
     font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer}
   .ss-tog .ss-dot{width:9px;height:9px;border-radius:50%;background:var(--line-strong);flex:none}
@@ -331,6 +331,7 @@
   .ss-tog:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .ss-tog.on{background:var(--ok-soft);border-color:var(--done-line);color:var(--ok)}
   .ss-tog.on .ss-dot{background:var(--ok)}
+  #ssLbl{flex:1 1 0;min-width:0}   /* lot 4 : à 346 px, le libellé gardait sa largeur entière et repoussait « Non » sous lui ; il passe à la ligne, le contrôle reste à droite (36 → 40, A1088) */
 
   .tg-list{display:grid;gap:8px;margin-bottom:8px}
   .tg-row{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center}
@@ -726,7 +727,7 @@
   .mm-chev{flex:none;display:inline-flex;color:var(--ink-3)}
   .mm-sep{height:1px;background:var(--line);margin:4px 8px}
   /* A337 : INTERTITRE de groupe (Session · L'aide) — à huit rangées et plus, on balaie par groupe. */
-  .mm-head{font-size:var(--t-meta);font-weight:600;color:var(--ink-2);padding:10px 10px 4px}   /* A531 */
+  .mm-head{font-size:var(--t-body);font-weight:600;color:var(--ink-2);padding:10px 10px 4px}   /* A531 ; A1294 : 13,5 comme tout intertitre, un compte nu à droite (`{head,c}` → `.gh-n`) */
   /* A965 : la ligne qui dit POURQUOI une commande manque (« Lecture seule dans « … » ») — une note, pas une rangée. */
   .mm-ro{display:flex;align-items:center;gap:6px;margin:6px 10px 4px;font-size:var(--t-meta);font-weight:500;line-height:1.45;color:var(--ink-2)}
   .popmenu.sheet .mm-ro{margin:10px 0 4px}
@@ -1143,7 +1144,7 @@
   .pg-eye svg{width:14px;height:14px}
   .pg-eye .cat-dot{width:8px;height:8px;margin:0;box-shadow:none}
   .pg-tb{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0;padding:0 4px;border:0;border-radius:12px;background:none;
-    font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:32px}   /* A713 : 32 px (règle 9) */
+    font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:40px}   /* A713 : 32 px au moins (règle 9) ; lot 4 : 40, sur l'échelle d'A1088 (37 mesurés, la hauteur du titre) */
   .pg-tbt{min-width:0;overflow-wrap:anywhere}
   .pg-chev{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;
     background:var(--primary-soft);color:var(--act)}
@@ -1831,7 +1832,7 @@
      flux NON coupé — mesuré à 488 px sur un quai de 320. Elle gonflait `scrollWidth`, c'est-à-dire
      qu'elle MENTAIT à la boucle d'ajustement, qui retirait un segment pour un débordement
      imaginaire. Confinée ici, elle est coupée avec le reste et ne pèse plus rien. */
-  #cbTimers .seg-l{position:relative;font-size:var(--t-body);font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:var(--sys-ink-2);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #cbTimers .seg-l{position:relative;font-size:var(--t-body);font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:var(--sys-ink-2);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* lot 4 : 1.2, l'accent d'une capitale (« RÉÉVAL. ») était rogné par la boîte coupée */
   /* Très étroit : segments resserrés — l'ellipse des intitulés vient du min-width:0 du segment
      (plus de plafond en vw : la rangée occupe toute la largeur, elle n'a plus à se disputer la
      place avec le thème et le compte comme dans l'ancienne pastille d'en-tête). */
@@ -1880,6 +1881,7 @@
   #cbTimers .seg.rdy{background:none;box-shadow:inset 0 0 0 1px var(--sys-line)}
   #cbTimers .seg.rdy .seg-l{display:flex;align-items:center;gap:4px}
   #cbTimers .seg.rdy .seg-pl{flex:none}
+  #cbTimers .seg.rdy .seg-lt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* lot 4 : un conteneur flex ne s'ellipse pas — le nom coupait en pleine lettre (« ADRÉ ») ; il porte l'ellipse */
   /* A970 : tant que rien n'est lancé, le nom du minuteur prêt a SA largeur (« ▸ CYCLE RCP », plus « CYCLE RC ») — la
      tuile ne rétrécit pas, et le compteur voisin lui rend la sienne (son nom passe sur deux lignes plus étroites).
      Posée à la mesure par `updateRtStrip` (`rdy-w`), jamais si le nom du compteur devait s'ellipser (A462). */
@@ -2281,7 +2283,7 @@
   .mem-email{font-size:var(--t-body);color:var(--ink);word-break:break-all}.mem-you{color:var(--ink-soft);font-weight:500}
   .inv-act{display:flex;gap:8px;flex:0 0 auto}   /* A685 : Refuser · Rejoindre, sur la rangée d'une invitation */
   .mem-act{display:flex;gap:8px;align-items:center;flex:none}
-  .mem-act select{padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--work);color:var(--ink);font-size:var(--t-meta);font-weight:600}
+  .mem-act select{min-height:40px;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--work);color:var(--ink);font-size:var(--t-meta);font-weight:600}
   .mem-act .mini.del{width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--ink-soft);font-size:var(--t-item);position:relative}
   .mem-act .mini.del::after{content:"";position:absolute;inset:-4px}   /* halo -> cible tactile 44px */
   .mem-act .mini.del:hover{color:var(--crit);background:color-mix(in srgb,var(--crit) 8%,transparent)}
@@ -2290,9 +2292,10 @@
      media query n'ajoute AUCUNE spécificité, seul l'ordre source tranche. Cf. v4.4.2.) */
   .invite-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
   .invite-row input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--work);color:var(--ink);font-size:var(--t-body)}
-  .invite-row select{flex:none;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--work);color:var(--ink);font-size:var(--t-meta);font-weight:600}
+  .invite-row select{flex:none;min-height:40px;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--work);color:var(--ink);font-size:var(--t-meta);font-weight:600}
   .invite-row .btn{flex:none;min-height:44px}   /* A1019 : « Inviter », en toutes lettres (le « ＋ » pointillé est parti) */
   .invite-row select:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  @media (pointer:coarse){.mem-act select,.invite-row select{min-height:44px}}   /* lot 4, A1088 : 40 au bureau, 44 au doigt (42 et 37 mesurés) */
   .roles-caption{font-size:var(--t-cap);color:var(--ink-soft);margin:0 0 14px;line-height:1.45}
   /* Spinner discret (chargements RÉSEAU uniquement — le local est synchrone, pas de skeleton). */
   .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--act);border-radius:50%;vertical-align:-2px;margin-right:6px;animation:spin .8s linear infinite}
@@ -2319,6 +2322,9 @@
   /* Trois actions (A477, « Nouvelle bibliothèque » sans invité) : la principale sur sa ligne, en tête ; les deux autres dessous. */
   .dlg-actions:has(>.btn:nth-child(2):not([hidden])~.btn:nth-child(3):not([hidden])){flex-wrap:wrap}
   .dlg-actions:has(>.btn:nth-child(2):not([hidden])~.btn:nth-child(3):not([hidden]))>.btn.primary{order:-1;flex-basis:100%}
+  /* Lot 4 (A1088) : sous 430 px de mise en page, « Créer plutôt une collection » passait sur deux lignes et la paire
+     montait à 64 px ; les trois s'empilent en pleine largeur, à 44 px, comme la paire de la fenêtre Compte ci-dessous. */
+  html.zw430 .dlg-actions:has(>.btn:nth-child(2):not([hidden])~.btn:nth-child(3):not([hidden]))>.btn{flex-basis:100%}
   /* Fenêtre Compte : « Exporter mes données » ne tient pas sur une ligne en demi-largeur de
      téléphone (159px à 12.5px/700 — sous le plancher 11px il déborde encore) -> la paire
      s'empile en pleine largeur sous 430px, comme « Synchroniser maintenant » juste au-dessus. */
@@ -2326,7 +2332,6 @@
   .dlg-actions .btn.primary{box-shadow:var(--shadow-primary-sm)}
   .dlg-actions .btn.primary.is-locked{background:transparent;border:1.5px solid var(--line);color:var(--ink-soft);box-shadow:none;cursor:default}
   .mem-danger{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
-  .mem-danger .danger-h{color:var(--crit)}
   .mem-danger .danger-caption{font-size:var(--t-meta);color:var(--ink-soft);line-height:1.45;margin:6px 0 0}
   .btn.outline-danger{background:transparent;border:1.5px solid var(--crit);border-radius:var(--r-3);min-height:44px;color:var(--crit);font-size:var(--t-item);font-weight:700}
   .btn.outline-danger:hover{background:var(--crit-soft)}
@@ -2460,8 +2465,8 @@
   .coll-new{border-style:dashed;color:var(--act)}
   .coll-head{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px;margin:16px 0 4px;padding:14px 16px;border:1px solid var(--work-line);border-radius:var(--r-4);background:var(--work);box-shadow:var(--shadow-work)}
   .coll-ht{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:4px}
-  .coll-k{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-meta);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--act)}
-  .coll-k svg{flex:none;width:13px;height:13px}
+  .coll-k{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-cap);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}   /* A1294 : le dessin de `.pg-eye` */
+  .coll-k svg{flex:none;width:14px;height:14px}
   .coll-t{margin:0;font-size:var(--t-val);font-weight:800;line-height:1.2;color:var(--ink);overflow-wrap:anywhere}
   .coll-s{font-size:var(--t-body);color:var(--ink-2)}
   .coll-acts{display:flex;gap:8px;flex:none;position:relative}
@@ -2483,7 +2488,7 @@
   .mm-back{display:inline-flex;align-items:center;gap:4px;min-height:32px;margin:0 0 4px -6px;padding:0 8px 0 4px;border:0;border-radius:var(--r-1);background:none;font:inherit;font-size:var(--t-body);font-weight:700;color:var(--act);cursor:pointer}
   .mm-back:hover{background:var(--primary-100)}
   .mm-title{margin:0;font-size:var(--t-step);font-weight:800;line-height:1.2;color:var(--ink)}
-  .mm-ctxl{margin:2px 0 10px;font-size:var(--t-body);color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mm-ctxl{margin:2px 0 10px;font-size:var(--t-body);color:var(--ink-2);overflow-wrap:anywhere}   /* A1294 : la ligne de contexte passe à la ligne — coupée, une phrase (« Voir aussi… un raccou… ») ne disait plus rien */
   .mm-ic2{width:20px}
   .popmenu-foot{position:sticky;bottom:-6px;display:flex;justify-content:flex-end;margin:6px -6px -6px;padding:10px 6px;border-top:1px solid var(--line);background:var(--work)}
   .popmenu.sheet .popmenu-foot{margin:6px -16px 0;padding:10px 16px}
@@ -2961,7 +2966,7 @@
   .ctg-w{flex:none;font-size:var(--t-meta);font-weight:500;color:var(--ink-2)}   /* A933 : « n à relire » en texte gris, sans △ — une tâche d'auteur n'est pas un registre de soin (règle 8) ; l'ambre d'avant (A601) est retiré */
   .ctg-n{flex:none;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
   .ctg-h{margin:8px 4px 8px;font-size:var(--t-meta);font-weight:700;color:var(--ink-2)}
-  .ctg-eye{display:block;margin:4px 4px 0;font-size:var(--t-meta);font-weight:700;color:var(--ink-2)}
+  .ctg-eye{display:block;margin:4px 4px 0;font-size:var(--t-cap);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}   /* A1294 : le dessin de `.pg-eye` */
   .ctg-bk{transform:rotate(180deg)}
   html.zw360 .pg-bk-t{display:none}
   html.zw400 .ctg-page .pg-new-t{display:none}   /* A632 : à côté de « ‹ Bibliothèques » et « Sélectionner », « Créer » se réduit à son ＋ */   /* A617 : sous 360 px effectifs, « ‹ Accueil » se réduit à son chevron (nom accessible gardé) */
@@ -3355,14 +3360,14 @@
   .su-crise{margin:16px 0 6px;padding:8px 12px;border:1px dashed var(--line-strong);border-radius:var(--r-2)}
   .su-cnt{display:inline-flex;align-items:center;gap:4px;margin-left:10px;font-size:var(--t-meta);font-weight:700;color:var(--act);white-space:nowrap}
   .su-f{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
-  .su-fl{font-size:var(--t-meta);font-weight:700;color:var(--ink-2)}
+  .su-fl{font-size:var(--t-body);font-weight:800;color:var(--ink-2)}   /* A1294 : une étiquette de champ, au dessin de `.field-label` (A374, A1162) */
   .su-chips{display:flex;flex-wrap:wrap;gap:6px}
   .su-sur{margin:0 0 12px}
   #suiviEdModal textarea,#suiviEdModal select,#suiviEdModal input,#veilleElModal input{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item)}
   @media (pointer:coarse){#suiviEdModal textarea,#suiviEdModal select,#suiviEdModal input,#veilleElModal input{font-size:16px}}
   #suiviEdModal textarea{resize:vertical;line-height:1.45}
   .su-bar{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 16px}
-  .su-gh{margin:16px 4px 6px;font-size:var(--t-body);font-weight:700;color:var(--ink-2)}.su-gh.p1{font-weight:800;color:var(--ink)}
+  .su-gh{margin:16px 4px 6px;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}.su-gh.p1{font-weight:800;color:var(--ink)}
   .su-card{margin:0 0 12px;padding:4px 14px;border-radius:var(--r-3);background:var(--work)}
   .su-card-h{display:flex;align-items:flex-start;gap:12px;padding:10px 0 6px}
   .su-card-h>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -3445,7 +3450,7 @@
   .ap-face{display:flex;align-items:flex-start;gap:10px;margin:8px 0 4px}
   .ap-face .ap-fq{flex:0 1 auto;max-width:50%;margin:0;padding-top:8px}   /* le terme ne dépasse pas la moitié : un terme long passe à la ligne DANS sa colonne, le champ reste à droite */
   .ap-fa{flex:none;padding-top:8px;font-size:var(--t-item);font-weight:800;line-height:1.55;color:var(--ink-2)}
-  .ap-ta.ap-ta-face{flex:1 1 8em;width:auto;min-width:0;min-height:44px}
+  .ap-ta.ap-ta-face{flex:1 1 8em;width:auto;min-width:0;min-height:44px;field-sizing:content;max-height:12lh}   /* lot 4 (A1077) : grandit avec la réponse ; `taFit` là où `field-sizing` manque */
   .ap-fh{margin:0 0 12px}
   /* A951 : le segmenté du mode dit ce qu'il produit — un titre, et sa conséquence dessous. */
   .ap-mseg .seg-btn{flex-direction:column;gap:2px;min-height:52px;padding:6px 8px;line-height:1.2;text-align:center}
@@ -3492,7 +3497,7 @@
   .vl-off-p{margin:0 0 16px;font-size:var(--t-body);line-height:1.45;color:var(--ink-2)}
   .vl-off-b{width:100%;min-height:44px}
   .vl-off-n{margin:12px 0 0;font-size:var(--t-meta);color:var(--ink-2)}
-  .vl-q,.ia-in{display:block;width:100%;min-height:40px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item)}
+  .vl-q,.ia-in{display:block;width:100%;min-height:44px;margin:0 0 12px;padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item)}
   @media (pointer:coarse){.vl-q,.ia-in{font-size:16px}}
   .vl-q:focus-visible,.ia-in:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   /* A871-A873 — l'IA branchée. Le champ de la clé et les deux listes (fournisseur, modèle) ont le dessin du champ de
@@ -3521,7 +3526,7 @@
      cocher »), des rangées `.vi-nav` (`.vle-r`) ; en sélection, une case ronde (`.vle-ck`, le dessin de `.dir-ck`) et une
      barre flottante en bas (`.vle-bar`, la matière de `.ap-juge`), au-dessus de la barre d'onglets dans la page de Moi. */
   .vle-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:16px 0 6px}
-  .vle-h>.su-sub{margin:0}
+  .vle-h>.su-sub{margin:0;flex:1;min-width:0}
   .vle-h>.linkbtn{flex:none;margin-left:auto;min-height:32px}
   .vle-top{margin:0 0 4px}
   .vle-r .su-s{overflow-wrap:anywhere}
@@ -3602,7 +3607,7 @@
   /* Date à revoir : registre ATTENTION (le rouge reste réservé au danger vital, V5). */
   .card-date{font-size:var(--t-meta);color:var(--ink-soft)}.card-date.stale{color:var(--warn);font-weight:700}
   /* (.chev supprimé v4.56.0 avec les cartes d'accueil, son seul émetteur — règle 14.) */
-  .empty{text-align:center;padding:56px 20px;color:var(--ink-soft);border:1.5px dashed var(--line);border-radius:var(--r-4);background:rgba(255,255,255,.5)}
+  .empty{text-align:center;padding:56px 20px;font-size:var(--t-body);color:var(--ink-soft);border:1.5px dashed var(--line);border-radius:var(--r-4);background:rgba(255,255,255,.5)}
   /* État vide pédagogique : même `.empty` (pointillé = grammaire « créer »), titre centré mais
      anatomie alignée à GAUCHE (une liste se parcourt). Largeur plafonnée à 780 px — palier
      déclaré du projet, pas un pourcentage — par `max-width` seul : rien ne rétrécit sur
@@ -6626,7 +6631,6 @@
   /* Le COMPTE du chapeau : à droite du titre, neutre tant qu'on est sous le plafond — un plafond
      qu'on voit approcher informe ; il n'a pas à crier avant d'être franchi. */
   .lst-n{margin-left:auto;font-size:var(--t-meta);font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
-  .ed-forget .lst-n{color:var(--crit)}
   .lst-n.over{color:var(--warn)}
   .list-edit>label{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
   /* A806 : l'aide d'un intitulé tient en quelques mots ; sa phrase complète paraît sous le champ quand on y est. */
@@ -6648,7 +6652,7 @@
      de rangée flex : nowrap + deux incompressibles = le champ titre payait et la poignée sortait du
      cadre ; on ENROULE, on ne tronque jamais. Détail : doctrine-css.md C91. */
   .blk-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
-  .blk-top .grab{flex:none;border-color:transparent;background:none;color:var(--ink-soft);width:34px;height:34px;font-size:var(--t-item)}
+  .blk-top .grab{flex:none;border-color:transparent;background:none;color:var(--ink-soft);width:40px;height:40px;font-size:var(--t-item)}   /* 40 : l'échelle d'A1088, comme `.tmr .grab` (lot 4) */
   .blk-top .grab:hover{background:var(--amb-2);color:var(--ink)}
   /* `.blk-type` et `.blk-type.tm-kind` PURGÉS (A938, règle 14) : l'étiquette CYCLE/CHRONO quitte l'éditeur — « se relance » et
      « chronomètre », dans la rangée résumée, le disent en mots. */
@@ -6659,6 +6663,10 @@
   .blk :is(input[data-bf="question"],.optedit input,.optedit select,select[data-target]){min-height:40px;padding-block:8px;font-size:var(--t-item)}
   .blk :is(.optedit select,select[data-target]){height:40px;padding-block:0}   /* le rembourrage d'un <select> le portait à 41,5 */
   .optedit select{flex:1;min-width:0}
+  /* lot 4 (A1077) : à 390 px, la cible se lisait « Cho », « RAC » (≈ 80 px) : sous 430 px de mise en page, elle passe
+     sous le libellé, en pleine largeur ; le × reste au bout de la ligne du libellé. */
+  html.zw430 .optedit{flex-wrap:wrap}
+  html.zw430 .optedit select{flex:1 1 100%;order:3}
   .imgrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.imgrow img{height:54px;border-radius:8px;border:1px solid var(--line)}
   /* v5.30 (maquette v5) : un bouton est une pièce de TRAVAIL (blanc, filet, ombre courte) ; le
      primaire est l'action bleue pleine, sans ombre — comme « Démarrer » et « Reprendre ». */
@@ -6881,8 +6889,11 @@
   .fil-ok{position:absolute;right:1px;bottom:1px;width:15px;height:15px;border-radius:999px;background:var(--ok);color:var(--on-primary);display:inline-flex;align-items:center;justify-content:center}
   .fil-x{position:absolute;top:0;right:-2px;min-width:16px;padding:0 4px;border-radius:var(--r-1);background:var(--ink);color:var(--work);font-size:var(--t-cap);font-weight:800;line-height:15px;text-align:center}
   .fil-h{position:relative;flex:none;height:32px;padding:0 8px;border:0;border-radius:var(--r-2);background:var(--amb-2);color:var(--ink-2);display:inline-flex;align-items:center;gap:4px;font-size:var(--t-meta);font-weight:700;white-space:nowrap}
-  button.fil-h{cursor:pointer}
-  button.fil-h::after{content:"";position:absolute;inset:-6px -2px}
+  /* Lot 4 (règle 9, cible de 44 en crise) : le halo mesurait 35 × 44. À gauche, il est coupé par le défileur `.fil-r` (2 px
+     de rembourrage) ; à droite, il s'arrête 4 px avant le halo du bloc voisin (filet `.fil-s` de 6 à 8 px, halo de `.fil-p` à
+     2 px) : le bouton prend 38 px de large au moins, et 2 + 38 + 4 = 44 sans rien chevaucher. */
+  button.fil-h{cursor:pointer;min-width:38px;justify-content:center}
+  button.fil-h::after{content:"";position:absolute;inset:-6px -4px -6px -2px}
   button.fil-h[aria-expanded="true"]{background:var(--work);box-shadow:inset 0 0 0 1px var(--line-strong)}
   .fil-dots{display:inline-flex;gap:4px}
   .fil-dots i{width:8px;height:8px;border-radius:999px;background:var(--ok)}
@@ -7729,7 +7740,7 @@
   .set-more{margin-top:8px}
   .vl-out{margin:12px 4px 0}.vl-out>summary{min-height:44px}.vl-out>.hint{margin:4px 0 10px}   /* A1159 : la notice de la veille, dépliée à la demande */
   .ed-plus{margin:4px 0 0}.ed-plus[open]>summary{margin-bottom:8px}   /* A1158 : les réglages secondaires d'un élément neuf */
-  .set-more>summary{min-height:44px}
+  .set-more>summary{min-height:44px;font-size:var(--t-body)}   /* A1294 : 16 hérités, hors échelle */
   /* ADMINISTRATION — UNE PAGE À SECTIONS (v5.55, A494 ; maquette validée par l'auteur, canevas
      « Administration — refonte ») : Moi ne porte plus qu'une PORTE (`.adm-door`) ; la page dit d'abord
      ce qui attend (« À traiter »), puis l'annuaire, les règles, l'état. Les listes passent de « tout
@@ -7748,6 +7759,9 @@
   .adm-back{display:inline-flex;align-items:center;gap:2px;min-height:40px;margin:0 0 4px -4px;padding:0 8px 0 0;border:0;background:none;font-family:inherit;font-size:var(--t-item);font-weight:700;color:var(--act);cursor:pointer}
   .adm-back:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:var(--r-2)}
   .adm-back svg{transform:scaleX(-1)}
+  /* Un retour tient sur UNE ligne (« ‹ Bloc CHU » passait à la ligne au téléphone) : le nom cède en « … » (lot 4). */
+  .adm-back{max-width:100%;white-space:nowrap}
+  .adm-back .adm-bk-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
   /* La fenêtre (v5.55.1) : retour au-dessus du titre, comme la vue large ; la croix reste sur la ligne du titre. */
   #admModal .ai-top{align-items:flex-end}
   .adm-ttl{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
@@ -7765,6 +7779,7 @@
   .adm-sh{display:flex;align-items:center;gap:8px;margin:24px 16px 6px;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}   /* A522 : intertitre en phrase */
   .adm-sh:first-child{margin-top:4px}
   .adm-sh small{margin-left:auto;font-size:var(--t-meta);font-weight:500;letter-spacing:0;text-transform:none}
+  .adm-sh small~.gh-n{margin-left:0}.gh>.gh-n.on{color:var(--act);font-weight:700}   /* A1294 : le compte d'un intertitre nu à droite (A1291 § 6), en bleu pour « À traiter » (A522) */
   .adm-title{margin:0 0 2px;font-size:var(--t-step);font-weight:800}
   .adm-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px;padding:0 4px}
   .adm-when{font-size:var(--t-meta);color:var(--ink-2)}
@@ -7775,6 +7790,7 @@
   .adm-tr:not(:first-child){border-top:1px solid var(--work-line)}
   .adm-tr>.mm-ic{align-self:flex-start;padding-top:2px}
   .adm-tr>.mm-tx{flex:1 1 240px}
+  .adm-tr .mm-lb{font-size:var(--t-item);font-weight:600}   /* A1294 : le libellé d'une rangée (15 · 600), il héritait des 16 px du corps */
   .adm-tr .adm-reqa{margin-left:auto}
   /* A1083 : la file « À traiter » alignait un bouton plein par rangée. « Approuver » y est en contour ; il se remplit
      quand sa rangée est survolée ou porte le focus — un seul aplat à la fois. */
@@ -7793,7 +7809,7 @@
   .adm-chips .catchip .adm-cn{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:var(--t-meta)}   /* pas d'opacité : 4,11:1 dans la puce ambre (mesuré) */
   .adm-chips .catchip.warn{color:var(--warn)}
   .adm-chips .catchip.warn.on{color:var(--on-primary)}
-  .adm-grp{padding:12px 0 4px;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
+  .adm-grp{padding:12px 0 4px;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}   /* A1294 : intertitre au canon (13,5 · 600), compte nu à droite (`.gh-n`) */
   .adm-grp:not(:first-child){border-top:1px solid var(--work-line)}
   .adm-grp+.mm-row{border-top:0!important;background-image:none!important}   /* A913 : le filet de la rangée groupée est un dégradé */
   .adm-st{flex:none;padding:2px 8px;border-radius:999px;background:var(--amb-2);font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}   /* A522 : le statut en pastille */
@@ -7822,6 +7838,7 @@
   .adm-split.rg{grid-template-columns:minmax(240px,300px) minmax(0,1fr)}   /* A1016 : Règles — la liste à gauche de la page ouverte */
   .adm-split.rg>div{position:sticky;top:8px}
   .adm-split.rg>section>.adm-title{margin-top:0}
+  #admView .acct-list .mm-lb{white-space:normal;overflow-wrap:anywhere}   /* A1294 : comme la racine de Moi (A1114) — une rangée d'Administration se lit en entier (« 1 demande de bibliothèque en attente »), jamais « en atten… » */
   .adm-split>aside>.adm-head{margin:0 0 4px;padding:12px 16px;border:1px solid var(--work-line);border-radius:var(--r-4);background:var(--work)}   /* A522 : l'en-tête de la fiche en carte */
   .adm-radio{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:64px;padding:12px 0;border:0;background:none;font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
   .adm-radio:not(:first-child){border-top:1px solid var(--work-line)}
@@ -7890,7 +7907,6 @@
   :is(#meView,#authBody)[data-sec="aff"]>:not([data-ms~="aff"]),:is(#meView,#authBody)[data-sec="dev"]>:not([data-ms~="dev"]){display:none}
   :is(#meView,#authBody)[data-sec="aff"] .ms:not([data-ms="aff"]),:is(#meView,#authBody)[data-sec="dev"] .ms:not([data-ms="dev"]){display:none}   /* A990 : deux pages fondues — « Affichage et alarmes », « Données » (appareil, export, dépannage, journal) */
   .me-al{margin-top:18px}
-  .su-vide{margin:14px 2px 4px;font-size:var(--t-body);color:var(--ink-2)}   /* A1084 */
   .me-ver{margin:18px 0 0;text-align:center;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}   /* A993 : la version, une fois, au pied de « Moi » */
   :is(#meView,#authBody)[data-sec]:not([data-sec="root"]) :is(.me-h1,#acctGuide){display:none}   /* le grand titre de la page le dit ; « Prendre en main » a sa rangée à la racine */
   :is(#meView,#authBody)[data-sec]:not([data-sec="root"])>.acct-zone,:is(#meView,#authBody)[data-sec="root"]>.me-grp:first-child{margin-top:0}
@@ -7928,7 +7944,7 @@
   .auth-hero .auth-sub{margin:0}
   .auth-label{display:block;font-size:var(--t-body);font-weight:600;color:var(--ink-2);margin-bottom:6px}   /* A531 */
   .auth-full{width:100%;justify-content:center;margin-top:8px}
-  .auth-code{text-align:center;letter-spacing:8px;font-size:var(--t-step-l);font-weight:700;padding-left:8px}
+  .auth-code{text-align:center;letter-spacing:8px;font-size:var(--t-step-l);font-weight:700;padding-left:8px;box-sizing:border-box;height:44px;padding-block:0}   /* lot 4 : 44, comme le champ e-mail du même parcours (50 mesurés, A1088) */
   /* Suppression de compte : MÊME grammaire que « Supprimer la bibliothèque… » / « Supprimer
      cette fiche » — zone sensible .mem-danger + bouton .btn.outline-danger (contour rouge).
      (L'ancien lien discret .auth-danger a été retiré : un seul registre destructif.) */
@@ -8005,12 +8021,14 @@
   .vers-row .vt{display:flex;flex-direction:column;min-width:0;font-size:var(--t-body);color:var(--ink-soft)}
   .vers-row .vt b{font-weight:600;color:var(--ink)}
   .vers-row .vo{font-size:var(--t-meta)}   /* A1004 : d'où vient la version, sous sa date */
-  .vers-acts{display:flex;gap:6px;flex-wrap:wrap}
-  /* Diff de versions : + rétabli (bleu), − supprimé (vermillon), sur fond doux. */
+  .vers-acts{display:flex;gap:6px;flex:none}
+  .vers-row .vt{flex:1}
+  .vers-list>.vers-row{border-bottom:0}.vers-list>.vers-row~.vers-row{border-top:1px solid var(--line)}   /* A1294 : les versions en liste groupée (`.vi-card`), les boutons d'une rangée sur une ligne */
+  /* Diff de versions : + rétabli (bleu), − supprimé (encre seconde), sur fond doux. */
   .vers-diff{background:var(--amb-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0 4px}
   .diff-h{font-size:var(--t-body);font-weight:600;color:var(--ink-2);margin:6px 0 4px;text-transform:none;letter-spacing:0}
   .diff-line{font-size:var(--t-body);line-height:1.45;padding:1px 0}
-  .diff-line.add{color:var(--act)}.diff-line.del{color:var(--crit)}
+  .diff-line.add{color:var(--act)}.diff-line.del{color:var(--ink-2)}   /* lot 4 (règle 8) : une suppression qu'on ne fait qu'envisager n'est ni mortelle ni une alarme ; le « − » et « Restaurer supprimerait » disent le sens */
   .diff-note{font-size:var(--t-cap);color:var(--ink-soft);margin:8px 0 2px}
   .lightbox{position:fixed;inset:0;background:var(--scrim-full);z-index:100;display:none;align-items:center;justify-content:center;padding:20px;flex-direction:column;gap:14px}
   .lightbox.on{display:flex}.lightbox img{max-width:100%;max-height:calc(82vh / var(--zf,1));border-radius:8px}
@@ -8061,6 +8079,7 @@
   .sl-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
   #shareModal .sl-t{margin:0;font-size:var(--t-item);font-weight:700;line-height:1.3;color:var(--ink)}
   .sl-t small{display:block;font-size:var(--t-body);font-weight:600;color:var(--ink-soft);margin-top:2px}
+  .sl-t small b{font-weight:800}   /* lot 4 : `bolder` sur 600 donnait 900, hors échelle (A1292) */
   /* Le code se DICTE à bout de bras : mono, 24 px, chiffres tabulaires, interlettrage large. */
   #shareModal .sh-code{margin:2px 0 0;font-family:var(--f-mono);font-size:var(--t-val);font-weight:700;letter-spacing:5px;
     text-align:center;color:var(--ink);font-variant-numeric:tabular-nums;user-select:all}
@@ -8086,7 +8105,7 @@
   .pp-note{margin:0;font-size:var(--t-meta);line-height:1.45;color:var(--ink-2)}
   .pp-note b{color:var(--ink)}
   .pp-sub{display:block;font-size:var(--t-meta);color:var(--ink-2);line-height:1.45}
-  .pp-q{margin:16px 0 8px;font-size:var(--t-meta);font-weight:700;color:var(--ink-2)}
+  .pp-q{margin:16px 0 8px;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}   /* A1294 : « Jusqu’à quelle heure ? », « Prolonger » — un intertitre (les `.pp-sh` numérotés sont des étapes, A656) */
   .pp-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .pp-n{min-height:48px;border:1.5px solid var(--ctl-line);border-radius:var(--r-2);background:var(--work);color:var(--ink);font-family:var(--f-mono);font-size:var(--t-step-l);font-weight:600;cursor:pointer}
   .pp-n.on,.pp-end.on{border:2px solid var(--act);background:var(--primary-soft);color:var(--act)}
@@ -8118,7 +8137,6 @@
   #linkBody .pp-end span{font-size:var(--t-meta);font-weight:600;color:inherit;opacity:.85}
   .pp-stack{flex-direction:column;align-items:stretch;gap:10px;margin-top:4px}
   .pp-stack>.btn{width:100%;min-height:var(--hit);justify-content:center}
-  .pp-stack>.pp-note{text-align:center}
   .pp-done{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:16px;padding:24px 16px;border-radius:var(--r-3);background:var(--ok-soft);text-align:center}
   .pp-done>svg{color:var(--ok)}
   .pp-dt{margin:0;font-size:var(--t-step-l);font-weight:800;color:var(--ok)}
@@ -8133,11 +8151,13 @@
   .pp-endt b{font-family:var(--f-mono);font-size:var(--t-val);font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
   .pp-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
   .pp-bar i{display:block;height:100%;background:var(--act)}
-  .pp-ext{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0 20px}
-  .pp-ext .btn{min-height:var(--hit);justify-content:center}
+  /* Lot 4 (A1088) : en grille, « Jusqu’à demain 10:00 » passait sur deux lignes à 390 px et la rangée montait à 64 px ;
+     chaque bouton garde son libellé sur une ligne, le second passe dessous quand la paire ne tient pas. */
+  .pp-ext{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 20px}
+  .pp-ext .btn{flex:1 1 120px;min-height:var(--hit);justify-content:center;white-space:nowrap}
   #linkBody .pp-sh,#linkBody .pp-done .pp-msg{color:var(--ink)}
   #linkBody .pp-okl,#linkBody .pp-dt{color:var(--ok)}
-  .pp-fl{display:flex;flex-direction:column;gap:6px;font-size:var(--t-meta);font-weight:700;color:var(--ink-2)}
+  .pp-fl{display:flex;flex-direction:column;gap:6px;font-size:var(--t-body);font-weight:800;color:var(--ink-2)}   /* A1294 : au dessin de `.field-label` */
   /* Moi › Connexions temporaires : une rangée par appareil, l'échéance proche en ambre (règle 8 : l'échéance). */
   .pp-devh .acct-hs{float:right}
   .pp-devrow.soon .mm-sub{color:var(--warn);font-weight:700}
@@ -8146,7 +8166,6 @@
   .pp-scanrow .mm-lb{font-weight:800}
   .pp-finsc{margin-top:12px}
   .pp-fv{font-size:var(--t-body);font-weight:700;color:var(--ink)}
-  .pp-devf{margin:8px 16px 0}
   input.pp-time{font-size:16px;min-height:44px;padding:6px 10px;border:1.5px solid var(--ctl-line);border-radius:var(--r-2);background:var(--work);color:var(--ink);font-family:var(--f-mono)}
   /* v5.112 (A651) — LA CARTE « SE CONNECTER » : deux choix explicites, Temporaire ou Permanente, RIEN N'EST DEVINÉ
      (aucun choix d'office, ni au bureau ni au téléphone). Les choix sont des cartes blanches à bord net : un sélecteur
@@ -8221,7 +8240,7 @@
   .sh-p{display:flex;flex-direction:column;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
   .sh-p .l{display:flex;align-items:center;gap:8px;min-height:28px}
   .sh-p .n{flex:1;min-width:0;font-size:var(--t-item);font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sh-p .r{flex:none;font-size:var(--t-cap);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft)}
+  .sh-p .r{flex:none;font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft)}
   .sh-p .b{display:flex;gap:8px}
   .sh-p .b .btn{flex:1 1 0;min-height:44px}
   /* « sans nouvelles · N min » : une information en bas de casse, pas un état de plus (v5.10.5). */
@@ -8245,11 +8264,11 @@
      pleine largeur (convention intouchée), seul le CORPS est borné en colonne de lecture au gabarit
      dialogue — l'en-tête et le ✕ jamais. Détail : doctrine-css.md C113. */
   #shareModal #shareBody{width:100%;max-width:var(--dlg-std);margin-left:auto;margin-right:auto}
-  #joinScreen .join-eye{margin:0 0 2px;font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft)}
+  #joinScreen .join-eye{margin:0 0 2px;font-size:var(--t-cap);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}   /* A1294 : le dessin de `.pg-eye` */
   .join-lab{display:block;margin:0 0 4px;font-size:var(--t-meta);font-weight:700;color:var(--ink-soft)}
   /* MONO, TRÈS GRAND : on recopie un code lu sur l'écran d'un collègue, souvent debout, parfois de
      loin. Très au-dessus des 16 px sous lesquels Safari iOS zoome au focus (règle 9). */
-  .join-code{width:100%;box-sizing:border-box;margin:0 0 14px;padding:10px 14px;font-family:var(--f-mono);
+  .join-code{width:100%;box-sizing:border-box;height:56px;margin:0 0 14px;padding:0 14px;font-family:var(--f-mono);
     font-size:var(--t-val);font-weight:700;letter-spacing:.07em;text-align:center;text-transform:uppercase;color:var(--ink);
     font-variant-numeric:tabular-nums;background:var(--work);border:1px solid var(--line-strong);border-radius:8px}
   @media (max-width:359.98px){.join-code{font-size:var(--t-val);letter-spacing:3px}}
@@ -8321,7 +8340,7 @@
   .sl-ot{flex:1;min-width:0;font-size:var(--t-item);font-weight:700;line-height:1.3}
   .sl-opt.on .sl-ot{color:var(--act)}
   .sl-ot small{display:block;font-size:var(--t-meta);font-weight:600;color:var(--ink-soft);margin-top:2px}
-  .sl-os{flex:none;font-size:var(--t-cap);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);margin-top:4px}
+  .sl-os{flex:none;font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);margin-top:4px}
   .sl-os.ok{color:var(--ok)}
   .sl-os.no{color:var(--warn)}
   /* Ligne d'état à point PULSANT (maquettes 01/08) — pulsation d'OPACITÉ seule (peinture). */
@@ -8557,6 +8576,7 @@
   .ai-card p{font-size:var(--t-body);color:var(--ink-soft);margin:0 0 10px;line-height:1.45}
   /* v5.30 (A353) : légendes et intertitres en capitales restent à 12 dans une fenêtre — `.ai-card p` l'emportait. */
   .ai-card :is(p.st-hint,p.mem-section-h,p.danger-caption){font-size:var(--t-meta)}
+  .ai-card :is(p.g-note,p.pp-note){font-size:var(--t-meta);color:var(--ink-2)}.ai-card p.g-note{margin:4px 4px 14px}   /* A1294 : la note sous un groupe garde ses 12 px dans une fenêtre — `.ai-card p` (0,1,1) la passait à 13,5 */
   .ai-card ol{font-size:var(--t-body);color:var(--ink-soft);margin:0 0 12px;padding-left:20px;line-height:1.45}
   /* Aperçu de compte-rendu (dans la fenêtre) : reprend le style du document imprimé, en zone défilable. */
   /* ⚠ PLUS DE PLAFOND PROPRE (v5.6, planche 7e) : la carte est désormais le défileur et porte
@@ -8653,6 +8673,7 @@
   /* --ink-soft et non --line-strong : ce dernier vise 3:1 (BORDURES) et tombe à 4,32:1 en couleur
      de TEXTE — mesuré par le harnais une fois le dialogue Créer entré dans son périmètre. */
   .crt-chev{margin-left:auto;color:var(--ink-soft);font-weight:700;font-size:var(--t-item);flex:none}
+  #aiRevModal .crt-back{align-self:flex-start}   /* lot 4 : enfant direct de la carte, il s'étirait sur toute sa largeur (anneau de 965 px) */
   .crt-back{display:inline-flex;align-items:center;gap:2px;border:0;background:none;padding:0;min-height:40px;margin-bottom:2px;font-family:inherit;font-size:var(--t-body);font-weight:700;color:var(--act);cursor:pointer}
   .crt-back:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:8px}
   .crt-prompt{font-family:var(--f-mono);font-size:var(--t-cap);line-height:1.55;background:var(--work);border:1px solid var(--line);border-radius:8px;padding:10px 12px;max-height:180px;overflow-y:auto;white-space:pre-wrap;color:var(--ink)}
@@ -8675,6 +8696,7 @@
   .crt-copied{font-size:var(--t-meta);font-weight:700;color:var(--ok)}
   .crt-voir{border:0;background:none;padding:0 4px;min-height:32px;font-family:inherit;font-size:var(--t-body);font-weight:600;color:var(--act);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
   .crt-voir:hover{text-decoration-thickness:2px}
+  p.crt-estim .crt-voir{padding-inline:0}   /* lot 4 : en ligne dans une phrase, le rembourrage se lisait comme une espace avant la virgule */
   .crt-voir:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:8px}
   .crt-sb .ap-ta{width:100%;box-sizing:border-box}
   /* ═══ A1289 — LE DIALOGUE ET LES ÉCHECS (planches 6-7). L'étape en échec porte « ! » en ambre (là où l'on risque de se
@@ -8687,6 +8709,7 @@
   .crt-q{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
   .crt-q:last-child{border-bottom:0}
   .ai-card .crt-qq{margin:0;font-size:var(--t-body);font-weight:700;line-height:1.45;color:var(--ink)}
+  .ai-card .crt-qq b{font-weight:800}   /* lot 4 : `bolder` sur 700 donnait 900, hors échelle (A1292) */
   .ai-card .crt-qp{margin:0;font-size:var(--t-body);line-height:1.45;color:var(--ink-2)}
   .crt-qa{display:flex;flex-wrap:wrap;gap:6px}
   .crt-ok{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--work);font-family:inherit;font-size:var(--t-meta);font-weight:700;color:var(--ink);cursor:pointer}
@@ -8762,6 +8785,9 @@
   #aiRevModal .rv-cols:has(>.rv-aide:not([hidden])){flex-direction:row;align-items:flex-start}
   .rv-cols>.rv-aide:not([hidden]){flex:0 0 40%;min-width:0;position:sticky;top:0}
   .rv-cols>.rv-rem{flex:1 1 0;min-width:0}
+  /* Lot 4 (A237) : le défileur coupait l'anneau de focus à son bord (« Voir l'aide entière », rangées « Valeurs ») : 4 px
+     de marge intérieure, rendus par une marge négative — la mise en page ne bouge pas. */
+  #aiRevModal .rv-cols{padding:4px;margin:-4px}
   .rv-aide,.rv-rem{display:flex;flex-direction:column;gap:16px}
   .rv-aide{gap:6px}
   .rv-h,.rv-g.plat>.rv-gh{margin:0;font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-2)}
@@ -8826,7 +8852,6 @@
     #aiRevModal{align-items:flex-end;padding:0;background:var(--scrim)}
     #aiRevModal .ai-card{max-width:none;width:100%;min-height:0;margin:0;border-radius:var(--r-4) var(--r-4) 0 0;padding:8px 16px calc(12px + var(--sab));max-height:calc(min(94dvh,var(--vvh,100dvh)) / var(--zf,1));box-shadow:var(--shadow-up)}
     #aiRevModal .ai-card::before{content:"";display:block;flex:none;width:40px;height:4px;border-radius:999px;background:var(--line-strong);margin:0 auto 8px}
-    #aiRevModal .ai-card h3{font-size:var(--t-step);font-weight:700}
     .rv-foot{border-top:0}
     .rv-foot .rv-sp{display:none}
     #aiRevGo{order:-1;flex:1 1 100%}
@@ -8883,6 +8908,7 @@
   /* Registre ATTENTION pour « il reste n choses à relire » — la paire --warn/--warn-soft des
      étapes △, déjà auditée. Jamais un aplat rouge : ce n'est ni un danger ni un refus (A11). */
   .imp-sub .tag.todo{background:var(--warn-soft);color:var(--warn)}
+  .imp-sub .dir-st{margin-left:0;padding-left:0}   /* A1294 : l'état des listes, à sa place dans la phrase (pas poussé au bord comme dans `.dir-row`) */
   /* « ⟳ déjà présent » : registre NEUTRE (pastille de statut). Ce n'est ni un danger ni une
      alerte — c'est un FAIT, et son sort est décidé par la question « Doublons » qui suit. */
   .imp-dup{flex:none;font-size:var(--t-cap);font-weight:700;padding:2px 8px;border-radius:8px;background:var(--amb-2);color:var(--ink-2);white-space:nowrap}
@@ -9024,7 +9050,7 @@
   .imp-cols .imp-allw{display:flex;grid-column:1;cursor:pointer}
   .imp-cols .imp-allw input{width:24px;height:24px;margin:0;accent-color:var(--act)}
   .imp-cols .imp-dcard>.imp-n{display:block;grid-column:2}
-  .imp-cols .imp-dsel{display:inline-flex;grid-column:3;justify-self:start;width:auto;max-width:100%;min-height:36px;gap:6px;padding:0 10px;border:1px solid var(--ctl-line);border-radius:var(--r-2);background:var(--work);font-size:var(--t-body);font-weight:600}
+  .imp-cols .imp-dsel{display:inline-flex;grid-column:3;justify-self:start;width:auto;max-width:100%;min-height:40px;gap:6px;padding:0 10px;border:1px solid var(--ctl-line);border-radius:var(--r-2);background:var(--work);font-size:var(--t-body);font-weight:600}
   .imp-cols .imp-dsel[hidden]{display:none}
   .imp-cols .imp-dsel~.imp-dsel{border-top:1px solid var(--ctl-line)}
   .imp-cols #impDestCat{grid-column:-2/-1}
@@ -9064,7 +9090,6 @@
     #impModal{align-items:flex-end;padding:0;background:var(--scrim)}
     #impModal .ai-card{max-width:none;width:100%;min-height:0;margin:0;border-radius:var(--r-4) var(--r-4) 0 0;padding:8px 16px calc(12px + var(--sab));max-height:calc(min(94dvh,var(--vvh,100dvh)) / var(--zf,1));box-shadow:var(--shadow-up)}
     #impModal .ai-card::before{content:"";display:block;flex:none;width:40px;height:4px;border-radius:999px;background:var(--line-strong);margin:0 auto 8px}
-    #impModal .ai-card h3{font-size:var(--t-step);font-weight:700}
   }
   /* ═══ ZONE DE DÉPÔT PARTAGÉE (v5.0.0) — UN composant, TROIS natures ═══════════════════════
      Elle remplace `.crt-drop` (PURGÉ avec son balisage, règle 14) ET les boutons `.add-line`
@@ -10152,7 +10177,7 @@
   .mdm-bar .mdm-seg{--seg-gap:2px;margin:0 4px;align-self:center}
   .mdm-bar:not(.dock) .mdm-seg{grid-template-columns:repeat(3,36px);padding:2px}
   .mdm-bar:not(.dock) .mdm-seg .seg-pill{top:2px;bottom:2px;left:2px;width:calc((100% - 4px - 2 * var(--seg-gap,2px)) / 3)}
-  .mdm-bar:not(.dock) .mdm-seg .seg-btn{min-height:28px;padding:0 6px}
+  .mdm-bar:not(.dock) .mdm-seg .seg-btn{min-height:32px;padding:0 6px}   /* lot 4 : 32 au moins hors crise (règle 9 ; 28 mesurés sur tablette) */
   .mdm-bar .mdm-seg .seg-btn{gap:6px}
   .mdm-al svg{flex:none}
   .mdm-bar:not(.dock) .mdm-alw{display:none}
@@ -10177,7 +10202,7 @@
   @media (pointer:coarse){.mdm-capadd,.mdm-capin{min-height:44px}}   /* 16 px tactiles : la liste de la règle 9, en fin de feuille */
   .mdb-sb-x{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:inherit;font:inherit;font-size:var(--t-item);cursor:pointer}
   .mdb-sb-x:focus-visible{outline:2px solid var(--sys-ink);outline-offset:2px}
-  .mdb-add{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:10px 12px;min-height:44px;border:1px dashed var(--line-strong);border-radius:var(--r-2);
+  .mdb-add{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:0 12px;min-height:44px;border:1px dashed var(--line-strong);border-radius:var(--r-2);
     background:transparent;font:inherit;font-size:var(--t-item);font-weight:600;color:var(--act);cursor:pointer}
   .mdb-add:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .mdb-first{margin-top:0}
@@ -10427,7 +10452,7 @@
   .etab-sep:is(.drag,:focus-visible) .etab-pct{visibility:visible}
   .md-head .md-grid{width:auto;height:32px;padding:0 10px;gap:6px;font-size:var(--t-body);font-weight:700;color:var(--act);border-color:var(--act);flex:none}
   /* Fenêtre des outils (v5.44) : tableau en grille, collage mis en forme. */
-  .mdw-foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+  .mdw-foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;align-items:center;margin-top:16px}   /* lot 4 : centrés, les boutons gardent leurs 44 px (étirés à 55 par la colonne voisine à deux lignes, A1088) */
   /* A773 — LA GRILLE PORTE SES OUTILS (planche « médias, tableaux, dépôt », forme 2A retenue) : la tête ne garde que le
      titre, la taille du tableau, ↶ ↷ et ✕ ; un onglet ··· au-dessus de chaque colonne, ⋮ à gauche de chaque ligne (en
      bleu pour la case active : l'action et le bloc courant, règle 8), deux bandes « ＋ » au bord. Les en-têtes restent
@@ -10438,12 +10463,12 @@
   #mdToolModal.mdt-tbl .ai-top h3{flex:none}
   #mdToolModal.mdt-tbl .ai-top{align-items:center}
   .mdg-dim{margin:0 auto 0 4px;font-size:var(--t-meta);font-weight:600;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .mdg-ud{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;border-radius:var(--r-1);background:none;color:var(--ink);cursor:pointer;flex:none}
+  .mdg-ud{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:var(--r-1);background:none;color:var(--ink);cursor:pointer;flex:none}
   .mdg-ud:hover:not(:disabled){background:var(--amb-2)}
   .mdg-ud:disabled{color:var(--ink-soft);opacity:var(--op-off);cursor:default}
   .mdg-ud:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .mdg-ph{display:none}
-  .mdg-mdl{display:inline-flex;align-items:center;min-height:36px;margin-right:auto;padding:0 4px;border:0;background:none;font:inherit;font-size:var(--t-body);font-weight:700;color:var(--act);cursor:pointer}
+  .mdg-mdl{display:inline-flex;align-items:center;min-height:40px;margin-right:auto;padding:0 4px;border:0;background:none;font:inherit;font-size:var(--t-body);font-weight:700;color:var(--act);cursor:pointer}
   .mdg-mdl:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .mdg-scroll{overflow-x:auto;overscroll-behavior-x:contain;padding:2px}
   .mdg{display:grid;grid-template-columns:28px repeat(var(--mdg-n),minmax(112px,1fr)) 38px}
@@ -10452,7 +10477,7 @@
   .mdg-tab>span{display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-1);letter-spacing:0}
   .mdg-tc{justify-self:center;width:48px;height:32px}
   .mdg-tc>span{width:40px;height:20px}
-  .mdg-tr{align-self:center;justify-self:start;width:28px;min-height:36px}
+  .mdg-tr{align-self:center;justify-self:start;width:28px;min-height:40px}   /* lot 4 : 36 → 40 (A1088) */
   .mdg-tr>span{width:20px;height:32px}
   .mdg-tab:hover>span{background:var(--amb-2)}
   .mdg-tab.on>span{background:var(--act);color:var(--on-primary)}
@@ -10526,7 +10551,7 @@
     .mdg-tab,.mdg-k,.mdg-band,.mdg-hint,.mdg-tool{display:none}
     .mdg-stat{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0 0 10px;padding:0 12px;border:0;border-radius:var(--r-2);
       background:var(--amb);color:var(--ink-2);font:inherit;font-size:var(--t-body);font-weight:600;text-align:left;cursor:pointer}
-    .mdg-stat b{color:var(--ink)}
+    .mdg-stat b{font-weight:800;color:var(--ink)}   /* lot 4 : `bolder` donnait 900, hors échelle (A1292) */
     .mdg-stv{margin-left:auto;color:var(--act);font-weight:800}
     /* A793 (amende A773, A777) : collée SEULEMENT si c'est une colonne d'en-tête, et sauf « Tout défile » (Moi ›
        Affichage) — la règle de la lecture (A786). Une 1ʳᵉ colonne de texte aux parts choisies prenait 224 px sur 390. */
@@ -10643,8 +10668,8 @@
      texte qu'elles illustrent, vignettes carrées (quatre au rang d'un téléphone, davantage au-delà), repliées à deux
      rangs. Tout réglage passe par la feuille de l'image (#miModal) : la vignette ne porte que son usage. */
   .mi-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-  .mi-head>label{flex:1;margin:0}
-  .mi-n{font-family:var(--f-mono);font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
+  .mi-head>label{flex:1;margin:0;font-size:var(--t-body);font-weight:800;color:var(--ink-2)}   /* A1294 : l'intitulé de la carte, comme « Références » ou « Documents (PDF) » (v5.155.2) — le label n'est pas enfant de `.field` */
+  .mi-n{font-size:var(--t-meta);font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-2)}   /* A1291 § 6 : un compte quitte la chasse fixe */
   .mi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;align-items:start}
   /* A585 — la même grille dans l'éditeur d'AIDE (« Schémas & captures ») : la légende sous la vignette (une aide n'a
      pas de texte rédigé pour la dire), « ▣ Bloc n » sur celle qu'un bloc affiche. */
@@ -11355,6 +11380,7 @@
   html.zw1200 .rt-dock.cd .cdx-f .tmcard.tm-big .tm-ctrl>.tm-halt{grid-column:5;grid-row:3;margin-top:10px}
   html.zw1200 .rt-dock.cd .cdx-f .tmcard.tm-big .tm-bar-wrap{grid-row:4}
   html.zw900 .rt-dock.cd .cdx:not(.ro) .cdx-g .tmcard.tm-big .tm-val{font-size:96px}
+  html.zw900 .rt-dock.cd .cdx.ro .cdx-g .tmcard.tm-big .tm-val{font-size:120px}   /* lot 4 : en Lecture seule, les 160 px sortaient de la carte à 820 px et couvraient le Journal */
   .cdx-rot{margin:0;text-align:center;font-size:var(--t-item);color:var(--sys-ink-2)}
   /* Lecture seule : rien ne se touche — les boutons partent, et ce qui reste ne répond plus (la tête seule garde la main). */
   .rt-dock.cd .rt-panel.cdx.ro :is(.cn-btn,.la-x,.tm-ctrl>*,.tm-ack,.tm-reset,.cn-nm,.tm-stop,.tmm-b){display:none}
@@ -11372,7 +11398,7 @@
   .cfz-n small{font-size:var(--t-body);font-weight:600;color:var(--sys-ink-2)}
   .cfz-axl,.cfz-ln{position:relative;margin-right:96px}
   .cfz-b{display:flex;justify-content:flex-end}
-  .rt-dock.cd .cfz-b .cn-btn.gst-go{width:auto;min-width:96px;min-height:44px;margin:0;padding-inline:16px}
+  .rt-dock.cd .cfz-b .cn-btn.gst-go{width:auto;min-width:96px;min-height:44px;margin:0;padding-inline:16px;white-space:nowrap}   /* lot 4 : « ＋ 1 choc » passait sur deux lignes (A1088) */
   .cfz-axl{height:52px}
   .cfz-axl.nb{height:24px}   /* A1221 : sans arrêt ni reprise à écrire au-dessus des heures, l'axe ne réserve pas leur place */
   .cfz-ln{height:56px}
@@ -11544,7 +11570,7 @@
      `check-type` : un champ compact déclaré hors d'elle échoue au commit. */
   @media (hover:none) and (pointer:coarse){
     .hdr-search input,#homeDock .hdr-search input,#p-body,.mdg-in,.mdm-capin,.note-ta,.catmenu-filter,.tk-lab,.tk-time-edit,.cm-name,.cm-add input,.mi-capin,.ds-in,.tg-row .tg-a,
-    .mem-act select,.invite-row select,.invite-row input,.rt-find input,
+    .mem-act select,.invite-row select,.invite-row input,.rt-find input,.adm-q,.adm-tools select,
     .blk-phase :is(input,select),.ed-forget .li :is(input[type=text],textarea[data-key]),.ed-forget .li .li-rd,.sst-sel,:is(input[type=text],select).bo-pill,.bo-row .blk-phase :is(input,select),.jl-edit :is(input,select),.blk .li textarea.li-exp[data-sx],.blk .li textarea[data-sf],
     .blk :is(input[data-bf="question"],.optedit input,.optedit select,select[data-target]){font-size:16px}
     .tk-time-edit{width:96px}

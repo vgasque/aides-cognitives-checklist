@@ -150,9 +150,9 @@ for (const F of FORMATS) {
       }, [avant, TEINTE]);
       await page.mouse.move(1, 1);
       const nomc = c => '.' + c.split(' ').filter(Boolean).join('.');
-      if (!m.repond) muets.push(`« ${m.txt} » (${nomc(m.cls)})`);
-      if (m.fam && m.teinte !== m.attendue) teintes.push(`« ${m.txt} » (${nomc(m.tcls)}, rangée de ${m.fam}) : ${m.teinte} au lieu de ${m.attendue}`);
-      if (m.g !== undefined && (m.g < AIR || m.d < AIR)) fautes.push(`« ${m.txt} » (${nomc(m.tcls)}) : ${m.g} px à gauche, ${m.d} px à droite`);
+      if (!m.repond) muets.push(`« ${m.txt} » (${nomc(m.cls)})`);
+      if (m.fam && m.teinte !== m.attendue) teintes.push(`« ${m.txt} » (${nomc(m.tcls)}, rangée de ${m.fam}) : ${m.teinte} au lieu de ${m.attendue}`);
+      if (m.g !== undefined && (m.g < AIR || m.d < AIR)) fautes.push(`« ${m.txt} » (${nomc(m.tcls)}) : ${m.g} px à gauche, ${m.d} px à droite`);
     }
     const liste = a => process.env.SV_TOUT ? a.join(' ; ') : a.slice(0, 6).join(' ; ') + (a.length > 6 ? ` ; et ${a.length - 6} autres` : '');
     t(`${nom} : ${n} contrôles survolés, la teinte laisse ${AIR} px autour de son contenu`, !fautes.length, liste(fautes));

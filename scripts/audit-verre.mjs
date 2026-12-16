@@ -110,7 +110,7 @@ for (const [Wd, H, th] of [[390, 844, 'light'], [390, 844, 'dark'], [844, 390, '
       if (!r.length) { t(`${nom} · sous ${lib} : aucun texte mesuré`, false); continue; }
       const fautes = r.filter(x => x.pire < x.seuil);
       const pire = r.reduce((a, x) => x.pire / x.seuil < a.pire / a.seuil ? x : a, r[0]);
-      t(`${nom} · sous ${lib} · ${r.length} textes · pire ${pire.pire}:1 (« ${pire.txt} », seuil ${pire.seuil})${r.every(x => x.opaque) ? ' · barre opaque' : ' · barre translucide'}`,
+      t(`${nom} · sous ${lib} · ${r.length} textes · pire ${pire.pire}:1 (« ${pire.txt} », seuil ${pire.seuil})${r.every(x => x.opaque) ? ' · barre opaque' : ' · barre translucide'}`,
         !fautes.length, JSON.stringify(fautes.slice(0, 4)));
     }
   }

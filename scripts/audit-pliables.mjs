@@ -39,7 +39,7 @@ for (const a of APPAREILS) {
   await p.evaluate(() => document.getElementById('endKey').click()); await w(500);
   t('la charnière tient encore après ouverture de la fenêtre', await seg());
   const dlg = await p.evaluate(() => { const c = document.querySelector('#endSessModal .ai-card'); const r = c && c.getBoundingClientRect(); return r && r.width ? [Math.round(r.left), Math.round(r.right)] : null; });
-  t('la fenêtre « Terminer la session ? » hors de la charnière', dlg && !croise(dlg), dlg ? `${dlg[0]}→${dlg[1]}` : 'absente');
+  t('la fenêtre « Terminer la session ? » hors de la charnière', dlg && !croise(dlg), dlg ? `${dlg[0]}→${dlg[1]}` : 'absente');
   await ctx.close();
 }
 await br.close(); srv.close();

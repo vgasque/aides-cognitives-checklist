@@ -39,7 +39,7 @@ console.log(`\n══ FLOTTANTS · notification et menus de filtres — moteur $
   await ctx.close();
 }
 {
-  console.log('\n── 2. Au bureau, le menu d’un filtre de « Tout » flotte sous son bouton');
+  console.log('\n── 2. Au bureau, le menu d’un filtre de « Tout » flotte sous son bouton');
   const page = await br.newPage({ viewport: { width: 1280, height: 800 } });
   await page.route('**/*.supabase.co/**', r => r.abort());
   await page.goto(`http://localhost:${port}/index.html`);
@@ -60,7 +60,7 @@ console.log(`\n══ FLOTTANTS · notification et menus de filtres — moteur $
       const m = [...document.querySelectorAll('.popmenu')].find(x => x.querySelector('[data-pickopt]')).getBoundingClientRect();
       return { b: [b.left, b.bottom], m: [m.left, m.top, m.width, m.height] };
     }, k);
-    t(`« ${k} » : le menu s’ouvre SOUS son bouton, pas en fin de page`,
+    t(`« ${k} » : le menu s’ouvre SOUS son bouton, pas en fin de page`,
       Math.abs(g.m[0] - g.b[0]) <= 24 && g.m[1] >= g.b[1] - 2 && g.m[1] - g.b[1] <= 24 && g.m[3] > 40, JSON.stringify(g));
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('.popmenu [data-pickopt]'));

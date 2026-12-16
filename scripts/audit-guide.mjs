@@ -72,7 +72,7 @@ for (const c of JOUES) {
   /* A961/A963 (témoin réécrit, lot v6.5) : plus de carte d'entrée — la touche « ▲ Exercice » du quai ouvre le choix,
      et « Exercice guidé » y démarre le guide ET l'exercice (aucun état armé, aucun « Démarrer l'exercice »). */
   await p.click('#exoKey'); await calme(p, 300);
-  t('pas de carte d’entrée ; la touche « ▲ Exercice » propose « Exercice guidé » sur l’aide d’exemple', await p.evaluate(() => {
+  t('pas de carte d’entrée ; la touche « ▲ Exercice » propose « Exercice guidé » sur l’aide d’exemple', await p.evaluate(() => {
     const b = document.querySelector('.catmenu [data-pickopt="guide"]');
     return !document.querySelector('.gd-card,[data-gdgo]') && !!b && /Exercice guidé/.test(b.textContent); }));
   await p.click('.catmenu [data-pickopt="guide"]'); await w(400);
@@ -85,7 +85,7 @@ for (const c of JOUES) {
     if (e.fin || !e.id) break;
     if (!vus.includes(e.id)) {
       vus.push(e.id);
-      t(`${e.id} : carte « ${e.k} »`, new RegExp(`· ${vus.length}/${c.n}$`).test(e.k || ''), e.k);
+      t(`${e.id} : carte « ${e.k} »`, new RegExp(`· ${vus.length}/${c.n}$`).test(e.k || ''), e.k);
     }
     if (e.aCible) {
       t(`${e.id} : la cible est trouvée et entourée`, e.cible);
@@ -166,7 +166,7 @@ for (const c of JOUES) {
 /* Bloc unique, hors des cas : joué par la SEULE tranche 1 (le dupliquer mesurerait deux fois la même chose). */
 const BLOC_FINAL = !tranche || tranche.k === 1;
 if (BLOC_FINAL) {
-console.log('=== carte réduite · jamais en session réelle · « Prendre en main » ===');
+console.log('=== carte réduite · jamais en session réelle · « Prendre en main » ===');
   const p = await br.newPage({ viewport: { width: 390, height: 844 } });
   p.on('pageerror', e => { ko++; console.log('  ✗ ERREUR PAGE : ' + e.message); });
   await p.goto(`http://localhost:${port}/index.html`);
@@ -185,8 +185,8 @@ console.log('=== carte réduite · jamais en session réelle · « Prendre en ma
   await p.evaluate(() => { endSession(Runtime); freshRuntime(state.fiche, null); state.view = 'library'; state.fiche = null; render(); openGuide(); }); await w(300);
   const pm = await p.evaluate(() => ({ gestes: document.querySelectorAll('#guideBody .gd-row').length, mots: document.querySelectorAll('#guideBody .gd-gl dt').length,
     attendus: [GUIDE_GESTES.length, GLOSSAIRE.length], lancer: !!document.getElementById('guideRun') }));
-  t('« Prendre en main » montre tous ses gestes et tout son glossaire', pm.gestes === pm.attendus[0] && pm.mots === pm.attendus[1] && pm.gestes > 0, JSON.stringify(pm));
-  t('« Prendre en main » lance l’exercice guidé', pm.lancer);
+  t('« Prendre en main » montre tous ses gestes et tout son glossaire', pm.gestes === pm.attendus[0] && pm.mots === pm.attendus[1] && pm.gestes > 0, JSON.stringify(pm));
+  t('« Prendre en main » lance l’exercice guidé', pm.lancer);
   await p.click('#guideRun'); await w(600);
   t('… qui ouvre l’aide d’exemple sur la première carte', await p.evaluate(() => /· 1\/\d$/.test((document.querySelector('#gdTip .gd-k') || {}).textContent || '') && state.view === 'read'));
   await p.close();

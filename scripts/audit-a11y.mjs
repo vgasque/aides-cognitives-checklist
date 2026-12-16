@@ -18,9 +18,9 @@ const AUDIT = `(() => {
   const px=v=>parseFloat(v)||0;
   const parse=c=>{const m=String(c).match(/rgba?\\(([^)]+)\\)/);if(!m)return null;
     const p=m[1].split(',').map(x=>parseFloat(x));return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1};};
-  /* Composition « source over » AVEC l'alpha du dessous : l'ancienne forme rendait a:1 dès le
+  /* Composition « source over » AVEC l'alpha du dessous : l'ancienne forme rendait a:1 dès le
      premier mélange, si bien que deux voiles translucides empilés (bouton blanc 7 % sur carte blanche
-     7 %) devenaient un fond BLANC opaque — faux « + » à 1,21:1 dans le volet Outils, et faux verts
+     7 %) devenaient un fond BLANC opaque — faux « + » à 1,21:1 dans le volet Outils, et faux verts
      possibles pour un texte sombre sur la même pile (audit UX 27/09/2026). */
   const over=(f,b)=>{const a=f.a+b.a*(1-f.a);if(a<=0)return {r:0,g:0,b:0,a:0};
     const m=k=>(f[k]*f.a+b[k]*b.a*(1-f.a))/a;return {r:m('r'),g:m('g'),b:m('b'),a};};
@@ -45,9 +45,9 @@ const AUDIT = `(() => {
   const out={typo:[],contrast:[],targets:[],soft:[],misc:[]};
   // #crisisCtrl AJOUTÉ en v4.32.0 : le SCOPE listait le quai d'ÉTAT (#crisisDock) mais pas la
   // rangée de COMMANDES, séparée de lui en v4.25.0. Le trou cachait un défaut réel — les boutons
-  // « Se repérer » / « Consulter » mesuraient 38 px là où la crise exige 44. Une surface ajoutée
+  // « Se repérer » / « Consulter » mesuraient 38 px là où la crise exige 44. Une surface ajoutée
   // à l'app doit être ajoutée ICI dans le même geste, sinon elle n'est jamais mesurée.
-  // .dir-wrap + .azrail REMPLACENT .cards en v4.56.0 (accueil « poste accès direct ») : un
+  // .dir-wrap + .azrail REMPLACENT .cards en v4.56.0 (accueil « poste accès direct ») : un
   // sélecteur qui ne matche plus rien ferait passer l'accueil sans l'avoir mesuré (v4.31.1).
   /* ══ LA PORTÉE EST INVERSÉE EN CRISE (v5.6, planche 8f) ═══════════════════════════════════
      Une LISTE DE RACINES est un contrôle par liste blanche : elle ne mesure que ce qu'on a pensé
@@ -58,7 +58,7 @@ const AUDIT = `(() => {
      L'inversion a immédiatement payé : le lien d'évitement (.skiplink) faisait 40 px — le recours
      de qui navigue au clavier était le seul contrôle sous-dimensionné de l'écran de crise, et il
      ne vivait dans AUCUNE racine. Corrigé, puis zéro violation aux six états mesurés
-     (320/390/1280, volet ouvert, index déplié, « Tout voir »).
+     (320/390/1280, volet ouvert, index déplié, « Tout voir »).
      HORS CRISE, la liste de racines demeure : ces écrans (accueil, éditeurs, fenêtres) n'ont pas
      le contrat des 44 px, et les mesurer entièrement mêlerait des surfaces dont la doctrine
      diffère. L'inversion vise ce que la doctrine protège le plus. */
@@ -74,7 +74,7 @@ const AUDIT = `(() => {
       /* UNE EXEMPTION, NOMMÉE ET MOTIVÉE : le SCHÉMA buildFlowSVG (.flow-scroll). Il est
          entré dans une surface mesurée le jour où la colonne droite de l'éditeur a cessé d'être
          une maquette pour porter l'algorithme — il n'a jamais été conforme au plancher de 11 px,
-         nulle part (ni dans le flux de l'éditeur, ni dans le panneau « Algorithme » de lecture,
+         nulle part (ni dans le flux de l'éditeur, ni dans le panneau « Algorithme » de lecture,
          ni en plein écran), simplement aucun de ces logements n'était dans le SCOPE.
          Il en est exempté parce que ce n'est pas du TEXTE mais un DESSIN à échelle variable :
          son corps n'a pas de valeur absolue (zoom 25–400 %, visionneuse plein écran, pincement
@@ -160,7 +160,7 @@ const AUDIT = `(() => {
            La sonde lisait les insets du ::after et créditait la surface — sans jamais vérifier
            qu'un tap dans le halo ATTEINT l'élément. Or un ancêtre en overflow:hidden rogne le
            pseudo-élément : le halo existe en géométrie et n'existe pas au doigt. Mesuré sur
-           « filtres : aides » (.dir-hf, 72×18, halo -8px rogné par .dir-hs) : elementFromPoint
+           « filtres : aides » (.dir-hf, 72×18, halo -8px rogné par .dir-hs) : elementFromPoint
            à 5 px au-dessus du rectangle rendait .dir-wrap, pas le bouton — un vert faux, la
            famille exacte de la leçon v4.31.1 (un contrôle aveugle au défaut qu'il couvre).
            On ne teste que les éléments dont la conformité REPOSE sur le halo (boîte seule sous
@@ -197,7 +197,7 @@ const AUDIT = `(() => {
       }
     });
   });
-  // « hors chemin » : jamais signalé par la seule opacité (règle projet + WCAG 1.4.1)
+  // « hors chemin » : jamais signalé par la seule opacité (règle projet + WCAG 1.4.1)
   document.querySelectorAll('.rail-lad .pl-line.off').forEach(el=>{
     const o=px(getComputedStyle(el).opacity);
     if(o<1) out.misc.push({sel:'.rail-lad .pl-line.off',pb:'opacité '+o+' — hors chemin doit être en encre + mention'});
@@ -636,16 +636,16 @@ for (const theme of ['light','dark']) {
     if (S.must) {
       const vu = await page.evaluate(sel=>!!document.querySelector(sel), S.must);
       checks++; if(!vu){fails++;console.log(`\n── ${S.nom} (${S.w}px)`);
-        console.log(`  ✗ l'état ne s'est pas construit — rien ne correspond à « ${S.must} »`);
+        console.log(`  ✗ l'état ne s'est pas construit — rien ne correspond à « ${S.must} »`);
         await page.close(); continue;}
     }
     const res = await page.evaluate(AUDIT);
     console.log(`\n── ${S.nom} (${S.w}px)`);
     const before=fails;
-    report('typo < 11px', res.typo, x=>`${x.px}px · ${x.sel} · « ${x.txt} »`);
-    report('contraste insuffisant', res.contrast, x=>`${x.ratio}:1 (seuil ${x.need}) · ${x.px}px · ${x.sel} · « ${x.txt} »`);
-    report('cible trop petite', res.targets, x=>`${x.w}×${x.h} (seuil ${x.need}) · ${x.sel} · « ${x.txt} »`);
-    report('--ink-3 utilisé comme couleur de TEXTE', res.soft, x=>`${x.sel} · « ${x.txt} »`);
+    report('typo < 11px', res.typo, x=>`${x.px}px · ${x.sel} · « ${x.txt} »`);
+    report('contraste insuffisant', res.contrast, x=>`${x.ratio}:1 (seuil ${x.need}) · ${x.px}px · ${x.sel} · « ${x.txt} »`);
+    report('cible trop petite', res.targets, x=>`${x.w}×${x.h} (seuil ${x.need}) · ${x.sel} · « ${x.txt} »`);
+    report('--ink-3 utilisé comme couleur de TEXTE', res.soft, x=>`${x.sel} · « ${x.txt} »`);
     report('règle projet', res.misc, x=>`${x.sel} — ${x.pb}`);
 
     // ---- focus visible : VRAIES touches Tab (`:focus-visible` ne s'applique qu'au clavier —
@@ -762,7 +762,7 @@ for (const [aide, w] of [[/Arrêt cardiaque/,390],[/Anaphylaxie/,390],[/Arrêt c
   const nom = `${aide.source} · ${w} px`;
   if (m.length<4 || bad.length) { fails++;
     console.log(`  ✗ ${nom} : touche(s) du quai sous 44 × 44 px touchables, ou mot coupé (${m.length} touche(s) mesurée(s))`);
-    bad.forEach(k=>console.log(`      ${k.id} « ${k.txt} » ${k.w} × ${k.h}${k.coupe?' — mot coupé':''}`));
+    bad.forEach(k=>console.log(`      ${k.id} « ${k.txt} » ${k.w} × ${k.h}${k.coupe?' — mot coupé':''}`));
   } else console.log(`  ✓ ${nom} : ${m.map(k=>k.txt+' '+k.w+'×'+k.h).join(' · ')}`);
   await page.close();
 }

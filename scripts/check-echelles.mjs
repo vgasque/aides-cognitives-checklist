@@ -21,7 +21,8 @@ const ligne = i => html.slice(0, debut + i).split('\n').length;
 const POIDS = new Set(['500', '600', '700', '800', 'inherit']);
 const INTERL = new Set(['1', '1.1', '1.2', '1.3', '1.45', '1.55', 'inherit', 'normal']);
 const LETTRES = new Set(['0', '.07em', '-.01em', '-.02em', 'normal', 'inherit']);
-// Exemptions nommées : un code à saisir se lit chiffre à chiffre ; la capsule et la pastille d'importance serrée
+// Exemptions nommées : un code à saisir ou à recopier (`.auth-code`, `.join-code`, le code de session `.sh-code`) se lit
+// chiffre à chiffre ; la capsule et la pastille d'importance serrée
 // ont été mesurées dans leur boîte (A970, A1201) ; le texte rédigé d'un protocole garde l'interligne de son aide-mémoire.
 const LETTRES_EXEMPT = ['.auth-code', '.sh-code', '.join-code', '#cbTimers .seg-l', '.sst-mv .sst-rg'];
 const INTERL_EXEMPT = ['.md-syn>.hint'];

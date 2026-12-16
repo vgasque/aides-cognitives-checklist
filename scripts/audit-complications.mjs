@@ -69,9 +69,9 @@ const d2=await p.evaluate(async()=>{
   pastille:!!cur.querySelector('.ov-n .bolt')&&!/\d/.test(cur.querySelector('.ov-n').textContent),terminer:!!cur.querySelector('[data-ovend]'),
   reprendre:(cur.querySelector('[data-cxback]')||{}).textContent||null};});
 t('l’événement entre au bout du journal', d2.bout==='cxL');
-t('passage marqué « ⚡ complication », pastille ⚡ (icône `bolt`, sans numéro)', d2.tag&&d2.pastille===true, JSON.stringify(d2));
-t('« Terminer l’algorithme » supprimé pendant l’excursion', d2.terminer===false);
-t('« ↩ Reprendre » nomme le bloc interrompu', !!d2.reprendre&&/Reprendre/.test(d2.reprendre), ''+d2.reprendre);
+t('passage marqué « ⚡ complication », pastille ⚡ (icône `bolt`, sans numéro)', d2.tag&&d2.pastille===true, JSON.stringify(d2));
+t('« Terminer l’algorithme » supprimé pendant l’excursion', d2.terminer===false);
+t('« ↩ Reprendre » nomme le bloc interrompu', !!d2.reprendre&&/Reprendre/.test(d2.reprendre), ''+d2.reprendre);
 /* A333 (v5.27.0, décision de l'auteur — renverse A126) : « Reprendre » RAMÈNE le passage
    interrompu au bout du journal (même visite, mêmes coches) et la carte ⚡ se range juste avant
    lui ; plus de second passage vide sous un ancien replié. */
@@ -123,9 +123,9 @@ const d6=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
  const feuille=lire(document.querySelector('#planModal .pf-flat'));
  closePlanSheet();await w(300);
  return {colonne,feuille};});
-t('colonne : « À tout moment » ferme la liste, une rangée ⚡ sans numéro, tronc non pollué',
+t('colonne : « À tout moment » ferme la liste, une rangée ⚡ sans numéro, tronc non pollué',
   d6.colonne.sec&&d6.colonne.exc===1&&!d6.colonne.numero&&!d6.colonne.pollue, JSON.stringify(d6.colonne));
-t('« Tout voir » › Liste (feuille, ex-« Se repérer ») : idem', d6.feuille.sec&&d6.feuille.exc===1&&!d6.feuille.numero&&!d6.feuille.pollue, JSON.stringify(d6.feuille));
+t('« Tout voir » › Liste (feuille, ex-« Se repérer ») : idem', d6.feuille.sec&&d6.feuille.exc===1&&!d6.feuille.numero&&!d6.feuille.pollue, JSON.stringify(d6.feuille));
 const d7=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
  document.getElementById('allBtn').click();await w(600);
  /* On s'assure d'être sur « Page » (l'onglet survit à la fermeture de « Tout voir »). */
@@ -159,7 +159,7 @@ const dsvg=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m))
  return {n:tous.length,cx,autresCadres:[...new Set(autres.map(a=>a.bd))],
    autresMots:autres.filter(a=>/TOUT MOMENT/.test(a.mots)).length};});
 t('… et le contrôle RENCONTRE SON CAS (le nœud existe dans le schéma)', !!(dsvg.cx), JSON.stringify(dsvg&&dsvg.err));
-t('Schéma : la cible ⚡ porte « À TOUT MOMENT » en toutes lettres', !!(dsvg.cx&&/TOUT MOMENT/.test(dsvg.cx.mots)), JSON.stringify(dsvg.cx&&dsvg.cx.mots));
+t('Schéma : la cible ⚡ porte « À TOUT MOMENT » en toutes lettres', !!(dsvg.cx&&/TOUT MOMENT/.test(dsvg.cx.mots)), JSON.stringify(dsvg.cx&&dsvg.cx.mots));
 t('… et l’annonce au lecteur d’écran le dit aussi', !!(dsvg.cx&&/tout moment/i.test(dsvg.cx.lab)), JSON.stringify(dsvg.cx&&dsvg.cx.lab));
 t('… son cadre passe au registre ALERTE, les autres NON', !!(dsvg.cx&&dsvg.cx.bd&&!dsvg.autresCadres.includes(dsvg.cx.bd)), JSON.stringify({cx:dsvg.cx&&dsvg.cx.bd,autres:dsvg.autresCadres}));
 t('… et aucun autre nœud n’emprunte le mot', dsvg.autresMots===0, ''+dsvg.autresMots);
@@ -205,6 +205,6 @@ const d10=await p.evaluate(async()=>{
 t('le sélecteur filtrable s’ouvre, titré pour la complication', d10.row&&d10.filtre&&/Cible de la complication/.test(d10.titre), JSON.stringify({titre:d10.titre,filtre:d10.filtre}));
 t('deux groupes : blocs de la fiche PUIS aides & protocoles', d10.heads&&d10.heads.length===2&&/Blocs/.test(d10.heads[0]), JSON.stringify(d10.heads));
 t('choisir pose la cible et referme ; le bouton affiche le nom', d10.cible&&d10.modalFermee&&!!d10.nom&&!/Choisir/.test(d10.nom), JSON.stringify({nom:d10.nom}));
-t('… la feuille de la complication reste ouverte, et sa rangée dit « ouvre … » (A938)', d10.feuille&&/^ouvre /.test(d10.rangee), JSON.stringify({feuille:d10.feuille,rangee:d10.rangee}));
+t('… la feuille de la complication reste ouverte, et sa rangée dit « ouvre … » (A938)', d10.feuille&&/^ouvre /.test(d10.rangee), JSON.stringify({feuille:d10.feuille,rangee:d10.rangee}));
 await p.close();await br.close();srv.close();
 console.log(`\n${ok}/${ok+ko} OK${ko?` — ${ko} ÉCHEC(S)`:''}`);process.exit(ko?1:0);

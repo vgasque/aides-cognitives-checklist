@@ -38,15 +38,15 @@ const e1=await p.evaluate(async()=>{
   flag:Runtime.exercise,started:Runtime.started,live:!!liveSessions[Runtime.ficheId],
   cleApres:!document.getElementById('exoKey').hidden,startApres:!document.getElementById('sessStart').hidden,
   hatch:getComputedStyle(cb,'::before').backgroundImage.includes('repeating')&&getComputedStyle(cb,'::before').opacity==='1'};});
-t('A963 · la touche « ▲ Exercice » mène à « Exercice libre »', e1.row, JSON.stringify(e1));
+t('A963 · la touche « ▲ Exercice » mène à « Exercice libre »', e1.row, JSON.stringify(e1));
 {const m=await p.evaluate(()=>window.__e1menu||{});
- t('A963 · … le menu ⋯ ne porte plus aucune rangée d’exercice, ni la page de carte « Prendre en main »',
+ t('A963 · … le menu ⋯ ne porte plus aucune rangée d’exercice, ni la page de carte « Prendre en main »',
    (m.top||[]).length>0&&!(m.top||[]).some(x=>/S’entraîner|Exercice|exercice/.test(x))&&m.cle&&!m.cle.carte, JSON.stringify(m.top));
- t('A963 · … la touche propose « Exercice libre » et « Exercice guidé »',
+ t('A963 · … la touche propose « Exercice libre » et « Exercice guidé »',
    m.cle&&m.cle.vis&&/^Exercice$/.test(m.cle.txt)&&(m.pli||[]).length===2&&/Exercice libre/.test(m.pli[0])&&/Exercice guidé/.test(m.pli[1]), JSON.stringify(m.pli));
  t('A963 · … ouvrir le choix ne lance ni n’arme rien', m.avant&&!m.avant.exo&&!m.avant.started, JSON.stringify(m.avant));}
-t('bandeau HACHURÉ + « ▲ Exercice » (jamais confondable)', e1.exo&&/Exercice/.test(e1.tag)&&e1.hatch, JSON.stringify(e1));
-t('A963 · le choix DÉMARRE : session d’exercice lancée, aucun état armé (ni « Démarrer », ni « Annuler »)', e1.flag&&e1.started&&e1.live&&!e1.cleApres&&!e1.startApres, JSON.stringify(e1));
+t('bandeau HACHURÉ + « ▲ Exercice » (jamais confondable)', e1.exo&&/Exercice/.test(e1.tag)&&e1.hatch, JSON.stringify(e1));
+t('A963 · le choix DÉMARRE : session d’exercice lancée, aucun état armé (ni « Démarrer », ni « Annuler »)', e1.flag&&e1.started&&e1.live&&!e1.cleApres&&!e1.startApres, JSON.stringify(e1));
 // v4.29.0 : le placard SUIT LE TITRE (retour utilisateur — hachurer le quai était illisible) :
 // au défilement, l'EN-TÊTE prend la hachure (.ttl-on), le quai reste PROPRE.
 const e1c=await p.evaluate(async()=>{
@@ -128,7 +128,7 @@ const e2=await p.evaluate(async()=>{
   exoChip:!!document.querySelector('#cbTimers .seg.glb.exo'),
   snapExo:(sessions.find(x=>x.id===Runtime.sessionId)||{}).exercise};});
 t('la 1ʳᵉ action démarre une session MARQUÉE exercise', e2.started&&e2.snapExo===true);
-t('le chrono d’état dit « ▲ Exercice », pas « ● Session »', e2.exoChip&&/Exercice/.test(e2.strip)&&!/● Session/.test(e2.strip), e2.strip);
+t('le chrono d’état dit « ▲ Exercice », pas « ● Session »', e2.exoChip&&/Exercice/.test(e2.strip)&&!/● Session/.test(e2.strip), e2.strip);
 // BOUTON « Quitter l'exercice… » sur le placard (v4.28.0, demande utilisateur) : même dialogue
 // que le menu ⋯, titre à la PORTÉE de l'action ; « Poursuivre » n'interrompt rien.
 const e2b=await p.evaluate(async()=>{
@@ -138,9 +138,9 @@ const e2b=await p.evaluate(async()=>{
  const ttl=document.getElementById('endSessTitle').textContent;
  document.getElementById('endSessNo').click();await new Promise(r=>setTimeout(r,250));
  return {vis,txt,ttl,encore:Runtime.exercise&&Runtime.started};});
-t('bouton « Quitter l’exercice… » sur le placard → dialogue « Terminer l’exercice ? »',
+t('bouton « Quitter l’exercice… » sur le placard → dialogue « Terminer l’exercice ? »',
   e2b.vis&&/Quitter l’exercice/.test(e2b.txt)&&/Terminer l’exercice\s\?/.test(e2b.ttl), JSON.stringify(e2b));
-t('« Poursuivre » n’interrompt rien (l’exercice continue)', e2b.encore);
+t('« Poursuivre » n’interrompt rien (l’exercice continue)', e2b.encore);
 // matière pour le compte-rendu : une complication + une passe de vérification avec écart
 await p.evaluate(async()=>{
  /* v5.6 : l'entrée sur complication est une TOUCHE DU DOCK. À UN seul événement elle entre
@@ -167,10 +167,10 @@ const e3=await p.evaluate(async()=>{
  if(btn){btn.click();await new Promise(r=>setTimeout(r,500));}
  const card=document.querySelector('.last-sess');
  return {lbl,menu,carte:card?card.textContent.replace(/\s+/g,' ').trim().slice(0,60):null,exo:card&&card.classList.contains('exo')};});
-t('A964 · A1204 · en session le menu ⋯ tient en 3 rangées : Partager, Recommencer, Thème — ni « Moniteur » (purgé), ni « Terminer », ni « L’aide › »',
+t('A964 · A1204 · en session le menu ⋯ tient en 3 rangées : Partager, Recommencer, Thème — ni « Moniteur » (purgé), ni « Terminer », ni « L’aide › »',
   e3.menu.length===3&&/Partager la session/.test(e3.menu[0])&&/^Recommencer le parcours/.test(e3.menu[1])&&/^Thème/.test(e3.menu[2]), JSON.stringify(e3.menu));
-t('la touche du quai ouvre « Terminer l’exercice ? »', !!e3.lbl&&/exercice/.test(e3.lbl), ''+e3.lbl);
-t('carte-bilan « Exercice terminé », registre exercice', e3.exo&&/Exercice terminé/.test(e3.carte), ''+e3.carte);
+t('la touche du quai ouvre « Terminer l’exercice ? »', !!e3.lbl&&/exercice/.test(e3.lbl), ''+e3.lbl);
+t('carte-bilan « Exercice terminé », registre exercice', e3.exo&&/Exercice terminé/.test(e3.carte), ''+e3.carte);
 const e4=await p.evaluate(async()=>{
  document.getElementById('lsrReport').click();await new Promise(r=>setTimeout(r,450));
  const h=document.getElementById('reportBody').innerHTML;
@@ -178,7 +178,7 @@ const e4=await p.evaluate(async()=>{
  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await new Promise(r=>setTimeout(r,250));
  return {wm:/class="wm">EXERCICE/.test(h),meta:/répétition sans patient/.test(h),
   cx:/class="tic bolt"/.test(h)&&/Laryngospasme/.test(h),gap:/△ écart/.test(h),ver:/constatée/.test(h)};});
-t('compte-rendu FILIGRANÉ « EXERCICE »', e4.wm&&e4.meta, JSON.stringify(e4));
+t('compte-rendu FILIGRANÉ « EXERCICE »', e4.wm&&e4.meta, JSON.stringify(e4));
 t('compte-rendu : la complication ⚡ y figure (horodatée)', e4.cx);
 t('compte-rendu : la trace do-verify y figure (constat + écart)', e4.gap&&e4.ver);
 console.log('=== historique scindé + méta ===');
@@ -188,7 +188,7 @@ const e5=await p.evaluate(async()=>{
  const badge=document.querySelectorAll('#sessBody .sess-exotag').length;
  closeSessHist();await new Promise(r=>setTimeout(r,200));
  return {gh,badge};});
-t('historique : groupe « Exercices (1) », badge sur la rangée', e5.gh.some(x=>/Exercices \(1\)/.test(x))&&e5.badge===1, JSON.stringify(e5));
+t('historique : groupe « Exercices (1) », badge sur la rangée', e5.gh.some(x=>/Exercices \(1\)/.test(x))&&e5.badge===1, JSON.stringify(e5));
 const e6=await p.evaluate(async()=>{
  openRead(window.__fid);await new Promise(r=>setTimeout(r,450));
  const pill=document.querySelector('.read-meta .tag.exo2');
@@ -198,8 +198,8 @@ const e6=await p.evaluate(async()=>{
  const sub=row?row.textContent.replace(/\s+/g,' '):'';
  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await new Promise(r=>setTimeout(r,200));
  return {pill:!!pill,sub,jamais:document.querySelector('main').textContent.indexOf('jamais répétée')>=0};});
-t('méta SANS pastille exercice (v4.29.0 : elle captait l’œil pour rien) — la date vit dans le choix de la touche « Exercice »', e6.pill===false&&/dernier :/.test(e6.sub), JSON.stringify({pill:e6.pill,sub:e6.sub}));
-t('AUCUN rappel « jamais répétée » nulle part (décision utilisateur)', e6.jamais===false);
+t('méta SANS pastille exercice (v4.29.0 : elle captait l’œil pour rien) — la date vit dans le choix de la touche « Exercice »', e6.pill===false&&/dernier :/.test(e6.sub), JSON.stringify({pill:e6.pill,sub:e6.sub}));
+t('AUCUN rappel « jamais répétée » nulle part (décision utilisateur)', e6.jamais===false);
 console.log('=== session RÉELLE : rien ne change, compte-rendu enrichi aussi ===');
 const e7=await p.evaluate(async()=>{
  document.getElementById('sessStart').click();await new Promise(r=>setTimeout(r,400));
@@ -226,10 +226,10 @@ const e7=await p.evaluate(async()=>{
    une seule fois. A920 (témoin réécrit — planche 15) : « SESSION » se lisait DEUX fois, au sur-titre (A519) et à la
    capsule ; le sur-titre se tait, la capsule le dit. On mesure les deux moitiés : sur-titre sans « Session », capsule
    avec « ● Session », bandeau nu. */
-t('session réelle : bandeau nu, « ● Session » au quai SEULEMENT (A920 : plus au sur-titre)',
+t('session réelle : bandeau nu, « ● Session » au quai SEULEMENT (A920 : plus au sur-titre)',
   e7.real.tag===''&&!/Session/i.test(e7.real.pilule)&&!e7.real.exo&&/● Session/.test(e7.real.strip),
   JSON.stringify(e7.real));
-t('carte-bilan réelle : « Session terminée »', /Session terminée/.test(e7.carte||''), ''+e7.carte);
+t('carte-bilan réelle : « Session terminée »', /Session terminée/.test(e7.carte||''), ''+e7.carte);
 t('compte-rendu RÉEL : ⚡ complication restituée, SANS filigrane', e7.cx&&!e7.wm, JSON.stringify({cx:e7.cx,wm:e7.wm}));
 await p.close();await br.close();srv.close();
 console.log(`\n${ok}/${ok+ko} OK${ko?` — ${ko} ÉCHEC(S)`:''}`);process.exit(ko?1:0);

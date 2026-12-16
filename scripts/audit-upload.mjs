@@ -91,7 +91,7 @@ t('les trois natures sont déclarées (pdf · image · data)',
 t('chaque nature porte accept + sniff + plafond (ils ne peuvent pas diverger)',
   !table.absente && table.complets.length === table.kinds.length,
   table.absente ? '' : `${table.complets.length}/${table.kinds.length}`);
-t('aucun accept fourre-tout « image/* » (le SVG y entrerait)',
+t('aucun accept fourre-tout « image/* » (le SVG y entrerait)',
   !table.absente && !table.accepts.some(a => /image\/\*|\*\/\*/.test(a)), JSON.stringify(table.accepts));
 
 /* ══ 2. LES SIGNATURES : le CONTENU décide, jamais l'extension ══════════════════════════════ */
@@ -189,7 +189,7 @@ const multi = await p.evaluate(async (src) => {
 }, { fx: FIXTURES, drop: DROP });
 t('3 fichiers dont 2 refusés : le compte des ignorés est annoncé',
   !multi.err && /2\b/.test(multi.msg + ' ' + multi.sr), JSON.stringify(multi.msg));
-t('… et le seul valide est bien ajouté (jamais « files[0] » en silence)',
+t('… et le seul valide est bien ajouté (jamais « files[0] » en silence)',
   multi.docs === 2, JSON.stringify(multi.docs));
 
 /* ══ 7. LES SURFACES ════════════════════════════════════════════════════════════════════════ */
@@ -238,7 +238,7 @@ for (const theme of ['light', 'dark']) {
     return mesure();
   }, { ct: CONTRASTE, th: theme });
   t(`[${theme}] libellé de la zone ≥ 4.5:1`, !!c && c.titre >= 4.5, c ? String(c.titre) : 'zone absente');
-  t(`[${theme}] sous-ligne « ce qui est accepté » ≥ 4.5:1`, !!c && c.sous >= 4.5, c ? String(c.sous) : 'zone absente');
+  t(`[${theme}] sous-ligne « ce qui est accepté » ≥ 4.5:1`, !!c && c.sous >= 4.5, c ? String(c.sous) : 'zone absente');
   t(`[${theme}] sous-ligne au-dessus du plancher de 11 px`, !!c && c.corpsSous >= 11, c ? String(c.corpsSous) : '');
 }
 await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
@@ -371,7 +371,7 @@ console.log('\n══ A689-A690 · un document appartient à un seul espace ═�
   });
   if (r.absente) t('A689 : les fonctions existent et le stockage de documents est disponible', false, 'absent');
   else {
-    t('A689 · « Dupliquer dans Perso » : la copie cite un document d’id NEUF, l’original garde le sien', r.dup.idNeuf && r.dup.citeOrig, JSON.stringify(r.dup));
+    t('A689 · « Dupliquer dans Perso » : la copie cite un document d’id NEUF, l’original garde le sien', r.dup.idNeuf && r.dup.citeOrig, JSON.stringify(r.dup));
     t('A689 · … le binaire est recopié (espace Perso, à envoyer), celui de la bibliothèque n’est pas touché', r.dup.copie && r.dup.origine, JSON.stringify(r.dup));
     t('A689 · … la synchro n’envoie QUE la copie, dans mon Perso, et ne supprime rien',
       r.dupSync.envois.length === 1 && /^u\/u1\//.test(r.dupSync.envois[0]) && r.dupSync.file.length === 0, JSON.stringify(r.dupSync));
@@ -387,7 +387,7 @@ console.log('\n══ A689-A690 · un document appartient à un seul espace ═�
     t('A690 · binaire absent de l’appareil : la réparation attend, le drapeau n’est pas posé', r.rep0.ok === false && !r.rep0.drapeau && r.rep0.cite === 'q1', JSON.stringify(r.rep0));
     t('A690 · binaire présent : l’élément Perso reçoit son exemplaire, l’original reste à la bibliothèque, drapeau posé',
       r.rep1.ok === true && r.rep1.drapeau === '1' && r.rep1.idNeuf && r.rep1.copie && r.rep1.origine, JSON.stringify(r.rep1));
-    t('A690 · … l’élément réparé est enregistré « à envoyer » ; un binaire dont le foyer est mon Perso n’est pas copié', r.rep1.disque && r.rep1.perso === 'l/libA/p1.pdf', JSON.stringify(r.rep1));
+    t('A690 · … l’élément réparé est enregistré « à envoyer » ; un binaire dont le foyer est mon Perso n’est pas copié', r.rep1.disque && r.rep1.perso === 'l/libA/p1.pdf', JSON.stringify(r.rep1));
     t('A690 · aucune suppression distante n’a été émise par la réparation', Array.isArray(r.suppr) && r.suppr.every(x => !/q1/.test(x)), JSON.stringify(r.suppr));
   }
   await q.close();

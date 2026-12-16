@@ -38,7 +38,7 @@ const m=await p.evaluate(async()=>{
     &&ix(/^Modifier/)===0&&ix(/^Modifier/)<ix(/Partager la session/)&&ix(/Partager la session/)<ix(/^Ajouter à une collection/)
     &&ix(/^Ajouter à une collection/)<ix(/^Exporter…/)&&ix(/^Exporter…/)<ix(/^Plus/)&&rows.filter(x=>x!=='—').length===5,
   icons:uiIcon('ladder')!==uiIcon('flow')&&uiIcon('archive')!==uiIcon('history')&&uiIcon('ladder').includes('svg')&&uiIcon('archive').includes('svg')};});
-t('avant la session : Modifier < Partager < Collection < « Exporter… » < « Plus › » — cinq rangées, ni tuile ni pli « L’aide › » (A964)', m.ordre, JSON.stringify(m.rows));
+t('avant la session : Modifier < Partager < Collection < « Exporter… » < « Plus › » — cinq rangées, ni tuile ni pli « L’aide › » (A964)', m.ordre, JSON.stringify(m.rows));
 t('séparateurs normalisés (jamais en tête, jamais doublés)', m.noLeadSep&&m.noDblSep);
 t('icônes distinctes : ladder ≠ flow, archive ≠ history', m.icons);
 console.log('=== pile de retour + garde double-tap ===');
@@ -59,10 +59,10 @@ const r5=await p.evaluate(async()=>{
  await new Promise(r=>setTimeout(r,800));
  document.getElementById('hdrBack').click();await new Promise(r=>setTimeout(r,400));
  return {lblA:A.title,lbl,apres,fin:state.view};});
-t('« ‹ » porte le TITRE de la fiche d’origine', r5.lbl===r5.lblA, r5.lbl);
+t('« ‹ » porte le TITRE de la fiche d’origine', r5.lbl===r5.lblA, r5.lbl);
 t('triple tap nerveux : on est sur l’ORIGINE, jamais à la bibliothèque (garde 700 ms + .guarded)',
   r5.apres.vue==='read'&&r5.apres.surOrigine&&r5.apres.guard, JSON.stringify(r5.apres));
-t('après la fenêtre de garde, « ‹ » sort vers la bibliothèque (pile vidée)', r5.fin==='library');
+t('après la fenêtre de garde, « ‹ » sort vers la bibliothèque (pile vidée)', r5.fin==='library');
 console.log('=== retour SYSTÈME : une entrée d’historique par niveau (A430) ===');
 /* La capture que Safari (et le retour prédictif d'Android) fait glisser est celle de l'entrée
    d'historique : la pile doit donc COMPTER les niveaux à l'écran, à chaque pas. */

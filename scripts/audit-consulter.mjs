@@ -38,11 +38,11 @@ const r=await p.evaluate(async()=>{const w=m=>new Promise(x=>setTimeout(x,m));
  const tuiles=[...document.querySelectorAll('#moreMenu .mm-row')].map(x=>x.textContent.trim());closeMoreMenu();   // A964 : plus de tuiles, des rangées
  return {avant,apresDiff,diffEnHaut:rd?(rd.top>=0&&(rd.top<200||auPlancher)):null,apresDocs,refsDocs:!!(refs&&refs.querySelector('[data-att]')),tuiles,feuille:!!document.getElementById('refModal')};});
 t('avant la session, Parcours et les quatre cartes sont FERMÉES d’office', ['flow','verify','diff','pos','refs'].every(k=>r.avant[k]==='fermée'), JSON.stringify(r.avant));
-t('« Quand l’utiliser » et « Ne pas oublier » restent ouvertes d’office', r.avant.when==='ouverte'&&r.avant.forget==='ouverte', JSON.stringify(r.avant));
-t('« Le tableau ne colle pas ? » ouvre la carte des différentiels SEULE', r.apresDiff.diff==='ouverte'&&Object.entries(r.apresDiff).every(([k,v])=>k==='diff'||k==='when'||k==='forget'||v==='fermée'), JSON.stringify(r.apresDiff));
+t('« Quand l’utiliser » et « Ne pas oublier » restent ouvertes d’office', r.avant.when==='ouverte'&&r.avant.forget==='ouverte', JSON.stringify(r.avant));
+t('« Le tableau ne colle pas ? » ouvre la carte des différentiels SEULE', r.apresDiff.diff==='ouverte'&&Object.entries(r.apresDiff).every(([k,v])=>k==='diff'||k==='when'||k==='forget'||v==='fermée'), JSON.stringify(r.apresDiff));
 t('… et l’amène en haut de l’écran (ou au plancher du défilement, page courte)', r.diffEnHaut===true, JSON.stringify(r.diffEnHaut));
-t('« Documents · n » ouvre la carte Références, qui porte les documents', r.apresDocs.refs==='ouverte'&&r.refsDocs===true, JSON.stringify(r.apresDocs));
-t('plus aucune rangée « Consulter » au menu ⋯, plus de feuille dans le document', r.tuiles.length>0&&!r.tuiles.some(x=>/Consulter/.test(x))&&r.feuille===false, JSON.stringify(r.tuiles));
+t('« Documents · n » ouvre la carte Références, qui porte les documents', r.apresDocs.refs==='ouverte'&&r.refsDocs===true, JSON.stringify(r.apresDocs));
+t('plus aucune rangée « Consulter » au menu ⋯, plus de feuille dans le document', r.tuiles.length>0&&!r.tuiles.some(x=>/Consulter/.test(x))&&r.feuille===false, JSON.stringify(r.tuiles));
 // EN SESSION : la carte « Références », et plus aucun « Consulter »
 await demarrerSession(p);
 const s=await p.evaluate(async()=>{const c=document.querySelector('[data-sf="refs"]');
@@ -50,9 +50,9 @@ const s=await p.evaluate(async()=>{const c=document.querySelector('[data-sf="ref
  return {carte:!!c,ouverte:!!c&&!c.classList.contains('closed'),
   secs:c?[...c.querySelectorAll('.rs-sec summary')].map(x=>x.textContent.trim()):[],
   quai:[...document.querySelectorAll('#sessionDock .sd-in button')].filter(b=>!b.hidden).map(b=>b.textContent.trim())};});
-t('en session, une carte « Références » vit sous le bloc', s.carte===true);
+t('en session, une carte « Références » vit sous le bloc', s.carte===true);
 t('… qui s’ouvre d’un tap et porte le contenu SANS les différentiels', s.ouverte===true&&s.secs.length>=1&&!s.secs.some(x=>/Diagnostics/.test(x)), JSON.stringify(s.secs));
-t('… et « Consulter » n’est pas au quai', !s.quai.some(x=>/Consulter/.test(x)), JSON.stringify(s.quai));
+t('… et « Consulter » n’est pas au quai', !s.quai.some(x=>/Consulter/.test(x)), JSON.stringify(s.quai));
 t('la posologie reste dans le flux (téléphone)', await p.evaluate(()=>document.querySelector('#main').textContent.indexOf('ADRÉNALINE')>=0));
 // INVARIANT : pas de carte sans contenu
 const vide=await p.evaluate(async()=>{const f=state.fiche;

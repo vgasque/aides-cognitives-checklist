@@ -1,5 +1,34 @@
 # Journal des modifications
 
+## [6.45.5] — 2026-12-16
+L'audit du langage design, quatrième lot : toutes les vues que le premier passage n'avait pas vues — fenêtres,
+sous-réglages, Administration, éditeurs, session, Suivi, Apprendre, textes et prompts (A1294,
+`docs/decisions/lot-v6-45-5.md`). Rien à faire sur le serveur.
+
+- **Panne corrigée** : dans Moi › Veille et IA, affiché en page, aucun interrupteur ni « Consigne » ne répondait (chaque
+  clic ré-affichait la page). Ils répondent ; un témoin le garde.
+- **Typographie française partout** : espace insécable dans les guillemets « » (608 endroits), entre un nombre et son
+  unité (« 64 % », « 2,4 Mo », « 30 s »), devant un « ? » assemblé ; `check-typo` le garde.
+- **Les messages disent quoi** : une erreur nomme l'action (« ⚠ Invitation impossible : … ») ; une suppression nomme
+  ce qu'elle supprime (session, compteur, minuteur, compte, membre, note, tâche) ; « la reprendre » pour une aide.
+- **Un nom par chose** : « Perso », « compte rendu », « Rechercher », « Séparateur » ; « … » sur les actions qui ouvrent
+  une suite ; noms accessibles alignés sur le libellé visible (« Fin », « Moi »).
+- **Prompts** : `AI_PROMPT` nomme le vrai champ des complications et écrit « Aide générée par IA » ; une section
+  « Sources » d'un protocole compte comme sources citées (la relecture ne dit plus « Aucune source citée »).
+- **Intertitres et comptes** : Suivi, Veille, Administration, menus de choix, Connexions temporaires, images d'un
+  protocole à 13,5 px demi-gras gris, le compte en nombre nu à droite ; un sur-titre de page ; une étiquette de champ ;
+  les notes de groupe en 12 px gris (Suivi, Versions précédentes, fenêtres) ; « Collection vide » ; « Versions
+  précédentes » en liste groupée.
+- **Contrôles** : une vingtaine de sélecteurs, poignées, onglets de la grille et segments ramenés à 32 · 40 · 44 · 56 px ;
+  champs d'Administration à 16 px au doigt ; aucune graisse au-delà de 800.
+- **Le rouge à sa place** : plus sur le compte de « Ne pas oublier », l'intertitre « Zone sensible », l'outil
+  « Encadré ▾ » ni les lignes retirées d'un diff ; « ≈ Nuance » dans la lecture d'une parution.
+- **Débordements** : le temps de la Conduite en Lecture seule tient dans sa carte sur tablette ; la capsule ne rogne plus
+  les accents ; « ＋ 1 choc » et « ‹ Bloc CHU » sur une ligne ; menus et rangées d'Administration à la ligne.
+- **Atelier d'import** : l'état d'une rangée avec les mots des listes, « △ 1 remarque » en clair ; la demande par
+  copier-coller reprend les étapes numérotées de « Créer › avec une IA ».
+- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
+
 ## [6.45.4] — 2026-12-15
 L'audit du langage design, troisième lot : les formes retardataires (A1293, `docs/decisions/lot-v6-45-4.md`). Rien à
 faire sur le serveur.
@@ -350,18 +379,3 @@ refait, à la souris, au clavier et au doigt, pour les blocs, les images et l'é
   bord), à régler à l'usage.
 - Témoins : section `audit-doctrine` « A1243-A1250 » (19 contrôles, vérifiée rouge sur la 6.36.0) ; témoins A561, A839, A793
   et `audit-k5` mis à jour.
-
-## [6.36.0] — 2026-12-13
-Signalé par l'auteur : une image dans une liste ne se déplaçait pas par glisser-déposer (« et dans un tableau ? ») ;
-à côté de sa largeur, dans le Markdown, la pastille disait un pourcentage faux (A1242, `docs/decisions/lot-v6-36.md`).
-Rien à faire sur le serveur ; aucun changement du modèle.
-
-- **Avant** : tirer l'image d'un élément de liste ne faisait rien. La vignette d'une case n'allait que dans un autre
-  tableau. Dans le Markdown, la pastille au bout de `![…](img:…){width=60%}` affichait « 100 % » (l'ancienne taille).
-- **Liste** : l'image (ou la vidéo) d'un élément se tire. Le « Déplacement » la nomme, et on la pose sous un autre
-  élément de la même liste ou d'une autre, entre les blocs (« Poser ici ») ou dans une case. Elle quitte sa place,
-  lignes vides comprises ; sa largeur la suit, sauf dans une case. Un ↶ annule.
-- **Tableau** : la vignette d'une case va aussi dans une autre case du même tableau, et dans un élément de liste.
-- **Markdown** : la pastille ne montre plus que la vignette ; la largeur est celle écrite dans le texte.
-- Au doigt, rien ne change (glisser est un geste de la souris).
-- Témoins : quatre assertions de `tests.html`, section `audit-doctrine` « A1242 » (4 ✗ sur la 6.35.0).
