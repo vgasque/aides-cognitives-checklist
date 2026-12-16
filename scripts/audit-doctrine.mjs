@@ -13081,6 +13081,16 @@ await sec('A898 · l’IA de l’établissement : ce que voit un membre (clé fo
   await P.click('[data-admiasw]');await calme(P,300);const h4=await R();await P.click('[data-admno="ia"]');await calme(P,300);const h5=await R();
   t('A898 · retirer un fournisseur se confirme et part en liste entière ; « Brancher sa propre clé » éteint se demande aussi — et « Annuler » ne change rien',
     /Ne plus admettre ChatGPT.*Fournisseurs admis ensuite : Claude, Mistral, Gemini\./.test(h3.ask)&&JSON.stringify(srv.regles[1])==='{"four":["claude","mistral","gemini"]}'&&/Ne plus permettre de clé personnelle/.test(h4.ask)&&srv.regles.length===2&&h5.perso==='true'&&h5.ask==='',JSON.stringify({h3:h3.ask,r:srv.regles,h4:h4.ask,h5:h5.perso}));
+  // A1302 : « Tours de questions avant d'écrire » — absent tant que le serveur ne le dit pas ; dit, il se demande et se confirme.
+  const tv0=await P.evaluate(()=>!!admRoot().querySelector('[data-admian="tours"]'));
+  srv.etab.tours=2;await P.evaluate(async()=>{await iaSrvSync();admIaRelit();await __acCalme(300);});
+  await voir('[data-admian="tours"]');const tv1=await P.evaluate(()=>(admRoot().querySelector('[data-admian="tours"]')||{textContent:''}).textContent.replace(/\s+/g,' ').trim());
+  await P.click('[data-admian="tours"]');await calme(P,300);const to=await P.evaluate(()=>[...document.querySelectorAll('[data-pickopt]')].map(x=>x.dataset.pickopt).join());
+  await P.click('[data-pickopt="3"]');await calme(P,300);const ta=(await R()).ask;
+  await P.click('[data-admyes="ia"]');await P.waitForFunction(()=>!document.querySelector('.adm-ask'),null,{timeout:5000}).catch(()=>{});
+  t('A1302 · « Tours de questions avant d’écrire » : absent d’un serveur d’avant ; dit, de 1 à 5 (2 par défaut), le choix se demande puis part seul à `set_ia_rules`',
+    !tv0&&/^2/.test(tv1)&&to==='1,2,3,4,5'&&/Tours de questions avant d’écrire : 3\. Après 3 échanges/.test(ta)&&JSON.stringify(srv.regles[srv.regles.length-1])==='{"tours":3}',JSON.stringify({tv0,tv1,to,ta,r:srv.regles}));
+  delete srv.etab.tours;
   // la clé de l'établissement : son écran, sa portée, ses 4 caractères
   await P.click('[data-admiakey]');await calme(P,600);
   const k1=await P.evaluate(async()=>{for(let i=0;i<60&&(!_ia||_ia.busy);i++)await __acCalme(100);const B=document.getElementById('iaBody'),o={titre:document.getElementById('iaModalTitle').textContent,four:[...document.querySelectorAll('#iaProv option')].map(x=>x.value).join(),champ:(B.querySelector('label[for="iaKey"]')||{textContent:''}).textContent,dit:/les demandes de tous les comptes approuvés partent chez/.test(B.textContent.replace(/\u00a0/g,' '))};

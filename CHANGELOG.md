@@ -2,8 +2,8 @@
 
 ## [6.45.8] — 2026-12-16
 « Avec votre IA » au téléphone : la feuille défile au lieu de se fermer, et l'aide a le temps de s'écrire après les
-questions de l'IA, sans tours de questions sans fin (A1299-A1301, `docs/decisions/lot-v6-45-8.md`). **Fonction `ia` à redéployer**
-(`supabase functions deploy ia`) ; rien à rejouer dans la base ; aucun champ du modèle ne change.
+questions de l'IA, sans tours de questions sans fin (A1299-A1302, `docs/decisions/lot-v6-45-8.md`). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à
+redéployer** (`supabase functions deploy ia`) ; aucun champ du modèle ne change.
 
 - **Bug corrigé** : au téléphone, « Avec votre IA » (et toute feuille du bas dont le contenu défile : « Créer »,
   « Affichage ») se fermait quand on faisait glisser le texte vers le bas pour le remonter, par exemple en répondant aux
@@ -20,6 +20,8 @@ questions de l'IA, sans tours de questions sans fin (A1299-A1301, `docs/decision
 - **Les questions de l'IA ne tournent plus sans fin** : au 2ᵉ échange, la demande dit d'écrire sans nouvelle question
   et de choisir au plus prudent ce qui reste ouvert (« OK pour tout » le dit toujours dès le 1ᵉʳ). Avant, seul le
   plafond du jour arrêtait une IA qui questionnait encore (A1301).
+- **Le nombre de tours se règle** : Administration › Règles › IA de l'établissement › « Tours de questions avant
+  d'écrire », de 1 à 5 (2 par défaut), pour tous les comptes. La rangée paraît une fois le schéma rejoué (A1302).
 - **Moins de tokens d'un tour à l'autre** : chaque tour renvoie forcément les sources (le fournisseur n'a pas de
   mémoire) ; elles passent désormais en tête de la demande. Chez Claude elles sont marquées pour le cache de prompt —
   un tour dans les 5 minutes les relit au dixième du prix et commence plus vite ; ChatGPT et Gemini mettent ce début
@@ -28,7 +30,8 @@ questions de l'IA, sans tours de questions sans fin (A1299-A1301, `docs/decision
   l'offre gratuite, une aide qui demande plus de 150 s d'écriture reste hors d'atteinte de l'IA branchée.
 - **Témoins** : section `audit-doctrine` « A1299 · feuille du bas qui défile » (rouge sur la 6.45.7, vert sur la
   6.45.8) ; étape 6 de la section A1289 (« Pas de réponse à temps ») ; `npm run test:fn` (la réponse d'une aide part
-  avant celle du fournisseur ; sources marquées pour le cache) ; `tests.html` (`iaErrMsg('delai')`, `iaEchangesTxt`).
+  avant celle du fournisseur ; sources marquées pour le cache) ; `tests.html` (`iaErrMsg('delai')`, `iaEchangesTxt`,
+  `iaEtabNorm`) ; section A898 d'`audit-doctrine` (la rangée des tours).
 - **Non vérifié** : WebKit (absent du poste), un vrai iPhone, et la fonction redéployée sur un vrai projet Supabase
   avec un vrai fournisseur ; la CI joue WebKit.
 
