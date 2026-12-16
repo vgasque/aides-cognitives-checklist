@@ -20366,6 +20366,54 @@ await sec('A1294 · Moi › Veille et IA en page : un interrupteur répond', asy
     r.page&&r.rev1===!r.rev0&&r.rev2===r.rev0&&r.det==='Réglages détaillés'&&!!r.av&&!!r.ap&&r.av!==r.ap&&r.det2==='Réglages détaillés'&&r.ed&&r.cons,JSON.stringify(r));
   await page.close();
 });
+/* A1296-A1298 — CHASSE AUX BUGS DU 16/12/2026. Trois défauts reproduits et mesurés avant correction (lot-v6-45-7.md). */
+await sec('v6.45.7 · A1296-A1298 — l’historique des sessions au changement d’heure ; Entrée au début d’une étape ; une liste collée dans les repères', async () => {
+  /* A1296 : le lendemain d'un changement d'heure (Europe/Paris), « Hier » et « Cette semaine » suivent le calendrier. L'horloge
+     de la page est décalée AVANT le chargement (`addInitScript`) : `Date.now()` et `new Date()` rendent le lundi visé. */
+  const cas=[['2027-03-29T10:00:00+02:00','2027-03-27T23:30:00+01:00','Cette semaine'],['2027-03-29T10:00:00+02:00','2027-03-28T00:30:00+01:00','Hier'],
+    ['2027-11-01T10:00:00+01:00','2027-10-31T00:30:00+02:00','Hier'],['2027-04-03T10:00:00+02:00','2027-03-27T23:30:00+01:00','Mars 2027']];
+  for(const [now,at,att] of cas){
+    const page=await br.newPage({viewport:{width:1280,height:900},timezoneId:'Europe/Paris'});
+    page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.addInitScript(t=>{const D=Date,off=t-D.now();
+      class FD extends D{constructor(...a){if(!a.length)super(D.now()+off);else super(...a);}static now(){return D.now()+off;}}
+      window.Date=FD;},Date.parse(now));
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    const g=await page.evaluate(async t=>{const f=fiches[0];
+      sessions.push({id:'s_a1296',ficheId:f.id,ficheTitle:f.title,name:'Session',startedAt:t-60000,savedAt:t,checked:{}});
+      openSessHist('*');await __acCalme(200);return [...document.querySelectorAll('.sess-gh')].map(x=>x.textContent)[0];},Date.parse(at));
+    t('A1296 · '+now.slice(0,10)+', session du '+at.slice(0,16).replace('T',' à ')+' : « '+att+' »',g===att,'groupe : '+g);
+    await page.close();}
+  /* A1297 et A1298 : l'éditeur de l'ACR d'exemple, au bureau. */
+  const page=await br.newPage({viewport:{width:1280,height:900}});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(()=>openEdit(fiches.find(f=>/Arrêt/.test(f.title)).id));await calme(page,600);
+  const c=await page.evaluate(()=>{for(const b of state.draft.blocks){const L=bItems(b);const i=L.findIndex(it=>String(it.expect||'').trim()&&String(it.do||'').trim());if(i>=0)return {bid:b.id,i,id:L[i].id,do:L[i].do,expect:L[i].expect,level:L[i].level};}return null;});
+  await ouvrirBloc(page,c.bid);
+  const sel=`.blk[data-bid="${c.bid}"] .li[data-si="${c.i}"] textarea[data-sf]`;
+  await page.click(sel);await page.evaluate(s=>{const x=document.querySelector(s);x.setSelectionRange(0,0);},sel);
+  await page.keyboard.press('Enter');await calme(page,400);
+  const e=await page.evaluate(c=>{const b=state.draft.blocks.find(x=>x.id===c.bid),L=bItems(b),a=document.activeElement;
+    return {vide:L[c.i]&&{do:L[c.i].do,expect:L[c.i].expect},tx:L[c.i+1]&&{id:L[c.i+1].id,do:L[c.i+1].do,expect:L[c.i+1].expect,level:L[c.i+1].level},
+      foc:a&&a.closest('.li')?+a.closest('.li').dataset.si:-1,pos:a&&a.selectionStart};},c);
+  t('A1297 · Entrée au début d’une étape : une étape vide au-dessus, l’étape garde son identité, sa réponse attendue et son niveau, le curseur reste au début de son texte',
+    !!e.vide&&e.vide.do===''&&e.vide.expect===''&&!!e.tx&&e.tx.id===c.id&&e.tx.do===c.do&&e.tx.expect===c.expect&&e.tx.level===c.level&&e.foc===c.i+1&&e.pos===0,JSON.stringify({c,e}));
+  await page.keyboard.press('Control+z');await calme(page,400);
+  const u=await page.evaluate(c=>{const L=bItems(state.draft.blocks.find(x=>x.id===c.bid));return L[c.i]&&L[c.i].id===c.id&&L[c.i].expect===c.expect;},c);
+  t('A1297 · un ⌘Z défait le geste d’un coup',u);
+  /* A1298 : trois lignes collées au bout du premier repère posologique (la première le continue, A1269 ; les deux autres sont
+     des repères neufs) ; les étapes liées au second repère le rappellent encore. */
+  const av=await page.evaluate(()=>{const f=state.draft,D=roleItems(f,'dose');return {n:D.length,ids:D.map(x=>x.id),liens:poolOf(f).filter(it=>it.poso).map(it=>[it.id,it.poso])};});
+  await page.evaluate(()=>{const x=document.querySelector('textarea[data-key="posology"][data-idx="0"]');x.focus();x.setSelectionRange(x.value.length,x.value.length);
+    const dt=new DataTransfer();dt.setData('text/plain',' (voie centrale)\n- NORADRÉNALINE : 0,1 µg/kg/min\n- DOBUTAMINE : 5 µg/kg/min');x.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}));});
+  await calme(page,400);
+  const ap=await page.evaluate(()=>{const f=state.draft,D=roleItems(f,'dose');return {n:D.length,ids:D.map(x=>x.id),tx:D.map(x=>x.do.slice(0,14)),liens:poolOf(f).filter(it=>it.poso).map(it=>[it.id,it.poso,(poolOf(f).find(y=>y.id===it.poso)||{}).do])};});
+  const liesOk=av.liens.length>0&&av.liens.every(([id,p])=>{const l=ap.liens.find(x=>x[0]===id);return l&&l[1]===p&&!/NORADR|DOBUT/.test(l[2]||'');});
+  t('A1298 · une liste collée dans un repère posologique : les repères suivants gardent leur identité, chaque étape rappelle encore sa dose',
+    ap.n===av.n+2&&ap.ids[0]===av.ids[0]&&ap.ids[ap.n-1]===av.ids[av.n-1]&&/NORADR/.test(ap.tx[1])&&/DOBUT/.test(ap.tx[2])&&liesOk,JSON.stringify({av,ap}));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 
