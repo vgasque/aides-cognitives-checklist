@@ -6049,9 +6049,9 @@
   .le-grp{background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);padding:0 8px 0 12px}
   .le-grp>.li{min-height:52px;margin:0}
   .le-grp>.li+.li,.le-grp>.add-line{border-top:1px solid var(--line)}
-  .le-grp>.add-line{display:flex;align-items:center;width:100%;min-height:48px;margin:0;padding:0 4px;border-left:0;border-right:0;border-bottom:0;border-radius:0;
+  :is(.le-grp,.crg-foot,.crg-gf)>.add-line{display:flex;align-items:center;width:100%;min-height:48px;margin:0;padding:0 4px;border-left:0;border-right:0;border-bottom:0;border-radius:0;
     background:none;color:var(--act);font-weight:600;text-align:left}
-  .le-grp>.add-line:hover{background:none;text-decoration:underline}
+  :is(.le-grp,.crg-foot,.crg-gf)>.add-line:hover{background:none;text-decoration:underline}
   .le-foot{margin:6px 16px 0;font-size:var(--t-meta);color:var(--ink-2)}
   .le-grp .ed-ic.del{width:32px;height:32px;min-width:32px;border:0;border-radius:999px;background:var(--amb-2);color:var(--ink-2)}
   :is(body.view-edit) :is(.ed-ident,.ed-card){box-shadow:none}
@@ -6676,9 +6676,21 @@
   .list-edit .li.li-in{padding-left:18px;box-shadow:inset 2px 0 0 var(--line-strong)}
   .list-edit .li.li-in:focus-within{padding-left:24px}
   .list-edit .li.li-gh textarea[data-key],.list-edit .li.li-gh .li-rd{font-weight:700}
-  .list-edit .li .le-ou{flex:1 1 100%;display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
-  .list-edit .li .le-ou::before,.list-edit .li .le-ou::after{content:"";flex:1;border-top:1px solid var(--line-strong)}
-  .list-edit .li select.crg-sel{flex:none;min-height:40px;max-width:100%;padding:0 10px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:16px;font-weight:600}
+  /* A1306 : « ou » et « Sans groupe » entre les rangées (plus dedans : le focus d'un en-tête les teintait) ; les réglages d'un
+     groupe sur une ligne à eux, au bord du titre (poignée 32 + écart 8) ; ses critères en retrait, le filet du groupe à gauche,
+     jusqu'à son « ＋ Ajouter un critère ». */
+  .le-grp>.le-ou{display:flex;align-items:center;gap:8px;margin:0;padding:8px 0 4px;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
+  .le-grp>.le-ou::before,.le-grp>.le-ou::after{content:"";flex:1;border-top:1px solid var(--line-strong)}
+  .le-grp>.le-sg{margin:0;padding:12px 0 0;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
+  .list-edit .li .crg-ctl{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;padding-bottom:8px}
+  .list-edit .li .li-grab~.crg-ctl{padding-left:40px}
+  .list-edit .le-grp :is(.crg-off,.crg-tout){flex:none;min-height:40px;padding:0 8px;border:0;border-radius:var(--r-2);background:none;color:var(--ink-2);font:inherit;font-size:var(--t-body);font-weight:600}
+  .list-edit .le-grp :is(.crg-off,.crg-tout):hover{background:none;text-decoration:underline}
+  .le-grp>:is(.crg-foot,.crg-gf){display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
+  .le-grp>:is(.crg-foot,.crg-gf)>.add-line{flex:1;width:auto;border-top:0}
+  .le-grp>.crg-gf{padding-left:18px;box-shadow:inset 2px 0 0 var(--line-strong)}
+  .le-grp>.crg-gf>.add-line.crg-addc{min-height:44px}
+  .list-edit .li select.crg-sel{flex:none;width:auto;min-height:40px;max-width:100%;padding:0 10px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:16px;font-weight:600}
   .list-edit .li .crg-nl{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:var(--t-body);color:var(--ink-2)}
   .list-edit .li input.crg-n{flex:none;width:64px;min-height:40px;padding:0 8px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);font-size:16px;text-align:center}
   .list-edit .li input.crg-s{flex:1 1 100%;padding:8px 10px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);font-size:16px}

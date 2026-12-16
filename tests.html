@@ -948,6 +948,19 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
        'Tous|Un seul suffit|Au moins 2 parmi 3|Selon la tranche|Score\u00a0· ≥ 3|Score');
      eq('entryLignes (A1305) : « ou » entre deux groupes, jamais entre le hors-groupe et le premier',
        A.entryLignes(E).map(x=>x.ou?'ou':x.gh?'G':x.g?'g':'c').join(''),'cGggouGggg');
+     /* Lot v6.46.1 — A1306 : dégrouper, déplacer un groupe entier, l'interstice qui dit son groupe. */
+     const T=L=>L.map(x=>x.grp?'#'+(x.do||'_'):x.do).join(' ');
+     const L0=[{do:'h'},{do:'A',grp:{r:'tous'}},{do:'a1'},{do:'a2'},{do:'B',grp:{r:'un'}},{do:'b1'}];
+     eq('entrySpan (A1306) : un en-tête et ses critères, une ligne seule pour un critère', [A.entrySpan(L0,1),A.entrySpan(L0,4),A.entrySpan(L0,2),A.entrySpan(L0,9)].join('|'), '3|2|1|1');
+     eq('entryMoveSpan (A1306) : un groupe déplacé emporte ses critères', T(A.entryMoveSpan(L0,4,2,1)), 'h #B b1 #A a1 a2');
+     eq('… en fin, ou nulle part si l’interstice est le sien', T(A.entryMoveSpan(L0,1,3,6))+' / '+T(A.entryMoveSpan(L0,1,3,4)), 'h #B b1 #A a1 a2 / h #A a1 a2 #B b1');
+     eq('entryDegrouper (A1306) : l’en-tête part, ses critères rejoignent « Sans groupe » dans leur ordre', T(A.entryDegrouper(L0,4))+' / '+T(A.entryDegrouper(L0,1)), 'h b1 #A a1 a2 / h a1 a2 #B b1');
+     eq('… le dernier groupe retiré rend la liste à plat ; un critère n’est pas un en-tête', T(A.entryDegrouper(A.entryDegrouper(L0,4),2))+' / '+T(A.entryDegrouper(L0,2)), 'h b1 a1 a2 / h #A a1 a2 #B b1');
+     eq('entryGrpAt (A1306) : l’interstice appartient au groupe d’au-dessus, -1 avant le premier', [0,1,2,4,5,6].map(i=>A.entryGrpAt(L0,i)).join('|'), '-1|-1|1|1|4|4');
+     {const g=A.migrate({id:'eg2',title:'G',blocks:[],confirmation:['h',{groupe:'A',regle:'tous'},'a1',{groupe:'B',regle:'un'},'b1']});
+      const L=A.listItems(g,'confirmation'),ids=L.map(x=>x.id),n0=g.items.length;A.listReorder(g,'confirmation',A.entryDegrouper(L,3));
+      const M=A.listItems(g,'confirmation');
+      eq('listReorder (A1306) : la liste réécrite par identité, l’en-tête retiré quitte le pool', T(M)+' / '+M.every(x=>ids.indexOf(x.id)>=0)+' / '+(n0-g.items.length), 'h b1 #A a1 / true / 1');}
      const f2=A.migrate(JSON.parse(JSON.stringify(f)));
      eq('migrate (A1305) : un en-tête de groupe survit à un aller-retour ; « grp » n’existe que sur un critère d’entrée',
        A.entryOf(f2).groupes.map(g=>g.h.grp.r).join(',')+'|'+A.migrate({id:'eg2',title:'x',blocks:[],items:[{id:'i1',role:'watch',do:'x',grp:{r:'tous'}}]}).items[0].grp,'tous,n|undefined');}
