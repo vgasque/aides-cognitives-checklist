@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-rhatYEzI4L5ABW7Q3NnHTPHCKHvUYPIkSfwQRu0cnVA='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-L5Vyvb8laerLmtzOVtDZgPuO0dm04ldjMYyHQlbiPo4='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -7093,8 +7093,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .le-grp>.le-sg{margin:0;padding:12px 0 0;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   .list-edit .li .crg-ctl{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;padding-bottom:8px}
   .list-edit .li .li-grab~.crg-ctl{padding-left:40px}
-  .list-edit .le-grp :is(.crg-off,.crg-tout){flex:none;min-height:40px;padding:0 8px;border:0;border-radius:var(--r-2);background:none;color:var(--ink-2);font:inherit;font-size:var(--t-body);font-weight:600}
-  .list-edit .le-grp :is(.crg-off,.crg-tout):hover{background:none;text-decoration:underline}
+  .list-edit .le-grp :is(.crg-off,.crg-tout,.crg-pick){flex:none;min-height:40px;padding:0 8px;border:0;border-radius:var(--r-2);background:none;color:var(--ink-2);font:inherit;font-size:var(--t-body);font-weight:600}
+  .list-edit .le-grp :is(.crg-off,.crg-tout,.crg-pick):hover{background:none;text-decoration:underline}
   .le-grp>:is(.crg-foot,.crg-gf){display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
   .le-grp>:is(.crg-foot,.crg-gf)>.add-line{flex:1;width:auto;border-top:0}
   .le-grp>.crg-gf{padding-left:18px;box-shadow:inset 2px 0 0 var(--line-strong)}
@@ -7107,6 +7107,31 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .list-edit .li:focus-within .li-vr,.list-edit .li:not(:focus-within) input.li-val{display:none}
   .list-edit .li input.li-val{flex:1 1 100%;order:2;font-weight:700}
   .add-line.crg-add{font-weight:600}
+  /* A1311 — la valeur d'un critère dans la ligne d'outils, bordée (elle était un texte gris sans bord, sur sa propre ligne) ;
+     « Déplacer… » à côté ; le ✕ s'écarte. L'en-tête n'a plus de ligne d'outils : « ⋯ » vit avec sa règle. */
+  .list-edit .li .li-tools input.li-val{flex:1 1 120px;order:0;min-width:0;min-height:40px;margin:0;padding:0 10px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);font-size:16px;font-weight:700}
+  .list-edit .li .li-tools input.li-val:focus{margin:0;padding:0 10px}
+  .list-edit .li.li-cr .li-tools{align-items:center}
+  .list-edit .li.li-cr .li-tools .del{margin-left:8px}
+  .ed-ic.crg-mv{width:auto;padding:0 10px;font-size:var(--t-body);font-weight:600}
+  .list-edit .li .crg-ctl .crg-more{margin-left:auto}
+  .le-grp>.crg-gf>.add-line.crg-addc{flex:none}
+  .le-grp>.crg-foot{flex-wrap:wrap;column-gap:16px}
+  .le-grp>.crg-foot>.add-line{flex:1 1 100%}
+  .le-grp>.crg-foot>.crg-tout{margin-left:auto}
+  /* A1310 — la sélection de critères : une case ronde à la place de la poignée, la rangée choisie teintée, la barre collée en bas. */
+  .crs-ck{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border:2px solid var(--ctl-line);border-radius:50%;background:var(--work);color:var(--work);cursor:pointer}
+  .crs-ck[aria-checked="true"]{background:var(--act);border-color:var(--act);color:var(--on-primary)}
+  .crs-ck[aria-checked="mixed"]{background:var(--primary-200);border-color:var(--act);color:var(--act)}
+  .crs-ck:disabled{opacity:var(--op-off);cursor:default}
+  .list-edit.le-sel-on .li.li-cr{cursor:pointer}
+  .list-edit .li.li-sel{background:var(--primary-100);border-radius:var(--r-2)}
+  .crs-bar{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--r-3);background:var(--work);box-shadow:var(--shadow-menu)}
+  .crs-n{flex:1;margin:0;font-size:var(--t-body);font-weight:600}
+  .crs-acts{flex:1 1 100%;display:flex;gap:8px}
+  .crs-acts .btn{flex:1 1 0;min-width:0}
+  /* A1309 — en lecture, le hors-groupe titré à côté d'un groupe : un titre sans pastille (il n'a pas de règle). */
+  .crg.crg-hg>.crg-h .crg-t{color:var(--ink-2)}
   .list-edit.le-vide .le-grp>.li{display:none}
   .list-edit.bare.le-vide>label{display:none}
   .list-edit.le-vide .le-grp{border:1px dashed var(--primary-200)}
@@ -12950,7 +12975,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.46.1';
+const APP_VERSION='6.47.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -18671,6 +18696,15 @@ function entryDegrouper(L,i){if(!L[i]||!L[i].grp)return L.slice();const n=entryS
   const h=R.findIndex(it=>it&&it.grp);R.splice(h<0?R.length:h,0,...m);return R;}
 /* Le groupe qui reçoit une ligne posée dans l'interstice i (avant L[i]) : l'en-tête le plus proche au-dessus, -1 = sans groupe. */
 function entryGrpAt(L,i){for(let j=Math.min(i,L.length)-1;j>=0;j--)if(L[j]&&L[j].grp)return j;return -1;}
+/* A1308 — « DÉPLACER VERS… » (PURE, testée) : les critères `M` (jamais un en-tête) quittent leur place et vont à la FIN du groupe
+   `h` ; `h` nul : à la fin de « Sans groupe » (avant le premier en-tête) ; `h` absent de `L` : un groupe neuf, posé en dernier,
+   qui les reçoit. Le groupe est positionnel (A1305) : « à la fin du groupe » est le seul endroit qui ne coupe rien. */
+function entryVers(L,M,h){const S=new Set((M||[]).filter(it=>it&&!it.grp)),R=L.filter(it=>!S.has(it)),m=L.filter(it=>S.has(it));
+  if(!h){const k=R.findIndex(it=>it&&it.grp);R.splice(k<0?R.length:k,0,...m);return R;}
+  const k=R.indexOf(h);if(k<0){R.push(h,...m);return R;}
+  R.splice(k+entrySpan(R,k),0,...m);return R;}
+// Le nom d'un groupe dans un menu ou un message (PURE) : son titre, sinon « Groupe n ».
+function entryNomGrp(L,h){const t=String(h&&h.do||'').replace(/\*\*/g,'').trim();return t||'Groupe '+(L.filter(x=>x&&x.grp).indexOf(h)+1);}
 const entryValSuffix=el=>{const li=el&&el.closest&&el.closest('.li'),v=li&&li.querySelector('input[data-lval]');const t=v?v.value.trim():'';return t?' :: '+t:'';};
 // La règle en mots, sur la pastille (PURE, testée). M est compté sur les lignes écrites, N et le seuil sont de l'auteur.
 function entryRegleTxt(g,m){const r=g&&g.r;
@@ -18682,7 +18716,9 @@ function entryRegleTxt(g,m){const r=g&&g.r;
   return '';}
 /* Les rangées à plat, dans l'ordre de lecture (PURE) : {it} un critère hors groupe, {gh, m} l'en-tête d'un groupe de m
    critères, {it, g:1} un critère du groupe, {ou:1} entre deux groupes. Une seule source pour la carte, le journal, la Page. */
-function entryLignes(E){const L=E.hors.map(it=>({it}));
+/* A1309 : quand il existe un groupe, les critères d'avant le premier sont titrés « Sans groupe » ({hg:1}) — sans ce titre, ils
+   passaient pour une règle implicite (requis ? alternatifs ?) et un dégroupage effaçait le « ou » sans que la lecture le dise. */
+function entryLignes(E){const L=(E.groupes.length&&E.hors.length?[{hg:1}]:[]).concat(E.hors.map(it=>({it})));
   E.groupes.forEach((g,i)=>{if(i)L.push({ou:1});L.push({gh:g.h,m:g.l.length});g.l.forEach(it=>L.push({it,g:1}));});
   return L;}
 /* `syncSteps` A DISPARU À L'ÉTAPE D : il n'y a plus de miroir à régénérer. En laisser un appel
@@ -25610,6 +25646,8 @@ function bindProtoFind(root,ent){
    canonique de ce fichier. Seuls varient le champ d'état à vider et le texte du badge. */
 function bindPreviewBack(clear,badgeTxt){
   const backToEdit=()=>{_backGuardT=Date.now();const from=state.previewFrom;state.previewFrom=null;clear();state.view=from;render();
+    /* A1313 : on revient à la hauteur d'où l'on était parti (le rendu de l'éditeur remontait en haut : 449 → 0 px au bureau). */
+    if(from==='edit'&&state._pvY!=null){const y=state._pvY;state._pvY=null;requestAnimationFrame(()=>{if(state.view==='edit')window.scrollTo(0,y);});}
     const hb=document.getElementById('hdrBack');if(hb){hb.classList.add('guarded');setTimeout(()=>hb.classList.remove('guarded'),700);}};
   document.getElementById('hdrBackLbl').hidden=false;document.getElementById('hdrBackLbl').textContent='Retour à l’édition';
   document.getElementById('hdrBack').onclick=backToEdit;
@@ -33635,7 +33673,7 @@ function confCrits(f){
 const confNb=L=>L.filter(x=>x.it).length;
 /* A1305 : un critère d'un groupe ne porte pas ✓ — « un seul suffit » ne dit pas que chacun était présent ; l'en-tête dit
    la règle, « ou » sépare deux groupes. */
-const confCritsHtml=L=>L.map(x=>x.ou?'<div class="ovh-row ovh-crit ovh-ou">ou</div>'
+const confCritsHtml=L=>L.map(x=>x.hg?'<div class="ovh-row ovh-crit ovh-gh"><span class="ovh-t">Sans groupe</span></div>':x.ou?'<div class="ovh-row ovh-crit ovh-ou">ou</div>'
   :x.gh?`<div class="ovh-row ovh-crit ovh-gh"><span class="ovh-t">${x.gh.do?fmt(x.gh.do)+' · ':''}${esc(entryRegleTxt(x.gh.grp,x.m))}</span></div>`
   :`<div class="ovh-row ovh-crit${x.g?' ovh-g':''}"><span class="ovh-mk" aria-hidden="true">${x.g?'·':'✓'}</span><span class="ovh-t">${fmt(x.it.do)}${x.it.expect?` <b class="ovh-v">${fmt(x.it.expect)}</b>`:''}</span></div>`).join('');
 /* A1305 — LA CARTE « QUAND L'UTILISER » ET « DIAGNOSTIC CONFIRMÉ » : les critères hors groupe en lignes à filet (comme
@@ -33645,7 +33683,8 @@ const confCritsHtml=L=>L.map(x=>x.ou?'<div class="ovh-row ovh-crit ovh-ou">ou</d
 function entryHtml(E,cls){
   const li=it=>it.expect?`<li class="ev-li"><span class="ftxt">${fmt(it.do)}</span><span class="ev">${fmt(it.expect)}</span></li>`:`<li><span class="ftxt">${fmt(it.do)}</span></li>`;
   const ul=(L,c)=>L.length?`<ul class="flat confirm${c}">${L.map(li).join('')}</ul>`:'';
-  let h=ul(E.hors,cls);
+  /* A1309 : à côté d'un groupe, le hors-groupe a son titre — sans règle, il ne doit pas en paraître une. */
+  let h=(E.groupes.length&&E.hors.length?'<div class="crg crg-hg"><p class="crg-h"><span class="crg-t">Sans groupe</span></p>'+ul(E.hors,cls+' crg-l')+'</div>':ul(E.hors,cls));
   E.groupes.forEach((g,i)=>{if(i)h+='<p class="crg-ou">ou</p>';
     h+=`<div class="crg"><p class="crg-h">${g.h.do?`<span class="crg-t">${fmt(g.h.do)}</span>`:''}<span class="crg-r">${esc(entryRegleTxt(g.h.grp,g.l.length))}</span></p>${ul(g.l,cls+' crg-l')}</div>`;});
   return h;}
@@ -36570,7 +36609,7 @@ function svBandTopHtml(f){
   /* A1305 : une case par critère, aucune devant un en-tête de groupe ni devant « ou » (la Page imprimait une case devant
      « OU critère 2 ») ; la valeur à droite, comme la réponse d'une étape. */
   if(confE.n)cells.push(`<div class="sv-cell sv-inert"><p class="sv-h"><span class="sv-t">Reconnaître — critères d’entrée</span></p>`
-    +svStepsHtml(entryLignes(confE).map(x=>x.ou?{gh:'<span class="sv-ou">ou</span>'}
+    +svStepsHtml(entryLignes(confE).map(x=>x.hg?{gh:'Sans groupe'}:x.ou?{gh:'<span class="sv-ou">ou</span>'}
       :x.gh?{gh:`${x.gh.do?fmt(x.gh.do)+' ':''}<span class="sv-er">· ${esc(entryRegleTxt(x.gh.grp,x.m))}</span>`}
       :{c:fmt(x.it.do),r:x.it.expect?fmt(x.it.expect):'',g:!!x.g}),SV_REFW)+`</div>`);
   if(diff.length)cells.push(svCellHtml('','Éliminer — tableau atypique ?',diff));
@@ -37226,6 +37265,9 @@ function listEditor(legend,hint,key,arr,ordered,opts){opts=opts||{};const INV=LE
   const _eIts=key==='confirmation'?listItems(state.draft||{},'confirmation'):null;let _eDans=false,_eNg=0;
   /* A1306 : les groupes se déplacent ENTIERS et chaque interstice dit le groupe qui reçoit — « Sans groupe », « Dans « … » ». */
   const _eGr=!!(_eIts&&_eIts.some(it=>it.grp)),_eTient=_eIts&&edGrabInList(key)?_eIts[state.edGrab.i]:null;
+  /* A1310 : la sélection de critères (une case à la place de la poignée, une barre d'actions) ; A1307 : pendant un
+     déplacement, les champs sont inertes — un toucher sur le texte vise la destination au lieu d'ouvrir la ligne. */
+  const _eSel=_eIts&&state.crSel?new Set(state.crSel.ids):null,_eNc=_eIts?_eIts.filter(it=>!it.grp).length:0;
   const _eNom=j=>{let t=glMot(String(_eIts[j].do||''));if(t.length>24)t=t.slice(0,23).trimEnd()+'…';return t?'«\u00a0'+t+'\u00a0»':'le groupe '+_eIts.slice(0,j+1).filter(x=>x.grp).length;};
   const _eSlot=_eTient?(i=>{const L=_eIts,g=state.edGrab.i,p=entryGrpAt(L,i);
     if(_eTient.grp){const n=entrySpan(L,g);if(i===g||i===g+n||(i<L.length&&!L[i].grp))return null;
@@ -37233,24 +37275,32 @@ function listEditor(legend,hint,key,arr,ordered,opts){opts=opts||{};const INV=LE
     const deb=i===0||p===i-1,fin=i===L.length||L[i].grp;
     return (p<0?'Sans groupe':'Dans '+_eNom(p))+(deb&&!fin?' · en tête':fin&&!deb?' · en fin':'');}):null;
   const rows=edGrabRows(key,_src,(v,i)=>{const crit=opts.crit&&(stepIsCrit(v)||stepIsVigil(v));let _tv=opts.crit?stepText(v):v;
-  const _eIt=_eIts&&_eIts[i],_eGh=!!(_eIt&&_eIt.grp);let _eCls='',_eAv='',_eAp='';
+  const _eIt=_eIts&&_eIts[i],_eGh=!!(_eIt&&_eIt.grp);let _eCls='',_eAv='',_eAp='',_eTools=null,_eMain=null;
   let _eApres='';
   if(_eIts){if(_eGh){_eDans=true;_eNg++;}
     if(!_eGh&&!i&&_eGr)_eAv='<p class="le-sg">Sans groupe</p>';
     /* A1306 : au pied de chaque groupe, « ＋ Ajouter un critère » qui écrit DANS ce groupe, et « Dégrouper » (gardés pendant
        un déplacement : prendre ne déplace rien, A1303). Sur la ligne des réglages, « Dégrouper » passait seul à la ligne au téléphone. */
-    if(_eGr&&(_eDans||_eGh)&&(i+1>=_eIts.length||(_eIts[i+1]&&_eIts[i+1].grp))){const h=entryGrpAt(_eIts,i+1);
+    if(_eGr&&!_eSel&&(_eDans||_eGh)&&(i+1>=_eIts.length||(_eIts[i+1]&&_eIts[i+1].grp))){const h=entryGrpAt(_eIts,i+1);
       _eApres=`<div class="crg-gf"><button type="button" class="add-line crg-addc" data-egcrit="${h}">＋ Ajouter un critère</button><button type="button" class="crg-off" data-egoff="${h}" title="Retire le groupe, ses critères restent sans groupe">Dégrouper</button></div>`;}
     if(_eGh){const g=_eIt.grp;_eCls=' li-gh';_tv=String(_eIt.do||'');
       _eAv=_eNg>1?'<p class="le-ou" aria-hidden="true">ou</p>':'';
       _eAp=`<span class="crg-ctl"><select class="crg-sel" data-egr="${i}" aria-label="Règle du groupe ${_eNg}">${ENTRY_REGLES.map(r=>`<option value="${r}"${g.r===r?' selected':''}>${ENTRY_REGLE_LBL[r]}</option>`).join('')}</select>`
         +(g.r==='n'?`<label class="crg-nl">au moins <input type="number" class="crg-n" data-egn="${i}" min="1" max="20" inputmode="numeric" value="${g.n||2}" aria-label="Au moins combien de critères"></label>`:'')
         +(g.r==='score'?`<input type="text" class="crg-s" data-egs="${i}" value="${esc(g.s||'')}" placeholder="seuil : difficile si ≥ 3" aria-label="Seuil du score">`:'')
-+'</span>';}
-    else{const cr=stepCR(stepText(v));_tv=cr.c;_eCls=_eDans?' li-in':'';
-      _eAp=(cr.r?`<span class="li-vr" aria-hidden="true">${esc(cr.r)}</span>`:'')
-        +`<input type="text" class="li-val" data-lval="${i}" value="${esc(cr.r||'')}" placeholder="Valeur : seuil, points… (facultatif)" aria-label="Valeur du critère ${i+1} (seuil, points…)">`;}}
-  return `${_eAv}<div class="li${crit?' li-vigil':''}${LI_MD.test(_tv)?' li-md':''}${_eCls}${edGrabClsL(key,i)}" data-i="${i}">${edGrabHandleL(key,i,_src.length,_eGh?'le groupe':'la ligne')}${ordered?`<span class="li-num">${String(i+1).padStart(2,'0')}</span>`:''}<div class="li-rd" data-lrd aria-hidden="true">${liRdHtml(_tv)}</div><textarea rows="1" class="ta1" data-key="${key}" data-idx="${i}"${opts.crit?' data-critlist':''} placeholder="${_eGh?'Titre du groupe (facultatif)':'…'}" aria-label="${esc(legend)} — ${_eGh?'titre du groupe '+_eNg:'ligne '+(i+1)}"${opts.more?` aria-describedby="lm-${key}"`:''}>${esc(_tv)}</textarea>${_eAp}<span class="li-tools">${boldBtnHtml()}${opts.crit?`<button type="button" class="ed-ic${crit?' vig':''}" data-lcrit="${i}" data-lkey="${key}" title="${crit?'Repère à VÉRIFIER (carte ambre : risque d’erreur — dose, dilution, voie) — toucher : normal':'Repère normal — toucher : à vérifier (carte ambre)'}">△</button>`:''}<span class="li-sp"></span><button type="button" class="ed-ic del" data-rm="${key}" data-idx="${i}" aria-label="${_eGh?'Dégrouper (les critères restent)':'Supprimer la ligne'}">×</button></span>${opts.note?`<input type="text" class="li-note-in" data-lnote="${i}" value="${esc((roleItems(state.draft||{},'dose')[i]||{}).note||'')}" placeholder="Préparation, dilution, administration (facultatif)" aria-label="${esc(legend)} — détail de la ligne ${i+1}">`:''}</div>${_eApres}`;},_eSlot);/* Le CHAPEAU porte son compte « n/4 » à droite du titre, et la porte dit ce qu'il RESTE :
+        +(_eSel?'':`<button type="button" class="ed-ic crg-more" data-egmenu="${i}" aria-label="Actions du groupe ${_eNg}" title="Dégrouper, supprimer le groupe">⋯</button>`)
++'</span>';_eTools='';   /* A1311 : l'en-tête n'ouvre plus de ligne d'outils — rien ne saute sous lui ; son ✕ devient « ⋯ » */
+      if(_eSel){const m=entrySpan(_eIts,i)-1,k=_eIts.slice(i+1,i+1+m).filter(x=>_eSel.has(x.id)).length;
+        _eMain=`<button type="button" class="crs-ck" role="checkbox" aria-checked="${!m?'false':k===m?'true':k?'mixed':'false'}" data-crckg="${i}" aria-label="Sélectionner les critères du groupe ${_eNg}"${m?'':' disabled'}>${uiIcon('check',14,{sw:3})}</button>`;}}
+    else{const cr=stepCR(stepText(v));_tv=cr.c;_eCls=(_eDans?' li-in':'')+' li-cr';
+      _eAp=cr.r?`<span class="li-vr" aria-hidden="true">${esc(cr.r)}</span>`:'';
+      /* A1311 : la valeur vit DANS la ligne d'outils (une ligne de moins à l'ouverture : 98 → 50 px au téléphone), bordée. */
+      _eTools=`<span class="li-tools"><input type="text" class="li-val" data-lval="${i}" value="${esc(cr.r||'')}" placeholder="Valeur (seuil, points…)" aria-label="Valeur du critère ${i+1} (seuil, points…)">${boldBtnHtml()}`
+        +(_eGr?`<button type="button" class="ed-ic crg-mv" data-egmv="${i}" title="Déplacer vers un autre groupe">Déplacer…</button>`:'')
+        +`<button type="button" class="ed-ic del" data-rm="${key}" data-idx="${i}" aria-label="Supprimer le critère">×</button></span>`;
+      if(_eSel){const on=_eSel.has(_eIt.id);_eCls+=on?' li-sel':'';
+        _eMain=`<button type="button" class="crs-ck" role="checkbox" aria-checked="${on}" data-crck="${i}" aria-label="Sélectionner «\u00a0${esc(glMot(cr.c)||'critère '+(i+1))}\u00a0»">${uiIcon('check',14,{sw:3})}</button>`;}}}
+  return `${_eAv}<div class="li${crit?' li-vigil':''}${LI_MD.test(_tv)?' li-md':''}${_eCls}${edGrabClsL(key,i)}" data-i="${i}">${_eMain!=null?_eMain:edGrabHandleL(key,i,_src.length,_eGh?'le groupe':'la ligne')}${ordered?`<span class="li-num">${String(i+1).padStart(2,'0')}</span>`:''}<div class="li-rd" data-lrd aria-hidden="true">${liRdHtml(_tv)}</div><textarea rows="1" class="ta1" data-key="${key}" data-idx="${i}"${opts.crit?' data-critlist':''} placeholder="${_eGh?'Titre du groupe (facultatif)':'…'}" aria-label="${esc(legend)} — ${_eGh?'titre du groupe '+_eNg:'ligne '+(i+1)}"${opts.more?` aria-describedby="lm-${key}"`:''}>${esc(_tv)}</textarea>${_eAp}${_eTools!=null?_eTools:`<span class="li-tools">${boldBtnHtml()}${opts.crit?`<button type="button" class="ed-ic${crit?' vig':''}" data-lcrit="${i}" data-lkey="${key}" title="${crit?'Repère à VÉRIFIER (carte ambre : risque d’erreur — dose, dilution, voie) — toucher : normal':'Repère normal — toucher : à vérifier (carte ambre)'}">△</button>`:''}<span class="li-sp"></span><button type="button" class="ed-ic del" data-rm="${key}" data-idx="${i}" aria-label="Supprimer la ligne">×</button></span>`}${opts.note?`<input type="text" class="li-note-in" data-lnote="${i}" value="${esc((roleItems(state.draft||{},'dose')[i]||{}).note||'')}" placeholder="Préparation, dilution, administration (facultatif)" aria-label="${esc(legend)} — détail de la ligne ${i+1}">`:''}</div>${_eApres}`;},_eSlot);/* Le CHAPEAU porte son compte « n/4 » à droite du titre, et la porte dit ce qu'il RESTE :
    « ＋ Rappel (1 restant) ». Le garde-fou ambre ne parle qu'AU-DELÀ de 4 — avant, le compte suffit
    et il informe sans alerter. C'est la différence entre un plafond qu'on voit approcher et une
    remontrance qu'on subit. */
@@ -37259,7 +37309,7 @@ function listEditor(legend,hint,key,arr,ordered,opts){opts=opts||{};const INV=LE
   const cptH=plafond?`<span class="lst-n${n>plafond?' over':''}">${n}/${plafond}</span>`:'';
   const vide=!plafond&&!!INV&&!n;
   const addTxt=plafond?('＋ Rappel'+(reste?' ('+reste+' restant'+(reste>1?'s':'')+')':'')):INV?(vide?`<b>＋ ${INV[0]}</b>${INV[1]?`<small>${INV[1]}</small>`:''}`:'＋ '+INV[0]):'＋ Ajouter une ligne';
-  return `<fieldset class="field list-edit${opts.shell?' '+opts.shell:''}${vide?' le-vide':''}"><label>${legend}${hint&&!vide?` <span class="hint">${hint}</span>`:''}${cptH}</label><div class="le-grp">${rows}${opts.after||''}${_eGr?'':`<button class="add-line${vide?' le-inv':''}" data-add="${key}">${addTxt}</button>`}${_eIts&&!vide?`<div class="crg-foot"><button class="add-line crg-add" data-egadd>${_eGr?'＋ Ajouter un groupe «\u00a0ou\u00a0»':'＋ Grouper les critères'}</button>${_eGr?'<button type="button" class="crg-tout" data-egtout>Tout dégrouper</button>':''}</div>`:''}</div>${opts.more?`<p class="hint-more" id="lm-${key}">${opts.more}</p>`:''}${opts.guard?`<p class="nf-guard" id="${esc(opts.guard)}" role="status">${esc(opts.guardTxt||'')}</p>`:''}</fieldset>`;}
+  return `<fieldset class="field list-edit${opts.shell?' '+opts.shell:''}${vide?' le-vide':''}${_eIts&&edGrabInList(key)?' le-grab':''}${_eSel?' le-sel-on':''}"><label>${legend}${hint&&!vide?` <span class="hint">${hint}</span>`:''}${cptH}</label><div class="le-grp">${rows}${opts.after||''}${_eGr||_eSel?'':`<button class="add-line${vide?' le-inv':''}" data-add="${key}">${addTxt}</button>`}${_eIts&&!vide&&!_eSel?`<div class="crg-foot"><button class="add-line crg-add" data-egadd>${_eGr?'＋ Ajouter un groupe «\u00a0ou\u00a0»':'＋ Grouper les critères'}</button>${_eNc>1?'<button type="button" class="crg-pick" data-crsel>Sélectionner</button>':''}${_eGr?'<button type="button" class="crg-tout" data-egtout>Tout dégrouper</button>':''}</div>`:''}${_eSel?crSelBarHtml(_eSel.size,_eGr):''}</div>${opts.more?`<p class="hint-more" id="lm-${key}">${opts.more}</p>`:''}${opts.guard?`<p class="nf-guard" id="${esc(opts.guard)}" role="status">${esc(opts.guardTxt||'')}</p>`:''}</fieldset>`;}
 // Garde-fou « Ne pas oublier » (v4.4.0, non bloquant — registre ATTENTION) : au-delà de 4
 // memory items, plus rien n'est saillant (doctrine QRH : ils sont rares par construction).
 // On suggère le reclassement, on n'empêche rien.
@@ -38796,7 +38846,7 @@ function tmLierEtape(f,t,trigger){const M=pickMode(trigger),O=[],bl=(f.blocks||[
 /* ----- APERÇU EN DIRECT des éditeurs (V5, canvas turn 6) : colonne droite collante à >= 1000px
    (mini-rendu du brouillon, mis à jour à la saisie) + « Ouvrir l'aperçu complet » ; en dessous,
    le bouton « Aperçu » du pied d'éditeur ouvre la vue lecture du brouillon en MODE APERÇU. ----- */
-function openDraftPreview(){state.previewFrom='edit';_pvFold=Object.create(null);state.sessFold=new Set();
+function openDraftPreview(){if(state.view==='edit'){state._pvY=window.scrollY;state._pvNiv=(edSecOn()?1:0)+(edFocusOn()?1:0);}state.crSel=null;state.previewFrom='edit';   // A1313 : relu depuis l'éditeur seulement (un essai fini rouvre l'aperçu depuis l'aperçu, A390)_pvFold=Object.create(null);state.sessFold=new Set();
   state.fiche=migrate(JSON.parse(JSON.stringify(state.draft)));
   /* BAC À SABLE (v4.6.0) : coches et chemin DÉTACHÉS de toute session réelle — une session vive
      d'une AUTRE fiche ne doit jamais recevoir les coches d'un brouillon.
@@ -39782,10 +39832,41 @@ function bindEditorEvents(f){
 }
 // d / rerender : brouillon et re-rendu de l'éditeur hôte — fiche par défaut (compat historique),
 // protocole depuis v4.2.2 (listes « Références » partagées entre les deux éditeurs).
+/* A1310 — LA BARRE DE SÉLECTION DES CRITÈRES : le compte et « Terminé » sur une ligne, les trois gestes dessous, à parts égales
+   (au téléphone ils ne tiennent pas sur la ligne du compte). Collée au bas de la fenêtre tant que la liste est à l'écran. */
+function crSelBarHtml(n,gr){const dis=n?'':' disabled';
+  return `<div class="crs-bar" role="toolbar" aria-label="Critères sélectionnés"><p class="crs-n" aria-live="polite">${n?n+' critère'+(n>1?'s':'')+' sélectionné'+(n>1?'s':''):'Touchez les critères à sélectionner'}</p>`
+    +`<button type="button" class="btn sm" data-crsx>Terminé</button><div class="crs-acts">`
+    +`<button type="button" class="btn sm" data-crgo${dis}>Grouper</button><button type="button" class="btn sm" data-crmv${dis}>Déplacer vers…</button>`
+    +`<button type="button" class="btn sm danger" data-crdel${dis}>Supprimer</button></div></div>`;}
+/* A1308 — « DÉPLACER VERS… » : un menu des groupes, un toucher. C'est la voie du doigt (viser une ligne invisible en était une
+   de trop au téléphone) ; le glisser reste. `M` : les critères à déplacer ; `apres(h)` : après la pose (h = l'en-tête reçu). */
+function entryVersMenu(d,trigger,M,rerender,apres){const L=listItems(d,'confirmation');M=M.filter(it=>it&&!it.grp);if(!M.length)return;
+  const un=M.length===1?entryGrpAt(L,L.indexOf(M[0])):null,H=[];L.forEach((it,j)=>{if(it.grp)H.push(j);});
+  const opts=[{val:'-1',name:'Sans groupe',sub:'avant le premier groupe'}]
+    .concat(H.map(j=>({val:String(j),name:entryNomGrp(L,L[j]),sub:entryRegleTxt(L[j].grp,entrySpan(L,j)-1)})))
+    .concat([{val:'new',name:'Nouveau groupe « ou »',sub:'à la fin, règle « Tous »'}]);
+  openPickMenu(trigger.parentNode,Object.assign({aria:'Déplacer vers',title:'Déplacer vers…',
+    ctx:M.length>1?M.length+' critères':'« '+glMot(M[0].do||'critère')+' »',trigger,value:un==null?'':String(un),seuilFiltre:Infinity,options:opts,
+    onPick:v=>{const L2=listItems(d,'confirmation');let h=null;
+      if(v==='new'){h=v4MakeItem(uid('i'),'entry','',false);h.grp={r:'tous'};poolOf(d).push(h);}
+      else if(v!=='-1'){h=L2[+v];if(!h||!h.grp)return;}
+      listReorder(d,'confirmation',entryVers(listItems(d,'confirmation'),M,h));
+      const ou=v==='new'?'un nouveau groupe « ou » — donnez-lui un titre':h?'« '+entryNomGrp(listItems(d,'confirmation'),h)+' »':'« Sans groupe »';
+      if(apres)apres(h,v==='new');else rerender();
+      toast((M.length>1?M.length+' critères déplacés':'« '+glMot(M[0].do||'Critère')+' » déplacé')+' dans '+ou+' — ↶ pour annuler.',5000,true);}},deskFlot()));}
+/* A1310 — cocher un critère (ou une plage, Maj), un groupe entier ; le point d'ancrage est l'identité du dernier coché. */
+function crSelSet(d,ids,on){const S=new Set(state.crSel.ids);ids.forEach(id=>{if(on)S.add(id);else S.delete(id);});
+  state.crSel.ids=listItems(d,'confirmation').filter(it=>S.has(it.id)).map(it=>it.id);}
+function crSelToggle(d,i,plage){const L=listItems(d,'confirmation'),it=L[i];if(!it||it.grp||!state.crSel)return;
+  const a=state.crSel.a?L.findIndex(x=>x.id===state.crSel.a):-1;
+  if(plage&&a>=0){const [x,y]=a<i?[a,i]:[i,a];crSelSet(d,L.slice(x,y+1).filter(c=>!c.grp).map(c=>c.id),true);}
+  else crSelSet(d,[it.id],state.crSel.ids.indexOf(it.id)<0);
+  state.crSel.a=it.id;}
 function bindListEditors(d,rerender){d=d||state.draft;rerender=rerender||renderEditor;
   // Listes à bascule ⚠ (data-critlist) : le champ montre le texte NU — le préfixe de la chaîne
   // stockée est RE-POSÉ à chaque frappe (il ne peut plus être effacé à la main, v4.3.0).
-  main.querySelectorAll('[data-lrd]').forEach(r=>r.onclick=()=>{const t=r.parentElement.querySelector('textarea[data-key]');if(t){t.focus();taFit(t);}});   // A1118
+  main.querySelectorAll('[data-lrd]').forEach(r=>r.onclick=()=>{if(state.crSel&&r.closest('.le-sel-on'))return;const t=r.parentElement.querySelector('textarea[data-key]');if(t){t.focus();taFit(t);}});   // A1118 ; A1310 : en sélection, le toucher coche
   main.querySelectorAll(':is(input,textarea)[data-key]').forEach(inp=>inp.addEventListener('input',e=>{
     const k=e.target.dataset.key,i=+e.target.dataset.idx;
     {const li=e.target.closest('.li'),rd=li&&li.querySelector('.li-rd');if(rd){rd.innerHTML=liRdHtml(e.target.value);li.classList.toggle('li-md',LI_MD.test(e.target.value));}}
@@ -39841,8 +39922,8 @@ function bindListEditors(d,rerender){d=d||state.draft;rerender=rerender||renderE
     /* Premier groupe : il prend les critères déjà écrits (l'en-tête se pose devant le premier). Les suivants s'ajoutent
        à la fin, « ou », avec une ligne vide où écrire. */
     if(!L.some(it=>it.grp)&&plein.length)P.splice(P.indexOf(L[0]),0,h);
-    else{const c=v4MakeItem(uid('i'),'entry','',false),last=L[L.length-1];
-      if(last)P.splice(P.indexOf(last)+1,0,h,c);else P.push(h,c);}
+    else{const last=L[L.length-1];   // A1311 : l'en-tête seul — Entrée dans son titre crée le premier critère
+      if(last)P.splice(P.indexOf(last)+1,0,h);else P.push(h);}
     rerender();
     const t=main.querySelector('.list-edit .li-gh:last-of-type textarea[data-key]')||[...main.querySelectorAll('.list-edit .li-gh textarea[data-key]')].pop();
     if(t)t.focus();};}
@@ -39852,13 +39933,88 @@ function bindListEditors(d,rerender){d=d||state.draft;rerender=rerender||renderE
     const n=entrySpan(L,i)-1,N=entryDegrouper(L,i);listReorder(d,'confirmation',N);rerender();
     const r=N.indexOf(L[i+1]);   // le regard et le focus vont au premier critère dégroupé, sur sa poignée (pas d'outils ouverts)
     const t=r>=0&&main.querySelector('.list-edit .li[data-i="'+r+'"]');if(t){t.scrollIntoView({block:'nearest'});edPoseFocus('[data-lgrab="confirmation:'+r+'"]');}
-    toast(n?(n>1?n+' critères':'Le critère')+' '+(n>1?'sont':'est')+' maintenant «\u00a0Sans groupe\u00a0» — ↶ pour annuler.':'Groupe retiré — ↶ pour annuler.',4000,true);return true;};
+    /* A1309 : le message dit la RÈGLE perdue — c'est elle qui change le sens clinique, pas le rangement. */
+    const nm=String(h.do||'').trim()?'«\u00a0'+glMot(h.do)+'\u00a0» retiré':'Groupe retiré';
+    toast(n?nm+' : '+(n>1?'ses '+n+' critères ne sont plus':'son critère n’est plus')+' «\u00a0'+entryRegleTxt(h.grp,n)+'\u00a0», '+(n>1?'ils sont':'il est')+' «\u00a0Sans groupe\u00a0» — ↶ pour annuler.':nm+' — ↶ pour annuler.',6000,true);return true;};
   main.querySelectorAll('[data-egoff]').forEach(b=>b.onclick=()=>_egOff(+b.dataset.egoff));
   {const b=main.querySelector('[data-egtout]');if(b)b.onclick=()=>{const L=listItems(d,'confirmation');
-    listReorder(d,'confirmation',L.filter(it=>!it.grp));rerender();toast('Plus aucun groupe — ↶ pour annuler.',4000,true);};}
+    const g=L.filter(it=>it.grp).length;listReorder(d,'confirmation',L.filter(it=>!it.grp));rerender();
+    toast((g>1?g+' groupes retirés, avec leurs titres et leurs règles':'Le groupe est retiré, avec son titre et sa règle')+' : tous les critères sont «\u00a0Sans groupe\u00a0» — ↶ pour annuler.',6000,true);};}
   main.querySelectorAll('[data-egcrit]').forEach(b=>b.onclick=()=>{const L=listItems(d,'confirmation'),h=+b.dataset.egcrit;if(!L[h])return;
     const j=h+entrySpan(L,h),P=poolOf(d);P.splice(P.indexOf(L[j-1])+1,0,v4MakeItem(uid('i'),'entry','',false));rerender();
     const t=main.querySelector('.list-edit textarea[data-key="confirmation"][data-idx="'+j+'"]');if(t)t.focus();});
+  /* A1308 — le menu d'un en-tête (« ⋯ ») : dégrouper, ou supprimer le groupe AVEC ses critères ; « Déplacer… » d'un critère. */
+  main.querySelectorAll('[data-egmenu]').forEach(b=>b.onclick=()=>{const L=listItems(d,'confirmation'),i=+b.dataset.egmenu,h=L[i];if(!h||!h.grp)return;
+    const n=entrySpan(L,i)-1;
+    openPickMenu(b.parentNode,Object.assign({aria:'Actions du groupe',title:entryNomGrp(L,h),ctx:entryRegleTxt(h.grp,n),trigger:b,value:'',seuilFiltre:Infinity,
+      options:[{val:'off',name:'Dégrouper',sub:'ses critères restent, « Sans groupe »'},
+        {val:'del',name:n?'Supprimer le groupe et ses '+(n>1?n+' critères':'critère'):'Supprimer le groupe',danger:true}],
+      onPick:v=>{if(v==='off'){_egOff(i);return;}
+        const L2=listItems(d,'confirmation'),h2=L2[i];if(!h2||!h2.grp)return;const m=entrySpan(L2,i),nom=entryNomGrp(L2,h2);
+        listReorder(d,'confirmation',L2.slice(0,i).concat(L2.slice(i+m)));if(!edList(d,'confirmation').length)edPut(d,'confirmation',['']);rerender();
+        toast('« '+nom+' »'+(m>1?' et '+(m>2?'ses '+(m-1)+' critères supprimés':'son critère supprimés'):' supprimé')+' — ↶ pour annuler.',5000,true);}},deskFlot()));});
+  main.querySelectorAll('[data-egmv]').forEach(b=>b.onclick=()=>{const it=listItems(d,'confirmation')[+b.dataset.egmv];if(!it)return;
+    entryVersMenu(d,b,[it],rerender,(h,neuf)=>{rerender();const L=listItems(d,'confirmation');
+      if(neuf){const t=main.querySelector('textarea[data-key="confirmation"][data-idx="'+L.indexOf(h)+'"]');if(t){t.focus({preventScroll:true});t.scrollIntoView({block:'center'});}return;}
+      const k=L.indexOf(it),g=main.querySelector('[data-lgrab="confirmation:'+k+'"]');if(g){g.scrollIntoView({block:'nearest'});edPoseFocus('[data-lgrab="confirmation:'+k+'"]');}});});
+  /* A1310 — LA SÉLECTION : « Sélectionner » ouvre le mode, une case par critère, une par groupe ; la barre agit sur l'ensemble. */
+  {const b=main.querySelector('[data-crsel]');if(b)b.onclick=()=>{state.edGrab=null;glClear();state.crSel={ids:[],a:null};
+    if(document.activeElement&&main.contains(document.activeElement))document.activeElement.blur();keepAnchor('.crs-bar,[data-crsel]',rerender,'.crs-bar');};}
+  if(state.crSel){const ck=(sel,fn)=>main.querySelectorAll(sel).forEach(b=>b.onclick=e=>{e.stopPropagation();fn(b,e);});
+    const peint=a=>keepAnchor(a,rerender);
+    ck('[data-crck]',(b,e)=>{crSelToggle(d,+b.dataset.crck,e.shiftKey);peint('[data-crck="'+b.dataset.crck+'"]');});
+    main.querySelectorAll('.le-sel-on .li.li-cr').forEach(r=>r.onclick=e=>{if(e.target.closest('button,textarea,input,select,.li-rd'))return;const i=+r.dataset.i;crSelToggle(d,i,e.shiftKey);peint('[data-crck="'+i+'"]');});
+    ck('[data-crckg]',b=>{const L=listItems(d,'confirmation'),i=+b.dataset.crckg,m=L.slice(i+1,i+entrySpan(L,i)).map(x=>x.id);
+      crSelSet(d,m,!m.every(id=>state.crSel.ids.indexOf(id)>=0));peint('[data-crckg="'+i+'"]');});
+    ck('[data-crsx]',()=>{state.crSel=null;keepAnchor('.crs-bar',rerender,'[data-crsel]');});
+    const choisis=()=>{const S=new Set(state.crSel.ids);return listItems(d,'confirmation').filter(it=>S.has(it.id));};
+    ck('[data-crgo]',()=>{const M=choisis();if(!M.length)return;const h=v4MakeItem(uid('i'),'entry','',false);h.grp={r:'tous'};poolOf(d).push(h);
+      listReorder(d,'confirmation',entryVers(listItems(d,'confirmation'),M,h));state.crSel=null;rerender();
+      const t=main.querySelector('textarea[data-key="confirmation"][data-idx="'+listItems(d,'confirmation').indexOf(h)+'"]');if(t){t.focus({preventScroll:true});t.scrollIntoView({block:'center'});}
+      toast('Nouveau groupe « ou » de '+(M.length>1?M.length+' critères':'1 critère')+' : donnez-lui un titre et une règle — ↶ pour annuler.',5000,true);});
+    ck('[data-crmv]',b=>{const M=choisis();if(!M.length)return;entryVersMenu(d,b,M,rerender,()=>{state.crSel=null;rerender();});});
+    ck('[data-crdel]',()=>{const M=choisis();if(!M.length)return;const S=new Set(M);d.items=poolOf(d).filter(it=>!S.has(it));
+      if(!edList(d,'confirmation').length)edPut(d,'confirmation',['']);state.crSel=null;rerender();
+      toast((M.length>1?M.length+' critères supprimés':'« '+glMot(M[0].do||'Critère')+' » supprimé')+' — ↶ pour annuler.',5000,true);});}
+  /* A1312 — LE CLAVIER DES ÉTAPES DANS LES CRITÈRES (A1269) : Entrée coupe au curseur et ouvre le critère suivant DANS le même
+     groupe (au tout début : le critère vide naît au-dessus, A1297) ; Entrée dans le titre d'un groupe va à son premier critère ;
+     ⌫ au début retire un critère vide ou le recolle au précédent ; ↑ ↓ aux bords changent de ligne ; ⌥↑ ⌥↓ déplacent d'un cran
+     (un critère passe d'un groupe au voisin en franchissant son en-tête, un en-tête emporte son groupe). */
+  main.querySelectorAll('textarea[data-key="confirmation"]').forEach(inp=>inp.addEventListener('keydown',e=>{
+    if(e.isComposing||state.edGrab||state.crSel)return;
+    const i=+inp.dataset.idx,L=listItems(d,'confirmation'),it=L[i];if(!it)return;
+    const v=inp.value,a=inp.selectionStart,z=inp.selectionEnd,mod=e.metaKey||e.ctrlKey,P=poolOf(d);
+    const anc=j=>'textarea[data-key="confirmation"][data-idx="'+j+'"]';
+    const foc=(j,pos)=>{const t=main.querySelector(anc(j));if(!t)return null;t.focus({preventScroll:true});
+      const n=pos==='fin'?t.value.length:Math.max(0,Math.min(+pos||0,t.value.length));try{t.setSelectionRange(n,n);}catch(x){}
+      {const r=t.getBoundingClientRect(),hh=innerHeight/(zoomF()||1);if(r.top<120||r.bottom>hh-40)t.scrollIntoView({block:'center'});}return t;};
+    const neuf=str=>v4MakeItem(uid('i'),'entry',str||'',false);
+    if((e.key==='z'||e.key==='Z')&&mod&&!e.shiftKey&&!e.altKey&&inp._a1269Undo!=null&&v===inp._a1269Undo){
+      edUndoSolde();if(_edUndo.length){e.preventDefault();e.stopPropagation();inp._a1269Undo=null;edUndoDo();foc(Math.max(0,Math.min(i,listItems(state.draft,'confirmation').length-1)),'fin');}return;}
+    if(e.key==='Enter'&&!e.shiftKey&&!e.altKey&&!mod){e.preventDefault();
+      if(it.grp){if(entrySpan(L,i)>1){foc(i+1,0);return;}
+        P.splice(P.indexOf(it)+1,0,neuf(''));keepAnchor(anc(i),rerender);edUndoMarque(foc(i+1,0));return;}
+      const suite=v.slice(z);
+      if(a===0&&suite.trim()){P.splice(P.indexOf(it),0,neuf(''));keepAnchor(anc(i),rerender,anc(i+1));edUndoMarque(foc(i+1,0));return;}
+      if(suite||a<z)it.do=v.slice(0,a).replace(/\s+$/,'');
+      P.splice(P.indexOf(it)+1,0,neuf(suite.replace(/^\s+/,'')));keepAnchor(anc(i),rerender);edUndoMarque(foc(i+1,0));return;}
+    if(e.key==='Backspace'&&!mod&&!e.altKey&&a===0&&z===0&&!it.grp){const pr=L[i-1];
+      if(v===''&&!String(it.expect||'').trim()){if(L.length<2)return;e.preventDefault();d.items=P.filter(x=>x!==it);
+        const j=i?i-1:0;keepAnchor(anc(j),rerender);edUndoMarque(foc(j,i?'fin':0));return;}
+      if(!pr||pr.grp)return;
+      if(!String(pr.do||'').trim()&&!String(pr.expect||'').trim()){e.preventDefault();d.items=P.filter(x=>x!==pr);keepAnchor(anc(i),rerender,anc(i-1));edUndoMarque(foc(i-1,0));return;}
+      if(String(pr.expect||'').trim()&&String(it.expect||'').trim())return;   // deux valeurs : rien ne se recolle sans en perdre une
+      e.preventDefault();const pd=String(pr.do||''),j=pd.length+(pd&&!/\s$/.test(pd)?1:0);
+      pr.do=pd+(j>pd.length?' ':'')+String(it.do||'');if(!String(pr.expect||'').trim()&&it.expect)pr.expect=it.expect;d.items=P.filter(x=>x!==it);
+      keepAnchor(anc(i-1),rerender);edUndoMarque(foc(i-1,j));return;}
+    if((e.key==='ArrowUp'||e.key==='ArrowDown')&&!mod&&!e.shiftKey){const bas=e.key==='ArrowDown';
+      if(e.altKey){e.preventDefault();let N=null;
+        if(it.grp){const n=entrySpan(L,i);
+          if(bas){const q=i+n;if(q>=L.length)return;N=entryMoveSpan(L,i,n,q+entrySpan(L,q));}
+          else{const p=entryGrpAt(L,i);if(p<0)return;N=entryMoveSpan(L,i,n,p);}}
+        else{const j=i+(bas?1:-1);if(j<0||j>=L.length)return;N=L.slice();N.splice(i,1);N.splice(j,0,it);}
+        listReorder(d,'confirmation',N);const k=N.indexOf(it);keepAnchor(anc(i),rerender,anc(k));edUndoMarque(foc(k,a));return;}
+      if(a!==z||(bas?a<v.length:a>0))return;const j=i+(bas?1:-1);if(j<0||j>=L.length)return;e.preventDefault();foc(j,bas?0:'fin');}}));
   main.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add;
     /* A807 : l'invitation d'une liste vide montre sa rangée (déjà là, masquée) et y pose le curseur — sans re-rendu. */
     {const fs=b.closest('.list-edit');if(fs&&fs.classList.contains('le-vide')){fs.classList.remove('le-vide');b.classList.remove('le-inv');
@@ -39873,6 +40029,8 @@ function bindListEditors(d,rerender){d=d||state.draft;rerender=rerender||renderE
     if(ins.length)ins[ins.length-1].focus();});
   main.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const k=b.dataset.rm;
     if(k==='confirmation'&&_egOff(+b.dataset.idx))return;   // A1306 : le ✕ d'un en-tête dégroupe
+    if(k==='confirmation'){const it=listItems(d,k)[+b.dataset.idx],t=it&&glMot(it.do);   // A1309 : une suppression se dit, et dit son ↶
+      listDel(d,k,+b.dataset.idx);if(!edList(d,k).length)edPut(d,k,['']);rerender();if(t)toast('«\u00a0'+t+'\u00a0» supprimé — ↶ pour annuler.',4000,true);return;}
     if(ED_POOL_KEYS[k]){listDel(d,k,+b.dataset.idx);if(!edList(d,k).length)edPut(d,k,['']);rerender();return;}   // A1192 : par identité
     const a=edList(d,k).slice();a.splice(+b.dataset.idx,1);if(!a.length)a.push('');edPut(d,k,a);rerender();});
   /* PRENDRE / POSER dans une liste (lot 2, v4.75.0). Un seul binder pour les huit listes, posé ici
@@ -40624,8 +40782,38 @@ main.addEventListener('change',()=>{if(edKind())edTouch(false);});
    ⠿ (son `dragstart` amorce « prendre / poser », cf. juste en dessous) et les champs eux-mêmes. */
 main.addEventListener('pointerdown',e=>{
   const t=e.target&&e.target.closest&&e.target.closest(
-    '.li-tools button,[data-add],[data-addstep],[data-fgadd],[data-rm],[data-rmstep],[data-lcrit],.ed-door');
-  if(t&&!t.closest('[data-grab],[data-lgrab]'))e.preventDefault();});
+    '.li-tools button,[data-add],[data-addstep],[data-fgadd],[data-rm],[data-rmstep],[data-lcrit],.ed-door,'
+    /* A1307 : … et les boutons des groupes de critères (v6.46), oubliés : « ＋ Ajouter un critère », « ＋ Ajouter un groupe « ou » »,
+       « Dégrouper », « Tout dégrouper » perdaient leur premier clic dès qu'un champ du groupe était ouvert (86 à 98 px de saut). */
+    +'[data-egcrit],[data-egadd],[data-egoff],[data-egtout],[data-egmenu],[data-crsel]');
+  if(t&&!t.closest('[data-grab],[data-lgrab]'))e.preventDefault();
+  /* A1307 — pendant un déplacement (et en sélection, A1310), un champ de critère ne prend pas le focus : un toucher sur le texte
+     vise la destination (ou coche) au lieu d'ouvrir la ligne — elle s'ouvrait de 50 à 98 px et le geste tombait à côté. */
+  else if((state.edGrab||state.crSel)&&e.target.closest&&e.target.closest('.list-edit:is(.le-grab,.le-sel-on) .li :is(textarea,input,select,.li-rd)')){
+    e.preventDefault();_crChamp={x:e.clientX,y:e.clientY,t:e.target,ptr:e.pointerType||''};}});
+/* A1307 — … et le geste est rendu À LA RELÂCHE, sans attendre de `click` : sur un champ dont le `pointerdown` est annulé,
+   Chromium n'émet ni `mousedown` ni `click` (mesuré : `pointerup` seul, à la souris comme au doigt). Un déplacement vise
+   (doigt : « Poser ici ») ou pose (souris) ; en sélection, la rangée se coche. Un glisser de plus de 10 px n'est pas un toucher. */
+let _crChamp=null;
+main.addEventListener('pointerup',e=>{const c=_crChamp;_crChamp=null;if(!c||Math.hypot(e.clientX-c.x,e.clientY-c.y)>10)return;
+  if(state.edGrab&&glOn()){const doigt=c.ptr==='touch'||c.ptr==='pen';Gl.ptr=c.ptr;Gl.tap=doigt;
+    if(glAim(e.clientX,e.clientY)){e.preventDefault();if(!doigt)glPose();}return;}
+  if(state.crSel&&state.draft){const r=c.t.closest('.le-sel-on .li.li-cr');if(!r)return;const i=+r.dataset.i;
+    crSelToggle(state.draft,i,e.shiftKey);keepAnchor('[data-crck="'+i+'"]',renderEditor);}});
+/* A1310 — Maj-clic ou ⌘-clic sur un critère (pointeur fin) : la sélection s'ouvre, ou s'étend, sans passer par « Sélectionner ».
+   Le champ où l'on écrivait en fait partie (comme le bloc ouvert, A1265). Jamais sur le champ qui a le focus : Maj-clic y
+   étend la sélection du TEXTE. */
+function crSelClic(e){if(state.view!=='edit'||!state.draft||state.edGrab||!(e.shiftKey||e.metaKey||e.ctrlKey)||e.button)return null;
+  const r=e.target&&e.target.closest&&e.target.closest('.list-edit .li.li-cr');if(!r||e.target.closest('button,select,input.li-val'))return null;
+  const ae=document.activeElement;if(ae&&r.contains(ae)&&!state.crSel)return null;return r;}
+main.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&crSelClic(e))e.preventDefault();});
+main.addEventListener('click',e=>{const r=crSelClic(e);if(!r)return;e.preventDefault();e.stopPropagation();const d=state.draft,i=+r.dataset.i;
+  if(!state.crSel){state.crSel={ids:[],a:null};const ae=document.activeElement,o=ae&&ae.closest&&ae.closest('.list-edit .li.li-cr');
+    if(o&&o!==r&&o.querySelector('textarea[data-key="confirmation"]')){crSelToggle(d,+o.dataset.i,false);}
+    if(ae&&main.contains(ae))ae.blur();}
+  crSelToggle(d,i,e.shiftKey);keepAnchor('[data-crck="'+i+'"]',renderEditor);},true);
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!state.crSel||state.view!=='edit'||document.querySelector('.ai-modal.on,.popmenu'))return;
+  e.preventDefault();e.stopImmediatePropagation();state.crSel=null;keepAnchor('.crs-bar',renderEditor,'[data-crsel]');},true);
 main.addEventListener('dragstart',e=>{
   /* A1275 : une rangée de la colonne se tire sans passer par « Réordonner » — le glisser y entre (mêmes rangées et
      mêmes repères qu'A808, même moteur qu'A1246) ; « Terminé » en sort comme avant. */
@@ -40769,7 +40957,7 @@ async function openEdit(id){if(linkGate(()=>openEdit(id)))return;   // A643 : ve
      s'écrit juste avant la première publication de la séance (`versPoser`, dans `edCommit`) — ouvrir puis repartir
      sans rien changer ne crée plus de version. */
   versRetenir('f',f);
-  state.draft=clonePartage(f);draftNewAtts=[];state.noteEdit=false;state.draftRestored=null;
+  state.draft=clonePartage(f);draftNewAtts=[];state.noteEdit=false;state.draftRestored=null;state.crSel=null;   // A1310
   edSigReset();draftBase=edSig(state.draft);_lastParked=null;   // A1051
   // Un brouillon auto-enregistré de CETTE fiche attend ? On le restaure (rien ne se perd) —
   // la notice de l'éditeur offre la porte de sortie « Repartir de la version enregistrée ».
@@ -51674,7 +51862,7 @@ function _hViewLevels(){const v=state.view,rs=(state.readStack||[]).length;
     return t==='admin'?2:t!=='aides'?1+c+(t==='me'&&meSecCur()?1:0)+mi:c;}   // A494 : Administration s'ouvre depuis Moi
   const ed=w=>{const d=w==='edit'?state.draft:state.pdraft;return d&&(w==='edit'?fiches:protocols).some(x=>x.id===d.id)?2+rs:1;};
   if(v==='edit'||v==='protocolEdit')return ed(v);
-  return state.previewFrom?ed(state.previewFrom)+1:1+rs;}
+  return state.previewFrom?ed(state.previewFrom)+1+(state.previewFrom==='edit'?state._pvNiv||0:0):1+rs;}   // A1313 : la section ou le bloc d'où part l'aperçu restent un niveau
 /* LES COUCHES, du dessus vers le dessous : [niveaux ouverts, fermeture d'UN niveau]. Une table
    pour compter ET pour fermer — le compte ne peut pas diverger du geste. Fermer = le chemin de
    l'affordance visible (✕, « ‹ » avec sa pile et sa garde 700 ms). */
@@ -51767,7 +51955,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     iaEchangesTxt,txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,protoIaDemande,iaDemandeEcrire,protoRepLire,crtPct,iaEstimTok,iaDoutNorm,aideIaDemande,aideIaProtoMd,aideTexte,sanitizeAtr,protoSig,aideSrcEtat,aideSrcTexte,aideSrcLbl,aideSrvEnvoi,aideValeurs,revueDemande,revueParse,aideIaLire,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,
