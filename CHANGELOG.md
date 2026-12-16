@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [6.45.9] — 2026-12-16
+La veille ne perd plus de parutions quand on ajoute un protocole ou une aide (A1303,
+`docs/decisions/lot-v6-45-9.md`). Rien à faire sur le serveur ; aucun champ du modèle ne change.
+
+- **Bug corrigé** : ajouter un élément à une bibliothèque pouvait faire disparaître les parutions d'un protocole
+  qu'on n'avait pas touché. Quand deux éléments trouvaient le même terme MeSH, la borne « voisin » le retirait aux
+  DEUX : aucun ne le suivait plus, et la recherche du protocole existant changeait.
+- **Désormais** : un même terme reste à l'élément qui le suit depuis le plus longtemps ; le nouveau dit « déjà suivi
+  par … ». Un terme plus large que celui d'un voisin s'efface toujours (découpage d'A1044 inchangé). Les éléments
+  déjà touchés retrouvent leur terme à la prochaine lecture de la veille.
+- **Bug corrigé** : une parution lue, à confronter, écartée ou mise en avant ne disparaît plus quand la recherche de
+  son élément change ; elle reste citée (20 au plus), comme celles de la HAS et de la SFMU.
+
 ## [6.45.8] — 2026-12-16
 « Avec votre IA » au téléphone : la feuille défile au lieu de se fermer, et l'aide a le temps de s'écrire après les
 questions de l'IA, sans tours de questions sans fin (A1299-A1302, `docs/decisions/lot-v6-45-8.md`). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à
@@ -381,13 +394,4 @@ modèle.
 
 - **« Poser ici » ne reste plus à l'écran après un déplacement abandonné** : quitter par la croix du bandeau ou par
   un toucher hors des blocs retire aussi la ligne de pose et son bouton. L'éditeur d'aide suit.
-- **Non vérifié** : WebKit, absent du poste, que la CI joue.
-
-## [6.37.3] — 2026-12-13
-Un retour de l'auteur après la 6.37.0 (A1255, `docs/decisions/lot-v6-37-3.md`). Rien à faire sur le serveur ; aucun
-changement du modèle.
-
-- **Pendant un déplacement, les blocs ne s'écartent plus** : dans l'éditeur de protocole, l'espace entre deux blocs
-  reste celui du document au repos (24 px devenaient 32 autour d'un titre). Les repères de pose, invisibles, étaient
-  restés dans la mise en page et empêchaient les marges de fusionner ; ils en sont sortis. L'éditeur d'aide suit.
 - **Non vérifié** : WebKit, absent du poste, que la CI joue.

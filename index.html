@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-yXIdh/SVzXFDehONZlyeDlHvV/vdBI8Wn0q0SoIAvy4='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-5yc/Wlv+niOooLnaHRFacl1asZ24yUKx22d8JG48INw='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -12887,7 +12887,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.45.8';
+const APP_VERSION='6.45.9';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -15730,7 +15730,7 @@ function sanitizeVeille(x){x=(x&&typeof x==='object')?x:{};
   each(x.ca,600,(k,v)=>{(Array.isArray(v.ids)?v.ids:[]).slice(0,50).forEach(i=>cite.add(i));});fxIds.forEach(i=>cite.add(i));let nPub=0;
   each(x.pub,20000,(k,v)=>{if(VEILLE_PUB_RX.test(k)&&cite.has(k)&&nPub++<3000)o.pub[k]=Object.assign({t:sstr(v.t,220),j:sstr(v.j,90),d:/^\d{4}(-\d{2})?$/.test(String(v.d||''))?String(v.d):'',ty:tiers.indexOf(v.ty)>=0?v.ty:'etude'},/^[a-z0-9-]{1,200}$/.test(String(v.u||''))?{u:String(v.u)}:{});});
   o.fx={at:num(x.fx&&x.fx.at),ids:fxIds.filter((i,n,l)=>o.pub[i]&&l.indexOf(i)===n)};
-  each(x.ca,600,(k,v)=>{if(safeMetaId(k))o.ca[k]={at:num(v.at),k:sstr(v.k,1200),e:v.e==='net'?'net':'',ids:(Array.isArray(v.ids)?v.ids:[]).filter(i=>VEILLE_PUB_RX.test(i)&&o.pub[i]).slice(0,50),a:terms(v.a),ak:sstr(v.ak,80),n:num(v.n),r:['mots','rare','flou'].indexOf(v.r)>=0?v.r:'',s:veilleSuggOk(v.s),sn:Math.min(99,num(v.sn)),sk:sstr(v.sk,1200),so:['ia','tt'].indexOf(v.so)>=0?v.so:'',ap:v.ap?1:0,sa:num(v.sa),ta:num(v.ta),to:v.to==='ia'?'ia':'',sj:(Array.isArray(v.sj)?v.sj:[]).slice(0,12).filter(r=>r&&typeof r==='object'&&typeof r.s==='string').map(r=>({s:sstr(r.s,80),t:veilleTerm(String(r.t||'')),tn:veilleTnOk(r.tn),r:r.r==='inconnu'?'inconnu':''}))};});   // A1044
+  each(x.ca,600,(k,v)=>{if(safeMetaId(k))o.ca[k]={at:num(v.at),k:sstr(v.k,1200),e:v.e==='net'?'net':'',ids:(Array.isArray(v.ids)?v.ids:[]).filter(i=>VEILLE_PUB_RX.test(i)&&o.pub[i]).slice(0,50),a:terms(v.a),ak:sstr(v.ak,80),n:num(v.n),r:['mots','rare','flou'].indexOf(v.r)>=0?v.r:'',s:veilleSuggOk(v.s),sn:Math.min(99,num(v.sn)),sk:sstr(v.sk,1200),so:['ia','tt'].indexOf(v.so)>=0?v.so:'',ap:v.ap?1:0,sa:num(v.sa),ta:num(v.ta),to:v.to==='ia'?'ia':'',ad:num(v.ad),sj:(Array.isArray(v.sj)?v.sj:[]).slice(0,12).filter(r=>r&&typeof r==='object'&&typeof r.s==='string').map(r=>({s:sstr(r.s,80),t:veilleTerm(String(r.t||'')),tn:veilleTnOk(r.tn),r:r.r==='inconnu'?'inconnu':'',d:num(r.d)}))};});   // A1044 ; A1303 : `d`, `ad` — depuis quand le terme est suivi
   return o;}
 let veille=sanitizeVeille(null),_veilleAvant=false;   // A1025 : `_veilleAvant` — l'état gardé est d'avant `on` et vaut « active » : à écrire, et à apprendre au compte (`Sync._syncEtat`)
 /* A1092 — LIRE L'ÉTAT GARDÉ NE DOIT JAMAIS LE PERDRE. `sanitizeVeille` tourne ICI, au chargement du script : toute
@@ -15934,14 +15934,15 @@ async function veilleSjIa(e,S){const p=ia.srv.p,m=ia.srv.m;
    cherchés ; les autres gardent le terme déjà vérifié — pas de demande pour une section retirée ou déplacée, et un
    terme ne change pas sous les yeux de l'auteur parce qu'un sujet voisin a été ajouté. Exception : un périmètre trouvé
    sans l'IA, quand elle est là, est repris en entier (A1045). */
-async function veilleSjMap(e,S,prev,prevSo){const P=Object.create(null);
+async function veilleSjMap(e,S,prev,prevSo){const P=Object.create(null),D=Object.create(null),now=Date.now();
+  (Array.isArray(prev)?prev:[]).forEach(r=>{if(r&&r.s&&r.t)D[veilleSujKey(r.s)+'\u0001'+r.t.toLowerCase()]=r.d||0;});   // A1303 : un sujet qui retrouve son terme garde sa date de prise
   if(Array.isArray(prev)&&(prevSo==='ia'||!veilleSjIaOk(e)))prev.forEach(r=>{if(r&&r.s)P[veilleSujKey(r.s)]=r;});
   const N=S.filter(x=>!P[veilleSujKey(x)]);if(!N.length)return {o:prevSo||'tt',sa:0,sj:S.map(x=>Object.assign({},P[veilleSujKey(x)],{s:x}))};
   let T=null,o='tt',sa=0;
   if(veilleSjIaOk(e)){sa=Date.now();try{T=await veilleSjIa(e,N);}catch(x){T=null;}if(T)o='ia';}
   if(!T){T=[];for(const s of N){if(apprLive())break;let t=veilleSigles(s)[0]||'';if(!t){const R=await veilleDuTitre(s);t=R.a[0]||'';}T.push(t);}}
   const V=await veilleMeshVerif(T.filter(Boolean)),neuf=Object.create(null);
-  N.forEach((s,i)=>{const t=T[i]||'',v=t?V[t.toLowerCase()]:null;neuf[veilleSujKey(s)]={s,t:v?v.t:'',tn:v?v.tn:[],r:!t?'':v?'':'inconnu'};});
+  N.forEach((s,i)=>{const t=T[i]||'',v=t?V[t.toLowerCase()]:null;const tt=v?v.t:'',kd=veilleSujKey(s)+'\u0001'+tt.toLowerCase();neuf[veilleSujKey(s)]={s,t:tt,tn:v?v.tn:[],r:!t?'':v?'':'inconnu',d:tt?(Object.prototype.hasOwnProperty.call(D,kd)?D[kd]:now):0};});
   const gardes=S.length-N.length;return {o:gardes?(prevSo==='ia'&&o==='ia'?'ia':'tt'):o,sa,sj:S.map(x=>{const k=veilleSujKey(x);return neuf[k]||Object.assign({},P[k],{s:x});})};}
 /* A1047 — UNE CORRECTION SUIT SA SECTION RENOMMÉE (l'auteur : « essayer de garder une meilleure traçabilité »). Quand une
    section corrigée disparaît et qu'une section apparaît, la correction passe à celle dont les mots du titre recoupent le
@@ -15961,20 +15962,25 @@ function veilleSjReport(oldS,newS,d){const out=Object.assign(Object.create(null)
     if(!best)return;out[best.k]=out[k];delete out[k];pris.add(best.k);moved.push([o,best.x]);});
   return {d:out,moved};}
 // Ce qu'un protocole voisin suit déjà : ses termes, avec leurs numéros d'arbre quand on les a.
-function veilleSjClaims(N){const s=veille.els[N.id];if(s&&s.m==='off')return [];if(s&&s.m==='man')return s.t.map(t=>({t,tn:[]}));
+function veilleSjClaims(N){const s=veille.els[N.id];if(s&&s.m==='off')return [];if(s&&s.m==='man')return s.t.map(t=>({t,tn:[],d:0}));   // A1303 : `d` — depuis quand ce terme est suivi ici (0 : choisi par l'utilisateur, ou d'avant la date)
   const c=veille.ca[N.id],d=(s&&s.d)||{};
-  if(c&&c.sj&&c.sj.length&&c.sk===veilleSjCle(veilleSujetsDe(N)))return c.sj.map(r=>{const o=d[veilleSujKey(r.s)]||'';return o==='-'?null:o.slice(0,2)==='T:'?{t:o.slice(2),tn:[]}:r.t?{t:r.t,tn:r.tn||[]}:null;}).filter(Boolean);
-  return ((c&&c.a)||[]).map(t=>({t,tn:[]}));}
-const veilleVoisins=e=>veilleEls().filter(x=>x.id!==e.id&&(x.library||'')===(e.library||'')).map(x=>({n:String(x.title||'').trim()||'Sans titre',c:veilleSjClaims(x)})).filter(v=>v.c.length);
+  if(c&&c.sj&&c.sj.length&&c.sk===veilleSjCle(veilleSujetsDe(N)))return c.sj.map(r=>{const o=d[veilleSujKey(r.s)]||'';return o==='-'?null:o.slice(0,2)==='T:'?{t:o.slice(2),tn:[],d:0}:r.t?{t:r.t,tn:r.tn||[],d:r.d||0}:null;}).filter(Boolean);
+  return ((c&&c.a)||[]).map(t=>({t,tn:[],d:(c&&c.ad)||0}));}
+const veilleVoisins=e=>veilleEls().filter(x=>x.id!==e.id&&(x.library||'')===(e.library||'')).map(x=>({id:x.id,n:String(x.title||'').trim()||'Sans titre',c:veilleSjClaims(x)})).filter(v=>v.c.length);
 // LES BORNES (PURE, testée) : `rows` = les sujets et leur terme, `d` = les corrections, `voisins` = [{n, c:[{t,tn}]}].
-function veilleSjEff(rows,d,voisins){d=d||{};const eg=(a,b)=>a.toLowerCase()===b.toLowerCase();
-  const R=(rows||[]).map(r=>{const k=veilleSujKey(r.s),o=Object.prototype.hasOwnProperty.call(d,k)?d[k]:'',rep=o.slice(0,2)==='T:';return {s:r.s,k,o,t:rep?o.slice(2):(r.t||''),tn:rep?[]:(r.tn||[]),r:r.r||'',st:'',v:'',by:'',f:o==='+'||rep};});
+/* A1303 — UN TERME ÉGAL N'EST RETIRÉ QU'À UN SEUL DES DEUX. La borne comparait chaque élément à tous les autres, dans les
+   deux sens : deux éléments qui trouvaient le même terme se le retiraient MUTUELLEMENT, aucun ne le suivait plus, et
+   ajouter un protocole faisait disparaître les parutions d'un protocole qu'on n'avait pas touché. Le terme reste à
+   celui qui le suit depuis le plus longtemps (`d`, puis l'identifiant) ; le plus large, lui, s'efface toujours. */
+function veilleSjEff(rows,d,voisins,moi){d=d||{};const eg=(a,b)=>a.toLowerCase()===b.toLowerCase();
+  const R=(rows||[]).map(r=>{const k=veilleSujKey(r.s),o=Object.prototype.hasOwnProperty.call(d,k)?d[k]:'',rep=o.slice(0,2)==='T:';return {s:r.s,k,o,t:rep?o.slice(2):(r.t||''),tn:rep?[]:(r.tn||[]),r:r.r||'',st:'',v:'',by:'',f:o==='+'||rep,d:rep?0:(r.d||0)};});
+  const avant=(V,c,x)=>{const a=c.d||0,b=x.d||0;return a!==b?a<b:String(V.id||'')<=String(moi||'');};
   R.forEach(x=>{if(x.o==='-'){x.st='exclu';return;}if(!x.t){x.st='aucun';return;}if(x.f){x.st='ok';return;}
-    for(const V of voisins||[])for(const c of V.c)if(eg(c.t,x.t)||veilleTnSous(x.tn,c.tn)){x.st='voisin';x.v=V.n;x.by=c.t;return;}
+    for(const V of voisins||[])for(const c of V.c)if((eg(c.t,x.t)&&avant(V,c,x))||veilleTnSous(x.tn,c.tn)){x.st='voisin';x.v=V.n;x.by=c.t;return;}
     const y=R.find(z=>z!==x&&z.o!=='-'&&z.t&&veilleTnSous(x.tn,z.tn));if(y){x.st='large';x.by=y.t;return;}x.st='ok';});
   const terms=[];R.forEach(x=>{if(x.st==='ok'&&!terms.some(t=>eg(t,x.t)))terms.push(x.t);});return {rows:R,terms:terms.slice(0,12)};}
 function veilleSjEffOf(e,d){const s=veille.els[e.id];if(s&&s.m!=='sj'&&d===undefined)return null;const S=veilleSujetsDe(e),c=veille.ca[e.id];
-  if(!S.length||!c||!c.sj||!c.sj.length||c.sk!==veilleSjCle(S))return null;return veilleSjEff(c.sj,d!==undefined?d:(s&&s.d)||{},veilleVoisins(e));}
+  if(!S.length||!c||!c.sj||!c.sj.length||c.sk!==veilleSjCle(S))return null;return veilleSjEff(c.sj,d!==undefined?d:(s&&s.d)||{},veilleVoisins(e),e.id);}
 const veilleOu=e=>{const P=veilleSjEffOf(e);return !!(P&&P.terms.length);};
 // Le périmètre est-il à (re)calculer ? Des sections changées, ou trouvé sans l'IA qui est maintenant là.
 const veilleSjDu=e=>{const S=veilleSujetsDe(e),c=veille.ca[e.id]||{};return S.length?(c.sk!==veilleSjCle(S)||(c.so==='tt'&&veilleSjIaOk(e)&&Date.now()-(c.sa||0)>VEILLE_AGE)):!!c.sk;};   // une IA qui échoue n'est redemandée qu'une fois par semaine
@@ -16028,7 +16034,7 @@ async function veilleFetchEl(e){const c=veille.ca[e.id]||{at:0,k:'',e:'',ids:[],
       R.moved.forEach(([a,b])=>{const ka=veilleSujKey(a),kb=veilleSujKey(b);el.r[kb]=sstr((el.r[ka]||a),80);el.n[kb]=sstr(b,80);delete el.r[ka];delete el.n[ka];});}}}   // A1047 : les corrections suivent leur section renommée
     else{c.sj=[];c.sk='';c.so='';}}   // A1044 : le périmètre d'abord
   if(mode==='auto'&&veilleOu(e)){c.ak=veilleAutoCle(e);c.ap=1;}   // couvert par ses sujets : la règle du titre attend
-  else if(mode==='auto'){const ak=veilleAutoCle(e);if(c.ap||ak!==c.ak||(ak!==VEILLE_TT&&ak.slice(0,3)!==VEILLE_TT&&!c.a.length)||(c.r==='flou'&&!(c.s&&c.s.length))||(!c.a.length&&(c.r==='rare'||c.r==='flou')&&veilleSjIaOk(e)&&Date.now()-(c.ta||0)>VEILLE_AGE)){const R=ak!==VEILLE_TT?await veilleAuto(e):{a:[],r:'mots'};c.a=R.a;c.r=R.r;c.s=R.s||[];c.sn=R.sn||0;c.ak=ak;c.ap=0;c.to=R.to||'';if(R.ta)c.ta=R.ta;}}   /* A1090 : un titre resté sans terme repasse par l'IA quand elle est là, une fois par semaine */   // A1041 : un « flou » d'avant les propositions se recalcule une fois   // A877 : à défaut de PMID, d'après le titre
+  else if(mode==='auto'){const ak=veilleAutoCle(e);if(c.ap||ak!==c.ak||(ak!==VEILLE_TT&&ak.slice(0,3)!==VEILLE_TT&&!c.a.length)||(c.r==='flou'&&!(c.s&&c.s.length))||(!c.a.length&&(c.r==='rare'||c.r==='flou')&&veilleSjIaOk(e)&&Date.now()-(c.ta||0)>VEILLE_AGE)){const R=ak!==VEILLE_TT?await veilleAuto(e):{a:[],r:'mots'};if(R.a.join('\u0001').toLowerCase()!==(c.a||[]).join('\u0001').toLowerCase())c.ad=R.a.length?Date.now():0;c.a=R.a;c.r=R.r;c.s=R.s||[];c.sn=R.sn||0;c.ak=ak;c.ap=0;c.to=R.to||'';if(R.ta)c.ta=R.ta;}}   /* A1090 : un titre resté sans terme repasse par l'IA quand elle est là, une fois par semaine */   // A1041 : un « flou » d'avant les propositions se recalcule une fois   // A877 : à défaut de PMID, d'après le titre
   const terms=veilleTermsOf(e)||[];c.e='';
   if(!terms.length){c.ids=[];c.k='';c.at=Date.now();return;}
   const q=veilleQ(e,terms),since=veilleSince(e);
@@ -16036,12 +16042,16 @@ async function veilleFetchEl(e){const c=veille.ca[e.id]||{at:0,k:'',e:'',ids:[],
     return {ids:(Array.isArray(er.idlist)?er.idlist:[]).map(String).filter(x=>/^\d{1,9}$/.test(x)).slice(0,25),n:Math.max(0,Math.min(999999,Math.floor(+er.count)||0))};};
   const A=await lire(q);await new Promise(z=>setTimeout(z,350));   // horloge : la cadence demandée par PubMed
   const B=await lire(veilleR(e,terms));   // A882 : les recommandations, d'où qu'elles viennent
-  const ids=B.ids.concat(A.ids).filter((x,i,l)=>l.indexOf(x)===i).slice(0,50);c.n=Math.max(A.n,A.ids.length);
+  /* A1303 — CE QU'ON A CLASSÉ NE DISPARAÎT PAS QUAND LA RECHERCHE CHANGE (comme la HAS et la SFMU, A889). La liste était
+     remplacée en entier : une parution lue, à confronter ou mise en avant sortait de la veille dès que la requête de son
+     élément bougeait. Elle reste citée par l'élément, 20 au plus, dans le plafond de 50. */
+  const neufs=B.ids.concat(A.ids).filter((x,i,l)=>l.indexOf(x)===i),tenus=(c.ids||[]).filter(k=>{const st=veille.st[k];return k.slice(0,3)==='pm:'&&st&&(st.s||st.star)&&neufs.indexOf(k.slice(3))<0;}).slice(0,20);
+  const ids=neufs.slice(0,50-tenus.length);c.n=Math.max(A.n,A.ids.length);
   const need=ids.filter(id=>!veille.pub['pm:'+id]);
   if(need.length){const s=await (await veilleGet('esummary.fcgi?db=pubmed&retmode=json&id='+need.join(','))).json(),R=(s&&s.result&&typeof s.result==='object')?s.result:{};
     need.forEach(id=>{const v=Object.prototype.hasOwnProperty.call(R,id)?R[id]:null;if(!v||typeof v!=='object')return;const d=String(v.sortpubdate||'').match(/^(\d{4})\/(\d{2})/);
       veille.pub['pm:'+id]={t:veilleTxt(v.title),j:sstr(v.source||v.fulljournalname,90),d:d?d[1]+'-'+d[2]:'',ty:veilleTier(v.pubtype)};});}
-  c.ids=ids.map(id=>'pm:'+id).filter(k=>veille.pub[k]);c.k=veilleCle(q,since);c.at=Date.now();}
+  c.ids=ids.map(id=>'pm:'+id).filter(k=>veille.pub[k]).concat(tenus.filter(k=>veille.pub[k]));c.k=veilleCle(q,since);c.at=Date.now();}
 /* LA RECHERCHE : au plus une fois par semaine et par élément, une requête à la fois (PubMed tolère trois appels par
    seconde), JAMAIS en session (règle 11), ni hors ligne, ni en pause. `force` : « Vérifier » touché par l'utilisateur. */
 async function veilleRun(force){if(_vlBusy||!veilleActive()||veillePaused()||!navigator.onLine||apprLive())return;   // A856 : `apprLive` — une session vive HORS de l'écran compte aussi (registre § 3.4)

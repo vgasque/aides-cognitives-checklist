@@ -32,6 +32,9 @@ par l'auteur) aurait pris « Leg Injuries », qui contient les fractures du fém
   · un terme **égal à un terme d'un protocole voisin** — même bibliothèque, Perso compris — **ou plus large que
     lui** est retiré (« voisin », `veilleVoisins`, `veilleSjClaims`). Le découpage de l'auteur devient la règle :
     « Leg Injuries » contient « Knee Injuries » de hanche-genou, il est retiré de cheville-pied.
+    *Corrigé par A1303 (lot v6.45.9) : un terme ÉGAL n'est retiré qu'à l'élément qui le suit depuis le moins
+    longtemps — appliquée dans les deux sens, la borne le retirait aux deux, et ajouter un élément faisait disparaître
+    les parutions d'un autre.*
 - **Tout se dit et se corrige sujet par sujet** dans le réglage de l'élément, sous « Automatique » : le sujet, son
   terme ou la raison de son retrait (glyphe △ et mots), la case qui ne dit « suivi » que de ce qui l'est ; la toucher
   fait le geste qui va avec (ne plus suivre, garder ici malgré la borne, choisir un terme) ; « Changer » ouvre la
