@@ -20207,6 +20207,14 @@ await sec('IA · A1289 un dialogue avec l’IA : ses questions rangées, vos ré
     const S=sanitizeAtr([{id:'z1',etat:'ecrit',cons:'x',src:{txt:'y'.repeat(300),lbl:'« a »'}}]);o.inter=S[0]&&S[0].etat==='echec'&&S[0].ek==='interrompu'&&iaRelancable(S[0]);closeCreateDlg();return o;});
   t(`A1289 · ${tag} : ce que l’IA écrit en phrases est montré tel quel, avec un champ pour lui répondre ; une écriture interrompue par la fermeture revient en échec « interrompu », relançable`,
     /^Avant d’écrire : la source parle de l’adulte et de l’enfant\. Lequel \?$/.test(f2.say||'')&&f2.dr&&f2.go&&f2.inter,JSON.stringify(f2));
+  // 6. A1300 : un délai dépassé (l'appareil a attendu 400 s) n'est ni « Annulée » ni relancé de lui-même ; il propose de raccourcir.
+  const g6=await page.evaluate(async()=>{atr().slice().forEach(x=>atrRetirer(x.id));__vus.length=0;__file.push({ok:false,err:'delai'});
+    openCreateDlg();await __acCalme(200);document.querySelector('#createBody .crt-iaon').click();await __acCalme(200);_crtSrv.proto={id:'pia9',ch:-1};crtSrvRender();
+    document.querySelector('#createBody [data-crtecrire]').click();for(let i=0;i<60&&!document.querySelector('#createBody [role="alert"]');i++)await __acCalme(100);
+    const B=document.getElementById('createBody'),o={h:(B.querySelector('.crt-h')||{}).textContent,al:(B.querySelector('[role="alert"]')||{}).textContent||'',n:__vus.filter(v=>v.task==='aide').length,
+      plutot:!!B.querySelector('.crt-alt [data-crtcons]'),re:!!B.querySelector('[data-crtre]')};atr().slice().forEach(x=>atrRetirer(x.id));closeCreateDlg();return o;});
+  t(`A1300 · ${tag} : un délai dépassé se dit « Pas de réponse à temps » (jamais « Annulée »), n’est pas relancé de lui-même, et propose « Essayer plutôt » puis « Réessayer »`,
+    g6.h==='Pas de réponse à temps'&&!/Annul/.test(g6.al)&&/à temps/.test(g6.al)&&g6.n===1&&g6.plutot&&g6.re,JSON.stringify(g6));
   t(`A1289 · ${tag} : aucune requête hors de l’origine`,!reseau.length,JSON.stringify(reseau));
   await page.close();}
 });
@@ -20412,6 +20420,38 @@ await sec('v6.45.7 · A1296-A1298 — l’historique des sessions au changement 
   const liesOk=av.liens.length>0&&av.liens.every(([id,p])=>{const l=ap.liens.find(x=>x[0]===id);return l&&l[1]===p&&!/NORADR|DOBUT/.test(l[2]||'');});
   t('A1298 · une liste collée dans un repère posologique : les repères suivants gardent leur identité, chaque étape rappelle encore sa dose',
     ap.n===av.n+2&&ap.ids[0]===av.ids[0]&&ap.ids[ap.n-1]===av.ids[av.n-1]&&/NORADR/.test(ap.tx[1])&&/DOBUT/.test(ap.tx[2])&&liesOk,JSON.stringify({av,ap}));
+  await page.close();
+});
+/* ══ A1299 — UNE FEUILLE DU BAS QUI DÉFILE SE TIRE PAR SA TÊTE ═══════════════════════════════════════
+   Au téléphone, « Créer » (et « Avec votre IA ») : un glissé vers le bas DANS le contenu d'une feuille qui défile,
+   ou sous un champ actif, ne la ferme plus — il était pris pour le tirer-vers-le-bas dès le haut atteint, et l'on
+   perdait les réponses aux questions de l'IA. La tête la tire toujours ; une feuille courte se tire encore partout. */
+await sec('A1299 · feuille du bas qui défile : tirée par sa tête seulement', async () => {
+  const page = await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  const r=await page.evaluate(async()=>{
+    if(typeof Touch!=='function')return null;
+    const out={};
+    const tire=async(el,y0,y1)=>{const tt=y=>[new Touch({identifier:1,target:el,clientX:180,clientY:y})];
+      const ev=(type,t)=>el.dispatchEvent(new TouchEvent(type,{touches:t,targetTouches:t,changedTouches:t,bubbles:true,cancelable:true}));
+      ev('touchstart',tt(y0));for(let i=1;i<=6;i++){ev('touchmove',tt(y0+(y1-y0)*i/6));await __acCalme(16);}
+      ev('touchend',[]);await __acCalme(200);};
+    const M=document.getElementById('createModal'),card=M.querySelector('.ai-card'),body=document.getElementById('createBody');
+    const ouvre=async(long)=>{openCreateDlg();await __acCalme(300);
+      if(long)body.innerHTML='<p class="crt-note">texte</p>'.repeat(80)+'<textarea class="ap-ta" rows="2"></textarea>';card.scrollTop=0;body.scrollTop=0;};
+    await ouvre(true);out.defile=body.scrollHeight>body.clientHeight+1;body.scrollTop=400;await __acCalme(60);
+    await tire(body.querySelector('p'),300,600);out.corpsLong=M.classList.contains('on');
+    await tire(M.querySelector('.ai-top'),card.getBoundingClientRect().top+20,card.getBoundingClientRect().top+320);out.teteLong=!M.classList.contains('on');
+    await ouvre(false);out.court=body.scrollHeight<=body.clientHeight+1&&card.scrollHeight<=card.clientHeight+1;
+    const ta=document.createElement('textarea');ta.className='ap-ta';body.appendChild(ta);ta.focus();
+    const p0=body.firstElementChild||body;await tire(p0,card.getBoundingClientRect().top+120,card.getBoundingClientRect().top+420);out.champ=M.classList.contains('on');
+    ta.blur();ta.remove();await tire(p0,card.getBoundingClientRect().top+120,card.getBoundingClientRect().top+420);out.corpsCourt=!M.classList.contains('on');
+    return out;});
+  if(!r){console.log('  · A1299 : moteur sans constructeur Touch, contrôle sauté');await page.close();return;}
+  t('A1299 · feuille longue : un glissé vers le bas dans le contenu (le corps défile, pas la carte) ne la ferme pas, la tête la ferme',r.defile&&r.corpsLong&&r.teteLong,JSON.stringify(r));
+  t('A1299 · feuille courte : un champ actif retient le corps, sans lui le corps tire encore',r.court&&r.champ&&r.corpsCourt,JSON.stringify(r));
   await page.close();
 });
 const bilanSec=sec.bilan();
