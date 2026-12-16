@@ -21,7 +21,8 @@ export const fics = (f?: string | Fic[]): Fic[] => !f ? [] : typeof f === 'strin
 export type RepModeles = { ok: true; models: string[] } | { ok: false; err: string };
 
 // Aucun rejeu automatique : un délai dépassé rejoué dépasserait la durée de vie de la fonction.
-const client = (cle: string) => new Anthropic({ apiKey: cle, authToken: null, baseURL: 'https://api.anthropic.com', maxRetries: 0, timeout: 150_000 });
+// A1300 : le délai est celui du `signal` de l'appelant (120 s, 380 s pour une aide) ; celui du SDK n'est qu'un plafond.
+const client = (cle: string) => new Anthropic({ apiKey: cle, authToken: null, baseURL: 'https://api.anthropic.com', maxRetries: 0, timeout: 400_000 });
 
 function echec(e: unknown): { ok: false; err: string } {
   if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return { ok: false, err: 'cle' };
@@ -35,20 +36,24 @@ function echec(e: unknown): { ok: false; err: string } {
 }
 
 // A1043 : `pdf` — l'article joint par l'utilisateur (base64), lu par Claude comme un document : texte, tableaux, figures.
-export async function claudeAsk(cle: string, model: string, prompt: string, signal: AbortSignal, pdf?: string | Fic[], max = 16000): Promise<Rep> {
+// A1301 : `fixe` (les sources d'une aide) passe avant la demande, marqué pour le cache de prompt : un 2ᵉ tour dans les
+// 5 minutes relit fichiers et sources au dixième du prix, et commence plus vite. Sans `fixe`, rien n'est marqué.
+export async function claudeAsk(cle: string, model: string, prompt: string, signal: AbortSignal, pdf?: string | Fic[], max = 16000, fixe?: string): Promise<Rep> {
   const F = fics(pdf);
+  const cache = { cache_control: { type: 'ephemeral' } };
   try {
     const r = await client(cle).beta.messages.stream({
       model,
       max_tokens: max,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
-      messages: [{ role: 'user', content: F.length
-        ? [...F.map((f) => f.m === 'application/pdf'
+      messages: [{ role: 'user', content: F.length || fixe
+        ? [...F.map((f, i) => ({ ...(f.m === 'application/pdf'
             ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: f.b } }
-            : { type: 'image', source: { type: 'base64', media_type: f.m, data: f.b } }), { type: 'text', text: prompt }]
+            : { type: 'image', source: { type: 'base64', media_type: f.m, data: f.b } }), ...(fixe !== undefined && !fixe && i === F.length - 1 ? cache : {}) })),
+           ...(fixe ? [{ type: 'text', text: fixe, ...cache }] : []), { type: 'text', text: prompt }]
         : prompt }],
-    }, { signal, timeout: 150_000 }).finalMessage();
+    }, { signal, timeout: 400_000 }).finalMessage();
     if (r.stop_reason === 'refusal') return { ok: false, err: 'refus' };
     if (r.stop_reason === 'max_tokens') return { ok: false, err: 'coupe' };
     let text = '';

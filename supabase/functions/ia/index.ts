@@ -101,10 +101,16 @@ const DEFAUT: Record<string, string> = { claude: 'claude-opus-5-5' };
 
 const modeles = (provider: string, cle: string, signal: AbortSignal): Promise<RepModeles> =>
   provider === 'claude' ? claudeModels(cle, signal) : autreModels(provider, cle, signal);
-const demander = (provider: string, cle: string, model: string, prompt: string, signal: AbortSignal, pdf?: string | Fic[], max?: number): Promise<Rep> =>
-  provider === 'claude' ? claudeAsk(cle, model, prompt, signal, pdf, max) : autreAsk(provider, cle, model, prompt, signal, pdf);
+// A1301 : `fixe` — le texte des sources d'une aide, qui ne change pas d'un tour de questions à l'autre. Il passe AVANT la
+// demande (qui, elle, grandit de nos échanges) : le début de la demande est identique d'un tour à l'autre, et le
+// fournisseur peut le relire en cache (Claude : marqué ; OpenAI, Gemini : d'eux-mêmes sur un début identique).
+const demander = (provider: string, cle: string, model: string, prompt: string, signal: AbortSignal, pdf?: string | Fic[], max?: number, fixe?: string): Promise<Rep> =>
+  provider === 'claude' ? claudeAsk(cle, model, prompt, signal, pdf, max, fixe) : autreAsk(provider, cle, model, fixe ? fixe + '\n\n' + prompt : prompt, signal, pdf);
 // L'appareil qui abandonne coupe l'appel au fournisseur ; au-delà du délai, la fonction abandonne d'elle-même.
 const jusqua = (req: Request, ms: number) => AbortSignal.any([req.signal, AbortSignal.timeout(ms)]);
+// A1300 : une aide, une revue, un protocole s'écrivent jusqu'à 380 s (la fonction en vit 400 au plus hors offre gratuite) ;
+// la ligne reste vivante par un espace toutes les `POULS_MS`.
+const AIDE_MS = 380_000, POULS_MS = 15_000;
 // Le statut HTTP d'un refus : l'app lit `err`, le statut sert aux journaux et aux outils.
 const STATUT: Record<string, number> = { refuse: 403, regle: 403, niveau: 403, bibliotheque: 403, cle: 409, modele: 409, change: 409, plafond: 429, plafond_auto: 429, resume: 424, debit: 429,
   refus: 422, coupe: 422, lecture: 422, demande: 422, fournisseur: 502 };
@@ -283,16 +289,38 @@ Deno.serve(async (req: Request) => {
     // v6.41 : de même les fichiers d'une aide ; chez Mistral, le texte seul — et sans texte, il n'y a rien à lire.
     const envoiePdf = PDF_OK.includes(p) && (!!pdf || fic.length > 0);
     if (aideT && !envoiePdf && art.length < 200) return non('lecture', compte);
+    const fin = async (): Promise<[Record<string, unknown>, number]> => {
+    const fixe = aideT ? (art ? '=== SOURCES (jointes par l’utilisateur, texte lu sur son appareil) ===\n' + art : '') : undefined;   // '' : des fichiers seuls, le dernier marqué
     const r = await demander(p, cle, model, prompt + cons + (abs ? '\n\n=== RÉSUMÉ DE LA PARUTION (PubMed) ===\n' + abs : '')
-      + (art ? (aideT ? '\n\n=== SOURCES (jointes par l’utilisateur, texte lu sur son appareil) ===\n' : '\n\n=== ARTICLE (joint par l’utilisateur) ===\n') + art : ''),
-      jusqua(req, aideT ? 150_000 : 120_000), envoiePdf ? (fic.length ? fic : pdf) : undefined, aideT ? 32_000 : undefined);
-    if (!r.ok) return non(r.err, compte);
+      + (art && !aideT ? '\n\n=== ARTICLE (joint par l’utilisateur) ===\n' + art : ''),
+      jusqua(req, aideT ? AIDE_MS : 120_000), envoiePdf ? (fic.length ? fic : pdf) : undefined, aideT ? 32_000 : undefined, fixe);
+    if (!r.ok) return [{ ok: false, err: r.err, ...compte }, STATUT[r.err] ?? 400];
     // A896 : les tokens de cette réponse, tels que le fournisseur les rend — additionnés au jour du compte. Un échec ici
     // ne prive pas de la réponse (le compte des tokens est une information, pas une barrière).
     const tin = Number.isFinite(r.tin) ? Math.max(0, Math.floor(r.tin as number)) : 0, tout = Number.isFinite(r.tout) ? Math.max(0, Math.floor(r.tout as number)) : 0;
     if (tin || tout) { try { await admin.rpc('ia_tok_srv', { p_uid: uid, p_in: tin, p_out: tout, ...(src === 'etab' ? { p_etab: true } : {}) }); } catch { /* compte non tenu */ } }
-    if (r.text.length > (aideT ? MAX_REP_AIDE : MAX_REP)) return non('coupe', compte);
-    return json({ ok: true, text: r.text, provider: p, model, src, ...compte, ...(tin || tout ? { tin, tout } : {}), ...(abs ? { abs } : {}), ...(art ? { art: true, pdf: envoiePdf } : {}) });
+    if (r.text.length > (aideT ? MAX_REP_AIDE : MAX_REP)) return [{ ok: false, err: 'coupe', ...compte }, STATUT.coupe];
+    return [{ ok: true, text: r.text, provider: p, model, src, ...compte, ...(tin || tout ? { tin, tout } : {}), ...(abs ? { abs } : {}), ...(art ? { art: true, pdf: envoiePdf } : {}) }, 200];
+    };
+    if (!aideT) { const [o, st] = await fin(); return json(o, st); }
+    // A1300 — ÉCRIRE UNE AIDE PREND PLUS DE 150 s. La plateforme coupe une requête restée MUETTE 150 s (« request idle
+    // timeout », 504) : l'aide écrite après les questions de l'IA, longue, n'arrivait jamais. La réponse part donc tout de
+    // suite (200) et garde la ligne vivante par un espace toutes les 15 s ; le JSON suit, que les espaces de tête ne
+    // gênent pas (`JSON.parse` les ignore). Le statut est 200 même pour un refus : l'app lit `err`, jamais le statut.
+    // La durée totale reste bornée par celle d'une fonction (150 s sur l'offre gratuite de Supabase, 400 s au-delà).
+    const enc = new TextEncoder();
+    const flux = new ReadableStream<Uint8Array>({
+      async start(c) {
+        let vif = true;
+        const pouls = setInterval(() => { if (vif) try { c.enqueue(enc.encode(' ')); } catch { vif = false; } }, POULS_MS);
+        try { c.enqueue(enc.encode(' ')); } catch { vif = false; }
+        let o: Record<string, unknown>;
+        try { o = (await fin())[0]; } catch { console.error('ia : erreur inattendue (aide)'); o = { ok: false, err: 'fournisseur', ...compte }; }
+        clearInterval(pouls);
+        if (vif) try { c.enqueue(enc.encode(JSON.stringify(o))); c.close(); } catch { /* l'appareil est parti */ }
+      },
+    });
+    return new Response(flux, { status: 200, headers: { ...CORS, 'content-type': 'application/json', 'cache-control': 'no-store' } });
   }
   return json({ ok: false, err: 'bad_request' }, 400);
 });

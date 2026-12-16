@@ -1,5 +1,40 @@
 # Journal des modifications
 
+## [6.45.8] — 2026-12-16
+« Avec votre IA » au téléphone : la feuille défile au lieu de se fermer, et l'aide a le temps de s'écrire après les
+questions de l'IA, sans tours de questions sans fin (A1299-A1302, `docs/decisions/lot-v6-45-8.md`). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à
+redéployer** (`supabase functions deploy ia`) ; aucun champ du modèle ne change.
+
+- **Bug corrigé** : au téléphone, « Avec votre IA » (et toute feuille du bas dont le contenu défile : « Créer »,
+  « Affichage ») se fermait quand on faisait glisser le texte vers le bas pour le remonter, par exemple en répondant aux
+  questions de l'IA. Le contrôle « le contenu est en haut » lisait la carte, qui ne défile plus depuis que son corps
+  défile seul : il répondait toujours « oui ».
+- **Désormais** : une feuille qui défile, ou dont un champ a le focus (clavier ouvert), se tire vers le bas par sa
+  tête seule (poignée, titre) ; un glissé dans le contenu fait défiler le contenu. Une feuille courte se tire encore
+  de partout ; ✕, le voile, Échap et le retour système ne changent pas.
+- **Bug corrigé : « Annulée » après avoir répondu aux questions de l'IA.** Personne n'annulait : l'appareil abandonnait
+  au bout de 150 s, et écrire l'aide après les questions prend souvent plus. La fonction `ia` répond désormais tout de
+  suite pour une aide, une revue ou un protocole et garde la ligne vivante (un espace toutes les 15 s) ; Claude a
+  jusqu'à 380 s, l'appareil attend 400 s. Si le temps est dépassé, la feuille dit « Pas de réponse à temps » et propose
+  de raccourcir (une partie des sources, une consigne plus étroite) avant « Réessayer » ; elle ne dit plus « Annulée ».
+- **Les questions de l'IA ne tournent plus sans fin** : au 2ᵉ échange, la demande dit d'écrire sans nouvelle question
+  et de choisir au plus prudent ce qui reste ouvert (« OK pour tout » le dit toujours dès le 1ᵉʳ). Avant, seul le
+  plafond du jour arrêtait une IA qui questionnait encore (A1301).
+- **Le nombre de tours se règle** : Administration › Règles › IA de l'établissement › « Tours de questions avant
+  d'écrire », de 1 à 5 (2 par défaut), pour tous les comptes. La rangée paraît une fois le schéma rejoué (A1302).
+- **Moins de tokens d'un tour à l'autre** : chaque tour renvoie forcément les sources (le fournisseur n'a pas de
+  mémoire) ; elles passent désormais en tête de la demande. Chez Claude elles sont marquées pour le cache de prompt —
+  un tour dans les 5 minutes les relit au dixième du prix et commence plus vite ; ChatGPT et Gemini mettent ce début
+  identique en cache d'eux-mêmes ; Mistral n'annonce pas de cache (A1301).
+- **Limite** : la durée d'une fonction Supabase dépend de l'offre — 150 s sur l'offre gratuite, 400 s au-delà. Sur
+  l'offre gratuite, une aide qui demande plus de 150 s d'écriture reste hors d'atteinte de l'IA branchée.
+- **Témoins** : section `audit-doctrine` « A1299 · feuille du bas qui défile » (rouge sur la 6.45.7, vert sur la
+  6.45.8) ; étape 6 de la section A1289 (« Pas de réponse à temps ») ; `npm run test:fn` (la réponse d'une aide part
+  avant celle du fournisseur ; sources marquées pour le cache) ; `tests.html` (`iaErrMsg('delai')`, `iaEchangesTxt`,
+  `iaEtabNorm`) ; section A898 d'`audit-doctrine` (la rangée des tours).
+- **Non vérifié** : WebKit (absent du poste), un vrai iPhone, et la fonction redéployée sur un vrai projet Supabase
+  avec un vrai fournisseur ; la CI joue WebKit.
+
 ## [6.45.7] — 2026-12-16
 Chasse aux bugs du 16/12/2026 : trois défauts reproduits et mesurés avant correction (A1296-A1298,
 `docs/decisions/lot-v6-45-7.md`). Rien à faire sur le serveur ; aucun champ du modèle ne change.
@@ -356,14 +391,3 @@ changement du modèle.
   reste celui du document au repos (24 px devenaient 32 autour d'un titre). Les repères de pose, invisibles, étaient
   restés dans la mise en page et empêchaient les marges de fusionner ; ils en sont sortis. L'éditeur d'aide suit.
 - **Non vérifié** : WebKit, absent du poste, que la CI joue.
-
-## [6.37.2] — 2026-12-13
-Deux retours de l'auteur sur iPhone après la 6.37.1 (A1253-A1254, `docs/decisions/lot-v6-37-2.md`). Rien à faire sur
-le serveur ; aucun changement du modèle.
-
-- **Pendant qu'on modifie une aide ou un protocole, une synchronisation ne redessine plus l'éditeur** : la page ne
-  remonte plus en haut, le bloc ouvert reste ouvert, le clavier reste. Ce qui est reçu est déjà en mémoire et paraît en
-  quittant l'éditeur. Une catégorie reçue pendant la saisie n'entre dans le sélecteur qu'ensuite.
-- **« Poser ici » et la ligne de pose passent sous la bande d'en-tête** en défilant, au lieu de la recouvrir.
-- **Non vérifié** : une vraie synchronisation contre un serveur (la cause est lue dans le code, le rendu reproduit à
-  la main) ; WebKit, absent du poste, que la CI joue.

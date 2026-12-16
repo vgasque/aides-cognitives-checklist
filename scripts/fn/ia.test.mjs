@@ -109,8 +109,11 @@ r = await call(ask({ lib: 'lib-ouverte' })); t('schéma d’avant (sans p_lib) :
   globalThis.__claude = { stop_reason: 'end_turn', content: [{ type: 'text', text: '{"title":"x"}' }] }; globalThis.__vuClaude = null;
   r = await call(ask({ task: 'aide', doc: { t: src, f: [{ m: 'application/pdf', b: pdf }, { m: 'image/png', b: png }] } }));
   const c = globalThis.__vuClaude && globalThis.__vuClaude.messages[0].content;
-  t('aide chez Claude : le PDF en document, l’image en image, le texte des sources après la demande, 32 000 tokens de sortie', r.j.ok && r.j.pdf === true && Array.isArray(c) && c[0].type === 'document' && c[1].type === 'image' && c[1].source.media_type === 'image/png' && c[2].text.includes('=== SOURCES') && globalThis.__vuClaude.max_tokens === 32000, { j: r.j, c, mt: globalThis.__vuClaude && globalThis.__vuClaude.max_tokens });
+  t('A1301 · aide chez Claude : les sources avant la demande et marquées pour le cache, la demande en dernier, sans marque', Array.isArray(c) && c.length === 4 && c[2].text.startsWith('=== SOURCES') && c[2].cache_control && c[2].cache_control.type === 'ephemeral' && !c[3].cache_control && !c[0].cache_control && !c[1].cache_control, c && c.map((b) => ({ t: b.type, cc: !!b.cache_control })));
+  t('aide chez Claude : le PDF en document, l’image en image, le texte des sources, 32 000 tokens de sortie', r.j.ok && r.j.pdf === true && Array.isArray(c) && c[0].type === 'document' && c[1].type === 'image' && c[1].source.media_type === 'image/png' && c[2].text.includes('=== SOURCES') && globalThis.__vuClaude.max_tokens === 32000, { j: r.j, c, mt: globalThis.__vuClaude && globalThis.__vuClaude.max_tokens });
   r = await call(ask({ task: 'aide', doc: { t: '', f: [{ m: 'image/png', b: png }] } })); t('aide d’après une image seule : admise', r.j.ok, r);
+  { const c1 = globalThis.__vuClaude.messages[0].content; t('A1301 · aide d’après des fichiers seuls : le dernier fichier marqué pour le cache', Array.isArray(c1) && c1.length === 2 && c1[0].cache_control && !c1[1].cache_control, c1 && c1.map((b) => ({ t: b.type, cc: !!b.cache_control }))); }
+  r = await call(ask({ task: 'relire' })); t('A1301 · une tâche courte n’est pas marquée pour le cache', typeof globalThis.__vuClaude.messages[0].content === 'string', globalThis.__vuClaude.messages[0].content);
   r = await call(ask({ task: 'aide' })); t('aide sans sources : refusée avant la base', r.s === 400 && r.rpc.length === 0, r);
   r = await call(ask({ task: 'aide', doc: { t: 'court' } })); t('aide sans texte suffisant ni fichier : refusée', r.s === 400 && r.rpc.length === 0, r);
   r = await call(ask({ task: 'aide', doc: { t: src, f: [{ m: 'image/gif', b: png }] } })); t('un type de fichier hors liste est refusé', r.s === 400 && r.rpc.length === 0, r);
@@ -123,12 +126,24 @@ r = await call(ask({ lib: 'lib-ouverte' })); t('schéma d’avant (sans p_lib) :
   r = await call(ask({ task: 'proto' })); t('proto sans sources : refusé avant la base', r.s === 400 && r.rpc.length === 0, r);
   r = await call(ask({ task: 'proto', auto: 5, doc: { t: src } })); t('proto d’office : refusé', r.s === 400, r);
   r = await call(ask({ task: 'revue', doc: { t: src } }));
-  t('revue : admise avec ses sources, texte seul ; une revue jamais d’office', r.j.ok && typeof globalThis.__vuClaude.messages[0].content === 'string', r);
+  t('revue : admise avec ses sources, texte seul ; une revue jamais d’office', r.j.ok && (c => Array.isArray(c) && c.every((b) => b.type === 'text'))(globalThis.__vuClaude.messages[0].content), r);   // A1301 : texte seul, en deux blocs (sources, puis la demande)
   r = await call(ask({ task: 'revue', auto: 5, doc: { t: src } })); t('revue d’office : refusée', r.s === 400, r);
   const gros = 'y'.repeat(110_000); r = await call(ask({ task: 'aide', doc: { t: gros, f: [{ m: 'application/pdf', b: pdf }] }, prompt: 'Écris' }));
   t('aide : un corps de plus de 200 Kio est admis quand il porte ses sources', r.j.ok, r.s);
   globalThis.__claude = { stop_reason: 'end_turn', content: [{ type: 'text', text: 'z'.repeat(150_000) }] };
   r = await call(ask({ task: 'aide', doc: { t: src } })); t('aide : une réponse de 150 000 caractères n’est pas « coupée »', r.j.ok, r.j.err);
+  // A1300 : une aide répond tout de suite (la ligne ne reste jamais muette 150 s), le JSON suit ses espaces de tête ;
+  // un refus du fournisseur arrive dans le corps, statut 200.
+  { globalThis.__claudeMs = 400; const t0 = Date.now();
+    const res = await handler(new Request('https://x/functions/v1/ia', { method: 'POST', headers: { origin: 'https://app.test', authorization: 'Bearer ' + 'a'.repeat(40), 'content-type': 'application/json' }, body: JSON.stringify(ask({ task: 'aide', doc: { t: src } })) }));
+    const tot = Date.now() - t0, rd = res.body.getReader(), c1 = new TextDecoder().decode((await rd.read()).value);
+    let reste = ''; for (;;) { const x = await rd.read(); if (x.done) break; reste += new TextDecoder().decode(x.value); }
+    const j = JSON.parse(c1 + reste); globalThis.__claudeMs = 0;
+    t('aide : la réponse part avant celle du fournisseur, un espace d’abord, le JSON ensuite', res.status === 200 && tot < 300 && c1 === ' ' && j.ok === true, { tot, c1, s: res.status }); }
+  globalThis.__claude = { stop_reason: 'refusal', content: [] };
+  r = await call(ask({ task: 'aide', doc: { t: src } })); t('aide : un refus du fournisseur se lit dans le corps (statut 200)', r.s === 200 && r.j.ok === false && r.j.err === 'refus', r);
+  r = await call(ask({ task: 'relire' })); t('une tâche courte garde sa réponse d’un bloc et son statut', r.s === 422 && r.j.err === 'refus', r);
+  globalThis.__claude = { stop_reason: 'end_turn', content: [{ type: 'text', text: 'z'.repeat(150_000) }] };
   globalThis.__db = (qui, nom) => nom === 'ia_take' ? { data: { ok: true, uid: 'u1', provider: 'mistral', model: 'mistral-large', n: 1, max: 60, src: 'perso' } } : { data: null };
   globalThis.__enc = await outils.sceller(k, 'u1', 'mistral', 'une-cle-mistral-de-test-0000');
   let vuM = null; const f0 = globalThis.fetch;

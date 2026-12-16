@@ -3450,7 +3450,9 @@ returns jsonb language sql stable security definer set search_path = public, pg_
     'cap',   case when r->>'cap' in ('15','30','60') then (r->>'cap')::int else 60 end,
     'perso', case when jsonb_typeof(r->'perso') = 'boolean' then (r->>'perso')::boolean else true end,
     'four',  case when jsonb_typeof(r->'four') = 'array' then r->'four' else '["claude","mistral","gemini","openai"]'::jsonb end,
-    'cons',  case when jsonb_typeof(r->'cons') = 'object' then r->'cons' else '{}'::jsonb end)
+    'cons',  case when jsonb_typeof(r->'cons') = 'object' then r->'cons' else '{}'::jsonb end,
+    -- v6.45.8 (A1302) : les tours de questions qu'une IA peut poser avant d'écrire une aide ou un protocole.
+    'tours', case when r->>'tours' in ('1','2','3','4','5') then (r->>'tours')::int else 2 end)
   from (select coalesce((select ia_rules from public.app_settings where id = true), '{}'::jsonb) as r) x;
 $$;
 revoke execute on function public.ia_rules() from public, anon, authenticated;
@@ -3478,6 +3480,9 @@ begin
          or exists (select 1 from jsonb_array_elements(p->k) e where jsonb_typeof(e) <> 'string' or e #>> '{}' not in ('claude','mistral','gemini','openai'))
          or (select count(distinct e #>> '{}') from jsonb_array_elements(p->k) e) <> jsonb_array_length(p->k) then raise exception 'invalid rules'; end if;
       v := v || jsonb_build_object(k, p->k);
+    elsif k = 'tours' then
+      if jsonb_typeof(p->k) <> 'number' or p->>k not in ('1','2','3','4','5') then raise exception 'invalid rules'; end if;
+      v := v || jsonb_build_object(k, (p->>k)::int);
     elsif k = 'cons' then
       if jsonb_typeof(p->k) <> 'object' then raise exception 'invalid rules'; end if;
       for c in select jsonb_object_keys(p->k) loop
