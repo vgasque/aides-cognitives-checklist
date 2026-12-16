@@ -1,5 +1,31 @@
 # Journal des modifications
 
+## [6.46.0] — 2026-12-16
+Les critères d'entrée d'une aide se rangent en groupes, à règle dite en mots, et portent une valeur (A1303,
+`docs/decisions/lot-v6-46.md`), à la suite de l'audit des critères d'entrée (scores, tableaux, listes). Rien à faire
+sur le serveur ; aucun champ ne part (un champ `grp` s'ajoute).
+
+- **Groupes** : dans l'éditeur, « ＋ Grouper les critères », puis « ＋ Ajouter un groupe « ou » ». Chaque groupe a un
+  titre facultatif et une règle choisie dans une liste fermée : « Tous », « Un seul suffit », « Au moins n parmi m »,
+  « Selon la tranche », « Score » (avec le seuil écrit par l'auteur). Deux groupes à la suite se lisent « ou ». Un seul
+  niveau.
+- **Une valeur à droite** : un critère peut porter un seuil ou des points (« PAS < 90 mmHg ou −30 % »), alignés à
+  droite en lecture, sur la Page et dans l'éditeur.
+- **L'app recopie, elle ne calcule rien** : les critères ne se cochent pas, aucun total, aucun « rempli ». Paragraphe
+  ajouté au § 2 réglementaire (`docs/deploiement-et-conformite.md`), écrit avant le code.
+- **Bugs corrigés** : le compte de « Quand l'utiliser » (et du journal, et du sommaire de l'éditeur) comptait les
+  intertitres comme des critères ; la Page imprimait une case devant un intertitre (« ET », « OU »).
+- **L'IA** : le prompt décrit les groupes (`{"groupe", "regle", "n", "seuil"}` dans `confirmation`) et ne se contredit
+  plus (« un critère cochable par ligne » alors qu'on ne coche pas) ; l'import les lit par `migrate`.
+- **L'aide d'exemple « Anaphylaxie »** prend les critères WAO 2020 : deux groupes, « ou », la valeur d'hypotension.
+- **Mis de côté, à la demande de l'auteur : le score calculé** (cocher des critères pour obtenir un total). Il ferait
+  de l'app un dispositif médical (règle 11 du MDR, classe IIa au moins) ; la piste de l'article 5.5 (fabrication en
+  interne) est notée, à évaluer avant tout code.
+- **Témoins** : `tests.html` (`entryGrpSan`, `entryGroupes`, `entryOf`, `entryRegleTxt`, `entryLignes`, aller-retour
+  par `migrate`) ; `audit-prompt` (le prompt décrit les groupes, sa forme passe `migrate`) ; section « CHAPEAU »
+  d'`audit-doctrine` tenue (les gestes à retenir restent au-dessus de « Démarrer » à 390 × 844).
+- **Non vérifié** : WebKit (absent du poste), un vrai iPhone ; la CI joue WebKit.
+
 ## [6.45.8] — 2026-12-16
 « Avec votre IA » au téléphone : la feuille défile au lieu de se fermer, et l'aide a le temps de s'écrire après les
 questions de l'IA, sans tours de questions sans fin (A1299-A1302, `docs/decisions/lot-v6-45-8.md`). **Serveur à rejouer (`supabase/schema.sql`), PUIS fonction `ia` à
@@ -381,13 +407,4 @@ modèle.
 
 - **« Poser ici » ne reste plus à l'écran après un déplacement abandonné** : quitter par la croix du bandeau ou par
   un toucher hors des blocs retire aussi la ligne de pose et son bouton. L'éditeur d'aide suit.
-- **Non vérifié** : WebKit, absent du poste, que la CI joue.
-
-## [6.37.3] — 2026-12-13
-Un retour de l'auteur après la 6.37.0 (A1255, `docs/decisions/lot-v6-37-3.md`). Rien à faire sur le serveur ; aucun
-changement du modèle.
-
-- **Pendant un déplacement, les blocs ne s'écartent plus** : dans l'éditeur de protocole, l'espace entre deux blocs
-  reste celui du document au repos (24 px devenaient 32 autour d'un titre). Les repères de pose, invisibles, étaient
-  restés dans la mise en page et empêchaient les marges de fusionner ; ils en sont sortis. L'éditeur d'aide suit.
 - **Non vérifié** : WebKit, absent du poste, que la CI joue.
