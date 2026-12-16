@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## [6.45.9] — 2026-12-16
-La veille ne perd plus de parutions quand on ajoute un protocole ou une aide (A1303,
-`docs/decisions/lot-v6-45-9.md`). Rien à faire sur le serveur ; aucun champ du modèle ne change.
+## [6.45.10] — 2026-12-16
+La veille ne perd plus de parutions quand on ajoute un protocole ou une aide (A1304,
+`docs/decisions/lot-v6-45-10.md`). Rien à faire sur le serveur ; aucun champ du modèle ne change.
 
 - **Bug corrigé** : ajouter un élément à une bibliothèque pouvait faire disparaître les parutions d'un protocole
   qu'on n'avait pas touché. Quand deux éléments trouvaient le même terme MeSH, la borne « voisin » le retirait aux

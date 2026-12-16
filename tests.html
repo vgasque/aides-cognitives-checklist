@@ -866,12 +866,12 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('veilleSjEff : sans numéros d’arbre, la borne du voisin reste par le nom', A.veilleSjEff([{s:'Hanche',t:'Hip Injuries'},{s:'Genou',t:'Knee Injuries'}],{},[{n:'X',c:[{t:'knee injuries',tn:[]}]}]).terms.join(), 'Hip Injuries');
     {const ACR=[{s:'Arrêt cardiaque',t:'Heart Arrest',tn:['C14.280.383'],d:100},{s:'Choc',t:'Shock',tn:[],d:100}],NEUF=[{s:'Arrêt cardiaque',t:'Heart Arrest',tn:['C14.280.383'],d:200}];
       const a=A.veilleSjEff(ACR,{},[{id:'pB',n:'Neuf',c:[{t:'Heart Arrest',tn:['C14.280.383'],d:200}]}],'pA'),b=A.veilleSjEff(NEUF,{},[{id:'pA',n:'Ancien',c:[{t:'Heart Arrest',tn:['C14.280.383'],d:100},{t:'Shock',tn:[],d:100}]}],'pB');
-      eq('veilleSjEff (A1303) : un terme égal reste au plus ancien, jamais retiré aux deux', a.terms.join()+' | '+b.rows.map(x=>x.st+(x.v?':'+x.v:'')).join(), 'Heart Arrest,Shock | voisin:Ancien');
+      eq('veilleSjEff (A1304) : un terme égal reste au plus ancien, jamais retiré aux deux', a.terms.join()+' | '+b.rows.map(x=>x.st+(x.v?':'+x.v:'')).join(), 'Heart Arrest,Shock | voisin:Ancien');
       const c=A.veilleSjEff([{s:'Arrêt',t:'Heart Arrest',tn:[]}],{},[{id:'pB',n:'B',c:[{t:'Heart Arrest',tn:[]}]}],'pA'),e=A.veilleSjEff([{s:'Arrêt',t:'Heart Arrest',tn:[]}],{},[{id:'pA',n:'A',c:[{t:'Heart Arrest',tn:[]}]}],'pB');
-      eq('veilleSjEff (A1303) : sans date, l’identifiant départage — un seul des deux le garde', [c.terms.join(),e.terms.join()], ['Heart Arrest','']);
+      eq('veilleSjEff (A1304) : sans date, l’identifiant départage — un seul des deux le garde', [c.terms.join(),e.terms.join()], ['Heart Arrest','']);
       const g=A.veilleSjEff([{s:'Traumatismes',t:'Leg Injuries',tn:['C26.558'],d:100}],{},[{id:'pZ',n:'Genou',c:[{t:'Knee Injuries',tn:['C26.558.581'],d:900}]}],'pA');
-      eq('veilleSjEff (A1303) : le plus large s’efface toujours, même devant un voisin plus récent', g.rows[0].st, 'voisin');}
-    eq('sanitizeVeille (A1303) : la date de prise d’un terme est gardée', (()=>{const v=A.sanitizeVeille({ca:{p1:{a:['Shock'],ad:5,sj:[{s:'Choc',t:'Shock',d:7}]}}});return [v.ca.p1.ad,v.ca.p1.sj[0].d];})(), [5,7]);}
+      eq('veilleSjEff (A1304) : le plus large s’efface toujours, même devant un voisin plus récent', g.rows[0].st, 'voisin');}
+    eq('sanitizeVeille (A1304) : la date de prise d’un terme est gardée', (()=>{const v=A.sanitizeVeille({ca:{p1:{a:['Shock'],ad:5,sj:[{s:'Choc',t:'Shock',d:7}]}}});return [v.ca.p1.ad,v.ca.p1.sj[0].d];})(), [5,7]);}
   {const R=A.veilleSjReport(['Trauma hanche-genou','Entorse de cheville','Orientation'],['Traumatisme de la hanche et du genou','Entorse de cheville','Bilan'],{'trauma hanche genou':'-','entorse de cheville':'T:Ankle Injuries','orientation':'+'});
     eq('veilleSjReport (A1047) : une correction suit sa section renommée, l’inchangée reste, l’autre n’est pas devinée', Object.keys(R.d).sort().map(k=>k+'='+R.d[k]).join('|')+' · '+R.moved.map(m=>m.join('→')).join(','), 'entorse de cheville=T:Ankle Injuries|orientation=+|traumatisme de la hanche et du genou=- · Trauma hanche-genou→Traumatisme de la hanche et du genou');
     const L=A.veilleSjReport(['Fracture du pied','Luxation'],['Fractures du pied et des orteils','Luxation'],{'fracture du pied':'-'});
