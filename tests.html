@@ -925,23 +925,23 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
      eq('edSecsHtml (A912) : une aide vide — les sections toujours présentes, dans l’ordre de la lecture', toc(vide), 'entry,forget,struct,local');
      const pleine=A.migrate({id:'toc1',title:'Pleine',blocks:[],verify:['Chariot'],posology:['△ **ADRÉNALINE** : 1 mg'],sources:['ERC 2021'],timers:[{id:'t1',label:'Cycle',type:'interval',seconds:120}]});
      eq('edSecsHtml (A912) : chaque section présente a sa pastille, les outils de session en dernier ; la première est allumée', toc(pleine)+'§'+/^<nav[^>]*><button[^>]*class="on"[^>]*data-edsecs="entry"|data-edsecs="entry" class="on"/.test(A.edSecsHtml(pleine)), 'entry,forget,struct,verify,poso,refs,local,tools§true');}
-    /* Lot v6.46 — A1303 : les critères d'entrée se groupent (règle fermée, « ou » entre groupes, valeur à droite). */
-    eq('entryGrpSan (A1303) : jeu fermé, N borné à 1-20, seuil seulement pour un score',
+    /* Lot v6.46 — A1305 : les critères d'entrée se groupent (règle fermée, « ou » entre groupes, valeur à droite). */
+    eq('entryGrpSan (A1305) : jeu fermé, N borné à 1-20, seuil seulement pour un score',
       JSON.stringify([A.entryGrpSan({r:'n',n:99}),A.entryGrpSan({r:'n'}),A.entryGrpSan({r:'score',s:'  ≥ 3 '}),A.entryGrpSan({r:'tous',n:3,s:'x'}),A.entryGrpSan({r:'calcul'}),A.entryGrpSan(null),A.entryGrpSan({r:'__proto__'})]),
       '[{"r":"n","n":20},{"r":"n","n":2},{"r":"score","s":"≥ 3"},{"r":"tous"},null,null,null]');
     {const f=A.migrate({id:'eg1',title:'Groupes',blocks:[],confirmation:['Contexte',{groupe:'Critère 1',regle:'tous'},'Début aigu','Cutané',{groupe:'',regle:'n',n:2},'FR :: ≥ 22/min','PAS :: ≤ 100 mmHg','Conscience',{groupe:'Vide',regle:'un'}]});
      const E=A.entryOf(f);
-     eq('entryGroupes (A1303) : une entrée qui n’est pas un objet est ignorée, une ligne vide ne compte pas', A.entryGroupes([null,'x',{do:'a'},{do:'  '},{grp:{r:'un'}},{do:'b',expect:'1'}]).n, 2);
-     eq('entryOf (A1303) : hors groupe, puis les groupes ; un groupe sans critère ne se lit pas ; le compte ne compte que les critères',
+     eq('entryGroupes (A1305) : une entrée qui n’est pas un objet est ignorée, une ligne vide ne compte pas', A.entryGroupes([null,'x',{do:'a'},{do:'  '},{grp:{r:'un'}},{do:'b',expect:'1'}]).n, 2);
+     eq('entryOf (A1305) : hors groupe, puis les groupes ; un groupe sans critère ne se lit pas ; le compte ne compte que les critères',
        [E.hors.length,E.groupes.length,E.groupes[0].h.do,E.groupes[1].l.length,E.n].join('|'),'1|2|Critère 1|3|6');
-     eq('entryOf (A1303) : la valeur d’un critère est son « expect »', E.groupes[1].l[0].do+'='+E.groupes[1].l[0].expect, 'FR=≥ 22/min');
-     eq('entryRegleTxt (A1303) : la règle en mots, M compté sur les lignes écrites',
+     eq('entryOf (A1305) : la valeur d’un critère est son « expect »', E.groupes[1].l[0].do+'='+E.groupes[1].l[0].expect, 'FR=≥ 22/min');
+     eq('entryRegleTxt (A1305) : la règle en mots, M compté sur les lignes écrites',
        [A.entryRegleTxt({r:'tous'}),A.entryRegleTxt({r:'un'}),A.entryRegleTxt(E.groupes[1].h.grp,3),A.entryRegleTxt({r:'tranche'}),A.entryRegleTxt({r:'score',s:'≥ 3'}),A.entryRegleTxt({r:'score'})].join('|'),
        'Tous|Un seul suffit|Au moins 2 parmi 3|Selon la tranche|Score\u00a0· ≥ 3|Score');
-     eq('entryLignes (A1303) : « ou » entre deux groupes, jamais entre le hors-groupe et le premier',
+     eq('entryLignes (A1305) : « ou » entre deux groupes, jamais entre le hors-groupe et le premier',
        A.entryLignes(E).map(x=>x.ou?'ou':x.gh?'G':x.g?'g':'c').join(''),'cGggouGggg');
      const f2=A.migrate(JSON.parse(JSON.stringify(f)));
-     eq('migrate (A1303) : un en-tête de groupe survit à un aller-retour ; « grp » n’existe que sur un critère d’entrée',
+     eq('migrate (A1305) : un en-tête de groupe survit à un aller-retour ; « grp » n’existe que sur un critère d’entrée',
        A.entryOf(f2).groupes.map(g=>g.h.grp.r).join(',')+'|'+A.migrate({id:'eg2',title:'x',blocks:[],items:[{id:'i1',role:'watch',do:'x',grp:{r:'tous'}}]}).items[0].grp,'tous,n|undefined');}
     /* Lot v6.40 — A1269 : l'éditeur d'aide au clavier, le collage d'une liste, la suite d'une réponse. */
     eq('stepLignes (A1269) : une liste collée devient une étape par ligne, puces, numéros et lignes vides retirés',

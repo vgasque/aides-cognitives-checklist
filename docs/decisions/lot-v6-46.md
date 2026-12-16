@@ -9,7 +9,7 @@ ne se voyait pas, les valeurs n'avaient pas de colonne, le prompt de l'IA se con
 ligne » / « pas de case »). Trois options : A (rien qu'un intertitre), B (groupes et valeurs), rien. **L'auteur a
 choisi B** le 16/12/2026 : « OK bon go pour B, garde toi le calcul de score dans un coin de ta tête ».
 
-## A1303 — Les critères d'entrée se rangent en groupes, à règle dite en mots, et portent une valeur
+## A1305 — Les critères d'entrée se rangent en groupes, à règle dite en mots, et portent une valeur
 
 **Décision.**
 - **Le critère reste une ligne.** La règle « un critère, une ligne » tient : une ligne longue passe à la ligne, elle

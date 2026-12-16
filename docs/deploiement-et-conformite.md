@@ -587,7 +587,7 @@ cycle sur deux ». Passé à la grille :
   note une heure et arrête ou relance ce minuteur. L'écran ne déduit jamais l'un de ces états d'une mesure, d'une
   durée ou d'une absence de geste, et n'en tire aucune consigne. Qualification inchangée (*afficher/archiver*).
 
-#### Le cas des groupes de critères d'entrée (v6.46.0, A1303) — écrit avant le code, tranché par l'auteur le 16/12/2026
+#### Le cas des groupes de critères d'entrée (v6.46.0, A1305) — écrit avant le code, tranché par l'auteur le 16/12/2026
 L'auteur peut ranger les critères d'entrée d'une aide en **groupes** (« Critère 1 », « Critère 2 »…), dire la **règle**
 de chaque groupe dans un jeu fermé de mots (« Tous », « Un seul suffit », « Au moins n parmi m », « Selon la tranche »,
 « Score · seuil écrit par l'auteur »), et accoler à un critère une **valeur** (un seuil, un nombre de points). Deux
@@ -596,7 +596,7 @@ groupes à la suite se lisent « ou ». Tout cela est du **texte recopié** : la
 présents, ne dit jamais « critère rempli », « score atteint » ni « l'aide s'applique ». Aucune donnée patient n'est
 saisie. Qualification inchangée (*afficher*), au même titre qu'un tableau de score imprimé.
 **Ligne à ne pas franchir** : cocher ou saisir des critères pour en tirer un total, une tranche ou une conclusion
-— c'est le « score clinique calculé » de la liste ci-dessous. Cette piste est **mise de côté** (A1303, à la
+— c'est le « score clinique calculé » de la liste ci-dessous. Cette piste est **mise de côté** (A1305, à la
 demande de l'auteur : « garde le calcul de score dans un coin de ta tête ») : sous le MDR (règle 11) et le
 manuel des cas limites MDCG, un calculateur de score clinique est un dispositif médical, classe IIa au moins, même si
 le médecin reste responsable de sa décision. La seule voie étudiée sans marquage CE est l'exemption « fabrication et
