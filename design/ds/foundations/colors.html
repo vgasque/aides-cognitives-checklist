@@ -489,7 +489,8 @@
      l'auteur après onze correctifs) : le chrome REDEVIENT DU FLUX — sauf les couches plein écran,
      qui gardent `--vvh`/`--vvt` (v5.10.9) ; `html.kbd` est une CLASSE, jamais une media query.
      Détail : doctrine-css.md C11. */
-  html.kbd #crisisDock,html.kbd .sel-bar,html.kbd .ed-grab,html.kbd .rt-dock,html.kbd .md-toolbar,html.kbd main .sv-zoom{position:static}
+  html.kbd #crisisDock,html.kbd .sel-bar,html.kbd .rt-dock,html.kbd .md-toolbar,html.kbd main .sv-zoom{position:static}
+  html.kbd .ed-grab{position:relative;top:auto}   /* A1303 : l'ancre reste le repère de sa boîte */
   /* ⚠ L'EN-TÊTE S'EFFACE, IL NE PASSE PAS DESSOUS (correctif, capture à l'appui : « pas une bonne
      solution »). Le libérer ne suffisait pas : libéré, il défile — donc il revient en haut du
      document quand on y remonte, et se retrouvait alors DANS LA MÊME BANDE que la colonne du champ.
@@ -6123,8 +6124,16 @@
      v4.55.3, ligne d'état v4.56.3) : on EMPILE, et le ✕ est ANCRÉ en haut à droite avec sa place
      réservée par un rembourrage — jamais un objet de rangée qui dispute la largeur au texte.
      Ordre : la CONSIGNE d'abord (c'est l'impératif du moment), le nom de l'objet ensuite. */
-  .ed-grab{position:sticky;top:calc(var(--hdr-h,64px) + 6px);z-index:6;display:flex;flex-direction:column;align-items:stretch;gap:2px;
-    background:var(--primary-soft);border:1px solid var(--act);border-radius:var(--r-3);padding:8px 56px 10px 12px;margin:0 0 12px}
+  /* A1303 — LE BANDEAU FLOTTE, TOUJOURS. Il était collant mais DANS le flux : tant que le haut de la page restait à
+     l'écran, il la poussait de sa hauteur (≈ 76 px) au moment de prendre, et tout ce qu'on regardait descendait — au
+     bureau et sur tablette, où l'on prend souvent près du haut. `.ed-grab` n'est plus qu'une ANCRE collante de hauteur
+     nulle (ses marges, et celles des blocs voisins, la traversent : rien ne bouge) ; la boîte `.eg-b` pend AU-DESSUS
+     d'elle, en position absolue. Au repos elle couvre la rangée qui précède (inerte pendant le déplacement) ; dès que
+     l'ancre monterait sous l'en-tête, elle colle à `--hdr-h + 6 px + --eg-h` (`egFlotte` mesure la boîte) et la boîte
+     reste à 6 px sous l'en-tête. L'ombre dit qu'elle flotte. */
+  .ed-grab{position:sticky;top:calc(var(--hdr-h,64px) + 6px + var(--eg-h,64px));z-index:6;display:block;height:0;margin:0}
+  .ed-grab .eg-b{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:stretch;gap:2px;
+    background:var(--primary-soft);border:1px solid var(--act);border-radius:var(--r-3);padding:8px 56px 10px 12px;box-shadow:var(--shadow-float)}
   .ed-grab .eg-l{order:1;min-width:0;font-size:var(--t-body);color:var(--act);overflow-wrap:break-word}
   .ed-grab .eg-h{order:0;font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--act);opacity:.85}
   .ed-grab .eg-x{position:absolute;top:2px;right:2px;min-width:44px;min-height:44px;border:0;background:none;color:var(--act);font-size:var(--t-item);border-radius:8px;cursor:pointer}
@@ -6140,8 +6149,13 @@
   :is(.blk,.li,.tmr,.mdb).grabbed{outline:2px solid var(--act);outline-offset:2px;background:var(--primary-soft)}
   .tmr.grabbed{outline-offset:-2px}   /* la carte coupe ce qui la dépasse (A914) : la marque passe dedans */
   .blk.grabbed{box-shadow:var(--shadow-work)}
-  :is(.blk,.li,.tmr,.mdb).grabbed::before{content:"⠿ en déplacement";display:block;width:100%;
-    font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--act);margin-bottom:4px}
+  /* A1303 — LA MARQUE NE PREND PLUS DE PLACE : posée sur l'anneau, comme une légende, en position absolue. Dans le flux,
+     elle allongeait l'objet pris de 21 px (de 50 pour un titre, dont la marge haute ne traversait plus le bloc) et
+     poussait d'autant tout ce qui le suit, au moment même où l'on vise une destination. */
+  :is(.blk,.li,.tmr,.mdb).grabbed{position:relative}
+  :is(.blk,.li,.tmr,.mdb).grabbed::before{content:"⠿ en déplacement";position:absolute;top:-11px;left:12px;z-index:2;display:block;width:auto;margin:0;
+    padding:1px 6px;border-radius:999px;background:var(--primary-soft);white-space:nowrap;line-height:1.3;
+    font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--act)}
   .li.grabbed{border-radius:8px}
   /* LA MARQUE PASSE À LA LIGNE (v4.78.0, signalé à l'usage : « tout le champ texte est rétréci au
      profit d'un “En déplacement” qui prend beaucoup de place pour rien »). Le `::before` est un
@@ -6522,7 +6536,7 @@
   .tmr{display:flex;flex-wrap:wrap;align-items:center;margin:0 -12px;padding-right:4px;
     background:linear-gradient(var(--line),var(--line)) 12px 0/calc(100% - 24px) 1px no-repeat border-box}
   .tmr-card .tmr:first-of-type{background-image:none}
-  .tmr.grabbed::before{padding:8px 12px 0}
+  .tmr.grabbed::before{top:4px}   /* la carte coupe ce qui la dépasse (A914) : la marque passe dedans */
   .tmr-b{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 8px 8px 12px;border:0;background:none;
     font-family:inherit;color:var(--ink);text-align:left;cursor:pointer}
   .tmr-b:focus-visible{outline:2px solid var(--act);outline-offset:-2px;border-radius:var(--r-2)}
@@ -10049,7 +10063,10 @@
      (un `outline`, pas une bordure). */
   .md-doc{display:block;margin:4px 0 8px}
   .mdb{position:relative;border-radius:var(--r-1);cursor:text}
-  .md-doc>.mdb:first-child>:first-child,.md-doc>.ed-grab+.ed-drop+.mdb>:first-child{margin-top:0}
+  /* A1303 : la gouttière et le crayon (`.mdb-gut`, `.mdb-ed`, absolus) ouvrent un bloc hors déplacement : « premier
+     enfant » y vise la gouttière, et le premier titre garde sa marge haute au repos. Le déplacement la lui laisse aussi
+     (plus de `.ed-grab+.ed-drop+.mdb>:first-child` ici) : la lui retirer faisait monter le document de 28 px en prenant. */
+  .md-doc>.mdb:first-child>:first-child{margin-top:0}
   @media (hover:hover){.mdb:not(.on):not(.grabbed):not(.sel):hover{outline:1px solid var(--line-strong);outline-offset:6px}}   /* A722 : le survol ne redessine pas un bloc déjà dans le cadre de sélection */
   /* A813 — LE BLOC S'OUVRE SUR PLACE (planche « Le problème de fond », action ②) : le champ a le corps, l'interligne et le
      bord gauche du rendu ; son cadre est dessiné DEHORS (marges négatives = rembourrage + bordure) et `mdOpenAlign` pose
@@ -10206,6 +10223,7 @@
     background:transparent;font:inherit;font-size:var(--t-item);font-weight:600;color:var(--act);cursor:pointer}
   .mdb-add:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .mdb-first{margin-top:0}
+  .mdb-add.eg-cale{visibility:hidden}   /* A1303 : la cale du déplacement, à la taille de la porte qu'elle remplace */
   /* A805 — la carte « Contenu rédigé » en mise en forme en direct : l'intitulé dans la rangée de tête (une ligne au
      téléphone), l'invitation du vide en pleine largeur, l'interrupteur au premier bloc (l'aide « Touchez un passage… » :
      retirée par A839). */
@@ -10267,8 +10285,7 @@
   .mdb-slash .mm-gc.on{border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act)}
   html.zw430 .mdb-slash .mm-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 
-  .md-doc>.ed-grab{margin:0 0 4px}
-  /* Ses menus (v5.48.6) : au-dessus de la barre, sur toute sa largeur, bornés à la hauteur visible. */
+    /* Ses menus (v5.48.6) : au-dessus de la barre, sur toute sa largeur, bornés à la hauteur visible. */
   .md-toolbar>.popmenu.up{top:auto;bottom:calc(100% + 6px);left:12px;right:12px;width:auto;min-width:0;max-width:none;max-height:calc(var(--vvh,100dvh) / var(--zf,1) - 120px)}
   .mdt-g{position:relative;display:inline-flex}
   .mdt-sep{width:1px;height:20px;background:var(--line);margin:0 2px}
