@@ -4919,11 +4919,11 @@
   ul.flat.confirm li{background:none;border:0;border-radius:0;border-top:1px solid var(--line);margin-bottom:0;padding:8px 4px}
   ul.flat.confirm li:first-child{border-top:0}
   ul.flat.confirm li::before{margin-top:6px}
-  /* A1304 — LES GROUPES DE CRITÈRES D'ENTRÉE (lot-v6-46.md). Le titre du groupe et sa règle en mots sur une pastille
+  /* A1305 — LES GROUPES DE CRITÈRES D'ENTRÉE (lot-v6-46.md). Le titre du groupe et sa règle en mots sur une pastille
      neutre (rien ne tourne mal : aucune couleur, règle 8) ; les critères sous un trait ; « ou » entre deux groupes, un
      mot entre deux filets. La valeur (seuil, points) se cale à droite et passe dessous si elle ne tient pas. */
   .crg-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0;padding:10px 0 4px;font-size:var(--t-item);font-weight:700;color:var(--ink)}
-  .crg:first-child>.crg-h{padding-top:0}   /* A1304 : en tête de carte, le titre du groupe ne redouble pas le haut de la carte */
+  .crg:first-child>.crg-h{padding-top:0}   /* A1305 : en tête de carte, le titre du groupe ne redouble pas le haut de la carte */
   .crg-t{min-width:0;overflow-wrap:break-word;hyphens:auto}
   .crg-r{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border:1px solid var(--line-strong);border-radius:999px;font-size:var(--t-meta);font-weight:600;color:var(--ink-2);white-space:nowrap}
   ul.flat.confirm.crg-l,.fold-card .sf-body ul.flat.crg-l{margin:0 0 4px 2px;padding-left:10px;border-left:2px solid var(--line-strong)}
@@ -5755,7 +5755,7 @@
   /* A1118 : le gras se lit au repos — `.li-rd` prend la place du champ tant que la rangée n'a pas le focus ; le champ reste
      dans l'ordre de tabulation (réduit, jamais `display:none`). */
   .list-edit .li{position:relative}
-  .list-edit .li :is(textarea[data-key],.li-rd,.li-vr){font-size:16px}   /* le miroir a la taille de son champ, au pixel (A1304 : la valeur aussi) */
+  .list-edit .li :is(textarea[data-key],.li-rd,.li-vr){font-size:16px}   /* le miroir a la taille de son champ, au pixel (A1305 : la valeur aussi) */
   .list-edit .li .li-rd{display:none;padding:8px 4px;line-height:1.3;cursor:text;overflow-wrap:anywhere;border:1.5px solid transparent}
   .list-edit .li.li-md:not(:focus-within) .li-rd{display:block}
   .list-edit .li.li-md:not(:focus-within) textarea[data-key]{position:absolute;left:0;top:0;width:1px;height:1px;flex:none;padding:0;border:0;opacity:0}
@@ -6670,7 +6670,7 @@
   .field:focus-within>.hint-more,.ed-card:focus-within>.hint-more{display:block}
   /* A807 : le détail d'un repère passe SOUS sa ligne — `.list-edit .li input{flex:1}` le mettait à côté, et les deux se coupaient. */
   .list-edit .li input.li-note-in{flex:1 1 100%}
-  /* A1304 — les groupes de « Quand l'utiliser » dans l'éditeur : l'en-tête (titre en gras, règle, N ou seuil), « ou » entre
+  /* A1305 — les groupes de « Quand l'utiliser » dans l'éditeur : l'en-tête (titre en gras, règle, N ou seuil), « ou » entre
      deux groupes, les critères d'un groupe sous un trait ; la valeur d'un critère au bout de sa ligne, tue tant qu'elle
      est vide et que la rangée n'a pas le focus (une liste simple garde son dessin). */
   .list-edit .li.li-in{padding-left:18px;box-shadow:inset 2px 0 0 var(--line-strong)}
