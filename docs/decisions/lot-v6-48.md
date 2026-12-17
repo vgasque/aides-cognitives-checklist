@@ -1578,7 +1578,7 @@ graisse 700 ne tenaient plus à 320 × 130 % (246 px de mise en page) :
 
 **Changé** :
 - `html.zw360 #sessionDock.lbl-fit .sd-key .dp-lbl{font-weight:700}` — au dernier cran sous 360 px effectifs, régime
-  dégradé d'A510, les mots du quai repassent en 700 ; la base de « Horodater » passe de 5,75 à 5,3 corps
+  dégradé d'A510, les mots du quai repassent en 700 ; la base de « Horodater » passe de 5,75 à 5,3 corps (puis 5,15, rectificatif ci-dessous)
   (`calc(5.3 * var(--t-cap) + 2px)`, 65,6 px pour un mot de 59,4) : le nom de la complication garde 66 px pour 62,4.
 - `ol.steps:not(.rev)>li>.txt>.stp-mks>.stp-mk{white-space:nowrap}` — un mot de tête est un atome ; il passe entier à
   la ligne vers le haut (A1202) ; `html.zw360 …>.stp-mk{letter-spacing:0}` (0 est sur l'échelle d'A1292) : « DOUBLE
@@ -1592,6 +1592,8 @@ perdent leur rembourrage de 2 px (`html.zw360 #sessionDock.lbl-fit .sd-key:not(.
 la boîte, donc la cible, ne change pas ; le mot gagne 4 px, « Horodater » aussi. Mesuré : « A1259-A1260 », « A1103 »,
 « QUAI · texte agrandi », « constance positionnelle », « le quai nomme ce qu'il cache », « PAYSAGE BAS », « la structure
 survit aux ticks » : 60/60.
+Sur la CI le mot mesure 98 px (94 ici) : la base de « Horodater » passe aussi de 5,3 à 5,15 corps
+(`calc(5.15 * var(--t-cap) + 2px)`, 63,8 px pour 62 sur la CI, 59 ici) — « Bronchospasme » garde 99,5 px.
 
 ## Témoins mis à jour par ce chantier (hors des sections citées plus haut)
 
