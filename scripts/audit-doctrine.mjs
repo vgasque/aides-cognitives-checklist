@@ -19983,7 +19983,8 @@ await sec('v6.38.2 · A1259-A1260 — « Bronchospasme » entier au quai à 36
     await demarrerSession(page);
     const m=()=>page.evaluate(()=>[...document.querySelectorAll('#sessionDock .sd-key')].filter(k=>!k.hidden&&k.getClientRects().length).map(k=>{
       const l=[...k.querySelectorAll('.dp-lbl')].find(x=>getComputedStyle(x).display!=='none');
-      return {mot:l.textContent.trim(),coupe:l.scrollWidth>l.clientWidth||l.scrollHeight>l.clientHeight+6,w:Math.round(k.getBoundingClientRect().width)};}));
+      return {mot:l.textContent.trim(),coupe:l.scrollWidth>l.clientWidth||l.scrollHeight>l.clientHeight+6,w:Math.round(k.getBoundingClientRect().width),
+        sw:l.scrollWidth,cw:l.clientWidth,cl:document.getElementById('sessionDock').className,fte:document.fonts.check('700 12px Manrope')};}));
     const a=await m();
     await page.evaluate(()=>document.getElementById('tkKey').click());await calme(page,300);
     const b=await m();

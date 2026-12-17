@@ -2165,6 +2165,9 @@ await sec(`PARTAGE · le menu ⋯ reste flottant sous un placard — moteur ${NO
     const h0 = h.getBoundingClientRect().height;
     openMoreMenu(); await new Promise(x => setTimeout(x, 250));
     const m = document.getElementById('moreMenu');
+    // v6.48 : la feuille entre par un glissé (mouvement d'entrée, A1343) — sous charge (CI), 250 ms ne le finissent pas
+    // toujours (−1,3 px mesurés) : on attend la fin RÉELLE de ses animations avant de lire sa place.
+    await Promise.all(m.getAnimations({ subtree: true }).map(a => a.finished.catch(() => {})));
     const r = { pos: getComputedStyle(m).position, surBody: m.parentNode === document.body,
       bas: +(window.innerHeight - m.getBoundingClientRect().bottom).toFixed(1),
       barre: +(h.getBoundingClientRect().height - h0).toFixed(1) };
