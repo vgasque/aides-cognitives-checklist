@@ -1872,7 +1872,7 @@ await sec('T13 · les fiches d\'exemple exercent la doctrine qu\'elles enseignen
     return {...r0,bandeau:!!ban&&!ban.hidden,toasts:document.querySelectorAll('.toast').length,
       notices:document.querySelectorAll('main .notice:not([hidden])').length,
       relire:(document.querySelector('main').textContent.match(/à relire/gi)||[]).length,   // A933 : « à relire » en minuscules, dans la sous-ligne
-      lanceur:!!document.querySelector('[data-gotout],[data-gocat]'),   // A1150 : sans historique, « Par catégorie » tient la place de la rangée
+      lanceur:!!document.querySelector('[data-gotout],[data-gocat],.hc-inv'),   // A1367 : tout tient en tuiles — l'invitation tient la place   // A1150 : sans historique, « Par catégorie » tient la place de la rangée
       acces:[...document.querySelectorAll('.dir-book.pinned .card-open')].map(x=>x.textContent.trim().slice(0,12)),
       repertoire:!!document.querySelector('.dir-book.tout')};},r0);
   t(`l'écran de bienvenue ne fait plus le tour du produit (≤ 2 paragraphes)`, r.paras<=2, `${r.paras}`);
@@ -10972,7 +10972,7 @@ await sec('Accueil · A601-A603 catalogue, volets, retour, dock glissé', async 
     t(`${k} : A601 — une bibliothèque montre SES catégories${W>=780?' (A602 : trois volets à 1280)':''}`,r.smur.titre==='SMUR 75'&&r.smur.cats==='kc,kp'&&(W<780||r.smur.volets===3),JSON.stringify(r.smur));
     t(`${k} : A601 — une catégorie montre ses éléments, sans redire bibliothèque ni catégorie`,r.cardio.rangs===2&&r.cardio.libtag===0&&r.cardio.parCat,JSON.stringify(r.cardio));
     t(`${k} : A602 — le geste « retour » du système remonte d'un niveau (catégorie → bibliothèque)`,r.retour1==='{"lib":"smur"}',String(r.retour1));
-    t(`${k} : A601 — « Tout » : tous les éléments, filtres Type · Bibliothèque · Catégorie · Trier ; le filtre agit`,r.tout.n>=7&&r.tout.filtres==='type,lib,cat,sort'&&r.toutBloc===2&&r.lectureSansSel&&!r.manque,JSON.stringify({t:r.tout,b:r.toutBloc,l:r.lectureSansSel,m:r.manque}));
+    t(`${k} : A601 — « Tout » : tous les éléments, filtres Type · Bibliothèque · Catégorie · Trier ; le filtre agit`,r.tout.n>=7&&r.tout.filtres==='sort,type,lib,cat'&&r.toutBloc===2&&r.lectureSansSel&&!r.manque,JSON.stringify({t:r.tout,b:r.toutBloc,l:r.lectureSansSel,m:r.manque}));
     t(`${k} : A601 — la sélection marche dans « Tout »`,r.sel.barre&&r.sel.compte==='1 coché',JSON.stringify(r.sel));
     t(`${k} : A601 — l'accueil garde ses filtres (aucun mélange d'état)`,r.accueil.lib==null&&!r.accueil.cat&&!r.accueil.coll,JSON.stringify(r.accueil));
     if(W<780){
@@ -17663,7 +17663,7 @@ await sec('Accueil · lot v6.4 L3 recherche en contexte, une bibliothèque, réc
     /* AMENDÉ en A1009-A1010 : en volets (≥ 780), le nom est écrit UNE fois en tête de la colonne des catégories — le titre
        de la liste n'est plus que pour un lecteur d'écran —, « Tout » est la première rangée de cette colonne, et le
        filtre « Catégorie » se tait (la colonne le fait). Au téléphone, rien ne change. */
-    t(`${P} · A935, A1121 : une seule bibliothèque — sa liste, titrée « Bibliothèque » (« Perso » seule), sans filtre Bibliothèque`,W<780?(u.ttl[0]==='Bibliothèque'&&u.tout===0&&u.f==='type,cat,sort'&&u.rows>=2):(u.ttl[0]==='Perso — tous les éléments'&&u.tout===1&&u.f==='type,sort'&&u.rows>=2),JSON.stringify(u));
+    t(`${P} · A935, A1121 : une seule bibliothèque — sa liste, titrée « Bibliothèque » (« Perso » seule), sans filtre Bibliothèque`,W<780?(u.ttl[0]==='Bibliothèque'&&u.tout===0&&u.f==='sort,type,cat'&&u.rows>=2):(u.ttl[0]==='Perso — tous les éléments'&&u.tout===1&&u.f==='sort,type'&&u.rows>=2),JSON.stringify(u));
     /* A1149, rectifié en v6.14.1 : la bibliothèque seule et VIDE garde sa rangée « Gérer… » sous la carte (la v6.14.0
        l'avait retirée avec les filtres : plus aucune porte vers les catégories, « Nouvelle bibliothèque » ni les collections). */
     if(W<780){const v=await page.evaluate(async()=>{const F=fiches,Pr=protocols;fiches=[];protocols=[];state.cnav={};render();await __acCalme(300);
@@ -17675,7 +17675,7 @@ await sec('Accueil · lot v6.4 L3 recherche en contexte, une bibliothèque, réc
        et avec son filtre Bibliothèque ; en volets, la rangée « Tout » reparaît. */
     const u2=await page.evaluate(async()=>{myLibraries=[{id:'l3b',name:'Équipe',role:'editor'}];render();await __acCalme(300);const V=s=>[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length);
       return {rangee:V('[data-ctgtout]').length,ttl:V('#main .pg-ttl,#main .ctg-main .hv-title').map(e=>e.textContent.trim())[0],f:V('[data-ctgf]').map(b=>b.dataset.ctgf).join(),back:V('[data-ctgback]').length};});
-    t(`${P} · A935 : une deuxième bibliothèque arrive — « Tout » revient, avec son filtre Bibliothèque`,u2.ttl==='Tout'&&u2.f==='type,lib,cat,sort'&&(W<780?u2.back===1:u2.rangee===1),JSON.stringify(u2));
+    t(`${P} · A935 : une deuxième bibliothèque arrive — « Tout » revient, avec son filtre Bibliothèque`,u2.ttl==='Tout'&&u2.f==='sort,type,lib,cat'&&(W<780?u2.back===1:u2.rangee===1),JSON.stringify(u2));
     // 8. A990 (amende A937) : la page « Journal : étiquettes et synchro » est fondue dans Moi › « Données » — les étiquettes y sont.
     const m=await page.evaluate(async()=>{state.homeTab='me';state.meSec=null;render();await __acCalme(300);const V=s=>{const e=document.querySelector(s);return !!e&&e.getClientRects().length>0;};
       const o={racine:[...document.querySelectorAll('#meView .me-grp .mm-lb')].map(e=>e.textContent.trim()),avant:V('#tgAdd')};
@@ -18117,8 +18117,8 @@ await sec('A1009-A1011 · catalogue d’une seule bibliothèque : deux volets, �
         r.carte[0]==='Tout'&&r.carte[r.carte.length-1]==='Gérer…'&&r.carte.includes('SMUR')&&r.carte.includes('Urgences')&&r.carte.length===4+(r.carte.includes('Sans catégorie')?1:0)&&r.toutCur==='true',JSON.stringify(r.carte));
       t(`${P} · A1009 : une catégorie ouverte ne redit pas la bibliothèque ; « Tout » en revient`,!!r.cat&&r.cat.ttl==='SMUR'&&!/Perso/.test(r.cat.sub||'')&&r.cat.cur===1&&r.retour==='{"tout":true}',JSON.stringify([r.cat,r.retour]));
       t(`${P} · A1009 : « Gérer… » ouvre les catégories, et son nom accessible le dit`,!!r.gerer&&r.gerer[0]==='Gérer…'&&r.gerer[1]==='Gérer les catégories'&&r.mgr===true,JSON.stringify([r.gerer,r.mgr]));
-      t(`${P} · A1010 : pas de filtre « Catégorie » à côté de la colonne des catégories`,r.f==='type,sort',r.f);}
-    else t(`${P} · A1010 : au téléphone (pas de colonne), le filtre « Catégorie » reste`,r.f==='type,cat,sort',r.f);
+      t(`${P} · A1010 : pas de filtre « Catégorie » à côté de la colonne des catégories`,r.f==='sort,type',r.f);}   // A1361 : l'ordre d'usage, le tri d'abord
+    else t(`${P} · A1010 : au téléphone (pas de colonne), le filtre « Catégorie » reste`,r.f==='sort,type,cat',r.f);
     t(`${P} · A1011 : la pastille du type dit ce qu’elle montre, sans le bleu tant qu’elle ne restreint pas`,/^Aides et protocoles/.test((r.type||'').trim())&&!r.typeOn,JSON.stringify([r.type,r.typeOn]));
     t(`${P} · A1011 : « Type » ne propose plus que des types`,r.menu==='all,fiches,protocols',r.menu);
     t(`${P} · A1011 : « À relire » est une pastille cochable ; « Avec des tâches » ne paraît pas sans tâche`,r.etats==='rev:false',r.etats);
