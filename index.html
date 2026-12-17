@@ -2830,6 +2830,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .eso-l{font-size:var(--t-body);font-weight:600}
   .eso-s{min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-meta);color:var(--ink-2)}
   .eso-rev{background:var(--warn-soft);border-color:var(--verify-line)}   /* la rangée des remarques, seule teintée (planche 6) */
+  /* A1349 : sur l'aplat ambré, le gris de la famille ne s'écartait que de 1,05 — le survol est l'ambre un cran plus fort. */
+  @media (hover:hover) and (pointer:fine){.eso-rev>.eso-row:hover{background:color-mix(in oklab,var(--warn) 10%,var(--warn-soft))}}
   /* Le Parcours du sommaire : une ligne par bloc, le compte à droite. */
   .esl-row.eso-blk{min-height:48px}
   .eso-blk .esl-tx{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
@@ -12081,10 +12083,17 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     .acct-list .mm-row:not(.danger,.inert,[disabled]):hover{background:var(--amb-2)}
     :is(.vi-card>.vi-nav,.cn-use,.fp-tgl,.gd-row>summary,.pp-tile:not(.on),.add-line):hover{background:var(--amb-2)}
     .dir-lt:hover{background:var(--line)}   /* A1349 : l'intitulé d'un groupe du répertoire est posé sur la page */
+    .eso-fp .fp-tgl:hover{background:var(--line)}   /* A1349 : sous le sommaire de l'éditeur (tablette, téléphone), le schéma est posé sur la page */
     /* A1349 : les commandes de la Conduite (« Démarrer » du cycle, « ＋ 1 choc », métronome) ne répondaient pas au survol :
        le vocabulaire de « Démarrer » de session, un éclat du même aplat — plus sombre le jour, plus clair la nuit. */
     :is(.tm-btn.tm-main,.tm-btn.tm-metro,.cn-btn.gst-go):hover{filter:brightness(.94)}
     html[data-theme="dark"] :is(.tm-btn.tm-main,.tm-btn.tm-metro,.cn-btn.gst-go):hover{filter:brightness(1.15)}
+    /* A1349 : le fil (A1206) ne répondait pas au survol sur tablette et au bureau. Une case s'éclaire de la teinte de la
+       famille, la case « ici » d'un éclat de son aplat ; « Historique » et « Tout voir », gris, montent au cran suivant. */
+    .fil-p:not(.ici):hover .fil-d{background:var(--amb-2)}
+    .fil-p.ici:hover .fil-d{filter:brightness(.94)}
+    html[data-theme="dark"] .fil-p.ici:hover .fil-d{filter:brightness(1.15)}
+    :is(button.fil-h:not([aria-expanded="true"]),.fil-all):hover{background:var(--line)}
     .vi-card>.vi-nav:hover+*{border-top-color:transparent;background-image:none}
     .cn-use:has(+.cn-use:hover){background-image:none}
     .su-row:has(>button.su-tx:hover){background:var(--amb-2)}

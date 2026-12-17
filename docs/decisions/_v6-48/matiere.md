@@ -256,11 +256,18 @@ capsule 1,07, « Horodater » 1,02, « Relire à voix haute » 1,08, titre du bl
   son repos.
 - « Démarrer » du cycle, « ＋ 1 … » et le métronome : `filter:brightness(.94)` le jour, `1.15` la nuit — le vocabulaire
   de « Démarrer » de session.
+- Le fil de session (A1206), sur tablette et au bureau, répond au survol : une case `.fil-p` éclaire sa forme `.fil-d`
+  de `--amb-2` (la case « ici », un éclat de son aplat, `brightness(.94)` / `1.15`) ; `button.fil-h` (hors état ouvert) et
+  `.fil-all`, gris, montent à `--line`. Le schéma sous le sommaire de l'éditeur (`.eso-fp .fp-tgl`) est posé sur la page :
+  `--line`. La rangée des remarques (`.eso-rev>.eso-row`), sur l'aplat ambré, prend l'ambre un cran plus fort
+  (`color-mix(in oklab,var(--warn) 10%,var(--warn-soft))`, 1,05 → au-dessus du plancher) ; le témoin de famille l'exempte
+  (une rangée sur l'aplat d'un registre se teint de ce registre).
 - `audit-survol` : quatrième témoin par écran (`ECART`, `__svFond`), l'écran de SESSION entre dans la liste (réponse et
   écart ; l'air d'A913 vise les listes hors session — la capsule et la bascule d'un bloc y sont à 0 px, relevé pour le
   chantier « session ») ; le témoin de famille attend `--line` d'une rangée dont le fond AU REPOS est la page (une rangée-carte, `.sess-join`,
   garde `--amb-2`). `SV_FMT` filtre les
-  formats pour itérer.
+  formats pour itérer. La session ouverte par l'écran « session » se termine sans la question avant l'écran suivant
+  (`FIN`) : `openEdit` d'une aide en session attend « Terminer la session et modifier ? » et le harnais restait suspendu.
 
 **Vérifié capable d'échouer** : sur l'application d'avant ce lot, 4 écrans rouges au seul bureau clair (Accueil,
 Bibliothèques, écran d'une aide, session). **Après** : verts.

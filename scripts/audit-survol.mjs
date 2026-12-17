@@ -35,6 +35,7 @@ let ok = 0, ko = 0; const t = (n, c, d) => { if (c) { ok++; console.log('  ✓ '
 const AIR = 4, ECART = 1.10;
 const home = (tab, sec) => `state.view='library';state.homeTab='${tab}';state.meSec=${sec ? `'${sec}'` : 'null'};render();`;
 const ACR = `fiches.find(f=>/Arrêt/.test(f.title)).id`;
+const FIN = 'for(const k in liveSessions)endSession(liveSessions[k]);resetRuntime();';
 const ECRANS = [
   ['Accueil', home('aides')], ['Bibliothèques', home('biblio')], ['Sessions', home('sessions')], ['Moi', home('me')],
   // A990 : « Moi » n'a plus que trois pages (Mes collections, Liens et raccourcis, Alarmes et Journal sont fondues ou parties).
@@ -48,7 +49,10 @@ const ECRANS = [
   ['Veille et IA', home('me') + 'iaSetOpen();'], ['Veille et IA › Réglages détaillés', home('me') + "iaSetOpen('det');"], ['Veille et IA › Réglages de veille', home('me') + "iaSetOpen('veille');"], ['Veille et IA › Éléments suivis', home('me') + "iaSetOpen('els');"],   // A1229 ['Créer', home('aides') + 'openCreateDlg();'], ['Prendre en main', home('aides') + 'openGuide();'],
   ['écran d’une aide', `openRead(${ACR});`],
   // A1349 : la session au bureau — le quai, la colonne Conduite (« ＋ 1 choc », métronome, « Démarrer » du minuteur).
-  ['session', `openRead(${ACR});`, '#sessStart'], ['menu ⋯ d’une aide', `openRead(${ACR});`, '#hdrMore'], ['éditeur d’aide', `openEdit(${ACR});`],
+  ['session', `openRead(${ACR});`, '#sessStart'],
+  /* La session ouverte à l'écran d'avant se TERMINE ici, sans la question : le menu ⋯ est mesuré tel qu'avant la session, et
+     `openEdit` d'une aide en session attend « Terminer la session et modifier ? » (K5) — le harnais restait suspendu. */
+  ['menu ⋯ d’une aide', FIN + `openRead(${ACR});`, '#hdrMore'], ['éditeur d’aide', `openEdit(${ACR});`],
   // A938 : la feuille de réglages d'un minuteur (« Lancé par » à deux étapes), d'un compteur, d'une complication.
   // A997 (lot v6.5) : sous 1000 px l'éditeur s'ouvre sur son sommaire — la rangée vit dans SA section, ouverte d'abord (`SEC`).
   ['éditeur › un minuteur', `openEdit(${ACR}).then(()=>SEC('tools'));`, '.tmr[data-ti="1"] .tmr-b'], ['éditeur › un compteur', `openEdit(${ACR}).then(()=>SEC('tools'));`, '.tmr[data-ci="0"] .tmr-b'],
@@ -154,7 +158,7 @@ for (const F of FORMATS) {
         // Famille : une RANGÉE (large, pas un bouton) dans un menu ou dans la page. Sélectionnée, destructive : hors compte.
         const P = e.parentElement.getBoundingClientRect(), E = e.getBoundingClientRect();
         const rangee = E.width >= 220 && E.width >= P.width * 0.6 && !e.matches('.btn,.chip,[class*="-chip"]');
-        const hors = choisi || e.matches('.danger,' + SEL);
+        const hors = choisi || e.matches('.danger,' + SEL) || !!e.closest('.eso-rev');   // A1349 : une rangée sur l'aplat d'un registre se teinte de ce registre
         if (rangee && !hors) { r.fam = e.closest('.popmenu') ? 'menu' : 'page'; r.teinte = bg; r.attendue = TEINTE[r.fam];
           if (r.fam === 'page' && Math.abs((e === e0 ? avant.L : avant.pL) - TEINTE.Lamb) < .004) r.attendue = TEINTE.surAmb; }   // A1349 : au repos sur la page, le cran suivant
         const B = E, R = document.createRange();
