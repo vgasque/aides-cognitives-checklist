@@ -21,11 +21,12 @@
  * dans les deux sens (non déclaré ET déclaré-absent).
  */
 import { readFileSync } from 'node:fs';
+import { ECHELLES, REGLES, ROLES, PRIMITIVES } from '../design/contrat.mjs';   // A1450 : les échelles viennent du contrat de design
 
 /* L'ÉCHELLE. Toute addition ici est une DÉCISION, et c'est tout l'objet du fichier : la liste ne
    s'édite pas pour faire passer le contrôle, elle s'édite pour acter un palier de plus. */
 // 390 (v5.18, « Créer » en ligne sur l'en-tête d'accueil) est parti en v5.46 : le mot passe sous la pastille (A461).
-const PALIERS = [360, 400, 430, 480, 560, 640, 780, 1000, 1200, 1440];   // 1440 : capsule dans l'en-tête au seul bureau (A354) ; 924 est parti avec la feuille « Consulter » (A367)
+const PALIERS = ECHELLES.paliersMedia;   // A1450 : déclarée dans design/contrat.mjs ;    // 1440 : capsule dans l'en-tête au seul bureau (A354) ; 924 est parti avec la feuille « Consulter » (A367)
 
 /* Exemptions NOMMÉES et MOTIVÉES — comme dans check-type. Une exemption anonyme rouvrirait la porte
    qu'on vient de fermer. (Aucune à ce jour : les douze paliers mesurés se rangent tous dans
@@ -61,7 +62,7 @@ if (nonDeclares.length) {
   ko = 1;
   console.error('\n✗ Palier(s) NON DÉCLARÉ(S) dans l’échelle :');
   for (const p of nonDeclares) console.error(`    ${p}px  (écrit : ${[...trouves.get(p)].join(', ')})`);
-  console.error('  Un palier de plus est une DÉCISION : ajoutez-le à PALIERS ici ET à AGENTS.md,');
+  console.error('  Un palier de plus est une DÉCISION : ajoutez-le à ECHELLES.paliersMedia (design/contrat.mjs),');
   console.error('  ou retirez la media query.');
 }
 if (declaresAbsents.length) {

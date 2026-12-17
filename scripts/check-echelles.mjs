@@ -16,6 +16,7 @@
      deux encres coexistaient, un menu pesait moins qu'une feuille. Un anneau (flou 0) n'est pas une ombre. Exemption
      nommée : l'alarme (`.alert-toast`, son pouls), qui porte l'ombre ambrée de son registre. */
 import { readFileSync } from 'node:fs';
+import { ECHELLES, REGLES, ROLES, PRIMITIVES } from '../design/contrat.mjs';   // A1450 : les échelles viennent du contrat de design
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -23,15 +24,16 @@ const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
 const debut = html.indexOf('<style>');
 const css = html.slice(debut, html.indexOf('</style>')).replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '));
 const ligne = i => html.slice(0, debut + i).split('\n').length;
-const POIDS = new Set(['500', '600', '700', '800', 'inherit']);
-const INTERL = new Set(['1', '1.1', '1.2', '1.3', '1.45', '1.55', 'inherit', 'normal']);
-const LETTRES = new Set(['0', '.07em', '-.01em', '-.02em', 'normal', 'inherit']);
+const POIDS = new Set([...ECHELLES.graisses.map(String), 'inherit']);
+const INTERL = new Set([...ECHELLES.interlignes, 'inherit', 'normal']);
+const LETTRES = new Set([...ECHELLES.interlettrages, 'normal', 'inherit']);
 // Exemptions nommées : un code à saisir ou à recopier (`.auth-code`, `.join-code`, le code de session `.sh-code`) se lit
 // chiffre à chiffre ; la capsule et la pastille d'importance serrée
 // ont été mesurées dans leur boîte (A970, A1201) ; le texte rédigé d'un protocole garde l'interligne de son aide-mémoire.
-const LETTRES_EXEMPT = ['.auth-code', '.sh-code', '.join-code', '#cbTimers .seg-l', '.sst-mv .sst-rg'];
-const INTERL_EXEMPT = ['.md-syn>.hint'];
-const TOKENS = { '11px': '--t-cap', '12px': '--t-meta', '13.5px': '--t-body', '15px': '--t-item', '17.5px': '--t-step', '21px': '--t-step-l', '24px': '--t-val' };
+const LETTRES_EXEMPT = ECHELLES.interlettragesExemptions;
+const INTERL_EXEMPT = ECHELLES.interlignesExemptions;
+/* Les corps et leur token, lus dans le contrat : tout rôle --t-* (A1450). */
+const TOKENS = Object.fromEntries(Object.entries(ROLES).filter(([n]) => /^--t-/.test(n)).map(([n, r]) => [PRIMITIVES[r.clair.split('.')[0]][r.clair.split('.')[1]], n]));
 const hits = [];
 for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
   const sel = m[1].trim().replace(/\s+/g, ' '), body = m[2], at = m.index + m[1].length;
@@ -49,7 +51,7 @@ for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       hits.push(`index.html:${l}  ${sel}  opacity:${v}  → var(--op-off)`);
   }
 }
-const OMBRE_EXEMPT = ['.alert-toast', 'alertPulse', '0%,100%', '50%'];   // l'alarme et les images clés de son pouls
+const OMBRE_EXEMPT = ECHELLES.ombresExemptions;   // l'alarme et les images clés de son pouls
 const coupe = v => { const a = []; let p = 0, c = ''; for (const ch of v) { if (ch === '(') p++; if (ch === ')') p--; if (ch === ',' && !p) { a.push(c.trim()); c = ''; } else c += ch; } a.push(c.trim()); return a; };
 for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
   const sel = m[1].trim().replace(/\s+/g, ' '), at = m.index + m[1].length;
@@ -58,7 +60,7 @@ for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     for (const part of coupe(raw.trim())) {
       if (/^(none|inherit|initial)$/.test(part) || /\binset\b/.test(part)) continue;
       if (prop.startsWith('--shadow-')) {
-        for (const c of part.matchAll(/rgba?\(([^)]*)\)/g)) if (!/^\s*20\s*,\s*24\s*,\s*29\s*,/.test(c[1]))
+        for (const c of part.matchAll(/rgba?\(([^)]*)\)/g)) if (!new RegExp('^\\s*' + PRIMITIVES.ombre.encre.split(',').join('\\s*,\\s*') + '\\s*,').test(c[1]))
           hits.push(`index.html:${l}  ${sel}  ${prop}:${part}  → une seule encre, rgba(20,24,29,…) (A1338)`);
         continue;
       }

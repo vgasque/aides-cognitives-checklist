@@ -7,6 +7,7 @@
    Périmètre : le <style> du monofichier. Les sélecteurs (#id) ne peuvent pas déclencher : seule
    la VALEUR d'une déclaration est inspectée. Le JS (PALETTE des catégories) reste hors champ. */
 import { readFile } from 'node:fs/promises';
+import { ECHELLES, REGLES, ROLES, PRIMITIVES } from '../design/contrat.mjs';   // A1450 : les échelles viennent du contrat de design
 
 const ROOT = decodeURIComponent(new URL('../', import.meta.url).pathname);
 const html = await readFile(ROOT + 'index.html', 'utf8');
@@ -37,12 +38,9 @@ let css = m[1]
      ils ne portent aucune sémantique de registre et ne suivent aucun token ;
    · les teintes de l'ALERTE de minuteur (ombre brune et halo pulsé), qui ne sont dérivées d'aucun
      token existant — les tokeniser reviendrait à inventer un token pour un seul usage. */
-const EXEMPT_RGB = new Set([
-  '0,0,0',            // ombres
-  '255,255,255',      // voiles clairs, surbrillances
-  '50,35,0',          // .alert-toast : ombre portée brune
-  '242,176,28',       // .alert-toast : halo de la pulsation (toastPulse)
-]);
+/* A1450 : la liste vit dans le contrat (ECHELLES.rgbLibres) — 0,0,0 ombres ; 255,255,255 voiles clairs, surbrillances ;
+   50,35,0 l'ombre portée brune de .alert-toast ; 242,176,28 le halo de sa pulsation (toastPulse). */
+const EXEMPT_RGB = new Set(ECHELLES.rgbLibres);
 
 /* Blocs de tokens, gardés BRUTS pour le contrôle de la barre système plus bas : c'est la seule
    partie du fichier dont une valeur doive être RELUE, et non seulement autorisée. */

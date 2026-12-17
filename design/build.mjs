@@ -14,6 +14,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { docLangage } from './contrat-lib.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'design', 'ds');
@@ -391,4 +392,10 @@ writeFileSync(join(OUT, 'tokens', 'tokens.css'),
   `/* Tokens extraits de index.html (source de vérité) — ne pas éditer ici. */\n${rootTokens}\n\n/* Thème sombre */\n${darkTokens.replace('html[data-theme="dark"]', '[data-theme="dark"]')}\n\n/* Palette des catégories (PALETTE, index.html) */\n:root{${PALETTE.map((c, i) => `--cat-${i + 1}:${c}`).join(';')}}\n`);
 console.log('  ✓ tokens/tokens.css');
 
+/* A1454 — LA DOC DE LANGAGE, GÉNÉRÉE DEPUIS LE CONTRAT (design/contrat.mjs) : design/LANGAGE.md (versionnée, gardée par
+   `check-contrat` dans `npm run check`) et sa copie dans ds/ (envoyée au projet distant avec le reste). */
+{ const doc = docLangage();
+  writeFileSync(join(ROOT, 'design', 'LANGAGE.md'), doc);
+  writeFileSync(join(OUT, 'LANGAGE.md'), doc);
+  console.log('  ✓ LANGAGE.md (design/ et ds/) — depuis design/contrat.mjs'); }
 console.log(`\nGénéré dans design/ds/ — ${cards.length} fiches + tokens.css`);

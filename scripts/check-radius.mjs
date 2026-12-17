@@ -9,6 +9,7 @@
    L'ÉCHELLE A ÉTÉ CHOISIE SUR LA DISTRIBUTION RÉELLE, pas dans l'abstrait : elle garde les trois
    valeurs des tokens existants et n'a demandé qu'un déplacement de ≤ 2 px sur les autres. */
 import { readFileSync } from 'node:fs';
+import { ECHELLES, REGLES, ROLES, PRIMITIVES } from '../design/contrat.mjs';   // A1450 : les échelles viennent du contrat de design
 const SRC = new URL('../index.html', import.meta.url);
 const html = readFileSync(SRC, 'utf8');
 const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
@@ -22,7 +23,7 @@ const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
    carrelées à joint 3 px », doctrine v4.13.0 — les arrondir à 8 en ferait des tuiles au lieu
    d'un tableau compact), les barres de 3-4 px de haut, et le surlignage inline. Un système ne
    légifère pas sur ce qu'il n'a pas regardé ; on garde donc le cran de FILET, et on le dit. */
-const ECHELLE = [3, 8, 10, 12, 14, 999];
+const ECHELLE = ECHELLES.rayons;   // A1450 : déclarée dans design/contrat.mjs
 /* EXEMPTIONS — nommées par leur sélecteur et MOTIVÉES, comme dans `check-type` : une exemption
    anonyme rouvrirait la porte qu'on vient de fermer. (Aucune à ce jour.) */
 const EXEMPT = [];
@@ -45,7 +46,7 @@ if (mauvais.length) {
   console.error(`✗ check-radius : ${mauvais.length} rayon(s) hors échelle (${ECHELLE.join(' · ')} px).`);
   mauvais.slice(0, 12).forEach(x => console.error(`   ligne ${x.ligne} — ${x.n}px — ${x.txt}`));
   if (mauvais.length > 12) console.error(`   … +${mauvais.length - 12} autres`);
-  console.error('   Ajouter une valeur à l’échelle est une DÉCISION : la porter ici ET dans AGENTS.md.');
+  console.error('   Ajouter une valeur à l’échelle est une DÉCISION : la porter dans design/contrat.mjs (ECHELLES.rayons).');
   process.exit(1);
 }
 const total = (css.match(/border-radius:/g) || []).length;

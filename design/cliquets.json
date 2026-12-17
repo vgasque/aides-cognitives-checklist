@@ -1,0 +1,17 @@
+{
+  "rayonsBruts": 163,
+  "matiereRecopiee": {
+    "bouton": 6,
+    "puce": 6,
+    "segmente": 1,
+    "carte": 42,
+    "feuille": 0,
+    "notice": 1,
+    "champ": 2
+  },
+  "etatsManquants": [
+    "puce:.catchip:appui",
+    "puce:.scopebtn:appui"
+  ],
+  "pointerSansSurvol": 72
+}
