@@ -838,7 +838,7 @@ const G=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   const d=state.draft;
   setList(d,'confirmation',['Un critère','Deux']);renderEditor();await __acCalme(450);
   /* On mesure la RÈGLE, pas l'intention : encre, fond et curseur des deux boutons que l'utilisateur
-     nomme (le ✕ d'une étape — le seul qui soit ROUGE au repos, donc celui où la spécificité pouvait
+     nomme (le ✕ d'une étape — rouge au repos jusqu’à A1378, donc celui où la spécificité pouvait
      échouer — et le B d'une ligne de liste). Et l'on vérifie le RETOUR à l'identique : le dégrisage
      est structurel (`:disabled` disparaît avec l'attribut), il ne doit rien laisser derrière. */
   const cs=e=>e?{c:getComputedStyle(e).color,bg:getComputedStyle(e).backgroundColor,
@@ -858,8 +858,10 @@ const G=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   const apres=lire();
   return {avant,pendant,apres,attenduBg};});
 
-t('« Supprimer le bloc » est ROUGE au repos (le contrôle rencontre son cas)',
-  G.avant.stepDel.c!==G.pendant.stepDel.c, `${G.avant.stepDel.c} → ${G.pendant.stepDel.c}`);
+/* A1378 (v6.48, E6/I9 — amende A1294 § 4 ; témoin retourné) : « Supprimer le bloc » n'est plus rouge au repos, il est à
+   l'encre --ink-2 ; le grisé du déplacement se voit donc à son FOND (--amb-2) et à son curseur, plus à son encre. */
+t('« Supprimer le bloc » est neutre au repos (A1378), et le déplacement le grise visiblement (fond)',
+  G.avant.stepDel.bg!==G.pendant.stepDel.bg, `${G.avant.stepDel.c}/${G.avant.stepDel.bg} → ${G.pendant.stepDel.c}/${G.pendant.stepDel.bg}`);
 t('pendant un déplacement, le ✕ et le B sont grisés',
   G.pendant.stepDel.bg===G.attenduBg&&G.pendant.bold.bg===G.attenduBg, JSON.stringify(G.pendant));
 t('… avec le curseur « interdit »',
