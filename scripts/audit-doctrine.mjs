@@ -2384,7 +2384,7 @@ await sec('BANDEAU · il ne porte plus que l’exception', async () => {
       /* v5.6 (A14) : la pilule de mode a cédé la place au SUR-TITRE, dans la zone d'identité. A920 (témoin réécrit) :
          le sur-titre ne dit plus « Session » (il pouvait rester masqué sur une aide sans catégorie) — le témoin de crise
          lit donc l'énoncé du mode là où il vit désormais, la capsule (« ● Session »). */
-      pilule:!!Runtime.started&&/● Session/.test((document.getElementById('cbTimers')||{}).textContent||'')});
+      pilule:!!Runtime.started&&/Session/.test((document.getElementById('cbTimers')||{}).textContent||'')});
     state.previewFrom='edit';render();await __acCalme(400);
     const ess=Object.assign(lire(),{hach:getComputedStyle(document.querySelector('header.bar'),'::before').opacity,
       cls:document.querySelector('header.bar').classList.contains('ess')});

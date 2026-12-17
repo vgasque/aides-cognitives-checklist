@@ -71,9 +71,10 @@ function nomsPasses(fn) {
 
 const fautes = [];
 let verifies = 0, dynamiques = 0;
-for (const fn of ['uiIcon', 'headerIcon']) {
-  const t = table(fn);
+for (const fn of ['uiIcon', 'headerIcon', 'pic']) {
+  const t = table(fn === 'pic' ? 'uiIcon' : fn);   // A1414 : `pic(nom)` est `uiIcon(nom)` posé dans le texte — même table
   if (!t) { fautes.push({ ligne: 0, msg: `table de ${fn}() introuvable — le contrôle ne mesure plus rien` }); continue; }
+  if (fn === 'pic') { for (const { nom, ligne } of nomsPasses(fn)) { verifies++; if (!t.has(nom)) fautes.push({ ligne, msg: `pic('${nom}') — ce nom n'est PAS dans la table de uiIcon` }); } continue; }
   for (const [k, v] of t)
     if (v === "''" || v === '""') fautes.push({ ligne: 0, msg: `${fn}() : l'entrée « ${k} » a un tracé VIDE` });
   const passes = nomsPasses(fn);
@@ -128,6 +129,42 @@ const EXEMPT_TABLE = new Map([
   if (fantomes.length) {
     console.log(`\n✗ check-icons : ${fantomes.length} entrée(s) de table jamais consommée(s) :`);
     fantomes.forEach(m => console.log('   ' + m));
+    process.exit(1);
+  }
+}
+/* SENS 4 (A1414, v6.48) — AUCUN PICTOGRAMME ÉCRIT EN CARACTÈRE. Vingt-deux pictogrammes vivaient en texte (◎ ⇣ ▤ ⇄ ⠿
+   ＋ ▲ ● ★ ⏱ ◆ ≡ ▶ ↺ …) : aucun n'est dans les polices embarquées, six polices de repli les dessinaient, chacune à sa
+   graisse et à sa taille — l'écran paraissait assemblé (constat T1 de l'audit v6.48). Chacun a désormais un tracé dans
+   la table ; ce contrôle empêche le retour du caractère.
+   (a) LISTE FERMÉE : ces points de code ne paraissent plus nulle part hors commentaire. Une ligne qui en a besoin COMME
+       TEXTE (une regex qui reconnaît la puce d'un texte collé) le dit sur place : `picto-texte` dans son commentaire.
+   (b) LA PLACE D'UN PICTOGRAMME : un `aria-hidden="true">X<`, un `ic:'X'`, un `g:'X'` ou un `content:"X"` fait d'un
+       seul signe hors des polices (△ ⚠ ✓ ⌘ …) est un pictogramme en caractère, quel que soit le signe. Les touches
+       de clavier (`<kbd>`, `⌘K`) sont du texte : elles portent `kbd`/`kc` sur la ligne, ou sont exemptées ici.
+       Ce que (b) ne voit pas : un signe accolé à un mot (« △ À relire » dans une phrase) — c'est un MOT marqué de
+       son registre, que l'auteur garde (A1414 § « ce qui reste du texte »). */
+{
+  const garde = s => s.replace(/[^\n]/g, ' ');
+  const nu = html.replace(/\/\*[\s\S]*?\*\//g, garde).replace(/<!--[\s\S]*?-->/g, garde)
+    .replace(/(^|[^:'"`\\])\/\/[^\n]*/g, (m, a) => a + garde(m.slice(a.length)));
+  const brut = html.split('\n'), L = nu.split('\n');
+  const BANNIS = [...'◎⇣▤⇄⇆⠿＋＃▸★⏱◆◇≡▶↺▲●○■▪✕▣↧⛶⏸⋯▾⌄⌃↗↵↩№'];
+  const HORS_POLICE = /[\u2190-\u21FF\u2300-\u23FF\u2460-\u27BF\u2B00-\u2BFF\uFF01-\uFF0F\u00D7]/u;
+  const DANS_POLICE = new Set([...'←↑→↓']);   // A1415 : ajoutés aux sous-ensembles embarqués
+  const PLACES = [/aria-hidden="true">\s*([^<\s]{1,2})\s*</g, /\bic:\s*'([^']{1,2})'/g, /\bg:\s*'([^']{1,2})'/g, /content:\s*["']([^"']{1,3})["']/g];
+  const vus = [];
+  L.forEach((l, i) => {
+    if (brut[i].includes('picto-texte')) return;
+    for (const c of BANNIS) if (l.includes(c)) vus.push(`index.html:${i + 1}  « ${c} » — pictogramme écrit en caractère : uiIcon/pic (table), ou « + » pour un plus`);
+    if (/<kbd|class="kc"/.test(l)) return;
+    for (const r of PLACES) for (const m of l.matchAll(r))
+      if ([...m[1]].some(c => HORS_POLICE.test(c) && !DANS_POLICE.has(c)) && !/^⌘/.test(m[1]))
+        vus.push(`index.html:${i + 1}  « ${m[1].trim()} » à la place d'un pictogramme (${m[0].slice(0, 40)}) — un tracé de la table`);
+  });
+  if (vus.length) {
+    console.log(`\n✗ check-icons : ${vus.length} pictogramme(s) écrit(s) en caractère (A1414) :`);
+    vus.forEach(v => console.log('   ' + v));
+    console.log('\n  Un caractère pictogramme sort d\'une police de repli : dessin, graisse et taille changent d\'un appareil à l\'autre.\n');
     process.exit(1);
   }
 }
