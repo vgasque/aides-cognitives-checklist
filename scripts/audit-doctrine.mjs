@@ -5959,12 +5959,14 @@ await sec('v5.6 · « ＋ Ajouter » depuis un champ focalisé', async () => {
   await page.evaluate(async()=>{const w=m=>new Promise(x=>setTimeout(x,m));
     const f=fiches.find(x=>/Anaphylaxie/.test(x.title));await openEdit(f.id);await w(800);});
 
-  const essai=async(nom,selChamp,selBtn,compte)=>{
+  const essai=async(nom,selChamp,selBtn,compte,dessus)=>{
     const av=await page.evaluate(compte);
-    const ch=page.locator(selChamp).last();
+    /* A1307 : `dessus` — le champ focalisé est AU-DESSUS du bouton (premier champ, dernier bouton) : c'est là que ses
+       outils, en se refermant, déplacent le bouton. Champ dessous, rien ne bouge et le témoin restait vert sur le défaut. */
+    const ch=dessus?page.locator(selChamp).first():page.locator(selChamp).last();
     await ch.scrollIntoViewIfNeeded();await ch.click();
     await page.keyboard.type('ZZ');await calme(page, 150);
-    const b=page.locator(selBtn).first();
+    const b=dessus?page.locator(selBtn).last():page.locator(selBtn).first();
     await b.scrollIntoViewIfNeeded();await b.click();await calme(page, 400);
     const ap=await page.evaluate(compte);
     t(`${nom} : la ligne est AJOUTÉE malgré le focus dans un champ`, ap===av+1, `${av} → ${ap}`);
@@ -5977,9 +5979,9 @@ await sec('v5.6 · « ＋ Ajouter » depuis un champ focalisé', async () => {
   for(const [nom,k] of [['surveillances','verify'],['quand l\'utiliser','confirmation'],
                         ['références','sources'],['diagnostics différentiels','differentials'],
                         ['repères posologiques','posology']]){
-    // A1306 : l'Anaphylaxie d'exemple a des groupes — « Quand l'utiliser » ajoute alors par le « ＋ » d'un groupe.
-    await essai(nom,`textarea[data-key="${k}"]`,k==='confirmation'?`[data-add="${k}"],[data-egcrit]`:`[data-add="${k}"]`,
-      new Function('return edList(state.draft,"'+k+'").length'));
+    // A1306 : l'Anaphylaxie d'exemple a des groupes — « Quand l'utiliser » ajoute alors par le « ＋ » d'un groupe (A1307 : le dernier, sous le champ).
+    await essai(nom,k==='confirmation'?`.li-cr textarea[data-key="${k}"]`:`textarea[data-key="${k}"]`,k==='confirmation'?`[data-add="${k}"],[data-egcrit]`:`[data-add="${k}"]`,
+      new Function('return edList(state.draft,"'+k+'").length'),k==='confirmation');
   }
   await essai('« Ne pas oublier »','.ed-forget input:not([disabled])','[data-fgadd]',
     ()=>forgetAll(state.draft).length);
@@ -20493,6 +20495,54 @@ await sec('A1299 · feuille du bas qui défile : tirée par sa tête seulement',
   if(!r){console.log('  · A1299 : moteur sans constructeur Touch, contrôle sauté');await page.close();return;}
   t('A1299 · feuille longue : un glissé vers le bas dans le contenu (le corps défile, pas la carte) ne la ferme pas, la tête la ferme',r.defile&&r.corpsLong&&r.teteLong,JSON.stringify(r));
   t('A1299 · feuille courte : un champ actif retient le corps, sans lui le corps tire encore',r.court&&r.champ&&r.corpsCourt,JSON.stringify(r));
+  await page.close();
+});
+/* ══ v6.47 · A1307-A1313 — LES CRITÈRES D'ENTRÉE AU DOIGT ══════════════════════════════════════
+   L'audit d'ergonomie des critères (16/12/2026). Un toucher RÉEL partout : un `.click()` programmatique ne fait ni le
+   focus qui ouvre la rangée, ni la suppression du `click` par Chromium sur un champ dont le `pointerdown` est annulé —
+   les deux défauts que cette section garde. */
+await sec('v6.47 · A1307-A1313 — critères d’entrée : viser au doigt, sélection, clavier, lecture, retour d’« Essayer »', async () => {
+  const page = await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  await page.evaluate(async()=>{const f=fiches.find(x=>/Anaphylaxie/.test(x.title));await openEdit(f.id);await __acCalme(600);edSecSet('entry');await __acCalme(300);});
+  const L=()=>page.evaluate(()=>listItems(state.draft,'confirmation').map(x=>(x.grp?'#':'')+x.do).join('|'));
+  const tape=async loc=>{await loc.scrollIntoViewIfNeeded();const b=await loc.boundingBox();await page.touchscreen.tap(b.x+Math.min(20,b.width/2),b.y+Math.min(10,b.height/2));await calme(page,300);};
+  // A1307 : pendant un déplacement, toucher le TEXTE d'un critère vise ; « Poser ici » pose.
+  await page.evaluate(async()=>{const L=listItems(state.draft,'confirmation');state.edGrab={kind:'l',key:'confirmation',i:L.findIndex(x=>/Bronchospasme/.test(x.do))};renderEditor();await __acCalme(300);});
+  await tape(page.locator('.li-cr textarea[data-key="confirmation"]').first());
+  const pose=page.locator('[data-glpose]');const vise=await pose.count();
+  if(vise)await pose.first().tap();await calme(page,300);
+  const l1=await L();
+  t('A1307 · déplacement au doigt : toucher le texte d’un critère vise (« Poser ici »), et la pose range le critère dans le groupe touché',
+    vise>0&&/^#[^|]*\|Bronchospasme/.test(l1)&&await page.evaluate(()=>!state.edGrab), l1);
+  // A1310 : sélection — toucher deux textes coche, aucun champ ne prend le focus ; « Déplacer vers… » › « Sans groupe ».
+  await tape(page.locator('[data-crsel]'));
+  const tas=page.locator('.li-cr textarea[data-key="confirmation"]');
+  await tape(tas.nth(1));await tape(tas.nth(3));
+  const sel=await page.evaluate(()=>({n:state.crSel&&state.crSel.ids.length,foc:document.activeElement&&document.activeElement.tagName}));
+  t('A1310 · en sélection, toucher le texte d’un critère le coche, sans ouvrir de champ', sel.n===2&&sel.foc!=='TEXTAREA', JSON.stringify(sel));
+  await tape(page.locator('[data-crmv]'));
+  await tape(page.locator('.popmenu .mm-row').filter({hasText:'Sans groupe'}).first());
+  const l2=await L();
+  t('A1308 · « Déplacer vers… › Sans groupe » met les critères avant le premier groupe', /^[^#|][^|]*\|[^#|][^|]*\|#/.test(l2), l2);
+  const lu=await page.evaluate(()=>entryLignes(entryOf(state.draft)).some(x=>x.hg));
+  t('A1309 · des critères sans groupe à côté de groupes reçoivent le titre « Sans groupe » en lecture', lu);
+  // A1312 : Entrée au bout d'un critère crée le suivant dans le même groupe, ⌫ dans le vide le retire.
+  const n0=await page.evaluate(()=>listItems(state.draft,'confirmation').length);
+  const c0=page.locator('.li-cr textarea[data-key="confirmation"]').first();await c0.focus();await page.keyboard.press('End');await page.keyboard.press('Enter');await calme(page,300);
+  const n1=await page.evaluate(()=>[listItems(state.draft,'confirmation').length,document.activeElement&&document.activeElement.dataset.idx]);
+  await page.keyboard.press('Backspace');await calme(page,300);
+  const n2=await page.evaluate(()=>[listItems(state.draft,'confirmation').length,document.activeElement&&document.activeElement.dataset.idx]);
+  t('A1312 · Entrée au bout d’un critère en crée un, le curseur y passe ; ⌫ dans le vide le retire et remonte', n1[0]===n0+1&&n1[1]==='1'&&n2[0]===n0&&n2[1]==='0', JSON.stringify([n0,n1,n2]));
+  // A1313 : « Essayer » puis retour : la page revient à la hauteur d'où l'on est parti.
+  await page.evaluate(()=>{document.activeElement&&document.activeElement.blur();scrollTo(0,300);});await calme(page,200);
+  const y0=await page.evaluate(()=>scrollY);
+  const pv=page.locator('#hdrPreview');const bb=await pv.boundingBox();await page.touchscreen.tap(bb.x+bb.width/2,bb.y+bb.height/2);await calme(page,600);
+  const vue=await page.evaluate(()=>state.view);await page.goBack();await calme(page,600);
+  const ret=await page.evaluate(()=>[state.view,Math.round(scrollY)]);
+  t('A1313 · retour d’« Essayer » (retour système) : l’éditeur revient à la même hauteur', vue==='read'&&ret[0]==='edit'&&Math.abs(ret[1]-y0)<=2&&y0>100, JSON.stringify({y0,vue,ret}));
   await page.close();
 });
 const bilanSec=sec.bilan();

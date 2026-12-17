@@ -6684,8 +6684,8 @@
   .le-grp>.le-sg{margin:0;padding:12px 0 0;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   .list-edit .li .crg-ctl{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;padding-bottom:8px}
   .list-edit .li .li-grab~.crg-ctl{padding-left:40px}
-  .list-edit .le-grp :is(.crg-off,.crg-tout){flex:none;min-height:40px;padding:0 8px;border:0;border-radius:var(--r-2);background:none;color:var(--ink-2);font:inherit;font-size:var(--t-body);font-weight:600}
-  .list-edit .le-grp :is(.crg-off,.crg-tout):hover{background:none;text-decoration:underline}
+  .list-edit .le-grp :is(.crg-off,.crg-tout,.crg-pick){flex:none;min-height:40px;padding:0 8px;border:0;border-radius:var(--r-2);background:none;color:var(--ink-2);font:inherit;font-size:var(--t-body);font-weight:600}
+  .list-edit .le-grp :is(.crg-off,.crg-tout,.crg-pick):hover{background:none;text-decoration:underline}
   .le-grp>:is(.crg-foot,.crg-gf){display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
   .le-grp>:is(.crg-foot,.crg-gf)>.add-line{flex:1;width:auto;border-top:0}
   .le-grp>.crg-gf{padding-left:18px;box-shadow:inset 2px 0 0 var(--line-strong)}
@@ -6698,6 +6698,31 @@
   .list-edit .li:focus-within .li-vr,.list-edit .li:not(:focus-within) input.li-val{display:none}
   .list-edit .li input.li-val{flex:1 1 100%;order:2;font-weight:700}
   .add-line.crg-add{font-weight:600}
+  /* A1311 — la valeur d'un critère dans la ligne d'outils, bordée (elle était un texte gris sans bord, sur sa propre ligne) ;
+     « Déplacer… » à côté ; le ✕ s'écarte. L'en-tête n'a plus de ligne d'outils : « ⋯ » vit avec sa règle. */
+  .list-edit .li .li-tools input.li-val{flex:1 1 120px;order:0;min-width:0;min-height:40px;margin:0;padding:0 10px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--work);font-size:16px;font-weight:700}
+  .list-edit .li .li-tools input.li-val:focus{margin:0;padding:0 10px}
+  .list-edit .li.li-cr .li-tools{align-items:center}
+  .list-edit .li.li-cr .li-tools .del{margin-left:8px}
+  .ed-ic.crg-mv{width:auto;padding:0 10px;font-size:var(--t-body);font-weight:600}
+  .list-edit .li .crg-ctl .crg-more{margin-left:auto}
+  .le-grp>.crg-gf>.add-line.crg-addc{flex:none}
+  .le-grp>.crg-foot{flex-wrap:wrap;column-gap:16px}
+  .le-grp>.crg-foot>.add-line{flex:1 1 100%}
+  .le-grp>.crg-foot>.crg-tout{margin-left:auto}
+  /* A1310 — la sélection de critères : une case ronde à la place de la poignée, la rangée choisie teintée, la barre collée en bas. */
+  .crs-ck{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border:2px solid var(--ctl-line);border-radius:50%;background:var(--work);color:var(--work);cursor:pointer}
+  .crs-ck[aria-checked="true"]{background:var(--act);border-color:var(--act);color:var(--on-primary)}
+  .crs-ck[aria-checked="mixed"]{background:var(--primary-200);border-color:var(--act);color:var(--act)}
+  .crs-ck:disabled{opacity:var(--op-off);cursor:default}
+  .list-edit.le-sel-on .li.li-cr{cursor:pointer}
+  .list-edit .li.li-sel{background:var(--primary-100);border-radius:var(--r-2)}
+  .crs-bar{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--r-3);background:var(--work);box-shadow:var(--shadow-menu)}
+  .crs-n{flex:1;margin:0;font-size:var(--t-body);font-weight:600}
+  .crs-acts{flex:1 1 100%;display:flex;gap:8px}
+  .crs-acts .btn{flex:1 1 0;min-width:0}
+  /* A1309 — en lecture, le hors-groupe titré à côté d'un groupe : un titre sans pastille (il n'a pas de règle). */
+  .crg.crg-hg>.crg-h .crg-t{color:var(--ink-2)}
   .list-edit.le-vide .le-grp>.li{display:none}
   .list-edit.bare.le-vide>label{display:none}
   .list-edit.le-vide .le-grp{border:1px dashed var(--primary-200)}

@@ -1,5 +1,29 @@
 # Journal des modifications
 
+## [6.47.0] — 2026-12-16
+Les critères d'entrée au doigt, en lot et au clavier (A1307-A1313, `docs/decisions/lot-v6-47.md`), à la suite de
+l'audit d'ergonomie des critères (téléphone, tablette, bureau). Rien à faire sur le serveur ; rien ne change dans le
+modèle.
+
+- **Bug corrigé — le premier clic compte** : avec un critère en cours de frappe, « ＋ Ajouter un critère », « ＋ Ajouter
+  un groupe « ou » », « Dégrouper » et « Tout dégrouper » perdaient leur premier clic (la rangée refermait ses outils et
+  le bouton remontait sous le pointeur).
+- **Bug corrigé — déplacer au doigt** : pendant un déplacement, toucher le texte d'un critère vise la destination
+  (« Poser ici ») ; à la souris, il pose. Le champ ne s'ouvre plus sous le doigt.
+- **« Déplacer vers… »** : dans les outils d'un critère, un menu des groupes (« Sans groupe », chaque groupe,
+  « Nouveau groupe « ou » »). Le « ⋯ » d'un groupe propose « Dégrouper » et « Supprimer le groupe et ses critères ».
+- **Sélection** : « Sélectionner » au pied de la liste (ou Maj-clic, ⌘-clic au bureau) ; une case par critère et par
+  groupe ; une barre « Grouper · Déplacer vers… · Supprimer ». ↶ annule chaque action.
+- **Clavier** : Entrée crée le critère suivant dans le même groupe, ⌫ retire un critère vide ou le recolle, ↑ ↓
+  changent de ligne, ⌥↑ ⌥↓ déplacent (un titre emporte son groupe), ⌘Z défait le geste entier.
+- **Messages** : une suppression ou un dégroupage dit ce qui part (le critère, la règle du groupe) et que ↶ annule.
+- **Lecture** : des critères hors groupe à côté de groupes sont titrés « Sans groupe » (carte, journal, Page).
+- **Finitions** : les outils d'un critère sur une ligne (valeur, **B**, Déplacer…, ✕) ; un groupe neuf ne crée plus
+  de critère vide ; le retour d'« Essayer » revient à la même hauteur de l'éditeur, section comprise au téléphone.
+- **Témoins** : `tests.html` (`entryLignes`, `entryVers`, `entryNomGrp`) ; `audit-doctrine` : le témoin du vol de clic
+  focalise désormais un champ AU-DESSUS du bouton (il restait vert sur le défaut), section « v6.47 · A1307-A1313 » au
+  toucher réel. Les deux vus rouges, correctif neutralisé. WebKit non joué dans cet environnement.
+
 ## [6.46.1] — 2026-12-16
 Les groupes de critères se défont et se déplacent (A1306, `docs/decisions/lot-v6-46-1.md`), d'après les retours sur la
 v6.46.0. Rien à faire sur le serveur ; rien ne change dans le modèle.
@@ -398,17 +422,3 @@ validés par l'auteur sur planches. Rien à faire sur le serveur ; aucun changem
 - **En question** : ⌘Z défait encore une lettre à la fois pendant la frappe (constat 1), en attente de l'avis de
   l'auteur.
 - **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone ou un iPad réels.
-
-## [6.38.2] — 2026-12-14
-Chasse aux bugs du 14/12/2026 (A1259-A1260, `docs/decisions/lot-v6-38-2.md`). Deux défauts reproduits et mesurés,
-puis corrigés ; rien à faire sur le serveur ; aucun changement du modèle.
-
-- **Le nom d'une complication n'est plus coupé dans le quai** des téléphones à texte agrandi : « Bronchospasme »
-  (Anaphylaxie d'exemple) perdait ses dernières lettres à 360 et 375 px et 130 %, et à 320 px et 115 %. Au dernier
-  cran, « Horodater » garde la largeur de son mot et le nom prend le reste.
-- **« ＋ Créer » ne sort plus de l'écran** à 320 px et 130 %, quand l'accueil est filtré sur « Aides » : les deux
-  boutons de la rangée du haut se resserrent, sans perdre de hauteur.
-- **Reste à arbitrer** : à 320 px et 130 %, « Bronchospasme » reste coupé — les quatre mots du quai demandent 13 px de
-  plus qu'il n'y en a ; aucune correction ne tient sans revenir sur une décision (césure, mot de « Tout voir », cible
-  de 44 px, ou nom court de l'exemple).
-- **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone réel.

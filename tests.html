@@ -946,8 +946,9 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
      eq('entryRegleTxt (A1305) : la règle en mots, M compté sur les lignes écrites',
        [A.entryRegleTxt({r:'tous'}),A.entryRegleTxt({r:'un'}),A.entryRegleTxt(E.groupes[1].h.grp,3),A.entryRegleTxt({r:'tranche'}),A.entryRegleTxt({r:'score',s:'≥ 3'}),A.entryRegleTxt({r:'score'})].join('|'),
        'Tous|Un seul suffit|Au moins 2 parmi 3|Selon la tranche|Score\u00a0· ≥ 3|Score');
-     eq('entryLignes (A1305) : « ou » entre deux groupes, jamais entre le hors-groupe et le premier',
-       A.entryLignes(E).map(x=>x.ou?'ou':x.gh?'G':x.g?'g':'c').join(''),'cGggouGggg');
+     eq('entryLignes (A1305, A1309) : « ou » entre deux groupes, jamais entre le hors-groupe et le premier ; le hors-groupe est titré',
+       A.entryLignes(E).map(x=>x.hg?'H':x.ou?'ou':x.gh?'G':x.g?'g':'c').join(''),'HcGggouGggg');
+     eq('entryLignes (A1309) : sans groupe, aucun titre « Sans groupe »', A.entryLignes(A.entryGroupes([{do:'a'},{do:'b'}])).map(x=>x.hg?'H':'c').join(''), 'cc');
      /* Lot v6.46.1 — A1306 : dégrouper, déplacer un groupe entier, l'interstice qui dit son groupe. */
      const T=L=>L.map(x=>x.grp?'#'+(x.do||'_'):x.do).join(' ');
      const L0=[{do:'h'},{do:'A',grp:{r:'tous'}},{do:'a1'},{do:'a2'},{do:'B',grp:{r:'un'}},{do:'b1'}];
@@ -957,6 +958,12 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
      eq('entryDegrouper (A1306) : l’en-tête part, ses critères rejoignent « Sans groupe » dans leur ordre', T(A.entryDegrouper(L0,4))+' / '+T(A.entryDegrouper(L0,1)), 'h b1 #A a1 a2 / h a1 a2 #B b1');
      eq('… le dernier groupe retiré rend la liste à plat ; un critère n’est pas un en-tête', T(A.entryDegrouper(A.entryDegrouper(L0,4),2))+' / '+T(A.entryDegrouper(L0,2)), 'h b1 a1 a2 / h #A a1 a2 #B b1');
      eq('entryGrpAt (A1306) : l’interstice appartient au groupe d’au-dessus, -1 avant le premier', [0,1,2,4,5,6].map(i=>A.entryGrpAt(L0,i)).join('|'), '-1|-1|1|1|4|4');
+     /* Lot v6.47 — A1308 : « Déplacer vers… », pour un critère ou une sélection. */
+     eq('entryVers (A1308) : à la fin du groupe choisi, dans leur ordre', T(A.entryVers(L0,[L0[5],L0[0]],L0[1])), '#A a1 a2 h b1 #B');
+     eq('… « Sans groupe » : avant le premier en-tête', T(A.entryVers(L0,[L0[3],L0[5]],null)), 'h a2 b1 #A a1 #B');
+     {const N={do:'',grp:{r:'tous'}};
+      eq('… un groupe neuf, posé en dernier ; un en-tête n’est jamais déplacé comme un critère', T(A.entryVers(L0,[L0[2],L0[4]],N)), 'h #A a2 #B b1 #_ a1');}
+     eq('entryNomGrp (A1308) : le titre, sinon « Groupe n »', (()=>{const G=[{grp:{r:'un'}},{do:'**X**',grp:{r:'un'}}];return [A.entryNomGrp(L0,L0[4]),A.entryNomGrp(G,G[0]),A.entryNomGrp(G,G[1])].join('|');})(), 'B|Groupe 1|X');
      {const g=A.migrate({id:'eg2',title:'G',blocks:[],confirmation:['h',{groupe:'A',regle:'tous'},'a1',{groupe:'B',regle:'un'},'b1']});
       const L=A.listItems(g,'confirmation'),ids=L.map(x=>x.id),n0=g.items.length;A.listReorder(g,'confirmation',A.entryDegrouper(L,3));
       const M=A.listItems(g,'confirmation');
