@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-bm+dk8ro+7K/PdU+TIxQAw3qku6IOULzOzaSRJb8lWw='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-becGz0yyCi0CCAF4YP1BcZUXf1sLx6RS38/sRw2FzJo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -7249,14 +7249,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      de liste) se teinte en --amb-2 d'un bord à l'autre, sa case ronde se resserre ; un BOUTON plein ou une pastille
      s'assombrit ; un ONGLET du dock se resserre. La surbrillance du navigateur est coupée là, et là seulement. Au
      pointeur fin, l'appui prend un cran de plus que le survol. Rien ne change au repos ni dans la mise en page. */
-  :is(ol.steps li,.cont-rest,.blk-ver,.pg-btn,.ctg-f,.seg-btn,.hdr-pl,.conf-head,.ov-tgl,.mm-row,.hc-row,.eso-row,.ctg-row,.atyp-link,.tb-tab,.card-open,.sd-key,.fil-p,.fil-all,.cn-btn,.tm-btn,.tm-metro,.cdv-full,.at-find,.btn){-webkit-tap-highlight-color:transparent}
+  :is(ol.steps li,.cont-rest,.blk-ver,.pg-btn,.ctg-f,.seg-btn,.hdr-pl,.conf-head,.ov-tgl,.mm-row,.hc-row,.eso-row,.ctg-row,.atyp-link,.tb-tab,.card-open,.sd-key,.fil-p,.fil-all,.fil-h,.pb-head,.pb-row,.cn-btn,.tm-btn,.tm-metro,.cdv-full,.at-find,.btn){-webkit-tap-highlight-color:transparent}
   :root ol.steps li:active{background:var(--amb-2);transition:none}
   ol.steps li:active .box{transform:scale(.92);transition:none}
-  :is(.cont-rest,.blk-ver,.pg-btn,.ctg-f,.seg-btn,.hdr-pl,.cn-btn,.tm-btn,.tm-metro,.cdv-full,.at-find):active{filter:brightness(.93);transition:none}
-  :is(.conf-head,.ov-tgl,.mm-row,.hc-row,.eso-row,.ctg-row,.atyp-link):active{background:var(--amb-2);transition:none}
+  :is(.cont-rest,.blk-ver,.pg-btn,.ctg-f,.seg-btn,.hdr-pl,.cn-btn,.tm-btn,.tm-metro,.cdv-full,.at-find,.fil-h):active{filter:brightness(.93);transition:none}
+  :is(.conf-head,.ov-tgl,.mm-row,.hc-row,.eso-row,.ctg-row,.atyp-link,.pb-head,.pb-row):active{background:var(--amb-2);transition:none}
   .tb-tab:active{transform:scale(.96);transition:none}
   :is(.dir-row,.hs-wrap):has(.card-open:active){background:var(--amb-2)}
-  @media (hover:hover){:is(ol.steps li,.conf-head,.ov-tgl,.mm-row,.hc-row,.eso-row,.ctg-row,.atyp-link,.btn):active{filter:brightness(.96)}}
+  @media (hover:hover){:is(ol.steps li,.conf-head,.ov-tgl,.mm-row,.hc-row,.eso-row,.ctg-row,.atyp-link,.pb-head,.pb-row,.btn):active{filter:brightness(.96)}}
   .btn:hover{background:var(--amb-2);border-color:var(--ctl-line)}.btn.primary{background:var(--act);color:var(--on-primary);border-color:var(--act);box-shadow:none}.btn.primary:hover{background:var(--act);border-color:var(--act);filter:brightness(1.06)}
   .btn.danger{color:var(--crit);border-color:var(--critical-line)}.btn.danger:hover{background:var(--crit-soft)}
   /* « ✓ Vu » : encre NEUTRE, contour — jamais l'ambre (il appartient à l'alarme qui sonne) ni le
@@ -35011,8 +35011,11 @@ function quaiLateral(){return paysageBas()&&window.innerHeight/zoomF()<420&&stat
    (marque `_iv`), donc jamais contre un doigt qui l'a fait défiler. */
 function filIciVoir(){document.querySelectorAll('.fil-r').forEach(r=>{if(r._iv)return;const w=r.clientWidth;if(!w)return;r._iv=1;
   if(r.scrollWidth<=w+1)return;const ici=r.querySelector('.fil-p.ici');if(!ici)return;
-  const o=r.getBoundingClientRect().left-r.scrollLeft,a=ici.getBoundingClientRect().left-o,
-    z=r.lastElementChild?r.lastElementChild.getBoundingClientRect().right-o:a;
+  /* A1318 : la bande, plus courte depuis que le compte est sur sa ligne, ne pardonne plus l'écart d'échelle — sous le
+     réglage de taille, les boîtes sont mesurées agrandies et `scrollLeft` ne l'est pas : on ramène à l'échelle de la bande. */
+  const R=r.getBoundingClientRect(),k=r.offsetWidth?R.width/r.offsetWidth:1,
+    o=R.left/k-r.scrollLeft,a=ici.getBoundingClientRect().left/k-o,
+    z=r.lastElementChild?r.lastElementChild.getBoundingClientRect().right/k-o:a;
   r.scrollLeft=Math.max(0,Math.min(z+4-w,a-4));
   const fd=()=>r.classList.toggle('fd-l',r.scrollLeft>2);fd();r.addEventListener('scroll',fd,{passive:true});});}
 function syncDock(){
