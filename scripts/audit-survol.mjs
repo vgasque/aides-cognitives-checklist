@@ -27,7 +27,7 @@
    forcerait des gris hors rampe (A1335). Une rangée posée sur la PAGE (`--amb`) se teinte de `--line`, le cran suivant :
    `--amb-2` n'y fait que 1,07 ; sur une carte, `--amb-2` reste la teinte de la famille (amende A914 sur ce point). Et l'écran de SESSION au bureau (quai, colonne Conduite) entre dans la liste : il était né après A914.
    Vérifié capable d'échouer : sur la v6.47, « Horodater », la croix et la structure de l'éditeur sous le plancher. */
-import { serveApp, moteur, amorce, calme } from './harness.mjs';
+import { serveApp, moteur, amorce, calme, ouvrirFiche, demarrerSession, NOM_MOTEUR } from './harness.mjs';
 
 const { port, srv } = await serveApp();
 const br = await moteur().launch();
@@ -190,6 +190,48 @@ for (const F of FORMATS) {
     t(`${nom} : une rangée de page prend --amb-2, une rangée de menu le bleu à 8 %`, !teintes.length, liste(teintes));
     t(`${nom} : le fond survolé s'écarte du repos d'au moins ${ECART}:1 (A1349)`, !faibles.length, liste(faibles));
   }
+  await ctx.close();
+}
+/* A1331 (v6.48) — L'APPUI EN SESSION. Au doigt, 49 contrôles sur 100 ne changeaient rien sous `:active` ; seul retour, le
+   flash cyan du navigateur, et un soignant ganté appuyait deux fois (la seconde touche décochait l'étape). Témoin : en
+   session au téléphone (Anaphylaxie, une étape critique cochée pour que la capsule porte son minuteur), chaque contrôle
+   du bloc en cours, du fil, de la capsule et du quai, `:active` FORCÉ (CDP), change au moins une propriété de lui-même
+   ou de ses enfants, et la surbrillance du navigateur y est coupée. Chromium seul (forcePseudoState est du CDP).
+   Vérifié capable d'échouer : sans `.pb-head`/`.pb-row`/`.fil-h` dans la règle, trois rouges (repères, historique). */
+if (NOM_MOTEUR === 'chromium') {
+  console.log('=== appui en session — 390×844 au doigt (A1331) ===');
+  const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await ctx.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.abort());
+  const page = await ctx.newPage(); page.on('pageerror', e => { ko++; console.log('  ✗ ERREUR PAGE : ' + e.message); });
+  await page.goto(`http://localhost:${port}/index.html`); await amorce(page);
+  await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation-duration:0s!important}' });
+  await ouvrirFiche(page, /Anaphyl/); await demarrerSession(page); await calme(page, 600);
+  await page.evaluate(() => { const li = document.querySelector('.ov-block.cur ol.steps li.crit'); if (li) li.click(); }); await calme(page, 600);
+  const n = await page.evaluate(() => {
+    const g = c => [c.backgroundColor, c.backgroundImage, c.borderTopColor, c.color, c.boxShadow, c.filter, c.opacity, c.transform].join('|');
+    const f = x => g(getComputedStyle(x)) + '/' + g(getComputedStyle(x, '::before'));
+    window.__apEmp = e => [f(e), ...[...e.querySelectorAll('*')].slice(0, 30).map(f)].join('#');
+    let i = 0; const sig = Object.create(null);
+    for (const e of document.querySelectorAll('.ov-block.cur ol.steps li, .ov-block.cur button, .ov-block.cur summary, #sessionDock button, #cbTimers button, #cbTimers [role=button], .fil button')) {
+      const r = e.getBoundingClientRect(); if (!r.width || !r.height || e.closest('[hidden],[inert]') || e.disabled) continue;
+      const k = e.tagName + '.' + (e.getAttribute('class') || ''); if ((sig[k] = (sig[k] || 0) + 1) > 2) continue;
+      e.setAttribute('data-ap-i', i++); e.__apAv = window.__apEmp(e);
+    }
+    return i; });
+  const cdp = await ctx.newCDPSession(page); await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
+  const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
+  const muets = [], cyan = [];
+  for (let i = 0; i < n; i++) {
+    const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: `[data-ap-i="${i}"]` }); if (!nodeId) continue;
+    await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['active'] });
+    const r = await page.evaluate(i => { const e = document.querySelector(`[data-ap-i="${i}"]`); const hl = getComputedStyle(e).webkitTapHighlightColor;
+      return { c: e.getAttribute('class') || e.tagName.toLowerCase(), t: (e.getAttribute('aria-label') || e.textContent).trim().replace(/\s+/g, ' ').slice(0, 30), ch: window.__apEmp(e) !== e.__apAv, hl: !hl || /^rgba\(0, 0, 0, 0\)$|\/ 0\)$|transparent/.test(hl) }; }, i);
+    await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] });
+    if (!r.ch) muets.push(`« ${r.t} » (.${r.c.split(' ').filter(Boolean).join('.')})`);
+    if (!r.hl) cyan.push(`« ${r.t} »`);
+  }
+  t(`session : ${n} contrôles, chacun change sous le doigt (:active)`, n > 10 && !muets.length, `${n} contrôles ; muets : ` + muets.join(' ; '));
+  t('session : la surbrillance du navigateur est coupée là où l’appui est dessiné', !cyan.length, cyan.join(' ; '));
   await ctx.close();
 }
 await br.close(); srv.close();

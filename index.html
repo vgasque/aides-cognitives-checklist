@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-PieIatQQSp/sy0/6UfRmvBeKyzaRz3Ns4xRQ+/19yRY='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-rCNoaVlP6AmdB4byQlYLd2Ue43/HYBuplHuQE7mKnh0='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -478,6 +478,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      séquence. UN seul ambre (--warn et --warn-sys fusionnent en --warn) et UN seul rouge. */
   --ok-rgb:29,122,56;--ok:rgb(var(--ok-rgb));--ok-soft:#e8f2ea;
   --warn:#7a5900;--warn-line:#b45309;--warn-soft:#fbf3dc;
+  --warn-ring:#96690a;   /* A1316 : l'anneau d'une case VIGILANCE — la teinte du mot (78°), 4,86:1 sur blanc, loin du rouge */
   /* L'ÉCLAIR de complication (v5.27.1, A335) : rempli comme l'emoji qu'il remplace, bord foncé. */
   --bolt:#f5b800;--bolt-edge:#8a5200;
   --warn-sys:#fbbf24;--warn-sys-bg:#3c2b06;
@@ -639,7 +640,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   --line:#2c313a;--line-strong:#2c313a;--ctl-line:#6b7480;--ctl-sys:#7c879a;   /* A1334 : le séparateur interne redevient visible (il était PLUS SOMBRE que la carte) */
   --ink:#e6eaf0;--ink-2:#9aa5b3;--ink-3:#6b7480;
   --ok-rgb:111,213,150;--ok:rgb(var(--ok-rgb));--ok-soft:#12241a;   /* A1336 : oklch(.80 .14 152), plus fluo */
-  --warn:#fbbf24;--warn-soft:#2b2005;--warn-line:#b45309;
+  --warn:#fbbf24;--warn-soft:#2b2005;--warn-line:#b45309;--warn-ring:var(--warn);
   --bolt:#fbbf24;--bolt-edge:#f59e0b;
   --crit:#ff7a70;--crit-line:#ff7a70;--crit-soft:#211114;
   --act:#8fb8e8;
@@ -1421,6 +1422,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   }
 
 
+  /* A1332 — L'ANNEAU DE FOCUS DE BASE (complète A237, A914) : 219 règles :focus-visible, toutes attachées à une classe,
+     aucune de base — six commandes de la Conduite (« Démarrer », « ＋ 1 choc », métronome, « Plein écran », son) et les
+     titres de la Page gardaient l'anneau du navigateur (1 px noir collé, 2:1 sur « Démarrer »). Spécificité NULLE
+     (`:where`) : toute règle écrite (rangées à −2 px, quai en --sys-ink à −3 px, champs, `.dlg-ring`) continue de gagner,
+     et tout contrôle neuf naît avec l'anneau. Sur la matière de la Conduite la nuit, l'encre du quai. */
+  :where(button,a[href],summary,select,[tabindex]:not([tabindex="-1"]),[role=button]):focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  :where(html[data-theme="dark"]) :where(.rt-dock.cd,.cdv) :where(button,a[href],summary,select,[tabindex]:not([tabindex="-1"]),[role=button]):focus-visible{outline-color:var(--sys-ink)}
   /* ═══ A518 — CAPSULE, QUAI ET VOLETS EN VERRE CLAIR (refonte « Natif », lot 5 : A503, A510 §1) ═══════════════
      En thème CLAIR seulement, les barres de session prennent la matière des barres flottantes d'iOS — verre ≈ 90 %
      (`--glass`), flou, bord fin, ombre douce — au lieu de la matière système sombre. Les tokens de la matière
@@ -1435,9 +1443,15 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      règle : matière de travail, bord fin, ombre de niveau 2. Le verre ne reste qu'aux onglets, hors session (`--glass`). */
   html:not([data-theme="dark"]) :is(#cbTimers,.sd-in,.ds-card,.rt-dock,.bkr,.cdv){   /* A1204 : la Conduite de la colonne lit l'encre des cartes */
     --sys:var(--work);--sys-hi:var(--amb-2);--sys-2:color-mix(in srgb,var(--ink) 6%,transparent);--sys-line:var(--line-strong);
-    --sys-ink:var(--ink);--sys-ink-2:var(--ink-2);--sys-key:color-mix(in srgb,var(--ink) 7%,transparent);--sys-key-hi:color-mix(in srgb,var(--ink) 14%,transparent);--sys-edge:var(--work-line);
+    --sys-ink:var(--ink);--sys-ink-2:var(--ink-2);--sys-key:color-mix(in srgb,var(--ink) 16%,transparent);--sys-key-hi:color-mix(in srgb,var(--ink) 24%,transparent);--sys-edge:var(--work-line);
     --ok-sys:var(--ok);--warn-sys:var(--warn);--crit-sys:var(--crit);--warn-sys-bg:var(--warn-soft);--on-sys-fill:var(--work);
     --ctl-sys:var(--ctl-line);--alarm-bd:var(--warn-line);--dock-ring:var(--act)}
+  /* A1320 — LE CREUX DE LA TOUCHE « HORODATER » SE VOIT SUR LE VERRE (amende A518 pour --sys-key) : à 7 % d'encre il
+     faisait 1,15:1 sur sa barre — la forme disparaissait au soleil. 16 % : 1,39:1, texte dessus 12,7:1, toujours un
+     creux NEUTRE (A510 : jamais un second bleu plein). Thème sombre inchangé.
+     A1321 — LA FEUILLE DU QUAI EST OPAQUE (amende A518 pour la seule `.ds-card`) : 380 px de verre à 90 % laissaient lire
+     le bloc en gras sous les pastilles. Depuis A1337, capsule et quai sont opaques eux aussi. */
+  html:not([data-theme="dark"]) #dockSheet .ds-card{--sys:var(--work);-webkit-backdrop-filter:none;backdrop-filter:none}   /* l'id : la redéclaration en contexte ci-dessus pèse (1,1,1) */
   html:not([data-theme="dark"]) :is(#cbTimers,.sd-in){box-shadow:inset 0 0 0 1px var(--work-line),var(--shadow-float)}
   /* Sur le verre, le POULS de l'alarme ne touche plus le texte : à 55 % d'opacité, « 00:00 » tombait à 3,4:1
      (audit-a11y). Il passe sur l'APLAT seul (pseudo-élément), le temps reste plein. */
@@ -1809,6 +1823,20 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   @media (min-width:1200px){
     #sessionDock .sd-in{margin-left:calc(var(--col-orient) + var(--col-gap))}
   }
+  /* A1325 — LE VOILE DU QUAI À TOUTES LES LARGEURS (amende A1167 « téléphone debout seulement ») : en large le quai n'est
+     pas une bande pleine mais une barre flottante de la colonne centrale, 14 px au-dessus du bas — le bloc en cours se
+     lisait dessous et autour (son liseré, une rangée, la carte suivante). Même dégradé du fond, borné aux bords de `.sd-in`
+     (les mêmes marges, dans les mêmes paliers), 24 px au-dessus du quai ; inerte, immobile. */
+  @media (min-width:780px){
+    html:not(.zlat) #sessionDock::before{content:"";position:absolute;bottom:0;top:-24px;z-index:-1;   /* inerte : hérite du quai */
+      
+      left:calc(20px + var(--sal) / var(--zf,1));right:calc(20px + var(--sar) / var(--zf,1) + var(--col-state) + var(--col-gap));
+      background:linear-gradient(to top,var(--amb) 0,color-mix(in srgb,var(--amb) 88%,transparent) calc(100% - 44px),transparent)}
+    html:not(.zlat) body.sv-fold #sessionDock::before{right:calc(20px + var(--sar) / var(--zf,1))}
+  }
+  @media (min-width:1200px){
+    html:not(.zlat) #sessionDock::before{left:calc(20px + var(--sal) / var(--zf,1) + var(--col-orient) + var(--col-gap))}
+  }
   #sessionDock[hidden]{display:none}
   /* A1135 (amende A511, tranche l'observation d'A1114) — PAYSAGE BAS, MOINS DE 420 PX DE MISE EN PAGE : LE QUAI PASSE SUR LE
      CÔTÉ. Téléphone couché, texte à 130 % (667 × 375) : en-tête 104 px, barre de zoom 68, quai 95 — il restait 108 px pour
@@ -1976,6 +2004,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ds-in{width:100%;box-sizing:border-box;min-height:48px;background:var(--sys-2);border:1px solid var(--sys-line);border-radius:var(--r-2);padding:0 14px;color:var(--sys-ink);font-family:inherit;font-size:var(--t-item);font-weight:600}
   .ds-in:focus-visible{outline:2px solid var(--sys-ink);outline-offset:-3px}
   .ds-chips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  /* A1321 : la suite du volet se signale — un fondu collant de 24 px au bas de la feuille, plus de pastille tranchée net
+     au bord ; et les pastilles du quai sont des rangées pleine largeur, 15 px, qui se lisent d'un trait (six largeurs
+     différentes en 12 px faisaient une mosaïque). */
+  #dockSheet .ds-card::after{content:"";position:sticky;bottom:0;display:block;height:24px;margin-top:-24px;background:linear-gradient(transparent,var(--sys));pointer-events:none}
+  #dockSheet .ds-chips .ds-chip{flex:1 1 100%;font-size:var(--t-item)}
   .ds-chip{min-height:44px;padding:0 14px;background:none;border:1px solid var(--sys-line);border-radius:999px;color:var(--sys-ink);font-family:inherit;font-weight:700;font-size:var(--t-meta);cursor:pointer}
   /* A921 : une étape entière peut passer à la ligne — la chip garde ses 44 px, s'arrondit moins et ne déborde jamais. */
   #dockSheet .ds-chip{max-width:100%;text-align:left;line-height:1.2;padding-block:6px;white-space:normal;overflow-wrap:anywhere;border-radius:var(--r-3)}
@@ -1999,7 +2032,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A1167 (audit design, F8) — LA LISTE S'EFFACE SOUS LE QUAI, comme sous la recherche de l'accueil (A423) : à 390 × 844 une
      bande de la carte suivante restait lisible entre le quai et le bas de l'écran, et se lisait comme un défaut de mise en
      page. Un voile du fond en dégradé, sans arête et sans flou (rien à recomposer pendant le soin), inerte au pointeur.
-     Téléphone debout seulement : en large le quai est une bande pleine, et le quai latéral (`zlat`) n'a rien sous lui. */
+     Téléphone debout ici ; en large, le voile est borné à la colonne du quai (A1325, plus bas) ; le quai latéral (`zlat`) n'a rien sous lui. */
   @media (max-width:779.98px) and (orientation:portrait), (max-width:779.98px) and (min-height:500px){
     html:not(.zlat) #sessionDock::before{content:"";position:absolute;left:0;right:0;bottom:0;top:-24px;z-index:-1;   /* inerte : hérite du quai, dont la coque ne reçoit rien */
       background:linear-gradient(to top,var(--amb) 0,color-mix(in srgb,var(--amb) 88%,transparent) calc(100% - 44px),transparent)}}
@@ -2291,6 +2324,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   #cbTimers .seg.cnt.cnt-nx .seg-t{order:0}
   #cbTimers .seg.cnt .seg-l{max-width:96px;font-size:var(--t-meta);font-weight:700;letter-spacing:0;text-transform:none;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
   #cbTimers .seg.cnt.cnt-nx .seg-l{max-width:150px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* une ligne : coupé, la tuile ne « tient » pas (`tient`) et cède */
+  /* A1314 : le geste qui porte l'échéance de son minuteur (tu dans la capsule) prend la place libérée et la barre du minuteur. */
+  #cbTimers .seg.cnt.cnt-nx.cnt-lie{flex:1 1 auto;align-items:stretch}
+  #cbTimers .seg.cnt.cnt-nx.cnt-lie .seg-l{max-width:none}
+  #cbTimers .seg.cnt.cnt-lie .seg-bar{margin-top:4px}
   #cbTimers .seg-bar{display:block;width:100%;min-width:0;height:3px;border-radius:3px;background:var(--sys-line);overflow:hidden}
   #cbTimers .seg-fill{display:block;height:100%;width:100%;background:var(--sys-ink-2);transform-origin:left;transition:transform 1s linear}
   #cbTimers .seg.due{padding:0 10px}
@@ -4174,6 +4211,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .read-meta .tag.cat{background:var(--amb-2);color:var(--ink);font-weight:700}
   .read-meta .cat-dot{width:8px;height:8px;border-radius:3px}
   .read-meta .card-date{font-family:var(--f-mono);color:var(--ink-2)}
+  /* A1327 — L'ÉCHÉANCE DÉPASSÉE SE VOIT À L'OUVERTURE : la règle de la ligne d'information (gris, A960, A1291 § 4) battait
+     `.card-date.stale` par sa spécificité — une conduite validée il y a cinq ans se présentait comme validée hier. Le dessin
+     de la rangée (A702) : « △ À revérifier 03/2022 », ambre, 700, glyphe et mot (jamais la couleur seule). */
+  body:is(.view-read,.view-pread) .read-meta .card-date.stale{font-family:inherit;color:var(--warn);font-weight:700}
+  .read-meta .card-date .rv-d{font-family:var(--f-mono)}
   /* En SESSION VIVE, la gouvernance documentaire s'efface (v4.31.0, audit externe) : statut,
      catégorie et date de validation ont été vus à l'OUVERTURE de la fiche — pendant le soin ils
      ne conduisent rien (même doctrine que l'état de stockage retiré des pieds de page en crise :
@@ -4280,7 +4322,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .fold-card .atyp-link{width:100%;margin:0;min-height:52px;padding:6px 0;border-top:1px solid var(--work-line);font-size:var(--t-item);font-weight:600;color:var(--act);text-align:left}
   .fold-card .atyp-link:hover{background:none;color:var(--act)}
   .fold-card .fs-list{display:block}
-  .fold-card .fs-i{display:block;font-size:var(--t-item);line-height:1.45;padding:10px 0;min-height:44px;border-top:1px solid var(--work-line);color:var(--ink)}
+  .fold-card .fs-i{display:block;font-size:var(--t-item);line-height:1.45;padding:10px 0;min-height:44px;border-top:1px solid var(--work-line);color:var(--ink);overflow-wrap:break-word;hyphens:manual;text-wrap:pretty}   /* A1317 */
   .fold-card .fs-i:first-child{border-top:0}
   .fold-card .fs-i::before{display:none}
   .fs-i .fs-mk{float:right;margin:4px 0 0 8px;font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;line-height:1.2;text-transform:uppercase;color:var(--crit)}   /* N2 : le dessin du parcours (A388) */
@@ -4861,6 +4903,17 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A910 : Page · Schéma au SÉLECTEUR SEGMENTÉ de l'app (`.seg` : piste --amb-2, pastille --work) — l'onglet
      souligné qu'il remplace était la seule manette de l'app dessinée ainsi. Largeur bornée : deux mots, pas une barre. */
   .all-tabs{margin:0 0 10px;max-width:300px}
+  /* A1330 — la rangée du sélecteur en session : la loupe au bout, au téléphone seulement ; le champ s'y déplie à sa place. */
+  .at-row{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+  .at-row>.all-tabs{flex:1 1 auto;min-width:0;margin:0}
+  .at-find{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:var(--amb-2);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+  .at-find:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  html:not(.zw700) .at-find{display:none}
+  html.zw700 .sv-wrap:not(.sv-find)>.rt-find-all{display:none}
+  html.zw700 .sv-wrap.sv-find>.at-row{display:none}
+  /* A1330 — EN « TOUT VOIR » AU TÉLÉPHONE, LE FIL S'EFFACE (amende A1206 § 5) : la Liste, la Page et le Schéma montrent
+     déjà le parcours, « ici » compris, et la touche verte « Bloc n » du quai ramène au bloc : 54 px rendus au contenu. */
+  html.zw700 .sv-wrap>.fil{display:none}
   .at-b{touch-action:manipulation}
   .all-svg{margin:0 0 10px}
   .care-flat{margin:0 0 6px}
@@ -5088,7 +5141,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A345 : TOUTES les étapes d'une liste partagent le même corps (--t-step) et la même colonne de
      texte — le danger est porté par le MOT au-dessus du libellé, la bordure de la case et le
      `.sr-only`, jamais par un corps différent. Historique : doctrine-css.md C69. */
-  ol.steps li .txt{flex:1;min-width:0;font-size:var(--t-step);font-weight:700;line-height:1.3;overflow-wrap:break-word;hyphens:auto}
+  ol.steps li .txt{flex:1;min-width:0;font-size:var(--t-step);font-weight:700;line-height:1.3;overflow-wrap:break-word;hyphens:manual;text-wrap:pretty}   /* A1317 : une consigne de deux à six mots se lit d'une fixation — plus de césure en plein mot (« antéro-la-térale », amende A405, A465) ; un mot plus long que la colonne se coupe encore (overflow-wrap), l'orphelin est évité (pretty) */
   /* La marque de registre (A345, variante « 6b ») : étiquette CRITIQUE / VIGILANCE en capitales,
      posée AU-DESSUS du libellé ; partagée avec l'aperçu à plat (`.pl-stp`). Encre --warn (et non
      --warn-line, 3,2:1 sur --warn-soft la nuit). */
@@ -5273,13 +5326,16 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      l'écart est porté par la pilule « △ écart »). Case à GAUCHE, ordre naturel du DOM sans
      `order` — la colonne de cases ne doit JAMAIS se décaler ; case 26 px, la CIBLE est la rangée
      entière (60 px, role checkbox sur le li). Détail : doctrine-css.md C70. */
-  /* La case : 36 px, bordure 2,5 px au REGISTRE (neutre / --crit / --warn-line), fond de travail —
+  /* La case : 36 px, bordure 2,5 px au REGISTRE (neutre / --crit / --warn-ring, A1316 ; 4 px pour la critique à faire, A1315), fond de travail —
      jamais une bordure sur la rangée (elle décalerait la colonne de cases). Détail : doctrine-css.md C71. */
   /* A507 (refonte « Natif », lot 3) : la case d'étape est RONDE — 36 px gardés (A510 : 30 l'aurait rétrécie). La
      bordure porte toujours le registre (rouge CRITIQUE, ambre VIGILANCE), la case cochée reste verte pleine. */
   ol.steps li .box{width:36px;height:36px;border:2.5px solid var(--ctl-line);border-radius:50%;flex-shrink:0;display:grid;place-items:center;color:var(--on-primary);background:var(--work)}
   ol.steps li.crit .box{border-color:var(--crit)}
-  ol.steps li.vigil .box{border-color:var(--warn-line)}
+  ol.steps li.vigil .box{border-color:var(--warn-ring)}   /* A1316 : l'anneau a la teinte de son mot (amende lot v5.30) */
+  /* A1315 : la case critique à faire a un trait plus épais — la FORME porte la différence avec la vigilance, en plus de
+     la couleur et du mot (amende lot v5.30 « épaisseur constante ») ; cochée, elle redevient une case verte pleine. */
+  ol.steps li.crit:not(.done) .box{border-width:4px}
   /* Étape COCHÉE : case verte pleine + ✓, rangée --ok-soft, encre douce et graisse 600 — NI opacité
      NI barré (A10) ; l'étiquette de registre s'éteint en gris, le mot reste. Détail : doctrine-css.md C72. */
   ol.steps li.done{background:var(--ok-soft)}
@@ -5312,7 +5368,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   ol.steps:not(.rev)>li+li::before{content:"";position:absolute;top:0;left:60px;right:12px;height:1px;background:var(--line)}
   :root ol.steps:not(.rev)>li.rv-step{outline:0}
   :root ol.steps li.rv-step .rv-head>.txt{font-size:var(--t-step)}   /* une seule taille de libellé (amende A449 §4) */
-  /* La tête : des mots nus, une seule typographie ; seul l'échu porte un fond (A11 : il exige un geste maintenant). */
+  /* La tête : des mots nus ; seul l'échu porte un fond (A11 : il exige un geste maintenant). Le REGISTRE (« Critique »,
+     « Vigilance ») a son corps à lui, plus grand et en 800 (A1315, amende la « seule typographie » d'A570). */
   ol.steps li .stp-mks .stp-mk{background:none;box-shadow:none;padding:0;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
   /* La tête appartient à SON libellé : 3 px au-dessus de lui, 14 px sous le filet (maquette mesurée). Placée par rapport
      au haut de la rangée (A381, top 8), elle remontait contre le filet et s'éloignait du libellé (12 px) — on la lisait
@@ -5328,6 +5385,24 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   ol.steps li .stp-mks .stp-mk.mo-ok{color:var(--ok)}
   ol.steps li .stp-mks .stp-mk.mo-go{color:var(--act);font-weight:800}   /* A1175 : « C’est le moment » — le bleu de l’action (règle 8), jamais le vert du fait */
   ol.steps li .stp-mks .stp-mk.mk-dual{color:var(--ink-2)}
+  /* A1315 — LE REGISTRE EST LE MOT LE PLUS SÛR À LIRE DE LA TÊTE (amende A570, A1291 § 2) : « CRITIQUE » et « VIGILANCE »
+     passent de 11/600 au corps --t-body (13,5) en 800 — à 60 cm, la capitale de 11 px ne sous-tendait que 7,5 minutes
+     d'arc. Les autres mots de la tête (double contrôle, moment, vérification) restent en 600 gris : seul le registre
+     ressort. La tête vit dans la réserve de la rangée : 0 px de hauteur, 2 px de plus entre elle et le libellé. */
+  ol.steps li .stp-mks .stp-mk.mk-reg{font-size:var(--t-body);font-weight:800;line-height:14px}
+  ol.steps:not(.rev)>li>.txt>.stp-mks:has(>.mk-reg){bottom:calc(100% - 27px);align-items:baseline}
+  /* A1329 — HORS DU TÉLÉPHONE, LE BLOC EN COURS MONTE D'UN CRAN DE L'ÉCHELLE (amende A345 pour sa valeur) : sur tablette
+     posée ou au bureau, l'étape se lit à 80 cm ou à 1 m, à plusieurs — à 17,5 px la capitale ne sous-tendait que 10 à 12
+     minutes d'arc (16 au minimum). Au-dessus du palier zw700 (classe de `syncZoomWidth`, pas une media query) : libellé
+     --t-step-l (21), précision --t-step (17,5), titre --t-val (24), minuteur lié 15, case 40 px. Le corps reste UNIQUE
+     pour toutes les étapes du bloc et la colonne aussi ; le réglage « Taille du texte » s'applique par-dessus. */
+  html:not(.zw700) .ov-block.cur ol.steps:not(.rev) li .txt{font-size:var(--t-step-l)}
+  html:not(.zw700) .ov-block.cur ol.steps:not(.rev) li .stp-r{font-size:var(--t-step)}
+  html:not(.zw700) .ov-block.cur .ov-t{font-size:var(--t-val)}
+  html:not(.zw700) .ov-block.cur ol.steps:not(.rev) li .txt>.wt{font-size:var(--t-item)}
+  html:not(.zw700) .ov-block.cur ol.steps:not(.rev) li .box{width:40px;height:40px}
+  html:not(.zw700) .ov-block.cur ol.steps:not(.rev)>li+li::before{left:64px}
+  html:not(.zw700) .ov-block.cur ol.steps:not(.rev) li .stp-mks{left:64px}
   ol.steps li .stp-mks .stp-mk~.stp-mk::before{content:"·";margin-right:6px;color:var(--ctl-line)}
   /* UNE seule coche dans l'étape : l'icône de la case, réduite, devant un mot de la tête (seuil atteint, déjà faite,
      constaté) — plus de « ✓ » texte, ni devant la réponse (le relevé du challenge-response faisait doublon avec la
@@ -5368,7 +5443,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* v4.13.2 : .ftxt vit dans des rangées FLEX (bulles À vérifier/différentiels, options,
      rappels…) — sans min-width:0, le mot le plus long fixe le min-content et pousse le
      texte HORS du cadre (en étroit / grande taille de texte). Césure française en secours. */
-  .ftxt{flex:1;min-width:0;overflow-wrap:break-word;hyphens:auto}
+  .ftxt{flex:1;min-width:0;overflow-wrap:break-word;hyphens:manual;text-wrap:pretty}   /* A1317 : sans césure (« relâ-chement ») ; le filet reste overflow-wrap */
   ul.flat li::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0;margin-top:8px;opacity:.5}
   /* P1-1 (audit design v4.56) : les CRITÈRES DIAGNOSTIQUES de l'étape ① passent de « une boîte
      par critère » à des LIGNES À FILET — la doctrine des listes (« normal = ligne, signalé =
@@ -5573,6 +5648,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* Le retour en tête de carte : il ouvre le corps, donc pas de marge haute — c'est lui qui
      commence, et l'écart le sépare de ce qui suit. */
   .flow-ctrl.cx-back-top{margin:0 0 10px}
+  .flow-ctrl.cx-back-top .btn.cont.cx-att{background:transparent;border-color:transparent;color:var(--act);box-shadow:inset 0 0 0 1.5px var(--act)}   /* A1322 : contour tant que la complication n'est pas faite */
   .cx-tag{display:inline-block;font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--warn);background:var(--warn-soft);border:1px solid var(--verify-line);border-radius:999px;padding:1px 8px;vertical-align:1px;white-space:nowrap}   /* C1 : ambre, comme la touche ⚡ */
   /* JALONS DE BOUCLE (v5.5.0, P1) — modèle ECL : la ligne existe dès le premier passage
      (estompée, condition en toutes lettres, progression vivante en mono), seul son ÉTAT change au
@@ -7216,6 +7292,21 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      primaire est l'action bleue pleine, sans ombre — comme « Démarrer » et « Reprendre ». */
   .btn{padding:10px 16px;border-radius:var(--r-3);font-size:var(--t-item);font-weight:700;border:1px solid var(--work-line);background:var(--work);color:var(--ink);box-shadow:var(--shadow-work);transition:background var(--dur-1) var(--ease-out),border-color var(--dur-1) var(--ease-out),box-shadow var(--dur-1) var(--ease-out),transform var(--dur-1) var(--ease-out);display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
   .btn:active{transform:translateY(1px)}
+  /* A1331 — UN VOCABULAIRE D'APPUI (étend A1220 aux contrôles qu'il ne couvrait pas, avec la teinte du survol d'A914) :
+     49 contrôles sur 100 ne changeaient rien sous le pouce, et le seul retour était le flash cyan du navigateur — un
+     soignant ganté appuyait deux fois, et la seconde touche décochait l'étape. Instantané à l'aller (`transition:none`),
+     le retour suit la transition de chaque contrôle. Trois gestes : une RANGÉE (étape, tête, pliable, rangée de menu ou
+     de liste) se teinte en --amb-2 d'un bord à l'autre, sa case ronde se resserre ; un BOUTON plein ou une pastille
+     s'assombrit ; un ONGLET du dock se resserre. La surbrillance du navigateur est coupée là, et là seulement. Au
+     pointeur fin, l'appui prend un cran de plus que le survol. Rien ne change au repos ni dans la mise en page. */
+  :is(ol.steps li,.cont-rest,.blk-ver,.pg-btn,.ctg-f,.seg-btn,.hdr-pl,.conf-head,.ov-tgl,.mm-row,.hc-row,.eso-row,.ctg-row,.atyp-link,.tb-tab,.card-open,.sd-key,.fil-p,.fil-all,.fil-h,.pb-head,.pb-row,.cn-btn,.tm-btn,.tm-metro,.cdv-full,.at-find,.btn){-webkit-tap-highlight-color:transparent}
+  :root ol.steps li:active{background:var(--amb-2);transition:none}
+  ol.steps li:active .box{transform:scale(.92);transition:none}
+  :is(.cont-rest,.blk-ver,.pg-btn,.ctg-f,.seg-btn,.hdr-pl,.cn-btn,.tm-btn,.tm-metro,.cdv-full,.at-find,.fil-h):active{filter:brightness(.93);transition:none}
+  :is(.conf-head,.ov-tgl,.mm-row,.hc-row,.eso-row,.ctg-row,.atyp-link,.pb-head,.pb-row):active{background:var(--amb-2);transition:none}
+  .tb-tab:active{transform:scale(.96);transition:none}
+  :is(.dir-row,.hs-wrap):has(.card-open:active){background:var(--amb-2)}
+  @media (hover:hover){:is(ol.steps li,.conf-head,.ov-tgl,.mm-row,.hc-row,.eso-row,.ctg-row,.atyp-link,.pb-head,.pb-row,.btn):active{filter:brightness(.96)}}
   .btn:hover{background:var(--amb-2);border-color:var(--ctl-line)}.btn.primary{background:var(--act);color:var(--on-primary);border-color:var(--act);box-shadow:none}.btn.primary:hover{background:var(--act);border-color:var(--act);filter:brightness(1.06)}
   /* A1338 — UN BOUTON POSÉ DANS UNE CARTE NE PORTE PAS D'OMBRE : la carte est déjà au niveau 1, le bouton n'en est pas un de
      plus (134 boutons et pastilles de moins de 48 px portaient la même ombre qu'une carte de 800 px). */
@@ -7397,7 +7488,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      800 + registre (voir aussi `.stp-r`) : elle reste la ligne dominante. ⚠ Ne pas « corriger »
      `overflow-wrap:break-word` : c'est le filet, pas la cause (le corps fixe 21 px l'était).
      Détail : doctrine-css.md C98. */
-  .ov-t{order:2;flex:1 1 auto;min-width:0;font-size:var(--t-step-l);font-weight:800;color:var(--ink);line-height:1.2;letter-spacing:-.01em;margin:0;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+  .ov-t{order:2;flex:1 1 auto;min-width:0;font-size:var(--t-step-l);font-weight:800;color:var(--ink);line-height:1.2;letter-spacing:-.01em;margin:0;overflow-wrap:break-word;-webkit-hyphens:manual;hyphens:manual;text-wrap:balance}   /* A1317 : un titre de bloc ne se coupe plus en plein mot (« réfrac-taire », amende A405) ; équilibré sur ses lignes */
   .ov-c{order:4}.ov-chev{order:5;margin-left:0}
   .ov-head{padding:12px 16px 4px}
   body.chrome-hdr .ov-wrap>.ov-prog{margin-top:16px}   /* A376 : au cockpit la capsule vit dans l'en-tête et la ligne « Parcours » lui collait à 4 px (mesuré) ; 20 px comme ailleurs */
@@ -7409,7 +7500,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      de 32 px dans une zone de 40 (halo `::after` jusqu'à 44, règle 9), séparées d'un trait : deux zones ne se
      chevauchent jamais. Défile à l'horizontale plutôt que de couper (jamais de pastille rognée). Registres
      (règle 8) : bleu = ICI ; vert = fait (✓ et mot dans le nom accessible) ; tireté = pas encore ; ambre = la
-     complication. Le compte « x/y étapes » passe sous la ligne. */
+     complication. Le compte « x/y étapes » passe sous la ligne — amendé par A1318 : il est sur la ligne du fil partout ;
+     et en « Tout voir » au téléphone le fil s'efface (A1330). */
   .ov-prog.has-fil{flex-wrap:wrap;gap:0 8px;margin-bottom:8px}
   .ov-prog.has-fil>.ovp-n{flex:1 1 100%;text-align:right;font-size:var(--t-meta)}
   .fil{flex:1 1 100%;display:flex;align-items:center;gap:8px;min-width:0}
@@ -7463,13 +7555,20 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   html.zw360 .fil-s{width:6px}
   /* A1213 — sur tablette et au bureau (palier zw700 levé), le fil est une BANDE posée au-dessus de la carte, à sa
      largeur : matière de carte, filet, le compte « x/y étapes » sur la même ligne, juste avant le document. Au
-     téléphone, la ligne nue et le compte dessous ne changent pas. */
+     téléphone, la ligne reste nue ; le compte y rejoint aussi la ligne depuis A1318. */
   html:not(.zw700) .ov-prog.has-fil,html:not(.zw700) .sv-wrap>.fil{flex-wrap:nowrap;gap:12px;box-sizing:border-box;min-height:56px;padding:4px 4px 4px 8px;background:var(--work);border:1px solid var(--line);border-radius:var(--r-3)}
   html:not(.zw700) .ov-prog.has-fil{margin:0 0 12px}
   html:not(.zw700) .sv-wrap>.fil{margin:0 0 12px}
   html:not(.zw700) .ov-prog.has-fil>.fil{display:contents}
   html:not(.zw700) .ov-prog.has-fil>.ovp-n{order:1;flex:none;text-align:right}
   html:not(.zw700) .ov-prog.has-fil .fil-all{order:2}
+  /* A1318 — AU TÉLÉPHONE AUSSI, le compte passe sur la ligne du fil, juste avant la porte « Tout voir » (étend A1213,
+     amende A1206 § 5 « le compte passe dessous ») : la ligne à part coûtait 17 px, et le pied du bloc (« Continuer »)
+     finissait sous le quai. La ligne reste nue (pas de bande) ; le fil, seul à céder, défile (A1222 garde « ici »). */
+  html.zw700 .ov-prog.has-fil{flex-wrap:nowrap;margin:-4px 4px 4px}   /* 8 px sous la capsule (au lieu de 12), 4 px au-dessus de la carte : le pied du bloc finit au-dessus du quai */
+  html.zw700 .ov-prog.has-fil>.fil{display:contents}
+  html.zw700 .ov-prog.has-fil>.ovp-n{order:1;flex:none}
+  html.zw700 .ov-prog.has-fil .fil-all{order:2}
   /* A1207 — L'APERÇU (planche « Aperçu ») : une carte sans commande, bord TIRETÉ, « APERÇU » écrit — jamais la
      couleur seule pour la distinguer de la carte en cours (bord plein bleu, « EN COURS »). */
   .pk-card{background:var(--work);border:2px dashed var(--ink-3);border-radius:var(--r-4);padding:14px 16px 16px;margin:0 0 10px;scroll-margin-top:72px}
@@ -7477,7 +7576,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .pk-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .pk-tag{padding:4px 8px;border-radius:var(--r-1);background:var(--amb-2);color:var(--ink);font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;line-height:1.2}
   .pk-w{font-size:var(--t-body);color:var(--ink-2)}
-  .pk-t{margin:6px 0 4px;font-size:var(--t-step-l);font-weight:800;line-height:1.2;color:var(--ink);overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+  .pk-t{margin:6px 0 4px;font-size:var(--t-step-l);font-weight:800;line-height:1.2;color:var(--ink);overflow-wrap:break-word;-webkit-hyphens:manual;hyphens:manual;text-wrap:balance}   /* A1317 : le titre de l'aperçu comme celui du bloc */
   .pk-steps{list-style:none;margin:8px 0 0;padding:0}
   .pk-steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:var(--t-item);line-height:1.45;color:var(--ink)}
   .pk-steps li:first-child{border-top:0}
@@ -7827,6 +7926,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A575 : dans `main`, la feuille défile avec la fenêtre (A356) et le pincer la recale (A554) — agrandir faisait
      monter la barre sous l'en-tête, on perdait de quoi dézoomer. Elle COLLE sous ce qui est déjà collé. */
   main .sv-zoom{position:sticky;top:var(--stick-top,64px);z-index:6;background:var(--amb);margin:0;padding:6px 0}
+  /* A1330 — AU TÉLÉPHONE EN SESSION, LES COMMANDES DE ZOOM FLOTTENT EN PASTILLE AU-DESSUS DU QUAI (− · % · + · Largeur,
+     l'ordre d'A1078) : une barre collée de 48 px de moins en tête. La Page reste ouverte à 100 % (A1215) ; la fin de la
+     feuille garde la place de la pastille. Clavier ouvert, elle rentre dans le flux (règle des barres flottantes). */
+  html.zw700:not(.zlat):not(.kbd) body.dock-on main .sv-wrap>.sv-zoom{position:fixed;top:auto;left:50%;bottom:calc(var(--dock-h,64px) + 8px);transform:translateX(-50%);z-index:17;flex-wrap:nowrap;width:max-content;max-width:calc(100% - 28px);box-sizing:border-box;padding:4px;gap:4px;border-radius:999px;background:var(--work);box-shadow:inset 0 0 0 1px var(--work-line),var(--shadow-float)}
+  html.zw700:not(.zlat):not(.kbd) body.dock-on main .sv-wrap:has(>.sv-zoom){padding-bottom:64px}
   /* A924 : UNE RANGÉE, trois paliers de LARGEUR DE MISE EN PAGE (règle 10 : `html.zw*`, jamais une media query) —
      mesurés dans « Tout voir » en session (cf. lot-v6-4.md) : large « Plein écran · Largeur · − 100 % ＋ » ;
      sous 430, « Plein écran » perd son mot ; sous 360, « Largeur » aussi. L'icône reste, le nom et la bulle aussi.
@@ -8977,7 +9081,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .plan-modal{padding:0;background:var(--amb);overscroll-behavior:none}
   .plan-modal .ai-card{max-width:none;width:100%;min-height:calc(100dvh / var(--zf,1));border-radius:0;margin:0;padding:0;display:flex;flex-direction:column;box-shadow:none}
   .pm-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:calc(10px + var(--sat)) 16px 10px;background:var(--work);border-bottom:1px solid var(--line)}
-  .pm-ttl{flex:1;min-width:0;margin:0;font-size:var(--t-item);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pm-ttl{flex:1;min-width:0;margin:0;font-size:var(--t-item);font-weight:800;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}   /* A1328 : le nom de l'aide, deux lignes au plus */
   /* En étroit, le sélecteur passe à la LIGNE plutôt que d'écraser le titre (mesuré : « Plan —
      Anaphylaxie (choc anaphylactique) » tombait à « Plan — A… » à 390px). L'ordre visuel garde
      titre puis ✕ sur la 1ʳᵉ ligne — la fermeture reste au même endroit qu'ailleurs. */
@@ -10090,8 +10194,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
        passaient 64 px dessous, et une colonne collante plus haute que l'espace sous elle bute contre
        le bas de sa rangée de grille : colonne principale courte, elles SUIVAIENT toute croissance
        (mesuré : +50 px à l'ouverture de l'historique, page défilée). */
-    body.view-read .read-side{position:sticky;top:calc(var(--stick-top,64px) + 8px);height:calc(100dvh / var(--zf,1) - var(--stick-top,64px) - 20px - var(--dock-h,0px));overflow-y:auto;
-      border-left:1px solid var(--line);padding:14px 2px 16px 16px;display:flex;flex-direction:column}
+    /* A1324 — … MAIS LE QUAI NE PASSE PAS SOUS ELLES (amende A369) : il s'aligne sur la colonne centrale (marges
+       `--col-orient` / `--col-state`), et la réserve de sa hauteur coupait la colonne 86 à 93 px avant le bas de l'écran,
+       net, au milieu d'un contrôle (la carte « Jalons », un interrupteur). Elles descendent donc jusqu'au bas de la
+       fenêtre (moins 20 px) et s'effacent sur 28 px, le fondu de la liste sous le quai (A1167) ; le rembourrage bas
+       laisse la fin du contenu hors du fondu. Hauteur toujours FIXE (A369 tient : rien ne suit la colonne principale). */
+    body.view-read .read-side{position:sticky;top:calc(var(--stick-top,64px) + 8px);height:calc(100dvh / var(--zf,1) - var(--stick-top,64px) - 20px);overflow-y:auto;
+      border-left:1px solid var(--line);padding:14px 2px 28px 16px;display:flex;flex-direction:column;
+      -webkit-mask-image:linear-gradient(var(--edge-mask) calc(100% - 28px),transparent);mask-image:linear-gradient(var(--edge-mask) calc(100% - 28px),transparent)}
     /* v5.33.2 — PAYSAGE DE TÉLÉPHONE (`zh500`, hauteur effective < 500 : classe JS, règle 10) : un
        rail collant de hauteur fixe n'y laissait que 110 px pour 1 058 de contenu (844 × 340). Il
        défile avec la page, tout entier ; l'état vif reste dans la capsule. */
@@ -10118,7 +10228,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
        « ⤢ complet » ne passe à la ligne — 40 px de colonne rendus, mesurés. Un titre ellipsé se
        devine, un bouton renvoyé à la ligne coûte une rangée entière. */
     .rail-sec:has(.rail-lad) .rail-head{flex-wrap:nowrap}
-    .rail-sec:has(.rail-lad) .rail-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .rail-sec:has(.rail-lad) .rail-title{flex:none;white-space:nowrap}   /* A1323 : un intitulé d'un seul mot ne s'ellipse jamais (« Parco… ») — c'est la position courante, en queue, qui cède (amende C127) */
     .rail-title{white-space:nowrap}
     /* v5.4.2-r — DÉPLIANTS DU RAIL (R1+R2, cf. doctrine près de railLadParts) : le résumé reprend
        la grammaire .rail-head (il EST un en-tête de zone), cible 44 px, chevron qui dit l'état,
@@ -11840,7 +11950,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   :is(.rt-dock.cd,.cdv) .gst .gst-log{margin-top:0;font-size:inherit;font-weight:600;color:var(--sys-ink);font-variant-numeric:tabular-nums}   /* A1181 : une seule taille sur la ligne (le journal héritait des 11 px de `.cn-log`) */
   :is(.rt-dock.cd,.cdv) .gst .gst-log .cn-ago{font-weight:inherit}
   :is(.rt-dock.cd,.cdv) .gst .cn-btn.gst-go{min-height:60px;border:2px solid var(--act);border-radius:var(--r-4);background:var(--work);color:var(--act);font-size:var(--t-item)}
-  html[data-theme="dark"] :is(.rt-dock.cd,.cdv) .gst .cn-btn.gst-go{border-color:var(--sys-ink);color:var(--sys-ink)}
+  /* A1319 : la nuit aussi, « ＋ 1 choc » garde le bleu de l'action (règle 8 ; 7,66:1 sur la carte) — l'exception sombre qui le passait à l'encre des chiffres est retirée. */
   :is(.rt-dock.cd,.cdv) .gst-l+.la,:is(.rt-dock.cd,.cdv) .rt-grid+.tk-head{margin-top:4px}
   :is(.rt-dock.cd,.cdv) .rt-famh:has(+.gst-l){display:none}   /* les gestes n'ont pas besoin du mot « Compteurs » : chaque carte dit le sien */
   html.zw360 .rt-dock.cd .gst{padding:12px 10px 12px 12px;column-gap:10px;grid-template-columns:minmax(28px,auto) minmax(0,1fr) auto}
@@ -11860,6 +11970,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      demande de l'auteur : l'échéance chiffrée est dans la capsule et sur la Frise). « 1 fois sur N » quitte la carte. */
   :is(.rt-dock.cd,.cdv) .gst-l{grid-template-columns:repeat(2,minmax(0,1fr))}
   :is(.rt-dock.cd,.cdv) .gst-l>.gst:last-child:nth-child(odd){grid-column:1/-1}
+  /* A1323 — AUCUN LIBELLÉ D'ACTION NI D'ÉCHÉANCE NE DÉPEND D'UNE ELLIPSE (prolonge A1204 § 1, A1179, A1294 § 4). Une carte
+     de minuteur seule prend la rangée, comme un geste seul (elle faisait 176 px, la seconde colonne vide, « RELANCEF ») ;
+     « Relancer » s'écrit en casse de phrase, 15/700, comme « Cycle suivant ». Dans la Conduite de la colonne (280 px),
+     la phrase du cycle passe sur sa propre ligne sous « CYCLE n », sans « · » (« Analyse du rythme da… »). */
+  .rt-dock.cd .rt-grid>.tmcard:only-child{grid-column:1/-1}
+  :is(.rt-dock.cd,.cdv) .tmcard.due .tm-main{letter-spacing:0;text-transform:none;font-size:var(--t-item);font-weight:700}
+  .cdv.cdv .tmcard.tm-big>.tm-avant{grid-column:1/-1;white-space:normal;overflow:visible;text-overflow:clip}
+  .cdv.cdv .tmcard.tm-big>.tm-avant::before{content:none}
   :is(.rt-dock.cd,.cdv) .gst{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:12px 14px 14px}
   :is(.rt-dock.cd,.cdv) .gst.go{border:2px solid var(--act)}
   :is(.rt-dock.cd,.cdv) .gst-b{display:contents}
@@ -12212,7 +12330,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
       --line:#dfe3e8;--line-strong:#c3ccd6;--ctl-line:#828c98;
       --ink:#14181d;--ink-2:#5b6472;--ink-3:#828c98;
       --ok-rgb:29,122,56;--ok-soft:#e8f2ea;
-      --warn:#7a5900;--warn-soft:#fbf3dc;--warn-line:#b45309;
+      --warn:#7a5900;--warn-soft:#fbf3dc;--warn-line:#b45309;--warn-ring:#96690a;
       --bolt:#f5b800;--bolt-edge:#8a5200;
       --crit:#a32e1f;--crit-line:#c43d34;--crit-soft:#fbf0ee;
       --act:#17477f;
@@ -13012,7 +13130,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   <div class="ai-card">
     <div class="pm-bar">
       <button class="ai-x pm-close" id="planX">Fermer</button>
-      <h3 class="pm-ttl" id="planModalTitle">Tout voir — <span id="pmName"></span></h3>
+      <h3 class="pm-ttl" id="planModalTitle"><span class="sr-only" id="pmPre">Tout voir — </span><span id="pmName"></span></h3>
       <div class="pm-tools" id="pmTools"></div>
       <div class="pm-seg" id="pmSeg"></div>
     </div>
@@ -14851,11 +14969,17 @@ const cxRowHtml=(list,tip,curId,extra)=>extra?`<div class="cx-row">${extra}</div
    c'est une consultation, pas un réglage — même statut que `state.allTab`. */
 /* Le retour d'excursion : UNE fabrique pour les deux natures de bloc — un gabarit écrit deux fois
    finit par diverger, et c'est exactement ce qui s'était produit (la décision n'en avait aucun). */
-function cxBackHtml(f,seq,tip){
+/* A1322 — « REPRENDRE » EN CONTOUR TANT QUE LA COMPLICATION N'EST PAS TRAITÉE (amende lot v5.30 / J146 pour la matière) :
+   plein et bleu dès l'ouverture, au-dessus du salbutamol, il était le bouton le plus fort de l'écran — et partout ailleurs
+   le bleu plein veut dire « c'est fait, on avance ». Il garde sa place (en tête, jamais de carte sans sortie) et son
+   libellé, prend le contour de l'action ; la flèche « → » de fin part (une seule flèche, celle du retour : le libellé
+   tient sur une ligne et la hauteur ne change pas d'un état à l'autre) ; il redevient plein quand toutes les étapes de la
+   complication sont cochées (`fait`), comme « Continuer ». `fait` absent (bloc de décision) : plein, comme avant. */
+function cxBackHtml(f,seq,tip,fait){
   const cxb=(Runtime.cxBack||{})[seq];
   if(!cxb||!tip)return '';
-  const bb=(f.blocks||[]).find(x=>x.id===cxb.id);
-  return `<div class="flow-ctrl cx-back-top"><button type="button" class="btn cont okay" data-cxback="${esc(cxb.id)}"><span>${uiIcon('backto',14,{sw:2.2})} Reprendre — ${esc((bb&&bb.title)||'le parcours')}\u00a0→</span></button></div>`;}
+  const bb=(f.blocks||[]).find(x=>x.id===cxb.id),att=fait===false;
+  return `<div class="flow-ctrl cx-back-top"><button type="button" class="btn cont ${att?'cx-att':'okay'}" data-cxback="${esc(cxb.id)}"><span>${uiIcon('backto',14,{sw:2.2})} Reprendre — ${esc((bb&&bb.title)||'le parcours')}</span></button></div>`;}
 /* (`cxListHtml` est purgée avec l'index de carte — cf. la note CSS des `.cx-*`.) */
 /* ═══ JALONS DE BOUCLE (v5.5.0, P1+P2+P3) — l'ÉVOLUTION DANS la boucle ═══
    Rendu sur la carte du BOUT seulement ; modèle ECL : contenu CONSTANT dès le premier passage,
@@ -18917,8 +19041,8 @@ const v4ItemToStr=it=>v4Pref(it.level)+String(it.do||'')+(it.expect?' :: '+it.ex
 // (daltonisme-proof, sans glyphe ⚠/△) + le préfixe lecteur d'écran. Partagée par la rangée
 // cochable et l'aperçu à plat ; NON passée au mode lecteur (`.vstp`), dont le △ dit « écart ».
 function stepMarkHtml(s){
-  return stepIsCrit(s)?'<span class="sr-only">Étape critique. </span><span class="stp-mk" aria-hidden="true">Critique</span>'
-    :(stepIsVigil(s)?'<span class="sr-only">Vigilance. </span><span class="stp-mk" aria-hidden="true">Vigilance</span>':'');}
+  return stepIsCrit(s)?'<span class="sr-only">Étape critique. </span><span class="stp-mk mk-reg" aria-hidden="true">Critique</span>'
+    :(stepIsVigil(s)?'<span class="sr-only">Vigilance. </span><span class="stp-mk mk-reg" aria-hidden="true">Vigilance</span>':'');}
 /* N2 (audit UX 27/09/2026) : un rappel du chapeau se lit sur UNE ligne, au dessin du parcours (A388) —
    mot du registre sans aplat calé à droite, réponse à la suite, en gris ; jamais la syntaxe de saisie
    (« ⚠ … :: … » s'affichait telle quelle). */
@@ -21651,7 +21775,16 @@ function updateRtStrip(now){
      INERTE au-delà de 780 px. ⚠ « +n » NE CHANGE PAS (`pool=dueList`) : un imminent n'est pas
      une alarme ; s'il ne tient pas, le rappel du chevron l'annonce. Détail : doctrine-js.md J49. */
   const soonList=withRem.filter(x=>x.soon);
-  const want=wideRail?dueList.concat(soonList).slice(0,2):withRem.slice(0,1);
+  /* A1314 — LE MINUTEUR QU'UN GESTE RELANCE SE TAIT DANS LA CAPSULE, comme dans la liste de la Conduite (`cdLieTu`,
+     A1204 § 1) : son échéance EST celle du geste (« Adrénaline IM dans 04:59 ») — deux nombres identiques côte à côte se
+     lisaient comme deux échéances, et le nom du minuteur s'y coupait. Seul le PREMIER compteur compte (A462/A473 : il ne
+     cède jamais), et seulement quand son échéance vient de CE minuteur (pas d'un passage de boucle, `gstStep`). Échu ou
+     en pause, le minuteur revient : `cdLieTu` le rend. La tuile du geste prend sa barre (`cnt-lie`). */
+  const cnLie=(()=>{if(wideRail||!started||!crisis)return null;const f=Runtime.fiche,cs=((f&&f.counters)||[]).filter(c=>c&&c.id);
+    const c=cs.find(c=>{const n=gstNext(c.id,now);return !!(n&&n.ms!=null);})||null;
+    if(!c||!c.timerId||gstStep(f,c.id))return null;const t=Runtime.timers[c.timerId];
+    return cdLieTu(t,new Set([c.timerId]))?{c,t}:null;})();
+  const want=wideRail?dueList.concat(soonList).slice(0,2):withRem.filter(x=>!(cnLie&&x.t===cnLie.t)).slice(0,1);
   /* LA COULEUR ÉTAIT SEULE DANS LA ZONE LA PLUS CRITIQUE DE L'APP (correctif, règle 8) : l'échu
      du quai ne se distinguait d'un nominal que par la teinte. LE MOT NE PEUT PAS ÊTRE ÉCRIT EN
      CLAIR ICI (mesuré) : `.seg-l` en ellipse rognerait un suffixe d'abord, et allonger le segment
@@ -21757,9 +21890,11 @@ function updateRtStrip(now){
      03:30 », repeint au tick par `paintCnAgo`), au lieu de son compte ; les autres gardent leur compte. */
   const cnNx=c=>{const n=gstNext(c.id,now);return !!(n&&n.ms!=null);};
   const cntOf=kc=>cnts.slice(0,kc).map(c=>cnNx(c)
-    ?'<span class="seg cnt cnt-nx"><span class="seg-l" title="'+esc(c.label||'')+'">'+esc(c.short||tmLabelParts(c.label).name||cnTile(c))+' dans</span><span class="seg-t" data-cnnx="'+esc(c.id)+'">'+esc(fmtMs(gstNext(c.id,now).ms).replace(/\d/g,'0'))+'</span></span>'
+    ?(()=>{const lie=!!cnLie&&cnLie.c===c,v=(Runtime.counters||{})[c.id]||0;
+      return '<span class="seg cnt cnt-nx'+(lie?' cnt-lie':'')+'"><span class="seg-l" title="'+esc(c.label||'')+'">'+(lie&&v?esc(String(v))+' · ':'')+esc(c.short||tmLabelParts(c.label).name||cnTile(c))+' dans</span><span class="seg-t" data-cnnx="'+esc(c.id)+'">'+esc(fmtMs(gstNext(c.id,now).ms).replace(/\d/g,'0'))+'</span>'
+        +(lie?'<span class="seg-bar" aria-hidden="true"><span class="seg-fill" data-segbar="'+esc(cnLie.t.id)+'"></span></span>':'')+'</span>';})()
     :'<span class="seg cnt"><span class="seg-l" title="'+esc(c.label||'')+'">'+esc(cnTile(c))+'</span><span class="seg-t" data-cntval="'+esc(c.id)+'">'+esc(String((Runtime.counters||{})[c.id]||0))+'</span></span>').join('');
-  const chevLblOf=(n,kc,rd)=>{const ct=Math.max(0,decl.t-n-(rd?1:0)),cc=Math.max(0,decl.c-(kc||0));n=n+(rd?1:0);
+  const chevLblOf=(n,kc,rd)=>{const ct=Math.max(0,decl.t-n-(rd?1:0)-(cnLie&&kc?1:0)),cc=Math.max(0,decl.c-(kc||0));n=n+(rd?1:0);
     return (!wideRail&&started&&(ct||cc))
       /* « + » quand une partie de la même sorte est DÉJÀ montrée : « 1 compteur » à côté d'une tuile de
          compteur se lisait comme le total (signalé : « affiche 1 compteur alors qu'il y en a 2 »). */
@@ -21794,6 +21929,7 @@ function updateRtStrip(now){
        aura. Sans ce terme, la première mesure — souvent faite avant que Manrope ne s'applique —
        était retenue pour toujours. Il ne prend que deux valeurs, donc au plus une re-mesure. */
     +'|'+(rdy?rdy.id+':'+tmShort(rdy).length:'')   // A916 : le minuteur prêt est une largeur
+    +'|'+(cnLie?cnLie.t.id:'')   // A1314 : le minuteur tu change la structure
     +'|'+(document.fonts?document.fonts.status:'');
   /* STRUCTURE puis VALEURS, dans cet ordre — et les valeurs sont peintes AVANT toute mesure,
      sinon la boucle d'ajustement mesurerait des segments vides et croirait que tout tient. */
@@ -21933,6 +22069,9 @@ function refreshTimersDOM(now){now=now||Date.now();
     if(cd.getAttribute('aria-label')!==al)cd.setAttribute('aria-label',al);});
   // Écritures DOM seulement SI la valeur change (le tick de 300 ms repasse ~3× par seconde
   // affichée : réécrire textContent/aria-label à l'identique est du churn pur).
+  /* A1314 : la barre d'un minuteur tu dans la capsule (portée par la tuile de son geste) se peint même quand aucune carte
+     ne le montre — la Conduite le tait aussi (`cdLieTu`). */
+  Object.values(Runtime.timers).forEach(t=>{if(t.type!=='interval')return;const bs=document.querySelectorAll('#cbTimers [data-segbar="'+CSS.escape(t.id)+'"]');if(!bs.length)return;const tf=barTf(timerDisplay(t,now).bw);bs.forEach(b=>{if(b.style.transform!==tf)b.style.transform=tf;});});
   Object.values(Runtime.timers).forEach(t=>{const v=document.getElementById('tmval-'+t.id);if(!v)return;syncTimerBtns(t);const lbl=esc(t.label)||(t.type==='interval'?'Minuteur':'Chronomètre');
     const d=timerDisplay(t,now);if(!t.running&&t.stoppedAt&&v.closest('.tmcard.halt'))d.val=fmtMs(Math.max(0,now-t.stoppedAt));if(v.textContent!==d.val)v.textContent=d.val;
     if(t.type==='interval'){const c=document.getElementById('tmcyc-'+t.id);if(c){const ct=c.closest('.tm-big')?'Cycle '+(t.cycles+1):'Cycles : '+t.cycles;if(c.textContent!==ct)c.textContent=ct;}const tf=barTf(d.bw);const bar=document.getElementById('tmbar-'+t.id);if(bar&&bar.style.transform!==tf)bar.style.transform=tf;document.querySelectorAll('[data-segbar="'+t.id+'"]').forEach(b=>{if(b.style.transform!==tf)b.style.transform=tf;});}
@@ -25768,7 +25907,7 @@ function renderProtocolRead(){
     <div class="ref-main">
     <div class="read-head"><h2>${esc(p.title)||'Sans titre'}</h2></div>
     ${protoEtatHtml(p)}
-    <div class="read-meta"><span class="rm-g">${p.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(p.library)||'Partagée')}</span>`:''}${statusKey(p.status)==='valid'?statusChip(p.status,false,{validatedAt:p.validatedAt}):''}${protoIa(p)?'<span class="status-tag">mis en forme par une IA, à relire</span>':''}${catTag(p)}${p.code?`<span class="card-date rm-code">${esc(p.code)}</span>`:''}</span><span class="rm-g"><span class="card-date${reviewDue(p)?' stale':''}">${esc(fmtDate(p.validatedAt))}</span>${p.library&&p.updatedBy?`<span class="card-date" title="Dernière modification par ${esc(p.updatedBy)}">modifié par ${esc(attAvant(p.updatedBy))}</span>`:''/* A1023 */}</span>${preview?'':suiviPillHtml(p)}</div>
+    <div class="read-meta"><span class="rm-g">${p.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(p.library)||'Partagée')}</span>`:''}${statusKey(p.status)==='valid'?statusChip(p.status,false,{validatedAt:p.validatedAt}):''}${protoIa(p)?'<span class="status-tag">mis en forme par une IA, à relire</span>':''}${catTag(p)}${p.code?`<span class="card-date rm-code">${esc(p.code)}</span>`:''}</span><span class="rm-g"><span class="card-date${reviewDue(p)?' stale':''}">${reviewDue(p)?'<span title="'+esc(fmtDate(p.validatedAt))+'">△ À revérifier <span class="rv-d">'+esc(fmtDateShort(p.validatedAt))+'</span></span>':esc(fmtDate(p.validatedAt))}</span>${p.library&&p.updatedBy?`<span class="card-date" title="Dernière modification par ${esc(p.updatedBy)}">modifié par ${esc(attAvant(p.updatedBy))}</span>`:''/* A1023 */}</span>${preview?'':suiviPillHtml(p)}</div>
     ${preview?'':`<div class="rx-line" data-rx="${esc(p.id)}" role="status">${rxLineHtml(p)}</div>`}
     <div class="ref-tocwrap"></div>
     ${docs}
@@ -33354,7 +33493,7 @@ function renderRead(){
     ${''/* A520 : UNE sous-ligne, dans l'ordre de la maquette — « ● SMUR · adulte · ACR · validée 01/2025 » ; le
        discriminant y entre, le bandeau « À relire » part. A960 (amende A520) : les états n'y sont plus des pastilles
        mais des MOTS de la ligne — « à relire », « exemple » (`readStateHtml`). */}
-    <div class="read-meta"><span class="rm-g">${catTag(f,true)}${f.discriminant?`<span class="read-disc">${esc(f.discriminant)}</span>`:''}${f.code?`<span class="card-date rm-code">${esc(f.code)}</span>`:''}</span><span class="rm-g"><span class="card-date${reviewDue(f)?' stale':''}">${esc(fmtDate(f.validatedAt))}</span>${f.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(f.library)||'Partagée')}</span>`:''}${f.library&&f.updatedBy?`<span class="card-date rm-by" title="Dernière modification par ${esc(f.updatedBy)} (pas forcément l’auteur de toute l’aide)">&#8203;modifiée par ${esc(attAvant(f.updatedBy))}</span>`:''/* A1023 : ce qui précède l'arobase, sans « · » en tête (A621) ; l'adresse entière reste au survol et dans la fenêtre des membres */}${readStateHtml(f)}${(()=>{const rv=revisedSinceTxt(f,sessions);return rv?`<span class="rev-since" title="La version que vous avez déroulée n’est plus la version courante. « Versions » (menu •••) montre ce qui a changé.">△ ${esc(rv)}</span>`:'';})()}</span>${started?'':suiviPillHtml(f)}</div>
+    <div class="read-meta"><span class="rm-g">${catTag(f,true)}${f.discriminant?`<span class="read-disc">${esc(f.discriminant)}</span>`:''}${f.code?`<span class="card-date rm-code">${esc(f.code)}</span>`:''}</span><span class="rm-g"><span class="card-date${reviewDue(f)?' stale':''}">${reviewDue(f)?'<span title="'+esc(fmtDate(f.validatedAt))+'">△ À revérifier <span class="rv-d">'+esc(fmtDateShort(f.validatedAt))+'</span></span>':esc(fmtDate(f.validatedAt))}</span>${f.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(f.library)||'Partagée')}</span>`:''}${f.library&&f.updatedBy?`<span class="card-date rm-by" title="Dernière modification par ${esc(f.updatedBy)} (pas forcément l’auteur de toute l’aide)">&#8203;modifiée par ${esc(attAvant(f.updatedBy))}</span>`:''/* A1023 : ce qui précède l'arobase, sans « · » en tête (A621) ; l'adresse entière reste au survol et dans la fenêtre des membres */}${readStateHtml(f)}${(()=>{const rv=revisedSinceTxt(f,sessions);return rv?`<span class="rev-since" title="La version que vous avez déroulée n’est plus la version courante. « Versions » (menu •••) montre ce qui a changé.">△ ${esc(rv)}</span>`:'';})()}</span>${started?'':suiviPillHtml(f)}</div>
     ${(started||preview)?'':`<div class="rx-line" data-rx="${esc(f.id)}" role="status">${rxLineHtml(f)}</div>`}
     ${f.status==='draft'?`<div class="notice">${uiIcon('warn',15)}<div><b>Brouillon</b> — cette aide n’a pas encore été validée pour l’usage clinique.</div></div>`:''}
     ${(started||preview)?'':aideSrcCarteHtml(f)/* A1286 : le protocole source, avant la session seulement (règle 11) */}
@@ -33826,7 +33965,7 @@ function confTraceRow(f){
 const confTraceLbl=f=>confCrits(f).length?'diagnostic confirmé':'';
 let _printingOv=false;   // v4.16.0 : l'impression déplie TOUT le fil (aucune chip sur le papier)
 /* A1208 — LA TOUCHE DU QUAI DIT OÙ ELLE RAMÈNE. Elle était « Tout voir » ⇄ « Un bloc » ; elle dit désormais le
-   NUMÉRO du bloc en cours (« Bloc 3 », « 3 » sous zw360, l'éclair pour un bloc hors tronc) dès qu'on n'a plus son
+   NUMÉRO du bloc en cours (« Bloc 3 », « 3 » sous zw360 ; hors tronc « ⚡ Retour », « Retour » sous zw360 — A1326) dès qu'on n'a plus son
    bloc sous les yeux : dans « Tout voir », et pendant un aperçu (A1207). Le vert garde son seul sens (v5.10.5,
    commentaire repris ci-dessous) : « loin de chez soi » — un aperçu en est, qu'on lise d'ordinaire par bloc ou
    par « Tout voir ». Fonction à part parce que l'aperçu s'ouvre et se ferme par des re-rendus ciblés
@@ -33867,7 +34006,10 @@ function allBtnSync(enSession){if(enSession===undefined)enSession=_abEnS;else _a
       const lb=ab.querySelector('.dp-lbl');
       if(!versBloc)lb.textContent='Tout voir';
       else if(num)lb.textContent=(document.documentElement.classList.contains('zw360')?'':'Bloc ')+num;
-      else lb.innerHTML=boltIcon(13);   // hors tronc (complication) : pas de numéro, l'éclair — le nom accessible dit le titre
+      /* A1326 (amende A1208, au nom d'A520) — hors tronc (complication) : pas de numéro, mais un MOT — « Retour », l'éclair
+         à sa gauche comme marque du bloc hors tronc ; sous zw360 le mot seul. Deux icônes sans mot, à côté de la touche
+         « ⚡ Bronchospasme », se devinaient. Le nom accessible dit toujours le titre. */
+      else lb.innerHTML=(document.documentElement.classList.contains('zw360')?'':boltIcon(13)+' ')+'Retour';
       const ou=num?'au bloc '+num:(ttl?'à '+ttl:'au bloc en cours');
       ab.setAttribute('aria-label',chezSoi
         ?(st?'Voir le bloc en cours, '+(num?'bloc '+num:'un bloc à la fois'):'Tout voir — l’aide entière, puis retour au bloc')
@@ -34261,7 +34403,7 @@ function ovInstHtml(f,id,idx,topo,pres){
     const bandeH=tip&&Runtime.started?posBandHtml(f,b,seq):'';   // A397 ; A1236 : APRÈS le pied — « Continuer » suit les étapes
     /* Le retour d'excursion, en TÊTE du corps de la carte (cf. la note au pied) : il est calculé
        ici parce que le gabarit du corps se compose plus bas, et il ne dépend que de la visite. */
-    const cxBackH=cxBackHtml(f,seq,tip);
+    const cxBackH=cxBackHtml(f,seq,tip,dn>=nd.tot);
     /* A519 : plus de légende sur la carte (« sous l'étape, en gris : la réponse attendue ») — la réponse se lit
        d'elle-même, en mono gris sous son étape. La légende des registres l'avait précédée (A1, A345) ; purgée. */
     let ctl='';
@@ -34361,7 +34503,10 @@ let _pmVue='page',_pmTabs=false;
 function renderPlanSheet(){
   const f=state.fiche;if(!f||!planSheetOpen())return;
   const vue=_pmVue,page=vue==='page';
-  document.getElementById('planModalTitle').firstChild.nodeValue=(_pmTabs?'Tout voir — ':'Page — ');
+  /* A1328 (amende A977 pour le libellé) : le titre VISIBLE est le seul nom de l'aide, sur deux lignes au plus — le nom de
+     l'écran (« Tout voir », « Page ») reste dans le nom accessible de la fenêtre ; « Fermer » et le sélecteur disent déjà
+     où l'on est, et le préfixe coupait le nom (« Tout voir — Arrêt cardiaque (A… »). */
+  document.getElementById('pmPre').textContent=(_pmTabs?'Tout voir — ':'Page — ');
   document.getElementById('pmName').textContent=f.title||'Sans titre';
   document.getElementById('pmSeg').innerHTML=_pmTabs?allTabsHtml(vue):'';
   /* DEUX VUES, UNE COQUE (v5.6) : rien ici n'écrit `state.readMode` — on MONTRE la page, on ne
@@ -34989,8 +35134,11 @@ function quaiLateral(){return paysageBas()&&window.innerHeight/zoomF()<420&&stat
    (marque `_iv`), donc jamais contre un doigt qui l'a fait défiler. */
 function filIciVoir(){document.querySelectorAll('.fil-r').forEach(r=>{if(r._iv)return;const w=r.clientWidth;if(!w)return;r._iv=1;
   if(r.scrollWidth<=w+1)return;const ici=r.querySelector('.fil-p.ici');if(!ici)return;
-  const o=r.getBoundingClientRect().left-r.scrollLeft,a=ici.getBoundingClientRect().left-o,
-    z=r.lastElementChild?r.lastElementChild.getBoundingClientRect().right-o:a;
+  /* A1318 : la bande, plus courte depuis que le compte est sur sa ligne, ne pardonne plus l'écart d'échelle — sous le
+     réglage de taille, les boîtes sont mesurées agrandies et `scrollLeft` ne l'est pas : on ramène à l'échelle de la bande. */
+  const R=r.getBoundingClientRect(),k=r.offsetWidth?R.width/r.offsetWidth:1,
+    o=R.left/k-r.scrollLeft,a=ici.getBoundingClientRect().left/k-o,
+    z=r.lastElementChild?r.lastElementChild.getBoundingClientRect().right/k-o:a;
   r.scrollLeft=Math.max(0,Math.min(z+4-w,a-4));
   const fd=()=>r.classList.toggle('fd-l',r.scrollLeft>2);fd();r.addEventListener('scroll',fd,{passive:true});});}
 function syncDock(){
@@ -35776,6 +35924,10 @@ function ovAfterCheck(f,sec,anchorKey){
     if(rst){const n=rst.querySelector('.cr-n');if(n)n.textContent=resteLbl(boxes.length-dn);rst.hidden=all;}
     adv.hidden=!all;
     if(all)adv.removeAttribute('aria-disabled');else adv.setAttribute('aria-disabled','true');}
+  /* A1322 : « Reprendre » d'une complication suit la même coche — contour tant qu'il reste une étape, plein ensuite (même
+     condition que le gabarit, `cxBackHtml(…, dn>=nd.tot)`). Classes seules : ni le nœud ni sa place ne changent. */
+  {const bk=sec.querySelector('.cx-back-top [data-cxback]');
+   if(bk){const plein=!boxes.length||all;bk.classList.toggle('okay',plein);bk.classList.toggle('cx-att',!plein);}}
   // Fin déjà actée (.flow-end en bout de journal) mais on vient de décocher : le bouton
   // « Terminer » doit revenir dans l'instance du bout -> re-rendu ancré sur la case tapée.
   /* SEUL chemin de `ovAfterCheck` qui RE-REND. Sur un geste LOCAL c'est légitime : l'utilisateur
@@ -36392,6 +36544,7 @@ function preLinksHtml(f){
     /* A520, A977 : la vue d'ensemble est dans l'en-tête (#hdrAll, « Tout voir ») ; restent ici les documents. */
     +(nd?`<button type="button" class="pre-link" data-prelink="docs">${uiIcon('doc',15)}Documents · ${nd}</button>`:'')
     +`</div>`+(nd?`<div class="pre-ready" id="preReady" hidden></div>`:'');}
+let _svFind=false;   // A1330 : le champ de recherche déplié à la place du sélecteur (téléphone, transitoire)
 function staticSection(f){
   state.navPos=state.nav.length-1;   // même règle que le journal : la position EST le bout
   const cur=state.nav[state.navPos];
@@ -36404,7 +36557,14 @@ function staticSection(f){
   const tab=allTabCur();
   /* A910 : les onglets prennent le SÉLECTEUR SEGMENTÉ de l'app (piste et pastille, `.seg`) au lieu du soulignement
      — la même manette que thème, texte et Affichage ; A977 : trois vues, un générateur (`allTabsHtml`). */
-  const onglets=allTabsHtml(tab)
+  /* A1330 — AU TÉLÉPHONE, LA RECHERCHE EST UNE LOUPE AU BOUT DU SÉLECTEUR (amende A1206 § 5, A979) : six barres empilées
+     prenaient 370 px avant la première ligne de la Page. Un toucher sur la loupe déplie le champ À LA PLACE du sélecteur
+     (`sv-find`, transitoire comme `_pfQ`) ; le champ vide qui perd le focus, ou Échap, rend le sélecteur. Au-delà du
+     palier zw700, la loupe ne se montre pas et le champ reste sous le sélecteur, comme avant. */
+  const fnd=tab==='page'||(tab==='liste'&&pageEtroite());
+  if(!fnd||(_pfQ&&!_svFind))_svFind=!!(fnd&&_pfQ);
+  const onglets=`<div class="at-row">`+allTabsHtml(tab)
+    +(fnd?`<button type="button" class="at-find" data-svfind="1" aria-label="Rechercher dans l’aide" title="Rechercher dans l’aide">${uiIcon('search',18,{sw:2.2})}</button>`:'')+`</div>`
     /* ⚠ LOT B — CHERCHER DANS L'AIDE, PENDANT LE SOIN (retour d'usage). Composant de la lecture de
        référence, racine variable — aucun second parseur. Trois garde-fous : elle ne FILTRE pas
        (surligne et saute — masquer serait le pire mode de défaillance en crise) ; jamais
@@ -36415,10 +36575,10 @@ function staticSection(f){
   const corps=tab==='schema'?`<div class="all-svg">${flowBlock(f,true)}</div>`
              :tab==='liste'?allListeHtml(f)
              :svSheetHtml(f,true);
-  /* A1206-A1207 : le fil au-dessus du sélecteur ; l'aperçu au-dessus du corps, qui reste dans la page, masqué. */
+  /* A1206-A1207 : le fil au-dessus du sélecteur (masqué au téléphone, A1330) ; l'aperçu au-dessus du corps, qui reste dans la page, masqué. */
   const pkH=peekValid(f)?peekCardHtml(f):'';
   const inner=filHtml(f,{stat:true})+onglets+(pkH?pkH+`<div class="pk-hid" hidden>${corps}</div>`:corps);
-  return {blk,cur,navHtml:`<div class="sv-wrap">${inner}</div>`,inner,
+  return {blk,cur,navHtml:`<div class="sv-wrap${_svFind?' sv-find':''}">${inner}</div>`,inner,
     blockDone:tipDone.d,blockTot:tipDone.t};}
 // Sections de la fiche EN CELLULES du tableau statique (v4.14.0, maquette validée) — cellules
 // INERTES (pas de data-svgo : repères de lecture, pas des blocs). Bouton de démarrage partagé,
@@ -37268,6 +37428,11 @@ function bindStaticEvents(f){
      n'est ni persistée ni synchronisée (même règle que `state.allTab`). */
   {const q=wrap.querySelector('#pfQ');
    if(q){bindProtoFind(wrap.querySelector('.sv-sheet')?'.sv-sheet':'.all-liste',f);   // A1154 : sous 700 px, la Liste porte le champ
+     /* A1330 : vide et quitté (ou Échap sur un champ vide), le champ rend sa place au sélecteur. */
+     const replie=()=>{if(!_svFind||q.value.trim())return;_svFind=false;wrap.classList.remove('sv-find');
+       const lp=wrap.querySelector('[data-svfind]');if(lp&&document.activeElement===document.body)lp.focus({preventScroll:true});};
+     q.addEventListener('blur',()=>setTimeout(replie,0));
+     q.addEventListener('keydown',e=>{if(e.key==='Escape'&&!q.value.trim()&&_svFind){e.preventDefault();e.stopPropagation();q.blur();}});
     
      if(_pfQ){q.value=_pfQ;pfRun(_pfQ);}}
    else _pfHits=[];}
@@ -37282,12 +37447,13 @@ function bindStaticEvents(f){
        if(ALL_TABS.indexOf(k)>=0&&k!==allTabCur()){
          /* Les surlignages appartiennent au contenu qu'on quitte : on les retire AVANT le
             re-rendu, sinon `pfClear` chercherait des nœuds qui n'existent plus. */
-         pfClear();allTabSet(k);state.peek=null;_histSync();renderSvOnly();   // A978 : la vue choisie se retient
+         pfClear();allTabSet(k);state.peek=null;_svFind=false;_histSync();renderSvOnly();   // A978 : la vue choisie se retient
          const w=main.querySelector('.sv-wrap');if(w)ovScrollEl(w);}
        return;}}
     // v4.14.2 : le bouton « démarrer » vit dans le tableau (sous Confirmation/Éliminer) —
     // même geste que son homologue du parcours (délégation : survit à renderSvOnly).
     if(t.closest('#sessStart')){startSessionGesture();return;}
+    if(t.closest('[data-svfind]')){_svFind=true;wrap.classList.add('sv-find');const q=wrap.querySelector('#pfQ');if(q)q.focus();return;}   // A1330
     /* L'ÉCHELLE DE LA FEUILLE (lot 3) : trois pas discrets, un ajustement, un retour à la taille
        d'auteur. Aucun re-rendu — c'est une TRANSFORMATION, donc rien ne se reconstruit sous le
        doigt et la position de lecture est conservée. */
@@ -37309,7 +37475,7 @@ function renderSvOnly(){
   const f=state.fiche;const wrap=main.querySelector('.sv-wrap');
   if(!f||!wrap)return render();
   const N=staticSection(f);
-  wrap.innerHTML=N.inner;
+  wrap.innerHTML=N.inner;wrap.classList.toggle('sv-find',_svFind);   // A1330
   flowCtx={f};
   svPaintArrows();
   repaintPoso();   // v5.4.2 : le classement « bloc courant » suit aussi les sauts du statique

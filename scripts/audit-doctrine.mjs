@@ -314,7 +314,9 @@ await sec('ECAM · bascule guidé ↔ statique ancrée sur le bloc courant', asy
      hauteur du champ, jamais plus (≤ 64 px, vers le bas seulement). */
   t('guidé → statique : le bloc courant ne dérive pas (au plus dégagé du champ collant)', Math.abs(r.apStat-r.av)<=2||(r.apStat>r.av&&r.apStat-r.av<=64),
     `${r.av} px → ${r.apStat} px`);
-  t('… et l’on n’est PAS remonté en haut', r.yStat>40, `scrollY ${r.yStat} px`);
+  /* A1330 : sans le fil ni le champ déplié, ~160 px de moins au-dessus de la Liste au téléphone — l'ancre tient avec un
+     défilement plus court (26 px mesurés). « Remonté en haut » se lit donc à 0, pas sous un seuil de 40. */
+  t('… et l’on n’est PAS remonté en haut', r.yStat>0&&r.apStat>r.av-3, `scrollY ${r.yStat} px`);
   t('statique → guidé : idem dans l’autre sens', Math.abs(r.apDyn-r.av)<=2,
     `${r.av} px → ${r.apDyn} px`);
   await page.close();
@@ -1057,6 +1059,8 @@ for (const w of [320, 390, 820]) {   // 820 : la Page, là où elle est encore o
     /* ── LOT B : la recherche, mesurée sur l'onglet Page puis rejouée sur Parcours ── */
     document.querySelector('[data-alltab="'+TXT+'"]').click(); await __acCalme(500);
     const avantHtml=document.querySelector(RAC).innerHTML;
+    /* A1330 : au téléphone en session, le champ se déplie par la loupe au bout du sélecteur — l'entrée réelle. */
+    {const lp=document.querySelector('.at-find');if(lp&&lp.offsetParent){lp.click();await __acCalme(300);}}
     {const q=document.getElementById('pfQ');q.value='adrénaline';q.dispatchEvent(new Event('input',{bubbles:true}));}
     await __acCalme(400);
     const hits=document.querySelectorAll(RAC+' mark.pf-h').length;
@@ -5151,7 +5155,7 @@ await sec('v5.30 · A345 — la marque d\'une étape critique (6b)', async () =>
     const avant=mes();
     const crit=lis.find(li=>li.classList.contains('crit'));crit.click();await __acCalme(400);
     const apres=mes();
-    return {avant,apres,crit:norm(cv('--crit')),warnLine:norm(cv('--warn-line')),ctl:norm(cv('--ctl-line')),
+    return {avant,apres,crit:norm(cv('--crit')),warnRing:norm(cv('--warn-ring')),ctl:norm(cv('--ctl-line')),
       cap:Math.round(document.getElementById('cbTimers').getBoundingClientRect().height),
       fin:!!document.querySelector('#endKey:not([hidden])'),
       ovn:(document.querySelector('.ov-block.cur .ov-n')||{}).textContent||''};},);
@@ -5163,8 +5167,11 @@ await sec('v5.30 · A345 — la marque d\'une étape critique (6b)', async () =>
     A.every(x=>x.crit?x.mk==='Critique':(x.vig?x.mk==='Vigilance':x.mk==='')), A.map(x=>x.mk||'—').join(' · '));
   t('A345 · aucun glyphe ⚠/△ rendu dans une rangée', A.every(x=>!x.glyph));
   t('A345 · le lecteur d\'écran est prévenu avant le libellé', A.every(x=>x.crit?/critique/i.test(x.sr):(x.vig?/vigilance/i.test(x.sr):true)));
-  t('A345 · la bordure de la case porte le registre (rouge / ambre / neutre), même épaisseur',
-    A.every(x=>x.bd===(x.crit?r.crit:(x.vig?r.warnLine:r.ctl)))&&new Set(A.map(x=>x.bw)).size===1, A.map(x=>x.bd+'/'+x.bw).join(' | '));
+  /* A1315 amende « même épaisseur » : la case critique à faire porte un trait de 4 px, les autres gardent le leur ;
+     A1316 : l'anneau de vigilance a sa teinte propre, --warn-ring (plus --warn-line). */
+  t('A345, A1315-A1316 · la bordure de la case porte le registre (rouge / ambre / neutre) ; la critique, seule, plus épaisse',
+    A.every(x=>x.bd===(x.crit?r.crit:(x.vig?r.warnRing:r.ctl)))&&new Set(A.filter(x=>!x.crit).map(x=>x.bw)).size===1
+      &&A.filter(x=>x.crit).every(x=>x.bw==='4px'), A.map(x=>x.bd+'/'+x.bw).join(' | '));
   const c0=A.findIndex(x=>x.crit);
   t('A345 · cochée, l\'étape critique garde corps, colonne et hauteur (A9)',
     r.apres[c0].fs===A[c0].fs&&r.apres[c0].x===A[c0].x&&Math.abs(r.apres[c0].h-A[c0].h)<=1, `${A[c0].h} → ${r.apres[c0].h} px`);
@@ -19316,7 +19323,10 @@ await sec('v6.24.3 · A1202 — un titre long ne pousse plus « Terminé » ; 
   const mesure=()=>page.evaluate(()=>{const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
     return [...document.querySelectorAll('ol.steps:not(.rev)>li>.txt>.stp-mks')].filter(m=>m.offsetParent&&m.querySelector('.mk-dual')).map(m=>{const L=m.closest('li').getBoundingClientRect(),M=m.getBoundingClientRect();
       let n=m.nextSibling;while(n&&!(n.nodeType===3&&n.textContent.trim()))n=n.nextSibling;const rg=document.createRange();rg.setStart(n,0);rg.setEnd(n,1);const lt=rg.getBoundingClientRect().top;
-      return {haut:+((M.top-L.top)/z).toFixed(1),bas:+((M.bottom-L.top)/z).toFixed(1),libelle:+((lt-L.top)/z).toFixed(1),mots:[...m.querySelectorAll('.stp-mk')].map(k=>Math.round(k.getBoundingClientRect().height/z))};});});
+      /* A1315 : la tête en 13,5 px peut mordre de 1-2 px sur le rembourrage bas de l'étape d'avant ; ce qui compte est
+         qu'elle ne touche ni son libellé ni le TEXTE de l'étape précédente (`air`, ≥ 4 px). */
+      const p=m.closest('li').previousElementSibling;let air=99;if(p){const r=document.createRange();r.selectNodeContents(p);const q=[...r.getClientRects()].filter(x=>x.height);if(q.length)air=+((M.top-Math.max(...q.map(x=>x.bottom)))/z).toFixed(1);}
+      return {haut:+((M.top-L.top)/z).toFixed(1),bas:+((M.bottom-L.top)/z).toFixed(1),libelle:+((lt-L.top)/z).toFixed(1),air,mots:[...m.querySelectorAll('.stp-mk')].map(k=>Math.round(k.getBoundingClientRect().height/z))};});});
   await page.evaluate(()=>{state.draft=null;state.view='library';render();});await calme(page,300);
   await ouvrirFiche(page,'Anaphylaxie');await demarrerSession(page);
   const a=await mesure();
@@ -19324,10 +19334,12 @@ await sec('v6.24.3 · A1202 — un titre long ne pousse plus « Terminé » ; 
   const b=await mesure();
   await page.evaluate(()=>{applyZoom(100);window.dispatchEvent(new Event('resize'));});await calme(page,300);
   const c=await mesure();
-  const net=L=>L.length>0&&L.every(o=>o.bas<=o.libelle-3&&o.haut>=1&&o.mots.every(h=>h<=13));
+  /* A1315 (v6.48) : le registre passe de 11 à 13,5 px / 800 et la tête monte de 2 px — mots de 14 px au plus, tête
+     sur une ligne de 13 à 27 à 100 % (au lieu de 17 → 29). */
+  const net=L=>L.length>0&&L.every(o=>o.bas<=o.libelle-3&&o.air>=4&&o.mots.every(h=>h<=14));
   t('A1202 · 320 px, 130 % : « Critique · Double contrôle » au-dessus du libellé, aucun mot coupé',net(a),JSON.stringify(a));
   t('A1202 · 390 px, 130 % : idem',net(b),JSON.stringify(b));
-  t('A1202 · 390 px, 100 % : la tête tient sur une ligne, à sa place d’avant (17 → 29, libellé à 33)',c.length>0&&c.every(o=>o.haut===17&&o.bas===29&&o.libelle===33),JSON.stringify(c));
+  t('A1202, A1315 · 390 px, 100 % : la tête tient sur une ligne, posée 2 px plus haut (13 → 27, libellé à 33)',c.length>0&&c.every(o=>o.haut===13&&o.bas===27&&o.libelle===33),JSON.stringify(c));
   await page.close();
 });
 /* A1204 — UNE SEULE CONDUITE (lot-v6-26.md). Au téléphone : une ligne d'état par geste, l'échéance réglée par l'auteur
