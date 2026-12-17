@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-L5Vyvb8laerLmtzOVtDZgPuO0dm04ldjMYyHQlbiPo4='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-50V7vEDAPHdDT8h6v8ISA2RhbA/0eWg/shqAXX01LWM='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -528,6 +528,16 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      Exception unique : les chips de filtre, où la pilule EST la forme du composant. */
   --r-1:8px;--r-2:10px;--r-3:12px;--r-4:14px;
   --side-w:250px;   /* colonne gauche de l'accueil (planche large) : une largeur, trois lecteurs */
+  /* ─── 5 bis. GRAMMAIRE DE L'ESPACE (A1355, audit design v6.48 : G4, G10, G11) — des RÔLES pris dans l'échelle fermée
+     de `check-space`, qui garde les valeurs mais ne disait pas quel pas va à quoi. Deux verticales par écran de lieu :
+     le bord des cartes (le titre de page s'y pose) et le texte des cartes, à `--card-pad` de ce bord ; trois pas entre
+     ce qui se suit ; deux hauteurs de rangée. */
+  --card-pad:16px;   /* retrait du texte dans une carte, d'un intertitre de groupe et d'une note sous une carte */
+  --gap-lie:8px;     /* intertitre et son groupe, titre de page et premier contenu, carte et sa note */
+  --gap-groupe:16px; /* deux cartes ou deux groupes du même ensemble */
+  --gap-section:24px;/* avant un intertitre de section */
+  --row-h:52px;      /* rangée de lieu ou de réglage (A1293) */
+  --row-h-menu:48px; /* rangée de menu, de sommaire (A1088) : son contenu peut l'agrandir */
   /* ─── 6. OMBRE — une seule, sous la matière TRAVAIL ─────────────────────────────────────
      La nuit ne projette pas : elle borde (--shadow-work:none en sombre). */
   --shadow-work:0 6px 24px rgba(20,24,29,.06);
@@ -1375,6 +1385,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .srch-try{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line-strong);background:var(--work);color:var(--act);font:inherit;font-size:var(--t-item);font-weight:700;cursor:pointer}
   .srch-try:hover{background:var(--amb-2);border-color:var(--ctl-line)}
   .srch-try:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .srch-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:24px}
   .af-all{margin-left:4px;min-height:32px}
   /* A423 : capsule (pleinement arrondie, comme le cercle voisin) et ombre de flottaison ; la nuit, sans
      ombre, le contour --ctl-line (3:1) borde les deux commandes, qui passent sur des cartes de leur teinte. */
@@ -1487,7 +1498,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   @media (prefers-reduced-transparency:reduce){.tb-tabs,.pg-top.stuck::before{background:var(--work)}}
   html[data-theme="dark"] .tb-tabs{border-color:var(--ctl-line)}
   /* A986 — « SUIVI » : le sélecteur à trois onglets sous le titre ; le compte d'un onglet suit son mot. */
-  .sv-lieu{margin:0 0 16px}
+  .sv-lieu{margin:0 0 var(--gap-groupe);max-width:420px}   /* A1370 (G7) : le segmenté de lieu à sa mesure (140 px par cran), calé sur le titre — 720 px au bureau en faisaient une barre */
   .sv-lieu .seg-btn{min-height:40px;padding:0 4px;font-size:var(--t-body);white-space:nowrap;gap:6px}
   .sv-lieu .seg-n{font-weight:800;color:var(--act)}.sv-lieu .seg-n:empty{display:none}
   .sv-lieu .seg-btn.on .seg-n{color:inherit}
@@ -1536,10 +1547,16 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .pg-top :is(.pg-btn,.sel-tog){display:inline-flex;align-items:center;gap:6px;height:40px;min-height:40px;margin:0;padding:0 16px;
     border:1px solid var(--work-line);border-radius:999px;background:var(--work);box-shadow:var(--shadow-work);
     font:inherit;font-size:var(--t-item);font-weight:600;color:var(--ink);cursor:pointer}
+  /* A1360 (H5) — un bouton de la rangée ne plie jamais son libellé : « ‹ SMUR 72 » passait sur deux lignes dans sa pilule
+     de 40 px avec 72 px libres à côté. Un nom trop long cède par « … » (le nom accessible est entier). */
+  .pg-top .pg-btn{white-space:nowrap}
+  .pg-top .pg-l{min-width:0}
+  .pg-top .pg-l .pg-btn{max-width:100%}
+  .pg-top .pg-l .pg-bk-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
   .pg-top :is(.pg-btn,.sel-tog):focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .pg-top :is(.pg-btn,.sel-tog){position:relative}
   .pg-top :is(.pg-btn,.sel-tog)::after{content:"";position:absolute;inset:-2px}   /* 40 dessinés, 44 de cible (zone haute) */
-  .pg-ttl{margin:2px 4px 12px;font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:var(--ink);text-wrap:balance}
+  .pg-ttl{margin:2px 0 12px;font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:var(--ink);text-wrap:balance}
   html.zw360 .pg-ttl{font-size:28px}
   /* A1260 — À 320 PX ET 130 % (246 px de mise en page), « Sélectionner » et « ＋ Créer » demandaient 222 px pour 194 :
      « Créer » sortait de 13 px par la droite (accueil filtré sur « Aides »). Les deux boutons se resserrent (rembourrage
@@ -1560,7 +1577,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     background:var(--primary-soft);color:var(--act)}
   .pg-chev svg{transform:rotate(90deg)}
   .pg-tb:focus-visible{outline:2px solid var(--act);outline-offset:2px}
-  .pg-sub{display:block;margin:4px 4px 0;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
+  .pg-sub{display:block;margin:4px 0 0;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   .pg-acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
   .pg-ib{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0;padding:0;
     border:1px solid var(--work-line);border-radius:50%;background:var(--work);box-shadow:var(--shadow-work);color:var(--ink);cursor:pointer}
@@ -2788,7 +2805,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* v5.18 — l'ACCÈS DIRECT (tuiles épinglées) n'existe qu'à ≥ 1200 px : en étroit les étoiles
      des rangées suffisent, et une section de plus retardait la liste (seuil via html.zw1200,
      jamais une media query — règle 10). */
-  .qa-sec{margin:0 0 24px}   /* A517 : le même pas qu'entre deux groupes (gap de .dir-book) */
+  .qa-sec{margin:0 0 var(--gap-section)}   /* A517 : le même pas qu'entre deux groupes (gap de .dir-book) */
   /* A912 : le sommaire collant de l'éditeur d'aide — sous l'en-tête, sur l'ambiance, une ligne qui défile de côté.
      Pastilles de 32 px (règle 9, hors crise) ; clavier ouvert, il redevient du flux comme tout le chrome (C11). */
   /* ══ A997 — LE SOMMAIRE DE L'ÉDITEUR D'AIDE, AU TÉLÉPHONE (< 1000 px) ══ Rangées résumées groupées en cartes (gabarit
@@ -3089,6 +3106,15 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      dépend jamais de l'ordre de déclaration. Détail : doctrine-css.md C45. */
   .dir-grid.flat .dir-row{height:auto;min-height:71px;padding-top:10px;padding-bottom:10px}
   .dir-grid.flat .card-snip{min-height:calc(2 * 1.45em)}
+  /* A1364 (H3, applique A589 « jamais tronquée ») — LA MÉTA D'UN RÉSULTAT PASSE À LA LIGNE AU LIEU DE SE COMPRIMER : au
+     téléphone la catégorie et la pastille de bibliothèque tombaient à trois lettres (« Tra… », « SM ») dans une carte qui
+     avait la place de les écrire. L'état prend sa ligne au téléphone ; en large il suit la méta après un « · » au lieu
+     d'être rejeté au bord droit d'une carte de 960 px. */
+  .dir-grid.flat .dir-sub{flex-wrap:wrap;row-gap:2px;overflow:visible}
+  .dir-grid.flat .dir-id>:is(.libtag,.dir-cat){flex-shrink:0;max-width:100%}
+  .dir-grid.flat .dir-sub>.dir-st{margin-left:0;padding-left:0}
+  html.tabnav .dir-grid.flat .dir-sub>.dir-st{flex-basis:100%}
+  html:not(.tabnav) .dir-grid.flat .dir-sub>.dir-st::before{content:"·";margin-right:10px;color:var(--ink-2)}
   .dir-main{flex:1;min-width:0}
   /* Padding 6 px compensé : boîte du bouton 29 px (WCAG 2.5.8 mesurable — le ::after étendu ne se
      mesure pas). Titre 16,5 px (interligne resserré pour la rangée de 71 px, jamais la police) ;
@@ -3205,8 +3231,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     /* A362 : les cartes d'un groupe se touchaient (0 px, coins 14 qui se chevauchaient) et un
        groupe n'était séparé du suivant que par 10 px — 8 px ENTRE les cartes, 24 px AVANT chaque
        intertitre, 10 px sous lui (planche A) ; le livre compact à filets ne change pas. */
-    .dir-book{display:flex;flex-direction:column;gap:24px}
-    .dir-book .dir-g{background:none;border:0;border-radius:0;overflow:visible;margin:0;display:flex;flex-direction:column;gap:10px}
+    .dir-book{display:flex;flex-direction:column;gap:var(--gap-section)}
+    .dir-book .dir-g{background:none;border:0;border-radius:0;overflow:visible;margin:0;display:flex;flex-direction:column;gap:var(--gap-lie)}   /* A1368 : 10 → 8, le pas qui rattache un intertitre à son groupe */
     /* A506 : la vue DÉTAILLÉE n'est plus une pile de cartes mais un GROUPE arrondi de rangées séparées par un
        filet — la matière du livre compact, avec deux lignes ; l'intertitre reste AU-DESSUS du groupe. */
     .dir-book .dir-grid{display:block;background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);overflow:clip;box-shadow:var(--shadow-work)}
@@ -3275,9 +3301,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .dir-book .dir-kind{white-space:nowrap}
   /* Intertitre de groupe : la phrase de la maquette (« Accès direct   4 »), 13,5/600, aligné sur le texte des
      rangées — plus de capitales espacées. */
-  .dir-book .dir-l{padding:0 16px;font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-2)}
+  .dir-book .dir-l{padding:0 var(--card-pad);font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-2)}
   .dir-book .dir-l .dir-ll{font-size:inherit}
   .dir-book .dir-l .dir-ln{font-family:inherit;font-size:inherit;font-weight:600;color:var(--ink-2)}
+  /* A1354 (G1 ; amende A1291 « compte nu calé à droite » pour l'accueil en large) — au bureau, le compte d'un groupe de
+     l'accueil suit son intitulé à 8 px : calé à droite d'une colonne de 960 px, il finissait à 840 px d'un groupe de deux
+     tuiles. Au téléphone, la carte fait la largeur et le compte reste au bout. */
+  html:not(.tabnav) .qa-sec>.dir-book>.dir-g>.dir-l>.dir-lr{display:none}
+  html:not(.tabnav) .hc-sec>.hc-sh>.hc-shn{margin-left:2px}
   /* A537 : la vue COMPACTE prend le groupe, l'intertitre et la rangée de la détaillée ; elle se distingue par une
      HAUTEUR FIXE. Sous 1200 px effectifs : deux lignes serrées (52 px), titre sur une ligne, méta sur une ligne
      (nature, discriminant, état ; la catégorie est déjà dans l'intertitre quand on range par catégorie, le nombre
@@ -3297,35 +3328,37 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A537 (renverse A515 §4, demande de l'auteur) : l'ACCÈS DIRECT en tuiles, plusieurs par ligne, quelle que soit la
      densité. Une tuile dit le titre (trois lignes au plus), la catégorie avec son point, puis l'état — ni nature ni
      discriminant. Au téléphone, pas d'étoile sur la tuile : l'aide reste dans la liste, où l'étoile la retire. */
-  .dir-book.pinned .dir-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%/2 - 4px,200px),1fr));gap:8px;background:none;overflow:visible}
-  .dir-book.pinned .dir-row{grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:6px;min-height:88px;padding:12px 6px 12px 14px;background:var(--work);border-radius:var(--r-4)}
+  .dir-book.pinned .dir-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%/2 - 4px,200px),1fr));grid-auto-rows:1fr;gap:8px;background:none;overflow:visible}   /* A1359 : rangées égales */
+  .dir-book.pinned .dir-row{grid-template-columns:minmax(0,1fr) auto;column-gap:6px;align-items:stretch;min-height:88px;padding:12px 6px 12px var(--card-pad);background:var(--work);border-radius:var(--r-4)}
   .dir-book.pinned .dir-row:hover{background:var(--amb-2)}
   .dir-book.pinned .dir-av{display:none}
   .dir-book.pinned .dir-row .card-open .dir-t{-webkit-line-clamp:3;max-height:none}
-  .dir-book.pinned .dir-sub{margin-top:6px;font-size:var(--t-meta);white-space:nowrap}
+  /* A1359 (H1, amende A1128) — LA MÉTA ANCRÉE EN BAS, UNE CHOSE PAR LIGNE : bibliothèque (si partagée), catégorie, état —
+     plus de « · » suspendu en fin de ligne, plus de séparateur perdu ; toutes les tuiles d'une grille à la même hauteur. */
+  .dir-book.pinned .dir-main{display:flex;flex-direction:column}
+  .dir-book.pinned .dir-sub{margin-top:auto;padding-top:8px;font-size:var(--t-meta);white-space:nowrap}
   .dir-book.pinned .dir-id>:not(.dir-cat,.libtag){display:none}
   .dir-book.pinned .dir-id>.dir-cat{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .dir-book.pinned .dir-id>.dir-cat::before,.dir-book.pinned .dir-id::after,.dir-book.pinned .dir-id:not(:empty):has(+.dir-st)::after{content:none}   /* A712 : à la spécificité de la règle qu'elle lève — sinon un « · » seul sur sa ligne (A621) */
   .dir-book.pinned .dir-row.has-av .dir-cat .cat-dot{display:inline-block;margin-right:6px;vertical-align:1px}
   .dir-book.pinned .dir-sub>.dir-st{display:block}
-  .dir-book.pinned .pinbtn{margin-top:-8px}
-  html.zw560 .dir-book.pinned .dir-row{grid-template-columns:minmax(0,1fr);padding-right:14px}
+  .dir-book.pinned .pinbtn{margin-top:-8px;align-self:start}
+  html.zw560 .dir-book.pinned .dir-row{grid-template-columns:minmax(0,1fr);padding-right:var(--card-pad)}
   html.zw560 .dir-book.pinned .pinbtn{display:none}
-  html.zw560 .dir-book.pinned .dir-row .card-open .dir-t{-webkit-hyphens:auto;hyphens:auto}
+  html.zw560 .dir-book.pinned .dir-row .card-open .dir-t{-webkit-hyphens:manual;hyphens:manual}   /* A1359 : un titre médical ne se coupe pas au milieu d'un mot (« sé-quence ») */
   /* A589 §1 — LA TUILE DIT SA BIBLIOTHÈQUE (régime d'A242, que la tuile n'appliquait pas) : la bibliothèque d'abord, en
      texte (la pastille est le dessin d'une rangée, pas d'une tuile), la catégorie et son point dessous — mesuré sur une
      seule ligne à 390 px, les deux noms se coupaient (« Bloc centr… · Obstétri… »). */
   /* A1128 (amende A589 § 1) — UNE MÉTA, TOUJOURS DANS LE MÊME ORDRE : catégorie, puis état, sur UNE ligne ; la bibliothèque
      au-dessus, seulement si elle n'est pas « Perso » (`searchLibTag`). Deux tuiles voisines portaient trois lignes et deux,
      la bibliothèque prenant la place de la catégorie sur l'une. La catégorie cède (« … ») avant l'état. */
-  .dir-book.pinned .dir-sub{display:flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;align-content:flex-start;gap:0;min-width:0}
-  .dir-book.pinned .dir-grid:has(.dir-av) .dir-row:not(.has-av){padding-left:14px}   /* la tuile n'a pas d'avatar (masqué) : une aide sans catégorie y prenait le retrait de 40 px des rangées */
+  .dir-book.pinned .dir-sub{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:0;min-width:0}
+  .dir-book.pinned .dir-grid:has(.dir-av) .dir-row:not(.has-av){padding-left:var(--card-pad)}   /* la tuile n'a pas d'avatar (masqué) : une aide sans catégorie y prenait le retrait de 40 px des rangées */
   .dir-book.pinned .dir-id{display:contents}
-  .dir-book.pinned .dir-id>.libtag{flex:0 0 100%}
-  .dir-book.pinned .dir-id>.dir-cat{flex:0 1 auto;min-width:0}
+  .dir-book.pinned .dir-id>.libtag{flex:none;max-width:100%}
+  .dir-book.pinned .dir-id>.dir-cat{flex:none;max-width:100%}
   .dir-book.pinned .dir-sub>.dir-st{flex:none;margin-left:0;padding-left:0}
-  .dir-book.pinned .dir-id:has(+.dir-st)>.dir-cat:last-of-type::after{content:"·";margin-left:6px;color:var(--ink-3)}   /* A621 : le « · » suit ce qui précède, jamais en tête de ligne */
-  .dir-book.pinned .dir-id>.dir-cat{margin-right:6px;padding-right:0}
+  .dir-book.pinned .dir-id>.dir-cat{margin-right:0;padding-right:0}
   .dir-book.pinned .dir-id>.libtag{order:-1;display:block;min-width:0;margin:0;padding:0;background:none;
     color:inherit;font-weight:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:static}
   .dir-book.pinned .dir-id>.libtag svg{display:none}
@@ -3338,8 +3371,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .dir-book .dir-id>.libtag{display:inline-flex;align-items:center;gap:4px;padding:0 6px}
   /* ══ A587 — « VOS COLLECTIONS » EN TÊTE, « TOUT » DESSOUS ══ Deux intertitres de SECTION (h2, 17,5/700) au-dessus
      des intertitres de groupe : la collection est un sommaire replié, chaque rangée se déplie sur place. */
-  .hc-sec{margin:0 0 24px}
-  .hc-sh{display:flex;align-items:baseline;gap:8px;margin:0 0 10px;padding:0 4px;font-size:var(--t-step);font-weight:700;color:var(--ink)}
+  .hc-sec{margin:0 0 var(--gap-section)}
+  /* A1357 (H6, achève A1294) — « Vos collections » prend le dessin de tout intertitre de groupe de l'accueil (`.dir-l` :
+     13,5/600, `--ink-2`, retrait `--card-pad`, compte nu) : il était à 17,5/700 en encre pleine, 12 px plus à gauche, et
+     se lisait comme la section la plus importante de l'écran. */
+  .hc-sh{display:flex;align-items:baseline;gap:6px;margin:0 0 var(--gap-lie);padding:0 var(--card-pad);font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
   .hc-hint{font-size:var(--t-meta);font-weight:500;color:var(--ink-2)}
   .hc-shn{margin-left:auto;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
   .hc-tout{margin-top:0}
@@ -3353,17 +3389,24 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .hc-row[aria-expanded="true"]{font-weight:700}
   .hc-row:focus-visible{outline:2px solid var(--act);outline-offset:-2px}
   .hc-row.hc-all{color:var(--act)}
+  /* A1358 (H4) : au bureau, les collections en tuiles sur la grille de l'Accès direct — plus de carte groupée ni de filet. */
+  .hc-ctiles .dir-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%/2 - 4px,200px),1fr));gap:8px;background:none}
+  .hc-ctiles .hc-row{min-height:var(--row-h);padding:0 14px 0 var(--card-pad);border-radius:var(--r-4);background-color:var(--work);background-image:none}
+  .hc-ctiles .hc-row:hover{background-color:var(--amb-2)}
   /* A1150 : les catégories de l'accueil sans historique — des touches, pas des rangées (elles mènent ailleurs). */
-  .hc-cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:2px 0 4px}
-  .hc-cat{display:flex;align-items:center;gap:8px;min-width:0;min-height:48px;margin:0;padding:0 12px;border:0;border-radius:var(--r-3);background:var(--work);
-    box-shadow:inset 0 0 0 1px var(--line);font:inherit;font-size:var(--t-body);font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
+  .hc-cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%/2 - 4px,200px),1fr));gap:8px;padding:2px 0 4px}   /* A1354 : le module des tuiles d'Accès direct — quatre colonnes communes au bureau */
+  .hc-inv{display:flex;flex-wrap:wrap;gap:8px}   /* A1367 : l'invitation sous des tuiles qui tiennent tout */
+  /* A1356 (G9) — une touche de catégorie a la matière et le rayon de la tuile voisine et de la rangée « Sessions » (14 px,
+     à plat, sans bord) ; elle se distingue par son contenu (un mot et un compte), plus par un traitement. */
+  .hc-cat{display:flex;align-items:center;gap:8px;min-width:0;min-height:var(--row-h);margin:0;padding:0 var(--card-pad);border:0;border-radius:var(--r-4);background:var(--work);
+    font:inherit;font-size:var(--t-body);font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
   .hc-cat .hc-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .hc-cat:hover{background:var(--amb-2)}
   .hc-cat:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   /* ══ A601 — LE CATALOGUE (lot 1 d'A600) : des rangées de navigation groupées en cartes (le dessin des rangées de
      collection, A587), un retour, et les filtres de « Tout » en puces qui ouvrent leur feuille. ══ */
-  .ctg-book{margin:0 0 16px;border:1px solid var(--work-line);border-radius:var(--r-4);background:var(--work);box-shadow:var(--shadow-work);overflow:hidden}
-  .ctg-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin:0;padding:8px 14px 8px 16px;border:0;
+  .ctg-book{margin:0 0 var(--gap-groupe);border:1px solid var(--work-line);border-radius:var(--r-4);background:var(--work);box-shadow:var(--shadow-work);overflow:hidden}
+  .ctg-row{display:flex;align-items:center;gap:12px;width:100%;min-height:var(--row-h);margin:0;padding:8px 14px 8px 16px;border:0;
     background:none;background-image:linear-gradient(var(--line),var(--line));background-repeat:no-repeat;
     background-position:right bottom;background-size:calc(100% - 16px) 1px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
   .ctg-book>.ctg-row:last-child{background-image:none}
@@ -3384,8 +3427,16 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ctg-th .hv-title{margin:0}
   .ctg-sub{font-size:var(--t-body);color:var(--ink-2)}
   .ctg-sp{flex:1}
-  .ctg-page .pg-sub{margin-bottom:12px}
-  .ctg-fs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+  .ctg-page .pg-sub{margin-bottom:var(--gap-lie)}
+  .ctg-fs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 var(--gap-lie)}   /* A1368 : les filtres se rattachent à leur liste (19,8 → 8) */
+  .ctg-page>.dir-wrap{margin-bottom:var(--gap-groupe)}   /* A1362 (G5) : « Gérer les catégories » collé sous la liste (0 px) se lisait comme un de ses éléments ; la même distance que « Mes collections » */
+  /* A1361 (H7) — AU TÉLÉPHONE ET SUR TABLETTE DEBOUT, LES FILTRES SUR UNE RANGÉE QUI DÉFILE : en deux lignes ils prenaient
+     72 px et un tiers de l'écran avant la première aide. Bord fondu d'A926 (`svFondu`) ; au téléphone la rangée va
+     jusqu'au bord de l'écran (le rembourrage de 18 px de la page), 4 px d'air pour l'anneau de focus. */
+  html:is(.tabnav,.zw900) .ctg-fs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:-4px 0 4px;padding-block:4px}   /* le défileur garde 4 px pour l’anneau : 4 + 4 = le pas lié */
+  html:is(.tabnav,.zw900) .ctg-fs::-webkit-scrollbar{display:none}
+  html:is(.tabnav,.zw900) .ctg-fs>*{flex:none}
+  html.tabnav .ctg-fs{margin-inline:-18px;padding-inline:18px;scroll-padding-inline:18px}
   .ctg-f{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid var(--ctl-line);border-radius:999px;
     background:var(--work);font:inherit;font-size:var(--t-body);font-weight:600;color:var(--ink);cursor:pointer}
   .ctg-f.on{border-color:var(--act);background:var(--primary-soft);color:var(--act)}
@@ -3416,6 +3467,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ctg-nest{display:none;padding-left:16px;background:var(--amb)}
   html.zw1200 .ctg-nest{display:block}
   html.zw1200 .ctg-v2{display:none}
+  .ctg-v1 .ctg-row{column-gap:8px}
+  .ctg-v1 .ctg-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* A1365 : une ligne, comme la rangée d'une catégorie du volet voisin */
   .ctg-row[aria-current="true"]{background-color:var(--primary-soft)}
   .ctg-row[aria-current="true"] .ctg-l{color:var(--act)}
   .ctg-main{min-width:0}
@@ -3433,7 +3486,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ctg-e svg{transform:none}
   .ctg-en{font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   .ctg-e.on .ctg-en{color:inherit}
-  .ctg-volets .ctg-row{min-height:48px}
+  .ctg-volets .ctg-row{min-height:var(--row-h-menu)}   /* A1368 : les volets sont un sommaire — la hauteur des rangées de menu */
   /* Dans le volet de 280 px, le nom d'une bibliothèque garde la largeur de la rangée (mesuré : « Réanimation CHU » à
      79 px sur 128 à côté de « △ 2 à relire ») : « à relire » passe SOUS le nom (`warnBas`), et un nom long se replie
      plutôt que de se rogner — A589 §4. */
@@ -3647,14 +3700,19 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
         .azrail{height:calc(100svh / var(--zf,1) - var(--azr-top,120px) - 96px - var(--sab,0px))}
       }
     }
-    /* ⚠ Gouttière carte↔rail : une RÉSERVATION posée sur `body.view-home` SANS condition
+    /* ⚠ Gouttière carte↔rail : une RÉSERVATION posée sur les vues à liste de l'accueil SANS condition de rail (A1369)
        (`.azr-on` PURGÉE v5.6 — même largeur de carte, rail ou pas ; ne JAMAIS raccrocher cette
        valeur à l'existence du rail). 8 px est le PLANCHER, déduit : sous 6 le fond translucide du
        rail peindrait sur la rangée ; gouttière = 18 − (rail − 12). Détail : doctrine-css.md C53. */
-    body.view-home .home-main{padding-right:8px}
+    /* A1369 (G8) — AMENDE C53 : la réserve n'est plus posée « sans condition » sur tout l'accueil, mais sur les vues
+       qui PEUVENT porter le rail (`body.home-liste` : répertoire, « Tout », catégorie, résultats) — elle y reste
+       constante, rail ou pas, ce que C53 protège. Moi, Suivi et le lanceur, qui n'ont jamais de liste alphabétique,
+       rendent leurs 8 px : 18 px de chaque côté, les cartes centrées sur la barre d'onglets (comme l'écran d'une aide). */
+    body.view-home.home-liste{--home-pr:8px}
+    body.view-home .home-main{padding-right:var(--home-pr,0px)}
     /* A536 : le fond de la barre collante traverse la réservation (18 + 8) jusqu'au bord ; ses boutons
        restent alignés sur les cartes. */
-    body.view-home .pg-top{margin-right:calc(-18px - 8px);padding-right:calc(18px + 8px)}
+    body.view-home .pg-top{margin-right:calc(-18px - var(--home-pr,0px));padding-right:calc(18px + var(--home-pr,0px))}
     /* ⚠ Rebond de fin de page : WebKit translate aussi les `fixed` — aucune mesure JS ne le voit.
        `overscroll-behavior-y:none` supprime le rebond, borné à l'accueil en voie étroite, posé
        sur `html` ET `body` (racine obligatoire), et SEULEMENT pendant le geste (pointerdown sur
@@ -7790,9 +7848,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .sv-scroll{overflow-x:auto;overflow-y:clip;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}   /* A554 : glisser natif, pincer maison */
   /* A926 : le bord où la feuille continue se FOND (remplace l'annonce « la feuille dépasse à droite » d'A581-A582).
      Classes posées sur la MESURE par `svFondu` ; un masque, pas un calque : le bord reste touchable (A68). */
-  :is(.sv-scroll,.adm-tabs).fd-r{-webkit-mask-image:linear-gradient(90deg,var(--edge-mask) calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,var(--edge-mask) calc(100% - 32px),transparent)}
-  :is(.sv-scroll,.adm-tabs).fd-l{-webkit-mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 32px);mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 32px)}
-  :is(.sv-scroll,.adm-tabs).fd-l.fd-r{-webkit-mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 32px calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 32px calc(100% - 32px),transparent)}
+  :is(.sv-scroll,.adm-tabs,.ctg-fs).fd-r{-webkit-mask-image:linear-gradient(90deg,var(--edge-mask) calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,var(--edge-mask) calc(100% - 32px),transparent)}
+  :is(.sv-scroll,.adm-tabs,.ctg-fs).fd-l{-webkit-mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 32px);mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 32px)}
+  :is(.sv-scroll,.adm-tabs,.ctg-fs).fd-l.fd-r{-webkit-mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 32px calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,transparent,var(--edge-mask) 32px calc(100% - 32px),transparent)}
   /* LE CALANT : sans lui, le défileur ignore la transformation et ne défile sur rien. Il n'est
      dimensionné QUE hors de l'échelle 1 (`.z`) — le cas nominal n'a ni transformation, ni taille
      forcée, ni image intermédiaire à la première peinture. */
@@ -9732,8 +9790,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* La DÉCLARATION d'un rapprochement orthographique (v5.6). Registre INFORMATION, jamais ambre :
      ce n'est ni une erreur ni un piège — la liste dessous est juste, on dit seulement d'où elle
      vient. Elle vit AU-DESSUS du titre de liste, donc avant le compte qu'elle explique. */
-  .fix-line{font-size:var(--t-body);color:var(--ink-soft);margin:0 0 8px}
-  .fix-line b{color:var(--ink);font-weight:700}
+  .fix-line{margin:0 0 12px}
+  .fix-t{margin:0;font-size:var(--t-item);color:var(--ink)}
+  .fix-t b{font-weight:700}
+  .fix-s{margin:2px 0 0;font-size:var(--t-body);color:var(--ink-soft)}
   .list-title span{font-weight:500;color:var(--ink-soft)}
   /* ══ v5.19.1 — TROIS BLANCS, PAS SEPT ═══════════════════════════════════════════════════════
      Mesuré dans la colonne : 10 · 2 · 14 · 4 · 8 · 12 · 31 px séparaient les blocs, sept valeurs
@@ -9893,7 +9953,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
        dock du téléphone (62 px, 24 px du bas) ; la case maîtresse et la croix restent sur la ligne. La liste gagne
        en pied de quoi faire passer sa dernière rangée au-dessus. */
     .home-main .sel-bar.sel-flot{position:fixed;z-index:20;top:auto;bottom:calc(24px + var(--sab,0px));left:calc(var(--side-w) + var(--home-g,24px));
-      right:var(--home-g,24px);max-width:none;height:62px;margin:0;padding:0 8px 0 12px;border-radius:999px}
+      right:calc(var(--home-g,24px) + var(--home-sb,0px));max-width:none;height:62px;margin:0;padding:0 8px 0 12px;border-radius:999px}
     .home-main:has(.sel-flot){padding-bottom:calc(112px + var(--sab,0px))}
     /* A425 : la colonne de l'accueil (960, A389) se CENTRE dans l'espace qui reste — sur un écran très large elle
        collait à gauche, un vide à droite. Tout ce qui la précède (sélection, session en cours, notices) suit le même axe. */
@@ -9933,9 +9993,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     body.view-home main{padding-left:var(--side-w)}
     /* A425 : recherche, « Créer » et bandeau système suivent l'AXE de la colonne centrée (--home-g : la gouttière
        qui centre 960 px dans l'espace à droite de la colonne gauche ; un % de marge se prend sur la largeur du corps). */
-    body.view-home{--home-g:max(24px,calc((100% - var(--side-w) - 960px) / 2))}
-    body.view-home header.bar{margin-left:var(--side-w);padding-inline:var(--home-g)}
-    body.view-home #sysBanner{margin:0 var(--home-g) 14px calc(var(--side-w) + var(--home-g))}
+    /* A1354 (complète A1073, A425) — L'EN-TÊTE SUR LA GRILLE DU CONTENU : la gouttière se calcule comme celle de
+       `.home-main` (rembourrage de 22 px, barre de défilement réservée `--home-sb`, mesurée par `homeSbSync`), et non plus
+       sur toute la largeur — à 1440 px le champ partait à 365 px et « Créer » finissait à 1325 quand le titre et les
+       cartes vont de 357,5 à 1317,5 (7,5 px de chaque côté), 2 et 13 px sur tablette. */
+    body.view-home{--home-g:calc(22px + max(0px,(100% - var(--side-w) - 44px - var(--home-sb,0px) - 960px) / 2))}
+    body.view-home header.bar{margin-left:var(--side-w);padding-inline:var(--home-g) calc(var(--home-g) + var(--home-sb,0px))}
+    body.view-home #sysBanner{margin:0 calc(var(--home-g) + var(--home-sb,0px)) 14px calc(var(--side-w) + var(--home-g))}
     body.view-home header.bar :is(.brand-logo,.brand,#hdrHist,#acctTop){display:none}
     .hs-brand{display:flex;align-items:center;gap:10px;padding:4px 6px 10px}
     .hs-brand .brand-logo{display:block;width:32px;height:32px;margin:0 -4px 0 -6px}   /* même verrou d'encre que l'en-tête */
@@ -9973,7 +10037,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     body.view-home #homeDock .dock-filt{display:none}   /* ≥ 780 : les filtres sont la colonne */
     body.view-home .id-row .brand{flex:0 0 auto;min-width:calc(250px - 56px)}
 
-    body.view-home #homeDock .hdr-search{flex:1 1 auto;min-width:0;max-width:640px}
+    body.view-home #homeDock .hdr-search{flex:1 1 auto;min-width:0}   /* A1354 : le champ remplit la colonne jusqu'à « Créer » (640 px laissaient 312 px de vide) */
     /* Maquette : en large, le champ est une barre de VOLET (rayon de composant, hauteur de
        rangée, raccourci ⌘K affiché) — la pilule est la forme du POUCE, pas du clavier. */
     /* v5.30 : 40 px, la hauteur des pastilles de la rangée — l'en-tête garde 60 px accueil et lecture. */
@@ -22979,12 +23043,19 @@ function srchVideHtml(q,nIdx,voisin){const sec=state.section;
   const quoi=sec==='fiches'?'Aucune aide':sec==='protocols'?'Aucun protocole':'Aucune aide ni aucun protocole';
   return `<div class="srch-vide" role="status"><p class="srch-vt">${quoi}${nIdx?', aucun document joint':''} ne contient « <b>${esc(String(q||'').trim())}</b> ».</p>`
     +(voisin?`<button type="button" class="srch-try" data-srchtry="${esc(voisin)}">${uiIcon('search',15,{sw:2.2})}Essayer « ${esc(voisin)} »</button>`
-      :`<p class="srch-pt">Essayez un mot plus court ou un autre mot du titre.</p>`)+`</div>`;}
+      :`<p class="srch-pt">Essayez un mot plus court ou un autre mot du titre.</p>`)
+    /* A1366 (H9) — LE VIDE DONNE DEUX GESTES : effacer, ou parcourir les bibliothèques (« Tout ») — l'impasse muette
+       laissait la moitié de l'écran vide sans dire quoi faire. Boutons de l'échelle (40 px, contour). */
+    +`<div class="srch-acts"><button type="button" class="btn" data-srchclear>Effacer la recherche</button>`
+    +`<button type="button" class="btn" data-srchtout>Parcourir les bibliothèques</button></div></div>`;}
+/* A1366 : les crans « Tout · Aides · Protocoles » ne paraissent que s'ils peuvent changer quelque chose — pas sur une
+   recherche qui ne rend rien dans « Tout ». */
+const srchCransUtiles=S=>!S||!!(S.list.length||S.nDocs||state.section!=='all');
 /* La pastille du contexte : son nom, et ✕ qui le retire (la liste redevient plate, pour cette recherche). */
 const srchCtxHtml=ctx=>ctx?`<div class="af-bar srch-ctxbar" role="group" aria-label="Contexte de la recherche"><span class="af-chip srch-ctx"><span class="srch-ctl">Dans : <b>${esc(ctx.label)}</b></span>`
   +`<button type="button" class="af-x" data-srchctx aria-label="${esc('Ne plus mettre « '+ctx.label+' » en tête')}">×</button></span></div>`:'';
 /* Les filtres de type et le compte, dans la page, au bureau — au téléphone ils vivent dans le dock (`#dockFilt`). */
-const srchBarHtml=compte=>`<div class="srch-bar" role="group" aria-label="Type">${SEC_T.map(([k,l])=>`<button type="button" class="scopebtn${state.section===k?' on':''}" data-section="${k}" aria-pressed="${state.section===k?'true':'false'}">${l}</button>`).join('')}${compte?`<span class="srch-n">${esc(compte)}</span>`:''}</div>`;
+const srchBarHtml=(compte,S)=>!srchCransUtiles(S)?'':`<div class="srch-bar" role="group" aria-label="Type">${SEC_T.map(([k,l])=>`<button type="button" class="scopebtn${state.section===k?' on':''}" data-section="${k}" aria-pressed="${state.section===k?'true':'false'}">${l}</button>`).join('')}${compte?`<span class="srch-n">${esc(compte)}</span>`:''}</div>`;
 /* Le modèle d'un écran de résultats, calculé UNE fois par `renderHomeList` (accueil et catalogue le lisent). */
 let _srch=null;
 function srchModel(cfg,q,list,corrige){const ctx=srchCtx();
@@ -22994,7 +23065,9 @@ function srchModel(cfg,q,list,corrige){const ctx=srchCtx();
 /* Le corps d'un écran de résultats — accueil et catalogue. */
 function srchBodyHtml(cfg,S){
   const lim=state.libLimit,rows=a=>a.length?`<div class="dir-grid flat">${a.map(cfg.row).join('')}</div>`:'';
-  let h=(S.corrige?`<div class="fix-line">Aucun résultat pour «&nbsp;<b>${esc(S.corrige.saisi)}</b>&nbsp;» · affiché&nbsp;: «&nbsp;<b>${esc(S.corrige.montre)}</b>&nbsp;»</div>`:'')+(S.cross||'');
+  /* A1366 (H9) : la correction appliquée se lit comme un titre (« Résultats pour « anaphylaxie » », 15 en encre pleine) et
+     dit dessous ce qu'elle remplace — sur une ligne grise de 13,5 elle se confondait avec une méta. */
+  let h=(S.corrige?`<div class="fix-line"><p class="fix-t">Résultats pour «&nbsp;<b>${esc(S.corrige.montre)}</b>&nbsp;»</p><p class="fix-s">au lieu de «&nbsp;${esc(S.corrige.saisi)}&nbsp;»</p></div>`:'')+(S.cross||'');
   /* LE GROUPE « DOCUMENTS » VIENT APRÈS LA LISTE ; quand RIEN d'autre ne correspond, « aucun résultat » serait FAUX — il y
      a bien un résultat, dans un document : le vide le dit au lieu d'affirmer le contraire de ce qui suit. */
   if(!S.list.length)h+=S.dh?emptyLine('Aucune aide ni aucun protocole ne correspond — mais un document joint, oui :'):srchVideHtml(state.q,S.nIdx,S.voisin);
@@ -23011,6 +23084,9 @@ function srchBodyHtml(cfg,S){
 function srchBind(cfg){const redo=cfg.rerender;
   main.querySelectorAll('[data-srchctx]').forEach(b=>b.onclick=()=>{const c=srchCtx();if(c)state.qNoCtx=c.key;state.libLimit=LIB_PAGE;redo();
     const qi=document.getElementById('q');if(qi&&!tabNavOn())qi.focus({preventScroll:true});});
+  main.querySelectorAll('[data-srchclear]').forEach(b=>b.onclick=()=>{const x=document.getElementById('qClear');if(x)x.click();});   // A1366 : le geste de la croix du champ
+  main.querySelectorAll('[data-srchtout]').forEach(b=>b.onclick=()=>{const qi=document.getElementById('q');if(qi){qi.value='';syncQClear();}
+    state.q='';state.libLimit=LIB_PAGE;state.cnav={tout:true};if(homeTab()==='biblio')render();else setHomeTab('biblio');window.scrollTo(0,0);});
   main.querySelectorAll('[data-srchtry]').forEach(b=>b.onclick=()=>{const qi=document.getElementById('q'),v=b.dataset.srchtry;
     if(qi){qi.value=v;syncQClear();}state.q=v;state.libLimit=LIB_PAGE;redo();});
   {const sm=document.getElementById('showMore');if(sm)sm.onclick=()=>{state.libLimit+=LIB_PAGE;redo();};}
@@ -23057,12 +23133,12 @@ function homeRangHtml(){
 /* Le déclencheur est STATIQUE (il vit dans l'en-tête, hors de tout re-rendu) : on ne le
    reconstruit pas, on le PEINT. `avail` = il y a quelque chose à déplier ici — sinon la seule
    chose honnête est de ne rien montrer (aucun bouton mort). */
-function syncDockFilt(avail,compte){
+function syncDockFilt(avail,compte,S){
   /* v5.18 (décision utilisateur, maquette Zero) : les crans de type de la recherche ne paraissent que pendant une
      recherche ; hors recherche la pilule est seule. A556 : le bouton rond qui ouvrait la feuille à côté du champ est
      PURGÉ (même feuille que le bouton du titre — deux portes) ; restent ces crans, qui agissent sans quitter la
      recherche. */
-  const cherche=avail&&!!txNorm(String(state.q||''));
+  const cherche=avail&&!!txNorm(String(state.q||''))&&srchCransUtiles(S);   // A1366
   const row=document.getElementById('dockFilt'),ch=document.getElementById('dockFiltChips');
   if(row){row.hidden=!cherche;
     if(cherche&&ch)ch.innerHTML=SEC_T.map(([k,l])=>
@@ -23703,7 +23779,12 @@ function dirLiveMs(id){const L=liveSessions[id];if(!L)return 0;
 /* A338, A1123 : l'état d'une rangée, en mots, UN SEUL : session vive > brouillon > échéance dépassée (« △ À revérifier »
    + date) > à relire > sans date > Validé(e) + date. Le dernier nœud du
    chrono reste un texte nu : `paintDirLive` le réécrit chaque seconde. */
-function dirStateHtml(x,fem,isLive){
+/* A1363 (H2, amende A1123 et A933 pour les LISTES) — L'ÉTAT ORDINAIRE SE TAIT DANS UNE LISTE : 98 rangées sur 114
+   répétaient « Validé(e) MM/AAAA », 92 fois seul sur sa ligne derrière un « · » suspendu ; l'exception (brouillon, à
+   relire, △ À revérifier, sans date) ne ressortait plus et la liste perdait une rangée par écran. `liste` : la rangée
+   d'une liste (ni tuile d'Accès direct, ni résultat de recherche, où l'on compare) ne rend pas la validation ; la date
+   reste dans la ligne d'information de l'élément ouvert, sur la tuile et dans la recherche. */
+function dirStateHtml(x,fem,isLive,liste){
   if(isLive)return `<span class="dir-st dir-live" data-dirlive="${esc(x.id)}"><span class="dl-dot" aria-hidden="true"></span><span class="sr-only">Session en cours depuis </span><span>Session </span>${esc(fmtMs(dirLiveMs(x.id)))}</span>`;
   /* A933 (amende A347 et A338) — LE STATUT D'AUTEUR EN TEXTE GRIS, SANS GLYPHE : « brouillon », « à relire »,
      « à compléter », « sans date », dans la phrase de la sous-ligne (« adulte · à relire »). Ce sont des tâches d'auteur,
@@ -23722,6 +23803,7 @@ function dirStateHtml(x,fem,isLive){
   if(reviewDue(x))return `<span class="dir-st w" title="${full} — plus de ${reviewSpan(x.reviewEvery)} : à revérifier">△ À revérifier <span class="d">${d}</span></span>`;   // A702 : le △ revient — une couleur n'est jamais seule (règle 8)
   if(k==='review')return `<span class="dir-st">à relire</span>`;
   if(!x.validatedAt)return `<span class="dir-st">sans date</span>`;
+  if(liste)return '';
   return `<span class="dir-st" title="${full} — à revérifier à partir de ${esc(reviewFrom(x))}">Validé${fem?'e':''} <span class="d">${d}</span></span>`;}
 /* A960 (planches 2 et 10, amende A520 et A347 pour l'écran d'entrée) — LES ÉTATS D'AUTEUR DANS LA LIGNE D'INFORMATIONS,
    EN TEXTE : « brouillon », « à relire » — les mots d'A933, ceux des listes — au lieu des pastilles « △ À relire » et
@@ -24404,6 +24486,11 @@ const ctgRelire=x=>x.status==='draft'||x.status==='review'||reviewDue(x);
    A1146 : le filtre s'appelle « À traiter » — « À relire 11 » à côté de « 3 à relire » comptait deux choses sous un mot. */
 function ctgRelTxt(it){let b=0,r=0,v=0;(it||[]).forEach(x=>{const k=statusKey(x.status);if(k==='draft')b++;else if(k==='review')r++;else if(reviewDue(x))v++;});
   return [b?nb(b,'brouillon'):'',r?r+' à relire':'',v?v+' à revérifier':''].filter(Boolean).join(' · ');}
+/* A1365 (H8, amende A1022 dans le volet des bibliothèques) — dans la colonne de 280 px, la sous-ligne d'une bibliothèque
+   résume ses états par le mot du filtre (A1146) : « partagée · 6 à traiter ». Le détail par état (« 4 brouillons · 2 à
+   revérifier ») la pliait sur deux lignes et donnait trois hauteurs à trois rangées ; il reste dans la tête de la liste
+   ouverte et au téléphone. */
+const ctgTraiterTxt=it=>{const n=(it||[]).filter(ctgRelire).length;return n?n+' à traiter':'';};
 const CTG_ETATS=[['rev','À traiter',x=>ctgRelire(x)],['todo','Avec des tâches',x=>suiviOpenOf(x.id).length>0]];   // A613 : « Avec des tâches »
 const ctgEtatOn=F=>CTG_ETATS.some(e=>F&&F[e[0]]);
 const ctgLibKey=x=>(typeof x.library==='string')?x.library:'';
@@ -24528,7 +24615,7 @@ function renderCatalogueVolets(cfg,vis,bibs,libG){
      catégories (« Gérer… ») ; « Nouvelle bibliothèque » (A1124) suit. Dès qu'une deuxième bibliothèque arrive, les trois
      volets reviennent — rien n'est retenu. */
   if(une)F.cat='';   // A1010 : le filtre « Catégorie » n'existe pas ici — une valeur posée au téléphone ne filtre pas en silence
-  const libRows=une?'':bibs.map(g=>{const on=show&&show.key===g.key,rel=ctgRelTxt(g.items);
+  const libRows=une?'':bibs.map(g=>{const on=show&&show.key===g.key,rel=ctgTraiterTxt(g.items);
     return ctgRowHtml(`data-ctglib="${esc(g.key)}"${on?' aria-current="true"':''}`,g.L,{ic:uiIcon(g.lib?'users':'user',18),sub:g.lib?libWho(g):'vous seul',n:g.items.length,warn:rel,warnBas:true})
       +(on?`<div class="ctg-nest">${ctgCatRows(g,N.cat)}${ctgMgrRows(g)}</div>`:'');}).join('');
   const toutOn=!libG;
@@ -24547,7 +24634,7 @@ function renderCatalogueVolets(cfg,vis,bibs,libG){
   const selPossible=it.some(x=>canEditFiche(x)),S=ctgSrchOn()?_srch:null;
   /* A934 : en recherche, les volets restent (ils disent où l'on est) ; le contenu devient les résultats. */
   const main_=S?`<div class="ctg-main"><div class="ctg-th"><h2 class="hv-title">${esc(srchTitre())}</h2><span class="ctg-sp"></span></div>${selBarHtml()}`
-      +srchBarHtml(srchCompte(S.list.length,S.nDocs))+homeJoinHtml()+srchCtxHtml(S.ctx)+srchBodyHtml(cfg,S)+`</div>`
+      +srchBarHtml(srchCompte(S.list.length,S.nDocs),S)+homeJoinHtml()+srchCtxHtml(S.ctx)+srchBodyHtml(cfg,S)+`</div>`
     /* A1009 : la liste de la bibliothèque unique n'a pas de titre VISIBLE (il est en tête de la colonne) — les filtres et
        « Sélectionner » tiennent sa rangée de tête ; le titre reste dans le plan du document (lecteurs d'écran). */
     :une&&toutOn?`<div class="ctg-main"><div class="ctg-th ctg-th1"><h2 class="hv-title sr-only">${esc(ttl)} — tous les éléments</h2>${filtres}<span class="ctg-sp"></span>`
@@ -24634,11 +24721,13 @@ function ctgEtatsHtml(F){const base=homeVis().filter(x=>F.lib==null||ctgLibKey(x
 function ctgFiltresHtml(sansLib,sansCat){const F=state.ctf;   // `sansLib` : une seule bibliothèque (A935), le filtre n'a rien à choisir
   const lbl=(k,v,on)=>`<button type="button" class="ctg-f${(on==null?v:on)?' on':''}" data-ctgf="${k}" aria-haspopup="listbox">${esc(v||({type:'Type',lib:'Bibliothèque',cat:'Catégorie',sort:'Trier'})[k])}${uiIcon('chev',11,{sw:2.4})}</button>`;
   return `<div class="ctg-fs" role="group" aria-label="Filtres de « Tout »">`
+    /* A1361 (H7) : dans l'ordre d'usage — « À traiter » et le tri d'abord, puis type, bibliothèque, catégorie : au téléphone
+       la rangée défile, et ce qui sort de l'écran est le moins fréquent. */
+    +ctgEtatsHtml(F)
+    +lbl('sort',F.sort==='recent'?'Plus récentes':F.sort==='todo'?'Tâches d’abord':'A → Z',F.sort==='recent'||F.sort==='todo')
     +lbl('type',(CTG_TYPES.find(t=>t[0]===F.type)||CTG_TYPES[0])[1],F.type!=='all')   // A1011 : la pastille dit ce qu'elle montre
     +(sansLib?'':lbl('lib',F.lib!=null?homeLibLblOf(F.lib):''))
     +(sansCat?'':lbl('cat',F.cat?(catsUtilesAll().find(c=>txNorm(c.name)===F.cat)||(categories||[]).find(c=>c&&txNorm(c.name||'')===F.cat)||{name:F.cat}).name:''))   // A708 : jamais la clé normalisée à l'écran
-    +lbl('sort',F.sort==='recent'?'Plus récentes':F.sort==='todo'?'Tâches d’abord':'A → Z',F.sort==='recent'||F.sort==='todo')
-    +ctgEtatsHtml(F)
     +((F.type!=='all'||F.lib!=null||F.cat||ctgEtatOn(F))?`<button type="button" class="linkbtn ctg-raz" data-ctgraz>Tout effacer</button>`:'')
     /* A719 (demande de l'auteur) : la bibliothèque filtrée se gère d'ici — la même fenêtre que le crayon des têtes de
        groupe (« Gérer la bibliothèque », A1017), aux mêmes personnes (son administrateur, celui de l'application). */
@@ -24647,6 +24736,7 @@ function ctgFiltresHtml(sansLib,sansCat){const F=state.ctf;   // `sansLib` : une
 function ctgBindListe(cfg,vis,F){const redo=cfg.rerender;
   main.querySelectorAll('[data-ctgraz]').forEach(b=>b.onclick=()=>{state.ctf={type:'all',lib:null,cat:'',sort:F.sort};redo();});
   main.querySelectorAll('[data-ctgf]').forEach(b=>b.onclick=()=>ctgFilterPick(b,redo));
+  main.querySelectorAll('.ctg-fs').forEach(svFondu);   // A1361 : la rangée qui défile dit qu'elle continue
   main.querySelectorAll('[data-ctge]').forEach(b=>b.onclick=()=>{const k=b.dataset.ctge;state.ctf[k]=!state.ctf[k];redo();   // A1011
     const n=main.querySelector(`[data-ctge="${k}"]`)||main.querySelector('[data-ctgf="type"]');if(n)n.focus({preventScroll:true});});
   main.querySelectorAll('.ctg-fs [data-libedit]').forEach(b=>b.onclick=()=>openMembers(b.dataset.libedit));   // A719
@@ -24708,11 +24798,19 @@ function lanceurBasHtml(list,listR,rowsIn,enTuile){
      double l'onglet. Tant qu'aucun élément n'a été ouvert ici, chaque catégorie (par NOM, toutes bibliothèques réunies,
      comme le filtre de « Tout ») mène à sa liste ; dès qu'il y a des récents, le dessin d'A936 revient. Rien n'est retiré
      de l'accueil : les collections restent où elles sont. */
-  const parCat=new Map();if(!rec.length)list.forEach(x=>{const n=catName(x);if(n){const k=txNorm(n);const c=parCat.get(k)||{n,k,nb:0};c.nb++;parCat.set(k,c);}});
+  /* A1367 (H11, H12 — amende A1150) — « PAR CATÉGORIE » QUAND ELLE MÈNE AILLEURS QUE L'ÉCRAN : la section ne paraît que si
+     la bibliothèque dépasse ce que montrent déjà les tuiles et les récents (`vus`), et elle RESTE quand il y a un
+     historique, SOUS « Ouvertes récemment » — elle disparaissait au moment où la bibliothèque grossissait (114 éléments :
+     quatre touchers pour une aide ni épinglée ni récente, deux avec la section). Deux aides d'exemple en tuiles ne
+     donnent plus deux catégories qui mènent aux deux mêmes aides : tant que tout tient en tuiles, une rangée
+     d'invitation (« Créer une aide », « Importer un fichier », les portes de « Créer ») compose le bas. */
+  const vus=(enTuile?enTuile.size:0)+rec.length;
+  const parCat=new Map();if(list.length>vus)list.forEach(x=>{const n=catName(x);if(n){const k=txNorm(n);const c=parCat.get(k)||{n,k,nb:0};c.nb++;parCat.set(k,c);}});
   const cats=parCat.size>1?[...parCat.values()].sort((p,q)=>p.n.localeCompare(q.n,'fr')):[];
-  const catsHtml=cats.length?`<div class="qa-sec"><div class="dir-book hc-cats"><div class="dir-g"><div class="dir-l"><span class="dir-ll">Par catégorie</span><span class="dir-lr"></span><span class="dir-ln">${list.length}</span></div><div class="hc-cgrid">${cats.map(c=>`<button type="button" class="hc-cat" data-gocat="${esc(c.k)}"><span class="hc-n">${esc(c.n)}</span><span class="hc-cnt">${c.nb}</span></button>`).join('')}</div></div></div></div>`:'';
-  return catsHtml+(rec.length?`<div class="qa-sec"><div class="dir-book recents${state.homeCompact?' compact':''}"><div class="dir-g"><div class="dir-l"><span class="dir-ll">Ouvertes récemment</span><span class="dir-lr"></span><span class="dir-ln">${rec.length}</span></div><div class="dir-grid">${rowsIn(rec)}</div></div></div></div>`:'')
-    +`<div class="dir-book hc-book"><div class="dir-g"><div class="dir-grid">${cats.length?'':`<button type="button" class="hc-row hc-all" data-gotout><span class="hc-ic" aria-hidden="true">${uiIcon('book',16)}</span><span class="hc-n">Toutes les aides et protocoles</span><span class="hc-cnt">${list.length}</span><span class="dir-chev" aria-hidden="true">${uiIcon('chev',14,{sw:2.4})}</span></button>`}${homeSessRowHtml()}</div></div></div>`;}
+  const catsHtml=cats.length?`<div class="qa-sec"><div class="dir-book hc-cats"><div class="dir-g"><div class="dir-l"><span class="dir-ll">Par catégorie</span></div><div class="hc-cgrid">${cats.map(c=>`<button type="button" class="hc-cat" data-gocat="${esc(c.k)}"><span class="hc-n">${esc(c.n)}</span><span class="hc-cnt">${c.nb}</span></button>`).join('')}</div></div></div></div>`:'';
+  const inv=!cats.length&&list.length&&list.length<=vus&&canEditScope(crtScope())?`<div class="qa-sec hc-inv"><button type="button" class="btn" data-emptynew="fiches">＋ Créer une aide</button><button type="button" class="btn" data-emptyimp>Importer un fichier</button></div>`:'';
+  return (rec.length?`<div class="qa-sec"><div class="dir-book recents${state.homeCompact?' compact':''}"><div class="dir-g"><div class="dir-l"><span class="dir-ll">Ouvertes récemment</span><span class="dir-lr"></span><span class="dir-ln">${rec.length}</span></div><div class="dir-grid">${rowsIn(rec)}</div></div></div></div>`:'')+catsHtml+inv
+    +`<div class="dir-book hc-book"><div class="dir-g"><div class="dir-grid">${cats.length||list.length<=vus?'':`<button type="button" class="hc-row hc-all" data-gotout><span class="hc-ic" aria-hidden="true">${uiIcon('book',16)}</span><span class="hc-n">Toutes les aides et protocoles</span><span class="hc-cnt">${list.length}</span><span class="dir-chev" aria-hidden="true">${uiIcon('chev',14,{sw:2.4})}</span></button>`}${homeSessRowHtml()}</div></div></div>`;}
 /* A987 — « SESSIONS » EST UNE RANGÉE DE L'ACCUEIL (planche 4 ; amende A517, A606) : plus d'onglet ni d'entrée de colonne
    — sans session archivée, l'onglet portait une rangée et une phrase. La rangée ouvre la page des sessions (historique,
    « Rejoindre une session en cours »), d'où « ‹ Accueil » et le retour du système ramènent. La bande d'une session EN
@@ -24794,7 +24892,11 @@ function renderHomeList(cfg){
   /* Le déclencheur de filtre est PEINT à chaque rendu (statique dans le dock, jamais recréé) ;
      type + catégorie s'ouvrent en feuille à TOUTES les largeurs depuis v5.18. A934 : la recherche vit aussi dans
      le catalogue, ses crans de type et son compte avec elle. */
-  syncDockFilt(homeTab()==='aides'||homeTab()==='biblio',S?srchCompte(S.list.length,S.nDocs):'');
+  syncDockFilt(homeTab()==='aides'||homeTab()==='biblio',S?srchCompte(S.list.length,S.nDocs):'',S);
+  /* A1369 (G8, amende C53) : la réserve du rail A→Z n'est tenue que là où une liste alphabétique peut l'appeler — le
+     répertoire (accueil hors lanceur, « Tout » et une catégorie du catalogue) et les résultats d'une recherche. */
+  {const N=state.cnav||{},t=homeTab();
+   document.body.classList.toggle('home-liste',!!q||(t==='aides'&&!lanceur)||(t==='biblio'&&!!(N.tout||N.cat!=null)));}
   if((wide||tabNavOn())&&homeTab()!=='aides'){renderHomeTab(cfg);return;}   // A517 : les onglets du téléphone aussi
   /* Le pied nomade se parque avant le wipe (cfg.rerender écrase `main` sans passer par render). */
   rescueFooter();
@@ -24826,7 +24928,7 @@ function renderHomeList(cfg){
     /* A934 (amende A447) : le titre est la requête, le contexte une pastille, les résultats « Dans … » puis
        « Ailleurs » ; ni « Sélectionner » ni « Affichage » pendant une recherche. Au bureau, les crans de type et le
        compte sont dans la page (le dock du bureau n'a pas de rangée de crans). */
-    listHtml=(tabNavOn()?'':`<div class="dir-h dir-sum"><h1 class="pg-ttl">${esc(srchTitre())}</h1></div>`+srchBarHtml(srchCompte(S.list.length,S.nDocs)))
+    listHtml=(tabNavOn()?'':`<div class="dir-h dir-sum"><h1 class="pg-ttl">${esc(srchTitre())}</h1></div>`+srchBarHtml(srchCompte(S.list.length,S.nDocs),S))
       +srchCtxHtml(S.ctx)+srchBodyHtml(cfg,S);
   }else{
     const tiles=qaPick(list,pins);
@@ -24882,7 +24984,15 @@ function renderHomeList(cfg){
       const tete=trop?new Set(colls.filter(c=>c.top).concat(colls.filter(c=>!c.top).sort((a,b)=>(vu[b.id]||0)-(vu[a.id]||0)||colls.indexOf(a)-colls.indexOf(b)))
         .slice(0,Math.max(COLL_HEAD,colls.filter(c=>c.top).length)).map(c=>c.id)):null;
       const montrees=trop?colls.filter(c=>tete.has(c.id)||_homeFold.open.has(c.id)):colls;
-      const rowsC=montrees.map(c=>{const it=c.ids.map(id=>ids.get(id)).filter(Boolean).sort(srt),open=_homeFold.open.has(c.id);
+      /* A1358 (H4, amende A587 § 2 au bureau) — QUAND LA COLONNE LES LISTE DÉJÀ (large, ≥ 900 px effectifs), les
+         collections de la page sont des TUILES sur la grille de l'Accès direct (quatre colonnes, 52 px) qui ouvrent la
+         collection : la carte de 960 px de large redisait la colonne gauche sur 208 px de haut, le nom et son compte à
+         870 px l'un de l'autre, et poussait « Ouvertes récemment » sous la ligne de flottaison. Au téléphone et sur tablette
+         debout, la rangée qui se déplie sur place reste. Les collections restent sur l'accueil (forme refusée du lot v6.14). */
+      const enTuiles=!tabNavOn()&&!document.documentElement.classList.contains('zw900');
+      const rowsC=montrees.map(c=>{const it=c.ids.map(id=>ids.get(id)).filter(Boolean).sort(srt),open=!enTuiles&&_homeFold.open.has(c.id);
+        if(enTuiles)return `<button type="button" class="hc-row hc-ct" data-hcopen="${esc(c.id)}" data-grptt="${esc(c.name)}">`
+          +`<span class="hc-ic" aria-hidden="true">${collIc(c)}</span><span class="hc-n">${esc(c.name)}</span><span class="hc-cnt">${it.length}</span></button>`;
         return `<button type="button" class="hc-row" data-hcoll="${esc(c.id)}" data-grptt="${esc(c.name)}" aria-expanded="${open?'true':'false'}">`
           +`<span class="hc-ic" aria-hidden="true">${collIc(c)}</span><span class="hc-n">${esc(c.name)}</span><span class="hc-cnt">${it.length}</span>`
           +`<span class="dir-chev" aria-hidden="true">${uiIcon('chev',14,{sw:2.4})}</span></button>`
@@ -24892,7 +25002,7 @@ function renderHomeList(cfg){
         +(montrees.length<colls.length?`<button type="button" class="hc-row hc-all" data-hcall aria-haspopup="dialog"><span class="hc-ic" aria-hidden="true">${uiIcon('list',16)}</span>`
           +`<span class="hc-n">Toutes les collections</span><span class="hc-cnt">${colls.length}</span><span class="dir-chev" aria-hidden="true">${uiIcon('chev',14,{sw:2.4})}</span></button>`:'');
       return `<section class="hc-sec" aria-labelledby="hcT"><h2 class="hc-sh" id="hcT" data-grptt="Vos collections">Vos collections<span class="hc-hint">pour vous</span><span class="hc-shn">${colls.length}</span></h2>`
-        +`<div class="dir-book hc-book${state.homeCompact?' compact':''}"><div class="dir-g"><div class="dir-grid">${rowsC}</div></div></div></section>`;})():'';
+        +`<div class="dir-book hc-book${enTuiles?' hc-ctiles':''}${state.homeCompact?' compact':''}"><div class="dir-g"><div class="dir-grid">${rowsC}</div></div></div></section>`;})():'';
     /* « TOUT » — le répertoire d'avant, inchangé, sous son intertitre de section quand les collections le précèdent ;
        la sous-ligne nomme le regroupement (A493 : « Tout » dit « aucun tri par collection »). */
     const GK_SUB={none:'',kind:'par type',bib:'par bibliothèque',cat:'par catégorie',az:'de A à Z'};
@@ -24994,12 +25104,13 @@ function renderHomeList(cfg){
     else{const r=document.querySelector('.hs-row[data-collsel]:not([data-collsel=""])');if(r){r.scrollIntoView({block:'nearest'});r.focus({preventScroll:true});}}});
   main.querySelectorAll('[data-gotout]').forEach(b=>b.onclick=()=>{state.cnav={tout:true};setHomeTab('biblio');window.scrollTo(0,0);});   // A606
   main.querySelectorAll('[data-gocat]').forEach(b=>b.onclick=()=>{state.cnav={tout:true};state.ctf=Object.assign({sort:'az'},state.ctf,{type:'all',lib:null,cat:b.dataset.gocat});CTG_ETATS.forEach(e=>{state.ctf[e[0]]=false;});setHomeTab('biblio');window.scrollTo(0,0);});   // A1150
-  main.querySelectorAll('[data-hcopen]').forEach(b=>b.onclick=()=>{state.coll=b.dataset.hcopen;state.cat='';state.libLimit=LIB_PAGE;
+  main.querySelectorAll('[data-hcopen]').forEach(b=>b.onclick=()=>{if(b.classList.contains('hc-ct'))collSeen(b.dataset.hcopen);state.coll=b.dataset.hcopen;state.cat='';state.libLimit=LIB_PAGE;
     cfg.rerender();window.scrollTo(0,0);const m=main.querySelector('.home-main');if(m)m.scrollTop=0;});
   bindGroupTitle();
   {const sm=document.getElementById('showMore');if(sm)sm.onclick=()=>{state.libLimit+=LIB_PAGE;cfg.rerender();};}
   main.querySelectorAll('[data-emptynew]').forEach(b=>b.onclick=()=>b.dataset.emptynew==='any'?openCreateDlg():openCreateFor(b.dataset.emptynew));
   main.querySelectorAll('[data-emptyseed]').forEach(b=>b.onclick=()=>addSeedFiches());   // A1148
+  main.querySelectorAll('.hc-inv [data-emptyimp]').forEach(b=>b.onclick=()=>{openCreateDlg();renderCreateDlg('import');});   // A1367
   // Voie étroite vers l'historique global (le lien du pied de page — la sidebar n'existe pas
   // sous 780 px) : visible seulement s'il y a quelque chose à ouvrir (aucun bouton mort).
   updateSyncBanner();
@@ -25103,7 +25214,7 @@ function _homeCfgF(){return {rerender:renderFiches,crossKind:'protocols',create:
         ${selCkHtml(f)||dirAvHtml(cc)}
         <div class="dir-main">
           <button class="card-open" data-open="${esc(f.id)}"><span class="dir-t">${esc(f.title)||'Sans titre'}</span></button>
-          <span class="dir-sub"><span class="dir-id">${dirKindHtml('f')}${cc?`<span class="dir-cat${metaDur(cc.name)}"><span class="cat-dot" style="--catcol:${safeColor(cc.color)}"></span>${esc(cc.name)}</span>`:''}${f.discriminant?`<b class="dir-disc">${esc(f.discriminant)}</b>`:''}${searchLibTag(f)}${collAlsoHtml(f.id)}</span>${dirStateHtml(f,true,isLive)}${suiviRowHtml(f.id)}</span>
+          <span class="dir-sub"><span class="dir-id">${dirKindHtml('f')}${cc?`<span class="dir-cat${metaDur(cc.name)}"><span class="cat-dot" style="--catcol:${safeColor(cc.color)}"></span>${esc(cc.name)}</span>`:''}${f.discriminant?`<b class="dir-disc">${esc(f.discriminant)}</b>`:''}${searchLibTag(f)}${collAlsoHtml(f.id)}</span>${dirStateHtml(f,true,isLive,!_rowCtx.tile&&!inQ)}${suiviRowHtml(f.id)}</span>
           ${where?`<span class="lv-w">${esc(where)}</span>`:''}
           ${inQ?searchSnippet(ficheSnipParts(f),_qEff||state.q)+docSnipHtml(f):''}
         </div>
@@ -25182,7 +25293,7 @@ function _homeCfgP(){return {rerender:renderProtocols,crossKind:'fiches',create:
         ${selCkHtml(p)||dirAvHtml(cc)}
         <div class="dir-main">
           <button class="card-open" data-open="${esc(p.id)}"><span class="dir-t">${esc(p.title)||'Sans titre'}</span></button>
-          <span class="dir-sub"><span class="dir-id">${dirKindHtml('p')}${cc?`<span class="dir-cat${metaDur(cc.name)}"><span class="cat-dot" style="--catcol:${safeColor(cc.color)}"></span>${esc(cc.name)}</span>`:''}${nDoc?`<span>${nDoc} PDF</span>`:''}${searchLibTag(p)}${collAlsoHtml(p.id)}</span>${dirStateHtml(p,false,false)}${suiviRowHtml(p.id)}</span>
+          <span class="dir-sub"><span class="dir-id">${dirKindHtml('p')}${cc?`<span class="dir-cat${metaDur(cc.name)}"><span class="cat-dot" style="--catcol:${safeColor(cc.color)}"></span>${esc(cc.name)}</span>`:''}${nDoc?`<span>${nDoc} PDF</span>`:''}${searchLibTag(p)}${collAlsoHtml(p.id)}</span>${dirStateHtml(p,false,false,!_rowCtx.tile&&!inQ)}${suiviRowHtml(p.id)}</span>
           ${inQ?searchSnippet(protoSnipParts(p),_qEff||state.q)+docSnipHtml(p):''}
         </div>
         <button class="pinbtn${isPinned(p.id)?' on':''}" data-pin="${esc(p.id)}" aria-label="${isPinned(p.id)?'Désépingler':'Épingler en accès direct'}" title="${isPinned(p.id)?'Désépingler':'Épingler en accès direct'}">${pinIcon(isPinned(p.id))}</button>
@@ -35065,6 +35176,12 @@ function insetPx(tok){const d=document.createElement('div');d.style.cssText='pos
 // Équivalence exacte à zoom 1, prouvée aux 4 témoins. Détail : doctrine-js.md J161.
 // 900 (A981) : sous ce palier, « Tout voir » en session replie la colonne d'état dans la capsule (`svReplie`).
 // 700 (A1108) : sous ce palier, la lecture d'une aide n'a plus de colonne d'état (`railEtroit`).
+/* A1354 — la largeur réservée à la barre de défilement de `.home-main` (`scrollbar-gutter:stable`) : l'en-tête de l'accueil
+   la retranche à droite pour finir sur le bord des cartes. 0 sous des barres flottantes (Mac, iPad) ; mesurée dans les px
+   de la page, donc juste sous le zoom du texte. */
+function homeSbSync(){const m=document.querySelector('.home-main');if(!m||!m.offsetWidth)return;
+  const v=Math.max(0,m.offsetWidth-m.clientWidth)+'px',H=document.documentElement;
+  if(H.style.getPropertyValue('--home-sb')!==v)H.style.setProperty('--home-sb',v);}
 const ZOOM_W_STEPS=[1200,900,700,640,560,480,430,400,360,300];
 function syncZoomWidth(){
   const w=window.innerWidth/zoomF();
@@ -35075,7 +35192,8 @@ function syncZoomWidth(){
      re-rendu, comme les paliers de lecture. Hors de ce cas le palier ne change rien : aucun rendu. */
   if(av9!==cl.contains('zw900'))try{if(svRepliable()){state.rtOpen=false;_onReadBp();}}catch(e){}
   if(av7!==cl.contains('zw700'))try{if(state.view==='read'&&state.fiche&&mqRail.matches){state.rtOpen=false;_onReadBp();}}catch(e){}   // A1108 : colonne ↔ capsule
-  if(av9!==cl.contains('zw900'))try{if(state.view==='library'&&!tabNavOn()&&homeTab()==='biblio')render();}catch(e){}   // A1072 : volets ↔ parcours
+  if(av9!==cl.contains('zw900'))try{if(state.view==='library'&&!tabNavOn()&&(homeTab()==='biblio'||homeTab()==='aides'))render();}catch(e){}   // A1072 : volets ↔ parcours ; A1358 : collections en tuiles ↔ en rangées
+  homeSbSync();   // A1354
   hdrRevFit();   // A933 : le compte de relecture se resserre si la rangée de l'éditeur ne tient plus
   ttlLongSync();   // A1151
   taFitAll();try{svFondu(document.querySelector('.adm-tabs'));}catch(e){}   // A1077, A1083

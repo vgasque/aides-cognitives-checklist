@@ -6450,7 +6450,8 @@ await sec('v5.6 · tolérance orthographique du répertoire', async () => {
   const faute = await cherche('anafilaxie');
   t('une faute de frappe rend malgré tout des résultats', faute.n >= 1, `${faute.n}`);
   t('… et la correction est DÉCLARÉE, avec les deux mots',
-    /Aucun résultat pour/.test(faute.fix) && /anafilaxie/.test(faute.fix)
+    /* A1366 : la phrase devient « Résultats pour « anaphylaxie » · au lieu de « anafilaxie » ». */
+    /Résultats pour/.test(faute.fix) && /au lieu de/.test(faute.fix) && /anafilaxie/.test(faute.fix)
       && /anaphylaxie/.test(faute.fix), faute.fix);
 
   /* 4 · ELLE NE RÉÉCRIT PAS LE CHAMP : le texte tapé reste celui de l'utilisateur. */
