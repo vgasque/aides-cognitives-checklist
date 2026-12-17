@@ -27,7 +27,7 @@ const a=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   const bloc=document.querySelector('.blk .li textarea[data-sf]');   // A1077 : l'étape est un champ à hauteur automatique
   bloc.value='Poser une voie'; bloc.dispatchEvent(new Event('input',{bubbles:true}));
   await w(900);
-  return {n0,nApres:fiches.length,etat:(document.getElementById('hdrSaved')||{}).textContent||'',
+  return {n0,nApres:fiches.length,etat:((e=>e?(e.querySelector('svg')&&!e.classList.contains('err')&&!/Enregistrement/.test(e.textContent)&&e.textContent.trim()?'✓ ':'')+e.textContent.trim():'')(document.getElementById('hdrSaved'))),
     cache:(document.getElementById('hdrSaved')||{}).hidden};});
 t('sans titre : rien n’entre dans la bibliothèque', a.nApres===a.n0, `${a.n0} → ${a.nApres}`);
 
@@ -37,11 +37,12 @@ const b=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   ti.dispatchEvent(new Event('input',{bubbles:true})); state.draft.title=ti.value;
   await w(900);
   const f=fiches.find(x=>x.id===state.draft.id);
-  return {dedans:!!f, titre:f?f.title:null, etat:(document.getElementById('hdrSaved')||{}).textContent||'',
+  return {dedans:!!f, titre:f?f.title:null, etat:((e=>e?(e.querySelector('svg')&&!e.classList.contains('err')&&!/Enregistrement/.test(e.textContent)&&e.textContent.trim()?'✓ ':'')+e.textContent.trim():'')(document.getElementById('hdrSaved'))),
     boutonRempli:[...document.querySelectorAll('header .hdr-act2.primary')].map(x=>x.textContent.trim()),
     plusDeSave:!document.getElementById('hdrSave')};});
 t('titre saisi : la fiche entre dans la bibliothèque', b.dedans, JSON.stringify(b.titre));
-/* L'état s'ABRÈGE sous 560 px (« ✓ 17:28 ») — troncature du même énoncé, l'HEURE ne tombant
+/* A1414 : la coche de l'état est le tracé `check` ; le témoin la relit « ✓ » (svg présent, ni erreur ni « Enregistrement… »).
+   L'état s'ABRÈGE sous 560 px (« ✓ 17:28 ») — troncature du même énoncé, l'HEURE ne tombant
    jamais puisque c'est la seule chose qui change. Le témoin mesure donc les DEUX largeurs :
    accepter « l'une ou l'autre » ne prouverait rien sur celle qu'on n'a pas regardée. */
 t('la barre DIT l’enregistrement, avec l’heure (étroit)', /^✓ \d{2}:\d{2}$/.test(b.etat.trim()), b.etat);
@@ -53,7 +54,7 @@ await calme(p, 500);
 await p.evaluate(()=>{if(typeof edSaySave==='function')edSaySave('saved');});
 await calme(p, 120);
 const bLarge=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
-  return {etat:(document.getElementById('hdrSaved')||{}).textContent||''};});
+  return {etat:((e=>e?(e.querySelector('svg')&&!e.classList.contains('err')&&!/Enregistrement/.test(e.textContent)&&e.textContent.trim()?'✓ ':'')+e.textContent.trim():'')(document.getElementById('hdrSaved')))};});
 t('… et en toutes lettres au large', /^✓ Enregistré · \d{2}:\d{2}$/.test(bLarge.etat.trim()), bLarge.etat);
 t('« Enregistrer » n’existe plus', b.plusDeSave);
 /* v4.77.0 — L'UNIQUE BOUTON REMPLI A CHANGÉ DE MAINS, et c'est un arbitrage assumé : l'action
@@ -131,9 +132,9 @@ const f1=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   newFiche(); render(); await __acCalme(300);
   const ti=document.getElementById('f-title');
   ti.value='Provisoire'; ti.dispatchEvent(new Event('input',{bubbles:true})); await w(900);
-  const avecTitre=(document.getElementById('hdrSaved')||{}).textContent||'';
+  const avecTitre=((e=>e?(e.querySelector('svg')&&!e.classList.contains('err')&&!/Enregistrement/.test(e.textContent)&&e.textContent.trim()?'✓ ':'')+e.textContent.trim():'')(document.getElementById('hdrSaved')));
   ti.value=''; ti.dispatchEvent(new Event('input',{bubbles:true})); await w(900);
-  const sansTitre=(document.getElementById('hdrSaved')||{}).textContent||'';
+  const sansTitre=((e=>e?(e.querySelector('svg')&&!e.classList.contains('err')&&!/Enregistrement/.test(e.textContent)&&e.textContent.trim()?'✓ ':'')+e.textContent.trim():'')(document.getElementById('hdrSaved')));
   await w(2700);   // le parc écrit toutes les 2,5 s : c'est lui qui posait « auto-enregistré »
   const pastille=(document.getElementById('hdrStatus')||{}).textContent||'';
   return {avecTitre,sansTitre,pastille};});
@@ -679,7 +680,7 @@ const V=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
     vignette:!!document.querySelector('[data-mitile]'),
     // A585 : le porteur se lit sur la vignette (« ▣ Bloc 1 ») et dans son nom accessible.
     porteurMontre:(()=>{const t=document.querySelector('[data-mitile]');
-      return !!t&&/▣ Bloc 1/.test(t.textContent)&&/affichée dans le bloc 1/.test(t.getAttribute('aria-label')||'');})()};
+      return !!t&&/Bloc 1/.test(t.textContent)&&!!t.querySelector('svg')&&/affichée dans le bloc 1/.test(t.getAttribute('aria-label')||'');})()};
   // idempotence : un second rendu ne doit rien empiler
   renderEditor();await __acCalme(400);
   const idem=(d.images||[]).length;

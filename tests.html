@@ -977,7 +977,7 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('stepLignes (A1269) : un tiret au milieu d’une ligne reste ; une ligne seule reste une ligne', A.stepLignes('Gluconate - 10 mL'), ['Gluconate - 10 mL']);
     eq('stepPlate (A1269) : seule une étape sans réglage se fusionne avec sa voisine',
       [A.stepPlate({id:'i',role:'do',do:'a',expect:'',level:1}),A.stepPlate({id:'i',role:'do',do:'a',level:2}),A.stepPlate({id:'i',role:'do',do:'a',memory:true}),A.stepPlate({id:'i',role:'do',do:'a',counts:'c1'})], [true,false,false,false]);
-    eq('targetNeufTxt (A1269) : l’option dit la réponse', [A.targetNeufTxt(' Oui '),A.targetNeufTxt('')], ['＋ Nouveau bloc « Oui »','＋ Nouveau bloc']);
+    eq('targetNeufTxt (A1269) : l’option dit la réponse', [A.targetNeufTxt(' Oui '),A.targetNeufTxt('')], ['+ Nouveau bloc « Oui »','+ Nouveau bloc']);
     {const vide=A.migrate({id:'ae0',title:'X',blocks:[{id:'b1',kind:'do',title:'PEC',items:[]}]}),pl=A.migrate({id:'ae1',title:'X',blocks:[{id:'b1',kind:'do',title:'PEC',items:['Scoper']}]});
      eq('edAUneEtape (A1269) : « Écrire les étapes » ne se propose qu’à une aide sans étape', [A.edAUneEtape(vide),A.edAUneEtape(pl)], [false,true]);}
     /* Lot v6.5 (E) — A997 : le sommaire de l'éditeur d'aide au téléphone ; A1000 : l'état d'un protocole dit une fois ;
@@ -991,7 +991,7 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
      const rg=h=>[...h.matchAll(/data-edsg="([a-z]+)"/g)].map(m=>m[1]).join(',');
      eq('edSomHtml (A997) : les rangées dans l’ordre de la lecture, de part et d’autre du Parcours', rg(A.edSomHtml(vide,'haut'))+'§'+rg(A.edSomHtml(vide,'bas')), 'ident,entry,forget§any,tools,refs');
      eq('edSomHtml (A997) : rien n’est interpolé brut — un code hostile est échappé', /<img/.test(A.edSomHtml(A.migrate({id:'som2',title:'T',code:'<img src=x>',blocks:[]}),'haut')), false);}
-    eq('protoEtatHtml (A1000) : un brouillon le dit UNE fois, avec sa conséquence', A.protoEtatHtml({status:'draft'}).replace(/<[^>]+>/g,''), '○ Brouillon · pas encore validé pour l’usage clinique');
+    eq('protoEtatHtml (A1000) : un brouillon le dit UNE fois, avec sa conséquence', A.protoEtatHtml({status:'draft'}).replace(/<[^>]+>/g,''), ' Brouillon · pas encore validé pour l’usage clinique');
     eq('protoEtatHtml (A1000) : « à relire » aussi ; un protocole validé ne dit rien ici', A.protoEtatHtml({status:'review'}).replace(/<[^>]+>/g,'')+'§'+A.protoEtatHtml({status:'valid'}), '△ À relire · signalé à relire avant validation§');
     eq('versOrigine (A1004) : chaque version dit d’où elle vient ; une version d’avant ce lot ne dit rien', [A.versOrigine('edit'),A.versOrigine('sync'),A.versOrigine('sync',true),A.versOrigine('rest'),A.versOrigine(undefined)].join('|'), 'avant modification|remplacée par un autre appareil|remplacée par un coéquipier ou un autre appareil|avant restauration|');
     eq('versDate (A1004) : jour et heure ; l’année seulement quand elle diffère', [A.versDate(new Date(2026,11,3,21,41).getTime(),new Date(2026,11,5).getTime()),/2025/.test(A.versDate(new Date(2025,11,3,9,5).getTime(),new Date(2026,11,5).getTime()))].join('|'), '3 déc. · 21:41|true');
@@ -3486,11 +3486,11 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
       « ⇄ 2 » avec un seul participant présent. Un compte faux dans une zone d'état est pire
       qu'aucun compte. */
    S.mode='host';S.participants=[{owner:true},{revoked:false},{revoked:false}];
-   eq('hôte : le nombre de participants, sans se compter lui-même',A.shareGlobTag(),'⇄2');
+   eq('hôte : le nombre de participants, sans se compter lui-même',A.shareGlobTag(),'n:2');
    S.participants=[{owner:true},{revoked:false},{revoked:true}];
-   eq('un participant coupé ne compte plus',A.shareGlobTag(),'⇄1');
+   eq('un participant coupé ne compte plus',A.shareGlobTag(),'n:1');
    S.participants=[{owner:true},{revoked:false},{detached:true}];
-   eq('un participant détaché non plus',A.shareGlobTag(),'⇄1');
+   eq('un participant détaché non plus',A.shareGlobTag(),'n:1');
    /* LE LIEN REMPLACE LA MAIN, il ne s'y ajoute pas. Ce n'est pas une économie de place : quand le
       lien n'est plus nominal, le rôle et le compte de participants ne sont PLUS CONNUS — les
       afficher serait la donnée périmée présentée comme vivante (danger n° 2, ECRI 2015). */
@@ -3508,7 +3508,7 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    let plusLong=0;
    for(const k in A.SHARE_STATUS_TAG){const v=A.SHARE_STATUS_TAG[k];if(v.length>plusLong)plusLong=v.length;}
    ok('tout jeton de statut tient en 5 caractères',plusLong<=5,String(plusLong));
-   ok('« ▲ Exercice · coupé » tient sous la borne de 18',('▲ Exercice · coupé').length<=18);
+   ok('« ▲ Exercice · coupé » tient sous la borne de 18',('Exercice · coupé').length<=18);
    S.mode=sv.mode;S.status=sv.status;S.role=sv.role;S.lastOk=sv.lastOk;S._act=sv.act;S.participants=sv.part;}
 
   group('Partage de session — émission par différence');

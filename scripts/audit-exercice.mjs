@@ -128,7 +128,7 @@ const e2=await p.evaluate(async()=>{
   exoChip:!!document.querySelector('#cbTimers .seg.glb.exo'),
   snapExo:(sessions.find(x=>x.id===Runtime.sessionId)||{}).exercise};});
 t('la 1ʳᵉ action démarre une session MARQUÉE exercise', e2.started&&e2.snapExo===true);
-t('le chrono d’état dit « ▲ Exercice », pas « ● Session »', e2.exoChip&&/Exercice/.test(e2.strip)&&!/● Session/.test(e2.strip), e2.strip);
+t('le chrono d’état dit « ▲ Exercice », pas « ● Session »', e2.exoChip&&/Exercice/.test(e2.strip)&&!/Session/.test(e2.strip), e2.strip);
 // BOUTON « Quitter l'exercice… » sur le placard (v4.28.0, demande utilisateur) : même dialogue
 // que le menu ⋯, titre à la PORTÉE de l'action ; « Poursuivre » n'interrompt rien.
 const e2b=await p.evaluate(async()=>{
@@ -227,7 +227,7 @@ const e7=await p.evaluate(async()=>{
    capsule ; le sur-titre se tait, la capsule le dit. On mesure les deux moitiés : sur-titre sans « Session », capsule
    avec « ● Session », bandeau nu. */
 t('session réelle : bandeau nu, « ● Session » au quai SEULEMENT (A920 : plus au sur-titre)',
-  e7.real.tag===''&&!/Session/i.test(e7.real.pilule)&&!e7.real.exo&&/● Session/.test(e7.real.strip),
+  e7.real.tag===''&&!/Session/i.test(e7.real.pilule)&&!e7.real.exo&&/Session/.test(e7.real.strip),
   JSON.stringify(e7.real));
 t('carte-bilan réelle : « Session terminée »', /Session terminée/.test(e7.carte||''), ''+e7.carte);
 t('compte-rendu RÉEL : ⚡ complication restituée, SANS filigrane', e7.cx&&!e7.wm, JSON.stringify({cx:e7.cx,wm:e7.wm}));

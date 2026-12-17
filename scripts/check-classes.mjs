@@ -38,6 +38,7 @@ const FAMILIES = /^(pl|sv|ov|rm|cb|cx|rt|tk|care|flow|seg|stp)-/;
 // Exemptions explicites, avec leur raison — jamais de liste muette. Toutes sont des CROCHETS :
 // des classes qui existent pour être sélectionnées en JS, pas pour peindre.
 const EXEMPT = new Map([
+  ['rm-by', 'A1417 : « modifiée par » de la ligne d’information — son point est désormais le générique de `.rm-g` ; crochet du témoin A1023 (audit-doctrine)'],
   ['flow-scroll', 'conteneur de défilement du SVG : géométrie posée en style inline'],
   ['ov-wrap', 'crochet de DÉLÉGATION du journal (cf. bindOverviewEvents) — aucun style propre'],
   ['ov-journal', 'crochet de sélection JS (`.ov-journal .flow-end`) — aucun style propre'],

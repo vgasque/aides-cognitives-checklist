@@ -113,6 +113,23 @@ for (const f of surDisque) {
       else nEmp++;
     }
   }
+  /* A1415 (v6.48) : les POLICES ont leur empreinte aussi, et la note nomme la clé de cache qui les sert. Refaire
+     une fonte sous le même nom change ses octets sans changer ce qui tourne tant que STATIC_CACHE ne bouge pas
+     (sw.js n'écrit que ce qui manque) : la note porte la clé à côté des empreintes, et la clé doit être celle de
+     sw.js — mettre à jour une empreinte met sous les yeux la clé à changer. */
+  const sKey = fontReadme.match(/cl\u00e9 de cache\s+(aides-cognitives-static-v\d+)/);
+  const sCache = sw.match(/const STATIC_CACHE\s*=\s*'([^']*)'/);
+  if (!sKey) fautes.push('vendor/fonts/README.txt : « clé de cache aides-cognitives-static-vN » introuvable');
+  if (!sCache) fautes.push('sw.js : STATIC_CACHE introuvable');
+  if (sKey && sCache && sKey[1] !== sCache[1])
+    fautes.push(`polices servies sous « ${sKey[1]} » (README) mais STATIC_CACHE = '${sCache[1]}' — les appareils installés garderaient l'autre jeu`);
+  for (const f of surDisque) {
+    const m = fontReadme.match(new RegExp(f.replace(/[.-]/g, '\\$&') + '\\s+sha256\\s+([0-9a-f]{64})'));
+    if (!m) { fautes.push(`vendor/fonts/${f} : aucune empreinte « ${f} sha256 … » dans README.txt`); continue; }
+    const reel = createHash('sha256').update(await readFile(ROOT + 'vendor/fonts/' + f)).digest('hex');
+    if (reel !== m[1]) fautes.push(`vendor/fonts/${f} : empreinte ${reel.slice(0, 12)}… sur le disque, ${m[1].slice(0, 12)}… dans README.txt`);
+    else nEmp++;
+  }
   globalThis.__nEmp = nEmp; }
 
 if (fautes.length) {
