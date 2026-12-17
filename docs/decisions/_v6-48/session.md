@@ -63,6 +63,9 @@ commence à 778.
 **Décision** (étend A1213, amende A1206 § 5 « le compte passe dessous ») : sous `zw700`, `.ov-prog.has-fil` ne passe
 plus à la ligne, `.fil` en `display:contents`, le compte avant la porte « Tout voir » ; 8 px sous la capsule au lieu de
 12, 4 px au-dessus de la carte. Seul le fil cède (il défile, A1222). Mesuré : carte de 215 à 190, pied à 775 (quai 778).
+La bande plus courte révélait un écart d'échelle de `filIciVoir` sous le réglage de taille (boîtes mesurées agrandies,
+`scrollLeft` non) : à 320 px et 130 %, « ici » sortait à gauche de 23 px — les mesures sont ramenées à l'échelle de la
+bande (rapport `getBoundingClientRect().width / offsetWidth`, règle 10).
 
 ## A1319 — La nuit, « ＋ 1 choc » garde le bleu de l'action (K4)
 
@@ -183,12 +186,15 @@ bureau 142 sur 160 avaient un appui égal au survol.
 
 **Décision** (étend A1220, teinte d'A914) : instantané à l'aller (`transition:none`). Une rangée (étape, tête de bloc,
 pliable, rangée de menu et de liste : `ol.steps li`, `.conf-head`, `.ov-tgl`, `.mm-row`, `.hc-row`, `.eso-row`,
-`.ctg-row`, `.atyp-link`, rangée d'accueil par `:has(.card-open:active)`) se teinte en `--amb-2`, la case d'étape se
+`.ctg-row`, `.atyp-link`, repères du bloc `.pb-head` et `.pb-row`, rangée d'accueil par `:has(.card-open:active)`) se teinte en `--amb-2`, la case d'étape se
 resserre à `scale(.92)` ; un bouton plein ou une pastille (`.cont-rest`, `.blk-ver`, `.pg-btn`, `.ctg-f`, `.seg-btn`,
-`.hdr-pl`, commandes de la Conduite `.cn-btn`, `.tm-btn`, `.tm-metro`, `.cdv-full`, `.at-find`) s'assombrit
+`.hdr-pl`, pastille d'historique du fil `.fil-h`, commandes de la Conduite `.cn-btn`, `.tm-btn`, `.tm-metro`, `.cdv-full`, `.at-find`) s'assombrit
 (`brightness(.93)`) ; un onglet du dock se resserre (`scale(.96)`). `-webkit-tap-highlight-color:transparent` sur ces
 seuls contrôles. Au pointeur fin, un cran de plus que le survol (`brightness(.96)`). Le survol n'est pas touché (I5,
 chantier matière).
+Témoin `audit-survol` (section « appui en session », Chromium : `:active` forcé par CDP) : en session au téléphone, chaque
+contrôle du bloc en cours, du fil, de la capsule et du quai change au moins une propriété, sans surbrillance du
+navigateur — 18/18 ; vérifié capable d'échouer (sans les repères et la pastille d'historique : 4 muets).
 
 ## A1332 — L'anneau de focus de base (I2)
 
