@@ -1254,7 +1254,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     font-family:var(--f-mono);font-size:var(--t-cap);font-weight:700;color:var(--ink-2);   /* A511 : --ink-3 = 2,1:1 */
     border:1px solid var(--line);border-radius:3px;padding:1px 6px;pointer-events:none}   /* A1346 : à 10 px du bord d'un champ de rayon 12 */
   .srch-x::after{content:"";position:absolute;inset:-6px}   /* cible ≥ 32px sans épaissir la rangée */
-  .srch-x:hover{background:var(--amb-2);color:var(--ink)}
+  .srch-x:hover{background:var(--line);color:var(--ink)}   /* A1349 : `--amb-2` ne s’écartait que de 1,07:1 du champ */
   .srch-x:focus-visible{outline:2px solid var(--act);outline-offset:1px}
   /* ═══ ACCUEIL v5.18 — L'EN-TÊTE REDEVIENT DU CONTENU, L'ACCÈS DESCEND AU POUCE ═══════════
      L'en-tête d'accueil n'a plus d'ÉTATS : il est statique et défile avec la page (le mécanisme

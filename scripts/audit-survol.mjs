@@ -156,7 +156,7 @@ for (const F of FORMATS) {
         const rangee = E.width >= 220 && E.width >= P.width * 0.6 && !e.matches('.btn,.chip,[class*="-chip"]');
         const hors = choisi || e.matches('.danger,' + SEL);
         if (rangee && !hors) { r.fam = e.closest('.popmenu') ? 'menu' : 'page'; r.teinte = bg; r.attendue = TEINTE[r.fam];
-          if (r.fam === 'page' && Math.abs(window.__svFond(e.parentElement) - TEINTE.Lamb) < .004) r.attendue = TEINTE.surAmb; }   // A1349 : sur la page, le cran suivant
+          if (r.fam === 'page' && Math.abs((e === e0 ? avant.L : avant.pL) - TEINTE.Lamb) < .004) r.attendue = TEINTE.surAmb; }   // A1349 : au repos sur la page, le cran suivant
         const B = E, R = document.createRange();
         const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT, { acceptNode: x => x.nodeValue.trim() ? 1 : 2 });
         let L = Infinity, D = -Infinity, x;

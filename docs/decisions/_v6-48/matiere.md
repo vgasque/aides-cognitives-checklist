@@ -238,6 +238,7 @@ capsule 1,07, « Horodater » 1,02, « Relire à voix haute » 1,08, titre du bl
   (et `--primary-100` sur le bloc courant), `.eds-row` (structure de l'éditeur), `.hdr-new` de l'accueil, la capsule
   de l'en-tête. Les boutons gris (`.rang-btn`, `.sel-tog`, « Relire à voix haute ») gardent `--line` sur leur aplat
   `--amb-2`, qui passe le plancher avec le `--line` de la rampe (1,11).
+- La croix d'un champ de recherche (`.srch-x`) prend `--line` (1,07 → au-dessus du plancher).
 - La croix de suppression (`.ed-ic.del`) : le rouge à 22 % sur la carte et le bord `--crit-line`. Sur une carte, `--amb-2`
   reste la teinte de la famille.
 - « Horodater » monte d'un cran sur son propre aplat : nouveau token `--sys-key-hi` (blanc 18 % sur la matière système,
@@ -247,7 +248,8 @@ capsule 1,07, « Horodater » 1,02, « Relire à voix haute » 1,08, titre du bl
   de « Démarrer » de session.
 - `audit-survol` : quatrième témoin par écran (`ECART`, `__svFond`), l'écran de SESSION entre dans la liste (réponse et
   écart ; l'air d'A913 vise les listes hors session — la capsule et la bascule d'un bloc y sont à 0 px, relevé pour le
-  chantier « session ») ; le témoin de famille attend `--line` d'une rangée posée sur la page. `SV_FMT` filtre les
+  chantier « session ») ; le témoin de famille attend `--line` d'une rangée dont le fond AU REPOS est la page (une rangée-carte, `.sess-join`,
+  garde `--amb-2`). `SV_FMT` filtre les
   formats pour itérer.
 
 **Vérifié capable d'échouer** : sur l'application d'avant ce lot, 4 écrans rouges au seul bureau clair (Accueil,
