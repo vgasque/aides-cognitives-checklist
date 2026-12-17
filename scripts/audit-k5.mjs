@@ -27,7 +27,7 @@ const a=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   const bloc=document.querySelector('.blk .li textarea[data-sf]');   // A1077 : l'étape est un champ à hauteur automatique
   bloc.value='Poser une voie'; bloc.dispatchEvent(new Event('input',{bubbles:true}));
   await w(900);
-  return {n0,nApres:fiches.length,etat:(document.getElementById('hdrSaved')||{}).textContent||'',
+  return {n0,nApres:fiches.length,etat:((e=>e?(e.querySelector('svg')&&!e.classList.contains('err')&&!/Enregistrement/.test(e.textContent)&&e.textContent.trim()?'✓ ':'')+e.textContent.trim():'')(document.getElementById('hdrSaved'))),
     cache:(document.getElementById('hdrSaved')||{}).hidden};});
 t('sans titre : rien n’entre dans la bibliothèque', a.nApres===a.n0, `${a.n0} → ${a.nApres}`);
 
@@ -37,11 +37,12 @@ const b=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   ti.dispatchEvent(new Event('input',{bubbles:true})); state.draft.title=ti.value;
   await w(900);
   const f=fiches.find(x=>x.id===state.draft.id);
-  return {dedans:!!f, titre:f?f.title:null, etat:(document.getElementById('hdrSaved')||{}).textContent||'',
+  return {dedans:!!f, titre:f?f.title:null, etat:((e=>e?(e.querySelector('svg')&&!e.classList.contains('err')&&!/Enregistrement/.test(e.textContent)&&e.textContent.trim()?'✓ ':'')+e.textContent.trim():'')(document.getElementById('hdrSaved'))),
     boutonRempli:[...document.querySelectorAll('header .hdr-act2.primary')].map(x=>x.textContent.trim()),
     plusDeSave:!document.getElementById('hdrSave')};});
 t('titre saisi : la fiche entre dans la bibliothèque', b.dedans, JSON.stringify(b.titre));
-/* L'état s'ABRÈGE sous 560 px (« ✓ 17:28 ») — troncature du même énoncé, l'HEURE ne tombant
+/* A1414 : la coche de l'état est le tracé `check` ; le témoin la relit « ✓ » (svg présent, ni erreur ni « Enregistrement… »).
+   L'état s'ABRÈGE sous 560 px (« ✓ 17:28 ») — troncature du même énoncé, l'HEURE ne tombant
    jamais puisque c'est la seule chose qui change. Le témoin mesure donc les DEUX largeurs :
    accepter « l'une ou l'autre » ne prouverait rien sur celle qu'on n'a pas regardée. */
 t('la barre DIT l’enregistrement, avec l’heure (étroit)', /^✓ \d{2}:\d{2}$/.test(b.etat.trim()), b.etat);
@@ -53,7 +54,7 @@ await calme(p, 500);
 await p.evaluate(()=>{if(typeof edSaySave==='function')edSaySave('saved');});
 await calme(p, 120);
 const bLarge=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
-  return {etat:(document.getElementById('hdrSaved')||{}).textContent||''};});
+  return {etat:((e=>e?(e.querySelector('svg')&&!e.classList.contains('err')&&!/Enregistrement/.test(e.textContent)&&e.textContent.trim()?'✓ ':'')+e.textContent.trim():'')(document.getElementById('hdrSaved')))};});
 t('… et en toutes lettres au large', /^✓ Enregistré · \d{2}:\d{2}$/.test(bLarge.etat.trim()), bLarge.etat);
 t('« Enregistrer » n’existe plus', b.plusDeSave);
 /* v4.77.0 — L'UNIQUE BOUTON REMPLI A CHANGÉ DE MAINS, et c'est un arbitrage assumé : l'action
@@ -131,9 +132,9 @@ const f1=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   newFiche(); render(); await __acCalme(300);
   const ti=document.getElementById('f-title');
   ti.value='Provisoire'; ti.dispatchEvent(new Event('input',{bubbles:true})); await w(900);
-  const avecTitre=(document.getElementById('hdrSaved')||{}).textContent||'';
+  const avecTitre=((e=>e?(e.querySelector('svg')&&!e.classList.contains('err')&&!/Enregistrement/.test(e.textContent)&&e.textContent.trim()?'✓ ':'')+e.textContent.trim():'')(document.getElementById('hdrSaved')));
   ti.value=''; ti.dispatchEvent(new Event('input',{bubbles:true})); await w(900);
-  const sansTitre=(document.getElementById('hdrSaved')||{}).textContent||'';
+  const sansTitre=((e=>e?(e.querySelector('svg')&&!e.classList.contains('err')&&!/Enregistrement/.test(e.textContent)&&e.textContent.trim()?'✓ ':'')+e.textContent.trim():'')(document.getElementById('hdrSaved')));
   await w(2700);   // le parc écrit toutes les 2,5 s : c'est lui qui posait « auto-enregistré »
   const pastille=(document.getElementById('hdrStatus')||{}).textContent||'';
   return {avecTitre,sansTitre,pastille};});
@@ -634,11 +635,11 @@ const R4=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   renderEditor();await __acCalme(450);
   const guides=[...document.querySelectorAll('details.crit-guide')].map(x=>x.open);
   const porte=document.getElementById('edAddOpen');
-  /* v5.41.1 (A446, amende la maquette v5) : la porte est REMPLIE — fond --act, la seule action primaire de l'éditeur. */
-  const prim=getComputedStyle(document.documentElement).getPropertyValue('--act').trim();
-  const bidon=document.createElement('span');bidon.style.background=prim;document.body.appendChild(bidon);
-  const attendu=getComputedStyle(bidon).backgroundColor;bidon.remove();
-  const res={guides,porteFond:getComputedStyle(porte).backgroundColor,attendu,
+  /* v5.41.1 (A446) la porte était REMPLIE --act. A1380 (v6.48, E9 — amende A446 pour la teinte) : en matière de page au
+     repos — fond --work, mot et « ＋ » en --act —, pleine seulement à l'appui. Témoin retourné. */
+  const tok=n=>{const b=document.createElement('span');b.style.background=getComputedStyle(document.documentElement).getPropertyValue(n).trim();document.body.appendChild(b);const c=getComputedStyle(b).backgroundColor;b.remove();return c;};
+  const attendu=tok('--work'),encre=tok('--act');
+  const res={guides,porteFond:getComputedStyle(porte).backgroundColor,attendu,porteEncre:getComputedStyle(porte).color,encre,
     essayerPrimaire:document.getElementById('hdrPreview').classList.contains('primary'),
     /* « un seul bouton plein par écran » : aucun autre `.btn.primary` VISIBLE ne la concurrence */
     autresPleins:[...document.querySelectorAll('.btn.primary')].filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden').map(b=>b.id||b.textContent.trim().slice(0,30)),vus:{}};
@@ -655,7 +656,7 @@ const R4=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   return res;});
 t('le guide rouge/ambre est REPLIÉ par défaut sur tous les blocs',
   R4.guides.length>0&&R4.guides.every(x=>!x), JSON.stringify(R4.guides));
-t('la porte est REMPLIE --act, l’action primaire de l’éditeur (A446)', R4.porteFond===R4.attendu, `${R4.porteFond} vs ${R4.attendu}`);
+t('la porte est en matière de page au repos (fond --work, encre --act — A1380, amende A446)', R4.porteFond===R4.attendu&&R4.porteEncre===R4.encre, `${R4.porteFond}/${R4.porteEncre} vs ${R4.attendu}/${R4.encre}`);
 t('… et aucun autre bouton plein ne la concurrence', R4.autresPleins.length===0, JSON.stringify(R4.autresPleins));
 t('… et « ▶ Essayer » n’est plus primaire', !R4.essayerPrimaire);
 t('minuteur, compteur, complication : chacun arrive DANS l’écran, et s’écrit dans sa feuille (A938)',
@@ -679,7 +680,7 @@ const V=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
     vignette:!!document.querySelector('[data-mitile]'),
     // A585 : le porteur se lit sur la vignette (« ▣ Bloc 1 ») et dans son nom accessible.
     porteurMontre:(()=>{const t=document.querySelector('[data-mitile]');
-      return !!t&&/▣ Bloc 1/.test(t.textContent)&&/affichée dans le bloc 1/.test(t.getAttribute('aria-label')||'');})()};
+      return !!t&&/Bloc 1/.test(t.textContent)&&!!t.querySelector('svg')&&/affichée dans le bloc 1/.test(t.getAttribute('aria-label')||'');})()};
   // idempotence : un second rendu ne doit rien empiler
   renderEditor();await __acCalme(400);
   const idem=(d.images||[]).length;
@@ -838,7 +839,7 @@ const G=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   const d=state.draft;
   setList(d,'confirmation',['Un critère','Deux']);renderEditor();await __acCalme(450);
   /* On mesure la RÈGLE, pas l'intention : encre, fond et curseur des deux boutons que l'utilisateur
-     nomme (le ✕ d'une étape — le seul qui soit ROUGE au repos, donc celui où la spécificité pouvait
+     nomme (le ✕ d'une étape — rouge au repos jusqu’à A1378, donc celui où la spécificité pouvait
      échouer — et le B d'une ligne de liste). Et l'on vérifie le RETOUR à l'identique : le dégrisage
      est structurel (`:disabled` disparaît avec l'attribut), il ne doit rien laisser derrière. */
   const cs=e=>e?{c:getComputedStyle(e).color,bg:getComputedStyle(e).backgroundColor,
@@ -858,8 +859,10 @@ const G=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   const apres=lire();
   return {avant,pendant,apres,attenduBg};});
 
-t('« Supprimer le bloc » est ROUGE au repos (le contrôle rencontre son cas)',
-  G.avant.stepDel.c!==G.pendant.stepDel.c, `${G.avant.stepDel.c} → ${G.pendant.stepDel.c}`);
+/* A1378 (v6.48, E6/I9 — amende A1294 § 4 ; témoin retourné) : « Supprimer le bloc » n'est plus rouge au repos, il est à
+   l'encre --ink-2 ; le grisé du déplacement se voit donc à son FOND (--amb-2) et à son curseur, plus à son encre. */
+t('« Supprimer le bloc » est neutre au repos (A1378), et le déplacement le grise visiblement (fond)',
+  G.avant.stepDel.bg!==G.pendant.stepDel.bg, `${G.avant.stepDel.c}/${G.avant.stepDel.bg} → ${G.pendant.stepDel.c}/${G.pendant.stepDel.bg}`);
 t('pendant un déplacement, le ✕ et le B sont grisés',
   G.pendant.stepDel.bg===G.attenduBg&&G.pendant.bold.bg===G.attenduBg, JSON.stringify(G.pendant));
 t('… avec le curseur « interdit »',

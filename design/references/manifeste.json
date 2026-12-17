@@ -1,0 +1,18 @@
+{
+  "contrat": "e002921177a62be8",
+  "moteur": "chromium",
+  "captures": [
+    "accueil-bureau-clair.png",
+    "accueil-bureau-sombre.png",
+    "accueil-tel-clair.png",
+    "accueil-tel-sombre.png",
+    "aide-tel-clair.png",
+    "aide-tel-sombre.png",
+    "moi-tel-clair.png",
+    "moi-tel-sombre.png",
+    "session-bureau-clair.png",
+    "session-bureau-sombre.png",
+    "session-tel-clair.png",
+    "session-tel-sombre.png"
+  ]
+}

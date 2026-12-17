@@ -1473,6 +1473,12 @@
        réintroduirait l'annuaire qu'on réapprend à chaque geste. */
 ```
 
+**Amendée par A1369 (v6.48, constat G8)** : la réserve n'est plus posée sur tout `body.view-home` mais sur les vues
+qui PEUVENT porter le rail (`body.home-liste` : répertoire, « Tout », catégorie du catalogue, résultats d'une
+recherche), où elle reste constante, rail ou pas. Moi, Suivi et le lanceur, sans liste alphabétique, rendent leurs
+8 px : 18 px de chaque côté, cartes centrées sur la barre d'onglets. Le principe ci-dessus (ne jamais accrocher la
+valeur à l'EXISTENCE du rail) tient.
+
 ## C54 — ⚠ ET LA CAUSE RESTANTE N'EST PAS UNE MESURE, C'EST LE REBOND DE FIN DE PAGE (signalé à
 
 ```

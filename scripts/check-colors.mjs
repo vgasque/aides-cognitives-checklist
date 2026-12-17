@@ -7,6 +7,7 @@
    Périmètre : le <style> du monofichier. Les sélecteurs (#id) ne peuvent pas déclencher : seule
    la VALEUR d'une déclaration est inspectée. Le JS (PALETTE des catégories) reste hors champ. */
 import { readFile } from 'node:fs/promises';
+import { ECHELLES, REGLES, ROLES, PRIMITIVES } from '../design/contrat.mjs';   // A1450 : les échelles viennent du contrat de design
 
 const ROOT = decodeURIComponent(new URL('../', import.meta.url).pathname);
 const html = await readFile(ROOT + 'index.html', 'utf8');
@@ -37,12 +38,9 @@ let css = m[1]
      ils ne portent aucune sémantique de registre et ne suivent aucun token ;
    · les teintes de l'ALERTE de minuteur (ombre brune et halo pulsé), qui ne sont dérivées d'aucun
      token existant — les tokeniser reviendrait à inventer un token pour un seul usage. */
-const EXEMPT_RGB = new Set([
-  '0,0,0',            // ombres
-  '255,255,255',      // voiles clairs, surbrillances
-  '50,35,0',          // .alert-toast : ombre portée brune
-  '242,176,28',       // .alert-toast : halo de la pulsation (toastPulse)
-]);
+/* A1450 : la liste vit dans le contrat (ECHELLES.rgbLibres) — 0,0,0 ombres ; 255,255,255 voiles clairs, surbrillances ;
+   50,35,0 l'ombre portée brune de .alert-toast ; 242,176,28 le halo de sa pulsation (toastPulse). */
+const EXEMPT_RGB = new Set(ECHELLES.rgbLibres);
 
 /* Blocs de tokens, gardés BRUTS pour le contrôle de la barre système plus bas : c'est la seule
    partie du fichier dont une valeur doive être RELUE, et non seulement autorisée. */
@@ -136,13 +134,26 @@ if (tableM && bootM && surfLight && surfDark) {
    dans AUCUN token (#ffffff, #e9edf2) : flash de couleurs hors palette à chaque démarrage, et ce
    contrôle, borné au bloc <style>, ne pouvait pas le voir. Le manifeste ne sait pas être sombre :
    il s'aligne sur le CLAIR de THEME_COLOR, la même vérité que la barre. */
+/* A1388 (D5) : `background_color` (le splash) n'est plus le clair de la barre mais le bleu de MARQUE, celui de la tuile
+   des icônes (--act clair) : le manifeste n'a qu'une couleur, et un splash clair éblouissait au lancement en thème
+   sombre ; le bleu de marque vaut pour les deux thèmes. Il reste un token, et il reste vérifié — avec la tuile de
+   `scripts/build-icons.mjs`, qui doit dire le même bleu. `theme_color` suit toujours THEME_COLOR.light. */
+const actLight = tokenOf(rootTokensRaw, 'act');
 try {
   const mf = JSON.parse(await readFile(ROOT + 'manifest.webmanifest', 'utf8'));
   if (tableM) {
     const want = hex6(tableM[1]);
-    for (const k of ['theme_color', 'background_color'])
-      if (hex6(String(mf[k] || '')) !== want)
-        themeBad.push(`manifest.webmanifest : ${k} (${mf[k]}) ≠ THEME_COLOR.light (${want}) — splash hors palette`);
+    if (hex6(String(mf.theme_color || '')) !== want)
+      themeBad.push(`manifest.webmanifest : theme_color (${mf.theme_color}) ≠ THEME_COLOR.light (${want}) — barre hors palette`);
+  }
+  if (!actLight) themeBad.push('token --act introuvable dans :root');
+  else {
+    if (hex6(String(mf.background_color || '')) !== actLight)
+      themeBad.push(`manifest.webmanifest : background_color (${mf.background_color}) ≠ --act clair (${actLight}) — splash hors marque`);
+    const bi = await readFile(ROOT + 'scripts/build-icons.mjs', 'utf8');
+    const bm = bi.match(/const BLEU = '(#[0-9a-fA-F]{3,8})'/);
+    if (!bm || hex6(bm[1]) !== actLight)
+      themeBad.push(`scripts/build-icons.mjs : tuile BLEU (${bm ? bm[1] : '?'}) ≠ --act clair (${actLight}) — icône hors marque`);
   }
 } catch (e) { themeBad.push('manifest.webmanifest illisible : ' + e.message); }
 if (themeBad.length) {

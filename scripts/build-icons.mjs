@@ -107,7 +107,9 @@ const svg = ({ bg = null, rx = 0, color, scale, sw }) => `<svg xmlns="http://www
   + (bg ? `<rect width="1024" height="1024"${rx ? ` rx="${rx}"` : ''} fill="${bg}"/>` : '')
   + marque(color, scale, sw) + `</svg>`;
 
-const BLEU = '#1F5FA6', BLANC = '#FFFFFF';
+/* A1388 (D5) : la tuile prend le bleu d'action de l'application (--act clair, #17477F). #1F5FA6 était l'ancienne valeur
+   de --primary : l'icône n'avait pas suivi le changement de bleu, et l'écran d'accueil montrait un autre produit. */
+const BLEU = '#17477F', BLANC = '#FFFFFF';
 
 // Échelles : .95 = zone sûre Material (masquable) · 1.12 = icône d'app (rien ne la masque)
 // · 1.25 = favicon (il doit tenir à 16 px) · 1.45 = glyphe nu (il remplit sa boîte de masque).
@@ -151,7 +153,7 @@ function buildIco(images) {
   return Buffer.concat([head, dir, ...images.map(i => i.buf)]);
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.AC_CHROMIUM ? { executablePath: process.env.AC_CHROMIUM } : {});   // même repli que harness.mjs
 const page = await browser.newPage();
 
 // Rastériser à la taille FINALE, jamais réduire depuis un grand rendu : une réduction ×12

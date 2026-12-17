@@ -1016,7 +1016,7 @@ await sec(`PARTAGE · le bridage se VOIT, et les deux listes ne divergent pas �
     // La liste vient du SCRIPT, pas d'une copie dans ce fichier.
     const sel = LEAD_ONLY_SEL;
     const els = [...document.querySelectorAll(sel)];
-    const muet = getComputedStyle(document.documentElement).getPropertyValue('--ink-soft').trim();
+    const muet = getComputedStyle(document.documentElement).getPropertyValue('--ink-2').trim();
     const vus = els.map(e => ({ tag: (e.tagName || '').toLowerCase(),
       attrs: [...e.attributes].map(a => a.name).filter(n => n.startsWith('data-')).join('+'),
       curseur: getComputedStyle(e).cursor,
@@ -2063,7 +2063,7 @@ await sec(`PARTAGE · le placard de l'invité et les réponses directes — mote
     r.hoteTag === '' && r.hoteHachure === '0', `«${r.hoteTag}» / ${r.hoteHachure}`);
   /* A920 (témoin réécrit — planche 15) : « SESSION » se lisait deux fois, au sur-titre (A519) et à la capsule. Le
      mode est toujours dit UNE fois — désormais par la capsule (« ● Session »), le sur-titre ne le redit plus. */
-  t('… et le mode est dit UNE fois, par la capsule (« ● Session », A920 — plus au sur-titre)', /● Session/.test(r.hoteCapsule)
+  t('… et le mode est dit UNE fois, par la capsule (« ● Session », A920 — plus au sur-titre)', /Session/.test(r.hoteCapsule)
     && !/Session/i.test(r.hoteEnTete) && !/Session/i.test(r.hoteTag), `${r.hoteEnTete} / ${r.hoteCapsule} / «${r.hoteTag}»`);
   t('l’invité lit « Vous suivez »', /Vous suivez/.test(r.inviteTag), r.inviteTag);
   t('… et son étiquette est BLEUE, pas rouge', r.inviteCouleur===r.inviteCouleurAttendue,
@@ -2165,6 +2165,9 @@ await sec(`PARTAGE · le menu ⋯ reste flottant sous un placard — moteur ${NO
     const h0 = h.getBoundingClientRect().height;
     openMoreMenu(); await new Promise(x => setTimeout(x, 250));
     const m = document.getElementById('moreMenu');
+    // v6.48 : la feuille entre par un glissé (mouvement d'entrée, A1343) — sous charge (CI), 250 ms ne le finissent pas
+    // toujours (−1,3 px mesurés) : on attend la fin RÉELLE de ses animations avant de lire sa place.
+    await Promise.all(m.getAnimations({ subtree: true }).map(a => a.finished.catch(() => {})));
     const r = { pos: getComputedStyle(m).position, surBody: m.parentNode === document.body,
       bas: +(window.innerHeight - m.getBoundingClientRect().bottom).toFixed(1),
       barre: +(h.getBoundingClientRect().height - h0).toFixed(1) };
@@ -2448,9 +2451,9 @@ await sec('v5.14.9 · bascule en ligne⇄direct : les canaux dormants portent le
   t('« En direct » : l\'hôte bascule sur le hub local', basH, '');
   // A318 : le mot de transition tient 8 s au quai ; A317 : puis « ● Partagé » quel que soit le canal.
   const motD = await H.evaluate(() => { updateRtStrip(Date.now()); const e = document.querySelector('.seg-sess'); return e ? e.textContent.trim() : null; });
-  t('le quai dit « ● Passe en direct » pendant la transition (A318)', /^● Passe en direct/.test(motD || ''), String(motD));
+  t('le quai dit « ● Passe en direct » pendant la transition (A318)', /^Passe en direct/.test(motD || ''), String(motD));
   const lblD = await H.evaluate(() => { slSb.say = null; render(); const e = document.querySelector('.seg-sess'); return e ? e.textContent.trim() : null; });
-  t('le quai dit « ● Partagé » en direct (A317)', /^● Partagé/.test(lblD || ''), String(lblD));
+  t('le quai dit « ● Partagé » en direct (A317)', /^Partagé/.test(lblD || ''), String(lblD));
   t('… et l\'invité SUIT par son canal dormant, sans QR', basG, '');
   t('le partage cloud n\'est terminé qu\'en DIFFÉRÉ (le « go » a le temps de partir)',
     endTot === 0, 'end=' + endTot);
@@ -2479,9 +2482,9 @@ await sec('v5.14.9 · bascule en ligne⇄direct : les canaux dormants portent le
      deux sondages (rouge sous charge, code inchangé). */
   await H.waitForFunction(() => slSb.say && /Repasse en ligne/.test(slSb.say.txt), null, { timeout: 10000 }).catch(() => {});
   const motC = await H.evaluate(() => { updateRtStrip(Date.now()); const e = document.querySelector('.seg-sess'); return e ? e.textContent.trim() : null; });
-  t('… « ● Repasse en ligne » pendant le retour (A318)', /^● Repasse en ligne/.test(motC || ''), String(motC));
+  t('… « ● Repasse en ligne » pendant le retour (A318)', /^Repasse en ligne/.test(motC || ''), String(motC));
   const lblC = await H.evaluate(() => { slSb.say = null; render(); const e = document.querySelector('.seg-sess'); return e ? e.textContent.trim() : null; });
-  t('… et le quai dit toujours « ● Partagé » (A317)', /^● Partagé/.test(lblC || ''), String(lblC));
+  t('… et le quai dit toujours « ● Partagé » (A317)', /^Partagé/.test(lblC || ''), String(lblC));
   t('… et l\'invité le rejoint avec le billet « gc », sans re-saisie', revG, '');
 
   /* PHASE 3 — LA PANNE BRUTALE (la question de terrain : « si perte de réseau brutale, le

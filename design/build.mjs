@@ -14,6 +14,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { docLangage } from './contrat-lib.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'design', 'ds');
@@ -40,23 +41,23 @@ const scopedCss = appCss.replaceAll('html[data-theme="dark"]', '[data-theme="dar
 const dsCss = `
   body{margin:0;padding:0}
   .ds-scope{background:var(--amb);color:var(--ink);padding:20px 22px 26px;font-family:var(--f-ui)}
-  .ds-lab{font:700 10px/1 var(--f-mono);letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-soft);margin:0 0 16px}
+  .ds-lab{font:700 10px/1 var(--f-mono);letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2);margin:0 0 16px}
   .ds-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
   .ds-col{display:flex;flex-direction:column;gap:12px;margin:0 0 14px}
-  .ds-cap{font-size:11px;color:var(--ink-soft);margin:-6px 0 14px}
+  .ds-cap{font-size:11px;color:var(--ink-2);margin:-6px 0 14px}
   .ds-item{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
-  .ds-item>small{font:600 10px/1.3 var(--f-mono);color:var(--ink-soft)}
+  .ds-item>small{font:600 10px/1.3 var(--f-mono);color:var(--ink-2)}
   .ds-sw{width:104px;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--work)}
   .ds-sw>i{display:block;height:44px}
   .ds-sw>b{display:block;font:600 9.5px/1.3 var(--f-mono);padding:5px 7px;color:var(--ink);word-break:break-all}
-  .ds-sw>small{display:block;font-size:9.5px;line-height:1.3;padding:0 7px 6px;color:var(--ink-soft)}
+  .ds-sw>small{display:block;font-size:9.5px;line-height:1.3;padding:0 7px 6px;color:var(--ink-2)}
   .ds-fix>*,.ds-fix>*>*{position:static!important;inset:auto!important;transform:none!important}
   .ds-fix #sessionDock{padding:0;pointer-events:auto}
   .ds-capt+.ds-cap{margin-top:10px}
   .ds-static .toast{position:static;left:auto;bottom:auto;transform:none;opacity:1;pointer-events:auto;max-width:520px}
   .ds-static #alerts,.ds-static .alerts{position:static;padding:0;align-items:flex-start}
   .ds-type{margin:0 0 16px}
-  .ds-type>small{display:block;font:600 10px/1 var(--f-mono);color:var(--ink-soft);margin-bottom:4px}
+  .ds-type>small{display:block;font:600 10px/1 var(--f-mono);color:var(--ink-2);margin-bottom:4px}
   /* (L'habillage .ds-reader, qui ramenait le mode lecteur plein écran dans le flux de l'aperçu,
    * est PARTI AVEC LUI — la surface a été retirée au lot T14, v5.0.0. Ce build publiait encore sa
    * fiche : on montrait un composant inexistant, dont plus aucune classe rm-* n'avait de règle.
@@ -391,4 +392,10 @@ writeFileSync(join(OUT, 'tokens', 'tokens.css'),
   `/* Tokens extraits de index.html (source de vérité) — ne pas éditer ici. */\n${rootTokens}\n\n/* Thème sombre */\n${darkTokens.replace('html[data-theme="dark"]', '[data-theme="dark"]')}\n\n/* Palette des catégories (PALETTE, index.html) */\n:root{${PALETTE.map((c, i) => `--cat-${i + 1}:${c}`).join(';')}}\n`);
 console.log('  ✓ tokens/tokens.css');
 
+/* A1454 — LA DOC DE LANGAGE, GÉNÉRÉE DEPUIS LE CONTRAT (design/contrat.mjs) : design/LANGAGE.md (versionnée, gardée par
+   `check-contrat` dans `npm run check`) et sa copie dans ds/ (envoyée au projet distant avec le reste). */
+{ const doc = docLangage();
+  writeFileSync(join(ROOT, 'design', 'LANGAGE.md'), doc);
+  writeFileSync(join(OUT, 'LANGAGE.md'), doc);
+  console.log('  ✓ LANGAGE.md (design/ et ds/) — depuis design/contrat.mjs'); }
 console.log(`\nGénéré dans design/ds/ — ${cards.length} fiches + tokens.css`);

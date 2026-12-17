@@ -32,7 +32,7 @@
 //  code et restent intactes à chaque mise à jour, tant que l'URL reste la même.
 // =============================================================================
 // IMPORTANT : garder cette version synchronisée avec APP_VERSION dans index.html.
-const CACHE = 'aides-cognitives-v6.47.0';
+const CACHE = 'aides-cognitives-v6.48.0';
 // Versionné par pdf.js (vendor/pdfjs/README.txt) : à changer UNIQUEMENT quand pdf.js est mis à jour.
 const PDFJS_CACHE = 'aides-cognitives-pdfjs-4.10.38';
 const PDFJS_ASSETS = [
@@ -54,8 +54,9 @@ const JSQR_ASSETS = [
    F5 (v4.61.0) : les polices sont EMBARQUÉES — l'app doit s'afficher hors ligne, et la CSP
    n'autorise aucune origine externe (`font-src 'self'`). Licences : vendor/fonts/README.txt.
    NB : ne jamais mettre de commentaire À L'INTÉRIEUR de ces tableaux — check-sw les lit
-   littéralement et prendrait chaque ligne pour une entrée de cache. */
-const STATIC_CACHE = 'aides-cognitives-static-v1';
+   littéralement et prendrait chaque ligne pour une entrée de cache.
+   v2 (v6.48, A1415) : les quatre polices refaites avec les signes cliniques (≥ ≤ → μ ᵉ ₂…), même nom. */
+const STATIC_CACHE = 'aides-cognitives-static-v2';
 const STATIC_ASSETS = [
   './vendor/fonts/source-serif-4-latin-600.woff2',
   './vendor/fonts/manrope-latin-var.woff2',

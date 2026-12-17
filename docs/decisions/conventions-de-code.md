@@ -24,7 +24,7 @@
   jamais en crise, le bouton Compte y est masqué) ; survol
   des boutons remplis = `--primary-hi` (en sombre, `--primary-dk` est l'accent **texte** clair).
   Contraste texte ≥ 4.5:1, composants ≥ 3:1 (WCAG AA). Depuis l'audit v4.5 : `--soft` est
-  **décoratif seulement** (jamais une couleur de TEXTE — texte secondaire = `--ink-soft`) ;
+  **décoratif seulement** (jamais une couleur de TEXTE — texte secondaire = `--ink-2`) ;
   cases à cocher et bordures de champs = `--line-strong` (3:1, WCAG 1.4.11). Tokens ajoutés
   v4.5 : `--verify-bd`/`--verify-hi` (bordure/emphase du registre ATTENTION, ex. minuteur
   échu), `--critical-bd`, `--done-bg/-line/-ink` (étape cochée), `--tag-bg/-ink` (pilules
@@ -32,7 +32,7 @@
   Sous `forced-colors` (Windows High Contrast, v4.30.0) : filet MINIMAL — `.acct-dot`, `.cat-dot`
   et `.seg-pill` gardent leur couleur (`forced-color-adjust:none`, l'information EST la couleur) ;
   le reste s'appuie sur « la couleur jamais seule » (glyphe + mot). Non testé sur Windows réel —
-  à valider sur machine avant d'étendre. Sous `prefers-contrast: more` (v4.31.0) : `--ink-soft`
+  à valider sur machine avant d'étendre. Sous `prefers-contrast: more` (v4.31.0) : `--ink-2`
   passe à `--ink` et `--line` à `--line-strong` (bloc déclaré en FIN de feuille — à spécificité
   égale il doit gagner sur les tokens des deux thèmes).
   **GARDE-FOU AUTO-EXÉCUTOIRE (v4.31.0, `scripts/check-colors.mjs`, dans `npm run check`)** : un
@@ -830,7 +830,7 @@
   garde TROIS canaux (case verte pleine, graisse 400 contre 600, encre douce), donc la couleur
   n'est jamais seule (règle 8). L'exception `@media print` qui remettait `opacity:1` et
   `text-decoration:none` **a disparu avec sa cause** : l'écran et le papier disent la même chose.
-  `--done-ink` est PURGÉ (règle 14) — il valait exactement `--ink-soft` en clair, et 3,11:1 en
+  `--done-ink` est PURGÉ (règle 14) — il valait exactement `--ink-2` en clair, et 3,11:1 en
   sombre sur les listes cochables des références, où il portait la même violation.
 - **⚠ LE HARNAIS D'ACCESSIBILITÉ IGNORAIT `opacity` — ET C'EST POUR ÇA QUE 443 CONTRÔLES ÉTAIENT
   VERTS SUR UNE VIOLATION (v5.0.0, audit design A1-2)** : la sonde composait bien l'alpha de la
@@ -844,7 +844,7 @@
   **CE QUE LA CORRECTION A RÉVÉLÉ IMMÉDIATEMENT**, et qui était là depuis longtemps : « MAINTENIR »
   (`.tmr-hint`), l'affordance qui dit qu'une remise à zéro exige un appui prolongé, était à 11 px
   avec `opacity:.65` — **2,81:1**. L'information la plus utile du bouton était la moins lisible.
-  Corrigée par l'ENCRE (`--ink-soft`), jamais par l'effacement : c'est la règle déjà écrite pour
+  Corrigée par l'ENCRE (`--ink-2`), jamais par l'effacement : c'est la règle déjà écrite pour
   `--soft`.
   **CINQ ÉTATS D'ITEM ENTRENT DANS LE HARNAIS** (étape cochée, trace do-verify, bloc hors chemin,
   contrôles fermés du scribe, plus les cinq états de surface d'avant), chacun avec son `must:` qui
@@ -908,7 +908,7 @@
   3,93:1 en clair et 4,94:1 en sombre, et ce n'est pas un token neuf : la doctrine l'assigne DÉJÀ
   aux « bordures de composants ». Posé sur `.dir-row`, `.qa-tile`, `.mem-row` et le cadre de
   `.dir-grid` en voie étroite, dont le séparateur interne passe de `--surface-2` à `--line` (une
-  SURFACE employée comme filet est invisible par construction). Le survol passe à `--ink-soft` :
+  SURFACE employée comme filet est invisible par construction). Le survol passe à `--ink-2` :
   `--line-hover` ÉCLAIRCISSAIT le bord en thème clair une fois la base renforcée.
   **⚠ UN TOKEN `--line-card` A ÉTÉ ÉCRIT PUIS ÉCARTÉ** : il valait `var(--line-strong)` dans les
   deux thèmes, c'est-à-dire un ALIAS — exactement le défaut relevé sur `--done-ink` dans le même
@@ -2216,7 +2216,7 @@
 - **`--soft` N'EST PAS UNE ENCRE, ET LA SONDE L'A ENFIN VU (v4.75.0)** : les trois poignées ⠿
   étaient en `--soft` — **2,62:1 mesuré**, sous le seuil AA — alors que la règle est écrite depuis
   la v4.5 (« --soft est DÉCORATIF seulement, jamais une couleur de TEXTE ; texte secondaire =
-  --ink-soft »). Le défaut datait de MK5-b et personne ne POUVAIT le voir : les poignées ne vivaient
+  --ink-2 »). Le défaut datait de MK5-b et personne ne POUVAIT le voir : les poignées ne vivaient
   que dans `.blk`, qui n'est pas dans le SCOPE d'`audit-a11y`. En les posant dans `.list-edit`
   (lot 2), elles y sont entrées et la sonde a parlé aussitôt. Leçon de méthode : **un défaut hors
   scope n'est pas un défaut absent** — quand un composant déménage, la sonde peut se mettre à voir
