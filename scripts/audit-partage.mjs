@@ -1016,7 +1016,7 @@ await sec(`PARTAGE Â· le bridage se VOIT, et les deux listes ne divergent pas â€
     // La liste vient du SCRIPT, pas d'une copie dans ce fichier.
     const sel = LEAD_ONLY_SEL;
     const els = [...document.querySelectorAll(sel)];
-    const muet = getComputedStyle(document.documentElement).getPropertyValue('--ink-soft').trim();
+    const muet = getComputedStyle(document.documentElement).getPropertyValue('--ink-2').trim();
     const vus = els.map(e => ({ tag: (e.tagName || '').toLowerCase(),
       attrs: [...e.attributes].map(a => a.name).filter(n => n.startsWith('data-')).join('+'),
       curseur: getComputedStyle(e).cursor,

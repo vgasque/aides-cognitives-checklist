@@ -40,23 +40,23 @@ const scopedCss = appCss.replaceAll('html[data-theme="dark"]', '[data-theme="dar
 const dsCss = `
   body{margin:0;padding:0}
   .ds-scope{background:var(--amb);color:var(--ink);padding:20px 22px 26px;font-family:var(--f-ui)}
-  .ds-lab{font:700 10px/1 var(--f-mono);letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-soft);margin:0 0 16px}
+  .ds-lab{font:700 10px/1 var(--f-mono);letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2);margin:0 0 16px}
   .ds-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
   .ds-col{display:flex;flex-direction:column;gap:12px;margin:0 0 14px}
-  .ds-cap{font-size:11px;color:var(--ink-soft);margin:-6px 0 14px}
+  .ds-cap{font-size:11px;color:var(--ink-2);margin:-6px 0 14px}
   .ds-item{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
-  .ds-item>small{font:600 10px/1.3 var(--f-mono);color:var(--ink-soft)}
+  .ds-item>small{font:600 10px/1.3 var(--f-mono);color:var(--ink-2)}
   .ds-sw{width:104px;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--work)}
   .ds-sw>i{display:block;height:44px}
   .ds-sw>b{display:block;font:600 9.5px/1.3 var(--f-mono);padding:5px 7px;color:var(--ink);word-break:break-all}
-  .ds-sw>small{display:block;font-size:9.5px;line-height:1.3;padding:0 7px 6px;color:var(--ink-soft)}
+  .ds-sw>small{display:block;font-size:9.5px;line-height:1.3;padding:0 7px 6px;color:var(--ink-2)}
   .ds-fix>*,.ds-fix>*>*{position:static!important;inset:auto!important;transform:none!important}
   .ds-fix #sessionDock{padding:0;pointer-events:auto}
   .ds-capt+.ds-cap{margin-top:10px}
   .ds-static .toast{position:static;left:auto;bottom:auto;transform:none;opacity:1;pointer-events:auto;max-width:520px}
   .ds-static #alerts,.ds-static .alerts{position:static;padding:0;align-items:flex-start}
   .ds-type{margin:0 0 16px}
-  .ds-type>small{display:block;font:600 10px/1 var(--f-mono);color:var(--ink-soft);margin-bottom:4px}
+  .ds-type>small{display:block;font:600 10px/1 var(--f-mono);color:var(--ink-2);margin-bottom:4px}
   /* (L'habillage .ds-reader, qui ramenait le mode lecteur plein écran dans le flux de l'aperçu,
    * est PARTI AVEC LUI — la surface a été retirée au lot T14, v5.0.0. Ce build publiait encore sa
    * fiche : on montrait un composant inexistant, dont plus aucune classe rm-* n'avait de règle.
