@@ -19,13 +19,20 @@
    `--amb-2`, une rangée de menu du bleu de l'action à 8 % ; une rangée sélectionnée, désactivée ou destructive est hors
    compte. Et la teinte prise par la RANGÉE qui porte le bouton (`.su-row` d'une tâche) se mesure à cette rangée.
    Vérifié capable d'échouer : sur la v6.3.1 avant A914, rouges « ne répond pas » dans Veille (pastilles, drapeau),
-   Apprendre (rangées), À faire (portes, tâches) et Veille et IA ; « autre teinte » à la racine de Moi (bleu de menu). */
+   Apprendre (rangées), À faire (portes, tâches) et Veille et IA ; « autre teinte » à la racine de Moi (bleu de menu).
+   A1349 (v6.48) — UN PLANCHER D'ÉCART : une teinte de survol qui existe mais ne se voit pas ne vaut pas mieux qu'aucune
+   (« Horodater » 1,02, la croix de suppression 1,04, les rangées de la structure de l'éditeur 1,07). Le fond survolé,
+   COMPOSÉ sur ce qui le porte, s'écarte du fond au repos d'un rapport de luminance de 1,10 au moins — la famille tient
+   1,16 à 1,18, et 1,10 est le plus petit pas de la rampe des gris (`--amb-2` → `--line`, 1,11) : un plancher plus haut
+   forcerait des gris hors rampe (A1335). Une rangée posée sur la PAGE (`--amb`) se teinte de `--line`, le cran suivant :
+   `--amb-2` n'y fait que 1,07 ; sur une carte, `--amb-2` reste la teinte de la famille (amende A914 sur ce point). Et l'écran de SESSION au bureau (quai, colonne Conduite) entre dans la liste : il était né après A914.
+   Vérifié capable d'échouer : sur la v6.47, « Horodater », la croix et la structure de l'éditeur sous le plancher. */
 import { serveApp, moteur, amorce, calme } from './harness.mjs';
 
 const { port, srv } = await serveApp();
 const br = await moteur().launch();
 let ok = 0, ko = 0; const t = (n, c, d) => { if (c) { ok++; console.log('  ✓ ' + n); } else { ko++; console.log('  ✗ ' + n + (d ? ' — ' + d : '')); } };
-const AIR = 4;
+const AIR = 4, ECART = 1.10;
 const home = (tab, sec) => `state.view='library';state.homeTab='${tab}';state.meSec=${sec ? `'${sec}'` : 'null'};render();`;
 const ACR = `fiches.find(f=>/Arrêt/.test(f.title)).id`;
 const ECRANS = [
@@ -39,7 +46,9 @@ const ECRANS = [
   // A952 (v6.4) : la feuille d'un cas — le segmenté « Où », la liste « Sur », le second bouton « Tout le protocole ▾ · ou un chapitre »
   ['Apprendre › Un cas clinique', home('me') + "ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});iaSave();appr.mode='ia';apprSave();protocols.push(migrateProtocol(Object.assign(blankProtocol(),{id:'pSvL6',title:'Trauma du membre',body:'# Hanche\\n\\n- Rotation externe et raccourcissement\\n- Radiographie du bassin\\n\\n# Cheville\\n\\n- Critères d’Ottawa et douleur osseuse\\n- Appui impossible sur quatre pas',status:'validated',validatedAt:'2026-01'})));setHomeTab('appr');", '[data-apcasm]'], ['À faire', home('veille'), '.sv-lieu [data-suivitab="todo"]'],
   ['Veille et IA', home('me') + 'iaSetOpen();'], ['Veille et IA › Réglages détaillés', home('me') + "iaSetOpen('det');"], ['Veille et IA › Réglages de veille', home('me') + "iaSetOpen('veille');"], ['Veille et IA › Éléments suivis', home('me') + "iaSetOpen('els');"],   // A1229 ['Créer', home('aides') + 'openCreateDlg();'], ['Prendre en main', home('aides') + 'openGuide();'],
-  ['écran d’une aide', `openRead(${ACR});`], ['menu ⋯ d’une aide', `openRead(${ACR});`, '#hdrMore'], ['éditeur d’aide', `openEdit(${ACR});`],
+  ['écran d’une aide', `openRead(${ACR});`],
+  // A1349 : la session au bureau — le quai, la colonne Conduite (« ＋ 1 choc », métronome, « Démarrer » du minuteur).
+  ['session', `openRead(${ACR});`, '#sessStart'], ['menu ⋯ d’une aide', `openRead(${ACR});`, '#hdrMore'], ['éditeur d’aide', `openEdit(${ACR});`],
   // A938 : la feuille de réglages d'un minuteur (« Lancé par » à deux étapes), d'un compteur, d'une complication.
   // A997 (lot v6.5) : sous 1000 px l'éditeur s'ouvre sur son sommaire — la rangée vit dans SA section, ouverte d'abord (`SEC`).
   ['éditeur › un minuteur', `openEdit(${ACR}).then(()=>SEC('tools'));`, '.tmr[data-ti="1"] .tmr-b'], ['éditeur › un compteur', `openEdit(${ACR}).then(()=>SEC('tools'));`, '.tmr[data-ci="0"] .tmr-b'],
@@ -58,6 +67,7 @@ const FORMATS = [
 ];
 
 for (const F of FORMATS) {
+  if (process.env.SV_FMT && !new RegExp(process.env.SV_FMT).test(F.nom)) continue;   // pour itérer sur un format
   console.log(`=== ${F.nom} — ${F.vp.width}×${F.vp.height} ===`);
   const ctx = await br.newContext({ viewport: F.vp, colorScheme: F.sombre ? 'dark' : 'light' });
   /* A1099 — BANC HERMÉTIQUE : la veille cherchait pour de vrai sur PubMed, la HAS et Crossref (recherche du démarrage, 8 s).
@@ -83,9 +93,18 @@ for (const F of FORMATS) {
   await page.evaluate(() => { const g = c => [c.backgroundColor, c.backgroundImage, c.borderTopColor, c.borderLeftColor, c.color, c.textDecorationLine, c.boxShadow, c.filter, c.opacity, c.transform, c.stroke, c.strokeWidth].join('|');
     const f = x => g(getComputedStyle(x)) + '/' + g(getComputedStyle(x, '::before'));   // la case ronde d'une tâche est son ::before
     window.__svEmp = e => [f(e), ...[...e.querySelectorAll('*')].slice(0, 30).map(f), e.parentElement ? f(e.parentElement) : '', e.parentElement && e.parentElement.parentElement ? getComputedStyle(e.parentElement.parentElement).backgroundColor : ''].join('#'); });
+  /* A1349 : le fond d'un élément COMPOSÉ sur ses ancêtres (une teinte à 8 % se lit sur ce qui la porte), en luminance. */
+  await page.evaluate(() => { const lin = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
+    const rgba = c => { let m = c.match(/color\(srgb ([^)]+)\)/); if (m) { const a = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [a[0] * 255, a[1] * 255, a[2] * 255, a.length > 3 ? a[3] : 1]; }
+      m = c.match(/rgba?\(([^)]+)\)/); if (!m) return [0, 0, 0, 0]; const a = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [a[0], a[1], a[2], a.length > 3 ? a[3] : 1]; };
+    window.__svFond = e => { const pile = []; for (let x = e; x; x = x.parentElement) { const c = rgba(getComputedStyle(x).backgroundColor); if (c[3] > 0) pile.push(c); if (c[3] >= 1) break; }
+      let r = [255, 255, 255]; if (!pile.length || pile[pile.length - 1][3] < 1) r = rgba(getComputedStyle(document.body).backgroundColor).slice(0, 3);
+      for (const c of pile.reverse()) r = r.map((v, i) => v * (1 - c[3]) + c[i] * c[3]);
+      return .2126 * lin(r[0]) + .7152 * lin(r[1]) + .0722 * lin(r[2]); }; });
   const TEINTE = await page.evaluate(() => { const d = document.createElement('div'); document.body.appendChild(d);
     const lire = v => { d.style.background = v; return getComputedStyle(d).backgroundColor; };
-    const r = { page: lire('var(--amb-2)'), menu: lire('color-mix(in srgb,var(--act) 8%,transparent)') }; d.remove(); return r; });
+    const r = { page: lire('var(--amb-2)'), menu: lire('color-mix(in srgb,var(--act) 8%,transparent)'), surAmb: lire('var(--line)') };
+    d.style.background = 'var(--amb)'; r.Lamb = window.__svFond(d); d.remove(); return r; });
   for (const [nom, js, ...clics] of ECRANS) {
     if (F.seuls && !F.seuls.includes(nom)) continue;
     if (process.env.SV_SEUL && !new RegExp(process.env.SV_SEUL).test(nom)) continue;   // pour itérer sur un écran
@@ -109,10 +128,10 @@ for (const F of FORMATS) {
       }
       return i;
     });
-    const fautes = [], muets = [], teintes = [];
+    const fautes = [], muets = [], teintes = [], faibles = [];
     for (let i = 0; i < n; i++) {
       const h = await page.$(`[data-sv-i="${i}"]`); if (!h) continue;
-      const avant = await h.evaluate(e => { e.scrollIntoView({ block: 'center', inline: 'nearest' }); return { bg: getComputedStyle(e).backgroundColor, pbg: e.parentElement ? getComputedStyle(e.parentElement).backgroundColor : '', emp: window.__svEmp(e) }; }).catch(() => null);
+      const avant = await h.evaluate(e => { e.scrollIntoView({ block: 'center', inline: 'nearest' }); return { bg: getComputedStyle(e).backgroundColor, pbg: e.parentElement ? getComputedStyle(e.parentElement).backgroundColor : '', emp: window.__svEmp(e), L: window.__svFond(e), pL: e.parentElement ? window.__svFond(e.parentElement) : 0 }; }).catch(() => null);
       if (!avant) continue;
       const b = await h.boundingBox(); if (!b || b.width < 2) continue;
       const cible = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? e.closest('[data-sv-i]') && e.closest('[data-sv-i]').getAttribute('data-sv-i') : null; }, [b.x + b.width / 2, b.y + b.height / 2]);
@@ -136,7 +155,8 @@ for (const F of FORMATS) {
         const P = e.parentElement.getBoundingClientRect(), E = e.getBoundingClientRect();
         const rangee = E.width >= 220 && E.width >= P.width * 0.6 && !e.matches('.btn,.chip,[class*="-chip"]');
         const hors = choisi || e.matches('.danger,' + SEL);
-        if (rangee && !hors) { r.fam = e.closest('.popmenu') ? 'menu' : 'page'; r.teinte = bg; r.attendue = TEINTE[r.fam]; }
+        if (rangee && !hors) { r.fam = e.closest('.popmenu') ? 'menu' : 'page'; r.teinte = bg; r.attendue = TEINTE[r.fam];
+          if (r.fam === 'page' && Math.abs(window.__svFond(e.parentElement) - TEINTE.Lamb) < .004) r.attendue = TEINTE.surAmb; }   // A1349 : sur la page, le cran suivant
         const B = E, R = document.createRange();
         const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT, { acceptNode: x => x.nodeValue.trim() ? 1 : 2 });
         let L = Infinity, D = -Infinity, x;
@@ -145,6 +165,9 @@ for (const F of FORMATS) {
         while ((x = tw.nextNode())) { const [ca, cb] = clip(x); R.selectNodeContents(x); for (const q of R.getClientRects()) if (q.width) { L = Math.min(L, Math.max(q.left, ca)); D = Math.max(D, Math.min(q.right, cb)); } }
         for (const q of [...e.querySelectorAll('svg,img')].map(y => y.getBoundingClientRect())) if (q.width) { L = Math.min(L, q.left); D = Math.max(D, q.right); }
         if (L === Infinity) return r;
+        /* A1349 : l'écart de luminance entre le fond survolé et le fond au repos, l'un et l'autre composés sur leur support. */
+        const L0 = e === e0 ? avant.L : avant.pL, L1 = window.__svFond(e);
+        if (!hors && !e.matches('.danger')) r.ecart = Math.round((Math.max(L0, L1) + .05) / (Math.min(L0, L1) + .05) * 100) / 100;
         r.g = Math.round(L - B.left); r.d = Math.round(B.right - D); r.tcls = e.getAttribute('class') || e.tagName.toLowerCase();
         return r;
       }, [avant, TEINTE]);
@@ -152,12 +175,16 @@ for (const F of FORMATS) {
       const nomc = c => '.' + c.split(' ').filter(Boolean).join('.');
       if (!m.repond) muets.push(`« ${m.txt} » (${nomc(m.cls)})`);
       if (m.fam && m.teinte !== m.attendue) teintes.push(`« ${m.txt} » (${nomc(m.tcls)}, rangée de ${m.fam}) : ${m.teinte} au lieu de ${m.attendue}`);
+      if (m.ecart !== undefined && m.ecart < ECART) faibles.push(`« ${m.txt} » (${nomc(m.cls)}) : ${m.ecart}`);
       if (m.g !== undefined && (m.g < AIR || m.d < AIR)) fautes.push(`« ${m.txt} » (${nomc(m.tcls)}) : ${m.g} px à gauche, ${m.d} px à droite`);
     }
     const liste = a => process.env.SV_TOUT ? a.join(' ; ') : a.slice(0, 6).join(' ; ') + (a.length > 6 ? ` ; et ${a.length - 6} autres` : '');
-    t(`${nom} : ${n} contrôles survolés, la teinte laisse ${AIR} px autour de son contenu`, !fautes.length, liste(fautes));
+    // A1349 : l'écran de session n'entre que pour la RÉPONSE et l'ÉCART ; l'air d'A913 vise les listes hors session (la capsule
+    // et la bascule d'un bloc, sans rembourrage, y sont à 0 px — relevé, laissé au lot de la session).
+    if (nom !== 'session') t(`${nom} : ${n} contrôles survolés, la teinte laisse ${AIR} px autour de son contenu`, !fautes.length, liste(fautes));
     t(`${nom} : chaque contrôle répond au survol (A530)`, !muets.length, 'ne répond pas : ' + liste(muets));
     t(`${nom} : une rangée de page prend --amb-2, une rangée de menu le bleu à 8 %`, !teintes.length, liste(teintes));
+    t(`${nom} : le fond survolé s'écarte du repos d'au moins ${ECART}:1 (A1349)`, !faibles.length, liste(faibles));
   }
   await ctx.close();
 }
