@@ -12764,17 +12764,17 @@ await sec('A896 · le niveau d’usage de l’IA : un interrupteur, trois niveau
   t('A896 · allumer l’IA la met au niveau « Limité » (15 demandes, rien sans geste, questions tirées du texte) : la rangée est cochée, la phrase le dit',
     b.sw==='true'&&b.niv==='Limité:true:✓|Normal:false:-|Soutenu:false:-'&&b.dit==='Limité : jusqu’à 15 demandes par jour, toutes à votre demande.'&&b.etat==='[true,15,false,5,false,true]',JSON.stringify(b));
   t('A896 · « Normal » pose 30 demandes, la lecture d’office à 5 et les questions écrites par l’IA ; « Soutenu » 60 et 20 — un toucher, aucun autre réglage à faire',
-    c.niv==='Limité:false:-|Normal:true:✓|Soutenu:false:-'&&c.dit==='Normal : jusqu’à 30 demandes par jour, dont 5 lectures que l’app lance seule.'&&c.etat==='[true,30,true,5,true,true]'&&c.conso==='0 sur 30'
+    c.niv==='Limité:false:-|Normal:true:✓|Soutenu:false:-'&&c.dit==='Normal : jusqu’à 30 demandes par jour, dont 5 lectures que l’application lance seule.'&&c.etat==='[true,30,true,5,true,true]'&&c.conso==='0 sur 30'
     &&d.niv==='Limité:false:-|Normal:false:-|Soutenu:true:✓'&&d.etat==='[true,60,true,20,true,true]'&&/dont 20 lectures/.test(d.dit),JSON.stringify({c,d}));
   // 3. Toucher un réglage détaillé fait « Personnalisé » — la quatrième rangée n'existe qu'alors ; choisir un niveau la retire.
   await page.click('#iaSetBody [data-iapg="det"]');await calme(page,300);
-  const e0=await page.evaluate(()=>({titre:document.getElementById('iaSetTitle').textContent,retour:document.querySelector('#iaSetBack [data-iapg="root"]').textContent,foc:document.activeElement===document.querySelector('#iaSetBack [data-iapg="root"]'),pied:/Ces réglages sont ceux du niveau «[ \u00a0]Soutenu[ \u00a0]»/.test(document.getElementById('iaSetBody').textContent.replace(/ /g,' ')),cap:document.querySelector('#iaSetBody [data-iacap] .vi-val').textContent,usages:document.querySelectorAll('#iaSetBody [data-iatask]').length,cons:document.querySelectorAll('#iaSetBody [data-iaedit]').length}));
+  const e0=await page.evaluate(()=>({titre:document.getElementById('iaSetTitle').textContent,retour:document.querySelector('#iaSetBack [data-iapg="root"]').textContent,foc:document.activeElement===document.querySelector('#iaSetBack [data-iapg="root"]'),pied:/Ces réglages sont ceux du niveau «[ \u00a0]Soutenu[ \u00a0]»/.test(document.getElementById('iaSetBody').textContent.replace(/ /g,' ')),cap:document.querySelector('#iaSetBody [data-iacap] .vi-val').textContent,usages:document.querySelectorAll('#iaSetBody [data-iatask]').length,cons:document.querySelectorAll('#iaSetBody [data-iaedit]').length,versCons:!!document.querySelector('#iaSetBody [data-iapg="cons"]')}));
   await page.click('#iaSetBody [data-iatask="cas"] [role="switch"]');await calme(page,300);
   const e1=await page.evaluate(()=>/aucun niveau : le niveau est «[ \u00a0]Personnalisé[ \u00a0]»/.test(document.getElementById('iaSetBody').textContent.replace(/ /g,' ')));
   await page.click('#iaSetBack [data-iapg="root"]');await calme(page,300);const e=await lire();e.titre=await page.evaluate(()=>document.getElementById('iaSetTitle').textContent+'|'+(document.activeElement===document.querySelector('#iaSetBody [data-iapg="det"]')));
   await page.click('#iaSetBody [data-ianiv="nor"]');await calme(page,300);const f=await lire();
   t('A896 · « Réglages détaillés » : les quatre usages, la limite, les consignes, et le niveau dont ce sont les réglages ; la page porte son nom dans le titre de la fenêtre et le focus suit ; un usage changé fait « Personnalisé », rangée cochée qui n’existe qu’alors ; choisir un niveau remet ses réglages',
-    e0.titre==='Réglages détaillés'&&e0.retour==='Veille et IA'&&e0.foc&&e0.pied&&e0.cap==='60'&&e0.usages===4&&e0.cons===4&&e1&&e.titre==='Veille et IA|true'&&e.niv==='Limité:false:-|Normal:false:-|Soutenu:false:-|Personnalisé:true:✓'&&/^Personnalisé : jusqu’à 60 demandes par jour.*Choisir un niveau remet ses réglages\.$/.test(e.dit)&&e.etat==='[true,60,true,20,true,false]'
+    e0.titre==='Réglages détaillés'&&e0.retour==='Veille et IA'&&e0.foc&&e0.pied&&e0.cap==='60'&&e0.usages===4&&e0.cons===0&&e0.versCons&&e1&&e.titre==='Veille et IA|true'&&e.niv==='Limité:false:-|Normal:false:-|Soutenu:false:-|Personnalisé:true:✓'&&/^Personnalisé : jusqu’à 60 demandes par jour.*Choisir un niveau remet ses réglages\.$/.test(e.dit)&&e.etat==='[true,60,true,20,true,false]'
     &&f.niv==='Limité:false:-|Normal:true:✓|Soutenu:false:-'&&f.etat==='[true,30,true,5,true,true]',JSON.stringify({e0,e1,e,f}));
   // 4. La limite se règle seule (15 · 30 · 60) — et fait « Personnalisé ».
   await page.click('#iaSetBody [data-iapg="det"]');await calme(page,300);await page.click('#iaSetBody [data-iacap]');await calme(page,300);
@@ -13017,7 +13017,8 @@ await sec('A898 · l’IA de l’établissement : ce que voit un membre (clé fo
   await routes(page);await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
   const lire=()=>page.evaluate(()=>{const B=document.getElementById('iaSetBody'),R=[...B.querySelectorAll('.vi-row[role="radio"]')],T=B.textContent.replace(/\u00a0/g,' ');
     return {sub:(B.querySelector('[data-iaon]')||{closest:()=>({textContent:''})}).closest('.vi-row').textContent,niv:R.map(r=>r.querySelector('.su-l').textContent+':'+(r.tagName==='BUTTON'?'b':'d')+':'+r.getAttribute('aria-checked')+':'+r.querySelector('.su-s').textContent).join('|'),
-      etabRangee:/Mistral.*mistral-large.*Établissement/.test(T),maCle:!!B.querySelector('[data-iasrv]')&&/Utiliser ma propre clé/.test(T),srv:JSON.stringify(ia.srv),on:iaSrvOn(),cap:ia.cap,auto:JSON.stringify(ia.auto),bg:ia.bg,pied:/avec la clé de votre établissement/.test(T)};});
+      etabRangee:/Mistral\s*branchée\s*Établissement/.test(T),   // A1399 : la rangée dit « branchée », le modèle est dans l'écran de la clé
+      maCle:!!B.querySelector('[data-iasrv]')&&/Utiliser ma propre clé/.test(T),srv:JSON.stringify(ia.srv),on:iaSrvOn(),cap:ia.cap,auto:JSON.stringify(ia.auto),bg:ia.bg,pied:/avec la clé de votre établissement/.test(T)};});
   // 1. Des réglages « Soutenu » d'avant la règle : à l'ouverture ils se rangent sous « Normal ».
   await page.evaluate(async()=>{for(let i=0;i<50&&Sync.running;i++)await __acCalme(100);Sync.running=true;iaNivPose(ia,'sou');iaSave();await iaSrvSync();iaSetOpen();await __acCalme(400);});
   const a=await lire();
@@ -13034,9 +13035,9 @@ await sec('A898 · l’IA de l’établissement : ce que voit un membre (clé fo
     q0.provider==='mistral'&&q0.model==='mistral-large'&&q0.cap===30&&!/CONSIGNE DE L’ÉTABLISSEMENT/.test(q0.prompt||'')&&/part chez Mistral AI.*avec la clé de votre établissement : votre consigne, celle de votre établissement,/.test(b.dit)&&!/celle de votre établissement/.test(b.cas),JSON.stringify({q:{p:q0.provider,m:q0.model,cap:q0.cap},b}));
   // 3. Par copier-coller, la demande copiée redit la consigne de l'établissement ; l'éditeur de consigne la montre, en lecture.
   const c=await page.evaluate(async()=>{const o={};iaAsk('lire',{nom:'ACR',texte:'Adrénaline 1 mg',pub:'Guidelines'},()=>{});await __acCalme(300);o.cc=/=== CONSIGNE DE L’ÉTABLISSEMENT ===\nCitez toujours la source\.$/.test(_ia.prompt)&&!_ia.srv;iaClose();
-    iaSetOpen('det');await __acCalme(300);const B=document.getElementById('iaSetBody');o.rangee=/avec celle de votre établissement/.test(B.querySelector('[data-iaedit="lire"]').textContent)&&!/votre établissement/.test(B.querySelector('[data-iaedit="cas"]').textContent);
+    iaSetOpen('cons');await __acCalme(300);const B=document.getElementById('iaSetBody');o.rangee=/avec celle de votre établissement/.test(B.querySelector('[data-iaedit="lire"]').textContent)&&!/votre établissement/.test(B.querySelector('[data-iaedit="cas"]').textContent);
     B.querySelector('[data-iaedit="lire"]').click();await __acCalme(300);const M=document.getElementById('iaBody');o.lue=/Consigne de votre établissement, ajoutée à chaque demande/.test(M.textContent)&&[...M.querySelectorAll('.ia-fixe')].some(x=>x.textContent==='Citez toujours la source.')&&M.querySelectorAll('textarea').length===1;
-    document.querySelector('#iaFoot [data-iax]').click();await __acCalme(200);return o;});
+    document.querySelector('#iaFoot [data-iax]').click();await __acCalme(200);iaSetOpen('det');await __acCalme(300);return o;});
   t('A898 · sans voie serveur (une parution sans numéro PubMed), la demande copiée redit la consigne de l’établissement à la fin ; dans « Réglages détaillés » la consigne de cet usage dit « avec celle de votre établissement », et son écran la montre en lecture seule',c.cc&&c.rangee&&c.lue,JSON.stringify(c));
   // 4. Les menus se bornent à ce que l'établissement ouvre.
   const d=await page.evaluate(async()=>{const o={},B=document.getElementById('iaSetBody'),opts=()=>[...document.querySelectorAll('[data-pickopt]')].map(x=>x.dataset.pickopt).join(),esc=async()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(200);};
@@ -13091,7 +13092,7 @@ await sec('A898 · l’IA de l’établissement : ce que voit un membre (clé fo
   await P.click('[data-pickopt="nor"]');await calme(P,300);const h1=await R(),n1=srv.regles.length;
   await P.click('[data-admyes="ia"]');await P.waitForFunction(()=>!document.querySelector('.adm-ask'),null,{timeout:5000}).catch(()=>{});await calme(P,200);const h2=await R();
   t('A898 · « Niveau le plus haut » : trois niveaux au choix ; le tap DEMANDE (rien n’est écrit, la confirmation dit ce que ça change pour tous), « Confirmer » applique',
-    o1==='lim,nor,sou'&&n1===0&&/Niveau le plus haut : «[ \u00a0]Normal[ \u00a0]».*à tous les comptes, quelle que soit leur clé/.test(h1.ask)&&JSON.stringify(srv.regles)==='[{"niv":"nor"}]'&&/^Normal/.test(h2.niv)&&h2.ask==='',JSON.stringify({o1,n1,h1:h1.ask,r:srv.regles,h2:h2.niv}));
+    o1==='lim,nor,sou'&&n1===0&&/Usage le plus large permis : «[ \u00a0]Normal[ \u00a0]».*à tous les comptes, quelle que soit leur clé/.test(h1.ask)&&JSON.stringify(srv.regles)==='[{"niv":"nor"}]'&&/^Normal/.test(h2.niv)&&h2.ask==='',JSON.stringify({o1,n1,h1:h1.ask,r:srv.regles,h2:h2.niv}));
   await voir('[data-admiaf="openai"]');
   await P.click('[data-admiaf="openai"]');await calme(P,300);const h3=await R();await P.click('[data-admyes="ia"]');await P.waitForFunction(()=>!document.querySelector('.adm-ask'),null,{timeout:5000}).catch(()=>{});
   await P.click('[data-admiasw]');await calme(P,300);const h4=await R();await P.click('[data-admno="ia"]');await calme(P,300);const h5=await R();
@@ -13105,7 +13106,7 @@ await sec('A898 · l’IA de l’établissement : ce que voit un membre (clé fo
   await P.click('[data-pickopt="3"]');await calme(P,300);const ta=(await R()).ask;
   await P.click('[data-admyes="ia"]');await P.waitForFunction(()=>!document.querySelector('.adm-ask'),null,{timeout:5000}).catch(()=>{});
   t('A1302 · « Tours de questions avant d’écrire » : absent d’un serveur d’avant ; dit, de 1 à 5 (2 par défaut), le choix se demande puis part seul à `set_ia_rules`',
-    !tv0&&/^2/.test(tv1)&&to==='1,2,3,4,5'&&/Tours de questions avant d’écrire : 3\. Après 3 échanges/.test(ta)&&JSON.stringify(srv.regles[srv.regles.length-1])==='{"tours":3}',JSON.stringify({tv0,tv1,to,ta,r:srv.regles}));
+    !tv0&&/^2/.test(tv1)&&to==='1,2,3,4,5'&&/Questions de l’IA avant d’écrire : 3 fois\. Après 3 échanges/.test(ta)&&JSON.stringify(srv.regles[srv.regles.length-1])==='{"tours":3}',JSON.stringify({tv0,tv1,to,ta,r:srv.regles}));
   delete srv.etab.tours;
   // la clé de l'établissement : son écran, sa portée, ses 4 caractères
   await P.click('[data-admiakey]');await calme(P,600);
@@ -13115,8 +13116,8 @@ await sec('A898 · l’IA de l’établissement : ce que voit un membre (clé fo
   const kq=srv.fn.find(x=>x.a==='key')||{};
   await P.evaluate(async()=>{const s=document.getElementById('iaModel');s.value='mistral-large';s.dispatchEvent(new Event('change',{bubbles:true}));for(let i=0;i<60&&(_ia.busy||!iaEtab().key.m);i++)await __acCalme(100);iaClose();await __acCalme(400);});
   const h6=await R();
-  t('A898 · la clé de l’établissement : son écran (« IA de l’établissement », les quatre fournisseurs, « les demandes de tous les comptes approuvés »), l’envoi porte la portée « etab », la clé n’est plus montrée (4 caractères), le modèle se choisit, et la page le redit (« Mistral · mistral-large — Branchée »)',
-    k1.titre==='IA de l’établissement'&&k1.four==='claude,mistral,gemini,openai'&&/de l’établissement/.test(k1.champ)&&k1.dit&&kq.scope==='etab'&&kq.provider==='mistral'&&/Elle se termine par «[ \u00a0]9876[ \u00a0]»/.test(k1.apres)&&!/une-cle-mistral/.test(k1.apres)&&/mistral-large/.test(k1.models)&&/Mistral · mistral-large.*Branchée/.test(h6.cle),JSON.stringify({k1:{...k1,apres:k1.apres.slice(0,120)},kq:{s:kq.scope,p:kq.provider},h6:h6.cle}));
+  t('A898 · la clé de l’établissement : son écran (« IA de l’établissement », les quatre fournisseurs, « les demandes de tous les comptes approuvés »), l’envoi porte la portée « etab », la clé n’est plus montrée (4 caractères), le modèle se choisit dans son écran, et la page dit « Mistral — Branchée » sans le nom du modèle (A1429)',
+    k1.titre==='IA de l’établissement'&&k1.four==='claude,mistral,gemini,openai'&&/de l’établissement/.test(k1.champ)&&k1.dit&&kq.scope==='etab'&&kq.provider==='mistral'&&/Elle se termine par «[ \u00a0]9876[ \u00a0]»/.test(k1.apres)&&!/une-cle-mistral/.test(k1.apres)&&/mistral-large/.test(k1.models)&&/Mistral\s*Branchée/.test(h6.cle)&&!/mistral-large/.test(h6.cle),JSON.stringify({k1:{...k1,apres:k1.apres.slice(0,120)},kq:{s:kq.scope,p:kq.provider},h6:h6.cle}));
   // la consigne de l'établissement, et la consommation en totaux
   await P.click('[data-admiacons="lire"]');await calme(P,300);
   const c1=await P.evaluate(async()=>{const o={titre:document.getElementById('iaModalTitle').textContent,label:document.querySelector('label[for="iaConsTa"]').textContent,dit:/Un membre la lit, il ne peut pas la retirer/.test(document.getElementById('iaBody').textContent)};

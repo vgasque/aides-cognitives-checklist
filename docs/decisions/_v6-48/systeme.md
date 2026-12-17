@@ -139,3 +139,37 @@ de la boîte) — la propriété voulue par A589 (pas de point DANS le fond) tie
 **Forme écartée** : la pastille toujours sur sa propre ligne (régime des tuiles) — une ligne de plus sur chaque rangée
 qui tenait sur une ligne. Une mesure en JS (classe posée quand la pastille a sauté) — des centaines de rangées
 remesurées à chaque largeur, pour ce que le rognage fait seul.
+
+## A1429 — Administration › IA dans la voix de Moi (achève A1399, M11) ; la page des réglages de l'IA démarre de nouveau
+
+**Constat** (moi.md, A1399 « PARTIEL ») : Administration › Règles › IA de l'établissement parlait encore en réglages
+d'informaticien — « Niveau le plus haut · Soutenu », « Tours de questions avant d'écrire », « 15 demandes par jour au
+plus, rien sans geste », « lecture d'office », le nom du modèle en sous-ligne de la clé, « Tenu par le serveur ».
+
+**Changé** (libellés seulement ; aucune règle, aucune valeur, aucun appel ne change) :
+- « Niveau le plus haut » → « Usage le plus large permis » ; ses sous-lignes (`ADM_IA_NIV`) disent l'effet :
+  « jusqu'à 15 demandes par jour ; rien ne part sans qu'on le demande », « … ; lit d'elle-même 5 parutions par jour »,
+  « … 20 parutions par jour » ; la confirmation reprend le libellé.
+- « Demandes par jour et par compte » → « Demandes par jour, pour chaque compte » (« tout compris, avec sa clé ou
+  celle de l'établissement »).
+- « Tours de questions avant d'écrire » → « Questions de l'IA avant d'écrire » (« quand elle écrit une aide ou un
+  protocole : combien de fois elle peut demander des précisions, puis elle écrit ») ; la valeur et le menu disent
+  « 2 fois » au lieu de « 2 » / « 2 tours ».
+- La rangée « Clé » dit le fournisseur seul (« Mistral — Branchée ») ; le modèle reste dans l'écran de la clé, comme
+  dans Moi (A1399 ; A874 vise l'écran d'ENVOI, qui le nomme toujours).
+- Notes : « Tenu par le serveur, pour toutes les clés » → « quelle que soit sa clé » ; la consigne « Ajoutée à chaque
+  demande de cet usage, pour tous les comptes ».
+- Moi › Veille et IA › Réglages détaillés : la rangée vers les consignes se nomme « Une par usage » sous l'intertitre
+  « Consignes » (la page garde son titre « Consignes données à l'IA ») — à 390 px et 130 % son libellé passait sur deux
+  lignes (`audit-doctrine` A896, « titres »).
+
+**Réparé en passant — régression de fusion** : `iaPgTete` purgée par le chantier « signes » (A1416, retour au-dessus du
+titre) était encore appelée par trois pages réécrites par le chantier « moi » (`iaConsoHtml`, `iaDetHtml`,
+`iaConsListHtml`) : ouvrir « Réglages détaillés », « Consommation » ou « Consignes » levait `ReferenceError` (vu par
+`audit-doctrine` A898). Les trois appels retirés ; le retour est `#iaSetBack` (A1416).
+
+**Témoins mis à jour** (`audit-doctrine`, A896 et A898 ; ils encodaient l'état d'avant A1399 ou d'avant ce lot) :
+« l'application » au lieu de « l'app » dans la phrase du niveau ; « Réglages détaillés » n'a plus les quatre consignes
+mais une porte vers leur page ; la rangée d'un membre dit « Mistral · branchée · Établissement » ; la clé de
+l'établissement dit « Mistral — Branchée » sans le modèle ; les deux nouveaux libellés d'Administration. A896 10/10,
+A898 et A1302 17/17.

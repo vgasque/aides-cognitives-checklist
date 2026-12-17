@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-abjvpwphX8qzB1DzcJpbwmXkaZBTA1MFJhtIwxUNuZA='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-wzU+VXGPiwo4xShZjCCRJHN4u4XCKvkZILEQmC/xvwU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -18572,7 +18572,7 @@ const iaNivDit=()=>{const k=iaNiveau(ia),nom=k==='perso'?'Personnalisé':IA_NIV[
   return nom+'\u00a0: jusqu’à '+ia.cap+' demandes par jour, '+(ia.auto.on&&ia.t.lire?'dont '+nb(ia.auto.n,'lecture')+' que l’application lance seule.':'toutes à votre demande.')+(bg>1?' Le serveur cherche et lit aussi app fermée.':bg===1?' Le serveur cherche aussi app fermée.':'')+(k==='perso'?' Choisir un niveau remet ses réglages.':'');};
 const iaNombre=n=>Math.round(n).toLocaleString('fr-FR');
 function iaConsoHtml(){const S=_iaSrv,row=(t,sub,v)=>`<div class="vi-row"><span class="vi-t"><span class="su-l">${t}</span>${sub?`<span class="su-s">${sub}</span>`:''}</span><span class="vi-val">${v}</span></div>`;
-  let h=iaPgTete()+`<div class="su-sub">Aujourd’hui</div><div class="vi-card">${row('Demandes','tous vos appareils',iaUsed()+' sur '+ia.cap)}${ia.auto.on&&ia.t.lire?row('Dont lancées par l’application','',iaAutoFait()+' sur '+ia.auto.n):''}</div>`;
+  let h=`<div class="su-sub">Aujourd’hui</div><div class="vi-card">${row('Demandes','tous vos appareils',iaUsed()+' sur '+ia.cap)}${ia.auto.on&&ia.t.lire?row('Dont lancées par l’application','',iaAutoFait()+' sur '+ia.auto.n):''}</div>`;
   if(!S||!S.days)return h+`<p class="hint">Le détail de la semaine demande un serveur à jour.</p>`;
   const par=Object.create(null);S.days.forEach(d=>{par[d.d]=d;});const J=[];
   for(let k=6;k>=0;k--){const dt=new Date(Date.now()-k*864e5),cle=dt.toISOString().slice(0,10);J.push({cle,l:'DLMMJVS'[dt.getUTCDay()],n:(par[cle]||{}).n||0});}
@@ -18591,7 +18591,7 @@ function iaEtabConsoHtml(days){const D=(Array.isArray(days)?days:[]).filter(d=>d
     +`<p class="hint">Des totaux, tous comptes confondus : l’application ne garde ni ne montre qui a demandé quoi. Les demandes faites avec une clé personnelle n’y sont pas. Le tarif se lit chez votre fournisseur.</p>`;}
 function iaDetHtml(){const tOn=k=>ia.on&&ia.t[k]===true,s=ia.srv,k=iaNiveau(ia);
   const row=(t,sub,sw)=>`<div class="vi-row"><span class="vi-t"><span class="su-l">${t}</span>${sub?`<span class="su-s">${sub}</span>`:''}</span>${sw}</div>`;
-  return iaPgTete()
+  return ''
     +`<div class="su-sub">À votre demande</div><div class="vi-card">${Object.keys(IA_TASKS).map(x=>`<div data-iatask="${x}">${row(esc(IA_TASKS[x].nom),esc(IA_TASKS[x].fait||IA_TASKS[x].ou),swHtml(tOn(x),`data-iav="${tOn(x)?'0':'1'}" aria-label="${esc(IA_TASKS[x].nom)}"`))}</div>`).join('')}</div>`
     /* A893 : la lecture d'office — seulement IA branchée et « Lire une parution » allumé ; éteinte au départ ; son plafond. */
     +(iaSrvOn()&&tOn('lire')&&veilleActive()&&!iaEtabMax(iaEtab()).auto?`<div class="su-sub">Sans que vous le demandiez</div><div class="vi-card">${row('Lire d’office les nouvelles parutions','Réservé par votre établissement','')}</div>`:'')   /* A898 */
@@ -18607,10 +18607,10 @@ function iaDetHtml(){const tOn=k=>ia.on&&ia.t[k]===true,s=ia.srv,k=iaNiveau(ia);
     +(iaSrvOn()?`<div class="su-sub">Limite</div><div class="vi-card"><button type="button" class="vi-row vi-nav" data-iacap aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Demandes par jour</span><span class="su-s">tous usages, tous vos appareils</span></span><span class="vi-val">${ia.cap}</span>${uiIcon('chev',16)}</button></div>`:'')
     /* A1399 (M11) : les quatre consignes derrière une seule rangée — elles se règlent une fois, et « D’origine » quatre
        fois de suite donnait au premier niveau l'allure d'un panneau de développeur. */
-    +`<div class="su-sub">Consignes</div><div class="vi-card"><button type="button" class="vi-row vi-nav" data-iapg="cons"><span class="vi-t"><span class="su-l">Consignes données à l’IA</span></span><span class="vi-val">${iaConsVal()}</span>${uiIcon('chev',16)}</button></div>`
+    +`<div class="su-sub">Consignes</div><div class="vi-card"><button type="button" class="vi-row vi-nav" data-iapg="cons"><span class="vi-t"><span class="su-l">Une par usage</span></span><span class="vi-val">${iaConsVal()}</span>${uiIcon('chev',16)}</button></div>`
     +(iaSrvOn()&&ia.on?`<p class="hint">${k==='perso'?'Ces réglages ne sont ceux d’aucun niveau\u00a0: le niveau est «\u00a0Personnalisé\u00a0».':'Ces réglages sont ceux du niveau «\u00a0'+IA_NIV[k].nom+'\u00a0». En changer un fait passer le niveau à «\u00a0Personnalisé\u00a0».'}</p>`:'');}
 const iaConsVal=()=>{const n=Object.keys(IA_TASKS).filter(x=>ia.cons[x]).length;return n?nb(n,'personnalisée'):'d’origine';};
-function iaConsListHtml(){return iaPgTete()
+function iaConsListHtml(){return ''
   +`<div class="vi-card">${Object.keys(IA_TASKS).map(x=>`<button type="button" class="vi-row vi-nav" data-iaedit="${x}"><span class="vi-t"><span class="su-l">${esc(IA_TASKS[x].nom)}</span>${iaEtabCons(x)?'<span class="su-s">avec celle de votre établissement</span>':''}</span><span class="vi-val">${ia.cons[x]?'Personnalisée':'D’origine'}</span>${uiIcon('chev',16)}</button>`).join('')}</div>`
   +`<p class="hint">Ce que l’IA reçoit avant chaque demande, usage par usage. Les règles que l’application impose restent, quelle que soit la consigne.</p>`;}
 function iaSetHtml(){if(_iaPg==='det')return iaDetHtml();if(_iaPg==='cons')return iaConsListHtml();if(_iaPg==='conso'&&iaSrvOn())return iaConsoHtml();if(_iaPg==='veille'&&veilleActive())return veilleSetHtml();if(_iaPg==='els'&&veilleActive())return veilleElsHtml();_iaPg='root';
@@ -46755,20 +46755,20 @@ function admReglesHtml(view){const D=_admD,pend=(D.acc||D.un||[]).filter(u=>u.st
      consigne, et la consommation en totaux. Même confirmation sur place que les autres règles (A661) ; la clé et la
      consigne ont leur propre écran, dont « Enregistrer » est la confirmation. Tenu par le serveur. */
   cut('temp');
-  h+='<p class="adm-hint">Une clé pour tous les comptes approuvés, et ce que chacun peut faire avec l’IA. Tenu par le serveur, pour toutes les clés.</p>';
+  h+='<p class="adm-hint">Une clé pour tous les comptes approuvés, et ce que chacun peut faire avec l’IA, quelle que soit sa clé.</p>';
   if(D.ia==null)h+=admSchema('v5.191','brancher l’IA de l’établissement et fixer ses règles');
   else{const I=D.ia,ask=_adm.iaAsk,val=k=>ask&&ask.k===k?ask.v:I[k],st=t=>`<span class="adm-st">${esc(t)}</span>`+admChev();
-    h+='<div class="acct-card acct-list">'+menuRowHtml({label:'Clé',sub:I.key?iaNom(I.key.p)+' · '+(I.key.m||'modèle à choisir'):'Aucune : chacun branche la sienne, ou passe par copier-coller',attrs:'data-admiakey data-admk="ia-key"',tail:st(I.key&&I.key.m?'Branchée':I.key?'Modèle à choisir':'À brancher')})+'</div>'
+    h+='<div class="acct-card acct-list">'+menuRowHtml({label:'Clé',sub:I.key?iaNom(I.key.p):'Aucune : chacun branche la sienne, ou passe par copier-coller',attrs:'data-admiakey data-admk="ia-key"',tail:st(I.key&&I.key.m?'Branchée':I.key?'Modèle à choisir':'À brancher')})+'</div>'
       +'<p class="adm-hint">La clé n’est jamais relue par un appareil, pas même le vôtre.</p>';
     h+=admSh('Ce que chaque compte peut faire')+'<div class="acct-card acct-list">'
       /* Deux rangées à BOUTON de valeur (comme un quota a son champ) : la valeur en vigueur se lit à droite, le bouton ouvre le choix. */
-      +`<div class="adm-urow"><span id="admIaNL">Niveau le plus haut<small>${esc(ADM_IA_NIV[val('niv')])}</small></span><button type="button" class="btn sm" data-admian="niv" data-admk="ia-niv" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="admIaNL admIaNV"><span id="admIaNV">${esc(IA_NIV[val('niv')].nom)}</span> ${pic('chev',{cls:'tic ti dn'})}</button></div>`
-      +`<div class="adm-urow"><span id="admIaCL">Demandes par jour et par compte<small>tous usages, quelle que soit la clé</small></span><button type="button" class="btn sm" data-admian="cap" data-admk="ia-cap" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="admIaCL admIaCV"><span id="admIaCV">${val('cap')}</span> ${pic('chev',{cls:'tic ti dn'})}</button></div>`
-      +(I.tours?`<div class="adm-urow"><span id="admIaTL">Tours de questions avant d’écrire<small>pour une aide ou un protocole écrit par l’IA ; ensuite elle écrit, sans nouvelle question</small></span><button type="button" class="btn sm" data-admian="tours" data-admk="ia-tours" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="admIaTL admIaTV"><span id="admIaTV">${val('tours')}</span> ${pic('chev',{cls:'tic ti dn'})}</button></div>`:'')   // A1302
+      +`<div class="adm-urow"><span id="admIaNL">Usage le plus large permis<small>${esc(ADM_IA_NIV[val('niv')])}</small></span><button type="button" class="btn sm" data-admian="niv" data-admk="ia-niv" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="admIaNL admIaNV"><span id="admIaNV">${esc(IA_NIV[val('niv')].nom)}</span> ${pic('chev',{cls:'tic ti dn'})}</button></div>`
+      +`<div class="adm-urow"><span id="admIaCL">Demandes par jour, pour chaque compte<small>tout compris, avec sa clé ou celle de l’établissement</small></span><button type="button" class="btn sm" data-admian="cap" data-admk="ia-cap" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="admIaCL admIaCV"><span id="admIaCV">${val('cap')}</span> ${pic('chev',{cls:'tic ti dn'})}</button></div>`
+      +(I.tours?`<div class="adm-urow"><span id="admIaTL">Questions de l’IA avant d’écrire<small>quand elle écrit une aide ou un protocole : combien de fois elle peut demander des précisions, puis elle écrit</small></span><button type="button" class="btn sm" data-admian="tours" data-admk="ia-tours" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="admIaTL admIaTV"><span id="admIaTV">${val('tours')} fois</span> ${pic('chev',{cls:'tic ti dn'})}</button></div>`:'')   // A1302
       +`<div class="adm-urow"><span id="admIaPL">Brancher sa propre clé<small>${val('perso')?'Permis : la clé d’un compte sert avant celle de l’établissement.':'Interdit : seule la clé de l’établissement sert.'}</small></span>${swHtml(val('perso'),'data-admiasw data-admk="ia-perso" aria-labelledby="admIaPL"')}</div>`
       +(val('perso')?IA_FOURN_IDS.map(x=>`<div class="adm-urow"><span id="admIaF${x}">${esc(IA_FOURN[x][0]+' · '+IA_FOURN[x][1])}<small>${val('four').indexOf(x)>=0?'clé personnelle admise':'clé personnelle refusée'}</small></span>${swHtml(val('four').indexOf(x)>=0,`data-admiaf="${x}" data-admk="ia-f-${x}" aria-labelledby="admIaF${x}"`)}</div>`).join(''):'')+'</div>';
     if(ask)h+=admAskHtml('ia',ask.txt,'Confirmer');
-    h+=admSh('Consigne de l’établissement',Object.keys(I.cons).filter(k=>I.cons[k]).length,false,'sur '+Object.keys(IA_TASKS).length+' usages')+'<p class="adm-hint">Ajoutée par le serveur à chaque demande de l’usage, pour tous les comptes. Un membre la lit ; il ne peut pas la retirer.</p><div class="acct-card acct-list">'
+    h+=admSh('Consigne de l’établissement',Object.keys(I.cons).filter(k=>I.cons[k]).length,false,'sur '+Object.keys(IA_TASKS).length+' usages')+'<p class="adm-hint">Ajoutée à chaque demande de cet usage, pour tous les comptes. Un membre la lit ; il ne peut pas la retirer.</p><div class="acct-card acct-list">'
       +Object.keys(IA_TASKS).map(k=>menuRowHtml({label:IA_TASKS[k].nom,attrs:`data-admiacons="${k}" data-admk="ia-c-${k}"`,tail:st(I.cons[k]?'Écrite':'Aucune')})).join('')+'</div>';
     h+='<div class="acct-card acct-list">'+menuRowHtml({label:'Consommation',sub:'tous les comptes, sans nom',attrs:'data-admiaconso data-admk="ia-conso"',tail:admChev()})+'</div>';}
   cut('ia');
@@ -46832,7 +46832,7 @@ function admVjobHtml(){const ok=vjobDispo();
   return `<div class="acct-card acct-list"><div class="adm-trow"><span class="adm-tx"><span class="adm-lb">Recherche chaque semaine par le serveur</span><span class="adm-sub">${ok
       ?'Dernier passage le '+esc(suiviDay(vjob.tick))+'. Chaque compte la règle dans « Veille et IA ».'
       :'Aucun passage du serveur depuis deux jours : la tâche n’est pas installée, ou elle s’est arrêtée. Elle est à installer par la personne qui gère le serveur. Tant qu’elle manque, les comptes ne voient pas ce réglage.'   /* A1016 : le chemin du fichier a quitté l'écran — il est dans la documentation de déploiement */}</span></span><span class="adm-st">${ok?'Installée':'Pas installée'}</span></div></div>`;}
-const ADM_IA_NIV={lim:'15 demandes par jour au plus, rien sans geste',nor:'30 demandes au plus ; lecture d’office, 5 par jour',sou:'60 demandes au plus ; lecture d’office, 20 par jour'};
+const ADM_IA_NIV={lim:'jusqu’à 15 demandes par jour ; rien ne part sans qu’on le demande',nor:'jusqu’à 30 demandes par jour ; lit d’elle-même 5 parutions par jour',sou:'jusqu’à 60 demandes par jour ; lit d’elle-même 20 parutions par jour'};   // A1429 : la voix de Moi (A1399)
 /* ── Stockage (A771) ─────────────────────────────────────────────────────────────────────────────
    LES FICHIERS SANS ÉLÉMENT : ceux du serveur qu'aucune aide ni aucun protocole vivant ne cite plus, ni dans ses
    pièces, ni dans son texte (`list_orphan_attachments`, même règle que le serveur applique au moment de supprimer).
@@ -46950,15 +46950,15 @@ function admBind(box){const err=(e,quoi)=>toast('⚠ '+(quoi||'Enregistrement de
     if(t.dataset.admiaconso!=null){const me=_ia={mode:'etabconso',days:null};iaRender();iaModal.classList.add('on');rpc('ia_etab_usage').then(v=>{if(_ia===me){me.days=Array.isArray(v)?v:[];iaRender();}},()=>{if(_ia===me){me.days=[];iaRender();}});return;}
     if(t.dataset.admiacons!=null){const k=t.dataset.admiacons;if(!IA_TASKS[k]||!_admD.ia)return;_ia={k,mode:'cons',etab:true,txt:_admD.ia.cons[k]||'',busy:false,err:''};iaRender();iaModal.classList.add('on');return;}
     if(t.dataset.admian==='tours'&&_admD.ia){const I=_admD.ia;   // A1302
-      openPickMenu(t.parentNode,Object.assign({aria:'Tours de questions avant d’écrire',title:'Tours de questions avant d’écrire',trigger:t,value:String(I.tours),seuilFiltre:99,
-        options:IA_TOURS_ADM.map(n=>({val:String(n),name:nb(n,'tour'),sub:n===IA_QS_TOURS?'par défaut':''})),
+      openPickMenu(t.parentNode,Object.assign({aria:'Questions de l’IA avant d’écrire',title:'Questions de l’IA avant d’écrire',trigger:t,value:String(I.tours),seuilFiltre:99,
+        options:IA_TOURS_ADM.map(n=>({val:String(n),name:n+' fois',sub:n===IA_QS_TOURS?'par défaut':''})),
         onPick:v=>{const nv=+v;if(IA_TOURS_ADM.indexOf(nv)<0)return;
-          _adm.iaAsk=nv===I.tours?null:{k:'tours',v:nv,txt:'Tours de questions avant d’écrire : '+nv+'. Après '+nb(nv,'échange')+', l’IA écrit sans nouvelle question. Appliqué à la prochaine demande, pour tous les comptes.'};renderAdm();admFocusYes('ia');}},deskFlot()));return;}
+          _adm.iaAsk=nv===I.tours?null:{k:'tours',v:nv,txt:'Questions de l’IA avant d’écrire : '+nv+' fois. Après '+nb(nv,'échange')+', l’IA écrit sans nouvelle question. Appliqué à la prochaine demande, pour tous les comptes.'};renderAdm();admFocusYes('ia');}},deskFlot()));return;}
     if(t.dataset.admian!=null&&_admD.ia){const k=t.dataset.admian,I=_admD.ia,niv=k==='niv';
-      openPickMenu(t.parentNode,Object.assign({aria:niv?'Niveau le plus haut':'Demandes par jour et par compte',title:niv?'Niveau le plus haut':'Demandes par jour et par compte',trigger:t,value:String(I[k]),seuilFiltre:99,
+      openPickMenu(t.parentNode,Object.assign({aria:niv?'Usage le plus large permis':'Demandes par jour, pour chaque compte',title:niv?'Usage le plus large permis':'Demandes par jour, pour chaque compte',trigger:t,value:String(I[k]),seuilFiltre:99,
         options:niv?IA_NIV_ORD.map(x=>({val:x,name:IA_NIV[x].nom,sub:ADM_IA_NIV[x]})):[15,30,60].map(n=>({val:String(n),name:nb(n,'demande')})),
         onPick:v=>{const nv=niv?v:+v;if(niv?IA_NIV_ORD.indexOf(nv)<0:[15,30,60].indexOf(nv)<0)return;
-          _adm.iaAsk=nv===I[k]?null:{k,v:nv,txt:niv?'Niveau le plus haut : « '+IA_NIV[nv].nom+' » — '+ADM_IA_NIV[nv]+'. Appliqué tout de suite, à tous les comptes, quelle que soit leur clé.':'Demandes par jour et par compte : '+nv+'. Appliqué tout de suite, à tous les comptes, quelle que soit leur clé.'};renderAdm();admFocusYes('ia');}},deskFlot()));return;}
+          _adm.iaAsk=nv===I[k]?null:{k,v:nv,txt:niv?'Usage le plus large permis : « '+IA_NIV[nv].nom+' » — '+ADM_IA_NIV[nv]+'. Appliqué tout de suite, à tous les comptes, quelle que soit leur clé.':'Demandes par jour, pour chaque compte : '+nv+'. Appliqué tout de suite, à tous les comptes, quelle que soit leur clé.'};renderAdm();admFocusYes('ia');}},deskFlot()));return;}
     if(t.dataset.admiasw!=null&&_admD.ia){const I=_admD.ia,nv=!(_adm.iaAsk&&_adm.iaAsk.k==='perso'?_adm.iaAsk.v:I.perso);
       _adm.iaAsk=nv===I.perso?null:{k:'perso',v:nv,txt:nv?'Permettre à chacun de brancher sa propre clé : elle servira avant celle de l’établissement, pour les fournisseurs admis.':'Ne plus permettre de clé personnelle : les clés déjà branchées ne servent plus ; seule la clé de l’établissement sert.'};renderAdm();admFocusYes('ia');return;}
     if(t.dataset.admiaf!=null&&_admD.ia){const I=_admD.ia,x=t.dataset.admiaf;if(IA_FOURN_IDS.indexOf(x)<0)return;const cur=I.four,nv=cur.indexOf(x)>=0?cur.filter(y=>y!==x):IA_FOURN_IDS.filter(y=>y===x||cur.indexOf(y)>=0);
