@@ -51,7 +51,8 @@ cherchés sans le caractère).
 **Constat T9** (mesuré, CDP) : ≥ ≤ ≠ ≈ → ← μ Δ α β ᵉ ʳ ₂ ⁴ manquaient aux trois familles (sous-ensemble « latin » de
 Google Fonts) : un seuil « Chocs délivrés ≥ 3 » s'écrivait dans une autre police que son texte (Inter, DejaVu Sans
 Mono, Liberation Serif selon la famille). Après : tous sortent de la police embarquée, sauf α β en Plex Mono (absents
-de la fonte amont) et ↔ (absent de Manrope et Source Serif 4 : retiré de la plage).
+de la fonte amont) et ↔ (absent de Manrope et Source Serif 4 : retiré de la plage). ⁺ ⁻ (U+207A-207B), proposés
+par l'audit, n'existent dans AUCUNE des fontes amont : ils restent hors plage (le repli les dessine, comme avant).
 
 **Décision** (décision explicite de l'auteur sur les actifs, règle 13).
 - Les quatre fichiers sont refaits depuis les sources officielles (`google/fonts`, OFL), mêmes graisses et axes
