@@ -8,6 +8,11 @@ jamais la couleur seule, conditions d'entrée visibles, anti-accident systémati
 
 ## Source de vérité
 
+**Depuis v6.48 (A1450), la seule source est le contrat `design/contrat.mjs`** : valeurs, échelles,
+rôles et composants y sont déclarés, et **`LANGAGE.md` (à côté) en est GÉNÉRÉ** — c'est lui qui fait foi
+sur toute valeur. Ce fichier-ci, rédigé à la main, garde l'intention et les raisons ; là où il diffère du
+contrat, le contrat gagne.
+
 Les tokens (`tokens/tokens.css`) et le CSS des fiches de ce projet sont **extraits
 automatiquement** de `index.html` par `design/build.mjs` — ne jamais les éditer ici.
 Toute évolution se fait dans l'app, puis se resynchronise.
@@ -196,11 +201,12 @@ Le **logo de marque** (accueil seulement) est posé en **masque CSS** sur un apl
 - **TROIS FAMILLES EMBARQUÉES** (refonte v5.6), donc identiques hors ligne et d'un appareil à
   l'autre : `--f-ui` (Manrope) pour l'interface, `--f-mono` (IBM Plex Mono, tabular-nums) pour
   les valeurs qui DÉFILENT — chronos, compteurs, numéros d'étape — et les codes courts,
-  `--f-title` (Source Serif 4) pour la marque. Chacune a sa pile de repli système déclarée, et
+  `--f-title` (Source Serif 4) pour la marque et le titre d'un document (la Page, le papier) — six sélecteurs
+  nommés, gardés par `check-fonts` ; le mono n'écrit que des valeurs, en 600 ou 700 seulement (A1425). Chacune a sa pile de repli système déclarée, et
   les anciens noms (`--sans`, `--mono`, `--serif`) y pointent. ⚠ Ce n'est plus « police
   système », comme ce fichier l'a écrit jusqu'à la v5.29.4 — et une `font-family` posée en
   clair est SILENCIEUSE : `check-fonts.mjs` l'interdit.
-- **Les sept crans sont des TOKENS, jamais des nombres** : `--t-cap` 11 · `--t-meta` 12 ·
+- **Les six crans sont des TOKENS, jamais des nombres** (11 et 12 fusionnés, A1426) : `--t-cap` 12 · `--t-meta` 12 ·
   `--t-body` 13,5 · `--t-item` 15 · `--t-step` 17,5 · `--t-step-l` 21 · `--t-val` 24. Le nom
   dit l'EMPLOI — l'étape courante est `--t-step`, l'étape critique `--t-step-l`.
 - **ÉCHELLE FERMÉE — sept paliers, UNE SEULE BANDE** (refonte v5.6, A6) :

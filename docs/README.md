@@ -8,7 +8,7 @@
 
 ## Comment la doctrine se cite
 
-Les décisions de conception portent des numéros **A1 → A1313** à la v6.47.0 (A1307-A1313 au lot v6.47, A1306 au lot v6.46.1, A1305 au lot v6.46, A1304 au lot v6.45.10, A1303 au lot v6.45.9, A1299-A1302 au lot v6.45.8, A1296-A1298 au lot v6.45.7, A1295 au lot v6.45.6, A1294 au lot v6.45.5, A1293 au lot v6.45.4, A1292 au lot v6.45.3, A1291 au lot v6.45.2, A1290 au lot v6.45.1, A1289 au lot v6.45, A1288 au lot v6.44, A1285-A1287 au lot v6.43, A1281-A1284 au lot v6.42, A1276-A1280 au lot v6.41, A1269-A1275 au lot v6.40, A1261-A1268 au lot v6.39, A1259-A1260 au lot v6.38.2, A1258 au lot v6.38.1, A1257 au lot v6.38, A1256 au lot v6.37.4, A1255 au lot v6.37.3, A1253-A1254 au lot v6.37.2, A1251-A1252 au lot v6.37.1, A1243-A1250 au lot v6.37, A1242 au lot v6.36, A1241 au lot v6.35, A1240 au lot v6.34, A1238-A1239 au lot v6.33, A1237 au lot v6.32.1, A1236 au lot v6.32, A1233-A1235 au lot v6.31, A1232 au lot v6.30.2, A1231 au lot v6.30.1, A1229 au lot v6.30, A1230 au lot v6.29.2, A1228 au lot v6.29.1, A1227 au lot v6.29, A1223-A1226 au lot v6.28.3, A1221-A1222 au lot v6.28.2, A1220 au lot v6.28.1, A1216-A1219 au lot v6.28, A1213-A1215 au lot v6.27.2, A1211-A1212 au lot v6.27.1, A1206-A1210 au lot v6.27, A1205 au lot v6.26.1, A1204 au lot v6.26, A1203 au lot v6.25, A1202 au lot v6.24.3, A1201 au lot v6.24.2, A1200 au lot v6.24.1, A1199 au lot v6.24, A1198 au lot v6.23.1, A1197 au lot v6.23, A1196 au lot v6.22.2, A1195 au lot v6.22.1, A1194 au lot v6.22, A1193 au lot v6.21.8, A1192 au lot v6.21.7, A1191 au lot v6.21.6, A1190 au lot v6.21.5, A1189 au lot v6.21.4, A1188 au lot v6.21.3, A1187 au lot v6.21.2, A1184-A1186 au lot v6.21.1, A1183 au lot v6.21, A1182 au lot v6.20.2, A1181 au lot v6.20.1, A1180 au lot v6.20, A1179 au lot v6.19, A1178 au lot v6.18, A1176-A1177 au lot v6.17, A1173-A1175 au lot v6.16, A1172 au lot v6.15.2, A1171 au lot v6.15.1, A1170 au lot v6.15, A1169 au lot v6.14.2, A1144-A1168 au lot v6.14, A1143 au lot v6.13.2, A1136-A1142 au lot v6.13.1, A1115-A1135 au lot v6.13, A1051 au lot v6.10.1, A1052-A1053 au lot v6.10.2, A1070 au lot v6.10.3, A1071-A1088 au lot v6.11, A1091 au lot v6.12, A1089-A1090 et A1092 au lot v6.12.1, A1093-A1095 au lot v6.12.2, A1096-A1098 au lot v6.12.3, A1099-A1101 au lot v6.12.4, A1103-A1107 au lot v6.12.6, A1102 au lot v6.12.7, A1108 au lot v6.12.8, A1109-A1114 au lot v6.12.9 ; A1054-A1069 non attribués ; lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
+Les décisions de conception portent des numéros **A1 → A1460** à la v6.48.0 (A1314-A1460 au lot v6.48 — A1333, A1352-A1353, A1371-A1373, A1392-A1393, A1409-A1413, A1420-A1423, A1432-A1449 et A1457-A1459 non attribués —, A1307-A1313 au lot v6.47, A1306 au lot v6.46.1, A1305 au lot v6.46, A1304 au lot v6.45.10, A1303 au lot v6.45.9, A1299-A1302 au lot v6.45.8, A1296-A1298 au lot v6.45.7, A1295 au lot v6.45.6, A1294 au lot v6.45.5, A1293 au lot v6.45.4, A1292 au lot v6.45.3, A1291 au lot v6.45.2, A1290 au lot v6.45.1, A1289 au lot v6.45, A1288 au lot v6.44, A1285-A1287 au lot v6.43, A1281-A1284 au lot v6.42, A1276-A1280 au lot v6.41, A1269-A1275 au lot v6.40, A1261-A1268 au lot v6.39, A1259-A1260 au lot v6.38.2, A1258 au lot v6.38.1, A1257 au lot v6.38, A1256 au lot v6.37.4, A1255 au lot v6.37.3, A1253-A1254 au lot v6.37.2, A1251-A1252 au lot v6.37.1, A1243-A1250 au lot v6.37, A1242 au lot v6.36, A1241 au lot v6.35, A1240 au lot v6.34, A1238-A1239 au lot v6.33, A1237 au lot v6.32.1, A1236 au lot v6.32, A1233-A1235 au lot v6.31, A1232 au lot v6.30.2, A1231 au lot v6.30.1, A1229 au lot v6.30, A1230 au lot v6.29.2, A1228 au lot v6.29.1, A1227 au lot v6.29, A1223-A1226 au lot v6.28.3, A1221-A1222 au lot v6.28.2, A1220 au lot v6.28.1, A1216-A1219 au lot v6.28, A1213-A1215 au lot v6.27.2, A1211-A1212 au lot v6.27.1, A1206-A1210 au lot v6.27, A1205 au lot v6.26.1, A1204 au lot v6.26, A1203 au lot v6.25, A1202 au lot v6.24.3, A1201 au lot v6.24.2, A1200 au lot v6.24.1, A1199 au lot v6.24, A1198 au lot v6.23.1, A1197 au lot v6.23, A1196 au lot v6.22.2, A1195 au lot v6.22.1, A1194 au lot v6.22, A1193 au lot v6.21.8, A1192 au lot v6.21.7, A1191 au lot v6.21.6, A1190 au lot v6.21.5, A1189 au lot v6.21.4, A1188 au lot v6.21.3, A1187 au lot v6.21.2, A1184-A1186 au lot v6.21.1, A1183 au lot v6.21, A1182 au lot v6.20.2, A1181 au lot v6.20.1, A1180 au lot v6.20, A1179 au lot v6.19, A1178 au lot v6.18, A1176-A1177 au lot v6.17, A1173-A1175 au lot v6.16, A1172 au lot v6.15.2, A1171 au lot v6.15.1, A1170 au lot v6.15, A1169 au lot v6.14.2, A1144-A1168 au lot v6.14, A1143 au lot v6.13.2, A1136-A1142 au lot v6.13.1, A1115-A1135 au lot v6.13, A1051 au lot v6.10.1, A1052-A1053 au lot v6.10.2, A1070 au lot v6.10.3, A1071-A1088 au lot v6.11, A1091 au lot v6.12, A1089-A1090 et A1092 au lot v6.12.1, A1093-A1095 au lot v6.12.2, A1096-A1098 au lot v6.12.3, A1099-A1101 au lot v6.12.4, A1103-A1107 au lot v6.12.6, A1102 au lot v6.12.7, A1108 au lot v6.12.8, A1109-A1114 au lot v6.12.9 ; A1054-A1069 non attribués ; lot v6.0 compris ; A694, A705, A967, A968, A976, A982-A984, A989, A994-A996, A1006, A1013 et A1014 non attribués) (et ça continue — la
 prochaine est A698), attribués dans
 l'ordre CHRONOLOGIQUE, par lot de travail. Le numéro EST l'adresse : la doctrine se cite
 elle-même par « cf. A140 », et c'est pourquoi le classement est par lot, jamais par thème — une
@@ -903,6 +903,115 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1311 | `lot-v6-47.md` | Les outils d'un critère sur une ligne (valeur, B, Déplacer…, ✕) ; un groupe neuf sans critère vide |
 | A1312 | `lot-v6-47.md` | Le clavier des critères : Entrée, ⌫, ↑ ↓, ⌥↑ ⌥↓, ⌘Z d'un geste |
 | A1313 | `lot-v6-47.md` | Le retour d'« Essayer » rend la hauteur et la profondeur de l'éditeur (`_pvY`, `_pvNiv`) |
+| A1314 | `lot-v6-48.md` | Le minuteur qu'un geste relance se tait dans la capsule (S2, T6) |
+| A1315 | `lot-v6-48.md` | Le registre est le mot le plus sûr à lire de la tête ; la case critique a une autre forme (S1, T2) |
+| A1316 | `lot-v6-48.md` | L'anneau d'une case VIGILANCE a la teinte de son mot (K3, S9) |
+| A1317 | `lot-v6-48.md` | Plus de césure en plein mot dans les étapes et les titres de bloc (S3, T5) |
+| A1318 | `lot-v6-48.md` | Au téléphone, le compte « n/N étapes » rejoint la ligne du fil (S4, G3) |
+| A1319 | `lot-v6-48.md` | La nuit, « ＋ 1 choc » garde le bleu de l'action (K4) |
+| A1320 | `lot-v6-48.md` | Le creux de « Horodater » se voit sur le verre clair (K5) |
+| A1321 | `lot-v6-48.md` | La feuille du quai est opaque, sa suite se signale, ses pastilles se lisent d'un trait (S5) |
+| A1322 | `lot-v6-48.md` | « Reprendre » en contour tant que la complication n'est pas traitée (S6) |
+| A1323 | `lot-v6-48.md` | Aucun libellé d'action ni d'échéance de la Conduite ne dépend d'une ellipse (S7, G6) |
+| A1324 | `lot-v6-48.md` | Les colonnes latérales descendent jusqu'au bas de la fenêtre et s'effacent (S8) |
+| A1325 | `lot-v6-48.md` | Le voile du quai à toutes les largeurs (G2) |
+| A1326 | `lot-v6-48.md` | La touche verte qui ramène à une complication dit « Retour » (S13) |
+| A1327 | `lot-v6-48.md` | L'échéance dépassée se voit à l'ouverture d'une aide ou d'un protocole (E1) |
+| A1328 | `lot-v6-48.md` | Le titre de « Tout voir » est le nom de l'aide (T7) |
+| A1329 | `lot-v6-48.md` | Hors du téléphone, le bloc en cours monte d'un cran de l'échelle (T3) |
+| A1330 | `lot-v6-48.md` | « Tout voir » au téléphone, sans le fil (S11) |
+| A1331 | `lot-v6-48.md` | Un vocabulaire d'appui (I1) |
+| A1332 | `lot-v6-48.md` | L'anneau de focus de base (I2) |
+| A1334 | `lot-v6-48.md` | Un seul dessin de carte : un filet la nuit, des séparateurs qui se voient, deux niveaux le jour |
+| A1335 | `lot-v6-48.md` | La rampe des gris : neuf pas par thème, tenus par `check-tokens` |
+| A1336 | `lot-v6-48.md` | La nuit, le vert à la saturation des autres registres |
+| A1337 | `lot-v6-48.md` | Le verre : opaque en session, assumé à 80 % sur les onglets |
+| A1338 | `lot-v6-48.md` | Quatre niveaux d'élévation, une encre, tenus par `check-echelles` |
+| A1339 | `lot-v6-48.md` | La nuit, la sélection se voit |
+| A1340 | `lot-v6-48.md` | Le survol de nuit sur la rampe |
+| A1341 | `lot-v6-48.md` | Une fenêtre, une ombre |
+| A1342 | `lot-v6-48.md` | Une feuille du bas arrive du bas, et une fenêtre sort |
+| A1343 | `lot-v6-48.md` | L'échelle du mouvement couvre les images clés |
+| A1344 | `lot-v6-48.md` | L'épingle sans registre |
+| A1345 | `lot-v6-48.md` | La nuit, la pastille de catégorie éclaircie |
+| A1346 | `lot-v6-48.md` | Des rayons concentriques |
+| A1347 | `lot-v6-48.md` | Les filets des listes groupées partent du texte et s'arrêtent au retrait |
+| A1348 | `lot-v6-48.md` | La notification flottante dans la famille flottante |
+| A1349 | `lot-v6-48.md` | Un plancher de survol, tenu par `audit-survol` |
+| A1350 | `lot-v6-48.md` | Le bord d'un champ est celui de ce qui se vise |
+| A1351 | `lot-v6-48.md` | Un seul token de texte secondaire, que le contraste renforcé relève |
+| A1354 | `lot-v6-48.md` | L'en-tête de l'accueil sur la grille du contenu ; un module de tuile ; le compte à côté de son intitulé |
+| A1355 | `lot-v6-48.md` | Une grammaire de l'espace : six tokens de rôle pris dans l'échelle fermée |
+| A1356 | `lot-v6-48.md` | Les touches de catégorie au rayon et au retrait de leurs voisines |
+| A1357 | `lot-v6-48.md` | « Vos collections » au dessin des autres intertitres de l'accueil |
+| A1358 | `lot-v6-48.md` | Au bureau, les collections en tuiles qui ouvrent la collection |
+| A1359 | `lot-v6-48.md` | Les tuiles d'Accès direct à hauteur égale, la méta ancrée en bas, une chose par ligne |
+| A1360 | `lot-v6-48.md` | Un bouton de la rangée collante ne plie jamais son libellé |
+| A1361 | `lot-v6-48.md` | Au téléphone et sur tablette debout, les filtres du catalogue sur une rangée qui défile |
+| A1362 | `lot-v6-48.md` | « Gérer les catégories » détaché de la liste |
+| A1363 | `lot-v6-48.md` | Dans une liste, l'état ordinaire se tait |
+| A1364 | `lot-v6-48.md` | La méta d'un résultat de recherche passe à la ligne au lieu de se comprimer |
+| A1365 | `lot-v6-48.md` | Dans le volet des bibliothèques, une sous-ligne d'une ligne |
+| A1366 | `lot-v6-48.md` | Le vide d'une recherche donne deux gestes ; une correction se lit comme un titre |
+| A1367 | `lot-v6-48.md` | « Par catégorie » quand elle mène ailleurs que l'écran, y compris avec un historique |
+| A1368 | `lot-v6-48.md` | La grammaire appliquée aux écrans de lieu |
+| A1369 | `lot-v6-48.md` | La réserve du rail A→Z seulement là où le rail peut venir |
+| A1370 | `lot-v6-48.md` | Le segmenté de « Suivi » à sa mesure |
+| A1374 | `lot-v6-48.md` | Le texte d'un protocole a une mesure, et l'éditeur écrit à la largeur de la lecture (E2) |
+| A1375 | `lot-v6-48.md` | Les liens du document de l'éditeur ont la couleur de l'application (E4) |
+| A1376 | `lot-v6-48.md` | Le surligné ressort : encre pleine, graisse 600, fond --line (E3) |
+| A1377 | `lot-v6-48.md` | Le nom d'un document joint passe avant son état (E5) |
+| A1378 | `lot-v6-48.md` | Supprimer est neutre au repos et rouge sous le doigt ; la croix d'une ligne a sa cible (E6, I9 ; amende A1294 § 4) |
+| A1379 | `lot-v6-48.md` | Identité : l'intitulé puis la valeur, à partir de 700 px (E8) |
+| A1380 | `lot-v6-48.md` | La porte « ＋ Ajouter » en matière de page, pleine au toucher (E9 ; amende A446 et A1117 pour la teinte) |
+| A1381 | `lot-v6-48.md` | La première colonne d'un tableau lu est la plus lisible, pas la plus étroite (E10) |
+| A1382 | `lot-v6-48.md` | Les sources d'un protocole sont un bloc du document (E11) |
+| A1383 | `lot-v6-48.md` | Un repère facultatif vide n'a pas le dessin d'une dose écrite (E12) |
+| A1384 | `lot-v6-48.md` | La carte « Suivi » des éditeurs a le même air dessus et dessous (E14) |
+| A1385 | `lot-v6-48.md` | La revue d'une aide écrite par une IA n'a qu'un aplat (E13) |
+| A1386 | `lot-v6-48.md` | L'accueil vide : une carte pleine, détachée, et un seul « ＋ Créer » au téléphone (D12 ; amende la « grammaire des boutons » pour cette carte) |
+| A1387 | `lot-v6-48.md` | La marque au premier lancement est le vrai logo et le nom (D3) |
+| A1388 | `lot-v6-48.md` | L'icône prend le bleu de l'application ; l'écran de lancement aussi (D5) |
+| A1389 | `lot-v6-48.md` | Le compte rendu sur le papier de l'application (D2) |
+| A1390 | `lot-v6-48.md` | Le protocole imprimé a son cartouche ; chaque feuille a un pied paginé (D1, D2) |
+| A1391 | `lot-v6-48.md` | Une grille pour la vue d'ensemble de l'éditeur d'aide (E7 ; amende A808 et v5.155.2) |
+| A1394 | `lot-v6-48.md` | Une séance d'« Apprendre » : la question au corps d'une étape forte, le titre de la page se tait |
+| A1395 | `lot-v6-48.md` | « Moi » au bureau en deux volets |
+| A1396 | `lot-v6-48.md` | « Affichage et alarmes » en une carte groupée |
+| A1397 | `lot-v6-48.md` | « Synchroniser entre vos appareils » est un interrupteur |
+| A1398 | `lot-v6-48.md` | « À faire » : le type en sur-titre, la tâche en titre |
+| A1399 | `lot-v6-48.md` | « Veille et IA » dit ce que fait chaque réglage, sans mot d'informaticien |
+| A1400 | `lot-v6-48.md` | La rangée d'une parution : « Écarter » se tait |
+| A1401 | `lot-v6-48.md` | Les membres d'une bibliothèque en liste groupée |
+| A1402 | `lot-v6-48.md` | La page « Compte » : une rangée « Synchroniser maintenant », « Se déconnecter » à part |
+| A1403 | `lot-v6-48.md` | « Supprimer » d'une tâche loin des deux autres, sans cadre |
+| A1404 | `lot-v6-48.md` | Les fenêtres du territoire à leur largeur |
+| A1405 | `lot-v6-48.md` | Un réglage que le serveur n'a pas encore : dit en mots d'établissement |
+| A1406 | `lot-v6-48.md` | « Quotas et corbeille » : cinq nombres, pas un pavé |
+| A1407 | `lot-v6-48.md` | « Bibliothèques » et « Confirmer » ne se coupent plus |
+| A1408 | `lot-v6-48.md` | La voix des messages : le soignant, pas le logiciel |
+| A1414 | `lot-v6-48.md` | Un pictogramme est un tracé de la table, jamais un caractère |
+| A1415 | `lot-v6-48.md` | Les polices embarquées portent les signes cliniques |
+| A1416 | `lot-v6-48.md` | La croix se dessine, le retour d'une page se lit au-dessus du titre |
+| A1417 | `lot-v6-48.md` | La ligne d'identité en deux lignes voulues ; le code à sa graisse réelle |
+| A1418 | `lot-v6-48.md` | La coupe des phrases |
+| A1419 | `lot-v6-48.md` | Les chiffres d'un compte qui change sont tabulaires |
+| A1424 | `lot-v6-48.md` | Un écran de session tient dans un jeu de styles (T8) |
+| A1425 | `lot-v6-48.md` | Les trois familles ont un emploi, et il est gardé (T11, D9) |
+| A1426 | `lot-v6-48.md` | 11 et 12 ne font plus qu'un cran (T14) |
+| A1427 | `lot-v6-48.md` | Moi et l'écran d'une aide sur la grammaire d'espace (restes G4, G7, G10, G11 de l'accueil) |
+| A1428 | `lot-v6-48.md` | Le « · » ne finit plus une ligne non plus (amende A621) |
+| A1429 | `lot-v6-48.md` | Administration › IA dans la voix de Moi (achève A1399, M11) ; la page des réglages de l'IA démarre de nouveau |
+| A1430 | `lot-v6-48.md` | La nuit, la pastille de plusieurs catégories et le point d'intertitre s'éclaircissent aussi (achève A1345, K6) |
+| A1431 | `lot-v6-48.md` | Le régime dégradé du quai et de la tête d'étape sous 12 px (complète A1424, A1426 ; amende A1259) |
+| A1450 | `lot-v6-48.md` | Un contrat de design, à trois étages, seule source du langage |
+| A1451 | `lot-v6-48.md` | Les blocs de tokens sont VÉRIFIÉS contre le contrat, pas régénérés |
+| A1452 | `lot-v6-48.md` | Aucune valeur brute hors contrat ; un composant dessiné une fois ; trois étages tenus |
+| A1453 | `lot-v6-48.md` | Un contrôle interactif a ses états, écrits pour lui |
+| A1454 | `lot-v6-48.md` | Le langage est un document GÉNÉRÉ du contrat, vérifié |
+| A1455 | `lot-v6-48.md` | Des captures de référence liées au contrat |
+| A1456 | `lot-v6-48.md` | Les garde-fous éprouvés ; la procédure « tout revoir à zéro » |
+| A1460 | `lot-v6-48.md` | La nuit, le filet de « Démarrer » est celui de ce qui se vise (amende A1334 pour ce bouton) |
 | A1231 | `lot-v6-30-1.md` | Le fondu d'entrée du minuteur armé dans la capsule tient à une réécriture de la capsule : `_capFresh` tombe à `animationstart` (mouvement réduit : à la pose) ; le témoin joue la course à chaque passe |
 | A1230 | `lot-v6-29-2.md` | « RACS — pouls repris », réponse de l'analyse du rythme de l'ACR d'exemple, et `haltTo` vers ce bloc ; Page : « Sur RACS · Cycle RCP » au lieu d'« Autre entrée » ; `.options` à trois réponses en une colonne ; `.pf-brief` à trois réponses espacé ; `.gd-tip.serre` |
 | A1229 | `lot-v6-30.md` | « Éléments suivis » : la liste de la veille devient une page de « Veille et IA », rangée par état (À régler en tête, Pas de veille repliée), avec une recherche et « Sélectionner » qui passe plusieurs éléments en Automatique ou en Pas de veille (amende A945) |
