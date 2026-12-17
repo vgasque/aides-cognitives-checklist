@@ -10,7 +10,7 @@ une fois, et les garde-fous qui les tiennent. Les états d'appui (I1) sont du ch
 Les mesures « après » sont prises sur l'application réelle par une sonde Playwright (styles calculés, deux thèmes, trois
 formats) et par `audit-survol` (survol réel, fonds composés).
 
-## A1334 — Un seul filet de carte la nuit, et des séparateurs qui se voient
+## A1334 — Un seul dessin de carte : un filet la nuit, des séparateurs qui se voient, deux niveaux le jour
 
 **Constat K1** : la nuit, trois filets de carte coexistaient — `--work-line` #667080 à 3,15:1 sur la carte (145 cartes),
 `--line-strong` #2c313a à 1,21:1 (cartes de la Conduite) et `--line` #1c1f25 à 1,05:1 (43 séparateurs invisibles) ;
@@ -26,6 +26,16 @@ clairs entouraient le bloc en cours, dont le bord bleu n'était plus le seul tra
 
 **Après** (sonde, 390/820/1440, sombre) : `.tmcard`, `.gst`, `.local`, `.cont-rest` bordés de rgb(57,65,76) partout ;
 le bord bleu du bloc en cours est le seul trait au-dessus de 3:1.
+
+**Constat K2** (même décision, le jour) : la même carte blanche était dessinée de sept façons — filet #ededed avec ou
+sans ombre, aucun bord (tuiles « Accès direct »), anneau #e3e6ea (« Par catégorie »), filet #c3ccd6 (cartes de la
+Conduite, 1,62:1 à côté d'un bloc à 1,07:1), fond #fafafb. **Décision, jour** : deux niveaux seulement. Carte posée :
+fond `--work`, filet opaque `--work-line` #dfe3e8 (1,18:1 sur la page, au lieu d'un noir à 8 %, gris sans teinte) et
+ombre de contact `--shadow-work` (A1338) — `.tmcard`, `.gst`, `.local`, cartes de la Conduite
+(`:is(.rt-dock.cd,.cdv) :is(.tmcard,.gst)`, qui quittent `--line-strong`), tuiles épinglées et `.hc-cat` (anneau interne
+plus ombre, aucune géométrie ne bouge), `.acct-card`, `.le-grp`, `.eso-grp`, `.pre-rows`, `.rt-gl`, `.set-row`. Objet
+flottant : `--shadow-float`, inchangé. Le bloc en cours garde son bord bleu et `--shadow-cur`. **Après** (sonde, 820 et
+1440, clair) : `.tmcard`, `.gst`, `.local` bordés de rgb(223,227,232) avec 0 1px 2px à 5 %.
 
 **Amende** doctrine-css.md **C5** (v5.6, variante C) sur la valeur du filet seulement : la matière à 1,22:1 tient ; le
 filet de carte passe de 3,15 à 1,53:1, la nuit, parce que les cartes se comptent aussi par leur matière et que le
