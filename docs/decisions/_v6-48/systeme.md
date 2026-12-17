@@ -187,4 +187,30 @@ n'était pas couvert non plus (`.dir-dot:not(.cat-multi){background:var(--catcol
 ajouté (`--catcols-n` est une variable locale de la pastille, comme `--catcol`).
 
 **Mesuré** (`.k6.mjs`) : prune #7a2f6b + #2f6b7a — le jour inchangé (rgb 122,47,107 | 47,107,122) ; la nuit
-oklab L 0,66 et 0,69 (au lieu de 0,39 et 0,49), la même clarté que la pastille seule d'A1345.
+oklab L 0,66 et 0,69 (au lieu de 0,43 et 0,49), la même clarté que la pastille seule d'A1345.
+
+## Non faits dans ce chantier, et pourquoi
+
+- **D4** (documentation du design system, `design/ds/`, `build.mjs`, `GUIDELINES.md`) : la doc générée et ses contrôles
+  sont confiés au chantier parallèle « contrat » ; `design/ds/` ne se committe pas ici. Seule la RÈGLE d'emploi des
+  familles (D9) est écrite, dans `vendor/fonts/README.txt` et `check-fonts` (A1425) — à reprendre dans `GUIDELINES.md`
+  par « contrat ».
+- **D7** (renommer les tokens par famille) et **D8** (échelles de rayon, d'empilement, d'opacité, tailles d'affichage
+  nommées) : c'est le contrat de tokens du `:root`, que « contrat » peut déplacer ou renommer ; deux chantiers qui
+  renomment les mêmes 107 propriétés se défont l'un l'autre à la fusion. Aucun token n'a été ajouté ici.
+- **D10** (primitives `.surface` / `.group` et un contrôle qui refuse une 54ᵉ carte ; commentaires retirés de la
+  feuille servie) : la primitive et son contrôle sont un garde-fou de contrat (« contrat ») ; retirer les commentaires
+  à la publication se ferait dans `release.sh`, qu'on ne touche pas.
+- **I3, sortie animée des menus `.popmenu`** (laissée par A1342) — non faite, pour trois raisons mesurées :
+  1. un menu fermé est RETIRÉ du DOM (`close` d'`openPickMenu` : `menu.remove()`), et 215 sélecteurs des harnais
+     (6 fichiers) et 4 du code le repèrent à sa seule classe (`.popmenu`, `.popmenu [data-pickopt]`,
+     `.catmenu.popmenu`, `[...querySelectorAll('.popmenu')].pop()`, `.ai-modal.on,.popmenu`) — une image fantôme qui
+     garde la classe serait trouvée à la place du menu suivant pendant 150 ms (sous-menus « Plus › », menu rouvert) ;
+  2. les commandes du menu sont des `data-*` lus par délégation : un fantôme qui les garde reste cliquable par un
+     `querySelector(...).click()` ; qui les retire, ou qui change de classe, perd son dessin — 70 règles ne dessinent un
+     menu que sous `.popmenu` et sous ses ancêtres (`html.zw…`, `html[data-theme]`, `.md-toolbar>`), si bien qu'un
+     fantôme renommé, ou rangé dans une racine d'ombre, ne ressemble plus au menu au moment où il part ;
+  3. figer le style calculé de chaque nœud (≈ 350 propriétés × jusqu'à 80 nœuds) au moment de fermer coûterait sur le
+     chemin d'un menu de session (menu ⋯), sans ses pseudo-éléments.
+  Faisable seulement avec un repérage changé partout (`.popmenu:not(.pm-out)` dans le code et les 215 sélecteurs), à
+  valider par une passe complète des harnais — hors des limites de ce chantier.
