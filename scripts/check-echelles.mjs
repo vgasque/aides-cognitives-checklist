@@ -9,7 +9,12 @@
    - line-height : 1 · 1,1 · 1,2 · 1,3 · 1,45 · 1,55, ou une hauteur en px (boîte fixe), ou inherit/normal ;
    - letter-spacing : 0 · .07em (capitales) · −.01em · −.02em (grands titres), hors exemptions nommées ;
    - font-size : jamais 11 · 12 · 13.5 · 15 · 17.5 · 21 · 24 px en chiffres — le token (--t-cap … --t-val) ;
-   - un contrôle désactivé : opacity:var(--op-off). */
+   - un contrôle désactivé : opacity:var(--op-off) ;
+   - (v6.48, A1338) une ombre PORTÉE (flou > 0, hors `inset`) s'écrit par un token d'élévation — `--shadow-work` (1, posé),
+     `--shadow-float` (2, flottant), `--shadow-menu` (3, déroulant), `--shadow-dlg` / `--shadow-up` (4, fenêtre, feuille),
+     `--shadow-cur` (le bloc en cours, exception nommée) — et ces tokens n'ont qu'UNE encre, rgba(20,24,29,…). Six ombres et
+     deux encres coexistaient, un menu pesait moins qu'une feuille. Un anneau (flou 0) n'est pas une ombre. Exemption
+     nommée : l'alarme (`.alert-toast`, son pouls), qui porte l'ombre ambrée de son registre. */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -44,9 +49,29 @@ for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       hits.push(`index.html:${l}  ${sel}  opacity:${v}  → var(--op-off)`);
   }
 }
+const OMBRE_EXEMPT = ['.alert-toast', 'alertPulse', '0%,100%', '50%'];   // l'alarme et les images clés de son pouls
+const coupe = v => { const a = []; let p = 0, c = ''; for (const ch of v) { if (ch === '(') p++; if (ch === ')') p--; if (ch === ',' && !p) { a.push(c.trim()); c = ''; } else c += ch; } a.push(c.trim()); return a; };
+for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  const sel = m[1].trim().replace(/\s+/g, ' '), at = m.index + m[1].length;
+  for (const d of m[2].matchAll(/(?<![-\w])(box-shadow|--shadow-[\w-]+)\s*:\s*([^;}!]+)/g)) {
+    const [, prop, raw] = d, l = ligne(at + d.index);
+    for (const part of coupe(raw.trim())) {
+      if (/^(none|inherit|initial)$/.test(part) || /\binset\b/.test(part)) continue;
+      if (prop.startsWith('--shadow-')) {
+        for (const c of part.matchAll(/rgba?\(([^)]*)\)/g)) if (!/^\s*20\s*,\s*24\s*,\s*29\s*,/.test(c[1]))
+          hits.push(`index.html:${l}  ${sel}  ${prop}:${part}  → une seule encre, rgba(20,24,29,…) (A1338)`);
+        continue;
+      }
+      if (/^var\(--shadow-/.test(part) || OMBRE_EXEMPT.some(x => sel.includes(x))) continue;
+      if (/^var\(/.test(part)) continue;   // un anneau ou un token de contexte (--dock-ring…) : pas d'ombre portée
+      const n = part.replace(/[a-z-]+\((?:[^()]|\([^()]*\))*\)/g, ' ').trim().split(/\s+/);
+      if (parseFloat(n[2] || '0') > 0) hits.push(`index.html:${l}  ${sel}  box-shadow:${part}  → un token d'élévation --shadow-* (A1338)`);
+    }
+  }
+}
 if (hits.length) {
   console.error(`✗ check-echelles : ${hits.length} valeur(s) hors échelle (A1292) :`);
   console.error(hits.slice(0, 40).map(h => '    ' + h).join('\n'));
   process.exit(1);
 }
-console.log('✓ check-echelles : graisses, interlignes, interlettrages, corps en tokens et désactivés sur leur échelle');
+console.log('✓ check-echelles : graisses, interlignes, interlettrages, corps en tokens, désactivés et ombres (quatre niveaux, une encre) sur leur échelle');
