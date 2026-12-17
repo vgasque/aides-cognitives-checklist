@@ -55,12 +55,14 @@ de la fonte amont) et ↔ (absent de Manrope et Source Serif 4 : retiré de la p
 
 **Décision** (décision explicite de l'auteur sur les actifs, règle 13).
 - Les quatre fichiers sont refaits depuis les sources officielles (`google/fonts`, OFL), mêmes graisses et axes
-  (Manrope variable `wght` 200-800 ; Plex Mono 600 et 700 ; Source Serif 4 instanciée `wght 600, opsz 14`), par un
-  script reproductible `scripts/fonts-subset.py` (fontTools, sortie identique à l'octet d'une passe à l'autre).
+  (Manrope variable `wght` 200-800 ; Plex Mono 600 et 700 ; Source Serif 4 instanciée `wght 600, opsz 14`, le point
+  dont Google tirait son « 600 »), par un script reproductible `scripts/fonts-subset.py` (fontTools + brotli, hors
+  dépendances du dépôt). Mêmes fonctionnalités OpenType (Manrope garde `tnum`, A1419), sans hinting.
 - Plage = l'ancienne (aucun point de code perdu, vérifié) + U+02B3, U+0394, U+03B1-03B2, U+03BC, U+1D49, U+2070,
-  U+2074-2079, U+2080-2089, U+2190-2193, U+2206, U+2248, U+2260, U+2264-2265. ᵉ et ʳ, absents des trois fontes amont,
-  sont COMPOSÉS de e et r à l'échelle des chiffres supérieurs de la fonte (chasse gardée en mono) ; μ et Δ grecs
-  reprennent le dessin de µ et ∆ quand la fonte n'a qu'eux.
+  U+2074-2079, U+2080-2089, U+2190-2193, U+2206, U+2248, U+2260, U+2264-2265. Glyphes ajoutés seulement où l'amont
+  n'a pas le point de code : ᵉ et ʳ dans Manrope et Plex Mono sont un COMPOSITE du e et du r de la fonte, à l'échelle
+  de ses chiffres supérieurs (chasse 600 gardée en mono) ; en Plex Mono, μ et Δ pointent le dessin de µ et ∆.
+  Manrope perd sa table HVAR (avances lues dans gvar).
 - `@font-face` : la même `unicode-range` sur les quatre déclarations. Tailles : 24 448, 10 272, 10 208, 22 552 octets.
 - `vendor/fonts/README.txt` dit les sources (version, empreinte), la plage, la procédure, les tailles et les empreintes ;
   **la clé de cache** `STATIC_CACHE` de `sw.js` passe à `aides-cognitives-static-v2` — sans elle, l'installation
