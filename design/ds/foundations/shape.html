@@ -1739,6 +1739,9 @@
   /* v5.30 (maquette v5) : hors session le quai n'a pas de matière — deux boutons posés sur la page. */
   .sd-in:has(.sd-start:not([hidden])){background:none;box-shadow:none;padding:0;gap:8px}
   .sd-key.sd-start{flex:1;min-height:56px;border-radius:var(--r-4);background:var(--act);color:var(--on-primary);border:1px solid var(--work-line);box-shadow:var(--shadow-work)}
+  /* A1460 : la nuit, le filet de « Démarrer » est celui de ce qui se VISE (--ctl-line, 3:1 sur la page) — --work-line,
+     filet décoratif de carte depuis A1334 (1,86:1), ne détachait plus le geste d'entrée de l'ambiance (planche 18). */
+  [data-theme="dark"] .sd-key.sd-start{border-color:var(--ctl-line)}
   .sd-key.sd-start .dp-lbl{font-size:var(--t-step);letter-spacing:0;text-transform:none}
   /* Le survol n'ajoute pas un SECOND bleu, il éclaire le même (--act ramenait l'ancien
      bleu à la souris et le défaut de fusion réapparaissait). Le fond est RE-déclaré : sans lui,
@@ -6326,9 +6329,9 @@
   .le-foot{margin:6px 16px 0;font-size:var(--t-meta);color:var(--ink-2)}
   .le-grp .ed-ic.del{width:32px;height:32px;min-width:32px;border:0;border-radius:999px;background:var(--amb-2);color:var(--ink-2)}
   /* A1378 (I9) : la croix d'une ligne garde 32 px visibles, une cible de 44 px au doigt (halo `::after`, règle 9) et répond
-     au survol et à l'appui en --crit-soft, comme toute suppression d'un éditeur. */
+     au survol et à l'appui en rouge à 22 % sur son aplat `--amb-2` (A1349 : `--crit-soft` ne s'en écartait que de 1,04:1). */
   :is(.le-grp,.list-edit) .ed-ic.del{position:relative}
-  :is(.le-grp,.list-edit) .ed-ic.del:is(:hover,:active){background:var(--crit-soft);color:var(--crit)}
+  :is(.le-grp,.list-edit) .ed-ic.del:is(:hover,:active){background:color-mix(in srgb,var(--crit) 22%,var(--amb-2));color:var(--crit)}
   @media (pointer:coarse){:is(.le-grp,.list-edit) .ed-ic.del::after{content:"";position:absolute;inset:-6px;border-radius:999px}}
   :is(body.view-edit) :is(.ed-ident,.ed-card){box-shadow:none}
   /* A1391 (E7) — LA POIGNÉE AU SURVOL, comme dans l'éditeur de protocole (A833-A837) : au pointeur fin, la ⠿ d'une rangée
@@ -12105,7 +12108,8 @@
     .acct-list .mm-row:not(.danger,.inert,[disabled]):hover{background:var(--amb-2)}
     :is(.vi-card>.vi-nav,.cn-use,.fp-tgl,.gd-row>summary,.pp-tile:not(.on),.add-line):hover{background:var(--amb-2)}
     .dir-lt:hover{background:var(--line)}   /* A1349 : l'intitulé d'un groupe du répertoire est posé sur la page */
-    .eso-fp .fp-tgl:hover{background:var(--line)}   /* A1349 : sous le sommaire de l'éditeur (tablette, téléphone), le schéma est posé sur la page */
+    .eso-fp .fp-tgl:hover{background:var(--line)}
+    .add-line.rel-add:hover{background:var(--line)}   /* A1349 : « Lier une aide ou un protocole » est posé sur la page */   /* A1349 : sous le sommaire de l'éditeur (tablette, téléphone), le schéma est posé sur la page */
     /* A1349 : les commandes de la Conduite (« Démarrer » du cycle, « ＋ 1 choc », métronome) ne répondaient pas au survol :
        le vocabulaire de « Démarrer » de session, un éclat du même aplat — plus sombre le jour, plus clair la nuit. */
     :is(.tm-btn.tm-main,.tm-btn.tm-metro,.cn-btn.gst-go):hover{filter:brightness(.94)}
