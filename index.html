@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-byaiJgLoj0AROWBAj/AEyaBog4uqi+ODyzGHgouZDx0='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-bm+dk8ro+7K/PdU+TIxQAw3qku6IOULzOzaSRJb8lWw='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -2024,7 +2024,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A1167 (audit design, F8) — LA LISTE S'EFFACE SOUS LE QUAI, comme sous la recherche de l'accueil (A423) : à 390 × 844 une
      bande de la carte suivante restait lisible entre le quai et le bas de l'écran, et se lisait comme un défaut de mise en
      page. Un voile du fond en dégradé, sans arête et sans flou (rien à recomposer pendant le soin), inerte au pointeur.
-     Téléphone debout seulement : en large le quai est une bande pleine, et le quai latéral (`zlat`) n'a rien sous lui. */
+     Téléphone debout ici ; en large, le voile est borné à la colonne du quai (A1325, plus bas) ; le quai latéral (`zlat`) n'a rien sous lui. */
   @media (max-width:779.98px) and (orientation:portrait), (max-width:779.98px) and (min-height:500px){
     html:not(.zlat) #sessionDock::before{content:"";position:absolute;left:0;right:0;bottom:0;top:-24px;z-index:-1;   /* inerte : hérite du quai, dont la coque ne reçoit rien */
       background:linear-gradient(to top,var(--amb) 0,color-mix(in srgb,var(--amb) 88%,transparent) calc(100% - 44px),transparent)}}
@@ -5277,7 +5277,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      l'écart est porté par la pilule « △ écart »). Case à GAUCHE, ordre naturel du DOM sans
      `order` — la colonne de cases ne doit JAMAIS se décaler ; case 26 px, la CIBLE est la rangée
      entière (60 px, role checkbox sur le li). Détail : doctrine-css.md C70. */
-  /* La case : 36 px, bordure 2,5 px au REGISTRE (neutre / --crit / --warn-line), fond de travail —
+  /* La case : 36 px, bordure 2,5 px au REGISTRE (neutre / --crit / --warn-ring, A1316 ; 4 px pour la critique à faire, A1315), fond de travail —
      jamais une bordure sur la rangée (elle décalerait la colonne de cases). Détail : doctrine-css.md C71. */
   /* A507 (refonte « Natif », lot 3) : la case d'étape est RONDE — 36 px gardés (A510 : 30 l'aurait rétrécie). La
      bordure porte toujours le registre (rouge CRITIQUE, ambre VIGILANCE), la case cochée reste verte pleine. */
@@ -5319,7 +5319,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   ol.steps:not(.rev)>li+li::before{content:"";position:absolute;top:0;left:60px;right:12px;height:1px;background:var(--line)}
   :root ol.steps:not(.rev)>li.rv-step{outline:0}
   :root ol.steps li.rv-step .rv-head>.txt{font-size:var(--t-step)}   /* une seule taille de libellé (amende A449 §4) */
-  /* La tête : des mots nus, une seule typographie ; seul l'échu porte un fond (A11 : il exige un geste maintenant). */
+  /* La tête : des mots nus ; seul l'échu porte un fond (A11 : il exige un geste maintenant). Le REGISTRE (« Critique »,
+     « Vigilance ») a son corps à lui, plus grand et en 800 (A1315, amende la « seule typographie » d'A570). */
   ol.steps li .stp-mks .stp-mk{background:none;box-shadow:none;padding:0;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
   /* La tête appartient à SON libellé : 3 px au-dessus de lui, 14 px sous le filet (maquette mesurée). Placée par rapport
      au haut de la rangée (A381, top 8), elle remontait contre le filet et s'éloignait du libellé (12 px) — on la lisait
@@ -7445,7 +7446,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      de 32 px dans une zone de 40 (halo `::after` jusqu'à 44, règle 9), séparées d'un trait : deux zones ne se
      chevauchent jamais. Défile à l'horizontale plutôt que de couper (jamais de pastille rognée). Registres
      (règle 8) : bleu = ICI ; vert = fait (✓ et mot dans le nom accessible) ; tireté = pas encore ; ambre = la
-     complication. Le compte « x/y étapes » passe sous la ligne. */
+     complication. Le compte « x/y étapes » passe sous la ligne — amendé par A1318 : il est sur la ligne du fil partout ;
+     et en « Tout voir » au téléphone le fil s'efface (A1330). */
   .ov-prog.has-fil{flex-wrap:wrap;gap:0 8px;margin-bottom:8px}
   .ov-prog.has-fil>.ovp-n{flex:1 1 100%;text-align:right;font-size:var(--t-meta)}
   .fil{flex:1 1 100%;display:flex;align-items:center;gap:8px;min-width:0}
@@ -7499,7 +7501,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   html.zw360 .fil-s{width:6px}
   /* A1213 — sur tablette et au bureau (palier zw700 levé), le fil est une BANDE posée au-dessus de la carte, à sa
      largeur : matière de carte, filet, le compte « x/y étapes » sur la même ligne, juste avant le document. Au
-     téléphone, la ligne nue et le compte dessous ne changent pas. */
+     téléphone, la ligne reste nue ; le compte y rejoint aussi la ligne depuis A1318. */
   html:not(.zw700) .ov-prog.has-fil,html:not(.zw700) .sv-wrap>.fil{flex-wrap:nowrap;gap:12px;box-sizing:border-box;min-height:56px;padding:4px 4px 4px 8px;background:var(--work);border:1px solid var(--line);border-radius:var(--r-3)}
   html:not(.zw700) .ov-prog.has-fil{margin:0 0 12px}
   html:not(.zw700) .sv-wrap>.fil{margin:0 0 12px}
@@ -11914,8 +11916,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      la phrase du cycle passe sur sa propre ligne sous « CYCLE n », sans « · » (« Analyse du rythme da… »). */
   .rt-dock.cd .rt-grid>.tmcard:only-child{grid-column:1/-1}
   :is(.rt-dock.cd,.cdv) .tmcard.due .tm-main{letter-spacing:0;text-transform:none;font-size:var(--t-item);font-weight:700}
-  .cdv .tmcard.tm-big>.tm-avant{grid-column:1/-1;white-space:normal;overflow:visible;text-overflow:clip}
-  .cdv .tmcard.tm-big>.tm-avant::before{content:none}
+  .cdv.cdv .tmcard.tm-big>.tm-avant{grid-column:1/-1;white-space:normal;overflow:visible;text-overflow:clip}
+  .cdv.cdv .tmcard.tm-big>.tm-avant::before{content:none}
   :is(.rt-dock.cd,.cdv) .gst{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:12px 14px 14px}
   :is(.rt-dock.cd,.cdv) .gst.go{border:2px solid var(--act)}
   :is(.rt-dock.cd,.cdv) .gst-b{display:contents}
@@ -25809,7 +25811,7 @@ function renderProtocolRead(){
     <div class="ref-main">
     <div class="read-head"><h2>${esc(p.title)||'Sans titre'}</h2></div>
     ${protoEtatHtml(p)}
-    <div class="read-meta">${p.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(p.library)||'Partagée')}</span>`:''}${statusKey(p.status)==='valid'?statusChip(p.status,false,{validatedAt:p.validatedAt}):''}${protoIa(p)?'<span class="status-tag">mis en forme par une IA, à relire</span>':''}${catTag(p)}${p.code?`<span class="card-date" style="font-family:var(--f-mono)">${esc(p.code)}</span>`:''}<span class="card-date${reviewDue(p)?' stale':''}">${reviewDue(p)?'△ À revérifier <span class="rv-d">'+esc(fmtDate(p.validatedAt))+'</span>':esc(fmtDate(p.validatedAt))}</span>${p.library&&p.updatedBy?`<span class="card-date" title="Dernière modification par ${esc(p.updatedBy)}">modifié par ${esc(attAvant(p.updatedBy))}</span>`:''/* A1023 */}${preview?'':suiviPillHtml(p)}</div>
+    <div class="read-meta">${p.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(p.library)||'Partagée')}</span>`:''}${statusKey(p.status)==='valid'?statusChip(p.status,false,{validatedAt:p.validatedAt}):''}${protoIa(p)?'<span class="status-tag">mis en forme par une IA, à relire</span>':''}${catTag(p)}${p.code?`<span class="card-date" style="font-family:var(--f-mono)">${esc(p.code)}</span>`:''}<span class="card-date${reviewDue(p)?' stale':''}">${reviewDue(p)?'<span title="'+esc(fmtDate(p.validatedAt))+'">△ À revérifier <span class="rv-d">'+esc(fmtDateShort(p.validatedAt))+'</span></span>':esc(fmtDate(p.validatedAt))}</span>${p.library&&p.updatedBy?`<span class="card-date" title="Dernière modification par ${esc(p.updatedBy)}">modifié par ${esc(attAvant(p.updatedBy))}</span>`:''/* A1023 */}${preview?'':suiviPillHtml(p)}</div>
     ${preview?'':`<div class="rx-line" data-rx="${esc(p.id)}" role="status">${rxLineHtml(p)}</div>`}
     <div class="ref-tocwrap"></div>
     ${docs}
@@ -33368,7 +33370,7 @@ function renderRead(){
     ${''/* A520 : UNE sous-ligne, dans l'ordre de la maquette — « ● SMUR · adulte · ACR · validée 01/2025 » ; le
        discriminant y entre, le bandeau « À relire » part. A960 (amende A520) : les états n'y sont plus des pastilles
        mais des MOTS de la ligne — « à relire », « exemple » (`readStateHtml`). */}
-    <div class="read-meta">${catTag(f,true)}${f.discriminant?`<span class="read-disc">${esc(f.discriminant)}</span>`:''}${f.code?`<span class="card-date" style="font-family:var(--f-mono)">${esc(f.code)}</span>`:''}<span class="card-date${reviewDue(f)?' stale':''}">${reviewDue(f)?'△ À revérifier <span class="rv-d">'+esc(fmtDate(f.validatedAt))+'</span>':esc(fmtDate(f.validatedAt))}</span>${f.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(f.library)||'Partagée')}</span>`:''}${f.library&&f.updatedBy?`<span class="card-date rm-by" title="Dernière modification par ${esc(f.updatedBy)} (pas forcément l’auteur de toute l’aide)">&#8203;modifiée par ${esc(attAvant(f.updatedBy))}</span>`:''/* A1023 : ce qui précède l'arobase, sans « · » en tête (A621) ; l'adresse entière reste au survol et dans la fenêtre des membres */}${readStateHtml(f)}${(()=>{const rv=revisedSinceTxt(f,sessions);return rv?`<span class="rev-since" title="La version que vous avez déroulée n’est plus la version courante. « Versions » (menu ⋯) montre ce qui a changé.">△ ${esc(rv)}</span>`:'';})()}${started?'':suiviPillHtml(f)}</div>
+    <div class="read-meta">${catTag(f,true)}${f.discriminant?`<span class="read-disc">${esc(f.discriminant)}</span>`:''}${f.code?`<span class="card-date" style="font-family:var(--f-mono)">${esc(f.code)}</span>`:''}<span class="card-date${reviewDue(f)?' stale':''}">${reviewDue(f)?'<span title="'+esc(fmtDate(f.validatedAt))+'">△ À revérifier <span class="rv-d">'+esc(fmtDateShort(f.validatedAt))+'</span></span>':esc(fmtDate(f.validatedAt))}</span>${f.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(f.library)||'Partagée')}</span>`:''}${f.library&&f.updatedBy?`<span class="card-date rm-by" title="Dernière modification par ${esc(f.updatedBy)} (pas forcément l’auteur de toute l’aide)">&#8203;modifiée par ${esc(attAvant(f.updatedBy))}</span>`:''/* A1023 : ce qui précède l'arobase, sans « · » en tête (A621) ; l'adresse entière reste au survol et dans la fenêtre des membres */}${readStateHtml(f)}${(()=>{const rv=revisedSinceTxt(f,sessions);return rv?`<span class="rev-since" title="La version que vous avez déroulée n’est plus la version courante. « Versions » (menu ⋯) montre ce qui a changé.">△ ${esc(rv)}</span>`:'';})()}${started?'':suiviPillHtml(f)}</div>
     ${(started||preview)?'':`<div class="rx-line" data-rx="${esc(f.id)}" role="status">${rxLineHtml(f)}</div>`}
     ${f.status==='draft'?`<div class="notice">${uiIcon('warn',15)}<div><b>Brouillon</b> — cette aide n’a pas encore été validée pour l’usage clinique.</div></div>`:''}
     ${(started||preview)?'':aideSrcCarteHtml(f)/* A1286 : le protocole source, avant la session seulement (règle 11) */}
@@ -33840,7 +33842,7 @@ function confTraceRow(f){
 const confTraceLbl=f=>confCrits(f).length?'diagnostic confirmé':'';
 let _printingOv=false;   // v4.16.0 : l'impression déplie TOUT le fil (aucune chip sur le papier)
 /* A1208 — LA TOUCHE DU QUAI DIT OÙ ELLE RAMÈNE. Elle était « Tout voir » ⇄ « Un bloc » ; elle dit désormais le
-   NUMÉRO du bloc en cours (« Bloc 3 », « 3 » sous zw360, l'éclair pour un bloc hors tronc) dès qu'on n'a plus son
+   NUMÉRO du bloc en cours (« Bloc 3 », « 3 » sous zw360 ; hors tronc « ⚡ Retour », « Retour » sous zw360 — A1326) dès qu'on n'a plus son
    bloc sous les yeux : dans « Tout voir », et pendant un aperçu (A1207). Le vert garde son seul sens (v5.10.5,
    commentaire repris ci-dessous) : « loin de chez soi » — un aperçu en est, qu'on lise d'ordinaire par bloc ou
    par « Tout voir ». Fonction à part parce que l'aperçu s'ouvre et se ferme par des re-rendus ciblés
@@ -36447,7 +36449,7 @@ function staticSection(f){
   const corps=tab==='schema'?`<div class="all-svg">${flowBlock(f,true)}</div>`
              :tab==='liste'?allListeHtml(f)
              :svSheetHtml(f,true);
-  /* A1206-A1207 : le fil au-dessus du sélecteur ; l'aperçu au-dessus du corps, qui reste dans la page, masqué. */
+  /* A1206-A1207 : le fil au-dessus du sélecteur (masqué au téléphone, A1330) ; l'aperçu au-dessus du corps, qui reste dans la page, masqué. */
   const pkH=peekValid(f)?peekCardHtml(f):'';
   const inner=filHtml(f,{stat:true})+onglets+(pkH?pkH+`<div class="pk-hid" hidden>${corps}</div>`:corps);
   return {blk,cur,navHtml:`<div class="sv-wrap${_svFind?' sv-find':''}">${inner}</div>`,inner,
