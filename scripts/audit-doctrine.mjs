@@ -16293,11 +16293,12 @@ await sec('Éditeur · A806-A807 aides d’une ligne, détail au focus ; listes 
           // « une ligne » = l'aide commence AVANT le bas du texte de l'intitulé (positions), pas « label < 30 px de haut » :
           // l'alignement sur la ligne de base de deux corps (13,5 et 12) fait varier la hauteur d'un moteur à l'autre.
           rt=rg.getBoundingClientRect(),hr=h.getBoundingClientRect(),uneLigne=hr.top<rt.bottom-2,
-          // la ligne porte AUSSI le compte « n/plafond » (`.lst-n`) quand la liste a un plafond : le besoin est la somme de
-          // TOUS les éléments de la ligne et de leurs écarts réels (`column-gap` lu), jamais « texte + 8 + aide »
-          // (v6.48 : rouge sur la CI, 340 jugés contre 354 alors que le compte manquait au calcul).
+          // `gap` et `autres` (le compte « n/plafond ») : rapportés pour le diagnostic.
           gap=parseFloat(getComputedStyle(lab).columnGap)||0,autres=[...lab.children].filter(x=>x!==h&&x.getClientRects().length),
-          besoin=tw+hw+autres.reduce((a,x)=>a+x.getBoundingClientRect().width,0)+gap*(1+autres.length);
+          // Le besoin est celui que le MOTEUR calcule : la largeur max-content du libellé entier (texte, aide, compte, écarts),
+          // lue en posant `width:max-content` le temps d'une mesure — la somme à la main (texte + 8 + aide) restait 14 px
+          // sous la décision réelle de Chromium sur la CI (v6.48 : 340 calculés, retour à la ligne observé dans 354).
+          besoin=(()=>{const w0=lab.style.width;lab.style.width='max-content';const b=lab.getBoundingClientRect().width;lab.style.width=w0;return b;})();
         o_po={tw:Math.round(tw),hw:Math.round(hw),W:Math.round(W),gap,autres:autres.map(x=>Math.round(x.getBoundingClientRect().width)),besoin:Math.round(besoin),uneLigne,H:Math.round(lab.getBoundingClientRect().height),ht:Math.round(hr.top-rt.top)};
         if(hw>W*0.9)return false;                                  // l'aide n'occupe jamais la ligne entière d'office
         return Math.abs(besoin-W)<2?true:uneLigne===(besoin<W);})(),   // à moins de 2 px du seuil, les deux rendus sont justes
