@@ -12755,10 +12755,10 @@ await sec('A896 · le niveau d’usage de l’IA : un interrupteur, trois niveau
     &&d.niv==='Limité:false:-|Normal:false:-|Soutenu:true:✓'&&d.etat==='[true,60,true,20,true,true]'&&/dont 20 lectures/.test(d.dit),JSON.stringify({c,d}));
   // 3. Toucher un réglage détaillé fait « Personnalisé » — la quatrième rangée n'existe qu'alors ; choisir un niveau la retire.
   await page.click('#iaSetBody [data-iapg="det"]');await calme(page,300);
-  const e0=await page.evaluate(()=>({titre:document.getElementById('iaSetTitle').textContent,retour:document.querySelector('#iaSetBody [data-iapg="root"]').textContent,foc:document.activeElement===document.querySelector('#iaSetBody [data-iapg="root"]'),pied:/Ces réglages sont ceux du niveau «[ \u00a0]Soutenu[ \u00a0]»/.test(document.getElementById('iaSetBody').textContent.replace(/ /g,' ')),cap:document.querySelector('#iaSetBody [data-iacap] .vi-val').textContent,usages:document.querySelectorAll('#iaSetBody [data-iatask]').length,cons:document.querySelectorAll('#iaSetBody [data-iaedit]').length}));
+  const e0=await page.evaluate(()=>({titre:document.getElementById('iaSetTitle').textContent,retour:document.querySelector('#iaSetBack [data-iapg="root"]').textContent,foc:document.activeElement===document.querySelector('#iaSetBack [data-iapg="root"]'),pied:/Ces réglages sont ceux du niveau «[ \u00a0]Soutenu[ \u00a0]»/.test(document.getElementById('iaSetBody').textContent.replace(/ /g,' ')),cap:document.querySelector('#iaSetBody [data-iacap] .vi-val').textContent,usages:document.querySelectorAll('#iaSetBody [data-iatask]').length,cons:document.querySelectorAll('#iaSetBody [data-iaedit]').length}));
   await page.click('#iaSetBody [data-iatask="cas"] [role="switch"]');await calme(page,300);
   const e1=await page.evaluate(()=>/aucun niveau : le niveau est «[ \u00a0]Personnalisé[ \u00a0]»/.test(document.getElementById('iaSetBody').textContent.replace(/ /g,' ')));
-  await page.click('#iaSetBody [data-iapg="root"]');await calme(page,300);const e=await lire();e.titre=await page.evaluate(()=>document.getElementById('iaSetTitle').textContent+'|'+(document.activeElement===document.querySelector('#iaSetBody [data-iapg="det"]')));
+  await page.click('#iaSetBack [data-iapg="root"]');await calme(page,300);const e=await lire();e.titre=await page.evaluate(()=>document.getElementById('iaSetTitle').textContent+'|'+(document.activeElement===document.querySelector('#iaSetBody [data-iapg="det"]')));
   await page.click('#iaSetBody [data-ianiv="nor"]');await calme(page,300);const f=await lire();
   t('A896 · « Réglages détaillés » : les quatre usages, la limite, les consignes, et le niveau dont ce sont les réglages ; la page porte son nom dans le titre de la fenêtre et le focus suit ; un usage changé fait « Personnalisé », rangée cochée qui n’existe qu’alors ; choisir un niveau remet ses réglages',
     e0.titre==='Réglages détaillés'&&e0.retour==='Veille et IA'&&e0.foc&&e0.pied&&e0.cap==='60'&&e0.usages===4&&e0.cons===4&&e1&&e.titre==='Veille et IA|true'&&e.niv==='Limité:false:-|Normal:false:-|Soutenu:false:-|Personnalisé:true:✓'&&/^Personnalisé : jusqu’à 60 demandes par jour.*Choisir un niveau remet ses réglages\.$/.test(e.dit)&&e.etat==='[true,60,true,20,true,false]'
@@ -12783,13 +12783,13 @@ await sec('A896 · le niveau d’usage de l’IA : un interrupteur, trois niveau
     return {titre:document.getElementById('iaSetTitle').textContent,jour:/Demandes.*15 sur 15/.test(B.textContent),barres:B.querySelectorAll('.vi-bar').length,vieux:/demande un serveur à jour/.test(B.textContent)};});
   const jour=k=>new Date(Date.now()-k*864e5).toISOString().slice(0,10);
   srv.days=[{d:jour(3),n:4,a:1,ti:8000,tw:900},{d:jour(1),n:10,a:3,ti:30000,tw:2445},{d:jour(0),n:15,a:0,ti:12345,tw:1000},{d:'pirate',n:9e9,a:0,ti:-5,tw:'x'}];
-  const i=await page.evaluate(async()=>{document.querySelector('#iaSetBody [data-iapg="root"]').click();await __acCalme(200);document.querySelector('#iaSetBody [data-iapg="conso"]').click();await __acCalme(600);const B=document.getElementById('iaSetBody'),T=B.textContent.replace(/[  ]/g,' ');
+  const i=await page.evaluate(async()=>{document.querySelector('#iaSetBack [data-iapg="root"]').click();await __acCalme(200);document.querySelector('#iaSetBody [data-iapg="conso"]').click();await __acCalme(600);const B=document.getElementById('iaSetBody'),T=B.textContent.replace(/[  ]/g,' ');
     const bs=[...B.querySelectorAll('.vi-bar')],hs=bs.map(x=>Math.round(x.getBoundingClientRect().height));
     return {barres:bs.length,on:bs.filter(x=>x.classList.contains('on')).length,dernier:bs[6].classList.contains('on'),haut:hs[6]>hs[5]&&hs[5]>hs[3]&&hs[3]>hs[0],sem:/7 jours\s*29 demandes/.test(T),ti:/Texte envoyé\s*50 345 tokens/.test(T),tw:/Texte reçu\s*4 345 tokens/.test(T),prix:/ne calcule pas de prix/.test(T),qui:/rendus par Anthropic/.test(T),jours:B.querySelectorAll('.vi-bl span').length};});
   t('A896 · « Consommation » : les demandes du jour sur le plafond ; devant un serveur d’avant, pas de semaine et la raison ; devant un serveur à jour, sept barres (aujourd’hui marqué, hauteurs à la mesure), le texte envoyé et reçu en tokens, aucune ligne invalide comptée, aucun prix',
     i0.titre==='Consommation'&&i0.jour&&i0.barres===0&&i0.vieux&&i.barres===7&&i.on===1&&i.dernier&&i.haut&&i.sem&&i.ti&&i.tw&&i.prix&&i.qui&&i.jours===7,JSON.stringify({i0,i}));
   // 7. Par copier-coller (aucune IA branchée) : pas de niveau, et la racine dit pourquoi ; « Tout mettre en pause » éteint tout.
-  const j=await page.evaluate(async()=>{const o={};document.querySelector('#iaSetBody [data-iapg="root"]').click();await __acCalme(200);const B=document.getElementById('iaSetBody');
+  const j=await page.evaluate(async()=>{const o={};document.querySelector('#iaSetBack [data-iapg="root"]').click();await __acCalme(200);const B=document.getElementById('iaSetBody');
     const s0=ia.srv;ia.srv=null;iaSetPaint();await __acCalme(200);o.cc=!B.querySelector('[data-ianiv]')&&!B.querySelector('[data-iapg="conso"]')&&/Par copier-coller, rien ne part seul/.test(B.textContent)&&B.querySelector('[data-iaon]').getAttribute('aria-checked')==='true';
     B.querySelector('[data-iapg="det"]').click();await __acCalme(200);o.detcc=!B.querySelector('[data-iacap]')&&!B.querySelector('[data-iaauto]')&&B.querySelectorAll('[data-iatask]').length===4;
     ia.srv=s0;B.querySelector('[data-iapg="root"]').click();await __acCalme(200);B.querySelector('[data-viall]').click();await __acCalme(200);
@@ -12895,7 +12895,7 @@ await sec('A897 · la veille app fermée : la demande préparée, le résultat d
     return {dispo:vjobDispo(),bouton:!!r,dit:r?r.querySelector('.su-s').textContent:'',bg:ia.bg,tier:vjobTier()};});
   t('A897 · rien n’est choisi d’office : la rangée « Chaque semaine » dit « le serveur ne fait rien », aucune demande n’est déposée',a.dispo&&a.bouton&&a.dit==='le serveur ne fait rien'&&a.bg===0&&a.tier===0&&srv.puts.length===0,JSON.stringify({a,puts:srv.puts.length}));
   // 2. « Normal » : le serveur cherche et lit les recommandations — la demande déposée est celle de l'app, à la lettre.
-  await page.evaluate(async()=>{document.querySelector('#iaSetBody [data-iapg="root"]').click();await __acCalme(200);document.querySelector('#iaSetBody [data-iaon]').click();await __acCalme(200);document.querySelector('#iaSetBody [data-ianiv="nor"]').click();await __acCalme(300);});
+  await page.evaluate(async()=>{document.querySelector('#iaSetBack [data-iapg="root"]').click();await __acCalme(200);document.querySelector('#iaSetBody [data-iaon]').click();await __acCalme(200);document.querySelector('#iaSetBody [data-ianiv="nor"]').click();await __acCalme(300);});
   await calmeJob();
   const b=await page.evaluate(()=>({bg:ia.bg,tier:vjobTier(),dit:document.getElementById('iaNivDit').textContent.replace(/ /g,' '),sou:document.querySelector('#iaSetBody [data-ianiv="sou"] .su-s').textContent,niv:iaNiveau(ia)}));
   const P=(srv.puts[srv.puts.length-1]||{}),pl=P.p_plan||{els:[{}]},el=pl.els[0]||{};
@@ -12944,7 +12944,7 @@ await sec('A897 · la veille app fermée : la demande préparée, le résultat d
     f0==='0,1,2,3'&&f.bg===1&&f.niv==='perso'&&f.dit==='le serveur cherche les parutions'&&P1.p_tier===1&&!('pa' in pl1.els[0])&&!('p' in pl1)&&!('skip' in pl1)&&pl1.els[0].q===e0.q,JSON.stringify({f0,f,tier:P1.p_tier,k:Object.keys(pl1),e:Object.keys(pl1.els[0])}));
   t('A897 · lecture d’office éteinte : lire app fermée n’est plus proposé (deux paliers), et l’écran dit comment l’obtenir',f.sansLire==='0,1'&&f.aide,JSON.stringify(f));
   // 7. « Tout mettre en pause » arrête la tâche ; en session, rien ne part ; sans la tâche sur le serveur, la rangée le dit.
-  const o0=srv.offs;await page.evaluate(async()=>{document.querySelector('#iaSetBody [data-iapg="root"]').click();await __acCalme(200);document.querySelector('#iaSetBody [data-viall]').click();await __acCalme(300);});await calmeJob();
+  const o0=srv.offs;await page.evaluate(async()=>{document.querySelector('#iaSetBack [data-iapg="root"]').click();await __acCalme(200);document.querySelector('#iaSetBody [data-viall]').click();await __acCalme(300);});await calmeJob();
   const g=await page.evaluate(()=>({tier:vjob.tier,h:vjob.h,palier:vjobTier()}));
   t('A897 · « Tout mettre en pause » arrête la tâche du serveur (la ligne part là-bas), et l’appareil l’oublie',srv.offs===o0+1&&srv.tier===0&&g.tier===0&&g.h===''&&g.palier===0,JSON.stringify({offs:srv.offs-o0,g}));
   const m0=srv.mes;const s=await page.evaluate(async()=>{liveSessions.__t={};await vjobSync();delete liveSessions.__t;return true;});
@@ -13030,7 +13030,7 @@ await sec('A898 · l’IA de l’établissement : ce que voit un membre (clé fo
     B.querySelector('[data-iacap]').click();await __acCalme(300);o.cap=opts();await esc();return o;});
   t('A898 · « Demandes par jour » ne propose que ce que l’établissement ouvre (15, 30)',d.cap==='15,30',JSON.stringify(d));
   // 5. Sa propre clé : l'écran ne propose que les fournisseurs admis ; branchée, elle sert ; l'établissement la retire, elle ne sert plus.
-  const e=await page.evaluate(async()=>{const o={};document.querySelector('#iaSetBody [data-iapg="root"]').click();await __acCalme(200);document.querySelector('#iaSetBody [data-iasrv]').click();await __acCalme(700);
+  const e=await page.evaluate(async()=>{const o={};document.querySelector('#iaSetBack [data-iapg="root"]').click();await __acCalme(200);document.querySelector('#iaSetBody [data-iasrv]').click();await __acCalme(700);
     for(let i=0;i<60&&(!_ia||_ia.busy);i++)await __acCalme(100);o.four=[...document.querySelectorAll('#iaProv option')].map(x=>x.value).join();o.titre=document.getElementById('iaModalTitle').textContent;o.dit=/Sans clé personnelle, c’est l’IA de votre établissement \(Mistral\) qui sert/.test(document.getElementById('iaBody').textContent);
     const s=document.getElementById('iaProv');s.value='claude';s.dispatchEvent(new Event('change',{bubbles:true}));await __acCalme(300);document.getElementById('iaKey').value='sk-ant-une-cle-de-test-0000';document.querySelector('#iaFoot [data-iakey]').click();
     for(let i=0;i<80&&(!_ia||_ia.busy||!ia.srv||ia.srv.e);i++)await __acCalme(100);o.srv=JSON.stringify(ia.srv);iaClose();await __acCalme(300);
@@ -14100,13 +14100,13 @@ await sec('A856-A862 · les écarts avec les maquettes et la relecture : porte q
     document.querySelector('#iaSetBody [data-iaedit="lire"]').click();await __acCalme(200);o.fixe=/À L’IDENTIQUE/.test(document.querySelector('#iaBody .ia-fixe').textContent);
     document.getElementById('iaConsTa').value='Ma consigne.';document.querySelector('#iaFoot [data-iasave]').click();await __acCalme(200);
     o.resteOuvert=ia.cons.lire==='Ma consigne.'&&/Personnalisée/.test(document.querySelector('#iaSetBody [data-iaedit="lire"]').textContent);
-    document.querySelector('#iaSetBody [data-iapg="root"]').click();await __acCalme(200);
+    document.querySelector('#iaSetBack [data-iapg="root"]').click();await __acCalme(200);
     document.querySelector('#iaSetBody [data-virev]').click();await __acCalme(200);o.rev=ia.rev===false&&!suiviTabOk('appr')&&!![...document.querySelectorAll('.auth-stats-h')].find(x=>x.textContent==='Veille et IA');
     document.querySelector('#iaSetBody [data-virev]').click();await __acCalme(200);o.rev=o.rev&&ia.rev===true;
     document.querySelector('#iaSetBody [data-viall]').click();await __acCalme(200);o.tout=veillePaused()&&!ia.on&&document.querySelector('#iaSetBody [data-vlpause="inf"]').getAttribute('aria-checked')==='true'&&!/Tout est en pause/.test(document.getElementById('iaSetBody').textContent)&&!document.querySelector('#iaSetBody [data-viall]');   // A1160 : rien à mettre en pause = pas de bouton mort
     document.querySelector('#iaSetBody [data-vlpause=""]').click();await __acCalme(200);o.repris=!veillePaused();
     document.querySelector('#iaSetBody [data-iapg="veille"]').click();await __acCalme(200);{const B=document.getElementById('iaSetBody');o.reglages=document.getElementById('iaSetModal').classList.contains('on')&&document.getElementById('iaSetTitle').textContent==='Réglages de veille'&&!!B.querySelector('[data-vlrun]')&&B.querySelectorAll('[data-vlsoc]').length===10&&!B.querySelector('[data-vlpause]')&&!!B.querySelector('[data-iapg="root"]');}
-    document.querySelector('#iaSetBody [data-iapg="root"]').click();await __acCalme(200);document.getElementById('iaSetModal').classList.remove('on');return o;});
+    document.querySelector('#iaSetBack [data-iapg="root"]').click();await __acCalme(200);document.getElementById('iaSetModal').classList.remove('on');return o;});
   await page.evaluate(()=>iaSetOpen());await calme(page,300);const mS=await mesure('#iaSetBody');await page.evaluate(()=>document.getElementById('iaSetModal').classList.remove('on'));
   t('A859 · Moi porte une section « Veille et IA » ; la fenêtre a un interrupteur par fonction (le premier usage allumé allume l’IA, « Révision » retire la porte « Apprendre »), une consigne s’ouvre à part et dit « Personnalisée », « Tout mettre en pause » coupe la veille ET l’IA',
     b.moi&&b.titre==='Veille et IA'&&b.sw==='Révision:true|Utiliser l’IA:false'&&b.swDet==='Relire ma réponse:false|Lire une parution:false|Écrire un cas clinique:false|Écrire les questions:false'&&b.sw2&&b.fixe&&b.resteOuvert&&b.rev&&b.tout&&b.repris&&net(mS),JSON.stringify({b,mS}));
@@ -14802,7 +14802,7 @@ await sec('A852 · la veille sans IA : ce qui est paru depuis la validation, par
     q(V+'.vl-st [data-vlset]').click();await __acCalme(300);q('#iaSetBody [data-iapg="veille"]').click();await __acCalme(300);
     o.reglages=qa('#iaSetBody [data-vlsoc]').length===10&&/par son flux/.test(q('#iaSetBody').textContent)&&/par Crossref/.test(q('#iaSetBody').textContent)&&!!q('#iaSetBody [data-iapg="els"]');
     q('#iaSetBody [data-iapg="els"]').click();await __acCalme(300);o.reglages=o.reglages&&!!q('#iaSetBody [data-vlel="'+f.id+'"]');   // A1229 : les éléments ont leur page
-    q('#iaSetBody [data-iapg="veille"]').click();await __acCalme(300);q('#iaSetBody [data-iapg="root"]').click();await __acCalme(300);q('#iaSetBody [data-vlpause="inf"]').click();await __acCalme(300);
+    q('#iaSetBody [data-iapg="veille"]').click();await __acCalme(300);q('#iaSetBack [data-iapg="root"]').click();await __acCalme(300);q('#iaSetBody [data-vlpause="inf"]').click();await __acCalme(300);
     o.pause=veilleN()===0&&/En pause/.test(q(V+'.vl-st').textContent);
     q('#iaSetBody [data-vlpause=""]').click();await __acCalme(300);o.reprise=!veillePaused();document.getElementById('iaSetModal').classList.remove('on');
     return o;});
@@ -19794,7 +19794,7 @@ await sec('A1229 · « Éléments suivis » : sections par état, recherche, r
     iaSetOpen('veille');await __acCalme(300);const B=document.getElementById('iaSetBody'),q=x=>B.querySelector(x);
     o.porte=(q('[data-iapg="els"]')||{}).textContent||'';o.plusDeListe=!q('[data-vlel]');
     q('[data-iapg="els"]').click();await __acCalme(300);
-    o.titre=document.getElementById('iaSetTitle').textContent;o.retour=(q('.ap-top [data-iapg]')||{}).textContent||'';
+    o.titre=document.getElementById('iaSetTitle').textContent;o.retour=(document.querySelector('#iaSetBack [data-iapg]')||{}).textContent||'';
     o.secs=[...B.querySelectorAll('.vle-h>.su-sub,.vle-off>summary')].map(x=>(x=>{const n=x.querySelector(':scope>.gh-n');return n?[...x.childNodes].filter(c=>c!==n).map(c=>c.textContent).join('').trim()+' · '+n.textContent:x.textContent})(x).replace(/\s+/g,' ').trim()).join(' | ');
     o.replie=!!q('details.vle-off')&&!q('details.vle-off').open;
     o.cause=/PubMed connaît trop peu/.test(q('[data-vlel="vq1"]').textContent);o.main=/shock/.test(q('[data-vlel="vq2"]').textContent);

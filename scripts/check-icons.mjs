@@ -151,7 +151,7 @@ const EXEMPT_TABLE = new Map([
   const BANNIS = [...'◎⇣▤⇄⇆⠿＋＃▸★⏱◆◇≡▶↺▲●○■▪✕▣↧⛶⏸⋯▾⌄⌃↗↵↩№'];
   const HORS_POLICE = /[\u2190-\u21FF\u2300-\u23FF\u2460-\u27BF\u2B00-\u2BFF\uFF01-\uFF0F\u00D7]/u;
   const DANS_POLICE = new Set([...'←↑→↓']);   // A1415 : ajoutés aux sous-ensembles embarqués
-  const PLACES = [/aria-hidden="true">\s*([^<\s]{1,2})\s*</g, /\bic:\s*'([^']{1,2})'/g, /\bg:\s*'([^']{1,2})'/g, /content:\s*["']([^"']{1,3})["']/g];
+  const PLACES = [/aria-hidden="true">\s*([^<\s]{1,2})\s*</g, /\bic:\s*'([^']{1,2})'/g, /\bg:\s*'([^']{1,2})'/g, /content:\s*["']([^"']{1,3})["']/g, />\s*(×)\s*<\/button>/g];   // A1416 : la croix d'un bouton est le tracé `x`
   const vus = [];
   L.forEach((l, i) => {
     if (brut[i].includes('picto-texte')) return;

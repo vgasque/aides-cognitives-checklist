@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-7Nm8T/gla+Ow377A69YYMmqlyqVzgzyj2qXKc7jtTag='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-7XLyMdzb/uKxdqwK4lMTcTVgtXDmhROIegjFkMwXNT4='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3826,6 +3826,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      dit « comme dans le texte », l'ambre « là où l'on s'est trompé » (règle 8) — toujours avec ✓ ou △ et une phrase. */
   .ap-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin:0 0 8px}
   .ap-top .linkbtn{flex:none;margin-left:0;min-height:32px}
+  .ia-back{display:flex;margin:0 0 4px}   /* A1416 : le retour d'une page de « Veille et IA », au-dessus du titre (A480) */
+  .ia-back .linkbtn{flex:none;margin-left:0;min-height:32px}
   .ap-top .su-s{min-width:0;text-align:right;overflow-wrap:anywhere}
   .ap-q{margin:8px 0 12px;font-size:var(--t-item);font-weight:600;line-height:1.55;color:var(--ink);overflow-wrap:anywhere;white-space:pre-line}   /* pre-line : les paragraphes d'un cas (A855) */
   .ap-cas{font-weight:500;line-height:1.55}   /* A855 : un cas est un récit, pas un énoncé d'une ligne */
@@ -9067,7 +9069,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ai-card h3{margin:0;font-size:var(--t-step);font-weight:800;flex:1}
   .ai-card .ai-top h3{min-width:0;overflow-wrap:anywhere;hyphens:auto}   /* A1202 : la règle de C116 enfin écrite — un titre fait d'un mot long (le nom d'une complication, « Bronchospasme réfractaire » à 320 px et 130 %) se coupe à la syllabe ; il poussait « Terminé » hors de l'écran */
   /* Fermeture des fenêtres : cible 44x44 (marges négatives -> l'en-tête de la carte ne grossit pas). */
-  .ai-card .ai-x{background:none;border:0;color:var(--ink-soft);font-size:var(--t-step);line-height:1;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;margin:-10px -10px -10px 0;flex:none}
+  .ai-card .ai-x{background:var(--work);border:0;color:var(--ink);font-size:var(--t-step);line-height:1;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;margin:-10px -10px -10px 0;flex:none}   /* A1416 : la croix tracée (14 px, trait 2) dans le rond --work de 40 px, toutes les fenêtres */
   .ai-card .ai-x:hover{background:var(--amb-2);color:var(--ink)}
   .ai-card p{font-size:var(--t-body);color:var(--ink-soft);margin:0 0 10px;line-height:1.45}
   /* v5.30 (A353) : légendes et intertitres en capitales restent à 12 dans une fenêtre — `.ai-card p` l'emportait. */
@@ -9136,7 +9138,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ai-modal.page .ai-card{background:var(--amb)}
   .ai-modal.page .ai-card h3,.hv-title{font-size:var(--t-val);font-weight:800;letter-spacing:-.02em;line-height:1.1}   /* le titre d'une PAGE : fenêtre (A352) ou vue de colonne (A365) */
   .ai-modal.page .ai-top{align-items:center;margin-bottom:12px}
-  .ai-modal.page .ai-card .ai-x{width:40px;height:40px;margin:0;border-radius:var(--r-4);background:var(--work);border:1px solid var(--work-line);box-shadow:var(--shadow-work);color:var(--ink);font-size:var(--t-step)}
+  .ai-modal.page .ai-card .ai-x{width:40px;height:40px;margin:0;border-radius:50%;background:var(--work);border:1px solid var(--work-line);box-shadow:var(--shadow-work);color:var(--ink);font-size:var(--t-step)}
   .ai-modal.page .ai-card .ai-x:hover{background:var(--amb-2)}
   .ai-card .ai-x{position:relative}.ai-card .ai-x::after{content:"";position:absolute;inset:-2px}   /* A375 : M 40 + halo = cible 44 (règle 9 en session) */
   .ai-modal.page .ai-card .ai-x::after{inset:-3px}   /* cible 44 : -3 car le filet de 1 px est hors du padding-box */
@@ -12494,7 +12496,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
        transitionne jamais, il EST la seconde rangée de l'en-tête, dès le premier pixel. -->
   <!-- Bandeau système (registre INFORMATION persistant, ex. nouvelle version du service worker) :
        sous l'en-tête, rejetable ; visible seulement sur l'accueil (body.view-home, v4.20.0). -->
-  <div id="sysBanner" class="sys-banner" role="status" hidden><span class="sb-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01" stroke-linecap="round"/></svg></span><span class="sb-txt"></span><button class="sb-act" id="sbReload">Recharger</button><button class="sb-x" id="sbX" aria-label="Masquer">×</button></div>
+  <div id="sysBanner" class="sys-banner" role="status" hidden><span class="sb-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01" stroke-linecap="round"/></svg></span><span class="sb-txt"></span><button class="sb-act" id="sbReload">Recharger</button><button class="sb-x" id="sbX" aria-label="Masquer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <!-- A662 : `.boot-late` est le repli SANS script (révélé par CSS après 8 s) — il vit DANS `.boot-load` pour partir avec lui. -->
   <main id="main" tabindex="-1"><div class="boot-load" role="status"><span class="spin" aria-hidden="true"></span>Chargement…<noscript><p class="boot-nojs">Cette application a besoin de JavaScript : activez-le dans les réglages du navigateur, puis rechargez la page.</p></noscript><p class="boot-late">L’application n’a pas démarré. <a href="./">Recharger</a></p></div></main>
   <!-- Pied de page : ACTIONS d'abord (interactives, les plus utilisées), puis l'ÉTAT passif
@@ -12550,13 +12552,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      n'importe où revient à la fiche (une surface sans commande ne peut pas être actionnée par
      erreur, et c'est précisément ce qu'on veut d'un appareil posé). -->
 <div id="flowFull" role="dialog" aria-modal="true" aria-label="Schéma — plein écran"><div class="ff-bar"><button class="fz" data-zoomf="out" aria-label="Dézoomer">−</button><span class="fzv">100 %</span><button class="fz" data-zoomf="in" aria-label="Zoomer">+</button><button class="fz fz-r" data-zoomf="reset" title="Ajuster le schéma à la largeur">Largeur</button><span class="fz-spc"></span><button class="fz fz-r" id="ffClose">Fermer <svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="ff-scroll"></div></div>
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image agrandie"><button class="x" id="lbX" aria-label="Fermer l’image">×</button><div class="lb-scroll" id="lbScroll"><img id="lbImg" alt=""></div><div class="cap" id="lbCap"></div></div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image agrandie"><button class="x" id="lbX" aria-label="Fermer l’image"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="lb-scroll" id="lbScroll"><img id="lbImg" alt=""></div><div class="cap" id="lbCap"></div></div>
 <!-- Dialogue « Créer » (SPEC gestion §2.1) : point d'entrée UNIQUE de la création — 3 méthodes
      en cartes verticales ; la méthode IA est un SOUS-ÉCRAN du même dialogue (retour « ‹ Autres
      méthodes »). Un import passé par ici s'ouvre dans l'ATELIER, comme tous les autres : il n'est
      plus forcé en Brouillon (v5.7, A129 — l'état vient du fichier et se lit avant écriture). -->
 <div class="ai-modal" id="createModal" role="dialog" aria-modal="true" aria-labelledby="createModalTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="createModalTitle">Créer</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="createModalTitle">Créer</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <!-- Type de contenu : MÊME sélecteur segmenté à pastille glissante que la tab bar basse
        (composant .seg partagé). STATIQUE — jamais réécrit par renderCreateDlg (qui ne touche
        que #createBody) : sans quoi la pastille sauterait au lieu de glisser. -->
@@ -12577,13 +12579,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      d'import (ordre du document = ordre d'empilement, A616). -->
 <div class="ai-modal page" id="aiRevModal" role="dialog" aria-modal="true" aria-labelledby="aiRevTitle"><div class="ai-card">
   <button type="button" class="crt-back" id="aiRevBack" hidden>‹ À traiter</button>
-  <div class="ai-top"><h3 id="aiRevTitle">Revue</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="aiRevTitle">Revue</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p class="rv-sub" id="aiRevSub"></p>
   <div class="rv-cols"><section class="rv-aide" id="aiRevAide" aria-label="L’aide écrite"></section><section class="rv-rem" id="aiRevRem" aria-label="Ce qui est à relire"></section></div>
   <div class="rv-foot"><button type="button" class="btn ghost" id="aiRevJeter">Jeter</button><span class="rv-sp"></span><button type="button" class="btn" id="aiRevEdit">Corriger dans l’éditeur</button><button type="button" class="btn primary" id="aiRevGo">Intégrer en brouillon</button></div>
 </div></div>
 <div class="ai-modal page" id="impModal" role="dialog" aria-modal="true" aria-labelledby="impTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="impTitle">Importer</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="impTitle">Importer</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p class="imp-intro" id="impIntro"></p>
   <!-- A1030 : la note que portait « Créer », là où elle s'applique. -->
   <p class="imp-intro" id="impEtat">Un import garde l’état de son fichier ; rédigé avec l’IA, un fichier sans état entre en <strong><svg class="tic ti" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5.5"/></svg> Brouillon</strong>.</p>
@@ -12614,19 +12616,19 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      se présente (glyphe, nom, et une ligne qui dit à quoi il sert). C'est là que les registres
      s'apprennent, avant la crise. -->
 <div class="ai-modal" id="edAddModal" role="dialog" aria-modal="true" aria-labelledby="edAddTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="edAddTitle">Ajouter à l’aide</h3><button class="ai-x" id="edAddX" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="edAddTitle">Ajouter à l’aide</h3><button class="ai-x" id="edAddX" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="ed-palette ai-body" id="edAddBody"></div>
 </div></div>
 <!-- A759 : « Compresser les images ? » — le calcul (annulable), puis la proposition : jauge, ce qui change, détail à 100 %,
      deux réponses. Peinte par `imgzPropose`. -->
 <div class="ai-modal" id="imgzModal" role="dialog" aria-modal="true" aria-labelledby="imgzTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="imgzTitle">Compresser les images ?</h3><button class="ai-x" id="imgzX" aria-label="Fermer : rien n’est ajouté">×</button></div>
+  <div class="ai-top"><h3 id="imgzTitle">Compresser les images ?</h3><button class="ai-x" id="imgzX" aria-label="Fermer : rien n’est ajouté"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="ai-body imgz-body" id="imgzBody"></div>
 </div></div>
 <!-- v5.44 : outils du contenu rédigé — tableau en grille, collage mis en forme. Une fenêtre, deux corps
      peints à l'ouverture (`mdToolOpen`). -->
 <div class="ai-modal" id="mdToolModal" role="dialog" aria-modal="true" aria-labelledby="mdToolTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="mdToolTitle">Tableau</h3><span class="mdt-hx" id="mdToolHx"></span><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="mdToolTitle">Tableau</h3><span class="mdt-hx" id="mdToolHx"></span><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="ai-body" id="mdToolBody"></div>
   <div class="mdw-foot" id="mdToolFoot"></div>
 </div></div>
@@ -12655,7 +12657,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      densité — visibles d'un coup, un pied qui ANNONCE le résultat avant de fermer. Le corps est peint
      à l'ouverture (`paintViewSheet`) : rien ici, sinon deux sources pour les mêmes chips. -->
 <div class="ai-modal dlg-center" id="viewSheet" role="dialog" aria-modal="true" aria-labelledby="viewSheetTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="viewSheetTitle">Affichage</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="viewSheetTitle">Affichage</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="viewSheetBody" class="ai-body"></div>
   <div class="fs-foot"><button type="button" class="btn primary" id="viewSheetGo"></button></div>
 </div></div>
@@ -12664,57 +12666,57 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      l'ouverture (`paintMgrSheet`) et chaque rangée mène à #catModal, #membersModal ou
      #newLibModal. -->
 <div class="ai-modal dlg-center" id="mgrSheet" role="dialog" aria-modal="true" aria-labelledby="mgrSheetTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="mgrSheetTitle">Gérer</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="mgrSheetTitle">Gérer</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="mgrSheetBody" class="ai-body"></div>
 </div></div>
 <div class="ai-modal page" id="catModal" role="dialog" aria-modal="true" aria-labelledby="catModalTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="catModalTitle">Gérer les catégories</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="catModalTitle">Gérer les catégories</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="catMgrBody" class="ai-body"></div>
 </div></div>
 <div class="ai-modal page" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="authModalTitle">Compte &amp; synchronisation</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="authModalTitle">Compte &amp; synchronisation</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="authBody" class="ai-body"></div>
 </div></div>
 <div class="ai-modal page" id="storageModal" role="dialog" aria-modal="true" aria-labelledby="storageModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="storageModalTitle">Où sont enregistrées vos données ?</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="storageModalTitle">Où sont enregistrées vos données ?</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="storageBody" class="ai-body"></div>
 </div></div>
 <div class="ai-modal page" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="guideModalTitle">Prendre en main</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="guideModalTitle">Prendre en main</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="guideBody" class="ai-body"></div>
 </div></div>
 <div class="ai-modal" id="syncErrModal" role="dialog" aria-modal="true" aria-labelledby="syncErrModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="syncErrModalTitle">Erreur de synchronisation</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="syncErrModalTitle">Erreur de synchronisation</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="syncErrBody" class="ai-body"></div>
 </div></div>
 <div class="ai-modal" id="newLibModal" role="dialog" aria-modal="true" aria-labelledby="newLibModalTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="newLibModalTitle">Nouvelle bibliothèque</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="newLibModalTitle">Nouvelle bibliothèque</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="newLibBody" class="ai-body"></div>
 </div></div>
 <!-- A643 : connexion par le téléphone — poste (QR, déverrouillage) et téléphone (approbation, appareils connectés). Corps peint par `Link`. -->
 <div class="ai-modal" id="linkModal" role="dialog" aria-modal="true" aria-labelledby="linkModalTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="linkModalTitle">Connecter un appareil</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="linkModalTitle">Connecter un appareil</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="linkBody" class="ai-body"></div>
 </div></div>
 <!-- A613 : le SUIVI — une note ou une tâche (feuille), et « À faire » (page). Corps peints à l'ouverture. -->
 <!-- A616 : la feuille « Suivi » et la page « À faire » AVANT la feuille d'une note / tâche — celle-ci s'ouvre DEPUIS elle et doit passer
      au-dessus (ordre du document = ordre d'empilement des .ai-modal) ; à l'envers, ✕ fermait la feuille du dessous. -->
 <div class="ai-modal" id="suiviBlkModal" role="dialog" aria-modal="true" aria-labelledby="suiviBlkTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="suiviBlkTitle">Suivi</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="suiviBlkTitle">Suivi</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="ai-body" id="suiviBlkBody"></div>
 </div></div>
 <div class="ai-modal page" id="suiviModal" role="dialog" aria-modal="true" aria-labelledby="suiviModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="suiviModalTitle">À faire</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="suiviModalTitle">À faire</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="ai-body" id="suiviView"></div>
 </div></div>
 <!-- A853 : la révision. Une fenêtre-page au téléphone, une page de la colonne au bureau (comme « À faire », A628).
      A1198 : déclarée AVANT la fenêtre d’une note, qui s’ouvre depuis elle (« Écrire une remarque », A616). -->
 <div class="ai-modal page" id="apprModal" role="dialog" aria-modal="true" aria-labelledby="apprModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="apprModalTitle">Apprendre</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="apprModalTitle">Apprendre</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="ai-body" id="apprView"></div>
 </div></div>
 <div class="ai-modal" id="suiviEdModal" role="dialog" aria-modal="true" aria-labelledby="suiviEdTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="suiviEdTitle">Nouvelle note</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="suiviEdTitle">Nouvelle note</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="ai-body" id="suiviEdBody"></div>
   <div class="mdw-foot" id="suiviEdFoot"></div>
 </div></div>
@@ -12722,29 +12724,30 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      d'empilement des fenêtres, A616). A945 : ses réglages sont une page de « Veille et IA » ; la fenêtre d'un élément
      est déclarée après celle-ci, d'où elle s'ouvre. -->
 <div class="ai-modal page" id="veilleModal" role="dialog" aria-modal="true" aria-labelledby="veilleModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="veilleModalTitle">Veille</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="veilleModalTitle">Veille</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="ai-body" id="veilleView"></div>
 </div></div>
 <!-- A854 : l'IA par copier-coller. Déclarées APRÈS la veille et « Apprendre » : elles s'ouvrent depuis elles (A616). -->
 <div class="ai-modal" id="iaSetModal" role="dialog" aria-modal="true" aria-labelledby="iaSetTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="iaSetTitle">Veille et IA</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ia-back" id="iaSetBack" hidden></div>
+  <div class="ai-top"><h3 id="iaSetTitle">Veille et IA</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="ai-body" id="iaSetBody"></div>
 </div></div>
 <!-- A945 : la veille d'un élément, et « Ajouter une source » — APRÈS « Veille et IA », dont la page de la veille les ouvre (A616). -->
 <div class="ai-modal" id="veilleElModal" role="dialog" aria-modal="true" aria-labelledby="veilleElTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="veilleElTitle">Veille</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="veilleElTitle">Veille</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="ai-body" id="veilleElBody"></div>
   <div class="mdw-foot" id="veilleElFoot"></div>
 </div></div>
 <div class="ai-modal page" id="admModal" role="dialog" aria-modal="true" aria-labelledby="admModalTitle"><div class="ai-card">
-  <div class="ai-top"><div class="adm-ttl"><button type="button" class="adm-back" id="admBack" hidden></button><h3 id="admModalTitle">Administration</h3></div><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><div class="adm-ttl"><button type="button" class="adm-back" id="admBack" hidden></button><h3 id="admModalTitle">Administration</h3></div><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="admBody" class="ai-body"></div>
 </div></div>
 <!-- A898 : la fenêtre de l'IA (une demande, une clé, une consigne, la consommation) APRÈS Administration — depuis le lot
      v5.191 elle s'ouvre AUSSI depuis elle (la clé et la consigne de l'établissement). Déclarée avant, elle s'ouvrait
      DERRIÈRE au téléphone, où Administration est une fenêtre (vu en capture) : même cause et même remède qu'A703. -->
 <div class="ai-modal" id="iaModal" role="dialog" aria-modal="true" aria-labelledby="iaModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="iaModalTitle">Demander à une IA</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="iaModalTitle">Demander à une IA</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="ai-body" id="iaBody"></div>
   <div class="mdw-foot" id="iaFoot"></div>
 </div></div>
@@ -12752,20 +12755,20 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      au-dessus (ordre du document = ordre d'empilement des .ai-modal, cf. A616) ; déclarée avant, elle s'ouvrait DERRIÈRE,
      invisible, et Échap, le piège Tab et le retour système visaient Administration. -->
 <div class="ai-modal page" id="membersModal" role="dialog" aria-modal="true" aria-labelledby="membersModalTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="membersModalTitle">Gérer la bibliothèque</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="membersModalTitle">Gérer la bibliothèque</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="membersBody" class="ai-body"></div>
 </div></div>
 <div class="ai-modal page" id="sessModal" role="dialog" aria-modal="true" aria-labelledby="sessModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="sessModalTitle">Sessions</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="sessModalTitle">Sessions</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="sessBody" class="ai-body"></div>
 </div></div>
 <div class="ai-modal page" id="versModal" role="dialog" aria-modal="true" aria-labelledby="versModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="versModalTitle">Versions précédentes</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="versModalTitle">Versions précédentes</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="versBody" class="ai-body"></div>
 </div></div>
 <!-- A1170 : LA CORBEILLE. Déclarée après la fenêtre « Moi » (#authModal) : elle s'ouvre au-dessus d'elle (A616, A703). -->
 <div class="ai-modal page" id="trashModal" role="dialog" aria-modal="true" aria-labelledby="trashModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="trashModalTitle">Corbeille</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="trashModalTitle">Corbeille</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p class="ai-note" id="trashNote"></p>
   <div id="trashBody" class="ai-body"></div>
 </div></div>
@@ -12776,7 +12779,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      deviendrait indéfilable au moment précis où il en a besoin. Le piège de superposition est
      connu (z 55 pour une `.ai-modal`) : elle monte au-dessus. -->
 <div class="ai-modal sheet-live" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="shareTitle">Partager cette session</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="shareTitle">Partager cette session</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="shareBody" class="ai-body"></div>
 </div></div>
 <!-- ÉCRAN D'ENTRÉE D'UN INVITÉ (v4.47.0) — PAS une `.ai-modal`, et c'est délibéré : il n'y a rien
@@ -12884,7 +12887,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      d'impression du système — donc le repli quand celui-ci manque (PWA installée sur iOS).
      A1029 (v6.5) : les deux boutons deviennent UN, « Enregistrer… », qui propose « En PDF » ou « Fichier .html ». -->
 <div class="ai-modal" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="reportModalTitle">Compte rendu de session</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="reportModalTitle">Compte rendu de session</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="reportBody" class="report-preview ai-body"></div>
   <div class="rp-acts"><button class="btn primary" id="reportSave" aria-haspopup="listbox" aria-expanded="false">Enregistrer…</button></div>
 </div></div>
@@ -12900,7 +12903,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     <div class="pdf-bar"><h3 id="pdfModalTitle" class="pdf-title">Document</h3>
       <button class="fz fz-r" id="pdfToc" hidden aria-expanded="false" aria-controls="pdfTocNav"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Sommaire</button>
       <div class="pdf-tools"><button class="fz" data-pz="out" aria-label="Dézoomer">−</button><span class="fzv" id="pdfZoomVal">100 %</span><button class="fz" data-pz="in" aria-label="Zoomer">+</button><button class="fz fz-r" data-pz="page">Page</button><button class="fz fz-r" data-pz="fit">Largeur</button><button class="fz" id="pdfDl" title="Télécharger le document" aria-label="Télécharger le document"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6 11l6 6 6-6"/><path d="M4 21h16"/></svg></button></div>
-      <button class="ai-x" aria-label="Fermer le document">×</button></div>
+      <button class="ai-x" aria-label="Fermer le document"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <nav class="pdf-toc" id="pdfTocNav" hidden aria-label="Sommaire du document"></nav>
     <div class="pdf-scroll" id="pdfScroll" tabindex="0"></div>
     <!-- Occurrences de la recherche DANS le document (v5.3.0) : pilule flottante, présente
@@ -12960,7 +12963,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      ✕/Échap/fond = ABANDON (résout null), distinct du bouton secondaire qui peut porter une
      action alternative (ex. import : « garder les deux »). -->
 <div class="ai-modal dlg-confirm" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="confirmModalTitle">Confirmer</h3><button class="ai-x" aria-label="Fermer">×</button></div>
+  <div class="ai-top"><h3 id="confirmModalTitle">Confirmer</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p id="confirmMsg" style="white-space:pre-line;font-size:15px;color:var(--ink)"></p>
   <input class="auth-field" id="confirmInput" maxlength="60" autocomplete="off" aria-labelledby="confirmMsg" hidden>
   <label class="auth-check" id="confirmCheckRow" hidden><input type="checkbox" id="confirmCheck"><span id="confirmCheckLbl"></span></label>
@@ -16390,7 +16393,7 @@ function veilleViewHtml(){if(!veilleActive())return veilleOffHtml();const suivis
    En pause) — elle en avait trois (cette rangée, l'interrupteur « Recherche des parutions », « Tout mettre en pause »). */
 function veilleSetHtml(){
   const chips=(attr,cur,opts)=>`<div class="su-chips" role="group">${opts.map(([v,l])=>`<button type="button" class="mdb-chip${cur===v?' on':''}" ${attr}="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
-  return iaPgTete()+`<div class="ia-row"><button type="button" class="btn sm" data-vlrun${veillePaused()||_vlBusy?' disabled':''}>Vérifier maintenant</button><span class="su-s">${_vlBusy?'Recherche en cours…':veille.at?'Dernière recherche le '+suiviDay(veille.at):'Pas encore de recherche'}</span></div>`   // A857 : « Réglages » a pris sa place en tête de la page
+  return `<div class="ia-row"><button type="button" class="btn sm" data-vlrun${veillePaused()||_vlBusy?' disabled':''}>Vérifier maintenant</button><span class="su-s">${_vlBusy?'Recherche en cours…':veille.at?'Dernière recherche le '+suiviDay(veille.at):'Pas encore de recherche'}</span></div>`   // A857 : « Réglages » a pris sa place en tête de la page
     +`<div class="su-f"><span class="su-fl">Où chercher</span>${chips('data-vlscope',veille.scope,[['soc','Revues suivies'],['all','Toutes les revues']])}<p class="hint">Les recommandations sont cherchées dans tout PubMed, quel que soit ce choix. «\u00a0Toutes les revues\u00a0» y ajoute les méta-analyses et les essais de toutes les revues.</p></div>`
     +`<div class="su-sub">Sociétés suivies</div><div class="su-card">${veilleSocs().map(s=>{const on=veille.socs.indexOf(s.id)>=0;return `<div class="su-row"><button type="button" class="su-ck${on?' on':''}" data-vlsoc="${esc(s.id)}" aria-pressed="${on?'true':'false'}" aria-label="${esc('Suivre '+s.n)}">${uiIcon('check',13,{sw:3})}</button><span class="su-tx"><span class="su-l">${esc(s.n)}</span><span class="su-s">${s.ta?esc('Revue : '+s.ta+', par PubMed'):s.id==='has'?'Recommandations et guides, par son flux':s.id==='sfmu'?'Annales françaises de médecine d’urgence, par Crossref':'Pas de revue dans PubMed : par lien'}</span></span>${s.url?`<a class="vl-a" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc('Ouvrir le site de '+s.n)}">Site</a>`:''}${s.id.charAt(0)==='x'?`<button type="button" class="linkbtn" data-vlsocdel="${esc(s.id)}" aria-label="${esc('Retirer '+s.n)}">Retirer</button>`:''}</div>`;}).join('')}</div>`
     +`<p class="su-foot"><button type="button" class="linkbtn" data-vladd>${uiIcon('plus',14,{sw:2.4})}Ajouter une revue ou une société</button></p>`   // A863
@@ -16436,7 +16439,7 @@ function veilleElsBarHtml(){const sel=_vle.sel;if(!sel)return '';const ids=[...s
   return `<div class="vle-bar" role="region" aria-label="Sélection"><span class="vle-bn" role="status">${n?nb(n,'coché')+' · passer en':'Touchez les éléments à régler'}</span><span class="vle-b2">${b('auto','Automatique','Suivre')}${b('off','Pas de veille','Arrêter')}</span>${n&&perd?`<p class="hint">${perd>1?perd+' éléments perdront leurs termes réglés s’ils changent de réglage.':'«\u00a0'+esc(String(P[0].title||'').trim()||'Sans titre')+'\u00a0» perdra ses termes réglés s’il change de réglage.'}</p>`:''}</div>`;}
 function veilleElsHtml(){const S=veilleElsStat(),sel=_vle.sel;
   const tete=sel?nb(sel.size,'coché')+' sur '+S.tot:S.suivis+' suivi'+(S.suivis>1?'s':'')+' sur '+S.tot;
-  return iaPgTete()+(S.tot?`<input type="search" class="vl-q" data-vleq value="${esc(_vle.q||'')}" maxlength="80" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Rechercher un élément" aria-label="Rechercher un élément">`
+  return (S.tot?`<input type="search" class="vl-q" data-vleq value="${esc(_vle.q||'')}" maxlength="80" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Rechercher un élément" aria-label="Rechercher un élément">`
     +`<div class="vle-h vle-top"><span class="su-s">${esc(tete)}</span><button type="button" class="linkbtn" data-vlesel>${sel?'Annuler':'Sélectionner'}</button></div>`:'')
     +`<div id="vleList">${veilleElsListHtml()}</div>`+veilleElsBarHtml();}
 // Repeindre la liste et la barre sans toucher au champ de recherche (le focus et le curseur y restent) ; le focus suit la rangée ou la section touchée.
@@ -18041,13 +18044,16 @@ const iaPgNorm=()=>{if((_iaPg==='conso'&&!iaSrvOn())||((_iaPg==='veille'||_iaPg=
 const iaEnPage=()=>!document.getElementById('iaSetModal').classList.contains('on')&&!!document.getElementById('meIaPage');
 function iaPageFocus(d){const B=document.getElementById('meIaPage');if(!B)return;window.scrollTo(0,0);{const m=meScroller();if(m)m.scrollTop=0;}
   const f=d?B.querySelector('[data-iapg="'+d+'"]'):main.querySelector('[data-meback]');if(f)try{f.focus({preventScroll:true});}catch(e){}}
-const iaPgTete=()=>{if(iaEnPage())return '';const u=iaPgUp(_iaPg);return `<div class="ap-top"><button type="button" class="linkbtn" data-iapg="${u}">${uiIcon('chev',14,{cls:'ap-back'})}${IA_PG[u]}</button></div>`;};
-function iaSetTitre(){const t=document.getElementById('iaSetTitle');if(t)t.textContent=IA_PG[_iaPg]||IA_PG.root;}
+/* A1416 (amende A896, A945) — LE RETOUR AU-DESSUS DU TITRE, comme toute tête de feuille (A480) et « ‹ Règles » d'Administration
+   (A494) : d'où je viens, puis où je suis. Il était écrit en tête du CORPS, sous le titre de la page où l'on est. */
+function iaSetTitre(){const t=document.getElementById('iaSetTitle');if(t)t.textContent=IA_PG[_iaPg]||IA_PG.root;
+  const k=document.getElementById('iaSetBack');if(!k)return;const u=iaPgUp(_iaPg);k.hidden=_iaPg==='root';
+  k.innerHTML=k.hidden?'':`<button type="button" class="linkbtn" data-iapg="${u}">${uiIcon('chev',14,{cls:'ap-back'})}${IA_PG[u]}</button>`;}
 const iaNivDit=()=>{const k=iaNiveau(ia),nom=k==='perso'?'Personnalisé':IA_NIV[k].nom,bg=vjobTier();
   return nom+'\u00a0: jusqu’à '+ia.cap+' demandes par jour, '+(ia.auto.on&&ia.t.lire?'dont '+nb(ia.auto.n,'lecture')+' que l’app lance seule.':'toutes à votre demande.')+(bg>1?' Le serveur cherche et lit aussi app fermée.':bg===1?' Le serveur cherche aussi app fermée.':'')+(k==='perso'?' Choisir un niveau remet ses réglages.':'');};
 const iaNombre=n=>Math.round(n).toLocaleString('fr-FR');
 function iaConsoHtml(){const S=_iaSrv,row=(t,sub,v)=>`<div class="vi-row"><span class="vi-t"><span class="su-l">${t}</span>${sub?`<span class="su-s">${sub}</span>`:''}</span><span class="vi-val">${v}</span></div>`;
-  let h=iaPgTete()+`<div class="su-sub">Aujourd’hui</div><div class="vi-card">${row('Demandes','tous vos appareils',iaUsed()+' sur '+ia.cap)}${ia.auto.on&&ia.t.lire?row('Dont lancées par l’app','',iaAutoFait()+' sur '+ia.auto.n):''}</div>`;
+  let h=`<div class="su-sub">Aujourd’hui</div><div class="vi-card">${row('Demandes','tous vos appareils',iaUsed()+' sur '+ia.cap)}${ia.auto.on&&ia.t.lire?row('Dont lancées par l’app','',iaAutoFait()+' sur '+ia.auto.n):''}</div>`;
   if(!S||!S.days)return h+`<p class="hint">Le détail de la semaine demande un serveur à jour.</p>`;
   const par=Object.create(null);S.days.forEach(d=>{par[d.d]=d;});const J=[];
   for(let k=6;k>=0;k--){const dt=new Date(Date.now()-k*864e5),cle=dt.toISOString().slice(0,10);J.push({cle,l:'DLMMJVS'[dt.getUTCDay()],n:(par[cle]||{}).n||0});}
@@ -18066,8 +18072,7 @@ function iaEtabConsoHtml(days){const D=(Array.isArray(days)?days:[]).filter(d=>d
     +`<p class="hint">Des totaux, tous comptes confondus : l’application ne garde ni ne montre qui a demandé quoi. Les demandes faites avec une clé personnelle n’y sont pas. Le tarif se lit chez votre fournisseur.</p>`;}
 function iaDetHtml(){const tOn=k=>ia.on&&ia.t[k]===true,s=ia.srv,k=iaNiveau(ia);
   const row=(t,sub,sw)=>`<div class="vi-row"><span class="vi-t"><span class="su-l">${t}</span>${sub?`<span class="su-s">${sub}</span>`:''}</span>${sw}</div>`;
-  return iaPgTete()
-    +`<div class="su-sub">À votre demande</div><div class="vi-card">${Object.keys(IA_TASKS).map(x=>`<div data-iatask="${x}">${row(esc(IA_TASKS[x].nom),esc(IA_TASKS[x].ou),swHtml(tOn(x),`data-iav="${tOn(x)?'0':'1'}" aria-label="${esc(IA_TASKS[x].nom)}"`))}</div>`).join('')}</div>`
+  return `<div class="su-sub">À votre demande</div><div class="vi-card">${Object.keys(IA_TASKS).map(x=>`<div data-iatask="${x}">${row(esc(IA_TASKS[x].nom),esc(IA_TASKS[x].ou),swHtml(tOn(x),`data-iav="${tOn(x)?'0':'1'}" aria-label="${esc(IA_TASKS[x].nom)}"`))}</div>`).join('')}</div>`
     /* A893 : la lecture d'office — seulement IA branchée et « Lire une parution » allumé ; éteinte au départ ; son plafond. */
     +(iaSrvOn()&&tOn('lire')&&veilleActive()&&!iaEtabMax(iaEtab()).auto?`<div class="su-sub">Sans que vous le demandiez</div><div class="vi-card">${row('Lire d’office les nouvelles parutions','Réservé par votre établissement','')}</div>`:'')   /* A898 */
     +(iaSrvOn()&&tOn('lire')&&veilleActive()&&iaEtabMax(iaEtab()).auto?`<div class="su-sub">Sans que vous le demandiez</div><div class="vi-card">${row('Lire d’office les nouvelles parutions','Recommandations, méta-analyses, essais',swHtml(ia.auto.on,`data-iaauto="${ia.auto.on?'0':'1'}" aria-label="Lire d’office les nouvelles parutions"`))}`
@@ -18140,7 +18145,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
     const up=iaPgUp(d)===_iaPg&&d!==_iaPg;   // A1229 : on remonte d'une page — le focus revient sur la porte d'où l'on vient
     if(pg){iaPageFocus(up?d:'');if(_iaPg==='conso')iaSrvSync().then(()=>iaSetPaint());return;}   // A1033
     const B=document.getElementById('iaSetBody');
-    if(B){B.scrollTop=0;const f=B.querySelector(up?'[data-iapg="'+d+'"]':'[data-iapg="'+iaPgUp(_iaPg)+'"]');if(f)try{f.focus({preventScroll:true});}catch(e){}}   // le focus suit la page : au retour, sur la porte d'où l'on vient
+    if(B){B.scrollTop=0;const f=(up?B:iaSetModal).querySelector(up?'[data-iapg="'+d+'"]':'[data-iapg="'+iaPgUp(_iaPg)+'"]');if(f)try{f.focus({preventScroll:true});}catch(e){}}   // le focus suit la page : au retour, sur la porte d'où l'on vient
     if(_iaPg==='conso')iaSrvSync().then(()=>iaSetPaint());return;}
   if((b=cl('[data-iaon]'))){ia.on=b.dataset.iaon==='1';if(ia.on&&!Object.keys(IA_TASKS).some(y=>ia.t[y]))iaNivPose(ia,'lim');iaSave();iaSetRepaint();if(ia.on)iaAuto();return;}
   if((b=cl('[data-ianiv]'))){if(!Object.prototype.hasOwnProperty.call(IA_NIV,b.dataset.ianiv)||!iaNivOuvert(b.dataset.ianiv,iaEtab()))return;iaNivPose(ia,b.dataset.ianiv);iaSave();iaSetRepaint();iaAuto();return;}
@@ -20981,7 +20986,7 @@ document.addEventListener('visibilitychange',()=>{
 function showBanner(ficheId,fTitle,tLabel){const host=document.getElementById('alerts');if(!host)return;
   const el=document.createElement('div');el.className='alert-toast';el.dataset.fid=ficheId||'';
   // A577 : le mot de la capsule (« Échu ») et l'aide en tête, le minuteur (et l'action écrite par l'auteur) en titre.
-  el.innerHTML=`<div class="at-ic" aria-hidden="true">${uiIcon('alarm',24)}</div><div class="at-tx"><span class="at-k">△ Échu · ${esc(fTitle)}</span><b>${esc(tLabel)}</b></div><button class="at-x" aria-label="Fermer">×</button>`;
+  el.innerHTML=`<div class="at-ic" aria-hidden="true">${uiIcon('alarm',24)}</div><div class="at-tx"><span class="at-k">△ Échu · ${esc(fTitle)}</span><b>${esc(tLabel)}</b></div><button class="at-x" aria-label="Fermer">${uiIcon('x',14)}</button>`;
   el.querySelector('.at-x').onclick=ev=>{ev.stopPropagation();el.remove();};
   el.onclick=()=>{el.remove();openRead(ficheId);};
   el.appendChild(lifeBar(10000));
@@ -21395,7 +21400,7 @@ function paintResume(){
   d.innerHTML=uiIcon('stopwatch',13,{cls:'rsm-ic'})
     +'<span class="rsm-t">Reprise après interruption — dernier geste il y a '
     +'<span class="rsm-v">'+esc(val)+'</span></span>'
-    +'<button type="button" class="rsm-x" id="rsmX" aria-label="Masquer le rappel de reprise">×</button>';
+    +'<button type="button" class="rsm-x" id="rsmX" aria-label="Masquer le rappel de reprise">'+uiIcon('x',14)+'</button>';
   host.insertBefore(d,host.firstChild);
   const x=d.querySelector('#rsmX');
   if(x)x.onclick=()=>{state.resumeSince=null;paintResume();};}
@@ -22985,7 +22990,7 @@ function srchVideHtml(q,nIdx,voisin){const sec=state.section;
       :`<p class="srch-pt">Essayez un mot plus court ou un autre mot du titre.</p>`)+`</div>`;}
 /* La pastille du contexte : son nom, et ✕ qui le retire (la liste redevient plate, pour cette recherche). */
 const srchCtxHtml=ctx=>ctx?`<div class="af-bar srch-ctxbar" role="group" aria-label="Contexte de la recherche"><span class="af-chip srch-ctx"><span class="srch-ctl">Dans : <b>${esc(ctx.label)}</b></span>`
-  +`<button type="button" class="af-x" data-srchctx aria-label="${esc('Ne plus mettre « '+ctx.label+' » en tête')}">×</button></span></div>`:'';
+  +`<button type="button" class="af-x" data-srchctx aria-label="${esc('Ne plus mettre « '+ctx.label+' » en tête')}">${uiIcon('x',14)}</button></span></div>`:'';
 /* Les filtres de type et le compte, dans la page, au bureau — au téléphone ils vivent dans le dock (`#dockFilt`). */
 const srchBarHtml=compte=>`<div class="srch-bar" role="group" aria-label="Type">${SEC_T.map(([k,l])=>`<button type="button" class="scopebtn${state.section===k?' on':''}" data-section="${k}" aria-pressed="${state.section===k?'true':'false'}">${l}</button>`).join('')}${compte?`<span class="srch-n">${esc(compte)}</span>`:''}</div>`;
 /* Le modèle d'un écran de résultats, calculé UNE fois par `renderHomeList` (accueil et catalogue le lisent). */
@@ -25081,7 +25086,7 @@ function _homeCfgF(){return {rerender:renderFiches,crossKind:'protocols',create:
       // débriefing est DISPONIBLE, jamais imposé) : éphémère (✕, prochaine session), registre
       // CONFIRMATION, jamais pendant une recherche ni au-dessus d'une session encore vive.
       if(lastEndedSession&&!sessions.some(x=>x.id===lastEndedSession.id))lastEndedSession=null;
-      const recapH=lastEndedSession?`<div class="last-sess${lastEndedSession.exercise?' exo':''}"><span class="lsr-ic" aria-hidden="true">${lastEndedSession.exercise?uiIcon('exo',15,{cls:''}):uiIcon('check',15,{sw:3,cls:''})}</span><div class="lsr-tx"><b>${lastEndedSession.exercise?'Exercice terminé':'Session terminée'}</b> — ${esc(lastEndedSession.title)} · ${esc(fmtMs(lastEndedSession.dur))}${lsrBlocs(lastEndedSession)}</div><button class="btn sm" id="lsrReport">Compte rendu</button><button class="notice-x" id="lsrX" aria-label="Masquer le bilan">×</button></div>`:'';
+      const recapH=lastEndedSession?`<div class="last-sess${lastEndedSession.exercise?' exo':''}"><span class="lsr-ic" aria-hidden="true">${lastEndedSession.exercise?uiIcon('exo',15,{cls:''}):uiIcon('check',15,{sw:3,cls:''})}</span><div class="lsr-tx"><b>${lastEndedSession.exercise?'Exercice terminé':'Session terminée'}</b> — ${esc(lastEndedSession.title)} · ${esc(fmtMs(lastEndedSession.dur))}${lsrBlocs(lastEndedSession)}</div><button class="btn sm" id="lsrReport">Compte rendu</button><button class="notice-x" id="lsrX" aria-label="Masquer le bilan">${uiIcon('x',14)}</button></div>`:'';
       const shH=sharedSessionLive()
         ?`<div class="live-sessions"><div class="ls-card"><span class="sess-dot"></span>`
           +`<div class="ls-info" data-openshared role="button" tabindex="0">`
@@ -29372,7 +29377,7 @@ function relCandidates(entity){return relCandidatesFor(entity,fiches,protocols);
 // Fieldset PARTAGÉ des deux éditeurs — même grammaire que « Documents (PDF) » : chips avec croix
 // de retrait + bouton « + Lier… » ouvrant le sélecteur filtrable (design « document existant »).
 function relFieldsetHtml(entity){
-  const chips=(entity.links||[]).map(id=>{const t=relTarget(id);return t?`<span class="rel-chip">${uiIcon(relKindOf(id)==='p'?'book':'doc',12)}${esc(t.title)||'Sans titre'}<button class="rel-x" data-relrm="${esc(id)}" aria-label="Retirer">×</button></span>`:'';}).join('');
+  const chips=(entity.links||[]).map(id=>{const t=relTarget(id);return t?`<span class="rel-chip">${uiIcon(relKindOf(id)==='p'?'book':'doc',12)}${esc(t.title)||'Sans titre'}<button class="rel-x" data-relrm="${esc(id)}" aria-label="Retirer">${uiIcon('x',14)}</button></span>`:'';}).join('');
   const n=relCandidates(entity).length;
   return `<fieldset class="field ed-card"><label>Voir aussi <span class="hint">raccourcis en lecture</span></label>
     ${chips?`<div class="rel-edit">${chips}</div>`:''}
@@ -32426,7 +32431,7 @@ function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filt
       +`<span class="cd-dur"><small>Durée</small><span id="cdDur">${Runtime.startedAt?fmtMs(Date.now()-Runtime.startedAt):'—'}</span></span></div>`
     :cdOn()
     ?`<div class="rt-head cd-top"><button type="button" class="cd-back" id="rtClose" aria-label="Replier la conduite, revenir à l’aide">${uiIcon('back',14)} Aide</button><span class="cd-tt"><b class="cd-ttl">${esc(String(f.title||'Conduite').split(' — ')[0])}</b><small class="cd-sub" id="cdSub"${cdSubTxt()?'':' hidden'}>${esc(cdSubTxt())}</small></span><span class="cd-dur"><small>Durée</small><span id="cdDur">${Runtime.startedAt?fmtMs(Date.now()-Runtime.startedAt):'—'}</span></span></div>`
-    :`<div class="rt-head">${uiIcon('stopwatch',16,{cls:'rt-ic'})}<b>Conduite</b><button class="rt-x" id="rtClose" aria-label="Replier la conduite">×</button></div>`;
+    :`<div class="rt-head">${uiIcon('stopwatch',16,{cls:'rt-ic'})}<b>Conduite</b><button class="rt-x" id="rtClose" aria-label="Replier la conduite">${uiIcon('x',14)}</button></div>`;
   /* A1204 — le mode étendu : en Cartes, le cycle et les gestes à gauche, le journal et la rangée du bas à droite ; en Frise,
      le cycle puis la frise (`cdFriseHtml`) sur toute la largeur. En lecture seule, aucun geste ne se touche (CSS `.ro`). */
   /* A1205 : le panneau en Frise ne porte plus la classe « fz », celle des boutons d'outils (`.fz` : 40 px de haut, halo
@@ -37253,7 +37258,7 @@ function forgetEditorHtml(f){
       +`<input type="text" value="${esc(stepText(u.t))}" data-fgt="${i}"${bloc?' disabled':''} placeholder="…" `
       +`aria-label="Ne pas oublier — ligne ${i+1}${bloc?' (posée sur une étape)':''}">`
       +(bloc?`<button type="button" class="ed-ic" data-edgo="${esc(u.bid)}" title="Se modifie dans « ${esc(u.src)} »" aria-label="Aller au bloc « ${esc(u.src)} » où cette ligne se modifie">→</button>`
-        :`<button type="button" class="ed-ic del" data-fgdel="${i}" aria-label="Supprimer la ligne">×</button>`)
+        :`<button type="button" class="ed-ic del" data-fgdel="${i}" aria-label="Supprimer la ligne">${uiIcon('x',14)}</button>`)
       +`</div>`;});
   const n=U.length,reste=Math.max(0,4-n);
   /* A807 : vide, le chapeau n'est qu'une invitation — ni rangée « … », ni compte 0/4, ni note de pied. */
@@ -37327,10 +37332,10 @@ function listEditor(legend,hint,key,arr,ordered,opts){opts=opts||{};const INV=LE
       /* A1311 : la valeur vit DANS la ligne d'outils (une ligne de moins à l'ouverture : 98 → 50 px au téléphone), bordée. */
       _eTools=`<span class="li-tools"><input type="text" class="li-val" data-lval="${i}" value="${esc(cr.r||'')}" placeholder="Valeur (seuil, points…)" aria-label="Valeur du critère ${i+1} (seuil, points…)">${boldBtnHtml()}`
         +(_eGr?`<button type="button" class="ed-ic crg-mv" data-egmv="${i}" title="Déplacer vers un autre groupe">Déplacer…</button>`:'')
-        +`<button type="button" class="ed-ic del" data-rm="${key}" data-idx="${i}" aria-label="Supprimer le critère">×</button></span>`;
+        +`<button type="button" class="ed-ic del" data-rm="${key}" data-idx="${i}" aria-label="Supprimer le critère">${uiIcon('x',14)}</button></span>`;
       if(_eSel){const on=_eSel.has(_eIt.id);_eCls+=on?' li-sel':'';
         _eMain=`<button type="button" class="crs-ck" role="checkbox" aria-checked="${on}" data-crck="${i}" aria-label="Sélectionner «\u00a0${esc(glMot(cr.c)||'critère '+(i+1))}\u00a0»">${uiIcon('check',14,{sw:3})}</button>`;}}}
-  return `${_eAv}<div class="li${crit?' li-vigil':''}${LI_MD.test(_tv)?' li-md':''}${_eCls}${edGrabClsL(key,i)}" data-i="${i}">${_eMain!=null?_eMain:edGrabHandleL(key,i,_src.length,_eGh?'le groupe':'la ligne')}${ordered?`<span class="li-num">${String(i+1).padStart(2,'0')}</span>`:''}<div class="li-rd" data-lrd aria-hidden="true">${liRdHtml(_tv)}</div><textarea rows="1" class="ta1" data-key="${key}" data-idx="${i}"${opts.crit?' data-critlist':''} placeholder="${_eGh?'Titre du groupe (facultatif)':'…'}" aria-label="${esc(legend)} — ${_eGh?'titre du groupe '+_eNg:'ligne '+(i+1)}"${opts.more?` aria-describedby="lm-${key}"`:''}>${esc(_tv)}</textarea>${_eAp}${_eTools!=null?_eTools:`<span class="li-tools">${boldBtnHtml()}${opts.crit?`<button type="button" class="ed-ic${crit?' vig':''}" data-lcrit="${i}" data-lkey="${key}" title="${crit?'Repère à VÉRIFIER (carte ambre : risque d’erreur — dose, dilution, voie) — toucher : normal':'Repère normal — toucher : à vérifier (carte ambre)'}">△</button>`:''}<span class="li-sp"></span><button type="button" class="ed-ic del" data-rm="${key}" data-idx="${i}" aria-label="Supprimer la ligne">×</button></span>`}${opts.note?`<input type="text" class="li-note-in" data-lnote="${i}" value="${esc((roleItems(state.draft||{},'dose')[i]||{}).note||'')}" placeholder="Préparation, dilution, administration (facultatif)" aria-label="${esc(legend)} — détail de la ligne ${i+1}">`:''}</div>${_eApres}`;},_eSlot);/* Le CHAPEAU porte son compte « n/4 » à droite du titre, et la porte dit ce qu'il RESTE :
+  return `${_eAv}<div class="li${crit?' li-vigil':''}${LI_MD.test(_tv)?' li-md':''}${_eCls}${edGrabClsL(key,i)}" data-i="${i}">${_eMain!=null?_eMain:edGrabHandleL(key,i,_src.length,_eGh?'le groupe':'la ligne')}${ordered?`<span class="li-num">${String(i+1).padStart(2,'0')}</span>`:''}<div class="li-rd" data-lrd aria-hidden="true">${liRdHtml(_tv)}</div><textarea rows="1" class="ta1" data-key="${key}" data-idx="${i}"${opts.crit?' data-critlist':''} placeholder="${_eGh?'Titre du groupe (facultatif)':'…'}" aria-label="${esc(legend)} — ${_eGh?'titre du groupe '+_eNg:'ligne '+(i+1)}"${opts.more?` aria-describedby="lm-${key}"`:''}>${esc(_tv)}</textarea>${_eAp}${_eTools!=null?_eTools:`<span class="li-tools">${boldBtnHtml()}${opts.crit?`<button type="button" class="ed-ic${crit?' vig':''}" data-lcrit="${i}" data-lkey="${key}" title="${crit?'Repère à VÉRIFIER (carte ambre : risque d’erreur — dose, dilution, voie) — toucher : normal':'Repère normal — toucher : à vérifier (carte ambre)'}">△</button>`:''}<span class="li-sp"></span><button type="button" class="ed-ic del" data-rm="${key}" data-idx="${i}" aria-label="Supprimer la ligne">${uiIcon('x',14)}</button></span>`}${opts.note?`<input type="text" class="li-note-in" data-lnote="${i}" value="${esc((roleItems(state.draft||{},'dose')[i]||{}).note||'')}" placeholder="Préparation, dilution, administration (facultatif)" aria-label="${esc(legend)} — détail de la ligne ${i+1}">`:''}</div>${_eApres}`;},_eSlot);/* Le CHAPEAU porte son compte « n/4 » à droite du titre, et la porte dit ce qu'il RESTE :
    « ＋ Rappel (1 restant) ». Le garde-fou ambre ne parle qu'AU-DELÀ de 4 — avant, le compte suffit
    et il informe sans alerter. C'est la différence entre un plafond qu'on voit approcher et une
    remontrance qu'on subit. */
@@ -37620,7 +37625,7 @@ function boldBtnHtml(){return '<button type="button" class="ed-ic" data-bold ari
 // `mdLink` (référence) : chaque document se lie dans le texte — toucher, ou glisser vers le champ.
 function attFieldsetHtml(entity,mdLink){
   return `<fieldset class="field ed-card"><label>Documents (PDF) <span class="hint">protocoles, recommandations — lisibles hors ligne</span></label>
-      ${supportsAttachments()?`${(entity.docs||[]).map((a,i)=>`<div class="att-erow"><span class="att-ico">${uiIcon('doc',15)}</span><input type="text" data-attname="${i}" value="${esc(a.name)}" aria-label="Nom du document" placeholder="Nom du document"><span class="att-ix" data-ixstate="${esc(a.id)}"></span><span class="att-size">${fmtBytes(a.size)}</span>${mdLink?`<button type="button" class="ed-ic" data-attlink="${i}" draggable="true" aria-label="Lier « ${esc(a.name)} » dans le texte" title="Lier dans le texte, au curseur — ou glisser vers le texte">${uiIcon('link',16)}</button>`:''}<button type="button" class="ed-ic del" data-attrm="${i}" aria-label="Retirer le document">×</button></div>`).join('')}
+      ${supportsAttachments()?`${(entity.docs||[]).map((a,i)=>`<div class="att-erow"><span class="att-ico">${uiIcon('doc',15)}</span><input type="text" data-attname="${i}" value="${esc(a.name)}" aria-label="Nom du document" placeholder="Nom du document"><span class="att-ix" data-ixstate="${esc(a.id)}"></span><span class="att-size">${fmtBytes(a.size)}</span>${mdLink?`<button type="button" class="ed-ic" data-attlink="${i}" draggable="true" aria-label="Lier « ${esc(a.name)} » dans le texte" title="Lier dans le texte, au curseur — ou glisser vers le texte">${uiIcon('link',16)}</button>`:''}<button type="button" class="ed-ic del" data-attrm="${i}" aria-label="Retirer le document">${uiIcon('x',14)}</button></div>`).join('')}
       ${upDropHtml('pdf','addPdf','Ajouter un PDF ('+fmtBytes(MAX_PDF_BYTES)+' max)')}
       ${(()=>{const n=pdfCatalog(entity).length;return n?`<button class="add-line" id="attAddBtn">+ Joindre un document existant (${n} disponible${n>1?'s':''})…</button>`:'';})()}`
       :`<p class="hint">Ce navigateur ne permet pas de stocker des documents hors ligne — ouvrez l’app dans un navigateur récent (ou installez-la sur l’écran d’accueil) pour joindre des PDF.</p>`}</fieldset>`;}
@@ -38272,7 +38277,7 @@ function jalonEditor(b){
   const exs=(f.excursions||[]).filter(c=>c&&c.label&&c.target);
   const rows=js.map((j,i)=>{
     const goSel=exs.length?`<select data-jlgo="${i}" aria-label="Renvoi du jalon vers une complication (facultatif)"><option value="">sans renvoi</option>${exs.map(c=>`<option value="${esc(c.target)}"${c.target===j.go?' selected':''}>⚡ ${esc(c.label||'Complication')}</option>`).join('')}</select>`:'';
-    return `<div class="jl-edit"><div class="jl-e1"><select data-jlsrc="${i}" aria-label="Ce que compte le jalon"><option value="pass"${j.at!=='count'?' selected':''}>Passages du bloc</option>${cns.map(c=>`<option value="${esc(c.id)}"${j.at==='count'&&c.id===j.counter?' selected':''}>${esc(tmLabelParts(c.label).name||'Compteur')}</option>`).join('')}</select><span class="jl-ge" aria-hidden="true">≥</span>${numStpHtml('data-jlstep',i,j.n,'Seuil du jalon')}<button type="button" class="ed-ic del" data-jldel="${i}" aria-label="Supprimer ce jalon">×</button></div><input type="text" data-jltx="${i}" value="${esc(j.text)}" maxlength="140" placeholder="ex. 3 CEE sans RACS — envisager une FV réfractaire" aria-label="Texte du jalon (mis en avant au seuil, registre ambre)">${goSel}</div>`;}).join('');
+    return `<div class="jl-edit"><div class="jl-e1"><select data-jlsrc="${i}" aria-label="Ce que compte le jalon"><option value="pass"${j.at!=='count'?' selected':''}>Passages du bloc</option>${cns.map(c=>`<option value="${esc(c.id)}"${j.at==='count'&&c.id===j.counter?' selected':''}>${esc(tmLabelParts(c.label).name||'Compteur')}</option>`).join('')}</select><span class="jl-ge" aria-hidden="true">≥</span>${numStpHtml('data-jlstep',i,j.n,'Seuil du jalon')}<button type="button" class="ed-ic del" data-jldel="${i}" aria-label="Supprimer ce jalon">${uiIcon('x',14)}</button></div><input type="text" data-jltx="${i}" value="${esc(j.text)}" maxlength="140" placeholder="ex. 3 CEE sans RACS — envisager une FV réfractaire" aria-label="Texte du jalon (mis en avant au seuil, registre ambre)">${goSel}</div>`;}).join('');
   return rows;}
 /* A377 — « ce que fait la coche » (ligne) et « minuteur du bloc ». Rien si la fiche n'a ni minuteur
    ni compteur (aucun contrôle mort) ; migrate rejette ce qui pend. */
@@ -38526,7 +38531,7 @@ main.addEventListener('focusout',e=>{const li=e.target.closest('.blk .li');if(li
    « Bloc de départ » vivent dans « Options du bloc ». */
 function blkTopHtml(b,badge,ph,al){
   return `<div class="blk-top">${badge}<textarea rows="1" class="ta1" data-bf="title" placeholder="${ph}" aria-label="${al}">${esc(b.title)}</textarea>${blkInLoop(state.draft,b.id)?'<span class="blk-loop" title="Le parcours revient à ce bloc">'+pic('loop')+' Se répète</span>':''}<button class="mini grab" draggable="true" data-grab="b:${esc(b.id)}" aria-label="Déplacer ce bloc" title="Déplacer le bloc — glissez-le, ou touchez puis touchez la destination">${uiIcon('grip',18,{sw:3})}</button></div>`;}
-function blockEditor(b,blocks){if(b.kind==='decision'){return `<div class="blk blk-dec${edGrabCls('b',b.id)}" data-bid="${esc(b.id)}">${blkTopHtml(b,'<span class="blk-n dec" aria-hidden="true">'+pic('dia')+'</span>','Titre (ex. Réévaluation)','Titre de la décision')}<div class="sub">Question</div><input type="text" data-bf="question" value="${esc(b.question)}" placeholder="ex. Réponse à l’adrénaline ?" aria-label="Question posée"><div class="sub">Réponses → bloc cible</div>${(b.options.length?b.options:[{label:'',target:''}]).map((o,i)=>`<div class="optedit" data-oi="${i}"><input type="text" data-of="label" value="${esc(o.label)}" placeholder="ex. Oui" aria-label="Libellé de la réponse ${i+1}">${targetSelect(blocks,b.id,o.target,o.label||'')}<button type="button" class="ed-ic del" data-optdel="${i}" aria-label="Supprimer la réponse">×</button></div>`).join('')}<button class="add-line" data-addopt>+ Ajouter une réponse</button>${blkOptsHtml(b,blocks)}${BLK_DEL}</div>`;}
+function blockEditor(b,blocks){if(b.kind==='decision'){return `<div class="blk blk-dec${edGrabCls('b',b.id)}" data-bid="${esc(b.id)}">${blkTopHtml(b,'<span class="blk-n dec" aria-hidden="true">'+pic('dia')+'</span>','Titre (ex. Réévaluation)','Titre de la décision')}<div class="sub">Question</div><input type="text" data-bf="question" value="${esc(b.question)}" placeholder="ex. Réponse à l’adrénaline ?" aria-label="Question posée"><div class="sub">Réponses → bloc cible</div>${(b.options.length?b.options:[{label:'',target:''}]).map((o,i)=>`<div class="optedit" data-oi="${i}"><input type="text" data-of="label" value="${esc(o.label)}" placeholder="ex. Oui" aria-label="Libellé de la réponse ${i+1}">${targetSelect(blocks,b.id,o.target,o.label||'')}<button type="button" class="ed-ic del" data-optdel="${i}" aria-label="Supprimer la réponse">${uiIcon('x',14)}</button></div>`).join('')}<button class="add-line" data-addopt>+ Ajouter une réponse</button>${blkOptsHtml(b,blocks)}${BLK_DEL}</div>`;}
   const rev=b.kind==='review';   // A396 : une revue s'édite comme un bloc — titre, hypothèses, réglages — sans suite ni options
   return `<div class="blk${rev?' blk-rev':''}${edGrabCls('b',b.id)}" data-bid="${esc(b.id)}">${blkTopHtml(b,rev?`<span class="blk-n rev" aria-hidden="true">${uiIcon('grid',14)}</span>`:`<span class="blk-n" aria-hidden="true">${(blocks||[]).filter(x=>x&&x.kind!=='review').indexOf(b)+1}</span>`,rev?'Titre (ex. Rechercher les causes réversibles (4H / 4T))':'Titre (ex. Mesures immédiates)',rev?'Titre de la revue':'Titre du bloc')}<div class="sub">${rev?'Hypothèses':'Étapes'}</div>${(stepsOf(b).length?stepsOf(b):['']).map((s,i)=>`${(state.edGrab&&state.edGrab.kind==='s')?edDrop('b:'+b.id+':'+i,i===0?'Poser en tête':'Poser ici',edGrabIsCrit()&&state.edGrab.bid!==b.id):''}<div class="li${((bItems(b)[i]||{}).expect||'').trim()?' has-exp':''}${edGrabCls('s',b.id,i)}" data-si="${i}"><button class="mini grab li-grab" draggable="true" data-grab="s:${i}" aria-label="Déplacer l’étape ${i+1}" title="Déplacer — glissez, ou touchez puis touchez la destination">${uiIcon('grip',18,{sw:3})}</button><span class="li-fw"><textarea rows="1" class="ta1" data-sf placeholder="${rev?'Hypothèse…':'Nouvelle étape…'}" aria-label="Étape ${i+1} — ce qui se prononce"${(bItems(b)[i]||{}).review?' readonly':''}>${esc((bItems(b)[i]||{}).do||'')}</textarea></span>${stepSetBtn(b,i,s)}<textarea rows="1" class="li-exp ta1" data-sx="${i}" placeholder="${rev?'indice (facultatif)':'réponse attendue (facultatif)'}" aria-label="Étape ${i+1} — réponse attendue (facultatif)"${(bItems(b)[i]||{}).review?' hidden':''}>${esc((bItems(b)[i]||{}).expect||'')}</textarea>${edStepSum(state.draft||{},bItems(b)[i],s)}${(()=>{const nt=stepNote(s);return nt?`<span class="li-note" role="status">△ <b>Relecture</b> — ${esc(nt)}</span>`:'';})()}</div>`).join('')}${(state.edGrab&&state.edGrab.kind==='s')?edDrop('b:'+b.id+':'+(stepsOf(b).length||0),'Poser en fin',edGrabIsCrit()&&state.edGrab.bid!==b.id):''}<p class="nf-guard" data-stepguard role="status">${stepGuardTxt(stepsOf(b),'bloc')}</p><button class="add-line" data-addstep>+ Ajouter ${rev?'une hypothèse':'une étape'}</button>${rev?'':`<div class="sub">Étape suivante</div>${targetSelect(blocks,b.id,b.next)}${blkOptsHtml(b,blocks)}`}${BLK_DEL}</div>`;}
 /* ═══ A938 — MINUTEURS, COMPTEURS, COMPLICATIONS : UNE RANGÉE RÉSUMÉE, UNE FEUILLE DE RÉGLAGES ═══════════════════
@@ -42383,9 +42388,9 @@ function crtSrvEstim(S,P,K,p){const lit=IA_PDF_OK.indexOf(p)>=0,ok=S.fics.filter
   return iaEstimTok(iaDemandeEcrire(K?'p':'a',{cons:S.cons,app:true}).length+src,ok.reduce((a,x)=>a+(x.kind==='pdf'&&x.b64?+x.pages||0:0),0),ok.filter(x=>x.kind!=='pdf'&&x.b64).length,lit);}
 function crtSrvHtml(){const S=_crtSrv,p=ia.srv.p,K=_crtIa==='proto',P=K?null:crtSrvProto();   // A1288 : K, un protocole à écrire
   const lit=IA_PDF_OK.indexOf(p)>=0;
-  const rows=S.fics.map((x,i)=>`<div class="crt-it"><span class="crt-fb" aria-hidden="true">${x.kind==='pdf'?'PDF':'IMG'}</span><span class="crt-itx"><span class="crt-itn">${esc(x.n)}</span><span class="crt-d">${x.lit?'lecture…':x.err?'△ '+esc(x.err):x.kind==='pdf'?nb(x.pages,'page')+' · '+fmtBytes(x.size):fmtBytes(x.size)+(lit?'':' · '+esc(iaNom(p))+' ne lit pas les images')}</span></span><button type="button" class="crt-x" data-crtfx="${i}" aria-label="Retirer ${esc(x.n)}">×</button></div>`).join('');
+  const rows=S.fics.map((x,i)=>`<div class="crt-it"><span class="crt-fb" aria-hidden="true">${x.kind==='pdf'?'PDF':'IMG'}</span><span class="crt-itx"><span class="crt-itn">${esc(x.n)}</span><span class="crt-d">${x.lit?'lecture…':x.err?'△ '+esc(x.err):x.kind==='pdf'?nb(x.pages,'page')+' · '+fmtBytes(x.size):fmtBytes(x.size)+(lit?'':' · '+esc(iaNom(p))+' ne lit pas les images')}</span></span><button type="button" class="crt-x" data-crtfx="${i}" aria-label="Retirer ${esc(x.n)}">${uiIcon('x',14)}</button></div>`).join('');
   let pr='';if(P){const Sx=aideIaProtoSrc(P,S.proto.ch),C=Sx.C;
-    pr=`<div class="crt-it"><span class="crt-fb" aria-hidden="true">${uiIcon('book',16)}</span><span class="crt-itx"><span class="crt-itn">${esc(P.title||'Sans titre')}</span><span class="crt-d">${S.proto.ch>=0&&C[S.proto.ch]?'Chapitre « '+esc(C[S.proto.ch].t)+' »':'Tout le protocole'} · ${mdNb(Sx.md.length)} caractères</span></span><button type="button" class="crt-x" data-crtpx aria-label="Retirer le protocole">×</button></div>`;}
+    pr=`<div class="crt-it"><span class="crt-fb" aria-hidden="true">${uiIcon('book',16)}</span><span class="crt-itx"><span class="crt-itn">${esc(P.title||'Sans titre')}</span><span class="crt-d">${S.proto.ch>=0&&C[S.proto.ch]?'Chapitre « '+esc(C[S.proto.ch].t)+' »':'Tout le protocole'} · ${mdNb(Sx.md.length)} caractères</span></span><button type="button" class="crt-x" data-crtpx aria-label="Retirer le protocole">${uiIcon('x',14)}</button></div>`;}
   const C=P?aideIaProtoSrc(P,S.proto.ch).C:[];
   const dl=S.dest.lib?libName(S.dest.lib)||'Bibliothèque partagée':'Perso',dc=S.dest.cat&&S.dest.cat!==IMP_KEEP?catName(S.dest.cat):'';
   const vide=!S.fics.length&&!P,cap=ia.cap,used=iaUsed();
@@ -43171,7 +43176,7 @@ function catMgrRowsHtml(scp){
     return P.map(x=>x.h).join('')+`<details class="cm-vides" ${foldAttr('cmv'+(scp||''))}><summary><span>Sans élément · ${V.length}</span><span class="su-aff" aria-hidden="true"></span></summary>${V.map(x=>x.h).join('')}</details>`;})(
   scoped.map(c=>{const n=catCount(c.id,scp),col=safeColor(c.color),open=catPickKey===cle(c);
     const conf=catDelId===cle(c)?`<div class="cm-confirm">${n?`<p>« ${esc(c.name)} » contient <b>${n}</b> élément${n>1?'s':''}. Choisissez où déplacer ${n>1?'ces éléments':'cet élément'} avant de supprimer la catégorie :</p><select data-movesel><option value="">Laisser sans catégorie</option>${scoped.filter(x=>x.id!==c.id).map(x=>`<option value="${esc(x.id)}">Déplacer vers « ${esc(x.name)} »</option>`).join('')}</select>`:`<p>Supprimer « ${esc(c.name)} » ? (catégorie vide)</p>`}<div class="cm-cact"><button class="btn danger sm" data-confdel="${esc(c.id)}">${n?'Déplacer puis Supprimer':'Supprimer'}</button><button class="btn sm" data-canceldel>Annuler</button></div></div>`:'';
-    return {vide:!n&&!open&&!conf,h:`<div class="cm-row${open?' open':''}${conf?' ask':''}" data-cid="${esc(c.id)}" data-cscope="${esc(scp||'')}"><div class="cm-top"><button type="button" class="cm-dot" data-pick="${esc(c.id)}" aria-expanded="${open?'true':'false'}" aria-label="Couleur de « ${esc(c.name)} »"><span style="background:${col}"></span></button><input class="cm-name" data-cname value="${esc(c.name)}" aria-label="Nom de la catégorie"><span class="cm-count">${n} élément${n>1?'s':''}</span><button class="cm-del" data-askdel="${esc(c.id)}" aria-label="Supprimer">×</button></div>${catRegHtml(col)}${open?catPickHtml(c,scp):''}${conf}</div>`};
+    return {vide:!n&&!open&&!conf,h:`<div class="cm-row${open?' open':''}${conf?' ask':''}" data-cid="${esc(c.id)}" data-cscope="${esc(scp||'')}"><div class="cm-top"><button type="button" class="cm-dot" data-pick="${esc(c.id)}" aria-expanded="${open?'true':'false'}" aria-label="Couleur de « ${esc(c.name)} »"><span style="background:${col}"></span></button><input class="cm-name" data-cname value="${esc(c.name)}" aria-label="Nom de la catégorie"><span class="cm-count">${n} élément${n>1?'s':''}</span><button class="cm-del" data-askdel="${esc(c.id)}" aria-label="Supprimer">${uiIcon('x',14)}</button></div>${catRegHtml(col)}${open?catPickHtml(c,scp):''}${conf}</div>`};
   }))
   +(scoped.length?'':'<p class="cm-none">Aucune catégorie pour le moment.</p>')
   +'</div></section>';}
@@ -45958,7 +45963,7 @@ function admCompteBody(u){const D=_admD,mem=_adm.mem[u.user_id],c=admCat(u),moi=
     +`<div class="adm-urow"><span id="admCrLbl">Peut créer des bibliothèques<small>${esc(crSub)}</small></span>${u.is_admin?'':swHtml(u.can_create,'data-admcreate data-admk="cr" aria-labelledby="admCrLbl"')}</div></div>`;
   const libsFree=(D.libs||[]).filter(l=>!(mem||[]).some(m=>m.library_id===l.id));
   h+=admSh('Bibliothèques',mem&&mem.length,false,mem&&mem.length?'rôle modifiable sur place':'')+'<div class="acct-card acct-list">'
-    +(!mem?`<p class="adm-hint">${_adm.memErr===u.user_id?'Adhésions indisponibles pour le moment — rouvrez ce compte pour réessayer.':'Chargement…'}</p>`:mem.length?mem.map(m=>`<div class="mem-row"><div class="mem-info"><span class="mem-email">${esc(m.name||'')}</span></div><div class="mem-act"><select data-admrole="${esc(m.library_id)}" data-admk="role-${esc(m.library_id)}" aria-label="${esc('Rôle dans '+(m.name||''))}">${roleOptions(m.role)}</select><button type="button" class="mini del" data-admrm="${esc(m.library_id)}" data-admk="rm-${esc(m.library_id)}" aria-label="${esc('Retirer de '+(m.name||''))}">×</button></div></div>`).join('')
+    +(!mem?`<p class="adm-hint">${_adm.memErr===u.user_id?'Adhésions indisponibles pour le moment — rouvrez ce compte pour réessayer.':'Chargement…'}</p>`:mem.length?mem.map(m=>`<div class="mem-row"><div class="mem-info"><span class="mem-email">${esc(m.name||'')}</span></div><div class="mem-act"><select data-admrole="${esc(m.library_id)}" data-admk="role-${esc(m.library_id)}" aria-label="${esc('Rôle dans '+(m.name||''))}">${roleOptions(m.role)}</select><button type="button" class="mini del" data-admrm="${esc(m.library_id)}" data-admk="rm-${esc(m.library_id)}" aria-label="${esc('Retirer de '+(m.name||''))}">${uiIcon('x',14)}</button></div></div>`).join('')
       :'<p class="adm-hint">Membre d’aucune bibliothèque partagée.</p>')
     +(mem&&c!=='pending'&&c!=='rejected'&&libsFree.length?`<button type="button" class="catmenu-new" data-admaddlib data-admk="addlib">${uiIcon('plus',16,{sw:2.4})}Ajouter à une bibliothèque…</button>`:'')+'</div>';
   const crees=(D.libs||[]).filter(l=>l.creator&&l.creator===u.email);
@@ -46810,7 +46815,7 @@ function tagsPrefHtml(){
   const rows=T.map(t=>`<div class="tg-row">`
     +`<input class="tg-l" data-tgl="${esc(t.k)}" value="${esc(t.l)}" maxlength="40" aria-label="Libellé de l’étiquette">`
     +`<input class="tg-a" data-tga="${esc(t.k)}" value="${esc((t.a||[]).join(', '))}" maxlength="200" placeholder="abréviations, séparées par des virgules" aria-label="Alias de l’étiquette">`
-    +`<button type="button" class="tg-del" data-tgdel="${esc(t.k)}" aria-label="Supprimer l’étiquette ${esc(t.l)}">×</button></div>`).join('');
+    +`<button type="button" class="tg-del" data-tgdel="${esc(t.k)}" aria-label="Supprimer l’étiquette ${esc(t.l)}">${uiIcon('x',14)}</button></div>`).join('');
   return `<div class="auth-stats-h gh" style="margin-top:14px">Vocabulaire du journal<span class="gh-n">${T.length}</span></div>
     <div class="acct-card"><div class="tg-list">${rows||'<p class="empty-line">Aucune étiquette pour l’instant.</p>'}</div>
     ${T.length<TAG_MAX?'<button type="button" class="btn sm tg-add" id="tgAdd">'+uiIcon('plus',16,{sw:2.4})+'Nouvelle étiquette</button>':''}</div>
@@ -51506,7 +51511,7 @@ async function renderMembers(){const body=document.getElementById('membersBody')
   const horsAdh=!roleOf(_memLib)&&myIsAppAdmin,inf=_admLibs[_memLib];if(horsAdh&&inf){nFi=+inf.aids||0;nPr=+inf.protocols||0;}
   const emailIni=e=>String(e||'?').trim().slice(0,2).toUpperCase()||'?';
   _libNameOrig=(libName(_memLib)||'').trim();
-  const memRow=m=>`<div class="mem-row"><div class="mem-avatar">${esc(emailIni(m.email))}</div><div class="mem-info"><span class="mem-email">${esc(m.email)}${m.user_id===me?' <span class="mem-you">(vous)</span>':''}</span></div><div class="mem-act">${m.user_id===me||!isAdmin?`<span class="ro-badge">${ROLE_FR[m.role]||esc(m.role)}</span>`:`<select data-role="${esc(m.user_id)}" aria-label="Rôle de ${esc(m.email)}">${roleOptions(m.role)}</select><button class="mini del" data-remove="${esc(m.user_id)}" title="${m.pending?'Retirer l’invitation':'Retirer de la bibliothèque'}" aria-label="${m.pending?'Retirer l’invitation de':'Retirer'} ${esc(m.email)}">×</button>`}</div></div>`;
+  const memRow=m=>`<div class="mem-row"><div class="mem-avatar">${esc(emailIni(m.email))}</div><div class="mem-info"><span class="mem-email">${esc(m.email)}${m.user_id===me?' <span class="mem-you">(vous)</span>':''}</span></div><div class="mem-act">${m.user_id===me||!isAdmin?`<span class="ro-badge">${ROLE_FR[m.role]||esc(m.role)}</span>`:`<select data-role="${esc(m.user_id)}" aria-label="Rôle de ${esc(m.email)}">${roleOptions(m.role)}</select><button class="mini del" data-remove="${esc(m.user_id)}" title="${m.pending?'Retirer l’invitation':'Retirer de la bibliothèque'}" aria-label="${m.pending?'Retirer l’invitation de':'Retirer'} ${esc(m.email)}">${uiIcon('x',14)}</button>`}</div></div>`;
   /* A1021 (planche 20) : la phrase sous l'interrupteur décrit la position où il EST — allumé, elle commençait par
      « Éteint : … ». */
   const iaDit=aiOk?(isAdmin?'Allumé : ses éléments peuvent partir vers l’IA de chaque membre, selon ses propres réglages.':'L’IA de chaque membre peut lire ses éléments, selon ses propres réglages.')
