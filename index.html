@@ -327,7 +327,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f4f5f7">
-<!-- A370 : barre d’état iOS « black-translucent », UNE SEULE fois (le contenu passe sous l’heure, l’app peint la zone sûre elle-même). Le style « default » d’A368 n’a JAMAIS été en vigueur : une seconde balise black-translucent, plus bas dans le <head>, l’emportait — retirée ici. Contre le verre flou d’iOS 27, c’est le SOL opaque fixé sous l’heure (body::before, § chrome étroit) qui compte : WebKit sonde le bord haut (LocalFrameView::fixedContainerEdges — un fixé opaque ≥ 90 % de large, > 10 px de haut) et, s’il en trouve un, colore la bande de l’heure de sa couleur au lieu de la flouter. -->
+<!-- A370 : barre d’état iOS « black-translucent », UNE SEULE fois (le contenu passe sous l’heure, l’application peint la zone sûre elle-même). Le style « default » d’A368 n’a JAMAIS été en vigueur : une seconde balise black-translucent, plus bas dans le <head>, l’emportait — retirée ici. Contre le verre flou d’iOS 27, c’est le SOL opaque fixé sous l’heure (body::before, § chrome étroit) qui compte : WebKit sonde le bord haut (LocalFrameView::fixedContainerEdges — un fixé opaque ≥ 90 % de large, > 10 px de haut) et, s’il en trouve un, colore la bande de l’heure de sa couleur au lieu de la flouter. -->
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!-- Referrer-Policy en <meta> : c'est le SEUL des cinq en-têtes de `_headers` qui ait un
      équivalent balise, donc le seul récupérable là où `_headers` est ignoré (GitHub Pages,
@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-PCyCEFnBYXdoWCiUSDv0BANVgiXZhCWqmXYdoGGmhrg='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-oX5Z/yVddmQ7hu99VkSXJ0aOwg36dRPZCV2xmDue4QE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3913,6 +3913,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ap-prog i.c{background:var(--act)}
   .ap-el{margin:0 0 2px;font-size:var(--t-meta);font-weight:600;line-height:1.3;color:var(--ink-2);overflow-wrap:anywhere}
   .ap-run .ap-q:not(.ap-cas){font-size:var(--t-step-l);font-weight:700;line-height:1.3;letter-spacing:-.01em}
+  .ap-run .ap-fq{font-size:var(--t-step);hyphens:manual}   /* le terme « en face » tient dans sa demi-colonne : au corps d'une étape, coupé aux espaces seulement */
   .ap-run .ap-q:not(.ap-cas,.ap-fq){margin:8px 0 16px}
   .ap-run .ap-in{min-height:44px}
   .ap-run .ap-foot>.btn.primary:only-child{flex:1 1 100%;min-height:56px}
@@ -12583,7 +12584,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
        le plus long). Hiérarchie action > statut > métadonnées. -->
   <footer class="tools" id="appFooter">
     <div class="tools-actions">
-    <button class="tlink" id="installBtn"><span class="stg-ic" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6"/><path d="M4 21h16"/></svg></span>Installer l’app</button>
+    <button class="tlink" id="installBtn"><span class="stg-ic" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6"/><path d="M4 21h16"/></svg></span>Installer l’application</button>
     <!-- (« Importer » a déménagé dans le dialogue Créer — méthode « Importer un fichier .json ».) -->
     <!-- « Exporter tout » et la taille du texte vivent désormais dans la fenêtre COMPTE (V5) :
          « Exporter mes données » + sélecteur S/M/L/XL, préférences par utilisateur. -->
@@ -12942,7 +12943,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   <h3 id="welcomeModalTitle" class="wl-t">Les bons gestes, cochés au bon moment.</h3>
   <p class="wl-p">Parcours de crise à cocher, protocoles à relire : vos aides se déroulent avec le chrono et les minuteurs sous les yeux. Hors ligne, sur cet appareil.</p>
   <!-- Ce qui ne se déduit pas de l'usage (J0-D5) : la responsabilité du contenu (§ 2) et la promesse de confidentialité. -->
-  <p class="wl-p wl-p2"><strong>Vous rédigez, vous validez.</strong> L’app ne contient aucun protocole imposé : vous restez responsable du contenu clinique. <strong>Sans compte, rien ne quitte cet appareil.</strong></p>
+  <p class="wl-p wl-p2"><strong>Vous rédigez, vous validez.</strong> L’application ne contient aucun protocole imposé : vous restez responsable du contenu clinique. <strong>Sans compte, rien ne quitte cet appareil.</strong></p>
   <div class="wl-act">
     <button class="btn primary wl-btn" id="welcomeSeed">Découvrir avec 2 exemples</button>
     <!-- A908 : « Me connecter » devient la deuxième porte, et dit qu'elle est facultative — sans ce mot, un bouton plein
@@ -13224,11 +13225,11 @@ function openSpaceDb(name){return new Promise((res,rej)=>{let req;try{req=indexe
   // Un VIEIL onglet encore ouvert bloque la migration de version : on le dit clairement au lieu de
   // laisser le timeout ci-dessous faire retomber EN SILENCE sur le repli KV (bibliothèque qui
   // semblerait vide). L'ouverture reprendra dès que l'autre onglet sera fermé/rechargé.
-  req.onblocked=()=>{try{toast('⚠ Fermez les autres onglets de l’application puis rechargez cette page (mise à jour du stockage en attente).',9000);}catch(e){}};
+  req.onblocked=()=>{try{toast('⚠ Fermez les autres onglets de l’application, puis rechargez cette page.',9000);}catch(e){}};
   req.onsuccess=()=>{const db=req.result;
     // Une FUTURE migration demandée par un autre onglet : on libère la base (sinon c'est nous qui
     // bloquerions) et on invite à recharger.
-    db.onversionchange=()=>{try{db.close();}catch(e){}try{toast('Application mise à jour dans un autre onglet — rechargez cette page.');}catch(e){}};
+    db.onversionchange=()=>{try{db.close();}catch(e){}try{toast('Application mise à jour dans un autre onglet : rechargez cette page.');}catch(e){}};
     res(db);};
   req.onerror=()=>rej(req.error||new Error('idb'));setTimeout(()=>rej(new Error('idb-timeout')),1500);});}
 // Promisification d'une requête IndexedDB : motif unique de TOUTES les méthodes simples d'IDB
@@ -15480,7 +15481,7 @@ function pinBlocked(id){const x=fiches.concat(protocols).find(e=>e.id===id)||[st
 function togglePin(id){const i=pins.indexOf(id);
   if(i<0&&pinBlocked(id)){toast('Un brouillon ne s’épingle pas en accès direct — passez-le à « À relire » ou « Validée ».',5000,true);return;}
   /* A708 : au plafond on REFUSE (comme les collections, A660) — la 51ᵉ épingle chassait la plus ancienne sans un mot. */
-  if(i<0&&pins.length>=50){toast('⚠ 50 éléments au plus en accès direct : retirez-en un d’abord.',6000,true);return;}
+  if(i<0&&pins.length>=50){toast('50 éléments au plus en accès direct : retirez-en un d’abord.',6000,true);return;}
   if(i>=0)pins.splice(i,1);else pins.unshift(id);pins=pins.slice(0,50);
   try{localStorage.setItem(spaceKey('ac-pins'),JSON.stringify(pins));}catch(e){}
   schedulePrefsPush();}   // marque le document perso « à pousser » et programme une synchro
@@ -15540,7 +15541,7 @@ function sanitizeSuiviItem(x){if(!x||typeof x!=='object')return null;sansPiege(x
 function sanitizeSuivi(a){const seen=new Set(),out=[];
   (Array.isArray(a)?a:[]).slice(-SUIVI_MAX).forEach(x=>{const o=sanitizeSuiviItem(x);if(o&&!seen.has(o.id)){seen.add(o.id);out.push(o);}});return out;}
 let suivi=[];try{suivi=sanitizeSuivi(JSON.parse(localStorage.getItem(spaceKey('ac-suivi'))||'[]'));}catch(e){}
-function suiviSave(){try{localStorage.setItem(spaceKey('ac-suivi'),JSON.stringify(suivi));}catch(e){toast('⚠ Stockage saturé : suivi non enregistré.',6000,true);}
+function suiviSave(){try{localStorage.setItem(spaceKey('ac-suivi'),JSON.stringify(suivi));}catch(e){toast('⚠ Plus de place sur cet appareil : suivi non enregistré.',6000,true);}
   if(Auth.signedIn())Sync.schedule();}
 // Visible ici : le perso, et l'équipe des seules bibliothèques dont on est membre (accès retiré → plus rien).
 const suiviVisible=x=>!x.del&&(!x.lib||myLibraries.some(l=>l.id===x.lib));
@@ -15685,7 +15686,7 @@ function suiviEdSave(){suiviEdRead();const e=_svEd;
   if(e.k==='task'&&e.type==='fusion'&&!e.ref){toast('Choisissez l’aide ou le protocole avec lequel fusionner.',3500,true);return;}
   const o={id:e.id,ent:e.ent,k:e.k,lib:e.lib||null,body:e.body.trim(),author:e.author||suiviAuthor()};
   if(e.k==='task')o.t={type:e.type,ref:(e.type==='fusion'||e.type==='confronter')?e.ref:'',refTxt:e.type==='confronter'&&!e.ref?e.refTxt.trim():'',prio:e.prio,due:e.due,done:e.old?e.old.t.done:0,by:e.old?e.old.t.by:''};
-  suiviPut(o);suiviEdClose();suiviRepaint();toast(e.old?'Enregistré.':(e.k==='task'?'Tâche ajoutée':'Note ajoutée')+(o.lib?' pour l’équipe.':' — visible par vous seulement.'),3000,true);}
+  suiviPut(o);suiviEdClose();suiviRepaint();toast(e.old?'Enregistré.':(e.k==='task'?'Tâche ajoutée':'Note ajoutée')+(o.lib?' pour l’équipe.':' pour vous.'),3000,true);}
 function suiviEdClose(){_svEd=null;suiviEdModal.classList.remove('on');}
 const suiviEdModal=document.getElementById('suiviEdModal'),suiviModal=document.getElementById('suiviModal'),suiviBlkModal=document.getElementById('suiviBlkModal');
 bindModalDismiss(suiviBlkModal,()=>suiviBlkModal.classList.remove('on'));
@@ -15806,7 +15807,7 @@ function collForget(id){let ch=false;colls.forEach(c=>{const k=c.ids.indexOf(id)
 /* A660 : au plafond de `sanitizeColls`, on REFUSE — la 51ᵉ se créait, puis disparaissait au rechargement. */
 const COLL_MAX=50;
 function collFull(){if(colls.length<COLL_MAX)return false;
-  toast('⚠ '+COLL_MAX+' collections au plus : supprimez-en une avant d’en créer une autre.',7000,true);return true;}
+  toast(COLL_MAX+' collections au plus : supprimez-en une avant d’en créer une autre.',7000,true);return true;}
 function collNew(name,ids){const c={id:uid('k'),name:sstr(name,60).trim()||'Collection',ids:[...new Set(ids||[])].slice(0,300)};
   colls.push(c);colls.sort(collCmp);collsSave();return c;}
 // Les éléments d'une collection qui existent sur l'appareil — les autres sont « indisponibles » (accès perdu, supprimés).
@@ -15928,7 +15929,7 @@ let _veilleCfg0=veilleCfg(veille);
    en le voyant. La date d'un changement est donc l'heure d'ici, ou celle de l'état remplacé plus un — la plus grande. */
 const etatTic=p=>Math.max(Date.now(),(p||0)+1);
 function veilleSave(){const c=veilleCfg(veille);if(c!==_veilleCfg0){_veilleCfg0=c;veille.cu=etatTic(veille.cu);etatDirty('veille');}
-  try{localStorage.setItem(spaceKey(VEILLE_KEY),JSON.stringify(veille));}catch(e){toast('⚠ Stockage saturé : veille non enregistrée.',6000,true);}}
+  try{localStorage.setItem(spaceKey(VEILLE_KEY),JSON.stringify(veille));}catch(e){toast('⚠ Plus de place sur cet appareil : veille non enregistrée.',6000,true);}}
 // Jamais sur un poste partagé (A647) : ni recherche depuis l'ordinateur d'un service, ni état de lecture laissé derrière soi.
 const veilleOn=()=>!linkShared();
 /* A1025 : `veilleOn` dit que la veille EXISTE sur cet appareil ; `veilleActive`, qu'on l'a ACTIVÉE. Tout ce qui envoie
@@ -16441,7 +16442,7 @@ function veilleFxResteHtml(vide){const srcs=Object.keys(VEILLE_FX).filter(veille
 /* A1025 — TANT QUE LA VEILLE N'EST PAS ACTIVÉE, LA PAGE EST UNE CARTE : ce qui partira, le bouton, et la promesse. Ni
    onglets d'état, ni encadrés vides, ni « n élément à régler », ni paragraphe du bas (planche 1, variante A).
    FORMES ÉCARTÉES : B (garder l'envoi d'office et corriger la phrase de la bienvenue), C (attendre une aide validée). */
-function veilleOffHtml(){return `<div class="vl-off"><h3 class="vl-off-t">Suivre ce qui paraît sur vos aides</h3><p class="vl-off-p">L’app interroge PubMed avec les mots du titre de chaque aide (et, pour un protocole à plusieurs sujets, ses titres de sections), et lit les listes de la HAS et de la revue de la SFMU. Le texte de vos aides ne part pas.</p><button type="button" class="btn primary vl-off-b" data-vlact>Activer la veille</button><p class="vl-off-n">Rien n’est envoyé tant que vous n’activez pas.</p></div>`;}
+function veilleOffHtml(){return `<div class="vl-off"><h3 class="vl-off-t">Suivre ce qui paraît sur vos aides</h3><p class="vl-off-p">L’application interroge PubMed avec les mots du titre de chaque aide (et, pour un protocole à plusieurs sujets, ses titres de sections), et lit les listes de la HAS et de la revue de la SFMU. Le texte de vos aides ne part pas.</p><button type="button" class="btn primary vl-off-b" data-vlact>Activer la veille</button><p class="vl-off-n">Rien n’est envoyé tant que vous n’activez pas.</p></div>`;}
 function veilleViewHtml(){if(!veilleActive())return veilleOffHtml();const suivis=veilleSuivis(),regles=suivis.filter(e=>(veilleTermsOf(e)||[]).length),base=veilleFiltre(),F=_vlv.el;
   if(['lire','star','lues','ecart'].indexOf(_vlv.tab)<0)_vlv.tab='lire';
   const T=_vlv.tab,all=T==='lire'?base:veilleFiltre(true);
@@ -16470,7 +16471,7 @@ function veilleViewHtml(){if(!veilleActive())return veilleOffHtml();const suivis
   {const tr=T==='lire'?regles.filter(e=>{const c=veille.ca[e.id];return c&&c.n>25&&(!F||F===e.id);}).slice(0,3):[];
    if(tr.length)h+=`<p class="hint g-note">${tr.map(e=>`«\u00a0${esc(String(e.title||'').trim()||'Sans titre')}\u00a0» : ${veille.ca[e.id].n} parutions depuis sa validation, les 25 plus récentes sont listées.`).join(' ')} Les recommandations sont cherchées à part. Pour resserrer : «\u00a0Réglages\u00a0», puis l’élément.</p>`;}
   h+=(aRegler?`<p class="su-foot"><button type="button" class="linkbtn" data-vlset="els">${nb(aRegler,'élément')} à régler</button></p>`:'')
-    +`<details class="acct-more vl-out" ${foldAttr('vlout')}><summary>Ce qui sort de l’appareil</summary><p class="hint">La recherche envoie à PubMed (NIH, États-Unis) les termes de veille, les numéros d’article cités dans vos sources (à défaut, les mots du titre de l’élément, et les titres de sections d’un protocole à plusieurs sujets), le mot que vous cherchez dans MeSH et l’adresse IP de cet appareil. La HAS et Crossref (revue de la SFMU) ne reçoivent que cette adresse : leurs listes sont les mêmes pour tous. Le texte de vos aides et de vos protocoles ne part pas.</p>${vluOn()&&veilleSuivis().some(e=>e.library)?'<p class="hint">Pour un élément d’une bibliothèque partagée, « Lu », « À confronter » et « Écarter » valent pour ses éditeurs : l’app enregistre l’état de la publication, pas qui l’a lue.</p>':''}</details>`;
+    +`<details class="acct-more vl-out" ${foldAttr('vlout')}><summary>Ce qui sort de l’appareil</summary><p class="hint">La recherche envoie à PubMed (NIH, États-Unis) les termes de veille, les numéros d’article cités dans vos sources (à défaut, les mots du titre de l’élément, et les titres de sections d’un protocole à plusieurs sujets), le mot que vous cherchez dans MeSH et l’adresse IP de cet appareil. La HAS et Crossref (revue de la SFMU) ne reçoivent que cette adresse : leurs listes sont les mêmes pour tous. Le texte de vos aides et de vos protocoles ne part pas.</p>${vluOn()&&veilleSuivis().some(e=>e.library)?'<p class="hint">Pour un élément d’une bibliothèque partagée, « Lu », « À confronter » et « Écarter » valent pour ses éditeurs : l’application enregistre l’état de la publication, pas qui l’a lue.</p>':''}</details>`;
   return h;}
 /* A945 — LA PAGE DE LA VEILLE dans « Veille et IA » (elle était la fenêtre « Réglages de veille ») : les revues, les
    sociétés, chaque élément. SANS SA PAUSE : la veille n'en a qu'une, à la racine de la fenêtre (Active · Pause 7 jours ·
@@ -16626,7 +16627,7 @@ function veilleAddOk(){veilleAddRead();const A=_vlAdd;if(!A)return;const nom=A.n
 function veilleElOpen(id){_vlAdd=null;const e=suiviEnt(id);if(!e)return;const s=veille.els[id];_vlEl={id,m:s?(s.m==='sj'?'auto':s.m):'auto',t:s&&s.m==='man'?s.t.join(', '):'',d:Object.assign(Object.create(null),s&&s.m==='sj'?s.d:{}),n:Object.assign(Object.create(null),s&&s.m==='sj'?s.n:{}),r:Object.assign(Object.create(null),s&&s.m==='sj'?s.r:{})};veilleElRender();veilleElModal.classList.add('on');}
 function veilleElSave(){const E=_vlEl;if(!E)return;const inp=document.getElementById('vlTerms');if(inp)E.t=inp.value;
   const t=E.t.split(',').map(veilleTerm).filter((x,i,l)=>x.length>=2&&l.indexOf(x)===i).slice(0,6);
-  if(E.m==='man'&&!t.length){toast('⚠ Écrivez au moins un terme, ou choisissez « Automatique ».',4000,true);return;}
+  if(E.m==='man'&&!t.length){toast('Écrivez au moins un terme, ou choisissez « Automatique ».',4000,true);return;}
   if(E.m==='off')veille.els[E.id]={m:'off',t:[]};else if(E.m==='man')veille.els[E.id]={m:'man',t};else if(E.d&&Object.keys(E.d).length){const garde=src=>{const m=Object.create(null);Object.keys(src||{}).forEach(k=>{if(Object.prototype.hasOwnProperty.call(E.d,k))m[k]=src[k];});return m;};veille.els[E.id]={m:'sj',t:[],d:Object.assign(Object.create(null),E.d),n:garde(E.n),r:garde(E.r)};}else delete veille.els[E.id];
   veille.elu[E.id]=etatTic(veille.elu[E.id]);   // A1053 : ce choix est daté, il se fusionne seul   // A1044 : automatique, corrigé
   _vlEl=null;veilleElModal.classList.remove('on');veilleSave();veilleRepaint();veilleRun(false);}
@@ -18008,7 +18009,7 @@ function iaArtGo(){const me=_ia;if(!me||me.etat!=='choix'||me.busy||me.colle)ret
 function iaArtPick(){const me=_ia;if(!me||me.etat!=='choix'||me.busy)return;
   pickFile('pdf',async fs=>{if(_ia!==me||!fs.length)return;me.busy=true;me.err='';iaRender();
     const r=await artPdf(fs[0]).catch(()=>({err:'illisible'}));if(_ia!==me)return;me.busy=false;
-    if(r.err)me.err=r.err==='scan'?'Ce PDF n’a presque pas de texte lisible (pages scannées ?) : l’app ne pourrait pas vérifier ce que l’IA en cite. Collez le texte de l’article, si vous l’avez.':'Ce PDF n’a pas pu être lu sur cet appareil.';
+    if(r.err)me.err=r.err==='scan'?'Ce PDF n’a presque pas de texte lisible (pages scannées ?) : l’application ne pourrait pas vérifier ce que l’IA en cite. Collez le texte de l’article, si vous l’avez.':'Ce PDF n’a pas pu être lu sur cet appareil.';
     else me.art=r;iaRender();});}
 function iaRender(){if(!_ia)return;const B=document.getElementById('iaBody'),F=document.getElementById('iaFoot'),T=document.getElementById('iaModalTitle');
   iaModal.classList.toggle('dlg-std',_ia.mode==='cle');   // A1404 : l'écran de la clé est un formulaire court (480) ; la demande à copier garde l'atelier
@@ -18018,13 +18019,13 @@ function iaRender(){if(!_ia)return;const B=document.getElementById('iaBody'),F=d
     B.innerHTML=`<label class="su-sub" for="iaConsTa">Consigne de l’établissement</label><textarea class="ap-ta" id="iaConsTa" rows="6" maxlength="2000"${_ia.busy?' disabled':''}>${esc(_ia.txt)}</textarea>`
       +`<p class="hint">Ajoutée par le serveur à la fin de chaque demande de cet usage, pour tous les comptes. Un membre la lit, il ne peut pas la retirer. Vide : aucune.</p>`
       +(_ia.err?`<p class="ia-err" role="alert"><span class="su-late" aria-hidden="true">△</span> ${esc(_ia.err)}</p>`:'')
-      +`<div class="su-sub">Les règles de l’app, non modifiables</div><div class="ia-fixe">${esc(IA_CONTRAT[k]+(k==='cas'?'\n\nCAS LIBRE, HORS DE VOS AIDES\n'+IA_CONTRAT_LIBRE+'\n\nCAS LIBRE SUR UN DOCUMENT\n'+IA_CONTRAT_SOURCE:''))}</div>`;
+      +`<div class="su-sub">Les règles de l’application, non modifiables</div><div class="ia-fixe">${esc(IA_CONTRAT[k]+(k==='cas'?'\n\nCAS LIBRE, HORS DE VOS AIDES\n'+IA_CONTRAT_LIBRE+'\n\nCAS LIBRE SUR UN DOCUMENT\n'+IA_CONTRAT_SOURCE:''))}</div>`;
     F.innerHTML=`<button type="button" class="btn" data-iax>Annuler</button><button type="button" class="btn primary" data-iasave data-dlgdef${_ia.busy?' disabled':''}>Enregistrer</button>`;return;}
   if(_ia.mode==='cons'){const k=_ia.k,D=IA_TASKS[k];T.textContent=D.nom;
     B.innerHTML=`<label class="su-sub" for="iaConsTa">Ma consigne</label><textarea class="ap-ta" id="iaConsTa" rows="6" maxlength="2000">${esc(_ia.txt)}</textarea>`
       +(_ia.txt.trim()!==D.cons?`<div class="ia-row"><button type="button" class="linkbtn" data-iaorig>Revenir à la consigne d’origine</button></div>`:'')
       +(iaEtabCons(k)?`<div class="su-sub">Consigne de votre établissement, ajoutée à chaque demande</div><div class="ia-fixe">${esc(iaEtabCons(k))}</div>`:'')
-      +`<div class="su-sub">Les règles de l’app, non modifiables</div><div class="ia-fixe">${esc(IA_CONTRAT[k]+(k==='cas'?'\n\nCAS LIBRE, HORS DE VOS AIDES\n'+IA_CONTRAT_LIBRE+'\n\nCAS LIBRE SUR UN DOCUMENT\n'+IA_CONTRAT_SOURCE:''))}</div>`;
+      +`<div class="su-sub">Les règles de l’application, non modifiables</div><div class="ia-fixe">${esc(IA_CONTRAT[k]+(k==='cas'?'\n\nCAS LIBRE, HORS DE VOS AIDES\n'+IA_CONTRAT_LIBRE+'\n\nCAS LIBRE SUR UN DOCUMENT\n'+IA_CONTRAT_SOURCE:''))}</div>`;
     F.innerHTML=`<button type="button" class="btn" data-iax>Annuler</button><button type="button" class="btn primary" data-iasave data-dlgdef>Enregistrer</button>`;return;}
   if(_ia.res){T.textContent=IA_TASKS[_ia.k].nom;B.innerHTML=(_ia.auto?`<p class="hint">Lue d’office par votre IA, sur le résumé. Rien n’a été décidé à votre place. <button type="button" class="linkbtn" data-iaart>Lui faire lire l’article…</button></p>`:'')+iaLireHtml(_ia.res,_ia.d);
     F.innerHTML=_ia.d.cf&&_ia.res.acces!=='aucun'?`<div class="ia-3"><button type="button" class="btn primary" data-ialu data-dlgdef>Lu</button><button type="button" class="btn" data-iacf>À confronter</button><button type="button" class="btn ia-ec" data-iaec>Écarter</button></div>`   // A946 : l'ordre de la rangée (Lu · À confronter · Écarter), « Écarter » à l'écart, à droite
@@ -18142,10 +18143,10 @@ function iaPageFocus(d){const B=document.getElementById('meIaPage');if(!B)return
 const iaPgTete=()=>{if(iaEnPage())return '';const u=iaPgUp(_iaPg);return `<div class="ap-top"><button type="button" class="linkbtn" data-iapg="${u}">${uiIcon('chev',14,{cls:'ap-back'})}${IA_PG[u]}</button></div>`;};
 function iaSetTitre(){const t=document.getElementById('iaSetTitle');if(t)t.textContent=IA_PG[_iaPg]||IA_PG.root;}
 const iaNivDit=()=>{const k=iaNiveau(ia),nom=k==='perso'?'Personnalisé':IA_NIV[k].nom,bg=vjobTier();
-  return nom+'\u00a0: jusqu’à '+ia.cap+' demandes par jour, '+(ia.auto.on&&ia.t.lire?'dont '+nb(ia.auto.n,'lecture')+' que l’app lance seule.':'toutes à votre demande.')+(bg>1?' Le serveur cherche et lit aussi app fermée.':bg===1?' Le serveur cherche aussi app fermée.':'')+(k==='perso'?' Choisir un niveau remet ses réglages.':'');};
+  return nom+'\u00a0: jusqu’à '+ia.cap+' demandes par jour, '+(ia.auto.on&&ia.t.lire?'dont '+nb(ia.auto.n,'lecture')+' que l’application lance seule.':'toutes à votre demande.')+(bg>1?' Le serveur cherche et lit aussi app fermée.':bg===1?' Le serveur cherche aussi app fermée.':'')+(k==='perso'?' Choisir un niveau remet ses réglages.':'');};
 const iaNombre=n=>Math.round(n).toLocaleString('fr-FR');
 function iaConsoHtml(){const S=_iaSrv,row=(t,sub,v)=>`<div class="vi-row"><span class="vi-t"><span class="su-l">${t}</span>${sub?`<span class="su-s">${sub}</span>`:''}</span><span class="vi-val">${v}</span></div>`;
-  let h=iaPgTete()+`<div class="su-sub">Aujourd’hui</div><div class="vi-card">${row('Demandes','tous vos appareils',iaUsed()+' sur '+ia.cap)}${ia.auto.on&&ia.t.lire?row('Dont lancées par l’app','',iaAutoFait()+' sur '+ia.auto.n):''}</div>`;
+  let h=iaPgTete()+`<div class="su-sub">Aujourd’hui</div><div class="vi-card">${row('Demandes','tous vos appareils',iaUsed()+' sur '+ia.cap)}${ia.auto.on&&ia.t.lire?row('Dont lancées par l’application','',iaAutoFait()+' sur '+ia.auto.n):''}</div>`;
   if(!S||!S.days)return h+`<p class="hint">Le détail de la semaine demande un serveur à jour.</p>`;
   const par=Object.create(null);S.days.forEach(d=>{par[d.d]=d;});const J=[];
   for(let k=6;k>=0;k--){const dt=new Date(Date.now()-k*864e5),cle=dt.toISOString().slice(0,10);J.push({cle,l:'DLMMJVS'[dt.getUTCDay()],n:(par[cle]||{}).n||0});}
@@ -19910,8 +19911,8 @@ async function chooseBackend(){try{await IDB.open();Data=IDB;const ex=await IDB.
    d'exemple) réécrivent texte ET action, et la remplacent. */
 function sbKvFallback(){try{const b=document.getElementById('sysBanner');if(!b||!b.hidden)return;
   const t=b.querySelector('.sb-txt');t.textContent='';
-  const k=document.createElement('b');k.style.color='var(--warn)';k.textContent='△ Stockage de secours';t.appendChild(k);
-  t.appendChild(document.createTextNode(' — le stockage principal de ce navigateur est indisponible : place réduite, documents PDF non enregistrés. Rechargez ; si le message revient, exportez vos données.'));
+  const k=document.createElement('b');k.style.color='var(--warn)';k.textContent='△ Place réduite sur cet appareil';t.appendChild(k);
+  t.appendChild(document.createTextNode(' : les PDF ne sont pas gardés. Rechargez. Si le message revient, exportez vos données.'));
   const a=document.getElementById('sbReload');a.textContent='Recharger';a.onclick=()=>location.reload();
   b.hidden=false;}catch(e){}}
 /* SOURCE UNIQUE du libellé d'état de stockage (v4.4.2) — consommée par DEUX pieds de page :
@@ -19938,7 +19939,7 @@ function storageState(o){
     mark=uiIcon('phone',14);
     main='<b>Cet appareil seulement</b> · '+used+' · copie unique';
     short='Cet appareil seulement · '+used;
-    tip='Sans compte, cet appareil contient votre SEULE copie ('+used+' / '+fmt(o.quota)+'), ici à l’abri d’un effacement automatique du navigateur. Connectez-vous pour la sauvegarder dans le cloud et y accéder depuis vos autres appareils.';
+    tip='Sans compte, cet appareil contient votre SEULE copie ('+used+' / '+fmt(o.quota)+'), à l’abri d’un effacement automatique. Connectez-vous pour la retrouver sur vos autres appareils.';
   }else{
     // v4.31.0 (audit externe) : registre NEUTRE — un état PERMANENT en ambre s'use (banner
     // blindness) et émousse l'ambre des états réellement actionnables (« presque plein »,
@@ -19947,7 +19948,7 @@ function storageState(o){
     mark=uiIcon('phone',14);
     main='<b>Cet appareil seulement</b> · '+used+' · non protégé';
     short='Cet appareil seulement · '+used;
-    tip='Sans compte, cet appareil contient votre SEULE copie ('+used+' / '+fmt(o.quota)+') et le navigateur pourrait l’effacer. Pour éviter toute perte : connectez-vous (sauvegarde dans le cloud) ou installez l’app sur l’écran d’accueil.';
+    tip='Sans compte, cet appareil contient votre SEULE copie ('+used+' / '+fmt(o.quota)+'), qui peut être effacée. Connectez-vous, ou installez l’application sur l’écran d’accueil.';
   }
   // « presque plein » : variante LONGUE seulement (le pied de lecture reste court et non alarmant).
   if(o.quota&&o.usage/o.quota>0.85)main+=' · <span class="pers-warn">'+uiIcon('warn',14)+' presque plein</span>';
@@ -20133,8 +20134,8 @@ function syncFootSum(){
 let _attOffBusy=false;
 async function dlMissingAtts(){
   if(_attOffBusy)return;
-  if(!Auth.signedIn()){toast('Connectez-vous pour récupérer les documents depuis le cloud.');return;}
-  if(navigator.onLine===false){toast('⚠ Aucun réseau : connectez-vous à Internet puis réessayez.');return;}
+  if(!Auth.signedIn()){toast('Connectez-vous pour récupérer vos documents.');return;}
+  if(navigator.onLine===false){toast('⚠ Pas de réseau : réessayez une fois connecté à Internet.');return;}
   const el=document.getElementById('attOffline');
   let info=null;
   try{info=attMissingInfo((fiches||[]).concat(protocols||[]),await IDB.getAttIds(),(Auth.user()||{}).id);}catch(e){}
@@ -20373,7 +20374,7 @@ async function saveNote(ficheId,text){
   const t=sstr(text,10000);
   if(!t.trim()&&!notes[ficheId])return;                       // jamais eu de note -> rien à créer
   notes[ficheId]={t:t.trim()?t:'',at:Date.now(),dirty:true};
-  try{await Data.setNotes(notes);}catch(e){toast('⚠ Stockage saturé : note non enregistrée.');return;}
+  try{await Data.setNotes(notes);}catch(e){toast('⚠ Plus de place sur cet appareil : note non enregistrée.');return;}
   Sync.schedule();}
 // Suppression : DOUCE (tombstone) si connecté -> propage l'effacement aux autres appareils, purgée
 // localement une fois poussée (Sync._push). Si DÉCONNECTÉ : suppression DURE (aucun cloud à informer
@@ -20381,7 +20382,7 @@ async function saveNote(ficheId,text){
 // Échec d'enregistrement d'une SUPPRESSION (dure ou tombstone) : la fiche disparaît de l'écran
 // (le caller retire de `fiches`) mais réapparaîtrait au prochain démarrage — le dire, plutôt
 // qu'un catch muet (même politique que persist(), qui avertit déjà sur échec d'écriture).
-function warnDeleteFailed(){try{toast('⚠ Suppression non enregistrée (stockage indisponible) — l’élément peut réapparaître au prochain démarrage.',9000);}catch(e){}}
+function warnDeleteFailed(){try{toast('⚠ Suppression non enregistrée sur cet appareil : l’élément peut revenir à la prochaine ouverture.',9000);}catch(e){}}
 /* ═══ A1170 — LA CORBEILLE : UNE SUPPRESSION SE REPREND PENDANT 30 JOURS ═══════════════════════════════════════
    Supprimer posait une tombe (`deletedAt`) que l'appareil effaçait dès qu'elle était envoyée — ou tout de suite, sans
    compte. Rien ne se reprenait. Désormais la tombe RESTE sur l'appareil, avec son contenu, ses images et ses fichiers,
@@ -20843,7 +20844,7 @@ td:first-child,td:nth-child(2){font-family:ui-monospace,"SF Mono",Menlo,Consolas
 function printReportDoc(){
   // Échec = pas de sortie PDF sur cet appareil : on NOMME le repli, qui est à côté (le .html est
   // un document autonome). Un « indisponible » sec laisserait chercher la panne sans issue.
-  const doPrint=fr=>{try{const w=fr.contentWindow;w.focus();w.print();}catch(e){toast('⚠ Sortie PDF indisponible sur ce navigateur — utilisez « Fichier .html », lisible partout.',9000);}};
+  const doPrint=fr=>{try{const w=fr.contentWindow;w.focus();w.print();}catch(e){toast('⚠ Pas de PDF sur cet appareil : choisissez « Fichier .html », lisible partout.',9000);}};
   let fr=document.getElementById('reportFrame');
   if(fr&&fr._doc===_reportDoc&&fr._ready){doPrint(fr);return;}   // même document déjà chargé -> réimpression directe
   if(fr)fr.remove();
@@ -20869,7 +20870,7 @@ document.getElementById('reportSave').onclick=function(){const b=this;
 // (persist(), lui, avertit déjà dans le même cas ; ici on aligne l'auto-enregistrement).
 let _sessWarnAt=0;
 function warnSessionSaveFailed(){const now=Date.now();if(now-_sessWarnAt<60000)return;_sessWarnAt=now;
-  try{toast('⚠ Enregistrement automatique de la session impossible (stockage saturé ?) — pensez à exporter vos données.',9000);}catch(e){}}
+  try{toast('⚠ Session non enregistrée : plus de place sur cet appareil. Exportez vos données.',9000);}catch(e){}}
 /* MARQUER À POUSSER — ICI, ET NULLE PART AILLEURS (v4.54.2). `_pushTable` ne pousse que le `dirty` ;
    le marquage vit au point d'étranglement de l'ÉCRITURE (comme l'émission du partage dans
    `persistLive`) : toute mutation future est couverte sans qu'on y pense. `updatedAt` posé au même
@@ -20995,8 +20996,8 @@ function endSession(R){if(!R||!R.fiche)return;
      précisément à cela que sert un relais transitoire. */
   try{if(Share.mode==='host')Share.endShare();else if(Share.mode!=='off')Share.stop();}catch(e){}}
 function requestNotifyPermission(){try{if('Notification'in window&&Notification.permission==='default')return Notification.requestPermission();}catch(e){}}
-function alNotifTxt(){if(!('Notification'in window))return 'Notifications : non disponibles dans ce navigateur.';
-  const p=Notification.permission;return p==='granted'?'Notifications : autorisées.':(p==='denied'?'Notifications : refusées — à rétablir dans les réglages du navigateur.':'Notifications : pas encore autorisées.');}
+function alNotifTxt(){if(!('Notification'in window))return 'Notifications : pas sur cet appareil.';
+  const p=Notification.permission;return p==='granted'?'Notifications : autorisées.':(p==='denied'?'Notifications : refusées. Autorisez-les dans les réglages de cet appareil.':'Notifications : pas encore autorisées.');}
 // Vibration. NB : iOS (Safari/PWA iPhone) n'expose PAS l'API Vibration -> aucune
 // vibration possible depuis le web sur iPhone (le flash d'écran sert d'alerte de secours).
 // Sur Android, la vibration exige une activation utilisateur préalable : on l'amorce dans
@@ -22079,7 +22080,7 @@ function resumeSession(id){const s=sessions.find(x=>x.id===id);if(!s)return;cons
   if(!f){if(s.live){s.live=false;_putSessionSafe(s);Sync.schedule();render();toast('⚠ Aide introuvable : la session est rangée dans l’historique.',6000,true);}else toast('⚠ Aide introuvable.');return;}
   /* A707 : UNE session vive par aide. Rouvrir une archive écrasait la vive de la même aide — sortie du registre,
      ses minuteurs ne sonnaient plus, et elle ressuscitait au rechargement. On refuse, et on dit pourquoi. */
-  if(liveSessions[f.id]&&liveSessions[f.id].sessionId!==id){toast('⚠ Une session est déjà en cours sur cette aide : terminez-la avant d’en rouvrir une autre.',7000,true);return;}
+  if(liveSessions[f.id]&&liveSessions[f.id].sessionId!==id){toast('Une session est déjà en cours sur cette aide : terminez-la d’abord.',7000,true);return;}
   flowScroll={left:null,top:0};state.readMode=currentReadMode();state.ovFold={};state.ovVerify=null;
   if(liveSessions[f.id]&&liveSessions[f.id].sessionId===id){Runtime=liveSessions[f.id];}
   else{Runtime=buildRuntime(f,s);Runtime.started=true;Runtime.startedAt=s.startedAt||Date.now();
@@ -26460,7 +26461,7 @@ function mdDocMenu(btn,p,ta,typed){if(!btn||!ta||!supportsAttachments())return;
     apres:(r,pg,deja)=>{lier(r,pg);if(!deja&&_pAttPaint)_pAttPaint();}});}
 /* A845-A846 — « Ajouter › Document (PDF) » : le même choix (aide et protocole), sans lien. */
 function attAddMenu(entity,rerender,trigger){
-  if((entity.docs||[]).length>=MAX_ATT_PER_ENTITY){toast('⚠ '+MAX_ATT_PER_ENTITY+' documents maximum.');return;}
+  if((entity.docs||[]).length>=MAX_ATT_PER_ENTITY){toast(MAX_ATT_PER_ENTITY+' documents au plus.');return;}
   const M=pickMode(trigger),proto=protocols.some(x=>x.id===entity.id)||entity===state.pdraft;
   /* A1003 (planche 16) — RIEN À PROPOSER, PAS D'ÉTAPE : tant qu'aucun autre élément lisible ne porte de PDF, le menu
      d'A845-A846 ne montrait qu'un champ de recherche et la seule rangée « Joindre un PDF… ». Le sélecteur de fichier
@@ -28132,19 +28133,19 @@ function vidDimRattraper(){if(_vidDimCours)return _vidDimCours;
     return n;})().finally(()=>{_vidDimCours=null;});
   return _vidDimCours;}
 async function vidAdmit(p,files){const ids=[];
-  if(!supportsAttachments()){toast('⚠ Les vidéos demandent le stockage de l’appareil, indisponible dans ce navigateur.',6000,true);return ids;}
-  for(const f of files){if((p.videos||[]).length>=MAX_VID_PER_ENTITY){toast('⚠ '+MAX_VID_PER_ENTITY+' vidéos au plus par protocole.',6000,true);break;}
+  if(!supportsAttachments()){toast('⚠ Cet appareil ne peut pas garder de vidéos.',6000,true);return ids;}
+  for(const f of files){if((p.videos||[]).length>=MAX_VID_PER_ENTITY){toast(MAX_VID_PER_ENTITY+' vidéos au plus par protocole.',6000,true);break;}
     const buf=await f.arrayBuffer(),mime=vidKind(new Uint8Array(buf,0,Math.min(64,buf.byteLength)));if(!mime)continue;
     const id=uid('v');
     try{await attPut({id,buf,size:buf.byteLength,type:mime,createdAt:Date.now(),dirty:1,remotePath:null});}
-    catch(e){toast('⚠ Stockage de l’appareil plein : « '+upShortName(f.name)+' » n’a pas pu être gardée.',8000,true);break;}
+    catch(e){toast('⚠ Plus de place sur cet appareil : « '+upShortName(f.name)+' » n’a pas pu être gardée.',8000,true);break;}
     const d=await vidDims(new Blob([buf],{type:mime}));   // A783
     draftNewAtts.push(id);(p.videos=p.videos||[]).push(Object.assign({id,name:safeFileName(f.name)||('video.'+VID_EXT[mime]),size:buf.byteLength,mime},d||{}));ids.push(id);}
   if(ids.length)edTouch();
   return ids;}
 const vidTaker=(p,ta)=>async files=>{const ids=await vidAdmit(p,files);if(ids.length)mdMedPose(ta);if(ids.length)mdInsertAt(ta,(ta.value&&!/\n$/.test(ta.value.slice(0,ta.selectionStart||0))?'\n':'')+ids.map(id=>'![](vid:'+id+')\n').join(''));};
 function vidPick(ta,p){if(!p)return;
-  if(!supportsAttachments()){toast('⚠ Les vidéos demandent le stockage de l’appareil, indisponible dans ce navigateur.',6000,true);return;}
+  if(!supportsAttachments()){toast('⚠ Cet appareil ne peut pas garder de vidéos.',6000,true);return;}
   pickFile('video',vidTaker(p,ta),true);}
 /* A757 — LA VIDÉO SE POSE APRÈS LE RENDU. `mdRender` est pur ; le binaire est dans IndexedDB. Un observateur unique
    repère toute figure `data-vid` neuve, où qu'elle soit rendue (lecture, aperçu, document en direct), et y pose la
@@ -28176,7 +28177,7 @@ const rxEtatDe=id=>rxEtat(_attAbsents.has(id),rxEnLigne());
 /* Les mots d'un réceptacle (image ou vidéo) : glyphe + mots, le poids s'il est connu. PURE. */
 function rxPhHtml(k,etat,size){const nom=k==='vid'?'Vidéo':'Image',po=size>0?'<span class="rx-sz">'+esc(fmtBytes(size))+'</span>':'';
   if(etat==='x')return '<span class="md-vph" data-rxe="x">△ '+nom+' introuvable, ni sur cet appareil ni sur le serveur.'
-    +(k==='vid'?' Si un autre de vos appareils l’a encore, ouvrez-y l’app : elle l’enverra. Sinon, réimportez-la depuis son fichier d’origine.':'')+'</span>';
+    +(k==='vid'?' Si un autre de vos appareils l’a encore, ouvrez-y l’application : elle l’enverra. Sinon, réimportez-la depuis son fichier d’origine.':'')+'</span>';
   if(etat==='off')return '<span class="md-vph" data-rxe="off"><span>△ '+nom+' pas encore sur cet appareil</span>'+po+'</span>';
   return '<span class="md-vph" data-rxe="in">'+uiIcon('download',20)+'<span>'+nom+' en cours de réception</span>'+po+'</span>';}
 /* La boîte d'une image en attente : un svg aux dimensions de sa fiche (16 × 9 si elles manquent) — il se met à l'échelle
@@ -30007,7 +30008,7 @@ function openProtocolRead(id){const p=protocols.find(x=>x.id===id);if(!p)return;
   state.protoTasks={};state.protoTasksSrc=null;   // coches éphémères : chaque ouverture repart de l'état écrit
   state.view='protocolRead';render();}
 async function openProtocolEdit(id){if(linkGate(()=>openProtocolEdit(id)))return;   // A643
-  if(_mdCoupes.has(String(id))){toast('△ Ce protocole dépasse '+mdNb(MD_MAX_CHARS)+' caractères, la limite de cette version de l’app : mettez l’app à jour avant de le modifier, sinon sa fin serait perdue.',9000);return;}   // A754
+  if(_mdCoupes.has(String(id))){toast('△ Ce protocole dépasse '+mdNb(MD_MAX_CHARS)+' caractères. Mettez l’application à jour avant de le modifier, sinon sa fin serait perdue.',9000);return;}   // A754
   const p=protocols.find(x=>x.id===id);if(!p)return;
   // Même revérification de rôle que openEdit (protocole partagé, en ligne).
   if(!canEditFiche(p)){toast(RO_EDIT_TOAST);return openProtocolRead(id);}
@@ -30931,7 +30932,7 @@ async function giveLink(title,url,said){
   try{await navigator.clipboard.writeText(url);toast(said,6000);}
   catch(e){toast('⚠ Copie impossible sur cet appareil.',5000,true);}}
 function copyDirectLink(x){return giveLink(x.title,appLinkUrl('#a='+x.id),'Lien copié — il ouvre « '+(x.title||'cette aide')+' » sur tout appareil qui la possède.');}
-function copyAppLink(name,frag){return giveLink(name,appLinkUrl(frag),'Lien « '+name+' » copié — collez-le dans un favori, une autre app, ou l’app Raccourcis (action « Ouvrir les URL »).');}
+function copyAppLink(name,frag){return giveLink(name,appLinkUrl(frag),'Lien « '+name+' » copié — collez-le dans un favori, une autre app, ou l’application Raccourcis (action « Ouvrir les URL »).');}
 /* COMMENT UN ÉVÈNEMENT DISTANT ATTEINT L'ÉCRAN — quatre régimes ; le critère : déplace-t-il le
    sol sous le doigt, et est-ce LÉGITIME. 'live' = chirurgie DOM pure ; 'anchored' = journal
    reconstruit DONC ancré (keepAnchor) et annoncé (le scribe DOIT suivre — mais la condensation
@@ -33712,7 +33713,7 @@ function bindReadEvents(f,blk,cur){
      try{localStorage.setItem(spaceKey('ac-wake'),wakeWanted?'1':'0');}catch(e){}
      syncWakeBtn();wakeApply();};}
   // « silencieux ? » : c'est une réponse à un tap, et elle n'a de sens qu'à cet instant.
-  const swn=document.getElementById('soundWarn');if(swn)swn.onclick=()=>toast('Mode silencieux du téléphone : si le bouton latéral est sur silencieux, l’alarme sonore peut ne pas être audible (indétectable depuis le navigateur ; la vibration non plus sur iPhone). Alerte de secours : l’écran clignote à chaque fin de minuteur.',11000,true);
+  const swn=document.getElementById('soundWarn');if(swn)swn.onclick=()=>toast('Téléphone en silencieux : l’alarme peut ne pas s’entendre. L’écran clignote à chaque fin de minuteur.',11000,true);
   // Lancer un minuteur DÉMARRE la session (re-rendu si elle vient de démarrer, sinon DOM direct).
   /* ⚠ ACQUITTER = TROISIÈME sortie (ni relancer ni remise à zéro) : « ✓ Vu » tait l'annonciation,
      la carte reste « échu » ; geste ouvert à TOUS les rôles (master caution ECAM). ⚠ DÉLÉGUÉ, pas
@@ -37705,7 +37706,7 @@ function attFieldsetHtml(entity,mdLink){
       ${supportsAttachments()?`${(entity.docs||[]).map((a,i)=>`<div class="att-erow"><span class="att-ico">${uiIcon('doc',15)}</span><input type="text" data-attname="${i}" value="${esc(a.name)}" aria-label="Nom du document" placeholder="Nom du document"><span class="att-ix" data-ixstate="${esc(a.id)}"></span><span class="att-size">${fmtBytes(a.size)}</span>${mdLink?`<button type="button" class="ed-ic" data-attlink="${i}" draggable="true" aria-label="Lier « ${esc(a.name)} » dans le texte" title="Lier dans le texte, au curseur — ou glisser vers le texte">${uiIcon('link',16)}</button>`:''}<button type="button" class="ed-ic del" data-attrm="${i}" aria-label="Retirer le document">×</button></div>`).join('')}
       ${upDropHtml('pdf','addPdf','Ajouter un PDF ('+fmtBytes(MAX_PDF_BYTES)+' max)')}
       ${(()=>{const n=pdfCatalog(entity).length;return n?`<button class="add-line" id="attAddBtn">+ Joindre un document existant (${n} disponible${n>1?'s':''})…</button>`:'';})()}`
-      :`<p class="hint">Ce navigateur ne permet pas de stocker des documents hors ligne — ouvrez l’app dans un navigateur récent (ou installez-la sur l’écran d’accueil) pour joindre des PDF.</p>`}</fieldset>`;}
+      :`<p class="hint">Cet appareil ne peut pas garder de PDF. Ouvrez l’application sur un appareil à jour pour en joindre.</p>`}</fieldset>`;}
 // Écouteurs du fieldset Documents. Le BLOB est écrit immédiatement dans IndexedDB (il ne transite
 // jamais par le brouillon ni par le JSON) ; le brouillon ne reçoit que {id,name,size}. Les ids
 // ajoutés pendant cette édition sont tracés (draftNewAtts) -> purge si « Quitter sans enregistrer ».
@@ -37718,12 +37719,12 @@ function upPdfTaker(entity,rerender){
   return async files=>{
     let n=0;
     for(const file of files){
-      if((entity.docs||[]).length>=MAX_ATT_PER_ENTITY){toast('⚠ '+MAX_ATT_PER_ENTITY+' documents maximum.',6000,true);break;}
+      if((entity.docs||[]).length>=MAX_ATT_PER_ENTITY){toast(MAX_ATT_PER_ENTITY+' documents au plus.',6000,true);break;}
       let buf=null;try{buf=await file.arrayBuffer();}catch(err){}
       if(!buf){toast('⚠ « '+upShortName(file.name)+' » est illisible.',6000,true);continue;}
       const id=uid('a');
       try{await attPut({id,buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:1,remotePath:null});}
-      catch(err){toast('⚠ Stockage saturé : document non enregistré.',9000,true);break;}
+      catch(err){toast('⚠ Plus de place sur cet appareil : document non enregistré.',9000,true);break;}
       draftNewAtts.push(id);
       entity.docs=entity.docs||[];entity.docs.push({id,name:safeFileName(file.name)||'document.pdf',size:buf.byteLength});
       n++;}
@@ -37738,7 +37739,7 @@ function edImgTaker(f,bid){
   return async files=>{
     const neuves=[];
     for(const file of files){
-      if(!bid&&(f.images||[]).length+neuves.length>=MAX_IMG_PER_ENTITY){toast('⚠ '+MAX_IMG_PER_ENTITY+' images maximum par aide.',6000,true);break;}
+      if(!bid&&(f.images||[]).length+neuves.length>=MAX_IMG_PER_ENTITY){toast(MAX_IMG_PER_ENTITY+' images au plus par aide.',6000,true);break;}
       const r=await downscale(file);
       if(!r){toast('⚠ « '+upShortName(file.name)+' » est illisible.',6000,true);continue;}
       // « + Image » d'un BLOC : un bloc n'en porte qu'une, le dépôt multiple n'a pas de sens ici. Elle est stockée deux
@@ -37783,7 +37784,7 @@ function pImgAdopt(p){const body=String(p&&p.body||'');if(body.indexOf('](img:')
 async function pImgAdmit(p,files){
     const neuves=[];
     for(const file of files){
-      if((p.images||[]).length+neuves.length>=MAX_IMG_PER_ENTITY){toast('⚠ '+MAX_IMG_PER_ENTITY+' images maximum par protocole.',6000,true);break;}
+      if((p.images||[]).length+neuves.length>=MAX_IMG_PER_ENTITY){toast(MAX_IMG_PER_ENTITY+' images au plus par protocole.',6000,true);break;}
       const r=await downscale(file);
       if(!r){toast('⚠ « '+upShortName(file.name)+' » est illisible.',6000,true);continue;}
       neuves.push({id:uid('i'),data:r.data,w:r.w,h:r.h});}
@@ -37824,7 +37825,7 @@ function bindAttEditor(entity,rerender){
 const pickTrig=t=>{if(t)return t;const h=document.getElementById('hdrAdd');return h&&h.offsetParent?h:(document.getElementById('edAddOpenP')||document.getElementById('edAddOpen')||null);};   // A1117 : au bureau la porte est dans l'en-tête
 const pickMode=t=>{const tr=pickTrig(t);return window.innerWidth>=780&&tr?{host:document.body,sheet:false,fixed:true,trigger:tr}:{host:document.body,sheet:true,fixed:false,trigger:tr};};
 function openRelPicker(entity,rerender,trigger){
-  if((entity.links||[]).length>=20){toast('⚠ 20 liens maximum.');return;}   // même plafond que migrate()
+  if((entity.links||[]).length>=20){toast('20 liens au plus.');return;}   // même plafond que migrate()
   const c=relCandidates(entity),M=pickMode(trigger);
   if(!c.length){toast('Aucune autre aide ni aucun protocole à lier.',3500,true);return;}
   const A=c.filter(o=>o.kind!=='p'),P=c.filter(o=>o.kind==='p'),opt=o=>({val:o.id,name:o.title,sub:o.code||'',ic:uiIcon(o.kind==='p'?'book':'doc',16)});
@@ -41503,7 +41504,7 @@ async function pdfDetail(){
    Sans arguments, comportement inchangé : un document ouvert depuis sa rangée n'a ni saut ni
    surlignage, on vient le LIRE. */
 async function openPdfViewer(att,entity,page,hl){
-  if(!supportsAttachments()){toast('⚠ Ce navigateur ne peut pas stocker les documents hors ligne — ouvrez l’app dans un navigateur récent pour lire ce PDF.',9000);return;}
+  if(!supportsAttachments()){toast('⚠ Cet appareil ne peut pas garder ce PDF. Ouvrez l’application sur un appareil à jour.',9000);return;}
   let rec=null;try{rec=await IDB.getAtt(att.id);}catch(e){}
   if(!attBuf(rec)){
     // Pas encore sur cet appareil : tentative de téléchargement IMMÉDIATE si connecté (le
@@ -41515,7 +41516,7 @@ async function openPdfViewer(att,entity,page,hl){
         const r=await storageReq('GET',path);const buf=await r.arrayBuffer();
         rec={id:att.id,buf:buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0,remotePath:path};
         await attPut(rec);}
-      catch(e){toast('⚠ Document introuvable dans le cloud — il n’a peut-être pas encore été envoyé depuis l’appareil où il a été ajouté.',9000);return;}
+      catch(e){toast('⚠ Document pas encore reçu : l’appareil qui l’a ajouté ne l’a peut-être pas encore envoyé.',9000);return;}
     }else{toast('Document pas encore téléchargé sur cet appareil : connectez-vous avec du réseau pour le récupérer.',9000);return;}
   }
   _pvAtt={id:att.id,name:att.name};
@@ -41532,7 +41533,7 @@ async function openPdfViewer(att,entity,page,hl){
     // file:// : les navigateurs BLOQUENT le chargement des modules ES (origine « null », CORS) —
     // même limite que le service worker et tests.html. Il faut servir l'app en http.
     sc.innerHTML='<div class="pdf-msg">'+uiIcon('warn',15)+' '+(location.protocol==='file:'
-      ?'La visionneuse ne peut pas se charger quand l’app est ouverte en fichier local (file://) : le navigateur bloque ses modules par sécurité. Servez le dossier en http — ex. « python3 -m http.server 8123 » puis http://localhost:8123/ — ou utilisez votre hébergement.'
+      ?'La visionneuse ne peut pas se charger quand l’application est ouverte en fichier local (file://) : le navigateur bloque ses modules par sécurité. Servez le dossier en http — ex. « python3 -m http.server 8123 » puis http://localhost:8123/ — ou utilisez votre hébergement.'
       :'Visionneuse indisponible sur cet appareil : composant non encore téléchargé. Reconnectez-vous à Internet, rechargez la page, puis réessayez.')+'</div>';return;}
   let doc,p1,vp1;
   // getPage(1) est DANS le même garde-fou que getDocument : un PDF à l'en-tête valide mais à la
@@ -42758,7 +42759,7 @@ function atrVoir(id){const x=atr().find(y=>y.id===id);if(!x)return;if(x.etat==='
 let _rv=null;
 async function revueOuvrir(txt,o){const r=aideIaLire(txt);
   if(r.err==='vide')return;
-  if(r.err==='casse'){toast('Cette réponse est un JSON abîmé (incomplet, ou une virgule de trop) : recopiez-la en entier, ou demandez à votre IA de le corriger.',9000,true);return;}
+  if(r.err==='casse'){toast('Cette réponse est incomplète ou abîmée. Recopiez-la en entier, ou demandez à votre IA de la corriger.',9000,true);return;}
   if(r.err||r.qs){toast('Ce texte n’est pas une aide. Votre IA pose peut-être une question : répondez-lui, puis collez sa réponse suivante.',9000,true);return;}
   const L=await _importParse(new TextEncoder().encode(r.txt).buffer,true);
   if(L.err||!L.imp.fiches.length){toast(L.err==='struct'||(!L.err&&!L.imp.fiches.length)?'Ce texte n’est pas une aide de l’application : il n’a pas la forme demandée. Recopiez la réponse en entier.':'Ce texte ne contient aucune aide.',9000,true);return;}
@@ -43051,7 +43052,7 @@ function renderCreateDlg(screen,park){
     body.innerHTML=`
       <button class="crt-back" id="crtBack">‹ Autres méthodes</button>
       ${upDropHtml('data','crtDrop','Importer un fichier',' pad-lg mt')}
-      <p class="crt-note">Un export de l’app (.json, ou .zip avec les documents PDF), une page Markdown ou un export Notion (.md, .html, .zip), ou une génération IA (.json). Plusieurs fichiers choisis ensemble s’ouvrent dans une seule liste. L’état de chaque élément est celui du fichier, affiché avant l’import ; pour un fichier d’IA, passez par « Rédiger avec l’IA » : sans état, il entre en <strong>○ Brouillon</strong>.</p>`;
+      <p class="crt-note">Un export de l’application (.json, ou .zip avec les documents PDF), une page Markdown ou un export Notion (.md, .html, .zip), ou une génération IA (.json). Plusieurs fichiers choisis ensemble s’ouvrent dans une seule liste. L’état de chaque élément est celui du fichier, affiché avant l’import ; pour un fichier d’IA, passez par « Rédiger avec l’IA » : sans état, il entre en <strong>○ Brouillon</strong>.</p>`;
     document.getElementById('crtBack').onclick=async()=>renderCreateDlg('methods',await getDraftPark());
     bindCreateDrop(document.getElementById('crtDrop'),false);
     return;
@@ -43511,7 +43512,7 @@ async function exportData(list,baseName,cats,protos){
   if(!avec){dlBlob(new Blob([JSON.stringify(exportLeger(out),null,2)],{type:'application/json'}),baseName+'-'+stamp+'.json');return;}
   if(!zipBlob){dlBlob(new Blob([json],{type:'application/json'}),baseName+'-'+stamp+'.json');
     // Navigateur sans stockage de documents : seules leurs références voyagent, on le dit.
-    if(nDoc||nVid)toast('Les documents PDF et les vidéos ne peuvent pas être inclus depuis ce navigateur ; ils suivent votre compte via la synchronisation.',9000);
+    if(nDoc||nVid)toast('Les PDF et les vidéos ne partent pas d’ici : ils suivent votre compte.',9000);
     return;}
   dlBlob(zipBlob,baseName+'-'+stamp+'.zip');
   if(missing)toast('⚠ '+missing+' document(s) pas encore téléchargé(s) sur cet appareil : référence(s) exportée(s) sans le fichier. Synchronisez avec du réseau puis ré-exportez pour les inclure.',9000);}
@@ -44643,9 +44644,8 @@ async function _importRead(buf,lbl,ia){
   const L=await _importParse(buf,ia);
   if(L.err){pendingOpenImport=false;
     if(L.err==='illisible')toast('⚠ '+(lbl||'Fichier')+' illisible.');
-    else if(L.err==='struct')toast('⚠ '+(lbl||'Ce fichier')+' est un JSON valide, mais il ne contient ni « aids » ni « fiches » : '
-        +'ce n’est pas un export de l’application.',9000,true);
-    else toast((lbl||'Ce fichier')+' ne contient aucune aide ni aucun protocole — rien à importer.',7000,true);
+    else if(L.err==='struct')toast('⚠ '+(lbl||'Ce fichier')+' n’est pas un export de l’application.',9000,true);
+    else toast((lbl||'Ce fichier')+' ne contient aucune aide ni aucun protocole : rien à importer.',7000,true);
     return;}
   await _importLots([L],lbl,null);}
 /* LIRE un fichier d'import, sans rien écrire ni rien demander : rend un LOT {imp, zipAtts, zipVids, notion, sameSpace,
@@ -45224,7 +45224,7 @@ const Link={
     const body=this._open(titre);
     body.innerHTML='<p class="pp-msg">Préparation du code…</p>';
     if(!Sync.online())return this._msg(body,'Hors ligne : il faut une connexion Internet, ici et sur l’appareil connecté, le temps de confirmer.');
-    if(!(window.crypto&&crypto.subtle&&crypto.getRandomValues))return this._msg(body,'Ce navigateur ne permet pas le code à viser (page non sécurisée). Utilisez le code par e-mail.');
+    if(!(window.crypto&&crypto.subtle&&crypto.getRandomValues))return this._msg(body,'Le code à viser ne marche pas sur cette page. Utilisez le code par e-mail.');
     const secret=linkB64u(crypto.getRandomValues(new Uint8Array(16))),key=linkB64u(crypto.getRandomValues(new Uint8Array(16)));
     const h=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
     let j;try{j=await rpc('link_open',{p_hash:await h(secret),p_key_hash:await h(key),p_label:linkUaLabel(navigator.userAgent),p_kind:kind});}catch(e){j=null;}
@@ -45273,7 +45273,7 @@ const Link={
       box.querySelector('[data-lkagain]').onclick=()=>this.inline(box,0);};
     box.innerHTML='<p class="pp-msg">Préparation du code…</p>';
     if(!Sync.online())return stopped('Hors ligne : il faut une connexion Internet, ici et sur l’appareil connecté. Sinon, passez par « Par e-mail ».');
-    if(!(window.crypto&&crypto.subtle&&crypto.getRandomValues)){box.innerHTML='<p class="pp-msg">Ce navigateur ne permet pas le code à viser (page non sécurisée). Passez par « Par e-mail ».</p>';return;}
+    if(!(window.crypto&&crypto.subtle&&crypto.getRandomValues)){box.innerHTML='<p class="pp-msg">Le code à viser ne marche pas sur cette page. Passez par « Par e-mail ».</p>';return;}
     const secret=linkB64u(crypto.getRandomValues(new Uint8Array(16))),key=linkB64u(crypto.getRandomValues(new Uint8Array(16)));
     const h=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
     let j;try{j=await rpc('link_open',{p_hash:await h(secret),p_key_hash:await h(key),p_label:linkUaLabel(navigator.userAgent),p_kind:'connect'});}catch(e){j=null;}
@@ -45336,10 +45336,10 @@ const Link={
     /* UN LIEN N'EST PAS UN ÉCRAN (revue de sécurité) : `#lier=` ouvert hors du viseur — appareil
        photo du système, mais aussi un lien reçu par SMS ou e-mail (« touchez 47 ») — ne mène pas à
        la feuille d'approbation. Il mène au viseur : approuver exige d'avoir visé un écran. */
-    if(!vise&&Auth.signedIn()&&!linkShared()){body.innerHTML=`<p class="pp-msg">Pour connecter un appareil, visez le code affiché sur l’écran <b>que vous avez devant vous</b>, avec le viseur de l’app. Un lien reçu par message ne suffit pas.</p>
+    if(!vise&&Auth.signedIn()&&!linkShared()){body.innerHTML=`<p class="pp-msg">Pour connecter un appareil, visez le code affiché sur l’écran <b>que vous avez devant vous</b>, avec le viseur de l’application. Un lien reçu par message ne suffit pas.</p>
         <div class="pp-acts"><button type="button" class="btn" data-lkclose>Fermer</button><button type="button" class="btn primary" data-lkscan>Ouvrir le viseur</button></div>`;
       body.querySelector('[data-lkclose]').onclick=()=>this.close();body.querySelector('[data-lkscan]').onclick=()=>this.scan();return;}
-    if(!Auth.signedIn())return this._msg(body,'Ouvrez Aides cognitives là où vous êtes connecté (l’app installée), puis <b>Moi</b> › <b>Connecter un appareil</b>, et visez le code à nouveau.');
+    if(!Auth.signedIn())return this._msg(body,'Ouvrez Aides cognitives là où vous êtes connecté (l’application installée), puis <b>Moi</b> › <b>Connecter un appareil</b>, et visez le code à nouveau.');
     if(linkShared())return this._msg(body,'Cet appareil est lui-même connecté temporairement : confirmez depuis un appareil où vous êtes connecté en permanence.');
     let p;try{p=await rpc('link_peek',{p_id:L.id,p_secret:L.secret});}catch(e){p=null;}
     if(run!==this._run)return;
@@ -45485,7 +45485,7 @@ const Link={
   /* L'EFFACEMENT DU POSTE. `auto` : décidé par la veille (rien à demander) ; sinon le bouton
      « Se déconnecter et effacer », qui ne coupe jamais une session et prévient d'une perte. */
   async wipe(auto){
-    if(linkLive().length){toast('⚠ Une session est en cours sur cet appareil : terminez-la d’abord.',7000,true);return;}
+    if(linkLive().length){toast('Une session est en cours sur cet appareil : terminez-la d’abord.',7000,true);return;}
     if(!auto){const sp=linkShared();
       if(sp){if(Auth.signedIn()&&!linkOver())await Sync.full();else if(!sp.revoked)await this.depositAll(sp);}
       const n=(await linkUnsent()).length;
@@ -45766,11 +45766,11 @@ function inviteRowsHtml(){return (myInvites||[]).map(r=>menuRowHtml({label:r.nam
   sub:'invitation'+(r.by?' de '+r.by:'')+' · '+(ROLE_FR[r.role]||'Lecteur'),
   tail:`<span class="inv-act"><button type="button" class="btn sm" data-invno="${esc(r.id)}" aria-label="Refuser l’invitation à « ${esc(r.name)} »">Refuser</button><button type="button" class="btn sm primary" data-invok="${esc(r.id)}" aria-label="Rejoindre « ${esc(r.name)} »">Rejoindre</button></span>`})).join('');}
 async function inviteAnswer(id,ok){
-  if(linkShared()){toast('⚠ Sur un appareil connecté temporairement, on ne répond pas à une invitation : faites-le sur un appareil à vous.',7000,true);return;}
+  if(linkShared()){toast('Répondez à une invitation depuis un appareil à vous.',7000,true);return;}
   const inv=(myInvites||[]).find(r=>r.id===id);if(!inv)return;
   if(!ok&&!await confirmDlg('Vous ne recevrez rien de cette bibliothèque. Un de ses administrateurs pourra vous réinviter.',{title:'Refuser l’invitation à « '+(inv.name||'cette bibliothèque')+' » ?',yes:'Refuser'}))return;
   let r;try{r=await rpc('answer_invitation',{p_library:id,p_accept:!!ok});}catch(e){toast('⚠ Réponse à l’invitation impossible : '+e.message,5000,true);return;}
-  if(r==='refused'){toast('⚠ Réponse refusée par le serveur — réessayez sur un appareil à vous.',6000,true);return;}
+  if(r==='refused'){toast('⚠ Réponse non prise en compte : réessayez sur un appareil à vous.',6000,true);return;}
   /* A710 : toute autre réponse que « ok » (invitation retirée entre-temps : `not_found`) n'est pas un succès —
      l'écran annonçait « Vous avez rejoint… Son contenu arrive. » et rien n'arrivait. */
   if(r!=='ok'){myInvites=(myInvites||[]).filter(x=>x.id!==id);saveProfileCache();attenteRepaint();toast('⚠ Cette invitation n’existe plus.',6000,true);return;}
@@ -45831,7 +45831,7 @@ async function libLeaveAsk(id){
   if(!await confirmDlg('Vous ne verrez plus ses aides ni ses protocoles sur vos appareils. Un administrateur pourra vous y rajouter.',{title:'Quitter « '+nom+' » ?',yes:'Quitter',danger:true}))return;
   let r;try{r=await rpc('leave_library',{p_library:id});}catch(e){toast('⚠ Impossible de quitter « '+nom+' » : '+e.message,6000,true);return;}
   if(r==='last_member'){toast('⚠ Vous êtes le seul membre de « '+nom+' » : une bibliothèque ne reste jamais sans personne. Demandez sa suppression à son administrateur, ou à celui de l’application.',9000,true);return;}
-  if(r==='last_admin'){toast('⚠ Vous êtes le seul administrateur de « '+nom+' » : nommez-en un autre d’abord.',7000,true);return;}
+  if(r==='last_admin'){toast('Vous êtes le seul administrateur de « '+nom+' » : nommez-en un autre d’abord.',7000,true);return;}
   if(r!=='ok'){toast('⚠ Impossible de quitter « '+nom+' » ('+sstr(String(r||''),40)+').',6000,true);return;}
   await Sync.loadProfile();try{Sync.full();}catch(e){}
   if(state.view==='library')render();else renderAuth();
@@ -46359,7 +46359,7 @@ function admBind(box){const err=(e,quoi)=>toast('⚠ '+(quoi||'Enregistrement de
       if(!await confirmDlg('Retirer '+u.email+' de « '+(libName(t.dataset.admrm)||'cette bibliothèque')+' » ?',{yes:'Retirer',danger:true}))return;
       try{await rest('DELETE','/rest/v1/memberships?library_id=eq.'+encodeURIComponent(t.dataset.admrm)+'&user_id=eq.'+encodeURIComponent(u.user_id),null,{'Prefer':'return=minimal'});}
       catch(x){const m=String(x&&x.message||x);
-        toast(/last_member/.test(m)?'⚠ C’est le seul membre de cette bibliothèque : supprimez-la plutôt.':/last_admin/.test(m)?'⚠ C’est le seul administrateur de cette bibliothèque : nommez-en un autre d’abord.':'⚠ Retrait impossible : '+m,7000,true);return;}   // A718 : un refus n'est plus suivi d'un « fait »
+        toast(/last_member/.test(m)?'C’est le seul membre de cette bibliothèque : supprimez-la plutôt.':/last_admin/.test(m)?'C’est le seul administrateur de cette bibliothèque : nommez-en un autre d’abord.':'⚠ Retrait impossible : '+m,7000,true);return;}   // A718 : un refus n'est plus suivi d'un « fait »
       delete _adm.mem[u.user_id];admAfter();return;}
     if(t.dataset.admap!=null){_adm.apAsk=_adm.apAsk!=null?null:!_admD.approval;renderAdm();admFocusYes('ap');return;}
     /* A898 — l'IA de l'établissement : le tap DEMANDE, « Confirmer » applique (A661). */
@@ -46433,13 +46433,13 @@ function admFocusYes(k){const r=admRoot(),b=r&&r.querySelector('[data-admyes="'+
    jamais pendant une session ; une synchro d'abord ; et ce qui n'a pas pu partir se DIT, avec une confirmation
    explicite. Vrai = on peut effacer. */
 async function wipeGuard(){
-  if(linkLive().length){toast('⚠ Une session est en cours sur cet appareil : terminez-la d’abord.',7000,true);return false;}
+  if(linkLive().length){toast('Une session est en cours sur cet appareil : terminez-la d’abord.',7000,true);return false;}
   const on=Sync.online();
   if(on&&Auth.signedIn()){for(let i=0;i<100&&Sync.running;i++)await new Promise(r=>setTimeout(r,200));
     try{await Sync.full();}catch(e){}}
   let n=0,ns=0;
   try{n=(await Data.getAll()).concat(await Data.getProtocols().catch(()=>[])).filter(x=>x.dirty&&!x.deletedAt).length;ns=(await linkUnsent()).length;}catch(e){}
-  if(linkLive().length){toast('⚠ Une session est en cours sur cet appareil : terminez-la d’abord.',7000,true);return false;}
+  if(linkLive().length){toast('Une session est en cours sur cet appareil : terminez-la d’abord.',7000,true);return false;}
   if(on&&!n&&!ns)return true;
   const quoi=[n?nb(n,'élément')+' modifié'+(n>1?'s':'')+' ici':'',ns?nb(ns,'session')+' terminée'+(ns>1?'s':''):''].filter(Boolean).join(' et ');
   return !!(await confirmDlg((quoi?quoi+' n’'+(n+ns>1?'ont':'a')+' pas rejoint votre espace en ligne'+(on?' (synchronisation incomplète)':' (hors ligne)')+'. Effacé'+(n+ns>1?'s':'')+' maintenant, '+(n+ns>1?'ils seraient perdus':'il serait perdu')+' : exportez d’abord vos données, ou attendez le réseau.'
@@ -46714,7 +46714,7 @@ function renderAuthPending(body,u,doOut){
       // depuis tout autre compte). Cf. canReturnToAnon (garde anti-collision d'ids cloud).
       const canReturn=canReturnToAnon(myAccountStatus,accountEverSynced(),fiches.length);
       body.innerHTML=`<div class="auth-card-in"><div class="auth-avatar">${esc(ini)}</div><div class="auth-id"><div class="auth-email">${esc(u.email||'')}</div><div class="auth-state ${rejected?'err':'pending'}"><span class="auth-dot"></span>${rejected?'Demande refusée':'En attente de validation'}</div></div></div>
-        <p class="auth-sub">${rejected?"Votre demande de compte a été refusée par un administrateur. Vous pouvez supprimer cette demande ci-dessous, ou réessayer avec une autre adresse e-mail.":"Votre e-mail est vérifié. Un administrateur doit maintenant approuver votre compte avant que vos données ne soient synchronisées dans le cloud. En attendant, l’app reste pleinement utilisable en local, sur cet appareil."}${canReturn?" Vos données ne sont enregistrées que sur cet appareil : vous pouvez les ramener « hors compte » pour les garder accessibles sans ce compte.":""}</p>
+        <p class="auth-sub">${rejected?"Votre demande de compte a été refusée par un administrateur. Vous pouvez supprimer cette demande ci-dessous, ou réessayer avec une autre adresse e-mail.":"Votre e-mail est vérifié. Un administrateur doit maintenant approuver votre compte avant que vos données ne soient synchronisées dans le cloud. En attendant, l’application reste pleinement utilisable en local, sur cet appareil."}${canReturn?" Vos données ne sont enregistrées que sur cet appareil : vous pouvez les ramener « hors compte » pour les garder accessibles sans ce compte.":""}</p>
         <div class="auth-actions"><button class="btn primary" id="authRecheck">Vérifier maintenant</button>${canReturn?'<button class="btn" id="authReturnLocal">Ramener mes données hors compte</button>':''}<button class="btn" id="authOut">Se déconnecter</button></div>
         <div class="mem-danger"><p class="mem-section-h">Zone sensible</p>
         <button class="btn outline-danger" id="authDelete">Supprimer cette demande de compte…</button></div>`;
@@ -46839,7 +46839,7 @@ function appLinksHtml(){
   return `<div class="auth-stats-h">Adresses de l’application</div><div class="acct-card acct-list" id="guideLinks">`
     +APP_LINK_ROWS.map(([go,name,ic])=>{const frag=appLinkFrag(go);return menuRowHtml({label:name,sub:frag,ic:ic==='pin'?pinIcon(true):uiIcon(ic,20),
       attrs:`data-applink="${esc(frag)}" data-applinkn="${esc(name)}" aria-label="${esc('Partager le lien « '+name+' »')}"`,tail:`<span class="mm-chev" aria-hidden="true">${uiIcon('share',18)}</span>`});}).join('')+`</div>`
-    +`<div class="st-hint" style="margin-bottom:4px">Touchez une rangée pour partager ou copier son lien.<details class="acct-more"><summary>En savoir plus</summary>Dans l’app <b>Raccourcis</b> d’Apple, l’action « Ouvrir les URL » suivie du lien crée un raccourci « Créer une aide » ou « Accès direct », à lancer par Siri, depuis l’écran d’accueil ou un widget. Le lien ne transporte <b>aucune donnée</b> : il ouvre l’endroit, et ce qu’on y voit vient de l’appareil qui l’ouvre. Sur iPhone et iPad, iOS ouvre parfois un lien venu d’une autre app dans Safari plutôt que dans l’app installée, et Safari n’a pas les mêmes données : essayez-le une fois avant d’en dépendre.</details></div>`;}
+    +`<div class="st-hint" style="margin-bottom:4px">Touchez une rangée pour partager ou copier son lien.<details class="acct-more"><summary>En savoir plus</summary>Dans l’application <b>Raccourcis</b> d’Apple, l’action « Ouvrir les URL » suivie du lien crée un raccourci « Créer une aide » ou « Accès direct », à lancer par Siri, depuis l’écran d’accueil ou un widget. Le lien ne transporte <b>aucune donnée</b> : il ouvre l’endroit, et ce qu’on y voit vient de l’appareil qui l’ouvre. Sur iPhone et iPad, iOS ouvre parfois un lien venu d’une autre app dans Safari plutôt que dans l’application installée, et Safari n’a pas les mêmes données : essayez-le une fois avant d’en dépendre.</details></div>`;}
 function accountPrefsHtml(slot){
   // Zone « CET APPAREIL », identique dans les deux états (repères stables — audit v4.5) :
   // état des données -> [action sur ces données, si fournie] -> préférence d'affichage.
@@ -47260,7 +47260,7 @@ const GUIDE_GESTES=[
   ['list','Trouver une aide','Tapez dans la recherche : titre, précision (« adulte »), étapes, doses, documents PDF joints. Entrée ouvre le premier résultat. L’étoile épingle une aide en tête de l’accueil.'],
   ['play','Démarrer une session','Sur l’écran d’entrée, relisez « Quand l’utiliser », puis « Démarrer » : le chrono part, les minuteurs sont prêts. « Exercice » fait la même chose sans patient : « Exercice libre », ou « Exercice guidé » sur une aide d’exemple.'],
   ['check','Cocher une étape','Touchez la case quand le geste est fait : l’heure part au journal. Toucher de nouveau décoche. « Continuer » passe au bloc suivant quand les étapes sont faites.'],
-  ['history','Une étape qui attend son moment','Sa condition est écrite au-dessus, en petit (un compte et sa jauge, ou une échéance et son minuteur), et elle ne retient pas « Continuer ». Pour la cocher avant, touchez-la : l’app dit ce qui reste ; « Cocher » confirme, « Annuler » renonce.'],
+  ['history','Une étape qui attend son moment','Sa condition est écrite au-dessus, en petit (un compte et sa jauge, ou une échéance et son minuteur), et elle ne retient pas « Continuer ». Pour la cocher avant, touchez-la : l’application dit ce qui reste ; « Cocher » confirme, « Annuler » renonce.'],
   ['stopwatch','Lire le chrono et les minuteurs','La capsule, en haut, montre le chrono et le premier compteur ; avant le premier lancement, le minuteur prêt y paraît, marqué ▸, quand la place le permet : touchez-le pour le lancer. Touchez le reste de la capsule pour ouvrir le volet. Au téléphone, chaque minuteur et chaque compteur est une tuile : touchez-la pour lancer, « ＋ 1 » pour compter, maintenez-la pour réarmer ou remettre à zéro.'],
   ['bolt','Ouvrir une complication','La touche à l’éclair du quai ouvre la complication à tout moment. « Reprendre » vous ramène au bloc où vous étiez ; dans la complication, la même touche le propose aussi.'],
   ['alarm','Horodater','Note l’heure d’un geste imprévu, que vous pouvez nommer ensuite. Tout part au journal et au compte rendu.'],
@@ -47355,7 +47355,7 @@ const GUIDE_ETAPES=[
     ph:()=>{const b=document.querySelector('#main .ov-block.cur li>button.box[data-ckarm]');
       if(!b)return {tgt:null,t:'Une étape à son moment',x:'Certaines étapes ne se présentent qu’à un compte ou à une échéance : leur condition est écrite au-dessus, en petit, et elles ne retiennent pas « Continuer ».',act:0};
       return state.momArm
-        ?{tgt:'#main .ov-block.cur .mo-line:has(.stp-no)',avec:'#main .ov-block.cur li:has(.stp-no)',t:'Ce qui reste',x:'L’app dit ce qui manque pour que ce soit le moment. « Cocher » confirme, « Annuler » renonce : essayez « Annuler ».',act:1}
+        ?{tgt:'#main .ov-block.cur .mo-line:has(.stp-no)',avec:'#main .ov-block.cur li:has(.stp-no)',t:'Ce qui reste',x:'L’application dit ce qui manque pour que ce soit le moment. « Cocher » confirme, « Annuler » renonce : essayez « Annuler ».',act:1}
         :{tgt:'#main .ov-block.cur li>button.box[data-ckarm]',avec:'#main .ov-block.cur li:has(>button.box[data-ckarm])',t:'Une étape qui attend son moment',x:'Sa condition est écrite au-dessus. Pour la cocher avant, touchez-la.',act:1};}},
   {id:'revue',nom:'Ouvrir la revue',ok:f=>(f.blocks||[]).some(b=>b.kind==='review'),
     done:()=>Object.keys(Runtime.checked||{}).some(k=>/^r:/.test(k)&&Runtime.checked[k]),
@@ -48013,7 +48013,7 @@ const {toRow:protocolToRow,fromRow:_protocolFromRow}=rowConverters(migrateProtoc
 const _mdCoupes=new Set();let _mdCoupeDit=false;
 const protocolFromRow=row=>{const b=row&&row.data&&row.data.body;
   if(typeof b==='string'&&b.length>MD_MAX_CHARS&&row.id!=null){_mdCoupes.add(String(row.id));
-    if(!_mdCoupeDit){_mdCoupeDit=true;toast('△ Un protocole reçu est plus long que ce que cette version de l’app peut garder : mettez l’app à jour avant de le modifier.',9000);}}
+    if(!_mdCoupeDit){_mdCoupeDit=true;toast('△ Un protocole reçu est trop long pour cette version. Mettez l’application à jour avant de le modifier.',9000);}}
   return _protocolFromRow(row);};
 /* ═══ HISTORIQUE DE SESSIONS SYNCHRONISÉ (v4.54.0) — ET L'INVARIANT QU'IL LÈVE ════════════════
    OPT-IN, défaut fermé. SEULES les sessions ARCHIVÉES montent (`live:false`) ; l'EXERCICE est
@@ -48354,7 +48354,7 @@ function explainSyncError(e){const msg=String((e&&e.message)||e||'');const statu
     return{icon:SYNC_ERR_ICONS.warning,title:'Quota atteint',detail:'Le serveur a refusé un ajout : la limite'+(q.lim?' de '+q.lim+' '+(q.lim>1?m[1]:m[0]):'')
       +(q.k==='sessions'?' par compte':' par espace (vos éléments personnels, ou une bibliothèque)')+' est atteinte. Rien n’est perdu : ce qui n’a pas pu partir reste sur cet appareil et repartira dès qu’une place se libère (en supprimant des éléments) ou qu’un administrateur relève la limite (Administration › Règles › Quotas).'};}}
   if(status===401)return{icon:SYNC_ERR_ICONS.lock,title:'Session expirée',detail:'Votre connexion au compte a expiré. Reconnectez-vous depuis la fenêtre « Compte » pour reprendre la synchronisation.'};
-  if(status===403)return{icon:SYNC_ERR_ICONS.forbidden,title:'Écriture refusée',detail:"Le serveur a refusé d’enregistrer certaines données. Cause la plus fréquente : vos droits sur une bibliothèque partagée ont changé (rôle modifié ou accès retiré par un administrateur) — ces données restent lisibles mais vos modifications n’y sont plus publiées. Autre cause possible : un élément venu d’un autre compte (import) porte un identifiant déjà pris ; l’app la répare alors automatiquement à la prochaine tentative. Le reste de votre bibliothèque continue de se synchroniser. Pour un document PDF, ce peut aussi être le quota de documents de l’espace (Administration › Règles › Quotas)."};
+  if(status===403)return{icon:SYNC_ERR_ICONS.forbidden,title:'Écriture refusée',detail:"Le serveur a refusé d’enregistrer certaines données. Cause la plus fréquente : vos droits sur une bibliothèque partagée ont changé (rôle modifié ou accès retiré par un administrateur) — ces données restent lisibles mais vos modifications n’y sont plus publiées. Autre cause possible : un élément venu d’un autre compte (import) porte un identifiant déjà pris ; l’application la répare alors automatiquement à la prochaine tentative. Le reste de votre bibliothèque continue de se synchroniser. Pour un document PDF, ce peut aussi être le quota de documents de l’espace (Administration › Règles › Quotas)."};
   if(status===413)return{icon:SYNC_ERR_ICONS.image,title:'Contenu trop volumineux',detail:"Une aide ou un protocole contient des images trop lourdes, ou un document PDF dépasse la taille maximale autorisée (15 Mo). Réduisez ou supprimez des images, ou allégez le document, puis réessayez."};
   if(status===409)return{icon:SYNC_ERR_ICONS.warning,title:'Conflit de données',detail:"Une incohérence a été détectée en enregistrant vos données. Nouvelle tentative automatique en cours ; si le problème persiste, exportez vos données par sécurité (Moi › Données › « Exporter mes données »)."};
   if(status>=500)return{icon:SYNC_ERR_ICONS.server,title:'Service indisponible',detail:"Le service de synchronisation rencontre un problème de son côté (indépendant de votre appareil ou de votre connexion). Nouvelle tentative automatique en cours."};
@@ -48914,7 +48914,7 @@ const Sync={
     }
     if(_syncProg.sens==='out'&&_syncProg.quoi==='fichiers'&&!firstErr){syncProg('',0,0,'');setSyncChip('busy','Synchro en cours');}
     if(repares&&!firstErr)toast('↻ '+nb(repares,'fichier')+' manquai'+(repares>1?'ent':'t')+' sur le serveur : renvoyé'+(repares>1?'s':'')+' — vos autres appareils le'+(repares>1?'s':'')+' recevront.',7000);   // A767
-    if(vidRefus&&!this._vidDit){this._vidDit=true;toast('△ '+nb(vidRefus,'vidéo')+' pas encore envoyée'+(vidRefus>1?'s':'')+' : le serveur doit être mis à jour pour accepter les vidéos (administrateur : rejouer schema.sql). Elles restent sur cet appareil.',10000);}
+    if(vidRefus&&!this._vidDit){this._vidDit=true;toast('△ '+nb(vidRefus,'vidéo')+' pas encore envoyée'+(vidRefus>1?'s':'')+' : le serveur de l’établissement doit être mis à jour. Elles restent sur cet appareil.',10000);}
     // 4. Téléchargements manquants : séquentiels, en arrière-plan (n'allongent pas la synchro) ;
     // erreurs silencieuses (retentées à la prochaine synchro, ou à la demande via la visionneuse).
     const have=new Set(await IDB.getAttIds());
@@ -49004,7 +49004,7 @@ const Sync={
     if(corbLu)for(const p of Object.keys(carte))if(!vues.has(p)){if(attMayDelete(p,uidv,canEditScope))queueAttDelete(p);delete carte[p];}
     imgCarteEcrire(carte);
     if(_syncProg.quoi==='images'&&_syncProg.sens==='out'){syncProg('',0,0,'');setSyncChip('busy','Synchro en cours');}
-    if(refus&&!this._imgDit){this._imgDit=true;toast('△ '+nb(refus,'image')+' pas encore en fichier : le serveur doit être mis à jour (administrateur : rejouer schema.sql). Elles restent dans leurs éléments, rien n’est perdu.',10000,true);}
+    if(refus&&!this._imgDit){this._imgDit=true;toast('△ '+nb(refus,'image')+' pas encore envoyée'+(refus>1?'s':'')+' : le serveur de l’établissement doit être mis à jour. Rien n’est perdu.',10000,true);}
     if(firstErr)throw firstErr;
     return refus;},
   /* A766 — LA RÉCEPTION DES IMAGES, EN FOND : une image en attente est téléchargée, rangée dans son élément (data-URL),
@@ -50146,12 +50146,12 @@ function sharePartBind(body,repaint){
   body.querySelectorAll('[data-shback]').forEach(b=>b.onclick=async()=>{
     b.disabled=true;
     if(!await Share._reclaimLead(b.dataset.shback))
-      toast('⚠ La main n’a pas pu être reprise — réessayez.',6000);
+      toast('⚠ La main n’a pas pu être reprise : réessayez.',6000);
     Share._kick(0);repaint();});
   body.querySelectorAll('[data-shcut]').forEach(b=>b.onclick=async()=>{
     const id=b.dataset.shcut;_shPend[id]=1;repaint();
     if(!await Share.revoke(id)){delete _shPend[id];repaint();
-      toast('⚠ La coupure n’a pas pu être transmise — réessayez.',6000);}});}
+      toast('⚠ La coupure n’a pas pu être transmise : réessayez.',6000);}});}
 /* ═══ FEUILLE DE PARTAGE (A327, v5.24) — l'app décide le canal, la feuille dit QUOI FAIRE ═══
    Un seul dessin, hôte et invité : ligne d'état (mode + raison), étapes numérotées dont le bouton
    EST l'étape, participants, historique du lien, arrêt en pied. Plus de sélecteur en tête —
@@ -50208,7 +50208,7 @@ function slPrefFocus(body){const b=body.querySelector('.sl-step .btn:not(:disabl
 async function slSendLink(url){
   try{if(navigator.share){await navigator.share({url});return;}}catch(e){if(e&&e.name==='AbortError')return;}
   try{await navigator.clipboard.writeText(url);toast('Lien copié — collez-le dans un message.',4000);}
-  catch(e){toast('⚠ Copie impossible — dictez l’adresse de l’application, puis le code.',6000,true);}}
+  catch(e){toast('⚠ Copie impossible : dictez l’adresse de l’application, puis le code.',6000,true);}}
 function shareSheetHtml(){
   const f=Runtime.fiche,code=Share.code||'',url=shareJoinUrl(code),porte=!!code;
   const n=(Share.participants||[]).filter(p=>!p.owner&&!p.revoked&&!shareLeft(p)).length;
@@ -50408,10 +50408,10 @@ function slModeSheet(){
       +'" aria-disabled="'+(dis?'true':'false')+'"><span class="sl-rad" aria-hidden="true"></span><span class="sl-ot">'+t+'<small>'+sub+'</small></span>'
       +(st?'<span class="sl-os'+(st.k?' '+st.k:'')+'">'+st.t+'</span>':'')+'</button>';};
   body.innerHTML='<button type="button" class="sl-lnk sl-back" id="slModeBack">‹ Retour</button>'
-    +'<p class="sh-legend">Utile seulement si l’app se trompe. Un choix fait ici tient jusqu’au retour à «\u00a0Automatique\u00a0». '
+    +'<p class="sh-legend">Utile seulement si l’application se trompe. Un choix fait ici tient jusqu’au retour à «\u00a0Automatique\u00a0». '
     +'Vos invités suivent sans rien faire entre en ligne et en direct\u00a0; par l’écran, leurs étapes s’affichent chez eux.</p>'
     +'<div class="sl-modes" role="radiogroup" aria-label="Mode de partage">'
-    +row('auto','Automatique','l’app choisit le mode et bascule seule, dans les deux sens',auto?{t:'actif',k:'ok'}:null)
+    +row('auto','Automatique','l’application choisit le mode et bascule seule, dans les deux sens',auto?{t:'actif',k:'ok'}:null)
     +row('cloud','En ligne','par internet, avec votre compte',
       online?(sel==='cloud'&&!auto?{t:'actif',k:'ok'}:null):{t:slCloudOff()==='compte'?'compte nécessaire':'pas d’internet',k:'no'},!online&&cur!=='cloud')
     +row('direct','En direct','Wi-Fi commun, sans internet — chacun scanne l’autre une fois',slSbReady()||slLiveOk()?{t:'prêt',k:'ok'}:null)
@@ -50618,7 +50618,7 @@ let _ltTimer=0;
 async function slEnsureSession(){
   if(Runtime&&Runtime.started&&Runtime.fiche)return true;
   if(!Runtime||!Runtime.fiche){
-    toast('⚠ Ouvrez d’abord l’aide cognitive à partager.',6000,true);return false;}
+    toast('Ouvrez d’abord l’aide à partager.',6000,true);return false;}
   if(!await confirmDlg('Partager exige une session en cours. Démarrer la session maintenant '
     +'(chrono, minuteurs et journal des actions) ?',
     {title:'Démarrer et partager ?',yes:'Démarrer et partager'}))return false;
@@ -51054,7 +51054,7 @@ async function slGoCloud(sr,quiet){
       await Share.host(f).catch(()=>null);
       SL.live=true;slSheet('live');
       toast(r&&r.err==='draft'
-        ?'⚠ Une aide en brouillon ne se diffuse pas hors du compte.'
+        ?'Une aide en brouillon reste dans votre compte.'
         :'⚠ Internet indisponible — le partage reste en direct.',6000,true);
       return false;}
     slSb.cloud=null;
@@ -51150,7 +51150,7 @@ async function startShare(f){
   const r=await Share.host(f).catch(()=>null);
   if(!r||!r.ok){
     if(r&&r.err==='draft'){
-      toast('⚠ Une aide en brouillon ne se diffuse pas hors du compte.',8000,true);return;}
+      toast('Une aide en brouillon reste dans votre compte.',8000,true);return;}
     _slSrvKo=Date.now();   // A1085 : la panne se lit dans la ligne d'état de la feuille (`slWhy`), plus dans une notification posée sur ses consignes
     return startShareLocal(f);}
   openShareSheet();render();}
@@ -51650,8 +51650,8 @@ async function renderMembers(){const body=document.getElementById('membersBody')
     <div class="mem-list">${nMem?mem.map(memRow).join(''):emptyLine('Aucun membre pour le moment.')}</div>
     ${inv.length?`<div class="field-label">Invités <span class="fl-n">· ${inv.length} · en attente de leur réponse</span></div>
     <div class="mem-list">${inv.map(memRow).join('')}</div>`:(isAdmin?'<div class="field-label">Inviter</div>':'')}
-    ${isAdmin?`<div class="invite-row"><input id="memEmail" type="email" inputmode="email" autocomplete="off" placeholder="adresse e-mail…" aria-label="Adresse e-mail de la personne à inviter"><select id="memNewRole" aria-label="Rôle proposé">${roleOptions('editor')}</select><button type="button" class="btn primary" id="memInvite" title="La personne doit s’être connectée une fois à l’app">Inviter</button></div>
-    <p class="roles-caption">Rôles : Lecteur (consulte) · Éditeur (rédige) · Admin (gère les membres). La personne doit s’être <b>connectée une fois</b> à l’app ; elle rejoint la bibliothèque en <b>acceptant l’invitation</b>, sur son accueil.</p>`:''}
+    ${isAdmin?`<div class="invite-row"><input id="memEmail" type="email" inputmode="email" autocomplete="off" placeholder="adresse e-mail…" aria-label="Adresse e-mail de la personne à inviter"><select id="memNewRole" aria-label="Rôle proposé">${roleOptions('editor')}</select><button type="button" class="btn primary" id="memInvite" title="La personne doit s’être connectée une fois à l’application">Inviter</button></div>
+    <p class="roles-caption">Rôles : Lecteur (consulte) · Éditeur (rédige) · Admin (gère les membres). La personne doit s’être <b>connectée une fois</b> à l’application ; elle rejoint la bibliothèque en <b>acceptant l’invitation</b>, sur son accueil.</p>`:''}
     <p class="auth-msg" id="memMsg"></p>
     ${iaCol?`<div class="field-label">IA</div>${isAdmin?`<div class="lib-ia"><span id="libIaL">L’IA peut lire cette bibliothèque</span>${swHtml(aiOk,'id="libIaSw" aria-labelledby="libIaL"')}</div>`:''}
     <p class="roles-caption" id="libIaDit">${iaDit}</p>`:''}
@@ -51709,7 +51709,7 @@ async function renderMembers(){const body=document.getElementById('membersBody')
     try{/* A720 : un DELETE que la RLS écarte ne lève rien — 200 et zéro ligne. Sans relire ce qui est parti, l'écran
          annonçait « Bibliothèque supprimée » pour une bibliothèque intacte (serveur antérieur, droits retirés entre-temps). */
       const gone=await rest('DELETE','/rest/v1/libraries?id=eq.'+encodeURIComponent(_memLib),null,{'Prefer':'return=representation'});
-      if(!Array.isArray(gone)||!gone.length){toast('⚠ Le serveur a refusé la suppression : la bibliothèque et son contenu sont intacts.',8000,true);return;}
+      if(!Array.isArray(gone)||!gone.length){toast('⚠ Suppression non faite : la bibliothèque et son contenu sont intacts.',8000,true);return;}
       closeMembers();state.homeLib=null;await Sync.loadProfile();Sync.full();if(state.view==='library')renderLibrary();else if(authModal.classList.contains('on'))renderAuth();toast('Bibliothèque supprimée.');}   // A710
     catch(e){toast('⚠ Suppression impossible : '+e.message);}};}
 bindModalDismiss(membersModal,closeMembers);
@@ -51739,7 +51739,7 @@ function renderNewLib(){const body=document.getElementById('newLibBody');if(!bod
     <input class="auth-field" id="newLibName" maxlength="60" placeholder="ex. Équipe déchocage">
     <div class="field-label">Avec qui ?</div>
     <div class="invite-row"><input id="newLibWho" type="text" inputmode="email" autocomplete="off" placeholder="e-mails, séparés par une virgule" aria-label="Personnes à inviter"><select id="newLibRole" aria-label="Rôle des invités">${roleOptions('editor')}</select></div>
-    <p class="roles-caption">Chaque personne doit s’être <b>connectée une fois</b> à l’app. Vous pourrez en inviter d’autres ensuite.</p>
+    <p class="roles-caption">Chaque personne doit s’être <b>connectée une fois</b> à l’application. Vous pourrez en inviter d’autres ensuite.</p>
     <div class="notice" id="newLibColl">${uiIcon('bookmark',15)}<div><b>Personne n’est invité.</b> Pour ranger vos propres aides, une collection suffit : elle est à vous seul, et une même aide peut être dans plusieurs, sans copie.</div></div>
     <p class="auth-msg" id="newLibMsg"></p>
     <div class="dlg-actions"><button class="btn" id="newLibCancel">Annuler</button><button class="btn" id="newLibColl2">Créer plutôt une collection</button><button class="btn primary is-locked" id="newLibOk"></button></div>`;
