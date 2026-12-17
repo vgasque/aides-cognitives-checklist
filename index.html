@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-7XLyMdzb/uKxdqwK4lMTcTVgtXDmhROIegjFkMwXNT4='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-59N1RA7oD6VDFCD1qDbRXwBnik7l2kxxfpIObfYuEzI='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -4107,19 +4107,32 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A1232 : le point porte la SEULE coupure de la ligne — une espace ordinaire derrière lui, en `white-space:normal`.
      Les informations sont des atomes insécables (A1145) et collées sans espace dans le HTML : sans cette coupure, la
      ligne ne passait jamais à la ligne et « à relire », « exemple » (qui se touche) sortaient de l'écran à 320-430 px.
-     La coupure vient APRÈS le point : une ligne coupée finit par « · », la suivante commence au mot (A621). */
-  body:is(.view-read,.view-pread) .read-meta>*+*::before{content:"· ";white-space:normal;margin-left:6px;word-spacing:2px;color:var(--line-strong)}
+     La coupure vient APRÈS le point : une ligne coupée finit par « · », la suivante commence au mot (A621).
+     A1417 amende : plus de « · » en fin de ligne non plus — les atomes sont des éléments flexibles, le point est dans l'interstice. */
+  body:is(.view-read,.view-pread) .read-meta .rm-g>*+*::before{content:"·";position:absolute;left:-10px;color:var(--line-strong)}   /* A1417 : dans l'interstice, rogné en tête de ligne (amende A1232) */
   body:is(.view-read,.view-pread) .read-meta svg{display:none}
   body:is(.view-read,.view-pread) .read-meta :is(.card-date,.read-st,.read-disc){white-space:nowrap}   /* A1145 : « Validation : » ne se sépare plus de sa date */
-  /* A1023 (A621 : le « · » ne commence jamais une ligne) — « modifiée par ‹nom› » suit la bibliothèque ; son point est l'`::after` de
-     l'élément qui le précède (il reste collé à lui), la coupure possible vient après (espace sans chasse en tête du texte). */
-  body:is(.view-read,.view-pread) .read-meta>.rm-by::before{content:none}
-  body:is(.view-read,.view-pread) .read-meta>:has(+.rm-by)::after{content:"·";margin:0 6px;color:var(--line-strong)}
+  /* A1023 (A621 : le « · » ne commence jamais une ligne) — « modifiée par ‹nom› » suit la bibliothèque. Depuis A1417, son point est
+     celui de tous les autres : posé dans l'interstice, rogné quand le mot ouvre la ligne (l'`::after` du précédent est parti). */
   /* A520 : la sous-ligne de la maquette — 15, encre secondaire, le discriminant à sa place. A960 : les ÉTATS sont des
      mots de la ligne (`.read-st`, encre secondaire, le point devant comme les autres) — les pastilles ont vécu ; celui
      qui se touche (`[data-todo]`) porte son halo, 44 px de haut (écran mesuré comme le mode crise). */
   body:is(.view-read,.view-pread) .read-meta{padding:0 4px 0 8px;font-size:var(--t-item);line-height:1.55}
   body:is(.view-read,.view-pread) .read-meta :is(.tag,.status-tag,.card-date,.read-disc){font-size:inherit;font-weight:500}
+  /* A1417 (précise A1145, A1232) — DEUX LIGNES VOULUES : l'identité (catégorie · discriminant · code), puis la validité
+     (validation · états). Chaque groupe (`.rm-g`) passe à la ligne EN ENTIER ; le « · » qui les sépare est posé dans
+     l'interstice et tombe hors du bord quand le second groupe commence la ligne — ni « · » pendu en fin de ligne, ni en
+     tête (A621). Le rembourrage gauche devient une marge : le bord qui rogne est celui du texte. Au bureau, tout tient
+     sur une ligne : rien ne change. */
+  body:is(.view-read,.view-pread) .read-meta{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:16px;padding-left:0;margin-left:8px;overflow-x:clip}
+  body:is(.view-read,.view-pread) .read-meta>.rm-g{min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:16px}
+  body:is(.view-read,.view-pread) .read-meta .rm-g>*{position:relative}
+  body:is(.view-read,.view-pread) .read-meta>.rm-g+.rm-g{position:relative}
+  body:is(.view-read,.view-pread) .read-meta>.rm-g+.rm-g::before{content:"·";position:absolute;left:-10px;color:var(--line-strong)}
+  /* A1417 : le code est en Plex Mono 600 — la seule graisse embarquée en deçà de 700 ; déclaré 500, il sortait en 600 de toute
+     façon, plus lourd que ses voisins sans le dire. Son « · » est composé dans la police du texte, pas en mono. */
+  body:is(.view-read,.view-pread) .read-meta .card-date.rm-code{font-family:var(--f-mono);font-weight:600}
+  body:is(.view-read,.view-pread) .read-meta .rm-g>.rm-code::before{font-family:var(--f-ui);font-weight:500}
   .read-st{white-space:nowrap}
   .read-st[data-todo]{position:relative;cursor:help}
   .read-st[data-todo]::after{content:"";position:absolute;inset:-11px -6px}
@@ -25680,7 +25693,7 @@ function renderProtocolRead(){
     <div class="ref-main">
     <div class="read-head"><h2>${esc(p.title)||'Sans titre'}</h2></div>
     ${protoEtatHtml(p)}
-    <div class="read-meta">${p.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(p.library)||'Partagée')}</span>`:''}${statusKey(p.status)==='valid'?statusChip(p.status,false,{validatedAt:p.validatedAt}):''}${protoIa(p)?'<span class="status-tag">mis en forme par une IA, à relire</span>':''}${catTag(p)}${p.code?`<span class="card-date" style="font-family:var(--f-mono)">${esc(p.code)}</span>`:''}<span class="card-date${reviewDue(p)?' stale':''}">${esc(fmtDate(p.validatedAt))}</span>${p.library&&p.updatedBy?`<span class="card-date" title="Dernière modification par ${esc(p.updatedBy)}">modifié par ${esc(attAvant(p.updatedBy))}</span>`:''/* A1023 */}${preview?'':suiviPillHtml(p)}</div>
+    <div class="read-meta"><span class="rm-g">${p.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(p.library)||'Partagée')}</span>`:''}${statusKey(p.status)==='valid'?statusChip(p.status,false,{validatedAt:p.validatedAt}):''}${protoIa(p)?'<span class="status-tag">mis en forme par une IA, à relire</span>':''}${catTag(p)}${p.code?`<span class="card-date rm-code">${esc(p.code)}</span>`:''}</span><span class="rm-g"><span class="card-date${reviewDue(p)?' stale':''}">${esc(fmtDate(p.validatedAt))}</span>${p.library&&p.updatedBy?`<span class="card-date" title="Dernière modification par ${esc(p.updatedBy)}">modifié par ${esc(attAvant(p.updatedBy))}</span>`:''/* A1023 */}</span>${preview?'':suiviPillHtml(p)}</div>
     ${preview?'':`<div class="rx-line" data-rx="${esc(p.id)}" role="status">${rxLineHtml(p)}</div>`}
     <div class="ref-tocwrap"></div>
     ${docs}
@@ -33266,7 +33279,7 @@ function renderRead(){
     ${''/* A520 : UNE sous-ligne, dans l'ordre de la maquette — « ● SMUR · adulte · ACR · validée 01/2025 » ; le
        discriminant y entre, le bandeau « À relire » part. A960 (amende A520) : les états n'y sont plus des pastilles
        mais des MOTS de la ligne — « à relire », « exemple » (`readStateHtml`). */}
-    <div class="read-meta">${catTag(f,true)}${f.discriminant?`<span class="read-disc">${esc(f.discriminant)}</span>`:''}${f.code?`<span class="card-date" style="font-family:var(--f-mono)">${esc(f.code)}</span>`:''}<span class="card-date${reviewDue(f)?' stale':''}">${esc(fmtDate(f.validatedAt))}</span>${f.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(f.library)||'Partagée')}</span>`:''}${f.library&&f.updatedBy?`<span class="card-date rm-by" title="Dernière modification par ${esc(f.updatedBy)} (pas forcément l’auteur de toute l’aide)">&#8203;modifiée par ${esc(attAvant(f.updatedBy))}</span>`:''/* A1023 : ce qui précède l'arobase, sans « · » en tête (A621) ; l'adresse entière reste au survol et dans la fenêtre des membres */}${readStateHtml(f)}${(()=>{const rv=revisedSinceTxt(f,sessions);return rv?`<span class="rev-since" title="La version que vous avez déroulée n’est plus la version courante. « Versions » (menu •••) montre ce qui a changé.">△ ${esc(rv)}</span>`:'';})()}${started?'':suiviPillHtml(f)}</div>
+    <div class="read-meta"><span class="rm-g">${catTag(f,true)}${f.discriminant?`<span class="read-disc">${esc(f.discriminant)}</span>`:''}${f.code?`<span class="card-date rm-code">${esc(f.code)}</span>`:''}</span><span class="rm-g"><span class="card-date${reviewDue(f)?' stale':''}">${esc(fmtDate(f.validatedAt))}</span>${f.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(f.library)||'Partagée')}</span>`:''}${f.library&&f.updatedBy?`<span class="card-date rm-by" title="Dernière modification par ${esc(f.updatedBy)} (pas forcément l’auteur de toute l’aide)">&#8203;modifiée par ${esc(attAvant(f.updatedBy))}</span>`:''/* A1023 : ce qui précède l'arobase, sans « · » en tête (A621) ; l'adresse entière reste au survol et dans la fenêtre des membres */}${readStateHtml(f)}${(()=>{const rv=revisedSinceTxt(f,sessions);return rv?`<span class="rev-since" title="La version que vous avez déroulée n’est plus la version courante. « Versions » (menu •••) montre ce qui a changé.">△ ${esc(rv)}</span>`:'';})()}</span>${started?'':suiviPillHtml(f)}</div>
     ${(started||preview)?'':`<div class="rx-line" data-rx="${esc(f.id)}" role="status">${rxLineHtml(f)}</div>`}
     ${f.status==='draft'?`<div class="notice">${uiIcon('warn',15)}<div><b>Brouillon</b> — cette aide n’a pas encore été validée pour l’usage clinique.</div></div>`:''}
     ${(started||preview)?'':aideSrcCarteHtml(f)/* A1286 : le protocole source, avant la session seulement (règle 11) */}

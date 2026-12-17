@@ -8577,7 +8577,7 @@ const h = await page.evaluate(async () => {const f=fiches.find(x=>!x.deletedAt);
     /* le point (::after du précédent) finit la ligne du précédent : le texte commence soit sur la même ligne, soit au bord gauche */
     debut:Math.abs(r.top-pr.top)<4||r.left-e.parentNode.getBoundingClientRect().left<12};});
 t('A1023 · l’en-tête d’une aide partagée écrit « modifiée par ‹ce qui précède l’arobase› », l’adresse entière au survol ; son « · » appartient à l’élément précédent, jamais en tête de ligne',
-  !!h&&h.txt==='modifiée par audit-admin'&&/audit-admin@example\.com/.test(h.titre)&&/none/.test(h.avant)&&/·/.test(h.point)&&h.debut,JSON.stringify(h));
+  !!h&&h.txt==='modifiée par audit-admin'&&/audit-admin@example\.com/.test(h.titre)&&/·/.test(h.avant)&&!/·/.test(h.point)&&h.debut,JSON.stringify(h));
 await page.close();
 });
 
