@@ -2102,6 +2102,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      dans 59 à 320 × 130. Là seulement, les mots du quai repassent en 700 (−2 %) et « Horodater » (59,4 px) prend 5,3 corps de
      base au lieu de 5,75 : le nom de la complication garde 70 px (réfractaire : 62,4). */
   html.zw360 #sessionDock.lbl-fit .sd-key .dp-lbl{font-weight:700}
+  /* A1431 (suite) — AU MÊME CRAN, LES TOUCHES PERDENT LEUR REMBOURRAGE DE 2 PX : à 360 × 130, « Bronchospasme » (94 px)
+     tenait dans 94 px au pixel près, et le Chromium de la CI, au texte un rien plus large, le coupait. La boîte ne change
+     pas (la cible reste celle de la touche) ; le mot gagne 4 px, « Horodater » aussi. */
+  html.zw360 #sessionDock.lbl-fit .sd-key:not(.sd-exo):not(.sd-start){padding:0}
   /* « Complications » + le nombre en pastille sur l'éclair (A571 : « Complications · 3 » se coupait avant « · 3 »). */
   .sd-key .dp-bdg{position:absolute;top:-6px;left:13px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--warn-sys);color:var(--sys);font-size:var(--t-cap);font-weight:800;line-height:16px;text-align:center;font-variant-numeric:tabular-nums}
   .sd-key[hidden]{display:none}

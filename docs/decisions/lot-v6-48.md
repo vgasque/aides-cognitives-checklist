@@ -1586,6 +1586,13 @@ graisse 700 ne tenaient plus à 320 × 130 % (246 px de mise en page) :
 
 **Mesuré** : `audit-doctrine` « QUAI · texte agrandi » (8 tailles), « A1202 », « A1259 », « A1103 » : 17/17.
 
+**Rectificatif (CI de la PR)** : à 360 × 130, « Bronchospasme » (94 px) tenait dans 94 px au pixel près — vert ici,
+coupé sur le Chromium de la CI, au texte un rien plus large (« A1259 · 360 px, 130 % »). Au même cran, les touches
+perdent leur rembourrage de 2 px (`html.zw360 #sessionDock.lbl-fit .sd-key:not(.sd-exo):not(.sd-start){padding:0}`) :
+la boîte, donc la cible, ne change pas ; le mot gagne 4 px, « Horodater » aussi. Mesuré : « A1259-A1260 », « A1103 »,
+« QUAI · texte agrandi », « constance positionnelle », « le quai nomme ce qu'il cache », « PAYSAGE BAS », « la structure
+survit aux ticks » : 60/60.
+
 ## Témoins mis à jour par ce chantier (hors des sections citées plus haut)
 
 - `audit-doctrine` « la pastille d'un homonyme suit le périmètre » : les couleurs se lisent dans `--catcols` seul
