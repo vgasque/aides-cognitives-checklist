@@ -1,5 +1,47 @@
 # Journal des modifications
 
+## [6.48.0] — 2026-12-17
+Le quatrième audit design corrigé en entier — ses 105 constats, y compris les 17 qui rouvraient une décision écrite — et
+un CONTRAT DE DESIGN pour que l'unité du langage tienne d'une version à l'autre (A1314-A1460,
+`docs/decisions/lot-v6-48.md`). Rien à faire sur le serveur ; rien ne change dans le modèle.
+
+- **Session** : le registre se lit en mot (CRITIQUE, VIGILANCE) et la case critique a sa forme ; un minuteur qu'un geste
+  relance se tait dans la capsule ; plus de césure en plein mot ; quai et feuille du quai opaques, le voile du quai à
+  toutes les largeurs ; « Reprendre » en contour tant que la complication n'est pas traitée ; aucun libellé de la
+  Conduite ne dépend d'une ellipse ; au téléphone, « Tout voir » sans le fil (+160 px, loupe au bout du segmenté, zoom
+  flottant au-dessus du quai — amende A1206 § 5) ; un vocabulaire d'appui sous le doigt et un anneau de focus commun ;
+  dix styles de texte au lieu de 26 à 42 par écran ; l'échéance de revérification se voit à l'ouverture.
+- **Matière** : une rampe de gris à neuf pas par thème, quatre niveaux d'élévation, un seul dessin de carte (un filet la
+  nuit), le verre opaque en session et assumé à 80 % sur les onglets, une feuille du bas qui arrive du bas et une fenêtre
+  qui sort, des rayons concentriques, un plancher de survol mesuré, la nuit plus lisible (vert, sélection, catégories).
+- **Accueil** : une grammaire de l'espace (`--card-pad`, `--gap-*`, `--row-h`) appliquée à tous les écrans de lieu, des
+  tuiles à hauteur égale dont la méta tient une chose par ligne, les collections en tuiles au bureau, les filtres du
+  catalogue sur une rangée qui défile, l'état ordinaire qui se tait, un « · » qui ne finit ni ne commence une ligne.
+- **Éditeurs et documents** : le texte d'un protocole a une mesure et l'éditeur écrit à la largeur de la lecture ; liens,
+  surligné, sources en bloc du document ; « Supprimer » neutre au repos ; le compte rendu et le protocole imprimé sur un
+  même papier, à pied paginé ; le vrai logo au premier lancement ; **l'icône prend le bleu de l'application** (sur
+  iPhone, elle ne change qu'en réinstallant l'application sur l'écran d'accueil).
+- **Moi, Suivi, Administration** : « Moi » en deux volets au bureau, « Affichage et alarmes » en une carte, la
+  synchronisation en interrupteur, les membres d'une bibliothèque en liste groupée, « Veille et IA » et Administration ›
+  IA sans mot d'informaticien, la voix des messages (le soignant, pas le logiciel), chaque fenêtre à sa largeur.
+- **Signes** : tout pictogramme est un tracé, plus jamais un caractère (`check-icons`) ; les polices embarquées portent
+  les signes cliniques (re-découpées, nouveau cache) ; la croix dessinée ; les chiffres d'un compte qui change
+  tabulaires ; trois familles à emploi gardé (la serif pour la marque et le document, le mono pour les valeurs) ; 11 et
+  12 px ne font plus qu'un cran.
+- **Le contrat de design** (`design/contrat.mjs`, règle 16 d'`AGENTS.md`) : primitives → rôles → composants, échelles
+  fermées déclarées une fois ; `:root` et le sombre vérifiés contre lui (`check-contrat`, `node design/contrat-sync.mjs`) ;
+  les garde-fous lisent leurs échelles dans le contrat ; `check-composants` (un composant dessiné une fois, ses états
+  écrits, cliquets dans `design/cliquets.json`) ; `design/LANGAGE.md` généré ; douze captures de référence liées à son
+  empreinte (`node design/reference.mjs`). Une refonte totale réécrit les valeurs du contrat, les contrôles restent.
+  35 garde-fous au lieu de 33.
+- **À arbitrer par l'auteur** : le vert de nuit `#6fd596` (A1336) ; la porte « ＋ Ajouter » en matière de page (A1380,
+  amende A446) ; le nom du minuteur prêt en capitales qui peut encore s'ellipser (A1314) et la bande de la capsule sur
+  tablette (A1323, deux formes à dessiner) ; la sortie animée des menus `.popmenu` non faite (A1342, demande de changer
+  leur repérage partout).
+- **Vérifications** : `npm run check` (35), `npm test` 2 367/2 367 et passe d'audit complète verte sur Chromium. WebKit
+  non joué dans cet environnement. Polices re-découpées : le test hors ligne sur un appareil DÉJÀ installé reste à faire
+  (règle 13).
+
 ## [6.47.0] — 2026-12-16
 Les critères d'entrée au doigt, en lot et au clavier (A1307-A1313, `docs/decisions/lot-v6-47.md`), à la suite de
 l'audit d'ergonomie des critères (téléphone, tablette, bureau). Rien à faire sur le serveur ; rien ne change dans le
@@ -399,26 +441,4 @@ l'auteur sur planches. Rien à faire sur le serveur ; aucun changement du modèl
   dernière réponse en ajoute une.
 - **Déplacer au clavier garde le focus** sur l'objet posé ; à la souris le bandeau dit « choisissez une destination ».
   Une rangée de la colonne se tire sans passer par « Réordonner ».
-- **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone ou un iPad réels.
-
-## [6.39.0] — 2026-12-14
-L'éditeur de protocole, deuxième audit d'usage (A1261-A1268, `docs/decisions/lot-v6-39.md`). Huit constats sur neuf,
-validés par l'auteur sur planches. Rien à faire sur le serveur ; aucun changement du modèle.
-
-- **Le Markdown se lit en graisse normale.** Le texte du mode Markdown était tout en demi-gras : sa police n'existe
-  qu'en 600 et 700. Il passe dans la police de l'interface, et le gras et les titres ressortent de nouveau.
-- **Dans l'aperçu, toucher un titre ramène au texte.** Le chevron, à droite, replie la section. En lecture, rien ne
-  change.
-- **Tab termine le bloc et passe au suivant** (⇧Tab : au précédent) ; Entrée l'ouvre. Dans une liste, Tab change
-  toujours de niveau.
-- **↑ et ↓ changent de bloc en un seul appui** depuis la première ou la dernière ligne affichée, et le curseur garde sa
-  colonne.
-- **Le type d'un bloc au clavier** : ⌘⌥0 texte, ⌘⌥1 à 3 les titres, ⌘⇧8 puces, ⌘⇧7 numéros. « Titre ▾ » propose
-  « Texte » en tête, et les menus montrent les raccourcis quand il y a un clavier.
-- **« / » dans un bloc vide** ouvre « Changer ce bloc en… », sous le bloc. La frappe filtre, Entrée choisit, Échap garde
-  le texte. Au téléphone, la grille reste dans le bloc et le clavier reste ouvert. « mg/kg » ne l'ouvre jamais.
-- **Maj-clic ou ⌘-clic avec un bloc ouvert** : la sélection part du bloc ouvert.
-- **⌥↑ ⌥↓ en mode Markdown** déplacent la ligne, ou la puce avec ses sous-puces ; une liste numérotée se renumérote.
-- **En question** : ⌘Z défait encore une lettre à la fois pendant la frappe (constat 1), en attente de l'avis de
-  l'auteur.
 - **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone ou un iPad réels.
