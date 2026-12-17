@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-L5Vyvb8laerLmtzOVtDZgPuO0dm04ldjMYyHQlbiPo4='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-PCyCEFnBYXdoWCiUSDv0BANVgiXZhCWqmXYdoGGmhrg='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -726,20 +726,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* Pastilles de choix (fenêtre Compte) : mêmes teintes, sélection = anneau (pattern .sw). */
   /* Vocabulaire du journal (v4.52.0) — édité à froid, dans la fenêtre Compte. Champs à 16 px :
      sous ce seuil, Safari iOS zoome au focus et les taps se perdent (règle 9). */
-  /* Bascule de l'historique : un interrupteur d'ÉTAT (« synchronisé / sur cet appareil »), pas un
-     sélecteur segmenté — les deux valeurs ne sont pas des modes pairs, l'une est la négation de
-     l'autre (doctrine v4.25.0). */
-  /* v4.77.0 : une LIGNE de réglage (libellé à gauche, contrôle à droite), plus un bouton pleine
-     largeur qui empruntait la forme d'une ACTION pour porter un état. Pastille + MOT, jamais la
-     couleur seule ; le vert `--ok` est le registre CONFIRMATION quand c'est « Oui ». */
-  .ss-tog{flex:none;min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;
-    border:1px solid var(--line-strong);border-radius:12px;background:var(--work);color:var(--ink);
-    font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer}
-  .ss-tog .ss-dot{width:9px;height:9px;border-radius:50%;background:var(--line-strong);flex:none}
-  .ss-tog:hover{background:var(--amb-2)}
-  .ss-tog:focus-visible{outline:2px solid var(--act);outline-offset:2px}
-  .ss-tog.on{background:var(--ok-soft);border-color:var(--done-line);color:var(--ok)}
-  .ss-tog.on .ss-dot{background:var(--ok)}
+  /* Bascule de l'historique : un interrupteur d'ÉTAT (« synchronisé / sur cet appareil »), pas un sélecteur segmenté —
+     les deux valeurs ne sont pas des modes pairs, l'une est la négation de l'autre (doctrine v4.25.0). A1397 : c'est
+     l'interrupteur de l'app (`.tg-sw`, comme « Veille et IA ») ; le bouton « Non » à pastille (`.ss-tog`, `.ss-dot` — PURGÉES) se
+     lisait comme une réponse à donner. */
   #ssLbl{flex:1 1 0;min-width:0}   /* lot 4 : à 346 px, le libellé gardait sa largeur entière et repoussait « Non » sous lui ; il passe à la ligne, le contrôle reste à droite (36 → 40, A1088) */
 
   .tg-list{display:grid;gap:8px;margin-bottom:8px}
@@ -2707,6 +2697,22 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .invite-row select:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   @media (pointer:coarse){.mem-act select,.invite-row select{min-height:44px}}   /* lot 4, A1088 : 40 au bureau, 44 au doigt (42 et 37 mesurés) */
   .roles-caption{font-size:var(--t-cap);color:var(--ink-soft);margin:0 0 14px;line-height:1.45}
+  /* A1401 (M8) — « GÉRER LA BIBLIOTHÈQUE » SE LIT COMME UNE LISTE : une carte groupée par section, des rangées de 52 px à
+     filets (le patron des groupes de « Moi », A1293), l'adresse en 15/600 sur une ligne. Le rôle est une VALEUR à droite
+     (13,5/600, gris, un chevron dessiné) : le <select> reste — même geste, même accessibilité —, sans son cadre. Deux
+     cadres emboîtés par rangée et un champ de saisie par personne donnaient le poids d'un formulaire. */
+  #membersModal .mem-list{display:block;margin-bottom:12px;padding:0 12px;background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);overflow:hidden}
+  #membersModal .mem-list>.empty-line{margin:0;padding:14px 0}
+  #membersModal .mem-row{min-height:52px;padding:6px 0;border:0;border-radius:0;background:none}
+  #membersModal .mem-row+.mem-row{border-top:1px solid var(--work-line)}
+  #membersModal .mem-email{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;word-break:normal;font-size:var(--t-item);font-weight:600}
+  #membersModal .mem-act .ro-badge{padding:0;background:none;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
+  .mem-sel{position:relative;display:inline-flex;align-items:center;color:var(--ink-2)}
+  .mem-sel::after{content:"";position:absolute;right:6px;top:50%;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg)}   /* le chevron des dépliants (A1293), SOUS le <select> transparent : le toucher va au champ */
+  #membersModal .mem-act .mem-sel select{position:relative;z-index:1;appearance:none;-webkit-appearance:none;padding:0 24px 0 6px;border:0;background:none;color:inherit;font-family:inherit;font-size:var(--t-body);font-weight:600;cursor:pointer;text-align:right}
+  @media (pointer:coarse){#membersModal .mem-act .mem-sel select{font-size:16px}}   /* règle 9 : sous 16 px, Safari iOS zoome au focus */
+  #membersModal .mem-act .mem-sel select:hover{color:var(--ink)}
+  #membersModal .mem-act .mem-sel select:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:var(--r-1)}
   /* Spinner discret (chargements RÉSEAU uniquement — le local est synchrone, pas de skeleton). */
   .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--act);border-radius:50%;vertical-align:-2px;margin-right:6px;animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
@@ -3751,6 +3757,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   span.su-tx{cursor:default}
   .su-l{font-size:var(--t-item);font-weight:600;line-height:1.3}.su-l.p1{font-weight:800}
   .su-row.done .su-l{color:var(--ink-2);text-decoration:line-through}
+  /* A1398 : le type au-dessus de la tâche (« À revoir »), la tâche bornée à trois lignes ; la case et le crayon sur la
+     première ligne de la tâche (sous le type). */
+  .su-ty{font-size:var(--t-meta);font-weight:700;line-height:1.3;color:var(--ink-2);overflow-wrap:anywhere}
+  .su-l.su-l3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+  .su-l.su-l3.p1{font-weight:700}
+  .su-row.su-hty>.su-ck,.su-row.su-hty>.su-ed{align-self:flex-start;margin-top:calc(var(--t-meta) * 1.3 + 2px)}
   .su-e{font-size:var(--t-meta);font-weight:700;color:var(--ink)}
   .su-s{font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   .su-late{color:var(--warn);font-weight:700}
@@ -3813,7 +3825,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .vl-t:hover{text-decoration:underline}
   .vl-t:focus-visible,.vl-a:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:var(--r-2)}
   .vl-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
-  .vl-acts .linkbtn{margin-left:0;min-height:32px}   /* sans retrait : à la ligne (texte agrandi), « Écarter » s'aligne sur « Lu » */
+  /* A1400 (M10, applique A946 à la rangée) : « Écarter » à droite, à l'écart, en gris sur une cible de 40 px — le bleu d'action
+     désignait le rejet, collé à 8 px de « À confronter ». Les deux boutons de la rangée perdent leur ombre (dix rangées). */
+  .vl-acts .linkbtn{margin-left:auto;min-height:40px;padding:0 12px;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
+  .vl-acts .btn.sm{box-shadow:none}
   .vl-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 4px 0}
   .vl-a{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;padding:0 4px;font-size:var(--t-body);font-weight:700;color:var(--act);text-decoration:none}   /* A945 : soulignée au survol seulement, comme .linkbtn (A913 : un lien souligné d'office ne répondait pas) */
   .vl-ed{display:flex;align-items:center;gap:12px}.vl-ed>.su-s{flex:1;min-width:0}.vl-ed>.btn{flex:none}   /* A881 */
@@ -3886,6 +3901,21 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ap-tx{flex:1;min-width:0;font-size:var(--t-item);font-weight:600;line-height:1.3;overflow-wrap:anywhere}
   .ap-st>.su-late,.ap-st>.ap-ok{flex:none;font-size:var(--t-meta);white-space:nowrap}
   .ap-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:16px 0 0}
+  /* A1394 (amende A866) — LA TÊTE D'UNE SÉANCE. Le compte à droite en chiffres tabulaires, une barre d'un segment par
+     exercice (fait en gris, courant en bleu d'action, à venir au filet), le nom de l'élément en petit au-dessus du
+     contexte ; la question au corps d'une étape forte, le blanc à 44 px, « Vérifier » seul sur toute la largeur. Le
+     récit d'un cas (`.ap-cas`) garde son corps de lecture. Pendant la séance, la page tait son titre et son sélecteur. */
+  .sv-page.sv-run :is(h1.pg-ttl,h2.hv-title,.sv-lieu){display:none}
+  .ap-num{flex:none;font-size:var(--t-body);font-weight:700;line-height:1;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ap-prog{display:flex;gap:4px;margin:4px 0 16px}
+  .ap-prog i{flex:1;height:4px;border-radius:999px;background:var(--line-strong)}
+  .ap-prog i.f{background:var(--ink-3)}
+  .ap-prog i.c{background:var(--act)}
+  .ap-el{margin:0 0 2px;font-size:var(--t-meta);font-weight:600;line-height:1.3;color:var(--ink-2);overflow-wrap:anywhere}
+  .ap-run .ap-q:not(.ap-cas){font-size:var(--t-step-l);font-weight:700;line-height:1.3;letter-spacing:-.01em}
+  .ap-run .ap-q:not(.ap-cas,.ap-fq){margin:8px 0 16px}
+  .ap-run .ap-in{min-height:44px}
+  .ap-run .ap-foot>.btn.primary:only-child{flex:1 1 100%;min-height:56px}
   /* A854 — L'IA PAR COPIER-COLLER. Rien à elle que : la demande montrée (`.ia-pre`, en mono — c'est du texte à copier),
      la rangée du bouton « Copier » et de son accusé (`.ia-row`), l'erreur de lecture (`.ia-err`), et la note que l'IA
      a écrite (`.ia-note`, toujours en gris et précédée de « Selon l'IA » : ce n'est pas votre texte). */
@@ -8171,11 +8201,15 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      `--amb-2` (recessed) et non `--work` : la carte est POSÉE DANS la fenêtre, elle ne
      s'en détache pas — c'est un groupement, pas une élévation. */
   .acct-card{background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);box-shadow:var(--shadow-work);padding:12px 12px 12px;margin-bottom:10px}
-  .acct-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-  /* Le TAMPON de la v4.5, conservé : « Se déconnecter » ne touche jamais le bouton le plus tapé
-     de la fenêtre — un tap trop bas ne doit pas déconnecter. Il prend sa propre ligne. */
-  .acct-acts .acct-out{grid-column:1 / -1;margin-top:10px}
-  .acct-acts>.btn:first-child:nth-last-child(2){grid-column:1 / -1}   /* A990 : « Exporter » est dans « Données » — « Synchroniser » prend la rangée */
+  /* Le TAMPON de la v4.5, conservé : « Se déconnecter » ne touche jamais le geste le plus fait de la page — un tap trop
+     bas ne doit pas déconnecter. A1402 : la carte du compte porte la rangée « Synchroniser maintenant » (l'heure à
+     droite) ; la sortie est un groupe à part, 20 px plus bas, après la phrase sur « Perso » (`.acct-acts` purgée). */
+  .acct-idc>.auth-card-in{margin:0;padding:8px 0}
+  .acct-idc .acct-sync .mm-lb{color:var(--act)}
+  .acct-idc .acct-sync[disabled] .mm-lb{color:var(--ink-2)}
+  .acct-outg{margin-top:20px}
+  .acct-outg .acct-out{justify-content:center;min-height:52px}
+  .acct-outg .acct-out .mm-tx{flex:0 1 auto;text-align:center}
   .acct-promise{margin:0 2px 4px}
   /* « Sur cet appareil » : une LIGNE, pas trois tuiles. La v4.56.3 les avait rendues neutres
      (P3-1 : `--primary-soft` est la teinte des boutons tonals, de la lecture seule s'y donnait
@@ -8204,6 +8238,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      ligne. */
   .set-row .accent-row{flex:0 1 auto;min-width:0;max-width:100%;padding:6px 0}   /* A426 : l'anneau de la pastille choisie (4 px + ×1,08) a sa place, la rangée ne touche plus le bord */
   .set-row:has(>.accent-row){padding-block:8px}
+  /* A1396 — DES RÉGLAGES GROUPÉS : une carte, des rangées à filets (la carte de chaque réglage, à 12 px d'écart, se lisait
+     comme autant de fiches). La rangée perd sa carte ; la marge et le filet passent au groupe. */
+  .set-grp{margin-bottom:6px;background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);box-shadow:var(--shadow-work);overflow:hidden}
+  .set-grp>.set-row{margin:0;border:0;border-radius:0;box-shadow:none;background:none}
+  .set-grp>.set-row+.set-row{border-top:1px solid var(--work-line)}
   .auth-card-in{display:flex;align-items:center;gap:12px;margin-bottom:4px}
   .auth-avatar{width:44px;height:44px;border-radius:var(--r-3);background:var(--primary-soft);color:var(--act);display:flex;align-items:center;justify-content:center;font-size:var(--t-step);font-weight:800;flex:none}
   .auth-id{min-width:0}
@@ -8325,6 +8364,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .adm-urow+.adm-urow,.acct-card>.adm-urow~.mem-row{border-top:1px solid var(--work-line)}
   .adm-urow small{display:block;font-size:var(--t-meta);color:var(--ink-2)}
   .adm-urow>span:first-child{flex:1 1 200px;min-width:0}
+  /* A1406 : la rangée d'un quota — le libellé et sa ligne à gauche, le champ à droite, blanc, chiffres alignés à droite. */
+  .adm-qrow{flex-wrap:nowrap}
+  .adm-qrow>span:first-child{flex:1 1 auto;font-weight:600}
+  .adm-qrow>input.adm-qin{flex:0 0 96px;width:96px;margin:0;border:1px solid var(--ctl-line);background:var(--work);text-align:right;font-variant-numeric:tabular-nums}
+  .adm-more-d{margin:4px 4px 0}
   .acct-list .mem-row{padding:6px 0;border:0;border-radius:0;background:none}
   .acct-list .mem-row+.mem-row{border-top:1px solid var(--work-line)}
   .adm-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:16px;align-items:start}
@@ -8378,6 +8422,18 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .adm-note{display:flex;gap:10px;align-items:flex-start;margin:0;padding-top:12px;border-top:1px solid var(--line);font-size:var(--t-meta);line-height:1.45;color:var(--ink-2)}
   .adm-note>svg{flex:none;margin-top:1px}
   .adm-hint{margin:8px 4px 0;font-size:var(--t-meta);line-height:1.45;color:var(--ink-2)}
+  /* A1405 : l'état « pas encore disponible » d'Administration — un cadre tireté, ce qui manque, qui peut y remédier, et la
+     consigne technique derrière un bouton. */
+  .adm-emp{display:grid;justify-items:center;gap:8px;margin:12px 0 0;padding:24px 20px;border:1px dashed var(--line-strong);border-radius:var(--r-4);text-align:center;color:var(--ink-2)}
+  .adm-emp>svg{color:var(--ink-3)}
+  .adm-emp>b{font-size:var(--t-item);font-weight:700;color:var(--ink)}
+  .adm-emp>span{max-width:34ch;font-size:var(--t-body);line-height:1.45}
+  .adm-emp-d{display:grid;justify-items:center;margin-top:4px}
+  .adm-emp-d>summary{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--ctl-line);border-radius:var(--r-3);background:var(--work);font-size:var(--t-body);font-weight:700;color:var(--ink);cursor:pointer;list-style:none}
+  .adm-emp-d>summary::-webkit-details-marker{display:none}
+  .adm-emp-d>summary:hover{background:var(--amb-2)}
+  .adm-emp-d>summary:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .adm-emp-d>p{margin:10px 0 0;font-size:var(--t-meta);line-height:1.45;overflow-wrap:anywhere}
   .adm-sh+.adm-hint{margin:-4px 4px 8px}
   .acct-list>.adm-hint{margin:8px 0}
   /* A478-A479 : Refuser · Créer au bout de la rangée, et le bandeau qui CONFIRME une règle (A481). */
@@ -8407,8 +8463,20 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A1082 : la fenêtre « Moi » d'une aide porte la même racine ; son retour « ‹ Moi » est dans le corps. */
   #authBody>.adm-back{margin:0 0 10px}
   .me-sh{margin:0 4px 12px}
+  /* A1395 — AU BUREAU, DEUX VOLETS (≥ 1 200 px de mise en page : `meDeux`, palier `zw1200`). La page passe à 912 px dans
+     la colonne de 960 ; la racine à gauche sur 300 px, sans ses valeurs (elles se lisent à droite), la section ouverte
+     teintée du bleu d'action ; la section à droite, titrée en 17,5/800. */
+  .home-main>.hv-page.me-2p{max-width:912px}
+  .me-2{display:grid;grid-template-columns:300px minmax(0,580px);gap:32px;align-items:start}
+  .me-l>.me-grp:first-child{margin-top:0}
+  .me-l .me-v{display:none}
+  .me-l .mm-row.me-on{background:color-mix(in srgb,var(--act) 10%,transparent)}
+  .me-l .mm-row.me-on .mm-lb{color:var(--act);font-weight:700}
+  .me-l .me-ver{text-align:left;padding-left:4px}
+  .me-h{margin:0 4px 12px;font-size:var(--t-step);font-weight:800;line-height:1.2;color:var(--ink)}
+  .me-r>.adm-back{margin-top:-8px}
   #meAdmSlot{margin-top:12px}#meAdmSlot .adm-door{margin:0}
-  .me-v{flex:none;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
+  .me-v{flex:0 100 auto;min-width:0;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}   /* A1407 : la valeur cède AVANT le libellé (rétrécissement cent fois plus fort) : le libellé ne se coupe à la syllabe (A1114) que si la valeur n'a plus rien à rendre */
   .me-grp :is(.mm-sub,.mm-lb){white-space:normal;overflow-wrap:anywhere;hyphens:auto}   /* A1114 : … et un mot plus long que la colonne se coupe à la syllabe (« Affichage » à 320 px et 130 %), jamais « Affich… » */   /* une sous-ligne de la racine se lit en entier (comme en Administration) : à 277 px utiles elle passe sur deux lignes, jamais « … » */
   .me-av{width:36px;height:36px;border-radius:var(--r-2);font-size:var(--t-body)}
   .me-id{min-height:56px}
@@ -8707,6 +8775,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A704 : le sélecteur segmenté de l'app (`.seg`, pastille glissante) ; libellés sur deux lignes dans la hauteur 44 (cf. `.vs-wrap`). */
   .adm-tseg{flex:1 1 300px;min-width:0}
   .adm-tseg .seg-btn{padding:0 4px;font-size:var(--t-body);line-height:1.2;text-align:center}
+  /* A1407 (complète A1126 au bureau) : dès 900 px de mise en page, le sélecteur prend la largeur de ses mots — crans égaux
+     au plus long, sans césure (« Confir-mer » se coupait avec 320 px libres à gauche) ; il passe sous le libellé si la
+     rangée est trop étroite. La liste à coche du téléphone (sous `zw430`) ne change pas. */
+  html:not(.zw900) .adm-tseg{flex:0 0 auto;max-width:100%}
+  html:not(.zw900) .adm-tseg .seg-btn{padding:0 14px;white-space:nowrap;hyphens:none}
   /* A1126 — CINQ CRANS AU TÉLÉPHONE : UNE LISTE À COCHE. Le segmenté coupait « Confir-mer » au milieu du mot (49 px par
      cran à 320) ; un choix de sécurité se lit en entier. Même DOM, mêmes boutons radio : la grille passe à une colonne, la
      pastille se tait (le glissé aussi : il exige deux crans côte à côte), le cran choisi porte une coche et le bleu d'action. */
@@ -9141,6 +9214,16 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ai-modal.page .cm-list{background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);box-shadow:var(--shadow-work);overflow:hidden;padding:0 12px}   /* v5.39.9 : gouttière de carte (12, celle de `.acct-list`) — pastilles, anneaux et intitulés de la palette touchaient le bord, et l'anneau de la pastille choisie y était coupé */
   @media (min-width:780px){.ai-modal.page .ai-card{max-width:var(--dlg-atelier)}}   /* le gabarit DOCUMENT, pas un quatrième */
   .dlg-480 .ai-x{color:var(--ink-soft)}
+  /* A1404 (M15) — CHAQUE FENÊTRE À SA MESURE, sur l'échelle qui existe (A352 : 420 · 480 · 720). Au bureau, six fenêtres
+     du suivi, de Moi et de l'IA mesuraient 720 pour une liste de rangées ou un formulaire de cinq champs courts : la
+     tâche, « Gérer la bibliothèque » (sa classe `dlg-480` perdait contre le gabarit document de `.page`), la corbeille,
+     « Veille et IA », l'écran de la clé. Le texte long (« Prendre en main ») et les ateliers gardent 720. */
+  @media (min-width:780px){:is(#suiviEdModal,#iaSetModal,#membersModal,#trashModal,#iaModal.dlg-std) .ai-card{max-width:var(--dlg-std);box-shadow:var(--shadow-dlg)}
+    #trashModal.vide .ai-card{max-width:var(--dlg-confirm)}}   /* le seuil des fenêtres plein écran du téléphone (cf. `.ai-modal.page`) */
+  #suiviEdModal input[type="date"]{max-width:200px}
+  /* A1403 (M13) : « Supprimer » à gauche du pied, seul, sans bord ni fond — à l'écart d'« Annuler » et « Enregistrer ». Le
+     mot garde le rouge des gestes destructeurs des menus (A1308) ; c'est le seul signe, la forme n'est plus un bouton plein. */
+  #suiviEdFoot>.btn.danger{margin-right:auto;padding-inline:4px;border-color:transparent;background:transparent;box-shadow:none;font-size:var(--t-body)}
   .crt-list{display:grid;gap:10px;grid-auto-rows:1fr;margin-bottom:4px}   /* rangées égales : toutes les cartes = la plus haute */
   /* v5.30 : la carte de TYPE porte un badge 44 px (✓ rempli pour l'aide, ≡ pour le protocole). */
   .crt-badge{width:44px;height:44px;border-radius:var(--r-3);display:grid;place-items:center;font-size:var(--g-cmd);font-weight:800;background:var(--work);border:1px solid var(--work-line);box-shadow:var(--shadow-work)}
@@ -15475,8 +15558,10 @@ const suiviOpenOf=ent=>suiviOf(ent).filter(suiviOpen).sort(suiviOrd);
 const suiviEnt=id=>fiches.find(x=>x.id===id&&!x.deletedAt)||protocols.find(x=>x.id===id&&!x.deletedAt)||[state.draft,state.pdraft].find(x=>x&&x.id===id)||null;
 const suiviAuthor=()=>{if(Auth.signedIn()){const u=Auth.user();if(u&&u.email)return u.email;}return '';};
 // Le libellé d'une tâche : « À fusionner avec « Polytrauma — accueil » », « À confronter à RFE 2025 », « À revoir : doses ».
-function suiviTaskLabel(x){const t=x.t,ty=SUIVI_TYPES[t.type]||'Autre',r=t.ref&&suiviEnt(t.ref),cible=r?'« '+(String(r.title||'').trim()||'Sans titre')+' »':t.refTxt;
-  const tete=(t.type==='fusion'||t.type==='confronter')?ty+(cible?' '+cible:'…'):ty;
+function suiviTaskTete(x){const t=x.t,ty=SUIVI_TYPES[t.type]||'Autre',r=t.ref&&suiviEnt(t.ref),cible=r?'« '+(String(r.title||'').trim()||'Sans titre')+' »':t.refTxt;
+  return (t.type==='fusion'||t.type==='confronter')?ty+(cible?' '+cible:'…'):ty;
+}
+function suiviTaskLabel(x){const t=x.t,tete=suiviTaskTete(x);
   return x.body?tete+(t.type==='autre'?' : ':' — ')+x.body:tete;}
 const suiviWho=x=>x.lib?'Équipe · '+(libName(x.lib)||'Bibliothèque'):'Moi';
 /* Écrire : chaque geste pose `at` et `dirty` (la synchro pousse), garde l'historique. PURE quant au tableau. */
@@ -15506,9 +15591,13 @@ function suiviTaskRowHtml(x,o){o=o||{};const can=suiviCanEdit(x),t=x.t,d=t.done;
      texte modifiait et « Ouvrir › » ouvrait, sans que rien ne dise lequel était lequel (audit sur capture, v5.165). */
   const late=suiviLate(x),va=!!o.af&&!!suiviEnt(x.ent),sub=[d?'Fait'+(t.by?' par '+t.by:'')+' le '+suiviDay(t.done):(o.af?'':SUIVI_PRIO[t.prio]),o.af&&!x.lib?'':suiviWho(x)].filter(Boolean).join(' · ');
   const ech=!d&&t.due?(late?`<span class="su-late">△ en retard depuis le ${esc(suiviDue(t.due))}</span>`:esc('△ avant le '+suiviDue(t.due))):'';
-  const tx=`<span class="su-l${t.prio===1&&!d?' p1':''}">${esc(suiviTaskLabel(x))}</span>${o.ent?`<span class="su-e">${esc(suiviEntTitle(x.ent))}${va?'<span aria-hidden="true"> ›</span>':''}</span>`:''}${sub||ech?`<span class="su-s">${esc(sub)}${sub&&ech?' · ':''}${ech}</span>`:''}`;
+  /* A1398 (M6, prolonge A1116) : dans « À faire », le TYPE n'est plus le début du titre — une ligne au-dessus (« À revoir »,
+     « À confronter à « … » »), puis la tâche seule, bornée à trois lignes. Dix rangées ne se lisent plus « À revoir — …,
+     À revoir — … ». Sans précision, le type EST la tâche ; « Autre » ne s'écrit pas. Le nom accessible garde le libellé entier. */
+  const tyL=o.af&&x.body?(t.type==='autre'?'':suiviTaskTete(x)):null;
+  const tx=(tyL?`<span class="su-ty">${esc(tyL)}</span>`:'')+`<span class="su-l${t.prio===1&&!d?' p1':''}${tyL!=null?' su-l3':''}">${esc(tyL!=null?x.body:suiviTaskLabel(x))}</span>${o.ent?`<span class="su-e">${esc(suiviEntTitle(x.ent))}${va?'<span aria-hidden="true"> ›</span>':''}</span>`:''}${sub||ech?`<span class="su-s">${esc(sub)}${sub&&ech?' · ':''}${ech}</span>`:''}`;
   const ck=`<button type="button" class="su-ck${d?' on':''}" data-sudone="${esc(x.id)}" aria-pressed="${d?'true':'false'}" aria-label="${d?'Rouvrir':'Marquer fait'} : ${esc(suiviTaskLabel(x))}"${can?'':' disabled'}>${uiIcon('check',13,{sw:3})}</button>`;
-  if(va)return `<div class="su-row${d?' done':''}">${ck}<button type="button" class="su-tx" data-sugo="${esc(x.ent)}">${tx}</button>`
+  if(va)return `<div class="su-row${d?' done':''}${tyL?' su-hty':''}">${ck}<button type="button" class="su-tx" data-sugo="${esc(x.ent)}">${tx}</button>`
     +(can?`<button type="button" class="su-ed" data-suedit="${esc(x.id)}" aria-label="${esc('Modifier la tâche : '+suiviTaskLabel(x))}">${uiIcon('pen',16)}</button>`:'')+`</div>`;
   return `<div class="su-row${d?' done':''}">${ck}`
     +(can?`<button type="button" class="su-tx" data-suedit="${esc(x.id)}">${tx}</button>`:`<span class="su-tx">${tx}</span>`)
@@ -17155,7 +17244,14 @@ function apprExoHtml(x){const st=_ap.st,ctx=x.ctx?`<div class="su-s">${esc(x.ctx
 function apprViewHtml(){
   if(apprLive())return `<div class="empty"><b>Une session est en cours</b>La révision reprend quand elle est terminée.</div>`;
   if(_ap.v==='run'){const x=_ap.exos[_ap.i],e=suiviEnt(_ap.el);if(!x||(!e&&!x.libre)){_ap.v='home';return apprViewHtml();}
-    return `<div class="ap-top"><button type="button" class="linkbtn" data-apquit>Arrêter</button><span class="su-s">${esc(e?String(e.title||'').trim()||'Sans titre':'Cas libre')}${_ap.exos.length>1?' · '+(_ap.i+1)+' sur '+_ap.exos.length:''}</span></div>`+apprExoHtml(x);}   // A958 : « 1 sur 1 » au-dessus d'un cas seul ne comptait rien
+    /* A1394 (amende A866 pour la tête de séance) : la question est ce que l'œil cherche. « Arrêter » à gauche, le
+       compte « 1 / 8 » à droite, une barre d'un segment par exercice (fait, courant, à venir — un compte, pas un
+       score), le nom de l'élément en petit, puis la question au corps d'une étape forte (`.ap-run`). Le grand titre
+       « Suivi » et le sélecteur se taisent pendant la séance (`sv-run`, posé par `apprRunSync`). */
+    const n=_ap.exos.length;
+    return `<div class="ap-run"><div class="ap-top"><button type="button" class="linkbtn" data-apquit>Arrêter</button>${n>1?`<span class="ap-num">${_ap.i+1}\u00a0/\u00a0${n}</span>`:''}</div>`   // A958 : « 1 sur 1 » au-dessus d'un cas seul ne comptait rien
+      +(n>1?`<div class="ap-prog" role="progressbar" aria-label="Exercices" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${_ap.i+1}">${_ap.exos.map((y,i)=>`<i${i<_ap.i?' class="f"':i===_ap.i?' class="c"':''}></i>`).join('')}</div>`:'')
+      +`<div class="ap-el">${esc(e?String(e.title||'').trim()||'Sans titre':'Cas libre')}</div>`+apprExoHtml(x)+`</div>`;}
   /* A958 — LA FIN D'UN CAS DIT VRAI (planche 14 ④). Un cas n'est pas une révision (A855) et rien ne le fait revenir :
      « Révision terminée · 0 sur 1 », « △ Le cas clinique » à revoir et « Ces points reviendront en premier » promettaient
      ce que le code ne fait pas. La fin dit ce qu'on s'est donné, puis « Un autre cas » (la feuille) · « Ouvrir l'aide »
@@ -17198,9 +17294,12 @@ function apprOpenView(){if(!apprOn())return;if(homeTabsOn()){setHomeTab('appr');
    repartait du haut de la page. Il va au blanc à remplir (pointeur fin seulement : au doigt, aucun clavier d'office,
    A793), sinon au bouton par défaut de l'état, sinon à la RELECTURE (jamais à « Je l'avais » : une seconde pression
    d'Entrée se jugerait toute seule). Seulement si le focus était déjà dans la page. */
+/* A1394 : pendant une séance, la page « Suivi » ne garde que la séance — son grand titre et le sélecteur reviennent à
+   « Arrêter » (ou à la fin). Une classe sur la page, posée à chaque rendu de `#apprPage`. */
+function apprRunSync(){const v=document.getElementById('apprPage'),pg=v&&v.closest('.sv-page');if(pg)pg.classList.toggle('sv-run',_ap.v==='run'&&!!v.querySelector('.ap-run'));}
 function apprRepaint(){const act=document.activeElement,dans=!!(act&&act.closest&&act.closest('#apprView,#apprPage'));
   if(apprModal.classList.contains('on'))document.getElementById('apprView').innerHTML=apprViewHtml();
-  const v=document.getElementById('apprPage');if(v)v.innerHTML=apprViewHtml();
+  const v=document.getElementById('apprPage');if(v){v.innerHTML=apprViewHtml();apprRunSync();}
   const R=apprModal.classList.contains('on')?document.getElementById('apprView'):v;if(!R)return;
   {const f=R.querySelector('textarea.ap-ta-face');if(f)taFit(f);}   // lot 4 : un brouillon de plusieurs lignes rendu à sa hauteur
   try{apprMarquer(R);}catch(e){}   // A905 ; un défaut du marquage laisse le texte entier, jamais un écran vide
@@ -17307,16 +17406,16 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!e.ta
    (« Veille »). Tout est éteint au départ ; tout s'éteint d'un geste, ou tâche par tâche. Jamais en session (règle 11). */
 const IA_KEY='ac-ia';
 const IA_TASKS={
-  relire:{nom:'Relire ma réponse',ou:'Dans « Apprendre », après une question ouverte.',
+  relire:{nom:'Relire ma réponse',fait:'Relit votre réponse après une question ouverte.',ou:'Dans « Apprendre », après une question ouverte.',
     cons:'Tu relis la réponse d’un soignant qui révise un texte de référence de son service. Compare sa réponse au texte, sans juger la personne. Sois exact et bref.'},
-  lire:{nom:'Lire une parution',ou:'Dans « Veille », sous chaque parution à lire ; et les termes MeSH des sujets d’un protocole.',
+  lire:{nom:'Lire une parution',fait:'Dit ce qu’une parution pourrait changer dans l’élément.',ou:'Dans « Veille », sous chaque parution à lire ; et les mots-clés de recherche des sujets d’un protocole.',
     cons:'Tu aides un soignant à faire sa veille. Une parution vient de sortir : dis ce qu’elle pourrait remettre en question dans le texte de son service. Tu ne corriges rien et tu ne recommandes rien : tu signales ce qui mérite d’être relu.'},
   /* A855 : le cas clinique FICTIF, écrit d'après le texte de l'élément. La consigne par défaut porte les trois lieux ;
      chacun y met ses propres gabarits (elle se modifie dans les réglages). */
-  cas:{nom:'Écrire un cas clinique',ou:'Dans « Apprendre », sur l’élément que vous choisissez.',
+  cas:{nom:'Écrire un cas clinique',fait:'Écrit un cas fictif sur l’élément que vous choisissez.',ou:'Dans « Apprendre », sur l’élément que vous choisissez.',
     cons:'Tu es un médecin urgentiste senior et tu prépares un cas clinique pour un confrère. Le cas est réaliste, concret, sans indice sur le diagnostic. Aux urgences : le motif d’admission, le contexte, les constantes à l’accueil, l’examen. En régulation : l’appel tel qu’il arrive, les mots de l’appelant, ce que l’on entend. En SMUR : ce que l’on trouve en arrivant, les lieux, les témoins, les premières constantes.'},
   /* A878 : les questions d'une révision, écrites d'après le texte — seulement quand l'IA est branchée. */
-  quiz:{nom:'Écrire les questions',ou:'Dans « Apprendre », questions « Ouvertes », quand votre IA est branchée.',
+  quiz:{nom:'Écrire les questions',fait:'Écrit les questions d’une révision, d’après le texte.',ou:'Dans « Apprendre », questions « Ouvertes », quand votre IA est branchée.',
     cons:'Tu prépares des questions de révision pour un soignant, à partir d’un texte de référence de son service. Des questions de terrain, courtes, qui font retrouver une conduite à tenir.'}};
 const APPR_LIEUX=['Urgences','Régulation','SMUR'];
 /* A1048 — CE QUE L'ON FAIT DANS CHAQUE LIEU : la question d'un cas, et sa correction, s'y arrêtent. */
@@ -17912,6 +18011,7 @@ function iaArtPick(){const me=_ia;if(!me||me.etat!=='choix'||me.busy)return;
     if(r.err)me.err=r.err==='scan'?'Ce PDF n’a presque pas de texte lisible (pages scannées ?) : l’app ne pourrait pas vérifier ce que l’IA en cite. Collez le texte de l’article, si vous l’avez.':'Ce PDF n’a pas pu être lu sur cet appareil.';
     else me.art=r;iaRender();});}
 function iaRender(){if(!_ia)return;const B=document.getElementById('iaBody'),F=document.getElementById('iaFoot'),T=document.getElementById('iaModalTitle');
+  iaModal.classList.toggle('dlg-std',_ia.mode==='cle');   // A1404 : l'écran de la clé est un formulaire court (480) ; la demande à copier garde l'atelier
   if(_ia.mode==='cle'){iaCleRender(B,F,T);return;}
   if(_ia.mode==='etabconso'){T.textContent='Consommation de l’établissement';B.innerHTML=iaEtabConsoHtml(_ia.days);F.innerHTML=`<button type="button" class="btn" data-iax>Fermer</button>`;return;}
   if(_ia.mode==='cons'&&_ia.etab){const k=_ia.k,D=IA_TASKS[k];T.textContent=D.nom;   // A898 : la consigne de l'établissement, écrite par l'administrateur
@@ -18026,11 +18126,11 @@ async function iaCleRpc(fn,args){const me=_ia;if(!me||me.mode!=='cle'||me.busy)r
    qui redisait la pause part ; « Tout mettre en pause » reste, il coupe tout d'un geste. Veille › « Réglages » ouvre
    cette fenêtre (`data-vlset`). L'IA est inchangée (A896), sous « Avec votre IA ». */
 let _iaPg='root';
-const IA_PG_OK=['det','conso','veille','els'];
+const IA_PG_OK=['det','conso','veille','els','cons'];
 /* Une page porte SON nom dans le titre de la fenêtre (`iaSetTitre`) ; la rangée du haut ne fait que ramener à la racine —
    « Veille et IA » écrit deux fois de suite, titre puis retour, c'était un défaut vu en capture. */
-const IA_PG={root:'Veille et IA',det:'Réglages détaillés',conso:'Consommation',veille:'Réglages de veille',els:'Éléments suivis'};
-const iaPgUp=p=>p==='els'?'veille':'root';   // A1229 : « Éléments suivis » est une page de « Réglages de veille »
+const IA_PG={root:'Veille et IA',det:'Réglages détaillés',conso:'Consommation',veille:'Réglages de veille',els:'Éléments suivis',cons:'Consignes données à l’IA'};
+const iaPgUp=p=>p==='els'?'veille':p==='cons'?'det':'root';   // A1229 : « Éléments suivis » est une page de « Réglages de veille » ; A1399 : les consignes, une page des « Réglages détaillés »
 /* A1033 — DANS « MOI », « Veille et IA » est une PAGE (comme « Affichage et alarmes ») : la tête de page porte le titre et
    le retour (« ‹ Veille et IA »), la rangée de retour de la fenêtre ne s'écrit donc pas. La fenêtre reste pour les autres
    portes (Suivi › Veille › « Réglages », la page longue d'une aide). */
@@ -18065,7 +18165,7 @@ function iaEtabConsoHtml(days){const D=(Array.isArray(days)?days:[]).filter(d=>d
 function iaDetHtml(){const tOn=k=>ia.on&&ia.t[k]===true,s=ia.srv,k=iaNiveau(ia);
   const row=(t,sub,sw)=>`<div class="vi-row"><span class="vi-t"><span class="su-l">${t}</span>${sub?`<span class="su-s">${sub}</span>`:''}</span>${sw}</div>`;
   return iaPgTete()
-    +`<div class="su-sub">À votre demande</div><div class="vi-card">${Object.keys(IA_TASKS).map(x=>`<div data-iatask="${x}">${row(esc(IA_TASKS[x].nom),esc(IA_TASKS[x].ou),swHtml(tOn(x),`data-iav="${tOn(x)?'0':'1'}" aria-label="${esc(IA_TASKS[x].nom)}"`))}</div>`).join('')}</div>`
+    +`<div class="su-sub">À votre demande</div><div class="vi-card">${Object.keys(IA_TASKS).map(x=>`<div data-iatask="${x}">${row(esc(IA_TASKS[x].nom),esc(IA_TASKS[x].fait||IA_TASKS[x].ou),swHtml(tOn(x),`data-iav="${tOn(x)?'0':'1'}" aria-label="${esc(IA_TASKS[x].nom)}"`))}</div>`).join('')}</div>`
     /* A893 : la lecture d'office — seulement IA branchée et « Lire une parution » allumé ; éteinte au départ ; son plafond. */
     +(iaSrvOn()&&tOn('lire')&&veilleActive()&&!iaEtabMax(iaEtab()).auto?`<div class="su-sub">Sans que vous le demandiez</div><div class="vi-card">${row('Lire d’office les nouvelles parutions','Réservé par votre établissement','')}</div>`:'')   /* A898 */
     +(iaSrvOn()&&tOn('lire')&&veilleActive()&&iaEtabMax(iaEtab()).auto?`<div class="su-sub">Sans que vous le demandiez</div><div class="vi-card">${row('Lire d’office les nouvelles parutions','Recommandations, méta-analyses, essais',swHtml(ia.auto.on,`data-iaauto="${ia.auto.on?'0':'1'}" aria-label="Lire d’office les nouvelles parutions"`))}`
@@ -18078,19 +18178,25 @@ function iaDetHtml(){const tOn=k=>ia.on&&ia.t[k]===true,s=ia.srv,k=iaNiveau(ia);
       +`<button type="button" class="vi-row vi-nav" data-iabg aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Chaque semaine</span><span class="su-s">${esc(IA_BG[ia.bg][2])}${ia.bg>1&&vjobTier()===1?' — pour l’instant sans lire':''}</span></span>${uiIcon('chev',16)}</button>`
       +`</div>`+(vjobDispo()?`<p class="hint">${ia.bg?'Le serveur de l’application garde la demande préparée\u00a0: vos mots de recherche'+(ia.bg>1?' et, pour lire, le texte de chaque élément suivi':'')+'. '+(ia.bg>1?'Il garde aussi les réponses de votre IA, quarante au plus, que l’application contrôle en les relisant. Ses lectures comptent dans vos lectures d’office du jour. ':'')+'Il s’arrête si aucun de vos appareils n’ouvre l’application pendant 60 jours.':'Éteint\u00a0: rien n’est cherché tant que l’application est fermée.'}${ia.bg<2&&!(iaSrvOn()&&ia.on&&ia.t.lire&&ia.auto.on)?' Pour faire lire app fermée, allumez «\u00a0Lire d’office les nouvelles parutions\u00a0».':''}</p>`:''):'')
     +(iaSrvOn()?`<div class="su-sub">Limite</div><div class="vi-card"><button type="button" class="vi-row vi-nav" data-iacap aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Demandes par jour</span><span class="su-s">tous usages, tous vos appareils</span></span><span class="vi-val">${ia.cap}</span>${uiIcon('chev',16)}</button></div>`:'')
-    +`<div class="su-sub">Consignes</div><div class="vi-card">${Object.keys(IA_TASKS).map(x=>`<button type="button" class="vi-row vi-nav" data-iaedit="${x}"><span class="vi-t"><span class="su-l">${esc(IA_TASKS[x].nom)}</span>${iaEtabCons(x)?'<span class="su-s">avec celle de votre établissement</span>':''}</span><span class="vi-val">${ia.cons[x]?'Personnalisée':'D’origine'}</span>${uiIcon('chev',16)}</button>`).join('')}</div>`
+    /* A1399 (M11) : les quatre consignes derrière une seule rangée — elles se règlent une fois, et « D’origine » quatre
+       fois de suite donnait au premier niveau l'allure d'un panneau de développeur. */
+    +`<div class="su-sub">Consignes</div><div class="vi-card"><button type="button" class="vi-row vi-nav" data-iapg="cons"><span class="vi-t"><span class="su-l">Consignes données à l’IA</span></span><span class="vi-val">${iaConsVal()}</span>${uiIcon('chev',16)}</button></div>`
     +(iaSrvOn()&&ia.on?`<p class="hint">${k==='perso'?'Ces réglages ne sont ceux d’aucun niveau\u00a0: le niveau est «\u00a0Personnalisé\u00a0».':'Ces réglages sont ceux du niveau «\u00a0'+IA_NIV[k].nom+'\u00a0». En changer un fait passer le niveau à «\u00a0Personnalisé\u00a0».'}</p>`:'');}
-function iaSetHtml(){if(_iaPg==='det')return iaDetHtml();if(_iaPg==='conso'&&iaSrvOn())return iaConsoHtml();if(_iaPg==='veille'&&veilleActive())return veilleSetHtml();if(_iaPg==='els'&&veilleActive())return veilleElsHtml();_iaPg='root';
+const iaConsVal=()=>{const n=Object.keys(IA_TASKS).filter(x=>ia.cons[x]).length;return n?nb(n,'personnalisée'):'d’origine';};
+function iaConsListHtml(){return iaPgTete()
+  +`<div class="vi-card">${Object.keys(IA_TASKS).map(x=>`<button type="button" class="vi-row vi-nav" data-iaedit="${x}"><span class="vi-t"><span class="su-l">${esc(IA_TASKS[x].nom)}</span>${iaEtabCons(x)?'<span class="su-s">avec celle de votre établissement</span>':''}</span><span class="vi-val">${ia.cons[x]?'Personnalisée':'D’origine'}</span>${uiIcon('chev',16)}</button>`).join('')}</div>`
+  +`<p class="hint">Ce que l’IA reçoit avant chaque demande, usage par usage. Les règles que l’application impose restent, quelle que soit la consigne.</p>`;}
+function iaSetHtml(){if(_iaPg==='det')return iaDetHtml();if(_iaPg==='cons')return iaConsListHtml();if(_iaPg==='conso'&&iaSrvOn())return iaConsoHtml();if(_iaPg==='veille'&&veilleActive())return veilleSetHtml();if(_iaPg==='els'&&veilleActive())return veilleElsHtml();_iaPg='root';
   const vOn=veilleActive()&&!veillePaused(),rev=ia.rev!==false,s=ia.srv,chev=uiIcon('chev',16),niv=iaNiveau(ia),ck=`<span class="vi-ck" aria-hidden="true">${uiIcon('check',16,{sw:2.6})}</span>`;
   // A873 : la rangée qui dit COMMENT les demandes voyagent — branchée (et chez qui), ou par copier-coller
   const E=iaEtab(),persoOk=!E||(E.perso&&E.four.length>0);
   /* A898 : l'IA de l'établissement — rien à saisir. La rangée dit chez qui part la demande ; « Utiliser ma propre clé »
      n'existe que si l'établissement le permet. Sans clé d'établissement ni droit à la sienne : le copier-coller, et pourquoi. */
   const voie=!Auth.signedIn()?`<div class="vi-row"><span class="vi-t"><span class="su-l">Par copier-coller</span><span class="su-s">Avec un compte, vous pourrez brancher votre IA.</span></span></div>`
-    :s&&s.e?`<div class="vi-row"><span class="vi-t"><span class="su-l">${esc(iaNom(s.p))}</span><span class="su-s">${s.m?esc(s.m):'Modèle à choisir par l’administrateur'}</span></span><span class="vi-val">Établissement</span></div>`
+    :s&&s.e?`<div class="vi-row"><span class="vi-t"><span class="su-l">${esc(iaNom(s.p))}</span><span class="su-s">${s.m?'branchée':'modèle à choisir par l’administrateur'}</span></span><span class="vi-val">Établissement</span></div>`
       +(persoOk?`<button type="button" class="vi-row vi-nav" data-iasrv><span class="vi-t"><span class="su-l">Utiliser ma propre clé</span></span>${chev}</button>`:'')
     :!persoOk&&!s?`<div class="vi-row"><span class="vi-t"><span class="su-l">Par copier-coller</span><span class="su-s">Votre établissement n’a pas branché d’IA, et ne permet pas de clé personnelle.</span></span></div>`
-    :`<button type="button" class="vi-row vi-nav" data-iasrv><span class="vi-t"><span class="su-l">${s?esc(iaNom(s.p)):'Brancher votre IA'}</span><span class="su-s">${s?(s.m?esc(s.m):'Modèle à choisir'):'Sinon, par copier-coller'}</span></span>${s&&s.m?'<span class="vi-val">Branchée</span>':''}${chev}</button>`;
+    :`<button type="button" class="vi-row vi-nav" data-iasrv><span class="vi-t"><span class="su-l">${s?esc(iaNom(s.p)):'Brancher votre IA'}</span><span class="su-s">${s?(s.m?'branchée':'modèle à choisir'):'Sinon, par copier-coller'}</span></span>${chev}</button>`;   /* A1399 (M11) : le nom du modèle est dans l'écran de la clé, qu'ouvre cette rangée ; la fenêtre d'envoi nomme toujours le fournisseur (A874) */
   const row=(t,sub,sw)=>`<div class="vi-row"><span class="vi-t"><span class="su-l">${t}</span>${sub?`<span class="su-s">${sub}</span>`:''}</span>${sw}</div>`;
   const rg=k=>!iaNivOuvert(k,E)?`<div class="vi-row vi-dis" role="radio" aria-checked="false" aria-disabled="true"><span class="vi-t"><span class="su-l">${IA_NIV[k].nom}</span><span class="su-s">Réservé par votre établissement</span></span></div>`
     :`<button type="button" class="vi-row vi-nav" role="radio" aria-checked="${niv===k}" data-ianiv="${k}"><span class="vi-t"><span class="su-l">${IA_NIV[k].nom}</span><span class="su-s">${IA_NIV[k].dit}${k==='sou'&&vjobDispo()?', même app fermée':''}</span></span>${niv===k?ck:''}</button>`;
@@ -18106,11 +18212,12 @@ function iaSetHtml(){if(_iaPg==='det')return iaDetHtml();if(_iaPg==='conso'&&iaS
       +`<button type="button" class="vi-row vi-nav" data-iapg="veille"><span class="vi-t"><span class="su-l">Réglages de veille</span><span class="su-s">${esc(nb(nSoc,'société')+' · '+nb(regles,'élément')+' suivi'+(regles>1?'s':''))}</span></span>${chev}</button></div>`:'')
     +`<div class="su-sub">Apprendre</div><div class="vi-card">${row('Révision','La page « Apprendre »',swHtml(rev,`data-virev="${rev?'0':'1'}" aria-label="Révision"`))}</div>`
     +`<div class="su-sub">Avec votre IA</div><div class="vi-card">${row('Utiliser l’IA',iaSrvOn()?(s.e?'Fournie par votre établissement':'Avec votre clé'):'Par copier-coller',swHtml(ia.on,`data-iaon="${ia.on?'0':'1'}" aria-label="Utiliser l’IA"`))}${voie}</div>`
+    /* A1399 : ce qui part, et chez qui, se dit sous le groupe « Avec votre IA », plus au pied de la page. */
+    +`<p class="hint">${iaSrvOn()?`Vos demandes partent chez ${esc(iaSoc(s.p))}, par le serveur de l’application et avec ${iaCleMots()}. Rien n’est proposé pendant une session.`:'Par copier-coller : l’application n’appelle aucune IA, vous lui portez la demande et rapportez sa réponse. Rien n’est proposé pendant une session.'}</p>`
     +(ia.on&&iaSrvOn()?`<div class="su-sub">Usage</div><div class="vi-card" role="radiogroup" aria-label="Niveau d’usage">${rg('lim')}${rg('nor')}${rg('sou')}${niv==='perso'?`<button type="button" class="vi-row vi-nav" role="radio" aria-checked="true" data-iapg="det"><span class="vi-t"><span class="su-l">Personnalisé</span><span class="su-s">Vos réglages détaillés</span></span>${ck}</button>`:''}</div><p class="hint" id="iaNivDit">${esc(iaNivDit())}</p>`
       :ia.on?`<p class="hint">Par copier-coller, rien ne part seul\u00a0: vous portez chaque demande à votre IA. Les niveaux d’usage servent quand elle est branchée.</p>`:'')
     +`<div class="vi-card">${iaSrvOn()?`<button type="button" class="vi-row vi-nav" data-iapg="conso"><span class="vi-t"><span class="su-l">Consommation</span><span class="su-s">aujourd’hui</span></span><span class="vi-val">${iaUsed()} sur ${ia.cap}</span>${chev}</button>`:''}<button type="button" class="vi-row vi-nav" data-iapg="det"><span class="vi-t"><span class="su-l">Réglages détaillés</span><span class="su-s">chaque usage, les consignes</span></span>${chev}</button></div>`
     +(vOn||ia.on?`<button type="button" class="btn vi-all" data-viall>Tout mettre en pause</button>`:'')
-    +`<p class="hint">${iaSrvOn()?`Vos demandes partent chez ${esc(iaSoc(s.p))}, par le serveur de l’application et avec ${iaCleMots()}. Rien n’est proposé pendant une session.`:'Par copier-coller : l’application n’appelle aucune IA, vous lui portez la demande et rapportez sa réponse. Rien n’est proposé pendant une session.'}</p>`
     +`<p class="hint">${Auth.signedIn()?'Vos réglages de veille, ce que vous avez lu ou écarté et vos consignes suivent votre compte, sur vos autres appareils. Vos résultats de révision restent sur cet appareil.':'Sans compte, tout ceci reste sur cet appareil.'}</p>`;   // A875
   return h;}
 function iaSetPaint(){const m=document.getElementById('iaSetModal'),v=document.getElementById('iaSetBody');
@@ -24370,20 +24477,24 @@ function renderHomeTab(cfg){const t=homeTab();
      remplissent le même conteneur qu'avant (`#suiviPage`, `#veillePage`, `#apprPage`) ; seul le chapeau est commun :
      le titre « Suivi » et le sélecteur. */
   const sv=suiviLieu(t)?suiviSegHtml(t)+(t==='todo'?`<div id="suiviPage"></div>`:t==='veille'?`<div id="veillePage"></div>`:`<div id="apprPage"></div>`):'';
-  main.innerHTML=(tn?'':homeSideHtml())+`<div class="home-main"><section class="hv-page${t==='admin'?' adm-page':''}${sv?' sv-page':''}"${t==='me'?` data-mesec="${ms}"`:''}>`
+  const md=t==='me'&&meDeux();   // A1395 : au bureau, « Moi » en deux volets
+  main.innerHTML=(tn?'':homeSideHtml())+`<div class="home-main"><section class="hv-page${t==='admin'?' adm-page':''}${sv?' sv-page':''}${md?' me-2p':''}"${t==='me'?` data-mesec="${ms}"`:''}>`
     +(tn&&t!=='admin'?(ms?pgHeadHtml(msT,{meback:msB}):pgHeadHtml(sv?'Suivi':t==='sessions'?'Sessions':'Moi',t==='sessions'?{sessback:true}:null)):'')
     +(tn&&t!=='admin'?(sv||(t==='sessions'?'<div id="sessView"></div>':ms==='ia'?'<div id="meIaPage"></div>':'<div id="meView"></div>')):
      sv?`<h2 class="hv-title">Suivi</h2>`+sv   // A628, A852, A853 : les trois pages de la colonne, sous un seul titre
       :t==='sessions'?`<button type="button" class="adm-back" data-sessback>${uiIcon('chev',18)}Accueil</button><h2 class="hv-title">Sessions</h2><div id="sessView"></div>`   // A987 : une page ouverte depuis l'Accueil
       :t==='admin'?`<button type="button" class="adm-back" data-admmoi>${uiIcon('chev',18)}Moi</button><h2 class="hv-title">Administration</h2><div id="admView"></div>`   // A494 : une page ouverte depuis Moi, pas une entrée de la colonne
+      :md?`<h2 class="hv-title">Moi</h2><div class="me-2"><nav class="me-l" id="meNav" aria-label="Moi"></nav><div class="me-r">`   // A1395 : la racine à gauche, la section à droite
+        +(ms==='ia'&&_iaPg!=='root'?`<button type="button" class="adm-back" data-meback>${uiIcon('chev',18)}${esc(msB)}</button>`:'')
+        +`<h3 class="me-h">${esc(msT)}</h3>${ms==='ia'?'<div id="meIaPage"></div><div id="meView" hidden></div>':'<div id="meView"></div>'}</div></div>`
       :(ms?`<button type="button" class="adm-back" data-meback>${uiIcon('chev',18)}${esc(msB)}</button><h2 class="hv-title">${esc(msT)}</h2>`:`<h2 class="hv-title">Moi</h2>`)+(ms==='ia'?'<div id="meIaPage"></div>':`<div id="meView"></div>`))   // A886 : le patron de la page Administration
     +`</section></div>`;
   if(t==='todo'){const v=document.getElementById('suiviPage');if(v)v.innerHTML=suiviViewHtml();}
   else if(t==='veille'){const v=document.getElementById('veillePage');if(v)v.innerHTML=veilleViewHtml();veilleRun(false);}
-  else if(t==='appr'){const v=document.getElementById('apprPage');if(v)v.innerHTML=apprViewHtml();}
+  else if(t==='appr'){const v=document.getElementById('apprPage');if(v){v.innerHTML=apprViewHtml();apprRunSync();}}
   else if(t==='sessions'){_sessFiche='*';renderSessHist();}
   else if(t==='admin'){main.querySelector('[data-admmoi]').onclick=()=>setHomeTab('me');renderAdm();if(!_admD)admRefresh();}
-  else if(ms==='ia'){const v=document.getElementById('meIaPage');v.setAttribute('data-iapgcur',_iaPg);v.innerHTML=iaSetHtml();if(!_iaPageLu){_iaPageLu=true;vjobSync();iaSrvSync().then(()=>iaSetPaint());}}   // A1033 : relu une fois à l'entrée, comme la fenêtre ; A1294 : la page courante sous `data-iapgcur`, jamais `data-iapg` — le conteneur se prenait pour une porte et avalait tout clic de la page
+  else if(ms==='ia'){const v=document.getElementById('meIaPage');v.setAttribute('data-iapgcur',_iaPg);v.innerHTML=iaSetHtml();if(!_iaPageLu){_iaPageLu=true;vjobSync();iaSrvSync().then(()=>iaSetPaint());}if(md)renderAuth();}   // A1395 : la racine des volets se lit des sections du compte   // A1033 : relu une fois à l'entrée, comme la fenêtre ; A1294 : la page courante sous `data-iapgcur`, jamais `data-iapg` — le conteneur se prenait pour une porte et avalait tout clic de la page
   else renderAuth();
   bindHomeChrome(cfg.rerender);bindPgHead(cfg.rerender);placeFooter();}
 /* ===== CATALOGUE (A600-A601, lot 1) =====
@@ -35076,6 +35187,7 @@ function syncZoomWidth(){
   if(av9!==cl.contains('zw900'))try{if(svRepliable()){state.rtOpen=false;_onReadBp();}}catch(e){}
   if(av7!==cl.contains('zw700'))try{if(state.view==='read'&&state.fiche&&mqRail.matches){state.rtOpen=false;_onReadBp();}}catch(e){}   // A1108 : colonne ↔ capsule
   if(av9!==cl.contains('zw900'))try{if(state.view==='library'&&!tabNavOn()&&homeTab()==='biblio')render();}catch(e){}   // A1072 : volets ↔ parcours
+  if(av!==cl.contains('zw1200'))try{if(state.view==='library'&&!tabNavOn()&&homeTab()==='me')render();}catch(e){}   // A1395 : « Moi » en deux volets ↔ racine puis page
   hdrRevFit();   // A933 : le compte de relecture se resserre si la rangée de l'éditeur ne tient plus
   ttlLongSync();   // A1151
   taFitAll();try{svFondu(document.querySelector('.adm-tabs'));}catch(e){}   // A1077, A1083
@@ -45505,13 +45617,15 @@ function authStateHtml(){
   const cls=_syncUi.state==='err'?' err':_syncUi.state==='off'?' off':_syncUi.state==='busy'?' pending':'';
   // La FRAÎCHEUR est une information de confiance (audit v4.5) : on dit QUAND la copie cloud
   // a été vue en phase pour la dernière fois, pas seulement « Connecté ».
-  const when=(_syncUi.state==='ok'&&_lastSyncT)?' · '+fmtHMS(_lastSyncT).slice(0,5):'';   // P3-4 : le mot « synchronisé » ne se dit qu'une fois (il est déjà l'état)
-  return `<div class="auth-state${cls}" id="authState"><span class="auth-dot"></span>${esc(_syncUi.text)}${esc(when)}</div>`;}
+  /* A1402 : l'heure est la VALEUR de la rangée « Synchroniser maintenant » (`syncQuand`), juste dessous — dite une fois. */
+  return `<div class="auth-state${cls}" id="authState"><span class="auth-dot"></span>${esc(_syncUi.text)}</div>`;}
+const syncQuand=()=>(_syncUi.state==='ok'&&_lastSyncT)?fmtHMS(_lastSyncT).slice(0,5):'';
 // « Synchroniser maintenant » : grisé hors-ligne — acceptable UNIQUEMENT parce que la ligne
 // d'état juste au-dessus (authStateHtml) affiche « Hors-ligne » et explique pourquoi ; se
 // réactive en direct au retour du réseau (appelé par setSyncChip, même source _syncUi).
 function syncBtnRefresh(){const b=document.getElementById('authSync');if(!b)return;
   const off=_syncUi.state==='off';b.disabled=off||_syncUi.state==='busy';
+  {const t=document.getElementById('authSyncT');if(t)t.textContent=syncQuand();}
   b.title=off?'Hors ligne : la synchronisation reprendra automatiquement au retour du réseau.':'';}
 /* Un glyphe par état, du même jeu que les autres marques du pied. « Hors-ligne » prend la PAUSE
    (l'infobulle du bouton le dit : la synchro reprendra au retour du réseau), « en attente » et
@@ -45805,7 +45919,12 @@ const admBackHtml=(l,sec)=>`<button type="button" class="adm-back" data-admgo="$
 function admSubHead(view,title,meta){return (view?`<h4 class="adm-title">${esc(title)}</h4>`:'')+(meta?`<p class="adm-when">${esc(meta)}</p>`:'');}
 function admAskHtml(k,text,yes){return `<div class="notice adm-ask" role="alertdialog" aria-label="Confirmer le changement">${uiIcon('info',15)}<div><span>${esc(text)}</span><span class="adm-reqa"><button type="button" class="btn sm" data-admno="${k}">Annuler</button><button type="button" class="btn sm primary" data-admyes="${k}" data-admk="yes-${k}">${esc(yes)}</button></span></div></div>`;}
 const admNoteHtml=()=>`<p class="adm-note">${uiIcon('lock',16)}<span>Compte administrateur : il ne se supprime pas d’ici. Passez par la console d’administration (garde-fou).</span></p>`;
-const admSchema=(v,quoi)=>`<p class="adm-note"><span>Rejouez <b>supabase/schema.sql</b> (${v}) pour ${quoi}.</span></p>`;   // A1294 : `.adm-note` est en flex — un texte nu y fait une colonne par nœud, comme `admNoteHtml`
+/* A1405 (M9, amende le lot v5.55 A494-A495 dans le sens d'A1016) — UN SERVEUR ANTÉRIEUR SE DIT COMME UN ÉTAT, PAS COMME UNE
+   CONSIGNE. Le médecin administrateur lisait « Rejouez supabase/schema.sql (v5.113)… » à la place du réglage : il lit
+   d'abord ce qui manque et qui peut y remédier ; la consigne technique, mot pour mot, est derrière « Voir la marche à
+   suivre », pour la personne qui héberge. */
+const admSchema=(v,quoi)=>`<div class="adm-emp">${uiIcon('cloud',28)}<b>Pas encore disponible sur ce serveur</b><span>Il arrive avec une mise à jour du serveur de l’établissement. La personne qui l’héberge sait la faire.</span>`
+  +`<details class="adm-emp-d"><summary>Voir la marche à suivre</summary><p>Rejouez <b>supabase/schema.sql</b> (${v}) pour ${quoi}.</p></details></div>`;   // A1294 : `.adm-note` en flex — l'état n'en est plus une
 /* ── La porte, dans Moi : sous la carte du compte, le compte de ce qui attend ─────────────────── */
 function admDoorSub(){const D=_admD;if(!D)return 'Comptes, bibliothèques, règles de l’instance';
   return [D.acc?nb(D.acc.length,'compte'):'',D.libs?nb(D.libs.length,'bibliothèque'):'','règles','état de l’instance'].filter(Boolean).join(' · ');}
@@ -45985,6 +46104,9 @@ const ADM_QUOTA_ROWS=[
   ['sessions','Sessions enregistrées','Les sessions enregistrées et non supprimées d’un même compte.','par compte'],
   ['docs','Documents PDF et vidéos','Les documents PDF joints aux aides et aux protocoles d’un même espace, et les vidéos des protocoles.','par espace']];   // A757
 /* La ligne de repère d'un champ — PURE (testée) : l'usage réel de l'espace le plus rempli, le défaut, la plage. */
+/* A1406 : la ligne d'une rangée de quota — l'usage de l'espace le plus rempli et le défaut, sans les bornes. PURE (testée). */
+function quotaLigne(k,usage){const u=usage&&Number.isFinite(usage[k])?usage[k]:null;
+  return (u==null?'':'le plus rempli : '+nbFr(u)+' · ')+'défaut '+nbFr(QUOTA_DEF[k]);}
 function quotaRepere(k,usage){const u=usage&&Number.isFinite(usage[k])?usage[k]:null;
   return (u==null?'':'Le plus rempli aujourd’hui : '+nbFr(u)+'. ')+'Par défaut : '+nbFr(QUOTA_DEF[k])+'. De '+nbFr(QUOTA_MIN)+' à '+nbFr(QUOTA_MAX)+'.';}
 /* Le refus du serveur — PURE (testée). Le corps de PostgREST porte `message` (« quota_exceeded »), `details` (la
@@ -46071,18 +46193,27 @@ function admReglesHtml(view){const D=_admD,pend=(D.acc||D.un||[]).filter(u=>u.st
   cut('veille');
   /* A688 — QUOTAS. Même confirmation sur place que les autres réglages (A661) : la saisie DEMANDE, « Confirmer »
      applique. Abaisser une limite sous l'usage courant ne supprime rien : seuls les AJOUTS sont refusés. */
-  h+='<p class="adm-hint">Le nombre d’éléments qu’un espace peut contenir. Un espace, c’est l’espace « Perso » d’un compte, ou une bibliothèque : chacun a sa propre limite. Ce qui est supprimé ne compte pas.</p>';
+  /* A1406 (M14, amende la présentation du guide d'A688 — pas son contenu) : UNE RANGÉE PAR QUOTA, la valeur et l'usage
+     d'abord. Le libellé, une ligne « le plus rempli : 38 · défaut 2 000 », le champ à droite (96 px, chiffres alignés) ;
+     les bornes ne se disent qu'à une saisie hors limites (`_adm.qtHors`). Les définitions et les deux paragraphes
+     « Quand une limite est atteinte », « Comment choisir » sont derrière un seul « En savoir plus », en fin de groupe :
+     289 mots à lire pour régler cinq nombres, il en reste une centaine. */
+  h+='<p class="adm-hint">Le nombre d’éléments par espace : l’espace « Perso » d’un compte, ou une bibliothèque.</p>';
   if(D.quotas==null)h+=admSchema('v5.116','régler les quotas');
   else{h+='<div class="acct-card acct-list">'+ADM_QUOTA_ROWS.map(([k,l,quoi,portee])=>{const v=(_adm.qtAsk&&_adm.qtAsk.k===k?_adm.qtAsk.v:D.quotas[k])|0,u=D.usage?D.usage[k]:null;
-      return `<div class="adm-urow"><span>${esc(l)}<small>${esc(quoi)}</small><small>${esc(quotaRepere(k,D.usage))}</small>${u!=null&&v<u?`<small>${esc('△ En dessous de l’usage actuel ('+nbFr(u)+') : plus aucun ajout dans les espaces concernés. Rien n’est supprimé.')}</small>`:''}</span><input class="auth-field" type="number" inputmode="numeric" min="${QUOTA_MIN}" max="${QUOTA_MAX}" step="1" style="flex:0 0 132px;width:132px" data-admqt="${k}" data-admk="qt-${k}" aria-label="${esc(l+' — limite '+portee)}" value="${v}"></div>`;}).join('')+'</div>';
-    h+='<p class="adm-hint"><b>Quand une limite est atteinte</b> : les nouveaux éléments sont refusés à la synchronisation. Ils restent sur l’appareil de la personne, rien n’est perdu, et rien de ce qui est déjà enregistré n’est supprimé ni bloqué. Baisser une limite sous l’usage actuel ne supprime rien non plus : cela arrête seulement les ajouts.</p>'
-      +'<p class="adm-hint"><b>Comment choisir</b> : partez du nombre « le plus rempli aujourd’hui » et laissez une large marge. Ces limites arrêtent un compte qui s’emballe ; elles ne réservent pas de place. Le vrai plafond est la taille de base de données et de stockage de votre offre Supabase : une aide ou un protocole peut peser jusqu’à 20 Mo, une session 1 Mo, un document PDF 15 Mo.</p>';}
+      return `<div class="adm-urow adm-qrow"><span>${esc(l)}<small>${esc(quotaLigne(k,D.usage))}</small>${u!=null&&v<u?`<small>${esc('△ En dessous de l’usage actuel : plus aucun ajout. Rien n’est supprimé.')}</small>`:''}${_adm.qtHors===k?`<small>${esc('Entre '+nbFr(QUOTA_MIN)+' et '+nbFr(QUOTA_MAX)+'.')}</small>`:''}</span><input class="auth-field adm-qin" type="number" inputmode="numeric" min="${QUOTA_MIN}" max="${QUOTA_MAX}" step="1" data-admqt="${k}" data-admk="qt-${k}" aria-label="${esc(l+', limite '+portee)}" title="${esc(quotaRepere(k,D.usage))}" value="${v}"></div>`;}).join('')+'</div>';
+    h+='<details class="acct-more adm-more-d"><summary>En savoir plus</summary>'
+      +ADM_QUOTA_ROWS.map(([k,l,quoi,portee])=>'<p class="adm-hint"><b>'+esc(l)+'</b>, '+esc(portee)+'. '+esc(quoi)+'</p>').join('')
+      +'<p class="adm-hint">Ce qui est supprimé ne compte pas.</p>'
+      +'<p class="adm-hint"><b>Quand une limite est atteinte</b>, les nouveaux éléments sont refusés à la synchronisation. Ils restent sur l’appareil de la personne : rien n’est perdu, et rien de ce qui est déjà enregistré n’est supprimé ni bloqué. Baisser une limite sous l’usage actuel ne supprime rien non plus. Cela arrête seulement les ajouts.</p>'
+      +'<p class="adm-hint"><b>Comment choisir</b> : partez du nombre « le plus rempli » et laissez une large marge. Ces limites arrêtent un compte qui s’emballe ; elles ne réservent pas de place. Le vrai plafond est la taille de base de données et de stockage de votre offre Supabase. Une aide ou un protocole peut peser jusqu’à 20 Mo, une session 1 Mo, un document PDF 15 Mo.</p></details>';}
   /* A1170 — LA DURÉE DE LA CORBEILLE, en jours. Même geste que les quotas : la saisie demande, « Confirmer » applique.
-     La raccourcir est le seul sens qui efface : la demande le dit avant. */
-  h+=admSh('Corbeille')+'<p class="adm-hint">Une aide ou un protocole supprimé reste dans la corbeille de ceux qui peuvent le modifier (Moi › Données), puis il est effacé pour de bon, sur les appareils et sur le serveur.</p>';
+     La raccourcir est le seul sens qui efface : la demande le dit avant. A1406 : même rangée que les quotas. */
+  h+=admSh('Corbeille');
   if(D.trash==null)h+=admSchema('v6.15','régler la durée de la corbeille');
   else{const v=(_adm.qtAsk&&_adm.qtAsk.k==='trash'?_adm.qtAsk.v:D.trash)|0;
-    h+=`<div class="acct-card acct-list"><div class="adm-urow"><span>Durée de la corbeille<small>En jours, pour tous les comptes et toutes les bibliothèques.</small><small>${esc('Par défaut : '+TRASH_DEF+'. De '+TRASH_DMIN+' à '+TRASH_DMAX+'.')}</small></span><input class="auth-field" type="number" inputmode="numeric" min="${TRASH_DMIN}" max="${TRASH_DMAX}" step="1" style="flex:0 0 132px;width:132px" data-admtrash data-admk="qt-trash" aria-label="Durée de la corbeille, en jours" value="${v}"></div></div>`;
+    h+=`<div class="acct-card acct-list"><div class="adm-urow adm-qrow"><span>Durée de la corbeille<small>${esc('en jours · défaut '+TRASH_DEF)}</small>${_adm.qtHors==='trash'?`<small>${esc('Entre '+TRASH_DMIN+' et '+TRASH_DMAX+' jours.')}</small>`:''}</span><input class="auth-field adm-qin" type="number" inputmode="numeric" min="${TRASH_DMIN}" max="${TRASH_DMAX}" step="1" data-admtrash data-admk="qt-trash" aria-label="Durée de la corbeille, en jours" value="${v}"></div></div>`
+      +'<details class="acct-more adm-more-d"><summary>En savoir plus</summary><p class="adm-hint">Une aide ou un protocole supprimé reste dans la corbeille de ceux qui peuvent le modifier (Moi › Données). Puis il est effacé pour de bon, sur les appareils et sur le serveur. La durée vaut pour tous les comptes et toutes les bibliothèques.</p></details>';
     if(_adm.qtAsk&&_adm.qtAsk.k==='trash')h+=admAskHtml('qt','La corbeille passe de '+nb(D.trash,'jour')+' à '+nb(_adm.qtAsk.v,'jour')+', pour tous. '+(_adm.qtAsk.v<D.trash?'Ce qui a été supprimé depuis plus de '+nb(_adm.qtAsk.v,'jour')+' sera effacé pour de bon dès la prochaine synchronisation, sans retour possible.':'Ce qui est déjà dans la corbeille y reste plus longtemps ; ce qui en est déjà sorti ne revient pas.'),'Confirmer');}
   if(D.quotas!=null&&_adm.qtAsk){const r=ADM_QUOTA_ROWS.find(x=>x[0]===_adm.qtAsk.k),u=D.usage&&r?D.usage[r[0]]:null;
     if(r)h+=admAskHtml('qt','« '+r[1]+' » : la limite passe de '+nbFr(D.quotas[r[0]])+' à '+nbFr(_adm.qtAsk.v)+' '+r[3]+'. Appliqué tout de suite, pour tous.'+(u!=null&&_adm.qtAsk.v<u?' C’est en dessous de l’usage actuel ('+nbFr(u)+') : plus aucun ajout dans les espaces concernés, rien n’est supprimé.':''),'Confirmer');}
@@ -46286,8 +46417,10 @@ function admBind(box){const err=(e,quoi)=>toast('⚠ '+(quoi||'Enregistrement de
   box.addEventListener('change',async e=>{const t=e.target;if(!t.dataset)return;
     if(t.dataset.admsort!=null){if(t.dataset.admsort==='acc')_adm.sort=t.value;else _adm.lsort=t.value;renderAdm();return;}
     if(t.dataset.admtrash!=null){if(_admD.trash==null)return;const n=Math.round(+t.value),v=Number.isFinite(n)?Math.max(TRASH_DMIN,Math.min(TRASH_DMAX,n)):null;   // A1170
+      _adm.qtHors=v!=null&&v!==n?'trash':null;   // A1406 : les bornes ne se disent qu'à une saisie hors limites
       _adm.qtAsk=(v==null||v===_admD.trash)?null:{k:'trash',v};renderAdm();if(_adm.qtAsk)admFocusYes('qt');return;}
-    if(t.dataset.admqt!=null){const k=t.dataset.admqt,v=quotaClamp(t.value);   // A688 : la saisie demande, « Confirmer » applique
+    if(t.dataset.admqt!=null){const k=t.dataset.admqt,v=quotaClamp(t.value),n=Math.round(+t.value);   // A688 : la saisie demande, « Confirmer » applique
+      _adm.qtHors=v!=null&&Number.isFinite(n)&&v!==n?k:null;   // A1406
       if(!_admD.quotas||!Object.prototype.hasOwnProperty.call(QUOTA_DEF,k))return;
       _adm.qtAsk=(v==null||v===_admD.quotas[k])?null:{k,v};renderAdm();if(_adm.qtAsk)admFocusYes('qt');return;}
     if(t.dataset.admrole!=null){const u=admUser();if(!u)return;
@@ -46339,12 +46472,24 @@ let _meWas,_meY=[0,0];
 const meModal=()=>authModal.classList.contains('on')&&!document.getElementById('meView');
 const meOn=()=>(state.view==='library'&&homeTabsOn()&&homeTab()==='me')||meModal();
 const meRedo=()=>{if(meModal()){renderAuth();const b=document.getElementById('authBody');if(b)b.scrollTop=0;}else render();};
+/* A1395 (M2 ; amende A880 et A886 au bureau) — AU BUREAU, « MOI » EN DEUX VOLETS. Dès 1 200 px de mise en page (palier
+   `zw1200`, jamais une media query), la racine reste à gauche (300 px, les rangées sans leurs valeurs, la section ouverte
+   teintée) et la section s'ouvre à droite : changer de section est UN toucher, plus « ‹ Moi » puis une autre rangée, et
+   un libellé ne court plus 440 px après sa valeur. Une section est toujours ouverte (le compte, sinon « Affichage et
+   alarmes ») ; elle n'est pas un niveau du retour système. En dessous de 1 200 px, rien ne change : racine, puis page.
+   Ni la fenêtre « Moi » d'une aide, ni un poste partagé ne prennent les volets. */
+const meDeux=()=>state.view==='library'&&homeTab()==='me'&&!tabNavOn()&&!meModal()&&!linkShared()&&!linkLocked()&&!document.documentElement.classList.contains('zw1200');
+const meDefaut=()=>Auth.signedIn()?'compte':'aff';
+const meNiv=()=>!!meSecCur()&&!meDeux();   // A1395 : une section des volets n'est pas un niveau du retour
 function meSecCur(){if(!meOn()||linkLocked())return '';
   if(!linkShared()&&(_authDelete||(!Auth.signedIn()&&_authStep.mode!=='email')))return 'compte';
   const k=state.meSec;if(k==='ia'&&(linkShared()||meModal()))return '';   // A1033 : un poste partagé n'a pas de « Veille et IA »
-  return (typeof k==='string'&&Object.prototype.hasOwnProperty.call(ME_SECS,k))?k:'';}
+  const r=(typeof k==='string'&&Object.prototype.hasOwnProperty.call(ME_SECS,k))?k:'';
+  return r||(meDeux()?meDefaut():'');}
 const meScroller=()=>main.querySelector('.home-main');
-function meGo(k){if(k==='ia'&&meModal()){iaSetOpen('root');return;}if(k==='ia')_iaPg='root';if(!meSecCur()){const m=meScroller();_meY=[window.scrollY||0,m?m.scrollTop:0];}state.meSec=k;if(meModal()){meRedo();return;}render();window.scrollTo(0,0);const m=meScroller();if(m)m.scrollTop=0;}
+function meGo(k){if(k==='ia'&&meModal()){iaSetOpen('root');return;}if(k==='ia')_iaPg='root';if(!meSecCur()){const m=meScroller();_meY=[window.scrollY||0,m?m.scrollTop:0];}state.meSec=k;if(meModal()){meRedo();return;}
+  const deux=meDeux();render();window.scrollTo(0,0);const m=meScroller();if(m)m.scrollTop=0;
+  if(deux){const r=document.querySelector('#meNav [data-mesec="'+k+'"]');if(r)try{r.focus({preventScroll:true});}catch(e){}}}   // A1395 : le focus reste dans la racine, sur la section choisie
 function meBack(){let y=[0,0];
   if(meSecCur()==='ia'&&_iaPg!=='root'){const d=_iaPg;_iaPg=iaPgUp(d);render();iaPageFocus(d);return;}   // A1229 : « Éléments suivis » revient à « Réglages de veille »   // A1033 : une page de « Veille et IA » revient à sa racine
   if(_authDelete){_authDelete=false;state.meSec='compte';}
@@ -46358,12 +46503,12 @@ function meAcctStHtml(){const st=myAccountStatus==='pending'?'En attente de vali
   return `<span class="auth-state me-st${cls}" id="meAcctSt"><span class="auth-dot"></span>${esc(_syncUi.text)}${esc(when)}</span>`;}
 // La rangée « Connecter un appareil » suit la liste des appareils, relue en asynchrone (`Link.loadDevs` ne repeint que `#lkDevs`).
 const meLinkTxt=()=>{const n=Array.isArray(_linkDevs)?_linkDevs.length:0;return n?n+' en cours':'';};   // A990 : une ligne — les fins de garde se lisent dans la page
-function meLinkN(){const r=document.querySelector(':is(#meView,#authBody) [data-mesec="link"] .me-v');if(r)r.textContent=meLinkTxt();}
+function meLinkN(){const r=document.querySelector(':is(#meView,#authBody,#meNav) [data-mesec="link"] .me-v');if(r)r.textContent=meLinkTxt();}
 function meRootHtml(body){const chev=`<span class="mm-chev" aria-hidden="true">${uiIcon('chev',18)}</span>`,si=Auth.signedIn(),sh=linkShared(),u=Auth.user()||{};
   const a=k=>!!body.querySelector(':scope>[data-ms~="'+k+'"]');
   const row=(k,label,val,attrs)=>menuRowHtml({label,attrs:attrs||`data-mesec="${k}"`,tail:`<span class="me-v">${esc(val||'')}</span>`+chev});
   const grp=rows=>rows?`<div class="acct-zone me-grp"><div class="acct-card acct-list">${rows}</div></div>`:'';
-  const np=myLibraries.length,ni=myInvites.length,libRow=a('libs')?row('libs','Bibliothèques',ni?nb(ni,'invitation'):np?'Perso et '+nb(np,'partagée'):''):'';
+  const np=myLibraries.length,ni=myInvites.length,libRow=a('libs')?row('libs','Bibliothèques',ni?nb(ni,'invitation'):np?nb(np,'partagée'):''):'';   // A1407 : « 2 partagées » — « Perso et » coupait le libellé en « Biblio-thèques » à 390 px
   let h='';
   if(!sh){
     h+=grp(si?`<button type="button" class="mm-row me-id" data-mesec="compte" aria-label="${esc('Compte '+(u.email||''))}"><span class="auth-avatar me-av" aria-hidden="true">${esc(((u.email||'?').trim().slice(0,2)||'?').toUpperCase())}</span><span class="mm-tx"><span class="mm-lb">${esc(u.email||'')}</span>${meAcctStHtml()}</span>${chev}</button>`
@@ -46371,7 +46516,7 @@ function meRootHtml(body){const chev=`<span class="mm-chev" aria-hidden="true">$
            appareils en cours et les fins de garde, qu'on règle une fois, restent dans leur page. */
         +(a('link')?menuRowHtml({label:'Connecter un appareil',ic:uiIcon('camera',20),cls:'pp-scanrow',attrs:'data-mescan'})
           +menuRowHtml({label:'Connexions temporaires',ic:uiIcon('clock',20),attrs:'data-mesec="link"',tail:`<span class="me-v">${esc(meLinkTxt())}</span>`+chev}):'')
-        +(libRow?menuRowHtml({label:'Bibliothèques',ic:uiIcon('book',20),attrs:'data-mesec="libs"',tail:`<span class="me-v">${esc(ni?nb(ni,'invitation'):np?'Perso et '+nb(np,'partagée'):'')}</span>`+chev}):'')
+        +(libRow?menuRowHtml({label:'Bibliothèques',ic:uiIcon('book',20),attrs:'data-mesec="libs"',tail:`<span class="me-v">${esc(ni?nb(ni,'invitation'):np?nb(np,'partagée'):'')}</span>`+chev}):'')
       :row('compte','Se connecter','facultatif'));}
   else h+=grp(libRow);   // poste partagé : sa carte est en tête (`data-ms~="root"`), ses bibliothèques restent une page
   h+=`<div id="meAdmSlot"></div>`;
@@ -46390,21 +46535,28 @@ function meApply(){const mod=meModal(),body=document.getElementById('meView')||(
   if(pg&&(pg.hasAttribute('data-mesec')!==on||(on&&pg.getAttribute('data-mesec')!==sec))){render();return;}   // la tête de page (grand titre, « ‹ Moi ») ne dit plus la section : on redessine
   if(!on||linkLocked()){body.removeAttribute('data-sec');return;}
   [...body.children].forEach(c=>{if(!c.hasAttribute('data-ms')&&c.id!=='admDoor')c.setAttribute('data-ms',sh0(c));});
-  if(sec&&!body.querySelector(':scope>[data-ms~="'+sec+'"]')){state.meSec=null;meRedo();return;}   // une section qui n'existe pas ici (plus de compte, poste partagé)
+  const deux=meDeux();
+  if(sec&&!(deux&&sec==='ia')&&!body.querySelector(':scope>[data-ms~="'+sec+'"]')){state.meSec=null;meRedo();return;}   // une section qui n'existe pas ici (plus de compte, poste partagé)
   body.setAttribute('data-sec',sec||'root');
   if(mod){const h=document.getElementById('authModalTitle');if(h)h.textContent=sec?ME_SECS[sec][0]:'Moi';
     if(sec)body.insertAdjacentHTML('afterbegin',`<button type="button" class="adm-back" data-meback data-ms="${sec}">${uiIcon('chev',18)}Moi</button>`);}
-  if(sec){const t=ME_SECS[sec][1],bk=mod&&body.querySelector(':scope>.adm-back');if(t)(bk||body).insertAdjacentHTML(bk?'afterend':'afterbegin',`<p class="st-hint me-sh" data-ms="${sec}">${esc(t)}</p>`);return;}
+  if(sec){const t=ME_SECS[sec][1],bk=mod&&body.querySelector(':scope>.adm-back');if(t)(bk||body).insertAdjacentHTML(bk?'afterend':'afterbegin',`<p class="st-hint me-sh" data-ms="${sec}">${esc(t)}</p>`);if(deux)meNavPaint(body,sec);return;}
   const carte=body.querySelector(':scope>[data-ms~="root"]');
   if(carte)carte.insertAdjacentHTML('afterend',meRootHtml(body));else body.insertAdjacentHTML('afterbegin',meRootHtml(body));
   {const ad=body.querySelector(':scope>#admDoor'),sl=body.querySelector('#meAdmSlot');if(ad&&sl)sl.appendChild(ad);else if(sl)sl.remove();}}
+/* A1395 : le volet gauche des deux volets — la racine (`meRootHtml`), la section ouverte teintée et nommée
+   (`aria-current`) ; la porte d'Administration y suit sa place. */
+function meNavPaint(body,sec){const nav=document.getElementById('meNav');if(!nav)return;
+  nav.innerHTML=meRootHtml(body);
+  nav.querySelectorAll('[data-mesec]').forEach(r=>{const on=r.dataset.mesec===sec;r.classList.toggle('me-on',on);if(on)r.setAttribute('aria-current','page');});
+  const ad=body.querySelector(':scope>#admDoor'),sl=nav.querySelector('#meAdmSlot');if(ad&&sl)sl.appendChild(ad);else if(sl)sl.remove();}
 // Ce qui n'a pas dit sa section appartient au compte ; sur un poste partagé, sa carte (une seule sortie, A651) reste en tête de la racine.
 const sh0=c=>linkShared()&&c.classList.contains('pp-card')?'root compte':'compte';
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;let b;
   if(t.closest('[data-meback]')){e.preventDefault();meBack();return;}
-  if((b=t.closest(':is(#meView,#authBody) [data-mesec]'))){e.preventDefault();meGo(b.dataset.mesec);return;}
-  if(t.closest(':is(#meView,#authBody) [data-mescan]')){e.preventDefault();Link.scan();return;}   // A883
-  if(t.closest(':is(#meView,#authBody) [data-meguide]')){e.preventDefault();openGuide();return;}});
+  if((b=t.closest(':is(#meView,#authBody,#meNav) [data-mesec]'))){e.preventDefault();meGo(b.dataset.mesec);return;}
+  if(t.closest(':is(#meView,#authBody,#meNav) [data-mescan]')){e.preventDefault();Link.scan();return;}   // A883
+  if(t.closest(':is(#meView,#authBody,#meNav) [data-meguide]')){e.preventDefault();openGuide();return;}});
 function renderAuth(){renderAuth0();meApply();}
 function renderAuth0(){const body=document.getElementById('meView')||document.getElementById('authBody');if(!body)return;
   /* A372 : le champ ACTIF se relâche AVANT que le DOM ne soit remplacé — un champ retiré sous le
@@ -46601,9 +46753,14 @@ function renderAuthAccount(body,u,doOut){
        boutons passent en contour dans la carte d'identité. NON repris de la maquette : la rangée
        unique — « Se déconnecter » garde sa ligne, son tampon et sa confirmation (v4.5 : un tap
        trop bas ne doit pas déconnecter). Détail : doctrine-js.md J202. */
-    body.innerHTML=`<div class="acct-card"><div class="auth-card-in"><div class="auth-avatar">${esc(ini)}</div><div class="auth-id"><div class="auth-email">${esc(u.email||'')}</div>${authStateHtml()}</div></div>
-        <div class="acct-acts"><button class="btn" id="authSync">Synchroniser</button><button class="btn acct-out" id="authOut">Se déconnecter</button></div></div>
+    /* A1402 (prolonge A1293) : la carte du compte porte « Synchroniser maintenant » en RANGÉE (l'heure de la dernière
+       synchro à droite) ; « Se déconnecter » sort dans son propre groupe, plus bas, après la phrase sur « Perso » — deux
+       boutons jumeaux de même poids se choisissaient à la lecture, et la sortie se touchait à la place de la synchro.
+       Le tampon de la v4.5 tient : une phrase et 20 px séparent les deux gestes. Aucun rouge : rien n'est détruit. */
+    body.innerHTML=`<div class="acct-card acct-list acct-idc"><div class="auth-card-in"><div class="auth-avatar">${esc(ini)}</div><div class="auth-id"><div class="auth-email">${esc(u.email||'')}</div>${authStateHtml()}</div></div>
+        ${menuRowHtml({label:'Synchroniser maintenant',cls:'acct-sync',attrs:'id="authSync"',tail:`<span class="me-v" id="authSyncT">${esc(syncQuand())}</span>`})}</div>
       <p class="st-hint acct-promise">Votre bibliothèque « Perso » suit ce compte sur <b>tous vos appareils connectés</b>.</p>
+      <div class="acct-card acct-list acct-outg">${menuRowHtml({label:'Se déconnecter',cls:'acct-out',attrs:'id="authOut"'})}</div>
       ${myIsAppAdmin?admDoorHtml():''}
       ${linkDevsHtml()}
       ${acctLibsHtml()}
@@ -46708,14 +46865,16 @@ function accountPrefsHtml(slot){
       pour un geste qu'on fait une fois. C'est un RÉGLAGE de personne, comme la taille du texte
       et le format d'ouverture — il a sa place ici, au seul endroit où l'on règle. Le bouton de
       l'en-tête disparaît avec lui (règle 14) : deux adresses pour un réglage, c'est §5.5. */}
-    <div class="set-row"><span class="set-l" id="thLbl">Thème</span>
+    ${''/* A1396 (M4) : UN GROUPE, UNE NOTE. Thème, taille du texte et couleur d'accent dans une seule carte à filets (`.set-grp`),
+      rangées de 52 px ; une note d'une ligne sous le groupe, les explications derrière un seul « En savoir plus ». */}
+    <div class="set-grp"><div class="set-row"><span class="set-l" id="thLbl">Thème</span>
     <div class="seg" id="themeSeg" role="radiogroup" aria-labelledby="thLbl" style="--seg-n:3;--seg-i:${['auto','light','dark'].indexOf(_themeMode())}"><span class="seg-pill" aria-hidden="true"></span>${['auto','light','dark'].map((k,i)=>`<button type="button" class="seg-btn${_themeMode()===k?' on':''}" role="radio" aria-checked="${_themeMode()===k?'true':'false'}" data-theme="${k}">${['Auto','Clair','Sombre'][i]}</button>`).join('')}</div></div>
-    <div class="set-row" style="margin-top:12px"><span class="set-l" id="tsLbl">Taille du texte</span>
+    <div class="set-row"><span class="set-l" id="tsLbl">Taille du texte</span>
     <div class="seg" id="zoomSeg" role="radiogroup" aria-labelledby="tsLbl" style="--seg-n:${ZOOM_STEPS.length};--seg-i:${Math.max(0,ZOOM_STEPS.indexOf(z))}"><span class="seg-pill" aria-hidden="true"></span>${ZOOM_STEPS.map(s=>`<button type="button" class="seg-btn ts-${s}${z===s?' on':''}" data-zoom="${s}" role="radio" aria-checked="${z===s?'true':'false'}" title="${HINT[s]}" aria-label="Taille du texte ${HINT[s]}">A</button>`).join('')}</div></div>
-    <div class="st-hint" style="margin-bottom:4px">S’applique à <b>toute l’application</b>.<details class="acct-more"><summary>En savoir plus</summary>Enregistrée pour votre compte, comme le thème : vous la retrouvez sur vos autres appareils connectés.</details></div>
-    ${Auth.signedIn()?`<div class="set-row" style="margin-top:12px"><span class="set-l" id="acLbl">Couleur d’accent</span>
-    <div class="accent-row" role="radiogroup" aria-labelledby="acLbl">${ACCENT_IDS.map(a=>`<button type="button" class="acc-sw a-${a||'clinique'}${currentAccent()===a?' on':''}" data-accent="${a}" role="radio" aria-checked="${currentAccent()===a?'true':'false'}" title="${ACCENT_LBL[a]}" aria-label="Accent ${ACCENT_LBL[a]}"><span aria-hidden="true">${acctIniTxt()}</span></button>`).join('')}</div></div>
-    <div class="st-hint" style="margin-bottom:4px">Colore <b>vos initiales</b> — le bouton de votre compte, en haut ou dans la colonne de gauche — et rien d’autre.<details class="acct-more"><summary>En savoir plus</summary>Sur un appareil partagé, il dit d’un coup d’œil à quel compte appartient cette fenêtre. L’accent s’arrête là : dans cette application une couleur porte toujours un sens — rouge ce qui tue si on l’oublie, ambre là où l’on se trompe, vert ce qui est confirmé — et une teinte répandue sur l’écran entrerait en concurrence avec eux.</details></div>`:''}
+    ${Auth.signedIn()?`<div class="set-row"><span class="set-l" id="acLbl">Couleur d’accent</span>
+    <div class="accent-row" role="radiogroup" aria-labelledby="acLbl">${ACCENT_IDS.map(a=>`<button type="button" class="acc-sw a-${a||'clinique'}${currentAccent()===a?' on':''}" data-accent="${a}" role="radio" aria-checked="${currentAccent()===a?'true':'false'}" title="${ACCENT_LBL[a]}" aria-label="Accent ${ACCENT_LBL[a]}"><span aria-hidden="true">${acctIniTxt()}</span></button>`).join('')}</div></div>`:''}
+    </div>
+    <div class="st-hint" style="margin-bottom:4px">La taille s’applique à <b>toute l’application</b>.<details class="acct-more"><summary>En savoir plus</summary>La taille du texte et le thème sont enregistrés pour votre compte : vous les retrouvez sur vos autres appareils connectés.${Auth.signedIn()?` La couleur d’accent colore <b>vos initiales</b>, sur le bouton de votre compte, et rien d’autre. Sur un appareil partagé, elle dit d’un coup d’œil à quel compte appartient cette fenêtre. Dans cette application, une couleur porte toujours un sens : rouge ce qui tue si on l’oublie, ambre là où l’on se trompe, vert ce qui est confirmé. Une teinte répandue sur l’écran entrerait en concurrence avec eux.`:''}</details></div>
     ${''/* A1130 : DEUX RÉGLAGES QU'ON TOUCHE UNE FOIS, REPLIÉS. « Ouvrir les aides en » et « Tableaux larges » pesaient autant que
       le thème et la taille du texte ; ils restent ici, au seul endroit où l'on règle, derrière « Plus de réglages ». */}
     <details class="acct-more set-more" ${foldAttr('affplus')}><summary>Plus de réglages</summary>
@@ -46726,18 +46885,18 @@ function accountPrefsHtml(slot){
       (« ⤢ Tout voir » / « ↩ Un bloc »), qui ne touche pas ce réglage.
       Deux crans seulement, donc la mécanique historique du segmenté à deux (`.i1`) suffit — pas
       de `--seg-n`. */}
-    <div class="set-row" style="margin-top:12px"><span class="set-l" id="rmLbl">Ouvrir les aides en</span>
+    <div class="set-grp"><div class="set-row"><span class="set-l" id="rmLbl">Ouvrir les aides en</span>
     <div class="seg${currentReadMode()==='static'?' i1':''}" id="dispSeg" role="radiogroup" aria-labelledby="rmLbl"><span class="seg-pill" aria-hidden="true"></span>${
       [['overview','Un bloc'],['static','Tout voir']].map(([k,l])=>
         `<button type="button" class="seg-btn${currentReadMode()===k?' on':''}" data-disp="${k}" role="radio" aria-checked="${currentReadMode()===k?'true':'false'}">${esc(l)}</button>`).join('')
     }</div></div>
-    <div class="st-hint" style="margin-bottom:4px">Le format dans lequel une aide s’ouvre. Pendant un soin, « Tout voir » montre l’aide entière et <b>ramène au bloc</b> sans changer ce réglage.</div>
-    <div class="set-row" style="margin-top:12px"><span class="set-l" id="tcLbl">Tableaux larges</span>
+    <div class="set-row"><span class="set-l" id="tcLbl">Tableaux larges</span>
     <div class="seg${tblColLibre()?' i1':''}" id="tcolSeg" role="radiogroup" aria-labelledby="tcLbl"><span class="seg-pill" aria-hidden="true"></span>${
       [['fixe','En-tête fixe'],['libre','Tout défile']].map(([k,l])=>{const on=(tblColLibre()?'libre':'fixe')===k;
         return `<button type="button" class="seg-btn${on?' on':''}" data-tcol="${k}" role="radio" aria-checked="${on?'true':'false'}">${esc(l)}</button>`;}).join('')
     }</div></div>
-    <div class="st-hint" style="margin-bottom:4px">Quand un tableau plus large que l’écran a une colonne d’en-tête, elle reste visible pendant qu’on le fait défiler de côté. Réglage de cet appareil.</div>
+    </div>
+    <div class="st-hint" style="margin-bottom:4px">« Ouvrir les aides en » : le format dans lequel une aide s’ouvre. Pendant un soin, « Tout voir » montre l’aide entière et <b>ramène au bloc</b> sans changer ce réglage. « Tableaux larges » : quand un tableau plus large que l’écran a une colonne d’en-tête, elle reste visible pendant qu’on le fait défiler de côté. Réglage de cet appareil.</div>
     </details>
     </div>${''/* A990 : « Alarmes » suit « Affichage » dans la même page, sous son intertitre */}
     <div class="ms" data-ms="aff"><div class="auth-stats-h me-al">Alarmes</div>
@@ -46758,13 +46917,12 @@ function sessSyncPrefHtml(){
   /* UNE LIGNE, PAS UN BOUTON PLEINE LARGEUR (v4.77.0, demande utilisateur : « plutôt un texte avec
      une pastille »). C'est un RÉGLAGE, et les réglages de cette fenêtre sont des lignes
      « libellé à gauche, contrôle à droite » depuis M5 (v4.71.0) — un bouton pleine largeur y
-     empruntait la forme d'une ACTION, alors qu'il ne fait que porter un état. La pastille garde le
-     vert `--ok` quand c'est « Oui » : registre CONFIRMATION, et le MOT l'accompagne toujours (la
-     couleur n'est jamais seule, règle 8). */
+     empruntait la forme d'une ACTION, alors qu'il ne fait que porter un état. A1397 : le contrôle est
+     l'interrupteur de l'app (`swHtml`) — le vert `--ok` quand il est mis, et la position du bouton
+     le dit aussi (la couleur n'est jamais seule, règle 8) ; la note dessous dit la conséquence. */
   return `<div class="auth-stats-h" style="margin-top:14px">Historique des sessions</div>
     <div class="set-row"><span class="set-l" id="ssLbl">Synchroniser entre vos appareils</span>
-      <button type="button" class="ss-tog${on?' on':''}" id="ssTog" role="switch" aria-checked="${on?'true':'false'}" aria-labelledby="ssLbl">
-        <span class="ss-dot" aria-hidden="true"></span>${on?'Oui':'Non'}</button></div>
+      ${swHtml(on,'id="ssTog" aria-labelledby="ssLbl"')}</div>
     <div class="st-hint" style="margin-bottom:4px">${on
       ? `Vos <b>${n}</b> session${n>1?'s':''} archivée${n>1?'s':''} suivent votre compte — <b>les sessions en cours ne partent jamais</b>.<details class="acct-more"><summary>En savoir plus</summary>La <b>trace de vérification</b> (do-verify) reste sur l’appareil qui l’a produite : un compte rendu consulté ailleurs le dit explicitement, plutôt que de se lire « aucune vérification n’a été faite ».</details>`
       : `Par défaut, un compte rendu de soin <b>ne quitte pas l’appareil</b>.<details class="acct-more"><summary>En savoir plus</summary>Activez si vous voulez le retrouver sur votre tablette ou votre téléphone. Seules les sessions <b>terminées</b> sont concernées — les sessions en cours ne partent jamais, et la trace de vérification reste sur l’appareil qui l’a produite.</details>`}</div>`;}
@@ -51355,6 +51513,7 @@ function trashNoteTxt(){return 'Un élément supprimé reste ici '+trashJ()+', a
   +' Les comptes rendus de session d’une aide supprimée ne reviennent pas avec elle.';}
 function renderTrash(){const body=document.getElementById('trashBody');if(!body)return;
   const n=document.getElementById('trashNote');if(n)n.textContent=trashNoteTxt();
+  trashModal.classList.toggle('vide',!trashMem.length);   // A1404 : vide, la fenêtre est une confirmation (420)
   if(!trashMem.length){body.innerHTML=emptyLine('La corbeille est vide.');return;}
   body.innerHTML=trashMem.map(x=>`<div class="vers-row"><span class="vt"><b>${esc(x.title.trim()||'Sans titre')}</b><span class="vo">${esc((x.k==='p'?'Protocole':'Aide')+' · '+(x.lib?(libName(x.lib)||'Bibliothèque'):'Perso')+' · '+trashQuand(x.at))}</span></span><span class="vers-acts"><button class="btn sm" data-trres="${esc(x.id)}" data-trk="${x.k}">Restaurer</button><button class="btn sm" data-trdel="${esc(x.id)}">Supprimer…</button></span></div>`).join('')
     +`<div class="auth-actions" style="margin-top:16px"><button type="button" class="btn danger" id="trashEmpty">Vider la corbeille…</button></div>`;
@@ -51476,7 +51635,7 @@ async function renderMembers(){const body=document.getElementById('membersBody')
   const horsAdh=!roleOf(_memLib)&&myIsAppAdmin,inf=_admLibs[_memLib];if(horsAdh&&inf){nFi=+inf.aids||0;nPr=+inf.protocols||0;}
   const emailIni=e=>String(e||'?').trim().slice(0,2).toUpperCase()||'?';
   _libNameOrig=(libName(_memLib)||'').trim();
-  const memRow=m=>`<div class="mem-row"><div class="mem-avatar">${esc(emailIni(m.email))}</div><div class="mem-info"><span class="mem-email">${esc(m.email)}${m.user_id===me?' <span class="mem-you">(vous)</span>':''}</span></div><div class="mem-act">${m.user_id===me||!isAdmin?`<span class="ro-badge">${ROLE_FR[m.role]||esc(m.role)}</span>`:`<select data-role="${esc(m.user_id)}" aria-label="Rôle de ${esc(m.email)}">${roleOptions(m.role)}</select><button class="mini del" data-remove="${esc(m.user_id)}" title="${m.pending?'Retirer l’invitation':'Retirer de la bibliothèque'}" aria-label="${m.pending?'Retirer l’invitation de':'Retirer'} ${esc(m.email)}">×</button>`}</div></div>`;
+  const memRow=m=>`<div class="mem-row"><div class="mem-avatar">${esc(emailIni(m.email))}</div><div class="mem-info"><span class="mem-email">${esc(m.email)}${m.user_id===me?' <span class="mem-you">(vous)</span>':''}</span></div><div class="mem-act">${m.user_id===me||!isAdmin?`<span class="ro-badge">${ROLE_FR[m.role]||esc(m.role)}</span>`:`<span class="mem-sel"><select data-role="${esc(m.user_id)}" aria-label="Rôle de ${esc(m.email)}">${roleOptions(m.role)}</select></span><button class="mini del" data-remove="${esc(m.user_id)}" title="${m.pending?'Retirer l’invitation':'Retirer de la bibliothèque'}" aria-label="${m.pending?'Retirer l’invitation de':'Retirer'} ${esc(m.email)}">×</button>`}</div></div>`;
   /* A1021 (planche 20) : la phrase sous l'interrupteur décrit la position où il EST — allumé, elle commençait par
      « Éteint : … ». */
   const iaDit=aiOk?(isAdmin?'Allumé : ses éléments peuvent partir vers l’IA de chaque membre, selon ses propres réglages.':'L’IA de chaque membre peut lire ses éléments, selon ses propres réglages.')
@@ -51857,9 +52016,9 @@ const _hOn=id=>{const e=_hEl(id);return !!e&&e.classList.contains('on');};
 function collUp(){state.coll=null;if(state.selOn)selEnd();render();const s=main.querySelector('.home-main');window.scrollTo(0,0);if(s)s.scrollTop=0;}
 function _hViewLevels(){const v=state.view,rs=(state.readStack||[]).length;
   if(v==='library'){const t=homeTab(),c=t==='biblio'?ctgDepth():(t==='aides'&&state.coll?1:0);   // A602 : un niveau du catalogue est un niveau du retour ; A617 : une collection ouverte aussi
-    const mi=t==='me'&&meSecCur()==='ia'&&_iaPg!=='root'?(_iaPg==='els'?2:1):0;   // A1033 : une page de « Veille et IA » est un niveau de plus
-    if(tabNavOn())return c+(t==='me'&&meSecCur()?1:0)+mi+(t==='sessions'?1:0);   // A517 (A510 §2) : un onglet n'est pas un niveau (Administration y est une fenêtre) ; A880 : une page de « Moi » en est un ; A987 : la page des sessions aussi
-    return t==='admin'?2:t!=='aides'?1+c+(t==='me'&&meSecCur()?1:0)+mi:c;}   // A494 : Administration s'ouvre depuis Moi
+    const mi=t==='me'&&meSecCur()==='ia'&&_iaPg!=='root'?(_iaPg==='els'||_iaPg==='cons'?2:1):0;   // A1033 : une page de « Veille et IA » est un niveau de plus
+    if(tabNavOn())return c+(t==='me'&&meNiv()?1:0)+mi+(t==='sessions'?1:0);   // A517 (A510 §2) : un onglet n'est pas un niveau (Administration y est une fenêtre) ; A880 : une page de « Moi » en est un ; A987 : la page des sessions aussi
+    return t==='admin'?2:t!=='aides'?1+c+(t==='me'&&meNiv()?1:0)+mi:c;}   // A494 : Administration s'ouvre depuis Moi
   const ed=w=>{const d=w==='edit'?state.draft:state.pdraft;return d&&(w==='edit'?fiches:protocols).some(x=>x.id===d.id)?2+rs:1;};
   if(v==='edit'||v==='protocolEdit')return ed(v);
   return state.previewFrom?ed(state.previewFrom)+1+(state.previewFrom==='edit'?state._pvNiv||0:0):1+rs;}   // A1313 : la section ou le bloc d'où part l'aperçu restent un niveau
@@ -51881,7 +52040,7 @@ const _H_LAYERS=[
   [()=>_hOn('lightbox')?1:0,()=>closeLightbox],
   [()=>edFocusOn()?1:0,()=>()=>edFocusSet(null)],   // A521 : la page d'un bloc est un niveau
   [()=>edSecOn()?1:0,()=>()=>edSecSet(null)],       // A997 : une section de l'éditeur d'aide (téléphone) en est un autre, sous le bloc
-  [_hViewLevels,()=>state.view==='library'?(homeTab()==='biblio'&&ctgDepth()?ctgUp:homeTab()==='aides'&&state.coll?collUp:homeTab()==='me'&&meSecCur()?meBack:()=>setHomeTab(homeTab()==='admin'?'me':'aides')):()=>_hEl('hdrBack').click()]];
+  [_hViewLevels,()=>state.view==='library'?(homeTab()==='biblio'&&ctgDepth()?ctgUp:homeTab()==='aides'&&state.coll?collUp:homeTab()==='me'&&(meNiv()||(meSecCur()==='ia'&&_iaPg!=='root'))?meBack:()=>setHomeTab(homeTab()==='admin'?'me':'aides')):()=>_hEl('hdrBack').click()]];
 const _histLevels=()=>_H_LAYERS.reduce((t,[n])=>t+n(),0);
 function _histBackAction(){const l=_H_LAYERS.find(([n])=>n()>0);return l?l[1]():null;}
 const _hDepth=()=>{const s=history.state;return s&&s.ac===_H_ID?s.d:-1;};
