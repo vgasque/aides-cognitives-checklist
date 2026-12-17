@@ -2096,7 +2096,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      partageaient la place de « Fin » et « Tout voir » (44 px chacune) à parts égales entre « Horodater » (55 px de mot) et
      le nom d'une complication : « Bronchospasme » (86 px) était coupé dans 79 px à 360 × 130 et dans 85 à 375 × 130. La
      base de « Horodater » prend son mot nu (5,75 × et non 5,4 : la CI rend les mots ~8 % plus larges, A568), le nom de la complication prend le reste. */
-  html.zw360 #sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex:0 1 calc(5.75 * var(--t-cap) + 2px)}
+  html.zw360 #sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex:0 1 calc(5.3 * var(--t-cap) + 2px)}
+  /* A1431 (amende A1259 pour la base, A1424 pour la graisse) — LE DERNIER CRAN SOUS 360 PX EFFECTIFS EST LE RÉGIME DÉGRADÉ
+     (A510) : depuis que le cran se lit à 12 px (A1426) et la touche en 800 (A1424), « réfractaire » (63,7 px) ne tenait plus
+     dans 59 à 320 × 130. Là seulement, les mots du quai repassent en 700 (−2 %) et « Horodater » (59,4 px) prend 5,3 corps de
+     base au lieu de 5,75 : le nom de la complication garde 70 px (réfractaire : 62,4). */
+  html.zw360 #sessionDock.lbl-fit .sd-key .dp-lbl{font-weight:700}
   /* « Complications » + le nombre en pastille sur l'éclair (A571 : « Complications · 3 » se coupait avant « · 3 »). */
   .sd-key .dp-bdg{position:absolute;top:-6px;left:13px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--warn-sys);color:var(--sys);font-size:var(--t-cap);font-weight:800;line-height:16px;text-align:center;font-variant-numeric:tabular-nums}
   .sd-key[hidden]{display:none}
@@ -5502,6 +5507,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   ol.steps:not(.rev)>li:has(>.txt>.stp-mks),:is(html.zw360,html.zw300) ol.steps:not(.rev)>li:has(>.txt>.stp-mks){padding-top:28px;align-items:flex-start}
   ol.steps:not(.rev)>li:has(>.txt>.stp-mks)>.txt{padding-top:6px}
   ol.steps:not(.rev)>li>.txt>.stp-mks{top:auto;bottom:calc(100% - 29px);flex-wrap:wrap;row-gap:2px;hyphens:manual}   /* A1202 : posée par son BAS (17 + 12 : au pixel près la place d'avant) — une tête qui ne tient pas sur une ligne (« Critique · Double contrôle » à 390 px et 130 %) passe un mot entier à la ligne VERS LE HAUT, dans la réserve ; posée par le haut, elle coupait « CRI-TIQUE » et descendait sur le libellé */
+  /* A1431 (complète A1202 sous A1426) — un mot de tête est un ATOME : à 12 px (A1426), « DOUBLE CONTRÔLE » se coupait en
+     deux lignes DANS sa marque à 320 × 130 (24 px de haut, la tête mordait le texte de l'étape d'avant). Insécable, il
+     passe entier à la ligne vers le haut (A1202) ; sous 360 px effectifs, sans interlettrage (0 est sur l'échelle, A1292),
+     il tient dans la colonne (162 px pour 162). */
+  ol.steps:not(.rev)>li>.txt>.stp-mks>.stp-mk{white-space:nowrap}
+  html.zw360 ol.steps:not(.rev)>li>.txt>.stp-mks>.stp-mk{letter-spacing:0}
   ol.steps li.mo-gone{align-items:flex-start}
   ol.steps li.mo-gone .txt{padding-top:6px;font-weight:600}   /* faite à un passage d'avant : l'encre et la graisse d'une étape cochée, la case sur sa 1ʳᵉ ligne comme ses voisines */
   ol.steps li .stp-mks .stp-mk.mo{color:var(--ink-2)}

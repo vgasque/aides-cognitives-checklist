@@ -8760,7 +8760,7 @@ await sec('ACCUEIL · la pastille d\'un homonyme suit le périmètre affiché', 
       if (!b) return null;
       const d = b.querySelector('.cat-dot'), st = d.getAttribute('style') || '';
       const cols = d.classList.contains('cat-multi')
-        ? [...st.matchAll(/#[0-9a-f]{6}/gi)].map(m => m[0].toLowerCase())
+        ? [...(st.split(';--catcols-n')[0]).matchAll(/#[0-9a-f]{6}/gi)].map(m => m[0].toLowerCase())   // A1430 : les parts de nuit (`--catcols-n`) redisent les mêmes couleurs
         : [(st.match(/#[0-9a-f]{6}/i) || [''])[0].toLowerCase()];
       return { multi: d.classList.contains('cat-multi'), cols, n: +b.querySelector('.mm-cnt').textContent }; };
     const aller = async k => { await ouvrir();
@@ -13874,13 +13874,13 @@ await sec('A871-A873 · l’IA branchée : la clé ne revient jamais, le réglag
   t('A871 · une clé hors forme n’est pas envoyée, une clé refusée n’est pas rangée, et dans les deux cas le champ est vidé ; une clé reçue ne revient sous aucune forme (ni dans la page, ni dans le stockage, ni même chiffrée) : l’écran dit ses 4 derniers caractères',
     /n’a pas la forme attendue/.test(b0.err)&&b0.vide&&n0===0&&/Claude refuse votre clé/.test(b1.err)&&b1.vide&&b1.srv===null&&b2.dit&&b2.champ&&!b2.fuite&&b2.srv==='{"p":"claude","m":"claude-opus-5-5","h":"WXYZ"}'&&b2.sto===b2.srv&&b2.on&&b2.pied==='Fermer'&&net(m2),JSON.stringify({b0,n0,b1,b2,m2}));
   t('A873 · la liste des modèles est celle que la clé ouvre (un nom hors forme n’y entre pas), le modèle par défaut y est choisi ; « Veille et IA » dit « Claude », le modèle et « Branchée »',
-    b2.modeles===MODS.join('|')&&b2.choisi==='claude-opus-5-5'&&/Claude/.test(b2.rangee)&&/claude-opus-5-5/.test(b2.rangee)&&/Branchée/.test(b2.rangee),JSON.stringify(b2));
+    b2.modeles===MODS.join('|')&&b2.choisi==='claude-opus-5-5'&&/Claude/.test(b2.rangee)&&!/claude-opus-5-5/.test(b2.rangee)&&/branchée/i.test(b2.rangee),JSON.stringify(b2));
   // 3. Changer de modèle : écrit au serveur, relu, sans recharger.
   await page.selectOption('#iaModel','claude-sonnet-5-5');await calme(page,600);
   const c=await page.evaluate(()=>({m:ia.srv&&ia.srv.m,sel:document.getElementById('iaModel').value,foc:document.activeElement&&document.activeElement.id,rangee:document.querySelector('#iaSetBody [data-iasrv]').textContent}));
   const use=vus.find(x=>x.rpc==='ia_use');
   t('A873 · choisir un modèle l’écrit au serveur (`ia_use`) ; l’écran et « Veille et IA » suivent, le focus reste sur la liste',
-    use&&use.p_provider==='claude'&&use.p_model==='claude-sonnet-5-5'&&c.m==='claude-sonnet-5-5'&&c.sel==='claude-sonnet-5-5'&&c.foc==='iaModel'&&/claude-sonnet-5-5/.test(c.rangee),JSON.stringify({use,c}));
+    use&&use.p_provider==='claude'&&use.p_model==='claude-sonnet-5-5'&&c.m==='claude-sonnet-5-5'&&c.sel==='claude-sonnet-5-5'&&c.foc==='iaModel'&&/Claude/.test(c.rangee)&&/branchée/i.test(c.rangee),JSON.stringify({use,c}));
   // 4. L'envoi : « Faire relire » part par le serveur, sans champ à coller ; la réponse passe par le même contrôle.
   await page.evaluate(()=>{document.querySelectorAll('.ai-modal.on').forEach(m=>m.classList.remove('on'));_ia=null;ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});iaSave();});
   rep={body:{ok:true,text:'Voici : {"acquis":[{"cite":"Adrénaline 1 mg"}],"manques":[{"cite":"phrase absente du texte"}],"ecarts":[],"hors":[]}',provider:'claude',model:'claude-sonnet-5-5',n:1,max:60},wait:500};
@@ -13979,7 +13979,7 @@ await sec('A871-A873 · l’IA branchée : la clé ne revient jamais, le réglag
   await page.setViewportSize({width:1280,height:800});await calme(page,300);
   const m10=await mesure('#iaModal .ai-card');
   t('A873 · un fournisseur branché sans modèle : la liste commence par « Choisir un modèle », « Veille et IA » dit « Modèle à choisir » et la voie serveur attend ; à 360 px et 130 % comme à 1280 px, aucun bouton sur deux lignes, aucune cible sous 32 px, aucun débordement, aucun champ sous 16 px',
-    i1.sel==='mistral'&&i1.choisir==='Choisir un modèle'&&/Mistral/.test(i1.rangee)&&/Modèle à choisir/.test(i1.rangee)&&!/Branchée/.test(i1.rangee)&&net(m9)&&net(m9b)&&pied9&&net(m10),JSON.stringify({i1,m9,m9b,pied9,m10}));
+    i1.sel==='mistral'&&i1.choisir==='Choisir un modèle'&&/Mistral/.test(i1.rangee)&&/modèle à choisir/i.test(i1.rangee)&&!/branchée/i.test(i1.rangee)&&net(m9)&&net(m9b)&&pied9&&net(m10),JSON.stringify({i1,m9,m9b,pied9,m10}));
   await page.close();
 });
 
@@ -20433,6 +20433,7 @@ await sec('A1294 · Moi › Veille et IA en page : un interrupteur répond', asy
     const sw=document.querySelector('#meIaPage [data-iatask] [data-iav]'),k=sw&&sw.closest('[data-iatask]').dataset.iatask;
     o.av=sw&&sw.dataset.iav;if(sw){sw.click();await __acCalme(300);}
     const sw2=k&&document.querySelector(`#meIaPage [data-iatask="${k}"] [data-iav]`);o.ap=sw2&&sw2.dataset.iav;o.det2=document.querySelector('.pg-ttl').textContent;
+    {const pc=document.querySelector('#meIaPage [data-iapg="cons"]');if(pc){pc.click();await __acCalme(400);}}   // A1399 : les consignes ont leur page
     const ed=document.querySelector('#meIaPage [data-iaedit]');o.ed=!!ed;if(ed){ed.click();await __acCalme(300);}o.cons=document.getElementById('iaModal').classList.contains('on');
     return o;});
   t('A1294 · Moi › Veille et IA en page : « Révision » bascule et revient, un usage des « Réglages détaillés » bascule sans quitter sa page, « Consigne » ouvre sa fenêtre',

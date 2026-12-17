@@ -189,6 +189,33 @@ ajouté (`--catcols-n` est une variable locale de la pastille, comme `--catcol`)
 **Mesuré** (`.k6.mjs`) : prune #7a2f6b + #2f6b7a — le jour inchangé (rgb 122,47,107 | 47,107,122) ; la nuit
 oklab L 0,66 et 0,69 (au lieu de 0,43 et 0,49), la même clarté que la pastille seule d'A1345.
 
+## A1431 — Le régime dégradé du quai et de la tête d'étape sous 12 px (complète A1424, A1426 ; amende A1259)
+
+**Constat** (passe `audit-doctrine` après A1424-A1426) : deux propriétés tenues jusque-là par le cran de 11 px et la
+graisse 700 ne tenaient plus à 320 × 130 % (246 px de mise en page) :
+- au quai, « FV réfractaire » : « réfractaire » (63,7 px à 12/800) dans une touche de 59 px (« QUAI · texte agrandi »,
+  A465/A511) ;
+- dans l'étape critique à double contrôle, « DOUBLE CONTRÔLE » se coupait en deux lignes DANS sa marque (24 px de haut)
+  et la tête mordait le texte de l'étape d'avant (A1202 : air −5,5 px).
+
+**Changé** :
+- `html.zw360 #sessionDock.lbl-fit .sd-key .dp-lbl{font-weight:700}` — au dernier cran sous 360 px effectifs, régime
+  dégradé d'A510, les mots du quai repassent en 700 ; la base de « Horodater » passe de 5,75 à 5,3 corps
+  (`calc(5.3 * var(--t-cap) + 2px)`, 65,6 px pour un mot de 59,4) : le nom de la complication garde 66 px pour 62,4.
+- `ol.steps:not(.rev)>li>.txt>.stp-mks>.stp-mk{white-space:nowrap}` — un mot de tête est un atome ; il passe entier à
+  la ligne vers le haut (A1202) ; `html.zw360 …>.stp-mk{letter-spacing:0}` (0 est sur l'échelle d'A1292) : « DOUBLE
+  CONTRÔLE » tient dans sa colonne (157,6 px pour 162).
+
+**Mesuré** : `audit-doctrine` « QUAI · texte agrandi » (8 tailles), « A1202 », « A1259 », « A1103 » : 17/17.
+
+## Témoins mis à jour par ce chantier (hors des sections citées plus haut)
+
+- `audit-doctrine` « la pastille d'un homonyme suit le périmètre » : les couleurs se lisent dans `--catcols` seul
+  (`--catcols-n`, A1430, les redit).
+- `audit-doctrine` A871-A873 et A1294 : ils encodaient l'état d'avant A1399 (chantier « moi ») et ne pouvaient pas
+  tourner tant que `iaPgTete` levait (A1429) — la rangée de la voie dit « Claude · branchée » sans le modèle ; les
+  consignes s'ouvrent depuis leur page (`[data-iapg="cons"]`).
+
 ## Non faits dans ce chantier, et pourquoi
 
 - **D4** (documentation du design system, `design/ds/`, `build.mjs`, `GUIDELINES.md`) : la doc générée et ses contrôles
