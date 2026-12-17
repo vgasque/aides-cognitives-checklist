@@ -15,3 +15,6 @@ node_modules/
 
 # État du lanceur d'audits (cache de passe verte + rouges à rejouer) — jamais versionné.
 /.audit-etat.json
+
+# design/reference.mjs : captures du moment, comparées aux références puis jetées (A1455)
+.ref-courante/
