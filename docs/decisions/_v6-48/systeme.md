@@ -173,3 +173,18 @@ titre) était encore appelée par trois pages réécrites par le chantier « moi
 mais une porte vers leur page ; la rangée d'un membre dit « Mistral · branchée · Établissement » ; la clé de
 l'établissement dit « Mistral — Branchée » sans le modèle ; les deux nouveaux libellés d'Administration. A896 10/10,
 A898 et A1302 17/17.
+
+## A1430 — La nuit, la pastille de plusieurs catégories et le point d'intertitre s'éclaircissent aussi (achève A1345, K6)
+
+**Constat** (matiere.md, A1345) : la pastille multi-catégorie `.cat-multi` (homonymes de plusieurs bibliothèques, A299)
+gardait la nuit ses couleurs pensées pour le blanc ; le point d'intertitre `.dir-dot` (groupes rangés par catégorie)
+n'était pas couvert non plus (`.dir-dot:not(.cat-multi){background:var(--catcol)}`, sans règle de nuit).
+
+**Changé** : `catDotHtml` écrit, à côté de `--catcols`, `--catcols-n` — les mêmes parts, chaque couleur passée par
+`color-mix(in oklab,‹couleur› 55%,var(--ink))` (le mélange d'A1345), via une aide `catStops(cols,f)` ;
+`html[data-theme="dark"] .cat-multi` dessine le dégradé de `--catcols-n`. La règle de nuit d'A1345 s'étend à
+`:is(.cat-dot,.dir-dot):not(.cat-multi)`. La couleur enregistrée n'est jamais réécrite (A314, A408) ; aucun token
+ajouté (`--catcols-n` est une variable locale de la pastille, comme `--catcol`).
+
+**Mesuré** (`.k6.mjs`) : prune #7a2f6b + #2f6b7a — le jour inchangé (rgb 122,47,107 | 47,107,122) ; la nuit
+oklab L 0,66 et 0,69 (au lieu de 0,39 et 0,49), la même clarté que la pastille seule d'A1345.

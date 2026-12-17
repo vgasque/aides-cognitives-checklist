@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-wzU+VXGPiwo4xShZjCCRJHN4u4XCKvkZILEQmC/xvwU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-ag11G//L69AsuRdNBQ/bA4vYt7UW/AMAAPl/DR4kPV8='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -2713,7 +2713,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A1345 — LA NUIT, LA PASTILLE S'ÉCLAIRCIT COMME LE TEXTE DE SA PUCE : la couleur enregistrée est pensée pour le blanc
      (la prune d'« Urgences » tombait à 1,84:1 sur la carte). Mélangée à l'encre, elle garde sa teinte et passe au-dessus de
      5:1 ; la couleur stockée n'est jamais réécrite (A314, A408). */
-  html[data-theme="dark"] .cat-dot:not(.cat-multi){background:color-mix(in oklab,var(--catcol,var(--line-strong)) 55%,var(--ink))}
+  html[data-theme="dark"] :is(.cat-dot,.dir-dot):not(.cat-multi){background:color-mix(in oklab,var(--catcol,var(--line-strong)) 55%,var(--ink))}
+  /* A1430 (achève A1345, K6) — la pastille de plusieurs catégories (homonymes, A299) aussi : ses parts éclaircies arrivent
+     toutes faites (`--catcols-n`, écrit par `catDotHtml`), le dégradé ne se recalcule pas ici. Et le point d'intertitre
+     `.dir-dot` (groupes par catégorie) suit la même règle que `.cat-dot`. */
+  html[data-theme="dark"] .cat-multi{background:linear-gradient(90deg,var(--catcols-n,var(--catcols,var(--line-strong))))}
   /* ⚠ LES TROIS RANGÉES DE FILTRES PARTENT DU MÊME x (signalé à l'usage : « Tout » pas aligné
      avec « Toutes »). Les intitulés ont des longueurs différentes — TYPE 33 px, CATÉG. 46 —, donc
      chaque rangée de chips commençait ailleurs : 63 px contre 76, mesurés. Un `min-width` commun
@@ -18796,8 +18800,9 @@ function catGroups(list){const gm=Object.create(null);
 /* Couleurs des catégories de CES éléments (A485) — jamais celle d'une homonyme d'une autre bibliothèque. */
 const catCols=items=>[...new Set(items.map(x=>{const c=catOf(x);return c?safeColor(c.color):'';}).filter(Boolean))];
 // Pastille d'une catégorie ; plusieurs couleurs (homonymes de bibliothèques différentes) = pastille multicolore (A299).
+const catStops=(cols,f)=>cols.map((c,i)=>`${f(c)} ${Math.round(i*100/cols.length)}% ${Math.round((i+1)*100/cols.length)}%`).join(',');
 const catDotHtml=(cols,cls)=>cols.length>1
-  ?`<span class="${cls} cat-multi" style="--catcols:${cols.map((c,i)=>`${c} ${Math.round(i*100/cols.length)}% ${Math.round((i+1)*100/cols.length)}%`).join(',')}" aria-hidden="true"></span>`
+  ?`<span class="${cls} cat-multi" style="--catcols:${catStops(cols,c=>c)};--catcols-n:${catStops(cols,c=>`color-mix(in oklab,${c} 55%,var(--ink))`)}" aria-hidden="true"></span>`   /* A1430 : la nuit, chaque part éclaircie comme une pastille seule (A1345) */
   :`<span class="${cls}" style="--catcol:${cols[0]||''}" aria-hidden="true"></span>`;
 /* La clé de RANGEMENT vit le temps de la page (ni persistée, ni synchronisée) : une façon de
    regarder, pas un réglage. v5.18 — trois clés, « bibliothèque » par défaut : la liste est
