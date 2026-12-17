@@ -58,10 +58,12 @@ console.log(`\n══ FLOTTANTS · notification et menus de filtres — moteur $
     const g = await page.evaluate(k => {
       const b = document.querySelector(`[data-ctgf="${k}"]`).getBoundingClientRect();
       const m = [...document.querySelectorAll('.popmenu')].find(x => x.querySelector('[data-pickopt]')).getBoundingClientRect();
-      return { b: [b.left, b.bottom], m: [m.left, m.top, m.width, m.height] };
+      return { b: [b.left, b.bottom], m: [m.left, m.top, m.width, m.height], w: innerWidth };
     }, k);
     t(`« ${k} » : le menu s’ouvre SOUS son bouton, pas en fin de page`,
-      Math.abs(g.m[0] - g.b[0]) <= 24 && g.m[1] >= g.b[1] - 2 && g.m[1] - g.b[1] <= 24 && g.m[3] > 40, JSON.stringify(g));
+      /* A1361 : « Catégorie » est désormais le DERNIER filtre, près du bord droit — le menu y est recalé dans la fenêtre
+         (son bord droit au bord de l'écran, son bord gauche avant le bouton) : c'est encore « sous son bouton ». */
+      (Math.abs(g.m[0] - g.b[0]) <= 24 || (g.m[0] <= g.b[0] && g.m[0] + g.m[2] >= g.w - 24)) && g.m[1] >= g.b[1] - 2 && g.m[1] - g.b[1] <= 24 && g.m[3] > 40, JSON.stringify(g));
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('.popmenu [data-pickopt]'));
   }
