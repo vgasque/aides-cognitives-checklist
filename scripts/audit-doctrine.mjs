@@ -16280,7 +16280,7 @@ await sec('Éditeur · A806-A807 aides d’une ligne, détail au focus ; listes 
   await page.setViewportSize({width:340,height:844});await calme(page,400);
   const r2=await page.evaluate(()=>{const po=[...document.querySelectorAll('.list-edit')].find(x=>x.querySelector('[data-key="posology"]')),lab=po&&po.querySelector(':scope>label'),h=lab&&lab.querySelector('.hint');
     if(!h)return null;const L=lab.getBoundingClientRect(),H=h.getBoundingClientRect(),rg=document.createRange();rg.selectNodeContents(lab.firstChild);const T=rg.getBoundingClientRect();
-    return {dessous:H.top>=T.bottom-2,entiere:h.scrollWidth<=h.clientWidth+1&&H.right<=L.right+1,gauche:Math.abs(H.left-L.left)<2};});
+    return {dessous:H.top>=T.bottom-2,entiere:h.scrollWidth<=h.clientWidth+1&&H.right<=L.right+1,gauche:Math.abs(H.left-T.left)<2};});   /* A1391 : l'intitulé porte un retrait de 16 px ; « à gauche » = au bord de son texte */
   t('A806 · à 340 px l’aide ne tient plus sur la ligne : elle passe dessous, entière, alignée à gauche — rien de coupé',!!r2&&r2.dessous&&r2.entiere&&r2.gauche,JSON.stringify(r2));
   await page.setViewportSize({width:390,height:844});
   await page.close();
@@ -16302,8 +16302,11 @@ await sec('Éditeur · A808 réordonner les blocs dans la structure (liste et co
       const cartes=()=>{o.intitules=[...document.querySelectorAll('main fieldset.ed-card:not(.ed-entry)')].filter(vis).map(fs=>{const l=fs.querySelector(':scope>label');const k=[...fs.children].find(c=>c!==l&&vis(c));
         /* A938 : minuteurs, compteurs et complications sont des RANGÉES d'un bord à l'autre de leur carte (A914 : la
            teinte de survol touche les bords) ; leur contenu commence à l'icône, c'est elle que l'intitulé doit border. */
-        const c0=k&&k.matches('.tmr')?k.querySelector('.tmr-ic'):k;
-        return !l||!c0?0:Math.round(l.getBoundingClientRect().left+parseFloat(getComputedStyle(l).paddingLeft)-c0.getBoundingClientRect().left);}).every(d=>Math.abs(d)<=1);
+        /* A1391 (v6.48, E7 — amende A808 et v5.155.2 ; témoin retourné) : l'intitulé n'est plus DANS la carte au bord de son
+           contenu, il est AU-DESSUS, au retrait commun de 16 px des intitulés de section (« Ne pas oublier »). */
+        if(!l||!k)return true;
+        const lb=l.getBoundingClientRect(),kb=k.getBoundingClientRect(),fb=fs.getBoundingClientRect();
+        return lb.bottom<=kb.top+1&&Math.abs(lb.left+parseFloat(getComputedStyle(l).paddingLeft)-(fb.left+16))<=1;}).every(Boolean);
         o.graisse=[...new Set([...document.querySelectorAll('main fieldset.ed-card:not(.ed-entry)>label')].filter(vis).map(l=>getComputedStyle(l).fontWeight))].join();};
       const som=edSomOn();
       if(som){edSecSet('refs');await __acCalme(250);cartes();edSecSet(null);await __acCalme(200);}
@@ -16329,7 +16332,7 @@ await sec('Éditeur · A808 réordonner les blocs dans la structure (liste et co
       o.blocOuvert=!!g&&!document.body.classList.contains('ed-ov')&&V('.ed-pec .blk').length>1;
       return o;});
     t(`A808 · ${W} px · « Réordonner » met la structure en tri : une rangée d’une ligne par bloc, plus d’ouverture`,r.bouton&&r.rangees&&r.unBloc,JSON.stringify(r));
-    t(`A808 · ${W} px · alignement : numéro, titre et ⠿ d’une rangée sur un axe ; l’intitulé d’une carte au bord de son contenu, une seule graisse (800)`,r.axe&&r.intitules&&r.graisse==='800',JSON.stringify(r));
+    t(`A808 · A1391 · ${W} px · alignement : numéro, titre et ⠿ d’une rangée sur un axe ; l’intitulé d’une section au-dessus de sa carte, au retrait de 16 px, une seule graisse (600)`,r.axe&&r.intitules&&r.graisse==='600',JSON.stringify(r));
     t(`A808 · ${W} px · toucher une rangée la prend : la vue d’ensemble reste, « Poser ici » entre les rangées seulement`,r.vueEnsemble&&r.poser,JSON.stringify(r));
     t(`A808 · ${W} px · poser en tête déplace le bloc, la rangée posée reste sous le doigt, le tri continue`,r.deplace&&r.sousLeDoigt&&r.resteTri,JSON.stringify(r));
     t(`A808 · ${W} px · « Terminé » rend la liste qui ouvre ; la poignée du bloc ouvert montre toujours les blocs dépliés`,r.termine&&r.blocOuvert,JSON.stringify(r));

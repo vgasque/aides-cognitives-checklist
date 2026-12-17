@@ -634,11 +634,11 @@ const R4=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   renderEditor();await __acCalme(450);
   const guides=[...document.querySelectorAll('details.crit-guide')].map(x=>x.open);
   const porte=document.getElementById('edAddOpen');
-  /* v5.41.1 (A446, amende la maquette v5) : la porte est REMPLIE — fond --act, la seule action primaire de l'éditeur. */
-  const prim=getComputedStyle(document.documentElement).getPropertyValue('--act').trim();
-  const bidon=document.createElement('span');bidon.style.background=prim;document.body.appendChild(bidon);
-  const attendu=getComputedStyle(bidon).backgroundColor;bidon.remove();
-  const res={guides,porteFond:getComputedStyle(porte).backgroundColor,attendu,
+  /* v5.41.1 (A446) la porte était REMPLIE --act. A1380 (v6.48, E9 — amende A446 pour la teinte) : en matière de page au
+     repos — fond --work, mot et « ＋ » en --act —, pleine seulement à l'appui. Témoin retourné. */
+  const tok=n=>{const b=document.createElement('span');b.style.background=getComputedStyle(document.documentElement).getPropertyValue(n).trim();document.body.appendChild(b);const c=getComputedStyle(b).backgroundColor;b.remove();return c;};
+  const attendu=tok('--work'),encre=tok('--act');
+  const res={guides,porteFond:getComputedStyle(porte).backgroundColor,attendu,porteEncre:getComputedStyle(porte).color,encre,
     essayerPrimaire:document.getElementById('hdrPreview').classList.contains('primary'),
     /* « un seul bouton plein par écran » : aucun autre `.btn.primary` VISIBLE ne la concurrence */
     autresPleins:[...document.querySelectorAll('.btn.primary')].filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden').map(b=>b.id||b.textContent.trim().slice(0,30)),vus:{}};
@@ -655,7 +655,7 @@ const R4=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   return res;});
 t('le guide rouge/ambre est REPLIÉ par défaut sur tous les blocs',
   R4.guides.length>0&&R4.guides.every(x=>!x), JSON.stringify(R4.guides));
-t('la porte est REMPLIE --act, l’action primaire de l’éditeur (A446)', R4.porteFond===R4.attendu, `${R4.porteFond} vs ${R4.attendu}`);
+t('la porte est en matière de page au repos (fond --work, encre --act — A1380, amende A446)', R4.porteFond===R4.attendu&&R4.porteEncre===R4.encre, `${R4.porteFond}/${R4.porteEncre} vs ${R4.attendu}/${R4.encre}`);
 t('… et aucun autre bouton plein ne la concurrence', R4.autresPleins.length===0, JSON.stringify(R4.autresPleins));
 t('… et « ▶ Essayer » n’est plus primaire', !R4.essayerPrimaire);
 t('minuteur, compteur, complication : chacun arrive DANS l’écran, et s’écrit dans sa feuille (A938)',
