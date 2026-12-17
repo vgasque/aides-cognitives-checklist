@@ -136,13 +136,26 @@ if (tableM && bootM && surfLight && surfDark) {
    dans AUCUN token (#ffffff, #e9edf2) : flash de couleurs hors palette à chaque démarrage, et ce
    contrôle, borné au bloc <style>, ne pouvait pas le voir. Le manifeste ne sait pas être sombre :
    il s'aligne sur le CLAIR de THEME_COLOR, la même vérité que la barre. */
+/* A1388 (D5) : `background_color` (le splash) n'est plus le clair de la barre mais le bleu de MARQUE, celui de la tuile
+   des icônes (--act clair) : le manifeste n'a qu'une couleur, et un splash clair éblouissait au lancement en thème
+   sombre ; le bleu de marque vaut pour les deux thèmes. Il reste un token, et il reste vérifié — avec la tuile de
+   `scripts/build-icons.mjs`, qui doit dire le même bleu. `theme_color` suit toujours THEME_COLOR.light. */
+const actLight = tokenOf(rootTokensRaw, 'act');
 try {
   const mf = JSON.parse(await readFile(ROOT + 'manifest.webmanifest', 'utf8'));
   if (tableM) {
     const want = hex6(tableM[1]);
-    for (const k of ['theme_color', 'background_color'])
-      if (hex6(String(mf[k] || '')) !== want)
-        themeBad.push(`manifest.webmanifest : ${k} (${mf[k]}) ≠ THEME_COLOR.light (${want}) — splash hors palette`);
+    if (hex6(String(mf.theme_color || '')) !== want)
+      themeBad.push(`manifest.webmanifest : theme_color (${mf.theme_color}) ≠ THEME_COLOR.light (${want}) — barre hors palette`);
+  }
+  if (!actLight) themeBad.push('token --act introuvable dans :root');
+  else {
+    if (hex6(String(mf.background_color || '')) !== actLight)
+      themeBad.push(`manifest.webmanifest : background_color (${mf.background_color}) ≠ --act clair (${actLight}) — splash hors marque`);
+    const bi = await readFile(ROOT + 'scripts/build-icons.mjs', 'utf8');
+    const bm = bi.match(/const BLEU = '(#[0-9a-fA-F]{3,8})'/);
+    if (!bm || hex6(bm[1]) !== actLight)
+      themeBad.push(`scripts/build-icons.mjs : tuile BLEU (${bm ? bm[1] : '?'}) ≠ --act clair (${actLight}) — icône hors marque`);
   }
 } catch (e) { themeBad.push('manifest.webmanifest illisible : ' + e.message); }
 if (themeBad.length) {
