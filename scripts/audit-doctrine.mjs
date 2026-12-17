@@ -10879,7 +10879,10 @@ await sec('Accueil · A587-A589 collections en tête, groupes pliables, provenan
       const lt=tr&&tr.querySelector('.libtag'),ct=tr&&tr.querySelector('.dir-cat');
       o.tuile=!!lt&&getComputedStyle(lt).display!=='none'&&lt.textContent.trim()==='Réanimation CHU'&&!!ct&&lt.getBoundingClientRect().bottom<=ct.getBoundingClientRect().top+1;
       const rl=q('.dir-book.tout .dir-id>*+.libtag');
-      o.point=rl?getComputedStyle(rl,'::before').content:'';   // A621 : le point n'est plus DANS la pastille (::after de l'élément d'avant)
+      /* A1428 (amende A621) : le point d'avant est dans le `::before` de la pastille, posé HORS de son fond (absolu, à
+         gauche de sa boîte) — rogné par la sous-ligne quand la pastille commence une ligne. Rangé par catégorie, la
+         pastille suit la catégorie masquée : pas de point. */
+      o.point=rl?(()=>{const b=getComputedStyle(rl,'::before');return b.content==='none'||b.position==='absolute'&&parseFloat(b.right)>rl.getBoundingClientRect().width?'hors':b.content+'|'+b.position;})():'';
       const rc=q('.dir-book.tout .dir-cat');o.catCachee=rc?getComputedStyle(rc).display:'';
       return o;});
     t(`${W} px · A587 : au repos, « Vos collections » repliées (2) puis « Tout » (intertitre qui nomme le regroupement)`,r.sec&&r.lignes===2&&r.repliees&&r.ordre&&r.toutH==='Tout|par catégorie',JSON.stringify(r));
@@ -10887,7 +10890,7 @@ await sec('Accueil · A587-A589 collections en tête, groupes pliables, provenan
     t(`${W} px · A587 : absente sous un type, une catégorie, une sélection, une recherche`,r.sousType&&r.sousCat&&r.sousSel&&r.sousQ,JSON.stringify(r));
     t(`${W} px · A587 : réglage « Non » = l'accueil d'avant (ni section ni « Tout », même répertoire)`,r.off,JSON.stringify(r));
     t(`${W} px · A589 : la tuile dit sa bibliothèque au-dessus de sa catégorie`,r.tuile,JSON.stringify(r));
-    t(`${W} px · A589 : le « · » de la provenance est posé hors de la pastille ; rangé par catégorie, la rangée ne la redit pas`,r.point==='none'&&r.catCachee==='none',JSON.stringify(r));
+    t(`${W} px · A589 : le « · » de la provenance est posé hors de la pastille ; rangé par catégorie, la rangée ne la redit pas`,r.point==='hors'&&r.catCachee==='none',JSON.stringify(r));
     // A587 : le pli d'une collection est retenu au rechargement.
     await page.reload();await page.waitForFunction(()=>!!document.querySelector('[data-hcoll]'));await calme(page,400);
     await page.evaluate(decor);

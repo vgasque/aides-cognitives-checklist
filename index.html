@@ -3366,6 +3366,22 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .dir-book:not(.pinned) .dir-id>.libtag:not(:last-child)::after,.dir-book:not(.pinned) .dir-id:has(+.dir-st)>.libtag:last-child::after{
     content:"·";position:absolute;right:-10px;font-weight:500;color:var(--ink-2)}
   .dir-book .dir-id>.libtag+*::before,.dir-book .dir-id:has(>.libtag:last-child)::after{content:none}
+  /* A1428 (amende A621 pour le point qui PRÉCÈDE la pastille) — plus de « · » suspendu en fin de ligne quand la pastille
+     passe à la ligne (« Protocole · Métabolique · » puis la pastille). Le point d'avant entre DANS la pastille, posé hors de
+     son fond (`right:100%`) ; l'élément d'avant ne garde qu'une cale insécable suivie d'une espace (la coupure). En tête
+     de ligne, la pastille part du bord de la sous-ligne et son point tombe à gauche de ce bord : `overflow-x:clip` le
+     rogne. Au milieu d'une ligne, il se dessine dans la cale, à la place qu'il avait. */
+  .dir-book:not(.pinned) .dir-id>*:has(+.libtag)::after{content:"\a0 ";margin:0;padding-left:.55em}
+  .dir-book:not(.pinned) .dir-id>*+.libtag{position:relative}
+  .dir-book:not(.pinned) .dir-id>*+.libtag::before{content:"·";position:absolute;top:2px;right:calc(100% + 3px);font:500 var(--t-body)/1.3 var(--f-ui);color:var(--ink-2)}   /* top : la pastille (12 px) est calée sur la ligne de base, pas sur la boîte */
+  .dir-book.compact .dir-id>*+.libtag::before{font-size:var(--t-meta)}
+  .dir-book:not(.pinned) .dir-sub{overflow-x:clip}
+  /* Même régime pour le point qui SUIT la pastille et pour celui d'avant l'état : il vit dans l'élément qui suit, hors de
+     sa boîte, et la pastille ou `.dir-id` ne gardent que la cale. Une ligne ne finit plus par « · », n'en commence pas. */
+  .dir-book:not(.pinned) .dir-id>.libtag:not(:last-child)::after,.dir-book:not(.pinned) .dir-id:has(+.dir-st)>.libtag:last-child::after{content:none}
+  .dir-book:not(.pinned) .dir-id:not(:empty):has(+.dir-st):not(:has(>.libtag:last-child))::after{content:"\a0 ";margin:0;padding-left:.55em}
+  .dir-book:not(.pinned) :is(.dir-id>.libtag+*,.dir-id:not(:empty)+.dir-st){position:relative}
+  .dir-book:not(.pinned) :is(.dir-id>.libtag+*,.dir-id:not(:empty)+.dir-st)::before{content:"·";position:absolute;right:calc(100% + 5px);margin:0;font-weight:500;color:var(--ink-2)}
   .dir-book .dir-disc{order:0;font-weight:500;color:inherit}
   .dir-book .dir-kind{font-size:inherit;font-weight:500;letter-spacing:0;text-transform:none}
   html .dir-book .dir-row .dir-sub>.dir-st{margin:0;padding:0}

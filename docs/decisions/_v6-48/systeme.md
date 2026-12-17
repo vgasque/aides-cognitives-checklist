@@ -111,3 +111,31 @@ carte à filet ; le reste n'était pas fait.
   droite (mesuré x703 w360 dans une colonne de 766) ; au téléphone inchangé (188 px).
 
 **Écarté** : `.dev-note`, cité par l'audit, n'est plus émis (check-classes) — pas de règle ajoutée.
+
+## A1428 — Le « · » ne finit plus une ligne non plus (amende A621)
+
+**Constat** (accueil.md, « Observé, non traité ») : dans une rangée de liste dont la pastille de bibliothèque passe à la
+ligne, la première ligne finissait par « · » (« Protocole · Métabolique · », puis la pastille). A621 avait collé le
+point à ce qui le PRÉCÈDE pour qu'il ne commence jamais une ligne — il restait donc suspendu au bout de la précédente.
+Même défaut avant l'état (« · » puis « à relire » à la ligne) et après la pastille (point flottant à mi-hauteur d'une
+pastille sur deux lignes).
+
+**Changé** : le point vit dans l'élément qui le SUIT (pastille, élément après la pastille, état `.dir-st`), en
+`::before` absolu posé hors de sa boîte (`right:calc(100% + 3 à 5px)`) ; l'élément d'avant ne garde qu'une cale
+(`content:"\a0 "`, `padding-left:.55em` — même largeur que l'ancien « \a0· », 12,8 px ; derrière la pastille, sa
+marge de 14 px). La sous-ligne `.dir-book:not(.pinned) .dir-sub` porte `overflow-x:clip` : un élément qui commence
+une ligne part du bord, son point tombe à gauche du bord et est rogné. Au milieu d'une ligne, le point se dessine dans
+la cale, centré (mesuré à 4× : 3,5 / 6 px → centré à 1 px près). Le point de la pastille est au corps de la sous-ligne
+(13,5, `--t-meta` en compacte) et descendu de 2 px : la pastille (12 px) est calée sur la ligne de base, pas sa boîte.
+
+**Mesuré** (`.a621.mjs`, 390 · 320 · 1024 px) : aucune ligne ne commence ni ne finit par « · » ; une pastille renvoyée
+à la ligne y commence au bord (x = 0). Tuiles (`.pinned`, A1359) et liste plate de recherche (`.dir-grid.flat`, A1364)
+non touchées : elles ont leur régime.
+
+**Témoin mis à jour** : `audit-doctrine` « A587-A589 » attendait `content:none` sur le `::before` de la pastille
+(« le point hors de la pastille », A589 §2) ; il vérifie désormais que ce point est posé hors du fond (absolu, à gauche
+de la boîte) — la propriété voulue par A589 (pas de point DANS le fond) tient. « A621 » inchangé, vert.
+
+**Forme écartée** : la pastille toujours sur sa propre ligne (régime des tuiles) — une ligne de plus sur chaque rangée
+qui tenait sur une ligne. Une mesure en JS (classe posée quand la pastille a sauté) — des centaines de rangées
+remesurées à chaque largeur, pour ce que le rognage fait seul.
