@@ -2670,8 +2670,15 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .notice-x::after{content:"";position:absolute;inset:-6px}   /* 32 dessinés, 44 actifs (N6) */
   /* Icônes SVG « de texte » (uiIcon, remplacent les emojis) : alignées sur la ligne de base. */
   svg.tic{vertical-align:-2.5px;flex:none}
-  svg.ti{width:1em;height:1em;vertical-align:-.14em}
-  svg.ti.dn{transform:rotate(90deg)}  svg.ti.up{transform:rotate(-90deg)}   /* A1414 : le chevron tourné tient lieu de ▾ ⌄ ⌃ */   /* A1414 : l'icône dans le texte, à son corps */
+  svg.ti{width:1em;height:1em;vertical-align:-.14em}   /* A1414 : l'icône dans le texte, à son corps */
+  svg.ti.dn{transform:rotate(90deg)}  svg.ti.up{transform:rotate(-90deg)}   /* A1414 : le chevron tourné tient lieu de ▾ ⌄ ⌃ */
+  /* A1418 — LA COUPE DES PHRASES : un état vide (titre et phrase centrés) s'équilibre sur ses lignes ; un paragraphe rédigé,
+     une note, une notice ne finit plus sur un mot seul. Amélioration progressive : un moteur qui l'ignore coupe comme avant. */
+  .empty{text-wrap:balance}
+  :is(.md-p,.md-q,.pos-body,.g-note,.tk-empty,.notice,.pre-rn){text-wrap:pretty}
+  /* A1419 — UN COMPTE QUI CHANGE GARDE SA LARGEUR : chiffres tabulaires (`tnum` de Manrope, gardé dans le sous-ensemble,
+     A1415) là où un nombre bouge sous les yeux — progression, compteurs, comptes des listes, et toute la session. */
+  :where(.ovp-n,.tmr-lab,.hc-cnt,.ctg-n,.ctg-en,.conf-sub,.pf-n,.eso-s,.ov-block,#cbTimers,.rt-dock,#sessionDock){font-variant-numeric:tabular-nums}   /* `:where` : aucune spécificité, une règle plus précise garde la main */
   /* L'éclair est le seul glyphe REMPLI de la famille : il remplace l'emoji ⚡ (couleur sur iOS,
      police-dépendant ailleurs) et doit ressortir autant que lui (demande de l'auteur, A335). */
   svg.bolt{fill:var(--bolt);stroke:var(--bolt-edge)}
