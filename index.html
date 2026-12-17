@@ -4937,7 +4937,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .eds-row{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;text-align:left;
     background:none;border:0;border-top:1px solid var(--line);padding:6px 2px;font-family:inherit;cursor:pointer;color:var(--ink)}
   .eds-row:first-of-type{border-top:0}
-  .eds-row:hover{background:var(--amb-2)}
+  .eds-row:hover{background:var(--line)}   /* A1349 : la colonne de structure est posée sur la page — `--amb-2` y faisait 1,07:1 */
   .eds-row:focus-visible{outline:2px solid var(--act);outline-offset:-2px;border-radius:8px}
   .eds-n{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
     background:var(--amb-2);color:var(--ink-2);font-size:var(--t-cap);font-weight:800;font-variant-numeric:tabular-nums}
@@ -6740,7 +6740,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ed-ic{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--work-line);border-radius:var(--r-3);background:var(--work);box-shadow:var(--shadow-work);color:var(--ink);font-family:inherit;font-size:var(--t-item);font-weight:800;cursor:pointer}
   .ed-ic:hover{background:var(--amb-2)}
   .ed-ic.del{color:var(--ink-2);font-size:var(--t-step-l);font-weight:500}
-  .ed-ic.del:hover{border-color:var(--critical-line);background:var(--crit-soft);color:var(--crit)}
+  /* A1349 : `--crit-soft` ne s’écartait du repos que de 1,04:1 — la croix ne prévenait pas qu’on était dessus. */
+  .ed-ic.del:hover{border-color:var(--crit-line);background:color-mix(in srgb,var(--crit) 22%,var(--work));color:var(--crit)}
   .ed-ic.vig{border-color:var(--warn-line);background:var(--warn-soft);color:var(--warn)}
   .ed-ic:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .li-sum{order:3;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px;margin:0 0 2px 40px}

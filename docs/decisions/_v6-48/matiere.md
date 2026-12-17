@@ -226,15 +226,19 @@ la structure 1,07, « Créer » et « Sélectionner » 1,08…), et rien ne boug
 
 **Mesuré avant** (`audit-survol`, bureau clair, v6.47 + rampe) : Accueil — « Créer » 1,08, « Affichage », « Sélectionner »
 1,08, intitulés « SMUR », « Urgences » du répertoire 1,07 ; écran d'une aide — titres de la Page 1,07 ; session —
-capsule 1,07, « Horodater » 1,02, « Relire à voix haute » 1,08, titre du bloc courant 1,03 ; ne répondaient pas :
-« Démarrer » du cycle, « ＋ 1 choc », « ＋ 1 dose », métronome.
+capsule 1,07, « Horodater » 1,02, « Relire à voix haute » 1,08, titre du bloc courant 1,03 ; éditeur d'aide — croix
+« Supprimer la ligne » 1,04, rangées de la structure 1,07 ; ne répondaient pas : « Démarrer » du cycle, « ＋ 1 choc »,
+« ＋ 1 dose », métronome.
 
 **Décision.**
 - Le fond survolé, composé sur ce qui le porte, s'écarte du repos d'un rapport de luminance de **1,10** au moins, dans
   les deux thèmes. Le constat proposait 1,12 : 1,10 est le plus petit pas de la rampe (`--amb-2` → `--line`, 1,11) ; un
   plancher plus haut forcerait des gris hors rampe (A1335), et tous les contrôles relevés (1,02 à 1,08) restent dessous.
 - Une rangée ou un bouton posé sur la PAGE (`--amb`) prend le cran suivant, `--line` (1,18:1) : `.dir-lt`, `.pf-tg`
-  (et `--primary-100` sur le bloc courant), `.hdr-new` de l'accueil, la capsule de l'en-tête. Sur une carte, `--amb-2`
+  (et `--primary-100` sur le bloc courant), `.eds-row` (structure de l'éditeur), `.hdr-new` de l'accueil, la capsule
+  de l'en-tête. Les boutons gris (`.rang-btn`, `.sel-tog`, « Relire à voix haute ») gardent `--line` sur leur aplat
+  `--amb-2`, qui passe le plancher avec le `--line` de la rampe (1,11).
+- La croix de suppression (`.ed-ic.del`) : le rouge à 22 % sur la carte et le bord `--crit-line`. Sur une carte, `--amb-2`
   reste la teinte de la famille.
 - « Horodater » monte d'un cran sur son propre aplat : nouveau token `--sys-key-hi` (blanc 18 % sur la matière système,
   22 % la nuit, encre 14 % dans le contexte clair de la session) — le survol générique `--sys-2` était plus clair que
