@@ -87,3 +87,27 @@ toujours : l'échelle n'y descend plus, AGENTS.md est à relire à la fusion.
 
 **Re-mesuré** : capsule (A970) — au téléphone, « CYCLE RCP » de la capsule passe de 13,5/800 à 12/800 .07 em, la tuile
 ne s'ellipse pas davantage ; dock (A1168, déjà à 12) inchangé.
+
+## A1427 — Moi et l'écran d'une aide sur la grammaire d'espace (restes G4, G7, G10, G11 de l'accueil)
+
+**Constats** (accueil.md, « Hors domaine ») : dans Moi, retraits de 12 et 18 px dans les cartes, notes sous une carte
+au bord de la carte (0 px), écarts de 6, 10 et 18 px entre groupes, rangées de 48 px ; au bureau, « n étapes
+restantes » étiré sur 588 px. Le chantier « moi » (A1396) avait déjà réuni « Thème » et « Taille du texte » dans une
+carte à filet ; le reste n'était pas fait.
+
+**Changé** (mesuré à 390 et 1440 px, `.moi.mjs`, `.cont.mjs`, `.conf.mjs`) :
+- `.acct-list .mm-row` : débord et retrait par `--card-pad` (12 → 16), hauteur `--row-h` (48 → 52) ; filets et
+  niveaux 2-3 suivent `--card-pad` ; `.acct-list` padding `4px var(--card-pad)`.
+- `.set-row` : `min-height:var(--row-h)`, retrait gauche `--card-pad` (18 → 16), marge basse `--gap-lie` ;
+  `.set-grp` marge basse 6 → `--gap-lie`.
+- Notes sous une carte : `:is(.acct-zone,.ms)>:is(.st-hint,.set-more)` et `.me-grp>p` en `padding-inline:var(--card-pad)`
+  (0 → 16 : la note part du texte de la carte). `.ms` est en `display:contents` : un sélecteur `.acct-zone>` ne
+  l'atteignait pas.
+- `.acct-card` padding `12px var(--card-pad)`, marge basse `--gap-groupe` (10 → 16) ; `.acct-zone` marge haute
+  `--gap-groupe` (18 → 16) ; `.auth-stats-h` `0 var(--card-pad)` / `--gap-lie`.
+- `.conf-block` marge basse `--gap-groupe` ; `.conf-block.fold-card` (écran d'une aide) 10 → `--gap-lie` : les cartes
+  repliées d'avant la session sont une liste, l'écran ne s'allonge pas (6 cartes : −12 px au lieu de +36).
+- `.cont-rest` au bureau (`html:not(.zw900) .flow-ctrl .cont-rest{flex:0 1 360px;margin-left:auto}`) : 360 px calé à
+  droite (mesuré x703 w360 dans une colonne de 766) ; au téléphone inchangé (188 px).
+
+**Écarté** : `.dev-note`, cité par l'audit, n'est plus émis (check-classes) — pas de règle ajoutée.
