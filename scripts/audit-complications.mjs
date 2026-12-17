@@ -28,12 +28,13 @@ const d1=await p.evaluate(async()=>{
  const lbl=btns.map(b=>b.textContent.replace(/\s+/g,' ').trim());
  btns[0].click();await new Promise(r=>setTimeout(r,350));
  const rows=[...document.querySelectorAll('#dockSheet .ds-row')].map(x=>x.textContent.replace(/\s+/g,' ').trim());
+ const destSvg=[...document.querySelectorAll('#dockSheet .ds-row .ds-dest')].map(x=>!!x.querySelector('svg'));   // A1414 : le ↗ est le tracé `link`
  const on=!document.getElementById('dockSheet').hidden;
  const couvre=[...document.querySelectorAll('.ai-modal.on')].length;
  /* ⚠ ON RE-INTERROGE LE DOM : le volet peut avoir re-rendu le journal — le bouton d'avant serait
     un nœud DÉTACHÉ, le cliquer ne ferait rien et le témoin mesurerait l'état inchangé. */
  document.querySelector('#cxKey').click();await new Promise(r=>setTimeout(r,300));
- return {nb:btns.length,lbl,rows,on,couvre,ferme:document.getElementById('dockSheet').hidden};});
+ return {nb:btns.length,lbl,rows,destSvg,on,couvre,ferme:document.getElementById('dockSheet').hidden};});
 t('UN SEUL bouton, mot constant + compte',
   d1.nb===1&&/^2\s*Complications$/.test(d1.lbl[0]), JSON.stringify(d1.lbl));   // A571 : « Complications » + le nombre en pastille sur l'éclair (textContent : « 2Complications »)
 t('l’index liste les 2 événements en grandes rangées',
@@ -45,8 +46,8 @@ t('… et il ne COUVRE rien (volet, pas fenêtre)', d1.couvre===0, `${d1.couvre}
 t('… re-taper la touche le referme (V1)', d1.ferme===true, JSON.stringify({ferme:d1.ferme}));
 /* BIFURCATION ANNONCÉE : chaque rangée dit sa DESTINATION avant le tap — « → bloc n · retour ↩ »
    pour une cible interne, « ↗ » pour une aide externe. On sait où l'on va, et qu'on reviendra. */
-t('la cible externe annonce ce qu’elle ouvre (↗)',
-  /↗/.test(d1.rows[1])&&/ouvre une autre aide/.test(d1.rows[1]), JSON.stringify(d1.rows[1]));
+t('la cible externe annonce ce qu’elle ouvre (↗, tracé depuis A1414)',
+  d1.destSvg[1]===true&&/ouvre une autre aide/.test(d1.rows[1]), JSON.stringify(d1.rows[1]));
 t('la cible interne annonce sa destination ET son retour',
   /→/.test(d1.rows[0])&&/retour/.test(d1.rows[0]), JSON.stringify(d1.rows[0]));
 t('re-presser le déclencheur referme l’index', d1.ferme);
