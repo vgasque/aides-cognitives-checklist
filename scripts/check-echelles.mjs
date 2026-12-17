@@ -31,7 +31,7 @@ const LETTRES = new Set(['0', '.07em', '-.01em', '-.02em', 'normal', 'inherit'])
 // ont été mesurées dans leur boîte (A970, A1201) ; le texte rédigé d'un protocole garde l'interligne de son aide-mémoire.
 const LETTRES_EXEMPT = ['.auth-code', '.sh-code', '.join-code', '#cbTimers .seg-l', '.sst-mv .sst-rg'];
 const INTERL_EXEMPT = ['.md-syn>.hint'];
-const TOKENS = { '11px': '--t-cap', '12px': '--t-meta', '13.5px': '--t-body', '15px': '--t-item', '17.5px': '--t-step', '21px': '--t-step-l', '24px': '--t-val' };
+const TOKENS = { '12px': '--t-meta', '13.5px': '--t-body', '15px': '--t-item', '17.5px': '--t-step', '21px': '--t-step-l', '24px': '--t-val' };
 const hits = [];
 for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
   const sel = m[1].trim().replace(/\s+/g, ' '), body = m[2], at = m.index + m[1].length;
@@ -48,6 +48,23 @@ for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     if (prop === 'opacity' && /:disabled|\[disabled\]|\[aria-disabled/.test(sel) && v !== '1')
       hits.push(`index.html:${l}  ${sel}  opacity:${v}  → var(--op-off)`);
   }
+}
+/* A1425 (v6.48, audit T11) — LE MONO N'A QUE DEUX GRAISSES. IBM Plex Mono n'est embarqué qu'en 600 et 700 : une règle qui
+   le demande en 400, 500, 800 ou 900 faisait choisir au moteur la graisse voisine (ou la synthétiser) — trois graisses
+   mesurées à l'écran pour deux fichiers. Une règle qui pose `font-family:var(--f-mono)` (ou un `font:` qui le nomme) et
+   déclare une graisse la déclare 600 ou 700. Ce qu'il ne voit pas : une graisse HÉRITÉE d'un parent — d'où la mesure
+   d'écran (sonde du lot) et, dans le doute, une graisse déclarée sur la règle mono. */
+const MONO_POIDS = new Set(['600', '700', 'inherit', 'var(--w-ui)', 'var(--w-strong)']);
+for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  const sel = m[1].trim().replace(/\s+/g, ' '), body = m[2], at = m.index + m[1].length;
+  const mono = /font-family\s*:\s*var\(--f-mono\)/.test(body) || /(?<![-\w])font\s*:[^;}]*var\(--f-mono\)/.test(body);
+  if (!mono) continue;
+  for (const d of body.matchAll(/(?<![-\w])font-weight\s*:\s*([^;}!]+)/g)) {
+    const v = d[1].trim();
+    if (!MONO_POIDS.has(v)) hits.push(`index.html:${ligne(at + d.index)}  ${sel}  font-weight:${v} sur le mono  → 600 · 700 (A1425)`);
+  }
+  const sh = /(?<![-\w])font\s*:\s*(\d{3})\s/.exec(body);
+  if (sh && !MONO_POIDS.has(sh[1])) hits.push(`index.html:${ligne(at + sh.index)}  ${sel}  font:${sh[1]} … mono  → 600 · 700 (A1425)`);
 }
 const OMBRE_EXEMPT = ['.alert-toast', 'alertPulse', '0%,100%', '50%'];   // l'alarme et les images clés de son pouls
 const coupe = v => { const a = []; let p = 0, c = ''; for (const ch of v) { if (ch === '(') p++; if (ch === ')') p--; if (ch === ',' && !p) { a.push(c.trim()); c = ''; } else c += ch; } a.push(c.trim()); return a; };
@@ -74,4 +91,4 @@ if (hits.length) {
   console.error(hits.slice(0, 40).map(h => '    ' + h).join('\n'));
   process.exit(1);
 }
-console.log('✓ check-echelles : graisses, interlignes, interlettrages, corps en tokens, désactivés et ombres (quatre niveaux, une encre) sur leur échelle');
+console.log('✓ check-echelles : graisses (le mono en 600 · 700), interlignes, interlettrages, corps en tokens, désactivés et ombres (quatre niveaux, une encre) sur leur échelle');

@@ -82,6 +82,19 @@ for (const m of net.matchAll(/font-family\s*:\s*([^;}"']+)/g)) {
   fautes.push(`index.html:${ligne(m.index)}  font-family:${v}  — passer par --f-ui / --f-mono / --f-title`);
 }
 
+/* ---- 2 bis. (v6.48, A1425, audit D9) Le SERIF SIGNE, il ne compose pas ----
+   La règle d'emploi des trois familles (vendor/fonts/README.txt) : la serif est la MARQUE et ce qui est un DOCUMENT
+   (cartouche de la Page et du protocole imprimé, titre du compte rendu, signature de la bienvenue, du chargement et de
+   l'écran « Rejoindre une session ») — jamais le contenu clinique ni la session. Liste NOMMÉE des sélecteurs autorisés
+   à lire `--f-title` : un nouveau lecteur se discute ici, il ne s'ajoute pas en silence. */
+const SERIF_OK = ['.brand .brand-name', '#brandTitle', '.sv-ctitle', '.wl-mark-t,.boot-brand-t', '.hs-brand-t', '#joinScreen .join-eye'];
+for (const m of net.matchAll(/([^{}]+)\{([^{}]*var\(--f-title\)[^{}]*)\}/g)) {
+  const sel = m[1].trim().replace(/\s+/g, ' ');
+  if (sel.startsWith('--') || /^:root|@font-face/.test(sel) || m[2].trim().startsWith('--')) continue;
+  if (SERIF_OK.includes(sel)) continue;
+  fautes.push(`index.html:${ligne(m.index + m[1].length)}  ${sel}  lit --f-title — la serif ne signe que la marque et le document (A1425, SERIF_OK)`);
+}
+
 /* ---- 3. Les attributs SVG portent la pile en clair, et commencent par une famille embarquée ---- */
 for (const m of net.matchAll(/font-family\s*=\s*"([^"]*)"/g)) {
   const tete = m[1].split(',')[0].replace(/["']/g, '').trim();

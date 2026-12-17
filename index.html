@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-riX5H61pdg7b/SloJmQdAMttoZvxTkO/qNNgx3oj7wY='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-abjvpwphX8qzB1DzcJpbwmXkaZBTA1MFJhtIwxUNuZA='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -416,12 +416,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      --act = identité/action, --ok = confirmation, --warn = décision/vigilance, --crit =
      danger ou ARRÊT d'un processus vivant — jamais une simple décision (ça, c'est --warn), et
      les overrides du sombre passent eux aussi par les tokens (jamais de copie hex). Échelle
-     responsive FERMÉE, plancher typographique 11 px ; Source Serif 4 (F5, vendorisée, précachée,
-     swap) prend les TITRES et rien d'autre. Détail : doctrine-css.md C1. */
+     responsive FERMÉE (six crans de 12 à 24 px depuis A1426) ; Source Serif 4 (F5, vendorisée, précachée,
+     swap) SIGNE : la marque et le document, rien d'autre (A1425). Détail : doctrine-css.md C1. */
   @font-face{font-family:'Source Serif 4';src:url('vendor/fonts/source-serif-4-latin-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0102,U+0131,U+0152-0153,U+02B3,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+0394,U+03B1-03B2,U+03BC,U+1D49,U+2000-206F,U+2070,U+2074-2079,U+2080-2089,U+20AC,U+2122,U+2190-2193,U+2206,U+2212,U+2215,U+2248,U+2260,U+2264-2265,U+FEFF,U+FFFD}
   /* REFONTE v5.6 — DEUX FONTES DE PLUS, MÊME RÈGLE QUE SOURCE SERIF 4 (règle 13). Manrope prend
-     l'INTERFACE, IBM Plex Mono les VALEURS ; Source Serif 4 garde les TITRES DE FICHES (identité
-     clinique de v4.61, conservée). Ce sont des ACTIFS SERVIS, pas des dépendances runtime : aucun
+     l'INTERFACE, IBM Plex Mono les VALEURS (600 et 700 seulement) ; Source Serif 4 la MARQUE et le DOCUMENT
+     (A1425 : la règle d'emploi est dans vendor/fonts/README.txt). Ce sont des ACTIFS SERVIS, pas des dépendances runtime : aucun
      code, aucun appel réseau, sous-ensembles latin, entrées dans ASSETS (sw.js), font-src 'self'.
      Manrope est une fonte VARIABLE 500-800 en UN fichier de 24 Ko — moins cher que deux statiques,
      et les quatre graisses de l'échelle (500/600/700/800) en sortent sans graisse synthétique.
@@ -515,7 +515,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   --f-ui:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --f-mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
   --f-title:'Source Serif 4',Georgia,'Times New Roman',serif;
-  --t-cap:11px;--t-meta:12px;--t-body:13.5px;--t-item:15px;--t-step:17.5px;--t-step-l:21px;--t-val:24px;
+  /* A1426 (audit T14) : --t-cap rejoint --t-meta à 12 px — 11 et 12 ne faisaient pas deux niveaux. Six crans. */
+  --t-cap:12px;--t-meta:12px;--t-body:13.5px;--t-item:15px;--t-step:17.5px;--t-step-l:21px;--t-val:24px;
   /* Audit design (A1292) — les échelles qui restaient ouvertes, fermées et gardées par `check-echelles` :
      graisse 500 · 600 · 700 · 800 (Manrope n'existe que de 500 à 800 : un 400 s'affichait en 500) ;
      interligne 1 · 1,1 · 1,2 · 1,3 · 1,45 · 1,55 (et des px pour une boîte de hauteur fixe) ;
@@ -1252,7 +1253,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      et le champ réserve la largeur du plus long des deux pour que son texte ne passe jamais
      dessous — la place réservée ne doit pas dépendre du clavier de celui qui regarde. */
   .dock-kbd{display:none;position:absolute;right:10px;align-items:center;
-    font-family:var(--f-mono);font-size:var(--t-cap);font-weight:700;color:var(--ink-2);   /* A511 : --ink-3 = 2,1:1 */
+    font-family:var(--f-ui);font-size:var(--t-cap);font-weight:700;color:var(--ink-2);   /* A511 : --ink-3 = 2,1:1 ; A1425 : une touche est un mot, en Manrope comme `.kc` */
     border:1px solid var(--line);border-radius:3px;padding:1px 6px;pointer-events:none}   /* A1346 : à 10 px du bord d'un champ de rayon 12 */
   .srch-x::after{content:"";position:absolute;inset:-6px}   /* cible ≥ 32px sans épaissir la rangée */
   .srch-x:hover{background:var(--line);color:var(--ink)}   /* A1349 : `--amb-2` ne s’écartait que de 1,07:1 du champ */
@@ -2024,7 +2025,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      système en creux — jamais par une couleur de registre : incrémenter n'est ni une alerte ni
      un point de vigilance, c'est l'acte ordinaire du soin. */
   .ds-chip.ds-cnt{display:inline-flex;align-items:center;gap:8px;background:var(--sys-2)}
-  .ds-cn{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-weight:800;
+  .ds-cn{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-weight:700;
     font-size:var(--t-cap);color:var(--sys-ink)}   /* A712 : 3,1:1 en sombre avec l'encre secondaire */
   .ds-chip:hover{background:var(--sys-2)}
   .ds-chip:focus-visible{outline:2px solid var(--sys-ink);outline-offset:-3px}
@@ -2173,7 +2174,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      rail de l'Échelle, la ligne d'état, le bandeau de déplacement) et elle vaut ici plus qu'ailleurs :
      la touche ⚡︎ porte le NOM d'une complication quand il n'y en a qu'une, et « FV RÉFRA… » ne dit
      pas où l'on va. Deux lignes au plus — au-delà, la touche grandirait sous le doigt. */
-  .sd-key .dp-lbl.sd-name{text-transform:none;letter-spacing:0;font-weight:700}
+  .sd-key .dp-lbl.sd-name{text-transform:none;letter-spacing:0;font-weight:800}   /* A1424 : une touche du quai est une commande, 13,5/800 comme ses voisines */
   .sd-key .dp-lbl{font-size:var(--t-body);font-weight:800;letter-spacing:0;text-transform:none;line-height:1.1;text-align:center;max-width:100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:normal;-webkit-hyphens:manual;hyphens:manual}   /* N5 : 13,5 (lu à distance), en casse de phrase — en capitales « HORODATER » demandait 82 px pour 73 à 390 (mesuré) ; A511 (renverse N4) : jamais de césure ni de coupe dans un mot, à toute largeur — un mot qui ne tient pas fait descendre le quai d'un cran (fitQuaiLbls) */
   #sessionDock.lbl-s .sd-key .dp-lbl{font-size:var(--t-meta)}
   #sessionDock.lbl-xs .sd-key .dp-lbl{font-size:var(--t-cap)}
@@ -2293,11 +2294,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      flux NON coupé — mesuré à 488 px sur un quai de 320. Elle gonflait `scrollWidth`, c'est-à-dire
      qu'elle MENTAIT à la boucle d'ajustement, qui retirait un segment pour un débordement
      imaginaire. Confinée ici, elle est coupée avec le reste et ne pèse plus rien. */
-  #cbTimers .seg-l{position:relative;font-size:var(--t-body);font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:var(--sys-ink-2);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* lot 4 : 1.2, l'accent d'une capitale (« RÉÉVAL. ») était rogné par la boîte coupée */
+  #cbTimers .seg-l{position:relative;font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--sys-ink-2);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* lot 4 : 1.2, l'accent d'une capitale (« RÉÉVAL. ») était rogné par la boîte coupée */
   /* Très étroit : segments resserrés — l'ellipse des intitulés vient du min-width:0 du segment
      (plus de plafond en vw : la rangée occupe toute la largeur, elle n'a plus à se disputer la
      place avec le thème et le compte comme dans l'ancienne pastille d'en-tête). */
-  @media (max-width:429.98px){#cbTimers{gap:8px;padding:10px 12px}#cbTimers .seg-l{letter-spacing:.2px}}
+  @media (max-width:429.98px){#cbTimers{gap:8px;padding:10px 12px}}   /* A1424 : les capitales de la capsule au jeu de session (12/800, .07 em) — plus de resserrement à .2 px */
   /* Très petits écrans : même à 0 segment de minuteur, chrono + « +n » + chevron dépassaient
      (mesuré : 176 pour 155 à 320px). On resserre le rembourrage plutôt que de rogner un nombre. */
   @media (max-width:359.98px){#cbTimers{gap:6px;padding:10px 10px}}
@@ -2329,7 +2330,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   #cbTimers .seg.cnt .seg-t{order:-1}
   #cbTimers .seg.cnt.cnt-nx{flex-direction:column;align-items:flex-start;gap:0}   /* A1204 : « Adrénaline dans » puis le temps, comme une tuile de minuteur */
   #cbTimers .seg.cnt.cnt-nx .seg-t{order:0}
-  #cbTimers .seg.cnt .seg-l{max-width:96px;font-size:var(--t-meta);font-weight:700;letter-spacing:0;text-transform:none;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  #cbTimers .seg.cnt .seg-l{max-width:96px;font-size:var(--t-meta);font-weight:600;letter-spacing:0;text-transform:none;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
   #cbTimers .seg.cnt.cnt-nx .seg-l{max-width:150px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* une ligne : coupé, la tuile ne « tient » pas (`tient`) et cède */
   /* A1314 : le geste qui porte l'échéance de son minuteur (tu dans la capsule) prend la place libérée et la barre du minuteur. */
   #cbTimers .seg.cnt.cnt-nx.cnt-lie{flex:1 1 auto;align-items:stretch}
@@ -2369,8 +2370,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .rt-jl{display:flex;align-items:center;gap:8px;padding:8px 0;font-size:var(--t-body);
     color:var(--ink-2);border-top:1px solid var(--line)}
   .rt-jl:first-of-type{border-top:0}
-  .rt-jlc{flex:1;min-width:0;overflow-wrap:anywhere}   /* A1115 : un jalon dit QUOI FAIRE au seuil — ni la condition ni l'action ne se coupent */
-  .rt-jlc small{display:block;font-size:var(--t-meta);font-weight:500;color:var(--ink-2)}   /* A535 */
+  .rt-jlc{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}   /* A1115 : un jalon dit QUOI FAIRE au seuil — ni la condition ni l'action ne se coupent */
+  .rt-jlc small{display:block;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}   /* A535 */
   .rt-jl .mo-pips{flex:none;margin-left:0}
   .rt-jlp{flex:none;font-family:var(--f-mono);font-weight:700;color:var(--ink);
     font-variant-numeric:tabular-nums}
@@ -4307,7 +4308,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .read-meta :is(.tag,.status-tag){padding:4px 10px;border-radius:var(--r-1);font-size:var(--t-meta);font-weight:800;line-height:1.2}
   .read-meta .tag.cat{background:var(--amb-2);color:var(--ink);font-weight:700}
   .read-meta .cat-dot{width:8px;height:8px;border-radius:3px}
-  .read-meta .card-date{font-family:var(--f-mono);color:var(--ink-2)}
+  .read-meta .card-date{font-family:var(--f-mono);font-weight:600;color:var(--ink-2)}
   /* A1327 — L'ÉCHÉANCE DÉPASSÉE SE VOIT À L'OUVERTURE : la règle de la ligne d'information (gris, A960, A1291 § 4) battait
      `.card-date.stale` par sa spécificité — une conduite validée il y a cinq ans se présentait comme validée hier. Le dessin
      de la rangée (A702) : « △ À revérifier 03/2022 », ambre, 700, glyphe et mot (jamais la couleur seule). */
@@ -4321,7 +4322,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      seulement — sur papier la méta reste (un compte rendu dit ce qu'on a utilisé). Le saut de
      hauteur au démarrage est absorbé par renderKeepAnchor, comme le repli de l'étape ①. */
   @media screen{body.view-read:has(#cbTimers:not([hidden])) .read-meta{display:none}}
-  .local{background:var(--work);border:1px solid var(--work-line);box-shadow:var(--shadow-work);border-radius:8px;padding:10px 14px;margin-top:14px;margin-bottom:18px;font-size:var(--t-body);color:var(--ink-2);white-space:pre-wrap}
+  .local{background:var(--work);border:1px solid var(--work-line);box-shadow:var(--shadow-work);border-radius:8px;padding:10px 14px;margin-top:14px;margin-bottom:18px;font-size:var(--t-body);font-weight:600;color:var(--ink-2);white-space:pre-wrap}
   section.block{margin-bottom:20px}
   /* En-têtes de section = KICKERS simples du canvas (11px/800, espacés) : la couleur du texte
      porte le registre, plus de badge d'icône ni de pip (chrome retiré, V5). */
@@ -4476,7 +4477,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .pf-bt{font-size:var(--t-meta);color:var(--ink-2)}
   .pf-tg>.pf-here{flex:none;margin-top:4px;font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--act)}
   .pf-bar{display:flex;justify-content:flex-end;margin:-4px 0 0}
-  .pf-all{min-height:32px;padding:0 4px;border:0;background:none;font-family:inherit;font-size:var(--t-meta);font-weight:700;color:var(--act);cursor:pointer}
+  .pf-all{min-height:32px;padding:0 4px;border:0;background:none;font-family:inherit;font-size:var(--t-meta);font-weight:600;color:var(--act);cursor:pointer}
   .pf-all:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   /* A388 : une décision repliée garde ses branches sur une ligne — le mot court, puis où il mène. */
   .pf-brief{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
@@ -4487,7 +4488,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .pf-brief .pf-sep{margin-left:4px}
   .pf-brief .pf-ref{padding:0 2px;gap:4px}
   .pf-opt.pris b{color:var(--ok)}
-  .pf-sep{color:var(--ink-2)}
+  .pf-sep{color:var(--ink-2);font-weight:600}
   .pf-cy{font-size:var(--t-meta);color:var(--ink-2);white-space:nowrap}
   .pf-bolt svg{flex:none}
   /* A388 : DENSITÉ DE COLONNE — un cran plus bas sur l'échelle fermée (223 px au cockpit, 261 au rail). */
@@ -4550,7 +4551,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .pf-bh{display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;gap:2px 6px;min-height:32px;padding:0 8px 0 32px;border:0;border-radius:var(--r-1);background:none;font-family:inherit;font-size:var(--t-body);text-align:left;color:var(--ink);cursor:pointer}
   div.pf-bh{cursor:default}
   .pf-bh b{min-width:0;font-weight:800;line-height:1.3;color:var(--warn);overflow-wrap:anywhere}
-  .pf-bsi{flex:none;font-family:var(--f-mono);font-size:var(--t-cap);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
+  .pf-bsi{flex:none;font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
   .pf-bhr{flex:none;font-size:var(--t-meta);font-weight:700;color:var(--ink-2)}
   :is(.pf-ref,.pf-src,.pf-bh):focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .pf-ref,.pf-src,.pf-tg,.pf-all,.pf-bh{position:relative}:is(.pf-ref,.pf-src,.pf-tg,.pf-all,.pf-bh)::after{content:"";position:absolute;inset:-6px 0}   /* A376 : renvoi en ligne de 32 + halo 6 = cible 44 (la liste vit aussi en session) ; A388 : titres pliables et « Tout déplier » aussi */
@@ -5392,7 +5393,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .wt-g{flex:none;width:14px;height:14px;color:var(--ink-2);overflow:visible}
   .wt-r0{fill:none;stroke:var(--primary-200);stroke-width:2.2}
   .wt-r1{fill:none;stroke:currentColor;stroke-width:2.2;stroke-dasharray:28.27;stroke-linecap:round;transform:rotate(-90deg);transform-origin:6px 6px}
-  .wt-v{flex:none;font-family:var(--f-ui);font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}   /* A570 : une police dans la rangée — chiffres tabulaires ; le mono reste à la capsule et au moniteur */
+  .wt-v{flex:none;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}   /* A1425 (amende A570) : un temps est une valeur — en mono, comme la capsule qui dit le même temps */
   .wt-n{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .wt-e{flex:none;font-weight:800;color:var(--warn)}
   .wt-vb{display:inline-block}
@@ -5994,7 +5995,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   body.view-read .read-side .rt-set.rt-gl .rt-sound.off{color:var(--ink)}
   /* A927 : la rangée de l'écran allumé pose la question et dit l'état dessous (registre de la rangée groupée). */
   .rt-sl{display:flex;flex-direction:column;min-width:0;line-height:1.3}
-  .rt-ss{font-size:var(--t-meta);font-weight:500;color:var(--ink-2)}
+  .rt-ss{font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   body.view-read .read-side .rt-set.rt-gl .rt-warn{margin:8px 14px}
   /* Rail droit : UNE variable --tcol pilote libellé + temps + barre (+ --tbd) ; échu = AMBRE
      (rouge réservé au vital), pause = encre douce + texte, jamais couleur seule ; --act = minuteur
@@ -6032,7 +6033,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      posologie (« la DOSE reste en encre pleine ») : adoucir la couleur d'un temps serait
      l'inversion à ne pas faire, et `--tcol` reste le canal de l'ÉTAT (encre à l'arrêt, `--act` en
      cours, ambre échu). Rien de sémantique ne bouge ici. */
-  .tm-val,.cn-val{font-family:var(--f-mono);font-size:var(--t-val);font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums}
+  .tm-val,.cn-val{font-family:var(--f-mono);font-size:var(--t-val);font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
   .tm-val{color:var(--tcol)}
   .tm-cyc{font-size:var(--t-meta);color:var(--ink-2);margin-top:2px}
   /* La NATURE de la carte (chronomètre) occupe la ligne où l'intervalle met sa barre et ses
@@ -7516,7 +7517,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      `--ink-2` rend la même hiérarchie (le mot reste secondaire devant le libellé) sans payer
      en contraste : c'est la règle déjà écrite pour `--ink-3` — la nuance passe par le TOKEN
      d'encre, jamais par l'effacement. */
-  .tm-reset .tmr-hint{font-size:var(--t-cap);font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.07em;margin-top:1px}
+  .tm-reset .tmr-hint{font-size:var(--t-cap);font-weight:800;color:var(--ink-2);text-transform:uppercase;letter-spacing:.07em;margin-top:1px}
   .tm-reset.holding,.btn-end-sess.holding{background-color:var(--amb-2);background-image:linear-gradient(color-mix(in srgb,var(--crit-line) 60%,transparent),color-mix(in srgb,var(--crit-line) 60%,transparent));background-repeat:no-repeat;background-size:0% 100%;animation:holdfill var(--hold-ms,.8s) linear forwards}
   @keyframes holdfill{to{background-size:100% 100%}}
   /* A460 (audit d'apprentissage) : le GESTE s'écrit DANS le bouton, là où le doigt se pose — un
@@ -7535,7 +7536,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .btn.cont[hidden],.cont-rest[hidden]{display:none}
   /* A1236 : le bouton gris d'avant « Continuer » — même place, même capsule, 48 px ; deux lignes : ce qui reste, « Voir la suivante ↓ ». */
   .cont-rest{flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 14px;border-radius:999px;border:1px solid var(--line-strong);background:var(--amb-2);color:var(--ink-2);font:inherit;text-align:center;line-height:1.2;cursor:pointer}   /* 48 px : la hauteur du bouton qui prendra sa place — rien ne saute à la dernière coche (règle 11) */
-  .cont-rest .cr-n{font-size:var(--t-body);font-weight:700}
+  .cont-rest .cr-n{font-size:var(--t-body);font-weight:800}   /* A1424 : commande, 13,5/800 */
   .cont-rest .cr-s{font-size:var(--t-meta);font-weight:600;color:var(--act)}
   @media (hover:hover){.cont-rest:hover{border-color:var(--ctl-line)}}
   html[data-theme="dark"] .cont-rest:not(:hover){border-color:var(--work-line)}   /* A1334 : la nuit, un seul filet de carte */
@@ -7671,7 +7672,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .fil-p .fil-d{transition:transform var(--dur-1) var(--ease-out)}
   .fil-p:active .fil-d{transform:scale(.86);transition:none}
   .fil-p.dec:active .fil-d{transform:rotate(45deg) scale(.86)}   /* A1220 : le losange garde son angle à l'appui */
-  .fil-d{width:32px;height:32px;box-sizing:border-box;border-radius:var(--r-2);border:2px solid var(--ink-3);background:var(--work);display:inline-flex;align-items:center;justify-content:center;font-size:var(--t-item);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .fil-d{width:32px;height:32px;box-sizing:border-box;border-radius:var(--r-2);border:2px solid var(--ink-3);background:var(--work);display:inline-flex;align-items:center;justify-content:center;font-size:var(--t-item);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
   .fil-p.dec .fil-d{width:26px;height:26px;border-radius:var(--r-1);transform:rotate(45deg)}
   .fil-p.dec .fil-l{transform:rotate(-45deg)}
   .fil-l{display:inline-flex;align-items:center;white-space:nowrap}
@@ -7771,7 +7772,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A519 : « En cours » et « Bloc n » sur une ligne ; le carré du numéro s'efface sur le bloc courant. */
   .ov-curl{display:flex;align-items:center;gap:8px;margin-bottom:6px}
   .ov-curl>.ov-cur{display:inline-block;margin:0}
-  .ov-curn{font-size:var(--t-meta);font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .ov-curn{font-size:var(--t-meta);font-weight:600;letter-spacing:0;color:var(--ink-2);font-variant-numeric:tabular-nums}   /* A1424 : la méta du jeu de session (12/600) ; l'interlettrage négatif du titre ne descend plus jusqu'ici */
   .ov-curn.dec{font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--warn)}
   /* A519 : le jalon au pied — « SI » en petites capitales, condition, jauge, compte ; le texte de l'auteur dessous. */
   .jl-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;column-gap:8px;border-top:1px solid var(--line);padding:10px 4px 4px;font-size:var(--t-body)}
@@ -8119,7 +8120,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .sv-cartouche{display:flex;align-items:flex-end;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:8px}
   .sv-cid{flex:1 1 300px;min-width:0}
   .sv-csur{font-size:var(--t-cap);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
-  .sv-ctitle{font-family:var(--f-title);font-size:var(--t-step-l);font-weight:700;line-height:1.2;color:var(--ink)}
+  .sv-ctitle{font-family:var(--f-title);font-size:var(--t-step-l);font-weight:600;line-height:1.2;color:var(--ink)}
   .sv-cmeta{flex:0 1 auto;max-width:220px;text-align:right;font-size:var(--t-cap);font-weight:600;line-height:1.45;color:var(--ink-2)}
   .sv-cmeta b{color:var(--ink)}
   .pr-cart{display:none}   /* A1390 : le cartouche du protocole n'existe que sur le papier */
@@ -8184,9 +8185,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .sv-h{display:flex;align-items:baseline;gap:6px;margin:0;min-width:0}
   .sv-n{font-family:var(--f-mono);font-size:var(--t-cap);font-weight:700;color:var(--ink-2);flex:none}
   .sv-t{flex:1;min-width:0;font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);line-height:1.45;overflow-wrap:break-word}
-  .sv-m{flex:none;font-family:var(--f-mono);font-size:var(--t-cap);color:var(--ink-2);display:flex;gap:6px;align-items:baseline}
+  .sv-m{flex:none;font-family:var(--f-mono);font-size:var(--t-cap);font-weight:600;color:var(--ink-2);display:flex;gap:6px;align-items:baseline}
   .sv-m .sv-ok{color:var(--ok);font-weight:700}
-  .sv-here{font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;background:var(--act);color:var(--on-primary);padding:0 6px;border-radius:999px}
+  .sv-here{font-family:var(--f-ui);font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;background:var(--act);color:var(--on-primary);padding:0 6px;border-radius:999px}
   /* Compteur de passages « ×n » : encre DOUCE et non bleue, contrairement à son jumeau `.pl-x` du
      Plan — dans le statique, « aucun texte bleu dans les cellules » (décision utilisateur) : le
      bleu n'y marque que la POSITION (`ici`) et les voies (sorties, retours). */
@@ -8218,7 +8219,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      seuil (jalon, groupe d'étapes). Le jalon passe sous un pointillé, après les réponses ou les étapes. */
   .sv-jl{margin:4px 0 0;padding-top:4px;border-top:1px dotted var(--line-strong)}
   .sv-band .sv-jl{border-top-color:var(--warn-line)}
-  .sv-opt.jl .si,.sv-si{font-family:var(--f-mono);font-weight:600;color:var(--ink-2)}
+  .sv-opt.jl .si,.sv-si{font-family:var(--f-ui);font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;color:var(--ink-2)}   /* A1425 : « SI » est un mot, le mot d'état de l'application (12/800, .07 em) — plus le mono */
   .sv-si{margin-right:2px}
   .sv-opt.jl .lb{font-weight:500;color:var(--ink-2)}
   .sv-opt.jl .lb b{font-weight:700;color:var(--ink)}
@@ -8238,7 +8239,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .sv-band .sv-m{color:var(--warn)}
   .sv-q{margin:0 0 4px;font-size:var(--t-cap);font-weight:800;color:var(--warn);line-height:1.3}
   .sv-opt{display:flex;align-items:baseline;gap:6px;padding:1px 0 1px 4px;font-size:var(--t-cap);line-height:1.45;min-width:0}
-  .sv-opt .si{font-family:var(--f-mono);font-weight:600;color:var(--warn);flex:none;width:18px}
+  .sv-opt .si{font-family:var(--f-ui);font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;color:var(--warn);flex:none;min-width:18px}
   .sv-opt .lb{flex:0 1 auto;min-width:0;color:var(--warn);font-weight:700}
   .sv-opt .ld{flex:1 1 12px;min-width:12px;border-bottom:1px dotted var(--warn-line);transform:translateY(-3px)}
   /* LA DESTINATION EST UNE PASTILLE, PAS UN MOT (dessin de la maquette retenue) : elle se repère
@@ -8246,7 +8247,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      il partirait sur la dernière lettre. « Continuer » garde le registre de la décision (ambre
      plein, on reste dans le fil) ; « aller à » et « revenir à » sont des SAUTS, donc le registre
      des voies (bleu, trait pointillé) ; « fin » ne mène nulle part et reste un mot. */
-  .sv-opt .to{flex:none;font-family:var(--f-mono);font-size:var(--t-cap);font-weight:600;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;color:var(--warn);border:1px solid var(--warn-line);border-radius:3px;padding:0 6px;line-height:18px}
+  .sv-opt .to{flex:none;font-family:var(--f-ui);font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;color:var(--warn);border:1px solid var(--warn-line);border-radius:3px;padding:0 6px;line-height:18px}
   .sv-opt .to.out,.sv-opt .to.back{color:var(--act);border-style:dashed;border-color:var(--act);background:var(--primary-soft)}
   .sv-opt .to.fin{color:var(--ok);border-color:transparent;padding:0}
   .sv-opt .sv-tk{color:var(--ok)}
@@ -8264,7 +8265,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .sv-mbar{position:absolute;left:13px;bottom:-10px;width:2px;height:0;border-top:2px solid var(--ink-2)}
   .sv-fork.sv-mg-lr>.sv-mbar,.sv-fork.sv-mg-r>.sv-mbar{width:auto;right:calc(50% - 20px)}
   .sv-sh2{display:flex;align-items:center;gap:8px;height:20px;margin:0 0 6px 32px;font-size:var(--t-cap);font-weight:800;color:var(--warn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .sv-sh2 .si{font-family:var(--f-mono);font-weight:600;letter-spacing:.07em;text-transform:uppercase;border:1px solid var(--warn-line);background:var(--warn-soft);border-radius:3px;padding:0 6px;line-height:18px;flex:none}
+  .sv-sh2 .si{font-family:var(--f-ui);font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;border:1px solid var(--warn-line);background:var(--warn-soft);border-radius:3px;padding:0 6px;line-height:18px;flex:none}
   .sv-sh2>span:last-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
   /* LE RAIL (trois branches ou plus, ou une fourche dans une colonne déjà partagée) : les branches
      l'une sous l'autre en retrait, la colonne de la décision descend en trait plein et une équerre
@@ -9121,7 +9122,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      pleine largeur (convention intouchée), seul le CORPS est borné en colonne de lecture au gabarit
      dialogue — l'en-tête et le ✕ jamais. Détail : doctrine-css.md C113. */
   #shareModal #shareBody{width:100%;max-width:var(--dlg-std);margin-left:auto;margin-right:auto}
-  #joinScreen .join-eye{margin:0 0 2px;font-size:var(--t-cap);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}   /* A1294 : le dessin de `.pg-eye` */
+  #joinScreen .join-eye{margin:0 0 4px;font-family:var(--f-title);font-size:var(--t-item);font-weight:600;letter-spacing:-.01em;color:var(--ink)}   /* A1425 (amende A1294 ici) : « Aides cognitives » est la MARQUE qui signe l'écran d'entrée — le dessin de `.wl-mark-t`, pas un sur-titre */
   .join-lab{display:block;margin:0 0 4px;font-size:var(--t-meta);font-weight:700;color:var(--ink-2)}
   /* MONO, TRÈS GRAND : on recopie un code lu sur l'écran d'un collègue, souvent debout, parfois de
      loin. Très au-dessus des 16 px sous lesquels Safari iOS zoome au focus (règle 9). */
@@ -9552,7 +9553,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      l'action ; rien n'est rouge. Le mot « fait » est lu par un lecteur d'écran (`.crt-fait`), la couleur jamais seule. */
   .crt-steps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
   .crt-st{display:flex;gap:10px;align-items:flex-start}
-  .crt-n{flex:0 0 24px;height:24px;border-radius:12px;background:var(--act);color:var(--on-primary);font-size:var(--t-meta);font-weight:800;display:flex;align-items:center;justify-content:center;font-family:var(--f-mono)}
+  .crt-n{flex:0 0 24px;height:24px;border-radius:12px;background:var(--act);color:var(--on-primary);font-size:var(--t-meta);font-weight:700;display:flex;align-items:center;justify-content:center;font-family:var(--f-mono)}
   .crt-st.ok .crt-n{background:var(--ok)}
   .crt-st.off .crt-n{background:var(--work);color:var(--ink-2);border:1.5px solid var(--line-strong);box-sizing:border-box}
   .crt-fait{display:none}
@@ -10341,7 +10342,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     .hs-lnk{margin-left:auto;padding:0;min-height:24px;position:relative;border:0;background:none;font-family:inherit;font-size:var(--t-meta);font-weight:700;letter-spacing:0;text-transform:none;color:var(--act);cursor:pointer}
     .hs-lnk:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:3px}
     .hs-lnk::after{content:"";position:absolute;inset:-6px}   /* A713 : halo au doigt, le dessin ne bouge pas ; A1127 : 6 px et non 4 — la boîte mesurait 23 px et non 24 sur tablette, donc 31 px touchables */
-    .hs-n{font-family:var(--f-mono)}
     .home-side .cat-dot{border-radius:3px}
     .hs-avatar{position:relative;width:22px;height:22px;border-radius:var(--r-1);background:var(--primary-soft);color:var(--act);display:inline-flex;align-items:center;justify-content:center;font-size:var(--t-cap);font-weight:800}
     .hs-avatar>.acct-dot{right:-3px;bottom:-3px;width:9px;height:9px}   /* A500 : la pastille de l'en-tête, à l'échelle d'un avatar de 22 */
@@ -10486,7 +10486,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     /* Compte total de la zone : ANNONCE le contenu au-delà du bord visible. Une barre de
        défilement est invisible au repos (macOS/iOS) — sans ce compte, une zone tronquée paraît
        complète, ce que l'ECAM interdit (il signale toujours le débordement). */
-    .rail-n{flex:none;font-family:var(--f-mono);font-size:var(--t-cap);font-weight:700;color:var(--ink-2);
+    .rail-n{flex:none;font-size:var(--t-cap);font-weight:600;color:var(--ink-2);
       background:var(--amb-2);border-radius:8px;padding:1px 6px}
     /* Échelle DÉSATURÉE : l'état ne vit que dans la PASTILLE-marqueur (✓ vert, ● bleu, ⑂ ambre) —
        aucun aplat de rangée sauf la COURANTE, aucun texte coloré (v5.0.0 : encre bleue sur pastille
@@ -10838,7 +10838,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .md-igr>*{grid-area:1/1;min-width:0}
   .md-isz{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r-1);background:var(--amb-2)}
   .md-igr>.md-vph{place-self:center}
-  .rx-sz{font-family:var(--f-mono);font-weight:500}
+  .rx-sz{font-family:var(--f-mono);font-weight:600}
   /* En petit (élément de liste, case, galerie), les mots restent, le poids s'efface : la boîte garde la taille de l'image. */
   :is(.md-lfig,.md-cfig,.gthumb) .rx-sz{display:none}
   :is(.md-cfig,.gthumb) .md-vph{padding:4px;gap:4px}
@@ -11233,7 +11233,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .md-toolbar.br3 .mdt-ins{min-width:40px;padding:0;justify-content:center}
   .md-toolbar.br4.in-para .mdt-box{display:none}
   /* Les touches (« keycaps », A829) : au pointeur fin seulement, 11 px, dans le bouton — aucune hauteur ajoutée. */
-  .kc{display:none;font:600 11px/1 var(--f-ui);color:var(--ink-2);background:var(--amb-2);border:1px solid var(--line-strong);border-radius:3px;padding:2px 4px;margin-left:6px}
+  .kc{display:none;font:600 var(--t-cap)/1 var(--f-ui);color:var(--ink-2);background:var(--amb-2);border:1px solid var(--line-strong);border-radius:3px;padding:2px 4px;margin-left:6px}
   @media (hover:hover) and (pointer:fine){.kc{display:inline-block}}
   .md-toolbar .mdt-dd{gap:6px;padding:0 8px}
   .mdt-cv svg{transform:rotate(90deg)}
@@ -12126,7 +12126,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .rt-dock.cd .rt-panel{display:flex;flex-direction:column;gap:12px;min-height:100%;padding:10px 14px 0}
   .rt-dock.cd .rt-panel>*{margin-block:0}
   .cd-top{flex-wrap:nowrap;gap:12px;min-height:48px;margin:0}
-  .cd-back{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding-inline:12px 14px;border:1px solid var(--work-line);box-shadow:var(--shadow-work);border-radius:999px;background:var(--work);color:var(--act);font-size:var(--t-body);font-weight:700}
+  .cd-back{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding-inline:12px 14px;border:1px solid var(--work-line);box-shadow:var(--shadow-work);border-radius:999px;background:var(--work);color:var(--act);font-size:var(--t-body);font-weight:800}
   .rt-dock .rt-head b.cd-ttl{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sys-ink);font-size:var(--t-item);font-weight:800;letter-spacing:0;text-transform:none}
   .cd-dur{flex:none;display:grid;justify-items:end;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:var(--t-step);font-weight:600;line-height:1.1;color:var(--sys-ink)}
   .cd-dur small{font-family:var(--f-ui);font-size:var(--t-cap);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--sys-ink-2)}
@@ -12155,8 +12155,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   :is(.rt-dock.cd,.cdv) .tmcard.tm-big .tm-ctrl>.tm-halt.holding{background-image:linear-gradient(color-mix(in srgb,var(--act) 28%,transparent),color-mix(in srgb,var(--act) 28%,transparent));background-repeat:no-repeat;background-size:0% 100%;animation:holdfill var(--hold-ms,.8s) linear forwards}
   /* A1179 — la phrase du cycle (« Analyse du rythme dans » puis le temps), le bouton à deux lignes, le métronome. */
   :is(.rt-dock.cd,.cdv) .tmcard.tm-big>.tm-label{display:none}
-  :is(.rt-dock.cd,.cdv) .tmcard.tm-big>.tm-cyc{grid-column:1;order:1;margin:0;font-size:var(--t-body);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--sys-ink-2)}
-  :is(.rt-dock.cd,.cdv) .tmcard.tm-big>.tm-avant{grid-column:2/-1;order:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body);font-weight:700;color:var(--sys-ink)}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big>.tm-cyc{grid-column:1;order:1;margin:0;font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--sys-ink-2)}
+  :is(.rt-dock.cd,.cdv) .tmcard.tm-big>.tm-avant{grid-column:2/-1;order:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body);font-weight:600;color:var(--sys-ink)}
   :is(.rt-dock.cd,.cdv) .tmcard.tm-big>.tm-avant::before{content:'· '}
   /* Hors de la Conduite (volet du téléphone couché, colonne) la carte garde sa hauteur d'avant : ni phrase ni seconde ligne (A1139). */
   .rt-dock:not(.cd) .tm-avant,.rt-dock:not(.cd) .tm-next .tn-b{display:none}
@@ -12167,7 +12167,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   :is(.rt-dock,.cdv) .tm-metro[aria-pressed="true"]{border-color:var(--act);color:var(--act)}
   html[data-theme="dark"] :is(.rt-dock,.cdv) .tm-metro[aria-pressed="true"]{border-color:var(--sys-ink);color:var(--sys-ink)}
   .tm-mt{display:grid;justify-items:start;line-height:1.2;font-size:var(--t-meta);font-weight:700}
-  .tm-mt b{font-family:var(--f-mono);font-size:var(--t-body)}
+  .tm-mt b{font-family:var(--f-mono);font-size:var(--t-body);font-weight:700}   /* A1425 : <b> demandait 900, que Plex Mono n'a pas */
   .tm-beat{flex:none;width:10px;height:10px;border-radius:999px;border:2px solid currentColor}
   .cd-foot.metro .tm-beat{background:currentColor}
   @media (prefers-reduced-motion:no-preference){.cd-foot.metro .tm-beat{animation:cdBeat var(--beat,.545s) linear infinite}}
@@ -12205,7 +12205,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   :is(.rt-dock.cd,.cdv) .gst-s:not(:has(.gst-tag:not(:empty),.gst-log:not(:empty),.gst-r)){display:none}
   :is(.rt-dock.cd,.cdv) .gst .gst-log{margin-top:0;font-size:inherit;font-weight:600;color:var(--sys-ink);font-variant-numeric:tabular-nums}   /* A1181 : une seule taille sur la ligne (le journal héritait des 11 px de `.cn-log`) */
   :is(.rt-dock.cd,.cdv) .gst .gst-log .cn-ago{font-weight:inherit}
-  :is(.rt-dock.cd,.cdv) .gst .cn-btn.gst-go{min-height:60px;border:2px solid var(--act);border-radius:var(--r-4);background:var(--work);color:var(--act);font-size:var(--t-item)}
+  :is(.rt-dock.cd,.cdv) .gst .cn-btn.gst-go{min-height:60px;border:2px solid var(--act);border-radius:var(--r-4);background:var(--work);color:var(--act)}   /* A1424 : commande 13,5/800, comme le quai */
   /* A1319 : la nuit aussi, « ＋ 1 choc » garde le bleu de l'action (règle 8 ; 7,66:1 sur la carte) — l'exception sombre qui le passait à l'encre des chiffres est retirée. */
   :is(.rt-dock.cd,.cdv) .gst-l+.la,:is(.rt-dock.cd,.cdv) .rt-grid+.tk-head{margin-top:4px}
   :is(.rt-dock.cd,.cdv) .rt-famh:has(+.gst-l){display:none}   /* les gestes n'ont pas besoin du mot « Compteurs » : chaque carte dit le sien */
@@ -12262,7 +12262,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      métronome. « Plein écran » en tête ouvre le mode étendu. */
   .cdv{display:flex;flex-direction:column;gap:12px}
   .cdv-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .cdv-full{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding-inline:12px 14px;border:1px solid var(--work-line);box-shadow:var(--shadow-work);border-radius:999px;background:var(--work);color:var(--act);font-size:var(--t-body);font-weight:700}
+  .cdv-full{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding-inline:12px 14px;border:1px solid var(--work-line);box-shadow:var(--shadow-work);border-radius:999px;background:var(--work);color:var(--act);font-size:var(--t-body);font-weight:800}
   .cdv-full:hover{background:var(--amb-2)}
   .cdv .rt-grid{grid-template-columns:minmax(0,1fr)}
   .cdv.cdv .gst .cn-val{font-size:var(--t-step-l)}
@@ -21219,7 +21219,7 @@ ${timers?`<h2>Minuteurs</h2><table>${timers}</table>`:''}
 @page{size:A4;margin:14mm 14mm 16mm;@bottom-left{content:${pied};font:500 9pt Manrope,system-ui,sans-serif;color:#5b6472}@bottom-right{content:counter(page) " / " counter(pages);font:600 9pt 'IBM Plex Mono',ui-monospace,monospace;color:#5b6472}}
 body{font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:13.5px;font-weight:500;color:#14181d;max-width:720px;margin:24px auto;padding:0 18px;line-height:1.45}
 .cart{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:8px;margin-bottom:10px;border-bottom:2px solid #14181d}
-.cid{min-width:0}.csur{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#5b6472;margin-bottom:2px}
+.cid{min-width:0}.csur{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#5b6472;margin-bottom:2px}
 .cmeta{flex:none;font-size:12px;font-weight:600;color:#5b6472;white-space:nowrap}
 /* F5 : le titre du compte rendu porte la sérif — repli Georgia quand le document est ouvert
    HORS du site (téléchargé), et c’est voulu : un document autonome ne dépend d’aucun serveur. */
@@ -21230,25 +21230,25 @@ tr{break-inside:avoid}td:first-child{white-space:nowrap}ul{margin:0;padding-left
    proportionnelle ne s’alignent pas, et une chronologie se lit en colonne. A1389 : la mono ne prend que les heures de
    la chronologie et les VALEURS des compteurs et minuteurs (dernière colonne) ; un nom reste en Manrope. */
 thead~tbody :is(td:first-child,td:nth-child(2)),table:not(:has(thead)) td:last-child:not(:first-child){font-family:'IBM Plex Mono',ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:12px;font-weight:600}
-.foot{margin-top:26px;font-size:11px;color:#5b6472;border-top:1px solid #e3e6ea;padding-top:8px}
+.foot{margin-top:26px;font-size:12px;color:#5b6472;border-top:1px solid #e3e6ea;padding-top:8px}
 /* F6 — tête de bilan : la durée est l’objet le plus gros du document, les compteurs des tuiles
    neutres (jamais teintées : ce sont des données, pas des états). */
 .bilan{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin:14px 0 4px;padding:14px 16px;background:#eceef1;border:1px solid #e3e6ea;border-radius:12px;break-inside:avoid}
 .bilan-dur{display:flex;flex-direction:column;gap:2px}
 .bd-v{font-family:'IBM Plex Mono',ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:40px;font-weight:700;line-height:1;letter-spacing:-.02em}
-.bd-k{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#5b6472}
+.bd-k{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#5b6472}
 .bolt{fill:#f5b800;stroke:#8a5200;vertical-align:-2px}
 .kpis{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .kpi{min-width:74px;background:#fff;border:1px solid #e3e6ea;border-radius:8px;padding:8px 12px;text-align:center}
 .kpi-v{display:block;font-family:'IBM Plex Mono',ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:21px;font-weight:700;line-height:1.1}
-.kpi-k{display:block;font-size:11px;color:#5b6472;margin-top:2px}
+.kpi-k{display:block;font-size:12px;color:#5b6472;margin-top:2px}
 .wm{position:fixed;right:-34px;top:24px;transform:rotate(24deg);font-size:13px;font-weight:800;letter-spacing:.2em;color:#17477f;background:#e3ecf7;border:1px dashed #17477f;padding:4px 44px;z-index:2}
 .meta.exo{color:#17477f;font-weight:700}
 .frise{break-inside:avoid;margin:4px 0 2px}.fz-r{display:flex;align-items:center;gap:10px;min-height:26px}
 .fz-n{flex:0 0 34%;max-width:200px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fz-s{flex:1;min-width:0;overflow:visible}.fz-b{stroke:#aab3bf;stroke-width:1}.fz-p{fill:#14181d}.fz-cx{fill:#f5b800;stroke:#8a5200;stroke-width:1.5}
-.fz-t{flex:1;display:flex;justify-content:space-between;font-family:'IBM Plex Mono',ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:11px;font-weight:600;color:#5b6472}
-.fz-leg{font-size:11px;margin:6px 0 0}
+.fz-t{flex:1;display:flex;justify-content:space-between;font-family:'IBM Plex Mono',ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:12px;font-weight:600;color:#5b6472}
+.fz-leg{font-size:12px;margin:6px 0 0}
 @media print{body{margin:0;max-width:none;padding:0}}`;
   /* ⚠ SEUL ENDROIT DU FICHIER OÙ UNE CHAÎNE DEVIENT UN DOCUMENT ENTIER (srcdoc + téléchargement).
      Un iframe srcdoc hérite de l'ORIGINE ET de la CSP du parent : une injection ici serait une

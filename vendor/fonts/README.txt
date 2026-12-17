@@ -1,6 +1,6 @@
 Fontes vendorisées — sous-ensembles LATIN, format woff2. Trois familles, trois offices.
 
-Fichiers  : source-serif-4-latin-600.woff2 (22 552 octets)   — TITRES de fiches, marque, compte rendu
+Fichiers  : source-serif-4-latin-600.woff2 (22 552 octets)   — la MARQUE et le DOCUMENT (Page, compte rendu)
             manrope-latin-var.woff2 (24 448 octets)          — INTERFACE (variable, graisses 500 à 800)
             ibm-plex-mono-latin-600.woff2 (10 272 octets)    — VALEURS mono (chronos, doses, comptes)
             ibm-plex-mono-latin-700.woff2 (10 208 octets)    — idem, graisse forte
@@ -50,9 +50,19 @@ seul variable de 24 Ko, et une graisse manquante aurait été SYNTHÉTISÉE par 
 moins nette). Le mono n'en emploie que deux, où deux statiques sont plus légères qu'un variable.
 
 CE QUE CE POIDS ACHÈTE (refonte v5.6, « verre clinique »). Les trois familles portent trois
-natures et ne se croisent jamais : le SERIF ne sort que sur un titre de fiche (identité clinique
-de v4.61, conservée), le MONO ne sort que sur une valeur qui ne doit jamais être amputée, Manrope
-tient tout le reste. 45 Ko au total, précachés une fois.
+natures et ne se croisent jamais. RÈGLE D'EMPLOI (v6.48, A1425 — l'ancienne phrase « le serif ne sort
+que sur un titre de fiche » ne disait plus vrai depuis le lot v5.30, qui a passé le titre de lecture en
+sans) :
+  · le SERIF SIGNE : la marque (« Aides cognitives » : colonne, en-tête, bienvenue, chargement, écran
+    « Rejoindre une session ») et ce qui est un DOCUMENT (cartouche de la Page et du protocole imprimé,
+    titre du compte rendu). Jamais dans le contenu clinique, jamais en session. Lecteurs nommés :
+    `SERIF_OK` de scripts/check-fonts.mjs ;
+  · le MONO MESURE : temps, durées, comptes d'un instrument, codes (d'aide, de session), dates de
+    validation, version — en 600 ou 700, les deux seules graisses embarquées (check-echelles). Un mot
+    (« SI », « ICI ») n'est pas une valeur : il est en Manrope, au dessin des mots d'état ; un compte de
+    liste non plus (A1291) ;
+  · MANROPE tient tout le reste.
+45 Ko au total, précachés une fois.
 
 POURQUOI LES SIGNES (v6.48, A1415). Le sous-ensemble « latin » de Google ne porte ni ≥ ≤ ≠ ≈ ni
 → ← ni μ Δ ₂ ᵉ ʳ : un seuil (« Chocs délivrés ≥ 3 »), une dose (« 5 μg/kg »), « 1ʳᵉ intention »

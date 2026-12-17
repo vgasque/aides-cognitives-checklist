@@ -38,7 +38,10 @@ const ROOT = decodeURIComponent(new URL('../', import.meta.url).pathname);
    d'affichage (20 · 24 · 26 · 34 · 40) disparaît avec sa raison d'être — un chrono à 40 px pendant
    qu'une étape vitale plafonnait à 15,5 était l'enjeu inversé. 24 px reste, comme cran haut des
    VALEURS mono (--t-val, chrono d'alarme du volet). */
-const PALIERS = [24, 21, 17.5, 15, 13.5, 12, 11];
+/* A1426 (v6.48, audit T14) — 11 ET 12 FUSIONNENT EN UN SEUL CRAN À 12 px : deux corps à 1 px d'écart ne se lisaient pas
+   comme deux niveaux. `--t-cap` vaut 12 px ; le plancher monte (règle 9 : 11 px reste le minimum, l'échelle n'y descend
+   plus). Six crans : 12 · 13,5 · 15 · 17,5 · 21 · 24. */
+const PALIERS = [24, 21, 17.5, 15, 13.5, 12];
 /* Les cinq paliers d'AFFICHAGE (≥ 20 px). Même règle : toute autre valeur se discute ici. */
 /* Plus de seconde bande : `bande` pointe sur la même échelle des deux côtés du seuil. Le nom est
    conservé pour que la lecture du contrôle reste la même. */
