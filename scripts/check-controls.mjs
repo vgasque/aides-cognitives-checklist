@@ -5,11 +5,12 @@
    Ce qu'il ne garde PAS, et pourquoi : les RANGÉES (`.mm-row`, `.eso-row`… : 48 px, leur contenu les agrandit) et les
    touches du quai (mesurées par `audit-a11y`, A969) — ce ne sont pas des `.btn`. */
 import { readFileSync } from 'node:fs';
+import { ECHELLES, REGLES, ROLES, PRIMITIVES } from '../design/contrat.mjs';   // A1450 : les échelles viennent du contrat de design
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const debut = html.indexOf('<style>');
 const css = html.slice(debut, html.indexOf('</style>')).replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '));
 const base = html.slice(0, debut).split('\n').length;
-const ECHELLE = [32, 40, 44, 56];
+const ECHELLE = ECHELLES.controles;   // A1450 : déclarée dans design/contrat.mjs
 /* EXEMPTIONS — nommées par leur sélecteur et motivées. (Aucune à ce jour.) */
 const EXEMPT = [];
 const fautes = [];

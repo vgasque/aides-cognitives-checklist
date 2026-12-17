@@ -31,6 +31,7 @@
    ============================================================================ */
 import { readFileSync, readdirSync } from 'node:fs';
 import { stripComments } from './strip-comments.mjs';
+import { ECHELLES, REGLES, ROLES, PRIMITIVES } from '../design/contrat.mjs';   // A1450 : les échelles viennent du contrat de design
 
 const ROOT = new URL('../', import.meta.url);
 const idx = stripComments(readFileSync(new URL('index.html', ROOT), 'utf8'));
@@ -76,9 +77,10 @@ if (purs.length) {
   console.error('✗ check-tokens : ' + purs.length + ' alias PUR(S) — un second nom pour une même valeur (A416) :');
   purs.forEach(([t, x]) => console.error('    --' + t + ' ← var(' + x + ') — lire ' + x + ' directement'));
 }
+/* A1450 : la rampe vit dans le contrat (PRIMITIVES.gris : j0-j8 le jour, n0-n8 la nuit). */
 const RAMPE = {
-  jour: ['#ffffff', '#f4f5f7', '#eceef1', '#dfe3e8', '#c3ccd6', '#828c98', '#5b6472', '#1d232b', '#14181d'],
-  nuit: ['#0d0f13', '#14181e', '#1e232b', '#2c313a', '#39414c', '#333b47', '#6b7480', '#9aa5b3', '#e6eaf0'],
+  jour: Object.entries(PRIMITIVES.gris).filter(([k]) => k[0] === 'j').map(([, v]) => v),
+  nuit: Object.entries(PRIMITIVES.gris).filter(([k]) => k[0] === 'n').map(([, v]) => v),
 };
 const RAMPE_EXEMPT = new Set([
   // Nuit : la matière système ÉCLAIRCIE (#333b47) porte ses propres crans, que la rampe des surfaces n'a pas —

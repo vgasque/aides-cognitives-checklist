@@ -10,6 +10,33 @@ Dossier **hors app** : rien ici n'est servi par la PWA (absent d'`ASSETS` dans `
 
 ---
 
+## 0. Le contrat de design — la seule source (A1450-A1456)
+
+- **`contrat.mjs`** — LE contrat : règles, primitives (valeurs brutes), rôles (les tokens de
+  l'app, qui ne lisent qu'une primitive), composants (qui ne lisent que des rôles), échelles
+  fermées. Tout garde-fou de design le LIT ; aucun ne recopie plus une constante. Sa tête porte la
+  procédure « tout revoir à zéro ».
+- **`contrat-lib.mjs`** — lecture commune (projection des rôles, blocs de tokens d'`index.html`,
+  empreinte du contrat, génération de `LANGAGE.md`).
+- **`contrat-sync.mjs`** — réécrit sur place les VALEURS des tokens de `:root`, du sombre et de la
+  recopie d'impression d'après le contrat (`--voir` pour regarder d'abord). N'ajoute ni ne retire
+  aucun token : un rôle neuf s'écrit à la main, à sa place, avec son commentaire, PUIS dans `ROLES`.
+- **`LANGAGE.md`** (et `ds/LANGAGE.md`) — le langage, GÉNÉRÉ par `npm run design:build` ;
+  `check-contrat` échoue s'il diffère du contrat. Ne pas l'éditer.
+- **`references/`** — douze captures de référence (accueil, aide, session, Moi ; téléphone et
+  bureau ; clair et sombre) et `manifeste.json`, liées à l'empreinte du contrat :
+  `node design/reference.mjs` compare l'app aux références (pixel à pixel),
+  `node design/reference.mjs --maj` les réécrit — obligatoire quand le contrat change.
+- **`cliquets.json`** — la dette mesurée (rayons écrits en chiffres, matières recopiées, états
+  manquants, cliquables sans survol) : elle ne peut que baisser (`--maj` l'abaisse).
+
+Un autre chantier AJOUTE un token : l'écrire dans `index.html` (`:root` et, s'il change la nuit,
+le sombre), puis l'entrée de `ROLES` dans `contrat.mjs` (une référence `famille.nom`, la primitive
+ajoutée si sa valeur est neuve, ou `D(expr, motif)` pour un dérivé), puis `npm run design:build`
+et `node design/reference.mjs --maj`. `npm run check` dit précisément ce qui manque.
+
+---
+
 ## 1. `ds/` — le design system généré
 
 - `build.mjs` — génère `ds/` en **extrayant** tokens, `PALETTE` et CSS réels d'`index.html`
@@ -23,7 +50,9 @@ Dossier **hors app** : rien ici n'est servi par la PWA (absent d'`ASSETS` dans `
 - `ds/` — sortie générée : **21 fiches HTML** (Fondations + Composants ; chaque fiche montre les
   deux thèmes et embarque le CSS complet, ce qui la rend **autonome** — c'est voulu, l'outil
   distant les lit isolément), `tokens/tokens.css`, et `GUIDELINES.md`.
-- `ds/GUIDELINES.md` — **rédigé à la main**, seul fichier de `ds/` à éditer. ⚠ **Aucun script
+- `ds/GUIDELINES.md` — **rédigé à la main**, seul fichier de `ds/` à éditer (sa partie
+  normative — tokens, échelles, composants — a désormais sa version générée et vérifiée,
+  `LANGAGE.md`, A1454 ; GUIDELINES ne garde que la prose d'usage). ⚠ **Aucun script
   ne le régénère, donc rien ne signale sa péremption** : il est resté à la v4.34 pendant vingt et
   une versions, puis à la v4.55 pendant tout le chantier v5, décrivant trois surfaces supprimées.
   À relire à chaque lot qui touche une surface — c'est sa seule protection. Il RESTE dans `ds/` :

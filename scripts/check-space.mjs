@@ -11,6 +11,7 @@
    plus d'1 px, ce qui la rend vérifiable par les harnais existants (cibles de 44, rangées de 71,
    budgets d'écran) plutôt que par relecture. */
 import { readFileSync } from 'node:fs';
+import { ECHELLES, REGLES, ROLES, PRIMITIVES } from '../design/contrat.mjs';   // A1450 : les échelles viennent du contrat de design
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 /* ⚠ LES COMMENTAIRES SONT NEUTRALISÉS AVANT MESURE (v5.0.3) — le contrôle les lisait, et la
    feuille CITE ses propres déclarations à longueur de commentaires doctrinaux. Un `column-gap:8px`
@@ -23,7 +24,7 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const brut = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
 const css = brut.replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, ' '));
 
-const ECHELLE = [0, 1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 56, 64, 72, 96];
+const ECHELLE = ECHELLES.espacements;   // A1450 : déclarée dans design/contrat.mjs
 const PROPS = /\b(padding|margin|gap|row-gap|column-gap|padding-top|padding-right|padding-bottom|padding-left|margin-top|margin-right|margin-bottom|margin-left)\s*:\s*([^;}]+)/g;
 /* EXEMPTIONS — nommées par leur sélecteur et MOTIVÉES (patron `check-type`). */
 const EXEMPT = [

@@ -13,14 +13,16 @@
    les animations qui suivent une HORLOGE ou qui SIGNALENT (alarme, pouls, repère qui clignote, appui maintenu) : leur
    durée est leur sens. */
 import { readFileSync } from 'node:fs';
+import { ECHELLES, REGLES, ROLES, PRIMITIVES } from '../design/contrat.mjs';   // A1450 : les échelles viennent du contrat de design
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>')).replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '));
 const base = html.slice(0, html.indexOf('<style>')).split('\n').length;
-const DUR = /^var\(--dur-[123]\)$/, EASE = /^var\(--ease-(out|pop)\)$/;
+/* A1450 : les durées et les courbes sont les rôles que le contrat nomme (ECHELLES.durees, ECHELLES.courbes). */
+const alt = l => l.map(n => n.replace(/[-]/g, '\\-')).join('|');
+const DUR = new RegExp('^var\\((' + alt(ECHELLES.durees) + ')\\)$'), EASE = new RegExp('^var\\((' + alt(ECHELLES.courbes) + ')\\)$');
 /* Les animations qui ne sont pas des entrées : horloge (minuteur, battement, vie d'un accusé, appui maintenu, chargement)
    ou signal (alarme, pouls d'état, éclair d'un repère, invitation à toucher). */
-const SIGNAUX = new Set(['alarmPulse', 'sd-ring', 'spin', 'accSpin', 'accPulse', 'bootLate', 'cdBeat', 'tLife', 'holdfill',
-  'sldot', 'pulse', 'toastPulse', 'fl', 'sf', 'foldSpot', 'revFl', 'moOpen', 'wtOk', 'ovBump', 'grabWake']);
+const SIGNAUX = new Set(ECHELLES.animationsLibres);   // A1450 : la liste vit dans le contrat
 const fautes = [];
 const ligneDe = i => base + css.slice(0, i).split('\n').length - 1;
 const re = /(?<![-\w])transition(-duration|-timing-function|-delay)?\s*:\s*([^;}]+)/g;
@@ -86,7 +88,7 @@ if (fautes.length) {
   console.error('✗ check-motion : ' + fautes.length + ' transition(s) ou animation(s) hors de l’échelle du mouvement (A1087, A1343)');
   for (const [l, p, why] of fautes) console.error('  index.html:' + l + '  ' + p + '  — ' + why);
   console.error('  Durées : var(--dur-1) 120 ms · var(--dur-2) 200 ms · var(--dur-3) 300 ms. Courbes : var(--ease-out), var(--ease-pop).');
-  console.error('  Une animation qui suit une horloge ou qui signale s’ajoute à SIGNAUX (scripts/check-motion.mjs), avec sa raison.');
+  console.error('  Une animation qui suit une horloge ou qui signale s’ajoute à ECHELLES.animationsLibres (design/contrat.mjs), avec sa raison.');
   process.exit(1);
 }
 console.log('✓ check-motion : transitions et ' + nAnim + ' animation(s) d’entrée sur l’échelle (3 durées, 2 courbes)');

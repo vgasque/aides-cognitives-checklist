@@ -28,6 +28,7 @@
  *     l'échantillon de l'échelle que l'utilisateur règle : leur écart est l'information.
  */
 import { readFile } from 'node:fs/promises';
+import { ECHELLES, REGLES, ROLES, PRIMITIVES } from '../design/contrat.mjs';   // A1450 : les échelles viennent du contrat de design
 
 const ROOT = decodeURIComponent(new URL('../', import.meta.url).pathname);
 
@@ -41,14 +42,17 @@ const ROOT = decodeURIComponent(new URL('../', import.meta.url).pathname);
 /* A1426 (v6.48, audit T14) — 11 ET 12 FUSIONNENT EN UN SEUL CRAN À 12 px : deux corps à 1 px d'écart ne se lisaient pas
    comme deux niveaux. `--t-cap` vaut 12 px ; le plancher monte (règle 9 : 11 px reste le minimum, l'échelle n'y descend
    plus). Six crans : 12 · 13,5 · 15 · 17,5 · 21 · 24. */
-const PALIERS = [24, 21, 17.5, 15, 13.5, 12];
+const PALIERS = ECHELLES.corps;   // A1450 : déclarée dans design/contrat.mjs (ECHELLES.corps)
 /* Les cinq paliers d'AFFICHAGE (≥ 20 px). Même règle : toute autre valeur se discute ici. */
 /* Plus de seconde bande : `bande` pointe sur la même échelle des deux côtés du seuil. Le nom est
    conservé pour que la lecture du contrôle reste la même. */
 const AFFICHAGES = PALIERS;
 /* Exemptions NOMMÉES par leur sélecteur, avec leur motif. Une exemption anonyme ne vaut rien —
    elle rouvre la porte qu'on vient de fermer. */
-const EXEMPTIONS = [
+/* A1450 — LES EXEMPTIONS VIVENT DANS LE CONTRAT (ECHELLES.corpsExemptions), avec leur motif ; l'historique de chacune
+   reste ci-dessous, en commentaire, pour mémoire. */
+const EXEMPTIONS = ECHELLES.corpsExemptions.map(e => ({ rx: new RegExp(e.rx, e.flags || ''), val: e.val, motif: e.motif }));
+const EXEMPTIONS_HISTOIRE = [
   /* v5.6 : les quatre « A » du sélecteur de taille sont désormais TROIS CRANS DE L'ÉCHELLE
      (12 · 15 · 17,5 — v5.30, maquette v5) — l'échantillon montre le système au lieu d'y faire exception. */
   { rx: /input|textarea|select|\.auth-field|\.tg-row|\.join-sel|coarse/i, val: 16,
@@ -145,7 +149,7 @@ while ((m = rx.exec(css))) {
    `audit-doctrine`.
    BAISSER LE PLAFOND est la façon normale de faire descendre la dette : traiter un gisement de
    11 px (une méta, une rangée), constater le nouveau compte, et reposer PLANCHER_MAX dessus. */
-const PLANCHER = 11;
+const PLANCHER = REGLES.plancherTypo;
 /* 169 -> 166 (v5.0.0, audit) : la passe inverse de `check-classes` a fait tomber dix règles mortes,
    dont trois au plancher (`.ph-chip`, `.pl-cxh`, `.pl-bl2`). Trois déclarations de moins qui ne
    coûtent rien à personne — du CSS que plus aucun gabarit n'émettait. On repose donc le cliquet
@@ -162,7 +166,7 @@ const PLANCHER = 11;
    (A15), une étiquette de zone du rail. 171 -> 174 : l'en-tête de la carte de bloc passe de la
    pastille numérotée à l'ÉTIQUETTE « BLOC n » + compte (maquette) — trois déclarations, et elles
    REMPLACENT du chrome au lieu de s'y ajouter. */
-const PLANCHER_MAX = 177;
+const PLANCHER_MAX = ECHELLES.plancherMax;   // A1450 : le cliquet vit dans le contrat (177 à l'entrée en vigueur)
 const auPlancher = (css.match(/font-size:\s*11px/g) || []).length;
 
 if (!fautes.length && auPlancher > PLANCHER_MAX) {
