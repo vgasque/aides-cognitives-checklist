@@ -8410,7 +8410,7 @@ for (const cas of ['admin','demandeur','ancien']) {
     out.vue={tab:state.homeTab,admView:!!document.getElementById('admView'),moi:(document.querySelector('.home-side [data-navme]')||{}).getAttribute?.('aria-current')||null,niveaux:_hViewLevels()};
     const R=()=>document.getElementById('admView');
     out.todo={comptes:R().querySelectorAll('[data-admst]').length,biblio:R().querySelectorAll('[data-libreq]').length,calme:!!R().querySelector('.adm-calm')};
-    out.note=[...R().querySelectorAll('.adm-note')].map(n=>n.textContent).join(' | ');
+    out.note=[...R().querySelectorAll('.adm-note,.adm-emp')].map(n=>n.textContent).join(' | ');   // A1405 : un réglage absent du serveur est un état vide `.adm-emp`
     out.comptes=R().querySelectorAll('[data-admuser]').length;
     out.libs=[...R().querySelectorAll('[data-admlib]')].map(b=>b.textContent);
     /* Règles : la création à trois choix et l'interrupteur de validation, tous deux CONFIRMÉS avant tout envoi. */
@@ -8419,7 +8419,9 @@ for (const cas of ['admin','demandeur','ancien']) {
     out.rgListe=[...R().querySelectorAll('[data-admrg]')].filter(b=>b.dataset.admrg).map(b=>b.dataset.admrg).join(',');out.rgEtats=[...R().querySelectorAll('[data-admrg] .mm-sub')].map(x=>x.textContent).join(' | ');
     admRg('bib');await __acCalme(150);
     out.regle=R().querySelectorAll('[data-libmode]').length;
-    out.regleNote=(R().querySelector('.adm-note')||{}).textContent||'';
+    out.regleNote=(R().querySelector('.adm-note,.adm-emp')||{}).textContent||'';
+    /* A1405 : le chemin du fichier SQL n'est plus lu à découvert — il vit derrière « Voir la marche à suivre ». */
+    {const e=R().querySelector('.adm-emp');if(e){const c=e.cloneNode(true);c.querySelector('details')?.remove();out.regleVu=c.textContent;out.regleRepli=!!e.querySelector('details summary');}}
     const ap=R().querySelector('[data-libmode="approved"]');
     if(ap){ap.click();await __acCalme(150);const ask=R().querySelector('.adm-ask');out.ask=!!ask&&/Tout compte approuvé/.test(ask.textContent);
       R().querySelector('[data-admno]').click();await __acCalme(100);}
@@ -8467,7 +8469,7 @@ for (const cas of ['admin','demandeur','ancien']) {
     t('sans le droit : « Demander une bibliothèque… », ses demandes annulables, pas de porte d’Administration', !r.peut&&/Demander une bibliothèque/.test(r.porte)&&r.attente&&r.porteAdm===null, JSON.stringify(r));
     t('… la MÊME fenêtre, en mode demande (garde-fou sans invité)', r.titre==='Demander une bibliothèque'&&/Envoyer la demande/.test(r.cta0)&&!r.coll0&&/Demander quand même/.test(r.cta)&&r.coll1, r.titre+' | '+r.cta0+' | '+r.cta);
   } else {
-    t('serveur antérieur : repli sur « administrateur seul », Administration dit de rejouer le schéma (comptes et règle)', r.peut===true&&r.regle===0&&/schema\.sql/.test(r.note)&&/schema\.sql/.test(r.regleNote), JSON.stringify(r));
+    t('serveur antérieur : repli sur « administrateur seul », Administration dit de rejouer le schéma (comptes et règle)', r.peut===true&&r.regle===0&&/schema\.sql/.test(r.note)&&/schema\.sql/.test(r.regleNote)&&/Pas encore disponible/.test(r.regleVu||'')&&!/schema\.sql/.test(r.regleVu||'')&&r.regleRepli, JSON.stringify(r));   // A1405 : dit en mots d'établissement, le fichier derrière un repli
   }
   await page.close();
 }

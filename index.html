@@ -327,7 +327,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f4f5f7">
-<!-- A370 : barre d’état iOS « black-translucent », UNE SEULE fois (le contenu passe sous l’heure, l’app peint la zone sûre elle-même). Le style « default » d’A368 n’a JAMAIS été en vigueur : une seconde balise black-translucent, plus bas dans le <head>, l’emportait — retirée ici. Contre le verre flou d’iOS 27, c’est le SOL opaque fixé sous l’heure (body::before, § chrome étroit) qui compte : WebKit sonde le bord haut (LocalFrameView::fixedContainerEdges — un fixé opaque ≥ 90 % de large, > 10 px de haut) et, s’il en trouve un, colore la bande de l’heure de sa couleur au lieu de la flouter. -->
+<!-- A370 : barre d’état iOS « black-translucent », UNE SEULE fois (le contenu passe sous l’heure, l’application peint la zone sûre elle-même). Le style « default » d’A368 n’a JAMAIS été en vigueur : une seconde balise black-translucent, plus bas dans le <head>, l’emportait — retirée ici. Contre le verre flou d’iOS 27, c’est le SOL opaque fixé sous l’heure (body::before, § chrome étroit) qui compte : WebKit sonde le bord haut (LocalFrameView::fixedContainerEdges — un fixé opaque ≥ 90 % de large, > 10 px de haut) et, s’il en trouve un, colore la bande de l’heure de sa couleur au lieu de la flouter. -->
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!-- Referrer-Policy en <meta> : c'est le SEUL des cinq en-têtes de `_headers` qui ait un
      équivalent balise, donc le seul récupérable là où `_headers` est ignoré (GitHub Pages,
@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-W0oxZpHMILOhzlNsIDln7OUYt7SHGQ9Z1Go4YOoXWWQ='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-riX5H61pdg7b/SloJmQdAMttoZvxTkO/qNNgx3oj7wY='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -745,20 +745,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* Pastilles de choix (fenêtre Compte) : mêmes teintes, sélection = anneau (pattern .sw). */
   /* Vocabulaire du journal (v4.52.0) — édité à froid, dans la fenêtre Compte. Champs à 16 px :
      sous ce seuil, Safari iOS zoome au focus et les taps se perdent (règle 9). */
-  /* Bascule de l'historique : un interrupteur d'ÉTAT (« synchronisé / sur cet appareil »), pas un
-     sélecteur segmenté — les deux valeurs ne sont pas des modes pairs, l'une est la négation de
-     l'autre (doctrine v4.25.0). */
-  /* v4.77.0 : une LIGNE de réglage (libellé à gauche, contrôle à droite), plus un bouton pleine
-     largeur qui empruntait la forme d'une ACTION pour porter un état. Pastille + MOT, jamais la
-     couleur seule ; le vert `--ok` est le registre CONFIRMATION quand c'est « Oui ». */
-  .ss-tog{flex:none;min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;
-    border:1px solid var(--line-strong);border-radius:12px;background:var(--work);color:var(--ink);
-    font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer}
-  .ss-tog .ss-dot{width:9px;height:9px;border-radius:50%;background:var(--line-strong);flex:none}
-  .ss-tog:hover{background:var(--amb-2)}
-  .ss-tog:focus-visible{outline:2px solid var(--act);outline-offset:2px}
-  .ss-tog.on{background:var(--ok-soft);border-color:var(--done-line);color:var(--ok)}
-  .ss-tog.on .ss-dot{background:var(--ok)}
+  /* Bascule de l'historique : un interrupteur d'ÉTAT (« synchronisé / sur cet appareil »), pas un sélecteur segmenté —
+     les deux valeurs ne sont pas des modes pairs, l'une est la négation de l'autre (doctrine v4.25.0). A1397 : c'est
+     l'interrupteur de l'app (`.tg-sw`, comme « Veille et IA ») ; le bouton « Non » à pastille (`.ss-tog`, `.ss-dot` — PURGÉES) se
+     lisait comme une réponse à donner. */
   #ssLbl{flex:1 1 0;min-width:0}   /* lot 4 : à 346 px, le libellé gardait sa largeur entière et repoussait « Non » sous lui ; il passe à la ligne, le contrôle reste à droite (36 → 40, A1088) */
 
   .tg-list{display:grid;gap:8px;margin-bottom:8px}
@@ -2785,6 +2775,22 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .invite-row select:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   @media (pointer:coarse){.mem-act select,.invite-row select{min-height:44px}}   /* lot 4, A1088 : 40 au bureau, 44 au doigt (42 et 37 mesurés) */
   .roles-caption{font-size:var(--t-cap);color:var(--ink-2);margin:0 0 14px;line-height:1.45}
+  /* A1401 (M8) — « GÉRER LA BIBLIOTHÈQUE » SE LIT COMME UNE LISTE : une carte groupée par section, des rangées de 52 px à
+     filets (le patron des groupes de « Moi », A1293), l'adresse en 15/600 sur une ligne. Le rôle est une VALEUR à droite
+     (13,5/600, gris, un chevron dessiné) : le <select> reste — même geste, même accessibilité —, sans son cadre. Deux
+     cadres emboîtés par rangée et un champ de saisie par personne donnaient le poids d'un formulaire. */
+  #membersModal .mem-list{display:block;margin-bottom:12px;padding:0 12px;background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);overflow:hidden}
+  #membersModal .mem-list>.empty-line{margin:0;padding:14px 0}
+  #membersModal .mem-row{min-height:52px;padding:6px 0;border:0;border-radius:0;background:none}
+  #membersModal .mem-row+.mem-row{border-top:1px solid var(--work-line)}
+  #membersModal .mem-email{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;word-break:normal;font-size:var(--t-item);font-weight:600}
+  #membersModal .mem-act .ro-badge{padding:0;background:none;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
+  .mem-sel{position:relative;display:inline-flex;align-items:center;color:var(--ink-2)}
+  .mem-sel::after{content:"";position:absolute;right:6px;top:50%;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg)}   /* le chevron des dépliants (A1293), SOUS le <select> transparent : le toucher va au champ */
+  #membersModal .mem-act .mem-sel select{position:relative;z-index:1;appearance:none;-webkit-appearance:none;padding:0 24px 0 6px;border:0;background:none;color:inherit;font-family:inherit;font-size:var(--t-body);font-weight:600;cursor:pointer;text-align:right}
+  @media (pointer:coarse){#membersModal .mem-act .mem-sel select{font-size:16px}}   /* règle 9 : sous 16 px, Safari iOS zoome au focus */
+  #membersModal .mem-act .mem-sel select:hover{color:var(--ink)}
+  #membersModal .mem-act .mem-sel select:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:var(--r-1)}
   /* Spinner discret (chargements RÉSEAU uniquement — le local est synchrone, pas de skeleton). */
   .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--act);border-radius:50%;vertical-align:-2px;margin-right:6px;animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
@@ -3880,6 +3886,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   span.su-tx{cursor:default}
   .su-l{font-size:var(--t-item);font-weight:600;line-height:1.3}.su-l.p1{font-weight:800}
   .su-row.done .su-l{color:var(--ink-2);text-decoration:line-through}
+  /* A1398 : le type au-dessus de la tâche (« À revoir »), la tâche bornée à trois lignes ; la case et le crayon sur la
+     première ligne de la tâche (sous le type). */
+  .su-ty{font-size:var(--t-meta);font-weight:700;line-height:1.3;color:var(--ink-2);overflow-wrap:anywhere}
+  .su-l.su-l3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+  .su-l.su-l3.p1{font-weight:700}
+  .su-row.su-hty>.su-ck,.su-row.su-hty>.su-ed{align-self:flex-start;margin-top:calc(var(--t-meta) * 1.3 + 2px)}
   .su-e{font-size:var(--t-meta);font-weight:700;color:var(--ink)}
   .su-s{font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   .su-late{color:var(--warn);font-weight:700}
@@ -3942,7 +3954,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .vl-t:hover{text-decoration:underline}
   .vl-t:focus-visible,.vl-a:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:var(--r-2)}
   .vl-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
-  .vl-acts .linkbtn{margin-left:0;min-height:32px}   /* sans retrait : à la ligne (texte agrandi), « Écarter » s'aligne sur « Lu » */
+  /* A1400 (M10, applique A946 à la rangée) : « Écarter » à droite, à l'écart, en gris sur une cible de 40 px — le bleu d'action
+     désignait le rejet, collé à 8 px de « À confronter ». Les deux boutons de la rangée perdent leur ombre (dix rangées). */
+  .vl-acts .linkbtn{margin-left:auto;min-height:40px;padding:0 12px;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
+  .vl-acts .btn.sm{box-shadow:none}
   .vl-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 4px 0}
   .vl-a{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;padding:0 4px;font-size:var(--t-body);font-weight:700;color:var(--act);text-decoration:none}   /* A945 : soulignée au survol seulement, comme .linkbtn (A913 : un lien souligné d'office ne répondait pas) */
   .vl-ed{display:flex;align-items:center;gap:12px}.vl-ed>.su-s{flex:1;min-width:0}.vl-ed>.btn{flex:none}   /* A881 */
@@ -4017,6 +4032,22 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ap-tx{flex:1;min-width:0;font-size:var(--t-item);font-weight:600;line-height:1.3;overflow-wrap:anywhere}
   .ap-st>.su-late,.ap-st>.ap-ok{flex:none;font-size:var(--t-meta);white-space:nowrap}
   .ap-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:16px 0 0}
+  /* A1394 (amende A866) — LA TÊTE D'UNE SÉANCE. Le compte à droite en chiffres tabulaires, une barre d'un segment par
+     exercice (fait en gris, courant en bleu d'action, à venir au filet), le nom de l'élément en petit au-dessus du
+     contexte ; la question au corps d'une étape forte, le blanc à 44 px, « Vérifier » seul sur toute la largeur. Le
+     récit d'un cas (`.ap-cas`) garde son corps de lecture. Pendant la séance, la page tait son titre et son sélecteur. */
+  .sv-page.sv-run :is(h1.pg-ttl,h2.hv-title,.sv-lieu){display:none}
+  .ap-num{flex:none;font-size:var(--t-body);font-weight:700;line-height:1;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ap-prog{display:flex;gap:4px;margin:4px 0 16px}
+  .ap-prog i{flex:1;height:4px;border-radius:999px;background:var(--line-strong)}
+  .ap-prog i.f{background:var(--ink-3)}
+  .ap-prog i.c{background:var(--act)}
+  .ap-el{margin:0 0 2px;font-size:var(--t-meta);font-weight:600;line-height:1.3;color:var(--ink-2);overflow-wrap:anywhere}
+  .ap-run .ap-q:not(.ap-cas){font-size:var(--t-step-l);font-weight:700;line-height:1.3;letter-spacing:-.01em}
+  .ap-run .ap-fq{font-size:var(--t-step);hyphens:manual}   /* le terme « en face » tient dans sa demi-colonne : au corps d'une étape, coupé aux espaces seulement */
+  .ap-run .ap-q:not(.ap-cas,.ap-fq){margin:8px 0 16px}
+  .ap-run .ap-in{min-height:44px}
+  .ap-run .ap-foot>.btn.primary:only-child{flex:1 1 100%;min-height:56px}
   /* A854 — L'IA PAR COPIER-COLLER. Rien à elle que : la demande montrée (`.ia-pre`, en mono — c'est du texte à copier),
      la rangée du bouton « Copier » et de son accusé (`.ia-row`), l'erreur de lecture (`.ia-err`), et la note que l'IA
      a écrite (`.ia-note`, toujours en gris et précédée de « Selon l'IA » : ce n'est pas votre texte). */
@@ -8454,11 +8485,15 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      `--amb-2` (recessed) et non `--work` : la carte est POSÉE DANS la fenêtre, elle ne
      s'en détache pas — c'est un groupement, pas une élévation. */
   .acct-card{background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);box-shadow:var(--shadow-work);padding:12px 12px 12px;margin-bottom:10px}
-  .acct-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-  /* Le TAMPON de la v4.5, conservé : « Se déconnecter » ne touche jamais le bouton le plus tapé
-     de la fenêtre — un tap trop bas ne doit pas déconnecter. Il prend sa propre ligne. */
-  .acct-acts .acct-out{grid-column:1 / -1;margin-top:10px}
-  .acct-acts>.btn:first-child:nth-last-child(2){grid-column:1 / -1}   /* A990 : « Exporter » est dans « Données » — « Synchroniser » prend la rangée */
+  /* Le TAMPON de la v4.5, conservé : « Se déconnecter » ne touche jamais le geste le plus fait de la page — un tap trop
+     bas ne doit pas déconnecter. A1402 : la carte du compte porte la rangée « Synchroniser maintenant » (l'heure à
+     droite) ; la sortie est un groupe à part, 20 px plus bas, après la phrase sur « Perso » (`.acct-acts` purgée). */
+  .acct-idc>.auth-card-in{margin:0;padding:8px 0}
+  .acct-idc .acct-sync .mm-lb{color:var(--act)}
+  .acct-idc .acct-sync[disabled] .mm-lb{color:var(--ink-2)}
+  .acct-outg{margin-top:20px}
+  .acct-outg .acct-out{justify-content:center;min-height:52px}
+  .acct-outg .acct-out .mm-tx{flex:0 1 auto;text-align:center}
   .acct-promise{margin:0 2px 4px}
   /* « Sur cet appareil » : une LIGNE, pas trois tuiles. La v4.56.3 les avait rendues neutres
      (P3-1 : `--primary-soft` est la teinte des boutons tonals, de la lecture seule s'y donnait
@@ -8487,6 +8522,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      ligne. */
   .set-row .accent-row{flex:0 1 auto;min-width:0;max-width:100%;padding:6px 0}   /* A426 : l'anneau de la pastille choisie (4 px + ×1,08) a sa place, la rangée ne touche plus le bord */
   .set-row:has(>.accent-row){padding-block:8px}
+  /* A1396 — DES RÉGLAGES GROUPÉS : une carte, des rangées à filets (la carte de chaque réglage, à 12 px d'écart, se lisait
+     comme autant de fiches). La rangée perd sa carte ; la marge et le filet passent au groupe. */
+  .set-grp{margin-bottom:6px;background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);box-shadow:var(--shadow-work);overflow:hidden}
+  .set-grp>.set-row{margin:0;border:0;border-radius:0;box-shadow:none;background:none}
+  .set-grp>.set-row+.set-row{border-top:1px solid var(--work-line)}
   .auth-card-in{display:flex;align-items:center;gap:12px;margin-bottom:4px}
   .auth-avatar{width:44px;height:44px;border-radius:var(--r-3);background:var(--primary-soft);color:var(--act);display:flex;align-items:center;justify-content:center;font-size:var(--t-step);font-weight:800;flex:none}
   .auth-id{min-width:0}
@@ -8608,6 +8648,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .adm-urow+.adm-urow,.acct-card>.adm-urow~.mem-row{border-top:1px solid var(--work-line)}
   .adm-urow small{display:block;font-size:var(--t-meta);color:var(--ink-2)}
   .adm-urow>span:first-child{flex:1 1 200px;min-width:0}
+  /* A1406 : la rangée d'un quota — le libellé et sa ligne à gauche, le champ à droite, blanc, chiffres alignés à droite. */
+  .adm-qrow{flex-wrap:nowrap}
+  .adm-qrow>span:first-child{flex:1 1 auto;font-weight:600}
+  .adm-qrow>input.adm-qin{flex:0 0 96px;width:96px;margin:0;border:1px solid var(--ctl-line);background:var(--work);text-align:right;font-variant-numeric:tabular-nums}
+  .adm-more-d{margin:4px 4px 0}
   .acct-list .mem-row{padding:6px 0;border:0;border-radius:0;background:none}
   .acct-list .mem-row+.mem-row{border-top:1px solid var(--work-line)}
   .adm-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:16px;align-items:start}
@@ -8661,6 +8706,18 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .adm-note{display:flex;gap:10px;align-items:flex-start;margin:0;padding-top:12px;border-top:1px solid var(--line);font-size:var(--t-meta);line-height:1.45;color:var(--ink-2)}
   .adm-note>svg{flex:none;margin-top:1px}
   .adm-hint{margin:8px 4px 0;font-size:var(--t-meta);line-height:1.45;color:var(--ink-2)}
+  /* A1405 : l'état « pas encore disponible » d'Administration — un cadre tireté, ce qui manque, qui peut y remédier, et la
+     consigne technique derrière un bouton. */
+  .adm-emp{display:grid;justify-items:center;gap:8px;margin:12px 0 0;padding:24px 20px;border:1px dashed var(--line-strong);border-radius:var(--r-4);text-align:center;color:var(--ink-2)}
+  .adm-emp>svg{color:var(--ink-3)}
+  .adm-emp>b{font-size:var(--t-item);font-weight:700;color:var(--ink)}
+  .adm-emp>span{max-width:34ch;font-size:var(--t-body);line-height:1.45}
+  .adm-emp-d{display:grid;justify-items:center;margin-top:4px}
+  .adm-emp-d>summary{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--ctl-line);border-radius:var(--r-3);background:var(--work);font-size:var(--t-body);font-weight:700;color:var(--ink);cursor:pointer;list-style:none}
+  .adm-emp-d>summary::-webkit-details-marker{display:none}
+  .adm-emp-d>summary:hover{background:var(--amb-2)}
+  .adm-emp-d>summary:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .adm-emp-d>p{margin:10px 0 0;font-size:var(--t-meta);line-height:1.45;overflow-wrap:anywhere}
   .adm-sh+.adm-hint{margin:-4px 4px 8px}
   .acct-list>.adm-hint{margin:8px 0}
   /* A478-A479 : Refuser · Créer au bout de la rangée, et le bandeau qui CONFIRME une règle (A481). */
@@ -8690,8 +8747,20 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A1082 : la fenêtre « Moi » d'une aide porte la même racine ; son retour « ‹ Moi » est dans le corps. */
   #authBody>.adm-back{margin:0 0 10px}
   .me-sh{margin:0 4px 12px}
+  /* A1395 — AU BUREAU, DEUX VOLETS (≥ 1 200 px de mise en page : `meDeux`, palier `zw1200`). La page passe à 912 px dans
+     la colonne de 960 ; la racine à gauche sur 300 px, sans ses valeurs (elles se lisent à droite), la section ouverte
+     teintée du bleu d'action ; la section à droite, titrée en 17,5/800. */
+  .home-main>.hv-page.me-2p{max-width:912px}
+  .me-2{display:grid;grid-template-columns:300px minmax(0,580px);gap:32px;align-items:start}
+  .me-l>.me-grp:first-child{margin-top:0}
+  .me-l .me-v{display:none}
+  .me-l .mm-row.me-on{background:color-mix(in srgb,var(--act) 10%,transparent)}
+  .me-l .mm-row.me-on .mm-lb{color:var(--act);font-weight:700}
+  .me-l .me-ver{text-align:left;padding-left:4px}
+  .me-h{margin:0 4px 12px;font-size:var(--t-step);font-weight:800;line-height:1.2;color:var(--ink)}
+  .me-r>.adm-back{margin-top:-8px}
   #meAdmSlot{margin-top:12px}#meAdmSlot .adm-door{margin:0}
-  .me-v{flex:none;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
+  .me-v{flex:0 100 auto;min-width:0;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}   /* A1407 : la valeur cède AVANT le libellé (rétrécissement cent fois plus fort) : le libellé ne se coupe à la syllabe (A1114) que si la valeur n'a plus rien à rendre */
   .me-grp :is(.mm-sub,.mm-lb){white-space:normal;overflow-wrap:anywhere;hyphens:auto}   /* A1114 : … et un mot plus long que la colonne se coupe à la syllabe (« Affichage » à 320 px et 130 %), jamais « Affich… » */   /* une sous-ligne de la racine se lit en entier (comme en Administration) : à 277 px utiles elle passe sur deux lignes, jamais « … » */
   .me-av{width:36px;height:36px;border-radius:var(--r-2);font-size:var(--t-body)}
   .me-id{min-height:56px}
@@ -8996,6 +9065,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A704 : le sélecteur segmenté de l'app (`.seg`, pastille glissante) ; libellés sur deux lignes dans la hauteur 44 (cf. `.vs-wrap`). */
   .adm-tseg{flex:1 1 300px;min-width:0}
   .adm-tseg .seg-btn{padding:0 4px;font-size:var(--t-body);line-height:1.2;text-align:center}
+  /* A1407 (complète A1126 au bureau) : dès 900 px de mise en page, le sélecteur prend la largeur de ses mots — crans égaux
+     au plus long, sans césure (« Confir-mer » se coupait avec 320 px libres à gauche) ; il passe sous le libellé si la
+     rangée est trop étroite. La liste à coche du téléphone (sous `zw430`) ne change pas. */
+  html:not(.zw900) .adm-tseg{flex:0 0 auto;max-width:100%}
+  html:not(.zw900) .adm-tseg .seg-btn{padding:0 14px;white-space:nowrap;hyphens:none}
   /* A1126 — CINQ CRANS AU TÉLÉPHONE : UNE LISTE À COCHE. Le segmenté coupait « Confir-mer » au milieu du mot (49 px par
      cran à 320) ; un choix de sécurité se lit en entier. Même DOM, mêmes boutons radio : la grille passe à une colonne, la
      pastille se tait (le glissé aussi : il exige deux crans côte à côte), le cran choisi porte une coche et le bleu d'action. */
@@ -9432,6 +9506,16 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ai-modal.page .cm-list{background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);box-shadow:var(--shadow-work);overflow:hidden;padding:0 12px}   /* v5.39.9 : gouttière de carte (12, celle de `.acct-list`) — pastilles, anneaux et intitulés de la palette touchaient le bord, et l'anneau de la pastille choisie y était coupé */
   @media (min-width:780px){.ai-modal.page .ai-card{max-width:var(--dlg-atelier)}}   /* le gabarit DOCUMENT, pas un quatrième */
   .dlg-480 .ai-x{color:var(--ink-2)}
+  /* A1404 (M15) — CHAQUE FENÊTRE À SA MESURE, sur l'échelle qui existe (A352 : 420 · 480 · 720). Au bureau, six fenêtres
+     du suivi, de Moi et de l'IA mesuraient 720 pour une liste de rangées ou un formulaire de cinq champs courts : la
+     tâche, « Gérer la bibliothèque » (sa classe `dlg-480` perdait contre le gabarit document de `.page`), la corbeille,
+     « Veille et IA », l'écran de la clé. Le texte long (« Prendre en main ») et les ateliers gardent 720. */
+  @media (min-width:780px){:is(#suiviEdModal,#iaSetModal,#membersModal,#trashModal,#iaModal.dlg-std) .ai-card{max-width:var(--dlg-std);box-shadow:var(--shadow-dlg)}
+    #trashModal.vide .ai-card{max-width:var(--dlg-confirm)}}   /* le seuil des fenêtres plein écran du téléphone (cf. `.ai-modal.page`) */
+  #suiviEdModal input[type="date"]{max-width:200px}
+  /* A1403 (M13) : « Supprimer » à gauche du pied, seul, sans bord ni fond — à l'écart d'« Annuler » et « Enregistrer ». Le
+     mot garde le rouge des gestes destructeurs des menus (A1308) ; c'est le seul signe, la forme n'est plus un bouton plein. */
+  #suiviEdFoot>.btn.danger{margin-right:auto;padding-inline:4px;border-color:transparent;background:transparent;box-shadow:none;font-size:var(--t-body)}
   .crt-list{display:grid;gap:10px;grid-auto-rows:1fr;margin-bottom:4px}   /* rangées égales : toutes les cartes = la plus haute */
   /* v5.30 : la carte de TYPE porte un badge 44 px (✓ rempli pour l'aide, ≡ pour le protocole). */
   .crt-badge{width:44px;height:44px;border-radius:var(--r-3);display:grid;place-items:center;font-size:var(--g-cmd);font-weight:800;background:var(--work);border:1px solid var(--work-line);box-shadow:var(--shadow-work)}
@@ -12898,7 +12982,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
        le plus long). Hiérarchie action > statut > métadonnées. -->
   <footer class="tools" id="appFooter">
     <div class="tools-actions">
-    <button class="tlink" id="installBtn"><span class="stg-ic" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6"/><path d="M4 21h16"/></svg></span>Installer l’app</button>
+    <button class="tlink" id="installBtn"><span class="stg-ic" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6"/><path d="M4 21h16"/></svg></span>Installer l’application</button>
     <!-- (« Importer » a déménagé dans le dialogue Créer — méthode « Importer un fichier .json ».) -->
     <!-- « Exporter tout » et la taille du texte vivent désormais dans la fenêtre COMPTE (V5) :
          « Exporter mes données » + sélecteur S/M/L/XL, préférences par utilisateur. -->
@@ -13258,7 +13342,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   <h3 id="welcomeModalTitle" class="wl-t">Les bons gestes, cochés au bon moment.</h3>
   <p class="wl-p">Parcours de crise à cocher, protocoles à relire : vos aides se déroulent avec le chrono et les minuteurs sous les yeux. Hors ligne, sur cet appareil.</p>
   <!-- Ce qui ne se déduit pas de l'usage (J0-D5) : la responsabilité du contenu (§ 2) et la promesse de confidentialité. -->
-  <p class="wl-p wl-p2"><strong>Vous rédigez, vous validez.</strong> L’app ne contient aucun protocole imposé : vous restez responsable du contenu clinique. <strong>Sans compte, rien ne quitte cet appareil.</strong></p>
+  <p class="wl-p wl-p2"><strong>Vous rédigez, vous validez.</strong> L’application ne contient aucun protocole imposé : vous restez responsable du contenu clinique. <strong>Sans compte, rien ne quitte cet appareil.</strong></p>
   <div class="wl-act">
     <button class="btn primary wl-btn" id="welcomeSeed">Découvrir avec 2 exemples</button>
     <!-- A908 : « Me connecter » devient la deuxième porte, et dit qu'elle est facultative — sans ce mot, un bouton plein
@@ -13540,11 +13624,11 @@ function openSpaceDb(name){return new Promise((res,rej)=>{let req;try{req=indexe
   // Un VIEIL onglet encore ouvert bloque la migration de version : on le dit clairement au lieu de
   // laisser le timeout ci-dessous faire retomber EN SILENCE sur le repli KV (bibliothèque qui
   // semblerait vide). L'ouverture reprendra dès que l'autre onglet sera fermé/rechargé.
-  req.onblocked=()=>{try{toast('⚠ Fermez les autres onglets de l’application puis rechargez cette page (mise à jour du stockage en attente).',9000);}catch(e){}};
+  req.onblocked=()=>{try{toast('⚠ Fermez les autres onglets de l’application, puis rechargez cette page.',9000);}catch(e){}};
   req.onsuccess=()=>{const db=req.result;
     // Une FUTURE migration demandée par un autre onglet : on libère la base (sinon c'est nous qui
     // bloquerions) et on invite à recharger.
-    db.onversionchange=()=>{try{db.close();}catch(e){}try{toast('Application mise à jour dans un autre onglet — rechargez cette page.');}catch(e){}};
+    db.onversionchange=()=>{try{db.close();}catch(e){}try{toast('Application mise à jour dans un autre onglet : rechargez cette page.');}catch(e){}};
     res(db);};
   req.onerror=()=>rej(req.error||new Error('idb'));setTimeout(()=>rej(new Error('idb-timeout')),1500);});}
 // Promisification d'une requête IndexedDB : motif unique de TOUTES les méthodes simples d'IDB
@@ -15802,7 +15886,7 @@ function pinBlocked(id){const x=fiches.concat(protocols).find(e=>e.id===id)||[st
 function togglePin(id){const i=pins.indexOf(id);
   if(i<0&&pinBlocked(id)){toast('Un brouillon ne s’épingle pas en accès direct — passez-le à « À relire » ou « Validée ».',5000,true);return;}
   /* A708 : au plafond on REFUSE (comme les collections, A660) — la 51ᵉ épingle chassait la plus ancienne sans un mot. */
-  if(i<0&&pins.length>=50){toast('⚠ 50 éléments au plus en accès direct : retirez-en un d’abord.',6000,true);return;}
+  if(i<0&&pins.length>=50){toast('50 éléments au plus en accès direct : retirez-en un d’abord.',6000,true);return;}
   if(i>=0)pins.splice(i,1);else pins.unshift(id);pins=pins.slice(0,50);
   try{localStorage.setItem(spaceKey('ac-pins'),JSON.stringify(pins));}catch(e){}
   schedulePrefsPush();}   // marque le document perso « à pousser » et programme une synchro
@@ -15862,7 +15946,7 @@ function sanitizeSuiviItem(x){if(!x||typeof x!=='object')return null;sansPiege(x
 function sanitizeSuivi(a){const seen=new Set(),out=[];
   (Array.isArray(a)?a:[]).slice(-SUIVI_MAX).forEach(x=>{const o=sanitizeSuiviItem(x);if(o&&!seen.has(o.id)){seen.add(o.id);out.push(o);}});return out;}
 let suivi=[];try{suivi=sanitizeSuivi(JSON.parse(localStorage.getItem(spaceKey('ac-suivi'))||'[]'));}catch(e){}
-function suiviSave(){try{localStorage.setItem(spaceKey('ac-suivi'),JSON.stringify(suivi));}catch(e){toast('⚠ Stockage saturé : suivi non enregistré.',6000,true);}
+function suiviSave(){try{localStorage.setItem(spaceKey('ac-suivi'),JSON.stringify(suivi));}catch(e){toast('⚠ Plus de place sur cet appareil : suivi non enregistré.',6000,true);}
   if(Auth.signedIn())Sync.schedule();}
 // Visible ici : le perso, et l'équipe des seules bibliothèques dont on est membre (accès retiré → plus rien).
 const suiviVisible=x=>!x.del&&(!x.lib||myLibraries.some(l=>l.id===x.lib));
@@ -15880,8 +15964,10 @@ const suiviOpenOf=ent=>suiviOf(ent).filter(suiviOpen).sort(suiviOrd);
 const suiviEnt=id=>fiches.find(x=>x.id===id&&!x.deletedAt)||protocols.find(x=>x.id===id&&!x.deletedAt)||[state.draft,state.pdraft].find(x=>x&&x.id===id)||null;
 const suiviAuthor=()=>{if(Auth.signedIn()){const u=Auth.user();if(u&&u.email)return u.email;}return '';};
 // Le libellé d'une tâche : « À fusionner avec « Polytrauma — accueil » », « À confronter à RFE 2025 », « À revoir : doses ».
-function suiviTaskLabel(x){const t=x.t,ty=SUIVI_TYPES[t.type]||'Autre',r=t.ref&&suiviEnt(t.ref),cible=r?'« '+(String(r.title||'').trim()||'Sans titre')+' »':t.refTxt;
-  const tete=(t.type==='fusion'||t.type==='confronter')?ty+(cible?' '+cible:'…'):ty;
+function suiviTaskTete(x){const t=x.t,ty=SUIVI_TYPES[t.type]||'Autre',r=t.ref&&suiviEnt(t.ref),cible=r?'« '+(String(r.title||'').trim()||'Sans titre')+' »':t.refTxt;
+  return (t.type==='fusion'||t.type==='confronter')?ty+(cible?' '+cible:'…'):ty;
+}
+function suiviTaskLabel(x){const t=x.t,tete=suiviTaskTete(x);
   return x.body?tete+(t.type==='autre'?' : ':' — ')+x.body:tete;}
 const suiviWho=x=>x.lib?'Équipe · '+(libName(x.lib)||'Bibliothèque'):'Moi';
 /* Écrire : chaque geste pose `at` et `dirty` (la synchro pousse), garde l'historique. PURE quant au tableau. */
@@ -15911,9 +15997,13 @@ function suiviTaskRowHtml(x,o){o=o||{};const can=suiviCanEdit(x),t=x.t,d=t.done;
      texte modifiait et « Ouvrir › » ouvrait, sans que rien ne dise lequel était lequel (audit sur capture, v5.165). */
   const late=suiviLate(x),va=!!o.af&&!!suiviEnt(x.ent),sub=[d?'Fait'+(t.by?' par '+t.by:'')+' le '+suiviDay(t.done):(o.af?'':SUIVI_PRIO[t.prio]),o.af&&!x.lib?'':suiviWho(x)].filter(Boolean).join(' · ');
   const ech=!d&&t.due?(late?`<span class="su-late">△ en retard depuis le ${esc(suiviDue(t.due))}</span>`:esc('△ avant le '+suiviDue(t.due))):'';
-  const tx=`<span class="su-l${t.prio===1&&!d?' p1':''}">${esc(suiviTaskLabel(x))}</span>${o.ent?`<span class="su-e">${esc(suiviEntTitle(x.ent))}${va?'<span aria-hidden="true"> ›</span>':''}</span>`:''}${sub||ech?`<span class="su-s">${esc(sub)}${sub&&ech?' · ':''}${ech}</span>`:''}`;
+  /* A1398 (M6, prolonge A1116) : dans « À faire », le TYPE n'est plus le début du titre — une ligne au-dessus (« À revoir »,
+     « À confronter à « … » »), puis la tâche seule, bornée à trois lignes. Dix rangées ne se lisent plus « À revoir — …,
+     À revoir — … ». Sans précision, le type EST la tâche ; « Autre » ne s'écrit pas. Le nom accessible garde le libellé entier. */
+  const tyL=o.af&&x.body?(t.type==='autre'?'':suiviTaskTete(x)):null;
+  const tx=(tyL?`<span class="su-ty">${esc(tyL)}</span>`:'')+`<span class="su-l${t.prio===1&&!d?' p1':''}${tyL!=null?' su-l3':''}">${esc(tyL!=null?x.body:suiviTaskLabel(x))}</span>${o.ent?`<span class="su-e">${esc(suiviEntTitle(x.ent))}${va?'<span aria-hidden="true"> ›</span>':''}</span>`:''}${sub||ech?`<span class="su-s">${esc(sub)}${sub&&ech?' · ':''}${ech}</span>`:''}`;
   const ck=`<button type="button" class="su-ck${d?' on':''}" data-sudone="${esc(x.id)}" aria-pressed="${d?'true':'false'}" aria-label="${d?'Rouvrir':'Marquer fait'} : ${esc(suiviTaskLabel(x))}"${can?'':' disabled'}>${uiIcon('check',13,{sw:3})}</button>`;
-  if(va)return `<div class="su-row${d?' done':''}">${ck}<button type="button" class="su-tx" data-sugo="${esc(x.ent)}">${tx}</button>`
+  if(va)return `<div class="su-row${d?' done':''}${tyL?' su-hty':''}">${ck}<button type="button" class="su-tx" data-sugo="${esc(x.ent)}">${tx}</button>`
     +(can?`<button type="button" class="su-ed" data-suedit="${esc(x.id)}" aria-label="${esc('Modifier la tâche : '+suiviTaskLabel(x))}">${uiIcon('pen',16)}</button>`:'')+`</div>`;
   return `<div class="su-row${d?' done':''}">${ck}`
     +(can?`<button type="button" class="su-tx" data-suedit="${esc(x.id)}">${tx}</button>`:`<span class="su-tx">${tx}</span>`)
@@ -16001,7 +16091,7 @@ function suiviEdSave(){suiviEdRead();const e=_svEd;
   if(e.k==='task'&&e.type==='fusion'&&!e.ref){toast('Choisissez l’aide ou le protocole avec lequel fusionner.',3500,true);return;}
   const o={id:e.id,ent:e.ent,k:e.k,lib:e.lib||null,body:e.body.trim(),author:e.author||suiviAuthor()};
   if(e.k==='task')o.t={type:e.type,ref:(e.type==='fusion'||e.type==='confronter')?e.ref:'',refTxt:e.type==='confronter'&&!e.ref?e.refTxt.trim():'',prio:e.prio,due:e.due,done:e.old?e.old.t.done:0,by:e.old?e.old.t.by:''};
-  suiviPut(o);suiviEdClose();suiviRepaint();toast(e.old?'Enregistré.':(e.k==='task'?'Tâche ajoutée':'Note ajoutée')+(o.lib?' pour l’équipe.':' — visible par vous seulement.'),3000,true);}
+  suiviPut(o);suiviEdClose();suiviRepaint();toast(e.old?'Enregistré.':(e.k==='task'?'Tâche ajoutée':'Note ajoutée')+(o.lib?' pour l’équipe.':' pour vous.'),3000,true);}
 function suiviEdClose(){_svEd=null;suiviEdModal.classList.remove('on');}
 const suiviEdModal=document.getElementById('suiviEdModal'),suiviModal=document.getElementById('suiviModal'),suiviBlkModal=document.getElementById('suiviBlkModal');
 bindModalDismiss(suiviBlkModal,()=>suiviBlkModal.classList.remove('on'));
@@ -16122,7 +16212,7 @@ function collForget(id){let ch=false;colls.forEach(c=>{const k=c.ids.indexOf(id)
 /* A660 : au plafond de `sanitizeColls`, on REFUSE — la 51ᵉ se créait, puis disparaissait au rechargement. */
 const COLL_MAX=50;
 function collFull(){if(colls.length<COLL_MAX)return false;
-  toast('⚠ '+COLL_MAX+' collections au plus : supprimez-en une avant d’en créer une autre.',7000,true);return true;}
+  toast(COLL_MAX+' collections au plus : supprimez-en une avant d’en créer une autre.',7000,true);return true;}
 function collNew(name,ids){const c={id:uid('k'),name:sstr(name,60).trim()||'Collection',ids:[...new Set(ids||[])].slice(0,300)};
   colls.push(c);colls.sort(collCmp);collsSave();return c;}
 // Les éléments d'une collection qui existent sur l'appareil — les autres sont « indisponibles » (accès perdu, supprimés).
@@ -16244,7 +16334,7 @@ let _veilleCfg0=veilleCfg(veille);
    en le voyant. La date d'un changement est donc l'heure d'ici, ou celle de l'état remplacé plus un — la plus grande. */
 const etatTic=p=>Math.max(Date.now(),(p||0)+1);
 function veilleSave(){const c=veilleCfg(veille);if(c!==_veilleCfg0){_veilleCfg0=c;veille.cu=etatTic(veille.cu);etatDirty('veille');}
-  try{localStorage.setItem(spaceKey(VEILLE_KEY),JSON.stringify(veille));}catch(e){toast('⚠ Stockage saturé : veille non enregistrée.',6000,true);}}
+  try{localStorage.setItem(spaceKey(VEILLE_KEY),JSON.stringify(veille));}catch(e){toast('⚠ Plus de place sur cet appareil : veille non enregistrée.',6000,true);}}
 // Jamais sur un poste partagé (A647) : ni recherche depuis l'ordinateur d'un service, ni état de lecture laissé derrière soi.
 const veilleOn=()=>!linkShared();
 /* A1025 : `veilleOn` dit que la veille EXISTE sur cet appareil ; `veilleActive`, qu'on l'a ACTIVÉE. Tout ce qui envoie
@@ -16757,7 +16847,7 @@ function veilleFxResteHtml(vide){const srcs=Object.keys(VEILLE_FX).filter(veille
 /* A1025 — TANT QUE LA VEILLE N'EST PAS ACTIVÉE, LA PAGE EST UNE CARTE : ce qui partira, le bouton, et la promesse. Ni
    onglets d'état, ni encadrés vides, ni « n élément à régler », ni paragraphe du bas (planche 1, variante A).
    FORMES ÉCARTÉES : B (garder l'envoi d'office et corriger la phrase de la bienvenue), C (attendre une aide validée). */
-function veilleOffHtml(){return `<div class="vl-off"><h3 class="vl-off-t">Suivre ce qui paraît sur vos aides</h3><p class="vl-off-p">L’app interroge PubMed avec les mots du titre de chaque aide (et, pour un protocole à plusieurs sujets, ses titres de sections), et lit les listes de la HAS et de la revue de la SFMU. Le texte de vos aides ne part pas.</p><button type="button" class="btn primary vl-off-b" data-vlact>Activer la veille</button><p class="vl-off-n">Rien n’est envoyé tant que vous n’activez pas.</p></div>`;}
+function veilleOffHtml(){return `<div class="vl-off"><h3 class="vl-off-t">Suivre ce qui paraît sur vos aides</h3><p class="vl-off-p">L’application interroge PubMed avec les mots du titre de chaque aide (et, pour un protocole à plusieurs sujets, ses titres de sections), et lit les listes de la HAS et de la revue de la SFMU. Le texte de vos aides ne part pas.</p><button type="button" class="btn primary vl-off-b" data-vlact>Activer la veille</button><p class="vl-off-n">Rien n’est envoyé tant que vous n’activez pas.</p></div>`;}
 function veilleViewHtml(){if(!veilleActive())return veilleOffHtml();const suivis=veilleSuivis(),regles=suivis.filter(e=>(veilleTermsOf(e)||[]).length),base=veilleFiltre(),F=_vlv.el;
   if(['lire','star','lues','ecart'].indexOf(_vlv.tab)<0)_vlv.tab='lire';
   const T=_vlv.tab,all=T==='lire'?base:veilleFiltre(true);
@@ -16786,7 +16876,7 @@ function veilleViewHtml(){if(!veilleActive())return veilleOffHtml();const suivis
   {const tr=T==='lire'?regles.filter(e=>{const c=veille.ca[e.id];return c&&c.n>25&&(!F||F===e.id);}).slice(0,3):[];
    if(tr.length)h+=`<p class="hint g-note">${tr.map(e=>`«\u00a0${esc(String(e.title||'').trim()||'Sans titre')}\u00a0» : ${veille.ca[e.id].n} parutions depuis sa validation, les 25 plus récentes sont listées.`).join(' ')} Les recommandations sont cherchées à part. Pour resserrer : «\u00a0Réglages\u00a0», puis l’élément.</p>`;}
   h+=(aRegler?`<p class="su-foot"><button type="button" class="linkbtn" data-vlset="els">${nb(aRegler,'élément')} à régler</button></p>`:'')
-    +`<details class="acct-more vl-out" ${foldAttr('vlout')}><summary>Ce qui sort de l’appareil</summary><p class="hint">La recherche envoie à PubMed (NIH, États-Unis) les termes de veille, les numéros d’article cités dans vos sources (à défaut, les mots du titre de l’élément, et les titres de sections d’un protocole à plusieurs sujets), le mot que vous cherchez dans MeSH et l’adresse IP de cet appareil. La HAS et Crossref (revue de la SFMU) ne reçoivent que cette adresse : leurs listes sont les mêmes pour tous. Le texte de vos aides et de vos protocoles ne part pas.</p>${vluOn()&&veilleSuivis().some(e=>e.library)?'<p class="hint">Pour un élément d’une bibliothèque partagée, « Lu », « À confronter » et « Écarter » valent pour ses éditeurs : l’app enregistre l’état de la publication, pas qui l’a lue.</p>':''}</details>`;
+    +`<details class="acct-more vl-out" ${foldAttr('vlout')}><summary>Ce qui sort de l’appareil</summary><p class="hint">La recherche envoie à PubMed (NIH, États-Unis) les termes de veille, les numéros d’article cités dans vos sources (à défaut, les mots du titre de l’élément, et les titres de sections d’un protocole à plusieurs sujets), le mot que vous cherchez dans MeSH et l’adresse IP de cet appareil. La HAS et Crossref (revue de la SFMU) ne reçoivent que cette adresse : leurs listes sont les mêmes pour tous. Le texte de vos aides et de vos protocoles ne part pas.</p>${vluOn()&&veilleSuivis().some(e=>e.library)?'<p class="hint">Pour un élément d’une bibliothèque partagée, « Lu », « À confronter » et « Écarter » valent pour ses éditeurs : l’application enregistre l’état de la publication, pas qui l’a lue.</p>':''}</details>`;
   return h;}
 /* A945 — LA PAGE DE LA VEILLE dans « Veille et IA » (elle était la fenêtre « Réglages de veille ») : les revues, les
    sociétés, chaque élément. SANS SA PAUSE : la veille n'en a qu'une, à la racine de la fenêtre (Active · Pause 7 jours ·
@@ -16942,7 +17032,7 @@ function veilleAddOk(){veilleAddRead();const A=_vlAdd;if(!A)return;const nom=A.n
 function veilleElOpen(id){_vlAdd=null;const e=suiviEnt(id);if(!e)return;const s=veille.els[id];_vlEl={id,m:s?(s.m==='sj'?'auto':s.m):'auto',t:s&&s.m==='man'?s.t.join(', '):'',d:Object.assign(Object.create(null),s&&s.m==='sj'?s.d:{}),n:Object.assign(Object.create(null),s&&s.m==='sj'?s.n:{}),r:Object.assign(Object.create(null),s&&s.m==='sj'?s.r:{})};veilleElRender();veilleElModal.classList.add('on');}
 function veilleElSave(){const E=_vlEl;if(!E)return;const inp=document.getElementById('vlTerms');if(inp)E.t=inp.value;
   const t=E.t.split(',').map(veilleTerm).filter((x,i,l)=>x.length>=2&&l.indexOf(x)===i).slice(0,6);
-  if(E.m==='man'&&!t.length){toast('⚠ Écrivez au moins un terme, ou choisissez « Automatique ».',4000,true);return;}
+  if(E.m==='man'&&!t.length){toast('Écrivez au moins un terme, ou choisissez « Automatique ».',4000,true);return;}
   if(E.m==='off')veille.els[E.id]={m:'off',t:[]};else if(E.m==='man')veille.els[E.id]={m:'man',t};else if(E.d&&Object.keys(E.d).length){const garde=src=>{const m=Object.create(null);Object.keys(src||{}).forEach(k=>{if(Object.prototype.hasOwnProperty.call(E.d,k))m[k]=src[k];});return m;};veille.els[E.id]={m:'sj',t:[],d:Object.assign(Object.create(null),E.d),n:garde(E.n),r:garde(E.r)};}else delete veille.els[E.id];
   veille.elu[E.id]=etatTic(veille.elu[E.id]);   // A1053 : ce choix est daté, il se fusionne seul   // A1044 : automatique, corrigé
   _vlEl=null;veilleElModal.classList.remove('on');veilleSave();veilleRepaint();veilleRun(false);}
@@ -17560,7 +17650,14 @@ function apprExoHtml(x){const st=_ap.st,ctx=x.ctx?`<div class="su-s">${esc(x.ctx
 function apprViewHtml(){
   if(apprLive())return `<div class="empty"><b>Une session est en cours</b>La révision reprend quand elle est terminée.</div>`;
   if(_ap.v==='run'){const x=_ap.exos[_ap.i],e=suiviEnt(_ap.el);if(!x||(!e&&!x.libre)){_ap.v='home';return apprViewHtml();}
-    return `<div class="ap-top"><button type="button" class="linkbtn" data-apquit>Arrêter</button><span class="su-s">${esc(e?String(e.title||'').trim()||'Sans titre':'Cas libre')}${_ap.exos.length>1?' · '+(_ap.i+1)+' sur '+_ap.exos.length:''}</span></div>`+apprExoHtml(x);}   // A958 : « 1 sur 1 » au-dessus d'un cas seul ne comptait rien
+    /* A1394 (amende A866 pour la tête de séance) : la question est ce que l'œil cherche. « Arrêter » à gauche, le
+       compte « 1 / 8 » à droite, une barre d'un segment par exercice (fait, courant, à venir — un compte, pas un
+       score), le nom de l'élément en petit, puis la question au corps d'une étape forte (`.ap-run`). Le grand titre
+       « Suivi » et le sélecteur se taisent pendant la séance (`sv-run`, posé par `apprRunSync`). */
+    const n=_ap.exos.length;
+    return `<div class="ap-run"><div class="ap-top"><button type="button" class="linkbtn" data-apquit>Arrêter</button>${n>1?`<span class="ap-num">${_ap.i+1}\u00a0/\u00a0${n}</span>`:''}</div>`   // A958 : « 1 sur 1 » au-dessus d'un cas seul ne comptait rien
+      +(n>1?`<div class="ap-prog" role="progressbar" aria-label="Exercices" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${_ap.i+1}">${_ap.exos.map((y,i)=>`<i${i<_ap.i?' class="f"':i===_ap.i?' class="c"':''}></i>`).join('')}</div>`:'')
+      +`<div class="ap-el">${esc(e?String(e.title||'').trim()||'Sans titre':'Cas libre')}</div>`+apprExoHtml(x)+`</div>`;}
   /* A958 — LA FIN D'UN CAS DIT VRAI (planche 14 ④). Un cas n'est pas une révision (A855) et rien ne le fait revenir :
      « Révision terminée · 0 sur 1 », « △ Le cas clinique » à revoir et « Ces points reviendront en premier » promettaient
      ce que le code ne fait pas. La fin dit ce qu'on s'est donné, puis « Un autre cas » (la feuille) · « Ouvrir l'aide »
@@ -17603,9 +17700,12 @@ function apprOpenView(){if(!apprOn())return;if(homeTabsOn()){setHomeTab('appr');
    repartait du haut de la page. Il va au blanc à remplir (pointeur fin seulement : au doigt, aucun clavier d'office,
    A793), sinon au bouton par défaut de l'état, sinon à la RELECTURE (jamais à « Je l'avais » : une seconde pression
    d'Entrée se jugerait toute seule). Seulement si le focus était déjà dans la page. */
+/* A1394 : pendant une séance, la page « Suivi » ne garde que la séance — son grand titre et le sélecteur reviennent à
+   « Arrêter » (ou à la fin). Une classe sur la page, posée à chaque rendu de `#apprPage`. */
+function apprRunSync(){const v=document.getElementById('apprPage'),pg=v&&v.closest('.sv-page');if(pg)pg.classList.toggle('sv-run',_ap.v==='run'&&!!v.querySelector('.ap-run'));}
 function apprRepaint(){const act=document.activeElement,dans=!!(act&&act.closest&&act.closest('#apprView,#apprPage'));
   if(apprModal.classList.contains('on'))document.getElementById('apprView').innerHTML=apprViewHtml();
-  const v=document.getElementById('apprPage');if(v)v.innerHTML=apprViewHtml();
+  const v=document.getElementById('apprPage');if(v){v.innerHTML=apprViewHtml();apprRunSync();}
   const R=apprModal.classList.contains('on')?document.getElementById('apprView'):v;if(!R)return;
   {const f=R.querySelector('textarea.ap-ta-face');if(f)taFit(f);}   // lot 4 : un brouillon de plusieurs lignes rendu à sa hauteur
   try{apprMarquer(R);}catch(e){}   // A905 ; un défaut du marquage laisse le texte entier, jamais un écran vide
@@ -17712,16 +17812,16 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!e.ta
    (« Veille »). Tout est éteint au départ ; tout s'éteint d'un geste, ou tâche par tâche. Jamais en session (règle 11). */
 const IA_KEY='ac-ia';
 const IA_TASKS={
-  relire:{nom:'Relire ma réponse',ou:'Dans « Apprendre », après une question ouverte.',
+  relire:{nom:'Relire ma réponse',fait:'Relit votre réponse après une question ouverte.',ou:'Dans « Apprendre », après une question ouverte.',
     cons:'Tu relis la réponse d’un soignant qui révise un texte de référence de son service. Compare sa réponse au texte, sans juger la personne. Sois exact et bref.'},
-  lire:{nom:'Lire une parution',ou:'Dans « Veille », sous chaque parution à lire ; et les termes MeSH des sujets d’un protocole.',
+  lire:{nom:'Lire une parution',fait:'Dit ce qu’une parution pourrait changer dans l’élément.',ou:'Dans « Veille », sous chaque parution à lire ; et les mots-clés de recherche des sujets d’un protocole.',
     cons:'Tu aides un soignant à faire sa veille. Une parution vient de sortir : dis ce qu’elle pourrait remettre en question dans le texte de son service. Tu ne corriges rien et tu ne recommandes rien : tu signales ce qui mérite d’être relu.'},
   /* A855 : le cas clinique FICTIF, écrit d'après le texte de l'élément. La consigne par défaut porte les trois lieux ;
      chacun y met ses propres gabarits (elle se modifie dans les réglages). */
-  cas:{nom:'Écrire un cas clinique',ou:'Dans « Apprendre », sur l’élément que vous choisissez.',
+  cas:{nom:'Écrire un cas clinique',fait:'Écrit un cas fictif sur l’élément que vous choisissez.',ou:'Dans « Apprendre », sur l’élément que vous choisissez.',
     cons:'Tu es un médecin urgentiste senior et tu prépares un cas clinique pour un confrère. Le cas est réaliste, concret, sans indice sur le diagnostic. Aux urgences : le motif d’admission, le contexte, les constantes à l’accueil, l’examen. En régulation : l’appel tel qu’il arrive, les mots de l’appelant, ce que l’on entend. En SMUR : ce que l’on trouve en arrivant, les lieux, les témoins, les premières constantes.'},
   /* A878 : les questions d'une révision, écrites d'après le texte — seulement quand l'IA est branchée. */
-  quiz:{nom:'Écrire les questions',ou:'Dans « Apprendre », questions « Ouvertes », quand votre IA est branchée.',
+  quiz:{nom:'Écrire les questions',fait:'Écrit les questions d’une révision, d’après le texte.',ou:'Dans « Apprendre », questions « Ouvertes », quand votre IA est branchée.',
     cons:'Tu prépares des questions de révision pour un soignant, à partir d’un texte de référence de son service. Des questions de terrain, courtes, qui font retrouver une conduite à tenir.'}};
 const APPR_LIEUX=['Urgences','Régulation','SMUR'];
 /* A1048 — CE QUE L'ON FAIT DANS CHAQUE LIEU : la question d'un cas, et sa correction, s'y arrêtent. */
@@ -18314,22 +18414,23 @@ function iaArtGo(){const me=_ia;if(!me||me.etat!=='choix'||me.busy||me.colle)ret
 function iaArtPick(){const me=_ia;if(!me||me.etat!=='choix'||me.busy)return;
   pickFile('pdf',async fs=>{if(_ia!==me||!fs.length)return;me.busy=true;me.err='';iaRender();
     const r=await artPdf(fs[0]).catch(()=>({err:'illisible'}));if(_ia!==me)return;me.busy=false;
-    if(r.err)me.err=r.err==='scan'?'Ce PDF n’a presque pas de texte lisible (pages scannées ?) : l’app ne pourrait pas vérifier ce que l’IA en cite. Collez le texte de l’article, si vous l’avez.':'Ce PDF n’a pas pu être lu sur cet appareil.';
+    if(r.err)me.err=r.err==='scan'?'Ce PDF n’a presque pas de texte lisible (pages scannées ?) : l’application ne pourrait pas vérifier ce que l’IA en cite. Collez le texte de l’article, si vous l’avez.':'Ce PDF n’a pas pu être lu sur cet appareil.';
     else me.art=r;iaRender();});}
 function iaRender(){if(!_ia)return;const B=document.getElementById('iaBody'),F=document.getElementById('iaFoot'),T=document.getElementById('iaModalTitle');
+  iaModal.classList.toggle('dlg-std',_ia.mode==='cle');   // A1404 : l'écran de la clé est un formulaire court (480) ; la demande à copier garde l'atelier
   if(_ia.mode==='cle'){iaCleRender(B,F,T);return;}
   if(_ia.mode==='etabconso'){T.textContent='Consommation de l’établissement';B.innerHTML=iaEtabConsoHtml(_ia.days);F.innerHTML=`<button type="button" class="btn" data-iax>Fermer</button>`;return;}
   if(_ia.mode==='cons'&&_ia.etab){const k=_ia.k,D=IA_TASKS[k];T.textContent=D.nom;   // A898 : la consigne de l'établissement, écrite par l'administrateur
     B.innerHTML=`<label class="su-sub" for="iaConsTa">Consigne de l’établissement</label><textarea class="ap-ta" id="iaConsTa" rows="6" maxlength="2000"${_ia.busy?' disabled':''}>${esc(_ia.txt)}</textarea>`
       +`<p class="hint">Ajoutée par le serveur à la fin de chaque demande de cet usage, pour tous les comptes. Un membre la lit, il ne peut pas la retirer. Vide : aucune.</p>`
       +(_ia.err?`<p class="ia-err" role="alert"><span class="su-late" aria-hidden="true">${pic('tri')}</span> ${esc(_ia.err)}</p>`:'')
-      +`<div class="su-sub">Les règles de l’app, non modifiables</div><div class="ia-fixe">${esc(IA_CONTRAT[k]+(k==='cas'?'\n\nCAS LIBRE, HORS DE VOS AIDES\n'+IA_CONTRAT_LIBRE+'\n\nCAS LIBRE SUR UN DOCUMENT\n'+IA_CONTRAT_SOURCE:''))}</div>`;
+      +`<div class="su-sub">Les règles de l’application, non modifiables</div><div class="ia-fixe">${esc(IA_CONTRAT[k]+(k==='cas'?'\n\nCAS LIBRE, HORS DE VOS AIDES\n'+IA_CONTRAT_LIBRE+'\n\nCAS LIBRE SUR UN DOCUMENT\n'+IA_CONTRAT_SOURCE:''))}</div>`;
     F.innerHTML=`<button type="button" class="btn" data-iax>Annuler</button><button type="button" class="btn primary" data-iasave data-dlgdef${_ia.busy?' disabled':''}>Enregistrer</button>`;return;}
   if(_ia.mode==='cons'){const k=_ia.k,D=IA_TASKS[k];T.textContent=D.nom;
     B.innerHTML=`<label class="su-sub" for="iaConsTa">Ma consigne</label><textarea class="ap-ta" id="iaConsTa" rows="6" maxlength="2000">${esc(_ia.txt)}</textarea>`
       +(_ia.txt.trim()!==D.cons?`<div class="ia-row"><button type="button" class="linkbtn" data-iaorig>Revenir à la consigne d’origine</button></div>`:'')
       +(iaEtabCons(k)?`<div class="su-sub">Consigne de votre établissement, ajoutée à chaque demande</div><div class="ia-fixe">${esc(iaEtabCons(k))}</div>`:'')
-      +`<div class="su-sub">Les règles de l’app, non modifiables</div><div class="ia-fixe">${esc(IA_CONTRAT[k]+(k==='cas'?'\n\nCAS LIBRE, HORS DE VOS AIDES\n'+IA_CONTRAT_LIBRE+'\n\nCAS LIBRE SUR UN DOCUMENT\n'+IA_CONTRAT_SOURCE:''))}</div>`;
+      +`<div class="su-sub">Les règles de l’application, non modifiables</div><div class="ia-fixe">${esc(IA_CONTRAT[k]+(k==='cas'?'\n\nCAS LIBRE, HORS DE VOS AIDES\n'+IA_CONTRAT_LIBRE+'\n\nCAS LIBRE SUR UN DOCUMENT\n'+IA_CONTRAT_SOURCE:''))}</div>`;
     F.innerHTML=`<button type="button" class="btn" data-iax>Annuler</button><button type="button" class="btn primary" data-iasave data-dlgdef>Enregistrer</button>`;return;}
   if(_ia.res){T.textContent=IA_TASKS[_ia.k].nom;B.innerHTML=(_ia.auto?`<p class="hint">Lue d’office par votre IA, sur le résumé. Rien n’a été décidé à votre place. <button type="button" class="linkbtn" data-iaart>Lui faire lire l’article…</button></p>`:'')+iaLireHtml(_ia.res,_ia.d);
     F.innerHTML=_ia.d.cf&&_ia.res.acces!=='aucun'?`<div class="ia-3"><button type="button" class="btn primary" data-ialu data-dlgdef>Lu</button><button type="button" class="btn" data-iacf>À confronter</button><button type="button" class="btn ia-ec" data-iaec>Écarter</button></div>`   // A946 : l'ordre de la rangée (Lu · À confronter · Écarter), « Écarter » à l'écart, à droite
@@ -18431,11 +18532,11 @@ async function iaCleRpc(fn,args){const me=_ia;if(!me||me.mode!=='cle'||me.busy)r
    qui redisait la pause part ; « Tout mettre en pause » reste, il coupe tout d'un geste. Veille › « Réglages » ouvre
    cette fenêtre (`data-vlset`). L'IA est inchangée (A896), sous « Avec votre IA ». */
 let _iaPg='root';
-const IA_PG_OK=['det','conso','veille','els'];
+const IA_PG_OK=['det','conso','veille','els','cons'];
 /* Une page porte SON nom dans le titre de la fenêtre (`iaSetTitre`) ; la rangée du haut ne fait que ramener à la racine —
    « Veille et IA » écrit deux fois de suite, titre puis retour, c'était un défaut vu en capture. */
-const IA_PG={root:'Veille et IA',det:'Réglages détaillés',conso:'Consommation',veille:'Réglages de veille',els:'Éléments suivis'};
-const iaPgUp=p=>p==='els'?'veille':'root';   // A1229 : « Éléments suivis » est une page de « Réglages de veille »
+const IA_PG={root:'Veille et IA',det:'Réglages détaillés',conso:'Consommation',veille:'Réglages de veille',els:'Éléments suivis',cons:'Consignes données à l’IA'};
+const iaPgUp=p=>p==='els'?'veille':p==='cons'?'det':'root';   // A1229 : « Éléments suivis » est une page de « Réglages de veille » ; A1399 : les consignes, une page des « Réglages détaillés »
 /* A1033 — DANS « MOI », « Veille et IA » est une PAGE (comme « Affichage et alarmes ») : la tête de page porte le titre et
    le retour (« ‹ Veille et IA »), la rangée de retour de la fenêtre ne s'écrit donc pas. La fenêtre reste pour les autres
    portes (Suivi › Veille › « Réglages », la page longue d'une aide). */
@@ -18450,10 +18551,10 @@ function iaSetTitre(){const t=document.getElementById('iaSetTitle');if(t)t.textC
   const k=document.getElementById('iaSetBack');if(!k)return;const u=iaPgUp(_iaPg);k.hidden=_iaPg==='root';
   k.innerHTML=k.hidden?'':`<button type="button" class="linkbtn" data-iapg="${u}">${uiIcon('chev',14,{cls:'ap-back'})}${IA_PG[u]}</button>`;}
 const iaNivDit=()=>{const k=iaNiveau(ia),nom=k==='perso'?'Personnalisé':IA_NIV[k].nom,bg=vjobTier();
-  return nom+'\u00a0: jusqu’à '+ia.cap+' demandes par jour, '+(ia.auto.on&&ia.t.lire?'dont '+nb(ia.auto.n,'lecture')+' que l’app lance seule.':'toutes à votre demande.')+(bg>1?' Le serveur cherche et lit aussi app fermée.':bg===1?' Le serveur cherche aussi app fermée.':'')+(k==='perso'?' Choisir un niveau remet ses réglages.':'');};
+  return nom+'\u00a0: jusqu’à '+ia.cap+' demandes par jour, '+(ia.auto.on&&ia.t.lire?'dont '+nb(ia.auto.n,'lecture')+' que l’application lance seule.':'toutes à votre demande.')+(bg>1?' Le serveur cherche et lit aussi app fermée.':bg===1?' Le serveur cherche aussi app fermée.':'')+(k==='perso'?' Choisir un niveau remet ses réglages.':'');};
 const iaNombre=n=>Math.round(n).toLocaleString('fr-FR');
 function iaConsoHtml(){const S=_iaSrv,row=(t,sub,v)=>`<div class="vi-row"><span class="vi-t"><span class="su-l">${t}</span>${sub?`<span class="su-s">${sub}</span>`:''}</span><span class="vi-val">${v}</span></div>`;
-  let h=`<div class="su-sub">Aujourd’hui</div><div class="vi-card">${row('Demandes','tous vos appareils',iaUsed()+' sur '+ia.cap)}${ia.auto.on&&ia.t.lire?row('Dont lancées par l’app','',iaAutoFait()+' sur '+ia.auto.n):''}</div>`;
+  let h=iaPgTete()+`<div class="su-sub">Aujourd’hui</div><div class="vi-card">${row('Demandes','tous vos appareils',iaUsed()+' sur '+ia.cap)}${ia.auto.on&&ia.t.lire?row('Dont lancées par l’application','',iaAutoFait()+' sur '+ia.auto.n):''}</div>`;
   if(!S||!S.days)return h+`<p class="hint">Le détail de la semaine demande un serveur à jour.</p>`;
   const par=Object.create(null);S.days.forEach(d=>{par[d.d]=d;});const J=[];
   for(let k=6;k>=0;k--){const dt=new Date(Date.now()-k*864e5),cle=dt.toISOString().slice(0,10);J.push({cle,l:'DLMMJVS'[dt.getUTCDay()],n:(par[cle]||{}).n||0});}
@@ -18472,7 +18573,8 @@ function iaEtabConsoHtml(days){const D=(Array.isArray(days)?days:[]).filter(d=>d
     +`<p class="hint">Des totaux, tous comptes confondus : l’application ne garde ni ne montre qui a demandé quoi. Les demandes faites avec une clé personnelle n’y sont pas. Le tarif se lit chez votre fournisseur.</p>`;}
 function iaDetHtml(){const tOn=k=>ia.on&&ia.t[k]===true,s=ia.srv,k=iaNiveau(ia);
   const row=(t,sub,sw)=>`<div class="vi-row"><span class="vi-t"><span class="su-l">${t}</span>${sub?`<span class="su-s">${sub}</span>`:''}</span>${sw}</div>`;
-  return `<div class="su-sub">À votre demande</div><div class="vi-card">${Object.keys(IA_TASKS).map(x=>`<div data-iatask="${x}">${row(esc(IA_TASKS[x].nom),esc(IA_TASKS[x].ou),swHtml(tOn(x),`data-iav="${tOn(x)?'0':'1'}" aria-label="${esc(IA_TASKS[x].nom)}"`))}</div>`).join('')}</div>`
+  return iaPgTete()
+    +`<div class="su-sub">À votre demande</div><div class="vi-card">${Object.keys(IA_TASKS).map(x=>`<div data-iatask="${x}">${row(esc(IA_TASKS[x].nom),esc(IA_TASKS[x].fait||IA_TASKS[x].ou),swHtml(tOn(x),`data-iav="${tOn(x)?'0':'1'}" aria-label="${esc(IA_TASKS[x].nom)}"`))}</div>`).join('')}</div>`
     /* A893 : la lecture d'office — seulement IA branchée et « Lire une parution » allumé ; éteinte au départ ; son plafond. */
     +(iaSrvOn()&&tOn('lire')&&veilleActive()&&!iaEtabMax(iaEtab()).auto?`<div class="su-sub">Sans que vous le demandiez</div><div class="vi-card">${row('Lire d’office les nouvelles parutions','Réservé par votre établissement','')}</div>`:'')   /* A898 */
     +(iaSrvOn()&&tOn('lire')&&veilleActive()&&iaEtabMax(iaEtab()).auto?`<div class="su-sub">Sans que vous le demandiez</div><div class="vi-card">${row('Lire d’office les nouvelles parutions','Recommandations, méta-analyses, essais',swHtml(ia.auto.on,`data-iaauto="${ia.auto.on?'0':'1'}" aria-label="Lire d’office les nouvelles parutions"`))}`
@@ -18485,19 +18587,25 @@ function iaDetHtml(){const tOn=k=>ia.on&&ia.t[k]===true,s=ia.srv,k=iaNiveau(ia);
       +`<button type="button" class="vi-row vi-nav" data-iabg aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Chaque semaine</span><span class="su-s">${esc(IA_BG[ia.bg][2])}${ia.bg>1&&vjobTier()===1?' — pour l’instant sans lire':''}</span></span>${uiIcon('chev',16)}</button>`
       +`</div>`+(vjobDispo()?`<p class="hint">${ia.bg?'Le serveur de l’application garde la demande préparée\u00a0: vos mots de recherche'+(ia.bg>1?' et, pour lire, le texte de chaque élément suivi':'')+'. '+(ia.bg>1?'Il garde aussi les réponses de votre IA, quarante au plus, que l’application contrôle en les relisant. Ses lectures comptent dans vos lectures d’office du jour. ':'')+'Il s’arrête si aucun de vos appareils n’ouvre l’application pendant 60 jours.':'Éteint\u00a0: rien n’est cherché tant que l’application est fermée.'}${ia.bg<2&&!(iaSrvOn()&&ia.on&&ia.t.lire&&ia.auto.on)?' Pour faire lire app fermée, allumez «\u00a0Lire d’office les nouvelles parutions\u00a0».':''}</p>`:''):'')
     +(iaSrvOn()?`<div class="su-sub">Limite</div><div class="vi-card"><button type="button" class="vi-row vi-nav" data-iacap aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Demandes par jour</span><span class="su-s">tous usages, tous vos appareils</span></span><span class="vi-val">${ia.cap}</span>${uiIcon('chev',16)}</button></div>`:'')
-    +`<div class="su-sub">Consignes</div><div class="vi-card">${Object.keys(IA_TASKS).map(x=>`<button type="button" class="vi-row vi-nav" data-iaedit="${x}"><span class="vi-t"><span class="su-l">${esc(IA_TASKS[x].nom)}</span>${iaEtabCons(x)?'<span class="su-s">avec celle de votre établissement</span>':''}</span><span class="vi-val">${ia.cons[x]?'Personnalisée':'D’origine'}</span>${uiIcon('chev',16)}</button>`).join('')}</div>`
+    /* A1399 (M11) : les quatre consignes derrière une seule rangée — elles se règlent une fois, et « D’origine » quatre
+       fois de suite donnait au premier niveau l'allure d'un panneau de développeur. */
+    +`<div class="su-sub">Consignes</div><div class="vi-card"><button type="button" class="vi-row vi-nav" data-iapg="cons"><span class="vi-t"><span class="su-l">Consignes données à l’IA</span></span><span class="vi-val">${iaConsVal()}</span>${uiIcon('chev',16)}</button></div>`
     +(iaSrvOn()&&ia.on?`<p class="hint">${k==='perso'?'Ces réglages ne sont ceux d’aucun niveau\u00a0: le niveau est «\u00a0Personnalisé\u00a0».':'Ces réglages sont ceux du niveau «\u00a0'+IA_NIV[k].nom+'\u00a0». En changer un fait passer le niveau à «\u00a0Personnalisé\u00a0».'}</p>`:'');}
-function iaSetHtml(){if(_iaPg==='det')return iaDetHtml();if(_iaPg==='conso'&&iaSrvOn())return iaConsoHtml();if(_iaPg==='veille'&&veilleActive())return veilleSetHtml();if(_iaPg==='els'&&veilleActive())return veilleElsHtml();_iaPg='root';
+const iaConsVal=()=>{const n=Object.keys(IA_TASKS).filter(x=>ia.cons[x]).length;return n?nb(n,'personnalisée'):'d’origine';};
+function iaConsListHtml(){return iaPgTete()
+  +`<div class="vi-card">${Object.keys(IA_TASKS).map(x=>`<button type="button" class="vi-row vi-nav" data-iaedit="${x}"><span class="vi-t"><span class="su-l">${esc(IA_TASKS[x].nom)}</span>${iaEtabCons(x)?'<span class="su-s">avec celle de votre établissement</span>':''}</span><span class="vi-val">${ia.cons[x]?'Personnalisée':'D’origine'}</span>${uiIcon('chev',16)}</button>`).join('')}</div>`
+  +`<p class="hint">Ce que l’IA reçoit avant chaque demande, usage par usage. Les règles que l’application impose restent, quelle que soit la consigne.</p>`;}
+function iaSetHtml(){if(_iaPg==='det')return iaDetHtml();if(_iaPg==='cons')return iaConsListHtml();if(_iaPg==='conso'&&iaSrvOn())return iaConsoHtml();if(_iaPg==='veille'&&veilleActive())return veilleSetHtml();if(_iaPg==='els'&&veilleActive())return veilleElsHtml();_iaPg='root';
   const vOn=veilleActive()&&!veillePaused(),rev=ia.rev!==false,s=ia.srv,chev=uiIcon('chev',16),niv=iaNiveau(ia),ck=`<span class="vi-ck" aria-hidden="true">${uiIcon('check',16,{sw:2.6})}</span>`;
   // A873 : la rangée qui dit COMMENT les demandes voyagent — branchée (et chez qui), ou par copier-coller
   const E=iaEtab(),persoOk=!E||(E.perso&&E.four.length>0);
   /* A898 : l'IA de l'établissement — rien à saisir. La rangée dit chez qui part la demande ; « Utiliser ma propre clé »
      n'existe que si l'établissement le permet. Sans clé d'établissement ni droit à la sienne : le copier-coller, et pourquoi. */
   const voie=!Auth.signedIn()?`<div class="vi-row"><span class="vi-t"><span class="su-l">Par copier-coller</span><span class="su-s">Avec un compte, vous pourrez brancher votre IA.</span></span></div>`
-    :s&&s.e?`<div class="vi-row"><span class="vi-t"><span class="su-l">${esc(iaNom(s.p))}</span><span class="su-s">${s.m?esc(s.m):'Modèle à choisir par l’administrateur'}</span></span><span class="vi-val">Établissement</span></div>`
+    :s&&s.e?`<div class="vi-row"><span class="vi-t"><span class="su-l">${esc(iaNom(s.p))}</span><span class="su-s">${s.m?'branchée':'modèle à choisir par l’administrateur'}</span></span><span class="vi-val">Établissement</span></div>`
       +(persoOk?`<button type="button" class="vi-row vi-nav" data-iasrv><span class="vi-t"><span class="su-l">Utiliser ma propre clé</span></span>${chev}</button>`:'')
     :!persoOk&&!s?`<div class="vi-row"><span class="vi-t"><span class="su-l">Par copier-coller</span><span class="su-s">Votre établissement n’a pas branché d’IA, et ne permet pas de clé personnelle.</span></span></div>`
-    :`<button type="button" class="vi-row vi-nav" data-iasrv><span class="vi-t"><span class="su-l">${s?esc(iaNom(s.p)):'Brancher votre IA'}</span><span class="su-s">${s?(s.m?esc(s.m):'Modèle à choisir'):'Sinon, par copier-coller'}</span></span>${s&&s.m?'<span class="vi-val">Branchée</span>':''}${chev}</button>`;
+    :`<button type="button" class="vi-row vi-nav" data-iasrv><span class="vi-t"><span class="su-l">${s?esc(iaNom(s.p)):'Brancher votre IA'}</span><span class="su-s">${s?(s.m?'branchée':'modèle à choisir'):'Sinon, par copier-coller'}</span></span>${chev}</button>`;   /* A1399 (M11) : le nom du modèle est dans l'écran de la clé, qu'ouvre cette rangée ; la fenêtre d'envoi nomme toujours le fournisseur (A874) */
   const row=(t,sub,sw)=>`<div class="vi-row"><span class="vi-t"><span class="su-l">${t}</span>${sub?`<span class="su-s">${sub}</span>`:''}</span>${sw}</div>`;
   const rg=k=>!iaNivOuvert(k,E)?`<div class="vi-row vi-dis" role="radio" aria-checked="false" aria-disabled="true"><span class="vi-t"><span class="su-l">${IA_NIV[k].nom}</span><span class="su-s">Réservé par votre établissement</span></span></div>`
     :`<button type="button" class="vi-row vi-nav" role="radio" aria-checked="${niv===k}" data-ianiv="${k}"><span class="vi-t"><span class="su-l">${IA_NIV[k].nom}</span><span class="su-s">${IA_NIV[k].dit}${k==='sou'&&vjobDispo()?', même app fermée':''}</span></span>${niv===k?ck:''}</button>`;
@@ -18513,11 +18621,12 @@ function iaSetHtml(){if(_iaPg==='det')return iaDetHtml();if(_iaPg==='conso'&&iaS
       +`<button type="button" class="vi-row vi-nav" data-iapg="veille"><span class="vi-t"><span class="su-l">Réglages de veille</span><span class="su-s">${esc(nb(nSoc,'société')+' · '+nb(regles,'élément')+' suivi'+(regles>1?'s':''))}</span></span>${chev}</button></div>`:'')
     +`<div class="su-sub">Apprendre</div><div class="vi-card">${row('Révision','La page « Apprendre »',swHtml(rev,`data-virev="${rev?'0':'1'}" aria-label="Révision"`))}</div>`
     +`<div class="su-sub">Avec votre IA</div><div class="vi-card">${row('Utiliser l’IA',iaSrvOn()?(s.e?'Fournie par votre établissement':'Avec votre clé'):'Par copier-coller',swHtml(ia.on,`data-iaon="${ia.on?'0':'1'}" aria-label="Utiliser l’IA"`))}${voie}</div>`
+    /* A1399 : ce qui part, et chez qui, se dit sous le groupe « Avec votre IA », plus au pied de la page. */
+    +`<p class="hint">${iaSrvOn()?`Vos demandes partent chez ${esc(iaSoc(s.p))}, par le serveur de l’application et avec ${iaCleMots()}. Rien n’est proposé pendant une session.`:'Par copier-coller : l’application n’appelle aucune IA, vous lui portez la demande et rapportez sa réponse. Rien n’est proposé pendant une session.'}</p>`
     +(ia.on&&iaSrvOn()?`<div class="su-sub">Usage</div><div class="vi-card" role="radiogroup" aria-label="Niveau d’usage">${rg('lim')}${rg('nor')}${rg('sou')}${niv==='perso'?`<button type="button" class="vi-row vi-nav" role="radio" aria-checked="true" data-iapg="det"><span class="vi-t"><span class="su-l">Personnalisé</span><span class="su-s">Vos réglages détaillés</span></span>${ck}</button>`:''}</div><p class="hint" id="iaNivDit">${esc(iaNivDit())}</p>`
       :ia.on?`<p class="hint">Par copier-coller, rien ne part seul\u00a0: vous portez chaque demande à votre IA. Les niveaux d’usage servent quand elle est branchée.</p>`:'')
     +`<div class="vi-card">${iaSrvOn()?`<button type="button" class="vi-row vi-nav" data-iapg="conso"><span class="vi-t"><span class="su-l">Consommation</span><span class="su-s">aujourd’hui</span></span><span class="vi-val">${iaUsed()} sur ${ia.cap}</span>${chev}</button>`:''}<button type="button" class="vi-row vi-nav" data-iapg="det"><span class="vi-t"><span class="su-l">Réglages détaillés</span><span class="su-s">chaque usage, les consignes</span></span>${chev}</button></div>`
     +(vOn||ia.on?`<button type="button" class="btn vi-all" data-viall>Tout mettre en pause</button>`:'')
-    +`<p class="hint">${iaSrvOn()?`Vos demandes partent chez ${esc(iaSoc(s.p))}, par le serveur de l’application et avec ${iaCleMots()}. Rien n’est proposé pendant une session.`:'Par copier-coller : l’application n’appelle aucune IA, vous lui portez la demande et rapportez sa réponse. Rien n’est proposé pendant une session.'}</p>`
     +`<p class="hint">${Auth.signedIn()?'Vos réglages de veille, ce que vous avez lu ou écarté et vos consignes suivent votre compte, sur vos autres appareils. Vos résultats de révision restent sur cet appareil.':'Sans compte, tout ceci reste sur cet appareil.'}</p>`;   // A875
   return h;}
 function iaSetPaint(){const m=document.getElementById('iaSetModal'),v=document.getElementById('iaSetBody');
@@ -20210,8 +20319,8 @@ async function chooseBackend(){try{await IDB.open();Data=IDB;const ex=await IDB.
    d'exemple) réécrivent texte ET action, et la remplacent. */
 function sbKvFallback(){try{const b=document.getElementById('sysBanner');if(!b||!b.hidden)return;
   const t=b.querySelector('.sb-txt');t.textContent='';
-  const k=document.createElement('b');k.style.color='var(--warn)';k.textContent='△ Stockage de secours';t.appendChild(k);
-  t.appendChild(document.createTextNode(' — le stockage principal de ce navigateur est indisponible : place réduite, documents PDF non enregistrés. Rechargez ; si le message revient, exportez vos données.'));
+  const k=document.createElement('b');k.style.color='var(--warn)';k.textContent='△ Place réduite sur cet appareil';t.appendChild(k);
+  t.appendChild(document.createTextNode(' : les PDF ne sont pas gardés. Rechargez. Si le message revient, exportez vos données.'));
   const a=document.getElementById('sbReload');a.textContent='Recharger';a.onclick=()=>location.reload();
   b.hidden=false;}catch(e){}}
 /* SOURCE UNIQUE du libellé d'état de stockage (v4.4.2) — consommée par DEUX pieds de page :
@@ -20238,7 +20347,7 @@ function storageState(o){
     mark=uiIcon('phone',14);
     main='<b>Cet appareil seulement</b> · '+used+' · copie unique';
     short='Cet appareil seulement · '+used;
-    tip='Sans compte, cet appareil contient votre SEULE copie ('+used+' / '+fmt(o.quota)+'), ici à l’abri d’un effacement automatique du navigateur. Connectez-vous pour la sauvegarder dans le cloud et y accéder depuis vos autres appareils.';
+    tip='Sans compte, cet appareil contient votre SEULE copie ('+used+' / '+fmt(o.quota)+'), à l’abri d’un effacement automatique. Connectez-vous pour la retrouver sur vos autres appareils.';
   }else{
     // v4.31.0 (audit externe) : registre NEUTRE — un état PERMANENT en ambre s'use (banner
     // blindness) et émousse l'ambre des états réellement actionnables (« presque plein »,
@@ -20247,7 +20356,7 @@ function storageState(o){
     mark=uiIcon('phone',14);
     main='<b>Cet appareil seulement</b> · '+used+' · non protégé';
     short='Cet appareil seulement · '+used;
-    tip='Sans compte, cet appareil contient votre SEULE copie ('+used+' / '+fmt(o.quota)+') et le navigateur pourrait l’effacer. Pour éviter toute perte : connectez-vous (sauvegarde dans le cloud) ou installez l’app sur l’écran d’accueil.';
+    tip='Sans compte, cet appareil contient votre SEULE copie ('+used+' / '+fmt(o.quota)+'), qui peut être effacée. Connectez-vous, ou installez l’application sur l’écran d’accueil.';
   }
   // « presque plein » : variante LONGUE seulement (le pied de lecture reste court et non alarmant).
   if(o.quota&&o.usage/o.quota>0.85)main+=' · <span class="pers-warn">'+uiIcon('warn',14)+' presque plein</span>';
@@ -20433,8 +20542,8 @@ function syncFootSum(){
 let _attOffBusy=false;
 async function dlMissingAtts(){
   if(_attOffBusy)return;
-  if(!Auth.signedIn()){toast('Connectez-vous pour récupérer les documents depuis le cloud.');return;}
-  if(navigator.onLine===false){toast('⚠ Aucun réseau : connectez-vous à Internet puis réessayez.');return;}
+  if(!Auth.signedIn()){toast('Connectez-vous pour récupérer vos documents.');return;}
+  if(navigator.onLine===false){toast('⚠ Pas de réseau : réessayez une fois connecté à Internet.');return;}
   const el=document.getElementById('attOffline');
   let info=null;
   try{info=attMissingInfo((fiches||[]).concat(protocols||[]),await IDB.getAttIds(),(Auth.user()||{}).id);}catch(e){}
@@ -20673,7 +20782,7 @@ async function saveNote(ficheId,text){
   const t=sstr(text,10000);
   if(!t.trim()&&!notes[ficheId])return;                       // jamais eu de note -> rien à créer
   notes[ficheId]={t:t.trim()?t:'',at:Date.now(),dirty:true};
-  try{await Data.setNotes(notes);}catch(e){toast('⚠ Stockage saturé : note non enregistrée.');return;}
+  try{await Data.setNotes(notes);}catch(e){toast('⚠ Plus de place sur cet appareil : note non enregistrée.');return;}
   Sync.schedule();}
 // Suppression : DOUCE (tombstone) si connecté -> propage l'effacement aux autres appareils, purgée
 // localement une fois poussée (Sync._push). Si DÉCONNECTÉ : suppression DURE (aucun cloud à informer
@@ -20681,7 +20790,7 @@ async function saveNote(ficheId,text){
 // Échec d'enregistrement d'une SUPPRESSION (dure ou tombstone) : la fiche disparaît de l'écran
 // (le caller retire de `fiches`) mais réapparaîtrait au prochain démarrage — le dire, plutôt
 // qu'un catch muet (même politique que persist(), qui avertit déjà sur échec d'écriture).
-function warnDeleteFailed(){try{toast('⚠ Suppression non enregistrée (stockage indisponible) — l’élément peut réapparaître au prochain démarrage.',9000);}catch(e){}}
+function warnDeleteFailed(){try{toast('⚠ Suppression non enregistrée sur cet appareil : l’élément peut revenir à la prochaine ouverture.',9000);}catch(e){}}
 /* ═══ A1170 — LA CORBEILLE : UNE SUPPRESSION SE REPREND PENDANT 30 JOURS ═══════════════════════════════════════
    Supprimer posait une tombe (`deletedAt`) que l'appareil effaçait dès qu'elle était envoyée — ou tout de suite, sans
    compte. Rien ne se reprenait. Désormais la tombe RESTE sur l'appareil, avec son contenu, ses images et ses fichiers,
@@ -21159,7 +21268,7 @@ thead~tbody :is(td:first-child,td:nth-child(2)),table:not(:has(thead)) td:last-c
 function printReportDoc(){
   // Échec = pas de sortie PDF sur cet appareil : on NOMME le repli, qui est à côté (le .html est
   // un document autonome). Un « indisponible » sec laisserait chercher la panne sans issue.
-  const doPrint=fr=>{try{const w=fr.contentWindow;w.focus();w.print();}catch(e){toast('⚠ Sortie PDF indisponible sur ce navigateur — utilisez « Fichier .html », lisible partout.',9000);}};
+  const doPrint=fr=>{try{const w=fr.contentWindow;w.focus();w.print();}catch(e){toast('⚠ Pas de PDF sur cet appareil : choisissez « Fichier .html », lisible partout.',9000);}};
   let fr=document.getElementById('reportFrame');
   if(fr&&fr._doc===_reportDoc&&fr._ready){doPrint(fr);return;}   // même document déjà chargé -> réimpression directe
   if(fr)fr.remove();
@@ -21185,7 +21294,7 @@ document.getElementById('reportSave').onclick=function(){const b=this;
 // (persist(), lui, avertit déjà dans le même cas ; ici on aligne l'auto-enregistrement).
 let _sessWarnAt=0;
 function warnSessionSaveFailed(){const now=Date.now();if(now-_sessWarnAt<60000)return;_sessWarnAt=now;
-  try{toast('⚠ Enregistrement automatique de la session impossible (stockage saturé ?) — pensez à exporter vos données.',9000);}catch(e){}}
+  try{toast('⚠ Session non enregistrée : plus de place sur cet appareil. Exportez vos données.',9000);}catch(e){}}
 /* MARQUER À POUSSER — ICI, ET NULLE PART AILLEURS (v4.54.2). `_pushTable` ne pousse que le `dirty` ;
    le marquage vit au point d'étranglement de l'ÉCRITURE (comme l'émission du partage dans
    `persistLive`) : toute mutation future est couverte sans qu'on y pense. `updatedAt` posé au même
@@ -21311,8 +21420,8 @@ function endSession(R){if(!R||!R.fiche)return;
      précisément à cela que sert un relais transitoire. */
   try{if(Share.mode==='host')Share.endShare();else if(Share.mode!=='off')Share.stop();}catch(e){}}
 function requestNotifyPermission(){try{if('Notification'in window&&Notification.permission==='default')return Notification.requestPermission();}catch(e){}}
-function alNotifTxt(){if(!('Notification'in window))return 'Notifications : non disponibles dans ce navigateur.';
-  const p=Notification.permission;return p==='granted'?'Notifications : autorisées.':(p==='denied'?'Notifications : refusées — à rétablir dans les réglages du navigateur.':'Notifications : pas encore autorisées.');}
+function alNotifTxt(){if(!('Notification'in window))return 'Notifications : pas sur cet appareil.';
+  const p=Notification.permission;return p==='granted'?'Notifications : autorisées.':(p==='denied'?'Notifications : refusées. Autorisez-les dans les réglages de cet appareil.':'Notifications : pas encore autorisées.');}
 // Vibration. NB : iOS (Safari/PWA iPhone) n'expose PAS l'API Vibration -> aucune
 // vibration possible depuis le web sur iPhone (le flash d'écran sert d'alerte de secours).
 // Sur Android, la vibration exige une activation utilisateur préalable : on l'amorce dans
@@ -22411,7 +22520,7 @@ function resumeSession(id){const s=sessions.find(x=>x.id===id);if(!s)return;cons
   if(!f){if(s.live){s.live=false;_putSessionSafe(s);Sync.schedule();render();toast('⚠ Aide introuvable : la session est rangée dans l’historique.',6000,true);}else toast('⚠ Aide introuvable.');return;}
   /* A707 : UNE session vive par aide. Rouvrir une archive écrasait la vive de la même aide — sortie du registre,
      ses minuteurs ne sonnaient plus, et elle ressuscitait au rechargement. On refuse, et on dit pourquoi. */
-  if(liveSessions[f.id]&&liveSessions[f.id].sessionId!==id){toast('⚠ Une session est déjà en cours sur cette aide : terminez-la avant d’en rouvrir une autre.',7000,true);return;}
+  if(liveSessions[f.id]&&liveSessions[f.id].sessionId!==id){toast('Une session est déjà en cours sur cette aide : terminez-la d’abord.',7000,true);return;}
   flowScroll={left:null,top:0};state.readMode=currentReadMode();state.ovFold={};state.ovVerify=null;
   if(liveSessions[f.id]&&liveSessions[f.id].sessionId===id){Runtime=liveSessions[f.id];}
   else{Runtime=buildRuntime(f,s);Runtime.started=true;Runtime.startedAt=s.startedAt||Date.now();
@@ -24827,20 +24936,24 @@ function renderHomeTab(cfg){const t=homeTab();
      remplissent le même conteneur qu'avant (`#suiviPage`, `#veillePage`, `#apprPage`) ; seul le chapeau est commun :
      le titre « Suivi » et le sélecteur. */
   const sv=suiviLieu(t)?suiviSegHtml(t)+(t==='todo'?`<div id="suiviPage"></div>`:t==='veille'?`<div id="veillePage"></div>`:`<div id="apprPage"></div>`):'';
-  main.innerHTML=(tn?'':homeSideHtml())+`<div class="home-main"><section class="hv-page${t==='admin'?' adm-page':''}${sv?' sv-page':''}"${t==='me'?` data-mesec="${ms}"`:''}>`
+  const md=t==='me'&&meDeux();   // A1395 : au bureau, « Moi » en deux volets
+  main.innerHTML=(tn?'':homeSideHtml())+`<div class="home-main"><section class="hv-page${t==='admin'?' adm-page':''}${sv?' sv-page':''}${md?' me-2p':''}"${t==='me'?` data-mesec="${ms}"`:''}>`
     +(tn&&t!=='admin'?(ms?pgHeadHtml(msT,{meback:msB}):pgHeadHtml(sv?'Suivi':t==='sessions'?'Sessions':'Moi',t==='sessions'?{sessback:true}:null)):'')
     +(tn&&t!=='admin'?(sv||(t==='sessions'?'<div id="sessView"></div>':ms==='ia'?'<div id="meIaPage"></div>':'<div id="meView"></div>')):
      sv?`<h2 class="hv-title">Suivi</h2>`+sv   // A628, A852, A853 : les trois pages de la colonne, sous un seul titre
       :t==='sessions'?`<button type="button" class="adm-back" data-sessback>${uiIcon('chev',18)}Accueil</button><h2 class="hv-title">Sessions</h2><div id="sessView"></div>`   // A987 : une page ouverte depuis l'Accueil
       :t==='admin'?`<button type="button" class="adm-back" data-admmoi>${uiIcon('chev',18)}Moi</button><h2 class="hv-title">Administration</h2><div id="admView"></div>`   // A494 : une page ouverte depuis Moi, pas une entrée de la colonne
+      :md?`<h2 class="hv-title">Moi</h2><div class="me-2"><nav class="me-l" id="meNav" aria-label="Moi"></nav><div class="me-r">`   // A1395 : la racine à gauche, la section à droite
+        +(ms==='ia'&&_iaPg!=='root'?`<button type="button" class="adm-back" data-meback>${uiIcon('chev',18)}${esc(msB)}</button>`:'')
+        +`<h3 class="me-h">${esc(msT)}</h3>${ms==='ia'?'<div id="meIaPage"></div><div id="meView" hidden></div>':'<div id="meView"></div>'}</div></div>`
       :(ms?`<button type="button" class="adm-back" data-meback>${uiIcon('chev',18)}${esc(msB)}</button><h2 class="hv-title">${esc(msT)}</h2>`:`<h2 class="hv-title">Moi</h2>`)+(ms==='ia'?'<div id="meIaPage"></div>':`<div id="meView"></div>`))   // A886 : le patron de la page Administration
     +`</section></div>`;
   if(t==='todo'){const v=document.getElementById('suiviPage');if(v)v.innerHTML=suiviViewHtml();}
   else if(t==='veille'){const v=document.getElementById('veillePage');if(v)v.innerHTML=veilleViewHtml();veilleRun(false);}
-  else if(t==='appr'){const v=document.getElementById('apprPage');if(v)v.innerHTML=apprViewHtml();}
+  else if(t==='appr'){const v=document.getElementById('apprPage');if(v){v.innerHTML=apprViewHtml();apprRunSync();}}
   else if(t==='sessions'){_sessFiche='*';renderSessHist();}
   else if(t==='admin'){main.querySelector('[data-admmoi]').onclick=()=>setHomeTab('me');renderAdm();if(!_admD)admRefresh();}
-  else if(ms==='ia'){const v=document.getElementById('meIaPage');v.setAttribute('data-iapgcur',_iaPg);v.innerHTML=iaSetHtml();if(!_iaPageLu){_iaPageLu=true;vjobSync();iaSrvSync().then(()=>iaSetPaint());}}   // A1033 : relu une fois à l'entrée, comme la fenêtre ; A1294 : la page courante sous `data-iapgcur`, jamais `data-iapg` — le conteneur se prenait pour une porte et avalait tout clic de la page
+  else if(ms==='ia'){const v=document.getElementById('meIaPage');v.setAttribute('data-iapgcur',_iaPg);v.innerHTML=iaSetHtml();if(!_iaPageLu){_iaPageLu=true;vjobSync();iaSrvSync().then(()=>iaSetPaint());}if(md)renderAuth();}   // A1395 : la racine des volets se lit des sections du compte   // A1033 : relu une fois à l'entrée, comme la fenêtre ; A1294 : la page courante sous `data-iapgcur`, jamais `data-iapg` — le conteneur se prenait pour une porte et avalait tout clic de la page
   else renderAuth();
   bindHomeChrome(cfg.rerender);bindPgHead(cfg.rerender);placeFooter();}
 /* ===== CATALOGUE (A600-A601, lot 1) =====
@@ -26835,7 +26948,7 @@ function mdDocMenu(btn,p,ta,typed){if(!btn||!ta||!supportsAttachments())return;
     apres:(r,pg,deja)=>{lier(r,pg);if(!deja&&_pAttPaint)_pAttPaint();}});}
 /* A845-A846 — « Ajouter › Document (PDF) » : le même choix (aide et protocole), sans lien. */
 function attAddMenu(entity,rerender,trigger){
-  if((entity.docs||[]).length>=MAX_ATT_PER_ENTITY){toast('⚠ '+MAX_ATT_PER_ENTITY+' documents maximum.');return;}
+  if((entity.docs||[]).length>=MAX_ATT_PER_ENTITY){toast(MAX_ATT_PER_ENTITY+' documents au plus.');return;}
   const M=pickMode(trigger),proto=protocols.some(x=>x.id===entity.id)||entity===state.pdraft;
   /* A1003 (planche 16) — RIEN À PROPOSER, PAS D'ÉTAPE : tant qu'aucun autre élément lisible ne porte de PDF, le menu
      d'A845-A846 ne montrait qu'un champ de recherche et la seule rangée « Joindre un PDF… ». Le sélecteur de fichier
@@ -28509,19 +28622,19 @@ function vidDimRattraper(){if(_vidDimCours)return _vidDimCours;
     return n;})().finally(()=>{_vidDimCours=null;});
   return _vidDimCours;}
 async function vidAdmit(p,files){const ids=[];
-  if(!supportsAttachments()){toast('⚠ Les vidéos demandent le stockage de l’appareil, indisponible dans ce navigateur.',6000,true);return ids;}
-  for(const f of files){if((p.videos||[]).length>=MAX_VID_PER_ENTITY){toast('⚠ '+MAX_VID_PER_ENTITY+' vidéos au plus par protocole.',6000,true);break;}
+  if(!supportsAttachments()){toast('⚠ Cet appareil ne peut pas garder de vidéos.',6000,true);return ids;}
+  for(const f of files){if((p.videos||[]).length>=MAX_VID_PER_ENTITY){toast(MAX_VID_PER_ENTITY+' vidéos au plus par protocole.',6000,true);break;}
     const buf=await f.arrayBuffer(),mime=vidKind(new Uint8Array(buf,0,Math.min(64,buf.byteLength)));if(!mime)continue;
     const id=uid('v');
     try{await attPut({id,buf,size:buf.byteLength,type:mime,createdAt:Date.now(),dirty:1,remotePath:null});}
-    catch(e){toast('⚠ Stockage de l’appareil plein : « '+upShortName(f.name)+' » n’a pas pu être gardée.',8000,true);break;}
+    catch(e){toast('⚠ Plus de place sur cet appareil : « '+upShortName(f.name)+' » n’a pas pu être gardée.',8000,true);break;}
     const d=await vidDims(new Blob([buf],{type:mime}));   // A783
     draftNewAtts.push(id);(p.videos=p.videos||[]).push(Object.assign({id,name:safeFileName(f.name)||('video.'+VID_EXT[mime]),size:buf.byteLength,mime},d||{}));ids.push(id);}
   if(ids.length)edTouch();
   return ids;}
 const vidTaker=(p,ta)=>async files=>{const ids=await vidAdmit(p,files);if(ids.length)mdMedPose(ta);if(ids.length)mdInsertAt(ta,(ta.value&&!/\n$/.test(ta.value.slice(0,ta.selectionStart||0))?'\n':'')+ids.map(id=>'![](vid:'+id+')\n').join(''));};
 function vidPick(ta,p){if(!p)return;
-  if(!supportsAttachments()){toast('⚠ Les vidéos demandent le stockage de l’appareil, indisponible dans ce navigateur.',6000,true);return;}
+  if(!supportsAttachments()){toast('⚠ Cet appareil ne peut pas garder de vidéos.',6000,true);return;}
   pickFile('video',vidTaker(p,ta),true);}
 /* A757 — LA VIDÉO SE POSE APRÈS LE RENDU. `mdRender` est pur ; le binaire est dans IndexedDB. Un observateur unique
    repère toute figure `data-vid` neuve, où qu'elle soit rendue (lecture, aperçu, document en direct), et y pose la
@@ -28553,7 +28666,7 @@ const rxEtatDe=id=>rxEtat(_attAbsents.has(id),rxEnLigne());
 /* Les mots d'un réceptacle (image ou vidéo) : glyphe + mots, le poids s'il est connu. PURE. */
 function rxPhHtml(k,etat,size){const nom=k==='vid'?'Vidéo':'Image',po=size>0?'<span class="rx-sz">'+esc(fmtBytes(size))+'</span>':'';
   if(etat==='x')return '<span class="md-vph" data-rxe="x">△ '+nom+' introuvable, ni sur cet appareil ni sur le serveur.'
-    +(k==='vid'?' Si un autre de vos appareils l’a encore, ouvrez-y l’app : elle l’enverra. Sinon, réimportez-la depuis son fichier d’origine.':'')+'</span>';
+    +(k==='vid'?' Si un autre de vos appareils l’a encore, ouvrez-y l’application : elle l’enverra. Sinon, réimportez-la depuis son fichier d’origine.':'')+'</span>';
   if(etat==='off')return '<span class="md-vph" data-rxe="off"><span>△ '+nom+' pas encore sur cet appareil</span>'+po+'</span>';
   return '<span class="md-vph" data-rxe="in">'+uiIcon('download',20)+'<span>'+nom+' en cours de réception</span>'+po+'</span>';}
 /* La boîte d'une image en attente : un svg aux dimensions de sa fiche (16 × 9 si elles manquent) — il se met à l'échelle
@@ -30384,7 +30497,7 @@ function openProtocolRead(id){const p=protocols.find(x=>x.id===id);if(!p)return;
   state.protoTasks={};state.protoTasksSrc=null;   // coches éphémères : chaque ouverture repart de l'état écrit
   state.view='protocolRead';render();}
 async function openProtocolEdit(id){if(linkGate(()=>openProtocolEdit(id)))return;   // A643
-  if(_mdCoupes.has(String(id))){toast('△ Ce protocole dépasse '+mdNb(MD_MAX_CHARS)+' caractères, la limite de cette version de l’app : mettez l’app à jour avant de le modifier, sinon sa fin serait perdue.',9000);return;}   // A754
+  if(_mdCoupes.has(String(id))){toast('△ Ce protocole dépasse '+mdNb(MD_MAX_CHARS)+' caractères. Mettez l’application à jour avant de le modifier, sinon sa fin serait perdue.',9000);return;}   // A754
   const p=protocols.find(x=>x.id===id);if(!p)return;
   // Même revérification de rôle que openEdit (protocole partagé, en ligne).
   if(!canEditFiche(p)){toast(RO_EDIT_TOAST);return openProtocolRead(id);}
@@ -31335,7 +31448,7 @@ async function giveLink(title,url,said){
   try{await navigator.clipboard.writeText(url);toast(said,6000);}
   catch(e){toast('⚠ Copie impossible sur cet appareil.',5000,true);}}
 function copyDirectLink(x){return giveLink(x.title,appLinkUrl('#a='+x.id),'Lien copié — il ouvre « '+(x.title||'cette aide')+' » sur tout appareil qui la possède.');}
-function copyAppLink(name,frag){return giveLink(name,appLinkUrl(frag),'Lien « '+name+' » copié — collez-le dans un favori, une autre app, ou l’app Raccourcis (action « Ouvrir les URL »).');}
+function copyAppLink(name,frag){return giveLink(name,appLinkUrl(frag),'Lien « '+name+' » copié — collez-le dans un favori, une autre app, ou l’application Raccourcis (action « Ouvrir les URL »).');}
 /* COMMENT UN ÉVÈNEMENT DISTANT ATTEINT L'ÉCRAN — quatre régimes ; le critère : déplace-t-il le
    sol sous le doigt, et est-ce LÉGITIME. 'live' = chirurgie DOM pure ; 'anchored' = journal
    reconstruit DONC ancré (keepAnchor) et annoncé (le scribe DOIT suivre — mais la condensation
@@ -34116,7 +34229,7 @@ function bindReadEvents(f,blk,cur){
      try{localStorage.setItem(spaceKey('ac-wake'),wakeWanted?'1':'0');}catch(e){}
      syncWakeBtn();wakeApply();};}
   // « silencieux ? » : c'est une réponse à un tap, et elle n'a de sens qu'à cet instant.
-  const swn=document.getElementById('soundWarn');if(swn)swn.onclick=()=>toast('Mode silencieux du téléphone : si le bouton latéral est sur silencieux, l’alarme sonore peut ne pas être audible (indétectable depuis le navigateur ; la vibration non plus sur iPhone). Alerte de secours : l’écran clignote à chaque fin de minuteur.',11000,true);
+  const swn=document.getElementById('soundWarn');if(swn)swn.onclick=()=>toast('Téléphone en silencieux : l’alarme peut ne pas s’entendre. L’écran clignote à chaque fin de minuteur.',11000,true);
   // Lancer un minuteur DÉMARRE la session (re-rendu si elle vient de démarrer, sinon DOM direct).
   /* ⚠ ACQUITTER = TROISIÈME sortie (ni relancer ni remise à zéro) : « ✓ Vu » tait l'annonciation,
      la carte reste « échu » ; geste ouvert à TOUS les rôles (master caution ECAM). ⚠ DÉLÉGUÉ, pas
@@ -35607,6 +35720,7 @@ function syncZoomWidth(){
   if(av7!==cl.contains('zw700'))try{if(state.view==='read'&&state.fiche&&mqRail.matches){state.rtOpen=false;_onReadBp();}}catch(e){}   // A1108 : colonne ↔ capsule
   if(av9!==cl.contains('zw900'))try{if(state.view==='library'&&!tabNavOn()&&(homeTab()==='biblio'||homeTab()==='aides'))render();}catch(e){}   // A1072 : volets ↔ parcours ; A1358 : collections en tuiles ↔ en rangées
   homeSbSync();   // A1354
+  if(av!==cl.contains('zw1200'))try{if(state.view==='library'&&!tabNavOn()&&homeTab()==='me')render();}catch(e){}   // A1395 : « Moi » en deux volets ↔ racine puis page
   hdrRevFit();   // A933 : le compte de relecture se resserre si la rangée de l'éditeur ne tient plus
   ttlLongSync();   // A1151
   taFitAll();try{svFondu(document.querySelector('.adm-tabs'));}catch(e){}   // A1077, A1083
@@ -38151,7 +38265,7 @@ function attFieldsetHtml(entity,mdLink){
       ${supportsAttachments()?`${(entity.docs||[]).map((a,i)=>`<div class="att-erow"><span class="att-ico">${uiIcon('doc',15)}</span><input type="text" data-attname="${i}" value="${esc(a.name)}" aria-label="Nom du document" placeholder="Nom du document"><span class="att-ix" data-ixstate="${esc(a.id)}"></span><span class="att-size">${fmtBytes(a.size)}</span>${mdLink?`<button type="button" class="ed-ic" data-attlink="${i}" draggable="true" aria-label="Lier « ${esc(a.name)} » dans le texte" title="Lier dans le texte, au curseur — ou glisser vers le texte">${uiIcon('link',16)}</button>`:''}<button type="button" class="ed-ic del" data-attrm="${i}" aria-label="Retirer le document">${uiIcon('x',14)}</button></div>`).join('')}
       ${upDropHtml('pdf','addPdf','Ajouter un PDF ('+fmtBytes(MAX_PDF_BYTES)+' max)')}
       ${(()=>{const n=pdfCatalog(entity).length;return n?`<button class="add-line" id="attAddBtn">+ Joindre un document existant (${n} disponible${n>1?'s':''})…</button>`:'';})()}`
-      :`<p class="hint">Ce navigateur ne permet pas de stocker des documents hors ligne — ouvrez l’app dans un navigateur récent (ou installez-la sur l’écran d’accueil) pour joindre des PDF.</p>`}</fieldset>`;}
+      :`<p class="hint">Cet appareil ne peut pas garder de PDF. Ouvrez l’application sur un appareil à jour pour en joindre.</p>`}</fieldset>`;}
 // Écouteurs du fieldset Documents. Le BLOB est écrit immédiatement dans IndexedDB (il ne transite
 // jamais par le brouillon ni par le JSON) ; le brouillon ne reçoit que {id,name,size}. Les ids
 // ajoutés pendant cette édition sont tracés (draftNewAtts) -> purge si « Quitter sans enregistrer ».
@@ -38164,12 +38278,12 @@ function upPdfTaker(entity,rerender){
   return async files=>{
     let n=0;
     for(const file of files){
-      if((entity.docs||[]).length>=MAX_ATT_PER_ENTITY){toast('⚠ '+MAX_ATT_PER_ENTITY+' documents maximum.',6000,true);break;}
+      if((entity.docs||[]).length>=MAX_ATT_PER_ENTITY){toast(MAX_ATT_PER_ENTITY+' documents au plus.',6000,true);break;}
       let buf=null;try{buf=await file.arrayBuffer();}catch(err){}
       if(!buf){toast('⚠ « '+upShortName(file.name)+' » est illisible.',6000,true);continue;}
       const id=uid('a');
       try{await attPut({id,buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:1,remotePath:null});}
-      catch(err){toast('⚠ Stockage saturé : document non enregistré.',9000,true);break;}
+      catch(err){toast('⚠ Plus de place sur cet appareil : document non enregistré.',9000,true);break;}
       draftNewAtts.push(id);
       entity.docs=entity.docs||[];entity.docs.push({id,name:safeFileName(file.name)||'document.pdf',size:buf.byteLength});
       n++;}
@@ -38184,7 +38298,7 @@ function edImgTaker(f,bid){
   return async files=>{
     const neuves=[];
     for(const file of files){
-      if(!bid&&(f.images||[]).length+neuves.length>=MAX_IMG_PER_ENTITY){toast('⚠ '+MAX_IMG_PER_ENTITY+' images maximum par aide.',6000,true);break;}
+      if(!bid&&(f.images||[]).length+neuves.length>=MAX_IMG_PER_ENTITY){toast(MAX_IMG_PER_ENTITY+' images au plus par aide.',6000,true);break;}
       const r=await downscale(file);
       if(!r){toast('⚠ « '+upShortName(file.name)+' » est illisible.',6000,true);continue;}
       // « + Image » d'un BLOC : un bloc n'en porte qu'une, le dépôt multiple n'a pas de sens ici. Elle est stockée deux
@@ -38229,7 +38343,7 @@ function pImgAdopt(p){const body=String(p&&p.body||'');if(body.indexOf('](img:')
 async function pImgAdmit(p,files){
     const neuves=[];
     for(const file of files){
-      if((p.images||[]).length+neuves.length>=MAX_IMG_PER_ENTITY){toast('⚠ '+MAX_IMG_PER_ENTITY+' images maximum par protocole.',6000,true);break;}
+      if((p.images||[]).length+neuves.length>=MAX_IMG_PER_ENTITY){toast(MAX_IMG_PER_ENTITY+' images au plus par protocole.',6000,true);break;}
       const r=await downscale(file);
       if(!r){toast('⚠ « '+upShortName(file.name)+' » est illisible.',6000,true);continue;}
       neuves.push({id:uid('i'),data:r.data,w:r.w,h:r.h});}
@@ -38270,7 +38384,7 @@ function bindAttEditor(entity,rerender){
 const pickTrig=t=>{if(t)return t;const h=document.getElementById('hdrAdd');return h&&h.offsetParent?h:(document.getElementById('edAddOpenP')||document.getElementById('edAddOpen')||null);};   // A1117 : au bureau la porte est dans l'en-tête
 const pickMode=t=>{const tr=pickTrig(t);return window.innerWidth>=780&&tr?{host:document.body,sheet:false,fixed:true,trigger:tr}:{host:document.body,sheet:true,fixed:false,trigger:tr};};
 function openRelPicker(entity,rerender,trigger){
-  if((entity.links||[]).length>=20){toast('⚠ 20 liens maximum.');return;}   // même plafond que migrate()
+  if((entity.links||[]).length>=20){toast('20 liens au plus.');return;}   // même plafond que migrate()
   const c=relCandidates(entity),M=pickMode(trigger);
   if(!c.length){toast('Aucune autre aide ni aucun protocole à lier.',3500,true);return;}
   const A=c.filter(o=>o.kind!=='p'),P=c.filter(o=>o.kind==='p'),opt=o=>({val:o.id,name:o.title,sub:o.code||'',ic:uiIcon(o.kind==='p'?'book':'doc',16)});
@@ -41950,7 +42064,7 @@ async function pdfDetail(){
    Sans arguments, comportement inchangé : un document ouvert depuis sa rangée n'a ni saut ni
    surlignage, on vient le LIRE. */
 async function openPdfViewer(att,entity,page,hl){
-  if(!supportsAttachments()){toast('⚠ Ce navigateur ne peut pas stocker les documents hors ligne — ouvrez l’app dans un navigateur récent pour lire ce PDF.',9000);return;}
+  if(!supportsAttachments()){toast('⚠ Cet appareil ne peut pas garder ce PDF. Ouvrez l’application sur un appareil à jour.',9000);return;}
   let rec=null;try{rec=await IDB.getAtt(att.id);}catch(e){}
   if(!attBuf(rec)){
     // Pas encore sur cet appareil : tentative de téléchargement IMMÉDIATE si connecté (le
@@ -41962,7 +42076,7 @@ async function openPdfViewer(att,entity,page,hl){
         const r=await storageReq('GET',path);const buf=await r.arrayBuffer();
         rec={id:att.id,buf:buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0,remotePath:path};
         await attPut(rec);}
-      catch(e){toast('⚠ Document introuvable dans le cloud — il n’a peut-être pas encore été envoyé depuis l’appareil où il a été ajouté.',9000);return;}
+      catch(e){toast('⚠ Document pas encore reçu : l’appareil qui l’a ajouté ne l’a peut-être pas encore envoyé.',9000);return;}
     }else{toast('Document pas encore téléchargé sur cet appareil : connectez-vous avec du réseau pour le récupérer.',9000);return;}
   }
   _pvAtt={id:att.id,name:att.name};
@@ -41979,7 +42093,7 @@ async function openPdfViewer(att,entity,page,hl){
     // file:// : les navigateurs BLOQUENT le chargement des modules ES (origine « null », CORS) —
     // même limite que le service worker et tests.html. Il faut servir l'app en http.
     sc.innerHTML='<div class="pdf-msg">'+uiIcon('warn',15)+' '+(location.protocol==='file:'
-      ?'La visionneuse ne peut pas se charger quand l’app est ouverte en fichier local (file://) : le navigateur bloque ses modules par sécurité. Servez le dossier en http — ex. « python3 -m http.server 8123 » puis http://localhost:8123/ — ou utilisez votre hébergement.'
+      ?'La visionneuse ne peut pas se charger quand l’application est ouverte en fichier local (file://) : le navigateur bloque ses modules par sécurité. Servez le dossier en http — ex. « python3 -m http.server 8123 » puis http://localhost:8123/ — ou utilisez votre hébergement.'
       :'Visionneuse indisponible sur cet appareil : composant non encore téléchargé. Reconnectez-vous à Internet, rechargez la page, puis réessayez.')+'</div>';return;}
   let doc,p1,vp1;
   // getPage(1) est DANS le même garde-fou que getDocument : un PDF à l'en-tête valide mais à la
@@ -43205,7 +43319,7 @@ function atrVoir(id){const x=atr().find(y=>y.id===id);if(!x)return;if(x.etat==='
 let _rv=null;
 async function revueOuvrir(txt,o){const r=aideIaLire(txt);
   if(r.err==='vide')return;
-  if(r.err==='casse'){toast('Cette réponse est un JSON abîmé (incomplet, ou une virgule de trop) : recopiez-la en entier, ou demandez à votre IA de le corriger.',9000,true);return;}
+  if(r.err==='casse'){toast('Cette réponse est incomplète ou abîmée. Recopiez-la en entier, ou demandez à votre IA de la corriger.',9000,true);return;}
   if(r.err||r.qs){toast('Ce texte n’est pas une aide. Votre IA pose peut-être une question : répondez-lui, puis collez sa réponse suivante.',9000,true);return;}
   const L=await _importParse(new TextEncoder().encode(r.txt).buffer,true);
   if(L.err||!L.imp.fiches.length){toast(L.err==='struct'||(!L.err&&!L.imp.fiches.length)?'Ce texte n’est pas une aide de l’application : il n’a pas la forme demandée. Recopiez la réponse en entier.':'Ce texte ne contient aucune aide.',9000,true);return;}
@@ -43499,7 +43613,7 @@ function renderCreateDlg(screen,park){
     body.innerHTML=`
       <button class="crt-back" id="crtBack">‹ Autres méthodes</button>
       ${upDropHtml('data','crtDrop','Importer un fichier',' pad-lg mt')}
-      <p class="crt-note">Un export de l’app (.json, ou .zip avec les documents PDF), une page Markdown ou un export Notion (.md, .html, .zip), ou une génération IA (.json). Plusieurs fichiers choisis ensemble s’ouvrent dans une seule liste. L’état de chaque élément est celui du fichier, affiché avant l’import ; pour un fichier d’IA, passez par « Rédiger avec l’IA » : sans état, il entre en <strong>${pic('ring')} Brouillon</strong>.</p>`;
+      <p class="crt-note">Un export de l’application (.json, ou .zip avec les documents PDF), une page Markdown ou un export Notion (.md, .html, .zip), ou une génération IA (.json). Plusieurs fichiers choisis ensemble s’ouvrent dans une seule liste. L’état de chaque élément est celui du fichier, affiché avant l’import ; pour un fichier d’IA, passez par « Rédiger avec l’IA » : sans état, il entre en <strong>${pic('ring')} Brouillon</strong>.</p>`;
     document.getElementById('crtBack').onclick=async()=>renderCreateDlg('methods',await getDraftPark());
     bindCreateDrop(document.getElementById('crtDrop'),false);
     return;
@@ -43959,7 +44073,7 @@ async function exportData(list,baseName,cats,protos){
   if(!avec){dlBlob(new Blob([JSON.stringify(exportLeger(out),null,2)],{type:'application/json'}),baseName+'-'+stamp+'.json');return;}
   if(!zipBlob){dlBlob(new Blob([json],{type:'application/json'}),baseName+'-'+stamp+'.json');
     // Navigateur sans stockage de documents : seules leurs références voyagent, on le dit.
-    if(nDoc||nVid)toast('Les documents PDF et les vidéos ne peuvent pas être inclus depuis ce navigateur ; ils suivent votre compte via la synchronisation.',9000);
+    if(nDoc||nVid)toast('Les PDF et les vidéos ne partent pas d’ici : ils suivent votre compte.',9000);
     return;}
   dlBlob(zipBlob,baseName+'-'+stamp+'.zip');
   if(missing)toast('⚠ '+missing+' document(s) pas encore téléchargé(s) sur cet appareil : référence(s) exportée(s) sans le fichier. Synchronisez avec du réseau puis ré-exportez pour les inclure.',9000);}
@@ -45095,9 +45209,8 @@ async function _importRead(buf,lbl,ia){
   const L=await _importParse(buf,ia);
   if(L.err){pendingOpenImport=false;
     if(L.err==='illisible')toast('⚠ '+(lbl||'Fichier')+' illisible.');
-    else if(L.err==='struct')toast('⚠ '+(lbl||'Ce fichier')+' est un JSON valide, mais il ne contient ni « aids » ni « fiches » : '
-        +'ce n’est pas un export de l’application.',9000,true);
-    else toast((lbl||'Ce fichier')+' ne contient aucune aide ni aucun protocole — rien à importer.',7000,true);
+    else if(L.err==='struct')toast('⚠ '+(lbl||'Ce fichier')+' n’est pas un export de l’application.',9000,true);
+    else toast((lbl||'Ce fichier')+' ne contient aucune aide ni aucun protocole : rien à importer.',7000,true);
     return;}
   await _importLots([L],lbl,null);}
 /* LIRE un fichier d'import, sans rien écrire ni rien demander : rend un LOT {imp, zipAtts, zipVids, notion, sameSpace,
@@ -45676,7 +45789,7 @@ const Link={
     const body=this._open(titre);
     body.innerHTML='<p class="pp-msg">Préparation du code…</p>';
     if(!Sync.online())return this._msg(body,'Hors ligne : il faut une connexion Internet, ici et sur l’appareil connecté, le temps de confirmer.');
-    if(!(window.crypto&&crypto.subtle&&crypto.getRandomValues))return this._msg(body,'Ce navigateur ne permet pas le code à viser (page non sécurisée). Utilisez le code par e-mail.');
+    if(!(window.crypto&&crypto.subtle&&crypto.getRandomValues))return this._msg(body,'Le code à viser ne marche pas sur cette page. Utilisez le code par e-mail.');
     const secret=linkB64u(crypto.getRandomValues(new Uint8Array(16))),key=linkB64u(crypto.getRandomValues(new Uint8Array(16)));
     const h=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
     let j;try{j=await rpc('link_open',{p_hash:await h(secret),p_key_hash:await h(key),p_label:linkUaLabel(navigator.userAgent),p_kind:kind});}catch(e){j=null;}
@@ -45725,7 +45838,7 @@ const Link={
       box.querySelector('[data-lkagain]').onclick=()=>this.inline(box,0);};
     box.innerHTML='<p class="pp-msg">Préparation du code…</p>';
     if(!Sync.online())return stopped('Hors ligne : il faut une connexion Internet, ici et sur l’appareil connecté. Sinon, passez par « Par e-mail ».');
-    if(!(window.crypto&&crypto.subtle&&crypto.getRandomValues)){box.innerHTML='<p class="pp-msg">Ce navigateur ne permet pas le code à viser (page non sécurisée). Passez par « Par e-mail ».</p>';return;}
+    if(!(window.crypto&&crypto.subtle&&crypto.getRandomValues)){box.innerHTML='<p class="pp-msg">Le code à viser ne marche pas sur cette page. Passez par « Par e-mail ».</p>';return;}
     const secret=linkB64u(crypto.getRandomValues(new Uint8Array(16))),key=linkB64u(crypto.getRandomValues(new Uint8Array(16)));
     const h=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
     let j;try{j=await rpc('link_open',{p_hash:await h(secret),p_key_hash:await h(key),p_label:linkUaLabel(navigator.userAgent),p_kind:'connect'});}catch(e){j=null;}
@@ -45788,10 +45901,10 @@ const Link={
     /* UN LIEN N'EST PAS UN ÉCRAN (revue de sécurité) : `#lier=` ouvert hors du viseur — appareil
        photo du système, mais aussi un lien reçu par SMS ou e-mail (« touchez 47 ») — ne mène pas à
        la feuille d'approbation. Il mène au viseur : approuver exige d'avoir visé un écran. */
-    if(!vise&&Auth.signedIn()&&!linkShared()){body.innerHTML=`<p class="pp-msg">Pour connecter un appareil, visez le code affiché sur l’écran <b>que vous avez devant vous</b>, avec le viseur de l’app. Un lien reçu par message ne suffit pas.</p>
+    if(!vise&&Auth.signedIn()&&!linkShared()){body.innerHTML=`<p class="pp-msg">Pour connecter un appareil, visez le code affiché sur l’écran <b>que vous avez devant vous</b>, avec le viseur de l’application. Un lien reçu par message ne suffit pas.</p>
         <div class="pp-acts"><button type="button" class="btn" data-lkclose>Fermer</button><button type="button" class="btn primary" data-lkscan>Ouvrir le viseur</button></div>`;
       body.querySelector('[data-lkclose]').onclick=()=>this.close();body.querySelector('[data-lkscan]').onclick=()=>this.scan();return;}
-    if(!Auth.signedIn())return this._msg(body,'Ouvrez Aides cognitives là où vous êtes connecté (l’app installée), puis <b>Moi</b> › <b>Connecter un appareil</b>, et visez le code à nouveau.');
+    if(!Auth.signedIn())return this._msg(body,'Ouvrez Aides cognitives là où vous êtes connecté (l’application installée), puis <b>Moi</b> › <b>Connecter un appareil</b>, et visez le code à nouveau.');
     if(linkShared())return this._msg(body,'Cet appareil est lui-même connecté temporairement : confirmez depuis un appareil où vous êtes connecté en permanence.');
     let p;try{p=await rpc('link_peek',{p_id:L.id,p_secret:L.secret});}catch(e){p=null;}
     if(run!==this._run)return;
@@ -45937,7 +46050,7 @@ const Link={
   /* L'EFFACEMENT DU POSTE. `auto` : décidé par la veille (rien à demander) ; sinon le bouton
      « Se déconnecter et effacer », qui ne coupe jamais une session et prévient d'une perte. */
   async wipe(auto){
-    if(linkLive().length){toast('⚠ Une session est en cours sur cet appareil : terminez-la d’abord.',7000,true);return;}
+    if(linkLive().length){toast('Une session est en cours sur cet appareil : terminez-la d’abord.',7000,true);return;}
     if(!auto){const sp=linkShared();
       if(sp){if(Auth.signedIn()&&!linkOver())await Sync.full();else if(!sp.revoked)await this.depositAll(sp);}
       const n=(await linkUnsent()).length;
@@ -46069,13 +46182,15 @@ function authStateHtml(){
   const cls=_syncUi.state==='err'?' err':_syncUi.state==='off'?' off':_syncUi.state==='busy'?' pending':'';
   // La FRAÎCHEUR est une information de confiance (audit v4.5) : on dit QUAND la copie cloud
   // a été vue en phase pour la dernière fois, pas seulement « Connecté ».
-  const when=(_syncUi.state==='ok'&&_lastSyncT)?' · '+fmtHMS(_lastSyncT).slice(0,5):'';   // P3-4 : le mot « synchronisé » ne se dit qu'une fois (il est déjà l'état)
-  return `<div class="auth-state${cls}" id="authState"><span class="auth-dot"></span>${esc(_syncUi.text)}${esc(when)}</div>`;}
+  /* A1402 : l'heure est la VALEUR de la rangée « Synchroniser maintenant » (`syncQuand`), juste dessous — dite une fois. */
+  return `<div class="auth-state${cls}" id="authState"><span class="auth-dot"></span>${esc(_syncUi.text)}</div>`;}
+const syncQuand=()=>(_syncUi.state==='ok'&&_lastSyncT)?fmtHMS(_lastSyncT).slice(0,5):'';
 // « Synchroniser maintenant » : grisé hors-ligne — acceptable UNIQUEMENT parce que la ligne
 // d'état juste au-dessus (authStateHtml) affiche « Hors-ligne » et explique pourquoi ; se
 // réactive en direct au retour du réseau (appelé par setSyncChip, même source _syncUi).
 function syncBtnRefresh(){const b=document.getElementById('authSync');if(!b)return;
   const off=_syncUi.state==='off';b.disabled=off||_syncUi.state==='busy';
+  {const t=document.getElementById('authSyncT');if(t)t.textContent=syncQuand();}
   b.title=off?'Hors ligne : la synchronisation reprendra automatiquement au retour du réseau.':'';}
 /* Un glyphe par état, du même jeu que les autres marques du pied. « Hors-ligne » prend la PAUSE
    (l'infobulle du bouton le dit : la synchro reprendra au retour du réseau), « en attente » et
@@ -46216,11 +46331,11 @@ function inviteRowsHtml(){return (myInvites||[]).map(r=>menuRowHtml({label:r.nam
   sub:'invitation'+(r.by?' de '+r.by:'')+' · '+(ROLE_FR[r.role]||'Lecteur'),
   tail:`<span class="inv-act"><button type="button" class="btn sm" data-invno="${esc(r.id)}" aria-label="Refuser l’invitation à « ${esc(r.name)} »">Refuser</button><button type="button" class="btn sm primary" data-invok="${esc(r.id)}" aria-label="Rejoindre « ${esc(r.name)} »">Rejoindre</button></span>`})).join('');}
 async function inviteAnswer(id,ok){
-  if(linkShared()){toast('⚠ Sur un appareil connecté temporairement, on ne répond pas à une invitation : faites-le sur un appareil à vous.',7000,true);return;}
+  if(linkShared()){toast('Répondez à une invitation depuis un appareil à vous.',7000,true);return;}
   const inv=(myInvites||[]).find(r=>r.id===id);if(!inv)return;
   if(!ok&&!await confirmDlg('Vous ne recevrez rien de cette bibliothèque. Un de ses administrateurs pourra vous réinviter.',{title:'Refuser l’invitation à « '+(inv.name||'cette bibliothèque')+' » ?',yes:'Refuser'}))return;
   let r;try{r=await rpc('answer_invitation',{p_library:id,p_accept:!!ok});}catch(e){toast('⚠ Réponse à l’invitation impossible : '+e.message,5000,true);return;}
-  if(r==='refused'){toast('⚠ Réponse refusée par le serveur — réessayez sur un appareil à vous.',6000,true);return;}
+  if(r==='refused'){toast('⚠ Réponse non prise en compte : réessayez sur un appareil à vous.',6000,true);return;}
   /* A710 : toute autre réponse que « ok » (invitation retirée entre-temps : `not_found`) n'est pas un succès —
      l'écran annonçait « Vous avez rejoint… Son contenu arrive. » et rien n'arrivait. */
   if(r!=='ok'){myInvites=(myInvites||[]).filter(x=>x.id!==id);saveProfileCache();attenteRepaint();toast('⚠ Cette invitation n’existe plus.',6000,true);return;}
@@ -46281,7 +46396,7 @@ async function libLeaveAsk(id){
   if(!await confirmDlg('Vous ne verrez plus ses aides ni ses protocoles sur vos appareils. Un administrateur pourra vous y rajouter.',{title:'Quitter « '+nom+' » ?',yes:'Quitter',danger:true}))return;
   let r;try{r=await rpc('leave_library',{p_library:id});}catch(e){toast('⚠ Impossible de quitter « '+nom+' » : '+e.message,6000,true);return;}
   if(r==='last_member'){toast('⚠ Vous êtes le seul membre de « '+nom+' » : une bibliothèque ne reste jamais sans personne. Demandez sa suppression à son administrateur, ou à celui de l’application.',9000,true);return;}
-  if(r==='last_admin'){toast('⚠ Vous êtes le seul administrateur de « '+nom+' » : nommez-en un autre d’abord.',7000,true);return;}
+  if(r==='last_admin'){toast('Vous êtes le seul administrateur de « '+nom+' » : nommez-en un autre d’abord.',7000,true);return;}
   if(r!=='ok'){toast('⚠ Impossible de quitter « '+nom+' » ('+sstr(String(r||''),40)+').',6000,true);return;}
   await Sync.loadProfile();try{Sync.full();}catch(e){}
   if(state.view==='library')render();else renderAuth();
@@ -46369,7 +46484,12 @@ const admBackHtml=(l,sec)=>`<button type="button" class="adm-back" data-admgo="$
 function admSubHead(view,title,meta){return (view?`<h4 class="adm-title">${esc(title)}</h4>`:'')+(meta?`<p class="adm-when">${esc(meta)}</p>`:'');}
 function admAskHtml(k,text,yes){return `<div class="notice adm-ask" role="alertdialog" aria-label="Confirmer le changement">${uiIcon('info',15)}<div><span>${esc(text)}</span><span class="adm-reqa"><button type="button" class="btn sm" data-admno="${k}">Annuler</button><button type="button" class="btn sm primary" data-admyes="${k}" data-admk="yes-${k}">${esc(yes)}</button></span></div></div>`;}
 const admNoteHtml=()=>`<p class="adm-note">${uiIcon('lock',16)}<span>Compte administrateur : il ne se supprime pas d’ici. Passez par la console d’administration (garde-fou).</span></p>`;
-const admSchema=(v,quoi)=>`<p class="adm-note"><span>Rejouez <b>supabase/schema.sql</b> (${v}) pour ${quoi}.</span></p>`;   // A1294 : `.adm-note` est en flex — un texte nu y fait une colonne par nœud, comme `admNoteHtml`
+/* A1405 (M9, amende le lot v5.55 A494-A495 dans le sens d'A1016) — UN SERVEUR ANTÉRIEUR SE DIT COMME UN ÉTAT, PAS COMME UNE
+   CONSIGNE. Le médecin administrateur lisait « Rejouez supabase/schema.sql (v5.113)… » à la place du réglage : il lit
+   d'abord ce qui manque et qui peut y remédier ; la consigne technique, mot pour mot, est derrière « Voir la marche à
+   suivre », pour la personne qui héberge. */
+const admSchema=(v,quoi)=>`<div class="adm-emp">${uiIcon('cloud',28)}<b>Pas encore disponible sur ce serveur</b><span>Il arrive avec une mise à jour du serveur de l’établissement. La personne qui l’héberge sait la faire.</span>`
+  +`<details class="adm-emp-d"><summary>Voir la marche à suivre</summary><p>Rejouez <b>supabase/schema.sql</b> (${v}) pour ${quoi}.</p></details></div>`;   // A1294 : `.adm-note` en flex — l'état n'en est plus une
 /* ── La porte, dans Moi : sous la carte du compte, le compte de ce qui attend ─────────────────── */
 function admDoorSub(){const D=_admD;if(!D)return 'Comptes, bibliothèques, règles de l’instance';
   return [D.acc?nb(D.acc.length,'compte'):'',D.libs?nb(D.libs.length,'bibliothèque'):'','règles','état de l’instance'].filter(Boolean).join(' · ');}
@@ -46549,6 +46669,9 @@ const ADM_QUOTA_ROWS=[
   ['sessions','Sessions enregistrées','Les sessions enregistrées et non supprimées d’un même compte.','par compte'],
   ['docs','Documents PDF et vidéos','Les documents PDF joints aux aides et aux protocoles d’un même espace, et les vidéos des protocoles.','par espace']];   // A757
 /* La ligne de repère d'un champ — PURE (testée) : l'usage réel de l'espace le plus rempli, le défaut, la plage. */
+/* A1406 : la ligne d'une rangée de quota — l'usage de l'espace le plus rempli et le défaut, sans les bornes. PURE (testée). */
+function quotaLigne(k,usage){const u=usage&&Number.isFinite(usage[k])?usage[k]:null;
+  return (u==null?'':'le plus rempli : '+nbFr(u)+' · ')+'défaut '+nbFr(QUOTA_DEF[k]);}
 function quotaRepere(k,usage){const u=usage&&Number.isFinite(usage[k])?usage[k]:null;
   return (u==null?'':'Le plus rempli aujourd’hui : '+nbFr(u)+'. ')+'Par défaut : '+nbFr(QUOTA_DEF[k])+'. De '+nbFr(QUOTA_MIN)+' à '+nbFr(QUOTA_MAX)+'.';}
 /* Le refus du serveur — PURE (testée). Le corps de PostgREST porte `message` (« quota_exceeded »), `details` (la
@@ -46635,18 +46758,27 @@ function admReglesHtml(view){const D=_admD,pend=(D.acc||D.un||[]).filter(u=>u.st
   cut('veille');
   /* A688 — QUOTAS. Même confirmation sur place que les autres réglages (A661) : la saisie DEMANDE, « Confirmer »
      applique. Abaisser une limite sous l'usage courant ne supprime rien : seuls les AJOUTS sont refusés. */
-  h+='<p class="adm-hint">Le nombre d’éléments qu’un espace peut contenir. Un espace, c’est l’espace « Perso » d’un compte, ou une bibliothèque : chacun a sa propre limite. Ce qui est supprimé ne compte pas.</p>';
+  /* A1406 (M14, amende la présentation du guide d'A688 — pas son contenu) : UNE RANGÉE PAR QUOTA, la valeur et l'usage
+     d'abord. Le libellé, une ligne « le plus rempli : 38 · défaut 2 000 », le champ à droite (96 px, chiffres alignés) ;
+     les bornes ne se disent qu'à une saisie hors limites (`_adm.qtHors`). Les définitions et les deux paragraphes
+     « Quand une limite est atteinte », « Comment choisir » sont derrière un seul « En savoir plus », en fin de groupe :
+     289 mots à lire pour régler cinq nombres, il en reste une centaine. */
+  h+='<p class="adm-hint">Le nombre d’éléments par espace : l’espace « Perso » d’un compte, ou une bibliothèque.</p>';
   if(D.quotas==null)h+=admSchema('v5.116','régler les quotas');
   else{h+='<div class="acct-card acct-list">'+ADM_QUOTA_ROWS.map(([k,l,quoi,portee])=>{const v=(_adm.qtAsk&&_adm.qtAsk.k===k?_adm.qtAsk.v:D.quotas[k])|0,u=D.usage?D.usage[k]:null;
-      return `<div class="adm-urow"><span>${esc(l)}<small>${esc(quoi)}</small><small>${esc(quotaRepere(k,D.usage))}</small>${u!=null&&v<u?`<small>${esc('△ En dessous de l’usage actuel ('+nbFr(u)+') : plus aucun ajout dans les espaces concernés. Rien n’est supprimé.')}</small>`:''}</span><input class="auth-field" type="number" inputmode="numeric" min="${QUOTA_MIN}" max="${QUOTA_MAX}" step="1" style="flex:0 0 132px;width:132px" data-admqt="${k}" data-admk="qt-${k}" aria-label="${esc(l+' — limite '+portee)}" value="${v}"></div>`;}).join('')+'</div>';
-    h+='<p class="adm-hint"><b>Quand une limite est atteinte</b> : les nouveaux éléments sont refusés à la synchronisation. Ils restent sur l’appareil de la personne, rien n’est perdu, et rien de ce qui est déjà enregistré n’est supprimé ni bloqué. Baisser une limite sous l’usage actuel ne supprime rien non plus : cela arrête seulement les ajouts.</p>'
-      +'<p class="adm-hint"><b>Comment choisir</b> : partez du nombre « le plus rempli aujourd’hui » et laissez une large marge. Ces limites arrêtent un compte qui s’emballe ; elles ne réservent pas de place. Le vrai plafond est la taille de base de données et de stockage de votre offre Supabase : une aide ou un protocole peut peser jusqu’à 20 Mo, une session 1 Mo, un document PDF 15 Mo.</p>';}
+      return `<div class="adm-urow adm-qrow"><span>${esc(l)}<small>${esc(quotaLigne(k,D.usage))}</small>${u!=null&&v<u?`<small>${esc('△ En dessous de l’usage actuel : plus aucun ajout. Rien n’est supprimé.')}</small>`:''}${_adm.qtHors===k?`<small>${esc('Entre '+nbFr(QUOTA_MIN)+' et '+nbFr(QUOTA_MAX)+'.')}</small>`:''}</span><input class="auth-field adm-qin" type="number" inputmode="numeric" min="${QUOTA_MIN}" max="${QUOTA_MAX}" step="1" data-admqt="${k}" data-admk="qt-${k}" aria-label="${esc(l+', limite '+portee)}" title="${esc(quotaRepere(k,D.usage))}" value="${v}"></div>`;}).join('')+'</div>';
+    h+='<details class="acct-more adm-more-d"><summary>En savoir plus</summary>'
+      +ADM_QUOTA_ROWS.map(([k,l,quoi,portee])=>'<p class="adm-hint"><b>'+esc(l)+'</b>, '+esc(portee)+'. '+esc(quoi)+'</p>').join('')
+      +'<p class="adm-hint">Ce qui est supprimé ne compte pas.</p>'
+      +'<p class="adm-hint"><b>Quand une limite est atteinte</b>, les nouveaux éléments sont refusés à la synchronisation. Ils restent sur l’appareil de la personne : rien n’est perdu, et rien de ce qui est déjà enregistré n’est supprimé ni bloqué. Baisser une limite sous l’usage actuel ne supprime rien non plus. Cela arrête seulement les ajouts.</p>'
+      +'<p class="adm-hint"><b>Comment choisir</b> : partez du nombre « le plus rempli » et laissez une large marge. Ces limites arrêtent un compte qui s’emballe ; elles ne réservent pas de place. Le vrai plafond est la taille de base de données et de stockage de votre offre Supabase. Une aide ou un protocole peut peser jusqu’à 20 Mo, une session 1 Mo, un document PDF 15 Mo.</p></details>';}
   /* A1170 — LA DURÉE DE LA CORBEILLE, en jours. Même geste que les quotas : la saisie demande, « Confirmer » applique.
-     La raccourcir est le seul sens qui efface : la demande le dit avant. */
-  h+=admSh('Corbeille')+'<p class="adm-hint">Une aide ou un protocole supprimé reste dans la corbeille de ceux qui peuvent le modifier (Moi › Données), puis il est effacé pour de bon, sur les appareils et sur le serveur.</p>';
+     La raccourcir est le seul sens qui efface : la demande le dit avant. A1406 : même rangée que les quotas. */
+  h+=admSh('Corbeille');
   if(D.trash==null)h+=admSchema('v6.15','régler la durée de la corbeille');
   else{const v=(_adm.qtAsk&&_adm.qtAsk.k==='trash'?_adm.qtAsk.v:D.trash)|0;
-    h+=`<div class="acct-card acct-list"><div class="adm-urow"><span>Durée de la corbeille<small>En jours, pour tous les comptes et toutes les bibliothèques.</small><small>${esc('Par défaut : '+TRASH_DEF+'. De '+TRASH_DMIN+' à '+TRASH_DMAX+'.')}</small></span><input class="auth-field" type="number" inputmode="numeric" min="${TRASH_DMIN}" max="${TRASH_DMAX}" step="1" style="flex:0 0 132px;width:132px" data-admtrash data-admk="qt-trash" aria-label="Durée de la corbeille, en jours" value="${v}"></div></div>`;
+    h+=`<div class="acct-card acct-list"><div class="adm-urow adm-qrow"><span>Durée de la corbeille<small>${esc('en jours · défaut '+TRASH_DEF)}</small>${_adm.qtHors==='trash'?`<small>${esc('Entre '+TRASH_DMIN+' et '+TRASH_DMAX+' jours.')}</small>`:''}</span><input class="auth-field adm-qin" type="number" inputmode="numeric" min="${TRASH_DMIN}" max="${TRASH_DMAX}" step="1" data-admtrash data-admk="qt-trash" aria-label="Durée de la corbeille, en jours" value="${v}"></div></div>`
+      +'<details class="acct-more adm-more-d"><summary>En savoir plus</summary><p class="adm-hint">Une aide ou un protocole supprimé reste dans la corbeille de ceux qui peuvent le modifier (Moi › Données). Puis il est effacé pour de bon, sur les appareils et sur le serveur. La durée vaut pour tous les comptes et toutes les bibliothèques.</p></details>';
     if(_adm.qtAsk&&_adm.qtAsk.k==='trash')h+=admAskHtml('qt','La corbeille passe de '+nb(D.trash,'jour')+' à '+nb(_adm.qtAsk.v,'jour')+', pour tous. '+(_adm.qtAsk.v<D.trash?'Ce qui a été supprimé depuis plus de '+nb(_adm.qtAsk.v,'jour')+' sera effacé pour de bon dès la prochaine synchronisation, sans retour possible.':'Ce qui est déjà dans la corbeille y reste plus longtemps ; ce qui en est déjà sorti ne revient pas.'),'Confirmer');}
   if(D.quotas!=null&&_adm.qtAsk){const r=ADM_QUOTA_ROWS.find(x=>x[0]===_adm.qtAsk.k),u=D.usage&&r?D.usage[r[0]]:null;
     if(r)h+=admAskHtml('qt','« '+r[1]+' » : la limite passe de '+nbFr(D.quotas[r[0]])+' à '+nbFr(_adm.qtAsk.v)+' '+r[3]+'. Appliqué tout de suite, pour tous.'+(u!=null&&_adm.qtAsk.v<u?' C’est en dessous de l’usage actuel ('+nbFr(u)+') : plus aucun ajout dans les espaces concernés, rien n’est supprimé.':''),'Confirmer');}
@@ -46792,7 +46924,7 @@ function admBind(box){const err=(e,quoi)=>toast('⚠ '+(quoi||'Enregistrement de
       if(!await confirmDlg('Retirer '+u.email+' de « '+(libName(t.dataset.admrm)||'cette bibliothèque')+' » ?',{yes:'Retirer',danger:true}))return;
       try{await rest('DELETE','/rest/v1/memberships?library_id=eq.'+encodeURIComponent(t.dataset.admrm)+'&user_id=eq.'+encodeURIComponent(u.user_id),null,{'Prefer':'return=minimal'});}
       catch(x){const m=String(x&&x.message||x);
-        toast(/last_member/.test(m)?'⚠ C’est le seul membre de cette bibliothèque : supprimez-la plutôt.':/last_admin/.test(m)?'⚠ C’est le seul administrateur de cette bibliothèque : nommez-en un autre d’abord.':'⚠ Retrait impossible : '+m,7000,true);return;}   // A718 : un refus n'est plus suivi d'un « fait »
+        toast(/last_member/.test(m)?'C’est le seul membre de cette bibliothèque : supprimez-la plutôt.':/last_admin/.test(m)?'C’est le seul administrateur de cette bibliothèque : nommez-en un autre d’abord.':'⚠ Retrait impossible : '+m,7000,true);return;}   // A718 : un refus n'est plus suivi d'un « fait »
       delete _adm.mem[u.user_id];admAfter();return;}
     if(t.dataset.admap!=null){_adm.apAsk=_adm.apAsk!=null?null:!_admD.approval;renderAdm();admFocusYes('ap');return;}
     /* A898 — l'IA de l'établissement : le tap DEMANDE, « Confirmer » applique (A661). */
@@ -46850,8 +46982,10 @@ function admBind(box){const err=(e,quoi)=>toast('⚠ '+(quoi||'Enregistrement de
   box.addEventListener('change',async e=>{const t=e.target;if(!t.dataset)return;
     if(t.dataset.admsort!=null){if(t.dataset.admsort==='acc')_adm.sort=t.value;else _adm.lsort=t.value;renderAdm();return;}
     if(t.dataset.admtrash!=null){if(_admD.trash==null)return;const n=Math.round(+t.value),v=Number.isFinite(n)?Math.max(TRASH_DMIN,Math.min(TRASH_DMAX,n)):null;   // A1170
+      _adm.qtHors=v!=null&&v!==n?'trash':null;   // A1406 : les bornes ne se disent qu'à une saisie hors limites
       _adm.qtAsk=(v==null||v===_admD.trash)?null:{k:'trash',v};renderAdm();if(_adm.qtAsk)admFocusYes('qt');return;}
-    if(t.dataset.admqt!=null){const k=t.dataset.admqt,v=quotaClamp(t.value);   // A688 : la saisie demande, « Confirmer » applique
+    if(t.dataset.admqt!=null){const k=t.dataset.admqt,v=quotaClamp(t.value),n=Math.round(+t.value);   // A688 : la saisie demande, « Confirmer » applique
+      _adm.qtHors=v!=null&&Number.isFinite(n)&&v!==n?k:null;   // A1406
       if(!_admD.quotas||!Object.prototype.hasOwnProperty.call(QUOTA_DEF,k))return;
       _adm.qtAsk=(v==null||v===_admD.quotas[k])?null:{k,v};renderAdm();if(_adm.qtAsk)admFocusYes('qt');return;}
     if(t.dataset.admrole!=null){const u=admUser();if(!u)return;
@@ -46864,13 +46998,13 @@ function admFocusYes(k){const r=admRoot(),b=r&&r.querySelector('[data-admyes="'+
    jamais pendant une session ; une synchro d'abord ; et ce qui n'a pas pu partir se DIT, avec une confirmation
    explicite. Vrai = on peut effacer. */
 async function wipeGuard(){
-  if(linkLive().length){toast('⚠ Une session est en cours sur cet appareil : terminez-la d’abord.',7000,true);return false;}
+  if(linkLive().length){toast('Une session est en cours sur cet appareil : terminez-la d’abord.',7000,true);return false;}
   const on=Sync.online();
   if(on&&Auth.signedIn()){for(let i=0;i<100&&Sync.running;i++)await new Promise(r=>setTimeout(r,200));
     try{await Sync.full();}catch(e){}}
   let n=0,ns=0;
   try{n=(await Data.getAll()).concat(await Data.getProtocols().catch(()=>[])).filter(x=>x.dirty&&!x.deletedAt).length;ns=(await linkUnsent()).length;}catch(e){}
-  if(linkLive().length){toast('⚠ Une session est en cours sur cet appareil : terminez-la d’abord.',7000,true);return false;}
+  if(linkLive().length){toast('Une session est en cours sur cet appareil : terminez-la d’abord.',7000,true);return false;}
   if(on&&!n&&!ns)return true;
   const quoi=[n?nb(n,'élément')+' modifié'+(n>1?'s':'')+' ici':'',ns?nb(ns,'session')+' terminée'+(ns>1?'s':''):''].filter(Boolean).join(' et ');
   return !!(await confirmDlg((quoi?quoi+' n’'+(n+ns>1?'ont':'a')+' pas rejoint votre espace en ligne'+(on?' (synchronisation incomplète)':' (hors ligne)')+'. Effacé'+(n+ns>1?'s':'')+' maintenant, '+(n+ns>1?'ils seraient perdus':'il serait perdu')+' : exportez d’abord vos données, ou attendez le réseau.'
@@ -46903,12 +47037,24 @@ let _meWas,_meY=[0,0];
 const meModal=()=>authModal.classList.contains('on')&&!document.getElementById('meView');
 const meOn=()=>(state.view==='library'&&homeTabsOn()&&homeTab()==='me')||meModal();
 const meRedo=()=>{if(meModal()){renderAuth();const b=document.getElementById('authBody');if(b)b.scrollTop=0;}else render();};
+/* A1395 (M2 ; amende A880 et A886 au bureau) — AU BUREAU, « MOI » EN DEUX VOLETS. Dès 1 200 px de mise en page (palier
+   `zw1200`, jamais une media query), la racine reste à gauche (300 px, les rangées sans leurs valeurs, la section ouverte
+   teintée) et la section s'ouvre à droite : changer de section est UN toucher, plus « ‹ Moi » puis une autre rangée, et
+   un libellé ne court plus 440 px après sa valeur. Une section est toujours ouverte (le compte, sinon « Affichage et
+   alarmes ») ; elle n'est pas un niveau du retour système. En dessous de 1 200 px, rien ne change : racine, puis page.
+   Ni la fenêtre « Moi » d'une aide, ni un poste partagé ne prennent les volets. */
+const meDeux=()=>state.view==='library'&&homeTab()==='me'&&!tabNavOn()&&!meModal()&&!linkShared()&&!linkLocked()&&!document.documentElement.classList.contains('zw1200');
+const meDefaut=()=>Auth.signedIn()?'compte':'aff';
+const meNiv=()=>!!meSecCur()&&!meDeux();   // A1395 : une section des volets n'est pas un niveau du retour
 function meSecCur(){if(!meOn()||linkLocked())return '';
   if(!linkShared()&&(_authDelete||(!Auth.signedIn()&&_authStep.mode!=='email')))return 'compte';
   const k=state.meSec;if(k==='ia'&&(linkShared()||meModal()))return '';   // A1033 : un poste partagé n'a pas de « Veille et IA »
-  return (typeof k==='string'&&Object.prototype.hasOwnProperty.call(ME_SECS,k))?k:'';}
+  const r=(typeof k==='string'&&Object.prototype.hasOwnProperty.call(ME_SECS,k))?k:'';
+  return r||(meDeux()?meDefaut():'');}
 const meScroller=()=>main.querySelector('.home-main');
-function meGo(k){if(k==='ia'&&meModal()){iaSetOpen('root');return;}if(k==='ia')_iaPg='root';if(!meSecCur()){const m=meScroller();_meY=[window.scrollY||0,m?m.scrollTop:0];}state.meSec=k;if(meModal()){meRedo();return;}render();window.scrollTo(0,0);const m=meScroller();if(m)m.scrollTop=0;}
+function meGo(k){if(k==='ia'&&meModal()){iaSetOpen('root');return;}if(k==='ia')_iaPg='root';if(!meSecCur()){const m=meScroller();_meY=[window.scrollY||0,m?m.scrollTop:0];}state.meSec=k;if(meModal()){meRedo();return;}
+  const deux=meDeux();render();window.scrollTo(0,0);const m=meScroller();if(m)m.scrollTop=0;
+  if(deux){const r=document.querySelector('#meNav [data-mesec="'+k+'"]');if(r)try{r.focus({preventScroll:true});}catch(e){}}}   // A1395 : le focus reste dans la racine, sur la section choisie
 function meBack(){let y=[0,0];
   if(meSecCur()==='ia'&&_iaPg!=='root'){const d=_iaPg;_iaPg=iaPgUp(d);render();iaPageFocus(d);return;}   // A1229 : « Éléments suivis » revient à « Réglages de veille »   // A1033 : une page de « Veille et IA » revient à sa racine
   if(_authDelete){_authDelete=false;state.meSec='compte';}
@@ -46922,12 +47068,12 @@ function meAcctStHtml(){const st=myAccountStatus==='pending'?'En attente de vali
   return `<span class="auth-state me-st${cls}" id="meAcctSt"><span class="auth-dot"></span>${esc(_syncUi.text)}${esc(when)}</span>`;}
 // La rangée « Connecter un appareil » suit la liste des appareils, relue en asynchrone (`Link.loadDevs` ne repeint que `#lkDevs`).
 const meLinkTxt=()=>{const n=Array.isArray(_linkDevs)?_linkDevs.length:0;return n?n+' en cours':'';};   // A990 : une ligne — les fins de garde se lisent dans la page
-function meLinkN(){const r=document.querySelector(':is(#meView,#authBody) [data-mesec="link"] .me-v');if(r)r.textContent=meLinkTxt();}
+function meLinkN(){const r=document.querySelector(':is(#meView,#authBody,#meNav) [data-mesec="link"] .me-v');if(r)r.textContent=meLinkTxt();}
 function meRootHtml(body){const chev=`<span class="mm-chev" aria-hidden="true">${uiIcon('chev',18)}</span>`,si=Auth.signedIn(),sh=linkShared(),u=Auth.user()||{};
   const a=k=>!!body.querySelector(':scope>[data-ms~="'+k+'"]');
   const row=(k,label,val,attrs)=>menuRowHtml({label,attrs:attrs||`data-mesec="${k}"`,tail:`<span class="me-v">${esc(val||'')}</span>`+chev});
   const grp=rows=>rows?`<div class="acct-zone me-grp"><div class="acct-card acct-list">${rows}</div></div>`:'';
-  const np=myLibraries.length,ni=myInvites.length,libRow=a('libs')?row('libs','Bibliothèques',ni?nb(ni,'invitation'):np?'Perso et '+nb(np,'partagée'):''):'';
+  const np=myLibraries.length,ni=myInvites.length,libRow=a('libs')?row('libs','Bibliothèques',ni?nb(ni,'invitation'):np?nb(np,'partagée'):''):'';   // A1407 : « 2 partagées » — « Perso et » coupait le libellé en « Biblio-thèques » à 390 px
   let h='';
   if(!sh){
     h+=grp(si?`<button type="button" class="mm-row me-id" data-mesec="compte" aria-label="${esc('Compte '+(u.email||''))}"><span class="auth-avatar me-av" aria-hidden="true">${esc(((u.email||'?').trim().slice(0,2)||'?').toUpperCase())}</span><span class="mm-tx"><span class="mm-lb">${esc(u.email||'')}</span>${meAcctStHtml()}</span>${chev}</button>`
@@ -46935,7 +47081,7 @@ function meRootHtml(body){const chev=`<span class="mm-chev" aria-hidden="true">$
            appareils en cours et les fins de garde, qu'on règle une fois, restent dans leur page. */
         +(a('link')?menuRowHtml({label:'Connecter un appareil',ic:uiIcon('camera',20),cls:'pp-scanrow',attrs:'data-mescan'})
           +menuRowHtml({label:'Connexions temporaires',ic:uiIcon('clock',20),attrs:'data-mesec="link"',tail:`<span class="me-v">${esc(meLinkTxt())}</span>`+chev}):'')
-        +(libRow?menuRowHtml({label:'Bibliothèques',ic:uiIcon('book',20),attrs:'data-mesec="libs"',tail:`<span class="me-v">${esc(ni?nb(ni,'invitation'):np?'Perso et '+nb(np,'partagée'):'')}</span>`+chev}):'')
+        +(libRow?menuRowHtml({label:'Bibliothèques',ic:uiIcon('book',20),attrs:'data-mesec="libs"',tail:`<span class="me-v">${esc(ni?nb(ni,'invitation'):np?nb(np,'partagée'):'')}</span>`+chev}):'')
       :row('compte','Se connecter','facultatif'));}
   else h+=grp(libRow);   // poste partagé : sa carte est en tête (`data-ms~="root"`), ses bibliothèques restent une page
   h+=`<div id="meAdmSlot"></div>`;
@@ -46954,21 +47100,28 @@ function meApply(){const mod=meModal(),body=document.getElementById('meView')||(
   if(pg&&(pg.hasAttribute('data-mesec')!==on||(on&&pg.getAttribute('data-mesec')!==sec))){render();return;}   // la tête de page (grand titre, « ‹ Moi ») ne dit plus la section : on redessine
   if(!on||linkLocked()){body.removeAttribute('data-sec');return;}
   [...body.children].forEach(c=>{if(!c.hasAttribute('data-ms')&&c.id!=='admDoor')c.setAttribute('data-ms',sh0(c));});
-  if(sec&&!body.querySelector(':scope>[data-ms~="'+sec+'"]')){state.meSec=null;meRedo();return;}   // une section qui n'existe pas ici (plus de compte, poste partagé)
+  const deux=meDeux();
+  if(sec&&!(deux&&sec==='ia')&&!body.querySelector(':scope>[data-ms~="'+sec+'"]')){state.meSec=null;meRedo();return;}   // une section qui n'existe pas ici (plus de compte, poste partagé)
   body.setAttribute('data-sec',sec||'root');
   if(mod){const h=document.getElementById('authModalTitle');if(h)h.textContent=sec?ME_SECS[sec][0]:'Moi';
     if(sec)body.insertAdjacentHTML('afterbegin',`<button type="button" class="adm-back" data-meback data-ms="${sec}">${uiIcon('chev',18)}Moi</button>`);}
-  if(sec){const t=ME_SECS[sec][1],bk=mod&&body.querySelector(':scope>.adm-back');if(t)(bk||body).insertAdjacentHTML(bk?'afterend':'afterbegin',`<p class="st-hint me-sh" data-ms="${sec}">${esc(t)}</p>`);return;}
+  if(sec){const t=ME_SECS[sec][1],bk=mod&&body.querySelector(':scope>.adm-back');if(t)(bk||body).insertAdjacentHTML(bk?'afterend':'afterbegin',`<p class="st-hint me-sh" data-ms="${sec}">${esc(t)}</p>`);if(deux)meNavPaint(body,sec);return;}
   const carte=body.querySelector(':scope>[data-ms~="root"]');
   if(carte)carte.insertAdjacentHTML('afterend',meRootHtml(body));else body.insertAdjacentHTML('afterbegin',meRootHtml(body));
   {const ad=body.querySelector(':scope>#admDoor'),sl=body.querySelector('#meAdmSlot');if(ad&&sl)sl.appendChild(ad);else if(sl)sl.remove();}}
+/* A1395 : le volet gauche des deux volets — la racine (`meRootHtml`), la section ouverte teintée et nommée
+   (`aria-current`) ; la porte d'Administration y suit sa place. */
+function meNavPaint(body,sec){const nav=document.getElementById('meNav');if(!nav)return;
+  nav.innerHTML=meRootHtml(body);
+  nav.querySelectorAll('[data-mesec]').forEach(r=>{const on=r.dataset.mesec===sec;r.classList.toggle('me-on',on);if(on)r.setAttribute('aria-current','page');});
+  const ad=body.querySelector(':scope>#admDoor'),sl=nav.querySelector('#meAdmSlot');if(ad&&sl)sl.appendChild(ad);else if(sl)sl.remove();}
 // Ce qui n'a pas dit sa section appartient au compte ; sur un poste partagé, sa carte (une seule sortie, A651) reste en tête de la racine.
 const sh0=c=>linkShared()&&c.classList.contains('pp-card')?'root compte':'compte';
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;let b;
   if(t.closest('[data-meback]')){e.preventDefault();meBack();return;}
-  if((b=t.closest(':is(#meView,#authBody) [data-mesec]'))){e.preventDefault();meGo(b.dataset.mesec);return;}
-  if(t.closest(':is(#meView,#authBody) [data-mescan]')){e.preventDefault();Link.scan();return;}   // A883
-  if(t.closest(':is(#meView,#authBody) [data-meguide]')){e.preventDefault();openGuide();return;}});
+  if((b=t.closest(':is(#meView,#authBody,#meNav) [data-mesec]'))){e.preventDefault();meGo(b.dataset.mesec);return;}
+  if(t.closest(':is(#meView,#authBody,#meNav) [data-mescan]')){e.preventDefault();Link.scan();return;}   // A883
+  if(t.closest(':is(#meView,#authBody,#meNav) [data-meguide]')){e.preventDefault();openGuide();return;}});
 function renderAuth(){renderAuth0();meApply();}
 function renderAuth0(){const body=document.getElementById('meView')||document.getElementById('authBody');if(!body)return;
   /* A372 : le champ ACTIF se relâche AVANT que le DOM ne soit remplacé — un champ retiré sous le
@@ -47126,7 +47279,7 @@ function renderAuthPending(body,u,doOut){
       // depuis tout autre compte). Cf. canReturnToAnon (garde anti-collision d'ids cloud).
       const canReturn=canReturnToAnon(myAccountStatus,accountEverSynced(),fiches.length);
       body.innerHTML=`<div class="auth-card-in"><div class="auth-avatar">${esc(ini)}</div><div class="auth-id"><div class="auth-email">${esc(u.email||'')}</div><div class="auth-state ${rejected?'err':'pending'}"><span class="auth-dot"></span>${rejected?'Demande refusée':'En attente de validation'}</div></div></div>
-        <p class="auth-sub">${rejected?"Votre demande de compte a été refusée par un administrateur. Vous pouvez supprimer cette demande ci-dessous, ou réessayer avec une autre adresse e-mail.":"Votre e-mail est vérifié. Un administrateur doit maintenant approuver votre compte avant que vos données ne soient synchronisées dans le cloud. En attendant, l’app reste pleinement utilisable en local, sur cet appareil."}${canReturn?" Vos données ne sont enregistrées que sur cet appareil : vous pouvez les ramener « hors compte » pour les garder accessibles sans ce compte.":""}</p>
+        <p class="auth-sub">${rejected?"Votre demande de compte a été refusée par un administrateur. Vous pouvez supprimer cette demande ci-dessous, ou réessayer avec une autre adresse e-mail.":"Votre e-mail est vérifié. Un administrateur doit maintenant approuver votre compte avant que vos données ne soient synchronisées dans le cloud. En attendant, l’application reste pleinement utilisable en local, sur cet appareil."}${canReturn?" Vos données ne sont enregistrées que sur cet appareil : vous pouvez les ramener « hors compte » pour les garder accessibles sans ce compte.":""}</p>
         <div class="auth-actions"><button class="btn primary" id="authRecheck">Vérifier maintenant</button>${canReturn?'<button class="btn" id="authReturnLocal">Ramener mes données hors compte</button>':''}<button class="btn" id="authOut">Se déconnecter</button></div>
         <div class="mem-danger"><p class="mem-section-h">Zone sensible</p>
         <button class="btn outline-danger" id="authDelete">Supprimer cette demande de compte…</button></div>`;
@@ -47165,9 +47318,14 @@ function renderAuthAccount(body,u,doOut){
        boutons passent en contour dans la carte d'identité. NON repris de la maquette : la rangée
        unique — « Se déconnecter » garde sa ligne, son tampon et sa confirmation (v4.5 : un tap
        trop bas ne doit pas déconnecter). Détail : doctrine-js.md J202. */
-    body.innerHTML=`<div class="acct-card"><div class="auth-card-in"><div class="auth-avatar">${esc(ini)}</div><div class="auth-id"><div class="auth-email">${esc(u.email||'')}</div>${authStateHtml()}</div></div>
-        <div class="acct-acts"><button class="btn" id="authSync">Synchroniser</button><button class="btn acct-out" id="authOut">Se déconnecter</button></div></div>
+    /* A1402 (prolonge A1293) : la carte du compte porte « Synchroniser maintenant » en RANGÉE (l'heure de la dernière
+       synchro à droite) ; « Se déconnecter » sort dans son propre groupe, plus bas, après la phrase sur « Perso » — deux
+       boutons jumeaux de même poids se choisissaient à la lecture, et la sortie se touchait à la place de la synchro.
+       Le tampon de la v4.5 tient : une phrase et 20 px séparent les deux gestes. Aucun rouge : rien n'est détruit. */
+    body.innerHTML=`<div class="acct-card acct-list acct-idc"><div class="auth-card-in"><div class="auth-avatar">${esc(ini)}</div><div class="auth-id"><div class="auth-email">${esc(u.email||'')}</div>${authStateHtml()}</div></div>
+        ${menuRowHtml({label:'Synchroniser maintenant',cls:'acct-sync',attrs:'id="authSync"',tail:`<span class="me-v" id="authSyncT">${esc(syncQuand())}</span>`})}</div>
       <p class="st-hint acct-promise">Votre bibliothèque « Perso » suit ce compte sur <b>tous vos appareils connectés</b>.</p>
+      <div class="acct-card acct-list acct-outg">${menuRowHtml({label:'Se déconnecter',cls:'acct-out',attrs:'id="authOut"'})}</div>
       ${myIsAppAdmin?admDoorHtml():''}
       ${linkDevsHtml()}
       ${acctLibsHtml()}
@@ -47246,7 +47404,7 @@ function appLinksHtml(){
   return `<div class="auth-stats-h">Adresses de l’application</div><div class="acct-card acct-list" id="guideLinks">`
     +APP_LINK_ROWS.map(([go,name,ic])=>{const frag=appLinkFrag(go);return menuRowHtml({label:name,sub:frag,ic:ic==='pin'?pinIcon(true):uiIcon(ic,20),
       attrs:`data-applink="${esc(frag)}" data-applinkn="${esc(name)}" aria-label="${esc('Partager le lien « '+name+' »')}"`,tail:`<span class="mm-chev" aria-hidden="true">${uiIcon('share',18)}</span>`});}).join('')+`</div>`
-    +`<div class="st-hint" style="margin-bottom:4px">Touchez une rangée pour partager ou copier son lien.<details class="acct-more"><summary>En savoir plus</summary>Dans l’app <b>Raccourcis</b> d’Apple, l’action « Ouvrir les URL » suivie du lien crée un raccourci « Créer une aide » ou « Accès direct », à lancer par Siri, depuis l’écran d’accueil ou un widget. Le lien ne transporte <b>aucune donnée</b> : il ouvre l’endroit, et ce qu’on y voit vient de l’appareil qui l’ouvre. Sur iPhone et iPad, iOS ouvre parfois un lien venu d’une autre app dans Safari plutôt que dans l’app installée, et Safari n’a pas les mêmes données : essayez-le une fois avant d’en dépendre.</details></div>`;}
+    +`<div class="st-hint" style="margin-bottom:4px">Touchez une rangée pour partager ou copier son lien.<details class="acct-more"><summary>En savoir plus</summary>Dans l’application <b>Raccourcis</b> d’Apple, l’action « Ouvrir les URL » suivie du lien crée un raccourci « Créer une aide » ou « Accès direct », à lancer par Siri, depuis l’écran d’accueil ou un widget. Le lien ne transporte <b>aucune donnée</b> : il ouvre l’endroit, et ce qu’on y voit vient de l’appareil qui l’ouvre. Sur iPhone et iPad, iOS ouvre parfois un lien venu d’une autre app dans Safari plutôt que dans l’application installée, et Safari n’a pas les mêmes données : essayez-le une fois avant d’en dépendre.</details></div>`;}
 function accountPrefsHtml(slot){
   // Zone « CET APPAREIL », identique dans les deux états (repères stables — audit v4.5) :
   // état des données -> [action sur ces données, si fournie] -> préférence d'affichage.
@@ -47272,14 +47430,16 @@ function accountPrefsHtml(slot){
       pour un geste qu'on fait une fois. C'est un RÉGLAGE de personne, comme la taille du texte
       et le format d'ouverture — il a sa place ici, au seul endroit où l'on règle. Le bouton de
       l'en-tête disparaît avec lui (règle 14) : deux adresses pour un réglage, c'est §5.5. */}
-    <div class="set-row"><span class="set-l" id="thLbl">Thème</span>
+    ${''/* A1396 (M4) : UN GROUPE, UNE NOTE. Thème, taille du texte et couleur d'accent dans une seule carte à filets (`.set-grp`),
+      rangées de 52 px ; une note d'une ligne sous le groupe, les explications derrière un seul « En savoir plus ». */}
+    <div class="set-grp"><div class="set-row"><span class="set-l" id="thLbl">Thème</span>
     <div class="seg" id="themeSeg" role="radiogroup" aria-labelledby="thLbl" style="--seg-n:3;--seg-i:${['auto','light','dark'].indexOf(_themeMode())}"><span class="seg-pill" aria-hidden="true"></span>${['auto','light','dark'].map((k,i)=>`<button type="button" class="seg-btn${_themeMode()===k?' on':''}" role="radio" aria-checked="${_themeMode()===k?'true':'false'}" data-theme="${k}">${['Auto','Clair','Sombre'][i]}</button>`).join('')}</div></div>
-    <div class="set-row" style="margin-top:12px"><span class="set-l" id="tsLbl">Taille du texte</span>
+    <div class="set-row"><span class="set-l" id="tsLbl">Taille du texte</span>
     <div class="seg" id="zoomSeg" role="radiogroup" aria-labelledby="tsLbl" style="--seg-n:${ZOOM_STEPS.length};--seg-i:${Math.max(0,ZOOM_STEPS.indexOf(z))}"><span class="seg-pill" aria-hidden="true"></span>${ZOOM_STEPS.map(s=>`<button type="button" class="seg-btn ts-${s}${z===s?' on':''}" data-zoom="${s}" role="radio" aria-checked="${z===s?'true':'false'}" title="${HINT[s]}" aria-label="Taille du texte ${HINT[s]}">A</button>`).join('')}</div></div>
-    <div class="st-hint" style="margin-bottom:4px">S’applique à <b>toute l’application</b>.<details class="acct-more"><summary>En savoir plus</summary>Enregistrée pour votre compte, comme le thème : vous la retrouvez sur vos autres appareils connectés.</details></div>
-    ${Auth.signedIn()?`<div class="set-row" style="margin-top:12px"><span class="set-l" id="acLbl">Couleur d’accent</span>
-    <div class="accent-row" role="radiogroup" aria-labelledby="acLbl">${ACCENT_IDS.map(a=>`<button type="button" class="acc-sw a-${a||'clinique'}${currentAccent()===a?' on':''}" data-accent="${a}" role="radio" aria-checked="${currentAccent()===a?'true':'false'}" title="${ACCENT_LBL[a]}" aria-label="Accent ${ACCENT_LBL[a]}"><span aria-hidden="true">${acctIniTxt()}</span></button>`).join('')}</div></div>
-    <div class="st-hint" style="margin-bottom:4px">Colore <b>vos initiales</b> — le bouton de votre compte, en haut ou dans la colonne de gauche — et rien d’autre.<details class="acct-more"><summary>En savoir plus</summary>Sur un appareil partagé, il dit d’un coup d’œil à quel compte appartient cette fenêtre. L’accent s’arrête là : dans cette application une couleur porte toujours un sens — rouge ce qui tue si on l’oublie, ambre là où l’on se trompe, vert ce qui est confirmé — et une teinte répandue sur l’écran entrerait en concurrence avec eux.</details></div>`:''}
+    ${Auth.signedIn()?`<div class="set-row"><span class="set-l" id="acLbl">Couleur d’accent</span>
+    <div class="accent-row" role="radiogroup" aria-labelledby="acLbl">${ACCENT_IDS.map(a=>`<button type="button" class="acc-sw a-${a||'clinique'}${currentAccent()===a?' on':''}" data-accent="${a}" role="radio" aria-checked="${currentAccent()===a?'true':'false'}" title="${ACCENT_LBL[a]}" aria-label="Accent ${ACCENT_LBL[a]}"><span aria-hidden="true">${acctIniTxt()}</span></button>`).join('')}</div></div>`:''}
+    </div>
+    <div class="st-hint" style="margin-bottom:4px">La taille s’applique à <b>toute l’application</b>.<details class="acct-more"><summary>En savoir plus</summary>La taille du texte et le thème sont enregistrés pour votre compte : vous les retrouvez sur vos autres appareils connectés.${Auth.signedIn()?` La couleur d’accent colore <b>vos initiales</b>, sur le bouton de votre compte, et rien d’autre. Sur un appareil partagé, elle dit d’un coup d’œil à quel compte appartient cette fenêtre. Dans cette application, une couleur porte toujours un sens : rouge ce qui tue si on l’oublie, ambre là où l’on se trompe, vert ce qui est confirmé. Une teinte répandue sur l’écran entrerait en concurrence avec eux.`:''}</details></div>
     ${''/* A1130 : DEUX RÉGLAGES QU'ON TOUCHE UNE FOIS, REPLIÉS. « Ouvrir les aides en » et « Tableaux larges » pesaient autant que
       le thème et la taille du texte ; ils restent ici, au seul endroit où l'on règle, derrière « Plus de réglages ». */}
     <details class="acct-more set-more" ${foldAttr('affplus')}><summary>Plus de réglages</summary>
@@ -47290,18 +47450,18 @@ function accountPrefsHtml(slot){
       (« ⤢ Tout voir » / « ↩ Un bloc »), qui ne touche pas ce réglage.
       Deux crans seulement, donc la mécanique historique du segmenté à deux (`.i1`) suffit — pas
       de `--seg-n`. */}
-    <div class="set-row" style="margin-top:12px"><span class="set-l" id="rmLbl">Ouvrir les aides en</span>
+    <div class="set-grp"><div class="set-row"><span class="set-l" id="rmLbl">Ouvrir les aides en</span>
     <div class="seg${currentReadMode()==='static'?' i1':''}" id="dispSeg" role="radiogroup" aria-labelledby="rmLbl"><span class="seg-pill" aria-hidden="true"></span>${
       [['overview','Un bloc'],['static','Tout voir']].map(([k,l])=>
         `<button type="button" class="seg-btn${currentReadMode()===k?' on':''}" data-disp="${k}" role="radio" aria-checked="${currentReadMode()===k?'true':'false'}">${esc(l)}</button>`).join('')
     }</div></div>
-    <div class="st-hint" style="margin-bottom:4px">Le format dans lequel une aide s’ouvre. Pendant un soin, « Tout voir » montre l’aide entière et <b>ramène au bloc</b> sans changer ce réglage.</div>
-    <div class="set-row" style="margin-top:12px"><span class="set-l" id="tcLbl">Tableaux larges</span>
+    <div class="set-row"><span class="set-l" id="tcLbl">Tableaux larges</span>
     <div class="seg${tblColLibre()?' i1':''}" id="tcolSeg" role="radiogroup" aria-labelledby="tcLbl"><span class="seg-pill" aria-hidden="true"></span>${
       [['fixe','En-tête fixe'],['libre','Tout défile']].map(([k,l])=>{const on=(tblColLibre()?'libre':'fixe')===k;
         return `<button type="button" class="seg-btn${on?' on':''}" data-tcol="${k}" role="radio" aria-checked="${on?'true':'false'}">${esc(l)}</button>`;}).join('')
     }</div></div>
-    <div class="st-hint" style="margin-bottom:4px">Quand un tableau plus large que l’écran a une colonne d’en-tête, elle reste visible pendant qu’on le fait défiler de côté. Réglage de cet appareil.</div>
+    </div>
+    <div class="st-hint" style="margin-bottom:4px">« Ouvrir les aides en » : le format dans lequel une aide s’ouvre. Pendant un soin, « Tout voir » montre l’aide entière et <b>ramène au bloc</b> sans changer ce réglage. « Tableaux larges » : quand un tableau plus large que l’écran a une colonne d’en-tête, elle reste visible pendant qu’on le fait défiler de côté. Réglage de cet appareil.</div>
     </details>
     </div>${''/* A990 : « Alarmes » suit « Affichage » dans la même page, sous son intertitre */}
     <div class="ms" data-ms="aff"><div class="auth-stats-h me-al">Alarmes</div>
@@ -47322,13 +47482,12 @@ function sessSyncPrefHtml(){
   /* UNE LIGNE, PAS UN BOUTON PLEINE LARGEUR (v4.77.0, demande utilisateur : « plutôt un texte avec
      une pastille »). C'est un RÉGLAGE, et les réglages de cette fenêtre sont des lignes
      « libellé à gauche, contrôle à droite » depuis M5 (v4.71.0) — un bouton pleine largeur y
-     empruntait la forme d'une ACTION, alors qu'il ne fait que porter un état. La pastille garde le
-     vert `--ok` quand c'est « Oui » : registre CONFIRMATION, et le MOT l'accompagne toujours (la
-     couleur n'est jamais seule, règle 8). */
+     empruntait la forme d'une ACTION, alors qu'il ne fait que porter un état. A1397 : le contrôle est
+     l'interrupteur de l'app (`swHtml`) — le vert `--ok` quand il est mis, et la position du bouton
+     le dit aussi (la couleur n'est jamais seule, règle 8) ; la note dessous dit la conséquence. */
   return `<div class="auth-stats-h" style="margin-top:14px">Historique des sessions</div>
     <div class="set-row"><span class="set-l" id="ssLbl">Synchroniser entre vos appareils</span>
-      <button type="button" class="ss-tog${on?' on':''}" id="ssTog" role="switch" aria-checked="${on?'true':'false'}" aria-labelledby="ssLbl">
-        <span class="ss-dot" aria-hidden="true"></span>${on?'Oui':'Non'}</button></div>
+      ${swHtml(on,'id="ssTog" aria-labelledby="ssLbl"')}</div>
     <div class="st-hint" style="margin-bottom:4px">${on
       ? `Vos <b>${n}</b> session${n>1?'s':''} archivée${n>1?'s':''} suivent votre compte — <b>les sessions en cours ne partent jamais</b>.<details class="acct-more"><summary>En savoir plus</summary>La <b>trace de vérification</b> (do-verify) reste sur l’appareil qui l’a produite : un compte rendu consulté ailleurs le dit explicitement, plutôt que de se lire « aucune vérification n’a été faite ».</details>`
       : `Par défaut, un compte rendu de soin <b>ne quitte pas l’appareil</b>.<details class="acct-more"><summary>En savoir plus</summary>Activez si vous voulez le retrouver sur votre tablette ou votre téléphone. Seules les sessions <b>terminées</b> sont concernées — les sessions en cours ne partent jamais, et la trace de vérification reste sur l’appareil qui l’a produite.</details>`}</div>`;}
@@ -47666,7 +47825,7 @@ const GUIDE_GESTES=[
   ['list','Trouver une aide','Tapez dans la recherche : titre, précision (« adulte »), étapes, doses, documents PDF joints. Entrée ouvre le premier résultat. L’étoile épingle une aide en tête de l’accueil.'],
   ['play','Démarrer une session','Sur l’écran d’entrée, relisez « Quand l’utiliser », puis « Démarrer » : le chrono part, les minuteurs sont prêts. « Exercice » fait la même chose sans patient : « Exercice libre », ou « Exercice guidé » sur une aide d’exemple.'],
   ['check','Cocher une étape','Touchez la case quand le geste est fait : l’heure part au journal. Toucher de nouveau décoche. « Continuer » passe au bloc suivant quand les étapes sont faites.'],
-  ['history','Une étape qui attend son moment','Sa condition est écrite au-dessus, en petit (un compte et sa jauge, ou une échéance et son minuteur), et elle ne retient pas « Continuer ». Pour la cocher avant, touchez-la : l’app dit ce qui reste ; « Cocher » confirme, « Annuler » renonce.'],
+  ['history','Une étape qui attend son moment','Sa condition est écrite au-dessus, en petit (un compte et sa jauge, ou une échéance et son minuteur), et elle ne retient pas « Continuer ». Pour la cocher avant, touchez-la : l’application dit ce qui reste ; « Cocher » confirme, « Annuler » renonce.'],
   ['stopwatch','Lire le chrono et les minuteurs','La capsule, en haut, montre le chrono et le premier compteur ; avant le premier lancement, le minuteur prêt y paraît, marqué d’un triangle, quand la place le permet : touchez-le pour le lancer. Touchez le reste de la capsule pour ouvrir le volet. Au téléphone, chaque minuteur et chaque compteur est une tuile : touchez-la pour lancer, « + 1 » pour compter, maintenez-la pour réarmer ou remettre à zéro.'],
   ['bolt','Ouvrir une complication','La touche à l’éclair du quai ouvre la complication à tout moment. « Reprendre » vous ramène au bloc où vous étiez ; dans la complication, la même touche le propose aussi.'],
   ['alarm','Horodater','Note l’heure d’un geste imprévu, que vous pouvez nommer ensuite. Tout part au journal et au compte rendu.'],
@@ -47761,7 +47920,7 @@ const GUIDE_ETAPES=[
     ph:()=>{const b=document.querySelector('#main .ov-block.cur li>button.box[data-ckarm]');
       if(!b)return {tgt:null,t:'Une étape à son moment',x:'Certaines étapes ne se présentent qu’à un compte ou à une échéance : leur condition est écrite au-dessus, en petit, et elles ne retiennent pas « Continuer ».',act:0};
       return state.momArm
-        ?{tgt:'#main .ov-block.cur .mo-line:has(.stp-no)',avec:'#main .ov-block.cur li:has(.stp-no)',t:'Ce qui reste',x:'L’app dit ce qui manque pour que ce soit le moment. « Cocher » confirme, « Annuler » renonce : essayez « Annuler ».',act:1}
+        ?{tgt:'#main .ov-block.cur .mo-line:has(.stp-no)',avec:'#main .ov-block.cur li:has(.stp-no)',t:'Ce qui reste',x:'L’application dit ce qui manque pour que ce soit le moment. « Cocher » confirme, « Annuler » renonce : essayez « Annuler ».',act:1}
         :{tgt:'#main .ov-block.cur li>button.box[data-ckarm]',avec:'#main .ov-block.cur li:has(>button.box[data-ckarm])',t:'Une étape qui attend son moment',x:'Sa condition est écrite au-dessus. Pour la cocher avant, touchez-la.',act:1};}},
   {id:'revue',nom:'Ouvrir la revue',ok:f=>(f.blocks||[]).some(b=>b.kind==='review'),
     done:()=>Object.keys(Runtime.checked||{}).some(k=>/^r:/.test(k)&&Runtime.checked[k]),
@@ -48434,7 +48593,7 @@ const {toRow:protocolToRow,fromRow:_protocolFromRow}=rowConverters(migrateProtoc
 const _mdCoupes=new Set();let _mdCoupeDit=false;
 const protocolFromRow=row=>{const b=row&&row.data&&row.data.body;
   if(typeof b==='string'&&b.length>MD_MAX_CHARS&&row.id!=null){_mdCoupes.add(String(row.id));
-    if(!_mdCoupeDit){_mdCoupeDit=true;toast('△ Un protocole reçu est plus long que ce que cette version de l’app peut garder : mettez l’app à jour avant de le modifier.',9000);}}
+    if(!_mdCoupeDit){_mdCoupeDit=true;toast('△ Un protocole reçu est trop long pour cette version. Mettez l’application à jour avant de le modifier.',9000);}}
   return _protocolFromRow(row);};
 /* ═══ HISTORIQUE DE SESSIONS SYNCHRONISÉ (v4.54.0) — ET L'INVARIANT QU'IL LÈVE ════════════════
    OPT-IN, défaut fermé. SEULES les sessions ARCHIVÉES montent (`live:false`) ; l'EXERCICE est
@@ -48779,7 +48938,7 @@ function explainSyncError(e){const msg=String((e&&e.message)||e||'');const statu
     return{icon:SYNC_ERR_ICONS.warning,title:'Quota atteint',detail:'Le serveur a refusé un ajout : la limite'+(q.lim?' de '+q.lim+' '+(q.lim>1?m[1]:m[0]):'')
       +(q.k==='sessions'?' par compte':' par espace (vos éléments personnels, ou une bibliothèque)')+' est atteinte. Rien n’est perdu : ce qui n’a pas pu partir reste sur cet appareil et repartira dès qu’une place se libère (en supprimant des éléments) ou qu’un administrateur relève la limite (Administration › Règles › Quotas).'};}}
   if(status===401)return{icon:SYNC_ERR_ICONS.lock,title:'Session expirée',detail:'Votre connexion au compte a expiré. Reconnectez-vous depuis la fenêtre « Compte » pour reprendre la synchronisation.'};
-  if(status===403)return{icon:SYNC_ERR_ICONS.forbidden,title:'Écriture refusée',detail:"Le serveur a refusé d’enregistrer certaines données. Cause la plus fréquente : vos droits sur une bibliothèque partagée ont changé (rôle modifié ou accès retiré par un administrateur) — ces données restent lisibles mais vos modifications n’y sont plus publiées. Autre cause possible : un élément venu d’un autre compte (import) porte un identifiant déjà pris ; l’app la répare alors automatiquement à la prochaine tentative. Le reste de votre bibliothèque continue de se synchroniser. Pour un document PDF, ce peut aussi être le quota de documents de l’espace (Administration › Règles › Quotas)."};
+  if(status===403)return{icon:SYNC_ERR_ICONS.forbidden,title:'Écriture refusée',detail:"Le serveur a refusé d’enregistrer certaines données. Cause la plus fréquente : vos droits sur une bibliothèque partagée ont changé (rôle modifié ou accès retiré par un administrateur) — ces données restent lisibles mais vos modifications n’y sont plus publiées. Autre cause possible : un élément venu d’un autre compte (import) porte un identifiant déjà pris ; l’application la répare alors automatiquement à la prochaine tentative. Le reste de votre bibliothèque continue de se synchroniser. Pour un document PDF, ce peut aussi être le quota de documents de l’espace (Administration › Règles › Quotas)."};
   if(status===413)return{icon:SYNC_ERR_ICONS.image,title:'Contenu trop volumineux',detail:"Une aide ou un protocole contient des images trop lourdes, ou un document PDF dépasse la taille maximale autorisée (15 Mo). Réduisez ou supprimez des images, ou allégez le document, puis réessayez."};
   if(status===409)return{icon:SYNC_ERR_ICONS.warning,title:'Conflit de données',detail:"Une incohérence a été détectée en enregistrant vos données. Nouvelle tentative automatique en cours ; si le problème persiste, exportez vos données par sécurité (Moi › Données › « Exporter mes données »)."};
   if(status>=500)return{icon:SYNC_ERR_ICONS.server,title:'Service indisponible',detail:"Le service de synchronisation rencontre un problème de son côté (indépendant de votre appareil ou de votre connexion). Nouvelle tentative automatique en cours."};
@@ -49339,7 +49498,7 @@ const Sync={
     }
     if(_syncProg.sens==='out'&&_syncProg.quoi==='fichiers'&&!firstErr){syncProg('',0,0,'');setSyncChip('busy','Synchro en cours');}
     if(repares&&!firstErr)toast('↻ '+nb(repares,'fichier')+' manquai'+(repares>1?'ent':'t')+' sur le serveur : renvoyé'+(repares>1?'s':'')+' — vos autres appareils le'+(repares>1?'s':'')+' recevront.',7000);   // A767
-    if(vidRefus&&!this._vidDit){this._vidDit=true;toast('△ '+nb(vidRefus,'vidéo')+' pas encore envoyée'+(vidRefus>1?'s':'')+' : le serveur doit être mis à jour pour accepter les vidéos (administrateur : rejouer schema.sql). Elles restent sur cet appareil.',10000);}
+    if(vidRefus&&!this._vidDit){this._vidDit=true;toast('△ '+nb(vidRefus,'vidéo')+' pas encore envoyée'+(vidRefus>1?'s':'')+' : le serveur de l’établissement doit être mis à jour. Elles restent sur cet appareil.',10000);}
     // 4. Téléchargements manquants : séquentiels, en arrière-plan (n'allongent pas la synchro) ;
     // erreurs silencieuses (retentées à la prochaine synchro, ou à la demande via la visionneuse).
     const have=new Set(await IDB.getAttIds());
@@ -49429,7 +49588,7 @@ const Sync={
     if(corbLu)for(const p of Object.keys(carte))if(!vues.has(p)){if(attMayDelete(p,uidv,canEditScope))queueAttDelete(p);delete carte[p];}
     imgCarteEcrire(carte);
     if(_syncProg.quoi==='images'&&_syncProg.sens==='out'){syncProg('',0,0,'');setSyncChip('busy','Synchro en cours');}
-    if(refus&&!this._imgDit){this._imgDit=true;toast('△ '+nb(refus,'image')+' pas encore en fichier : le serveur doit être mis à jour (administrateur : rejouer schema.sql). Elles restent dans leurs éléments, rien n’est perdu.',10000,true);}
+    if(refus&&!this._imgDit){this._imgDit=true;toast('△ '+nb(refus,'image')+' pas encore envoyée'+(refus>1?'s':'')+' : le serveur de l’établissement doit être mis à jour. Rien n’est perdu.',10000,true);}
     if(firstErr)throw firstErr;
     return refus;},
   /* A766 — LA RÉCEPTION DES IMAGES, EN FOND : une image en attente est téléchargée, rangée dans son élément (data-URL),
@@ -50571,12 +50730,12 @@ function sharePartBind(body,repaint){
   body.querySelectorAll('[data-shback]').forEach(b=>b.onclick=async()=>{
     b.disabled=true;
     if(!await Share._reclaimLead(b.dataset.shback))
-      toast('⚠ La main n’a pas pu être reprise — réessayez.',6000);
+      toast('⚠ La main n’a pas pu être reprise : réessayez.',6000);
     Share._kick(0);repaint();});
   body.querySelectorAll('[data-shcut]').forEach(b=>b.onclick=async()=>{
     const id=b.dataset.shcut;_shPend[id]=1;repaint();
     if(!await Share.revoke(id)){delete _shPend[id];repaint();
-      toast('⚠ La coupure n’a pas pu être transmise — réessayez.',6000);}});}
+      toast('⚠ La coupure n’a pas pu être transmise : réessayez.',6000);}});}
 /* ═══ FEUILLE DE PARTAGE (A327, v5.24) — l'app décide le canal, la feuille dit QUOI FAIRE ═══
    Un seul dessin, hôte et invité : ligne d'état (mode + raison), étapes numérotées dont le bouton
    EST l'étape, participants, historique du lien, arrêt en pied. Plus de sélecteur en tête —
@@ -50633,7 +50792,7 @@ function slPrefFocus(body){const b=body.querySelector('.sl-step .btn:not(:disabl
 async function slSendLink(url){
   try{if(navigator.share){await navigator.share({url});return;}}catch(e){if(e&&e.name==='AbortError')return;}
   try{await navigator.clipboard.writeText(url);toast('Lien copié — collez-le dans un message.',4000);}
-  catch(e){toast('⚠ Copie impossible — dictez l’adresse de l’application, puis le code.',6000,true);}}
+  catch(e){toast('⚠ Copie impossible : dictez l’adresse de l’application, puis le code.',6000,true);}}
 function shareSheetHtml(){
   const f=Runtime.fiche,code=Share.code||'',url=shareJoinUrl(code),porte=!!code;
   const n=(Share.participants||[]).filter(p=>!p.owner&&!p.revoked&&!shareLeft(p)).length;
@@ -50833,10 +50992,10 @@ function slModeSheet(){
       +'" aria-disabled="'+(dis?'true':'false')+'"><span class="sl-rad" aria-hidden="true"></span><span class="sl-ot">'+t+'<small>'+sub+'</small></span>'
       +(st?'<span class="sl-os'+(st.k?' '+st.k:'')+'">'+st.t+'</span>':'')+'</button>';};
   body.innerHTML='<button type="button" class="sl-lnk sl-back" id="slModeBack">‹ Retour</button>'
-    +'<p class="sh-legend">Utile seulement si l’app se trompe. Un choix fait ici tient jusqu’au retour à «\u00a0Automatique\u00a0». '
+    +'<p class="sh-legend">Utile seulement si l’application se trompe. Un choix fait ici tient jusqu’au retour à «\u00a0Automatique\u00a0». '
     +'Vos invités suivent sans rien faire entre en ligne et en direct\u00a0; par l’écran, leurs étapes s’affichent chez eux.</p>'
     +'<div class="sl-modes" role="radiogroup" aria-label="Mode de partage">'
-    +row('auto','Automatique','l’app choisit le mode et bascule seule, dans les deux sens',auto?{t:'actif',k:'ok'}:null)
+    +row('auto','Automatique','l’application choisit le mode et bascule seule, dans les deux sens',auto?{t:'actif',k:'ok'}:null)
     +row('cloud','En ligne','par internet, avec votre compte',
       online?(sel==='cloud'&&!auto?{t:'actif',k:'ok'}:null):{t:slCloudOff()==='compte'?'compte nécessaire':'pas d’internet',k:'no'},!online&&cur!=='cloud')
     +row('direct','En direct','Wi-Fi commun, sans internet — chacun scanne l’autre une fois',slSbReady()||slLiveOk()?{t:'prêt',k:'ok'}:null)
@@ -51043,7 +51202,7 @@ let _ltTimer=0;
 async function slEnsureSession(){
   if(Runtime&&Runtime.started&&Runtime.fiche)return true;
   if(!Runtime||!Runtime.fiche){
-    toast('⚠ Ouvrez d’abord l’aide cognitive à partager.',6000,true);return false;}
+    toast('Ouvrez d’abord l’aide à partager.',6000,true);return false;}
   if(!await confirmDlg('Partager exige une session en cours. Démarrer la session maintenant '
     +'(chrono, minuteurs et journal des actions) ?',
     {title:'Démarrer et partager ?',yes:'Démarrer et partager'}))return false;
@@ -51479,7 +51638,7 @@ async function slGoCloud(sr,quiet){
       await Share.host(f).catch(()=>null);
       SL.live=true;slSheet('live');
       toast(r&&r.err==='draft'
-        ?'⚠ Une aide en brouillon ne se diffuse pas hors du compte.'
+        ?'Une aide en brouillon reste dans votre compte.'
         :'⚠ Internet indisponible — le partage reste en direct.',6000,true);
       return false;}
     slSb.cloud=null;
@@ -51575,7 +51734,7 @@ async function startShare(f){
   const r=await Share.host(f).catch(()=>null);
   if(!r||!r.ok){
     if(r&&r.err==='draft'){
-      toast('⚠ Une aide en brouillon ne se diffuse pas hors du compte.',8000,true);return;}
+      toast('Une aide en brouillon reste dans votre compte.',8000,true);return;}
     _slSrvKo=Date.now();   // A1085 : la panne se lit dans la ligne d'état de la feuille (`slWhy`), plus dans une notification posée sur ses consignes
     return startShareLocal(f);}
   openShareSheet();render();}
@@ -51938,6 +52097,7 @@ function trashNoteTxt(){return 'Un élément supprimé reste ici '+trashJ()+', a
   +' Les comptes rendus de session d’une aide supprimée ne reviennent pas avec elle.';}
 function renderTrash(){const body=document.getElementById('trashBody');if(!body)return;
   const n=document.getElementById('trashNote');if(n)n.textContent=trashNoteTxt();
+  trashModal.classList.toggle('vide',!trashMem.length);   // A1404 : vide, la fenêtre est une confirmation (420)
   if(!trashMem.length){body.innerHTML=emptyLine('La corbeille est vide.');return;}
   body.innerHTML=trashMem.map(x=>`<div class="vers-row"><span class="vt"><b>${esc(x.title.trim()||'Sans titre')}</b><span class="vo">${esc((x.k==='p'?'Protocole':'Aide')+' · '+(x.lib?(libName(x.lib)||'Bibliothèque'):'Perso')+' · '+trashQuand(x.at))}</span></span><span class="vers-acts"><button class="btn sm" data-trres="${esc(x.id)}" data-trk="${x.k}">Restaurer</button><button class="btn sm" data-trdel="${esc(x.id)}">Supprimer…</button></span></div>`).join('')
     +`<div class="auth-actions" style="margin-top:16px"><button type="button" class="btn danger" id="trashEmpty">Vider la corbeille…</button></div>`;
@@ -52059,7 +52219,7 @@ async function renderMembers(){const body=document.getElementById('membersBody')
   const horsAdh=!roleOf(_memLib)&&myIsAppAdmin,inf=_admLibs[_memLib];if(horsAdh&&inf){nFi=+inf.aids||0;nPr=+inf.protocols||0;}
   const emailIni=e=>String(e||'?').trim().slice(0,2).toUpperCase()||'?';
   _libNameOrig=(libName(_memLib)||'').trim();
-  const memRow=m=>`<div class="mem-row"><div class="mem-avatar">${esc(emailIni(m.email))}</div><div class="mem-info"><span class="mem-email">${esc(m.email)}${m.user_id===me?' <span class="mem-you">(vous)</span>':''}</span></div><div class="mem-act">${m.user_id===me||!isAdmin?`<span class="ro-badge">${ROLE_FR[m.role]||esc(m.role)}</span>`:`<select data-role="${esc(m.user_id)}" aria-label="Rôle de ${esc(m.email)}">${roleOptions(m.role)}</select><button class="mini del" data-remove="${esc(m.user_id)}" title="${m.pending?'Retirer l’invitation':'Retirer de la bibliothèque'}" aria-label="${m.pending?'Retirer l’invitation de':'Retirer'} ${esc(m.email)}">${uiIcon('x',14)}</button>`}</div></div>`;
+  const memRow=m=>`<div class="mem-row"><div class="mem-avatar">${esc(emailIni(m.email))}</div><div class="mem-info"><span class="mem-email">${esc(m.email)}${m.user_id===me?' <span class="mem-you">(vous)</span>':''}</span></div><div class="mem-act">${m.user_id===me||!isAdmin?`<span class="ro-badge">${ROLE_FR[m.role]||esc(m.role)}</span>`:`<span class="mem-sel"><select data-role="${esc(m.user_id)}" aria-label="Rôle de ${esc(m.email)}">${roleOptions(m.role)}</select></span><button class="mini del" data-remove="${esc(m.user_id)}" title="${m.pending?'Retirer l’invitation':'Retirer de la bibliothèque'}" aria-label="${m.pending?'Retirer l’invitation de':'Retirer'} ${esc(m.email)}">${uiIcon('x',14)}</button>`}</div></div>`;
   /* A1021 (planche 20) : la phrase sous l'interrupteur décrit la position où il EST — allumé, elle commençait par
      « Éteint : … ». */
   const iaDit=aiOk?(isAdmin?'Allumé : ses éléments peuvent partir vers l’IA de chaque membre, selon ses propres réglages.':'L’IA de chaque membre peut lire ses éléments, selon ses propres réglages.')
@@ -52074,8 +52234,8 @@ async function renderMembers(){const body=document.getElementById('membersBody')
     <div class="mem-list">${nMem?mem.map(memRow).join(''):emptyLine('Aucun membre pour le moment.')}</div>
     ${inv.length?`<div class="field-label">Invités <span class="fl-n">· ${inv.length} · en attente de leur réponse</span></div>
     <div class="mem-list">${inv.map(memRow).join('')}</div>`:(isAdmin?'<div class="field-label">Inviter</div>':'')}
-    ${isAdmin?`<div class="invite-row"><input id="memEmail" type="email" inputmode="email" autocomplete="off" placeholder="adresse e-mail…" aria-label="Adresse e-mail de la personne à inviter"><select id="memNewRole" aria-label="Rôle proposé">${roleOptions('editor')}</select><button type="button" class="btn primary" id="memInvite" title="La personne doit s’être connectée une fois à l’app">Inviter</button></div>
-    <p class="roles-caption">Rôles : Lecteur (consulte) · Éditeur (rédige) · Admin (gère les membres). La personne doit s’être <b>connectée une fois</b> à l’app ; elle rejoint la bibliothèque en <b>acceptant l’invitation</b>, sur son accueil.</p>`:''}
+    ${isAdmin?`<div class="invite-row"><input id="memEmail" type="email" inputmode="email" autocomplete="off" placeholder="adresse e-mail…" aria-label="Adresse e-mail de la personne à inviter"><select id="memNewRole" aria-label="Rôle proposé">${roleOptions('editor')}</select><button type="button" class="btn primary" id="memInvite" title="La personne doit s’être connectée une fois à l’application">Inviter</button></div>
+    <p class="roles-caption">Rôles : Lecteur (consulte) · Éditeur (rédige) · Admin (gère les membres). La personne doit s’être <b>connectée une fois</b> à l’application ; elle rejoint la bibliothèque en <b>acceptant l’invitation</b>, sur son accueil.</p>`:''}
     <p class="auth-msg" id="memMsg"></p>
     ${iaCol?`<div class="field-label">IA</div>${isAdmin?`<div class="lib-ia"><span id="libIaL">L’IA peut lire cette bibliothèque</span>${swHtml(aiOk,'id="libIaSw" aria-labelledby="libIaL"')}</div>`:''}
     <p class="roles-caption" id="libIaDit">${iaDit}</p>`:''}
@@ -52133,7 +52293,7 @@ async function renderMembers(){const body=document.getElementById('membersBody')
     try{/* A720 : un DELETE que la RLS écarte ne lève rien — 200 et zéro ligne. Sans relire ce qui est parti, l'écran
          annonçait « Bibliothèque supprimée » pour une bibliothèque intacte (serveur antérieur, droits retirés entre-temps). */
       const gone=await rest('DELETE','/rest/v1/libraries?id=eq.'+encodeURIComponent(_memLib),null,{'Prefer':'return=representation'});
-      if(!Array.isArray(gone)||!gone.length){toast('⚠ Le serveur a refusé la suppression : la bibliothèque et son contenu sont intacts.',8000,true);return;}
+      if(!Array.isArray(gone)||!gone.length){toast('⚠ Suppression non faite : la bibliothèque et son contenu sont intacts.',8000,true);return;}
       closeMembers();state.homeLib=null;await Sync.loadProfile();Sync.full();if(state.view==='library')renderLibrary();else if(authModal.classList.contains('on'))renderAuth();toast('Bibliothèque supprimée.');}   // A710
     catch(e){toast('⚠ Suppression impossible : '+e.message);}};}
 bindModalDismiss(membersModal,closeMembers);
@@ -52163,7 +52323,7 @@ function renderNewLib(){const body=document.getElementById('newLibBody');if(!bod
     <input class="auth-field" id="newLibName" maxlength="60" placeholder="ex. Équipe déchocage">
     <div class="field-label">Avec qui ?</div>
     <div class="invite-row"><input id="newLibWho" type="text" inputmode="email" autocomplete="off" placeholder="e-mails, séparés par une virgule" aria-label="Personnes à inviter"><select id="newLibRole" aria-label="Rôle des invités">${roleOptions('editor')}</select></div>
-    <p class="roles-caption">Chaque personne doit s’être <b>connectée une fois</b> à l’app. Vous pourrez en inviter d’autres ensuite.</p>
+    <p class="roles-caption">Chaque personne doit s’être <b>connectée une fois</b> à l’application. Vous pourrez en inviter d’autres ensuite.</p>
     <div class="notice" id="newLibColl">${uiIcon('bookmark',15)}<div><b>Personne n’est invité.</b> Pour ranger vos propres aides, une collection suffit : elle est à vous seul, et une même aide peut être dans plusieurs, sans copie.</div></div>
     <p class="auth-msg" id="newLibMsg"></p>
     <div class="dlg-actions"><button class="btn" id="newLibCancel">Annuler</button><button class="btn" id="newLibColl2">Créer plutôt une collection</button><button class="btn primary is-locked" id="newLibOk"></button></div>`;
@@ -52449,9 +52609,9 @@ const _hOn=id=>{const e=_hEl(id);return !!e&&e.classList.contains('on');};
 function collUp(){state.coll=null;if(state.selOn)selEnd();render();const s=main.querySelector('.home-main');window.scrollTo(0,0);if(s)s.scrollTop=0;}
 function _hViewLevels(){const v=state.view,rs=(state.readStack||[]).length;
   if(v==='library'){const t=homeTab(),c=t==='biblio'?ctgDepth():(t==='aides'&&state.coll?1:0);   // A602 : un niveau du catalogue est un niveau du retour ; A617 : une collection ouverte aussi
-    const mi=t==='me'&&meSecCur()==='ia'&&_iaPg!=='root'?(_iaPg==='els'?2:1):0;   // A1033 : une page de « Veille et IA » est un niveau de plus
-    if(tabNavOn())return c+(t==='me'&&meSecCur()?1:0)+mi+(t==='sessions'?1:0);   // A517 (A510 §2) : un onglet n'est pas un niveau (Administration y est une fenêtre) ; A880 : une page de « Moi » en est un ; A987 : la page des sessions aussi
-    return t==='admin'?2:t!=='aides'?1+c+(t==='me'&&meSecCur()?1:0)+mi:c;}   // A494 : Administration s'ouvre depuis Moi
+    const mi=t==='me'&&meSecCur()==='ia'&&_iaPg!=='root'?(_iaPg==='els'||_iaPg==='cons'?2:1):0;   // A1033 : une page de « Veille et IA » est un niveau de plus
+    if(tabNavOn())return c+(t==='me'&&meNiv()?1:0)+mi+(t==='sessions'?1:0);   // A517 (A510 §2) : un onglet n'est pas un niveau (Administration y est une fenêtre) ; A880 : une page de « Moi » en est un ; A987 : la page des sessions aussi
+    return t==='admin'?2:t!=='aides'?1+c+(t==='me'&&meNiv()?1:0)+mi:c;}   // A494 : Administration s'ouvre depuis Moi
   const ed=w=>{const d=w==='edit'?state.draft:state.pdraft;return d&&(w==='edit'?fiches:protocols).some(x=>x.id===d.id)?2+rs:1;};
   if(v==='edit'||v==='protocolEdit')return ed(v);
   return state.previewFrom?ed(state.previewFrom)+1+(state.previewFrom==='edit'?state._pvNiv||0:0):1+rs;}   // A1313 : la section ou le bloc d'où part l'aperçu restent un niveau
@@ -52473,7 +52633,7 @@ const _H_LAYERS=[
   [()=>_hOn('lightbox')?1:0,()=>closeLightbox],
   [()=>edFocusOn()?1:0,()=>()=>edFocusSet(null)],   // A521 : la page d'un bloc est un niveau
   [()=>edSecOn()?1:0,()=>()=>edSecSet(null)],       // A997 : une section de l'éditeur d'aide (téléphone) en est un autre, sous le bloc
-  [_hViewLevels,()=>state.view==='library'?(homeTab()==='biblio'&&ctgDepth()?ctgUp:homeTab()==='aides'&&state.coll?collUp:homeTab()==='me'&&meSecCur()?meBack:()=>setHomeTab(homeTab()==='admin'?'me':'aides')):()=>_hEl('hdrBack').click()]];
+  [_hViewLevels,()=>state.view==='library'?(homeTab()==='biblio'&&ctgDepth()?ctgUp:homeTab()==='aides'&&state.coll?collUp:homeTab()==='me'&&(meNiv()||(meSecCur()==='ia'&&_iaPg!=='root'))?meBack:()=>setHomeTab(homeTab()==='admin'?'me':'aides')):()=>_hEl('hdrBack').click()]];
 const _histLevels=()=>_H_LAYERS.reduce((t,[n])=>t+n(),0);
 function _histBackAction(){const l=_H_LAYERS.find(([n])=>n()>0);return l?l[1]():null;}
 const _hDepth=()=>{const s=history.state;return s&&s.ac===_H_ID?s.d:-1;};
