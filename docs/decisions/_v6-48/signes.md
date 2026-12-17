@@ -42,7 +42,9 @@ fiche ACR, menu ⋯, Tout voir × 3, éditeur, protocole neuf, session) ; après
 
 **Harnais et tests mis à jour** (ils encodaient l'ancien rendu approuvé) : `tests.html` (`targetNeufTxt` → « + Nouveau
 bloc », `shareGlobTag` → `n:2`), `audit-exercice`, `audit-partage`, `audit-doctrine` (« ● Session », « ● Partagé »…
-cherchés sans le caractère).
+cherchés sans le caractère) ; ↗ ▾ ⏱ ↺ ＋ △ ≡ ◇ ■ des sections A1203, A1176, A1226, A1229,
+A1277, A1285-A1286, A900, A772, A807, A394/A450, P4, Horodater : lus comme tracé ou retirés du motif), `audit-k5`
+(la coche de `#hdrSaved`, ▣ de la vignette).
 
 *Précise A106, A13, A345 (le glyphe des étapes de la Page), A1293 § 1 ; aucune n'est renversée.*
 
