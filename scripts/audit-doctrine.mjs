@@ -16289,8 +16289,13 @@ await sec('Éditeur · A806-A807 aides d’une ligne, détail au focus ; listes 
       // Il mesure maintenant la place : si l'intitulé et son aide tiennent, une ligne ; sinon, l'aide dessous.
       poLab:(()=>{const lab=po&&po.querySelector(':scope>label'),h=lab&&lab.querySelector('.hint');if(!lab||!h)return false;
         const rg=document.createRange();rg.selectNodeContents(lab.firstChild);const tw=rg.getBoundingClientRect().width,hw=h.getBoundingClientRect().width,
-          W=lab.getBoundingClientRect().width,besoin=tw+8+hw,uneLigne=lab.getBoundingClientRect().height<30;
-        o_po={tw:Math.round(tw),hw:Math.round(hw),W:Math.round(W),uneLigne};
+          W=lab.getBoundingClientRect().width,uneLigne=lab.getBoundingClientRect().height<30,
+          // la ligne porte AUSSI le compte « n/plafond » (`.lst-n`) quand la liste a un plafond : le besoin est la somme de
+          // TOUS les éléments de la ligne et de leurs écarts réels (`column-gap` lu), jamais « texte + 8 + aide »
+          // (v6.48 : rouge sur la CI, 340 jugés contre 354 alors que le compte manquait au calcul).
+          gap=parseFloat(getComputedStyle(lab).columnGap)||0,autres=[...lab.children].filter(x=>x!==h&&x.getClientRects().length),
+          besoin=tw+hw+autres.reduce((a,x)=>a+x.getBoundingClientRect().width,0)+gap*(1+autres.length);
+        o_po={tw:Math.round(tw),hw:Math.round(hw),W:Math.round(W),gap,autres:autres.map(x=>Math.round(x.getBoundingClientRect().width)),besoin:Math.round(besoin),uneLigne};
         if(hw>W*0.9)return false;                                  // l'aide n'occupe jamais la ligne entière d'office
         return Math.abs(besoin-W)<2?true:uneLigne===(besoin<W);})(),   // à moins de 2 px du seuil, les deux rendus sont justes
       sous:!!nt&&nt.getBoundingClientRect().top>=l.getBoundingClientRect().bottom-1&&nt.getBoundingClientRect().width>l.getBoundingClientRect().width*0.8};
