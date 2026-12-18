@@ -20613,6 +20613,31 @@ await sec('v6.47 · A1307-A1313 — critères d’entrée : viser au doigt, sél
   t('A1313 · retour d’« Essayer » (retour système) : l’éditeur revient à la même hauteur', vue==='read'&&ret[0]==='edit'&&Math.abs(ret[1]-y0)<=2&&y0>100, JSON.stringify({y0,vue,ret}));
   await page.close();
 });
+/* A1461 — LES RÉGRESSIONS DE LA v6.48 SIGNALÉES PAR L'AUTEUR (« du contenu plus large que le reste et des boutons mal
+   placés ») : champ de recherche plus large que la page qu'il coiffe, point de séparation collé au mot d'avant,
+   invitation du contenu rédigé centrée hors de l'axe des champs. */
+await sec('v6.48.1 · A1461 — largeurs et alignements : recherche, point de séparation, contenu rédigé vide', async () => {
+  const page=await br.newPage({viewport:{width:1366,height:860}});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const larg=[];
+  for(const [t0,k] of [['todo',null],['me',null],['me','aff'],['sessions',null]]){
+    await page.evaluate(([t0,k])=>{if(t0==='todo')suiviGo('todo');else setHomeTab(t0);if(k)meGo(k);},[t0,k]);await calme(page,400);
+    larg.push(await page.evaluate(()=>{const q=document.querySelector('#homeDock .hdr-search').getBoundingClientRect(),pg=document.querySelector('.home-main>.hv-page').getBoundingClientRect();
+      return {lieu:state.homeTab,qR:Math.round(q.right),pgR:Math.round(pg.right),qL:Math.round(q.left),pgL:Math.round(pg.left)};}));}
+  t('A1461 · sans « Créer », le champ de recherche s’arrête au bord de la page qu’il coiffe (Suivi, Moi, Sessions)',
+    larg.every(x=>x.qR<=x.pgR+1&&Math.abs(x.qL-x.pgL)<=1),JSON.stringify(larg));
+  await page.evaluate(()=>setHomeTab('aides'));await calme(page,400);
+  const pt=await page.evaluate(()=>{const s=document.querySelector('.dir-book .dir-sub'),d=s.querySelector('.dir-id>*:last-child'),st=s.querySelector('.dir-st');
+    return Math.round((st.getBoundingClientRect().left-d.getBoundingClientRect().right)*10)/10;});
+  t('A1461 · « adulte · à relire » : le point a de l’air des deux côtés (écart ≥ 12 px, il était de 10)',pt>=12,`${pt} px`);
+  await page.evaluate(()=>newProtocol());await calme(page,600);
+  const md=await page.evaluate(()=>{const b=document.querySelector('#mdDoc>.mdb-first'),g=document.querySelector('#mdDoc>.mdb-raw-go'),c=document.querySelector('#mdDoc').closest('.field,.ed-card,.card')||document.querySelector('#mdDoc').parentElement;
+    if(!b)return null;const cr=c.getBoundingClientRect(),br_=b.getBoundingClientRect();return {bL:Math.round(br_.left),gL:Math.round(g.getBoundingClientRect().left),cL:Math.round(cr.left),bR:Math.round(br_.right),cR:Math.round(cr.right)};});
+  t('A1461 · contenu rédigé vide : l’invitation part du bord gauche de sa carte, « Coller du Markdown… » dessous, alignés',
+    !!md&&md.bL-md.cL<=24&&md.cR-md.bR<=24&&Math.abs(md.gL-md.bL)<=6,JSON.stringify(md));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

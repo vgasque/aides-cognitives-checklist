@@ -2978,7 +2978,7 @@
      son fond (`right:100%`) ; l'élément d'avant ne garde qu'une cale insécable suivie d'une espace (la coupure). En tête
      de ligne, la pastille part du bord de la sous-ligne et son point tombe à gauche de ce bord : `overflow-x:clip` le
      rogne. Au milieu d'une ligne, il se dessine dans la cale, à la place qu'il avait. */
-  .dir-book:not(.pinned) .dir-id>*:has(+.libtag)::after{content:"\a0 ";margin:0;padding-left:.55em}
+  .dir-book:not(.pinned) .dir-id>*:has(+.libtag)::after{content:"\a0 ";margin:0;padding-left:.8em}
   .dir-book:not(.pinned) .dir-id>*+.libtag{position:relative}
   .dir-book:not(.pinned) .dir-id>*+.libtag::before{content:"·";position:absolute;top:2px;right:calc(100% + 3px);font:500 var(--t-body)/1.3 var(--f-ui);color:var(--ink-2)}   /* top : la pastille (12 px) est calée sur la ligne de base, pas sur la boîte */
   .dir-book.compact .dir-id>*+.libtag::before{font-size:var(--t-meta)}
@@ -2986,7 +2986,7 @@
   /* Même régime pour le point qui SUIT la pastille et pour celui d'avant l'état : il vit dans l'élément qui suit, hors de
      sa boîte, et la pastille ou `.dir-id` ne gardent que la cale. Une ligne ne finit plus par « · », n'en commence pas. */
   .dir-book:not(.pinned) .dir-id>.libtag:not(:last-child)::after,.dir-book:not(.pinned) .dir-id:has(+.dir-st)>.libtag:last-child::after{content:none}
-  .dir-book:not(.pinned) .dir-id:not(:empty):has(+.dir-st):not(:has(>.libtag:last-child))::after{content:"\a0 ";margin:0;padding-left:.55em}
+  .dir-book:not(.pinned) .dir-id:not(:empty):has(+.dir-st):not(:has(>.libtag:last-child))::after{content:"\a0 ";margin:0;padding-left:.8em}   /* A1461 : .55 em collait le point au mot d'avant (« adulte· à relire ») */
   .dir-book:not(.pinned) :is(.dir-id>.libtag+*,.dir-id:not(:empty)+.dir-st){position:relative}
   .dir-book:not(.pinned) :is(.dir-id>.libtag+*,.dir-id:not(:empty)+.dir-st)::before{content:"·";position:absolute;right:calc(100% + 5px);margin:0;font-weight:500;color:var(--ink-2)}
   .dir-book .dir-disc{order:0;font-weight:500;color:inherit}
@@ -9996,6 +9996,11 @@
     body.view-home .id-row .brand{flex:0 0 auto;min-width:calc(250px - 56px)}
 
     body.view-home #homeDock .hdr-search{flex:1 1 auto;min-width:0}   /* A1354 : le champ remplit la colonne jusqu'à « Créer » (640 px laissaient 312 px de vide) */
+    /* A1461 (rectifie A1354) — SANS « Créer » (Suivi, Sessions, Moi), le champ s'arrête au bord de la page qu'il coiffe :
+       il courait sur 950 px au-dessus d'une page de 720 (912 pour les deux volets de Moi), plus large que tout le reste. */
+    body.view-home .id-row:not(:has(#hdrNew:not([hidden]))) #homeDock .hdr-search{max-width:var(--dlg-atelier)}
+    body.view-home:has(.home-main>.hv-page.me-2p) #homeDock .hdr-search{max-width:912px}
+    body.view-home:has(.home-main>.hv-page.adm-page) #homeDock .hdr-search{max-width:1100px}
     /* Maquette : en large, le champ est une barre de VOLET (rayon de composant, hauteur de
        rangée, raccourci ⌘K affiché) — la pilule est la forme du POUCE, pas du clavier. */
     /* v5.30 : 40 px, la hauteur des pastilles de la rangée — l'en-tête garde 60 px accueil et lecture. */
@@ -10582,6 +10587,9 @@
      lecture — blocs sans marge ni bordure propre, les marges du rendu se fondent comme en lecture ; le survol ne déplace rien
      (un `outline`, pas une bordure). */
   .md-doc{display:block;margin:4px auto 8px;max-width:738px}
+  /* A1461 (rectifie A1374) — VIDE, LE DOCUMENT N'A PAS DE MESURE : l'invitation « Écrire le contenu » et « Coller du
+     Markdown… » partaient centrées dans 738 px, décalées des champs d'Identité alignés à gauche de la même carte. */
+  .md-doc:has(>.mdb-first){max-width:none;margin-inline:0}
   /* A1374 (E2) — LA MESURE DU TEXTE : le texte courant (paragraphe, liste de premier niveau, encadré) court sur 35 em
      (≈ 78 caractères à 15 px) ; tableaux, images et filet du « # » gardent la largeur de la carte. Le document de
      l'éditeur est posé à la largeur de la lecture (738 px, piste d'A1074 moins le rembourrage de la carte) : on écrit

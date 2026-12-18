@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [6.48.1] — 2026-12-18
+Les régressions de la v6.48 signalées sur l'app publiée — « du contenu plus large que le reste et des boutons mal
+placés » —, retrouvées en comparant 18 écrans en v6.47 et en v6.48 au téléphone, sur tablette et au bureau (A1461,
+`docs/decisions/lot-v6-48-1.md`). Rien à faire sur le serveur ; rien ne change dans le modèle.
+
+- **Le champ de recherche** ne dépasse plus la page qu'il coiffe : au bureau, sans « Créer » (Suivi, Sessions, Moi,
+  Administration), il s'arrête au bord de la page au lieu de courir sur toute la colonne.
+- **« adulte · à relire »** : le point de séparation reprend sa place au milieu de son écart, il ne colle plus au mot
+  d'avant.
+- **Le contenu rédigé vide** d'un protocole : « Écrire le contenu » et « Coller du Markdown… » partent du bord gauche
+  de la carte, alignés sur les champs d'Identité, au lieu d'être centrés.
+- Un témoin d'audit nouveau (« A1461 ») garde les trois.
+
+
 ## [6.48.0] — 2026-12-17
 Le quatrième audit design corrigé en entier — ses 105 constats, y compris les 17 qui rouvraient une décision écrite — et
 un CONTRAT DE DESIGN pour que l'unité du langage tienne d'une version à l'autre (A1314-A1460,
@@ -420,25 +434,3 @@ planches validées par l'auteur. Rien à faire sur le serveur. Le modèle gagne 
 - **Écarts aux planches, dits** : « Ce que l'aide doit faire », « Arrive dans » et « ‹ À traiter » viennent avec l'IA
   branchée (v6.42).
 - **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone réel.
-
-## [6.40.0] — 2026-12-15
-L'éditeur d'aide, audit d'usage (A1269-A1275, `docs/decisions/lot-v6-40.md`). Douze constats, tous validés par
-l'auteur sur planches. Rien à faire sur le serveur ; aucun changement du modèle.
-
-- **Une liste collée dans une étape donne une étape par ligne** (puces et numéros retirés). Même chose dans les listes de
-  l'aide (critères, rappels, « À vérifier »…). ⌘Z défait le collage d'un coup.
-- **Les étapes au clavier** : Entrée coupe l'étape au curseur, ⌫ au début la recolle à la précédente (si elle n'a aucun
-  réglage) ou retire une étape vide, ↑ ↓ passent d'une étape à l'autre, ⌥↑ ⌥↓ la déplacent.
-- **Le premier clic après le titre d'un bloc n'est plus perdu**, et Entrée dans ce titre passe à la première étape
-  (« titre, puis ⏎ »). La colonne de structure suit la frappe (nom, nombre d'étapes).
-- **Un bloc ajouté se pose après le bloc ouvert et s'y relie** : le bloc d'avant y mène, le neuf mène où menait le bloc
-  d'avant. Une décision n'est jamais modifiée. ↶ défait l'ajout et le lien.
-- **Au bureau, la colonne mène à la « Vue d'ensemble »** (identité et sections) ; ↑ ↓ et Entrée la parcourent, Échap
-  referme le bloc ouvert. La pastille « Structure » mène à la colonne.
-- **Une aide neuve s'ouvre le curseur dans son titre.** Au téléphone, tant qu'elle n'a pas d'étape, l'Identité finit sur
-  « Ensuite · Écrire les étapes › ».
-- **Une réponse de décision crée sa suite** : « ＋ Nouveau bloc « Oui » » en bas de la liste des cibles. Entrée dans la
-  dernière réponse en ajoute une.
-- **Déplacer au clavier garde le focus** sur l'objet posé ; à la souris le bandeau dit « choisissez une destination ».
-  Une rangée de la colonne se tire sans passer par « Réordonner ».
-- **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone ou un iPad réels.
