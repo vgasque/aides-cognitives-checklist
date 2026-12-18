@@ -20638,6 +20638,43 @@ await sec('v6.48.1 · A1461 — largeurs et alignements : recherche, point de s�
     !!md&&md.bL-md.cL<=24&&md.cR-md.bR<=24&&Math.abs(md.gL-md.bL)<=6,JSON.stringify(md));
   await page.close();
 });
+/* A1462-A1463 — CHASSE AUX BUGS DU 18/12/2026. Partage « par l'écran », caméra refusée (lot-v6-48-2.md). La caméra est
+   refusée explicitement (`getUserMedia` rejette `NotAllowedError`), comme sur un iPhone où l'accès a été refusé. */
+await sec('v6.48.2 · A1462-A1463 — partage par l’écran, caméra refusée : le refus se voit, l’envoi reprend, la carte agit', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844}});
+  let pe=0;page.on('pageerror',e=>{pe++;console.log('  (erreur page attendue sous la v6.48.1) '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(()=>{openRead(fiches.find(f=>/Arrêt/.test(f.title)).id);});await calme(page,300);
+  await page.evaluate(()=>{navigator.mediaDevices.getUserMedia=()=>Promise.reject(new DOMException('refus','NotAllowedError'));
+    document.getElementById('sessStart').click();});await calme(page,300);
+  /* Le mode « par l'écran » (feuille), puis « Montrer ma progression » : la feuille porte le code, plus `#slStat`. On la ferme. */
+  await page.evaluate(()=>{SL={f:Runtime.fiche};slSb.optic=true;shareModal.classList.add('on');slSheet('optic');document.getElementById('slShow').click();});
+  await page.waitForFunction(()=>!!document.getElementById('ltRx'));
+  /* A1463 : « Recevoir en retour », caméra refusée. */
+  const fr=()=>page.evaluate(()=>{const q=document.getElementById('ltQr');return q?q.innerHTML:'';});
+  await page.evaluate(()=>document.getElementById('ltRx').click());await calme(page,500);
+  const q1=await fr();await page.waitForTimeout(700);   // horloge : la fontaine change de trame six fois par seconde
+  const bouge=q1!==await fr(),carte=await page.evaluate(()=>!!document.querySelector('#ltStat .sl-cam'));
+  t('A1463 · « Recevoir en retour », caméra refusée : la carte dit le refus et le code continue de défiler', carte&&bouge, JSON.stringify({carte,bouge}));
+  await page.evaluate(()=>document.getElementById('slCamRetry').click());await calme(page,500);
+  const q2=await fr();await page.waitForTimeout(700);   // horloge : idem
+  const re=await page.evaluate(()=>document.querySelectorAll('#ltStat .sl-cam').length),bouge2=q2!==await fr();
+  await page.evaluate(()=>document.getElementById('slCamSkip').click());await calme(page,300);
+  const ferme=await page.evaluate(()=>!shareModal.classList.contains('on'));
+  t('A1463 · « Autoriser la caméra » réessaie (le refus se redit, le code défile encore), « Continuer sans partage » ferme la feuille', re===1&&bouge2&&ferme, JSON.stringify({re,bouge2,ferme}));
+  /* A1462 : la feuille fermée, « ② Recevoir » du bandeau. Sous la v6.48.1 : erreur de page, rien à l'écran. */
+  pe=0;await page.evaluate(()=>{clearInterval(_ltTimer);closeShareSheet();_lkSig='';slLinkPaint();});await calme(page,200);
+  const rx=page.locator('#linkBar [data-lk="rx"]');
+  const lbl=await rx.textContent();await rx.click();await calme(page,500);   // la feuille fermée : le vrai toucher atteint le bandeau
+  const r=await page.evaluate(()=>({feuille:shareModal.classList.contains('on'),carte:!!document.querySelector('#shareModal.on #slStat .sl-cam')}));
+  t('A1462 · bandeau « '+lbl.trim()+' », caméra refusée : la feuille s’ouvre et dit le refus, sans erreur de page', r.feuille&&r.carte&&pe===0, JSON.stringify({r,pe}));
+  /* … et quand la feuille fermée garde encore son `#slStat` (le refus s'y peignait, invisible). */
+  await page.evaluate(()=>closeShareSheet());await calme(page,200);await rx.click();await calme(page,500);
+  const r2=await page.evaluate(()=>({feuille:shareModal.classList.contains('on'),carte:!!document.querySelector('#shareModal.on #slStat .sl-cam')}));
+  t('A1462 · même geste, la feuille fermée sur son état : le refus se voit', r2.feuille&&r2.carte&&pe===0, JSON.stringify({r2,pe}));
+  await page.evaluate(()=>{try{clearInterval(_ltTimer);}catch(e){}});
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

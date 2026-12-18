@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-JpUH6l8YTbtmq+EehjUmrrjTfhQ4uAE8vbaapYymLHU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-VnB/Dyf6+QNDom73gHYGdxs4aJqgkymlYzyCmVKrMiE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -13507,7 +13507,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.48.1';
+const APP_VERSION='6.48.2';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -51108,7 +51108,13 @@ async function slRxStart(fin,hint){
   const st=document.getElementById('slStat');
   const say=t=>{if(st)st.innerHTML='<p class="sl-cap">'+esc(t)+'</p>';};
   try{await slScanOverlay({hint:hint||'Visez l’écran de l’hôte',onCancel:()=>{},onText:slRxOnText(say,()=>{if(fin)fin();})});}
-  catch(e){slCamRefused(st,()=>slRxStart(fin,hint),()=>{shareModal.classList.remove('on');});}}
+  catch(e){let c=st&&st.isConnected&&st.closest('.ai-modal.on')?st:null;
+    /* A1462 : « Recevoir » du bandeau « Par l'écran » (`slLinkPaint`) part sans feuille ouverte — `#slStat` manquait (erreur
+       de page) ou dormait dans la feuille fermée : le refus de la caméra ne se voyait pas. Il s'annonce dans la feuille,
+       ouverte à sa place. */
+    if(!c&&slSheetNow())c=document.getElementById('slStat');
+    if(c)slCamRefused(c,()=>slRxStart(fin,hint),()=>{shareModal.classList.remove('on');});
+    else toast('⚠ Caméra non autorisée\u00a0: autorisez-la dans les réglages de cet appareil, puis réessayez.',6000,true);}}
 async function slRetTx(fin){
       const sess=(_slMirror&&_slMirror.sess)||(Share.fold&&Share.fold.sessId)||'';if(!sess)return;
       const snap=shareSnap(Runtime,!!state.flowEnded);
@@ -51309,7 +51315,11 @@ async function slOptiqueTx(){
       await slScanOverlay({hint:'Visez l’écran de l’invité',
         onCancel:()=>{slOptiqueTx();},
         onText:slRxOnText(say,()=>{slOptiqueTx();})});
-    }catch(e){slCamRefused(st,()=>{},()=>{});}});
+    }catch(e){
+      /* A1463 : la caméra refusée, l'envoi REPREND (le code ne reste plus figé sous « en cours d'envoi ») et les deux
+         gestes de la carte agissent — « Autoriser la caméra » réessaie la réception, « Continuer sans partage » ferme. */
+      ltShowLoop(tx);
+      slCamRefused(st,()=>bRx.click(),()=>{clearInterval(_ltTimer);closeShareSheet();});}});
   document.getElementById('ltStop').addEventListener('click',()=>{clearInterval(_ltTimer);slSheetNow();});}
 /* RÉCEPTION OPTIQUE — miroir DATÉ. Invariant du lot : une émission qui n'est pas MA session
    vive = un message, ZÉRO écriture. L'heure d'émission de l'hôte corrige grossièrement les

@@ -1,5 +1,23 @@
 # Journal des modifications
 
+## [6.48.2] — 2026-12-18
+Chasse aux bugs du 18/12/2026 (A1462-A1463, `docs/decisions/lot-v6-48-2.md`) : deux défauts du partage « par l'écran »
+quand la caméra est refusée, reproduits et mesurés avant correction. Rien à faire sur le serveur ; rien ne change dans
+le modèle ; rien de nouveau ne traverse le réseau (règle 15 inchangée).
+
+- **Bug corrigé — « Recevoir » du bandeau « Par l'écran »** : caméra refusée, le toucher ne disait rien (erreur de page,
+  ou carte « Caméra non autorisée » peinte dans une feuille fermée). La feuille du partage s'ouvre et dit le refus, avec
+  « Autoriser la caméra » et « Continuer sans partage ».
+- **Bug corrigé — « Recevoir en retour »** : caméra refusée, le code de l'hôte restait figé sous « en cours d'envoi »
+  et les deux boutons de la carte ne faisaient rien. L'envoi reprend, « Autoriser la caméra » réessaie, « Continuer
+  sans partage » ferme la feuille.
+- **Témoin** : section « v6.48.2 · A1462-A1463 » d'`audit-doctrine`, rouge sur la v6.48.1 (4 contrôles sur 4), verte
+  sur la v6.48.2.
+- **Passe sans autre constat** : débordements (5 formats, 100 et 130 %, clair et sombre), « Moi » en deux volets au
+  bureau, `migrate` rejoué au hasard, environ 20 000 touchers au hasard.
+- **Vérifications** : `npm run check`, `npm test` (Chromium ; WebKit non installé ici, joué par la CI) et passe d'audit
+  complète.
+
 ## [6.48.1] — 2026-12-18
 Les régressions de la v6.48 signalées sur l'app publiée — « du contenu plus large que le reste et des boutons mal
 placés » —, retrouvées en comparant 18 écrans en v6.47 et en v6.48 au téléphone, sur tablette et au bureau (A1461,
@@ -409,28 +427,3 @@ planches 1 et 3 validées par l'auteur. **Aucun schéma à rejouer ; la fonction
   natures de fichier à quatre.
 - **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone réel ; un vrai fournisseur (la fonction `ia` a
   ses tests sous Node, l'app a été éprouvée avec une IA simulée).
-
-## [6.41.0] — 2026-12-15
-Créer une aide avec l'IA, premier lot : par copier-coller (A1276-A1280, `docs/decisions/lot-v6-41.md`), d'après les
-planches validées par l'auteur. Rien à faire sur le serveur. Le modèle gagne un indicateur facultatif sur une aide
-(`ai`, vrai ou absent), comme le protocole depuis la v5.193 : aucun champ ne part (règle 12 non engagée).
-
-- **« Créer › avec une IA » se fait en étapes numérotées** : une chose à faire par étape, l'étape faite en vert, la
-  courante en bleu. La consigne ne remplit plus l'écran (« Voir » la montre).
-- **La réponse se colle** : plus besoin d'enregistrer un fichier .json. La phrase d'introduction et la clôture de code
-  sont retirées ; si l'IA pose une question, l'application dit de lui répondre là-bas.
-- **Une aide d'après un protocole** : « Faire une aide avec l'IA… » dans le menu ⋯ d'un protocole. La demande contient
-  déjà le texte du protocole (en entier ou un chapitre) : rien à joindre. L'aide arrive dans la bibliothèque et la
-  catégorie du protocole. L'entrée n'apparaît pas sur un poste partagé ni dans une bibliothèque fermée à l'IA.
-- **Une revue avant d'intégrer**, sur un écran à part : l'aide résumée bloc par bloc ; les valeurs introuvables dans les
-  sources (en ambre, seule l'absence est dite) ; les remarques de structure ; une relecture par une IA, facultative, en
-  trois étapes. Chaque remarque de la relecture cite l'aide ou la source mot pour mot et ne porte aucun nombre, sinon
-  elle est écartée. Rien n'est écrit avant « Intégrer en brouillon » ou « Corriger dans l'éditeur » ; « Jeter » ne
-  laisse rien.
-- **L'aide écrite arrive en ○ Brouillon**, marquée « mis en forme par une IA ».
-- La porte « Protocole » de « Créer › avec une IA » prend le même dessin en étapes.
-- **« Voir l'aide entière (Liste · Page · Schéma) »** depuis la revue, avant d'intégrer : la feuille de « Tout voir »
-  s'ouvre au-dessus de la revue, et la fermer y ramène.
-- **Écarts aux planches, dits** : « Ce que l'aide doit faire », « Arrive dans » et « ‹ À traiter » viennent avec l'IA
-  branchée (v6.42).
-- **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone réel.
