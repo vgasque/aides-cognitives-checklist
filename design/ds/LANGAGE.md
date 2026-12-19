@@ -1,7 +1,7 @@
 # Langage de design — Aides cognitives
 
 > **FICHIER GÉNÉRÉ** depuis `design/contrat.mjs` par `npm run design:build` — ne pas l’éditer : `npm run check` échoue
-> s’il diffère du contrat. Empreinte du contrat : `9548228cff6b188d`.
+> s’il diffère du contrat. Empreinte du contrat : `56f0365fb76760fa`.
 
 Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lecture : **primitives** (valeurs brutes) →
 **rôles** (les tokens CSS, qui ne lisent qu’une primitive) → **composants** (qui ne lisent que des rôles).
@@ -136,9 +136,13 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 | `--btn-h` | composant | hauteur d’un bouton L (44, cible de crise) | `44px` (`hauteur.h44`) | idem (fixe) |
 | `--btn-h-s` | composant | hauteur d’un bouton M (`.btn.sm`, 40) | `40px` (`hauteur.h40`) | idem (fixe) |
 | `--btn-px` | composant | retrait latéral du libellé | `16px` (`espace.e16`) | idem (fixe) |
+| `--ic-stroke` | composant | trait RENDU d’une icône, à toute taille (A1469) | `1.75px` | idem (fixe) |
+| `--tag-r` | composant | rayon d’une étiquette d’état (A1469) | `var(--r-1)` | idem (fixe) |
+| `--tag-fw` | composant | graisse d’une étiquette | `700` (`graisse.w700`) | idem (fixe) |
+| `--tag-px` | composant | marge latérale d’une étiquette | `8px` (`espace.e8`) | idem (fixe) |
 | `--chip-r` | composant | rayon d’une puce de filtre (la pilule) | `999px` (`rayon.pilule`) | idem (fixe) |
 | `--chip-bg` | composant | fond d’une puce | `var(--work)` | idem (fixe) |
-| `--chip-bd` | composant | bord d’une puce | `var(--line-strong)` | idem (fixe) |
+| `--chip-bd` | composant | bord d’une puce | `var(--ctl-line)` | idem (fixe) |
 | `--chip-h` | composant | hauteur d’une puce (A1293) | `32px` (`hauteur.h32`) | idem (fixe) |
 | `--chip-fw` | composant | graisse d’une puce | `600` (`graisse.w600`) | idem (fixe) |
 | `--seg-r` | composant | rayon de la piste d’un segmenté | `var(--r-3)` | idem (fixe) |
@@ -187,8 +191,10 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 - `--btn-bg` (clair) = `var(--work)` — la matière de travail
 - `--btn-bd` (clair) = `var(--work-line)` — le filet de carte
 - `--btn-sh` (clair) = `var(--shadow-work)` — niveau 1, posé
+- `--ic-stroke` (clair) = `1.75px` — le trait optique de SF Symbols et de Material Symbols à 16-20 px
+- `--tag-r` (clair) = `var(--r-1)` — le cran 1 : une étiquette n’est pas une puce
 - `--chip-bg` (clair) = `var(--work)` — la matière de travail
-- `--chip-bd` (clair) = `var(--line-strong)` — le filet qui dessine
+- `--chip-bd` (clair) = `var(--ctl-line)` — une puce se vise : le filet de contrôle, 3:1 (A1350, A1469)
 - `--seg-r` (clair) = `var(--r-3)` — le cran 3
 - `--seg-pill-r` (clair) = `var(--r-1)` — le cran 1
 - `--card-r` (clair) = `var(--r-4)` — le cran 4
@@ -332,6 +338,8 @@ sans toucher une règle.
 | Composant | Tokens |
 |---|---|
 | bouton | `--btn-r` `--btn-bg` `--btn-bd` `--btn-sh` `--btn-fw` `--btn-h` `--btn-h-s` `--btn-px` |
+| icone | `--ic-stroke` |
+| etiquette | `--tag-r` `--tag-fw` `--tag-px` |
 | puce | `--chip-r` `--chip-bg` `--chip-bd` `--chip-h` `--chip-fw` |
 | segmente | `--seg-r` `--seg-pill-r` |
 | rangee-menu | `--menu-row-r` |
