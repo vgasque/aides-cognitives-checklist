@@ -8,7 +8,8 @@
  *
  *   node design/galerie.mjs [--dans <dossier>]     (défaut : .galerie/, ignoré par git)
  *
- * Écrit `<plateforme>-<thème>.png` pour la plateforme actuelle (« actuel ») et chaque entrée de PLATEFORMES. */
+ * Écrit `<plateforme>-<thème>.png` pour la plateforme actuelle (« actuel ») et chaque entrée de PLATEFORMES (vide
+ * depuis A1467 : la galerie montre alors les familles du design actuel, clair et sombre). */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { serveApp, moteur, amorce, calme, ROOT } from '../scripts/harness.mjs';

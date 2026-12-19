@@ -29,6 +29,8 @@ le reste (A6). Mesuré : un changement de langage visuel coûtait ≈ 460 décla
    contrat, refuse qu'il touche un rôle hors de l'étage 3 ou écrive une couleur, et garde les règles qui ne se refondent
    pas (bouton ≥ 44 px, puce ≥ 32 px, bord de champ lu dans un rôle). **Aucun n'est actif** : l'attribut n'est posé que
    par la galerie. En adopter un est une décision de l'auteur, et une ligne.
+   **Amendé par A1467 (lot v6.50)** : les deux blocs et leurs entrées de `PLATEFORMES` sont RETIRÉS ; le mécanisme
+   (étage 3, point 9 de `check-contrat`) reste.
 
 L'empilement a **sept strates** (`--z-collant` 14, `--z-chrome` 20, `--z-menu` 40, `--z-fenetre` 55, `--z-feuille` 70,
 `--z-voile` 90, `--z-dessus` 100) ; les 47 `z-index` globaux s'écrivent `var(--z-…)` ou `calc(var(--z-…) + n)`, un

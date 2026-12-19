@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-wXqIJzc6+U7ynVgeXZIA3v7ZnkQlK69atrL2s4rGKZg='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-dtO2WhLLQgyXS7aIGaJL8JIqCDFh1w/Da/uv8ae6/bg='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -669,7 +669,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   --bolt:#fbbf24;--bolt-edge:#f59e0b;
   --crit:#ff7a70;--crit-line:#ff7a70;--crit-soft:#211114;
   --act:#8fb8e8;
-  --shadow-work:none;--shadow-up:none;--shadow-cur:none;--shadow-float:none;
+  --shadow-work:none;--shadow-up:none;--shadow-cur:none;--shadow-float:none;--shadow-menu:none;--shadow-dlg:none;
   /* Alias de nuit : les anciens noms qui avaient une valeur sombre propre. */
   /* ⚠ LA TEINTE DE SÉLECTION SE CREUSE D'AUTANT QUE LA MATIÈRE S'EST ÉCLAIRCIE (v5.6, variante C).
      Le placard d'exercice est un APLAT `--primary-soft` hachuré, posé sur la matière de travail :
@@ -688,11 +688,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      choisie pour rendre juste APRÈS le filtre invert+hue-rotate). v4.31.0 : plus AUCUN hex hors
      déclaration de token — garde-fou scripts/check-colors.mjs (npm run check). */
   html[data-theme="dark"]{color-scheme:dark;}
-  /* ÉTAGE 4 — LES THÈMES DE PLATEFORME (v6.49, A1465). Chaque bloc ne réécrit QUE des tokens de composant (étage 3) ;
-     `check-contrat` (point 9) le tient égal à PLATEFORMES de `design/contrat.mjs`. AUCUN n'est actif : l'attribut
-     `data-platform` n'est posé que par la galerie (`node design/galerie.mjs`). En adopter un est une décision. */
-  html[data-platform="apple-2026"]{--btn-r:999px;--btn-bg:var(--amb-2);--btn-bd:transparent;--btn-sh:none;--btn-fw:600;--chip-bg:var(--amb-2);--chip-bd:transparent;--seg-r:999px;--seg-pill-r:999px;--menu-row-r:12px;--card-r:20px;--card-bd:transparent;--card-sh:none;--sheet-r:28px;--sheet-pad:24px;--notice-r:20px;--field-r:12px;--field-bd-w:1px}
-  html[data-platform="material-3"]{--btn-r:999px;--btn-bg:transparent;--btn-bd:var(--ctl-line);--btn-sh:none;--btn-fw:600;--chip-r:8px;--chip-bd:var(--ctl-line);--seg-r:999px;--seg-pill-r:999px;--card-r:12px;--card-bd:var(--line);--card-sh:none;--sheet-r:28px;--sheet-pad:24px;--notice-r:12px;--field-r:4px;--field-bg:transparent;--field-bd-w:1px;--focus-off:3px}
+  /* ÉTAGE 4 — PLACE D'UN THÈME DE PLATEFORME (A1465, amendé A1467). Aucun bloc `html[data-platform="…"]` n'existe :
+     les deux prototypes de la v6.49 ont été retirés par décision de l'auteur. Le jour d'un changement de langage,
+     un bloc ici ne réécrira QUE des tokens de composant (étage 3), et `check-contrat` (point 9) le tiendra égal à
+     PLATEFORMES de `design/contrat.mjs`. */
   /* ⚠ LE BLOC DE DÉRIVATION color-mix DE LA DIRECTION A A ÉTÉ RETIRÉ EN v5.6, ET C'EST UNE
      DÉCISION, PAS UN OUBLI. Il dérivait --primary-soft/-100/-200, --ok-soft, --ok-soft et
      --amb-2 de leur base par un mélange mesuré. Les tokens « verre clinique » donnent à ces
@@ -6559,7 +6558,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      la visibilité, seul `elementFromPoint` discrimine (leçon v4.31.1). Détail : doctrine-css.md C85. */
   .popmenu.sheet{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;min-width:0;max-height:calc(85dvh / var(--zf,1));border:0;border-radius:var(--r-4) var(--r-4) 0 0;background:var(--work);box-shadow:var(--shadow-up);padding:6px 16px calc(16px + var(--sab));z-index:var(--z-feuille)}
   .popmenu.sheet .popmenu-head{background:var(--work);margin:-6px -16px 0;padding:6px 16px 0;border-radius:inherit}
-  .popmenu.sheet .popmenu-head::before{content:"";display:block;width:44px;height:4px;border-radius:3px;background:var(--line-strong);margin:4px auto 10px}
+  .popmenu.sheet .popmenu-head::before{content:"";display:block;width:40px;height:4px;border-radius:var(--chip-r);background:var(--line-strong);margin:4px auto 10px}   /* A1468 : la poignée de toute feuille du bas, 40 × 4 */
   /* Rappel de CONTEXTE d'une feuille (`opts.head`) : le compte, puis sa portée — il se lit avant
      l'acte, l'espace suffit à l'en sortir, aucun filet. */
   .mm-ctx{display:flex;flex-direction:column;gap:2px;padding:0 0 10px}
@@ -7086,25 +7085,27 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A1224 — une feuille du bas ne dépasse JAMAIS la hauteur VISIBLE (`--vvh`, que le clavier rétrécit ; `dvh` ne bouge
      pas sur iOS). Sinon, clavier ouvert, la carte plus haute que la fenêtre déborde PAR LE HAUT (`flex-end`) : le titre
      et le champ touché remontent hors d'atteinte, aucun défilement ne les ramène (signalé sur le nom d'un compteur). */
-  :is(#stepSetModal,#miModal,#tmSetModal){align-items:flex-end;padding:0}
-  :is(#stepSetModal,#miModal,#tmSetModal) .ai-card{max-width:none;width:100%;margin:0;border-radius:var(--r-4) var(--r-4) 0 0;padding:8px 16px calc(16px + var(--sab));max-height:calc(min(92dvh,var(--vvh,100dvh)) / var(--zf,1));overflow-y:auto;box-shadow:var(--shadow-up)}
-  .sst-hd{display:block;width:40px;height:4px;border-radius:999px;background:var(--line-strong);margin:0 auto 8px}
-  :is(#stepSetModal,#miModal,#tmSetModal) .ai-top{align-items:center}
-  :is(#stepSetModal,#miModal,#tmSetModal) .ai-x.sst-ok{width:auto;height:40px;margin:0;padding:0 16px;border:0;border-radius:var(--r-2);background:var(--act);color:var(--on-primary);font-family:inherit;font-size:var(--t-item);font-weight:700}
-  :is(#stepSetModal,#miModal,#tmSetModal) .ai-x.sst-ok:hover{background:var(--act);color:var(--on-primary);filter:brightness(1.06)}   /* A914, trouvé par audit-survol (A938) : « OK » ne répondait pas — le survol des croix (`.ai-card .ai-x:hover`) était écrasé par l'id ; le survol d'un bouton plein (`.btn.primary`) */
-  @media (min-width:780px){
-    :is(#stepSetModal,#miModal,#tmSetModal){align-items:center;padding:24px}
-    :is(#stepSetModal,#miModal,#tmSetModal) .ai-card{max-width:480px;max-height:calc(min(100dvh,var(--vvh,100dvh)) / var(--zf,1) - 48px);border-radius:var(--r-4);padding:16px 20px 20px;box-shadow:var(--shadow-dlg)}   /* A1341 : centrée, elle n'est plus ancrée en bas — l'ombre montante y était inversée */
-    .sst-hd{display:none}}
-  /* A517 (A508) — « Créer » et « Affichage » au téléphone : FEUILLES DU BAS à poignée, la grammaire de « Réglages de
-     l'étape » et du menu ⋯ (A361). Un CHOIX ne prend jamais toute la hauteur (témoin « trois gabarits ») ; ✕, le voile
-     (A497) et la poignée tirée vers le bas (`bindSheetDrag`) ferment. */
+  /* A1468 — LA FEUILLE DU BAS EST UNE CLASSE, `.ai-modal.bas` (elle était recopiée par identifiant en quatre endroits,
+     avec deux hauteurs, deux marges basses et une poignée en balisage pour trois d'entre elles). Au téléphone (sous
+     780), toute fenêtre `.bas` est ancrée en bas : rayon de feuille en haut, ombre montante, une poignée dessinée,
+     bornée à la hauteur VISIBLE (A1224). Elle se tire par la tête (`bindSheetDrag`) et arrive du bas (A1342). Une
+     feuille `.page` (atelier d'import, revue de l'IA) garde son défileur intérieur ; les autres défilent dans la carte.
+     Au-dessus de 780, chacune reprend son régime : centrée (`.dlg-center`) ou page. Elle porte « Réglages de l'étape »,
+     du minuteur, de l'image, « Créer » et « Affichage » (A517 : un CHOIX ne prend jamais toute la hauteur), l'atelier
+     d'import (A753) et la revue de l'IA (A1279). */
   @media (max-width:779.98px){
-    #createModal,#viewSheet{align-items:flex-end;padding:0;background:var(--scrim)}
-    #createModal .ai-card,#viewSheet .ai-card{max-width:none;width:100%;min-height:0;margin:0;border-radius:var(--r-4) var(--r-4) 0 0;
-      padding:8px 16px calc(16px + var(--sab));max-height:calc(min(92dvh,var(--vvh,100dvh)) / var(--zf,1));overflow-y:auto;overscroll-behavior:contain;box-shadow:var(--shadow-up)}
-    :is(#createModal,#viewSheet) .ai-card::before{content:"";display:block;width:40px;height:4px;border-radius:999px;background:var(--line-strong);margin:0 auto 8px}
+    html .ai-modal.bas{align-items:flex-end;padding:0;background:var(--scrim)}   /* `html` : passe devant `.ai-modal.dlg-center{align-items:center}`, plus loin dans la feuille */
+    .ai-modal.bas>.ai-card{max-width:none;width:100%;min-height:0;margin:0;border-radius:var(--sheet-r) var(--sheet-r) 0 0;padding:8px 16px calc(16px + var(--sab));max-height:calc(min(92dvh,var(--vvh,100dvh)) / var(--zf,1));box-shadow:var(--shadow-up)}
+    .ai-modal.bas:not(.page)>.ai-card{overflow-y:auto;overscroll-behavior:contain}
+    .ai-modal.bas>.ai-card::before{content:"";display:block;flex:none;width:40px;height:4px;border-radius:var(--chip-r);background:var(--line-strong);margin:0 auto 8px}
   }
+  /* « Terminé » d'une feuille de réglages : une ACTION EN TEXTE à l'accent (A1468 — c'était un bouton plein, le seul
+     d'une tête de fenêtre ; une feuille de réglages s'enregistre à chaque geste, « Terminé » la referme). */
+  .ai-card .ai-x.sst-ok{width:auto;height:40px;margin:0 -8px 0 0;padding:0 8px;border:0;border-radius:var(--btn-r);background:none;box-shadow:none;color:var(--act);font-family:inherit;font-size:var(--t-item);font-weight:700}
+  .ai-card .ai-x.sst-ok:hover{background:var(--primary-soft);color:var(--act);box-shadow:none}
+  @media (min-width:780px){
+    .ai-modal.sst-modal{padding:24px}
+    .sst-modal>.ai-card{max-width:var(--dlg-std);max-height:calc(min(100dvh,var(--vvh,100dvh)) / var(--zf,1) - 48px);overflow-y:auto;padding:16px 20px 20px}}
   .sst-h{display:flex;align-items:baseline;gap:6px;margin:16px 0 8px;font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-2)}
   .sst-h i{font-style:normal;font-weight:700;letter-spacing:0;text-transform:none;color:var(--act)}
   .sst-tl{flex:1;min-width:0;font-size:var(--t-item);font-weight:700;color:var(--ink)}
@@ -9414,6 +9415,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      (SPEC crise §3) : rouge système PLEIN (--crit-line) + texte blanc, au lieu du contour rouge.
      Les boutons « Supprimer » de fin de formulaire et des zones sensibles restent en CONTOUR
      (règle SPEC gestion §3 : jamais plein hors confirmation finale). */
+  /* A1468 — LA CONFIRMATION POSE SA QUESTION EN TITRE (« Supprimer la session du … ? »), le reste en texte ; elle
+     titrait « Confirmer » au-dessus d'une question à 15 px (styles en ligne). `.win-foot` : le pied d'action de toute
+     fenêtre courte, actions à droite, qui passent à la ligne. */
+  .ai-card p.conf-msg{white-space:pre-line;font-size:var(--t-item);color:var(--ink)}
+  .ai-card p.conf-msg:empty{display:none}
+  .win-foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
   #confirmModal .btn.danger{background:var(--crit-line);border-color:var(--crit-line);color:var(--on-primary)}
   #confirmModal .btn.danger:hover{background:var(--crit-line);border-color:var(--crit-line);filter:brightness(1.06)}
   html[data-theme="dark"] #confirmModal .btn.danger{color:var(--amb)}
@@ -9480,16 +9487,16 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      `min-width:auto`, le ✕ de 44 px sortait du cadre — défilement horizontal de la fenêtre entière.
      ON ENROULE, ON NE TRONQUE JAMAIS : titre `min-width:0`, texte à la ligne ; le ✕ garde ses 44 px
      et sa place. Détail : doctrine-css.md C116. */
-  .ai-card .ai-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+  .ai-card .ai-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
   /* UN SEUL TITRE DE FENÊTRE (v5.6, planche 7e) : `--t-step` / 800, dans les trois gabarits. Il
      était à 680 par défaut et à 800 dans deux règles de gabarit — donc le même objet changeait de
      graisse selon la largeur de sa fenêtre, ce qui ne dit rien de plus et se lit comme une
      inattention (l'argument qui a fermé l'échelle typographique en v4.71.1). */
-  .ai-card h3{margin:0;font-size:var(--t-step);font-weight:800;flex:1}
+  .ai-card h3{margin:0;font-size:var(--t-step);font-weight:800;line-height:1.2;flex:1}
   .ai-card .ai-top h3{min-width:0;overflow-wrap:anywhere;hyphens:auto}   /* A1202 : la règle de C116 enfin écrite — un titre fait d'un mot long (le nom d'une complication, « Bronchospasme réfractaire » à 320 px et 130 %) se coupe à la syllabe ; il poussait « Terminé » hors de l'écran */
   /* Fermeture des fenêtres : cible 44x44 (marges négatives -> l'en-tête de la carte ne grossit pas). */
-  .ai-card .ai-x{background:var(--work);border:0;color:var(--ink);font-size:var(--t-step);line-height:1;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;margin:-10px -10px -10px 0;flex:none}   /* A1416 : la croix tracée (14 px, trait 2) dans le rond --work de 40 px, toutes les fenêtres */
-  .ai-card .ai-x:hover{background:var(--amb-2);color:var(--ink)}
+  .ai-card .ai-x{background:var(--amb-2);border:0;color:var(--ink);font-size:var(--t-step);line-height:1;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;margin:-8px -8px -8px 0;flex:none}   /* A1416 : la croix tracée (14 px, trait 2) dans un rond de 40 px, toutes les fenêtres. A1468 : le rond est --amb-2 sur la carte blanche (il était --work, la couleur de la carte : une croix sans bouton), --work sur une page ; tête centrée */
+  .ai-card .ai-x:hover{background:var(--amb-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong)}
   .ai-card p{font-size:var(--t-body);color:var(--ink-2);margin:0 0 10px;line-height:1.45}
   /* v5.30 (A353) : légendes et intertitres en capitales restent à 12 dans une fenêtre — `.ai-card p` l'emportait. */
   .ai-card :is(p.st-hint,p.mem-section-h,p.danger-caption){font-size:var(--t-meta)}
@@ -9559,10 +9566,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ai-modal.page .ai-card{background:var(--amb)}
   .ai-modal.page .ai-card h3,.hv-title{font-size:var(--t-val);font-weight:800;letter-spacing:-.02em;line-height:1.1}   /* le titre d'une PAGE : fenêtre (A352) ou vue de colonne (A365) */
   .ai-modal.page .ai-top{align-items:center;margin-bottom:12px}
-  .ai-modal.page .ai-card .ai-x{width:40px;height:40px;margin:0;border-radius:50%;background:var(--work);border:1px solid var(--work-line);box-shadow:var(--shadow-work);color:var(--ink);font-size:var(--t-step)}
-  .ai-modal.page .ai-card .ai-x:hover{background:var(--amb-2)}
+  .ai-modal.page .ai-card .ai-x{width:40px;height:40px;margin:0;border-radius:50%;background:var(--work);border:0;box-shadow:none;color:var(--ink);font-size:var(--t-step)}
+  .ai-modal.page .ai-card .ai-x:hover{background:var(--work);box-shadow:inset 0 0 0 1px var(--line-strong)}
   .ai-card .ai-x{position:relative}.ai-card .ai-x::after{content:"";position:absolute;inset:-2px}   /* A375 : M 40 + halo = cible 44 (règle 9 en session) */
-  .ai-modal.page .ai-card .ai-x::after{inset:-3px}   /* cible 44 : -3 car le filet de 1 px est hors du padding-box */
   .ai-modal.page .cm-list{background:var(--card-bg);border:1px solid var(--card-bd);border-radius:var(--card-r);box-shadow:var(--card-sh);overflow:hidden;padding:0 12px}   /* v5.39.9 : gouttière de carte (12, celle de `.acct-list`) — pastilles, anneaux et intitulés de la palette touchaient le bord, et l'anneau de la pastille choisie y était coupé */
   @media (min-width:780px){.ai-modal.page .ai-card{max-width:var(--dlg-atelier)}}   /* le gabarit DOCUMENT, pas un quatrième */
   .dlg-480 .ai-x{color:var(--ink-2)}
@@ -9707,10 +9713,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      à 760 px et plus), deux colonnes : l'aide à gauche, les trois groupes à droite ; au téléphone, une FEUILLE DU BAS
      (comme l'atelier, A753) et l'aide repliée sous « Voir l'aide ». Ambre (△) = une valeur introuvable : là où l'on
      risque de se tromper (règle 8). Rien n'est vert : une revue n'est pas une validation. */
-  #aiRevModal .ai-card{display:flex;flex-direction:column;max-height:calc((100dvh - 36px) / var(--zf,1));margin:0 auto}
+  #aiRevModal .ai-card{display:flex;flex-direction:column}
   .rv-sub{font-size:var(--t-meta);color:var(--ink-2);margin:-6px 0 12px}
   .rv-cols{display:flex;flex-direction:column;gap:16px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-  @media (min-width:780px){#aiRevModal .ai-card{max-width:min(1000px,100%)}}
+  @media (min-width:780px){#aiRevModal .ai-card{max-width:min(1000px,100%);max-height:calc((100dvh - 36px) / var(--zf,1));margin:0 auto}}
   #aiRevModal .rv-cols:has(>.rv-aide:not([hidden])){flex-direction:row;align-items:flex-start}
   .rv-cols>.rv-aide:not([hidden]){flex:0 0 40%;min-width:0;position:sticky;top:0}
   .rv-cols>.rv-rem{flex:1 1 0;min-width:0}
@@ -9783,9 +9789,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .rv-sp{flex:1 1 auto}
   #aiRevJeter{border-color:transparent;background:none;box-shadow:none;color:var(--ink-2)}
   @media (max-width:779.98px){
-    #aiRevModal{align-items:flex-end;padding:0;background:var(--scrim)}
-    #aiRevModal .ai-card{max-width:none;width:100%;min-height:0;margin:0;border-radius:var(--r-4) var(--r-4) 0 0;padding:8px 16px calc(12px + var(--sab));max-height:calc(min(94dvh,var(--vvh,100dvh)) / var(--zf,1));box-shadow:var(--shadow-up)}
-    #aiRevModal .ai-card::before{content:"";display:block;flex:none;width:40px;height:4px;border-radius:999px;background:var(--line-strong);margin:0 auto 8px}
     .rv-foot{border-top:0}
     .rv-foot .rv-sp{display:none}
     #aiRevGo{order:-1;flex:1 1 100%}
@@ -10020,11 +10023,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   @media (min-width:780px){#impModal .ai-card{max-width:min(1000px,100%)}}
   /* A : au téléphone, une FEUILLE DU BAS à poignée (A508) ; on la tire par sa tête (`bindSheetDrag(…,true)`), jamais par
      la liste qui défile. */
-  @media (max-width:779.98px){
-    #impModal{align-items:flex-end;padding:0;background:var(--scrim)}
-    #impModal .ai-card{max-width:none;width:100%;min-height:0;margin:0;border-radius:var(--r-4) var(--r-4) 0 0;padding:8px 16px calc(12px + var(--sab));max-height:calc(min(94dvh,var(--vvh,100dvh)) / var(--zf,1));box-shadow:var(--shadow-up)}
-    #impModal .ai-card::before{content:"";display:block;flex:none;width:40px;height:4px;border-radius:999px;background:var(--line-strong);margin:0 auto 8px}
-  }
   /* ═══ ZONE DE DÉPÔT PARTAGÉE (v5.0.0) — UN composant, TROIS natures ═══════════════════════
      Elle remplace `.crt-drop` (PURGÉ avec son balisage, règle 14) ET les boutons `.add-line`
      des sections qui joignent un fichier. Le geste au clic est INCHANGÉ : elle a seulement gagné
@@ -10064,12 +10062,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   @media (max-width:779.98px){
     /* Fond = celui de la CARTE (v4.29.2) : sur iOS, le rebond de défilement révélait le fond
        du conteneur au-delà de la carte — bande étrangère en bas des dialogues plein écran. */
-    .ai-modal:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center){padding:0;background:var(--work)}
+    .ai-modal:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.bas){padding:0;background:var(--work)}
     /* `:not(.sheet-full)` OBLIGATOIRE (v4.55.3) : `:not()` COMPTE la spécificité de son argument —
        (0,3,0) battait le `padding:0` des feuilles plein écran (18-65 px de fond nu sur la barre
        collante, safe-area comprise). 9ᵉ piège de cascade ; on exclut la CLASSE, jamais des fenêtres
        nommées, pour que la prochaine hérite de l'exclusion. Détail : doctrine-css.md C117. */
-    .ai-modal:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.sheet-full) .ai-card{max-width:none;width:100%;min-height:calc(100dvh / var(--zf,1));border-radius:0;margin:0;padding:calc(18px + var(--sat)) 16px calc(18px + env(safe-area-inset-bottom))}
+    .ai-modal:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.bas):not(.sheet-full) .ai-card{max-width:none;width:100%;min-height:calc(100dvh / var(--zf,1));border-radius:0;margin:0;padding:calc(18px + var(--sat)) 16px calc(18px + env(safe-area-inset-bottom))}
   }
   /* Rangée d'action du dialogue de bienvenue. Sous 780 px la fenêtre est PLEIN ÉCRAN (règle
      ci-dessus) : le contenu s'arrête à mi-écran et « Commencer » flottait dans ~700 px de vide,
@@ -12495,8 +12493,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      (A517, SPEC §6) : la largeur de 780 n'est pas un palier neuf, c'est celle qui les pose en bas. */
   .popmenu.sheet{animation:sheetIn var(--dur-3) var(--ease-out)}
   @media (max-width:779.98px){
-    .ai-modal.on:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.sheet-full) .ai-card{animation:sheetIn var(--dur-3) var(--ease-out)}
-    .ai-modal.aim-out:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.sheet-full) .ai-card{animation:sheetOut var(--dur-2) var(--ease-out) forwards}
+    .ai-modal.on:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.bas):not(.sheet-full) .ai-card{animation:sheetIn var(--dur-3) var(--ease-out)}
+    .ai-modal.aim-out:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.bas):not(.sheet-full) .ai-card{animation:sheetOut var(--dur-2) var(--ease-out) forwards}
+    .ai-modal.bas.on>.ai-card{animation:sheetIn var(--dur-3) var(--ease-out)}
+    .ai-modal.bas.aim-out>.ai-card{animation:sheetOut var(--dur-2) var(--ease-out) forwards}
   }
   /* Bandeau système (INFO persistante, hors crise) : même entrée que le bandeau de crise. */
   .sys-banner:not([hidden]){animation:cbIn var(--dur-2) var(--ease-out)}
@@ -12584,7 +12584,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     :is(.dir-row,.hs-row,.hs-wrap,.ep-row,.rev-row,.att-row,.vers-row,.ed-door):is(:hover,:active){transform:none}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}.rev-flash,.alert-toast{animation:none}.tmcard.flash{animation:none}#crisisBand{animation:none}header.bar.titled.ttl-on #brandTitle{animation:none}.sess-dot::after{animation:none;opacity:0}.ai-modal.on,.ai-modal.on:not(.pdf-modal) .ai-card,.more-menu:not([hidden]),.sys-banner:not([hidden]){animation:none}
-    .popmenu.sheet,.ai-modal.on:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.sheet-full) .ai-card{animation:none}.ai-modal.aim-out{display:none}}
+    .popmenu.sheet,.ai-modal.on:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.bas):not(.sheet-full) .ai-card{animation:none}.ai-modal.aim-out{display:none}}
   /* ===== ÉCRANS TACTILES : 16px sur TOUS les champs de saisie (source de vérité UNIQUE) =====
      Sous 16px, Safari iOS ZOOME la page au focus : le contenu saute sous le doigt (barre de
      recherche, éditeur de protocole, menu de catégories…) et les taps voisins se perdent.
@@ -13103,7 +13103,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      en cartes verticales ; la méthode IA est un SOUS-ÉCRAN du même dialogue (retour « ‹ Autres
      méthodes »). Un import passé par ici s'ouvre dans l'ATELIER, comme tous les autres : il n'est
      plus forcé en Brouillon (v5.7, A129 — l'état vient du fichier et se lit avant écriture). -->
-<div class="ai-modal" id="createModal" role="dialog" aria-modal="true" aria-labelledby="createModalTitle"><div class="ai-card dlg-480">
+<div class="ai-modal bas" id="createModal" role="dialog" aria-modal="true" aria-labelledby="createModalTitle"><div class="ai-card dlg-480">
   <div class="ai-top"><h3 id="createModalTitle">Créer</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <!-- Type de contenu : MÊME sélecteur segmenté à pastille glissante que la tab bar basse
        (composant .seg partagé). STATIQUE — jamais réécrit par renderCreateDlg (qui ne touche
@@ -13123,14 +13123,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
 <!-- A1278 — LA REVUE AVANT INTÉGRATION : l'aide écrite par une IA, et trois listes (valeurs absentes des sources, structure,
      relecture). Rien n'est écrit avant « Intégrer en brouillon » ou « Corriger dans l'éditeur ». Déclarée AVANT l'atelier
      d'import (ordre du document = ordre d'empilement, A616). -->
-<div class="ai-modal page" id="aiRevModal" role="dialog" aria-modal="true" aria-labelledby="aiRevTitle"><div class="ai-card">
+<div class="ai-modal page bas" id="aiRevModal" role="dialog" aria-modal="true" aria-labelledby="aiRevTitle"><div class="ai-card">
   <button type="button" class="crt-back" id="aiRevBack" hidden>‹ À traiter</button>
   <div class="ai-top"><h3 id="aiRevTitle">Revue</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p class="rv-sub" id="aiRevSub"></p>
   <div class="rv-cols"><section class="rv-aide" id="aiRevAide" aria-label="L’aide écrite"></section><section class="rv-rem" id="aiRevRem" aria-label="Ce qui est à relire"></section></div>
   <div class="rv-foot"><button type="button" class="btn ghost" id="aiRevJeter">Jeter</button><span class="rv-sp"></span><button type="button" class="btn" id="aiRevEdit">Corriger dans l’éditeur</button><button type="button" class="btn primary" id="aiRevGo">Intégrer en brouillon</button></div>
 </div></div>
-<div class="ai-modal page" id="impModal" role="dialog" aria-modal="true" aria-labelledby="impTitle"><div class="ai-card">
+<div class="ai-modal page bas" id="impModal" role="dialog" aria-modal="true" aria-labelledby="impTitle"><div class="ai-card">
   <div class="ai-top"><h3 id="impTitle">Importer</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p class="imp-intro" id="impIntro"></p>
   <!-- A1030 : la note que portait « Créer », là où elle s'applique. -->
@@ -13180,29 +13180,26 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
 </div></div>
 <!-- A583 : la feuille d'UNE image d'une référence — feuille basse, fenêtre centrée dès 780 (la grammaire de
      « Réglages de l'étape ») ; corps peint à l'ouverture (`miPaint`). -->
-<div class="ai-modal dlg-center sst-modal" id="miModal" role="dialog" aria-modal="true" aria-labelledby="miTitle"><div class="ai-card">
-  <span class="sst-hd" aria-hidden="true"></span>
+<div class="ai-modal dlg-center sst-modal bas" id="miModal" role="dialog" aria-modal="true" aria-labelledby="miTitle"><div class="ai-card">
   <div class="ai-top"><h3 id="miTitle">Image</h3><button class="ai-x sst-ok">Terminé</button></div>
   <div class="ai-body" id="miBody"></div>
 </div></div>
 <!-- A383 : les réglages d'UNE étape (importance, ce que fait la coche, moment) — feuille basse, fenêtre centrée dès 780 ;
      corps peint à l'ouverture (`stepSetPaint`). -->
-<div class="ai-modal dlg-center sst-modal" id="stepSetModal" role="dialog" aria-modal="true" aria-labelledby="stepSetTitle"><div class="ai-card">
-  <span class="sst-hd" aria-hidden="true"></span>
+<div class="ai-modal dlg-center sst-modal bas" id="stepSetModal" role="dialog" aria-modal="true" aria-labelledby="stepSetTitle"><div class="ai-card">
   <div class="ai-top"><h3 id="stepSetTitle">Réglages de l’étape</h3><button class="ai-x sst-ok">Terminé</button></div>
   <div class="ai-body" id="stepSetBody"></div>
 </div></div>
 <!-- A938 : les réglages d'UN minuteur, compteur ou complication de l'éditeur d'aide — la grammaire de « Réglages de
      l'étape » (feuille basse, fenêtre centrée dès 780) ; corps peint à l'ouverture (`tmSetPaint`). -->
-<div class="ai-modal dlg-center sst-modal" id="tmSetModal" role="dialog" aria-modal="true" aria-labelledby="tmSetTitle"><div class="ai-card">
-  <span class="sst-hd" aria-hidden="true"></span>
+<div class="ai-modal dlg-center sst-modal bas" id="tmSetModal" role="dialog" aria-modal="true" aria-labelledby="tmSetTitle"><div class="ai-card">
   <div class="ai-top"><h3 id="tmSetTitle">Minuteur</h3><button class="ai-x sst-ok">Terminé</button></div>
   <div class="ai-body" id="tmSetBody"></div>
 </div></div>
 <!-- LA FEUILLE « AFFICHAGE » (v5.30, A353) : rangement ET filtres — type, catégorie, tri, regroupement,
      densité — visibles d'un coup, un pied qui ANNONCE le résultat avant de fermer. Le corps est peint
      à l'ouverture (`paintViewSheet`) : rien ici, sinon deux sources pour les mêmes chips. -->
-<div class="ai-modal dlg-center" id="viewSheet" role="dialog" aria-modal="true" aria-labelledby="viewSheetTitle"><div class="ai-card dlg-480">
+<div class="ai-modal dlg-center bas" id="viewSheet" role="dialog" aria-modal="true" aria-labelledby="viewSheetTitle"><div class="ai-card dlg-480">
   <div class="ai-top"><h3 id="viewSheetTitle">Affichage</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="viewSheetBody" class="ai-body"></div>
   <div class="fs-foot"><button type="button" class="btn primary" id="viewSheetGo"></button></div>
@@ -13510,10 +13507,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      action alternative (ex. import : « garder les deux »). -->
 <div class="ai-modal dlg-confirm" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle"><div class="ai-card">
   <div class="ai-top"><h3 id="confirmModalTitle">Confirmer</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <p id="confirmMsg" style="white-space:pre-line;font-size:15px;color:var(--ink)"></p>
+  <p id="confirmMsg" class="conf-msg"></p>
   <input class="auth-field" id="confirmInput" maxlength="60" autocomplete="off" aria-labelledby="confirmMsg" hidden>
   <label class="auth-check" id="confirmCheckRow" hidden><input type="checkbox" id="confirmCheck"><span id="confirmCheckLbl"></span></label>
-  <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px"><button class="btn" id="confirmNo">Annuler</button><button class="btn primary" id="confirmYes" data-dlgdef>Confirmer</button></div>
+  <div class="win-foot"><button class="btn" id="confirmNo">Annuler</button><button class="btn primary" id="confirmYes" data-dlgdef>Confirmer</button></div>
 </div></div>
 
 <script>
@@ -13526,7 +13523,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.49.0';
+const APP_VERSION='6.50.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -48875,8 +48872,14 @@ let _confirmRes=null,_confirmCheck=false,_confirmInput=false;
 function confirmDlg(msg,opts){opts=opts||{};return new Promise(res=>{
   if(_confirmRes)_confirmRes(null);            // une seule confirmation à la fois
   _confirmRes=res;_confirmCheck=!!opts.check;
-  document.getElementById('confirmModalTitle').textContent=opts.title||'Confirmer';
-  document.getElementById('confirmMsg').textContent=msg;
+  /* A1468 : sans titre donné, la QUESTION est le titre — la première phrase du message quand elle finit par « ? » et
+     tient sur deux lignes —, le reste en texte ; sans question, le titre dit l'action (« Supprimer ? »). */
+  let titre=opts.title,corps=String(msg||'');
+  if(!titre){const m=/^([^?\n]{1,110}?\u00a0?\?)(?:\s+|$)/.exec(corps);
+    if(m&&!opts.input){titre=m[1];corps=corps.slice(m[0].length).trim();}
+    else titre=(opts.yes||'Confirmer')+'\u00a0?';}
+  document.getElementById('confirmModalTitle').textContent=titre;
+  document.getElementById('confirmMsg').textContent=corps;
   const y=document.getElementById('confirmYes');y.textContent=opts.yes||'Confirmer';
   const no=document.getElementById('confirmNo');no.textContent=opts.no||'Annuler';
   /* POINT D'ENTRÉE DU CLAVIER (cf. _dlgFocus) : l'ACTION quand elle est ordinaire — Entrée

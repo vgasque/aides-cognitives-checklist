@@ -1,5 +1,25 @@
 # Journal des modifications
 
+## [6.50.0] — 2026-12-19
+L'unité, lot 1 sur 8 : les fenêtres (A1467-A1468, `docs/decisions/lot-v6-50.md`). Rien à faire sur le serveur ; rien ne
+change dans le modèle.
+
+- **Thèmes de plateforme retirés** (A1467, décision de l'auteur) : les blocs `apple-2026` et `material-3` sont partis,
+  `PLATEFORMES` est vide. Reste la structure : chaque composant lit ses propres réglages, et `check-contrat` refuse
+  tout thème qui toucherait autre chose qu'eux.
+- **Une seule feuille du bas** au téléphone (`.ai-modal.bas`) pour « Créer », « Affichage », les réglages d'une étape,
+  d'un minuteur et d'une image, l'atelier d'import et la revue de l'IA : même hauteur (92 % de l'écran visible), même
+  poignée, même rayon, et elle arrive du bas. Les réglages d'une étape ou d'un minuteur apparaissaient au milieu de
+  l'écran avec un fondu ; l'atelier et la revue montaient à 94 %.
+- **La croix de fermeture se voit** : un rond gris sur la carte blanche (il était blanc sur blanc), blanc sans filet ni
+  ombre sur une page, centré sur le titre.
+- **« Terminé »** d'une feuille de réglages est une action en texte bleu, plus un bouton plein.
+- **La nuit**, menus et fenêtres ne portent plus d'ombre noire sur le fond noir.
+- **Les confirmations posent leur question en titre** (« Supprimer la session du … ? ») au lieu de « Confirmer ».
+- **Vérifié** : 2 367 tests (Chromium), 40/40 tâches de l'audit, 36 garde-fous ; banc de 312 captures relu (seules
+  les fenêtres et les ombres de nuit changent). **Non vérifié** : WebKit (la CI le joue), un iPhone.
+- **Doc** : les entrées 6.43.0 et 6.44.0 du journal rejoignent `docs/changelog/v6.md` (20 entrées gardées).
+
 ## [6.49.0] — 2026-12-19
 L'unité, lot 0 sur 8 : les fondations invisibles (A1465-A1466, `docs/decisions/lot-v6-49.md`), d'après l'audit design
 de la cinquième passe. **Aucun pixel ne change** : 312 captures (39 surfaces, 4 tailles, 2 thèmes) identiques avant et
@@ -396,40 +416,3 @@ Un dialogue avec l'IA, plus un cul-de-sac (A1289, `docs/decisions/lot-v6-45.md`)
 - **Ce que coûte une demande**, avant d'envoyer : « Environ N tokens envoyés par demande, plus la réponse », sans prix ;
   et « faire par copier-coller, avec votre abonnement de chat ».
 - **Non vérifié** : un vrai fournisseur d'IA, WebKit (la CI le joue), un iPhone.
-
-## [6.44.0] — 2026-12-15
-Créer un protocole avec l'IA branchée, dans la même feuille que les aides (A1288, `docs/decisions/lot-v6-44.md`), d'après
-le retour de l'auteur sur iPhone : « Protocole » renvoyait au copier-coller sous un autre titre.
-
-- **« Avec votre IA » écrit aussi un protocole.** Le segmenté Aide · Protocole change ce que l'IA écrit, plus la feuille :
-  mêmes sources (PDF ou images), même consigne, même destination. « Écrire le protocole » fait une demande ; le
-  protocole arrive en ○ Brouillon, étiqueté « mis en forme par une IA », et s'ouvre — vos PDF déjà joints, pour que
-  l'éditeur y cherche chaque valeur (A900). Fermer la feuille le laisse dans « Suivi › À faire › À traiter ».
-- **L'écart sous le segmenté.** « Sources » et le rond ① n'y sont plus collés (16 px) ; la note sous la zone de dépôt
-  retrouve sa marge.
-- **La phrase de ce qui part** ne dit plus « … de l'application : et votre consigne » sans source : « vos sources et
-  votre consigne ».
-- **Serveur** : la fonction `ia` admet la tâche `proto` (mêmes bornes qu'une aide) — **à redéployer**. Aucun schéma à
-  rejouer.
-- **Non vérifié** : un vrai fournisseur d'IA, WebKit (la CI le joue), un iPhone.
-
-## [6.43.0] — 2026-12-15
-Créer une aide avec l'IA, troisième et dernier lot : le protocole source suivi, et la revue d'une aide qui existe
-(A1285-A1287, `docs/decisions/lot-v6-43.md`), d'après la planche 2 ③ validée par l'auteur. Rien à faire sur le serveur.
-Le modèle gagne un champ facultatif sur une aide (`srcP`) : un ajout, qu'une version antérieure ignore (règle 12 non
-engagée).
-
-- **Une aide écrite d'après un protocole le garde** : son identifiant, une empreinte de son texte et sa date. Le protocole
-  entre aussi dans « Voir aussi ».
-- **« Écrite d'après »** : dans l'écran de l'aide, avant la session, une carte nomme le protocole (un toucher l'ouvre) et
-  sa version.
-- **Quand le protocole a changé**, la carte passe à l'ambre : « △ Le protocole a changé depuis (le …). Les valeurs de
-  l'aide n'ont pas été recherchées dans la nouvelle version. » L'empreinte ne bouge qu'avec le texte : enregistrer sans
-  rien changer ne déclenche rien.
-- **« Revoir l'aide »** ouvre la revue de l'aide (jamais une réécriture) contre la version actuelle, relue d'office par
-  l'IA branchée. « Marquer comme revue » fait suivre à l'aide la nouvelle version ; « Modifier dans l'éditeur » y mène.
-- **« Faire relire par l'IA »** dans le menu ⋯ de l'éditeur d'aide : la même revue sur le brouillon, contre son
-  protocole source, ses protocoles liés ou ses PDF. Par l'IA branchée d'office, sinon par copier-coller.
-- **Dans la revue, « Faire relire par Claude »** relit d'un geste quand l'IA est branchée et que des sources sont là ; le
-  copier-coller reste dessous.
-- **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone réel ; un vrai fournisseur (IA simulée).

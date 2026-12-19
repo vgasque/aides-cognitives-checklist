@@ -153,8 +153,8 @@ export function docLangage() {
   for (const [n, r] of Object.entries(ROLES)) if (r.famille === 'composant') (parComp[r.composant] ||= []).push(n);
   for (const [c, ns] of Object.entries(parComp)) p(`| ${c} | ${ns.map(n => '`' + n + '`').join(' ')} |`);
   p('', '## Étage 4 — thèmes de plateforme (A1465)', '',
-    'Un bloc `html[data-platform="…"]` qui ne réécrit que l’étage 3. Aucun n’est actif dans l’application : ils',
-    's’éprouvent dans la galerie (`node design/galerie.mjs`). Passer à l’un d’eux est une décision de l’auteur.', '');
+    'Un bloc `html[data-platform="…"]` ne réécrirait que l’étage 3. Aucun n’est défini (A1467) : la structure est prête,',
+    'en ajouter un est une décision de l’auteur, gardée par `check-contrat` (point 9).', '');
   for (const [k, v] of Object.entries(PLATEFORMES)) {
     p(`### ${k}`, '', v.dit, '', Object.entries(v.tokens).map(([t, x]) => '`' + t + ':' + x + '`').join(' · '), '');
   }

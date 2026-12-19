@@ -19,8 +19,9 @@
     "puce": 2,
     "segmente": 18,
     "rangee-menu": 18,
-    "feuille": 16,
+    "feuille": 11,
     "notice": 3,
-    "champ": 1
+    "champ": 1,
+    "fermer": 9
   }
 }

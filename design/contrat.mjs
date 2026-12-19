@@ -274,8 +274,8 @@ export const ROLES = {
   /* ─── Élévation (A1338) ─── */
   '--shadow-work': { famille: 'ombre', dit: 'niveau 1, posé — une carte', clair: 'ombre.pose', sombre: 'ombre.aucune' },
   '--shadow-float': { famille: 'ombre', dit: 'niveau 2, flottant — quai, capsule, onglets, boutons ronds', clair: 'ombre.flottant', sombre: 'ombre.aucune' },
-  '--shadow-menu': { famille: 'ombre', dit: 'niveau 3 — menu, déroulant, toast', clair: 'ombre.menu' },
-  '--shadow-dlg': { famille: 'ombre', dit: 'niveau 4 — fenêtre posée sur le voile', clair: 'ombre.fenetre' },
+  '--shadow-menu': { famille: 'ombre', dit: 'niveau 3 — menu, déroulant, toast ; la nuit, pas d’ombre (le filet sépare, A1468)', clair: 'ombre.menu', sombre: 'ombre.aucune' },
+  '--shadow-dlg': { famille: 'ombre', dit: 'niveau 4 — fenêtre posée sur le voile ; la nuit, pas d’ombre (le voile sépare, A1468)', clair: 'ombre.fenetre', sombre: 'ombre.aucune' },
   '--shadow-up': { famille: 'ombre', dit: 'niveau 4 — feuille ancrée en bas (ombre montante, C3)', clair: 'ombre.montante', sombre: 'ombre.aucune' },
   '--shadow-cur': { famille: 'ombre', dit: 'hors niveau, nommé — le bloc COURANT de la session', clair: 'ombre.courant', sombre: 'ombre.aucune' },
   '--shadow-bar': { famille: 'ombre', dit: 'ombre d’une barre — aucune', clair: 'mot.aucune' },
@@ -414,6 +414,11 @@ export const COMPOSANTS = {
     matiere: { background: 'var(--sheet-bg)', 'border-radius': 'var(--sheet-r)', 'box-shadow': 'var(--sheet-sh)' },
     regle: 'Fenêtre posée sur le voile : niveau 4. Gabarits --dlg-confirm (420), --dlg-std (480), --dlg-atelier (720) ; au téléphone, feuille du bas.',
   },
+  fermer: {
+    maitre: '.ai-card .ai-x', classes: ['ai-x'], interactif: false,   // ses états sont ceux de la fenêtre (`.ai-card .ai-x:hover`), mesurés par audit-survol
+    matiere: { background: 'var(--amb-2)' },
+    regle: 'La croix d’une fenêtre (A1468) : un rond de 40 px (cible 44 par halo), --amb-2 sur la carte blanche, --work sur une page ; centrée dans la tête. Une feuille de réglages la remplace par « Terminé », action en texte à l’accent.',
+  },
   notice: {
     maitre: '.notice', classes: ['notice'], interactif: false,
     matiere: { background: 'var(--primary-soft)', border: '1px solid var(--primary-200)', 'border-radius': 'var(--notice-r)' },
@@ -426,39 +431,14 @@ export const COMPOSANTS = {
   },
 };
 
-/* ═══ 5. ÉTAGE 4 — LES THÈMES DE PLATEFORME (v6.49, A1465) ═══════════════════════════════════════════════════════════
-   Un thème de plateforme est UN bloc `html[data-platform="…"]{…}` d'index.html qui ne réécrit QUE des tokens de
-   composant (étage 3). Il est la façon de suivre le prochain langage d'Apple ou de Google : capsules, matières sans
-   ombre, rayons plus grands — en un fichier de trente lignes relu, au lieu de règle par règle.
-   `check-contrat` (point 9) vérifie que chaque bloc d'index.html est EXACTEMENT celui-ci, qu'il ne touche aucun
-   rôle hors de l'étage 3, qu'il n'écrit aucune couleur (une couleur se lit dans un rôle, `var(--…)`) et qu'il tient
-   les règles qui ne se refondent pas : bouton ≥ 44 px (cible de crise), puce ≥ 32 px, bord de champ lu dans un rôle.
-   AUCUN n'est actif dans l'application : ils s'éprouvent dans le banc et la galerie (`design/galerie.mjs`). Passer
-   l'application à l'un d'eux sera une DÉCISION de l'auteur (une ligne : poser l'attribut sur <html>). */
-export const PLATEFORMES = {
-  'apple-2026': {
-    dit: 'Le langage d’Apple après iOS 26 : commandes en capsule sur un fond creusé, sans filet ni ombre ; cartes et feuilles plus arrondies.',
-    tokens: {
-      '--btn-r': '999px', '--btn-bg': 'var(--amb-2)', '--btn-bd': 'transparent', '--btn-sh': 'none', '--btn-fw': '600',
-      '--chip-bg': 'var(--amb-2)', '--chip-bd': 'transparent',
-      '--seg-r': '999px', '--seg-pill-r': '999px', '--menu-row-r': '12px',
-      '--card-r': '20px', '--card-bd': 'transparent', '--card-sh': 'none',
-      '--sheet-r': '28px', '--sheet-pad': '24px', '--notice-r': '20px',
-      '--field-r': '12px', '--field-bd-w': '1px',
-    },
-  },
-  'material-3': {
-    dit: 'Material 3 Expressive : boutons en capsule bordés, puces à rayon 8, cartes bordées sans ombre, dialogues à 28.',
-    tokens: {
-      '--btn-r': '999px', '--btn-bg': 'transparent', '--btn-bd': 'var(--ctl-line)', '--btn-sh': 'none', '--btn-fw': '600',
-      '--chip-r': '8px', '--chip-bd': 'var(--ctl-line)',
-      '--seg-r': '999px', '--seg-pill-r': '999px',
-      '--card-r': '12px', '--card-bd': 'var(--line)', '--card-sh': 'none',
-      '--sheet-r': '28px', '--sheet-pad': '24px', '--notice-r': '12px',
-      '--field-r': '4px', '--field-bg': 'transparent', '--field-bd-w': '1px', '--focus-off': '3px',
-    },
-  },
-};
+/* ═══ 5. ÉTAGE 4 — LES THÈMES DE PLATEFORME (A1465, amendé A1467) ═══════════════════════════════════════════════
+   Un thème de plateforme serait UN bloc `html[data-platform="…"]{…}` d'index.html qui ne réécrit QUE des tokens de
+   composant (étage 3) : la façon de suivre un prochain langage d'Apple ou de Google en un bloc relu, au lieu de
+   règle par règle. AUCUN n'est défini : les prototypes `apple-2026` et `material-3` de la v6.49 ont été retirés par
+   l'auteur (A1467), qui ne veut que la structure. Le mécanisme reste : `check-contrat` (point 9) refuse tout bloc
+   `data-platform` absent d'ici, et exige d'un thème ajouté qu'il ne touche que l'étage 3, n'écrive aucune couleur
+   et tienne bouton ≥ 44 px, puce ≥ 32 px, bord de champ lu dans un rôle. En ajouter un est une décision de l'auteur. */
+export const PLATEFORMES = {};
 
 /* ═══ 6. LES STYLES DE TEXTE NOMMÉS (v6.49, A1465 — N4 de l'audit) ═══════════════════════════════════════════════════
    Le contrat avait des ÉCHELLES (corps, graisse, interligne) mais pas de STYLES : chaque règle recomposait sa

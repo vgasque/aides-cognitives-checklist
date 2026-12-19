@@ -1,7 +1,7 @@
 # Langage de design — Aides cognitives
 
 > **FICHIER GÉNÉRÉ** depuis `design/contrat.mjs` par `npm run design:build` — ne pas l’éditer : `npm run check` échoue
-> s’il diffère du contrat. Empreinte du contrat : `980e7be45a2f7f75`.
+> s’il diffère du contrat. Empreinte du contrat : `9548228cff6b188d`.
 
 Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lecture : **primitives** (valeurs brutes) →
 **rôles** (les tokens CSS, qui ne lisent qu’une primitive) → **composants** (qui ne lisent que des rôles).
@@ -85,8 +85,8 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 | `--gd-veil` | voile | voile du guide : il ÉCLAIRCIT vers l’ambiance (A467) | `rgba(244,245,247,.42)` (`alpha.guide-j`) | `rgba(13,15,19,.42)` (`alpha.guide-n`) |
 | `--shadow-work` | ombre | niveau 1, posé — une carte | `0 1px 2px rgba(20,24,29,.05)` (`ombre.pose`) | `none` (`ombre.aucune`) |
 | `--shadow-float` | ombre | niveau 2, flottant — quai, capsule, onglets, boutons ronds | `0 1px 2px rgba(20,24,29,.06),0 6px 16px rgba(20,24,29,.08)` (`ombre.flottant`) | `none` (`ombre.aucune`) |
-| `--shadow-menu` | ombre | niveau 3 — menu, déroulant, toast | `0 8px 28px rgba(20,24,29,.18)` (`ombre.menu`) | idem (fixe) |
-| `--shadow-dlg` | ombre | niveau 4 — fenêtre posée sur le voile | `0 12px 40px rgba(20,24,29,.26)` (`ombre.fenetre`) | idem (fixe) |
+| `--shadow-menu` | ombre | niveau 3 — menu, déroulant, toast ; la nuit, pas d’ombre (le filet sépare, A1468) | `0 8px 28px rgba(20,24,29,.18)` (`ombre.menu`) | `none` (`ombre.aucune`) |
+| `--shadow-dlg` | ombre | niveau 4 — fenêtre posée sur le voile ; la nuit, pas d’ombre (le voile sépare, A1468) | `0 12px 40px rgba(20,24,29,.26)` (`ombre.fenetre`) | `none` (`ombre.aucune`) |
 | `--shadow-up` | ombre | niveau 4 — feuille ancrée en bas (ombre montante, C3) | `0 -12px 32px rgba(20,24,29,.26)` (`ombre.montante`) | `none` (`ombre.aucune`) |
 | `--shadow-cur` | ombre | hors niveau, nommé — le bloc COURANT de la session | `0 12px 32px rgba(20,24,29,.12)` (`ombre.courant`) | `none` (`ombre.aucune`) |
 | `--shadow-bar` | ombre | ombre d’une barre — aucune | `none` (`mot.aucune`) | idem (fixe) |
@@ -306,6 +306,12 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 - Matière : `background:var(--sheet-bg)` ; `border-radius:var(--sheet-r)` ; `box-shadow:var(--sheet-sh)`
 - Fenêtre posée sur le voile : niveau 4. Gabarits --dlg-confirm (420), --dlg-std (480), --dlg-atelier (720) ; au téléphone, feuille du bas.
 
+### fermer
+
+- Règle maîtresse : `.ai-card .ai-x`
+- Matière : `background:var(--amb-2)`
+- La croix d’une fenêtre (A1468) : un rond de 40 px (cible 44 par halo), --amb-2 sur la carte blanche, --work sur une page ; centrée dans la tête. Une feuille de réglages la remplace par « Terminé », action en texte à l’accent.
+
 ### notice
 
 - Règle maîtresse : `.notice`
@@ -337,20 +343,8 @@ sans toucher une règle.
 
 ## Étage 4 — thèmes de plateforme (A1465)
 
-Un bloc `html[data-platform="…"]` qui ne réécrit que l’étage 3. Aucun n’est actif dans l’application : ils
-s’éprouvent dans la galerie (`node design/galerie.mjs`). Passer à l’un d’eux est une décision de l’auteur.
-
-### apple-2026
-
-Le langage d’Apple après iOS 26 : commandes en capsule sur un fond creusé, sans filet ni ombre ; cartes et feuilles plus arrondies.
-
-`--btn-r:999px` · `--btn-bg:var(--amb-2)` · `--btn-bd:transparent` · `--btn-sh:none` · `--btn-fw:600` · `--chip-bg:var(--amb-2)` · `--chip-bd:transparent` · `--seg-r:999px` · `--seg-pill-r:999px` · `--menu-row-r:12px` · `--card-r:20px` · `--card-bd:transparent` · `--card-sh:none` · `--sheet-r:28px` · `--sheet-pad:24px` · `--notice-r:20px` · `--field-r:12px` · `--field-bd-w:1px`
-
-### material-3
-
-Material 3 Expressive : boutons en capsule bordés, puces à rayon 8, cartes bordées sans ombre, dialogues à 28.
-
-`--btn-r:999px` · `--btn-bg:transparent` · `--btn-bd:var(--ctl-line)` · `--btn-sh:none` · `--btn-fw:600` · `--chip-r:8px` · `--chip-bd:var(--ctl-line)` · `--seg-r:999px` · `--seg-pill-r:999px` · `--card-r:12px` · `--card-bd:var(--line)` · `--card-sh:none` · `--sheet-r:28px` · `--sheet-pad:24px` · `--notice-r:12px` · `--field-r:4px` · `--field-bg:transparent` · `--field-bd-w:1px` · `--focus-off:3px`
+Un bloc `html[data-platform="…"]` ne réécrirait que l’étage 3. Aucun n’est défini (A1467) : la structure est prête,
+en ajouter un est une décision de l’auteur, gardée par `check-contrat` (point 9).
 
 ## Styles de texte nommés (A1465)
 
