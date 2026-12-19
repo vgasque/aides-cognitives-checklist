@@ -20587,6 +20587,42 @@ await sec('A1299 · feuille du bas qui défile : tirée par sa tête seulement',
   t('A1299 · feuille courte : un champ actif retient le corps, sans lui le corps tire encore',r.court&&r.champ&&r.corpsCourt,JSON.stringify(r));
   await page.close();
 });
+/* ══ A1478 — TOUTE FEUILLE QUI PORTE UNE POIGNÉE SE TIRE ════════════════════════════════════════════
+   A1468 avait unifié le dessin de la feuille du bas, pas son geste : un menu en feuille (« Gérer… » des Bibliothèques),
+   le menu ⋯ en feuille, `#miModal` montraient une poignée qui ne répondait pas. Chaque surface à poignée : un glissé de
+   40 px la laisse, un glissé de 300 px depuis sa tête la ferme. Et AUCUNE `.ai-modal.bas` sans le geste. */
+await sec('A1478 · toute feuille à poignée se ferme en la tirant', async () => {
+  const page = await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);
+  const r=await page.evaluate(async()=>{
+    if(typeof Touch!=='function')return null;
+    const tire=async(el,dy)=>{const y0=el.getBoundingClientRect().top+6,tt=y=>[new Touch({identifier:1,target:el,clientX:180,clientY:y})];
+      const ev=(type,t)=>el.dispatchEvent(new TouchEvent(type,{touches:t,targetTouches:t,changedTouches:t,bubbles:true,cancelable:true}));
+      ev('touchstart',tt(y0));for(let i=1;i<=6;i++){ev('touchmove',tt(y0+dy*i/6));await __acCalme(16);}
+      ev('touchend',[]);await __acCalme(200);};
+    const out={};
+    const pick=()=>document.querySelector('.popmenu.sheet');
+    openPickMenu(document.body,{aria:'Gérer',options:[{val:'a',name:'A'},{val:'b',name:'B'}],onPick:()=>{}});await __acCalme(400);
+    await tire(pick().querySelector('.popmenu-head'),40);out.pickReste=!!pick();
+    await tire(pick().querySelector('.popmenu-head'),300);out.pickFerme=!pick();
+    document.querySelector('.card-open').click();await __acCalme(600);
+    document.getElementById('hdrMore').click();await __acCalme(400);
+    out.moreSheet=!moreMenuEl.hidden&&moreMenuEl.classList.contains('sheet');
+    await tire(moreMenuEl.querySelector('.popmenu-head'),300);out.moreFerme=moreMenuEl.hidden;
+    const mi=document.getElementById('miModal');mi.classList.add('on');await __acCalme(400);
+    await tire(mi.querySelector('.ai-top'),300);out.miFerme=!mi.classList.contains('on');mi.classList.remove('on');
+    return out;});
+  if(!r){console.log('  · A1478 : moteur sans constructeur Touch, contrôle sauté');await page.close();return;}
+  t('A1478 · menu en feuille : 40 px le laissent, 300 px depuis la poignée le ferment',r.pickReste&&r.pickFerme,JSON.stringify(r));
+  t('A1478 · menu ⋯ en feuille : la poignée le ferme',r.moreSheet&&r.moreFerme,JSON.stringify(r));
+  t('A1478 · « Images du texte » (#miModal, .bas) : la poignée la ferme',r.miFerme,JSON.stringify(r));
+  await page.close();
+  /* Statique : le geste se câble à la CLASSE, plus jamais par une liste de fenêtres nommées (C117). */
+  const src=await readFile(ROOT+'index.html','utf8');
+  t('A1478 · toute .ai-modal.bas reçoit le geste à la classe',/querySelectorAll\('\.ai-modal\.bas'\)\.forEach\(m=>bindSheetDrag/.test(src)&&!/\[createModal,viewSheet[^\]]*\]\.forEach\(bindSheetDrag\)/.test(src));
+});
 /* ══ v6.47 · A1307-A1313 — LES CRITÈRES D'ENTRÉE AU DOIGT ══════════════════════════════════════
    L'audit d'ergonomie des critères (16/12/2026). Un toucher RÉEL partout : un `.click()` programmatique ne fait ni le
    focus qui ouvre la rangée, ni la suppression du `click` par Chromium sur un champ dont le `pointerdown` est annulé —

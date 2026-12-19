@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [6.55.3] — 2026-12-19
+Toute feuille qui porte une poignée se ferme en la tirant (A1478, `docs/decisions/lot-v6-55-3.md`). Rien à faire sur
+le serveur ; rien ne change dans le modèle.
+
+- **« Gérer… » des Bibliothèques se ferme en le tirant vers le bas** (signalé au téléphone). Le dessin des feuilles
+  avait été unifié en v6.50, pas leur geste : il restait câblé à quatre fenêtres nommées. Se tirent désormais aussi
+  tous les menus en feuille (Ranger, Catégorie, Bibliothèque, collections…), le menu ⋯, « Images du texte » et la
+  revue d'une aide écrite par l'IA (qui demande avant de jeter, comme son ✕).
+- **Le geste suit la classe**, plus une liste : toute feuille du bas ajoutée demain se tire d'office.
+- **« Gérer » de l'accueil** (ouvert depuis « Affichage ») devient une feuille du bas au téléphone, comme ses voisines ;
+  au bureau, inchangé.
+- **Nouveau témoin** dans `audit-doctrine` (section A1478), éprouvé capable d'échouer.
+- **Non vérifié** sur iPhone ni sous WebKit (absent du poste) ; la CI joue WebKit.
+
 ## [6.55.2] — 2026-12-19
 Les bulles du haut ne se recouvrent plus (A1476,
 `docs/decisions/lot-v6-55-2.md`). Rien à faire sur le serveur ; rien ne change dans le modèle.
@@ -356,20 +370,3 @@ redéployer** (`supabase functions deploy ia`) ; aucun champ du modèle ne chang
   `iaEtabNorm`) ; section A898 d'`audit-doctrine` (la rangée des tours).
 - **Non vérifié** : WebKit (absent du poste), un vrai iPhone, et la fonction redéployée sur un vrai projet Supabase
   avec un vrai fournisseur ; la CI joue WebKit.
-
-## [6.45.7] — 2026-12-16
-Chasse aux bugs du 16/12/2026 : trois défauts reproduits et mesurés avant correction (A1296-A1298,
-`docs/decisions/lot-v6-45-7.md`). Rien à faire sur le serveur ; aucun champ du modèle ne change.
-
-- **Une étape gardait ses réglages sans son texte** : dans l'éditeur d'aide, Entrée au tout début d'une étape vidait
-  l'étape (qui gardait sa réponse attendue, son niveau, son registre et ses liens) et envoyait son texte, nu, dans une
-  étape neuve. L'étape vide naît désormais au-dessus et l'étape reste entière (A1297).
-- **Un repère posologique prenait la dose collée** : coller une liste de plusieurs lignes dans une liste de l'aide
-  donnait aux lignes collées l'identité des lignes suivantes ; une étape liée au repère de l'amiodarone rappelait
-  « DOBUTAMINE : 5 µg/kg/min ». Les lignes collées sont désormais de nouvelles lignes, insérées par identité (A1298).
-- **L'historique des sessions au changement d'heure** : le lendemain d'un passage à l'heure d'été ou d'hiver, une
-  session de l'avant-veille à 23 h 30 se rangeait sous « Hier », une de la veille à 0 h 30 sous « Cette semaine ». Les
-  groupes suivent désormais le calendrier, comme la corbeille (A1296).
-- **Témoin** : section `audit-doctrine` « v6.45.7 · A1296-A1298 », 7 contrôles, rouge sur la 6.45.6 (5 échecs), vert
-  sur la 6.45.7.
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.

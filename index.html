@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-23lZj7pd3JnSrhwCfo4+DVgphb/WyEeNZu/6xD7BpyU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-yl2rcTVuFYff82naOkCUXgCqVlKLuE/KxyPe+aGglqM='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -6578,7 +6578,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                    
                                                                                                         
   .popmenu.sheet{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;min-width:0;max-height:calc(85dvh / var(--zf,1));border:0;border-radius:var(--r-4) var(--r-4) 0 0;background:var(--work);box-shadow:var(--shadow-up);padding:6px 16px calc(16px + var(--sab));z-index:var(--z-feuille)}
-  .popmenu.sheet .popmenu-head{background:var(--work);margin:-6px -16px 0;padding:6px 16px 0;border-radius:inherit}
+  .popmenu.sheet .popmenu-head{background:var(--work);margin:-6px -16px 0;padding:6px 16px 0;border-radius:inherit;touch-action:pan-x pinch-zoom}   /* A1478 : la tête tire la feuille, elle ne fait pas défiler la liste dessous */
   .popmenu.sheet .popmenu-head::before{content:"";display:block;width:40px;height:4px;border-radius:var(--chip-r);background:var(--line-strong);margin:4px auto 10px}                                                           
                                                                                                  
                                                            
@@ -13254,7 +13254,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      gauche, qui n'existe pas sous 780 px. Elle n'invente aucune fenêtre — le corps est peint à
      l'ouverture (`paintMgrSheet`) et chaque rangée mène à #catModal, #membersModal ou
      #newLibModal. -->
-<div class="ai-modal dlg-center" id="mgrSheet" role="dialog" aria-modal="true" aria-labelledby="mgrSheetTitle"><div class="ai-card dlg-480">
+<div class="ai-modal dlg-center bas" id="mgrSheet" role="dialog" aria-modal="true" aria-labelledby="mgrSheetTitle"><div class="ai-card dlg-480">
   <div class="ai-top"><h3 id="mgrSheetTitle">Gérer</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="mgrSheetBody" class="ai-body"></div>
 </div></div>
@@ -13569,7 +13569,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.55.2';
+const APP_VERSION='6.55.3';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -20788,17 +20788,31 @@ const sheetCourte=card=>{const sc=sheetSc(card);return sc.scrollHeight<=sc.clien
 function sheetDefile(t,card){for(let n=t;n&&n!==card;n=n.parentElement){
   if(n.matches&&n.matches('textarea,input,select,[contenteditable="true"]'))return true;
   if(n.scrollHeight>n.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(n).overflowY))return true;}return false;}
-function bindSheetDrag(modal,teteSeule){const card=modal&&modal.querySelector('.ai-card');if(!card)return;
-  let y0=null,dy=0;
-  card.addEventListener('touchstart',e=>{if(matchMedia('(min-width:780px)').matches)return;
-    const t=e.target,tete=t===card||(t.closest&&t.closest('.ai-top'));
-    if(teteSeule&&!tete)return;
+/* A1478 — UNE FEUILLE QUI PORTE UNE POIGNÉE SE TIRE, TOUTES. A1468 avait unifié le DESSIN de la feuille du bas (poignée
+   40 × 4 sur `.ai-modal.bas` et sur le menu en feuille) sans unifier son GESTE : le tirer-vers-le-bas restait câblé à
+   quatre fenêtres NOMMÉES (A517) plus l'atelier (A753). Les menus en feuille (`openPickMenu` : « Gérer… », Ranger,
+   Catégorie…), le menu ⋯ en feuille, les images du texte (`#miModal`) et la revue de l'IA (`#aiRevModal`) montraient
+   une poignée qui ne répondait pas (signalé à l'usage : « Gérer… » de la vue Bibliothèques). Le geste est donc porté
+   par la feuille elle-même (`sheetDrag`) : toute `.ai-modal.bas` le reçoit à la CLASSE (C117), tout menu en feuille à
+   son ouverture. `tete` : ce qui tire toujours (la tête et sa poignée) ; `teteSeule` : rien d'autre (une `.page`, dont
+   le corps défile) ; `fermer` : le geste qui ferme ; `actif` : la feuille l'est-elle maintenant (le menu ⋯ ne l'est
+   que sous 780 px). Le déplacement passe par `translate`, qui se compose avec le `transform` du gabarit (le menu
+   centré par `translateX(-50%)`) au lieu de l'écraser. */
+function sheetDrag(card,o){if(!card)return;
+  let y0=null,dy=0,parTete=false;const actif=()=>!matchMedia('(min-width:780px)').matches&&(!o.actif||o.actif());
+  card.addEventListener('touchstart',e=>{y0=null;if(!actif()||e.touches.length>1)return;
+    const t=e.target,tete=t===card||(t.closest&&t.closest(o.tete));
+    if(o.teteSeule&&!tete)return;
     if(!tete&&(sheetSc(card).scrollTop>0||card.scrollTop>0||!sheetCourte(card)||card.contains(document.activeElement)&&document.activeElement.matches('textarea,input,select,[contenteditable="true"]')||sheetDefile(t,card)))return;
-    y0=e.touches[0].clientY;dy=0;},{passive:true});
+    y0=e.touches[0].clientY;dy=0;parTete=!!tete;},{passive:true});
+  // La tête (collante dans le menu en feuille) tire même quand la liste dessous a défilé ; le corps, seulement en haut.
   card.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;
-    if(dy>0&&card.scrollTop<=0){card.style.transform=`translateY(${dy}px)`;}else{card.style.transform='';}},{passive:true});
-  card.addEventListener('touchend',()=>{if(y0==null)return;y0=null;card.style.transform='';
-    if(dy>96){const x=modalX(modal);if(x)x.click();}},{passive:true});}
+    card.style.translate=dy>0&&(parTete||card.scrollTop<=0)?`0 ${Math.round(dy/zoomF())}px`:'';},{passive:true});
+  const fin=()=>{if(y0==null)return;y0=null;card.style.translate='';if(dy>96)o.fermer();dy=0;};
+  card.addEventListener('touchend',fin,{passive:true});
+  card.addEventListener('touchcancel',()=>{y0=null;dy=0;card.style.translate='';},{passive:true});}
+function bindSheetDrag(modal,teteSeule){const card=modal&&modal.querySelector('.ai-card');if(!card)return;
+  sheetDrag(card,{tete:'.ai-top',teteSeule,fermer:()=>{const x=modalX(modal);if(x)x.click();}});}
 /* REVOIR L'ACCUEIL (v5.45.0, A460 — audit d'apprentissage) : l'écran de bienvenue se fermait pour
    TOUJOURS au premier tap, petite croix comprise, et aucune porte ne le rouvrait. Moi › « Revoir
    l'accueil » le rouvre ; ses portes restent vraies : « Découvrir avec 2 exemples » s'efface si les
@@ -30372,6 +30386,7 @@ function openPickMenu(host,opts){
     if(refocus&&trigger&&document.contains(trigger))trigger.focus();
     if(opts.onClose)opts.onClose();};
   _pickClose=close;
+  if(sheet)sheetDrag(menu,{tete:'.popmenu-head',fermer:()=>close(false)});   // A1478 : la poignée du menu en feuille tire
   /* LE VOILE N'EST PAS « DEHORS » (A497, v5.56, signalé au téléphone : « cliquer à côté pour fermer clique sur
      l'item en dessous du grisé »). Fermer au `pointerdown` retirait le voile AVANT le `click` du même doigt, qui
      tombait alors sur la rangée d'accueil ou la carte que le voile couvrait — et l'ouvrait. Le `pointerdown` hors
@@ -43779,7 +43794,7 @@ bindModalDismiss(createModal,closeCreateDlg);
 /* ── Feuille « Affichage » (v5.30, maquette v5) : afficher · trier · regrouper · densité, quatre
    segmentés à pastille ; chaque cran re-range la liste derrière la feuille. ── */
 const viewSheet=document.getElementById('viewSheet');let _viewRerender=null;
-[createModal,viewSheet,document.getElementById('stepSetModal'),document.getElementById('tmSetModal')].forEach(bindSheetDrag);   // A517 (A508)
+document.querySelectorAll('.ai-modal.bas').forEach(m=>bindSheetDrag(m,m.classList.contains('page')));   // A517 (A508), A1478 : toute feuille du bas, à la classe ; une `.page` (atelier, revue de l'IA) par sa tête (A753)
 /* A421 : LE RE-RENDU SUIT LE TYPE CHOISI, JAMAIS LA VUE D'OUVERTURE (signalé : « Afficher » Aides /
    Protocoles « ne filtre pas »). Ouverte par le bouton « Affichage » de la liste, la feuille reçoit
    `cfg.rerender` — la vue du moment (renderAll sur « Tout ») : `setSection` rendait la bonne liste,
@@ -45241,7 +45256,6 @@ document.getElementById('impList').addEventListener('change',e=>{
   if(cb.checked)_impSel.add(cb.dataset.impsel);else _impSel.delete(cb.dataset.impsel);
   impSyncSel();});
 bindModalDismiss(impModal,()=>_impEnd(null));
-bindSheetDrag(impModal,true);   // A753 : la feuille du téléphone se tire par sa tête
 /* `readImportFile` rend une promesse tenue quand TOUT le parcours est terminé (atelier, questions, écritures — ou
    abandon) : hérité d'A225, gardé — un appelant peut attendre la fin. La FILE d'A225 (un atelier par fichier), elle, est
    renversée par A1007 : plusieurs fichiers passent par `readImportFiles`, plus bas. */
@@ -48313,6 +48327,7 @@ function _themeMode(){return localStorage.getItem(spaceKey('ac-theme'))||localSt
    setMoreMenu(rows) ; rows = [{label,ic,sub,disabled,act}] ou 'sep'. Aucune action destructive
    ici (Supprimer reste dans le pied d'éditeur). Fermeture : clic hors, Échap, navigation. */
 const hdrMoreBtn=document.getElementById('hdrMore'),moreMenuEl=document.getElementById('moreMenu');
+sheetDrag(moreMenuEl,{tete:'.popmenu-head',actif:()=>moreMenuEl.classList.contains('sheet'),fermer:()=>closeMoreMenu()});   // A1478
 let _moreRows=null;
 function closeMoreMenu(){_moreView=null;if(_moreVeil){_moreVeil.remove();_moreVeil=null;}if(moreMenuEl.hidden)return;moreMenuEl.hidden=true;hdrMoreBtn.setAttribute('aria-expanded','false');}
 /* LE MENU SE REFAIT SANS RE-RENDRE LA CHECKLIST (v4.55.2).

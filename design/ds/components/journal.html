@@ -6169,7 +6169,7 @@
                                                                                                    
                                                                                                         
   .popmenu.sheet{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;min-width:0;max-height:calc(85dvh / var(--zf,1));border:0;border-radius:var(--r-4) var(--r-4) 0 0;background:var(--work);box-shadow:var(--shadow-up);padding:6px 16px calc(16px + var(--sab));z-index:var(--z-feuille)}
-  .popmenu.sheet .popmenu-head{background:var(--work);margin:-6px -16px 0;padding:6px 16px 0;border-radius:inherit}
+  .popmenu.sheet .popmenu-head{background:var(--work);margin:-6px -16px 0;padding:6px 16px 0;border-radius:inherit;touch-action:pan-x pinch-zoom}   /* A1478 : la tête tire la feuille, elle ne fait pas défiler la liste dessous */
   .popmenu.sheet .popmenu-head::before{content:"";display:block;width:40px;height:4px;border-radius:var(--chip-r);background:var(--line-strong);margin:4px auto 10px}                                                           
                                                                                                  
                                                            
