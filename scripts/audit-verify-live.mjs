@@ -33,7 +33,7 @@ const a=await p.evaluate(()=>{const d=document.querySelector('.ov-block.dec.cur'
    mot:!!d.querySelector('.ov-curn.dec')&&/Décision/.test(d.querySelector('.ov-curn.dec').textContent)};});
 /* A519 (A513 §1, renverse v4.24.0) : la décision est un bloc comme les autres — contour BLEU quand elle est courante ;
    son registre passe par le MOT « ◆ Décision » en ambre, sur la ligne de « En cours ». */
-t('bloc décision COURANT : contour bleu (--act) et mot « ◆ Décision » ambre', a&&a.bord==='rgb(23, 71, 127)'&&a.mot, JSON.stringify(a));
+t('bloc décision COURANT : contour bleu (--act) et mot « ◆ Décision » ambre', a&&a.bord==='rgb(49, 79, 119)'&&a.mot, JSON.stringify(a));
 /* A12 (v5.6) — « ICI » N'EXISTE PLUS QUE DANS UNE LISTE. Sur la carte il était redondant avec
    trois signaux déjà présents ; ce qui doit rester VÉRIFIABLE, c'est qu'un de ces canaux porte
    effectivement la position, et le plus fort des trois est aussi le seul lisible par un lecteur

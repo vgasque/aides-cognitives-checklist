@@ -1,9 +1,10 @@
 # Journal des modifications
 
-## En préparation — identité clinique (A1464)
+## En préparation — identité clinique (A1464–A1465)
 
 - Nouvelle présentation de l’accueil, de la fiche et de la session, avec une liste d’épingles sur téléphone.
 - Police d’interface IBM Plex Sans embarquée, icônes bleu ardoise et repère du bloc actif.
+- Harmonisation des fenêtres, des sélecteurs et des éditeurs. Contrôle du rendu des dialogues en clair et en sombre.
 - Aucun changement des données ni des services serveur.
 
 ## [6.48.2] — 2026-12-18

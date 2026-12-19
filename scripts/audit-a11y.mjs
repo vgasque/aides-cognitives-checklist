@@ -82,7 +82,8 @@ const AUDIT = `(() => {
          schéma n'est jamais la seule source. Même frontière que check-type, qui borne l'échelle
          fermée au texte et laisse dehors les AFFICHAGES.
          NE PAS élargir cette exemption à autre chose : tout le reste de #editSide reste mesuré. */
-      if(el.closest&&el.closest('.flow-scroll'))return;
+      // Même dessin en plein écran. Les boutons de zoom et de fermeture restent dans la mesure.
+      if(el.closest&&el.closest('.flow-scroll,#flowFull .ff-scroll > svg[data-bw]'))return;
       const cs=getComputedStyle(el);
       const fs=px(cs.fontSize);
       if(ownText(el)&&el.textContent.trim()){
@@ -207,6 +208,7 @@ const AUDIT = `(() => {
 
 const browser = await moteur().launch();
 const errs=[]; let fails=0, checks=0;
+let inventaireFait=false;
 const report=(label,arr,fmt)=>{ checks++; if(!arr.length){return;} fails++;
   console.log('  ✗ '+label);
   arr.slice(0,6).forEach(x=>console.log('      '+fmt(x)));
@@ -220,16 +222,59 @@ const report=(label,arr,fmt)=>{ checks++; if(!arr.length){return;} fails++;
    plancher que le dossier déclare servir, celui de WCAG 1.4.10 — n'était mesuré que sur l'écran
    d'entrée invité. Un défaut hors scope n'est pas un défaut absent (leçon v4.75.0). */
 const SURFACES = [
+  /* A1465 · Passer par les fonctions de rendu, avec des données locales.
+     Chaque contexte est jeté après une seule fenêtre. */
+  {nom:'schéma agrandi', w:390, scope:'#flowFull', fn:async()=>{
+    openFlowFull(fiches[0]);
+    const svg=document.querySelector('#flowFull .ff-scroll > svg[data-bw]');
+    const largeur=svg.getBoundingClientRect().width;
+    document.querySelector('[data-zoomf="in"]').click();
+    if(svg.getBoundingClientRect().width<=largeur)throw new Error('Le schéma ne s’agrandit pas');
+    document.querySelector('[data-zoomf="reset"]').click();}},
+  {nom:'image agrandie', w:390, scope:'#lightbox', fn:async()=>{
+    openLightbox(document.createElement('canvas').toDataURL(),'Exemple');}},
+  {nom:'revue IA', w:390, scope:'#aiRevModal', fn:async()=>{
+    await revueOuvrir(JSON.stringify({version:3,fiches:[fiches[0]],categories:[],protocols:[]}),{});}},
+  {nom:'ajout dans l’aide', w:390, scope:'#edAddModal', prep:'edit', fn:async()=>{edAddOpen(state.draft);}},
+  {nom:'compression', w:390, scope:'#imgzModal', fn:async()=>{
+    imgzPropose(new Map([[document.createElement('canvas').toDataURL(),1]]),{ctx:'Exemple'});}},
+  {nom:'connexion hors ligne', w:390, scope:'#linkModal', fn:async()=>{
+    Sync.online=()=>false;await Link.start('connect');}},
+  {nom:'suivi de la fiche', w:390, scope:'#suiviBlkModal', fn:async()=>{suiviBlkOpen(fiches[0].id);}},
+  {nom:'suivi', w:390, scope:'#suiviModal', fn:async()=>{openRead(fiches[0].id);await __acCalme(400);suiviOpenView();}},
+  {nom:'révision', w:390, scope:'#apprModal', fn:async()=>{ia.rev=true;openRead(fiches[0].id);await __acCalme(400);apprOpenView();}},
+  {nom:'tâche de suivi', w:390, scope:'#suiviEdModal', fn:async()=>{suiviBlkOpen(fiches[0].id);suiviEdOpen({ent:fiches[0].id,k:'task'});}},
+  {nom:'veille', w:390, scope:'#veilleModal', fn:async()=>{openRead(fiches[0].id);await __acCalme(400);veilleOpenView();}},
+  {nom:'réglages IA', w:390, scope:'#iaSetModal', fn:async()=>{iaSetOpen('root');}},
+  {nom:'consignes IA', w:390, scope:'#iaSetModal', fn:async()=>{iaSetOpen('cons');}},
+  {nom:'ajout de veille', w:390, scope:'#veilleElModal', fn:async()=>{veilleAddOpen();}},
+  {nom:'veille d’une aide', w:390, scope:'#veilleElModal', fn:async()=>{veilleElOpen(fiches[0].id);}},
+  {nom:'choix de lecture', w:390, scope:'#iaModal', fn:async()=>{
+    ia.rev=true;ia.on=true;ia.t.lire=true;iaAsk('lire',{choix:true,title:'Exemple'});}},
+  {nom:'partage en session', w:390, scope:'#shareModal', prep:'read', fn:async()=>{openShareSheet();}},
+  {nom:'scanner sans caméra', w:390, scope:'#scanOv', fn:async()=>{
+    slScanStart=async()=>{};await slScanOverlay({title:'Scanner un code'});}},
+  {nom:'menu de lecture', w:390, scope:'#moreMenu', fn:async()=>{
+    openRead(fiches[0].id);await __acCalme(400);openMoreMenu();}},
+  {nom:'Moi depuis la bibliothèque', w:390, scope:'#meView', fn:async()=>{openAuth();}},
+  {nom:'connexion depuis une aide', w:320, scope:'#authModal', fn:async()=>{
+    openRead(fiches[0].id);await __acCalme(400);openAuth(true);}},
+  {nom:'créer par import', w:390, scope:'#createModal', fn:async()=>{await openCreateDlg();renderCreateDlg('import');}},
+  {nom:'créer avec une IA', w:390, scope:'#createModal', fn:async()=>{await openCreateDlg();renderCreateDlg('ia');}},
+  {nom:'échec au démarrage', w:320, scope:'.boot-card', noSeed:true,
+    init:()=>{navigator.storage.persist=()=>{throw new Error('Stockage indisponible');};}},
+
   { nom:'bibliothèque',        w:1100, prep:null },
   { nom:'bibliothèque étroite',w:320,  prep:null },
   { nom:'lecture 320',         w:320,  prep:'read' },
   { nom:'lecture étroite',     w:390,  prep:'read' },
   { nom:'lecture + rail',      w:1280, prep:'read' },
-  { nom:'feuille Plan',        w:1280, prep:'plan' },
+  { nom:'feuille Plan',        w:1280, prep:'plan', surface:'#planModal' },
   { nom:'éditeur',             w:1100, prep:'edit' },
   { nom:'dialogue Créer',      w:390,  prep:'dlg:openCreateDlg',  scope:'#createModal' },
   { nom:'gérer catégories',    w:390,  prep:'dlg:openCatMgr',     scope:'#catModal' },
-  { nom:'fenêtre Compte',      w:390,  prep:'dlg:openAuth',       scope:'#authModal' },
+  { nom:'fenêtre Compte',      w:390,  scope:'#authModal', fn:async()=>{
+      openRead(fiches[0].id);await __acCalme(400);openAuth();} },
   { nom:'où sont mes fiches',  w:390,  prep:'dlg:openStorageInfo',scope:'#storageModal' },
   { nom:'prendre en main',     w:390,  prep:'dlg:openGuide',      scope:'#guideModal' },   // A466
   /* A467 : la bulle de l'exercice guidé, ouverte par son vrai point d'entrée. A961/A963 : la carte d'entrée a vécu —
@@ -261,9 +306,8 @@ const SURFACES = [
       protocols.push(p);await openProtocolEdit(p.id);const ta=document.getElementById('p-body');
       mdPasteOpen(ta,mdFromPaste('<p><b>Conduite</b></p><ul><li>Allonger</li></ul>','Conduite\nAllonger'),'Conduite\nAllonger'); } },
   { nom:'confirmation',        w:390,  scope:'#confirmModal', fn: async()=>{
-      confirmDlg({title:'Supprimer la fiche ?',
-        msg:'Cette action est irréversible. Les sessions liées restent dans l\'historique.',
-        okText:'Supprimer',danger:true}); } },
+      confirmDlg('Cette action est irréversible. Les sessions liées restent dans l’historique.',
+        {title:'Supprimer la fiche ?',yes:'Supprimer',danger:true}); } },
   { nom:'historique sessions', w:390,  scope:'#sessModal', fn: async()=>{
       const f=fiches.find(x=>/Arrêt cardiaque/.test(x.title));
       openRead(f.id);await __acCalme(400);
@@ -300,7 +344,11 @@ const SURFACES = [
       await IDB.putAtt({id:'att-x',buf:by.buffer,size:by.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});
       await openPdfViewer({id:'att-x',name:'Protocole.pdf',size:by.byteLength},f); } },
   { nom:'membres bibliothèque',w:390,  scope:'#membersModal', fn: async()=>{
-      if(typeof openMembers==='function')openMembers('lib-x'); } },
+      myLibraries=[{id:'lib-x',name:'Urgences',role:'admin'}];
+      rest=async(_,path)=>path.endsWith('/list_members')
+        ?[{email:'membre@example.org',role:'admin'},{email:'invitation@example.org',role:'editor',pending:true}]
+        :[{ai_ok:true}];
+      await openMembers('lib-x'); } },
   /* ADMINISTRATION (v5.55, A494) — remplace « comptes en attente ». Aucun serveur ici : la lecture de l'instance
      est POSÉE (fixture), puis la page s'ouvre par son VRAI point d'entrée (`openAdmin`) ; `_admBusy` tient la
      relecture, qui sinon remplacerait la fixture par des sections « schéma à rejouer ». 60 comptes : la liste
@@ -323,7 +371,7 @@ const SURFACES = [
         users:[{user_id:'00000000-0000-0000-0000-000000000002',email:'b@hopital.exemple',is_admin:false,can_create:true}],approval:true};
       _admBusy=Promise.resolve(_admD);openAdmin('regles');
       await __acCalme(200); } },
-  { nom:'administration · règles', w:390, scope:'#admModal', fn: async()=>{
+  { nom:'administration · règles', w:390, scope:'#admModal', must:'#admModal [role=alertdialog]', fn: async()=>{
       _admD={t:Date.now(),stats:null,acc:[{user_id:'00000000-0000-0000-0000-000000000001',email:'a@hopital.exemple',status:'pending',is_admin:false,can_create:false,libraries:0}],un:null,libs:[],reqs:[],mode:'creators',
         users:[{user_id:'00000000-0000-0000-0000-000000000002',email:'b@hopital.exemple',is_admin:false,can_create:true}],approval:true};
       _admBusy=Promise.resolve(_admD);openAdmin('regles','nc');
@@ -567,9 +615,9 @@ const SURFACES = [
       const t=document.querySelector('.popmenu.sheet [data-pickopt="mgr"]'); if(t)t.click();
       await __acCalme(450); } },
   { nom:'nouvelle biblio.',    w:390,  scope:'#newLibModal', fn: async()=>{
-      // openNewLib est gardée par myIsAppAdmin : garde MÉTIER légitime, dont la vraie barrière
-      // est la RLS serveur. On la lève pour auditer le RENDU, ce qui est l'objet du harnais.
-      myIsAppAdmin=true; openNewLib(); } },
+      Auth.signedIn=()=>true;myCanCreateLib=true;openNewLib(); } },
+  {nom:'notification après un geste', w:320, scope:'.toast.on', fn:async()=>{
+    toast('Geste annulé',8000,true);}},
 ];
 
 /* Tranches (v5.4.4, `--shard k/n`) : découpe de SURFACES au modulo — le lanceur joue les n
@@ -589,8 +637,22 @@ for (const theme of ['light','dark']) {
     // on ne filtre QUE ce motif, pour ne pas masquer une vraie erreur.
     const bruitReseau=/ERR_INTERNET_DISCONNECTED|Failed to load resource|net::ERR_/;
     page.on('console',m=>{ if(m.type()==='error'&&!bruitReseau.test(m.text())) errs.push(`${S.nom}/${theme}: ${m.text()}`); });
+    if(S.init)await page.addInitScript(S.init);
+    if(S.scope==='#veilleModal')await page.route(u=>u.hostname!=='localhost',r=>r.abort());
     await page.goto(`http://localhost:${port}/index.html`);
-    await page.waitForFunction(()=>!document.querySelector('.boot-load'),null,{timeout:10000});
+    if(S.init)await page.locator(S.scope).waitFor({state:'visible'});
+    else await page.waitForFunction(()=>!document.querySelector('.boot-load'),null,{timeout:10000});
+    // A1465 · Rapprocher les fenêtres déclarées de la liste complète même en mode --shard.
+    if(!inventaireFait){
+      const absentes=await page.evaluate(scopes=>{
+        const cibles=scopes.flatMap(sel=>[...document.querySelectorAll(sel)]);
+        return [...document.querySelectorAll('[role="dialog"]')]
+          .filter(d=>!cibles.some(c=>c===d||(c.id==='joinScreen'&&c===d.parentElement)))
+          .map(d=>d.id||d.getAttribute('aria-labelledby')||d.outerHTML.slice(0,100));
+      },SURFACES.map(s=>s.surface||s.scope).filter(Boolean));
+      report('fenêtre sans scénario',absentes,id=>id);
+      inventaireFait=true;
+    }
     if (!S.noSeed) { await amorce(page);
     await page.evaluate(async(kind)=>{
       const a=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Toutes'); if(a)a.click();
@@ -633,6 +695,18 @@ for (const theme of ['light','dark']) {
     /* ⚠ UN ÉTAT QUI NE S'EST PAS CONSTRUIT EST UN REPOS QU'ON MESURE EN CROYANT MESURER AUTRE
        CHOSE — c'est la leçon la plus redite du dossier. Chaque entrée d'état déclare donc CE QUI
        DOIT EXISTER, et son absence est un ÉCHEC, pas un silence. */
+    // Une destination peut ouvrir un onglet au lieu de sa fenêtre. Une racine vide
+    // rendrait TOUS les contrôles de la fenêtre verts par défaut.
+    const surface=S.surface||S.scope;
+    if(surface){
+      const visible=await page.evaluate(sel=>[...document.querySelectorAll(sel)].some(e=>{
+        const r=e.getBoundingClientRect();
+        return r.width>0&&r.height>0&&r.right>0&&r.bottom>0&&r.left<innerWidth&&r.top<innerHeight
+          &&getComputedStyle(e).visibility==='visible';
+      }),surface);
+      checks++;
+      if(!visible){fails++;console.log('  ✗ '+S.nom+' · surface invisible '+surface);await page.close();continue;}
+    }
     if (S.must) {
       const vu = await page.evaluate(sel=>!!document.querySelector(sel), S.must);
       checks++; if(!vu){fails++;console.log(`\n── ${S.nom} (${S.w}px)`);

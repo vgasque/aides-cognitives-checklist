@@ -517,7 +517,7 @@ des fichiers, puis la carte par sujet.
 
 ### Carte par sujet
 
-- Identité clinique et polices (A1464) — [branche de test](docs/decisions/lot-identite-clinique.md)
+- Identité clinique, polices et fenêtres (A1464–A1465) — [branche de test](docs/decisions/lot-identite-clinique.md)
 
 Point d'entrée de lecture, pas une liste exhaustive : compléter TOUJOURS par le `grep` de la
 méthode (étapes 2-3). Les intitulés de `conventions-de-code.md` sont à chercher tels quels ; les

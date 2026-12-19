@@ -3327,8 +3327,8 @@ await sec('QUAI · le geste d’entrée se détache de sa barre (planches 17-18)
     const T=theme==='dark'?'sombre':'clair';
     t(`${T} · l'aplat du geste d'entrée tient 3:1 sur la page (limite de composant, 1.4.11)`,
       r.aplat>=3, `${r.aplat}:1`);
-    if(theme==='light')t('clair · « Démarrer » et « Exercice » portent leur ombre de carte (le quai n\'a plus de barre)',
-      r.ombre===true&&r.exoOmbre===true);   // la nuit ne projette pas (--shadow-work: none) : le filet fait la limite
+    if(theme==='light')t('A1464 · « Démarrer » et « Exercice » reposent à plat sur le quai',
+      r.ombre===false&&r.exoOmbre===false);
     t(`${T} · « Exercice » se distingue par son contour POINTILLÉ`, r.exoTrait===true);
     if(theme==='dark'){
       t('sombre · le filet de « Démarrer » tient 3:1 contre l\'ambiance', r.edgeR>=3, `${r.edgeR}:1`);
@@ -4246,8 +4246,8 @@ await sec('v5.6 · trois gabarits de fenêtre', async () => {
          là où il a le choix. */
       if(W>=780) t(`${W} · ${id} tient l'un des trois gabarits`, GABARITS.includes(f.w), `${f.w} px`);
       t(`${W} · ${id} : le titre ne s'en va jamais`, f.titreDansCarte&&f.titreVisible, JSON.stringify(f));
-      /* v5.30 (A352) : une PAGE-FENÊTRE (destination) titre à 24/800, un dialogue à 17,5/800. */
-      t(`${W} · ${id} : un seul titre de fenêtre (${f.page?'24/800, page-fenêtre':'17.5/800'})`, f.police===(f.page?'24/800':'17.5/800'), f.police);
+      /* v5.30 (A352) : une PAGE-FENÊTRE (destination) titre à 24/600, un dialogue à 17,5/600. */
+      t(`${W} · ${id} : un seul titre de fenêtre (${f.page?'24/600, page-fenêtre':'17.5/600'})`, f.police===(f.page?'24/600':'17.5/600'), f.police);
     }
     /* LE PLACEMENT DIT LA NATURE (décision utilisateur) : « Filtrer » est un CHOIX — il ne prend
        jamais toute la hauteur, même sous 780 ; « Compte » est un DOCUMENT — il devient une
@@ -5055,7 +5055,7 @@ await sec('v5.6 · A9/A6/A11 — hauteurs d\'état, échelle au rendu, une seule
     const echu={...H(),txt:(document.querySelector('.rt-dock .tm-label')||{}).textContent||''};
     return {nominal,echu};});
   t('témoin : le libellé s\'allonge bien en échéant', /réévaluer/.test(lab.echu.txt)&&!/réévaluer/.test(lab.nominal.txt));
-  t('témoin : et il tenait sur UNE ligne au nominal', lab.nominal.lignes===1, `${lab.nominal.lignes} ligne(s)`);
+  t('témoin : et il tenait sur UNE ligne au nominal', lab.nominal.lignes===1, JSON.stringify(lab.nominal));
   t('A9 · 320 px · le libellé réserve ses deux lignes, la carte ne grandit pas',
     lab.nominal.carte===lab.echu.carte, `${lab.nominal.carte} → ${lab.echu.carte} px`);
   /* ── REPLIÉE, LA CARTE EST UN STATUT D'UNE LIGNE, ET SA LIGNE EST CENTRÉE (v5.6, signalé à
@@ -13229,6 +13229,8 @@ await sec('A900 · créer un protocole avec une IA (copier-coller) ; le contrôl
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   const reseau=[];page.on('request',q=>{const u=q.url();if(!/^http:\/\/localhost:/.test(u)&&!/^data:|^blob:/.test(u))reseau.push(u);});
   await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  // Comme sur une installation neuve, la veille automatique est éteinte pour isoler ce parcours hors ligne.
+  await page.evaluate(()=>{veille.on=false;});
   // 1. Créer › avec une IA : « Aide » ou « Protocole » ; la consigne du protocole, le champ où coller.
   const a=await page.evaluate(async()=>{const o={};openCreateDlg();await __acCalme(300);document.getElementById('crtIA').click();await __acCalme(300);const B=document.getElementById('createBody');
     o.seg=[...B.querySelectorAll('[data-crtia]')].map(b=>b.textContent+':'+b.getAttribute('aria-checked')).join('|');o.aide=/passe d’abord en revue/.test(B.textContent);
@@ -14736,6 +14738,8 @@ await sec('A853 · apprendre : la révision sans IA — texte à trous, ordre de
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   const reseau=[];page.on('request',q=>{if(!/^http:\/\/localhost/.test(q.url())&&!/^data:|^blob:/.test(q.url()))reseau.push(q.url());});
   await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  // Comme sur une installation neuve, la veille automatique est éteinte pour isoler ce parcours hors ligne.
+  await page.evaluate(()=>{veille.on=false;});
   const mesure=()=>page.evaluate(()=>{const L=e=>{const r=document.createRange(),ys=new Set(),w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;
       while((n=w.nextNode())){if(!n.nodeValue.trim())continue;r.selectNodeContents(n);[...r.getClientRects()].forEach(c=>{if(c.width>1)ys.add(Math.round(c.top/4));});}return ys.size;};
     const V=document.querySelector(':is(#apprPage,#apprView)'),bs=[...V.querySelectorAll('button')].filter(b=>b.getBoundingClientRect().width>0&&!b.classList.contains('vl-el')&&!b.classList.contains('vi-nav'));
@@ -20210,6 +20214,8 @@ await sec('IA · A1281-A1284 créer une aide avec l’IA branchée : sources, é
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   const reseau=[];page.on('request',q=>{const u=q.url();if(!/^http:\/\/localhost:/.test(u)&&!/^data:|^blob:/.test(u))reseau.push(u);});
   await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  // Comme sur une installation neuve, la veille automatique est éteinte pour isoler ce parcours hors ligne.
+  await page.evaluate(()=>{veille.on=false;});
   /* L'IA branchée simulée : un compte (Auth.signedIn), un fournisseur choisi, et le serveur remplacé par une fonction qui note
      ce qu'on lui envoie — la fonction `ia` elle-même a ses tests sous Node (`npm run test:fn`). Rien ne sort de l'origine. */
   await page.evaluate(()=>{Auth.signedIn=()=>true;ia.srv={p:'claude',m:'claude-x'};ia.cap=30;window.__vus=[];

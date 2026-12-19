@@ -28,3 +28,36 @@ La clé du cache des polices et des icônes passe à v3.
 Pour la recette, servir la racine du dépôt en HTTPS sur une origine de test
 isolée. Vérifier la réouverture hors ligne, l’accès par une épingle, le démarrage
 d’un exercice, les échéances et la lecture à 130 % sur le téléphone cible.
+
+## A1465 — Fenêtres secondaires et contrôle du rendu
+
+Les pages ouvertes en fenêtre reprennent le titre à 600 et le filet des pages
+principales. Les dialogues courts restent compacts. Le bouton de fermeture
+conserve sa cible et son anneau de focus, sans ombre au repos (amende A1416).
+Dans Créer, les deux types sont des rangées séparées par un filet. Les groupes
+d’édition et les menus reprennent le petit rayon. Les actions indisponibles des
+dialogues gardent une encre lisible sur un fond distinct. Le retour et les
+explications du compte ainsi que les liens de veille disposent de 44 px en lecture.
+Aucun changement des gestes de fermeture, des minuteries ou des données.
+
+Le contrôle d’accessibilité rapproche les dialogues présents au démarrage des
+scénarios déclarés et vérifie que la surface visée est visible. L’onglet Moi et la
+fenêtre du compte nécessitent deux parcours différents. La gestion des membres
+et la création d’une bibliothèque utilisent un contexte local fictif. Le test
+de confirmation emploie la signature courante de confirmDlg. Le dessin SVG du
+schéma en plein écran suit la même exception typographique que le dessin dans
+la fiche. Le test vérifie l’agrandissement et mesure les commandes de la barre.
+
+Voir [l’inventaire et les captures](../audit-identite/README.md).
+
+Les contrôles de présentation suivent les choix d’A1464 et A1465 pour la graisse
+des titres (600), le bleu ardoise et les actions sans ombre. Les contrôles
+d’envoi des parcours A853, A900 et A1281 démarrent avec la veille désactivée,
+comme à l’installation. Le banc commun activait la veille et déclenchait les
+lectures HAS et PubMed pendant les scénarios longs. Aucun filtrage des requêtes
+observées et aucun changement des réglages dans l’application.
+
+La séparation du bloc actif sombre utilise le filet des commandes. Le contour
+d’un bloc terminé reprend le registre « fait ». Le compteur de l’horodatage
+dispose d’une réserve supplémentaire dans la barre horizontale. La capsule
+conserve sa hauteur de 56 ou 64 px et la couleur du volet lorsqu’il est ouvert.
