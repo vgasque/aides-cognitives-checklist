@@ -1,7 +1,7 @@
 # Langage de design — Aides cognitives
 
 > **FICHIER GÉNÉRÉ** depuis `design/contrat.mjs` par `npm run design:build` — ne pas l’éditer : `npm run check` échoue
-> s’il diffère du contrat. Empreinte du contrat : `aaf3c3d2d4f358f1`.
+> s’il diffère du contrat. Empreinte du contrat : `d1bf94cbf1ee009c`.
 
 Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lecture : **primitives** (valeurs brutes) →
 **rôles** (les tokens CSS, qui ne lisent qu’une primitive) → **composants** (qui ne lisent que des rôles).
@@ -101,6 +101,12 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 | `--t-step` | typo | corps 17,5 — l’étape (le grand corps appartient à l’ACTE) | `17.5px` (`corps.c175`) | idem (fixe) |
 | `--t-step-l` | typo | corps 21 — étape critique, titre de bloc | `21px` (`corps.c21`) | idem (fixe) |
 | `--t-val` | typo | corps 24 — les valeurs, titres de lecture | `24px` (`corps.c24`) | idem (fixe) |
+| `--t-d1` | typo | affichage 48 — le compte d’un geste dans la Conduite | `48px` (`affichage.d48`) | idem (fixe) |
+| `--t-d2` | typo | affichage 60 — le temps du cycle au téléphone | `60px` (`affichage.d60`) | idem (fixe) |
+| `--t-d3` | typo | affichage 72 — le compte d’un geste, Conduite plein écran | `72px` (`affichage.d72`) | idem (fixe) |
+| `--t-d4` | typo | affichage 96 — le temps du cycle en Cartes sous 900 px | `96px` (`affichage.d96`) | idem (fixe) |
+| `--t-d5` | typo | affichage 120 — le temps du cycle, Conduite plein écran | `120px` (`affichage.d120`) | idem (fixe) |
+| `--t-d6` | typo | affichage 160 — le temps du cycle en Lecture seule | `160px` (`affichage.d160`) | idem (fixe) |
 | `--g-cmd` | typo | glyphe de commande (‹ ⋯ ✕) dans une touche de 44 px (A13) | `17.5px` (`corps.c175`) | idem (fixe) |
 | `--w-ui` | typo | graisse de l’interface | `600` (`graisse.w600`) | idem (fixe) |
 | `--w-strong` | typo | graisse appuyée | `700` (`graisse.w700`) | idem (fixe) |
@@ -224,13 +230,6 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
   - hors échelle, 16 px : plancher de 16 px des champs sur écran tactile (règle 9)
   - hors échelle, 38 px : titre de l’écran de bienvenue (exception assumée, maquette v5)
   - hors échelle, 34 px : grand titre de page, téléphone (A505)
-  - hors échelle, 60 px : temps du cycle dans la Conduite (A1178)
-  - hors échelle, 48 px : compte d’un geste dans la Conduite (A1204)
-  - hors échelle, 120 px : temps du cycle, mode étendu (A1204)
-  - hors échelle, 96 px : temps du cycle en Cartes sous 900 px : la pause mordait sur le chiffre (A1211)
-  - hors échelle, 120 px : temps du cycle en Lecture seule sous 900 px : les 160 px sortaient de la carte (lot 4)
-  - hors échelle, 160 px : temps du cycle, mode étendu en lecture seule (A1204)
-  - hors échelle, 72 px : compte d’un geste, mode étendu (A1204)
   - hors échelle, 28 px : grand titre de page, large et titre d’aide (A505)
   - cliquet du plancher : au plus 177 déclarations à 11 px.
 - **Graisses** : 500 · 600 · 700 · 800
@@ -259,6 +258,7 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 - **ombre** : encre `20,24,29` · pose `0 1px 2px rgba(20,24,29,.05)` · flottant `0 1px 2px rgba(20,24,29,.06),0 6px 16px rgba(20,24,29,.08)` · menu `0 8px 28px rgba(20,24,29,.18)` · fenetre `0 12px 40px rgba(20,24,29,.26)` · montante `0 -12px 32px rgba(20,24,29,.26)` · courant `0 12px 32px rgba(20,24,29,.12)` · aucune `none`
 - **familles** : ui `'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif` · mono `'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace` · titre `'Source Serif 4',Georgia,'Times New Roman',serif`
 - **corps** : c12 `12px` · c135 `13.5px` · c15 `15px` · c175 `17.5px` · c21 `21px` · c24 `24px`
+- **affichage** : d48 `48px` · d60 `60px` · d72 `72px` · d96 `96px` · d120 `120px` · d160 `160px`
 - **graisse** : w500 `500` · w600 `600` · w700 `700` · w800 `800`
 - **rayon** : r1 `8px` · r2 `10px` · r3 `12px` · r4 `14px` · pilule `999px`
 - **espace** : e8 `8px` · e10 `10px` · e16 `16px` · e20 `20px` · e24 `24px`

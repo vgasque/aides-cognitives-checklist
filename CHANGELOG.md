@@ -1,5 +1,29 @@
 # Journal des modifications
 
+## [6.54.0] — 2026-12-19
+L'unité, lot 6 sur 8 : le mode crise (A1473, `docs/decisions/lot-v6-54.md`). Rien à faire sur le serveur ; rien ne
+change dans le modèle.
+
+- **À 320 px et 130 %, la session dit ses noms en entier** : le nom de l'aide ne cède plus la place à « · adulte »,
+  « 0/4 » monte sur la ligne de « Bloc 1 » (« Reconnaissance & alerte » ne se coupe plus au milieu du mot), la
+  capsule dit « +2 » ou rien, jamais « 2. ».
+- **Une complication se dit une fois** : « Complication » en mot ambre sur la ligne « En cours », la tuile ⚡ comme
+  numéro ; la pastille « ⚡ COMPLICATION » du titre est retirée.
+- **Sur un très grand écran** (au-delà de 1 440 px), le quai suit la colonne centrale au lieu de couvrir la colonne
+  d'état.
+- **Imprimer depuis « Tout voir »** n'imprime plus la fenêtre ni la Page en double.
+- **La Conduite plein écran** : la piste « Cartes | Frise » se voit, le nom de l'aide passe sur deux lignes,
+  « Conduite » n'est plus coupé dans la colonne.
+- **Le compte rendu** : une vraie marge, un bilan en chiffres clés au même dessin (la durée en tête), les valeurs des
+  compteurs et minuteurs alignées à droite.
+- **Les grands chiffres de la Conduite** lisent une échelle d'affichage du contrat (`--t-d1` à `--t-d6`) au lieu de
+  sept exemptions ; aucun pixel ne change.
+- **Reporté** (maquette à relire d'abord) : le geste compté et le journal de la Conduite à un seul dessin, le retour
+  et les boutons de session en variantes nommées, le registre CRITIQUE/VIGILANCE à une écriture, la capsule sur
+  tablette, la barre de zoom unique.
+- **Vérifié** : 2 367 tests (Chromium), 36 garde-fous ; audit complet 40/40 ; banc de 312 captures relu, captures
+  dédiées (complication, compte rendu, quai à 1 920 et 2 560 px). **Non vérifié** : WebKit (la CI le joue), un iPhone.
+
 ## [6.53.0] — 2026-12-19
 L'unité, lots 4 et 5 sur 8 : le texte, les états (A1471-A1472, `docs/decisions/lot-v6-53.md`). Les deux lots
 partent ensemble : l'audit complet du lot 4 a tourné pendant l'écriture du lot 5, il a été rejoué une fois sur
@@ -380,20 +404,4 @@ faire sur le serveur.
   la ligne d'état vide commune.
 - **Laissé, parce que la doctrine l'a tranché** : deux façons de fermer une fenêtre (deux matières), deux formes d'état
   vide, le pointillé de l'Exercice, le pied « Voir n résultats » des filtres.
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.45.3] — 2026-12-15
-L'audit du langage design, deuxième lot : les échelles fermées (A1292, `docs/decisions/lot-v6-45-3.md`). Rien à faire sur
-le serveur, aucune forme ne change : les écarts de rendu sont d'une demi-graisse ou de quelques centièmes d'interligne.
-
-- **Graisse** : 500 · 600 · 700 · 800, les seules que la police embarquée possède (il y en avait 13 ; un 400 s'affichait
-  déjà en 500, un 560 ou un 620 était arrondi différemment selon la plateforme).
-- **Interligne** : six valeurs, 1 · 1,1 · 1,2 · 1,3 · 1,45 · 1,55 (il y en avait 24).
-- **Interlettrage** : 0 pour le texte en phrase, .07 em pour les capitales, −.01 et −.02 em pour les grands titres (il y
-  en avait 23) ; les codes à saisir, la capsule et la pastille d'importance serrée gardent le leur, mesuré.
-- **Corps** : 434 tailles écrites en chiffres (12 px, 13,5 px…) passent par leur token (`--t-meta`, `--t-body`…).
-- **Un seul gris pour un contrôle désactivé** (`--op-off`, il y en avait six) et deux ombres nommées (`--shadow-dlg`,
-  `--shadow-menu`).
-- **A1261 écrit 500 au lieu de 400** pour le Markdown entier : Manrope commence à 500, le rendu est identique.
-- **Garde-fou** `check-echelles` ; `npm run check` en compte 33.
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.

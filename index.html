@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-GkMCCUFKZ+6zKsv4VvAepSzuhXUbD8ar6RLp+VS6Nyk='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-f8gwq+mPyCC/JNmitxGmX+uqud5od+S0WaG89SzW93Q='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -516,7 +516,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   --f-mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
   --f-title:'Source Serif 4',Georgia,'Times New Roman',serif;
                                                                                                                  
-  --t-cap:12px;--t-meta:12px;--t-body:13.5px;--t-item:15px;--t-step:17.5px;--t-step-l:21px;--t-val:24px;
+  --t-cap:12px;--t-meta:12px;--t-body:13.5px;--t-item:15px;--t-step:17.5px;--t-step-l:21px;--t-val:24px;--t-d1:48px;--t-d2:60px;--t-d3:72px;--t-d4:96px;--t-d5:120px;--t-d6:160px;
                                                                                                           
                                                                                                     
                                                                                               
@@ -1679,6 +1679,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   html:not(.zw360):not(.zh500) body.crisis-live header.bar.ttl-long #brandTitle .bt-d{display:inline;white-space:nowrap}
   html:not(.zw360):not(.zh500) body.crisis-live header.bar.ttl-long #brandDisc{display:none}
   header.bar.titled:not(.ttl-on) #brandDisc{display:none}
+  /* A1473 (S4, X10) — sous zw360, en session, le discriminant cède avant le nom : il est dit sous le titre avant la session */
+  html.zw360 body.crisis-live header.bar #brandDisc{display:none}
                                                                                                                        
                                                                                                                     
                                                                                            
@@ -1842,8 +1844,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                  
                                                                                                   
                                                                                          
+  /* A1473 (X9) — au-delà de 1440 px de mise en page, main est centré : le quai et son voile prennent la même marge */
+  #sessionDock{--dk-x:max(0px,(100vw / var(--zf,1) - 1440px) / 2)}
   @media (min-width:780px){
-    #sessionDock{padding-left:calc(20px + var(--sal) / var(--zf,1));padding-right:calc(20px + var(--sar) / var(--zf,1));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+    #sessionDock{padding-left:calc(20px + var(--dk-x) + var(--sal) / var(--zf,1));padding-right:calc(20px + var(--dk-x) + var(--sar) / var(--zf,1));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
     #sessionDock .sd-in{max-width:none;margin-right:calc(var(--col-state) + var(--col-gap))}
   }
   @media (min-width:1200px){
@@ -1856,12 +1860,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   @media (min-width:780px){
     html:not(.zlat) #sessionDock::before{content:"";position:absolute;bottom:0;top:-24px;z-index:-1;                                
       
-      left:calc(20px + var(--sal) / var(--zf,1));right:calc(20px + var(--sar) / var(--zf,1) + var(--col-state) + var(--col-gap));
+      left:calc(20px + var(--dk-x) + var(--sal) / var(--zf,1));right:calc(20px + var(--dk-x) + var(--sar) / var(--zf,1) + var(--col-state) + var(--col-gap));
       background:linear-gradient(to top,var(--amb) 0,color-mix(in srgb,var(--amb) 88%,transparent) calc(100% - 44px),transparent)}
-    html:not(.zlat) body.sv-fold #sessionDock::before{right:calc(20px + var(--sar) / var(--zf,1))}
+    html:not(.zlat) body.sv-fold #sessionDock::before{right:calc(20px + var(--dk-x) + var(--sar) / var(--zf,1))}
   }
   @media (min-width:1200px){
-    html:not(.zlat) #sessionDock::before{left:calc(20px + var(--sal) / var(--zf,1) + var(--col-orient) + var(--col-gap))}
+    html:not(.zlat) #sessionDock::before{left:calc(20px + var(--dk-x) + var(--sal) / var(--zf,1) + var(--col-orient) + var(--col-gap))}
   }
   #sessionDock[hidden]{display:none}
                                                                                                                              
@@ -2454,6 +2458,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                    
   #cbTimers .cbt-decl{gap:6px;min-width:0;font-weight:600;letter-spacing:0;overflow:hidden}
   #cbTimers .cbt-dl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #cbTimers .cbt-ct{display:none}
+  html.zw360 #cbTimers .cbt-ct{display:inline;font-variant-numeric:tabular-nums}
+  html.zw360 #cbTimers .cbt-decl:has(.cbt-ct){flex:none}
+  html.zw360 #cbTimers .cbt-lg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   #cbTimers .cbt-n:not(.cbt-decl):has(.cbt-cv){flex:none}
   html.zw360 #cbTimers .cbt-cv{width:12px}
   html.zw360 #cbTimers .cbt-chev svg{width:12px;height:12px}
@@ -5815,7 +5823,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                       
   .flow-ctrl.cx-back-top{margin:0 0 10px}
   .flow-ctrl.cx-back-top .btn.cont.cx-att{background:transparent;border-color:transparent;color:var(--act);box-shadow:inset 0 0 0 1.5px var(--act)}                                                                 
-  .cx-tag{display:inline-block;font-size:var(--t-cap);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--warn);background:var(--warn-soft);border:1px solid var(--verify-line);border-radius:999px;padding:1px 8px;vertical-align:1px;white-space:nowrap}                                      
+  .cx-tag{font-size:var(--t-body);font-weight:800;color:var(--warn);line-height:1;white-space:nowrap}   /* A1473 (S8) : un mot ambre sur la ligne « En cours » */
                                                                                         
                                                                                                   
                                                                                              
@@ -7852,6 +7860,15 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ov-block.closed .ov-curl{display:none}                                                                                        
   html.zw360 .ov-curl{margin-bottom:2px}
   html.zw360 .ov-block.cur:not(.closed) .ov-c{display:inline}
+  /* A1473 (S4, X10) — sous zw360, « 0/4 » et le chevron montent sur la ligne de « Bloc n » : le titre prend toute la
+     largeur (« Reconnaissance » ne se coupait plus qu'au milieu du mot) */
+  html.zw360 .ov-block.cur:not(.closed):is(.numin,:has(.cx-tag)) .ov-tgl{position:relative}
+  html.zw360 .ov-block.cur:not(.closed):is(.numin,:has(.cx-tag)) :is(.ov-c,.ov-chev){position:absolute;top:0}
+  html.zw360 .ov-block.cur:not(.closed):is(.numin,:has(.cx-tag)) .ov-chev{right:0;top:-3px}
+  html.zw360 .ov-block.cur:not(.closed):is(.numin,:has(.cx-tag)) .ov-c{right:32px;line-height:1.3}
+  html.zw360 .ov-block.cur:not(.closed):is(.numin,:has(.cx-tag)) .ov-curl{padding-right:64px}
+  html.zw360 .ov-block.cur:not(.closed):has(.cx-tag) .ov-n{display:none}
+  .cx-ic{display:none}html.zw360 .cx-ic{display:inline-flex;vertical-align:-1px;margin-right:4px}   /* le mot « Complication » tient la place de la tuile ⚡ */
                                                                                                   
                                                                                                
                                                                          
@@ -9516,7 +9533,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                          
                                                                                            
                                                                       
-  .report-preview{overflow:auto;border:1px solid var(--line);border-radius:8px;padding:16px 18px;background:var(--work)}
+  .report-preview,.ai-card>.report-preview.ai-body{overflow:auto;border:1px solid var(--line);border-radius:var(--r-3);padding:var(--card-pad);margin:0;background:var(--work)}   /* A1473 (S12) : l'aperçu à la marge d'une carte (l'`.ai-body` le ramenait à 4 px) */
                                                                                                                   
                                                                                                     
   .report-preview .cart{display:none}
@@ -9530,14 +9547,17 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .report-preview .foot{margin-top:20px;font-size:var(--t-cap);color:var(--ink-2);border-top:1px solid var(--line);padding-top:8px}
                                                                                                 
                                                                                               
-  .report-preview .bilan{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:12px 0 4px;padding:12px 14px;background:var(--amb-2);border:1px solid var(--line);border-radius:12px}
-  .report-preview .bilan-dur{display:flex;flex-direction:column;gap:2px}
-  .report-preview .bd-v{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:var(--t-val);font-weight:700;line-height:1;letter-spacing:-.02em;color:var(--ink)}
-  .report-preview .bd-k{font-size:var(--t-cap);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
-  .report-preview .kpis{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
-  .report-preview .kpi{min-width:74px;background:var(--work);border:1px solid var(--line);border-radius:8px;padding:8px 12px;text-align:center}
-  .report-preview .kpi-v{display:block;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:var(--t-step-l);font-weight:700;line-height:1.1;color:var(--ink)}
-  .report-preview .kpi-k{display:block;font-size:var(--t-cap);color:var(--ink-2);margin-top:2px}
+  /* A1473 (S12, L15) — LE BILAN EN UNE RANGÉE DE CHIFFRES CLÉS : la durée est la première tuile, toutes au même dessin
+     (valeur 24 en Plex Mono, étiquette 12/600 en phrase), séparées par un filet ; plus de carte blanche dans la bande grise. */
+  .report-preview .bilan{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px 0;margin:12px 0 4px;padding:12px 0;background:var(--amb-2);border:1px solid var(--line);border-radius:var(--r-3)}
+  .report-preview table.num td:last-child{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+  .report-preview .bilan-dur{display:flex;flex-direction:column;gap:2px;flex:1 1 96px;padding:2px 14px;min-width:0}
+  .report-preview .bd-v{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:var(--t-val);font-weight:700;line-height:1.1;color:var(--ink)}
+  .report-preview .bd-k{font-size:var(--t-cap);font-weight:600;color:var(--ink-2)}
+  .report-preview .kpis{display:contents}
+  .report-preview .kpi{flex:1 1 96px;min-width:0;padding:2px 14px;border-left:1px solid var(--line-strong)}
+  .report-preview .kpi-v{display:block;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:var(--t-val);font-weight:700;line-height:1.1;color:var(--ink)}
+  .report-preview .kpi-k{display:block;font-size:var(--t-cap);font-weight:600;color:var(--ink-2);margin-top:2px}
                                                                                                                     
                                                                                                                 
   .report-preview .frise{margin:4px 0 2px}
@@ -12180,7 +12200,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   :is(.rt-dock,.cdv) .tmcard.tm-big .tm-label{min-height:0}
                                                                                                                           
                                                                                                                              
-  :is(.rt-dock,.cdv) .tmcard.tm-big .tm-val{font-size:60px;line-height:1;letter-spacing:-.02em;margin-block:4px 2px}
+  :is(.rt-dock,.cdv) .tmcard.tm-big .tm-val{font-size:var(--t-d2);line-height:1;letter-spacing:-.02em;margin-block:4px 2px}
   :is(.rt-dock,.cdv) .tmcard .tm-next{position:relative;z-index:1;flex:2 1 0;min-height:56px;border-color:transparent;border-radius:var(--r-3);background:var(--primary-soft);color:var(--act);font-size:var(--t-item);font-weight:800}
   :is(.rt-dock,.cdv) .tmcard:not(.run) .tm-next{display:none}
   :is(.rt-dock,.cdv) .tmcard.tm-big.run .tm-main{flex:1 1 0}
@@ -12311,7 +12331,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   :is(.rt-dock.cd,.cdv) .gst.go{border:2px solid var(--act)}
   :is(.rt-dock.cd,.cdv) .gst-b{display:contents}
   :is(.rt-dock.cd,.cdv) .gst-n{order:1;font-size:var(--t-meta);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--sys-ink-2)}
-  :is(.rt-dock.cd,.cdv) .gst .cn-val{order:2;font-family:var(--f-mono);font-size:48px;font-weight:700;line-height:1.1;text-align:left;font-variant-numeric:tabular-nums}
+  :is(.rt-dock.cd,.cdv) .gst .cn-val{order:2;font-family:var(--f-mono);font-size:var(--t-d1);font-weight:700;line-height:1.1;text-align:left;font-variant-numeric:tabular-nums}
   :is(.rt-dock.cd,.cdv) .gst-s{order:3;margin-top:0}
   :is(.rt-dock.cd,.cdv) .gst-r{display:none}
     :is(.rt-dock.cd,.cdv) .gst .cn-btn.gst-go{order:6;margin-top:auto;width:100%;min-height:56px}
@@ -12341,6 +12361,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .cdv.cdv .gst .cn-val{font-size:var(--t-step-l)}
   .cdv-h{flex-wrap:nowrap}
   .cdv-h .rail-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cdv-h .rail-title{flex:none}   /* A1473 (S5) : « Conduite » entier, comme « Parcours » (A1323) */
   .cdv-h .cdv-met{margin-left:auto}
   .cdv.cdv .tmcard.tm-big .tm-val{color:var(--sys-ink)}
   .cdv.cdv .tm-next .tn-a{white-space:normal;text-align:center}
@@ -12353,15 +12374,19 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                     
   .rt-dock.cd .rt-panel.cdx{height:100%;padding:12px 24px 0;gap:14px}
   .cdx-h .cdx-seg{flex:none;width:200px}
+  /* A1473 (S5) — sur le fond de la Conduite (--cd-bg), la piste du segmenté se dessinait gris sur gris : un filet la borde ;
+     le nom de l'aide passe sur deux lignes avant toute ellipse. */
+  .cdx-h .seg.cdx-seg{box-shadow:inset 0 0 0 1px var(--line-strong)}
+  .rt-dock .rt-head.cdx-h .cd-tt b.cd-ttl{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .cdx-ro{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding-inline:14px;border:1px solid var(--work-line);box-shadow:var(--shadow-work);border-radius:999px;background:var(--work);color:var(--sys-ink);font-size:var(--t-body);font-weight:700}
   .cdx-ro:hover{background:var(--amb-2)}
   .cdx-ro.on{border-color:var(--act);color:var(--act);box-shadow:inset 0 0 0 1px var(--act)}
   .cdx-g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
   .cdx-a,.cdx-b,.cdx-f{display:flex;flex-direction:column;gap:12px;min-width:0}
   .rt-dock.cd .cdx .gst-l{grid-template-columns:minmax(0,1fr)}
-  .rt-dock.cd .cdx .tmcard.tm-big .tm-val{font-size:120px}
-  .rt-dock.cd .cdx.ro .tmcard.tm-big .tm-val{font-size:160px}
-  .rt-dock.cd .cdx .gst .cn-val{font-size:72px}
+  .rt-dock.cd .cdx .tmcard.tm-big .tm-val{font-size:var(--t-d5)}
+  .rt-dock.cd .cdx.ro .tmcard.tm-big .tm-val{font-size:var(--t-d6)}
+  .rt-dock.cd .cdx .gst .cn-val{font-size:var(--t-d3)}
   .rt-dock.cd .cdx .gst .cn-val,.rt-dock.cd .cdx .gst-n{letter-spacing:0}
   .rt-dock.cd .cdx .gst-n{font-size:var(--t-step-l);text-transform:none;color:var(--sys-ink)}
   .rt-dock.cd .rt-panel.cdx{align-items:stretch}
@@ -12383,8 +12408,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   html.zw1200 .rt-dock.cd .cdx-f .tmcard.tm-big .tm-ctrl>.tm-next{grid-column:1/5;grid-row:3;justify-self:stretch;min-width:0;margin-top:10px}
   html.zw1200 .rt-dock.cd .cdx-f .tmcard.tm-big .tm-ctrl>.tm-halt{grid-column:5;grid-row:3;margin-top:10px}
   html.zw1200 .rt-dock.cd .cdx-f .tmcard.tm-big .tm-bar-wrap{grid-row:4}
-  html.zw900 .rt-dock.cd .cdx:not(.ro) .cdx-g .tmcard.tm-big .tm-val{font-size:96px}
-  html.zw900 .rt-dock.cd .cdx.ro .cdx-g .tmcard.tm-big .tm-val{font-size:120px}                                                                                                     
+  html.zw900 .rt-dock.cd .cdx:not(.ro) .cdx-g .tmcard.tm-big .tm-val{font-size:var(--t-d4)}
+  html.zw900 .rt-dock.cd .cdx.ro .cdx-g .tmcard.tm-big .tm-val{font-size:var(--t-d5)}                                                                                                     
   .cdx-rot{margin:0;text-align:center;font-size:var(--t-item);color:var(--sys-ink-2)}
                                                                                                                               
   .rt-dock.cd .rt-panel.cdx.ro :is(.cn-btn,.la-x,.tm-ctrl>*,.tm-ack,.tm-reset,.cn-nm,.tm-stop,.tmm-b){display:none}
@@ -12754,7 +12779,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                       
     body.print-page .read-main>:not(.sv-wrap):not(:has(.sv-wrap)),body.print-page .care-flat>.cf-stage:not(:has(.sv-wrap)),body.print-page .cf-stage:has(>.sv-wrap)>:not(.sv-wrap),body.print-page .sv-wrap>:not(.sv-scroll),
     body.print-page #crisisDock,body.print-page #blkReturn{display:none!important}
-    #sessionDock{display:none!important}                                                                  
+    #sessionDock{display:none!important}
+    /* A1473 (L1) — la fenêtre ouverte (« Tout voir », Moi…) ne va jamais sur le papier : le document est la page, rendue
+       par `beforeprint` ; le compte rendu s'imprime par son propre document (iframe). Le verrou du fond est levé. */
+    .ai-modal{display:none!important}
+    html,body{overflow:visible!important}                                                                  
     .sv-pgb{break-before:page!important}
     body.print-nogut .sv-gut{display:none!important}                                                    
     .app{min-height:0!important;background:var(--paper)!important}                                                    
@@ -13533,7 +13562,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.53.0';
+const APP_VERSION='6.54.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -21266,7 +21295,7 @@ ${(()=>{
   return '<div class="meta">Révision de l’aide lue pendant le soin : '
     +(rv?('<b>'+esc(new Date(rv).toLocaleString('fr-FR'))+'</b>')
         :'<i>non enregistrée (session antérieure à la v5)</i>')+'</div>';})()}
-<div class="bilan"><div class="bilan-dur"><span class="bd-v">${esc(dur)}</span><span class="bd-k">durée totale</span></div>${kpi?`<div class="kpis">${kpi}</div>`:''}</div>
+<div class="bilan"><div class="bilan-dur"><span class="bd-v">${esc(dur)}</span><span class="bd-k">Durée totale</span></div>${kpi?`<div class="kpis">${kpi}</div>`:''}</div>
 ${sessFriseHtml(sessFrise(evs,start,s.savedAt||Date.now(),id=>{const c=(f&&f.counters||[]).concat(Array.isArray(s.extraCounters)?s.extraCounters:[]).find(x=>String(x.id)===id);return c&&c.label;},cxRows.map(x=>x.t)))}
 ${evRows?`<h2>Chronologie des actions</h2><table><thead><tr><td><b>Heure</b></td><td><b>Écoulé</b></td><td><b>Écart</b></td><td><b>Action</b></td></tr></thead><tbody>${evRows}</tbody></table>`:''}
 <h2>Étapes réalisées${steps.length?' · '+steps.length:''}</h2>${stepRows}
@@ -21279,8 +21308,8 @@ ${(nVer||gapRows.length)?`<h2>Vérification</h2><ul><li>${nVer} étape${nVer>1?'
   :(s.vElsewhere?`<h2>Vérification</h2><p class="muted">Une passe de vérification a été
     faite pendant cette session. Son détail — étapes constatées et écarts — <b>n’est pas
     synchronisé</b> : il reste sur l’appareil qui l’a produite.</p>`:'')}
-${counters?`<h2>Compteurs</h2><table>${counters}</table>`:''}
-${timers?`<h2>Minuteurs</h2><table>${timers}</table>`:''}
+${counters?`<h2>Compteurs</h2><table class="num">${counters}</table>`:''}
+${timers?`<h2>Minuteurs</h2><table class="num">${timers}</table>`:''}
 <div class="foot">Document généré par Aides cognitives (v${esc(APP_VERSION)}) le ${esc(new Date().toLocaleString('fr-FR'))}. Aucune donnée patient. Relire et contextualiser avant archivage.</div>`;
   /* A1389 (D2) — LE MÊME PAPIER QUE LA PAGE D'UNE AIDE ET QUE LE PROTOCOLE : les trois familles de l'app (Manrope
      pour le corps, Plex Mono pour toute heure et tout compte, la serif pour le seul titre), les couleurs de ses tokens
@@ -21309,15 +21338,16 @@ thead~tbody :is(td:first-child,td:nth-child(2)),table:not(:has(thead)) td:last-c
 .foot{margin-top:26px;font-size:12px;color:#5b6472;border-top:1px solid #e3e6ea;padding-top:8px}
 /* F6 — tête de bilan : la durée est l’objet le plus gros du document, les compteurs des tuiles
    neutres (jamais teintées : ce sont des données, pas des états). */
-.bilan{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin:14px 0 4px;padding:14px 16px;background:#eceef1;border:1px solid #e3e6ea;border-radius:12px;break-inside:avoid}
-.bilan-dur{display:flex;flex-direction:column;gap:2px}
-.bd-v{font-family:'IBM Plex Mono',ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:40px;font-weight:700;line-height:1;letter-spacing:-.02em}
-.bd-k{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#5b6472}
+.bilan{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px 0;margin:14px 0 4px;padding:14px 0;background:#eceef1;border:1px solid #e3e6ea;border-radius:12px;break-inside:avoid}
+table.num td:last-child{text-align:right;font-family:'IBM Plex Mono',ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.bilan-dur{display:flex;flex-direction:column;gap:2px;flex:1 1 96px;padding:2px 16px;min-width:0}
+.bd-v{font-family:'IBM Plex Mono',ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:24px;font-weight:700;line-height:1.1}
+.bd-k{font-size:12px;font-weight:600;color:#5b6472}
 .bolt{fill:#f5b800;stroke:#8a5200;vertical-align:-2px}
-.kpis{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
-.kpi{min-width:74px;background:#fff;border:1px solid #e3e6ea;border-radius:8px;padding:8px 12px;text-align:center}
-.kpi-v{display:block;font-family:'IBM Plex Mono',ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:21px;font-weight:700;line-height:1.1}
-.kpi-k{display:block;font-size:12px;color:#5b6472;margin-top:2px}
+.kpis{display:contents}
+.kpi{flex:1 1 96px;min-width:0;padding:2px 16px;border-left:1px solid #c3ccd6}
+.kpi-v{display:block;font-family:'IBM Plex Mono',ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:24px;font-weight:700;line-height:1.1}
+.kpi-k{display:block;font-size:12px;font-weight:600;color:#5b6472;margin-top:2px}
 .wm{position:fixed;right:-34px;top:24px;transform:rotate(24deg);font-size:13px;font-weight:800;letter-spacing:.2em;color:#17477f;background:#e3ecf7;border:1px dashed #17477f;padding:4px 44px;z-index:2}
 .meta.exo{color:#17477f;font-weight:700}
 .frise{break-inside:avoid;margin:4px 0 2px}.fz-r{display:flex;align-items:center;gap:10px;min-height:26px}
@@ -22292,7 +22322,9 @@ function updateRtStrip(now){
       :'';};
   const chevLbl=chevLblOf(0);
   // Chevron = bascule du panneau en étroit ; rien en large (rail permanent, tap -> y défile).
-  const chevOf=lbl=>wideRail?'':'<span class="cbt-n'+(lbl?' cbt-decl':'')+'">'+(lbl?'<span class="cbt-dl">'+esc(lbl)+'</span>':'')+'<span class="cbt-cv" aria-hidden="true">'+chevHtml(state.rtOpen,'cbt-chev')+'</span></span>';   // A571 : le chevron de l'app dans un rond, plus le ▾ de 10 px
+  /* A1473 (S4, X10) — sous zw360 le libellé déclaré se dit par son seul compte (« +2 »), jamais « 2. » ; le libellé
+     entier reste lu par l'assistance vocale (`.cbt-lg` masqué à l'œil seulement). */
+  const chevOf=lbl=>wideRail?'':'<span class="cbt-n'+(lbl?' cbt-decl':'')+'">'+(lbl?'<span class="cbt-dl"><span class="cbt-lg">'+esc(lbl)+'</span><span class="cbt-ct" aria-hidden="true">+'+((lbl.match(/\d+(?= (?:minuteur|compteur))/g)||[]).reduce((x,y)=>x+ +y,0))+'</span></span>':'')+'<span class="cbt-cv" aria-hidden="true">'+chevHtml(state.rtOpen,'cbt-chev')+'</span></span>';   // A571 : le chevron de l'app dans un rond, plus le ▾ de 10 px
   const chev=chevOf(chevLbl);   // (conservé : `write` recalcule le libellé pour le n qu'il essaie)
   // ORDRE (v4.23.0, décision utilisateur) : « ● Session » ANCRÉ EN TÊTE (seul élément toujours
   // présent = l'ancre), puis alarme/minuteur, « +n », chevron — CONSTANCE POSITIONNELLE ECAM ;
@@ -34766,7 +34798,9 @@ function ovInstHtml(f,id,idx,topo,pres){
   const closed=pres==='line';
   const passTag=pi.total>1?` <span class="pass-n">passage ${pi.pass}/${pi.total}</span>`:'';
   // Passage entré par une COMPLICATION : annoncé en toutes lettres (⚡ + mot, jamais le glyphe seul).
-  const cxTag=(Runtime.cxBack||{})[seq]?' <span class="cx-tag">'+boltIcon(11)+' complication</span>':'';
+  /* A1473 (S8) — une complication se dit UNE fois, sur la ligne « En cours », en mot ambre ; la tuile ⚡ (numéro du bloc)
+     la marque replié. Le « ⚡ COMPLICATION » en pastille du titre est retiré (trois marques empilées, 102 px). */
+  const cxTag=(Runtime.cxBack||{})[seq]?'<span class="cx-tag"><span class="cx-ic">'+boltIcon(12)+'</span>Complication</span>':'';
   const imgH=b.image?`<img class="node-img" loading="lazy" decoding="async" src="${b.image}" data-full="${b.image}"${b.imageW&&b.imageH?` width="${b.imageW}" height="${b.imageH}"`:''} alt="">`:imgAttNode(f,b);   // A781 : son réceptacle tant que le fichier n'est pas là
   const taken=dec?decTaken(b,idx):null;
   let bodyH='',count='';
@@ -34904,7 +34938,7 @@ function ovInstHtml(f,id,idx,topo,pres){
   /* A519 : sur le bloc COURANT, le numéro quitte le carré noir pour « Bloc n » en gris à côté de « En cours » ; un bloc
      hors tronc (sans numéro) garde sa pastille d'éclair. */
   const curN=tip&&!closed&&!(Runtime.cxBack||{})[seq]&&(topo[id]||dec);
-  return `<section class="ov-block${tip?' cur':''}${curN?' numin':''}${complete?' done':''}${dec?' dec':''}${verifying?' vfy':''}${closed&&!verifying?' closed':''}" data-ovb="${esc(id)}" data-ovi="${idx}" data-ovn="${topo[id]||''}"${tip?' aria-current="step"':''}><div class="ov-head"><button type="button" class="ov-tgl" data-ovtgl="${idx}" aria-expanded="${closed&&!verifying?'false':'true'}"><span class="ov-n">${ovNumHtml(complete,topo[id],!!(Runtime.cxBack||{})[seq])}</span><span class="ov-t">${tip&&!closed?`<span class="ov-curl"><span class="ov-cur">En cours</span>${curN?`<span class="ov-curn${dec?' dec':''}">${dec?pic('dia')+' Décision'+(topo[id]?' · bloc '+topo[id]:''):'Bloc '+topo[id]}</span>`:''}</span>`:''}${esc(b.title)||(dec?'Décision':'Étapes')}${passTag}${cxTag}${takenH}${navByTag(tip,seq)}${(b.timer&&pi.pass===pi.total)?wtSpanHtml('b|'+id,true):''}</span><span class="ov-c">${count}</span>${chevHtml(!(closed&&!verifying),'ov-chev')}</button>${btns?`<div class="ov-acts">${btns}</div>`:''}</div><div class="ov-body">${bodyH}</div></section>`;}
+  return `<section class="ov-block${tip?' cur':''}${curN?' numin':''}${complete?' done':''}${dec?' dec':''}${verifying?' vfy':''}${closed&&!verifying?' closed':''}" data-ovb="${esc(id)}" data-ovi="${idx}" data-ovn="${topo[id]||''}"${tip?' aria-current="step"':''}><div class="ov-head"><button type="button" class="ov-tgl" data-ovtgl="${idx}" aria-expanded="${closed&&!verifying?'false':'true'}"><span class="ov-n">${ovNumHtml(complete,topo[id],!!(Runtime.cxBack||{})[seq])}</span><span class="ov-t">${tip&&!closed?`<span class="ov-curl"><span class="ov-cur">En cours</span>${cxTag}${curN?`<span class="ov-curn${dec?' dec':''}">${dec?pic('dia')+' Décision'+(topo[id]?' · bloc '+topo[id]:''):'Bloc '+topo[id]}</span>`:''}</span>`:''}${esc(b.title)||(dec?'Décision':'Étapes')}${passTag}${takenH}${navByTag(tip,seq)}${(b.timer&&pi.pass===pi.total)?wtSpanHtml('b|'+id,true):''}</span><span class="ov-c">${count}</span>${chevHtml(!(closed&&!verifying),'ov-chev')}</button>${btns?`<div class="ov-acts">${btns}</div>`:''}</div><div class="ov-body">${bodyH}</div></section>`;}
 /* PLAN DE L'AIDE — « Se repérer » (v4.12.0, UNE vue depuis v4.25.0) : rendu de flowPlan, INERTE
    côté cochage, sert à NAVIGUER. L'ÉCHELLE (ovPlanLadderHtml, compact ECAM) : une ligne par bloc,
    retraits avec étiquette de branche (« OUI › »), renvois mono abrégés (optAbbr), tap = détails

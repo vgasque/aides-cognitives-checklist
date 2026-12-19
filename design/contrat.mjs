@@ -127,6 +127,8 @@ export const PRIMITIVES = {
     titre: "'Source Serif 4',Georgia,'Times New Roman',serif",
   },
   corps: { c12: '12px', c135: '13.5px', c15: '15px', c175: '17.5px', c21: '21px', c24: '24px' },
+  /* A1473 (S13) — l'échelle d'AFFICHAGE : les grands chiffres de la Conduite, un pas de ≈ 1,25 à 1,33. */
+  affichage: { d48: '48px', d60: '60px', d72: '72px', d96: '96px', d120: '120px', d160: '160px' },
   graisse: { w500: '500', w600: '600', w700: '700', w800: '800' },
   rayon: { r1: '8px', r2: '10px', r3: '12px', r4: '14px', pilule: '999px' },
   espace: { e8: '8px', e10: '10px', e16: '16px', e20: '20px', e24: '24px' },
@@ -152,17 +154,11 @@ export const ECHELLES = {
   /* A6, A350, A1426 — six corps, aucun entre deux crans (11 et 12 fusionnés à 12 px, v6.48). Le token de chaque cran est son rôle (--t-cap … --t-val). */
   corps: [24, 21, 17.5, 15, 13.5, 12],
   /* Les corps HORS ÉCHELLE, chacun nommé par son sélecteur (expression régulière) et motivé. */
+  /* A1473 (S13) : les grands chiffres de la Conduite ne sont plus des exemptions — ils lisent l'échelle d'affichage (--t-d1 à --t-d6). */
   corpsExemptions: [
     { rx: 'input|textarea|select|\\.auth-field|\\.tg-row|\\.join-sel|coarse', flags: 'i', val: 16, motif: 'plancher de 16 px des champs sur écran tactile (règle 9)' },
     { rx: '\\.wl-t', val: 38, motif: 'titre de l’écran de bienvenue (exception assumée, maquette v5)' },
     { rx: '\\.pg-ttl', val: 34, motif: 'grand titre de page, téléphone (A505)' },
-    { rx: '\\.tmcard\\.tm-big \\.tm-val', val: 60, motif: 'temps du cycle dans la Conduite (A1178)' },
-    { rx: '\\.rt-dock\\.cd,\\.cdv\\) \\.gst \\.cn-val', val: 48, motif: 'compte d’un geste dans la Conduite (A1204)' },
-    { rx: '^\\.rt-dock\\.cd \\.cdx \\.tmcard\\.tm-big \\.tm-val$', val: 120, motif: 'temps du cycle, mode étendu (A1204)' },
-    { rx: '^html\\.zw900 \\.rt-dock\\.cd \\.cdx:not\\(\\.ro\\) \\.cdx-g \\.tmcard\\.tm-big \\.tm-val$', val: 96, motif: 'temps du cycle en Cartes sous 900 px : la pause mordait sur le chiffre (A1211)' },
-    { rx: '^html\\.zw900 \\.rt-dock\\.cd \\.cdx\\.ro \\.cdx-g \\.tmcard\\.tm-big \\.tm-val$', val: 120, motif: 'temps du cycle en Lecture seule sous 900 px : les 160 px sortaient de la carte (lot 4)' },
-    { rx: '^\\.rt-dock\\.cd \\.cdx\\.ro \\.tmcard\\.tm-big \\.tm-val$', val: 160, motif: 'temps du cycle, mode étendu en lecture seule (A1204)' },
-    { rx: '^\\.rt-dock\\.cd \\.cdx \\.gst \\.cn-val$', val: 72, motif: 'compte d’un geste, mode étendu (A1204)' },
     { rx: '\\.pg-ttl', val: 28, motif: 'grand titre de page, large et titre d’aide (A505)' },
   ],
   /* Le cliquet du plancher (v5.0.0, A5-1) : déclarations à 11 px, ne peut que descendre. */
@@ -291,6 +287,12 @@ export const ROLES = {
   '--t-step': { famille: 'typo', dit: 'corps 17,5 — l’étape (le grand corps appartient à l’ACTE)', clair: 'corps.c175' },
   '--t-step-l': { famille: 'typo', dit: 'corps 21 — étape critique, titre de bloc', clair: 'corps.c21' },
   '--t-val': { famille: 'typo', dit: 'corps 24 — les valeurs, titres de lecture', clair: 'corps.c24' },
+  '--t-d1': { famille: 'typo', dit: 'affichage 48 — le compte d’un geste dans la Conduite', clair: 'affichage.d48' },
+  '--t-d2': { famille: 'typo', dit: 'affichage 60 — le temps du cycle au téléphone', clair: 'affichage.d60' },
+  '--t-d3': { famille: 'typo', dit: 'affichage 72 — le compte d’un geste, Conduite plein écran', clair: 'affichage.d72' },
+  '--t-d4': { famille: 'typo', dit: 'affichage 96 — le temps du cycle en Cartes sous 900 px', clair: 'affichage.d96' },
+  '--t-d5': { famille: 'typo', dit: 'affichage 120 — le temps du cycle, Conduite plein écran', clair: 'affichage.d120' },
+  '--t-d6': { famille: 'typo', dit: 'affichage 160 — le temps du cycle en Lecture seule', clair: 'affichage.d160' },
   '--g-cmd': { famille: 'typo', dit: 'glyphe de commande (‹ ⋯ ✕) dans une touche de 44 px (A13)', clair: 'corps.c175' },
   '--w-ui': { famille: 'typo', dit: 'graisse de l’interface', clair: 'graisse.w600' },
   '--w-strong': { famille: 'typo', dit: 'graisse appuyée', clair: 'graisse.w700' },

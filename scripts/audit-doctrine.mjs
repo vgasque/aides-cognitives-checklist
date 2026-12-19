@@ -7027,7 +7027,7 @@ await sec('⚡ la reprise après complication redépose sur le bloc interrompu',
   t('… en UN SEUL passage : le même revient, aucun second posté (A333)', n===1, n+' carte(s)');
   const fin=await page.evaluate(i=>{const cs=[...document.querySelectorAll('.ov-block[data-ovb]')];
     const cur=cs[cs.length-1],prev=cs[cs.length-2];
-    return {ouv:!!cur&&cur.dataset.ovb===i&&!cur.classList.contains('closed'),cx:!!prev&&!!prev.querySelector('.cx-tag')};}, av.id);
+    return {ouv:!!cur&&cur.dataset.ovb===i&&!cur.classList.contains('closed'),cx:!!prev&&!!prev.querySelector('.ov-n .bolt')/* A1473 : la carte repliée se marque par sa tuile ⚡ */};}, av.id);
   t('… ouvert, et la carte ⚡ rangée juste avant lui', fin.ouv&&fin.cx, JSON.stringify(fin));
   await page.close();
 });
