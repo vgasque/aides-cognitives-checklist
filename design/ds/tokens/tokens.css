@@ -90,7 +90,7 @@
   --g-cmd:17.5px;
   /* ─── 5. RAYONS — fermés à 4 crans, la pilule n'existe pas ──────────────────────────────
      Exception unique : les chips de filtre, où la pilule EST la forme du composant. */
-  --r-1:8px;--r-2:10px;--r-3:12px;--r-4:14px;
+  --r-interne:3px;--r-1:8px;--r-2:10px;--r-3:12px;--r-4:14px;
   --side-w:250px;   /* colonne gauche de l'accueil (planche large) : une largeur, trois lecteurs */
   /* ─── 5 bis. GRAMMAIRE DE L'ESPACE (A1355, audit design v6.48 : G4, G10, G11) — des RÔLES pris dans l'échelle fermée
      de `check-space`, qui garde les valeurs mais ne disait pas quel pas va à quoi. Deux verticales par écran de lieu :

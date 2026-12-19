@@ -36,11 +36,52 @@ const ECART = 2;
 
 /* Les écrans témoins. Peu, mais chacun porte une matière différente : ambiance et cartes (accueil), lecture d'une aide,
    matière système et registres (session), rangées groupées (Moi), et le bureau. */
+/* A1466 · Comparer le rendu effectif des familles, même si une règle locale a
+   pris le dessus sur celle que vérifie check-composants. */
+async function verifierStyle(page, e) {
+  const erreurs = await page.evaluate(temoin => {
+    const erreurs = [];
+    const rayon = getComputedStyle(document.documentElement).getPropertyValue('--r-1').trim();
+    const afficher = el => el.getClientRects().length && getComputedStyle(el).visibility === 'visible';
+    if (temoin && ![...document.querySelectorAll(temoin)].some(afficher)) erreurs.push(temoin + ' absent');
+    const controler = (selecteur, attendu) => {
+      for (const el of document.querySelectorAll(selecteur)) {
+        if (!afficher(el)) continue;
+        const css = getComputedStyle(el);
+        for (const [k,v] of Object.entries(attendu)) if (css[k] !== v)
+          erreurs.push((el.id || el.className) + ' · ' + k + ' = ' + css[k] + ' au lieu de ' + v);
+      }
+    };
+    controler('.bar .hdr-back,.bar .hdr-more,.bar .hdr-pl,.pg-top .pg-btn,.pg-top .sel-tog',
+      {borderRadius:rayon,boxShadow:'none',backgroundColor:'rgba(0, 0, 0, 0)'});
+    controler('.acct-card.acct-list,.ctg-book,.esl-grp,.eso-grp:not(.eso-rev),.ref-main .md-body,.ed-palette .ep-row,.vi-card',
+      {borderRadius:'0px',boxShadow:'none',borderLeftWidth:'0px'});
+    controler('#homeDock #q,.ctg-f,.mdb-chip,.ai-card .dlg-actions .btn', {borderRadius:rayon});
+    controler('.hv-page .sv-lieu .seg-pill', {height:'3px',borderRadius:'0px'});
+    return [...new Set(erreurs)];
+  }, e.temoin);
+  if (erreurs.length) throw new Error(e.nom + ' — ' + erreurs.join(', '));
+}
+
 const ECRANS = [
   { nom: 'accueil-tel', w: 390, h: 844, mobile: true, aller: async () => {} },
   { nom: 'aide-tel', w: 390, h: 844, mobile: true, aller: async p => { await ouvrirFiche(p, /Arrêt cardiaque/); } },
   { nom: 'session-tel', w: 390, h: 844, mobile: true, aller: async p => { await ouvrirFiche(p, /Arrêt cardiaque/); await demarrerSession(p); } },
   { nom: 'moi-tel', w: 390, h: 844, mobile: true, aller: async p => { await p.evaluate(() => document.querySelector('.tb-tab[data-tab="me"]').click()); } },
+  ...[
+    ['bibliotheque', '.ctg-f', () => { setHomeTab('biblio'); }],
+    ['suivi', '.sv-lieu .seg-btn.on', () => { setHomeTab('todo'); }],
+    ['sessions', '#sessJoin', () => { setHomeTab('sessions'); }],
+    ['protocole', '.ref-main .md-body', () => {
+      protocols.push(migrateProtocol({...blankProtocol(),id:'ptest',title:'Protocole de transfert',
+        body:'# Préparation\n\n- Vérifier les documents\n- Confirmer la destination\n\n## Transport\n\nInformation de l’équipe.'}));
+      openProtocolRead('ptest');
+    }],
+    ['edition', '.eso-grp', async () => { await openEdit(fiches[0].id); }],
+    ['ajout', '#edAddModal .ep-row', async () => { await openEdit(fiches[0].id);edAddOpen(state.draft); }],
+    ['reglages', '#iaSetModal .vi-card', () => { iaSetOpen('root'); }],
+    ['tache', '#suiviEdModal .mdb-chip', () => { suiviEdOpen({ent:fiches[0].id,k:'task'}); }],
+  ].map(([nom,temoin,ouvrir])=>({nom:nom+'-tel',temoin,w:390,h:844,mobile:true,aller:p=>p.evaluate(ouvrir)})),
   { nom: 'accueil-bureau', w: 1440, h: 900, aller: async () => {} },
   { nom: 'session-bureau', w: 1440, h: 900, aller: async p => { await ouvrirFiche(p, /Anaphyla/); await demarrerSession(p); } },
 ];
@@ -64,6 +105,7 @@ async function capturer(dossier) {
       await page.evaluate(() => { document.activeElement && document.activeElement.blur && document.activeElement.blur(); });
       await calme(page, 1200);
       await page.evaluate(() => document.fonts && document.fonts.ready);
+      await verifierStyle(page,e);
       const nom = `${e.nom}-${th === 'light' ? 'clair' : 'sombre'}.png`;
       /* Stabilité : on reprend jusqu'à deux captures identiques de suite (une transition, une ligne qui arrive). */
       let png = await page.screenshot({ animations: 'disabled', caret: 'hide' });

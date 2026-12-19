@@ -120,7 +120,7 @@
   --g-cmd:17.5px;
   /* ─── 5. RAYONS — fermés à 4 crans, la pilule n'existe pas ──────────────────────────────
      Exception unique : les chips de filtre, où la pilule EST la forme du composant. */
-  --r-1:8px;--r-2:10px;--r-3:12px;--r-4:14px;
+  --r-interne:3px;--r-1:8px;--r-2:10px;--r-3:12px;--r-4:14px;
   --side-w:250px;   /* colonne gauche de l'accueil (planche large) : une largeur, trois lecteurs */
   /* ─── 5 bis. GRAMMAIRE DE L'ESPACE (A1355, audit design v6.48 : G4, G10, G11) — des RÔLES pris dans l'échelle fermée
      de `check-space`, qui garde les valeurs mais ne disait pas quel pas va à quoi. Deux verticales par écran de lieu :
@@ -647,7 +647,7 @@
   .hdr-acts{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 1 auto;min-width:0}
 
   /* Boutons de la rangée principale (V5). Retour : vues internes (fiche, protocole, éditeurs). */
-  .hdr-back{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:40px;min-height:40px;padding:0 10px 0 6px;margin-left:0;background:var(--work);border:1px solid var(--work-line);box-shadow:var(--shadow-work);border-radius:var(--r-4);color:var(--ink);font-family:inherit;font-size:var(--t-item);font-weight:700;cursor:pointer;flex:none;max-width:40vw}
+  .hdr-back{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:40px;min-height:40px;padding:0 10px 0 6px;margin-left:0;background:var(--work);border:1px solid var(--work-line);box-shadow:var(--shadow-work);border-radius:var(--r-1);color:var(--ink);font-family:inherit;font-size:var(--t-item);font-weight:700;cursor:pointer;flex:none;max-width:40vw}
   /* ⚠ CIBLE DE 44 px, PAR HALO (audit design v5.0.0). Mesuré : 31 × 40 px avec un halo de 4 →
      39 px de cible effective, sous les 44 que la doctrine impose en crise et que HIG demande
      partout. Le halo passe à 7 px : 45 × 54, donc 45 de côté utile — et la BOÎTE ne change pas
@@ -671,7 +671,7 @@
      même hauteur que les autres boutons de l'en-tête »). 36 px de dessin, 44 de cible par le
      halo — trois objets voisins qui ne s'alignent ni en haut ni en bas se lisent comme trois
      objets sans rapport. */
-  .hdr-new{display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 14px;border:0;border-radius:var(--r-2);background:none;color:var(--ink-2);font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer;flex:none}
+  .hdr-new{display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 14px;border:0;border-radius:var(--r-1);background:none;color:var(--ink-2);font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer;flex:none}
   /* ⚠ UN SEUL SURVOL POUR TOUTE LA BARRE (v5.6, signalé à l'usage : « les boutons ne sont pas
      harmonisés — soit fond bleu, soit fond noir au hover »). Il y en avait QUATRE différents
      pour quatre boutons voisins : `--amb-2` (Créer), `--primary-100` (Thème — et une règle
@@ -682,7 +682,7 @@
   :is(.hdr-new,.hdr-more,.hdr-back):hover{background:var(--amb-2)}
   body.view-home .hdr-new:hover{background:var(--line)}   /* A1349 : posé sur la page, un cran de plus (1,07 → 1,18) */
   /* (`.hdr-theme`, le raccourci de thème de l'en-tête, est purgé — A1002.) */
-  .hdr-pl{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:1px solid var(--work-line);border-radius:999px;
+  .hdr-pl{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:1px solid var(--work-line);border-radius:var(--r-1);
     background:var(--work);box-shadow:var(--shadow-work);font:inherit;font-size:var(--t-item);font-weight:600;color:var(--ink);cursor:pointer;flex:none}
   .hdr-pl[hidden]{display:none}
   /* A520 : au téléphone, avant la session, le bouton de l'en-tête (« Tout voir », A977) prend la place de la catégorie dans le sur-titre — elle est dite
@@ -707,7 +707,7 @@
      JAMAIS d'action destructive ici (Supprimer reste dans l'éditeur). ⚠ 36 px de DESSIN comme ses
      voisins, 44 de CIBLE par le halo — sur une rangée de glyphes, le plus gros se lit comme le
      plus important. Détail : doctrine-css.md C13. */
-  .hdr-more{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--work-line);border-radius:var(--r-4);background:var(--work);box-shadow:var(--shadow-work);color:var(--ink);cursor:pointer;flex:none;position:relative}
+  .hdr-more{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--work-line);border-radius:var(--r-1);background:var(--work);box-shadow:var(--shadow-work);color:var(--ink);cursor:pointer;flex:none;position:relative}
   .hdr-more::after{content:"";position:absolute;inset:-3px}   /* pastille bordée : le halo part du padding-box, 3 px = 2 hors du dessin, cible 44 */
   .hdr-more[hidden]{display:none}
   .hdr-more:focus-visible{outline:2px solid var(--act);outline-offset:2px}
@@ -756,7 +756,7 @@
   .mm-row.danger .mm-ic{color:currentColor}
   .mm-row.danger:hover{background:color-mix(in srgb,var(--crit) 8%,transparent)}
   /* SPEC §5 (éditeurs) : actions dans l'EN-TÊTE — Aperçu (tonal) + Enregistrer (rempli, à droite). */
-  .hdr-act2{display:inline-flex;align-items:center;height:40px;padding:0 14px;border:0;border-radius:14px;background:var(--primary-soft);color:var(--act);font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer;flex:none}
+  .hdr-act2{display:inline-flex;align-items:center;height:40px;padding:0 14px;border:0;border-radius:var(--r-1);background:var(--primary-soft);color:var(--act);font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer;flex:none}
   .hdr-act2:hover{background:var(--primary-100)}
   /* K5 (v4.72.0) — L'ÉTAT D'ENREGISTREMENT, à la place du bouton qui le demandait. Encre douce :
      c'est une CONFIRMATION passive, elle ne réclame rien et ne doit pas tirer l'œil ; seul
@@ -778,7 +778,7 @@
   .hdr-rev.court .hr-w{display:none}   /* A933 : la rangée ne tient pas — l'icône neutre remplace le mot (hdrRevFit) */
   /* Le « ↶ » de l'anneau d'annulation : gabarit des contrôles de barre (36 px + halo pour la cible
      de 44), encre douce — c'est un recours, pas une action primaire. */
-  .hdr-undo{flex:none;position:relative;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:14px;background:var(--amb-2);color:var(--ink);cursor:pointer}
+  .hdr-undo{flex:none;position:relative;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:var(--r-1);background:var(--amb-2);color:var(--ink);cursor:pointer}
   .hdr-undo::after{content:"";position:absolute;inset:-4px}
   .hdr-undo:hover{background:var(--amb-2)}
   .hdr-undo:focus-visible{outline:2px solid var(--act);outline-offset:2px}
@@ -827,7 +827,7 @@
   /* LA RECHERCHE EST UNE CARTE DE TRAVAIL (maquette 1a) : c'est l'objet par lequel on ENTRE dans
      la bibliothèque, et la matière le dit — blanc, filet fin, l'ombre unique. En creux gris, elle
      se lisait comme une zone désactivée posée sur un fond de la même famille. */
-  .hdr-search input{width:100%;padding:12px 32px 12px 32px;border:1px solid var(--ctl-line);border-radius:var(--r-3);background:var(--work);color:var(--ink);font-size:var(--t-item);box-shadow:var(--shadow-work);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hdr-search input{width:100%;padding:12px 32px 12px 32px;border:1px solid var(--ctl-line);border-radius:var(--r-1);background:var(--work);color:var(--ink);font-size:var(--t-item);box-shadow:var(--shadow-work);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* Le placeholder garde sa phrase entière (décision utilisateur) : quand la place manque, il
      s'ELLIPSE au lieu de se couper en plein mot (défaut mesuré à 390 px). */
   .hdr-search input::placeholder{text-overflow:ellipsis}
@@ -953,7 +953,7 @@
   /* A429 (P4) : les filtres posés en PUCES sous la ligne de compte — bleu : un état actif, jamais un registre de
      danger (règle 8). Cibles de 32 px (règle 9) ; la croix a sa propre cible. */
   .af-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
-  .af-chip{display:inline-flex;align-items:center;min-height:32px;border-radius:999px;background:var(--primary-soft);border:1px solid var(--primary-200);color:var(--act);max-width:100%}
+  .af-chip{display:inline-flex;align-items:center;min-height:32px;border-radius:var(--r-1);background:var(--primary-soft);border:1px solid var(--primary-200);color:var(--act);max-width:100%}
   .af-l{display:inline-flex;align-items:center;gap:6px;min-height:32px;min-width:0;padding:0 4px 0 12px;border:0;background:none;color:inherit;font:inherit;font-size:var(--t-body);font-weight:600;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .af-l b{font-weight:800}
   .af-x{flex:none;width:32px;height:32px;border:0;border-radius:999px;background:none;color:inherit;font:inherit;font-size:var(--t-step);line-height:1;cursor:pointer}
@@ -980,7 +980,7 @@
   .af-all{margin-left:4px;min-height:32px}
   /* A423 : capsule (pleinement arrondie, comme le cercle voisin) et ombre de flottaison ; la nuit, sans
      ombre, le contour --ctl-line (3:1) borde les deux commandes, qui passent sur des cartes de leur teinte. */
-  #homeDock .hdr-search input{border-radius:999px;box-shadow:var(--shadow-float)}
+  #homeDock .hdr-search input{border-radius:var(--r-1);box-shadow:none}
   @media (max-width:779.98px) and (orientation:portrait), (max-width:779.98px) and (min-height:500px){
     #homeDock .hdr-search input{padding-left:40px}
     #homeDock .hdr-search .srch-box>svg{left:16px}
@@ -1081,7 +1081,7 @@
   html.tabnav body.view-home header.bar{z-index:auto}
   html.tabnav body.view-home #homeDock .hdr-search{flex:1 1 100%}
   html.tabnav body.view-home #homeDock .dock-filt{order:2;flex:1 1 100%}
-  html.tabnav body.view-home #homeDock .hdr-search input{border-radius:var(--r-3);box-shadow:none}
+  html.tabnav body.view-home #homeDock .hdr-search input{border-radius:var(--r-1);box-shadow:none}
   .hm-slot{height:44px;margin:0 0 16px}
   .pg-pick+.hm-slot{margin-top:12px}
   html.tabnav body.view-home .tab-bar:not([hidden]){position:fixed;z-index:20;display:flex;align-items:center;gap:10px;
@@ -2280,7 +2280,7 @@
   body:not(.view-home) .sys-banner{display:none}
   .search{flex:1;position:relative;display:flex;align-items:center}
   .search svg{position:absolute;left:12px;color:var(--ink-2);pointer-events:none}
-  .search input{width:100%;padding:10px 12px 10px 40px;border:1px solid var(--ctl-line);border-radius:var(--r-3);background:var(--work);color:var(--ink)}
+  .search input{width:100%;padding:10px 12px 10px 40px;border:1px solid var(--ctl-line);border-radius:var(--r-1);background:var(--work);color:var(--ink)}
   .search input:focus{outline:2px solid var(--act);border-color:transparent}
   /* Une seule ligne défilable horizontalement -> vue d'ensemble sans allonger la page.
      Padding vertical (compensé par les marges) : héberge le HALO de tap des pastilles (::after
@@ -2295,10 +2295,10 @@
      (≈ 1,6:1), pas une limite de composant : le 3:1 est le rôle de --ctl-line (A662). */
   /* `.scopebtn` (chips TYPE de la feuille de filtres) partage la grammaire : son habillage
      propre est parti avec la purge de `.scopebar` (v5.18) — même famille, même recette. */
-  .catchip,.scopebtn{display:inline-flex;align-items:center;gap:6px;min-height:32px;border:1px solid var(--line-strong);background:var(--work);padding:0 12px;border-radius:999px;font-size:var(--t-body);font-weight:600;cursor:pointer;transition:background var(--dur-1) var(--ease-out),border-color var(--dur-1) var(--ease-out),color var(--dur-1) var(--ease-out);color:var(--ink)}
+  .catchip,.scopebtn,.ctg-f,.mdb-chip{font-family:inherit;display:inline-flex;align-items:center;gap:6px;min-height:32px;border:1px solid var(--ctl-line);background:var(--amb);padding:0 12px;border-radius:var(--r-1);font-size:var(--t-body);font-weight:600;cursor:pointer;transition:background var(--dur-1) var(--ease-out),border-color var(--dur-1) var(--ease-out),color var(--dur-1) var(--ease-out);color:var(--ink)}
   /* Zone de tap >= 44px sans grossir la pastille (halo cliquable, même technique que #cbTimers
      et .tag.todo) : pastilles filtrées/choisies au pouce en mobile, tap fréquent (HIG/MD3). */
-  .catchip,.scopebtn{position:relative}   /* A1293 : une puce de filtre, un dessin — 32 px, 13,5/600, pilule (comme `.ctg-f` des Bibliothèques) */
+  .catchip,.scopebtn{position:relative}   /* A1293 : une puce de filtre, un dessin — 32 px, 13,5/600, rayon 8 (comme `.ctg-f` des Bibliothèques) */
   :is(.catchip,.scopebtn)::after{content:"";position:absolute;inset:-4px -2px}
   :is(.catchip,.scopebtn):not(.on):hover{border-color:var(--line-strong);background:var(--amb-2)}
   :is(.catchip,.scopebtn).on{background:var(--act);color:var(--on-primary);border-color:var(--act);font-weight:700}
@@ -2535,7 +2535,7 @@
      666 visibles, sans fondu — « Co » au bord, deux sections hors champ. Huit pastilles tiennent sur deux lignes. */
   .ed-secs{position:sticky;top:var(--stick-top,60px);z-index:5;display:flex;flex-wrap:wrap;gap:6px;
     margin:0 0 12px;padding:8px 0;background:var(--amb);border-bottom:1px solid var(--line)}
-  .ed-secs [data-edsecs]{flex:none;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--work);
+  .ed-secs [data-edsecs]{flex:none;min-height:32px;padding:0 12px;border-radius:var(--r-1);border:1px solid var(--line-strong);background:var(--work);
     font-family:inherit;font-size:var(--t-body);font-weight:700;color:var(--ink);white-space:nowrap;cursor:pointer;touch-action:manipulation}
   .ed-secs [data-edsecs].on{background:var(--act);border-color:var(--act);color:var(--on-primary)}
   .ed-secs [data-edsecs]:focus-visible{outline:2px solid var(--act);outline-offset:2px}
@@ -2612,7 +2612,7 @@
      Il pousse à droite : le groupement reste à sa place apprise, et rien ne bouge quand la
      sélection s'ouvre ou se ferme. */
   /* v5.30.1 : « Affichage » et « Sélectionner » sont voisins — UN dessin de bouton (matière .btn, 40 px, 13,5/700). */
-  .sel-tog,.rang-btn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid transparent;border-radius:var(--r-3);background:var(--amb-2);box-shadow:none;color:var(--ink);font-family:inherit;font-size:var(--t-body);font-weight:700;white-space:nowrap;cursor:pointer}
+  .sel-tog,.rang-btn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid transparent;border-radius:var(--r-1);background:var(--amb-2);box-shadow:none;color:var(--ink);font-family:inherit;font-size:var(--t-body);font-weight:700;white-space:nowrap;cursor:pointer}
   .sel-tog{margin-left:auto}
   .sel-tog:hover{background:var(--amb-2)}
   .sel-tog:focus-visible{outline:2px solid var(--act);outline-offset:2px}
@@ -3136,8 +3136,6 @@
   html:is(.tabnav,.zw900) .ctg-fs::-webkit-scrollbar{display:none}
   html:is(.tabnav,.zw900) .ctg-fs>*{flex:none}
   html.tabnav .ctg-fs{margin-inline:-18px;padding-inline:18px;scroll-padding-inline:18px}
-  .ctg-f{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid var(--ctl-line);border-radius:999px;
-    background:var(--work);font:inherit;font-size:var(--t-body);font-weight:600;color:var(--ink);cursor:pointer}
   .ctg-f.on{border-color:var(--act);background:var(--primary-soft);color:var(--act)}
   .ctg-f svg{transform:rotate(90deg)}
   .ctg-f:focus-visible{outline:2px solid var(--act);outline-offset:2px}
@@ -3470,7 +3468,7 @@
   .notes-block .block-h{margin-bottom:8px}
   /* ══ A613 — LE SUIVI ══ Aucune couleur nouvelle : « D'abord » en gras (pas en rouge, règle 8), l'équipe au bleu
      de l'action (elle nomme une bibliothèque), le perso en gris ; l'échéance garde son △. */
-  .su-blk{margin:24px 0 6px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--work)}
+  .su-blk{margin:24px 0 6px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-1);background:var(--work)}
   #editSide .su-blk{margin:16px 0}
   /* A615 : la pastille de la ligne d'état — contour bleu (l'action), discrète, 32 px ; la feuille sans second titre. */
   .su-pill{display:inline-flex;align-items:center;gap:4px;min-height:32px;margin-left:8px;padding:0 10px;border:1px solid var(--act);border-radius:999px;background:var(--work);color:var(--act);font:inherit;font-size:var(--t-meta);font-weight:700;line-height:1;vertical-align:middle;cursor:pointer}
@@ -3542,7 +3540,7 @@
   #suiviEdModal textarea{resize:vertical;line-height:1.45}
   .su-bar{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 16px}
   .su-gh{margin:16px 4px 6px;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}.su-gh.p1{font-weight:800;color:var(--ink)}
-  .su-card{margin:0 0 12px;padding:4px 14px;border-radius:var(--r-3);background:var(--work)}
+  .su-card{margin:0 0 12px;padding:4px 14px;border-radius:var(--r-1);background:var(--work)}
   .su-card-h{display:flex;align-items:flex-start;gap:12px;padding:10px 0 6px}
   .su-card-h>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
   /* A851 — « À FAIRE » PAR URGENCE. `.su-val` : le △ d'une validation échue, dans la colonne des cases (32 px, même axe
@@ -3711,7 +3709,7 @@
   /* A864-A869 — la reprise d'après les maquettes. LA CARTE À RANGÉES (`.vi-card`) : un bord, des rangées de 52 px séparées
      d'un filet ; une rangée porte un interrupteur, une valeur à droite (`.vi-val`), ou un chevron quand elle mène
      ailleurs (`.vi-nav`). Les rubriques d'une relecture ou d'une lecture (`.ia-sec`) vivent dans la même carte. */
-  .vi-card{margin:0 0 12px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--work)}
+  .vi-card{margin:0 0 12px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-1);background:var(--work)}
   .vi-row{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 0}
   .vi-nav{width:100%;margin:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
   .vi-nav:focus-visible{border-radius:var(--r-2)}
@@ -6004,7 +6002,7 @@
   .field .lab-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
   .field .lab-row>label{display:block;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}   /* A531 */
   .field .hint{font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink-2);font-size:var(--t-meta)}
-  .field input[type=text],.field textarea,.field select{width:100%;min-height:44px;padding:8px 14px;border:1.5px solid var(--ctl-line);border-radius:var(--r-3);background:var(--amb-2);color:var(--ink)}
+  .field input[type=text],.field textarea,.field select{width:100%;min-height:44px;padding:8px 14px;border:1.5px solid var(--ctl-line);border-radius:var(--r-1);background:var(--amb-2);color:var(--ink)}
   .field .ed-title-in{min-height:52px;font-size:var(--t-step);font-weight:700}
   .field input:focus,.field textarea:focus,.field select:focus{outline:2px solid var(--act);border-color:transparent}
   .field input[type=text].val-bad,.field input[type=text].val-bad:focus{border-color:var(--crit)}   /* A660 : date de validation non comprise — la classe était posée sans règle */
@@ -6088,11 +6086,11 @@
      divulgation progressive, coût visuel constant quel que soit le nombre de catégories.
      (Remplace l'ancienne rangée .catpick/.catpill de toutes les catégories.) ----- */
   .cat-picker{position:relative;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-  .cat-chip-selected{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--catcol) 14%,transparent);border:1.5px solid var(--catcol);color:var(--catcol);font-family:inherit;font-size:var(--t-meta);font-weight:700;cursor:pointer}
+  .cat-chip-selected{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:var(--r-1);background:color-mix(in srgb,var(--catcol) 14%,transparent);border:1.5px solid var(--catcol);color:var(--catcol);font-family:inherit;font-size:var(--t-meta);font-weight:700;cursor:pointer}
   [data-theme="dark"] .cat-chip-selected{color:color-mix(in srgb,var(--catcol) 60%,var(--ink))}   /* contraste texte en sombre */
   .cat-chip-selected.none{background:transparent;border-color:var(--line-strong);color:var(--ink-2)}
   .cat-chip-selected.coll{--catcol:var(--ink-2)}   /* A496 : un rangement personnel n'a pas de registre — neutre, le signet dit le reste */
-  .cat-chip-other{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line-strong);background:transparent;color:var(--ink-2);font-family:inherit;font-size:var(--t-meta);font-weight:700;cursor:pointer}
+  .cat-chip-other{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:var(--r-1);border:1.5px solid var(--line-strong);background:transparent;color:var(--ink-2);font-family:inherit;font-size:var(--t-meta);font-weight:700;cursor:pointer}
   .cat-chip-other:hover,.cat-chip-selected:hover{filter:brightness(.97)}
   /* Menu ancré (même patron que le menu ⋯) : rangées 44px pastille + nom + ✓ sur la courante.
      overscroll-behavior:contain (v4.4.4) : arrivé en butée de liste, le glissement ne « fuit »
@@ -6250,7 +6248,7 @@
      encre/fond fixes (--qr-ink), bordure = zone de silence. Détail : doctrine-css.md C87. */
   .qr{display:block;width:240px;height:240px;max-width:100%;border-radius:8px;border:1px solid var(--line)}
   .flow-zoom{display:flex;align-items:center;gap:6px;margin-bottom:6px}
-  .fz,.sv-zb,.rt-fnav .mini{border:1px solid var(--work-line);background:var(--work);box-shadow:var(--shadow-work);color:var(--ink);min-width:40px;height:40px;min-height:40px;padding:0 12px;border-radius:var(--r-3);font-family:inherit;font-size:var(--t-body);font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}   /* A376 : une seule barre d'outils (Schéma, Page, plein écran, ‹ › des recherches), sur la matière de travail v5.30, M 40 */
+  .fz,.sv-zb,.rt-fnav .mini{border:1px solid var(--work-line);background:var(--work);box-shadow:var(--shadow-work);color:var(--ink);min-width:40px;height:40px;min-height:40px;padding:0 12px;border-radius:var(--r-1);font-family:inherit;font-size:var(--t-body);font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}   /* A376 : une seule barre d'outils (Schéma, Page, plein écran, ‹ › des recherches), sur la matière de travail v5.30, M 40 */
   .fz:hover,.sv-zb:hover,.rt-fnav .mini:hover{background:var(--amb-2)}.fz-r{width:auto}
   .fz,.sv-zb{position:relative}.fz::after,.sv-zb::after{content:"";position:absolute;inset:-3px}   /* A376 : M 40 + halo = cible 44, la feuille Plan et le schéma vivent en session (règle 9) ; A575 : −3, le ::after part de la boîte de REMPLISSAGE (bordure 1 px) — −2 ne donnait que 42 */
   .rt-fnav .mini{min-width:44px;height:44px;min-height:44px}   /* A376 : les ‹ › d'une recherche sont les compagnons d'un champ de 44 — même hauteur (L) */
@@ -6282,7 +6280,7 @@
   .blk .blk-top textarea[data-bf="title"]:focus{background:var(--amb-2);border-color:var(--act);outline:none;box-shadow:0 0 0 3px var(--primary-100)}
   /* Le CHAPEAU d'édition reprend le cadre rouge de `.forget-strip`, au trait près. */
   /* v5.30 (maquette v5) : le chapeau d'édition est une carte blanche à badge « ! » (dessin de .fh-ic.crit), plus un cadre rouge. */
-  .ed-forget{background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);box-shadow:var(--shadow-work);padding:10px 12px;margin-bottom:16px}
+  .ed-forget{background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-1);box-shadow:var(--shadow-work);padding:10px 12px;margin-bottom:16px}
   .ed-forget>label{display:flex;align-items:center;gap:12px;font-size:var(--t-item);font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);margin-bottom:8px;min-height:36px}
   .ed-forget>label::before{content:"!";flex:none;width:26px;height:26px;border-radius:var(--r-1);display:grid;place-items:center;font-size:var(--t-body);font-weight:800;line-height:1;background:var(--crit-soft);color:var(--crit)}
   .ed-forget>label{flex-wrap:wrap}
@@ -6788,7 +6786,7 @@
   .sst-pl{margin:8px 0 6px;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
   .sst-pl:not(:first-child){margin-top:16px}   /* « puis » collait au compteur choisi au-dessus */
   .sst-cs,.sst-add{display:flex;flex-wrap:wrap;gap:8px}
-  .sst-c{min-height:32px;padding:4px 12px;border:0;border-radius:999px;background:var(--work);box-shadow:inset 0 0 0 1px var(--line);font-family:inherit;font-size:var(--t-body);font-weight:700;color:var(--ink);cursor:pointer}
+  .sst-c{min-height:32px;padding:4px 12px;border:0;border-radius:var(--r-1);background:var(--work);box-shadow:inset 0 0 0 1px var(--line);font-family:inherit;font-size:var(--t-body);font-weight:700;color:var(--ink);cursor:pointer}
   .sst-c:hover{color:var(--act)}
   .sst-c.on{background:var(--act);box-shadow:none;color:var(--on-primary)}
   .sst-c[aria-disabled="true"]{color:var(--ink-2);cursor:default}
@@ -7064,7 +7062,7 @@
   .imgrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.imgrow img{height:54px;border-radius:8px;border:1px solid var(--line)}
   /* v5.30 (maquette v5) : un bouton est une pièce de TRAVAIL (blanc, filet, ombre courte) ; le
      primaire est l'action bleue pleine, sans ombre — comme « Démarrer » et « Reprendre ». */
-  .btn{padding:10px 16px;border-radius:var(--r-3);font-size:var(--t-item);font-weight:700;border:1px solid var(--work-line);background:var(--work);color:var(--ink);box-shadow:var(--shadow-work);transition:background var(--dur-1) var(--ease-out),border-color var(--dur-1) var(--ease-out),box-shadow var(--dur-1) var(--ease-out),transform var(--dur-1) var(--ease-out);display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+  .btn{padding:10px 16px;border-radius:var(--r-1);font-size:var(--t-item);font-weight:600;border:1px solid var(--line-strong);background:var(--work);color:var(--ink);box-shadow:none;transition:background var(--dur-1) var(--ease-out),border-color var(--dur-1) var(--ease-out),box-shadow var(--dur-1) var(--ease-out),transform var(--dur-1) var(--ease-out);display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
   .btn:active{transform:translateY(1px)}
   /* A1331 — UN VOCABULAIRE D'APPUI (étend A1220 aux contrôles qu'il ne couvrait pas, avec la teinte du survol d'A914) :
      49 contrôles sur 100 ne changeaient rien sous le pouce, et le seul retour était le flash cyan du navigateur — un
@@ -8105,7 +8103,7 @@
   .sync-chip.busy{color:var(--warn);background:var(--warn-soft)}
   .sync-chip.err,.sync-chip.rejected{color:var(--crit);background:var(--crit-soft);cursor:pointer}
   .sync-chip.pending{color:var(--warn);background:var(--warn-soft);cursor:pointer}
-  .auth-field{width:100%;padding:10px 12px;border:1.5px solid var(--ctl-line);border-radius:var(--r-3);background:var(--amb-2);color:var(--ink);font-size:16px;margin:6px 0}
+  .auth-field{width:100%;padding:10px 12px;border:1.5px solid var(--ctl-line);border-radius:var(--r-1);background:var(--amb-2);color:var(--ink);font-size:16px;margin:6px 0}
   .auth-msg{font-size:var(--t-body);margin:8px 0 0;min-height:18px}
   .auth-msg.err{color:var(--crit)}.auth-msg.ok{color:var(--act)}
   /* Fenêtre Compte */
@@ -8154,7 +8152,7 @@
   .set-row:has(>.accent-row){padding-block:8px}
   /* A1396 — DES RÉGLAGES GROUPÉS : une carte, des rangées à filets (la carte de chaque réglage, à 12 px d'écart, se lisait
      comme autant de fiches). La rangée perd sa carte ; la marge et le filet passent au groupe. */
-  .set-grp{margin-bottom:var(--gap-lie);background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);box-shadow:var(--shadow-work);overflow:hidden}
+  .set-grp{margin-bottom:var(--gap-lie);background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-1);box-shadow:var(--shadow-work);overflow:hidden}
   .set-grp>.set-row{margin:0;border:0;border-radius:0;box-shadow:none;background:none}
   .set-grp>.set-row+.set-row{border-top:1px solid var(--work-line)}
   .auth-card-in{display:flex;align-items:center;gap:12px;margin-bottom:4px}
@@ -8230,7 +8228,7 @@
   .adm-title{margin:0 0 2px;font-size:var(--t-step);font-weight:800}
   .adm-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px;padding:0 4px}
   .adm-when{font-size:var(--t-meta);color:var(--ink-2)}
-  .adm-calm{display:flex;align-items:center;gap:10px;min-height:48px;margin:0;padding:0 14px;border:1px dashed var(--line-strong);border-radius:var(--r-4);font-size:var(--t-body);color:var(--ink-2)}
+  .adm-calm{display:flex;align-items:center;gap:10px;min-height:48px;margin:0;padding:0 14px;border:1px dashed var(--line-strong);border-radius:var(--r-1);font-size:var(--t-body);color:var(--ink-2)}
   /* Une demande : les gestes au bout de la ligne quand la place le permet, dessous sinon — un `flex-wrap`,
      donc la largeur RENDUE décide (zoom compris, règle 10), sans palier. */
   .adm-tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 0}
@@ -8303,7 +8301,7 @@
   .adm-radio .adm-lb{font-weight:700}
   .adm-radio .adm-st{margin-top:2px}
   .adm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:0 0 8px}
-  .adm-kpi{display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);box-shadow:var(--shadow-work)}
+  .adm-kpi{display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-1);box-shadow:var(--shadow-work)}
   .adm-kv{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:var(--t-val);font-weight:600;letter-spacing:-.02em;color:var(--ink)}
   .adm-live{width:8px;height:8px;border-radius:50%;background:var(--ok)}
   .adm-kl{font-size:var(--t-meta);color:var(--ink-2)}
@@ -8457,7 +8455,7 @@
   .btn:disabled{opacity:var(--op-off);cursor:not-allowed}.btn.danger:disabled:hover{background:var(--crit-soft)}
   /* Explication « où sont mes fiches ? » */
   .storage-gauge[role=button]:hover{text-decoration:underline}
-  .stg-card{background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);box-shadow:var(--shadow-work);padding:12px 14px;margin-bottom:12px}
+  .stg-card{background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-1);box-shadow:var(--shadow-work);padding:12px 14px;margin-bottom:12px}
   /* A1165 (audit design, F7 ; règle 8) : les deux cartes sont NEUTRES — le fond rosé permanent de « Sur cet appareil » mettait
      du rouge sur ce qui ne tue pas et n'est pas une alarme, le bleu de « En ligne » en faisait une action. L'avertissement
      garde son registre, celui du risque de se tromper : ambre, avec son glyphe △. `.stg-local`/`.stg-cloud` purgées. */
@@ -8661,7 +8659,7 @@
   .pp-sc-lead{margin:4px 0 16px;font-size:var(--t-body);line-height:1.45;color:var(--ink-2)}
   .pp-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}   /* A712 : selon la place RÉELLE de la colonne — à 130 % sur tablette, deux tuiles de 137 px débordaient */
   html.zw430 .pp-tiles{grid-template-columns:minmax(0,1fr)}
-  .pp-tile{display:flex;gap:12px;align-items:flex-start;min-height:64px;padding:14px 16px;border:1.5px solid var(--ctl-line);border-radius:var(--r-3);background:var(--work);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .pp-tile{display:flex;gap:12px;align-items:flex-start;min-height:64px;padding:14px 16px;border:1.5px solid var(--ctl-line);border-radius:var(--r-1);background:var(--work);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
   .pp-tile.on{border:2px solid var(--act);background:var(--primary-soft);color:var(--act)}
   .pp-dot{flex:none;margin-top:1px;width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2px solid var(--ctl-line);background:var(--work)}
   .pp-tile.on .pp-dot{border-color:var(--act);background:var(--act);box-shadow:inset 0 0 0 3px var(--primary-soft)}
@@ -9668,7 +9666,7 @@
   .wl-p2{font-size:var(--t-item)}
   .wl-p strong{color:var(--ink)}
   .wl-act{display:flex;flex-direction:column;gap:10px;margin-top:20px}
-  .wl-btn{min-height:56px;border-radius:var(--r-4);font-size:var(--t-step);font-weight:800;box-shadow:var(--shadow-cur)}
+  .wl-btn{min-height:56px;border-radius:var(--r-1);font-size:var(--t-step);font-weight:800;box-shadow:var(--shadow-cur)}
   .wl-sec{min-height:56px;background:var(--work);border:1px solid var(--work-line);color:var(--ink);font-weight:700;box-shadow:var(--shadow-up)}
   .wl-links{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;color:var(--ink-2);font-size:var(--t-item)}
   /* A908 : la porte « Me connecter » porte sa précision sur une seconde ligne, sans changer la hauteur de 56 px. */
@@ -9719,11 +9717,11 @@
      écart 2 px — la même pastille partout (thème, texte, format, statut, feuille Affichage). Le
      `:has` réserve la piste au segmenté à pastille : les tuiles de la capsule partagent la classe. */
   .seg{position:relative;display:grid;grid-template-columns:repeat(var(--seg-n,2),1fr);gap:var(--seg-gap,2px);--seg-gap:2px}
-  .seg:has(>.seg-pill){padding:4px;border-radius:var(--r-3);background:var(--amb-2)}
+  .seg:has(>.seg-pill){padding:4px;border-radius:var(--r-1);background:var(--amb-2)}
   .seg-pill{position:absolute;top:4px;bottom:4px;left:4px;
     width:calc((100% - 8px - (var(--seg-n,2) - 1) * var(--seg-gap,2px)) / var(--seg-n,2));
     transform:translateX(calc(var(--seg-i,0) * (100% + var(--seg-gap,2px))));
-    background:var(--work);border:1px solid var(--work-line);box-shadow:var(--shadow-work);border-radius:var(--r-1);transition:transform var(--dur-3) var(--ease-pop);pointer-events:none}   /* A1346 : concentrique — 12 du contenant moins 4 de rembourrage */
+    background:var(--work);border:1px solid var(--work-line);box-shadow:none;border-radius:var(--r-interne);transition:transform var(--dur-3) var(--ease-pop);pointer-events:none}   /* A1466 : rayon intérieur du sélecteur compact */
   .seg.i1 .seg-pill{transform:translateX(calc(100% + var(--seg-gap,2px)))}
   .seg-btn{min-width:0;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:var(--r-2);border:0;background:none;font-family:inherit;font-size:var(--t-body);font-weight:700;color:var(--ink-2);cursor:pointer;transition:color var(--dur-3) var(--ease-out)}
   .seg-btn.on{color:var(--ink)}   /* graisse CONSTANTE (v4.29.0) : le mot ne bouge pas */
@@ -10003,7 +10001,7 @@
     /* Maquette : en large, le champ est une barre de VOLET (rayon de composant, hauteur de
        rangée, raccourci ⌘K affiché) — la pilule est la forme du POUCE, pas du clavier. */
     /* v5.30 : 40 px, la hauteur des pastilles de la rangée — l'en-tête garde 60 px accueil et lecture. */
-    body.view-home #homeDock .hdr-search input{border-radius:var(--r-3);height:40px;min-height:0;padding-top:0;padding-bottom:0;padding-right:72px;box-shadow:none}
+    body.view-home #homeDock .hdr-search input{border-radius:var(--r-1);height:40px;min-height:0;padding-top:0;padding-bottom:0;padding-right:72px;box-shadow:none}
     body.view-home #homeDock .dock-kbd{display:inline-flex}
     /* … mais il s'efface dès qu'on entre dans le champ ou qu'un texte y vit (la croix prend sa
        place) : le raccourci est une INVITE, pas un meuble. */
@@ -10209,7 +10207,7 @@
      garder aurait laissé une seconde grammaire à tenir à jour pour zéro information nouvelle,
      exactement la dette que la v4.31.1 a payée au prix fort. */
   .ep-h{font-size:var(--t-body);font-weight:600;color:var(--ink-2);margin:0 0 8px}   /* A531 */
-  .ep-card{border:1px solid var(--line);border-radius:var(--r-4);background:var(--amb);overflow:hidden;box-shadow:var(--shadow-work)}
+  .ep-card{border:1px solid var(--line);border-radius:var(--r-1);background:var(--amb);overflow:hidden;box-shadow:var(--shadow-work)}
   .ep-empty{font-size:var(--t-meta);color:var(--ink-2);text-align:center;padding:10px 0}
   .ep-card.ep-md{background:var(--work);padding:12px 14px;font-size:var(--t-meta)}
   .ep-pttl{font-size:var(--t-body);font-weight:800;margin-bottom:8px}
@@ -10794,8 +10792,6 @@
   html.zw560 .md-live .ml-x{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}   /* lu, pas affiché */
   /* A548 : réglages du bloc ouvert, poignée de glisser (pointeur fin), ligne de dépôt. */
   .mdb-tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
-  .mdb-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid var(--line-strong);border-radius:999px;
-    background:var(--work);font:inherit;font-size:var(--t-body);font-weight:700;color:var(--ink);cursor:pointer}
   .mdb-chip.on{border-color:var(--act);background:var(--primary-soft);color:var(--act)}   /* A884 : rétablie — purgée en v5.166 (A844) avec les pastilles du bloc ouvert, alors que le suivi, « À faire » et la veille l'émettent toujours ; gardée par `check-classes` (un état émis a sa règle) */
   .mdb-chip:focus-visible{outline:2px solid var(--act);outline-offset:2px}
   .mdb-chip svg{width:14px;height:14px}
@@ -12425,8 +12421,8 @@
      et les seuils de compression de la session. */
   @media screen {
     html:not([data-theme="dark"]) body:is(.view-home,.view-read) main{background:var(--work)}
-    html.tabnav body.view-home .home-main>.pg-top:not(.stuck)::before{background:var(--amb)}
-    html.tabnav body.view-home .home-main>.pg-ttl{background:var(--amb);margin:0 -18px;padding:4px 18px 12px}
+    html.tabnav body.view-home .home-main .pg-top:not(.stuck)::before{background:var(--amb)}
+    html.tabnav body.view-home .home-main .pg-ttl{background:var(--amb);margin:0 -18px;padding:4px 18px 12px}
     html.tabnav body.view-home .pg-ttl+.hm-slot{position:relative}
     html.tabnav body.view-home .pg-ttl+.hm-slot::before{content:"";position:absolute;inset:0 -18px -12px;background:var(--amb)}
     html.tabnav .home-main .hc-inv{margin-bottom:0}
@@ -12472,7 +12468,7 @@
     .pg-top .hs-brand-t{font-family:var(--f-title);font-weight:600;font-size:var(--t-step);letter-spacing:-.01em}
     .pg-top.stuck .hs-brand,html.zw300 .pg-top .hs-brand-t{display:none}
     html.zw360 .pg-top .hs-brand-t{font-size:var(--t-item)}
-    .pg-top #pgNew,.view-read :is(.hdr-back,.hdr-more,.hdr-pl){box-shadow:none;background:none;border-color:transparent;color:var(--act)}
+    .pg-top :is(.pg-btn,.sel-tog),.bar :is(.hdr-back,.hdr-more,.hdr-pl){box-shadow:none;background:none;border-color:transparent;color:var(--act)}
     .dir-book.pinned .dir-l{padding-inline:0;font-size:var(--t-item)}
     .dir-book.pinned .dir-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:0 24px}
     .dir-book.pinned .dir-row{padding-inline:0;min-height:88px;border-radius:0;border-bottom:1px solid var(--line);background:none}
@@ -12504,7 +12500,7 @@
     html:not([data-theme="dark"]) body.view-home .home-main,
     html:not([data-theme="dark"]) body.view-read main{--shadow-work:none}
 
-    .view-read :is(.hdr-back,.hdr-more,.hdr-pl):hover{background:var(--primary-100)}
+    .pg-top :is(.pg-btn,.sel-tog):hover,.bar :is(.hdr-back,.hdr-more,.hdr-pl):hover{background:var(--primary-100)}
     [data-theme="dark"] .view-read .ov-block.cur:not(.dec):not(.vfy):not(.done){border-color:var(--ctl-sys)}
     html:not([data-theme="dark"]) .view-read:not(.chrome-hdr):has(.rt-dock) #cbTimers{background:var(--work)}
     .dir-book.pinned .dir-sub:has(.libtag){flex-direction:column;align-items:flex-start}
@@ -12521,7 +12517,7 @@
       background:none;border-color:transparent;border-radius:var(--r-1);box-shadow:none;color:var(--ink-2)}
     .ai-card .ai-top .ai-x:hover,.ai-modal.page .ai-card .ai-x:hover{background:var(--amb-2);color:var(--ink)}
     .ai-modal.page .ai-top{border-bottom:1px solid var(--line);padding-bottom:8px}
-    .ai-modal.page,.ai-card,.app .ed-ident,.app .ed-card,.app .ed-ic,.app .acct-card,.app .ctg-book{--shadow-work:none}
+    .ai-modal.page,.ai-card,.app{--shadow-work:none}
     .ai-modal.page .cm-list,.acct-card,.ctg-book,.ed-ident,.ed-card,.ed-ic,
     .crt-card,.crt-badge,.sst-sel,.report-preview .bilan,.popmenu:not(.sheet){border-radius:var(--r-1)}
     .view-read #authBody .adm-back,.view-read .auth-why>summary,.view-read #veilleModal .linkbtn{min-height:44px}
@@ -12534,6 +12530,65 @@
     .crt-list .crt-card .crt-ic{width:34px}
     .crt-list .crt-card:hover{background:var(--amb-2)}
     .crt-list .crt-badge{background:none;box-shadow:none;color:var(--act);border-color:transparent}
+
+    /* A1466 · Barre de navigation et commandes. Les signaux cliniques, les interrupteurs
+       et les choix de couleur conservent leur forme propre. */
+    .pg-top :is(.pg-btn,.sel-tog),.bar :is(.hdr-back,.hdr-more,.hdr-pl,.hdr-add,.hdr-act2),
+    .home-main :is(.rang-btn,.sel-tog),.ai-card :is(.btn,.wl-btn),.ed-palette .ep-row,
+    :is(.view-edit,.view-pedit,.ai-modal) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea,select),
+    .view-home .hdr-search input,.view-home .search input,.view-home .ctg-f,
+    .ai-card :is(.mdb-chip,.sst-c),.view-edit .ed-secs button{border-radius:var(--r-1)}
+    .pg-top .pg-l :is(.pg-btn,.sel-tog){padding-inline:6px}
+    .view-home .home-main .pg-ttl+.pg-sub{padding-block:6px}
+    .view-home .home-main .dir-book.pinned .dir-l{padding-top:12px}
+    .view-home .home-main .pg-ttl+.ctg-sub{padding-top:8px}
+    .view-home .home-main .pg-ttl+.acct-list{margin-top:8px}
+    .pg-top .pg-tt,.me-h,.ctg-v2t,.field-label,.su-fl,.ep-n,.ai-card .wl-t,
+    .ai-card .btn:not(.danger),.hdr-add,.hdr-act2,.hdr-back,.ref-main .read-head h2,
+    .ref-main .md-fbtn,.ai-card .mm-ctx b,.acct-list .mm-row .mm-lb{font-weight:600}
+    .ai-card .btn:not(:focus-visible),.bar .hdr-add,.wl-card .wl-btn{box-shadow:none}
+    .pg-tb .pg-chev{background:none;color:var(--act);box-shadow:none}
+    .seg .seg-btn{border-radius:var(--r-1)}
+    .seg .seg-btn:not(.ts-100,.ts-115,.ts-130){font-weight:600}
+
+    /* Navigation entre les pages de suivi, distincte du choix d’une valeur dans un formulaire. */
+    html .hv-page .sv-lieu.seg{background:none;box-shadow:none;border-bottom:1px solid var(--line);border-radius:0}
+    html .hv-page .sv-lieu .seg-pill{top:auto;bottom:-1px;height:3px;background:var(--act);box-shadow:none;border:0;border-radius:0}
+    .hv-page .sv-lieu .seg-btn.on{color:var(--act)}
+    .hv-page .empty{box-shadow:none;background:none;border:0;border-radius:0}
+    .hv-page .empty b{font-weight:600}
+    .hv-page .sess-join{padding-inline:8px;font-weight:600}
+    .hv-page .sess-join,.ai-card .sess-join,.ctg-book,.acct-card.acct-list,.set-grp,
+    .vi-card,.su-card,.eso-grp:not(.eso-rev),.esl-grp,.ref-main .su-blk,
+    .ref-main .ref-tocwrap>.ref-toc,.ref-main .md-body{
+      border:0;border-block:1px solid var(--line);border-radius:0;box-shadow:none}
+    .acct-card.acct-list,.set-grp,.vi-card,.su-card,.ctg-book,.eso-grp:not(.eso-rev),.esl-grp{background:var(--work)}
+    .acct-card.acct-list{--card-pad:8px}
+    .hv-page .acct-list+.acct-list,.hv-page .ctg-book+.ctg-book{margin-top:-1px}
+    .hv-page .acct-list:has(+.acct-list),.hv-page .ctg-book:has(+.ctg-book){margin-bottom:0}
+    .ed-palette{gap:0}
+    .ed-palette .ep-g{margin:16px 0 6px;font-size:var(--t-body);color:var(--ink-2)}
+    .ed-palette .ep-row{border:0;border-bottom:1px solid var(--line);border-radius:0;padding-inline:4px}
+    .ed-palette .ep-row:focus-visible{outline-offset:-2px}
+    .ed-palette .ep-ic{color:var(--act);background:none}
+    .view-pread .ref-main .md-body{padding-inline:8px;border-top:0}
+    .view-pread .ref-main .read-head h2{font-weight:600}
+    .view-pread .ref-main .su-blk{padding-inline:8px}
+    .view-pread .ref-main .su-blk .btn,.view-edit .su-blk .btn{border-radius:var(--r-1);color:var(--act)}
+    .view-edit .eso-grp .eso-row,.view-pedit .eso-grp .eso-row{padding-inline:8px;background-position:8px 0;background-size:calc(100% - 16px) 1px}
+    .view-edit .eso-grp .eso-l,.view-pedit .eso-grp .eso-l{font-size:var(--t-item)}
+    .view-edit .esl-grp .esl-row{padding-inline:8px}
+    .view-edit .esl-grp>.eso-add{padding-inline:8px}
+    .view-edit .esl-grp .esl-tx b{font-weight:600}
+    .view-home .dir-book .dir-grid{border-radius:0}
+    .view-home .hs-row.on,.view-home .hs-wrap.on{border-radius:0}
+    .view-home .hs-wrap.on{border-left:3px solid var(--act)}
+    html:not([data-theme="dark"]) :is(body.view-edit,body.view-pedit,body.view-pread) main{background:var(--work)}
+    html.zw700:not([data-theme="dark"]) .view-pread .ref-main :is(.read-head,.read-meta){
+      margin-inline:-18px;padding-inline:18px;background:var(--amb)}
+    html.zw700:not([data-theme="dark"]) .view-pread .ref-main .read-head{margin-block:-18px 0;padding-block:12px 8px}
+    html.zw700:not([data-theme="dark"]) .view-pread .ref-main .read-meta{margin-top:0;padding-bottom:12px}
+
   }
 </style><style>
   body{margin:0;padding:0}

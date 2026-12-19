@@ -61,3 +61,28 @@ La séparation du bloc actif sombre utilise le filet des commandes. Le contour
 d’un bloc terminé reprend le registre « fait ». Le compteur de l’horodatage
 dispose d’une réserve supplémentaire dans la barre horizontale. La capsule
 conserve sa hauteur de 56 ou 64 px et la couleur du volet lorsqu’il est ouvert.
+
+## A1466 — Une commande garde son dessin en changeant de page
+
+À partir de la révision a4f3c1a, les fenêtres avaient un en-tête commun mais
+certains parcours réintroduisaient des boutons flottants et des groupes de
+cartes. La comparaison porte désormais aussi sur les composants à l’intérieur
+des fenêtres et sur les changements de contexte.
+
+- Les commandes de barre sont à plat, avec le même survol en lecture et en
+  édition. Les filtres de la bibliothèque, du suivi et des sélecteurs partagent
+  une seule règle. Le rayon des champs et commandes est de 8 px. Le curseur
+  intérieur des réglages segmentés a un rayon de 3 px.
+- La navigation de Suivi reprend le filet de l’onglet actif. Les réglages de
+  valeur conservent une zone de sélection pleine. Les indicateurs cliniques,
+  les interrupteurs et les catégories conservent leurs formes distinctives.
+- Les groupes de destinations et la palette d’ajout emploient des filets
+  horizontaux. Les fenêtres continuent de se détacher du fond. Les états
+  d’alerte, de confirmation et de priorité conservent leurs couleurs.
+- Les écrans témoins de design comprennent maintenant les protocoles, l’éditeur,
+  la palette, les réglages, les tâches, la bibliothèque, les sessions et le suivi.
+  Avant de produire chaque référence, le navigateur vérifie la présence de la
+  surface attendue et les styles calculés des familles communes. Cela complète
+  la comparaison pixel par pixel et le contrôle de présence des dialogues.
+
+Les planches de comparaison se trouvent dans [la revue visuelle](../audit-identite/README.md).

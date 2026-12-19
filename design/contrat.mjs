@@ -128,7 +128,7 @@ export const PRIMITIVES = {
   },
   corps: { c12: '12px', c135: '13.5px', c15: '15px', c175: '17.5px', c21: '21px', c24: '24px' },
   graisse: { w500: '500', w600: '600', w700: '700', w800: '800' },
-  rayon: { r1: '8px', r2: '10px', r3: '12px', r4: '14px' },
+  rayon: { interne: '3px', r1: '8px', r2: '10px', r3: '12px', r4: '14px' },
   espace: { e8: '8px', e16: '16px', e20: '20px', e24: '24px' },
   hauteur: { h44: '44px', h48: '48px', h52: '52px' },
   largeur: { l240: '240px', l250: '250px', l320: '320px', l420: '420px', l480: '480px', l720: '720px' },
@@ -291,9 +291,10 @@ export const ROLES = {
   '--w-strong': { famille: 'typo', dit: 'graisse appuyée', clair: 'graisse.w700' },
   '--op-off': { famille: 'état', dit: 'un contrôle désactivé, partout', clair: 'opacite.desactive' },
   /* ─── Forme ─── */
-  '--r-1': { famille: 'forme', dit: 'rayon 8 — petits contrôles, rangées de menu', clair: 'rayon.r1' },
+  '--r-interne': { famille: 'forme', dit: 'rayon 3 — sélection dans un contrôle segmenté', clair: 'rayon.interne' },
+  '--r-1': { famille: 'forme', dit: 'rayon 8 — commandes, champs, filtres et menus', clair: 'rayon.r1' },
   '--r-2': { famille: 'forme', dit: 'rayon 10 — champs, segments', clair: 'rayon.r2' },
-  '--r-3': { famille: 'forme', dit: 'rayon 12 — boutons, segmentés', clair: 'rayon.r3' },
+  '--r-3': { famille: 'forme', dit: 'rayon 12 — groupes et panneaux', clair: 'rayon.r3' },
   '--r-4': { famille: 'forme', dit: 'rayon 14 — cartes, feuilles, notices', clair: 'rayon.r4' },
   /* ─── Espace (A1355) ─── */
   '--card-pad': { famille: 'espace', dit: 'retrait du texte dans une carte', clair: 'espace.e16' },
@@ -335,17 +336,17 @@ export const ROLES = {
 export const COMPOSANTS = {
   bouton: {
     maitre: '.btn', classes: ['btn'], interactif: true, etats: ['survol', 'appui', 'focus'], hauteurs: 'controles',
-    matiere: { background: 'var(--work)', border: '1px solid var(--work-line)', 'border-radius': 'var(--r-3)', 'box-shadow': 'var(--shadow-work)' },
+    matiere: { background: 'var(--work)', border: '1px solid var(--line-strong)', 'border-radius': 'var(--r-1)', 'box-shadow': 'none' },
     regle: 'UN SEUL bouton plein (--act) par écran ; S 32 · M 40 · L 44 · XL 56 ; contour = secondaire ; .danger = liseré rouge, aplat rouge seulement dans la confirmation finale.',
   },
   puce: {
-    maitre: '.catchip,.scopebtn', classes: ['catchip', 'scopebtn'], interactif: true, etats: ['survol', 'appui', 'focus'],
-    matiere: { background: 'var(--work)', border: '1px solid var(--line-strong)', 'border-radius': '999px' },
-    regle: 'Puce de filtre : 32 px, 13,5/600, pilule (A1293). La sélection est le bleu système, jamais la couleur d’une catégorie.',
+    maitre: '.catchip,.scopebtn,.ctg-f,.mdb-chip', classes: ['catchip', 'scopebtn'], interactif: true, etats: ['survol', 'appui', 'focus'],
+    matiere: { background: 'var(--amb)', border: '1px solid var(--ctl-line)', 'border-radius': 'var(--r-1)' },
+    regle: 'Puce de filtre : 32 px, 13,5/600, rayon 8 (A1466). La sélection est le bleu système, jamais la couleur d’une catégorie.',
   },
   segmente: {
     maitre: '.seg-pill', classes: ['seg-btn'], interactif: true, etats: ['survol', 'appui', 'focus'],
-    matiere: { background: 'var(--work)', border: '1px solid var(--work-line)', 'border-radius': 'var(--r-1)', 'box-shadow': 'var(--shadow-work)' },
+    matiere: { background: 'var(--work)', border: '1px solid var(--work-line)', 'border-radius': 'var(--r-interne)', 'box-shadow': 'none' },
     regle: 'Deux tailles : M (40) pour changer de vue, L (44) pour un réglage et en crise (A1293). La pastille glisse (--ease-pop), la graisse ne change pas.',
   },
   'rangee-menu': {
@@ -356,7 +357,7 @@ export const COMPOSANTS = {
   carte: {
     maitre: null, classes: [], interactif: false,
     matiere: { background: 'var(--work)', border: '1px solid var(--work-line)', 'border-radius': 'var(--r-4)', 'box-shadow': 'var(--shadow-work)' },
-    regle: 'La matière de TRAVAIL : blanc, filet opaque, rayon 14, ombre posée (niveau 1) ; la nuit, pas d’ombre. Le texte à --card-pad du bord.',
+    regle: 'Carte de travail isolée, rayon 14. Les listes de navigation utilisent des filets horizontaux sans ombre (A1466). Le texte à --card-pad du bord.',
   },
   feuille: {
     maitre: '.ai-card', classes: ['ai-card'], interactif: false,
@@ -370,7 +371,7 @@ export const COMPOSANTS = {
   },
   champ: {
     maitre: '.field input[type=text],.field textarea,.field select', classes: ['field'], interactif: false,
-    matiere: { border: '1.5px solid var(--ctl-line)', 'border-radius': 'var(--r-3)', background: 'var(--amb-2)' },
+    matiere: { border: '1.5px solid var(--ctl-line)', 'border-radius': 'var(--r-1)', background: 'var(--amb-2)' },
     regle: 'Bord --ctl-line (3:1, il se vise) ; focus = anneau 2 px --act ; 16 px au toucher (règle 9).',
   },
 };

@@ -1,5 +1,5 @@
 {
-  "contrat": "03253ae402b0541c",
+  "contrat": "848d7243f1438fd7",
   "moteur": "chromium",
   "captures": [
     "accueil-bureau-clair.png",
@@ -8,11 +8,27 @@
     "accueil-tel-sombre.png",
     "aide-tel-clair.png",
     "aide-tel-sombre.png",
+    "ajout-tel-clair.png",
+    "ajout-tel-sombre.png",
+    "bibliotheque-tel-clair.png",
+    "bibliotheque-tel-sombre.png",
+    "edition-tel-clair.png",
+    "edition-tel-sombre.png",
     "moi-tel-clair.png",
     "moi-tel-sombre.png",
+    "protocole-tel-clair.png",
+    "protocole-tel-sombre.png",
+    "reglages-tel-clair.png",
+    "reglages-tel-sombre.png",
     "session-bureau-clair.png",
     "session-bureau-sombre.png",
     "session-tel-clair.png",
-    "session-tel-sombre.png"
+    "session-tel-sombre.png",
+    "sessions-tel-clair.png",
+    "sessions-tel-sombre.png",
+    "suivi-tel-clair.png",
+    "suivi-tel-sombre.png",
+    "tache-tel-clair.png",
+    "tache-tel-sombre.png"
   ]
 }

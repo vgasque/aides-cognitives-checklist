@@ -1016,6 +1016,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1462 | `lot-v6-48-2.md` | « Recevoir » du bandeau « Par l'écran », caméra refusée : la feuille du partage s'ouvre et dit le refus (plus d'erreur de page ni de carte peinte dans une feuille fermée) |
 | A1464 | `lot-identite-clinique.md` | Identité clinique, polices locales et navigation mobile (test) |
 | A1465 | `lot-identite-clinique.md` | Fenêtres, menus et contrôle des surfaces visibles |
+| A1466 | `lot-identite-clinique.md` | Cohérence des commandes et des listes entre les vues, comparaisons avant et après |
 | A1463 | `lot-v6-48-2.md` | « Recevoir en retour », caméra refusée : l'envoi du code reprend, « Autoriser la caméra » réessaie, « Continuer sans partage » ferme |
 | A1231 | `lot-v6-30-1.md` | Le fondu d'entrée du minuteur armé dans la capsule tient à une réécriture de la capsule : `_capFresh` tombe à `animationstart` (mouvement réduit : à la pose) ; le témoin joue la course à chaque passe |
 | A1230 | `lot-v6-29-2.md` | « RACS — pouls repris », réponse de l'analyse du rythme de l'ACR d'exemple, et `haltTo` vers ce bloc ; Page : « Sur RACS · Cycle RCP » au lieu d'« Autre entrée » ; `.options` à trois réponses en une colonne ; `.pf-brief` à trois réponses espacé ; `.gd-tip.serre` |

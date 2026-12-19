@@ -1,7 +1,7 @@
 # Langage de design — Aides cognitives
 
 > **FICHIER GÉNÉRÉ** depuis `design/contrat.mjs` par `npm run design:build` — ne pas l’éditer : `npm run check` échoue
-> s’il diffère du contrat. Empreinte du contrat : `03253ae402b0541c`.
+> s’il diffère du contrat. Empreinte du contrat : `77570f3413f24489`.
 
 Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lecture : **primitives** (valeurs brutes) →
 **rôles** (les tokens CSS, qui ne lisent qu’une primitive) → **composants** (qui ne lisent que des rôles).
@@ -105,9 +105,10 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 | `--w-ui` | typo | graisse de l’interface | `600` (`graisse.w600`) | idem (fixe) |
 | `--w-strong` | typo | graisse appuyée | `700` (`graisse.w700`) | idem (fixe) |
 | `--op-off` | état | un contrôle désactivé, partout | `.45` (`opacite.desactive`) | idem (fixe) |
-| `--r-1` | forme | rayon 8 — petits contrôles, rangées de menu | `8px` (`rayon.r1`) | idem (fixe) |
+| `--r-interne` | forme | rayon 3 — sélection dans un contrôle segmenté | `3px` (`rayon.interne`) | idem (fixe) |
+| `--r-1` | forme | rayon 8 — commandes, champs, filtres et menus | `8px` (`rayon.r1`) | idem (fixe) |
 | `--r-2` | forme | rayon 10 — champs, segments | `10px` (`rayon.r2`) | idem (fixe) |
-| `--r-3` | forme | rayon 12 — boutons, segmentés | `12px` (`rayon.r3`) | idem (fixe) |
+| `--r-3` | forme | rayon 12 — groupes et panneaux | `12px` (`rayon.r3`) | idem (fixe) |
 | `--r-4` | forme | rayon 14 — cartes, feuilles, notices | `14px` (`rayon.r4`) | idem (fixe) |
 | `--card-pad` | espace | retrait du texte dans une carte | `16px` (`espace.e16`) | idem (fixe) |
 | `--gap-lie` | espace | ce qui est lié : intertitre et son groupe | `8px` (`espace.e8`) | idem (fixe) |
@@ -193,7 +194,7 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 - **familles** : ui `'AC Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif` · mono `'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace` · titre `'Source Serif 4',Georgia,'Times New Roman',serif`
 - **corps** : c12 `12px` · c135 `13.5px` · c15 `15px` · c175 `17.5px` · c21 `21px` · c24 `24px`
 - **graisse** : w500 `500` · w600 `600` · w700 `700` · w800 `800`
-- **rayon** : r1 `8px` · r2 `10px` · r3 `12px` · r4 `14px`
+- **rayon** : interne `3px` · r1 `8px` · r2 `10px` · r3 `12px` · r4 `14px`
 - **espace** : e8 `8px` · e16 `16px` · e20 `20px` · e24 `24px`
 - **hauteur** : h44 `44px` · h48 `48px` · h52 `52px`
 - **largeur** : l240 `240px` · l250 `250px` · l320 `320px` · l420 `420px` · l480 `480px` · l720 `720px`
@@ -207,22 +208,22 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 ### bouton
 
 - Règle maîtresse : `.btn`
-- Matière : `background:var(--work)` ; `border:1px solid var(--work-line)` ; `border-radius:var(--r-3)` ; `box-shadow:var(--shadow-work)`
+- Matière : `background:var(--work)` ; `border:1px solid var(--line-strong)` ; `border-radius:var(--r-1)` ; `box-shadow:none`
 - États exigés : survol, appui, focus
 - Hauteurs : échelle « controles » (32 · 40 · 44 · 56 px)
 - UN SEUL bouton plein (--act) par écran ; S 32 · M 40 · L 44 · XL 56 ; contour = secondaire ; .danger = liseré rouge, aplat rouge seulement dans la confirmation finale.
 
 ### puce
 
-- Règle maîtresse : `.catchip,.scopebtn`
-- Matière : `background:var(--work)` ; `border:1px solid var(--line-strong)` ; `border-radius:999px`
+- Règle maîtresse : `.catchip,.scopebtn,.ctg-f,.mdb-chip`
+- Matière : `background:var(--amb)` ; `border:1px solid var(--ctl-line)` ; `border-radius:var(--r-1)`
 - États exigés : survol, appui, focus
-- Puce de filtre : 32 px, 13,5/600, pilule (A1293). La sélection est le bleu système, jamais la couleur d’une catégorie.
+- Puce de filtre : 32 px, 13,5/600, rayon 8 (A1466). La sélection est le bleu système, jamais la couleur d’une catégorie.
 
 ### segmente
 
 - Règle maîtresse : `.seg-pill`
-- Matière : `background:var(--work)` ; `border:1px solid var(--work-line)` ; `border-radius:var(--r-1)` ; `box-shadow:var(--shadow-work)`
+- Matière : `background:var(--work)` ; `border:1px solid var(--work-line)` ; `border-radius:var(--r-interne)` ; `box-shadow:none`
 - États exigés : survol, appui, focus
 - Deux tailles : M (40) pour changer de vue, L (44) pour un réglage et en crise (A1293). La pastille glisse (--ease-pop), la graisse ne change pas.
 
@@ -238,7 +239,7 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 
 - Règle maîtresse : **aucune** (la matière est recopiée : cliquet `design/cliquets.json`)
 - Matière : `background:var(--work)` ; `border:1px solid var(--work-line)` ; `border-radius:var(--r-4)` ; `box-shadow:var(--shadow-work)`
-- La matière de TRAVAIL : blanc, filet opaque, rayon 14, ombre posée (niveau 1) ; la nuit, pas d’ombre. Le texte à --card-pad du bord.
+- Carte de travail isolée, rayon 14. Les listes de navigation utilisent des filets horizontaux sans ombre (A1466). Le texte à --card-pad du bord.
 
 ### feuille
 
@@ -255,7 +256,7 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 ### champ
 
 - Règle maîtresse : `.field input[type=text],.field textarea,.field select`
-- Matière : `border:1.5px solid var(--ctl-line)` ; `border-radius:var(--r-3)` ; `background:var(--amb-2)`
+- Matière : `border:1.5px solid var(--ctl-line)` ; `border-radius:var(--r-1)` ; `background:var(--amb-2)`
 - Bord --ctl-line (3:1, il se vise) ; focus = anneau 2 px --act ; 16 px au toucher (règle 9).
 
 ## Garde-fous qui lisent ce contrat
