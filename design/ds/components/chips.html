@@ -2912,7 +2912,7 @@
        groupe n'était séparé du suivant que par 10 px — 8 px ENTRE les cartes, 24 px AVANT chaque
        intertitre, 10 px sous lui (planche A) ; le livre compact à filets ne change pas. */
     .dir-book{display:flex;flex-direction:column;gap:var(--gap-section)}
-    .dir-book .dir-g{background:none;border:0;border-radius:0;overflow:visible;margin:0;display:flex;flex-direction:column;gap:var(--gap-lie)}   /* A1368 : 10 → 8, le pas qui rattache un intertitre à son groupe */
+    .dir-book .dir-g{background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;margin:0;display:flex;flex-direction:column;gap:var(--gap-lie)}   /* A1368 : 10 → 8, le pas qui rattache un intertitre à son groupe */
     /* A506 : la vue DÉTAILLÉE n'est plus une pile de cartes mais un GROUPE arrondi de rangées séparées par un
        filet — la matière du livre compact, avec deux lignes ; l'intertitre reste AU-DESSUS du groupe. */
     .dir-book .dir-grid{display:block;background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);overflow:clip;box-shadow:var(--shadow-work)}

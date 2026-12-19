@@ -20675,6 +20675,26 @@ await sec('v6.48.2 · A1462-A1463 — partage par l’écran, caméra refusée :
   await page.evaluate(()=>{try{clearInterval(_ltTimer);}catch(e){}});
   await page.close();
 });
+/* A1464 — UNE OMBRE N'APPARTIENT QU'À UNE MATIÈRE (lot-v6-48-3.md). Le groupe `.dir-g` de l'accueil est transparent
+   (l'intertitre et sa carte) ; la v6.48 lui avait donné `--shadow-work` sans que la vue détaillée l'éteigne : une ombre
+   rectangulaire, à angles vifs, entourait intertitre et carte (capture de l'auteur sur iPhone). Le témoin : aucun
+   élément de l'accueil (lanceur et répertoire), ni des Bibliothèques, ne projette une ombre sans fond. */
+await sec('v6.48.3 · A1464 — accueil : aucune ombre portée par un conteneur transparent', async () => {
+  const scan=()=>[...document.querySelectorAll('body *')].filter(e=>{const s=getComputedStyle(e);
+    return s.boxShadow!=='none'&&!/inset/.test(s.boxShadow)&&s.backgroundColor==='rgba(0, 0, 0, 0)'&&!s.backgroundImage.includes('gradient')&&e.getClientRects().length&&e.offsetHeight>60;})
+    .map(e=>e.tagName.toLowerCase()+'.'+[...e.classList].join('.')).join(' | ');
+  for(const w of [390,1280]){
+    const page=await br.newPage({viewport:{width:w,height:900}});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    const vus=[];
+    for(const seuil of [0,1e9]){
+      await page.evaluate(s=>{LANCEUR_SEUIL=s;pins=fiches.map(f=>f.id);render();},seuil);await calme(page,400);
+      vus.push((seuil?'répertoire':'lanceur')+' : '+(await page.evaluate(scan)||'—'));
+    }
+    t('A1464 · '+w+' px, accueil (lanceur et répertoire) : aucune ombre sans fond', vus.every(v=>/: —$/.test(v)), vus.join(' ; '));
+    await page.close();
+  }
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 
