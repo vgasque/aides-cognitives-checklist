@@ -36,7 +36,7 @@ const ECART = 2;
 
 /* Les écrans témoins. Peu, mais chacun porte une matière différente : ambiance et cartes (accueil), lecture d'une aide,
    matière système et registres (session), rangées groupées (Moi), et le bureau. */
-/* A1466 · Comparer le rendu effectif des familles, même si une règle locale a
+/* A1479 · Comparer le rendu effectif des familles, même si une règle locale a
    pris le dessus sur celle que vérifie check-composants. */
 async function verifierStyle(page, e) {
   const erreurs = await page.evaluate(temoin => {
@@ -52,7 +52,7 @@ async function verifierStyle(page, e) {
           erreurs.push((el.id || el.className) + ' · ' + k + ' = ' + css[k] + ' au lieu de ' + v);
       }
     };
-    controler('.bar .hdr-back,.bar .hdr-more,.bar .hdr-pl,.pg-top .pg-btn,.pg-top .sel-tog',
+    controler('.bar .hdr-back,.bar .hdr-more,.bar .hdr-pl,.pg-top .pg-btn,.pg-top .sel-tog,.pg-ib',
       {borderRadius:rayon,boxShadow:'none',backgroundColor:'rgba(0, 0, 0, 0)'});
     controler('.acct-card.acct-list,.ctg-book,.esl-grp,.eso-grp:not(.eso-rev),.ref-main .md-body,.ed-palette .ep-row,.vi-card',
       {borderRadius:'0px',boxShadow:'none',borderLeftWidth:'0px'});
@@ -101,6 +101,8 @@ async function capturer(dossier) {
       await page.route(u => !/^https?:\/\/(127\.0\.0\.1|localhost)/.test(String(u)), r => r.abort());
       await page.goto(`http://127.0.0.1:${port}/index.html`);
       await amorce(page);
+      // Même instant de départ pour les compteurs des quatre captures de session.
+      if (e.nom.startsWith("session-")) await page.clock.setFixedTime(new Date("2026-12-19T10:00:00Z"));
       await e.aller(page);
       await page.evaluate(() => { document.activeElement && document.activeElement.blur && document.activeElement.blur(); });
       await calme(page, 1200);

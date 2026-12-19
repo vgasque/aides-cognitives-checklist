@@ -84,7 +84,7 @@ const d3=await p.evaluate(async()=>{const n=state.nav.length;
  const cards=[...document.querySelectorAll('.ov-block')];const cur=document.querySelector('.ov-block.cur');
  return {meme:state.nav.length===n,bout:state.nav[n-1]===iq&&state.navSeq[n-1]===sq,coches:coches(sq)===avant&&avant>0,
   ouvert:!!cur&&!cur.classList.contains('closed')&&cur.dataset.ovb===iq,
-  avantLui:cards.length>=2&&!!cards[cards.length-2].querySelector('.cx-tag'),
+  avantLui:cards.length>=2&&!!cards[cards.length-2].querySelector('.ov-n .bolt')/* A1473 : la carte repliée se marque par sa tuile ⚡ */,
   unSeul:cards.filter(c=>c.dataset.ovb===iq).length===1,cartes:cards.length>=2};});
 t('Reprendre = RETOUR sur le passage interrompu, même visite, aucun passage neuf (A333)', d3.meme&&d3.bout, JSON.stringify(d3));
 t('… ses coches d’avant l’évènement sont gardées', d3.coches, JSON.stringify(d3));

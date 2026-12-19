@@ -1,6 +1,6 @@
 # Identité clinique — branche de test
 
-## A1464 — Un même langage de lecture de l’accueil à la session
+## A1477 — Un même langage de lecture de l’accueil à la session
 
 La maquette retenue conserve le symbole et le nom. Le gris chaud (#f8f8f5) porte les
 en-têtes et le blanc les contenus en thème clair. Le bleu ardoise (#314f77) marque les
@@ -29,7 +29,7 @@ Pour la recette, servir la racine du dépôt en HTTPS sur une origine de test
 isolée. Vérifier la réouverture hors ligne, l’accès par une épingle, le démarrage
 d’un exercice, les échéances et la lecture à 130 % sur le téléphone cible.
 
-## A1465 — Fenêtres secondaires et contrôle du rendu
+## A1478 — Fenêtres secondaires et contrôle du rendu
 
 Les pages ouvertes en fenêtre reprennent le titre à 600 et le filet des pages
 principales. Les dialogues courts restent compacts. Le bouton de fermeture
@@ -50,7 +50,7 @@ la fiche. Le test vérifie l’agrandissement et mesure les commandes de la barr
 
 Voir [l’inventaire et les captures](../audit-identite/README.md).
 
-Les contrôles de présentation suivent les choix d’A1464 et A1465 pour la graisse
+Les contrôles de présentation suivent les choix d’A1477 et A1478 pour la graisse
 des titres (600), le bleu ardoise et les actions sans ombre. Les contrôles
 d’envoi des parcours A853, A900 et A1281 démarrent avec la veille désactivée,
 comme à l’installation. Le banc commun activait la veille et déclenchait les
@@ -62,7 +62,7 @@ d’un bloc terminé reprend le registre « fait ». Le compteur de l’horodata
 dispose d’une réserve supplémentaire dans la barre horizontale. La capsule
 conserve sa hauteur de 56 ou 64 px et la couleur du volet lorsqu’il est ouvert.
 
-## A1466 — Une commande garde son dessin en changeant de page
+## A1479 — Une commande garde son dessin en changeant de page
 
 À partir de la révision a4f3c1a, les fenêtres avaient un en-tête commun mais
 certains parcours réintroduisaient des boutons flottants et des groupes de
@@ -86,3 +86,20 @@ des fenêtres et sur les changements de contexte.
   la comparaison pixel par pixel et le contrôle de présence des dialogues.
 
 Les planches de comparaison se trouvent dans [la revue visuelle](../audit-identite/README.md).
+
+### Intégration de main 6.55.2
+
+La branche reprend les règles maîtresses de la v6.55.2 et ses correctifs de
+positionnement. Les rayons, les graisses et les ombres passent par les rôles
+du contrat. La zone de tri conserve une cible de 44 px. Le fond du titre se
+prolonge dans les marges sans élargir le titre par rapport à la recherche.
+Les retours de Conduite et les commandes des deux éditeurs suivent le même
+dessin. Les filtres emploient le bleu de survol pour rester perceptibles
+sur les deux fonds.
+
+Les scénarios de comparaison alimentent les deux vues de protocole et
+la bibliothèque, préparent la création d’une bibliothèque avec un profil
+fictif et ouvrent une note avec son identifiant d’aide. La session passe
+réellement au deuxième bloc. Le compte rendu utilise l’identifiant archivé.
+La comparaison des références fige uniquement la date du navigateur de test
+des sessions, sans masquer les chiffres ni changer les minuteurs de l’application.

@@ -127,10 +127,17 @@ export const PRIMITIVES = {
     titre: "'Source Serif 4',Georgia,'Times New Roman',serif",
   },
   corps: { c12: '12px', c135: '13.5px', c15: '15px', c175: '17.5px', c21: '21px', c24: '24px' },
+  /* A1473 (S13) — l'échelle d'AFFICHAGE : les grands chiffres de la Conduite, un pas de ≈ 1,25 à 1,33. */
+  affichage: { d48: '48px', d60: '60px', d72: '72px', d96: '96px', d120: '120px', d160: '160px' },
   graisse: { w500: '500', w600: '600', w700: '700', w800: '800' },
-  rayon: { interne: '3px', r1: '8px', r2: '10px', r3: '12px', r4: '14px' },
-  espace: { e8: '8px', e16: '16px', e20: '20px', e24: '24px' },
-  hauteur: { h44: '44px', h48: '48px', h52: '52px' },
+  rayon: { interne: '3px', r1: '8px', r2: '10px', r3: '12px', r4: '14px', pilule: '999px' },
+  espace: { e8: '8px', e10: '10px', e16: '16px', e20: '20px', e24: '24px' },
+  hauteur: { h32: '32px', h40: '40px', h44: '44px', h48: '48px', h52: '52px' },
+  /* A1465 — les épaisseurs de trait (filet, bord de champ, anneau de focus). */
+  trait: { t1: '1px', t15: '1.5px', t2: '2px' },
+  /* A1465 — les STRATES de l'empilement : sept niveaux globaux ; tout z-index global s'écrit `var(--z-…)` ou
+     `calc(var(--z-…) + n)` (un décalage DANS sa strate). Les valeurs sont celles qu'avait la feuille (zéro pixel). */
+  strate: { collant: '14', chrome: '20', menu: '40', fenetre: '55', feuille: '70', voile: '90', dessus: '100' },
   largeur: { l240: '240px', l250: '250px', l320: '320px', l420: '420px', l480: '480px', l720: '720px' },
   duree: { d120: '120ms', d200: '200ms', d300: '300ms' },
   courbe: { sortie: 'cubic-bezier(.2,.8,.2,1)', rebond: 'cubic-bezier(.3,1.2,.4,1)' },
@@ -147,17 +154,11 @@ export const ECHELLES = {
   /* A6, A350, A1426 — six corps, aucun entre deux crans (11 et 12 fusionnés à 12 px, v6.48). Le token de chaque cran est son rôle (--t-cap … --t-val). */
   corps: [24, 21, 17.5, 15, 13.5, 12],
   /* Les corps HORS ÉCHELLE, chacun nommé par son sélecteur (expression régulière) et motivé. */
+  /* A1473 (S13) : les grands chiffres de la Conduite ne sont plus des exemptions — ils lisent l'échelle d'affichage (--t-d1 à --t-d6). */
   corpsExemptions: [
     { rx: 'input|textarea|select|\\.auth-field|\\.tg-row|\\.join-sel|coarse', flags: 'i', val: 16, motif: 'plancher de 16 px des champs sur écran tactile (règle 9)' },
     { rx: '\\.wl-t', val: 38, motif: 'titre de l’écran de bienvenue (exception assumée, maquette v5)' },
     { rx: '\\.pg-ttl', val: 34, motif: 'grand titre de page, téléphone (A505)' },
-    { rx: '\\.tmcard\\.tm-big \\.tm-val', val: 60, motif: 'temps du cycle dans la Conduite (A1178)' },
-    { rx: '\\.rt-dock\\.cd,\\.cdv\\) \\.gst \\.cn-val', val: 48, motif: 'compte d’un geste dans la Conduite (A1204)' },
-    { rx: '^\\.rt-dock\\.cd \\.cdx \\.tmcard\\.tm-big \\.tm-val$', val: 120, motif: 'temps du cycle, mode étendu (A1204)' },
-    { rx: '^html\\.zw900 \\.rt-dock\\.cd \\.cdx:not\\(\\.ro\\) \\.cdx-g \\.tmcard\\.tm-big \\.tm-val$', val: 96, motif: 'temps du cycle en Cartes sous 900 px : la pause mordait sur le chiffre (A1211)' },
-    { rx: '^html\\.zw900 \\.rt-dock\\.cd \\.cdx\\.ro \\.cdx-g \\.tmcard\\.tm-big \\.tm-val$', val: 120, motif: 'temps du cycle en Lecture seule sous 900 px : les 160 px sortaient de la carte (lot 4)' },
-    { rx: '^\\.rt-dock\\.cd \\.cdx\\.ro \\.tmcard\\.tm-big \\.tm-val$', val: 160, motif: 'temps du cycle, mode étendu en lecture seule (A1204)' },
-    { rx: '^\\.rt-dock\\.cd \\.cdx \\.gst \\.cn-val$', val: 72, motif: 'compte d’un geste, mode étendu (A1204)' },
     { rx: '\\.pg-ttl', val: 28, motif: 'grand titre de page, large et titre d’aide (A505)' },
   ],
   /* Le cliquet du plancher (v5.0.0, A5-1) : déclarations à 11 px, ne peut que descendre. */
@@ -269,8 +270,8 @@ export const ROLES = {
   /* ─── Élévation (A1338) ─── */
   '--shadow-work': { famille: 'ombre', dit: 'niveau 1, posé — une carte', clair: 'ombre.pose', sombre: 'ombre.aucune' },
   '--shadow-float': { famille: 'ombre', dit: 'niveau 2, flottant — quai, capsule, onglets, boutons ronds', clair: 'ombre.flottant', sombre: 'ombre.aucune' },
-  '--shadow-menu': { famille: 'ombre', dit: 'niveau 3 — menu, déroulant, toast', clair: 'ombre.menu' },
-  '--shadow-dlg': { famille: 'ombre', dit: 'niveau 4 — fenêtre posée sur le voile', clair: 'ombre.fenetre' },
+  '--shadow-menu': { famille: 'ombre', dit: 'niveau 3 — menu, déroulant, toast ; la nuit, pas d’ombre (le filet sépare, A1468)', clair: 'ombre.menu', sombre: 'ombre.aucune' },
+  '--shadow-dlg': { famille: 'ombre', dit: 'niveau 4 — fenêtre posée sur le voile ; la nuit, pas d’ombre (le voile sépare, A1468)', clair: 'ombre.fenetre', sombre: 'ombre.aucune' },
   '--shadow-up': { famille: 'ombre', dit: 'niveau 4 — feuille ancrée en bas (ombre montante, C3)', clair: 'ombre.montante', sombre: 'ombre.aucune' },
   '--shadow-cur': { famille: 'ombre', dit: 'hors niveau, nommé — le bloc COURANT de la session', clair: 'ombre.courant', sombre: 'ombre.aucune' },
   '--shadow-bar': { famille: 'ombre', dit: 'ombre d’une barre — aucune', clair: 'mot.aucune' },
@@ -286,6 +287,12 @@ export const ROLES = {
   '--t-step': { famille: 'typo', dit: 'corps 17,5 — l’étape (le grand corps appartient à l’ACTE)', clair: 'corps.c175' },
   '--t-step-l': { famille: 'typo', dit: 'corps 21 — étape critique, titre de bloc', clair: 'corps.c21' },
   '--t-val': { famille: 'typo', dit: 'corps 24 — les valeurs, titres de lecture', clair: 'corps.c24' },
+  '--t-d1': { famille: 'typo', dit: 'affichage 48 — le compte d’un geste dans la Conduite', clair: 'affichage.d48' },
+  '--t-d2': { famille: 'typo', dit: 'affichage 60 — le temps du cycle au téléphone', clair: 'affichage.d60' },
+  '--t-d3': { famille: 'typo', dit: 'affichage 72 — le compte d’un geste, Conduite plein écran', clair: 'affichage.d72' },
+  '--t-d4': { famille: 'typo', dit: 'affichage 96 — le temps du cycle en Cartes sous 900 px', clair: 'affichage.d96' },
+  '--t-d5': { famille: 'typo', dit: 'affichage 120 — le temps du cycle, Conduite plein écran', clair: 'affichage.d120' },
+  '--t-d6': { famille: 'typo', dit: 'affichage 160 — le temps du cycle en Lecture seule', clair: 'affichage.d160' },
   '--g-cmd': { famille: 'typo', dit: 'glyphe de commande (‹ ⋯ ✕) dans une touche de 44 px (A13)', clair: 'corps.c175' },
   '--w-ui': { famille: 'typo', dit: 'graisse de l’interface', clair: 'graisse.w600' },
   '--w-strong': { famille: 'typo', dit: 'graisse appuyée', clair: 'graisse.w700' },
@@ -318,6 +325,57 @@ export const ROLES = {
   '--dur-1': { famille: 'mouvement', dit: '120 ms — pastilles, surlignage, survol', clair: 'duree.d120' },
   '--dur-2': { famille: 'mouvement', dit: '200 ms — menus, capsule, coche, toast', clair: 'duree.d200' },
   '--dur-3': { famille: 'mouvement', dit: '300 ms — feuilles, bascules de vue', clair: 'duree.d300' },
+  /* ─── ÉTAGE 3 : LES TOKENS DE COMPOSANT (v6.49, A1465) ───────────────────────────────────────────────────────────
+     Un composant ne lit plus les rôles en direct : sa règle maîtresse lit SES tokens (`--btn-*`, `--chip-*`…), qui
+     valent aujourd'hui exactement les rôles qu'elle lisait. Ils existent pour être RÉÉCRITS — par un contexte (une
+     carte qui éteint l'ombre de ses boutons : `--btn-sh:none`) ou par un thème de plateforme (étage 4, PLATEFORMES
+     ci-dessous) — sans toucher une règle. Ce sont donc des alias VOULUS : `check-tokens` les exempte de la règle
+     « aucun alias pur » (A416), et eux seuls. */
+  '--btn-r': { famille: 'composant', composant: 'bouton', dit: 'rayon d’un bouton', clair: D('var(--r-1)', 'identité clinique') },
+  '--btn-bg': { famille: 'composant', composant: 'bouton', dit: 'fond d’un bouton secondaire', clair: D('var(--work)', 'la matière de travail') },
+  '--btn-bd': { famille: 'composant', composant: 'bouton', dit: 'bord d’un bouton secondaire', clair: D('var(--work-line)', 'le filet de carte') },
+  '--btn-sh': { famille: 'composant', composant: 'bouton', dit: 'ombre d’un bouton secondaire', clair: D('none', 'identité clinique') },
+  '--btn-fw': { famille: 'composant', composant: 'bouton', dit: 'graisse d’un libellé de bouton', clair: 'graisse.w600' },
+  '--btn-h': { famille: 'composant', composant: 'bouton', dit: 'hauteur d’un bouton L (44, cible de crise)', clair: 'hauteur.h44' },
+  '--btn-h-s': { famille: 'composant', composant: 'bouton', dit: 'hauteur d’un bouton M (`.btn.sm`, 40)', clair: 'hauteur.h40' },
+  '--btn-px': { famille: 'composant', composant: 'bouton', dit: 'retrait latéral du libellé', clair: 'espace.e16' },
+  '--ic-stroke': { famille: 'composant', composant: 'icone', dit: 'trait RENDU d’une icône, à toute taille (A1469)', clair: D('1.75px', 'le trait optique de SF Symbols et de Material Symbols à 16-20 px') },
+  '--tag-r': { famille: 'composant', composant: 'etiquette', dit: 'rayon d’une étiquette d’état (A1469)', clair: D('var(--r-1)', 'le cran 1 : une étiquette n’est pas une puce') },
+  '--tag-fw': { famille: 'composant', composant: 'etiquette', dit: 'graisse d’une étiquette', clair: 'graisse.w700' },
+  '--tag-px': { famille: 'composant', composant: 'etiquette', dit: 'marge latérale d’une étiquette', clair: 'espace.e8' },
+  '--chip-r': { famille: 'composant', composant: 'puce', dit: 'rayon d’une puce de filtre', clair: D('var(--r-1)', 'identité clinique') },
+  '--chip-bg': { famille: 'composant', composant: 'puce', dit: 'fond d’une puce', clair: D('transparent', 'fond de la surface hôte') },
+  '--chip-bd': { famille: 'composant', composant: 'puce', dit: 'bord d’une puce', clair: D('var(--ctl-line)', 'une puce se vise : le filet de contrôle, 3:1 (A1350, A1469)') },
+  '--chip-h': { famille: 'composant', composant: 'puce', dit: 'hauteur d’une puce (A1293)', clair: 'hauteur.h32' },
+  '--chip-fw': { famille: 'composant', composant: 'puce', dit: 'graisse d’une puce', clair: 'graisse.w600' },
+  '--seg-r': { famille: 'composant', composant: 'segmente', dit: 'rayon de la piste d’un segmenté', clair: D('var(--r-1)', 'identité clinique') },
+  '--seg-pill-bg': { famille: 'composant', composant: 'segmente', dit: 'fond de la pastille choisie (A1470, M10)', clair: D('var(--work)', 'la matière de travail'), sombre: D('var(--sys-hi)', 'la nuit, la carte et la pastille avaient la même couleur (1,13:1) ; le gris levé du système') },
+  '--seg-pill-r': { famille: 'composant', composant: 'segmente', dit: 'rayon de sa pastille (concentrique : piste − 4, A1346)', clair: D('var(--r-interne)', 'identité clinique') },
+  '--menu-row-r': { famille: 'composant', composant: 'rangee-menu', dit: 'rayon du survol d’une rangée de menu', clair: 'rayon.r1' },
+  '--card-r': { famille: 'composant', composant: 'carte', dit: 'rayon d’une carte', clair: D('var(--r-4)', 'le cran 4') },
+  '--card-bg': { famille: 'composant', composant: 'carte', dit: 'matière d’une carte', clair: D('var(--work)', 'la matière de travail') },
+  '--card-bd': { famille: 'composant', composant: 'carte', dit: 'bord d’une carte', clair: D('var(--work-line)', 'le filet de carte (A1334)') },
+  '--card-sh': { famille: 'composant', composant: 'carte', dit: 'ombre d’une carte', clair: D('none', 'identité clinique') },
+  '--sheet-r': { famille: 'composant', composant: 'feuille', dit: 'rayon d’une fenêtre posée sur le voile', clair: 'rayon.r4' },
+  '--sheet-bg': { famille: 'composant', composant: 'feuille', dit: 'matière d’une fenêtre', clair: D('var(--work)', 'la matière de travail') },
+  '--sheet-sh': { famille: 'composant', composant: 'feuille', dit: 'ombre d’une fenêtre', clair: D('var(--shadow-dlg)', 'niveau 4') },
+  '--sheet-pad': { famille: 'composant', composant: 'feuille', dit: 'retrait du contenu d’une fenêtre', clair: 'espace.e20' },
+  '--notice-r': { famille: 'composant', composant: 'notice', dit: 'rayon d’une notice', clair: D('var(--r-4)', 'le cran 4') },
+  '--field-r': { famille: 'composant', composant: 'champ', dit: 'rayon d’un champ', clair: D('var(--r-1)', 'identité clinique') },
+  '--field-bg': { famille: 'composant', composant: 'champ', dit: 'fond d’un champ', clair: D('var(--amb-2)', 'l’ambiance creusée') },
+  '--field-bd': { famille: 'composant', composant: 'champ', dit: 'bord d’un champ (il se vise, 3:1)', clair: D('var(--ctl-line)', 'le bord d’un contrôle') },
+  '--field-bd-w': { famille: 'composant', composant: 'champ', dit: 'épaisseur du bord d’un champ', clair: 'trait.t15' },
+  '--focus-w': { famille: 'composant', composant: 'anneau', dit: 'épaisseur de l’anneau de focus (A1332)', clair: 'trait.t2' },
+  '--focus-off': { famille: 'composant', composant: 'anneau', dit: 'écart de l’anneau de focus à son objet', clair: 'trait.t2' },
+  '--focus-c': { famille: 'composant', composant: 'anneau', dit: 'encre de l’anneau de focus', clair: D('var(--act)', 'le bleu de l’action') },
+  /* ─── Empilement (A1465) — sept strates globales, lues par `var(--z-…)` ou `calc(var(--z-…) + n)` ─── */
+  '--z-collant': { famille: 'empilement', dit: 'rangées et barres collantes dans la page (14 à 19)', clair: 'strate.collant' },
+  '--z-chrome': { famille: 'empilement', dit: 'en-tête, onglets, barres de sélection (20 à 30)', clair: 'strate.chrome' },
+  '--z-menu': { famille: 'empilement', dit: 'déroulants posés dans la page (40 à 45)', clair: 'strate.menu' },
+  '--z-fenetre': { famille: 'empilement', dit: 'fenêtres `.ai-modal` et ce qui vit avec elles (55 à 69)', clair: 'strate.fenetre' },
+  '--z-feuille': { famille: 'empilement', dit: 'feuilles de menu du téléphone (70)', clair: 'strate.feuille' },
+  '--z-voile': { famille: 'empilement', dit: 'surfaces plein écran, fenêtres hautes, alertes (90 à 99)', clair: 'strate.voile' },
+  '--z-dessus': { famille: 'empilement', dit: 'visionneuse, toast, lien d’évitement (100 et plus)', clair: 'strate.dessus' },
   /* ─── Système (zones sûres) — des DÉRIVÉS : la valeur vient du matériel, pas de nous. ─── */
   '--sab': { famille: 'système', dit: 'marge basse du matériel, exposée au JS', clair: D('env(safe-area-inset-bottom,0px)', 'zone sûre du système') },
   '--tb-bot': { famille: 'système', dit: 'bas des barres flottantes du téléphone (A543)', clair: D('max(12px, calc(var(--sab) - 10px))', 'descend dans la zone de la barre d’accueil, 12 px sans zone') },
@@ -336,42 +394,78 @@ export const ROLES = {
 export const COMPOSANTS = {
   bouton: {
     maitre: '.btn', classes: ['btn'], interactif: true, etats: ['survol', 'appui', 'focus'], hauteurs: 'controles',
-    matiere: { background: 'var(--work)', border: '1px solid var(--line-strong)', 'border-radius': 'var(--r-1)', 'box-shadow': 'none' },
+    matiere: { background: 'var(--btn-bg)', border: '1px solid var(--btn-bd)', 'border-radius': 'var(--btn-r)', 'box-shadow': 'var(--btn-sh)' },
     regle: 'UN SEUL bouton plein (--act) par écran ; S 32 · M 40 · L 44 · XL 56 ; contour = secondaire ; .danger = liseré rouge, aplat rouge seulement dans la confirmation finale.',
   },
   puce: {
-    maitre: '.catchip,.scopebtn,.ctg-f,.mdb-chip', classes: ['catchip', 'scopebtn'], interactif: true, etats: ['survol', 'appui', 'focus'],
-    matiere: { background: 'var(--amb)', border: '1px solid var(--ctl-line)', 'border-radius': 'var(--r-1)' },
-    regle: 'Puce de filtre : 32 px, 13,5/600, rayon 8 (A1466). La sélection est le bleu système, jamais la couleur d’une catégorie.',
+    maitre: '.catchip,.scopebtn,.ctg-f,.mdb-chip,.ed-secs [data-edsecs]', classes: ['catchip', 'scopebtn'], interactif: true, etats: ['survol', 'appui', 'focus'],
+    matiere: { background: 'var(--chip-bg)', border: '1px solid var(--chip-bd)', 'border-radius': 'var(--chip-r)' },
+    regle: 'Puce de filtre : 32 px, 13,5/600, rayon de 8 px (A1293). La sélection est le bleu système, jamais la couleur d’une catégorie.',
   },
   segmente: {
     maitre: '.seg-pill', classes: ['seg-btn'], interactif: true, etats: ['survol', 'appui', 'focus'],
-    matiere: { background: 'var(--work)', border: '1px solid var(--work-line)', 'border-radius': 'var(--r-interne)', 'box-shadow': 'none' },
+    matiere: { background: 'var(--seg-pill-bg)', border: '1px solid var(--work-line)', 'border-radius': 'var(--seg-pill-r)', 'box-shadow': 'var(--shadow-work)' },
     regle: 'Deux tailles : M (40) pour changer de vue, L (44) pour un réglage et en crise (A1293). La pastille glisse (--ease-pop), la graisse ne change pas.',
   },
   'rangee-menu': {
     maitre: '.mm-row', classes: ['mm-row'], interactif: true, etats: ['survol', 'appui', 'focus'], hauteurs: 'rangees',
-    matiere: { background: 'none', border: '0', 'border-radius': 'var(--r-1)' },
+    matiere: { background: 'none', border: '0', 'border-radius': 'var(--menu-row-r)' },
     regle: 'Rangée de menu : 48 px au moins (son contenu peut l’agrandir), 15/600 ; la conséquence d’un geste est une notice bleue, une définition une note grise (A804).',
   },
   carte: {
-    maitre: null, classes: [], interactif: false,
-    matiere: { background: 'var(--work)', border: '1px solid var(--work-line)', 'border-radius': 'var(--r-4)', 'box-shadow': 'var(--shadow-work)' },
-    regle: 'Carte de travail isolée, rayon 14. Les listes de navigation utilisent des filets horizontaux sans ombre (A1466). Le texte à --card-pad du bord.',
+    // A1470 : la règle maîtresse NOMME ses porteurs (une carte neuve s'ajoute à la liste, elle ne recopie pas la matière)
+    maitre: '.eso-grp,.att-more,.coll-head,.sel-bar,.dir-book .dir-grid,.ctg-book,.hdr-hist,body.view-home #hdrNew,.conf-block.fold-card,.pre-flow,.ref-tocwrap>.ref-toc,.ref-main .md-body,.ed-ident,.esl-grp,.opt,body.view-read .read-side .rt-gl,.sess-join,.sess-row,.sess-grp,.last-sess,.blk,.ed-forget,.ed-card,.le-grp,.ov-block,.pre-rows,.acct-card,.set-row,.set-grp,.adm-kpi,.stg-card,.ai-modal.page .cm-list,.rv-gs,.imp-grp,.imp-dcard,.etab-lh,.etab-l,body.view-pedit .md-ed.etab .md-ppane,.mi-acts,:is(.rt-dock.cd,.cdv) :is(.tmcard,.gst)', classes: [], interactif: false,
+    matiere: { background: 'var(--card-bg)', border: '1px solid var(--card-bd)', 'border-radius': 'var(--card-r)', 'box-shadow': 'var(--card-sh)' },
+    regle: 'La matière de TRAVAIL : blanc, filet opaque, rayon 14, ombre posée (niveau 1) ; la nuit, pas d’ombre. Le texte à --card-pad du bord.',
   },
   feuille: {
     maitre: '.ai-card', classes: ['ai-card'], interactif: false,
-    matiere: { background: 'var(--work)', 'border-radius': 'var(--r-4)', 'box-shadow': 'var(--shadow-dlg)' },
+    matiere: { background: 'var(--sheet-bg)', 'border-radius': 'var(--sheet-r)', 'box-shadow': 'var(--sheet-sh)' },
     regle: 'Fenêtre posée sur le voile : niveau 4. Gabarits --dlg-confirm (420), --dlg-std (480), --dlg-atelier (720) ; au téléphone, feuille du bas.',
+  },
+  fermer: {
+    maitre: '.ai-card .ai-x', classes: ['ai-x'], interactif: false,   // ses états sont ceux de la fenêtre (`.ai-card .ai-x:hover`), mesurés par audit-survol
+    matiere: { background: 'none', 'border-radius': 'var(--r-1)', border: '0', color: 'var(--ink-2)' },
+    regle: 'La croix d’une fenêtre (A1468) : 40 px (cible 44 par halo), fond transparent et survol --amb-2 ; centrée dans la tête. Une feuille de réglages la remplace par « Terminé », action en texte à l’accent.',
   },
   notice: {
     maitre: '.notice', classes: ['notice'], interactif: false,
-    matiere: { background: 'var(--primary-soft)', border: '1px solid var(--primary-200)', 'border-radius': 'var(--r-4)' },
+    matiere: { background: 'var(--primary-soft)', border: '1px solid var(--primary-200)', 'border-radius': 'var(--notice-r)' },
     regle: 'Information bleue (la conséquence d’un geste) ; ambre ou rouge seulement pour leur registre.',
   },
   champ: {
     maitre: '.field input[type=text],.field textarea,.field select', classes: ['field'], interactif: false,
-    matiere: { border: '1.5px solid var(--ctl-line)', 'border-radius': 'var(--r-1)', background: 'var(--amb-2)' },
+    matiere: { border: 'var(--field-bd-w) solid var(--field-bd)', 'border-radius': 'var(--field-r)', background: 'var(--field-bg)' },
     regle: 'Bord --ctl-line (3:1, il se vise) ; focus = anneau 2 px --act ; 16 px au toucher (règle 9).',
   },
+};
+
+/* ═══ 5. ÉTAGE 4 — LES THÈMES DE PLATEFORME (A1465, amendé A1467) ═══════════════════════════════════════════════
+   Un thème de plateforme serait UN bloc `html[data-platform="…"]{…}` d'index.html qui ne réécrit QUE des tokens de
+   composant (étage 3) : la façon de suivre un prochain langage d'Apple ou de Google en un bloc relu, au lieu de
+   règle par règle. AUCUN n'est défini : les prototypes `apple-2026` et `material-3` de la v6.49 ont été retirés par
+   l'auteur (A1467), qui ne veut que la structure. Le mécanisme reste : `check-contrat` (point 9) refuse tout bloc
+   `data-platform` absent d'ici, et exige d'un thème ajouté qu'il ne touche que l'étage 3, n'écrive aucune couleur
+   et tienne bouton ≥ 44 px, puce ≥ 32 px, bord de champ lu dans un rôle. En ajouter un est une décision de l'auteur. */
+export const PLATEFORMES = {};
+
+/* ═══ 6. LES STYLES DE TEXTE NOMMÉS (v6.49, A1465 — N4 de l'audit) ═══════════════════════════════════════════════════
+   Le contrat avait des ÉCHELLES (corps, graisse, interligne) mais pas de STYLES : chaque règle recomposait sa
+   combinaison, et l'audit en a compté 36 au téléphone, 44 au bureau. Quatorze styles composites, chacun avec son usage.
+   Une règle de texte nouvelle prend l'un d'eux ; le relevé `design/banc.mjs` les compte. */
+export const TEXTES = {
+  'titre-lieu': { corps: '--t-val', graisse: 800, interligne: '1.2', famille: '--f-ui', usage: 'grand titre d’un lieu (34 au téléphone, 28 au bureau : exemptions nommées)' },
+  'titre-lecture': { corps: '--t-val', graisse: 800, interligne: '1.2', famille: '--f-ui', usage: 'titre d’une aide ou d’un protocole lu' },
+  'titre-fenetre': { corps: '--t-step', graisse: 800, interligne: '1.3', famille: '--f-ui', usage: 'titre d’une fenêtre, d’une feuille' },
+  'titre-bloc': { corps: '--t-step-l', graisse: 800, interligne: '1.2', famille: '--f-ui', usage: 'titre d’un bloc d’aide' },
+  'etape': { corps: '--t-step', graisse: 600, interligne: '1.3', famille: '--f-ui', usage: 'une étape à faire (le grand corps appartient à l’acte)' },
+  'etape-critique': { corps: '--t-step-l', graisse: 700, interligne: '1.3', famille: '--f-ui', usage: 'une étape CRITIQUE' },
+  'rangee': { corps: '--t-item', graisse: 600, interligne: '1.3', famille: '--f-ui', usage: 'libellé d’une rangée, d’une carte de liste' },
+  'texte': { corps: '--t-item', graisse: 500, interligne: '1.55', famille: '--f-ui', usage: 'texte rédigé (protocole, note)' },
+  'commande': { corps: '--t-item', graisse: 700, interligne: '1.2', famille: '--f-ui', usage: 'libellé d’un bouton' },
+  'info': { corps: '--t-body', graisse: 500, interligne: '1.45', famille: '--f-ui', usage: 'phrase d’information, sous-titre d’une rangée' },
+  'intertitre': { corps: '--t-body', graisse: 600, interligne: '1.3', famille: '--f-ui', usage: 'intertitre d’un groupe (A1294)' },
+  'meta': { corps: '--t-meta', graisse: 500, interligne: '1.45', famille: '--f-ui', usage: 'méta, note sous un groupe' },
+  'mot-etat': { corps: '--t-cap', graisse: 700, interligne: '1.2', famille: '--f-ui', usage: 'mot d’état d’une étiquette (CRITIQUE, Brouillon…)' },
+  'valeur': { corps: '--t-val', graisse: 600, interligne: '1', famille: '--f-mono', usage: 'temps, compte, dose — les valeurs' },
 };

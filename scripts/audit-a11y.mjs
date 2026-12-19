@@ -222,7 +222,7 @@ const report=(label,arr,fmt)=>{ checks++; if(!arr.length){return;} fails++;
    plancher que le dossier déclare servir, celui de WCAG 1.4.10 — n'était mesuré que sur l'écran
    d'entrée invité. Un défaut hors scope n'est pas un défaut absent (leçon v4.75.0). */
 const SURFACES = [
-  /* A1465 · Passer par les fonctions de rendu, avec des données locales.
+  /* A1478 · Passer par les fonctions de rendu, avec des données locales.
      Chaque contexte est jeté après une seule fenêtre. */
   {nom:'schéma agrandi', w:390, scope:'#flowFull', fn:async()=>{
     openFlowFull(fiches[0]);
@@ -642,7 +642,7 @@ for (const theme of ['light','dark']) {
     await page.goto(`http://localhost:${port}/index.html`);
     if(S.init)await page.locator(S.scope).waitFor({state:'visible'});
     else await page.waitForFunction(()=>!document.querySelector('.boot-load'),null,{timeout:10000});
-    // A1465 · Rapprocher les fenêtres déclarées de la liste complète même en mode --shard.
+    // A1478 · Rapprocher les fenêtres déclarées de la liste complète même en mode --shard.
     if(!inventaireFait){
       const absentes=await page.evaluate(scopes=>{
         const cibles=scopes.flatMap(sel=>[...document.querySelectorAll(sel)]);

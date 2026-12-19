@@ -58,7 +58,10 @@ const morts = [...declared].filter(t => !read.has(t) && !EXEMPT.has(t)).sort();
 const valeurs = new Map();
 for (const m of idx.matchAll(/--([A-Za-z][\w-]*)\s*:\s*([^;}"'`]+)/g)) {
   if (!valeurs.has(m[1])) valeurs.set(m[1], []); valeurs.get(m[1]).push(m[2].trim()); }
-const purs = [...valeurs].filter(([, vs]) => vs.every(v => /^var\(--[\w-]+\)$/.test(v)) && new Set(vs).size === 1)
+/* A1465 — l'ÉTAGE 3 : un token de composant est un alias VOULU (il vaut un rôle aujourd'hui, un contexte ou une
+   plateforme le réécrit) — seuls ces noms-là, déclarés `famille: 'composant'` au contrat, sortent de la règle A416. */
+const COMPOSANT_TOK = new Set(Object.entries(ROLES).filter(([, r]) => r.famille === 'composant').map(([n]) => n.slice(2)));
+const purs = [...valeurs].filter(([t]) => !COMPOSANT_TOK.has(t)).filter(([, vs]) => vs.every(v => /^var\(--[\w-]+\)$/.test(v)) && new Set(vs).size === 1)
   .map(([t, vs]) => [t, vs[0].slice(4, -1)]).sort();
 const fantomes = [...noFallback].filter(t => !declared.has(t) && !EXEMPT.has(t)).sort();
 let ko = 0;

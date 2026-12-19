@@ -488,3 +488,20 @@ quinzaine de « ? » assemblés lui échappaient). Vérifié capable d'échouer 
 `check-controls` ne lit toujours que les `.btn` : l'audit élargi a ramené à la main une vingtaine de contrôles hors
 `.btn` (sélecteurs, poignées, onglets de grille, segments) à 32 · 40 · 44 · 56 ; les étendre au garde-fou demanderait
 une liste nommée des familles de contrôles, laissée à un lot suivant.
+
+## check-familles, le banc et la galerie (v6.49, A1465-A1466)
+
+`check-familles` (36ᵉ garde-fou) compte, par composant du contrat, les règles qui redessinent la famille selon son
+CONTEXTE (`.x .btn{border-radius:…}`) : fond, bord, rayon, ombre, hauteur, rembourrage, corps, graisse. Une variante
+composée sur le même élément (`.btn.primary`) n'est pas comptée, ni un token de composant posé par le contexte
+(`.x{--btn-sh:none}`) : c'est la voie voulue. Cliquet descendant (`design/cliquets.json`, `familles`) ; `--liste <famille>`
+montre les règles, `--maj` repose le cliquet quand il a baissé.
+
+`check-contrat` gagne un point 9 : chaque bloc `html[data-platform="…"]` d'index.html est égal à `PLATEFORMES` du
+contrat, ne réécrit que des tokens de composant, n'écrit aucune couleur, et ne descend ni sous 44 px pour un bouton ni
+sous 32 px pour une puce ; les styles de texte `TEXTES` sont sur les échelles. `check-tokens` exempte les tokens de
+composant de la règle « aucun alias pur » (A416) — ils sont des alias voulus, et eux seuls.
+
+`design/banc.mjs` (pas un garde-fou de `npm run check` : il dépend de la machine) photographie 39 surfaces × 4 tailles ×
+2 thèmes et compare deux séries au pixel ; les horloges sont masquées. `design/galerie.mjs` rend les familles du contrat
+pour l'actuel et chaque thème de plateforme.

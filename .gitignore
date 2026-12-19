@@ -18,3 +18,6 @@ node_modules
 
 # design/reference.mjs : captures du moment, comparées aux références puis jetées (A1455)
 .ref-courante/
+
+# design/galerie.mjs : planches des familles et des thèmes de plateforme (A1465), regardées puis jetées
+.galerie/

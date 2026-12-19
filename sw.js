@@ -32,7 +32,7 @@
 //  code et restent intactes à chaque mise à jour, tant que l'URL reste la même.
 // =============================================================================
 // IMPORTANT : garder cette version synchronisée avec APP_VERSION dans index.html.
-const CACHE = 'aides-cognitives-v6.48.2';
+const CACHE = 'aides-cognitives-v6.55.2';
 // Versionné par pdf.js (vendor/pdfjs/README.txt) : à changer UNIQUEMENT quand pdf.js est mis à jour.
 const PDFJS_CACHE = 'aides-cognitives-pdfjs-4.10.38';
 const PDFJS_ASSETS = [
@@ -55,7 +55,7 @@ const JSQR_ASSETS = [
    n'autorise aucune origine externe (`font-src 'self'`). Licences : vendor/fonts/README.txt.
    NB : ne jamais mettre de commentaire À L'INTÉRIEUR de ces tableaux — check-sw les lit
    littéralement et prendrait chaque ligne pour une entrée de cache.
-   v3 (A1464) : AC Sans et les icônes bleu ardoise.
+   v3 (A1477) : AC Sans et les icônes bleu ardoise.
    v2 (v6.48, A1415) : les quatre polices refaites avec les signes cliniques (≥ ≤ → μ ᵉ ₂…), même nom. */
 const STATIC_CACHE = 'aides-cognitives-static-v3';
 const STATIC_ASSETS = [

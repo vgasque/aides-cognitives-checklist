@@ -56,6 +56,8 @@ const RETIRES = [
   [/Cochez (?:les '|la restante)/g, '« n étapes restantes », un texte'],
   [/>Vérifier<\/button>`:''/g, '« Relire à voix haute » (le bouton du pied de bloc)'],
   [/>Terminer…</g, '« Terminer »'],
+  /* A1474 (lot v6.55, audit 5 H14) : un objet, un nom, sans possessif */
+  [/(?:Mes|Vos) collections/g, '« Collections »'],
 ];
 lignes.forEach((l, i) => {
   for (const [rx, mot] of RETIRES) for (const m of l.matchAll(rx))

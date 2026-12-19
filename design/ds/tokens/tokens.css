@@ -7,15 +7,15 @@
   --glass:color-mix(in srgb,var(--work) 80%,transparent);
   --sys:#1d232b;--sys-hi:#2c313a;--sys-2:rgba(255,255,255,.07);--sys-line:rgba(255,255,255,.18);
   --sys-ink:#e6eaf0;--sys-ink-2:#9aa5b3;
-  /* PÉRIMÈTRE ET CREUX DE LA MATIÈRE SYSTÈME (v5.15.0, planche 17/1a). --sys-edge : la nuit ne
-     projette pas, elle BORDE — anneau INTERNE de 1 px sur capsule, quai, volet et carte de
-     session (patron déjà employé sur la pastille Compte) ; invisible le jour, où l'ombre montante
-     fait le travail. --sys-key : le creux de la touche ⏱, qui vivait en rgba() en dur — sur la
-     matière nocturne ÉCLAIRCIE il perd un cran (.10 jour → .14 nuit), donc deux valeurs, donc un
-     token. */
+                                                                                               
+                                                                                           
+                                                                                                  
+                                                                                               
+                                                                                                 
+              
   --sys-edge:transparent;--sys-key:rgba(255,255,255,.1);--sys-key-hi:rgba(255,255,255,.18);
-  /* ANNEAU D'ARRIVÉE du quai (v5.26.0, A331) : sombre sur la page claire, clair sur la nuit —
-     un signal, pas un registre, donc l'encre du quai lui-même. */
+                                                                                              
+                                                                  
   --dock-ring:rgba(29,35,43,.85);
   --line:#dce0df;--line-strong:#c3ccd6;   /* A1335 : sur la rampe (le filet #e3e6ea en sortait) */
   /* --ctl-line : LA SEULE DÉVIATION ASSUMÉE À tokens.css — --line-strong DESSINE (filets), ce
@@ -23,11 +23,11 @@
      gants »). Deux rôles, deux tokens (règle 8). ⚠ Le seuil tient sur l'AMBIANCE aussi, pas
      seulement sur le travail — des contrôles bordés y vivent. Détail : doctrine-css.md C2. */
   --ctl-line:#828c98;
-  /* --ctl-sys : LE MÊME « DEUX RÔLES, DEUX TOKENS », PORTÉ À LA MATIÈRE SYSTÈME (v5.15.0,
-     planche 17). --sys-line DESSINE (séparateurs .ds-row du volet — un séparateur n'est pas une
-     cible) et ne tient que 1,75:1 ; --ctl-sys se VISE : la limite d'un CONTRÔLE posé sur la
-     matière système (« Terminer », chips et champ du volet, touche Exercice) tient 3:1 (WCAG 2.2
-     § 1.4.11) dans les deux thèmes — 3,3:1 sur --sys clair, 3,1:1 sur la matière nocturne. */
+                                                                                          
+                                                                                                
+                                                                                            
+                                                                                                 
+                                                                                              
   --ctl-sys:#6b7480;
   /* ─── 2. ENCRES (AA sur leurs fonds) ───────────────────────────────────────────────────── */
   --ink:#202b33;--ink-2:#58636b;--ink-3:#828c98;   /* A1335 : le glyphe tertiaire (chevrons, puces) sur la rampe, au pas « contrôle » */
@@ -38,32 +38,32 @@
      séquence. UN seul ambre (--warn et --warn-sys fusionnent en --warn) et UN seul rouge. */
   --ok-rgb:29,122,56;--ok:rgb(var(--ok-rgb));--ok-soft:#e8f2ea;
   --warn:#7a5900;--warn-line:#b45309;--warn-soft:#fbf3dc;
-  --warn-ring:#96690a;   /* A1316 : l'anneau d'une case VIGILANCE — la teinte du mot (78°), 4,86:1 sur blanc, loin du rouge */
-  /* L'ÉCLAIR de complication (v5.27.1, A335) : rempli comme l'emoji qu'il remplace, bord foncé. */
+  --warn-ring:#96690a;                                                                                                        
+                                                                                                   
   --bolt:#f5b800;--bolt-edge:#8a5200;
   --warn-sys:#fbbf24;--warn-sys-bg:#3c2b06;
-  /* Filet de l'ALARME sur la capsule (v5.15.0, planche 17/1a) : sur la capsule nocturne ÉCLAIRCIE,
-     --warn-line tombait de 3,5:1 à 2,25:1 — le filet suit donc la matière : --warn-line le jour
-     (la capsule claire n'a pas bougé), --warn-sys la nuit (6,8:1). Aplat et encre inchangés. */
+                                                                                                   
+                                                                                                
+                                                                                                
   --alarm-bd:var(--warn-line);
-  /* ✓/● sur matière SYSTÈME : --ok du thème clair (#1d7a38) ne tient que 2,8:1 sur --sys. La
-     capsule et le dock sont sombres dans les DEUX thèmes — cette valeur n'a donc pas d'override. */
-  --ok-sys:#6fd596;   /* A1336 : à la saturation des trois autres registres (il en avait le double : C 0,18 contre 0,08 à 0,16) */
-  /* (HISTORIQUE — `--act-sys` est PURGÉ depuis la v5.30 : hors session le quai n'a plus de matière système, le token
-     n'avait plus de lecteur. Ce qui suit décrit un token qui n'existe plus ; la leçon de contraste reste. A662.)
-     Le BLEU DE L'ACTION sur matière SYSTÈME (v5.15.0, planche 18/2a) : --act ne tient que 1,68:1
-     sur le quai — le texte du geste d'entrée était lisible (8,6:1) mais la FORME du bouton se
-     confondait avec sa propre barre, le défaut nommé par l'audit v5.10.0 sur « Reprendre » et
-     jamais rejoué sur le geste d'entrée. Même motif que --ok-sys/--warn-sys/--crit-sys : un
-     REGISTRE à valeur FIXE des deux thèmes (7,2:1 sur le quai clair, 5,1:1 sur le quai nocturne
-     éclairci de 17/1a ; encre --on-sys-fill 8,7:1). PAS un alias de --act : ne pas le dériver en
-     color-mix (la v5.6 a retiré ce bloc), ne pas le redéclarer en sombre. Le coût, nommé : le
-     bleu du quai n'est plus le bleu de la page — déjà le régime des trois autres registres. */
-  /* Le ROUGE et l'ENCRE-SUR-APLAT de la matière système. Mêmes motifs que --warn-sys : la capsule
-     et le dock sont sombres dans les DEUX thèmes, leurs registres ont donc des valeurs propres et
-     FIXES — comme --lb-cap/--lb-ink pour la lightbox. --crit-sys tient 4,5:1 sur --sys (le --crit
-     du thème clair n'y atteint que 3,0) ; --on-sys-fill est l'encre d'un aplat CLAIR posé sur la
-     matière sombre (le retour d'excursion, vert rempli) — --on-primary y serait blanc sur vert. */
+                                                                                             
+                                                                                                    
+  --ok-sys:#6fd596;                                                                                                               
+                                                                                                                     
+                                                                                                                 
+                                                                                                 
+                                                                                              
+                                                                                              
+                                                                                            
+                                                                                                
+                                                                                                 
+                                                                                              
+                                                                                               
+                                                                                                  
+                                                                                                  
+                                                                                                  
+                                                                                                 
+                                                                                                   
   --crit-sys:#ff9d94;--on-sys-fill:#0d0f13;
   --crit:#a32e1f;--crit-line:#c43d34;--crit-soft:#fbf0ee;
   --act:#314f77;
@@ -76,7 +76,7 @@
   --f-mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
   --f-title:'Source Serif 4',Georgia,'Times New Roman',serif;
   /* A1426 (audit T14) : --t-cap rejoint --t-meta à 12 px — 11 et 12 ne faisaient pas deux niveaux. Six crans. */
-  --t-cap:12px;--t-meta:12px;--t-body:13.5px;--t-item:15px;--t-step:17.5px;--t-step-l:21px;--t-val:24px;
+  --t-cap:12px;--t-meta:12px;--t-body:13.5px;--t-item:15px;--t-step:17.5px;--t-step-l:21px;--t-val:24px;--t-d1:48px;--t-d2:60px;--t-d3:72px;--t-d4:96px;--t-d5:120px;--t-d6:160px;
   /* Audit design (A1292) — les échelles qui restaient ouvertes, fermées et gardées par `check-echelles` :
      graisse 500 · 600 · 700 · 800 (800 prend la graisse disponible la plus proche, 700) ;
      interligne 1 · 1,1 · 1,2 · 1,3 · 1,45 · 1,55 (et des px pour une boîte de hauteur fixe) ;
@@ -85,8 +85,8 @@
   --shadow-dlg:0 12px 40px rgba(32,43,51,.26);   /* A1338 niveau 4 : une fenêtre posée sur le voile (confirmation, dialogue au bureau) */
   --shadow-menu:0 8px 28px rgba(32,43,51,.18);   /* A1338 niveau 3 : un déroulant, un toast */
   --w-ui:600;--w-strong:700;
-  /* A13, réaffecté v5.30 (maquette v5) : le glyphe de COMMANDE (‹ ⋯ ✕ chevrons) dans une touche
-     de 44 px monte à 17,5 — un cran de l'échelle, jamais une valeur libre. */
+                                                                                                
+                                                                              
   --g-cmd:17.5px;
   /* ─── 5. RAYONS — fermés à 4 crans, la pilule n'existe pas ──────────────────────────────
      Exception unique : les chips de filtre, où la pilule EST la forme du composant. */
@@ -121,33 +121,47 @@
   --shadow-float:0 1px 2px rgba(32,43,51,.06),0 6px 16px rgba(32,43,51,.08);
   /* Masque du bord doux (A423) : seul son alpha compte ; déclaré ici, règle 7. */
   --edge-mask:#000;
-  /* ─── 7. CIBLES — A8 : aucun contrôle sous 44 px en crise, ± des compteurs compris ─────── */
-  /* LA GRILLE CANONIQUE EN TOKENS (7b) : orientation · action · état, et leur gouttière. Une
-     seule source — le dock s'aligne dessus, et un changement de largeur de colonne n'a plus deux
-     endroits où se faire. */
+                                                                                                
+                                                                                             
+                                                                                                 
+                             
   --col-orient:240px;--col-state:320px;--col-gap:20px;
-  /* LES TROIS GABARITS DE FENÊTRE EN TOKENS (v5.6, audit externe 9b). A25 les avait FIXÉS —
-     confirmation 420, dialogue 480, atelier 720 — mais en trois littéraux répartis dans la
-     feuille : rien n'empêchait une quatrième largeur d'apparaître, et sept l'avaient fait. En
-     tokens, une surface DIT quel gabarit elle prend au lieu de recopier un nombre, et une largeur
-     libre redevient un geste visible. Corollaire écrit dans A25 : une largeur libre n'est
-     légitime que si elle mesure autre chose qu'une fenêtre — un texte, un champ, une colonne — et
-     le dit sur place. */
+                                                                                            
+                                                                                           
+                                                                                              
+                                                                                                  
+                                                                                          
+                                                                                                  
+                         
   --dlg-confirm:420px;--dlg-std:480px;--dlg-atelier:720px;
   --hit:44px;
-  /* ─── 8. MOUVEMENT — hors crise springs autorisés ; en crise, le geste et l'alarme seuls ── */
-  /* A1087 — L'ÉCHELLE DU MOUVEMENT : trois durées, deux courbes. Toute `transition` les emploie (`check-motion`) ;
-     seule exception, la barre d'un minuteur, qui suit l'horloge (1 s, linéaire). `--ease-pop` dépasse un peu sa cible :
-     c'est la pastille qui glisse (onglets, segmenté, interrupteur). */
+                                                                                              
+                                                                                                                    
+                                                                                                                   
+  --btn-r:var(--r-1);--btn-bg:var(--work);--btn-bd:var(--work-line);--btn-sh:none;--btn-fw:600;--btn-h:44px;--btn-h-s:40px;--btn-px:16px;
+  --ic-stroke:1.75px;--tag-r:var(--r-1);--tag-fw:700;--tag-px:8px;--chip-r:var(--r-1);--chip-bg:transparent;--chip-bd:var(--ctl-line);--chip-h:32px;--chip-fw:600;
+  --seg-r:var(--r-1);--seg-pill-bg:var(--work);--seg-pill-r:var(--r-interne);--menu-row-r:8px;
+  --card-r:var(--r-4);--card-bg:var(--work);--card-bd:var(--work-line);--card-sh:none;
+  --sheet-r:14px;--sheet-bg:var(--work);--sheet-sh:var(--shadow-dlg);--sheet-pad:20px;
+  --notice-r:var(--r-4);
+  --field-r:var(--r-1);--field-bg:var(--amb-2);--field-bd:var(--ctl-line);--field-bd-w:1.5px;
+  --focus-w:2px;--focus-off:2px;--focus-c:var(--act);
+                                                                                                               
+                                                                                                     
+  --z-collant:14;--z-chrome:20;--z-menu:40;--z-fenetre:55;--z-feuille:70;--z-voile:90;--z-dessus:100;
+                                                                                                 
+                                                                                                                   
+                                                                                                                        
+                                                                       
   --ease-out:cubic-bezier(.2,.8,.2,1);--ease-pop:cubic-bezier(.3,1.2,.4,1);--dur-1:120ms;--dur-2:200ms;--dur-3:300ms;
-  /* ══ 9. TOKENS DÉRIVÉS — valeurs propres ou redéfinies selon le contexte (plus aucun alias pur, A416) ══ */
-  /* ⚠ `--paper` N'EST PAS UN ALIAS DE `--work`, et le harnais QR l'a rattrapé (« 390×844 dark ·
-     l'image peinte est relue par le décodeur d'Apple » : ÉCHEC). C'est un token FIXE DES DEUX
-     THÈMES — le canevas BLANC du SVG d'algorithme, des pages PDF, de l'impression et du fond de
-     QR. Aliasé sur la matière travail, il devenait #171a20 en sombre : le QR se peignait en encre
-     sombre sur fond sombre, donc INDÉCHIFFRABLE — et le défaut ne se serait vu qu'au moment de
-     scanner, c'est-à-dire au pire moment. Le SVG d'algorithme, lui, est peint pour fond clair
-     puis contre-inversé : un papier sombre l'aurait inversé deux fois. */
+                                                                                                              
+                                                                                                
+                                                                                              
+                                                                                                
+                                                                                                  
+                                                                                               
+                                                                                              
+                                                                          
   --paper:#ffffff;
   /* --primary-100 = le PAS DE SURVOL des éléments posés sur --primary-soft (et le halo de focus des champs) :
      5,4 ΔE du repos le jour, 6,2 la nuit — il en valait 1,6 et 0 (invisible), A417. */
@@ -172,18 +186,18 @@
   --lb-cap:#cfe0dd;--lb-ink:#fff;--qr-ink:#202b33;
   --pdf-hl:rgba(255,213,0,.4);--pdf-hl-ring:rgba(199,138,0,.85);
   --sab:env(safe-area-inset-bottom,0px);
-  /* A543 : le bas des barres flottantes du téléphone (onglets, recherche). Comme une barre d'onglets iOS, elle descend
-     DANS la zone de la barre d'accueil (24 pt du bord sur iPhone à Face ID, mesuré sur Photos d'iOS 27) ; 12 px sans zone. */
+                                                                                                                       
+                                                                                                                              
   --tb-bot:max(12px, calc(var(--sab) - 10px));
-  /* A511 — ZONES SÛRES LATÉRALES : un iPhone en PAYSAGE a l'encoche ou la Dynamic Island sur un côté
-     (~60 pt). Seule la visionneuse PDF les lisait : sur l'appareil, l'île couvrait le bouton retour et
-     coupait « PARCOURS ». Nulles en portrait, en navigateur de bureau et sur iPad. ÷ --zf à l'usage (règle 10). */
+                                                                                                     
+                                                                                                       
+                                                                                                                   
   --sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
-  /* A373 — CONTOURNEMENT iOS 27, RÉVERSIBLE EN UNE LIGNE : le système délave et floute le bord haut
-     d'une app installée sur l'inset de l'heure ET ~16 pt au-delà (mesuré, A370). Tout ce qui se
-     cale sous l'heure lit --sat = inset + ce décalage, au lieu de l'inset nu ; le sol ::before le
-     couvre. Nul là où il n'y a pas d'inset (navigateur, Mac) grâce au min(). LE JOUR OÙ APPLE
-     CORRIGE : --ios27-top:0px, rien d'autre à toucher. */
+                                                                                                    
+                                                                                                
+                                                                                                  
+                                                                                              
+                                                          
   --ios27-top:min(env(safe-area-inset-top,0px),16px);
   --sat:calc(env(safe-area-inset-top,0px) + var(--ios27-top));
   }

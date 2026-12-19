@@ -1357,7 +1357,7 @@ await sec('Audit design · la feuille de filtres', async () => {
     r.pick.ouverte&&Math.abs(r.pick.y-r.y0)<=1&&Math.abs(r.pick.h-r.h0)<=1, JSON.stringify([r.y0,r.h0,r.pick.y,r.pick.h]));
   t('… le type en tête : Tout · Aides · Protocoles · À traiter', r.pick.crans.join('|')==='Tout|Aides|Protocoles|À traiter', r.pick.crans.join('|'));
   t('… puis collections et catégories, « Gérer » avec les catégories',
-    r.pick.heads.includes('Mes collections')&&r.pick.heads.includes('Catégories')&&r.pick.gerer, JSON.stringify(r.pick));
+    r.pick.heads.includes('Collections')&&r.pick.heads.includes('Catégories')&&r.pick.gerer, JSON.stringify(r.pick));
   t('… un cran de type agit EN DIRECT et la feuille reste ouverte',
     r.cranAides.resteOuverte&&r.cranAides.on&&r.cranAides.n===r.cranAides.nF, JSON.stringify(r.cranAides));
   t('… le filtre posé reste ANNONCÉ (puce), et « Tout · n » ne le contredit plus',
@@ -1367,7 +1367,7 @@ await sec('Audit design · la feuille de filtres', async () => {
   /* RÉÉCRIT SCIEMMENT (A587-A588) : la feuille gagne « Vos collections » (s'il en existe) et « Groupes » (tout plier,
      tout déplier) — deux PRÉSENTATIONS, toujours aucun filtre. */
   t('bouton rond : « Trier et présenter » — trier, regrouper, densité, puis la place des collections et les plis ; aucun filtre',
-    r.rond.titre==='Trier et présenter'&&/^Trier\|Regrouper\|Densité(\|Vos collections)?\|Groupes$/.test(r.rond.heads.join('|'))&&r.rond.filtres===0&&/^Trier et présenter/.test(r.rond.lbl),
+    r.rond.titre==='Trier et présenter'&&/^Trier\|Regrouper\|Densité(\|Collections)?\|Groupes$/.test(r.rond.heads.join('|'))&&r.rond.filtres===0&&/^Trier et présenter/.test(r.rond.lbl),
     JSON.stringify(r.rond));
   t('… elle ne déplace rien, et « Terminé » la ferme',
     Math.abs(r.rond.y-r.y0)<=1&&Math.abs(r.rond.h-r.h0)<=1&&r.rond.pied==='Terminé'&&r.rondFermee, JSON.stringify(r.rond));
@@ -3327,7 +3327,7 @@ await sec('QUAI · le geste d’entrée se détache de sa barre (planches 17-18)
     const T=theme==='dark'?'sombre':'clair';
     t(`${T} · l'aplat du geste d'entrée tient 3:1 sur la page (limite de composant, 1.4.11)`,
       r.aplat>=3, `${r.aplat}:1`);
-    if(theme==='light')t('A1464 · « Démarrer » et « Exercice » reposent à plat sur le quai',
+    if(theme==='light')t('A1477 · « Démarrer » et « Exercice » reposent à plat sur le quai',
       r.ombre===false&&r.exoOmbre===false);
     t(`${T} · « Exercice » se distingue par son contour POINTILLÉ`, r.exoTrait===true);
     if(theme==='dark'){
@@ -6923,13 +6923,13 @@ await sec('REFONTE · cases rondes et rangées groupées (A506-A507)', async () 
     const out = { n: rows.length,
       liseres: rows.filter(r => { const b = getComputedStyle(r, '::before'); return b.content !== 'none' && b.content !== 'normal' && parseFloat(b.width) > 0; }).length,
       pointNom: rows.every(r => { const c = r.querySelector('.dir-cat'); return !c || (c.querySelector('.cat-dot') && c.textContent.trim().length > 0); }),
-      groupe: (() => { const g = document.querySelector('.dir-book:not(.compact) .dir-grid'); return g ? parseFloat(getComputedStyle(g).borderTopLeftRadius) : 0; })(),
+      groupe: (() => { const g = document.querySelector('.dir-book:not(.compact) .dir-grid'); return g ? parseFloat(getComputedStyle(g).borderTopLeftRadius) : null; })(),
       cartes: rows.filter(r => parseFloat(getComputedStyle(r).borderTopLeftRadius) > 0).length, selRond: ckb };
     selEnd(); render(); return out; });
   t('accueil · témoin : des rangées sont rendues', acc.n >= 2, JSON.stringify(acc));
   t('accueil · aucune rangée ne porte de liseré (A506)', acc.liseres === 0, JSON.stringify(acc));
   t('accueil · la catégorie se dit par le point SUIVI de son nom', acc.pointNom, JSON.stringify(acc));
-  t('accueil · vue détaillée : un groupe arrondi, des rangées sans coins (plus de cartes)', acc.groupe > 0 && acc.cartes === 0, JSON.stringify(acc));
+  t('A1479 · accueil · vue détaillée : le groupe et ses rangées ont des coins droits', acc.groupe === 0 && acc.cartes === 0, JSON.stringify(acc));
   t('sélection · la case est ronde (A507)', acc.selRond === '50%', acc.selRond);
   await ouvrirFiche(page, /Arrêt cardiaque/);
   await demarrerSession(page);
@@ -6971,10 +6971,10 @@ await sec('v5.7 · A537 l\'accès direct en tuiles à côté du répertoire', as
         rangees: rep.length }; });
     t(`${w} px · témoin : deux épinglées existent, le répertoire les garde`,
       r.etoiles >= 2 && r.rangees >= 2, JSON.stringify(r));
-    /* A1464 : une seule colonne sur téléphone, grille sur bureau. */
+    /* A1477 : une seule colonne sur téléphone, grille sur bureau. */
     t(`${w} px · « Accès direct » est un groupe (A506), sans l'ancien dessin de tuile`,
       r.vis === true && r.nE >= 2 && r.tuiles === 0, JSON.stringify(r));
-    t(`${w} px · A1464 · épingles en liste au téléphone et côte à côte sur bureau`,
+    t(`${w} px · A1477 · épingles en liste au téléphone et côte à côte sur bureau`,
       r.lE > 0 && (w === 390 ? !r.cote && Math.abs(r.lE-r.lR)<=2 : r.cote && r.lE < r.lR * 0.6), `${r.lE} px contre ${r.lR} px ; côte à côte ${r.cote}`);
   }
   await page.close();
@@ -7026,7 +7026,7 @@ await sec('⚡ la reprise après complication redépose sur le bloc interrompu',
   t('… en UN SEUL passage : le même revient, aucun second posté (A333)', n===1, n+' carte(s)');
   const fin=await page.evaluate(i=>{const cs=[...document.querySelectorAll('.ov-block[data-ovb]')];
     const cur=cs[cs.length-1],prev=cs[cs.length-2];
-    return {ouv:!!cur&&cur.dataset.ovb===i&&!cur.classList.contains('closed'),cx:!!prev&&!!prev.querySelector('.cx-tag')};}, av.id);
+    return {ouv:!!cur&&cur.dataset.ovb===i&&!cur.classList.contains('closed'),cx:!!prev&&!!prev.querySelector('.ov-n .bolt')/* A1473 : la carte repliée se marque par sa tuile ⚡ */};}, av.id);
   t('… ouvert, et la carte ⚡ rangée juste avant lui', fin.ouv&&fin.cx, JSON.stringify(fin));
   await page.close();
 });
@@ -9458,7 +9458,7 @@ await sec('Accueil · A545 le titre choisit', async () => {
     return out;});
   t('A545 · au repos : « Aides » est le sélecteur, aucune pastille, rien ne déborde',r.repos.titre==='Aides'&&r.repos.pastilles===0&&r.repos.largeur<=390,JSON.stringify(r.repos));
   t('A545 · feuille « Afficher » : groupes Mes collections et Catégories, un compte par rangée, coche sur « Tout afficher »',
-    r.feuille.titre==='Afficher'&&r.feuille.tetes.join('|')==='Mes collections|Catégories'&&r.feuille.coche&&r.feuille.comptes&&r.feuille.cats>0&&r.feuille.expanded==='true',JSON.stringify(r.feuille));
+    r.feuille.titre==='Afficher'&&r.feuille.tetes.join('|')==='Collections|Catégories'&&r.feuille.coche&&r.feuille.comptes&&r.feuille.cats>0&&r.feuille.expanded==='true',JSON.stringify(r.feuille));
   t('A545 · un tap applique et ferme ; le titre dit la collection, l\'œil « Collection · à vous seul », aucune puce ne le redit',
     !r.coll.ouverte&&r.coll.coll&&r.coll.titre==='Garde de nuit'&&/^Collection · à vous seul$/.test(r.coll.oeil.trim())&&r.coll.puces===0&&r.coll.petit==='Garde de nuit'&&!r.coll.ttCollHead,JSON.stringify(r.coll));
   t('A545 · une combinaison venue du large : le titre dit la collection, la catégorie reste en puce',r.combi.titre==='Garde de nuit'&&/Catégorie/.test(r.combi.puce),JSON.stringify(r.combi));
@@ -16219,7 +16219,7 @@ await sec('Menus · A804 définition en note grise, conséquence en notice bleue
     await __acCalme(300);o.consequence=lire();if(_pickClose)_pickClose(false);return o;});
   const gris=x=>!!x&&x.memo&&x.fond==='rgba(0, 0, 0, 0)'&&x.bord==='0px';
   t('A804 · « Choisir la catégorie » : la définition est une note grise, sans fond ni cadre',gris(r.cat)&&/Une seule par aide/.test(r.cat.texte),JSON.stringify(r.cat));
-  t('A804 · « Ajouter à une collection » : même note grise',gris(r.coll)&&/Vos collections/.test(r.coll.texte),JSON.stringify(r.coll));
+  t('A804 · « Ajouter à une collection » : même note grise',gris(r.coll)&&/collections sont à vous seul/.test(r.coll.texte),JSON.stringify(r.coll));
   t('A804 · la conséquence d’un geste garde sa notice bleue (fond et cadre)',!!r.consequence&&!r.consequence.memo&&r.consequence.fond!=='rgba(0, 0, 0, 0)'&&r.consequence.bord!=='0px',JSON.stringify(r.consequence));
   await page.close();
 });
@@ -20009,6 +20009,28 @@ await sec('v6.38.2 · A1259-A1260 — « Bronchospasme » entier au quai à 36
     r.B.length===2&&r.B.some(b=>/Créer/.test(b.t))&&r.B.every(b=>b.g>=0&&b.d<=r.vw&&b.h===40)&&r.B[0].d<r.B[1].g,JSON.stringify(r));
   await page.close();}
 });
+/* A1476 — LES BULLES DE LA RANGÉE COLLÉE NE SE RECOUVRENT JAMAIS. « ‹ Bibliothèques » passait sous « Sélectionner » dans
+   « Tout » (iPhone 402 px : 18 px). Aucun témoin ne mesurait le recouvrement de deux contrôles voisins : A1260 mesurait
+   l'accueil (sans retour), A1360 le retour seul. Ici, la rangée entière, aux trois lieux, aux largeurs de téléphone et à 130 %. */
+await sec('v6.55.2 · A1476 — la rangée collée : aucun bouton n’en recouvre un autre, aucun ne sort de l’écran', async () => {
+  for (const W of [320,360,375,390,393,402,430,440]) for (const z of [100,130]) {
+    const page=await br.newPage({viewport:{width:W,height:800},hasTouch:true,isMobile:true});
+    page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    const r=await page.evaluate(async z=>{myLibraries=[{id:'smur',name:'Cours DESMU',role:'editor'}];applyZoom(z);
+      const vis=s=>[...document.querySelectorAll(s)].find(e=>e.getClientRects().length);
+      const m=()=>{const B=[...document.querySelectorAll('.pg-top .pg-btn,.pg-top .sel-tog')].filter(b=>b.getClientRects().length).map(b=>{const x=b.getBoundingClientRect();return {t:b.textContent.trim(),g:x.left,d:x.right};});
+        let ov=-99;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++)ov=Math.max(ov,Math.min(B[i].d,B[j].d)-Math.max(B[i].g,B[j].g));
+        return {n:B.length,ov:Math.round(ov),hors:B.some(b=>b.g<0||b.d>innerWidth+.5),B:B.map(b=>b.t+'['+Math.round(b.g)+','+Math.round(b.d)+']').join(' ')};};
+      const o={};setSection('fiches');render();await __acCalme(300);o.accueil=m();setSection('all');render();await __acCalme(200);
+      vis('.tb-tab[data-tab="biblio"]').click();await __acCalme(300);vis('[data-ctgtout]').click();await __acCalme(300);o.tout=m();
+      vis('[data-ctgback]').click();await __acCalme(300);vis('[data-ctglib="smur"]').click();await __acCalme(300);o.lib=m();
+      return o;},z);
+    t(`A1476 · ${W} px, ${z} % : accueil, « Tout » et une bibliothèque — bulles séparées (≥ 4 px), toutes dans l’écran`,
+      r.tout.n===3&&Object.values(r).every(x=>x.n<2||x.ov<=-4)&&!Object.values(r).some(x=>x.hors),JSON.stringify(r));
+    await page.close();
+  }
+});
 /* ══ A1261-A1268 — L'ÉDITEUR DE PROTOCOLE, DEUXIÈME AUDIT ════════════════════════════════════════════════════════════
    Vraies touches et vrais clics (Maj tenue par `keyboard.down` : `mouse.click` ignore ses `modifiers`). */
 await sec('Éditeur · A1261-A1268 Markdown en graisse normale, Tab, ↑ ↓ à la ligne vue, type au clavier, « / », Maj-clic, ⌥↑ en Markdown, titre de l’aperçu', async () => {
@@ -20390,6 +20412,8 @@ await sec('IA · A1285-A1287 le protocole source suivi : « Écrite d’après�
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   const reseau=[];page.on('request',q=>{const u=q.url();if(!/^http:\/\/localhost:/.test(u)&&!/^data:|^blob:/.test(u))reseau.push(u);});
   await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  // Comme pour A1281, isoler le parcours IA de la veille planifiée des exemples.
+  await page.evaluate(()=>{veille.on=false;});
   // L'IA branchée simulée, comme la section A1281 ; une aide écrite d'après un protocole, intégrée par le vrai chemin.
   await page.evaluate(async()=>{Auth.signedIn=()=>true;ia.srv={p:'claude',m:'claude-x'};ia.cap=30;window.__vus=[];
     const f=JSON.parse(JSON.stringify(fiches.find(x=>/ACR|arrêt/i.test(x.title))||fiches[0]));delete f.id;f.title='ACR suivie';
@@ -20679,6 +20703,26 @@ await sec('v6.48.2 · A1462-A1463 — partage par l’écran, caméra refusée :
   t('A1462 · même geste, la feuille fermée sur son état : le refus se voit', r2.feuille&&r2.carte&&pe===0, JSON.stringify({r2,pe}));
   await page.evaluate(()=>{try{clearInterval(_ltTimer);}catch(e){}});
   await page.close();
+});
+/* A1464 — UNE OMBRE N'APPARTIENT QU'À UNE MATIÈRE (lot-v6-48-3.md). Le groupe `.dir-g` de l'accueil est transparent
+   (l'intertitre et sa carte) ; la v6.48 lui avait donné `--shadow-work` sans que la vue détaillée l'éteigne : une ombre
+   rectangulaire, à angles vifs, entourait intertitre et carte (capture de l'auteur sur iPhone). Le témoin : aucun
+   élément de l'accueil (lanceur et répertoire), ni des Bibliothèques, ne projette une ombre sans fond. */
+await sec('v6.48.3 · A1464 — accueil : aucune ombre portée par un conteneur transparent', async () => {
+  const scan=()=>[...document.querySelectorAll('body *')].filter(e=>{const s=getComputedStyle(e);
+    return s.boxShadow!=='none'&&!/inset/.test(s.boxShadow)&&s.backgroundColor==='rgba(0, 0, 0, 0)'&&!s.backgroundImage.includes('gradient')&&e.getClientRects().length&&e.offsetHeight>60;})
+    .map(e=>e.tagName.toLowerCase()+'.'+[...e.classList].join('.')).join(' | ');
+  for(const w of [390,1280]){
+    const page=await br.newPage({viewport:{width:w,height:900}});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    const vus=[];
+    for(const seuil of [0,1e9]){
+      await page.evaluate(s=>{LANCEUR_SEUIL=s;pins=fiches.map(f=>f.id);render();},seuil);await calme(page,400);
+      vus.push((seuil?'répertoire':'lanceur')+' : '+(await page.evaluate(scan)||'—'));
+    }
+    t('A1464 · '+w+' px, accueil (lanceur et répertoire) : aucune ombre sans fond', vus.every(v=>/: —$/.test(v)), vus.join(' ; '));
+    await page.close();
+  }
 });
 const bilanSec=sec.bilan();
 await br.close();srv.close();
