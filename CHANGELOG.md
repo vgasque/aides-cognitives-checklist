@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [6.55.2] — 2026-12-19
+Les bulles du haut ne se recouvrent plus (A1476,
+`docs/decisions/lot-v6-55-2.md`). Rien à faire sur le serveur ; rien ne change dans le modèle.
+
+- **« ‹ Bibliothèques » ne passe plus sous « Sélectionner »** dans Bibliothèques › « Tout » (signalé sur un iPhone de
+  402 pt ; 18 px de recouvrement mesurés). La rangée collée donne la place aux boutons d'abord : la droite garde sa
+  largeur, le retour cède et finit en « … », le petit titre prend ce qui reste. « Sélectionner » et « Créer » ont
+  8 px entre eux au lieu de se toucher.
+- **Nouveau témoin** dans `audit-doctrine` : aucun bouton de la rangée ne recouvre son voisin ni ne sort de l'écran,
+  à l'accueil, dans « Tout » et dans une bibliothèque, de 320 à 440 px, à 100 et 130 %. Il manquait : les témoins
+  existants mesuraient le débord et le texte coupé, jamais le recouvrement.
+- **Non vérifié** sous WebKit (absent du poste) ; la CI le joue.
+
 ## [6.55.1] — 2026-12-19
 iOS 27.3 : 16 px rendus en haut de l'app installée (A1475, `docs/decisions/lot-v6-55-1.md`). Rien à faire sur le
 serveur ; rien ne change dans le modèle.
@@ -360,21 +373,3 @@ Chasse aux bugs du 16/12/2026 : trois défauts reproduits et mesurés avant corr
 - **Témoin** : section `audit-doctrine` « v6.45.7 · A1296-A1298 », 7 contrôles, rouge sur la 6.45.6 (5 échecs), vert
   sur la 6.45.7.
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.45.6] — 2026-12-16
-L'alarme d'un minuteur notifie à l'heure quand l'application est en arrière-plan (A1295,
-`docs/decisions/lot-v6-45-6.md`). Rien à faire sur le serveur.
-
-- **Bug corrigé** : la notification d'un minuteur échu ne paraissait qu'à la réouverture de l'application, et se
-  posait alors sur l'app qu'on venait de rouvrir. Elle naissait du tick de la page, que le navigateur ralentit ou fige
-  en arrière-plan.
-- **Le service worker tient l'heure** : en passant en arrière-plan, l'app lui confie les échéances à venir (30 min,
-  24 au plus) ; il les montre à l'heure, jamais par-dessus une fenêtre visible. Le retour au premier plan les annule.
-  Rien ne quitte l'appareil.
-- **La page s'arme un réveil unique** sur la prochaine échéance, qui échappe au ralentissement des minuteurs du
-  navigateur ; une échéance constatée au réveil d'une page figée ne notifie plus (la capsule et la banderole la
-  portent). Une même échéance n'est jamais notifiée deux fois.
-- **Limite** : une PWA d'iPhone en arrière-plan est suspendue, worker compris ; seule une notification poussée par un
-  serveur (Web Push) la réveillerait — non construit, décision de l'auteur.
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue. Comportement réel en arrière-plan vérifié par sondes
-  (visibilité simulée), pas sur un téléphone.

@@ -20006,6 +20006,28 @@ await sec('v6.38.2 · A1259-A1260 — « Bronchospasme » entier au quai à 36
     r.B.length===2&&r.B.some(b=>/Créer/.test(b.t))&&r.B.every(b=>b.g>=0&&b.d<=r.vw&&b.h===40)&&r.B[0].d<r.B[1].g,JSON.stringify(r));
   await page.close();}
 });
+/* A1476 — LES BULLES DE LA RANGÉE COLLÉE NE SE RECOUVRENT JAMAIS. « ‹ Bibliothèques » passait sous « Sélectionner » dans
+   « Tout » (iPhone 402 px : 18 px). Aucun témoin ne mesurait le recouvrement de deux contrôles voisins : A1260 mesurait
+   l'accueil (sans retour), A1360 le retour seul. Ici, la rangée entière, aux trois lieux, aux largeurs de téléphone et à 130 %. */
+await sec('v6.55.2 · A1476 — la rangée collée : aucun bouton n’en recouvre un autre, aucun ne sort de l’écran', async () => {
+  for (const W of [320,360,375,390,393,402,430,440]) for (const z of [100,130]) {
+    const page=await br.newPage({viewport:{width:W,height:800},hasTouch:true,isMobile:true});
+    page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    const r=await page.evaluate(async z=>{myLibraries=[{id:'smur',name:'Cours DESMU',role:'editor'}];applyZoom(z);
+      const vis=s=>[...document.querySelectorAll(s)].find(e=>e.getClientRects().length);
+      const m=()=>{const B=[...document.querySelectorAll('.pg-top .pg-btn,.pg-top .sel-tog')].filter(b=>b.getClientRects().length).map(b=>{const x=b.getBoundingClientRect();return {t:b.textContent.trim(),g:x.left,d:x.right};});
+        let ov=-99;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++)ov=Math.max(ov,Math.min(B[i].d,B[j].d)-Math.max(B[i].g,B[j].g));
+        return {n:B.length,ov:Math.round(ov),hors:B.some(b=>b.g<0||b.d>innerWidth+.5),B:B.map(b=>b.t+'['+Math.round(b.g)+','+Math.round(b.d)+']').join(' ')};};
+      const o={};setSection('fiches');render();await __acCalme(300);o.accueil=m();setSection('all');render();await __acCalme(200);
+      vis('.tb-tab[data-tab="biblio"]').click();await __acCalme(300);vis('[data-ctgtout]').click();await __acCalme(300);o.tout=m();
+      vis('[data-ctgback]').click();await __acCalme(300);vis('[data-ctglib="smur"]').click();await __acCalme(300);o.lib=m();
+      return o;},z);
+    t(`A1476 · ${W} px, ${z} % : accueil, « Tout » et une bibliothèque — bulles séparées (≥ 4 px), toutes dans l’écran`,
+      r.tout.n===3&&Object.values(r).every(x=>x.n<2||x.ov<=-4)&&!Object.values(r).some(x=>x.hors),JSON.stringify(r));
+    await page.close();
+  }
+});
 /* ══ A1261-A1268 — L'ÉDITEUR DE PROTOCOLE, DEUXIÈME AUDIT ════════════════════════════════════════════════════════════
    Vraies touches et vrais clics (Maj tenue par `keyboard.down` : `mouse.click` ignore ses `modifiers`). */
 await sec('Éditeur · A1261-A1268 Markdown en graisse normale, Tab, ↑ ↓ à la ligne vue, type au clavier, « / », Maj-clic, ⌥↑ en Markdown, titre de l’aperçu', async () => {
