@@ -19,7 +19,7 @@
    VÉRIFIÉ CAPABLE D'ÉCHOUER sur chacun des huit points (décision A1456). */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { RACINE, ROLES, COMPOSANTS, ECHELLES, PRIMITIVES, lireIndex, cssDe, blocsTokens, declarations, norm, primitive,
+import { RACINE, ROLES, COMPOSANTS, ECHELLES, PRIMITIVES, PLATEFORMES, TEXTES, lireIndex, cssDe, blocsTokens, declarations, norm, primitive,
   projection, couleursDuContrat, empreinteContrat, docLangage } from '../design/contrat-lib.mjs';
 
 const html = lireIndex();
@@ -149,9 +149,45 @@ if (process.argv.includes('--maj') && bruts.length < cliq.rayonsBruts) {
   }
 }
 
+/* ── 9. Les thèmes de plateforme (étage 4, A1465) ── */
+{
+  const vus = new Set();
+  for (const m of css.matchAll(/html\[data-platform="([\w-]+)"\]\s*\{/g)) {
+    const nom = m[1]; vus.add(nom);
+    const P = PLATEFORMES[nom];
+    const b = [css.indexOf('{', m.index), css.indexOf('}', m.index)];
+    if (!P) { F('9', `html[data-platform="${nom}"] (index.html:${ligne(m.index)}) n'est pas dans PLATEFORMES du contrat`); continue; }
+    const dans = new Map(declarations(css.slice(b[0] + 1, b[1])).map(d => [d.nom, d.val]));
+    for (const [t, v] of dans) {
+      if (!(t in P.tokens)) F('9', `${nom} : ${t}:${v} (index.html:${ligne(m.index)}) n'est pas dans le contrat`);
+      else if (norm(P.tokens[t]) !== norm(v)) F('9', `${nom} : ${t} vaut « ${v} », le contrat dit « ${P.tokens[t]} »`);
+    }
+    for (const t of Object.keys(P.tokens)) if (!dans.has(t)) F('9', `${nom} : ${t} est au contrat mais absent d'index.html`);
+  }
+  for (const [nom, P] of Object.entries(PLATEFORMES)) {
+    if (!vus.has(nom)) F('9', `PLATEFORMES.${nom} n'a pas de bloc html[data-platform="${nom}"] dans index.html`);
+    for (const [t, v] of Object.entries(P.tokens)) {
+      const r = ROLES[t];
+      if (!r || r.famille !== 'composant') F('9', `${nom} : ${t} n'est pas un token de composant — une plateforme ne réécrit QUE l'étage 3`);
+      if (/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(/i.test(v)) F('9', `${nom} : ${t}:${v} écrit une couleur — lire un rôle (var(--…))`);
+      for (const x of v.matchAll(/var\((--[\w-]+)/g)) if (!estRole(x[1])) F('9', `${nom} : ${t} lit ${x[1]}, qui n'est pas un rôle`);
+    }
+    /* Les règles qui ne se refondent pas (REGLES) : cible de crise, puce, bord de champ lisible. */
+    const px = t => parseFloat(P.tokens[t] ?? '');
+    if (P.tokens['--btn-h'] && px('--btn-h') < 44) F('9', `${nom} : --btn-h < 44 px — la cible de crise ne se refond pas`);
+    if (P.tokens['--chip-h'] && px('--chip-h') < 32) F('9', `${nom} : --chip-h < 32 px — la cible hors crise ne se refond pas`);
+    if (P.tokens['--field-bd'] && !/^var\(/.test(P.tokens['--field-bd'])) F('9', `${nom} : --field-bd doit lire un rôle (le bord d'un champ se vise, 3:1)`);
+  }
+  for (const [k, v] of Object.entries(TEXTES)) {
+    if (!estRole(v.corps)) F('9', `style de texte ${k} : corps ${v.corps} n'est pas un rôle`);
+    if (!ECHELLES.graisses.includes(v.graisse)) F('9', `style de texte ${k} : graisse ${v.graisse} hors échelle`);
+    if (!ECHELLES.interlignes.includes(v.interligne)) F('9', `style de texte ${k} : interligne ${v.interligne} hors échelle`);
+  }
+}
+
 if (fautes.length) {
   console.error(`✗ check-contrat : ${fautes.length} écart(s) au contrat de design (design/contrat.mjs) :`);
   fautes.slice(0, 50).forEach(f => console.error('    ' + f));
   process.exit(1);
 }
-console.log(`✓ check-contrat : ${pc.size} rôles clairs et ${ps.size} sombres = le contrat ; impression, couleurs, PALETTE, ZOOM_W_STEPS, étages, doc et références à jour ; rayons bruts ${bruts.length}/${cliq.rayonsBruts}.`);
+console.log(`✓ check-contrat : ${pc.size} rôles clairs et ${ps.size} sombres = le contrat ; impression, couleurs, PALETTE, ZOOM_W_STEPS, étages, doc et références à jour ; rayons bruts ${bruts.length}/${cliq.rayonsBruts} ; ${Object.keys(PLATEFORMES).length} thème(s) de plateforme, ${Object.keys(TEXTES).length} styles de texte.`);

@@ -2,9 +2,9 @@
   "rayonsBruts": 163,
   "matiereRecopiee": {
     "bouton": 6,
-    "puce": 6,
+    "puce": 1,
     "segmente": 1,
-    "carte": 42,
+    "carte": 1,
     "feuille": 0,
     "notice": 1,
     "champ": 2
@@ -13,5 +13,15 @@
     "puce:.catchip:appui",
     "puce:.scopebtn:appui"
   ],
-  "pointerSansSurvol": 72
+  "pointerSansSurvol": 72,
+  "familles": {
+    "bouton": 70,
+    "puce": 2,
+    "segmente": 18,
+    "rangee-menu": 18,
+    "feuille": 11,
+    "notice": 3,
+    "champ": 1,
+    "fermer": 9
+  }
 }

@@ -1,5 +1,119 @@
 # Journal des modifications
 
+## [6.55.0] — 2026-12-19
+L'unité, lot 7 : le premier regard et la copie (A1474).
+- « Collections » sans possessif partout où le mot s'affiche (titres, menus, feuilles, onglet de Moi) ; la notice dit « Les collections sont à vous seul. » ; `check-lexique` retire « Mes / Vos collections ».
+- La bannière système au corps de l'information, « Nouvelle version prête. ».
+- La carte d'une invitation ou d'une demande au dessin des cartes (`--card-pad`, bord d'action) ; un seul bouton plein, celui de la première carte ; en grille à partir de 780 px.
+- Bienvenue à 320 px et 130 % : les liens l'un sous l'autre, sans « · » orphelin.
+- Des mots pour un soignant : « l'établissement » au lieu de « l'instance », « État du serveur », « Mise à jour à », phrases de Moi › Données réécrites.
+- Non retenus, et pourquoi (`lot-v6-55.md`) : la couleur du manifeste (A1388), deux tuiles par rangée au téléphone (A537), H09, H10, M14.
+
+## [6.54.0] — 2026-12-19
+L'unité, lot 6 sur 8 : le mode crise (A1473, `docs/decisions/lot-v6-54.md`). Rien à faire sur le serveur ; rien ne
+change dans le modèle.
+
+- **À 320 px et 130 %, la session dit ses noms en entier** : le nom de l'aide ne cède plus la place à « · adulte »,
+  « 0/4 » monte sur la ligne de « Bloc 1 » (« Reconnaissance & alerte » ne se coupe plus au milieu du mot), la
+  capsule dit « +2 » ou rien, jamais « 2. ».
+- **Une complication se dit une fois** : « Complication » en mot ambre sur la ligne « En cours », la tuile ⚡ comme
+  numéro ; la pastille « ⚡ COMPLICATION » du titre est retirée.
+- **Sur un très grand écran** (au-delà de 1 440 px), le quai suit la colonne centrale au lieu de couvrir la colonne
+  d'état.
+- **Imprimer depuis « Tout voir »** n'imprime plus la fenêtre ni la Page en double.
+- **La Conduite plein écran** : la piste « Cartes | Frise » se voit, le nom de l'aide passe sur deux lignes,
+  « Conduite » n'est plus coupé dans la colonne.
+- **Le compte rendu** : une vraie marge, un bilan en chiffres clés au même dessin (la durée en tête), les valeurs des
+  compteurs et minuteurs alignées à droite.
+- **Les grands chiffres de la Conduite** lisent une échelle d'affichage du contrat (`--t-d1` à `--t-d6`) au lieu de
+  sept exemptions ; aucun pixel ne change.
+- **Reporté** (maquette à relire d'abord) : le geste compté et le journal de la Conduite à un seul dessin, le retour
+  et les boutons de session en variantes nommées, le registre CRITIQUE/VIGILANCE à une écriture, la capsule sur
+  tablette, la barre de zoom unique.
+- **Vérifié** : 2 367 tests (Chromium), 36 garde-fous ; audit complet 40/40 ; banc de 312 captures relu, captures
+  dédiées (complication, compte rendu, quai à 1 920 et 2 560 px). **Non vérifié** : WebKit (la CI le joue), un iPhone.
+
+## [6.53.0] — 2026-12-19
+L'unité, lots 4 et 5 sur 8 : le texte, les états (A1471-A1472, `docs/decisions/lot-v6-53.md`). Les deux lots
+partent ensemble : l'audit complet du lot 4 a tourné pendant l'écriture du lot 5, il a été rejoué une fois sur
+l'ensemble. Rien à faire sur le serveur ; rien ne change dans le modèle.
+
+- **Le texte sur l'échelle** : le code d'un protocole (`ACR-01`…) au corps du texte, en 600, au rayon commun ; les
+  étiquettes de champ en 600 partout.
+- **Les pastilles de section de l'éditeur** rejoignent la règle maîtresse de la puce (même bord, même choisi plein).
+- **Un interrupteur désactivé se voit** (opacité commune des contrôles éteints, curseur neutre).
+- **Au doigt, l'anneau d'ouverture d'une fenêtre se tait** : il reste au clavier.
+- **Mouvement réduit** : les fenêtres et les feuilles apparaissent en fondu court au lieu de surgir.
+- **Vérifié** : 2 367 tests (Chromium), 36 garde-fous ; audit complet 40/40 ; banc de 312 captures relu.
+  **Non vérifié** : WebKit (la CI le joue), un iPhone.
+
+## [6.52.0] — 2026-12-19
+L'unité, lot 3 sur 8 : les surfaces (A1470, `docs/decisions/lot-v6-52.md`). Rien à faire sur le serveur ; rien ne
+change dans le modèle.
+
+- **La carte a une règle maîtresse** : sa matière (fond, filet, rayon, ombre) était recopiée dans 40 règles ; elle
+  vit en un seul lieu qui nomme ses porteurs. Aucun pixel ne change à cette étape (vérifié au banc) ; une refonte de
+  la carte se fera désormais en une ligne.
+- **La nuit, la pastille choisie d'un segmenté se voit** (« Thème », « Taille du texte »…) : elle avait la couleur
+  de la carte.
+- **Les rangées de réglage respirent** : même retrait à gauche et à droite, le segmenté ne colle plus au bord.
+- **Vérifié** : 2 367 tests (Chromium), 36 garde-fous ; audit complet 39/40, la section « lien perdu » du partage
+  rouge sous charge puis verte rejouée seule (7/7), rien du partage n'a changé ; banc de 312 captures relu.
+  **Non vérifié** : WebKit (la CI le joue), un iPhone.
+
+## [6.51.0] — 2026-12-19
+L'unité, lot 2 sur 8 : les commandes (A1469, `docs/decisions/lot-v6-51.md`). Rien à faire sur le serveur ; rien ne
+change dans le modèle.
+
+- **En-tête des éditeurs** : ses cinq boutons ont le rayon, le corps et la graisse des autres boutons ; « 1 remarque »
+  s'écrit à l'encre et non plus en légende grise ; le retour et « ⋯ » de la barre ne portent plus d'ombre.
+- **Une seule puce de filtre** : même bord (plus marqué, une puce se vise), même graisse, et une puce choisie est
+  pleine partout (les filtres des Bibliothèques et les pastilles du suivi étaient teintés).
+- **Une seule étiquette d'état** (« à relire », « brouillon », synchro, veille…) : même rayon, même graisse ; seule la
+  couleur du registre change.
+- **Un seul trait d'icône** : 1,75 px à l'écran, quelle que soit la taille de l'icône (il allait de 0,6 à 2,2 px) ; les
+  icônes en points (⋯, ⠿) gardent le leur.
+- **Vérifié** : 2 367 tests (Chromium), 40/40 tâches de l'audit, 36 garde-fous ; banc de 312 captures relu (le trait
+  des icônes touche tous les écrans, d'un dixième de pixel). **Non vérifié** : WebKit (la CI le joue), un iPhone.
+
+## [6.50.0] — 2026-12-19
+L'unité, lot 1 sur 8 : les fenêtres (A1467-A1468, `docs/decisions/lot-v6-50.md`). Rien à faire sur le serveur ; rien ne
+change dans le modèle.
+
+- **Thèmes de plateforme retirés** (A1467, décision de l'auteur) : les blocs `apple-2026` et `material-3` sont partis,
+  `PLATEFORMES` est vide. Reste la structure : chaque composant lit ses propres réglages, et `check-contrat` refuse
+  tout thème qui toucherait autre chose qu'eux.
+- **Une seule feuille du bas** au téléphone (`.ai-modal.bas`) pour « Créer », « Affichage », les réglages d'une étape,
+  d'un minuteur et d'une image, l'atelier d'import et la revue de l'IA : même hauteur (92 % de l'écran visible), même
+  poignée, même rayon, et elle arrive du bas. Les réglages d'une étape ou d'un minuteur apparaissaient au milieu de
+  l'écran avec un fondu ; l'atelier et la revue montaient à 94 %.
+- **La croix de fermeture se voit** : un rond gris sur la carte blanche (il était blanc sur blanc), blanc sans filet ni
+  ombre sur une page, centré sur le titre.
+- **« Terminé »** d'une feuille de réglages est une action en texte bleu, plus un bouton plein.
+- **La nuit**, menus et fenêtres ne portent plus d'ombre noire sur le fond noir.
+- **Les confirmations posent leur question en titre** (« Supprimer la session du … ? ») au lieu de « Confirmer ».
+- **Vérifié** : 2 367 tests (Chromium), 40/40 tâches de l'audit, 36 garde-fous ; banc de 312 captures relu (seules
+  les fenêtres et les ombres de nuit changent). **Non vérifié** : WebKit (la CI le joue), un iPhone.
+- **Doc** : les entrées 6.43.0 et 6.44.0 du journal rejoignent `docs/changelog/v6.md` (20 entrées gardées).
+
+## [6.49.0] — 2026-12-19
+L'unité, lot 0 sur 8 : les fondations invisibles (A1465-A1466, `docs/decisions/lot-v6-49.md`), d'après l'audit design
+de la cinquième passe. **Aucun pixel ne change** : 312 captures (39 surfaces, 4 tailles, 2 thèmes) identiques avant et
+après, horloges masquées. Rien à faire sur le serveur ; rien ne change dans le modèle.
+
+- **Tokens de composant (étage 3 du contrat)** : bouton, puce, segmenté, rangée de menu, carte, fenêtre, notice, champ et
+  anneau de focus lisent leurs propres réglages (`--btn-*`, `--chip-*`, `--card-*`, `--sheet-*`, `--field-*`,
+  `--focus-*`…), qui valent les rôles d'avant. Un contexte pose un réglage au lieu de redessiner la famille ; les
+  42 copies de la matière de carte et les 151 anneaux de focus recopiés lisent désormais ces réglages.
+- **Thèmes de plateforme (étage 4), inactifs** : `apple-2026` et `material-3`, un bloc chacun, qui ne réécrivent que
+  l'étage 3 ; vérifiés par `check-contrat` (point 9). Ils ne servent qu'à la galerie ; en adopter un sera une décision.
+- **Empilement en sept strates** (`--z-collant` … `--z-dessus`) : les 47 `z-index` globaux s'écrivent par leur strate.
+- **Quatorze styles de texte nommés** au contrat (`TEXTES`), cible du lot 4.
+- **Outils** : `design/banc.mjs` (banc de non-régression au pixel), `design/galerie.mjs` (les familles et les thèmes de
+  plateforme), `check-familles` (36ᵉ garde-fou : cliquet des règles qui redessinent une famille par son contexte).
+- **Vérifications** : `npm run check`, `npm test` (Chromium ; WebKit non installé ici, joué par la CI), passe d'audit
+  complète (40/40 tâches vertes) ; références visuelles reprises sur cette machine.
+
 ## [6.48.3] — 2026-12-19
 Une ombre à angles vifs autour des sections de l'accueil, signalée sur iPhone (A1464, `docs/decisions/lot-v6-48-3.md`).
 Rien à faire sur le serveur ; rien ne change dans le modèle.
@@ -281,137 +395,3 @@ sous-réglages, Administration, éditeurs, session, Suivi, Apprendre, textes et 
 - **Atelier d'import** : l'état d'une rangée avec les mots des listes, « △ 1 remarque » en clair ; la demande par
   copier-coller reprend les étapes numérotées de « Créer › avec une IA ».
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.45.4] — 2026-12-15
-L'audit du langage design, troisième lot : les formes retardataires (A1293, `docs/decisions/lot-v6-45-4.md`). Rien à
-faire sur le serveur.
-
-- **Un chevron pour tout dépliant sans mot** : le sommaire d'un protocole, « En savoir plus », « Plus de réglages »,
-  « Pourquoi créer un compte ? », la relecture de l'éditeur, l'aide de la syntaxe et la notice de l'invité écrivaient
-  « ▾ », « ▴ » ou « ▸ » en texte, à trois tailles ; ils prennent un chevron dessiné qui tourne à l'ouverture.
-- **Une puce de filtre** : 32 px, 13,5 px, pilule, dans la recherche comme dans les Bibliothèques ; la catégorie des
-  éditeurs prend la pilule.
-- **Des rangées dans Moi** : « Données » (Exporter mes données, Corbeille, Un problème ?) et « Alarmes » (Tester
-  l'alarme, Autoriser les notifications) quittent les boutons empilés pour des rangées à icône, comme le reste de Moi.
-- **Rangées** du catalogue et de l'Affichage à 15 px demi-gras, 52 px de haut.
-- **« Relire à voix haute »** a un seul dessin, la capsule grise du pied de bloc, aussi dans une complication.
-- **« Me connecter »** revient à 56 px ; « Aucune étiquette pour l'instant. » et « Personne pour l'instant. » prennent
-  la ligne d'état vide commune.
-- **Laissé, parce que la doctrine l'a tranché** : deux façons de fermer une fenêtre (deux matières), deux formes d'état
-  vide, le pointillé de l'Exercice, le pied « Voir n résultats » des filtres.
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.45.3] — 2026-12-15
-L'audit du langage design, deuxième lot : les échelles fermées (A1292, `docs/decisions/lot-v6-45-3.md`). Rien à faire sur
-le serveur, aucune forme ne change : les écarts de rendu sont d'une demi-graisse ou de quelques centièmes d'interligne.
-
-- **Graisse** : 500 · 600 · 700 · 800, les seules que la police embarquée possède (il y en avait 13 ; un 400 s'affichait
-  déjà en 500, un 560 ou un 620 était arrondi différemment selon la plateforme).
-- **Interligne** : six valeurs, 1 · 1,1 · 1,2 · 1,3 · 1,45 · 1,55 (il y en avait 24).
-- **Interlettrage** : 0 pour le texte en phrase, .07 em pour les capitales, −.01 et −.02 em pour les grands titres (il y
-  en avait 23) ; les codes à saisir, la capsule et la pastille d'importance serrée gardent le leur, mesuré.
-- **Corps** : 434 tailles écrites en chiffres (12 px, 13,5 px…) passent par leur token (`--t-meta`, `--t-body`…).
-- **Un seul gris pour un contrôle désactivé** (`--op-off`, il y en avait six) et deux ombres nommées (`--shadow-dlg`,
-  `--shadow-menu`).
-- **A1261 écrit 500 au lieu de 400** pour le Markdown entier : Manrope commence à 500, le rendu est identique.
-- **Garde-fou** `check-echelles` ; `npm run check` en compte 33.
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.45.2] — 2026-12-15
-L'audit du langage design, premier lot : les règles déjà écrites, appliquées partout (A1291,
-`docs/decisions/lot-v6-45-2.md`). Rien à faire sur le serveur.
-
-- **Les intertitres en phrase, partout** (A516, A531) : « Cette semaine », « Veille », « Apprendre », « À faire, dans
-  l'ordre », « Participants », « Repères de ce bloc », « Sommaire », « Minuteurs », « Compteurs », « Journal », les
-  intertitres d'Administration, des feuilles d'une étape et d'un minuteur, de la revue et de « Créer » avec l'IA : une
-  trentaine de capitales espacées reviennent à 13,5 px, graisse 600, gris. Les étiquettes de champ prennent le bas de
-  casse partout. Dans une recherche, « Protocole » s'écrit dans la ligne à points.
-- **Un dessin par mot d'état** : « Critique », « Vigilance », « En cours », « Ici » au même interlettrage partout.
-- **La ligne sous le titre d'un protocole** se lit comme celle d'une aide : code · validation · état, d'un trait, au bord
-  du titre (plus de pastilles mono décalées).
-- **Les notes sous un groupe** à 12 px, grises, au bord du groupe : « Les résultats restent sur cet appareil. »
-  (Apprendre), la note de la veille éteinte et celle du compte ne sont plus centrées.
-- **Les comptes d'intertitre** : le nombre nu, calé à droite (« Vocabulaire du journal   0 »).
-- **La corbeille vide** dit sa durée en tête, plus au bas de l'écran.
-- **Typographie** : apostrophes courbes et « ? » derrière une espace insécable dans tout le texte affiché (une centaine de
-  chaînes chacun) — le « ? » ne part plus seul à la ligne.
-- **Deux garde-fous** : `check-caps` (les capitales réservées à 60 sélecteurs nommés : mots d'état, eyebrows, Page,
-  cockpit) et `check-typo` ; `npm run check` en compte 32.
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.45.1] — 2026-12-15
-Les écrans de l'IA ramenés aux maquettes validées (A1290, `docs/decisions/lot-v6-45-1.md`), après leur comparaison côte à
-côte (planches 8 à 10 du canevas). Rien à faire sur le serveur.
-
-- **« Écrire l'aide » reste visible** au pied de la feuille « Avec votre IA », sans défiler, même quand la note et
-  l'estimation des tokens s'allongent.
-- **« Faire une aide avec l'IA… » depuis un protocole** retrouve sa feuille : le protocole en « Source » avec
-  « Changer », « Quelle partie » juste dessous, « Ce que l'aide doit faire », et la phrase « Le protocole est la seule
-  source ».
-- **Les doutes de l'IA sont ouverts en tête de la revue**, chacun titré (« △ Population », « △ Illisible »…). Ce qu'il
-  cite est retrouvé à la lettre : « Voir dans l'aide », ou « La source dit « … » ».
-- **Quand l'aide est trop longue** : l'étape dit que l'IA s'est arrêtée en cours d'écriture, l'alerte est en ambre, et
-  « Essayer plutôt » propose « Une partie des sources » (la feuille rouverte sur un chapitre, vos sources gardées) ou
-  « Préciser la consigne ». Le pied « Finir par copier-coller · Retirer » est gris.
-- **Finitions** : le rond « ? » des questions en ambre, les questions en gras ; la revue titrée par le nom de l'aide,
-  avec son nombre de blocs et d'étapes ; « Écrite d'après » en carte neutre, le changement du protocole dans un encadré
-  ambre.
-
-## [6.45.0] — 2026-12-15
-Un dialogue avec l'IA, plus un cul-de-sac (A1289, `docs/decisions/lot-v6-45.md`), d'après un échec réel de l'auteur
-(« Claude n'a pas rendu une aide ») et les planches 6-7 validées. Rien à faire sur le serveur.
-
-- **L'IA peut poser ses questions, et vous y répondez dans l'app.** Quand la source est ambiguë, Claude (ou une autre IA
-  branchée) les rend rangées, chacune avec ce qu'il propose : « ✓ OK », ou « Autre… » et votre réponse. « Répondre et
-  écrire l'aide » renvoie la demande avec vos réponses ; « OK pour tout » accepte ses propositions ; « Plus tard » garde
-  tout dans « À traiter ». Plusieurs allers-retours possibles. Une réponse en phrases est montrée telle quelle, avec un
-  champ pour répondre.
-- **Ce qu'il n'a pas pu trancher** arrive en tête de la revue : « △ Doutes de Claude ».
-- **Une consigne commune** au copier-coller et à l'IA branchée ; l'app y ajoute seulement un addendum qui dit la forme de
-  la réponse attendue. Modifier `AI_PROMPT` ou `AI_PROMPT_PROTO` suffit pour les deux chemins.
-- **Une barre d'avancement** sous l'étape en cours, avec le temps écoulé (une estimation au temps : aucun fournisseur ne
-  dit où il en est).
-- **Chaque échec a son titre et sa sortie.** Réseau ou IA muette : relancé une fois tout seul. Hors ligne, plafond, IA
-  plus branchée : dit avant d'envoyer. JSON abîmé : remis en forme d'abord. Puis « Réessayer », la consigne à préciser,
-  « Finir par copier-coller » (la demande et vos échanges), « Voir sa réponse ». Une erreur imprévue est attrapée ; une
-  écriture coupée par la fermeture de l'app revient « interrompue », relançable.
-- **Ce que coûte une demande**, avant d'envoyer : « Environ N tokens envoyés par demande, plus la réponse », sans prix ;
-  et « faire par copier-coller, avec votre abonnement de chat ».
-- **Non vérifié** : un vrai fournisseur d'IA, WebKit (la CI le joue), un iPhone.
-
-## [6.44.0] — 2026-12-15
-Créer un protocole avec l'IA branchée, dans la même feuille que les aides (A1288, `docs/decisions/lot-v6-44.md`), d'après
-le retour de l'auteur sur iPhone : « Protocole » renvoyait au copier-coller sous un autre titre.
-
-- **« Avec votre IA » écrit aussi un protocole.** Le segmenté Aide · Protocole change ce que l'IA écrit, plus la feuille :
-  mêmes sources (PDF ou images), même consigne, même destination. « Écrire le protocole » fait une demande ; le
-  protocole arrive en ○ Brouillon, étiqueté « mis en forme par une IA », et s'ouvre — vos PDF déjà joints, pour que
-  l'éditeur y cherche chaque valeur (A900). Fermer la feuille le laisse dans « Suivi › À faire › À traiter ».
-- **L'écart sous le segmenté.** « Sources » et le rond ① n'y sont plus collés (16 px) ; la note sous la zone de dépôt
-  retrouve sa marge.
-- **La phrase de ce qui part** ne dit plus « … de l'application : et votre consigne » sans source : « vos sources et
-  votre consigne ».
-- **Serveur** : la fonction `ia` admet la tâche `proto` (mêmes bornes qu'une aide) — **à redéployer**. Aucun schéma à
-  rejouer.
-- **Non vérifié** : un vrai fournisseur d'IA, WebKit (la CI le joue), un iPhone.
-
-## [6.43.0] — 2026-12-15
-Créer une aide avec l'IA, troisième et dernier lot : le protocole source suivi, et la revue d'une aide qui existe
-(A1285-A1287, `docs/decisions/lot-v6-43.md`), d'après la planche 2 ③ validée par l'auteur. Rien à faire sur le serveur.
-Le modèle gagne un champ facultatif sur une aide (`srcP`) : un ajout, qu'une version antérieure ignore (règle 12 non
-engagée).
-
-- **Une aide écrite d'après un protocole le garde** : son identifiant, une empreinte de son texte et sa date. Le protocole
-  entre aussi dans « Voir aussi ».
-- **« Écrite d'après »** : dans l'écran de l'aide, avant la session, une carte nomme le protocole (un toucher l'ouvre) et
-  sa version.
-- **Quand le protocole a changé**, la carte passe à l'ambre : « △ Le protocole a changé depuis (le …). Les valeurs de
-  l'aide n'ont pas été recherchées dans la nouvelle version. » L'empreinte ne bouge qu'avec le texte : enregistrer sans
-  rien changer ne déclenche rien.
-- **« Revoir l'aide »** ouvre la revue de l'aide (jamais une réécriture) contre la version actuelle, relue d'office par
-  l'IA branchée. « Marquer comme revue » fait suivre à l'aide la nouvelle version ; « Modifier dans l'éditeur » y mène.
-- **« Faire relire par l'IA »** dans le menu ⋯ de l'éditeur d'aide : la même revue sur le brouillon, contre son
-  protocole source, ses protocoles liés ou ses PDF. Par l'IA branchée d'office, sinon par copier-coller.
-- **Dans la revue, « Faire relire par Claude »** relit d'un geste quand l'IA est branchée et que des sources sont là ; le
-  copier-coller reste dessous.
-- **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone réel ; un vrai fournisseur (IA simulée).
