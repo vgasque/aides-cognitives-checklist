@@ -1,13 +1,16 @@
 # Journal des modifications
 
 ## [6.55.4] — 2026-12-19
-Tirer une fenêtre vers le bas ne fait plus rebondir son contenu (A1479, `docs/decisions/lot-v6-55-3.md`). Rien à faire
+Un menu en feuille fige la page derrière lui, et le tirer ne fait plus rebondir son contenu (A1479-A1480, `docs/decisions/lot-v6-55-3.md`). Rien à faire
 sur le serveur ; rien ne change dans le modèle.
 
 - **« Gérer… » et les autres fenêtres courtes** (signalé sur iPhone après la v6.55.3) : la fenêtre suivait le doigt
   pendant qu'iOS faisait aussi rebondir son contenu. Le geste pris, la fenêtre le garde seule. Une fenêtre longue
   défile comme avant ; une rangée de pastilles qui défile de côté aussi.
-- **Témoin** ajouté à la section A1478 d'`audit-doctrine`, éprouvé capable d'échouer.
+- **La page derrière « Gérer… » ne défile plus** (A1480, précisé par l'auteur) : un menu en feuille (« Gérer… »,
+  « Ranger », le menu ⋯…) fige maintenant la page derrière lui, comme une fenêtre. Glisser à côté ne la fait plus
+  bouger ; toucher à côté ferme toujours le menu.
+- **Témoins** ajoutés à la section A1478 d'`audit-doctrine`, éprouvés capables d'échouer.
 - **Non vérifié** sur iPhone ni sous WebKit (absent du poste).
 
 ## [6.55.3] — 2026-12-19
