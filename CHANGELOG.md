@@ -1,5 +1,23 @@
 # Journal des modifications
 
+## [6.55.5] — 2026-12-19
+Un seul dessin d'intertitre de groupe dans les quatre lieux (A1481, `docs/decisions/lot-v6-55-5.md`). Rien à faire sur
+le serveur ; rien ne change dans le modèle.
+
+- **« Vos bibliothèques »** (signalé sur iPhone) : l'intertitre était en 12 px gras, collé au bord des cartes, sans
+  compte. Il prend le dessin de ceux de l'accueil (13,5 · 600 · gris, au bord du texte des cartes) et son compte à
+  droite, comme « Collections ».
+- **Suivi et Moi › Veille et IA** : les intertitres (« D'abord », « Cette semaine », « Veille »…) et leurs comptes
+  s'alignent sur ceux de l'accueil ; les cartes de Suivi prennent le même retrait que les autres cartes de l'app
+  (14 → 16 px), et la note sous un groupe part du texte de la carte.
+- Restent à dessein : « D'abord » en gras à l'encre, « △ En retard ou échu » en ambre.
+- **Témoin ajouté** (`audit-doctrine`, A1481) : il mesure les intertitres de groupe des quatre lieux au téléphone et
+  échoue au premier qui n'a pas le corps, la graisse ou le bord de ceux de l'accueil. Les garde-fous existants ne
+  vérifiaient que des valeurs sur l'échelle (12 px et le gras en font partie), jamais le rôle ni le retrait.
+- **Banc visuel** (390 et 1440 px, clair et sombre) : seules bougent les surfaces de Suivi, de Moi › Veille et IA, la
+  carte « Suivi » de l'éditeur et les notes sous un groupe.
+- **Non vérifié** sur iPhone ni sous WebKit (absent du poste) ; la CI joue WebKit.
+
 ## [6.55.4] — 2026-12-19
 Un menu en feuille fige la page derrière lui, et le tirer ne fait plus rebondir son contenu (A1479-A1480, `docs/decisions/lot-v6-55-3.md`). Rien à faire
 sur le serveur ; rien ne change dans le modèle.
@@ -330,21 +348,3 @@ La veille ne perd plus de parutions quand on ajoute un protocole ou une aide (A1
 - **Bug corrigé** : une parution lue, à confronter, écartée ou mise en avant ne disparaît plus quand la recherche de
   son élément change ; elle reste citée (20 au plus), comme celles de la HAS et de la SFMU.
 
-## [6.45.9] — 2026-12-16
-Prendre un bloc pour le déplacer ne fait plus bouger la page (A1305, `docs/decisions/lot-v6-45-9.md`). Rien à faire sur
-le serveur ; aucun champ du modèle ne change.
-
-- **Bug corrigé** : au bureau et sur tablette, en déplaçant un bloc d'un protocole ou d'une aide, le bandeau bleu
-  « Déplacement » poussait le contenu vers le bas (64 px) tant que le haut de la page était à l'écran — il n'était
-  collant qu'une fois la page défilée. Il **flotte** désormais toujours : il ne prend aucune place, se pose sur la
-  rangée qui le précède (inerte pendant le déplacement) et reste à 6 px sous l'en-tête quand on défile. Une ombre dit
-  qu'il flotte.
-- **La marque « ⠿ en déplacement »** se pose sur l'anneau du bloc pris, comme une légende : elle ne pousse plus ce qui
-  suit (21 px, 50 px sous un titre).
-- **En bas de page**, la page ne raccourcit plus au moment de prendre (la place d'« Ajouter un bloc » est gardée) : le
-  contenu ne descend plus de 32 px.
-- **Le premier titre d'un protocole** garde sa marge haute en déplacement comme au repos : le document ne monte plus
-  de 28 px au moment de prendre.
-- **Témoin** : section `audit-doctrine` « A1303 · prendre un bloc ne déplace rien » (protocole en haut, au milieu, en
-  bas ; aide en haut de page ; 1280 et 1024 px) — rouge sur la 6.45.8, vert sur la 6.45.9.
-- **Non vérifié** : WebKit (absent du poste) et un vrai iPad ; la CI joue WebKit.

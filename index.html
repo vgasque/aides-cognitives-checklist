@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-8KfXFsw25l9aQUaI9/A5Y/gQRoZAnwhMkpGvC0ct+M4='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-MYN78x9c8W96yxRVpe7R7RWKeO3u+Mdyaf38vtl7tXU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -1542,7 +1542,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                              
                                                                                                                               
   #meIaPage .vi-card{border-color:var(--work-line)}
-  #meIaPage p.hint,p.g-note{margin:4px 4px 14px;font-size:var(--t-meta);line-height:1.45;color:var(--ink-2)}                                                                                               
+  #meIaPage p.hint,p.g-note{margin:4px 0 14px;padding:0 var(--card-pad);font-size:var(--t-meta);line-height:1.45;color:var(--ink-2)}                                                                                               
   html[data-theme="dark"] .sv-lieu{background:var(--work);box-shadow:inset 0 0 0 1px var(--line-strong)}
   html[data-theme="dark"] .sv-lieu .seg-pill{background:var(--sys-hi);border-color:var(--work-line)}
                                                                                               
@@ -3567,7 +3567,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ctg-s{font-size:var(--t-meta);color:var(--ink-2)}
   .ctg-w{flex:none;font-size:var(--t-meta);font-weight:500;color:var(--ink-2)}                                                                                                                                                     
   .ctg-n{flex:none;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
-  .ctg-h{margin:8px 4px 8px;font-size:var(--t-meta);font-weight:700;color:var(--ink-2)}
+  .ctg-h{margin:8px 0 var(--gap-lie);padding:0 var(--card-pad);font-size:var(--t-body);font-weight:600;color:var(--ink-2)}   /* A1481 : l'intertitre de groupe de l'accueil (A1294, A1357) — il était en 12/700 à 4 px du bord */
   .ctg-eye{display:block;margin:4px 4px 0;font-size:var(--t-cap);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}                                       
   .ctg-bk{transform:rotate(180deg)}
   html.zw360 .pg-bk-t{display:none}
@@ -3920,7 +3920,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .notes-block .block-h{margin-bottom:8px}
                                                                                                                   
                                                                                              
-  .su-blk{margin:24px 0 6px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--work)}
+  .su-blk{margin:24px 0 6px;padding:12px var(--card-pad);border:1px solid var(--line);border-radius:var(--r-3);background:var(--work)}
   #editSide .su-blk{margin:16px 0}
                                                                                                                         
   .su-pill{display:inline-flex;align-items:center;gap:4px;min-height:var(--chip-h);margin-left:8px;padding:0 10px;border:1px solid var(--act);border-radius:var(--chip-r);background:var(--work);color:var(--act);font:inherit;font-size:var(--t-meta);font-weight:700;line-height:1;vertical-align:middle;cursor:pointer}
@@ -3944,7 +3944,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .su-h{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px}
   .su-h .btn{margin-left:4px}
   .su-blk>.su-h:only-child{margin-bottom:0}                                                                                                    
-  .su-sub{margin:12px 0 4px;padding:0 14px;font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-2)}
+  .su-sub{margin:12px 0 var(--gap-lie);padding:0 var(--card-pad);font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-2)}
   .su-row{display:flex;align-items:flex-start;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
   .su-card .su-row:first-child,.su-card-h+.su-row{border-top:0}
   .su-ck{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0;padding:0;border:0;background:none;color:transparent;cursor:pointer}
@@ -3991,8 +3991,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   @media (pointer:coarse){#suiviEdModal textarea,#suiviEdModal select,#suiviEdModal input,#veilleElModal input{font-size:16px}}
   #suiviEdModal textarea{resize:vertical;line-height:1.45}
   .su-bar{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 16px}
-  .su-gh{margin:16px 4px 6px;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}.su-gh.p1{font-weight:800;color:var(--ink)}
-  .su-card{margin:0 0 12px;padding:4px 14px;border-radius:var(--r-3);background:var(--work)}
+  .su-gh{margin:16px 0 var(--gap-lie);padding:0 var(--card-pad);font-size:var(--t-body);font-weight:600;color:var(--ink-2)}.su-gh.p1{font-weight:800;color:var(--ink)}
+  .su-card{margin:0 0 12px;padding:4px var(--card-pad);border-radius:var(--r-3);background:var(--work)}
   .su-card-h{display:flex;align-items:flex-start;gap:12px;padding:10px 0 6px}
   .su-card-h>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
                                                                                                                         
@@ -4053,9 +4053,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ap-val{white-space:nowrap}.ap-val.ok,.ap-ok{color:var(--ok);font-weight:700}.ap-val.ko{color:var(--warn)}
   .ap-rev:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   .ap-av{margin:8px 0 0;font-size:var(--t-item);line-height:1.45;color:var(--ink-2);overflow-wrap:anywhere}                                                          
-  .ap-rev{margin:0 0 4px;padding:4px 14px;border-radius:var(--r-3);background:var(--work)}
+  .ap-rev{margin:0 0 4px;padding:4px var(--card-pad);border-radius:var(--r-3);background:var(--work)}
                                                                                                                     
-  .ap-md{padding:6px 14px 10px}
+  .ap-md{padding:6px var(--card-pad) 10px}
   .ap-md .ap-tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:var(--r-1);font-size:var(--t-meta);font-weight:800;line-height:18px;vertical-align:1px;white-space:nowrap;background:var(--amb-2);color:var(--ink-2)}
   .ap-md .ap-tag.dif{background:var(--warn-soft);color:var(--warn)}
   .ap-md .ap-mk-dif{background:var(--warn-soft);border-radius:var(--r-1)}
@@ -4066,14 +4066,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ap-chap .linkbtn,.ap-page .linkbtn,.ap-md .ap-more{display:inline-flex;align-items:center;min-height:32px;margin-left:0}                                                                           
   .ap-page{display:flex;flex-wrap:wrap;column-gap:16px;margin:-2px 0 8px}
                                                                                                                     
-  .ap-rl{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:12px 0 4px;padding:4px 14px;border-radius:var(--r-3);background:var(--work)}
+  .ap-rl{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:12px 0 4px;padding:4px var(--card-pad);border-radius:var(--r-3);background:var(--work)}
   .ap-rl-t{min-width:0;font-size:var(--t-body);font-weight:600;line-height:1.45;color:var(--ink-2);overflow-wrap:anywhere}
   .ap-rl-t b{font-weight:800;color:var(--ink)}
   .ap-rl .ap-rd{flex:none;min-height:32px;margin-left:0;padding:0 4px;white-space:nowrap}
   .ap-rd[aria-expanded="true"] .ap-rd-c{transform:rotate(90deg)}
   .ap-rl+.vi-card{margin-top:4px}
                                                                                                           
-  .ap-rep{margin:0 0 8px;padding:10px 14px;border-radius:var(--r-3);background:var(--work);font-size:var(--t-item);font-weight:500;line-height:1.55;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+  .ap-rep{margin:0 0 8px;padding:10px var(--card-pad);border-radius:var(--r-3);background:var(--work);font-size:var(--t-item);font-weight:500;line-height:1.55;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
   .ap-rep-0{font-style:italic;color:var(--ink-2)}
                                                                                                     
   .ap-face{display:flex;align-items:flex-start;gap:10px;margin:8px 0 4px}
@@ -4161,7 +4161,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                            
                                                                                                                   
                                                                                                                    
-  .vi-card{margin:0 0 12px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--work)}
+  .vi-card{margin:0 0 12px;padding:0 var(--card-pad);border:1px solid var(--line);border-radius:var(--r-3);background:var(--work)}
   .vi-row{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 0}
   .vi-nav{width:100%;margin:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
   .vi-nav:focus-visible{border-radius:var(--r-2)}
@@ -4235,7 +4235,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .vl-ia .linkbtn{margin-left:0;min-height:32px}
   .vl-re{flex:none;align-self:flex-start;margin-left:0;min-height:32px}
   .vi-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
-  .su-conv{margin:24px 0 8px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:var(--r-3)}
+  .su-conv{margin:24px 0 8px;padding:12px var(--card-pad);border:1px dashed var(--line-strong);border-radius:var(--r-3)}
   .su-conv-r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-weight:600}
   .note-txt{font-size:var(--t-body);line-height:1.55;color:var(--ink);white-space:pre-wrap;overflow-wrap:break-word}
   .note-add{display:inline-flex;align-items:center;gap:6px;margin:24px 0 6px;background:none;border:1.5px dashed var(--line-strong);color:var(--ink-2);border-radius:var(--r-3);padding:10px 14px;font-size:var(--t-body);font-weight:600;min-height:38px;cursor:pointer;transition:background var(--dur-1) var(--ease-out),color var(--dur-1) var(--ease-out)}
@@ -9534,7 +9534,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ai-card p{font-size:var(--t-body);color:var(--ink-2);margin:0 0 10px;line-height:1.45}
                                                                                                                      
   .ai-card :is(p.st-hint,p.mem-section-h,p.danger-caption){font-size:var(--t-meta)}
-  .ai-card :is(p.g-note,p.pp-note){font-size:var(--t-meta);color:var(--ink-2)}.ai-card p.g-note{margin:4px 4px 14px}                                                                                                                 
+  .ai-card :is(p.g-note,p.pp-note){font-size:var(--t-meta);color:var(--ink-2)}.ai-card p.g-note{margin:4px 0 14px}                                                                                                                 
   .ai-card ol{font-size:var(--t-body);color:var(--ink-2);margin:0 0 12px;padding-left:20px;line-height:1.45}
                                                                                                            
                                                                                               
@@ -12575,9 +12575,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                         
                                                                      
   :is(.vi-card,.su-card,.su-blk){overflow:hidden}
-  .vi-card>.vi-nav{width:calc(100% + 28px);margin:0 -14px;padding-left:14px;padding-right:14px;border-radius:0}
-  .vi-card>.vi-nav:not(:first-child){border-top-color:transparent;background:linear-gradient(var(--line),var(--line)) 14px 0/calc(100% - 28px) 1px no-repeat border-box}
-  .su-row:has(>button.su-tx){margin:0 -14px;padding:6px 14px;border-top-color:transparent;background:linear-gradient(var(--line),var(--line)) 14px 0/calc(100% - 28px) 1px no-repeat border-box}
+  .vi-card>.vi-nav{width:calc(100% + 2 * var(--card-pad));margin:0 calc(-1 * var(--card-pad));padding-left:var(--card-pad);padding-right:var(--card-pad);border-radius:0}   /* A1481 : le retrait des cartes de Suivi est --card-pad (14 → 16) */
+  .vi-card>.vi-nav:not(:first-child){border-top-color:transparent;background:linear-gradient(var(--line),var(--line)) var(--card-pad) 0/calc(100% - 2 * var(--card-pad)) 1px no-repeat border-box}
+  .su-row:has(>button.su-tx){margin:0 calc(-1 * var(--card-pad));padding:6px var(--card-pad);border-top-color:transparent;background:linear-gradient(var(--line),var(--line)) var(--card-pad) 0/calc(100% - 2 * var(--card-pad)) 1px no-repeat border-box}
   .su-card>.su-row:has(>button.su-tx):first-child{margin-top:-4px;padding-top:10px}.su-card>.su-row:has(>button.su-tx):last-child{margin-bottom:-4px;padding-bottom:10px}
   .su-card .su-row:has(>button.su-tx):first-child,.su-card-h+.su-row:has(>button.su-tx){background-image:none}
   :is(.vi-card>.vi-nav,.su-row>.su-tx):focus-visible{outline-offset:-2px}                                                                 
@@ -13571,7 +13571,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.55.4';
+const APP_VERSION='6.55.5';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -25181,7 +25181,7 @@ function renderCatalogue(cfg){
     body=(rows?`<div class="ctg-book">${rows}</div>`:emptyLine('Cette bibliothèque est vide.'))+ctgMgrHtml(libG);}
   else{sub=nb(bibs.length,'bibliothèque')+' · '+nb(vis.length,'élément');
     body=`<div class="ctg-book">${ctgRowHtml('data-ctgtout','Tout',{ic:uiIcon('list',18),n:vis.length})}</div>`
-      +`<h2 class="ctg-h">Vos bibliothèques</h2><div class="ctg-book">`
+      +`<h2 class="ctg-h gh"><span>Vos bibliothèques</span><span class="gh-n">${bibs.length}</span></h2><div class="ctg-book">`
       +bibs.map(g=>{const rel=ctgRelTxt(g.items);return ctgRowHtml(`data-ctglib="${esc(g.key)}"`,g.L,{ic:uiIcon(g.lib?'users':'user',18),sub:libSub(g),n:g.items.length,warn:rel,warnBas:true});}).join('')+`</div>`+ctgRacineGestion();}   // A933 : « vous seul · 2 éléments · 2 à relire », dans la sous-ligne (planche 6)
   const selPossible=liste&&ctgItems().some(x=>canEditFiche(x));
   const right=liste&&!state.selOn&&selPossible?`<button type="button" class="pg-btn" id="selTog">Sélectionner</button>`:'';
@@ -25248,7 +25248,7 @@ function renderCatalogueVolets(cfg,vis,bibs,libG){
       +(on?`<div class="ctg-nest">${ctgCatRows(g,N.cat)}${ctgMgrRows(g)}</div>`:'');}).join('');
   const toutOn=!libG;
   const v1=une?'':`<div class="ctg-v1"><div class="ctg-book">${ctgRowHtml('data-ctgtout'+(toutOn?' aria-current="true"':''),'Tout',{ic:uiIcon('list',18),n:vis.length})}</div>`
-    +`<h2 class="ctg-h">Vos bibliothèques</h2><div class="ctg-book">${libRows}</div>${ctgRacineGestion(!!show)}</div>`;
+    +`<h2 class="ctg-h gh"><span>Vos bibliothèques</span><span class="gh-n">${bibs.length}</span></h2><div class="ctg-book">${libRows}</div>${ctgRacineGestion(!!show)}</div>`;
   const v2=une?`<div class="ctg-v2"><h2 class="ctg-v2t">${esc(une.lib?une.L:'Bibliothèque')}</h2><span class="ctg-v2s">${esc((une.lib?libWho(une):'vous seul')+' · '+une.items.length)}<span class="sr-only"> élément${une.items.length>1?'s':''}</span></span>`
       +`<div class="ctg-book">${ctgRowHtml('data-ctgtout'+(toutOn?' aria-current="true"':''),'Tout',{ic:uiIcon('list',16),n:une.items.length})}${ctgCatRows(une,N.cat)}${ctgGererRow(une)}</div>${ctgRacineGestion(true)}</div>`
     :show?`<div class="ctg-v2"><span class="ctg-eye">Bibliothèque · ${esc(show.lib?libWho(show):'vous seul')}</span><h2 class="ctg-v2t">${esc(show.L)}</h2><div class="ctg-book">${ctgCatRows(show,N.cat)}</div>${ctgMgrHtml(show)}</div>`:'';
