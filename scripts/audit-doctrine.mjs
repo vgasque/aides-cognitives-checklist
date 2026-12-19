@@ -20607,6 +20607,13 @@ await sec('A1478 · toute feuille à poignée se ferme en la tirant', async () =
     openPickMenu(document.body,{aria:'Gérer',options:[{val:'a',name:'A'},{val:'b',name:'B'}],onPick:()=>{}});await __acCalme(400);
     await tire(pick().querySelector('.popmenu-head'),40);out.pickReste=!!pick();
     await tire(pick().querySelector('.popmenu-head'),300);out.pickFerme=!pick();
+    /* A1479 : une feuille courte prise au corps retient le défilement natif (sinon iOS fait rebondir la liste pendant
+       que la feuille suit le doigt) ; un glissé ailleurs qu'au geste n'est pas retenu. */
+    openPickMenu(document.body,{aria:'Gérer',options:[{val:'a',name:'A'},{val:'b',name:'B'}],onPick:()=>{}});await __acCalme(400);
+    {const m=pick(),row=m.querySelector('.mm-row'),y=row.getBoundingClientRect().top+10,tt=y=>[new Touch({identifier:2,target:row,clientX:180,clientY:y})];
+     const ev=(type,t)=>row.dispatchEvent(new TouchEvent(type,{touches:t,targetTouches:t,changedTouches:t,bubbles:true,cancelable:true}));
+     out.court=sheetCourte(m);ev('touchstart',tt(y));out.retenu=!ev('touchmove',tt(y+20));ev('touchend',[]);await __acCalme(100);
+     _pickClose&&_pickClose(false);}
     document.querySelector('.card-open').click();await __acCalme(600);
     document.getElementById('hdrMore').click();await __acCalme(400);
     out.moreSheet=!moreMenuEl.hidden&&moreMenuEl.classList.contains('sheet');
@@ -20616,6 +20623,7 @@ await sec('A1478 · toute feuille à poignée se ferme en la tirant', async () =
     return out;});
   if(!r){console.log('  · A1478 : moteur sans constructeur Touch, contrôle sauté');await page.close();return;}
   t('A1478 · menu en feuille : 40 px le laissent, 300 px depuis la poignée le ferment',r.pickReste&&r.pickFerme,JSON.stringify(r));
+  t('A1479 · menu en feuille court : le glissé pris au corps retient le défilement natif (pas de rebond sous le doigt)',r.court&&r.retenu,JSON.stringify(r));
   t('A1478 · menu ⋯ en feuille : la poignée le ferme',r.moreSheet&&r.moreFerme,JSON.stringify(r));
   t('A1478 · « Images du texte » (#miModal, .bas) : la poignée la ferme',r.miFerme,JSON.stringify(r));
   await page.close();
