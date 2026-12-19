@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.48.3] — 2026-12-19
+Une ombre à angles vifs autour des sections de l'accueil, signalée sur iPhone (A1464, `docs/decisions/lot-v6-48-3.md`).
+Rien à faire sur le serveur ; rien ne change dans le modèle.
+
+- **Bug corrigé — ombres coupées sur l'accueil** : « Accès direct », « Vos collections », « Ouvertes récemment » et
+  chaque groupe du répertoire étaient entourés d'un rectangle d'ombre aux coins carrés, intertitre compris. Le groupe
+  (transparent) portait l'ombre de carte depuis la v6.48 ; seule la carte arrondie la porte désormais.
+- **Témoin** : section « v6.48.3 · A1464 » d'`audit-doctrine` (aucune ombre sans fond sur l'accueil, lanceur et
+  répertoire, 390 et 1 280 px), rouge sur la v6.48.2, verte sur la v6.48.3.
+- **Vérifications** : `npm run check`, `npm test` (Chromium ; WebKit non installé ici, joué par la CI) et passe d'audit
+  complète.
+
 ## [6.48.2] — 2026-12-18
 Chasse aux bugs du 18/12/2026 (A1462-A1463, `docs/decisions/lot-v6-48-2.md`) : deux défauts du partage « par l'écran »
 quand la caméra est refusée, reproduits et mesurés avant correction. Rien à faire sur le serveur ; rien ne change dans
@@ -403,27 +415,3 @@ engagée).
 - **Dans la revue, « Faire relire par Claude »** relit d'un geste quand l'IA est branchée et que des sources sont là ; le
   copier-coller reste dessous.
 - **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone réel ; un vrai fournisseur (IA simulée).
-
-## [6.42.0] — 2026-12-15
-Créer une aide avec l'IA, deuxième lot : avec l'IA branchée (A1281-A1284, `docs/decisions/lot-v6-42.md`), d'après les
-planches 1 et 3 validées par l'auteur. **Aucun schéma à rejouer ; la fonction `ia` est à redéployer** (tâches `aide` et
-`revue`). Aucun champ du modèle ne change.
-
-- **« Créer avec votre IA »**, en tête de « Créer » quand une IA est branchée : les sources (un protocole de la
-  bibliothèque, entier ou un chapitre ; des PDF ou des images, huit au plus), « Ce que vous voulez », « Arrive dans »
-  (bibliothèque puis catégorie). La feuille dit ce qui part, vers qui, et le compte du jour.
-- **Les PDF partent entiers** chez Claude, Gemini et ChatGPT, avec leur texte lu sur l'appareil ; Mistral reçoit le
-  texte seul, et la feuille le dit.
-- **Écrire, puis relire d'office** : deux demandes. L'aide écrite est contrôlée comme une réponse collée, puis relue
-  par la même IA sur les mêmes sources. La revue s'ouvre seule avec « Relecture par Claude » ; une remarque qui porte un
-  chiffre ou une citation introuvable est écartée.
-- **L'attente en quatre étapes**, qui ne bloque rien : on peut aller ailleurs. Un échec (plafond atteint, réseau) se
-  dit sur place, avec « Copier la demande » pour finir par copier-coller.
-- **« À traiter »**, en tête de Suivi › À faire : une aide écrite y attend sa revue, et la porte de Suivi la compte.
-  Fermer la revue l'y laisse ; « Intégrer » ou « Jeter » l'en retire. Gardée sur l'appareil seulement (six au plus).
-- **Une aide écrite par une IA arrive toujours en ○ Brouillon**, même si elle se donne un autre état (corrigé aussi
-  pour le copier-coller).
-- **Écart aux planches** : « Ajouter un fichier » demande d'abord « Un PDF » ou « Une image », A757 ayant fixé les
-  natures de fichier à quatre.
-- **Non vérifié** : WebKit, absent du poste, que la CI joue ; un iPhone réel ; un vrai fournisseur (la fonction `ia` a
-  ses tests sous Node, l'app a été éprouvée avec une IA simulée).
