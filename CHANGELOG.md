@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## En préparation — identité clinique (A1464)
+
+- Nouvelle présentation de l’accueil, de la fiche et de la session, avec une liste d’épingles sur téléphone.
+- Police d’interface IBM Plex Sans embarquée, icônes bleu ardoise et repère du bloc actif.
+- Aucun changement des données ni des services serveur.
+
 ## [6.48.2] — 2026-12-18
 Chasse aux bugs du 18/12/2026 (A1462-A1463, `docs/decisions/lot-v6-48-2.md`) : deux défauts du partage « par l'écran »
 quand la caméra est refusée, reproduits et mesurés avant correction. Rien à faire sur le serveur ; rien ne change dans

@@ -6971,12 +6971,11 @@ await sec('v5.7 · A537 l\'accès direct en tuiles à côté du répertoire', as
         rangees: rep.length }; });
     t(`${w} px · témoin : deux épinglées existent, le répertoire les garde`,
       r.etoiles >= 2 && r.rangees >= 2, JSON.stringify(r));
-    /* A537 (renverse A515 §4) : l'accès direct est une grille de TUILES, plusieurs par ligne — l'ancien dessin
-       `.qa-tile` reste purgé, la tuile est la rangée du livre `pinned`. */
+    /* A1464 : une seule colonne sur téléphone, grille sur bureau. */
     t(`${w} px · « Accès direct » est un groupe (A506), sans l'ancien dessin de tuile`,
       r.vis === true && r.nE >= 2 && r.tuiles === 0, JSON.stringify(r));
-    t(`${w} px · … en tuiles : deux côte à côte, plus étroites que les rangées du répertoire (A537)`,
-      r.cote === true && r.lE > 0 && r.lE < r.lR * 0.6, `${r.lE} px contre ${r.lR} px ; côte à côte ${r.cote}`);
+    t(`${w} px · A1464 · épingles en liste au téléphone et côte à côte sur bureau`,
+      r.lE > 0 && (w === 390 ? !r.cote && Math.abs(r.lE-r.lR)<=2 : r.cote && r.lE < r.lR * 0.6), `${r.lE} px contre ${r.lR} px ; côte à côte ${r.cote}`);
   }
   await page.close();
 });
@@ -10599,7 +10598,7 @@ await sec('Accueil · A539 onglet actif plein, avatar et point bordés', async (
       const vis=pl&&cp.length>=4?{left:tabs.getBoundingClientRect().left+cp[3],width:tabs.clientWidth-cp[1]-cp[3]}:null,orr=on.getBoundingClientRect();
       const wv=tbPillW(on),lv=orr.left+(orr.width-wv)/2;   // A1102 : la pastille épouse son mot, centrée dans l'onglet
       return {plein:!!vis&&getComputedStyle(pl).backgroundColor===act&&Math.abs(vis.left-lv)<=2&&Math.abs(vis.width-wv)<=2,av:av?getComputedStyle(av).boxShadow:'∅',lieux};});
-    t(`A539 · ${th} : l'onglet actif est une pastille pleine (--act)`,r.plein,JSON.stringify(r));
+    t(`A539 · ${th} : le filet de l’onglet actif suit sa largeur (--act)`,r.plein,JSON.stringify(r));
     t(`A539 · ${th} : connecté, le disque de l'avatar est bordé ; A985 : quatre onglets — Accueil, Bibliothèques, Suivi, Moi`,/inset/.test(r.av)&&r.lieux==='aides,biblio,suivi,me',JSON.stringify(r));
     await page.close();
   }
@@ -10638,13 +10637,13 @@ await sec('Accueil · A537 compacte Natif, tuiles d\'accès direct, Affichage al
       return {h:[...new Set(rows.map(e=>Math.round(e.getBoundingClientRect().height)))],
         titre1:rows.every(e=>{const x=e.querySelector('.dir-t');return x.getBoundingClientRect().height<30;}),
         maj:k?getComputedStyle(k).textTransform:'∅',bord:getComputedStyle(g).borderTopWidth,
-        tuiles:t.length,uneLigne:t.length>=2&&Math.round(t[0].top)===Math.round(t[1].top),
+        tuiles:t.length,colonne:t.length>=2&&t[0].bottom<=t[1].top&&t[0].width>=g.getBoundingClientRect().width-2,uneLigne:t.length>=2&&Math.round(t[0].top)===Math.round(t[1].top),
         etoile:getComputedStyle(document.querySelector('.dir-book.pinned .pinbtn')).display,
         cat:!!document.querySelector('.dir-book.pinned .dir-cat')&&getComputedStyle(document.querySelector('.dir-book.pinned .dir-cat')).display,
         aff:a&&s&&a.offsetParent&&s.offsetParent?Math.abs(a.getBoundingClientRect().top-s.getBoundingClientRect().top):null};});
     t(`A537 · ${W} px : compacte à hauteur fixe ${haut} px, titre sur une ligne`,r.h.length===1&&r.h[0]===haut&&r.titre1,JSON.stringify(r));
     t(`A537 · ${W} px : compacte au dessin Natif (« Protocole » en minuscules, groupe sans bord)`,r.maj==='none'&&r.bord==='0px',JSON.stringify(r));
-    t(`A537 · ${W} px : accès direct en tuiles, deux sur une ligne, catégorie lisible`,r.uneLigne&&r.cat==='block',JSON.stringify(r));
+    t(`A537 · ${W} px : accès direct en liste sur téléphone, en grille sur bureau, catégorie lisible`,(m?r.colonne:r.uneLigne)&&r.cat==='block',JSON.stringify(r));
     t(`A537 · ${W} px : étoile de tuile ${m?'absente au téléphone':'présente en large'}`,m?r.etoile==='none':r.etoile!=='none',JSON.stringify(r));
     if(!m)t('A537 · 1280 px : « Affichage » et « Sélectionner » à la même hauteur',r.aff!==null&&r.aff<0.5,JSON.stringify(r));
     await page.close();
@@ -19985,7 +19984,7 @@ await sec('v6.38.2 · A1259-A1260 — « Bronchospasme » entier au quai à 36
     const m=()=>page.evaluate(()=>[...document.querySelectorAll('#sessionDock .sd-key')].filter(k=>!k.hidden&&k.getClientRects().length).map(k=>{
       const l=[...k.querySelectorAll('.dp-lbl')].find(x=>getComputedStyle(x).display!=='none');
       return {mot:l.textContent.trim(),coupe:l.scrollWidth>l.clientWidth||l.scrollHeight>l.clientHeight+6,w:Math.round(k.getBoundingClientRect().width),
-        sw:l.scrollWidth,cw:l.clientWidth,cl:document.getElementById('sessionDock').className,fte:document.fonts.check('700 12px Manrope')};}));
+        sw:l.scrollWidth,cw:l.clientWidth,cl:document.getElementById('sessionDock').className,fte:document.fonts.check('700 12px "AC Sans"')};}));
     const a=await m();
     await page.evaluate(()=>document.getElementById('tkKey').click());await calme(page,300);
     const b=await m();
@@ -20022,7 +20021,7 @@ await sec('Éditeur · A1261-A1268 Markdown en graisse normale, Tab, ↑ ↓ à 
   await ouvre(page,B,false);
   {const f=await page.evaluate(()=>{const t=document.getElementById('p-body'),h=document.querySelector('.md-hlw.on .md-hl'),a=getComputedStyle(t),b=h&&getComputedStyle(h);
      return {w:a.fontWeight,fam:a.fontFamily===getComputedStyle(document.body).fontFamily,cal:!h||(b.fontFamily===a.fontFamily&&b.fontSize===a.fontSize&&b.fontWeight===a.fontWeight&&h.scrollHeight===t.scrollHeight)};});
-   t('A1261, A1292 · le Markdown entier en police de l’interface, graisse 500 (la plus fine de Manrope embarquée) ; le calque a les mêmes métriques (même hauteur de texte)',f.w==='500'&&f.fam&&f.cal,JSON.stringify(f));}
+   t('A1261, A1292 · le Markdown entier en police de l’interface, graisse 500 (graisse du texte de saisie) ; le calque a les mêmes métriques (même hauteur de texte)',f.w==='500'&&f.fam&&f.cal,JSON.stringify(f));}
   // A1268 — le titre de l'aperçu ramène au texte, le chevron replie
   {const r=await page.evaluate(async()=>{const go=document.querySelectorAll('#mdPreview .md-fgo')[1],ch=document.querySelectorAll('#mdPreview .md-fchb')[1];if(!go||!ch)return null;
      go.click();await __acCalme(200);const t=document.getElementById('p-body'),v=t.value,ligne=v.slice(v.lastIndexOf('\n',t.selectionStart-1)+1).split('\n')[0];

@@ -12,19 +12,19 @@
          Créer et Compte à droite. STATIQUE : le focus de #q survit aux re-rendus (v4.56.0). -->
     <!-- A517, A985 : barre d'onglets du téléphone — les quatre lieux (Accueil · Bibliothèques · Suivi · Moi), peinte par
          syncTabBar. La recherche n'y est plus un bouton rond : c'est le champ en tête de l'accueil (A988). -->
-    <nav class="tab-bar" id="tabNav" aria-label="Sections" data-built="1"><div class="tb-tabs"><span class="tb-pill" aria-hidden="true" style="opacity: 1; clip-path: inset(0px 237px 0px 8px round 999px);"></span>
+    <nav class="tab-bar" id="tabNav" aria-label="Sections" data-built="1"><div class="tb-tabs"><span class="tb-pill" aria-hidden="true" style="opacity: 1; clip-path: inset(0px 286px 0px 8px round 999px);"></span>
       <button type="button" class="tb-tab on" data-tab="aides" aria-label="Accueil" aria-current="page"><svg class="tic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path></svg><span>Accueil</span></button>
       <button type="button" class="tb-tab" data-tab="biblio" aria-label="Bibliothèque"><svg class="tic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z"></path><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"></path></svg><span>Bibliothèque</span></button>
       <button type="button" class="tb-tab" data-tab="suivi" aria-label="Suivi"><svg class="tic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"></rect><path d="M8.5 12.3l2.6 2.6 4.9-5.4"></path></svg><span>Suivi</span></button>
       <button type="button" class="tb-tab" data-tab="me" aria-label="Moi" data-k="u"><svg class="tic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"></circle><path d="M5.5 20.5v-1a5 5 0 015-5h3a5 5 0 015 5v1"></path></svg><span>Moi</span></button>
     </div></nav>
-    <div id="homeDock" style="--hm-top: 127.390625px; --hm-left: 18px; --hm-w: 346px;">
+    <div id="homeDock" style="--hm-top: 129.390625px; --hm-left: 18px; --hm-w: 346px;">
     <!-- v5.18 : LES FILTRES VIVENT DANS LA FONCTION RECHERCHE (décision utilisateur, maquette
          Zero) — hors recherche la pilule est SEULE ; chercher fait paraître cette rangée
          au-dessus d'elle : crans de type (A556 : le déclencheur de la feuille est purgé). Chips
          peintes par syncDockFilt (état), rangée statique (écouteurs délégués). -->
     <div class="dock-filt" id="dockFilt" hidden=""><span class="df-chips" id="dockFiltChips"></span></div>
-    <div class="hdr-search" id="hdrSearch"><div class="srch-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4" stroke-linecap="round"></path></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Rechercher une aide, un protocole…" aria-label="Rechercher"><kbd class="dock-kbd" aria-hidden="true">Ctrl K</kbd><button type="button" id="qClear" class="srch-x" hidden="" aria-label="Effacer la recherche" title="Effacer la recherche"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"></path></svg></button></div></div></div>
+    <div class="hdr-search" id="hdrSearch"><div class="srch-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4" stroke-linecap="round"></path></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Rechercher une aide, un protocole…" aria-label="Rechercher une aide, un protocole"><kbd class="dock-kbd" aria-hidden="true">Ctrl K</kbd><button type="button" id="qClear" class="srch-x" hidden="" aria-label="Effacer la recherche" title="Effacer la recherche"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"></path></svg></button></div></div></div>
 
     <!-- Étiquette d'état CONDENSÉE du mode crise (v4.23.0) : n'apparaît qu'une fois le bandeau
          #crisisBand passé sous la barre (.ttl-on) — elle en prend le relais. L'annonce d'état ne
@@ -61,9 +61,9 @@
          bouton « Enregistrer ». Il vit CONTRE l'état d'enregistrement, parce que c'est son
          pendant : l'un dit ce qui est écrit, l'autre le défait. Masqué tant que la pile est vide
          (aucun bouton mort) et hors des éditeurs. -->
-    <button class="hdr-undo" id="hdrUndo" hidden="" title="Annuler le dernier geste (Cmd/Ctrl-Z)" aria-label="Annuler le dernier geste"></button>
+    <button class="hdr-undo" id="hdrUndo" hidden="" title="Annuler le dernier geste" aria-label="Annuler le dernier geste"></button>
     <!-- A553 : « ↷ Rétablir » — le pendant de ↶, présent seulement après une annulation (aucun bouton mort). -->
-    <button class="hdr-undo" id="hdrRedo" hidden="" title="Rétablir le geste annulé (Cmd/Ctrl-Maj-Z)" aria-label="Rétablir le geste annulé"></button>
+    <button class="hdr-undo" id="hdrRedo" hidden="" title="Rétablir le geste annulé" aria-label="Rétablir le geste annulé"></button>
     <span class="hdr-saved" id="hdrSaved" role="status" hidden=""></span>
     <!-- « ▶ Essayer » passe en TONAL (v4.77.0) : l'unique bouton REMPLI de l'éditeur est désormais la
          porte « ＋ ». C'est un arbitrage, pas un détail — l'action primaire d'un ÉDITEUR est
@@ -71,8 +71,8 @@
          règle « un seul bouton rempli par écran » (v4.0.3) est donc tenue, dans l'autre sens. -->
     <!-- A1117 : au bureau, la porte « ＋ Ajouter » vit ICI — flottante sur la colonne, elle couvrait la fin de la rangée qu'on remplissait.
          C'est la MÊME porte (son clic passe par `.ed-door`), toujours l'unique bouton rempli de l'éditeur. -->
-    <button type="button" class="hdr-add" id="hdrAdd" hidden="" aria-label="Ajouter">＋ Ajouter</button>
-    <button class="hdr-act2" id="hdrPreview" hidden="" title="Dérouler le brouillon comme en session — rien n'est enregistré" aria-label="Essayer"><span class="pv-ic" aria-hidden="true">▶</span><span class="pv-lbl">▶ Essayer</span></button>
+    <button type="button" class="hdr-add" id="hdrAdd" hidden="" aria-label="Ajouter"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> Ajouter</button>
+    <button class="hdr-act2" id="hdrPreview" hidden="" title="Dérouler le brouillon comme en session — rien n’est enregistré" aria-label="Essayer"><span class="pv-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"></path></svg></span><span class="pv-lbl"><svg class="tic ti" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"></path></svg> Essayer</span></button>
     <!-- A977 : UN bouton « Tout voir » dans l'en-tête de l'écran de démarrage (peint par applyViewChrome) ; « Page » et « Schéma » (A520) sont des vues de sa feuille. -->
     <button type="button" class="hdr-pl" id="hdrAll" data-prelink="tout" hidden=""></button>
     <!-- A1001 : « Modifier » d'un protocole lu (peint par applyViewChrome). A1002 : le raccourci de thème `#hdrTheme` est purgé. -->

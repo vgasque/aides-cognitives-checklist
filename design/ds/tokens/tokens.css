@@ -1,7 +1,7 @@
 /* Tokens extraits de index.html (source de vérité) — ne pas éditer ici. */
 :root{
   /* ─── 1. MATIÈRES ─────────────────────────────────────────────────────────────────────── */
-  --amb:#f4f5f7;--amb-2:#eceef1;--work:#ffffff;--work-line:#dfe3e8;   /* A1334 : le bord d'une carte, OPAQUE et de la famille (il valait un noir à 8 % — un gris sans teinte) */
+  --amb:#f8f8f5;--amb-2:#edefec;--work:#ffffff;--work-line:#dce0df;   /* A1334 : le bord d'une carte, OPAQUE et de la famille (il valait un noir à 8 % — un gris sans teinte) */
   /* A1337 : les barres d'onglets qui FLOTTENT hors session, et elles seules — un verre ASSUMÉ (80 %), qui laisse sentir ce
      qui passe dessous ; les barres de SESSION sont opaques (amende A503, A510 §1, A517). */
   --glass:color-mix(in srgb,var(--work) 80%,transparent);
@@ -17,7 +17,7 @@
   /* ANNEAU D'ARRIVÉE du quai (v5.26.0, A331) : sombre sur la page claire, clair sur la nuit —
      un signal, pas un registre, donc l'encre du quai lui-même. */
   --dock-ring:rgba(29,35,43,.85);
-  --line:#dfe3e8;--line-strong:#c3ccd6;   /* A1335 : sur la rampe (le filet #e3e6ea en sortait) */
+  --line:#dce0df;--line-strong:#c3ccd6;   /* A1335 : sur la rampe (le filet #e3e6ea en sortait) */
   /* --ctl-line : LA SEULE DÉVIATION ASSUMÉE À tokens.css — --line-strong DESSINE (filets), ce
      token se VISE : bordure de COMPOSANT à 3:1 (WCAG 2.2 § 1.4.11, « la case qu'on vise avec des
      gants »). Deux rôles, deux tokens (règle 8). ⚠ Le seuil tient sur l'AMBIANCE aussi, pas
@@ -30,7 +30,7 @@
      § 1.4.11) dans les deux thèmes — 3,3:1 sur --sys clair, 3,1:1 sur la matière nocturne. */
   --ctl-sys:#6b7480;
   /* ─── 2. ENCRES (AA sur leurs fonds) ───────────────────────────────────────────────────── */
-  --ink:#14181d;--ink-2:#5b6472;--ink-3:#828c98;   /* A1335 : le glyphe tertiaire (chevrons, puces) sur la rampe, au pas « contrôle » */
+  --ink:#202b33;--ink-2:#58636b;--ink-3:#828c98;   /* A1335 : le glyphe tertiaire (chevrons, puces) sur la rampe, au pas « contrôle » */
   /* ─── 3. SÉMANTIQUE DU DANGER — jamais seule, toujours mot + glyphe ─────────────────────
      A11 : l'APLAT est réservé à ce qui exige une action MAINTENANT (alarme active) — une seule
      masse colorée à l'écran. Une étape critique se MARQUE (case + ⚠ + corps + cadence), sans
@@ -66,24 +66,24 @@
      matière sombre (le retour d'excursion, vert rempli) — --on-primary y serait blanc sur vert. */
   --crit-sys:#ff9d94;--on-sys-fill:#0d0f13;
   --crit:#a32e1f;--crit-line:#c43d34;--crit-soft:#fbf0ee;
-  --act:#17477f;
+  --act:#314f77;
   /* ─── 4. TYPOGRAPHIE — le grand corps appartient à l'ACTE ───────────────────────────────
      A6 : échelle FERMÉE, aucune valeur entre les crans. Seule dérogation, le multiplicateur
      global --zf (réglage utilisateur), qui garde les crans solidaires. `npm run check` le vérifie.
      Avant, l'étape qui sauve plafonnait à 15,5 px quand le chrono avait droit à 34 : l'enjeu
      était inversé. */
-  --f-ui:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --f-ui:'AC Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --f-mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
   --f-title:'Source Serif 4',Georgia,'Times New Roman',serif;
   /* A1426 (audit T14) : --t-cap rejoint --t-meta à 12 px — 11 et 12 ne faisaient pas deux niveaux. Six crans. */
   --t-cap:12px;--t-meta:12px;--t-body:13.5px;--t-item:15px;--t-step:17.5px;--t-step-l:21px;--t-val:24px;
   /* Audit design (A1292) — les échelles qui restaient ouvertes, fermées et gardées par `check-echelles` :
-     graisse 500 · 600 · 700 · 800 (Manrope n'existe que de 500 à 800 : un 400 s'affichait en 500) ;
+     graisse 500 · 600 · 700 · 800 (800 prend la graisse disponible la plus proche, 700) ;
      interligne 1 · 1,1 · 1,2 · 1,3 · 1,45 · 1,55 (et des px pour une boîte de hauteur fixe) ;
      interlettrage 0, .07 em (capitales), −.01 em et −.02 em (grands titres) ; un corps se dit par son token. */
   --op-off:.45;   /* un contrôle désactivé, partout (il y en avait cinq : .35 à .55) */
-  --shadow-dlg:0 12px 40px rgba(20,24,29,.26);   /* A1338 niveau 4 : une fenêtre posée sur le voile (confirmation, dialogue au bureau) */
-  --shadow-menu:0 8px 28px rgba(20,24,29,.18);   /* A1338 niveau 3 : un déroulant, un toast */
+  --shadow-dlg:0 12px 40px rgba(32,43,51,.26);   /* A1338 niveau 4 : une fenêtre posée sur le voile (confirmation, dialogue au bureau) */
+  --shadow-menu:0 8px 28px rgba(32,43,51,.18);   /* A1338 niveau 3 : un déroulant, un toast */
   --w-ui:600;--w-strong:700;
   /* A13, réaffecté v5.30 (maquette v5) : le glyphe de COMMANDE (‹ ⋯ ✕ chevrons) dans une touche
      de 44 px monte à 17,5 — un cran de l'échelle, jamais une valeur libre. */
@@ -111,14 +111,14 @@
        4 fenêtre ..... --shadow-dlg (posée sur le voile) et --shadow-up (feuille ancrée en bas, ombre montante)
      Seul hors niveau, nommé : --shadow-cur, le bloc COURANT de la session. Un bouton posé dans une carte ne porte
      plus d'ombre (il en portait une sur 134 objets de moins de 48 px). */
-  --shadow-work:0 1px 2px rgba(20,24,29,.05);
+  --shadow-work:0 1px 2px rgba(32,43,51,.05);
   /* Le bloc COURANT en session porte en plus cette ombre (v5.30, maquette v5) : même encre, même
      direction, un cran plus dense — la seule carte qui se détache. `none` la nuit, comme l'autre. */
-  --shadow-cur:0 12px 32px rgba(20,24,29,.12);
+  --shadow-cur:0 12px 32px rgba(32,43,51,.12);
   /* A423 : l'ombre des commandes qui FLOTTENT sur la liste (recherche et filtre de l'accueil au
      téléphone). Plus légère que --shadow-work, à la façon des éléments flottants d'iOS 26 : la
      séparation vient du bord doux dessous, l'ombre ne fait que poser. `none` la nuit (contour). */
-  --shadow-float:0 1px 2px rgba(20,24,29,.06),0 6px 16px rgba(20,24,29,.08);
+  --shadow-float:0 1px 2px rgba(32,43,51,.06),0 6px 16px rgba(32,43,51,.08);
   /* Masque du bord doux (A423) : seul son alpha compte ; déclaré ici, règle 7. */
   --edge-mask:#000;
   /* ─── 7. CIBLES — A8 : aucun contrôle sous 44 px en crise, ± des compteurs compris ─────── */
@@ -151,7 +151,7 @@
   --paper:#ffffff;
   /* --primary-100 = le PAS DE SURVOL des éléments posés sur --primary-soft (et le halo de focus des champs) :
      5,4 ΔE du repos le jour, 6,2 la nuit — il en valait 1,6 et 0 (invisible), A417. */
-  --primary-soft:#e3ecf7;--primary-100:#cddbf0;--primary-200:#b9cde6;
+  --primary-soft:#e6edf5;--primary-100:#cddbf0;--primary-200:#b9cde6;
   --on-primary:var(--work);
   --done-line:#bfd8c6;
   --critical-line:#ecc4bc;
@@ -162,14 +162,14 @@
      pistes ESSAYÉES ET ÉCARTÉES, à ne pas reproposer « pour renforcer » : fondu vers l'ambiance,
      bande de flou backdrop-filter. La nuit ne projette pas (none en sombre) : la séparation vient
      de --sys-edge. Détail : doctrine-css.md C3. */
-  --shadow-up:0 -12px 32px rgba(20,24,29,.26);
+  --shadow-up:0 -12px 32px rgba(32,43,51,.26);
   --shadow-bar:none;--shadow-primary-sm:none;
-  --scrim-soft:rgba(20,24,29,.45);--scrim:rgba(20,24,29,.55);--scrim-full:rgba(20,24,29,.92);
+  --scrim-soft:rgba(32,43,51,.45);--scrim:rgba(32,43,51,.55);--scrim-full:rgba(32,43,51,.92);
   --gd-veil:rgba(244,245,247,.42);   /* A467 : le voile du guide ÉCLAIRCIT vers l'ambiance (estomper, pas assombrir) */
   /* Divers sans rapport avec la direction, conservés tels quels. --sab : la MARGE BASSE DU
      MATÉRIEL (indicateur d'accueil iPhone) exposée au JS — `env()` ne se lit pas depuis un
      script ; elle sert à fitMoreMenu et au dock (v4.73.2). */
-  --lb-cap:#cfe0dd;--lb-ink:#fff;--qr-ink:#14181d;
+  --lb-cap:#cfe0dd;--lb-ink:#fff;--qr-ink:#202b33;
   --pdf-hl:rgba(255,213,0,.4);--pdf-hl-ring:rgba(199,138,0,.85);
   --sab:env(safe-area-inset-bottom,0px);
   /* A543 : le bas des barres flottantes du téléphone (onglets, recherche). Comme une barre d'onglets iOS, elle descend

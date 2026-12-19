@@ -1,7 +1,7 @@
 # Langage de design — Aides cognitives
 
 > **FICHIER GÉNÉRÉ** depuis `design/contrat.mjs` par `npm run design:build` — ne pas l’éditer : `npm run check` échoue
-> s’il diffère du contrat. Empreinte du contrat : `e002921177a62be8`.
+> s’il diffère du contrat. Empreinte du contrat : `03253ae402b0541c`.
 
 Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lecture : **primitives** (valeurs brutes) →
 **rôles** (les tokens CSS, qui ne lisent qu’une primitive) → **composants** (qui ne lisent que des rôles).
@@ -22,10 +22,10 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 
 | Token | Famille | Ce qu’il veut dire | Clair | Sombre |
 |---|---|---|---|---|
-| `--amb` | matière | AMBIANCE — le fond, ce qui attend | `#f4f5f7` (`gris.j1`) | `#0d0f13` (`gris.n0`) |
-| `--amb-2` | matière | ambiance creusée — pistes, champs, fonds neutres | `#eceef1` (`gris.j2`) | `#14181e` (`gris.n1`) |
+| `--amb` | matière | AMBIANCE — le fond, ce qui attend | `#f8f8f5` (`gris.j1`) | `#0d0f13` (`gris.n0`) |
+| `--amb-2` | matière | ambiance creusée — pistes, champs, fonds neutres | `#edefec` (`gris.j2`) | `#14181e` (`gris.n1`) |
 | `--work` | matière | TRAVAIL — carte, feuille, éditeur ; seule matière qui projette | `#ffffff` (`gris.j0`) | `#1e232b` (`gris.n2`) |
-| `--work-line` | filet | le bord d’une carte, opaque (A1334) | `#dfe3e8` (`gris.j3`) | `#39414c` (`gris.n4`) |
+| `--work-line` | filet | le bord d’une carte, opaque (A1334) | `#dce0df` (`gris.j3`) | `#39414c` (`gris.n4`) |
 | `--glass` | matière | verre des barres d’onglets qui flottent hors session (A1337) | `color-mix(in srgb,var(--work) 80%,transparent)` | idem (fixe) |
 | `--sys` | matière | SYSTÈME — capsule et quai, sombres dans les deux thèmes | `#1d232b` (`gris.j7`) | `#333b47` (`gris.n5`) |
 | `--sys-hi` | matière | creux, survol sur la matière système | `#2c313a` (`gris.n3`) | `#3d4653` (`grisHors.sys-creux-n`) |
@@ -37,12 +37,12 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 | `--sys-key` | matière | creux d’une touche du quai | `rgba(255,255,255,.1)` (`alpha.blanc-10`) | `rgba(255,255,255,.14)` (`alpha.blanc-14`) |
 | `--sys-key-hi` | matière | creux d’une touche du quai, survolée | `rgba(255,255,255,.18)` (`alpha.blanc-18`) | `rgba(255,255,255,.22)` (`alpha.blanc-22`) |
 | `--dock-ring` | filet | anneau d’arrivée du quai (A331) — un signal, pas un registre | `rgba(29,35,43,.85)` (`alpha.anneau-quai-j`) | `rgba(230,234,240,.8)` (`alpha.anneau-quai-n`) |
-| `--line` | filet | filet doux, séparateur interne | `#dfe3e8` (`gris.j3`) | `#2c313a` (`gris.n3`) |
+| `--line` | filet | filet doux, séparateur interne | `#dce0df` (`gris.j3`) | `#2c313a` (`gris.n3`) |
 | `--line-strong` | filet | filet qui DESSINE (≥ 3:1 en clair) | `#c3ccd6` (`gris.j4`) | `#2c313a` (`gris.n3`) |
 | `--ctl-line` | filet | bord d’un CONTRÔLE, qui se VISE (3:1, WCAG 1.4.11, C2) | `#828c98` (`gris.j5`) | `#6b7480` (`gris.n6`) |
 | `--ctl-sys` | filet | bord d’un contrôle posé sur la matière système (3:1) | `#6b7480` (`gris.n6`) | `#7c879a` (`grisHors.sys-bord-n`) |
-| `--ink` | encre | texte | `#14181d` (`gris.j8`) | `#e6eaf0` (`gris.n8`) |
-| `--ink-2` | encre | texte secondaire (le seul) | `#5b6472` (`gris.j6`) | `#9aa5b3` (`gris.n7`) |
+| `--ink` | encre | texte | `#202b33` (`gris.j8`) | `#e6eaf0` (`gris.n8`) |
+| `--ink-2` | encre | texte secondaire (le seul) | `#58636b` (`gris.j6`) | `#9aa5b3` (`gris.n7`) |
 | `--ink-3` | encre | DÉCORATIF seul — chevrons, puces ; jamais du texte | `#828c98` (`gris.j5`) | `#6b7480` (`gris.n6`) |
 | `--ok-rgb` | registre · ok | triplet du vert, pour les transparences | `29,122,56` (`vert.rgb-j`) | `111,213,150` (`vert.rgb-n`) |
 | `--ok` | registre · ok | FAIT, système nominal | `rgb(var(--ok-rgb))` | `rgb(var(--ok-rgb))` |
@@ -64,8 +64,8 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 | `--crit-soft` | registre · crit | fond rouge | `#fbf0ee` (`rouge.pale-j`) | `#211114` (`rouge.pale-n`) |
 | `--critical-line` | registre · crit | bord doux rouge | `#ecc4bc` (`rouge.doux-j`) | `#3a1f1c` (`rouge.doux-n`) |
 | `--crit-sys` | registre · crit | rouge sur la matière système (fixe, 4,5:1) | `#ff9d94` (`rouge.sys`) | idem (fixe) |
-| `--act` | registre · act | L’ACTION et le bloc courant | `#17477f` (`bleu.j`) | `#8fb8e8` (`bleu.n`) |
-| `--primary-soft` | registre · act | fond bleu, notice système, sélection | `#e3ecf7` (`bleu.pale-j`) | `#1b3a63` (`bleu.pale-n`) |
+| `--act` | registre · act | L’ACTION et le bloc courant | `#314f77` (`bleu.j`) | `#8fb8e8` (`bleu.n`) |
+| `--primary-soft` | registre · act | fond bleu, notice système, sélection | `#e6edf5` (`bleu.pale-j`) | `#1b3a63` (`bleu.pale-n`) |
 | `--primary-100` | registre · act | survol sur fond bleu, halo de focus des champs | `#cddbf0` (`bleu.100-j`) | `#24497a` (`bleu.100-n`) |
 | `--primary-200` | registre · act | bord des notices | `#b9cde6` (`bleu.200-j`) | `#355f92` (`bleu.200-n`) |
 | `--on-primary` | encre | texte sur un aplat bleu | `var(--work)` | `#0d0f13` (`gris.n0`) |
@@ -73,25 +73,25 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 | `--paper` | service | le PAPIER blanc des deux thèmes (SVG, PDF, impression, QR) — jamais un alias de --work | `#ffffff` (`gris.j0`) | idem (fixe) |
 | `--lb-cap` | service | légende de la visionneuse d’images (fond noir constant) | `#cfe0dd` (`service.lightbox-legende`) | idem (fixe) |
 | `--lb-ink` | service | encre de la visionneuse d’images | `#ffffff` (`gris.j0`) | idem (fixe) |
-| `--qr-ink` | service | encre d’un QR (fixe) | `#14181d` (`gris.j8`) | idem (fixe) |
+| `--qr-ink` | service | encre d’un QR (fixe) | `#202b33` (`gris.j8`) | idem (fixe) |
 | `--pdf-hl` | service | surlignage d’un mot trouvé dans un PDF | `rgba(255,213,0,.4)` (`service.surligne-pdf`) | idem (fixe) |
 | `--pdf-hl-ring` | service | anneau du surlignage courant | `rgba(199,138,0,.85)` (`service.surligne-pdf-anneau`) | idem (fixe) |
 | `--edge-mask` | service | masque du bord doux (seul son alpha compte, A423) | `#000000` (`service.noir`) | idem (fixe) |
 | `--hover-dk` | matière | survol du thème sombre (A1340) | — | `#2c313a` (`gris.n3`) |
 | `--flow-hl-dk` | service | trait du schéma, choisi pour rendre juste APRÈS la contre-inversion sombre | — | `#4e8fd9` (`bleu.trait-schema-n`) |
-| `--scrim-soft` | voile | voile léger | `rgba(20,24,29,.45)` (`alpha.voile-45`) | `rgba(0,0,0,.5)` (`alpha.voile-n-50`) |
-| `--scrim` | voile | voile des fenêtres | `rgba(20,24,29,.55)` (`alpha.voile-55`) | `rgba(0,0,0,.62)` (`alpha.voile-n-62`) |
-| `--scrim-full` | voile | voile plein écran | `rgba(20,24,29,.92)` (`alpha.voile-92`) | `rgba(0,0,0,.94)` (`alpha.voile-n-94`) |
+| `--scrim-soft` | voile | voile léger | `rgba(32,43,51,.45)` (`alpha.voile-45`) | `rgba(0,0,0,.5)` (`alpha.voile-n-50`) |
+| `--scrim` | voile | voile des fenêtres | `rgba(32,43,51,.55)` (`alpha.voile-55`) | `rgba(0,0,0,.62)` (`alpha.voile-n-62`) |
+| `--scrim-full` | voile | voile plein écran | `rgba(32,43,51,.92)` (`alpha.voile-92`) | `rgba(0,0,0,.94)` (`alpha.voile-n-94`) |
 | `--gd-veil` | voile | voile du guide : il ÉCLAIRCIT vers l’ambiance (A467) | `rgba(244,245,247,.42)` (`alpha.guide-j`) | `rgba(13,15,19,.42)` (`alpha.guide-n`) |
-| `--shadow-work` | ombre | niveau 1, posé — une carte | `0 1px 2px rgba(20,24,29,.05)` (`ombre.pose`) | `none` (`ombre.aucune`) |
-| `--shadow-float` | ombre | niveau 2, flottant — quai, capsule, onglets, boutons ronds | `0 1px 2px rgba(20,24,29,.06),0 6px 16px rgba(20,24,29,.08)` (`ombre.flottant`) | `none` (`ombre.aucune`) |
-| `--shadow-menu` | ombre | niveau 3 — menu, déroulant, toast | `0 8px 28px rgba(20,24,29,.18)` (`ombre.menu`) | idem (fixe) |
-| `--shadow-dlg` | ombre | niveau 4 — fenêtre posée sur le voile | `0 12px 40px rgba(20,24,29,.26)` (`ombre.fenetre`) | idem (fixe) |
-| `--shadow-up` | ombre | niveau 4 — feuille ancrée en bas (ombre montante, C3) | `0 -12px 32px rgba(20,24,29,.26)` (`ombre.montante`) | `none` (`ombre.aucune`) |
-| `--shadow-cur` | ombre | hors niveau, nommé — le bloc COURANT de la session | `0 12px 32px rgba(20,24,29,.12)` (`ombre.courant`) | `none` (`ombre.aucune`) |
+| `--shadow-work` | ombre | niveau 1, posé — une carte | `0 1px 2px rgba(32,43,51,.05)` (`ombre.pose`) | `none` (`ombre.aucune`) |
+| `--shadow-float` | ombre | niveau 2, flottant — quai, capsule, onglets, boutons ronds | `0 1px 2px rgba(32,43,51,.06),0 6px 16px rgba(32,43,51,.08)` (`ombre.flottant`) | `none` (`ombre.aucune`) |
+| `--shadow-menu` | ombre | niveau 3 — menu, déroulant, toast | `0 8px 28px rgba(32,43,51,.18)` (`ombre.menu`) | idem (fixe) |
+| `--shadow-dlg` | ombre | niveau 4 — fenêtre posée sur le voile | `0 12px 40px rgba(32,43,51,.26)` (`ombre.fenetre`) | idem (fixe) |
+| `--shadow-up` | ombre | niveau 4 — feuille ancrée en bas (ombre montante, C3) | `0 -12px 32px rgba(32,43,51,.26)` (`ombre.montante`) | `none` (`ombre.aucune`) |
+| `--shadow-cur` | ombre | hors niveau, nommé — le bloc COURANT de la session | `0 12px 32px rgba(32,43,51,.12)` (`ombre.courant`) | `none` (`ombre.aucune`) |
 | `--shadow-bar` | ombre | ombre d’une barre — aucune | `none` (`mot.aucune`) | idem (fixe) |
 | `--shadow-primary-sm` | ombre | ombre d’un bouton plein — aucune | `none` (`mot.aucune`) | idem (fixe) |
-| `--f-ui` | typo | police de l’interface (Manrope 500-800) | `'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif` (`familles.ui`) | idem (fixe) |
+| `--f-ui` | typo | police de l’interface (IBM Plex Sans, sous-ensemble AC Sans) | `'AC Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif` (`familles.ui`) | idem (fixe) |
 | `--f-mono` | typo | police des VALEURS — temps, comptes, codes (IBM Plex Mono 600-700) | `'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace` (`familles.mono`) | idem (fixe) |
 | `--f-title` | typo | police des titres de marque et du document imprimable (Source Serif 4, 600) | `'Source Serif 4',Georgia,'Times New Roman',serif` (`familles.titre`) | idem (fixe) |
 | `--t-cap` | typo | corps 12 — étiquettes, mots d’état (fusionné avec la méta, A1426 ; le plancher de 11 px reste la règle 9) | `12px` (`corps.c12`) | idem (fixe) |
@@ -173,24 +173,24 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 - **Rayons** (px) : 3 · 8 · 10 · 12 · 14 · 999 — tokens `--r-1` … `--r-4` ; 3 = filet, 999 = pilule des puces et jetons
 - **Hauteurs de bouton** (px) : 32 · 40 · 44 · 56 ; rangées 48 · 52 (pas des contrôles)
 - **Durées** : --dur-1 · --dur-2 · --dur-3 ; **courbes** : --ease-out · --ease-pop ; animations libres (horloge, signal) : alarmPulse, sd-ring, spin, accSpin, accPulse, bootLate, cdBeat, tLife, holdfill, sldot, pulse, toastPulse, fl, sf, foldSpot, revFl, moOpen, wtOk, ovBump, grabWake
-- **Ombres** (élévation, une encre `rgba(20,24,29,…)`) : --shadow-work · --shadow-float · --shadow-menu · --shadow-dlg · --shadow-up · --shadow-cur
+- **Ombres** (élévation, une encre `rgba(32,43,51,…)`) : --shadow-work · --shadow-float · --shadow-menu · --shadow-dlg · --shadow-up · --shadow-cur
 - **Paliers de media query** (px) : 360 · 400 · 430 · 480 · 560 · 640 · 780 · 1000 · 1200 · 1440
 - **Paliers de mise en page** (`html.zw…`, ZOOM_W_STEPS) : 1200 · 900 · 700 · 640 · 560 · 480 · 430 · 400 · 360 · 300
 
 ## Primitives
 
-- **gris** : j0 `#ffffff` · j1 `#f4f5f7` · j2 `#eceef1` · j3 `#dfe3e8` · j4 `#c3ccd6` · j5 `#828c98` · j6 `#5b6472` · j7 `#1d232b` · j8 `#14181d` · n0 `#0d0f13` · n1 `#14181e` · n2 `#1e232b` · n3 `#2c313a` · n4 `#39414c` · n5 `#333b47` · n6 `#6b7480` · n7 `#9aa5b3` · n8 `#e6eaf0`
+- **gris** : j0 `#ffffff` · j1 `#f8f8f5` · j2 `#edefec` · j3 `#dce0df` · j4 `#c3ccd6` · j5 `#828c98` · j6 `#58636b` · j7 `#1d232b` · j8 `#202b33` · n0 `#0d0f13` · n1 `#14181e` · n2 `#1e232b` · n3 `#2c313a` · n4 `#39414c` · n5 `#333b47` · n6 `#6b7480` · n7 `#9aa5b3` · n8 `#e6eaf0`
 - **grisHors** : sys-creux-n `#3d4653` · sys-bord-n `#7c879a` · sys-encre2-volet `#c0c8d3`
 - **vert** : rgb-j `29,122,56` · rgb-n `111,213,150` · pale-j `#e8f2ea` · pale-n `#12241a` · sys `#6fd596` · filet-j `#bfd8c6` · filet-n `#1e3a28`
 - **ambre** : j `#7a5900` · n `#fbbf24` · filet `#b45309` · pale-j `#fbf3dc` · pale-n `#2b2005` · anneau `#96690a` · sys-fond `#3c2b06` · doux-j `#eddfb6` · doux-n `#3a2f12` · eclair-j `#f5b800` · eclair-bord-j `#8a5200` · eclair-bord-n `#f59e0b`
 - **rouge** : j `#a32e1f` · filet-j `#c43d34` · n `#ff7a70` · pale-j `#fbf0ee` · pale-n `#211114` · sys `#ff9d94` · doux-j `#ecc4bc` · doux-n `#3a1f1c`
-- **bleu** : j `#17477f` · n `#8fb8e8` · pale-j `#e3ecf7` · 100-j `#cddbf0` · 200-j `#b9cde6` · pale-n `#1b3a63` · 100-n `#24497a` · 200-n `#355f92` · trait-schema-n `#4e8fd9`
+- **bleu** : j `#314f77` · n `#8fb8e8` · pale-j `#e6edf5` · 100-j `#cddbf0` · 200-j `#b9cde6` · pale-n `#1b3a63` · 100-n `#24497a` · 200-n `#355f92` · trait-schema-n `#4e8fd9`
 - **service** : lightbox-legende `#cfe0dd` · noir `#000000` · surligne-pdf `rgba(255,213,0,.4)` · surligne-pdf-anneau `rgba(199,138,0,.85)`
-- **alpha** : blanc-07 `rgba(255,255,255,.07)` · blanc-10 `rgba(255,255,255,.1)` · blanc-12 `rgba(255,255,255,.12)` · blanc-14 `rgba(255,255,255,.14)` · blanc-16 `rgba(255,255,255,.16)` · blanc-18 `rgba(255,255,255,.18)` · blanc-22 `rgba(255,255,255,.22)` · anneau-quai-j `rgba(29,35,43,.85)` · anneau-quai-n `rgba(230,234,240,.8)` · voile-45 `rgba(20,24,29,.45)` · voile-55 `rgba(20,24,29,.55)` · voile-92 `rgba(20,24,29,.92)` · voile-n-50 `rgba(0,0,0,.5)` · voile-n-62 `rgba(0,0,0,.62)` · voile-n-94 `rgba(0,0,0,.94)` · guide-j `rgba(244,245,247,.42)` · guide-n `rgba(13,15,19,.42)`
+- **alpha** : blanc-07 `rgba(255,255,255,.07)` · blanc-10 `rgba(255,255,255,.1)` · blanc-12 `rgba(255,255,255,.12)` · blanc-14 `rgba(255,255,255,.14)` · blanc-16 `rgba(255,255,255,.16)` · blanc-18 `rgba(255,255,255,.18)` · blanc-22 `rgba(255,255,255,.22)` · anneau-quai-j `rgba(29,35,43,.85)` · anneau-quai-n `rgba(230,234,240,.8)` · voile-45 `rgba(32,43,51,.45)` · voile-55 `rgba(32,43,51,.55)` · voile-92 `rgba(32,43,51,.92)` · voile-n-50 `rgba(0,0,0,.5)` · voile-n-62 `rgba(0,0,0,.62)` · voile-n-94 `rgba(0,0,0,.94)` · guide-j `rgba(244,245,247,.42)` · guide-n `rgba(13,15,19,.42)`
 - **accents** : teal-j `#0f766e` · violet-j `#6d28d9` · indigo-j `#4338ca` · framboise-j `#be185d` · ardoise-j `#475569` · teal-n `#0d9488` · violet-n `#8b5cf6` · indigo-n `#6366f1` · framboise-n `#db2777` · ardoise-n `#64748b`
 - **categories** : `#905a39` `#6f684a` `#4f6727` `#116b4c` `#226a71` `#1f6f96` `#45556b` `#0d5b56` `#5156b6` `#755a96` `#7a2f6b` `#95516c`
-- **ombre** : encre `20,24,29` · pose `0 1px 2px rgba(20,24,29,.05)` · flottant `0 1px 2px rgba(20,24,29,.06),0 6px 16px rgba(20,24,29,.08)` · menu `0 8px 28px rgba(20,24,29,.18)` · fenetre `0 12px 40px rgba(20,24,29,.26)` · montante `0 -12px 32px rgba(20,24,29,.26)` · courant `0 12px 32px rgba(20,24,29,.12)` · aucune `none`
-- **familles** : ui `'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif` · mono `'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace` · titre `'Source Serif 4',Georgia,'Times New Roman',serif`
+- **ombre** : encre `32,43,51` · pose `0 1px 2px rgba(32,43,51,.05)` · flottant `0 1px 2px rgba(32,43,51,.06),0 6px 16px rgba(32,43,51,.08)` · menu `0 8px 28px rgba(32,43,51,.18)` · fenetre `0 12px 40px rgba(32,43,51,.26)` · montante `0 -12px 32px rgba(32,43,51,.26)` · courant `0 12px 32px rgba(32,43,51,.12)` · aucune `none`
+- **familles** : ui `'AC Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif` · mono `'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace` · titre `'Source Serif 4',Georgia,'Times New Roman',serif`
 - **corps** : c12 `12px` · c135 `13.5px` · c15 `15px` · c175 `17.5px` · c21 `21px` · c24 `24px`
 - **graisse** : w500 `500` · w600 `600` · w700 `700` · w800 `800`
 - **rayon** : r1 `8px` · r2 `10px` · r3 `12px` · r4 `14px`

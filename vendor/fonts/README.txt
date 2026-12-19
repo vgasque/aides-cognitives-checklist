@@ -1,12 +1,13 @@
 Fontes vendorisées — sous-ensembles LATIN, format woff2. Trois familles, trois offices.
 
 Fichiers  : source-serif-4-latin-600.woff2 (22 552 octets)   — la MARQUE et le DOCUMENT (Page, compte rendu)
-            manrope-latin-var.woff2 (24 448 octets)          — INTERFACE (variable, graisses 500 à 800)
+            ac-sans-latin-var.woff2 (41 568 octets)          — INTERFACE (variable, graisses 400 à 700)
             ibm-plex-mono-latin-600.woff2 (10 272 octets)    — VALEURS mono (chronos, doses, comptes)
             ibm-plex-mono-latin-700.woff2 (10 208 octets)    — idem, graisse forte
 Origine   : dépôt google/fonts (branche main, raw.githubusercontent.com), relevé le 17/12/2026 —
-            ofl/manrope/Manrope[wght].ttf (Version 4.505)
-              sha256 3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6
+            ofl/ibmplexsans/IBMPlexSans[wdth,wght].ttf (Version 3.201, largeur 100)
+            Nom interne AC Sans pour le sous-ensemble modifié (nom réservé Plex).
+              sha256 3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3
             ofl/ibmplexmono/IBMPlexMono-SemiBold.ttf (Version 2.3)
               sha256 d3c38e55c78f5b0f28009fddba4834ec503278936a5986032424c9bd2d23aa46
             ofl/ibmplexmono/IBMPlexMono-Bold.ttf (Version 2.3)
@@ -15,11 +16,11 @@ Origine   : dépôt google/fonts (branche main, raw.githubusercontent.com), rele
               sha256 97b2d4da6e3cb494b5a1e66ae176914d852ccabef49e0c02c0df25f3e39aca0b
             Jusqu'à v6.47 : les fichiers « latin » de fonts.gstatic.com (Source Serif 4 v14, Manrope
             v20, IBM Plex Mono v20), sans les signes ci-dessous.
-Empreintes, servies sous la clé de cache aides-cognitives-static-v2 (STATIC_CACHE de sw.js) —
+Empreintes, servies sous la clé de cache aides-cognitives-static-v3 (STATIC_CACHE de sw.js) —
             changer une empreinte sans changer cette clé : les appareils installés gardent l'ancienne
             fonte (check-vendor relie les deux) :
             source-serif-4-latin-600.woff2 sha256 760687e5e6de38cbc86a030394d67b3e86505d1789521068a40969f874f26e8a
-            manrope-latin-var.woff2 sha256 6058503253da220334d13ee649744a0b483ae3340c62181627d88a3645c4f4ec
+            ac-sans-latin-var.woff2 sha256 317d7639ed09f9026d68e90b36385be4e1c7414604512440b7bdf4f37573d432
             ibm-plex-mono-latin-600.woff2 sha256 f5d6bc4e0ea27888776e0accf32d8a6d3138b3ed3d827f339629f1c807706020
             ibm-plex-mono-latin-700.woff2 sha256 81aeb1e4776db40d465db5a0a74dc247db15cd1d967743b96653b4ef3a47a2e9
 Plage     : la plage « latin » de Google (U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
@@ -33,7 +34,7 @@ Plage     : la plage « latin » de Google (U+0000-00FF, U+0131, U+0152-0153, U+
             pas dans IBM Plex Mono : ils y retombent sur le repli, comme avant.
 Licence   : SIL Open Font License 1.1 pour les trois — redistribution autorisée, y compris
             embarquée. Source Serif 4 : https://github.com/adobe-fonts/source-serif/blob/main/LICENSE.md
-            Manrope : https://github.com/sharanda/manrope/blob/master/LICENSE
+            IBM Plex Sans (AC Sans) : OFL-IBM-Plex-Sans.txt
             IBM Plex Mono : https://github.com/IBM/plex/blob/master/LICENSE.txt
 
 POURQUOI EMBARQUÉES ET NON APPELÉES. L'application fonctionne HORS LIGNE par construction (SMUR,
@@ -44,10 +45,7 @@ n'autorise aucune origine externe pour les polices (font-src 'self').
 POURQUOI LE SEUL SOUS-ENSEMBLE LATIN. Chaque sous-ensemble (latin-ext, grec, cyrillique) est du
 poids embarqué pour rien : l'app est en français.
 
-POURQUOI MANROPE EN FONTE VARIABLE, ET PLEX MONO EN DEUX STATIQUES. L'interface emploie QUATRE
-graisses de l'échelle (500 · 600 · 700 · 800) : quatre fichiers statiques auraient pesé plus qu'un
-seul variable de 24 Ko, et une graisse manquante aurait été SYNTHÉTISÉE par le moteur (plus lourde,
-moins nette). Le mono n'en emploie que deux, où deux statiques sont plus légères qu'un variable.
+AC Sans couvre 400 à 700 dans un seul fichier. Les demandes de 800 prennent 700.
 
 CE QUE CE POIDS ACHÈTE (refonte v5.6, « verre clinique »). Les trois familles portent trois
 natures et ne se croisent jamais. RÈGLE D'EMPLOI (v6.48, A1425 — l'ancienne phrase « le serif ne sort
@@ -59,19 +57,19 @@ sans) :
     `SERIF_OK` de scripts/check-fonts.mjs ;
   · le MONO MESURE : temps, durées, comptes d'un instrument, codes (d'aide, de session), dates de
     validation, version — en 600 ou 700, les deux seules graisses embarquées (check-echelles). Un mot
-    (« SI », « ICI ») n'est pas une valeur : il est en Manrope, au dessin des mots d'état ; un compte de
+    (« SI », « ICI ») n'est pas une valeur : il est en AC Sans, au dessin des mots d'état ; un compte de
     liste non plus (A1291) ;
-  · MANROPE tient tout le reste.
-45 Ko au total, précachés une fois.
+  · AC SANS tient tout le reste.
+85 Ko au total, précachés une fois.
 
 POURQUOI LES SIGNES (v6.48, A1415). Le sous-ensemble « latin » de Google ne porte ni ≥ ≤ ≠ ≈ ni
 → ← ni μ Δ ₂ ᵉ ʳ : un seuil (« Chocs délivrés ≥ 3 »), une dose (« 5 μg/kg »), « 1ʳᵉ intention »
 s'écrivaient avec un signe tiré d'une police de repli — Inter, DejaVu, Apple Symbols selon
 l'appareil —, d'un autre dessin et d'une autre graisse que le texte qu'il qualifie. Coût mesuré :
 +1,3 Ko pour les quatre fichiers. Trois signes N'EXISTENT PAS dans l'amont et sont COMPOSÉS par le
-script, jamais dessinés : « ᵉ » et « ʳ » (Manrope, Plex Mono) = le « e » et le « r » de la fonte à
+script, jamais dessinés : « ᵉ » et « ʳ » (AC Sans, Plex Mono) = le « e » et le « r » de la fonte à
 l'échelle et à la hauteur de ses propres chiffres supérieurs ; « μ » et « Δ » de Plex Mono pointent
-ses glyphes « µ » et « ∆ ». Manrope perd sa table HVAR (avances variables relues dans gvar).
+ses glyphes « µ » et « ∆ ». AC Sans perd sa table HVAR (avances variables relues dans gvar).
 
 PROCÉDURE (reproductible : deux passes donnent les mêmes octets).
   1. Récupérer les quatre fontes amont ci-dessus dans un dossier à part, vérifier leurs sha256.

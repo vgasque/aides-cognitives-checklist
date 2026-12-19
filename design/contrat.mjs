@@ -71,7 +71,7 @@ export const REGLES = {
 export const PRIMITIVES = {
   /* A1335 — la rampe des gris : neuf pas par thème, tous sur la teinte 255°. */
   gris: {
-    j0: '#ffffff', j1: '#f4f5f7', j2: '#eceef1', j3: '#dfe3e8', j4: '#c3ccd6', j5: '#828c98', j6: '#5b6472', j7: '#1d232b', j8: '#14181d',
+    j0: '#ffffff', j1: '#f8f8f5', j2: '#edefec', j3: '#dce0df', j4: '#c3ccd6', j5: '#828c98', j6: '#58636b', j7: '#1d232b', j8: '#202b33',
     n0: '#0d0f13', n1: '#14181e', n2: '#1e232b', n3: '#2c313a', n4: '#39414c', n5: '#333b47', n6: '#6b7480', n7: '#9aa5b3', n8: '#e6eaf0',
   },
   /* Les gris HORS RAMPE, nommés (exemptions de `check-tokens`) : la matière système éclaircie de la nuit porte ses crans. */
@@ -88,17 +88,17 @@ export const PRIMITIVES = {
   },
   rouge: { j: '#a32e1f', 'filet-j': '#c43d34', n: '#ff7a70', 'pale-j': '#fbf0ee', 'pale-n': '#211114', sys: '#ff9d94', 'doux-j': '#ecc4bc', 'doux-n': '#3a1f1c' },
   bleu: {
-    j: '#17477f', n: '#8fb8e8', 'pale-j': '#e3ecf7', '100-j': '#cddbf0', '200-j': '#b9cde6',
+    j: '#314f77', n: '#8fb8e8', 'pale-j': '#e6edf5', '100-j': '#cddbf0', '200-j': '#b9cde6',
     'pale-n': '#1b3a63', '100-n': '#24497a', '200-n': '#355f92', 'trait-schema-n': '#4e8fd9',
   },
   /* Couleurs de service, sans registre. */
   service: { 'lightbox-legende': '#cfe0dd', noir: '#000000', 'surligne-pdf': 'rgba(255,213,0,.4)', 'surligne-pdf-anneau': 'rgba(199,138,0,.85)' },
-  /* Transparences : voiles, creux et filets de la matière système. L'encre des ombres et des voiles est UNE : 20,24,29. */
+  /* Transparences : voiles, creux et filets de la matière système. L'encre des ombres et des voiles est UNE : 32,43,51. */
   alpha: {
     'blanc-07': 'rgba(255,255,255,.07)', 'blanc-10': 'rgba(255,255,255,.1)', 'blanc-12': 'rgba(255,255,255,.12)', 'blanc-14': 'rgba(255,255,255,.14)',
     'blanc-16': 'rgba(255,255,255,.16)', 'blanc-18': 'rgba(255,255,255,.18)', 'blanc-22': 'rgba(255,255,255,.22)',
     'anneau-quai-j': 'rgba(29,35,43,.85)', 'anneau-quai-n': 'rgba(230,234,240,.8)',
-    'voile-45': 'rgba(20,24,29,.45)', 'voile-55': 'rgba(20,24,29,.55)', 'voile-92': 'rgba(20,24,29,.92)',
+    'voile-45': 'rgba(32,43,51,.45)', 'voile-55': 'rgba(32,43,51,.55)', 'voile-92': 'rgba(32,43,51,.92)',
     'voile-n-50': 'rgba(0,0,0,.5)', 'voile-n-62': 'rgba(0,0,0,.62)', 'voile-n-94': 'rgba(0,0,0,.94)',
     'guide-j': 'rgba(244,245,247,.42)', 'guide-n': 'rgba(13,15,19,.42)',
   },
@@ -112,17 +112,17 @@ export const PRIMITIVES = {
   categories: ['#905a39', '#6f684a', '#4f6727', '#116b4c', '#226a71', '#1f6f96', '#45556b', '#0d5b56', '#5156b6', '#755a96', '#7a2f6b', '#95516c'],
   /* A1338 — l'élévation en quatre niveaux, une seule encre. */
   ombre: {
-    encre: '20,24,29',
-    pose: '0 1px 2px rgba(20,24,29,.05)',
-    flottant: '0 1px 2px rgba(20,24,29,.06),0 6px 16px rgba(20,24,29,.08)',
-    menu: '0 8px 28px rgba(20,24,29,.18)',
-    fenetre: '0 12px 40px rgba(20,24,29,.26)',
-    montante: '0 -12px 32px rgba(20,24,29,.26)',
-    courant: '0 12px 32px rgba(20,24,29,.12)',
+    encre: '32,43,51',
+    pose: '0 1px 2px rgba(32,43,51,.05)',
+    flottant: '0 1px 2px rgba(32,43,51,.06),0 6px 16px rgba(32,43,51,.08)',
+    menu: '0 8px 28px rgba(32,43,51,.18)',
+    fenetre: '0 12px 40px rgba(32,43,51,.26)',
+    montante: '0 -12px 32px rgba(32,43,51,.26)',
+    courant: '0 12px 32px rgba(32,43,51,.12)',
     aucune: 'none',
   },
   familles: {
-    ui: "'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",
+    ui: "'AC Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",
     mono: "'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace",
     titre: "'Source Serif 4',Georgia,'Times New Roman',serif",
   },
@@ -162,7 +162,7 @@ export const ECHELLES = {
   ],
   /* Le cliquet du plancher (v5.0.0, A5-1) : déclarations à 11 px, ne peut que descendre. */
   plancherMax: 177,
-  /* A1292 — graisses (Manrope n'existe que de 500 à 800). */
+  /* A1292 — graisses (échelle de graisse de l’interface). */
   graisses: [500, 600, 700, 800],
   interlignes: ['1', '1.1', '1.2', '1.3', '1.45', '1.55'],
   interlignesExemptions: ['.md-syn>.hint'],
@@ -276,7 +276,7 @@ export const ROLES = {
   '--shadow-bar': { famille: 'ombre', dit: 'ombre d’une barre — aucune', clair: 'mot.aucune' },
   '--shadow-primary-sm': { famille: 'ombre', dit: 'ombre d’un bouton plein — aucune', clair: 'mot.aucune' },
   /* ─── Typographie ─── */
-  '--f-ui': { famille: 'typo', dit: 'police de l’interface (Manrope 500-800)', clair: 'familles.ui' },
+  '--f-ui': { famille: 'typo', dit: 'police de l’interface (IBM Plex Sans, sous-ensemble AC Sans)', clair: 'familles.ui' },
   '--f-mono': { famille: 'typo', dit: 'police des VALEURS — temps, comptes, codes (IBM Plex Mono 600-700)', clair: 'familles.mono' },
   '--f-title': { famille: 'typo', dit: 'police des titres de marque et du document imprimable (Source Serif 4, 600)', clair: 'familles.titre' },
   '--t-cap': { famille: 'typo', dit: 'corps 12 — étiquettes, mots d’état (fusionné avec la méta, A1426 ; le plancher de 11 px reste la règle 9)', clair: 'corps.c12' },

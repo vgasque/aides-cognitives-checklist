@@ -3,11 +3,11 @@
  * GARDE-FOU DES POLICES (v5.6) — trois familles, trois tokens, et rien d'autre.
  *
  * POURQUOI CE CONTRÔLE EXISTE. La refonte « verre clinique » vendorise TROIS familles au lieu
- * d'une : Manrope (interface), IBM Plex Mono (valeurs), Source Serif 4 (titres). Elles sont
+ * d'une : AC Sans (interface), IBM Plex Mono (valeurs), Source Serif 4 (titres). Elles sont
  * déclarées une fois, dans `--f-ui` / `--f-mono` / `--f-title`, et tout le fichier est censé
  * passer par elles. Rien ne l'imposait : une `font-family` écrite en clair est SILENCIEUSE — le
  * texte s'affiche, simplement pas dans la bonne police, et sur un système où `system-ui` ressemble
- * à Manrope on ne le voit même pas en regardant.
+ * à AC Sans on ne le voit même pas en regardant.
  *
  * Et ce n'est pas théorique : au moment d'écrire ce script, DEUX sites l'enfreignaient depuis la
  * refonte — la pilule de discriminant du titre (`.bt-d`, posée en `system-ui` du temps où
@@ -36,7 +36,7 @@ const fautes = [];
 
 /* Les trois familles embarquées, et le token qui doit les porter. */
 const FAMILLES = [
-  { nom: 'Manrope',        token: '--f-ui' },
+  { nom: 'AC Sans',        token: '--f-ui' },
   { nom: 'IBM Plex Mono',  token: '--f-mono' },
   { nom: 'Source Serif 4', token: '--f-title' },
 ];
@@ -87,7 +87,7 @@ for (const m of net.matchAll(/font-family\s*:\s*([^;}"']+)/g)) {
    (cartouche de la Page et du protocole imprimé, titre du compte rendu, signature de la bienvenue, du chargement et de
    l'écran « Rejoindre une session ») — jamais le contenu clinique ni la session. Liste NOMMÉE des sélecteurs autorisés
    à lire `--f-title` : un nouveau lecteur se discute ici, il ne s'ajoute pas en silence. */
-const SERIF_OK = ['.brand .brand-name', '#brandTitle', '.sv-ctitle', '.wl-mark-t,.boot-brand-t', '.hs-brand-t', '#joinScreen .join-eye'];
+const SERIF_OK = ['.pg-top .hs-brand-t', '.brand .brand-name', '#brandTitle', '.sv-ctitle', '.wl-mark-t,.boot-brand-t', '.hs-brand-t', '#joinScreen .join-eye'];
 for (const m of net.matchAll(/([^{}]+)\{([^{}]*var\(--f-title\)[^{}]*)\}/g)) {
   const sel = m[1].trim().replace(/\s+/g, ' ');
   if (sel.startsWith('--') || /^:root|@font-face/.test(sel) || m[2].trim().startsWith('--')) continue;

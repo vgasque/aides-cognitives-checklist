@@ -55,11 +55,12 @@ const JSQR_ASSETS = [
    n'autorise aucune origine externe (`font-src 'self'`). Licences : vendor/fonts/README.txt.
    NB : ne jamais mettre de commentaire À L'INTÉRIEUR de ces tableaux — check-sw les lit
    littéralement et prendrait chaque ligne pour une entrée de cache.
+   v3 (A1464) : AC Sans et les icônes bleu ardoise.
    v2 (v6.48, A1415) : les quatre polices refaites avec les signes cliniques (≥ ≤ → μ ᵉ ₂…), même nom. */
-const STATIC_CACHE = 'aides-cognitives-static-v2';
+const STATIC_CACHE = 'aides-cognitives-static-v3';
 const STATIC_ASSETS = [
   './vendor/fonts/source-serif-4-latin-600.woff2',
-  './vendor/fonts/manrope-latin-var.woff2',
+  './vendor/fonts/ac-sans-latin-var.woff2',
   './vendor/fonts/ibm-plex-mono-latin-600.woff2',
   './vendor/fonts/ibm-plex-mono-latin-700.woff2',
   './icon-192.png',

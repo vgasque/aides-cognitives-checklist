@@ -14,7 +14,7 @@ USAGE (aucune dépendance du dépôt ; fontTools + brotli dans un environnement 
     # sources officielles (SIL OFL 1.1) — voir vendor/fonts/README.txt pour les adresses exactes
     /tmp/ftv/bin/python -I scripts/fonts-subset.py <dossier-des-sources> vendor/fonts
 
-Le dossier des sources contient : `Manrope[wght].ttf`, `IBMPlexMono-SemiBold.ttf`,
+Le dossier des sources contient : `IBMPlexSans[wdth,wght].ttf`, `IBMPlexMono-SemiBold.ttf`,
 `IBMPlexMono-Bold.ttf`, `SourceSerif4[opsz,wght].ttf` (dépôt google/fonts, branche main).
 
 CE QU'IL FAIT, PAR FONTE
@@ -22,15 +22,15 @@ CE QU'IL FAIT, PAR FONTE
      de l'espace dont Google tirait son fichier « 600 » (avances et contours identiques, mesurés
      glyphe à glyphe, aux arrondis près).
   2. Glyphes AJOUTÉS, seulement là où l'amont n'a pas le point de code :
-     - « ᵉ » (U+1D49) et « ʳ » (U+02B3) dans Manrope et IBM Plex Mono : un COMPOSITE du « e » et
+     - « ᵉ » (U+1D49) et « ʳ » (U+02B3) dans IBM Plex Sans et IBM Plex Mono : un COMPOSITE du « e » et
        du « r » de la fonte, à l'échelle et à la hauteur de ses propres chiffres supérieurs
        (« ⁴ » rapporté à « 4 ») — jamais un dessin inventé ; dans Plex Mono la chasse reste 600.
      - Plex Mono : « μ » (U+03BC) pointe le glyphe de « µ » (U+00B5), « Δ » (U+0394) celui de
        « ∆ » (U+2206) : le même dessin sous le point de code qu'on tape.
   3. Sous-ensemble : plage latine de Google + SIGNES (ci-dessous), mêmes fonctionnalités
-     OpenType que les fichiers de Google (Manrope garde `tnum`), sans hinting, en woff2.
+     OpenType que les fichiers de Google (IBM Plex Sans garde `tnum`), sans hinting, en woff2.
 
-Manrope perd sa table HVAR (les avances variables se lisent alors dans gvar — chemin standard
+IBM Plex Sans perd sa table HVAR (les avances variables se lisent alors dans gvar — chemin standard
 de HarfBuzz et de CoreText) : un glyphe ajouté n'a pas de ligne dans le magasin de variations
 d'HVAR, et en reconstruire un pour deux composites coûterait plus que la table elle-même.
 """
@@ -144,15 +144,26 @@ def construire(src, dst, features, prep=None):
     f.save(dst)
     print(f'{os.path.basename(dst)} ({os.path.getsize(dst)} octets)')
 
+def sans(f):
+    # Le sous-ensemble modifié respecte le nom réservé de la licence OFL.
+    f = instancer.instantiateVariableFont(f, {'wdth': 100})
+    for glyph in f.getGlyphOrder():
+        f['gvar'].variations.setdefault(glyph, [])
+    for n in f['name'].names:
+        if n.nameID in (1, 3, 4, 6, 16, 25):
+            text = n.toUnicode().replace('IBM Plex Sans', 'AC Sans').replace('IBMPlexSans', 'ACSans')
+            n.string = text.encode(n.getEncoding())
+    return f
+
 def serif600(f):
     return instancer.instantiateVariableFont(f, {'wght': 600, 'opsz': 14})
 
 if __name__ == '__main__':
     s, d = sys.argv[1], sys.argv[2]
-    F_SANS = ['calt', 'dnom', 'frac', 'liga', 'locl', 'numr', 'pnum', 'tnum', 'kern']
+    F_SANS = ['ccmp', 'mark', 'mkmk', 'calt', 'dnom', 'frac', 'liga', 'locl', 'numr', 'pnum', 'tnum', 'kern']
     F_MONO = ['ccmp', 'dnom', 'frac', 'numr', 'mark']
     F_SERIF = ['ccmp', 'dnom', 'frac', 'liga', 'locl', 'numr', 'pnum', 'tnum', 'kern', 'mark', 'mkmk']
-    construire(f'{s}/Manrope[wght].ttf', f'{d}/manrope-latin-var.woff2', F_SANS)
+    construire(f'{s}/IBMPlexSans[wdth,wght].ttf', f'{d}/ac-sans-latin-var.woff2', F_SANS, sans)
     construire(f'{s}/IBMPlexMono-SemiBold.ttf', f'{d}/ibm-plex-mono-latin-600.woff2', F_MONO)
     construire(f'{s}/IBMPlexMono-Bold.ttf', f'{d}/ibm-plex-mono-latin-700.woff2', F_MONO)
     construire(f'{s}/SourceSerif4[opsz,wght].ttf', f'{d}/source-serif-4-latin-600.woff2', F_SERIF, serif600)
