@@ -1,7 +1,7 @@
 # Langage de design — Aides cognitives
 
 > **FICHIER GÉNÉRÉ** depuis `design/contrat.mjs` par `npm run design:build` — ne pas l’éditer : `npm run check` échoue
-> s’il diffère du contrat. Empreinte du contrat : `c9c1f2a8fbcfffb2`.
+> s’il diffère du contrat. Empreinte du contrat : `aaf3c3d2d4f358f1`.
 
 Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lecture : **primitives** (valeurs brutes) →
 **rôles** (les tokens CSS, qui ne lisent qu’une primitive) → **composants** (qui ne lisent que des rôles).
@@ -283,7 +283,7 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 
 ### puce
 
-- Règle maîtresse : `.catchip,.scopebtn`
+- Règle maîtresse : `.catchip,.scopebtn,.ctg-f,.mdb-chip,.ed-secs [data-edsecs]`
 - Matière : `background:var(--chip-bg)` ; `border:1px solid var(--chip-bd)` ; `border-radius:var(--chip-r)`
 - États exigés : survol, appui, focus
 - Puce de filtre : 32 px, 13,5/600, pilule (A1293). La sélection est le bleu système, jamais la couleur d’une catégorie.

@@ -2314,7 +2314,7 @@
                                                                                          
                                                                                            
                                                                                            
-  .catchip,.scopebtn{display:inline-flex;align-items:center;gap:6px;min-height:var(--chip-h);border:1px solid var(--chip-bd);background:var(--chip-bg);padding:0 12px;border-radius:var(--chip-r);font-size:var(--t-body);font-weight:var(--chip-fw);cursor:pointer;transition:background var(--dur-1) var(--ease-out),border-color var(--dur-1) var(--ease-out),color var(--dur-1) var(--ease-out);color:var(--ink)}
+  .catchip,.scopebtn,.ctg-f,.mdb-chip,.ed-secs [data-edsecs]{display:inline-flex;align-items:center;gap:6px;min-height:var(--chip-h);border:1px solid var(--chip-bd);background:var(--chip-bg);padding:0 12px;border-radius:var(--chip-r);font-size:var(--t-body);font-weight:var(--chip-fw);cursor:pointer;transition:background var(--dur-1) var(--ease-out),border-color var(--dur-1) var(--ease-out),color var(--dur-1) var(--ease-out);color:var(--ink)}
                                                                                                
                                                                                                
   .catchip,.scopebtn{position:relative}                                                                                                           
@@ -2381,7 +2381,7 @@
                                                                                   
                                                                                               
                                                                                                    
-  .field-label{font-size:var(--t-body);font-weight:800;letter-spacing:0;text-transform:none;color:var(--ink-2);margin:0 0 6px}
+  .field-label{font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-2);margin:0 0 6px}
   .field-label .fl-n{font-weight:700;color:var(--ink-2);letter-spacing:0}
   .share-note{font-size:var(--t-meta);color:var(--ink-2);line-height:1.45;margin:0 0 14px}
   .mem-section-h{font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-2);margin:0 0 6px}
@@ -2563,8 +2563,8 @@
                                                                                                                      
   .ed-secs{position:sticky;top:var(--stick-top,60px);z-index:5;display:flex;flex-wrap:wrap;gap:6px;
     margin:0 0 12px;padding:8px 0;background:var(--amb);border-bottom:1px solid var(--line)}
-  .ed-secs [data-edsecs]{flex:none;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--work);
-    font-family:inherit;font-size:var(--t-body);font-weight:700;color:var(--ink);white-space:nowrap;cursor:pointer;touch-action:manipulation}
+  .ed-secs [data-edsecs]{flex:none;min-height:var(--chip-h);padding:0 12px;
+    font-family:inherit;font-size:var(--t-body);font-weight:var(--chip-fw);color:var(--ink);white-space:nowrap;cursor:pointer;touch-action:manipulation}
   .ed-secs [data-edsecs].on{background:var(--act);border-color:var(--act);color:var(--on-primary)}
   .ed-secs [data-edsecs]:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   html.kbd .ed-secs{position:static}
@@ -3163,8 +3163,8 @@
   html:is(.tabnav,.zw900) .ctg-fs::-webkit-scrollbar{display:none}
   html:is(.tabnav,.zw900) .ctg-fs>*{flex:none}
   html.tabnav .ctg-fs{margin-inline:-18px;padding-inline:18px;scroll-padding-inline:18px}
-  .ctg-f{display:inline-flex;align-items:center;gap:6px;min-height:var(--chip-h);padding:0 12px;border:1px solid var(--chip-bd);border-radius:var(--chip-r);
-    background:var(--chip-bg);font:inherit;font-size:var(--t-body);font-weight:var(--chip-fw);color:var(--ink);cursor:pointer}
+  .ctg-f{display:inline-flex;align-items:center;gap:6px;min-height:var(--chip-h);padding:0 12px;
+    font:inherit;font-size:var(--t-body);font-weight:var(--chip-fw);color:var(--ink);cursor:pointer}
   .ctg-f svg{transform:rotate(90deg)}
   .ctg-f:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   .ctg-raz{min-height:36px}
@@ -3561,7 +3561,7 @@
   .su-crise{margin:16px 0 6px;padding:8px 12px;border:1px dashed var(--line-strong);border-radius:var(--r-2)}
   .su-cnt{display:inline-flex;align-items:center;gap:4px;margin-left:10px;font-size:var(--t-meta);font-weight:700;color:var(--act);white-space:nowrap}
   .su-f{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
-  .su-fl{font-size:var(--t-body);font-weight:800;color:var(--ink-2)}                                                                                  
+  .su-fl{font-size:var(--t-body);font-weight:600;color:var(--ink-2)}   /* A1471 : un intertitre de groupe, 13,5/600 --ink-2, partout (M3) */                                                                                  
   .su-chips{display:flex;flex-wrap:wrap;gap:6px}
   .su-sur{margin:0 0 12px}
   #suiviEdModal textarea,#suiviEdModal select,#suiviEdModal input,#veilleElModal input{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid var(--ctl-line);border-radius:var(--r-2);background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item)}
@@ -6674,7 +6674,7 @@
   .tg-sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--work);box-shadow:var(--shadow-work);transition:transform var(--dur-2) var(--ease-pop)}
   .tg-sw.on{background-color:var(--ok)}
   .tg-sw.on::after{transform:translateX(18px)}
-  .tg-sw[aria-disabled="true"]{cursor:default}
+  .tg-sw[aria-disabled="true"],.tg-sw:disabled{cursor:default;opacity:var(--op-off)}   /* A1472 (X4) : un interrupteur désactivé se voit — il était identique à un actif */
   .tg-sw:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   @media (prefers-reduced-motion:reduce){.tg-sw::after{transition:none}}
                                                                                                         
@@ -8990,6 +8990,8 @@
                                                                                                  
                                                                                                            
   .ai-modal .dlg-ring:not(input):not(textarea):not(select):focus{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
+  /* A1472 (E8) : au doigt, l'anneau posé à l'ouverture (A237) faisait croire la tuile déjà choisie ; il reste au clavier et au pointeur fin. */
+  @media (pointer:coarse){.ai-modal .dlg-ring:not(input):not(textarea):not(select):not(:focus-visible):focus{outline:none}}
   .ai-modal .dlg-anchor:focus{outline:none}                                                                                        
   .ai-modal :is(input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select):focus{outline:2px solid var(--act);outline-offset:0;border-color:transparent}
   .ai-modal.dlg-confirm{align-items:center}
@@ -10405,9 +10407,9 @@
                                                                      
   .md-mk{background:var(--line);color:var(--ink);font-weight:600;padding:1px 4px;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
   [data-theme="dark"] :is(.md-mk,.md-toolbar .md-mkb .mk-s){background:var(--line-strong)}                                                                               
-  .md-ci{font-family:var(--f-mono);font-size:.92em;background:var(--amb-2);border-radius:8px;padding:1px 4px}
+  .md-ci{font-family:var(--f-mono);font-size:var(--t-body);font-weight:600;background:var(--amb-2);border-radius:var(--r-1);padding:1px 4px}   /* A1471 (L3) : sur l'échelle (il était à .92em, 13,8 px), graisse déclarée — le mono n'existe qu'en 600 et 700 */
   .md-code{margin:0 0 10px;padding:10px 12px;background:var(--amb-2);border:1px solid var(--line);border-radius:var(--r-1);overflow-x:auto}
-  .md-code code{font-family:var(--f-mono);font-size:var(--t-meta);line-height:1.45;white-space:pre}
+  .md-code code{font-family:var(--f-mono);font-size:var(--t-body);font-weight:600;line-height:1.45;white-space:pre}   /* A1471 (L3) : 12 sous un texte de 15 se lisait comme une note */
   .md-hr{border:0;border-top:1px solid var(--line);margin:14px 0}
                                                                                                
                                                                                                 
@@ -10819,8 +10821,8 @@
   html.zw560 .md-live .ml-x{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}                        
                                                                                           
   .mdb-tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
-  .mdb-chip{display:inline-flex;align-items:center;gap:6px;min-height:var(--chip-h);padding:0 12px;border:1px solid var(--chip-bd);border-radius:var(--chip-r);
-    background:var(--chip-bg);font:inherit;font-size:var(--t-body);font-weight:var(--chip-fw);color:var(--ink);cursor:pointer}
+  .mdb-chip{display:inline-flex;align-items:center;gap:6px;min-height:var(--chip-h);padding:0 12px;
+    font:inherit;font-size:var(--t-body);font-weight:var(--chip-fw);color:var(--ink);cursor:pointer}
   .mdb-chip.on{font-weight:700}                                                                                                                                                                                                             
   .mdb-chip:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   .mdb-chip svg{width:14px;height:14px}
@@ -12181,7 +12183,9 @@
     :is(.dir-row,.hs-row,.hs-wrap,.ep-row,.rev-row,.att-row,.vers-row,.ed-door):is(:hover,:active){transform:none}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}.rev-flash,.alert-toast{animation:none}.tmcard.flash{animation:none}#crisisBand{animation:none}header.bar.titled.ttl-on #brandTitle{animation:none}.sess-dot::after{animation:none;opacity:0}.ai-modal.on,.ai-modal.on:not(.pdf-modal) .ai-card,.more-menu:not([hidden]),.sys-banner:not([hidden]){animation:none}
-    .popmenu.sheet,.ai-modal.on:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.bas):not(.sheet-full) .ai-card{animation:none}.ai-modal.aim-out{display:none}}
+    /* A1472 (X8) : sous « Réduire les animations », une fenêtre ou une feuille APPARAÎT en fondu court, elle ne surgit plus sèche ;
+       seuls le glissement et l'échelle sont coupés. */
+    .popmenu.sheet,.ai-modal.on:not(.pdf-modal) .ai-card,.ai-modal.bas.on>.ai-card,.ai-modal.on:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.bas):not(.sheet-full) .ai-card{animation:veilIn var(--dur-1) var(--ease-out)}.ai-modal.aim-out{display:none}}
                                                                                                
                                                                                             
                                                                                           

@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [6.53.0] — 2026-12-19
+L'unité, lots 4 et 5 sur 8 : le texte, les états (A1471-A1472, `docs/decisions/lot-v6-53.md`). Les deux lots
+partent ensemble : l'audit complet du lot 4 a tourné pendant l'écriture du lot 5, il a été rejoué une fois sur
+l'ensemble. Rien à faire sur le serveur ; rien ne change dans le modèle.
+
+- **Le texte sur l'échelle** : le code d'un protocole (`ACR-01`…) au corps du texte, en 600, au rayon commun ; les
+  étiquettes de champ en 600 partout.
+- **Les pastilles de section de l'éditeur** rejoignent la règle maîtresse de la puce (même bord, même choisi plein).
+- **Un interrupteur désactivé se voit** (opacité commune des contrôles éteints, curseur neutre).
+- **Au doigt, l'anneau d'ouverture d'une fenêtre se tait** : il reste au clavier.
+- **Mouvement réduit** : les fenêtres et les feuilles apparaissent en fondu court au lieu de surgir.
+- **Vérifié** : 2 367 tests (Chromium), 36 garde-fous ; audit complet 40/40 ; banc de 312 captures relu.
+  **Non vérifié** : WebKit (la CI le joue), un iPhone.
+
 ## [6.52.0] — 2026-12-19
 L'unité, lot 3 sur 8 : les surfaces (A1470, `docs/decisions/lot-v6-52.md`). Rien à faire sur le serveur ; rien ne
 change dans le modèle.
@@ -382,26 +396,4 @@ le serveur, aucune forme ne change : les écarts de rendu sont d'une demi-graiss
   `--shadow-menu`).
 - **A1261 écrit 500 au lieu de 400** pour le Markdown entier : Manrope commence à 500, le rendu est identique.
 - **Garde-fou** `check-echelles` ; `npm run check` en compte 33.
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.45.2] — 2026-12-15
-L'audit du langage design, premier lot : les règles déjà écrites, appliquées partout (A1291,
-`docs/decisions/lot-v6-45-2.md`). Rien à faire sur le serveur.
-
-- **Les intertitres en phrase, partout** (A516, A531) : « Cette semaine », « Veille », « Apprendre », « À faire, dans
-  l'ordre », « Participants », « Repères de ce bloc », « Sommaire », « Minuteurs », « Compteurs », « Journal », les
-  intertitres d'Administration, des feuilles d'une étape et d'un minuteur, de la revue et de « Créer » avec l'IA : une
-  trentaine de capitales espacées reviennent à 13,5 px, graisse 600, gris. Les étiquettes de champ prennent le bas de
-  casse partout. Dans une recherche, « Protocole » s'écrit dans la ligne à points.
-- **Un dessin par mot d'état** : « Critique », « Vigilance », « En cours », « Ici » au même interlettrage partout.
-- **La ligne sous le titre d'un protocole** se lit comme celle d'une aide : code · validation · état, d'un trait, au bord
-  du titre (plus de pastilles mono décalées).
-- **Les notes sous un groupe** à 12 px, grises, au bord du groupe : « Les résultats restent sur cet appareil. »
-  (Apprendre), la note de la veille éteinte et celle du compte ne sont plus centrées.
-- **Les comptes d'intertitre** : le nombre nu, calé à droite (« Vocabulaire du journal   0 »).
-- **La corbeille vide** dit sa durée en tête, plus au bas de l'écran.
-- **Typographie** : apostrophes courbes et « ? » derrière une espace insécable dans tout le texte affiché (une centaine de
-  chaînes chacun) — le « ? » ne part plus seul à la ligne.
-- **Deux garde-fous** : `check-caps` (les capitales réservées à 60 sélecteurs nommés : mots d'état, eyebrows, Page,
-  cockpit) et `check-typo` ; `npm run check` en compte 32.
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.

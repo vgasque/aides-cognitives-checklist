@@ -395,7 +395,7 @@ export const COMPOSANTS = {
     regle: 'UN SEUL bouton plein (--act) par écran ; S 32 · M 40 · L 44 · XL 56 ; contour = secondaire ; .danger = liseré rouge, aplat rouge seulement dans la confirmation finale.',
   },
   puce: {
-    maitre: '.catchip,.scopebtn', classes: ['catchip', 'scopebtn'], interactif: true, etats: ['survol', 'appui', 'focus'],
+    maitre: '.catchip,.scopebtn,.ctg-f,.mdb-chip,.ed-secs [data-edsecs]', classes: ['catchip', 'scopebtn'], interactif: true, etats: ['survol', 'appui', 'focus'],
     matiere: { background: 'var(--chip-bg)', border: '1px solid var(--chip-bd)', 'border-radius': 'var(--chip-r)' },
     regle: 'Puce de filtre : 32 px, 13,5/600, pilule (A1293). La sélection est le bleu système, jamais la couleur d’une catégorie.',
   },
