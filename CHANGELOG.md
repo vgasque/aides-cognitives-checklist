@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## [6.55.0] — 2026-12-19
+L'unité, lot 7 : le premier regard et la copie (A1474).
+- « Collections » sans possessif partout où le mot s'affiche (titres, menus, feuilles, onglet de Moi) ; la notice dit « Les collections sont à vous seul. » ; `check-lexique` retire « Mes / Vos collections ».
+- La bannière système au corps de l'information, « Nouvelle version prête. ».
+- La carte d'une invitation ou d'une demande au dessin des cartes (`--card-pad`, bord d'action) ; un seul bouton plein, celui de la première carte ; en grille à partir de 780 px.
+- Bienvenue à 320 px et 130 % : les liens l'un sous l'autre, sans « · » orphelin.
+- Des mots pour un soignant : « l'établissement » au lieu de « l'instance », « État du serveur », « Mise à jour à », phrases de Moi › Données réécrites.
+- Non retenus, et pourquoi (`lot-v6-55.md`) : la couleur du manifeste (A1388), deux tuiles par rangée au téléphone (A537), H09, H10, M14.
+
 ## [6.54.0] — 2026-12-19
 L'unité, lot 6 sur 8 : le mode crise (A1473, `docs/decisions/lot-v6-54.md`). Rien à faire sur le serveur ; rien ne
 change dans le modèle.
@@ -385,23 +394,4 @@ sous-réglages, Administration, éditeurs, session, Suivi, Apprendre, textes et 
   les accents ; « ＋ 1 choc » et « ‹ Bloc CHU » sur une ligne ; menus et rangées d'Administration à la ligne.
 - **Atelier d'import** : l'état d'une rangée avec les mots des listes, « △ 1 remarque » en clair ; la demande par
   copier-coller reprend les étapes numérotées de « Créer › avec une IA ».
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.45.4] — 2026-12-15
-L'audit du langage design, troisième lot : les formes retardataires (A1293, `docs/decisions/lot-v6-45-4.md`). Rien à
-faire sur le serveur.
-
-- **Un chevron pour tout dépliant sans mot** : le sommaire d'un protocole, « En savoir plus », « Plus de réglages »,
-  « Pourquoi créer un compte ? », la relecture de l'éditeur, l'aide de la syntaxe et la notice de l'invité écrivaient
-  « ▾ », « ▴ » ou « ▸ » en texte, à trois tailles ; ils prennent un chevron dessiné qui tourne à l'ouverture.
-- **Une puce de filtre** : 32 px, 13,5 px, pilule, dans la recherche comme dans les Bibliothèques ; la catégorie des
-  éditeurs prend la pilule.
-- **Des rangées dans Moi** : « Données » (Exporter mes données, Corbeille, Un problème ?) et « Alarmes » (Tester
-  l'alarme, Autoriser les notifications) quittent les boutons empilés pour des rangées à icône, comme le reste de Moi.
-- **Rangées** du catalogue et de l'Affichage à 15 px demi-gras, 52 px de haut.
-- **« Relire à voix haute »** a un seul dessin, la capsule grise du pied de bloc, aussi dans une complication.
-- **« Me connecter »** revient à 56 px ; « Aucune étiquette pour l'instant. » et « Personne pour l'instant. » prennent
-  la ligne d'état vide commune.
-- **Laissé, parce que la doctrine l'a tranché** : deux façons de fermer une fenêtre (deux matières), deux formes d'état
-  vide, le pointillé de l'Exercice, le pied « Voir n résultats » des filtres.
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.

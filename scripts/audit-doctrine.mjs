@@ -1357,7 +1357,7 @@ await sec('Audit design · la feuille de filtres', async () => {
     r.pick.ouverte&&Math.abs(r.pick.y-r.y0)<=1&&Math.abs(r.pick.h-r.h0)<=1, JSON.stringify([r.y0,r.h0,r.pick.y,r.pick.h]));
   t('… le type en tête : Tout · Aides · Protocoles · À traiter', r.pick.crans.join('|')==='Tout|Aides|Protocoles|À traiter', r.pick.crans.join('|'));
   t('… puis collections et catégories, « Gérer » avec les catégories',
-    r.pick.heads.includes('Mes collections')&&r.pick.heads.includes('Catégories')&&r.pick.gerer, JSON.stringify(r.pick));
+    r.pick.heads.includes('Collections')&&r.pick.heads.includes('Catégories')&&r.pick.gerer, JSON.stringify(r.pick));
   t('… un cran de type agit EN DIRECT et la feuille reste ouverte',
     r.cranAides.resteOuverte&&r.cranAides.on&&r.cranAides.n===r.cranAides.nF, JSON.stringify(r.cranAides));
   t('… le filtre posé reste ANNONCÉ (puce), et « Tout · n » ne le contredit plus',
@@ -1367,7 +1367,7 @@ await sec('Audit design · la feuille de filtres', async () => {
   /* RÉÉCRIT SCIEMMENT (A587-A588) : la feuille gagne « Vos collections » (s'il en existe) et « Groupes » (tout plier,
      tout déplier) — deux PRÉSENTATIONS, toujours aucun filtre. */
   t('bouton rond : « Trier et présenter » — trier, regrouper, densité, puis la place des collections et les plis ; aucun filtre',
-    r.rond.titre==='Trier et présenter'&&/^Trier\|Regrouper\|Densité(\|Vos collections)?\|Groupes$/.test(r.rond.heads.join('|'))&&r.rond.filtres===0&&/^Trier et présenter/.test(r.rond.lbl),
+    r.rond.titre==='Trier et présenter'&&/^Trier\|Regrouper\|Densité(\|Collections)?\|Groupes$/.test(r.rond.heads.join('|'))&&r.rond.filtres===0&&/^Trier et présenter/.test(r.rond.lbl),
     JSON.stringify(r.rond));
   t('… elle ne déplace rien, et « Terminé » la ferme',
     Math.abs(r.rond.y-r.y0)<=1&&Math.abs(r.rond.h-r.h0)<=1&&r.rond.pied==='Terminé'&&r.rondFermee, JSON.stringify(r.rond));
@@ -9459,7 +9459,7 @@ await sec('Accueil · A545 le titre choisit', async () => {
     return out;});
   t('A545 · au repos : « Aides » est le sélecteur, aucune pastille, rien ne déborde',r.repos.titre==='Aides'&&r.repos.pastilles===0&&r.repos.largeur<=390,JSON.stringify(r.repos));
   t('A545 · feuille « Afficher » : groupes Mes collections et Catégories, un compte par rangée, coche sur « Tout afficher »',
-    r.feuille.titre==='Afficher'&&r.feuille.tetes.join('|')==='Mes collections|Catégories'&&r.feuille.coche&&r.feuille.comptes&&r.feuille.cats>0&&r.feuille.expanded==='true',JSON.stringify(r.feuille));
+    r.feuille.titre==='Afficher'&&r.feuille.tetes.join('|')==='Collections|Catégories'&&r.feuille.coche&&r.feuille.comptes&&r.feuille.cats>0&&r.feuille.expanded==='true',JSON.stringify(r.feuille));
   t('A545 · un tap applique et ferme ; le titre dit la collection, l\'œil « Collection · à vous seul », aucune puce ne le redit',
     !r.coll.ouverte&&r.coll.coll&&r.coll.titre==='Garde de nuit'&&/^Collection · à vous seul$/.test(r.coll.oeil.trim())&&r.coll.puces===0&&r.coll.petit==='Garde de nuit'&&!r.coll.ttCollHead,JSON.stringify(r.coll));
   t('A545 · une combinaison venue du large : le titre dit la collection, la catégorie reste en puce',r.combi.titre==='Garde de nuit'&&/Catégorie/.test(r.combi.puce),JSON.stringify(r.combi));
@@ -16216,7 +16216,7 @@ await sec('Menus · A804 définition en note grise, conséquence en notice bleue
     await __acCalme(300);o.consequence=lire();if(_pickClose)_pickClose(false);return o;});
   const gris=x=>!!x&&x.memo&&x.fond==='rgba(0, 0, 0, 0)'&&x.bord==='0px';
   t('A804 · « Choisir la catégorie » : la définition est une note grise, sans fond ni cadre',gris(r.cat)&&/Une seule par aide/.test(r.cat.texte),JSON.stringify(r.cat));
-  t('A804 · « Ajouter à une collection » : même note grise',gris(r.coll)&&/Vos collections/.test(r.coll.texte),JSON.stringify(r.coll));
+  t('A804 · « Ajouter à une collection » : même note grise',gris(r.coll)&&/collections sont à vous seul/.test(r.coll.texte),JSON.stringify(r.coll));
   t('A804 · la conséquence d’un geste garde sa notice bleue (fond et cadre)',!!r.consequence&&!r.consequence.memo&&r.consequence.fond!=='rgba(0, 0, 0, 0)'&&r.consequence.bord!=='0px',JSON.stringify(r.consequence));
   await page.close();
 });

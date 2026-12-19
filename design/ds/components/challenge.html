@@ -2286,7 +2286,7 @@
                                                                                                  
                                                                                                                              
                                                                                                                   
-  .sys-banner{position:relative;z-index:calc(var(--z-collant) + 2);display:flex;align-items:center;gap:8px;margin:4px 12px 12px;padding:8px 14px;background:var(--primary-soft);border:1px solid var(--primary-200);border-radius:var(--r-4);color:var(--ink);font-size:var(--t-meta);line-height:1.3}
+  .sys-banner{position:relative;z-index:calc(var(--z-collant) + 2);display:flex;align-items:center;gap:8px;margin:4px 12px 12px;padding:8px 8px 8px var(--card-pad);background:var(--primary-soft);border:1px solid var(--primary-200);border-radius:var(--r-4);color:var(--ink);font-size:var(--t-body);line-height:1.3}   /* A1474 (H12) : au corps de l'information, une ligne au téléphone */
   .sys-banner[hidden]{display:none}
   .sys-banner .sb-ic{color:var(--act);flex:none;display:inline-flex}
   .sys-banner .sb-txt{flex:1;min-width:0}
@@ -2584,16 +2584,19 @@
                                                                                                                         
                                                                                                                                      
   .att-sec{display:flex;flex-direction:column;gap:8px;margin:0 0 24px}
-  .att-card{display:flex;flex-direction:column;gap:2px;padding:12px 14px 14px;background:var(--work);border:1.5px solid var(--act);border-radius:var(--r-4);box-shadow:var(--shadow-work)}
-  .att-t{font-size:var(--t-body);font-weight:700;color:var(--ink);overflow-wrap:anywhere}
-  .att-s{font-size:var(--t-meta);color:var(--ink-2);line-height:1.45;overflow-wrap:anywhere}
+  /* A1474 (H11) — la carte d'attente au retrait et au titre des cartes ; un seul bouton plein à l'écran (la première
+     carte), les suivantes en contour bleu ; au bureau, la grille au module de l'accueil. */
+  .att-card{display:flex;flex-direction:column;gap:2px;padding:var(--card-pad);background:var(--work);border:1px solid var(--act);border-radius:var(--r-4);box-shadow:var(--shadow-work)}
+  .att-t{font-size:var(--t-item);font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+  .att-s{font-size:var(--t-body);color:var(--ink-2);line-height:1.45;overflow-wrap:anywhere}
+  .btn.att-oui{--btn-bd:var(--act);color:var(--act)}
   .att-act{display:flex;gap:8px;margin-top:10px}
   .att-act .btn{flex:1 1 0;min-width:0;min-height:44px}
   .att-more{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px;padding:0 14px;color:var(--ink);font:inherit;font-size:var(--t-body);cursor:pointer;text-align:left}
   .att-more>span{color:var(--act);font-weight:600;flex:none}
   .att-more:hover{background:var(--amb-2)}
   .att-vide{text-align:center;color:var(--ink-2);font-size:var(--t-body);line-height:1.45;margin:28px 12px}
-  @media (min-width:780px){.att-sec{max-width:560px}}
+  @media (min-width:780px){.att-sec{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}.att-sec>.att-more{grid-column:1/-1}}
   .lan-vide{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:var(--t-body);line-height:1.45;color:var(--ink-2)}
   .lan-vi{flex:none;display:inline-flex;color:var(--ink-2)}
                                                                                                      
@@ -2618,7 +2621,7 @@
   .coll-more{min-width:40px;justify-content:center;font-size:var(--t-item)}
   .dir-also{display:inline-flex;align-items:center;gap:4px;font-size:var(--t-meta);color:var(--ink-2)}
   .dir-also svg{flex:none;color:var(--act)}
-  .hs-hs,.vs-hs,.acct-hs{font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink-2);margin-left:6px}
+  .hs-hs,.acct-hs{font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink-2);margin-left:6px}
                                                                                                         
   .mm-box{position:relative;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:2px solid var(--ctl-line);border-radius:50%;background:var(--work);color:var(--work)}
   .mm-box svg{opacity:0}
@@ -9718,6 +9721,7 @@
   .wl-btn{min-height:56px;border-radius:var(--r-4);font-size:var(--t-step);font-weight:800;box-shadow:var(--shadow-cur)}
   .wl-sec{min-height:56px;background:var(--work);border:1px solid var(--work-line);color:var(--ink);font-weight:700;box-shadow:var(--shadow-up)}
   .wl-links{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;color:var(--ink-2);font-size:var(--t-item)}
+  html.zw360 .wl-links{flex-direction:column;gap:0}html.zw360 .wl-links>span{display:none}   /* A1474 (H15) : l'un sous l'autre, sans « · » pendu */
                                                                                                                     
   .wl-sec#welcomeLogin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2;padding-block:6px}                                                                                   
   .wl-sub{font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
