@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [6.52.0] — 2026-12-19
+L'unité, lot 3 sur 8 : les surfaces (A1470, `docs/decisions/lot-v6-52.md`). Rien à faire sur le serveur ; rien ne
+change dans le modèle.
+
+- **La carte a une règle maîtresse** : sa matière (fond, filet, rayon, ombre) était recopiée dans 40 règles ; elle
+  vit en un seul lieu qui nomme ses porteurs. Aucun pixel ne change à cette étape (vérifié au banc) ; une refonte de
+  la carte se fera désormais en une ligne.
+- **La nuit, la pastille choisie d'un segmenté se voit** (« Thème », « Taille du texte »…) : elle avait la couleur
+  de la carte.
+- **Les rangées de réglage respirent** : même retrait à gauche et à droite, le segmenté ne colle plus au bord.
+- **Vérifié** : 2 367 tests (Chromium), 36 garde-fous ; audit complet 39/40, la section « lien perdu » du partage
+  rouge sous charge puis verte rejouée seule (7/7), rien du partage n'a changé ; banc de 312 captures relu.
+  **Non vérifié** : WebKit (la CI le joue), un iPhone.
+
 ## [6.51.0] — 2026-12-19
 L'unité, lot 2 sur 8 : les commandes (A1469, `docs/decisions/lot-v6-51.md`). Rien à faire sur le serveur ; rien ne
 change dans le modèle.
@@ -391,21 +405,3 @@ L'audit du langage design, premier lot : les règles déjà écrites, appliquée
 - **Deux garde-fous** : `check-caps` (les capitales réservées à 60 sélecteurs nommés : mots d'état, eyebrows, Page,
   cockpit) et `check-typo` ; `npm run check` en compte 32.
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
-
-## [6.45.1] — 2026-12-15
-Les écrans de l'IA ramenés aux maquettes validées (A1290, `docs/decisions/lot-v6-45-1.md`), après leur comparaison côte à
-côte (planches 8 à 10 du canevas). Rien à faire sur le serveur.
-
-- **« Écrire l'aide » reste visible** au pied de la feuille « Avec votre IA », sans défiler, même quand la note et
-  l'estimation des tokens s'allongent.
-- **« Faire une aide avec l'IA… » depuis un protocole** retrouve sa feuille : le protocole en « Source » avec
-  « Changer », « Quelle partie » juste dessous, « Ce que l'aide doit faire », et la phrase « Le protocole est la seule
-  source ».
-- **Les doutes de l'IA sont ouverts en tête de la revue**, chacun titré (« △ Population », « △ Illisible »…). Ce qu'il
-  cite est retrouvé à la lettre : « Voir dans l'aide », ou « La source dit « … » ».
-- **Quand l'aide est trop longue** : l'étape dit que l'IA s'est arrêtée en cours d'écriture, l'alerte est en ambre, et
-  « Essayer plutôt » propose « Une partie des sources » (la feuille rouverte sur un chapitre, vos sources gardées) ou
-  « Préciser la consigne ». Le pied « Finir par copier-coller · Retirer » est gris.
-- **Finitions** : le rond « ? » des questions en ambre, les questions en gras ; la revue titrée par le nom de l'aide,
-  avec son nombre de blocs et d'étapes ; « Écrite d'après » en carte neutre, le changement du protocole dans un encadré
-  ambre.

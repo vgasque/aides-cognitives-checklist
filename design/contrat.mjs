@@ -346,6 +346,7 @@ export const ROLES = {
   '--chip-h': { famille: 'composant', composant: 'puce', dit: 'hauteur d’une puce (A1293)', clair: 'hauteur.h32' },
   '--chip-fw': { famille: 'composant', composant: 'puce', dit: 'graisse d’une puce', clair: 'graisse.w600' },
   '--seg-r': { famille: 'composant', composant: 'segmente', dit: 'rayon de la piste d’un segmenté', clair: D('var(--r-3)', 'le cran 3') },
+  '--seg-pill-bg': { famille: 'composant', composant: 'segmente', dit: 'fond de la pastille choisie (A1470, M10)', clair: D('var(--work)', 'la matière de travail'), sombre: D('var(--sys-hi)', 'la nuit, la carte et la pastille avaient la même couleur (1,13:1) ; le gris levé du système') },
   '--seg-pill-r': { famille: 'composant', composant: 'segmente', dit: 'rayon de sa pastille (concentrique : piste − 4, A1346)', clair: D('var(--r-1)', 'le cran 1') },
   '--menu-row-r': { famille: 'composant', composant: 'rangee-menu', dit: 'rayon du survol d’une rangée de menu', clair: 'rayon.r1' },
   '--card-r': { famille: 'composant', composant: 'carte', dit: 'rayon d’une carte', clair: D('var(--r-4)', 'le cran 4') },
@@ -409,7 +410,8 @@ export const COMPOSANTS = {
     regle: 'Rangée de menu : 48 px au moins (son contenu peut l’agrandir), 15/600 ; la conséquence d’un geste est une notice bleue, une définition une note grise (A804).',
   },
   carte: {
-    maitre: null, classes: [], interactif: false,
+    // A1470 : la règle maîtresse NOMME ses porteurs (une carte neuve s'ajoute à la liste, elle ne recopie pas la matière)
+    maitre: '.eso-grp,.att-more,.coll-head,.sel-bar,.dir-book .dir-grid,.ctg-book,.hdr-hist,body.view-home #hdrNew,.conf-block.fold-card,.pre-flow,.ref-tocwrap>.ref-toc,.ref-main .md-body,.ed-ident,.esl-grp,.opt,body.view-read .read-side .rt-gl,.sess-join,.sess-row,.sess-grp,.last-sess,.blk,.ed-forget,.ed-card,.le-grp,.ov-block,.pre-rows,.acct-card,.set-row,.set-grp,.adm-kpi,.stg-card,.ai-modal.page .cm-list,.rv-gs,.imp-grp,.imp-dcard,.etab-lh,.etab-l,body.view-pedit .md-ed.etab .md-ppane,.mi-acts,:is(.rt-dock.cd,.cdv) :is(.tmcard,.gst)', classes: [], interactif: false,
     matiere: { background: 'var(--card-bg)', border: '1px solid var(--card-bd)', 'border-radius': 'var(--card-r)', 'box-shadow': 'var(--card-sh)' },
     regle: 'La matière de TRAVAIL : blanc, filet opaque, rayon 14, ombre posée (niveau 1) ; la nuit, pas d’ombre. Le texte à --card-pad du bord.',
   },
