@@ -20607,15 +20607,30 @@ await sec('A1478 · toute feuille à poignée se ferme en la tirant', async () =
     openPickMenu(document.body,{aria:'Gérer',options:[{val:'a',name:'A'},{val:'b',name:'B'}],onPick:()=>{}});await __acCalme(400);
     await tire(pick().querySelector('.popmenu-head'),40);out.pickReste=!!pick();
     await tire(pick().querySelector('.popmenu-head'),300);out.pickFerme=!pick();
+    /* A1479 : une feuille courte prise au corps retient le défilement natif (sinon iOS fait rebondir la liste pendant
+       que la feuille suit le doigt) ; un glissé ailleurs qu'au geste n'est pas retenu. */
+    openPickMenu(document.body,{aria:'Gérer',options:[{val:'a',name:'A'},{val:'b',name:'B'}],onPick:()=>{}});await __acCalme(400);
+    {const m=pick(),row=m.querySelector('.mm-row'),y=row.getBoundingClientRect().top+10,tt=y=>[new Touch({identifier:2,target:row,clientX:180,clientY:y})];
+     const ev=(type,t)=>row.dispatchEvent(new TouchEvent(type,{touches:t,targetTouches:t,changedTouches:t,bubbles:true,cancelable:true}));
+     out.court=sheetCourte(m);ev('touchstart',tt(y));out.retenu=!ev('touchmove',tt(y+20));ev('touchend',[]);await __acCalme(100);
+     /* A1480 : la page derrière est figée, le voile retient le glissé, et le verrou part avec le menu. */
+     const v=document.querySelector('.popmenu-veil.sheet'),vt=[new Touch({identifier:3,target:v,clientX:180,clientY:100})];
+     const vev=(type,t)=>v.dispatchEvent(new TouchEvent(type,{touches:t,targetTouches:t,changedTouches:t,bubbles:true,cancelable:true}));
+     out.fige=document.documentElement.classList.contains('pm-open')&&getComputedStyle(document.documentElement).overflowY==='hidden';
+     vev('touchstart',vt);out.voile=!vev('touchmove',[new Touch({identifier:3,target:v,clientX:180,clientY:40})]);vev('touchend',[]);
+     _pickClose&&_pickClose(false);out.libre=!document.documentElement.classList.contains('pm-open');}
     document.querySelector('.card-open').click();await __acCalme(600);
     document.getElementById('hdrMore').click();await __acCalme(400);
-    out.moreSheet=!moreMenuEl.hidden&&moreMenuEl.classList.contains('sheet');
-    await tire(moreMenuEl.querySelector('.popmenu-head'),300);out.moreFerme=moreMenuEl.hidden;
+    out.moreSheet=!moreMenuEl.hidden&&moreMenuEl.classList.contains('sheet');out.moreFige=document.documentElement.classList.contains('pm-open');
+    await tire(moreMenuEl.querySelector('.popmenu-head'),300);out.moreFerme=moreMenuEl.hidden;out.moreLibre=!document.documentElement.classList.contains('pm-open');
     const mi=document.getElementById('miModal');mi.classList.add('on');await __acCalme(400);
     await tire(mi.querySelector('.ai-top'),300);out.miFerme=!mi.classList.contains('on');mi.classList.remove('on');
     return out;});
   if(!r){console.log('  · A1478 : moteur sans constructeur Touch, contrôle sauté');await page.close();return;}
   t('A1478 · menu en feuille : 40 px le laissent, 300 px depuis la poignée le ferment',r.pickReste&&r.pickFerme,JSON.stringify(r));
+  t('A1479 · menu en feuille court : le glissé pris au corps retient le défilement natif (pas de rebond sous le doigt)',r.court&&r.retenu,JSON.stringify(r));
+  t('A1480 · menu en feuille : la page derrière est figée, le voile retient le glissé, le verrou part avec le menu',r.fige&&r.voile&&r.libre,JSON.stringify(r));
+  t('A1480 · menu ⋯ en feuille : la page figée à l’ouverture, libérée à la fermeture',r.moreFige&&r.moreLibre,JSON.stringify(r));
   t('A1478 · menu ⋯ en feuille : la poignée le ferme',r.moreSheet&&r.moreFerme,JSON.stringify(r));
   t('A1478 · « Images du texte » (#miModal, .bas) : la poignée la ferme',r.miFerme,JSON.stringify(r));
   await page.close();
