@@ -232,6 +232,8 @@
   --ios27-top:min(env(safe-area-inset-top,0px),16px);
   --sat:calc(env(safe-area-inset-top,0px) + var(--ios27-top));
   }
+  /* A1475 : iOS 27.3 corrige le flou du bord haut (Safari 27.3, « Web Apps », 190659242) — la descente d'A373 tombe là où le système la rend inutile. Témoin : corner-shape, arrivé avec la même version ; Safari ≤ 27.2 n'y entre pas et garde ses 16 px. Retour arrière : retirer ce bloc. */
+  @supports (corner-shape:squircle){:root{--ios27-top:0px}}
   @keyframes alarmPulse{0%,100%{opacity:1}50%{opacity:.55}}
                                                                                               
                                                                                         

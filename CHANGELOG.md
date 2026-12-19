@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.55.1] — 2026-12-19
+iOS 27.3 : 16 px rendus en haut de l'app installée (A1475, `docs/decisions/lot-v6-55-1.md`). Rien à faire sur le
+serveur ; rien ne change dans le modèle.
+
+- **Safari 27.3 corrige le flou trop marqué du bord haut des apps de l'écran d'accueil** (notes de Safari 27.3,
+  « Web Apps »). La descente de 16 px qui écartait l'en-tête de ce flou depuis la v5.30.3 (A373) est retirée là où
+  la correction existe : tout le contenu remonte de 16 px sous l'heure. Les iPhone restés en iOS 27.0 à 27.2 la
+  gardent.
+- Le sol opaque sous l'heure et la bande unique une fois défilé restent : le flou est atténué, pas supprimé.
+- Retour arrière en une ligne si le haut paraît encore délavé sur iOS 27.3 : retirer le bloc `@supports` d'A1475.
+- **Non vérifié sur iPhone** ni sous WebKit (absent du poste) ; la CI joue WebKit.
+
 ## [6.55.0] — 2026-12-19
 L'unité, lot 7 : le premier regard et la copie (A1474).
 - « Collections » sans possessif partout où le mot s'affiche (titres, menus, feuilles, onglet de Moi) ; la notice dit « Les collections sont à vous seul. » ; `check-lexique` retire « Mes / Vos collections ».
@@ -366,32 +378,3 @@ L'alarme d'un minuteur notifie à l'heure quand l'application est en arrière-pl
   serveur (Web Push) la réveillerait — non construit, décision de l'auteur.
 - **Non vérifié** : WebKit (absent du poste) ; la CI le joue. Comportement réel en arrière-plan vérifié par sondes
   (visibilité simulée), pas sur un téléphone.
-
-## [6.45.5] — 2026-12-16
-L'audit du langage design, quatrième lot : toutes les vues que le premier passage n'avait pas vues — fenêtres,
-sous-réglages, Administration, éditeurs, session, Suivi, Apprendre, textes et prompts (A1294,
-`docs/decisions/lot-v6-45-5.md`). Rien à faire sur le serveur.
-
-- **Panne corrigée** : dans Moi › Veille et IA, affiché en page, aucun interrupteur ni « Consigne » ne répondait (chaque
-  clic ré-affichait la page). Ils répondent ; un témoin le garde.
-- **Typographie française partout** : espace insécable dans les guillemets « » (608 endroits), entre un nombre et son
-  unité (« 64 % », « 2,4 Mo », « 30 s »), devant un « ? » assemblé ; `check-typo` le garde.
-- **Les messages disent quoi** : une erreur nomme l'action (« ⚠ Invitation impossible : … ») ; une suppression nomme
-  ce qu'elle supprime (session, compteur, minuteur, compte, membre, note, tâche) ; « la reprendre » pour une aide.
-- **Un nom par chose** : « Perso », « compte rendu », « Rechercher », « Séparateur » ; « … » sur les actions qui ouvrent
-  une suite ; noms accessibles alignés sur le libellé visible (« Fin », « Moi »).
-- **Prompts** : `AI_PROMPT` nomme le vrai champ des complications et écrit « Aide générée par IA » ; une section
-  « Sources » d'un protocole compte comme sources citées (la relecture ne dit plus « Aucune source citée »).
-- **Intertitres et comptes** : Suivi, Veille, Administration, menus de choix, Connexions temporaires, images d'un
-  protocole à 13,5 px demi-gras gris, le compte en nombre nu à droite ; un sur-titre de page ; une étiquette de champ ;
-  les notes de groupe en 12 px gris (Suivi, Versions précédentes, fenêtres) ; « Collection vide » ; « Versions
-  précédentes » en liste groupée.
-- **Contrôles** : une vingtaine de sélecteurs, poignées, onglets de la grille et segments ramenés à 32 · 40 · 44 · 56 px ;
-  champs d'Administration à 16 px au doigt ; aucune graisse au-delà de 800.
-- **Le rouge à sa place** : plus sur le compte de « Ne pas oublier », l'intertitre « Zone sensible », l'outil
-  « Encadré ▾ » ni les lignes retirées d'un diff ; « ≈ Nuance » dans la lecture d'une parution.
-- **Débordements** : le temps de la Conduite en Lecture seule tient dans sa carte sur tablette ; la capsule ne rogne plus
-  les accents ; « ＋ 1 choc » et « ‹ Bloc CHU » sur une ligne ; menus et rangées d'Administration à la ligne.
-- **Atelier d'import** : l'état d'une rangée avec les mots des listes, « △ 1 remarque » en clair ; la demande par
-  copier-coller reprend les étapes numérotées de « Créer › avec une IA ».
-- **Non vérifié** : WebKit (absent du poste) ; la CI le joue.
