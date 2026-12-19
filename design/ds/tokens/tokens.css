@@ -135,6 +135,20 @@
      le dit sur place. */
   --dlg-confirm:420px;--dlg-std:480px;--dlg-atelier:720px;
   --hit:44px;
+  /* ─── 7 bis. ÉTAGE 3 : TOKENS DE COMPOSANT (v6.49, A1465) ─────────────────────────────────
+     Une règle maîtresse lit SES tokens, qui valent les rôles qu'elle lisait (zéro pixel changé) ; un contexte ou un
+     thème de plateforme (étage 4, plus bas) les réécrit sans toucher une règle. Contrat : `design/contrat.mjs`. */
+  --btn-r:var(--r-3);--btn-bg:var(--work);--btn-bd:var(--work-line);--btn-sh:var(--shadow-work);--btn-fw:700;--btn-h:44px;--btn-h-s:40px;--btn-px:16px;
+  --chip-r:999px;--chip-bg:var(--work);--chip-bd:var(--line-strong);--chip-h:32px;--chip-fw:600;
+  --seg-r:var(--r-3);--seg-pill-r:var(--r-1);--menu-row-r:8px;
+  --card-r:var(--r-4);--card-bg:var(--work);--card-bd:var(--work-line);--card-sh:var(--shadow-work);
+  --sheet-r:14px;--sheet-bg:var(--work);--sheet-sh:var(--shadow-dlg);--sheet-pad:20px;
+  --notice-r:var(--r-4);
+  --field-r:var(--r-3);--field-bg:var(--amb-2);--field-bd:var(--ctl-line);--field-bd-w:1.5px;
+  --focus-w:2px;--focus-off:2px;--focus-c:var(--act);
+  /* L'EMPILEMENT EN SEPT STRATES (A1465) : tout z-index global s'écrit var(--z-…) ou calc(var(--z-…) + n) — un
+     décalage DANS sa strate. Les z-index locaux (−1 à 9, dans un composant) restent des chiffres. */
+  --z-collant:14;--z-chrome:20;--z-menu:40;--z-fenetre:55;--z-feuille:70;--z-voile:90;--z-dessus:100;
   /* ─── 8. MOUVEMENT — hors crise springs autorisés ; en crise, le geste et l'alarme seuls ── */
   /* A1087 — L'ÉCHELLE DU MOUVEMENT : trois durées, deux courbes. Toute `transition` les emploie (`check-motion`) ;
      seule exception, la barre d'un minuteur, qui suit l'horloge (1 s, linéaire). `--ease-pop` dépasse un peu sa cible :

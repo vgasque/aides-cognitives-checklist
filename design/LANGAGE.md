@@ -1,7 +1,7 @@
 # Langage de design — Aides cognitives
 
 > **FICHIER GÉNÉRÉ** depuis `design/contrat.mjs` par `npm run design:build` — ne pas l’éditer : `npm run check` échoue
-> s’il diffère du contrat. Empreinte du contrat : `e002921177a62be8`.
+> s’il diffère du contrat. Empreinte du contrat : `980e7be45a2f7f75`.
 
 Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lecture : **primitives** (valeurs brutes) →
 **rôles** (les tokens CSS, qui ne lisent qu’une primitive) → **composants** (qui ne lisent que des rôles).
@@ -128,6 +128,45 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 | `--dur-1` | mouvement | 120 ms — pastilles, surlignage, survol | `120ms` (`duree.d120`) | idem (fixe) |
 | `--dur-2` | mouvement | 200 ms — menus, capsule, coche, toast | `200ms` (`duree.d200`) | idem (fixe) |
 | `--dur-3` | mouvement | 300 ms — feuilles, bascules de vue | `300ms` (`duree.d300`) | idem (fixe) |
+| `--btn-r` | composant | rayon d’un bouton | `var(--r-3)` | idem (fixe) |
+| `--btn-bg` | composant | fond d’un bouton secondaire | `var(--work)` | idem (fixe) |
+| `--btn-bd` | composant | bord d’un bouton secondaire | `var(--work-line)` | idem (fixe) |
+| `--btn-sh` | composant | ombre d’un bouton secondaire | `var(--shadow-work)` | idem (fixe) |
+| `--btn-fw` | composant | graisse d’un libellé de bouton | `700` (`graisse.w700`) | idem (fixe) |
+| `--btn-h` | composant | hauteur d’un bouton L (44, cible de crise) | `44px` (`hauteur.h44`) | idem (fixe) |
+| `--btn-h-s` | composant | hauteur d’un bouton M (`.btn.sm`, 40) | `40px` (`hauteur.h40`) | idem (fixe) |
+| `--btn-px` | composant | retrait latéral du libellé | `16px` (`espace.e16`) | idem (fixe) |
+| `--chip-r` | composant | rayon d’une puce de filtre (la pilule) | `999px` (`rayon.pilule`) | idem (fixe) |
+| `--chip-bg` | composant | fond d’une puce | `var(--work)` | idem (fixe) |
+| `--chip-bd` | composant | bord d’une puce | `var(--line-strong)` | idem (fixe) |
+| `--chip-h` | composant | hauteur d’une puce (A1293) | `32px` (`hauteur.h32`) | idem (fixe) |
+| `--chip-fw` | composant | graisse d’une puce | `600` (`graisse.w600`) | idem (fixe) |
+| `--seg-r` | composant | rayon de la piste d’un segmenté | `var(--r-3)` | idem (fixe) |
+| `--seg-pill-r` | composant | rayon de sa pastille (concentrique : piste − 4, A1346) | `var(--r-1)` | idem (fixe) |
+| `--menu-row-r` | composant | rayon du survol d’une rangée de menu | `8px` (`rayon.r1`) | idem (fixe) |
+| `--card-r` | composant | rayon d’une carte | `var(--r-4)` | idem (fixe) |
+| `--card-bg` | composant | matière d’une carte | `var(--work)` | idem (fixe) |
+| `--card-bd` | composant | bord d’une carte | `var(--work-line)` | idem (fixe) |
+| `--card-sh` | composant | ombre d’une carte | `var(--shadow-work)` | idem (fixe) |
+| `--sheet-r` | composant | rayon d’une fenêtre posée sur le voile | `14px` (`rayon.r4`) | idem (fixe) |
+| `--sheet-bg` | composant | matière d’une fenêtre | `var(--work)` | idem (fixe) |
+| `--sheet-sh` | composant | ombre d’une fenêtre | `var(--shadow-dlg)` | idem (fixe) |
+| `--sheet-pad` | composant | retrait du contenu d’une fenêtre | `20px` (`espace.e20`) | idem (fixe) |
+| `--notice-r` | composant | rayon d’une notice | `var(--r-4)` | idem (fixe) |
+| `--field-r` | composant | rayon d’un champ | `var(--r-3)` | idem (fixe) |
+| `--field-bg` | composant | fond d’un champ | `var(--amb-2)` | idem (fixe) |
+| `--field-bd` | composant | bord d’un champ (il se vise, 3:1) | `var(--ctl-line)` | idem (fixe) |
+| `--field-bd-w` | composant | épaisseur du bord d’un champ | `1.5px` (`trait.t15`) | idem (fixe) |
+| `--focus-w` | composant | épaisseur de l’anneau de focus (A1332) | `2px` (`trait.t2`) | idem (fixe) |
+| `--focus-off` | composant | écart de l’anneau de focus à son objet | `2px` (`trait.t2`) | idem (fixe) |
+| `--focus-c` | composant | encre de l’anneau de focus | `var(--act)` | idem (fixe) |
+| `--z-collant` | empilement | rangées et barres collantes dans la page (14 à 19) | `14` (`strate.collant`) | idem (fixe) |
+| `--z-chrome` | empilement | en-tête, onglets, barres de sélection (20 à 30) | `20` (`strate.chrome`) | idem (fixe) |
+| `--z-menu` | empilement | déroulants posés dans la page (40 à 45) | `40` (`strate.menu`) | idem (fixe) |
+| `--z-fenetre` | empilement | fenêtres `.ai-modal` et ce qui vit avec elles (55 à 69) | `55` (`strate.fenetre`) | idem (fixe) |
+| `--z-feuille` | empilement | feuilles de menu du téléphone (70) | `70` (`strate.feuille`) | idem (fixe) |
+| `--z-voile` | empilement | surfaces plein écran, fenêtres hautes, alertes (90 à 99) | `90` (`strate.voile`) | idem (fixe) |
+| `--z-dessus` | empilement | visionneuse, toast, lien d’évitement (100 et plus) | `100` (`strate.dessus`) | idem (fixe) |
 | `--sab` | système | marge basse du matériel, exposée au JS | `env(safe-area-inset-bottom,0px)` | idem (fixe) |
 | `--tb-bot` | système | bas des barres flottantes du téléphone (A543) | `max(12px, calc(var(--sab) - 10px))` | idem (fixe) |
 | `--sal` | système | zone sûre gauche (A511) | `env(safe-area-inset-left,0px)` | idem (fixe) |
@@ -144,6 +183,25 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 - `--alarm-bd` (clair) = `var(--warn-line)` — le filet suit la matière : le filet ambre le jour
 - `--alarm-bd` (sombre) = `var(--warn-sys)` — l’ambre système la nuit (6,8:1)
 - `--on-primary` (clair) = `var(--work)` — le blanc de la matière de travail
+- `--btn-r` (clair) = `var(--r-3)` — le cran 3 ; une plateforme en fait une capsule sans toucher les cartes
+- `--btn-bg` (clair) = `var(--work)` — la matière de travail
+- `--btn-bd` (clair) = `var(--work-line)` — le filet de carte
+- `--btn-sh` (clair) = `var(--shadow-work)` — niveau 1, posé
+- `--chip-bg` (clair) = `var(--work)` — la matière de travail
+- `--chip-bd` (clair) = `var(--line-strong)` — le filet qui dessine
+- `--seg-r` (clair) = `var(--r-3)` — le cran 3
+- `--seg-pill-r` (clair) = `var(--r-1)` — le cran 1
+- `--card-r` (clair) = `var(--r-4)` — le cran 4
+- `--card-bg` (clair) = `var(--work)` — la matière de travail
+- `--card-bd` (clair) = `var(--work-line)` — le filet de carte (A1334)
+- `--card-sh` (clair) = `var(--shadow-work)` — niveau 1, posé
+- `--sheet-bg` (clair) = `var(--work)` — la matière de travail
+- `--sheet-sh` (clair) = `var(--shadow-dlg)` — niveau 4
+- `--notice-r` (clair) = `var(--r-4)` — le cran 4
+- `--field-r` (clair) = `var(--r-3)` — le cran 3
+- `--field-bg` (clair) = `var(--amb-2)` — l’ambiance creusée
+- `--field-bd` (clair) = `var(--ctl-line)` — le bord d’un contrôle
+- `--focus-c` (clair) = `var(--act)` — le bleu de l’action
 - `--sab` (clair) = `env(safe-area-inset-bottom,0px)` — zone sûre du système
 - `--tb-bot` (clair) = `max(12px, calc(var(--sab) - 10px))` — descend dans la zone de la barre d’accueil, 12 px sans zone
 - `--sal` (clair) = `env(safe-area-inset-left,0px)` — zone sûre du système
@@ -193,9 +251,11 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 - **familles** : ui `'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif` · mono `'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace` · titre `'Source Serif 4',Georgia,'Times New Roman',serif`
 - **corps** : c12 `12px` · c135 `13.5px` · c15 `15px` · c175 `17.5px` · c21 `21px` · c24 `24px`
 - **graisse** : w500 `500` · w600 `600` · w700 `700` · w800 `800`
-- **rayon** : r1 `8px` · r2 `10px` · r3 `12px` · r4 `14px`
-- **espace** : e8 `8px` · e16 `16px` · e20 `20px` · e24 `24px`
-- **hauteur** : h44 `44px` · h48 `48px` · h52 `52px`
+- **rayon** : r1 `8px` · r2 `10px` · r3 `12px` · r4 `14px` · pilule `999px`
+- **espace** : e8 `8px` · e10 `10px` · e16 `16px` · e20 `20px` · e24 `24px`
+- **hauteur** : h32 `32px` · h40 `40px` · h44 `44px` · h48 `48px` · h52 `52px`
+- **trait** : t1 `1px` · t15 `1.5px` · t2 `2px`
+- **strate** : collant `14` · chrome `20` · menu `40` · fenetre `55` · feuille `70` · voile `90` · dessus `100`
 - **largeur** : l240 `240px` · l250 `250px` · l320 `320px` · l420 `420px` · l480 `480px` · l720 `720px`
 - **duree** : d120 `120ms` · d200 `200ms` · d300 `300ms`
 - **courbe** : sortie `cubic-bezier(.2,.8,.2,1)` · rebond `cubic-bezier(.3,1.2,.4,1)`
@@ -207,7 +267,7 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 ### bouton
 
 - Règle maîtresse : `.btn`
-- Matière : `background:var(--work)` ; `border:1px solid var(--work-line)` ; `border-radius:var(--r-3)` ; `box-shadow:var(--shadow-work)`
+- Matière : `background:var(--btn-bg)` ; `border:1px solid var(--btn-bd)` ; `border-radius:var(--btn-r)` ; `box-shadow:var(--btn-sh)`
 - États exigés : survol, appui, focus
 - Hauteurs : échelle « controles » (32 · 40 · 44 · 56 px)
 - UN SEUL bouton plein (--act) par écran ; S 32 · M 40 · L 44 · XL 56 ; contour = secondaire ; .danger = liseré rouge, aplat rouge seulement dans la confirmation finale.
@@ -215,21 +275,21 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 ### puce
 
 - Règle maîtresse : `.catchip,.scopebtn`
-- Matière : `background:var(--work)` ; `border:1px solid var(--line-strong)` ; `border-radius:999px`
+- Matière : `background:var(--chip-bg)` ; `border:1px solid var(--chip-bd)` ; `border-radius:var(--chip-r)`
 - États exigés : survol, appui, focus
 - Puce de filtre : 32 px, 13,5/600, pilule (A1293). La sélection est le bleu système, jamais la couleur d’une catégorie.
 
 ### segmente
 
 - Règle maîtresse : `.seg-pill`
-- Matière : `background:var(--work)` ; `border:1px solid var(--work-line)` ; `border-radius:var(--r-1)` ; `box-shadow:var(--shadow-work)`
+- Matière : `background:var(--work)` ; `border:1px solid var(--work-line)` ; `border-radius:var(--seg-pill-r)` ; `box-shadow:var(--shadow-work)`
 - États exigés : survol, appui, focus
 - Deux tailles : M (40) pour changer de vue, L (44) pour un réglage et en crise (A1293). La pastille glisse (--ease-pop), la graisse ne change pas.
 
 ### rangee-menu
 
 - Règle maîtresse : `.mm-row`
-- Matière : `background:none` ; `border:0` ; `border-radius:var(--r-1)`
+- Matière : `background:none` ; `border:0` ; `border-radius:var(--menu-row-r)`
 - États exigés : survol, appui, focus
 - Hauteurs : échelle « rangees » (48 · 52 px)
 - Rangée de menu : 48 px au moins (son contenu peut l’agrandir), 15/600 ; la conséquence d’un geste est une notice bleue, une définition une note grise (A804).
@@ -237,26 +297,79 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 ### carte
 
 - Règle maîtresse : **aucune** (la matière est recopiée : cliquet `design/cliquets.json`)
-- Matière : `background:var(--work)` ; `border:1px solid var(--work-line)` ; `border-radius:var(--r-4)` ; `box-shadow:var(--shadow-work)`
+- Matière : `background:var(--card-bg)` ; `border:1px solid var(--card-bd)` ; `border-radius:var(--card-r)` ; `box-shadow:var(--card-sh)`
 - La matière de TRAVAIL : blanc, filet opaque, rayon 14, ombre posée (niveau 1) ; la nuit, pas d’ombre. Le texte à --card-pad du bord.
 
 ### feuille
 
 - Règle maîtresse : `.ai-card`
-- Matière : `background:var(--work)` ; `border-radius:var(--r-4)` ; `box-shadow:var(--shadow-dlg)`
+- Matière : `background:var(--sheet-bg)` ; `border-radius:var(--sheet-r)` ; `box-shadow:var(--sheet-sh)`
 - Fenêtre posée sur le voile : niveau 4. Gabarits --dlg-confirm (420), --dlg-std (480), --dlg-atelier (720) ; au téléphone, feuille du bas.
 
 ### notice
 
 - Règle maîtresse : `.notice`
-- Matière : `background:var(--primary-soft)` ; `border:1px solid var(--primary-200)` ; `border-radius:var(--r-4)`
+- Matière : `background:var(--primary-soft)` ; `border:1px solid var(--primary-200)` ; `border-radius:var(--notice-r)`
 - Information bleue (la conséquence d’un geste) ; ambre ou rouge seulement pour leur registre.
 
 ### champ
 
 - Règle maîtresse : `.field input[type=text],.field textarea,.field select`
-- Matière : `border:1.5px solid var(--ctl-line)` ; `border-radius:var(--r-3)` ; `background:var(--amb-2)`
+- Matière : `border:var(--field-bd-w) solid var(--field-bd)` ; `border-radius:var(--field-r)` ; `background:var(--field-bg)`
 - Bord --ctl-line (3:1, il se vise) ; focus = anneau 2 px --act ; 16 px au toucher (règle 9).
+
+## Étage 3 — tokens de composant (A1465)
+
+Une règle maîtresse lit SES tokens ; ils valent les rôles qu’elle lisait. Un contexte ou une plateforme les réécrit
+sans toucher une règle.
+
+| Composant | Tokens |
+|---|---|
+| bouton | `--btn-r` `--btn-bg` `--btn-bd` `--btn-sh` `--btn-fw` `--btn-h` `--btn-h-s` `--btn-px` |
+| puce | `--chip-r` `--chip-bg` `--chip-bd` `--chip-h` `--chip-fw` |
+| segmente | `--seg-r` `--seg-pill-r` |
+| rangee-menu | `--menu-row-r` |
+| carte | `--card-r` `--card-bg` `--card-bd` `--card-sh` |
+| feuille | `--sheet-r` `--sheet-bg` `--sheet-sh` `--sheet-pad` |
+| notice | `--notice-r` |
+| champ | `--field-r` `--field-bg` `--field-bd` `--field-bd-w` |
+| anneau | `--focus-w` `--focus-off` `--focus-c` |
+
+## Étage 4 — thèmes de plateforme (A1465)
+
+Un bloc `html[data-platform="…"]` qui ne réécrit que l’étage 3. Aucun n’est actif dans l’application : ils
+s’éprouvent dans la galerie (`node design/galerie.mjs`). Passer à l’un d’eux est une décision de l’auteur.
+
+### apple-2026
+
+Le langage d’Apple après iOS 26 : commandes en capsule sur un fond creusé, sans filet ni ombre ; cartes et feuilles plus arrondies.
+
+`--btn-r:999px` · `--btn-bg:var(--amb-2)` · `--btn-bd:transparent` · `--btn-sh:none` · `--btn-fw:600` · `--chip-bg:var(--amb-2)` · `--chip-bd:transparent` · `--seg-r:999px` · `--seg-pill-r:999px` · `--menu-row-r:12px` · `--card-r:20px` · `--card-bd:transparent` · `--card-sh:none` · `--sheet-r:28px` · `--sheet-pad:24px` · `--notice-r:20px` · `--field-r:12px` · `--field-bd-w:1px`
+
+### material-3
+
+Material 3 Expressive : boutons en capsule bordés, puces à rayon 8, cartes bordées sans ombre, dialogues à 28.
+
+`--btn-r:999px` · `--btn-bg:transparent` · `--btn-bd:var(--ctl-line)` · `--btn-sh:none` · `--btn-fw:600` · `--chip-r:8px` · `--chip-bd:var(--ctl-line)` · `--seg-r:999px` · `--seg-pill-r:999px` · `--card-r:12px` · `--card-bd:var(--line)` · `--card-sh:none` · `--sheet-r:28px` · `--sheet-pad:24px` · `--notice-r:12px` · `--field-r:4px` · `--field-bg:transparent` · `--field-bd-w:1px` · `--focus-off:3px`
+
+## Styles de texte nommés (A1465)
+
+| Style | Corps | Graisse | Interligne | Famille | Usage |
+|---|---|---|---|---|---|
+| titre-lieu | `--t-val` | 800 | 1.2 | `--f-ui` | grand titre d’un lieu (34 au téléphone, 28 au bureau : exemptions nommées) |
+| titre-lecture | `--t-val` | 800 | 1.2 | `--f-ui` | titre d’une aide ou d’un protocole lu |
+| titre-fenetre | `--t-step` | 800 | 1.3 | `--f-ui` | titre d’une fenêtre, d’une feuille |
+| titre-bloc | `--t-step-l` | 800 | 1.2 | `--f-ui` | titre d’un bloc d’aide |
+| etape | `--t-step` | 600 | 1.3 | `--f-ui` | une étape à faire (le grand corps appartient à l’acte) |
+| etape-critique | `--t-step-l` | 700 | 1.3 | `--f-ui` | une étape CRITIQUE |
+| rangee | `--t-item` | 600 | 1.3 | `--f-ui` | libellé d’une rangée, d’une carte de liste |
+| texte | `--t-item` | 500 | 1.55 | `--f-ui` | texte rédigé (protocole, note) |
+| commande | `--t-item` | 700 | 1.2 | `--f-ui` | libellé d’un bouton |
+| info | `--t-body` | 500 | 1.45 | `--f-ui` | phrase d’information, sous-titre d’une rangée |
+| intertitre | `--t-body` | 600 | 1.3 | `--f-ui` | intertitre d’un groupe (A1294) |
+| meta | `--t-meta` | 500 | 1.45 | `--f-ui` | méta, note sous un groupe |
+| mot-etat | `--t-cap` | 700 | 1.2 | `--f-ui` | mot d’état d’une étiquette (CRITIQUE, Brouillon…) |
+| valeur | `--t-val` | 600 | 1 | `--f-mono` | temps, compte, dose — les valeurs |
 
 ## Garde-fous qui lisent ce contrat
 

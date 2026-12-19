@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { PRIMITIVES, ROLES, COMPOSANTS, ECHELLES, REGLES } from './contrat.mjs';
+import { PRIMITIVES, ROLES, COMPOSANTS, ECHELLES, REGLES, PLATEFORMES, TEXTES } from './contrat.mjs';
 
-export { PRIMITIVES, ROLES, COMPOSANTS, ECHELLES, REGLES };
+export { PRIMITIVES, ROLES, COMPOSANTS, ECHELLES, REGLES, PLATEFORMES, TEXTES };
 export const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const lireIndex = () => readFileSync(join(RACINE, 'index.html'), 'utf8');
 
@@ -71,7 +71,7 @@ export const couleursDuContrat = () => {
 
 /* Empreinte du CONTENU du contrat (pas de ses commentaires) : elle lie les références visuelles. */
 export const empreinteContrat = () => createHash('sha256')
-  .update(JSON.stringify({ PRIMITIVES, ROLES, COMPOSANTS, ECHELLES })).digest('hex').slice(0, 16);
+  .update(JSON.stringify({ PRIMITIVES, ROLES, COMPOSANTS, ECHELLES, PLATEFORMES, TEXTES })).digest('hex').slice(0, 16);
 
 /* Règles CSS à plat : { sel, corps, at } (sélecteur nettoyé ; les @media sont traversés, pas listés). */
 export const regles = css => {
@@ -146,6 +146,21 @@ export function docLangage() {
     if (c.hauteurs) p(`- Hauteurs : échelle « ${c.hauteurs} » (${ECHELLES[c.hauteurs].join(' · ')} px)`);
     p(`- ${c.regle}`, '');
   }
+  p('## Étage 3 — tokens de composant (A1465)', '',
+    'Une règle maîtresse lit SES tokens ; ils valent les rôles qu’elle lisait. Un contexte ou une plateforme les réécrit',
+    'sans toucher une règle.', '', '| Composant | Tokens |', '|---|---|');
+  const parComp = {};
+  for (const [n, r] of Object.entries(ROLES)) if (r.famille === 'composant') (parComp[r.composant] ||= []).push(n);
+  for (const [c, ns] of Object.entries(parComp)) p(`| ${c} | ${ns.map(n => '`' + n + '`').join(' ')} |`);
+  p('', '## Étage 4 — thèmes de plateforme (A1465)', '',
+    'Un bloc `html[data-platform="…"]` qui ne réécrit que l’étage 3. Aucun n’est actif dans l’application : ils',
+    's’éprouvent dans la galerie (`node design/galerie.mjs`). Passer à l’un d’eux est une décision de l’auteur.', '');
+  for (const [k, v] of Object.entries(PLATEFORMES)) {
+    p(`### ${k}`, '', v.dit, '', Object.entries(v.tokens).map(([t, x]) => '`' + t + ':' + x + '`').join(' · '), '');
+  }
+  p('## Styles de texte nommés (A1465)', '', '| Style | Corps | Graisse | Interligne | Famille | Usage |', '|---|---|---|---|---|---|');
+  for (const [k, v] of Object.entries(TEXTES)) p(`| ${k} | \`${v.corps}\` | ${v.graisse} | ${v.interligne} | \`${v.famille}\` | ${v.usage} |`);
+  p('');
   p('## Garde-fous qui lisent ce contrat', '',
     '- `check-contrat` : `:root` et le thème sombre = la projection des rôles (deux sens) ; la recopie d’impression = le clair ;',
     '  toute couleur d’une déclaration de token est une primitive ; `PALETTE` et `ZOOM_W_STEPS` du script = le contrat ;',

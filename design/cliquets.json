@@ -13,5 +13,14 @@
     "puce:.catchip:appui",
     "puce:.scopebtn:appui"
   ],
-  "pointerSansSurvol": 72
+  "pointerSansSurvol": 72,
+  "familles": {
+    "bouton": 70,
+    "puce": 2,
+    "segmente": 18,
+    "rangee-menu": 18,
+    "feuille": 16,
+    "notice": 3,
+    "champ": 1
+  }
 }

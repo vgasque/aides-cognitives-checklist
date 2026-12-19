@@ -1,5 +1,23 @@
 # Journal des modifications
 
+## [6.49.0] — 2026-12-19
+L'unité, lot 0 sur 8 : les fondations invisibles (A1465-A1466, `docs/decisions/lot-v6-49.md`), d'après l'audit design
+de la cinquième passe. **Aucun pixel ne change** : 312 captures (39 surfaces, 4 tailles, 2 thèmes) identiques avant et
+après, horloges masquées. Rien à faire sur le serveur ; rien ne change dans le modèle.
+
+- **Tokens de composant (étage 3 du contrat)** : bouton, puce, segmenté, rangée de menu, carte, fenêtre, notice, champ et
+  anneau de focus lisent leurs propres réglages (`--btn-*`, `--chip-*`, `--card-*`, `--sheet-*`, `--field-*`,
+  `--focus-*`…), qui valent les rôles d'avant. Un contexte pose un réglage au lieu de redessiner la famille ; les
+  42 copies de la matière de carte et les 151 anneaux de focus recopiés lisent désormais ces réglages.
+- **Thèmes de plateforme (étage 4), inactifs** : `apple-2026` et `material-3`, un bloc chacun, qui ne réécrivent que
+  l'étage 3 ; vérifiés par `check-contrat` (point 9). Ils ne servent qu'à la galerie ; en adopter un sera une décision.
+- **Empilement en sept strates** (`--z-collant` … `--z-dessus`) : les 47 `z-index` globaux s'écrivent par leur strate.
+- **Quatorze styles de texte nommés** au contrat (`TEXTES`), cible du lot 4.
+- **Outils** : `design/banc.mjs` (banc de non-régression au pixel), `design/galerie.mjs` (les familles et les thèmes de
+  plateforme), `check-familles` (36ᵉ garde-fou : cliquet des règles qui redessinent une famille par son contexte).
+- **Vérifications** : `npm run check`, `npm test` (Chromium ; WebKit non installé ici, joué par la CI), passe d'audit
+  complète (40/40 tâches vertes) ; références visuelles reprises sur cette machine.
+
 ## [6.48.3] — 2026-12-19
 Une ombre à angles vifs autour des sections de l'accueil, signalée sur iPhone (A1464, `docs/decisions/lot-v6-48-3.md`).
 Rien à faire sur le serveur ; rien ne change dans le modèle.
