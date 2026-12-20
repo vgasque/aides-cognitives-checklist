@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Sjaby0nd9F+lAHN0YlK8Z7jGRYJ/BqzqqS13vp6J9ho='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-HXBIx/9GME96TRXvWd6TcfqcCE2oxExsn6XHNXm3E9k='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -4081,9 +4081,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ap-ta.ap-ta-face{flex:1 1 8em;width:auto;min-width:0;min-height:44px;field-sizing:content;max-height:12lh}                                                                                      
   .ap-fh{margin:0 0 12px}
                                                                                               
-  .ap-mseg .seg-btn{flex-direction:column;gap:2px;min-height:52px;padding:6px 8px;line-height:1.2;text-align:center}
-  .seg-l{font-size:var(--t-body);font-weight:700}
-  .seg-sub{font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
                                                                                                                     
   .ap-cl{padding:0 10px 4px}
   .popmenu.sheet .ap-cl{padding:0 0 4px}
@@ -4210,7 +4207,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .vi-bl{display:flex;gap:8px;padding:0 0 8px;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   .vi-bl>span{flex:1;text-align:center}
   .vi-all{width:100%;justify-content:center;margin:0 0 4px}
-  .ap-mode{margin:0 0 4px}
   .ap-back{transform:rotate(180deg)}
   .ia-sec{display:flex;flex-direction:column;gap:2px;padding:10px 0}
   .ia-h{font-size:var(--t-item);font-weight:800}
@@ -13592,7 +13588,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.55.6';
+const APP_VERSION='6.56.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -16934,13 +16930,12 @@ function veilleRowHtml(it){const p=it.p,s=veilleEff(it),k=esc(it.k),lire=veilleT
    se cherchent (au-delà de six). */
 const VEILLE_MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 // Le sélecteur segmenté de l'app (`.seg`, A704), pour un choix exclusif lu par un attribut `data-*` (`segHtml`, lui, est celui des feuilles de l'éditeur).
-/* A945 · A951 : une option est `[v, libellé, ce que ça donne, libellé court]`, les deux derniers facultatifs.
-   « Ce que ça donne » (A951) écrit une seconde ligne sous le libellé (segments plus hauts, `.seg-sub`) — le mode
-   d'« Apprendre » dit ce qu'il produit, pas le moyen. Le libellé COURT (A945) n'est montré que quand le texte agrandi ne
+/* A945 · A951 : une option est `[v, libellé, (vide), libellé court]`, le dernier facultatif. La troisième place portait
+   « ce que ça donne » (A951, une seconde ligne `.seg-sub`), purgée avec le segmenté d'« Apprendre » (A1484). Le libellé COURT (A945) n'est montré que quand le texte agrandi ne
    laisse plus la place (`html.zw360`) — « Pause 7 jours » devient « 7 jours » dans son tiers de 68 px (360 px à 130 %) ; le
    nom accessible reste le libellé entier. `cls` : une classe de plus sur la piste. */
 const apSegHtml=(aria,attr,cur,opts,cls)=>{const i=Math.max(0,opts.findIndex(([v])=>v===cur));
-  return `<div class="seg${cls?' '+cls:''}" role="radiogroup" aria-label="${esc(aria)}" style="--seg-n:${opts.length};--seg-i:${i}"><span class="seg-pill" aria-hidden="true"></span>${opts.map(([v,l,sub,c],j)=>`<button type="button" class="seg-btn${j===i?' on':''}" role="radio" aria-checked="${j===i}" ${attr}="${esc(v)}"${c?` aria-label="${esc(l)}"><span class="seg-long">${esc(l)}</span><span class="seg-court" aria-hidden="true">${esc(c)}</span>`:`>${sub?`<span class="seg-l">${esc(l)}</span><span class="seg-sub">${esc(sub)}</span>`:esc(l)}`}</button>`).join('')}</div>`;};
+  return `<div class="seg${cls?' '+cls:''}" role="radiogroup" aria-label="${esc(aria)}" style="--seg-n:${opts.length};--seg-i:${i}"><span class="seg-pill" aria-hidden="true"></span>${opts.map(([v,l,,c],j)=>`<button type="button" class="seg-btn${j===i?' on':''}" role="radio" aria-checked="${j===i}" ${attr}="${esc(v)}"${c?` aria-label="${esc(l)}"><span class="seg-long">${esc(l)}</span><span class="seg-court" aria-hidden="true">${esc(c)}</span>`:`>${esc(l)}`}</button>`).join('')}</div>`;};
 const veilleSuivis=()=>veilleEls().filter(e=>veilleMode(e)!=='off');
 function veilleFiltre(tous){const F=_vlv.el&&veilleSuivis().some(e=>e.id===_vlv.el)?_vlv.el:'';_vlv.el=F;return veilleItems(tous).filter(it=>!F||it.ents.some(e=>e.id===F));}
 const veilleArch=()=>_vlv.tab==='lues'||_vlv.tab==='ecart';
@@ -17529,9 +17524,13 @@ function apprCasHasard(){const C=apprCasEls().filter(x=>!apprNonIci(x.e.id)),d=a
 const apprResOf=el=>{const o=Object.create(null);Object.keys(appr.res).forEach(k=>{const i=k.indexOf('|');if(k.slice(0,i)===el)o[k.slice(i+1)]=appr.res[k];});return o;};
 let _ap={v:'home',el:null,exos:[],i:0,st:null,sco:[]};
 // A866 : le mode « Revue par l'IA » ne tire que des questions ouvertes (la maquette : « 5 questions, réponse libre »).
+/* A1484 : `appr.mode` n'est plus un mode de la PAGE (le segmenté « Les questions » est purgé) ; c'est la FAÇON de la
+   révision qu'on lance — choisie sur la rangée (« Cette semaine ») ou en tête de la feuille « Réviser quel élément ? »,
+   et retenue pour la suivante. Le reste du code la lit comme avant. */
 const apprModeIa=()=>iaCan('relire')&&appr.mode==='ia';
-// Un cas clinique s'offre-t-il ? (A855, A878 : en « Ouvertes » seulement quand la relecture par IA existe.) La page et la fin d'un cas.
-const apprCasOn=()=>iaCan('cas')&&(apprModeIa()||!iaCan('relire'))&&apprCasEls().length>0;
+// Un cas clinique s'offre-t-il ? (A855.) La page et la fin d'un cas. A1484 (amende A878) : il ne dépend plus d'un mode
+// de la page — seulement de son interrupteur « Écrire un cas clinique » dans Moi › Veille et IA.
+const apprCasOn=()=>iaCan('cas')&&apprCasEls().length>0;
 const apprTirage=e=>apprModeIa()?apprExosDe(e).filter(x=>x.k==='libre'):apprExosDe(e);
 /* A878 — EN MODE « REVUE PAR L'IA », IA BRANCHÉE : LES QUESTIONS SONT ÉCRITES PAR L'IA, d'après le texte entier. Une question
    tirée d'un titre de section reste pauvre ; l'IA, elle, peut demander une conduite. Chaque question vient avec sa RÉPONSE
@@ -17540,6 +17539,8 @@ const apprTirage=e=>apprModeIa()?apprExosDe(e).filter(x=>x.k==='libre'):apprExos
    mal, la séance part sans attendre sur les questions tirées du texte (`repli`) : jamais d'impasse. Par copier-coller, on
    garde les questions du texte (deux allers-retours à la main par séance, c'était trop). */
 const apprQuizIa=()=>apprModeIa()&&iaSrvOn()&&iaCan('quiz');
+// A1484 : la ligne d'un élément dans « Réviser quel élément ? », selon la façon retenue.
+function apprPickSub(e){const h=appr.his.filter(y=>y.el===e.id).slice(-1)[0];return nb(apprTirage(e).length,apprModeIa()?'question':'exercice')+(h?' · révisé le '+suiviDay(h.at):'')+(apprNon(e.id)?' · plus proposé':'');}
 function apprStart(id,lu){const e=suiviEnt(id);if(!e||apprLive()||!apprOn())return;
   if(!lu&&apprModeIa()&&_iaSrvEtat===''&&Auth.signedIn()&&!linkShared()){iaSrvSync().catch(()=>{}).then(()=>apprStart(id,true));return;}   // A903 : les questions de l'IA ne se choisissent qu'une fois connu ce qui est branché
   if(apprQuizIa()){const repli=()=>apprStartTexte(e);
@@ -17813,20 +17814,27 @@ function apprViewHtml(){
       :`<div class="empty"><b>Aucune séance</b>Une révision menée à son terme s’inscrit ici.</div>`);
   const els=apprEls(),suj=apprSujet(),chev=rowChev();
   if(!els.length)return `<div class="empty"><b>Rien à réviser pour l’instant</b>La révision tire ses exercices du texte d’une aide ou d’un protocole validé : il en faut au moins un.</div>`;
-  const mIa=apprModeIa(),casOn=apprCasOn(),hebdo=casOn?apprCasHebdo():[],nq=suj?Math.min(mIa?4:8,apprTirage(suj).length):0,h=suj?appr.his.filter(x=>x.el===suj.id).slice(-1)[0]:null;
-  /* A951 — LE MODE DIT CE QU'IL DONNE, ET VIENT APRÈS « CETTE SEMAINE » (planche 13 ; amende A866). « Revue par l'IA ·
-     Sans IA » décrivait le moyen ; depuis A878 le mode change surtout les QUESTIONS : « Tirées du texte · corrigées à la
-     lettre » et « Ouvertes · relues par votre IA ». La première chose à l'écran est une révision à lancer, pas un réglage,
-     et le focus d'ouverture va à elle (`data-dlgfocus` : il tombait sur le segment NON choisi). Le segmenté passe sous
-     « Cette semaine » et AU-DESSUS des cas : ce qu'il fait paraître (les cas, en « Ouvertes ») vient dessous, il ne bouge
-     donc pas sous le doigt. */
-  const mode=iaCan('relire')?`<div class="su-sub">Les questions</div><div class="ap-mode">${apSegHtml('Les questions','data-apmode',mIa?'ia':'sans',[['sans','Tirées du texte','corrigées à la lettre'],['ia','Ouvertes','relues par votre IA']],'ap-mseg')}</div>`:'';
-  return (!suj?mode:`<div class="su-sub">Cette semaine</div><div class="vi-card"><button type="button" class="vi-row vi-nav" data-apstart="${esc(suj.id)}" data-dlgfocus><span class="vi-t"><span class="su-l">Révision · ${esc(String(suj.title||'').trim()||'Sans titre')}</span><span class="su-s">${mIa?(apprQuizIa()?'Questions écrites par votre IA, réponse libre':nb(nq,'question')+', réponse libre'):nb(nq,'exercice')}${h?' · révisé le '+suiviDay(h.at):''}</span></span>${chev}</button></div>`+mode)
+  const casOn=apprCasOn(),hebdo=casOn?apprCasHebdo():[],h=suj?appr.his.filter(x=>x.el===suj.id).slice(-1)[0]:null;
+  /* A1484 — PLUS DE MODE SUR LA PAGE (amende A951, A866, A878 ; audit du 20/12/2026, option C). Le segmenté « Les
+     questions » était un mode avec ou sans IA de TOUTE la page, posé au milieu : il changeait la révision au-dessus de lui
+     (l'IA écrit aussi les questions, A878) et faisait paraître les cas dessous, sans le dire ; il doublait les
+     interrupteurs de Moi › Veille et IA. Le choix va sur la chose qu'il change : « Cette semaine » offre les deux façons,
+     en deux rangées fixes (rien ne bouge), l'IA d'abord ; la rangée retient la façon (`appr.mode`) pour la feuille. Sans
+     relecture par l'IA (ou une bibliothèque fermée à l'IA, A899), une seule rangée, comme avant. Le focus d'ouverture va
+     à la première rangée (A951 tient). */
+  const nTxt=suj?Math.min(8,apprExosDe(suj).length):0,nLib=suj?Math.min(4,apprExosDe(suj).filter(x=>x.k==='libre').length):0,quiz=iaSrvOn()&&iaCan('quiz'),
+    deux=!!suj&&iaCan('relire')&&entIaOk(suj)&&(quiz||nLib>0),rev=h?' · révisé le '+suiviDay(h.at):'',
+    rang=(m,l,sub,f)=>`<button type="button" class="vi-row vi-nav" data-apstart="${esc(suj.id)}" data-apm="${m}"${f?' data-dlgfocus':''}><span class="vi-t"><span class="su-l">${l}</span><span class="su-s">${sub}${rev}</span></span>${chev}</button>`,
+    titre=suj?esc(String(suj.title||'').trim()||'Sans titre'):'';
+  return (!suj?'':deux?`<div class="su-sub">Cette semaine · ${titre}</div><div class="vi-card">`
+      +rang('ia',quiz?'Questions de votre IA':'Questions ouvertes',quiz?'réponse libre, relue par votre IA':nb(nLib,'question')+', réponse relue par votre IA',true)
+      +rang('sans','Exercices du texte',nb(nTxt,'exercice')+', corrigés à la lettre',false)+`</div>`
+    :`<div class="su-sub">Cette semaine</div><div class="vi-card">${rang('sans','Révision · '+titre,nb(nTxt,'exercice'),true)}</div>`)
     +(casOn&&hebdo.length?`<div class="su-sub">Cas de la semaine</div><div class="vi-card">${hebdo.map(c=>`<button type="button" class="vi-row vi-nav" data-apsem="${esc(c.l)}"><span class="vi-t"><span class="su-l">${esc(c.l)} · ${c.libre?'Sujet libre':esc(String(c.e.title||'').trim()||'Sans titre')}</span><span class="su-s">${c.fait?'<span class="ap-ok" aria-hidden="true">'+pic('check',{sw:3})+'</span> fait cette semaine · revoir le cas':c.ecrit?'commencé · reprendre le cas':c.libre?'cas libre, écrit et corrigé par votre IA quand vous le touchez':'cas fictif, écrit par votre IA quand vous le touchez'}</span></span>${chev}</button>`).join('')}</div>`:'')
     +`<div class="vi-card"><button type="button" class="vi-row vi-nav" data-appick aria-haspopup="listbox" aria-expanded="false"${suj?'':' data-dlgfocus'}><span class="vi-t"><span class="su-l">Réviser une aide ou un protocole</span></span>${chev}</button>`
     +(casOn?`<button type="button" class="vi-row vi-nav" data-apcasm aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">${hebdo.length?'Un autre cas clinique':'Un cas clinique'}</span><span class="su-s">fictif, écrit par votre IA d’après l’élément que vous choisissez</span></span>${chev}</button>`:'')
     +`<button type="button" class="vi-row vi-nav" data-aphis><span class="vi-t"><span class="su-l">Mes séances</span></span><span class="vi-val">${appr.his.length||''}</span>${chev}</button></div>`
-    +`<p class="hint g-note">Les résultats restent sur cet appareil.</p>`;}
+    +`<p class="hint g-note">Les résultats restent sur cet appareil.${iaCan('relire')||iaCan('cas')?' Votre IA se règle dans Moi › Veille et IA.':''}</p>`;}
 const apprModal=document.getElementById('apprModal');
 function apprOpenView(){if(!apprOn())return;if(homeTabsOn()){setHomeTab('appr');return;}   // A986
   document.getElementById('apprView').innerHTML=apprViewHtml();apprModal.classList.add('on');}
@@ -17868,14 +17876,20 @@ function apprCasFeuille(b){const L=apprCasEls();if(!L.length||!b)return;_apCasTr
       L.map(x=>x.e).sort(byTitle).map(e=>({val:e.id,name:T(e),sub:(Array.isArray(e.blocks)?'Aide':'Protocole')+(apprNon(e.id)?' · plus proposé':''),ic:uiIcon(Array.isArray(e.blocks)?'list':'doc',16),after:apres(e)}))),
     onPick:v=>{if(v==='+'){const tr=_apCasTrig&&document.contains(_apCasTrig)?_apCasTrig:b;setTimeout(()=>apprCasSrcMenu(apprLieu(),tr),0);return;}/* A1050 : puis la source */const en=v==='*'?sug:v==='?'?apprCasHasard():(L.find(x=>x.e.id===v)||{}).e;if(en)apprCas(apprLieu(),en);}},deskFlot()));}
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;const cl=s=>t.closest(s);let b;
-  if((b=cl('[data-apstart]'))){apprStart(b.dataset.apstart);return;}
+  if((b=cl('[data-apstart]'))){if(b.dataset.apm){appr.mode=b.dataset.apm==='ia'?'ia':'sans';apprSave();}apprStart(b.dataset.apstart);return;}   // A1484 : la rangée dit sa façon, retenue
   if(cl('[data-apquit]')||cl('[data-aphome]')){apprHome();return;}
-  if((b=cl('[data-apmode]'))){appr.mode=b.dataset.apmode==='ia'?'ia':'sans';apprSave();apprRepaint();return;}
   if(cl('[data-aphis]')){_ap.v='his';apprRepaint();return;}
+  /* A1484 — LA FAÇON SE CHOISIT EN TÊTE DE LA FEUILLE (comme « Où » d'un cas, A952) : « Sans IA · Avec votre IA »,
+     retenue (`appr.mode`), seulement quand la relecture par l'IA existe. Basculer réécrit sur place le compte de chaque
+     rangée (« 8 exercices » ↔ « 4 questions ») — la feuille ne se referme pas. */
   if((b=cl('[data-appick]'))){const els=apprEls().sort(byTitle),prop=els.filter(e=>!apprNon(e.id));
-    openPickMenu(b.parentNode,Object.assign({aria:'Réviser quel élément',title:'Réviser quel élément ?',trigger:b,value:'',
-      options:(prop.length>1?[{val:'?',name:'Au hasard',sub:'parmi '+nb(prop.length,'élément'),ic:uiIcon('shuffle',16)}]:[]).concat(els.map(e=>{const h=appr.his.filter(y=>y.el===e.id).slice(-1)[0];return {val:e.id,name:String(e.title||'').trim()||'Sans titre',sub:nb(apprTirage(e).length,apprModeIa()?'question':'exercice')+(h?' · révisé le '+suiviDay(h.at):'')+(apprNon(e.id)?' · plus proposé':''),ic:uiIcon(Array.isArray(e.blocks)?'list':'doc',16)};})),
+    const top=iaCan('relire')?`<div class="ap-cl"><div class="mm-head" role="presentation">Les questions</div>${apSegHtml('Les questions','data-apqm',apprModeIa()?'ia':'sans',[['sans','Sans IA'],['ia','Avec votre IA']],'ap-lseg')}</div>`:'';
+    openPickMenu(b.parentNode,Object.assign({aria:'Réviser quel élément',title:'Réviser quel élément ?',trigger:b,value:'',top,
+      options:(prop.length>1?[{val:'?',name:'Au hasard',sub:'parmi '+nb(prop.length,'élément'),ic:uiIcon('shuffle',16)}]:[]).concat(els.map(e=>({val:e.id,name:String(e.title||'').trim()||'Sans titre',sub:apprPickSub(e),ic:uiIcon(Array.isArray(e.blocks)?'list':'doc',16)}))),
       onPick:v=>apprStart(v==='?'?prop[Math.floor(Math.random()*prop.length)].id:v)},deskFlot()));return;}
+  if((b=cl('[data-apqm]'))){appr.mode=b.dataset.apqm==='ia'?'ia':'sans';apprSave();   // A1484 : peint sur place (la pastille glisse, A704)
+    const S=b.closest('.seg'),M=b.closest('.popmenu');if(S){const B=[...S.querySelectorAll('[data-apqm]')];B.forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on?'true':'false');});S.style.setProperty('--seg-i',B.indexOf(b));}
+    if(M)apprEls().forEach(e=>{const r=M.querySelector('[data-pickopt="'+CSS.escape(e.id)+'"] .mm-sub');if(r)r.textContent=apprPickSub(e);});return;}
   if(cl('[data-appage]')){const f=apprAidePage(_ap.el);if(!f)return;if(_pmPret===undefined)_pmPret=state.fiche;state.fiche=f;openPlanSheet('page');return;}   // A907
   if((b=cl('[data-apmore]'))){const R=cl('#apprView,#apprPage');if(R)R.querySelectorAll('[data-apz="'+b.dataset.apmore+'"]').forEach(u=>u.classList.remove('ap-cache'));b.remove();return;}   // A905
   if((b=cl('[data-apchap]'))&&_ap.ch){const en=suiviEnt(_ap.el),C=en&&!Array.isArray(en.blocks)?apprChapitres(en.body):[],ch=_ap.ch;if(!C.length)return;   // A904
@@ -17955,7 +17969,7 @@ const IA_TASKS={
   cas:{nom:'Écrire un cas clinique',fait:'Écrit un cas fictif sur l’élément que vous choisissez.',ou:'Dans « Apprendre », sur l’élément que vous choisissez.',
     cons:'Tu es un médecin urgentiste senior et tu prépares un cas clinique pour un confrère. Le cas est réaliste, concret, sans indice sur le diagnostic. Aux urgences : le motif d’admission, le contexte, les constantes à l’accueil, l’examen. En régulation : l’appel tel qu’il arrive, les mots de l’appelant, ce que l’on entend. En SMUR : ce que l’on trouve en arrivant, les lieux, les témoins, les premières constantes.'},
   /* A878 : les questions d'une révision, écrites d'après le texte — seulement quand l'IA est branchée. */
-  quiz:{nom:'Écrire les questions',fait:'Écrit les questions d’une révision, d’après le texte.',ou:'Dans « Apprendre », questions « Ouvertes », quand votre IA est branchée.',
+  quiz:{nom:'Écrire les questions',fait:'Écrit les questions d’une révision, d’après le texte.',ou:'Dans « Apprendre », « Questions de votre IA », quand votre IA est branchée.',
     cons:'Tu prépares des questions de révision pour un soignant, à partir d’un texte de référence de son service. Des questions de terrain, courtes, qui font retrouver une conduite à tenir.'}};
 const APPR_LIEUX=['Urgences','Régulation','SMUR'];
 /* A1048 — CE QUE L'ON FAIT DANS CHAQUE LIEU : la question d'un cas, et sa correction, s'y arrêtent. */

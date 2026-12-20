@@ -1,5 +1,24 @@
 # Journal des modifications
 
+## [6.56.0] — 2026-12-20
+« Apprendre » n'a plus de sélecteur « Les questions » : la façon de réviser, avec votre IA ou d'après le texte, se
+choisit sur la révision elle-même (A1484, `docs/decisions/lot-v6-56.md`, option C de l'audit du 20/12/2026). Rien à
+faire sur le serveur ; rien ne change dans le modèle (`appr.mode` garde sa clé et ses valeurs).
+
+- **Pourquoi** : le segmenté « Tirées du texte · Ouvertes » était un mode de toute la page posé au milieu. Il changeait
+  la révision au-dessus de lui (l'IA écrit aussi les questions) et faisait paraître les cas cliniques dessous, sans le
+  dire, et il doublait les interrupteurs de Moi › Veille et IA.
+- **« Cette semaine · ‹titre› »** porte deux rangées fixes : « Questions de votre IA » (réponse libre, relue par votre
+  IA) puis « Exercices du texte » (corrigés à la lettre). Chacune lance la révision dans sa façon et la retient. Sans
+  relecture par l'IA, ou pour une bibliothèque fermée à l'IA, une seule rangée, comme avant.
+- **« Réviser quel élément ? »** choisit la façon en tête de la feuille (« Sans IA · Avec votre IA »), comme le lieu
+  d'un cas clinique ; basculer réécrit le compte de chaque élément sans fermer la feuille.
+- **Les cas cliniques** ne dépendent plus d'un mode de la page, seulement de leur interrupteur dans Veille et IA. La
+  note au pied le rappelle.
+- **Purgés** : le segmenté, sa seconde ligne de libellé (`.seg-sub`) et ses règles.
+- **Témoins** (`audit-doctrine`) : la section A951-A953 réécrite pour A1484 ; A866, A878 et A891 mis au niveau.
+- **Non vérifié** sur iPhone ni sous WebKit (absent du poste) ; la CI joue WebKit.
+
 ## [6.55.6] — 2026-12-20
 Un rôle, un dessin : les cartes, les rangées de liste, les sous-titres et les titres ont chacun une seule forme, écrite
 au contrat de design ; toute feuille du bas a sa croix (A1482-A1483, `docs/decisions/lot-v6-55-6.md`). Rien à faire sur
@@ -332,29 +351,3 @@ v6.46.0. Rien à faire sur le serveur ; rien ne change dans le modèle.
   toujours dans le dernier groupe, s'efface tant qu'il y a des groupes.
 - **Marges** : la règle du groupe s'aligne sur son titre, à sa largeur ; « ou » et « Sans groupe » sont entre les
   rangées ; le filet du groupe descend jusqu'à son pied.
-
-## [6.46.0] — 2026-12-16
-Les critères d'entrée d'une aide se rangent en groupes, à règle dite en mots, et portent une valeur (A1305,
-`docs/decisions/lot-v6-46.md`), à la suite de l'audit des critères d'entrée (scores, tableaux, listes). Rien à faire
-sur le serveur ; aucun champ ne part (un champ `grp` s'ajoute).
-
-- **Groupes** : dans l'éditeur, « ＋ Grouper les critères », puis « ＋ Ajouter un groupe « ou » ». Chaque groupe a un
-  titre facultatif et une règle choisie dans une liste fermée : « Tous », « Un seul suffit », « Au moins n parmi m »,
-  « Selon la tranche », « Score » (avec le seuil écrit par l'auteur). Deux groupes à la suite se lisent « ou ». Un seul
-  niveau.
-- **Une valeur à droite** : un critère peut porter un seuil ou des points (« PAS < 90 mmHg ou −30 % »), alignés à
-  droite en lecture, sur la Page et dans l'éditeur.
-- **L'app recopie, elle ne calcule rien** : les critères ne se cochent pas, aucun total, aucun « rempli ». Paragraphe
-  ajouté au § 2 réglementaire (`docs/deploiement-et-conformite.md`), écrit avant le code.
-- **Bugs corrigés** : le compte de « Quand l'utiliser » (et du journal, et du sommaire de l'éditeur) comptait les
-  intertitres comme des critères ; la Page imprimait une case devant un intertitre (« ET », « OU »).
-- **L'IA** : le prompt décrit les groupes (`{"groupe", "regle", "n", "seuil"}` dans `confirmation`) et ne se contredit
-  plus (« un critère cochable par ligne » alors qu'on ne coche pas) ; l'import les lit par `migrate`.
-- **L'aide d'exemple « Anaphylaxie »** prend les critères WAO 2020 : deux groupes, « ou », la valeur d'hypotension.
-- **Mis de côté, à la demande de l'auteur : le score calculé** (cocher des critères pour obtenir un total). Il ferait
-  de l'app un dispositif médical (règle 11 du MDR, classe IIa au moins) ; la piste de l'article 5.5 (fabrication en
-  interne) est notée, à évaluer avant tout code.
-- **Témoins** : `tests.html` (`entryGrpSan`, `entryGroupes`, `entryOf`, `entryRegleTxt`, `entryLignes`, aller-retour
-  par `migrate`) ; `audit-prompt` (le prompt décrit les groupes, sa forme passe `migrate`) ; section « CHAPEAU »
-  d'`audit-doctrine` tenue (les gestes à retenir restent au-dessus de « Démarrer » à 390 × 844).
-- **Non vérifié** : WebKit (absent du poste), un vrai iPhone ; la CI joue WebKit.
