@@ -20869,6 +20869,95 @@ await sec('A1482 · un rôle, un dessin : cartes, rangées, titres', async () =>
       un('taille de la croix d’une feuille',X,x=>x.x);un('retrait droit de la croix d’une feuille',X,x=>x.dr);}
     await page.close();}
 });
+/* A1486 — UNE SYNCHRO À VIDE NE RELIT PLUS TOUT. Signalé par l'auteur : « la synchronisation est très lente même
+   lorsqu'il n'y a pas de fichier à charger ». Serveur simulé (état côté Node) : (1) la fiche d'un fichier (`attmeta`) suit
+   chaque écriture et chaque suppression, se refait pour un fichier écrit avant elle, et ne porte jamais d'octets ; la
+   synchro des fichiers ne lit plus le store entier (`getAtts`) et envoie quand même les bons octets ; (2) une lecture du
+   disque est gardée le temps d'un passage et périmée par toute écriture ; (3) un passage complet ne relit plus la liste
+   des ids pour la vérification des bibliothèques — et cette vérification retire toujours ce que le serveur ne rend plus,
+   jamais ce que ce passage vient d'envoyer. */
+await sec('A1486 · une synchro à vide : fichiers lus sans leurs octets, disque lu une fois, liste des ids lue une fois', async () => {
+  const me='00000000-0000-0000-0000-0000000000ab';
+  const srv={files:new Map(),rows:{cognitive_aids:[],protocols:[]},req:[]};
+  const page=await br.newPage({viewport:{width:1100,height:850}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.route(/\/rest\/v1\/|\/auth\/v1\/|\/storage\/v1\//,async route=>{const q=route.request(),u=decodeURIComponent(q.url()),M=q.method();
+    srv.req.push(M+' '+u.replace(/^https?:\/\/[^/]+/,''));
+    const sm=u.match(/\/storage\/v1\/object\/attachments\/(.+)$/);
+    if(sm&&M==='POST'){srv.files.set(sm[1],q.postDataBuffer());return route.fulfill({status:200,contentType:'application/json',body:'{}'});}
+    if(/\/storage\/v1\/object\/list\/attachments/.test(u))return route.fulfill({status:200,contentType:'application/json',body:'[]'});
+    const tm=u.match(/\/rest\/v1\/(cognitive_aids|protocols)(?:\?(.*))?$/);
+    if(tm&&M==='GET'){const rows=srv.rows[tm[1]],qs=tm[2]||'';let b=[];
+      if(/order=id\.asc/.test(qs))b=rows.slice().sort((a,c)=>a.id<c.id?-1:1).map(r=>/select=id&/.test(qs)?{id:r.id}:r);
+      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(b)});}
+    if(tm&&M==='POST'){try{JSON.parse(q.postData()||'[]').forEach(r=>{const L=srv.rows[tm[1]];const i=L.findIndex(x=>x.id===r.id);const l={id:r.id,updated_at:r.updated_at,deleted_at:r.deleted_at,library_id:r.library_id};if(i>=0)L[i]=l;else L.push(l);});}catch(e){}
+      return route.fulfill({status:201,contentType:'application/json',body:'[]'});}
+    if(/rpc\/my_status/.test(u))return route.fulfill({status:200,contentType:'application/json',body:'"approved"'});
+    if(/\/rest\/v1\/memberships/.test(u))return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify([{role:'editor',library_id:'lib9',libraries:{id:'lib9',name:'SMUR',ai_ok:true}},{role:'viewer',library_id:'libInv',libraries:{id:'libInv',name:'Invitée',ai_ok:true}}])});
+    if(/rpc\/my_invitations/.test(u))return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify([{id:'libInv',name:'Invitée',role:'viewer'}])});
+    route.fulfill({status:200,contentType:'application/json',body:'[]'});});
+  await page.addInitScript(m=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:m,email:'moi@x.fr'}}));},me);
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{for(let i=0;i<80&&Sync.running;i++)await __acCalme(100);});
+  // (1) la fiche d'un fichier
+  const r1=await page.evaluate(async()=>{const o={};
+    const pdf=n=>{const b=new Uint8Array(n);b.set([37,80,68,70,45]);return b.buffer;};
+    await IDB.putAtt({id:'a1486',buf:pdf(300000),size:300000,type:'application/pdf',createdAt:1,dirty:1,remotePath:null});
+    await IDB.putAtt({id:'b1486',buf:pdf(1000),size:1000,type:'application/pdf',createdAt:2,dirty:0,remotePath:'u/x/b1486.pdf',scope:''});
+    let M=await IDB.getAttMetas();const m=id=>M.find(x=>x.id===id);
+    o.sansOctets=M.every(x=>!('buf' in x)&&!('blob' in x));
+    o.champs=!!m('a1486')&&m('a1486').dirty===1&&m('a1486').size===300000&&!('scope' in m('a1486'))&&m('b1486').remotePath==='u/x/b1486.pdf'&&m('b1486').scope==='';
+    await IDB.delAtt('b1486');M=await IDB.getAttMetas();o.oubliee=!m('b1486');
+    // un fichier écrit AVANT la fiche (ou déménagé) : la fiche se refait, une fois
+    await new Promise((res,rej)=>{const tx=IDB.db.transaction(['attachments','meta'],'readwrite');tx.objectStore('attachments').put({id:'c1486',buf:pdf(500),size:500,type:'application/pdf',dirty:0,remotePath:'u/x/c1486.pdf',scope:''});tx.objectStore('meta').delete('attmeta');tx.oncomplete=res;tx.onerror=rej;});
+    M=await IDB.getAttMetas();o.refaite=!!m('c1486')&&m('c1486').remotePath==='u/x/c1486.pdf'&&!!m('a1486');
+    o.ecrite=Array.isArray(await new Promise(r=>{const q=IDB.db.transaction('meta','readonly').objectStore('meta').get('attmeta');q.onsuccess=()=>r(q.result);}));
+    // la synchro des fichiers : jamais le store entier, et les bons octets envoyés
+    const p=migrateProtocol({id:'p1486',title:'Doc',status:'draft',body:'x',docs:[{id:'a1486',name:'a.pdf',size:300000,mime:'application/pdf'},{id:'c1486',name:'c.pdf',size:500,mime:'application/pdf'}]});
+    protocols.push(p);await Data.putProtocol(p);
+    let tout=0;const g=IDB.getAtts;IDB.getAtts=function(){tout++;return g.apply(this,arguments);};
+    Sync.running=true;try{await Sync._syncAttachments();}finally{Sync.running=false;IDB.getAtts=g;}
+    o.toutLu=tout;const a=await IDB.getAtt('a1486');o.apres={dirty:a&&a.dirty,buf:a&&a.buf&&a.buf.byteLength,remote:a&&a.remotePath};
+    M=await IDB.getAttMetas();o.ficheSuit=m('a1486').dirty===0&&m('a1486').remotePath===o.apres.remote;
+    return o;});
+  const envoye=[...srv.files.entries()].find(([k])=>/a1486\.pdf$/.test(k));
+  t('A1486 · la fiche d’un fichier ne porte jamais d’octets, suit l’écriture et la suppression, et se refait pour un fichier écrit avant elle',
+    r1.sansOctets&&r1.champs&&r1.oubliee&&r1.refaite&&r1.ecrite,JSON.stringify(r1));
+  t('A1486 · la synchro des fichiers ne lit plus le store entier — et envoie les octets du fichier, gardés sur l’appareil',
+    r1.toutLu===0&&!!envoye&&envoye[1].length===300000&&r1.apres.dirty===0&&r1.apres.buf===300000&&r1.ficheSuit,JSON.stringify({r1,envoye:envoye&&envoye[1].length}));
+  // (2) une lecture du disque, gardée le temps d'un passage, périmée par une écriture
+  const r2=await page.evaluate(async()=>{let n=0;const g=IDB.getAll;IDB.getAll=function(){n++;return g.apply(this,arguments);};
+    const o={};Sync.running=true;Sync._lus=Object.create(null);
+    try{const a=await Sync._disque('fiches');await Sync._disque('fiches');o.une=n;
+      const f=JSON.parse(JSON.stringify(a[0]));f.title='Relu 1486';await Data.put(f);
+      const b=await Sync._disque('fiches');o.deux=n;o.frais=b.some(x=>x.title==='Relu 1486');
+      Sync._lus=null;await Sync._disque('fiches');await Sync._disque('fiches');o.horsPassage=n;}
+    finally{Sync.running=false;Sync._lus=null;IDB.getAll=g;}return o;});
+  t('A1486 · le disque est lu une fois par passage, relu dès qu’on y écrit, jamais gardé hors d’un passage',
+    r2.une===1&&r2.deux===2&&r2.frais&&r2.horsPassage===4,JSON.stringify(r2));
+  // (3) un passage complet : la liste des ids lue une fois ; la vérification retire ce que le serveur ne rend plus, pas ce qu'on vient d'envoyer
+  const r3=await page.evaluate(async(me)=>{const o={};const now=Date.now();
+    const mk=(id,lib,dirty)=>{const f=migrate(JSON.parse(JSON.stringify(fiches[0])));f.id=id;f.title=id;f.library=lib;f.updatedAt=now-5000;f.dirty=dirty;return f;};
+    const garde=mk('fGarde1486','lib9',false),parti=mk('fParti1486','lib9',false),neuf=mk('fNeuf1486','lib9',true);
+    for(const f of [garde,parti,neuf]){await Data.put(f);fiches.push(f);}
+    const iso=new Date(now).toISOString();
+    for(const k of [Sync._cursorKey,'ac-sync-cursor-prot'])localStorage.setItem(spaceKey(k),iso);
+    localStorage.setItem('ac-sync-init-'+me,'1');
+    return o;},me);
+  srv.rows.cognitive_aids=[{id:'fGarde1486',updated_at:new Date(Date.now()-5000).toISOString(),deleted_at:null,library_id:'lib9'}];
+  srv.req.length=0;
+  const r4=await page.evaluate(async()=>{await Sync.full();for(let i=0;i<80&&Sync.running;i++)await __acCalme(100);
+    const ids=new Set((await Data.getAll()).map(f=>f.id));
+    return {garde:ids.has('fGarde1486'),parti:ids.has('fParti1486'),neuf:ids.has('fNeuf1486'),err:Sync.lastError&&Sync.lastErrorAt>Date.now()-5000?Sync.lastError.tech:'',
+      libs:myLibraries.map(l=>l.id).join(',')};});
+  const listes=srv.req.filter(x=>/^GET \/rest\/v1\/cognitive_aids\?select=id&order=id\.asc/.test(x)).length,
+    leger=srv.req.filter(x=>/^GET \/rest\/v1\/cognitive_aids\?select=id,updated_at,deleted_at,library_id&order=id\.asc/.test(x)).length;
+  t('A1486 · un passage complet lit la liste des ids UNE fois (le tirage), la vérification des bibliothèques la reprend',
+    listes===0&&leger===1&&!r4.err,JSON.stringify({listes,leger,r4}));
+  t('A1486 · … et la vérification retire toujours ce que le serveur ne rend plus, jamais ce que ce passage vient d’envoyer',
+    r4.garde&&!r4.parti&&r4.neuf,JSON.stringify(r4));
+  t('A1486 · le profil, lu en parallèle, écarte toujours une bibliothèque où l’on n’est qu’invité (A685)',r4.libs==='lib9',r4.libs);
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 
