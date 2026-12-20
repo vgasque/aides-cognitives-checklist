@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-MYN78x9c8W96yxRVpe7R7RWKeO3u+Mdyaf38vtl7tXU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Sjaby0nd9F+lAHN0YlK8Z7jGRYJ/BqzqqS13vp6J9ho='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -581,6 +581,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   --btn-r:var(--r-3);--btn-bg:var(--work);--btn-bd:var(--work-line);--btn-sh:var(--shadow-work);--btn-fw:700;--btn-h:44px;--btn-h-s:40px;--btn-px:16px;
   --ic-stroke:1.75px;--tag-r:var(--r-1);--tag-fw:700;--tag-px:8px;--chip-r:999px;--chip-bg:var(--work);--chip-bd:var(--ctl-line);--chip-h:32px;--chip-fw:600;
   --seg-r:var(--r-3);--seg-pill-bg:var(--work);--seg-pill-r:var(--r-1);--menu-row-r:8px;
+  --row-ic:18px;--row-ic-w:24px;--row-chev:14px;--row-chev-c:var(--ink-3);
   --card-r:var(--r-4);--card-bg:var(--work);--card-bd:var(--work-line);--card-sh:var(--shadow-work);
   --sheet-r:14px;--sheet-bg:var(--work);--sheet-sh:var(--shadow-dlg);--sheet-pad:20px;
   --notice-r:var(--r-4);
@@ -1541,7 +1542,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                     
                                                                                                                              
                                                                                                                               
-  #meIaPage .vi-card{border-color:var(--work-line)}
   #meIaPage p.hint,p.g-note{margin:4px 0 14px;padding:0 var(--card-pad);font-size:var(--t-meta);line-height:1.45;color:var(--ink-2)}                                                                                               
   html[data-theme="dark"] .sv-lieu{background:var(--work);box-shadow:inset 0 0 0 1px var(--line-strong)}
   html[data-theme="dark"] .sv-lieu .seg-pill{background:var(--sys-hi);border-color:var(--work-line)}
@@ -2942,7 +2942,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A1470 (A4 de l'audit 5) — LA RÈGLE MAÎTRESSE DE LA CARTE : la matière de travail (fond, filet, rayon, ombre) n'est
      plus recopiée dans 40 règles ; chaque porteur est nommé ici et sa règle ne garde que sa géométrie. Une carte
      neuve s'ajoute à cette liste (`check-composants`, COMPOSANTS.carte.maitre). */
-  .eso-grp,.att-more,.coll-head,.sel-bar,.dir-book .dir-grid,.ctg-book,.hdr-hist,body.view-home #hdrNew,.conf-block.fold-card,.pre-flow,.ref-tocwrap>.ref-toc,.ref-main .md-body,.ed-ident,.esl-grp,.opt,body.view-read .read-side .rt-gl,.sess-join,.sess-row,.sess-grp,.last-sess,.blk,.ed-forget,.ed-card,.le-grp,.ov-block,.pre-rows,.acct-card,.set-row,.set-grp,.adm-kpi,.stg-card,.ai-modal.page .cm-list,.rv-gs,.imp-grp,.imp-dcard,.etab-lh,.etab-l,body.view-pedit .md-ed.etab .md-ppane,.mi-acts,:is(.rt-dock.cd,.cdv) :is(.tmcard,.gst){background:var(--card-bg);border:1px solid var(--card-bd);border-radius:var(--card-r);box-shadow:var(--card-sh)}
+  .eso-grp,.att-more,.coll-head,.sel-bar,.dir-book .dir-grid,.ctg-book,.hdr-hist,body.view-home #hdrNew,.conf-block.fold-card,.pre-flow,.ref-tocwrap>.ref-toc,.ref-main .md-body,.ed-ident,.esl-grp,.opt,body.view-read .read-side .rt-gl,.sess-join,.sess-row,.sess-grp,.last-sess,.blk,.ed-forget,.ed-card,.le-grp,.ov-block,.pre-rows,.acct-card,.su-card,.vi-card,.set-row,.set-grp,.adm-kpi,.stg-card,.ai-modal.page .cm-list,.rv-gs,.imp-grp,.imp-dcard,.etab-lh,.etab-l,body.view-pedit .md-ed.etab .md-ppane,.mi-acts,:is(.rt-dock.cd,.cdv) :is(.tmcard,.gst){background:var(--card-bg);border:1px solid var(--card-bd);border-radius:var(--card-r);box-shadow:var(--card-sh)}
   .eso-nav{display:flex;flex-direction:column;gap:12px;margin:0 0 12px}                                                           
   .eso-grp{overflow:clip}
                                                                                                                        
@@ -3391,7 +3391,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .dir-row.has-av{grid-template-columns:auto minmax(0,1fr) auto;column-gap:14px}
   .dir-row.has-av.selm{column-gap:8px}
   .dir-row.has-av:not(.selm) .dir-cat .cat-dot{display:none}
-  .dir-book .dir-grid{border:0;box-shadow:none}
+  .dir-book.pinned .dir-grid,.hc-ctiles .dir-grid{border:0;box-shadow:none}   /* A1482 : seuls les groupes de tuiles sont transparents ; la carte de l'accueil porte filet et ombre comme toute carte (A1334, A1470) */
   .dir-book .dir-row{min-height:52px;padding:8px 8px 8px 16px;border-bottom:0;
     background-image:linear-gradient(var(--line),var(--line));background-repeat:no-repeat;
     background-position:right 16px bottom;background-size:calc(100% - 32px) 1px}
@@ -3564,7 +3564,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ctg-ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;color:var(--act)}
   .ctg-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
   .ctg-l{font-size:var(--t-item);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .ctg-s{font-size:var(--t-meta);color:var(--ink-2)}
+  .ctg-s{font-size:var(--t-meta);font-weight:500;color:var(--ink-2)}   /* A1482 : sous-titre de rangée, style « meta » */
   .ctg-w{flex:none;font-size:var(--t-meta);font-weight:500;color:var(--ink-2)}                                                                                                                                                     
   .ctg-n{flex:none;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
   .ctg-h{margin:8px 0 var(--gap-lie);padding:0 var(--card-pad);font-size:var(--t-body);font-weight:600;color:var(--ink-2)}   /* A1481 : l'intertitre de groupe de l'accueil (A1294, A1357) — il était en 12/700 à 4 px du bord */
@@ -3615,7 +3615,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ctg-nest{display:none;padding-left:16px;background:var(--amb)}
   html.zw1200 .ctg-nest{display:block}
   html.zw1200 .ctg-v2{display:none}
-  .ctg-v1 .ctg-row{column-gap:8px}
   .ctg-v1 .ctg-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}                                                                           
   .ctg-row[aria-current="true"]{background-color:var(--primary-soft)}
   .ctg-row[aria-current="true"] .ctg-l{color:var(--act)}
@@ -3966,7 +3965,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .su-l.su-l3.p1{font-weight:700}
   .su-row.su-hty>.su-ck,.su-row.su-hty>.su-ed{align-self:flex-start;margin-top:calc(var(--t-meta) * 1.3 + 2px)}
   .su-e{font-size:var(--t-meta);font-weight:700;color:var(--ink)}
-  .su-s{font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
+  .su-s{font-size:var(--t-meta);font-weight:500;color:var(--ink-2)}   /* A1482 : sous-titre de rangée, style « meta » */
   .su-late{color:var(--warn);font-weight:700}
                                                                                                                             
                                                          
@@ -3992,7 +3991,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   #suiviEdModal textarea{resize:vertical;line-height:1.45}
   .su-bar{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 16px}
   .su-gh{margin:16px 0 var(--gap-lie);padding:0 var(--card-pad);font-size:var(--t-body);font-weight:600;color:var(--ink-2)}.su-gh.p1{font-weight:800;color:var(--ink)}
-  .su-card{margin:0 0 12px;padding:4px var(--card-pad);border-radius:var(--r-3);background:var(--work)}
+  .su-card{margin:0 0 12px;padding:4px var(--card-pad)}   /* A1482 : la matière vient de la règle maîtresse de la carte */
   .su-card-h{display:flex;align-items:flex-start;gap:12px;padding:10px 0 6px}
   .su-card-h>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
                                                                                                                         
@@ -4161,10 +4160,21 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                            
                                                                                                                   
                                                                                                                    
-  .vi-card{margin:0 0 12px;padding:0 var(--card-pad);border:1px solid var(--line);border-radius:var(--r-3);background:var(--work)}
+  .vi-card{margin:0 0 12px;padding:0 var(--card-pad)}   /* A1482 : la matière vient de la règle maîtresse de la carte */
   .vi-row{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 0}
   .vi-nav{width:100%;margin:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
   .vi-nav:focus-visible{border-radius:var(--r-2)}
+  /* A1482 — LA RANGÉE DE LISTE, UN SEUL DESSIN dans les quatre lieux (accueil `.hc-row`, Bibliothèques `.ctg-row`, Suivi et
+     Veille et IA `.vi-nav`, Moi `.mm-row`). Mesuré avant (390 px) : icône de tête à 14, 16, 18 ou 20 px, texte à 42, 44, 51
+     ou 53 px du bord de la carte ; chevron à 14, 16 ou 18 px, gris --ink-2, encre pleine ou --ink-3 ; retrait droit 14, 15
+     ou 17 ; sous-titre en 12/400, 12/500 ou 12/600. Désormais : icône --row-ic dans une case --row-ic-w, chevron
+     --row-chev à l'encre décorative (--ink-3, le contrat), retrait droit --card-pad ; le sous-titre au style « meta »
+     (12/500) : `.ctg-s` et `.su-s` ci-dessous et plus haut. */
+  :is(.hc-row,.ctg-row,.vi-nav){padding-right:var(--card-pad)}
+  :is(.hc-ic,.ctg-ic,.mm-ic){flex:none;width:var(--row-ic-w);display:inline-flex;align-items:center;justify-content:center}
+  :is(.hc-ic,.ctg-ic,.mm-ic)>svg{width:var(--row-ic);height:var(--row-ic)}
+  :is(.dir-chev,.mm-chev){flex:none;display:inline-flex;color:var(--row-chev-c)}
+  :is(.dir-chev,.mm-chev)>svg{width:var(--row-chev);height:var(--row-chev)}
   .vi-card>*+*{border-top:1px solid var(--line)}
   .vi-val{flex:none;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
                                                                                                                       
@@ -8862,7 +8872,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .auth-stats-h{font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none;padding:0 var(--card-pad);margin:0 0 var(--gap-lie)}                    
                                                                                                                                                    
   .gh{display:flex;align-items:baseline;gap:8px}.gh>.gh-n{margin-left:auto;font-variant-numeric:tabular-nums}
-  .acct-zone .acct-card{box-shadow:none}
                                                                                                       
   .acct-list{padding:4px var(--card-pad);overflow:hidden}                                                                                  
   .acct-list>.mm-row.mm-row:first-child{margin-top:-4px;padding-top:10px}.acct-list>.mm-row.mm-row:last-child{margin-bottom:-4px;padding-bottom:10px}                                                                                             
@@ -9529,8 +9538,18 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ai-card h3{margin:0;font-size:var(--t-step);font-weight:800;line-height:1.2;flex:1}
   .ai-card .ai-top h3{min-width:0;overflow-wrap:anywhere;hyphens:auto}                                                                                                                                                                                                                         
                                                                                                         
-  .ai-card .ai-x{background:var(--amb-2);border:0;color:var(--ink);font-size:var(--t-step);line-height:1;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;margin:-8px -8px -8px 0;flex:none}                                                                                                                                                                                                                                                    
-  .ai-card .ai-x:hover{background:var(--amb-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong)}
+  .ai-card .ai-x,.popmenu.sheet .pm-x{background:var(--amb-2);border:0;color:var(--ink);font-size:var(--t-step);line-height:1;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;margin:-8px -8px -8px 0;flex:none}                                                                                                                                                                                                                                                    
+  .ai-card .ai-x:hover,.popmenu.sheet .pm-x:hover{background:var(--amb-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong)}
+  .popmenu.sheet .pm-x:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
+  /* A1483 : la croix du menu en feuille, sur la ligne du titre comme celle d'une fenêtre ; sans titre (le ⋯), seule au bord droit sous la poignée */
+  .popmenu.sheet .popmenu-head{display:flex;flex-wrap:wrap;align-items:center}
+  .popmenu.sheet .popmenu-head::before{flex:none;margin:4px calc(50% - 20px) 10px}
+  .popmenu.sheet .popmenu-head>*{flex:0 0 100%;order:4;min-width:0}
+  .popmenu.sheet .popmenu-head>.mm-back{order:1}
+  .popmenu.sheet .popmenu-head>.mm-title{flex:1 1 60%;order:2}
+  .popmenu.sheet .popmenu-head>.pm-x{flex:none;order:3;position:relative;margin:0 -8px 4px auto;cursor:pointer}
+  .popmenu.sheet .pm-x::after{content:"";position:absolute;inset:-2px}
+  .popmenu:not(.sheet) .pm-x{display:none}
   .ai-card p{font-size:var(--t-body);color:var(--ink-2);margin:0 0 10px;line-height:1.45}
                                                                                                                      
   .ai-card :is(p.st-hint,p.mem-section-h,p.danger-caption){font-size:var(--t-meta)}
@@ -9601,7 +9620,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                              
                                                                                           
   .ai-modal.page .ai-card{background:var(--amb)}
-  .ai-modal.page .ai-card h3,.hv-title{font-size:var(--t-val);font-weight:800;letter-spacing:-.02em;line-height:1.1}                                                                      
+  .ai-modal.page .ai-card h3,.hv-title{font-size:var(--t-val);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  .hv-title{font-size:28px}   /* A1482 : le titre d'un lieu au bureau, 28 comme celui de l'accueil (`.dir-sum .pg-ttl`, TEXTES « titre-lieu ») — Suivi, Moi, Bibliothèques étaient à 24 */                                                                      
   .ai-modal.page .ai-top{align-items:center;margin-bottom:12px}
   .ai-modal.page .ai-card .ai-x{width:40px;height:40px;margin:0;border-radius:50%;background:var(--work);border:0;box-shadow:none;color:var(--ink);font-size:var(--t-step)}
   .ai-modal.page .ai-card .ai-x:hover{background:var(--work);box-shadow:inset 0 0 0 1px var(--line-strong)}
@@ -10105,6 +10125,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                     
                                                                                               
     .ai-modal:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.bas):not(.sheet-full) .ai-card{max-width:none;width:100%;min-height:calc(100dvh / var(--zf,1));border-radius:0;margin:0;padding:calc(18px + var(--sat)) 16px calc(18px + env(safe-area-inset-bottom))}
+    .ai-modal:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.bas):not(.sheet-full):not(.page) .ai-card>.ai-top h3{font-size:var(--t-val);letter-spacing:-.02em;line-height:1.1}   /* A1482 : au téléphone, une fenêtre plein écran a le titre d'une page (24), comme `.ai-modal.page` — 13 d'entre elles le gardaient à 17,5 */
   }
                                                                                             
                                                                                                 
@@ -13571,7 +13592,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.55.5';
+const APP_VERSION='6.55.6';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -17015,7 +17036,7 @@ const VLE_SECS=[['regl','À régler'],['auto','Automatique'],['man','À la main'
 // La section d'un élément : celle que dit son réglage, sauf « À régler » — suivi, mais sans terme qui puisse partir.
 function veilleElSec(e){const m=veilleMode(e),t=veilleTermsOf(e)||[];if(m==='off')return 'off';if(t.length)return m;return m==='man'||veilleCause(e)?'regl':'auto';}
 function veilleElsStat(){const els=veilleEls(),n=Object.create(null);VLE_SECS.forEach(([k])=>{n[k]=0;});els.forEach(e=>{n[veilleElSec(e)]++;});return {tot:els.length,n,suivis:n.auto+n.man};}
-function veilleElsPorte(){const S=veilleElsStat(),chev=uiIcon('chev',16);
+function veilleElsPorte(){const S=veilleElsStat(),chev=rowChev();
   const sub=!S.tot?'Aucune aide ni aucun protocole validé à suivre':S.suivis+' suivi'+(S.suivis>1?'s':'')+' sur '+S.tot+(S.n.regl?` · <span class="su-late" aria-hidden="true">${pic('tri')}</span> ${S.n.regl} à régler`:'');
   return `<button type="button" class="vi-row vi-nav" data-iapg="els"><span class="vi-t"><span class="su-l">Éléments suivis</span><span class="su-s">${sub}</span></span>${chev}</button>`;}
 function veilleElSub(e,k){const t=veilleTermsOf(e)||[],c=veilleCause(e),lib=e.library?libName(e.library):'';
@@ -17027,7 +17048,7 @@ function veilleElsListHtml(){const q=txNorm(_vle.q||'').trim(),sel=_vle.sel,els=
   if(!els.length)return `<p class="hint">La veille suit les aides et les protocoles validés que vous pouvez modifier. Il n’y en a pas encore.</p>`;
   if(!vu.length)return `<p class="hint" role="status">Aucun élément ne contient « ${esc(_vle.q.trim())} ».</p>`;
   const lire=Object.create(null);if(!sel&&!veillePaused())veilleItems().forEach(it=>{if(veilleTab(it,'lire'))it.ents.forEach(x=>{lire[x.id]=(lire[x.id]||0)+1;});});
-  const ck=`<span class="vle-ck" aria-hidden="true">${uiIcon('check',13,{sw:3})}</span>`,chev=uiIcon('chev',16);
+  const ck=`<span class="vle-ck" aria-hidden="true">${uiIcon('check',13,{sw:3})}</span>`,chev=rowChev();
   return VLE_SECS.map(([k,l])=>{const L=vu.filter(e=>veilleElSec(e)===k);if(!L.length)return '';
     const rows=L.map(e=>{const id=esc(e.id),ti=esc(String(e.title||'').trim()||'Sans titre'),on=!!sel&&sel.has(e.id),n=lire[e.id]||0;
       return sel?`<button type="button" class="vi-row vi-nav vle-r${on?' on':''}" role="checkbox" aria-checked="${on}" data-vleck="${id}">${ck}<span class="vi-t"><span class="su-l">${ti}</span><span class="su-s">${veilleElSub(e,k)}</span></span></button>`
@@ -17790,7 +17811,7 @@ function apprViewHtml(){
   if(_ap.v==='his')return `<div class="ap-top"><button type="button" class="linkbtn" data-aphome>${uiIcon('chev',14,{cls:'ap-back'})}Apprendre</button><span class="su-s">Mes séances · ${appr.his.length}</span></div>`
     +(appr.his.length?`<div class="vi-card">${appr.his.slice().reverse().map(x=>`<div class="vi-row"><span class="vi-t"><span class="su-l">${esc(suiviEntTitle(x.el))}</span><span class="su-s">le ${suiviDay(x.at)}</span></span><span class="vi-val">${x.ok} sur ${x.n}</span></div>`).join('')}</div><p class="hint g-note">Le score est celui que vous vous êtes donné. Il reste sur cet appareil.</p>`
       :`<div class="empty"><b>Aucune séance</b>Une révision menée à son terme s’inscrit ici.</div>`);
-  const els=apprEls(),suj=apprSujet(),chev=uiIcon('chev',16);
+  const els=apprEls(),suj=apprSujet(),chev=rowChev();
   if(!els.length)return `<div class="empty"><b>Rien à réviser pour l’instant</b>La révision tire ses exercices du texte d’une aide ou d’un protocole validé : il en faut au moins un.</div>`;
   const mIa=apprModeIa(),casOn=apprCasOn(),hebdo=casOn?apprCasHebdo():[],nq=suj?Math.min(mIa?4:8,apprTirage(suj).length):0,h=suj?appr.his.filter(x=>x.el===suj.id).slice(-1)[0]:null;
   /* A951 — LE MODE DIT CE QU'IL DONNE, ET VIENT APRÈS « CETTE SEMAINE » (planche 13 ; amende A866). « Revue par l'IA ·
@@ -18691,25 +18712,25 @@ function iaDetHtml(){const tOn=k=>ia.on&&ia.t[k]===true,s=ia.srv,k=iaNiveau(ia);
     /* A893 : la lecture d'office — seulement IA branchée et « Lire une parution » allumé ; éteinte au départ ; son plafond. */
     +(iaSrvOn()&&tOn('lire')&&veilleActive()&&!iaEtabMax(iaEtab()).auto?`<div class="su-sub">Sans que vous le demandiez</div><div class="vi-card">${row('Lire d’office les nouvelles parutions','Réservé par votre établissement','')}</div>`:'')   /* A898 */
     +(iaSrvOn()&&tOn('lire')&&veilleActive()&&iaEtabMax(iaEtab()).auto?`<div class="su-sub">Sans que vous le demandiez</div><div class="vi-card">${row('Lire d’office les nouvelles parutions','Recommandations, méta-analyses, essais',swHtml(ia.auto.on,`data-iaauto="${ia.auto.on?'0':'1'}" aria-label="Lire d’office les nouvelles parutions"`))}`
-      +(ia.auto.on?`<button type="button" class="vi-row vi-nav" data-iaauton aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Au plus par jour</span><span class="su-s">${(iaAutoFait()?nb(iaAutoFait(),'lecture'):'aucune lecture')+' aujourd’hui'+(iaAutoSrv()?', tous appareils confondus':' sur cet appareil')}</span></span><span class="vi-val">${ia.auto.n}</span>${uiIcon('chev',16)}</button>`:'')
+      +(ia.auto.on?`<button type="button" class="vi-row vi-nav" data-iaauton aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Au plus par jour</span><span class="su-s">${(iaAutoFait()?nb(iaAutoFait(),'lecture'):'aucune lecture')+' aujourd’hui'+(iaAutoSrv()?', tous appareils confondus':' sur cet appareil')}</span></span><span class="vi-val">${ia.auto.n}</span>${rowChev()}</button>`:'')
       +`</div><p class="hint">${ia.auto.on?`Allumée\u00a0: le texte de l’élément concerné part chez ${esc(iaSoc(s.p))} sans geste de votre part, au plus ${ia.auto.n} fois par jour, comptées sur ${iaCleMots()}.`:`Éteinte. Allumée, chaque lecture est une demande à ${esc(iaNom(s.p))}, comptée sur ${iaCleMots()}.`} L’IA ne marque rien «\u00a0lu\u00a0» et n’écarte rien\u00a0: elle ajoute sa lecture sous la parution.</p>`:'')
     /* A897 : ce que le serveur fait app fermée. Avec un compte seulement. A947 : si la tâche n'est pas installée sur le
        serveur, la section NE S'AFFICHE PAS — « Pas installé sur le serveur » ne disait rien d'utile à qui ne peut rien y
        faire ; l'état se lit dans Administration › Règles (`admVjobHtml`). */
     +(Auth.signedIn()&&veilleActive()&&vjobDispo()?`<div class="su-sub">App fermée</div><div class="vi-card">`
-      +`<button type="button" class="vi-row vi-nav" data-iabg aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Chaque semaine</span><span class="su-s">${esc(IA_BG[ia.bg][2])}${ia.bg>1&&vjobTier()===1?' — pour l’instant sans lire':''}</span></span>${uiIcon('chev',16)}</button>`
+      +`<button type="button" class="vi-row vi-nav" data-iabg aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Chaque semaine</span><span class="su-s">${esc(IA_BG[ia.bg][2])}${ia.bg>1&&vjobTier()===1?' — pour l’instant sans lire':''}</span></span>${rowChev()}</button>`
       +`</div>`+(vjobDispo()?`<p class="hint">${ia.bg?'Le serveur de l’application garde la demande préparée\u00a0: vos mots de recherche'+(ia.bg>1?' et, pour lire, le texte de chaque élément suivi':'')+'. '+(ia.bg>1?'Il garde aussi les réponses de votre IA, quarante au plus, que l’application contrôle en les relisant. Ses lectures comptent dans vos lectures d’office du jour. ':'')+'Il s’arrête si aucun de vos appareils n’ouvre l’application pendant 60 jours.':'Éteint\u00a0: rien n’est cherché tant que l’application est fermée.'}${ia.bg<2&&!(iaSrvOn()&&ia.on&&ia.t.lire&&ia.auto.on)?' Pour faire lire app fermée, allumez «\u00a0Lire d’office les nouvelles parutions\u00a0».':''}</p>`:''):'')
-    +(iaSrvOn()?`<div class="su-sub">Limite</div><div class="vi-card"><button type="button" class="vi-row vi-nav" data-iacap aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Demandes par jour</span><span class="su-s">tous usages, tous vos appareils</span></span><span class="vi-val">${ia.cap}</span>${uiIcon('chev',16)}</button></div>`:'')
+    +(iaSrvOn()?`<div class="su-sub">Limite</div><div class="vi-card"><button type="button" class="vi-row vi-nav" data-iacap aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">Demandes par jour</span><span class="su-s">tous usages, tous vos appareils</span></span><span class="vi-val">${ia.cap}</span>${rowChev()}</button></div>`:'')
     /* A1399 (M11) : les quatre consignes derrière une seule rangée — elles se règlent une fois, et « D’origine » quatre
        fois de suite donnait au premier niveau l'allure d'un panneau de développeur. */
-    +`<div class="su-sub">Consignes</div><div class="vi-card"><button type="button" class="vi-row vi-nav" data-iapg="cons"><span class="vi-t"><span class="su-l">Une par usage</span></span><span class="vi-val">${iaConsVal()}</span>${uiIcon('chev',16)}</button></div>`
+    +`<div class="su-sub">Consignes</div><div class="vi-card"><button type="button" class="vi-row vi-nav" data-iapg="cons"><span class="vi-t"><span class="su-l">Une par usage</span></span><span class="vi-val">${iaConsVal()}</span>${rowChev()}</button></div>`
     +(iaSrvOn()&&ia.on?`<p class="hint">${k==='perso'?'Ces réglages ne sont ceux d’aucun niveau\u00a0: le niveau est «\u00a0Personnalisé\u00a0».':'Ces réglages sont ceux du niveau «\u00a0'+IA_NIV[k].nom+'\u00a0». En changer un fait passer le niveau à «\u00a0Personnalisé\u00a0».'}</p>`:'');}
 const iaConsVal=()=>{const n=Object.keys(IA_TASKS).filter(x=>ia.cons[x]).length;return n?nb(n,'personnalisée'):'d’origine';};
 function iaConsListHtml(){return ''
-  +`<div class="vi-card">${Object.keys(IA_TASKS).map(x=>`<button type="button" class="vi-row vi-nav" data-iaedit="${x}"><span class="vi-t"><span class="su-l">${esc(IA_TASKS[x].nom)}</span>${iaEtabCons(x)?'<span class="su-s">avec celle de votre établissement</span>':''}</span><span class="vi-val">${ia.cons[x]?'Personnalisée':'D’origine'}</span>${uiIcon('chev',16)}</button>`).join('')}</div>`
+  +`<div class="vi-card">${Object.keys(IA_TASKS).map(x=>`<button type="button" class="vi-row vi-nav" data-iaedit="${x}"><span class="vi-t"><span class="su-l">${esc(IA_TASKS[x].nom)}</span>${iaEtabCons(x)?'<span class="su-s">avec celle de votre établissement</span>':''}</span><span class="vi-val">${ia.cons[x]?'Personnalisée':'D’origine'}</span>${rowChev()}</button>`).join('')}</div>`
   +`<p class="hint">Ce que l’IA reçoit avant chaque demande, usage par usage. Les règles que l’application impose restent, quelle que soit la consigne.</p>`;}
 function iaSetHtml(){if(_iaPg==='det')return iaDetHtml();if(_iaPg==='cons')return iaConsListHtml();if(_iaPg==='conso'&&iaSrvOn())return iaConsoHtml();if(_iaPg==='veille'&&veilleActive())return veilleSetHtml();if(_iaPg==='els'&&veilleActive())return veilleElsHtml();_iaPg='root';
-  const vOn=veilleActive()&&!veillePaused(),rev=ia.rev!==false,s=ia.srv,chev=uiIcon('chev',16),niv=iaNiveau(ia),ck=`<span class="vi-ck" aria-hidden="true">${uiIcon('check',16,{sw:2.6})}</span>`;
+  const vOn=veilleActive()&&!veillePaused(),rev=ia.rev!==false,s=ia.srv,chev=rowChev(),niv=iaNiveau(ia),ck=`<span class="vi-ck" aria-hidden="true">${uiIcon('check',16,{sw:2.6})}</span>`;
   // A873 : la rangée qui dit COMMENT les demandes voyagent — branchée (et chez qui), ou par copier-coller
   const E=iaEtab(),persoOk=!E||(E.perso&&E.four.length>0);
   /* A898 : l'IA de l'établissement — rien à saisir. La rangée dit chez qui part la demande ; « Utiliser ma propre clé »
@@ -30334,7 +30355,7 @@ function openPickMenu(host,opts){
      icône (＋, ···, ⋮) ou d'un bouton qui dit autre chose (« Autre… », « Bloc après »), il garde son titre. Le contexte,
      les notices et le nom du menu pour les lecteurs d'écran (`aria-label`) ne bougent pas. */
   const titre=opts.title&&!(!sheet&&pickTitreRedit(opts.title,trigger))?opts.title:'';
-  menu.innerHTML=`<div class="popmenu-head">${opts.back?`<button type="button" class="mm-back" data-pickback>${uiIcon('back',16,{sw:2.4})}${esc(opts.back.label)}</button>`:''}${titre?`<h3 class="mm-title">${esc(titre)}</h3>`:''}${opts.ctx?`<p class="mm-ctxl">${esc(opts.ctx)}</p>`:''}${opts.head?`<div class="mm-ctx">${opts.head}</div>`:''}${opts.recherche||O.filter(o=>!o.head).length>(opts.seuilFiltre??8)?`<input class="catmenu-filter" type="text" placeholder="${esc(opts.placeholder||'Filtrer…')}" aria-label="${esc(opts.placeholder?opts.placeholder.replace(/…$/,''):'Filtrer '+(opts.aria||'les options').toLowerCase())}">`:''}</div>${opts.top||''}`
+  menu.innerHTML=`<div class="popmenu-head">${sheet?pmXHtml():''}${opts.back?`<button type="button" class="mm-back" data-pickback>${uiIcon('back',16,{sw:2.4})}${esc(opts.back.label)}</button>`:''}${titre?`<h3 class="mm-title">${esc(titre)}</h3>`:''}${opts.ctx?`<p class="mm-ctxl">${esc(opts.ctx)}</p>`:''}${opts.head?`<div class="mm-ctx">${opts.head}</div>`:''}${opts.recherche||O.filter(o=>!o.head).length>(opts.seuilFiltre??8)?`<input class="catmenu-filter" type="text" placeholder="${esc(opts.placeholder||'Filtrer…')}" aria-label="${esc(opts.placeholder?opts.placeholder.replace(/…$/,''):'Filtrer '+(opts.aria||'les options').toLowerCase())}">`:''}</div>${opts.top||''}`
     +(opts.recherche?`<div class="mm-res">${O.map(row).join('')}</div>`:O.map(row).join(''))   // A846 : la recherche réécrit cette zone
     +(opts.action?`<div class="catmenu-sep"></div><button type="button" class="catmenu-new">${uiIcon('plus',16,{sw:2.4})}${esc(opts.action.label)}</button>`:'')
     /* A752 : `create` — la rangée « ＋ Nouvelle … » se change SUR PLACE en champ « Nom · Créer » ; le menu reste ouvert
@@ -30409,6 +30430,7 @@ function openPickMenu(host,opts){
     if(opts.onClose)opts.onClose();};
   _pickClose=close;
   if(sheet)sheetDrag(menu,{tete:'.popmenu-head',fermer:()=>close(false)});   // A1478 : la poignée du menu en feuille tire
+  {const x=menu.querySelector('[data-pmx]');if(x)x.onclick=e=>{e.stopPropagation();close(true);};}   // A1483 : la croix du menu en feuille
   /* LE VOILE N'EST PAS « DEHORS » (A497, v5.56, signalé au téléphone : « cliquer à côté pour fermer clique sur
      l'item en dessous du grisé »). Fermer au `pointerdown` retirait le voile AVANT le `click` du même doigt, qui
      tombait alors sur la rangée d'accueil ou la carte que le voile couvrait — et l'ouvrait. Le `pointerdown` hors
@@ -30686,6 +30708,13 @@ function pinIcon(on){return '<svg width="18" height="18" viewBox="0 0 24 24" fil
 // opts (facultatif) : { sw: graisse du trait (défaut 2), cls: classe CSS (défaut 'tic' ; ''
 // pour aucune, ou 'chev' pour les chevrons de cartes stylés à part). TOUTE icône répétée dans
 // les gabarits doit venir d'ICI — un doublon inline finit par diverger (taille, graisse, dessin).
+/* A1482 — LE CHEVRON D'UNE RANGÉE, UN SEUL : sa taille et son encre sont des tokens de la rangée de liste (`--row-chev`,
+   `--row-chev-c`), lus par la règle de `.mm-chev` et `.dir-chev`. Quatre tailles (14, 16, 18) et trois encres vivaient ici, en arguments. */
+/* A1483 — LA CROIX D'UN MENU EN FEUILLE (choix de l'auteur, 20/12/2026 : « croix partout ») : la feuille du bas qu'est un
+   menu (Trier, Type, Catégorie, Gérer…, le ⋯) porte la même croix ronde que la fenêtre en feuille (`.ai-card .ai-x`,
+   A1468), en haut à droite de sa tête. Tirer, toucher le voile et choisir une ligne ferment toujours. */
+function pmXHtml(){return `<button type="button" class="pm-x" data-pmx aria-label="Fermer">${uiIcon('x',14)}</button>`;}
+function rowChev(){return `<span class="mm-chev" aria-hidden="true">${uiIcon('chev',14)}</span>`;}
 function uiIcon(name,size,opts){opts=opts||{};const P={
   home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',   // A606 : l'onglet « Accueil »
   tune:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
@@ -46309,7 +46338,7 @@ function linkSharedCardHtml(locked){const sp=linkShared();if(!sp)return '';
 let _linkDevs=null;
 function linkDevIcon(lbl){lbl=String(lbl||'');return /iPad/.test(lbl)?'tablet':/iPhone|Android/.test(lbl)?'phone':'monitor';}
 function linkLeftTxt(ms){const t=Math.round(ms/60000),h=Math.floor(t/60),m=t%60;return h?h+'\u00a0h'+(m?' '+String(m).padStart(2,'0'):''):m+'\u00a0min';}
-function linkDevsHtml(){const chev=`<span class="mm-chev" aria-hidden="true">${uiIcon('chev',18)}</span>`,L=_linkDevs,now=Date.now();
+function linkDevsHtml(){const chev=rowChev(),L=_linkDevs,now=Date.now();
   const rows=Array.isArray(L)?L.map(d=>{const e=Date.parse(d.ends_at),soon=e-now<=3600000;
       const dd=linkDayPfx(e,now);   // A661
       return menuRowHtml({label:d.label||'Appareil',sub:(soon?'△ ':'')+'jusqu’à '+dd+fmtHM(e)+' · '+(soon?'dans ':'reste ')+linkLeftTxt(Math.max(0,e-now)),
@@ -46629,7 +46658,7 @@ function admTodo(){const D=_admD;if(!D)return [];
   return admPendingAcc().map(u=>({k:'acc',u,t:admT(u)})).concat((D.reqs||[]).map(q=>({k:'lib',q,t:admT(q)}))).sort((a,b)=>a.t.localeCompare(b.t));}
 function admDate(t){const d=new Date(t);if(!t||isNaN(d))return '';
   return d.toLocaleDateString('fr-FR',d.getFullYear()===new Date().getFullYear()?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'numeric'});}
-const admChev=()=>`<span class="mm-chev" aria-hidden="true">${uiIcon('chev',18)}</span>`;
+const admChev=()=>rowChev();
 const admN=(n,on)=>n?`<span class="adm-n${on?' on':''}">${esc(String(n))}</span>`:'';
 const admSh=(l,n,on,small)=>`<h4 class="adm-sh gh"><span>${esc(l)}</span>${small?`<small>${esc(small)}</small>`:''}${n?`<span class="gh-n${on?' on':''}">${esc(String(n))}</span>`:''}</h4>`;   // A1294 : le compte nu à droite (A1291 § 6) ; la pastille `.adm-n` reste aux onglets
 const admBackHtml=(l,sec)=>`<button type="button" class="adm-back" data-admgo="${sec}" data-admk="back">${uiIcon('chev',18)}${esc(l)}</button>`;
@@ -47223,7 +47252,7 @@ function meAcctStHtml(){const st=myAccountStatus==='pending'?'En attente de vali
 // La rangée « Connecter un appareil » suit la liste des appareils, relue en asynchrone (`Link.loadDevs` ne repeint que `#lkDevs`).
 const meLinkTxt=()=>{const n=Array.isArray(_linkDevs)?_linkDevs.length:0;return n?n+' en cours':'';};   // A990 : une ligne — les fins de garde se lisent dans la page
 function meLinkN(){const r=document.querySelector(':is(#meView,#authBody,#meNav) [data-mesec="link"] .me-v');if(r)r.textContent=meLinkTxt();}
-function meRootHtml(body){const chev=`<span class="mm-chev" aria-hidden="true">${uiIcon('chev',18)}</span>`,si=Auth.signedIn(),sh=linkShared(),u=Auth.user()||{};
+function meRootHtml(body){const chev=rowChev(),si=Auth.signedIn(),sh=linkShared(),u=Auth.user()||{};
   const a=k=>!!body.querySelector(':scope>[data-ms~="'+k+'"]');
   const row=(k,label,val,attrs)=>menuRowHtml({label,attrs:attrs||`data-mesec="${k}"`,tail:`<span class="me-v">${esc(val||'')}</span>`+chev});
   const grp=rows=>rows?`<div class="acct-zone me-grp"><div class="acct-card acct-list">${rows}</div></div>`:'';
@@ -47517,7 +47546,7 @@ function renderAuthAccount(body,u,doOut){
 function acctLibsHtml(){
   const cnt=id=>(fiches||[]).filter(f=>!f.deletedAt&&(f.library||null)===id).length+(protocols||[]).filter(x=>!x.deletedAt&&(x.library||null)===id).length;
   const n=v=>`${v} élément${v>1?'s':''}`;
-  const chev=`<span class="mm-chev" aria-hidden="true">${uiIcon('chev',18)}</span>`;
+  const chev=rowChev();
   const rows=[menuRowHtml({label:'Perso',sub:'vous seul · '+n(cnt(null)),ic:uiIcon('user',20),inert:true})]
     .concat(sortedLibraries().map(l=>{const admin=l.role==='admin'||myIsAppAdmin;
       /* A721 (amende A364) : la rangée d'une bibliothèque qu'on N'ADMINISTRE PAS n'est plus inerte — elle mène à
@@ -48393,7 +48422,7 @@ function mmRowHtml(r,i){
   if(r.head)return `<div class="mm-head" role="presentation">${esc(r.head)}</div>`;
   if(r.note)return `<p class="mm-ro" role="note">${uiIcon('lock',13)}${esc(r.note)}</p>`;
   return menuRowHtml({label:r.label,sub:r.sub,ic:r.ic||'',danger:r.danger,disabled:r.disabled,
-    attrs:`role="menuitem" data-mmi="${i}"`,tail:r.fold?`<span class="mm-chev" aria-hidden="true">${uiIcon('chev',16)}</span>`:''});}
+    attrs:`role="menuitem" data-mmi="${i}"`,tail:r.fold?rowChev():''});}
 let _moreVeil=null;
 function openMoreMenu(){
   if(!_moreRows)return;
@@ -48410,7 +48439,8 @@ function openMoreMenu(){
   if(_moreVeil&&_moreVeil.classList.contains('sheet')!==sheet){_moreVeil.remove();_moreVeil=null;}
   if(!_moreVeil){_moreVeil=document.createElement('div');_moreVeil.className='popmenu-veil '+(sheet?'sheet':'anchor');
     if(sheet){document.body.insertBefore(_moreVeil,moreMenuEl);sheetVeil(_moreVeil);}else document.body.appendChild(_moreVeil);}   // A1480
-  moreMenuEl.innerHTML=(sheet?'<div class="popmenu-head" role="presentation"></div>':'')+shown.map(mmRowHtml).join('');
+  moreMenuEl.innerHTML=(sheet?'<div class="popmenu-head">'+pmXHtml()+'</div>':'')+shown.map(mmRowHtml).join('');
+  {const x=moreMenuEl.querySelector('[data-pmx]');if(x)x.onclick=e=>{e.stopPropagation();closeMoreMenu();try{hdrMoreBtn.focus({preventScroll:true});}catch(_){}};}   // A1483
   moreMenuEl.querySelectorAll('[data-mmi]').forEach(b=>b.onclick=e=>{
     const r=shown[+b.dataset.mmi];
     if(!r||r.disabled)return;

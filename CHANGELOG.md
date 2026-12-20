@@ -1,5 +1,28 @@
 # Journal des modifications
 
+## [6.55.6] — 2026-12-20
+Un rôle, un dessin : les cartes, les rangées de liste, les sous-titres et les titres ont chacun une seule forme, écrite
+au contrat de design ; toute feuille du bas a sa croix (A1482-A1483, `docs/decisions/lot-v6-55-6.md`). Rien à faire sur
+le serveur ; rien ne change dans le modèle.
+
+- **La carte** : quatre dessins coexistaient (sans filet sur l'accueil, avec filet et ombre aux Bibliothèques, filet
+  sans ombre dans Moi, sans filet dans Suivi, filet d'une autre teinte dans Veille et IA). Toutes ont maintenant le
+  même fond, le même filet, le rayon de 14 et l'ombre le jour. `.su-card` et `.vi-card` entrent dans la règle maîtresse.
+- **La rangée de liste** devient un composant du contrat (`rangee-liste`) : icône de tête 18 px dans une case de 24,
+  texte au même bord partout, chevron 14 px à l'encre décorative, même retrait droit. Avant : chevrons de 14, 16 et
+  18 px en trois encres, icônes de 14 à 20 px.
+- **Le sous-titre d'une rangée** est au style « meta » (12, graisse 500) partout ; il était en 400, 500 ou 600 selon
+  le lieu.
+- **Titres** : au bureau, le titre de chaque lieu est à 28 comme celui de l'accueil (24 ailleurs) ; au téléphone,
+  toute fenêtre plein écran a le titre d'une page (24), plus 17,5 pour treize d'entre elles.
+- **La croix** (décision de l'auteur, « Croix partout ») : les menus en feuille (Trier, Type, Catégorie, « Gérer… »,
+  le ⋯ d'une aide) portent la même croix ronde que les fenêtres, sur la ligne du titre, au-dessus des rangées. Ils se
+  ferment toujours aussi en tirant la poignée ou en touchant le voile.
+- **Témoin ajouté** (`audit-doctrine`, A1482) : à 390 px clair et sombre et à 1 280 px, il parcourt les quatre lieux
+  et Moi et exige une seule valeur par rôle (carte, chevron, icône, bord du texte, sous-titre, titres, croix) ; éprouvé
+  capable d'échouer. Le témoin d'A537 suit (le groupe compact a la matière de la carte).
+- **Non vérifié** sur iPhone ni sous WebKit (absent du poste) ; la CI joue WebKit.
+
 ## [6.55.5] — 2026-12-19
 Un seul dessin d'intertitre de groupe dans les quatre lieux (A1481, `docs/decisions/lot-v6-55-5.md`). Rien à faire sur
 le serveur ; rien ne change dans le modèle.
@@ -335,16 +358,3 @@ sur le serveur ; aucun champ ne part (un champ `grp` s'ajoute).
   par `migrate`) ; `audit-prompt` (le prompt décrit les groupes, sa forme passe `migrate`) ; section « CHAPEAU »
   d'`audit-doctrine` tenue (les gestes à retenir restent au-dessus de « Démarrer » à 390 × 844).
 - **Non vérifié** : WebKit (absent du poste), un vrai iPhone ; la CI joue WebKit.
-## [6.45.10] — 2026-12-16
-La veille ne perd plus de parutions quand on ajoute un protocole ou une aide (A1304,
-`docs/decisions/lot-v6-45-10.md`). Rien à faire sur le serveur ; aucun champ du modèle ne change.
-
-- **Bug corrigé** : ajouter un élément à une bibliothèque pouvait faire disparaître les parutions d'un protocole
-  qu'on n'avait pas touché. Quand deux éléments trouvaient le même terme MeSH, la borne « voisin » le retirait aux
-  DEUX : aucun ne le suivait plus, et la recherche du protocole existant changeait.
-- **Désormais** : un même terme reste à l'élément qui le suit depuis le plus longtemps ; le nouveau dit « déjà suivi
-  par … ». Un terme plus large que celui d'un voisin s'efface toujours (découpage d'A1044 inchangé). Les éléments
-  déjà touchés retrouvent leur terme à la prochaine lecture de la veille.
-- **Bug corrigé** : une parution lue, à confronter, écartée ou mise en avant ne disparaît plus quand la recherche de
-  son élément change ; elle reste citée (20 au plus), comme celles de la HAS et de la SFMU.
-

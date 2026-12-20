@@ -141,6 +141,7 @@
   --btn-r:var(--r-3);--btn-bg:var(--work);--btn-bd:var(--work-line);--btn-sh:var(--shadow-work);--btn-fw:700;--btn-h:44px;--btn-h-s:40px;--btn-px:16px;
   --ic-stroke:1.75px;--tag-r:var(--r-1);--tag-fw:700;--tag-px:8px;--chip-r:999px;--chip-bg:var(--work);--chip-bd:var(--ctl-line);--chip-h:32px;--chip-fw:600;
   --seg-r:var(--r-3);--seg-pill-bg:var(--work);--seg-pill-r:var(--r-1);--menu-row-r:8px;
+  --row-ic:18px;--row-ic-w:24px;--row-chev:14px;--row-chev-c:var(--ink-3);
   --card-r:var(--r-4);--card-bg:var(--work);--card-bd:var(--work-line);--card-sh:var(--shadow-work);
   --sheet-r:14px;--sheet-bg:var(--work);--sheet-sh:var(--shadow-dlg);--sheet-pad:20px;
   --notice-r:var(--r-4);
