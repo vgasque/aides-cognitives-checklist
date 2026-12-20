@@ -15,8 +15,10 @@ faire sur le serveur ; rien ne change dans le modèle (`appr.mode` garde sa clé
   d'un cas clinique ; basculer réécrit le compte de chaque élément sans fermer la feuille.
 - **Les cas cliniques** ne dépendent plus d'un mode de la page, seulement de leur interrupteur dans Veille et IA. La
   note au pied le rappelle.
+- **L'étiquette « IA »** (grise) au bout de ce qui passe par votre IA : la rangée « Questions de votre IA », chaque cas
+  de la semaine, « Un autre cas clinique » ; jamais « Exercices du texte » (A1485, la planche C).
 - **Purgés** : le segmenté, sa seconde ligne de libellé (`.seg-sub`) et ses règles.
-- **Témoins** (`audit-doctrine`) : la section A951-A953 réécrite pour A1484 ; A866, A878 et A891 mis au niveau.
+- **Témoins** (`audit-doctrine`) : la section A951-A953 réécrite pour A1484 et A1485 ; A866, A878 et A891 mis au niveau.
 - **Non vérifié** sur iPhone ni sous WebKit (absent du poste) ; la CI joue WebKit.
 
 ## [6.55.6] — 2026-12-20

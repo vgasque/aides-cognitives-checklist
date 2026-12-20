@@ -50,3 +50,23 @@ paraissent, et reste un second verrou figé).
 **Vérifié.** `audit-doctrine` : la section A951-A953 réécrite (A1484 : pas de segmenté, deux rangées fixes dans
 l'ordre, cas présents en façon « sans IA », feuille « Sans IA · Avec votre IA » qui réécrit ses comptes et reste
 ouverte, focus) ; A878, A866, A891 mis au niveau (les cas ne disparaissent plus avec la façon).
+
+## A1485 — L'étiquette « IA » sur ce qui passe par votre IA
+
+**Constat (retour de l'auteur, 20/12/2026).** La planche C de l'audit portait une étiquette « IA » au bout du nom de
+chaque rangée qui passe par l'IA ; la v6.56.0 l'avait laissée de côté, les mots seuls (« de votre IA ») devant
+suffire. Ils ne suffisent pas d'un coup d'œil : l'étiquette se repère avant de se lire, et c'est elle qui tient la
+garantie promise par A1484 (« chaque rangée qui passe par l'IA le dit »).
+
+**Décision.** `apprIaTag` (`.ap-ia`, « IA ») au bout du nom de la rangée « Questions de votre IA » / « Questions
+ouvertes », de chaque cas de la semaine et de « Un (autre) cas clinique » ; jamais sur « Exercices du texte » ni sur la
+rangée unique « Révision · … ». **Grise** (`--amb-2`, `--ink-2`), pas bleue comme sur la planche : c'est une
+provenance, pas une action (règle 8). Le lecteur d'écran entend « passe par votre IA ».
+
+**IA non branchée.** Rien de neuf : sans IA permise (Veille et IA éteinte, ou « Relire ma réponse » et « Cas clinique »
+coupés), la page n'a ni la seconde rangée, ni les cas, ni l'étiquette — l'écran « Révision · titre » d'avant. Avec
+l'IA par copier-coller (rien de branché), « Questions ouvertes » et les cas restent, étiquetés, l'IA y passant par le
+presse-papiers.
+
+**Vérifié.** `audit-doctrine`, section A951-A953-A1484 : l'étiquette sur la rangée « ia » et sur chaque cas, absente
+de « Exercices du texte ».
