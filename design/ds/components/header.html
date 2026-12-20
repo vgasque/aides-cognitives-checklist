@@ -172,6 +172,7 @@
   --btn-r:var(--r-3);--btn-bg:var(--work);--btn-bd:var(--work-line);--btn-sh:var(--shadow-work);--btn-fw:700;--btn-h:44px;--btn-h-s:40px;--btn-px:16px;
   --ic-stroke:1.75px;--tag-r:var(--r-1);--tag-fw:700;--tag-px:8px;--chip-r:999px;--chip-bg:var(--work);--chip-bd:var(--ctl-line);--chip-h:32px;--chip-fw:600;
   --seg-r:var(--r-3);--seg-pill-bg:var(--work);--seg-pill-r:var(--r-1);--menu-row-r:8px;
+  --row-ic:18px;--row-ic-w:24px;--row-chev:14px;--row-chev-c:var(--ink-3);
   --card-r:var(--r-4);--card-bg:var(--work);--card-bd:var(--work-line);--card-sh:var(--shadow-work);
   --sheet-r:14px;--sheet-bg:var(--work);--sheet-sh:var(--shadow-dlg);--sheet-pad:20px;
   --notice-r:var(--r-4);
@@ -1132,7 +1133,6 @@
                                                                                                                     
                                                                                                                              
                                                                                                                               
-  #meIaPage .vi-card{border-color:var(--work-line)}
   #meIaPage p.hint,p.g-note{margin:4px 0 14px;padding:0 var(--card-pad);font-size:var(--t-meta);line-height:1.45;color:var(--ink-2)}                                                                                               
   [data-theme="dark"] .sv-lieu{background:var(--work);box-shadow:inset 0 0 0 1px var(--line-strong)}
   [data-theme="dark"] .sv-lieu .seg-pill{background:var(--sys-hi);border-color:var(--work-line)}
@@ -2533,7 +2533,7 @@
   /* A1470 (A4 de l'audit 5) — LA RÈGLE MAÎTRESSE DE LA CARTE : la matière de travail (fond, filet, rayon, ombre) n'est
      plus recopiée dans 40 règles ; chaque porteur est nommé ici et sa règle ne garde que sa géométrie. Une carte
      neuve s'ajoute à cette liste (`check-composants`, COMPOSANTS.carte.maitre). */
-  .eso-grp,.att-more,.coll-head,.sel-bar,.dir-book .dir-grid,.ctg-book,.hdr-hist,body.view-home #hdrNew,.conf-block.fold-card,.pre-flow,.ref-tocwrap>.ref-toc,.ref-main .md-body,.ed-ident,.esl-grp,.opt,body.view-read .read-side .rt-gl,.sess-join,.sess-row,.sess-grp,.last-sess,.blk,.ed-forget,.ed-card,.le-grp,.ov-block,.pre-rows,.acct-card,.set-row,.set-grp,.adm-kpi,.stg-card,.ai-modal.page .cm-list,.rv-gs,.imp-grp,.imp-dcard,.etab-lh,.etab-l,body.view-pedit .md-ed.etab .md-ppane,.mi-acts,:is(.rt-dock.cd,.cdv) :is(.tmcard,.gst){background:var(--card-bg);border:1px solid var(--card-bd);border-radius:var(--card-r);box-shadow:var(--card-sh)}
+  .eso-grp,.att-more,.coll-head,.sel-bar,.dir-book .dir-grid,.ctg-book,.hdr-hist,body.view-home #hdrNew,.conf-block.fold-card,.pre-flow,.ref-tocwrap>.ref-toc,.ref-main .md-body,.ed-ident,.esl-grp,.opt,body.view-read .read-side .rt-gl,.sess-join,.sess-row,.sess-grp,.last-sess,.blk,.ed-forget,.ed-card,.le-grp,.ov-block,.pre-rows,.acct-card,.su-card,.vi-card,.set-row,.set-grp,.adm-kpi,.stg-card,.ai-modal.page .cm-list,.rv-gs,.imp-grp,.imp-dcard,.etab-lh,.etab-l,body.view-pedit .md-ed.etab .md-ppane,.mi-acts,:is(.rt-dock.cd,.cdv) :is(.tmcard,.gst){background:var(--card-bg);border:1px solid var(--card-bd);border-radius:var(--card-r);box-shadow:var(--card-sh)}
   .eso-nav{display:flex;flex-direction:column;gap:12px;margin:0 0 12px}                                                           
   .eso-grp{overflow:clip}
                                                                                                                        
@@ -2982,7 +2982,7 @@
   .dir-row.has-av{grid-template-columns:auto minmax(0,1fr) auto;column-gap:14px}
   .dir-row.has-av.selm{column-gap:8px}
   .dir-row.has-av:not(.selm) .dir-cat .cat-dot{display:none}
-  .dir-book .dir-grid{border:0;box-shadow:none}
+  .dir-book.pinned .dir-grid,.hc-ctiles .dir-grid{border:0;box-shadow:none}   /* A1482 : seuls les groupes de tuiles sont transparents ; la carte de l'accueil porte filet et ombre comme toute carte (A1334, A1470) */
   .dir-book .dir-row{min-height:52px;padding:8px 8px 8px 16px;border-bottom:0;
     background-image:linear-gradient(var(--line),var(--line));background-repeat:no-repeat;
     background-position:right 16px bottom;background-size:calc(100% - 32px) 1px}
@@ -3155,7 +3155,7 @@
   .ctg-ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;color:var(--act)}
   .ctg-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
   .ctg-l{font-size:var(--t-item);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .ctg-s{font-size:var(--t-meta);color:var(--ink-2)}
+  .ctg-s{font-size:var(--t-meta);font-weight:500;color:var(--ink-2)}   /* A1482 : sous-titre de rangée, style « meta » */
   .ctg-w{flex:none;font-size:var(--t-meta);font-weight:500;color:var(--ink-2)}                                                                                                                                                     
   .ctg-n{flex:none;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
   .ctg-h{margin:8px 0 var(--gap-lie);padding:0 var(--card-pad);font-size:var(--t-body);font-weight:600;color:var(--ink-2)}   /* A1481 : l'intertitre de groupe de l'accueil (A1294, A1357) — il était en 12/700 à 4 px du bord */
@@ -3206,7 +3206,6 @@
   .ctg-nest{display:none;padding-left:16px;background:var(--amb)}
   html.zw1200 .ctg-nest{display:block}
   html.zw1200 .ctg-v2{display:none}
-  .ctg-v1 .ctg-row{column-gap:8px}
   .ctg-v1 .ctg-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}                                                                           
   .ctg-row[aria-current="true"]{background-color:var(--primary-soft)}
   .ctg-row[aria-current="true"] .ctg-l{color:var(--act)}
@@ -3557,7 +3556,7 @@
   .su-l.su-l3.p1{font-weight:700}
   .su-row.su-hty>.su-ck,.su-row.su-hty>.su-ed{align-self:flex-start;margin-top:calc(var(--t-meta) * 1.3 + 2px)}
   .su-e{font-size:var(--t-meta);font-weight:700;color:var(--ink)}
-  .su-s{font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
+  .su-s{font-size:var(--t-meta);font-weight:500;color:var(--ink-2)}   /* A1482 : sous-titre de rangée, style « meta » */
   .su-late{color:var(--warn);font-weight:700}
                                                                                                                             
                                                          
@@ -3583,7 +3582,7 @@
   #suiviEdModal textarea{resize:vertical;line-height:1.45}
   .su-bar{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 16px}
   .su-gh{margin:16px 0 var(--gap-lie);padding:0 var(--card-pad);font-size:var(--t-body);font-weight:600;color:var(--ink-2)}.su-gh.p1{font-weight:800;color:var(--ink)}
-  .su-card{margin:0 0 12px;padding:4px var(--card-pad);border-radius:var(--r-3);background:var(--work)}
+  .su-card{margin:0 0 12px;padding:4px var(--card-pad)}   /* A1482 : la matière vient de la règle maîtresse de la carte */
   .su-card-h{display:flex;align-items:flex-start;gap:12px;padding:10px 0 6px}
   .su-card-h>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
                                                                                                                         
@@ -3752,10 +3751,21 @@
                                                                                                                            
                                                                                                                   
                                                                                                                    
-  .vi-card{margin:0 0 12px;padding:0 var(--card-pad);border:1px solid var(--line);border-radius:var(--r-3);background:var(--work)}
+  .vi-card{margin:0 0 12px;padding:0 var(--card-pad)}   /* A1482 : la matière vient de la règle maîtresse de la carte */
   .vi-row{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 0}
   .vi-nav{width:100%;margin:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
   .vi-nav:focus-visible{border-radius:var(--r-2)}
+  /* A1482 — LA RANGÉE DE LISTE, UN SEUL DESSIN dans les quatre lieux (accueil `.hc-row`, Bibliothèques `.ctg-row`, Suivi et
+     Veille et IA `.vi-nav`, Moi `.mm-row`). Mesuré avant (390 px) : icône de tête à 14, 16, 18 ou 20 px, texte à 42, 44, 51
+     ou 53 px du bord de la carte ; chevron à 14, 16 ou 18 px, gris --ink-2, encre pleine ou --ink-3 ; retrait droit 14, 15
+     ou 17 ; sous-titre en 12/400, 12/500 ou 12/600. Désormais : icône --row-ic dans une case --row-ic-w, chevron
+     --row-chev à l'encre décorative (--ink-3, le contrat), retrait droit --card-pad ; le sous-titre au style « meta »
+     (12/500) : `.ctg-s` et `.su-s` ci-dessous et plus haut. */
+  :is(.hc-row,.ctg-row,.vi-nav){padding-right:var(--card-pad)}
+  :is(.hc-ic,.ctg-ic,.mm-ic){flex:none;width:var(--row-ic-w);display:inline-flex;align-items:center;justify-content:center}
+  :is(.hc-ic,.ctg-ic,.mm-ic)>svg{width:var(--row-ic);height:var(--row-ic)}
+  :is(.dir-chev,.mm-chev){flex:none;display:inline-flex;color:var(--row-chev-c)}
+  :is(.dir-chev,.mm-chev)>svg{width:var(--row-chev);height:var(--row-chev)}
   .vi-card>*+*{border-top:1px solid var(--line)}
   .vi-val{flex:none;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}
                                                                                                                       
@@ -8453,7 +8463,6 @@
   .auth-stats-h{font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none;padding:0 var(--card-pad);margin:0 0 var(--gap-lie)}                    
                                                                                                                                                    
   .gh{display:flex;align-items:baseline;gap:8px}.gh>.gh-n{margin-left:auto;font-variant-numeric:tabular-nums}
-  .acct-zone .acct-card{box-shadow:none}
                                                                                                       
   .acct-list{padding:4px var(--card-pad);overflow:hidden}                                                                                  
   .acct-list>.mm-row.mm-row:first-child{margin-top:-4px;padding-top:10px}.acct-list>.mm-row.mm-row:last-child{margin-bottom:-4px;padding-bottom:10px}                                                                                             
@@ -9120,8 +9129,18 @@
   .ai-card h3{margin:0;font-size:var(--t-step);font-weight:800;line-height:1.2;flex:1}
   .ai-card .ai-top h3{min-width:0;overflow-wrap:anywhere;hyphens:auto}                                                                                                                                                                                                                         
                                                                                                         
-  .ai-card .ai-x{background:var(--amb-2);border:0;color:var(--ink);font-size:var(--t-step);line-height:1;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;margin:-8px -8px -8px 0;flex:none}                                                                                                                                                                                                                                                    
-  .ai-card .ai-x:hover{background:var(--amb-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong)}
+  .ai-card .ai-x,.popmenu.sheet .pm-x{background:var(--amb-2);border:0;color:var(--ink);font-size:var(--t-step);line-height:1;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;margin:-8px -8px -8px 0;flex:none}                                                                                                                                                                                                                                                    
+  .ai-card .ai-x:hover,.popmenu.sheet .pm-x:hover{background:var(--amb-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong)}
+  .popmenu.sheet .pm-x:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
+  /* A1483 : la croix du menu en feuille, sur la ligne du titre comme celle d'une fenêtre ; sans titre (le ⋯), seule au bord droit sous la poignée */
+  .popmenu.sheet .popmenu-head{display:flex;flex-wrap:wrap;align-items:center}
+  .popmenu.sheet .popmenu-head::before{flex:none;margin:4px calc(50% - 20px) 10px}
+  .popmenu.sheet .popmenu-head>*{flex:0 0 100%;order:4;min-width:0}
+  .popmenu.sheet .popmenu-head>.mm-back{order:1}
+  .popmenu.sheet .popmenu-head>.mm-title{flex:1 1 60%;order:2}
+  .popmenu.sheet .popmenu-head>.pm-x{flex:none;order:3;position:relative;margin:0 -8px 4px auto;cursor:pointer}
+  .popmenu.sheet .pm-x::after{content:"";position:absolute;inset:-2px}
+  .popmenu:not(.sheet) .pm-x{display:none}
   .ai-card p{font-size:var(--t-body);color:var(--ink-2);margin:0 0 10px;line-height:1.45}
                                                                                                                      
   .ai-card :is(p.st-hint,p.mem-section-h,p.danger-caption){font-size:var(--t-meta)}
@@ -9192,7 +9211,8 @@
                                                                                                              
                                                                                           
   .ai-modal.page .ai-card{background:var(--amb)}
-  .ai-modal.page .ai-card h3,.hv-title{font-size:var(--t-val);font-weight:800;letter-spacing:-.02em;line-height:1.1}                                                                      
+  .ai-modal.page .ai-card h3,.hv-title{font-size:var(--t-val);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  .hv-title{font-size:28px}   /* A1482 : le titre d'un lieu au bureau, 28 comme celui de l'accueil (`.dir-sum .pg-ttl`, TEXTES « titre-lieu ») — Suivi, Moi, Bibliothèques étaient à 24 */                                                                      
   .ai-modal.page .ai-top{align-items:center;margin-bottom:12px}
   .ai-modal.page .ai-card .ai-x{width:40px;height:40px;margin:0;border-radius:50%;background:var(--work);border:0;box-shadow:none;color:var(--ink);font-size:var(--t-step)}
   .ai-modal.page .ai-card .ai-x:hover{background:var(--work);box-shadow:inset 0 0 0 1px var(--line-strong)}
@@ -9696,6 +9716,7 @@
                                                                                                     
                                                                                               
     .ai-modal:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.bas):not(.sheet-full) .ai-card{max-width:none;width:100%;min-height:calc(100dvh / var(--zf,1));border-radius:0;margin:0;padding:calc(18px + var(--sat)) 16px calc(18px + env(safe-area-inset-bottom))}
+    .ai-modal:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.bas):not(.sheet-full):not(.page) .ai-card>.ai-top h3{font-size:var(--t-val);letter-spacing:-.02em;line-height:1.1}   /* A1482 : au téléphone, une fenêtre plein écran a le titre d'une page (24), comme `.ai-modal.page` — 13 d'entre elles le gardaient à 17,5 */
   }
                                                                                             
                                                                                                 

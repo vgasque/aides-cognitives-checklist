@@ -10643,7 +10643,7 @@ await sec('Accueil · A537 compacte Natif, tuiles d\'accès direct, Affichage al
         cat:!!document.querySelector('.dir-book.pinned .dir-cat')&&getComputedStyle(document.querySelector('.dir-book.pinned .dir-cat')).display,
         aff:a&&s&&a.offsetParent&&s.offsetParent?Math.abs(a.getBoundingClientRect().top-s.getBoundingClientRect().top):null};});
     t(`A537 · ${W} px : compacte à hauteur fixe ${haut} px, titre sur une ligne`,r.h.length===1&&r.h[0]===haut&&r.titre1,JSON.stringify(r));
-    t(`A537 · ${W} px : compacte au dessin Natif (« Protocole » en minuscules, groupe sans bord)`,r.maj==='none'&&r.bord==='0px',JSON.stringify(r));
+    t(`A537 · ${W} px : compacte au dessin Natif (« Protocole » en minuscules, groupe au dessin de la carte, A1482)`,r.maj==='none'&&r.bord==='1px',JSON.stringify(r));
     t(`A537 · ${W} px : accès direct en tuiles, deux sur une ligne, catégorie lisible`,r.uneLigne&&r.cat==='block',JSON.stringify(r));
     t(`A537 · ${W} px : étoile de tuile ${m?'absente au téléphone':'présente en large'}`,m?r.etoile==='none':r.etoile!=='none',JSON.stringify(r));
     if(!m)t('A537 · 1280 px : « Affichage » et « Sélectionner » à la même hauteur',r.aff!==null&&r.aff<0.5,JSON.stringify(r));
@@ -20800,6 +20800,66 @@ await sec('A1481 · un seul intertitre de groupe : accueil, Bibliothèques, Suiv
   t(`A1481 · ${vus.length} intertitres au dessin de l’accueil (x=${ref.x}, ${ref.fs}/${ref.fw}, compte→${ref.n})`,!ecarts.length,ecarts.join(' ; '));
   t('A1481 · « Vos bibliothèques » porte son compte',vus.some(v=>v.lieu==='bibliothèques'&&/Vos bibliothèques/.test(v.t)&&v.n!=null),JSON.stringify(vus.filter(v=>v.lieu==='bibliothèques')));
   await page.close();
+});
+/* ══ A1482 — UN RÔLE, UN DESSIN : carte, rangée de liste, titre de lieu, titre de fenêtre plein écran ══════════════
+   A1481 mesurait l'intertitre ; les lots « Unité » avaient gardé, pour ne changer aucun pixel, les règles qui éteignaient
+   le filet d'une carte, et la taille d'un chevron s'écrivait en argument dans le script — aucun garde-fou statique ne les
+   voyait. Ce témoin mesure les RÔLES, repérés par leur forme et non par une liste de classes : toute carte qui porte
+   des rangées dans les quatre lieux (filet, rayon, ombre le jour), toute rangée de liste (chevron, encre du chevron,
+   icône, bord du texte, retrait droit, graisse du sous-titre), le titre d'un lieu au bureau, le titre d'une fenêtre plein
+   écran au téléphone. Éprouvé capable d'échouer : `.dir-book .dir-grid{border:0}` remis, `uiIcon('chev',16)` remis. */
+await sec('A1482 · un rôle, un dessin : cartes, rangées, titres', async () => {
+  const lieux=[['accueil',()=>{state.view='library';setHomeTab('aides');render();}],['bibliothèques',()=>setHomeTab('biblio')],
+    ['suivi › à faire',()=>suiviGo('todo')],['suivi › apprendre',()=>suiviGo('appr')],['moi',()=>{setHomeTab('me');state.meSec=null;render();}],
+    ['moi › affichage',()=>{setHomeTab('me');meGo('aff');}],['moi › veille et IA',()=>{setHomeTab('me');meGo('ia');}],['moi › données',()=>{setHomeTab('me');meGo('dev');}]];
+  const releve=()=>{const vis=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>0&&r.height>0&&c.visibility!=='hidden';};
+    const out={cartes:[],rangees:[]};
+    const rows=[...document.querySelectorAll('.hc-row,.ctg-row,.vi-nav,.acct-list>.mm-row')].filter(r=>vis(r)&&!r.closest('.ai-modal,.popmenu,.hc-ctiles,.pinned'));
+    const cartes=new Set();
+    for(const r of rows){let c=r.parentElement;while(c&&c!==document.body){const cs=getComputedStyle(c);if(parseFloat(cs.borderTopLeftRadius)>=10&&!/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(cs.backgroundColor))break;c=c.parentElement;}
+      if(!c||c===document.body)continue;cartes.add(c);const cr=c.getBoundingClientRect(),rr=r.getBoundingClientRect();
+      const sv=[...r.querySelectorAll('svg')].filter(vis),ch=sv.filter(s=>s.getBoundingClientRect().left>rr.left+rr.width*.75).pop(),ic=sv.find(s=>s.getBoundingClientRect().right<rr.left+rr.width*.25);
+      const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.textContent.trim()&&vis(n.parentElement)?1:2});const t=w.nextNode();const rg=document.createRange();if(t)rg.selectNodeContents(t);
+      const sub=r.querySelector('.ctg-s,.su-s,.mm-sub');
+      out.rangees.push({k:r.className.split(' ')[0],t:t?t.textContent.trim().slice(0,24):'',chev:ch?Math.round(ch.getBoundingClientRect().width):null,chc:ch?getComputedStyle(ch).color:null,
+        dr:ch?Math.round(cr.right-ch.getBoundingClientRect().right):null,ic:ic?Math.round(ic.getBoundingClientRect().width):null,tx:ic&&t?Math.round(rg.getClientRects()[0].left-cr.left):null,
+        sub:sub&&vis(sub)?getComputedStyle(sub).fontWeight+'/'+getComputedStyle(sub).fontSize:null});}
+    for(const c of cartes){const cs=getComputedStyle(c);out.cartes.push({k:c.className.split(' ')[0],bd:cs.borderTopWidth+' '+cs.borderTopColor,r:cs.borderTopLeftRadius,sh:cs.boxShadow!=='none'});}
+    return out;};
+  for(const [th,W] of [['dark',390],['light',390],['light',1280]]){
+    const page=await br.newPage({viewport:{width:W,height:844},hasTouch:W<780,isMobile:W<780});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    await page.evaluate(th=>{applyTheme(th);LANCEUR_SEUIL=0;myLibraries=[{id:'lib1482',name:'Équipe',role:'admin'}];colls=sanitizeColls([{id:'c1482',name:'Garde',ids:fiches.map(f=>f.id)}]);render();},th);
+    const C=[],Rg=[];
+    for(const [nom,go] of lieux){await page.evaluate(go);await calme(page,500);const m=await page.evaluate(releve);m.cartes.forEach(x=>C.push({lieu:nom,...x}));m.rangees.forEach(x=>Rg.push({lieu:nom,...x}));}
+    const lieuxR=new Set(Rg.map(r=>r.lieu));
+    t(`A1482 · ${th} ${W} · des rangées mesurées dans les quatre lieux`,['accueil','bibliothèques','suivi › apprendre','moi'].every(l=>lieuxR.has(l)),[...lieuxR].join(', '));
+    const un=(nom,arr,f)=>{const v=new Map();arr.forEach(x=>{const k=f(x);if(k==null)return;(v.get(k)||v.set(k,[]).get(k)).push(`${x.lieu} « ${x.t||x.k} »`);});
+      t(`A1482 · ${th} ${W} · ${nom} : une seule valeur`,v.size<=1,[...v].map(([k,l])=>`${k} ← ${l.slice(0,3).join(', ')}`).join(' ; '));};
+    un('carte (filet, rayon, ombre)',C,x=>`${x.bd} r${x.r} ombre:${x.sh}`);
+    un('taille du chevron',Rg,x=>x.chev);un('encre du chevron',Rg,x=>x.chc);un('retrait droit du chevron',Rg,x=>x.dr);
+    un('taille de l’icône de tête',Rg,x=>x.ic);un('bord du texte après l’icône',Rg,x=>x.tx);un('sous-titre de rangée',Rg,x=>x.sub);
+    if(W>=780){const T=[];for(const [nom,go] of lieux.filter(l=>!/›/.test(l[0]))){await page.evaluate(go);await calme(page,400);
+      T.push(...await page.evaluate(n=>[...document.querySelectorAll('h1.pg-ttl,h2.hv-title')].filter(h=>h.getBoundingClientRect().height&&!h.classList.contains('sr-only')).map(h=>({lieu:n,t:h.textContent.trim(),fs:getComputedStyle(h).fontSize})),nom));}
+      un('titre de lieu au bureau',T,x=>x.fs);}
+    else{const F=await page.evaluate(()=>[...document.querySelectorAll('.ai-modal:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.bas):not(.sheet-full)')].map(m=>({lieu:'fenêtre',t:m.id,fs:(m.querySelector('.ai-card>.ai-top h3')||{}).nodeType?getComputedStyle(m.querySelector('.ai-card>.ai-top h3')).fontSize:null})).filter(x=>x.fs&&x.t!=='welcomeModal'));
+      un('titre d’une fenêtre plein écran au téléphone',F,x=>x.fs);
+      // A1483 : toute feuille du bas a sa croix — fenêtre « Créer », menu de choix titré, menu ⋯ d'une aide ; même taille, au bord droit, sur la ligne du titre, et elle ferme
+      const X=[];const croix=(lieu,sel)=>page.evaluate(([lieu,sel])=>{const s=document.querySelector(sel);if(!s)return {lieu,t:sel,x:null};const x=s.querySelector('.ai-x,.pm-x'),sr=s.getBoundingClientRect();
+        if(!x||!x.getBoundingClientRect().width)return {lieu,t:sel,x:null};const xr=x.getBoundingClientRect(),h=s.querySelector('.mm-title,.ai-top h3'),hr=h&&h.getBoundingClientRect();
+        return {lieu,t:sel,x:Math.round(xr.width)+'px',dr:Math.round(sr.right-xr.right),ligne:hr&&hr.width?Math.abs((hr.top+hr.bottom)/2-(xr.top+xr.bottom)/2)<8:true,dessous:[...s.querySelectorAll('.mm-row')].every(r=>!r.getBoundingClientRect().height||r.getBoundingClientRect().top>=xr.bottom-1)};},[lieu,sel]);
+      await page.evaluate(()=>{state.view='library';setHomeTab('aides');render();openCreateDlg();});await calme(page,500);X.push(await croix('Créer','#createModal'));
+      await page.evaluate(()=>closeCreateDlg());await calme(page,300);
+      await page.evaluate(()=>{const h=document.querySelector('.pg-top button')||document.body;openPickMenu(h,{title:'Trier',trigger:h,options:[{name:'A → Z',val:'a'},{name:'Plus récentes',val:'r'}],value:'a',onPick:()=>{}});});await calme(page,500);
+      X.push(await croix('menu de choix','.popmenu.sheet'));
+      await page.evaluate(()=>document.querySelector('.popmenu.sheet [data-pmx]').click());await calme(page,500);
+      t(`A1483 · ${th} ${W} · la croix d’un menu de choix le ferme`,!(await page.evaluate(()=>!!document.querySelector('.popmenu.sheet'))));
+      await page.evaluate(()=>{openRead(fiches[0].id);});await calme(page,600);await page.evaluate(()=>openMoreMenu());await calme(page,500);X.push(await croix('menu ⋯','.popmenu.sheet'));
+      await page.evaluate(()=>document.querySelector('.popmenu.sheet [data-pmx]')?.click());await calme(page,500);
+      t(`A1483 · ${th} ${W} · la croix du menu ⋯ le ferme`,await page.evaluate(()=>moreMenuEl.hidden));
+      t(`A1483 · ${th} ${W} · chaque feuille a sa croix, sur la ligne du titre, au-dessus des rangées`,X.every(x=>x.x&&x.ligne&&x.dessous),JSON.stringify(X));
+      un('taille de la croix d’une feuille',X,x=>x.x);un('retrait droit de la croix d’une feuille',X,x=>x.dr);}
+    await page.close();}
 });
 const bilanSec=sec.bilan();
 await br.close();srv.close();

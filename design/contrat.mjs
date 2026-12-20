@@ -160,6 +160,7 @@ export const ECHELLES = {
     { rx: '\\.wl-t', val: 38, motif: 'titre de l’écran de bienvenue (exception assumée, maquette v5)' },
     { rx: '\\.pg-ttl', val: 34, motif: 'grand titre de page, téléphone (A505)' },
     { rx: '\\.pg-ttl', val: 28, motif: 'grand titre de page, large et titre d’aide (A505)' },
+    { rx: '\\.hv-title', val: 28, motif: 'titre d’un lieu au bureau, comme celui de l’accueil (A1482)' },
   ],
   /* Le cliquet du plancher (v5.0.0, A5-1) : déclarations à 11 px, ne peut que descendre. */
   plancherMax: 177,
@@ -351,6 +352,10 @@ export const ROLES = {
   '--seg-pill-bg': { famille: 'composant', composant: 'segmente', dit: 'fond de la pastille choisie (A1470, M10)', clair: D('var(--work)', 'la matière de travail'), sombre: D('var(--sys-hi)', 'la nuit, la carte et la pastille avaient la même couleur (1,13:1) ; le gris levé du système') },
   '--seg-pill-r': { famille: 'composant', composant: 'segmente', dit: 'rayon de sa pastille (concentrique : piste − 4, A1346)', clair: D('var(--r-1)', 'le cran 1') },
   '--menu-row-r': { famille: 'composant', composant: 'rangee-menu', dit: 'rayon du survol d’une rangée de menu', clair: 'rayon.r1' },
+  '--row-ic': { famille: 'composant', composant: 'rangee-liste', dit: 'taille de l’icône en tête d’une rangée (A1482)', clair: D('18px', 'la taille médiane mesurée (14, 16, 18, 20 avant A1482)') },
+  '--row-ic-w': { famille: 'composant', composant: 'rangee-liste', dit: 'case de l’icône : le texte de toutes les rangées part du même bord (A1482)', clair: D('24px', 'la case de la rangée de menu') },
+  '--row-chev': { famille: 'composant', composant: 'rangee-liste', dit: 'taille du chevron d’une rangée (A1482)', clair: D('14px', 'celle de l’accueil et des Bibliothèques') },
+  '--row-chev-c': { famille: 'composant', composant: 'rangee-liste', dit: 'encre du chevron : décorative (A1482)', clair: D('var(--ink-3)', '--ink-3 : chevrons et puces, jamais du texte') },
   '--card-r': { famille: 'composant', composant: 'carte', dit: 'rayon d’une carte', clair: D('var(--r-4)', 'le cran 4') },
   '--card-bg': { famille: 'composant', composant: 'carte', dit: 'matière d’une carte', clair: D('var(--work)', 'la matière de travail') },
   '--card-bd': { famille: 'composant', composant: 'carte', dit: 'bord d’une carte', clair: D('var(--work-line)', 'le filet de carte (A1334)') },
@@ -411,9 +416,15 @@ export const COMPOSANTS = {
     matiere: { background: 'none', border: '0', 'border-radius': 'var(--menu-row-r)' },
     regle: 'Rangée de menu : 48 px au moins (son contenu peut l’agrandir), 15/600 ; la conséquence d’un geste est une notice bleue, une définition une note grise (A804).',
   },
+  'rangee-liste': {
+    // A1482 : la rangée d'une liste groupée — accueil, Bibliothèques, Suivi, Moi. Ses états vivent dans chaque famille (`.hc-row:hover`…), mesurés par audit-survol.
+    maitre: ':is(.hc-row,.ctg-row,.vi-nav)', classes: ['hc-row', 'ctg-row', 'vi-nav'], interactif: false, hauteurs: 'rangees',
+    matiere: {},
+    regle: 'Rangée de liste : 52 px au moins, libellé au style « rangee » (15/600), sous-titre au style « meta » (12/500), compte nu à droite ; icône --row-ic dans sa case --row-ic-w (le texte part du même bord partout), chevron --row-chev à l’encre --ink-3, retrait --card-pad des deux côtés ; dans une carte, filets du texte au retrait (A1347).',
+  },
   carte: {
     // A1470 : la règle maîtresse NOMME ses porteurs (une carte neuve s'ajoute à la liste, elle ne recopie pas la matière)
-    maitre: '.eso-grp,.att-more,.coll-head,.sel-bar,.dir-book .dir-grid,.ctg-book,.hdr-hist,body.view-home #hdrNew,.conf-block.fold-card,.pre-flow,.ref-tocwrap>.ref-toc,.ref-main .md-body,.ed-ident,.esl-grp,.opt,body.view-read .read-side .rt-gl,.sess-join,.sess-row,.sess-grp,.last-sess,.blk,.ed-forget,.ed-card,.le-grp,.ov-block,.pre-rows,.acct-card,.set-row,.set-grp,.adm-kpi,.stg-card,.ai-modal.page .cm-list,.rv-gs,.imp-grp,.imp-dcard,.etab-lh,.etab-l,body.view-pedit .md-ed.etab .md-ppane,.mi-acts,:is(.rt-dock.cd,.cdv) :is(.tmcard,.gst)', classes: [], interactif: false,
+    maitre: '.eso-grp,.att-more,.coll-head,.sel-bar,.dir-book .dir-grid,.ctg-book,.hdr-hist,body.view-home #hdrNew,.conf-block.fold-card,.pre-flow,.ref-tocwrap>.ref-toc,.ref-main .md-body,.ed-ident,.esl-grp,.opt,body.view-read .read-side .rt-gl,.sess-join,.sess-row,.sess-grp,.last-sess,.blk,.ed-forget,.ed-card,.le-grp,.ov-block,.pre-rows,.acct-card,.su-card,.vi-card,.set-row,.set-grp,.adm-kpi,.stg-card,.ai-modal.page .cm-list,.rv-gs,.imp-grp,.imp-dcard,.etab-lh,.etab-l,body.view-pedit .md-ed.etab .md-ppane,.mi-acts,:is(.rt-dock.cd,.cdv) :is(.tmcard,.gst)', classes: [], interactif: false,
     matiere: { background: 'var(--card-bg)', border: '1px solid var(--card-bd)', 'border-radius': 'var(--card-r)', 'box-shadow': 'var(--card-sh)' },
     regle: 'La matière de TRAVAIL : blanc, filet opaque, rayon 14, ombre posée (niveau 1) ; la nuit, pas d’ombre. Le texte à --card-pad du bord.',
   },
@@ -423,9 +434,9 @@ export const COMPOSANTS = {
     regle: 'Fenêtre posée sur le voile : niveau 4. Gabarits --dlg-confirm (420), --dlg-std (480), --dlg-atelier (720) ; au téléphone, feuille du bas.',
   },
   fermer: {
-    maitre: '.ai-card .ai-x', classes: ['ai-x'], interactif: false,   // ses états sont ceux de la fenêtre (`.ai-card .ai-x:hover`), mesurés par audit-survol
+    maitre: '.ai-card .ai-x,.popmenu.sheet .pm-x', classes: ['ai-x', 'pm-x'], interactif: false,   // ses états sont ceux de la fenêtre (`.ai-card .ai-x:hover`), mesurés par audit-survol
     matiere: { background: 'var(--amb-2)' },
-    regle: 'La croix d’une fenêtre (A1468) : un rond de 40 px (cible 44 par halo), --amb-2 sur la carte blanche, --work sur une page ; centrée dans la tête. Une feuille de réglages la remplace par « Terminé », action en texte à l’accent.',
+    regle: 'Toute feuille du bas a sa croix, fenêtre ou menu (A1483). La croix d’une fenêtre (A1468) : un rond de 40 px (cible 44 par halo), --amb-2 sur la carte blanche, --work sur une page ; centrée dans la tête. Une feuille de réglages la remplace par « Terminé », action en texte à l’accent.',
   },
   notice: {
     maitre: '.notice', classes: ['notice'], interactif: false,
@@ -462,9 +473,9 @@ export const TEXTES = {
   'rangee': { corps: '--t-item', graisse: 600, interligne: '1.3', famille: '--f-ui', usage: 'libellé d’une rangée, d’une carte de liste' },
   'texte': { corps: '--t-item', graisse: 500, interligne: '1.55', famille: '--f-ui', usage: 'texte rédigé (protocole, note)' },
   'commande': { corps: '--t-item', graisse: 700, interligne: '1.2', famille: '--f-ui', usage: 'libellé d’un bouton' },
-  'info': { corps: '--t-body', graisse: 500, interligne: '1.45', famille: '--f-ui', usage: 'phrase d’information, sous-titre d’une rangée' },
+  'info': { corps: '--t-body', graisse: 500, interligne: '1.45', famille: '--f-ui', usage: 'phrase d’information, sous-titre d’une rangée de MENU (`.mm-sub`)' },
   'intertitre': { corps: '--t-body', graisse: 600, interligne: '1.3', famille: '--f-ui', usage: 'intertitre d’un groupe (A1294)' },
-  'meta': { corps: '--t-meta', graisse: 500, interligne: '1.45', famille: '--f-ui', usage: 'méta, note sous un groupe' },
+  'meta': { corps: '--t-meta', graisse: 500, interligne: '1.45', famille: '--f-ui', usage: 'méta, note sous un groupe, sous-titre d’une rangée de LISTE (`.ctg-s`, `.su-s` — A1482)' },
   'mot-etat': { corps: '--t-cap', graisse: 700, interligne: '1.2', famille: '--f-ui', usage: 'mot d’état d’une étiquette (CRITIQUE, Brouillon…)' },
   'valeur': { corps: '--t-val', graisse: 600, interligne: '1', famille: '--f-mono', usage: 'temps, compte, dose — les valeurs' },
 };

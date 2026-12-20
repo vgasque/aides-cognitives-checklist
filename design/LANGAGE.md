@@ -1,7 +1,7 @@
 # Langage de design — Aides cognitives
 
 > **FICHIER GÉNÉRÉ** depuis `design/contrat.mjs` par `npm run design:build` — ne pas l’éditer : `npm run check` échoue
-> s’il diffère du contrat. Empreinte du contrat : `d1bf94cbf1ee009c`.
+> s’il diffère du contrat. Empreinte du contrat : `b2435982ffecfd72`.
 
 Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lecture : **primitives** (valeurs brutes) →
 **rôles** (les tokens CSS, qui ne lisent qu’une primitive) → **composants** (qui ne lisent que des rôles).
@@ -155,6 +155,10 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 | `--seg-pill-bg` | composant | fond de la pastille choisie (A1470, M10) | `var(--work)` | `var(--sys-hi)` |
 | `--seg-pill-r` | composant | rayon de sa pastille (concentrique : piste − 4, A1346) | `var(--r-1)` | idem (fixe) |
 | `--menu-row-r` | composant | rayon du survol d’une rangée de menu | `8px` (`rayon.r1`) | idem (fixe) |
+| `--row-ic` | composant | taille de l’icône en tête d’une rangée (A1482) | `18px` | idem (fixe) |
+| `--row-ic-w` | composant | case de l’icône : le texte de toutes les rangées part du même bord (A1482) | `24px` | idem (fixe) |
+| `--row-chev` | composant | taille du chevron d’une rangée (A1482) | `14px` | idem (fixe) |
+| `--row-chev-c` | composant | encre du chevron : décorative (A1482) | `var(--ink-3)` | idem (fixe) |
 | `--card-r` | composant | rayon d’une carte | `var(--r-4)` | idem (fixe) |
 | `--card-bg` | composant | matière d’une carte | `var(--work)` | idem (fixe) |
 | `--card-bd` | composant | bord d’une carte | `var(--work-line)` | idem (fixe) |
@@ -206,6 +210,10 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 - `--seg-pill-bg` (clair) = `var(--work)` — la matière de travail
 - `--seg-pill-bg` (sombre) = `var(--sys-hi)` — la nuit, la carte et la pastille avaient la même couleur (1,13:1) ; le gris levé du système
 - `--seg-pill-r` (clair) = `var(--r-1)` — le cran 1
+- `--row-ic` (clair) = `18px` — la taille médiane mesurée (14, 16, 18, 20 avant A1482)
+- `--row-ic-w` (clair) = `24px` — la case de la rangée de menu
+- `--row-chev` (clair) = `14px` — celle de l’accueil et des Bibliothèques
+- `--row-chev-c` (clair) = `var(--ink-3)` — --ink-3 : chevrons et puces, jamais du texte
 - `--card-r` (clair) = `var(--r-4)` — le cran 4
 - `--card-bg` (clair) = `var(--work)` — la matière de travail
 - `--card-bd` (clair) = `var(--work-line)` — le filet de carte (A1334)
@@ -231,6 +239,7 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
   - hors échelle, 38 px : titre de l’écran de bienvenue (exception assumée, maquette v5)
   - hors échelle, 34 px : grand titre de page, téléphone (A505)
   - hors échelle, 28 px : grand titre de page, large et titre d’aide (A505)
+  - hors échelle, 28 px : titre d’un lieu au bureau, comme celui de l’accueil (A1482)
   - cliquet du plancher : au plus 177 déclarations à 11 px.
 - **Graisses** : 500 · 600 · 700 · 800
 - **Interlignes** : 1 · 1.1 · 1.2 · 1.3 · 1.45 · 1.55 (ou une hauteur en px pour une boîte fixe)
@@ -303,9 +312,16 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 - Hauteurs : échelle « rangees » (48 · 52 px)
 - Rangée de menu : 48 px au moins (son contenu peut l’agrandir), 15/600 ; la conséquence d’un geste est une notice bleue, une définition une note grise (A804).
 
+### rangee-liste
+
+- Règle maîtresse : `:is(.hc-row,.ctg-row,.vi-nav)`
+- Matière : 
+- Hauteurs : échelle « rangees » (48 · 52 px)
+- Rangée de liste : 52 px au moins, libellé au style « rangee » (15/600), sous-titre au style « meta » (12/500), compte nu à droite ; icône --row-ic dans sa case --row-ic-w (le texte part du même bord partout), chevron --row-chev à l’encre --ink-3, retrait --card-pad des deux côtés ; dans une carte, filets du texte au retrait (A1347).
+
 ### carte
 
-- Règle maîtresse : `.eso-grp,.att-more,.coll-head,.sel-bar,.dir-book .dir-grid,.ctg-book,.hdr-hist,body.view-home #hdrNew,.conf-block.fold-card,.pre-flow,.ref-tocwrap>.ref-toc,.ref-main .md-body,.ed-ident,.esl-grp,.opt,body.view-read .read-side .rt-gl,.sess-join,.sess-row,.sess-grp,.last-sess,.blk,.ed-forget,.ed-card,.le-grp,.ov-block,.pre-rows,.acct-card,.set-row,.set-grp,.adm-kpi,.stg-card,.ai-modal.page .cm-list,.rv-gs,.imp-grp,.imp-dcard,.etab-lh,.etab-l,body.view-pedit .md-ed.etab .md-ppane,.mi-acts,:is(.rt-dock.cd,.cdv) :is(.tmcard,.gst)`
+- Règle maîtresse : `.eso-grp,.att-more,.coll-head,.sel-bar,.dir-book .dir-grid,.ctg-book,.hdr-hist,body.view-home #hdrNew,.conf-block.fold-card,.pre-flow,.ref-tocwrap>.ref-toc,.ref-main .md-body,.ed-ident,.esl-grp,.opt,body.view-read .read-side .rt-gl,.sess-join,.sess-row,.sess-grp,.last-sess,.blk,.ed-forget,.ed-card,.le-grp,.ov-block,.pre-rows,.acct-card,.su-card,.vi-card,.set-row,.set-grp,.adm-kpi,.stg-card,.ai-modal.page .cm-list,.rv-gs,.imp-grp,.imp-dcard,.etab-lh,.etab-l,body.view-pedit .md-ed.etab .md-ppane,.mi-acts,:is(.rt-dock.cd,.cdv) :is(.tmcard,.gst)`
 - Matière : `background:var(--card-bg)` ; `border:1px solid var(--card-bd)` ; `border-radius:var(--card-r)` ; `box-shadow:var(--card-sh)`
 - La matière de TRAVAIL : blanc, filet opaque, rayon 14, ombre posée (niveau 1) ; la nuit, pas d’ombre. Le texte à --card-pad du bord.
 
@@ -317,9 +333,9 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 
 ### fermer
 
-- Règle maîtresse : `.ai-card .ai-x`
+- Règle maîtresse : `.ai-card .ai-x,.popmenu.sheet .pm-x`
 - Matière : `background:var(--amb-2)`
-- La croix d’une fenêtre (A1468) : un rond de 40 px (cible 44 par halo), --amb-2 sur la carte blanche, --work sur une page ; centrée dans la tête. Une feuille de réglages la remplace par « Terminé », action en texte à l’accent.
+- Toute feuille du bas a sa croix, fenêtre ou menu (A1483). La croix d’une fenêtre (A1468) : un rond de 40 px (cible 44 par halo), --amb-2 sur la carte blanche, --work sur une page ; centrée dans la tête. Une feuille de réglages la remplace par « Terminé », action en texte à l’accent.
 
 ### notice
 
@@ -346,6 +362,7 @@ sans toucher une règle.
 | puce | `--chip-r` `--chip-bg` `--chip-bd` `--chip-h` `--chip-fw` |
 | segmente | `--seg-r` `--seg-pill-bg` `--seg-pill-r` |
 | rangee-menu | `--menu-row-r` |
+| rangee-liste | `--row-ic` `--row-ic-w` `--row-chev` `--row-chev-c` |
 | carte | `--card-r` `--card-bg` `--card-bd` `--card-sh` |
 | feuille | `--sheet-r` `--sheet-bg` `--sheet-sh` `--sheet-pad` |
 | notice | `--notice-r` |
@@ -370,9 +387,9 @@ en ajouter un est une décision de l’auteur, gardée par `check-contrat` (poin
 | rangee | `--t-item` | 600 | 1.3 | `--f-ui` | libellé d’une rangée, d’une carte de liste |
 | texte | `--t-item` | 500 | 1.55 | `--f-ui` | texte rédigé (protocole, note) |
 | commande | `--t-item` | 700 | 1.2 | `--f-ui` | libellé d’un bouton |
-| info | `--t-body` | 500 | 1.45 | `--f-ui` | phrase d’information, sous-titre d’une rangée |
+| info | `--t-body` | 500 | 1.45 | `--f-ui` | phrase d’information, sous-titre d’une rangée de MENU (`.mm-sub`) |
 | intertitre | `--t-body` | 600 | 1.3 | `--f-ui` | intertitre d’un groupe (A1294) |
-| meta | `--t-meta` | 500 | 1.45 | `--f-ui` | méta, note sous un groupe |
+| meta | `--t-meta` | 500 | 1.45 | `--f-ui` | méta, note sous un groupe, sous-titre d’une rangée de LISTE (`.ctg-s`, `.su-s` — A1482) |
 | mot-etat | `--t-cap` | 700 | 1.2 | `--f-ui` | mot d’état d’une étiquette (CRITIQUE, Brouillon…) |
 | valeur | `--t-val` | 600 | 1 | `--f-mono` | temps, compte, dose — les valeurs |
 
