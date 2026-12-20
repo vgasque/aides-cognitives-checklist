@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-WqTNLLChFhTKHDaBmuFi9kbDW5zxXpfsruZ8rlNgYDk='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-I4J5KPaIesY5yf26jFNdygpo10P8ajtAOsdLJP8V9vU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -13590,7 +13590,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.56.0';
+const APP_VERSION='6.56.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -13802,8 +13802,11 @@ const IDB={
     if(this.sealed||!idbDead(e))throw e;
     this.db=null;await this.open();return fn();});},
   getAll(){return req2p(this._s('fiches','readonly').getAll(),[]);},
-  put(f){return req2p(this._s('fiches','readwrite').put(f));},
-  del(id){return req2p(this._s('fiches','readwrite').delete(id));},
+  /* A1486 : un compteur d'écritures par store lu par la synchro — une lecture gardée le temps d'un passage n'est plus
+     servie dès qu'une écriture a été DEMANDÉE (compté avant la transaction : une lecture partie après lui la suit). */
+  _gen:{fiches:0,protocols:0},
+  put(f){this._gen.fiches++;return req2p(this._s('fiches','readwrite').put(f));},
+  del(id){this._gen.fiches++;return req2p(this._s('fiches','readwrite').delete(id));},
   getCats(){return req2p(this._s('meta','readonly').get('categories'),null);},
   setCats(c){return req2p(this._s('meta','readwrite').put(c,'categories'));},
   // Brouillons auto-enregistrés (SPEC gestion §2.2) : { f:{…}|null, p:{…}|null }.
@@ -13819,11 +13822,12 @@ const IDB={
   getNotes(){return req2p(this._s('meta','readonly').get('notes'),{});},
   setNotes(n){return req2p(this._s('meta','readwrite').put(n,'notes'));},
   getProtocols(){return req2p(this._s('protocols','readonly').getAll(),[]);},
-  putProtocol(p){return req2p(this._s('protocols','readwrite').put(p));},
-  delProtocol(id){return req2p(this._s('protocols','readwrite').delete(id));},
+  putProtocol(p){this._gen.protocols++;return req2p(this._s('protocols','readwrite').put(p));},
+  delProtocol(id){this._gen.protocols++;return req2p(this._s('protocols','readwrite').delete(id));},
   // Écritures GROUPÉES du pull de synchro : une transaction par PAGE au lieu d'une par ligne
   // (la première synchro d'une bibliothèque de 1 000 fiches ouvrait 1 000 transactions).
   applyRows(store,puts,dels){return new Promise((res,rej)=>{if(!puts.length&&!dels.length)return res();
+    if(store in this._gen)this._gen[store]++;   // A1486
     const tx=this._tx(store,'readwrite');const st=tx.objectStore(store);
     puts.forEach(o=>st.put(o));dels.forEach(id=>st.delete(id));
     tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new DOMException('transaction avortée','AbortError'));});},   // A661
@@ -13842,8 +13846,31 @@ const IDB={
   // sur Safari/iOS (WebKit) — l'ArrayBuffer est fiable partout. Les enregistrements HISTORIQUES
   // au format {blob:Blob} restent acceptés en lecture (attBuf ci-dessous).
   getAtt(id){return req2p(this._s('attachments','readonly').get(id),null);},
-  putAtt(rec){return req2p(this._s('attachments','readwrite').put(rec));},
-  delAtt(id){return req2p(this._s('attachments','readwrite').delete(id));},
+  /* A1486 — CE QUE LA SYNCHRO SAIT D'UN FICHIER SANS LIRE SES OCTETS. `_syncAttachments` lisait TOUT le store
+     (`getAll`) à chaque passage pour connaître de chaque document son chemin, son espace et son drapeau : chaque PDF et
+     chaque vidéo (jusqu'à 30 Mo) était relu en mémoire, même quand rien n'était à envoyer (signalé : « la synchro est très
+     lente même sans fichier à charger »). La FICHE de chaque fichier (`attMetaOf` : ni `buf` ni `blob`) est tenue dans
+     `meta`/'attmeta', écrite DANS LA MÊME TRANSACTION que le fichier — jamais l'un sans l'autre. Les clés du store restent
+     la vérité de l'existence : une fiche sans fichier est oubliée, un fichier sans fiche (écrit avant cette version, ou
+     déménagé) est lu une fois, seul. */
+  putAtt(rec){return this._attW(rec&&rec.id,rec);},
+  delAtt(id){return this._attW(id,null);},
+  _attW(id,rec){return new Promise((res,rej)=>{const tx=this._tx(['attachments','meta'],'readwrite');
+    if(rec)tx.objectStore('attachments').put(rec);else tx.objectStore('attachments').delete(id);
+    const m=tx.objectStore('meta'),q=m.get('attmeta');
+    q.onsuccess=()=>{const L=(Array.isArray(q.result)?q.result:[]).filter(x=>x&&x.id!==id);if(rec)L.push(attMetaOf(rec));m.put(L,'attmeta');};
+    tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new DOMException('transaction avortée','AbortError'));});},
+  async getAttMetas(){const ids=await req2p(this._s('attachments','readonly').getAllKeys(),[]);
+    const L=await req2p(this._s('meta','readonly').get('attmeta'),null),vu=new Set((Array.isArray(L)?L:[]).map(x=>x&&x.id));
+    const neufs=[];for(const id of ids)if(!vu.has(id)){const r=await req2p(this._s('attachments','readonly').get(id),null);if(r)neufs.push(attMetaOf(r));}
+    // Réécrite sous la transaction des fichiers : une fiche écrite entre-temps par `_attW` est plus fraîche que la nôtre.
+    return new Promise((res,rej)=>{const tx=this._tx(['attachments','meta'],'readwrite'),m=tx.objectStore('meta');let k=null,l=null,sans=false,out=[];
+      const fin=()=>{if(k===null||l===null)return;const K=new Set(k),par=new Map();
+        (Array.isArray(l)?l:[]).forEach(x=>{if(x&&K.has(x.id))par.set(x.id,x);});neufs.forEach(x=>{if(K.has(x.id)&&!par.has(x.id))par.set(x.id,x);});
+        out=[...par.values()];if(neufs.length||sans||out.length!==l.length)m.put(out,'attmeta');};
+      const a=tx.objectStore('attachments').getAllKeys(),b=m.get('attmeta');
+      a.onsuccess=()=>{k=a.result||[];fin();};b.onsuccess=()=>{sans=!Array.isArray(b.result);l=sans?[]:b.result;fin();};
+      tx.oncomplete=()=>res(out.map(x=>Object.assign({},x)));tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new DOMException('transaction avortée','AbortError'));});},
   getAttIds(){return req2p(this._s('attachments','readonly').getAllKeys(),[]);},
   getAtts(){return req2p(this._s('attachments','readonly').getAll(),[]);},
   // Index de recherche des documents (store 'attidx', v6). `getIxAll` est le SEUL getAll du
@@ -13869,6 +13896,9 @@ const supportsAttachments=()=>Data===IDB;
 // Contenu binaire d'un enregistrement de document, quel que soit son format de stockage
 // (buf:ArrayBuffer = format courant ; blob:Blob = format historique 4.0.0 pré-correctif).
 // Renvoie une promesse d'ArrayBuffer, ou null si l'enregistrement est vide/inconnu.
+/* A1486 : la fiche d'un fichier — tout sauf ses octets. Un champ absent reste absent (`scope` indéfini = jamais envoyé, `attRecSpace`). PURE. */
+function attMetaOf(rec){const m={id:rec&&rec.id};if(!rec||typeof rec!=='object')return m;
+  ['type','size','dirty','remotePath','scope','createdAt'].forEach(k=>{if(Object.prototype.hasOwnProperty.call(rec,k))m[k]=rec[k];});return m;}
 function attBuf(rec){if(!rec)return null;
   // toString plutôt qu'instanceof : sûr entre contextes (iframe de test, worker...).
   if(Object.prototype.toString.call(rec.buf)==='[object ArrayBuffer]')return Promise.resolve(rec.buf);
@@ -13918,6 +13948,7 @@ async function moveLocalDataTo(space){
       ss.forEach(s=>tx.objectStore('sessions').put(s));
       bks.forEach(b=>tx.objectStore('backups').put(b));
       atts.forEach(a=>tx.objectStore('attachments').put(a));
+      tx.objectStore('meta').delete('attmeta');   // A1486 : les fiches des fichiers se refont à la première lecture
       attix.forEach(x=>tx.objectStore('attidx').put(x));
       prots.forEach(p=>tx.objectStore('protocols').put(p));
       tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new DOMException('transaction avortée','AbortError'));});   // A661 : sinon la source était vidée sur une copie jamais écrite
@@ -49233,7 +49264,7 @@ const Sync={
     clearTimeout(this._retryTimer);
     if(accFreshInit())try{localStorage.setItem(spaceKey(ACC_PENDING),'1');}catch(e){}   // A733 : avant tout tirage — un curseur écrit par CE passage ne compte pas ; A734 : le premier chargement est EN COURS
     const accEtait=accPending();
-    this.running=true;setSyncChip('busy','Synchro en cours');
+    this.running=true;this._lus=Object.create(null);this._ids=Object.create(null);setSyncChip('busy','Synchro en cours');
     /* A658 : la porte d'entrée ne suffit pas — une synchro DÉJÀ EN VOL quand la veille apprend la déconnexion
        continuait ses étapes contre des tables qui répondent du vide, et la réconciliation effaçait alors les aides
        de bibliothèque de l'appareil (session en cours comprise). On s'arrête entre deux étapes (`fin`). */
@@ -49245,9 +49276,11 @@ const Sync={
       // passage au premier plan (visibilitychange -> schedule()) redéclenchera une vérification.
       if(myAccountStatus==='pending'){setSyncChip('pending','En attente de validation');return;}
       if(myAccountStatus==='rejected'){setSyncChip('rejected','Compte refusé');return;}
-      await this.loadProfile();
-      await linkRulesFetch();   // A654
-      await trashDaysFetch();   // A1170 : la durée de la corbeille, avant le tirage qui s'en sert
+      /* A1486 : trois lectures indépendantes, ensemble (elles se suivaient : un aller-retour chacune) ; toutes avant le
+         tirage, qui s'en sert. */
+      await Promise.all([this.loadProfile(),
+        linkRulesFetch(),   // A654
+        trashDaysFetch()]);   // A1170 : la durée de la corbeille, avant le tirage qui s'en sert
       if(fin())return;
       await this._initIfNeeded();if(fin())return;
       /* A765 — L'ÉTAPE VOYAGE AVEC L'ERREUR : « Service indisponible » ne disait pas QUELLE requête échouait ; la fenêtre
@@ -49293,16 +49326,23 @@ const Sync={
       try{await etape('envoi des sessions',()=>this._pushSessions());}catch(e){if(!pushErr)pushErr=e;}
       if(fin())return;
       await etape('vérification des bibliothèques',()=>this._reconcileShared());if(fin())return;
-      await etape('catégories',()=>this._syncCats());if(fin())return;
-      await etape('notes',()=>this._syncNotes());if(fin())return;
-      try{await this._syncSuivi();}catch(e){}
-      try{await this._syncEtat();}catch(e){}   // A875 : isolée — son échec ne prive rien d'autre
-      /* A903 : une fois par lancement, ce qui est branché se lit ici, sans attendre un geste ; ce qui en dépend se redessine
-         s'il a changé (la porte d'Apprendre, la veille). La tâche de la veille app fermée, retenue faute de savoir, repart. */
-      if(_iaSrvEtat===''){const avant=JSON.stringify(ia.srv);try{await iaSrvSync();}catch(e){}if(JSON.stringify(ia.srv)!==avant&&!apprLive())iaSetRepaint();}
-      if(_vjAttend){_vjAttend=false;vjobSync();}
-      try{await this._syncVlu();}catch(e){}    // A892 : isolée de même
-      if(fin())return;   // A613 : un échec du suivi ne prive pas le reste de la synchro
+      /* A1486 — LES ANNEXES ENSEMBLE : catégories, notes, suivi, état personnel, « lu » partagé n'ont rien en commun (des
+         tables et des clés locales distinctes) et partaient l'une après l'autre, un aller-retour chacune. Elles partent
+         ensemble ; l'ordre qui compte est gardé DANS sa chaîne (l'état personnel, puis ce qui est branché, A903). Une
+         erreur des catégories ou des notes reste celle du passage, dite avec son étape, la première dans l'ordre d'avant. */
+      {const R=await Promise.allSettled([
+          etape('catégories',()=>this._syncCats()),
+          etape('notes',()=>this._syncNotes()),
+          this._syncSuivi().catch(()=>{}),
+          (async()=>{try{await this._syncEtat();}catch(e){}   // A875 : isolée — son échec ne prive rien d'autre
+            /* A903 : une fois par lancement, ce qui est branché se lit ici, sans attendre un geste ; ce qui en dépend se
+               redessine s'il a changé (la porte d'Apprendre, la veille). La tâche de la veille app fermée, retenue faute de
+               savoir, repart. */
+            if(_iaSrvEtat===''){const avant=JSON.stringify(ia.srv);try{await iaSrvSync();}catch(e){}if(JSON.stringify(ia.srv)!==avant&&!apprLive())iaSetRepaint();}
+            if(_vjAttend){_vjAttend=false;vjobSync();}})(),
+          this._syncVlu().catch(()=>{})]);   // A892 : isolée de même
+        if(fin())return;   // A613 : un échec du suivi ne prive pas le reste de la synchro
+        const ko=R.slice(0,2).find(x=>x.status==='rejected');if(ko)throw ko.reason;}
       // Documents PDF (bucket Storage) : suppressions distantes en attente, upload des blobs
       // modifiés, puis téléchargement en arrière-plan des documents manquants. Un échec Storage
       // ne prive pas le reste de la synchro (re-levé à la fin -> pastille + retry).
@@ -49325,7 +49365,7 @@ const Sync={
       else{this.lastError=explainSyncError(e);
         try{this.lastError=Object.assign({},this.lastError,{tech:String((e&&e.message)||e||'').replace(/\s+/g,' ').slice(0,300),etape:(e&&e.etape)||this._etape||''});}catch(_){}   // A765
         this.lastErrorAt=Date.now();setSyncChip('err','Erreur de synchro');this._scheduleRetry();}}
-    finally{this.running=false;
+    finally{this.running=false;this._lus=null;this._ids=null;   // A1486
       // A653 : la première synchro de la page a fini (bien ou mal) — l'accueil quitte l'état « chargement ».
       /* A734 : … et quand un premier chargement repris finit, la ligne « pas encore complète » s'efface. */
       if(!_syncDoneOnce||(accEtait&&!accPending())){_syncDoneOnce=true;if(state.view==='library')try{renderLibrary();}catch(e){}}
@@ -49338,6 +49378,20 @@ const Sync={
   _scheduleRetry(){clearTimeout(this._retryTimer);
     this._retryDelay=Math.min(this._retryDelay?this._retryDelay*2:5000,120000);
     this._retryTimer=setTimeout(()=>{if(this.online())this.full();},this._retryDelay);},
+  /* A1486 — UNE LECTURE DU DISQUE PAR PASSAGE, TANT QUE RIEN N'Y A ÉTÉ ÉCRIT. Les aides et les protocoles étaient relus
+     en entier (images comprises) par le tirage, l'envoi des images, l'envoi, la vérification des bibliothèques et les
+     fichiers : quatre lectures de chaque store par passage, même sans rien à faire. Pendant un passage, la lecture est
+     gardée tant que le compteur d'écritures du store (`IDB._gen`) n'a pas bougé — toute écriture, de la synchro ou d'un
+     geste, la périme. Les objets sont partagés entre les étapes : aucune ne modifie un objet sans l'écrire aussitôt
+     (l'envoi pose `dirty=false` puis écrit). Hors d'un passage, ou sur le repli `localStorage`, rien n'est gardé. */
+  _lus:null,
+  _disque(st){const lire=()=>st==='fiches'?Data.getAll():Data.getProtocols();
+    if(Data!==IDB||!this.running||!this._lus)return lire();
+    const g=IDB._gen[st],c=this._lus[st];
+    if(c&&c.g===g)return c.p.then(a=>a.slice());
+    const p=lire();this._lus[st]={g,p};
+    p.catch(()=>{if(this._lus&&this._lus[st]&&this._lus[st].p===p)delete this._lus[st];});
+    return p.then(a=>a.slice());},
   /* ===== Sync · PULL — première synchro, curseurs, application locale (_initIfNeeded/_pullTable/_pull…) ===== */
   // Première synchro pour ce compte : si le cloud est VIDE, on téléverse la bibliothèque locale
   // existante (on la marque `dirty`). S'il contient déjà des données, on n'écrase rien (on adopte
@@ -49460,12 +49514,16 @@ const Sync={
     // page avance toujours), puis on va chercher les lignes entières manquées, appliquées par la
     // même mécanique LWW. Sans curseur, inutile : le pull ci-dessus vient de tout ramener.
     if(cur){
-      let missed=[],after='';
+      let missed=[],after='';const vus=new Set();let entier=false;
       for(let p=0;p<50;p++){
         const rows=await rest('GET','/rest/v1/'+cfg.table+'?select='+leger+'&order=id.asc'+(after?'&id=gt.'+encodeURIComponent(after):'')+'&limit='+PAGE)||[];
+        rows.forEach(r=>{if(r&&typeof r.id==='string')vus.add(r.id);});
         missed=missed.concat(pullMissedIds(rows,byId,cfg.trash?corb:null));
-        if(rows.length<PAGE)break;after=String(rows[rows.length-1].id);
+        if(rows.length<PAGE){entier=true;break;}after=String(rows[rows.length-1].id);
       }
+      /* A1486 : cette liste est celle que la vérification des bibliothèques relisait juste après (`_reconcileTable`, même
+         table, même droits) — elle la reprend si elle est ENTIÈRE ; ce que l'envoi de ce passage écrit s'y ajoute. */
+      if(entier&&this._ids)this._ids[cfg.table]=vus;
       // Lots de 60 ids au plus (URL <= ~4 Ko avec des ids de 64 caractères max) — et bornés en octets (A760).
       for(let i=0;i<missed.length;){const lot=missed.slice(i,i+k);i+=lot.length;
         const R=await restRows('/rest/v1/'+cfg.table+'?select=*&id=in.('+lot.join(',')+')');k=syncLot(k,R.taille,SYNC_LOT_OCTETS,60);
@@ -49486,7 +49544,7 @@ const Sync={
     if(applied&&!syncCalme())render();   // A1253
     return conflicts;},
   async _pull(){return this._pullTable({table:'cognitive_aids',store:'fiches',cursorKey:this._cursorKey,
-    getAllLocal:()=>Data.getAll(),fromRow:ficheFromRow,trash:true,...memOps(fiches),
+    getAllLocal:()=>this._disque('fiches'),fromRow:ficheFromRow,trash:true,...memOps(fiches),
     backup:local=>Data.putBackup({bid:uid('bk'),ficheId:local.id,at:Date.now(),src:'sync',data:JSON.parse(JSON.stringify(local))}),   // A1004 : l'origine se dit
     // Fiche supprimée (ailleurs, ou par un éditeur de la bibliothèque) : ma note personnelle
     // attachée est effacée aussi (t:'' poussé -> propagation à mes autres appareils).
@@ -49514,7 +49572,7 @@ const Sync={
     /* A661 : l'avis de conflit promettait une version conservée, et un protocole n'en gardait aucune. Même store
        que les aides (`backups`, borné à BACKUP_MAX par élément), sous une clé DISTINCTE (`versKey`). */
     backup:local=>Data.putBackup({bid:uid('bk'),ficheId:versKey(local.id,'p'),at:Date.now(),src:'sync',data:JSON.parse(JSON.stringify(local))}),
-    getAllLocal:()=>Data.getProtocols(),fromRow:protocolFromRow,trash:true,...memOps(protocols)});},
+    getAllLocal:()=>this._disque('protocols'),fromRow:protocolFromRow,trash:true,...memOps(protocols)});},
   /* ===== Sync · PUSH — le local-first vers le cloud (_reclaimBlocked/_pushTable/_push…) ===== */
   // PUSH GÉNÉRIQUE (patron _pullTable, spécificités par cfg{table,getAllLocal,dataPut,dataDel,
   // toRow,skip?,repair}) : 1. cas nominal en UNE requête PostgREST atomique ; 2. lot refusé →
@@ -49561,6 +49619,7 @@ const Sync={
     const lourds=[];dirty=dirty.filter(o=>{if(o.deletedAt)return true;const t=syncLigneTrop(cfg.toRow(o,uidv));if(t)lourds.push(o);return !t;});
     const send=async batch=>{
       await rest('POST','/rest/v1/'+cfg.table,batch.map(o=>cfg.toRow(o,uidv)),{'Prefer':'resolution=merge-duplicates,return=minimal'},false,NET_TIMEOUT_BLOB_MS);   // A760 : un lot lourd a le délai long
+      {const vus=this._ids&&this._ids[cfg.table];if(vus)batch.forEach(o=>vus.add(o.id));}   // A1486 : écrit sur le serveur, donc dans la liste
       for(const o of batch){if(o.deletedAt&&!(cfg.trash&&trashKeeps(o))){await cfg.dataDel(o.id);} // tombstone poussé -> purge locale (espace récupéré)
         else{o.dirty=false;await cfg.dataPut(o);}}};   // A1170 : une tombe de moins de 30 jours reste — c'est la corbeille
     /* A760 : par lots bornés en octets (tout partait d'un coup — des dizaines de Mo d'images en une requête — avant de
@@ -49595,14 +49654,14 @@ const Sync={
     // Les modifications faites pendant une déconnexion (heldEdits) restent RETENUES tant que le
     // titulaire du compte n'a pas tranché (confirmHeldEdits) — appareil partagé.
     const held=new Set(heldEdits());
-    return this._pushTable({table:'cognitive_aids',trash:true,getAllLocal:()=>Data.getAll(),dataPut:f=>Data.put(f),dataDel:id=>Data.del(id),toRow:ficheToRow,
+    return this._pushTable({table:'cognitive_aids',trash:true,getAllLocal:()=>this._disque('fiches'),dataPut:f=>Data.put(f),dataDel:id=>Data.del(id),toRow:ficheToRow,
       skip:f=>held.has(f.id)||linkSkip(f),   // A693
       repair:f=>reassignFicheId(f),
       // Réconciliation « droits perdus » (cf. _reclaimBlocked) : clonage via migrate + accès
       // au tableau mémoire, mêmes briques que le pull.
       clone:f=>migrate(JSON.parse(JSON.stringify(f))),idPrefix:'f',fromRow:ficheFromRow,...memOps(fiches)});},
   async _pushProtocols(){
-    return this._pushTable({table:'protocols',trash:true,getAllLocal:()=>Data.getProtocols(),dataPut:p=>Data.putProtocol(p),dataDel:id=>Data.delProtocol(id),toRow:protocolToRow,
+    return this._pushTable({table:'protocols',trash:true,getAllLocal:()=>this._disque('protocols'),dataPut:p=>Data.putProtocol(p),dataDel:id=>Data.delProtocol(id),toRow:protocolToRow,
       skip:linkSkip,   // A693
       // Réparation 403 : contrairement aux fiches (reassignFicheId), aucun rattachement local à
       // déplacer (pas de sessions/notes/épingles sur un protocole), les documents PDF étant
@@ -49628,8 +49687,8 @@ const Sync={
     // sur celui d'un tombstone) + droit de pousser (jamais d'upload par un simple lecteur).
     /* A768 : une lecture des protocoles qui ÉCHOUE n'est plus « aucun protocole » — ce `[]` purgeait tous leurs
        documents et vidéos. Sans elle, rien ne s'efface ce passage-ci. */
-    let lu=true;const protos=await Data.getProtocols().catch(()=>{lu=false;return [];});
-    const all=(await Data.getAll()).concat(protos);
+    let lu=true;const protos=await this._disque('protocols').catch(()=>{lu=false;return [];});
+    const all=(await this._disque('fiches')).concat(protos);
     /* A689 : on ne retient plus « le chemin de la dernière entité vivante », mais QUI cite chaque document
        (`refs`). La décision est dans `attPlan` (pure) : un téléversement ne va qu'à l'espace de l'enregistrement,
        jamais là où une ligne tirée le voudrait. */
@@ -49663,7 +49722,8 @@ const Sync={
     let vidRefus=0;const aEnvoyer=[],aVerifier=[];
     // A767 : ce que je pourrais renvoyer moi-même (un élément vivant qui le cite dans cet espace, que je peux modifier)
     const moiPeux=(id,sp)=>(refs[id]||[]).some(r=>!r.del&&r.edit&&(r.lib||null)===(sp===undefined?null:sp));
-    for(const rec of await IDB.getAtts()){
+    /* A1486 : les FICHES des fichiers, jamais leurs octets — un fichier n'est lu entier que pour être envoyé ou réétiqueté. */
+    for(const rec of await IDB.getAttMetas()){
       const pl=attPlan(rec,refs[rec.id]||[],uidv);
       if(pl.act==='purge'){if(draftIds.has(rec.id)||!lu||cites.has(rec.id))continue;  // brouillon, lecture incomplète, ou nommé par un texte (A768) : on ne touche à rien
         // copie cloud -> file de suppression — chez moi, ou dans une bibliothèque que je peux éditer (A689)
@@ -49671,7 +49731,7 @@ const Sync={
         try{await IDB.delAtt(rec.id);}catch(e){}
         continue;}
       if(pl.act==='relabel'){   // déplacé par un autre (ou par moi, ailleurs) : il a déjà téléversé — on note, on n'envoie rien
-        try{rec.scope=pl.space||'';rec.remotePath=pl.path;await attPut(rec);}catch(e){}
+        try{const r=await IDB.getAtt(rec.id);if(r){r.scope=pl.space||'';r.remotePath=pl.path;await attPut(r);}rec.scope=pl.space||'';rec.remotePath=pl.path;}catch(e){}   // A1486 : l'enregistrement entier, jamais la fiche seule
         if(moiPeux(rec.id,pl.space))aVerifier.push({rec,pl:{act:'upload',space:pl.space,path:pl.path,del:null}});   // A767 : vérifié, pas cru
         continue;}
       if(pl.act==='none'&&pl.path&&rec.remotePath===pl.path&&moiPeux(rec.id,pl.space)){aVerifier.push({rec,pl:{act:'upload',space:pl.space,path:pl.path,del:null}});continue;}
@@ -49693,11 +49753,12 @@ const Sync={
     const oTot=aEnvoyer.reduce((t,x)=>t+(x.rec.size||0),0);let oFait=0,nFait=0;
     for(const {rec,pl} of aEnvoyer){
       if(aEnvoyer.length>1||oTot>=1048576)syncProg('out',nFait,aEnvoyer.length,'fichiers',oFait,oTot);
-      try{const body=await attBuf(rec);if(!body)continue;     // enregistrement vide : rien à pousser
-        await storageReq('POST',pl.path,body,VID_EXT[rec.type]?rec.type:'application/pdf',{'x-upsert':'true'},fileTimeout(rec.size||body.byteLength||0));   // A757, A763
+      try{const full=await IDB.getAtt(rec.id);   // A1486 : lu entier au moment de partir, seul
+        const body=await attBuf(full);if(!body)continue;     // enregistrement vide (ou disparu) : rien à pousser
+        await storageReq('POST',pl.path,body,VID_EXT[full.type]?full.type:'application/pdf',{'x-upsert':'true'},fileTimeout(full.size||body.byteLength||0));   // A757, A763
         // déplacement de périmètre : l'ancien chemin part APRÈS le téléversement réussi, et seulement là où j'en ai le droit
         if(pl.del&&attMayDelete(pl.del,uidv,canEditScope))queueAttDelete(pl.del);
-        rec.dirty=0;rec.remotePath=pl.path;rec.scope=pl.space||'';await attPut(rec);
+        full.dirty=0;full.remotePath=pl.path;full.scope=pl.space||'';await attPut(full);
       }catch(e){
         /* A757 : une VIDÉO refusée par le bucket (serveur pas encore mis à jour : type ou taille non admis) ne met pas toute
            la synchro en erreur — elle reste sur l'appareil, marquée « à envoyer », et l'app le dit une fois. */
@@ -49775,7 +49836,7 @@ const Sync={
     /* A1170 : les images d'un élément de la CORBEILLE restent sur le serveur — leurs chemins comptent comme vus (rien
        n'est envoyé pour eux). Une lecture du disque qui échoue : pas de ménage ce passage-ci. */
     let corbLu=true;
-    try{for(const e of (await Data.getAll()).concat(await Data.getProtocols())){if(!e||!trashKeeps(e))continue;
+    try{for(const e of (await this._disque('fiches')).concat(await this._disque('protocols'))){if(!e||!trashKeeps(e))continue;
         (e.imgAttente||[]).forEach(a=>{if(a&&a.id)vues.add(attStoragePath(e.library||null,uidv,a.id,IMG_MIMES[a.mime]||'webp'));});
         (e.images||[]).forEach(im=>{const mime=im&&im.id&&im.data&&imgMimeOf(im.data);if(mime)vues.add(attStoragePath(e.library||null,uidv,im.id,IMG_MIMES[mime]));});}}
     catch(e){corbLu=false;}
@@ -50027,15 +50088,18 @@ const Sync={
   // Retire localement les enregistrements PARTAGÉS devenus inaccessibles (droits retirés,
   // bibliothèque supprimée). Générique fiches/protocoles — même comportement qu'avant.
   async _reconcileShared(){
-    await this._reconcileTable('cognitive_aids',()=>Data.getAll(),id=>Data.del(id),fiches);   // A710 : la table, plus la vue de compatibilité 4.x (`fiches`, vouée à disparaître)
-    await this._reconcileTable('protocols',()=>Data.getProtocols(),id=>Data.delProtocol(id),protocols);},
+    await this._reconcileTable('cognitive_aids',()=>this._disque('fiches'),id=>Data.del(id),fiches);   // A710 : la table, plus la vue de compatibilité 4.x (`fiches`, vouée à disparaître)
+    await this._reconcileTable('protocols',()=>this._disque('protocols'),id=>Data.delProtocol(id),protocols);},
   async _reconcileTable(table,getAllLocal,dataDel,mem){
     /* A710 — LA LISTE DES IDS SE LIT EN ENTIER, PAGE PAR PAGE. PostgREST plafonne une réponse (1000 lignes par défaut,
        le tirage voisin le sait et pagine) : au-delà, la liste était TRONQUÉE et toute aide de bibliothèque absente
        de la première page était supprimée de l'appareil, re-téléchargée à la synchro suivante, puis re-supprimée.
        Une page en échec, ou une lecture qui ne finit pas : on n'efface sur la foi de rien. */
-    const ids=new Set();
-    try{let after='',fini=false;
+    /* A1486 : la liste lue ENTIÈRE par le tirage de ce passage sert telle quelle (plus l'envoi) — une seconde lecture de
+       toute la table à chaque synchro, pour la même réponse. Sans elle (premier tirage, page manquante) : lue ici. */
+    const deja=this._ids&&this._ids[table];
+    const ids=deja?new Set(deja):new Set();
+    if(!deja)try{let after='',fini=false;
       for(let p=0;p<200&&!fini;p++){
         const rows=await rest('GET','/rest/v1/'+table+'?select=id&order=id.asc'+(after?'&id=gt.'+encodeURIComponent(after):'')+'&limit=1000')||[];
         rows.forEach(r=>ids.add(r.id));
@@ -50077,32 +50141,41 @@ const Sync={
     // tombait sur un élément détruit (« l'app ne répond pas »). Profil inchangé = zéro re-rendu.
     const prev=JSON.stringify([myLibraries,myIsAppAdmin,myPendingCount,myCanCreateLib,myLibReqs,myInvites,myAdmReqs]);
     let ok=true;
+    /* A1486 — LES LECTURES DU PROFIL PARTENT ENSEMBLE (elles se suivaient : cinq allers-retours à chaque synchro, sept pour
+       un administrateur). L'ordre d'A685 est un ordre de LECTURE, pas d'envoi : les invitations sont connues avant de
+       filtrer les adhésions, comme avant. */
+    const moi=encodeURIComponent((Auth.user()||{}).id||''),qm=c=>rest('GET','/rest/v1/memberships?select=role,library_id,libraries('+c+')&user_id=eq.'+moi);
+    const pInv=rpc('my_invitations').then(sanitizeInvites,()=>null),
+      pMem=qm('id,name,ai_ok').catch(()=>qm('id,name')),   // A899 : `ai_ok` — un serveur d'avant ne connaît pas la colonne, on redemande sans elle
+      pAdm=rpc('is_app_admin').then(x=>x===true),
+      pCre=rpc('can_create_library').then(x=>x===true),
+      pReq=rpc('my_library_requests').then(sanitizeLibReqs);
+    [pMem,pAdm,pCre,pReq].forEach(p=>p.catch(()=>{}));   // lues plus bas : aucun refus « non traité » entre-temps
     /* A685 : les invitations D'ABORD — une bibliothèque où je ne suis qu'invité n'est pas une des miennes. Pour un
        compte ordinaire le serveur la cache déjà (son nom ne remonte pas) ; un administrateur de l'instance, lui,
        voit toutes les bibliothèques : on l'écarte donc ici, par son id. Serveur antérieur (schéma pas rejoué) :
        l'appel échoue, aucune invitation, rien ne change. */
-    let inv=null;
-    try{inv=sanitizeInvites(await rpc('my_invitations'));}catch(e){inv=null;}
+    const inv=await pInv;
     if(inv)myInvites=inv;
     const enAttente=new Set(myInvites.map(x=>x.id));
     // ⚠ FILTRÉ sur SOI (A483) : la politique mem_select rend à l'administrateur TOUTES les adhésions — sans filtre,
     // les bibliothèques des autres entraient dans « mes bibliothèques », vides et avec le rôle d'un autre.
-    try{const qm=c=>rest('GET','/rest/v1/memberships?select=role,library_id,libraries('+c+')&user_id=eq.'+encodeURIComponent((Auth.user()||{}).id||''));
-      let rows;try{rows=await qm('id,name,ai_ok')||[];}catch(e){rows=await qm('id,name')||[];}   // A899 : `ai_ok` — un serveur d'avant ne connaît pas la colonne, on redemande sans elle
+    try{const rows=await pMem||[];
       // Déduplication par id (robustesse) : si une biblio remonte plusieurs fois, on garde le rôle le plus élevé.
       const rank={viewer:1,editor:2,admin:3},by={};
       rows.filter(r=>r.libraries&&!enAttente.has(r.library_id)).forEach(r=>{const id=r.library_id,cur=by[id];if(!cur||rank[r.role]>rank[cur.role])by[id]=Object.assign({id,name:r.libraries.name,role:r.role},r.libraries.ai_ok===false?{noia:true}:{});});
       myLibraries=Object.values(by).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
     }catch(e){ok=false;}
-    try{myIsAppAdmin=(await rpc('is_app_admin'))===true;}catch(e){ok=false;}
+    try{myIsAppAdmin=await pAdm;}catch(e){ok=false;}
     // A478 : serveur antérieur (schéma v5.51 pas rejoué) → l'appel échoue, on garde l'ancienne règle.
-    try{myCanCreateLib=(await rpc('can_create_library'))===true;}catch(e){myCanCreateLib=myIsAppAdmin;}
-    if(myCanCreateLib)myLibReqs=[];else{try{myLibReqs=sanitizeLibReqs(await rpc('my_library_requests'));}catch(e){}}
+    try{myCanCreateLib=await pCre;}catch(e){myCanCreateLib=myIsAppAdmin;}
+    if(myCanCreateLib)myLibReqs=[];else{try{myLibReqs=await pReq;}catch(e){}}
     // Nombre de comptes en attente : app-admin uniquement (visible sur le bouton « Comptes en attente »).
-    if(myIsAppAdmin){try{myPendingCount=(await rpc('list_unapproved_users')||[]).filter(u=>u.status==='pending').length;}catch(e){myPendingCount=0;}}
-    else myPendingCount=0;
     // A1015 : les demandes de bibliothèque en attente, pour la carte de l'accueil de l'administrateur (échec : on garde la dernière liste).
-    if(myIsAppAdmin){try{myAdmReqs=attReqsNorm(await rpc('list_library_requests'));}catch(e){}}else myAdmReqs=[];
+    if(myIsAppAdmin){const [u,q]=await Promise.allSettled([rpc('list_unapproved_users'),rpc('list_library_requests')]);
+      myPendingCount=u.status==='fulfilled'?(u.value||[]).filter(x=>x.status==='pending').length:0;
+      if(q.status==='fulfilled')try{myAdmReqs=attReqsNorm(q.value);}catch(e){}}
+    else{myPendingCount=0;myAdmReqs=[];}
     if(ok)saveProfileCache();
     if(ok)this._libRoles();   // A796
     /* A1015 (amende A685) : plus de message de 8 s « à voir dans Moi » — l'invitation est une CARTE en tête d'accueil

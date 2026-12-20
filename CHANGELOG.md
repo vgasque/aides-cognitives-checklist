@@ -1,5 +1,24 @@
 # Journal des modifications
 
+## [6.56.1] — 2026-12-20
+La synchronisation est plus rapide quand il n'y a rien, ou peu, à échanger : elle ne relit plus tous les documents et
+vidéos de l'appareil à chaque passage, lit les aides et les protocoles une fois, la liste du serveur une fois, et fait
+ses requêtes indépendantes ensemble (A1486, `docs/decisions/lot-v6-56-1.md`). Rien à faire sur le serveur ; rien ne
+change dans le modèle.
+
+- **Pourquoi** (signalé : « la synchronisation est très lente même lorsqu'il n'y a pas de fichier à charger ») : mesuré
+  sur un serveur simulé à 150 ms (300 aides, 80 protocoles illustrés, 20 PDF, 4 vidéos), un passage sans rien à faire
+  prenait **5,0 s** — 19 requêtes l'une après l'autre et ~2 s de lectures locales. Il en prend **1,8 s**.
+- **Les documents et les vidéos** ne sont plus lus en entier pour savoir s'ils sont à envoyer : chacun a une fiche
+  (chemin, espace, drapeau), écrite dans la même transaction que lui. Un fichier n'est lu que pour partir.
+- **Les aides et les protocoles** sont lus une fois par passage (quatre fois avant), tant que rien n'y est écrit.
+- **La liste des éléments du serveur** est lue une fois : la vérification des bibliothèques reprend celle du tirage.
+- **En parallèle** : le profil (bibliothèques, droits, demandes), les règles de la connexion temporaire et la durée de
+  la corbeille ; puis catégories, notes, suivi, état personnel et « lu » partagé.
+- **Témoin** (`audit-doctrine`, section A1486) : six contrôles, vérifiés capables d'échouer.
+- **Non vérifié** sur iPhone ni sous WebKit (absent du poste) ; la CI joue WebKit. La première synchro après la mise à
+  jour lit une fois chaque fichier pour écrire sa fiche.
+
 ## [6.56.0] — 2026-12-20
 « Apprendre » n'a plus de sélecteur « Les questions » : la façon de réviser, avec votre IA ou d'après le texte, se
 choisit sur la révision elle-même (A1484, `docs/decisions/lot-v6-56.md`, option C de l'audit du 20/12/2026). Rien à
@@ -337,19 +356,3 @@ modèle.
 - **Témoins** : `tests.html` (`entryLignes`, `entryVers`, `entryNomGrp`) ; `audit-doctrine` : le témoin du vol de clic
   focalise désormais un champ AU-DESSUS du bouton (il restait vert sur le défaut), section « v6.47 · A1307-A1313 » au
   toucher réel. Les deux vus rouges, correctif neutralisé. WebKit non joué dans cet environnement.
-
-## [6.46.1] — 2026-12-16
-Les groupes de critères se défont et se déplacent (A1306, `docs/decisions/lot-v6-46-1.md`), d'après les retours sur la
-v6.46.0. Rien à faire sur le serveur ; rien ne change dans le modèle.
-
-- **Dégrouper** : au pied de chaque groupe, « Dégrouper » à côté de « ＋ Ajouter un critère ». Le groupe part, ses
-  critères restent, rangés « Sans groupe ». « Tout dégrouper » rend la liste à plat. ↶ annule. Le ✕ d'un titre de
-  groupe dégroupe aussi : il versait les critères dans le groupe d'avant.
-- **Déplacer un groupe** l'emporte avec ses critères ; avant, son titre partait seul et ses critères changeaient de
-  groupe. Il se pose entre deux groupes, jamais au milieu d'un autre.
-- **Déplacer un critère** : chaque destination dit où il tombe : « Sans groupe », « Dans « … » · en tête », « … · en
-  fin ». C'est vrai au toucher comme au glisser.
-- **Ajouter un critère dans un groupe** : chaque groupe a son « ＋ Ajouter un critère » ; l'ajout général, qui écrivait
-  toujours dans le dernier groupe, s'efface tant qu'il y a des groupes.
-- **Marges** : la règle du groupe s'aligne sur son titre, à sa largeur ; « ou » et « Sans groupe » sont entre les
-  rangées ; le filet du groupe descend jusqu'à son pied.
