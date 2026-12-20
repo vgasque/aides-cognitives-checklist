@@ -1,0 +1,147 @@
+import SwiftUI
+import AidesModele
+import AidesMoteur
+
+/// Les instruments de la session, en verre au bas de l'écran : minuteurs et compteurs.
+/// Un toucher lance ou met en pause ; « RACS » se MAINTIENT (A1181) — un geste qui arrête un
+/// cycle de réanimation ne part pas sur un effleurement.
+struct InstrumentsView: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    let aide: Aide
+    let session: Session
+    let echus: Set<String>
+
+    var body: some View {
+        if !aide.minuteurs.isEmpty || !aide.compteurs.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                GlassEffectContainer(spacing: 10) {
+                    HStack(spacing: 10) {
+                        ForEach(aide.minuteurs) { m in TuileMinuteur(aide: aide, session: session, minuteur: m) }
+                        ForEach(aide.compteurs) { c in TuileCompteur(aide: aide, session: session, compteur: c) }
+                    }
+                    .padding(.horizontal)
+                    .padding(.vertical, 8)
+                }
+            }
+        }
+    }
+}
+
+struct TuileMinuteur: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    let aide: Aide
+    let session: Session
+    let minuteur: Minuteur
+
+    var body: some View {
+        let etat = session.minuteurs[minuteur.id] ?? EtatMinuteur()
+        let echu = session.estEchu(minuteur.id, aide: aide)
+        TimelineView(.periodic(from: .now, by: 0.25)) { ctx in
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(minuteur.court ?? minuteur.libelle).font(.caption.weight(.semibold)).lineLimit(1)
+                    if etat.cycles > 0 { Text("· cycle \(etat.cycles + 1)").font(.caption).foregroundStyle(.secondary) }
+                }
+                Text(affichage(ctx.date))
+                    .font(.title2.monospacedDigit().weight(.bold))
+                    .contentTransition(.numericText())
+                if echu, !minuteur.aEcheance.isEmpty {
+                    Label(minuteur.aEcheance, systemImage: "bell.fill").font(.caption.weight(.semibold)).lineLimit(2)
+                }
+            }
+            .foregroundStyle(echu ? Color.red : Color.primary)
+            .frame(minWidth: 120, minHeight: 56, alignment: .leading)
+            .padding(12)
+            .contentShape(.rect)
+            .glassEffect(echu ? .regular.tint(.red.opacity(0.3)).interactive() : .regular.interactive(), in: .rect(cornerRadius: 20))
+            .onTapGesture { basculer(etat) }
+            .contextMenu {
+                Button("Remettre à zéro", systemImage: "arrow.counterclockwise") {
+                    bibliotheque.modifier(aide) { $0.remettre(minuteur.id) }
+                }
+                if let reprise = minuteur.reprise, !etat.enMarche, etat.arreteDepuis != nil {
+                    Button(reprise, systemImage: "play.fill") {
+                        bibliotheque.modifier(aide) { $0.reprendreCycle(minuteur.id, aide: aide, t: .now) }
+                    }
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityHint(etat.enMarche ? "Touchez pour mettre en pause" : "Touchez pour démarrer")
+        }
+        if let arret = minuteur.arret, etat.enMarche {
+            BoutonMaintenu(titre: arret) {
+                bibliotheque.modifier(aide) { $0.arreterCycle(minuteur.id, aide: aide, t: .now) }
+            }
+        }
+    }
+
+    private func affichage(_ t: Date) -> String {
+        if minuteur.nature == .cycle, let r = session.restant(minuteur.id, aide: aide, t: t) { return duree(r.rounded(.up)) }
+        return duree(session.ecoule(minuteur.id, t: t))
+    }
+
+    private func basculer(_ etat: EtatMinuteur) {
+        bibliotheque.modifier(aide) { s in
+            if etat.enMarche { s.pause(minuteur.id, t: .now) }
+            else {
+                if s.estEchu(minuteur.id, aide: aide) { s.remettre(minuteur.id) }
+                s.demarrer(minuteur.id, t: .now)
+            }
+        }
+    }
+}
+
+/// Un bouton qui ne part qu'après 0,8 s d'appui, et le dit.
+struct BoutonMaintenu: View {
+    let titre: String
+    let action: () -> Void
+    @State private var appui = false
+
+    var body: some View {
+        Text(titre)
+            .font(.headline)
+            .frame(minWidth: 88, minHeight: 56)
+            .padding(.horizontal, 12)
+            .glassEffect(.regular.tint(appui ? .green.opacity(0.5) : .green.opacity(0.2)).interactive(), in: .rect(cornerRadius: 20))
+            .onLongPressGesture(minimumDuration: 0.8) {
+                action()
+            } onPressingChanged: { appui = $0 }
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint("Maintenez pour confirmer")
+            .accessibilityAction { action() }
+    }
+}
+
+struct TuileCompteur: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    let aide: Aide
+    let session: Session
+    let compteur: Compteur
+
+    var body: some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(compteur.court ?? compteur.libelle).font(.caption.weight(.semibold)).lineLimit(1)
+                Text("\(session.compteurs[compteur.id] ?? compteur.depart)")
+                    .font(.title2.monospacedDigit().weight(.bold))
+                    .contentTransition(.numericText())
+            }
+            Button("Ajouter \(compteur.pas)", systemImage: "plus") {
+                bibliotheque.modifier(aide) { $0.incrementer(compteur.id, aide: aide, t: .now) }
+            }
+            .labelStyle(.iconOnly)
+            .font(.title2.weight(.bold))
+            .frame(width: 44, height: 44)
+            .buttonStyle(.glassProminent)
+            .buttonBorderShape(.circle)
+        }
+        .frame(minHeight: 56)
+        .padding(12)
+        .glassEffect(.regular, in: .rect(cornerRadius: 20))
+        .contextMenu {
+            Button("Retirer \(compteur.pas)", systemImage: "minus") {
+                bibliotheque.modifier(aide) { $0.decrementer(compteur.id, aide: aide) }
+            }
+        }
+    }
+}

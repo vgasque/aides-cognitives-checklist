@@ -1,0 +1,133 @@
+import Foundation
+import Testing
+import AidesModele
+@testable import AidesMoteur
+
+@Suite("Session")
+struct SessionTests {
+    let acr = Exemples.aides().first { $0.commun.code == "ACR" }!
+    let ana = Exemples.aides().first { $0.commun.code == "ANA" }!
+    let t0 = Date(timeIntervalSince1970: 1_000_000)
+    func t(_ s: Double) -> Date { t0.addingTimeInterval(s) }
+
+    @Test func departEtProgression() {
+        let s = Session(aide: acr, debut: t0)
+        #expect(s.blocCourant(acr)?.id == acr.depart)
+        #expect(s.progression(acr).faites == 0)
+        #expect(s.progression(acr).total == 4)
+    }
+
+    @Test func cocherLanceLeCycle() throws {
+        var s = Session(aide: acr, debut: t0)
+        let items = acr.items(du: try #require(s.blocCourant(acr)))
+        let i = try #require(items.firstIndex { $0.lance != nil })
+        s.basculer(i, aide: acr, t: t(1))
+        let m = try #require(items[i].lance)
+        #expect(s.minuteurs[m]?.enMarche == true)
+        #expect(abs(s.ecoule(m, t: t(31)) - 30) < 0.001)
+        #expect(s.estCochee(i))
+        s.basculer(i, aide: acr, t: t(2))
+        #expect(!s.estCochee(i))
+        #expect(s.minuteurs[m]?.enMarche == true)   // décocher ne défait pas le geste
+    }
+
+    @Test func cycleQuiBoucleCompteSesCycles() throws {
+        var s = Session(aide: acr, debut: t0)
+        let cycle = try #require(acr.minuteurs.first { $0.boucle })
+        s.demarrer(cycle.id, t: t0)
+        #expect(s.avancer(aide: acr, t: t(119)).isEmpty)
+        #expect(s.avancer(aide: acr, t: t(121)) == [cycle.id])
+        #expect(s.minuteurs[cycle.id]?.cycles == 1)
+        #expect(abs(s.ecoule(cycle.id, t: t(121)) - 1) < 0.001)
+        s.avancer(aide: acr, t: t(121 + 240))
+        #expect(s.minuteurs[cycle.id]?.cycles == 3)
+    }
+
+    @Test func cycleSimpleResteEchu() throws {
+        var s = Session(aide: ana, debut: t0)
+        let m = try #require(ana.minuteurs.first)
+        s.demarrer(m.id, t: t0)
+        #expect(s.avancer(aide: ana, t: t(Double(m.secondes) + 1)) == [m.id])
+        #expect(s.estEchu(m.id, aide: ana))
+        #expect(s.restant(m.id, aide: ana, t: t(999)) == 0)
+    }
+
+    @Test func compteurRelanceSonMinuteur() throws {
+        var s = Session(aide: ana, debut: t0)
+        let c = try #require(ana.compteurs.first { !$0.relance.isEmpty })
+        s.demarrer(c.relance, t: t0)
+        s.incrementer(c.id, aide: ana, t: t(100))
+        #expect(s.compteurs[c.id] == 1)
+        #expect(abs(s.ecoule(c.relance, t: t(110)) - 10) < 0.001)
+    }
+
+    @Test func decisionEtBoucle() throws {
+        var s = Session(aide: acr, debut: t0)
+        let ok1 = s.continuer(aide: acr, t: t(1))
+        #expect(ok1)
+        let d = try #require(s.blocCourant(acr))
+        #expect(d.nature == .decision)
+        let ok2 = s.choisir(0, aide: acr, t: t(2))
+        #expect(ok2)
+        let ok3 = s.continuer(aide: acr, t: t(3))
+        #expect(ok3)
+        #expect(s.blocCourant(acr)?.id == d.id)
+        #expect(s.passages(sur: d.id) == 2)
+        // Les cases d'une nouvelle visite sont neuves.
+        let ok4 = s.choisir(0, aide: acr, t: t(4))
+        #expect(ok4)
+        #expect(s.progression(acr).faites == 0)
+    }
+
+    @Test func jalonAuCompte() throws {
+        var s = Session(aide: acr, debut: t0)
+        let bd = try #require(acr.blocs.first { !$0.jalons.isEmpty })
+        let j = try #require(bd.jalons.first)
+        s.continuer(aide: acr, t: t(1))
+        #expect(s.jalonsAtteints(acr).isEmpty)
+        for k in 0..<j.n { s.incrementer(j.compteur, aide: acr, t: t(2 + Double(k))) }
+        #expect(s.jalonsAtteints(acr).count == 1)
+    }
+
+    @Test func complicationEtReprise() throws {
+        var s = Session(aide: acr, debut: t0)
+        let ici = try #require(s.passageCourant)
+        let cx = try #require(acr.excursions.first)
+        let ok5 = s.ouvrirComplication(cx.cible, aide: acr, t: t(1))
+        #expect(ok5)
+        #expect(s.dansUneComplication)
+        let ok6 = s.reprendre(aide: acr, t: t(2))
+        #expect(ok6)
+        #expect(s.blocCourant(acr)?.id == ici.bloc)
+        #expect(!s.dansUneComplication)
+    }
+
+    @Test func racsArreteEtMene() throws {
+        var s = Session(aide: acr, debut: t0)
+        let cycle = try #require(acr.minuteurs.first { $0.arret != nil })
+        s.demarrer(cycle.id, t: t0)
+        s.arreterCycle(cycle.id, aide: acr, t: t(50))
+        #expect(s.minuteurs[cycle.id]?.enMarche == false)
+        #expect(s.blocCourant(acr)?.id == cycle.arretVers)
+        s.reprendreCycle(cycle.id, aide: acr, t: t(60))
+        #expect(s.minuteurs[cycle.id]?.enMarche == true)
+        #expect(s.ecoule(cycle.id, t: t(61)) < 2)
+    }
+
+    @Test func journalReversible() throws {
+        var s = Session(aide: acr, debut: t0)
+        s.horodater("Intubation", t: t(5))
+        let e = try #require(s.journal.last)
+        s.annuler(e.id, t: t(6))
+        #expect(s.journal.last?.annuleLe != nil)
+        s.annuler(e.id, t: t(7))
+        #expect(s.journal.last?.annuleLe == nil)
+    }
+
+    @Test func seCodeEtSeRelit() throws {
+        var s = Session(aide: acr, debut: t0)
+        s.basculer(0, aide: acr, t: t(1))
+        let d = try JSONEncoder().encode(s)
+        #expect(try JSONDecoder().decode(Session.self, from: d) == s)
+    }
+}

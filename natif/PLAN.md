@@ -1,0 +1,92 @@
+# L'app native — iPhone, iPad, Mac, Apple Watch
+
+Réécriture complète de la PWA en **Swift 6 / SwiftUI**, avec le **design natif d'Apple**
+(Liquid Glass, listes, barres et feuilles système), **iOS 27, iPadOS 27, macOS 27 et watchOS 27
+au minimum**. Décision de l'auteur, 20/12/2026 : tout porter, de zéro, le plus proprement possible
+(A1487, `docs/decisions/lot-natif-0.md`).
+
+## Ce qui ne change pas
+
+- **Le format de données.** L'app native lit et écrit le modèle v4 de la PWA, champ pour champ
+  (`AidesKit/Sources/AidesModele`). Les deux clients partagent la même base Supabase, les mêmes
+  exports `.json`/`.zip` et le même prompt IA. Un test le fige : les deux aides d'exemple, extraites
+  de la PWA, ressortent de l'app native **octet pour octet**.
+- **La doctrine.** Les seize règles d'`AGENTS.md` valent ici aussi. En particulier : toute donnée
+  entrante passe par `Migration` (règle 5), le mode crise n'est jamais interrompu (règle 11), une
+  couleur n'est jamais seule (règle 8), aucun texte libre ne traverse le réseau (règle 15), aucune
+  dépendance tierce (règle 13 — pdf.js et jsQR deviennent inutiles : PDFKit et Vision les remplacent).
+- **Le périmètre réglementaire.** Le moteur recopie la structure écrite par l'auteur ; il ne calcule
+  ni ne recommande rien (`docs/deploiement-et-conformite.md` § 2).
+
+## Ce qui change : le design
+
+La PWA imitait l'iPhone ; l'app native l'est. On ne reproduit pas le dessin web, on prend les
+composants du système, qui suivent d'eux-mêmes Dynamic Type, le mode sombre, VoiceOver, le
+contraste renforcé et chaque plateforme :
+
+| PWA | Natif |
+|---|---|
+| Accueil, colonne, onglets maison | `NavigationSplitView` (pile sur iPhone, colonnes sur iPad et Mac), `TabView` |
+| Verre « clinique » dessiné en CSS | Liquid Glass (`glassEffect`, `GlassEffectContainer`, `.glass`/`.glassProminent`) |
+| Feuilles du bas, menus ⋯ maison | `sheet`, `Menu`, `confirmationDialog`, `contextMenu` |
+| Tokens `--crit` `--warn` `--ok` `--act` | Couleurs système `.red` `.orange` `.green` et la teinte de l'app, toujours avec symbole SF et mot |
+| Échelle typographique A6 | Styles de texte du système (Dynamic Type) |
+| Alarme par le service worker (A1295) | Notifications locales à heure fixe + Live Activity sur l'écran verrouillé et la Dynamic Island |
+| pdf.js | PDFKit · jsQR → Vision · WebRTC → Network.framework / MultipeerConnectivity |
+
+## Architecture
+
+```
+natif/
+  project.yml                 projet Xcode décrit en texte (XcodeGen) → AidesCognitives.xcodeproj
+  AidesKit/                   le NOYAU, sans interface — compile aussi sur Linux (tests en CI)
+    AidesModele               modèle v4, garde-fous, migration, sérialisation, exemples
+    AidesMoteur               la session : parcours, coches, compteurs, minuteurs, journal
+  App/
+    Commun/                   bibliothèque locale, registres, alarme (iPhone, iPad, Mac, montre)
+    Apple/                    l'app iPhone · iPad · Mac (une seule cible multiplateforme)
+    Montre/                   l'app Apple Watch
+```
+
+Le moteur est un **type valeur sans horloge** : chaque geste reçoit son heure. Il est donc
+déterministe, testé à la milliseconde, et identique sur les quatre appareils ; l'interface ne fait
+que l'appeler et le peindre.
+
+## Les lots
+
+Chaque lot se termine par une app qui marche, une PR, des tests. L'ordre suit ce qui sert en
+premier en urgence vitale.
+
+| Lot | Contenu | État |
+|---|---|---|
+| **0** | Fondations : noyau (modèle v4, migration, exemples, moteur de session), app iPhone · iPad · Mac et Watch qui ouvrent une aide et la déroulent (étapes, décisions, complications, jalons, minuteurs, compteurs, « RACS » maintenu) | **fait** |
+| 1 | Bibliothèque locale complète : catégories, collections, Accès direct, recherche par pertinence (`qScore`), tris et filtres, sélection multiple, corbeille | |
+| 2 | Mode crise complet : moment des étapes (`momentOf`, un passage sur N), revue « à tout moment », bande des repères, quai et capsule, Conduite (plein écran, Cartes, Frise), métronome, signal d'avant, sons (`AVAudioEngine`), alarmes en arrière-plan, Live Activity, écran gardé allumé, reprise, compte rendu et son PDF, exercice et exercice guidé | |
+| 3 | « Tout voir » : Liste, Page imprimable, Schéma (organigramme en couches, `Canvas`), le fil, l'aperçu, le pincer | |
+| 4 | Éditeur d'aide : sommaire et sections, étapes au clavier, feuilles de l'étape, du minuteur et du compteur, critères en groupes, glisser-déposer, annuler, versions précédentes | |
+| 5 | Protocoles en lecture : mini-Markdown (parseur porté), images, grilles, tableaux, vidéos (AVKit), PDF (PDFKit) avec sommaire, liens et recherche plein texte | |
+| 6 | Éditeur de protocole (blocs, Markdown, tableaux, médias, collage Notion/Word) | |
+| 7 | Import et export : `.json`, `.zip` avec documents, export Notion (Markdown et HTML), atelier d'import, export avec ou sans fichiers | |
+| 8 | Compte et synchro Supabase (REST, sans SDK tiers) : connexion par code, bibliothèques partagées et rôles, invitations, quotas, fichiers, images, notes, suivi, état personnel, historique des sessions, réconciliation | |
+| 9 | Partage de session : relais en ligne, direct sur le réseau local, par l'écran (QR par Vision), rôles, passation de la main, « Continuer seul » | |
+| 10 | Veille (PubMed, HAS, SFMU), IA (copier-coller et branchée), « Apprendre », cas cliniques | |
+| 11 | Moi, Administration, appareils connectés et poste partagé, connexion temporaire, liens d'application (`#a=` → liens universels) | |
+| 12 | Apple Watch complète : miroir de la session de l'iPhone (WatchConnectivity), minuteurs au poignet, complications et Smart Stack, retours haptiques | |
+| 13 | Finitions par plateforme : Mac (menus, raccourcis, plusieurs fenêtres), iPad (Stage Manager, clavier, glisser entre apps), Spotlight, Raccourcis (App Intents), widgets | |
+| 14 | Parité : audit fonctionnalité par fonctionnalité contre la PWA, accessibilité, TestFlight, App Store | |
+
+## Construire
+
+Sur un Mac avec Xcode 27 :
+
+```sh
+brew install xcodegen          # une fois
+cd natif && xcodegen generate  # régénère AidesCognitives.xcodeproj
+open AidesCognitives.xcodeproj
+```
+
+Renseigner votre Team ID (`DEVELOPMENT_TEAM` dans `project.yml`) pour installer sur un appareil.
+Le noyau se teste seul, sur Mac ou Linux : `cd natif/AidesKit && swift test`.
+
+Les deux aides d'exemple sont **extraites** de la PWA (`seed()`/`seed2()` passés par `migrate`), pas
+recopiées : si elles changent côté web, on régénère `exemples.json`.
