@@ -20958,6 +20958,98 @@ await sec('A1486 · une synchro à vide : fichiers lus sans leurs octets, disque
   t('A1486 · le profil, lu en parallèle, écarte toujours une bibliothèque où l’on n’est qu’invité (A685)',r4.libs==='lib9',r4.libs);
   await page.close();
 });
+await sec('A1487-A1491 · annoter un PDF : dessiné à la page, annulé après réouverture, écrit dans le PDF téléchargé, jamais en session', async () => {
+  const page=await br.newPage({viewport:{width:1100,height:850}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  // Un PDF d'une page, écrit à la main, ouvert par le VRAI point d'entrée de la visionneuse.
+  await page.evaluate(async()=>{const st='BT /F1 24 Tf 72 700 Td (Adrenaline un milligramme) Tj ET';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      `<< /Length ${st.length} >>\nstream\n${st}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const buf=new TextEncoder().encode(o).buffer;
+    await attPut({id:'a1487',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});
+    await openPdfViewer({id:'a1487',name:'a1487.pdf'},null);});
+  await page.waitForFunction(()=>!!document.querySelector('.pdf-page[data-p="1"] canvas')&&_pa&&_pa.id==='a1487',null,{timeout:15000});
+  await page.click('#pdfAnn');await calme(page,300);
+  const bx=await page.evaluate(()=>{const r=document.querySelector('.pdf-page[data-p="1"]').getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};});
+  const P=(px,py)=>[bx.x+bx.w*px/595,bx.y+bx.h*(842-py)/842];
+  // un trait au stylo
+  await page.click('[data-ant="pen"]');
+  {const a=P(100,400);await page.mouse.move(a[0],a[1]);await page.mouse.down();for(let i=1;i<=12;i++){const b=P(100+i*15,400+Math.sin(i/2)*20);await page.mouse.move(b[0],b[1]);}await page.mouse.up();}
+  // surligner le mot « Adrenaline » (ligne de base 700, corps 24)
+  await page.click('[data-ant="hl"]');await calme(page,300);
+  {const a=P(74,708),b=P(180,708);await page.mouse.move(a[0],a[1]);await page.mouse.down();await page.mouse.move(b[0],b[1],{steps:6});await page.mouse.up();}
+  await calme(page,200);
+  const r1=await page.evaluate(()=>{const L=annVives(_pa.st),h=L.find(x=>x.t==='hl');
+    return {n:L.length,types:L.map(x=>x.t).sort().join(','),g:document.querySelectorAll('.pdf-page[data-p="1"] .pdf-ann g').length,
+      hq:h?h.q.map(v=>Math.round(v)):null,pe:getComputedStyle(document.querySelector('.pdf-ann')).pointerEvents};});
+  t('A1487 · le stylo et le surlignage posent leurs annotations, dessinées dans le calque de la page (qui ne prend jamais le pointeur)',
+    r1.n===2&&r1.types==='hl,pen'&&r1.g===2&&r1.pe==='none',JSON.stringify(r1));
+  t('A1487 · le surlignage suit le TEXTE du document : il commence au mot, à la hauteur de sa ligne',
+    !!r1.hq&&Math.abs(r1.hq[0]-72)<3&&r1.hq[1]>700&&r1.hq[5]<700&&r1.hq[2]>150,JSON.stringify(r1.hq));
+  // annuler, fermer, rouvrir : l'histoire est revenue avec le document
+  await page.click('[data-anu]');await calme(page,200);
+  const r2=await page.evaluate(async()=>{const o={apres:annVives(_pa.st).length};closePdfViewer();await __acCalme(200);
+    await openPdfViewer({id:'a1487',name:'a1487.pdf'},null);for(let i=0;i<50&&!(_pa&&_pa.st.h.length);i++)await __acCalme(100);
+    o.rouvert=annVives(_pa.st).length;o.h=_pa.st.h.length;o.r=_pa.st.r.length;o.tombe=Object.values(_pa.st.a).filter(x=>x.del).length;return o;});
+  await page.click('#pdfAnn');const redo=await page.evaluate(()=>!document.querySelector('[data-anr]').disabled);
+  await page.click('[data-anr]');await calme(page,200);
+  const r3=await page.evaluate(()=>annVives(_pa.st).length);
+  t('A1488 · annuler ne détruit rien : rouvert plus tard, le document rend son histoire, et « Rétablir » rend l’annotation',
+    r2.apres===1&&r2.rouvert===1&&r2.h===1&&r2.r===1&&r2.tombe===1&&redo&&r3===2,JSON.stringify({r2,redo,r3}));
+  // la gomme : un passage sur le trait le retire, un seul geste à annuler
+  await page.click('[data-ant="gom"]');
+  {const a=P(130,300),b=P(130,480);await page.mouse.move(a[0],a[1]);await page.mouse.down();await page.mouse.move(b[0],b[1],{steps:12});await page.mouse.up();}
+  const r4=await page.evaluate(()=>({n:annVives(_pa.st).length,t:annVives(_pa.st).map(x=>x.t).join()}));
+  await page.click('[data-anu]');const r5=await page.evaluate(()=>annVives(_pa.st).length);
+  t('A1488 · la gomme retire le trait d’un passage, et ↶ le rend',r4.n===1&&r4.t==='hl'&&r5===2,JSON.stringify({r4,r5}));
+  // l'écriture dans le PDF : relue par pdf.js, le fichier de l'application intact
+  const r6=await page.evaluate(async()=>{const b=await attBuf(await IDB.getAtt('a1487')),b0=b.byteLength;
+    const out=await annExporter(b.slice(0),annVives(_pa.st));
+    const lib=await pdfLib(),d=await lib.getDocument({data:out.slice(0)}).promise,p=await d.getPage(1),A=await p.getAnnotations();d.destroy();
+    const b2=await attBuf(await IDB.getAtt('a1487'));
+    return {types:A.map(a=>a.subtype).sort().join(','),orig:b2.byteLength===b0,plus:out.byteLength>b0};});
+  t('A1490 · « Avec les annotations » écrit de vraies annotations PDF (Highlight, Ink) dans une copie — le document de l’application ne change pas',
+    r6.types==='Highlight,Ink'&&r6.orig&&r6.plus,JSON.stringify(r6));
+  // le stylet : premier contact, le doigt ne dessine plus
+  const r7=await page.evaluate(()=>{const pg=document.querySelector('.pdf-page[data-p="1"]'),r=pg.getBoundingClientRect(),L=pg.parentElement;
+    annOutil('pen');_pa.stylet=false;_pa.doigt=true;annBarSync();
+    const ev=(type,pt,x,y)=>pg.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:pt==='pen'?7:8,pointerType:pt,clientX:x,clientY:y,button:0,buttons:1,isPrimary:true}));
+    const n0=annVives(_pa.st).length;
+    ev('pointerdown','pen',r.left+60,r.top+500);ev('pointermove','pen',r.left+90,r.top+520);ev('pointerup','pen',r.left+90,r.top+520);
+    const n1=annVives(_pa.st).length;
+    ev('pointerdown','touch',r.left+60,r.top+600);ev('pointermove','touch',r.left+90,r.top+620);ev('pointerup','touch',r.left+90,r.top+620);
+    const n2=annVives(_pa.st).length;
+    return {n0,n1,n2,doigt:_pa.doigt,ta:getComputedStyle(pg).touchAction,cls:L.className};});
+  t('A1489 · le stylet dessine ; à son premier contact, le doigt cesse de dessiner et retrouve le défilement',
+    r7.n1===r7.n0+1&&r7.n2===r7.n1&&!r7.doigt&&r7.ta!=='none',JSON.stringify(r7));
+  await page.evaluate(()=>{_pa.doigt=true;annBarSync();});
+  const ta=await page.evaluate(()=>getComputedStyle(document.querySelector('.pdf-page[data-p="1"]')).touchAction);
+  t('A1489 · « Doigt » : le doigt dessine, la page ne défile plus sous lui (deux doigts défilent)',ta==='none',ta);
+  await page.evaluate(()=>closePdfViewer());await page.close();
+  // jamais en session : le document montre ses annotations, sans « Annoter »
+  const pg2=await session(1100);
+  const r8=await pg2.evaluate(async()=>{const st='BT /F1 24 Tf 72 700 Td (Feuille) Tj ET';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      `<< /Length ${st.length} >>\nstream\n${st}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const buf=new TextEncoder().encode(o).buffer;
+    await attPut({id:'b1487',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});
+    await IDB.setAnn('b1487',{v:1,a:{s1:{id:'s1',t:'pen',p:0,c:'rouge',w:1,at:1,ps:[[100,400,200,420]]}},h:[],r:[]});
+    await openPdfViewer({id:'b1487',name:'b1487.pdf'},state.fiche);
+    for(let i=0;i<80&&!document.querySelector('.pdf-page[data-p="1"] .pdf-ann g');i++)await __acCalme(100);
+    const b=document.getElementById('pdfAnn');annMode(true);
+    return {crise:crisisOnScreen(),cache:b.hidden,dessine:document.querySelectorAll('.pdf-page[data-p="1"] .pdf-ann g').length,mode:_pa.on};});
+  t('A1491 · en session, un document montre ses annotations mais n’offre pas « Annoter » (règle 11)',
+    r8.crise&&r8.cache&&r8.dessine===1&&!r8.mode,JSON.stringify(r8));
+  await pg2.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 
