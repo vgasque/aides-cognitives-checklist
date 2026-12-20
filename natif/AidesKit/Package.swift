@@ -1,0 +1,22 @@
+// swift-tools-version: 6.3
+// AidesKit — le noyau partagé par l'app native (iPhone, iPad, Mac, Apple Watch).
+// Aucune dépendance : même règle que la PWA (AGENTS.md, règle 13). Le noyau ne connaît ni SwiftUI
+// ni UIKit ; il compile aussi sur Linux, où tournent ses tests en intégration continue.
+import PackageDescription
+
+let package = Package(
+    name: "AidesKit",
+    defaultLocalization: "fr",
+    platforms: [.iOS("27.0"), .macOS("27.0"), .watchOS("27.0")],
+    products: [
+        .library(name: "AidesModele", targets: ["AidesModele"]),
+        .library(name: "AidesMoteur", targets: ["AidesMoteur"]),
+    ],
+    targets: [
+        .target(name: "AidesModele", resources: [.process("Ressources")]),
+        .target(name: "AidesMoteur", dependencies: ["AidesModele"]),
+        .testTarget(name: "AidesModeleTests", dependencies: ["AidesModele"]),
+        .testTarget(name: "AidesMoteurTests", dependencies: ["AidesMoteur"]),
+    ],
+    swiftLanguageModes: [.v6]
+)

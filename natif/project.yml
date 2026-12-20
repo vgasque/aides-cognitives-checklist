@@ -1,0 +1,81 @@
+# Projet Xcode de l'app native, décrit en texte (XcodeGen) : le .xcodeproj se régénère, il ne se
+# modifie pas à la main. `xcodegen generate` dans ce dossier.
+name: AidesCognitives
+options:
+  bundleIdPrefix: fr.aidescognitives
+  deploymentTarget:
+    iOS: "27.0"
+    macOS: "27.0"
+    watchOS: "27.0"
+  developmentLanguage: fr
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""   # votre Team ID Apple Developer
+packages:
+  AidesKit:
+    path: AidesKit
+targets:
+  AidesCognitives:
+    type: application
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - App/Commun
+      - App/Apple
+    dependencies:
+      - package: AidesKit
+        product: AidesModele
+      - package: AidesKit
+        product: AidesMoteur
+      - target: AidesMontre
+        destinationFilters: [iOS]
+    info:
+      path: App/Apple/Info.plist
+      properties:
+        CFBundleDisplayName: Aides cognitives
+        CFBundleDevelopmentRegion: fr
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationPortraitUpsideDown]
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.aidescognitives.app
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ENABLE_APP_SANDBOX: YES
+        ENABLE_HARDENED_RUNTIME: YES
+        GENERATE_INFOPLIST_FILE: YES
+  AidesMontre:
+    type: application
+    platform: watchOS
+    sources:
+      - App/Commun
+      - App/Montre
+    dependencies:
+      - package: AidesKit
+        product: AidesModele
+      - package: AidesKit
+        product: AidesMoteur
+    info:
+      path: App/Montre/Info.plist
+      properties:
+        CFBundleDisplayName: Aides cognitives
+        CFBundleDevelopmentRegion: fr
+        WKCompanionAppBundleIdentifier: fr.aidescognitives.app
+        WKApplication: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.aidescognitives.app.watchkitapp
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  AidesCognitives:
+    build:
+      targets:
+        AidesCognitives: all
+    test:
+      targets:
+        - package: AidesKit/AidesModeleTests
+        - package: AidesKit/AidesMoteurTests
