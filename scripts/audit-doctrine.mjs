@@ -20768,6 +20768,39 @@ await sec('v6.48.3 · A1464 — accueil : aucune ombre portée par un conteneur 
     await page.close();
   }
 });
+/* ══ A1481 — UN SEUL INTERTITRE DE GROUPE DANS LES QUATRE LIEUX ═══════════════════════════════════════
+   Les garde-fous statiques vérifient qu'une valeur est SUR l'échelle ; « Vos bibliothèques » en 12/700 à 4 px du bord
+   y était (12 et 700 en font partie) et a passé six audits. Ce témoin mesure le RÔLE : chaque intertitre de groupe des
+   quatre lieux (accueil, Bibliothèques, Suivi, Moi) au téléphone a le corps et la graisse de l'accueil, son texte au même
+   bord que celui de l'accueil, et son compte au même bord droit. Exceptions décidées : « D'abord » (`.p1`, 800 à
+   l'encre, lot v5.107) et les mots d'échéance ambre (`.su-late`, 700). */
+await sec('A1481 · un seul intertitre de groupe : accueil, Bibliothèques, Suivi, Moi', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(()=>{LANCEUR_SEUIL=0;pins=fiches.map(f=>f.id);myLibraries=[{id:'lib1481',name:'Équipe',role:'admin'}];const f=fiches[0];
+    suivi.push(sanitizeSuiviItem({id:'t1481a',ent:f.id,k:'task',body:'Relire',at:Date.now(),t:{prio:1}}),sanitizeSuiviItem({id:'t1481b',ent:f.id,k:'task',body:'Revoir',at:Date.now(),t:{prio:2}}));suiviSave();render();});
+  const mesure=()=>[...document.querySelectorAll('.dir-book .dir-l,.hc-sh,.ctg-h,.su-gh,.su-sub,.auth-stats-h')].filter(h=>h.getClientRects().length&&!h.closest('.ai-modal,.vle-h')).map(h=>{
+    const lab=[...h.querySelectorAll('*')].find(e=>!e.classList.contains('gh-n')&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))||h;
+    const tn=[...lab.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());const r=document.createRange();r.selectNodeContents(tn);
+    const cs=getComputedStyle(lab),n=h.querySelector(':scope>.gh-n,.dir-ln');
+    return {t:tn.textContent.trim(),x:Math.round(r.getClientRects()[0].left),fs:cs.fontSize,fw:cs.fontWeight,exc:h.classList.contains('p1')||lab.classList.contains('su-late'),
+      n:n?Math.round(n.getBoundingClientRect().right):null};});
+  const vus=[];
+  const lieux=[['accueil',()=>{state.view='library';setHomeTab('aides');render();}],['bibliothèques',()=>setHomeTab('biblio')],
+    ['suivi › à faire',()=>suiviGo('todo')],['suivi › apprendre',()=>suiviGo('appr')],['moi › affichage',()=>{setHomeTab('me');meGo('aff');}],
+    ['moi › veille et IA',()=>{setHomeTab('me');meGo('ia');}],['moi › données',()=>{setHomeTab('me');meGo('dev');}]];
+  for(const [nom,go] of lieux){await page.evaluate(go);await calme(page,500);for(const m of await page.evaluate(mesure))vus.push({lieu:nom,...m});}
+  const ref=vus.find(v=>v.lieu==='accueil'&&v.n!=null);
+  t('A1481 · l’accueil a un intertitre à compte (référence)',!!ref,JSON.stringify(vus.slice(0,3)));
+  if(!ref){await page.close();return;}
+  const lieuxVus=new Set(vus.map(v=>v.lieu));
+  t('A1481 · chaque lieu mesuré porte au moins un intertitre',lieux.every(([l])=>lieuxVus.has(l)),[...lieuxVus].join(', '));
+  const ecarts=vus.filter(v=>Math.abs(v.x-ref.x)>1||(!v.exc&&(v.fs!==ref.fs||v.fw!==ref.fw))||(v.n!=null&&Math.abs(v.n-ref.n)>1))
+    .map(v=>`${v.lieu} « ${v.t} » x=${v.x} ${v.fs}/${v.fw}${v.n!=null?' compte→'+v.n:''}`);
+  t(`A1481 · ${vus.length} intertitres au dessin de l’accueil (x=${ref.x}, ${ref.fs}/${ref.fw}, compte→${ref.n})`,!ecarts.length,ecarts.join(' ; '));
+  t('A1481 · « Vos bibliothèques » porte son compte',vus.some(v=>v.lieu==='bibliothèques'&&/Vos bibliothèques/.test(v.t)&&v.n!=null),JSON.stringify(vus.filter(v=>v.lieu==='bibliothèques')));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 
