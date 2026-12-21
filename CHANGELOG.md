@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.63.2] — 2026-12-21
+« Ma signature » au téléphone. Rien à rejouer sur le serveur.
+
+- **Tracer sa signature de haut en bas ne déplace plus la fenêtre** : le cadre de signature garde le doigt, seule la tête
+  de la feuille la tire vers le bas.
+- **La croix ferme « Ma signature »**, comme Échap et le retour système, sans rien enregistrer : c'était la seule fenêtre
+  de l'application dont la croix n'était reliée à rien. Un contrôle de l'audit vérifie désormais que toute croix de
+  fenêtre l'est.
+- **Décision** : A1511 (`docs/decisions/lot-v6-63-2.md`).
+- **Vérifié** : 2 527 tests (Chromium), 36 garde-fous, audit complet ; simulation iPhone 390 px au toucher.
+  **Non vérifié** : WebKit (la CI le joue), un iPhone réel.
+
 ## [6.63.1] — 2026-12-21
 L'étiquette « IA » d'« Apprendre » porte l'étoile de l'IA, celle des portes « Créer avec votre IA » et « Faire relire
 par l'IA » (A1510, `docs/decisions/lot-v6-63-1.md`). Rien à faire sur le serveur, rien ne change dans le modèle.
@@ -315,15 +327,3 @@ Les bulles du haut ne se recouvrent plus (A1476,
   à l'accueil, dans « Tout » et dans une bibliothèque, de 320 à 440 px, à 100 et 130 %. Il manquait : les témoins
   existants mesuraient le débord et le texte coupé, jamais le recouvrement.
 - **Non vérifié** sous WebKit (absent du poste) ; la CI le joue.
-
-## [6.55.1] — 2026-12-19
-iOS 27.3 : 16 px rendus en haut de l'app installée (A1475, `docs/decisions/lot-v6-55-1.md`). Rien à faire sur le
-serveur ; rien ne change dans le modèle.
-
-- **Safari 27.3 corrige le flou trop marqué du bord haut des apps de l'écran d'accueil** (notes de Safari 27.3,
-  « Web Apps »). La descente de 16 px qui écartait l'en-tête de ce flou depuis la v5.30.3 (A373) est retirée là où
-  la correction existe : tout le contenu remonte de 16 px sous l'heure. Les iPhone restés en iOS 27.0 à 27.2 la
-  gardent.
-- Le sol opaque sous l'heure et la bande unique une fois défilé restent : le flou est atténué, pas supprimé.
-- Retour arrière en une ligne si le haut paraît encore délavé sur iOS 27.3 : retirer le bloc `@supports` d'A1475.
-- **Non vérifié sur iPhone** ni sous WebKit (absent du poste) ; la CI joue WebKit.
