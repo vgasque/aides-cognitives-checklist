@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-K1vYCA4g10z1/zWWbJCSr32OvtpIG1dx1ZDoFhhRPbs='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-nEJQBQ9VSxlTY6y1bsBAivHuqvDL6U0imqvAKpujxj4='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11908,7 +11908,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .pdf-page canvas.pdf-tile{position:absolute}                                                                                                                                                                                               
   /* A1487-A1489 — ANNOTER UN PDF. Le calque est un SVG par page, posé sur toute la page (`viewBox` à l'échelle 1 de la page) :
      il suit le zoom comme le surlignage (A744). Il ne prend jamais le pointeur : les gestes sont lus sur le calque des pages. */
-  .pdf-ann{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  .pdf-ann{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  /* A1500 : le texte du PDF, sélectionnable — le calque de pdf.js, transparent, à l'échelle de la page (`--scale-factor`) ;
+     sous le dessin des annotations et sous les liens, retiré en mode « Annoter » (les outils gardent leurs gestes). */
+  .pdf-tl{position:absolute;z-index:1;inset:0;overflow:clip;line-height:1;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0}
+  .pdf-tl :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}
+  .pdf-pages.ann-on .pdf-tl{display:none}
+  .pdf-ann .ann-stt{font-family:var(--f-ui);font-weight:700}
+  .pdf-ann .ann-rsz{fill:var(--work);stroke:var(--act);stroke-width:1.5;vector-effect:non-scaling-stroke}
   .pdf-ann .ann-hl{fill-opacity:.4;mix-blend-mode:multiply}
   .pdf-ann .ann-mk{stroke-opacity:.35;mix-blend-mode:multiply}
   .pdf-ann .ann-t{font-family:var(--f-ui);font-weight:500;white-space:pre}
@@ -11941,10 +11948,24 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   html.zw700 .pdf-anb .pan-ac{order:-1}
   html.zw700 .pdf-anb .pan-tl{order:9;flex-basis:100%;justify-content:space-between}
   html.zw700 .pdf-card.ann-on .pdf-scroll{padding-bottom:12px}
-  .pdf-anpop{position:absolute;z-index:2;display:flex;align-items:center;gap:4px;padding:4px;transform:translateY(calc(-100% - 8px));background:var(--work);border:1px solid var(--line);border-radius:var(--r-3);box-shadow:var(--shadow-menu);white-space:nowrap}
-  .pdf-anpop.dessous{transform:translateY(8px)}
+  .pdf-anb .pan-more{display:none}
+  html.zw700 .pdf-anb .pan-more{display:inline-flex}
+  html.zw700 .pdf-anb :is([data-ant="ul"],[data-ant="st"],[data-ant="img"],[data-anr],[data-anwg]){display:none}
+  /* A1502 : neuf boutons sur la rangée des outils au pouce — l'écart part dans `space-between`, la cible garde 36 puis 32 px (règle 9) */
+  html.zw430 .pdf-anb .pan-tl{gap:0}
+  html.zw430 .pdf-anb .pan-tl .pan-b{min-width:36px;padding:0 4px}
+  html.zw360 .pdf-anb .pan-tl .pan-b{min-width:32px;padding:0 4px}
+  .pdf-anpop,.pdf-selpop{position:absolute;z-index:2;display:flex;align-items:center;gap:4px;padding:4px;transform:translateY(calc(-100% - 8px));background:var(--work);border:1px solid var(--line);border-radius:var(--r-3);box-shadow:var(--shadow-menu);white-space:nowrap}
+  .pdf-anpop.dessous,.pdf-selpop.dessous{transform:translateY(8px)}
+  .pan-sep{flex:none;width:1px;height:24px;margin:0 2px;background:var(--line)}
+  .pdf-selpop u,.pdf-selpop s{font-weight:700}
+  /* A1499 : « Ma signature » ; A1501 : la ligne du document remplacé, au-dessus des pages */
+  .sig-pad{display:block;width:100%;height:180px;margin-top:12px;border:1px dashed var(--ctl-line);border-radius:var(--r-3);background:var(--paper);touch-action:none;cursor:crosshair}
+  .pdf-old{display:flex;align-items:flex-start;gap:8px;max-width:640px;margin:0 auto 12px;padding:8px 12px;background:var(--work);border:1px solid var(--line);border-radius:var(--r-3);color:var(--ink-2);font-size:var(--t-meta);line-height:1.45}
+  .pdf-old .tic{flex:none;margin-top:2px}
   /* A1492 : à qui va ce qu'on pose — « Bibliothèque ▾ » ou « Pour moi ▾ », dans la barre et dans la bulle ; la bulle de
      l'annotation d'un autre dit « Bibliothèque · de ‹avant l'arobase› », en gris (un renseignement, pas une commande). */
+  .pan-mot{gap:6px}   /* A1500 : « Note » de la bulle — l'icône et son mot ne se touchent pas */
   .pan-sc{gap:6px;color:var(--ink-2)}
   .pan-sc .pan-chv{transform:rotate(90deg);color:var(--ink-3)}
   .pan-qui{display:inline-flex;align-items:center;gap:6px;padding:0 8px;height:40px;color:var(--ink-2);font-size:var(--t-meta);font-weight:500}
@@ -11991,7 +12012,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   html.zw430 .pdf-anb .pan-tl{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}   /* dix outils : la rangée défile au pouce plutôt que de rétrécir sous 40 px */
   html.zw430 .pdf-anb .pan-tl .pan-b{flex:none}
   textarea.pdf-antx{position:absolute;z-index:2;margin:0;padding:2px;min-width:60px;border:1px dashed var(--act);border-radius:3px;background:none;font-family:var(--f-ui);font-size:16px;font-weight:500;line-height:1.2;resize:none;overflow:hidden;white-space:pre;transform-origin:0 0;outline:none}
-  .pdf-lnk{position:absolute;display:block;padding:0;border:0;background:none;cursor:pointer;border-radius:3px}                                                    
+  .pdf-lnk{position:absolute;z-index:2;display:block;padding:0;border:0;background:none;cursor:pointer;border-radius:3px}                                                    
   .pdf-lnk:hover{background:var(--primary-soft);mix-blend-mode:multiply}
   .pdf-lnk:focus-visible{outline:2px solid var(--act);outline-offset:1px}
                                                                                                                       
@@ -13613,6 +13634,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     <div class="pdf-fnav" id="pdfHl" hidden><button type="button" class="mini" id="pdfHlPrev" aria-label="Page d’occurrence précédente">‹</button><span id="pdfHlCount" role="status"></span><button type="button" class="mini" id="pdfHlNext" aria-label="Page d’occurrence suivante">›</button></div>
   </div>
 </div>
+<!-- A1499 : « Ma signature » — tracée une fois, gardée sur l'appareil, posée là où l'on touche la page. Après la visionneuse
+     dans le document : elle s'ouvre AU-DESSUS d'elle (A616). -->
+<div class="ai-modal dlg-center sst-modal bas" id="annSigModal" role="dialog" aria-modal="true" aria-labelledby="annSigTitle"><div class="ai-card">
+  <div class="ai-top"><h3 id="annSigTitle">Ma signature</h3><button class="ai-x" aria-label="Fermer : rien n’est enregistré"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-body"><p class="hint">Signez dans le cadre, au doigt, au stylet ou à la souris. Elle reste sur cet appareil&nbsp;: seule une signature posée dans un document part avec lui.</p>
+    <canvas class="sig-pad" id="annSigPad" role="img" aria-label="Cadre de la signature"></canvas></div>
+  <div class="win-foot"><button class="btn" id="annSigClr">Effacer</button><button class="btn primary" id="annSigOk" data-dlgdef disabled>Enregistrer et poser</button></div>
+</div></div>
 <!-- FEUILLE « PLAN » (v4.23.0) : la structure complète de l'aide, en PLEIN ÉCRAN, appelée d'un
      tap depuis le quai de crise (⤢) ou le menu ⋯ — et relâchée d'un ✕/Échap qui rend la page
      exactement où elle était. C'est une FEUILLE, pas un onglet : un onglet est un état qu'on
@@ -13680,7 +13709,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.59.0';
+const APP_VERSION='6.60.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -30973,6 +31002,10 @@ function uiIcon(name,size,opts){opts=opts||{};const P={
   shell:'<ellipse cx="12" cy="12" rx="8.5" ry="6.5"/>',
   shline:'<path d="M5 19L19 5"/>',
   sharr:'<path d="M5 19L19 5"/><path d="M11 5h8v8"/>',
+  // A1499 : « Image ou tampon » (planche A), le tampon et la signature de son menu.
+  annImg:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 5"/>',
+  annStp:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h10"/>',
+  annSig:'<path d="M3 17c3-1 4-9 6-9s0 8 2 8 3-5 4.5-5 1 4 2.5 4 2-1 3-2"/><path d="M3 21h18"/>',
   eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0112 5c6 0 10 7 10 7a17.5 17.5 0 01-3.2 3.9"/><path d="M6.6 6.6A17.6 17.6 0 002 12s4 7 10 7a9.7 9.7 0 005.4-1.6"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/>',
   eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   tablet:'<rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M11 18.5h2"/>',   // A656 : l'appareil connecté a son type
@@ -42089,7 +42122,7 @@ document.getElementById('pdfDl').onclick=async()=>{if(!_pvAtt)return;const att=_
   let buf=null;try{buf=await attBuf(await IDB.getAtt(att.id));}catch(e){}
   if(!buf){toast('⚠ Document indisponible sur cet appareil.');return;}
   annEdFin(true);
-  const L=_pa&&_pa.id===att.id&&!_pa.hide?annVives(_pa.st):[];
+  const L=_pa&&_pa.id===att.id&&!_pa.hide?annVuesIci(_pa.st,_pa.fp):[];
   const nL=L.filter(x=>x.t!=='rep').length;   // A1497 : une réponse part avec sa note, elle ne se compte pas à part
   if(nL){
     const c=await confirmDlg('Écrire '+(nL>1?'les '+nb(nL,'annotation'):'l’annotation')+' dans le PDF téléchargé\u00a0? Le document de l’application ne change pas.',
@@ -42117,6 +42150,7 @@ function pdfApplyScale(){if(!_pv)return;const sc=document.getElementById('pdfScr
   const zv=document.getElementById('pdfZoomVal');if(zv)zv.textContent=Math.round(_pv.z*100)+'\u00a0%';
   _pv.pages.forEach(s=>{const w=s.vp?s.vp.width:_pv.baseW,h=s.vp?s.vp.height:_pv.baseH;
     s.el.style.width=_pv.cssW+'px';s.el.style.height=Math.round(h*(_pv.cssW/w))+'px';
+    s.el.style.setProperty('--scale-factor',String(_pv.cssW/w));   // A1500 : le calque de texte de pdf.js mesure ses lettres à cette échelle
     /* A554 : l'ancien canevas RESTE, étiré à la nouvelle taille, jusqu'à ce que le nouveau rendu
        le remplace (`renderPdfPage`) — plus de page blanche après un zoom. Les calques (surlignage, liens) ne
        bougent pas : ils sont posés en POURCENTAGE de la page (A744) et la suivent d'eux-mêmes. */});}
@@ -42156,7 +42190,7 @@ function releasePdfPage(s){if(s.canvas){s.canvas.width=s.canvas.height=0;s.canva
    page. Posés UNE fois par page (`s.ov`), jamais retirés, jamais recalculés : aucun zoom, aucun rendu lent ou raté,
    aucune libération de canevas ne peut plus les emporter. */
 function pdfPaintOv(s){if(!_pv||!s.page||!s.vp||s.ov)return;s.ov=true;if(_pv.hl)pdfPaintHl(s);pdfPaintLinks(s);
-  annPaint(s);if(_pa&&_pa.on)annRuns(s);}   // A1487 : le calque des annotations, posé comme les autres
+  annPaint(s);if(_pa&&_pa.on)annRuns(s);annTlPose(s);}   // A1487 : le calque des annotations, posé comme les autres ; A1500 : le texte sélectionnable
 const pdfPct=(v,tot)=>(Math.round(v/tot*1e5)/1e3)+'%';
 function pdfHlSync(){
   const el=document.getElementById('pdfHl');if(!el)return;
@@ -42517,7 +42551,17 @@ async function openPdfViewer(att,entity,page,hl){
    · JAMAIS EN SESSION (A1491, règle 11) : un document ouvert pendant une session montre ses annotations, sans « Annoter ». */
 const ANN_COUL={jaune:'#ffd43b',vert:'#51cf66',bleu:'#4dabf7',rose:'#f783ac',rouge:'#e03131',noir:'#212529'};
 const ANN_COUL_NOM={jaune:'Jaune',vert:'Vert',bleu:'Bleu',rose:'Rose',rouge:'Rouge',noir:'Noir'};
-const ANN_TYPES=['hl','ul','st','pen','mk','txt','rect','ell','line','arr','note','rep'];
+const ANN_TYPES=['hl','ul','st','pen','mk','txt','rect','ell','line','arr','note','rep','img','stp'];
+/* A1499 : l'IMAGE (`img` : la boîte `r` et l'image `im`, une data-URL réduite sur l'appareil) et le TAMPON (`stp` : la boîte
+   et son mot, d'une liste FERMÉE — `annTampon`). La SIGNATURE n'est pas une nature de plus : un trait (`pen`) marqué `sg`,
+   tracé une fois dans « Ma signature » et posé là où l'on touche. A1501 : toute annotation porte l'empreinte du fichier
+   sur lequel elle a été posée (`f`) ; un document remplacé ne la montre plus. */
+const ANN_IM_MAX=180000;   // une image, en caractères de data-URL : la ligne du serveur en porte 256 Ko (A1492)
+const ANN_IM_RX=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/]+={0,2}$/;
+const ANN_TAMPONS=['Vu','À revoir'];
+const annTampon=t=>typeof t==='string'&&(ANN_TAMPONS.includes(t)||/^Validé le \d{2}\/\d{2}\/\d{4}$/.test(t));
+const annValide=ms=>'Validé le '+new Date(ms).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
+const ANN_FP_RX=/^[0-9A-Za-z]{8,64}$/;
 /* A1496 : les FORMES (rectangle, ellipse, ligne, flèche) — deux points `g` [x0,y0,x1,y1] en points PDF, un outil « Formes »
    et sa forme choisie (`fm`). A1497 : la NOTE (une pastille `r` qui ouvre un fil, son texte `tx`) et la RÉPONSE (`rep` :
    `pa`, la note à laquelle elle répond, et `tx` ; sans géométrie — elle se dessine dans le fil, jamais sur la page). */
@@ -42528,10 +42572,10 @@ const ANN_NOTE_PT=18;   // la pastille d'une note, en points PDF (elle suit le z
 const ANN_EP=[1,2.5,5],ANN_MK=[8,14,22],ANN_FS=[10,14,20];   // stylo, marqueur (points PDF), corps du texte — fin, moyen, épais
 const ANN_OUTILS=[{k:'sel',ic:'annSel',l:'Sélectionner'},{k:'hl',ic:'annHl',l:'Surligner'},{k:'ul',ic:'annUl',l:'Souligner'},
   {k:'st',ic:'annSt',l:'Barrer'},{k:'pen',ic:'pen',l:'Stylo'},{k:'mk',ic:'annMk',l:'Marqueur'},{k:'shp',ic:'annShp',l:'Formes'},
-  {k:'txt',ic:'annTxt',l:'Texte'},{k:'note',ic:'annNote',l:'Note'},{k:'gom',ic:'annGom',l:'Gomme'}];
+  {k:'txt',ic:'annTxt',l:'Texte'},{k:'note',ic:'annNote',l:'Note'},{k:'img',ic:'annImg',l:'Image ou tampon'},{k:'gom',ic:'annGom',l:'Gomme'}];
 const ANN_MOT={hl:'surlignage',ul:'soulignement',st:'texte barré',pen:'trait',mk:'trait de marqueur',txt:'texte',
-  rect:'rectangle',ell:'ellipse',line:'ligne',arr:'flèche',note:'note',rep:'réponse'};
-const ANN_COUL0={hl:'jaune',ul:'rouge',st:'rouge',pen:'rouge',mk:'jaune',shp:'rouge',txt:'rouge'};
+  rect:'rectangle',ell:'ellipse',line:'ligne',arr:'flèche',note:'note',rep:'réponse',img:'image',stp:'tampon'};
+const ANN_COUL0={hl:'jaune',ul:'rouge',st:'rouge',pen:'rouge',mk:'jaune',shp:'rouge',txt:'rouge',img:'rouge'};
 const ANN_HIST=400;
 const annHas=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const annNum=v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<1e6;
@@ -42554,10 +42598,15 @@ function annClean(x){
   const vieuxTx=x.t==='txt'&&!annHas(x,'tx');
   if(!vieuxTx&&typeof x.s==='string'&&SAFE_ID.test(x.s)&&!badKey(x.s))o.s=x.s;
   if(o.s&&typeof x.au==='string'&&x.au)o.au=sstr(x.au,160);
+  if(typeof x.f==='string'&&ANN_FP_RX.test(x.f))o.f=x.f;   // A1501 : l'empreinte du fichier annoté
   if(x.t==='hl'||x.t==='ul'||x.t==='st'){const q=annNums(x.q,4000);if(!q||!q.length||q.length%8)return null;o.q=q;
     if(typeof x.qt==='string'&&x.qt.trim())o.qt=sstr(x.qt,300);}   // A1498 : le passage couvert, pour la liste
   else if(x.t==='pen'||x.t==='mk'){if(!Array.isArray(x.ps)||!x.ps.length||x.ps.length>100)return null;
-    const ps=[];for(const l of x.ps){const n=annNums(l,20000);if(!n||n.length<2||n.length%2)return null;ps.push(n);}o.ps=ps;}
+    const ps=[];for(const l of x.ps){const n=annNums(l,20000);if(!n||n.length<2||n.length%2)return null;ps.push(n);}o.ps=ps;
+    if(x.t==='pen'&&x.sg===1)o.sg=1;}   // A1499 : une signature posée
+  else if(x.t==='img'||x.t==='stp'){const r=annNums(x.r,4);if(!r||r.length!==4||!(r[2]>r[0])||!(r[3]>r[1]))return null;o.r=r;
+    if(x.t==='img'){if(typeof x.im!=='string'||x.im.length>ANN_IM_MAX||!ANN_IM_RX.test(x.im))return null;o.im=x.im;}
+    else{if(!annTampon(x.tx))return null;o.tx=x.tx;}}
   else if(ANN_FORMES.includes(x.t)){const g=annNums(x.g,4);if(!g||g.length!==4)return null;o.g=g;}
   else if(x.t==='rep'){if(typeof x.pa!=='string'||!SAFE_ID.test(x.pa)||badKey(x.pa))return null;o.pa=x.pa;
     o.tx=sstr(x.tx,2000);if(!o.tx.trim())return null;}
@@ -42589,6 +42638,13 @@ function annUndo(st,ts){const op=st.h.pop();if(!op)return null;
 function annRedo(st,ts){const op=st.r.pop();if(!op)return null;
   for(const e of op.c)annPose(st,e.id,e.x,ts);st.h.push(op);return op;}
 const annVives=st=>Object.values(st.a).filter(x=>!x.del);
+/* A1501 — LE DOCUMENT REMPLACÉ (planche F). Une annotation posée sur un autre fichier que celui qu'on regarde (empreinte
+   `f` ≠ celle du PDF ouvert) n'est ni dessinée, ni listée, ni écrite dans le PDF téléchargé : elle n'est pas recollée au
+   hasard sur une page qui a changé. Elle reste gardée, attachée à l'ancien fichier, et une ligne le dit. Sans empreinte
+   (posée avant la v6.60), elle vaut pour le fichier. (PURES, testées.) */
+const annIci=(x,fp)=>!x.f||!fp||x.f===fp;
+const annVuesIci=(st,fp)=>annVives(st).filter(x=>annIci(x,fp));
+function annAilleurs(st,fp){return fp?annVives(st).filter(x=>x.t!=='rep'&&!annIci(x,fp)).length:0;}
 /* Ce qu'on enregistre : les vivantes, et les tombes qu'un geste de l'histoire cite encore (on peut les rendre) ; une tombe
    que plus rien ne cite est oubliée. (PURE, testée.) */
 function annOut(st){const cit=new Set();for(const op of st.h.concat(st.r))for(const e of op.c)cit.add(e.id);
@@ -42641,8 +42697,8 @@ function annFil(st,id){const n=st.a[id];if(!n||n.del||n.t!=='note')return [];
 /* A1498 — LA LISTE DES ANNOTATIONS : tout ce qui se voit sur les pages (les réponses vont avec leur note), filtré —
    'tout', 'moi' (les miennes, et celles posées sans compte), 'lib' (celles de la bibliothèque) —, rangé par page puis du
    haut vers le bas (PURE, testée). */
-function annListe(st,filtre,me){const L=[];
-  for(const x of Object.values(st.a)){if(x.del||x.t==='rep')continue;
+function annListe(st,filtre,me,fp){const L=[];
+  for(const x of Object.values(st.a)){if(x.del||x.t==='rep'||!annIci(x,fp))continue;
     if(x.t==='note'&&!annFil(st,x.id).length)continue;
     if(filtre==='moi'&&x.by&&x.by!==me)continue;
     if(filtre==='lib'&&!x.s)continue;
@@ -42767,6 +42823,9 @@ function annPdfjs(list,user,me){const out=[];
       out.push({...base,...annInk(ps),annotationType:15,thickness:Math.max(0.8,h*0.07),opacity:1});}
     else if(x.t==='pen'||x.t==='mk')out.push({...base,...annInk(x.ps),annotationType:15,thickness:annLarg(x),opacity:x.t==='mk'?0.35:1});
     else if(x.t==='txt')out.push({...base,annotationType:3,fontSize:ANN_FS[x.w],value:x.tx,rect:x.r.slice()});
+    /* A1499 : une image et un tampon partent en Stamp (13), l'image que pdf.js écrit dans le fichier ; `bitmap` est fait
+       au moment d'écrire (`annBitmaps`), d'après `im` ou le mot du tampon. */
+    else if(x.t==='img'||x.t==='stp')out.push({pageIndex:x.p,rotation:0,rect:x.r.slice(),annotationType:13,bitmapId:'ann-'+x.id,isSvg:false,_x:x});
     /* A1496 : pdf.js n'écrit ni Square, ni Circle, ni Line : une forme part en traits (Ink) — même dessin, lisible partout. */
     else if(ANN_FORMES.includes(x.t)){const [a,b,c,d]=x.g,ps=[];
       if(x.t==='rect')ps.push([a,b,c,b,c,d,a,d,a,b]);
@@ -42783,11 +42842,27 @@ function annPdfjs(list,user,me){const out=[];
       const fs=8,w=Math.max(...L.map(l=>l.length))*fs*0.52+6,h=L.length*fs*1.25+4;
       out.push({...base,color:annRgb('noir'),annotationType:3,fontSize:fs,value:L.join('\n'),rect:[c+3,d-h,c+3+w,d]});}}
   return out;}
+// A1499 : le dessin d'un tampon, sur un canevas (à l'écran : le même dessin en SVG, `annNode`).
+function annTamponPeins(c,w,h,x){const col=ANN_COUL[x.c]||ANN_COUL.rouge,lw=Math.max(2,h*0.07);
+  c.fillStyle='#fff';c.fillRect(0,0,w,h);   // pdf.js écrit le Stamp en JPEG : le fond est blanc de toute façon
+  c.strokeStyle=col;c.lineWidth=lw;const r=h*0.18;c.beginPath();
+  if(c.roundRect)c.roundRect(lw/2,lw/2,w-lw,h-lw,r);else c.rect(lw/2,lw/2,w-lw,h-lw);c.stroke();
+  c.fillStyle=col;c.font='700 '+Math.round(h*0.46)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';
+  c.fillText(String(x.tx).toUpperCase(),w/2,h/2+h*0.02,w-lw*4);}
+// Une data-URL d'image → ses octets (sans `fetch` : la CSP n'ouvre pas `data:` aux requêtes).
+function annImBlob(im){const k=im.indexOf(','),bin=atob(im.slice(k+1)),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return new Blob([u],{type:im.slice(5,im.indexOf(';'))});}
+async function annBitmaps(L){for(const v of L){const x=v._x;if(!x)continue;delete v._x;
+    try{if(x.t==='img'){v.bitmap=await createImageBitmap(annImBlob(x.im));}
+      else{const k=4,w=Math.max(1,Math.round((x.r[2]-x.r[0])*k)),h=Math.max(1,Math.round((x.r[3]-x.r[1])*k)),cv=document.createElement('canvas');
+        cv.width=w;cv.height=h;annTamponPeins(cv.getContext('2d'),w,h,x);v.bitmap=await createImageBitmap(cv);}}
+    catch(e){v.deleted=true;}}}
 const annDlName=n=>attDlName(n).replace(/\.pdf$/i,'')+' (annoté '+iaJour()+').pdf';
 async function annExporter(buf,list){const lib=await pdfLib();
   const doc=await lib.getDocument({data:new Uint8Array(buf)}).promise;
   try{const u=Auth.signedIn()&&Auth.user()&&Auth.user().email?String(Auth.user().email).split('@')[0]:'';
-    annPdfjs(list,u,attMe()).forEach((v,i)=>doc.annotationStorage.setValue('pdfjs_internal_editor_'+i,v));
+    const L=annPdfjs(list,u,attMe());await annBitmaps(L);
+    L.forEach((v,i)=>doc.annotationStorage.setValue('pdfjs_internal_editor_'+i,v));
     return await doc.saveDocument();}
   finally{try{doc.destroy();}catch(e){}}}
 
@@ -42800,10 +42875,11 @@ function annPrefLire(){let o={};try{o=JSON.parse(localStorage.getItem(ANN_PREF)|
     doigt:typeof o.doigt==='boolean'?o.doigt:true,stylet:o.stylet===true};}
 function annPrefSave(){if(!_pa)return;try{localStorage.setItem(ANN_PREF,JSON.stringify({tool:_pa.tool,cs:_pa.cs,w:_pa.w,fm:_pa.fm,doigt:_pa.doigt,stylet:_pa.stylet}));}catch(e){}}
 const annPeut=()=>!!(_pa&&_pv&&!crisisOnScreen());
-async function annOpen(attId,lib){const pa={id:attId,lib:(typeof lib==='string'&&lib)?lib:null,st:annVide(),on:false,hide:false,sel:null,drag:null,live:null,ed:null,...annPrefLire()};_pa=pa;
+async function annOpen(attId,lib){const fp=_pv&&_pv.doc&&_pv.doc.fingerprints?_pv.doc.fingerprints[0]:null;
+  const pa={id:attId,lib:(typeof lib==='string'&&lib)?lib:null,fp:typeof fp==='string'&&ANN_FP_RX.test(fp)?fp:null,st:annVide(),on:false,hide:false,sel:null,drag:null,live:null,ed:null,...annPrefLire()};_pa=pa;
   const b=document.getElementById('pdfAnn');if(b)b.hidden=crisisOnScreen();
   let raw=null;try{raw=await IDB.getAnn(attId);}catch(e){}
-  if(_pa!==pa)return;pa.st=annNorm(raw);annBarSync();annRepaint();}
+  if(_pa!==pa)return;pa.st=annNorm(raw);annBarSync();annRepaint();annAncien();}
 function annClose(){if(!_pa)return;annEdFin(true);annNoteQuitte();annMode(false);_pa.lst=false;annLstSync();_pa=null;annLstSync();}
 function annSave(){if(!_pa)return;const id=_pa.id,v=annOut(_pa.st);
   IDB.setAnn(id,v).catch(()=>toast('⚠ Annotation non enregistrée sur cet appareil.',6000));}
@@ -42813,7 +42889,7 @@ function annSave(){if(!_pa)return;const id=_pa.id,v=annOut(_pa.st);
    geste en cours. Fermé : lu, changé, écrit. */
 async function annAppliquer(att,fn){
   if(_pa&&_pa.id===att){if(!fn(_pa.st))return;annSave();
-    if(!crisisOnScreen()&&!_pa.drag&&!_pa.ed){if(_pa.sel&&(!_pa.st.a[_pa.sel]||_pa.st.a[_pa.sel].del))_pa.sel=null;annBarSync();annRepaint();}
+    if(!crisisOnScreen()&&!_pa.drag&&!_pa.ed){if(_pa.sel&&(!_pa.st.a[_pa.sel]||_pa.st.a[_pa.sel].del))_pa.sel=null;annBarSync();annRepaint();annAncien();}
     return;}
   let raw=null;try{raw=await IDB.getAnn(att);}catch(e){return;}
   if(_pa&&_pa.id===att)return annAppliquer(att,fn);   // ouvert pendant la lecture : par la mémoire
@@ -42838,6 +42914,12 @@ function annNode(x,vp,sel){const g=annEl('g',{'data-anid':x.id}),col=ANN_COUL[x.
     else if(x.t==='ell')g.appendChild(annEl('ellipse',{...st,cx:(a[0]+b[0])/2,cy:(a[1]+b[1])/2,rx:Math.abs(b[0]-a[0])/2,ry:Math.abs(b[1]-a[1])/2}));
     else{g.appendChild(annEl('line',{...st,x1:a[0],y1:a[1],x2:b[0],y2:b[1]}));
       if(x.t==='arr')for(const l of annTete(x)){const p=annV(vp,l[0],l[1]),q=annV(vp,l[2],l[3]);g.appendChild(annEl('line',{...st,x1:p[0],y1:p[1],x2:q[0],y2:q[1]}));}}}
+  else if(x.t==='img'||x.t==='stp'){const tl=annV(vp,x.r[0],x.r[3]),br=annV(vp,x.r[2],x.r[1]),w=br[0]-tl[0],h=br[1]-tl[1];
+    if(x.t==='img')g.appendChild(annEl('image',{href:x.im,x:tl[0],y:tl[1],width:w,height:h,preserveAspectRatio:'none'}));
+    else{const col=ANN_COUL[x.c]||ANN_COUL.rouge,lw=Math.max(1,h*0.07);
+      g.appendChild(annEl('rect',{x:tl[0]+lw/2,y:tl[1]+lw/2,width:w-lw,height:h-lw,rx:h*0.18,fill:'none',stroke:col,'stroke-width':lw,class:'ann-stp'}));
+      const t=annEl('text',{x:tl[0]+w/2,y:tl[1]+h*0.53,'font-size':h*0.46,'text-anchor':'middle','dominant-baseline':'middle',textLength:Math.max(1,w-lw*4),lengthAdjust:'spacingAndGlyphs',fill:col,class:'ann-stt'});
+      t.textContent=String(x.tx).toUpperCase();g.appendChild(t);}}
   else if(x.t==='note'){const tl=annV(vp,x.r[0],x.r[3]),br=annV(vp,x.r[2],x.r[1]),w=br[0]-tl[0],h=br[1]-tl[1];
     /* A1497 : la pastille d'une note — jaune, la mienne ; bleue, celle d'un collègue (planche A1). Plusieurs messages : leur
        nombre ; un seul : la bulle. */
@@ -42848,8 +42930,15 @@ function annNode(x,vp,sel){const g=annEl('g',{'data-anid':x.id}),col=ANN_COUL[x.
   else if(x.r){const fs=ANN_FS[x.w],tl=annV(vp,x.r[0],x.r[3]),t=annEl('text',{x:tl[0]+2,y:tl[1]+2+fs*0.9,fill:col,'font-size':fs,class:'ann-t'});
     String(x.tx).split('\n').forEach((l,i)=>{const s=annEl('tspan',{x:tl[0]+2,dy:i?fs*1.2:0});s.textContent=l||' ';t.appendChild(s);});g.appendChild(t);}
   if(sel){const b=annBox(x),p0=annV(vp,b[0],b[3]),p1=annV(vp,b[2],b[1]),m=3;
-    g.appendChild(annEl('rect',{x:Math.min(p0[0],p1[0])-m,y:Math.min(p0[1],p1[1])-m,width:Math.abs(p1[0]-p0[0])+2*m,height:Math.abs(p1[1]-p0[1])+2*m,class:'ann-selb'}));}
+    g.appendChild(annEl('rect',{x:Math.min(p0[0],p1[0])-m,y:Math.min(p0[1],p1[1])-m,width:Math.abs(p1[0]-p0[0])+2*m,height:Math.abs(p1[1]-p0[1])+2*m,class:'ann-selb'}));
+    // A1499 : une image ou un tampon choisi se tire par son coin bas-droit (sa proportion gardée)
+    if(annTaille(x)&&_pa&&annDroitDe(x).mod){const c=annV(vp,x.r[2],x.r[1]);g.appendChild(annEl('circle',{cx:c[0],cy:c[1],r:annTol0(vp,7),class:'ann-rsz'}));}}
   return g;}
+const annTaille=x=>x.t==='img'||x.t==='stp';
+const annTol0=(vp,px)=>{const s=_pv&&_pv.pages.find(q=>q.vp===vp);return s?px*vp.width/(s.el.offsetWidth||1):px;};
+// A1499 : la boîte tirée par son coin, proportion gardée, jamais sous 12 points de haut (PURE, testée).
+function annRedim(r,pt){const w=r[2]-r[0],h=r[3]-r[1],k=Math.max(12/h,Math.max((pt[0]-r[0])/w,(r[3]-pt[1])/h));
+  const r2=v=>Math.round(v*100)/100;return [r[0],r2(r[3]-h*k),r2(r[0]+w*k),r[3]];}
 function annPaint(s){if(!_pa||!s||!s.vp||!s.el.isConnected)return;
   let g=s.el.querySelector('.pdf-ann');
   if(!g){g=annEl('svg',{class:'pdf-ann','aria-hidden':'true',preserveAspectRatio:'none'});s.el.appendChild(g);}
@@ -42857,16 +42946,17 @@ function annPaint(s){if(!_pa||!s||!s.vp||!s.el.isConnected)return;
   s.el.querySelectorAll('.pdf-anpop').forEach(e=>e.remove());
   if(_pa.hide)return;
   const p=+s.el.dataset.p-1;
-  for(const x of annVives(_pa.st))if(x.p===p&&x.t!=='rep'&&!(_pa.drag&&_pa.drag.k==='mv'&&_pa.drag.x.id===x.id))g.appendChild(annNode(x,s.vp,_pa.sel===x.id));
-  if(_pa.live&&_pa.live.p===p)g.appendChild(annNode(_pa.live,s.vp,_pa.drag&&_pa.drag.k==='mv'));
+  for(const x of annVuesIci(_pa.st,_pa.fp))if(x.p===p&&x.t!=='rep'&&!(_pa.drag&&(_pa.drag.k==='mv'||_pa.drag.k==='rs')&&_pa.drag.x.id===x.id))g.appendChild(annNode(x,s.vp,_pa.sel===x.id));
+  if(_pa.live&&_pa.live.p===p)g.appendChild(annNode(_pa.live,s.vp,_pa.drag&&(_pa.drag.k==='mv'||_pa.drag.k==='rs')));
   if(_pa.nt&&_pa.nt.draft&&_pa.nt.draft.p===p)g.appendChild(annNode(_pa.nt.draft,s.vp,false));   // la pastille d'une note qu'on écrit
-  if(_pa.on&&_pa.sel&&!_pa.drag){const x=_pa.st.a[_pa.sel];if(x&&!x.del&&x.p===p)annPopPose(s,x);}}
+  if(_pa.sel&&!_pa.drag){const x=_pa.st.a[_pa.sel];if(x&&!x.del&&x.p===p)annPopPose(s,x);}}   // A1500 : en lecture aussi (planche C2)
 function annRepaint(){if(_pv)_pv.pages.forEach(s=>{if(s.vp)annPaint(s);});
   if(_pa&&_pa.nt&&!_pa.nt.draft){const n=_pa.st.a[_pa.nt.id];if(!n||n.del)annNoteFerme(true);else if(!_pa.nt.ed)annNotePeins();}}
 
 /* ——— La barre d'outils ——— */
 function annBarHtml(){
-  return '<div class="pan-g pan-tl">'+ANN_OUTILS.map(t=>'<button type="button" class="pan-b" data-ant="'+t.k+'" aria-pressed="false" aria-label="'+t.l+'" title="'+t.l+'">'+uiIcon(t.ic,20)+'</button>').join('')+'</div>'
+  return '<div class="pan-g pan-tl">'+ANN_OUTILS.map(t=>'<button type="button" class="pan-b" data-ant="'+t.k+'" aria-pressed="false" aria-label="'+t.l+'" title="'+t.l+'">'+uiIcon(t.ic,20)+'</button>').join('')
+    +'<button type="button" class="pan-b pan-more" data-anmore aria-haspopup="menu" aria-pressed="false" aria-label="Plus d’outils" title="Plus d’outils">'+uiIcon('more',20)+'</button></div>'
     +'<div class="pan-g" data-ancg>'+Object.keys(ANN_COUL).map(k=>'<button type="button" class="pan-c" data-anc="'+k+'" aria-pressed="false" aria-label="'+ANN_COUL_NOM[k]+'" title="'+ANN_COUL_NOM[k]+'"><i style="background:'+ANN_COUL[k]+'"></i></button>').join('')+'</div>'
     +'<div class="pan-g" data-anfg>'+ANN_FORMES.map(k=>'<button type="button" class="pan-b" data-anf="'+k+'" aria-pressed="false" aria-label="'+ANN_FORME_NOM[k]+'" title="'+ANN_FORME_NOM[k]+'">'+uiIcon(ANN_FORME_IC[k],20)+'</button>').join('')+'</div>'
     +'<div class="pan-g" data-anwg>'+['Fin','Moyen','Épais'].map((l,w)=>'<button type="button" class="pan-b" data-anw="'+w+'" aria-pressed="false" aria-label="'+l+'" title="'+l+'"><i class="pan-ep '+['pan-ep0','pan-ep1','pan-ep2'][w]+'"></i></button>').join('')+'</div>'
@@ -42888,11 +42978,12 @@ function annBarSync(){annLstSync();if(_pa&&_pa.lst)annLstPeins();const bar=docum
   if(!pa)return;
   if(!bar.firstChild)bar.innerHTML=annBarHtml();
   bar.querySelectorAll('[data-ant]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ant===pa.tool)));
+  bar.querySelector('[data-anmore]').setAttribute('aria-pressed',String(ANN_PLUS.includes(pa.tool)));   // A1502 : l'outil choisi dans « ⋯ » se dit sur « ⋯ »
   const x=pa.sel&&pa.st.a[pa.sel]&&!pa.st.a[pa.sel].del?pa.st.a[pa.sel]:null;
   const cur=x?x.c:pa.cs[pa.tool];
   const xm=!x||annDroitDe(x).mod;   // A1492 : l'annotation d'un autre se lit, elle ne se recolore pas
   // A1497 : une note n'a pas de couleur à choisir (jaune, la mienne ; bleue, celle d'un collègue)
-  bar.querySelector('[data-ancg]').hidden=pa.tool==='gom'||pa.tool==='note'||(x&&x.t==='note')||(pa.tool==='sel'&&!x)||!xm;
+  bar.querySelector('[data-ancg]').hidden=pa.tool==='gom'||pa.tool==='note'||(x&&(x.t==='note'||x.t==='img'||x.sg))||(pa.tool==='sel'&&!x)||!xm;
   {const fg=bar.querySelector('[data-anfg]');fg.hidden=pa.tool!=='shp';
    fg.querySelectorAll('[data-anf]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.anf===pa.fm)));}
   {const sc=bar.querySelector('[data-ansc]'),v=annPortee()?'l':'m';sc.hidden=!annPeutLib();
@@ -42911,12 +43002,30 @@ function annBarSync(){annLstSync();if(_pa&&_pa.lst)annLstPeins();const bar=docum
   u.disabled=!hu;r.disabled=!hr;
   u.title=hu?'Annuler : '+annOpLbl(hu):'Rien à annuler';r.title=hr?'Rétablir : '+annOpLbl(hr):'Rien à rétablir';
   u.setAttribute('aria-label',u.title);r.setAttribute('aria-label',r.title);}
+/* A1502 — planche B1 : au téléphone, « ⋯ » porte l'épaisseur, Souligner, Barrer, Image et tampon, Rétablir (sous 700 px de
+   mise en page, `zw700` ; la barre du bureau les garde à leur place). */
+const ANN_PLUS=['ul','st','img'];
+function annPlusMenu(b){if(!_pa)return;const pa=_pa,O=[];
+  for(const k of ANN_PLUS){const t=ANN_OUTILS.find(o=>o.k===k);O.push({val:'t:'+k,name:t.l,ic:uiIcon(t.ic,18)});}
+  const x=pa.sel&&pa.st.a[pa.sel]&&!pa.st.a[pa.sel].del?pa.st.a[pa.sel]:null;
+  if(['pen','mk','txt','shp'].concat(ANN_FORMES).includes(x?x.t:pa.tool)&&(!x||annDroitDe(x).mod))
+    ['Fin','Moyen','Épais'].forEach((l,w)=>O.push({val:'w:'+w,name:'Épaisseur\u00a0: '+l.toLowerCase(),ic:'<i class="pan-ep '+['pan-ep0','pan-ep1','pan-ep2'][w]+'"></i>'}));
+  const hr=pa.st.r[pa.st.r.length-1];if(hr)O.push({val:'redo',name:'Rétablir\u00a0: '+annOpLbl(hr),ic:uiIcon('redo',18)});
+  const cur=ANN_PLUS.includes(pa.tool)?'t:'+pa.tool:'w:'+(x?x.w:pa.w);
+  openPickMenu(b.parentNode,{aria:'Plus d’outils',title:'Outils',trigger:b,value:cur,options:O,onPick:v=>{
+    if(v==='redo')annAnnuler(true);
+    else if(v.startsWith('w:'))annEpais(+v.slice(2));
+    else if(v==='t:img'){annOutil('img');setTimeout(()=>{const m=document.querySelector('#pdfAnb [data-anmore]');if(m&&_pa)annImgMenu(m);},0);}
+    else annOutil(v.slice(2));}});}
 function annMode(on){if(!_pa)return;if(on&&crisisOnScreen())return;
   if(!on){annEdFin(true);_pa.sel=null;_pa.drag=null;_pa.live=null;}
-  _pa.on=!!on;annBarSync();annRepaint();
+  _pa.on=!!on;annBarSync();annRepaint();if(on){const sl=getSelection();if(sl&&!sl.isCollapsed&&sl.anchorNode&&pdfModal.contains(sl.anchorNode))sl.removeAllRanges();annSelBulle();}
   if(on&&_pv)_pv.pages.forEach(s=>{if(s.vis&&s.page)annRuns(s);});}
-function annOutil(k){if(!_pa)return;annEdFin(true);_pa.tool=k;if(k!=='sel')_pa.sel=null;annPrefSave();annBarSync();annRepaint();}
-function annCommit(c,hors){if(!_pa||!c.length)return;const ts=Date.now();annDo(_pa.st,c,ts);annSale(_pa.st,{c},ts);
+function annOutil(k,b){if(!_pa)return;annEdFin(true);_pa.tool=k;if(k!=='sel')_pa.sel=null;if(k!=='img')_pa.pose=null;annPrefSave();annBarSync();annRepaint();
+  if(k==='img'&&b)annImgMenu(b);}
+function annCommit(c,hors){if(!_pa||!c.length)return;const ts=Date.now();
+  if(_pa.fp)for(const e of c)if(e.x&&!e.b&&!e.x.f)e.x.f=_pa.fp;   // A1501 : ce qu'on pose porte l'empreinte du fichier
+  annDo(_pa.st,c,ts);annSale(_pa.st,{c},ts);
   if(hors)_pa.st.h.pop();   // A1492 : la suppression par l'administrateur de l'annotation d'un autre ne se défait pas (le serveur n'en garde que la marque)
   annSave();annBarSync();annRepaint();}
 function annAnnuler(redo){if(!_pa)return;annEdFin(true);
@@ -42960,7 +43069,7 @@ function annScChanger(x,v){if(!_pa||!annDroitDe(x).mod||!annPeutLib())return;con
 function annScHtml(v){return uiIcon(v==='m'?'lock':'users',18)+'<span class="pan-scw">'+(v==='m'?'Pour moi':'Bibliothèque')+'</span>'+uiIcon('chev',14,{cls:'tic pan-chv'});}
 {const bar=document.getElementById('pdfAnb');
   if(bar)bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!_pa)return;
-    if(b.dataset.ant)annOutil(b.dataset.ant);
+    if(b.dataset.ant)annOutil(b.dataset.ant,b);
     else if(b.dataset.anc)annCouleur(b.dataset.anc);
     else if(b.dataset.anw!=null)annEpais(+b.dataset.anw);
     else if(b.dataset.anf){_pa.fm=b.dataset.anf;annPrefSave();annBarSync();}
@@ -42968,6 +43077,7 @@ function annScHtml(v){return uiIcon(v==='m'?'lock':'users',18)+'<span class="pan
     else if(b.hasAttribute('data-ansc'))annScMenu(b,annPortee()?'l':'m',annScChoisir);
     else if(b.hasAttribute('data-anvis')){_pa.hide=!_pa.hide;_pa.sel=null;annBarSync();annRepaint();}
     else if(b.hasAttribute('data-anu'))annAnnuler(false);
+    else if(b.hasAttribute('data-anmore'))annPlusMenu(b);
     else if(b.hasAttribute('data-anr'))annAnnuler(true);});
   const btn=document.getElementById('pdfAnn');if(btn)btn.onclick=()=>{if(_pa)annMode(!_pa.on);};}
 // La bulle d'une annotation choisie : sa couleur, « Modifier » (un texte), « Supprimer ».
@@ -42979,15 +43089,17 @@ function annPopPose(s,x){const b=annBox(x),p=annV(s.vp,b[0],b[3]),D=annDroitDe(x
   const v=x.s?'l':'m',qui=x.s?' · de '+annQui(x):'';
   const chip=(_pa.lib||x.s)?((D.mod&&annPeutLib())?'<button type="button" class="pan-b pan-mot pan-sc" data-ansc aria-haspopup="listbox" title="À qui va cette annotation">'+annScHtml(v)+'</button>'
       :'<span class="pan-qui">'+uiIcon(x.s?'users':'lock',16)+esc(x.s?'Bibliothèque'+qui:'Pour moi')+'</span>'):'';
-  pop.innerHTML=(D.mod?Object.keys(ANN_COUL).map(k=>'<button type="button" class="pan-c" data-anc="'+k+'" aria-pressed="'+(k===x.c)+'" aria-label="'+ANN_COUL_NOM[k]+'" title="'+ANN_COUL_NOM[k]+'"><i style="background:'+ANN_COUL[k]+'"></i></button>').join(''):'')
-    +chip
+  const note=x.t!=='note'&&annPeut()?'<button type="button" class="pan-b pan-mot" data-annote>'+uiIcon('annNote',16)+'Note</button>':'';   // A1500 : planche C2
+  pop.innerHTML=(D.mod&&x.t!=='img'&&!x.sg?Object.keys(ANN_COUL).map(k=>'<button type="button" class="pan-c" data-anc="'+k+'" aria-pressed="'+(k===x.c)+'" aria-label="'+ANN_COUL_NOM[k]+'" title="'+ANN_COUL_NOM[k]+'"><i style="background:'+ANN_COUL[k]+'"></i></button>').join(''):'')
+    +note+chip
     +(D.mod&&x.t==='txt'?'<button type="button" class="pan-b pan-mot" data-anedit>Modifier</button>':'')
     +(D.sup?'<button type="button" class="pan-b pan-mot" data-andel>Supprimer</button>':'');
   pop.addEventListener('pointerdown',e=>e.stopPropagation());
   pop.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
     if(t.dataset.anc)annCouleur(t.dataset.anc);else if(t.hasAttribute('data-andel'))annSuppr();
     else if(t.hasAttribute('data-ansc')){const y=_pa.st.a[_pa.sel];if(y)annScMenu(t,y.s?'l':'m',v2=>annScChanger(y,v2));}
-    else if(t.hasAttribute('data-anedit')){const y=_pa.st.a[_pa.sel];if(y)annEdOuvre(s,y.r[0],y.r[3],y);}});
+    else if(t.hasAttribute('data-anedit')){const y=_pa.st.a[_pa.sel];if(y)annEdOuvre(s,y.r[0],y.r[3],y);}
+    else if(t.hasAttribute('data-annote')){const y=_pa.st.a[_pa.sel];if(y)annNoteAcote(s,y);}});
   s.el.appendChild(pop);
   // jamais hors de la page : la bulle se recale à son bord droit, et sous l'annotation si elle n'a pas la place au-dessus
   {const W=s.el.offsetWidth,l=pop.offsetLeft,w=pop.offsetWidth;if(l+w>W)pop.style.left=Math.max(0,W-w)+'px';
@@ -43000,7 +43112,7 @@ function annPopPose(s,x){const b=annBox(x),p=annV(s.vp,b[0],b[3]),D=annDroitDe(x
    la toucher amène à sa place (une note ouvre son fil). Ce n'est pas une fenêtre : la page reste lisible à côté. */
 const ANN_LF=[['tout','Toutes'],['moi','Les miennes'],['lib','Équipe']];
 function annLstSync(){const b=document.getElementById('pdfLstB'),P=document.getElementById('pdfLstP');if(!b||!P)return;
-  const n=_pa&&!_pa.hide?annListe(_pa.st,'tout',attMe()).length:0,on=!!(_pa&&_pa.lst);
+  const n=_pa&&!_pa.hide?annListe(_pa.st,'tout',attMe(),_pa.fp).length:0,on=!!(_pa&&_pa.lst);
   b.hidden=!n&&!on;b.setAttribute('aria-expanded',String(on));
   b.innerHTML=uiIcon('annNote',17)+'<span class="fz-n">'+n+'</span>';
   b.title=n?'Annotations du document · '+n:'Aucune annotation';b.setAttribute('aria-label',b.title);
@@ -43011,15 +43123,15 @@ function annLstOuvre(on){if(!_pa)return;const P=document.getElementById('pdfLstP
     const f=P.querySelector('[data-lstx]');if(f)f.focus({preventScroll:true});}
   annLstSync();}
 function annLstRow(r){const x=r.x,me=attMe(),qui=annQui(x),pour='pour moi';
-  const nat={hl:'Surlignage',ul:'Soulignement',st:'Texte barré',pen:'Dessin',mk:'Marqueur',txt:'Texte',rect:'Rectangle',ell:'Ellipse',line:'Ligne',arr:'Flèche',note:'Note'}[x.t];
-  const t=x.qt?'«\u00a0'+x.qt+'\u00a0»':(x.t==='txt'||x.t==='note')?x.tx:nat;
+  const nat=x.sg?'Signature':{hl:'Surlignage',ul:'Soulignement',st:'Texte barré',pen:'Dessin',mk:'Marqueur',txt:'Texte',rect:'Rectangle',ell:'Ellipse',line:'Ligne',arr:'Flèche',note:'Note',img:'Image',stp:'Tampon'}[x.t];
+  const t=x.qt?'«\u00a0'+x.qt+'\u00a0»':(x.t==='txt'||x.t==='note')?x.tx:x.t==='stp'?'Tampon «\u00a0'+x.tx+'\u00a0»':nat;
   const meta=x.t==='note'?[qui,annJour(x.at)].concat(r.n?[nb(r.n,'réponse')]:[]).join(' · ')
     :[x.qt||x.t==='txt'?nat:null,qui,annJour(x.at)].filter(Boolean).join(' · ');
   return '<button type="button" class="pls-r" data-lsto="'+esc(x.id)+'"><i class="pls-c" style="background:'+(x.t==='note'?ANN_COUL[(!x.by||x.by===me)?'jaune':'bleu']:(ANN_COUL[x.c]||ANN_COUL.jaune))+'"></i>'
     +'<span class="pls-t">'+(x.t==='note'?uiIcon('annNote',14):'')+esc(t)+'</span>'
     +'<span class="pls-m">'+esc(meta)+(_pa.lib&&!x.s?' · '+uiIcon('lock',13)+esc(pour):'')+'</span></button>';}   // planche E1 : sur un document d'équipe, seul « pour moi » se dit
 function annLstPeins(){const P=document.getElementById('pdfLstP');if(!P||!_pa||!_pa.lst)return;
-  const lib=!!_pa.lib,f=lib||_pa.lf!=='lib'?(_pa.lf||'tout'):'tout',L=annListe(_pa.st,f,attMe()),T=annListe(_pa.st,'tout',attMe()).length;
+  const lib=!!_pa.lib,f=lib||_pa.lf!=='lib'?(_pa.lf||'tout'):'tout',L=annListe(_pa.st,f,attMe(),_pa.fp),T=annListe(_pa.st,'tout',attMe(),_pa.fp).length;
   const O=lib?ANN_LF:ANN_LF.slice(0,2),i=Math.max(0,O.findIndex(o=>o[0]===f));
   let h='<div class="pls-h"><h3 id="pdfLstH">Annotations <span class="gh-n">'+T+'</span></h3><button type="button" class="pan-b" data-lstx aria-label="Fermer la liste" title="Fermer">'+uiIcon('x',18)+'</button></div>'
     +'<div class="pls-f">'+segHtml('lstf','pdfLstH',O,i)+'</div><div class="pls-l">';
@@ -43049,6 +43161,71 @@ function annFr(runs){const memo=new Map();
   return (i,k)=>{const r=runs[i];if(!r)return 0;if(k<=0)return 0;if(k>=r.n)return 1;
     let a=memo.get(i);if(!a){a=[];memo.set(i,a);}
     if(a[k]==null)a[k]=pdfHlFrac(r.str,0,k,r.fam)[1];return a[k];};}
+
+/* ——— A1500 · SÉLECTIONNER DU TEXTE, PUIS L'ANNOTER (planche C1) ———
+   « Le geste le plus courant, sans passer par la barre : on sélectionne des mots (appui long au doigt, glisser à la
+   souris), une bulle propose l'annotation. Marche aussi hors du mode Annoter. » Le texte du PDF devient sélectionnable :
+   le calque de texte de pdf.js (`TextLayer`, déjà embarqué — règle 13), transparent, posé sur la page à l'échelle de la
+   page (`--scale-factor`, A744). La bulle : quatre couleurs (surligner), « S » (souligner), « B » (barrer), « Note »
+   (surligne et ouvre une note à côté), « Copier ». En mode « Annoter », le calque ne prend pas le pointeur : les outils
+   gardent leurs gestes (A1487). Jamais en session (règle 11) : la sélection et la copie restent, la bulle non. */
+const ANN_SEL_C=['jaune','vert','bleu','rose'];
+async function annTlPose(s){if(!_pv||!s.page||!s.vp||s.tl)return;s.tl=true;const pv=_pv;
+  try{const lib=await pdfLib();if(!s.tc)s.tc=await s.page.getTextContent();if(_pv!==pv||!s.el.isConnected)return;
+    if(!s.tc.items||!s.tc.items.length)return;   // une page scannée : rien à sélectionner
+    const d=document.createElement('div');d.className='pdf-tl';s.el.insertBefore(d,s.el.firstChild);
+    await new lib.TextLayer({textContentSource:s.tc,container:d,viewport:s.vp}).render();}
+  catch(e){s.tl=false;}}
+/* Les rectangles d'une sélection (points PDF [x0,y0,x1,y1]) → une bande par ligne, en quadrilatères comme le surlignage
+   (A1490) : deux rectangles sont de la même ligne quand leurs hauteurs se recouvrent de moitié (PURE, testée). */
+function annLignes(R){const L=[];
+  for(const r of R.filter(r=>r[2]-r[0]>0.5&&r[3]-r[1]>0.5).sort((a,b)=>b[3]-a[3]||a[0]-b[0])){
+    const l=L.find(l=>Math.min(l[3],r[3])-Math.max(l[1],r[1])>=0.5*Math.min(l[3]-l[1],r[3]-r[1]));
+    if(l){l[0]=Math.min(l[0],r[0]);l[1]=Math.min(l[1],r[1]);l[2]=Math.max(l[2],r[2]);l[3]=Math.max(l[3],r[3]);}else L.push(r.slice());}
+  const r2=v=>Math.round(v*100)/100,q=[];
+  for(const l of L.sort((a,b)=>b[3]-a[3]))q.push(...[l[0],l[3],l[2],l[3],l[0],l[1],l[2],l[1]].map(r2));
+  return q;}
+// La sélection en cours, si elle est dans le texte d'UNE page : {s, q, qt, rng}, sinon null.
+function annSelLue(){const sl=getSelection();if(!sl||sl.isCollapsed||!sl.rangeCount||!_pv)return null;
+  const a=sl.anchorNode&&(sl.anchorNode.nodeType===1?sl.anchorNode:sl.anchorNode.parentElement),pg=a&&a.closest('.pdf-page');
+  if(!pg||!a.closest('.pdf-tl'))return null;const s=_pv.pages[+pg.dataset.p-1];if(!s||!s.vp)return null;
+  const rng=sl.getRangeAt(0),P=pg.getBoundingClientRect(),R=[];
+  for(const c of rng.getClientRects()){const l=Math.max(c.left,P.left),r=Math.min(c.right,P.right),t=Math.max(c.top,P.top),b=Math.min(c.bottom,P.bottom);
+    if(r-l<1||b-t<1)continue;
+    const p0=s.vp.convertToPdfPoint((l-P.left)/P.width*s.vp.width,(b-P.top)/P.height*s.vp.height),p1=s.vp.convertToPdfPoint((r-P.left)/P.width*s.vp.width,(t-P.top)/P.height*s.vp.height);
+    R.push([Math.min(p0[0],p1[0]),Math.min(p0[1],p1[1]),Math.max(p0[0],p1[0]),Math.max(p0[1],p1[1])]);}
+  const q=annLignes(R);if(!q.length)return null;
+  return {s,q,qt:sl.toString().replace(/\s+/g,' ').trim().slice(0,300),rng};}
+let _annSelT=0,_annSelTouch=false,_annSelL=null;
+function annSelBulle(){document.querySelectorAll('#pdfScroll .pdf-selpop').forEach(e=>e.remove());
+  _annSelL=null;if(!_pa||_pa.on||_pa.hide||!annPeut())return;const L=annSelLue();if(!L)return;const {s,q}=L;
+  _annSelL={...L,txt:getSelection().toString()};   // gardée : toucher la bulle peut défaire la sélection avant le clic
+  const pop=document.createElement('div');pop.className='pdf-selpop';pop.setAttribute('role','toolbar');pop.setAttribute('aria-label','Annoter la sélection');
+  pop.innerHTML=ANN_SEL_C.map(k=>'<button type="button" class="pan-c" data-slc="'+k+'" aria-label="Surligner en '+ANN_COUL_NOM[k].toLowerCase()+'" title="Surligner"><i style="background:'+ANN_COUL[k]+'"></i></button>').join('')
+    +'<span class="pan-sep" aria-hidden="true"></span><button type="button" class="pan-b" data-slt="ul" aria-label="Souligner" title="Souligner"><u>S</u></button>'
+    +'<button type="button" class="pan-b" data-slt="st" aria-label="Barrer" title="Barrer"><s>B</s></button><span class="pan-sep" aria-hidden="true"></span>'
+    +'<button type="button" class="pan-b pan-mot" data-slnote>'+uiIcon('annNote',16)+'Note</button><button type="button" class="pan-b pan-mot" data-slcp>Copier</button>';
+  // au-dessus de la première ligne ; au doigt, sous la dernière (le menu du système prend le dessus)
+  const top=annV(s.vp,q[0],q[1]),bas=annV(s.vp,q[q.length-4],q[q.length-3]);
+  pop.style.left=pdfPct(Math.max(0,top[0]),s.vp.width);
+  if(_annSelTouch){pop.style.top=pdfPct(bas[1],s.vp.height);pop.classList.add('dessous');}else pop.style.top=pdfPct(Math.max(0,top[1]),s.vp.height);
+  for(const t of ['pointerdown','mousedown'])pop.addEventListener(t,e=>{e.stopPropagation();e.preventDefault();});   // la sélection reste pendant qu'on touche la bulle
+  pop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();annSelAgit(b);});
+  pop.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();getSelection().removeAllRanges();annSelBulle();}});
+  s.el.appendChild(pop);
+  {const W=s.el.offsetWidth;if(pop.offsetLeft+pop.offsetWidth>W)pop.style.left=Math.max(0,W-pop.offsetWidth)+'px';
+   if(!_annSelTouch&&pop.offsetTop-pop.offsetHeight-8<0){pop.style.top=pdfPct(bas[1],s.vp.height);pop.classList.add('dessous');}}}
+function annSelAgit(b){const L=_annSelL;if(!L||!_pa||!L.s.el.isConnected)return;const {s,q,qt}=L;
+  if(b.hasAttribute('data-slcp')){const t=L.txt;
+    (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copié.',2000),()=>{try{document.execCommand('copy');toast('Copié.',2000);}catch(e){}});
+    getSelection().removeAllRanges();annSelBulle();return;}
+  const t=b.dataset.slt||'hl',c=b.dataset.slc||(t==='hl'?'jaune':_pa.cs[t]||'rouge');
+  const x={id:uid('an'),t,p:+s.el.dataset.p-1,c,w:1,at:Date.now(),by:annBy(),...annS(),q};if(qt)x.qt=qt;
+  getSelection().removeAllRanges();annSelBulle();annCommit([{id:x.id,b:null,x}]);
+  if(b.hasAttribute('data-slnote'))annNoteAcote(s,x);
+  else toast((t==='hl'?'Surligné':t==='ul'?'Souligné':'Barré')+' · ↶ dans «\u00a0Annoter\u00a0» pour revenir',3000);}
+document.addEventListener('selectionchange',()=>{if(!_pa||!pdfModal.classList.contains('on'))return;clearTimeout(_annSelT);_annSelT=setTimeout(annSelBulle,_annSelTouch?400:150);});
+document.addEventListener('pointerdown',e=>{_annSelTouch=e.pointerType==='touch';},true);
 
 /* ——— Le texte posé (outil « Texte ») ——— */
 let _annMx=null;
@@ -43090,7 +43267,7 @@ const annJour=ms=>{const d=new Date(ms),j=trashJc(ms,Date.now());
   return j===0?'aujourd’hui':j===1?'hier':d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});};
 const annInit=x=>{const m=(!x.by||x.by===attMe())?attAvant((Auth.user()||{}).email||''):attAvant(x.au);
   return (String(m||'?').replace(/[^\p{L}\p{N}]+/gu,'').slice(0,2)||'?').toUpperCase();};
-function annNoteSur(s,pt){const p=+s.el.dataset.p-1,L=annVives(_pa.st).filter(x=>x.p===p&&x.t==='note');
+function annNoteSur(s,pt){const p=+s.el.dataset.p-1,L=annVuesIci(_pa.st,_pa.fp).filter(x=>x.p===p&&x.t==='note');
   for(let i=L.length-1;i>=0;i--)if(annHit(L[i],pt[0],pt[1],annTol(s,8),true))return L[i];return null;}
 function annNoteOuvre(id,essai){if(!_pa)return;const n=_pa.st.a[id];if(!n||n.del)return;
   const s=_pv&&_pv.pages[n.p];if(!s)return;
@@ -43100,6 +43277,9 @@ function annNoteOuvre(id,essai){if(!_pa)return;const n=_pa.st.a[id];if(!n||n.del
 function annNoteNeuve(s,pt){annNoteFerme(true);const h=ANN_NOTE_PT/2;
   const d={id:uid('an'),t:'note',p:+s.el.dataset.p-1,c:'jaune',w:1,at:Date.now(),by:annBy(),...annS(),r:[pt[0]-h,pt[1]-h,pt[0]+h,pt[1]+h],tx:' '};
   _pa.nt={id:null,draft:d,ed:null};_pa.sel=null;annBarSync();annRepaint();annNotePeins(true);}
+// A1500 : une note posée à côté d'une annotation (bulle de sélection « Note », bulle d'une annotation) — au bord haut-droit
+// de sa boîte, dans la page.
+function annNoteAcote(s,x){const b=annBox(x),h=ANN_NOTE_PT/2;annNoteNeuve(s,[Math.min(s.vp.width-h,b[2]+h+2),Math.min(s.vp.height-h,b[3])]);}
 function annNoteFerme(garde){if(!_pa||!_pa.nt)return;
   document.querySelectorAll('#pdfScroll .pdf-annote').forEach(e=>e.remove());_pa.nt=null;if(!garde)annRepaint();}
 function annNoteMsg(m,n,ed){const D=annDroitDe(m),fil=!!n.s;
@@ -43171,11 +43351,88 @@ function annNoteSuppr(m){const D=annDroitDe(m);if(!D.sup)return;
   else{annCommit([{id:m.id,b:m,x:null}]);toast((m.t==='note'?'Note supprimée':'Réponse supprimée')+' · ↶ pour la rendre',3000);}
   if(m.t==='note')annNoteFerme();else annNotePeins();}
 
+/* ——— A1499 · Image ou tampon, et la signature (planche A : « une image de l'appareil, ou un tampon tout fait — Vu, À
+   revoir, Validé le … — ; signature dessinée ») ———
+   L'outil ouvre son menu ; ce qu'on y choisit se pose là où l'on touche la page, puis reste choisi (Sélectionner) pour
+   être déplacé ou tiré par son coin. Une image est réduite sur l'appareil (`annImgPrepare`) : 1 200 pixels de côté et
+   180 000 caractères au plus — elle part dans la ligne de l'annotation, jamais en fichier à part. Le tampon est un mot
+   d'une liste fermée, dessiné par l'application. La signature est tracée une fois dans « Ma signature » et gardée sur
+   CET appareil (`ac-ann-sig`) ; posée, c'est un trait comme un autre (`pen`, `sg`), qui suit la portée choisie. */
+const ANN_SIG='ac-ann-sig';
+function annSigLire(){try{const o=JSON.parse(localStorage.getItem(spaceKey(ANN_SIG))||'null');return annSigNorm(o);}catch(e){return null;}}
+// La signature gardée → saine, ou null (PURE, testée) : des tracés en pixels du cadre, sa largeur et sa hauteur.
+function annSigNorm(o){if(!o||typeof o!=='object'||!Array.isArray(o.ps)||!o.ps.length||o.ps.length>60)return null;
+  if(!(annNum(o.w)&&o.w>0&&annNum(o.h)&&o.h>0))return null;
+  const ps=[];for(const l of o.ps){const n=annNums(l,6000);if(!n||n.length<2||n.length%2)return null;ps.push(n);}return {ps,w:o.w,h:o.h};}
+// La signature posée : ses tracés ramenés à `larg` points de large, le coin haut-gauche en (x, y) — l'axe des y retourné (PURE, testée).
+function annSigPs(sig,x,y,larg){const k=larg/sig.w,r2=v=>Math.round(v*100)/100;
+  return sig.ps.map(l=>l.map((v,i)=>i%2?r2(y-v*k):r2(x+v*k)));}
+function annTamponTaille(tx){if(!_annMx)_annMx=document.createElement('canvas').getContext('2d');
+  const h=26;_annMx.font='700 '+Math.round(h*0.46)+'px sans-serif';return [Math.round(_annMx.measureText(String(tx).toUpperCase()).width+h*1.1),h];}
+function annImgMenu(b){if(!_pa)return;const sig=annSigLire(),O=[{val:'file',name:'Image de l’appareil…',ic:uiIcon('annImg',18)}];
+  for(const t of ANN_TAMPONS.concat([annValide(Date.now())]))O.push({val:'t:'+t,name:'Tampon «\u00a0'+t+'\u00a0»',ic:uiIcon('annStp',18)});
+  if(sig)O.push({val:'sig',name:'Ma signature',ic:uiIcon('annSig',18)});
+  O.push({val:'sign',name:sig?'Nouvelle signature…':'Créer ma signature…',sub:'Gardée sur cet appareil',ic:uiIcon('pen',18)});
+  const v=_pa.pose?(_pa.pose.t==='stp'?'t:'+_pa.pose.tx:_pa.pose.t==='sig'?'sig':''):'';
+  openPickMenu(b.parentNode,{aria:'Image ou tampon',title:'Poser dans la page',trigger:b,value:v,options:O,onPick:k=>{
+    if(k==='file')pickFile('image',async f=>{const im=f&&f[0]&&await annImgPrepare(f[0]);
+      if(!im){toast('⚠ Image illisible ou trop lourde, même réduite.',6000,true);return;}annPoseAttend({t:'img',...im});});
+    else if(k==='sig')annPoseAttend({t:'sig'});
+    else if(k==='sign')annSigOuvre();
+    else if(k.startsWith('t:'))annPoseAttend({t:'stp',tx:k.slice(2)});}});}
+function annPoseAttend(o){if(!_pa)return;_pa.pose=o;if(_pa.tool!=='img'){_pa.tool='img';annPrefSave();}annBarSync();
+  toast('Touchez la page à l’endroit où poser '+(o.t==='img'?'l’image':o.t==='sig'?'la signature':'le tampon')+'.',4000);}
+// L'image choisie, réduite jusqu'à tenir (planche : « une image de l'appareil ») ; null si elle ne tient pas.
+async function annImgPrepare(f){for(const [d,q] of [[1200,.8],[1000,.72],[800,.65],[600,.6],[420,.55]]){const r=await downscale(f,d,q);
+    if(!r)return null;if(r.data.length<=ANN_IM_MAX&&ANN_IM_RX.test(r.data))return {im:r.data,w:r.w,h:r.h};}
+  return null;}
+function annPoser(s,pt){const o=_pa.pose,p=+s.el.dataset.p-1,W=s.vp.width,H=s.vp.height,base={id:uid('an'),p,at:Date.now(),by:annBy(),...annS()};
+  let x=null;
+  if(o.t==='img'){const w=Math.min(W*0.4,o.w*0.75),h=w*o.h/o.w;x={...base,t:'img',c:'noir',w:1,r:annDans([pt[0]-w/2,pt[1]-h/2,pt[0]+w/2,pt[1]+h/2],W,H),im:o.im};}
+  else if(o.t==='stp'){const [w,h]=annTamponTaille(o.tx);x={...base,t:'stp',c:_pa.cs.img||'rouge',w:1,r:annDans([pt[0]-w/2,pt[1]-h/2,pt[0]+w/2,pt[1]+h/2],W,H),tx:o.tx};}
+  else{const sig=annSigLire();if(!sig){annSigOuvre();return;}const L=Math.min(150,W*0.3),h=sig.h*L/sig.w;
+    x={...base,t:'pen',c:'noir',w:0,sg:1,ps:annSigPs(sig,pt[0]-L/2,pt[1]+h/2,L)};}
+  _pa.pose=null;annCommit([{id:x.id,b:null,x}]);_pa.tool='sel';_pa.sel=x.id;annPrefSave();annBarSync();annRepaint();}
+// Une boîte gardée dans la page (PURE, testée).
+function annDans(r,W,H){const w=r[2]-r[0],h=r[3]-r[1],x=Math.max(0,Math.min(W-w,r[0])),y=Math.max(0,Math.min(H-h,r[1])),r2=v=>Math.round(v*100)/100;
+  return [r2(x),r2(y),r2(x+w),r2(y+h)];}
+// « Ma signature » : un cadre où l'on signe, au doigt, au stylet ou à la souris ; « Enregistrer » la garde et la pose.
+let _sig=null;
+function annSigOuvre(){const M=document.getElementById('annSigModal'),cv=document.getElementById('annSigPad');if(!M||!cv)return;
+  _sig={ps:[],cur:null};M.classList.add('on');
+  requestAnimationFrame(()=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);annSigPeins();});}
+function annSigPeins(){const cv=document.getElementById('annSigPad');if(!cv||!_sig)return;const c=cv.getContext('2d'),d=window.devicePixelRatio||1;
+  c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,cv.width,cv.height);
+  c.strokeStyle=ANN_COUL.noir;   // l'encre de la signature posée, sur le papier du PDF (blanc, de jour comme de nuit)
+  c.lineWidth=2.2;c.lineCap='round';c.lineJoin='round';
+  for(const l of _sig.ps.concat(_sig.cur?[_sig.cur]:[])){c.beginPath();c.moveTo(l[0],l[1]);for(let i=2;i<l.length;i+=2)c.lineTo(l[i],l[i+1]);if(l.length===2)c.lineTo(l[0]+0.1,l[1]);c.stroke();}
+  const ok=document.getElementById('annSigOk');if(ok)ok.disabled=!_sig.ps.length;}
+{const cv=document.getElementById('annSigPad');
+  if(cv){const at=e=>{const r=cv.getBoundingClientRect();return [Math.round((e.clientX-r.left)*10)/10,Math.round((e.clientY-r.top)*10)/10];};
+    cv.addEventListener('pointerdown',e=>{if(!_sig||e.button>0)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(err){}_sig.cur=at(e);_sig.pid=e.pointerId;annSigPeins();});
+    cv.addEventListener('pointermove',e=>{if(!_sig||!_sig.cur||e.pointerId!==_sig.pid)return;
+      for(const c of (e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e]))_sig.cur.push(...at(c));annSigPeins();});
+    const fin=e=>{if(!_sig||!_sig.cur||e.pointerId!==_sig.pid)return;if(_sig.ps.length<60)_sig.ps.push(annSimplifie(_sig.cur,0.8));_sig.cur=null;annSigPeins();};
+    cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);}
+  const clr=document.getElementById('annSigClr');if(clr)clr.onclick=()=>{if(_sig){_sig.ps=[];_sig.cur=null;annSigPeins();}};
+  const ok=document.getElementById('annSigOk');if(ok)ok.onclick=()=>{if(!_sig||!_sig.ps.length)return;
+    let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;for(const l of _sig.ps)for(let i=0;i<l.length;i+=2){a=Math.min(a,l[i]);c=Math.max(c,l[i]);b=Math.min(b,l[i+1]);d=Math.max(d,l[i+1]);}
+    const r1=v=>Math.round(v*10)/10,sig={ps:_sig.ps.map(l=>l.map((v,i)=>r1(i%2?v-b:v-a))),w:Math.max(1,r1(c-a)),h:Math.max(1,r1(d-b))};
+    try{localStorage.setItem(spaceKey(ANN_SIG),JSON.stringify(sig));}catch(e){toast('⚠ Signature non enregistrée sur cet appareil.',6000,true);return;}
+    _sig=null;document.getElementById('annSigModal').classList.remove('on');annPoseAttend({t:'sig'});};}
+/* A1501 : la ligne du document remplacé (planche F) — au-dessus des pages, sans fenêtre, dite une fois par ouverture. */
+function annAncien(){const sc=document.getElementById('pdfScroll');if(!sc||!_pa)return;let el=sc.querySelector('.pdf-old');
+  const n=annAilleurs(_pa.st,_pa.fp);
+  if(!n){if(el)el.remove();return;}
+  if(!el){el=document.createElement('p');el.className='pdf-old';el.setAttribute('role','note');sc.insertBefore(el,sc.firstChild);}
+  el.innerHTML=uiIcon('info',15)+'<span>'+esc((n>1?n+' annotations ont été posées':'Une annotation a été posée')+' sur une version précédente de ce document : '
+    +(n>1?'elles restent attachées à l’ancien fichier et ne sont pas montrées':'elle reste attachée à l’ancien fichier et n’est pas montrée')+' sur celui-ci.')+'</span>';}
+
 /* ——— Les gestes ——— */
 function annPt(s,e){const r=s.el.getBoundingClientRect();
   return s.vp.convertToPdfPoint((e.clientX-r.left)/(r.width||1)*s.vp.width,(e.clientY-r.top)/(r.height||1)*s.vp.height);}
 const annTol=(s,px)=>px*s.vp.width/(s.el.offsetWidth||1);   // px CSS → points PDF
-function annSur(s,pt,tol,plein){const p=+s.el.dataset.p-1,L=annVives(_pa.st).filter(x=>x.p===p);
+function annSur(s,pt,tol,plein){const p=+s.el.dataset.p-1,L=annVuesIci(_pa.st,_pa.fp).filter(x=>x.p===p&&x.t!=='rep');
   for(let i=L.length-1;i>=0;i--)if(annHit(L[i],pt[0],pt[1],tol,plein))return L[i];return null;}
 const ANN_TENU=550;   // A1496 : tenir le trait immobile ce temps-là le redresse (planche : « comme l'outil de marquage d'Apple »)
 function annTenu(D){if(!_pa||_pa.drag!==D||D.snap||!_pa.live)return;const tol=annTol(D.s,2);
@@ -43202,6 +43459,10 @@ function annDown(e){
   const pt=annPt(s,e),T=_pa.tool,p=+pg.dataset.p-1,base={id:uid('an'),p,c:_pa.cs[T]||'jaune',w:_pa.w,at:Date.now(),by:annBy(),...annS()};
   try{e.currentTarget.setPointerCapture(e.pointerId);}catch(err){}
   const D={pid:e.pointerId,pt:e.pointerType,s,p0:pt,k:T};
+  if(T==='sel'&&_pa.sel){const y=_pa.st.a[_pa.sel];   // A1499 : le coin d'une image ou d'un tampon choisi
+    if(y&&!y.del&&y.p===p&&annTaille(y)&&annDroitDe(y).mod&&Math.hypot(pt[0]-y.r[2],pt[1]-y.r[1])<=annTol(s,16)){
+      try{e.currentTarget.setPointerCapture(e.pointerId);}catch(err){}
+      _pa.drag={pid:e.pointerId,pt:e.pointerType,s,p0:pt,k:'rs',x:y};_pa.live=y;annPaint(s);return;}}
   if(T==='sel'){const x=annSur(s,pt,annTol(s,10),true);
     if(x&&x.t==='note'&&!annDroitDe(x).mod){annNoteOuvre(x.id);return;}   // la note d'un autre : son fil
     _pa.sel=x?x.id:null;annBarSync();
@@ -43215,6 +43476,7 @@ function annDown(e){
       if(r&&h.d<=r.h*1.5)D.a={i:h.i,k:annCharAt(r,h.i,pt[0],s.fr)};}
     else annRuns(s);}
   else if(T==='txt'){D.k='txt';}
+  else if(T==='img'){D.k='pose';}
   _pa.drag=D;annPaint(s);}
 function annMv(e){const D=_pa&&_pa.drag;if(!D||e.pointerId!==D.pid)return;e.preventDefault();
   const s=D.s,evs=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];
@@ -43225,6 +43487,7 @@ function annMv(e){const D=_pa&&_pa.drag;if(!D||e.pointerId!==D.pid)return;e.prev
   else if(D.k==='shp'){_pa.live={..._pa.live,g:e.shiftKey?annContrainte(_pa.live.t,D.p0,pt):[D.p0[0],D.p0[1],pt[0],pt[1]]};annPaintSoon(s);}
   else if(D.k==='gom'){for(const c of evs)annGomme(D,annPt(s,c));}
   else if(D.k==='mv'){_pa.live=annMove(D.x,pt[0]-D.p0[0],pt[1]-D.p0[1]);annPaintSoon(s);}
+  else if(D.k==='rs'){_pa.live={...D.x,r:annRedim(D.x.r,pt)};annPaintSoon(s);}
   else if(D.base){const q=annSel(D,pt);_pa.live=q?{...D.base,q}:null;annPaintSoon(s);}}
 let _annRaf=0,_annRafS=null;
 function annPaintSoon(s){_annRafS=s;if(!_annRaf)_annRaf=requestAnimationFrame(()=>{_annRaf=0;if(_annRafS)annPaint(_annRafS);});}
@@ -43251,6 +43514,8 @@ function annUp(e){const D=_pa&&_pa.drag;if(!D||e.pointerId!==D.pid)return;
     if(Math.hypot(dx,dy)>annTol(s,3))annCommit([{id:D.x.id,b:D.x,x:annMove(D.x,dx,dy)}]);
     else if(D.x.t==='note')annNoteOuvre(D.x.id);else annRepaint();}
   else if(D.k==='txt'){const pt=annPt(s,e);annEdOuvre(s,pt[0],pt[1]+ANN_FS[_pa.w]*0.6);}
+  else if(D.k==='rs'){const r=annRedim(D.x.r,annPt(s,e));if(r.some((v,i)=>Math.abs(v-D.x.r[i])>0.5))annCommit([{id:D.x.id,b:D.x,x:{...D.x,r}}]);else annRepaint();}
+  else if(D.k==='pose'){const pt=annPt(s,e);if(_pa.pose)annPoser(s,pt);else{annRepaint();const b=document.querySelector(document.documentElement.classList.contains('zw700')?'#pdfAnb [data-anmore]':'#pdfAnb [data-ant="img"]');if(b)annImgMenu(b);}}
   else if(D.base){const pt=annPt(s,e),q=annSel(D,pt);
     if(q){const x={...D.base,q};
       if(D.a&&s.runs){const h=annRunAt(s.runs,pt[0],pt[1]);if(h.i>=0){const t=annTexte(s.runs,D.a,{i:h.i,k:annCharAt(s.runs[h.i],h.i,pt[0],s.fr)});if(t)x.qt=t;}}
@@ -43265,19 +43530,27 @@ function annBind(L){
   // A1497 : en lecture, toucher une note ouvre son fil ; toucher à côté le referme.
   L.addEventListener('click',e=>{if(!_pa||_pa.on||_pa.hide||e.target.closest('.pdf-annote'))return;
     const pg=e.target.closest('.pdf-page'),s=pg&&_pv&&_pv.pages[+pg.dataset.p-1];if(!s||!s.vp)return;
-    const n=annNoteSur(s,annPt(s,e));
-    if(n){e.preventDefault();e.stopPropagation();annNoteOuvre(n.id);}else if(_pa.nt){e.preventDefault();e.stopPropagation();annNoteQuitte();}},true);
+    const pt=annPt(s,e),n=annNoteSur(s,pt);
+    if(n){e.preventDefault();e.stopPropagation();annNoteOuvre(n.id);return;}
+    if(_pa.nt){e.preventDefault();e.stopPropagation();annNoteQuitte();return;}
+    /* A1500 — planche C2 : en lecture, toucher une annotation montre sa bulle (couleur, note, à qui, supprimer) ; toucher
+       à côté la retire. Jamais sur un lien (il se suit), jamais au bout d'une sélection de texte, jamais en session. */
+    if(e.target.closest('.pdf-lnk')||!annPeut())return;
+    {const sl=getSelection();if(sl&&!sl.isCollapsed)return;}
+    const x=annSur(s,pt,annTol(s,6),true);
+    if(x){e.preventDefault();e.stopPropagation();_pa.sel=x.id;annRepaint();}
+    else if(_pa.sel){_pa.sel=null;annRepaint();}},true);
   /* A1489 — SOUS SAFARI, UN TOUCHER DE STYLET NE FAIT JAMAIS DÉFILER : le défilement se décide au premier toucher, avant
      tout événement de pointeur ; le doigt, lui, garde le défilement natif (son élan compris). */
   L.addEventListener('touchstart',e=>{if(!annPeut())return;
     for(const t of e.changedTouches)if(t.touchType==='stylus'){if(e.cancelable)e.preventDefault();return;}},{passive:false});
   L.addEventListener('touchmove',e=>{if(_pa&&_pa.drag&&e.cancelable)e.preventDefault();},{passive:false});}
 // Clavier, mode « Annoter » ouvert : ⌘Z / ⌘⇧Z (Ctrl ailleurs), Suppr, Échap retire la sélection avant de fermer.
-document.addEventListener('keydown',e=>{if(!_pa||!_pa.on||!pdfModal.classList.contains('on')||_pa.ed)return;
+document.addEventListener('keydown',e=>{if(!_pa||!(_pa.on||_pa.sel)||!pdfModal.classList.contains('on')||_pa.ed)return;
   if(e.target&&e.target.closest&&e.target.closest('input,textarea,[contenteditable="true"]'))return;
   const m=e.metaKey||e.ctrlKey,k=e.key.toLowerCase();
-  if(m&&k==='z'){e.preventDefault();annAnnuler(e.shiftKey);}
-  else if(m&&k==='y'){e.preventDefault();annAnnuler(true);}
+  if(m&&k==='z'&&_pa.on){e.preventDefault();annAnnuler(e.shiftKey);}
+  else if(m&&k==='y'&&_pa.on){e.preventDefault();annAnnuler(true);}
   else if((e.key==='Delete'||e.key==='Backspace')&&_pa.sel){e.preventDefault();annSuppr();}
   else if(e.key==='Escape'&&_pa.sel){e.preventDefault();e.stopPropagation();_pa.sel=null;annBarSync();annRepaint();}},true);
 
@@ -47422,7 +47695,7 @@ let _authStep={mode:'email',email:'',msg:'',msgcls:''};let _authDelete=false;
    que wipeCurrentSpace la retirait — sa forme nue échappe aussi à la boucle générique, qui exige
    un `@`. Prouvé à la sonde deux moteurs, corrigé par construction (A290, v5.20.3). */
 const TEMP_PENDING_KEY='ac-temp-pending';   // A672
-const WIPE_SPACE_KEYS=['ac-pdf-ann','ac-ann-sync','ac-ia-atraiter','ac-trash-days','ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-veille-ko','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-all-tab','ac-img-up','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
+const WIPE_SPACE_KEYS=['ac-pdf-ann','ac-ann-sig','ac-ann-sync','ac-ia-atraiter','ac-trash-days','ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-veille-ko','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-all-tab','ac-img-up','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
   'ac-tags','ac-sync-sessions','ac-sync-cursor-sess','ac-sync-first-pending','ac-sess-backfilled','ac-accent','ac-read-mode','ac-home-group','ac-wake','ac-fold','ac-boot-log','ac-att-split'];   // A660 : quatre clés lues par `spaceKey`, oubliées ; A671 : dix autres (dont `ac-tags`, du texte saisi)
 async function wipeLocal(){
   // SCELLÉ : la reprise automatique d'IDB (_try) ne doit surtout pas rouvrir — elle recréerait la
@@ -53953,7 +54226,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={annIci,annVuesIci,annAilleurs,annRedim,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     iaEchangesTxt,txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,protoIaDemande,iaDemandeEcrire,protoRepLire,crtPct,iaEstimTok,iaDoutNorm,aideIaDemande,aideIaProtoMd,aideTexte,sanitizeAtr,protoSig,aideSrcEtat,aideSrcTexte,aideSrcLbl,aideSrvEnvoi,aideValeurs,revueDemande,revueParse,aideIaLire,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,

@@ -40,7 +40,8 @@ for (const f of readdirSync(new URL('scripts/', ROOT)))
   if (f.endsWith('.mjs') && f !== 'check-tokens.mjs') readersExt += readFileSync(new URL('scripts/' + f, ROOT), 'utf8');
 
 const EXEMPT = new Set([
-  // (aucune à ce jour — une exemption s'ajoute ICI, avec sa raison en commentaire)
+  // A1500 : posé par l'app sur chaque page d'un PDF, LU par le calque de texte de pdf.js (styles écrits par la bibliothèque, hors de ce fichier)
+  'scale-factor',
 ]);
 
 const declared = new Set();

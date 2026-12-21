@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## [6.60.0] — 2026-12-21
+Annoter un PDF, lot 3, fin : images, tampons, signature ; le texte du PDF se sélectionne ; le document remplacé ; la
+barre du téléphone (A1499-A1502, `docs/decisions/lot-v6-60.md`). **Rien à rejouer sur le serveur.** Registre RGPD mis à
+jour avant le code (`docs/deploiement-et-conformite.md` § 3.12).
+
+- **Image ou tampon** : une image de l'appareil, réduite sur l'appareil ; un tampon « Vu », « À revoir » ou « Validé le
+  … » (liste fermée) ; posés d'un toucher, agrandis par leur coin en gardant la proportion.
+- **Ma signature** : tracée une fois au doigt, au stylet ou à la souris, gardée sur cet appareil seulement, posée d'un
+  toucher là où l'on signe.
+- **Le PDF téléchargé** écrit l'image et le tampon en Stamp, lisibles dans tout lecteur.
+- **Sélectionner le texte d'un PDF** ouvre une bulle : surligner en quatre couleurs, souligner, barrer, note, copier —
+  sans passer en mode « Annoter ». Hors de ce mode, toucher une annotation ouvre sa pastille.
+- **Un document remplacé** ne montre plus les annotations posées sur l'ancien fichier : elles restent gardées, et une
+  ligne en tête du document le dit.
+- **Au téléphone**, Souligner, Barrer, Image, l'épaisseur et Rétablir passent dans « ⋯ » : la barre tient à 320 px.
+
 ## [6.59.0] — 2026-12-21
 Annoter un PDF, lot 3, première partie : formes, trait redressé, notes et réponses, liste des annotations (A1496-A1498,
 `docs/decisions/lot-v6-59.md`). **Serveur à rejouer** : `supabase/schema.sql` (un lecteur répond aux notes de la
@@ -323,14 +339,3 @@ après, horloges masquées. Rien à faire sur le serveur ; rien ne change dans l
 - **Vérifications** : `npm run check`, `npm test` (Chromium ; WebKit non installé ici, joué par la CI), passe d'audit
   complète (40/40 tâches vertes) ; références visuelles reprises sur cette machine.
 
-## [6.48.3] — 2026-12-19
-Une ombre à angles vifs autour des sections de l'accueil, signalée sur iPhone (A1464, `docs/decisions/lot-v6-48-3.md`).
-Rien à faire sur le serveur ; rien ne change dans le modèle.
-
-- **Bug corrigé — ombres coupées sur l'accueil** : « Accès direct », « Vos collections », « Ouvertes récemment » et
-  chaque groupe du répertoire étaient entourés d'un rectangle d'ombre aux coins carrés, intertitre compris. Le groupe
-  (transparent) portait l'ombre de carte depuis la v6.48 ; seule la carte arrondie la porte désormais.
-- **Témoin** : section « v6.48.3 · A1464 » d'`audit-doctrine` (aucune ombre sans fond sur l'accueil, lanceur et
-  répertoire, 390 et 1 280 px), rouge sur la v6.48.2, verte sur la v6.48.3.
-- **Vérifications** : `npm run check`, `npm test` (Chromium ; WebKit non installé ici, joué par la CI) et passe d'audit
-  complète.

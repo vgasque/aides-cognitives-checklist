@@ -11499,7 +11499,14 @@
   .pdf-page canvas.pdf-tile{position:absolute}                                                                                                                                                                                               
   /* A1487-A1489 — ANNOTER UN PDF. Le calque est un SVG par page, posé sur toute la page (`viewBox` à l'échelle 1 de la page) :
      il suit le zoom comme le surlignage (A744). Il ne prend jamais le pointeur : les gestes sont lus sur le calque des pages. */
-  .pdf-ann{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  .pdf-ann{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  /* A1500 : le texte du PDF, sélectionnable — le calque de pdf.js, transparent, à l'échelle de la page (`--scale-factor`) ;
+     sous le dessin des annotations et sous les liens, retiré en mode « Annoter » (les outils gardent leurs gestes). */
+  .pdf-tl{position:absolute;z-index:1;inset:0;overflow:clip;line-height:1;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0}
+  .pdf-tl :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}
+  .pdf-pages.ann-on .pdf-tl{display:none}
+  .pdf-ann .ann-stt{font-family:var(--f-ui);font-weight:700}
+  .pdf-ann .ann-rsz{fill:var(--work);stroke:var(--act);stroke-width:1.5;vector-effect:non-scaling-stroke}
   .pdf-ann .ann-hl{fill-opacity:.4;mix-blend-mode:multiply}
   .pdf-ann .ann-mk{stroke-opacity:.35;mix-blend-mode:multiply}
   .pdf-ann .ann-t{font-family:var(--f-ui);font-weight:500;white-space:pre}
@@ -11532,10 +11539,24 @@
   html.zw700 .pdf-anb .pan-ac{order:-1}
   html.zw700 .pdf-anb .pan-tl{order:9;flex-basis:100%;justify-content:space-between}
   html.zw700 .pdf-card.ann-on .pdf-scroll{padding-bottom:12px}
-  .pdf-anpop{position:absolute;z-index:2;display:flex;align-items:center;gap:4px;padding:4px;transform:translateY(calc(-100% - 8px));background:var(--work);border:1px solid var(--line);border-radius:var(--r-3);box-shadow:var(--shadow-menu);white-space:nowrap}
-  .pdf-anpop.dessous{transform:translateY(8px)}
+  .pdf-anb .pan-more{display:none}
+  html.zw700 .pdf-anb .pan-more{display:inline-flex}
+  html.zw700 .pdf-anb :is([data-ant="ul"],[data-ant="st"],[data-ant="img"],[data-anr],[data-anwg]){display:none}
+  /* A1502 : neuf boutons sur la rangée des outils au pouce — l'écart part dans `space-between`, la cible garde 36 puis 32 px (règle 9) */
+  html.zw430 .pdf-anb .pan-tl{gap:0}
+  html.zw430 .pdf-anb .pan-tl .pan-b{min-width:36px;padding:0 4px}
+  html.zw360 .pdf-anb .pan-tl .pan-b{min-width:32px;padding:0 4px}
+  .pdf-anpop,.pdf-selpop{position:absolute;z-index:2;display:flex;align-items:center;gap:4px;padding:4px;transform:translateY(calc(-100% - 8px));background:var(--work);border:1px solid var(--line);border-radius:var(--r-3);box-shadow:var(--shadow-menu);white-space:nowrap}
+  .pdf-anpop.dessous,.pdf-selpop.dessous{transform:translateY(8px)}
+  .pan-sep{flex:none;width:1px;height:24px;margin:0 2px;background:var(--line)}
+  .pdf-selpop u,.pdf-selpop s{font-weight:700}
+  /* A1499 : « Ma signature » ; A1501 : la ligne du document remplacé, au-dessus des pages */
+  .sig-pad{display:block;width:100%;height:180px;margin-top:12px;border:1px dashed var(--ctl-line);border-radius:var(--r-3);background:var(--paper);touch-action:none;cursor:crosshair}
+  .pdf-old{display:flex;align-items:flex-start;gap:8px;max-width:640px;margin:0 auto 12px;padding:8px 12px;background:var(--work);border:1px solid var(--line);border-radius:var(--r-3);color:var(--ink-2);font-size:var(--t-meta);line-height:1.45}
+  .pdf-old .tic{flex:none;margin-top:2px}
   /* A1492 : à qui va ce qu'on pose — « Bibliothèque ▾ » ou « Pour moi ▾ », dans la barre et dans la bulle ; la bulle de
      l'annotation d'un autre dit « Bibliothèque · de ‹avant l'arobase› », en gris (un renseignement, pas une commande). */
+  .pan-mot{gap:6px}   /* A1500 : « Note » de la bulle — l'icône et son mot ne se touchent pas */
   .pan-sc{gap:6px;color:var(--ink-2)}
   .pan-sc .pan-chv{transform:rotate(90deg);color:var(--ink-3)}
   .pan-qui{display:inline-flex;align-items:center;gap:6px;padding:0 8px;height:40px;color:var(--ink-2);font-size:var(--t-meta);font-weight:500}
@@ -11582,7 +11603,7 @@
   html.zw430 .pdf-anb .pan-tl{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}   /* dix outils : la rangée défile au pouce plutôt que de rétrécir sous 40 px */
   html.zw430 .pdf-anb .pan-tl .pan-b{flex:none}
   textarea.pdf-antx{position:absolute;z-index:2;margin:0;padding:2px;min-width:60px;border:1px dashed var(--act);border-radius:3px;background:none;font-family:var(--f-ui);font-size:16px;font-weight:500;line-height:1.2;resize:none;overflow:hidden;white-space:pre;transform-origin:0 0;outline:none}
-  .pdf-lnk{position:absolute;display:block;padding:0;border:0;background:none;cursor:pointer;border-radius:3px}                                                    
+  .pdf-lnk{position:absolute;z-index:2;display:block;padding:0;border:0;background:none;cursor:pointer;border-radius:3px}                                                    
   .pdf-lnk:hover{background:var(--primary-soft);mix-blend-mode:multiply}
   .pdf-lnk:focus-visible{outline:2px solid var(--act);outline-offset:1px}
                                                                                                                       
