@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-I4J5KPaIesY5yf26jFNdygpo10P8ajtAOsdLJP8V9vU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-CsnMAwHU7IW3lZnMPgfMdfut5x1qGoZvK/Ec/BtnEKc='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -13590,7 +13590,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.56.1';
+const APP_VERSION='6.56.2';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -30489,6 +30489,9 @@ function openPickMenu(host,opts){
   const rows=()=>[...menu.querySelectorAll('.mm-back,.mm-row,.mm-after,.catmenu-new')].filter(r=>r.style.display!=='none'&&!r.hidden&&r.getClientRects().length);
   let mkBack=null,mkSync=null;   // A752 : Échap dans le champ de création le replie, sans fermer le menu
   const keys=e=>{
+    /* A1488 : un menu sorti du document (son hôte redessiné) ou caché avec lui (sa fenêtre fermée au clavier) n'arrête plus
+       Échap ni les flèches : il se ferme et laisse passer la touche. */
+    if(!menu.isConnected||!menu.getClientRects().length){close(false);return;}
     if(e.key==='Escape'){e.stopPropagation();e.preventDefault();if(mkBack&&mkBack())return;close(true);return;}
     if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
     if(!menu.contains(document.activeElement)&&document.activeElement!==trigger)return;
@@ -30497,6 +30500,11 @@ function openPickMenu(host,opts){
     r[(i+(e.key==='ArrowDown'?1:-1)+r.length)%r.length].focus();};
   document.addEventListener('pointerdown',out,true);
   document.addEventListener('keydown',keys,true);
+  /* A1488 — LE FOCUS QUI QUITTE LE MENU LE FERME, comme un toucher dehors (`out`). Au clavier, Tab sortait du menu vers la
+     fenêtre qui le porte ; « Annuler » fermait la fenêtre et le menu restait posé, invisible : il gardait Échap (la fenêtre
+     suivante ne se fermait qu'au second Échap), le retour système et les raccourcis de l'éditeur (`_pickClose`). Seul un
+     focus PARTI AILLEURS compte (`relatedTarget`) : un clic sur un intertitre du menu, qui ne prend pas le focus, ne ferme rien. */
+  menu.addEventListener('focusout',e=>{const r=e.relatedTarget;if(r&&!menu.contains(r)&&r!==trigger&&_pickClose===close)close(false);});
   const lie=root=>root.querySelectorAll('[data-pickopt]').forEach(b=>b.onclick=()=>{const v=b.dataset.pickopt;
     if(opts.multi){b.setAttribute('aria-checked',opts.onToggle(v,b.getAttribute('aria-checked')));return;}
     close(false);opts.onPick(v);});
@@ -40479,7 +40487,9 @@ function bindEditorEvents(f){
           bItemAdd(b,i,newStepItem(''));
           keepAnchor(ancreSi(i),renderEditor,ancreSi(i+1));
           edUndoMarque(stepFocus(b.id,i+1,0));return;}
-        if(suite){setStepStr(b,i,pfx()+v.slice(0,a).replace(/\s+$/,''));}
+        /* A1487 : une sélection qui va jusqu'au bout est remplacée elle aussi (elle restait dans l'étape, `suite` étant vide) —
+           comme dans les critères (A1312). */
+        if(suite||a<z){setStepStr(b,i,pfx()+v.slice(0,a).replace(/\s+$/,''));}
         bItemAdd(b,i+1,newStepItem(suite.replace(/^\s+/,'')));
         keepAnchor(ancreSi(i),renderEditor);
         edUndoMarque(stepFocus(b.id,i+1,0));return;}
