@@ -397,6 +397,9 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    const et=A.annEtendre(RN,FR,hl,A.annBouts(RN,FR,hl.q),'b',[22,84]);
    eq('sa fin tirée sur la ligne suivante s’arrête au bout du mot, et le passage suit', [et.q.length,et.qt], [16,'efgh ijkl']);
    eq('son début tiré en arrière part du début du mot', A.annEtendre(RN,FR,hl,A.annBouts(RN,FR,hl.q),'a',[22,104]).qt, 'abcd efgh');
+   // A1513 : mains maladroites
+   eq('un bout lâché sur l’autre laisse une ligne de 12 points, dans la direction du geste', [A.annRedimX({t:'arr',g:[0,0,100,0]},'b',[3,0]).g,A.annRedimX({t:'arr',g:[0,0,100,0]},'b',[0,0]).g,A.annRedimX({t:'line',g:[0,0,0,50]},'a',[0,45]).g], [[0,0,12,0],[0,0,12,0],[0,38,0,50]]);
+   eq('le point tiré reste dans la page', [A.annDansPage({viewBox:[0,0,595,842]},[-40,900]),A.annDansPage({viewBox:[0,0,595,842]},[100,100]),A.annDansPage(null,[-1,-1])], [[0,842],[100,100],[-1,-1]]);
    eq('une boîte qui déborde revient dans la page', A.annDans([580,-10,620,20],600,800), [560,0,600,30]);
    const sig=A.annSigNorm({ps:[[0,0,100,50]],w:100,h:50});
    eq('la signature posée : y retourné, à la largeur voulue', A.annSigPs(sig,10,200,50), [[10,200,60,175]]);

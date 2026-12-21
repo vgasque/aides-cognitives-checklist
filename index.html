@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-f0ZwdyjSGInqTHW6aS7SqZkHD7w+1KVtG2vsc0Tb450='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-hTYuNp20s/799LD2cEZ8g3qhErs1sY+NjegRQp/PepA='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -13738,7 +13738,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.64.0';
+const APP_VERSION='6.64.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -43053,11 +43053,17 @@ function annPoignees(x,cotes){const S=annPoigneeSorte(x);if(!S)return [];
   if(S==='libre'&&cotes)L.push({h:'n',x:(a+c)/2,y:d},{h:'s',x:(a+c)/2,y:b},{h:'w',x:a,y:(b+d)/2},{h:'e',x:c,y:(b+d)/2});
   return L;}
 const ANN_RZ_MIN=4;   // points PDF : le plus petit côté d'une forme tirée, le plus grand côté d'un tracé réduit
+const ANN_RZ_BOUT=12;   // A1513 : points PDF, la plus courte ligne ou flèche qu'un bout tiré laisse
 /* `x` tiré par sa poignée `h` jusqu'au point `pt` (points PDF) ; `maj` : la proportion d'une forme libre, 45° pour un bout.
    Rend une NOUVELLE annotation, jamais `x` modifiée (PURE, testée). Le passage d'un surlignage se tire par `annEtendre`. */
 function annRedimX(x,h,pt,maj){const S=annPoigneeSorte(x),r2=v=>Math.round(v*100)/100;
-  if(S==='bouts'){const fix=h==='a'?[x.g[2],x.g[3]]:[x.g[0],x.g[1]],q=maj?annContrainte('line',fix,pt).slice(2):pt.map(r2);
-    return {...x,g:h==='a'?[q[0],q[1],x.g[2],x.g[3]]:[x.g[0],x.g[1],q[0],q[1]]};}
+  if(S==='bouts'){const fix=h==='a'?[x.g[2],x.g[3]]:[x.g[0],x.g[1]];let q=maj?annContrainte('line',fix,pt).slice(2):pt.slice();
+    /* A1513 : un bout lâché sur l'autre ne fait pas une ligne de longueur nulle (introuvable, impossible à reprendre) — il
+       reste à ANN_RZ_BOUT (12 points), dans la direction du geste, ou dans celle d'avant si le doigt tombe pile sur l'autre bout */
+    {const dx=q[0]-fix[0],dy=q[1]-fix[1],L=Math.hypot(dx,dy),M=ANN_RZ_BOUT;
+     if(L<M){const o=h==='a'?[x.g[0],x.g[1]]:[x.g[2],x.g[3]],ux=L>1e-6?dx/L:(o[0]-fix[0])/(Math.hypot(o[0]-fix[0],o[1]-fix[1])||1),uy=L>1e-6?dy/L:(o[1]-fix[1])/(Math.hypot(o[0]-fix[0],o[1]-fix[1])||1);
+       q=[fix[0]+ux*M,fix[1]+uy*M];if(!ux&&!uy)q=[fix[0]+M,fix[1]];}}
+    q=q.map(r2);return {...x,g:h==='a'?[q[0],q[1],x.g[2],x.g[3]]:[x.g[0],x.g[1],q[0],q[1]]};}
   if(S!=='libre'&&S!=='prop')return x;
   const [a,b,c,d]=annBoite(x),w=c-a,ht=d-b,W=h.includes('w'),E=h.includes('e'),N=h.includes('n'),So=h.includes('s');
   if(S==='libre'&&!(maj&&(W||E)&&(N||So))){let x0=a,y0=b,x1=c,y1=d;
@@ -43108,10 +43114,16 @@ function annPoigneesIci(s,x){if(!x||x.t==='note'||!annDroitDe(x).mod)return [];
   if(annPoigneeSorte(x)==='texte'){if(!s.runs){annRuns(s).then(()=>{if(_pa&&_pa.sel===x.id)annRepaint();});return [];}
     if(!annBouts(s.runs,s.fr,x.q))return [];}
   return annPoignees(x,annCotes(s,x));}
-function annPoigneeSur(s,x,pt,pty){const L=annPoigneesIci(s,x),tol=annTol(s,pty==='touch'||pty==='pen'?22:12);let best=null,bd=Infinity;
-  for(const P of L){const dd=Math.hypot(pt[0]-P.x,pt[1]-P.y);if(dd<=tol&&dd<bd){bd=dd;best=P.h;}}return best;}
+/* A1513 — LA POIGNÉE NE MANGE PAS L'OBJET. À 22 px de tolérance au doigt, les quatre coins d'un petit tampon couvraient
+   tout son intérieur : il ne se déplaçait plus, chaque toucher le rétrécissait. Une poignée ne gagne que si le doigt est
+   plus près d'elle que du centre de l'annotation ; sinon le geste est un déplacement (outil Sélectionner) ou un choix. Rend
+   la poignée et son centre en points, pour que le geste parte de la poignée et non du doigt (pas de saut à la prise). */
+function annPoigneeSur(s,x,pt,pty){const L=annPoigneesIci(s,x),tol=annTol(s,pty==='touch'||pty==='pen'?22:12);if(!L.length)return null;
+  const b=annPoigneeSorte(x)==='texte'?null:annBoite(x),cx=b?(b[0]+b[2])/2:(L[0].x+L[L.length-1].x)/2,cy=b?(b[1]+b[3])/2:(L[0].y+L[L.length-1].y)/2,dc=Math.hypot(pt[0]-cx,pt[1]-cy);
+  let best=null,bd=Infinity;
+  for(const P of L){const dd=Math.hypot(pt[0]-P.x,pt[1]-P.y);if(dd<=tol&&dd<dc&&dd<bd){bd=dd;best=P;}}return best;}
 // Les poignées (et, pendant le geste, l'étiquette) dessinées sur l'annotation choisie.
-function annPoigneesPeins(g,s,x,mot){const vp=s.vp,S=annPoigneeSorte(x),r=annTol0(vp,7);
+function annPoigneesPeins(g,s,x,mot,hd){const vp=s.vp,S=annPoigneeSorte(x),r=annTol0(vp,7);
   for(const P of annPoigneesIci(s,x)){const c=annV(vp,P.x,P.y);
     if(S==='texte'){const q=x.q,hh=Math.abs(annV(vp,0,q[1])[1]-annV(vp,0,q[5])[1]),d=P.h==='a'?-1:1;
       g.appendChild(annEl('line',{x1:c[0],y1:c[1]-hh/2,x2:c[0],y2:c[1]+hh/2,class:'ann-rzl'}));
@@ -43119,8 +43131,12 @@ function annPoigneesPeins(g,s,x,mot){const vp=s.vp,S=annPoigneeSorte(x),r=annTol
     else if(P.h.length===1&&S==='libre'){const v=P.h==='n'||P.h==='s',L=annTol0(vp,16),T=annTol0(vp,8);
       g.appendChild(annEl('rect',{x:c[0]-(v?L:T)/2,y:c[1]-(v?T:L)/2,width:v?L:T,height:v?T:L,rx:T/2,class:'ann-rsz'}));}
     else g.appendChild(annEl('circle',{cx:c[0],cy:c[1],r,class:'ann-rsz'}));}
-  if(mot){const b=annBox(x),c=annV(vp,b[2],b[1]),fs=annTol0(vp,12),pad=annTol0(vp,6),w=fs*0.62*mot.length+2*pad,h=fs+2*pad;
-    const X=Math.min(Math.max(0,c[0]-w),vp.width-w),Y=Math.min(c[1]+annTol0(vp,10),vp.height-h),lg=annEl('g',{class:'ann-rzm'});
+  /* A1513 : l'étiquette se pose au coin OPPOSÉ à la poignée tirée — sous le doigt, on ne la lisait pas */
+  if(mot){const b=annBox(x),fs=annTol0(vp,12),pad=annTol0(vp,6),w=fs*0.62*mot.length+2*pad,h=fs+2*pad,gap=annTol0(vp,10);
+    let gauche=/e/.test(hd||''),haut=/s/.test(hd||'');
+    if(hd==='a'||hd==='b'){const e=hd==='a'?[x.g[2],x.g[3]]:[x.g[0],x.g[1]],o=hd==='a'?[x.g[0],x.g[1]]:[x.g[2],x.g[3]];gauche=e[0]<o[0];haut=e[1]>o[1];}
+    const c=annV(vp,gauche?b[0]:b[2],haut?b[3]:b[1]);
+    const X=Math.min(Math.max(0,gauche?c[0]:c[0]-w),vp.width-w),Y=Math.min(Math.max(0,haut?c[1]-gap-h:c[1]+gap),vp.height-h),lg=annEl('g',{class:'ann-rzm'});
     lg.appendChild(annEl('rect',{x:X,y:Y,width:w,height:h,rx:annTol0(vp,5)}));
     const t=annEl('text',{x:X+w/2,y:Y+h/2,'font-size':fs,'text-anchor':'middle','dominant-baseline':'central'});t.textContent=mot;lg.appendChild(t);g.appendChild(lg);}}
 function annPaint(s){if(!_pa||!s||!s.vp||!s.el.isConnected)return;
@@ -43132,7 +43148,7 @@ function annPaint(s){if(!_pa||!s||!s.vp||!s.el.isConnected)return;
   const p=+s.el.dataset.p-1;
   for(const x of annVuesIci(_pa.st,_pa.fp))if(x.p===p&&x.t!=='rep'&&!(_pa.drag&&(_pa.drag.k==='mv'||_pa.drag.k==='rz')&&_pa.drag.x.id===x.id)){g.appendChild(annNode(x,s.vp,_pa.sel===x.id));if(_pa.sel===x.id&&!_pa.drag)annPoigneesPeins(g,s,x);}
   if(_pa.live&&_pa.live.p===p){const n=annNode(_pa.live,s.vp,_pa.drag&&(_pa.drag.k==='mv'||_pa.drag.k==='rz'));n.setAttribute('data-live','');g.appendChild(n);
-    if(_pa.drag&&_pa.drag.k==='rz')annPoigneesPeins(n,s,_pa.live,_pa.drag.mot);}
+    if(_pa.drag&&_pa.drag.k==='rz')annPoigneesPeins(n,s,_pa.live,_pa.drag.mot,_pa.drag.h);}
   if(_pa.nt&&_pa.nt.draft&&_pa.nt.draft.p===p)g.appendChild(annNode(_pa.nt.draft,s.vp,false));   // la pastille d'une note qu'on écrit
   if(_pa.sel&&!_pa.drag){const x=_pa.st.a[_pa.sel];if(x&&!x.del&&x.p===p)annPopPose(s,x);}}   // A1500 : en lecture aussi (planche C2)
 function annRepaint(){if(_pv)_pv.pages.forEach(s=>{if(s.vp)annPaint(s);});
@@ -43718,10 +43734,13 @@ function annDown(e){
      Sélectionner, au doigt même quand le doigt fait défiler (le geste commence sur la poignée, pas sur la page). */
   if(!_pa.drag&&_pa.sel&&(!_pa.on||_pa.tool==='sel')&&!(e.button>0)&&!_pa.hide&&!_pa.ed&&!_pa.nt){
     const s=_pv.pages[+pg.dataset.p-1],y=_pa.st.a[_pa.sel];
-    if(s&&s.vp&&y&&!y.del&&y.p===+pg.dataset.p-1){const pt=annPt(s,e),h=annPoigneeSur(s,y,pt,e.pointerType);
-      if(h){e.preventDefault();try{e.currentTarget.setPointerCapture(e.pointerId);}catch(err){}
-        _pa.drag={pid:e.pointerId,pt:e.pointerType,s,p0:pt,k:'rz',h,x:y,bouts:annPoigneeSorte(y)==='texte'?annBouts(s.runs,s.fr,y.q):null};
+    if(s&&s.vp&&y&&!y.del&&y.p===+pg.dataset.p-1){const pt=annPt(s,e),P=annPoigneeSur(s,y,pt,e.pointerType);
+      if(P){e.preventDefault();try{e.currentTarget.setPointerCapture(e.pointerId);}catch(err){}
+        _pa.drag={pid:e.pointerId,pt:e.pointerType,s,p0:pt,k:'rz',h:P.h,off:[P.x-pt[0],P.y-pt[1]],x:y,bouts:annPoigneeSorte(y)==='texte'?annBouts(s.runs,s.fr,y.q):null};
         _pa.live=y;annPaint(s);return;}}}
+  /* A1513 : un second doigt pendant qu'on tire une poignée, c'est un pincer (zoom) — le geste de la poignée s'annule,
+     en lecture aussi (le test « second doigt » plus bas n'est jamais atteint hors du mode « Annoter ») */
+  if(_pa.drag&&_pa.drag.k==='rz'&&e.pointerId!==_pa.drag.pid){const s0=_pa.drag.s;_pa.drag=null;_pa.live=null;annPaint(s0);return;}
   const pen=e.pointerType==='pen';
   if(pen&&!_pa.stylet){_pa.stylet=true;_pa.doigt=false;annPrefSave();annBarSync();
     toast('Stylet reconnu : il dessine, le doigt fait défiler.',6000);}
@@ -43739,7 +43758,9 @@ function annDown(e){
   if(T==='sel'){const x=annSur(s,pt,annTol(s,10),true);
     if(x&&x.t==='note'&&!annDroitDe(x).mod){annNoteOuvre(x.id);return;}   // la note d'un autre : son fil
     _pa.sel=x?x.id:null;annBarSync();
-    if(x&&annDroitDe(x).mod){D.k='mv';D.x=x;_pa.live=x;}else{annRepaint();return;}}
+    /* A1513 : choisir change la barre (couleurs, épaisseur) ; quand elle passe sur une ou deux lignes, la page se décale sous
+       le doigt — le point de départ se relit APRÈS, sinon l'objet pris sautait de la hauteur d'une ligne de barre */
+    if(x&&annDroitDe(x).mod){D.k='mv';D.x=x;D.p0=annPt(s,e);_pa.live=x;}else{annRepaint();return;}}
   else if(T==='note'){D.k='note';}
   else if(T==='shp'){D.k='shp';_pa.live={...base,t:_pa.fm,g:[pt[0],pt[1],pt[0],pt[1]]};}
   else if(T==='gom'){D.ids=[];annGomme(D,pt);}
@@ -43760,7 +43781,7 @@ function annMv(e){const D=_pa&&_pa.drag;if(!D||e.pointerId!==D.pid)return;e.prev
   else if(D.k==='shp'){_pa.live={..._pa.live,g:e.shiftKey?annContrainte(_pa.live.t,D.p0,pt):[D.p0[0],D.p0[1],pt[0],pt[1]]};annPaintSoon(s);}
   else if(D.k==='gom'){for(const c of evs)annGomme(D,annPt(s,c));}
   else if(D.k==='mv'){_pa.live=annMove(D.x,pt[0]-D.p0[0],pt[1]-D.p0[1]);annPaintSoon(s);}
-  else if(D.k==='rz'){_pa.live=annRz(D,pt,e.shiftKey);D.mot=annPoigneeSorte(D.x)==='texte'?'':annRzMot(D.x,_pa.live);annPaintSoon(s);}
+  else if(D.k==='rz'){if(!annRzParti(D,pt))return;_pa.live=annRz(D,pt,e.shiftKey);D.mot=annPoigneeSorte(D.x)==='texte'?'':annRzMot(D.x,_pa.live);annPaintSoon(s);}
   else if(D.base){const q=annSel(D,pt);_pa.live=q?{...D.base,q}:null;annPaintSoon(s);}}
 let _annRaf=0,_annRafS=null;
 /* Pendant un geste, seul le tracé vivant est redessiné : la page en porte des centaines (mesuré : 300 traits, 31 ms par
@@ -43770,7 +43791,7 @@ function annPaintLive(s){const g=s.el.querySelector('.pdf-ann');if(!g||!_pa||!_p
   const o=g.querySelector(':scope>[data-live]');if(o)o.remove();
   const p=+s.el.dataset.p-1;if(!_pa.live||_pa.live.p!==p)return;
   const n=annNode(_pa.live,s.vp,_pa.drag.k==='mv'||_pa.drag.k==='rz');n.setAttribute('data-live','');g.appendChild(n);
-  if(_pa.drag.k==='rz')annPoigneesPeins(n,s,_pa.live,_pa.drag.mot);}
+  if(_pa.drag.k==='rz')annPoigneesPeins(n,s,_pa.live,_pa.drag.mot,_pa.drag.h);}
 function annPaintSoon(s){_annRafS=s;if(!_annRaf)_annRaf=requestAnimationFrame(()=>{_annRaf=0;if(_annRafS)annPaintLive(_annRafS);});}
 // Le texte entre le point de départ et le point courant ; sans texte sous le doigt (page scannée), le cadre tiré.
 function annSel(D,pt){const s=D.s;
@@ -43795,18 +43816,31 @@ function annUp(e){const D=_pa&&_pa.drag;if(!D||e.pointerId!==D.pid)return;
     if(Math.hypot(dx,dy)>annTol(s,3))annCommit([{id:D.x.id,b:D.x,x:annMove(D.x,dx,dy)}]);
     else if(D.x.t==='note')annNoteOuvre(D.x.id);else annRepaint();}
   else if(D.k==='txt'){const pt=annPt(s,e);annEdOuvre(s,pt[0],pt[1]+_pa.pt*0.6);}
-  else if(D.k==='rz'){const n=annRz(D,annPt(s,e),e.shiftKey);_pa.rzT=Date.now();if(annGeo(n)!==annGeo(D.x))annCommit([{id:D.x.id,b:D.x,x:n}]);else annRepaint();}
+  else if(D.k==='rz'){const pt=annPt(s,e),cur=_pa.st.a[D.x.id];
+    // A1513 : un toucher qui n'a pas bougé ne change rien (le clic qui suit choisit, comme sans poignée) ; supprimée ou
+    // retirée pendant le geste (Suppr, la relève), elle ne revient pas
+    if(!annRzParti(D,pt)||!cur||cur.del){annRepaint();return;}
+    const n=annRz(D,pt,e.shiftKey);_pa.rzT=Date.now();if(annGeo(n)!==annGeo(cur))annCommit([{id:D.x.id,b:cur,x:n}]);else annRepaint();}
   else if(D.k==='pose'){const pt=annPt(s,e);if(_pa.pose)annPoser(s,pt);else{annRepaint();const b=document.querySelector(document.documentElement.classList.contains('zw700')?'#pdfAnb [data-anmore]':'#pdfAnb [data-ant="img"]');if(b)annImgMenu(b);}}
   else if(D.base){const pt=annPt(s,e),q=annSel(D,pt);
     if(q){const x={...D.base,q};
       if(D.a&&s.runs){const h=annRunAt(s.runs,pt[0],pt[1]);if(h.i>=0){const t=annTexte(s.runs,D.a,{i:h.i,k:annCharAt(s.runs[h.i],h.i,pt[0],s.fr)});if(t)x.qt=t;}}
       annCommit([{id:D.base.id,b:null,x}]);}
     else annPaint(s);}}
-function annRz(D,pt,maj){return annPoigneeSorte(D.x)==='texte'?annEtendre(D.s.runs,D.s.fr,D.x,D.bouts,D.h,pt):annRedimX(D.x,D.h,pt,maj);}
+/* A1513 — LE GESTE D'UNE POIGNÉE, TENU POUR DES MAINS MALADROITES. Il ne part qu'au-delà de 3 px à la souris, 6 px au
+   doigt (un toucher tremblé ne redimensionne rien et ne fait pas d'étape d'« Annuler ») ; il part de la POIGNÉE, pas du
+   doigt (`off` : le doigt posé à côté ne fait pas sauter le coin sous lui) ; et le point tiré reste sur la page (`annDansPage`) :
+   une annotation ne se tire pas hors de sa page, où l'on ne la retrouverait plus. */
+function annRzParti(D,pt){if(!D.parti&&Math.hypot(pt[0]-D.p0[0],pt[1]-D.p0[1])>annTol(D.s,D.pt==='mouse'?3:6))D.parti=true;return !!D.parti;}
+function annDansPage(vp,p){const b=vp&&vp.viewBox;if(!b)return p;
+  return [Math.min(Math.max(p[0],Math.min(b[0],b[2])),Math.max(b[0],b[2])),Math.min(Math.max(p[1],Math.min(b[1],b[3])),Math.max(b[1],b[3]))];}
+function annRz(D,pt,maj){const o=D.off||[0,0],q=annDansPage(D.s.vp,[pt[0]+o[0],pt[1]+o[1]]);
+  return annPoigneeSorte(D.x)==='texte'?annEtendre(D.s.runs,D.s.fr,D.x,D.bouts,D.h,q):annRedimX(D.x,D.h,q,maj);}
 function annCancel(e){const D=_pa&&_pa.drag;if(!D||e.pointerId!==D.pid)return;clearTimeout(D.ht);_pa.drag=null;_pa.live=null;annPaint(D.s);}
 function annBind(L){
   L.addEventListener('pointerdown',annDown);L.addEventListener('pointermove',annMv);
   L.addEventListener('pointerup',annUp);L.addEventListener('pointercancel',annCancel);
+  L.addEventListener('lostpointercapture',annCancel);   // A1513 : un relâcher perdu (capture rompue) ne laisse pas un geste pendu — la page ne défilait plus
   // En mode « Annoter », un toucher sur un lien du document annote : il ne suit pas le lien.
   L.addEventListener('click',e=>{if(_pa&&_pa.on&&e.target.closest('.pdf-lnk')){e.preventDefault();e.stopPropagation();}},true);
   // A1497 : en lecture, toucher une note ouvre son fil ; toucher à côté le referme.
@@ -43833,6 +43867,10 @@ function annBind(L){
 document.addEventListener('keydown',e=>{if(!_pa||!(_pa.on||_pa.sel)||!pdfModal.classList.contains('on')||_pa.ed)return;
   if(e.target&&e.target.closest&&e.target.closest('input,textarea,[contenteditable="true"]'))return;
   const m=e.metaKey||e.ctrlKey,k=e.key.toLowerCase();
+  /* A1513 : pendant un geste, le clavier n'agit pas sur l'annotation tenue (« Annuler », Suppr au milieu d'un
+     redimensionnement) ; Échap annule le geste d'une poignée et rend l'annotation telle qu'elle était */
+  if(_pa.drag){if(e.key==='Escape'&&_pa.drag.k==='rz'){e.preventDefault();e.stopPropagation();const s0=_pa.drag.s;_pa.drag=null;_pa.live=null;annPaint(s0);}
+    else if(m||e.key==='Delete'||e.key==='Backspace')e.preventDefault();return;}
   if(m&&k==='z'&&_pa.on){e.preventDefault();annAnnuler(e.shiftKey);}
   else if(m&&k==='y'&&_pa.on){e.preventDefault();annAnnuler(true);}
   else if((e.key==='Delete'||e.key==='Backspace')&&_pa.sel){e.preventDefault();annSuppr();}
@@ -54539,7 +54577,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={annDupDe,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={annDupDe,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     iaEchangesTxt,txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,protoIaDemande,iaDemandeEcrire,protoRepLire,crtPct,iaEstimTok,iaDoutNorm,aideIaDemande,aideIaProtoMd,aideTexte,sanitizeAtr,protoSig,aideSrcEtat,aideSrcTexte,aideSrcLbl,aideSrvEnvoi,aideValeurs,revueDemande,revueParse,aideIaLire,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,

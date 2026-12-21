@@ -21413,6 +21413,45 @@ await sec('A1512 · redimensionner : poignées par nature, formes libres, flèch
   const lec=await page.evaluate(()=>({on:_pa.on,g:_pa.st.a.r1.g,sel:_pa.sel,txt:String(getSelection()),pop:!!document.querySelector('.pdf-anpop')}));
   t('A1512 · en lecture, le coin d’un rectangle choisi se tire : le rectangle grandit, aucun texte n’est sélectionné, il reste choisi avec sa bulle',
     !lec.on&&lec.g[0]<g0[0]-15&&lec.g[3]>g0[3]+15&&lec.sel==='r1'&&!lec.txt&&lec.pop,JSON.stringify({g0,lec}));
+  /* A1513 — LES MAINS MALADROITES, sur le même décor, de retour dans le mode « Annoter » avec l'outil Sélectionner. */
+  await page.click('#pdfAnn');await calme(page,200);await page.evaluate(()=>annOutil('sel'));
+  const geo=id=>page.evaluate(id=>JSON.stringify(_pa.st.a[id].g||_pa.st.a[id].r),id);
+  await choisir('r1');
+  {const a=await H('r1','se'),g=await geo('r1'),h=await page.evaluate(()=>_pa.st.h.length);
+   await page.mouse.move(a[0]+2,a[1]+1);await page.mouse.down();await page.mouse.move(a[0]+3,a[1]+2);await page.mouse.up();await calme(page,120);
+   const r={g:await geo('r1'),h:await page.evaluate(()=>_pa.st.h.length)};
+   t('A1513 · un toucher tremblé sur une poignée ne redimensionne rien et ne fait pas d’étape d’« Annuler »',r.g===g&&r.h===h,JSON.stringify({g,h,r}));}
+  {const a=await H('r1','e'),g0=await page.evaluate(()=>_pa.st.a.r1.g.slice()),k=await page.evaluate(()=>{const s=_pv.pages[0];return s.vp.width/s.el.getBoundingClientRect().width;});
+   await page.mouse.move(a[0]+8,a[1]);await page.mouse.down();await page.mouse.move(a[0]+48,a[1],{steps:4});await page.mouse.up();await calme(page,120);
+   const g1=await page.evaluate(()=>_pa.st.a.r1.g);
+   t('A1513 · la poignée prise à côté ne saute pas sous le doigt : le bord suit le geste, pas la place du doigt',Math.abs((g1[2]-g0[2])-40*k)<1.5,JSON.stringify({g0,g1,attendu:40*k}));}
+  await choisir('f1');
+  {const a=await H('f1','b'),b=await H('f1','a');await page.mouse.move(...a);await page.mouse.down();await page.mouse.move(b[0]+1,b[1],{steps:6});await page.mouse.up();await calme(page,120);
+   const g=await page.evaluate(()=>_pa.st.a.f1.g);
+   t('A1513 · un bout lâché sur l’autre laisse une flèche de 12 points, jamais une flèche nulle',Math.abs(Math.hypot(g[2]-g[0],g[3]-g[1])-12)<0.1,JSON.stringify(g));}
+  await choisir('r1');
+  {const a=await H('r1','nw');await page.mouse.move(...a);await page.mouse.down();await page.mouse.move(2,2,{steps:6});await page.mouse.up();await calme(page,120);
+   const g=await page.evaluate(()=>_pa.st.a.r1.g);
+   t('A1513 · tirée hors de la page, la poignée s’arrête au bord de la page',g[0]===0&&g[3]===842,JSON.stringify(g));}
+  {const g=await geo('r1'),a=await H('r1','se');await page.mouse.move(...a);await page.mouse.down();await page.mouse.move(a[0]-60,a[1]-30,{steps:4});
+   await page.keyboard.press('Delete');await page.keyboard.press('Escape');await page.mouse.move(a[0]-80,a[1]-40);await page.mouse.up();await calme(page,120);
+   const r=await page.evaluate(()=>({del:!!_pa.st.a.r1.del,drag:!!_pa.drag}));
+   t('A1513 · pendant le geste, Suppr n’agit pas ; Échap l’annule et rend l’annotation telle qu’elle était',(await geo('r1'))===g&&!r.del&&!r.drag,JSON.stringify(r));}
+  {const a=await H('r1','se');await page.mouse.move(...a);await page.mouse.down();await page.mouse.move(a[0]+20,a[1]+20,{steps:3});
+   const c=await page.evaluate(()=>{const L=document.querySelector('#pdfScroll>.pdf-pages'),c=L.hasPointerCapture(_pa.drag.pid);L.releasePointerCapture(_pa.drag.pid);return c;});
+   await page.mouse.move(a[0]+24,a[1]+24);await calme(page,80);   // la perte de capture s'annonce au pointeur suivant
+   const r=await page.evaluate(()=>!!_pa.drag);await page.mouse.up();await calme(page,80);
+   t('A1513 · une capture de pointeur perdue ne laisse pas un geste pendu',c&&!r,JSON.stringify({c,r}));}
+  {const n=await page.evaluate(()=>{const s=_pv.pages[0],b={p:0,c:'rouge',w:1,at:Date.now(),by:'u1'};
+     annCommit([{id:'s1',b:null,x:{...b,id:'s1',t:'stp',r:[300,200,330,215],tx:'OK'}}]);_pa.sel='s1';
+     const x=_pa.st.a.s1;return {centre:annPoigneeSur(s,x,[315,207.5],'touch'),coin:(annPoigneeSur(s,x,[333,218],'touch')||{}).h};});
+   t('A1513 · au doigt, le centre d’un petit tampon le déplace ; son coin, touché, le redimensionne',n.centre===null&&n.coin==='ne',JSON.stringify(n));}
+  {await page.evaluate(()=>{_pa.sel=null;annBarSync();annRepaint();});const g0=await page.evaluate(()=>_pa.st.a.r1.g.slice());
+   const h0=await page.evaluate(()=>document.getElementById('pdfAnb').offsetHeight);
+   const c=await page.evaluate(()=>{const s=_pv.pages[0],r=s.el.getBoundingClientRect(),k=r.width/s.vp.width,b=annBoite(_pa.st.a.r1),v=annV(s.vp,b[0]+3,(b[1]+b[3])/2);return [r.left+v[0]*k,r.top+v[1]*k];});
+   await page.mouse.move(...c);await page.mouse.down();await page.mouse.move(c[0]+30,c[1],{steps:4});await page.mouse.up();await calme(page,120);
+   const g1=await page.evaluate(()=>_pa.st.a.r1.g),h1=await page.evaluate(()=>document.getElementById('pdfAnb').offsetHeight);
+   t('A1513 · prise sans être choisie, l’annotation ne saute pas quand la barre change de hauteur sous le doigt',g1[1]===g0[1]&&g1[3]===g0[3]&&g1[0]>g0[0],JSON.stringify({g0,g1,barre:[h0,h1]}));}
   await page.close();
 });
 /* ══ A1504 — LA RELÈVE DU DOCUMENT OUVERT ══

@@ -1,5 +1,26 @@
 # Journal des modifications
 
+## [6.64.1] — 2026-12-21
+Le redimensionnement des annotations, éprouvé pour des mains maladroites. Rien à rejouer sur le serveur, rien ne change
+dans le modèle.
+
+- **Un toucher tremblé sur une poignée ne change plus rien** : le geste ne part qu'au-delà de 6 px au doigt (3 px à la
+  souris) ; un toucher qui n'a pas bougé n'ajoute aucune étape à « Annuler » et ne part pas en synchro.
+- **La poignée prise à côté ne saute plus sous le doigt** : le coin suit le geste, pas la place du doigt.
+- **Un petit tampon ou une petite forme se déplace de nouveau au doigt** : ses quatre coins couvraient tout son
+  intérieur, chaque toucher le rétrécissait. Une poignée ne gagne que si le doigt est plus près d'elle que du centre.
+- **Une ligne ou une flèche ne devient jamais nulle** (un bout lâché sur l'autre en laisse 12 points), et **une
+  annotation ne se tire plus hors de sa page**.
+- **Un second doigt pendant le geste**, c'est un pincer : le redimensionnement s'annule, en lecture aussi. **Échap**
+  l'annule ; Suppr et « Annuler » n'agissent pas au milieu d'un geste ; une annotation supprimée pendant le geste (par la
+  relève) ne revient pas ; un relâcher perdu ne laisse plus la page incapable de défiler.
+- **L'étiquette de taille se pose au coin opposé à la poignée** : sous le doigt, on ne la lisait pas.
+- **Prise sans être choisie, une annotation ne saute plus** quand la barre d'outils change de hauteur sous le doigt
+  (constaté sur un tampon : 48 points de décalage vertical).
+- **Décision** : A1513 (`docs/decisions/lot-v6-64-1.md`).
+- **Vérifié** : 2 545 tests (Chromium), 36 garde-fous, audit complet ; sept témoins nouveaux, chacun vu rouge sans son
+  correctif ; toucher simulé (Chromium). **Non vérifié** : WebKit (la CI le joue), un iPhone ou un iPad réel.
+
 ## [6.64.0] — 2026-12-21
 Redimensionner une annotation d'un PDF. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -316,18 +337,3 @@ sur le serveur ; rien ne change dans le modèle.
   bouger ; toucher à côté ferme toujours le menu.
 - **Témoins** ajoutés à la section A1478 d'`audit-doctrine`, éprouvés capables d'échouer.
 - **Non vérifié** sur iPhone ni sous WebKit (absent du poste).
-
-## [6.55.3] — 2026-12-19
-Toute feuille qui porte une poignée se ferme en la tirant (A1478, `docs/decisions/lot-v6-55-3.md`). Rien à faire sur
-le serveur ; rien ne change dans le modèle.
-
-- **« Gérer… » des Bibliothèques se ferme en le tirant vers le bas** (signalé au téléphone). Le dessin des feuilles
-  avait été unifié en v6.50, pas leur geste : il restait câblé à quatre fenêtres nommées. Se tirent désormais aussi
-  tous les menus en feuille (Ranger, Catégorie, Bibliothèque, collections…), le menu ⋯, « Images du texte » et la
-  revue d'une aide écrite par l'IA (qui demande avant de jeter, comme son ✕).
-- **Le geste suit la classe**, plus une liste : toute feuille du bas ajoutée demain se tire d'office.
-- **« Gérer » de l'accueil** (ouvert depuis « Affichage ») devient une feuille du bas au téléphone, comme ses voisines ;
-  au bureau, inchangé.
-- **Nouveau témoin** dans `audit-doctrine` (section A1478), éprouvé capable d'échouer.
-- **Non vérifié** sur iPhone ni sous WebKit (absent du poste) ; la CI joue WebKit.
-
