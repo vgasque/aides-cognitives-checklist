@@ -11505,6 +11505,11 @@
   .pdf-tl{position:absolute;z-index:1;inset:0;overflow:clip;line-height:1;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0}
   .pdf-tl :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}
   .pdf-pages.ann-on .pdf-tl{display:none}
+  /* A1514 : une page tournée (`/Rotate`) — pdf.js pose le calque aux dimensions de la page NON tournée et le marque
+     `data-main-rotation` ; c'est la feuille de style qui le tourne (la règle de `pdf_viewer.css`, reprise telle quelle). */
+  .pdf-tl[data-main-rotation="90"]{transform:rotate(90deg) translateY(-100%)}
+  .pdf-tl[data-main-rotation="180"]{transform:rotate(180deg) translate(-100%,-100%)}
+  .pdf-tl[data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%)}
   .pdf-ann .ann-stt{font-family:var(--f-ui);font-weight:700}
   .pdf-ann .ann-rsz{fill:var(--work);stroke:var(--act);stroke-width:1.5;vector-effect:non-scaling-stroke}
   /* A1512 : les poignées d'un passage (début, fin) au dessin d'une sélection de texte ; l'étiquette du geste */

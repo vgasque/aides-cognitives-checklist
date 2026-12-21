@@ -21684,6 +21684,57 @@ await sec('A1511 · « Ma signature » : le tracé ne tire pas la feuille, la cr
   await page.close();
 });
 /* A1506-A1507 — CHASSE AUX BUGS DU 21/12/2026 (lot-v6-56-2.md). Deux défauts du clavier, au bureau. */
+/* ══ A1514 — LE TEXTE SÉLECTIONNABLE SUR LE TEXTE DU PDF ══
+   Un PDF de trois pages : portrait, paysage (MediaBox), portrait tourné (/Rotate 90). Le calque de texte de chaque
+   page doit couvrir l'encre du canevas : centre du mot dans la boîte d'encre, bords à 3 px près. Sous la v6.64.1, la
+   page de taille différente de la 1ʳᵉ gardait l'échelle de la 1ʳᵉ (texte 1,4 fois trop grand, hors de la page) et la
+   page tournée n'était pas tournée. Puis un surlignage tiré de la sélection sur la page tournée couvre le mot. */
+await sec('A1514 · le texte sélectionnable couvre le texte du PDF : page d’une autre taille, page tournée, surlignage', async () => {
+  const page=await br.newPage({viewport:{width:1100,height:850}});let pe=0;page.on('pageerror',e=>{pe++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{
+    const st=['BT /F1 24 Tf 72 760 Td (Adrenaline 1 mg) Tj ET','BT /F1 24 Tf 72 500 Td (Amiodarone 300 mg) Tj ET','BT /F1 24 Tf 72 700 Td (Noradrenaline 1 mg) Tj ET'];
+    const res='/Resources << /Font << /F1 7 0 R >> >>';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 >>',
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 6 0 R ${res} >>`,
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Contents 8 0 R ${res} >>`,
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Rotate 90 /Contents 9 0 R ${res} >>`,
+      `<< /Length ${st[0].length} >>\nstream\n${st[0]}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+      `<< /Length ${st[1].length} >>\nstream\n${st[1]}\nendstream`,`<< /Length ${st[2].length} >>\nstream\n${st[2]}\nendstream`];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const u=new TextEncoder().encode(o);
+    await attPut({id:'a1514',buf:u.buffer,size:u.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});
+    await openPdfViewer({id:'a1514',name:'a1514.pdf'},null);});
+  const mesure=async p=>{await page.evaluate(p=>document.querySelector(`.pdf-page[data-p="${p}"]`).scrollIntoView(),p);
+    await page.waitForFunction(p=>!!document.querySelector(`.pdf-page[data-p="${p}"] .pdf-tl span`)&&!!document.querySelector(`.pdf-page[data-p="${p}"] canvas`),p,{timeout:15000}).catch(()=>{});
+    await calme(page,300);
+    return page.evaluate(p=>{const pg=document.querySelector(`.pdf-page[data-p="${p}"]`),c=pg.querySelector('canvas:not(.pdf-tile)'),sp=pg.querySelector('.pdf-tl span');
+      if(!c||!sp)return null;const P=pg.getBoundingClientRect(),k=c.width/P.width,D=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+      let a=1e9,b=-1,t=1e9,u=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const i=(y*c.width+x)*4;if(D[i+3]>40&&D[i]<160){a=Math.min(a,x);b=Math.max(b,x);t=Math.min(t,y);u=Math.max(u,y);}}
+      const R=sp.getBoundingClientRect(),f=v=>Math.round(v*10)/10,ink={l:P.left+a/k,r:P.left+b/k,t:P.top+t/k,b:P.top+u/k};
+      const cx=(R.left+R.right)/2,cy=(R.top+R.bottom)/2;
+      return {dans:cx>ink.l&&cx<ink.r&&cy>ink.t&&cy<ink.b,
+        ecart:f(Math.max(Math.abs(R.left-ink.l),Math.abs(R.right-ink.r),Math.abs(R.top-ink.t),Math.abs(R.bottom-ink.b))),
+        long:f(Math.max(R.width,R.height)/Math.max(ink.r-ink.l,ink.b-ink.t))};},p);};
+  const m=[await mesure(1),await mesure(2),await mesure(3)];
+  t('A1514 · sur chaque page (portrait, paysage, tournée de 90°), le mot sélectionnable est posé sur son encre : centre dedans, bords à 3 px, même longueur',
+    m.every(x=>x&&x.dans&&x.ecart<=3&&x.long>0.97&&x.long<1.06),JSON.stringify(m));
+  // Sélectionner le mot de la page tournée, « jaune » : le surlignage couvre l'encre (quads en points PDF de la page).
+  const sp=await page.evaluate(()=>{const s=document.querySelector('.pdf-page[data-p="3"] .pdf-tl span');const r=s.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};});
+  await page.mouse.move(sp.x+sp.w/2,sp.y+1);await page.mouse.down();await page.mouse.move(sp.x+sp.w/2,sp.y+sp.h-1,{steps:8});await page.mouse.up();
+  await page.waitForSelector('.pdf-selpop [data-slc="jaune"]',{timeout:3000}).catch(()=>{});
+  if(await page.$('.pdf-selpop [data-slc="jaune"]'))await page.click('.pdf-selpop [data-slc="jaune"]');await calme(page,300);
+  const h=await page.evaluate(()=>{const x=annVives(_pa.st).find(a=>a.t==='hl');if(!x)return null;
+    const q=x.q,xs=[q[0],q[2],q[4],q[6]],ys=[q[1],q[3],q[5],q[7]];
+    return {qt:x.qt,p:x.p,x0:Math.round(Math.min(...xs)),x1:Math.round(Math.max(...xs)),y0:Math.round(Math.min(...ys)),y1:Math.round(Math.max(...ys))};});
+  // « Noradrenaline 1 mg » : ligne de base à 700 pt, 72 pt → ~280 pt (Helvetica 24).
+  t('A1514 · sur la page tournée, sélectionner le mot puis « jaune » surligne ce mot, à sa place dans la page',
+    h&&h.p===2&&/Noradrenaline 1 mg/.test(h.qt)&&Math.abs(h.x0-72)<=3&&h.x1>270&&h.x1<290&&h.y0<=700&&h.y0>=690&&h.y1>=716&&h.y1<=728,JSON.stringify(h));
+  t('A1514 · aucune erreur de page',pe===0,String(pe));
+  await page.close();
+});
 await sec('v6.56.2 · A1506-A1507 — Entrée remplace une sélection jusqu’au bout ; un menu quitté au clavier se ferme', async () => {
   const page=await br.newPage({viewport:{width:1280,height:800}});
   let pe=0;page.on('pageerror',e=>{pe++;console.log('  ✗ ERREUR PAGE : '+e.message);});

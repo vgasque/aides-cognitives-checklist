@@ -1,5 +1,23 @@
 # Journal des modifications
 
+## [6.64.2] — 2026-12-21
+Le texte sélectionnable d'un PDF posé sur le texte de la page. Rien à rejouer sur le serveur, rien ne change dans le
+modèle.
+
+- **Une page d'une autre taille que la première** (une page paysage dans un document portrait, A4 et Letter mêlés)
+  avait un texte sélectionnable 1,4 fois trop grand, en partie hors de la page : sélectionner un mot attrapait autre
+  chose. L'échelle de chaque page est désormais écrite à sa lecture.
+- **Une page tournée** (`/Rotate`) avait son texte sélectionnable couché, hors de la page : il est tourné avec elle.
+- **Le surlignage depuis la sélection suit** : sur ces pages, il tombait à côté du passage choisi. L'outil
+  « Surligner » tiré sur la page était juste ; mesuré à 2 px au plus à 100 % (les largeurs viennent d'une police de
+  substitution, pas de celle du PDF).
+- Mesuré sur Helvetica, Times, Courier, gras, échelle horizontale, espacement des lettres, texte tourné de 30° dans la
+  page, zoom 50 % et 250 %, écran 1× et 2× : sur une page ordinaire, le texte sélectionnable était déjà posé sur l'encre
+  (2 px à 100 %, l'avance des lettres).
+- **Décision** : A1514 (`docs/decisions/lot-v6-64-2.md`).
+- **Vérifié** : 2 545 tests (Chromium), 36 garde-fous, audit complet ; deux témoins nouveaux, chacun vu rouge sans
+  l'une ou l'autre correction. **Non vérifié** : WebKit (la CI le joue), un iPhone ou un iPad réel.
+
 ## [6.64.1] — 2026-12-21
 Le redimensionnement des annotations, éprouvé pour des mains maladroites. Rien à rejouer sur le serveur, rien ne change
 dans le modèle.
@@ -324,16 +342,3 @@ le serveur ; rien ne change dans le modèle.
 - **Banc visuel** (390 et 1440 px, clair et sombre) : seules bougent les surfaces de Suivi, de Moi › Veille et IA, la
   carte « Suivi » de l'éditeur et les notes sous un groupe.
 - **Non vérifié** sur iPhone ni sous WebKit (absent du poste) ; la CI joue WebKit.
-
-## [6.55.4] — 2026-12-19
-Un menu en feuille fige la page derrière lui, et le tirer ne fait plus rebondir son contenu (A1479-A1480, `docs/decisions/lot-v6-55-3.md`). Rien à faire
-sur le serveur ; rien ne change dans le modèle.
-
-- **« Gérer… » et les autres fenêtres courtes** (signalé sur iPhone après la v6.55.3) : la fenêtre suivait le doigt
-  pendant qu'iOS faisait aussi rebondir son contenu. Le geste pris, la fenêtre le garde seule. Une fenêtre longue
-  défile comme avant ; une rangée de pastilles qui défile de côté aussi.
-- **La page derrière « Gérer… » ne défile plus** (A1480, précisé par l'auteur) : un menu en feuille (« Gérer… »,
-  « Ranger », le menu ⋯…) fige maintenant la page derrière lui, comme une fenêtre. Glisser à côté ne la fait plus
-  bouger ; toucher à côté ferme toujours le menu.
-- **Témoins** ajoutés à la section A1478 d'`audit-doctrine`, éprouvés capables d'échouer.
-- **Non vérifié** sur iPhone ni sous WebKit (absent du poste).
