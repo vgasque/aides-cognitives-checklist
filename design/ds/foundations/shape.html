@@ -11492,6 +11492,7 @@
                                                                                                  
                                                                                                    
   .pdf-scroll{flex:1;position:relative;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px calc(10px + env(safe-area-inset-right)) calc(12px + var(--pdfhl-r,0px) + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+  .pdf-scroll{overflow-anchor:none}   /* A1516 : l'app tient elle-même le défilement au zoom et à la lecture d'une page */
   .pdf-scroll{touch-action:pan-x pan-y}                                                        
   .pdf-pages{min-width:min-content}                                                                    
   .pdf-page{position:relative;margin:0 auto 10px;background:var(--paper);box-shadow:var(--shadow-work)}                                         
@@ -11505,6 +11506,11 @@
   .pdf-tl{position:absolute;z-index:1;inset:0;overflow:clip;line-height:1;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0}
   .pdf-tl :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}
   .pdf-pages.ann-on .pdf-tl{display:none}
+  /* A1514 : une page tournée (`/Rotate`) — pdf.js pose le calque aux dimensions de la page NON tournée et le marque
+     `data-main-rotation` ; c'est la feuille de style qui le tourne (la règle de `pdf_viewer.css`, reprise telle quelle). */
+  .pdf-tl[data-main-rotation="90"]{transform:rotate(90deg) translateY(-100%)}
+  .pdf-tl[data-main-rotation="180"]{transform:rotate(180deg) translate(-100%,-100%)}
+  .pdf-tl[data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%)}
   .pdf-ann .ann-stt{font-family:var(--f-ui);font-weight:700}
   .pdf-ann .ann-rsz{fill:var(--work);stroke:var(--act);stroke-width:1.5;vector-effect:non-scaling-stroke}
   /* A1512 : les poignées d'un passage (début, fin) au dessin d'une sélection de texte ; l'étiquette du geste */

@@ -1,5 +1,43 @@
 # Journal des modifications
 
+## [6.64.3] — 2026-12-21
+Revenir dans l'app et zoomer fort sur un PDF, sans rien perdre. Rien à rejouer sur le serveur, rien ne change dans le
+modèle.
+
+- **Au retour dans l'app, plus d'accueil vide** : quand la base de l'appareil tardait à répondre (plus de 1,5 s), l'app
+  montrait une bibliothèque vide alors qu'elle était intacte ; elle attend maintenant jusqu'à 8 s.
+- **Plus de chargement sans fin** : une lecture restée sans réponse rouvre la base et recommence. Si la base ne répond
+  pas du tout, l'app le dit et propose de recharger.
+- **Un PDF ouvert ne reste plus figé après une veille** : ses pages sont redessinées au retour ; si son moteur a été
+  arrêté par l'appareil, le document se rouvre à la même page, au même zoom, toujours en mode « Annoter ». Un texte ou
+  une note en cours d'écriture sont gardés quand on quitte l'app.
+- **Pincer pour zoomer ne saute plus** : un doigt ou une paume de trop ne change plus le zoom ; réduire en bas d'un long
+  document ne déplace plus la page ; une page d'une autre taille ne pousse plus ce qu'on lit ; quitter l'app au milieu
+  du geste ne laisse plus la page agrandie.
+- **Moins de mémoire en dézoomant** : jusqu'à treize pages étaient dessinées à l'ancienne échelle, la grande, pendant le
+  geste ; plus aucune.
+- **Décisions** : A1515-A1516 (`docs/decisions/lot-v6-64-3.md`).
+- **Vérifié** : 2 546 tests (Chromium), 36 garde-fous, audit complet ; onze témoins nouveaux, tous vus rouges sur la
+  v6.64.2. **Non vérifié** : WebKit (la CI joue les tests), un iPhone ou un iPad réel.
+
+## [6.64.2] — 2026-12-21
+Le texte sélectionnable d'un PDF posé sur le texte de la page. Rien à rejouer sur le serveur, rien ne change dans le
+modèle.
+
+- **Une page d'une autre taille que la première** (une page paysage dans un document portrait, A4 et Letter mêlés)
+  avait un texte sélectionnable 1,4 fois trop grand, en partie hors de la page : sélectionner un mot attrapait autre
+  chose. L'échelle de chaque page est désormais écrite à sa lecture.
+- **Une page tournée** (`/Rotate`) avait son texte sélectionnable couché, hors de la page : il est tourné avec elle.
+- **Le surlignage depuis la sélection suit** : sur ces pages, il tombait à côté du passage choisi. L'outil
+  « Surligner » tiré sur la page était juste ; mesuré à 2 px au plus à 100 % (les largeurs viennent d'une police de
+  substitution, pas de celle du PDF).
+- Mesuré sur Helvetica, Times, Courier, gras, échelle horizontale, espacement des lettres, texte tourné de 30° dans la
+  page, zoom 50 % et 250 %, écran 1× et 2× : sur une page ordinaire, le texte sélectionnable était déjà posé sur l'encre
+  (2 px à 100 %, l'avance des lettres).
+- **Décision** : A1514 (`docs/decisions/lot-v6-64-2.md`).
+- **Vérifié** : 2 545 tests (Chromium), 36 garde-fous, audit complet ; deux témoins nouveaux, chacun vu rouge sans
+  l'une ou l'autre correction. **Non vérifié** : WebKit (la CI le joue), un iPhone ou un iPad réel.
+
 ## [6.64.1] — 2026-12-21
 Le redimensionnement des annotations, éprouvé pour des mains maladroites. Rien à rejouer sur le serveur, rien ne change
 dans le modèle.
@@ -306,34 +344,3 @@ le serveur ; rien ne change dans le modèle.
   et Moi et exige une seule valeur par rôle (carte, chevron, icône, bord du texte, sous-titre, titres, croix) ; éprouvé
   capable d'échouer. Le témoin d'A537 suit (le groupe compact a la matière de la carte).
 - **Non vérifié** sur iPhone ni sous WebKit (absent du poste) ; la CI joue WebKit.
-
-## [6.55.5] — 2026-12-19
-Un seul dessin d'intertitre de groupe dans les quatre lieux (A1481, `docs/decisions/lot-v6-55-5.md`). Rien à faire sur
-le serveur ; rien ne change dans le modèle.
-
-- **« Vos bibliothèques »** (signalé sur iPhone) : l'intertitre était en 12 px gras, collé au bord des cartes, sans
-  compte. Il prend le dessin de ceux de l'accueil (13,5 · 600 · gris, au bord du texte des cartes) et son compte à
-  droite, comme « Collections ».
-- **Suivi et Moi › Veille et IA** : les intertitres (« D'abord », « Cette semaine », « Veille »…) et leurs comptes
-  s'alignent sur ceux de l'accueil ; les cartes de Suivi prennent le même retrait que les autres cartes de l'app
-  (14 → 16 px), et la note sous un groupe part du texte de la carte.
-- Restent à dessein : « D'abord » en gras à l'encre, « △ En retard ou échu » en ambre.
-- **Témoin ajouté** (`audit-doctrine`, A1481) : il mesure les intertitres de groupe des quatre lieux au téléphone et
-  échoue au premier qui n'a pas le corps, la graisse ou le bord de ceux de l'accueil. Les garde-fous existants ne
-  vérifiaient que des valeurs sur l'échelle (12 px et le gras en font partie), jamais le rôle ni le retrait.
-- **Banc visuel** (390 et 1440 px, clair et sombre) : seules bougent les surfaces de Suivi, de Moi › Veille et IA, la
-  carte « Suivi » de l'éditeur et les notes sous un groupe.
-- **Non vérifié** sur iPhone ni sous WebKit (absent du poste) ; la CI joue WebKit.
-
-## [6.55.4] — 2026-12-19
-Un menu en feuille fige la page derrière lui, et le tirer ne fait plus rebondir son contenu (A1479-A1480, `docs/decisions/lot-v6-55-3.md`). Rien à faire
-sur le serveur ; rien ne change dans le modèle.
-
-- **« Gérer… » et les autres fenêtres courtes** (signalé sur iPhone après la v6.55.3) : la fenêtre suivait le doigt
-  pendant qu'iOS faisait aussi rebondir son contenu. Le geste pris, la fenêtre le garde seule. Une fenêtre longue
-  défile comme avant ; une rangée de pastilles qui défile de côté aussi.
-- **La page derrière « Gérer… » ne défile plus** (A1480, précisé par l'auteur) : un menu en feuille (« Gérer… »,
-  « Ranger », le menu ⋯…) fige maintenant la page derrière lui, comme une fenêtre. Glisser à côté ne la fait plus
-  bouger ; toucher à côté ferme toujours le menu.
-- **Témoins** ajoutés à la section A1478 d'`audit-doctrine`, éprouvés capables d'échouer.
-- **Non vérifié** sur iPhone ni sous WebKit (absent du poste).

@@ -4667,6 +4667,7 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
       A.idbDead(dom('InvalidStateError',"Failed to execute 'transaction' on 'IDBDatabase': The database connection is closing.")));
    ok('idb fermée · un InvalidStateError d’un autre libellé aussi',
       A.idbDead(dom('InvalidStateError','database is closed')));
+   ok('idb fermée · « Connection to Indexed Database server lost » (WebKit, A1515)',A.idbDead(dom('UnknownError','Connection to Indexed Database server lost. Refresh the page to try again')));
    ok('idb fermée · notre propre marqueur interne',A.idbDead(dom('InvalidStateError','idb-closed')));
    /* CE QU'IL NE DOIT PAS AVALER : une panne réseau ou une erreur REST rouvrirait la base pour
       rien et masquerait sa vraie cause dans la fenêtre de synchro. */

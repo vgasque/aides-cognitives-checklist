@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-hTYuNp20s/799LD2cEZ8g3qhErs1sY+NjegRQp/PepA='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-ZJ5GYEIsxuZ/cDML2noA/Zh3VYoFYqvF0WQ/ONYjqSo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11901,6 +11901,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                  
                                                                                                    
   .pdf-scroll{flex:1;position:relative;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px calc(10px + env(safe-area-inset-right)) calc(12px + var(--pdfhl-r,0px) + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+  .pdf-scroll{overflow-anchor:none}   /* A1516 : l'app tient elle-même le défilement au zoom et à la lecture d'une page */
   .pdf-scroll{touch-action:pan-x pan-y}                                                        
   .pdf-pages{min-width:min-content}                                                                    
   .pdf-page{position:relative;margin:0 auto 10px;background:var(--paper);box-shadow:var(--shadow-work)}                                         
@@ -11914,6 +11915,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .pdf-tl{position:absolute;z-index:1;inset:0;overflow:clip;line-height:1;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0}
   .pdf-tl :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}
   .pdf-pages.ann-on .pdf-tl{display:none}
+  /* A1514 : une page tournée (`/Rotate`) — pdf.js pose le calque aux dimensions de la page NON tournée et le marque
+     `data-main-rotation` ; c'est la feuille de style qui le tourne (la règle de `pdf_viewer.css`, reprise telle quelle). */
+  .pdf-tl[data-main-rotation="90"]{transform:rotate(90deg) translateY(-100%)}
+  .pdf-tl[data-main-rotation="180"]{transform:rotate(180deg) translate(-100%,-100%)}
+  .pdf-tl[data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%)}
   .pdf-ann .ann-stt{font-family:var(--f-ui);font-weight:700}
   .pdf-ann .ann-rsz{fill:var(--work);stroke:var(--act);stroke-width:1.5;vector-effect:non-scaling-stroke}
   /* A1512 : les poignées d'un passage (début, fin) au dessin d'une sélection de texte ; l'étiquette du geste */
@@ -13738,7 +13744,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.64.1';
+const APP_VERSION='6.64.3';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -13888,7 +13894,7 @@ const KV={
 };
 // Ouverture d'une base d'espace (schéma commun). Utilisée par IDB.open (espace courant) ET par
 // le déménagement sans-compte -> compte (2e connexion vers la base cible).
-function openSpaceDb(name){return new Promise((res,rej)=>{let req;try{req=indexedDB.open(name,6);}catch(e){return rej(e);}
+function openSpaceDb(name,ms){return new Promise((res,rej)=>{let req,tard=false;try{req=indexedDB.open(name,6);}catch(e){return rej(e);}
   req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('fiches'))db.createObjectStore('fiches',{keyPath:'id'});if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta');if(!db.objectStoreNames.contains('sessions'))db.createObjectStore('sessions',{keyPath:'id'});if(!db.objectStoreNames.contains('backups')){const bs=db.createObjectStore('backups',{keyPath:'bid'});bs.createIndex('byFiche','ficheId',{unique:false});}
     // v5 : 'attachments' = documents PDF en Blob NATIF (structured clone — jamais de base64 dans la
     // fiche) ; 'protocols' = section Protocoles (créé dès maintenant : UN SEUL bump à risque).
@@ -13906,11 +13912,12 @@ function openSpaceDb(name){return new Promise((res,rej)=>{let req;try{req=indexe
   // semblerait vide). L'ouverture reprendra dès que l'autre onglet sera fermé/rechargé.
   req.onblocked=()=>{try{toast('⚠ Fermez les autres onglets de l’application, puis rechargez cette page.',9000);}catch(e){}};
   req.onsuccess=()=>{const db=req.result;
+    if(tard){try{db.close();}catch(e){}return;}   // A1515 : ouverte après qu'on y a renoncé, elle ne reste pas ouverte pour personne
     // Une FUTURE migration demandée par un autre onglet : on libère la base (sinon c'est nous qui
     // bloquerions) et on invite à recharger.
     db.onversionchange=()=>{try{db.close();}catch(e){}try{toast('Application mise à jour dans un autre onglet : rechargez cette page.');}catch(e){}};
     res(db);};
-  req.onerror=()=>rej(req.error||new Error('idb'));setTimeout(()=>rej(new Error('idb-timeout')),1500);});}
+  req.onerror=()=>rej(req.error||new Error('idb'));setTimeout(()=>{tard=true;rej(new Error('idb-timeout'));},ms||4000);});}
 // Promisification d'une requête IndexedDB : motif unique de TOUTES les méthodes simples d'IDB
 // ci-dessous (une requête = une transaction implicite). dflt = valeur rendue si le résultat est
 // vide (getAll -> [], get -> null/{}) ; les écritures (put/delete) ignorent la valeur résolue.
@@ -13929,13 +13936,13 @@ const req2p=(r,dflt)=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result||dflt
 // ultérieure levait `InvalidStateError` : la synchro échouait, et le message affiché ne désignait
 // pas sa cause. On ne garde donc jamais un handle mort, et un appel qui tombe dessus ROUVRE et
 // réessaie UNE fois — au-delà, l'erreur remonte (une base réellement indisponible doit se voir).
-const idbDead=e=>!!e&&(e.name==='InvalidStateError'||/connection is closing|database is closing/i.test(String(e.message||e)));
+const idbDead=e=>!!e&&(e.name==='InvalidStateError'||/connection is closing|database is closing|indexed database server lost/i.test(String(e.message||e)));   // A1515 : « … server lost » (WebKit, au retour d'une veille)
 const IDB={
   db:null,
   // Posé par les effacements (wipeLocal/wipeCurrentSpace) : la base est en train d'être SUPPRIMÉE
   // et un rouvrir/réessayer la recréerait — vide — ou bloquerait le deleteDatabase.
   sealed:false,
-  async open(){registerSpace(currentSpace());const db=await openSpaceDb(claimedDbName(currentSpace()));
+  async open(ms){registerSpace(currentSpace());const db=await openSpaceDb(claimedDbName(currentSpace()),ms);
     // `versionchange` : openSpaceDb ferme la base ; `close` : fermeture SUBIE (moteur, onglet qui
     // s'en va). Dans les deux cas le handle cesse d'être utilisable — on le lâche tout de suite.
     const drop=()=>{if(IDB.db===db)IDB.db=null;};
@@ -13949,6 +13956,19 @@ const IDB={
   _try(fn){return Promise.resolve().then(fn).catch(async e=>{
     if(this.sealed||!idbDead(e))throw e;
     this.db=null;await this.open();return fn();});},
+  /* A1515 — UNE BASE QUI NE RÉPOND PAS N'EST PAS UNE BASE VIDE (signalé : au retour dans l'app, « page figée », puis « une
+     page d'accueil vide que je ne pouvais pas contrôler »). Au réveil, iOS relance parfois l'app entière, et sa base
+     met plusieurs secondes à répondre — ou ne répond jamais à la première demande. Une lecture sans réponse après `ms`
+     lâche la connexion, en rouvre une et recommence UNE fois ; ensuite l'erreur remonte (`idb-timeout`). */
+  async _attendre(fn,ms){const une=t=>new Promise((res,rej)=>{const h=setTimeout(()=>rej(new Error('idb-timeout')),t);
+      Promise.resolve().then(fn).then(v=>{clearTimeout(h);res(v);},e=>{clearTimeout(h);rej(e);});});
+    try{return await une(ms);}catch(e){if(this.sealed||!e||e.message!=='idb-timeout')throw e;
+      this._lacher();await this.open(8000);return une(ms*2);}},
+  _lacher(){const d=this.db;this.db=null;try{if(d)d.close();}catch(e){}},
+  // Au retour au premier plan : une question légère ; sans réponse, la prochaine lecture rouvrira la base.
+  async _reveil(){const d=this.db;if(!d||this.sealed)return;let ok=false;
+    await Promise.race([req2p(d.transaction('meta','readonly').objectStore('meta').getKey('categories')).then(()=>{ok=true;},()=>{}),new Promise(r=>setTimeout(r,5000))]).catch(()=>{});
+    if(!ok&&this.db===d&&!document.hidden)this._lacher();},
   getAll(){return req2p(this._s('fiches','readonly').getAll(),[]);},
   /* A1486 : un compteur d'écritures par store lu par la synchro — une lecture gardée le temps d'un passage n'est plus
      servie dès qu'une écriture a été DEMANDÉE (compté avant la transaction : une lecture partie après lui la suit). */
@@ -20652,7 +20672,13 @@ const fmtDateShort=v=>fmtDate(v).replace(/^Validation : /,'');
    persist(f)      : enregistre une fiche ; alerte si le stockage est saturé. */
 // Renvoie les fiches déjà lues (le test « base vide ? » a coûté un getAll complet : load() le
 // RÉUTILISE au lieu de relire) — ou null si une migration KV->IDB vient d'écrire (relire) ou en repli KV.
-async function chooseBackend(){try{await IDB.open();Data=IDB;const ex=await IDB.getAll();if(!ex.length){const old=await KV.getAll();if(old.length){for(const f of old)await IDB.put(migrate(f));}const oc=await KV.getCats();if(oc)await IDB.setCats(oc);const os=await KV.getSessions();if(os&&os.length){for(const s of os)await IDB.putSession(s);}const on=await KV.getNotes();if(on&&Object.keys(on).length)await IDB.setNotes(on);const op=await KV.getProtocols();if(op&&op.length){for(const p of op)await IDB.putProtocol(migrateProtocol(p));}return null;}return ex;}catch(e){Data=KV;sbKvFallback();return null;}}
+async function chooseBackend(){try{await IDB.open(8000);Data=IDB;const ex=await IDB._attendre(()=>IDB.getAll(),6000);if(!ex.length){const old=await KV.getAll();if(old.length){for(const f of old)await IDB.put(migrate(f));}const oc=await KV.getCats();if(oc)await IDB.setCats(oc);const os=await KV.getSessions();if(os&&os.length){for(const s of os)await IDB.putSession(s);}const on=await KV.getNotes();if(on&&Object.keys(on).length)await IDB.setNotes(on);const op=await KV.getProtocols();if(op&&op.length){for(const p of op)await IDB.putProtocol(migrateProtocol(p));}return null;}return ex;}catch(e){
+  /* A1515 : la base se TAIT (elle n'est pas en erreur) sur un appareil déjà utilisé : le stockage de secours montrerait une
+     bibliothèque vide alors qu'elle est intacte. On le dit et on propose de recharger ; le secours reste pour un appareil
+     neuf, pour une base qui REFUSE (navigation privée), et pour qui y a déjà ses aides. */
+  if(e&&e.message==='idb-timeout'){let deja=false,kv=[];try{deja=!!localStorage.getItem('ac-onboarded');kv=await KV.getAll();}catch(x){}
+    if(deja&&!kv.length)throw e;}
+  Data=KV;sbKvFallback();return null;}}
 /* A661 — LE REPLI DE STOCKAGE SE DIT. IndexedDB indisponible (navigation privée, base corrompue), l'app passait en
    silence sur le stockage de secours : ~5 Mo, aucun document PDF, et une bibliothèque qui semble VIDE alors qu'elle
    est intacte dans la base principale. Une ligne dans `#sysBanner` (registre ambre : le glyphe et le mot), posée
@@ -20932,7 +20958,7 @@ async function load(){
   const pre=await chooseBackend();  // fiches déjà lues par le test « base vide ? » (évite un 2e getAll)
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
   // Lectures indépendantes -> EN PARALLÈLE (démarrage) au lieu d'une chaîne d'attentes.
-  const [_cats,_fs,_ss,_nts,_ps]=await Promise.all([Data.getCats(),pre||Data.getAll(),Data.getSessions(),Data.getNotes().catch(()=>({})),Data.getProtocols().catch(()=>[])]);
+  const [_cats,_fs,_ss,_nts,_ps]=await (Data===IDB?f=>IDB._attendre(f,8000):f=>f())(()=>Promise.all([Data.getCats(),pre||Data.getAll(),Data.getSessions(),Data.getNotes().catch(()=>({})),Data.getProtocols().catch(()=>[])]));
   categories=sanitizeCats(_cats);
   // On masque les TOMBSTONES (suppressions douces) de l'affichage ; ils restent dans IDB tant
   // qu'ils n'ont pas été poussés vers le cloud (propagation de la suppression aux autres appareils).
@@ -21079,6 +21105,8 @@ function restoreLiveSessions(){sessions.filter(s=>s.live).forEach(s=>{const f=fi
 // Auto-enregistrement des sessions vives quand l'app passe en arrière-plan ou se ferme.
 window.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persistAllLive();else{try{if(AC&&AC.state!=='running')AC.resume();}catch(e){}}});
 window.addEventListener('pagehide',persistAllLive);
+{let _t=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){_t=Date.now();return;}
+  if(_t&&Date.now()-_t>3000&&Data===IDB)IDB._reveil().catch(()=>{});});}   // A1515
 window.addEventListener('beforeunload',persistAllLive);
 async function saveCats(scope){try{await Data.setCats(categories);}catch(e){}
   // Horodatage + marqueur "à pousser" PAR BIBLIOTHÈQUE (clé '' = Perso, sinon id de bibliothèque).
@@ -37514,34 +37542,54 @@ function pzScrollY(el){
   return document.scrollingElement||document.documentElement;}
 function pinchBind(sc,o){
   if(!sc||sc._pz)return;sc._pz=1;
-  let g=null,raf=0,wheelT=0,quiet=0,touching=false,d0=1;
+  let g=null,raf=0,wheelT=0,quiet=0,touching=false,d0=1,ids=[],tenu=0;
+  /* A1516 — LES GROS ZOOMS NE SAUTENT PLUS (signalé : « sur les gros zoom ça saute et ça réinitialise le scroll et
+     quelquefois le zoom »). Quatre causes, chacune reproduite :
+     · un TROISIÈME contact (paume, autre doigt) changeait l'ordre de `touches` : l'écart se mesurait entre d'autres
+       doigts, l'échelle bondissait. Le geste suit les deux doigts qui l'ont commencé (`ids`) ;
+     · réduire le calque réduisait l'étendue défilable, et le navigateur BORNAIT le défilement au milieu du geste : une
+       cale garde l'étendue d'origine jusqu'au lever (`cale`) ;
+     · un défilement natif encore en route pendant le geste s'ajoutait au nôtre : `paint` le compense, et l'arrivée se
+       vérifie (`viser`) tant que l'élan du navigateur peut encore l'écraser, sauf si l'on touche de nouveau ;
+     · quitter l'app au milieu du geste le laissait pendu, la page agrandie et figée : `stop` au masquage. */
+  const cale=()=>{if(o.scY||getComputedStyle(sc).position==='static')return null;const c=document.createElement('i');c.setAttribute('aria-hidden','true');
+    c.style.cssText='position:absolute;width:1px;height:1px;visibility:hidden;pointer-events:none;left:'+(sc.scrollWidth-1)+'px;top:'+(sc.scrollHeight-1)+'px';sc.appendChild(c);return c;};
+  const nu=G=>{if(raf){cancelAnimationFrame(raf);raf=0;}G.L.style.transform='';G.L.style.transformOrigin='';G.L.style.willChange='';if(G.C)G.C.remove();sc._pzG=false;};
+  const viser=G=>{const z=zoomF(),V=o.scY?o.scY():sc,rr=G.R.getBoundingClientRect();
+    const dx=(rr.left+G.fx*rr.width-G.cx)/z,dy=(rr.top+G.fy*rr.height-G.cy)/z;
+    if(Math.abs(dx)>=0.5)sc.scrollLeft+=dx;if(Math.abs(dy)>=0.5)V.scrollTop+=dy;};
+  const lache=()=>{tenu++;};
   const begin=(cx,cy)=>{const L=o.layer();if(!L)return null;
     const z=zoomF(),lr=L.getBoundingClientRect(),R=o.ref(cx,cy)||L,rr=R.getBoundingClientRect();
+    const C=cale(),V=o.scY?o.scY():sc;sc._pzG=true;lache();
     L.style.transformOrigin=((cx-lr.left)/z)+'px '+((cy-lr.top)/z)+'px';L.style.willChange='transform';
-    return {L,R,k0:o.k(),s:1,cx0:cx,cy0:cy,cx,cy,fx:(cx-rr.left)/(rr.width||1),fy:(cy-rr.top)/(rr.height||1)};};
+    return {L,R,C,V,sx:sc.scrollLeft,sy:V.scrollTop,k0:o.k(),s:1,cx0:cx,cy0:cy,cx,cy,fx:(cx-rr.left)/(rr.width||1),fy:(cy-rr.top)/(rr.height||1)};};
   const paint=()=>{raf=0;if(!g)return;const z=zoomF();
-    g.L.style.transform='translate('+((g.cx-g.cx0)/z)+'px,'+((g.cy-g.cy0)/z)+'px) scale('+g.s+')';};
+    g.L.style.transform='translate('+((g.cx-g.cx0)/z+sc.scrollLeft-g.sx)+'px,'+((g.cy-g.cy0)/z+g.V.scrollTop-g.sy)+'px) scale('+g.s+')';};
   const move=(s,cx,cy)=>{if(!g)return;
     g.s=Math.max(o.min/g.k0,Math.min(o.max/g.k0,s));g.cx=cx;g.cy=cy;if(!raf)raf=requestAnimationFrame(paint);};
-  const end=()=>{if(!g)return;const G=g;g=null;if(raf){cancelAnimationFrame(raf);raf=0;}
-    G.L.style.transform='';G.L.style.transformOrigin='';G.L.style.willChange='';quiet=Date.now();
+  const end=()=>{if(!g)return;const G=g;g=null;nu(G);quiet=Date.now();
     /* A1489 — DEUX DOIGTS QUI GLISSENT SANS PINCER FONT DÉFILER (option `pan`). Le geste était suivi à l'écran puis
        rendu à sa place au lever des doigts ; dans la visionneuse PDF en mode « Annoter », où un doigt dessine, c'est le
        seul défilement au doigt qui reste. */
-    if(Math.abs(G.s-1)<0.01||!G.R.isConnected){if(o.pan&&G.R.isConnected){const z=zoomF();sc.scrollLeft-=(G.cx-G.cx0)/z;(o.scY?o.scY():sc).scrollTop-=(G.cy-G.cy0)/z;}return;}
-    o.commit(G.k0*G.s);
-    const z=zoomF(),rr=G.R.getBoundingClientRect();
-    sc.scrollLeft+=(rr.left+G.fx*rr.width-G.cx)/z;
-    (o.scY?o.scY():sc).scrollTop+=(rr.top+G.fy*rr.height-G.cy)/z;
+    if(Math.abs(G.s-1)<0.01||!G.R.isConnected){if(o.pan&&G.R.isConnected){const z=zoomF();sc.scrollLeft=G.sx-(G.cx-G.cx0)/z;G.V.scrollTop=G.sy-(G.cy-G.cy0)/z;}if(o.after)o.after();return;}
+    o.commit(G.k0*G.s);viser(G);
     if(o.after)o.after();   // A747 : après le recalage du défilement — là où l'on atterrit
+    {const t=tenu,re=()=>{if(t===tenu&&!g&&G.R.isConnected&&sc.offsetParent)viser(G);};requestAnimationFrame(()=>{re();requestAnimationFrame(re);});setTimeout(re,90);setTimeout(re,220);}   // A1516
     if(sc._pzNoter)requestAnimationFrame(sc._pzNoter);};
   const mid=t=>[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2];
   const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)||1;
-  sc.addEventListener('touchstart',e=>{if(e.touches.length!==2)return;
-    touching=true;d0=dist(e.touches);const m=mid(e.touches);g=begin(m[0],m[1]);},{passive:true});
-  sc.addEventListener('touchmove',e=>{if(!touching||e.touches.length<2)return;
-    if(e.cancelable)e.preventDefault();const m=mid(e.touches);move(dist(e.touches)/d0,m[0],m[1]);},{passive:false});
-  const tEnd=e=>{if(touching&&e.touches.length<2){touching=false;end();}};
+  const deux=e=>{const a=[...e.touches],p=ids.map(i=>a.find(t=>t.identifier===i));return p[0]&&p[1]?p:null;};
+  const part=t=>{ids=[t[0].identifier,t[1].identifier];touching=true;d0=dist(t);const m=mid(t);g=begin(m[0],m[1]);};
+  sc.addEventListener('touchstart',e=>{lache();if(touching&&g&&deux(e))return;   // A1516 : un doigt de plus ne change rien au geste en cours
+    if(e.touches.length===2)part(e.touches);},{passive:true});
+  sc.addEventListener('touchmove',e=>{if(!touching){lache();return;}
+    if(e.cancelable)e.preventDefault();const t=deux(e);if(!t)return;const m=mid(t);move(dist(t)/d0,m[0],m[1]);},{passive:false});
+  const tEnd=e=>{if(touching&&!deux(e)){touching=false;end();if(e.type==='touchend'&&e.touches.length===2)part(e.touches);}};
+  ['wheel','keydown','pointerdown'].forEach(k=>sc.addEventListener(k,lache,{passive:true}));
+  const stop=()=>{if(!sc.isConnected){document.removeEventListener('visibilitychange',stop);return;}
+    if(!document.hidden)return;touching=false;clearTimeout(wheelT);if(g){const G=g;g=null;nu(G);sc.scrollLeft=G.sx;G.V.scrollTop=G.sy;if(o.after)o.after();}};
+  document.addEventListener('visibilitychange',stop);
   sc.addEventListener('touchend',tEnd);sc.addEventListener('touchcancel',tEnd);
   /* Safari émet aussi des événements `gesture*` : sur iPhone on les neutralise (le toucher mène) ;
      sur Mac, sans toucher, ce sont EUX qui portent le pincer du pavé tactile. */
@@ -42180,9 +42228,10 @@ window.addEventListener('resize',()=>{if(_pv&&pdfModal.classList.contains('on'))
 // l'ouverture et après un zoom, on n'attend pas le premier passage de l'IntersectionObserver
 // (sinon page blanche d'une frame — et filet de sûreté si l'observer tarde). renderPdfPage
 // ne refait rien si la page est déjà rendue à l'échelle courante.
-function pdfRenderNear(){if(!_pv)return;const sc=document.getElementById('pdfScroll');const r=sc.getBoundingClientRect();
+function pdfRenderNear(){if(!_pv)return;const sc=document.getElementById('pdfScroll');if(sc._pzG)return;const r=sc.getBoundingClientRect();
   _pv.pages.forEach(s=>{const p=s.el.getBoundingClientRect();
-    if(p.bottom>=r.top-r.height&&p.top<=r.bottom+r.height){s.vis=true;renderPdfPage(s);}});
+    if(p.bottom>=r.top-r.height&&p.top<=r.bottom+r.height){s.vis=true;renderPdfPage(s);}
+    else if(!s.vis&&s.canvas)releasePdfPage(s);});   // A1516 : sortie de l'écran pendant un pincer
   pdfDetailSoon();}
 // Largeur CSS des pages + hauteur pré-calculée de chaque conteneur (les pages non encore lues
 // utilisent les dimensions de la page 1 ; corrigées à la première lecture de la page).
@@ -42417,7 +42466,11 @@ async function renderPdfPage(s){if(!_pv||s.rendering)return;
   s.rendering=true;
   try{
     if(!s.page){s.page=await _pv.doc.getPage(+s.el.dataset.p);s.vp=s.page.getViewport({scale:1});
-      if(_pv)s.el.style.height=Math.round(s.vp.height*(_pv.cssW/s.vp.width))+'px';}
+      if(_pv){const sc=document.getElementById('pdfScroll'),h0=s.el.offsetHeight,dessus=s.el.offsetTop+h0<=sc.scrollTop+1;
+        s.el.style.height=Math.round(s.vp.height*(_pv.cssW/s.vp.width))+'px';
+        // A1516 : une page d'une autre taille, lue AU-DESSUS de l'écran, poussait ce qu'on lisait (Safari n'ancre pas le défilement)
+        if(dessus&&!sc._pzG&&s.el.offsetHeight!==h0)sc.scrollTop+=s.el.offsetHeight-h0;
+        s.el.style.setProperty('--scale-factor',String(_pv.cssW/s.vp.width));}}   // A1514 : l'échelle de CETTE page, pas celle de la 1ʳᵉ
     pdfPaintOv(s);   // A744 : dès que la page est connue, avant même son canevas
     if(!_pv||!s.vis){s.rendering=false;return;}
     /* dpr plafonné (netteté vs mémoire iOS) ET surface plafonnée (A554) : zoomé à 400 %, une page
@@ -42471,7 +42524,7 @@ function pdfVisRect(sc,s){const W=s.el.offsetWidth,H=s.el.offsetHeight;
   const y0=Math.max(0,sc.scrollTop-s.el.offsetTop),y1=Math.min(H,sc.scrollTop+sc.clientHeight-s.el.offsetTop);
   return (x1-x0>8&&y1-y0>8)?{x0,y0,x1,y1,W,H}:null;}
 async function pdfDetail(){
-  if(!_pv||document.hidden)return;
+  if(!_pv||document.hidden||document.getElementById('pdfScroll')._pzG)return;
   pdfTileCancel();   // un seul dessin de vignette à la fois
   const gen=++_pdfTileGen,sc=document.getElementById('pdfScroll');
   const dpr=Math.min(3,window.devicePixelRatio||1);
@@ -42502,6 +42555,29 @@ async function pdfDetail(){
     c.style.left=pdfPct(r.x0,v.W);c.style.top=pdfPct(r.y0,v.H);c.style.width=pdfPct(rw,v.W);c.style.height=pdfPct(rh,v.H);
     const vieille=s.tile;s.canvas.after(c);s.tile=c;s.tileK={W:v.W,...r};   // la nouvelle d'abord, l'ancienne ensuite : pas d'éclair
     if(vieille){vieille.width=vieille.height=0;vieille.remove();}}}
+/* A1515 — QUITTER L'APP DOCUMENT OUVERT, PUIS Y REVENIR. En partant : ce qui s'écrit est gardé (texte, note commencée), un
+   tracé en cours s'arrête, et les images hors écran sont rendues à l'appareil — iOS relance d'abord les apps qui pèsent.
+   Au retour (3 s ou plus) : les pages à l'écran sont redessinées (iOS vide des canevas en arrière-plan), et l'on demande
+   au moteur de pdf.js s'il est vivant : tué pendant la veille, il ne répondait plus à rien et la page restait figée. Muet
+   10 s, le document se rouvre à la même page, au même zoom. */
+let _pdfQuitte=0;
+function pdfPart(){if(!_pv)return;_pdfQuitte=Date.now();
+  if(_pa){if(_pa.drag)annCancel({pointerId:_pa.drag.pid});if(_pa.ed)annEdFin(true);
+    if(_pa.nt&&_pa.nt.draft&&annNoteVal(document.querySelector('.pdf-annote [data-ntin]')).trim())annNoteQuitte();}
+  pdfTileCancel();clearTimeout(_pdfTileT);const sc=document.getElementById('pdfScroll');
+  _pv.pages.forEach(s=>{pdfTileDrop(s);if(s.canvas&&!pdfVisRect(sc,s))releasePdfPage(s);});}
+async function pdfRevient(){if(!_pv||!_pdfQuitte)return;const dt=Date.now()-_pdfQuitte,pv=_pv;_pdfQuitte=0;
+  if(dt>=3000)pv.pages.forEach(s=>{s.renderedW=0;});
+  pdfRenderNear();if(dt<3000)return;
+  let vif=false;await Promise.race([pv.doc.getPermissions().then(()=>{vif=true;},()=>{}),new Promise(r=>setTimeout(r,10000))]);
+  if(vif||_pv!==pv||document.hidden||!_pvAtt)return;
+  const sc=document.getElementById('pdfScroll'),cy=sc.scrollTop+sc.clientHeight/2,A=_pvAtt,z=pv.z,gauche=sc.scrollLeft,annote=!!(_pa&&_pa.on);
+  let i=0;pv.pages.forEach((s,k)=>{if(s.el.offsetTop<=cy)i=k;});const el=pv.pages[i].el,f=(cy-el.offsetTop)/(el.offsetHeight||1);
+  closePdfViewer();await openPdfViewer({id:A.id,name:A.name},A.ent,i+1,A.hl);
+  if(!_pv||!_pvAtt||_pvAtt.id!==A.id)return;
+  if(annote&&annPeut())annMode(true);
+  _pv.z=z;pdfApplyScale();{const e=_pv.pages[i].el;sc.scrollTop=e.offsetTop+f*e.offsetHeight-sc.clientHeight/2;sc.scrollLeft=gauche;}pdfRenderNear();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pdfPart();else pdfRevient().catch(()=>{});});
 /* `page` (facultatif, 1-based) : ouvrir DIRECTEMENT à une page. `hl` (facultatif) : termes
    NORMALISÉS à surligner — posés par les résultats de recherche (accueil et champ d'entité).
    Sans arguments, comportement inchangé : un document ouvert depuis sa rangée n'a ni saut ni
@@ -42522,7 +42598,7 @@ async function openPdfViewer(att,entity,page,hl){
       catch(e){toast('⚠ Document pas encore reçu : l’appareil qui l’a ajouté ne l’a peut-être pas encore envoyé.',9000);return;}
     }else{toast('Document pas encore téléchargé sur cet appareil : connectez-vous avec du réseau pour le récupérer.',9000);return;}
   }
-  _pvAtt={id:att.id,name:att.name};
+  _pvAtt={id:att.id,name:att.name,ent:entity,hl};
   const sc=document.getElementById('pdfScroll');
   document.getElementById('pdfModalTitle').textContent=att.name||'Document';
   sc.innerHTML='<div class="pdf-msg">Ouverture du document…</div>';
@@ -42558,7 +42634,11 @@ async function openPdfViewer(att,entity,page,hl){
     _pv.pages.push({el,page:i===1?p1:null,vp:i===1?vp1:null,canvas:null,renderedW:0,rendering:false,vis:false});}
   pdfApplyScale();
   _pv.observer=new IntersectionObserver(es=>es.forEach(en=>{const s=_pv&&_pv.pages[+en.target.dataset.p-1];if(!s)return;
-    s.vis=en.isIntersecting;if(s.vis)renderPdfPage(s);else releasePdfPage(s);}),{root:sc,rootMargin:'100% 0px'});
+    s.vis=en.isIntersecting;
+    /* A1516 : pendant un pincer, le calque réduit fait « entrer » des dizaines de pages — dessinées à l'ANCIENNE échelle,
+       la grande : la mémoire d'un iPhone n'y tenait pas (page blanche, app relancée). On attend le lever (`pdfRenderNear`). */
+    if(sc._pzG)return;
+    if(s.vis)renderPdfPage(s);else releasePdfPage(s);}),{root:sc,rootMargin:'100% 0px'});
   /* SURLIGNAGE : les termes voyagent avec l'ouverture, les PAGES viennent de l'index déjà en
      mémoire (aucun coût), les POSITIONS seront retrouvées page par page au rendu. */
   _pv.hl=(hl&&hl.length)?hl.filter(t=>t&&t.length>=2):null;
@@ -54728,7 +54808,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
     const d=document.createElement('div');d.className='boot-fail';
     d.innerHTML='<div class="boot-card" role="alertdialog" aria-labelledby="bfTitle">'
       +'<h2 id="bfTitle">L’application n’a pas pu démarrer</h2>'
-      +'<p>Le stockage local n’a pas répondu ('+esc(sstr((err&&err.message)||'erreur inconnue',160))+').</p>'
+      +'<p>Le stockage local n’a pas répondu'+(err&&err.message==='idb-timeout'?'':' ('+esc(sstr((err&&err.message)||'erreur inconnue',160))+')')+'.</p>'
       +'<p>Vos données ne sont pas effacées : rechargez la page ; si le problème persiste, libérez de l’espace de stockage puis réessayez.</p>'
       +'<button class="btn primary" id="bfReload">Recharger</button></div>';
     document.body.appendChild(d);
