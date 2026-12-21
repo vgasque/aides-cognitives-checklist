@@ -1,5 +1,23 @@
 # Journal des modifications
 
+## [6.56.2] — 2026-12-21
+Chasse aux bugs du 21/12/2026 : deux défauts du clavier au bureau, reproduits et mesurés avant correction
+(A1487-A1488, `docs/decisions/lot-v6-56-2.md`). Rien à faire sur le serveur ; rien ne change dans le modèle.
+
+- **Entrée sur une sélection qui va jusqu'au bout d'une étape** (éditeur d'aide) : l'étape gardait le texte
+  sélectionné et une étape vide naissait dessous. La sélection est maintenant remplacée, comme au milieu d'une étape et
+  comme dans les critères d'entrée ; ↶ rend l'étape entière (A1487).
+- **Un menu de choix quitté au clavier se ferme** : Tab hors d'un déroulant (par exemple « Confronter à… » dans une
+  tâche de suivi) puis « Annuler » fermait la fenêtre mais laissait le déroulant posé, invisible. Il gardait le retour
+  système (qui ne quittait plus l'aide), le premier Échap de la fenêtre suivante et les raccourcis de l'éditeur ; une
+  rangée touchée ensuite levait une erreur de page. Le focus qui quitte le menu le ferme désormais, comme un toucher
+  dehors ; un menu orphelin laisse passer les touches (A1488).
+- **Témoin** (`audit-doctrine`, section « v6.56.2 · A1487-A1488 ») : six contrôles, rouges à 4 sur la v6.56.1.
+- **Passe sans autre défaut** : environ 9 000 touchers au hasard à cinq formats, 1 400 frappes dans l'éditeur de
+  protocole, menus en feuille à 320 et 375 px à 130 %. Observation à arbitrer : l'échéance de revérification d'une
+  validation datée au 31 ou au 29/02 déborde sur le mois suivant.
+- **Non vérifié** sous WebKit (absent du poste) ; la CI joue WebKit.
+
 ## [6.56.1] — 2026-12-20
 La synchronisation est plus rapide quand il n'y a rien, ou peu, à échanger : elle ne relit plus tous les documents et
 vidéos de l'appareil à chaque passage, lit les aides et les protocoles une fois, la liste du serveur une fois, et fait
@@ -332,27 +350,3 @@ un CONTRAT DE DESIGN pour que l'unité du langage tienne d'une version à l'autr
 - **Vérifications** : `npm run check` (35), `npm test` 2 367/2 367 et passe d'audit complète verte sur Chromium. WebKit
   non joué dans cet environnement. Polices re-découpées : le test hors ligne sur un appareil DÉJÀ installé reste à faire
   (règle 13).
-
-## [6.47.0] — 2026-12-16
-Les critères d'entrée au doigt, en lot et au clavier (A1307-A1313, `docs/decisions/lot-v6-47.md`), à la suite de
-l'audit d'ergonomie des critères (téléphone, tablette, bureau). Rien à faire sur le serveur ; rien ne change dans le
-modèle.
-
-- **Bug corrigé — le premier clic compte** : avec un critère en cours de frappe, « ＋ Ajouter un critère », « ＋ Ajouter
-  un groupe « ou » », « Dégrouper » et « Tout dégrouper » perdaient leur premier clic (la rangée refermait ses outils et
-  le bouton remontait sous le pointeur).
-- **Bug corrigé — déplacer au doigt** : pendant un déplacement, toucher le texte d'un critère vise la destination
-  (« Poser ici ») ; à la souris, il pose. Le champ ne s'ouvre plus sous le doigt.
-- **« Déplacer vers… »** : dans les outils d'un critère, un menu des groupes (« Sans groupe », chaque groupe,
-  « Nouveau groupe « ou » »). Le « ⋯ » d'un groupe propose « Dégrouper » et « Supprimer le groupe et ses critères ».
-- **Sélection** : « Sélectionner » au pied de la liste (ou Maj-clic, ⌘-clic au bureau) ; une case par critère et par
-  groupe ; une barre « Grouper · Déplacer vers… · Supprimer ». ↶ annule chaque action.
-- **Clavier** : Entrée crée le critère suivant dans le même groupe, ⌫ retire un critère vide ou le recolle, ↑ ↓
-  changent de ligne, ⌥↑ ⌥↓ déplacent (un titre emporte son groupe), ⌘Z défait le geste entier.
-- **Messages** : une suppression ou un dégroupage dit ce qui part (le critère, la règle du groupe) et que ↶ annule.
-- **Lecture** : des critères hors groupe à côté de groupes sont titrés « Sans groupe » (carte, journal, Page).
-- **Finitions** : les outils d'un critère sur une ligne (valeur, **B**, Déplacer…, ✕) ; un groupe neuf ne crée plus
-  de critère vide ; le retour d'« Essayer » revient à la même hauteur de l'éditeur, section comprise au téléphone.
-- **Témoins** : `tests.html` (`entryLignes`, `entryVers`, `entryNomGrp`) ; `audit-doctrine` : le témoin du vol de clic
-  focalise désormais un champ AU-DESSUS du bouton (il restait vert sur le défaut), section « v6.47 · A1307-A1313 » au
-  toucher réel. Les deux vus rouges, correctif neutralisé. WebKit non joué dans cet environnement.
