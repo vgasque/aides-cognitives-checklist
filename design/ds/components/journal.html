@@ -11525,6 +11525,26 @@
   .pan-b:disabled{opacity:var(--op-off);cursor:default;background:none}
   .pan-ep{display:block;width:18px;border-radius:999px;background:currentColor}
   .pan-ep0{height:2px}.pan-ep1{height:4px}.pan-ep2{height:8px}
+  /* A1508 : « A− 14 pt A+ », la taille du texte ; au téléphone, à la place des couleurs repliées. */
+  .pan-fs{display:block;font-style:normal;font-weight:700;line-height:1;font-family:var(--f-ui)}
+  .pan-fs0{font-size:var(--t-cap)}.pan-fs1{font-size:var(--t-step)}
+  [data-anptm]{min-width:56px;font-variant-numeric:tabular-nums}
+  html.zw700 .pdf-anb:not(.tx-on) [data-anpg]{display:none}
+  /* Au téléphone, la barre ne grandit pas : en mode Texte, les six couleurs se replient en une pastille (la couleur en
+     cours) et « A− 24 pt A+ » prend leur place sur la rangée du haut ; toucher la pastille déplie les couleurs à la place de
+     la taille, choisir une couleur les replie. Toucher « 24 pt » ouvre la liste des tailles. */
+  .pan-cc{display:none}
+  html.zw700 .pdf-anb.tx-on .pan-cc:not([hidden]){display:inline-flex;order:-1}
+  .pan-cc i{display:block;width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1px var(--ctl-line)}
+  .pan-cc[aria-expanded="true"] i{box-shadow:0 0 0 2px var(--work),0 0 0 4px var(--act)}
+  html.zw700 .pdf-anb.tx-on .pan-ac{order:-2}
+  html.zw700 .pdf-anb.tx-on:not(.tx-coul) [data-ancg]{display:none}
+  html.zw700 .pdf-anb.tx-on:not(.tx-coul) [data-anpg]:not([hidden]){display:flex}
+  html.zw700 .pdf-anb.tx-coul [data-ancg]{flex:1 1 0;min-width:0;justify-content:space-around}
+  html.zw700 .pdf-anb.tx-coul [data-anpg]{display:none}
+  html.zw700 .pdf-anb.tx-on [data-anpg] [data-anpt]{border:1px solid var(--line);background:var(--work)}
+  html.zw700 .pdf-anb.tx-on [data-anpg] [data-anpt]:disabled{background:none}
+  html.zw430 .pdf-anb.tx-on [data-anptm]{min-width:48px;padding:0 4px}
   .pan-c{width:32px;height:40px;padding:0;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border-radius:var(--r-1)}
   .pan-c:hover{background:var(--amb-2)}
   .pan-c i{display:block;width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1px var(--ctl-line)}

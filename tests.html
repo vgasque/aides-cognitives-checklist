@@ -378,6 +378,15 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    ok('une signature sans tracé est refusée', !A.annSigNorm({ps:[],w:1,h:1}));
    eq('deux rectangles d’une même ligne : un quadrilatère', A.annLignes([[0,0,10,10],[12,1,30,10]]), [0,10,30,10,0,0,30,0]);
    eq('deux lignes : deux quadrilatères, de haut en bas', A.annLignes([[0,0,10,10],[0,20,10,30]]).length, 16);}
+  group('annotations des PDF : la taille du texte en points (A1508)');
+  {const tx={id:'tx1',t:'txt',p:0,c:'noir',w:1,at:1,r:[10,10,60,30],tx:'Dose'};
+   const nrm=x=>A.annNorm({a:{[x.id]:x}}).a[x.id];
+   eq('un corps de la liste est gardé', nrm({...tx,pt:28}).pt, 28);
+   ok('un corps hors de la liste est retiré : le cran reprend', nrm({...tx,pt:99}).pt===undefined&&A.annFs(nrm({...tx,pt:99}))===14);
+   ok('pas de corps sur un trait', nrm({id:'p1',t:'pen',p:0,c:'noir',w:1,at:1,ps:[[0,0,5,5]],pt:28}).pt===undefined);
+   eq('sans corps, le texte d’avant garde la taille de son cran', [0,1,2].map(w=>A.annFs({...tx,w})), [10,14,20]);
+   eq('le cran écrit pour un appareil d’avant suit le corps', [8,10,12,14,16,18,20,24,48].map(A.annPtW), [0,0,1,1,1,2,2,2,2]);
+   eq('douze corps, de 8 à 48 pt', [A.ANN_PT.length,A.ANN_PT[0],A.ANN_PT[A.ANN_PT.length-1]], [12,8,48]);}
   group('annotations des PDF : la relève du document ouvert (A1504)');
   {const st=A.annVide();A.annDo(st,[{id:'an1',b:null,x:{id:'an1',t:'pen',p:0,c:'noir',w:1,at:1,ps:[[0,0,5,5]]}}],1);
    const avant=new Set(Object.keys(st.a)),L=[
