@@ -21545,6 +21545,31 @@ await sec('A1509 · le texte qu’on écrit se règle, on se répond à soi-mêm
   await page.evaluate(()=>closePdfViewer());
   await page.close();
 });
+/* A1510 — « MA SIGNATURE » AU TÉLÉPHONE (lot-v6-63-1.md) : tracer de haut en bas ne tire plus la feuille, la croix ferme. */
+await sec('A1510 · « Ma signature » : le tracé ne tire pas la feuille, la croix ferme ; toute croix de fenêtre est câblée', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});let pe=0;page.on('pageerror',e=>{pe++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  // Le témoin général : une ✕ sans écouteur ne ferme rien (c'était le cas de la seule `#annSigModal`).
+  const muettes=await page.evaluate(()=>[...document.querySelectorAll('.ai-modal')].filter(m=>{const x=m.querySelector(':scope>.ai-card>.ai-top .ai-x');return x&&!x.onclick;}).map(m=>m.id));
+  t('A1510 · chaque fenêtre dont la tête porte une ✕ la relie à sa fermeture',muettes.length===0,JSON.stringify(muettes));
+  await page.evaluate(()=>{localStorage.removeItem(spaceKey('ac-ann-sig'));annSigOuvre();});await calme(page,300);
+  // Un trait de haut en bas, au doigt, dans le cadre : touchstart/touchmove sur le canevas (le geste de la feuille écoute la carte).
+  const r1=await page.evaluate(async()=>{const cv=document.getElementById('annSigPad'),card=cv.closest('.ai-card'),r=cv.getBoundingClientRect();
+    const T=(y)=>new Touch({identifier:1,target:cv,clientX:r.left+r.width/2,clientY:y});
+    const ev=(type,y)=>{const t=T(y);cv.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches:type==='touchend'?[]:[t],targetTouches:type==='touchend'?[]:[t],changedTouches:[t]}));};
+    ev('touchstart',r.top+10);let pire='';for(let y=r.top+20;y<=r.top+170;y+=15){ev('touchmove',y);if(card.style.translate)pire=card.style.translate;}
+    ev('touchend',r.top+170);await __acCalme(200);
+    return {translate:pire,ouverte:document.getElementById('annSigModal').classList.contains('on')};});
+  t('A1510 · un trait de haut en bas dans le cadre ne déplace pas la feuille et ne la ferme pas',!r1.translate&&r1.ouverte,JSON.stringify(r1));
+  await page.tap('#annSigModal .ai-x');await calme(page,250);
+  const r2=await page.evaluate(()=>({ouverte:document.getElementById('annSigModal').classList.contains('on'),sig:!!_sig,gardee:!!localStorage.getItem(spaceKey('ac-ann-sig'))}));
+  t('A1510 · la croix ferme « Ma signature » sans rien enregistrer',!r2.ouverte&&!r2.sig&&!r2.gardee,JSON.stringify(r2));
+  await page.evaluate(()=>annSigOuvre());await calme(page,250);await page.keyboard.press('Escape');await calme(page,250);
+  const r3=await page.evaluate(()=>document.getElementById('annSigModal').classList.contains('on'));
+  t('A1510 · Échap ferme aussi « Ma signature »',!r3,String(r3));
+  t('A1510 · aucune erreur de page',pe===0,String(pe));
+  await page.close();
+});
 /* A1506-A1507 — CHASSE AUX BUGS DU 21/12/2026 (lot-v6-56-2.md). Deux défauts du clavier, au bureau. */
 await sec('v6.56.2 · A1506-A1507 — Entrée remplace une sélection jusqu’au bout ; un menu quitté au clavier se ferme', async () => {
   const page=await br.newPage({viewport:{width:1280,height:800}});
