@@ -21423,6 +21423,49 @@ await sec('A1504 · la relève du document ouvert : demandée à l’ouverture, 
   t('A1504 · fermé avant le départ : le trait part quand même, la relève s’arrête',srv.posts.filter(r=>r.data&&r.data.t==='pen').length===2&&r3.sales===0&&!r3.tic,JSON.stringify({posts:srv.posts.length,r3}));
   await page.close();
 });
+/* A1506-A1507 — CHASSE AUX BUGS DU 21/12/2026 (lot-v6-56-2.md). Deux défauts du clavier, au bureau. */
+await sec('v6.56.2 · A1506-A1507 — Entrée remplace une sélection jusqu’au bout ; un menu quitté au clavier se ferme', async () => {
+  const page=await br.newPage({viewport:{width:1280,height:800}});
+  let pe=0;page.on('pageerror',e=>{pe++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  /* A1506 : une étape, sélection du 5ᵉ caractère jusqu'au bout, Entrée. Sous la v6.56.1 : l'étape gardait le texte
+     sélectionné, une étape vide naissait dessous. */
+  await ouvrirFiche(page,/Anaphyl/);
+  await page.evaluate(()=>openEdit(state.fiche.id));await page.waitForFunction(()=>state.view==='edit');
+  await ouvrirBloc(page);
+  const av=await page.evaluate(()=>{const i=document.querySelector('.blk [data-sf]');i.focus();i.setSelectionRange(4,i.value.length);return i.value;});
+  await page.keyboard.press('Enter');await calme(page,300);
+  const ap=await page.evaluate(()=>[...document.querySelectorAll('.blk [data-sf]')].slice(0,2).map(x=>x.value));
+  t('A1506 · Entrée sur une sélection qui va jusqu’au bout de l’étape : la sélection part, une étape vide suit',
+    ap[0]===av.slice(0,4).replace(/\s+$/,'')&&ap[1]==='',JSON.stringify({av,ap}));
+  await page.keyboard.press('Control+z');await calme(page,300);
+  const re=await page.evaluate(()=>document.querySelector('.blk [data-sf]').value);
+  t('A1506 · … et ↶ rend l’étape entière',re===av,JSON.stringify({re}));
+  /* A1507 : la fenêtre d'une tâche de suivi, « Confronter à… », son déroulant ouvert ; Tab jusqu'à « Annuler », Entrée.
+     Sous la v6.56.1 : le menu restait posé, invisible — il gardait le retour système et Échap. */
+  await page.goto(`http://localhost:${port}/index.html`);await calme(page,600);
+  await ouvrirFiche(page,/Anaphyl/);await calme(page,300);
+  const vue0=await page.evaluate(()=>state.view);
+  const ouvrir=async()=>{await page.evaluate(()=>suiviEdOpen({ent:state.fiche.id,k:'task'}));await calme(page,300);
+    await page.click('[data-suty="confronter"]');await calme(page,200);await page.click('#svRefBtn');await calme(page,300);
+    const m=await page.evaluate(()=>typeof _pickClose==='function');
+    for(let n=0;n<40;n++){await page.keyboard.press('Tab');if(await page.evaluate(()=>document.activeElement&&document.activeElement.dataset.suedx==='x'))break;}
+    await page.keyboard.press('Enter');await calme(page,300);return m;};
+  const m1=await ouvrir();
+  const r1=await page.evaluate(()=>({fen:suiviEdModal.classList.contains('on'),menu:typeof _pickClose==='function'}));
+  t('A1507 · Tab sort du déroulant, « Annuler » ferme la fenêtre : le déroulant est fermé avec elle',m1&&!r1.fen&&!r1.menu,JSON.stringify({m1,r1}));
+  await page.goBack();await calme(page,600);
+  const vue1=await page.evaluate(()=>state.view);
+  t('A1507 · … et le retour système qui suit quitte l’aide (il fermait le menu invisible)',vue0==='read'&&vue1!=='read',JSON.stringify({vue0,vue1}));
+  await page.evaluate(()=>{openRead(fiches.find(f=>/Anaphyl/.test(f.title)).id);});await calme(page,300);
+  await ouvrir();
+  await page.evaluate(()=>suiviEdOpen({ent:state.fiche.id,k:'note'}));await calme(page,300);
+  await page.keyboard.press('Escape');await calme(page,300);
+  const esc=await page.evaluate(()=>!suiviEdModal.classList.contains('on'));
+  t('A1507 · … et le premier Échap ferme la fenêtre suivante',esc,JSON.stringify({esc}));
+  t('A1506-A1507 · aucune erreur de page',pe===0,String(pe));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

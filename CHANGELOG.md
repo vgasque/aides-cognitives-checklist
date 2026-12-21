@@ -120,6 +120,24 @@ protocoles.
 - **Non vérifié** sur iPad ni sous WebKit (absent du poste) : le comportement de l'Apple Pencil est à essayer sur
   l'appareil ; la CI joue WebKit.
 
+## [6.56.2] — 2026-12-21
+Chasse aux bugs du 21/12/2026 : deux défauts du clavier au bureau, reproduits et mesurés avant correction
+(A1506-A1507 — publiées sous A1487-A1488, renumérotées à la fusion —, `docs/decisions/lot-v6-56-2.md`). Rien à faire sur le serveur ; rien ne change dans le modèle.
+
+- **Entrée sur une sélection qui va jusqu'au bout d'une étape** (éditeur d'aide) : l'étape gardait le texte
+  sélectionné et une étape vide naissait dessous. La sélection est maintenant remplacée, comme au milieu d'une étape et
+  comme dans les critères d'entrée ; ↶ rend l'étape entière (A1506).
+- **Un menu de choix quitté au clavier se ferme** : Tab hors d'un déroulant (par exemple « Confronter à… » dans une
+  tâche de suivi) puis « Annuler » fermait la fenêtre mais laissait le déroulant posé, invisible. Il gardait le retour
+  système (qui ne quittait plus l'aide), le premier Échap de la fenêtre suivante et les raccourcis de l'éditeur ; une
+  rangée touchée ensuite levait une erreur de page. Le focus qui quitte le menu le ferme désormais, comme un toucher
+  dehors ; un menu orphelin laisse passer les touches (A1507).
+- **Témoin** (`audit-doctrine`, section « v6.56.2 · A1506-A1507 ») : six contrôles, rouges à 4 sur la v6.56.1.
+- **Passe sans autre défaut** : environ 9 000 touchers au hasard à cinq formats, 1 400 frappes dans l'éditeur de
+  protocole, menus en feuille à 320 et 375 px à 130 %. Observation à arbitrer : l'échéance de revérification d'une
+  validation datée au 31 ou au 29/02 déborde sur le mois suivant.
+- **Non vérifié** sous WebKit (absent du poste) ; la CI joue WebKit.
+
 ## [6.56.1] — 2026-12-20
 La synchronisation est plus rapide quand il n'y a rien, ou peu, à échanger : elle ne relit plus tous les documents et
 vidéos de l'appareil à chaque passage, lit les aides et les protocoles une fois, la liste du serveur une fois, et fait
@@ -313,18 +331,3 @@ change dans le modèle.
 - **Vérifié** : 2 367 tests (Chromium), 36 garde-fous ; audit complet 39/40, la section « lien perdu » du partage
   rouge sous charge puis verte rejouée seule (7/7), rien du partage n'a changé ; banc de 312 captures relu.
   **Non vérifié** : WebKit (la CI le joue), un iPhone.
-
-## [6.51.0] — 2026-12-19
-L'unité, lot 2 sur 8 : les commandes (A1469, `docs/decisions/lot-v6-51.md`). Rien à faire sur le serveur ; rien ne
-change dans le modèle.
-
-- **En-tête des éditeurs** : ses cinq boutons ont le rayon, le corps et la graisse des autres boutons ; « 1 remarque »
-  s'écrit à l'encre et non plus en légende grise ; le retour et « ⋯ » de la barre ne portent plus d'ombre.
-- **Une seule puce de filtre** : même bord (plus marqué, une puce se vise), même graisse, et une puce choisie est
-  pleine partout (les filtres des Bibliothèques et les pastilles du suivi étaient teintés).
-- **Une seule étiquette d'état** (« à relire », « brouillon », synchro, veille…) : même rayon, même graisse ; seule la
-  couleur du registre change.
-- **Un seul trait d'icône** : 1,75 px à l'écran, quelle que soit la taille de l'icône (il allait de 0,6 à 2,2 px) ; les
-  icônes en points (⋯, ⠿) gardent le leur.
-- **Vérifié** : 2 367 tests (Chromium), 40/40 tâches de l'audit, 36 garde-fous ; banc de 312 captures relu (le trait
-  des icônes touche tous les écrans, d'un dixième de pixel). **Non vérifié** : WebKit (la CI le joue), un iPhone.
