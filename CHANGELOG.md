@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## [6.63.1] — 2026-12-21
+L'étiquette « IA » d'« Apprendre » porte l'étoile de l'IA, celle des portes « Créer avec votre IA » et « Faire relire
+par l'IA » (A1510, `docs/decisions/lot-v6-63-1.md`). Rien à faire sur le serveur, rien ne change dans le modèle.
+
+- **L'étoile** (`sparkles`, 12 px) devant « IA » sur la rangée « Questions de votre IA », chaque cas de la semaine et
+  « Un autre cas clinique ». L'étiquette reste grise.
+- **Témoin** (`audit-doctrine`) : l'étiquette porte son étoile.
+
 ## [6.63.0] — 2026-12-21
 Retours sur les annotations des PDF, à l'usage sur iPhone. **Serveur à rejouer** (`supabase/schema.sql`) pour que les
 réponses à ses propres notes « pour moi » se synchronisent ; sans cela elles restent sur l'appareil.
@@ -319,12 +327,3 @@ serveur ; rien ne change dans le modèle.
 - Le sol opaque sous l'heure et la bande unique une fois défilé restent : le flou est atténué, pas supprimé.
 - Retour arrière en une ligne si le haut paraît encore délavé sur iOS 27.3 : retirer le bloc `@supports` d'A1475.
 - **Non vérifié sur iPhone** ni sous WebKit (absent du poste) ; la CI joue WebKit.
-
-## [6.55.0] — 2026-12-19
-L'unité, lot 7 : le premier regard et la copie (A1474).
-- « Collections » sans possessif partout où le mot s'affiche (titres, menus, feuilles, onglet de Moi) ; la notice dit « Les collections sont à vous seul. » ; `check-lexique` retire « Mes / Vos collections ».
-- La bannière système au corps de l'information, « Nouvelle version prête. ».
-- La carte d'une invitation ou d'une demande au dessin des cartes (`--card-pad`, bord d'action) ; un seul bouton plein, celui de la première carte ; en grille à partir de 780 px.
-- Bienvenue à 320 px et 130 % : les liens l'un sous l'autre, sans « · » orphelin.
-- Des mots pour un soignant : « l'établissement » au lieu de « l'instance », « État du serveur », « Mise à jour à », phrases de Moi › Données réécrites.
-- Non retenus, et pourquoi (`lot-v6-55.md`) : la couleur du manifeste (A1388), deux tuiles par rangée au téléphone (A537), H09, H10, M14.
