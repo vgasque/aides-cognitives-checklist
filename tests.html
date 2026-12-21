@@ -387,6 +387,14 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('sans corps, le texte d’avant garde la taille de son cran', [0,1,2].map(w=>A.annFs({...tx,w})), [10,14,20]);
    eq('le cran écrit pour un appareil d’avant suit le corps', [8,10,12,14,16,18,20,24,48].map(A.annPtW), [0,0,1,1,1,2,2,2,2]);
    eq('douze corps, de 8 à 48 pt', [A.ANN_PT.length,A.ANN_PT[0],A.ANN_PT[A.ANN_PT.length-1]], [12,8,48]);}
+  group('annotations des PDF : dupliquer (A1509)');
+  {const x={id:'d1',t:'pen',p:0,c:'noir',w:1,at:1,by:'u-a',au:'a@x',s:'lib1',ps:[[0,0,10,10]]};
+   const n=A.annDupDe(x,'u-b',null);
+   ok('la copie a un id neuf et le même dessin, décalé de 12 points en bas à droite', n.id!=='d1'&&n.t==='pen'&&JSON.stringify(n.ps)==='[[12,-12,22,-2]]');
+   ok('elle est à moi : auteur, sans adresse d’un autre, sans portée quand je pose pour moi', n.by==='u-b'&&!('au' in n)&&!('s' in n));
+   eq('… ou pour la bibliothèque', A.annDupDe(x,'u-b','lib1').s, 'lib1');
+   ok('l’original ne bouge pas', JSON.stringify(x.ps)==='[[0,0,10,10]]'&&x.id==='d1');
+   ok('une réponse, ou une annotation supprimée, ne se duplique pas', A.annDupDe({id:'r',t:'rep',p:0,pa:'n'},'u',null)===null&&A.annDupDe({...x,del:true},'u',null)===null);}
   group('annotations des PDF : la relève du document ouvert (A1504)');
   {const st=A.annVide();A.annDo(st,[{id:'an1',b:null,x:{id:'an1',t:'pen',p:0,c:'noir',w:1,at:1,ps:[[0,0,5,5]]}}],1);
    const avant=new Set(Object.keys(st.a)),L=[
@@ -452,7 +460,7 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    const st=A.annVide();st.a.n1=A.annClean(n);st.a.r2=A.annClean(rp('r2',30,'me'));st.a.r1=A.annClean(rp('r1',20,'u3'));st.a.r3=A.annClean(rp('r3',40,'me',50));
    eq('le fil : la note, puis ses réponses vivantes dans l’ordre', A.annFil(st,'n1').map(x=>x.id), ['n1','r1','r2']);
    ok('un lecteur peut répondre à une note de la bibliothèque', A.annRepondable(st.a.n1,role));
-   ok('… mais pas à une note « pour moi »', !A.annRepondable({...st.a.n1,s:undefined},role));
+   ok('… et à une note « pour moi » (A1509 : on se répond à soi-même)', A.annRepondable({...st.a.n1,s:undefined},role));
    const dr=A.annDroit(st.a.r2,'me',role),dn=A.annDroit(st.a.n1,'me',role);
    ok('le lecteur modifie et supprime SA réponse', dr.mod&&dr.sup);
    ok('… pas la note d’un autre', !dn.mod&&!dn.sup);

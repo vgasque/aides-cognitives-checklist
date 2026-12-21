@@ -1,5 +1,26 @@
 # Journal des modifications
 
+## [6.63.0] — 2026-12-21
+Retours sur les annotations des PDF, à l'usage sur iPhone. **Serveur à rejouer** (`supabase/schema.sql`) pour que les
+réponses à ses propres notes « pour moi » se synchronisent ; sans cela elles restent sur l'appareil.
+
+- **Changer la taille ou la couleur d'un texte pendant qu'on l'écrit** : la barre montre « A− · 14 pt · A+ » et la
+  couleur du texte en cours ; les toucher change le texte sur place, sans le terminer ni fermer le clavier. La liste des
+  tailles, ouverte pendant la frappe, rend le clavier une fois le choix fait.
+- **Se répondre à soi-même** : une note « pour moi » a son fil, comme une note de la bibliothèque ; la réponse reste pour
+  soi. Le serveur ne l'accepte que de l'auteur de la note, sur le même document.
+- **Les feuilles du bas ne font plus défiler la page** en s'ouvrant (« Poser dans la page », « Outils », les tailles, et
+  toute feuille de menu de l'application) : la rangée cochée prenait le focus avant que la feuille soit montée, et Safari
+  faisait défiler tout le contenu pour la montrer.
+- **La feuille des tailles** : douze rangées, sans champ « Filtrer… » ni pastilles grises vides.
+- **Dupliquer** une annotation (texte, forme, trait, image, tampon, note) : « Dupliquer » dans sa bulle, ⌘D au clavier.
+  La copie se pose juste en bas à droite, choisie, prête à être déplacée ; ↶ la retire.
+- **La bulle d'une annotation tient dans la page** : au téléphone elle débordait de l'écran (ses couleurs sont déjà dans
+  la barre du bas, elle ne les redit plus) ; ailleurs elle passe à la ligne au lieu de sortir.
+- **Décision** : A1509 (`docs/decisions/lot-v6-63.md`), qui amende A1497 (une note « pour moi » n'avait pas de fil).
+- **Vérifié** : 2 527 tests (Chromium), 36 garde-fous, audit complet ; simulation iPhone 390 px au toucher.
+  **Non vérifié** : WebKit (la CI le joue), un iPhone réel.
+
 ## [6.62.0] — 2026-12-21
 La taille du texte d'une annotation se règle en points. Rien à rejouer sur le serveur ; rien ne casse pour un appareil
 resté sur une version antérieure.
@@ -307,27 +328,3 @@ L'unité, lot 7 : le premier regard et la copie (A1474).
 - Bienvenue à 320 px et 130 % : les liens l'un sous l'autre, sans « · » orphelin.
 - Des mots pour un soignant : « l'établissement » au lieu de « l'instance », « État du serveur », « Mise à jour à », phrases de Moi › Données réécrites.
 - Non retenus, et pourquoi (`lot-v6-55.md`) : la couleur du manifeste (A1388), deux tuiles par rangée au téléphone (A537), H09, H10, M14.
-
-## [6.54.0] — 2026-12-19
-L'unité, lot 6 sur 8 : le mode crise (A1473, `docs/decisions/lot-v6-54.md`). Rien à faire sur le serveur ; rien ne
-change dans le modèle.
-
-- **À 320 px et 130 %, la session dit ses noms en entier** : le nom de l'aide ne cède plus la place à « · adulte »,
-  « 0/4 » monte sur la ligne de « Bloc 1 » (« Reconnaissance & alerte » ne se coupe plus au milieu du mot), la
-  capsule dit « +2 » ou rien, jamais « 2. ».
-- **Une complication se dit une fois** : « Complication » en mot ambre sur la ligne « En cours », la tuile ⚡ comme
-  numéro ; la pastille « ⚡ COMPLICATION » du titre est retirée.
-- **Sur un très grand écran** (au-delà de 1 440 px), le quai suit la colonne centrale au lieu de couvrir la colonne
-  d'état.
-- **Imprimer depuis « Tout voir »** n'imprime plus la fenêtre ni la Page en double.
-- **La Conduite plein écran** : la piste « Cartes | Frise » se voit, le nom de l'aide passe sur deux lignes,
-  « Conduite » n'est plus coupé dans la colonne.
-- **Le compte rendu** : une vraie marge, un bilan en chiffres clés au même dessin (la durée en tête), les valeurs des
-  compteurs et minuteurs alignées à droite.
-- **Les grands chiffres de la Conduite** lisent une échelle d'affichage du contrat (`--t-d1` à `--t-d6`) au lieu de
-  sept exemptions ; aucun pixel ne change.
-- **Reporté** (maquette à relire d'abord) : le geste compté et le journal de la Conduite à un seul dessin, le retour
-  et les boutons de session en variantes nommées, le registre CRITIQUE/VIGILANCE à une écriture, la capsule sur
-  tablette, la barre de zoom unique.
-- **Vérifié** : 2 367 tests (Chromium), 36 garde-fous ; audit complet 40/40 ; banc de 312 captures relu, captures
-  dédiées (complication, compte rendu, quai à 1 920 et 2 560 px). **Non vérifié** : WebKit (la CI le joue), un iPhone.

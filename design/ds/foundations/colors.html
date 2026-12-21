@@ -11568,6 +11568,10 @@
   html.zw360 .pdf-anb .pan-tl .pan-b{min-width:32px;padding:0 4px}
   .pdf-anpop,.pdf-selpop{position:absolute;z-index:2;display:flex;align-items:center;gap:4px;padding:4px;transform:translateY(calc(-100% - 8px));background:var(--work);border:1px solid var(--line);border-radius:var(--r-3);box-shadow:var(--shadow-menu);white-space:nowrap}
   .pdf-anpop.dessous,.pdf-selpop.dessous{transform:translateY(8px)}
+  /* A1509 : la bulle ne sort jamais de la page — elle passe à la ligne entre ses boutons ; au téléphone, ses couleurs
+     redisaient la barre du bas (qui les porte pour l'annotation choisie) et la poussaient hors de l'écran. */
+  .pdf-anpop{max-width:100%;flex-wrap:wrap}
+  html.zw700 .pdf-anpop .pan-c{display:none}
   .pan-sep{flex:none;width:1px;height:24px;margin:0 2px;background:var(--line)}
   .pdf-selpop u,.pdf-selpop s{font-weight:700}
   /* A1499 : « Ma signature » ; A1501 : la ligne du document remplacé, au-dessus des pages */

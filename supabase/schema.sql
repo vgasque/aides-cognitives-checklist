@@ -732,8 +732,15 @@ begin
     end if;
   end if;
   -- A1497 : une réponse répond à une note de la bibliothèque, du même document, et le reste.
+  -- A1509 : ou à une note « pour moi » de son propre auteur (on se répond à soi-même), du même document.
   if tg_op = 'INSERT' and new.data ->> 't' = 'rep' then
-    if new.library_id is null or not exists (select 1 from public.pdf_annotations n
+    if new.library_id is null then
+      if not exists (select 1 from public.pdf_annotations n
+          where n.id = new.data ->> 'pa' and n.library_id is null and n.owner = new.owner and n.att_id = new.att_id
+            and n.data ->> 't' = 'note' and not n.deleted) then
+        raise exception 'reponse sans note' using errcode = '23514';
+      end if;
+    elsif not exists (select 1 from public.pdf_annotations n
         where n.id = new.data ->> 'pa' and n.library_id = new.library_id and n.att_id = new.att_id
           and n.data ->> 't' = 'note' and not n.deleted) then
       raise exception 'reponse sans note' using errcode = '23514';
