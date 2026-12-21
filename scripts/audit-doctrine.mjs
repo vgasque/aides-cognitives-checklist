@@ -21296,6 +21296,51 @@ await sec('A1499-A1502 · bulle de sélection, pastille en lecture, tampon, imag
     r5.tient&&r5.plus&&!r5.ul&&r5.min>=32&&/Souligner/.test(r5b)&&/Barrer/.test(r5b)&&/Image ou tampon/.test(r5b),JSON.stringify({r5,r5b}));
   await page.close();
 });
+/* ══ A1503 — ROBUSTESSE DES ANNOTATIONS : ZOOM, CLAVIER, PAGE CHARGÉE ══
+   Sans compte (Perso). Un fil de note ouvert et un champ « Texte » suivent le zoom ; au téléphone, le clavier qui
+   s'ouvre (fenêtre réduite à la hauteur visible) laisse le champ de la note au-dessus de lui ; sur une page de 300
+   traits, un geste ne redessine que son tracé. */
+await sec('A1503 · robustesse : la note et le champ « Texte » suivent le zoom, le clavier ne cache pas la note, un geste ne redessine que son tracé', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{const st='BT /F1 24 Tf 72 700 Td (Adrenaline 1 mg) Tj ET';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      `<< /Length ${st.length} >>\nstream\n${st}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const buf=new TextEncoder().encode(o).buffer;
+    await attPut({id:'a1503',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0,scope:'perso'});
+    await openPdfViewer({id:'a1503',name:'a1503.pdf'});});
+  await page.waitForFunction(()=>!!document.querySelector('.pdf-page[data-p="1"] canvas')&&_pa&&_pa.id==='a1503',null,{timeout:15000});
+  await calme(page,200);
+  const r1=await page.evaluate(async()=>{const s=_pv.pages[0];annMode(true);annOutil('note');annNoteNeuve(s,[200,500]);await __acCalme(150);
+    const ecart=()=>{const n=_pa.nt.draft,p=annV(s.vp,n.r[2],n.r[3]),k=s.el.offsetWidth/s.vp.width,P=s.el.getBoundingClientRect(),E=s.el.querySelector('.pdf-annote').getBoundingClientRect();
+      return Math.round(Math.hypot(E.left-(P.left+p[0]*k),E.top-(P.top+p[1]*k)));};
+    const ici=()=>{const E=s.el.querySelector('.pdf-annote');return [E.offsetLeft,E.offsetTop];};
+    pdfZoom('in');pdfZoom('in');await __acCalme(250);const z=ici(),a=ecart();annNotePeins();const f=ici(),b=ecart();annNoteQuitte();   // f : posé à neuf, à cette échelle
+    const d=Math.hypot(z[0]-f[0],z[1]-f[1]);
+    annOutil('txt');annEdOuvre(s,100,600);const ta=_pa.ed.ta;ta.value='Dose';ta.dispatchEvent(new Event('input'));
+    const h=()=>ta.getBoundingClientRect().height/(s.el.getBoundingClientRect().width/s.vp.width);const h0=h();pdfZoom('out');await __acCalme(250);const h1=h();annEdFin(false);
+    return {d:Math.round(d),a,b,h0:+h0.toFixed(1),h1:+h1.toFixed(1)};});
+  t('A1503 · un zoom laisse le fil d’une note à sa pastille et le texte en cours à sa taille dans la page',
+    r1.d<=1&&Math.abs(r1.h0-r1.h1)<0.6,JSON.stringify(r1));
+  await page.evaluate(async()=>{pdfZoom('page');await __acCalme(150);annOutil('note');document.getElementById('pdfScroll').scrollTop=0;annNoteNeuve(_pv.pages[0],[300,330]);await __acCalme(200);});
+  await page.setViewportSize({width:390,height:460});await page.evaluate(()=>document.documentElement.style.setProperty('--vvh',innerHeight+'px'));await calme(page,400);
+  const r2=await page.evaluate(()=>{const a=document.activeElement,v=document.getElementById('pdfScroll').getBoundingClientRect(),r=a&&a.getBoundingClientRect();
+    return {foc:!!(a&&a.matches('[data-ntin]')),bas:r?Math.round(r.bottom):0,vue:Math.round(v.bottom)};});
+  t('A1503 · au téléphone, le clavier qui s’ouvre laisse le champ de la note au-dessus de lui',r2.foc&&r2.bas<=r2.vue,JSON.stringify(r2));
+  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{document.documentElement.style.removeProperty('--vvh');annNoteQuitte();});await calme(page,200);
+  const r3=await page.evaluate(()=>{const s=_pv.pages[0],c=[];for(let i=0;i<300;i++){const x={id:uid('an'),t:'pen',p:0,c:'rouge',w:1,at:Date.now(),ps:[[50,100+i,300,100+i]]};c.push({id:x.id,b:null,x});}
+    annCommit(c);annOutil('pen');const g=s.el.querySelector('.pdf-ann'),premier=g.firstElementChild;
+    _pa.drag={k:'pen',s,pid:7,pts:[0,0]};_pa.live={id:'lv',t:'pen',p:0,c:'bleu',w:1,ps:[[0,0,5,5]]};annPaint(s);const p2=g.firstElementChild;
+    for(let i=0;i<5;i++){_pa.live.ps=[[0,0,5+i,5+i]];annPaintLive(s);}
+    const garde=g.firstElementChild===p2,vifs=g.querySelectorAll('[data-live]').length,n=g.children.length;_pa.drag=null;_pa.live=null;annRepaint();
+    return {garde,vifs,n,remis:premier!==p2};});
+  t('A1503 · sur une page de 300 traits, un geste ne redessine que son tracé (les autres nœuds restent, un seul tracé vivant)',r3.garde&&r3.vifs===1&&r3.n===301,JSON.stringify(r3));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

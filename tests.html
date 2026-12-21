@@ -378,6 +378,21 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    ok('une signature sans tracé est refusée', !A.annSigNorm({ps:[],w:1,h:1}));
    eq('deux rectangles d’une même ligne : un quadrilatère', A.annLignes([[0,0,10,10],[12,1,30,10]]), [0,10,30,10,0,0,30,0]);
    eq('deux lignes : deux quadrilatères, de haut en bas', A.annLignes([[0,0,10,10],[0,20,10,30]]).length, 16);}
+  group('annotations des PDF : l’image écrite une fois (A1503)');
+  {const IM='data:image/png;base64,'+'A'.repeat(4000),st=A.annVide(),y={id:'im1',t:'img',p:0,c:'noir',w:1,at:1,r:[0,0,40,30],im:IM};
+   A.annDo(st,[{id:'im1',b:null,x:y}],1);
+   for(let i=0;i<50;i++){const a=st.a.im1;A.annDo(st,[{id:'im1',b:a,x:{...a,r:a.r.map(v=>v+1)}}],2+i);}
+   const out=A.annOut(st),js=JSON.stringify(out);
+   ok('cinquante déplacements : l’image écrite une seule fois', js.split(IM).length-1===1);
+   ok('l’état en mémoire garde ses images', st.h[10].c[0].x.im===IM);
+   const back=A.annNorm(JSON.parse(js));
+   eq('relu : toute l’histoire', back.h.length, 51);
+   ok('relu : chaque état d’histoire a son image', back.h.every(op=>op.c.every(e=>(!e.b||e.b.im===IM)&&(!e.x||e.x.im===IM))));
+   for(let i=0;i<51;i++)A.annUndo(back,100+i);
+   ok('tout annulé après relecture : l’image retirée, rétablie avec son image', !!back.a.im1.del&&(A.annRedo(back,200),back.a.im1.im===IM&&!back.a.im1.del));
+   eq('une image d’histoire sans annotation qui la porte reste refusée', A.annNorm({a:{},h:[{t:1,c:[{id:'zz',b:null,x:{id:'zz',t:'img',p:0,r:[0,0,1,1]}}]}]}).h.length, 0);
+   ok('annImSans : un geste sans image reste le même objet', (()=>{const op={t:1,c:[{id:'q',b:null,x:{id:'q',t:'pen'}}]};return A.annImSans(op,{})===op;})());
+   eq('annImRend laisse un geste malformé tel quel', A.annImRend({c:'x'},{}).c, 'x');}
   group('annotations des PDF : formes et redressement (A1496)');
   {const ok2=(v,w)=>JSON.stringify(v)===JSON.stringify(w);
    eq('un trait presque horizontal devient horizontal, à sa hauteur moyenne', A.annDroite([0,10,50,11,100,9,150,10],2), [0,10,150,10]);
