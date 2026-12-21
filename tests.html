@@ -372,6 +372,31 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    const rz=A.annRedim([0,0,100,50],[200,-100]);
    eq('agrandir garde la proportion', +((rz[2]-rz[0])/(rz[3]-rz[1])).toFixed(3), 2);
    eq('jamais moins de 12 points de haut', A.annRedim([0,0,100,50],[0,49])[3]-A.annRedim([0,0,100,50],[0,49])[1], 12);
+   // A1512 : redimensionner, nature par nature
+   eq('les poignées : coins et côtés d’un rectangle, deux bouts d’une flèche, quatre coins d’un tracé, rien pour une note',
+     [A.annPoignees({t:'rect',g:[0,0,100,50]},true).length,A.annPoignees({t:'rect',g:[0,0,100,50]},false).length,A.annPoignees({t:'arr',g:[0,0,10,10]}).map(p=>p.h).join(),
+      A.annPoignees({t:'pen',ps:[[0,0,30,40,60,10]]},true).length,A.annPoignees({t:'note',r:[0,0,18,18]}).length], [8,4,'a,b',4,0]);
+   eq('la boîte nue d’une forme tracée à l’envers est remise à l’endroit', A.annBoite({t:'rect',g:[100,50,0,0]}), [0,0,100,50]);
+   eq('un rectangle tiré par son coin haut-droit : libre', A.annRedimX({t:'rect',g:[0,0,100,50]},'ne',[150,90]).g, [0,0,150,90]);
+   eq('… par son côté droit : la largeur seule', A.annRedimX({t:'rect',g:[0,0,100,50]},'e',[130,999]).g, [0,0,130,50]);
+   eq('… avec Maj : la proportion', A.annRedimX({t:'rect',g:[0,0,100,50]},'se',[200,-10],true).g, [0,-42,184,50]);
+   eq('… jamais retourné : 4 points au moins', A.annRedimX({t:'ell',g:[0,0,100,50]},'w',[300,0]).g, [96,0,100,50]);
+   eq('une flèche tirée par son bout : l’autre bout ne bouge pas', A.annRedimX({t:'arr',g:[0,0,10,10]},'b',[40,20]).g, [0,0,40,20]);
+   eq('… avec Maj : à 45° près', A.annRedimX({t:'line',g:[0,0,10,0]},'b',[50,2],true).g, [0,0,50.04,0]);
+   const tr=A.annRedimX({t:'pen',w:1,ps:[[0,0,100,50]]},'nw',[-100,100]);
+   eq('un tracé tiré par un coin grandit d’un bloc, ancré au coin opposé, son épaisseur gardée', [tr.ps,tr.w], [[[-100,0,100,100]],1]);
+   const tx=A.annRedimX({t:'txt',pt:14,w:1,r:[0,0,100,20],tx:'a'},'se',[150,-10]);
+   eq('un texte tiré par son coin change de corps, au cran le plus proche', [tx.pt,tx.w,tx.r], [20,2,[0,-8.57,142.86,20]]);
+   eq('l’étiquette : le corps, la mesure, la proportion', [A.annRzMot({t:'txt',pt:14,r:[0,0,1,1]},tx),A.annRzMot({t:'rect',g:[0,0,72,36]},{t:'rect',g:[0,0,144,72]}),
+     A.annRzMot({t:'pen',w:1,ps:[[0,0,100,50]]},tr)], ['20\u00a0pt','51\u00a0×\u00a025\u00a0mm','200\u00a0%']);
+   eq('au bord d’un mot', [A.annMot('abc def',5,false),A.annMot('abc def',5,true),A.annMot('abc def',3,false)], [4,7,0]);
+   const RN=[{x:0,y:100,w:100,h:10,n:10,str:'abcd efgh '},{x:0,y:80,w:100,h:10,n:10,str:'ijkl mnop '}],FR=(i,k)=>k/RN[i].n;
+   const hl={t:'hl',q:[50,109.2,90,109.2,50,97.8,90,97.8]};
+   eq('un surlignage retrouve ses deux bouts sur le texte', A.annBouts(RN,FR,hl.q), {a:{i:0,k:5},b:{i:0,k:9}});
+   ok('… et aucun sur une page sans texte', !A.annBouts([],FR,hl.q));
+   const et=A.annEtendre(RN,FR,hl,A.annBouts(RN,FR,hl.q),'b',[22,84]);
+   eq('sa fin tirée sur la ligne suivante s’arrête au bout du mot, et le passage suit', [et.q.length,et.qt], [16,'efgh ijkl']);
+   eq('son début tiré en arrière part du début du mot', A.annEtendre(RN,FR,hl,A.annBouts(RN,FR,hl.q),'a',[22,104]).qt, 'abcd efgh');
    eq('une boîte qui déborde revient dans la page', A.annDans([580,-10,620,20],600,800), [560,0,600,30]);
    const sig=A.annSigNorm({ps:[[0,0,100,50]],w:100,h:50});
    eq('la signature posée : y retourné, à la largeur voulue', A.annSigPs(sig,10,200,50), [[10,200,60,175]]);
