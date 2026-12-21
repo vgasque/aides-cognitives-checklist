@@ -338,13 +338,25 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('tiré à l’envers : le même texte', A.annQuads(runs,{i:1,k:2},{i:0,k:3},fr), A.annQuads(runs,{i:0,k:3},{i:1,k:2},fr));
    eq('rien entre deux points confondus', A.annQuads(runs,{i:0,k:3},{i:0,k:3},fr), []);
    eq('tracé simplifié, extrémités gardées', A.annSimplifie([0,0,0.1,0,0.2,0,5,0,5.1,0],1), [0,0,5,0,5.1,0]);
-   const ex=A.annPdfjs([hl,ink,{id:'u',t:'ul',p:1,c:'rouge',w:1,at:1,q:[10,20,50,20,10,10,50,10]},{id:'t',t:'txt',p:0,c:'noir',w:0,at:1,r:[0,0,40,12],s:'Dose'}],'vg');
+   const ex=A.annPdfjs([hl,ink,{id:'u',t:'ul',p:1,c:'rouge',w:1,at:1,q:[10,20,50,20,10,10,50,10]},{id:'t',t:'txt',p:0,c:'noir',w:0,at:1,r:[0,0,40,12],tx:'Dose'}],'vg');
    eq('écriture pdf.js : surlignage, trait, souligné en trait, texte', ex.map(x=>x.annotationType), [9,15,15,3]);
    eq('le surlignage garde ses quadrilatères', ex[0].quadPoints, hl.q);
    eq('le trait : liste de points PDF', ex[1].paths.points, [[0,0,100,0]]);
    eq('couleur en RVB 0-255', ex[1].color, [224,49,49]);
    eq('auteur écrit dans le PDF', ex[3].user, 'vg');
    ok('nom du fichier : dit qu’il est annoté', /^Reco \(annoté \d{4}-\d{2}-\d{2}\)\.pdf$/.test(A.annDlName('Reco.pdf')));}
+  group('annotations des PDF : le texte d’une annotation « Texte » n’est plus sa portée (A1495)');
+  {const role=l=>({'lib-e':'editor'})[l]||null;
+   const vieux=A.annClean({id:'t1',t:'txt',p:0,c:'rouge',w:1,at:1,r:[0,0,40,12],s:'Vu'});
+   ok('une annotation « Texte » d’avant se relit : son ancien champ est son texte, sans portée', vieux.tx==='Vu'&&!('s' in vieux));
+   const neuf=A.annClean({id:'t2',t:'txt',p:0,c:'rouge',w:1,at:1,r:[0,0,40,12],tx:'À aligner',s:'lib-e',by:'me'});
+   ok('posée pour la bibliothèque : elle garde sa portée ET son texte', neuf.s==='lib-e'&&neuf.tx==='À aligner');
+   const e=A.annVide();e.a.t2=neuf;e.d.t2=7;const P=A.annEnvoi(e,'att1','me',role);
+   ok('elle part, son texte dans la ligne', P.rows.length===1&&P.rows[0].data.tx==='À aligner'&&P.rows[0].library_id==='lib-e');
+   const f=A.annVide();A.annFusion(f,[{id:'t2',lib:'lib-e',owner:'u2',author:'m@x.fr',at:9,data:P.rows[0].data}]);
+   ok('… et arrive chez un collègue avec son texte et sa portée', f.a.t2&&f.a.t2.tx==='À aligner'&&f.a.t2.s==='lib-e');
+   const g=A.annVide();A.annFusion(g,[{id:'t3',lib:null,owner:'me',at:9,data:{t:'txt',p:0,c:'noir',w:0,at:1,r:[0,0,4,4],tx:'Note'}}]);
+   ok('« pour moi » aussi : la synchro ne perd plus le texte', g.a.t3&&g.a.t3.tx==='Note');}
   group('annotations des PDF : pour moi, pour la bibliothèque, synchro (A1492)');
   {const hl={id:'a1',t:'hl',p:0,c:'jaune',w:1,at:1,q:[10,20,50,20,10,10,50,10]};
    const role=l=>({'lib-e':'editor','lib-a':'admin','lib-v':'viewer'})[l]||null;

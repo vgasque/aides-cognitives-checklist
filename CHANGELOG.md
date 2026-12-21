@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## [6.58.1] — 2026-12-21
+Correctif du lot 2 des annotations (A1495, `docs/decisions/lot-v6-58-1.md`). Rien à faire sur le serveur.
+
+- **Une annotation « Texte » garde sa portée et se synchronise** : son texte s'écrivait dans le champ de la portée.
+  Posée pour la bibliothèque, elle devenait « pour moi » et ne partait jamais ; arrivée du serveur, elle perdait son
+  texte. Le texte s'écrit désormais `tx` ; une annotation « Texte » d'avant se relit en place, pour soi.
+- **Témoins** : `tests.html` (groupe « A1495 », 5 contrôles) ; `audit-doctrine`, section « A1492 » (un texte tapé pour la
+  bibliothèque part avec son texte — vu rouge le correctif retiré).
+
 ## [6.58.0] — 2026-12-21
 Les annotations des PDF se synchronisent : chacune est **pour moi** ou **pour la bibliothèque** (A1492-A1494,
 `docs/decisions/lot-v6-58.md`). Deuxième des trois lots. **Serveur à rejouer** : `supabase/schema.sql` (nouvelle table
@@ -320,16 +329,3 @@ le modèle ; rien de nouveau ne traverse le réseau (règle 15 inchangée).
   bureau, `migrate` rejoué au hasard, environ 20 000 touchers au hasard.
 - **Vérifications** : `npm run check`, `npm test` (Chromium ; WebKit non installé ici, joué par la CI) et passe d'audit
   complète.
-
-## [6.48.1] — 2026-12-18
-Les régressions de la v6.48 signalées sur l'app publiée — « du contenu plus large que le reste et des boutons mal
-placés » —, retrouvées en comparant 18 écrans en v6.47 et en v6.48 au téléphone, sur tablette et au bureau (A1461,
-`docs/decisions/lot-v6-48-1.md`). Rien à faire sur le serveur ; rien ne change dans le modèle.
-
-- **Le champ de recherche** ne dépasse plus la page qu'il coiffe : au bureau, sans « Créer » (Suivi, Sessions, Moi,
-  Administration), il s'arrête au bord de la page au lieu de courir sur toute la colonne.
-- **« adulte · à relire »** : le point de séparation reprend sa place au milieu de son écart, il ne colle plus au mot
-  d'avant.
-- **Le contenu rédigé vide** d'un protocole : « Écrire le contenu » et « Coller du Markdown… » partent du bord gauche
-  de la carte, alignés sur les champs d'Identité, au lieu d'être centrés.
-- Un témoin d'audit nouveau (« A1461 ») garde les trois.

@@ -21106,6 +21106,17 @@ await sec('A1492 · annotations synchronisées : pour moi ou pour la bibliothèq
     JSON.stringify({envoi,sales:r2.sales}));
   t('A1492 · l’annotation d’un collègue arrive, dessinée ; sa bulle dit « Bibliothèque · de marie.durand », sans couleur ni « Supprimer » (un éditeur ne touche que les siennes)',
     r2.u2&&r2.u2.s==='lib-1'&&r2.u2.by==='u2'&&r2.dessine&&/Bibliothèque · de marie\.durand/.test(r2.pop)&&r2.couleurs===0&&!r2.suppr&&!r2.barreCouleurs,JSON.stringify(r2));
+  /* A1495 : un texte posé pour la bibliothèque garde sa portée ET son texte, et part (aux v6.57-v6.58 son texte
+     s'écrivait dans le champ de la portée : il restait sur l'appareil, « pour moi »). */
+  await page.evaluate(()=>{annScChoisir('l');_pa.sel=null;annOutil('txt');});
+  {const a=P(100,350);await page.mouse.click(a[0],a[1]);}await calme(page,200);
+  await page.keyboard.type('À aligner');await page.keyboard.press('Control+Enter');await calme(page,200);
+  const r2t=await page.evaluate(async()=>{const x=annVives(_pa.st).find(y=>y.t==='txt');await Sync._syncAnn();await __acCalme(200);
+    return {x:x?{s:x.s,tx:x.tx}:null,dessine:!!x&&/À aligner/.test((document.querySelector('.pdf-ann [data-anid="'+x.id+'"]')||{}).textContent||''),sales:Object.keys(_pa.st.d).length};});
+  const pt=srv.posts.find(r=>r.data&&r.data.t==='txt');
+  t('A1495 · un texte posé pour la bibliothèque garde sa portée et son texte, dessiné ; il part, son texte dans la ligne',
+    r2t.x&&r2t.x.s==='lib-1'&&r2t.x.tx==='À aligner'&&r2t.dessine&&r2t.sales===0&&!!pt&&pt.library_id==='lib-1'&&pt.data.tx==='À aligner'&&!('s' in pt.data),
+    JSON.stringify({r2t,pt}));
   // Lecteur : le choix disparaît, tout ce qu'il pose est pour lui.
   const r3=await page.evaluate(async()=>{myLibraries.forEach(l=>{if(l.id==='lib-1')l.role='viewer';});_pa.sel=null;annOutil('pen');annBarSync();
     return {cache:document.querySelector('[data-ansc]').hidden,portee:annPortee()};});

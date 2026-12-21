@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Rxbleyhr+Nns/BzNtGbeAAkyodqx86HPgbMZV+StQRU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-O94zU36kLTsIqgeYqill/M5fW7c3c5HN0GcWE6EP6cg='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -13639,7 +13639,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.58.0';
+const APP_VERSION='6.58.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -42490,12 +42490,16 @@ function annClean(x){
   if(annTs(x.del)&&x.del)o.del=x.del;
   if(typeof x.by==='string'&&x.by)o.by=sstr(x.by,64);
   // A1492 : la bibliothèque à qui l'annotation va (absente = « pour moi ») et l'adresse de qui l'a posée, écrite par le serveur.
-  if(typeof x.s==='string'&&SAFE_ID.test(x.s)&&!badKey(x.s))o.s=x.s;
+  /* A1495 : le texte d'une annotation « Texte » s'écrit `tx`. Il s'écrivait `s` aux v6.57-v6.58, le nom même de la
+     portée (A1492) : un texte posé pour la bibliothèque perdait sa portée, et ne partait jamais. Une annotation « Texte »
+     sans `tx` est donc d'avant : son `s` est son texte, et elle n'a pas de portée (aucune n'a pu en garder une). */
+  const vieuxTx=x.t==='txt'&&!annHas(x,'tx');
+  if(!vieuxTx&&typeof x.s==='string'&&SAFE_ID.test(x.s)&&!badKey(x.s))o.s=x.s;
   if(o.s&&typeof x.au==='string'&&x.au)o.au=sstr(x.au,160);
   if(x.t==='hl'||x.t==='ul'||x.t==='st'){const q=annNums(x.q,4000);if(!q||!q.length||q.length%8)return null;o.q=q;}
   else if(x.t==='pen'||x.t==='mk'){if(!Array.isArray(x.ps)||!x.ps.length||x.ps.length>100)return null;
     const ps=[];for(const l of x.ps){const n=annNums(l,20000);if(!n||n.length<2||n.length%2)return null;ps.push(n);}o.ps=ps;}
-  else{const r=annNums(x.r,4);if(!r||r.length!==4)return null;o.r=r;o.s=sstr(x.s,2000);if(!o.s.trim())return null;}
+  else{const r=annNums(x.r,4);if(!r||r.length!==4)return null;o.r=r;o.tx=sstr(vieuxTx?x.s:x.tx,2000);if(!o.tx.trim())return null;}
   return o;}
 /* A1492 — `d` : ce qui attend d'être envoyé, l'heure du geste par annotation (« sale ») ; `sc` : à qui va ce qu'on pose
    dans CE document, retenu par document et par appareil ('m' = pour moi ; absent = la bibliothèque du document). */
@@ -42627,7 +42631,7 @@ function annPdfjs(list,user){const out=[];
       for(let i=0;i<q.length;i+=8){const yb=q[i+5],yt=q[i+1],y=x.t==='ul'?yb+(yt-yb)*0.06:yb+(yt-yb)*0.45;h=Math.max(h,yt-yb);ps.push([q[i+4],y,q[i+6],y]);}
       out.push({...base,...annInk(ps),annotationType:15,thickness:Math.max(0.8,h*0.07),opacity:1});}
     else if(x.t==='pen'||x.t==='mk')out.push({...base,...annInk(x.ps),annotationType:15,thickness:annLarg(x),opacity:x.t==='mk'?0.35:1});
-    else if(x.t==='txt')out.push({...base,annotationType:3,fontSize:ANN_FS[x.w],value:x.s,rect:x.r.slice()});}
+    else if(x.t==='txt')out.push({...base,annotationType:3,fontSize:ANN_FS[x.w],value:x.tx,rect:x.r.slice()});}
   return out;}
 const annDlName=n=>attDlName(n).replace(/\.pdf$/i,'')+' (annoté '+iaJour()+').pdf';
 async function annExporter(buf,list){const lib=await pdfLib();
@@ -42680,7 +42684,7 @@ function annNode(x,vp,sel){const g=annEl('g',{'data-anid':x.id}),col=ANN_COUL[x.
       else{for(let i=1;i<P.length-1;i++){const m=[(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2];d+=' Q'+P[i].join(' ')+' '+m.join(' ');}d+=' L'+P[P.length-1].join(' ');}
       g.appendChild(annEl('path',{d,fill:'none',stroke:col,'stroke-width':annLarg(x),'stroke-linecap':'round','stroke-linejoin':'round',class:x.t==='mk'?'ann-mk':'ann-pen'}));}}
   else if(x.r){const fs=ANN_FS[x.w],tl=annV(vp,x.r[0],x.r[3]),t=annEl('text',{x:tl[0]+2,y:tl[1]+2+fs*0.9,fill:col,'font-size':fs,class:'ann-t'});
-    String(x.s).split('\n').forEach((l,i)=>{const s=annEl('tspan',{x:tl[0]+2,dy:i?fs*1.2:0});s.textContent=l||' ';t.appendChild(s);});g.appendChild(t);}
+    String(x.tx).split('\n').forEach((l,i)=>{const s=annEl('tspan',{x:tl[0]+2,dy:i?fs*1.2:0});s.textContent=l||' ';t.appendChild(s);});g.appendChild(t);}
   if(sel){const b=annBox(x),p0=annV(vp,b[0],b[3]),p1=annV(vp,b[2],b[1]),m=3;
     g.appendChild(annEl('rect',{x:Math.min(p0[0],p1[0])-m,y:Math.min(p0[1],p1[1])-m,width:Math.abs(p1[0]-p0[0])+2*m,height:Math.abs(p1[1]-p0[1])+2*m,class:'ann-selb'}));}
   return g;}
@@ -42761,7 +42765,7 @@ function annCouleur(c){if(!_pa)return;const x=_pa.sel&&_pa.st.a[_pa.sel];
   if(x&&!x.del){if(!annDroitDe(x).mod)return;if(x.c!==c)annCommit([{id:x.id,b:x,x:{...x,c}}]);return;}
   _pa.cs[_pa.tool]=c;annPrefSave();annBarSync();}
 function annEpais(w){if(!_pa)return;const x=_pa.sel&&_pa.st.a[_pa.sel];
-  if(x&&!x.del&&['pen','mk','txt'].includes(x.t)){if(!annDroitDe(x).mod)return;if(x.w!==w){const n={...x,w};if(x.t==='txt')n.r=annTxtRect(x.r[0],x.r[3],x.s,w);annCommit([{id:x.id,b:x,x:n}]);}return;}
+  if(x&&!x.del&&['pen','mk','txt'].includes(x.t)){if(!annDroitDe(x).mod)return;if(x.w!==w){const n={...x,w};if(x.t==='txt')n.r=annTxtRect(x.r[0],x.r[3],x.tx,w);annCommit([{id:x.id,b:x,x:n}]);}return;}
   _pa.w=w;annPrefSave();annBarSync();}
 function annSuppr(){if(!_pa||!_pa.sel)return;const x=_pa.st.a[_pa.sel];if(!x||x.del)return;const D=annDroitDe(x);if(!D.sup)return;_pa.sel=null;
   if(!D.mod){annCommit([{id:x.id,b:x,x:null}],true);toast('Annotation de '+annQui(x)+' supprimée pour la bibliothèque.',4000);return;}
@@ -42842,7 +42846,7 @@ function annTxtRect(x,top,s,w){const fs=ANN_FS[w],L=String(s).split('\n');
   return [x,top-(L.length*fs*1.2+4),x+lw*1.08+6,top];}
 function annEdOuvre(s,x,top,old){annEdFin(true);if(!_pa)return;
   const w=old?old.w:_pa.w,c=old?old.c:_pa.cs.txt,k=s.el.offsetWidth/s.vp.width,p=annV(s.vp,x,top);
-  const ta=document.createElement('textarea');ta.className='pdf-antx';ta.rows=1;ta.value=old?old.s:'';
+  const ta=document.createElement('textarea');ta.className='pdf-antx';ta.rows=1;ta.value=old?old.tx:'';
   ta.setAttribute('aria-label','Texte de l’annotation');
   ta.style.left=pdfPct(p[0],s.vp.width);ta.style.top=pdfPct(p[1],s.vp.height);
   ta.style.transform='scale('+(ANN_FS[w]*k/16)+')';ta.style.color=ANN_COUL[c];   // règle 9 : 16 px réels (Safari ne zoome pas au focus), ramenés à la taille du texte par l'échelle
@@ -42858,9 +42862,9 @@ function annEdOuvre(s,x,top,old){annEdFin(true);if(!_pa)return;
   fit();ta.focus({preventScroll:true});}
 function annEdFin(garder){if(!_pa||!_pa.ed)return;const {ta,s,x,top,old,w,c}=_pa.ed;_pa.ed=null;
   const v=sstr(ta.value,2000).replace(/\s+$/,'');ta.remove();
-  if(!garder||(old&&v===old.s)){annRepaint();return;}
+  if(!garder||(old&&v===old.tx)){annRepaint();return;}
   if(!v.trim()){if(old)annCommit([{id:old.id,b:old,x:null}]);else annRepaint();return;}
-  const n=old?{...old,s:v,r:annTxtRect(x,top,v,w)}:{id:uid('an'),t:'txt',p:+s.el.dataset.p-1,c,w,at:Date.now(),by:annBy(),...annS(),r:annTxtRect(x,top,v,w),s:v};
+  const n=old?{...old,tx:v,r:annTxtRect(x,top,v,w)}:{id:uid('an'),t:'txt',p:+s.el.dataset.p-1,c,w,at:Date.now(),by:annBy(),...annS(),r:annTxtRect(x,top,v,w),tx:v};
   annCommit([{id:n.id,b:old||null,x:n}]);}
 const annBy=()=>{const u=Auth.signedIn()&&Auth.user();return u&&u.id?sstr(u.id,64):'';};
 
