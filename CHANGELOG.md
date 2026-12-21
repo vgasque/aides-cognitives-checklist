@@ -1,16 +1,12 @@
 # Journal des modifications
 
 ## [6.63.1] — 2026-12-21
-« Ma signature » au téléphone. Rien à rejouer sur le serveur.
+L'étiquette « IA » d'« Apprendre » porte l'étoile de l'IA, celle des portes « Créer avec votre IA » et « Faire relire
+par l'IA » (A1510, `docs/decisions/lot-v6-63-1.md`). Rien à faire sur le serveur, rien ne change dans le modèle.
 
-- **Tracer sa signature de haut en bas ne déplace plus la fenêtre** : le cadre de signature garde le doigt, seule la tête
-  de la feuille la tire vers le bas.
-- **La croix ferme « Ma signature »**, comme Échap et le retour système, sans rien enregistrer : c'était la seule fenêtre
-  de l'application dont la croix n'était reliée à rien. Un contrôle de l'audit vérifie désormais que toute croix de
-  fenêtre l'est.
-- **Décision** : A1510 (`docs/decisions/lot-v6-63-1.md`).
-- **Vérifié** : 2 527 tests (Chromium), 36 garde-fous, audit complet ; simulation iPhone 390 px au toucher.
-  **Non vérifié** : WebKit (la CI le joue), un iPhone réel.
+- **L'étoile** (`sparkles`, 12 px) devant « IA » sur la rangée « Questions de votre IA », chaque cas de la semaine et
+  « Un autre cas clinique ». L'étiquette reste grise.
+- **Témoin** (`audit-doctrine`) : l'étiquette porte son étoile.
 
 ## [6.63.0] — 2026-12-21
 Retours sur les annotations des PDF, à l'usage sur iPhone. **Serveur à rejouer** (`supabase/schema.sql`) pour que les

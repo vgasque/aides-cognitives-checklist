@@ -14615,7 +14615,7 @@ await sec('A951 A953 A1484 · « Apprendre » : la façon sur la révision, deux
     o.titre=(V.querySelector('.su-sub')||{}).textContent||'';o.suj=String(apprSujet().title||'').trim();
     o.rangs=[...V.querySelectorAll('[data-apstart]')].map(b=>b.dataset.apm+':'+[...b.querySelector('.su-l').childNodes].filter(x=>!(x.classList&&x.classList.contains('ap-ia'))).map(x=>x.textContent).join(''));
     // A1485 : l'étiquette « IA » sur ce qui passe par votre IA (rangée « ia », cas), jamais sur « Exercices du texte »
-    o.tags=[...V.querySelectorAll('[data-apstart],[data-apsem],[data-apcasm]')].map(b=>(b.dataset.apm||(b.matches('[data-apsem]')?'sem':'casm'))+':'+!!b.querySelector('.su-l>.ap-ia')).join('|');
+    o.tags=[...V.querySelectorAll('[data-apstart],[data-apsem],[data-apcasm]')].map(b=>(b.dataset.apm||(b.matches('[data-apsem]')?'sem':'casm'))+':'+!!b.querySelector('.su-l>.ap-ia>svg')).join('|');   // A1510 : l'étoile de l'IA dans l'étiquette
     o.cas=!!V.querySelector('[data-apsem],[data-apcasm]');   // la façon retenue est « sans » : les cas restent (amende A878)
     const r0=y('[data-apm="sans"]');appr.mode='ia';apprSave();apprRepaint();await __acCalme(200);o.immobile=Math.abs(y('[data-apm="sans"]')-r0)<=1;
     // la feuille : « Sans IA · Avec votre IA » en tête, retenu, et le compte des rangées réécrit sur place
@@ -14628,7 +14628,7 @@ await sec('A951 A953 A1484 · « Apprendre » : la façon sur la révision, deux
     !a.seg&&a.titre==='Cette semaine · '+a.suj&&a.rangs.length===2&&/^ia:Questions (de votre IA|ouvertes)$/.test(a.rangs[0])&&a.rangs[1]==='sans:Exercices du texte'&&a.immobile,JSON.stringify(a));
   t('A1484 · les cas ne dépendent plus d’un mode de la page (façon « sans IA » retenue, ils restent) ; la feuille choisit « Sans IA · Avec votre IA » en tête, réécrit le compte sur place et reste ouverte',
     a.cas&&a.fseg==='Sans IA|Avec votre IA*'&&/question/.test(a.s1)&&/exercice/.test(a.s2)&&a.ouverte,JSON.stringify(a));
-  t('A1485 · l’étiquette « IA » sur la rangée « avec votre IA » et sur chaque cas, jamais sur « Exercices du texte »',
+  t('A1485 A1510 · l’étiquette « IA », avec son étoile, sur la rangée « avec votre IA » et sur chaque cas, jamais sur « Exercices du texte »',
     /^ia:true\|sans:false(\|sem:true)*\|casm:true$/.test(a.tags),JSON.stringify(a));
   t('A951 · ouverte au clavier, la page met le focus sur la première révision (« Cette semaine ») ; au doigt, sur son titre (A492)',a.focus&&a.titre0,JSON.stringify(a));
   // A953 — l'étape à deux colonnes : le terme, la flèche, le champ à sa droite.
@@ -21545,13 +21545,13 @@ await sec('A1509 · le texte qu’on écrit se règle, on se répond à soi-mêm
   await page.evaluate(()=>closePdfViewer());
   await page.close();
 });
-/* A1510 — « MA SIGNATURE » AU TÉLÉPHONE (lot-v6-63-1.md) : tracer de haut en bas ne tire plus la feuille, la croix ferme. */
-await sec('A1510 · « Ma signature » : le tracé ne tire pas la feuille, la croix ferme ; toute croix de fenêtre est câblée', async () => {
+/* A1511 — « MA SIGNATURE » AU TÉLÉPHONE (lot-v6-63-2.md) : tracer de haut en bas ne tire plus la feuille, la croix ferme. */
+await sec('A1511 · « Ma signature » : le tracé ne tire pas la feuille, la croix ferme ; toute croix de fenêtre est câblée', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});let pe=0;page.on('pageerror',e=>{pe++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
   // Le témoin général : une ✕ sans écouteur ne ferme rien (c'était le cas de la seule `#annSigModal`).
   const muettes=await page.evaluate(()=>[...document.querySelectorAll('.ai-modal')].filter(m=>{const x=m.querySelector(':scope>.ai-card>.ai-top .ai-x');return x&&!x.onclick;}).map(m=>m.id));
-  t('A1510 · chaque fenêtre dont la tête porte une ✕ la relie à sa fermeture',muettes.length===0,JSON.stringify(muettes));
+  t('A1511 · chaque fenêtre dont la tête porte une ✕ la relie à sa fermeture',muettes.length===0,JSON.stringify(muettes));
   await page.evaluate(()=>{localStorage.removeItem(spaceKey('ac-ann-sig'));annSigOuvre();});await calme(page,300);
   // Un trait de haut en bas, au doigt, dans le cadre : touchstart/touchmove sur le canevas (le geste de la feuille écoute la carte).
   const r1=await page.evaluate(async()=>{const cv=document.getElementById('annSigPad'),card=cv.closest('.ai-card'),r=cv.getBoundingClientRect();
@@ -21560,14 +21560,14 @@ await sec('A1510 · « Ma signature » : le tracé ne tire pas la feuille, la cr
     ev('touchstart',r.top+10);let pire='';for(let y=r.top+20;y<=r.top+170;y+=15){ev('touchmove',y);if(card.style.translate)pire=card.style.translate;}
     ev('touchend',r.top+170);await __acCalme(200);
     return {translate:pire,ouverte:document.getElementById('annSigModal').classList.contains('on')};});
-  t('A1510 · un trait de haut en bas dans le cadre ne déplace pas la feuille et ne la ferme pas',!r1.translate&&r1.ouverte,JSON.stringify(r1));
+  t('A1511 · un trait de haut en bas dans le cadre ne déplace pas la feuille et ne la ferme pas',!r1.translate&&r1.ouverte,JSON.stringify(r1));
   await page.tap('#annSigModal .ai-x');await calme(page,250);
   const r2=await page.evaluate(()=>({ouverte:document.getElementById('annSigModal').classList.contains('on'),sig:!!_sig,gardee:!!localStorage.getItem(spaceKey('ac-ann-sig'))}));
-  t('A1510 · la croix ferme « Ma signature » sans rien enregistrer',!r2.ouverte&&!r2.sig&&!r2.gardee,JSON.stringify(r2));
+  t('A1511 · la croix ferme « Ma signature » sans rien enregistrer',!r2.ouverte&&!r2.sig&&!r2.gardee,JSON.stringify(r2));
   await page.evaluate(()=>annSigOuvre());await calme(page,250);await page.keyboard.press('Escape');await calme(page,250);
   const r3=await page.evaluate(()=>document.getElementById('annSigModal').classList.contains('on'));
-  t('A1510 · Échap ferme aussi « Ma signature »',!r3,String(r3));
-  t('A1510 · aucune erreur de page',pe===0,String(pe));
+  t('A1511 · Échap ferme aussi « Ma signature »',!r3,String(r3));
+  t('A1511 · aucune erreur de page',pe===0,String(pe));
   await page.close();
 });
 /* A1506-A1507 — CHASSE AUX BUGS DU 21/12/2026 (lot-v6-56-2.md). Deux défauts du clavier, au bureau. */
