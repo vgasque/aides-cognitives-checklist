@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-6FSHTU4yaWMiTKu1JR87uPPHCpWNUVvkVAcUH0FPLhM='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-6UoE6MgJ3rq3ES0Vf8ULDC0y0j2iHCYgSOGDXYvI4Lg='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -4050,7 +4050,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   @media (pointer:coarse){.ap-in,.ap-ta{font-size:16px}}
   .ap-in:focus-visible,.ap-ta:focus-visible,.ap-hand:focus-visible,.vi-nav:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   /* A1485 : l'étiquette « IA » d'une rangée qui passe par votre IA (planche C de l'audit A1484) — grise, c'est une provenance, pas une action (règle 8) */
-  .ap-ia{display:inline-block;margin-left:6px;padding:0 6px;border-radius:var(--tag-r);background:var(--amb-2);color:var(--ink-2);font-size:var(--t-cap);font-weight:var(--tag-fw);line-height:1.45;vertical-align:1px;white-space:nowrap}
+  .ap-ia{display:inline-flex;align-items:center;gap:2px;margin-left:6px;padding:0 6px 0 4px;border-radius:var(--tag-r);background:var(--amb-2);color:var(--ink-2);font-size:var(--t-cap);font-weight:var(--tag-fw);line-height:1.45;vertical-align:1px;white-space:nowrap}
   .ap-val{white-space:nowrap}.ap-val.ok,.ap-ok{color:var(--ok);font-weight:700}.ap-val.ko{color:var(--warn)}
   .ap-rev:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   .ap-av{margin:8px 0 0;font-size:var(--t-item);line-height:1.45;color:var(--ink-2);overflow-wrap:anywhere}                                                          
@@ -13733,7 +13733,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.63.0';
+const APP_VERSION='6.63.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -17968,7 +17968,7 @@ function apprExoHtml(x){const st=_ap.st,ctx=x.ctx?`<div class="su-s">${esc(x.ctx
 /* A866 — LA PAGE, AU DESSIN DE LA MAQUETTE : le mode (si la relecture par IA est activée), « Cette semaine », puis une
    carte à trois rangées — réviser un autre élément, un cas clinique, mes séances. Une phrase au pied. */
 /* A1485 : une rangée qui passe par votre IA porte l'étiquette « IA » (planche C) ; le lecteur d'écran entend « passe par votre IA » */
-const apprIaTag='<span class="ap-ia" role="img" aria-label="passe par votre IA">IA</span>';
+const apprIaTag=()=>'<span class="ap-ia" role="img" aria-label="passe par votre IA">'+uiIcon('sparkles',12)+'IA</span>';   // A1510 : l'étoile de l'IA, celle des portes « Créer avec votre IA », « Faire relire par l'IA »
 function apprViewHtml(){
   if(apprLive())return `<div class="empty"><b>Une session est en cours</b>La révision reprend quand elle est terminée.</div>`;
   if(_ap.v==='run'){const x=_ap.exos[_ap.i],e=suiviEnt(_ap.el);if(!x||(!e&&!x.libre)){_ap.v='home';return apprViewHtml();}
@@ -18012,7 +18012,7 @@ function apprViewHtml(){
   const nTxt=suj?Math.min(8,apprExosDe(suj).length):0,nLib=suj?Math.min(4,apprExosDe(suj).filter(x=>x.k==='libre').length):0,quiz=iaSrvOn()&&iaCan('quiz'),
     deux=!!suj&&iaCan('relire')&&entIaOk(suj)&&(quiz||nLib>0),rev=h?' · révisé le '+suiviDay(h.at):'',
     rang=(m,l,sub,f)=>`<button type="button" class="vi-row vi-nav" data-apstart="${esc(suj.id)}" data-apm="${m}"${f?' data-dlgfocus':''}><span class="vi-t"><span class="su-l">${l}</span><span class="su-s">${sub}${rev}</span></span>${chev}</button>`,
-    titre=suj?esc(String(suj.title||'').trim()||'Sans titre'):'',iaT=apprIaTag;
+    titre=suj?esc(String(suj.title||'').trim()||'Sans titre'):'',iaT=apprIaTag();
   return (!suj?'':deux?`<div class="su-sub">Cette semaine · ${titre}</div><div class="vi-card">`
       +rang('ia',(quiz?'Questions de votre IA':'Questions ouvertes')+iaT,quiz?'réponse libre, relue par votre IA':nb(nLib,'question')+', réponse relue par votre IA',true)
       +rang('sans','Exercices du texte',nb(nTxt,'exercice')+', corrigés à la lettre',false)+`</div>`
