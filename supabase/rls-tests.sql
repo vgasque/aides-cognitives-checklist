@@ -472,6 +472,25 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub',erin,'role','authenticated')::text, true);
   set local role authenticated;
 
+  -- 8.4quinquies A1509 — ON SE RÉPOND À SOI-MÊME : une note « pour moi » reçoit la réponse « pour moi » de son auteur,
+  -- jamais celle d'un autre compte (qui ne la voit pas), ni sur un autre document.
+  insert into public.pdf_annotations(id,library_id,att_id,data) values ('mn-erin',null,'a-doc','{"t":"note","p":0,"tx":"À revoir"}');
+  insert into public.pdf_annotations(id,library_id,att_id,data) values ('rp-erin',null,'a-doc','{"t":"rep","p":0,"pa":"mn-erin","tx":"Revu"}');
+  begin
+    insert into public.pdf_annotations(id,library_id,att_id,data) values ('rp-erin2',null,'autre-doc','{"t":"rep","p":0,"pa":"mn-erin","tx":"x"}');
+    raise exception 'ÉCHEC 8.4quinquies : une réponse « pour moi » a été rattachée à la note d''un autre document';
+  exception when check_violation then null; end;
+  perform set_config('request.jwt.claims', json_build_object('sub',frank,'role','authenticated')::text, true);
+  begin
+    insert into public.pdf_annotations(id,library_id,att_id,data) values ('rp-fx',null,'a-doc','{"t":"rep","p":0,"pa":"mn-erin","tx":"x"}');
+    raise exception 'ÉCHEC 8.4quinquies : un autre compte a répondu à une note « pour moi »';
+  exception when check_violation or insufficient_privilege then null; end;
+  perform set_config('request.jwt.claims', json_build_object('sub',erin,'role','authenticated')::text, true);
+  reset role;
+  select owner::text||'|'||(data->>'pa') into v_hack from public.pdf_annotations where id='rp-erin';
+  if v_hack <> erin::text||'|mn-erin' then raise exception 'ÉCHEC 8.4quinquies : la réponse à soi-même (%)', v_hack; end if;
+  set local role authenticated;
+
   -- 8.5 invite_member : réservé à un admin de la bibliothèque (un editor est refusé).
   begin
     perform public.invite_member('lib-team','frank@test.local','editor');

@@ -21489,6 +21489,62 @@ await sec('A1508 · la taille du texte d’une annotation : en points, au bureau
   await page.evaluate(()=>closePdfViewer());
   await page.close();
 });
+/* A1509 — RETOURS SUR LES ANNOTATIONS (lot-v6-63.md) : régler le texte qu'on écrit, se répondre, la feuille qui ne
+   défile pas, dupliquer, la bulle dans la page. */
+await sec('A1509 · le texte qu’on écrit se règle, on se répond à soi-même, dupliquer, feuilles et bulle au téléphone', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});let pe=0;page.on('pageerror',e=>{pe++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{const st='BT /F1 24 Tf 72 700 Td (Adrenaline) Tj ET';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      `<< /Length ${st.length} >>\nstream\n${st}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const buf=new TextEncoder().encode(o).buffer;
+    await attPut({id:'a1509',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});
+    await openPdfViewer({id:'a1509',name:'a1509.pdf'},null);});
+  await page.waitForFunction(()=>!!document.querySelector('.pdf-page[data-p="1"] canvas')&&_pa&&_pa.id==='a1509',null,{timeout:15000});
+  await page.tap('#pdfAnn');await calme(page,300);
+  await page.evaluate(()=>{annOutil('txt');_pa.pt=14;annEdOuvre(_pv.pages[0],80,600);});
+  await page.keyboard.type('Dose');
+  await page.tap('#pdfAnb [data-anpt="1"]');await page.tap('#pdfAnb [data-anpt="1"]');await calme(page,150);
+  const r1=await page.evaluate(()=>({ed:!!_pa.ed,w:_pa.ed&&_pa.ed.w,f:document.activeElement===(_pa.ed&&_pa.ed.ta),m:document.querySelector('[data-anptm]').textContent}));
+  t('A1509 · pendant qu’on écrit, deux A+ : le texte passe à 18 pt sur place, le champ garde le clavier',r1.ed&&r1.w===18&&r1.f&&r1.m==='18\u00a0pt',JSON.stringify(r1));
+  await page.tap('#pdfAnb [data-anptm]');await calme(page,300);
+  const r2=await page.evaluate(()=>({ed:!!_pa.ed,filt:!!document.querySelector('.popmenu .catmenu-filter'),dot:document.querySelectorAll('.popmenu .mm-dot').length,n:document.querySelectorAll('.popmenu [data-pickopt]').length}));
+  t('A1509 · la feuille des tailles : douze rangées, ni « Filtrer… » ni pastille vide, et le texte en cours n’est pas terminé',r2.ed&&!r2.filt&&r2.dot===0&&r2.n===12,JSON.stringify(r2));
+  await page.evaluate(()=>[...document.querySelectorAll('.popmenu [data-pickopt]')].find(b=>b.dataset.pickopt==='p:28').click());await calme(page,150);
+  await page.keyboard.type(' 1 mg');
+  const r3=await page.evaluate(()=>({ed:!!_pa.ed,w:_pa.ed&&_pa.ed.w,v:_pa.ed&&_pa.ed.ta.value,f:document.activeElement===(_pa.ed&&_pa.ed.ta)}));
+  t('A1509 · 28 pt choisi : le champ reprend le clavier, la frappe continue',r3.ed&&r3.w===28&&r3.v==='Dose 1 mg'&&r3.f,JSON.stringify(r3));
+  await page.tap('#pdfAnb [data-ancc]');await calme(page,100);
+  const k=await page.evaluate(()=>Object.keys(ANN_COUL).find(c=>c!==_pa.ed.c));
+  await page.tap('#pdfAnb [data-anc="'+k+'"]');await calme(page,100);
+  const r4=await page.evaluate(k=>{const ed=_pa.ed,o={ed:!!ed,c:ed&&ed.c===k};annEdFin(true);const x=annVives(_pa.st).find(y=>y.t==='txt');return {...o,tx:x&&x.tx,pt:x&&x.pt,cx:x&&x.c===k};},k);
+  t('A1509 · la couleur se change aussi en écrivant ; le texte posé garde corps et couleur',r4.ed&&r4.c&&r4.tx==='Dose 1 mg'&&r4.pt===28&&r4.cx,JSON.stringify(r4));
+  const r5=await page.evaluate(async()=>{annOutil('sel');const x=annVives(_pa.st).find(y=>y.t==='txt');_pa.sel=x.id;annBarSync();annRepaint();await __acCalme(150);
+    const p=document.querySelector('.pdf-anpop'),pg=p.closest('.pdf-page').getBoundingClientRect(),r=p.getBoundingClientRect();
+    const o={dans:r.left>=pg.left-1&&r.right<=pg.right+1,couleurs:[...p.querySelectorAll('.pan-c')].filter(b=>b.offsetWidth).length,dup:!!p.querySelector('[data-andup]')};
+    p.querySelector('[data-andup]').click();await __acCalme(100);const L=annVives(_pa.st).filter(y=>y.t==='txt');const n=L.find(y=>y.id!==x.id);
+    Object.assign(o,{n:L.length,sel:_pa.sel===(n&&n.id),dx:n&&Math.round(n.r[0]-x.r[0]),dy:n&&Math.round(n.r[1]-x.r[1]),tx:n&&n.tx,pt:n&&n.pt});
+    annAnnuler();await __acCalme(80);o.apres=annVives(_pa.st).filter(y=>y.t==='txt').length;return o;});
+  t('A1509 · au téléphone, la bulle tient dans la page (ses couleurs sont dans la barre) et porte « Dupliquer »',r5.dans&&r5.couleurs===0&&r5.dup,JSON.stringify(r5));
+  t('A1509 · « Dupliquer » pose la copie 12 points en bas à droite, choisie ; ↶ la retire',r5.n===2&&r5.sel&&r5.dx===12&&r5.dy===-12&&r5.tx==='Dose 1 mg'&&r5.pt===28&&r5.apres===1,JSON.stringify(r5));
+  const r6=await page.evaluate(async()=>{const s=_pv.pages[0];const n={id:uid('an'),t:'note',p:0,c:'y',w:1,at:Date.now(),by:annBy(),r:[300,500,320,520],tx:'À revoir'};
+    annCommit([{id:n.id,b:null,x:n}]);annNoteOuvre(n.id);await __acCalme(150);const ta=document.querySelector('.pdf-annote [data-ntin]');
+    const o={champ:!!ta};if(ta){ta.value='Revu';annNoteRepond();await __acCalme(100);}
+    const r=annVives(_pa.st).find(y=>y.t==='rep');Object.assign(o,{rep:!!r,pa:r&&r.pa===n.id,s:r&&('s' in r),fil:annFil(_pa.st,n.id).length});annNoteFerme(true);return o;});
+  t('A1509 · une note « pour moi » se répond : le fil porte la réponse, qui reste pour moi',r6.champ&&r6.rep&&r6.pa&&!r6.s&&r6.fil===2,JSON.stringify(r6));
+  await page.evaluate(()=>{_pa.sel=null;annBarSync();annRepaint();});
+  const r7=await page.evaluate(async()=>{const sc=document.getElementById('pdfScroll'),y0=sc.scrollTop,w0=scrollY;
+    document.querySelector('#pdfAnb [data-anmore]').click();await __acCalme(300);const m=document.querySelector('.popmenu.sheet');
+    const o={sheet:!!m,dans:!!(m&&m.contains(document.activeElement)),y:sc.scrollTop===y0&&scrollY===w0};if(_pickClose)_pickClose(false);return o;});
+  t('A1509 · une feuille de menu s’ouvre sans faire défiler ce qui est dessous (focus posé sans défilement)',r7.sheet&&r7.dans&&r7.y,JSON.stringify(r7));
+  t('A1509 · aucune erreur de page',pe===0,String(pe));
+  await page.evaluate(()=>closePdfViewer());
+  await page.close();
+});
 /* A1506-A1507 — CHASSE AUX BUGS DU 21/12/2026 (lot-v6-56-2.md). Deux défauts du clavier, au bureau. */
 await sec('v6.56.2 · A1506-A1507 — Entrée remplace une sélection jusqu’au bout ; un menu quitté au clavier se ferme', async () => {
   const page=await br.newPage({viewport:{width:1280,height:800}});
