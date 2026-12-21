@@ -21735,6 +21735,107 @@ await sec('A1514 · le texte sélectionnable couvre le texte du PDF : page d’u
   t('A1514 · aucune erreur de page',pe===0,String(pe));
   await page.close();
 });
+/* A1515-A1516 : un PDF de 14 pages A4, les pages 8 et 9 en paysage, ouvert par le vrai point d'entrée. */
+async function pdfTailles(page,id){await page.evaluate(async id=>{const N=14,ob=['<< /Type /Catalog /Pages 2 0 R >>',''],kids=[];
+    for(let i=0;i<N;i++){const st=`BT /F1 24 Tf 72 400 Td (Page ${i+1} adrenaline) Tj ET`,n=ob.length+1;kids.push(n+' 0 R');
+      ob.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${i===7||i===8?'842 595':'595 842'}] /Contents ${n+1} 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> >>`,`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);}
+    ob[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${N} >>`;
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const u=new TextEncoder().encode(o);await attPut({id,buf:u.buffer,size:u.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});
+    await openPdfViewer({id,name:id+'.pdf'},null);},id);
+  await page.waitForFunction(()=>_pv&&_pv.pages[0].canvas,null,{timeout:15000});await calme(page,300);}
+/* ══ A1515 — REVENIR DANS L'APP : LA BASE LENTE OU MUETTE, LE DOCUMENT OUVERT ══
+   Signalé : « je modifiais un PDF, j'ai quitté l'application ; au retour la page était figée, puis une page d'accueil vide
+   que je ne pouvais pas contrôler ». Sous la v6.64.2 : une base qui met plus de 1,5 s à s'ouvrir donnait une bibliothèque
+   VIDE (stockage de secours) ; une première lecture sans réponse, un écran de chargement sans fin. */
+await sec('A1515 · au réveil : base lente, muette ou perdue, l’accueil garde ses aides ou le dit ; le document ouvert survit à son moteur tué', async () => {
+  const lance=async mode=>{const ctx=await br.newContext({viewport:{width:390,height:844},hasTouch:true});const page=await ctx.newPage();
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);const n0=await page.evaluate(()=>fiches.length);
+    await page.addInitScript(m=>{
+      if(m==='lent'||m==='mort'){const o=IDBFactory.prototype.open;IDBFactory.prototype.open=function(...a){const r=o.apply(this,a);let f=null;
+        Object.defineProperty(r,'onsuccess',{set(v){f=v;},get(){return f;}});if(m==='lent')r.addEventListener('success',e=>setTimeout(()=>f&&f.call(r,e),2500));return r;};}
+      if(m==='muet'){let mort=null;const o=IDBObjectStore.prototype.getAll;IDBObjectStore.prototype.getAll=function(...a){const db=this.transaction.db;if(!mort)mort=db;
+        const r=o.apply(this,a);return db===mort?{transaction:this.transaction}:r;};}},mode);
+    await page.reload();
+    await page.waitForFunction(()=>!document.querySelector('.boot-load')||document.querySelector('.boot-fail'),null,{timeout:16000}).catch(()=>{});
+    const r=await page.evaluate(()=>({n:fiches.length,idb:Data===IDB,charge:!!document.querySelector('.boot-load'),dit:(document.querySelector('.boot-fail')||{}).textContent||''}));
+    await ctx.close();return {...r,n0};};
+  const [L,M,X]=await Promise.all([lance('lent'),lance('muet'),lance('mort')]);
+  t('A1515 · la base met 2,5 s à s’ouvrir : l’accueil attend et montre les aides, pas une bibliothèque vide',L.n===L.n0&&L.n0>0&&L.idb&&!L.charge,JSON.stringify(L));
+  t('A1515 · la première lecture ne répond jamais : la connexion est rouverte, l’accueil s’affiche',M.n===M.n0&&M.idb&&!M.charge,JSON.stringify(M));
+  t('A1515 · la base ne répond pas du tout : l’app le dit et propose de recharger, sans montrer une bibliothèque vide',/pas effacées/.test(X.dit)&&/Recharger/.test(X.dit),JSON.stringify(X));
+  const page=await br.newPage({viewport:{width:1100,height:850}});let pe=0;page.on('pageerror',e=>{pe++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.addInitScript(()=>{const W=window.Worker;window.__w=[];window.Worker=function(...a){const w=new W(...a);window.__w.push(w);return w;};window.Worker.prototype=W.prototype;
+    window.__cache=v=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>v});Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>v?'hidden':'visible'});document.dispatchEvent(new Event('visibilitychange',{bubbles:true}));};});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const p1=await page.evaluate(async()=>{const mort=IDB.db,o=IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction=function(...a){if(this===mort)throw new DOMException('Connection to Indexed Database server lost. Refresh the page to try again','UnknownError');return o.apply(this,a);};
+    try{return (await IDB.getAll()).length;}catch(e){return e.message;}});
+  t('A1515 · « Connection to Indexed Database server lost » (WebKit) : la base se rouvre d’elle-même',p1>0,String(p1));
+  await pdfTailles(page,'a1515');
+  await page.evaluate(()=>{_pv.z=1.5;pdfApplyScale();const e=_pv.pages[4].el;pdfScroll.scrollTop=e.offsetTop+0.3*e.offsetHeight-pdfScroll.clientHeight/2;pdfRenderNear();});await calme(page,600);
+    // un texte en cours d'écriture, un tracé au milieu du geste, puis l'app passe derrière
+  await page.click('#pdfAnn');await page.click('[data-ant="txt"]');await page.mouse.click(500,400);await calme(page,200);await page.keyboard.type('Vu en staff');
+  await page.evaluate(()=>window.__cache(true));await calme(page,150);
+  const av=await page.evaluate(()=>({z:_pv.z,t:pdfScroll.scrollTop,d:_pv.doc.loadingTask.docId}));
+  const pd=await page.evaluate(()=>({tx:annVives(_pa.st).some(x=>x.tx==='Vu en staff'),hors:_pv.pages.filter(s=>s.canvas&&!pdfVisRect(pdfScroll,s)).length,vus:_pv.pages.filter(s=>s.canvas).length}));
+  t('A1515 · quitter l’app garde le texte en cours d’écriture et rend les images hors de l’écran',pd.tx&&pd.hors===0&&pd.vus>0,JSON.stringify(pd));
+  await page.evaluate(()=>{window.__w.forEach(w=>w.terminate());});await page.waitForTimeout(3100);   // horloge : le seuil de 3 s d'un vrai départ
+  await page.evaluate(()=>window.__cache(false));
+  await page.waitForFunction(d=>_pv&&_pv.doc.loadingTask.docId!==d&&_pv.pages[4].canvas,av.d,{timeout:16000}).catch(()=>{});await calme(page,400);
+  const ap=await page.evaluate(()=>_pv?{z:_pv.z,t:pdfScroll.scrollTop,d:_pv.doc.loadingTask.docId,img:!!_pv.pages[4].canvas,on:_pa.on}:null);
+  t('A1515 · le moteur du PDF tué pendant la veille : le document se rouvre à la même page, au même zoom, toujours en mode « Annoter »',ap&&ap.d!==av.d&&ap.z===av.z&&Math.abs(ap.t-av.t)<=4&&ap.img&&ap.on,JSON.stringify({av,ap}));
+  t('A1515 · aucune erreur de page',pe===0,String(pe));
+  await page.close();
+});
+/* ══ A1516 — AUX GROS ZOOMS, LE PINCER NE SAUTE PLUS ══
+   Vrais touchers (CDP) sur un PDF de 14 pages, dont deux paysages. */
+await sec('A1516 · gros zoom d’un PDF : un doigt de trop, le bas du document, la mémoire, une page d’une autre taille, un geste interrompu', async () => {
+  if(NOM_MOTEUR!=='chromium')return;   // touchers CDP
+  const ctx=await br.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const page=await ctx.newPage();let pe=0;page.on('pageerror',e=>{pe++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);await pdfTailles(page,'a1516');
+  const cdp=await ctx.newCDPSession(page),T=(type,P)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:P.map(([id,x,y])=>({id,x,y}))});
+  const va=(z,i,f,g)=>page.evaluate(async([z,i,f,g])=>{_pv.z=z;pdfApplyScale();const e=_pv.pages[i].el;pdfScroll.scrollTop=e.offsetTop+f*e.offsetHeight-pdfScroll.clientHeight/2;pdfScroll.scrollLeft=g;pdfRenderNear();await __acCalme(700);},[z,i,f,g]);
+  const pt=(i,x,y)=>page.evaluate(([i,x,y])=>{const r=_pv.pages[i].el.getBoundingClientRect();return {fx:(x-r.left)/r.width,fy:(y-r.top)/r.height,z:_pv.z};},[i,x,y]);
+  const ec=(i,a,x,y)=>page.evaluate(([i,a,x,y])=>{const r=_pv.pages[i].el.getBoundingClientRect();return Math.round(Math.hypot(r.left+a.fx*r.width-x,r.top+a.fy*r.height-y));},[i,a,x,y]);
+  // (1) la paume se pose pendant le pincer, puis repart
+  await va(3,3,0.5,300);
+  const a1=await pt(3,200,450);await T('touchStart',[[1,150,450],[2,250,450]]);await T('touchMove',[[1,148,450],[2,252,450]]);
+  await T('touchStart',[[0,380,800],[1,148,450],[2,252,450]]);await T('touchMove',[[0,378,798],[1,148,450],[2,252,450]]);await calme(page,60);
+  const m1=await ec(3,a1,200,450);
+  await T('touchEnd',[[0,378,798],[2,252,450]]);await T('touchEnd',[]);await calme(page,500);
+  const b1=await page.evaluate(()=>_pv.z),e1=await ec(3,a1,200,450);
+  t('A1516 · un troisième contact pendant le pincer ne change ni le zoom ni la place',Math.abs(b1-3.12)<0.1&&m1<=4&&e1<=4,JSON.stringify({z:b1,m1,e1}));
+  // (2) réduire depuis 400 %, tout en bas à droite du document : le point reste sous les doigts PENDANT le geste
+  await va(4,13,0.8,1e5);
+  const a2=await pt(13,195,420);await T('touchStart',[[1,45,420],[2,345,420]]);
+  for(const d of [120,90,60,30,15]){await T('touchMove',[[1,195-d,420],[2,195+d,420]]);await calme(page,30);}
+  const m2=await ec(13,a2,195,420);
+  await T('touchEnd',[]);await calme(page,500);
+  // (3) le même geste au milieu du document : aucune page n'est dessinée à l'ancienne échelle avant le lever
+  await va(4,5,0.5,300);await T('touchStart',[[1,45,420],[2,345,420]]);
+  for(const d of [120,90,60,30,15]){await T('touchMove',[[1,195-d,420],[2,195+d,420]]);await calme(page,30);}
+  await calme(page,500);const px=await page.evaluate(()=>_pv.pages.filter(s=>s.canvas||s.rendering).length);
+  await T('touchEnd',[]);await calme(page,600);
+  const f2=await page.evaluate(()=>({z:_pv.z,n:_pv.pages.filter(s=>{const r=s.el.getBoundingClientRect();return r.bottom>60&&r.top<innerHeight&&!s.canvas;}).length}));
+  t('A1516 · réduire depuis 400 % en bas du document : le point reste sous les doigts pendant le geste (le défilement n’est pas borné)',m2<=4,JSON.stringify({m2,z:f2.z}));
+  t('A1516 · pendant le geste, les pages qui entrent ne sont pas dessinées à l’ancienne échelle ; au lever, toute page à l’écran l’est',px<=3&&f2.n===0,JSON.stringify({px,...f2}));
+  // (4) une page paysage lue au-dessus de l'écran ne pousse pas ce qu'on lit
+  await page.evaluate(()=>{closePdfViewer();});await pdfTailles(page,'a1516b');
+  const h4=await page.evaluate(async()=>{_pv.z=2;pdfApplyScale();const e=_pv.pages[9].el;pdfScroll.scrollTop=e.offsetTop+40;const t0=e.getBoundingClientRect().top,avant=_pv.pages[8].el.offsetHeight;
+    pdfRenderNear();await __acCalme(900);return {d:Math.round(e.getBoundingClientRect().top-t0),change:_pv.pages[8].el.offsetHeight!==avant};});
+  t('A1516 · une page d’une autre taille lue au-dessus de l’écran ne déplace pas la page qu’on lit',h4.change&&Math.abs(h4.d)<=2,JSON.stringify(h4));
+  // (5) l'app quittée au milieu du pincer
+  await va(3,3,0.5,300);const y0=await page.evaluate(()=>pdfScroll.scrollTop);
+  await T('touchStart',[[1,150,450],[2,250,450]]);await T('touchMove',[[1,110,450],[2,290,450]]);await calme(page,60);
+  const r5=await page.evaluate(async()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange',{bubbles:true}));delete document.hidden;document.dispatchEvent(new Event('visibilitychange',{bubbles:true}));await __acCalme(200);
+    return {tr:document.querySelector('#pdfScroll>.pdf-pages').style.transform,y:pdfScroll.scrollTop,cale:document.querySelectorAll('#pdfScroll>i').length};});
+  await T('touchCancel',[]);
+  t('A1516 · quitter l’app au milieu d’un pincer rend la page comme avant le geste, sans rien laisser de suspendu',r5.tr===''&&Math.abs(r5.y-y0)<=2&&r5.cale===0,JSON.stringify({...r5,y0}));
+  t('A1516 · aucune erreur de page',pe===0,String(pe));
+  await ctx.close();
+});
 await sec('v6.56.2 · A1506-A1507 — Entrée remplace une sélection jusqu’au bout ; un menu quitté au clavier se ferme', async () => {
   const page=await br.newPage({viewport:{width:1280,height:800}});
   let pe=0;page.on('pageerror',e=>{pe++;console.log('  ✗ ERREUR PAGE : '+e.message);});

@@ -11492,6 +11492,7 @@
                                                                                                  
                                                                                                    
   .pdf-scroll{flex:1;position:relative;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px calc(10px + env(safe-area-inset-right)) calc(12px + var(--pdfhl-r,0px) + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+  .pdf-scroll{overflow-anchor:none}   /* A1516 : l'app tient elle-même le défilement au zoom et à la lecture d'une page */
   .pdf-scroll{touch-action:pan-x pan-y}                                                        
   .pdf-pages{min-width:min-content}                                                                    
   .pdf-page{position:relative;margin:0 auto 10px;background:var(--paper);box-shadow:var(--shadow-work)}                                         
