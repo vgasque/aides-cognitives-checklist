@@ -21423,6 +21423,72 @@ await sec('A1504 · la relève du document ouvert : demandée à l’ouverture, 
   t('A1504 · fermé avant le départ : le trait part quand même, la relève s’arrête',srv.posts.filter(r=>r.data&&r.data.t==='pen').length===2&&r3.sales===0&&!r3.tic,JSON.stringify({posts:srv.posts.length,r3}));
   await page.close();
 });
+/* A1508 — LA TAILLE DU TEXTE EN POINTS (lot-v6-62.md). « A− 14 pt A+ » au bureau, « A− 14 pt A+ » au téléphone à la place des couleurs repliées ;
+   le texte touché change de corps (un geste qui se défait), le PDF téléchargé l'écrit, un trait garde ses trois crans. */
+await sec('A1508 · la taille du texte d’une annotation : en points, au bureau et au téléphone, jusque dans le PDF', async () => {
+  const page=await br.newPage({viewport:{width:1100,height:850}});let pe=0;page.on('pageerror',e=>{pe++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{const st='BT /F1 24 Tf 72 700 Td (Adrenaline) Tj ET';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      `<< /Length ${st.length} >>\nstream\n${st}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const buf=new TextEncoder().encode(o).buffer;
+    await attPut({id:'a1508',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});
+    await openPdfViewer({id:'a1508',name:'a1508.pdf'},null);});
+  await page.waitForFunction(()=>!!document.querySelector('.pdf-page[data-p="1"] canvas')&&_pa&&_pa.id==='a1508',null,{timeout:15000});
+  await page.click('#pdfAnn');await calme(page,300);
+  await page.click('[data-ant="pen"]');await calme(page,100);
+  const r0=await page.evaluate(()=>({pg:document.querySelector('[data-anpg]').hidden,wg:document.querySelector('[data-anwg]').hidden}));
+  await page.click('[data-ant="txt"]');await calme(page,100);
+  const lbl=()=>page.evaluate(()=>{const g=document.querySelector('[data-anpg]');return {vis:!g.hidden&&g.offsetWidth>0,wg:document.querySelector('[data-anwg]').hidden,m:g.querySelector('[data-anptm]').textContent};});
+  const r1=await lbl();
+  t('A1508 · le stylo garde ses trois épaisseurs ; le texte montre « A− 14 pt A+ » à leur place',r0.pg&&!r0.wg&&r1.vis&&r1.wg&&r1.m==='14\u00a0pt',JSON.stringify({r0,r1}));
+  await page.click('[data-anpt="1"]');await page.click('[data-anpt="1"]');await calme(page,100);
+  const r2=await page.evaluate(async()=>{const s=_pv.pages[0];annEdOuvre(s,100,600);const ta=_pa.ed.ta;ta.value='Dose';annEdFin(true);await __acCalme(150);
+    const x=annVives(_pa.st).find(y=>y.t==='txt');return {pt:x.pt,w:x.w,m:document.querySelector('[data-anptm]').textContent,fs:+document.querySelector('.pdf-ann .ann-t').getAttribute('font-size')};});
+  t('A1508 · deux A+ : le texte suivant naît à 18 pt (cran d’avant écrit au plus proche), dessiné à ce corps',r2.pt===18&&r2.w===2&&r2.m==='18\u00a0pt'&&Math.abs(r2.fs-18)<0.01,JSON.stringify(r2));
+  const r3=await page.evaluate(async()=>{const x=annVives(_pa.st).find(y=>y.t==='txt');_pa.sel=x.id;annBarSync();const h0=x.r[3]-x.r[1];
+    annCorps(0,1);annCorps(0,1);await __acCalme(100);const y=_pa.st.a[x.id],h1=y.r[3]-y.r[1],m=document.querySelector('[data-anptm]').textContent;
+    annAnnuler();await __acCalme(100);const z=_pa.st.a[x.id];
+    const out=annPdfjs([_pa.st.a[x.id]],'','');return {p1:y.pt,h0:Math.round(h0),h1:Math.round(h1),m,pz:z.pt,lp:_pa.pt,fs:out[0]&&out[0].fontSize};});
+  t('A1508 · le texte touché change de corps (20, 24 pt), son cadre grandit, ↶ le ramène d’un pas ; la taille des prochains ne bouge pas',
+    r3.p1===24&&r3.h1>r3.h0&&r3.m==='24\u00a0pt'&&r3.pz===20&&r3.lp===18,JSON.stringify(r3));
+  t('A1508 · le PDF téléchargé écrit le texte à son corps',r3.fs===20,JSON.stringify(r3));
+  await page.setViewportSize({width:390,height:844});await calme(page,300);
+  const r4=await page.evaluate(async()=>{_pa.sel=null;annOutil('txt');annBarSync();await __acCalme(100);const g=document.querySelector('[data-anpg]');
+    const top=x=>Math.round(x.getBoundingClientRect().top),cc=document.querySelector('[data-ancc]'),eye=document.querySelector('[data-anvis]');
+    const o={vis:g.offsetWidth>0,m:g.querySelector('[data-anptm]').textContent,cg:document.querySelector('[data-ancg]').offsetWidth,cc:cc.offsetWidth,ligne:top(g)===top(eye)&&top(cc)===top(eye)};
+    document.querySelector('#pdfAnb [data-anmore]').click();await __acCalme(200);
+    o.rows=[...document.querySelectorAll('.popmenu [role="option"],.popmenu button')].map(x=>x.textContent.trim());return o;});
+  t('A1508 · au téléphone, en mode Texte : couleurs repliées en une pastille, « A− 18 pt A+ » sur la même rangée',
+    r4.vis&&r4.m==='18\u00a0pt'&&r4.cg===0&&r4.cc>0&&r4.ligne,JSON.stringify(r4));
+  t('A1508 · … et « ⋯ » ne redit plus la taille, ni l’épaisseur pour le texte',!r4.rows.some(x=>/Taille du texte|Épaisseur/.test(x)),JSON.stringify(r4.rows));
+  await page.evaluate(()=>{document.querySelectorAll('.popmenu').forEach(m=>m.remove());});
+  await page.evaluate(()=>{document.querySelector('[data-anptm]').click();});await calme(page,300);
+  const r5=await page.evaluate(()=>[...document.querySelectorAll('.popmenu [role="option"],.popmenu button')].map(b=>b.textContent.trim()).filter(x=>/pt$/.test(x)));
+  t('A1508 · toucher « 18 pt » ouvre les douze corps, de 8 à 48 pt',r5.length===12&&r5[0]==='8\u00a0pt'&&r5[11]==='48\u00a0pt',JSON.stringify(r5));
+  await page.evaluate(()=>{const o=[...document.querySelectorAll('.popmenu [role="option"],.popmenu button')].find(b=>b.textContent.trim()==='40\u00a0pt');o.click();});
+  await calme(page,200);
+  const r6=await page.evaluate(()=>({pt:_pa.pt,pref:JSON.parse(localStorage.getItem('ac-pdf-ann')).pt,m:document.querySelector('[data-anptm]').textContent}));
+  t('A1508 · le corps choisi se dit dans la barre et se retient pour la prochaine fois',r6.pt===40&&r6.pref===40&&r6.m==='40\u00a0pt',JSON.stringify(r6));
+  const r7=await page.evaluate(async()=>{const x=annVives(_pa.st).find(y=>y.t==='txt');_pa.sel=x.id;annBarSync();await __acCalme(50);
+    document.querySelector('[data-anpt="-1"]').click();document.querySelector('[data-anpt="-1"]').click();document.querySelector('[data-anpt="-1"]').click();await __acCalme(100);
+    const y=_pa.st.a[x.id];return {pt:y.pt,lp:_pa.pt};});
+  t('A1508 · trois A− à la suite sur un texte posé à 20 pt : 14 pt ; la taille des prochains ne bouge pas',r7.pt===14&&r7.lp===40,JSON.stringify(r7));
+  const r8=await page.evaluate(async()=>{annOutil('txt');_pa.sel=null;annBarSync();await __acCalme(50);const bar=document.getElementById('pdfAnb'),H=()=>Math.round(bar.getBoundingClientRect().height),V=s=>document.querySelector(s).offsetWidth>0;
+    const h0=H();document.querySelector('[data-ancc]').click();await __acCalme(80);const o={h1:H(),cg:V('[data-ancg]'),pg:V('[data-anpg]')};
+    const k=[...document.querySelectorAll('[data-anc]')].find(b=>b.getAttribute('aria-pressed')!=='true').dataset.anc;document.querySelector('[data-anc="'+k+'"]').click();await __acCalme(80);
+    Object.assign(o,{h0,h2:H(),cg2:V('[data-ancg]'),pg2:V('[data-anpg]'),c:_pa.cs.txt===k});
+    annOutil('pen');annBarSync();await __acCalme(50);Object.assign(o,{hp:H(),pgp:V('[data-anpg]'),ccp:V('[data-ancc]'),cgp:V('[data-ancg]')});return o;});
+  t('A1508 · la pastille déplie les couleurs à la place de la taille, une couleur choisie les replie ; la barre garde sa hauteur (stylo, texte, couleurs)',
+    r8.cg&&!r8.pg&&!r8.cg2&&r8.pg2&&r8.c&&r8.h0===r8.h1&&r8.h1===r8.h2&&r8.h2===r8.hp&&!r8.pgp&&!r8.ccp&&r8.cgp,JSON.stringify(r8));
+  t('A1508 · aucune erreur de page',pe===0,String(pe));
+  await page.evaluate(()=>closePdfViewer());
+  await page.close();
+});
 /* A1506-A1507 — CHASSE AUX BUGS DU 21/12/2026 (lot-v6-56-2.md). Deux défauts du clavier, au bureau. */
 await sec('v6.56.2 · A1506-A1507 — Entrée remplace une sélection jusqu’au bout ; un menu quitté au clavier se ferme', async () => {
   const page=await br.newPage({viewport:{width:1280,height:800}});

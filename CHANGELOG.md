@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## [6.62.0] — 2026-12-21
+La taille du texte d'une annotation se règle en points. Rien à rejouer sur le serveur ; rien ne casse pour un appareil
+resté sur une version antérieure.
+
+- **Douze tailles, de 8 à 48 pt**, au lieu des trois de l'épaisseur (Fin, Moyen, Épais). Le champ ajouté `pt` est
+  accompagné de l'ancien cran le plus proche : une version antérieure montre le texte à la taille la plus voisine.
+- **Au bureau**, avec l'outil Texte ou un texte sélectionné, la barre montre « A− · 14 pt · A+ » à la place des trois
+  épaisseurs ; toucher la valeur ouvre la liste entière.
+- **Au téléphone, la barre ne grandit pas** : en mode Texte, les six couleurs se replient en une pastille et
+  « A− · 24 pt · A+ » prend leur place ; toucher la pastille déplie les couleurs, choisir une couleur les replie
+  (93 px de haut dans les trois cas, mesurés). Le menu « ⋯ » ne parle plus de taille.
+- **Sur un texte déjà posé** : le changement est annulable (↶), synchronisé, et le PDF téléchargé écrit la même taille.
+  La taille des prochains textes se retient par appareil, à part de l'épaisseur des traits.
+- **Décision** : A1508 (`docs/decisions/lot-v6-62.md`), avec les formes montrées et écartées sur planche.
+- **Vérifié** : 2 522 tests (Chromium), 36 garde-fous, audit complet 40/40 ; captures à 390 et 320 px.
+  **Non vérifié** : WebKit (la CI le joue), un iPhone réel.
+
 ## [6.61.1] — 2026-12-21
 Les annotations des PDF (v6.57 à v6.61) rejoignent la branche principale, avec la chasse aux bugs de la v6.56.2.
 Rien à rejouer sur le serveur ; rien ne change dans le modèle.
@@ -314,17 +331,3 @@ change dans le modèle.
   tablette, la barre de zoom unique.
 - **Vérifié** : 2 367 tests (Chromium), 36 garde-fous ; audit complet 40/40 ; banc de 312 captures relu, captures
   dédiées (complication, compte rendu, quai à 1 920 et 2 560 px). **Non vérifié** : WebKit (la CI le joue), un iPhone.
-
-## [6.53.0] — 2026-12-19
-L'unité, lots 4 et 5 sur 8 : le texte, les états (A1471-A1472, `docs/decisions/lot-v6-53.md`). Les deux lots
-partent ensemble : l'audit complet du lot 4 a tourné pendant l'écriture du lot 5, il a été rejoué une fois sur
-l'ensemble. Rien à faire sur le serveur ; rien ne change dans le modèle.
-
-- **Le texte sur l'échelle** : le code d'un protocole (`ACR-01`…) au corps du texte, en 600, au rayon commun ; les
-  étiquettes de champ en 600 partout.
-- **Les pastilles de section de l'éditeur** rejoignent la règle maîtresse de la puce (même bord, même choisi plein).
-- **Un interrupteur désactivé se voit** (opacité commune des contrôles éteints, curseur neutre).
-- **Au doigt, l'anneau d'ouverture d'une fenêtre se tait** : il reste au clavier.
-- **Mouvement réduit** : les fenêtres et les feuilles apparaissent en fondu court au lieu de surgir.
-- **Vérifié** : 2 367 tests (Chromium), 36 garde-fous ; audit complet 40/40 ; banc de 312 captures relu.
-  **Non vérifié** : WebKit (la CI le joue), un iPhone.
