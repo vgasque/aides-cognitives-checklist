@@ -436,6 +436,42 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub',erin,'role','authenticated')::text, true);
   set local role authenticated;
 
+  -- 8.4quater A1497 — UN LECTEUR RÉPOND À UNE NOTE DE LA BIBLIOTHÈQUE, et ne fait rien d'autre : sa réponse
+  -- répond à une note vivante du même document ; elle reste une réponse ; il ne touche pas la note.
+  insert into public.pdf_annotations(id,library_id,att_id,data) values ('an-note','lib-team','a-doc','{"t":"note","p":0,"tx":"À aligner ?"}');
+  perform set_config('request.jwt.claims', json_build_object('sub',frank,'role','authenticated')::text, true);
+  insert into public.pdf_annotations(id,library_id,att_id,data) values ('rp-frank','lib-team','a-doc','{"t":"rep","p":0,"pa":"an-note","tx":"Oui"}');
+  begin
+    insert into public.pdf_annotations(id,library_id,att_id,data) values ('rp-x1','lib-team','a-doc','{"t":"rep","p":0,"pa":"an-team","tx":"x"}');
+    raise exception 'ÉCHEC 8.4quater : une réponse à autre chose qu''une note vivante a été acceptée';
+  exception when check_violation then null; end;
+  begin
+    insert into public.pdf_annotations(id,library_id,att_id,data) values ('rp-x2','lib-team','autre-doc','{"t":"rep","p":0,"pa":"an-note","tx":"x"}');
+    raise exception 'ÉCHEC 8.4quater : une réponse a été rattachée à la note d''un autre document';
+  exception when check_violation then null; end;
+  begin
+    insert into public.pdf_annotations(id,library_id,att_id,data) values ('rp-x3','lib-team','a-doc','{"t":"pen","p":0,"pa":"an-note"}');
+    raise exception 'ÉCHEC 8.4quater : un lecteur a pu dessiner pour la bibliothèque';
+  exception when insufficient_privilege then null; end;
+  update public.pdf_annotations set data='{"t":"rep","p":0,"pa":"autre","tx":"Oui, corrigé"}' where id='rp-frank';
+  begin
+    update public.pdf_annotations set data='{"t":"pen","p":0,"ps":[[0,0,1,1]]}' where id='rp-frank';
+    raise exception 'ÉCHEC 8.4quater : une réponse est devenue un dessin';
+  exception when check_violation or insufficient_privilege then null; end;
+  update public.pdf_annotations set data='{"t":"note","p":0,"tx":"réécrite"}' where id='an-note';   -- la note d'un autre : RLS -> 0 ligne
+  perform set_config('request.jwt.claims', json_build_object('sub',gina,'role','authenticated')::text, true);
+  begin
+    insert into public.pdf_annotations(id,library_id,att_id,data) values ('rp-gina','lib-team','a-doc','{"t":"rep","p":0,"pa":"an-note","tx":"x"}');
+    raise exception 'ÉCHEC 8.4quater : un non-membre a pu répondre';
+  exception when insufficient_privilege or check_violation then null; end;   -- la garde (qui ne voit pas la note) refuse avant la RLS
+  reset role;
+  select owner::text||'|'||(data->>'tx')||'|'||(data->>'pa') into v_hack from public.pdf_annotations where id='rp-frank';
+  if v_hack <> frank::text||'|Oui, corrigé|an-note' then raise exception 'ÉCHEC 8.4quater : la réponse du lecteur (%)', v_hack; end if;
+  select data->>'tx' into v_hack from public.pdf_annotations where id='an-note';
+  if v_hack <> 'À aligner ?' then raise exception 'ÉCHEC 8.4quater : un lecteur a réécrit la note d''un autre'; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub',erin,'role','authenticated')::text, true);
+  set local role authenticated;
+
   -- 8.5 invite_member : réservé à un admin de la bibliothèque (un editor est refusé).
   begin
     perform public.invite_member('lib-team','frank@test.local','editor');

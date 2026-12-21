@@ -11542,6 +11542,45 @@
   html.zw360 .pdf-anb .pan-scw{display:none}
   #pdfAnn[aria-pressed="true"]{background:var(--act);color:var(--on-primary);border-color:var(--act)}   /* planches A et B1 : « Terminé » est le bouton plein qui rend la lecture */
   html.zw430 .pdf-tools .fz-w{display:none}   /* A1487 : « Annoter » a rejoint la barre — sous 430 px, « Largeur » et « Annoter » gardent leur signe seul (le nom reste dans l'infobulle et l'étiquette) */
+  /* A1496-A1498 : la note (pastille, fil), les formes, la liste des annotations */
+  .pdf-ann .ann-pn{font-family:var(--f-ui);font-weight:700}
+  .pdf-annote{position:absolute;z-index:3;width:min(300px,calc(100% - 8px));box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:8px 10px 10px;background:var(--work);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-3);box-shadow:var(--shadow-menu);font-size:var(--t-body);text-align:left;cursor:auto;-webkit-user-select:text;user-select:text}
+  .pnt-h{display:flex;align-items:center;gap:4px;margin:-4px -6px 0 -8px}
+  .pnt-l{display:flex;flex-direction:column;gap:12px;max-height:260px;overflow:auto;overscroll-behavior:contain}
+  .pnt-m{display:flex;gap:8px;align-items:flex-start}
+  .pnt-av{flex:none;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--primary-soft);color:var(--act);font-size:var(--t-meta);font-weight:700}
+  .pnt-av.eux{background:var(--amb-2);color:var(--ink-2)}
+  .pnt-b{flex:1;min-width:0}
+  .pnt-q{display:flex;align-items:center;gap:4px;min-height:28px;color:var(--ink-2);font-size:var(--t-meta);font-weight:500}
+  .pnt-q>span{flex:1;min-width:0}
+  .pnt-q .pnt-more{min-width:32px;height:32px;padding:0;color:var(--ink-2)}
+  .pnt-t{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
+  .pnt-in{display:block;width:100%;box-sizing:border-box;min-height:40px;max-height:160px;margin:0;padding:8px 10px;border:1px solid var(--ctl-line);border-radius:var(--r-1);background:var(--work);color:var(--ink);font-family:var(--f-ui);font-weight:500;line-height:1.3;resize:none}   /* 16 px : la règle commune des champs (règle 9) */
+  .pnt-in:focus{outline:var(--focus-w) solid var(--focus-c);outline-offset:0}
+  .pnt-f{display:flex;align-items:flex-end;gap:8px}
+  .pnt-act{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+  #pdfLstB{gap:6px}
+  #pdfLstB .fz-n{font-weight:600}
+  html.zw430 .pdf-tools{gap:4px}html.zw430 .pdf-tools .fz{padding:0 8px}html.zw430 #pdfLstB .fz-n{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:var(--act);color:var(--on-primary);font-size:var(--t-cap);line-height:20px;text-align:center}   /* A1498 : le compte des annotations rejoint la barre — sous 430 px, la rangée tient sur une ligne au lieu de laisser « Télécharger » seul dessous */
+  .pdf-lst{position:absolute;z-index:4;top:var(--lst-top,56px);right:0;bottom:0;width:336px;display:flex;flex-direction:column;background:var(--work);border-left:1px solid var(--line);box-shadow:var(--shadow-menu)}
+  .pdf-card.lst-on .pdf-scroll{width:calc(100% - 336px);box-sizing:border-box}
+  html.zw700 .pdf-lst{top:auto;left:0;width:auto;height:min(60%,480px);border-left:0;border-top:1px solid var(--line);border-radius:var(--r-4) var(--r-4) 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  html.zw700 .pdf-card.lst-on .pdf-scroll{width:auto}
+  .pls-h{display:flex;align-items:center;gap:8px;padding:8px 8px 4px 16px}
+  .pls-h h3{flex:1;display:flex;align-items:center;gap:8px;margin:0;font-size:var(--t-item);font-weight:700}
+  .pls-f{padding:4px 16px 8px}
+  .pls-f .seg-btn{white-space:nowrap;padding-left:4px;padding-right:4px}
+  .pls-l{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 8px 12px}
+  .pls-p{padding:12px 8px 4px;color:var(--ink-2);font-size:var(--t-meta);font-weight:600}
+  .pls-r{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:2px;width:100%;min-height:44px;padding:8px;border:0;border-radius:var(--r-1);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .pls-r:hover{background:var(--amb-2)}
+  .pls-c{grid-row:1/3;width:10px;height:10px;margin-top:6px;border-radius:50%;box-shadow:0 0 0 1px var(--ctl-line)}
+  .pls-t{font-size:var(--t-body);font-weight:500;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .pls-t .tic,.pls-t svg{vertical-align:-2px;margin-right:4px}
+  .pls-m{display:flex;flex-wrap:wrap;align-items:center;gap:4px;color:var(--ink-2);font-size:var(--t-meta)}
+  .pls-v{margin:0;padding:16px 8px;color:var(--ink-2)}
+  html.zw430 .pdf-anb .pan-tl{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}   /* dix outils : la rangée défile au pouce plutôt que de rétrécir sous 40 px */
+  html.zw430 .pdf-anb .pan-tl .pan-b{flex:none}
   textarea.pdf-antx{position:absolute;z-index:2;margin:0;padding:2px;min-width:60px;border:1px dashed var(--act);border-radius:3px;background:none;font-family:var(--f-ui);font-size:16px;font-weight:500;line-height:1.2;resize:none;overflow:hidden;white-space:pre;transform-origin:0 0;outline:none}
   .pdf-lnk{position:absolute;display:block;padding:0;border:0;background:none;cursor:pointer;border-radius:3px}                                                    
   .pdf-lnk:hover{background:var(--primary-soft);mix-blend-mode:multiply}

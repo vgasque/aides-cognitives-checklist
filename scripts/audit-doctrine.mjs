@@ -21130,6 +21130,86 @@ await sec('A1492 · annotations synchronisées : pour moi ou pour la bibliothèq
   t('A1492 · une bibliothèque quittée emporte ses annotations de l’appareil ; les miennes restent',r5.lib===0&&r5.moi===2,JSON.stringify(r5));
   await page.close();
 });
+/* ══ A1496-A1498 — FORMES, REDRESSEMENT, NOTES ET RÉPONSES, LA LISTE ══
+   Le même compte simulé, éditeur de « SAMU 31 », et la note d'une collègue déjà sur le serveur. Au vrai pointeur : un
+   rectangle, une flèche, un marqueur à peu près droit qui se redresse, un rond tenu qui devient une ellipse, une note ;
+   la note de la collègue s'ouvre d'un toucher et un LECTEUR y répond ; la liste range, filtre et mène à l'annotation. */
+await sec('A1496-A1498 · formes et redressement, notes et réponses (un lecteur répond), la liste des annotations', async () => {
+  const srv={rows:[{id:'an-n2',att_id:'a1496',library_id:'lib-1',owner:'u2',author:'marie.durand@chu.fr',deleted:false,updated_at:'2026-12-12T10:00:00.000Z',
+      data:{t:'note',p:0,c:'jaune',w:1,at:1765533600000,r:[500,640,518,658],tx:'À aligner ?'}}],posts:[],role:'editor'};
+  const page=await br.newPage({viewport:{width:1100,height:850}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const q=route.request(),u=q.url();let b=[];
+    if(/\/pdf_annotations/.test(u)){if(q.method()==='POST'){try{srv.posts.push(...q.postDataJSON());}catch(e){}b=null;}else b=srv.rows;}
+    else if(/\/memberships\?/.test(u))b=[{role:srv.role,library_id:'lib-1',libraries:{id:'lib-1',name:'SAMU 31'}}];
+    else if(/rpc\/(is_app_admin|can_create_library|get_approval_required)/.test(u))b=false;
+    route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(b)});});
+  await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{myAccountStatus='approved';await Sync.loadProfile();await __acCalme(300);
+    const st='BT /F1 24 Tf 72 700 Td (Adrenaline) Tj ET';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      `<< /Length ${st.length} >>\nstream\n${st}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const buf=new TextEncoder().encode(o).buffer;
+    await attPut({id:'a1496',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0,scope:'lib-1'});
+    await openPdfViewer({id:'a1496',name:'a1496.pdf'},{library:'lib-1'});await Sync._syncAnn();});
+  await page.waitForFunction(()=>!!document.querySelector('.pdf-page[data-p="1"] canvas')&&_pa&&_pa.id==='a1496'&&!!_pa.st.a['an-n2'],null,{timeout:15000});
+  await calme(page,200);
+  let bx;const cadre=async()=>{bx=await page.evaluate(()=>{const r=document.querySelector('.pdf-page[data-p="1"]').getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};});};await cadre();
+  const P=(px,py)=>[bx.x+bx.w*px/595,bx.y+bx.h*(842-py)/842];
+  const glisse=async(a,b)=>{await page.mouse.move(...P(...a));await page.mouse.down();await page.mouse.move(...P(...b),{steps:6});await page.mouse.up();await calme(page,150);};
+  // Hors du mode « Annoter », la pastille de la collègue s'ouvre d'un toucher.
+  await page.mouse.click(...P(509,649));await calme(page,200);
+  const r0=await page.evaluate(()=>{const f=document.querySelector('.pdf-annote');return {fil:f?f.textContent.replace(/\s+/g,' ').trim():'',champ:!!(f&&f.querySelector('[data-ntin]'))};});
+  await page.click('.pdf-annote [data-ntx]');await calme(page,150);
+  await page.click('#pdfAnn');await calme(page,300);
+  await page.click('[data-ant="shp"]');await calme(page,100);
+  await page.click('[data-anf="rect"]');await glisse([80,300],[250,220]);
+  await page.click('[data-anf="arr"]');await glisse([300,300],[420,240]);
+  await page.click('[data-ant="mk"]');
+  await page.mouse.move(...P(80,400));await page.mouse.down();for(let i=1;i<=12;i++)await page.mouse.move(...P(80+i*20,400+(i%3)*3-3));await page.mouse.up();await calme(page,150);
+  await page.click('[data-ant="pen"]');
+  await page.mouse.move(...P(400,450));await page.mouse.down();
+  for(let i=1;i<=36;i++){const t=i/36*2*Math.PI;await page.mouse.move(...P(350+50*Math.cos(t),450+35*Math.sin(t)));}
+  await page.waitForTimeout(800);await page.mouse.up();await calme(page,150);   // horloge : le maintien à la fin du tracé est le témoin
+  await page.click('[data-ant="note"]');await page.mouse.click(...P(60,700));await calme(page,200);
+  await page.keyboard.type('Plus dans l’ERC 2025 ?');await page.click('.pdf-annote [data-ntnew]');await calme(page,200);
+  const r1=await page.evaluate(()=>{const L=annVives(_pa.st).filter(x=>x.by!=='u2');const de=t=>L.find(x=>x.t===t);
+    const mk=de('mk'),ys=mk&&mk.ps[0].filter((v,i)=>i%2);
+    return {types:L.map(x=>x.t).sort().join(),mk:mk?{n:mk.ps.length,pts:mk.ps[0].length,plat:new Set(ys).size===1}:null,ell:!!de('ell'),
+      note:de('note')?de('note').tx:'',dessins:['rect','arr','ell','note'].every(t=>{const x=de(t);return x&&document.querySelector('.pdf-ann [data-anid="'+x.id+'"]');}),
+      tousLib:L.every(x=>x.s==='lib-1')};});
+  t('A1496 · rectangle et flèche au vrai pointeur ; le marqueur à peu près droit devient un segment horizontal ; un rond tenu devient une ellipse ; tout est dessiné, pour la bibliothèque',
+    r1.types==='arr,ell,mk,note,rect'&&r1.mk&&r1.mk.n===1&&r1.mk.pts===4&&r1.mk.plat&&r1.ell&&r1.dessins&&r1.tousLib,JSON.stringify(r1));
+  t('A1497 · la note d’une collègue s’ouvre d’un toucher hors du mode « Annoter » : son fil et « Répondre » ; ma note s’écrit dans sa bulle',
+    /marie\.durand/.test(r0.fil)&&/À aligner/.test(r0.fil)&&r0.champ&&r1.note==='Plus dans l’ERC 2025 ?',JSON.stringify({r0,note:r1.note}));
+  // Un LECTEUR répond à la note de la collègue ; il ne peut ni la modifier ni dessiner pour la bibliothèque.
+  await page.evaluate(()=>{myLibraries.forEach(l=>{if(l.id==='lib-1')l.role='viewer';});annNoteFerme();annOutil('sel');annBarSync();});
+  await cadre();await page.mouse.click(...P(509,649));await calme(page,200);
+  await page.fill('.pdf-annote [data-ntin]','Vu, corrigé en v3.');await page.click('.pdf-annote [data-ntgo]');await calme(page,200);
+  const r2=await page.evaluate(async()=>{const f=document.querySelector('.pdf-annote');const rep=annVives(_pa.st).find(x=>x.t==='rep');
+    const plus=[...f.querySelectorAll('[data-ntmore]')].map(b=>b.dataset.ntmore);
+    await Sync._syncAnn();await __acCalme(200);return {rep:rep?{s:rep.s,pa:rep.pa,tx:rep.tx}:null,fil:f.textContent.replace(/\s+/g,' ').trim(),plus,sales:Object.keys(_pa.st.d).length};});
+  const pr=srv.posts.find(r=>r.data&&r.data.t==='rep');
+  t('A1497 · un lecteur répond à la note de la bibliothèque : la réponse s’affiche dans le fil et part pour la bibliothèque, rattachée à sa note ; seul son message a « ⋯ »',
+    r2.rep&&r2.rep.s==='lib-1'&&r2.rep.pa==='an-n2'&&/Vu, corrigé en v3\./.test(r2.fil)&&r2.plus.length===1&&r2.plus[0]!=='an-n2'&&r2.sales===0&&!!pr&&pr.library_id==='lib-1'&&pr.data.pa==='an-n2',
+    JSON.stringify({r2,pr}));
+  // La liste : comptée dans la barre, rangée, filtrée ; une rangée mène à son annotation.
+  await page.evaluate(()=>{annNoteFerme();});await calme(page,100);
+  await page.click('#pdfLstB');await calme(page,250);
+  const r3=await page.evaluate(()=>{const P=document.getElementById('pdfLstP'),rows=[...P.querySelectorAll('[data-lsto]')];
+    return {ouvert:!P.hidden&&P.offsetWidth>0,n:rows.length,compte:document.getElementById('pdfLstB').textContent.trim(),
+      note:(rows.find(b=>_pa.st.a[b.dataset.lsto].id==='an-n2')||{}).textContent||'',
+      cote:document.getElementById('pdfScroll').getBoundingClientRect().right<=P.getBoundingClientRect().left+1};});
+  await page.click('#pdfLstP [data-lstf="moi"]');await calme(page,150);
+  const r4=await page.evaluate(()=>[...document.querySelectorAll('#pdfLstP [data-lsto]')].map(b=>_pa.st.a[b.dataset.lsto].by||'').filter(b=>b&&b!=='u1').length);
+  t('A1498 · « Annotations » : le compte dans la barre, la liste à côté de la page (sans la couvrir), une rangée par annotation (les réponses avec leur note) ; « Les miennes » ne montre que les miennes',
+    r3.ouvert&&r3.n===6&&r3.compte==='6'&&/À aligner/.test(r3.note)&&/1 réponse/.test(r3.note)&&r3.cote&&r4===0,JSON.stringify({r3,r4}));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

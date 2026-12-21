@@ -1,5 +1,28 @@
 # Journal des modifications
 
+## [6.59.0] — 2026-12-21
+Annoter un PDF, lot 3, première partie : formes, trait redressé, notes et réponses, liste des annotations (A1496-A1498,
+`docs/decisions/lot-v6-59.md`). **Serveur à rejouer** : `supabase/schema.sql` (un lecteur répond aux notes de la
+bibliothèque), puis `supabase/rls-tests.sql`. Tant qu'il ne l'est pas, une réponse de lecteur reste sur son appareil.
+Registre RGPD mis à jour avant le code (`docs/deploiement-et-conformite.md` § 3.12).
+
+- **Formes** : rectangle, ellipse, ligne, flèche ; Maj donne un carré, un cercle, une ligne à 45° près. La sélection
+  prend une forme par l'intérieur ; la gomme ne passe que sur son trait.
+- **Le trait se redresse, comme dans l'outil de marquage d'Apple** : le marqueur tracé à peu près droit devient une
+  bande droite (horizontale s'il l'était presque) ; tenir le trait immobile à sa fin le redresse tout de suite, et au
+  stylo un rond devient une ellipse, un carré un rectangle. L'écriture à main levée n'est jamais touchée sans ce
+  maintien.
+- **Notes** : une pastille sur la page, son fil ouvert à côté d'elle, dans la page. Une note pour la bibliothèque
+  reçoit des réponses, **un lecteur compris** ; chacun modifie et supprime ses messages. Hors du mode « Annoter », un
+  toucher sur la pastille ouvre le fil.
+- **La liste des annotations** : à droite de la page au bureau, en feuille au téléphone ; « Toutes · Les miennes ·
+  Équipe », rangée par page ; un surlignage cite le passage qu'il couvre ; une rangée mène à l'annotation.
+- **Dans le PDF téléchargé** : formes en traits, la note en pastille et son fil en texte à côté, chaque message
+  précédé de son auteur (pdf.js n'écrit ni formes ni notes natives).
+- **Témoins** : `tests.html` (groupes « A1496 », « A1497 », « A1498 », 40 contrôles) ; `audit-doctrine`, section
+  « A1496-A1498 » au vrai pointeur (vue rouge le redressement et la réponse du lecteur retirés) ;
+  `rls-tests.sql` § 8.4quater.
+
 ## [6.58.1] — 2026-12-21
 Correctif du lot 2 des annotations (A1495, `docs/decisions/lot-v6-58-1.md`). Rien à faire sur le serveur.
 
@@ -309,23 +332,5 @@ Rien à faire sur le serveur ; rien ne change dans le modèle.
   (transparent) portait l'ombre de carte depuis la v6.48 ; seule la carte arrondie la porte désormais.
 - **Témoin** : section « v6.48.3 · A1464 » d'`audit-doctrine` (aucune ombre sans fond sur l'accueil, lanceur et
   répertoire, 390 et 1 280 px), rouge sur la v6.48.2, verte sur la v6.48.3.
-- **Vérifications** : `npm run check`, `npm test` (Chromium ; WebKit non installé ici, joué par la CI) et passe d'audit
-  complète.
-
-## [6.48.2] — 2026-12-18
-Chasse aux bugs du 18/12/2026 (A1462-A1463, `docs/decisions/lot-v6-48-2.md`) : deux défauts du partage « par l'écran »
-quand la caméra est refusée, reproduits et mesurés avant correction. Rien à faire sur le serveur ; rien ne change dans
-le modèle ; rien de nouveau ne traverse le réseau (règle 15 inchangée).
-
-- **Bug corrigé — « Recevoir » du bandeau « Par l'écran »** : caméra refusée, le toucher ne disait rien (erreur de page,
-  ou carte « Caméra non autorisée » peinte dans une feuille fermée). La feuille du partage s'ouvre et dit le refus, avec
-  « Autoriser la caméra » et « Continuer sans partage ».
-- **Bug corrigé — « Recevoir en retour »** : caméra refusée, le code de l'hôte restait figé sous « en cours d'envoi »
-  et les deux boutons de la carte ne faisaient rien. L'envoi reprend, « Autoriser la caméra » réessaie, « Continuer
-  sans partage » ferme la feuille.
-- **Témoin** : section « v6.48.2 · A1462-A1463 » d'`audit-doctrine`, rouge sur la v6.48.1 (4 contrôles sur 4), verte
-  sur la v6.48.2.
-- **Passe sans autre constat** : débordements (5 formats, 100 et 130 %, clair et sombre), « Moi » en deux volets au
-  bureau, `migrate` rejoué au hasard, environ 20 000 touchers au hasard.
 - **Vérifications** : `npm run check`, `npm test` (Chromium ; WebKit non installé ici, joué par la CI) et passe d'audit
   complète.

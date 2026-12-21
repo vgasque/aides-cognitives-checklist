@@ -696,6 +696,16 @@ create policy an_shared_upd on public.pdf_annotations for update
   using      (library_id is not null and ((owner = auth.uid() and public.member_role(library_id) in ('editor','admin'))
                                           or public.member_role(library_id) = 'admin'))
   with check (library_id is not null and public.member_role(library_id) in ('editor','admin'));
+-- A1497 : un membre, LECTEUR COMPRIS, répond à une note de la bibliothèque (décision de l'auteur, 20/12/2026).
+-- Une réponse (`data.t = 'rep'`) n'est pas un dessin : ces deux politiques n'ouvrent au lecteur que ses
+-- propres réponses ; la garde ci-dessous exige qu'elle réponde à une note du même document.
+drop policy if exists an_shared_rep_ins on public.pdf_annotations;
+create policy an_shared_rep_ins on public.pdf_annotations for insert
+  with check (library_id is not null and public.is_member(library_id) and data ->> 't' = 'rep');
+drop policy if exists an_shared_rep_upd on public.pdf_annotations;
+create policy an_shared_rep_upd on public.pdf_annotations for update
+  using      (library_id is not null and owner = auth.uid() and public.is_member(library_id) and data ->> 't' = 'rep')
+  with check (library_id is not null and public.is_member(library_id) and data ->> 't' = 'rep');
 revoke delete on public.pdf_annotations from anon, authenticated;
 grant select, insert, update on public.pdf_annotations to authenticated;
 drop trigger if exists pdf_annotations_clamp_updated on public.pdf_annotations;
@@ -720,6 +730,19 @@ begin
     if auth.uid() is not null and old.owner is distinct from auth.uid() then
       new.data := old.data; new.library_id := old.library_id; new.deleted := old.deleted or new.deleted;
     end if;
+  end if;
+  -- A1497 : une réponse répond à une note de la bibliothèque, du même document, et le reste.
+  if tg_op = 'INSERT' and new.data ->> 't' = 'rep' then
+    if new.library_id is null or not exists (select 1 from public.pdf_annotations n
+        where n.id = new.data ->> 'pa' and n.library_id = new.library_id and n.att_id = new.att_id
+          and n.data ->> 't' = 'note' and not n.deleted) then
+      raise exception 'reponse sans note' using errcode = '23514';
+    end if;
+  elsif tg_op = 'UPDATE' and (old.data ->> 't' = 'rep') is distinct from (new.data ->> 't' = 'rep') and not new.deleted then
+    raise exception 'nature figee' using errcode = '23514';
+  end if;
+  if tg_op = 'UPDATE' and old.data ->> 't' = 'rep' and not new.deleted then
+    new.data := jsonb_set(new.data, '{pa}', coalesce(old.data -> 'pa', 'null'::jsonb));
   end if;
   if new.deleted then
     new.data := jsonb_strip_nulls(jsonb_build_object('t', new.data -> 't', 'p', new.data -> 'p', 'at', new.data -> 'at'));
