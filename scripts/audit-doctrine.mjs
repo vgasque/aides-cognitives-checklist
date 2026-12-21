@@ -21050,6 +21050,75 @@ await sec('A1487-A1491 · annoter un PDF : dessiné à la page, annulé après r
     r8.crise&&r8.cache&&r8.dessine===1&&!r8.mode,JSON.stringify(r8));
   await pg2.close();
 });
+/* ══ A1492 — LES ANNOTATIONS SYNCHRONISÉES : POUR MOI, POUR LA BIBLIOTHÈQUE ══
+   Un compte simulé (routes bouchonnées), éditeur de « SAMU 31 ». Ce qu'on pose va à la bibliothèque, ou à soi ; la
+   synchro envoie l'une et l'autre avec leur portée, reçoit celle d'un collègue avec son auteur ; un lecteur n'annote
+   que pour lui ; une bibliothèque quittée emporte ses annotations de l'appareil. */
+await sec('A1492 · annotations synchronisées : pour moi ou pour la bibliothèque, l’auteur d’un collègue, un lecteur pour lui', async () => {
+  const srv={rows:[{id:'an-u2',att_id:'a1492',library_id:'lib-1',owner:'u2',author:'marie.durand@chu.fr',deleted:false,updated_at:'2026-12-20T10:00:00.000Z',
+      data:{t:'pen',p:0,c:'bleu',w:1,at:1,ps:[[300,300,400,320]]}}],posts:[],role:'editor'};
+  const page=await br.newPage({viewport:{width:1100,height:850}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const q=route.request(),u=q.url();let b=[];
+    if(/\/pdf_annotations/.test(u)){if(q.method()==='POST'){try{srv.posts.push(...q.postDataJSON());}catch(e){}b=null;}else b=srv.rows;}
+    else if(/\/memberships\?/.test(u))b=[{role:srv.role,library_id:'lib-1',libraries:{id:'lib-1',name:'SAMU 31'}}];
+    else if(/rpc\/(is_app_admin|can_create_library|get_approval_required)/.test(u))b=false;
+    route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(b)});});
+  await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{myAccountStatus='approved';await Sync.loadProfile();await __acCalme(300);
+    const st='BT /F1 24 Tf 72 700 Td (Adrenaline) Tj ET';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      `<< /Length ${st.length} >>\nstream\n${st}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const buf=new TextEncoder().encode(o).buffer;
+    await attPut({id:'a1492',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0,scope:'lib-1'});
+    await openPdfViewer({id:'a1492',name:'a1492.pdf'},{library:'lib-1'});});
+  await page.waitForFunction(()=>!!document.querySelector('.pdf-page[data-p="1"] canvas')&&_pa&&_pa.id==='a1492',null,{timeout:15000});
+  await page.click('#pdfAnn');await calme(page,300);
+  const bx=await page.evaluate(()=>{const r=document.querySelector('.pdf-page[data-p="1"]').getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};});
+  const P=(px,py)=>[bx.x+bx.w*px/595,bx.y+bx.h*(842-py)/842];
+  const trait=async y=>{const a=P(100,y);await page.mouse.move(a[0],a[1]);await page.mouse.down();for(let i=1;i<=8;i++){const b=P(100+i*15,y+i*2);await page.mouse.move(b[0],b[1]);}await page.mouse.up();await calme(page,150);};
+  await page.click('[data-ant="pen"]');
+  const r0=await page.evaluate(()=>{const b=document.querySelector('[data-ansc]');return {vu:!!b&&!b.hidden&&b.offsetWidth>0,mot:b?b.textContent.trim():'',titre:b?b.title:''};});
+  await trait(500);
+  await page.click('[data-ansc]');await calme(page,300);
+  const menu=await page.evaluate(()=>[...document.querySelectorAll('.popmenu [data-pickopt]')].map(b=>b.textContent.replace(/\s+/g,' ').trim()));
+  await page.click('.popmenu [data-pickopt="m"]');await calme(page,300);
+  await trait(450);
+  const r1=await page.evaluate(()=>{const L=annVives(_pa.st).filter(x=>x.id!=='an-u2').sort((a,b)=>a.at-b.at);   // celle du collègue peut déjà être arrivée (synchro du démarrage)
+
+    return {s:L.map(x=>x.s||'moi'),mot:document.querySelector('[data-ansc]').textContent.trim(),sc:_pa.st.sc,sales:Object.keys(_pa.st.d).length};});
+  t('A1492 · éditeur d’un document de bibliothèque : « Bibliothèque ▾ » dans la barre ; ce qu’on pose va à la bibliothèque, puis « Pour moi » choisi s’y retient',
+    r0.vu&&r0.mot==='Bibliothèque'&&/SAMU 31/.test(r0.titre)&&menu.length===2&&/^Pour la bibliothèque/.test(menu[0])&&/SAMU 31/.test(menu[0])&&/^Pour moi/.test(menu[1])
+    &&r1.s.join()==='lib-1,moi'&&r1.mot==='Pour moi'&&r1.sc==='m'&&r1.sales===2,JSON.stringify({r0,menu,r1}));
+  const r2=await page.evaluate(async()=>{await Sync._syncAnn();await __acCalme(300);
+    const u2=_pa.st.a['an-u2'];_pa.sel='an-u2';annOutil('sel');_pa.sel='an-u2';annBarSync();annRepaint();await __acCalme(100);
+    const pop=document.querySelector('.pdf-anpop');
+    return {sales:Object.keys(_pa.st.d).length,u2:u2?{s:u2.s,by:u2.by,au:u2.au}:null,dessine:!!document.querySelector('.pdf-ann [data-anid="an-u2"]'),
+      pop:pop?pop.textContent.replace(/\s+/g,' ').trim():'',couleurs:pop?pop.querySelectorAll('[data-anc]').length:-1,suppr:!!(pop&&pop.querySelector('[data-andel]')),
+      barreCouleurs:!document.querySelector('#pdfAnb [data-ancg]').hidden};});
+  const envoi=srv.posts.map(r=>({lib:r.library_id,att:r.att_id,cles:Object.keys(r.data).sort().join(','),del:r.deleted}));
+  t('A1492 · la synchro envoie les deux, chacune avec sa portée (le texte ne porte ni la portée ni l’auteur), et solde ce qui attendait',
+    envoi.length===2&&envoi.map(x=>x.lib).sort((a,b)=>String(a).localeCompare(String(b))).join()==='lib-1,'&&envoi.every(x=>x.att==='a1492'&&!/\b(s|by|au|id)\b/.test(x.cles)&&x.del===false)&&r2.sales===0,
+    JSON.stringify({envoi,sales:r2.sales}));
+  t('A1492 · l’annotation d’un collègue arrive, dessinée ; sa bulle dit « Bibliothèque · de marie.durand », sans couleur ni « Supprimer » (un éditeur ne touche que les siennes)',
+    r2.u2&&r2.u2.s==='lib-1'&&r2.u2.by==='u2'&&r2.dessine&&/Bibliothèque · de marie\.durand/.test(r2.pop)&&r2.couleurs===0&&!r2.suppr&&!r2.barreCouleurs,JSON.stringify(r2));
+  // Lecteur : le choix disparaît, tout ce qu'il pose est pour lui.
+  const r3=await page.evaluate(async()=>{myLibraries.forEach(l=>{if(l.id==='lib-1')l.role='viewer';});_pa.sel=null;annOutil('pen');annBarSync();
+    return {cache:document.querySelector('[data-ansc]').hidden,portee:annPortee()};});
+  await trait(400);
+  const r4=await page.evaluate(()=>{const L=annVives(_pa.st).sort((a,b)=>b.at-a.at);return L[0].s||'moi';});
+  t('A1492 · un lecteur n’a pas le choix : ce qu’il pose est pour lui (décision de l’auteur, 20/12/2026)',r3.cache&&r3.portee===null&&r4==='moi',JSON.stringify({r3,r4}));
+  // La bibliothèque quittée : ses annotations quittent l'appareil, celles « pour moi » restent.
+  const r5=await page.evaluate(async()=>{closePdfViewer();await __acCalme(200);myLibraries=myLibraries.filter(l=>l.id!=='lib-1');
+    await Sync._syncAnn();const st=annNorm(await IDB.getAnn('a1492'));const L=Object.values(st.a);
+    return {lib:L.filter(x=>x.s).length,moi:L.filter(x=>!x.s&&!x.del).length};});
+  t('A1492 · une bibliothèque quittée emporte ses annotations de l’appareil ; les miennes restent',r5.lib===0&&r5.moi===2,JSON.stringify(r5));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

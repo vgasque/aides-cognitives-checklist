@@ -345,6 +345,50 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('couleur en RVB 0-255', ex[1].color, [224,49,49]);
    eq('auteur écrit dans le PDF', ex[3].user, 'vg');
    ok('nom du fichier : dit qu’il est annoté', /^Reco \(annoté \d{4}-\d{2}-\d{2}\)\.pdf$/.test(A.annDlName('Reco.pdf')));}
+  group('annotations des PDF : pour moi, pour la bibliothèque, synchro (A1492)');
+  {const hl={id:'a1',t:'hl',p:0,c:'jaune',w:1,at:1,q:[10,20,50,20,10,10,50,10]};
+   const role=l=>({'lib-e':'editor','lib-a':'admin','lib-v':'viewer'})[l]||null;
+   ok('la portée d’une bibliothèque est gardée', A.annClean({...hl,s:'lib-e'}).s==='lib-e');
+   ok('une portée hostile est écartée', !('s' in A.annClean({...hl,s:'__proto__'})));
+   ok('l’auteur ne se lit que sur une annotation de bibliothèque', !('au' in A.annClean({...hl,au:'x@y'}))&&A.annClean({...hl,s:'lib-e',au:'x@y'}).au==='x@y');
+   const st=A.annVide();A.annDo(st,[{id:'a1',b:null,x:hl}],5);A.annSale(st,{c:[{id:'a1'}]},5);
+   eq('un geste marque l’annotation à envoyer, à son heure', st.d.a1, 5);
+   const relu=A.annNorm(JSON.parse(JSON.stringify({...A.annOut(st),sc:'m'})));
+   ok('ce qui attend d’être envoyé et le choix « pour moi » se relisent', relu.d.a1===5&&relu.sc==='m');
+   ok('un état hostile n’entre pas', !('__proto__' in A.annNorm({d:{'__proto__':1,ok:'x'}}).d)&&!('ok' in A.annNorm({d:{ok:'x'}}).d));
+   const sd=A.annVide();A.annDo(sd,[{id:'g',b:null,x:hl}],1);A.annDo(sd,[{id:'g',b:hl,x:null}],2);sd.h=[];sd.r=[];sd.d.g=2;
+   ok('une suppression pas encore envoyée n’est pas oubliée', 'g' in A.annOut(sd).a);
+   // Fusion : le plus récent gagne, un geste d'ici en attente plus récent n'est jamais écrasé.
+   const f=A.annVide();f.a.a1={...hl};f.d.a1=100;
+   eq('un geste d’ici plus récent que la ligne reste', A.annFusion(f,[{id:'a1',lib:null,owner:'me',at:50,data:{...hl,c:'vert'}}]), 0);
+   ok('… et attend son envoi', f.a.a1.c==='jaune'&&f.d.a1===100);
+   eq('une ligne plus récente l’emporte', A.annFusion(f,[{id:'a1',lib:null,owner:'me',at:150,data:{...hl,c:'vert'}}]), 1);
+   ok('… et solde le geste d’ici', f.a.a1.c==='vert'&&!('a1' in f.d));
+   A.annFusion(f,[{id:'b2',lib:'lib-e',owner:'u2',author:'marie.durand@chu.fr',at:10,data:{t:'pen',p:1,c:'rouge',w:1,at:1,ps:[[0,0,1,1]]}}]);
+   ok('une annotation d’un autre arrive avec sa portée et son auteur', f.a.b2.s==='lib-e'&&f.a.b2.by==='u2'&&f.a.b2.au==='marie.durand@chu.fr');
+   A.annFusion(f,[{id:'b2',lib:'lib-e',owner:'u2',del:true,at:20,data:{t:'pen',p:1}}]);
+   ok('une suppression distante devient une tombe', !!f.a.b2.del);
+   eq('une ligne illisible est laissée de côté', A.annFusion(f,[{id:'z',lib:null,owner:'me',at:1,data:{t:'script'}},{id:'__proto__',at:1,data:hl}]), 0);
+   ok('rien n’entre dans l’histoire de ce qui arrive', f.h.length===0);
+   // Envoi
+   const e=A.annVide();
+   e.a.m1={...hl,id:'m1',by:'me'};e.a.l1={...hl,id:'l1',s:'lib-e',by:'me'};e.a.o1={...hl,id:'o1',s:'lib-e',by:'u2'};
+   e.a.v1={...hl,id:'v1',s:'lib-v',by:'me'};e.a.x1={...hl,id:'x1',s:'lib-a',by:'u2',del:9};e.a.n0={...hl,id:'n0'};
+   ['m1','l1','o1','v1','x1','n0','gone'].forEach((k,i)=>e.d[k]=1000+i);
+   const P=A.annEnvoi(e,'att1','me',role);
+   eq('partent : pour moi, la mienne pour la bibliothèque, la suppression par l’administrateur, celle posée sans compte', P.rows.map(r=>r.id).sort(), ['l1','m1','n0','x1']);
+   eq('ne partent pas : celle d’un autre, celle d’une bibliothèque où je suis lecteur, l’inconnue', P.drop.sort(), ['gone','o1','v1']);
+   const r1=P.rows.find(r=>r.id==='l1');
+   ok('la ligne porte le document, la bibliothèque, l’heure du geste', r1.att_id==='att1'&&r1.library_id==='lib-e'&&r1.updated_at===new Date(1001).toISOString());
+   ok('le texte de la ligne n’emporte ni la portée, ni l’auteur, ni l’identifiant', !('s' in r1.data)&&!('by' in r1.data)&&!('au' in r1.data)&&!('id' in r1.data));
+   ok('une suppression part comme une suppression', P.rows.find(r=>r.id==='x1').deleted===true);
+   eq('ce que l’envoi solde : l’heure de chaque geste', P.ids.m1, 1000);
+   // Droits
+   eq('pour moi : tout', A.annDroit({...hl},'me',role), {mod:true,sup:true});
+   eq('la mienne, éditeur : tout', A.annDroit({...hl,s:'lib-e',by:'me'},'me',role), {mod:true,sup:true});
+   eq('celle d’un autre, éditeur : rien', A.annDroit({...hl,s:'lib-e',by:'u2'},'me',role), {mod:false,sup:false});
+   eq('celle d’un autre, administrateur : la supprimer seulement', A.annDroit({...hl,s:'lib-a',by:'u2'},'me',role), {mod:false,sup:true});
+   eq('lecteur : rien sur celles de la bibliothèque', A.annDroit({...hl,s:'lib-v',by:'me'},'me',role), {mod:false,sup:false});}
   group('visionneuse PDF : vignette de détail (A748)');
   {const W=400,C=4194304;
    eq('zoom ordinaire, écran ×3, image de base à ×2 : aucune vignette', A.pdfTileDensity(2*W,W,3,W*800,C), 0);

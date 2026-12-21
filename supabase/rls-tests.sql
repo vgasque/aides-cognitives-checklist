@@ -386,6 +386,56 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub',erin,'role','authenticated')::text, true);
   set local role authenticated;
 
+  -- 8.4ter A1492 — ANNOTATIONS DES PDF : « pour la bibliothèque » lue par tout membre, posée par un éditeur ;
+  -- « pour moi » à son seul auteur, lecteur compris ; l'auteur et le document fixés par le serveur ; aucune
+  -- suppression réelle ; l'administrateur de la bibliothèque supprime celle d'un autre sans pouvoir la réécrire.
+  -- (Erin éditrice de lib-team, Frank lecteur, Gina non-membre.)
+  insert into public.pdf_annotations(id,owner,library_id,att_id,data) values ('an-team',gina,'lib-team','a-doc','{"t":"hl","p":0,"q":[1,2,3,4,5,6,7,8]}');
+  insert into public.pdf_annotations(id,library_id,att_id,data) values ('an-erin',null,'a-doc','{"t":"pen","p":1}');
+  begin
+    delete from public.pdf_annotations where id='an-team';
+    raise exception 'ÉCHEC 8.4ter : un éditeur a pu supprimer réellement une annotation';
+  exception when insufficient_privilege then null; end;
+  perform set_config('request.jwt.claims', json_build_object('sub',frank,'role','authenticated')::text, true);
+  select count(*) into v_cnt from public.pdf_annotations where id='an-team';
+  if v_cnt <> 1 then raise exception 'ÉCHEC 8.4ter : un lecteur ne voit pas l''annotation de sa bibliothèque'; end if;
+  select count(*) into v_cnt from public.pdf_annotations where id='an-erin';
+  if v_cnt <> 0 then raise exception 'ÉCHEC 8.4ter : un membre voit l''annotation « pour moi » d''un autre'; end if;
+  begin
+    insert into public.pdf_annotations(id,library_id,att_id,data) values ('an-frank-l','lib-team','a-doc','{}');
+    raise exception 'ÉCHEC 8.4ter : un lecteur a pu annoter pour la bibliothèque';
+  exception when insufficient_privilege then null; end;
+  insert into public.pdf_annotations(id,library_id,att_id,data) values ('an-frank',null,'a-doc','{"t":"ul","p":0}');   -- un lecteur annote pour lui
+  update public.pdf_annotations set data='{"hack":1}' where id='an-team';   -- lecteur : RLS -> 0 ligne
+  perform set_config('request.jwt.claims', json_build_object('sub',gina,'role','authenticated')::text, true);
+  select count(*) into v_cnt from public.pdf_annotations where att_id='a-doc';
+  if v_cnt <> 0 then raise exception 'ÉCHEC 8.4ter : un non-membre voit des annotations'; end if;
+  reset role;
+  select owner::text||'|'||(data ? 'hack')::text into v_hack from public.pdf_annotations where id='an-team';
+  if v_hack <> erin::text||'|false' then raise exception 'ÉCHEC 8.4ter : auteur usurpé ou annotation réécrite par un lecteur (%)', v_hack; end if;
+  select owner::text into v_hack from public.pdf_annotations where id='an-frank';
+  if v_hack is distinct from frank::text then raise exception 'ÉCHEC 8.4ter : l''annotation d''un lecteur n''est pas à lui'; end if;
+  -- L'administrateur (Alice, rendue administratrice le temps du test) supprime l'annotation d'Erin ; il ne la réécrit pas.
+  perform set_config('request.jwt.claims', '', true);
+  insert into public.memberships(user_id,library_id,role) values (alice,'lib-team','admin')
+    on conflict (user_id,library_id) do update set role='admin';
+  perform set_config('request.jwt.claims', json_build_object('sub',alice,'role','authenticated')::text, true);
+  set local role authenticated;
+  update public.pdf_annotations set data='{"t":"hl","p":0,"hack":1}', att_id='autre' where id='an-team';
+  reset role;
+  select (data ? 'hack')::text||'|'||att_id||'|'||deleted::text into v_hack from public.pdf_annotations where id='an-team';
+  if v_hack <> 'false|a-doc|false' then raise exception 'ÉCHEC 8.4ter : l''administrateur a réécrit l''annotation d''un autre (%)', v_hack; end if;
+  set local role authenticated;
+  update public.pdf_annotations set deleted=true where id='an-team';
+  update public.pdf_annotations set deleted=false where id='an-team';   -- sa suppression ne se défait pas
+  reset role;
+  select deleted::text||'|'||(data ? 'q')::text into v_hack from public.pdf_annotations where id='an-team';
+  if v_hack <> 'true|false' then raise exception 'ÉCHEC 8.4ter : suppression par l''administrateur non tenue, ou marque qui garde le dessin (%)', v_hack; end if;
+  perform set_config('request.jwt.claims', '', true);
+  delete from public.memberships where user_id=alice and library_id='lib-team';
+  perform set_config('request.jwt.claims', json_build_object('sub',erin,'role','authenticated')::text, true);
+  set local role authenticated;
+
   -- 8.5 invite_member : réservé à un admin de la bibliothèque (un editor est refusé).
   begin
     perform public.invite_member('lib-team','frank@test.local','editor');

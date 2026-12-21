@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-tZV66+59r+kl4cZ+dbER4MCGUdzFnXN4rcVavf1lTcI='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Rxbleyhr+Nns/BzNtGbeAAkyodqx86HPgbMZV+StQRU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11943,6 +11943,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   html.zw700 .pdf-card.ann-on .pdf-scroll{padding-bottom:12px}
   .pdf-anpop{position:absolute;z-index:2;display:flex;align-items:center;gap:4px;padding:4px;transform:translateY(calc(-100% - 8px));background:var(--work);border:1px solid var(--line);border-radius:var(--r-3);box-shadow:var(--shadow-menu);white-space:nowrap}
   .pdf-anpop.dessous{transform:translateY(8px)}
+  /* A1492 : à qui va ce qu'on pose — « Bibliothèque ▾ » ou « Pour moi ▾ », dans la barre et dans la bulle ; la bulle de
+     l'annotation d'un autre dit « Bibliothèque · de ‹avant l'arobase› », en gris (un renseignement, pas une commande). */
+  .pan-sc{gap:6px;color:var(--ink-2)}
+  .pan-sc .pan-chv{transform:rotate(90deg);color:var(--ink-3)}
+  .pan-qui{display:inline-flex;align-items:center;gap:6px;padding:0 8px;height:40px;color:var(--ink-2);font-size:var(--t-meta);font-weight:500}
+  html.zw360 .pdf-anb .pan-scw{display:none}
   #pdfAnn[aria-pressed="true"]{background:var(--act);color:var(--on-primary);border-color:var(--act)}   /* planches A et B1 : « Terminé » est le bouton plein qui rend la lecture */
   html.zw430 .pdf-tools .fz-w{display:none}   /* A1487 : « Annoter » a rejoint la barre — sous 430 px, « Largeur » et « Annoter » gardent leur signe seul (le nom reste dans l'infobulle et l'étiquette) */
   textarea.pdf-antx{position:absolute;z-index:2;margin:0;padding:2px;min-width:60px;border:1px dashed var(--act);border-radius:3px;background:none;font-family:var(--f-ui);font-size:16px;font-weight:500;line-height:1.2;resize:none;overflow:hidden;white-space:pre;transform-origin:0 0;outline:none}
@@ -13633,7 +13639,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.57.0';
+const APP_VERSION='6.58.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -42421,7 +42427,7 @@ async function openPdfViewer(att,entity,page,hl){
   /* A554 : les pages vivent dans UN calque — c'est lui que le pincer transforme pendant le geste
      (le défileur le rogne). Non positionné : `offsetTop` des pages reste relatif au défileur. */
   const pagesEl=document.createElement('div');pagesEl.className='pdf-pages';sc.appendChild(pagesEl);
-  annBind(pagesEl);annOpen(att.id);   // A1487-A1489
+  annBind(pagesEl);annOpen(att.id,entity?(entity.library||null):attRecSpace(rec,attMe()));   // A1487-A1489 ; A1492 : l'espace du document
   for(let i=1;i<=doc.numPages;i++){const el=document.createElement('div');el.className='pdf-page';el.dataset.p=i;pagesEl.appendChild(el);
     _pv.pages.push({el,page:i===1?p1:null,vp:i===1?vp1:null,canvas:null,renderedW:0,rendering:false,vis:false});}
   pdfApplyScale();
@@ -42483,12 +42489,17 @@ function annClean(x){
   const o={id:x.id,t:x.t,p:x.p,c:(typeof x.c==='string'&&annHas(ANN_COUL,x.c))?x.c:'jaune',w:[0,1,2].includes(x.w)?x.w:1,at:annTs(x.at)?x.at:0};
   if(annTs(x.del)&&x.del)o.del=x.del;
   if(typeof x.by==='string'&&x.by)o.by=sstr(x.by,64);
+  // A1492 : la bibliothèque à qui l'annotation va (absente = « pour moi ») et l'adresse de qui l'a posée, écrite par le serveur.
+  if(typeof x.s==='string'&&SAFE_ID.test(x.s)&&!badKey(x.s))o.s=x.s;
+  if(o.s&&typeof x.au==='string'&&x.au)o.au=sstr(x.au,160);
   if(x.t==='hl'||x.t==='ul'||x.t==='st'){const q=annNums(x.q,4000);if(!q||!q.length||q.length%8)return null;o.q=q;}
   else if(x.t==='pen'||x.t==='mk'){if(!Array.isArray(x.ps)||!x.ps.length||x.ps.length>100)return null;
     const ps=[];for(const l of x.ps){const n=annNums(l,20000);if(!n||n.length<2||n.length%2)return null;ps.push(n);}o.ps=ps;}
   else{const r=annNums(x.r,4);if(!r||r.length!==4)return null;o.r=r;o.s=sstr(x.s,2000);if(!o.s.trim())return null;}
   return o;}
-function annVide(){return {v:1,a:Object.create(null),h:[],r:[]};}
+/* A1492 — `d` : ce qui attend d'être envoyé, l'heure du geste par annotation (« sale ») ; `sc` : à qui va ce qu'on pose
+   dans CE document, retenu par document et par appareil ('m' = pour moi ; absent = la bibliothèque du document). */
+function annVide(){return {v:1,a:Object.create(null),h:[],r:[],d:Object.create(null)};}
 function annOpClean(op){if(!op||typeof op!=='object'||!Array.isArray(op.c)||!op.c.length||op.c.length>500)return null;
   const c=[];
   for(const e of op.c){if(!e||typeof e.id!=='string'||!SAFE_ID.test(e.id)||badKey(e.id))return null;
@@ -42499,6 +42510,8 @@ function annOpClean(op){if(!op||typeof op!=='object'||!Array.isArray(op.c)||!op.
 function annNorm(raw){const st=annVide();if(!raw||typeof raw!=='object')return st;
   if(raw.a&&typeof raw.a==='object')for(const k of Object.keys(raw.a)){const x=annClean(raw.a[k]);if(x&&x.id===k)st.a[k]=x;}
   for(const nm of ['h','r'])if(Array.isArray(raw[nm]))for(const op of raw[nm].slice(-ANN_HIST)){const o=annOpClean(op);if(o)st[nm].push(o);}
+  if(raw.d&&typeof raw.d==='object')for(const k of Object.keys(raw.d))if(SAFE_ID.test(k)&&!badKey(k)&&annTs(raw.d[k]))st.d[k]=raw.d[k];
+  if(raw.sc==='m')st.sc='m';
   return st;}
 // Poser l'état d'une annotation : une valeur, ou rien — « rien » ne supprime pas, il marque la tombe (A1488).
 function annPose(st,id,v,ts){if(v){const o=JSON.parse(JSON.stringify(v));delete o.del;st.a[id]=o;}
@@ -42513,8 +42526,44 @@ const annVives=st=>Object.values(st.a).filter(x=>!x.del);
 /* Ce qu'on enregistre : les vivantes, et les tombes qu'un geste de l'histoire cite encore (on peut les rendre) ; une tombe
    que plus rien ne cite est oubliée. (PURE, testée.) */
 function annOut(st){const cit=new Set();for(const op of st.h.concat(st.r))for(const e of op.c)cit.add(e.id);
-  const a={};for(const k of Object.keys(st.a)){const x=st.a[k];if(!x.del||cit.has(k))a[k]=x;}
-  return {v:1,a,h:st.h,r:st.r};}
+  const d=st.d||{},a={};for(const k of Object.keys(st.a)){const x=st.a[k];if(!x.del||cit.has(k)||d[k])a[k]=x;}   // A1492 : une suppression pas encore envoyée reste
+  const o={v:1,a,h:st.h,r:st.r};if(Object.keys(d).length)o.d={...d};if(st.sc==='m')o.sc='m';return o;}
+/* ——— A1492 · LA SYNCHRO DES ANNOTATIONS (PURES, testées) ———
+   Un geste fait ICI marque chaque annotation qu'il touche (`d[id]` = l'heure du geste) ; annuler et rétablir sont des
+   gestes comme les autres. Ce qui arrive du serveur ne passe JAMAIS par l'histoire : on n'annule que ce qu'on a fait. */
+function annSale(st,op,ts){if(!op)return;if(!st.d)st.d=Object.create(null);for(const e of op.c)st.d[e.id]=ts;}
+/* Ce qui arrive : `rows` = [{id, lib, owner, author, del, at (ms), data}] d'UN document. Le plus récent gagne, par
+   annotation ; un geste d'ici pas encore parti et plus récent que la ligne n'est jamais écrasé (il part juste après).
+   Une ligne qui ne se relit pas (`annClean`) est laissée de côté, sans lever. Rend le nombre d'annotations changées. */
+function annFusion(st,rows){let n=0;if(!st.d)st.d=Object.create(null);
+  for(const r of rows||[]){if(!r||typeof r.id!=='string'||!SAFE_ID.test(r.id)||badKey(r.id))continue;
+    const at=annTs(r.at)?r.at:0;if(st.d[r.id]&&st.d[r.id]>at)continue;
+    const cur=st.a[r.id];
+    if(r.del){delete st.d[r.id];if(cur&&!cur.del){st.a[r.id]={...cur,del:at||1};n++;}continue;}
+    const d=r.data&&typeof r.data==='object'&&!Array.isArray(r.data)?r.data:{};
+    const x=annClean({...d,id:r.id,s:r.lib||undefined,by:typeof r.owner==='string'?r.owner:'',au:r.author});
+    if(!x)continue;delete st.d[r.id];
+    if(!cur||JSON.stringify(cur)!==JSON.stringify(x)){st.a[r.id]=x;n++;}}
+  return n;}
+/* Ce qui part, d'UN document — `me` : mon compte ; `role(lib)` : mon rôle dans une bibliothèque. Rend {rows, ids, drop} :
+   les lignes à envoyer, ce qu'elles soldent ({id: heure du geste}) et ce qui ne partira pas (plus le droit : la ligne
+   du serveur reviendra au prochain tirage). « Pour moi » part toujours (posée avant de se connecter comprise) ; « pour la
+   bibliothèque » si je suis éditeur, et si l'annotation est à moi — l'administrateur de la bibliothèque envoie aussi la
+   suppression de celle d'un autre. Le texte de la ligne n'emporte ni la portée, ni l'auteur : le serveur les tient. */
+const ANN_LIGNE_MAX=250000;
+function annEnvoi(st,att,me,role){const rows=[],ids={},drop=[];const d=st.d||{};
+  for(const id of Object.keys(d)){const x=st.a[id];if(!x){drop.push(id);continue;}
+    if(x.s){const r=role(x.s),ed=r==='editor'||r==='admin',mien=!x.by||x.by===me;
+      if(!ed||!(mien||(r==='admin'&&x.del))){drop.push(id);continue;}}
+    else if(x.by&&x.by!==me){drop.push(id);continue;}
+    const data={...x};delete data.id;delete data.s;delete data.by;delete data.au;delete data.del;
+    if(JSON.stringify(data).length>ANN_LIGNE_MAX){drop.push(id);continue;}
+    rows.push({id,att_id:att,library_id:x.s||null,data,deleted:!!x.del,updated_at:new Date(d[id]).toISOString()});ids[id]=d[id];}
+  return {rows,ids,drop};}
+/* Ce que je peux faire d'une annotation posée — PURE (testée). « Pour moi » : tout. « Pour la bibliothèque » : la mienne,
+   si j'y suis éditeur ; l'administrateur de la bibliothèque supprime aussi celle d'un autre, sans la modifier. */
+function annDroit(x,me,role){if(!x||!x.s)return {mod:true,sup:true};const r=role(x.s),ed=r==='editor'||r==='admin',mien=!x.by||x.by===me;
+  return {mod:ed&&mien,sup:(ed&&mien)||r==='admin'};}
 const annLarg=x=>x.t==='mk'?ANN_MK[x.w]:ANN_EP[x.w];
 // Boîte d'une annotation, en points PDF [x0,y0,x1,y1] (PURE).
 function annBox(x){let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;
@@ -42597,13 +42646,24 @@ function annPrefLire(){let o={};try{o=JSON.parse(localStorage.getItem(ANN_PREF)|
     doigt:typeof o.doigt==='boolean'?o.doigt:true,stylet:o.stylet===true};}
 function annPrefSave(){if(!_pa)return;try{localStorage.setItem(ANN_PREF,JSON.stringify({tool:_pa.tool,cs:_pa.cs,w:_pa.w,doigt:_pa.doigt,stylet:_pa.stylet}));}catch(e){}}
 const annPeut=()=>!!(_pa&&_pv&&!crisisOnScreen());
-async function annOpen(attId){const pa={id:attId,st:annVide(),on:false,hide:false,sel:null,drag:null,live:null,ed:null,...annPrefLire()};_pa=pa;
+async function annOpen(attId,lib){const pa={id:attId,lib:(typeof lib==='string'&&lib)?lib:null,st:annVide(),on:false,hide:false,sel:null,drag:null,live:null,ed:null,...annPrefLire()};_pa=pa;
   const b=document.getElementById('pdfAnn');if(b)b.hidden=crisisOnScreen();
   let raw=null;try{raw=await IDB.getAnn(attId);}catch(e){}
   if(_pa!==pa)return;pa.st=annNorm(raw);annBarSync();annRepaint();}
 function annClose(){if(!_pa)return;annEdFin(true);annMode(false);_pa=null;}
 function annSave(){if(!_pa)return;const id=_pa.id,v=annOut(_pa.st);
   IDB.setAnn(id,v).catch(()=>toast('⚠ Annotation non enregistrée sur cet appareil.',6000));}
+/* A1492 — LA SYNCHRO TOUCHE UN DOCUMENT PAR CETTE PORTE SEULE. `fn(st)` change l'état et dit s'il a changé. Document
+   ouvert : son état en mémoire (sinon le prochain geste réécrirait l'ancien par-dessus), redessiné — sauf pendant une
+   session (règle 11 : aucune synchro ne redessine la page ; ce qui est arrivé se montre au prochain dessin) et sous un
+   geste en cours. Fermé : lu, changé, écrit. */
+async function annAppliquer(att,fn){
+  if(_pa&&_pa.id===att){if(!fn(_pa.st))return;annSave();
+    if(!crisisOnScreen()&&!_pa.drag&&!_pa.ed){if(_pa.sel&&(!_pa.st.a[_pa.sel]||_pa.st.a[_pa.sel].del))_pa.sel=null;annBarSync();annRepaint();}
+    return;}
+  let raw=null;try{raw=await IDB.getAnn(att);}catch(e){return;}
+  if(_pa&&_pa.id===att)return annAppliquer(att,fn);   // ouvert pendant la lecture : par la mémoire
+  const st=annNorm(raw);if(fn(st))try{await IDB.setAnn(att,annOut(st));}catch(e){}}
 
 /* ——— Le dessin ——— */
 const SVGNS='http://www.w3.org/2000/svg';
@@ -42642,7 +42702,8 @@ function annBarHtml(){
     +'<div class="pan-g" data-ancg>'+Object.keys(ANN_COUL).map(k=>'<button type="button" class="pan-c" data-anc="'+k+'" aria-pressed="false" aria-label="'+ANN_COUL_NOM[k]+'" title="'+ANN_COUL_NOM[k]+'"><i style="background:'+ANN_COUL[k]+'"></i></button>').join('')+'</div>'
     +'<div class="pan-g" data-anwg>'+['Fin','Moyen','Épais'].map((l,w)=>'<button type="button" class="pan-b" data-anw="'+w+'" aria-pressed="false" aria-label="'+l+'" title="'+l+'"><i class="pan-ep '+['pan-ep0','pan-ep1','pan-ep2'][w]+'"></i></button>').join('')+'</div>'
     +'<span class="pan-sp"></span>'
-    +'<div class="pan-g pan-ac"><button type="button" class="pan-b pan-mot" data-andoigt aria-pressed="false" title="Dessiner au doigt">Doigt</button>'
+    +'<div class="pan-g pan-ac"><button type="button" class="pan-b pan-mot pan-sc" data-ansc hidden aria-haspopup="listbox"></button>'
+    +'<button type="button" class="pan-b pan-mot" data-andoigt aria-pressed="false" title="Dessiner au doigt">Doigt</button>'
     +'<button type="button" class="pan-b" data-anvis aria-pressed="false" aria-label="Masquer les annotations" title="Masquer les annotations">'+uiIcon('eyeoff',20)+'</button>'
     +'<button type="button" class="pan-b" data-anu aria-label="Annuler" title="Annuler">'+uiIcon('undo',20)+'</button>'
     +'<button type="button" class="pan-b" data-anr aria-label="Rétablir" title="Rétablir">'+uiIcon('redo',20)+'</button></div>';}
@@ -42660,10 +42721,14 @@ function annBarSync(){const bar=document.getElementById('pdfAnb'),btn=document.g
   bar.querySelectorAll('[data-ant]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ant===pa.tool)));
   const x=pa.sel&&pa.st.a[pa.sel]&&!pa.st.a[pa.sel].del?pa.st.a[pa.sel]:null;
   const cur=x?x.c:pa.cs[pa.tool];
-  bar.querySelector('[data-ancg]').hidden=pa.tool==='gom'||(pa.tool==='sel'&&!x);
+  const xm=!x||annDroitDe(x).mod;   // A1492 : l'annotation d'un autre se lit, elle ne se recolore pas
+  bar.querySelector('[data-ancg]').hidden=pa.tool==='gom'||(pa.tool==='sel'&&!x)||!xm;
+  {const sc=bar.querySelector('[data-ansc]'),v=annPortee()?'l':'m';sc.hidden=!annPeutLib();
+   if(!sc.hidden&&sc.dataset.v!==v){sc.dataset.v=v;sc.innerHTML=annScHtml(v);
+     sc.title=v==='m'?'Ce que vous posez reste pour vous':'Ce que vous posez va à «\u00a0'+(libName(pa.lib)||'la bibliothèque')+'\u00a0»';sc.setAttribute('aria-label',sc.title);}}
   bar.querySelectorAll('[data-anc]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.anc===cur)));
   const wOk=['pen','mk','txt'].includes(x?x.t:pa.tool);
-  bar.querySelector('[data-anwg]').hidden=!wOk;
+  bar.querySelector('[data-anwg]').hidden=!wOk||!xm;
   bar.querySelectorAll('[data-anw]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.anw===(x?x.w:pa.w))));
   const d=bar.querySelector('[data-andoigt]');d.hidden=!(pa.stylet||navigator.maxTouchPoints>0);d.setAttribute('aria-pressed',String(pa.doigt));
   d.title=pa.doigt?'Le doigt dessine — toucher pour qu’il fasse défiler':'Le doigt fait défiler — toucher pour qu’il dessine';
@@ -42679,9 +42744,11 @@ function annMode(on){if(!_pa)return;if(on&&crisisOnScreen())return;
   _pa.on=!!on;annBarSync();annRepaint();
   if(on&&_pv)_pv.pages.forEach(s=>{if(s.vis&&s.page)annRuns(s);});}
 function annOutil(k){if(!_pa)return;annEdFin(true);_pa.tool=k;if(k!=='sel')_pa.sel=null;annPrefSave();annBarSync();annRepaint();}
-function annCommit(c){if(!_pa||!c.length)return;annDo(_pa.st,c,Date.now());annSave();annBarSync();annRepaint();}
+function annCommit(c,hors){if(!_pa||!c.length)return;const ts=Date.now();annDo(_pa.st,c,ts);annSale(_pa.st,{c},ts);
+  if(hors)_pa.st.h.pop();   // A1492 : la suppression par l'administrateur de l'annotation d'un autre ne se défait pas (le serveur n'en garde que la marque)
+  annSave();annBarSync();annRepaint();}
 function annAnnuler(redo){if(!_pa)return;annEdFin(true);
-  const op=(redo?annRedo:annUndo)(_pa.st,Date.now());if(!op)return;
+  const ts=Date.now(),op=(redo?annRedo:annUndo)(_pa.st,ts);if(!op)return;annSale(_pa.st,op,ts);
   _pa.sel=null;annSave();annBarSync();annRepaint();
   toast((redo?'Rétabli : ':'Annulé : ')+annOpLbl(op),3000);
   const e=op.c[0],x=e.x||e.b;if(x)annVoir(x);}
@@ -42691,33 +42758,62 @@ function annVoir(x){const s=_pv&&_pv.pages[x.p];if(!s)return;const sc=document.g
   if(r.bottom<v.top+40||r.top>v.bottom-40){const b=annBox(x),y=s.vp?annV(s.vp,b[0],b[3])[1]/s.vp.height*s.el.offsetHeight:0;
     sc.scrollTop=Math.max(0,s.el.offsetTop+y-sc.clientHeight/3);}}
 function annCouleur(c){if(!_pa)return;const x=_pa.sel&&_pa.st.a[_pa.sel];
-  if(x&&!x.del){if(x.c!==c)annCommit([{id:x.id,b:x,x:{...x,c}}]);return;}
+  if(x&&!x.del){if(!annDroitDe(x).mod)return;if(x.c!==c)annCommit([{id:x.id,b:x,x:{...x,c}}]);return;}
   _pa.cs[_pa.tool]=c;annPrefSave();annBarSync();}
 function annEpais(w){if(!_pa)return;const x=_pa.sel&&_pa.st.a[_pa.sel];
-  if(x&&!x.del&&['pen','mk','txt'].includes(x.t)){if(x.w!==w){const n={...x,w};if(x.t==='txt')n.r=annTxtRect(x.r[0],x.r[3],x.s,w);annCommit([{id:x.id,b:x,x:n}]);}return;}
+  if(x&&!x.del&&['pen','mk','txt'].includes(x.t)){if(!annDroitDe(x).mod)return;if(x.w!==w){const n={...x,w};if(x.t==='txt')n.r=annTxtRect(x.r[0],x.r[3],x.s,w);annCommit([{id:x.id,b:x,x:n}]);}return;}
   _pa.w=w;annPrefSave();annBarSync();}
-function annSuppr(){if(!_pa||!_pa.sel)return;const x=_pa.st.a[_pa.sel];_pa.sel=null;
-  if(x&&!x.del){annCommit([{id:x.id,b:x,x:null}]);toast('Annotation supprimée · ↶ pour la rendre',3000);}}
+function annSuppr(){if(!_pa||!_pa.sel)return;const x=_pa.st.a[_pa.sel];if(!x||x.del)return;const D=annDroitDe(x);if(!D.sup)return;_pa.sel=null;
+  if(!D.mod){annCommit([{id:x.id,b:x,x:null}],true);toast('Annotation de '+annQui(x)+' supprimée pour la bibliothèque.',4000);return;}
+  annCommit([{id:x.id,b:x,x:null}]);toast('Annotation supprimée · ↶ pour la rendre',3000);}
+/* ——— A1492 · À qui va ce qu'on pose ———
+   Un document de bibliothèque où je suis éditeur : « Pour la bibliothèque » (par défaut) ou « Pour moi », retenu par
+   document (`st.sc`). Un document de Perso, ou d'une bibliothèque où je ne suis que lecteur, ou sans compte : tout est
+   « pour moi », et le choix n'est pas montré (décision de l'auteur : un lecteur annote pour lui). */
+const annDroitDe=x=>annDroit(x,attMe(),roleOf);
+const annPeutLib=()=>!!(_pa&&_pa.lib&&Auth.signedIn()&&canEditScope(_pa.lib));
+const annPortee=()=>(annPeutLib()&&_pa.st.sc!=='m')?_pa.lib:null;
+const annS=()=>{const l=annPortee();return l?{s:l}:{};};
+const annQui=x=>(x.by&&x.by===attMe())?'vous':(attAvant(x.au)||'un membre');
+function annScOptions(){const nom=libName(_pa.lib)||'la bibliothèque';
+  return [{val:'l',name:'Pour la bibliothèque',sub:'Visible par les membres de «\u00a0'+nom+'\u00a0», sur tous leurs appareils.',ic:uiIcon('users',18)},
+    {val:'m',name:'Pour moi',sub:'Sur mes appareils seulement.',ic:uiIcon('lock',18)}];}
+function annScMenu(b,val,fn){openPickMenu(b.parentNode,{aria:'À qui va l’annotation',title:'Ce que vous posez va',trigger:b,value:val,options:annScOptions(),onPick:v=>fn(v)});}
+function annScChoisir(v){if(!_pa)return;if(v==='m')_pa.st.sc='m';else delete _pa.st.sc;annSave();annBarSync();}
+// Changer la portée d'une annotation posée : elle part d'un espace et naît dans l'autre (une ligne par espace au serveur).
+function annScChanger(x,v){if(!_pa||!annDroitDe(x).mod||!annPeutLib())return;const vers=v==='m'?null:_pa.lib;if((x.s||null)===vers)return;
+  const n={...x,id:uid('an')};delete n.au;if(vers)n.s=vers;else delete n.s;n.by=annBy();
+  annCommit([{id:x.id,b:x,x:null},{id:n.id,b:null,x:n}]);_pa.sel=n.id;annBarSync();annRepaint();
+  toast(vers?'Annotation partagée avec la bibliothèque.':'Annotation gardée pour vous.',3000);}
+function annScHtml(v){return uiIcon(v==='m'?'lock':'users',18)+'<span class="pan-scw">'+(v==='m'?'Pour moi':'Bibliothèque')+'</span>'+uiIcon('chev',14,{cls:'tic pan-chv'});}
 {const bar=document.getElementById('pdfAnb');
   if(bar)bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!_pa)return;
     if(b.dataset.ant)annOutil(b.dataset.ant);
     else if(b.dataset.anc)annCouleur(b.dataset.anc);
     else if(b.dataset.anw!=null)annEpais(+b.dataset.anw);
     else if(b.hasAttribute('data-andoigt')){_pa.doigt=!_pa.doigt;annPrefSave();annBarSync();}
+    else if(b.hasAttribute('data-ansc'))annScMenu(b,annPortee()?'l':'m',annScChoisir);
     else if(b.hasAttribute('data-anvis')){_pa.hide=!_pa.hide;_pa.sel=null;annBarSync();annRepaint();}
     else if(b.hasAttribute('data-anu'))annAnnuler(false);
     else if(b.hasAttribute('data-anr'))annAnnuler(true);});
   const btn=document.getElementById('pdfAnn');if(btn)btn.onclick=()=>{if(_pa)annMode(!_pa.on);};}
 // La bulle d'une annotation choisie : sa couleur, « Modifier » (un texte), « Supprimer ».
-function annPopPose(s,x){const b=annBox(x),p=annV(s.vp,b[0],b[3]);
+function annPopPose(s,x){const b=annBox(x),p=annV(s.vp,b[0],b[3]),D=annDroitDe(x);
   const pop=document.createElement('div');pop.className='pdf-anpop';
   pop.style.left=pdfPct(Math.max(0,p[0]),s.vp.width);pop.style.top=pdfPct(Math.max(0,p[1]),s.vp.height);
-  pop.innerHTML=Object.keys(ANN_COUL).map(k=>'<button type="button" class="pan-c" data-anc="'+k+'" aria-pressed="'+(k===x.c)+'" aria-label="'+ANN_COUL_NOM[k]+'" title="'+ANN_COUL_NOM[k]+'"><i style="background:'+ANN_COUL[k]+'"></i></button>').join('')
-    +(x.t==='txt'?'<button type="button" class="pan-b pan-mot" data-anedit>Modifier</button>':'')
-    +'<button type="button" class="pan-b pan-mot" data-andel>Supprimer</button>';
+  /* A1492 : à qui elle va, et de qui elle est. Sur un document de bibliothèque, la bulle le dit ; la mienne s'y change
+     (« Bibliothèque ▾ »), celle d'un autre dit « de ‹avant l'arobase› » et ne garde que ce que j'ai le droit d'en faire. */
+  const v=x.s?'l':'m',qui=x.s?' · de '+annQui(x):'';
+  const chip=(_pa.lib||x.s)?((D.mod&&annPeutLib())?'<button type="button" class="pan-b pan-mot pan-sc" data-ansc aria-haspopup="listbox" title="À qui va cette annotation">'+annScHtml(v)+'</button>'
+      :'<span class="pan-qui">'+uiIcon(x.s?'users':'lock',16)+esc(x.s?'Bibliothèque'+qui:'Pour moi')+'</span>'):'';
+  pop.innerHTML=(D.mod?Object.keys(ANN_COUL).map(k=>'<button type="button" class="pan-c" data-anc="'+k+'" aria-pressed="'+(k===x.c)+'" aria-label="'+ANN_COUL_NOM[k]+'" title="'+ANN_COUL_NOM[k]+'"><i style="background:'+ANN_COUL[k]+'"></i></button>').join(''):'')
+    +chip
+    +(D.mod&&x.t==='txt'?'<button type="button" class="pan-b pan-mot" data-anedit>Modifier</button>':'')
+    +(D.sup?'<button type="button" class="pan-b pan-mot" data-andel>Supprimer</button>':'');
   pop.addEventListener('pointerdown',e=>e.stopPropagation());
   pop.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
     if(t.dataset.anc)annCouleur(t.dataset.anc);else if(t.hasAttribute('data-andel'))annSuppr();
+    else if(t.hasAttribute('data-ansc')){const y=_pa.st.a[_pa.sel];if(y)annScMenu(t,y.s?'l':'m',v2=>annScChanger(y,v2));}
     else if(t.hasAttribute('data-anedit')){const y=_pa.st.a[_pa.sel];if(y)annEdOuvre(s,y.r[0],y.r[3],y);}});
   s.el.appendChild(pop);
   // jamais hors de la page : la bulle se recale à son bord droit, et sous l'annotation si elle n'a pas la place au-dessus
@@ -42764,7 +42860,7 @@ function annEdFin(garder){if(!_pa||!_pa.ed)return;const {ta,s,x,top,old,w,c}=_pa
   const v=sstr(ta.value,2000).replace(/\s+$/,'');ta.remove();
   if(!garder||(old&&v===old.s)){annRepaint();return;}
   if(!v.trim()){if(old)annCommit([{id:old.id,b:old,x:null}]);else annRepaint();return;}
-  const n=old?{...old,s:v,r:annTxtRect(x,top,v,w)}:{id:uid('an'),t:'txt',p:+s.el.dataset.p-1,c,w,at:Date.now(),by:annBy(),r:annTxtRect(x,top,v,w),s:v};
+  const n=old?{...old,s:v,r:annTxtRect(x,top,v,w)}:{id:uid('an'),t:'txt',p:+s.el.dataset.p-1,c,w,at:Date.now(),by:annBy(),...annS(),r:annTxtRect(x,top,v,w),s:v};
   annCommit([{id:n.id,b:old||null,x:n}]);}
 const annBy=()=>{const u=Auth.signedIn()&&Auth.user();return u&&u.id?sstr(u.id,64):'';};
 
@@ -42787,11 +42883,11 @@ function annDown(e){
   const s=_pv.pages[+pg.dataset.p-1];if(!s||!s.vp)return;
   if(_pa.ed){annEdFin(true);return;}
   e.preventDefault();
-  const pt=annPt(s,e),T=_pa.tool,p=+pg.dataset.p-1,base={id:uid('an'),p,c:_pa.cs[T]||'jaune',w:_pa.w,at:Date.now(),by:annBy()};
+  const pt=annPt(s,e),T=_pa.tool,p=+pg.dataset.p-1,base={id:uid('an'),p,c:_pa.cs[T]||'jaune',w:_pa.w,at:Date.now(),by:annBy(),...annS()};
   try{e.currentTarget.setPointerCapture(e.pointerId);}catch(err){}
   const D={pid:e.pointerId,pt:e.pointerType,s,p0:pt,k:T};
   if(T==='sel'){const x=annSur(s,pt,annTol(s,10));_pa.sel=x?x.id:null;annBarSync();
-    if(x){D.k='mv';D.x=x;_pa.live=x;}else{annRepaint();return;}}
+    if(x&&annDroitDe(x).mod){D.k='mv';D.x=x;_pa.live=x;}else{annRepaint();return;}}
   else if(T==='gom'){D.ids=[];annGomme(D,pt);}
   else if(T==='pen'||T==='mk'){D.pts=[pt[0],pt[1]];_pa.live={...base,t:T,ps:[D.pts]};}
   else if(T==='hl'||T==='ul'||T==='st'){D.base={...base,t:T};
@@ -42817,7 +42913,7 @@ function annSel(D,pt){const s=D.s;
   const x0=Math.min(D.p0[0],pt[0]),x1=Math.max(D.p0[0],pt[0]),y0=Math.min(D.p0[1],pt[1]),y1=Math.max(D.p0[1],pt[1]);
   return (x1-x0>3&&y1-y0>3)?[x0,y1,x1,y1,x0,y0,x1,y0]:null;}
 function annGomme(D,pt){const x=annSur(D.s,pt,annTol(D.s,8));
-  if(x&&!D.ids.includes(x.id)){D.ids.push(x.id);const g=D.s.el.querySelector('.pdf-ann [data-anid="'+x.id+'"]');if(g)g.classList.add('ann-gone');}}
+  if(x&&!D.ids.includes(x.id)&&annDroitDe(x).mod){D.ids.push(x.id);const g=D.s.el.querySelector('.pdf-ann [data-anid="'+x.id+'"]');if(g)g.classList.add('ann-gone');}}
 function annUp(e){const D=_pa&&_pa.drag;if(!D||e.pointerId!==D.pid)return;
   _pa.drag=null;const live=_pa.live;_pa.live=null;const s=D.s;
   if(D.k==='pen'||D.k==='mk'){if(live){const pts=annSimplifie(D.pts,annTol(s,1.2));annCommit([{id:live.id,b:null,x:{...live,ps:[pts]}}]);}}
@@ -46987,7 +47083,7 @@ let _authStep={mode:'email',email:'',msg:'',msgcls:''};let _authDelete=false;
    que wipeCurrentSpace la retirait — sa forme nue échappe aussi à la boucle générique, qui exige
    un `@`. Prouvé à la sonde deux moteurs, corrigé par construction (A290, v5.20.3). */
 const TEMP_PENDING_KEY='ac-temp-pending';   // A672
-const WIPE_SPACE_KEYS=['ac-pdf-ann','ac-ia-atraiter','ac-trash-days','ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-veille-ko','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-all-tab','ac-img-up','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
+const WIPE_SPACE_KEYS=['ac-pdf-ann','ac-ann-sync','ac-ia-atraiter','ac-trash-days','ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-veille-ko','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-all-tab','ac-img-up','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
   'ac-tags','ac-sync-sessions','ac-sync-cursor-sess','ac-sync-first-pending','ac-sess-backfilled','ac-accent','ac-read-mode','ac-home-group','ac-wake','ac-fold','ac-boot-log','ac-att-split'];   // A660 : quatre clés lues par `spaceKey`, oubliées ; A671 : dix autres (dont `ac-tags`, du texte saisi)
 async function wipeLocal(){
   // SCELLÉ : la reprise automatique d'IDB (_try) ne doit surtout pas rouvrir — elle recréerait la
@@ -49814,6 +49910,7 @@ const Sync={
           etape('catégories',()=>this._syncCats()),
           etape('notes',()=>this._syncNotes()),
           this._syncSuivi().catch(()=>{}),
+          this._syncAnn().catch(()=>{}),   // A1492 : les annotations des PDF, isolées de même
           (async()=>{try{await this._syncEtat();}catch(e){}   // A875 : isolée — son échec ne prive rien d'autre
             /* A903 : une fois par lancement, ce qui est branché se lit ici, sans attendre un geste ; ce qui en dépend se
                redessine s'il a changé (la porte d'Apprendre, la veille). La tâche de la veille app fermée, retenue faute de
@@ -50544,6 +50641,44 @@ const Sync={
     if(!snap.length||!uidv)return;
     await rest('POST','/rest/v1/user_state?on_conflict=user_id,k',snap.map(s=>({user_id:uidv,k:s.k,data:JSON.parse(s.j)})),{'Prefer':'resolution=merge-duplicates,return=minimal'});
     snap.forEach(s=>{if(JSON.stringify(etatOut(s.k,s.k==='veille'?veille:ia))===s.j)etatMark(s.k,false);});},   // changé pendant l'envoi : reste marqué
+  /* A1492 — LES ANNOTATIONS DES PDF. On tire ce qui a changé depuis le curseur (60 s de recouvrement : une écriture
+     validée après une plus récente n'est pas perdue), on fusionne document par document (`annFusion` : le plus récent
+     gagne, un geste d'ici pas encore parti n'est jamais écrasé), puis on envoie les gestes en attente (`annEnvoi`).
+     Le curseur suit la liste de MES bibliothèques : une rejointe, une quittée, tout est relu (A796). Une annotation d'une
+     bibliothèque dont je ne suis plus membre quitte l'appareil. Serveur pas à jour (404) : on n'y revient pas de la
+     session, les annotations restent sur l'appareil. Sur un appareil temporaire, la règle « créer, modifier » (A692). */
+  async _syncAnn(){if(!Auth.signedIn()||this._annKo||Data!==IDB||!supportsAttachments())return;
+    const me=attMe();if(!me)return;
+    const K=spaceKey('ac-ann-sync'),libs=new Set(myLibraries.map(l=>l.id)),sig=[...libs].sort().join(',');
+    let E={};try{E=JSON.parse(localStorage.getItem(K)||'{}')||{};}catch(e){}
+    let cur=(E.libs===sig&&typeof E.cu==='string')?E.cu:'',last=cur;
+    const since=cur?new Date((Date.parse(cur)||0)-60000).toISOString():'',par=Object.create(null);
+    for(let pg=0;pg<40;pg++){let rows;
+      try{rows=await rest('GET','/rest/v1/pdf_annotations?select=id,att_id,library_id,owner,author,data,deleted,updated_at&order=updated_at.asc,id.asc&limit=500&offset='+(pg*500)+(since?'&updated_at=gte.'+encodeURIComponent(since):''));}
+      catch(e){if(/^REST 404\b/.test(String(e&&e.message)))this._annKo=true;return;}
+      if(!Array.isArray(rows))break;
+      for(const r of rows){if(!r||typeof r.att_id!=='string'||!SAFE_ID.test(r.att_id)||badKey(r.att_id))continue;
+        if(typeof r.updated_at==='string'&&r.updated_at>last)last=r.updated_at;
+        if(r.library_id&&!libs.has(r.library_id))continue;
+        (par[r.att_id]=par[r.att_id]||[]).push({id:r.id,lib:r.library_id||null,owner:typeof r.owner==='string'?r.owner:'',author:r.author,del:r.deleted===true,at:Date.parse(r.updated_at)||0,data:r.data});}
+      if(rows.length<500)break;}
+    for(const att of Object.keys(par))await annAppliquer(att,st=>annFusion(st,par[att])>0);
+    try{localStorage.setItem(K,JSON.stringify({cu:last,libs:sig}));}catch(e){}
+    const recs=await IDB.getAnnAll().catch(()=>[]);
+    for(const [k,v] of recs){const att=String(k).slice(4);if(!SAFE_ID.test(att)||badKey(att)||!v||typeof v!=='object')continue;
+      const a=v.a&&typeof v.a==='object'?v.a:{};
+      if(Object.keys(a).some(id=>a[id]&&a[id].s&&!libs.has(a[id].s)))
+        await annAppliquer(att,st=>{let n=0;for(const id of Object.keys(st.a)){const x=st.a[id];if(x.s&&!libs.has(x.s)){delete st.a[id];delete st.d[id];n++;}}return n>0;});
+      if(!v.d||typeof v.d!=='object'||!Object.keys(v.d).length)continue;
+      let P=null;await annAppliquer(att,st=>{P=annEnvoi(st,att,me,roleOf);P.drop.forEach(id=>delete st.d[id]);return P.drop.length>0;});
+      if(!P||!P.rows.length)continue;
+      if(_linkHoldE){_linkHeldSeen=true;continue;}
+      const fait=Object.create(null);
+      for(let i=0;i<P.rows.length;i+=100){const lot=P.rows.slice(i,i+100);
+        try{await rest('POST','/rest/v1/pdf_annotations?on_conflict=id',lot,{'Prefer':'resolution=merge-duplicates,return=minimal'});}
+        catch(e){if(!/^REST 40[039]\b/.test(String(e&&e.message)))throw e;}   // refusé (rôle perdu, règle du poste) : le geste reste sur l'appareil, on ne le renvoie pas
+        lot.forEach(r=>{fait[r.id]=P.ids[r.id];});}
+      await annAppliquer(att,st=>{let n=0;for(const id of Object.keys(fait))if(st.d[id]===fait[id]){delete st.d[id];n++;}return n>0;});}},
   async _syncSuivi(){
     const cur=localStorage.getItem(spaceKey('ac-suivi-cursor'))||'';
     let rows=null;try{rows=await rest('GET','/rest/v1/aid_followups?select=id,library_id,entity_id,kind,body,task,author,deleted,updated_at&order=updated_at.asc&limit=1000'+(cur?'&updated_at=gte.'+encodeURIComponent(cur):''))||[];}catch(e){rows=null;}
@@ -53479,7 +53614,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     iaEchangesTxt,txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,protoIaDemande,iaDemandeEcrire,protoRepLire,crtPct,iaEstimTok,iaDoutNorm,aideIaDemande,aideIaProtoMd,aideTexte,sanitizeAtr,protoSig,aideSrcEtat,aideSrcTexte,aideSrcLbl,aideSrvEnvoi,aideValeurs,revueDemande,revueParse,aideIaLire,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,

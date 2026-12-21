@@ -652,6 +652,84 @@ drop trigger if exists followups_stamp_author on public.aid_followups;
 create trigger followups_stamp_author before insert or update on public.aid_followups
   for each row execute function public.followups_stamp_author();
 
+-- ---------- A1492 : ANNOTATIONS DES DOCUMENTS PDF (v6.58) -----------------------------------------
+-- Une ligne = UNE annotation d'un document PDF (`att_id`), posée sur l'appareil (lot 1, A1487) puis
+-- synchronisée. Deux portées, la règle du suivi (A613) :
+--   • library_id NULL = « pour moi » : seul son auteur la lit et l'écrit — sur tout document qu'il lit,
+--     y compris celui d'une bibliothèque où il n'est que LECTEUR (décision de l'auteur, 20/12/2026) ;
+--   • library_id posé = « pour la bibliothèque » : lue par les membres, posée par ses éditeurs et
+--     administrateurs. À la différence du suivi, CHACUN NE MODIFIE QUE LES SIENNES ; l'administrateur
+--     de la bibliothèque peut SUPPRIMER celles des autres, jamais les réécrire (garde ci-dessous).
+-- Une ligne par annotation : deux personnes qui annotent la même page ne s'écrasent pas, le
+-- dernier-écrit-gagne vaut par annotation. Une suppression est un drapeau (`deleted`) — la synchro
+-- incrémentale la propage —, et la ligne ne garde alors que sa marque (nature, page, date), jamais le
+-- dessin ni le texte. Aucune suppression réelle par un client (aucun grant `delete`) : la suppression de
+-- la bibliothèque (cascade) et celle du compte (`purge_user_data`, « pour moi ») effacent.
+-- `data` : l'annotation telle que l'app l'écrit (`annClean`, qui la relit à l'arrivée) — 256 Ko au plus.
+create table if not exists public.pdf_annotations (
+  id          text primary key check (char_length(id) between 1 and 64 and id !~ '[^A-Za-z0-9_-]'),
+  owner       uuid default auth.uid() references auth.users on delete set null,
+  library_id  text references public.libraries on delete cascade,      -- NULL = pour moi
+  att_id      text not null check (char_length(att_id) between 1 and 64 and att_id !~ '[^A-Za-z0-9_-]'),
+  data        jsonb not null default '{}'::jsonb
+              check (jsonb_typeof(data) = 'object' and octet_length(data::text) <= 262144),
+  author      text not null default '' check (char_length(author) <= 160),
+  deleted     boolean not null default false,
+  updated_at  timestamptz not null default now()
+);
+create index if not exists pdf_annotations_updated_idx on public.pdf_annotations (updated_at);
+create index if not exists pdf_annotations_library_idx on public.pdf_annotations (library_id);
+create index if not exists pdf_annotations_owner_idx   on public.pdf_annotations (owner);
+alter table public.pdf_annotations enable row level security;
+drop policy if exists an_perso on public.pdf_annotations;
+create policy an_perso on public.pdf_annotations for all
+  using      (library_id is null and owner = auth.uid() and public.is_approved())
+  with check (library_id is null and owner = auth.uid() and public.is_approved());
+drop policy if exists an_shared_read on public.pdf_annotations;
+create policy an_shared_read on public.pdf_annotations for select
+  using (library_id is not null and public.is_member(library_id));
+drop policy if exists an_shared_ins on public.pdf_annotations;
+create policy an_shared_ins on public.pdf_annotations for insert
+  with check (library_id is not null and public.member_role(library_id) in ('editor','admin'));
+drop policy if exists an_shared_upd on public.pdf_annotations;
+create policy an_shared_upd on public.pdf_annotations for update
+  using      (library_id is not null and ((owner = auth.uid() and public.member_role(library_id) in ('editor','admin'))
+                                          or public.member_role(library_id) = 'admin'))
+  with check (library_id is not null and public.member_role(library_id) in ('editor','admin'));
+revoke delete on public.pdf_annotations from anon, authenticated;
+grant select, insert, update on public.pdf_annotations to authenticated;
+drop trigger if exists pdf_annotations_clamp_updated on public.pdf_annotations;
+create trigger pdf_annotations_clamp_updated before insert or update on public.pdf_annotations
+  for each row execute function public.clamp_updated_at();
+
+-- QUI L'A POSÉE, C'EST LE SERVEUR QUI LE DIT (comme A681). À la création, `owner` est le compte du jeton
+-- et, pour une annotation de bibliothèque, `author` son adresse ; à la modification, ni l'un ni l'autre,
+-- ni le document, ne changent. Celui qui modifie l'annotation d'un AUTRE (l'administrateur de la
+-- bibliothèque, seul à le pouvoir, cf. `an_shared_upd`) ne peut que la supprimer : le dessin et la portée
+-- restent, et une suppression faite par lui ne se défait pas (la marque n'a plus de quoi rendre le
+-- dessin). Supprimée, la ligne ne garde que sa marque.
+create or replace function public.pdf_annotations_guard()
+returns trigger language plpgsql set search_path = public, pg_temp as $$
+begin
+  if tg_op = 'INSERT' then
+    new.owner := coalesce(auth.uid(), new.owner);
+    new.author := case when new.library_id is null then ''
+                       else left(coalesce(nullif(auth.jwt() ->> 'email', ''), new.author, ''), 160) end;
+  else
+    new.owner := old.owner; new.att_id := old.att_id; new.author := old.author;
+    if auth.uid() is not null and old.owner is distinct from auth.uid() then
+      new.data := old.data; new.library_id := old.library_id; new.deleted := old.deleted or new.deleted;
+    end if;
+  end if;
+  if new.deleted then
+    new.data := jsonb_strip_nulls(jsonb_build_object('t', new.data -> 't', 'p', new.data -> 'p', 'at', new.data -> 'at'));
+  end if;
+  return new;
+end; $$;
+drop trigger if exists pdf_annotations_guard on public.pdf_annotations;
+create trigger pdf_annotations_guard before insert or update on public.pdf_annotations
+  for each row execute function public.pdf_annotations_guard();
+
 -- Statut du compte courant (le client l'appelle juste après la vérification OTP, puis à chaque
 -- synchro) : reflète EXACTEMENT is_approved() (si la validation est désactivée globalement, ou si
 -- aucune ligne n'existe -> 'approved', pour ne jamais afficher "en attente" à quelqu'un dont la
@@ -921,6 +999,7 @@ begin
   delete from public.protocols      where owner = p_uid and library_id is null;
   delete from public.category_sets  where owner = p_uid and library_id is null;
   delete from public.aid_followups  where owner = p_uid and library_id is null;   -- A613 : le suivi perso
+  delete from public.pdf_annotations where owner = p_uid and library_id is null;  -- A1492 : les annotations « pour moi »
   delete from public.aid_notes      where user_id = p_uid;
   delete from public.veille_jobs    where user_id = p_uid;   -- A897 : la veille app fermée (demande, résultat, réponses gardées)
   -- PARTAGES DE SESSION — suppression EXPLICITE, et non « par cascade ». Deux raisons, chacune
@@ -3038,6 +3117,9 @@ create trigger category_sets_temp_guard_del before delete on public.category_set
 drop trigger if exists aid_followups_temp_guard on public.aid_followups;
 create trigger aid_followups_temp_guard before insert or update or delete on public.aid_followups
   for each row execute function public.temp_guard_row();
+drop trigger if exists pdf_annotations_temp_guard on public.pdf_annotations;   -- A1492 : une annotation suit « créer, modifier »
+create trigger pdf_annotations_temp_guard before insert or update on public.pdf_annotations
+  for each row execute function public.temp_guard_row();
 drop trigger if exists aid_notes_temp_guard on public.aid_notes;
 create trigger aid_notes_temp_guard before insert or update or delete on public.aid_notes
   for each row execute function public.temp_guard_row();
@@ -3353,7 +3435,8 @@ revoke execute on function public.link_dead() from public, anon;
 grant execute on function public.link_dead() to authenticated;
 do $$ declare t text; begin
   foreach t in array array['libraries','memberships','cognitive_aids','category_sets','aid_notes','aid_followups',
-                           'protocols','sessions','library_requests','user_status','user_state','veille_lu'] loop
+                           'protocols','sessions','library_requests','user_status','user_state','veille_lu',
+                           'pdf_annotations'] loop
     execute format('drop policy if exists %I on public.%I', t || '_link_dead', t);
     execute format('create policy %I on public.%I as restrictive for all to authenticated '
                    'using (not (select public.link_dead())) with check (not (select public.link_dead()))', t || '_link_dead', t);

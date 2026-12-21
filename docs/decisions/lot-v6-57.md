@@ -100,3 +100,5 @@ n'existe pas, et ni le stylet ni le clavier n'ouvrent le mode (règle 11 : rien 
 - **Lot 3** : notes et fils, liste des annotations, formes, tampons et images ; la bulle de sélection de texte native.
 - Une annotation d'un document supprimé reste dans `meta` (quelques octets) ; un document importé sous un id neuf
   (A669) n'emporte pas les annotations — le lot 2 les portera par le serveur.
+
+> **Lot 2 fait en v6.58** (`lot-v6-58.md`, A1492-A1494) : l'hypothèse du lecteur confirmée par l'auteur le 20/12/2026.
