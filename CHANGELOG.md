@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## [6.61.1] — 2026-12-21
+Les annotations des PDF (v6.57 à v6.61) rejoignent la branche principale, avec la chasse aux bugs de la v6.56.2.
+Rien à rejouer sur le serveur ; rien ne change dans le modèle.
+
+- **Contient la v6.56.2** : Entrée sur une sélection qui va jusqu'au bout d'une étape la remplace ; un menu de choix
+  quitté au clavier se ferme.
+- **Numéros de décision** : celles de la v6.56.2, publiées sous A1487-A1488, deviennent **A1506-A1507** — A1487 à A1505
+  étaient déjà attribués aux annotations (`docs/decisions/lot-v6-56-2.md` le dit en tête).
+- **Une version de plus que la 6.61.0** pour que tout appareil qui l'avait déjà (aperçu de la branche) reçoive la
+  fusion : le service worker ne se met à jour qu'à un numéro nouveau.
+
 ## [6.61.0] — 2026-12-21
 La relève du document ouvert, et une deuxième passe d'audit des annotations (A1504-A1505,
 `docs/decisions/lot-v6-61.md`). **Rien à rejouer sur le serveur.** Registre RGPD mis à jour avant le code
@@ -316,18 +327,4 @@ l'ensemble. Rien à faire sur le serveur ; rien ne change dans le modèle.
 - **Au doigt, l'anneau d'ouverture d'une fenêtre se tait** : il reste au clavier.
 - **Mouvement réduit** : les fenêtres et les feuilles apparaissent en fondu court au lieu de surgir.
 - **Vérifié** : 2 367 tests (Chromium), 36 garde-fous ; audit complet 40/40 ; banc de 312 captures relu.
-  **Non vérifié** : WebKit (la CI le joue), un iPhone.
-
-## [6.52.0] — 2026-12-19
-L'unité, lot 3 sur 8 : les surfaces (A1470, `docs/decisions/lot-v6-52.md`). Rien à faire sur le serveur ; rien ne
-change dans le modèle.
-
-- **La carte a une règle maîtresse** : sa matière (fond, filet, rayon, ombre) était recopiée dans 40 règles ; elle
-  vit en un seul lieu qui nomme ses porteurs. Aucun pixel ne change à cette étape (vérifié au banc) ; une refonte de
-  la carte se fera désormais en une ligne.
-- **La nuit, la pastille choisie d'un segmenté se voit** (« Thème », « Taille du texte »…) : elle avait la couleur
-  de la carte.
-- **Les rangées de réglage respirent** : même retrait à gauche et à droite, le segmenté ne colle plus au bord.
-- **Vérifié** : 2 367 tests (Chromium), 36 garde-fous ; audit complet 39/40, la section « lien perdu » du partage
-  rouge sous charge puis verte rejouée seule (7/7), rien du partage n'a changé ; banc de 312 captures relu.
   **Non vérifié** : WebKit (la CI le joue), un iPhone.
