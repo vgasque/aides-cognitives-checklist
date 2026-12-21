@@ -378,6 +378,20 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    ok('une signature sans tracé est refusée', !A.annSigNorm({ps:[],w:1,h:1}));
    eq('deux rectangles d’une même ligne : un quadrilatère', A.annLignes([[0,0,10,10],[12,1,30,10]]), [0,10,30,10,0,0,30,0]);
    eq('deux lignes : deux quadrilatères, de haut en bas', A.annLignes([[0,0,10,10],[0,20,10,30]]).length, 16);}
+  group('annotations des PDF : la relève du document ouvert (A1504)');
+  {const st=A.annVide();A.annDo(st,[{id:'an1',b:null,x:{id:'an1',t:'pen',p:0,c:'noir',w:1,at:1,ps:[[0,0,5,5]]}}],1);
+   const avant=new Set(Object.keys(st.a)),L=[
+     {id:'an1',lib:null,owner:'b',del:false,at:5,data:{t:'pen',p:0,c:'rouge',w:1,at:1,ps:[[0,0,5,5]]}},
+     {id:'an2',lib:null,owner:'b',del:false,at:6,data:{t:'note',p:0,c:'jaune',at:1,r:[1,1,2,2],tx:'vu'}},
+     {id:'an3',lib:null,owner:'b',del:false,at:6,data:{t:'rep',p:0,at:1,pa:'an2',tx:'ok'}},
+     {id:'an4',lib:null,owner:'moi',del:false,at:6,data:{t:'pen',p:0,c:'noir',w:1,at:1,ps:[[1,1,2,2]]}},
+     {id:'an5',lib:null,owner:'b',del:true,at:6}];
+   A.annFusion(st,L);const o=A.annNeuves(st,L,avant,'moi');
+   eq('une annotation et une réponse d’un autre compte comptées ; la modifiée, la mienne et la supprimée non', o, {a:1,r:1});
+   eq('rien d’arrivé : aucun mot', A.annNeuvesTxt({a:0,r:0}), '');
+   eq('une annotation', A.annNeuvesTxt({a:1,r:0}), 'Une nouvelle annotation sur ce document.');
+   eq('des réponses', A.annNeuvesTxt({a:0,r:3}), '3 nouvelles réponses sur ce document.');
+   eq('les deux', A.annNeuvesTxt({a:2,r:1}), '2 nouvelles annotations et une réponse sur ce document.');}
   group('annotations des PDF : l’image écrite une fois (A1503)');
   {const IM='data:image/png;base64,'+'A'.repeat(4000),st=A.annVide(),y={id:'im1',t:'img',p:0,c:'noir',w:1,at:1,r:[0,0,40,30],im:IM};
    A.annDo(st,[{id:'im1',b:null,x:y}],1);

@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-2NkxAPMY6PuNySoqfKZ2naOadhVz61UmcdQuTR91kho='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-wwTXewJWBpDzjdCR5M7pEM7cH/6MUWuu8bhNGzyTqek='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -13709,7 +13709,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.60.1';
+const APP_VERSION='6.61.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -42893,8 +42893,8 @@ async function annOpen(attId,lib){const fp=_pv&&_pv.doc&&_pv.doc.fingerprints?_p
   const pa={id:attId,lib:(typeof lib==='string'&&lib)?lib:null,fp:typeof fp==='string'&&ANN_FP_RX.test(fp)?fp:null,st:annVide(),on:false,hide:false,sel:null,drag:null,live:null,ed:null,...annPrefLire()};_pa=pa;
   const b=document.getElementById('pdfAnn');if(b)b.hidden=crisisOnScreen();
   let raw=null;try{raw=await IDB.getAnn(attId);}catch(e){}
-  if(_pa!==pa)return;pa.st=annNorm(raw);annBarSync();annRepaint();annAncien();}
-function annClose(){if(!_pa)return;annEdFin(true);annNoteQuitte();annMode(false);_pa.lst=false;annLstSync();_pa=null;annLstSync();}
+  if(_pa!==pa)return;pa.st=annNorm(raw);annBarSync();annRepaint();annAncien();annReleveOn(true);}
+function annClose(){if(!_pa)return;annEdFin(true);annNoteQuitte();annMode(false);_pa.lst=false;annLstSync();annReleveOn(false,_pa.id);_pa=null;annLstSync();}
 function annSave(){if(!_pa)return;const id=_pa.id,v=annOut(_pa.st);
   IDB.setAnn(id,v).catch(()=>toast('⚠ Annotation non enregistrée sur cet appareil.',6000));}
 /* A1492 — LA SYNCHRO TOUCHE UN DOCUMENT PAR CETTE PORTE SEULE. `fn(st)` change l'état et dit s'il a changé. Document
@@ -42908,6 +42908,31 @@ async function annAppliquer(att,fn){
   let raw=null;try{raw=await IDB.getAnn(att);}catch(e){return;}
   if(_pa&&_pa.id===att)return annAppliquer(att,fn);   // ouvert pendant la lecture : par la mémoire
   const st=annNorm(raw);if(fn(st))try{await IDB.setAnn(att,annOut(st));}catch(e){}}
+
+/* ——— A1504 · La relève du document ouvert ———
+   Ouvert, le document est relevé tout de suite puis toutes les `ANN_RELEVE_MS`, app au premier plan seulement (une page
+   masquée ne tire rien ; au retour, le passage complet repart de lui-même) ; un geste fait ici part `ANN_PART_MS` après
+   le dernier (un trait, puis un autre : un seul envoi). Fermer le document envoie ce qui attend encore. Ce qui arrive d'un
+   autre compte et n'était pas connu ici se dit en une ligne, en fond (jamais pendant un soin : la file des
+   notifications, règle 11) ; une modification ou une suppression se montre sans un mot. */
+const ANN_RELEVE_MS=45000,ANN_PART_MS=3000;
+let _annRel=null,_annPart=null;
+// (PURES, testées) Les annotations et les réponses arrivées : vivantes après la fusion, inconnues avant, d'un autre compte.
+function annNeuves(st,rows,avant,me){const o={a:0,r:0};
+  for(const r of rows||[]){if(!r||r.del||typeof r.id!=='string'||avant.has(r.id)||(me&&r.owner===me))continue;
+    const x=st.a[r.id];if(!x||x.del)continue;if(x.t==='rep')o.r++;else o.a++;}
+  return o;}
+function annNeuvesTxt(o){const a=o&&o.a|0,r=o&&o.r|0;if(!a&&!r)return '';
+  const ann=a>1?a+' nouvelles annotations':'Une nouvelle annotation',rep=r>1?r+' nouvelles réponses':'Une nouvelle réponse';
+  return a&&r?ann+' et '+(r>1?r+' réponses':'une réponse')+' sur ce document.':(a?ann:rep)+' sur ce document.';}
+function annReleve(push){const pa=_pa;if(!pa||document.visibilityState!=='visible'||!Auth.signedIn())return;
+  if(pa.rel){if(push)annPartSoon();return;}
+  pa.rel=true;
+  Sync._annDoc(pa.id,push).then(o=>{if(_pa===pa&&o&&(o.a||o.r))toast(annNeuvesTxt(o),5000);},()=>{}).finally(()=>{pa.rel=false;});}
+function annPartSoon(){if(!_pa||!Auth.signedIn())return;clearTimeout(_annPart);_annPart=setTimeout(()=>{_annPart=null;annReleve(true);},ANN_PART_MS);}
+function annReleveOn(on,att){clearInterval(_annRel);_annRel=null;
+  if(_annPart){clearTimeout(_annPart);_annPart=null;if(!on&&att)Sync._annDoc(att,true).catch(()=>{});}   // fermé avant le départ : ce qui attend part
+  if(on){_annRel=setInterval(()=>annReleve(false),ANN_RELEVE_MS);annReleve(false);}}
 
 /* ——— Le dessin ——— */
 const SVGNS='http://www.w3.org/2000/svg';
@@ -42965,7 +42990,10 @@ function annPaint(s){if(!_pa||!s||!s.vp||!s.el.isConnected)return;
   if(_pa.nt&&_pa.nt.draft&&_pa.nt.draft.p===p)g.appendChild(annNode(_pa.nt.draft,s.vp,false));   // la pastille d'une note qu'on écrit
   if(_pa.sel&&!_pa.drag){const x=_pa.st.a[_pa.sel];if(x&&!x.del&&x.p===p)annPopPose(s,x);}}   // A1500 : en lecture aussi (planche C2)
 function annRepaint(){if(_pv)_pv.pages.forEach(s=>{if(s.vp)annPaint(s);});
-  if(_pa&&_pa.nt&&!_pa.nt.draft){const n=_pa.st.a[_pa.nt.id];if(!n||n.del)annNoteFerme(true);else if(!_pa.nt.ed)annNotePeins();}}
+  if(_pa&&_pa.nt&&!_pa.nt.draft){const n=_pa.st.a[_pa.nt.id];
+    if(!n||n.del){const t=document.querySelector('#pdfScroll .pdf-annote [data-ntin]');   // A1505 : supprimée ailleurs pendant qu'on y répondait — le dire
+      if(t&&t.value.trim())toast('⚠ Cette note a été supprimée : votre réponse n’est pas partie.',7000);annNoteFerme(true);}
+    else if(!_pa.nt.ed)annNotePeins();}}
 
 /* ——— La barre d'outils ——— */
 function annBarHtml(){
@@ -43041,10 +43069,10 @@ function annCommit(c,hors){if(!_pa||!c.length)return;const ts=Date.now();
   if(_pa.fp)for(const e of c)if(e.x&&!e.b&&!e.x.f)e.x.f=_pa.fp;   // A1501 : ce qu'on pose porte l'empreinte du fichier
   annDo(_pa.st,c,ts);annSale(_pa.st,{c},ts);
   if(hors)_pa.st.h.pop();   // A1492 : la suppression par l'administrateur de l'annotation d'un autre ne se défait pas (le serveur n'en garde que la marque)
-  annSave();annBarSync();annRepaint();}
+  annSave();annBarSync();annRepaint();annPartSoon();}
 function annAnnuler(redo){if(!_pa)return;annEdFin(true);
   const ts=Date.now(),op=(redo?annRedo:annUndo)(_pa.st,ts);if(!op)return;annSale(_pa.st,op,ts);
-  _pa.sel=null;annSave();annBarSync();annRepaint();
+  _pa.sel=null;annSave();annBarSync();annRepaint();annPartSoon();
   toast((redo?'Rétabli : ':'Annulé : ')+annOpLbl(op),3000);
   const e=op.c[0],x=e.x||e.b;if(x)annVoir(x);}
 // Une annotation rendue ou annulée hors de l'écran : on y va (on annule « à l'aveugle » sinon, des jours après).
@@ -43331,6 +43359,16 @@ function annNotePeins(focus){if(!_pa||!_pa.nt)return;const nt=_pa.nt,n=nt.draft|
   const garde=el.querySelector('[data-ntin]'),val=garde?garde.value:'',foc=garde&&document.activeElement===garde;
   const fil=nt.draft?[]:annFil(_pa.st,n.id),rep=!nt.draft&&annRepondable(n,roleOf)&&annPeut()&&Auth.signedIn();
   const qui=n.s?'Pour la bibliothèque':'Pour moi';
+  /* A1505 — UNE RÉPONSE QUI ARRIVE PENDANT QU'ON ÉCRIT LA SIENNE (deuxième audit, la relève d'A1504) : le fil était
+     réécrit en entier, le champ « Répondre… » compris — recréé puis refocalisé par programme, ce qu'iOS ne fait pas hors
+     d'un geste : le clavier se fermait au milieu d'une phrase, le curseur revenait à la fin. Le champ qui a le focus
+     reste en place ; seuls la tête et le fil sont refaits autour de lui. */
+  const reste=!neuf&&!focus&&foc&&rep&&!nt.draft?garde.closest('.pnt-f'):null;
+  if(reste){[...el.children].forEach(c=>{if(c!==reste)c.remove();});
+    reste.insertAdjacentHTML('beforebegin','<div class="pnt-h"><span class="pan-qui">'+uiIcon(n.s?'users':'lock',16)+esc(qui)+'</span><span class="pan-sp"></span>'
+      +'<button type="button" class="pan-b" data-ntx aria-label="Fermer la note" title="Fermer">'+uiIcon('x',18)+'</button></div>'
+      +(fil.length?'<div class="pnt-l">'+fil.map(m=>annNoteMsg(m,n,nt.ed===m.id)).join('')+'</div>':''));
+    annNotePose(el,s,n,false);return;}
   el.innerHTML='<div class="pnt-h"><span class="pan-qui">'+uiIcon(n.s?'users':'lock',16)+esc(qui)+'</span><span class="pan-sp"></span>'
     +'<button type="button" class="pan-b" data-ntx aria-label="Fermer la note" title="Fermer">'+uiIcon('x',18)+'</button></div>'
     +(fil.length?'<div class="pnt-l">'+fil.map(m=>annNoteMsg(m,n,nt.ed===m.id)).join('')+'</div>':'')
@@ -51324,15 +51362,43 @@ const Sync={
       if(Object.keys(a).some(id=>a[id]&&a[id].s&&!libs.has(a[id].s)))
         await annAppliquer(att,st=>{let n=0;for(const id of Object.keys(st.a)){const x=st.a[id];if(x.s&&!libs.has(x.s)){delete st.a[id];delete st.d[id];n++;}}return n>0;});
       if(!v.d||typeof v.d!=='object'||!Object.keys(v.d).length)continue;
-      let P=null;await annAppliquer(att,st=>{P=annEnvoi(st,att,me,roleOf);P.drop.forEach(id=>delete st.d[id]);return P.drop.length>0;});
-      if(!P||!P.rows.length)continue;
-      if(_linkHoldE){_linkHeldSeen=true;continue;}
-      const fait=Object.create(null);
-      for(let i=0;i<P.rows.length;i+=100){const lot=P.rows.slice(i,i+100);
-        try{await rest('POST','/rest/v1/pdf_annotations?on_conflict=id',lot,{'Prefer':'resolution=merge-duplicates,return=minimal'});}
-        catch(e){if(!/^REST 40[039]\b/.test(String(e&&e.message)))throw e;}   // refusé (rôle perdu, règle du poste) : le geste reste sur l'appareil, on ne le renvoie pas
-        lot.forEach(r=>{fait[r.id]=P.ids[r.id];});}
-      await annAppliquer(att,st=>{let n=0;for(const id of Object.keys(fait))if(st.d[id]===fait[id]){delete st.d[id];n++;}return n>0;});}},
+      await this._annPush(att,me);}},
+  /* Les gestes en attente d'UN document partent (le passage complet, et la relève du document ouvert, A1504). */
+  async _annPush(att,me){
+    let P=null;await annAppliquer(att,st=>{P=annEnvoi(st,att,me,roleOf);P.drop.forEach(id=>delete st.d[id]);return P.drop.length>0;});
+    if(!P||!P.rows.length)return;
+    if(_linkHoldE){_linkHeldSeen=true;return;}
+    const fait=Object.create(null);
+    for(let i=0;i<P.rows.length;i+=100){const lot=P.rows.slice(i,i+100);
+      try{await rest('POST','/rest/v1/pdf_annotations?on_conflict=id',lot,{'Prefer':'resolution=merge-duplicates,return=minimal'});}
+      catch(e){if(!/^REST 40[039]\b/.test(String(e&&e.message)))throw e;}   // refusé (rôle perdu, règle du poste) : le geste reste sur l'appareil, on ne le renvoie pas
+      lot.forEach(r=>{fait[r.id]=P.ids[r.id];});}
+    await annAppliquer(att,st=>{let n=0;for(const id of Object.keys(fait))if(st.d[id]===fait[id]){delete st.d[id];n++;}return n>0;});},
+  /* A1504 — LA RELÈVE DU DOCUMENT OUVERT. Le passage complet ne tourne qu'à l'ouverture de l'app, au retour au premier plan
+     et après une modification : un PDF qu'on lit pendant qu'un collègue l'annote ne recevait rien. Tant qu'il est ouvert,
+     ce document seul est relevé — à l'ouverture, puis toutes les `ANN_RELEVE_MS` app au premier plan —, et nos gestes
+     partent quelques secondes après avoir été faits. Ce n'est pas du direct (aucune connexion tenue : une minute au plus,
+     choisi par l'auteur) ; ce qui arrive passe par la même fusion que le passage complet (`annFusion`, `annAppliquer`).
+     Rend le nombre d'annotations et de réponses arrivées d'un autre compte, jusque-là inconnues ici. */
+  async _annDoc(att,push){if(!Auth.signedIn()||this._annKo||Data!==IDB||!supportsAttachments()||!navigator.onLine)return null;
+    if(typeof att!=='string'||!SAFE_ID.test(att)||badKey(att))return null;
+    const me=attMe();if(!me)return null;
+    if(push)try{await this._annPush(att,me);}catch(e){}
+    const libs=new Set(myLibraries.map(l=>l.id)),R=this._annCu||(this._annCu=Object.create(null));
+    let cur=R[att]||'';if(!cur)try{const E=JSON.parse(localStorage.getItem(spaceKey('ac-ann-sync'))||'{}')||{};   // ce que le passage complet a déjà tiré n'est pas redemandé
+      if(E.libs===[...libs].sort().join(',')&&typeof E.cu==='string')cur=E.cu;}catch(e){}
+    const since=cur?new Date((Date.parse(cur)||0)-60000).toISOString():'';let last=cur;const rows=[];
+    for(let pg=0;pg<20;pg++){let L;
+      try{L=await rest('GET','/rest/v1/pdf_annotations?select=id,att_id,library_id,owner,author,data,deleted,updated_at&att_id=eq.'+encodeURIComponent(att)+'&order=updated_at.asc,id.asc&limit=500&offset='+(pg*500)+(since?'&updated_at=gte.'+encodeURIComponent(since):''));}
+      catch(e){if(/^REST 404\b/.test(String(e&&e.message)))this._annKo=true;return null;}
+      if(!Array.isArray(L))break;
+      for(const r of L){if(!r||r.att_id!==att)continue;if(typeof r.updated_at==='string'&&r.updated_at>last)last=r.updated_at;
+        if(r.library_id&&!libs.has(r.library_id))continue;
+        rows.push({id:r.id,lib:r.library_id||null,owner:typeof r.owner==='string'?r.owner:'',author:r.author,del:r.deleted===true,at:Date.parse(r.updated_at)||0,data:r.data});}
+      if(L.length<500)break;}
+    R[att]=last;let neuf=null;
+    if(rows.length)await annAppliquer(att,st=>{const avant=new Set(Object.keys(st.a)),n=annFusion(st,rows);neuf=annNeuves(st,rows,avant,me);return n>0;});
+    return neuf;},
   async _syncSuivi(){
     const cur=localStorage.getItem(spaceKey('ac-suivi-cursor'))||'';
     let rows=null;try{rows=await rest('GET','/rest/v1/aid_followups?select=id,library_id,entity_id,kind,body,task,author,deleted,updated_at&order=updated_at.asc&limit=1000'+(cur?'&updated_at=gte.'+encodeURIComponent(cur):''))||[];}catch(e){rows=null;}
@@ -54268,7 +54334,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     iaEchangesTxt,txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,protoIaDemande,iaDemandeEcrire,protoRepLire,crtPct,iaEstimTok,iaDoutNorm,aideIaDemande,aideIaProtoMd,aideTexte,sanitizeAtr,protoSig,aideSrcEtat,aideSrcTexte,aideSrcLbl,aideSrvEnvoi,aideValeurs,revueDemande,revueParse,aideIaLire,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,

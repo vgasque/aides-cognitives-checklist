@@ -1506,6 +1506,12 @@ l'auteur, 20/12/2026) — à une exception, prévue par la même décision : **i
 **Ce qui ne part pas** : le document lui-même (il suit déjà la synchronisation ordinaire des documents, § 3), l'histoire
 des gestes (annuler, rétablir — elle reste sur l'appareil où les gestes ont été faits), le choix « Pour moi / Pour la
 bibliothèque » retenu pour un document, le réglage du doigt et du stylet ; **la signature dessinée** elle-même, gardée sur l'appareil où on l'a tracée (effacée avec les données de l'espace) : seule une signature POSÉE dans un document part, comme annotation, selon la portée choisie ; un passage **sélectionné** puis copié (« Copier » de la bulle, v6.60, A1500) reste dans le presse-papiers de l'appareil.
+**Quand ça part (v6.61, A1504).** Au passage de synchronisation ordinaire (ouverture de l'application, retour au
+premier plan, après une modification) et, **tant qu'un document est ouvert à l'écran**, quelques secondes après un geste
+fait dessus ; les annotations de ce document sont alors aussi **relevées** à l'ouverture puis toutes les 45 secondes,
+application au premier plan seulement. Ce sont les mêmes lignes, aux mêmes destinataires, sur le même serveur : seule la
+fréquence change. Aucune connexion n'est tenue ouverte, rien n'est relevé quand l'application est en arrière-plan, et
+l'application ne tire de ces relèves aucun renseignement sur qui lit quoi (le serveur ne garde pas trace des lectures).
 **Qui les lit.** « Pour moi » : le compte seul, sur ses appareils. « Pour la bibliothèque » : les membres de la
 bibliothèque du document (lecteurs compris), qui voient « de ‹ce qui précède l'arobase› » sur l'annotation d'un autre.
 **Qui les écrit.** « Pour la bibliothèque » : les éditeurs et administrateurs de la bibliothèque, et **tout membre, lecteur compris, pour répondre à une note de la bibliothèque** (une réponse n'est pas un dessin : le serveur n'accepte d'un lecteur qu'une réponse, à une note existante du même document — A1497) ; chacun modifie et

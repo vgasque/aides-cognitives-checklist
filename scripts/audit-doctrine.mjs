@@ -21341,6 +21341,88 @@ await sec('A1503 · robustesse : la note et le champ « Texte » suivent le zoom
   t('A1503 · sur une page de 300 traits, un geste ne redessine que son tracé (les autres nœuds restent, un seul tracé vivant)',r3.garde&&r3.vifs===1&&r3.n===301,JSON.stringify(r3));
   await page.close();
 });
+/* ══ A1504 — LA RELÈVE DU DOCUMENT OUVERT ══
+   Le même compte simulé. Ouvert, le document est relevé (une demande filtrée sur lui seul) ; ce qu'un collègue pose
+   ensuite arrive à la relève suivante, dessiné, et se dit en une ligne ; un trait fait ici part tout seul quelques
+   secondes après, sans passage complet ; page masquée, rien n'est demandé ; fermé avant le départ, ce qui attend part. */
+await sec('A1504 · la relève du document ouvert : demandée à l’ouverture, reçue et dite, nos gestes partent seuls', async () => {
+  const srv={rows:[],posts:[],gets:0};
+  const page=await br.newPage({viewport:{width:1100,height:850}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const q=route.request(),u=q.url();let b=[];
+    if(/\/pdf_annotations/.test(u)){if(q.method()==='POST'){try{srv.posts.push(...q.postDataJSON());}catch(e){}b=null;}else{if(/att_id=eq\.a1504/.test(u))srv.gets++;b=srv.rows;}}
+    else if(/\/memberships\?/.test(u))b=[{role:'editor',library_id:'lib-1',libraries:{id:'lib-1',name:'SAMU 31'}}];
+    else if(/rpc\/(is_app_admin|can_create_library|get_approval_required)/.test(u))b=false;
+    route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(b)});});
+  await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{myAccountStatus='approved';await Sync.loadProfile();await __acCalme(300);
+    const st='BT /F1 24 Tf 72 700 Td (Adrenaline) Tj ET';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      `<< /Length ${st.length} >>\nstream\n${st}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const buf=new TextEncoder().encode(o).buffer;
+    await attPut({id:'a1504',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0,scope:'lib-1'});
+    await openPdfViewer({id:'a1504',name:'a1504.pdf'},{library:'lib-1'});});
+  await page.waitForFunction(()=>!!document.querySelector('.pdf-page[data-p="1"] canvas')&&_pa&&_pa.id==='a1504',null,{timeout:15000});
+  await calme(page,400);
+  const r0=await page.evaluate(()=>({tic:_annRel!==null}));
+  const g0=srv.gets;
+  t('A1504 · à l’ouverture, ce document seul est demandé, et la relève est armée',g0>=1&&r0.tic,JSON.stringify({g0,r0}));
+  // Un collègue annote pendant qu'on lit : la relève suivante l'apporte, dessinée, et le dit.
+  srv.rows.push({id:'an-c1',att_id:'a1504',library_id:'lib-1',owner:'u2',author:'marie.durand@chu.fr',deleted:false,updated_at:new Date().toISOString(),
+    data:{t:'pen',p:0,c:'bleu',w:1,at:1,ps:[[300,300,400,320]]}});
+  const r1=await page.evaluate(async()=>{document.querySelectorAll('.toast').forEach(x=>x.remove());annReleve(false);await __acCalme(600);
+    return {dessine:!!document.querySelector('.pdf-ann [data-anid="an-c1"]'),mot:[...document.querySelectorAll('.toast')].map(x=>x.textContent.trim()).join('|'),n:(document.querySelector('#pdfLstB .fz-n')||{}).textContent};});
+  t('A1504 · l’annotation d’un collègue arrive à la relève, dessinée, comptée, et dite « Une nouvelle annotation sur ce document. »',
+    r1.dessine&&/Une nouvelle annotation sur ce document\./.test(r1.mot)&&r1.n==='1',JSON.stringify(r1));
+  // La même relevée une seconde fois : rien de neuf, aucun mot.
+  const r1b=await page.evaluate(async()=>{document.querySelectorAll('.toast').forEach(x=>x.remove());annReleve(false);await __acCalme(600);return document.querySelectorAll('.toast').length;});
+  t('A1504 · relevée de nouveau sans changement : aucun mot',r1b===0,String(r1b));
+  // Un trait ici : il part seul, sans passage complet.
+  await page.click('#pdfAnn');await calme(page,300);await page.click('[data-ant="pen"]');
+  const bx=await page.evaluate(()=>{const r=document.querySelector('.pdf-page[data-p="1"]').getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};});
+  const P=(px,py)=>[bx.x+bx.w*px/595,bx.y+bx.h*(842-py)/842];
+  const trait=async y=>{const a=P(100,y);await page.mouse.move(a[0],a[1]);await page.mouse.down();for(let i=1;i<=8;i++){const b=P(100+i*15,y+i*2);await page.mouse.move(b[0],b[1]);}await page.mouse.up();await calme(page,150);};
+  await page.evaluate(()=>{Sync.full=async()=>{};});   // aucun passage complet : seule la relève peut envoyer
+  await trait(500);
+  const p0=srv.posts.length;
+  await page.waitForTimeout(4500);   // horloge : le départ attend ANN_PART_MS après le dernier geste
+  const r2=await page.evaluate(()=>Object.keys(_pa.st.d).length);
+  t('A1504 · un trait fait ici part tout seul quelques secondes après, et ce qui attendait est soldé',p0===0&&srv.posts.length===1&&srv.posts[0].att_id==='a1504'&&r2===0,JSON.stringify({p0,posts:srv.posts.length,sales:r2}));
+  // Page masquée : la relève ne demande rien.
+  const g1=srv.gets;
+  await page.evaluate(async()=>{Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'hidden'});annReleve(false);await __acCalme(300);
+    Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'visible'});});
+  t('A1504 · page masquée : rien n’est demandé',srv.gets===g1,JSON.stringify({avant:g1,apres:srv.gets}));
+  /* A1505 : une collègue répond pendant qu'on écrit sa réponse — le champ reste le même (iOS ne rouvre pas un clavier
+     hors d'un geste), focalisé, son texte et son curseur gardés ; la note supprimée pendant qu'on y répond : dit. */
+  srv.rows.push({id:'an-n1',att_id:'a1504',library_id:'lib-1',owner:'u2',author:'marie.durand@chu.fr',deleted:false,updated_at:new Date(Date.now()+1000).toISOString(),
+    data:{t:'note',p:0,c:'jaune',at:1,r:[200,600,214,614],tx:'À vérifier'}});
+  await page.evaluate(async()=>{annReleve(false);await __acCalme(500);_pa.nt={id:'an-n1',ed:null};annNotePeins(true);await __acCalme(200);});
+  await page.click('[data-ntin]');await page.keyboard.type('Je pense que la dose');
+  await page.evaluate(()=>{const t=document.querySelector('[data-ntin]');t.setSelectionRange(5,5);window.__ta=t;});
+  srv.rows.push({id:'an-r1',att_id:'a1504',library_id:'lib-1',owner:'u2',author:'marie.durand@chu.fr',deleted:false,updated_at:new Date(Date.now()+2000).toISOString(),
+    data:{t:'rep',p:0,at:2,pa:'an-n1',tx:'Moi aussi'}});
+  const rn=await page.evaluate(async()=>{annReleve(false);await __acCalme(600);const t=document.querySelector('[data-ntin]');
+    return {meme:t===window.__ta,foc:document.activeElement===t,val:t.value,car:t.selectionStart,fil:document.querySelectorAll('.pdf-annote .pnt-m').length};});
+  t('A1505 · une réponse arrive pendant qu’on écrit la sienne : elle s’ajoute au fil, le champ reste le même, focalisé, texte et curseur gardés',
+    rn.meme&&rn.foc&&rn.val==='Je pense que la dose'&&rn.car===5&&rn.fil===2,JSON.stringify(rn));
+  {const i=srv.rows.findIndex(r=>r.id==='an-n1');srv.rows[i]={...srv.rows[i],deleted:true,updated_at:new Date(Date.now()+3000).toISOString()};}
+  const rd=await page.evaluate(async()=>{document.querySelectorAll('.toast').forEach(x=>x.remove());annReleve(false);await __acCalme(600);
+    return {ouvert:!!document.querySelector('.pdf-annote'),mot:[...document.querySelectorAll('.toast')].map(x=>x.textContent.trim()).join('|')};});
+  t('A1505 · la note supprimée par son autrice pendant qu’on y répond : le fil se ferme, et la réponse non partie est dite',
+    !rd.ouvert&&/Cette note a été supprimée : votre réponse n’est pas partie\./.test(rd.mot),JSON.stringify(rd));
+  // Fermé avant le départ : ce qui attend part quand même, et la relève s'arrête.
+  await trait(420);
+  await page.evaluate(()=>closePdfViewer());
+  await page.waitForTimeout(800);   // horloge : l'envoi de la fermeture est en fond
+  const r3=await page.evaluate(async()=>{const st=annNorm(await IDB.getAnn('a1504'));return {sales:Object.keys(st.d||{}).length,tic:_annRel!==null};});
+  t('A1504 · fermé avant le départ : le trait part quand même, la relève s’arrête',srv.posts.filter(r=>r.data&&r.data.t==='pen').length===2&&r3.sales===0&&!r3.tic,JSON.stringify({posts:srv.posts.length,r3}));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

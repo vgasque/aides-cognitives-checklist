@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## [6.61.0] — 2026-12-21
+La relève du document ouvert, et une deuxième passe d'audit des annotations (A1504-A1505,
+`docs/decisions/lot-v6-61.md`). **Rien à rejouer sur le serveur.** Registre RGPD mis à jour avant le code
+(`docs/deploiement-et-conformite.md` § 3.12, « Quand ça part »).
+
+- **Les annotations d'un collègue arrivent pendant qu'on lit** : un document ouvert est relevé à l'ouverture, puis
+  toutes les 45 secondes tant que l'app est au premier plan. Ce qui arrive est dessiné à sa place, et une ligne le dit
+  (« Une nouvelle annotation sur ce document. »).
+- **Ce qu'on annote part tout seul**, quelques secondes après le dernier geste (une rafale de traits fait un seul envoi),
+  et même si l'on ferme le document juste après.
+- Pas de « direct » trait à trait : aucune connexion tenue ouverte, rien en arrière-plan.
+- **Répondre à une note pendant qu'une collègue répond** ne ferme plus le clavier et ne déplace plus le curseur.
+- **Une note supprimée par son autrice pendant qu'on y répond** : la réponse non partie est dite.
+- **Vérifié** : relève pendant un trait, trente traits rapides, réseau lent, erreur du serveur, hors ligne, rafale de
+  zooms, clavier ouvert, vingt ouvertures-fermetures ; `npm test` 2 516 verts (Chromium), audit complet.
+
 ## [6.60.1] — 2026-12-21
 Audit de robustesse des annotations PDF (A1503, `docs/decisions/lot-v6-60-1.md`). Rien à rejouer sur le serveur.
 
@@ -312,24 +328,3 @@ change dans le modèle.
   icônes en points (⋯, ⠿) gardent le leur.
 - **Vérifié** : 2 367 tests (Chromium), 40/40 tâches de l'audit, 36 garde-fous ; banc de 312 captures relu (le trait
   des icônes touche tous les écrans, d'un dixième de pixel). **Non vérifié** : WebKit (la CI le joue), un iPhone.
-
-## [6.50.0] — 2026-12-19
-L'unité, lot 1 sur 8 : les fenêtres (A1467-A1468, `docs/decisions/lot-v6-50.md`). Rien à faire sur le serveur ; rien ne
-change dans le modèle.
-
-- **Thèmes de plateforme retirés** (A1467, décision de l'auteur) : les blocs `apple-2026` et `material-3` sont partis,
-  `PLATEFORMES` est vide. Reste la structure : chaque composant lit ses propres réglages, et `check-contrat` refuse
-  tout thème qui toucherait autre chose qu'eux.
-- **Une seule feuille du bas** au téléphone (`.ai-modal.bas`) pour « Créer », « Affichage », les réglages d'une étape,
-  d'un minuteur et d'une image, l'atelier d'import et la revue de l'IA : même hauteur (92 % de l'écran visible), même
-  poignée, même rayon, et elle arrive du bas. Les réglages d'une étape ou d'un minuteur apparaissaient au milieu de
-  l'écran avec un fondu ; l'atelier et la revue montaient à 94 %.
-- **La croix de fermeture se voit** : un rond gris sur la carte blanche (il était blanc sur blanc), blanc sans filet ni
-  ombre sur une page, centré sur le titre.
-- **« Terminé »** d'une feuille de réglages est une action en texte bleu, plus un bouton plein.
-- **La nuit**, menus et fenêtres ne portent plus d'ombre noire sur le fond noir.
-- **Les confirmations posent leur question en titre** (« Supprimer la session du … ? ») au lieu de « Confirmer ».
-- **Vérifié** : 2 367 tests (Chromium), 40/40 tâches de l'audit, 36 garde-fous ; banc de 312 captures relu (seules
-  les fenêtres et les ombres de nuit changent). **Non vérifié** : WebKit (la CI le joue), un iPhone.
-- **Doc** : les entrées 6.43.0 et 6.44.0 du journal rejoignent `docs/changelog/v6.md` (20 entrées gardées).
-
