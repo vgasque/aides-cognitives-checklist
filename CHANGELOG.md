@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [6.64.5] — 2026-12-23
+Une note de PDF qui a des réponses prévient avant de changer de portée. Rien à rejouer sur le serveur, rien ne change
+dans le modèle.
+
+- **« Bibliothèque » ou « Pour moi » sur une note qui a des réponses** : l'app annonce combien de réponses seront
+  détachées, et l'on confirme ou l'on annule. Avant, elles disparaissaient du document sans un mot. ↶ rend la note et
+  ses réponses. Une note sans réponse change comme avant, sans question.
+- **Le clavier n'agit plus sous une question** : devant un PDF annoté, Suppr effaçait l'annotation choisie derrière la
+  fenêtre, et Échap ne fermait pas celle-ci du premier coup.
+- **Décisions** : A1522 (`docs/decisions/lot-v6-64-5.md`), choix de l'auteur.
+- **Vérifié** : 2 557 tests (Chromium), 36 garde-fous, audit complet ; quatre témoins nouveaux. **Non vérifié** :
+  WebKit (la CI joue les tests), un iPhone ou un iPad réel.
+
 ## [6.64.4] — 2026-12-23
 Chasse aux bugs : annoter un PDF. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -318,24 +331,3 @@ change dans le modèle.
 - **Témoin** (`audit-doctrine`, section A1486) : six contrôles, vérifiés capables d'échouer.
 - **Non vérifié** sur iPhone ni sous WebKit (absent du poste) ; la CI joue WebKit. La première synchro après la mise à
   jour lit une fois chaque fichier pour écrire sa fiche.
-
-## [6.56.0] — 2026-12-20
-« Apprendre » n'a plus de sélecteur « Les questions » : la façon de réviser, avec votre IA ou d'après le texte, se
-choisit sur la révision elle-même (A1484, `docs/decisions/lot-v6-56.md`, option C de l'audit du 20/12/2026). Rien à
-faire sur le serveur ; rien ne change dans le modèle (`appr.mode` garde sa clé et ses valeurs).
-
-- **Pourquoi** : le segmenté « Tirées du texte · Ouvertes » était un mode de toute la page posé au milieu. Il changeait
-  la révision au-dessus de lui (l'IA écrit aussi les questions) et faisait paraître les cas cliniques dessous, sans le
-  dire, et il doublait les interrupteurs de Moi › Veille et IA.
-- **« Cette semaine · ‹titre› »** porte deux rangées fixes : « Questions de votre IA » (réponse libre, relue par votre
-  IA) puis « Exercices du texte » (corrigés à la lettre). Chacune lance la révision dans sa façon et la retient. Sans
-  relecture par l'IA, ou pour une bibliothèque fermée à l'IA, une seule rangée, comme avant.
-- **« Réviser quel élément ? »** choisit la façon en tête de la feuille (« Sans IA · Avec votre IA »), comme le lieu
-  d'un cas clinique ; basculer réécrit le compte de chaque élément sans fermer la feuille.
-- **Les cas cliniques** ne dépendent plus d'un mode de la page, seulement de leur interrupteur dans Veille et IA. La
-  note au pied le rappelle.
-- **L'étiquette « IA »** (grise) au bout de ce qui passe par votre IA : la rangée « Questions de votre IA », chaque cas
-  de la semaine, « Un autre cas clinique » ; jamais « Exercices du texte » (A1485, la planche C).
-- **Purgés** : le segmenté, sa seconde ligne de libellé (`.seg-sub`) et ses règles.
-- **Témoins** (`audit-doctrine`) : la section A951-A953 réécrite pour A1484 et A1485 ; A866, A878 et A891 mis au niveau.
-- **Non vérifié** sur iPhone ni sous WebKit (absent du poste) ; la CI joue WebKit.

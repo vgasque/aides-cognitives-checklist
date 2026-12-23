@@ -21117,6 +21117,36 @@ await sec('A1492 · annotations synchronisées : pour moi ou pour la bibliothèq
   t('A1495 · un texte posé pour la bibliothèque garde sa portée et son texte, dessiné ; il part, son texte dans la ligne',
     r2t.x&&r2t.x.s==='lib-1'&&r2t.x.tx==='À aligner'&&r2t.dessine&&r2t.sales===0&&!!pt&&pt.library_id==='lib-1'&&pt.data.tx==='À aligner'&&!('s' in pt.data),
     JSON.stringify({r2t,pt}));
+  /* A1522 : une note de la bibliothèque qui a deux réponses, passée « Pour moi » par sa bulle. La fenêtre prévient ;
+     Annuler et Échap ne changent rien ; confirmer change la portée, ↶ rend la note et ses réponses ; sans réponse, rien n'est demandé. */
+  const nt=await page.evaluate(()=>{const mk=(id,o)=>({id,p:0,c:'jaune',w:1,at:Date.now()+o.k,by:annBy(),s:'lib-1',r:[300,300,318,318],tx:'x',...o.x});
+    annCommit([{id:'an-nt1',b:null,x:mk('an-nt1',{k:1,x:{t:'note',tx:'Dose ?'}})}]);
+    for(const i of [1,2])annCommit([{id:'an-rp'+i,b:null,x:mk('an-rp'+i,{k:1+i,x:{t:'rep',pa:'an-nt1',tx:'Réponse '+i}})}]);
+    annCommit([{id:'an-nt2',b:null,x:mk('an-nt2',{k:9,x:{t:'note',tx:'Seule',r:[400,300,418,318]}})}]);return annFil(_pa.st,'an-nt1').length;});
+  const versMoi=async id=>{await page.evaluate(id=>{annOutil('sel');_pa.sel=id;annBarSync();annRepaint();},id);await calme(page,200);
+    await page.click('.pdf-anpop [data-ansc]');await calme(page,250);await page.click('.popmenu [data-pickopt="m"]');await calme(page,300);};
+  const etat=()=>page.evaluate(()=>{const m=document.getElementById('confirmModal'),on=m.classList.contains('on'),r=on&&document.getElementById('confirmYes').getBoundingClientRect(),h=on&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    const n=_pa.st.a['an-nt1'];return {on,devant:!!(h&&h.closest('#confirmModal')),txt:on?m.textContent.replace(/\s+/g,' '):'',s:n.del?'':n.s||'moi',fil:annFil(_pa.st,'an-nt1').length,
+      moi:annVives(_pa.st).filter(x=>x.t==='note'&&!x.s).map(x=>x.tx).join()};});
+  await versMoi('an-nt1');const p1=await etat();
+  if(p1.on)await page.click('#confirmNo');await calme(page,250);const p2=await etat();
+  await versMoi('an-nt1');await page.keyboard.press('Delete');await calme(page,100);const p3s=await etat();   // Suppr sous la question n'efface pas la note
+  await page.keyboard.press('Escape');await calme(page,250);const p3=await etat();
+  t('A1522 · changer « à qui va » une note qui a deux réponses prévient, devant le document ; « Annuler » et Échap ne changent rien',
+    nt===3&&p1.on&&p1.devant&&/Garder cette note pour vous/.test(p1.txt)&&/Ses 2 réponses seront détachées/.test(p1.txt)&&p1.fil===3
+    &&p3s.on&&p3s.s==='lib-1'
+    &&[p2,p3].every(p=>!p.on&&p.s==='lib-1'&&p.fil===3&&p.moi===''),JSON.stringify({nt,p1,p2,p3s,p3}));
+  await versMoi('an-nt1');if((await etat()).on)await page.click('#confirmYes');await calme(page,300);const p4=await etat();
+  await page.evaluate(()=>annAnnuler(false));await calme(page,200);const p5=await etat();
+  t('A1522 · confirmé, la note passe « Pour moi » sans ses réponses ; ↶ rend la note et ses deux réponses',
+    !p4.on&&p4.moi==='Dose ?'&&p4.fil===0&&p5.s==='lib-1'&&p5.fil===3&&p5.moi==='',JSON.stringify({p4,p5}));
+  await versMoi('an-nt2');const p6=await etat();
+  t('A1522 · une note sans réponse change de portée sans rien demander',!p6.on&&p6.moi==='Seule',JSON.stringify(p6));
+  // Pendant la question, un collègue retire la note : confirmer n'en recrée pas une.
+  await versMoi('an-nt1');await page.evaluate(()=>{const n=_pa.st.a['an-nt1'];annCommit([{id:n.id,b:n,x:null}],true);});
+  if((await etat()).on)await page.click('#confirmYes');await calme(page,250);const p7=await etat();
+  t('A1522 · la note supprimée pendant la question ne renaît pas',!p7.on&&p7.s===''&&p7.moi==='Seule',JSON.stringify(p7));
+  await page.evaluate(async()=>{const st=_pa.st;for(const x of annVives(st).filter(x=>x.t==='note'||x.t==='rep'))annCommit([{id:x.id,b:x,x:null}],true);_pa.sel=null;annRepaint();await Sync._syncAnn();await __acCalme(100);});
   // Lecteur : le choix disparaît, tout ce qu'il pose est pour lui.
   const r3=await page.evaluate(async()=>{myLibraries.forEach(l=>{if(l.id==='lib-1')l.role='viewer';});_pa.sel=null;annOutil('pen');annBarSync();
     return {cache:document.querySelector('[data-ansc]').hidden,portee:annPortee()};});
