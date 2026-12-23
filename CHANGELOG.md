@@ -13,7 +13,8 @@ Chasse aux bugs : annoter un PDF. Rien à rejouer sur le serveur, rien ne change
   reprendre. « Dupliquer » au bord garde aussi la copie dans la page.
 - **Une réponse commencée n'est plus perdue** : un toucher à côté de la note la fermait et jetait le texte. Il revient à
   la réouverture, et ne part que sur « Envoyer ».
-- **Décisions** : A1517-A1520 (`docs/decisions/lot-v6-64-4.md`).
+- **Outillage** : le journal de CI montre en entier la sortie d'un audit rouge.
+- **Décisions** : A1517-A1521 (`docs/decisions/lot-v6-64-4.md`).
 - **Vérifié** : 2 557 tests (Chromium), 36 garde-fous, audit complet ; neuf témoins nouveaux vus rouges sur la v6.64.3.
   **Non vérifié** : WebKit (la CI joue les tests), un iPhone ou un iPad réel.
 
