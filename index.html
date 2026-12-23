@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-ZJ5GYEIsxuZ/cDML2noA/Zh3VYoFYqvF0WQ/ONYjqSo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-2G2eyb1v3fCLrY4LMc1AVcCHNprfn2OqRDoRn9T6WIo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -13744,7 +13744,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.64.3';
+const APP_VERSION='6.64.4';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -42346,6 +42346,11 @@ function pdfHlFrac(str,i,len,fam){
 function pdfNormMap(str){let n='';const map=[];
   for(let k=0;k<str.length;k++){const c=txNorm1(str[k]);for(let j=0;j<c.length;j++)map.push(k);n+=c;}
   map.push(str.length);return {n,map};}
+/* A1517 — la boîte d'un mot dans la page AFFICHÉE [x, y, w, h] : du départ `t` de sa ligne, le long de SON sens d'écriture.
+   Elle se comptait en « x, hauteur − y » du PDF : sur une page tournée ou rognée, le surlignage tombait ailleurs. (PURE.) */
+function pdfHlCadre(vp,t,w,h,f0,f1){const a=Math.hypot(t[0],t[1])||1,b=Math.hypot(t[2],t[3])||1,ux=t[0]/a,uy=t[1]/a,vx=t[2]/b,vy=t[3]/b;
+  const P=[[f0,1],[f1,1],[f0,-0.28],[f1,-0.28]].map(([f,k])=>vp.convertToViewportPoint(t[4]+ux*w*f+vx*h*k,t[5]+uy*w*f+vy*h*k)),X=P.map(p=>p[0]),Y=P.map(p=>p[1]);
+  const x=Math.min(...X),y=Math.min(...Y);return [x,y,Math.max(...X)-x,Math.max(...Y)-y];}
 async function pdfPaintHl(s){
   if(!_pv||!_pv.hl||!s.page||!s.vp)return;
   if(!s.tc){try{s.tc=await s.page.getTextContent();}catch(e){s.tc={items:[]};}}
@@ -42362,10 +42367,9 @@ async function pdfPaintHl(s){
         const hgt=it.height||Math.abs(it.transform[3])||10;
         const a=map[i],b=map[i+t.length-1]+1,[f0,f1]=pdfHlFrac(it.str,a,b-a,fam);   // A746 : mesuré, plus au prorata des lettres
         const d=document.createElement('span');d.className='pdf-hl';d.setAttribute('aria-hidden','true');
-        d.style.left=pdfPct(it.transform[4]+it.width*f0,W);
-        d.style.top=pdfPct(H-it.transform[5]-hgt,H);
-        d.style.width=pdfPct(it.width*(f1-f0),W);
-        d.style.height=pdfPct(hgt*1.28,H);   // planchers 4 × 6 px : dans la feuille de style (`.pdf-hl`)
+        const c=pdfHlCadre(s.vp,it.transform,it.width,hgt,f0,f1);
+        d.style.left=pdfPct(c[0],W);d.style.top=pdfPct(c[1],H);d.style.width=pdfPct(c[2],W);
+        d.style.height=pdfPct(c[3],H);   // planchers 4 × 6 px : dans la feuille de style (`.pdf-hl`)
         s.el.appendChild(d);
         i=norm.indexOf(t,i+1);}}}}
 /* A392 : LES LIENS DU DOCUMENT DEVIENNENT CLIQUABLES (demande de l'auteur). La visionneuse ne rend que des canevas : on lit
@@ -42959,18 +42963,22 @@ function annCoupe(t,n){const out=[];for(const par of String(t).split('\n')){let 
   return out;}
 /* A1497 : qui a écrit un message, dans le PDF téléchargé — « moi » s'écrit sous le nom de celui qui télécharge. */
 const annAuteurPdf=(x,user,me)=>(!x.by||x.by===me)?(user||'moi'):(attAvant(x.au)||'un membre');
-function annPdfjs(list,user,me){const out=[];
-  for(const x of list){const bx=annBox(x),base={pageIndex:x.p,rotation:0,rect:bx,color:annRgb(x.c)};if(user)base.user=user;
+// `vps` : le repère de chaque page (p → viewport à l'échelle 1), pour que texte, image, tampon et note s'écrivent droits
+// sur une page tournée (A1517) ; sans lui, une page droite.
+function annPdfjs(list,user,me,vps){const out=[];
+  for(const x of list){const vp=vps&&vps[x.p],rot=vp?vp.rotation:0,bx=annBox(x),base={pageIndex:x.p,rotation:rot,rect:bx,color:annRgb(x.c)};if(user)base.user=user;
     if(x.t==='hl'){const q=x.q,outl=[];for(let i=0;i<q.length;i+=8)outl.push([q[i+4],q[i+5],q[i],q[i+1],q[i+2],q[i+3],q[i+6],q[i+7]]);
       out.push({...base,annotationType:9,opacity:0.4,thickness:12,quadPoints:q.slice(),outlines:outl});}
     else if(x.t==='ul'||x.t==='st'){const q=x.q,ps=[];let h=0;
-      for(let i=0;i<q.length;i+=8){const yb=q[i+5],yt=q[i+1],y=x.t==='ul'?yb+(yt-yb)*0.06:yb+(yt-yb)*0.45;h=Math.max(h,yt-yb);ps.push([q[i+4],y,q[i+6],y]);}
+      const f=x.t==='ul'?0.06:0.45;   // A1517 : entre le bas et le haut de la ligne, dans son sens
+      for(let i=0;i<q.length;i+=8){h=Math.max(h,Math.hypot(q[i]-q[i+4],q[i+1]-q[i+5]));
+        ps.push([q[i+4]+(q[i]-q[i+4])*f,q[i+5]+(q[i+1]-q[i+5])*f,q[i+6]+(q[i+2]-q[i+6])*f,q[i+7]+(q[i+3]-q[i+7])*f]);}
       out.push({...base,...annInk(ps),annotationType:15,thickness:Math.max(0.8,h*0.07),opacity:1});}
     else if(x.t==='pen'||x.t==='mk')out.push({...base,...annInk(x.ps),annotationType:15,thickness:annLarg(x),opacity:x.t==='mk'?0.35:1});
     else if(x.t==='txt')out.push({...base,annotationType:3,fontSize:annFs(x),value:x.tx,rect:x.r.slice()});
     /* A1499 : une image et un tampon partent en Stamp (13), l'image que pdf.js écrit dans le fichier ; `bitmap` est fait
        au moment d'écrire (`annBitmaps`), d'après `im` ou le mot du tampon. */
-    else if(x.t==='img'||x.t==='stp')out.push({pageIndex:x.p,rotation:0,rect:x.r.slice(),annotationType:13,bitmapId:'ann-'+x.id,isSvg:false,_x:x});
+    else if(x.t==='img'||x.t==='stp')out.push({pageIndex:x.p,rotation:rot,rect:x.r.slice(),annotationType:13,bitmapId:'ann-'+x.id,isSvg:false,_x:x});
     /* A1496 : pdf.js n'écrit ni Square, ni Circle, ni Line : une forme part en traits (Ink) — même dessin, lisible partout. */
     else if(ANN_FORMES.includes(x.t)){const [a,b,c,d]=x.g,ps=[];
       if(x.t==='rect')ps.push([a,b,c,b,c,d,a,d,a,b]);
@@ -42985,7 +42993,8 @@ function annPdfjs(list,user,me){const out=[];
       out.push({...base,color:col,...annInk([[a,b,c,b,c,d,a,d,a,b]]),annotationType:15,thickness:1.5,opacity:1});
       const L=[];for(const m of fil)L.push(...annCoupe((x.s?annAuteurPdf(m,user,me)+' : ':'')+m.tx,56));
       const fs=8,w=Math.max(...L.map(l=>l.length))*fs*0.52+6,h=L.length*fs*1.25+4;
-      out.push({...base,color:annRgb('noir'),annotationType:3,fontSize:fs,value:L.join('\n'),rect:[c+3,d-h,c+3+w,d]});}}
+      out.push({...base,color:annRgb('noir'),annotationType:3,fontSize:fs,value:L.join('\n'),
+        rect:vp?(k=>annDeCadre(vp,k[0]+k[2]+3,k[1],w,h))(annCadre(vp,x.r)):[c+3,d-h,c+3+w,d]});}}
   return out;}
 // A1499 : le dessin d'un tampon, sur un canevas (à l'écran : le même dessin en SVG, `annNode`).
 function annTamponPeins(c,w,h,x){const col=ANN_COUL[x.c]||ANN_COUL.rouge,lw=Math.max(2,h*0.07);
@@ -42997,16 +43006,17 @@ function annTamponPeins(c,w,h,x){const col=ANN_COUL[x.c]||ANN_COUL.rouge,lw=Math
 // Une data-URL d'image → ses octets (sans `fetch` : la CSP n'ouvre pas `data:` aux requêtes).
 function annImBlob(im){const k=im.indexOf(','),bin=atob(im.slice(k+1)),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   return new Blob([u],{type:im.slice(5,im.indexOf(';'))});}
-async function annBitmaps(L){for(const v of L){const x=v._x;if(!x)continue;delete v._x;
+async function annBitmaps(L,vps){for(const v of L){const x=v._x;if(!x)continue;delete v._x;
     try{if(x.t==='img'){v.bitmap=await createImageBitmap(annImBlob(x.im));}
-      else{const k=4,w=Math.max(1,Math.round((x.r[2]-x.r[0])*k)),h=Math.max(1,Math.round((x.r[3]-x.r[1])*k)),cv=document.createElement('canvas');
+      else{const k=4,b=vps&&vps[x.p]?annCadre(vps[x.p],x.r):[0,0,x.r[2]-x.r[0],x.r[3]-x.r[1]],w=Math.max(1,Math.round(b[2]*k)),h=Math.max(1,Math.round(b[3]*k)),cv=document.createElement('canvas');
         cv.width=w;cv.height=h;annTamponPeins(cv.getContext('2d'),w,h,x);v.bitmap=await createImageBitmap(cv);}}
     catch(e){v.deleted=true;}}}
 const annDlName=n=>attDlName(n).replace(/\.pdf$/i,'')+' (annoté '+iaJour()+').pdf';
 async function annExporter(buf,list){const lib=await pdfLib();
   const doc=await lib.getDocument({data:new Uint8Array(buf)}).promise;
   try{const u=Auth.signedIn()&&Auth.user()&&Auth.user().email?String(Auth.user().email).split('@')[0]:'';
-    const L=annPdfjs(list,u,attMe());await annBitmaps(L);
+    const vps=Object.create(null);for(const x of list)if(!vps[x.p])vps[x.p]=(await doc.getPage(x.p+1)).getViewport({scale:1});
+    const L=annPdfjs(list,u,attMe(),vps);await annBitmaps(L,vps);
     L.forEach((v,i)=>doc.annotationStorage.setValue('pdfjs_internal_editor_'+i,v));
     return await doc.saveDocument();}
   finally{try{doc.destroy();}catch(e){}}}
@@ -43069,6 +43079,23 @@ function annReleveOn(on,att){clearInterval(_annRel);_annRel=null;
 const SVGNS='http://www.w3.org/2000/svg';
 function annEl(n,at){const e=document.createElementNS(SVGNS,n);for(const k in at)e.setAttribute(k,at[k]);return e;}
 function annV(vp,x,y){const p=vp.convertToViewportPoint(x,y);return [Math.round(p[0]*100)/100,Math.round(p[1]*100)/100];}
+/* A1517 — UNE PAGE TOURNÉE OU ROGNÉE. Le stockage reste en points PDF ; mais ce qui se POSE DROIT à l'écran (image, tampon,
+   texte, note, signature) se calcule dans le repère de la page AFFICHÉE, puis s'y convertit : sur une page `/Rotate 90`, le
+   « haut-gauche » d'une boîte PDF est à droite, et sa largeur devenait négative — rien n'était dessiné. Une page dont le
+   cadre ne part pas de (0,0) (`CropBox`) passe par la même porte. `annCadre` : une boîte PDF → [x, y, w, h] à l'écran
+   (échelle 1) ; `annDeCadre` : l'inverse, une boîte PDF bien rangée. */
+function annCadre(vp,r){const a=vp.convertToViewportPoint(r[0],r[1]),b=vp.convertToViewportPoint(r[2],r[3]),r2=v=>Math.round(v*100)/100;
+  return [r2(Math.min(a[0],b[0])),r2(Math.min(a[1],b[1])),r2(Math.abs(b[0]-a[0])),r2(Math.abs(b[1]-a[1]))];}
+/* A1519 : le déplacement [dx,dy] (points PDF) ramené pour que l'annotation reste dans SA page — tirée sur la page voisine,
+   elle gardait la sienne : dessinée hors du cadre, plus rien ne la touchait. Ce qui dépassait déjà peut rentrer. PURE. */
+function annResteLa(vp,x,dx,dy){const o=annCadre(vp,annBox(x)),c=annCadre(vp,annBox(annMove(x,dx,dy)));
+  const b=(v,v0,l,L)=>Math.max(Math.min(0,v0),Math.min(Math.max(0,L-l,v0),v));
+  const sx=b(c[0],o[0],c[2],vp.width)-c[0],sy=b(c[1],o[1],c[3],vp.height)-c[1];if(!sx&&!sy)return [dx,dy];
+  const z=vp.convertToPdfPoint(0,0),p=vp.convertToPdfPoint(sx,sy);return [dx+p[0]-z[0],dy+p[1]-z[1]];}
+function annDeCadre(vp,x,y,w,h){const a=vp.convertToPdfPoint(x,y),b=vp.convertToPdfPoint(x+w,y+h),r2=v=>Math.round(v*100)/100;
+  return [r2(Math.min(a[0],b[0])),r2(Math.min(a[1],b[1])),r2(Math.max(a[0],b[0])),r2(Math.max(a[1],b[1]))];}
+// Le coin haut-gauche À L'ÉCRAN d'une boîte PDF, en points PDF.
+function annHautGauche(vp,r){const c=annCadre(vp,r);return vp.convertToPdfPoint(c[0],c[1]);}
 function annNode(x,vp,sel){const g=annEl('g',{'data-anid':x.id}),col=ANN_COUL[x.c]||ANN_COUL.jaune;
   if(x.q){for(let i=0;i<x.q.length;i+=8){const q=x.q,tl=annV(vp,q[i],q[i+1]),tr=annV(vp,q[i+2],q[i+3]),bl=annV(vp,q[i+4],q[i+5]),br=annV(vp,q[i+6],q[i+7]);
       if(x.t==='hl')g.appendChild(annEl('polygon',{points:[tl,tr,br,bl].map(p=>p.join(',')).join(' '),fill:col,class:'ann-hl'}));
@@ -43084,20 +43111,20 @@ function annNode(x,vp,sel){const g=annEl('g',{'data-anid':x.id}),col=ANN_COUL[x.
     else if(x.t==='ell')g.appendChild(annEl('ellipse',{...st,cx:(a[0]+b[0])/2,cy:(a[1]+b[1])/2,rx:Math.abs(b[0]-a[0])/2,ry:Math.abs(b[1]-a[1])/2}));
     else{g.appendChild(annEl('line',{...st,x1:a[0],y1:a[1],x2:b[0],y2:b[1]}));
       if(x.t==='arr')for(const l of annTete(x)){const p=annV(vp,l[0],l[1]),q=annV(vp,l[2],l[3]);g.appendChild(annEl('line',{...st,x1:p[0],y1:p[1],x2:q[0],y2:q[1]}));}}}
-  else if(x.t==='img'||x.t==='stp'){const tl=annV(vp,x.r[0],x.r[3]),br=annV(vp,x.r[2],x.r[1]),w=br[0]-tl[0],h=br[1]-tl[1];
+  else if(x.t==='img'||x.t==='stp'){const tl=annCadre(vp,x.r),w=tl[2],h=tl[3];
     if(x.t==='img')g.appendChild(annEl('image',{href:x.im,x:tl[0],y:tl[1],width:w,height:h,preserveAspectRatio:'none'}));
     else{const col=ANN_COUL[x.c]||ANN_COUL.rouge,lw=Math.max(1,h*0.07);
       g.appendChild(annEl('rect',{x:tl[0]+lw/2,y:tl[1]+lw/2,width:w-lw,height:h-lw,rx:h*0.18,fill:'none',stroke:col,'stroke-width':lw,class:'ann-stp'}));
       const t=annEl('text',{x:tl[0]+w/2,y:tl[1]+h*0.53,'font-size':h*0.46,'text-anchor':'middle','dominant-baseline':'middle',textLength:Math.max(1,w-lw*4),lengthAdjust:'spacingAndGlyphs',fill:col,class:'ann-stt'});
       t.textContent=String(x.tx).toUpperCase();g.appendChild(t);}}
-  else if(x.t==='note'){const tl=annV(vp,x.r[0],x.r[3]),br=annV(vp,x.r[2],x.r[1]),w=br[0]-tl[0],h=br[1]-tl[1];
+  else if(x.t==='note'){const tl=annCadre(vp,x.r),w=tl[2],h=tl[3];
     /* A1497 : la pastille d'une note — jaune, la mienne ; bleue, celle d'un collègue (planche A1). Plusieurs messages : leur
        nombre ; un seul : la bulle. */
     const mien=!x.by||x.by===attMe(),n=_pa?annFil(_pa.st,x.id).length:1;
     g.appendChild(annEl('rect',{x:tl[0],y:tl[1],width:w,height:h,rx:w*0.22,fill:ANN_COUL[mien?'jaune':'bleu'],class:'ann-pin'}));
     if(n>1){const t=annEl('text',{x:tl[0]+w/2,y:tl[1]+h*0.72,'font-size':h*0.62,'text-anchor':'middle',fill:ANN_COUL.noir,class:'ann-pn'});t.textContent=String(n);g.appendChild(t);}
     else g.appendChild(annEl('path',{d:'M'+(tl[0]+w*0.25)+' '+(tl[1]+h*0.28)+'h'+(w*0.5)+'v'+(h*0.34)+'h'+(-w*0.3)+'l'+(-w*0.12)+' '+(h*0.14)+'v'+(-h*0.14)+'h'+(-w*0.08)+'z',fill:'none',stroke:ANN_COUL.noir,'stroke-width':Math.max(0.8,w*0.07),'stroke-linejoin':'round'}));}
-  else if(x.r){const fs=annFs(x),tl=annV(vp,x.r[0],x.r[3]),t=annEl('text',{x:tl[0]+2,y:tl[1]+2+fs*0.9,fill:col,'font-size':fs,class:'ann-t'});
+  else if(x.r){const fs=annFs(x),tl=annCadre(vp,x.r),t=annEl('text',{x:tl[0]+2,y:tl[1]+2+fs*0.9,fill:col,'font-size':fs,class:'ann-t'});
     String(x.tx).split('\n').forEach((l,i)=>{const s=annEl('tspan',{x:tl[0]+2,dy:i?fs*1.2:0});s.textContent=l||' ';t.appendChild(s);});g.appendChild(t);}
   // A1512 : le cadre pointillé, sauf pour ce qui n'a que deux bouts (une ligne, une flèche, un passage du texte)
   if(sel&&!['bouts','texte'].includes(annPoigneeSorte(x))){const b=annBox(x),p0=annV(vp,b[0],b[3]),p1=annV(vp,b[2],b[1]),m=3;
@@ -43127,7 +43154,7 @@ function annBoite(x){if(x.g)return [Math.min(x.g[0],x.g[2]),Math.min(x.g[1],x.g[
 // Les poignées d'une annotation, en points PDF : [{h,x,y}] ; `cotes` ajoute les quatre côtés d'une forme libre (PURE, testée).
 function annPoignees(x,cotes){const S=annPoigneeSorte(x);if(!S)return [];
   if(S==='bouts')return [{h:'a',x:x.g[0],y:x.g[1]},{h:'b',x:x.g[2],y:x.g[3]}];
-  if(S==='texte'){const q=x.q,n=q.length;return [{h:'a',x:q[0],y:(q[1]+q[5])/2},{h:'b',x:q[n-6],y:(q[n-5]+q[n-1])/2}];}
+  if(S==='texte'){const q=x.q,n=q.length;return [{h:'a',x:(q[0]+q[4])/2,y:(q[1]+q[5])/2},{h:'b',x:(q[n-6]+q[n-2])/2,y:(q[n-5]+q[n-1])/2}];}
   const [a,b,c,d]=annBoite(x);if(!(c-a>0.5||d-b>0.5))return [];   // un point seul ne s'agrandit pas
   const L=[{h:'nw',x:a,y:d},{h:'ne',x:c,y:d},{h:'sw',x:a,y:b},{h:'se',x:c,y:b}];
   if(S==='libre'&&cotes)L.push({h:'n',x:(a+c)/2,y:d},{h:'s',x:(a+c)/2,y:b},{h:'w',x:a,y:(b+d)/2},{h:'e',x:c,y:(b+d)/2});
@@ -43192,7 +43219,7 @@ function annCotes(s,x){const b=annBoite(x),m=annTol(s,56);return b[2]-b[0]>=m&&b
 // Les poignées qu'on peut tirer sur la page `s` : celles d'un passage seulement si le texte de la page le retrouve.
 function annPoigneesIci(s,x){if(!x||x.t==='note'||!annDroitDe(x).mod)return [];
   if(annPoigneeSorte(x)==='texte'){if(!s.runs){annRuns(s).then(()=>{if(_pa&&_pa.sel===x.id)annRepaint();});return [];}
-    if(!annBouts(s.runs,s.fr,x.q))return [];}
+    if(!annBoutsDe(s,x.q))return [];}
   return annPoignees(x,annCotes(s,x));}
 /* A1513 — LA POIGNÉE NE MANGE PAS L'OBJET. À 22 px de tolérance au doigt, les quatre coins d'un petit tampon couvraient
    tout son intérieur : il ne se déplaçait plus, chaque toucher le rétrécissait. Une poignée ne gagne que si le doigt est
@@ -43205,10 +43232,10 @@ function annPoigneeSur(s,x,pt,pty){const L=annPoigneesIci(s,x),tol=annTol(s,pty=
 // Les poignées (et, pendant le geste, l'étiquette) dessinées sur l'annotation choisie.
 function annPoigneesPeins(g,s,x,mot,hd){const vp=s.vp,S=annPoigneeSorte(x),r=annTol0(vp,7);
   for(const P of annPoigneesIci(s,x)){const c=annV(vp,P.x,P.y);
-    if(S==='texte'){const q=x.q,hh=Math.abs(annV(vp,0,q[1])[1]-annV(vp,0,q[5])[1]),d=P.h==='a'?-1:1;
-      g.appendChild(annEl('line',{x1:c[0],y1:c[1]-hh/2,x2:c[0],y2:c[1]+hh/2,class:'ann-rzl'}));
-      g.appendChild(annEl('circle',{cx:c[0],cy:c[1]+d*(hh/2+annTol0(vp,5)),r:annTol0(vp,5),class:'ann-rzt'}));}
-    else if(P.h.length===1&&S==='libre'){const v=P.h==='n'||P.h==='s',L=annTol0(vp,16),T=annTol0(vp,8);
+    if(S==='texte'){const q=x.q,n=q.length,i=P.h==='a'?0:n-6,h=annV(vp,q[i],q[i+1]),b=annV(vp,q[i+4],q[i+5]),[o,e]=P.h==='a'?[b,h]:[h,b],l=Math.hypot(e[0]-o[0],e[1]-o[1])||1,m=annTol0(vp,5)/l;   // A1517 : le long de la hauteur de la ligne, dans son sens
+      g.appendChild(annEl('line',{x1:h[0],y1:h[1],x2:b[0],y2:b[1],class:'ann-rzl'}));
+      g.appendChild(annEl('circle',{cx:e[0]+(e[0]-o[0])*m,cy:e[1]+(e[1]-o[1])*m,r:annTol0(vp,5),class:'ann-rzt'}));}
+    else if(P.h.length===1&&S==='libre'){const v=(P.h==='n'||P.h==='s')!==(vp.rotation%180!==0),L=annTol0(vp,16),T=annTol0(vp,8);
       g.appendChild(annEl('rect',{x:c[0]-(v?L:T)/2,y:c[1]-(v?T:L)/2,width:v?L:T,height:v?T:L,rx:T/2,class:'ann-rsz'}));}
     else g.appendChild(annEl('circle',{cx:c[0],cy:c[1],r,class:'ann-rsz'}));}
   /* A1513 : l'étiquette se pose au coin OPPOSÉ à la poignée tirée — sous le doigt, on ne la lisait pas */
@@ -43328,7 +43355,7 @@ function annAnnuler(redo){if(!_pa)return;annEdFin(true);
 // Une annotation rendue ou annulée hors de l'écran : on y va (on annule « à l'aveugle » sinon, des jours après).
 function annVoir(x,tjr){const s=_pv&&_pv.pages[x.p];if(!s)return;const sc=document.getElementById('pdfScroll');
   const r=s.el.getBoundingClientRect(),v=sc.getBoundingClientRect();
-  if(tjr||r.bottom<v.top+40||r.top>v.bottom-40){const b=annBox(x),y=s.vp?annV(s.vp,b[0],b[3])[1]/s.vp.height*s.el.offsetHeight:0;
+  if(tjr||r.bottom<v.top+40||r.top>v.bottom-40){const y=s.vp?annCadre(s.vp,annBox(x))[1]/s.vp.height*s.el.offsetHeight:0;
     sc.scrollTop=Math.max(0,s.el.offsetTop+y-sc.clientHeight/3);}}
 function annCouleur(c){if(!_pa)return;if(_pa.ed){_pa.ed.c=c;annEdPeins();annBarSync();return;}   // A1509 : le texte qu'on écrit
   const x=_pa.sel&&_pa.st.a[_pa.sel];
@@ -43345,7 +43372,7 @@ function annCorps(pt,pas){if(!_pa)return;const ed=_pa.ed,x=ed?null:annTxtCible()
   if(pas){const i=ANN_PT.findIndex(v=>v>=cur);pt=pas>0?ANN_PT[Math.min(ANN_PT.length-1,ANN_PT[i]>cur?i:i+1)]:ANN_PT[Math.max(0,i-1)];}
   if(!ANN_PT.includes(pt))return;
   if(ed){ed.w=pt;annEdPeins();annBarSync();return;}   // A1509 : le texte qu'on écrit change de taille sur place, le clavier reste
-  if(x){if(annFs(x)!==pt)annCommit([{id:x.id,b:x,x:{...x,pt,w:annPtW(pt),r:annTxtRect(x.r[0],x.r[3],x.tx,pt)}}]);return;}
+  if(x){if(annFs(x)!==pt)annCommit([{id:x.id,b:x,x:{...x,pt,w:annPtW(pt),r:annTxtBoite(_pv.pages[x.p].vp,...annHautGauche(_pv.pages[x.p].vp,x.r),x.tx,pt)}}]);return;}
   _pa.pt=pt;annPrefSave();annBarSync();}
 function annCorpsMenu(b){if(!_pa)return;const ed=_pa.ed,x=ed?null:annTxtCible(),cur=ed?ed.w:x?annFs(x):_pa.pt;
   /* A1509 : douze tailles — ni champ « Filtrer… », ni pastille de couleur vide (la feuille d'origine portait les deux) ;
@@ -43357,10 +43384,13 @@ function annCorpsMenu(b){if(!_pa)return;const ed=_pa.ed,x=ed?null:annTxtCible(),
 /* A1509 — DUPLIQUER : la copie se pose un peu en bas à droite de l'original (12 points de la page), choisie, prête à
    être tirée ; un seul geste, qui se défait. Elle est à moi : elle va où va ce que je pose, sauf si l'original est déjà
    pour la bibliothèque et que j'y écris. Une réponse ne se duplique pas ; une note se copie sans ses réponses. PURE. */
-const annDupDe=(x,me,s)=>{if(!x||x.del||x.t==='rep')return null;const n=annMove(x,12,-12);
+// A1519 : au bord de la page, la copie se décale du côté qui a la place.
+const annDupDe=(x,me,s,vp)=>{if(!x||x.del||x.t==='rep')return null;
+  const V=[[12,-12],[-12,-12],[12,12],[-12,12]],d=vp&&V.find(([a,b])=>{const q=annResteLa(vp,x,a,b);return Math.abs(q[0]-a)+Math.abs(q[1]-b)<.1;})||V[0];
+  const n=annMove(x,...(vp?annResteLa(vp,x,d[0],d[1]):d));
   n.id=uid('an');n.at=Date.now();n.by=me;delete n.au;delete n.del;if(s)n.s=s;else delete n.s;return n;};
 function annDupliquer(){if(!_pa||!_pa.sel||!annPeut())return;const x=_pa.st.a[_pa.sel];
-  const s=x&&x.s&&annDroitDe(x).mod&&annPeutLib()?x.s:annPortee(),n=annDupDe(x,annBy(),s);if(!n)return;
+  const s=x&&x.s&&annDroitDe(x).mod&&annPeutLib()?x.s:annPortee(),n=annDupDe(x,annBy(),s,x&&_pv&&(_pv.pages[x.p]||{}).vp);if(!n)return;
   annCommit([{id:n.id,b:null,x:n}]);_pa.sel=n.id;annBarSync();annRepaint();}
 function annSuppr(){if(!_pa||!_pa.sel)return;const x=_pa.st.a[_pa.sel];if(!x||x.del)return;const D=annDroitDe(x);if(!D.sup)return;_pa.sel=null;
   if(!D.mod){annCommit([{id:x.id,b:x,x:null}],true);toast('Annotation de '+annQui(x)+' supprimée pour la bibliothèque.',4000);return;}
@@ -43408,7 +43438,7 @@ function annScHtml(v){return uiIcon(v==='m'?'lock':'users',18)+'<span class="pan
     else if(b.hasAttribute('data-anr'))annAnnuler(true);});
   const btn=document.getElementById('pdfAnn');if(btn)btn.onclick=()=>{if(_pa)annMode(!_pa.on);};}
 // La bulle d'une annotation choisie : sa couleur, « Modifier » (un texte), « Supprimer ».
-function annPopPose(s,x){const b=annBox(x),p=annV(s.vp,b[0],b[3]),D=annDroitDe(x);
+function annPopPose(s,x){const b=annCadre(s.vp,annBox(x)),p=[b[0],b[1]],D=annDroitDe(x);
   const pop=document.createElement('div');pop.className='pdf-anpop';
   pop.style.left=pdfPct(Math.max(0,p[0]),s.vp.width);pop.style.top=pdfPct(Math.max(0,p[1]),s.vp.height);
   /* A1492 : à qui elle va, et de qui elle est. Sur un document de bibliothèque, la bulle le dit ; la mienne s'y change
@@ -43426,12 +43456,12 @@ function annPopPose(s,x){const b=annBox(x),p=annV(s.vp,b[0],b[3]),D=annDroitDe(x
   pop.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
     if(t.dataset.anc)annCouleur(t.dataset.anc);else if(t.hasAttribute('data-andel'))annSuppr();else if(t.hasAttribute('data-andup'))annDupliquer();
     else if(t.hasAttribute('data-ansc')){const y=_pa.st.a[_pa.sel];if(y)annScMenu(t,y.s?'l':'m',v2=>annScChanger(y,v2));}
-    else if(t.hasAttribute('data-anedit')){const y=_pa.st.a[_pa.sel];if(y)annEdOuvre(s,y.r[0],y.r[3],y);}
+    else if(t.hasAttribute('data-anedit')){const y=_pa.st.a[_pa.sel];if(y)annEdOuvre(s,...annHautGauche(s.vp,y.r),y);}
     else if(t.hasAttribute('data-annote')){const y=_pa.st.a[_pa.sel];if(y)annNoteAcote(s,y);}});
   s.el.appendChild(pop);
   // jamais hors de la page : la bulle se recale à son bord droit, et sous l'annotation si elle n'a pas la place au-dessus
   {const W=s.el.offsetWidth,l=pop.offsetLeft,w=pop.offsetWidth;if(l+w>W)pop.style.left=Math.max(0,W-w)+'px';
-   if(pop.offsetTop-pop.offsetHeight-8<0){const p2=annV(s.vp,b[0],b[1]);pop.style.top=pdfPct(p2[1],s.vp.height);pop.classList.add('dessous');}}}
+   if(pop.offsetTop-pop.offsetHeight-8<0){pop.style.top=pdfPct(b[1]+b[3],s.vp.height);pop.classList.add('dessous');}}}
 
 /* ——— A1498 · La liste des annotations (planche E) ———
    Le compte « n » dans la barre du document ; touché, un volet à droite (au bureau) ou une feuille du bas (au téléphone) :
@@ -43477,14 +43507,27 @@ function annLstPeins(){const P=document.getElementById('pdfLstP');if(!P||!_pa||!
     P.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();annLstOuvre(false);if(B)B.focus({preventScroll:true});}});}}
 
 /* ——— Le texte de la page ——— */
+/* A1517 — LE SENS DU TEXTE. Une page paysage est souvent une page portrait tournée (`/Rotate`), son texte écrit à la
+   verticale dans le PDF pour se lire droit à l'écran. Surligner, souligner, barrer et la sélection se comptent en LIGNES :
+   ils se calculent dans le repère où le texte dominant de la page est horizontal (`s.qt4` quarts de tour, 0 le plus
+   souvent), et leurs quadrilatères reviennent en points PDF. `annTour` tourne une suite de points de −k quarts de tour
+   (PURE, testée). */
+function annTour(a,k){k=((k%4)+4)%4;if(!k)return a.slice();const o=[];
+  for(let i=0;i<a.length;i+=2){const x=a[i],y=a[i+1];o.push(...(k===1?[y,-x]:k===2?[-x,-y]:[-y,x]));}return o.map(v=>v||0);}
+const annQuart=t=>{const a=Math.atan2(t[1],t[0])/(Math.PI/2),k=Math.round(a);return Math.abs(a-k)<0.01?((k%4)+4)%4:-1;};
+function annSensTexte(items){const n=[0,0,0,0];for(const it of items||[])if(it&&it.str&&it.transform){const k=annQuart(it.transform);if(k>=0)n[k]+=it.str.trim().length;}
+  return n.indexOf(Math.max(...n));}
 async function annRuns(s){if(s.runs)return s.runs;
   if(!s.tc){try{s.tc=await s.page.getTextContent();}catch(e){s.tc={items:[]};}}
   if(s.runs)return s.runs;
-  const runs=[];
-  for(const it of s.tc.items){const t=it.transform;if(!it.str||!t||Math.abs(t[1])>0.01||Math.abs(t[2])>0.01||!(t[0]>0))continue;
-    runs.push({x:t[4],y:t[5],w:it.width||0,h:it.height||Math.abs(t[3])||10,n:it.str.length,str:it.str,
+  const runs=[],k=annSensTexte(s.tc.items);
+  for(const it of s.tc.items){const t=it.transform;if(!it.str||!t||annQuart(t)!==k)continue;const o=annTour([t[4],t[5]],k);
+    runs.push({x:o[0],y:o[1],w:it.width||0,h:it.height||Math.hypot(t[2],t[3])||10,n:it.str.length,str:it.str,
       fam:s.tc.styles&&s.tc.styles[it.fontName]&&s.tc.styles[it.fontName].fontFamily});}
-  s.runs=runs;s.fr=annFr(runs);return runs;}
+  s.qt4=k;s.runs=runs;s.fr=annFr(runs);return runs;}
+// Le morceau de texte sous un point (points PDF) : {i, d, k} — son rang, sa distance, son caractère.
+function annSous(s,pt){const p=annTour(pt,s.qt4),h=annRunAt(s.runs,p[0],p[1]);if(h.i>=0)h.k=annCharAt(s.runs[h.i],h.i,p[0],s.fr);return h;}
+const annBoutsDe=(s,q)=>s.runs?annBouts(s.runs,s.fr,annTour(q||[],s.qt4)):null;
 function annFr(runs){const memo=new Map();
   return (i,k)=>{const r=runs[i];if(!r)return 0;if(k<=0)return 0;if(k>=r.n)return 1;
     let a=memo.get(i);if(!a){a=[];memo.set(i,a);}
@@ -43517,12 +43560,12 @@ function annLignes(R){const L=[];
 function annSelLue(){const sl=getSelection();if(!sl||sl.isCollapsed||!sl.rangeCount||!_pv)return null;
   const a=sl.anchorNode&&(sl.anchorNode.nodeType===1?sl.anchorNode:sl.anchorNode.parentElement),pg=a&&a.closest('.pdf-page');
   if(!pg||!a.closest('.pdf-tl'))return null;const s=_pv.pages[+pg.dataset.p-1];if(!s||!s.vp)return null;
-  const rng=sl.getRangeAt(0),P=pg.getBoundingClientRect(),R=[];
+  const rng=sl.getRangeAt(0),P=pg.getBoundingClientRect(),R=[],k=s.tc?annSensTexte(s.tc.items):0;   // A1517 : les lignes se lisent dans le sens du texte
   for(const c of rng.getClientRects()){const l=Math.max(c.left,P.left),r=Math.min(c.right,P.right),t=Math.max(c.top,P.top),b=Math.min(c.bottom,P.bottom);
     if(r-l<1||b-t<1)continue;
     const p0=s.vp.convertToPdfPoint((l-P.left)/P.width*s.vp.width,(b-P.top)/P.height*s.vp.height),p1=s.vp.convertToPdfPoint((r-P.left)/P.width*s.vp.width,(t-P.top)/P.height*s.vp.height);
-    R.push([Math.min(p0[0],p1[0]),Math.min(p0[1],p1[1]),Math.max(p0[0],p1[0]),Math.max(p0[1],p1[1])]);}
-  const q=annLignes(R);if(!q.length)return null;
+    const a=annTour([...p0,...p1],k);R.push([Math.min(a[0],a[2]),Math.min(a[1],a[3]),Math.max(a[0],a[2]),Math.max(a[1],a[3])]);}
+  const q=annTour(annLignes(R),-k);if(!q.length)return null;
   return {s,q,qt:sl.toString().replace(/\s+/g,' ').trim().slice(0,300),rng};}
 let _annSelT=0,_annSelTouch=false,_annSelL=null;
 function annSelBulle(){document.querySelectorAll('#pdfScroll .pdf-selpop').forEach(e=>e.remove());
@@ -43534,7 +43577,7 @@ function annSelBulle(){document.querySelectorAll('#pdfScroll .pdf-selpop').forEa
     +'<button type="button" class="pan-b" data-slt="st" aria-label="Barrer" title="Barrer"><s>B</s></button><span class="pan-sep" aria-hidden="true"></span>'
     +'<button type="button" class="pan-b pan-mot" data-slnote>'+uiIcon('annNote',16)+'Note</button><button type="button" class="pan-b pan-mot" data-slcp>Copier</button>';
   // au-dessus de la première ligne ; au doigt, sous la dernière (le menu du système prend le dessus)
-  const top=annV(s.vp,q[0],q[1]),bas=annV(s.vp,q[q.length-4],q[q.length-3]);
+  const top=annCadre(s.vp,[q[0],q[1],q[6],q[7]]),fin=annCadre(s.vp,[q[q.length-8],q[q.length-7],q[q.length-2],q[q.length-1]]),bas=[fin[0],fin[1]+fin[3]];
   pop.style.left=pdfPct(Math.max(0,top[0]),s.vp.width);
   if(_annSelTouch){pop.style.top=pdfPct(bas[1],s.vp.height);pop.classList.add('dessous');}else pop.style.top=pdfPct(Math.max(0,top[1]),s.vp.height);
   for(const t of ['pointerdown','mousedown'])pop.addEventListener(t,e=>{e.stopPropagation();e.preventDefault();});   // la sélection reste pendant qu'on touche la bulle
@@ -43580,6 +43623,8 @@ function annTxtRect(x,top,s,fs){const L=String(s).split('\n');
   if(!_annMx)_annMx=document.createElement('canvas').getContext('2d');
   _annMx.font=fs+'px sans-serif';const lw=Math.max(...L.map(l=>_annMx.measureText(l).width));
   return [x,top-(L.length*fs*1.2+4),x+lw*1.08+6,top];}
+// A1517 : la même boîte, posée droite dans la page affichée — (x, top), le haut-gauche à l'écran en points PDF.
+function annTxtBoite(vp,x,top,s,fs){const v=vp.convertToViewportPoint(x,top),b=annTxtRect(0,0,s,fs);return annDeCadre(vp,v[0],v[1],b[2],-b[1]);}
 function annEdOuvre(s,x,top,old){annEdFin(true);if(!_pa)return;
   const w=old?annFs(old):_pa.pt,c=old?old.c:_pa.cs.txt,p=annV(s.vp,x,top);
   const ta=document.createElement('textarea');ta.className='pdf-antx';ta.rows=1;ta.value=old?old.tx:'';
@@ -43601,9 +43646,11 @@ function annEdPeins(){const ed=_pa&&_pa.ed;if(!ed)return;const k=ed.s.el.offsetW
   ed.ta.style.transform='scale('+(ed.w*k/16)+')';ed.ta.style.color=ANN_COUL[ed.c];ed.fit();}
 function annEdFin(garder){if(!_pa||!_pa.ed)return;const {ta,s,x,top,old,w,c}=_pa.ed;_pa.ed=null;
   const v=sstr(ta.value,2000).replace(/\s+$/,'');ta.remove();annBarSync();
-  if(!garder||(old&&v===old.tx)){annRepaint();return;}
+  /* A1518 : la taille et la couleur réglées pendant qu'on MODIFIE un texte (A1509) comptent autant que ses mots — le texte
+     inchangé rendait la main sans rien garder, et un texte changé reprenait son ancien corps dans une boîte au nouveau. */
+  if(!garder||(old&&v===old.tx&&w===annFs(old)&&c===old.c)){annRepaint();return;}
   if(!v.trim()){if(old)annCommit([{id:old.id,b:old,x:null}]);else annRepaint();return;}
-  const n=old?{...old,tx:v,r:annTxtRect(x,top,v,w)}:{id:uid('an'),t:'txt',p:+s.el.dataset.p-1,c,w:annPtW(w),pt:w,at:Date.now(),by:annBy(),...annS(),r:annTxtRect(x,top,v,w),tx:v};   // A1508 : `w` du champ est son corps
+  const n=old?{...old,c,...(w===annFs(old)?{}:{pt:w,w:annPtW(w)}),tx:v,r:annTxtBoite(s.vp,x,top,v,w)}:{id:uid('an'),t:'txt',p:+s.el.dataset.p-1,c,w:annPtW(w),pt:w,at:Date.now(),by:annBy(),...annS(),r:annTxtBoite(s.vp,x,top,v,w),tx:v};   // A1508 : `w` du champ est son corps
   annCommit([{id:n.id,b:old||null,x:n}]);}
 const annBy=()=>{const u=Auth.signedIn()&&Auth.user();return u&&u.id?sstr(u.id,64):'';};
 
@@ -43622,15 +43669,25 @@ function annNoteSur(s,pt){const p=+s.el.dataset.p-1,L=annVuesIci(_pa.st,_pa.fp).
 function annNoteOuvre(id,essai){if(!_pa)return;const n=_pa.st.a[id];if(!n||n.del)return;
   const s=_pv&&_pv.pages[n.p];if(!s)return;
   if(!s.vp){if((essai||0)<20)setTimeout(()=>annNoteOuvre(id,(essai||0)+1),100);return;}   // la page arrive (A744 : son calque l'attend)
-  annEdFin(true);annNoteFerme(true);_pa.nt={id,ed:null};_pa.sel=null;annBarSync();annRepaint();annNotePeins(true);}
+  if(_pa.nt&&_pa.nt.draft)annNoteQuitte();   // A1520 : ouvrir une note depuis la liste ne jette pas celle qu'on écrit
+  annEdFin(true);annNoteFerme(true);const E=_ntEb.get(id);_pa.nt={id,ed:E&&E.ed&&_pa.st.a[E.ed]&&!_pa.st.a[E.ed].del?E.ed:null};_pa.sel=null;annBarSync();annRepaint();annNotePeins(true);}
 // Une note neuve : la pastille posée, le fil ouvert sur son seul champ ; rien n'est écrit tant qu'il est vide.
 function annNoteNeuve(s,pt){annNoteFerme(true);const h=ANN_NOTE_PT/2;
   const d={id:uid('an'),t:'note',p:+s.el.dataset.p-1,c:'jaune',w:1,at:Date.now(),by:annBy(),...annS(),r:[pt[0]-h,pt[1]-h,pt[0]+h,pt[1]+h],tx:' '};
   _pa.nt={id:null,draft:d,ed:null};_pa.sel=null;annBarSync();annRepaint();annNotePeins(true);}
 // A1500 : une note posée à côté d'une annotation (bulle de sélection « Note », bulle d'une annotation) — au bord haut-droit
 // de sa boîte, dans la page.
-function annNoteAcote(s,x){const b=annBox(x),h=ANN_NOTE_PT/2;annNoteNeuve(s,[Math.min(s.vp.width-h,b[2]+h+2),Math.min(s.vp.height-h,b[3])]);}
-function annNoteFerme(garde){if(!_pa||!_pa.nt)return;
+function annNoteAcote(s,x){const b=annCadre(s.vp,annBox(x)),h=ANN_NOTE_PT/2;
+  annNoteNeuve(s,s.vp.convertToPdfPoint(Math.min(s.vp.width-h,b[0]+b[2]+h+2),Math.max(h,b[1])));}
+/* A1520 — CE QU'ON ÉCRIVAIT DANS UN FIL N'EST PAS JETÉ : un toucher à côté fermait la note, et la réponse commencée (ou le
+   message qu'on modifiait) disparaissait sans un mot, quand une note NEUVE, elle, est gardée (A1497). Le texte attend en
+   mémoire et revient à la réouverture ; il ne part jamais seul — seuls « Envoyer » et « Enregistrer » écrivent. */
+const _ntEb=new Map();
+function annNoteEbauche(){const nt=_pa&&_pa.nt;if(!nt||nt.draft||!nt.id)return;
+  const v=annNoteVal(document.querySelector('.pdf-annote [data-ntin]')),e=document.querySelector('.pdf-annote [data-nted]'),m=nt.ed&&_pa.st.a[nt.ed];
+  const ev=e&&m&&annNoteVal(e)!==m.tx?annNoteVal(e):null;
+  if(v.trim()||ev!=null)_ntEb.set(nt.id,{v,ed:ev!=null?nt.ed:null,ev});else _ntEb.delete(nt.id);}
+function annNoteFerme(garde){if(!_pa||!_pa.nt)return;annNoteEbauche();
   document.querySelectorAll('#pdfScroll .pdf-annote').forEach(e=>e.remove());_pa.nt=null;if(!garde)annRepaint();}
 function annNoteMsg(m,n,ed){const D=annDroitDe(m),fil=!!n.s;
   const qui=annQui(m),moi=(!m.by||m.by===attMe());
@@ -43667,11 +43724,13 @@ function annNotePeins(focus){if(!_pa||!_pa.nt)return;const nt=_pa.nt,n=nt.draft|
         +'<button type="button" class="btn sm primary" data-ntgo>Envoyer</button></div>':'');
   {const t=el.querySelector('[data-ntin]');if(t){t.value=val;if(focus||foc)t.focus({preventScroll:true});}}
   {const t=el.querySelector('[data-nted]');if(t&&(focus||!foc)){t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length);}}
+  if(neuf&&!nt.draft){const E=_ntEb.get(n.id);if(E)[['[data-ntin]',E.v],['[data-nted]',nt.ed===E.ed?E.ev:null]].forEach(([q,v])=>{const t=el.querySelector(q);
+    if(t&&v){t.value=v;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,160)+'px';}});}   // A1520
   annNotePose(el,s,n,neuf);}
 // à côté de la pastille, jamais hors de la page : à sa droite, sinon à sa gauche ; sous elle, sinon au-dessus
 function annNotePose(el,s,n,neuf){
-  const tl=annV(s.vp,n.r[2],n.r[3]),W=s.el.offsetWidth,H=s.el.offsetHeight,k=W/s.vp.width,w=el.offsetWidth,h=el.offsetHeight;
-  let x=tl[0]*k+6;if(x+w>W-4){const l=annV(s.vp,n.r[0],n.r[3])[0]*k-6-w;x=l>=4?l:Math.max(4,W-w-4);}
+  const c=annCadre(s.vp,n.r),tl=[c[0]+c[2],c[1]],W=s.el.offsetWidth,H=s.el.offsetHeight,k=W/s.vp.width,w=el.offsetWidth,h=el.offsetHeight;
+  let x=tl[0]*k+6;if(x+w>W-4){const l=c[0]*k-6-w;x=l>=4?l:Math.max(4,W-w-4);}
   let y=tl[1]*k;if(y+h>H-4)y=Math.max(4,H-h-4);
   el.style.left=x+'px';el.style.top=y+'px';
   {const sc=document.getElementById('pdfScroll'),r=el.getBoundingClientRect(),v=sc.getBoundingClientRect();   // le fil ouvert se voit
@@ -43748,12 +43807,14 @@ function annPoseAttend(o){if(!_pa)return;_pa.pose=o;if(_pa.tool!=='img'){_pa.too
 async function annImgPrepare(f){for(const [d,q] of [[1200,.8],[1000,.72],[800,.65],[600,.6],[420,.55]]){const r=await downscale(f,d,q);
     if(!r)return null;if(r.data.length<=ANN_IM_MAX&&ANN_IM_RX.test(r.data))return {im:r.data,w:r.w,h:r.h};}
   return null;}
-function annPoser(s,pt){const o=_pa.pose,p=+s.el.dataset.p-1,W=s.vp.width,H=s.vp.height,base={id:uid('an'),p,at:Date.now(),by:annBy(),...annS()};
+function annPoser(s,pt){const o=_pa.pose,p=+s.el.dataset.p-1,W=s.vp.width,H=s.vp.height,v=s.vp.convertToViewportPoint(pt[0],pt[1]),base={id:uid('an'),p,at:Date.now(),by:annBy(),...annS()};
+  // A1517 : la boîte se cale dans la page AFFICHÉE (tournée ou rognée comprise), puis devient une boîte PDF
+  const boite=(w,h)=>{const b=annDans([v[0]-w/2,v[1]-h/2,v[0]+w/2,v[1]+h/2],W,H);return annDeCadre(s.vp,b[0],b[1],b[2]-b[0],b[3]-b[1]);};
   let x=null;
-  if(o.t==='img'){const w=Math.min(W*0.4,o.w*0.75),h=w*o.h/o.w;x={...base,t:'img',c:'noir',w:1,r:annDans([pt[0]-w/2,pt[1]-h/2,pt[0]+w/2,pt[1]+h/2],W,H),im:o.im};}
-  else if(o.t==='stp'){const [w,h]=annTamponTaille(o.tx);x={...base,t:'stp',c:_pa.cs.img||'rouge',w:1,r:annDans([pt[0]-w/2,pt[1]-h/2,pt[0]+w/2,pt[1]+h/2],W,H),tx:o.tx};}
+  if(o.t==='img'){const w=Math.min(W*0.4,o.w*0.75),h=w*o.h/o.w;x={...base,t:'img',c:'noir',w:1,r:boite(w,h),im:o.im};}
+  else if(o.t==='stp'){const [w,h]=annTamponTaille(o.tx);x={...base,t:'stp',c:_pa.cs.img||'rouge',w:1,r:boite(w,h),tx:o.tx};}
   else{const sig=annSigLire();if(!sig){annSigOuvre();return;}const L=Math.min(150,W*0.3),h=sig.h*L/sig.w;
-    x={...base,t:'pen',c:'noir',w:0,sg:1,ps:annSigPs(sig,pt[0]-L/2,pt[1]+h/2,L)};}
+    x={...base,t:'pen',c:'noir',w:0,sg:1,ps:annSigPs(sig,v[0]-L/2,-(v[1]-h/2),L).map(l=>{const o2=[];for(let i=0;i<l.length;i+=2)o2.push(...s.vp.convertToPdfPoint(l[i],-l[i+1]).map(n=>Math.round(n*100)/100));return o2;})};}
   _pa.pose=null;annCommit([{id:x.id,b:null,x}]);_pa.tool='sel';_pa.sel=x.id;annPrefSave();annBarSync();annRepaint();}
 // Une boîte gardée dans la page (PURE, testée).
 function annDans(r,W,H){const w=r[2]-r[0],h=r[3]-r[1],x=Math.max(0,Math.min(W-w,r[0])),y=Math.max(0,Math.min(H-h,r[1])),r2=v=>Math.round(v*100)/100;
@@ -43816,7 +43877,7 @@ function annDown(e){
     const s=_pv.pages[+pg.dataset.p-1],y=_pa.st.a[_pa.sel];
     if(s&&s.vp&&y&&!y.del&&y.p===+pg.dataset.p-1){const pt=annPt(s,e),P=annPoigneeSur(s,y,pt,e.pointerType);
       if(P){e.preventDefault();try{e.currentTarget.setPointerCapture(e.pointerId);}catch(err){}
-        _pa.drag={pid:e.pointerId,pt:e.pointerType,s,p0:pt,k:'rz',h:P.h,off:[P.x-pt[0],P.y-pt[1]],x:y,bouts:annPoigneeSorte(y)==='texte'?annBouts(s.runs,s.fr,y.q):null};
+        _pa.drag={pid:e.pointerId,pt:e.pointerType,s,p0:pt,k:'rz',h:P.h,off:[P.x-pt[0],P.y-pt[1]],x:y,bouts:annPoigneeSorte(y)==='texte'?annBoutsDe(s,y.q):null};
         _pa.live=y;annPaint(s);return;}}}
   /* A1513 : un second doigt pendant qu'on tire une poignée, c'est un pincer (zoom) — le geste de la poignée s'annule,
      en lecture aussi (le test « second doigt » plus bas n'est jamais atteint hors du mode « Annoter ») */
@@ -43846,8 +43907,8 @@ function annDown(e){
   else if(T==='gom'){D.ids=[];annGomme(D,pt);}
   else if(T==='pen'||T==='mk'){D.pts=[pt[0],pt[1]];_pa.live={...base,t:T,ps:[D.pts]};D.h0=pt;D.ht=setTimeout(()=>annTenu(D),ANN_TENU);}
   else if(T==='hl'||T==='ul'||T==='st'){D.base={...base,t:T};
-    if(s.runs){const h=annRunAt(s.runs,pt[0],pt[1]),r=s.runs[h.i];
-      if(r&&h.d<=r.h*1.5)D.a={i:h.i,k:annCharAt(r,h.i,pt[0],s.fr)};}
+    if(s.runs){const h=annSous(s,pt),r=s.runs[h.i];
+      if(r&&h.d<=r.h*1.5)D.a={i:h.i,k:h.k};}
     else annRuns(s);}
   else if(T==='txt'){D.k='txt';}
   else if(T==='img'){D.k='pose';}
@@ -43860,7 +43921,7 @@ function annMv(e){const D=_pa&&_pa.drag;if(!D||e.pointerId!==D.pid)return;e.prev
     if(Math.hypot(pt[0]-D.h0[0],pt[1]-D.h0[1])>annTol(s,4)){D.h0=pt;clearTimeout(D.ht);D.ht=setTimeout(()=>annTenu(D),ANN_TENU);}}
   else if(D.k==='shp'){_pa.live={..._pa.live,g:e.shiftKey?annContrainte(_pa.live.t,D.p0,pt):[D.p0[0],D.p0[1],pt[0],pt[1]]};annPaintSoon(s);}
   else if(D.k==='gom'){for(const c of evs)annGomme(D,annPt(s,c));}
-  else if(D.k==='mv'){_pa.live=annMove(D.x,pt[0]-D.p0[0],pt[1]-D.p0[1]);annPaintSoon(s);}
+  else if(D.k==='mv'){_pa.live=annMove(D.x,...annResteLa(s.vp,D.x,pt[0]-D.p0[0],pt[1]-D.p0[1]));annPaintSoon(s);}
   else if(D.k==='rz'){if(!annRzParti(D,pt))return;_pa.live=annRz(D,pt,e.shiftKey);D.mot=annPoigneeSorte(D.x)==='texte'?'':annRzMot(D.x,_pa.live);annPaintSoon(s);}
   else if(D.base){const q=annSel(D,pt);_pa.live=q?{...D.base,q}:null;annPaintSoon(s);}}
 let _annRaf=0,_annRafS=null;
@@ -43875,8 +43936,8 @@ function annPaintLive(s){const g=s.el.querySelector('.pdf-ann');if(!g||!_pa||!_p
 function annPaintSoon(s){_annRafS=s;if(!_annRaf)_annRaf=requestAnimationFrame(()=>{_annRaf=0;if(_annRafS)annPaintLive(_annRafS);});}
 // Le texte entre le point de départ et le point courant ; sans texte sous le doigt (page scannée), le cadre tiré.
 function annSel(D,pt){const s=D.s;
-  if(D.a&&s.runs){const h=annRunAt(s.runs,pt[0],pt[1]);if(h.i<0)return null;
-    const q=annQuads(s.runs,D.a,{i:h.i,k:annCharAt(s.runs[h.i],h.i,pt[0],s.fr)},s.fr);return q.length?q:null;}
+  if(D.a&&s.runs){const h=annSous(s,pt);if(h.i<0)return null;
+    const q=annTour(annQuads(s.runs,D.a,{i:h.i,k:h.k},s.fr),-s.qt4);return q.length?q:null;}
   if(D.base.t!=='hl')return null;
   const x0=Math.min(D.p0[0],pt[0]),x1=Math.max(D.p0[0],pt[0]),y0=Math.min(D.p0[1],pt[1]),y1=Math.max(D.p0[1],pt[1]);
   return (x1-x0>3&&y1-y0>3)?[x0,y1,x1,y1,x0,y0,x1,y0]:null;}
@@ -43892,10 +43953,10 @@ function annUp(e){const D=_pa&&_pa.drag;if(!D||e.pointerId!==D.pid)return;
     if(live&&Math.hypot(g[2]-g[0],g[3]-g[1])>annTol(s,4))annCommit([{id:live.id,b:null,x:{...live,g:g.map(v=>Math.round(v*100)/100)}}]);else annPaint(s);}
   else if(D.k==='note'){const pt=annPt(s,e),n=annNoteSur(s,pt);if(n)annNoteOuvre(n.id);else annNoteNeuve(s,pt);}
   else if(D.k==='gom'){if(D.ids.length)annCommit(D.ids.map(id=>({id,b:_pa.st.a[id],x:null})));else annPaint(s);}
-  else if(D.k==='mv'){const pt=annPt(s,e),dx=pt[0]-D.p0[0],dy=pt[1]-D.p0[1];
+  else if(D.k==='mv'){const pt=annPt(s,e),[dx,dy]=annResteLa(s.vp,D.x,pt[0]-D.p0[0],pt[1]-D.p0[1]);
     if(Math.hypot(dx,dy)>annTol(s,3))annCommit([{id:D.x.id,b:D.x,x:annMove(D.x,dx,dy)}]);
     else if(D.x.t==='note')annNoteOuvre(D.x.id);else annRepaint();}
-  else if(D.k==='txt'){const pt=annPt(s,e);annEdOuvre(s,pt[0],pt[1]+_pa.pt*0.6);}
+  else if(D.k==='txt'){const v=s.vp.convertToViewportPoint(...annPt(s,e));annEdOuvre(s,...s.vp.convertToPdfPoint(v[0],v[1]-_pa.pt*0.6));}
   else if(D.k==='rz'){const pt=annPt(s,e),cur=_pa.st.a[D.x.id];
     // A1513 : un toucher qui n'a pas bougé ne change rien (le clic qui suit choisit, comme sans poignée) ; supprimée ou
     // retirée pendant le geste (Suppr, la relève), elle ne revient pas
@@ -43904,7 +43965,7 @@ function annUp(e){const D=_pa&&_pa.drag;if(!D||e.pointerId!==D.pid)return;
   else if(D.k==='pose'){const pt=annPt(s,e);if(_pa.pose)annPoser(s,pt);else{annRepaint();const b=document.querySelector(document.documentElement.classList.contains('zw700')?'#pdfAnb [data-anmore]':'#pdfAnb [data-ant="img"]');if(b)annImgMenu(b);}}
   else if(D.base){const pt=annPt(s,e),q=annSel(D,pt);
     if(q){const x={...D.base,q};
-      if(D.a&&s.runs){const h=annRunAt(s.runs,pt[0],pt[1]);if(h.i>=0){const t=annTexte(s.runs,D.a,{i:h.i,k:annCharAt(s.runs[h.i],h.i,pt[0],s.fr)});if(t)x.qt=t;}}
+      if(D.a&&s.runs){const h=annSous(s,pt);if(h.i>=0){const t=annTexte(s.runs,D.a,{i:h.i,k:h.k});if(t)x.qt=t;}}
       annCommit([{id:D.base.id,b:null,x}]);}
     else annPaint(s);}}
 /* A1513 — LE GESTE D'UNE POIGNÉE, TENU POUR DES MAINS MALADROITES. Il ne part qu'au-delà de 3 px à la souris, 6 px au
@@ -43915,7 +43976,8 @@ function annRzParti(D,pt){if(!D.parti&&Math.hypot(pt[0]-D.p0[0],pt[1]-D.p0[1])>a
 function annDansPage(vp,p){const b=vp&&vp.viewBox;if(!b)return p;
   return [Math.min(Math.max(p[0],Math.min(b[0],b[2])),Math.max(b[0],b[2])),Math.min(Math.max(p[1],Math.min(b[1],b[3])),Math.max(b[1],b[3]))];}
 function annRz(D,pt,maj){const o=D.off||[0,0],q=annDansPage(D.s.vp,[pt[0]+o[0],pt[1]+o[1]]);
-  return annPoigneeSorte(D.x)==='texte'?annEtendre(D.s.runs,D.s.fr,D.x,D.bouts,D.h,q):annRedimX(D.x,D.h,q,maj);}
+  if(annPoigneeSorte(D.x)!=='texte')return annRedimX(D.x,D.h,q,maj);
+  const k=D.s.qt4,n=annEtendre(D.s.runs,D.s.fr,{...D.x,q:annTour(D.x.q,k)},D.bouts,D.h,annTour(q,k));return {...n,q:annTour(n.q,-k)};}
 function annCancel(e){const D=_pa&&_pa.drag;if(!D||e.pointerId!==D.pid)return;clearTimeout(D.ht);_pa.drag=null;_pa.live=null;annPaint(D.s);}
 function annBind(L){
   L.addEventListener('pointerdown',annDown);L.addEventListener('pointermove',annMv);
@@ -54657,7 +54719,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={annDupDe,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     iaEchangesTxt,txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,protoIaDemande,iaDemandeEcrire,protoRepLire,crtPct,iaEstimTok,iaDoutNorm,aideIaDemande,aideIaProtoMd,aideTexte,sanitizeAtr,protoSig,aideSrcEtat,aideSrcTexte,aideSrcLbl,aideSrvEnvoi,aideValeurs,revueDemande,revueParse,aideIaLire,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,

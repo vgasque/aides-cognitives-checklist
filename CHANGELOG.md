@@ -1,5 +1,23 @@
 # Journal des modifications
 
+## [6.64.4] — 2026-12-23
+Chasse aux bugs : annoter un PDF. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Une page tournée ou rognée s'annote comme une autre** : sur une page paysage écrite avec une rotation (courant dans
+  les PDF exportés ou scannés), un tampon, une image ou une note ne s'affichaient pas, « Souligner » n'écrivait rien,
+  sélectionner une ligne et demie surlignait deux lignes entières, le mot cherché était surligné à côté. Tout tombe
+  maintenant à sa place, et le PDF téléchargé porte les textes et les tampons à l'endroit.
+- **Un texte posé qu'on rouvre garde sa nouvelle taille et sa nouvelle couleur** : elles étaient perdues en quittant le
+  champ.
+- **Une annotation tirée s'arrête au bord de sa page** : lâchée plus loin, elle disparaissait sans qu'on puisse la
+  reprendre. « Dupliquer » au bord garde aussi la copie dans la page.
+- **Une réponse commencée n'est plus perdue** : un toucher à côté de la note la fermait et jetait le texte. Il revient à
+  la réouverture, et ne part que sur « Envoyer ».
+- **Outillage** : le journal de CI montre en entier la sortie d'un audit rouge.
+- **Décisions** : A1517-A1521 (`docs/decisions/lot-v6-64-4.md`).
+- **Vérifié** : 2 557 tests (Chromium), 36 garde-fous, audit complet ; neuf témoins nouveaux vus rouges sur la v6.64.3.
+  **Non vérifié** : WebKit (la CI joue les tests), un iPhone ou un iPad réel.
+
 ## [6.64.3] — 2026-12-21
 Revenir dans l'app et zoomer fort sur un PDF, sans rien perdre. Rien à rejouer sur le serveur, rien ne change dans le
 modèle.
@@ -320,27 +338,4 @@ faire sur le serveur ; rien ne change dans le modèle (`appr.mode` garde sa clé
   de la semaine, « Un autre cas clinique » ; jamais « Exercices du texte » (A1485, la planche C).
 - **Purgés** : le segmenté, sa seconde ligne de libellé (`.seg-sub`) et ses règles.
 - **Témoins** (`audit-doctrine`) : la section A951-A953 réécrite pour A1484 et A1485 ; A866, A878 et A891 mis au niveau.
-- **Non vérifié** sur iPhone ni sous WebKit (absent du poste) ; la CI joue WebKit.
-
-## [6.55.6] — 2026-12-20
-Un rôle, un dessin : les cartes, les rangées de liste, les sous-titres et les titres ont chacun une seule forme, écrite
-au contrat de design ; toute feuille du bas a sa croix (A1482-A1483, `docs/decisions/lot-v6-55-6.md`). Rien à faire sur
-le serveur ; rien ne change dans le modèle.
-
-- **La carte** : quatre dessins coexistaient (sans filet sur l'accueil, avec filet et ombre aux Bibliothèques, filet
-  sans ombre dans Moi, sans filet dans Suivi, filet d'une autre teinte dans Veille et IA). Toutes ont maintenant le
-  même fond, le même filet, le rayon de 14 et l'ombre le jour. `.su-card` et `.vi-card` entrent dans la règle maîtresse.
-- **La rangée de liste** devient un composant du contrat (`rangee-liste`) : icône de tête 18 px dans une case de 24,
-  texte au même bord partout, chevron 14 px à l'encre décorative, même retrait droit. Avant : chevrons de 14, 16 et
-  18 px en trois encres, icônes de 14 à 20 px.
-- **Le sous-titre d'une rangée** est au style « meta » (12, graisse 500) partout ; il était en 400, 500 ou 600 selon
-  le lieu.
-- **Titres** : au bureau, le titre de chaque lieu est à 28 comme celui de l'accueil (24 ailleurs) ; au téléphone,
-  toute fenêtre plein écran a le titre d'une page (24), plus 17,5 pour treize d'entre elles.
-- **La croix** (décision de l'auteur, « Croix partout ») : les menus en feuille (Trier, Type, Catégorie, « Gérer… »,
-  le ⋯ d'une aide) portent la même croix ronde que les fenêtres, sur la ligne du titre, au-dessus des rangées. Ils se
-  ferment toujours aussi en tirant la poignée ou en touchant le voile.
-- **Témoin ajouté** (`audit-doctrine`, A1482) : à 390 px clair et sombre et à 1 280 px, il parcourt les quatre lieux
-  et Moi et exige une seule valeur par rôle (carte, chevron, icône, bord du texte, sous-titre, titres, croix) ; éprouvé
-  capable d'échouer. Le témoin d'A537 suit (le groupe compact a la matière de la carte).
 - **Non vérifié** sur iPhone ni sous WebKit (absent du poste) ; la CI joue WebKit.
