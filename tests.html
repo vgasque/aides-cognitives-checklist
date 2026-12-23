@@ -1549,7 +1549,31 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   {const V=A.sanitizeVeille({cu:5,scope:'all',pause:'inf',st:{'pm:1':{s:'lu',at:10},'pm:2':{s:'',at:20,u:30},'pm:3':{s:'',at:0},'pm:4':{s:'ec',at:40,u:50,star:true}},pub:{'pm:1':{t:'T'}},ca:{f1:{at:1,k:'q',ids:['pm:1']}}});
     eq('sanitizeVeille (A875) : `u` vaut `at` à défaut ; une entrée remise à zéro est GARDÉE (elle reviendrait de l’autre appareil) ; sans date ni état, rien', JSON.stringify(V.st), '{"pm:1":{"s":"lu","at":10,"u":10},"pm:2":{"s":"","at":20,"u":30},"pm:4":{"s":"ec","at":40,"u":50,"star":true}}');
     const O=A.etatOut('veille',V);
-    eq('etatOut : la veille voyage sans ses caches (ni parutions trouvées, ni recherches gardées, ni heure du dernier passage)', Object.keys(O).sort().join(','), 'cu,els,elu,on,pause,scope,socs,socx,st');
+    eq('etatOut : la veille voyage avec ses termes et ses parutions classées (A1523), sans l’heure du dernier passage ni les lectures de l’IA', Object.keys(O).sort().join(','), 'ca,cu,els,elu,fx,on,pause,pub,scope,socs,socx,st');
+    { // A1523 — un compte, une seule recherche
+      const S=x=>A.sanitizeVeille(Object.assign({on:true,socs:[]},x)),J=JSON.stringify,ca=x=>Object.assign({at:9,k:'q',ids:[],a:[],ak:'t3:choc'},x);
+      const vieux=S({st:{'pm:1':{s:'lu',at:5,u:5},'pm:2':{star:true,at:6,u:6}},pub:{'pm:1':{t:'Un',ty:'reco'},'pm:2':{t:'Deux',ty:'reco'},'pm:3':{t:'Trois',ty:'reco'}},ca:{e1:ca({a:['Heart Arrest'],ids:['pm:1','pm:2','pm:3']})}});
+      const o=A.etatOut('veille',vieux);
+      eq('etatOut (A1523) : partent les termes de l’élément et ses parutions classées ; pas une parution seulement trouvée, ni l’heure de la recherche', J([o.ca.e1.a,o.ca.e1.ids.slice().sort(),Object.keys(o.pub).sort(),'at' in o.ca.e1,'k' in o.ca.e1]), '[["Heart Arrest"],["pm:1","pm:2"],["pm:1","pm:2"],false,false]');
+      const m=A.etatMerge('veille',S({}),J(o)&&JSON.parse(J(o)));
+      eq('etatMerge (A1523) : un appareil neuf reçoit les termes et les parutions classées, et la recherche se refait avec eux', J([m.v.ca.e1.a,m.v.ca.e1.at,m.v.ca.e1.ids.slice().sort(),m.v.pub['pm:1'].t,m.change,m.rech,m.pousse]), '[["Heart Arrest"],0,["pm:1","pm:2"],"Un",true,true,false]');
+      const neuf=S({ca:{e1:ca({a:['Out-of-Hospital Cardiac Arrest'],to:'ia',td:50,ad:50})}});
+      const a1=A.etatMerge('veille',neuf,JSON.parse(J(o))),a2=A.etatMerge('veille',vieux,JSON.parse(J(A.etatOut('veille',neuf))));
+      eq('etatMerge (A1523) : deux appareils aux termes différents s’accordent sur le plus ancien, dans les deux sens', J([a1.v.ca.e1.a,a1.rech,a2.v.ca.e1.a,a2.rech,a2.pousse]), '[["Heart Arrest"],true,["Heart Arrest"],false,true]');
+      const b=A.etatMerge('veille',vieux,{on:true,ca:{e1:{ak:'t3:autre',a:['Shock'],td:80}}});
+      eq('etatMerge (A1523) : un titre changé sur l’autre appareil — le terme le plus récent gagne', J([b.v.ca.e1.a,b.v.ca.e1.ak]), '[["Shock"],"t3:autre"]');
+      const sj=(so,t,sd)=>S({ca:{p1:{at:1,sk:'p1:a|b',so,sd,sj:[{s:'Section a',t,tn:[],d:sd}]}}}),c1=A.etatMerge('veille',sj('tt','Ankle',5),JSON.parse(J(A.etatOut('veille',sj('ia','Ankle Injuries',90)))));
+      eq('etatMerge (A1523) : un périmètre par sujets écrit par l’IA remplace celui d’après PubMed, même plus ancien', J([c1.v.ca.p1.sj[0].t,c1.v.ca.p1.so]), '["Ankle Injuries","ia"]');
+      // convergence : deux appareils d'avant la mise à jour, sans aucune date, ne se renvoient pas leurs termes sans fin
+      let P=[S({ca:{e1:ca({r:'flou',s:[['Shock',3]],sn:4})}}),S({ca:{e1:ca({r:'flou',s:[['Sepsis',3]],sn:5}),e2:ca({a:['Burns']})}})],srv=null,env=0;
+      for(let i=0;i<8;i++){const k=i%2;if(srv){const M=A.etatMerge('veille',P[k],srv);P[k]=M.v;if(!M.pousse)continue;}srv=JSON.parse(J(A.etatOut('veille',P[k])));env++;}
+      eq('etatMerge (A1523) : deux appareils s’accordent et se taisent', J([J(A.etatOut('veille',P[0]).ca)===J(A.etatOut('veille',P[1]).ca),env<=3]), '[true,true]');
+      const g={st:{},pub:{},ca:{}};for(let i=0;i<3000;i++){const k='pm:'+(1000+i);g.st[k]={s:'lu',at:1e12+i,u:1e12+i};g.pub[k]={t:'x'.repeat(200),j:'Revue',d:'2026-01',ty:'etude'};const e='e'+Math.floor(i/50);(g.ca[e]=g.ca[e]||ca({a:['Terme '+e]})).ids.push(k);}
+      const G=A.etatOut('veille',S(g)),GM=A.etatMerge('veille',S(g),JSON.parse(J(G)));
+      eq('etatOut (A1523) : le document reste sous le plafond du serveur, les termes d’abord, les dernières classées ensuite ; relire cet envoi borné ne renvoie rien', J([A.etatLg(G)<400000,Object.keys(G.ca).length,Object.keys(G.pub).length>50&&!!G.pub['pm:3999'],GM.pousse]), '[true,60,true,false]');
+      const h=A.etatMerge('veille',S({}),JSON.parse('{"on":true,"st":{"pm:5":{"s":"lu","u":9}},"ca":{"__proto__":{"ak":"x","a":["A b"]},"e9":{"ak":"t3:z","a":["<img src=x>"],"ids":["pm:5","pirate"]}},"pub":{"pm:5":{"t":"T","ty":"pirate","u":"javascript:1"}}}'));
+      eq('etatMerge (A1523) : ce qui arrive du compte passe par l’assainisseur', J([Object.keys(h.v.ca),h.v.ca.e9.a,h.v.ca.e9.ids,h.v.pub['pm:5']]), '[["e9"],["img src x"],["pm:5"],{"t":"T","j":"","d":"","ty":"etude"}]');
+    }
     eq('etatOut : l’IA voyage sans ce que l’appareil sait de la clé', Object.keys(A.etatOut('ia',A.sanitizeIa({on:true,cu:3,srv:{p:'claude',m:'m',h:'abcd'}}))).sort().join(','), 'auto,bg,cap,cons,cu,on,rev,t');
     const L=A.sanitizeVeille({cu:5,scope:'soc',st:{'pm:1':{s:'lu',at:10,u:10},'pm:2':{s:'lu',at:20,u:20},'pm:9':{s:'ec',at:5,u:5}},pub:{'pm:1':{t:'T'}},ca:{f1:{at:1,k:'q',ids:['pm:1']}}});
     const M=A.etatMerge('veille',L,{cu:9,scope:'all',pause:'inf',st:{'pm:1':{s:'ec',at:11,u:11},'pm:2':{s:'',at:15,u:15},'pm:7':{s:'cf',at:3,u:3}}});

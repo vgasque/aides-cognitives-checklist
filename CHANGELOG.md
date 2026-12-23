@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## [6.64.6] — 2026-12-23
+La veille est la même sur tous les appareils d'un compte. Rien à rejouer sur le serveur.
+
+- **Les mêmes termes de recherche partout** : chaque appareil trouvait les siens, si bien qu'un appareil neuf pouvait
+  chercher autre chose que l'ancien et ne ramener aucune parution en commun. Les termes trouvés suivent maintenant le
+  compte ; entre deux appareils qui diffèrent, le plus ancien terme est gardé.
+- **Les parutions classées suivent aussi** : lues, à confronter, écartées ou en avant, elles s'affichent sur un nouvel
+  appareil même si sa recherche ne les ramène pas. Seule la marque arrivait, pas l'article.
+- **La recherche va jusqu'au bout** : elle s'arrêtait à 40 éléments sans le dire. Elle écrit « Recherche en cours…
+  12 sur 57 » et reprend où elle en était si l'app est fermée en route.
+- **À savoir** : mettre à jour les deux appareils. Au premier passage, l'un des deux peut changer de termes et refaire
+  sa recherche. De petits écarts restent possibles : chaque appareil cherche une fois par semaine, à sa propre date.
+- **Registre RGPD** : § 3.4 et § 3.8 disent ce qui part de plus vers le serveur de l'application.
+- **Décisions** : A1523 (`docs/decisions/lot-v6-64-6.md`).
+- **Vérifié** : 2 565 tests (Chromium), 36 garde-fous, audit complet ; deux appareils simulés. **Non vérifié** :
+  WebKit (la CI joue les tests), le vrai PubMed, un vrai compte à deux appareils.
+
 ## [6.64.5] — 2026-12-23
 Une note de PDF qui a des réponses prévient avant de changer de portée. Rien à rejouer sur le serveur, rien ne change
 dans le modèle.
@@ -312,22 +329,3 @@ Chasse aux bugs du 21/12/2026 : deux défauts du clavier au bureau, reproduits e
   protocole, menus en feuille à 320 et 375 px à 130 %. Observation à arbitrer : l'échéance de revérification d'une
   validation datée au 31 ou au 29/02 déborde sur le mois suivant.
 - **Non vérifié** sous WebKit (absent du poste) ; la CI joue WebKit.
-
-## [6.56.1] — 2026-12-20
-La synchronisation est plus rapide quand il n'y a rien, ou peu, à échanger : elle ne relit plus tous les documents et
-vidéos de l'appareil à chaque passage, lit les aides et les protocoles une fois, la liste du serveur une fois, et fait
-ses requêtes indépendantes ensemble (A1486, `docs/decisions/lot-v6-56-1.md`). Rien à faire sur le serveur ; rien ne
-change dans le modèle.
-
-- **Pourquoi** (signalé : « la synchronisation est très lente même lorsqu'il n'y a pas de fichier à charger ») : mesuré
-  sur un serveur simulé à 150 ms (300 aides, 80 protocoles illustrés, 20 PDF, 4 vidéos), un passage sans rien à faire
-  prenait **5,0 s** — 19 requêtes l'une après l'autre et ~2 s de lectures locales. Il en prend **1,8 s**.
-- **Les documents et les vidéos** ne sont plus lus en entier pour savoir s'ils sont à envoyer : chacun a une fiche
-  (chemin, espace, drapeau), écrite dans la même transaction que lui. Un fichier n'est lu que pour partir.
-- **Les aides et les protocoles** sont lus une fois par passage (quatre fois avant), tant que rien n'y est écrit.
-- **La liste des éléments du serveur** est lue une fois : la vérification des bibliothèques reprend celle du tirage.
-- **En parallèle** : le profil (bibliothèques, droits, demandes), les règles de la connexion temporaire et la durée de
-  la corbeille ; puis catégories, notes, suivi, état personnel et « lu » partagé.
-- **Témoin** (`audit-doctrine`, section A1486) : six contrôles, vérifiés capables d'échouer.
-- **Non vérifié** sur iPhone ni sous WebKit (absent du poste) ; la CI joue WebKit. La première synchro après la mise à
-  jour lit une fois chaque fichier pour écrire sa fiche.
