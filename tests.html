@@ -423,6 +423,25 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('… ou pour la bibliothèque', A.annDupDe(x,'u-b','lib1').s, 'lib1');
    ok('l’original ne bouge pas', JSON.stringify(x.ps)==='[[0,0,10,10]]'&&x.id==='d1');
    ok('une réponse, ou une annotation supprimée, ne se duplique pas', A.annDupDe({id:'r',t:'rep',p:0,pa:'n'},'u',null)===null&&A.annDupDe({...x,del:true},'u',null)===null);}
+  group('annotations des PDF : page tournée ou rognée, dans sa page (A1517, A1519)');
+  {// les vues d'échelle 1 que pdf.js rend pour une page de 600 × 800 : droite, tournée de 90°, rognée à [60 100 500 700]
+   const vue=(m,w,h,rot)=>({width:w,height:h,rotation:rot,
+     convertToViewportPoint:(x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]],
+     convertToPdfPoint:(x,y)=>{const d=m[0]*m[3]-m[1]*m[2],a=x-m[4],b=y-m[5];return [(m[3]*a-m[2]*b)/d,(m[0]*b-m[1]*a)/d];}});
+   const droite=vue([1,0,0,-1,0,800],600,800,0),q90=vue([0,1,1,0,0,0],800,600,90),rogn=vue([1,0,0,-1,-60,700],440,600,0);
+   eq('la boîte à l’écran a toujours une largeur et une hauteur positives', [droite,q90,rogn].map(v=>A.annCadre(v,[100,200,160,230])), [[100,570,60,30],[200,100,30,60],[40,470,60,30]]);
+   ok('écran → page → écran rend la même boîte', [droite,q90,rogn].every(v=>JSON.stringify(A.annCadre(v,A.annDeCadre(v,50,60,70,20)))==='[50,60,70,20]'));
+   eq('un tour de points, et son inverse', [A.annTour([1,2],0),A.annTour(A.annTour([3,4,5,6],1),3)], [[1,2],[3,4,5,6]]);
+   eq('le sens du texte est celui de la majorité des lettres', [A.annSensTexte([{str:'marge',transform:[12,0,0,12,0,0]},{str:'une ligne entière',transform:[0,12,-12,0,0,0]}]),A.annSensTexte([])], [1,0]);
+   const n={id:'n',t:'stp',p:0,tx:'Vu',c:'bleu',at:1,r:[100,200,160,230]};
+   eq('dans la page, le déplacement passe tel quel', A.annResteLa(droite,n,10,-10), [10,-10]);
+   eq('au-delà du bord droit et du bas, il s’arrête au bord', A.annResteLa(droite,n,900,-900).map(Math.round), [440,-200]);
+   {const d=A.annResteLa(q90,n,900,900).map(Math.round),c=A.annCadre(q90,[100+d[0],200+d[1],160+d[0],230+d[1]]);eq('de même sur une page tournée', [c[0]+c[2],c[1]+c[3]], [800,600]);}
+   eq('une annotation déjà dehors peut rentrer, jamais sortir davantage', [A.annResteLa(droite,{...n,r:[640,200,700,230]},-50,0),A.annResteLa(droite,{...n,r:[640,200,700,230]},50,0).map(Math.round)], [[-50,0],[0,0]]);
+   const c=A.annDupDe({...n,r:[540,5,595,30]},'u',null,droite).r;ok('une copie au coin de la page se décale du côté qui a la place', c[0]>=0&&c[2]<=600&&c[1]>=0&&c[1]!==5);
+   {// un passage de 100 points de long écrit vers le haut de la page (texte d'une page paysage) : la moitié droite du mot, à l'écran
+    const h=A.pdfHlCadre(q90,[0,12,-12,0,200,90],100,12,0.5,1);ok('le mot trouvé d’une page tournée : cadre couché sur sa ligne, dans sa moitié', h.every(Number.isFinite)&&h[2]>h[3]&&h[0]>=138&&h[0]<=141);}
+   eq('dans le PDF écrit, le texte porte la rotation de sa page', [q90,droite].map(v=>A.annPdfjs([{id:'t',t:'txt',p:0,c:'noir',at:1,w:1,tx:'x',r:[1,1,9,9]}],'','',[v])[0].rotation), [90,0]);}
   group('annotations des PDF : la relève du document ouvert (A1504)');
   {const st=A.annVide();A.annDo(st,[{id:'an1',b:null,x:{id:'an1',t:'pen',p:0,c:'noir',w:1,at:1,ps:[[0,0,5,5]]}}],1);
    const avant=new Set(Object.keys(st.a)),L=[
