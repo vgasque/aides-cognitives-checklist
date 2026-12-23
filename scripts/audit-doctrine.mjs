@@ -12942,7 +12942,7 @@ await sec('A897 · la veille app fermée : la demande préparée, le résultat d
     o.etats=['pm:601','pm:602','pm:603'].map(k=>veilleSt(k).s).join('|');o.proto=!veille.ca['__proto__']&&!veille.pub['pm:999'];
     const L=V.querySelector('.vj-l');o.ligne=L?L.textContent.replace(/ /g,' '):'';o.dansCarte=!!(L&&L.closest('.vl-st'));const rg=V.querySelector('[data-vllu="pm:601"]');o.rangee=rg?rg.closest('.vl-row').textContent:'';return o;},e0.id);
   t('A897 · le résultat du serveur entre dans la liste : les parutions de l’élément, un titre hostile rendu en texte, un type inconnu ramené à « étude », une clé hors forme et un identifiant piégé écartés',
-    c.ids==='pm:601,pm:602,pm:603'&&c.ty==='etude'&&!c.img&&c.titre&&c.proto,JSON.stringify(c));
+    c.ids==='pm:601,pm:602,pm:603,pm:401'&&c.ty==='etude'&&!c.img&&c.titre&&c.proto,JSON.stringify(c));
   t('A897 · une lecture du serveur passe le contrôle de toute lecture : l’extrait retrouvé à la lettre est gardé (« remis en question »), celui que le texte ne porte pas est écarté, une lecture pour un autre élément est ignorée — et rien n’est marqué « lu »',
     c.ia601==='contredit'&&c.lec601===1&&c.ia603==='rien'&&c.lec603<=0&&!c.ia602&&c.etats==='||'&&/remis en question/.test(c.rangee),JSON.stringify(c));
   t('A897, A1046 · la carte d’état de la veille le dit, en seconde ligne : « Cherchée aussi par le serveur, chaque semaine : dernier passage le … », et pourquoi la lecture s’est arrêtée',/^Cherchée aussi par le serveur, chaque semaine : dernier passage le .+ à \d{1,2} h\s*Lecture par votre IA arrêtée : votre fournisseur a refusé .+\. Elle reprendra la semaine suivante\.$/.test(c.ligne)&&c.dansCarte,JSON.stringify(c.ligne)+c.dansCarte);
@@ -12951,7 +12951,7 @@ await sec('A897 · la veille app fermée : la demande préparée, le résultat d
   await page.waitForTimeout(600);srv.prepAt=Date.now();   // horloge : idem
   await page.evaluate(()=>vjobSync());await calmeJob();
   const d=await page.evaluate(id=>({ids:veille.ca[id].ids.join(),p:!!veille.pub['pm:701'],arret:vjob.arret}),e0.id);
-  t('A897 · un résultat obtenu avec une requête qui n’est plus celle de l’app est ignoré (la liste ne change pas)',d.ids==='pm:601,pm:602,pm:603'&&!d.p&&d.arret==='',JSON.stringify(d));
+  t('A897 · un résultat obtenu avec une requête qui n’est plus celle de l’app est ignoré (la liste ne change pas ; la parution lue y reste, A1523)',d.ids==='pm:601,pm:602,pm:603,pm:401'&&!d.p&&d.arret==='',JSON.stringify(d));
   // 6. Le palier se choisit seul ; sans lecture d'office, lire n'est pas proposé et le palier retombe à « chercher ».
   await page.evaluate(async()=>{document.getElementById('veilleModal').classList.remove('on');iaSetOpen('det');await __acCalme(400);document.querySelector('#iaSetBody [data-iabg]').click();await __acCalme(300);});
   const f0=await page.evaluate(()=>[...document.querySelectorAll('[data-pickopt]')].map(x=>x.dataset.pickopt).join());
@@ -13746,6 +13746,45 @@ await sec('A877-A879 · la veille d’après le titre, les questions écrites pa
   await page.close();
 });
 
+await sec('A1523 · un compte, une seule recherche : les termes trouvés et les parutions classées suivent le compte ; la recherche va au-delà de 40 éléments et dit où elle en est', async () => {
+  const cors={'access-control-allow-origin':'*'},srv={rows:{},t:0},cherche=[];
+  const appareil=async ids=>{const cx=await br.newContext({viewport:{width:390,height:844}}),page=await cx.newPage();
+    page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.route(/^https:\/\/(?:www\.has-sante\.fr|api\.crossref\.org)\//,r=>r.abort());
+    await page.route('https://eutils.ncbi.nlm.nih.gov/**',route=>{const u=decodeURIComponent(route.request().url()).replace(/\+/g,' '),J=o=>route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify(o)});
+      if(/esummary/.test(u)){const R={};(u.match(/[?&]id=([\d,]+)/)[1]).split(',').forEach(x=>{R[x]={title:'Article '+x,source:'Resuscitation',sortpubdate:'2026/05/01',pubtype:['Practice Guideline']};});return J({result:R});}
+      if(/db=pubmed/.test(u)&&/mindate/.test(u))cherche.push(u);
+      J({esearchresult:{idlist:/mindate/.test(u)?ids:[],count:String(ids.length)}});});
+    await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const q=route.request(),u=decodeURIComponent(q.url()),J=(o,st=200)=>route.fulfill({status:st,contentType:'application/json',headers:cors,body:JSON.stringify(o)});
+      if(/\/rest\/v1\/user_state/.test(u)){if(q.method()==='GET'){const m=u.match(/updated_at=gt\.([^&]+)/),cur=m?m[1]:'';return J(Object.values(srv.rows).filter(r=>!cur||r.updated_at>cur));}
+        JSON.parse(q.postData()||'[]').forEach(r=>{srv.rows[r.k]={k:r.k,data:r.data,updated_at:'2026-12-23T10:00:'+String(++srv.t).padStart(2,'0')+'.000000+00:00'};});return route.fulfill({status:201,headers:cors,body:''});}
+      J([]);});
+    await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    await page.evaluate(async()=>{for(let i=0;i<50&&(Sync.running||_vlBusy);i++)await __acCalme(100);Sync.running=true;const e=fiches[0];fiches.length=1;protocols.length=0;Object.assign(e,{id:'e1',title:'Titre francais inconnu',status:'valid',validatedAt:'2024-03-01',sources:[],library:''});
+      veille=sanitizeVeille({on:true,socs:[]});veille.on=false;});
+    return page;};
+  // L'ancien appareil : un terme trouvé jadis ; 399 lue et 398 mise en avant, que sa recherche ne ramène plus.
+  const A=await appareil(['401']);
+  await A.evaluate(async()=>{const e=fiches[0];veille.on=true;['398','399'].forEach(k=>{veille.pub['pm:'+k]={t:'Vieux '+k,j:'Resuscitation',d:'2025-01',ty:'reco'};});
+    veille.ca.e1={at:0,k:'',e:'',ids:['pm:398','pm:399'],a:['Heart Arrest'],ak:veilleAutoCle(e),r:'',s:[],n:0};veilleSet('pm:399','lu');veilleStar('pm:398');await Sync._syncEtat();});
+  // Le nouvel appareil : rien, puis l'état du compte, puis sa recherche.
+  const B=await appareil(['401']);
+  const b=await B.evaluate(async()=>{const o={};await Sync._syncEtat();o.rech=Sync._vlRech===true;o.termes=veilleTermsOf(fiches[0]);await veilleRun(false);
+    const L=x=>veilleItems().filter(i=>veilleTab(i,x)).map(i=>i.k).sort().join();o.lire=L('lire');o.lues=L('lues');o.star=L('star');o.titre=veille.pub['pm:399'].t;return o;});
+  t('A1523 · un appareil neuf cherche avec les termes de l’ancien, et ses parutions lues ou mises en avant y sont, même si la recherche ne les ramène plus',
+    b.rech&&b.termes.join()==='Heart Arrest'&&/"heart arrest"\[MeSH Terms\]/i.test(cherche[0]||'')&&b.lire==='pm:398,pm:401'&&b.lues==='pm:399'&&b.star==='pm:398'&&b.titre==='Vieux 399',JSON.stringify({b,q:(cherche[0]||'').slice(-200)}));
+  const n0=srv.t;await A.evaluate(()=>Sync._syncEtat());await B.evaluate(()=>Sync._syncEtat());await A.evaluate(()=>Sync._syncEtat());await B.evaluate(()=>Sync._syncEtat());
+  t('A1523 · les deux appareils d’accord se taisent : plus un envoi',srv.t-n0<=1,String(srv.t-n0));
+  // Cinquante-cinq éléments : tous sont cherchés, l'avancement est écrit.
+  const c=await B.evaluate(async()=>{const base=fiches[0];for(let i=0;i<54;i++)fiches.push(Object.assign({},base,{id:'zz'+i,title:'T'+i}));const vus=new Set(),pas=[];
+    const f0=veilleFetchEl,s0=window.setTimeout;veilleFetchEl=async e=>{vus.add(e.id);veille.ca[e.id]=Object.assign(veille.ca[e.id]||{ids:[],a:[],ak:'',k:'',e:''},{at:Date.now()});const x=document.querySelector('[data-vlpas]');pas.push(x?x.textContent:'');};
+    window.setTimeout=(g,ms)=>s0(g,ms===400?0:ms);veilleOpenView();for(let i=0;i<60&&(_vlBusy||vus.size<54);i++)await new Promise(z=>s0(z,50));   // l'ouverture de la page lance la recherche
+    veilleFetchEl=f0;window.setTimeout=s0;return {n:vus.size,p:pas[44],fin:!document.querySelector('[data-vlpas]')};});
+  t('A1523 · cinquante-quatre éléments à chercher : tous le sont, « Recherche en cours… 44 sur 54 » pendant, plus rien après',c.n===54&&c.p===' 44 sur 54'&&c.fin,JSON.stringify(c));
+  await A.context().close();await B.context().close();
+});
+
 await sec('A875-A876 · l’état personnel synchronisé (réglages de veille, lectures, réglages d’IA) : fusion sans perte, rien sans compte ni sur un appareil temporaire, serveur muet ; la relecture par l’IA en geste principal', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
@@ -13770,8 +13809,8 @@ await sec('A875-A876 · l’état personnel synchronisé (réglages de veille, l
   const a=await page.evaluate(async()=>{const o={};veilleSet('pm:401','lu');o.u=veille.st['pm:401'].u>0;o.marque=JSON.stringify(etatDirtyGet());
     await Sync._syncEtat();o.propre=JSON.stringify(etatDirtyGet());await Sync._syncEtat();o.curseur=!!localStorage.getItem(spaceKey('ac-etat-cursor'));return o;});
   const p1=vus.filter(x=>x.post),c1=p1.length?p1[0].corps[0]:{};
-  t('A875 · « Lu » date l’entrée et la marque à envoyer ; l’étape envoie le document de la veille sans ses caches (ni parutions, ni recherches) et sous l’identité du compte ; relire son propre envoi ne renvoie rien',
-    a.u&&a.marque==='{"veille":1}'&&a.propre==='{}'&&a.curseur&&p1.length===1&&c1.user_id==='u1'&&c1.k==='veille'&&c1.data.st['pm:401'].s==='lu'&&!('pub' in c1.data)&&!('ca' in c1.data)&&!('at' in c1.data),JSON.stringify({a,n:p1.length,cles:Object.keys(c1.data||{})}));
+  t('A875 · « Lu » date l’entrée et la marque à envoyer ; l’étape envoie le document de la veille avec la seule parution classée (A1523), sans l’heure des recherches, et sous l’identité du compte ; relire son propre envoi ne renvoie rien',
+    a.u&&a.marque==='{"veille":1}'&&a.propre==='{}'&&a.curseur&&p1.length===1&&c1.user_id==='u1'&&c1.k==='veille'&&c1.data.st['pm:401'].s==='lu'&&Object.keys(c1.data.pub).join()==='pm:401'&&!('at' in c1.data)&&!('lec' in c1.data),JSON.stringify({a,n:p1.length,cles:Object.keys(c1.data||{})}));
   // 2. Un autre appareil a écarté 402 et, plus tôt, mis 401 « à confronter » : 402 arrive, 401 reste « Lu » (plus récent ici).
   const b=await page.evaluate(async()=>{veilleOpenView();await __acCalme(300);return {vue:!!document.querySelector(':is(#veillePage,#veilleView),#veilleModal.on')};});
   srv.rows.veille={k:'veille',data:{...srv.rows.veille.data,st:{'pm:401':{s:'cf',at:5,u:5},'pm:402':{s:'ec',at:Date.now()+60000,u:Date.now()+60000}}},updated_at:heure()};

@@ -1221,7 +1221,8 @@ sont retirés, les mots restent — à savoir avant de valider un élément dont
 
 **Ce qui est gardé, et où.** Sur l'appareil seulement (`ac-veille`, par espace) : les réglages de veille, le titre, la
 revue, la date et le type des parutions trouvées, et l'état de lecture (lue, à confronter, écartée, mise en avant).
-Rien de cela n'est synchronisé à ce stade ; « Se déconnecter et effacer » l'efface avec le reste. Une parution « à
+Avec un compte, les réglages, l'état de lecture, les termes trouvés et les parutions classées suivent le compte (§ 3.8) ; le
+reste ne quitte pas l'appareil. « Se déconnecter et effacer » l'efface avec le reste. Une parution « à
 confronter » devient une tâche du suivi (§ 3) : elle suit alors les règles du suivi.
 
 **Cadence et arrêt.** Rien avant l'activation (ci-dessus). Ensuite, au plus une recherche par semaine et par élément (depuis la v5.181, deux requêtes : celle de
@@ -1402,13 +1403,14 @@ quitte l'appareil.
 |---|---|---|
 | Les réglages de veille | le serveur de l'application (`user_state`, clé `veille`) | le fait qu'elle est activée (v6.5, § 3.4), le périmètre, les sociétés et revues suivies (dont celles ajoutées : nom, abréviation, adresse), la pause, et pour chaque aide ou protocole suivi son identifiant et ses termes de recherche |
 | Les lectures | idem | pour chaque parution vue : son numéro PubMed, son état (lue, à confronter, écartée, remise à lire, mise en avant) et deux dates |
+| Les termes trouvés et les parutions classées (v6.64.6) | idem | pour chaque aide ou protocole suivi : son identifiant, les mots de son titre qui servent à chercher ou les numéros d'article de ses sources, les titres de sections d'un protocole à plusieurs sujets, les termes de recherche trouvés et leurs dates ; pour chaque parution classée (500 au plus) : son titre, sa revue, sa date, son type, et les éléments qui la citent |
 | Les réglages d'IA | idem (clé `ia`) | les usages allumés, l'interrupteur « Révision », la lecture d'office et son nombre par jour, le plafond de demandes par jour (v5.189), et les **consignes personnelles** (un texte libre de l'utilisateur, 2 000 caractères au plus par usage) |
 
 **Qui les lit.** Le compte lui-même, sur ses appareils. Aucune fonction de l'application ne les montre à un autre
 compte, à une bibliothèque ou à un administrateur de l'instance ; un appareil temporaire ne les lit ni ne les écrit.
 **Durée.** Tant que le compte existe ; sa suppression les efface. **Ce qui ne part pas** : les **résultats de
-révision** (ils restent sur l'appareil, par règle — § 2, « Le cas de la révision »), les parutions trouvées et les
-recherches gardées, la clé d'IA (§ 3.7), le texte des aides (sinon par la synchronisation ordinaire, § 3).
+révision** (ils restent sur l'appareil, par règle — § 2, « Le cas de la révision »), les parutions trouvées mais non classées et la
+date des recherches, la clé d'IA (§ 3.7), le texte des aides (sinon par la synchronisation ordinaire, § 3).
 **Ce que cela dit d'une personne** : ce qu'elle a lu de la littérature de son métier, et quand. C'est une donnée
 personnelle de l'utilisateur, tenue pour lui seul ; elle n'est ni agrégée ni comparée.
 
