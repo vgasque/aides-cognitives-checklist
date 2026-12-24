@@ -10669,9 +10669,6 @@
                                                                                                                       
                                                                                                                         
                                                                       
-  :is(.ref-main .md-body,.md-doc,.md-preview) :is(.md-p,.md-ul,.md-ol,.md-q){max-width:35em}
-  :is(.ref-main .md-body,.md-doc,.md-preview) :is(.md-ul,.md-ol) :is(.md-ul,.md-ol){max-width:none}
-  .md-doc .mdb.on.mdb-mes{max-width:35em}
   .mdb{position:relative;border-radius:var(--r-1);cursor:text}
                                                                                                                     
                                                                                                                         
@@ -10725,7 +10722,7 @@
                                                                                                                          
                                                                                               
   @media (hover:hover) and (pointer:fine){
-    html:not(.zw560) .md-doc:has(>.mdb){padding-left:20px}
+    html:not(.zw560) .md-doc:has(>.mdb){padding-left:20px;max-width:758px}   /* A1524 : la gouttière de la poignée en plus des 738 px de texte de la lecture */
     html:not(.zw560) .md-ed.mdl:has(#mdDoc>.mdb) :is(.md-head,.md-toolbar){padding-left:20px}                                                       
                                                                                                                       
                                                                                                                        

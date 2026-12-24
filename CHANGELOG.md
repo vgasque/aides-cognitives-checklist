@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [6.64.7] — 2026-12-24
+Le texte d'un protocole prend toute la largeur de son cadre. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **En lecture** : paragraphes, listes et encadrés vont jusqu'au bord du cadre, comme les titres et les tableaux. Ils
+  s'arrêtaient aux deux tiers depuis la v6.48, ce qui laissait un vide à droite.
+- **En édition** : la même mise en page qu'en lecture. Le document était 20 px plus étroit que la lecture : tableaux et
+  images n'avaient pas la même taille, et la suite se décalait. Vaut à partir de 1 200 px de large ; en dessous, la
+  colonne de droite de l'éditeur prend une partie de la place.
+- **À savoir** : les lignes sont plus longues, environ 110 caractères au lieu de 78. Rien ne change au téléphone.
+- **Décisions** : A1524 (`docs/decisions/lot-v6-64-7.md`), choix de l'auteur ; renverse la mesure d'A1374.
+- **Vérifié** : 2 565 tests (Chromium), 36 garde-fous ; un protocole de 26 blocs comparé dans les deux modes sous Firefox 162 :
+  mêmes positions, largeurs et retours à la ligne. Audit complet : deux contrôles du partage rouges sous charge, verts
+  rejoués seuls. **Non vérifié** : WebKit (la CI joue les tests), un Firefox sous Windows réel.
+
 ## [6.64.6] — 2026-12-23
 La veille est la même sur tous les appareils d'un compte. Rien à rejouer sur le serveur.
 
@@ -311,21 +325,3 @@ protocoles.
   réouverture et rétablir, gomme, PDF relu par pdf.js, stylet, doigt, session).
 - **Non vérifié** sur iPad ni sous WebKit (absent du poste) : le comportement de l'Apple Pencil est à essayer sur
   l'appareil ; la CI joue WebKit.
-
-## [6.56.2] — 2026-12-21
-Chasse aux bugs du 21/12/2026 : deux défauts du clavier au bureau, reproduits et mesurés avant correction
-(A1506-A1507 — publiées sous A1487-A1488, renumérotées à la fusion —, `docs/decisions/lot-v6-56-2.md`). Rien à faire sur le serveur ; rien ne change dans le modèle.
-
-- **Entrée sur une sélection qui va jusqu'au bout d'une étape** (éditeur d'aide) : l'étape gardait le texte
-  sélectionné et une étape vide naissait dessous. La sélection est maintenant remplacée, comme au milieu d'une étape et
-  comme dans les critères d'entrée ; ↶ rend l'étape entière (A1506).
-- **Un menu de choix quitté au clavier se ferme** : Tab hors d'un déroulant (par exemple « Confronter à… » dans une
-  tâche de suivi) puis « Annuler » fermait la fenêtre mais laissait le déroulant posé, invisible. Il gardait le retour
-  système (qui ne quittait plus l'aide), le premier Échap de la fenêtre suivante et les raccourcis de l'éditeur ; une
-  rangée touchée ensuite levait une erreur de page. Le focus qui quitte le menu le ferme désormais, comme un toucher
-  dehors ; un menu orphelin laisse passer les touches (A1507).
-- **Témoin** (`audit-doctrine`, section « v6.56.2 · A1506-A1507 ») : six contrôles, rouges à 4 sur la v6.56.1.
-- **Passe sans autre défaut** : environ 9 000 touchers au hasard à cinq formats, 1 400 frappes dans l'éditeur de
-  protocole, menus en feuille à 320 et 375 px à 130 %. Observation à arbitrer : l'échéance de revérification d'une
-  validation datée au 31 ou au 29/02 déborde sur le mois suivant.
-- **Non vérifié** sous WebKit (absent du poste) ; la CI joue WebKit.

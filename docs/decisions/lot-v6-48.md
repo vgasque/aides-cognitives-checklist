@@ -751,6 +751,8 @@ Numéros réservés au chantier : A1374 à A1393. Ils sont attribués jusqu'à A
 
 ## A1374 — Le texte d'un protocole a une mesure, et l'éditeur écrit à la largeur de la lecture (E2)
 
+> La mesure de 35em est RENVERSÉE par A1524 (lot v6.64.7) ; le reste tient.
+
 **Constat (mesuré).** En lecture, un paragraphe faisait 738 px de large en 15 px, soit environ 110 caractères par ligne à
 820 comme à 1440. Dans le document de l'éditeur, au bureau, il faisait 1 018 px (environ 183 caractères). L'auteur
 composait donc à une largeur que le lecteur ne verrait jamais.
