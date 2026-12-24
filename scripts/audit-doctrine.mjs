@@ -22023,6 +22023,28 @@ await sec('v6.64.4 · A1517-A1520 — annoter une page tournée ; un texte modif
   t('A1517-A1520 · aucune erreur de page',pe===0,String(pe));
   await page.close();
 });
+/* A1524 — LE TEXTE D'UN PROTOCOLE PREND LA LARGEUR DE SON CADRE (renverse la mesure de 35em d'A1374). Signalé par l'auteur
+   sur ordinateur : 525 px de texte dans un cadre de 738, en lecture comme en édition. Témoin : paragraphe, liste, encadré
+   et tableau s'arrêtent au même bord, le document de l'éditeur écrit à la largeur de la lecture, bloc ouvert compris. */
+await sec('A1524 · protocole : le texte à la largeur du cadre, la même en lecture et en édition', async () => {
+  const page = await br.newPage({ viewport:{width:1440,height:900} });
+  await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil:'networkidle' });
+  await amorce(page);
+  const larg=rac=>page.evaluate(rac=>{const d=document.querySelector(rac),w=s=>{const e=d.querySelector(s);return e?Math.round(e.getBoundingClientRect().width):0;};
+    return {p:w('.md-p'),ul:w('.md-ul'),q:w('.md-q'),tbl:w('.md-tw')||w('table')};},rac);
+  await page.evaluate(async()=>{const l='Une phrase assez longue pour remplir plusieurs lignes du cadre de lecture. '.repeat(6);
+    protocols.push(migrateProtocol({id:'pLarg',title:'Largeur',kind:'reference',body:`# Titre\n\n${l}\n\n- ${l}\n\n> ${l}\n\n| A | B |\n|---|---|\n| ${l} | ${l} |`}));
+    openProtocolRead('pLarg');await __acCalme(600);});
+  const lu=await larg('.ref-main .md-body');
+  t('A1524 · en lecture, paragraphe, liste et encadré vont jusqu’au bord du tableau',lu.p>700&&[lu.ul,lu.q,lu.tbl].every(x=>Math.abs(x-lu.p)<=2),JSON.stringify(lu));
+  await page.evaluate(()=>document.getElementById('hdrEdit').click());await calme(page,900);
+  const ed=await larg('#mdDoc');
+  t('A1524 · l’éditeur écrit à la largeur de la lecture',['p','ul','q','tbl'].every(k=>Math.abs(ed[k]-lu[k])<=1),JSON.stringify({lu,ed}));
+  await page.evaluate(()=>[...document.querySelectorAll('#mdDoc .mdb')].find(x=>x.querySelector('.md-p')).click());await calme(page,400);
+  const on=await page.evaluate(()=>{const b=document.querySelector('#mdDoc .mdb.on');return b?Math.round(b.getBoundingClientRect().width):0;});
+  t('A1524 · le bloc ouvert garde la largeur du texte lu',Math.abs(on-lu.p)<=1,`${on} / ${lu.p}`);
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

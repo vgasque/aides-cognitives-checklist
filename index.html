@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-i38X24ShniSBz0gkHahvsT1JgyrKetcmYIcUsWWVoKc='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-n8gcfy0ASZ8xlcE6HHzfPi/XLruODuL2/GQn3UoN1Vk='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11078,9 +11078,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                       
                                                                                                                         
                                                                       
-  :is(.ref-main .md-body,.md-doc,.md-preview) :is(.md-p,.md-ul,.md-ol,.md-q){max-width:35em}
-  :is(.ref-main .md-body,.md-doc,.md-preview) :is(.md-ul,.md-ol) :is(.md-ul,.md-ol){max-width:none}
-  .md-doc .mdb.on.mdb-mes{max-width:35em}
   .mdb{position:relative;border-radius:var(--r-1);cursor:text}
                                                                                                                     
                                                                                                                         
@@ -11134,7 +11131,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                          
                                                                                               
   @media (hover:hover) and (pointer:fine){
-    html:not(.zw560) .md-doc:has(>.mdb){padding-left:20px}
+    html:not(.zw560) .md-doc:has(>.mdb){padding-left:20px;max-width:758px}   /* A1524 : la gouttière de la poignée en plus des 738 px de texte de la lecture */
     html:not(.zw560) .md-ed.mdl:has(#mdDoc>.mdb) :is(.md-head,.md-toolbar){padding-left:20px}                                                       
                                                                                                                       
                                                                                                                        
@@ -13744,7 +13741,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.64.6';
+const APP_VERSION='6.64.7';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -27778,9 +27775,9 @@ function mdDocHtml(p,open,grab,many,virt,cel,pu){if(grab>=0&&mdBlockRanges(p.bod
      est retirée (A839). */
   if(!R.length&&virt==null)return `<button type="button" class="mdb-add mdb-first" data-mdbadd="-1"><span class="mdb-fp" aria-hidden="true">${uiIcon('plus',18,{sw:2.4})}</span><span class="mdb-ft"><b>Écrire le contenu</b><small>titres, listes, tableaux, images</small></span></button>`
     +`<button type="button" class="mdb-raw-go" data-mdbraw>Coller du Markdown…</button>`;
-  const vh=virt==null?'':`<div class="mdb on mdb-v mdb-mes" data-mdbv="${virt}"><div class="mdb-hlw"><div class="md-hl" aria-hidden="true"></div><textarea class="mdb-ta" rows="1" spellcheck="true" placeholder="Écrire…" aria-label="Nouveau paragraphe, en Markdown"></textarea></div></div>`;   // A842 : ni rangée ni bouton sous le bloc — « ✓ Terminé » est dans la barre
+  const vh=virt==null?'':`<div class="mdb on mdb-v" data-mdbv="${virt}"><div class="mdb-hlw"><div class="md-hl" aria-hidden="true"></div><textarea class="mdb-ta" rows="1" spellcheck="true" placeholder="Écrire…" aria-label="Nouveau paragraphe, en Markdown"></textarea></div></div>`;   // A842 : ni rangée ni bouton sous le bloc — « ✓ Terminé » est dans la barre
   return R.map((r,i)=>{const src=L.slice(r.a,r.e).join('\n');
-    if(i===open)return `<div class="mdb on${/^(p|q|ul|ol)$/.test(r.t)?' mdb-mes':''}" data-mdb="${i}">${mdBlkToolsHtml(src,p)}<div class="mdb-hlw"><div class="md-hl" aria-hidden="true"></div><textarea class="mdb-ta" rows="1" spellcheck="true" aria-label="Bloc ${i+1} sur ${R.length}, en Markdown">${esc(src)}</textarea></div></div>`;   // A842 : la rangée d'actions est partie dans la barre (« ⋯ », « ✓ Terminé »)
+    if(i===open)return `<div class="mdb on" data-mdb="${i}">${mdBlkToolsHtml(src,p)}<div class="mdb-hlw"><div class="md-hl" aria-hidden="true"></div><textarea class="mdb-ta" rows="1" spellcheck="true" aria-label="Bloc ${i+1} sur ${R.length}, en Markdown">${esc(src)}</textarea></div></div>`;   // A842 : la rangée d'actions est partie dans la barre (« ⋯ », « ✓ Terminé »)
     const h=mdRender(src,{images:p.images,videos:p.videos,attente:p.imgAttente})||`<p class="mdb-raw">${esc(src)}</p>`;   // une image absente reste lisible, en source
     /* A833, A836 (amendent A610) : UNE poignée « ⠿ » dans la marge du bloc survolé (pointeur fin), centrée sur sa 1ʳᵉ ligne —
        jamais sur son texte. Cliquer : le menu du bloc, qui commence par AJOUTER DESSOUS (les types en pastilles) ;
@@ -28632,7 +28629,7 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
       const tv=Math.max(T,0),bv=Math.min(B,innerHeight);
       box.style.left=L/z+'px';box.style.top=tv/z+'px';box.style.width=(R-L)/z+'px';box.style.height=Math.max(0,bv-tv)/z+'px';
       // A833 : la marge gauche du document appartient à ses blocs — un cadre tracé dans la marge prend les blocs qu'il longe.
-      /* A1374 (v6.48, E2) : le document est borné à 738 px et centré dans sa carte — la marge DROITE de la carte appartient
+      /* A1374, A1524 : le document est borné (738 px de texte) et centré dans sa carte — la marge DROITE de la carte appartient
          aussi à ses blocs (sinon un cadre parti de la marge droite ne prenait plus rien). */
       const dl=doc.getBoundingClientRect().left,dr=card.getBoundingClientRect().right;
       const n=new Set(base);doc.querySelectorAll('.mdb[data-mdb]').forEach(b=>{const r=b.getBoundingClientRect();if(Math.max(r.right,dr)>=L&&Math.min(r.left,dl)<=R&&r.bottom>=T&&r.top<=B)n.add(+b.dataset.mdb);});
