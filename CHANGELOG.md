@@ -1,5 +1,24 @@
 # Journal des modifications
 
+## [6.64.8] — 2026-12-25
+Chasse aux bugs : le texte rédigé d'un protocole. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Coller depuis Google Docs** : titres, listes et tableaux sont gardés. Tout arrivait en un seul paragraphe en gras.
+- **Coller un tableau à cases fusionnées** : chaque valeur reste sous son intitulé. Les cases suivantes glissaient d'une
+  colonne, une dose pouvait se lire sous « Âge ». Une case couverte par la fusion reste vide.
+- **Coller sans rien perdre** : exposants (« 10⁹/L » devenait « 109/L »), texte barré, listes à plus de deux niveaux, liste
+  ou paragraphes dans une case, citation sur plusieurs lignes, adresse de lien à parenthèses.
+- **Numérotation** : une liste reprise à 3 après un paragraphe affiche 3 ; elle repartait à 1. Vaut aussi à l'import de
+  Notion.
+- **Lignes très longues** : au-delà de 4 000 caractères d'un seul tenant, la fin ne s'affichait pas. Le texte enregistré
+  était entier.
+- **Recherche** : sous un protocole trouvé, l'extrait est la ligne qui répond le mieux, sans code d'image.
+- **À vérifier de votre côté** : un tableau à cases fusionnées ou des exposants déjà collés avant cette version ne se
+  corrigent pas seuls. Relisez ces protocoles face à leur source.
+- **Décisions** : A1525-A1527 (`docs/decisions/lot-v6-64-8.md`).
+- **Vérifié** : 2 581 tests (Chromium), 36 garde-fous, audit complet vert ; les nouveaux témoins sont rouges sur la v6.64.7. **Non vérifié** :
+  WebKit (la CI joue les tests).
+
 ## [6.64.7] — 2026-12-24
 Le texte d'un protocole prend toute la largeur de son cadre. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -303,25 +322,3 @@ l'appareil. Registre RGPD mis à jour avant le code (`docs/deploiement-et-confor
 - **Témoins** : `tests.html` (26 contrôles : `annFusion`, `annEnvoi`, `annDroit`, `annSale`) ; `audit-doctrine`, section
   « A1492 » (compte simulé : portée choisie, envoi, annotation d'un collègue, lecteur, bibliothèque quittée) ;
   `rls-tests.sql` § 8.4ter, rejoué sur une base locale (schéma deux fois, tests entiers) et vu rouge garde neutralisée.
-
-## [6.57.0] — 2026-12-20
-On peut annoter un PDF dans l'application, et le télécharger avec ses annotations (A1487-A1491,
-`docs/decisions/lot-v6-57.md`). Premier des trois lots demandés : tout reste sur l'appareil ; la synchro « pour moi /
-pour la bibliothèque » vient au lot 2. Rien à faire sur le serveur ; rien ne change dans le modèle des aides et des
-protocoles.
-
-- **« Annoter »** dans la barre d'un document : Sélection, Surligner, Souligner, Barrer, Stylo, Feutre, Texte, Gomme ;
-  six couleurs, trois épaisseurs. Surligner, souligner et barrer suivent le texte du document (en rectangle sur une page
-  scannée). Une annotation touchée se déplace, change de couleur, se modifie ou se supprime depuis sa bulle.
-- **Le document joint n'est jamais réécrit** : les annotations sont un calque à côté, qui suit le zoom.
-- **Non destructif** : une suppression se reprend, et ↶ / ↷ se gardent avec le document — en le rouvrant un autre jour,
-  on annule encore. La barre dit ce qu'elle annulera. ⌘Z, ⇧⌘Z, Suppr, Échap au clavier.
-- **Stylet (Apple Pencil)** : il entre seul dans le mode, et dès lors le doigt fait défiler ; la paume est ignorée
-  pendant un trait. « Doigt » rend le dessin au doigt, deux doigts déplacent la page.
-- **Télécharger** demande « Avec les annotations » ou « Sans » : « Avec » écrit de vraies annotations PDF (trait,
-  surlignage, texte) dans une copie, lisibles et modifiables par tout lecteur ; soulignement et barré y sont des traits.
-- **Pas pendant une session** : le document montre ses annotations, sans « Annoter ».
-- **Témoins** : 37 tests (`tests.html`) et une section d'`audit-doctrine` (8 contrôles : dessin, texte suivi,
-  réouverture et rétablir, gomme, PDF relu par pdf.js, stylet, doigt, session).
-- **Non vérifié** sur iPad ni sous WebKit (absent du poste) : le comportement de l'Apple Pencil est à essayer sur
-  l'appareil ; la CI joue WebKit.

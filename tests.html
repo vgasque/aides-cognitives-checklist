@@ -2310,6 +2310,29 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     return r.md.startsWith('- Allonger le patient, jambes surélevées')&&r.md.includes('| Adrénaline   | 0,5 mg   |')&&r.N.join===1&&r.N.tbl===1;})());
   eq('collage sans rien à reconnaître → null (collage natif)', [A.mdFromPaste('','Texte simple.'),A.mdFromPaste('<p>Texte simple.</p>','Texte simple.')], [null,null]);
 
+  group('A1525-A1527 — le texte lu en entier, sa numérotation, le collage qui ne perd rien');
+  {const L='mot '.repeat(1500)+'FIN',H=x=>A.mdFromHtml(x).md;
+   eq('A1525 : un paragraphe, une puce, un encadré, une case de 6 003 caractères se lisent jusqu’au bout',[L,'- '+L,'> '+L,'| a |\n|---|\n| '+L+' |'].map(x=>A.mdRender(x).includes('FIN')),[true,true,true,true]);
+   {const t0=performance.now();A.mdInline('*'.repeat(50000));const d=performance.now()-t0;ok('A1525 : 50 000 astérisques d’affilée ne figent rien',d<400,Math.round(d)+' ms');}
+   eq('A1525 : une liste reprise à 3 affiche 3',(A.mdRender('1. a\n2. b\n\nTexte\n\n3. c\n4. d').match(/<ol[^>]*>/g)||[]),['<ol class="md-ol">','<ol class="md-ol" start="3">']);
+   ok('A1525 : sous-liste, encadré et case comprises',/<ol class="md-ol" start="2"><li>x/.test(A.mdRender('- a\n    2. x'))&&/start="4"/.test(A.mdRender('> suite\n> 4. x'))&&/start="5"/.test(A.mdRender('| a |\n|---|\n| 5. x |')));
+   ok('A1525 : une liste qui commence à 1 ne change pas d’un octet',!/start/.test(A.mdRender('1. a\n1. b\n\n- c')));
+   eq('A1525 : import HTML de Notion, le numéro repris',A.notionHtml(A.notionHtmlDoc('<body><ol type="1" start="1"><li>a</li></ol><p>t</p><ol type="1" start="2"><li>b</li></ol></body>'),'').body,'1. a\n\nt\n\n2. b');
+   eq('A1526 : une image dans une case ne laisse que sa légende à la recherche',A.mdStrip('| Fémoral | ![Coupe haute](img:abcdef){width=40%} |\n| Poplité | ![](img:zzyyxx)<br>creux |').replace(/\s+/g,' ').trim(),'Fémoral Coupe haute Poplité creux');
+   {const s=A.searchSnippet(A.protoSnipParts({body:'Une image du dossier.\n'+'Remplissage. '.repeat(30)+'\n\nSi une image est absente, la page la nomme.'}),'image absente');
+    eq('A1526 : l’extrait d’un protocole est la ligne qui répond le mieux',s,'<div class="card-snip">Si une <b>image</b> est <b>absente</b>, la page la nomme.</div>');}
+   const sp=(x,g)=>'<span style="font-size:11pt;color:#000000;font-weight:'+(g||400)+'">'+x+'</span>';
+   eq('A1527 : Google Docs — titre, liste à deux niveaux et tableau gardés',H('<b style="font-weight:normal;" id="docs-internal-guid-1"><h2>'+sp('Traitement')+'</h2><p>'+sp('Adrénaline ')+sp('1 mg',700)+'</p><ul><li><p>'+sp('Dilution')+'</p></li><ul><li><p>'+sp('10 mL')+'</p></li></ul></ul><table><tr><td><p>'+sp('Drogue')+'</p></td></tr><tr><td><p>'+sp('Adré')+'</p></td></tr></table></b>'),
+     '## Traitement\n\nAdrénaline **1 mg**\n\n- Dilution\n    - 10 mL\n\n| Drogue |\n|--------|\n| Adré   |');
+   eq('A1527 : un vrai gras autour d’un paragraphe reste du gras',H('<b><p>Dose, puis relais.</p></b><p>x</p>'),'**Dose, puis relais.**\n\nx');
+   {const g=h=>H(h).split('\n').map(l=>l.split('|').slice(1,-1).map(c=>c.trim()));
+    eq('A1527 : case fusionnée en hauteur, la dose reste sous son intitulé',g('<table><tr><th>Drogue</th><th>Âge</th><th>Dose</th></tr><tr><td rowspan="2">Adrénaline</td><td>Adulte</td><td>1 mg</td></tr><tr><td>Enfant</td><td>10 µg/kg</td></tr></table>')[3],['','Enfant','10 µg/kg']);
+    eq('A1527 : case fusionnée en largeur',g('<table><tr><th>A</th><th>B</th><th>C</th></tr><tr><td colspan="2">x</td><td>y</td></tr></table>')[2],['x','','y']);
+    eq('A1527 : paragraphes et liste d’une case, une ligne chacun',g('<table><tr><td>D</td><td>E</td></tr><tr><td><p>1 mg</p><p>IV</p></td><td><ul><li>u</li><li>v</li></ul></td></tr></table>')[2],['1 mg<br>IV','- u<br>- v']);}
+   eq('A1527 : liste à trois niveaux, numéro de départ, deux paragraphes dans une puce',[H('<ul><li>a<ul><li>b<ul><li>c</li></ul></li></ul></li></ul>'),H('<ol start="3"><li>c</li><li>d</li></ol>'),H('<ul><li><p>a</p><p>b</p></li></ul>')],['- a\n    - b\n        - c','3. c\n4. d','- a\n    b']);
+   eq('A1527 : un exposant garde la valeur, « 1er » et l’indice restent du texte',[H('<p>50 × 10<sup>9</sup>/L, 10<sup>-3</sup></p>'),H('<p>1<sup>er</sup> SpO<sub>2</sub></p>')],['50 × 10⁹/L, 10⁻³','1er SpO2']);
+   eq('A1527 : barré, lien à parenthèses, citation sur deux lignes',[H('<p>Dose : <s>2 mg</s> 1 mg</p>'),H('<p><a href="https://a.fr/x_(y)">l</a></p>'),H('<blockquote><p>un</p><p>deux</p></blockquote>')],['Dose : ~~2 mg~~ 1 mg','[l](https://a.fr/x_%28y%29)','> un\n> deux']);}
+
   group('mini-Markdown — éditeur : relecture de l\'écriture, coloration (v5.44)');
   { const L=A.mdLint('Adrénaline .5 mg IM\nInsuline 10 U\nDose 5,0 mg puis 1,50 mg\nFentanyl 50 ug\nNaCl 10 cc\nOK : 0,5 mg · 10 mg · 5 UI · 2,05 mL · `.5 mg`',[]);
     const d=L.filter(x=>x.k==='dose').map(x=>x.was+'→'+x.fix);

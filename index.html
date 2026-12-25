@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-n8gcfy0ASZ8xlcE6HHzfPi/XLruODuL2/GQn3UoN1Vk='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-wI7amdLO3oZHImOPIMBx7QQhGPuMZrk257iqVbxPgJE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -13741,7 +13741,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.64.7';
+const APP_VERSION='6.64.8';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14606,7 +14606,12 @@ const MD_CODE_RX=/(`[^`\n]+`)/;                    // `code` en ligne (segment p
    `mailto:` admis (formes strictes ; l'export PDF les admettait déjà, `PDF_URL_OK`) ; tout autre protocole reste du
    texte. Toujours `esc()` d'abord. */
 const MD_TEL_RX=/^tel:\+?[0-9][0-9.\-]{1,24}$/i,MD_MAILTO_RX=/^mailto:[A-Za-z0-9._%+\-]{1,64}@[A-Za-z0-9.\-]{1,190}$/i;
+/* A1525 — UNE LIGNE SE LIT JUSQU'AU BOUT : `mdInline` coupait à 4 000 caractères, sans un mot (un paragraphe, une puce, une
+   ligne d'encadré, une case de tableau collés d'un seul tenant), alors que l'éditeur annonce 50 000 (A754). La borne est
+   celle du texte. Une seule entrée coûtait cher une fois la coupe retirée : des dizaines de milliers d'astérisques à la
+   suite (2,1 s) — une suite de 64 ou plus, dans une ligne de plus de 4 000 caractères, n'est pas de l'emphase. */
 function mdEmph(x){
+  if(x.length>4000&&/\*{64}/.test(x))return x;
   x=x.replace(MD_B4_RX,'<b>$1</b>').replace(MD_B4O_RX,'<b>$1$2</b>').replace(MD_B4F_RX,'$1<b>$2$3</b>');
   x=x.replace(MD_BI_RX,'<b><i>$1</i></b>');
   x=x.replace(MD_BOLD_RX,'<b>$1</b>');
@@ -14616,7 +14621,7 @@ function mdEmph(x){
   // sans mentir sur le code couleur (dans cette app, rouge et ambre ont un sens vital). Syntaxe
   // répandue (Obsidian, Typora, pandoc) ; un lecteur qui l'ignore affiche « ==texte== » en clair.
   return x.replace(MD_MARK_RX,'<mark class="md-mk">$1</mark>');}
-function mdInline(s){const h=esc(sstr(s,4000)).replace(/\u0000/g,'');const L=[];
+function mdInline(s){const h=esc(sstr(s,MD_MAX_CHARS)).replace(/\u0000/g,'');const L=[];
   const jeton=html=>'\u0000'+(L.push(html)-1)+'\u0000';
   // Le texte (déjà échappé) est découpé autour des segments `code` : AUCUN balisage n'est
   // interprété à l'intérieur (un lien ou ** dans du code reste littéral, comme en Markdown).
@@ -14649,6 +14654,10 @@ function mdBlocks(src){
   const flushQuote=()=>{if(quote){out.push(quote);quote=null;}};
   const flushAll=()=>{flushPara();flushList();flushQuote();};
   // Item de liste : la sémantique « [ ] »/« [x] » vit dans mdTask (une seule source, v4.5.4).
+  /* A1525 — UNE LISTE NUMÉROTÉE COMMENCE AU NUMÉRO ÉCRIT : une liste reprise à « 3. » après un paragraphe s'affichait 1, 2
+     (`<ol>` sans `start`) — le texte citait « l'étape 3 », l'écran en montrait une autre. Champ ADDITIF `de`, seulement s'il
+     ne vaut pas 1 ; les numéros suivants se déduisent, comme avant. */
+  const olDe=(L,n)=>{if(n!=null&&+n!==1)L.de=+n;return L;};
   const listItem=t=>{const tk=mdTask(t);return tk?{text:tk.text,sub:null,task:{done:tk.done}}:{text:t,sub:null,task:null};};
   /* A642 — UNE IMAGE VIT DANS L'ÉLÉMENT DE LISTE QU'ELLE ILLUSTRE (planche « Images dans les listes », forme A retenue
      par l'auteur). Une ligne image SEULE et INDENTÉE, sous une liste ouverte, appartient au dernier élément dont le
@@ -14704,10 +14713,10 @@ function mdBlocks(src){
        sa propre indentation (la profondeur d'avant l'image n'est pas rejouée : il n'y a plus de parent). */
     if((m=l.match(/^(\s*)(?:[-*]|(\d{1,3})[.)])\s+(.*)$/))&&(m[1].length===0||list||!para.length)){flushPara();flushQuote();
       const ind=m[1].length,st=m[2]?'ol':'ul';
-      if(!list||(ind===0&&list.t!==st)){flushList();list={t:st,items:[],ln:i};lstk=[{ind,lst:list}];}
+      if(!list||(ind===0&&list.t!==st)){flushList();list={t:st,items:[],ln:i};olDe(list,m[2]);lstk=[{ind,lst:list}];}
       let top=lstk[lstk.length-1];
       if(ind>top.ind&&top.lst.items.length&&lstk.length<MD_MAX_DEPTH){const last=top.lst.items[top.lst.items.length-1];
-        if(!last.sub)last.sub={t:st,items:[]};lstk.push(top={ind,lst:last.sub});}
+        if(!last.sub)last.sub=olDe({t:st,items:[]},m[2]);lstk.push(top={ind,lst:last.sub});}
       else while(lstk.length>1&&ind<top.ind){lstk.pop();top=lstk[lstk.length-1];}
       top.lst.items.push(listItem(m[3]));lastImg=false;continue;}
     /* A1241 — UN ÉLÉMENT DE LISTE CONTINUE À LA LIGNE (demande de l'auteur : une puce suivie de lignes « → … » qui lui
@@ -14725,6 +14734,7 @@ function mdBlocks(src){
 const calloutIcon=k=>k==='crit'?uiIcon('warn',14):(k==='vig'?'<span class="mc-g" aria-hidden="true">'+pic('tri')+'</span>':(k==='ok'?uiIcon('check',13,{sw:3}):uiIcon('info',13)));
 // Échelles d'image : jeu FERMÉ (une classe, jamais un nombre interpolé dans un style).
 const MD_SCALES=[25,33,50,66,75,100];
+const olAt=l=>l.t==='ol'&&l.de!=null?' start="'+(l.de|0)+'"':'';   // A1525 : le premier numéro, un entier
 const MD_QLI_RX=/^\s*(?:[-*]|\d{1,3}[.)])\s+\S/;   // A726 : une ligne d'encadré qui ouvre un élément de liste
 /* A727 — classe de PROPORTION d'une image (largeur ÷ hauteur), jeu FERMÉ : la lecture y plafonne la largeur pour que
    l'image tienne en hauteur à l'écran. Jamais un nombre en style (même règle que `MD_SC`). */
@@ -14777,7 +14787,7 @@ function mdRender(src,ctx){ctx=ctx||{};
     // A783 : ses dimensions connues, la boîte a sa proportion (`vidSzHtml`) — avant comme après l'arrivée de la vidéo.
     const dm=(v.w|0)>0&&(v.h|0)>0;
     return '<figure class="md-fig md-vfig'+sz(cls,v.scale,w,al)+'" data-vid="'+esc(id)+'" data-vmime="'+esc(v.mime)+'" data-vsize="'+(v.size|0)+'"'+(dm?' data-vdw="'+(v.w|0)+'" data-vdh="'+(v.h|0)+'"':'')+'><div class="md-vbox'+(dm?' vd':'')+'">'+(dm?vidSzHtml(v.w,v.h):'')+''+(vidPosterHtml(v)||'<span class="md-vph">'+uiIcon('play',20)+'<span>Vidéo</span></span>')+'</div>'+(cap?'<figcaption>'+esc(cap)+'</figcaption>':'')+'</figure>';};
-  const subHtml=it=>it.sub?'<'+it.sub.t+' class="md-'+it.sub.t+'">'+it.sub.items.map(x=>li(x)).join('')+'</'+it.sub.t+'>':'';
+  const subHtml=it=>it.sub?'<'+it.sub.t+' class="md-'+it.sub.t+'"'+olAt(it.sub)+'>'+it.sub.items.map(x=>li(x)).join('')+'</'+it.sub.t+'>':'';
   const li=it=>typeof it==='string'?'<li>'+mdInline(it)+'</li>':it.task
     ?'<li class="md-task'+(it.task.done?' done':'')+'" data-task="'+(tk++)+'"><span class="md-tkbox" aria-hidden="true">'+uiIcon('check',13,{sw:3})+'</span><span class="md-tktxt">'+mdLiInline(it.text)+imgsHtml(it)+subHtml(it)+'</span></li>'
     :'<li>'+mdLiInline(it.text)+imgsHtml(it)+subHtml(it)+'</li>';
@@ -14792,13 +14802,13 @@ function mdRender(src,ctx){ctx=ctx||{};
      autre bloc (titre, tableau, code, image seule, filet, citation), il garde le rendu en ligne d'avant, à l'octet.
      Une tâche n'y est PAS cochable (le compteur `data-task` suit l'ordre du document) : son marqueur reste écrit. */
   const qLi=it=>'<li>'+mdLiInline((it.task?(it.task.done?'[x] ':'[ ] '):'')+it.text)+imgsHtml(it)
-    +(it.sub?'<'+it.sub.t+' class="md-'+it.sub.t+'">'+it.sub.items.map(qLi).join('')+'</'+it.sub.t+'>':'')+'</li>';
+    +(it.sub?'<'+it.sub.t+' class="md-'+it.sub.t+'"'+olAt(it.sub)+'>'+it.sub.items.map(qLi).join('')+'</'+it.sub.t+'>':'')+'</li>';
   const qBody=L=>{const plat=()=>L.map(mdInline).join('<br>');
     if(!L.some(l=>MD_QLI_RX.test(l)))return plat();
     const B=mdBlocks(L.join('\n'));
     if(!B.length||B.some(x=>x.t!=='p'&&x.t!=='ul'&&x.t!=='ol'))return plat();
     return B.map(x=>x.t==='p'?'<p class="md-p">'+x.lines.map(mdInline).join('<br>')+'</p>'
-      :'<'+x.t+' class="md-'+x.t+'">'+x.items.map(qLi).join('')+'</'+x.t+'>').join('');};
+      :'<'+x.t+' class="md-'+x.t+'"'+olAt(x)+'>'+x.items.map(qLi).join('')+'</'+x.t+'>').join('');};
   // ctx.ln (aperçus de l'éditeur) : chaque bloc dit sa ligne source (`data-ln`, entier).
   const lnAt=(h,b)=>ctx.ln&&h?h.replace(/^<([a-z0-9]+)/,'<$1 data-ln="'+(b.ln|0)+'"'):h;
   return mdBlocks(src).map(b=>lnAt((()=>{
@@ -14835,7 +14845,7 @@ function mdRender(src,ctx){ctx=ctx||{};
     if(b.t==='h2')return '<h2 class="md-h2">'+mdInline(b.text)+'</h2>';
     if(b.t==='h3')return '<h3 class="md-h3">'+mdInline(b.text)+'</h3>';
     if(b.t==='ul')return '<ul class="md-ul">'+b.items.map(li).join('')+'</ul>';
-    if(b.t==='ol')return '<ol class="md-ol">'+b.items.map(li).join('')+'</ol>';
+    if(b.t==='ol')return '<ol class="md-ol"'+olAt(b)+'>'+b.items.map(li).join('')+'</ol>';
     if(b.t==='q'){const k=MD_CALL_LBL[b.kind]?b.kind:'';   // registre = jeu FERMÉ (jamais du texte libre)
       const body=qBody(b.lines);
       if(!k)return '<blockquote class="md-q">'+body+'</blockquote>';
@@ -14987,7 +14997,11 @@ function mdFoldReveal(el,id){
     const h=n.previousElementSibling;
     if(h&&h._sec===n)mdFoldToggle(h,id);else n.hidden=false;}}
 // Texte brut pour la recherche plein texte (retire le balisage, garde légendes et libellés de liens).
+/* A1526 : une image (ou une vidéo) dans une case de tableau ne laisse que sa légende — « ![](img:…) » entrait dans l'index de
+   recherche, dans l'extrait et dans ce qu'« Apprendre » cite. */
+const MD_MED_G=new RegExp(MD_CELL_IMG_IN.source.replace('!\\[[^\\]]{0,300}\\]','!\\[([^\\]]{0,300})\\]'),'g');
 function mdStrip(src){return sstr(src,MD_MAX_CHARS).split('\n').map(l=>l
+    .replace(MD_MED_G,'$1')
     .replace(/^```.*$/,'').replace(/^(---+|\*\*\*+)\s*$/,'')
     // Tableaux : la ligne de séparation disparaît, les cellules deviennent du texte séparé par
     // des espaces (sinon l'index de recherche se remplirait de pipes et de tirets). mdCells
@@ -16059,7 +16073,9 @@ function ficheSnipPlus(f){const p=[],arr=v=>Array.isArray(v)?v:[];
   arr(f.docs).forEach(a=>p.push(a&&a.name));
   arr(f.images).forEach(g=>p.push(g&&g.caption));
   return p.filter(v=>typeof v==='string'&&v);}
-function protoSnipParts(p){return [p.code,...mdStrip(p.body||'').split(/\n+/),...(p.docs||[]).map(a=>a.name),...(p.sources||[]),...(Array.isArray(p.images)?p.images:[]).map(g=>g&&g.caption)];}
+/* A1526 : LIGNE À LIGNE — `mdStrip` d'un texte entier recolle ses lignes, donc l'extrait n'avait qu'une « ligne », le texte
+   entier, et montrait le premier mot trouvé au lieu de la ligne qui répond le mieux (A737). */
+function protoSnipParts(p){return [p.code,...String(p.body||'').split('\n').map(mdStrip),...(p.docs||[]).map(a=>a.name),...(p.sources||[]),...(Array.isArray(p.images)?p.images:[]).map(g=>g&&g.caption)];}
 
 /* ═══ CHERCHER DANS LES DOCUMENTS PDF — UN INDEX INVERSÉ (v5.2.0) ═════════════════════════════
  * Pas de texte conservé (la « photocopie greppée » a été refusée par l'auteur) : DICTIONNAIRE
@@ -29732,27 +29748,67 @@ function mdMedMenu(trig,p,kind,title,ctx,onRefs,multi){const vid=kind==='vid',L=
    ni ne s'exécute) et `mdFromPlain` (texte d'un PDF : puces littérales, tabulations, lignes coupées).
    Ils comptent ce qu'ils ont reconnu (`N`) ; la couleur n'est jamais reprise (elle a un sens ici). */
 const MD_PASTE_BUL=/^[\s ]*[•·▪◦‣●○■□–—§][\s ]+/;   // picto-texte : puces de texte COLLÉ, reconnues pour être retirées (A1414)
+/* A1527 — CE QU'ON COLLE NE SE PERD PAS ET NE CHANGE PAS DE COLONNE. Chaque défaut est mesuré au lot v6.64.8. `olDeb` : le
+   premier numéro d'une liste (`start`), 1 sinon — l'import HTML de Notion le lit aussi. */
+const MD_SUP=Object.freeze({__proto__:null,'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','−':'⁻','–':'⁻'});
+const olDeb=el=>{const v=parseInt(el.tagName==='OL'?el.getAttribute('start'):'',10);return v>=0&&v<1000?v:1;};
 function mdFromHtml(html){const doc=new DOMParser().parseFromString(String(html||''),'text/html'),N={h:0,li:0,tbl:0,b:0,col:0,join:0};
   doc.querySelectorAll('script,style,template,head,img,svg,video,audio,iframe,object,embed').forEach(x=>x.remove());
   const st=el=>el.getAttribute('style')||'';
-  const bold=el=>/^(B|STRONG)$/.test(el.tagName)||/font-weight\s*:\s*(bold|[6-9]00)/i.test(st(el));
-  const ital=el=>/^(I|EM)$/.test(el.tagName)||/font-style\s*:\s*italic/i.test(st(el));
+  /* A1527 : une graisse ou un style ÉCRITS l'emportent sur la balise — Google Docs enveloppe tout ce qu'on copie dans
+     `<b style="font-weight:normal">` : le document entier devenait un seul paragraphe en gras, listes et tableaux perdus. */
+  const css=(el,k)=>{const m=new RegExp('(?:^|;)\\s*'+k+'\\s*:\\s*([^;]+)','i').exec(st(el));return m?m[1].trim().toLowerCase():'';};
+  const bold=el=>{const w=css(el,'font-weight');return /^(bold|[6-9]00)/.test(w)||(/^(B|STRONG)$/.test(el.tagName)&&!/^(normal|lighter|[1-5]00)/.test(w));};
+  const ital=el=>{const w=css(el,'font-style');return /^italic/.test(w)||(/^(I|EM)$/.test(el.tagName)&&!/^normal/.test(w));};
+  const barre=el=>/^(S|DEL|STRIKE)$/.test(el.tagName)||/line-through/.test(css(el,'text-decoration')+css(el,'text-decoration-line'));
   const colored=el=>{const m=/(?:^|;)\s*color\s*:\s*([^;]+)/i.exec(st(el)),c=((m&&m[1])||el.getAttribute('color')||'').trim().toLowerCase();
     return !!c&&!/^(black|#000(000)?|inherit|initial|windowtext|auto|currentcolor|rgb\(0,\s*0,\s*0\))$/.test(c);};
-  const inl=n=>{let o='';n.childNodes.forEach(c=>{
-    if(c.nodeType===3){o+=c.nodeValue.replace(/[\s ]+/g,' ');return;}
-    if(c.nodeType!==1||/^(UL|OL|TABLE)$/.test(c.tagName))return;
-    if(c.tagName==='BR'){o+='\n';return;}
-    let x=inl(c);if(colored(c)&&x.trim())N.col++;
+  // Une marque d'emphase ne traverse jamais un retour à la ligne : chaque ligne porte la sienne.
+  const marque=(x,m,deja)=>x.split('\n').map(l=>{const t=l.trim();return t&&!deja.test(t)?l.match(/^\s*/)[0]+m+t+m+l.match(/\s*$/)[0]:l;}).join('\n');
+  /* `li` : le texte d'un élément de liste, sans ses sous-listes (`liste` les écrit). Partout ailleurs, un bloc rencontré
+     dans du texte en ligne est sur sa propre ligne, et une liste ou un tableau y rendent leurs lignes : deux paragraphes
+     d'une case se collaient (« 1 mgIV »), une liste de case disparaissait. */
+  const inl=(n,li)=>{let o='';n.childNodes.forEach(c=>{
+    if(c.nodeType===3){o+=c.nodeValue.replace(/[\s ]+/g,' ');return;}
+    if(c.nodeType!==1)return;const T=c.tagName;
+    if(T==='UL'||T==='OL'){if(!li)o+='\n'+liste(c,0).join('\n')+'\n';return;}
+    if(T==='TABLE'){o+='\n'+grille(c).map(r=>r.map(x=>x.replace(/\s*\n\s*/g,' ')).join(' | ')).join('\n')+'\n';return;}
+    if(T==='BR'){o+='\n';return;}
+    let x=inl(c,li);if(colored(c)&&x.trim())N.col++;
     const core=x.trim(),pre=x.match(/^\s*/)[0],post=x.match(/\s*$/)[0];
-    if(core&&c.tagName==='A'&&/^https:\/\//i.test(c.getAttribute('href')||''))x=pre+'['+core.replace(/[[\]]/g,'')+']('+c.getAttribute('href').replace(/[\s()]/g,'')+')'+post;
-    else if(core&&bold(c)&&!/^\*\*[\s\S]*\*\*$/.test(core)){x=pre+'**'+core+'**'+post;N.b++;}
-    else if(core&&ital(c)&&!/^\*[\s\S]*\*$/.test(core))x=pre+'*'+core+'*'+post;
-    o+=x;});return o;};
-  const out=[],BLK='p,div,ul,ol,table,h1,h2,h3,h4,h5,h6,blockquote,pre,hr,li',
-    isBlk=c=>c.nodeType===1&&/^(P|DIV|H[1-6]|UL|OL|TABLE|HR|PRE|BLOCKQUOTE|LI|SECTION|ARTICLE|HEADER|FOOTER|MAIN|ASIDE|NAV|FIGURE|DL|DT|DD)$/.test(c.tagName);
+    /* Un exposant change la valeur s'il disparaît (« 10⁹/L » se lisait « 109/L ») : écrit en caractères Unicode quand il
+       n'est fait que de chiffres et de signes ; « 1er » reste du texte. L'indice reste du texte : la recherche ne replie
+       pas « ₂ », « SpO2 » ne se trouverait plus. */
+    if(core&&(T==='SUP'||css(c,'vertical-align')==='super')&&/^[0-9+\-−–]+$/.test(core))x=pre+core.replace(/./g,k=>MD_SUP[k])+post;
+    else if(core&&T==='A'&&/^https:\/\//i.test(c.getAttribute('href')||''))x=pre+'['+core.replace(/[[\]]/g,'').replace(/\s+/g,' ')+']('+c.getAttribute('href').replace(/\s/g,'').replace(/\(/g,'%28').replace(/\)/g,'%29')+')'+post;
+    else{if(core&&barre(c))x=marque(x,'~~',/^~~.*~~$/);
+      if(core&&bold(c)){const y=marque(x,'**',/^\*\*.*\*\*$/);if(y!==x){x=y;N.b++;}}
+      else if(core&&ital(c))x=marque(x,'*',/^\*.*\*$/);}
+    o+=isBlk(c)?'\n'+x+'\n':x;});return o;};
+  const isBlk=c=>c.nodeType===1&&/^(P|DIV|H[1-6]|UL|OL|TABLE|HR|PRE|BLOCKQUOTE|LI|SECTION|ARTICLE|HEADER|FOOTER|MAIN|ASIDE|NAV|FIGURE|DL|DT|DD)$/.test(c.tagName);
+  const lignes=x=>x.split('\n').map(l=>l.replace(/\s+$/,'')).filter(l=>l.trim());
+  /* Une liste → ses lignes, au niveau réel (4 espaces par niveau, A809 ; jusqu'à MD_MAX_DEPTH, A607 — deux avant), numérotée
+     depuis `start`. Une sous-liste posée DIRECTEMENT dans la liste (Google Docs, Word) en est une aussi : elle disparaissait. */
+  const liste=(el,d)=>{const R=[],pad='    '.repeat(Math.min(d,MD_MAX_DEPTH-1)),ol=el.tagName==='OL';let k=olDeb(el)-1;
+    [...el.children].forEach(li=>{
+      if(/^(UL|OL)$/.test(li.tagName)){R.push(...liste(li,d+1));return;}
+      const L=lignes(inl(li,true)).map(l=>l.trim());if(li.tagName!=='LI'&&!L.length)return;
+      R.push(pad+(ol?(++k)+'. ':'- ')+(L[0]||''),...L.slice(1).map(l=>pad+'    '+l));N.li++;   // la suite : A1241
+      [...li.querySelectorAll('ul,ol')].filter(x=>x.parentElement.closest('ul,ol')===el&&(x.parentElement.closest('table')||null)===(el.closest('table')||null)).forEach(x=>R.push(...liste(x,d+1)));});
+    return R;};
+  /* Un tableau → sa grille : une case fusionnée garde sa valeur en haut à gauche, les cases qu'elle couvre restent VIDES. Avant,
+     elles manquaient et la suite de la ligne glissait d'une colonne — une dose sous le mauvais intitulé. */
+  const grille=t=>{const G=[],TR=[...t.querySelectorAll('tr')].filter(r=>r.closest('table')===t);
+    TR.forEach((tr,i)=>{let j=0;const r=G[i]=G[i]||[];
+      [...tr.children].filter(x=>/^T[DH]$/.test(x.tagName)).forEach(x=>{while(r[j]!==undefined)j++;
+        const v=lignes(inl(x)).map(l=>/^\s*(?:-|\d{1,3}\.) /.test(l)?l.replace(/^ +/,e=>'&nbsp;'.repeat(e.length)):l.trim()).join('\n'),
+          cs=Math.min(Math.max(1,x.colSpan|0),MD_MAX_TCOLS),rs=Math.min(x.rowSpan===0?TR.length:Math.max(1,x.rowSpan|0),TR.length-i);
+        for(let a=0;a<rs;a++){const q=G[i+a]=G[i+a]||[];for(let b=0;b<cs;b++)q[j+b]=a||b?'':v;}
+        j+=cs;});});
+    return G.map(r=>Array.from(r,x=>x===undefined?'':x));};
+  const out=[],BLK='p,div,ul,ol,table,h1,h2,h3,h4,h5,h6,blockquote,pre,hr,li';let gras=0;
   // Un paragraphe : puce de Word, numéro, intertitre en gras, ou texte.
-  const para=c=>{let t=inl(c).replace(/[ \t]*\n[ \t]*/g,'\n').trim();if(!t)return;
+  const para=c=>{let t=inl(c);if(gras)t=marque(t,'**',/\*\*/);t=lignes(t).map(l=>l.trim()).join('\n');if(!t)return;
     // Word écrit ses puces comme des paragraphes (« · » en police Symbol, « o » au 2ᵉ niveau, style mso-list).
     const ms=/mso-list:[^;]*?level(\d)/i.exec(st(c)),lv=ms&&+ms[1]>1?'    ':'';   // A809 : 4 espaces par niveau
     if(MD_PASTE_BUL.test(t)||(ms&&!/^\d{1,3}[.)]\s/.test(t))){out.push(lv+'- '+t.replace(MD_PASTE_BUL,'').replace(ms?/^o[\s\u00a0]+/:/$^/,''));N.li++;return;}
@@ -29763,19 +29819,21 @@ function mdFromHtml(html){const doc=new DOMParser().parseFromString(String(html|
   // Le texte et les éléments EN LIGNE consécutifs forment un paragraphe (fragment copié d'une page).
   const blk=(n,depth)=>{let run=null;const flush=()=>{if(run){para(run);run=null;}};
    n.childNodes.forEach(c=>{
+    // Un élément EN LIGNE qui contient des blocs (l'enveloppe de Google Docs) : on lit ses blocs.
+    if(!isBlk(c)&&c.nodeType===1&&c.tagName!=='A'&&c.querySelector(BLK)){flush();const g=bold(c);if(g){gras++;N.b++;}blk(c,depth);if(g)gras--;return;}
     if(!isBlk(c)){if(c.nodeType===3||c.nodeType===1){(run=run||doc.createElement('p')).appendChild(c.cloneNode(true));}return;}
     flush();const T=c.tagName;
-    if(/^H[1-6]$/.test(T)){const t=inl(c).replace(/\*\*/g,'').trim();if(t){out.push('','#'.repeat(Math.min(3,+T[1]))+' '+t,'');N.h++;}return;}
-    if(T==='UL'||T==='OL'){let k=0;[...c.children].forEach(li=>{if(li.tagName!=='LI')return;
-        out.push('    '.repeat(Math.min(depth,1))+(T==='OL'?(++k)+'. ':'- ')+inl(li).replace(/\s*\n\s*/g,' ').trim());N.li++;
-        [...li.children].filter(x=>/^(UL|OL)$/.test(x.tagName)).forEach(x=>blk({childNodes:[x]},depth+1));});
-      if(!depth)out.push('');return;}
-    if(T==='TABLE'){const rows=[...c.querySelectorAll('tr')].map(tr=>[...tr.children].filter(x=>/^T[DH]$/.test(x.tagName)).map(x=>inl(x).replace(/\s+/g,' ').trim()));
+    if(/^H[1-6]$/.test(T)){const t=inl(c).replace(/\*\*/g,'').replace(/\s+/g,' ').trim();if(t){out.push('','#'.repeat(Math.min(3,+T[1]))+' '+t,'');N.h++;}return;}
+    if(T==='UL'||T==='OL'){out.push(...liste(c,depth));if(!depth)out.push('');return;}
+    if(T==='TABLE'){const rows=grille(c);
       if(rows.length&&rows[0].length){N.tbl++;const k=Math.min(MD_MAX_TCOLS,Math.max(...rows.map(r=>r.length)));
         out.push('',mdTableMd({head:mdFit(rows[0],k),align:[],rows:rows.slice(1).map(r=>mdFit(r,k))}),'');}return;}
     if(T==='HR'){out.push('','---','');return;}
     if(T==='PRE'){out.push('```',...c.textContent.split('\n'),'```','');return;}
-    if(T==='BLOCKQUOTE'){inl(c).split('\n').forEach(l=>{if(l.trim())out.push('> '+l.trim());});out.push('');return;}
+    // Une citation garde ses lignes et ses listes (A726) ; un tableau ou du code n'y vivent pas : ils en sortent.
+    if(T==='BLOCKQUOTE'){if(c.querySelector('table,pre')){blk(c,depth);return;}
+      const n0=out.length;blk(c,0);const q=out.splice(n0).join('\n').split('\n').filter(l=>l.trim());
+      out.push(...q.map(l=>'> '+l.replace(/^#{1,3} (.*)$/,'**$1**')),'');return;}
     if(c.querySelector(BLK)){blk(c,depth);return;}
     para(c);});
    flush();};
@@ -46443,7 +46501,7 @@ function notionHtml(doc,dir,ids,vids){ids=ids||Object.create(null);vids=vids||Ob
   const estMedia=n=>{const t=tag(n);if(t==='img')return true;if(t!=='figure'&&!(t==='div'&&cls(n,'source')))return false;   // une <div> ordinaire n'est jamais « un média » : elle peut porter du texte
     return !!n.querySelector('img[src]')||[...n.querySelectorAll('a[href],video[src],source[src]')].some(a=>NOTION_VID.test(String(a.getAttribute('href')||a.getAttribute('src')||'')));};
   const blank=()=>{if(out.length&&out[out.length-1]!=='')out.push('');};
-  const list=(el,lvl,depth)=>{let k=0;const ind='    '.repeat(lvl),ol=tag(el)==='ol',todo=cls(el,'to-do-list');   // A809 : 4 espaces par niveau, comme l'éditeur
+  const list=(el,lvl,depth)=>{let k=olDeb(el)-1;const ind='    '.repeat(lvl),ol=tag(el)==='ol',todo=cls(el,'to-do-list');   // A809 : 4 espaces par niveau, comme l'éditeur
     for(const li of el.children){if(tag(li)!=='li')continue;
       let txt='';const after=[];
       for(const c of li.childNodes){const t=tag(c);
