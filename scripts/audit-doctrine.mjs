@@ -22045,6 +22045,35 @@ await sec('A1524 · protocole : le texte à la largeur du cadre, la même en lec
   t('A1524 · le bloc ouvert garde la largeur du texte lu',Math.abs(on-lu.p)<=1,`${on} / ${lu.p}`);
   await page.close();
 });
+/* A1525-A1527 — LE TEXTE RÉDIGÉ : CE QU'ON COLLE, CE QU'ON LIT, CE QU'ON CHERCHE (chasse aux bugs du 25/12/2026). Un vrai
+   évènement `paste` dans l'éditeur, « Insérer la version mise en forme », puis la lecture et la recherche de l'accueil :
+   la dose reste sous sa colonne, la liste reprend à 3, la ligne longue va jusqu'au bout, l'extrait est la bonne ligne. */
+await sec('A1525-A1527 · protocole : collage, numérotation, ligne longue, extrait de recherche', async () => {
+  const page = await br.newPage({ viewport:{width:1280,height:900} });let pe=0;page.on('pageerror',()=>pe++);
+  await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil:'networkidle' });
+  await amorce(page);
+  await page.evaluate(async()=>{protocols.push(migrateProtocol({id:'pColle',title:'Collage',kind:'reference',body:'Une adrénaline sans rapport.\n\n'+'Remplissage du texte. '.repeat(300)+'FINLONGUE\n\nTexte'}));
+    openProtocolRead('pColle');await __acCalme(400);});
+  t('A1525 · en lecture, un paragraphe de 6 600 caractères va jusqu’au bout',await page.evaluate(()=>document.querySelector('.ref-main .md-body').textContent.includes('FINLONGUE')));
+  await page.evaluate(()=>document.getElementById('hdrEdit').click());await calme(page,900);
+  await page.evaluate(()=>{const b=[...document.querySelectorAll('.md-doc button, main button')].find(x=>x.textContent.trim()==='Markdown');if(b)b.click();});await calme(page,400);
+  const colle=await page.evaluate(async()=>{const ta=document.getElementById('p-body');if(!ta)return 'pas de champ';ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
+    const d=new DataTransfer();d.setData('text/plain','Traitement Drogue Âge Dose');d.setData('text/html','<b style="font-weight:normal" id="docs-internal-guid-1"><p>.</p><ol start="3"><li><p>Appeler</p></li><li><p>Masser</p></li></ol><table><tr><th>Drogue</th><th>Âge</th><th>Dose</th></tr><tr><td rowspan="2">Adrénaline</td><td>Adulte</td><td>1 mg</td></tr><tr><td>Enfant</td><td>adrénaline titrée 10 µg/kg</td></tr></table></b>');
+    ta.dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}));await __acCalme(400);
+    const ok=document.querySelector('[data-mdtw="ok"]');if(!ok)return 'pas de fenêtre';ok.click();await __acCalme(500);return 'ok';});
+  t('A1527 · le collage de Google Docs ouvre « Texte collé » et s’insère',colle==='ok',colle);
+  const lu=await page.evaluate(async()=>{const v=document.getElementById('p-body').value,x=protocols.find(q=>q.id==='pColle'),h=document.createElement('div');h.style.cssText='position:fixed;left:0;top:0;width:700px';h.className='md-body';
+    h.innerHTML=mdRender(v);document.body.appendChild(h);const T=h.querySelector('table'),o={start:(h.querySelector('ol')||{}).start,n:h.querySelectorAll('ol>li').length};
+    const col=e=>{const r=e.getBoundingClientRect();return Math.round(r.left);};
+    if(T){const tete=[...T.querySelectorAll('thead th')],der=[...T.querySelectorAll('tbody tr')].pop(),dose=[...der.children].find(c=>/µg/.test(c.textContent));o.dx=dose?col(dose)-col(tete[2]):null;}
+    h.remove();x.body=v;protocols[protocols.indexOf(x)]=migrateProtocol({...x,body:v});return o;});
+  t('A1525 · la liste reprise à 3 affiche 3',lu.start===3&&lu.n===2,JSON.stringify(lu));
+  t('A1527 · la dose de la case fusionnée est sous « Dose »',lu.dx===0,JSON.stringify(lu));
+  const sn=await page.evaluate(()=>{const p=protocols.find(q=>q.id==='pColle');const d=document.createElement('div');d.innerHTML=searchSnippet(protoSnipParts(p),'adrénaline titrée');return d.textContent;});
+  t('A1526 · l’extrait est la ligne qui porte les deux mots',/adrénaline titrée 10 µg\/kg/.test(sn),sn);
+  t('A1525-A1527 · aucune erreur de page',pe===0,String(pe));
+  await page.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 
