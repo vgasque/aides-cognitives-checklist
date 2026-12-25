@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-wI7amdLO3oZHImOPIMBx7QQhGPuMZrk257iqVbxPgJE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-AK3I9sQ5CmCXmwUHUDY5BmGhskP4KOq2zhwK/neCuEQ='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -13741,7 +13741,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.64.8';
+const APP_VERSION='6.65.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14578,13 +14578,26 @@ function mdCallout(line){const s=String(line==null?'':line);
   if(m){const k=MD_CALL[m[1]];if(k)return {kind:k,text:m[2]};}
   return {kind:'',text:s};}
 // Découpe une ligne de tableau en cellules. Gère le pipe échappé « \| » (sans regex ni sentinelle).
-function mdCells(line){const s=String(line==null?'':line).trim().replace(/^\|/,'').replace(/\|$/,'');
+function mdCellsAll(line){const s=String(line==null?'':line).trim().replace(/^\|/,'').replace(/\|$/,'');
   const out=[];let cur='';
   for(let i=0;i<s.length;i++){const c=s[i];
     if(c==='\\'&&s[i+1]==='|'){cur+='|';i++;continue;}
     if(c==='|'){out.push(cur.trim());cur='';continue;}
     cur+=c;}
-  out.push(cur.trim());return out.slice(0,MD_MAX_TCOLS);}
+  out.push(cur.trim());return out;}
+const mdCells=line=>mdCellsAll(line).slice(0,MD_MAX_TCOLS);
+/* A1528 — UN TABLEAU DE PLUS DE 12 COLONNES SE DIT (décision de l'auteur, 25/12/2026 : avertir, la borne reste). Les
+   colonnes en trop ne s'affichent pas : elles disparaissaient sans un mot. `mdTblLarges` rend {ln, n} par tableau trop
+   large, hors blocs de code ; `n` s'arrête à la dernière colonne REMPLIE (un tableur ajoute des colonnes vides : rien n'y
+   est perdu). `mdTblLargeTxt` est la phrase unique du collage, de l'atelier et de la grille. PURES (?__actest). */
+function mdTblLarges(body){const L=String(body==null?'':body).split('\n'),out=[];let code=false;
+  for(let i=0;i<L.length;i++){if(/^```/.test(L[i])){code=!code;continue;}
+    if(code||!MD_TROW.test(L[i])||L[i+1]==null||!MD_TSEP.test(L[i+1]))continue;
+    const H=mdCellsAll(L[i]).length;let n=0,j=i;
+    for(;j<L.length&&MD_TROW.test(L[j]);j++)if(H>MD_MAX_TCOLS&&j!==i+1){const c=mdCellsAll(L[j]);let k=Math.min(c.length,H);while(k>n&&!c[k-1])k--;n=Math.max(n,k);}
+    if(n>MD_MAX_TCOLS)out.push({ln:i,n});i=j-1;}
+  return out;}
+const mdTblLargeTxt=T=>!T.length?'':'△ '+(T.length>1?T.length+' tableaux de plus de '+MD_MAX_TCOLS+' colonnes':'tableau de '+T[0].n+' colonnes')+' : seules les '+MD_MAX_TCOLS+' premières s’affichent';
 /* A607 — L'EMPHASE IMBRIQUÉE (Notion, Obsidian) : « ***gras italique*** », un gras qui CONTIENT un italique
    (« **indications *systématiques* en AVP** ») et « ~~barré~~ ». Ordre : *** d'abord, puis le gras (qui admet des *
    isolés), puis l'italique — qui ne traverse JAMAIS une balise déjà posée (sauf un <b>…</b> entier) : un balisage
@@ -29414,7 +29427,8 @@ function mdTblOpen(ta,o){o=o||{};const [a,b]=selBounds(ta),t=mdTableAt(ta.value,
   const blank=!t&&a&&ta.value[a-1]!=='\n'?'\n\n':(!t&&a&&ta.value[a-2]!=='\n'?'\n':'');
   const g=t?(t.hh?[t.head].concat(t.rows):(t.rows.length?t.rows:[t.head])):[['Colonne','Colonne'],['','']];
   _mdTw={kind:'tbl',ta,from:t?t.from:a,to:t?t.to:b,pre:t?'':blank,edit:!!t,fr:0,fc:0,p:o.p||null,onEnd:o.onEnd||null,
-    g:g.length>1||!t||!t.hh?g:g.concat([g[0].map(()=>'')]),al:t?t.align:['',''],hh:t?t.hh:true,hc:t?t.hc:false,cw:t&&t.cw?t.cw.slice():null,cwOn:!!(t&&t.cw),undo:[],redo:[],typed:false};
+    g:g.length>1||!t||!t.hh?g:g.concat([g[0].map(()=>'')]),al:t?t.align:['',''],hh:t?t.hh:true,hc:t?t.hc:false,cw:t&&t.cw?t.cw.slice():null,cwOn:!!(t&&t.cw),undo:[],redo:[],typed:false,
+    large:t?(mdTblLarges(ta.value.slice(t.from,t.to))[0]||{n:0}).n:0};   // A1528
   _mdTw.snap0=mdTblSnap(_mdTw);   // A799 : l'état d'ouverture — « Modifier le Markdown » n'écrit que si la grille a changé
   mdToolOpen('Tableau',mdTblHtml(),mdTblFootHtml(),{hx:mdTblHxHtml(),cls:'mdt-tbl'});
   mdTblFit();mdTblThumbBind();mdTblCwBind();}
@@ -29474,7 +29488,7 @@ function mdTblHtml(){const w=_mdTw,{g,fr,fc,hh,hc}=w,n=g[0].length,R=g.length,P=
   /* A790 : des parts choisies, la grille d'édition prend les proportions de la lecture — jamais sous 112 px, pour qu'on puisse
      y écrire (la règle le dit, « min. ») ; au-delà, elle défile de côté. Sans parts : les largeurs de saisie (A777, A779). */
   const pistes=w.cw?w.cw.map(v=>'minmax(112px,'+v+'fr)').join(' '):'';
-  return `${mdTblToolHtml(w,vide)}<div class="mdg-scroll"><div class="mdg${n===1?' mdg-1':''}${pistes?' mdg-w':''}${hc&&n>1?' mdg-hc':''}" style="--mdg-n:${n};--mdg-n1:${Math.max(1,n-1)};--mdg-r:${R};--mdg-cols:${pistes||cw}${pistes?';--mdg-pc:'+pistes:''}"><span class="mdg-k" aria-hidden="true"></span>${tc}<span class="mdg-k" aria-hidden="true"></span>${rows}`
+  return `${w.large?`<div class="mdw-chips"><span class="mdw-chip warn">△ tableau de ${w.large} colonnes : la grille garde les ${MD_MAX_TCOLS} premières et retirera les autres du texte</span></div>`:''}${mdTblToolHtml(w,vide)}<div class="mdg-scroll"><div class="mdg${n===1?' mdg-1':''}${pistes?' mdg-w':''}${hc&&n>1?' mdg-hc':''}" style="--mdg-n:${n};--mdg-n1:${Math.max(1,n-1)};--mdg-r:${R};--mdg-cols:${pistes||cw}${pistes?';--mdg-pc:'+pistes:''}"><span class="mdg-k" aria-hidden="true"></span>${tc}<span class="mdg-k" aria-hidden="true"></span>${rows}`
       +`<button type="button" class="mdg-band mdg-bc" data-mdtw="cend" aria-label="Ajouter une colonne à droite"${n<MD_MAX_TCOLS?'':' disabled'}>${uiIcon('plus',14,{sw:2.6})}</button>`
       +`<button type="button" class="mdg-band mdg-br" data-mdtw="rend">${pic('plus',{sw:2.6})} Ligne</button></div></div>
     <div class="mdg-thumb" role="toolbar" aria-label="Case active">${mdTblThumbHtml()}</div>`;}
@@ -29802,7 +29816,7 @@ function mdFromHtml(html){const doc=new DOMParser().parseFromString(String(html|
     TR.forEach((tr,i)=>{let j=0;const r=G[i]=G[i]||[];
       [...tr.children].filter(x=>/^T[DH]$/.test(x.tagName)).forEach(x=>{while(r[j]!==undefined)j++;
         const v=lignes(inl(x)).map(l=>/^\s*(?:-|\d{1,3}\.) /.test(l)?l.replace(/^ +/,e=>'&nbsp;'.repeat(e.length)):l.trim()).join('\n'),
-          cs=Math.min(Math.max(1,x.colSpan|0),MD_MAX_TCOLS),rs=Math.min(x.rowSpan===0?TR.length:Math.max(1,x.rowSpan|0),TR.length-i);
+          cs=Math.min(Math.max(1,x.colSpan|0),100),rs=Math.min(x.rowSpan===0?TR.length:Math.max(1,x.rowSpan|0),TR.length-i);
         for(let a=0;a<rs;a++){const q=G[i+a]=G[i+a]||[];for(let b=0;b<cs;b++)q[j+b]=a||b?'':v;}
         j+=cs;});});
     return G.map(r=>Array.from(r,x=>x===undefined?'':x));};
@@ -29826,7 +29840,8 @@ function mdFromHtml(html){const doc=new DOMParser().parseFromString(String(html|
     if(/^H[1-6]$/.test(T)){const t=inl(c).replace(/\*\*/g,'').replace(/\s+/g,' ').trim();if(t){out.push('','#'.repeat(Math.min(3,+T[1]))+' '+t,'');N.h++;}return;}
     if(T==='UL'||T==='OL'){out.push(...liste(c,depth));if(!depth)out.push('');return;}
     if(T==='TABLE'){const rows=grille(c);
-      if(rows.length&&rows[0].length){N.tbl++;const k=Math.min(MD_MAX_TCOLS,Math.max(...rows.map(r=>r.length)));
+      if(rows.length&&rows[0].length){N.tbl++;let k=Math.max(...rows.map(r=>r.length));
+        while(k>MD_MAX_TCOLS&&rows.every(r=>!r[k-1]))k--;   // A1528 : toutes les colonnes remplies restent dans le texte
         out.push('',mdTableMd({head:mdFit(rows[0],k),align:[],rows:rows.slice(1).map(r=>mdFit(r,k))}),'');}return;}
     if(T==='HR'){out.push('','---','');return;}
     if(T==='PRE'){out.push('```',...c.textContent.split('\n'),'```','');return;}
@@ -29866,11 +29881,11 @@ function mdFromPaste(html,txt){let r=html&&/<(p|div|h[1-6]|li|table|b|strong|spa
   if(!r||!r.md)r=mdFromPlain(txt);
   const norm=x=>String(x||'').replace(/\s+/g,' ').trim();
   return r.md&&norm(r.md)!==norm(txt)?r:null;}
-function mdPasteOpen(ta,r,txt){const [a,b]=selBounds(ta),N=r.N,pl=(n,s,p)=>n+' '+(n>1?p:s);
+function mdPasteOpen(ta,r,txt){const [a,b]=selBounds(ta),N=r.N,large=mdTblLargeTxt(mdTblLarges(r.md)),pl=(n,s,p)=>n+' '+(n>1?p:s);
   const ok=[N.h&&pl(N.h,'titre','titres'),N.li&&pl(N.li,'puce','puces')+' → liste',N.tbl&&pl(N.tbl,'tableau','tableaux'),N.b>0&&'gras gardé',N.join&&pl(N.join,'ligne recollée','lignes recollées')].filter(Boolean);
   _mdTw={kind:'paste',ta,from:a,to:b,md:r.md,txt:String(txt||'')};
   mdToolOpen('Texte collé',`<p class="hint">La mise en forme a été reconnue. Rien n’est inséré avant votre choix.</p>
-    <div class="mdw-chips">${ok.map(x=>`<span class="mdw-chip">✓ ${esc(x)}</span>`).join('')}${N.col?`<span class="mdw-chip warn">△ couleur retirée — à poser en encadré</span>`:''}</div>
+    <div class="mdw-chips">${ok.map(x=>`<span class="mdw-chip">✓ ${esc(x)}</span>`).join('')}${N.col?`<span class="mdw-chip warn">△ couleur retirée — à poser en encadré</span>`:''}${large?`<span class="mdw-chip warn">${esc(large)}</span>`:''}</div>
     <div class="mdw-cmp"><div><p class="sub2">Ce qui a été collé</p><pre class="mdw-pre">${esc(_mdTw.txt)}</pre></div>
     <div><p class="sub2">Ce qui sera inséré</p><pre class="mdw-pre mdw-md">${esc(r.md)}</pre></div></div>`,
     `<button type="button" class="btn" data-mdtw="raw">Coller le texte brut</button><button type="button" class="btn primary" data-mdtw="ok" data-dlgdef data-dlgfocus>Insérer la version mise en forme</button>`);}
@@ -29964,6 +29979,7 @@ function mdTitreNiv(lines,ln,conv){const H=[];let code=false;
     if(H.some(h=>h.i>a&&h.i<z&&h!==P&&h.n===P.n&&cv(h)))return P.n;}
   return Math.min(P.n+1,3);}
 function mdLint(body,docs,conv){const out=[],ids=new Set((docs||[]).map(d=>d.id)),L=String(body||'').split('\n');
+  const large=new Map(mdTblLarges(body).map(x=>[x.ln,x.n]));   // A1528
   let off=0,code=false,lastH=0,cols=0;
   L.forEach((l,ln)=>{const o=off;off+=l.length+1;
     if(/^```/.test(l)){code=!code;return;}if(code)return;
@@ -29973,8 +29989,9 @@ function mdLint(body,docs,conv){const out=[],ids=new Set((docs||[]).map(d=>d.id)
       if(!ids.has(m[2]))add('link','Document lié introuvable','« '+m[1]+' » ne vise aucun document joint',m.index,m[0]);
     for(const m of t.matchAll(/\[([^\]\n]{0,200})\]\(https?:\/\/\)/g))add('link','Lien sans adresse','« '+m[1]+' » ne mène nulle part',m.index,m[0]);   // A1250
     if(MD_TROW.test(t)&&!MD_TSEP.test(t)){
-      if(L[ln+1]!=null&&MD_TSEP.test(L[ln+1]))cols=mdCells(t).length;
-      else if(cols){const n=mdCells(t).length;if(n!==cols)add('tbl','Ligne de tableau '+(n<cols?'incomplète':'trop longue'),n+' cellule'+(n>1?'s':'')+' pour '+cols+' colonnes',0,l);}}
+      if(L[ln+1]!=null&&MD_TSEP.test(L[ln+1])){cols=mdCellsAll(t).length;
+        if(large.has(ln))add('tcol','Tableau de '+large.get(ln)+' colonnes','seules les '+MD_MAX_TCOLS+' premières s’affichent : partagez-le en deux tableaux',0,l);}
+      else if(cols){const n=mdCellsAll(t).length;if(n!==cols)add('tbl','Ligne de tableau '+(n<cols?'incomplète':'trop longue'),n+' cellule'+(n>1?'s':'')+' pour '+cols+' colonnes',0,l);}}
     else if(!MD_TSEP.test(t))cols=0;
     const h=t.match(/^(#{1,3})\s/);
     if(h){const n=h[1].length;if(n===3&&lastH<2)add('struct','Sous-titre sans titre au-dessus','« ### » sous un « # » ou en tête : posez d’abord un « ## »',0,h[1]);lastH=n;}
@@ -30370,7 +30387,8 @@ function renderProtocolEdit(){
     f.addEventListener('paste',e=>{const cd=e.clipboardData,im=cd?mdPasteImgs(cd):[];
       if(im.length){e.preventDefault();act=f;pasteImgs(f,im);return;}   // A810
       const r=cd&&mdFromPaste(cd.getData('text/html'),cd.getData('text/plain'));
-      if(r){e.preventDefault();mdPasteOpen(f,r,cd.getData('text/plain'));}});
+      if(r){e.preventDefault();mdPasteOpen(f,r,cd.getData('text/plain'));}
+      else if(cd){const g=mdTblLargeTxt(mdTblLarges(cd.getData('text/plain')));if(g)toast(g+'. Partagez-le en deux tableaux.',9000);}});   // A1528 : du Markdown collé tel quel, sans fenêtre
     // Taper « ](att: » propose les documents joints (v5.44) : plus d'identifiant à recopier.
     f.addEventListener('input',e=>{if(/^insert/.test(e.inputType||'')&&(p.docs||[]).length&&/\]\(att:$/.test(f.value.slice(0,f.selectionStart)))
       mdDocMenu(main.querySelector('[data-mdmenu="ins"]'),p,f,true);});};
@@ -46715,7 +46733,7 @@ function impRowsOf(imp,sameSpace,src0){
     const av=brut(d),L=lotDe('p',i);
     const lg=(d&&typeof d.body==='string')?d.body.length:0;   // A754 : la longueur du FICHIER, avant que migrateProtocol ne coupe
     const o=imp.protocols[i]=migrateProtocol(d),m=jum(protocols,o.id,L);
-    rows.push(pose({key:'p:'+i,o,mien:m,fem:false,kind:'Protocole',notes:reviewNotesProto(o).length,dup:!!m,av,long:lg>MD_MAX_CHARS?lg:0,
+    rows.push(pose({key:'p:'+i,o,mien:m,fem:false,kind:'Protocole',notes:reviewNotesProto(o).length,dup:!!m,av,long:lg>MD_MAX_CHARS?lg:0,tcol:mdTblLargeTxt(mdTblLarges(o.body)),
       rel:m?impDupRel(av,m.updatedAt):''},o,L));});
   if(src0)impJumeaux(rows);
   return rows;}
@@ -46796,6 +46814,7 @@ function impRowHtml(r){
     +((o.videos||[]).length?`<span>${nb((o.videos||[]).length,'vidéo')}</span>`:'')   // A757
     // A754 : un texte plus long que le plafond est COUPÉ à l'import — la rangée le dit, en ambre, avant toute écriture.
     +(r.long?`<span class="imp-long">△ texte de ${mdNb(r.long)} caractères : coupé à ${mdNb(MD_MAX_CHARS)}</span>`:'')
+    +(r.tcol?`<span class="imp-long">${esc(r.tcol)}</span>`:'')   // A1528
     // A132 — sur une entité déjà présente seulement : ailleurs il n'y a rien à comparer, et un
     // bouton qui n'ouvrirait rien serait un bouton mort.
     +(r.dup?`<button type="button" class="imp-cmp" data-impcmp="${esc(r.key)}" aria-expanded="false">Comparer</button>`:'')
@@ -47159,7 +47178,7 @@ async function notionParse(u8){
    d'écrasement — même règle que « Dans » de l'atelier, A611), les images rejoignent celles du protocole sous son
    plafond, le titre n'est posé que s'il était vide. Plusieurs pages : chacune sous son titre (« # … »), dans l'ordre. */
 async function notionVerse(p,files,rerender){
-  let n=0,img=0,trop=0,manque=0,illis=0,refus=[],vidN=0,vidOut=0,vidNon=0,comp=0,lourd=0,abandon=0;
+  let n=0,img=0,trop=0,manque=0,illis=0,refus=[],vidN=0,vidOut=0,vidNon=0,comp=0,lourd=0,abandon=0;const larges=[];   // A1528
   for(const f of files){let u8;try{u8=new Uint8Array(await f.arrayBuffer());}catch(e){refus.push(upShortName(f.name));continue;}
     let r=null;try{r=await notionParse(u8);}catch(e){r=null;}
     if(!r||!r.protocols.length){refus.push(upShortName(f.name));continue;}
@@ -47186,13 +47205,13 @@ async function notionVerse(p,files,rerender){
       const ta=document.getElementById('p-body');
       if(ta&&state.pdraft===p){ta.selectionStart=ta.selectionEnd=ta.value.length;mdInsertAt(ta,(ta.value.trim()?(/\n\n$/.test(ta.value)?'':/\n$/.test(ta.value)?'\n':'\n\n'):'')+txt+'\n');}
       else{const cur=String(p.body||'').trim();p.body=cur?cur+'\n\n'+txt:txt;}
-      n++;}}
+      larges.push(...mdTblLarges(txt));n++;}}
   if(n)rerender();
   const m=(n?nb(n,'page')+' Notion ajoutée'+(n>1?'s':'')+' à la suite'+(img?' · '+nb(img,'image'):''):'')
     +(manque?' · '+manque+' image'+(manque>1?'s':'')+' absente'+(manque>1?'s':'')+' du fichier':'')+(illis?' · '+nb(illis,'image')+' illisible'+(illis>1?'s':''):'')+(comp?' · '+nb(comp,'image')+' compressée'+(comp>1?'s':''):'')+(lourd?' · △ '+lourd+' au-delà de '+IMG_MAX_MO+' Mo d’images':'')+(abandon?' · '+nb(abandon,'page')+' non versée'+(abandon>1?'s':''):'')+(trop?' · '+trop+' au-delà de '+MAX_IMG_PER_ENTITY+' images':'')
     +(vidN?' · '+nb(vidN,'vidéo'):'')+((vidOut+vidNon)?' · △ '+nb(vidOut+vidNon,'vidéo')+' non importée'+((vidOut+vidNon)>1?'s':''):'')   // A757
-    +(refus.length?(n?' · ':'⚠ ')+(refus.length>1?refus.length+' fichiers':'« '+refus[0]+' »')+' : pas une page Notion (.md, .html, ou .zip d’export Notion)':'');
-  if(m){toast(m+(n?' — ↶ pour annuler.':'.'),6000,true);announce(m);}}
+    +(larges.length?' · '+mdTblLargeTxt(larges):'')+(refus.length?(n?' · ':'⚠ ')+(refus.length>1?refus.length+' fichiers':'« '+refus[0]+' »')+' : pas une page Notion (.md, .html, ou .zip d’export Notion)':'');
+  if(m){toast(m+(n?' — ↶ pour annuler.':'.'),larges.length?9000:6000,true);announce(m);}}
 function readImportFile(file){
   const ia=importAiDraft;importAiDraft=false;   // A660 : lu une fois, à l'entrée — jamais hérité par l'import suivant
   return new Promise(fin=>{const r=new FileReader();
@@ -54854,7 +54873,7 @@ if(location.search.indexOf('__acdebug')>=0){
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
   window.__ac_test__={annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
-    mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
+    mdTblLarges,mdTblLargeTxt,mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     iaEchangesTxt,txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatLg,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,protoIaDemande,iaDemandeEcrire,protoRepLire,crtPct,iaEstimTok,iaDoutNorm,aideIaDemande,aideIaProtoMd,aideTexte,sanitizeAtr,protoSig,aideSrcEtat,aideSrcTexte,aideSrcLbl,aideSrvEnvoi,aideValeurs,revueDemande,revueParse,aideIaLire,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,
     kvStoreKey,SYNC_KV_KEY,restErrStatus,isPersoRepairCandidate,idbDead,explainSyncError,pullMissedIds,liveFicheCount,canReturnToAnon,fmt,stripBold,completionSpots,wrapText,buildFlowSVG,AI_PROMPT,relCandidatesFor,byTitle,mdCells,storageState,nfGuardTxt,mdCallout,MD_SCALES,cxAll,cxDetached,linkOf,blkReach,blkInLoop,loopExitStops,momentOf,momPass,wtTimerModel,wtCountModel,linkArmSnap,jalonProg,jalonCondLbl,cycleHint,cycleTxt,
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
