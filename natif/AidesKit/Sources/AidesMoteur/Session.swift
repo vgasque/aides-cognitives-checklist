@@ -18,15 +18,29 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
 
     /// Le chemin parcouru : chaque passage sur un bloc a son numéro de visite (`navSeq`), si bien
     /// qu'un bloc revu dans une boucle a des cases neuves sans effacer celles d'avant.
-    public private(set) var chemin: [Passage]
+    public internal(set) var chemin: [Passage]
     /// Cases cochées, par clé `seq:idBloc:index` (format de la PWA).
-    public private(set) var coches: Set<String>
-    public private(set) var compteurs: [String: Int]
-    public private(set) var minuteurs: [String: EtatMinuteur]
-    public private(set) var journal: [Evenement]
+    public internal(set) var coches: Set<String>
+    public internal(set) var compteurs: [String: Int]
+    public internal(set) var minuteurs: [String: EtatMinuteur]
+    public internal(set) var journal: [Evenement]
     /// Les points de retour des complications « à tout moment » ouvertes (la plus récente en dernier).
-    public private(set) var retours: [Passage]
+    public internal(set) var retours: [Passage]
+    /// L'état d'avant d'un minuteur relancé par une coche, rendu si la coche est défaite dans les 10 s (`linkGrace`,
+    /// A377, A440), par clé de coche.
+    private var grace: [String: Grace]
+    /// Les minuteurs de BLOC armés à l'entrée, et leur bloc (`linkArm`) : on les arrête quand on quitte leur boucle.
+    private var armes: [String: String]
     private var prochaineVisite: Int
+
+    /// Le délai pendant lequel décocher rend le minuteur à son état d'avant (`LINK_GRACE_MS`).
+    public static let delaiDeGrace: TimeInterval = 10
+
+    struct Grace: Sendable, Hashable, Codable {
+        var t: Date
+        var minuteur: String
+        var avant: EtatMinuteur
+    }
 
     public struct Passage: Sendable, Hashable, Codable {
         public var bloc: String
@@ -46,6 +60,8 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         minuteurs = Dictionary(aide.minuteurs.map { ($0.id, EtatMinuteur()) }, uniquingKeysWith: { a, _ in a })
         journal = []
         retours = []
+        grace = [:]
+        armes = [:]
         prochaineVisite = 1
         if let d = aide.depart { entrer(d, aide: aide, t: t) }
     }
@@ -68,22 +84,48 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         return coches.contains(Self.cle(p, index))
     }
 
-    /// Coche ou décoche l'étape `index` du bloc courant. La coche d'une étape qui LANCE un minuteur
-    /// le lance ; celle qui COMPTE un geste incrémente son compteur (et relance le minuteur qu'il
-    /// relance). Décocher ne défait rien : le geste a eu lieu, le journal le garde (retrait explicite).
+    /// Coche ou décoche l'étape `index` du bloc courant (`applyCheck` puis `linkOnCheck`, A377, A440).
+    ///
+    /// La coche d'une étape qui LANCE un minuteur le relance depuis zéro ; celle qui COMPTE un geste ajoute un au
+    /// compteur, pose son repère au journal et relance le minuteur que le compteur relance. Décocher défait le compte
+    /// (le repère est barré, jamais effacé) et, dans les 10 s, rend au minuteur son état d'avant. Une coche n'est pas
+    /// un repère du journal : elle vit dans les cases, comme dans la PWA.
     @discardableResult
     public mutating func basculer(_ index: Int, aide: Aide, t: Date) -> Bool {
         guard let p = chemin.last, let bloc = aide.bloc(p.bloc), bloc.nature != .decision else { return false }
         let items = aide.items(du: bloc)
         guard items.indices.contains(index) else { return false }
         let k = Self.cle(p, index)
-        if coches.contains(k) { coches.remove(k); return false }
-        coches.insert(k)
         let it = items[index]
-        noter(.etape(bloc: bloc.id, index: index), t: t)
-        if let m = it.lance { demarrer(m, t: t) }
-        if let c = it.compte { incrementer(c, aide: aide, t: t, noter: false) }
+        enregistreeLe = t
+        if coches.contains(k) {
+            coches.remove(k)
+            decocher(it, cle: k, aide: aide, t: t)
+            return false
+        }
+        coches.insert(k)
+        if let m = it.lance, minuteurs[m] != nil {
+            grace[k] = Grace(t: t, minuteur: m, avant: minuteurs[m]!)
+            relancer(m, t: t)
+        } else if let id = it.compte, let c = aide.compteurs.first(where: { $0.id == id }) {
+            if !c.relance.isEmpty, let avant = minuteurs[c.relance] { grace[k] = Grace(t: t, minuteur: c.relance, avant: avant) }
+            incrementer(id, aide: aide, t: t, coche: k)
+        }
         return true
+    }
+
+    private mutating func decocher(_ it: Item, cle k: String, aide: Aide, t: Date) {
+        if let g = grace.removeValue(forKey: k), t.timeIntervalSince(g.t) < Self.delaiDeGrace, minuteurs[g.minuteur] != nil {
+            minuteurs[g.minuteur] = g.avant
+        }
+        guard it.lance == nil, let id = it.compte, let c = aide.compteurs.first(where: { $0.id == id }) else { return }
+        let avant = compteurs[id] ?? c.depart
+        compteurs[id] = Swift.max(0, avant - c.pas)
+        // Le repère de cette coche ; repli : le dernier repère vivant à cette valeur.
+        let vivants = journal.indices.reversed().filter { journal[$0].annuleLe == nil && journal[$0].ref == .compteur(id) }
+        if let i = vivants.first(where: { journal[$0].coche == k }) ?? vivants.first(where: { journal[$0].valeur == avant }) {
+            journal[i].annuleLe = t
+        }
     }
 
     /// Étapes cochées / étapes du bloc courant.
@@ -103,6 +145,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
             if let b = blocCourant(aide), b.suivant == nil, !retours.isEmpty { return reprendre(aide: aide, t: t) }
             return false
         }
+        quitterLesBoucles(vers: s, aide: aide, t: t)
         entrer(s, aide: aide, t: t)
         return true
     }
@@ -113,6 +156,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         guard let b = blocCourant(aide), b.nature == .decision, let opts = b.options, opts.indices.contains(option),
               let cible = opts[option].cible, aide.bloc(cible) != nil else { return false }
         noter(.decision(bloc: b.id, option: option), t: t)
+        quitterLesBoucles(vers: cible, aide: aide, t: t)
         entrer(cible, aide: aide, t: t)
         return true
     }
@@ -155,8 +199,37 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         chemin.append(Passage(bloc: bloc, visite: prochaineVisite))
         prochaineVisite += 1
         // Le bloc MINUTE à chaque entrée (A377) : son minuteur repart de zéro.
-        if let m = aide.bloc(bloc)?.minuteur, minuteurs[m] != nil { remettre(m); demarrer(m, t: t) }
+        if let m = aide.bloc(bloc)?.minuteur, minuteurs[m] != nil { relancer(m, t: t); armes[m] = bloc }
         enregistreeLe = t
+    }
+
+    /// `loopExitStops` : en allant vers `cible`, on arrête le minuteur d'un bloc qui boucle et qu'on ne peut plus
+    /// atteindre — on a quitté sa boucle. Échu, il se tait (l'alarme n'a plus d'objet).
+    private mutating func quitterLesBoucles(vers cible: String, aide: Aide, t: Date) {
+        guard !armes.isEmpty else { return }
+        let vus = Self.atteints(depuis: cible, aide: aide)
+        for (m, b) in armes where !vus.contains(b) && Self.dansUneBoucle(b, aide: aide) {
+            if minuteurs[m]?.enMarche == true { pause(m, t: t) } else { minuteurs[m]?.vu = true }
+            armes[m] = nil
+        }
+    }
+
+    static func successeurs(_ id: String, aide: Aide) -> [String] {
+        guard let b = aide.bloc(id) else { return [] }
+        if b.nature == .decision { return (b.options ?? []).compactMap(\.cible).filter { aide.bloc($0) != nil } }
+        return b.suivant.flatMap { aide.bloc($0) != nil ? [$0] : nil } ?? []
+    }
+
+    /// `blkReach` : les blocs atteignables depuis `id`, lui compris.
+    static func atteints(depuis id: String, aide: Aide) -> Set<String> {
+        var vus = Set<String>(), pile = [id]
+        while let x = pile.popLast() { if vus.insert(x).inserted { pile += successeurs(x, aide: aide) } }
+        return vus
+    }
+
+    /// `blkInLoop`.
+    static func dansUneBoucle(_ id: String, aide: Aide) -> Bool {
+        successeurs(id, aide: aide).contains { atteints(depuis: $0, aide: aide).contains(id) }
     }
 
     // MARK: - Jalons
@@ -174,13 +247,15 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
 
     // MARK: - Compteurs
 
-    public mutating func incrementer(_ id: String, aide: Aide, t: Date) { incrementer(id, aide: aide, t: t, noter: true) }
+    /// Le « ＋ » d'un compteur (`cnBump`) : le compte, son repère au journal, et la relance de son minuteur.
+    public mutating func incrementer(_ id: String, aide: Aide, t: Date) { incrementer(id, aide: aide, t: t, coche: nil) }
 
-    private mutating func incrementer(_ id: String, aide: Aide, t: Date, noter n: Bool) {
+    private mutating func incrementer(_ id: String, aide: Aide, t: Date, coche: String?) {
         guard let c = aide.compteurs.first(where: { $0.id == id }) else { return }
         compteurs[id, default: c.depart] += c.pas
-        if n { noter(.compteur(id), t: t) }
-        if !c.relance.isEmpty, minuteurs[c.relance] != nil { remettre(c.relance); demarrer(c.relance, t: t) }
+        journal.append(Evenement(id: Identifiant.nouveau("e"), t: t, ref: .compteur(id), coche: coche, valeur: compteurs[id]))
+        enregistreeLe = t
+        if !c.relance.isEmpty, minuteurs[c.relance] != nil { relancer(c.relance, t: t) }
     }
 
     public mutating func decrementer(_ id: String, aide: Aide) {
@@ -201,6 +276,17 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         guard var m = minuteurs[id], m.enMarche, let d = m.depuis else { return }
         m.ecouleMs += t.timeIntervalSince(d) * 1000
         m.enMarche = false; m.depuis = nil; m.arreteDepuis = t
+        minuteurs[id] = m
+    }
+
+    /// « ✓ Vu » : l'échéance d'un minuteur est acquittée, son alarme se tait.
+    public mutating func acquitter(_ id: String) { minuteurs[id]?.vu = true }
+
+    /// `tmRestart` : relancer depuis zéro, même s'il tournait.
+    public mutating func relancer(_ id: String, t: Date) {
+        guard var m = minuteurs[id] else { return }
+        m.ecouleMs = 0; m.enMarche = true; m.depuis = t; m.arreteDepuis = nil; m.vu = false
+        if m.premierLancement == nil { m.premierLancement = t }
         minuteurs[id] = m
     }
 
@@ -259,11 +345,34 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
 
     public mutating func horodater(_ libelle: String? = nil, t: Date) { noter(.libre(libelle), t: t) }
 
-    /// Annuler un repère : la ligne reste, barrée (réversible).
-    public mutating func annuler(_ evenement: String, t: Date) {
+    /// Retirer (ou rétablir) un repère (`evRetire`, J125, A1177, A1196) : la ligne n'est jamais effacée, elle est
+    /// barrée. Celui d'un compteur rend aussi son compte, et le minuteur que ce geste avait relancé (un cycle simple)
+    /// repart du geste qui reste — ou revient à l'arrêt s'il n'en reste aucun. Rétablir est l'inverse exact.
+    public mutating func annuler(_ evenement: String, aide: Aide? = nil, t: Date) {
         guard let i = journal.firstIndex(where: { $0.id == evenement }) else { return }
-        journal[i].annuleLe = journal[i].annuleLe == nil ? t : nil
+        let retire = journal[i].annuleLe == nil
+        journal[i].annuleLe = retire ? t : nil
+        guard let aide, case .compteur(let id) = journal[i].ref, let c = aide.compteurs.first(where: { $0.id == id }) else { return }
+        compteurs[id] = Swift.max(0, (compteurs[id] ?? c.depart) + (retire ? -c.pas : c.pas))
+        guard let def = aide.minuteurs.first(where: { $0.id == c.relance }), def.nature == .cycle, !def.boucle,
+              var m = minuteurs[def.id] else { return }
+        guard let dernier = journal.last(where: { $0.annuleLe == nil && $0.ref == .compteur(id) }) else {
+            let cy = m.cycles; m = EtatMinuteur(); m.cycles = cy; m.premierLancement = minuteurs[def.id]?.premierLancement
+            minuteurs[def.id] = m; return
+        }
+        if journal[i].t < dernier.t { return }   // un geste plus ancien : le minuteur tient déjà au plus récent
+        let t0 = Swift.min(t, dernier.t), periode = Double(def.secondes)
+        m.vu = false
+        if periode > 0, t.timeIntervalSince(t0) >= periode {   // déjà échu : posé échu, sans sonner
+            m.enMarche = false; m.ecouleMs = periode * 1000; m.depuis = nil; m.arreteDepuis = t0.addingTimeInterval(periode)
+        } else {
+            m.ecouleMs = 0; m.enMarche = true; m.depuis = t0; m.arreteDepuis = nil
+        }
+        minuteurs[def.id] = m
     }
+
+    /// Les derniers repères vivants, du plus récent au plus ancien (« Journal » de la Conduite, A1177 : quatre).
+    public func derniersReperes(_ n: Int = 4) -> [Evenement] { Array(journal.filter { $0.annuleLe == nil }.suffix(n).reversed()) }
 
     private mutating func noter(_ ref: Evenement.Reference, t: Date) {
         journal.append(Evenement(id: Identifiant.nouveau("e"), t: t, ref: ref))
@@ -278,6 +387,8 @@ public struct EtatMinuteur: Sendable, Hashable, Codable {
     public var depuis: Date?
     public var premierLancement: Date?
     public var arreteDepuis: Date?
+    /// L'échéance a été vue (`ack`) : l'alarme se tait.
+    public var vu: Bool = false
     public init() {}
 }
 
@@ -297,4 +408,11 @@ public struct Evenement: Sendable, Hashable, Codable, Identifiable {
     public var t: Date
     public var ref: Reference
     public var annuleLe: Date?
+    /// La clé de la coche qui a posé ce repère (`ck`), pour la défaire.
+    public var coche: String?
+    /// La valeur du compteur après ce geste (`ref.v`).
+    public var valeur: Int?
+    public init(id: String, t: Date, ref: Reference, annuleLe: Date? = nil, coche: String? = nil, valeur: Int? = nil) {
+        self.id = id; self.t = t; self.ref = ref; self.annuleLe = annuleLe; self.coche = coche; self.valeur = valeur
+    }
 }

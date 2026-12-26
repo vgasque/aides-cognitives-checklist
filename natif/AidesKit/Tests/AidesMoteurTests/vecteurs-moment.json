@@ -1,0 +1,1210 @@
+[
+ {
+  "aide": 1,
+  "gestes": [
+   [
+    "c",
+    3
+   ],
+   [
+    "k"
+   ],
+   [
+    "o",
+    0
+   ],
+   [
+    "c",
+    0
+   ],
+   [
+    "k"
+   ],
+   [
+    "o",
+    0
+   ],
+   [
+    "c",
+    0
+   ],
+   [
+    "k"
+   ],
+   [
+    "o",
+    0
+   ],
+   [
+    "c",
+    0
+   ],
+   [
+    "c",
+    1
+   ],
+   [
+    "c",
+    2
+   ],
+   [
+    "k"
+   ],
+   [
+    "o",
+    0
+   ],
+   [
+    "c",
+    0
+   ],
+   [
+    "k"
+   ],
+   [
+    "o",
+    1
+   ],
+   [
+    "c",
+    1
+   ],
+   [
+    "k"
+   ],
+   [
+    "o",
+    1
+   ],
+   [
+    "k"
+   ],
+   [
+    "o",
+    1
+   ],
+   [
+    "c",
+    1
+   ],
+   [
+    "k"
+   ],
+   [
+    "o",
+    0
+   ],
+   [
+    "c",
+    0
+   ],
+   [
+    "c",
+    3
+   ],
+   [
+    "k"
+   ],
+   [
+    "o",
+    0
+   ]
+  ],
+  "pas": [
+   {
+    "bloc": "ex-acr-b1",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 0,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b1",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 1,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b0",
+    "mom": [],
+    "faites": {
+     "d": 1,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b6",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": {
+       "ever": false,
+       "since": 1
+      }
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 1,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b6",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": {
+       "ever": false,
+       "since": 1
+      }
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 2,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b0",
+    "mom": [],
+    "faites": {
+     "d": 2,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b6",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": {
+       "ever": false,
+       "since": 1
+      }
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 1,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b6",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": {
+       "ever": false,
+       "since": 1
+      }
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 2,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b0",
+    "mom": [],
+    "faites": {
+     "d": 2,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b6",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": {
+       "ever": false,
+       "since": 1
+      }
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 1,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b6",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "met"
+      },
+      "ps": {
+       "ever": false,
+       "since": 1
+      }
+     },
+     {
+      "mo": {
+       "st": "met",
+       "req": 1
+      },
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 2,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b6",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "met"
+      },
+      "ps": {
+       "ever": false,
+       "since": 1
+      }
+     },
+     {
+      "mo": {
+       "st": "met",
+       "req": 1
+      },
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 3,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b6",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "met"
+      },
+      "ps": {
+       "ever": false,
+       "since": 1
+      }
+     },
+     {
+      "mo": {
+       "st": "met",
+       "req": 1
+      },
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 4,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b0",
+    "mom": [],
+    "faites": {
+     "d": 4,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b6",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "pass",
+       "at": 1,
+       "n": 2
+      },
+      "ps": {
+       "ever": true,
+       "since": 1
+      }
+     },
+     {
+      "mo": {
+       "st": "gone"
+      },
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 1,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b6",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "pass",
+       "at": 1,
+       "n": 2
+      },
+      "ps": {
+       "ever": true,
+       "since": 1
+      }
+     },
+     {
+      "mo": {
+       "st": "gone"
+      },
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 2,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b0",
+    "mom": [],
+    "faites": {
+     "d": 2,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b5",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "due",
+       "why": "pass",
+       "n": 2
+      },
+      "ps": {
+       "ever": true,
+       "since": 2
+      }
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 2,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b5",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "due",
+       "why": "pass",
+       "n": 2
+      },
+      "ps": {
+       "ever": true,
+       "since": 2
+      }
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 3,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b0",
+    "mom": [],
+    "faites": {
+     "d": 3,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b5",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "pass",
+       "at": 1,
+       "n": 2
+      },
+      "ps": {
+       "ever": true,
+       "since": 1
+      }
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 2,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b0",
+    "mom": [],
+    "faites": {
+     "d": 2,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b5",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "due",
+       "why": "pass",
+       "n": 2
+      },
+      "ps": {
+       "ever": true,
+       "since": 2
+      }
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 2,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b5",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "due",
+       "why": "pass",
+       "n": 2
+      },
+      "ps": {
+       "ever": true,
+       "since": 2
+      }
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 3,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b0",
+    "mom": [],
+    "faites": {
+     "d": 3,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b6",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "pass",
+       "at": 1,
+       "n": 2
+      },
+      "ps": {
+       "ever": true,
+       "since": 1
+      }
+     },
+     {
+      "mo": {
+       "st": "gone"
+      },
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "from"
+      },
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 2,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b6",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "pass",
+       "at": 1,
+       "n": 2
+      },
+      "ps": {
+       "ever": true,
+       "since": 1
+      }
+     },
+     {
+      "mo": {
+       "st": "gone"
+      },
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "met",
+       "req": 1
+      },
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 3,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b6",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "wait",
+       "why": "pass",
+       "at": 1,
+       "n": 2
+      },
+      "ps": {
+       "ever": true,
+       "since": 1
+      }
+     },
+     {
+      "mo": {
+       "st": "gone"
+      },
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "met",
+       "req": 1
+      },
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 4,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b0",
+    "mom": [],
+    "faites": {
+     "d": 4,
+     "t": 16
+    }
+   },
+   {
+    "bloc": "ex-acr-b6",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "due",
+       "why": "pass",
+       "n": 2
+      },
+      "ps": {
+       "ever": true,
+       "since": 2
+      }
+     },
+     {
+      "mo": {
+       "st": "gone"
+      },
+      "ps": null
+     },
+     {
+      "mo": {
+       "st": "gone"
+      },
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 2,
+     "t": 16
+    }
+   }
+  ]
+ },
+ {
+  "aide": 0,
+  "gestes": [
+   [
+    "c",
+    2
+   ],
+   [
+    "c",
+    0
+   ],
+   [
+    "k"
+   ],
+   [
+    "o",
+    1
+   ],
+   [
+    "c",
+    1
+   ],
+   [
+    "k"
+   ],
+   [
+    "o",
+    1
+   ],
+   [
+    "k"
+   ],
+   [
+    "o",
+    0
+   ]
+  ],
+  "pas": [
+   {
+    "bloc": "ex-ana-b1",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 0,
+     "t": 12
+    }
+   },
+   {
+    "bloc": "ex-ana-b1",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 1,
+     "t": 12
+    }
+   },
+   {
+    "bloc": "ex-ana-b1",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 2,
+     "t": 12
+    }
+   },
+   {
+    "bloc": "ex-ana-b0",
+    "mom": [],
+    "faites": {
+     "d": 2,
+     "t": 12
+    }
+   },
+   {
+    "bloc": "ex-ana-b2",
+    "mom": [
+     {
+      "mo": {
+       "st": "wait",
+       "why": "due"
+      },
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 2,
+     "t": 12
+    }
+   },
+   {
+    "bloc": "ex-ana-b2",
+    "mom": [
+     {
+      "mo": {
+       "st": "wait",
+       "why": "due"
+      },
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 3,
+     "t": 12
+    }
+   },
+   {
+    "bloc": "ex-ana-b0",
+    "mom": [],
+    "faites": {
+     "d": 3,
+     "t": 12
+    }
+   },
+   {
+    "bloc": "ex-ana-b2",
+    "mom": [
+     {
+      "mo": {
+       "st": "wait",
+       "why": "due"
+      },
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 2,
+     "t": 12
+    }
+   },
+   {
+    "bloc": "ex-ana-b0",
+    "mom": [],
+    "faites": {
+     "d": 2,
+     "t": 12
+    }
+   },
+   {
+    "bloc": "ex-ana-b3",
+    "mom": [
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     },
+     {
+      "mo": null,
+      "ps": null
+     }
+    ],
+    "faites": {
+     "d": 2,
+     "t": 12
+    }
+   }
+  ]
+ }
+]
