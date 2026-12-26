@@ -108,7 +108,7 @@ public struct Fil: Sendable, Hashable {
 
     /// `instComplete` : un bloc d'étapes est complet quand tout ce que « Continuer » attend est coché pour CE passage ;
     /// une décision, quand elle a été RÉPONDUE (le passage suivant, hors excursion, est l'une de ses cibles).
-    static func complet(_ s: Session, aide: Aide, index i: Int) -> Bool {
+    public static func complet(_ s: Session, aide: Aide, index i: Int) -> Bool {
         let p = s.chemin[i]
         guard let b = aide.bloc(p.bloc) else { return false }
         if b.nature == .decision {

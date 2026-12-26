@@ -119,3 +119,79 @@ public struct Schema: Sendable, Hashable {
         }
     }
 }
+
+// MARK: - La mesure d'un bloc (`flowMeasure`)
+
+extension Schema {
+    /// Les constantes de mise en page de la PWA (`FLOWK`), en points.
+    public static let lh = 16.0, tlh = 15.0, th = 28.0, hpad = 8.0, txtMax = 42, titreMax = 34
+    public static let minL = 150.0, maxL = 300.0, cw = 5.6, imageH = 60.0, imageEcart = 6.0, bandeau = 17.0
+
+    /// Ce qu'un bloc montre dans le schéma : son titre enroulé, puis ses lignes, jamais tronquées.
+    public struct Contenu: Sendable, Hashable {
+        public enum Sorte: Sendable, Hashable { case question, option(Int), etape(Int, Niveau), suite }
+        public struct Ligne: Sendable, Hashable { public var sorte: Sorte; public var texte: String; public var premiere: Bool }
+        public var titre: [String]
+        public var lignes: [Ligne]
+        public var image: Bool
+        /// Le bandeau du haut : « DÉPART » ou « ⚡ À TOUT MOMENT ».
+        public var bandeau: Bool
+        public var l: Double
+        public var h: Double
+        public var hauteurTete: Double
+    }
+
+    /// `wrapText` : enroulement au nombre de caractères, un mot trop long coupé.
+    public static func enrouler(_ s: String, _ max: Int) -> [String] {
+        let mots = s.split(whereSeparator: { $0.isWhitespace && $0 != "\u{a0}" }).map(String.init)
+        var lignes: [String] = [], cur = ""
+        for var w in mots {
+            while w.count > max { if !cur.isEmpty { lignes.append(cur); cur = "" }; lignes.append(String(w.prefix(max))); w = String(w.dropFirst(max)) }
+            if cur.isEmpty { cur = w } else if cur.count + 1 + w.count <= max { cur += " " + w } else { lignes.append(cur); cur = w }
+        }
+        if !cur.isEmpty { lignes.append(cur) }
+        return lignes.isEmpty ? [""] : lignes
+    }
+
+    static func sansGras(_ s: String) -> String { s.replacingOccurrences(of: "**", with: "").replacingOccurrences(of: "__", with: "") }
+
+    public func contenu(_ b: Bloc, aide: Aide) -> Contenu {
+        let dec = b.nature == .decision
+        let titre = Self.enrouler(b.titre.isEmpty ? (dec ? "Décision" : "Étapes") : b.titre, Self.titreMax)
+        let bandeau = b.id == depart || complications.contains(b.id)
+        let tete = max(Self.th, Double(titre.count) * Self.tlh + 12) + (bandeau ? Self.bandeau : 0)
+        var lignes: [Contenu.Ligne] = []
+        func ajouter(_ s: Contenu.Sorte, _ t: String, _ m: Int) {
+            for (i, l) in Self.enrouler(Self.sansGras(t), m).enumerated() { lignes.append(.init(sorte: s, texte: l, premiere: i == 0)) }
+        }
+        if dec {
+            if let q = b.question, !q.isEmpty { ajouter(.question, q, Self.txtMax) }
+            for (i, o) in (b.options ?? []).enumerated() where !o.libelle.isEmpty || o.cible != nil {
+                ajouter(.option(i + 1), o.libelle.isEmpty ? "Option \(i + 1)" : o.libelle, Self.txtMax - 3)
+            }
+        } else {
+            for (i, it) in aide.items(du: b).enumerated() where it.revue == nil {
+                ajouter(.etape(i + 1, it.niveau), it.attendu.isEmpty ? it.faire : it.faire + " — " + it.attendu, Self.txtMax - 3)
+            }
+        }
+        var mx = titre.map { Double($0.count) * 1.12 }.max() ?? 0
+        for l in lignes {
+            let pre: Double
+            switch l.sorte { case .option(let n), .etape(let n, _): pre = l.premiere ? Double(String(n).count + 2) : 1.5; default: pre = 0 }
+            mx = max(mx, Double(l.texte.count) + pre)
+        }
+        let image = b.image != nil || b.imageRef != nil
+        let h = tete + Self.hpad + Double(lignes.count) * Self.lh + (image ? Self.imageEcart + Self.imageH : 0) + Self.hpad
+        let l = max(Self.minL, min(Self.maxL, (mx * Self.cw).rounded() + 22))
+        return Contenu(titre: titre, lignes: lignes, image: image, bandeau: bandeau, l: l, h: h, hauteurTete: tete)
+    }
+
+    /// Topologie, mesure et disposition d'un coup : le schéma prêt à dessiner.
+    public static func dessin(_ aide: Aide) -> (schema: Schema, contenus: [String: Contenu]) {
+        var s = Schema(aide)
+        var c: [String: Contenu] = [:]
+        for b in blocs(aide) where c[b.id] == nil { c[b.id] = s.contenu(b, aide: aide) }
+        s.disposer(aide) { id in (c[id]?.l ?? minL, c[id]?.h ?? th) }
+        return (s, c)
+    }
+}

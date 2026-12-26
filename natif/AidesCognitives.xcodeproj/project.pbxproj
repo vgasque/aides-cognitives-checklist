@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		09595F60B7F91565634950B8 /* Markdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DC71C7FD019D818F943BFE5 /* Markdown.swift */; };
+		0C65F34FE1B45B2C409DED58 /* ToutVoirView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 113CA86CB83C83D4EB04D88F /* ToutVoirView.swift */; };
 		171D4F302FF31E26F8977ABA /* AidesBibliotheque in Frameworks */ = {isa = PBXBuildFile; productRef = C62903A02198797E36E647D5 /* AidesBibliotheque */; };
 		1CC057A6DB88EE747C28C304 /* Registre.swift in Sources */ = {isa = PBXBuildFile; fileRef = 418A266B9D80C5CA8BCDE728 /* Registre.swift */; };
 		20A68A7B27A9A246403BD853 /* AidesBibliotheque in Frameworks */ = {isa = PBXBuildFile; productRef = CC568764655E5409F0A211C3 /* AidesBibliotheque */; };
@@ -87,6 +88,7 @@
 
 /* Begin PBXFileReference section */
 		0F4A4B5492824BD003BCD68C /* Son.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Son.swift; sourceTree = "<group>"; };
+		113CA86CB83C83D4EB04D88F /* ToutVoirView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToutVoirView.swift; sourceTree = "<group>"; };
 		1DEF41CD8E45B5949500BE51 /* CompteRenduView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompteRenduView.swift; sourceTree = "<group>"; };
 		29D491672D18D5FD248397D1 /* RangeeElement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RangeeElement.swift; sourceTree = "<group>"; };
 		38A706DCAB4D8CDA47DB2283 /* AidesKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = AidesKit; path = AidesKit; sourceTree = SOURCE_ROOT; };
@@ -234,6 +236,7 @@
 				29D491672D18D5FD248397D1 /* RangeeElement.swift */,
 				7E31E1F198AB26F457F20CF1 /* RechercheView.swift */,
 				3CC2C066FFD8DA9028E505C2 /* SessionView.swift */,
+				113CA86CB83C83D4EB04D88F /* ToutVoirView.swift */,
 			);
 			path = Apple;
 			sourceTree = "<group>";
@@ -393,6 +396,7 @@
 				EAE7D7FE7A639EAF6D832217 /* Registre.swift in Sources */,
 				8BCF974B2F59BC3963701943 /* SessionView.swift in Sources */,
 				E96A4E0956889B18FFF7841F /* Son.swift in Sources */,
+				0C65F34FE1B45B2C409DED58 /* ToutVoirView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -14,11 +14,16 @@ struct SessionView: View {
     @Environment(\.dismiss) private var fermer
     @Environment(\.scenePhase) private var phase
     let aideId: String
+    /// L'exercice guidé (A467) : lancé depuis l'écran d'entrée.
+    var guide = false
     @State private var echus: Set<String> = []
     @State private var confirmerFin = false
     @State private var alarme = 0
     @State private var conduite = false
     @State private var compteRendu: Session?
+    @State private var toutVoir = false
+    @State private var apercu: Apercu?
+    @State private var leGuide: Guide?
     @AppStorage("ecranAllume") private var ecranAllume = true
 
     var body: some View {
@@ -42,10 +47,30 @@ struct SessionView: View {
                         .frame(maxWidth: .infinity)
                     }
                 }
+                // A1218 : rapprocher deux doigts sur le bloc ouvre « Tout voir ».
+                .simultaneousGesture(MagnifyGesture().onEnded { v in if v.magnification < 0.8 { toutVoir = true } })
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    VStack(spacing: 8) {
+                        FilView(fil: Fil(session: s, aide: aide), regarde: apercu,
+                                apercu: { apercu = $0 },
+                                ici: { apercu = nil },
+                                reprendre: { bibliotheque.modifier(aide) { _ = $0.reprendre(aide: aide, t: .now) } },
+                                toutVoir: { toutVoir = true })
+                        if let g = leGuide, let e = g.courante {
+                            CarteGuide(guide: g, consigne: g.consigne(e, s, aide), etape: e,
+                                       suivant: { leGuide?.suivant(); leGuide?.suivre(s, aide: aide) },
+                                       quitter: { leGuide = nil })
+                                .padding(.horizontal)
+                        }
+                    }
+                    .padding(.bottom, 6)
+                    .background(.bar)
+                }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     VStack(spacing: 8) {
                         InstrumentsView(aide: aide, session: s, echus: echus)
-                        Quai(aide: aide, session: s, conduite: $conduite, confirmerFin: $confirmerFin)
+                        Quai(aide: aide, session: s, conduite: $conduite, confirmerFin: $confirmerFin, toutVoir: $toutVoir,
+                             numero: s.passageCourant.flatMap { Plan(aide).numero($0.bloc) })
                     }
                     .padding(.bottom, 4)
                 }
@@ -61,6 +86,9 @@ struct SessionView: View {
                     Text("Le parcours, les coches et les minuteurs de cette session s’arrêtent ; son compte rendu reste lisible.")
                 }
             }
+            .sheet(item: $apercu) { a in ApercuView(aideId: aideId, apercu: a).presentationDetents([.medium, .large]) }
+            .onAppear { if guide && s.exercice && leGuide == nil { leGuide = Guide(aide); leGuide?.suivre(s, aide: aide) } }
+            .onChange(of: s) { _, n in leGuide?.suivre(n, aide: aide); if apercu != nil && apercu?.index == nil && n.passageCourant?.bloc == apercu?.bloc { apercu = nil } }
             .sensoryFeedback(.warning, trigger: alarme)
             .task { await battre(aide) }
             .onAppear { garderEcran(true) }
@@ -72,7 +100,9 @@ struct SessionView: View {
             }
             #if os(iOS)
             .fullScreenCover(isPresented: $conduite) { ConduiteView(aideId: aideId) }
+            .fullScreenCover(isPresented: $toutVoir) { ToutVoirView(aideId: aideId) }
             #else
+            .sheet(isPresented: $toutVoir) { ToutVoirView(aideId: aideId).frame(minWidth: 760, minHeight: 680) }
             .sheet(isPresented: $conduite) { ConduiteView(aideId: aideId).frame(minWidth: 760, minHeight: 680) }
             #endif
         } else if let s = compteRendu {
@@ -89,6 +119,7 @@ struct SessionView: View {
     private func terminer(_ aide: Aide) {
         let id = bibliotheque.session(pour: aide)?.id
         bibliotheque.terminer(aide)
+        leGuide = nil
         Son.partage.arreterMetronome()
         if let id { Alarmes.annuler(id) }
         ActiviteEnDirect.finir()
@@ -189,6 +220,9 @@ struct Quai: View {
     let session: Session
     @Binding var conduite: Bool
     @Binding var confirmerFin: Bool
+    @Binding var toutVoir: Bool
+    /// Le numéro du bloc courant (la touche dit « Bloc n », A1208) ; nil hors du parcours.
+    let numero: Int?
     @State private var note: Date?
 
     var body: some View {
@@ -215,6 +249,8 @@ struct Quai: View {
                 if Conduite.disponible(aide) {
                     Button { conduite = true } label: { touche("Conduite", "waveform.path.ecg") }
                 }
+                Button { toutVoir = true } label: { touche(numero.map { "Bloc \($0)" } ?? "Tout voir", "list.bullet.rectangle") }
+                    .accessibilityLabel("Tout voir — l’aide entière, puis retour au bloc")
                 Button(role: .destructive) { confirmerFin = true } label: { touche("Fin", "stop.fill") }
             }
             .padding(.horizontal)
