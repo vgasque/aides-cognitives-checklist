@@ -78,7 +78,7 @@ struct PageCompteRendu: View {
                             Text("+" + Duree.chrono(l.ecoule)).monospacedDigit()
                             Text(l.ecart.map { "+" + Duree.chrono($0) } ?? "—").monospacedDigit()
                             if let x = l.retireLe {
-                                (Text(l.libelle).strikethrough() + Text(" — annulé à \(x.formatted(.dateTime.hour().minute().second()))").foregroundStyle(.secondary))
+                                Text("\(Text(l.libelle).strikethrough())\(Text(" — annulé à \(x.formatted(.dateTime.hour().minute().second()))").foregroundStyle(.secondary))")
                             } else {
                                 Text(l.libelle).fontWeight(l.cycle ? .bold : .regular)
                             }
@@ -94,7 +94,7 @@ struct PageCompteRendu: View {
             } else {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(Array(r.etapes.enumerated()), id: \.offset) { _, e in
-                        (Text(e.bloc + " — ").foregroundStyle(.secondary) + Text(Markdown.attribue(e.texte))).font(.callout)
+                        Text("\(Text(e.bloc + " — ").foregroundStyle(.secondary))\(Text(Markdown.attribue(e.texte)))").font(.callout)
                     }
                 }
             }
