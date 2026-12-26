@@ -26,7 +26,7 @@ enum ActiviteEnDirect {
 
     static func mettreAJour(_ s: Session, aide: Aide) {
         #if canImport(ActivityKit) && os(iOS)
-        guard let c = courante else { return }
+        guard let id = courante?.id else { return }
         let t = Date.now
         let cy = Conduite.cycle(aide)
         let enMarche = aide.minuteurs.first { m in m.nature == .cycle && s.minuteurs[m.id]?.enMarche == true && (cy == nil || m.id == cy?.id) }
@@ -39,15 +39,27 @@ enum ActiviteEnDirect {
             mot: enMarche.map(Conduite.motEcheance) ?? "",
             cycle: cy.map { (s.minuteurs[$0.id]?.cycles ?? 0) + 1 } ?? 0,
             exercice: s.exercice)
-        Task { await c.update(.init(state: etat, staleDate: nil)) }
+        Task { await envoyer(etat, a: id) }
         #endif
     }
 
     static func finir() {
         #if canImport(ActivityKit) && os(iOS)
-        guard let c = courante else { return }
+        guard let id = courante?.id else { return }
         courante = nil
-        Task { await c.end(nil, dismissalPolicy: .immediate) }
+        Task { await terminer(id) }
         #endif
     }
+
+    #if canImport(ActivityKit) && os(iOS)
+    // `Activity` n'est pas `Sendable`, et `update`/`end` s'exécutent hors de l'acteur principal : on ne passe que
+    // l'identifiant, et l'activité se relit de l'autre côté (Swift 6, « sending risks causing data races »).
+    @concurrent private static func envoyer(_ etat: ActiviteSession.ContentState, a id: String) async {
+        await Activity<ActiviteSession>.activities.first { $0.id == id }?.update(.init(state: etat, staleDate: nil))
+    }
+
+    @concurrent private static func terminer(_ id: String) async {
+        await Activity<ActiviteSession>.activities.first { $0.id == id }?.end(nil, dismissalPolicy: .immediate)
+    }
+    #endif
 }
