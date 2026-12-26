@@ -35,6 +35,9 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     public internal(set) var journal: [Evenement]
     /// Les points de retour des complications « à tout moment » ouvertes (la plus récente en dernier).
     public internal(set) var retours: [Passage]
+    /// L'ancre d'un passage d'EXCURSION (`cxBack`, A333) : visite du premier bloc d'une complication → bloc d'où l'on
+    /// venait. Le fil y lit « Reprendre n » et saute ces passages pour dire si une décision a été répondue.
+    public internal(set) var ancres: [Int: String] = [:]
     /// L'état d'avant d'un minuteur relancé par une coche, rendu si la coche est défaite dans les 10 s (`linkGrace`,
     /// A377, A440), par clé de coche.
     private var grace: [String: Grace]
@@ -86,7 +89,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
 
     enum CodingKeys: String, CodingKey {
         case id, aideId, aideTitre, nom, debut, enregistreeLe, exercice, revisionAide, finLe, textesEtapes
-        case chemin, coches, compteurs, minuteurs, journal, retours, grace, armes, prochaineVisite
+        case chemin, coches, compteurs, minuteurs, journal, retours, ancres, grace, armes, prochaineVisite
     }
 
     /// Une session enregistrée par une version antérieure se relit : tout champ ajouté depuis a sa valeur par défaut.
@@ -108,6 +111,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         minuteurs = try c.decodeIfPresent([String: EtatMinuteur].self, forKey: .minuteurs) ?? [:]
         journal = try c.decodeIfPresent([Evenement].self, forKey: .journal) ?? []
         retours = try c.decodeIfPresent([Passage].self, forKey: .retours) ?? []
+        ancres = try c.decodeIfPresent([Int: String].self, forKey: .ancres) ?? [:]
         grace = try c.decodeIfPresent([String: Grace].self, forKey: .grace) ?? [:]
         armes = try c.decodeIfPresent([String: String].self, forKey: .armes) ?? [:]
         prochaineVisite = try c.decodeIfPresent(Int.self, forKey: .prochaineVisite) ?? ((chemin.map(\.visite).max() ?? 0) + 1)
@@ -216,6 +220,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         retours.append(p)
         noter(.complication(cible: cible), t: t, bloc: p.bloc)
         entrer(cible, aide: aide, t: t)
+        if p.bloc != cible, let v = chemin.last?.visite { ancres[v] = p.bloc }
         return true
     }
 
