@@ -22,13 +22,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Le noyau ne connaît pas l'interface : il se teste sous Linux, sans attendre un Mac.
   noyau:
     name: Noyau · tests
-    runs-on: xcode-27
+    runs-on: ubuntu-latest
+    container: swift:6.3-noble@sha256:d537278870c89bf370127584b7953f11885b9255b64970e681f7473a7cebfbc6
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
-      - run: xcodebuild -version && swift --version
       - run: swift test
         working-directory: natif/AidesKit
 
@@ -67,19 +68,28 @@ jobs:
             -exec /usr/bin/plutil -extract CFBundleIconName raw {} \;
 
   # Le .xcodeproj est DANS le dépôt (Xcode Cloud l'exige) mais il sort de project.yml : un écart se dit.
+  # Sous Linux : XcodeGen y est compilé depuis ses sources, à une version figée par son empreinte.
   projet:
     name: Projet Xcode à jour
-    runs-on: xcode-27
-    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    container: swift:6.3-noble@sha256:d537278870c89bf370127584b7953f11885b9255b64970e681f7473a7cebfbc6
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
-      - run: brew install --quiet xcodegen && xcodegen --version
+      - name: Compiler XcodeGen 2.49.1
+        run: |
+          git init -q /tmp/xg && cd /tmp/xg
+          git fetch -q --depth 1 https://github.com/yonaskolb/XcodeGen 9a5e725b6f576216344d5d8f90e3ecab26672501
+          git checkout -q FETCH_HEAD
+          swift build -c release --product xcodegen 2>&1 | tail -3
       - name: Régénérer et comparer
         working-directory: natif
+        env: { USER: root, LOGNAME: root }
         run: |
-          xcodegen generate --quiet
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          /tmp/xg/.build/release/xcodegen generate --quiet
           git add -N .
           if git diff --quiet -- .; then echo "À jour."; else
-            echo "::warning::Le .xcodeproj ne correspond plus à project.yml : relancer « xcodegen generate » dans natif/ et committer."
-            echo "PATCH-DEBUT"; git diff -- . | gzip -9 | base64; echo "PATCH-FIN"
+            echo "::error::Le .xcodeproj ne correspond plus à project.yml : relancer « xcodegen generate » dans natif/ et committer."
+            git diff --stat -- .; exit 1
           fi
