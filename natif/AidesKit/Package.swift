@@ -19,7 +19,7 @@ let package = Package(
         .target(name: "AidesBibliotheque", dependencies: ["AidesModele", "AidesMoteur"]),
         .testTarget(name: "AidesBibliothequeTests", dependencies: ["AidesBibliotheque"], resources: [.process("vecteurs-pwa.json")]),
         .testTarget(name: "AidesModeleTests", dependencies: ["AidesModele"]),
-        .testTarget(name: "AidesMoteurTests", dependencies: ["AidesMoteur"]),
+        .testTarget(name: "AidesMoteurTests", dependencies: ["AidesMoteur"], resources: [.process("vecteurs-moment.json")]),
     ],
     swiftLanguageModes: [.v6]
 )

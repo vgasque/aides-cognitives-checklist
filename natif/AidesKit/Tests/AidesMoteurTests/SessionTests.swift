@@ -26,9 +26,12 @@ struct SessionTests {
         #expect(s.minuteurs[m]?.enMarche == true)
         #expect(abs(s.ecoule(m, t: t(31)) - 30) < 0.001)
         #expect(s.estCochee(i))
-        s.basculer(i, aide: acr, t: t(2))
+        s.basculer(i, aide: acr, t: t(20))
         #expect(!s.estCochee(i))
-        #expect(s.minuteurs[m]?.enMarche == true)   // décocher ne défait pas le geste
+        #expect(s.minuteurs[m]?.enMarche == true)   // passé 10 s, décocher ne rend plus le minuteur
+        s.basculer(i, aide: acr, t: t(21))
+        s.basculer(i, aide: acr, t: t(22))
+        #expect(s.minuteurs[m]?.enMarche == true)   // rendu à son état d'avant la coche : il tournait
     }
 
     @Test func cycleQuiBoucleCompteSesCycles() throws {
