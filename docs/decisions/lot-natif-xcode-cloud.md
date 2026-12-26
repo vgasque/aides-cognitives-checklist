@@ -7,7 +7,7 @@
 **Décision.**
 
 1. **Deux étages.** Chaque modification de `natif/` est compilée, archivée sans signature (iPhone · iPad · Watch, puis Mac) et
-   testée par GitHub Actions (`.github/workflows/natif.yml`, runner `xcode-27`), gratuit pour un dépôt public. Xcode Cloud ne
+   testée par GitHub Actions (`.github/workflows/natif.yml` : archives sur `xcode-27`, tests sous Linux), gratuit pour un dépôt public. Xcode Cloud ne
    part que sur une étiquette `natif-…` ou à la main, pour signer et envoyer.
 2. **Un seul workflow Xcode Cloud**, deux actions Archive, ni Test ni Analyze, cache gardé. Le déclencheur proposé d'office
    par Xcode (toute modification de `main`) est retiré : `main` vit au rythme de la PWA.

@@ -48,8 +48,8 @@ Il faut : un abonnement Apple Developer Program actif, Xcode 27, être administr
 1. **Identifiants.** Sur [developer.apple.com › Identifiers](https://developer.apple.com/account/resources/identifiers/list),
    créer deux App ID explicites : `fr.aidescognitives.app` et `fr.aidescognitives.app.watchkitapp`. Apple demande de déclarer
    celui de la montre à la main, sinon le build peut échouer.
-2. **Équipe.** Relever le Team ID (developer.apple.com › Membership) et l'écrire dans `DEVELOPMENT_TEAM` de `project.yml`, puis
-   régénérer le projet. Il n'est pas secret : il est lisible dans toute app signée.
+2. **Équipe.** Fait : l'identifiant d'équipe est dans `DEVELOPMENT_TEAM` de `project.yml`, rien à choisir dans Xcode. Il n'est
+   pas secret : il est lisible dans toute app signée.
 3. **Xcode.** Ouvrir `natif/AidesCognitives.xcodeproj`, puis *Integrate › Create Workflow*, choisir **AidesCognitives**.
 4. **Avant de valider**, cliquer *Edit Workflow* et régler comme ci-dessous.
 5. Autoriser l'accès au dépôt GitHub, puis laisser Xcode créer la fiche de l'app dans App Store Connect.
