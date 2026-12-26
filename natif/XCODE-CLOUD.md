@@ -46,8 +46,17 @@ Où lire l'usage : App Store Connect › Utilisateurs et accès › Xcode Cloud,
 Il faut : un abonnement Apple Developer Program actif, Xcode 27, être administrateur du dépôt GitHub.
 
 1. **Identifiants.** Sur [developer.apple.com › Identifiers](https://developer.apple.com/account/resources/identifiers/list),
-   créer deux App ID explicites : `fr.aidescognitives.app` et `fr.aidescognitives.app.watchkitapp`. Apple demande de déclarer
-   celui de la montre à la main, sinon le build peut échouer.
+   créer trois App ID explicites (type *App*) :
+
+   | App ID | Pour | À cocher |
+   |---|---|---|
+   | `fr.aidescognitives.app` | l'app iPhone, iPad et Mac | **Time Sensitive Notifications** : les alarmes passent un mode Concentration |
+   | `fr.aidescognitives.app.watchkitapp` | l'app de la montre | rien |
+   | `fr.aidescognitives.app.activite` | l'activité en direct (écran verrouillé, Dynamic Island) | rien |
+
+   Apple demande de déclarer celui de la montre à la main, sinon le build peut échouer ; l'extension suit la même règle par
+   prudence. L'activité en direct ne demande pas de capacité : elle se déclare dans l'app (`NSSupportsLiveActivities`) et
+   rien ne lui est envoyé par un serveur. Une case oubliée se coche après coup, sur la page de l'App ID.
 2. **Équipe.** Fait : l'identifiant d'équipe est dans `DEVELOPMENT_TEAM` de `project.yml`, rien à choisir dans Xcode. Il n'est
    pas secret : il est lisible dans toute app signée.
 3. **Xcode.** Ouvrir `natif/AidesCognitives.xcodeproj`, puis *Integrate › Create Workflow*, choisir **AidesCognitives**.

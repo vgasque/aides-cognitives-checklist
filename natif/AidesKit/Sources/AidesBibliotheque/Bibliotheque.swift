@@ -229,9 +229,9 @@ public final class Bibliotheque {
 
     public func session(pour aide: Aide) -> Session? { sessions[aide.id] }
 
-    public func demarrer(_ aide: Aide, t: Date = .now) -> Session {
+    public func demarrer(_ aide: Aide, exercice: Bool = false, t: Date = .now) -> Session {
         if let s = sessions[aide.id] { return s }
-        let s = Session(aide: aide, debut: t)
+        let s = Session(aide: aide, exercice: exercice, debut: t)
         sessions[aide.id] = s
         enregistrerSessions()
         return s
@@ -244,13 +244,25 @@ public final class Bibliotheque {
         enregistrerSessions()
     }
 
-    public func terminer(_ aide: Aide) {
-        sessions[aide.id] = nil
-        enregistrerSessions()
+    /// « Terminer » : la session est close et rejoint l'historique (son compte rendu reste lisible).
+    public func terminer(_ aide: Aide, t: Date = .now) { terminerSiEnCours(aide.id, t: t) }
+
+    /// Les sessions terminées, la plus récente en tête (`historiqueMax` au plus).
+    public private(set) var historique: [Session] = []
+    public static let historiqueMax = 200
+
+    public func supprimerDeLHistorique(_ id: String) {
+        historique.removeAll { $0.id == id }
+        enregistrerHistorique()
     }
 
-    private func terminerSiEnCours(_ id: String) {
-        if sessions[id] != nil { sessions[id] = nil; enregistrerSessions() }
+    private func terminerSiEnCours(_ id: String, t: Date = .now) {
+        guard var s = sessions[id] else { return }
+        s.terminer(t: t)
+        sessions[id] = nil
+        historique.insert(s, at: 0)
+        if historique.count > Self.historiqueMax { historique.removeLast(historique.count - Self.historiqueMax) }
+        enregistrerSessions(); enregistrerHistorique()
     }
 
     // MARK: - Écriture commune
@@ -299,6 +311,10 @@ public final class Bibliotheque {
            let s = try? JSONDecoder().decode([String: Session].self, from: d) {
             sessions = s.filter { aide($0.key) != nil }
         }
+        if let d = try? Data(contentsOf: fichier("historique.json")),
+           let h = try? JSONDecoder().decode([Session].self, from: d) {
+            historique = h
+        }
     }
 
     private func enregistrerAides() { ecrire(.array(aides.map(\.json)), "aides.json") }
@@ -309,6 +325,11 @@ public final class Bibliotheque {
         ecrire(["pins": .array(epingles.map(JSON.string)), "colls": Rangement.json(collections),
                 "usage": Rangement.json(usages), "sort": .string(tri.rawValue),
                 "trashDays": .number(Double(joursCorbeille))], "preferences.json")
+    }
+
+    private func enregistrerHistorique() {
+        guard let d = try? JSONEncoder().encode(historique) else { return }
+        try? d.write(to: fichier("historique.json"), options: [.atomic, .completeFileProtection])
     }
 
     private func enregistrerSessions() {

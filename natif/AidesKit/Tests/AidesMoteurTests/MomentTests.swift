@@ -183,3 +183,108 @@ struct RevueTests {
         #expect(Repere.parties(Item(role: .repere, faire: "1 mg IV")) == ("", "1 mg IV"))
     }
 }
+
+@Suite("Conduite (A1176-A1185, A1204)")
+struct ConduiteTests {
+    let acr = Exemples.aides().first { $0.commun.code == "ACR" }!
+    let t0 = Date(timeIntervalSince1970: 1_000_000)
+    func t(_ s: Double) -> Date { t0.addingTimeInterval(s) }
+
+    @Test func durees() {
+        #expect(Duree.texte(120) == "2\u{00A0}min")
+        #expect(Duree.texte(90) == "1\u{00A0}min 30\u{00A0}s")
+        #expect(Duree.texte(45) == "45\u{00A0}s")
+        #expect(Duree.texte(3900) == "65\u{00A0}min")
+        #expect(Duree.chrono(65.9) == "01:05")
+        #expect(Duree.chrono(3725) == "1:02:05")
+        #expect(Duree.chrono(-3) == "00:00")
+    }
+
+    @Test func leGesteSuitLeCycle() throws {
+        #expect(Conduite.disponible(acr))
+        let cy = try #require(Conduite.cycle(acr))
+        let adre = try #require(acr.compteurs.first { c in Conduite.etapeDuGeste(c.id, aide: acr) != nil })
+        #expect(Conduite.rythme(adre, aide: acr) == .unPassageSur(2))
+        var s = Session(aide: acr, debut: t0)
+        s.basculer(3, aide: acr, t: t(1))           // RCP : le cycle part
+        #expect(s.minuteurs[cy.id]?.enMarche == true)
+        s.continuer(aide: acr, t: t(2)); s.choisir(1, aide: acr, t: t(3))   // non choquable
+        s.noterGeste(adre.id, aide: acr, t: t(10))  // coche « Adrénaline » du bloc
+        #expect(s.compteurs[adre.id] == 1)
+        #expect(s.etatGeste(adre.id, aide: acr)! == (false, "Pas encore"))
+        let p = try #require(s.prochain(adre.id, aide: acr, t: t(10)))
+        #expect(p.approche && p.cycle == 3)
+        #expect(s.dernierGeste(adre.id) == t(10))
+    }
+
+    @Test func racsPuisNouvelArret() throws {
+        let cy = try #require(acr.minuteurs.first { $0.arret != nil })
+        var s = Session(aide: acr, debut: t0)
+        s.basculer(3, aide: acr, t: t(1)); s.continuer(aide: acr, t: t(2)); s.choisir(0, aide: acr, t: t(3))
+        let ici = s.passageCourant?.bloc
+        s.arreterCycle(cy.id, aide: acr, t: t(30))
+        #expect(s.cycleArrete(cy.id, aide: acr))
+        if let to = cy.arretVers { #expect(s.passageCourant?.bloc == to) }
+        s.reprendreCycle(cy.id, aide: acr, t: t(60))
+        #expect(!s.cycleArrete(cy.id, aide: acr))
+        #expect(s.derniereReprise(cy.id) == t(60))
+        #expect(s.minuteurs[cy.id]?.cycles == 1)
+        if cy.arretVers != nil { #expect(s.passageCourant?.bloc == (cy.repriseVers ?? ici)) }
+    }
+}
+
+@Suite("Compte rendu")
+struct CompteRenduTests {
+    let ana = Exemples.aides().first { $0.commun.code == "ANA" }!
+    let t0 = Date(timeIntervalSince1970: 1_000_000)
+    func t(_ s: Double) -> Date { t0.addingTimeInterval(s) }
+
+    @Test func chronologieEtapesChiffres() throws {
+        var s = Session(aide: ana, nom: "Box 3", debut: t0)
+        let items = ana.items(du: try #require(s.blocCourant(ana)))
+        let i = try #require(items.firstIndex { $0.compte != nil })
+        let c = try #require(items[i].compte)
+        s.basculer(0, aide: ana, t: t(5))
+        s.basculer(i, aide: ana, t: t(10))
+        s.incrementer(c, aide: ana, t: t(310))
+        s.horodater(t: t(320))
+        s.annuler(s.journal.last!.id, aide: ana, t: t(330))
+        s.terminer(t: t(400))
+        let r = CompteRendu(session: s, aide: ana, maintenant: t(500))
+        #expect(r.duree == 400)
+        #expect(!r.partiel)
+        #expect(r.etapes.count == 2)
+        #expect(r.chiffres.first?.valeur == 2)
+        #expect(r.chronologie.count == 3)
+        #expect(r.chronologie[0].libelle.hasSuffix("n° 1"))
+        #expect(r.chronologie[1].ecart == 300)
+        #expect(r.chronologie[2].libelle == "Action 1")
+        #expect(r.chronologie[2].retireLe == t(330))
+        #expect(s.minuteurs.values.allSatisfy { !$0.enMarche })
+    }
+
+    @Test func uneSessionAncienneSeRelit() throws {
+        let vieux = #"{"id":"s1","aideId":"a","debut":0,"chemin":[{"bloc":"b","visite":1}]}"#
+        let s = try JSONDecoder().decode(Session.self, from: Data(vieux.utf8))
+        #expect(s.passageCourant?.visite == 1)
+        #expect(s.estVive && !s.exercice)
+    }
+}
+
+@Suite("Étiquettes")
+struct EtiquetteTests {
+    let acr = Exemples.aides().first { $0.commun.code == "ACR" }!
+    @Test func libelles() {
+        #expect(Libelle.parties("Adrénaline (1 mg)") == ("Adrénaline", "1 mg"))
+        #expect(Libelle.parties("Chocs") == ("Chocs", ""))
+        #expect(Libelle.parties("X (a)") == ("X (a)", ""))
+    }
+    @Test func seuilEtPassage() throws {
+        let amio = try #require(acr.items.first { $0.repetition == .uneFois && $0.aPartirDe?.n == 3 })
+        let e = Etiquette.de(amio, moment: Moment(.attente, .seuil), aide: acr)
+        #expect(e?.enAttente == true && e?.mot.hasSuffix("≥ 3") == true)
+        let adre = try #require(acr.items.first { $0.repetition == .unPassageSurN })
+        #expect(Etiquette.de(adre, moment: Moment(.maintenant, .passage, n: 2), aide: acr)?.registre == .moment)
+        #expect(Etiquette.de(adre, moment: Moment(.maintenant, .passage, premier: true, n: 2), aide: acr) == nil)
+    }
+}

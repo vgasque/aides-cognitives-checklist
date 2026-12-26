@@ -24,6 +24,11 @@ struct MoiView: View {
                     }
                 }
                 Section("Données") {
+                    NavigationLink { SessionsView() } label: {
+                        LabeledContent { Text("\(bibliotheque.historique.count)").monospacedDigit() } label: {
+                            Label("Sessions", systemImage: "clock.arrow.circlepath")
+                        }
+                    }
                     NavigationLink { CorbeilleView() } label: {
                         LabeledContent { Text("\(bibliotheque.corbeille.count)").monospacedDigit() } label: {
                             Label("Corbeille", systemImage: "trash")
@@ -170,5 +175,39 @@ struct CorbeilleView: View {
                             isPresented: $confirmer, titleVisibility: .visible) {
             Button("Supprimer définitivement", role: .destructive) { bibliotheque.effacer(aEffacer); aEffacer = [] }
         } message: { Text("Il ne pourra plus être repris.") }
+    }
+}
+
+/// L'historique des sessions terminées, groupé en jours du calendrier (A1296), chacune avec son compte rendu.
+struct SessionsView: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+
+    var body: some View {
+        let jours = Dictionary(grouping: bibliotheque.historique) { Calendar.current.startOfDay(for: $0.debut) }
+        List {
+            if bibliotheque.historique.isEmpty {
+                ContentUnavailableView("Aucune session terminée", systemImage: "clock.arrow.circlepath",
+                                       description: Text("Le compte rendu d’une session reste lisible ici après « Terminer »."))
+            }
+            ForEach(jours.keys.sorted(by: >), id: \.self) { j in
+                Section(j.formatted(date: .complete, time: .omitted)) {
+                    ForEach(jours[j] ?? []) { s in
+                        NavigationLink {
+                            CompteRenduView(session: s, aide: bibliotheque.aide(s.aideId))
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(bibliotheque.aide(s.aideId)?.titre ?? s.aideTitre).font(.headline)
+                                Text("\(s.debut.formatted(date: .omitted, time: .shortened))\(s.exercice ? " · exercice" : "")\(s.nom.isEmpty ? "" : " · " + s.nom)")
+                                    .font(.subheadline).foregroundStyle(.secondary)
+                            }
+                        }
+                        .swipeActions {
+                            Button("Supprimer", systemImage: "trash", role: .destructive) { bibliotheque.supprimerDeLHistorique(s.id) }
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Sessions")
     }
 }

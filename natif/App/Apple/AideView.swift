@@ -30,18 +30,43 @@ struct AideView: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
 
-                Button {
-                    _ = bibliotheque.demarrer(aide)
-                    enSession = true
-                } label: {
-                    Label(bibliotheque.session(pour: aide) == nil ? "Démarrer" : "Reprendre la session",
-                          systemImage: "play.fill")
-                        .font(.title3.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                let vive = bibliotheque.session(pour: aide)
+                HStack(spacing: 10) {
+                    Button {
+                        _ = bibliotheque.demarrer(aide)
+                        enSession = true
+                        Task { await Alarmes.demander() }
+                    } label: {
+                        Label(vive == nil ? "Démarrer" : (vive!.exercice ? "Reprendre l’exercice" : "Reprendre la session"),
+                              systemImage: "play.fill")
+                            .font(.title3.weight(.semibold))
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.glassProminent)
+                    if vive == nil {
+                        // A963 : une porte « ▲ Exercice » — le choix démarre, aucun état armé.
+                        Button {
+                            _ = bibliotheque.demarrer(aide, exercice: true)
+                            enSession = true
+                        } label: {
+                            Label("Exercice", systemImage: "graduationcap.fill")
+                                .font(.title3.weight(.semibold))
+                                .frame(minHeight: 44)
+                        }
+                        .buttonStyle(.glass)
+                    }
                 }
-                .buttonStyle(.glassProminent)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
+                if let derniere = bibliotheque.historique.first(where: { $0.aideId == aide.id }) {
+                    NavigationLink {
+                        CompteRenduView(session: derniere, aide: aide)
+                    } label: {
+                        let f = derniere.etapesFaites(aide)
+                        LabeledContent(derniere.exercice ? "Dernier exercice" : "Dernière session",
+                                       value: "\(derniere.debut.formatted(date: .abbreviated, time: .shortened)) · \(f.faites) étape\(f.faites > 1 ? "s" : "") cochée\(f.faites > 1 ? "s" : "") sur \(f.total)")
+                    }
+                }
             }
 
             let criteres = aide.items(role: .critere)

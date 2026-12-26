@@ -29,6 +29,7 @@ targets:
     sources:
       - App/Commun
       - App/Apple
+      - App/Partage
     dependencies:
       - package: AidesKit
         product: AidesModele
@@ -37,6 +38,8 @@ targets:
       - package: AidesKit
         product: AidesBibliotheque
       - target: AidesMontre
+        destinationFilters: [iOS]
+      - target: AidesActivite
         destinationFilters: [iOS]
     info:
       path: App/Apple/Info.plist
@@ -49,6 +52,14 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationPortraitUpsideDown]
         ITSAppUsesNonExemptEncryption: false
         LSApplicationCategoryType: public.app-category.medical   # exigé par l'envoi de la version Mac
+        NSSupportsLiveActivities: true
+        UIBackgroundModes: [audio]
+    entitlements:
+      path: App/Apple/AidesCognitives.entitlements
+      properties:
+        # Sans ce droit, le système rabat une alarme `.timeSensitive` (Alarmes.swift) au rang ordinaire : un mode
+        # Concentration la retient. À cocher aussi sur l'App ID « Time Sensitive Notifications » (XCODE-CLOUD.md).
+        com.apple.developer.usernotifications.time-sensitive: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: fr.aidescognitives.app
@@ -57,6 +68,27 @@ targets:
         ENABLE_APP_SANDBOX: YES
         ENABLE_HARDENED_RUNTIME: YES
         GENERATE_INFOPLIST_FILE: YES
+  # L'activité en direct d'une session (écran verrouillé, Dynamic Island) : une extension de widgets, iPhone seulement.
+  AidesActivite:
+    type: app-extension
+    platform: iOS
+    sources:
+      - App/Activite
+      - App/Partage
+    info:
+      path: App/Activite/Info.plist
+      properties:
+        CFBundleDisplayName: Aides cognitives
+        CFBundleDevelopmentRegion: fr
+        CFBundleShortVersionString: $(MARKETING_VERSION)   # la même version que l'app, exigé à l'envoi
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.aidescognitives.app.activite
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
   AidesMontre:
     type: application
     platform: watchOS

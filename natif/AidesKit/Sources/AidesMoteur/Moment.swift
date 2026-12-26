@@ -214,3 +214,48 @@ extension Session {
         return out
     }
 }
+
+/// L'étiquette d'un moment (`momTag`, A570, A1175) : un mot, et son registre. Une couleur n'est jamais seule : le mot
+/// porte toujours le sens (règle 8).
+public struct Etiquette: Sendable, Hashable {
+    public enum Registre: Sendable, Hashable {
+        case neutre     // « Pas encore », un seuil à atteindre, « À l'échéance » en attente
+        case atteint    // vert : seuil atteint, échéance atteinte, « Déjà faite »
+        case moment     // vert vif : « C'est le moment »
+        case besoin     // « Au besoin »
+    }
+    public var mot: String
+    public var registre: Registre
+    /// L'étape attend son moment : case estompée, pointillée, sans registre CRITIQUE/VIGILANCE (A398).
+    public var enAttente: Bool
+
+    public static func de(_ it: Item, moment mo: Moment?, aide: Aide) -> Etiquette? {
+        guard let mo else { return nil }
+        func seuil() -> String {
+            guard let fr = it.aPartirDe else { return "" }
+            let nom = Libelle.parties(aide.compteurs.first { $0.id == fr.compteur }?.libelle ?? "").nom
+            return (nom.isEmpty ? "Compteur" : nom) + " ≥ \(fr.n)"
+        }
+        if mo.pourquoi == .passage {
+            if mo.premier { return nil }
+            return mo.etat == .maintenant ? Etiquette(mot: "C’est le moment", registre: .moment, enAttente: false)
+                                          : Etiquette(mot: "Pas encore", registre: .neutre, enAttente: true)
+        }
+        switch mo.etat {
+        case .attente: return Etiquette(mot: mo.pourquoi == .echeance ? "À l’échéance" : seuil(), registre: .neutre, enAttente: true)
+        case .atteint: return Etiquette(mot: seuil(), registre: .atteint, enAttente: false)
+        case .maintenant: return Etiquette(mot: "À l’échéance", registre: .atteint, enAttente: false)
+        case .faite: return Etiquette(mot: "Déjà faite", registre: .atteint, enAttente: false)
+        case .auBesoin: return Etiquette(mot: "Au besoin", registre: .besoin, enAttente: false)
+        }
+    }
+}
+
+/// `tmLabelParts` : « Adrénaline (1 mg) » → nom « Adrénaline », précision « 1 mg ».
+public enum Libelle {
+    public static func parties(_ libelle: String) -> (nom: String, precision: String) {
+        let t = libelle.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let m = t.wholeMatch(of: /(.*\S)\s*\(([^()]{2,})\)/) { return (String(m.1), String(m.2)) }
+        return (t, "")
+    }
+}
