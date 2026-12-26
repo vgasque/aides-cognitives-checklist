@@ -2,90 +2,155 @@ import SwiftUI
 import AidesBibliotheque
 import AidesModele
 import AidesMoteur
+#if os(iOS)
+import UIKit
+#endif
 
-/// LE MODE CRISE. Rien ne l'interrompt (règle 11) : aucune fenêtre, aucune synchro, aucun
-/// défilement imposé. Le bloc courant au centre, les instruments (minuteurs, compteurs) en verre
-/// au bas de l'écran, sous le pouce.
+/// LE MODE CRISE. Rien ne l'interrompt (règle 11) : aucune fenêtre d'office, aucune synchro, aucun défilement imposé.
+/// Le bloc courant au centre ; en bas, la capsule (minuteurs, compteurs) puis le quai (Horodater, complications,
+/// Conduite, Fin), sous le pouce.
 struct SessionView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(\.dismiss) private var fermer
+    @Environment(\.scenePhase) private var phase
     let aideId: String
     @State private var echus: Set<String> = []
     @State private var confirmerFin = false
     @State private var alarme = 0
+    @State private var conduite = false
+    @State private var compteRendu: Session?
+    @AppStorage("ecranAllume") private var ecranAllume = true
 
     var body: some View {
         if let aide = bibliotheque.aide(aideId), let s = bibliotheque.session(pour: aide) {
             NavigationStack {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
-                        if s.dansUneComplication { bandeauComplication(aide) }
-                        if let bloc = s.blocCourant(aide) {
-                            BlocView(aide: aide, session: s, bloc: bloc)
-                        } else {
-                            ContentUnavailableView("Fin du parcours", systemImage: "flag.checkered")
+                ScrollViewReader { defiler in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 16) {
+                            if s.exercice { BandeauExercice() }
+                            if s.dansUneComplication { bandeauComplication(aide) }
+                            if let bloc = s.blocCourant(aide) {
+                                BlocView(aide: aide, session: s, bloc: bloc) { i in
+                                    withAnimation { defiler.scrollTo(i, anchor: .center) }
+                                }
+                            } else {
+                                ContentUnavailableView("Fin du parcours", systemImage: "flag.checkered")
+                            }
                         }
+                        .padding()
+                        .frame(maxWidth: 760)
+                        .frame(maxWidth: .infinity)
                     }
-                    .padding()
-                    .frame(maxWidth: 760)
-                    .frame(maxWidth: .infinity)
                 }
-                .safeAreaInset(edge: .bottom) {
-                    InstrumentsView(aide: aide, session: s, echus: echus)
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    VStack(spacing: 8) {
+                        InstrumentsView(aide: aide, session: s, echus: echus)
+                        Quai(aide: aide, session: s, conduite: $conduite, confirmerFin: $confirmerFin)
+                    }
+                    .padding(.bottom, 4)
                 }
                 .navigationTitle(aide.titre)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
-                .toolbar { barre(aide) }
+                .toolbar { barre(aide, s) }
                 .confirmationDialog("Terminer la session ?", isPresented: $confirmerFin, titleVisibility: .visible) {
-                    Button("Terminer", role: .destructive) { bibliotheque.terminer(aide); fermer() }
+                    Button("Terminer", role: .destructive) { terminer(aide) }
                     Button("Poursuivre", role: .cancel) {}
                 } message: {
-                    Text("Le parcours, les coches et les minuteurs de cette session s'arrêtent.")
+                    Text("Le parcours, les coches et les minuteurs de cette session s’arrêtent ; son compte rendu reste lisible.")
                 }
             }
             .sensoryFeedback(.warning, trigger: alarme)
             .task { await battre(aide) }
+            .onAppear { garderEcran(true) }
+            .onDisappear { garderEcran(false); Son.partage.arreterMetronome() }
+            .onChange(of: phase) { _, p in
+                // App en arrière-plan : le système sonne à l'heure (notifications locales) ; au retour, l'app reprend.
+                if p == .background { Alarmes.planifier(s, aide: aide, maintenant: .now) } else if p == .active { Alarmes.annuler(s.id) }
+                ActiviteEnDirect.mettreAJour(s, aide: aide)
+            }
+            #if os(iOS)
+            .fullScreenCover(isPresented: $conduite) { ConduiteView(aideId: aideId) }
+            #else
+            .sheet(isPresented: $conduite) { ConduiteView(aideId: aideId).frame(minWidth: 760, minHeight: 680) }
+            #endif
+        } else if let s = compteRendu {
+            NavigationStack {
+                CompteRenduView(session: s, aide: bibliotheque.aide(s.aideId))
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fermer") { fermer() } } }
+            }
         } else {
             ContentUnavailableView("Session terminée", systemImage: "checkmark.circle")
                 .onAppear { fermer() }
         }
     }
 
-    /// L'horloge du mode crise : fait avancer les minuteurs et sonne à l'échéance.
+    private func terminer(_ aide: Aide) {
+        let id = bibliotheque.session(pour: aide)?.id
+        bibliotheque.terminer(aide)
+        Son.partage.arreterMetronome()
+        if let id { Alarmes.annuler(id) }
+        ActiviteEnDirect.finir()
+        compteRendu = bibliotheque.historique.first { $0.id == id }
+    }
+
+    private func garderEcran(_ oui: Bool) {
+        #if os(iOS)
+        UIApplication.shared.isIdleTimerDisabled = oui && ecranAllume
+        #endif
+    }
+
+    /// L'horloge du mode crise : fait avancer les minuteurs, prévient avant l'échéance (signal écrit par l'auteur),
+    /// sonne à l'échéance, tient le métronome.
     private func battre(_ aide: Aide) async {
+        var prevenus: Set<String> = []
+        ActiviteEnDirect.demarrer(aideId: aide.id, titre: aide.titre)
         while !Task.isCancelled {
             var nouveaux: [String] = []
             bibliotheque.modifier(aide) { nouveaux = $0.avancer(aide: aide, t: .now) }
+            guard let s = bibliotheque.session(pour: aide) else { break }
+            let t = Date.now
+            for m in aide.minuteurs where m.nature == .cycle {
+                guard let pre = m.signalAvant, m.secondes > pre, s.minuteurs[m.id]?.enMarche == true,
+                      let r = s.restant(m.id, aide: aide, t: t) else { continue }
+                let cle = "\(m.id):\(s.minuteurs[m.id]?.cycles ?? 0)"
+                if r > 0 && r <= Double(pre) && !prevenus.contains(cle) {
+                    prevenus.insert(cle)
+                    Son.partage.signalAvant()
+                }
+            }
             if !nouveaux.isEmpty {
                 echus.formUnion(nouveaux)
                 alarme += 1
+                Son.partage.fin()
                 Alarme.sonner()
+                ActiviteEnDirect.mettreAJour(s, aide: aide)
             }
+            // Le métronome ne bat que si son cycle tourne.
+            if let m = Son.partage.metronome, s.minuteurs[m.minuteur]?.enMarche != true { Son.partage.arreterMetronome() }
             try? await Task.sleep(for: .milliseconds(250))
         }
     }
 
     @ToolbarContentBuilder
-    private func barre(_ aide: Aide) -> some ToolbarContent {
+    private func barre(_ aide: Aide, _ s: Session) -> some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
             Button("Accueil", systemImage: "chevron.down") { fermer() }
         }
         ToolbarItem(placement: .primaryAction) {
             Menu("Plus", systemImage: "ellipsis") {
-                Button("Horodater", systemImage: "clock.badge.checkmark") {
-                    bibliotheque.modifier(aide) { $0.horodater(t: .now) }
-                }
-                if !aide.excursions.isEmpty {
-                    Section("À tout moment") {
-                        ForEach(aide.excursions, id: \.cible) { cx in
-                            Button(cx.libelle, systemImage: "bolt.fill") {
-                                bibliotheque.modifier(aide) { _ = $0.ouvrirComplication(cx.cible, aide: aide, t: .now) }
-                            }
-                        }
+                ForEach(Session.revues(aide)) { rv in
+                    let e = s.etatRevue(rv.id, aide: aide)
+                    Button("Nouvelle revue · \(rv.titre)", systemImage: "square.grid.3x3") {
+                        bibliotheque.modifier(aide) { $0.nouvelleRevue(rv.id, t: .now) }
                     }
+                    .disabled(e.cochees == 0)
                 }
+                #if os(iOS)
+                Toggle("Garder l’écran allumé", systemImage: "sun.max", isOn: $ecranAllume)
+                    .onChange(of: ecranAllume) { _, v in garderEcran(v) }
+                #endif
                 Divider()
                 Button("Terminer la session…", systemImage: "stop.fill", role: .destructive) { confirmerFin = true }
             }
@@ -106,12 +171,81 @@ struct SessionView: View {
     }
 }
 
-/// Le bloc courant : ses étapes à cocher, ou sa question et ses réponses.
+/// « ▲ Exercice » : répétition sans patient, dit en tête de la session et du compte rendu.
+struct BandeauExercice: View {
+    var body: some View {
+        Label("Exercice — répétition sans patient, aucune trace clinique", systemImage: "graduationcap.fill")
+            .font(.subheadline.weight(.semibold))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
+            .glassEffect(.regular.tint(.blue.opacity(0.15)), in: .rect(cornerRadius: 16))
+    }
+}
+
+/// LE QUAI : les gestes de la session, toujours au même endroit. « Fin » demande confirmation.
+struct Quai: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    let aide: Aide
+    let session: Session
+    @Binding var conduite: Bool
+    @Binding var confirmerFin: Bool
+    @State private var note: Date?
+
+    var body: some View {
+        GlassEffectContainer(spacing: 8) {
+            HStack(spacing: 8) {
+                Button {
+                    bibliotheque.modifier(aide) { $0.horodater(t: .now) }
+                    note = .now
+                } label: {
+                    touche(note.map { "✓ " + Self.heure($0) } ?? "Horodater", "clock.badge.checkmark")
+                }
+                .accessibilityLabel("Horodater — noter l’heure")
+                if !aide.excursions.isEmpty {
+                    Menu {
+                        ForEach(aide.excursions, id: \.cible) { cx in
+                            Button(cx.libelle, systemImage: "bolt.fill") {
+                                bibliotheque.modifier(aide) { _ = $0.ouvrirComplication(cx.cible, aide: aide, t: .now) }
+                            }
+                        }
+                    } label: {
+                        touche(aide.excursions.count == 1 ? (aide.excursions[0].court ?? aide.excursions[0].libelle) : "Complication", "bolt.fill")
+                    }
+                }
+                if Conduite.disponible(aide) {
+                    Button { conduite = true } label: { touche("Conduite", "waveform.path.ecg") }
+                }
+                Button(role: .destructive) { confirmerFin = true } label: { touche("Fin", "stop.fill") }
+            }
+            .padding(.horizontal)
+        }
+        .task(id: note) {
+            guard note != nil else { return }
+            try? await Task.sleep(for: .seconds(4))
+            note = nil
+        }
+    }
+
+    private func touche(_ mot: String, _ symbole: String) -> some View {
+        VStack(spacing: 2) {
+            Image(systemName: symbole).font(.title3)
+            Text(mot).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity, minHeight: 52)
+        .padding(.horizontal, 4)
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 18))
+    }
+
+    static func heure(_ d: Date) -> String { d.formatted(.dateTime.hour().minute().second()) }
+}
+
+/// Le bloc courant : ses étapes à cocher (avec leur moment), sa revue, sa bande des repères — ou sa question.
 struct BlocView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide
     let session: Session
     let bloc: Bloc
+    let montrer: (Int) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -137,11 +271,7 @@ struct BlocView: View {
                 .glassEffect(.regular.tint(.orange.opacity(0.15)), in: .rect(cornerRadius: 16))
             }
 
-            if bloc.nature == .decision {
-                decision
-            } else {
-                etapes
-            }
+            if bloc.nature == .decision { decision } else { etapes }
         }
     }
 
@@ -162,50 +292,90 @@ struct BlocView: View {
                 .buttonStyle(.glass)
                 .disabled(o.cible == nil)
             }
+            // A1174 : où en est chaque geste « un passage sur N » dont c'est le prochain passage.
+            let prochains = session.auProchainPassage(aide)
+            if !prochains.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(prochains) { it in
+                        HStack {
+                            Text(Etape.challengeReponse(it.faire).challenge).font(.subheadline.weight(.semibold))
+                            Text("au prochain passage").font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .padding(.top, 4)
+            }
         }
     }
 
     private var etapes: some View {
         let items = aide.items(du: bloc)
-        let p = session.progression(aide)
+        let reste = session.restantes(aide)
         return VStack(alignment: .leading, spacing: 10) {
             ForEach(Array(items.enumerated()), id: \.element.id) { i, it in
-                EtapeRangee(item: it, cochee: session.estCochee(i)) {
-                    bibliotheque.modifier(aide) { $0.basculer(i, aide: aide, t: .now) }
+                Group {
+                    if let rv = it.revue, let rb = aide.bloc(rv) {
+                        EtapeRevue(aide: aide, session: session, item: it, revue: rb)
+                    } else {
+                        let mo = session.moment(i, aide: aide)
+                        EtapeRangee(item: it, cochee: session.estCochee(i),
+                                    etiquette: Etiquette.de(it, moment: mo, aide: aide)) {
+                            bibliotheque.modifier(aide) { $0.basculer(i, aide: aide, t: .now) }
+                        }
+                    }
                 }
+                .id(i)
             }
             if bloc.suivant != nil || session.dansUneComplication {
+                if reste > 0 {
+                    // A1236 : le bouton gris d'avant « Continuer » montre la première étape à faire, sans rien cocher.
+                    Button {
+                        if let i = session.suivanteARetenir(aide) { montrer(i) }
+                    } label: {
+                        Text("\(reste) étape\(reste > 1 ? "s" : "") restante\(reste > 1 ? "s" : "") · Voir la suivante ↓")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                    }
+                    .buttonStyle(.glass)
+                    .padding(.top, 6)
+                }
                 Button {
                     bibliotheque.modifier(aide) { _ = $0.continuer(aide: aide, t: .now) }
                 } label: {
-                    Text(p.faites < p.total ? "Continuer · \(p.total - p.faites) restante\(p.total - p.faites > 1 ? "s" : "")" : "Continuer")
+                    Text(bloc.libelleSuivant.flatMap { $0.isEmpty ? nil : $0 } ?? "Continuer")
                         .font(.title3.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 52)
                 }
                 .buttonStyle(.glassProminent)
-                .padding(.top, 6)
             }
+            BandeReperes(reperes: session.reperes(aide))
         }
     }
 }
 
-/// Une étape : toute la rangée se coche (cible ≥ 44 pt), le registre est dit en mot.
+/// Une étape : toute la rangée se coche (cible ≥ 44 pt), le registre est dit en mot. Une étape qui attend son moment
+/// est estompée, en pointillé, sans registre CRITIQUE/VIGILANCE (A398) : seule sa règle se lit.
 struct EtapeRangee: View {
     let item: Item
     let cochee: Bool
+    var etiquette: Etiquette? = nil
     let basculer: () -> Void
 
     var body: some View {
+        let attente = !cochee && (etiquette?.enAttente ?? false)
         Button(action: basculer) {
             HStack(alignment: .top, spacing: 14) {
-                Image(systemName: cochee ? "checkmark.circle.fill" : "circle")
+                Image(systemName: cochee ? "checkmark.circle.fill" : (attente ? "circle.dashed" : "circle"))
                     .font(.title2)
                     .foregroundStyle(cochee ? Color.green : Color.secondary)
                     .contentTransition(.symbolEffect(.replace))
                 VStack(alignment: .leading, spacing: 4) {
-                    PastilleNiveau(item.niveau)
+                    HStack(spacing: 8) {
+                        if !attente { PastilleNiveau(item.niveau) }
+                        if let e = etiquette { PastilleMoment(etiquette: e) }
+                    }
                     Text(Markdown.attribue(item.faire))
-                        .font(.title3.weight(item.niveau == .ordinaire ? .regular : .semibold))
+                        .font(.title3.weight(item.niveau == .ordinaire || attente ? .regular : .semibold))
                         .strikethrough(cochee && item.niveau == .ordinaire, color: .secondary)
                         .multilineTextAlignment(.leading)
                     if !item.attendu.isEmpty {
@@ -222,13 +392,145 @@ struct EtapeRangee: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .opacity(attente ? 0.6 : 1)
         .background(.background.secondary, in: .rect(cornerRadius: 16))
         .overlay {
-            if item.niveau != .ordinaire {
+            if attente {
+                RoundedRectangle(cornerRadius: 16).strokeBorder(.secondary.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+            } else if item.niveau != .ordinaire {
                 RoundedRectangle(cornerRadius: 16).strokeBorder(item.niveau.couleur.opacity(0.6), lineWidth: 2)
             }
         }
         .accessibilityAddTraits(cochee ? .isSelected : [])
         .sensoryFeedback(.selection, trigger: cochee)
+    }
+}
+
+/// Le mot du moment, avec un glyphe : jamais la couleur seule.
+struct PastilleMoment: View {
+    let etiquette: Etiquette
+    var body: some View {
+        let (symbole, couleur): (String, Color) = switch etiquette.registre {
+        case .neutre: ("clock", .secondary)
+        case .atteint: ("checkmark", .green)
+        case .moment: ("arrow.right.circle.fill", .green)
+        case .besoin: ("hand.raised", .secondary)
+        }
+        Label(etiquette.mot, systemImage: symbole)
+            .font(.caption.weight(.bold))
+            .foregroundStyle(couleur)
+            .padding(.horizontal, 8).padding(.vertical, 3)
+            .background(couleur.opacity(etiquette.registre == .moment ? 0.15 : 0.08), in: .capsule)
+    }
+}
+
+/// L'étape-revue (A396) : la porte de la revue. Un toucher déplie la grille DANS sa boîte ; la revue est faite quand
+/// toutes ses hypothèses sont cochées (la case se remplit d'elle-même). Elle ne retient jamais « Continuer ».
+struct EtapeRevue: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    let aide: Aide
+    let session: Session
+    let item: Item
+    let revue: Bloc
+    @State private var ouverte = false
+
+    var body: some View {
+        let e = session.etatRevue(revue.id, aide: aide)
+        let hypotheses = aide.items(du: revue)
+        VStack(alignment: .leading, spacing: 10) {
+            Button { withAnimation(.snappy) { ouverte.toggle() } } label: {
+                HStack(spacing: 14) {
+                    Image(systemName: e.faite ? "checkmark.square.fill" : "square.dashed")
+                        .font(.title2)
+                        .foregroundStyle(e.faite ? Color.green : Color.secondary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(revue.titre.isEmpty ? item.faire : revue.titre).font(.title3)
+                        Text(e.faite ? "Revue faite · \(e.cochees)/\(e.total)" : (e.cochees > 0 ? "En cours · \(e.cochees)/\(e.total)" : "À faire · \(e.total)"))
+                            .font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.down").rotationEffect(.degrees(ouverte ? 180 : 0)).foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            if ouverte {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], spacing: 8) {
+                    ForEach(Array(hypotheses.enumerated()), id: \.element.id) { i, h in
+                        let on = session.estCochee(revue: revue.id, i)
+                        Button {
+                            bibliotheque.modifier(aide) { $0.basculer(revue: revue.id, i, aide: aide, t: .now) }
+                        } label: {
+                            HStack(alignment: .top, spacing: 8) {
+                                Image(systemName: on ? "checkmark.circle.fill" : "circle").foregroundStyle(on ? Color.green : Color.secondary)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    PastilleNiveau(h.niveau)
+                                    Text(Markdown.attribue(h.faire)).font(.subheadline.weight(.semibold)).multilineTextAlignment(.leading)
+                                    if !h.attendu.isEmpty { Text(h.attendu).font(.caption).foregroundStyle(.secondary) }
+                                }
+                                Spacer(minLength: 0)
+                            }
+                            .padding(10)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .background(.background.tertiary, in: .rect(cornerRadius: 12))
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .sensoryFeedback(.selection, trigger: on)
+                    }
+                }
+            }
+        }
+        .padding(14)
+        .background(.background.secondary, in: .rect(cornerRadius: 16))
+        .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(.secondary.opacity(0.4), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])) }
+    }
+}
+
+/// « Repères de ce bloc » (A397) : un repère par étape liée, son mot venu de la coche (fait · à faire · à préparer).
+/// Repliable, dépliée d'office ; un toucher sur une ligne ouvre son détail.
+struct BandeReperes: View {
+    let reperes: [Repere]
+    @State private var ouverte = true
+    @State private var detail: String?
+
+    var body: some View {
+        if !reperes.isEmpty {
+            DisclosureGroup(isExpanded: $ouverte) {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(reperes) { r in
+                        Button { detail = detail == r.id ? nil : r.id } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack {
+                                    Image(systemName: "pills")
+                                    Text(r.nom.isEmpty ? "Repère" : r.nom.uppercased()).font(.subheadline.weight(.bold))
+                                    Spacer()
+                                    Text(r.etat.rawValue).font(.caption.weight(.semibold))
+                                        .foregroundStyle(r.etat == .fait ? Color.green : (r.etat == .aFaire ? Color.orange : Color.secondary))
+                                    if !r.note.isEmpty { Image(systemName: "chevron.down").rotationEffect(.degrees(detail == r.id ? 180 : 0)) }
+                                }
+                                Text(Markdown.attribue(r.corps)).font(.callout.monospaced())
+                                if detail == r.id, !r.note.isEmpty {
+                                    Text(Markdown.attribue(r.note)).font(.callout).foregroundStyle(.secondary).padding(.top, 4)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.top, 6)
+            } label: {
+                let fait = reperes.filter { $0.etat == .fait }.count, aFaire = reperes.filter { $0.etat == .aFaire }.count
+                HStack {
+                    Text("Repères de ce bloc").font(.headline)
+                    if !ouverte { Text("· \(fait) fait · \(aFaire) à faire").font(.subheadline).foregroundStyle(.secondary) }
+                }
+            }
+            .padding(14)
+            .background(.background.secondary, in: .rect(cornerRadius: 16))
+        }
     }
 }

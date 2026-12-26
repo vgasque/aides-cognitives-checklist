@@ -26,6 +26,7 @@ targets:
     sources:
       - App/Commun
       - App/Apple
+      - App/Partage
     dependencies:
       - package: AidesKit
         product: AidesModele
@@ -35,6 +36,8 @@ targets:
         product: AidesBibliotheque
       - target: AidesMontre
         destinationFilters: [iOS]
+      - target: AidesActivite
+        destinationFilters: [iOS]
     info:
       path: App/Apple/Info.plist
       properties:
@@ -43,6 +46,8 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationPortraitUpsideDown]
         ITSAppUsesNonExemptEncryption: false
+        NSSupportsLiveActivities: true
+        UIBackgroundModes: [audio]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: fr.aidescognitives.app
@@ -50,6 +55,25 @@ targets:
         ENABLE_APP_SANDBOX: YES
         ENABLE_HARDENED_RUNTIME: YES
         GENERATE_INFOPLIST_FILE: YES
+  # L'activité en direct d'une session (écran verrouillé, Dynamic Island) : une extension de widgets, iPhone seulement.
+  AidesActivite:
+    type: app-extension
+    platform: iOS
+    sources:
+      - App/Activite
+      - App/Partage
+    info:
+      path: App/Activite/Info.plist
+      properties:
+        CFBundleDisplayName: Aides cognitives
+        CFBundleDevelopmentRegion: fr
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.aidescognitives.app.activite
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
   AidesMontre:
     type: application
     platform: watchOS

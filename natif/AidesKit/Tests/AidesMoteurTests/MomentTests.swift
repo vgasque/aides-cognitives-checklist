@@ -270,3 +270,21 @@ struct CompteRenduTests {
         #expect(s.estVive && !s.exercice)
     }
 }
+
+@Suite("Étiquettes")
+struct EtiquetteTests {
+    let acr = Exemples.aides().first { $0.commun.code == "ACR" }!
+    @Test func libelles() {
+        #expect(Libelle.parties("Adrénaline (1 mg)") == ("Adrénaline", "1 mg"))
+        #expect(Libelle.parties("Chocs") == ("Chocs", ""))
+        #expect(Libelle.parties("X (a)") == ("X (a)", ""))
+    }
+    @Test func seuilEtPassage() throws {
+        let amio = try #require(acr.items.first { $0.repetition == .uneFois && $0.aPartirDe?.n == 3 })
+        let e = Etiquette.de(amio, moment: Moment(.attente, .seuil), aide: acr)
+        #expect(e?.enAttente == true && e?.mot.hasSuffix("≥ 3") == true)
+        let adre = try #require(acr.items.first { $0.repetition == .unPassageSurN })
+        #expect(Etiquette.de(adre, moment: Moment(.maintenant, .passage, n: 2), aide: acr)?.registre == .moment)
+        #expect(Etiquette.de(adre, moment: Moment(.maintenant, .passage, premier: true, n: 2), aide: acr) == nil)
+    }
+}
