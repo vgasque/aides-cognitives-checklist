@@ -15,6 +15,15 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     public var nom: String
     public var debut: Date
     public var enregistreeLe: Date
+    /// Un exercice : répétition sans patient, aucune trace clinique (A963).
+    public var exercice: Bool
+    /// La révision de l'aide lue pendant le soin (`aidRev` = `updatedAt`, en ms ; 0 = inconnue).
+    public var revisionAide: Double
+    /// La fin de la session (« Terminer »), nil tant qu'elle est vive.
+    public var finLe: Date?
+    /// Le texte de chaque étape cochée, archivé au geste (`stepTexts`) : le compte rendu dit ce qui a réellement été
+    /// fait, même si l'aide a été modifiée depuis.
+    public internal(set) var textesEtapes: [String: EtapeArchivee]
 
     /// Le chemin parcouru : chaque passage sur un bloc a son numéro de visite (`navSeq`), si bien
     /// qu'un bloc revu dans une boucle a des cases neuves sans effacer celles d'avant.
@@ -42,18 +51,27 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         var avant: EtatMinuteur
     }
 
+    public struct EtapeArchivee: Sendable, Hashable, Codable {
+        public var bloc: String
+        public var texte: String
+    }
+
     public struct Passage: Sendable, Hashable, Codable {
         public var bloc: String
         public var visite: Int
     }
 
-    public init(aide: Aide, nom: String = "", debut t: Date) {
-        id = Identifiant.nouveau("s")
+    public init(aide: Aide, nom: String = "", exercice: Bool = false, debut t: Date) {
+        id = Identifiant.nouveau(exercice ? "x" : "s")
         aideId = aide.id
         aideTitre = aide.titre
         self.nom = nom
         debut = t
         enregistreeLe = t
+        self.exercice = exercice
+        revisionAide = aide.commun.modifieLe
+        finLe = nil
+        textesEtapes = [:]
         chemin = []
         coches = []
         compteurs = Dictionary(aide.compteurs.map { ($0.id, $0.depart) }, uniquingKeysWith: { a, _ in a })
@@ -64,6 +82,35 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         armes = [:]
         prochaineVisite = 1
         if let d = aide.depart { entrer(d, aide: aide, t: t) }
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, aideId, aideTitre, nom, debut, enregistreeLe, exercice, revisionAide, finLe, textesEtapes
+        case chemin, coches, compteurs, minuteurs, journal, retours, grace, armes, prochaineVisite
+    }
+
+    /// Une session enregistrée par une version antérieure se relit : tout champ ajouté depuis a sa valeur par défaut.
+    public init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        aideId = try c.decode(String.self, forKey: .aideId)
+        aideTitre = try c.decodeIfPresent(String.self, forKey: .aideTitre) ?? ""
+        nom = try c.decodeIfPresent(String.self, forKey: .nom) ?? ""
+        debut = try c.decode(Date.self, forKey: .debut)
+        enregistreeLe = try c.decodeIfPresent(Date.self, forKey: .enregistreeLe) ?? debut
+        exercice = try c.decodeIfPresent(Bool.self, forKey: .exercice) ?? false
+        revisionAide = try c.decodeIfPresent(Double.self, forKey: .revisionAide) ?? 0
+        finLe = try c.decodeIfPresent(Date.self, forKey: .finLe)
+        textesEtapes = try c.decodeIfPresent([String: EtapeArchivee].self, forKey: .textesEtapes) ?? [:]
+        chemin = try c.decodeIfPresent([Passage].self, forKey: .chemin) ?? []
+        coches = try c.decodeIfPresent(Set<String>.self, forKey: .coches) ?? []
+        compteurs = try c.decodeIfPresent([String: Int].self, forKey: .compteurs) ?? [:]
+        minuteurs = try c.decodeIfPresent([String: EtatMinuteur].self, forKey: .minuteurs) ?? [:]
+        journal = try c.decodeIfPresent([Evenement].self, forKey: .journal) ?? []
+        retours = try c.decodeIfPresent([Passage].self, forKey: .retours) ?? []
+        grace = try c.decodeIfPresent([String: Grace].self, forKey: .grace) ?? [:]
+        armes = try c.decodeIfPresent([String: String].self, forKey: .armes) ?? [:]
+        prochaineVisite = try c.decodeIfPresent(Int.self, forKey: .prochaineVisite) ?? ((chemin.map(\.visite).max() ?? 0) + 1)
     }
 
     // MARK: - Où l'on est
@@ -104,6 +151,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
             return false
         }
         coches.insert(k)
+        textesEtapes[k] = EtapeArchivee(bloc: bloc.titre.isEmpty ? "Étapes" : bloc.titre, texte: Etape.texte(it))
         if let m = it.lance, minuteurs[m] != nil {
             grace[k] = Grace(t: t, minuteur: m, avant: minuteurs[m]!)
             relancer(m, t: t)
@@ -166,7 +214,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     public mutating func ouvrirComplication(_ cible: String, aide: Aide, t: Date) -> Bool {
         guard aide.excursions.contains(where: { $0.cible == cible }), aide.bloc(cible) != nil, let p = chemin.last else { return false }
         retours.append(p)
-        noter(.complication(cible: cible), t: t)
+        noter(.complication(cible: cible), t: t, bloc: p.bloc)
         entrer(cible, aide: aide, t: t)
         return true
     }
@@ -179,20 +227,61 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         return true
     }
 
-    /// Le bouton d'arrêt d'un cycle (« RACS ») : arrête le minuteur, note l'heure, mène au bloc écrit.
+    /// Le bouton d'arrêt d'un cycle (« RACS », A1180, A1185) : note l'heure, arrête le minuteur et, si l'auteur l'a écrit
+    /// (`haltTo`), mène à ce bloc comme une réponse à la décision — un passage de plus au bout du fil.
     public mutating func arreterCycle(_ minuteur: String, aide: Aide, t: Date) {
         guard let def = aide.minuteurs.first(where: { $0.id == minuteur }), def.arret != nil else { return }
-        pause(minuteur, t: t)
         noter(.arretCycle(minuteur: minuteur), t: t)
-        if let b = def.arretVers, aide.bloc(b) != nil { entrer(b, aide: aide, t: t) }
+        pause(minuteur, t: t)
+        if let to = def.arretVers, let b = aide.bloc(to), b.nature != .revue, passageCourant?.bloc != to { aller(to, aide: aide, t: t) }
     }
 
-    /// La reprise d'un cycle arrêté (« Nouvel arrêt ») : relance le cycle, note l'heure.
+    /// La reprise d'un cycle arrêté (« Nouvel arrêt ») : note l'heure, le cycle repart, un de plus. Si l'on est encore
+    /// sur le bloc de l'arrêt, mène à `resumeTo`, à défaut au bloc d'où l'on venait.
     public mutating func reprendreCycle(_ minuteur: String, aide: Aide, t: Date) {
         guard let def = aide.minuteurs.first(where: { $0.id == minuteur }), def.arret != nil else { return }
-        remettre(minuteur); demarrer(minuteur, t: t)
         noter(.repriseCycle(minuteur: minuteur), t: t)
-        if let b = def.repriseVers, aide.bloc(b) != nil { entrer(b, aide: aide, t: t) }
+        minuteurs[minuteur]?.cycles += 1
+        relancer(minuteur, t: t)
+        guard let to = def.arretVers, aide.bloc(to) != nil, passageCourant?.bloc == to else { return }
+        let ok: (String?) -> String? = { id in id.flatMap { aide.bloc($0) }.flatMap { $0.nature != .revue ? $0.id : nil } }
+        let precedent = chemin.count >= 2 ? chemin[chemin.count - 2].bloc : nil
+        if let va = ok(def.repriseVers) ?? ok(precedent) { aller(va, aide: aide, t: t) }
+    }
+
+    /// `tmHalted` : le cycle est arrêté par « RACS » — le dernier repère d'arrêt ou de reprise vivant est un arrêt, et le
+    /// minuteur ne tourne pas. Retirer le repère défait donc l'état.
+    public func cycleArrete(_ minuteur: String, aide: Aide) -> Bool {
+        guard aide.minuteurs.first(where: { $0.id == minuteur })?.arret != nil, minuteurs[minuteur]?.enMarche == false else { return false }
+        let dernier = journal.last { e in
+            guard e.annuleLe == nil else { return false }
+            switch e.ref { case .arretCycle(let m), .repriseCycle(let m): return m == minuteur; default: return false }
+        }
+        if case .arretCycle = dernier?.ref { return true }
+        return false
+    }
+
+    /// La dernière reprise du cycle (« Nouvel arrêt à 10:19:58 », tête de la Conduite).
+    public func derniereReprise(_ minuteur: String) -> Date? {
+        let dernier = journal.last { e in
+            guard e.annuleLe == nil else { return false }
+            switch e.ref { case .arretCycle(let m), .repriseCycle(let m): return m == minuteur; default: return false }
+        }
+        if case .repriseCycle = dernier?.ref { return dernier?.t }
+        return nil
+    }
+
+    /// « Cycle suivant » : un cycle de plus, le minuteur repart de zéro.
+    public mutating func cycleSuivant(_ minuteur: String, t: Date) {
+        guard minuteurs[minuteur] != nil else { return }
+        minuteurs[minuteur]?.cycles += 1
+        relancer(minuteur, t: t)
+    }
+
+    /// Une porte de conduite (`linkEnter` puis `navAdvance`) : on quitte les boucles, on entre.
+    private mutating func aller(_ bloc: String, aide: Aide, t: Date) {
+        quitterLesBoucles(vers: bloc, aide: aide, t: t)
+        entrer(bloc, aide: aide, t: t)
     }
 
     private mutating func entrer(_ bloc: String, aide: Aide, t: Date) {
@@ -345,6 +434,13 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
 
     public mutating func horodater(_ libelle: String? = nil, t: Date) { noter(.libre(libelle), t: t) }
 
+    /// Renommer un repère : le libellé donné à la main est souverain (une chaîne vide rend le libellé dérivé).
+    public mutating func renommer(_ evenement: String, _ libelle: String) {
+        guard let i = journal.firstIndex(where: { $0.id == evenement }) else { return }
+        let l = libelle.trimmingCharacters(in: .whitespacesAndNewlines)
+        journal[i].libelle = l.isEmpty ? nil : String(l.prefix(120))
+    }
+
     /// Retirer (ou rétablir) un repère (`evRetire`, J125, A1177, A1196) : la ligne n'est jamais effacée, elle est
     /// barrée. Celui d'un compteur rend aussi son compte, et le minuteur que ce geste avait relancé (un cycle simple)
     /// repart du geste qui reste — ou revient à l'arrêt s'il n'en reste aucun. Rétablir est l'inverse exact.
@@ -374,8 +470,17 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     /// Les derniers repères vivants, du plus récent au plus ancien (« Journal » de la Conduite, A1177 : quatre).
     public func derniersReperes(_ n: Int = 4) -> [Evenement] { Array(journal.filter { $0.annuleLe == nil }.suffix(n).reversed()) }
 
-    private mutating func noter(_ ref: Evenement.Reference, t: Date) {
-        journal.append(Evenement(id: Identifiant.nouveau("e"), t: t, ref: ref))
+    /// « Terminer » : la session est close, ses minuteurs s'arrêtent.
+    public mutating func terminer(t: Date) {
+        for id in minuteurs.keys where minuteurs[id]?.enMarche == true { pause(id, t: t) }
+        finLe = t
+        enregistreeLe = t
+    }
+
+    public var estVive: Bool { finLe == nil }
+
+    private mutating func noter(_ ref: Evenement.Reference, t: Date, bloc: String? = nil) {
+        journal.append(Evenement(id: Identifiant.nouveau("e"), t: t, ref: ref, bloc: bloc))
         enregistreeLe = t
     }
 }
@@ -412,7 +517,11 @@ public struct Evenement: Sendable, Hashable, Codable, Identifiable {
     public var coche: String?
     /// La valeur du compteur après ce geste (`ref.v`).
     public var valeur: Int?
-    public init(id: String, t: Date, ref: Reference, annuleLe: Date? = nil, coche: String? = nil, valeur: Int? = nil) {
-        self.id = id; self.t = t; self.ref = ref; self.annuleLe = annuleLe; self.coche = coche; self.valeur = valeur
+    /// Le bloc où l'on était (l'entrée d'une complication : « pendant … »).
+    public var bloc: String?
+    /// Le libellé donné à la main (renommage) : souverain sur le libellé dérivé.
+    public var libelle: String?
+    public init(id: String, t: Date, ref: Reference, annuleLe: Date? = nil, coche: String? = nil, valeur: Int? = nil, bloc: String? = nil) {
+        self.id = id; self.t = t; self.ref = ref; self.annuleLe = annuleLe; self.coche = coche; self.valeur = valeur; self.bloc = bloc
     }
 }
