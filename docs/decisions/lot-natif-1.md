@@ -42,5 +42,6 @@ pertinence, tris et filtres, sélection multiple, corbeille.
 balises, le gras gardé), la catégorie par bibliothèque partagée et ses droits (lot 8), la recherche dans les PDF
 (lot 6).
 
-**Non vérifié** : l'interface n'a pas encore été compilée dans Xcode (aucun Xcode dans l'environnement de travail).
-Le noyau, magasin compris, l'est sous Linux, avec 55 tests verts.
+**Vérifié** : le noyau, magasin compris, sous Linux (55 tests verts) ; l'interface **compilée** par Xcode 27 sur un Mac
+de GitHub (archives non signées iPhone · iPad · Watch et Mac, sans erreur, PR 297, 26/12/2026). **Non vérifié** :
+l'app n'a encore été lancée sur aucun appareil.
