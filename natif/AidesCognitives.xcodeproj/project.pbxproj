@@ -22,6 +22,7 @@
 		77A654EB90C9F6DEAA18DABF /* Alarme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE1BD211850D13CF5014F33 /* Alarme.swift */; };
 		7D33C2CBB7B0AA85C7EE5254 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E664D7F3D3B5C8A7BA71692A /* Assets.xcassets */; };
 		86ADA0DC7ED130DCA284C291 /* AidesMoteur in Frameworks */ = {isa = PBXBuildFile; productRef = BEC152E264F62545054C09C0 /* AidesMoteur */; };
+		86CF8B4181DE03C595AB63BB /* CapturesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9EDCA293048A9B385685521 /* CapturesTests.swift */; };
 		8B82758F449D864CB55BE06F /* AidesModele in Frameworks */ = {isa = PBXBuildFile; productRef = A97C7FBFBA84986E27EA4700 /* AidesModele */; };
 		8BCF974B2F59BC3963701943 /* SessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CC2C066FFD8DA9028E505C2 /* SessionView.swift */; };
 		8CF1760DB81A83D92603395C /* Alarme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE1BD211850D13CF5014F33 /* Alarme.swift */; };
@@ -60,6 +61,13 @@
 			remoteGlobalIDString = CAE7FC5C8BFBF3160E4661B4;
 			remoteInfo = AidesActivite;
 		};
+		A16FF6E67F12B1BB316A6AD9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BEF84FA799D41DCBCF67F834 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F7ADC9A7C474F12C9D8E17BA;
+			remoteInfo = AidesCognitives;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -95,6 +103,7 @@
 		38A706DCAB4D8CDA47DB2283 /* AidesKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = AidesKit; path = AidesKit; sourceTree = SOURCE_ROOT; };
 		3B86FFB2C27502D79862E7A2 /* AidesMontreApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AidesMontreApp.swift; sourceTree = "<group>"; };
 		3CC2C066FFD8DA9028E505C2 /* SessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionView.swift; sourceTree = "<group>"; };
+		3E1B106A75EEFD5803CE2E4F /* AidesCaptures.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AidesCaptures.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		418A266B9D80C5CA8BCDE728 /* Registre.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Registre.swift; sourceTree = "<group>"; };
 		51AE51D23E3C947B2CFD784E /* AidesCognitivesApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AidesCognitivesApp.swift; sourceTree = "<group>"; };
 		539731AD0E46C71E091B58BD /* InstrumentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstrumentsView.swift; sourceTree = "<group>"; };
@@ -111,6 +120,7 @@
 		BBE1BD211850D13CF5014F33 /* Alarme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Alarme.swift; sourceTree = "<group>"; };
 		C886DF7364B6B42B34347FE9 /* MoiView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoiView.swift; sourceTree = "<group>"; };
 		C981E58449EECB17721ED274 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		C9EDCA293048A9B385685521 /* CapturesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturesTests.swift; sourceTree = "<group>"; };
 		D2343A47DA02F450CFC0F4A7 /* AidesCognitives.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AidesCognitives.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E13DD27D5CD14D075DF1B498 /* AidesMontre.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AidesMontre.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E664D7F3D3B5C8A7BA71692A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -145,6 +155,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		10C1C93A00405DCCA8E097F7 /* Captures */ = {
+			isa = PBXGroup;
+			children = (
+				C9EDCA293048A9B385685521 /* CapturesTests.swift */,
+			);
+			path = Captures;
+			sourceTree = "<group>";
+		};
 		150BF402FC1FEF13237AC442 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
@@ -167,6 +185,7 @@
 			isa = PBXGroup;
 			children = (
 				645EB9E8150CD819E6B25352 /* App */,
+				10C1C93A00405DCCA8E097F7 /* Captures */,
 				150BF402FC1FEF13237AC442 /* Packages */,
 				494B0BD8DC946A87C5090BAD /* Products */,
 			);
@@ -187,6 +206,7 @@
 			isa = PBXGroup;
 			children = (
 				541C5317422E3A7F1950D6CD /* AidesActivite.appex */,
+				3E1B106A75EEFD5803CE2E4F /* AidesCaptures.xctest */,
 				D2343A47DA02F450CFC0F4A7 /* AidesCognitives.app */,
 				E13DD27D5CD14D075DF1B498 /* AidesMontre.app */,
 			);
@@ -288,6 +308,24 @@
 			productReference = 541C5317422E3A7F1950D6CD /* AidesActivite.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		E71F4EE94A319FB21F960CC1 /* AidesCaptures */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 410B2777F2191713715E2CFF /* Build configuration list for PBXNativeTarget "AidesCaptures" */;
+			buildPhases = (
+				9116C37172853C216E5051E8 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0BF90B1CDCB7723F9420FA16 /* PBXTargetDependency */,
+			);
+			name = AidesCaptures;
+			packageProductDependencies = (
+			);
+			productName = AidesCaptures;
+			productReference = 3E1B106A75EEFD5803CE2E4F /* AidesCaptures.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		F7ADC9A7C474F12C9D8E17BA /* AidesCognitives */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = DEA541C199AE66B878C96BEC /* Build configuration list for PBXNativeTarget "AidesCognitives" */;
@@ -331,6 +369,11 @@
 						DevelopmentTeam = 3RDFM334TJ;
 						ProvisioningStyle = Automatic;
 					};
+					E71F4EE94A319FB21F960CC1 = {
+						DevelopmentTeam = 3RDFM334TJ;
+						ProvisioningStyle = Automatic;
+						TestTargetID = F7ADC9A7C474F12C9D8E17BA;
+					};
 					F7ADC9A7C474F12C9D8E17BA = {
 						DevelopmentTeam = 3RDFM334TJ;
 						ProvisioningStyle = Automatic;
@@ -357,6 +400,7 @@
 				F7ADC9A7C474F12C9D8E17BA /* AidesCognitives */,
 				CAE7FC5C8BFBF3160E4661B4 /* AidesActivite */,
 				98BF979A6A9F49D3E339AAE1 /* AidesMontre */,
+				E71F4EE94A319FB21F960CC1 /* AidesCaptures */,
 			);
 		};
 /* End PBXProject section */
@@ -402,6 +446,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		9116C37172853C216E5051E8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				86CF8B4181DE03C595AB63BB /* CapturesTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		D49393C5B93EEA25B1990951 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -431,6 +483,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		0BF90B1CDCB7723F9420FA16 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F7ADC9A7C474F12C9D8E17BA /* AidesCognitives */;
+			targetProxy = A16FF6E67F12B1BB316A6AD9 /* PBXContainerItemProxy */;
+		};
 		BAC0CFC60E69C0443F9F4DFF /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			platformFilters = (
@@ -534,6 +591,40 @@
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		36F5691A4908F259C5C40EA0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = fr.aidescognitives.app.captures;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = AidesCognitives;
+			};
+			name = Debug;
+		};
+		5C99FB07794ACF632CBF2FA5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = fr.aidescognitives.app.captures;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = AidesCognitives;
 			};
 			name = Release;
 		};
@@ -692,6 +783,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		410B2777F2191713715E2CFF /* Build configuration list for PBXNativeTarget "AidesCaptures" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				36F5691A4908F259C5C40EA0 /* Debug */,
+				5C99FB07794ACF632CBF2FA5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		6DB1B118AF30FDF6F6943446 /* Build configuration list for PBXNativeTarget "AidesMontre" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

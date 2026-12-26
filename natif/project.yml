@@ -115,7 +115,26 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: fr.aidescognitives.app.watchkitapp
         GENERATE_INFOPLIST_FILE: YES
+  # Les captures d'écran (`natif-captures.yml`) : un parcours dans le simulateur, hors du schéma livré.
+  AidesCaptures:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Captures]
+    dependencies:
+      - target: AidesCognitives
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.aidescognitives.app.captures
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
 schemes:
+  Captures:
+    build:
+      targets:
+        AidesCognitives: [test]
+        AidesCaptures: [test]
+    test:
+      targets: [AidesCaptures]
   AidesCognitives:
     build:
       targets:

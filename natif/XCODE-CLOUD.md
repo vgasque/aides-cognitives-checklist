@@ -92,3 +92,9 @@ faire échouer la configuration et les builds
 ([Apple](https://developer.apple.com/documentation/xcode/setting-up-your-project-to-use-xcode-cloud)). Le `.xcodeproj` reste
 donc committé, et XcodeGen ne tourne jamais sur Xcode Cloud. Après toute modification de `project.yml` ou tout fichier ajouté :
 `xcodegen generate`, puis committer. GitHub signale un oubli (« Projet Xcode à jour »).
+
+## Voir l'app sans Mac : les captures
+
+`natif/Captures/` parcourt l'app dans le simulateur (iPhone et iPad, clair et sombre) et prend une image par écran.
+Le travail GitHub « App native · captures » se lance quand ce parcours change, ou à la main ; les images sortent en
+artefact. Il ne passe jamais par Xcode Cloud et ne coûte rien sur les 25 heures.
