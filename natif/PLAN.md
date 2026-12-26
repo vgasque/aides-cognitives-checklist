@@ -86,6 +86,8 @@ cd natif && xcodegen generate  # régénère AidesCognitives.xcodeproj
 open AidesCognitives.xcodeproj
 ```
 
+Envoyer sur TestFlight, et le budget d'Xcode Cloud : [`XCODE-CLOUD.md`](XCODE-CLOUD.md).
+
 Renseigner votre Team ID (`DEVELOPMENT_TEAM` dans `project.yml`) pour installer sur un appareil.
 Le noyau se teste seul, sur Mac ou Linux : `cd natif/AidesKit && swift test`.
 

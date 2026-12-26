@@ -1,0 +1,85 @@
+# Xcode Cloud — envoyer l'app sur TestFlight, sous 25 heures par mois
+
+Décision A1530 (`docs/decisions/lot-natif-xcode-cloud.md`). Sources Apple relevées le 26/12/2026.
+
+## Le principe
+
+| Travail | Où | Compté dans les 25 h ? |
+|---|---|---|
+| Compiler, archiver sans signer, tester le noyau, à **chaque** modification de `natif/` | GitHub Actions (`.github/workflows/natif.yml`, Xcode 27) | **Non** : gratuit, le dépôt est public |
+| Signer et envoyer sur TestFlight, **quand on le décide** | Xcode Cloud | Oui |
+
+Une modification de la PWA ne lance ni l'un ni l'autre.
+
+## Comment Apple compte
+
+- 25 heures de calcul par mois sont comprises dans l'Apple Developer Program ; elles ne se reportent pas d'un
+  mois à l'autre ([Apple](https://developer.apple.com/xcode-cloud/get-started/)).
+- Les temps de **chaque action s'additionnent**, même quand elles tournent en même temps : « 5 tests de 12 minutes
+  font une heure ». Un envoi iPhone + Mac, c'est donc deux archives. La Watch est dans l'archive de l'iPhone.
+- La durée affichée d'un build n'est pas le temps décompté
+  ([Apple](https://developer.apple.com/documentation/xcode/reviewing-xcode-cloud-usage-data)) : seule la page d'usage fait foi.
+
+## Le budget
+
+**Hypothèse à corriger après le premier envoi : 30 minutes décomptées par envoi** (15 par archive, deux archives).
+
+| Rythme | Envois par mois | Heures |
+|---|---|---|
+| **Prévu : 2 par semaine** | 9 | 4 h 30 |
+| Semaine chargée, tout le mois : 1 par jour | 30 | 15 h |
+| Plafond qu'on se donne | 40 | 20 h |
+| Réserve, pour les corrections urgentes | 10 | 5 h |
+
+Si un envoi coûte en réalité une heure, le rythme prévu tient encore (9 h) ; le plafond passe à 20 envois.
+
+- **À 15 h consommées** : un envoi par semaine jusqu'à la fin du mois.
+- **À 20 h** : plus d'envoi, sauf correction urgente.
+- Le réglage qu'Xcode propose d'office (un build à **chaque** modification de `main` et à chaque demande de fusion) est à
+  retirer : `main` a reçu 50 modifications en un mois, presque toutes pour la PWA, soit 25 h à lui seul.
+
+Où lire l'usage : App Store Connect › Utilisateurs et accès › Xcode Cloud, ou l'app **Apple Developer** sur iPhone › Compte
+› Xcode Cloud.
+
+## Mise en route (une seule fois, sur le Mac)
+
+Il faut : un abonnement Apple Developer Program actif, Xcode 27, être administrateur du dépôt GitHub.
+
+1. **Identifiants.** Sur [developer.apple.com › Identifiers](https://developer.apple.com/account/resources/identifiers/list),
+   créer deux App ID explicites : `fr.aidescognitives.app` et `fr.aidescognitives.app.watchkitapp`. Apple demande de déclarer
+   celui de la montre à la main, sinon le build peut échouer.
+2. **Équipe.** Relever le Team ID (developer.apple.com › Membership) et l'écrire dans `DEVELOPMENT_TEAM` de `project.yml`, puis
+   régénérer le projet. Il n'est pas secret : il est lisible dans toute app signée.
+3. **Xcode.** Ouvrir `natif/AidesCognitives.xcodeproj`, puis *Integrate › Create Workflow*, choisir **AidesCognitives**.
+4. **Avant de valider**, cliquer *Edit Workflow* et régler comme ci-dessous.
+5. Autoriser l'accès au dépôt GitHub, puis laisser Xcode créer la fiche de l'app dans App Store Connect.
+6. Lancer un premier build à la main, sur la branche qui contient `natif/`.
+7. Dans App Store Connect › TestFlight, créer un groupe de testeurs **internes** et s'y ajouter.
+
+### Le seul workflow
+
+| Réglage | Valeur |
+|---|---|
+| Nom | `TestFlight` |
+| Start Conditions | **Supprimer** « Branch Changes » et « Pull Request Changes ». Ajouter **Tag Changes** › *Custom Tags* › commençant par `natif-`, et **Manual Start** |
+| Environment | Xcode 27 (version publiée), **Clean décoché** : sans cache, un build est nettement plus long |
+| Actions | **Archive** iOS et **Archive** macOS, schéma `AidesCognitives`, *TestFlight (Internal Testing Only)* |
+| À ne pas ajouter | Test, Analyze, Build : GitHub le fait déjà |
+| Post-Actions | *TestFlight Internal Testing* vers le groupe interne, pour iOS et pour macOS |
+
+Les étiquettes `vX.Y.Z` de la PWA ne commencent pas par `natif-` : elles ne déclenchent rien.
+
+## Envoyer une version
+
+1. Vérifier que « App native » est vert sur GitHub pour ce commit.
+2. Poser l'étiquette : `git tag natif-0.1.0-1 && git push origin natif-0.1.0-1` (version, puis numéro d'envoi). Ou, depuis
+   App Store Connect › Xcode Cloud, *Start Build*.
+3. Xcode Cloud numérote seul les builds. `MARKETING_VERSION` (`project.yml`) change à chaque version annoncée.
+
+## Pourquoi pas de `ci_scripts`
+
+Apple exige un projet Xcode **présent en permanence** dans le dépôt et prévient qu'un projet généré pendant le build peut
+faire échouer la configuration et les builds
+([Apple](https://developer.apple.com/documentation/xcode/setting-up-your-project-to-use-xcode-cloud)). Le `.xcodeproj` reste
+donc committé, et XcodeGen ne tourne jamais sur Xcode Cloud. Après toute modification de `project.yml` ou tout fichier ajouté :
+`xcodegen generate`, puis committer. GitHub signale un oubli (« Projet Xcode à jour »).
