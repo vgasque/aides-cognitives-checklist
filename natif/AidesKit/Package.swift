@@ -11,10 +11,13 @@ let package = Package(
     products: [
         .library(name: "AidesModele", targets: ["AidesModele"]),
         .library(name: "AidesMoteur", targets: ["AidesMoteur"]),
+        .library(name: "AidesBibliotheque", targets: ["AidesBibliotheque"]),
     ],
     targets: [
         .target(name: "AidesModele", resources: [.process("Ressources")]),
         .target(name: "AidesMoteur", dependencies: ["AidesModele"]),
+        .target(name: "AidesBibliotheque", dependencies: ["AidesModele", "AidesMoteur"]),
+        .testTarget(name: "AidesBibliothequeTests", dependencies: ["AidesBibliotheque"], resources: [.process("vecteurs-pwa.json")]),
         .testTarget(name: "AidesModeleTests", dependencies: ["AidesModele"]),
         .testTarget(name: "AidesMoteurTests", dependencies: ["AidesMoteur"]),
     ],

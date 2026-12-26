@@ -1,0 +1,212 @@
+import SwiftUI
+import AidesModele
+import AidesBibliotheque
+
+/// Une rangée de liste : le titre, puis ce qui le distingue (discriminant, code), la catégorie et
+/// l'état. Une couleur n'est jamais seule (règle 8) : la pastille de catégorie porte son nom,
+/// l'échéance son symbole et son mot.
+struct RangeeElement: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    let element: Element
+    var extrait: Recherche.Extrait? = nil
+    var montrerCategorie = true
+
+    var body: some View {
+        let c = element.commun
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                if !element.estAide {
+                    Image(systemName: "doc.text").foregroundStyle(.secondary).accessibilityLabel("Protocole")
+                }
+                Text(element.titre.isEmpty ? "Sans titre" : element.titre)
+                    .font(.body.weight(.semibold)).lineLimit(2)
+                if bibliotheque.estEpingle(element.id) {
+                    Image(systemName: "star.fill").font(.caption).foregroundStyle(.secondary)
+                        .accessibilityLabel("En accès direct")
+                }
+            }
+            ViewThatFits(in: .horizontal) {
+                ligne(c, categorie: montrerCategorie)
+                ligne(c, categorie: false)
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            if let extrait {
+                Text(Self.attribue(extrait)).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            }
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private func ligne(_ c: Commun, categorie: Bool) -> some View {
+        HStack(spacing: 6) {
+            if !c.discriminant.isEmpty { Text(c.discriminant).lineLimit(1) }
+            if !c.code.isEmpty { Text(c.code).monospaced() }
+            if categorie, let cat = bibliotheque.categorie(c.categorie) { PastilleCategorie(categorie: cat) }
+            Etat(element: element)
+        }
+    }
+
+    /// L'extrait d'une recherche : relief par la GRAISSE seule (jamais par la couleur).
+    static func attribue(_ e: Recherche.Extrait) -> AttributedString {
+        var a = AttributedString(e.texte)
+        for r in e.gras {
+            guard let lo = AttributedString.Index(r.lowerBound, within: a), let hi = AttributedString.Index(r.upperBound, within: a) else { continue }
+            a[lo..<hi].inlinePresentationIntent = .stronglyEmphasized
+        }
+        return a
+    }
+}
+
+/// La catégorie : sa teinte ET son nom.
+struct PastilleCategorie: View {
+    let categorie: Categorie
+    var body: some View {
+        HStack(spacing: 4) {
+            Circle().fill(Color(hex: categorie.couleur)).frame(width: 8, height: 8).accessibilityHidden(true)
+            Text(categorie.nom).lineLimit(1)
+        }
+    }
+}
+
+/// L'état d'un élément, en texte (A960, A1123 : un état par rangée). « À relire » et « Brouillon »
+/// restent gris (A933) ; l'ambre est réservé à l'échéance de revérification, avec △ et son mot.
+struct Etat: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    let element: Element
+    var body: some View {
+        let c = element.commun
+        if case .aide(let a) = element, bibliotheque.session(pour: a) != nil {
+            Label("Session en cours", systemImage: "circle.fill").labelStyle(.titleAndIcon).foregroundStyle(.green)
+        } else if c.statut == .validee, Revision.aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes) {
+            Label("À revérifier", systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+        } else if c.statut != .validee {
+            Text(c.statut.mot)
+        }
+    }
+}
+
+extension Color {
+    /// Une couleur `#rrggbb` déjà validée par `GardeFous.couleur`.
+    init(hex: String) {
+        let v = UInt32(hex.dropFirst(), radix: 16) ?? 0x45556b
+        self.init(red: Double((v >> 16) & 0xff) / 255, green: Double((v >> 8) & 0xff) / 255, blue: Double(v & 0xff) / 255)
+    }
+}
+
+// MARK: - Les gestes sur un ou plusieurs éléments
+
+/// Ce qu'on fait d'un élément depuis une liste : épingler, ranger, mettre dans une collection,
+/// supprimer (vers la corbeille, la question nomme l'élément — A1170).
+struct ActionsElement: ViewModifier {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    let ids: [String]
+    @State private var aSupprimer = false
+    @State private var refus: String?
+    @State private var nouvelleCollection = false
+    @State private var nomCollection = ""
+
+    func body(content: Content) -> some View {
+        content
+            .contextMenu { menu }
+            .swipeActions(edge: .trailing) {
+                Button("Supprimer", systemImage: "trash", role: .destructive) { aSupprimer = true }
+            }
+            .swipeActions(edge: .leading) {
+                if ids.count == 1 {
+                    Button(bibliotheque.estEpingle(ids[0]) ? "Retirer" : "Épingler",
+                           systemImage: bibliotheque.estEpingle(ids[0]) ? "star.slash" : "star") {
+                        refus = bibliotheque.basculerEpingle(ids[0])
+                    }
+                    .tint(.accentColor)
+                }
+            }
+            .modifier(ConfirmationSuppression(ids: ids, presente: $aSupprimer))
+            .alert("Accès direct", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: { Text(refus ?? "") }
+            .alert("Nouvelle collection", isPresented: $nouvelleCollection) {
+                TextField("Nom", text: $nomCollection)
+                Button("Annuler", role: .cancel) { nomCollection = "" }
+                Button("Créer") { bibliotheque.creerCollection(nomCollection, ids: ids); nomCollection = "" }
+            }
+    }
+
+    @ViewBuilder var menu: some View {
+        if ids.count == 1 {
+            Button(bibliotheque.estEpingle(ids[0]) ? "Retirer de l'accès direct" : "Mettre en accès direct",
+                   systemImage: bibliotheque.estEpingle(ids[0]) ? "star.slash" : "star") {
+                refus = bibliotheque.basculerEpingle(ids[0])
+            }
+        }
+        MenuCollections(ids: ids, nouvelle: $nouvelleCollection)
+        MenuCategories(ids: ids)
+        Divider()
+        Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
+    }
+}
+
+extension View {
+    func actionsElement(_ ids: [String]) -> some View { modifier(ActionsElement(ids: ids)) }
+}
+
+struct MenuCollections: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    let ids: [String]
+    @Binding var nouvelle: Bool
+    var body: some View {
+        Menu("Collection", systemImage: "folder") {
+            ForEach(bibliotheque.collections) { c in
+                Button {
+                    bibliotheque.basculer(ids, dans: c.id)
+                } label: {
+                    if !ids.isEmpty && ids.allSatisfy(c.ids.contains) { Label(c.nom, systemImage: "checkmark") } else { Text(c.nom) }
+                }
+            }
+            Divider()
+            Button("Nouvelle collection…", systemImage: "plus") { nouvelle = true }
+        }
+    }
+}
+
+struct MenuCategories: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    let ids: [String]
+    var body: some View {
+        Menu("Ranger dans", systemImage: "tag") {
+            let actuelles = Set(ids.compactMap { bibliotheque.element($0)?.commun.categorie })
+            ForEach(bibliotheque.catalogue.categories) { c in
+                Button {
+                    bibliotheque.ranger(ids, dans: c.id)
+                } label: {
+                    if actuelles == [c.id] { Label(c.nom, systemImage: "checkmark") } else { Text(c.nom) }
+                }
+            }
+            Divider()
+            Button("Sans catégorie") { bibliotheque.ranger(ids, dans: "") }
+        }
+    }
+}
+
+/// « Supprimer « ACR » ? » — la question nomme ce qu'on supprime et dit où le reprendre.
+struct ConfirmationSuppression: ViewModifier {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    let ids: [String]
+    @Binding var presente: Bool
+    var apres: () -> Void = {}
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog(titre, isPresented: $presente, titleVisibility: .visible) {
+            Button("Supprimer", role: .destructive) { bibliotheque.supprimer(ids); apres() }
+            Button("Annuler", role: .cancel) {}
+        } message: {
+            Text("Vous pourrez \(ids.count > 1 ? "les" : "le") reprendre pendant \(bibliotheque.joursCorbeille) jours dans la corbeille (Moi › Corbeille).")
+        }
+    }
+
+    private var titre: String {
+        if ids.count == 1, let e = bibliotheque.element(ids[0]) { return "Supprimer « \(e.titre.isEmpty ? "Sans titre" : e.titre) » ?" }
+        return "Supprimer \(ids.count) éléments ?"
+    }
+}

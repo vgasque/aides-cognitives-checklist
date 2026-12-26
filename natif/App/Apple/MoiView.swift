@@ -1,0 +1,174 @@
+import SwiftUI
+import AidesModele
+import AidesBibliotheque
+
+/// MOI, en racine et en pages (A880, A886) : pour ce lot, le rangement personnel (collections,
+/// catégories) et les données (corbeille). Le compte, la veille, l'IA et les réglages viennent
+/// avec leurs lots.
+struct MoiView: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("Rangement") {
+                    NavigationLink { CollectionsView() } label: {
+                        LabeledContent { Text("\(bibliotheque.collections.count)").monospacedDigit() } label: {
+                            Label("Collections", systemImage: "folder")
+                        }
+                    }
+                    NavigationLink { CategoriesView() } label: {
+                        LabeledContent { Text("\(bibliotheque.categories.count)").monospacedDigit() } label: {
+                            Label("Catégories", systemImage: "tag")
+                        }
+                    }
+                }
+                Section("Données") {
+                    NavigationLink { CorbeilleView() } label: {
+                        LabeledContent { Text("\(bibliotheque.corbeille.count)").monospacedDigit() } label: {
+                            Label("Corbeille", systemImage: "trash")
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Moi")
+        }
+    }
+}
+
+/// Les collections : un rangement PERSONNEL (A475), qui ne change rien pour les autres. « Garder
+/// en tête » les montre sur l'accueil (A598).
+struct CollectionsView: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    @State private var nouvelle = false
+    @State private var nom = ""
+
+    var body: some View {
+        List {
+            ForEach(bibliotheque.collections) { c in
+                NavigationLink { CollectionView(id: c.id) } label: {
+                    LabeledContent {
+                        Text("\(bibliotheque.catalogue.elements(de: c).count)").monospacedDigit()
+                    } label: {
+                        Label(c.nom, systemImage: c.enTete ? "pin.fill" : "folder")
+                    }
+                }
+                .swipeActions {
+                    Button("Supprimer", systemImage: "trash", role: .destructive) { bibliotheque.supprimerCollection(c.id) }
+                    Button(c.enTete ? "Retirer de l'accueil" : "Garder en tête", systemImage: c.enTete ? "pin.slash" : "pin") {
+                        bibliotheque.basculerEnTete(c.id)
+                    }
+                }
+            }
+        }
+        .overlay {
+            if bibliotheque.collections.isEmpty {
+                ContentUnavailableView("Aucune collection", systemImage: "folder",
+                                       description: Text("Rangez vos aides et vos protocoles à votre façon. Vos collections ne changent rien pour les autres."))
+            }
+        }
+        .navigationTitle("Collections")
+        .toolbar {
+            Button("Nouvelle collection", systemImage: "plus") { nouvelle = true }
+                .disabled(bibliotheque.collections.count >= Rangement.collectionsMax)
+        }
+        .alert("Nouvelle collection", isPresented: $nouvelle) {
+            TextField("Nom", text: $nom)
+            Button("Annuler", role: .cancel) { nom = "" }
+            Button("Créer") { bibliotheque.creerCollection(nom); nom = "" }
+        }
+    }
+}
+
+struct CollectionView: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    let id: String
+    @State private var renommer = false
+    @State private var nom = ""
+
+    var body: some View {
+        if let c = bibliotheque.collection(id) {
+            List {
+                let els = bibliotheque.catalogue.elements(de: c)
+                ForEach(els) { e in
+                    NavigationLink { DetailElement(id: e.id) } label: { RangeeElement(element: e) }
+                        .swipeActions {
+                            Button("Retirer", systemImage: "minus.circle") { bibliotheque.basculer([e.id], dans: c.id) }
+                        }
+                }
+                let absents = c.ids.count - els.count
+                if absents > 0 {
+                    Text("\(absents) élément\(absents > 1 ? "s" : "") indisponible\(absents > 1 ? "s" : "") (supprimé ou retiré).")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            .overlay {
+                if c.ids.isEmpty {
+                    ContentUnavailableView("Collection vide", systemImage: "folder",
+                                           description: Text("Maintenez une rangée, puis « CollectionPerso »."))
+                }
+            }
+            .navigationTitle(c.nom)
+            .toolbar {
+                Menu("Collection", systemImage: "ellipsis.circle") {
+                    Button(c.enTete ? "Retirer de l'accueil" : "Garder en tête de l'accueil", systemImage: "pin") { bibliotheque.basculerEnTete(c.id) }
+                    Button("Renommer…", systemImage: "pencil") { nom = c.nom; renommer = true }
+                }
+            }
+            .alert("Renommer", isPresented: $renommer) {
+                TextField("Nom", text: $nom)
+                Button("Annuler", role: .cancel) {}
+                Button("Renommer") { bibliotheque.renommerCollection(c.id, nom) }
+            }
+        } else {
+            ContentUnavailableView("Collection supprimée", systemImage: "folder")
+        }
+    }
+}
+
+/// LA CORBEILLE (A1170) : ce qui a été supprimé se reprend pendant la durée réglée, les jours
+/// comptés au calendrier (A1172).
+struct CorbeilleView: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    @State private var aEffacer: [String] = []
+    @State private var confirmer = false
+
+    var body: some View {
+        let els = bibliotheque.corbeille
+        List {
+            Section {
+                ForEach(els) { e in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(e.titre.isEmpty ? "Sans titre" : e.titre).font(.body.weight(.semibold))
+                        Text(bibliotheque.quand(e)).font(.caption).foregroundStyle(.secondary)
+                    }
+                    .swipeActions(edge: .leading) {
+                        Button("Restaurer", systemImage: "arrow.uturn.backward") { bibliotheque.restaurer(e.id) }.tint(.accentColor)
+                    }
+                    .swipeActions(edge: .trailing) {
+                        Button("Supprimer définitivement", systemImage: "trash", role: .destructive) { aEffacer = [e.id]; confirmer = true }
+                    }
+                    .contextMenu {
+                        Button("Restaurer", systemImage: "arrow.uturn.backward") { bibliotheque.restaurer(e.id) }
+                        Button("Supprimer définitivement", systemImage: "trash", role: .destructive) { aEffacer = [e.id]; confirmer = true }
+                    }
+                }
+            } header: {
+                Text("Gardé \(bibliotheque.joursCorbeille) jours, puis effacé")
+            }
+        }
+        .overlay {
+            if els.isEmpty { ContentUnavailableView("La corbeille est vide", systemImage: "trash") }
+        }
+        .navigationTitle("Corbeille")
+        .toolbar {
+            if !els.isEmpty {
+                Button("Vider", role: .destructive) { aEffacer = els.map(\.id); confirmer = true }
+            }
+        }
+        .confirmationDialog(aEffacer.count == 1 ? "Supprimer définitivement cet élément ?" : "Vider la corbeille ?",
+                            isPresented: $confirmer, titleVisibility: .visible) {
+            Button("Supprimer définitivement", role: .destructive) { bibliotheque.effacer(aEffacer); aEffacer = [] }
+        } message: { Text("Il ne pourra plus être repris.") }
+    }
+}

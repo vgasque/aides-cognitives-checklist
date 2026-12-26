@@ -1,4 +1,5 @@
 import SwiftUI
+import AidesBibliotheque
 import AidesModele
 import AidesMoteur
 

@@ -1,4 +1,5 @@
 import SwiftUI
+import AidesBibliotheque
 import AidesModele
 
 /// L'écran d'entrée d'une aide : ce qu'elle est, quand l'utiliser, et « Démarrer ».

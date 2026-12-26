@@ -31,6 +31,8 @@ targets:
         product: AidesModele
       - package: AidesKit
         product: AidesMoteur
+      - package: AidesKit
+        product: AidesBibliotheque
       - target: AidesMontre
         destinationFilters: [iOS]
     info:
@@ -59,6 +61,8 @@ targets:
         product: AidesModele
       - package: AidesKit
         product: AidesMoteur
+      - package: AidesKit
+        product: AidesBibliotheque
     info:
       path: App/Montre/Info.plist
       properties:
@@ -79,3 +83,4 @@ schemes:
       targets:
         - package: AidesKit/AidesModeleTests
         - package: AidesKit/AidesMoteurTests
+        - package: AidesKit/AidesBibliothequeTests
