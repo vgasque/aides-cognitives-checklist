@@ -16,6 +16,9 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: ""   # votre Team ID Apple Developer
+    # Signature automatique : Xcode Cloud l'exige, et tient lui-même certificats et profils (XCODE-CLOUD.md).
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: Apple Development
 packages:
   AidesKit:
     path: AidesKit
@@ -38,12 +41,16 @@ targets:
       properties:
         CFBundleDisplayName: Aides cognitives
         CFBundleDevelopmentRegion: fr
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationPortraitUpsideDown]
         ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.medical   # exigé par l'envoi de la version Mac
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: fr.aidescognitives.app
+        CODE_SIGN_IDENTITY: Apple Development
         TARGETED_DEVICE_FAMILY: "1,2"
         ENABLE_APP_SANDBOX: YES
         ENABLE_HARDENED_RUNTIME: YES
@@ -64,6 +71,8 @@ targets:
       properties:
         CFBundleDisplayName: Aides cognitives
         CFBundleDevelopmentRegion: fr
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         WKCompanionAppBundleIdentifier: fr.aidescognitives.app
         WKApplication: true
     settings:

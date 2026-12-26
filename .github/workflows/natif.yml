@@ -1,0 +1,85 @@
+name: App native
+
+# A1530 — L'app native se compile et se teste ICI, pas sur Xcode Cloud : les runners macOS standard de GitHub
+# sont gratuits pour un dépôt public, alors qu'Xcode Cloud est compté (25 h par mois). Xcode Cloud ne sert plus
+# qu'à signer et à envoyer sur TestFlight un code déjà compilé. Voir natif/XCODE-CLOUD.md.
+# ⚠ Si le dépôt devenait PRIVÉ, ces minutes seraient facturées : retirer ce fichier ou le lancer à la main.
+
+on:
+  pull_request:
+    paths: ['natif/**', '.github/workflows/natif.yml']
+  push:
+    branches: [main]
+    paths: ['natif/**', '.github/workflows/natif.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Une poussée remplace la précédente : seul le dernier état compte.
+concurrency:
+  group: natif-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  noyau:
+    name: Noyau · tests
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - run: xcodebuild -version && swift --version
+      - run: swift test
+        working-directory: natif/AidesKit
+
+  # La même commande que l'action « Archive » d'Xcode Cloud, en Release, la signature en moins : ce qui passe ici
+  # ne coûtera pas une heure perdue là-bas.
+  archive:
+    name: Archive · ${{ matrix.nom }}
+    runs-on: xcode-27
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nom: 'iPhone · iPad · Watch', plateforme: iOS }
+          - { nom: Mac, plateforme: macOS }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - name: Compiler et archiver, sans signer
+        working-directory: natif
+        run: |
+          set -o pipefail
+          xcodebuild archive -project AidesCognitives.xcodeproj -scheme AidesCognitives \
+            -destination 'generic/platform=${{ matrix.plateforme }}' \
+            -archivePath "$RUNNER_TEMP/app.xcarchive" -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E '(error|warning):|\*\* ' 
+      - name: Les erreurs, en clair
+        if: failure()
+        run: grep -E 'error:' -A4 "$RUNNER_TEMP/xcodebuild.log" | head -150 || tail -60 "$RUNNER_TEMP/xcodebuild.log"
+      - name: Contenu de l'archive (icône, version, montre embarquée)
+        run: |
+          cd "$RUNNER_TEMP/app.xcarchive/Products/Applications"
+          find . -maxdepth 4 -name '*.app' -o -maxdepth 4 -name 'Assets.car' -o -maxdepth 4 -name '*.icns'
+          find . -name Info.plist -path '*.app/*' -not -path '*.bundle/*' -print \
+            -exec /usr/bin/plutil -extract CFBundleShortVersionString raw {} \; \
+            -exec /usr/bin/plutil -extract CFBundleVersion raw {} \; \
+            -exec /usr/bin/plutil -extract CFBundleIconName raw {} \;
+
+  # Le .xcodeproj est DANS le dépôt (Xcode Cloud l'exige) mais il sort de project.yml : un écart se dit.
+  projet:
+    name: Projet Xcode à jour
+    runs-on: xcode-27
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - run: brew install --quiet xcodegen && xcodegen --version
+      - name: Régénérer et comparer
+        working-directory: natif
+        run: |
+          xcodegen generate --quiet
+          git add -N .
+          if git diff --quiet -- .; then echo "À jour."; else
+            echo "::warning::Le .xcodeproj ne correspond plus à project.yml : relancer « xcodegen generate » dans natif/ et committer."
+            echo "PATCH-DEBUT"; git diff -- . | gzip -9 | base64; echo "PATCH-FIN"
+          fi
