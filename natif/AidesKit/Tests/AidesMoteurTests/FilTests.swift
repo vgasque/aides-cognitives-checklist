@@ -105,3 +105,53 @@ struct FilTests {
         }
     }
 }
+
+@Suite("Exercice guidé (A467, A963)")
+struct GuideTests {
+    @Test func suitLaSession() throws {
+        let ana = try #require(Exemples.aides().first { $0.commun.code == "ANA" })
+        let t0 = Date(timeIntervalSince1970: 1_000_000)
+        var s = Session(aide: ana, exercice: true, debut: t0)
+        var g = Guide(ana)
+        #expect(g.etapes.first == .demarrer && !g.etapes.contains(.revue))
+        g.suivre(s, aide: ana)
+        #expect(g.courante == .demarrer)
+        g.suivant()
+        #expect(g.courante == .cocher)
+        s.basculer(0, aide: ana, t: t0)
+        g.suivre(s, aide: ana)
+        #expect(g.courante == .capsule)
+        g.suivre(s, aide: ana, volet: true)
+        g.suivre(s, aide: ana, volet: false)
+        #expect(g.courante == .decision)
+        s.continuer(aide: ana, t: t0)
+        s.choisir(1, aide: ana, t: t0)
+        g.suivre(s, aide: ana)
+        #expect(g.courante == .moment)
+        g.suivant()
+        s.ouvrirComplication(ana.excursions[0].cible, aide: ana, t: t0)
+        g.suivre(s, aide: ana)
+        #expect(g.courante == .complication && g.consigne(.complication, s, ana).titre.hasPrefix("Vous êtes"))
+        s.reprendre(aide: ana, t: t0)
+        g.suivre(s, aide: ana)
+        #expect(g.courante == .horodater)
+        s.horodater(t: t0)
+        g.suivre(s, aide: ana)
+        #expect(g.courante == .terminer)
+        g.suivre(nil, aide: ana, terminee: true)
+        #expect(g.courante == nil && g.fini)
+    }
+
+    @Test func allerAEtAncre() throws {
+        let ana = try #require(Exemples.aides().first { $0.commun.code == "ANA" })
+        let t0 = Date(timeIntervalSince1970: 1_000_000)
+        var s = Session(aide: ana, debut: t0)
+        let ici = s.passageCourant!.bloc
+        let r1 = s.allerA(ici, aide: ana, t: t0), r2 = s.allerA("ex-ana-b3", aide: ana, t: t0)
+        #expect(!r1 && r2)
+        s.ouvrirComplication("ex-ana-b4", aide: ana, t: t0)
+        #expect(s.ancres[s.passageCourant!.visite] == "ex-ana-b3")
+        let f = Fil(session: s, aide: ana)
+        #expect(f.unites.last == .reprise(bloc: "ex-ana-b3", numero: 3))
+    }
+}

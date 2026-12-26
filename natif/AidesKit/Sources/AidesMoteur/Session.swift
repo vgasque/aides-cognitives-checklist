@@ -232,6 +232,15 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         return true
     }
 
+    /// « Aller à ce bloc » depuis l'aperçu (`peekGo`, A1207) : un passage de plus au bout du fil, comme une réponse.
+    /// Rien pour le bloc courant, une revue ou un bloc inconnu.
+    @discardableResult
+    public mutating func allerA(_ bloc: String, aide: Aide, t: Date) -> Bool {
+        guard let b = aide.bloc(bloc), b.nature != .revue, passageCourant?.bloc != bloc else { return false }
+        aller(bloc, aide: aide, t: t)
+        return true
+    }
+
     /// Le bouton d'arrêt d'un cycle (« RACS », A1180, A1185) : note l'heure, arrête le minuteur et, si l'auteur l'a écrit
     /// (`haltTo`), mène à ce bloc comme une réponse à la décision — un passage de plus au bout du fil.
     public mutating func arreterCycle(_ minuteur: String, aide: Aide, t: Date) {
