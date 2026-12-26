@@ -187,6 +187,11 @@ function empreintes() {
   return map;
 }
 
+/* SORTIR SANS COUPER LE RAPPORT (A1521). Vers un tube (journal de CI), `console.log` est asynchrone : `process.exit()`
+   jetait tout ce qui dépassait les 64 Ko du tube, donc la fin de la sortie rejouée d'un rouge, là où se trouvait
+   l'échec. On attend que la sortie soit vidée. */
+const sortir = code => new Promise(() => process.stdout.write('', () => process.exit(code)));
+
 /* ATTRIBUER LES ÉCHECS À LEURS SECTIONS, depuis la sortie capturée d'un harnais à secRunner :
    en-tête `══ nom ══`, échec = ligne `✗` (préfixe d'indentation variable). Rend null — c'est-à-
    dire « rejouer le harnais ENTIER » — dès que l'attribution n'est pas fiable : un `✗` AVANT la
@@ -329,7 +334,7 @@ if (bilanFichiers) {
   const ok = !pb.length && !rouges.length;
   console.log(`\n${ok ? '✓' : '✗'} Passe complète répartie : ${parLabel.size - rouges.length}/${attendues.length} tâches vertes` +
     (pb.length ? ` — ${pb.length} défaut(s) de couverture` : '') + '.');
-  process.exit(ok ? 0 : 1);
+  await sortir(ok ? 0 : 1);
 }
 
 const etatPrec = lireEtat() || {};
@@ -647,7 +652,7 @@ if (rapportF) {
 }
 if (lot) {
   console.log(`\n${rouges.length ? '✗' : '✓'} lot ${lot.k}/${lot.n} : ${resultats.length - rouges.length}/${resultats.length} tâches vertes en ${total}s — part d'une passe répartie : le BILAN conclut.`);
-  process.exit(rouges.length ? 1 : 0);
+  await sortir(rouges.length ? 1 : 0);
 }
 console.log(`\n${rouges.length ? '✗' : '✓'} ${resultats.length - rouges.length}/${resultats.length} tâches vertes (${aJouer.length} harnais joués${reutilises.length ? `, ${reutilises.length} réutilisés` : ''}) en ${total}s${partiel ? ' — PASSE PARTIELLE (la passe complète reste due avant commit)' : ''}.`);
-process.exit(rouges.length ? 1 : 0);
+await sortir(rouges.length ? 1 : 0);

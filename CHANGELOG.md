@@ -1,358 +1,315 @@
 # Journal des modifications
 
-## [6.56.1] — 2026-12-20
-La synchronisation est plus rapide quand il n'y a rien, ou peu, à échanger : elle ne relit plus tous les documents et
-vidéos de l'appareil à chaque passage, lit les aides et les protocoles une fois, la liste du serveur une fois, et fait
-ses requêtes indépendantes ensemble (A1486, `docs/decisions/lot-v6-56-1.md`). Rien à faire sur le serveur ; rien ne
-change dans le modèle.
+## [6.65.0] — 2026-12-25
+Un tableau de plus de 12 colonnes prévient. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
-- **Pourquoi** (signalé : « la synchronisation est très lente même lorsqu'il n'y a pas de fichier à charger ») : mesuré
-  sur un serveur simulé à 150 ms (300 aides, 80 protocoles illustrés, 20 PDF, 4 vidéos), un passage sans rien à faire
-  prenait **5,0 s** — 19 requêtes l'une après l'autre et ~2 s de lectures locales. Il en prend **1,8 s**.
-- **Les documents et les vidéos** ne sont plus lus en entier pour savoir s'ils sont à envoyer : chacun a une fiche
-  (chemin, espace, drapeau), écrite dans la même transaction que lui. Un fichier n'est lu que pour partir.
-- **Les aides et les protocoles** sont lus une fois par passage (quatre fois avant), tant que rien n'y est écrit.
-- **La liste des éléments du serveur** est lue une fois : la vérification des bibliothèques reprend celle du tirage.
-- **En parallèle** : le profil (bibliothèques, droits, demandes), les règles de la connexion temporaire et la durée de
-  la corbeille ; puis catégories, notes, suivi, état personnel et « lu » partagé.
-- **Témoin** (`audit-doctrine`, section A1486) : six contrôles, vérifiés capables d'échouer.
-- **Non vérifié** sur iPhone ni sous WebKit (absent du poste) ; la CI joue WebKit. La première synchro après la mise à
-  jour lit une fois chaque fichier pour écrire sa fiche.
+- **Au collage** : un tableau de 14 colonnes le dit avant l'insertion (« seules les 12 premières s'affichent »). Les
+  colonnes en trop disparaissaient sans un mot. La limite reste à 12.
+- **À l'import** : la rangée du protocole le dit avant « Importer ». Une page versée dans un protocole ouvert le dit aussi.
+- **Dans l'éditeur** : la relecture garde le point tant que le tableau est trop large, et la fenêtre « Tableau » prévient
+  qu'elle retirera les colonnes en trop. Le texte collé, lui, garde maintenant toutes ses colonnes : on peut le partager en
+  deux tableaux.
+- **Décisions** : A1528 (`docs/decisions/lot-v6-65.md`), choix de l'auteur.
+- **Vérifié** : 2 589 tests (Chromium), 36 garde-fous, contrôlé à 1 280 et 390 px. **Non vérifié** : WebKit (la CI joue
+  les tests).
 
-## [6.56.0] — 2026-12-20
-« Apprendre » n'a plus de sélecteur « Les questions » : la façon de réviser, avec votre IA ou d'après le texte, se
-choisit sur la révision elle-même (A1484, `docs/decisions/lot-v6-56.md`, option C de l'audit du 20/12/2026). Rien à
-faire sur le serveur ; rien ne change dans le modèle (`appr.mode` garde sa clé et ses valeurs).
+## [6.64.8] — 2026-12-25
+Chasse aux bugs : le texte rédigé d'un protocole. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
-- **Pourquoi** : le segmenté « Tirées du texte · Ouvertes » était un mode de toute la page posé au milieu. Il changeait
-  la révision au-dessus de lui (l'IA écrit aussi les questions) et faisait paraître les cas cliniques dessous, sans le
-  dire, et il doublait les interrupteurs de Moi › Veille et IA.
-- **« Cette semaine · ‹titre› »** porte deux rangées fixes : « Questions de votre IA » (réponse libre, relue par votre
-  IA) puis « Exercices du texte » (corrigés à la lettre). Chacune lance la révision dans sa façon et la retient. Sans
-  relecture par l'IA, ou pour une bibliothèque fermée à l'IA, une seule rangée, comme avant.
-- **« Réviser quel élément ? »** choisit la façon en tête de la feuille (« Sans IA · Avec votre IA »), comme le lieu
-  d'un cas clinique ; basculer réécrit le compte de chaque élément sans fermer la feuille.
-- **Les cas cliniques** ne dépendent plus d'un mode de la page, seulement de leur interrupteur dans Veille et IA. La
-  note au pied le rappelle.
-- **L'étiquette « IA »** (grise) au bout de ce qui passe par votre IA : la rangée « Questions de votre IA », chaque cas
-  de la semaine, « Un autre cas clinique » ; jamais « Exercices du texte » (A1485, la planche C).
-- **Purgés** : le segmenté, sa seconde ligne de libellé (`.seg-sub`) et ses règles.
-- **Témoins** (`audit-doctrine`) : la section A951-A953 réécrite pour A1484 et A1485 ; A866, A878 et A891 mis au niveau.
-- **Non vérifié** sur iPhone ni sous WebKit (absent du poste) ; la CI joue WebKit.
+- **Coller depuis Google Docs** : titres, listes et tableaux sont gardés. Tout arrivait en un seul paragraphe en gras.
+- **Coller un tableau à cases fusionnées** : chaque valeur reste sous son intitulé. Les cases suivantes glissaient d'une
+  colonne, une dose pouvait se lire sous « Âge ». Une case couverte par la fusion reste vide.
+- **Coller sans rien perdre** : exposants (« 10⁹/L » devenait « 109/L »), texte barré, listes à plus de deux niveaux, liste
+  ou paragraphes dans une case, citation sur plusieurs lignes, adresse de lien à parenthèses.
+- **Numérotation** : une liste reprise à 3 après un paragraphe affiche 3 ; elle repartait à 1. Vaut aussi à l'import de
+  Notion.
+- **Lignes très longues** : au-delà de 4 000 caractères d'un seul tenant, la fin ne s'affichait pas. Le texte enregistré
+  était entier.
+- **Recherche** : sous un protocole trouvé, l'extrait est la ligne qui répond le mieux, sans code d'image.
+- **À vérifier de votre côté** : un tableau à cases fusionnées ou des exposants déjà collés avant cette version ne se
+  corrigent pas seuls. Relisez ces protocoles face à leur source.
+- **Décisions** : A1525-A1527 (`docs/decisions/lot-v6-64-8.md`).
+- **Vérifié** : 2 581 tests (Chromium), 36 garde-fous, audit complet vert ; les nouveaux témoins sont rouges sur la v6.64.7. **Non vérifié** :
+  WebKit (la CI joue les tests).
 
-## [6.55.6] — 2026-12-20
-Un rôle, un dessin : les cartes, les rangées de liste, les sous-titres et les titres ont chacun une seule forme, écrite
-au contrat de design ; toute feuille du bas a sa croix (A1482-A1483, `docs/decisions/lot-v6-55-6.md`). Rien à faire sur
-le serveur ; rien ne change dans le modèle.
+## [6.64.7] — 2026-12-24
+Le texte d'un protocole prend toute la largeur de son cadre. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
-- **La carte** : quatre dessins coexistaient (sans filet sur l'accueil, avec filet et ombre aux Bibliothèques, filet
-  sans ombre dans Moi, sans filet dans Suivi, filet d'une autre teinte dans Veille et IA). Toutes ont maintenant le
-  même fond, le même filet, le rayon de 14 et l'ombre le jour. `.su-card` et `.vi-card` entrent dans la règle maîtresse.
-- **La rangée de liste** devient un composant du contrat (`rangee-liste`) : icône de tête 18 px dans une case de 24,
-  texte au même bord partout, chevron 14 px à l'encre décorative, même retrait droit. Avant : chevrons de 14, 16 et
-  18 px en trois encres, icônes de 14 à 20 px.
-- **Le sous-titre d'une rangée** est au style « meta » (12, graisse 500) partout ; il était en 400, 500 ou 600 selon
-  le lieu.
-- **Titres** : au bureau, le titre de chaque lieu est à 28 comme celui de l'accueil (24 ailleurs) ; au téléphone,
-  toute fenêtre plein écran a le titre d'une page (24), plus 17,5 pour treize d'entre elles.
-- **La croix** (décision de l'auteur, « Croix partout ») : les menus en feuille (Trier, Type, Catégorie, « Gérer… »,
-  le ⋯ d'une aide) portent la même croix ronde que les fenêtres, sur la ligne du titre, au-dessus des rangées. Ils se
-  ferment toujours aussi en tirant la poignée ou en touchant le voile.
-- **Témoin ajouté** (`audit-doctrine`, A1482) : à 390 px clair et sombre et à 1 280 px, il parcourt les quatre lieux
-  et Moi et exige une seule valeur par rôle (carte, chevron, icône, bord du texte, sous-titre, titres, croix) ; éprouvé
-  capable d'échouer. Le témoin d'A537 suit (le groupe compact a la matière de la carte).
-- **Non vérifié** sur iPhone ni sous WebKit (absent du poste) ; la CI joue WebKit.
+- **En lecture** : paragraphes, listes et encadrés vont jusqu'au bord du cadre, comme les titres et les tableaux. Ils
+  s'arrêtaient aux deux tiers depuis la v6.48, ce qui laissait un vide à droite.
+- **En édition** : la même mise en page qu'en lecture. Le document était 20 px plus étroit que la lecture : tableaux et
+  images n'avaient pas la même taille, et la suite se décalait. Vaut à partir de 1 200 px de large ; en dessous, la
+  colonne de droite de l'éditeur prend une partie de la place.
+- **À savoir** : les lignes sont plus longues, environ 110 caractères au lieu de 78. Rien ne change au téléphone.
+- **Décisions** : A1524 (`docs/decisions/lot-v6-64-7.md`), choix de l'auteur ; renverse la mesure d'A1374.
+- **Vérifié** : 2 565 tests (Chromium), 36 garde-fous ; un protocole de 26 blocs comparé dans les deux modes sous Firefox 162 :
+  mêmes positions, largeurs et retours à la ligne. Audit complet : deux contrôles du partage rouges sous charge, verts
+  rejoués seuls. **Non vérifié** : WebKit (la CI joue les tests), un Firefox sous Windows réel.
 
-## [6.55.5] — 2026-12-19
-Un seul dessin d'intertitre de groupe dans les quatre lieux (A1481, `docs/decisions/lot-v6-55-5.md`). Rien à faire sur
-le serveur ; rien ne change dans le modèle.
+## [6.64.6] — 2026-12-23
+La veille est la même sur tous les appareils d'un compte. Rien à rejouer sur le serveur.
 
-- **« Vos bibliothèques »** (signalé sur iPhone) : l'intertitre était en 12 px gras, collé au bord des cartes, sans
-  compte. Il prend le dessin de ceux de l'accueil (13,5 · 600 · gris, au bord du texte des cartes) et son compte à
-  droite, comme « Collections ».
-- **Suivi et Moi › Veille et IA** : les intertitres (« D'abord », « Cette semaine », « Veille »…) et leurs comptes
-  s'alignent sur ceux de l'accueil ; les cartes de Suivi prennent le même retrait que les autres cartes de l'app
-  (14 → 16 px), et la note sous un groupe part du texte de la carte.
-- Restent à dessein : « D'abord » en gras à l'encre, « △ En retard ou échu » en ambre.
-- **Témoin ajouté** (`audit-doctrine`, A1481) : il mesure les intertitres de groupe des quatre lieux au téléphone et
-  échoue au premier qui n'a pas le corps, la graisse ou le bord de ceux de l'accueil. Les garde-fous existants ne
-  vérifiaient que des valeurs sur l'échelle (12 px et le gras en font partie), jamais le rôle ni le retrait.
-- **Banc visuel** (390 et 1440 px, clair et sombre) : seules bougent les surfaces de Suivi, de Moi › Veille et IA, la
-  carte « Suivi » de l'éditeur et les notes sous un groupe.
-- **Non vérifié** sur iPhone ni sous WebKit (absent du poste) ; la CI joue WebKit.
+- **Les mêmes termes de recherche partout** : chaque appareil trouvait les siens, si bien qu'un appareil neuf pouvait
+  chercher autre chose que l'ancien et ne ramener aucune parution en commun. Les termes trouvés suivent maintenant le
+  compte ; entre deux appareils qui diffèrent, le plus ancien terme est gardé.
+- **Les parutions classées suivent aussi** : lues, à confronter, écartées ou en avant, elles s'affichent sur un nouvel
+  appareil même si sa recherche ne les ramène pas. Seule la marque arrivait, pas l'article.
+- **La recherche va jusqu'au bout** : elle s'arrêtait à 40 éléments sans le dire. Elle écrit « Recherche en cours…
+  12 sur 57 » et reprend où elle en était si l'app est fermée en route.
+- **À savoir** : mettre à jour les deux appareils. Au premier passage, l'un des deux peut changer de termes et refaire
+  sa recherche. De petits écarts restent possibles : chaque appareil cherche une fois par semaine, à sa propre date.
+- **Registre RGPD** : § 3.4 et § 3.8 disent ce qui part de plus vers le serveur de l'application.
+- **Décisions** : A1523 (`docs/decisions/lot-v6-64-6.md`).
+- **Vérifié** : 2 565 tests (Chromium), 36 garde-fous, audit complet ; deux appareils simulés. **Non vérifié** :
+  WebKit (la CI joue les tests), le vrai PubMed, un vrai compte à deux appareils.
 
-## [6.55.4] — 2026-12-19
-Un menu en feuille fige la page derrière lui, et le tirer ne fait plus rebondir son contenu (A1479-A1480, `docs/decisions/lot-v6-55-3.md`). Rien à faire
-sur le serveur ; rien ne change dans le modèle.
+## [6.64.5] — 2026-12-23
+Une note de PDF qui a des réponses prévient avant de changer de portée. Rien à rejouer sur le serveur, rien ne change
+dans le modèle.
 
-- **« Gérer… » et les autres fenêtres courtes** (signalé sur iPhone après la v6.55.3) : la fenêtre suivait le doigt
-  pendant qu'iOS faisait aussi rebondir son contenu. Le geste pris, la fenêtre le garde seule. Une fenêtre longue
-  défile comme avant ; une rangée de pastilles qui défile de côté aussi.
-- **La page derrière « Gérer… » ne défile plus** (A1480, précisé par l'auteur) : un menu en feuille (« Gérer… »,
-  « Ranger », le menu ⋯…) fige maintenant la page derrière lui, comme une fenêtre. Glisser à côté ne la fait plus
-  bouger ; toucher à côté ferme toujours le menu.
-- **Témoins** ajoutés à la section A1478 d'`audit-doctrine`, éprouvés capables d'échouer.
-- **Non vérifié** sur iPhone ni sous WebKit (absent du poste).
+- **« Bibliothèque » ou « Pour moi » sur une note qui a des réponses** : l'app annonce combien de réponses seront
+  détachées, et l'on confirme ou l'on annule. Avant, elles disparaissaient du document sans un mot. ↶ rend la note et
+  ses réponses. Une note sans réponse change comme avant, sans question.
+- **Le clavier n'agit plus sous une question** : devant un PDF annoté, Suppr effaçait l'annotation choisie derrière la
+  fenêtre, et Échap ne fermait pas celle-ci du premier coup.
+- **Décisions** : A1522 (`docs/decisions/lot-v6-64-5.md`), choix de l'auteur.
+- **Vérifié** : 2 557 tests (Chromium), 36 garde-fous, audit complet ; quatre témoins nouveaux. **Non vérifié** :
+  WebKit (la CI joue les tests), un iPhone ou un iPad réel.
 
-## [6.55.3] — 2026-12-19
-Toute feuille qui porte une poignée se ferme en la tirant (A1478, `docs/decisions/lot-v6-55-3.md`). Rien à faire sur
-le serveur ; rien ne change dans le modèle.
+## [6.64.4] — 2026-12-23
+Chasse aux bugs : annoter un PDF. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
-- **« Gérer… » des Bibliothèques se ferme en le tirant vers le bas** (signalé au téléphone). Le dessin des feuilles
-  avait été unifié en v6.50, pas leur geste : il restait câblé à quatre fenêtres nommées. Se tirent désormais aussi
-  tous les menus en feuille (Ranger, Catégorie, Bibliothèque, collections…), le menu ⋯, « Images du texte » et la
-  revue d'une aide écrite par l'IA (qui demande avant de jeter, comme son ✕).
-- **Le geste suit la classe**, plus une liste : toute feuille du bas ajoutée demain se tire d'office.
-- **« Gérer » de l'accueil** (ouvert depuis « Affichage ») devient une feuille du bas au téléphone, comme ses voisines ;
-  au bureau, inchangé.
-- **Nouveau témoin** dans `audit-doctrine` (section A1478), éprouvé capable d'échouer.
-- **Non vérifié** sur iPhone ni sous WebKit (absent du poste) ; la CI joue WebKit.
+- **Une page tournée ou rognée s'annote comme une autre** : sur une page paysage écrite avec une rotation (courant dans
+  les PDF exportés ou scannés), un tampon, une image ou une note ne s'affichaient pas, « Souligner » n'écrivait rien,
+  sélectionner une ligne et demie surlignait deux lignes entières, le mot cherché était surligné à côté. Tout tombe
+  maintenant à sa place, et le PDF téléchargé porte les textes et les tampons à l'endroit.
+- **Un texte posé qu'on rouvre garde sa nouvelle taille et sa nouvelle couleur** : elles étaient perdues en quittant le
+  champ.
+- **Une annotation tirée s'arrête au bord de sa page** : lâchée plus loin, elle disparaissait sans qu'on puisse la
+  reprendre. « Dupliquer » au bord garde aussi la copie dans la page.
+- **Une réponse commencée n'est plus perdue** : un toucher à côté de la note la fermait et jetait le texte. Il revient à
+  la réouverture, et ne part que sur « Envoyer ».
+- **Outillage** : le journal de CI montre en entier la sortie d'un audit rouge.
+- **Décisions** : A1517-A1521 (`docs/decisions/lot-v6-64-4.md`).
+- **Vérifié** : 2 557 tests (Chromium), 36 garde-fous, audit complet ; neuf témoins nouveaux vus rouges sur la v6.64.3.
+  **Non vérifié** : WebKit (la CI joue les tests), un iPhone ou un iPad réel.
 
-## [6.55.2] — 2026-12-19
-Les bulles du haut ne se recouvrent plus (A1476,
-`docs/decisions/lot-v6-55-2.md`). Rien à faire sur le serveur ; rien ne change dans le modèle.
-
-- **« ‹ Bibliothèques » ne passe plus sous « Sélectionner »** dans Bibliothèques › « Tout » (signalé sur un iPhone de
-  402 pt ; 18 px de recouvrement mesurés). La rangée collée donne la place aux boutons d'abord : la droite garde sa
-  largeur, le retour cède et finit en « … », le petit titre prend ce qui reste. « Sélectionner » et « Créer » ont
-  8 px entre eux au lieu de se toucher.
-- **Nouveau témoin** dans `audit-doctrine` : aucun bouton de la rangée ne recouvre son voisin ni ne sort de l'écran,
-  à l'accueil, dans « Tout » et dans une bibliothèque, de 320 à 440 px, à 100 et 130 %. Il manquait : les témoins
-  existants mesuraient le débord et le texte coupé, jamais le recouvrement.
-- **Non vérifié** sous WebKit (absent du poste) ; la CI le joue.
-
-## [6.55.1] — 2026-12-19
-iOS 27.3 : 16 px rendus en haut de l'app installée (A1475, `docs/decisions/lot-v6-55-1.md`). Rien à faire sur le
-serveur ; rien ne change dans le modèle.
-
-- **Safari 27.3 corrige le flou trop marqué du bord haut des apps de l'écran d'accueil** (notes de Safari 27.3,
-  « Web Apps »). La descente de 16 px qui écartait l'en-tête de ce flou depuis la v5.30.3 (A373) est retirée là où
-  la correction existe : tout le contenu remonte de 16 px sous l'heure. Les iPhone restés en iOS 27.0 à 27.2 la
-  gardent.
-- Le sol opaque sous l'heure et la bande unique une fois défilé restent : le flou est atténué, pas supprimé.
-- Retour arrière en une ligne si le haut paraît encore délavé sur iOS 27.3 : retirer le bloc `@supports` d'A1475.
-- **Non vérifié sur iPhone** ni sous WebKit (absent du poste) ; la CI joue WebKit.
-
-## [6.55.0] — 2026-12-19
-L'unité, lot 7 : le premier regard et la copie (A1474).
-- « Collections » sans possessif partout où le mot s'affiche (titres, menus, feuilles, onglet de Moi) ; la notice dit « Les collections sont à vous seul. » ; `check-lexique` retire « Mes / Vos collections ».
-- La bannière système au corps de l'information, « Nouvelle version prête. ».
-- La carte d'une invitation ou d'une demande au dessin des cartes (`--card-pad`, bord d'action) ; un seul bouton plein, celui de la première carte ; en grille à partir de 780 px.
-- Bienvenue à 320 px et 130 % : les liens l'un sous l'autre, sans « · » orphelin.
-- Des mots pour un soignant : « l'établissement » au lieu de « l'instance », « État du serveur », « Mise à jour à », phrases de Moi › Données réécrites.
-- Non retenus, et pourquoi (`lot-v6-55.md`) : la couleur du manifeste (A1388), deux tuiles par rangée au téléphone (A537), H09, H10, M14.
-
-## [6.54.0] — 2026-12-19
-L'unité, lot 6 sur 8 : le mode crise (A1473, `docs/decisions/lot-v6-54.md`). Rien à faire sur le serveur ; rien ne
-change dans le modèle.
-
-- **À 320 px et 130 %, la session dit ses noms en entier** : le nom de l'aide ne cède plus la place à « · adulte »,
-  « 0/4 » monte sur la ligne de « Bloc 1 » (« Reconnaissance & alerte » ne se coupe plus au milieu du mot), la
-  capsule dit « +2 » ou rien, jamais « 2. ».
-- **Une complication se dit une fois** : « Complication » en mot ambre sur la ligne « En cours », la tuile ⚡ comme
-  numéro ; la pastille « ⚡ COMPLICATION » du titre est retirée.
-- **Sur un très grand écran** (au-delà de 1 440 px), le quai suit la colonne centrale au lieu de couvrir la colonne
-  d'état.
-- **Imprimer depuis « Tout voir »** n'imprime plus la fenêtre ni la Page en double.
-- **La Conduite plein écran** : la piste « Cartes | Frise » se voit, le nom de l'aide passe sur deux lignes,
-  « Conduite » n'est plus coupé dans la colonne.
-- **Le compte rendu** : une vraie marge, un bilan en chiffres clés au même dessin (la durée en tête), les valeurs des
-  compteurs et minuteurs alignées à droite.
-- **Les grands chiffres de la Conduite** lisent une échelle d'affichage du contrat (`--t-d1` à `--t-d6`) au lieu de
-  sept exemptions ; aucun pixel ne change.
-- **Reporté** (maquette à relire d'abord) : le geste compté et le journal de la Conduite à un seul dessin, le retour
-  et les boutons de session en variantes nommées, le registre CRITIQUE/VIGILANCE à une écriture, la capsule sur
-  tablette, la barre de zoom unique.
-- **Vérifié** : 2 367 tests (Chromium), 36 garde-fous ; audit complet 40/40 ; banc de 312 captures relu, captures
-  dédiées (complication, compte rendu, quai à 1 920 et 2 560 px). **Non vérifié** : WebKit (la CI le joue), un iPhone.
-
-## [6.53.0] — 2026-12-19
-L'unité, lots 4 et 5 sur 8 : le texte, les états (A1471-A1472, `docs/decisions/lot-v6-53.md`). Les deux lots
-partent ensemble : l'audit complet du lot 4 a tourné pendant l'écriture du lot 5, il a été rejoué une fois sur
-l'ensemble. Rien à faire sur le serveur ; rien ne change dans le modèle.
-
-- **Le texte sur l'échelle** : le code d'un protocole (`ACR-01`…) au corps du texte, en 600, au rayon commun ; les
-  étiquettes de champ en 600 partout.
-- **Les pastilles de section de l'éditeur** rejoignent la règle maîtresse de la puce (même bord, même choisi plein).
-- **Un interrupteur désactivé se voit** (opacité commune des contrôles éteints, curseur neutre).
-- **Au doigt, l'anneau d'ouverture d'une fenêtre se tait** : il reste au clavier.
-- **Mouvement réduit** : les fenêtres et les feuilles apparaissent en fondu court au lieu de surgir.
-- **Vérifié** : 2 367 tests (Chromium), 36 garde-fous ; audit complet 40/40 ; banc de 312 captures relu.
-  **Non vérifié** : WebKit (la CI le joue), un iPhone.
-
-## [6.52.0] — 2026-12-19
-L'unité, lot 3 sur 8 : les surfaces (A1470, `docs/decisions/lot-v6-52.md`). Rien à faire sur le serveur ; rien ne
-change dans le modèle.
-
-- **La carte a une règle maîtresse** : sa matière (fond, filet, rayon, ombre) était recopiée dans 40 règles ; elle
-  vit en un seul lieu qui nomme ses porteurs. Aucun pixel ne change à cette étape (vérifié au banc) ; une refonte de
-  la carte se fera désormais en une ligne.
-- **La nuit, la pastille choisie d'un segmenté se voit** (« Thème », « Taille du texte »…) : elle avait la couleur
-  de la carte.
-- **Les rangées de réglage respirent** : même retrait à gauche et à droite, le segmenté ne colle plus au bord.
-- **Vérifié** : 2 367 tests (Chromium), 36 garde-fous ; audit complet 39/40, la section « lien perdu » du partage
-  rouge sous charge puis verte rejouée seule (7/7), rien du partage n'a changé ; banc de 312 captures relu.
-  **Non vérifié** : WebKit (la CI le joue), un iPhone.
-
-## [6.51.0] — 2026-12-19
-L'unité, lot 2 sur 8 : les commandes (A1469, `docs/decisions/lot-v6-51.md`). Rien à faire sur le serveur ; rien ne
-change dans le modèle.
-
-- **En-tête des éditeurs** : ses cinq boutons ont le rayon, le corps et la graisse des autres boutons ; « 1 remarque »
-  s'écrit à l'encre et non plus en légende grise ; le retour et « ⋯ » de la barre ne portent plus d'ombre.
-- **Une seule puce de filtre** : même bord (plus marqué, une puce se vise), même graisse, et une puce choisie est
-  pleine partout (les filtres des Bibliothèques et les pastilles du suivi étaient teintés).
-- **Une seule étiquette d'état** (« à relire », « brouillon », synchro, veille…) : même rayon, même graisse ; seule la
-  couleur du registre change.
-- **Un seul trait d'icône** : 1,75 px à l'écran, quelle que soit la taille de l'icône (il allait de 0,6 à 2,2 px) ; les
-  icônes en points (⋯, ⠿) gardent le leur.
-- **Vérifié** : 2 367 tests (Chromium), 40/40 tâches de l'audit, 36 garde-fous ; banc de 312 captures relu (le trait
-  des icônes touche tous les écrans, d'un dixième de pixel). **Non vérifié** : WebKit (la CI le joue), un iPhone.
-
-## [6.50.0] — 2026-12-19
-L'unité, lot 1 sur 8 : les fenêtres (A1467-A1468, `docs/decisions/lot-v6-50.md`). Rien à faire sur le serveur ; rien ne
-change dans le modèle.
-
-- **Thèmes de plateforme retirés** (A1467, décision de l'auteur) : les blocs `apple-2026` et `material-3` sont partis,
-  `PLATEFORMES` est vide. Reste la structure : chaque composant lit ses propres réglages, et `check-contrat` refuse
-  tout thème qui toucherait autre chose qu'eux.
-- **Une seule feuille du bas** au téléphone (`.ai-modal.bas`) pour « Créer », « Affichage », les réglages d'une étape,
-  d'un minuteur et d'une image, l'atelier d'import et la revue de l'IA : même hauteur (92 % de l'écran visible), même
-  poignée, même rayon, et elle arrive du bas. Les réglages d'une étape ou d'un minuteur apparaissaient au milieu de
-  l'écran avec un fondu ; l'atelier et la revue montaient à 94 %.
-- **La croix de fermeture se voit** : un rond gris sur la carte blanche (il était blanc sur blanc), blanc sans filet ni
-  ombre sur une page, centré sur le titre.
-- **« Terminé »** d'une feuille de réglages est une action en texte bleu, plus un bouton plein.
-- **La nuit**, menus et fenêtres ne portent plus d'ombre noire sur le fond noir.
-- **Les confirmations posent leur question en titre** (« Supprimer la session du … ? ») au lieu de « Confirmer ».
-- **Vérifié** : 2 367 tests (Chromium), 40/40 tâches de l'audit, 36 garde-fous ; banc de 312 captures relu (seules
-  les fenêtres et les ombres de nuit changent). **Non vérifié** : WebKit (la CI le joue), un iPhone.
-- **Doc** : les entrées 6.43.0 et 6.44.0 du journal rejoignent `docs/changelog/v6.md` (20 entrées gardées).
-
-## [6.49.0] — 2026-12-19
-L'unité, lot 0 sur 8 : les fondations invisibles (A1465-A1466, `docs/decisions/lot-v6-49.md`), d'après l'audit design
-de la cinquième passe. **Aucun pixel ne change** : 312 captures (39 surfaces, 4 tailles, 2 thèmes) identiques avant et
-après, horloges masquées. Rien à faire sur le serveur ; rien ne change dans le modèle.
-
-- **Tokens de composant (étage 3 du contrat)** : bouton, puce, segmenté, rangée de menu, carte, fenêtre, notice, champ et
-  anneau de focus lisent leurs propres réglages (`--btn-*`, `--chip-*`, `--card-*`, `--sheet-*`, `--field-*`,
-  `--focus-*`…), qui valent les rôles d'avant. Un contexte pose un réglage au lieu de redessiner la famille ; les
-  42 copies de la matière de carte et les 151 anneaux de focus recopiés lisent désormais ces réglages.
-- **Thèmes de plateforme (étage 4), inactifs** : `apple-2026` et `material-3`, un bloc chacun, qui ne réécrivent que
-  l'étage 3 ; vérifiés par `check-contrat` (point 9). Ils ne servent qu'à la galerie ; en adopter un sera une décision.
-- **Empilement en sept strates** (`--z-collant` … `--z-dessus`) : les 47 `z-index` globaux s'écrivent par leur strate.
-- **Quatorze styles de texte nommés** au contrat (`TEXTES`), cible du lot 4.
-- **Outils** : `design/banc.mjs` (banc de non-régression au pixel), `design/galerie.mjs` (les familles et les thèmes de
-  plateforme), `check-familles` (36ᵉ garde-fou : cliquet des règles qui redessinent une famille par son contexte).
-- **Vérifications** : `npm run check`, `npm test` (Chromium ; WebKit non installé ici, joué par la CI), passe d'audit
-  complète (40/40 tâches vertes) ; références visuelles reprises sur cette machine.
-
-## [6.48.3] — 2026-12-19
-Une ombre à angles vifs autour des sections de l'accueil, signalée sur iPhone (A1464, `docs/decisions/lot-v6-48-3.md`).
-Rien à faire sur le serveur ; rien ne change dans le modèle.
-
-- **Bug corrigé — ombres coupées sur l'accueil** : « Accès direct », « Vos collections », « Ouvertes récemment » et
-  chaque groupe du répertoire étaient entourés d'un rectangle d'ombre aux coins carrés, intertitre compris. Le groupe
-  (transparent) portait l'ombre de carte depuis la v6.48 ; seule la carte arrondie la porte désormais.
-- **Témoin** : section « v6.48.3 · A1464 » d'`audit-doctrine` (aucune ombre sans fond sur l'accueil, lanceur et
-  répertoire, 390 et 1 280 px), rouge sur la v6.48.2, verte sur la v6.48.3.
-- **Vérifications** : `npm run check`, `npm test` (Chromium ; WebKit non installé ici, joué par la CI) et passe d'audit
-  complète.
-
-## [6.48.2] — 2026-12-18
-Chasse aux bugs du 18/12/2026 (A1462-A1463, `docs/decisions/lot-v6-48-2.md`) : deux défauts du partage « par l'écran »
-quand la caméra est refusée, reproduits et mesurés avant correction. Rien à faire sur le serveur ; rien ne change dans
-le modèle ; rien de nouveau ne traverse le réseau (règle 15 inchangée).
-
-- **Bug corrigé — « Recevoir » du bandeau « Par l'écran »** : caméra refusée, le toucher ne disait rien (erreur de page,
-  ou carte « Caméra non autorisée » peinte dans une feuille fermée). La feuille du partage s'ouvre et dit le refus, avec
-  « Autoriser la caméra » et « Continuer sans partage ».
-- **Bug corrigé — « Recevoir en retour »** : caméra refusée, le code de l'hôte restait figé sous « en cours d'envoi »
-  et les deux boutons de la carte ne faisaient rien. L'envoi reprend, « Autoriser la caméra » réessaie, « Continuer
-  sans partage » ferme la feuille.
-- **Témoin** : section « v6.48.2 · A1462-A1463 » d'`audit-doctrine`, rouge sur la v6.48.1 (4 contrôles sur 4), verte
-  sur la v6.48.2.
-- **Passe sans autre constat** : débordements (5 formats, 100 et 130 %, clair et sombre), « Moi » en deux volets au
-  bureau, `migrate` rejoué au hasard, environ 20 000 touchers au hasard.
-- **Vérifications** : `npm run check`, `npm test` (Chromium ; WebKit non installé ici, joué par la CI) et passe d'audit
-  complète.
-
-## [6.48.1] — 2026-12-18
-Les régressions de la v6.48 signalées sur l'app publiée — « du contenu plus large que le reste et des boutons mal
-placés » —, retrouvées en comparant 18 écrans en v6.47 et en v6.48 au téléphone, sur tablette et au bureau (A1461,
-`docs/decisions/lot-v6-48-1.md`). Rien à faire sur le serveur ; rien ne change dans le modèle.
-
-- **Le champ de recherche** ne dépasse plus la page qu'il coiffe : au bureau, sans « Créer » (Suivi, Sessions, Moi,
-  Administration), il s'arrête au bord de la page au lieu de courir sur toute la colonne.
-- **« adulte · à relire »** : le point de séparation reprend sa place au milieu de son écart, il ne colle plus au mot
-  d'avant.
-- **Le contenu rédigé vide** d'un protocole : « Écrire le contenu » et « Coller du Markdown… » partent du bord gauche
-  de la carte, alignés sur les champs d'Identité, au lieu d'être centrés.
-- Un témoin d'audit nouveau (« A1461 ») garde les trois.
-
-
-## [6.48.0] — 2026-12-17
-Le quatrième audit design corrigé en entier — ses 105 constats, y compris les 17 qui rouvraient une décision écrite — et
-un CONTRAT DE DESIGN pour que l'unité du langage tienne d'une version à l'autre (A1314-A1460,
-`docs/decisions/lot-v6-48.md`). Rien à faire sur le serveur ; rien ne change dans le modèle.
-
-- **Session** : le registre se lit en mot (CRITIQUE, VIGILANCE) et la case critique a sa forme ; un minuteur qu'un geste
-  relance se tait dans la capsule ; plus de césure en plein mot ; quai et feuille du quai opaques, le voile du quai à
-  toutes les largeurs ; « Reprendre » en contour tant que la complication n'est pas traitée ; aucun libellé de la
-  Conduite ne dépend d'une ellipse ; au téléphone, « Tout voir » sans le fil (+160 px, loupe au bout du segmenté, zoom
-  flottant au-dessus du quai — amende A1206 § 5) ; un vocabulaire d'appui sous le doigt et un anneau de focus commun ;
-  dix styles de texte au lieu de 26 à 42 par écran ; l'échéance de revérification se voit à l'ouverture.
-- **Matière** : une rampe de gris à neuf pas par thème, quatre niveaux d'élévation, un seul dessin de carte (un filet la
-  nuit), le verre opaque en session et assumé à 80 % sur les onglets, une feuille du bas qui arrive du bas et une fenêtre
-  qui sort, des rayons concentriques, un plancher de survol mesuré, la nuit plus lisible (vert, sélection, catégories).
-- **Accueil** : une grammaire de l'espace (`--card-pad`, `--gap-*`, `--row-h`) appliquée à tous les écrans de lieu, des
-  tuiles à hauteur égale dont la méta tient une chose par ligne, les collections en tuiles au bureau, les filtres du
-  catalogue sur une rangée qui défile, l'état ordinaire qui se tait, un « · » qui ne finit ni ne commence une ligne.
-- **Éditeurs et documents** : le texte d'un protocole a une mesure et l'éditeur écrit à la largeur de la lecture ; liens,
-  surligné, sources en bloc du document ; « Supprimer » neutre au repos ; le compte rendu et le protocole imprimé sur un
-  même papier, à pied paginé ; le vrai logo au premier lancement ; **l'icône prend le bleu de l'application** (sur
-  iPhone, elle ne change qu'en réinstallant l'application sur l'écran d'accueil).
-- **Moi, Suivi, Administration** : « Moi » en deux volets au bureau, « Affichage et alarmes » en une carte, la
-  synchronisation en interrupteur, les membres d'une bibliothèque en liste groupée, « Veille et IA » et Administration ›
-  IA sans mot d'informaticien, la voix des messages (le soignant, pas le logiciel), chaque fenêtre à sa largeur.
-- **Signes** : tout pictogramme est un tracé, plus jamais un caractère (`check-icons`) ; les polices embarquées portent
-  les signes cliniques (re-découpées, nouveau cache) ; la croix dessinée ; les chiffres d'un compte qui change
-  tabulaires ; trois familles à emploi gardé (la serif pour la marque et le document, le mono pour les valeurs) ; 11 et
-  12 px ne font plus qu'un cran.
-- **Le contrat de design** (`design/contrat.mjs`, règle 16 d'`AGENTS.md`) : primitives → rôles → composants, échelles
-  fermées déclarées une fois ; `:root` et le sombre vérifiés contre lui (`check-contrat`, `node design/contrat-sync.mjs`) ;
-  les garde-fous lisent leurs échelles dans le contrat ; `check-composants` (un composant dessiné une fois, ses états
-  écrits, cliquets dans `design/cliquets.json`) ; `design/LANGAGE.md` généré ; douze captures de référence liées à son
-  empreinte (`node design/reference.mjs`). Une refonte totale réécrit les valeurs du contrat, les contrôles restent.
-  35 garde-fous au lieu de 33.
-- **À arbitrer par l'auteur** : le vert de nuit `#6fd596` (A1336) ; la porte « ＋ Ajouter » en matière de page (A1380,
-  amende A446) ; le nom du minuteur prêt en capitales qui peut encore s'ellipser (A1314) et la bande de la capsule sur
-  tablette (A1323, deux formes à dessiner) ; la sortie animée des menus `.popmenu` non faite (A1342, demande de changer
-  leur repérage partout).
-- **Vérifications** : `npm run check` (35), `npm test` 2 367/2 367 et passe d'audit complète verte sur Chromium. WebKit
-  non joué dans cet environnement. Polices re-découpées : le test hors ligne sur un appareil DÉJÀ installé reste à faire
-  (règle 13).
-
-## [6.47.0] — 2026-12-16
-Les critères d'entrée au doigt, en lot et au clavier (A1307-A1313, `docs/decisions/lot-v6-47.md`), à la suite de
-l'audit d'ergonomie des critères (téléphone, tablette, bureau). Rien à faire sur le serveur ; rien ne change dans le
+## [6.64.3] — 2026-12-21
+Revenir dans l'app et zoomer fort sur un PDF, sans rien perdre. Rien à rejouer sur le serveur, rien ne change dans le
 modèle.
 
-- **Bug corrigé — le premier clic compte** : avec un critère en cours de frappe, « ＋ Ajouter un critère », « ＋ Ajouter
-  un groupe « ou » », « Dégrouper » et « Tout dégrouper » perdaient leur premier clic (la rangée refermait ses outils et
-  le bouton remontait sous le pointeur).
-- **Bug corrigé — déplacer au doigt** : pendant un déplacement, toucher le texte d'un critère vise la destination
-  (« Poser ici ») ; à la souris, il pose. Le champ ne s'ouvre plus sous le doigt.
-- **« Déplacer vers… »** : dans les outils d'un critère, un menu des groupes (« Sans groupe », chaque groupe,
-  « Nouveau groupe « ou » »). Le « ⋯ » d'un groupe propose « Dégrouper » et « Supprimer le groupe et ses critères ».
-- **Sélection** : « Sélectionner » au pied de la liste (ou Maj-clic, ⌘-clic au bureau) ; une case par critère et par
-  groupe ; une barre « Grouper · Déplacer vers… · Supprimer ». ↶ annule chaque action.
-- **Clavier** : Entrée crée le critère suivant dans le même groupe, ⌫ retire un critère vide ou le recolle, ↑ ↓
-  changent de ligne, ⌥↑ ⌥↓ déplacent (un titre emporte son groupe), ⌘Z défait le geste entier.
-- **Messages** : une suppression ou un dégroupage dit ce qui part (le critère, la règle du groupe) et que ↶ annule.
-- **Lecture** : des critères hors groupe à côté de groupes sont titrés « Sans groupe » (carte, journal, Page).
-- **Finitions** : les outils d'un critère sur une ligne (valeur, **B**, Déplacer…, ✕) ; un groupe neuf ne crée plus
-  de critère vide ; le retour d'« Essayer » revient à la même hauteur de l'éditeur, section comprise au téléphone.
-- **Témoins** : `tests.html` (`entryLignes`, `entryVers`, `entryNomGrp`) ; `audit-doctrine` : le témoin du vol de clic
-  focalise désormais un champ AU-DESSUS du bouton (il restait vert sur le défaut), section « v6.47 · A1307-A1313 » au
-  toucher réel. Les deux vus rouges, correctif neutralisé. WebKit non joué dans cet environnement.
+- **Au retour dans l'app, plus d'accueil vide** : quand la base de l'appareil tardait à répondre (plus de 1,5 s), l'app
+  montrait une bibliothèque vide alors qu'elle était intacte ; elle attend maintenant jusqu'à 8 s.
+- **Plus de chargement sans fin** : une lecture restée sans réponse rouvre la base et recommence. Si la base ne répond
+  pas du tout, l'app le dit et propose de recharger.
+- **Un PDF ouvert ne reste plus figé après une veille** : ses pages sont redessinées au retour ; si son moteur a été
+  arrêté par l'appareil, le document se rouvre à la même page, au même zoom, toujours en mode « Annoter ». Un texte ou
+  une note en cours d'écriture sont gardés quand on quitte l'app.
+- **Pincer pour zoomer ne saute plus** : un doigt ou une paume de trop ne change plus le zoom ; réduire en bas d'un long
+  document ne déplace plus la page ; une page d'une autre taille ne pousse plus ce qu'on lit ; quitter l'app au milieu
+  du geste ne laisse plus la page agrandie.
+- **Moins de mémoire en dézoomant** : jusqu'à treize pages étaient dessinées à l'ancienne échelle, la grande, pendant le
+  geste ; plus aucune.
+- **Décisions** : A1515-A1516 (`docs/decisions/lot-v6-64-3.md`).
+- **Vérifié** : 2 546 tests (Chromium), 36 garde-fous, audit complet ; onze témoins nouveaux, tous vus rouges sur la
+  v6.64.2. **Non vérifié** : WebKit (la CI joue les tests), un iPhone ou un iPad réel.
+
+## [6.64.2] — 2026-12-21
+Le texte sélectionnable d'un PDF posé sur le texte de la page. Rien à rejouer sur le serveur, rien ne change dans le
+modèle.
+
+- **Une page d'une autre taille que la première** (une page paysage dans un document portrait, A4 et Letter mêlés)
+  avait un texte sélectionnable 1,4 fois trop grand, en partie hors de la page : sélectionner un mot attrapait autre
+  chose. L'échelle de chaque page est désormais écrite à sa lecture.
+- **Une page tournée** (`/Rotate`) avait son texte sélectionnable couché, hors de la page : il est tourné avec elle.
+- **Le surlignage depuis la sélection suit** : sur ces pages, il tombait à côté du passage choisi. L'outil
+  « Surligner » tiré sur la page était juste ; mesuré à 2 px au plus à 100 % (les largeurs viennent d'une police de
+  substitution, pas de celle du PDF).
+- Mesuré sur Helvetica, Times, Courier, gras, échelle horizontale, espacement des lettres, texte tourné de 30° dans la
+  page, zoom 50 % et 250 %, écran 1× et 2× : sur une page ordinaire, le texte sélectionnable était déjà posé sur l'encre
+  (2 px à 100 %, l'avance des lettres).
+- **Décision** : A1514 (`docs/decisions/lot-v6-64-2.md`).
+- **Vérifié** : 2 545 tests (Chromium), 36 garde-fous, audit complet ; deux témoins nouveaux, chacun vu rouge sans
+  l'une ou l'autre correction. **Non vérifié** : WebKit (la CI le joue), un iPhone ou un iPad réel.
+
+## [6.64.1] — 2026-12-21
+Le redimensionnement des annotations, éprouvé pour des mains maladroites. Rien à rejouer sur le serveur, rien ne change
+dans le modèle.
+
+- **Un toucher tremblé sur une poignée ne change plus rien** : le geste ne part qu'au-delà de 6 px au doigt (3 px à la
+  souris) ; un toucher qui n'a pas bougé n'ajoute aucune étape à « Annuler » et ne part pas en synchro.
+- **La poignée prise à côté ne saute plus sous le doigt** : le coin suit le geste, pas la place du doigt.
+- **Un petit tampon ou une petite forme se déplace de nouveau au doigt** : ses quatre coins couvraient tout son
+  intérieur, chaque toucher le rétrécissait. Une poignée ne gagne que si le doigt est plus près d'elle que du centre.
+- **Une ligne ou une flèche ne devient jamais nulle** (un bout lâché sur l'autre en laisse 12 points), et **une
+  annotation ne se tire plus hors de sa page**.
+- **Un second doigt pendant le geste**, c'est un pincer : le redimensionnement s'annule, en lecture aussi. **Échap**
+  l'annule ; Suppr et « Annuler » n'agissent pas au milieu d'un geste ; une annotation supprimée pendant le geste (par la
+  relève) ne revient pas ; un relâcher perdu ne laisse plus la page incapable de défiler.
+- **L'étiquette de taille se pose au coin opposé à la poignée** : sous le doigt, on ne la lisait pas.
+- **Prise sans être choisie, une annotation ne saute plus** quand la barre d'outils change de hauteur sous le doigt
+  (constaté sur un tampon : 48 points de décalage vertical).
+- **Décision** : A1513 (`docs/decisions/lot-v6-64-1.md`).
+- **Vérifié** : 2 545 tests (Chromium), 36 garde-fous, audit complet ; sept témoins nouveaux, chacun vu rouge sans son
+  correctif ; toucher simulé (Chromium). **Non vérifié** : WebKit (la CI le joue), un iPhone ou un iPad réel.
+
+## [6.64.0] — 2026-12-21
+Redimensionner une annotation d'un PDF. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Chaque annotation choisie a ses poignées**, avec l'outil « Sélectionner » ou d'un toucher en lecture :
+  rectangle et ellipse par leurs 4 coins et leurs 4 côtés (Maj tient la proportion) ; ligne et flèche par leurs deux
+  bouts (Maj aligne à 45°) ; trait, marqueur, signature, image et tampon par leurs 4 coins, à proportion ; un texte par
+  ses coins, qui changent sa taille en points ; un surlignage, un souligné ou un barré par son début et sa fin, comme une
+  sélection de texte, mot par mot. Une note garde sa taille.
+- **Pendant le geste**, une étiquette dit la taille du texte (« 22 pt »), la mesure d'une forme en millimètres ou la
+  proportion d'un dessin (« 125 % »).
+- **Au doigt**, les poignées se touchent sur 44 px et se tirent même en lecture, sans faire défiler la page ni
+  sélectionner le texte dessous. Un geste s'annule en une fois et se synchronise.
+- **Décision** : A1512 (`docs/decisions/lot-v6-64.md`).
+- **Vérifié** : 2 543 tests (Chromium), 36 garde-fous, audit complet ; un geste au toucher simulé (Chromium) en lecture.
+  **Non vérifié** : WebKit (la CI le joue), un iPhone ou un iPad réel.
+
+## [6.63.2] — 2026-12-21
+« Ma signature » au téléphone. Rien à rejouer sur le serveur.
+
+- **Tracer sa signature de haut en bas ne déplace plus la fenêtre** : le cadre de signature garde le doigt, seule la tête
+  de la feuille la tire vers le bas.
+- **La croix ferme « Ma signature »**, comme Échap et le retour système, sans rien enregistrer : c'était la seule fenêtre
+  de l'application dont la croix n'était reliée à rien. Un contrôle de l'audit vérifie désormais que toute croix de
+  fenêtre l'est.
+- **Décision** : A1511 (`docs/decisions/lot-v6-63-2.md`).
+- **Vérifié** : 2 527 tests (Chromium), 36 garde-fous, audit complet ; simulation iPhone 390 px au toucher.
+  **Non vérifié** : WebKit (la CI le joue), un iPhone réel.
+
+## [6.63.1] — 2026-12-21
+L'étiquette « IA » d'« Apprendre » porte l'étoile de l'IA, celle des portes « Créer avec votre IA » et « Faire relire
+par l'IA » (A1510, `docs/decisions/lot-v6-63-1.md`). Rien à faire sur le serveur, rien ne change dans le modèle.
+
+- **L'étoile** (`sparkles`, 12 px) devant « IA » sur la rangée « Questions de votre IA », chaque cas de la semaine et
+  « Un autre cas clinique ». L'étiquette reste grise.
+- **Témoin** (`audit-doctrine`) : l'étiquette porte son étoile.
+
+## [6.63.0] — 2026-12-21
+Retours sur les annotations des PDF, à l'usage sur iPhone. **Serveur à rejouer** (`supabase/schema.sql`) pour que les
+réponses à ses propres notes « pour moi » se synchronisent ; sans cela elles restent sur l'appareil.
+
+- **Changer la taille ou la couleur d'un texte pendant qu'on l'écrit** : la barre montre « A− · 14 pt · A+ » et la
+  couleur du texte en cours ; les toucher change le texte sur place, sans le terminer ni fermer le clavier. La liste des
+  tailles, ouverte pendant la frappe, rend le clavier une fois le choix fait.
+- **Se répondre à soi-même** : une note « pour moi » a son fil, comme une note de la bibliothèque ; la réponse reste pour
+  soi. Le serveur ne l'accepte que de l'auteur de la note, sur le même document.
+- **Les feuilles du bas ne font plus défiler la page** en s'ouvrant (« Poser dans la page », « Outils », les tailles, et
+  toute feuille de menu de l'application) : la rangée cochée prenait le focus avant que la feuille soit montée, et Safari
+  faisait défiler tout le contenu pour la montrer.
+- **La feuille des tailles** : douze rangées, sans champ « Filtrer… » ni pastilles grises vides.
+- **Dupliquer** une annotation (texte, forme, trait, image, tampon, note) : « Dupliquer » dans sa bulle, ⌘D au clavier.
+  La copie se pose juste en bas à droite, choisie, prête à être déplacée ; ↶ la retire.
+- **La bulle d'une annotation tient dans la page** : au téléphone elle débordait de l'écran (ses couleurs sont déjà dans
+  la barre du bas, elle ne les redit plus) ; ailleurs elle passe à la ligne au lieu de sortir.
+- **Décision** : A1509 (`docs/decisions/lot-v6-63.md`), qui amende A1497 (une note « pour moi » n'avait pas de fil).
+- **Vérifié** : 2 527 tests (Chromium), 36 garde-fous, audit complet ; simulation iPhone 390 px au toucher.
+  **Non vérifié** : WebKit (la CI le joue), un iPhone réel.
+
+## [6.62.0] — 2026-12-21
+La taille du texte d'une annotation se règle en points. Rien à rejouer sur le serveur ; rien ne casse pour un appareil
+resté sur une version antérieure.
+
+- **Douze tailles, de 8 à 48 pt**, au lieu des trois de l'épaisseur (Fin, Moyen, Épais). Le champ ajouté `pt` est
+  accompagné de l'ancien cran le plus proche : une version antérieure montre le texte à la taille la plus voisine.
+- **Au bureau**, avec l'outil Texte ou un texte sélectionné, la barre montre « A− · 14 pt · A+ » à la place des trois
+  épaisseurs ; toucher la valeur ouvre la liste entière.
+- **Au téléphone, la barre ne grandit pas** : en mode Texte, les six couleurs se replient en une pastille et
+  « A− · 24 pt · A+ » prend leur place ; toucher la pastille déplie les couleurs, choisir une couleur les replie
+  (93 px de haut dans les trois cas, mesurés). Le menu « ⋯ » ne parle plus de taille.
+- **Sur un texte déjà posé** : le changement est annulable (↶), synchronisé, et le PDF téléchargé écrit la même taille.
+  La taille des prochains textes se retient par appareil, à part de l'épaisseur des traits.
+- **Décision** : A1508 (`docs/decisions/lot-v6-62.md`), avec les formes montrées et écartées sur planche.
+- **Vérifié** : 2 522 tests (Chromium), 36 garde-fous, audit complet 40/40 ; captures à 390 et 320 px.
+  **Non vérifié** : WebKit (la CI le joue), un iPhone réel.
+
+## [6.61.1] — 2026-12-21
+Les annotations des PDF (v6.57 à v6.61) rejoignent la branche principale, avec la chasse aux bugs de la v6.56.2.
+Rien à rejouer sur le serveur ; rien ne change dans le modèle.
+
+- **Contient la v6.56.2** : Entrée sur une sélection qui va jusqu'au bout d'une étape la remplace ; un menu de choix
+  quitté au clavier se ferme.
+- **Numéros de décision** : celles de la v6.56.2, publiées sous A1487-A1488, deviennent **A1506-A1507** — A1487 à A1505
+  étaient déjà attribués aux annotations (`docs/decisions/lot-v6-56-2.md` le dit en tête).
+- **Une version de plus que la 6.61.0** pour que tout appareil qui l'avait déjà (aperçu de la branche) reçoive la
+  fusion : le service worker ne se met à jour qu'à un numéro nouveau.
+
+## [6.61.0] — 2026-12-21
+La relève du document ouvert, et une deuxième passe d'audit des annotations (A1504-A1505,
+`docs/decisions/lot-v6-61.md`). **Rien à rejouer sur le serveur.** Registre RGPD mis à jour avant le code
+(`docs/deploiement-et-conformite.md` § 3.12, « Quand ça part »).
+
+- **Les annotations d'un collègue arrivent pendant qu'on lit** : un document ouvert est relevé à l'ouverture, puis
+  toutes les 45 secondes tant que l'app est au premier plan. Ce qui arrive est dessiné à sa place, et une ligne le dit
+  (« Une nouvelle annotation sur ce document. »).
+- **Ce qu'on annote part tout seul**, quelques secondes après le dernier geste (une rafale de traits fait un seul envoi),
+  et même si l'on ferme le document juste après.
+- Pas de « direct » trait à trait : aucune connexion tenue ouverte, rien en arrière-plan.
+- **Répondre à une note pendant qu'une collègue répond** ne ferme plus le clavier et ne déplace plus le curseur.
+- **Une note supprimée par son autrice pendant qu'on y répond** : la réponse non partie est dite.
+- **Vérifié** : relève pendant un trait, trente traits rapides, réseau lent, erreur du serveur, hors ligne, rafale de
+  zooms, clavier ouvert, vingt ouvertures-fermetures ; `npm test` 2 516 verts (Chromium), audit complet.
+
+## [6.60.1] — 2026-12-21
+Audit de robustesse des annotations PDF (A1503, `docs/decisions/lot-v6-60-1.md`). Rien à rejouer sur le serveur.
+
+- **Une image déplacée souvent ne gonfle plus le document** : l'histoire d'annulation ne recopie plus l'image à chaque
+  pas (100 déplacements : 31,6 Mo → 0,19 Mo), et annuler après réouverture la ramène toujours.
+- **Le stylo suit la pointe sur une page chargée** : pendant un geste, seul le tracé en cours est redessiné.
+- **Après un zoom**, le fil d'une note reste à côté de sa pastille, le texte en cours garde sa taille, la bulle de
+  sélection sa place.
+- **Au téléphone, le clavier ne cache plus la note** qu'on écrit.
+- **Vérifié** : zooms répétés (boutons, Ctrl + molette), 500 annuler/rétablir, synchro pendant un trait, réouverture ;
+  banc visuel avant/après le chantier sans régression ; `npm test` 2 511 verts (Chromium), audit complet 40/40.
+
+## [6.60.0] — 2026-12-21
+Annoter un PDF, lot 3, fin : images, tampons, signature ; le texte du PDF se sélectionne ; le document remplacé ; la
+barre du téléphone (A1499-A1502, `docs/decisions/lot-v6-60.md`). **Rien à rejouer sur le serveur.** Registre RGPD mis à
+jour avant le code (`docs/deploiement-et-conformite.md` § 3.12).
+
+- **Image ou tampon** : une image de l'appareil, réduite sur l'appareil ; un tampon « Vu », « À revoir » ou « Validé le
+  … » (liste fermée) ; posés d'un toucher, agrandis par leur coin en gardant la proportion.
+- **Ma signature** : tracée une fois au doigt, au stylet ou à la souris, gardée sur cet appareil seulement, posée d'un
+  toucher là où l'on signe.
+- **Le PDF téléchargé** écrit l'image et le tampon en Stamp, lisibles dans tout lecteur.
+- **Sélectionner le texte d'un PDF** ouvre une bulle : surligner en quatre couleurs, souligner, barrer, note, copier —
+  sans passer en mode « Annoter ». Hors de ce mode, toucher une annotation ouvre sa pastille.
+- **Un document remplacé** ne montre plus les annotations posées sur l'ancien fichier : elles restent gardées, et une
+  ligne en tête du document le dit.
+- **Au téléphone**, Souligner, Barrer, Image, l'épaisseur et Rétablir passent dans « ⋯ » : la barre tient à 320 px.
+
+## [6.59.0] — 2026-12-21
+Annoter un PDF, lot 3, première partie : formes, trait redressé, notes et réponses, liste des annotations (A1496-A1498,
+`docs/decisions/lot-v6-59.md`). **Serveur à rejouer** : `supabase/schema.sql` (un lecteur répond aux notes de la
+bibliothèque), puis `supabase/rls-tests.sql`. Tant qu'il ne l'est pas, une réponse de lecteur reste sur son appareil.
+Registre RGPD mis à jour avant le code (`docs/deploiement-et-conformite.md` § 3.12).
+
+- **Formes** : rectangle, ellipse, ligne, flèche ; Maj donne un carré, un cercle, une ligne à 45° près. La sélection
+  prend une forme par l'intérieur ; la gomme ne passe que sur son trait.
+- **Le trait se redresse, comme dans l'outil de marquage d'Apple** : le marqueur tracé à peu près droit devient une
+  bande droite (horizontale s'il l'était presque) ; tenir le trait immobile à sa fin le redresse tout de suite, et au
+  stylo un rond devient une ellipse, un carré un rectangle. L'écriture à main levée n'est jamais touchée sans ce
+  maintien.
+- **Notes** : une pastille sur la page, son fil ouvert à côté d'elle, dans la page. Une note pour la bibliothèque
+  reçoit des réponses, **un lecteur compris** ; chacun modifie et supprime ses messages. Hors du mode « Annoter », un
+  toucher sur la pastille ouvre le fil.
+- **La liste des annotations** : à droite de la page au bureau, en feuille au téléphone ; « Toutes · Les miennes ·
+  Équipe », rangée par page ; un surlignage cite le passage qu'il couvre ; une rangée mène à l'annotation.
+- **Dans le PDF téléchargé** : formes en traits, la note en pastille et son fil en texte à côté, chaque message
+  précédé de son auteur (pdf.js n'écrit ni formes ni notes natives).
+- **Témoins** : `tests.html` (groupes « A1496 », « A1497 », « A1498 », 40 contrôles) ; `audit-doctrine`, section
+  « A1496-A1498 » au vrai pointeur (vue rouge le redressement et la réponse du lecteur retirés) ;
+  `rls-tests.sql` § 8.4quater.
+
+## [6.58.1] — 2026-12-21
+Correctif du lot 2 des annotations (A1495, `docs/decisions/lot-v6-58-1.md`). Rien à faire sur le serveur.
+
+- **Une annotation « Texte » garde sa portée et se synchronise** : son texte s'écrivait dans le champ de la portée.
+  Posée pour la bibliothèque, elle devenait « pour moi » et ne partait jamais ; arrivée du serveur, elle perdait son
+  texte. Le texte s'écrit désormais `tx` ; une annotation « Texte » d'avant se relit en place, pour soi.
+- **Témoins** : `tests.html` (groupe « A1495 », 5 contrôles) ; `audit-doctrine`, section « A1492 » (un texte tapé pour la
+  bibliothèque part avec son texte — vu rouge le correctif retiré).

@@ -12942,7 +12942,7 @@ await sec('A897 · la veille app fermée : la demande préparée, le résultat d
     o.etats=['pm:601','pm:602','pm:603'].map(k=>veilleSt(k).s).join('|');o.proto=!veille.ca['__proto__']&&!veille.pub['pm:999'];
     const L=V.querySelector('.vj-l');o.ligne=L?L.textContent.replace(/ /g,' '):'';o.dansCarte=!!(L&&L.closest('.vl-st'));const rg=V.querySelector('[data-vllu="pm:601"]');o.rangee=rg?rg.closest('.vl-row').textContent:'';return o;},e0.id);
   t('A897 · le résultat du serveur entre dans la liste : les parutions de l’élément, un titre hostile rendu en texte, un type inconnu ramené à « étude », une clé hors forme et un identifiant piégé écartés',
-    c.ids==='pm:601,pm:602,pm:603'&&c.ty==='etude'&&!c.img&&c.titre&&c.proto,JSON.stringify(c));
+    c.ids==='pm:601,pm:602,pm:603,pm:401'&&c.ty==='etude'&&!c.img&&c.titre&&c.proto,JSON.stringify(c));
   t('A897 · une lecture du serveur passe le contrôle de toute lecture : l’extrait retrouvé à la lettre est gardé (« remis en question »), celui que le texte ne porte pas est écarté, une lecture pour un autre élément est ignorée — et rien n’est marqué « lu »',
     c.ia601==='contredit'&&c.lec601===1&&c.ia603==='rien'&&c.lec603<=0&&!c.ia602&&c.etats==='||'&&/remis en question/.test(c.rangee),JSON.stringify(c));
   t('A897, A1046 · la carte d’état de la veille le dit, en seconde ligne : « Cherchée aussi par le serveur, chaque semaine : dernier passage le … », et pourquoi la lecture s’est arrêtée',/^Cherchée aussi par le serveur, chaque semaine : dernier passage le .+ à \d{1,2} h\s*Lecture par votre IA arrêtée : votre fournisseur a refusé .+\. Elle reprendra la semaine suivante\.$/.test(c.ligne)&&c.dansCarte,JSON.stringify(c.ligne)+c.dansCarte);
@@ -12951,7 +12951,7 @@ await sec('A897 · la veille app fermée : la demande préparée, le résultat d
   await page.waitForTimeout(600);srv.prepAt=Date.now();   // horloge : idem
   await page.evaluate(()=>vjobSync());await calmeJob();
   const d=await page.evaluate(id=>({ids:veille.ca[id].ids.join(),p:!!veille.pub['pm:701'],arret:vjob.arret}),e0.id);
-  t('A897 · un résultat obtenu avec une requête qui n’est plus celle de l’app est ignoré (la liste ne change pas)',d.ids==='pm:601,pm:602,pm:603'&&!d.p&&d.arret==='',JSON.stringify(d));
+  t('A897 · un résultat obtenu avec une requête qui n’est plus celle de l’app est ignoré (la liste ne change pas ; la parution lue y reste, A1523)',d.ids==='pm:601,pm:602,pm:603,pm:401'&&!d.p&&d.arret==='',JSON.stringify(d));
   // 6. Le palier se choisit seul ; sans lecture d'office, lire n'est pas proposé et le palier retombe à « chercher ».
   await page.evaluate(async()=>{document.getElementById('veilleModal').classList.remove('on');iaSetOpen('det');await __acCalme(400);document.querySelector('#iaSetBody [data-iabg]').click();await __acCalme(300);});
   const f0=await page.evaluate(()=>[...document.querySelectorAll('[data-pickopt]')].map(x=>x.dataset.pickopt).join());
@@ -13746,6 +13746,45 @@ await sec('A877-A879 · la veille d’après le titre, les questions écrites pa
   await page.close();
 });
 
+await sec('A1523 · un compte, une seule recherche : les termes trouvés et les parutions classées suivent le compte ; la recherche va au-delà de 40 éléments et dit où elle en est', async () => {
+  const cors={'access-control-allow-origin':'*'},srv={rows:{},t:0},cherche=[];
+  const appareil=async ids=>{const cx=await br.newContext({viewport:{width:390,height:844}}),page=await cx.newPage();
+    page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.route(/^https:\/\/(?:www\.has-sante\.fr|api\.crossref\.org)\//,r=>r.abort());
+    await page.route('https://eutils.ncbi.nlm.nih.gov/**',route=>{const u=decodeURIComponent(route.request().url()).replace(/\+/g,' '),J=o=>route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify(o)});
+      if(/esummary/.test(u)){const R={};(u.match(/[?&]id=([\d,]+)/)[1]).split(',').forEach(x=>{R[x]={title:'Article '+x,source:'Resuscitation',sortpubdate:'2026/05/01',pubtype:['Practice Guideline']};});return J({result:R});}
+      if(/db=pubmed/.test(u)&&/mindate/.test(u))cherche.push(u);
+      J({esearchresult:{idlist:/mindate/.test(u)?ids:[],count:String(ids.length)}});});
+    await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const q=route.request(),u=decodeURIComponent(q.url()),J=(o,st=200)=>route.fulfill({status:st,contentType:'application/json',headers:cors,body:JSON.stringify(o)});
+      if(/\/rest\/v1\/user_state/.test(u)){if(q.method()==='GET'){const m=u.match(/updated_at=gt\.([^&]+)/),cur=m?m[1]:'';return J(Object.values(srv.rows).filter(r=>!cur||r.updated_at>cur));}
+        JSON.parse(q.postData()||'[]').forEach(r=>{srv.rows[r.k]={k:r.k,data:r.data,updated_at:'2026-12-23T10:00:'+String(++srv.t).padStart(2,'0')+'.000000+00:00'};});return route.fulfill({status:201,headers:cors,body:''});}
+      J([]);});
+    await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    await page.evaluate(async()=>{for(let i=0;i<50&&(Sync.running||_vlBusy);i++)await __acCalme(100);Sync.running=true;const e=fiches[0];fiches.length=1;protocols.length=0;Object.assign(e,{id:'e1',title:'Titre francais inconnu',status:'valid',validatedAt:'2024-03-01',sources:[],library:''});
+      veille=sanitizeVeille({on:true,socs:[]});veille.on=false;});
+    return page;};
+  // L'ancien appareil : un terme trouvé jadis ; 399 lue et 398 mise en avant, que sa recherche ne ramène plus.
+  const A=await appareil(['401']);
+  await A.evaluate(async()=>{const e=fiches[0];veille.on=true;['398','399'].forEach(k=>{veille.pub['pm:'+k]={t:'Vieux '+k,j:'Resuscitation',d:'2025-01',ty:'reco'};});
+    veille.ca.e1={at:0,k:'',e:'',ids:['pm:398','pm:399'],a:['Heart Arrest'],ak:veilleAutoCle(e),r:'',s:[],n:0};veilleSet('pm:399','lu');veilleStar('pm:398');await Sync._syncEtat();});
+  // Le nouvel appareil : rien, puis l'état du compte, puis sa recherche.
+  const B=await appareil(['401']);
+  const b=await B.evaluate(async()=>{const o={};await Sync._syncEtat();o.rech=Sync._vlRech===true;o.termes=veilleTermsOf(fiches[0]);await veilleRun(false);
+    const L=x=>veilleItems().filter(i=>veilleTab(i,x)).map(i=>i.k).sort().join();o.lire=L('lire');o.lues=L('lues');o.star=L('star');o.titre=veille.pub['pm:399'].t;return o;});
+  t('A1523 · un appareil neuf cherche avec les termes de l’ancien, et ses parutions lues ou mises en avant y sont, même si la recherche ne les ramène plus',
+    b.rech&&b.termes.join()==='Heart Arrest'&&/"heart arrest"\[MeSH Terms\]/i.test(cherche[0]||'')&&b.lire==='pm:398,pm:401'&&b.lues==='pm:399'&&b.star==='pm:398'&&b.titre==='Vieux 399',JSON.stringify({b,q:(cherche[0]||'').slice(-200)}));
+  const n0=srv.t;await A.evaluate(()=>Sync._syncEtat());await B.evaluate(()=>Sync._syncEtat());await A.evaluate(()=>Sync._syncEtat());await B.evaluate(()=>Sync._syncEtat());
+  t('A1523 · les deux appareils d’accord se taisent : plus un envoi',srv.t-n0<=1,String(srv.t-n0));
+  // Cinquante-cinq éléments : tous sont cherchés, l'avancement est écrit.
+  const c=await B.evaluate(async()=>{const base=fiches[0];for(let i=0;i<54;i++)fiches.push(Object.assign({},base,{id:'zz'+i,title:'T'+i}));const vus=new Set(),pas=[];
+    const f0=veilleFetchEl,s0=window.setTimeout;veilleFetchEl=async e=>{vus.add(e.id);veille.ca[e.id]=Object.assign(veille.ca[e.id]||{ids:[],a:[],ak:'',k:'',e:''},{at:Date.now()});const x=document.querySelector('[data-vlpas]');pas.push(x?x.textContent:'');};
+    window.setTimeout=(g,ms)=>s0(g,ms===400?0:ms);veilleOpenView();for(let i=0;i<60&&(_vlBusy||vus.size<54);i++)await new Promise(z=>s0(z,50));   // l'ouverture de la page lance la recherche
+    veilleFetchEl=f0;window.setTimeout=s0;return {n:vus.size,p:pas[44],fin:!document.querySelector('[data-vlpas]')};});
+  t('A1523 · cinquante-quatre éléments à chercher : tous le sont, « Recherche en cours… 44 sur 54 » pendant, plus rien après',c.n===54&&c.p===' 44 sur 54'&&c.fin,JSON.stringify(c));
+  await A.context().close();await B.context().close();
+});
+
 await sec('A875-A876 · l’état personnel synchronisé (réglages de veille, lectures, réglages d’IA) : fusion sans perte, rien sans compte ni sur un appareil temporaire, serveur muet ; la relecture par l’IA en geste principal', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
@@ -13770,8 +13809,8 @@ await sec('A875-A876 · l’état personnel synchronisé (réglages de veille, l
   const a=await page.evaluate(async()=>{const o={};veilleSet('pm:401','lu');o.u=veille.st['pm:401'].u>0;o.marque=JSON.stringify(etatDirtyGet());
     await Sync._syncEtat();o.propre=JSON.stringify(etatDirtyGet());await Sync._syncEtat();o.curseur=!!localStorage.getItem(spaceKey('ac-etat-cursor'));return o;});
   const p1=vus.filter(x=>x.post),c1=p1.length?p1[0].corps[0]:{};
-  t('A875 · « Lu » date l’entrée et la marque à envoyer ; l’étape envoie le document de la veille sans ses caches (ni parutions, ni recherches) et sous l’identité du compte ; relire son propre envoi ne renvoie rien',
-    a.u&&a.marque==='{"veille":1}'&&a.propre==='{}'&&a.curseur&&p1.length===1&&c1.user_id==='u1'&&c1.k==='veille'&&c1.data.st['pm:401'].s==='lu'&&!('pub' in c1.data)&&!('ca' in c1.data)&&!('at' in c1.data),JSON.stringify({a,n:p1.length,cles:Object.keys(c1.data||{})}));
+  t('A875 · « Lu » date l’entrée et la marque à envoyer ; l’étape envoie le document de la veille avec la seule parution classée (A1523), sans l’heure des recherches, et sous l’identité du compte ; relire son propre envoi ne renvoie rien',
+    a.u&&a.marque==='{"veille":1}'&&a.propre==='{}'&&a.curseur&&p1.length===1&&c1.user_id==='u1'&&c1.k==='veille'&&c1.data.st['pm:401'].s==='lu'&&Object.keys(c1.data.pub).join()==='pm:401'&&!('at' in c1.data)&&!('lec' in c1.data),JSON.stringify({a,n:p1.length,cles:Object.keys(c1.data||{})}));
   // 2. Un autre appareil a écarté 402 et, plus tôt, mis 401 « à confronter » : 402 arrive, 401 reste « Lu » (plus récent ici).
   const b=await page.evaluate(async()=>{veilleOpenView();await __acCalme(300);return {vue:!!document.querySelector(':is(#veillePage,#veilleView),#veilleModal.on')};});
   srv.rows.veille={k:'veille',data:{...srv.rows.veille.data,st:{'pm:401':{s:'cf',at:5,u:5},'pm:402':{s:'ec',at:Date.now()+60000,u:Date.now()+60000}}},updated_at:heure()};
@@ -14615,7 +14654,7 @@ await sec('A951 A953 A1484 · « Apprendre » : la façon sur la révision, deux
     o.titre=(V.querySelector('.su-sub')||{}).textContent||'';o.suj=String(apprSujet().title||'').trim();
     o.rangs=[...V.querySelectorAll('[data-apstart]')].map(b=>b.dataset.apm+':'+[...b.querySelector('.su-l').childNodes].filter(x=>!(x.classList&&x.classList.contains('ap-ia'))).map(x=>x.textContent).join(''));
     // A1485 : l'étiquette « IA » sur ce qui passe par votre IA (rangée « ia », cas), jamais sur « Exercices du texte »
-    o.tags=[...V.querySelectorAll('[data-apstart],[data-apsem],[data-apcasm]')].map(b=>(b.dataset.apm||(b.matches('[data-apsem]')?'sem':'casm'))+':'+!!b.querySelector('.su-l>.ap-ia')).join('|');
+    o.tags=[...V.querySelectorAll('[data-apstart],[data-apsem],[data-apcasm]')].map(b=>(b.dataset.apm||(b.matches('[data-apsem]')?'sem':'casm'))+':'+!!b.querySelector('.su-l>.ap-ia>svg')).join('|');   // A1510 : l'étoile de l'IA dans l'étiquette
     o.cas=!!V.querySelector('[data-apsem],[data-apcasm]');   // la façon retenue est « sans » : les cas restent (amende A878)
     const r0=y('[data-apm="sans"]');appr.mode='ia';apprSave();apprRepaint();await __acCalme(200);o.immobile=Math.abs(y('[data-apm="sans"]')-r0)<=1;
     // la feuille : « Sans IA · Avec votre IA » en tête, retenu, et le compte des rangées réécrit sur place
@@ -14628,7 +14667,7 @@ await sec('A951 A953 A1484 · « Apprendre » : la façon sur la révision, deux
     !a.seg&&a.titre==='Cette semaine · '+a.suj&&a.rangs.length===2&&/^ia:Questions (de votre IA|ouvertes)$/.test(a.rangs[0])&&a.rangs[1]==='sans:Exercices du texte'&&a.immobile,JSON.stringify(a));
   t('A1484 · les cas ne dépendent plus d’un mode de la page (façon « sans IA » retenue, ils restent) ; la feuille choisit « Sans IA · Avec votre IA » en tête, réécrit le compte sur place et reste ouverte',
     a.cas&&a.fseg==='Sans IA|Avec votre IA*'&&/question/.test(a.s1)&&/exercice/.test(a.s2)&&a.ouverte,JSON.stringify(a));
-  t('A1485 · l’étiquette « IA » sur la rangée « avec votre IA » et sur chaque cas, jamais sur « Exercices du texte »',
+  t('A1485 A1510 · l’étiquette « IA », avec son étoile, sur la rangée « avec votre IA » et sur chaque cas, jamais sur « Exercices du texte »',
     /^ia:true\|sans:false(\|sem:true)*\|casm:true$/.test(a.tags),JSON.stringify(a));
   t('A951 · ouverte au clavier, la page met le focus sur la première révision (« Cette semaine ») ; au doigt, sur son titre (A492)',a.focus&&a.titre0,JSON.stringify(a));
   // A953 — l'étape à deux colonnes : le terme, la flèche, le champ à sa droite.
@@ -20957,6 +20996,1117 @@ await sec('A1486 · une synchro à vide : fichiers lus sans leurs octets, disque
     r4.garde&&!r4.parti&&r4.neuf,JSON.stringify(r4));
   t('A1486 · le profil, lu en parallèle, écarte toujours une bibliothèque où l’on n’est qu’invité (A685)',r4.libs==='lib9',r4.libs);
   await page.close();
+});
+await sec('A1487-A1491 · annoter un PDF : dessiné à la page, annulé après réouverture, écrit dans le PDF téléchargé, jamais en session', async () => {
+  const page=await br.newPage({viewport:{width:1100,height:850}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  // Un PDF d'une page, écrit à la main, ouvert par le VRAI point d'entrée de la visionneuse.
+  await page.evaluate(async()=>{const st='BT /F1 24 Tf 72 700 Td (Adrenaline un milligramme) Tj ET';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      `<< /Length ${st.length} >>\nstream\n${st}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const buf=new TextEncoder().encode(o).buffer;
+    await attPut({id:'a1487',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});
+    await openPdfViewer({id:'a1487',name:'a1487.pdf'},null);});
+  await page.waitForFunction(()=>!!document.querySelector('.pdf-page[data-p="1"] canvas')&&_pa&&_pa.id==='a1487',null,{timeout:15000});
+  await page.click('#pdfAnn');await calme(page,300);
+  const bx=await page.evaluate(()=>{const r=document.querySelector('.pdf-page[data-p="1"]').getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};});
+  const P=(px,py)=>[bx.x+bx.w*px/595,bx.y+bx.h*(842-py)/842];
+  // un trait au stylo
+  await page.click('[data-ant="pen"]');
+  {const a=P(100,400);await page.mouse.move(a[0],a[1]);await page.mouse.down();for(let i=1;i<=12;i++){const b=P(100+i*15,400+Math.sin(i/2)*20);await page.mouse.move(b[0],b[1]);}await page.mouse.up();}
+  // surligner le mot « Adrenaline » (ligne de base 700, corps 24)
+  await page.click('[data-ant="hl"]');await calme(page,300);
+  {const a=P(74,708),b=P(180,708);await page.mouse.move(a[0],a[1]);await page.mouse.down();await page.mouse.move(b[0],b[1],{steps:6});await page.mouse.up();}
+  await calme(page,200);
+  const r1=await page.evaluate(()=>{const L=annVives(_pa.st),h=L.find(x=>x.t==='hl');
+    return {n:L.length,types:L.map(x=>x.t).sort().join(','),g:document.querySelectorAll('.pdf-page[data-p="1"] .pdf-ann g').length,
+      hq:h?h.q.map(v=>Math.round(v)):null,pe:getComputedStyle(document.querySelector('.pdf-ann')).pointerEvents};});
+  t('A1487 · le stylo et le surlignage posent leurs annotations, dessinées dans le calque de la page (qui ne prend jamais le pointeur)',
+    r1.n===2&&r1.types==='hl,pen'&&r1.g===2&&r1.pe==='none',JSON.stringify(r1));
+  t('A1487 · le surlignage suit le TEXTE du document : il commence au mot, à la hauteur de sa ligne',
+    !!r1.hq&&Math.abs(r1.hq[0]-72)<3&&r1.hq[1]>700&&r1.hq[5]<700&&r1.hq[2]>150,JSON.stringify(r1.hq));
+  // annuler, fermer, rouvrir : l'histoire est revenue avec le document
+  await page.click('[data-anu]');await calme(page,200);
+  const r2=await page.evaluate(async()=>{const o={apres:annVives(_pa.st).length};closePdfViewer();await __acCalme(200);
+    await openPdfViewer({id:'a1487',name:'a1487.pdf'},null);for(let i=0;i<50&&!(_pa&&_pa.st.h.length);i++)await __acCalme(100);
+    o.rouvert=annVives(_pa.st).length;o.h=_pa.st.h.length;o.r=_pa.st.r.length;o.tombe=Object.values(_pa.st.a).filter(x=>x.del).length;return o;});
+  await page.click('#pdfAnn');const redo=await page.evaluate(()=>!document.querySelector('[data-anr]').disabled);
+  await page.click('[data-anr]');await calme(page,200);
+  const r3=await page.evaluate(()=>annVives(_pa.st).length);
+  t('A1488 · annuler ne détruit rien : rouvert plus tard, le document rend son histoire, et « Rétablir » rend l’annotation',
+    r2.apres===1&&r2.rouvert===1&&r2.h===1&&r2.r===1&&r2.tombe===1&&redo&&r3===2,JSON.stringify({r2,redo,r3}));
+  // la gomme : un passage sur le trait le retire, un seul geste à annuler
+  await page.click('[data-ant="gom"]');
+  {const a=P(130,300),b=P(130,480);await page.mouse.move(a[0],a[1]);await page.mouse.down();await page.mouse.move(b[0],b[1],{steps:12});await page.mouse.up();}
+  const r4=await page.evaluate(()=>({n:annVives(_pa.st).length,t:annVives(_pa.st).map(x=>x.t).join()}));
+  await page.click('[data-anu]');const r5=await page.evaluate(()=>annVives(_pa.st).length);
+  t('A1488 · la gomme retire le trait d’un passage, et ↶ le rend',r4.n===1&&r4.t==='hl'&&r5===2,JSON.stringify({r4,r5}));
+  // l'écriture dans le PDF : relue par pdf.js, le fichier de l'application intact
+  const r6=await page.evaluate(async()=>{const b=await attBuf(await IDB.getAtt('a1487')),b0=b.byteLength;
+    const out=await annExporter(b.slice(0),annVives(_pa.st));
+    const lib=await pdfLib(),d=await lib.getDocument({data:out.slice(0)}).promise,p=await d.getPage(1),A=await p.getAnnotations();d.destroy();
+    const b2=await attBuf(await IDB.getAtt('a1487'));
+    return {types:A.map(a=>a.subtype).sort().join(','),orig:b2.byteLength===b0,plus:out.byteLength>b0};});
+  t('A1490 · « Avec les annotations » écrit de vraies annotations PDF (Highlight, Ink) dans une copie — le document de l’application ne change pas',
+    r6.types==='Highlight,Ink'&&r6.orig&&r6.plus,JSON.stringify(r6));
+  // le stylet : premier contact, le doigt ne dessine plus
+  const r7=await page.evaluate(()=>{const pg=document.querySelector('.pdf-page[data-p="1"]'),r=pg.getBoundingClientRect(),L=pg.parentElement;
+    annOutil('pen');_pa.stylet=false;_pa.doigt=true;annBarSync();
+    const ev=(type,pt,x,y)=>pg.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:pt==='pen'?7:8,pointerType:pt,clientX:x,clientY:y,button:0,buttons:1,isPrimary:true}));
+    const n0=annVives(_pa.st).length;
+    ev('pointerdown','pen',r.left+60,r.top+500);ev('pointermove','pen',r.left+90,r.top+520);ev('pointerup','pen',r.left+90,r.top+520);
+    const n1=annVives(_pa.st).length;
+    ev('pointerdown','touch',r.left+60,r.top+600);ev('pointermove','touch',r.left+90,r.top+620);ev('pointerup','touch',r.left+90,r.top+620);
+    const n2=annVives(_pa.st).length;
+    return {n0,n1,n2,doigt:_pa.doigt,ta:getComputedStyle(pg).touchAction,cls:L.className};});
+  t('A1489 · le stylet dessine ; à son premier contact, le doigt cesse de dessiner et retrouve le défilement',
+    r7.n1===r7.n0+1&&r7.n2===r7.n1&&!r7.doigt&&r7.ta!=='none',JSON.stringify(r7));
+  await page.evaluate(()=>{_pa.doigt=true;annBarSync();});
+  const ta=await page.evaluate(()=>getComputedStyle(document.querySelector('.pdf-page[data-p="1"]')).touchAction);
+  t('A1489 · « Doigt » : le doigt dessine, la page ne défile plus sous lui (deux doigts défilent)',ta==='none',ta);
+  await page.evaluate(()=>closePdfViewer());await page.close();
+  // jamais en session : le document montre ses annotations, sans « Annoter »
+  const pg2=await session(1100);
+  const r8=await pg2.evaluate(async()=>{const st='BT /F1 24 Tf 72 700 Td (Feuille) Tj ET';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      `<< /Length ${st.length} >>\nstream\n${st}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const buf=new TextEncoder().encode(o).buffer;
+    await attPut({id:'b1487',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});
+    await IDB.setAnn('b1487',{v:1,a:{s1:{id:'s1',t:'pen',p:0,c:'rouge',w:1,at:1,ps:[[100,400,200,420]]}},h:[],r:[]});
+    await openPdfViewer({id:'b1487',name:'b1487.pdf'},state.fiche);
+    for(let i=0;i<80&&!document.querySelector('.pdf-page[data-p="1"] .pdf-ann g');i++)await __acCalme(100);
+    const b=document.getElementById('pdfAnn');annMode(true);
+    return {crise:crisisOnScreen(),cache:b.hidden,dessine:document.querySelectorAll('.pdf-page[data-p="1"] .pdf-ann g').length,mode:_pa.on};});
+  t('A1491 · en session, un document montre ses annotations mais n’offre pas « Annoter » (règle 11)',
+    r8.crise&&r8.cache&&r8.dessine===1&&!r8.mode,JSON.stringify(r8));
+  await pg2.close();
+});
+/* ══ A1492 — LES ANNOTATIONS SYNCHRONISÉES : POUR MOI, POUR LA BIBLIOTHÈQUE ══
+   Un compte simulé (routes bouchonnées), éditeur de « SAMU 31 ». Ce qu'on pose va à la bibliothèque, ou à soi ; la
+   synchro envoie l'une et l'autre avec leur portée, reçoit celle d'un collègue avec son auteur ; un lecteur n'annote
+   que pour lui ; une bibliothèque quittée emporte ses annotations de l'appareil. */
+await sec('A1492 · annotations synchronisées : pour moi ou pour la bibliothèque, l’auteur d’un collègue, un lecteur pour lui', async () => {
+  const srv={rows:[{id:'an-u2',att_id:'a1492',library_id:'lib-1',owner:'u2',author:'marie.durand@chu.fr',deleted:false,updated_at:'2026-12-20T10:00:00.000Z',
+      data:{t:'pen',p:0,c:'bleu',w:1,at:1,ps:[[300,300,400,320]]}}],posts:[],role:'editor'};
+  const page=await br.newPage({viewport:{width:1100,height:850}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const q=route.request(),u=q.url();let b=[];
+    if(/\/pdf_annotations/.test(u)){if(q.method()==='POST'){try{srv.posts.push(...q.postDataJSON());}catch(e){}b=null;}else b=srv.rows;}
+    else if(/\/memberships\?/.test(u))b=[{role:srv.role,library_id:'lib-1',libraries:{id:'lib-1',name:'SAMU 31'}}];
+    else if(/rpc\/(is_app_admin|can_create_library|get_approval_required)/.test(u))b=false;
+    route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(b)});});
+  await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{myAccountStatus='approved';await Sync.loadProfile();await __acCalme(300);
+    const st='BT /F1 24 Tf 72 700 Td (Adrenaline) Tj ET';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      `<< /Length ${st.length} >>\nstream\n${st}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const buf=new TextEncoder().encode(o).buffer;
+    await attPut({id:'a1492',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0,scope:'lib-1'});
+    await openPdfViewer({id:'a1492',name:'a1492.pdf'},{library:'lib-1'});});
+  await page.waitForFunction(()=>!!document.querySelector('.pdf-page[data-p="1"] canvas')&&_pa&&_pa.id==='a1492',null,{timeout:15000});
+  await page.click('#pdfAnn');await calme(page,300);
+  const bx=await page.evaluate(()=>{const r=document.querySelector('.pdf-page[data-p="1"]').getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};});
+  const P=(px,py)=>[bx.x+bx.w*px/595,bx.y+bx.h*(842-py)/842];
+  const trait=async y=>{const a=P(100,y);await page.mouse.move(a[0],a[1]);await page.mouse.down();for(let i=1;i<=8;i++){const b=P(100+i*15,y+i*2);await page.mouse.move(b[0],b[1]);}await page.mouse.up();await calme(page,150);};
+  await page.click('[data-ant="pen"]');
+  const r0=await page.evaluate(()=>{const b=document.querySelector('[data-ansc]');return {vu:!!b&&!b.hidden&&b.offsetWidth>0,mot:b?b.textContent.trim():'',titre:b?b.title:''};});
+  await trait(500);
+  await page.click('[data-ansc]');await calme(page,300);
+  const menu=await page.evaluate(()=>[...document.querySelectorAll('.popmenu [data-pickopt]')].map(b=>b.textContent.replace(/\s+/g,' ').trim()));
+  await page.click('.popmenu [data-pickopt="m"]');await calme(page,300);
+  await trait(450);
+  const r1=await page.evaluate(()=>{const L=annVives(_pa.st).filter(x=>x.id!=='an-u2').sort((a,b)=>a.at-b.at);   // celle du collègue peut déjà être arrivée (synchro du démarrage)
+
+    return {s:L.map(x=>x.s||'moi'),mot:document.querySelector('[data-ansc]').textContent.trim(),sc:_pa.st.sc,sales:Object.keys(_pa.st.d).length};});
+  t('A1492 · éditeur d’un document de bibliothèque : « Bibliothèque ▾ » dans la barre ; ce qu’on pose va à la bibliothèque, puis « Pour moi » choisi s’y retient',
+    r0.vu&&r0.mot==='Bibliothèque'&&/SAMU 31/.test(r0.titre)&&menu.length===2&&/^Pour la bibliothèque/.test(menu[0])&&/SAMU 31/.test(menu[0])&&/^Pour moi/.test(menu[1])
+    &&r1.s.join()==='lib-1,moi'&&r1.mot==='Pour moi'&&r1.sc==='m'&&r1.sales===2,JSON.stringify({r0,menu,r1}));
+  const r2=await page.evaluate(async()=>{await Sync._syncAnn();await __acCalme(300);
+    const u2=_pa.st.a['an-u2'];_pa.sel='an-u2';annOutil('sel');_pa.sel='an-u2';annBarSync();annRepaint();await __acCalme(100);
+    const pop=document.querySelector('.pdf-anpop');
+    return {sales:Object.keys(_pa.st.d).length,u2:u2?{s:u2.s,by:u2.by,au:u2.au}:null,dessine:!!document.querySelector('.pdf-ann [data-anid="an-u2"]'),
+      pop:pop?pop.textContent.replace(/\s+/g,' ').trim():'',couleurs:pop?pop.querySelectorAll('[data-anc]').length:-1,suppr:!!(pop&&pop.querySelector('[data-andel]')),
+      barreCouleurs:!document.querySelector('#pdfAnb [data-ancg]').hidden};});
+  const envoi=srv.posts.map(r=>({lib:r.library_id,att:r.att_id,cles:Object.keys(r.data).sort().join(','),del:r.deleted}));
+  t('A1492 · la synchro envoie les deux, chacune avec sa portée (le texte ne porte ni la portée ni l’auteur), et solde ce qui attendait',
+    envoi.length===2&&envoi.map(x=>x.lib).sort((a,b)=>String(a).localeCompare(String(b))).join()==='lib-1,'&&envoi.every(x=>x.att==='a1492'&&!/\b(s|by|au|id)\b/.test(x.cles)&&x.del===false)&&r2.sales===0,
+    JSON.stringify({envoi,sales:r2.sales}));
+  t('A1492 · l’annotation d’un collègue arrive, dessinée ; sa bulle dit « Bibliothèque · de marie.durand », sans couleur ni « Supprimer » (un éditeur ne touche que les siennes)',
+    r2.u2&&r2.u2.s==='lib-1'&&r2.u2.by==='u2'&&r2.dessine&&/Bibliothèque · de marie\.durand/.test(r2.pop)&&r2.couleurs===0&&!r2.suppr&&!r2.barreCouleurs,JSON.stringify(r2));
+  /* A1495 : un texte posé pour la bibliothèque garde sa portée ET son texte, et part (aux v6.57-v6.58 son texte
+     s'écrivait dans le champ de la portée : il restait sur l'appareil, « pour moi »). */
+  await page.evaluate(()=>{annScChoisir('l');_pa.sel=null;annOutil('txt');});
+  {const a=P(100,350);await page.mouse.click(a[0],a[1]);}await calme(page,200);
+  await page.keyboard.type('À aligner');await page.keyboard.press('Control+Enter');await calme(page,200);
+  const r2t=await page.evaluate(async()=>{const x=annVives(_pa.st).find(y=>y.t==='txt');await Sync._syncAnn();await __acCalme(200);
+    return {x:x?{s:x.s,tx:x.tx}:null,dessine:!!x&&/À aligner/.test((document.querySelector('.pdf-ann [data-anid="'+x.id+'"]')||{}).textContent||''),sales:Object.keys(_pa.st.d).length};});
+  const pt=srv.posts.find(r=>r.data&&r.data.t==='txt');
+  t('A1495 · un texte posé pour la bibliothèque garde sa portée et son texte, dessiné ; il part, son texte dans la ligne',
+    r2t.x&&r2t.x.s==='lib-1'&&r2t.x.tx==='À aligner'&&r2t.dessine&&r2t.sales===0&&!!pt&&pt.library_id==='lib-1'&&pt.data.tx==='À aligner'&&!('s' in pt.data),
+    JSON.stringify({r2t,pt}));
+  /* A1522 : une note de la bibliothèque qui a deux réponses, passée « Pour moi » par sa bulle. La fenêtre prévient ;
+     Annuler et Échap ne changent rien ; confirmer change la portée, ↶ rend la note et ses réponses ; sans réponse, rien n'est demandé. */
+  const nt=await page.evaluate(()=>{const mk=(id,o)=>({id,p:0,c:'jaune',w:1,at:Date.now()+o.k,by:annBy(),s:'lib-1',r:[300,300,318,318],tx:'x',...o.x});
+    annCommit([{id:'an-nt1',b:null,x:mk('an-nt1',{k:1,x:{t:'note',tx:'Dose ?'}})}]);
+    for(const i of [1,2])annCommit([{id:'an-rp'+i,b:null,x:mk('an-rp'+i,{k:1+i,x:{t:'rep',pa:'an-nt1',tx:'Réponse '+i}})}]);
+    annCommit([{id:'an-nt2',b:null,x:mk('an-nt2',{k:9,x:{t:'note',tx:'Seule',r:[400,300,418,318]}})}]);return annFil(_pa.st,'an-nt1').length;});
+  const versMoi=async id=>{await page.evaluate(id=>{annOutil('sel');_pa.sel=id;annBarSync();annRepaint();},id);await calme(page,200);
+    await page.click('.pdf-anpop [data-ansc]');await calme(page,250);await page.click('.popmenu [data-pickopt="m"]');await calme(page,300);};
+  const etat=()=>page.evaluate(()=>{const m=document.getElementById('confirmModal'),on=m.classList.contains('on'),r=on&&document.getElementById('confirmYes').getBoundingClientRect(),h=on&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    const n=_pa.st.a['an-nt1'];return {on,devant:!!(h&&h.closest('#confirmModal')),txt:on?m.textContent.replace(/\s+/g,' '):'',s:n.del?'':n.s||'moi',fil:annFil(_pa.st,'an-nt1').length,
+      moi:annVives(_pa.st).filter(x=>x.t==='note'&&!x.s).map(x=>x.tx).join()};});
+  await versMoi('an-nt1');const p1=await etat();
+  if(p1.on)await page.click('#confirmNo');await calme(page,250);const p2=await etat();
+  await versMoi('an-nt1');await page.keyboard.press('Delete');await calme(page,100);const p3s=await etat();   // Suppr sous la question n'efface pas la note
+  await page.keyboard.press('Escape');await calme(page,250);const p3=await etat();
+  t('A1522 · changer « à qui va » une note qui a deux réponses prévient, devant le document ; « Annuler » et Échap ne changent rien',
+    nt===3&&p1.on&&p1.devant&&/Garder cette note pour vous/.test(p1.txt)&&/Ses 2 réponses seront détachées/.test(p1.txt)&&p1.fil===3
+    &&p3s.on&&p3s.s==='lib-1'
+    &&[p2,p3].every(p=>!p.on&&p.s==='lib-1'&&p.fil===3&&p.moi===''),JSON.stringify({nt,p1,p2,p3s,p3}));
+  await versMoi('an-nt1');if((await etat()).on)await page.click('#confirmYes');await calme(page,300);const p4=await etat();
+  await page.evaluate(()=>annAnnuler(false));await calme(page,200);const p5=await etat();
+  t('A1522 · confirmé, la note passe « Pour moi » sans ses réponses ; ↶ rend la note et ses deux réponses',
+    !p4.on&&p4.moi==='Dose ?'&&p4.fil===0&&p5.s==='lib-1'&&p5.fil===3&&p5.moi==='',JSON.stringify({p4,p5}));
+  await versMoi('an-nt2');const p6=await etat();
+  t('A1522 · une note sans réponse change de portée sans rien demander',!p6.on&&p6.moi==='Seule',JSON.stringify(p6));
+  // Pendant la question, un collègue retire la note : confirmer n'en recrée pas une.
+  await versMoi('an-nt1');await page.evaluate(()=>{const n=_pa.st.a['an-nt1'];annCommit([{id:n.id,b:n,x:null}],true);});
+  if((await etat()).on)await page.click('#confirmYes');await calme(page,250);const p7=await etat();
+  t('A1522 · la note supprimée pendant la question ne renaît pas',!p7.on&&p7.s===''&&p7.moi==='Seule',JSON.stringify(p7));
+  await page.evaluate(async()=>{const st=_pa.st;for(const x of annVives(st).filter(x=>x.t==='note'||x.t==='rep'))annCommit([{id:x.id,b:x,x:null}],true);_pa.sel=null;annRepaint();await Sync._syncAnn();await __acCalme(100);});
+  // Lecteur : le choix disparaît, tout ce qu'il pose est pour lui.
+  const r3=await page.evaluate(async()=>{myLibraries.forEach(l=>{if(l.id==='lib-1')l.role='viewer';});_pa.sel=null;annOutil('pen');annBarSync();
+    return {cache:document.querySelector('[data-ansc]').hidden,portee:annPortee()};});
+  await trait(400);
+  const r4=await page.evaluate(()=>{const L=annVives(_pa.st).sort((a,b)=>b.at-a.at);return L[0].s||'moi';});
+  t('A1492 · un lecteur n’a pas le choix : ce qu’il pose est pour lui (décision de l’auteur, 20/12/2026)',r3.cache&&r3.portee===null&&r4==='moi',JSON.stringify({r3,r4}));
+  // La bibliothèque quittée : ses annotations quittent l'appareil, celles « pour moi » restent.
+  const r5=await page.evaluate(async()=>{closePdfViewer();await __acCalme(200);myLibraries=myLibraries.filter(l=>l.id!=='lib-1');
+    await Sync._syncAnn();const st=annNorm(await IDB.getAnn('a1492'));const L=Object.values(st.a);
+    return {lib:L.filter(x=>x.s).length,moi:L.filter(x=>!x.s&&!x.del).length};});
+  t('A1492 · une bibliothèque quittée emporte ses annotations de l’appareil ; les miennes restent',r5.lib===0&&r5.moi===2,JSON.stringify(r5));
+  await page.close();
+});
+/* ══ A1496-A1498 — FORMES, REDRESSEMENT, NOTES ET RÉPONSES, LA LISTE ══
+   Le même compte simulé, éditeur de « SAMU 31 », et la note d'une collègue déjà sur le serveur. Au vrai pointeur : un
+   rectangle, une flèche, un marqueur à peu près droit qui se redresse, un rond tenu qui devient une ellipse, une note ;
+   la note de la collègue s'ouvre d'un toucher et un LECTEUR y répond ; la liste range, filtre et mène à l'annotation. */
+await sec('A1496-A1498 · formes et redressement, notes et réponses (un lecteur répond), la liste des annotations', async () => {
+  const srv={rows:[{id:'an-n2',att_id:'a1496',library_id:'lib-1',owner:'u2',author:'marie.durand@chu.fr',deleted:false,updated_at:'2026-12-12T10:00:00.000Z',
+      data:{t:'note',p:0,c:'jaune',w:1,at:1765533600000,r:[500,640,518,658],tx:'À aligner ?'}}],posts:[],role:'editor'};
+  const page=await br.newPage({viewport:{width:1100,height:850}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const q=route.request(),u=q.url();let b=[];
+    if(/\/pdf_annotations/.test(u)){if(q.method()==='POST'){try{srv.posts.push(...q.postDataJSON());}catch(e){}b=null;}else b=srv.rows;}
+    else if(/\/memberships\?/.test(u))b=[{role:srv.role,library_id:'lib-1',libraries:{id:'lib-1',name:'SAMU 31'}}];
+    else if(/rpc\/(is_app_admin|can_create_library|get_approval_required)/.test(u))b=false;
+    route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(b)});});
+  await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{myAccountStatus='approved';await Sync.loadProfile();await __acCalme(300);
+    const st='BT /F1 24 Tf 72 700 Td (Adrenaline) Tj ET';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      `<< /Length ${st.length} >>\nstream\n${st}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const buf=new TextEncoder().encode(o).buffer;
+    await attPut({id:'a1496',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0,scope:'lib-1'});
+    await openPdfViewer({id:'a1496',name:'a1496.pdf'},{library:'lib-1'});await Sync._syncAnn();});
+  await page.waitForFunction(()=>!!document.querySelector('.pdf-page[data-p="1"] canvas')&&_pa&&_pa.id==='a1496'&&!!_pa.st.a['an-n2'],null,{timeout:15000});
+  await calme(page,200);
+  let bx;const cadre=async()=>{bx=await page.evaluate(()=>{const r=document.querySelector('.pdf-page[data-p="1"]').getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};});};await cadre();
+  const P=(px,py)=>[bx.x+bx.w*px/595,bx.y+bx.h*(842-py)/842];
+  const glisse=async(a,b)=>{await page.mouse.move(...P(...a));await page.mouse.down();await page.mouse.move(...P(...b),{steps:6});await page.mouse.up();await calme(page,150);};
+  // Hors du mode « Annoter », la pastille de la collègue s'ouvre d'un toucher.
+  await page.mouse.click(...P(509,649));await calme(page,200);
+  const r0=await page.evaluate(()=>{const f=document.querySelector('.pdf-annote');return {fil:f?f.textContent.replace(/\s+/g,' ').trim():'',champ:!!(f&&f.querySelector('[data-ntin]'))};});
+  await page.click('.pdf-annote [data-ntx]');await calme(page,150);
+  await page.click('#pdfAnn');await calme(page,300);
+  await page.click('[data-ant="shp"]');await calme(page,100);
+  await page.click('[data-anf="rect"]');await glisse([80,300],[250,220]);
+  await page.click('[data-anf="arr"]');await glisse([300,300],[420,240]);
+  await page.click('[data-ant="mk"]');
+  await page.mouse.move(...P(80,400));await page.mouse.down();for(let i=1;i<=12;i++)await page.mouse.move(...P(80+i*20,400+(i%3)*3-3));await page.mouse.up();await calme(page,150);
+  await page.click('[data-ant="pen"]');
+  await page.mouse.move(...P(400,450));await page.mouse.down();
+  for(let i=1;i<=36;i++){const t=i/36*2*Math.PI;await page.mouse.move(...P(350+50*Math.cos(t),450+35*Math.sin(t)));}
+  await page.waitForTimeout(800);await page.mouse.up();await calme(page,150);   // horloge : le maintien à la fin du tracé est le témoin
+  await page.click('[data-ant="note"]');await page.mouse.click(...P(60,700));await calme(page,200);
+  await page.keyboard.type('Plus dans l’ERC 2025 ?');await page.click('.pdf-annote [data-ntnew]');await calme(page,200);
+  const r1=await page.evaluate(()=>{const L=annVives(_pa.st).filter(x=>x.by!=='u2');const de=t=>L.find(x=>x.t===t);
+    const mk=de('mk'),ys=mk&&mk.ps[0].filter((v,i)=>i%2);
+    return {types:L.map(x=>x.t).sort().join(),mk:mk?{n:mk.ps.length,pts:mk.ps[0].length,plat:new Set(ys).size===1}:null,ell:!!de('ell'),
+      note:de('note')?de('note').tx:'',dessins:['rect','arr','ell','note'].every(t=>{const x=de(t);return x&&document.querySelector('.pdf-ann [data-anid="'+x.id+'"]');}),
+      tousLib:L.every(x=>x.s==='lib-1')};});
+  t('A1496 · rectangle et flèche au vrai pointeur ; le marqueur à peu près droit devient un segment horizontal ; un rond tenu devient une ellipse ; tout est dessiné, pour la bibliothèque',
+    r1.types==='arr,ell,mk,note,rect'&&r1.mk&&r1.mk.n===1&&r1.mk.pts===4&&r1.mk.plat&&r1.ell&&r1.dessins&&r1.tousLib,JSON.stringify(r1));
+  t('A1497 · la note d’une collègue s’ouvre d’un toucher hors du mode « Annoter » : son fil et « Répondre » ; ma note s’écrit dans sa bulle',
+    /marie\.durand/.test(r0.fil)&&/À aligner/.test(r0.fil)&&r0.champ&&r1.note==='Plus dans l’ERC 2025 ?',JSON.stringify({r0,note:r1.note}));
+  // Un LECTEUR répond à la note de la collègue ; il ne peut ni la modifier ni dessiner pour la bibliothèque.
+  await page.evaluate(()=>{myLibraries.forEach(l=>{if(l.id==='lib-1')l.role='viewer';});annNoteFerme();annOutil('sel');annBarSync();});
+  await cadre();await page.mouse.click(...P(509,649));await calme(page,200);
+  await page.fill('.pdf-annote [data-ntin]','Vu, corrigé en v3.');await page.click('.pdf-annote [data-ntgo]');await calme(page,200);
+  const r2=await page.evaluate(async()=>{const f=document.querySelector('.pdf-annote');const rep=annVives(_pa.st).find(x=>x.t==='rep');
+    const plus=[...f.querySelectorAll('[data-ntmore]')].map(b=>b.dataset.ntmore);
+    await Sync._syncAnn();await __acCalme(200);return {rep:rep?{s:rep.s,pa:rep.pa,tx:rep.tx}:null,fil:f.textContent.replace(/\s+/g,' ').trim(),plus,sales:Object.keys(_pa.st.d).length};});
+  const pr=srv.posts.find(r=>r.data&&r.data.t==='rep');
+  t('A1497 · un lecteur répond à la note de la bibliothèque : la réponse s’affiche dans le fil et part pour la bibliothèque, rattachée à sa note ; seul son message a « ⋯ »',
+    r2.rep&&r2.rep.s==='lib-1'&&r2.rep.pa==='an-n2'&&/Vu, corrigé en v3\./.test(r2.fil)&&r2.plus.length===1&&r2.plus[0]!=='an-n2'&&r2.sales===0&&!!pr&&pr.library_id==='lib-1'&&pr.data.pa==='an-n2',
+    JSON.stringify({r2,pr}));
+  // La liste : comptée dans la barre, rangée, filtrée ; une rangée mène à son annotation.
+  await page.evaluate(()=>{annNoteFerme();});await calme(page,100);
+  await page.click('#pdfLstB');await calme(page,250);
+  const r3=await page.evaluate(()=>{const P=document.getElementById('pdfLstP'),rows=[...P.querySelectorAll('[data-lsto]')];
+    return {ouvert:!P.hidden&&P.offsetWidth>0,n:rows.length,compte:document.getElementById('pdfLstB').textContent.trim(),
+      note:(rows.find(b=>_pa.st.a[b.dataset.lsto].id==='an-n2')||{}).textContent||'',
+      cote:document.getElementById('pdfScroll').getBoundingClientRect().right<=P.getBoundingClientRect().left+1};});
+  await page.click('#pdfLstP [data-lstf="moi"]');await calme(page,150);
+  const r4=await page.evaluate(()=>[...document.querySelectorAll('#pdfLstP [data-lsto]')].map(b=>_pa.st.a[b.dataset.lsto].by||'').filter(b=>b&&b!=='u1').length);
+  t('A1498 · « Annotations » : le compte dans la barre, la liste à côté de la page (sans la couvrir), une rangée par annotation (les réponses avec leur note) ; « Les miennes » ne montre que les miennes',
+    r3.ouvert&&r3.n===6&&r3.compte==='6'&&/À aligner/.test(r3.note)&&/1 réponse/.test(r3.note)&&r3.cote&&r4===0,JSON.stringify({r3,r4}));
+  await page.close();
+});
+/* ══ A1499-A1502 — IMAGES, TAMPONS, SIGNATURE ; LA BULLE DE SÉLECTION ; LE DOCUMENT REMPLACÉ ; « ⋯ » DU TÉLÉPHONE ══
+   Le même compte simulé, éditeur de « SAMU 31 ». En lecture : du texte sélectionné à la souris ouvre la bulle, « vert »
+   surligne ; toucher le surlignage ouvre sa pastille (C2). En mode « Annoter » : un tampon, une image agrandie par son coin
+   (proportion gardée), une signature tracée dans « Ma signature » ; le PDF écrit les deux Stamp. Le fichier remplacé (autre
+   empreinte) ne montre plus rien et le dit. Au téléphone, la barre tient dans l'écran et « ⋯ » porte Souligner. */
+await sec('A1499-A1502 · bulle de sélection, pastille en lecture, tampon, image, signature, Stamp, document remplacé, « ⋯ » du téléphone', async () => {
+  const srv={rows:[],posts:[]};
+  const page=await br.newPage({viewport:{width:1100,height:850}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const q=route.request(),u=q.url();let b=[];
+    if(/\/pdf_annotations/.test(u)){if(q.method()==='POST'){try{srv.posts.push(...q.postDataJSON());}catch(e){}b=null;}else b=srv.rows;}
+    else if(/\/memberships\?/.test(u))b=[{role:'editor',library_id:'lib-1',libraries:{id:'lib-1',name:'SAMU 31'}}];
+    else if(/rpc\/(is_app_admin|can_create_library|get_approval_required)/.test(u))b=false;
+    route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(b)});});
+  await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{myAccountStatus='approved';await Sync.loadProfile();await __acCalme(300);
+    const st='BT /F1 24 Tf 72 700 Td (Adrenaline 1 mg toutes les 4 minutes) Tj ET';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      `<< /Length ${st.length} >>\nstream\n${st}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    window.__pdfU=new TextEncoder().encode(o);const buf=window.__pdfU.slice(0).buffer;
+    await attPut({id:'a1499',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0,scope:'lib-1'});
+    await openPdfViewer({id:'a1499',name:'a1499.pdf'},{library:'lib-1'});});
+  await page.waitForFunction(()=>!!document.querySelector('.pdf-page[data-p="1"] .pdf-tl span')&&_pa&&_pa.id==='a1499'&&!!_pa.fp,null,{timeout:15000});
+  await calme(page,200);
+  // (1) En lecture : sélectionner à la souris, « vert ».
+  const sp=await page.evaluate(()=>{const s=[...document.querySelectorAll('.pdf-page[data-p="1"] .pdf-tl span')].find(x=>/Adrenaline/.test(x.textContent));const r=s.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};});
+  await page.mouse.move(sp.x+2,sp.y+sp.h/2);await page.mouse.down();await page.mouse.move(sp.x+sp.w*0.5,sp.y+sp.h/2,{steps:8});await page.mouse.up();
+  await page.waitForSelector('.pdf-selpop [data-slc="vert"]',{timeout:3000}).catch(()=>{});
+  const b1=await page.evaluate(()=>{const p=document.querySelector('.pdf-selpop');return p?{n:p.querySelectorAll('button').length,cp:!!p.querySelector('[data-slcp]'),note:!!p.querySelector('[data-slnote]')}:null;});
+  if(b1)await page.click('.pdf-selpop [data-slc="vert"]');await calme(page,200);
+  const r1=await page.evaluate(()=>{const h=annVives(_pa.st).find(x=>x.t==='hl');return {h:h?{c:h.c,f:h.f===_pa.fp,qt:h.qt||'',q:h.q.length}:null,bulle:!!document.querySelector('.pdf-selpop'),on:_pa.on};});
+  t('A1500 · en lecture, une sélection de texte ouvre la bulle (quatre couleurs, souligner, barrer, note, copier) ; « vert » surligne le passage, avec son texte et l’empreinte du fichier, sans passer en mode « Annoter »',
+    b1&&b1.n===8&&b1.cp&&b1.note&&r1.h&&r1.h.c==='vert'&&r1.h.f&&/Adren/.test(r1.h.qt)&&r1.h.q===8&&!r1.bulle&&!r1.on,JSON.stringify({b1,r1}));
+  // (2) C2 : toucher le surlignage en lecture → sa pastille.
+  const hb=await page.evaluate(()=>{const g=document.querySelector('.pdf-ann [data-anid]');const r=g.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];});
+  await page.mouse.click(...hb);await calme(page,200);
+  const r2=await page.evaluate(()=>{const p=document.querySelector('.pdf-anpop');return p?{note:!!p.querySelector('[data-annote]'),coul:p.querySelectorAll('[data-anc]').length}:null;});
+  t('A1500 · hors du mode « Annoter », toucher une annotation ouvre sa pastille (couleurs, « Note »)',r2&&r2.note&&r2.coul>=4,JSON.stringify(r2));
+  await page.keyboard.press('Escape');await calme(page,100);
+  // (3) Mode « Annoter » : tampon, image agrandie au coin, signature.
+  await page.click('#pdfAnn');await calme(page,250);
+  let bx;const cadre=async()=>{bx=await page.evaluate(()=>{const r=document.querySelector('.pdf-page[data-p="1"]').getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};});};await cadre();
+  const P=(px,py)=>[bx.x+bx.w*px/595,bx.y+bx.h*(842-py)/842];
+  await page.evaluate(()=>{annOutil('img');annPoseAttend({t:'stp',tx:'À revoir'});});await page.mouse.click(...P(420,120));await calme(page,200);
+  await page.evaluate(async()=>{const c=document.createElement('canvas');c.width=300;c.height=200;const x=c.getContext('2d');x.fillRect(0,0,300,200);
+    const b=await new Promise(r=>c.toBlob(r,'image/png'));const im=await annImgPrepare(new File([b],'x.png',{type:'image/png'}));annOutil('img');annPoseAttend({t:'img',...im});});
+  await page.mouse.click(...P(150,300));await calme(page,200);
+  const cor=await page.evaluate(()=>{const x=_pa.st.a[_pa.sel],s=_pv.pages[0],r=s.el.getBoundingClientRect();const v=annV(s.vp,x.r[2],x.r[1]),k=r.width/s.vp.width;return [r.left+v[0]*k,r.top+v[1]*k,x.r.slice()];});
+  await page.mouse.move(cor[0],cor[1]);await page.mouse.down();await page.mouse.move(cor[0]+60,cor[1]+40,{steps:5});await page.mouse.up();await calme(page,200);
+  const rz=await page.evaluate(()=>_pa.st.a[_pa.sel].r);
+  const ar=r=>(r[2]-r[0])/(r[3]-r[1]);
+  await page.evaluate(()=>{localStorage.removeItem(spaceKey('ac-ann-sig'));annSigOuvre();});await calme(page,250);
+  const pad=await page.evaluate(()=>{const r=document.getElementById('annSigPad').getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};});
+  await page.mouse.move(pad.x+30,pad.y+pad.h*0.6);await page.mouse.down();for(let i=1;i<=24;i++)await page.mouse.move(pad.x+30+i*8,pad.y+pad.h*0.5+Math.sin(i/2)*20);await page.mouse.up();
+  await page.click('#annSigOk');await calme(page,200);await page.mouse.click(...P(420,560));await calme(page,250);
+  const r3=await page.evaluate(()=>{const L=annVives(_pa.st);return {types:L.map(x=>x.t+(x.sg?'+sg':'')).sort().join(),tousF:L.every(x=>x.f===_pa.fp),
+    dessin:L.every(x=>document.querySelector('.pdf-ann [data-anid="'+x.id+'"]')),sigGardee:!!annSigLire()};});
+  t('A1499 · un tampon et une image posés d’un toucher, l’image agrandie par son coin garde sa proportion ; la signature tracée dans « Ma signature » se pose en trait marqué ; tout est dessiné, avec l’empreinte',
+    r3.types==='hl,img,pen+sg,stp'&&r3.tousF&&r3.dessin&&r3.sigGardee&&rz[2]-rz[0]>cor[2][2]-cor[2][0]+20&&Math.abs(ar(rz)-ar(cor[2]))<0.02,JSON.stringify({r3,avant:cor[2],apres:rz}));
+  const ex=await page.evaluate(async()=>{const out=await annExporter(__pdfU.slice(0).buffer,annVuesIci(_pa.st,_pa.fp));
+    const lib=await pdfLib(),d=await lib.getDocument({data:out.slice(0)}).promise,p=await d.getPage(1),A=await p.getAnnotations();d.destroy();return A.map(a=>a.subtype).sort().join(',');});
+  t('A1499 · le PDF téléchargé écrit l’image et le tampon en Stamp, le surlignage et la signature en annotations natives',ex==='Highlight,Ink,Stamp,Stamp',ex);
+  // (4) Le document remplacé : une autre empreinte, rien n'est montré, une ligne le dit.
+  const r4=await page.evaluate(async()=>{annMode(false);closePdfViewer();await __acCalme(200);
+    const buf=__pdfU.slice(0).buffer;await attPut({id:'a1499',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0,scope:'lib-1'});   // le fichier remis : c'est le remplacement
+    const st=annNorm(await IDB.getAnn('a1499'));for(const x of Object.values(st.a))x.f='ffffffffffffffffffffffffffffffff';await IDB.setAnn('a1499',annOut(st));
+    await openPdfViewer({id:'a1499',name:'a1499.pdf'},{library:'lib-1'});for(let i=0;i<40&&!document.querySelector('.pdf-old');i++)await __acCalme(100);
+    const o=document.querySelector('.pdf-old');return {txt:o?o.textContent:'',dessins:document.querySelectorAll('.pdf-ann [data-anid]').length,gardees:annVives(_pa.st).length};});
+  t('A1501 · un fichier remplacé (autre empreinte) ne montre plus les annotations de l’ancien, les garde, et le dit en tête du document',
+    /^4 annotations ont été posées sur une version précédente/.test(r4.txt)&&r4.dessins===0&&r4.gardees===4,JSON.stringify(r4));
+  // (5) Au téléphone : la barre tient, « ⋯ » porte Souligner.
+  await page.setViewportSize({width:320,height:640});await calme(page,300);
+  await page.click('#pdfAnn');await calme(page,250);
+  const r5=await page.evaluate(()=>{const b=document.getElementById('pdfAnb'),tl=b.querySelector('.pan-tl'),m=b.querySelector('[data-anmore]');
+    const v=[...tl.querySelectorAll('.pan-b')].filter(x=>x.offsetWidth>0);
+    return {tient:tl.scrollWidth<=tl.clientWidth+1&&tl.getBoundingClientRect().right<=innerWidth,plus:!!(m&&m.offsetWidth>0),ul:!!tl.querySelector('[data-ant="ul"]').offsetWidth,min:Math.min(...v.map(x=>x.getBoundingClientRect().width))};});
+  await page.click('#pdfAnb [data-anmore]');await calme(page,250);
+  const r5b=await page.evaluate(()=>[...document.querySelectorAll('.popmenu [role="menuitemradio"],.popmenu [role="option"],.popmenu button')].map(b=>b.textContent.trim()).join('|'));
+  t('A1502 · à 320 px, la barre d’outils tient dans l’écran (cibles ≥ 32 px) ; Souligner, Barrer, Image passent dans « ⋯ »',
+    r5.tient&&r5.plus&&!r5.ul&&r5.min>=32&&/Souligner/.test(r5b)&&/Barrer/.test(r5b)&&/Image ou tampon/.test(r5b),JSON.stringify({r5,r5b}));
+  await page.close();
+});
+/* ══ A1503 — ROBUSTESSE DES ANNOTATIONS : ZOOM, CLAVIER, PAGE CHARGÉE ══
+   Sans compte (Perso). Un fil de note ouvert et un champ « Texte » suivent le zoom ; au téléphone, le clavier qui
+   s'ouvre (fenêtre réduite à la hauteur visible) laisse le champ de la note au-dessus de lui ; sur une page de 300
+   traits, un geste ne redessine que son tracé. */
+await sec('A1503 · robustesse : la note et le champ « Texte » suivent le zoom, le clavier ne cache pas la note, un geste ne redessine que son tracé', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{const st='BT /F1 24 Tf 72 700 Td (Adrenaline 1 mg) Tj ET';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      `<< /Length ${st.length} >>\nstream\n${st}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const buf=new TextEncoder().encode(o).buffer;
+    await attPut({id:'a1503',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0,scope:'perso'});
+    await openPdfViewer({id:'a1503',name:'a1503.pdf'});});
+  await page.waitForFunction(()=>!!document.querySelector('.pdf-page[data-p="1"] canvas')&&_pa&&_pa.id==='a1503',null,{timeout:15000});
+  await calme(page,200);
+  const r1=await page.evaluate(async()=>{const s=_pv.pages[0];annMode(true);annOutil('note');annNoteNeuve(s,[200,500]);await __acCalme(150);
+    const ecart=()=>{const n=_pa.nt.draft,p=annV(s.vp,n.r[2],n.r[3]),k=s.el.offsetWidth/s.vp.width,P=s.el.getBoundingClientRect(),E=s.el.querySelector('.pdf-annote').getBoundingClientRect();
+      return Math.round(Math.hypot(E.left-(P.left+p[0]*k),E.top-(P.top+p[1]*k)));};
+    const ici=()=>{const E=s.el.querySelector('.pdf-annote');return [E.offsetLeft,E.offsetTop];};
+    pdfZoom('in');pdfZoom('in');await __acCalme(250);const z=ici(),a=ecart();annNotePeins();const f=ici(),b=ecart();annNoteQuitte();   // f : posé à neuf, à cette échelle
+    const d=Math.hypot(z[0]-f[0],z[1]-f[1]);
+    annOutil('txt');annEdOuvre(s,100,600);const ta=_pa.ed.ta;ta.value='Dose';ta.dispatchEvent(new Event('input'));
+    const h=()=>ta.getBoundingClientRect().height/(s.el.getBoundingClientRect().width/s.vp.width);const h0=h();pdfZoom('out');await __acCalme(250);const h1=h();annEdFin(false);
+    return {d:Math.round(d),a,b,h0:+h0.toFixed(1),h1:+h1.toFixed(1)};});
+  t('A1503 · un zoom laisse le fil d’une note à sa pastille et le texte en cours à sa taille dans la page',
+    r1.d<=1&&Math.abs(r1.h0-r1.h1)<0.6,JSON.stringify(r1));
+  await page.evaluate(async()=>{pdfZoom('page');await __acCalme(150);annOutil('note');document.getElementById('pdfScroll').scrollTop=0;annNoteNeuve(_pv.pages[0],[300,330]);await __acCalme(200);});
+  await page.setViewportSize({width:390,height:460});await page.evaluate(()=>document.documentElement.style.setProperty('--vvh',innerHeight+'px'));await calme(page,400);
+  const r2=await page.evaluate(()=>{const a=document.activeElement,v=document.getElementById('pdfScroll').getBoundingClientRect(),r=a&&a.getBoundingClientRect();
+    return {foc:!!(a&&a.matches('[data-ntin]')),bas:r?Math.round(r.bottom):0,vue:Math.round(v.bottom)};});
+  t('A1503 · au téléphone, le clavier qui s’ouvre laisse le champ de la note au-dessus de lui',r2.foc&&r2.bas<=r2.vue,JSON.stringify(r2));
+  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{document.documentElement.style.removeProperty('--vvh');annNoteQuitte();});await calme(page,200);
+  const r3=await page.evaluate(()=>{const s=_pv.pages[0],c=[];for(let i=0;i<300;i++){const x={id:uid('an'),t:'pen',p:0,c:'rouge',w:1,at:Date.now(),ps:[[50,100+i,300,100+i]]};c.push({id:x.id,b:null,x});}
+    annCommit(c);annOutil('pen');const g=s.el.querySelector('.pdf-ann'),premier=g.firstElementChild;
+    _pa.drag={k:'pen',s,pid:7,pts:[0,0]};_pa.live={id:'lv',t:'pen',p:0,c:'bleu',w:1,ps:[[0,0,5,5]]};annPaint(s);const p2=g.firstElementChild;
+    for(let i=0;i<5;i++){_pa.live.ps=[[0,0,5+i,5+i]];annPaintLive(s);}
+    const garde=g.firstElementChild===p2,vifs=g.querySelectorAll('[data-live]').length,n=g.children.length;_pa.drag=null;_pa.live=null;annRepaint();
+    return {garde,vifs,n,remis:premier!==p2};});
+  t('A1503 · sur une page de 300 traits, un geste ne redessine que son tracé (les autres nœuds restent, un seul tracé vivant)',r3.garde&&r3.vifs===1&&r3.n===301,JSON.stringify(r3));
+  await page.close();
+});
+/* ══ A1512 — REDIMENSIONNER UNE ANNOTATION ══
+   Chaque nature a ses poignées : rectangle (coins et côtés, libres), flèche (deux bouts, sans cadre), trait (coins, à
+   proportion), texte (le corps par le coin, l'étiquette le dit), surlignage (début et fin, mot par mot) ; un geste se
+   défait d'un coup ; en lecture, une poignée se tire sans sélectionner le texte dessous, et le clic qui suit ne choisit rien. */
+await sec('A1512 · redimensionner : poignées par nature, formes libres, flèche par ses bouts, trait à proportion, corps du texte, passage mot par mot, en lecture aussi', async () => {
+  const page=await br.newPage({viewport:{width:1100,height:850}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const u=route.request().url();let b=[];
+    if(/\/memberships\?/.test(u))b=[{role:'editor',library_id:'lib-1',libraries:{id:'lib-1',name:'SAMU 31'}}];
+    else if(/rpc\/(is_app_admin|can_create_library|get_approval_required)/.test(u))b=false;
+    route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(b)});});
+  await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{myAccountStatus='approved';await Sync.loadProfile();await __acCalme(300);
+    const st='BT /F1 24 Tf 72 700 Td (Adrenaline 1 mg toutes les 4 minutes) Tj ET';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      `<< /Length ${st.length} >>\nstream\n${st}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const buf=new TextEncoder().encode(o).buffer;
+    await attPut({id:'a1512',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0,scope:'lib-1'});
+    await openPdfViewer({id:'a1512',name:'a1512.pdf'},{library:'lib-1'});});
+  await page.waitForFunction(()=>!!document.querySelector('.pdf-page[data-p="1"] .pdf-tl span')&&_pa&&_pa.id==='a1512',null,{timeout:15000});
+  await page.click('#pdfAnn');await calme(page,250);
+  await page.evaluate(async()=>{annOutil('sel');const s=_pv.pages[0];await annRuns(s);
+    const b={p:0,c:'rouge',w:1,at:Date.now(),by:'u1'};
+    annCommit([{id:'r1',b:null,x:{...b,id:'r1',t:'rect',g:[100,450,220,530]}},{id:'f1',b:null,x:{...b,id:'f1',t:'arr',g:[300,450,400,530]}},
+      {id:'p1',b:null,x:{...b,id:'p1',t:'pen',ps:[[100,300,150,350,200,310]]}},{id:'t1',b:null,x:{...b,id:'t1',t:'txt',pt:14,w:1,r:annTxtRect(300,350,'Revoir',14),tx:'Revoir'}},
+      {id:'h1',b:null,x:{...b,id:'h1',t:'hl',c:'jaune',q:annQuads(s.runs,{i:0,k:0},{i:0,k:10},s.fr),qt:'Adrenaline'}}]);});
+  // l'écran d'une poignée `h` de l'annotation `id`
+  const H=(id,h)=>page.evaluate(([id,h])=>{const x=_pa.st.a[id],s=_pv.pages[0],r=s.el.getBoundingClientRect(),k=r.width/s.vp.width;
+    const P=annPoignees(x,true).find(p=>p.h===h),v=annV(s.vp,P.x,P.y);return [r.left+v[0]*k,r.top+v[1]*k];},[id,h]);
+  const tire=async(id,h,dx,dy,pendant)=>{const a=await H(id,h);await page.mouse.move(a[0],a[1]);await page.mouse.down();
+    await page.mouse.move(a[0]+dx,a[1]+dy,{steps:6});const v=pendant?await page.evaluate(pendant):null;await page.mouse.up();await calme(page,150);return v;};
+  const choisir=id=>page.evaluate(id=>{_pa.sel=id;annRepaint();},id);
+  await choisir('r1');
+  const n1=await page.evaluate(()=>({p:document.querySelectorAll('.pdf-ann .ann-rsz').length,cadre:document.querySelectorAll('.pdf-ann .ann-selb').length}));
+  await choisir('f1');
+  const n2=await page.evaluate(()=>({p:document.querySelectorAll('.pdf-ann .ann-rsz').length,cadre:document.querySelectorAll('.pdf-ann .ann-selb').length}));
+  t('A1512 · un rectangle choisi porte 8 poignées et son cadre ; une flèche, ses deux bouts et aucun cadre',n1.p===8&&n1.cadre===1&&n2.p===2&&n2.cadre===0,JSON.stringify({n1,n2}));
+  await choisir('r1');await tire('r1','e',60,25);
+  const g1=await page.evaluate(()=>_pa.st.a.r1.g);
+  await choisir('f1');await tire('f1','b',50,40);
+  const g2=await page.evaluate(()=>_pa.st.a.f1.g);
+  t('A1512 · le côté droit d’un rectangle n’allonge que sa largeur ; le bout d’une flèche se déplace, l’autre reste',
+    g1[2]>240&&g1[0]===100&&g1[1]===450&&g1[3]===530&&g2[0]===300&&g2[1]===450&&g2[2]>420&&g2[3]<520,JSON.stringify({g1,g2}));
+  await choisir('p1');await tire('p1','se',80,10);
+  const pe=await page.evaluate(()=>{const b=x=>annBoite(x);return {a:[100,300,200,350],b:b(_pa.st.a.p1),w:_pa.st.a.p1.w};});
+  const ar=b=>(b[2]-b[0])/(b[3]-b[1]);
+  t('A1512 · un trait tiré par son coin grandit à proportion, ancré au coin opposé, son épaisseur gardée',
+    pe.b[2]-pe.b[0]>130&&Math.abs(ar(pe.b)-ar(pe.a))<0.02&&pe.b[0]===100&&pe.b[3]===350&&pe.w===1,JSON.stringify(pe));
+  await choisir('t1');
+  const lb=await tire('t1','se',40,20,()=>{const t=document.querySelector('.pdf-ann .ann-rzm text');return t?t.textContent:'';});
+  const tx=await page.evaluate(()=>({pt:_pa.st.a.t1.pt,ok:ANN_PT.includes(_pa.st.a.t1.pt)&&_pa.st.a.t1.w===annPtW(_pa.st.a.t1.pt)}));
+  t('A1512 · un texte tiré par son coin change de corps, au cran de la liste ; l’étiquette dit la taille pendant le geste',
+    tx.pt>14&&tx.ok&&lb===tx.pt+'\u00a0pt',JSON.stringify({tx,lb}));
+  await choisir('h1');
+  const nh=await page.evaluate(()=>document.querySelectorAll('.pdf-ann .ann-rzt').length);
+  const cible=await page.evaluate(()=>{const s=_pv.pages[0],r=s.runs[0],e=s.el.getBoundingClientRect(),k=e.width/s.vp.width,v=annV(s.vp,r.x+r.w*s.fr(0,14),r.y+r.h*0.3);return [e.left+v[0]*k,e.top+v[1]*k];});
+  const fin=await H('h1','b');await page.mouse.move(...fin);await page.mouse.down();await page.mouse.move(...cible,{steps:6});await page.mouse.up();await calme(page,150);
+  const hq=await page.evaluate(()=>_pa.st.a.h1.qt);
+  await page.evaluate(()=>annAnnuler(false));await calme(page,100);
+  const hu=await page.evaluate(()=>_pa.st.a.h1.qt);
+  t('A1512 · un surlignage a ses poignées de début et de fin ; sa fin tirée s’arrête au bout du mot (« Adrenaline 1 mg ») ; « Annuler » rend le passage d’avant',
+    nh===2&&hq==='Adrenaline 1 mg'&&hu==='Adrenaline',JSON.stringify({nh,hq,hu}));
+  // en lecture : la poignée se tire, rien n'est sélectionné, le clic qui suit garde le choix
+  await page.click('#pdfAnn');await calme(page,200);
+  await choisir('r1');const g0=await page.evaluate(()=>_pa.st.a.r1.g.slice());await tire('r1','nw',-30,-30);
+  const lec=await page.evaluate(()=>({on:_pa.on,g:_pa.st.a.r1.g,sel:_pa.sel,txt:String(getSelection()),pop:!!document.querySelector('.pdf-anpop')}));
+  t('A1512 · en lecture, le coin d’un rectangle choisi se tire : le rectangle grandit, aucun texte n’est sélectionné, il reste choisi avec sa bulle',
+    !lec.on&&lec.g[0]<g0[0]-15&&lec.g[3]>g0[3]+15&&lec.sel==='r1'&&!lec.txt&&lec.pop,JSON.stringify({g0,lec}));
+  /* A1513 — LES MAINS MALADROITES, sur le même décor, de retour dans le mode « Annoter » avec l'outil Sélectionner. */
+  await page.click('#pdfAnn');await calme(page,200);await page.evaluate(()=>annOutil('sel'));
+  const geo=id=>page.evaluate(id=>JSON.stringify(_pa.st.a[id].g||_pa.st.a[id].r),id);
+  await choisir('r1');
+  {const a=await H('r1','se'),g=await geo('r1'),h=await page.evaluate(()=>_pa.st.h.length);
+   await page.mouse.move(a[0]+2,a[1]+1);await page.mouse.down();await page.mouse.move(a[0]+3,a[1]+2);await page.mouse.up();await calme(page,120);
+   const r={g:await geo('r1'),h:await page.evaluate(()=>_pa.st.h.length)};
+   t('A1513 · un toucher tremblé sur une poignée ne redimensionne rien et ne fait pas d’étape d’« Annuler »',r.g===g&&r.h===h,JSON.stringify({g,h,r}));}
+  {const a=await H('r1','e'),g0=await page.evaluate(()=>_pa.st.a.r1.g.slice()),k=await page.evaluate(()=>{const s=_pv.pages[0];return s.vp.width/s.el.getBoundingClientRect().width;});
+   await page.mouse.move(a[0]+8,a[1]);await page.mouse.down();await page.mouse.move(a[0]+48,a[1],{steps:4});await page.mouse.up();await calme(page,120);
+   const g1=await page.evaluate(()=>_pa.st.a.r1.g);
+   t('A1513 · la poignée prise à côté ne saute pas sous le doigt : le bord suit le geste, pas la place du doigt',Math.abs((g1[2]-g0[2])-40*k)<1.5,JSON.stringify({g0,g1,attendu:40*k}));}
+  await choisir('f1');
+  {const a=await H('f1','b'),b=await H('f1','a');await page.mouse.move(...a);await page.mouse.down();await page.mouse.move(b[0]+1,b[1],{steps:6});await page.mouse.up();await calme(page,120);
+   const g=await page.evaluate(()=>_pa.st.a.f1.g);
+   t('A1513 · un bout lâché sur l’autre laisse une flèche de 12 points, jamais une flèche nulle',Math.abs(Math.hypot(g[2]-g[0],g[3]-g[1])-12)<0.1,JSON.stringify(g));}
+  await choisir('r1');
+  {const a=await H('r1','nw');await page.mouse.move(...a);await page.mouse.down();await page.mouse.move(2,2,{steps:6});await page.mouse.up();await calme(page,120);
+   const g=await page.evaluate(()=>_pa.st.a.r1.g);
+   t('A1513 · tirée hors de la page, la poignée s’arrête au bord de la page',g[0]===0&&g[3]===842,JSON.stringify(g));}
+  {const g=await geo('r1'),a=await H('r1','se');await page.mouse.move(...a);await page.mouse.down();await page.mouse.move(a[0]-60,a[1]-30,{steps:4});
+   await page.keyboard.press('Delete');await page.keyboard.press('Escape');await page.mouse.move(a[0]-80,a[1]-40);await page.mouse.up();await calme(page,120);
+   const r=await page.evaluate(()=>({del:!!_pa.st.a.r1.del,drag:!!_pa.drag}));
+   t('A1513 · pendant le geste, Suppr n’agit pas ; Échap l’annule et rend l’annotation telle qu’elle était',(await geo('r1'))===g&&!r.del&&!r.drag,JSON.stringify(r));}
+  {const a=await H('r1','se');await page.mouse.move(...a);await page.mouse.down();await page.mouse.move(a[0]+20,a[1]+20,{steps:3});
+   const c=await page.evaluate(()=>{const L=document.querySelector('#pdfScroll>.pdf-pages'),c=L.hasPointerCapture(_pa.drag.pid);L.releasePointerCapture(_pa.drag.pid);return c;});
+   await page.mouse.move(a[0]+24,a[1]+24);await calme(page,80);   // la perte de capture s'annonce au pointeur suivant
+   const r=await page.evaluate(()=>!!_pa.drag);await page.mouse.up();await calme(page,80);
+   t('A1513 · une capture de pointeur perdue ne laisse pas un geste pendu',c&&!r,JSON.stringify({c,r}));}
+  {const n=await page.evaluate(()=>{const s=_pv.pages[0],b={p:0,c:'rouge',w:1,at:Date.now(),by:'u1'};
+     annCommit([{id:'s1',b:null,x:{...b,id:'s1',t:'stp',r:[300,200,330,215],tx:'OK'}}]);_pa.sel='s1';
+     const x=_pa.st.a.s1;return {centre:annPoigneeSur(s,x,[315,207.5],'touch'),coin:(annPoigneeSur(s,x,[333,218],'touch')||{}).h};});
+   t('A1513 · au doigt, le centre d’un petit tampon le déplace ; son coin, touché, le redimensionne',n.centre===null&&n.coin==='ne',JSON.stringify(n));}
+  {await page.evaluate(()=>{_pa.sel=null;annBarSync();annRepaint();});const g0=await page.evaluate(()=>_pa.st.a.r1.g.slice());
+   const h0=await page.evaluate(()=>document.getElementById('pdfAnb').offsetHeight);
+   const c=await page.evaluate(()=>{const s=_pv.pages[0],r=s.el.getBoundingClientRect(),k=r.width/s.vp.width,b=annBoite(_pa.st.a.r1),v=annV(s.vp,b[0]+3,(b[1]+b[3])/2);return [r.left+v[0]*k,r.top+v[1]*k];});
+   await page.mouse.move(...c);await page.mouse.down();await page.mouse.move(c[0]+30,c[1],{steps:4});await page.mouse.up();await calme(page,120);
+   const g1=await page.evaluate(()=>_pa.st.a.r1.g),h1=await page.evaluate(()=>document.getElementById('pdfAnb').offsetHeight);
+   t('A1513 · prise sans être choisie, l’annotation ne saute pas quand la barre change de hauteur sous le doigt',g1[1]===g0[1]&&g1[3]===g0[3]&&g1[0]>g0[0],JSON.stringify({g0,g1,barre:[h0,h1]}));}
+  await page.close();
+});
+/* ══ A1504 — LA RELÈVE DU DOCUMENT OUVERT ══
+   Le même compte simulé. Ouvert, le document est relevé (une demande filtrée sur lui seul) ; ce qu'un collègue pose
+   ensuite arrive à la relève suivante, dessiné, et se dit en une ligne ; un trait fait ici part tout seul quelques
+   secondes après, sans passage complet ; page masquée, rien n'est demandé ; fermé avant le départ, ce qui attend part. */
+await sec('A1504 · la relève du document ouvert : demandée à l’ouverture, reçue et dite, nos gestes partent seuls', async () => {
+  const srv={rows:[],posts:[],gets:0};
+  const page=await br.newPage({viewport:{width:1100,height:850}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const q=route.request(),u=q.url();let b=[];
+    if(/\/pdf_annotations/.test(u)){if(q.method()==='POST'){try{srv.posts.push(...q.postDataJSON());}catch(e){}b=null;}else{if(/att_id=eq\.a1504/.test(u))srv.gets++;b=srv.rows;}}
+    else if(/\/memberships\?/.test(u))b=[{role:'editor',library_id:'lib-1',libraries:{id:'lib-1',name:'SAMU 31'}}];
+    else if(/rpc\/(is_app_admin|can_create_library|get_approval_required)/.test(u))b=false;
+    route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(b)});});
+  await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{myAccountStatus='approved';await Sync.loadProfile();await __acCalme(300);
+    const st='BT /F1 24 Tf 72 700 Td (Adrenaline) Tj ET';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      `<< /Length ${st.length} >>\nstream\n${st}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const buf=new TextEncoder().encode(o).buffer;
+    await attPut({id:'a1504',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0,scope:'lib-1'});
+    await openPdfViewer({id:'a1504',name:'a1504.pdf'},{library:'lib-1'});});
+  await page.waitForFunction(()=>!!document.querySelector('.pdf-page[data-p="1"] canvas')&&_pa&&_pa.id==='a1504',null,{timeout:15000});
+  await calme(page,400);
+  const r0=await page.evaluate(()=>({tic:_annRel!==null}));
+  const g0=srv.gets;
+  t('A1504 · à l’ouverture, ce document seul est demandé, et la relève est armée',g0>=1&&r0.tic,JSON.stringify({g0,r0}));
+  // Un collègue annote pendant qu'on lit : la relève suivante l'apporte, dessinée, et le dit.
+  srv.rows.push({id:'an-c1',att_id:'a1504',library_id:'lib-1',owner:'u2',author:'marie.durand@chu.fr',deleted:false,updated_at:new Date().toISOString(),
+    data:{t:'pen',p:0,c:'bleu',w:1,at:1,ps:[[300,300,400,320]]}});
+  const r1=await page.evaluate(async()=>{document.querySelectorAll('.toast').forEach(x=>x.remove());annReleve(false);await __acCalme(600);
+    return {dessine:!!document.querySelector('.pdf-ann [data-anid="an-c1"]'),mot:[...document.querySelectorAll('.toast')].map(x=>x.textContent.trim()).join('|'),n:(document.querySelector('#pdfLstB .fz-n')||{}).textContent};});
+  t('A1504 · l’annotation d’un collègue arrive à la relève, dessinée, comptée, et dite « Une nouvelle annotation sur ce document. »',
+    r1.dessine&&/Une nouvelle annotation sur ce document\./.test(r1.mot)&&r1.n==='1',JSON.stringify(r1));
+  // La même relevée une seconde fois : rien de neuf, aucun mot.
+  const r1b=await page.evaluate(async()=>{document.querySelectorAll('.toast').forEach(x=>x.remove());annReleve(false);await __acCalme(600);return document.querySelectorAll('.toast').length;});
+  t('A1504 · relevée de nouveau sans changement : aucun mot',r1b===0,String(r1b));
+  // Un trait ici : il part seul, sans passage complet.
+  await page.click('#pdfAnn');await calme(page,300);await page.click('[data-ant="pen"]');
+  const bx=await page.evaluate(()=>{const r=document.querySelector('.pdf-page[data-p="1"]').getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};});
+  const P=(px,py)=>[bx.x+bx.w*px/595,bx.y+bx.h*(842-py)/842];
+  const trait=async y=>{const a=P(100,y);await page.mouse.move(a[0],a[1]);await page.mouse.down();for(let i=1;i<=8;i++){const b=P(100+i*15,y+i*2);await page.mouse.move(b[0],b[1]);}await page.mouse.up();await calme(page,150);};
+  await page.evaluate(()=>{Sync.full=async()=>{};});   // aucun passage complet : seule la relève peut envoyer
+  await trait(500);
+  const p0=srv.posts.length;
+  await page.waitForTimeout(4500);   // horloge : le départ attend ANN_PART_MS après le dernier geste
+  const r2=await page.evaluate(()=>Object.keys(_pa.st.d).length);
+  t('A1504 · un trait fait ici part tout seul quelques secondes après, et ce qui attendait est soldé',p0===0&&srv.posts.length===1&&srv.posts[0].att_id==='a1504'&&r2===0,JSON.stringify({p0,posts:srv.posts.length,sales:r2}));
+  // Page masquée : la relève ne demande rien.
+  const g1=srv.gets;
+  await page.evaluate(async()=>{Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'hidden'});annReleve(false);await __acCalme(300);
+    Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'visible'});});
+  t('A1504 · page masquée : rien n’est demandé',srv.gets===g1,JSON.stringify({avant:g1,apres:srv.gets}));
+  /* A1505 : une collègue répond pendant qu'on écrit sa réponse — le champ reste le même (iOS ne rouvre pas un clavier
+     hors d'un geste), focalisé, son texte et son curseur gardés ; la note supprimée pendant qu'on y répond : dit. */
+  srv.rows.push({id:'an-n1',att_id:'a1504',library_id:'lib-1',owner:'u2',author:'marie.durand@chu.fr',deleted:false,updated_at:new Date(Date.now()+1000).toISOString(),
+    data:{t:'note',p:0,c:'jaune',at:1,r:[200,600,214,614],tx:'À vérifier'}});
+  await page.evaluate(async()=>{annReleve(false);await __acCalme(500);_pa.nt={id:'an-n1',ed:null};annNotePeins(true);await __acCalme(200);});
+  await page.click('[data-ntin]');await page.keyboard.type('Je pense que la dose');
+  await page.evaluate(()=>{const t=document.querySelector('[data-ntin]');t.setSelectionRange(5,5);window.__ta=t;});
+  srv.rows.push({id:'an-r1',att_id:'a1504',library_id:'lib-1',owner:'u2',author:'marie.durand@chu.fr',deleted:false,updated_at:new Date(Date.now()+2000).toISOString(),
+    data:{t:'rep',p:0,at:2,pa:'an-n1',tx:'Moi aussi'}});
+  const rn=await page.evaluate(async()=>{annReleve(false);await __acCalme(600);const t=document.querySelector('[data-ntin]');
+    return {meme:t===window.__ta,foc:document.activeElement===t,val:t.value,car:t.selectionStart,fil:document.querySelectorAll('.pdf-annote .pnt-m').length};});
+  t('A1505 · une réponse arrive pendant qu’on écrit la sienne : elle s’ajoute au fil, le champ reste le même, focalisé, texte et curseur gardés',
+    rn.meme&&rn.foc&&rn.val==='Je pense que la dose'&&rn.car===5&&rn.fil===2,JSON.stringify(rn));
+  {const i=srv.rows.findIndex(r=>r.id==='an-n1');srv.rows[i]={...srv.rows[i],deleted:true,updated_at:new Date(Date.now()+3000).toISOString()};}
+  const rd=await page.evaluate(async()=>{document.querySelectorAll('.toast').forEach(x=>x.remove());annReleve(false);await __acCalme(600);
+    return {ouvert:!!document.querySelector('.pdf-annote'),mot:[...document.querySelectorAll('.toast')].map(x=>x.textContent.trim()).join('|')};});
+  t('A1505 · la note supprimée par son autrice pendant qu’on y répond : le fil se ferme, et la réponse non partie est dite',
+    !rd.ouvert&&/Cette note a été supprimée : votre réponse n’est pas partie\./.test(rd.mot),JSON.stringify(rd));
+  // Fermé avant le départ : ce qui attend part quand même, et la relève s'arrête.
+  await trait(420);
+  await page.evaluate(()=>closePdfViewer());
+  await page.waitForTimeout(800);   // horloge : l'envoi de la fermeture est en fond
+  const r3=await page.evaluate(async()=>{const st=annNorm(await IDB.getAnn('a1504'));return {sales:Object.keys(st.d||{}).length,tic:_annRel!==null};});
+  t('A1504 · fermé avant le départ : le trait part quand même, la relève s’arrête',srv.posts.filter(r=>r.data&&r.data.t==='pen').length===2&&r3.sales===0&&!r3.tic,JSON.stringify({posts:srv.posts.length,r3}));
+  await page.close();
+});
+/* A1508 — LA TAILLE DU TEXTE EN POINTS (lot-v6-62.md). « A− 14 pt A+ » au bureau, « A− 14 pt A+ » au téléphone à la place des couleurs repliées ;
+   le texte touché change de corps (un geste qui se défait), le PDF téléchargé l'écrit, un trait garde ses trois crans. */
+await sec('A1508 · la taille du texte d’une annotation : en points, au bureau et au téléphone, jusque dans le PDF', async () => {
+  const page=await br.newPage({viewport:{width:1100,height:850}});let pe=0;page.on('pageerror',e=>{pe++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{const st='BT /F1 24 Tf 72 700 Td (Adrenaline) Tj ET';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      `<< /Length ${st.length} >>\nstream\n${st}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const buf=new TextEncoder().encode(o).buffer;
+    await attPut({id:'a1508',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});
+    await openPdfViewer({id:'a1508',name:'a1508.pdf'},null);});
+  await page.waitForFunction(()=>!!document.querySelector('.pdf-page[data-p="1"] canvas')&&_pa&&_pa.id==='a1508',null,{timeout:15000});
+  await page.click('#pdfAnn');await calme(page,300);
+  await page.click('[data-ant="pen"]');await calme(page,100);
+  const r0=await page.evaluate(()=>({pg:document.querySelector('[data-anpg]').hidden,wg:document.querySelector('[data-anwg]').hidden}));
+  await page.click('[data-ant="txt"]');await calme(page,100);
+  const lbl=()=>page.evaluate(()=>{const g=document.querySelector('[data-anpg]');return {vis:!g.hidden&&g.offsetWidth>0,wg:document.querySelector('[data-anwg]').hidden,m:g.querySelector('[data-anptm]').textContent};});
+  const r1=await lbl();
+  t('A1508 · le stylo garde ses trois épaisseurs ; le texte montre « A− 14 pt A+ » à leur place',r0.pg&&!r0.wg&&r1.vis&&r1.wg&&r1.m==='14\u00a0pt',JSON.stringify({r0,r1}));
+  await page.click('[data-anpt="1"]');await page.click('[data-anpt="1"]');await calme(page,100);
+  const r2=await page.evaluate(async()=>{const s=_pv.pages[0];annEdOuvre(s,100,600);const ta=_pa.ed.ta;ta.value='Dose';annEdFin(true);await __acCalme(150);
+    const x=annVives(_pa.st).find(y=>y.t==='txt');return {pt:x.pt,w:x.w,m:document.querySelector('[data-anptm]').textContent,fs:+document.querySelector('.pdf-ann .ann-t').getAttribute('font-size')};});
+  t('A1508 · deux A+ : le texte suivant naît à 18 pt (cran d’avant écrit au plus proche), dessiné à ce corps',r2.pt===18&&r2.w===2&&r2.m==='18\u00a0pt'&&Math.abs(r2.fs-18)<0.01,JSON.stringify(r2));
+  const r3=await page.evaluate(async()=>{const x=annVives(_pa.st).find(y=>y.t==='txt');_pa.sel=x.id;annBarSync();const h0=x.r[3]-x.r[1];
+    annCorps(0,1);annCorps(0,1);await __acCalme(100);const y=_pa.st.a[x.id],h1=y.r[3]-y.r[1],m=document.querySelector('[data-anptm]').textContent;
+    annAnnuler();await __acCalme(100);const z=_pa.st.a[x.id];
+    const out=annPdfjs([_pa.st.a[x.id]],'','');return {p1:y.pt,h0:Math.round(h0),h1:Math.round(h1),m,pz:z.pt,lp:_pa.pt,fs:out[0]&&out[0].fontSize};});
+  t('A1508 · le texte touché change de corps (20, 24 pt), son cadre grandit, ↶ le ramène d’un pas ; la taille des prochains ne bouge pas',
+    r3.p1===24&&r3.h1>r3.h0&&r3.m==='24\u00a0pt'&&r3.pz===20&&r3.lp===18,JSON.stringify(r3));
+  t('A1508 · le PDF téléchargé écrit le texte à son corps',r3.fs===20,JSON.stringify(r3));
+  await page.setViewportSize({width:390,height:844});await calme(page,300);
+  const r4=await page.evaluate(async()=>{_pa.sel=null;annOutil('txt');annBarSync();await __acCalme(100);const g=document.querySelector('[data-anpg]');
+    const top=x=>Math.round(x.getBoundingClientRect().top),cc=document.querySelector('[data-ancc]'),eye=document.querySelector('[data-anvis]');
+    const o={vis:g.offsetWidth>0,m:g.querySelector('[data-anptm]').textContent,cg:document.querySelector('[data-ancg]').offsetWidth,cc:cc.offsetWidth,ligne:top(g)===top(eye)&&top(cc)===top(eye)};
+    document.querySelector('#pdfAnb [data-anmore]').click();await __acCalme(200);
+    o.rows=[...document.querySelectorAll('.popmenu [role="option"],.popmenu button')].map(x=>x.textContent.trim());return o;});
+  t('A1508 · au téléphone, en mode Texte : couleurs repliées en une pastille, « A− 18 pt A+ » sur la même rangée',
+    r4.vis&&r4.m==='18\u00a0pt'&&r4.cg===0&&r4.cc>0&&r4.ligne,JSON.stringify(r4));
+  t('A1508 · … et « ⋯ » ne redit plus la taille, ni l’épaisseur pour le texte',!r4.rows.some(x=>/Taille du texte|Épaisseur/.test(x)),JSON.stringify(r4.rows));
+  await page.evaluate(()=>{document.querySelectorAll('.popmenu').forEach(m=>m.remove());});
+  await page.evaluate(()=>{document.querySelector('[data-anptm]').click();});await calme(page,300);
+  const r5=await page.evaluate(()=>[...document.querySelectorAll('.popmenu [role="option"],.popmenu button')].map(b=>b.textContent.trim()).filter(x=>/pt$/.test(x)));
+  t('A1508 · toucher « 18 pt » ouvre les douze corps, de 8 à 48 pt',r5.length===12&&r5[0]==='8\u00a0pt'&&r5[11]==='48\u00a0pt',JSON.stringify(r5));
+  await page.evaluate(()=>{const o=[...document.querySelectorAll('.popmenu [role="option"],.popmenu button')].find(b=>b.textContent.trim()==='40\u00a0pt');o.click();});
+  await calme(page,200);
+  const r6=await page.evaluate(()=>({pt:_pa.pt,pref:JSON.parse(localStorage.getItem('ac-pdf-ann')).pt,m:document.querySelector('[data-anptm]').textContent}));
+  t('A1508 · le corps choisi se dit dans la barre et se retient pour la prochaine fois',r6.pt===40&&r6.pref===40&&r6.m==='40\u00a0pt',JSON.stringify(r6));
+  const r7=await page.evaluate(async()=>{const x=annVives(_pa.st).find(y=>y.t==='txt');_pa.sel=x.id;annBarSync();await __acCalme(50);
+    document.querySelector('[data-anpt="-1"]').click();document.querySelector('[data-anpt="-1"]').click();document.querySelector('[data-anpt="-1"]').click();await __acCalme(100);
+    const y=_pa.st.a[x.id];return {pt:y.pt,lp:_pa.pt};});
+  t('A1508 · trois A− à la suite sur un texte posé à 20 pt : 14 pt ; la taille des prochains ne bouge pas',r7.pt===14&&r7.lp===40,JSON.stringify(r7));
+  const r8=await page.evaluate(async()=>{annOutil('txt');_pa.sel=null;annBarSync();await __acCalme(50);const bar=document.getElementById('pdfAnb'),H=()=>Math.round(bar.getBoundingClientRect().height),V=s=>document.querySelector(s).offsetWidth>0;
+    const h0=H();document.querySelector('[data-ancc]').click();await __acCalme(80);const o={h1:H(),cg:V('[data-ancg]'),pg:V('[data-anpg]')};
+    const k=[...document.querySelectorAll('[data-anc]')].find(b=>b.getAttribute('aria-pressed')!=='true').dataset.anc;document.querySelector('[data-anc="'+k+'"]').click();await __acCalme(80);
+    Object.assign(o,{h0,h2:H(),cg2:V('[data-ancg]'),pg2:V('[data-anpg]'),c:_pa.cs.txt===k});
+    annOutil('pen');annBarSync();await __acCalme(50);Object.assign(o,{hp:H(),pgp:V('[data-anpg]'),ccp:V('[data-ancc]'),cgp:V('[data-ancg]')});return o;});
+  t('A1508 · la pastille déplie les couleurs à la place de la taille, une couleur choisie les replie ; la barre garde sa hauteur (stylo, texte, couleurs)',
+    r8.cg&&!r8.pg&&!r8.cg2&&r8.pg2&&r8.c&&r8.h0===r8.h1&&r8.h1===r8.h2&&r8.h2===r8.hp&&!r8.pgp&&!r8.ccp&&r8.cgp,JSON.stringify(r8));
+  t('A1508 · aucune erreur de page',pe===0,String(pe));
+  await page.evaluate(()=>closePdfViewer());
+  await page.close();
+});
+/* A1509 — RETOURS SUR LES ANNOTATIONS (lot-v6-63.md) : régler le texte qu'on écrit, se répondre, la feuille qui ne
+   défile pas, dupliquer, la bulle dans la page. */
+await sec('A1509 · le texte qu’on écrit se règle, on se répond à soi-même, dupliquer, feuilles et bulle au téléphone', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});let pe=0;page.on('pageerror',e=>{pe++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{const st='BT /F1 24 Tf 72 700 Td (Adrenaline) Tj ET';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      `<< /Length ${st.length} >>\nstream\n${st}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const buf=new TextEncoder().encode(o).buffer;
+    await attPut({id:'a1509',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});
+    await openPdfViewer({id:'a1509',name:'a1509.pdf'},null);});
+  await page.waitForFunction(()=>!!document.querySelector('.pdf-page[data-p="1"] canvas')&&_pa&&_pa.id==='a1509',null,{timeout:15000});
+  await page.tap('#pdfAnn');await calme(page,300);
+  await page.evaluate(()=>{annOutil('txt');_pa.pt=14;annEdOuvre(_pv.pages[0],80,600);});
+  await page.keyboard.type('Dose');
+  await page.tap('#pdfAnb [data-anpt="1"]');await page.tap('#pdfAnb [data-anpt="1"]');await calme(page,150);
+  const r1=await page.evaluate(()=>({ed:!!_pa.ed,w:_pa.ed&&_pa.ed.w,f:document.activeElement===(_pa.ed&&_pa.ed.ta),m:document.querySelector('[data-anptm]').textContent}));
+  t('A1509 · pendant qu’on écrit, deux A+ : le texte passe à 18 pt sur place, le champ garde le clavier',r1.ed&&r1.w===18&&r1.f&&r1.m==='18\u00a0pt',JSON.stringify(r1));
+  await page.tap('#pdfAnb [data-anptm]');await calme(page,300);
+  const r2=await page.evaluate(()=>({ed:!!_pa.ed,filt:!!document.querySelector('.popmenu .catmenu-filter'),dot:document.querySelectorAll('.popmenu .mm-dot').length,n:document.querySelectorAll('.popmenu [data-pickopt]').length}));
+  t('A1509 · la feuille des tailles : douze rangées, ni « Filtrer… » ni pastille vide, et le texte en cours n’est pas terminé',r2.ed&&!r2.filt&&r2.dot===0&&r2.n===12,JSON.stringify(r2));
+  await page.evaluate(()=>[...document.querySelectorAll('.popmenu [data-pickopt]')].find(b=>b.dataset.pickopt==='p:28').click());await calme(page,150);
+  await page.keyboard.type(' 1 mg');
+  const r3=await page.evaluate(()=>({ed:!!_pa.ed,w:_pa.ed&&_pa.ed.w,v:_pa.ed&&_pa.ed.ta.value,f:document.activeElement===(_pa.ed&&_pa.ed.ta)}));
+  t('A1509 · 28 pt choisi : le champ reprend le clavier, la frappe continue',r3.ed&&r3.w===28&&r3.v==='Dose 1 mg'&&r3.f,JSON.stringify(r3));
+  await page.tap('#pdfAnb [data-ancc]');await calme(page,100);
+  const k=await page.evaluate(()=>Object.keys(ANN_COUL).find(c=>c!==_pa.ed.c));
+  await page.tap('#pdfAnb [data-anc="'+k+'"]');await calme(page,100);
+  const r4=await page.evaluate(k=>{const ed=_pa.ed,o={ed:!!ed,c:ed&&ed.c===k};annEdFin(true);const x=annVives(_pa.st).find(y=>y.t==='txt');return {...o,tx:x&&x.tx,pt:x&&x.pt,cx:x&&x.c===k};},k);
+  t('A1509 · la couleur se change aussi en écrivant ; le texte posé garde corps et couleur',r4.ed&&r4.c&&r4.tx==='Dose 1 mg'&&r4.pt===28&&r4.cx,JSON.stringify(r4));
+  const r5=await page.evaluate(async()=>{annOutil('sel');const x=annVives(_pa.st).find(y=>y.t==='txt');_pa.sel=x.id;annBarSync();annRepaint();await __acCalme(150);
+    const p=document.querySelector('.pdf-anpop'),pg=p.closest('.pdf-page').getBoundingClientRect(),r=p.getBoundingClientRect();
+    const o={dans:r.left>=pg.left-1&&r.right<=pg.right+1,couleurs:[...p.querySelectorAll('.pan-c')].filter(b=>b.offsetWidth).length,dup:!!p.querySelector('[data-andup]')};
+    p.querySelector('[data-andup]').click();await __acCalme(100);const L=annVives(_pa.st).filter(y=>y.t==='txt');const n=L.find(y=>y.id!==x.id);
+    Object.assign(o,{n:L.length,sel:_pa.sel===(n&&n.id),dx:n&&Math.round(n.r[0]-x.r[0]),dy:n&&Math.round(n.r[1]-x.r[1]),tx:n&&n.tx,pt:n&&n.pt});
+    annAnnuler();await __acCalme(80);o.apres=annVives(_pa.st).filter(y=>y.t==='txt').length;return o;});
+  t('A1509 · au téléphone, la bulle tient dans la page (ses couleurs sont dans la barre) et porte « Dupliquer »',r5.dans&&r5.couleurs===0&&r5.dup,JSON.stringify(r5));
+  t('A1509 · « Dupliquer » pose la copie 12 points en bas à droite, choisie ; ↶ la retire',r5.n===2&&r5.sel&&r5.dx===12&&r5.dy===-12&&r5.tx==='Dose 1 mg'&&r5.pt===28&&r5.apres===1,JSON.stringify(r5));
+  const r6=await page.evaluate(async()=>{const s=_pv.pages[0];const n={id:uid('an'),t:'note',p:0,c:'y',w:1,at:Date.now(),by:annBy(),r:[300,500,320,520],tx:'À revoir'};
+    annCommit([{id:n.id,b:null,x:n}]);annNoteOuvre(n.id);await __acCalme(150);const ta=document.querySelector('.pdf-annote [data-ntin]');
+    const o={champ:!!ta};if(ta){ta.value='Revu';annNoteRepond();await __acCalme(100);}
+    const r=annVives(_pa.st).find(y=>y.t==='rep');Object.assign(o,{rep:!!r,pa:r&&r.pa===n.id,s:r&&('s' in r),fil:annFil(_pa.st,n.id).length});annNoteFerme(true);return o;});
+  t('A1509 · une note « pour moi » se répond : le fil porte la réponse, qui reste pour moi',r6.champ&&r6.rep&&r6.pa&&!r6.s&&r6.fil===2,JSON.stringify(r6));
+  await page.evaluate(()=>{_pa.sel=null;annBarSync();annRepaint();});
+  const r7=await page.evaluate(async()=>{const sc=document.getElementById('pdfScroll'),y0=sc.scrollTop,w0=scrollY;
+    document.querySelector('#pdfAnb [data-anmore]').click();await __acCalme(300);const m=document.querySelector('.popmenu.sheet');
+    const o={sheet:!!m,dans:!!(m&&m.contains(document.activeElement)),y:sc.scrollTop===y0&&scrollY===w0};if(_pickClose)_pickClose(false);return o;});
+  t('A1509 · une feuille de menu s’ouvre sans faire défiler ce qui est dessous (focus posé sans défilement)',r7.sheet&&r7.dans&&r7.y,JSON.stringify(r7));
+  t('A1509 · aucune erreur de page',pe===0,String(pe));
+  await page.evaluate(()=>closePdfViewer());
+  await page.close();
+});
+/* A1511 — « MA SIGNATURE » AU TÉLÉPHONE (lot-v6-63-2.md) : tracer de haut en bas ne tire plus la feuille, la croix ferme. */
+await sec('A1511 · « Ma signature » : le tracé ne tire pas la feuille, la croix ferme ; toute croix de fenêtre est câblée', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});let pe=0;page.on('pageerror',e=>{pe++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  // Le témoin général : une ✕ sans écouteur ne ferme rien (c'était le cas de la seule `#annSigModal`).
+  const muettes=await page.evaluate(()=>[...document.querySelectorAll('.ai-modal')].filter(m=>{const x=m.querySelector(':scope>.ai-card>.ai-top .ai-x');return x&&!x.onclick;}).map(m=>m.id));
+  t('A1511 · chaque fenêtre dont la tête porte une ✕ la relie à sa fermeture',muettes.length===0,JSON.stringify(muettes));
+  await page.evaluate(()=>{localStorage.removeItem(spaceKey('ac-ann-sig'));annSigOuvre();});await calme(page,300);
+  // Un trait de haut en bas, au doigt, dans le cadre : touchstart/touchmove sur le canevas (le geste de la feuille écoute la carte).
+  const r1=await page.evaluate(async()=>{const cv=document.getElementById('annSigPad'),card=cv.closest('.ai-card'),r=cv.getBoundingClientRect();
+    const T=(y)=>new Touch({identifier:1,target:cv,clientX:r.left+r.width/2,clientY:y});
+    const ev=(type,y)=>{const t=T(y);cv.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches:type==='touchend'?[]:[t],targetTouches:type==='touchend'?[]:[t],changedTouches:[t]}));};
+    ev('touchstart',r.top+10);let pire='';for(let y=r.top+20;y<=r.top+170;y+=15){ev('touchmove',y);if(card.style.translate)pire=card.style.translate;}
+    ev('touchend',r.top+170);await __acCalme(200);
+    return {translate:pire,ouverte:document.getElementById('annSigModal').classList.contains('on')};});
+  t('A1511 · un trait de haut en bas dans le cadre ne déplace pas la feuille et ne la ferme pas',!r1.translate&&r1.ouverte,JSON.stringify(r1));
+  await page.tap('#annSigModal .ai-x');await calme(page,250);
+  const r2=await page.evaluate(()=>({ouverte:document.getElementById('annSigModal').classList.contains('on'),sig:!!_sig,gardee:!!localStorage.getItem(spaceKey('ac-ann-sig'))}));
+  t('A1511 · la croix ferme « Ma signature » sans rien enregistrer',!r2.ouverte&&!r2.sig&&!r2.gardee,JSON.stringify(r2));
+  await page.evaluate(()=>annSigOuvre());await calme(page,250);await page.keyboard.press('Escape');await calme(page,250);
+  const r3=await page.evaluate(()=>document.getElementById('annSigModal').classList.contains('on'));
+  t('A1511 · Échap ferme aussi « Ma signature »',!r3,String(r3));
+  t('A1511 · aucune erreur de page',pe===0,String(pe));
+  await page.close();
+});
+/* A1506-A1507 — CHASSE AUX BUGS DU 21/12/2026 (lot-v6-56-2.md). Deux défauts du clavier, au bureau. */
+/* ══ A1514 — LE TEXTE SÉLECTIONNABLE SUR LE TEXTE DU PDF ══
+   Un PDF de trois pages : portrait, paysage (MediaBox), portrait tourné (/Rotate 90). Le calque de texte de chaque
+   page doit couvrir l'encre du canevas : centre du mot dans la boîte d'encre, bords à 3 px près. Sous la v6.64.1, la
+   page de taille différente de la 1ʳᵉ gardait l'échelle de la 1ʳᵉ (texte 1,4 fois trop grand, hors de la page) et la
+   page tournée n'était pas tournée. Puis un surlignage tiré de la sélection sur la page tournée couvre le mot. */
+await sec('A1514 · le texte sélectionnable couvre le texte du PDF : page d’une autre taille, page tournée, surlignage', async () => {
+  const page=await br.newPage({viewport:{width:1100,height:850}});let pe=0;page.on('pageerror',e=>{pe++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{
+    const st=['BT /F1 24 Tf 72 760 Td (Adrenaline 1 mg) Tj ET','BT /F1 24 Tf 72 500 Td (Amiodarone 300 mg) Tj ET','BT /F1 24 Tf 72 700 Td (Noradrenaline 1 mg) Tj ET'];
+    const res='/Resources << /Font << /F1 7 0 R >> >>';
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 >>',
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 6 0 R ${res} >>`,
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Contents 8 0 R ${res} >>`,
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Rotate 90 /Contents 9 0 R ${res} >>`,
+      `<< /Length ${st[0].length} >>\nstream\n${st[0]}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+      `<< /Length ${st[1].length} >>\nstream\n${st[1]}\nendstream`,`<< /Length ${st[2].length} >>\nstream\n${st[2]}\nendstream`];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const u=new TextEncoder().encode(o);
+    await attPut({id:'a1514',buf:u.buffer,size:u.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});
+    await openPdfViewer({id:'a1514',name:'a1514.pdf'},null);});
+  const mesure=async p=>{await page.evaluate(p=>document.querySelector(`.pdf-page[data-p="${p}"]`).scrollIntoView(),p);
+    await page.waitForFunction(p=>!!document.querySelector(`.pdf-page[data-p="${p}"] .pdf-tl span`)&&!!document.querySelector(`.pdf-page[data-p="${p}"] canvas`),p,{timeout:15000}).catch(()=>{});
+    await calme(page,300);
+    return page.evaluate(p=>{const pg=document.querySelector(`.pdf-page[data-p="${p}"]`),c=pg.querySelector('canvas:not(.pdf-tile)'),sp=pg.querySelector('.pdf-tl span');
+      if(!c||!sp)return null;const P=pg.getBoundingClientRect(),k=c.width/P.width,D=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+      let a=1e9,b=-1,t=1e9,u=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const i=(y*c.width+x)*4;if(D[i+3]>40&&D[i]<160){a=Math.min(a,x);b=Math.max(b,x);t=Math.min(t,y);u=Math.max(u,y);}}
+      const R=sp.getBoundingClientRect(),f=v=>Math.round(v*10)/10,ink={l:P.left+a/k,r:P.left+b/k,t:P.top+t/k,b:P.top+u/k};
+      const cx=(R.left+R.right)/2,cy=(R.top+R.bottom)/2;
+      return {dans:cx>ink.l&&cx<ink.r&&cy>ink.t&&cy<ink.b,
+        ecart:f(Math.max(Math.abs(R.left-ink.l),Math.abs(R.right-ink.r),Math.abs(R.top-ink.t),Math.abs(R.bottom-ink.b))),
+        long:f(Math.max(R.width,R.height)/Math.max(ink.r-ink.l,ink.b-ink.t))};},p);};
+  const m=[await mesure(1),await mesure(2),await mesure(3)];
+  t('A1514 · sur chaque page (portrait, paysage, tournée de 90°), le mot sélectionnable est posé sur son encre : centre dedans, bords à 3 px, même longueur',
+    m.every(x=>x&&x.dans&&x.ecart<=3&&x.long>0.97&&x.long<1.06),JSON.stringify(m));
+  // Sélectionner le mot de la page tournée, « jaune » : le surlignage couvre l'encre (quads en points PDF de la page).
+  const sp=await page.evaluate(()=>{const s=document.querySelector('.pdf-page[data-p="3"] .pdf-tl span');const r=s.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};});
+  await page.mouse.move(sp.x+sp.w/2,sp.y+1);await page.mouse.down();await page.mouse.move(sp.x+sp.w/2,sp.y+sp.h-1,{steps:8});await page.mouse.up();
+  await page.waitForSelector('.pdf-selpop [data-slc="jaune"]',{timeout:3000}).catch(()=>{});
+  if(await page.$('.pdf-selpop [data-slc="jaune"]'))await page.click('.pdf-selpop [data-slc="jaune"]');await calme(page,300);
+  const h=await page.evaluate(()=>{const x=annVives(_pa.st).find(a=>a.t==='hl');if(!x)return null;
+    const q=x.q,xs=[q[0],q[2],q[4],q[6]],ys=[q[1],q[3],q[5],q[7]];
+    return {qt:x.qt,p:x.p,x0:Math.round(Math.min(...xs)),x1:Math.round(Math.max(...xs)),y0:Math.round(Math.min(...ys)),y1:Math.round(Math.max(...ys))};});
+  // « Noradrenaline 1 mg » : ligne de base à 700 pt, 72 pt → ~280 pt (Helvetica 24).
+  t('A1514 · sur la page tournée, sélectionner le mot puis « jaune » surligne ce mot, à sa place dans la page',
+    h&&h.p===2&&/Noradrenaline 1 mg/.test(h.qt)&&Math.abs(h.x0-72)<=3&&h.x1>270&&h.x1<290&&h.y0<=700&&h.y0>=690&&h.y1>=716&&h.y1<=728,JSON.stringify(h));
+  t('A1514 · aucune erreur de page',pe===0,String(pe));
+  await page.close();
+});
+/* A1515-A1516 : un PDF de 14 pages A4, les pages 8 et 9 en paysage, ouvert par le vrai point d'entrée. */
+async function pdfTailles(page,id){await page.evaluate(async id=>{const N=14,ob=['<< /Type /Catalog /Pages 2 0 R >>',''],kids=[];
+    for(let i=0;i<N;i++){const st=`BT /F1 24 Tf 72 400 Td (Page ${i+1} adrenaline) Tj ET`,n=ob.length+1;kids.push(n+' 0 R');
+      ob.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${i===7||i===8?'842 595':'595 842'}] /Contents ${n+1} 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> >>`,`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);}
+    ob[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${N} >>`;
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const u=new TextEncoder().encode(o);await attPut({id,buf:u.buffer,size:u.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});
+    await openPdfViewer({id,name:id+'.pdf'},null);},id);
+  await page.waitForFunction(()=>_pv&&_pv.pages[0].canvas,null,{timeout:15000});await calme(page,300);}
+/* ══ A1515 — REVENIR DANS L'APP : LA BASE LENTE OU MUETTE, LE DOCUMENT OUVERT ══
+   Signalé : « je modifiais un PDF, j'ai quitté l'application ; au retour la page était figée, puis une page d'accueil vide
+   que je ne pouvais pas contrôler ». Sous la v6.64.2 : une base qui met plus de 1,5 s à s'ouvrir donnait une bibliothèque
+   VIDE (stockage de secours) ; une première lecture sans réponse, un écran de chargement sans fin. */
+await sec('A1515 · au réveil : base lente, muette ou perdue, l’accueil garde ses aides ou le dit ; le document ouvert survit à son moteur tué', async () => {
+  const lance=async mode=>{const ctx=await br.newContext({viewport:{width:390,height:844},hasTouch:true});const page=await ctx.newPage();
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);const n0=await page.evaluate(()=>fiches.length);
+    await page.addInitScript(m=>{
+      if(m==='lent'||m==='mort'){const o=IDBFactory.prototype.open;IDBFactory.prototype.open=function(...a){const r=o.apply(this,a);let f=null;
+        Object.defineProperty(r,'onsuccess',{set(v){f=v;},get(){return f;}});if(m==='lent')r.addEventListener('success',e=>setTimeout(()=>f&&f.call(r,e),2500));return r;};}
+      if(m==='muet'){let mort=null;const o=IDBObjectStore.prototype.getAll;IDBObjectStore.prototype.getAll=function(...a){const db=this.transaction.db;if(!mort)mort=db;
+        const r=o.apply(this,a);return db===mort?{transaction:this.transaction}:r;};}},mode);
+    await page.reload();
+    await page.waitForFunction(()=>!document.querySelector('.boot-load')||document.querySelector('.boot-fail'),null,{timeout:16000}).catch(()=>{});
+    const r=await page.evaluate(()=>({n:fiches.length,idb:Data===IDB,charge:!!document.querySelector('.boot-load'),dit:(document.querySelector('.boot-fail')||{}).textContent||''}));
+    await ctx.close();return {...r,n0};};
+  const [L,M,X]=await Promise.all([lance('lent'),lance('muet'),lance('mort')]);
+  t('A1515 · la base met 2,5 s à s’ouvrir : l’accueil attend et montre les aides, pas une bibliothèque vide',L.n===L.n0&&L.n0>0&&L.idb&&!L.charge,JSON.stringify(L));
+  t('A1515 · la première lecture ne répond jamais : la connexion est rouverte, l’accueil s’affiche',M.n===M.n0&&M.idb&&!M.charge,JSON.stringify(M));
+  t('A1515 · la base ne répond pas du tout : l’app le dit et propose de recharger, sans montrer une bibliothèque vide',/pas effacées/.test(X.dit)&&/Recharger/.test(X.dit),JSON.stringify(X));
+  const page=await br.newPage({viewport:{width:1100,height:850}});let pe=0;page.on('pageerror',e=>{pe++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.addInitScript(()=>{const W=window.Worker;window.__w=[];window.Worker=function(...a){const w=new W(...a);window.__w.push(w);return w;};window.Worker.prototype=W.prototype;
+    window.__cache=v=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>v});Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>v?'hidden':'visible'});document.dispatchEvent(new Event('visibilitychange',{bubbles:true}));};});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const p1=await page.evaluate(async()=>{const mort=IDB.db,o=IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction=function(...a){if(this===mort)throw new DOMException('Connection to Indexed Database server lost. Refresh the page to try again','UnknownError');return o.apply(this,a);};
+    try{return (await IDB.getAll()).length;}catch(e){return e.message;}});
+  t('A1515 · « Connection to Indexed Database server lost » (WebKit) : la base se rouvre d’elle-même',p1>0,String(p1));
+  await pdfTailles(page,'a1515');
+  await page.evaluate(()=>{_pv.z=1.5;pdfApplyScale();const e=_pv.pages[4].el;pdfScroll.scrollTop=e.offsetTop+0.3*e.offsetHeight-pdfScroll.clientHeight/2;pdfRenderNear();});await calme(page,600);
+    // un texte en cours d'écriture, un tracé au milieu du geste, puis l'app passe derrière
+  await page.click('#pdfAnn');await page.click('[data-ant="txt"]');await page.mouse.click(500,400);await calme(page,200);await page.keyboard.type('Vu en staff');
+  await page.evaluate(()=>window.__cache(true));await calme(page,150);
+  const av=await page.evaluate(()=>({z:_pv.z,t:pdfScroll.scrollTop,d:_pv.doc.loadingTask.docId}));
+  const pd=await page.evaluate(()=>({tx:annVives(_pa.st).some(x=>x.tx==='Vu en staff'),hors:_pv.pages.filter(s=>s.canvas&&!pdfVisRect(pdfScroll,s)).length,vus:_pv.pages.filter(s=>s.canvas).length}));
+  t('A1515 · quitter l’app garde le texte en cours d’écriture et rend les images hors de l’écran',pd.tx&&pd.hors===0&&pd.vus>0,JSON.stringify(pd));
+  await page.evaluate(()=>{window.__w.forEach(w=>w.terminate());});await page.waitForTimeout(3100);   // horloge : le seuil de 3 s d'un vrai départ
+  await page.evaluate(()=>window.__cache(false));
+  await page.waitForFunction(d=>_pv&&_pv.doc.loadingTask.docId!==d&&_pv.pages[4].canvas,av.d,{timeout:16000}).catch(()=>{});await calme(page,400);
+  const ap=await page.evaluate(()=>_pv?{z:_pv.z,t:pdfScroll.scrollTop,d:_pv.doc.loadingTask.docId,img:!!_pv.pages[4].canvas,on:_pa.on}:null);
+  t('A1515 · le moteur du PDF tué pendant la veille : le document se rouvre à la même page, au même zoom, toujours en mode « Annoter »',ap&&ap.d!==av.d&&ap.z===av.z&&Math.abs(ap.t-av.t)<=4&&ap.img&&ap.on,JSON.stringify({av,ap}));
+  t('A1515 · aucune erreur de page',pe===0,String(pe));
+  await page.close();
+});
+/* ══ A1516 — AUX GROS ZOOMS, LE PINCER NE SAUTE PLUS ══
+   Vrais touchers (CDP) sur un PDF de 14 pages, dont deux paysages. */
+await sec('A1516 · gros zoom d’un PDF : un doigt de trop, le bas du document, la mémoire, une page d’une autre taille, un geste interrompu', async () => {
+  if(NOM_MOTEUR!=='chromium')return;   // touchers CDP
+  const ctx=await br.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const page=await ctx.newPage();let pe=0;page.on('pageerror',e=>{pe++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);await pdfTailles(page,'a1516');
+  const cdp=await ctx.newCDPSession(page),T=(type,P)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:P.map(([id,x,y])=>({id,x,y}))});
+  const va=(z,i,f,g)=>page.evaluate(async([z,i,f,g])=>{_pv.z=z;pdfApplyScale();const e=_pv.pages[i].el;pdfScroll.scrollTop=e.offsetTop+f*e.offsetHeight-pdfScroll.clientHeight/2;pdfScroll.scrollLeft=g;pdfRenderNear();await __acCalme(700);},[z,i,f,g]);
+  const pt=(i,x,y)=>page.evaluate(([i,x,y])=>{const r=_pv.pages[i].el.getBoundingClientRect();return {fx:(x-r.left)/r.width,fy:(y-r.top)/r.height,z:_pv.z};},[i,x,y]);
+  const ec=(i,a,x,y)=>page.evaluate(([i,a,x,y])=>{const r=_pv.pages[i].el.getBoundingClientRect();return Math.round(Math.hypot(r.left+a.fx*r.width-x,r.top+a.fy*r.height-y));},[i,a,x,y]);
+  // (1) la paume se pose pendant le pincer, puis repart
+  await va(3,3,0.5,300);
+  const a1=await pt(3,200,450);await T('touchStart',[[1,150,450],[2,250,450]]);await T('touchMove',[[1,148,450],[2,252,450]]);
+  await T('touchStart',[[0,380,800],[1,148,450],[2,252,450]]);await T('touchMove',[[0,378,798],[1,148,450],[2,252,450]]);await calme(page,60);
+  const m1=await ec(3,a1,200,450);
+  await T('touchEnd',[[0,378,798],[2,252,450]]);await T('touchEnd',[]);await calme(page,500);
+  const b1=await page.evaluate(()=>_pv.z),e1=await ec(3,a1,200,450);
+  t('A1516 · un troisième contact pendant le pincer ne change ni le zoom ni la place',Math.abs(b1-3.12)<0.1&&m1<=4&&e1<=4,JSON.stringify({z:b1,m1,e1}));
+  // (2) réduire depuis 400 %, tout en bas à droite du document : le point reste sous les doigts PENDANT le geste
+  await va(4,13,0.8,1e5);
+  const a2=await pt(13,195,420);await T('touchStart',[[1,45,420],[2,345,420]]);
+  for(const d of [120,90,60,30,15]){await T('touchMove',[[1,195-d,420],[2,195+d,420]]);await calme(page,30);}
+  const m2=await ec(13,a2,195,420);
+  await T('touchEnd',[]);await calme(page,500);
+  // (3) le même geste au milieu du document : aucune page n'est dessinée à l'ancienne échelle avant le lever
+  await va(4,5,0.5,300);await T('touchStart',[[1,45,420],[2,345,420]]);
+  for(const d of [120,90,60,30,15]){await T('touchMove',[[1,195-d,420],[2,195+d,420]]);await calme(page,30);}
+  await calme(page,500);const px=await page.evaluate(()=>_pv.pages.filter(s=>s.canvas||s.rendering).length);
+  await T('touchEnd',[]);await calme(page,600);
+  const f2=await page.evaluate(()=>({z:_pv.z,n:_pv.pages.filter(s=>{const r=s.el.getBoundingClientRect();return r.bottom>60&&r.top<innerHeight&&!s.canvas;}).length}));
+  t('A1516 · réduire depuis 400 % en bas du document : le point reste sous les doigts pendant le geste (le défilement n’est pas borné)',m2<=4,JSON.stringify({m2,z:f2.z}));
+  t('A1516 · pendant le geste, les pages qui entrent ne sont pas dessinées à l’ancienne échelle ; au lever, toute page à l’écran l’est',px<=3&&f2.n===0,JSON.stringify({px,...f2}));
+  // (4) une page paysage lue au-dessus de l'écran ne pousse pas ce qu'on lit
+  await page.evaluate(()=>{closePdfViewer();});await pdfTailles(page,'a1516b');
+  const h4=await page.evaluate(async()=>{_pv.z=2;pdfApplyScale();const e=_pv.pages[9].el;pdfScroll.scrollTop=e.offsetTop+40;const t0=e.getBoundingClientRect().top,avant=_pv.pages[8].el.offsetHeight;
+    pdfRenderNear();await __acCalme(900);return {d:Math.round(e.getBoundingClientRect().top-t0),change:_pv.pages[8].el.offsetHeight!==avant};});
+  t('A1516 · une page d’une autre taille lue au-dessus de l’écran ne déplace pas la page qu’on lit',h4.change&&Math.abs(h4.d)<=2,JSON.stringify(h4));
+  // (5) l'app quittée au milieu du pincer
+  await va(3,3,0.5,300);const y0=await page.evaluate(()=>pdfScroll.scrollTop);
+  await T('touchStart',[[1,150,450],[2,250,450]]);await T('touchMove',[[1,110,450],[2,290,450]]);await calme(page,60);
+  const r5=await page.evaluate(async()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange',{bubbles:true}));delete document.hidden;document.dispatchEvent(new Event('visibilitychange',{bubbles:true}));await __acCalme(200);
+    return {tr:document.querySelector('#pdfScroll>.pdf-pages').style.transform,y:pdfScroll.scrollTop,cale:document.querySelectorAll('#pdfScroll>i').length};});
+  await T('touchCancel',[]);
+  t('A1516 · quitter l’app au milieu d’un pincer rend la page comme avant le geste, sans rien laisser de suspendu',r5.tr===''&&Math.abs(r5.y-y0)<=2&&r5.cale===0,JSON.stringify({...r5,y0}));
+  t('A1516 · aucune erreur de page',pe===0,String(pe));
+  await ctx.close();
+});
+await sec('v6.56.2 · A1506-A1507 — Entrée remplace une sélection jusqu’au bout ; un menu quitté au clavier se ferme', async () => {
+  const page=await br.newPage({viewport:{width:1280,height:800}});
+  let pe=0;page.on('pageerror',e=>{pe++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  /* A1506 : une étape, sélection du 5ᵉ caractère jusqu'au bout, Entrée. Sous la v6.56.1 : l'étape gardait le texte
+     sélectionné, une étape vide naissait dessous. */
+  await ouvrirFiche(page,/Anaphyl/);
+  await page.evaluate(()=>openEdit(state.fiche.id));await page.waitForFunction(()=>state.view==='edit');
+  await ouvrirBloc(page);
+  const av=await page.evaluate(()=>{const i=document.querySelector('.blk [data-sf]');i.focus();i.setSelectionRange(4,i.value.length);return i.value;});
+  await page.keyboard.press('Enter');await calme(page,300);
+  const ap=await page.evaluate(()=>[...document.querySelectorAll('.blk [data-sf]')].slice(0,2).map(x=>x.value));
+  t('A1506 · Entrée sur une sélection qui va jusqu’au bout de l’étape : la sélection part, une étape vide suit',
+    ap[0]===av.slice(0,4).replace(/\s+$/,'')&&ap[1]==='',JSON.stringify({av,ap}));
+  await page.keyboard.press('Control+z');await calme(page,300);
+  const re=await page.evaluate(()=>document.querySelector('.blk [data-sf]').value);
+  t('A1506 · … et ↶ rend l’étape entière',re===av,JSON.stringify({re}));
+  /* A1507 : la fenêtre d'une tâche de suivi, « Confronter à… », son déroulant ouvert ; Tab jusqu'à « Annuler », Entrée.
+     Sous la v6.56.1 : le menu restait posé, invisible — il gardait le retour système et Échap. */
+  await page.goto(`http://localhost:${port}/index.html`);await calme(page,600);
+  await ouvrirFiche(page,/Anaphyl/);await calme(page,300);
+  const vue0=await page.evaluate(()=>state.view);
+  const ouvrir=async()=>{await page.evaluate(()=>suiviEdOpen({ent:state.fiche.id,k:'task'}));await calme(page,300);
+    await page.click('[data-suty="confronter"]');await calme(page,200);await page.click('#svRefBtn');await calme(page,300);
+    const m=await page.evaluate(()=>typeof _pickClose==='function');
+    for(let n=0;n<40;n++){await page.keyboard.press('Tab');if(await page.evaluate(()=>document.activeElement&&document.activeElement.dataset.suedx==='x'))break;}
+    await page.keyboard.press('Enter');await calme(page,300);return m;};
+  const m1=await ouvrir();
+  const r1=await page.evaluate(()=>({fen:suiviEdModal.classList.contains('on'),menu:typeof _pickClose==='function'}));
+  t('A1507 · Tab sort du déroulant, « Annuler » ferme la fenêtre : le déroulant est fermé avec elle',m1&&!r1.fen&&!r1.menu,JSON.stringify({m1,r1}));
+  await page.goBack();await calme(page,600);
+  const vue1=await page.evaluate(()=>state.view);
+  t('A1507 · … et le retour système qui suit quitte l’aide (il fermait le menu invisible)',vue0==='read'&&vue1!=='read',JSON.stringify({vue0,vue1}));
+  await page.evaluate(()=>{openRead(fiches.find(f=>/Anaphyl/.test(f.title)).id);});await calme(page,300);
+  await ouvrir();
+  await page.evaluate(()=>suiviEdOpen({ent:state.fiche.id,k:'note'}));await calme(page,300);
+  await page.keyboard.press('Escape');await calme(page,300);
+  const esc=await page.evaluate(()=>!suiviEdModal.classList.contains('on'));
+  t('A1507 · … et le premier Échap ferme la fenêtre suivante',esc,JSON.stringify({esc}));
+  t('A1506-A1507 · aucune erreur de page',pe===0,String(pe));
+  await page.close();
+});
+/* A1517-A1520 — CHASSE AUX BUGS DU 23/12/2026 (lot-v6-64-4.md). Les annotations d'un PDF. Le document : deux pages
+   `/Rotate 90`. La 1ʳᵉ est la page paysage courante (texte écrit pour se lire droit une fois tournée), la 2ᵉ porte un
+   texte couché. Sur l'ancienne version : passage surligné d'un seul bloc, « Souligner » muet, tampon en largeur
+   négative, surlignage de la recherche à côté du mot. */
+await sec('v6.64.4 · A1517-A1520 — annoter une page tournée ; un texte modifié garde son réglage ; une annotation reste dans sa page ; une réponse commencée est gardée', async () => {
+  const page=await br.newPage({viewport:{width:1100,height:850}});let pe=0;page.on('pageerror',e=>{pe++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  let neg=0;page.on('console',m=>{if(/negative value is not valid/.test(m.text()))neg++;});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{
+    const st=['BT /F1 24 Tf 0 1 -1 0 200 90 Tm (Adrenaline un mg) Tj 0 1 -1 0 240 90 Tm (Bolus puis relais) Tj 0 1 -1 0 280 90 Tm (Remplissage) Tj ET',
+      'BT /F1 24 Tf 72 700 Td (Couche) Tj ET'];
+    const pg=n=>`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Rotate 90 /Contents ${n} 0 R /Resources << /Font << /F1 7 0 R >> >> >>`;
+    const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>',pg(5),pg(6),
+      ...st.map(x=>`<< /Length ${x.length} >>\nstream\n${x}\nendstream`),'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});
+    const xr=o.length;o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')
+      +`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+    const u=new TextEncoder().encode(o);
+    await attPut({id:'a1517',buf:u.buffer,size:u.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});
+    await openPdfViewer({id:'a1517',name:'a1517.pdf'},null,1,['relais']);});
+  await page.waitForFunction(()=>document.querySelectorAll('.pdf-page[data-p="1"] .pdf-tl span').length>=3&&_pv.pages[0].canvas&&_pa&&_pa.id==='a1517',null,{timeout:15000}).catch(()=>{});
+  await calme(page,400);
+  const boites=q=>page.evaluate(q=>[...document.querySelectorAll(q)].map(x=>{const r=x.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom};}),q);
+  const L=await boites('.pdf-page[data-p="1"] .pdf-tl span'),H=await boites('.pdf-page[data-p="1"] .pdf-hl');
+  t('A1517 · recherche : le mot surligné d’une page tournée est sur sa ligne, au bout de celle-ci',
+    H.length===1&&L.length>=3&&(H[0].t+H[0].b)/2>L[1].t&&(H[0].t+H[0].b)/2<L[1].b&&H[0].l>(L[1].l+L[1].r)/2&&H[0].r<L[1].r+6&&H[0].r-H[0].l>H[0].b-H[0].t,JSON.stringify([H,L[1]]));
+  // Sélection de la ligne 1 au début de la ligne 2 : deux bandes, chacune sur sa ligne.
+  await page.mouse.move(L[0].l+2,(L[0].t+L[0].b)/2);await page.mouse.down();await page.mouse.move(L[1].l+60,(L[1].t+L[1].b)/2,{steps:8});await page.mouse.up();
+  await page.waitForSelector('.pdf-selpop [data-slc="jaune"]',{timeout:3000}).catch(()=>{});
+  if(await page.$('.pdf-selpop [data-slc="jaune"]'))await page.click('.pdf-selpop [data-slc="jaune"]');await calme(page,300);
+  const B=await boites('.pdf-page[data-p="1"] .pdf-ann [data-anid] .ann-hl');
+  t('A1517 · une sélection de deux lignes donne deux bandes, la seconde arrêtée où l’on a relâché',
+    B.length===2&&B[0].b-B[0].t<40&&B[1].b-B[1].t<40&&B[1].t>B[0].t+10&&B[1].r<L[1].r-60,JSON.stringify(B));
+  // Dans le mode, le calque de texte est masqué : la ligne 3 est repérée avant, par rapport à sa page.
+  const lig=await page.evaluate(()=>{const P=_pv.pages[0].el.getBoundingClientRect(),r=document.querySelectorAll('.pdf-page[data-p="1"] .pdf-tl span')[2].getBoundingClientRect();return {x:r.left-P.left,y:r.top-P.top,w:r.width,h:r.height};});
+  await page.evaluate(()=>{annMode(true);annOutil('ul');});await calme(page,300);
+  {const P=(await boites('.pdf-page[data-p="1"]'))[0],y=P.t+lig.y+lig.h/2;await page.mouse.move(P.l+lig.x+3,y);await page.mouse.down();await page.mouse.move(P.l+lig.x+lig.w-2,y,{steps:6});await page.mouse.up();await calme(page,300);}
+  const ul=await page.evaluate(l=>{const x=annVives(_pa.st).find(y=>y.t==='ul');if(!x)return null;const g=document.querySelector('.pdf-ann [data-anid="'+x.id+'"]').getBoundingClientRect(),P=_pv.pages[0].el.getBoundingClientRect();
+    return {n:x.q.length/8,sous:Math.round(g.top-P.top-l.y),h:Math.round(l.h),couvre:Math.round(100*g.width/l.w)};},lig);
+  t('A1517 · l’outil « Souligner » suit une ligne de la page paysage',ul&&ul.n===1&&ul.sous>ul.h/2&&ul.sous<=ul.h+4&&ul.couvre>85&&ul.couvre<115,JSON.stringify(ul));
+  // Un tampon et un texte au milieu de la page 2 : posés là où l'on touche, plus larges que hauts.
+  const P2=await page.evaluate(async()=>{const s=_pv.pages[1];s.el.scrollIntoView();for(let i=0;i<60&&!s.vp;i++)await new Promise(r=>setTimeout(r,50));   // horloge : la page arrive
+    annOutil('img');_pa.pose={t:'stp',tx:'Vu'};const P=s.el.getBoundingClientRect(),c=[P.left+P.width/2,P.top+P.height/2];annPoser(s,annPt(s,{clientX:c[0],clientY:c[1]}));await __acCalme(200);
+    const x=annVives(_pa.st).find(y=>y.t==='stp'),g=document.querySelector('.pdf-ann [data-anid="'+x.id+'"]').getBoundingClientRect();
+    return {w:Math.round(g.width),h:Math.round(g.height),dx:Math.round((g.left+g.right)/2-c[0]),dy:Math.round((g.top+g.bottom)/2-c[1]),x:(g.left+g.right)/2,y:(g.top+g.bottom)/2,bord:P.right,id:x.id};});
+  t('A1517 · un tampon posé sur une page tournée se dessine droit, au point touché',P2.w>P2.h&&P2.h>8&&Math.abs(P2.dx)<4&&Math.abs(P2.dy)<4&&neg===0,JSON.stringify({...P2,neg}));
+  // A1519 : tiré hors de la page
+  await page.evaluate(()=>{annOutil('sel');_pa.sel=null;annBarSync();annRepaint();});
+  await page.mouse.move(P2.x,P2.y);await page.mouse.down();await page.mouse.move(P2.bord+120,P2.y,{steps:8});await page.mouse.up();await calme(page,250);
+  const mv=await page.evaluate(id=>{const g=document.querySelector('.pdf-ann [data-anid="'+id+'"]').getBoundingClientRect(),P=_pv.pages[1].el.getBoundingClientRect();return {reste:Math.round(P.right-g.right),l:Math.round(g.left)};},P2.id);
+  t('A1519 · une annotation tirée au-delà du bord s’arrête au bord de sa page',mv.reste>=-4&&mv.reste<6&&mv.l>P2.x,JSON.stringify(mv));
+  const dup=await page.evaluate(async id=>{_pa.sel=id;annDupliquer();await __acCalme(150);const P=_pv.pages[1].el.getBoundingClientRect(),g=document.querySelector('.pdf-ann [data-anid="'+_pa.sel+'"]').getBoundingClientRect(),o=document.querySelector('.pdf-ann [data-anid="'+id+'"]').getBoundingClientRect();
+    return {dans:g.right<=P.right+4&&g.bottom<=P.bottom+4,ecart:Math.round(Math.hypot(g.left-o.left,g.top-o.top))};},P2.id);
+  t('A1519 · dupliquée au bord, la copie reste dans la page, à côté de l’original',dup.dans&&dup.ecart>8,JSON.stringify(dup));
+  // A1518 : modifier un texte posé, sans toucher à ses mots
+  const tx=await page.evaluate(async()=>{const s=_pv.pages[1];annOutil('txt');_pa.pt=14;annEdOuvre(s,200,400);_pa.ed.ta.value='Dose';annEdFin(true);const x=annVives(_pa.st).find(y=>y.t==='txt');
+    annEdOuvre(s,x.r[0],x.r[3],x);const c=Object.keys(ANN_COUL).find(k=>k!==x.c);
+    document.querySelector('#pdfAnb [data-anpt="1"]').click();document.querySelector('#pdfAnb [data-anpt="1"]').click();
+    const cc=document.querySelector('#pdfAnb [data-ancc]');if(cc&&cc.offsetWidth)cc.click();document.querySelector('#pdfAnb [data-anc="'+c+'"]').click();
+    annEdFin(true);const y=_pa.st.a[x.id];return {pt:annFs(x),pt2:annFs(y),c:y.c===c,tx:y.tx};});
+  t('A1518 · un texte posé qu’on rouvre : corps et couleur changés sont gardés',tx.pt===14&&tx.pt2===18&&tx.c&&tx.tx==='Dose',JSON.stringify(tx));
+  // A1520 : réponse commencée, toucher à côté, réouverture
+  const nid=await page.evaluate(async()=>{annMode(false);const s=_pv.pages[1],a=s.vp.convertToPdfPoint(200,150),h=9;const n={id:uid('an'),t:'note',p:1,c:'jaune',w:1,at:Date.now(),by:annBy(),r:[a[0]-h,a[1]-h,a[0]+h,a[1]+h],tx:'Dose ?'};
+    annCommit([{id:n.id,b:null,x:n}]);annNoteOuvre(n.id);await __acCalme(200);return n.id;});
+  const aCote=async()=>{const q=await page.evaluate(()=>{const P=_pv.pages[1].el.getBoundingClientRect();return {x:P.left+20,y:Math.min(innerHeight,P.bottom)-20};});await page.mouse.click(q.x,q.y);await calme(page,200);};
+  await page.click('.pdf-annote [data-ntin]');await page.keyboard.type('Je demande');await aCote();
+  const rep=await page.evaluate(async id=>{const o={ferme:!document.querySelector('.pdf-annote'),n:annFil(_pa.st,id).length};annNoteOuvre(id);await __acCalme(150);o.v=document.querySelector('.pdf-annote [data-ntin]').value;annNoteRepond();await __acCalme(100);
+    o.n2=annFil(_pa.st,id).length;annNoteFerme();annNoteOuvre(id);await __acCalme(100);o.v2=document.querySelector('.pdf-annote [data-ntin]').value;return o;},nid);
+  t('A1520 · une réponse commencée revient à la réouverture, ne part que sur « Envoyer », puis ne revient plus',
+    rep.ferme&&rep.n===1&&rep.v==='Je demande'&&rep.n2===2&&rep.v2==='',JSON.stringify(rep));
+  await page.evaluate(id=>{_pa.nt.ed=id;annNotePeins(true);},nid);await page.keyboard.type(' 1 mg');await aCote();
+  const mod=await page.evaluate(async id=>{const o={tx:_pa.st.a[id].tx};annNoteOuvre(id);await __acCalme(150);const e=document.querySelector('.pdf-annote [data-nted]');o.v=e&&e.value;if(e)annNoteModif();o.tx2=_pa.st.a[id].tx;return o;},nid);
+  t('A1520 · un message qu’on modifiait attend de même, « Enregistrer » l’écrit',mod.tx==='Dose ?'&&mod.v==='Dose ? 1 mg'&&mod.tx2==='Dose ? 1 mg',JSON.stringify(mod));
+  t('A1517-A1520 · aucune erreur de page',pe===0,String(pe));
+  await page.close();
+});
+/* A1524 — LE TEXTE D'UN PROTOCOLE PREND LA LARGEUR DE SON CADRE (renverse la mesure de 35em d'A1374). Signalé par l'auteur
+   sur ordinateur : 525 px de texte dans un cadre de 738, en lecture comme en édition. Témoin : paragraphe, liste, encadré
+   et tableau s'arrêtent au même bord, le document de l'éditeur écrit à la largeur de la lecture, bloc ouvert compris. */
+await sec('A1524 · protocole : le texte à la largeur du cadre, la même en lecture et en édition', async () => {
+  const page = await br.newPage({ viewport:{width:1440,height:900} });
+  await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil:'networkidle' });
+  await amorce(page);
+  const larg=rac=>page.evaluate(rac=>{const d=document.querySelector(rac),w=s=>{const e=d.querySelector(s);return e?Math.round(e.getBoundingClientRect().width):0;};
+    return {p:w('.md-p'),ul:w('.md-ul'),q:w('.md-q'),tbl:w('.md-tw')||w('table')};},rac);
+  await page.evaluate(async()=>{const l='Une phrase assez longue pour remplir plusieurs lignes du cadre de lecture. '.repeat(6);
+    protocols.push(migrateProtocol({id:'pLarg',title:'Largeur',kind:'reference',body:`# Titre\n\n${l}\n\n- ${l}\n\n> ${l}\n\n| A | B |\n|---|---|\n| ${l} | ${l} |`}));
+    openProtocolRead('pLarg');await __acCalme(600);});
+  const lu=await larg('.ref-main .md-body');
+  t('A1524 · en lecture, paragraphe, liste et encadré vont jusqu’au bord du tableau',lu.p>700&&[lu.ul,lu.q,lu.tbl].every(x=>Math.abs(x-lu.p)<=2),JSON.stringify(lu));
+  await page.evaluate(()=>document.getElementById('hdrEdit').click());await calme(page,900);
+  const ed=await larg('#mdDoc');
+  t('A1524 · l’éditeur écrit à la largeur de la lecture',['p','ul','q','tbl'].every(k=>Math.abs(ed[k]-lu[k])<=1),JSON.stringify({lu,ed}));
+  await page.evaluate(()=>[...document.querySelectorAll('#mdDoc .mdb')].find(x=>x.querySelector('.md-p')).click());await calme(page,400);
+  const on=await page.evaluate(()=>{const b=document.querySelector('#mdDoc .mdb.on');return b?Math.round(b.getBoundingClientRect().width):0;});
+  t('A1524 · le bloc ouvert garde la largeur du texte lu',Math.abs(on-lu.p)<=1,`${on} / ${lu.p}`);
+  await page.close();
+});
+/* A1525-A1527 — LE TEXTE RÉDIGÉ : CE QU'ON COLLE, CE QU'ON LIT, CE QU'ON CHERCHE (chasse aux bugs du 25/12/2026). Un vrai
+   évènement `paste` dans l'éditeur, « Insérer la version mise en forme », puis la lecture et la recherche de l'accueil :
+   la dose reste sous sa colonne, la liste reprend à 3, la ligne longue va jusqu'au bout, l'extrait est la bonne ligne. */
+await sec('A1525-A1527 · protocole : collage, numérotation, ligne longue, extrait de recherche', async () => {
+  const page = await br.newPage({ viewport:{width:1280,height:900} });let pe=0;page.on('pageerror',()=>pe++);
+  await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil:'networkidle' });
+  await amorce(page);
+  await page.evaluate(async()=>{protocols.push(migrateProtocol({id:'pColle',title:'Collage',kind:'reference',body:'Une adrénaline sans rapport.\n\n'+'Remplissage du texte. '.repeat(300)+'FINLONGUE\n\nTexte'}));
+    openProtocolRead('pColle');await __acCalme(400);});
+  t('A1525 · en lecture, un paragraphe de 6 600 caractères va jusqu’au bout',await page.evaluate(()=>document.querySelector('.ref-main .md-body').textContent.includes('FINLONGUE')));
+  await page.evaluate(()=>document.getElementById('hdrEdit').click());await calme(page,900);
+  await page.evaluate(()=>{const b=[...document.querySelectorAll('.md-doc button, main button')].find(x=>x.textContent.trim()==='Markdown');if(b)b.click();});await calme(page,400);
+  const colle=await page.evaluate(async()=>{const ta=document.getElementById('p-body');if(!ta)return 'pas de champ';ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
+    const d=new DataTransfer();d.setData('text/plain','Traitement Drogue Âge Dose');d.setData('text/html','<b style="font-weight:normal" id="docs-internal-guid-1"><p>.</p><ol start="3"><li><p>Appeler</p></li><li><p>Masser</p></li></ol><table><tr><th>Drogue</th><th>Âge</th><th>Dose</th></tr><tr><td rowspan="2">Adrénaline</td><td>Adulte</td><td>1 mg</td></tr><tr><td>Enfant</td><td>adrénaline titrée 10 µg/kg</td></tr></table></b>');
+    ta.dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}));await __acCalme(400);
+    const ok=document.querySelector('[data-mdtw="ok"]');if(!ok)return 'pas de fenêtre';ok.click();await __acCalme(500);return 'ok';});
+  t('A1527 · le collage de Google Docs ouvre « Texte collé » et s’insère',colle==='ok',colle);
+  const lu=await page.evaluate(async()=>{const v=document.getElementById('p-body').value,x=protocols.find(q=>q.id==='pColle'),h=document.createElement('div');h.style.cssText='position:fixed;left:0;top:0;width:700px';h.className='md-body';
+    h.innerHTML=mdRender(v);document.body.appendChild(h);const T=h.querySelector('table'),o={start:(h.querySelector('ol')||{}).start,n:h.querySelectorAll('ol>li').length};
+    const col=e=>{const r=e.getBoundingClientRect();return Math.round(r.left);};
+    if(T){const tete=[...T.querySelectorAll('thead th')],der=[...T.querySelectorAll('tbody tr')].pop(),dose=[...der.children].find(c=>/µg/.test(c.textContent));o.dx=dose?col(dose)-col(tete[2]):null;}
+    h.remove();x.body=v;protocols[protocols.indexOf(x)]=migrateProtocol({...x,body:v});return o;});
+  t('A1525 · la liste reprise à 3 affiche 3',lu.start===3&&lu.n===2,JSON.stringify(lu));
+  t('A1527 · la dose de la case fusionnée est sous « Dose »',lu.dx===0,JSON.stringify(lu));
+  const sn=await page.evaluate(()=>{const p=protocols.find(q=>q.id==='pColle');const d=document.createElement('div');d.innerHTML=searchSnippet(protoSnipParts(p),'adrénaline titrée');return d.textContent;});
+  t('A1526 · l’extrait est la ligne qui porte les deux mots',/adrénaline titrée 10 µg\/kg/.test(sn),sn);
+  t('A1525-A1527 · aucune erreur de page',pe===0,String(pe));
+  await page.close();
+});
+/* A1528 — UN TABLEAU DE PLUS DE 12 COLONNES SE DIT : au collage (fenêtre « Texte collé », puis Markdown collé tel quel),
+   dans la relecture, dans la grille avant qu'elle n'en retire, et sur la rangée de l'atelier d'import. */
+await sec('A1528 · un tableau de plus de 12 colonnes se dit au collage et à l’import', async () => {
+  for(const [w,h] of [[1280,900],[390,844]]){
+  const page=await br.newPage({viewport:{width:w,height:h}});let pe=0;page.on('pageerror',()=>pe++);
+  await page.goto(`http://127.0.0.1:${port}/index.html`,{waitUntil:'networkidle'});await amorce(page);
+  const o=await page.evaluate(async()=>{const o={},C=Array.from({length:14},(_,i)=>'c'+(i+1)),md='| '+C.join(' | ')+' |\n|'+'---|'.repeat(14)+'\n| '+C.map(x=>'v'+x).join(' | ')+' |';
+    const p=migrateProtocol({id:'p1528',title:'Large',body:'Texte\n\n',status:'draft'});protocols.push(p);await openProtocolEdit('p1528');await __acCalme(500);
+    const b=[...document.querySelectorAll('.md-doc button, main button')].find(x=>x.textContent.trim()==='Markdown');if(b)b.click();await __acCalme(400);
+    const ta=document.getElementById('p-body');if(!/\n$/.test(ta.value))ta.value+='\n\n';const colle=(txt,html)=>{ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);const d=new DataTransfer();d.setData('text/plain',txt);if(html)d.setData('text/html',html);
+      ta.dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}));};
+    colle('c1 c2','<table><tr>'+C.map(x=>'<th>'+x+'</th>').join('')+'</tr><tr>'+C.map(x=>'<td>v'+x+'</td>').join('')+'</tr></table>');await __acCalme(400);
+    const ch=[...document.querySelectorAll('#mdToolBody .mdw-chip.warn')].find(x=>/14 colonnes/.test(x.textContent)),R=ch&&ch.getBoundingClientRect();
+    o.chip=ch?ch.textContent:'';o.dans=!!R&&R.width>0&&R.left>=0&&R.right<=innerWidth+.5;
+    document.querySelector('[data-mdtw="ok"]').click();await __acCalme(700);o.garde=/vc14/.test(ta.value);
+    await new Promise(r=>setTimeout(r,450));o.lint=(document.getElementById('mdLint')||{}).textContent||'';   // horloge : la relecture se rejoue 300 ms après la frappe
+    ta.setSelectionRange(ta.value.indexOf('c1'),ta.value.indexOf('c1'));mdTblOpen(ta,{p});await __acCalme(400);
+    o.grille=(document.querySelector('#mdToolBody .mdw-chip.warn')||{}).textContent||'';document.querySelector('#mdToolModal [data-mdtw="x"]').click();await __acCalme(400);
+    document.querySelectorAll('.toast').forEach(x=>x.remove());colle(md);await __acCalme(300);o.toast=[...document.querySelectorAll('.toast')].map(x=>x.textContent).join(' ');
+    document.querySelectorAll('.toast').forEach(x=>x.remove());const MD='# Large\n\nTexte du protocole.\n\n'+md+'\n';
+    await notionVerse(state.pdraft,[new File([MD],'Large.md')],()=>{});o.verse=[...document.querySelectorAll('.toast')].map(x=>x.textContent).join(' ');
+    state.pdraft=null;state.view='library';render();await __acCalme(300);
+    readImportFile(new File([MD],'Large.md',{type:'text/markdown'}));return o;});
+  t(`${w} · A1528 : la fenêtre « Texte collé » dit les 14 colonnes, dans l’écran`,/seules les 12 premières/.test(o.chip)&&o.dans,JSON.stringify(o));
+  t(`${w} · A1528 : le texte garde les 14 colonnes et la relecture le dit`,o.garde&&/Tableau de 14 colonnes/.test(o.lint),JSON.stringify(o));
+  t(`${w} · A1528 : la grille prévient avant de retirer`,/retirera les autres/.test(o.grille),o.grille);
+  t(`${w} · A1528 : du Markdown collé tel quel le dit aussi`,/14 colonnes/.test(o.toast),o.toast);
+  t(`${w} · A1528 : une page versée dans le protocole ouvert le dit`,/14 colonnes/.test(o.verse),o.verse);
+  await page.waitForSelector('#impList .imp-row');await calme(page,300);
+  const im=await page.evaluate(()=>[...document.querySelectorAll('#impList .imp-long')].map(x=>{const r=x.getBoundingClientRect();return x.textContent+(r.width>0&&r.right<=innerWidth?'':' HORS')}).join('|'));
+  t(`${w} · A1528 : la rangée de l’atelier le dit avant l’import`,/14 colonnes : seules les 12 premières s’affichent$/.test(im),im);
+  t(`${w} · A1528 : aucune erreur de page`,pe===0,String(pe));
+  await page.close();}
 });
 const bilanSec=sec.bilan();
 await br.close();srv.close();

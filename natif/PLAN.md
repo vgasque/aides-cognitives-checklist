@@ -3,7 +3,7 @@
 Réécriture complète de la PWA en **Swift 6 / SwiftUI**, avec le **design natif d'Apple**
 (Liquid Glass, listes, barres et feuilles système), **iOS 27, iPadOS 27, macOS 27 et watchOS 27
 au minimum**. Décision de l'auteur, 20/12/2026 : tout porter, de zéro, le plus proprement possible
-(A1487, `docs/decisions/lot-natif-0.md`).
+(A1529, `docs/decisions/lot-natif-0.md`).
 
 ## Ce qui ne change pas
 
@@ -64,10 +64,11 @@ premier en urgence vitale.
 | 2 | Mode crise complet : moment des étapes (`momentOf`, un passage sur N), revue « à tout moment », bande des repères, quai et capsule, Conduite (plein écran, Cartes, Frise), métronome, signal d'avant, sons (`AVAudioEngine`), alarmes en arrière-plan, Live Activity, écran gardé allumé, reprise, compte rendu et son PDF, exercice et exercice guidé | |
 | 3 | « Tout voir » : Liste, Page imprimable, Schéma (organigramme en couches, `Canvas`), le fil, l'aperçu, le pincer | |
 | 4 | Éditeur d'aide : sommaire et sections, étapes au clavier, feuilles de l'étape, du minuteur et du compteur, critères en groupes, glisser-déposer, annuler, versions précédentes | |
-| 5 | Protocoles en lecture : mini-Markdown (parseur porté), images, grilles, tableaux, vidéos (AVKit), PDF (PDFKit) avec sommaire, liens et recherche plein texte | |
+| 5 | Protocoles en lecture : mini-Markdown (parseur porté), images, grilles, tableaux, vidéos (AVKit), PDF (PDFKit) avec sommaire, liens et recherche plein texte ; tableau de plus de 12 colonnes signalé (A1528) | |
 | 6 | Éditeur de protocole (blocs, Markdown, tableaux, médias, collage Notion/Word) | |
+| 6 bis | Annoter un PDF (v6.57 à v6.64.5 ; A1487-A1505, A1508-A1509, A1512-A1522) : les outils de PencilKit et de PDFKit, mais le calque reste celui de la PWA (`'ann:'+id`, coordonnées de la page, portée « pour moi » ou « pour la bibliothèque », tombes, histoire gardée avec le document, tampons, signature, fils de réponses) et se synchronise par `pdf_annotations` ; rien pendant une session | |
 | 7 | Import et export : `.json`, `.zip` avec documents, export Notion (Markdown et HTML), atelier d'import, export avec ou sans fichiers | |
-| 8 | Compte et synchro Supabase (REST, sans SDK tiers) : connexion par code, bibliothèques partagées et rôles, invitations, quotas, fichiers, images, notes, suivi, état personnel, historique des sessions, réconciliation | |
+| 8 | Compte et synchro Supabase (REST, sans SDK tiers) : connexion par code, bibliothèques partagées et rôles, invitations, quotas, fichiers, images, notes, suivi, état personnel (veille comprise, la même sur tous les appareils d'un compte, A1523), annotations des PDF, historique des sessions, réconciliation | |
 | 9 | Partage de session : relais en ligne, direct sur le réseau local, par l'écran (QR par Vision), rôles, passation de la main, « Continuer seul » | |
 | 10 | Veille (PubMed, HAS, SFMU), IA (copier-coller et branchée), « Apprendre », cas cliniques | |
 | 11 | Moi, Administration, appareils connectés et poste partagé, connexion temporaire, liens d'application (`#a=` → liens universels) | |

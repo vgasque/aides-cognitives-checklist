@@ -1,6 +1,6 @@
 # Lot natif 0 — L'app native, réécrite en SwiftUI
 
-## A1487 — L'application devient aussi native (iPhone, iPad, Mac, Apple Watch), réécrite de zéro, sur le même format
+## A1529 — L'application devient aussi native (iPhone, iPad, Mac, Apple Watch), réécrite de zéro, sur le même format
 
 **Demande de l'auteur (20/12/2026).** « Porter absolument toutes les fonctionnalités en natif sur iPhone, iPad, macOS
 et watchOS » ; « repars de zéro et recode tout s'il le faut pour avoir le plus propre possible » ; « le design natif
@@ -30,3 +30,8 @@ décisions comprises — l'« Analyse du rythme » de l'ACR d'exemple porte le s
 blocs « à faire » ; le test de forme contre la PWA l'a montré.
 
 **Ce qui reste à faire** : les lots 1 à 14 de `natif/PLAN.md`.
+
+**Numérotation.** Écrite d'abord sous le numéro A1487, pris entre-temps par le lot v6.57 (annoter un
+PDF) sur `main` ; renumérotée A1529 à la fusion. Le modèle v4 n'a pas changé entre la base du lot et
+la v6.65.0 (`migrate`, `migrateProtocol`, `sanitizeCats`, `seed`, `seed2` intacts) : le noyau natif
+reste à jour, seul le plan des lots gagne l'annotation des PDF (lot 6 bis).
