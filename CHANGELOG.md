@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [6.65.0] — 2026-12-25
+Un tableau de plus de 12 colonnes prévient. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Au collage** : un tableau de 14 colonnes le dit avant l'insertion (« seules les 12 premières s'affichent »). Les
+  colonnes en trop disparaissaient sans un mot. La limite reste à 12.
+- **À l'import** : la rangée du protocole le dit avant « Importer ». Une page versée dans un protocole ouvert le dit aussi.
+- **Dans l'éditeur** : la relecture garde le point tant que le tableau est trop large, et la fenêtre « Tableau » prévient
+  qu'elle retirera les colonnes en trop. Le texte collé, lui, garde maintenant toutes ses colonnes : on peut le partager en
+  deux tableaux.
+- **Décisions** : A1528 (`docs/decisions/lot-v6-65.md`), choix de l'auteur.
+- **Vérifié** : 2 589 tests (Chromium), 36 garde-fous, contrôlé à 1 280 et 390 px. **Non vérifié** : WebKit (la CI joue
+  les tests).
+
 ## [6.64.8] — 2026-12-25
 Chasse aux bugs : le texte rédigé d'un protocole. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -300,25 +313,3 @@ Correctif du lot 2 des annotations (A1495, `docs/decisions/lot-v6-58-1.md`). Rie
   texte. Le texte s'écrit désormais `tx` ; une annotation « Texte » d'avant se relit en place, pour soi.
 - **Témoins** : `tests.html` (groupe « A1495 », 5 contrôles) ; `audit-doctrine`, section « A1492 » (un texte tapé pour la
   bibliothèque part avec son texte — vu rouge le correctif retiré).
-
-## [6.58.0] — 2026-12-21
-Les annotations des PDF se synchronisent : chacune est **pour moi** ou **pour la bibliothèque** (A1492-A1494,
-`docs/decisions/lot-v6-58.md`). Deuxième des trois lots. **Serveur à rejouer** : `supabase/schema.sql` (nouvelle table
-`pdf_annotations`), puis `supabase/rls-tests.sql`. Tant qu'il ne l'est pas, rien ne change : les annotations restent sur
-l'appareil. Registre RGPD mis à jour avant le code (`docs/deploiement-et-conformite.md` § 3.12).
-
-- **« Bibliothèque ▾ » / « Pour moi ▾ »** dans la barre d'un document de bibliothèque où l'on est éditeur : par défaut,
-  ce qu'on pose va à la bibliothèque ; « Pour moi » se retient par document. Document de Perso, lecteur ou sans
-  compte : tout est pour soi, et le choix n'est pas montré.
-- **La bulle d'une annotation dit à qui et de qui** : la sienne se change d'espace (« Bibliothèque ▾ ») ; celle d'un
-  collègue dit « Bibliothèque · de ‹avant l'arobase› », sans couleur ni « Modifier ». Chacun modifie les siennes ;
-  l'administrateur de la bibliothèque supprime celles des autres (ce geste ne se défait pas).
-- **Synchro par annotation** : hors ligne d'abord, le plus récent gagne, un geste fait ici et pas encore parti n'est
-  jamais écrasé ; ce qui arrive n'entre pas dans l'histoire (↶ n'annule que ses propres gestes) ; rien ne redessine la
-  page pendant une session ; une bibliothèque quittée emporte ses annotations de l'appareil.
-- **Serveur** : `pdf_annotations` (une ligne par annotation, 256 Ko au plus), auteur et document posés par le serveur
-  (`pdf_annotations_guard`), aucune suppression réelle (un drapeau, la ligne ne garde que sa marque), branchée à
-  `purge_user_data`, aux règles de l'appareil temporaire et aux politiques `_link_dead`.
-- **Témoins** : `tests.html` (26 contrôles : `annFusion`, `annEnvoi`, `annDroit`, `annSale`) ; `audit-doctrine`, section
-  « A1492 » (compte simulé : portée choisie, envoi, annotation d'un collègue, lecteur, bibliothèque quittée) ;
-  `rls-tests.sql` § 8.4ter, rejoué sur une base locale (schéma deux fois, tests entiers) et vu rouge garde neutralisée.

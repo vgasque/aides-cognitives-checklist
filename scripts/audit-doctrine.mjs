@@ -22074,6 +22074,40 @@ await sec('A1525-A1527 · protocole : collage, numérotation, ligne longue, extr
   t('A1525-A1527 · aucune erreur de page',pe===0,String(pe));
   await page.close();
 });
+/* A1528 — UN TABLEAU DE PLUS DE 12 COLONNES SE DIT : au collage (fenêtre « Texte collé », puis Markdown collé tel quel),
+   dans la relecture, dans la grille avant qu'elle n'en retire, et sur la rangée de l'atelier d'import. */
+await sec('A1528 · un tableau de plus de 12 colonnes se dit au collage et à l’import', async () => {
+  for(const [w,h] of [[1280,900],[390,844]]){
+  const page=await br.newPage({viewport:{width:w,height:h}});let pe=0;page.on('pageerror',()=>pe++);
+  await page.goto(`http://127.0.0.1:${port}/index.html`,{waitUntil:'networkidle'});await amorce(page);
+  const o=await page.evaluate(async()=>{const o={},C=Array.from({length:14},(_,i)=>'c'+(i+1)),md='| '+C.join(' | ')+' |\n|'+'---|'.repeat(14)+'\n| '+C.map(x=>'v'+x).join(' | ')+' |';
+    const p=migrateProtocol({id:'p1528',title:'Large',body:'Texte\n\n',status:'draft'});protocols.push(p);await openProtocolEdit('p1528');await __acCalme(500);
+    const b=[...document.querySelectorAll('.md-doc button, main button')].find(x=>x.textContent.trim()==='Markdown');if(b)b.click();await __acCalme(400);
+    const ta=document.getElementById('p-body');if(!/\n$/.test(ta.value))ta.value+='\n\n';const colle=(txt,html)=>{ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);const d=new DataTransfer();d.setData('text/plain',txt);if(html)d.setData('text/html',html);
+      ta.dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}));};
+    colle('c1 c2','<table><tr>'+C.map(x=>'<th>'+x+'</th>').join('')+'</tr><tr>'+C.map(x=>'<td>v'+x+'</td>').join('')+'</tr></table>');await __acCalme(400);
+    const ch=[...document.querySelectorAll('#mdToolBody .mdw-chip.warn')].find(x=>/14 colonnes/.test(x.textContent)),R=ch&&ch.getBoundingClientRect();
+    o.chip=ch?ch.textContent:'';o.dans=!!R&&R.width>0&&R.left>=0&&R.right<=innerWidth+.5;
+    document.querySelector('[data-mdtw="ok"]').click();await __acCalme(700);o.garde=/vc14/.test(ta.value);
+    await new Promise(r=>setTimeout(r,450));o.lint=(document.getElementById('mdLint')||{}).textContent||'';   // horloge : la relecture se rejoue 300 ms après la frappe
+    ta.setSelectionRange(ta.value.indexOf('c1'),ta.value.indexOf('c1'));mdTblOpen(ta,{p});await __acCalme(400);
+    o.grille=(document.querySelector('#mdToolBody .mdw-chip.warn')||{}).textContent||'';document.querySelector('#mdToolModal [data-mdtw="x"]').click();await __acCalme(400);
+    document.querySelectorAll('.toast').forEach(x=>x.remove());colle(md);await __acCalme(300);o.toast=[...document.querySelectorAll('.toast')].map(x=>x.textContent).join(' ');
+    document.querySelectorAll('.toast').forEach(x=>x.remove());const MD='# Large\n\nTexte du protocole.\n\n'+md+'\n';
+    await notionVerse(state.pdraft,[new File([MD],'Large.md')],()=>{});o.verse=[...document.querySelectorAll('.toast')].map(x=>x.textContent).join(' ');
+    state.pdraft=null;state.view='library';render();await __acCalme(300);
+    readImportFile(new File([MD],'Large.md',{type:'text/markdown'}));return o;});
+  t(`${w} · A1528 : la fenêtre « Texte collé » dit les 14 colonnes, dans l’écran`,/seules les 12 premières/.test(o.chip)&&o.dans,JSON.stringify(o));
+  t(`${w} · A1528 : le texte garde les 14 colonnes et la relecture le dit`,o.garde&&/Tableau de 14 colonnes/.test(o.lint),JSON.stringify(o));
+  t(`${w} · A1528 : la grille prévient avant de retirer`,/retirera les autres/.test(o.grille),o.grille);
+  t(`${w} · A1528 : du Markdown collé tel quel le dit aussi`,/14 colonnes/.test(o.toast),o.toast);
+  t(`${w} · A1528 : une page versée dans le protocole ouvert le dit`,/14 colonnes/.test(o.verse),o.verse);
+  await page.waitForSelector('#impList .imp-row');await calme(page,300);
+  const im=await page.evaluate(()=>[...document.querySelectorAll('#impList .imp-long')].map(x=>{const r=x.getBoundingClientRect();return x.textContent+(r.width>0&&r.right<=innerWidth?'':' HORS')}).join('|'));
+  t(`${w} · A1528 : la rangée de l’atelier le dit avant l’import`,/14 colonnes : seules les 12 premières s’affichent$/.test(im),im);
+  t(`${w} · A1528 : aucune erreur de page`,pe===0,String(pe));
+  await page.close();}
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

@@ -2310,6 +2310,17 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     return r.md.startsWith('- Allonger le patient, jambes surélevées')&&r.md.includes('| Adrénaline   | 0,5 mg   |')&&r.N.join===1&&r.N.tbl===1;})());
   eq('collage sans rien à reconnaître → null (collage natif)', [A.mdFromPaste('','Texte simple.'),A.mdFromPaste('<p>Texte simple.</p>','Texte simple.')], [null,null]);
 
+  group('A1528 — un tableau de plus de 12 colonnes se dit');
+  {const tb=(n,v)=>{const l=c=>'| '+c.join(' | ')+' |',C=Array.from({length:n},(_,i)=>'c'+(i+1));return [l(C),l(C.map(()=>'---')),l(C.map((_,i)=>v?v(i):'v'+(i+1)))].join('\n');};
+   eq('A1528 : 14 colonnes se comptent, 12 ne disent rien',[A.mdTblLarges('Texte\n\n'+tb(14)),A.mdTblLarges(tb(12))],[[{ln:2,n:14}],[]]);
+   eq('A1528 : des colonnes vides en trop ne comptent pas',A.mdTblLarges('| '+Array.from({length:14},(_,i)=>i<12?'a':'').join(' | ')+' |\n|'+'---|'.repeat(14)+'\n| '+Array.from({length:14},(_,i)=>i<12?'b':'').join(' | ')+' |'),[]);
+   eq('A1528 : un tableau dans un bloc de code ne compte pas',A.mdTblLarges('```\n'+tb(14)+'\n```'),[]);
+   eq('A1528 : la phrase, au singulier et au pluriel',[A.mdTblLargeTxt([]),A.mdTblLargeTxt([{ln:0,n:14}]),A.mdTblLargeTxt([{ln:0,n:14},{ln:9,n:13}])],['','△ tableau de 14 colonnes : seules les 12 premières s’affichent','△ 2 tableaux de plus de 12 colonnes : seules les 12 premières s’affichent']);
+   eq('A1528 : la relecture le dit une fois, sans accuser les lignes',A.mdLint(tb(14),[]).map(x=>x.k+' '+x.cible),['tcol Tableau de 14 colonnes']);
+   eq('A1528 : une ligne trop longue sous 12 colonnes se dit toujours',A.mdLint(tb(12)+'\n| '+Array(14).fill('z').join(' | ')+' |',[]).map(x=>x.sub),['14 cellules pour 12 colonnes']);
+   {const H='<table><tr>'+Array.from({length:14},(_,i)=>'<th>c'+(i+1)+'</th>').join('')+'</tr><tr><td colspan="13">large</td><td>FIN</td></tr></table>',m=A.mdFromHtml(H).md;
+    ok('A1528 : coller 14 colonnes garde tout dans le texte, chaque valeur sous son intitulé',/c14/.test(m)&&A.mdTblLarges(m)[0].n===14&&m.split('\n').pop().split('|')[14].trim()==='FIN',m);}
+   eq('A1528 : l’affichage garde 12 colonnes',(A.mdRender(tb(14)).match(/<th/g)||[]).filter(x=>x==='<th').length-1,12);}
   group('A1525-A1527 — le texte lu en entier, sa numérotation, le collage qui ne perd rien');
   {const L='mot '.repeat(1500)+'FIN',H=x=>A.mdFromHtml(x).md;
    eq('A1525 : un paragraphe, une puce, un encadré, une case de 6 003 caractères se lisent jusqu’au bout',[L,'- '+L,'> '+L,'| a |\n|---|\n| '+L+' |'].map(x=>A.mdRender(x).includes('FIN')),[true,true,true,true]);
