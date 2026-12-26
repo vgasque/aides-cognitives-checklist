@@ -1,74 +1,40 @@
 import SwiftUI
 import AidesModele
+import AidesBibliotheque
 
-/// La structure de l'app : une liste et une aide. Sur iPhone, une pile ; sur iPad et Mac, deux
-/// colonnes — c'est `NavigationSplitView` qui décide, pas l'app (design natif).
+/// Les lieux de l'app, comme la PWA (A985) : Accueil, Bibliothèque, Moi, et la recherche.
+/// `sidebarAdaptable` : une barre d'onglets sur iPhone, une barre latérale sur iPad et Mac —
+/// c'est le système qui décide (design natif). Le Suivi arrive avec la synchro (lot 8).
 struct RacineView: View {
-    @Environment(Bibliotheque.self) private var bibliotheque
-    @State private var selection: String?
-    @State private var recherche = ""
+    @State private var onglet: Onglet = .accueil
+
+    enum Onglet: Hashable { case accueil, bibliotheque, moi, recherche }
 
     var body: some View {
-        NavigationSplitView {
-            List(selection: $selection) {
-                let enCours = filtrees.filter { bibliotheque.session(pour: $0) != nil }
-                if !enCours.isEmpty {
-                    Section("En cours") {
-                        ForEach(enCours) { RangeeAide(aide: $0, enCours: true).tag($0.id) }
-                    }
-                }
-                Section("Aides") {
-                    ForEach(filtrees) { RangeeAide(aide: $0, enCours: false).tag($0.id) }
-                }
-            }
-            .navigationTitle("Aides cognitives")
-            .searchable(text: $recherche, prompt: "Rechercher une aide")
-            .overlay {
-                if filtrees.isEmpty {
-                    ContentUnavailableView.search(text: recherche)
-                }
-            }
-            #if os(macOS)
-            .navigationSplitViewColumnWidth(min: 260, ideal: 300)
-            #endif
-        } detail: {
-            if let aide = bibliotheque.aide(selection) {
-                AideView(aide: aide)
-                    .id(aide.id)
-            } else {
-                ContentUnavailableView("Choisissez une aide", systemImage: "cross.case",
-                                       description: Text("Elle s'ouvre ici, prête à démarrer."))
-            }
+        TabView(selection: $onglet) {
+            Tab("Accueil", systemImage: "house", value: .accueil) { AccueilView() }
+            Tab("Bibliothèque", systemImage: "books.vertical", value: .bibliotheque) { BibliothequeView() }
+            Tab("Moi", systemImage: "person.crop.circle", value: .moi) { MoiView() }
+            Tab(value: .recherche, role: .search) { RechercheView() }
         }
-    }
-
-    private var filtrees: [Aide] {
-        let q = recherche.trimmingCharacters(in: .whitespaces)
-        guard !q.isEmpty else { return bibliotheque.visibles }
-        return bibliotheque.visibles.filter {
-            $0.titre.localizedStandardContains(q) || $0.commun.code.localizedStandardContains(q)
-                || $0.commun.discriminant.localizedStandardContains(q)
-        }
+        .tabViewStyle(.sidebarAdaptable)
     }
 }
 
-struct RangeeAide: View {
+/// Le détail d'un élément, à droite (iPad, Mac) ou poussé (iPhone).
+struct DetailElement: View {
     @Environment(Bibliotheque.self) private var bibliotheque
-    let aide: Aide
-    let enCours: Bool
+    let id: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(aide.titre).font(.body.weight(.semibold)).lineLimit(2)
-            HStack(spacing: 6) {
-                if !aide.commun.discriminant.isEmpty { Text(aide.commun.discriminant) }
-                if !aide.commun.code.isEmpty { Text(aide.commun.code).monospaced() }
-                if enCours { Label("Session en cours", systemImage: "circle.fill").foregroundStyle(.green) }
-                else if aide.commun.statut != .validee { Text(aide.commun.statut.mot) }
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+        switch bibliotheque.element(id) {
+        case .aide(let a)?:
+            AideView(aide: a).id(a.id).onAppear { bibliotheque.ouvert(a.id) }
+        case .protocole(let p)?:
+            ProtocoleView(protocole: p).id(p.id).onAppear { bibliotheque.ouvert(p.id) }
+        case nil:
+            ContentUnavailableView("Choisissez une aide ou un protocole", systemImage: "cross.case",
+                                   description: Text("Il s'ouvre ici."))
         }
-        .padding(.vertical, 2)
     }
 }

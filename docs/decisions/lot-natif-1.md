@@ -1,0 +1,46 @@
+# Lot natif 1 — La bibliothèque complète, en natif
+
+## A1531 — La bibliothèque de l'app native : les règles de la PWA portées et vérifiées contre elle, l'écran dessiné par le système
+
+**Contexte.** Lot 1 du plan natif (`natif/PLAN.md`, A1529) : catégories, collections, Accès direct, recherche par
+pertinence, tris et filtres, sélection multiple, corbeille.
+
+**Décision.**
+
+1. **Les règles vivent dans le noyau, pas dans les écrans.** Un module `AidesBibliotheque` (dans `natif/AidesKit`,
+   compilé et testé sous Linux) porte, nom pour nom : `txNorm`/`txNorm1` (`Texte`), `qTerms`, `qStems`, `qHit`,
+   `hayMatch`, `hayPlus`, `ficheHaystack` et `ficheSnipPlus`, `qScore`, `spellFix` à deux vocabulaires,
+   `searchSnippet` et `markQTerms` (`Recherche`) ; `sanitizeColls`, les épingles et leurs deux refus, `sanitizeUsage`,
+   `mergeUsage`, `bumpUsage`, `frecencyScore` (`Rangement`) ; `trashJc`, `trashLeft` et la phrase « supprimé … ·
+   effacé dans n jours » (`Corbeille`) ; `staleDate` au calendrier et « À traiter » (`Revision`) ; `homeCmp` et
+   `homeScope` (`Catalogue`). Le magasin local (`Bibliotheque`, observable) y est aussi : il tient l'état et l'écrit,
+   les règles restent pures.
+2. **Vérifié contre la PWA elle-même, pas contre une relecture.** `natif/outils/vecteurs-pwa.mjs` ouvre
+   `index.html?__actest` dans Chromium, appelle les fonctions de la PWA sur des entrées choisies (accents, ligatures,
+   élisions, fautes de frappe, unités collées, trait d'union, dates de validation, changement d'heure) et écrit leurs
+   sorties dans `vecteurs-pwa.json` ; les tests Swift exigent les mêmes à l'octet — meules, scores, corrections,
+   extraits, collections, usages, phrase de la corbeille. Un changement de ces règles dans la PWA se reporte en
+   régénérant le fichier : un test rouge dit ce qui a divergé.
+3. **Quatre lieux, dessinés par le système** : Accueil (sessions, Accès direct, collections gardées en tête, récents —
+   un lanceur sans bandeau, A606, A908, A911), Bibliothèque (groupée par catégorie, filtres dits, tri, sélection
+   multiple native), Recherche (l'onglet de recherche du système, portées Tout · Aides · Protocoles, la correction
+   dite « Aucun résultat pour … · affiché : … ») et Moi (collections, catégories, corbeille). `TabView` en
+   `sidebarAdaptable` : barre d'onglets sur iPhone, barre latérale sur iPad et Mac. Les gestes d'un élément sont les
+   menus contextuels et les glissements du système, jamais une barre dessinée à la main. Le Suivi arrive avec la
+   synchro (lot 8).
+4. **Une couleur n'est jamais seule**, comme dans la PWA : la catégorie porte sa teinte ET son nom, l'échéance de
+   revérification son △ et « À revérifier » (ambre), la session en cours son point et son mot (vert), « À relire » et
+   « Brouillon » restent du texte gris (A933). L'extrait d'une recherche met les termes en relief par la graisse seule.
+5. **La corbeille suit A1170 sans compte** : supprimer met une date de suppression (l'élément sort de l'Accès direct,
+   des récents et des collections montrées), la question nomme l'élément et dit la durée ; « Restaurer » repasse la
+   ligne par la migration (règle 5) ; au lancement, ce qui a passé sa durée part. Avec la synchro, « supprimer
+   définitivement » enverra une tombe vide, comme la PWA.
+6. **Le type `Collection` de la PWA s'appelle `CollectionPerso` en Swift** : `Collection` est un protocole de la
+   bibliothèque standard, et un type du même nom rendrait le nom ambigu dans tout module qui importe les deux.
+
+**Reste hors de ce lot** : le mini-Markdown complet d'un protocole (lot 5 ; la lecture montre ici le texte sans
+balises, le gras gardé), la catégorie par bibliothèque partagée et ses droits (lot 8), la recherche dans les PDF
+(lot 6).
+
+**Non vérifié** : l'interface n'a pas encore été compilée dans Xcode (aucun Xcode dans l'environnement de travail).
+Le noyau, magasin compris, l'est sous Linux, avec 55 tests verts.

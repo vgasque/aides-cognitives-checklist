@@ -266,4 +266,7 @@ public struct Categorie: Sendable, Hashable, Identifiable {
     public var nom: String
     public var couleur: String
     public var bibliotheque: String?
+    public init(id: String = Identifiant.nouveau("c"), nom: String, couleur: String, bibliotheque: String? = nil) {
+        self.id = id; self.nom = nom; self.couleur = couleur; self.bibliotheque = bibliotheque
+    }
 }

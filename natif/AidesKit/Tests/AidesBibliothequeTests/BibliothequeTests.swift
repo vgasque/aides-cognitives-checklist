@@ -1,0 +1,203 @@
+import Foundation
+import Testing
+import AidesModele
+@testable import AidesBibliotheque
+
+/// Les vecteurs ont été produits par la PWA elle-même (`index.html?__actest`, fonctions de
+/// `__ac_test__`, fuseau Europe/Paris) : chaque test compare le portage natif à la source.
+/// Les régénérer après un changement de ces fonctions dans la PWA (voir `natif/PLAN.md`).
+struct Vecteurs {
+    static let j: JSON = {
+        let url = Bundle.module.url(forResource: "vecteurs-pwa", withExtension: "json")!
+        return JSON.lire(try! Data(contentsOf: url))!
+    }()
+    static func paires(_ k: String) -> [[JSON]] { (j[k].tableau ?? []).map { $0.tableau ?? [] } }
+    static var aides: [Aide] { Exemples.aides() }
+    static let paris: Calendar = { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "Europe/Paris")!; return c }()
+}
+
+extension JSON {
+    var textes: [String] { (tableau ?? []).compactMap(\.chaine) }
+}
+
+@Suite("Recherche, comparée à la PWA")
+struct RechercheTests {
+    @Test func replie() {
+        for p in Vecteurs.paires("replie") { #expect(Texte.replie(p[0].chaine!) == p[1].chaine!) }
+    }
+
+    @Test func termes() {
+        for p in Vecteurs.paires("termes") { #expect(Recherche.termes(p[0].chaine!) == p[1].textes, "\(p[0])") }
+    }
+
+    @Test func racines() {
+        for p in Vecteurs.paires("racines") { #expect(Recherche.racines(Texte.replie(p[0].chaine!)) == p[1].textes, "\(p[0])") }
+    }
+
+    @Test func touche() {
+        for p in Vecteurs.paires("touche") {
+            let n = p[0].chaine!, t = p[1].chaine!
+            #expect(Recherche.touche(n, t) == Int(p[2].nombre!), "\(n) / \(t)")
+            #expect(Recherche.touche(n, t, fin: true) == Int(p[3].nombre!), "\(n) / \(t) (fin)")
+        }
+    }
+
+    @Test func graphiesSoudees() {
+        for p in Vecteurs.paires("soudees") { #expect(Recherche.avecGraphiesSoudees(p[0].chaine!) == p[1].chaine!) }
+    }
+
+    @Test func distance() {
+        for p in Vecteurs.paires("distance") {
+            #expect(Recherche.distance(p[0].chaine!, p[1].chaine!, max: Int(p[2].nombre!)) == Int(p[3].nombre!), "\(p)")
+        }
+    }
+
+    @Test func meulesDesExemples() {
+        let attendu = (Vecteurs.j["meules"].tableau ?? []).compactMap(\.chaine)
+        let obtenu = Vecteurs.aides.map { Recherche.meule($0) }
+        #expect(obtenu.count == attendu.count)
+        for (o, a) in zip(obtenu, attendu) { #expect(o == a) }
+    }
+
+    @Test func vocabulaires() {
+        let a = Vecteurs.aides
+        #expect(Set(Recherche.vocabulaire(a.flatMap { [$0.titre, $0.commun.code, $0.commun.discriminant] })) == Set(Vecteurs.j["vocabulaire"].textes))
+        #expect(Set(Recherche.vocabulaireDuContenu(a.map { Recherche.meule($0) })) == Set(Vecteurs.j["contenu"].textes))
+    }
+
+    @Test func corrections() {
+        let v = Vecteurs.j["vocabulaire"].textes, c = Vecteurs.j["contenu"].textes
+        for p in Vecteurs.paires("corrections") {
+            #expect(Recherche.corriger(p[0].chaine!, vocabulaire: v, contenu: c) == p[1].chaine, "\(p[0])")
+        }
+    }
+
+    @Test func pertinence() {
+        let a = Vecteurs.aides
+        for p in Vecteurs.paires("scores") {
+            let q = p[0].chaine!
+            let obtenu = a.map { x in Recherche.score(titre: x.titre, code: x.commun.code, discriminant: x.commun.discriminant,
+                                                       categorie: "", requete: q, meule: Recherche.meule(x)) }
+            #expect(obtenu == (p[1].tableau ?? []).map { Int($0.nombre!) }, "\(q)")
+        }
+    }
+
+    @Test func correspondance() {
+        let h = Vecteurs.aides.map { Recherche.meule($0) }
+        for p in Vecteurs.paires("correspond") {
+            let q = p[0].chaine!
+            #expect(h.map { Recherche.correspond($0, Recherche.termes(q)) } == (p[1].tableau ?? []).map { $0 == .bool(true) }, "\(q)")
+        }
+    }
+
+    @Test func extraits() {
+        for p in Vecteurs.paires("extraits") {
+            let e = Recherche.extrait(p[1].textes, requete: p[0].chaine!)
+            #expect(e?.texte == p[2].chaine!, "\(p[0])")
+            #expect(e.map { x in x.gras.map { String(x.texte[$0]) } } == p[3].textes, "\(p[0])")
+        }
+    }
+
+    @Test func lettres() {
+        for p in Vecteurs.paires("lettres") { #expect(Texte.lettre(p[0].chaine!) == p[1].chaine!, "\(p[0])") }
+    }
+}
+
+@Suite("Rangement et corbeille, comparés à la PWA")
+struct RangementTests {
+    @Test func collections() {
+        let entree: JSON = [["id": "k1", "name": "  zèbre "], ["id": "k2", "name": "Ânes", "ids": ["a", "a", "__proto__", "b"], "top": true],
+                            ["id": "k1", "name": "doublon"], ["id": "bad id", "name": "x"], ["id": "k3", "name": ""], ["id": "k4", "name": "ane"]]
+        #expect(Rangement.json(Rangement.collections(entree)) == Vecteurs.j["collections"])
+    }
+
+    @Test func usages() {
+        let a = Rangement.usages(["a": ["n": 3, "t": 10], "b": ["n": 1, "t": 5]])
+        let b = Rangement.usages(["a": ["n": 3, "t": 20], "b": ["n": 2, "t": 1], "__proto__": ["n": 9, "t": 9], "c": ["n": 0, "t": 3]])
+        #expect(Rangement.json(Rangement.fusionner(a, b)) == Vecteurs.j["usages"])
+    }
+
+    @Test func frequence() {
+        let att = (Vecteurs.j["frequence"].tableau ?? []).map { $0.nombre! }
+        let u = Rangement.Usage(n: 4, t: 0)
+        #expect([10.0, 30, 90].map { Rangement.frequence(u, maintenant: $0 * 86_400_000) } == att)
+    }
+
+    @Test func epingles() throws {
+        var e: [String] = []
+        try Rangement.basculer("a", dans: &e, estBrouillon: false)
+        #expect(throws: Rangement.RefusEpingle.brouillon) { try Rangement.basculer("b", dans: &e, estBrouillon: true) }
+        e = (0..<50).map { "x\($0)" }
+        #expect(throws: Rangement.RefusEpingle.plein) { try Rangement.basculer("y", dans: &e, estBrouillon: false) }
+        try Rangement.basculer("x3", dans: &e, estBrouillon: true)   // désépingler reste possible
+        #expect(e.count == 49 && !e.contains("x3"))
+        #expect(Rangement.epingles(["a", "__proto__", "b c", "d"]) == ["a", "d"])
+    }
+
+    @Test func revision() {
+        for p in Vecteurs.paires("reviewFrom") {
+            #expect(Revision.aPartirDe(valideLe: p[0].chaine!, tousLes: Int(p[1].nombre!)) == p[2].chaine!)
+        }
+        for p in Vecteurs.paires("stale") {
+            let d = Date(timeIntervalSince1970: p[2].nombre! / 1000)
+            #expect(Revision.aReverifier(valideLe: p[0].chaine!, tousLes: Int(p[1].nombre!), maintenant: d, calendrier: Vecteurs.paris) == (p[3] == .bool(true)), "\(p)")
+        }
+    }
+
+    @Test func corbeille() {
+        for p in Vecteurs.paires("corbeille") {
+            #expect(Corbeille.quand(supprimeLe: p[0].nombre!, maintenant: p[1].nombre!, jours: 30, calendrier: Vecteurs.paris) == p[2].chaine!)
+        }
+        #expect(Corbeille.jours(0) == 30 && Corbeille.jours(366) == 30 && Corbeille.jours(7) == 7)
+        #expect(!Corbeille.contient(supprimeLe: Corbeille.definitive, maintenant: 2, jours: 30))
+        #expect(Corbeille.contient(supprimeLe: 1000, maintenant: 1000 + 29 * 86_400_000, jours: 30))
+        #expect(!Corbeille.contient(supprimeLe: 1000, maintenant: 1000 + 30 * 86_400_000, jours: 30))
+    }
+}
+
+@Suite("Catalogue")
+struct CatalogueTests {
+    var catalogue: Catalogue {
+        var a = Vecteurs.aides
+        a[0].commun.categorie = "c-urg"
+        return Catalogue(elements: a.map(Element.aide),
+                         categories: [Categorie(id: "c-urg", nom: "Urgences", couleur: "#45556b", bibliotheque: nil)],
+                         epingles: [a[1].id])
+    }
+
+    @Test func listeAlphabetiqueEpinglesDabord() {
+        let l = catalogue.liste()
+        #expect(l.first?.element.id == "ex-acr")   // épinglée
+        #expect(l.count == 2)
+    }
+
+    @Test func rechercheClasseParPertinence() {
+        let l = catalogue.liste(requete: "anaphylaxie")
+        #expect(l.first?.element.id == "ex-ana")
+        #expect(l.first!.score > 0)
+    }
+
+    @Test func filtres() {
+        let c = catalogue
+        #expect(c.liste(Filtre(categorie: "c-urg")).map(\.id) == ["ex-ana"])
+        #expect(c.liste(Filtre(type: .protocoles)).isEmpty)
+        #expect(c.liste(requete: "urgences").first?.id == "ex-ana")   // le nom de catégorie se cherche, et pèse plus que le contenu
+    }
+
+    @Test func correctionSurZeroResultat() {
+        let c = catalogue
+        #expect(c.liste(requete: "anafilaxie").isEmpty)
+        #expect(c.correction("anafilaxie") == "anaphylaxie")
+    }
+
+    @Test func corbeilleCacheLesSupprimes() {
+        var c = catalogue
+        if case .aide(var a) = c.elements[0] { a.commun.supprimeLe = 1; c.elements[0] = .aide(a) }
+        #expect(c.liste().map(\.id) == ["ex-acr"])
+    }
+
+    @Test func groupesParCategorie() {
+        let g = catalogue.parCategorie(catalogue.liste())
+        #expect(g.map { $0.categorie?.nom } == ["Urgences", nil])
+    }
+}

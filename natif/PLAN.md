@@ -60,7 +60,7 @@ premier en urgence vitale.
 | Lot | Contenu | État |
 |---|---|---|
 | **0** | Fondations : noyau (modèle v4, migration, exemples, moteur de session), app iPhone · iPad · Mac et Watch qui ouvrent une aide et la déroulent (étapes, décisions, complications, jalons, minuteurs, compteurs, « RACS » maintenu) | **fait** |
-| 1 | Bibliothèque locale complète : catégories, collections, Accès direct, recherche par pertinence (`qScore`), tris et filtres, sélection multiple, corbeille | |
+| 1 | Bibliothèque locale complète : catégories, collections, Accès direct, recherche par pertinence (`qScore`), tris et filtres, sélection multiple, corbeille | **fait** (A1531 ; interface non encore compilée dans Xcode) |
 | 2 | Mode crise complet : moment des étapes (`momentOf`, un passage sur N), revue « à tout moment », bande des repères, quai et capsule, Conduite (plein écran, Cartes, Frise), métronome, signal d'avant, sons (`AVAudioEngine`), alarmes en arrière-plan, Live Activity, écran gardé allumé, reprise, compte rendu et son PDF, exercice et exercice guidé | |
 | 3 | « Tout voir » : Liste, Page imprimable, Schéma (organigramme en couches, `Canvas`), le fil, l'aperçu, le pincer | |
 | 4 | Éditeur d'aide : sommaire et sections, étapes au clavier, feuilles de l'étape, du minuteur et du compteur, critères en groupes, glisser-déposer, annuler, versions précédentes | |

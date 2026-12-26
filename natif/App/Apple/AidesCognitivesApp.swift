@@ -1,4 +1,5 @@
 import SwiftUI
+import AidesBibliotheque
 
 @main
 struct AidesCognitivesApp: App {
