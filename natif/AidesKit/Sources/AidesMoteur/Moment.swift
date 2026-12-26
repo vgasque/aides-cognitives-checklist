@@ -229,6 +229,10 @@ public struct Etiquette: Sendable, Hashable {
     /// L'étape attend son moment : case estompée, pointillée, sans registre CRITIQUE/VIGILANCE (A398).
     public var enAttente: Bool
 
+    public init(mot: String, registre: Registre, enAttente: Bool) {
+        self.mot = mot; self.registre = registre; self.enAttente = enAttente
+    }
+
     public static func de(_ it: Item, moment mo: Moment?, aide: Aide) -> Etiquette? {
         guard let mo else { return nil }
         func seuil() -> String {
