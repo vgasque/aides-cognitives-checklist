@@ -113,7 +113,7 @@ struct ConduiteView: View {
         HStack(spacing: 12) {
             Button { fermer() } label: {
                 HStack(spacing: 4) {
-                    Image(systemName: "chevron.left").font(.system(size: 14, weight: .bold))
+                    Image(systemName: "chevron.left").font(.system(size: 14, weight: .bold)).accessibilityHidden(true)
                     Text("Aide").font(.ui(Mesure.tItem, .bold))
                 }
                 .foregroundStyle(Color.Contrat.act)

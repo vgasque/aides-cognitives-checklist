@@ -117,7 +117,7 @@ struct AideView: View {
                         Button("Exercice guidé", systemImage: "hand.point.up.left") { lancer(exercice: true, guide: true) }
                     } label: {
                         VStack(spacing: 2) {
-                            Image(systemName: "triangle.fill").font(.system(size: 13))
+                            Image(systemName: "triangle.fill").font(.system(size: 13)).accessibilityHidden(true)
                             Text("Exercice").font(.ui(Mesure.tCap, .heavy))
                         }
                         .foregroundStyle(Color.Contrat.act)

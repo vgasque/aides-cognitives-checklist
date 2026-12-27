@@ -190,7 +190,7 @@ struct SessionView: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Accueil")
             (Text(aide.titre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline)).foregroundStyle(Color.Contrat.ink)
-             + Text(aide.discriminant.isEmpty ? "" : " · " + aide.discriminant)
+             + Text(aide.commun.discriminant.isEmpty ? "" : " · " + aide.commun.discriminant)
                 .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2))
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -392,6 +392,7 @@ struct Quai: View {
                         fond: Color = .clear, large: Bool = false) -> some View {
         VStack(spacing: 1) {
             Image(systemName: symbole).font(.system(size: 15, weight: .semibold)).foregroundStyle(icone ?? encre)
+                .accessibilityHidden(true)
             Text(mot).font(.ui(Mesure.tCap, .bold, relativeTo: .caption))
                 .foregroundStyle(encre)
                 .lineLimit(1).minimumScaleFactor(0.8)
