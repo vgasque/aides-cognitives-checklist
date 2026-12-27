@@ -365,6 +365,19 @@ extension Aide {
         }
     }
 
+    /// Un bloc d'étapes qu'aucune suite n'atteint encore — celui d'une complication neuve (`edAdd('cx')`) ou d'une
+    /// réponse neuve (« ＋ Nouveau bloc « réponse » », A1274) : né avec son étape, posé en dernier, relié à rien.
+    @discardableResult
+    public mutating func ajouterBlocDetache(titre: String = "") -> String {
+        let it = Item(role: .faire)
+        items.append(it)
+        var b = Bloc(nature: .faire, titre: titre)
+        b.items = [it.id]
+        blocs.append(b)
+        if depart == nil { depart = b.id }
+        return b.id
+    }
+
     /// Les cibles des complications (`edCxCibles`).
     public var ciblesDesComplications: Set<String> { Set(excursions.map(\.cible).filter { !$0.isEmpty }) }
 

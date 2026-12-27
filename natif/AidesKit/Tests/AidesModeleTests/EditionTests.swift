@@ -100,3 +100,16 @@ struct EditionTests {
         }
     }
 }
+
+@Suite("Blocs détachés")
+struct BlocsDetachesTests {
+    @Test func complicationNeuveHorsParcours() {
+        var a = Exemples.aides()[0]
+        let n = a.blocs.count
+        let b = a.ajouterBlocDetache(titre: "Bronchospasme")
+        a.ajouterComplication("Bronchospasme", cible: b)
+        #expect(a.blocs.count == n + 1 && a.bloc(b)?.items?.count == 1)
+        #expect(a.horsParcours.contains(b))
+        #expect(!a.blocs.contains { $0.suivant == b })
+    }
+}

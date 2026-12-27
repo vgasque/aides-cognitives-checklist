@@ -1,0 +1,527 @@
+import SwiftUI
+import AidesModele
+import AidesBibliotheque
+
+// UN BLOC DANS L'ÉDITEUR (lot natif 4) : son titre, ses étapes (ou sa question et ses réponses), sa suite. Une étape
+// s'écrit sur place ; son registre se choisit à gauche (en mots, jamais une couleur seule) ; ses réglages ouvrent la
+// feuille de l'étape, comme la PWA (A1199). Les feuilles du minuteur et du compteur suivent (A1227).
+
+struct EditeurBloc: View {
+    @Environment(\.dismiss) private var retour
+    let ed: EditeurAide
+    let blocId: String
+    @FocusState private var focus: String?
+    @State private var reglages: IdFeuille?
+
+    var body: some View {
+        let a = ed.brouillon
+        if let b = a.bloc(blocId) {
+            List {
+                Section {
+                    TextField(b.nature == .decision ? "Titre de la décision" : "Titre du bloc",
+                              text: ed.bloc(blocId, { $0.titre }, defaut: "", { $0.titre = String($1.prefix(200)) }, cle: "bt:" + blocId), axis: .vertical)
+                        .font(.ui(Mesure.tStep, .bold))
+                    if b.nature == .faire, !a.minuteurs.isEmpty {
+                        Picker("Minuteur à chaque entrée", selection: ed.bloc(blocId, { $0.minuteur ?? "" }, defaut: "", { $0.minuteur = $1.isEmpty ? nil : $1 })) {
+                            Text("Aucun").tag("")
+                            ForEach(a.minuteurs) { m in Text(m.libelle.isEmpty ? "Sans nom" : m.libelle).tag(m.id) }
+                        }
+                    }
+                }
+                if b.nature == .decision { decision(a, b) } else { etapes(a, b) }
+                if b.nature == .faire { suite(a, b) }
+                Section {
+                    Button("Supprimer ce bloc", role: .destructive) {
+                        ed.modifier(nil) { $0.supprimerBloc(blocId) }
+                        retour()
+                    }
+                } footer: { Text("Ce qui menait à ce bloc (suite, réponse, complication) ne mènera plus nulle part. ↶ le rétablit.") }
+            }
+            .scrollContentBackground(.hidden)
+            .background(Color.Contrat.amb)
+            .font(.ui(Mesure.tItem, .medium))
+            .navigationTitle(nomDeBloc(b))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .sheet(item: $reglages) { f in FeuilleEtape(ed: ed, id: f.id) }
+            .safeAreaInset(edge: .bottom) {
+                EtatEnregistrement(ed: ed).frame(maxWidth: .infinity).padding(.vertical, 6).background(Color.Contrat.amb)
+            }
+        } else {
+            ContentUnavailableView("Ce bloc n’existe plus", systemImage: "square.dashed")
+        }
+    }
+
+    // MARK: Étapes
+
+    @ViewBuilder
+    private func etapes(_ a: Aide, _ b: Bloc) -> some View {
+        let L = a.items(du: b)
+        Section {
+            ForEach(Array(L.enumerated()), id: \.element.id) { i, it in
+                LigneEtape(ed: ed, blocId: blocId, rang: i, item: it, aide: a, focus: $focus) { reglages = IdFeuille(id: it.id) }
+            }
+            .onMove { de, vers in
+                ed.modifier(nil) { x in x.modifierBloc(blocId) { bl in bl.items?.move(fromOffsets: de, toOffset: vers) } }
+            }
+            .onDelete { idx in ed.modifier(nil) { x in for i in idx.sorted(by: >) { x.retirerEtape(blocId, i) } } }
+            Button {
+                var nid: String?
+                ed.modifier(nil) { nid = $0.ajouterEtape(blocId, L.count) }
+                if let nid { focus = nid }
+            } label: { Label("Ajouter une étape", systemImage: "plus") }
+                .foregroundStyle(Color.Contrat.act)
+        } header: { Text(b.nature == .revue ? "Points de la revue" : "Étapes") } footer: {
+            Text("Entrée ouvre l’étape suivante ; une liste collée devient une étape par ligne. « ⚠ » ou « △ » en tête, et « :: » pour la réponse attendue, sont lus aussi.")
+        }
+    }
+
+    // MARK: Décision
+
+    @ViewBuilder
+    private func decision(_ a: Aide, _ b: Bloc) -> some View {
+        let cibles = a.blocs.filter { $0.nature != .revue && $0.id != blocId }
+        Section("Question") {
+            TextField("La question posée (« Rythme choquable ? »)", text: ed.bloc(blocId, { $0.question ?? "" }, defaut: "", { $0.question = String($1.prefix(300)) }, cle: "q:" + blocId), axis: .vertical)
+        }
+        Section {
+            ForEach(Array((b.options ?? []).enumerated()), id: \.offset) { i, o in
+                VStack(alignment: .leading, spacing: 6) {
+                    TextField("Réponse", text: ed.bloc(blocId, { ($0.options ?? []).indices.contains(i) ? $0.options![i].libelle : "" }, defaut: "",
+                                                      { bl, v in if (bl.options ?? []).indices.contains(i) { bl.options![i].libelle = String(v.prefix(120)) } }, cle: "o\(i):" + blocId))
+                        .font(.ui(Mesure.tItem, .semibold))
+                    Picker("Mène à", selection: Binding(get: { o.cible ?? "" }, set: { v in
+                        ed.modifier(nil) { x in
+                            var c: String? = v.isEmpty ? nil : v
+                            if v == "__neuf" { c = x.ajouterBlocDetache(titre: o.libelle) }
+                            x.modifierBloc(blocId) { bl in if (bl.options ?? []).indices.contains(i) { bl.options![i].cible = c } }
+                        }
+                    })) {
+                        Text("Choisir un bloc").tag("")
+                        ForEach(cibles) { c in Text(nomDeBloc(c)).tag(c.id) }
+                        Text("＋ Nouveau bloc « \(o.libelle.isEmpty ? "réponse" : o.libelle) »").tag("__neuf")
+                    }
+                    if let c = o.cible, a.bloc(c) != nil {
+                        NavigationLink(value: CibleBloc(id: c)) { Text("Écrire ce bloc").foregroundStyle(Color.Contrat.act) }
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+            .onMove { de, vers in ed.modifier(nil) { x in x.modifierBloc(blocId) { bl in bl.options?.move(fromOffsets: de, toOffset: vers) } } }
+            .onDelete { idx in ed.modifier(nil) { x in x.modifierBloc(blocId) { bl in bl.options?.remove(atOffsets: idx) } } }
+            Button {
+                ed.modifier(nil) { x in x.modifierBloc(blocId) { bl in bl.options = (bl.options ?? []) + [Option(libelle: "", cible: nil)] } }
+            } label: { Label("Ajouter une réponse", systemImage: "plus") }
+                .foregroundStyle(Color.Contrat.act)
+        } header: { Text("Réponses") } footer: { Text("Une réponse sans libellé n’est pas gardée.") }
+    }
+
+    // MARK: Suite
+
+    @ViewBuilder
+    private func suite(_ a: Aide, _ b: Bloc) -> some View {
+        let cibles = a.blocs.filter { $0.nature != .revue && $0.id != blocId }
+        Section {
+            Picker("Ensuite", selection: ed.bloc(blocId, { $0.suivant ?? "" }, defaut: "", { $0.suivant = $1.isEmpty ? nil : $1 })) {
+                Text("Fin de l’algorithme").tag("")
+                ForEach(cibles) { c in Text(nomDeBloc(c)).tag(c.id) }
+            }
+            if b.suivant != nil {
+                TextField("Mot du bouton (« Continuer »)", text: ed.bloc(blocId, { $0.libelleSuivant ?? "" }, defaut: "", { $0.libelleSuivant = String($1.prefix(60)) }, cle: "nl:" + blocId))
+            }
+        } header: { Text("Suite") }
+    }
+}
+
+/// Une étape : le registre à gauche, le texte sur place, ses marques, ses réglages.
+struct LigneEtape: View {
+    let ed: EditeurAide
+    let blocId: String
+    let rang: Int
+    let item: Item
+    let aide: Aide
+    var focus: FocusState<String?>.Binding
+    let ouvrirReglages: () -> Void
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Menu {
+                Button("Critique — ⚠") { niveau(.critique) }
+                Button("Vigilance — △") { niveau(.vigilance) }
+                Button("Ordinaire") { niveau(.ordinaire) }
+            } label: {
+                Text(item.niveau == .critique ? "⚠" : (item.niveau == .vigilance ? "△" : "·"))
+                    .font(.ui(Mesure.tItem, .heavy))
+                    .foregroundStyle(item.niveau.teinte)
+                    .frame(width: 24)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Registre : \(item.niveau == .critique ? "critique" : (item.niveau == .vigilance ? "vigilance" : "ordinaire"))")
+            VStack(alignment: .leading, spacing: 3) {
+                TextField("Étape", text: texte, axis: .vertical)
+                    .focused(focus, equals: item.id)
+                    .font(.ui(Mesure.tItem, item.niveau == .ordinaire ? .medium : .bold))
+                let marques = self.marques
+                if !marques.isEmpty {
+                    Text(marques).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                }
+            }
+            Button(action: ouvrirReglages) {
+                Image(systemName: "slider.horizontal.3").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.Contrat.act)
+                    .frame(width: 32, height: 32)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Réglages de l’étape")
+        }
+        .padding(.vertical, 2)
+    }
+
+    /// Ce que l'étape porte, en mots : réponse attendue, ★, ×2, la coche qui lance ou compte.
+    private var marques: String {
+        var m: [String] = []
+        if !item.attendu.isEmpty { m.append("→ " + item.attendu) }
+        if item.memoire { m.append("★ ne pas oublier") }
+        if item.doubleControle { m.append("×2 double contrôle") }
+        if let t = item.lance, let x = aide.minuteurs.first(where: { $0.id == t }) { m.append("lance « \(x.libelle) »") }
+        if let c = item.compte, let x = aide.compteurs.first(where: { $0.id == c }) { m.append("compte « \(x.libelle) »") }
+        if let r = item.repetition { m.append(FeuilleEtape.motRepetition(r, item.tousLes)) }
+        return m.joined(separator: " · ")
+    }
+
+    private func niveau(_ n: Niveau) { ed.modifier(nil) { $0.modifierItem(item.id) { $0.niveau = n } } }
+
+    /// Le texte de l'étape. Entrée à la fin ouvre une étape vide dessous ; au milieu, la suite part dans l'étape neuve
+    /// (`couperEtape`) ; un collage de plusieurs lignes en fait une étape par ligne (`stepLignes`).
+    private var texte: Binding<String> {
+        let id = item.id, bloc = blocId, i = rang
+        return Binding(get: { ed.brouillon.item(id)?.faire ?? "" }, set: { v in
+            guard v.contains(where: \.isNewline) else {
+                ed.modifier("e:" + id) { $0.modifierItem(id) { $0.faire = String(v.prefix(2000)) } }
+                return
+            }
+            let parts = v.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map(String.init)
+            let reste = parts.count == 2 ? [parts[1]] : Aide.lignesCollees(parts.dropFirst().joined(separator: "\n"))
+            var dernier: String?
+            ed.modifier(nil) { a in
+                a.modifierItem(id) { $0.faire = parts[0] }
+                var r = i
+                for l in (reste.isEmpty ? [""] : reste) {
+                    r += 1
+                    if let n = a.ajouterEtape(bloc, r, l) { dernier = n }
+                }
+            }
+            if let dernier { focus.wrappedValue = dernier }
+        })
+    }
+}
+
+// MARK: - La feuille de l'étape
+
+struct FeuilleEtape: View {
+    @Environment(\.dismiss) private var fermer
+    let ed: EditeurAide
+    let id: String
+
+    static func motRepetition(_ r: Repetition?, _ n: Int?) -> String {
+        switch r {
+        case nil: "à chaque passage"
+        case .aEcheance: "à l’échéance d’un minuteur"
+        case .uneFois: "une seule fois"
+        case .auBesoin: "au besoin"
+        case .unPassageSurN: "un passage sur \(n ?? 2)"
+        }
+    }
+
+    var body: some View {
+        let a = ed.brouillon
+        NavigationStack {
+            Form {
+                if let it = a.item(id) {
+                    Section {
+                        TextField("Étape", text: ed.item(id, { $0.faire }, defaut: "", { $0.faire = String($1.prefix(2000)) }, cle: "e:" + id), axis: .vertical)
+                            .font(.ui(Mesure.tItem, .semibold))
+                        TextField("Réponse attendue (facultative)", text: ed.item(id, { $0.attendu }, defaut: "", { $0.attendu = String($1.prefix(500)) }, cle: "ea:" + id), axis: .vertical)
+                    } footer: { Text("Avec une réponse attendue, l’étape se lit à deux : l’un annonce, l’autre répond.") }
+                    Section {
+                        Picker("Importance", selection: ed.item(id, { $0.niveau }, defaut: .ordinaire, { $0.niveau = $1 })) {
+                            Text("Ordinaire").tag(Niveau.ordinaire)
+                            Text("△ Vigilance").tag(Niveau.vigilance)
+                            Text("⚠ Critique").tag(Niveau.critique)
+                        }
+                        .pickerStyle(.segmented)
+                        Toggle("★ Ne pas oublier", isOn: ed.item(id, { $0.memoire }, defaut: false, { $0.memoire = $1 }))
+                        Toggle("×2 Double contrôle", isOn: ed.item(id, { $0.doubleControle }, defaut: false, { $0.doubleControle = $1 }))
+                    } header: { Text("Importance") } footer: {
+                        Text("Critique : ce qui tue si on l’oublie. Vigilance : là où l’on risque de se tromper (dose, dilution, seuil).")
+                    }
+                    Section {
+                        Picker("Elle revient", selection: ed.item(id, { $0.repetition }, defaut: nil, { $0.repetition = $1; if $1 == .unPassageSurN, $0.tousLes == nil { $0.tousLes = 2 } })) {
+                            ForEach([nil, Repetition.uneFois, .auBesoin, .aEcheance, .unPassageSurN], id: \.self) { r in
+                                Text(Self.motRepetition(r, it.tousLes)).tag(r)
+                            }
+                        }
+                        if it.repetition == .unPassageSurN {
+                            Stepper("Un passage sur \(it.tousLes ?? 2)", value: ed.item(id, { $0.tousLes ?? 2 }, defaut: 2, { $0.tousLes = Swift.max(2, Swift.min(9, $1)) }), in: 2...9)
+                        }
+                        if !a.compteurs.isEmpty {
+                            Picker("Commence", selection: ed.item(id, { $0.aPartirDe?.compteur ?? "" }, defaut: "", { it, v in
+                                it.aPartirDe = v.isEmpty ? nil : Seuil(compteur: v, n: it.aPartirDe?.n ?? 3)
+                            })) {
+                                Text("dès la 1ʳᵉ fois").tag("")
+                                ForEach(a.compteurs) { c in Text("quand « \(c.libelle) » atteint…").tag(c.id) }
+                            }
+                            if let s = it.aPartirDe {
+                                Stepper("… \(s.n)", value: ed.item(id, { $0.aPartirDe?.n ?? 1 }, defaut: 1, { it, v in
+                                    if let c = it.aPartirDe?.compteur { it.aPartirDe = Seuil(compteur: c, n: Swift.max(1, Swift.min(99, v))) }
+                                }), in: 1...99)
+                            }
+                        }
+                    } header: { Text("Quand la proposer") }
+                    if !a.minuteurs.isEmpty || !a.compteurs.isEmpty {
+                        Section {
+                            if !a.minuteurs.isEmpty {
+                                Picker("La coche lance", selection: ed.item(id, { $0.lance ?? "" }, defaut: "", { $0.lance = $1.isEmpty ? nil : $1 })) {
+                                    Text("rien").tag("")
+                                    ForEach(a.minuteurs) { m in Text(m.libelle.isEmpty ? "Sans nom" : m.libelle).tag(m.id) }
+                                }
+                            }
+                            if !a.compteurs.isEmpty {
+                                Picker("La coche compte", selection: ed.item(id, { $0.compte ?? "" }, defaut: "", { $0.compte = $1.isEmpty ? nil : $1 })) {
+                                    Text("rien").tag("")
+                                    ForEach(a.compteurs) { c in Text(c.libelle.isEmpty ? "Sans nom" : c.libelle).tag(c.id) }
+                                }
+                            }
+                        } header: { Text("La coche") } footer: { Text(cocheTexte(a, it)) }
+                    }
+                    let reperes = a.items(de: .reperes).filter(\.ecrit)
+                    if !reperes.isEmpty {
+                        Section("Repère lié") {
+                            Picker("Rappelle le repère", selection: ed.item(id, { $0.repereLie ?? "" }, defaut: "", { $0.repereLie = $1.isEmpty ? nil : $1 })) {
+                                Text("aucun").tag("")
+                                ForEach(reperes) { r in Text(r.faire).tag(r.id) }
+                            }
+                        }
+                    }
+                    let revues = a.blocs.filter { $0.nature == .revue }
+                    if !revues.isEmpty {
+                        Section("Revue") {
+                            Picker("Ouvre la revue", selection: ed.item(id, { $0.revue ?? "" }, defaut: "", { $0.revue = $1.isEmpty ? nil : $1 })) {
+                                Text("aucune").tag("")
+                                ForEach(revues) { b in Text(nomDeBloc(b)).tag(b.id) }
+                            }
+                        }
+                    }
+                    Section("Note") {
+                        TextField("Une précision lue sous l’étape", text: ed.item(id, { $0.note }, defaut: "", { $0.note = String($1.prefix(1000)) }, cle: "en:" + id), axis: .vertical)
+                    }
+                } else {
+                    Text("Cette étape n’existe plus.")
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(Color.Contrat.amb)
+            .font(.ui(Mesure.tItem, .medium))
+            .navigationTitle("Étape")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    /// `sstCocheTxt` : ce que fait la coche, en mots.
+    private func cocheTexte(_ a: Aide, _ it: Item) -> String {
+        if let t = it.lance, let m = a.minuteurs.first(where: { $0.id == t }) {
+            return "Cocher lance « \(m.libelle) »" + (m.nature == .cycle && m.secondes > 0 ? " · \(EditeurOutils.duree(m.secondes))" : "") + (m.boucle ? ", qui se relance." : ".")
+        }
+        if let c = it.compte, let n = a.compteurs.first(where: { $0.id == c }) {
+            let r = a.minuteurs.first { $0.id == n.relance }
+            return "Cocher compte +\(Swift.max(1, n.pas)) « \(n.libelle) »" + (r.map { " et relance « \($0.libelle) »." } ?? ".")
+        }
+        return "Cocher ne fait rien d’autre."
+    }
+}
+
+// MARK: - Les feuilles du minuteur et du compteur
+
+extension EditeurAide {
+    func minuteur<T: Sendable>(_ id: String, _ lire: @escaping @Sendable (Minuteur) -> T, defaut: T, _ ecrire: @escaping @Sendable (inout Minuteur, T) -> Void, cle: String? = nil) -> Binding<T> {
+        Binding(get: { self.brouillon.minuteurs.first { $0.id == id }.map(lire) ?? defaut },
+                set: { v in self.modifier(cle) { a in if let k = a.minuteurs.firstIndex(where: { $0.id == id }) { ecrire(&a.minuteurs[k], v) } } })
+    }
+    func compteur<T: Sendable>(_ id: String, _ lire: @escaping @Sendable (Compteur) -> T, defaut: T, _ ecrire: @escaping @Sendable (inout Compteur, T) -> Void, cle: String? = nil) -> Binding<T> {
+        Binding(get: { self.brouillon.compteurs.first { $0.id == id }.map(lire) ?? defaut },
+                set: { v in self.modifier(cle) { a in if let k = a.compteurs.firstIndex(where: { $0.id == id }) { ecrire(&a.compteurs[k], v) } } })
+    }
+}
+
+struct FeuilleMinuteur: View {
+    @Environment(\.dismiss) private var fermer
+    let ed: EditeurAide
+    let id: String
+
+    var body: some View {
+        let a = ed.brouillon
+        NavigationStack {
+            Form {
+                if let m = a.minuteurs.first(where: { $0.id == id }) {
+                    Section {
+                        TextField("Nom (« Cycle RCP »)", text: ed.minuteur(id, { $0.libelle }, defaut: "", { $0.libelle = String($1.prefix(80)) }, cle: "tl:" + id))
+                            .font(.ui(Mesure.tItem, .semibold))
+                        Picker("Sorte", selection: ed.minuteur(id, { $0.nature }, defaut: .cycle, { m, v in
+                            m.nature = v
+                            if v == .cycle, m.secondes <= 0 { m.secondes = 120 }
+                            if v == .chronometre { m.secondes = 0; m.boucle = false }
+                        })) {
+                            Text("Compte à rebours").tag(Minuteur.Nature.cycle)
+                            Text("Chronomètre").tag(Minuteur.Nature.chronometre)
+                        }
+                        .pickerStyle(.segmented)
+                    }
+                    if m.nature == .cycle {
+                        Section {
+                            Stepper("Durée : \(EditeurOutils.duree(m.secondes))", value: ed.minuteur(id, { $0.secondes }, defaut: 120, { $0.secondes = Swift.max(5, Swift.min(86400, $1)) }),
+                                    in: 5...86400, step: m.secondes < 60 ? 5 : (m.secondes < 600 ? 30 : 60))
+                            Toggle("Se relance à l’échéance (cycle)", isOn: ed.minuteur(id, { $0.boucle }, defaut: false, { $0.boucle = $1 }))
+                            TextField("À l’échéance, l’action annoncée (« Analyser le rythme »)", text: ed.minuteur(id, { $0.aEcheance }, defaut: "", { $0.aEcheance = String($1.prefix(80)) }, cle: "td:" + id))
+                        } header: { Text("Échéance") }
+                        Section {
+                            Picker("Signal avant la fin", selection: ed.minuteur(id, { $0.signalAvant ?? 0 }, defaut: 0, { $0.signalAvant = $1 == 0 ? nil : $1 })) {
+                                Text("aucun").tag(0)
+                                ForEach([5, 10, 15, 20, 30], id: \.self) { Text("\($0) s").tag($0) }
+                            }
+                            Picker("Métronome", selection: ed.minuteur(id, { $0.metronome ?? 0 }, defaut: 0, { $0.metronome = $1 == 0 ? nil : $1 })) {
+                                Text("aucun").tag(0)
+                                ForEach([60, 80, 100, 110, 120, 140, 160], id: \.self) { Text("\($0) / min").tag($0) }
+                            }
+                        } header: { Text("Sons") }
+                        Section {
+                            TextField("Bouton d’arrêt (« RACS »)", text: ed.minuteur(id, { $0.arret ?? "" }, defaut: "", { $0.arret = $1.isEmpty ? nil : String($1.prefix(24)) }, cle: "th:" + id))
+                            if m.arret != nil {
+                                TextField("Reprise (« Nouvel arrêt »)", text: ed.minuteur(id, { $0.reprise ?? "" }, defaut: "", { $0.reprise = $1.isEmpty ? nil : String($1.prefix(24)) }, cle: "tr:" + id))
+                                Picker("L’arrêt mène à", selection: ed.minuteur(id, { $0.arretVers ?? "" }, defaut: "", { $0.arretVers = $1.isEmpty ? nil : $1 })) {
+                                    Text("rester sur le bloc").tag("")
+                                    ForEach(a.blocs.filter { $0.nature != .revue }) { b in Text(nomDeBloc(b)).tag(b.id) }
+                                }
+                                Picker("La reprise mène à", selection: ed.minuteur(id, { $0.repriseVers ?? "" }, defaut: "", { $0.repriseVers = $1.isEmpty ? nil : $1 })) {
+                                    Text("le bloc d’où l’on venait").tag("")
+                                    ForEach(a.blocs.filter { $0.nature != .revue }) { b in Text(nomDeBloc(b)).tag(b.id) }
+                                }
+                            }
+                        } header: { Text("Arrêt du cycle") } footer: { Text("Réservé à l’urgence vitale : le bouton se maintient pour arrêter le cycle et note l’heure (A1180, A1186).") }
+                    }
+                    Section {
+                        TextField("Nom court pour la capsule (facultatif)", text: ed.minuteur(id, { $0.court ?? "" }, defaut: "", { $0.court = $1.isEmpty ? nil : String($1.prefix(14)) }, cle: "ts:" + id))
+                    } footer: { Text("Sans nom court, l’app abrège le nom quand la place manque.") }
+                } else {
+                    Text("Ce minuteur n’existe plus.")
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(Color.Contrat.amb)
+            .font(.ui(Mesure.tItem, .medium))
+            .navigationTitle(a.minuteurs.first { $0.id == id }?.nature == .chronometre ? "Chronomètre" : "Minuteur")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
+        }
+    }
+}
+
+struct FeuilleCompteur: View {
+    @Environment(\.dismiss) private var fermer
+    let ed: EditeurAide
+    let id: String
+
+    var body: some View {
+        let a = ed.brouillon
+        NavigationStack {
+            Form {
+                if let c = a.compteurs.first(where: { $0.id == id }) {
+                    Section {
+                        TextField("Nom (« Adrénaline »)", text: ed.compteur(id, { $0.libelle }, defaut: "", { $0.libelle = String($1.prefix(80)) }, cle: "cl:" + id))
+                            .font(.ui(Mesure.tItem, .semibold))
+                        Stepper("Chaque ＋ ajoute \(Swift.max(1, c.pas))", value: ed.compteur(id, { $0.pas }, defaut: 1, { $0.pas = Swift.max(1, Swift.min(99, $1)) }), in: 1...99)
+                        Stepper("Départ à \(c.depart)", value: ed.compteur(id, { $0.depart }, defaut: 0, { $0.depart = Swift.max(0, Swift.min(999, $1)) }), in: 0...999)
+                    }
+                    if !a.minuteurs.isEmpty {
+                        Section {
+                            Picker("Chaque ＋ relance", selection: ed.compteur(id, { $0.relance }, defaut: "", { $0.relance = $1 })) {
+                                Text("aucun minuteur").tag("")
+                                ForEach(a.minuteurs) { m in Text(m.libelle.isEmpty ? "Sans nom" : m.libelle).tag(m.id) }
+                            }
+                        } footer: { Text("Le minuteur relancé donne le délai avant le geste suivant.") }
+                    }
+                    Section {
+                        TextField("Nom court pour la capsule (facultatif)", text: ed.compteur(id, { $0.court ?? "" }, defaut: "", { $0.court = $1.isEmpty ? nil : String($1.prefix(14)) }, cle: "cs:" + id))
+                    }
+                } else {
+                    Text("Ce compteur n’existe plus.")
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(Color.Contrat.amb)
+            .font(.ui(Mesure.tItem, .medium))
+            .navigationTitle("Compteur")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
+        }
+    }
+}
+
+// MARK: - Versions précédentes (A661, A1004)
+
+struct VersionsAide: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(\.dismiss) private var fermer
+    let ed: EditeurAide
+    @State private var aRestaurer: Bibliotheque.Version?
+
+    var body: some View {
+        let V = bibliotheque.versions(de: ed.brouillon.id)
+        let partagee = ed.brouillon.commun.bibliotheque != nil
+        NavigationStack {
+            List {
+                if V.isEmpty {
+                    Text("Aucune version précédente conservée.").foregroundStyle(Color.Contrat.ink2)
+                }
+                ForEach(V) { v in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(Date(timeIntervalSince1970: v.date / 1000).formatted(date: .abbreviated, time: .shortened))
+                                .font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
+                            let o = v.origineTexte(partagee: partagee)
+                            if !o.isEmpty { Text(o).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2) }
+                        }
+                        Spacer()
+                        Button("Restaurer") { aRestaurer = v }.buttonStyle(.pwaContour).controlSize(.small)
+                    }
+                }
+                Section {} footer: {
+                    Text("Une version est gardée avant chaque séance de modification. Elles restent sur cet appareil.")
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(Color.Contrat.amb)
+            .navigationTitle("Versions précédentes")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
+            .confirmationDialog("Restaurer cette version ?", isPresented: Binding(get: { aRestaurer != nil }, set: { if !$0 { aRestaurer = nil } }),
+                                titleVisibility: .visible) {
+                Button("Restaurer") {
+                    ed.enregistrer()
+                    if let v = aRestaurer, let a = bibliotheque.restaurer(version: v) { ed.remplacer(a) }
+                    fermer()
+                }
+                Button("Annuler", role: .cancel) {}
+            } message: { Text("La version actuelle sera remplacée, et gardée à son tour.") }
+        }
+    }
+}

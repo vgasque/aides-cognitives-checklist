@@ -31,6 +31,8 @@ public final class EditeurAide {
     private var derniereCle: String?
     private var derniereT = Date.distantPast
     private var attente: Task<Void, Never>?
+    /// L'aide a été supprimée depuis l'éditeur : plus rien n'est écrit (une frappe en attente la ferait revenir).
+    private var clos = false
 
     public static let pauseFrappe: Duration = .milliseconds(420)
     public static let regroupement: TimeInterval = 1.5
@@ -96,6 +98,7 @@ public final class EditeurAide {
     @discardableResult
     public func enregistrer() -> Bool {
         attente?.cancel(); attente = nil
+        guard !clos else { return true }
         guard brouillon != dernierEcrit else {
             if etat == .aEnregistrer { etat = .enregistre }
             return true
@@ -118,6 +121,12 @@ public final class EditeurAide {
     public func fermer() -> Bool {
         let ok = enregistrer()
         return ok || (neuve && bibliotheque.aide(brouillon.id) == nil)
+    }
+
+    /// Supprimée depuis l'éditeur : ce qui attend n'est jamais écrit.
+    public func abandonner() {
+        attente?.cancel(); attente = nil
+        clos = true
     }
 
     private func planifier(maintenant: Bool) {

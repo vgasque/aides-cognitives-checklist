@@ -268,8 +268,11 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     public mutating func allerA(_ bloc: String, aide: Aide, t: Date) -> Bool {
         guard let b = aide.bloc(bloc), b.nature != .revue, passageCourant?.bloc != bloc else { return false }
         // Une complication rejointe par son aperçu s'ouvre comme par la touche ⚡ : le passage interrompu est gardé
-        // et « Reprendre » y ramène (décision de l'auteur, 27/12/2026 — les deux apps).
-        if aide.excursions.contains(where: { $0.cible == bloc }) { return ouvrirComplication(bloc, aide: aide, t: t) }
+        // et « Reprendre » y ramène (A1538, les deux apps). Une SUITE DIRECTE du bloc en cours (`blkSucc` : son suivant,
+        // les réponses d'une décision) reste une avancée ordinaire, même listée aussi en complication (`peekEstCx`).
+        let ici = passageCourant.flatMap { aide.bloc($0.bloc) }
+        let suites: [String] = ici.map { $0.nature == .decision ? ($0.options ?? []).compactMap(\.cible) : ($0.suivant.map { [$0] } ?? []) } ?? []
+        if aide.excursions.contains(where: { $0.cible == bloc }) && !suites.contains(bloc) { return ouvrirComplication(bloc, aide: aide, t: t) }
         aller(bloc, aide: aide, t: t)
         return true
     }

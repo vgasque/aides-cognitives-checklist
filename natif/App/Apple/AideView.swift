@@ -23,6 +23,7 @@ struct AideView: View {
     @State private var nomCollection = ""
     @State private var refus: String?
     @State private var largeur: CGFloat = 0
+    @State private var aEditer: Aide?
     /// Dès 1 000 pt (iPad couché, grand iPad debout), l'entrée a déjà ses trois colonnes, comme la PWA : Parcours,
     /// l'aide, « Prêts pour la session ». Le Parcours et les repères quittent alors la colonne du milieu.
     private var troisColonnes: Bool { largeur >= 1000 }
@@ -220,9 +221,13 @@ struct AideView: View {
                 .accessibilityLabel("Tout voir — Liste, Page, Schéma")
             }
             ToolbarItem(placement: .primaryAction) {
-                // Le menu ⋯ d'avant la session (A964, A1120) : ce qu'on fait de l'aide. « Modifier » et « Exporter… »
-                // viendront avec l'éditeur (lot 4) ; « Partager » ne vaut qu'en session.
+                // Le menu ⋯ d'avant la session (A964, A1120) : ce qu'on fait de l'aide. « Modifier » en tête ; « Exporter… »
+                // vient avec le lot 7 ; « Partager » ne vaut qu'en session.
                 Menu {
+                    Button("Modifier", systemImage: "pencil") { aEditer = aide }
+                        .disabled(vive != nil)
+                    Button("Dupliquer", systemImage: "plus.square.on.square") { aEditer = bibliotheque.dupliquer(aide.id) }
+                    Divider()
                     Button(bibliotheque.estEpingle(aide.id) ? "Retirer de l'accès direct" : "Mettre en accès direct",
                            systemImage: bibliotheque.estEpingle(aide.id) ? "star.slash" : "star") {
                         refus = bibliotheque.basculerEpingle(aide.id)
@@ -241,6 +246,7 @@ struct AideView: View {
         }
         .modifier(ConfirmationSuppression(ids: [aide.id], presente: $aSupprimer, apres: { fermer() }))
         .sheet(item: $nouvelleTache) { t in FeuilleTache(tache: t, neuve: true) }
+        .modifier(PresenterEditeur(aide: $aEditer))
         .alert("Accès direct", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(refus ?? "") }

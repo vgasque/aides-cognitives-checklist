@@ -169,4 +169,16 @@ struct GuideTests {
         let repris = s.reprendre(aide: ana, t: t0)
         #expect(repris && s.passageCourant?.bloc == ici && s.retours.isEmpty)
     }
+
+    /// … sauf quand ce bloc est une suite directe du bloc en cours (`peekEstCx`) : une avancée ordinaire, sans « Reprendre ».
+    @Test func allerASuiteDirecteResteUneAvancee() throws {
+        var ana = try #require(Exemples.aides().first { $0.commun.code == "ANA" })
+        let t0 = Date(timeIntervalSince1970: 1_000_000)
+        var s = Session(aide: ana, debut: t0)
+        let ici = s.passageCourant!.bloc
+        let cx = ana.excursions[0].cible
+        ana.modifierBloc(ici) { $0.suivant = cx }
+        let alle = s.allerA(cx, aide: ana, t: t0)
+        #expect(alle && s.passageCourant?.bloc == cx && s.retours.isEmpty)
+    }
 }

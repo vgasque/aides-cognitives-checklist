@@ -5,7 +5,7 @@ import AidesBibliotheque
 /// LA BIBLIOTHÈQUE (A1009, A1072, A1147), au dessin de la PWA : le grand titre et son compte, la recherche, les puces
 /// de filtre (« À traiter », le tri, le type, la catégorie — un filtre est toujours DIT), la liste en une carte, puis
 /// « Gérer les catégories » et « Collections ». « Sélectionner » range, met en collection ou supprime plusieurs
-/// éléments d'un coup (A170). « Créer » viendra avec l'éditeur (lot 4).
+/// éléments d'un coup (A170). « ＋ Créer » ouvre l'éditeur, la catégorie filtrée déjà posée (A725).
 struct BibliothequeView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @State private var filtre = Filtre()
@@ -17,6 +17,7 @@ struct BibliothequeView: View {
     @State private var nouvelleCollection = false
     @State private var nomCollection = ""
     @State private var refus: String?
+    @State private var neuve: Aide?
 
     var body: some View {
         @Bindable var b = bibliotheque
@@ -70,6 +71,9 @@ struct BibliothequeView: View {
             .safeAreaInset(edge: .top, spacing: 0) {
                 HStack {
                     Spacer()
+                    if !enSelection {
+                        BoutonCreer { neuve = .neuve(categorie: filtre.categorie.flatMap { $0.isEmpty ? nil : $0 }) }
+                    }
                     Button(enSelection ? "OK" : "Sélectionner") {
                         withAnimation(.snappy) { enSelection.toggle(); selection = [] }
                     }
@@ -87,6 +91,7 @@ struct BibliothequeView: View {
             .toolbar(enSelection ? .hidden : .automatic, for: .tabBar)
             #endif
             .sheet(isPresented: $gererCategories) { CategoriesView() }
+            .modifier(PresenterEditeur(aide: $neuve))
             .modifier(ConfirmationSuppression(ids: Array(selection), presente: $aSupprimer) { selection = [] })
             .alert("Nouvelle collection", isPresented: $nouvelleCollection) {
                 TextField("Nom", text: $nomCollection)

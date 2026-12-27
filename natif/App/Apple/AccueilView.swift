@@ -5,10 +5,12 @@ import AidesMoteur
 
 /// L'ACCUEIL, un lanceur (A606, A911) — direction A (A1535), au dessin de la PWA : le grand titre, la recherche en tête
 /// (A988), l'Accès direct en tuiles (A1128), les sessions en cours, les collections gardées en tête, les récents, puis
-/// la rangée « Sessions » (historique). Aucun bandeau (A908). « Créer » et « Importer » viendront avec l'éditeur (lot 4).
+/// la rangée « Sessions » (historique). Aucun bandeau (A908). « ＋ Créer » à droite du titre ouvre l'éditeur (lot 4) ;
+/// « Importer » vient avec le lot 7.
 struct AccueilView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @State private var requete = ""
+    @State private var neuve: Aide?
 
     var body: some View {
         NavigationStack {
@@ -21,9 +23,13 @@ struct AccueilView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
                     // Pendant une recherche, le titre dit « Recherche » (`srchTitre`, A1132).
-                    Text(cherche ? "Recherche" : "Accueil").font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
-                        .foregroundStyle(Color.Contrat.ink)
-                        .padding(.top, 8)
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(cherche ? "Recherche" : "Accueil").font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
+                            .foregroundStyle(Color.Contrat.ink)
+                        Spacer(minLength: 8)
+                        BoutonCreer { neuve = .neuve() }
+                    }
+                    .padding(.top, 8)
                     ChampRecherche(texte: $requete)
                     if !bibliotheque.illisibles.isEmpty {
                         // Un fichier n'a pas pu être relu : il est gardé à part, jamais remplacé — l'app le dit (seule
@@ -91,6 +97,7 @@ struct AccueilView: View {
             #if os(iOS)
             .toolbar(.hidden, for: .navigationBar)
             #endif
+            .modifier(PresenterEditeur(aide: $neuve))
         }
     }
 

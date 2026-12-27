@@ -98,3 +98,6 @@ réponse : aucun passage interrompu n'était gardé et « Reprendre » manquait.
 de l'auteur (« Corriger les deux apps »), `Session.allerA` passe désormais par `ouvrirComplication` pour une cible
 de complication : le bloc d'où l'on vient est gardé dans `retours`, « Reprendre » y ramène, l'heure est notée comme
 au toucher de la touche ⚡. Test du noyau : `allerAComplicationReprend`.
+
+Précision alignée sur la PWA (A1538, `peekEstCx`) : une suite directe du bloc en cours (son suivant, les réponses d'une
+décision) reste une avancée ordinaire, même quand l'aide la liste aussi en complication. Test : `allerASuiteDirecteResteUneAvancee`.
