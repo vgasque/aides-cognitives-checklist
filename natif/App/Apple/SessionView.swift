@@ -53,17 +53,18 @@ struct SessionView: View {
                         .padding(.bottom, 16)
                         .frame(maxWidth: 760)
                         .frame(maxWidth: .infinity)
+                        // A1218 : rapprocher deux doigts sur le bloc ouvre « Tout voir ». Le geste est posé sur le CONTENU du
+                        // ScrollView, plus sur le ScrollView : posé dessus, il ne recevait rien (essai TestFlight, iPhone et
+                        // iPad), le défilement prenait les deux doigts. Seuil lu pendant le geste, une seule bascule.
+                        .contentShape(.rect)
+                        .simultaneousGesture(MagnifyGesture()
+                            .onChanged { v in
+                                if v.magnification < 0.8 && !pinceFait { pinceFait = true; toutVoir = true }
+                            }
+                            .onEnded { _ in pinceFait = false })
                     }
                     .background(Color.Contrat.amb)
                 }
-                // A1218 : rapprocher deux doigts sur le bloc ouvre « Tout voir ».
-                // Le seuil se lit PENDANT le geste : dans un ScrollView, le défilement peut annuler le pincer avant sa fin, et
-                // `onEnded` ne venait jamais (essai sur iPhone et iPad). Un pincer ne bascule qu'une fois.
-                .simultaneousGesture(MagnifyGesture()
-                    .onChanged { v in
-                        if v.magnification < 0.8 && !pinceFait { pinceFait = true; toutVoir = true }
-                    }
-                    .onEnded { _ in pinceFait = false })
                 .safeAreaInset(edge: .top, spacing: 0) {
                     // Direction A (A1535) : la tête de la PWA — ‹ · titre · ⋯, puis la capsule (durée, minuteurs, compteurs),
                     // puis le fil du parcours et le compte des étapes.

@@ -1,6 +1,7 @@
 import SwiftUI
 import AidesModele
 import AidesBibliotheque
+import AidesMoteur
 
 /// L'ACCUEIL, un lanceur (A606, A911) — direction A (A1535), au dessin de la PWA : le grand titre, la recherche en tête
 /// (A988), l'Accès direct en tuiles (A1128), les sessions en cours, les collections gardées en tête, les récents, puis
@@ -188,6 +189,23 @@ struct TuileElement: View {
                 Text(element.titre.isEmpty ? "Sans titre" : element.titre)
                     .font(.ui(Mesure.tItem, .semibold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
                     .lineLimit(3).multilineTextAlignment(.leading)
+            }
+            // Une session vive dit, sur sa tuile, l'échéance qui sonne : l'horloge commune sonne où que l'on soit, et sans
+            // ce mot on entendait une alarme sur l'accueil sans savoir laquelle (essai TestFlight). Sur la tuile, jamais en
+            // bandeau (A908) ; un glyphe et un mot, jamais la couleur seule (règle 8).
+            if case .aide(let a) = element, let s = bibliotheque.session(pour: a) {
+                let echus = a.minuteurs.filter { s.estEchu($0.id, aide: a) && !(s.minuteurs[$0.id]?.vu ?? false) }
+                ForEach(echus) { m in
+                    Text("△ " + (m.aEcheance.isEmpty ? (m.court ?? Libelle.parties(m.libelle).nom) + " · échu" : m.aEcheance))
+                        .font(.ui(Mesure.tBody, .heavy, relativeTo: .subheadline))
+                        .foregroundStyle(Color.Contrat.crit)
+                        .lineLimit(2).multilineTextAlignment(.leading)
+                }
+                HStack(spacing: 4) {
+                    Circle().fill(Color.Contrat.ok).frame(width: 6, height: 6).accessibilityHidden(true)
+                    Text(s.exercice ? "Exercice en cours" : "Session en cours")
+                        .font(.ui(Mesure.tMeta, .bold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ok)
+                }
             }
             Spacer(minLength: 0)
             VStack(alignment: .leading, spacing: 1) {
