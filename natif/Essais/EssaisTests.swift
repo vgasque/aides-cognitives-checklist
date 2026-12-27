@@ -166,6 +166,7 @@ final class EssaisTests: XCTestCase {
         fermerFeuille()
         try toucher("Fermer", exact: true)
         _ = try commande("Démarrer", exact: true)
+        if grandEcran { try retour(a: "Accueil") }   // sur iPad, la page d'une aide masque la barre des lieux
         try aller("Moi")
         try toucher("Données")
         try toucher("Sessions terminées")
@@ -609,9 +610,14 @@ final class EssaisTests: XCTestCase {
         try aller("Bibliothèque")
         let vide = app.buttons["Épingler en accès direct"].firstMatch
         let nAvant = app.buttons.matching(egal("Retirer de l’accès direct")).count
-        try toucher("Retirer de l’accès direct", exact: true)
+        let etoile = try commande("Retirer de l’accès direct", exact: true)
+        let place = etoile.frame
+        etoile.tap()
         try constater("l'étoile se vide") { vide.exists && self.app.buttons.matching(self.egal("Retirer de l’accès direct")).count == nAvant - 1 }
-        try toucher("Épingler en accès direct", exact: true)
+        // La même rangée : une autre étoile vide peut être celle d'un brouillon, qui ne s'épingle pas.
+        guard let meme = app.buttons.matching(egal("Épingler en accès direct")).allElementsBoundByIndex.first(where: { abs($0.frame.midY - place.midY) < 12 })
+        else { throw echec("l'étoile vidée n'est plus à sa place") }
+        meme.tap()
         try constater("l'étoile se remplit") { self.app.buttons.matching(self.egal("Retirer de l’accès direct")).count == nAvant }
     }
 
