@@ -628,14 +628,21 @@ struct FilView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 4) {
                         ForEach(Array(fil.unites.enumerated()), id: \.offset) { k, u in
-                            if k > 0 { Rectangle().fill(Color.Contrat.lineStrong).frame(width: 8, height: 2) }
-                            unite(u).id(k)
+                            if !estReprise(u) {
+                                if k > 0 { Rectangle().fill(Color.Contrat.lineStrong).frame(width: 8, height: 2) }
+                                unite(u).id(k)
+                            }
                         }
                     }
                     .padding(.horizontal, 2)
                 }
                 .onAppear { defiler.scrollTo(icite, anchor: .center) }
                 .onChange(of: fil) { _, _ in withAnimation { defiler.scrollTo(icite, anchor: .center) } }
+            }
+            // « Reprendre » hors du défilement, toujours entier : au bout du fil il était coupé net (« Repre ») contre
+            // « 5/12 étapes » (capture iPhone, complication de l'Anaphylaxie).
+            ForEach(Array(fil.unites.enumerated()).filter { estReprise($0.element) }, id: \.offset) { _, u in
+                unite(u).fixedSize()
             }
             if !compte.isEmpty {
                 Text(compte).font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
@@ -654,6 +661,8 @@ struct FilView: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Parcours")
     }
+
+    private func estReprise(_ u: Fil.Unite) -> Bool { if case .reprise = u { return true } else { return false } }
 
     private var icite: Int { fil.unites.firstIndex { if case .ici = $0 { return true } else { return false } } ?? 0 }
 

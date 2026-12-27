@@ -130,7 +130,10 @@ private struct Borne: Layout {
         guard let v = subviews.first else { return .zero }
         let ideal = v.sizeThatFits(.unspecified)
         let w = min(ideal.width, max, proposal.width ?? .infinity)
-        return CGSize(width: w, height: v.sizeThatFits(ProposedViewSize(width: w, height: nil)).height)
+        // La largeur que le texte prend vraiment une fois passé à la ligne (« Chocs / délivrés » ≈ 50 pt), pas la borne :
+        // sinon la tuile gardait 72 pt et « Chocs délivrés » partait dans le « +n » de l'ACR (capture iPhone).
+        let s = v.sizeThatFits(ProposedViewSize(width: w, height: nil))
+        return CGSize(width: Swift.min(w, s.width), height: s.height)
     }
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         subviews.first?.place(at: bounds.origin, anchor: .topLeading,

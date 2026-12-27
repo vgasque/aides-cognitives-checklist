@@ -20,7 +20,8 @@ struct AccueilView: View {
             let cherche = !requete.trimmingCharacters(in: .whitespaces).isEmpty
             ScrollView {
                 VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
-                    Text("Accueil").font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
+                    // Pendant une recherche, le titre dit « Recherche » (`srchTitre`, A1132).
+                    Text(cherche ? "Recherche" : "Accueil").font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
                         .foregroundStyle(Color.Contrat.ink)
                         .padding(.top, 8)
                     ChampRecherche(texte: $requete)
@@ -150,7 +151,8 @@ struct ChampRecherche: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass").font(.system(size: 16, weight: .semibold)).foregroundStyle(Color.Contrat.ink2)
-            TextField(invite, text: $texte)
+            // L'invite au gris de la PWA (`--ink-2`), plus le gris pâle du système.
+            TextField(text: $texte, prompt: Text(invite).foregroundStyle(Color.Contrat.ink2)) { Text(invite) }
                 .font(.ui(16, .medium))
                 .foregroundStyle(Color.Contrat.ink)
                 .submitLabel(.search)
