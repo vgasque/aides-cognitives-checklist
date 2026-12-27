@@ -413,6 +413,19 @@ final class EssaisTests: XCTestCase {
         _ = try commande("Démarrer", exact: true)
     }
 
+    /// Le menu ⋯ d'avant la session : une aide quitte l'accès direct et y revient sans passer par la bibliothèque.
+    func testMenuDeLAide() throws {
+        try ouvrirHorsSession(Aide.ana)
+        try toucher("Plus d'actions")
+        try entree("Retirer de l'accès direct")
+        try toucher("Plus d'actions")
+        try constater("l'aide n'est plus en accès direct") { self.present("Mettre en accès direct") }
+        try entree("Mettre en accès direct")
+        try toucher("Plus d'actions")
+        try constater("l'aide est de nouveau en accès direct") { self.present("Retirer de l'accès direct") }
+        try constater("le menu porte « Supprimer… »") { self.present("Supprimer…") }
+    }
+
     func testLeTableauNeCollePas() throws {
         try ouvrirHorsSession(Aide.ana)
         try toucher("Le tableau ne colle pas")
