@@ -51,6 +51,23 @@ struct NoticeAlarmes: View {
     }
 }
 
+/// La même ligne, hors de l'écran de session : dès qu'une session vive a un minuteur en marche.
+struct NoticeAlarmesHorsSession: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    var body: some View {
+        if let p = EtatAlarmes.partage.probleme,
+           bibliotheque.sessions.values.contains(where: { $0.minuteurs.values.contains(where: { $0.enMarche }) }) {
+            Text(NoticeAlarmes.mot(p))
+                .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
+                .foregroundStyle(Color.Contrat.warn)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 10).padding(.vertical, 6)
+                .background(Color.Contrat.warnSoft, in: .rect(cornerRadius: Mesure.r1))
+                .padding(.horizontal, 12).padding(.vertical, 4)
+        }
+    }
+}
+
 extension NoticeAlarmes {
     static func mot(_ p: EtatAlarmes.Probleme) -> String {
         switch p {
