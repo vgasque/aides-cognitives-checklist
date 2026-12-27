@@ -632,7 +632,10 @@ final class EssaisTests: XCTestCase {
         try toucher("Catégorie", exact: true)
         try toucher("Sans catégorie")
         try constater("la catégorie filtre") { !self.present(Aide.acr) }
-        try toucher("Retirer les filtres")
+        try constater("l'aide sans catégorie reste") { self.present(Aide.ana) }
+        // La liste n'est pas vide : la puce elle-même rend toutes les catégories.
+        try toucher("Sans catégorie", exact: true)
+        try toucher("Toutes les catégories")
         try constater("tout est revenu") { self.present(Aide.acr) }
     }
 
@@ -674,9 +677,13 @@ final class EssaisTests: XCTestCase {
         try aller("Suivi")
         try constater("la tâche est dans « Suivi », avec sa date") { self.present(texte) && self.present("avant le") }
         try toucher("Modifier la tâche", exact: true)
-        guard corps.waitForExistence(timeout: 5) else { throw echec("le crayon n'ouvre pas la tâche") }
-        corps.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
-        corps.typeText(suite)
+        // Rempli, le champ ne dit plus son invite : on le retrouve à ce qu'il contient.
+        let rempli = app.descendants(matching: .any).matching(NSPredicate(
+            format: "elementType IN %@ AND value BEGINSWITH %@",
+            [XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue], texte)).firstMatch
+        guard rempli.waitForExistence(timeout: 5) else { throw echec("le crayon n'ouvre pas la tâche") }
+        rempli.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        rempli.typeText(suite)
         try toucher("Enregistrer", exact: true)
         try constater("la tâche est modifiée") { self.present(texte + suite) }
         try toucher("Marquer comme fait", exact: true)
