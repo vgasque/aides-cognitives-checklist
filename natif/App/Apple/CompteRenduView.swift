@@ -95,8 +95,11 @@ struct PageCompteRendu: View {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(Array(r.etapes.enumerated()), id: \.offset) { _, e in
                         // « faire :: attendu » se lit « faire → attendu » (stepCR) : jamais le séparateur brut.
-                        let cr = Etape.challengeReponse(e.texte)
-                        Text("\(Text(e.bloc + " — ").foregroundStyle(Color.Contrat.ink2))\(Text(Markdown.attribue(cr.challenge)))\(Text(cr.reponse.map { " → " + $0 } ?? "").foregroundStyle(Color.Contrat.ink2))").font(.ui(Mesure.tItem, .medium, relativeTo: .callout))
+                        // Le préfixe v3 (« ⚠ », « △ ») devient le mot du registre : pas d'emoji de couleur, comme la PWA.
+                        let niv = Etape.niveau(e.texte)
+                        let cr = Etape.challengeReponse(Etape.sansPrefixe(e.texte))
+                        let mot = niv == .critique ? "Critique · " : (niv == .vigilance ? "Vigilance · " : "")
+                        Text("\(Text(e.bloc + " — ").foregroundStyle(Color.Contrat.ink2))\(Text(mot).fontWeight(.heavy).foregroundStyle(papier ? Color.black : niv.teinte))\(Text(Markdown.attribue(cr.challenge)))\(Text(cr.reponse.map { " → " + $0 } ?? "").foregroundStyle(Color.Contrat.ink2))").font(.ui(Mesure.tItem, .medium, relativeTo: .callout))
                     }
                 }
             }

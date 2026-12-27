@@ -235,7 +235,8 @@ struct CarteCycle: View {
                             Label(mot.isEmpty ? "Cycle suivant" : mot, systemImage: "checkmark")
                                 .font(.ui(Mesure.tStep, .heavy, relativeTo: .title3))
                                 .foregroundStyle(Color.Contrat.onPrimary)
-                                .lineLimit(1).minimumScaleFactor(0.75)
+                                .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.85)
+                                .padding(.horizontal, 8)
                                 .frame(maxWidth: .infinity, minHeight: 56)
                                 .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
                         }
@@ -260,6 +261,8 @@ struct BoutonMetronome: View {
     let minuteur: String
     let bpm: Int
     let actif: Bool
+    /// Dans la tête de la colonne de l'iPad : « ○ 110 » seul, comme la PWA (A1221) ; le mot partait sur deux lignes.
+    var compact = false
     @State private var marche = false
 
     var body: some View {
@@ -272,11 +275,15 @@ struct BoutonMetronome: View {
                     .background(Circle().fill(marche ? Color.Contrat.ok : Color.clear))
                     .frame(width: 12, height: 12)
                     .symbolEffect(.pulse, isActive: marche && actif)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Métronome").font(.ui(Mesure.tMeta, .semibold))
-                    Text("\(bpm)").font(.mono(Mesure.tBody, .bold))
+                if compact {
+                    Text("\(bpm)").font(.mono(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink)
+                } else {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("Métronome").font(.ui(Mesure.tMeta, .semibold))
+                        Text("\(bpm)").font(.mono(Mesure.tBody, .bold))
+                    }
+                    .foregroundStyle(Color.Contrat.ink)
                 }
-                .foregroundStyle(Color.Contrat.ink)
             }
             .padding(.horizontal, 12)
             .frame(minHeight: 44)
@@ -419,6 +426,8 @@ struct JournalConduite: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide
     let session: Session
+    /// Dans la colonne de l'iPad : l'heure au-dessus du libellé, « Retirer » en icône — le libellé passait sur trois lignes.
+    var compact = false
     @State private var aNommer: Evenement?
     @State private var nom = ""
 
@@ -436,14 +445,14 @@ struct JournalConduite: View {
                                 Text(Quai.heure(e.t)).font(.mono(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
                                 Text("T+" + mmss(e.t.timeIntervalSince(session.debut))).font(.mono(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
                             }
-                            .frame(width: 88, alignment: .leading)
+                            .frame(width: compact ? 64 : 88, alignment: .leading)
                             // Toucher le libellé le nomme (le nom donné à la main reste sur l'appareil, règle 15).
                             Button {
                                 nom = e.libelle ?? ""
                                 aNommer = e
                             } label: {
                                 Text(e.libelle ?? CompteRendu.libelle(e, aide: aide) ?? "Heure notée")
-                                    .font(.ui(Mesure.tItem, cycle ? .heavy : .medium)).foregroundStyle(Color.Contrat.ink)
+                                    .font(.ui(compact ? Mesure.tBody : Mesure.tItem, cycle ? .heavy : .medium)).foregroundStyle(Color.Contrat.ink)
                                     .multilineTextAlignment(.leading)
                                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                                     .contentShape(.rect)
@@ -453,15 +462,19 @@ struct JournalConduite: View {
                             Button {
                                 bibliotheque.modifier(aide) { $0.annuler(e.id, aide: aide, t: .now) }
                             } label: {
-                                Text("Retirer").font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink)
-                                    .padding(.horizontal, 14).frame(minHeight: 40)
+                                Group {
+                                    if compact { Image(systemName: "arrow.uturn.backward").font(.system(size: 14, weight: .bold)) }
+                                    else { Text("Retirer").font(.ui(Mesure.tBody, .bold)) }
+                                }
+                                .foregroundStyle(Color.Contrat.ink)
+                                    .padding(.horizontal, compact ? 0 : 14).frame(minWidth: compact ? 40 : nil, minHeight: 40)
                                     .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
                                     .overlay(RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.ctlLine, lineWidth: 1))
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel("Retirer — \(Quai.heure(e.t))")
                         }
-                        .padding(.horizontal, 14).padding(.vertical, 6)
+                        .padding(.horizontal, compact ? 10 : 14).padding(.vertical, 6)
                     }
                 }
                 .carte()

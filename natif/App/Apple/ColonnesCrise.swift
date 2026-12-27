@@ -48,7 +48,7 @@ struct ColonneConduite: View {
                         Text("Conduite").font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink)
                         Spacer(minLength: 0)
                         if let cy = Conduite.cycle(aide), let bpm = cy.metronome {
-                            BoutonMetronome(minuteur: cy.id, bpm: bpm, actif: session.minuteurs[cy.id]?.enMarche == true)
+                            BoutonMetronome(minuteur: cy.id, bpm: bpm, actif: session.minuteurs[cy.id]?.enMarche == true, compact: true)
                         }
                         Button(action: pleinEcran) {
                             Label("Plein écran", systemImage: "arrow.up.left.and.arrow.down.right")
@@ -64,7 +64,7 @@ struct ColonneConduite: View {
                     ForEach(aide.compteurs) { c in
                         RangeeGeste(aide: aide, session: session, compteur: c, maintenant: ctx.date, enLigne: true)
                     }
-                    JournalConduite(aide: aide, session: session)
+                    JournalConduite(aide: aide, session: session, compact: true)
                     ConduiteSuite(aide: aide, session: session)
                 }
                 .padding(14)

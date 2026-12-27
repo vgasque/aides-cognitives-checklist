@@ -71,3 +71,10 @@ L'entrée d'une aide en trois colonnes reste à faire.
 déroule après le démarrage », un toucher ouvre « Tout voir »), au milieu l'aide sans sa carte Parcours ni ses repères,
 à droite « Prêts pour la session » (le chrono de session au démarrage, chaque minuteur à lancer) puis les repères
 posologiques (`ColonnePrets`).
+
+**Rectificatif (planches en trois colonnes).** La capsule garde d'abord les minuteurs (le cycle de RCP est vital), puis
+les compteurs, dont le nom passe sur deux lignes à 12 pt dans 88 pt. Le bouton du cycle passe sur deux lignes plutôt
+que d'être coupé. Dans la colonne de l'iPad, le métronome n'écrit que « ○ 110 » et le journal met « Retirer » en icône.
+Le compte rendu écrit « Critique · » au lieu de l'emoji ⚠. Le pied de l'entrée s'aligne sur la colonne du milieu.
+L'autorisation des notifications se demande au lancement de l'app, plus au démarrage d'une aide : sa feuille système
+tombait par-dessus la session (règle 11).

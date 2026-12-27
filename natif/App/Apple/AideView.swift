@@ -193,6 +193,9 @@ struct AideView: View {
             .frame(maxWidth: 760)
             .frame(maxWidth: .infinity)
             .background(Color.Contrat.amb.ignoresSafeArea(edges: .bottom))
+            // En trois colonnes, le pied s'aligne sur la colonne du milieu (il débordait sous les colonnes latérales).
+            .padding(.leading, troisColonnes ? 280 : 0)
+            .padding(.trailing, troisColonnes ? 300 : 0)
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -250,7 +253,6 @@ struct AideView: View {
         if bibliotheque.session(pour: aide) == nil { _ = bibliotheque.demarrer(aide, exercice: exercice) }
         guide = g
         enSession = true
-        Task { await Alarmes.demander() }
     }
 
     /// « Urgences · adulte · ANA » (`.read-meta`, première ligne).
