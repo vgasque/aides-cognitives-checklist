@@ -233,6 +233,38 @@ struct EditeurAideTests {
         #expect(b.versions(de: a.id).count == 2)
     }
 
+    /// Le parcours du simulateur : « Appeler le renfort », Entrée (liaison réécrite deux fois), « P » encore tapé dans
+    /// l'ancien champ, puis « Poser une voie » dans le neuf — deux étapes, pas trois, et rien de perdu.
+    @Test func unRetourNeCoupeQuUneFois() {
+        let b = biblio()
+        let e = EditeurAide(Aide.vierge(), bibliotheque: b)
+        var bloc = ""
+        e.modifier(nil) { bloc = $0.ajouterBloc() }
+        let premier = e.brouillon.blocs.first { $0.id == bloc }!.items!.first!
+        let t0 = Date()
+        let creer: (inout Aide, [String]) -> String? = { a, l in
+            var r = 0, d: String?
+            for x in l { r += 1; d = a.ajouterEtape(bloc, r, x) }
+            return d
+        }
+        e.ecrireLigne(premier, "Appeler le renfort", cle: "e", t: t0, creer: creer)
+        let n1 = e.ecrireLigne(premier, "Appeler le renfort\n", cle: "e", t: t0.addingTimeInterval(1), creer: creer)
+        let n2 = e.ecrireLigne(premier, "Appeler le renfort\n", cle: "e", t: t0.addingTimeInterval(1.05), creer: creer)
+        let n3 = e.ecrireLigne(premier, "Appeler le renfort\nP", cle: "e", t: t0.addingTimeInterval(1.2), creer: creer)
+        #expect(n1 != nil && n1 == n2 && n2 == n3)
+        e.ecrireLigne(n1!, "Poser une voie", cle: "e", t: t0.addingTimeInterval(1.5), creer: creer)
+        // un écho tardif de l'ancien champ n'écrase pas ce qui a été tapé dans le neuf
+        e.ecrireLigne(premier, "Appeler le renfort\nP", cle: "e", t: t0.addingTimeInterval(1.6), creer: creer)
+        let ids = e.brouillon.blocs.first { $0.id == bloc }!.items!
+        #expect(ids.count == 2)
+        #expect(e.brouillon.item(ids[0])?.faire == "Appeler le renfort")
+        #expect(e.brouillon.item(ids[1])?.faire == "Poser une voie")
+        // passé le délai, un nouveau retour coupe de nouveau
+        let n4 = e.ecrireLigne(n1!, "Poser une voie\n", cle: "e", t: t0.addingTimeInterval(5), creer: { a, l in a.ajouterEtape(bloc, 2, l[0]) })
+        #expect(n4 != nil && n4 != n1)
+        #expect(e.brouillon.blocs.first { $0.id == bloc }!.items!.count == 3)
+    }
+
     @Test func frappeRegroupeeEtAnnulation() {
         let b = biblio()
         let e = EditeurAide(b.aides[0], bibliotheque: b)

@@ -86,19 +86,12 @@ struct LigneListe: View {
 
     private var texte: Binding<String> {
         Binding(get: { ed.brouillon.item(id)?.faire ?? "" }, set: { v in
-            guard v.contains(where: \.isNewline) else {
-                ed.modifier("l:" + id) { $0.modifierItem(id) { $0.faire = String(v.prefix(2000)) } }
-                return
+            // `ecrireLigne` : un retour ne coupe qu'une fois, la frappe arrivée en retard dans ce champ suit la coupe.
+            let neuf = ed.ecrireLigne(id, v, cle: "l:" + id) { a, lignes in
+                guard let k = a.items(de: liste).firstIndex(where: { $0.id == id }) else { return nil }
+                return a.inserer(liste, apres: k, lignes).last
             }
-            let parts = v.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map(String.init)
-            let reste = parts.count == 2 ? [parts[1]] : Aide.lignesCollees(parts.dropFirst().joined(separator: "\n"))
-            var neuf: String?
-            ed.modifier(nil) { a in
-                a.modifierItem(id) { $0.faire = parts[0] }
-                guard let k = a.items(de: liste).firstIndex(where: { $0.id == id }) else { return }
-                neuf = a.inserer(liste, apres: k, reste.isEmpty ? [""] : reste).last
-            }
-            if let neuf { focus.wrappedValue = neuf }
+            if let neuf, focus.wrappedValue != neuf { focus.wrappedValue = neuf }
         })
     }
 }
@@ -148,6 +141,7 @@ struct PageListes: View {
                     .onMove { de, vers in ed.modifier(nil) { $0.commun.sources.move(fromOffsets: de, toOffset: vers) } }
                     .onDelete { idx in ed.modifier(nil) { $0.commun.sources.remove(atOffsets: idx) } }
                     Button { ed.modifier(nil) { $0.commun.sources.append("") } } label: { Label("Ajouter une référence", systemImage: "plus") }
+                .foregroundStyle(Color.Contrat.act)
                         .foregroundStyle(Color.Contrat.act)
                 } header: { Text("Références") }
                 Section {
@@ -197,6 +191,7 @@ struct EditeurCriteres: View {
                     ed.modifier(nil) { nid = $0.ajouter(.criteres) }
                     focus = nid
                 } label: { Label("Ajouter un critère", systemImage: "plus") }
+                .foregroundStyle(Color.Contrat.act)
                 Button {
                     var nid = ""
                     ed.modifier(nil) { a in a.ajouterGroupe(.tous); nid = a.ajouter(.criteres) }
@@ -338,10 +333,11 @@ struct EditeurParcours: View {
             }
             Section {
                 Button { ed.modifier(nil) { $0.ajouterBloc(.faire) } } label: { Label("Bloc d’étapes", systemImage: "plus") }
+                    .foregroundStyle(Color.Contrat.act)
                 Button { ed.modifier(nil) { $0.ajouterBloc(.decision) } } label: { Label("Décision", systemImage: "arrow.triangle.branch") }
+                    .foregroundStyle(Color.Contrat.act)
             } header: { Text("Ajouter") }
         }
-        .foregroundStyle(Color.Contrat.act)
     }
 }
 
@@ -420,6 +416,7 @@ struct EditeurOutils: View {
                     Button("Minuteur (compte à rebours)", systemImage: "timer") { ouvrirNeuf(.cycle) }
                     Button("Chronomètre", systemImage: "stopwatch") { ouvrirNeuf(.chronometre) }
                 } label: { Label("Ajouter un minuteur", systemImage: "plus") }
+                .foregroundStyle(Color.Contrat.act)
             } header: { Text("Minuteurs") }
             Section {
                 ForEach(a.compteurs) { c in
@@ -433,11 +430,11 @@ struct EditeurOutils: View {
                     ed.modifier(nil) { nid = $0.ajouterCompteur() }
                     compteur = IdFeuille(id: nid)
                 } label: { Label("Ajouter un compteur", systemImage: "plus") }
+                .foregroundStyle(Color.Contrat.act)
             } header: { Text("Compteurs") } footer: {
                 Text("Une étape lance un minuteur ou compte un geste depuis ses réglages. Supprimer un minuteur retire ce qui le lançait.")
             }
         }
-        .foregroundStyle(Color.Contrat.act)
         .sheet(item: $minuteur) { f in FeuilleMinuteur(ed: ed, id: f.id) }
         .sheet(item: $compteur) { f in FeuilleCompteur(ed: ed, id: f.id) }
     }
