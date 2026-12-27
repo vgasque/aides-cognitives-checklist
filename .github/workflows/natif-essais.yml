@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: natif-essais-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false   # un passage dure plus d'une heure : le suivant attend la fin, il ne l'efface pas
 
 jobs:
   inventaire:

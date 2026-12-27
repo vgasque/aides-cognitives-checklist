@@ -207,11 +207,11 @@ final class EssaisTests: XCTestCase {
 
     func testCompteurDeLaCapsule() throws {
         try demarrer(Aide.ana)
-        try toucher("Ajouter 1")
+        try toucher("Adrénaline IM (dose) : ", quai: true)
         try toucher("Conduite", quai: true)
         try constater("la dose est au journal") { self.present("n° 1") }
         try toucher("Aide", exact: true)
-        try commande("Adrénaline IM (dose)", quai: true).press(forDuration: 1.2)
+        try commande("Adrénaline IM (dose) : ", quai: true).press(forDuration: 1.2)
         try entree("Retirer 1")
         try toucher("Conduite", quai: true)
         try constater("la dose est retirée") { !self.present("n° 1") }
@@ -505,24 +505,26 @@ final class EssaisTests: XCTestCase {
         return Echec(description: quoi)
     }
 
-    private func contient(_ mot: String) -> NSPredicate { NSPredicate(format: "label CONTAINS %@", mot) }
-    private func egal(_ mot: String) -> NSPredicate { NSPredicate(format: "label == %@", mot) }
+    /// Un texte mis en capitales par le style peut se dire en capitales : les deux formes sont le même mot.
+    private func contient(_ mot: String) -> NSPredicate { NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", mot, mot.uppercased()) }
+    /// Une touche faite d'une icône et d'un mot se dit parfois « icône, mot ».
+    private func egal(_ mot: String) -> NSPredicate { NSPredicate(format: "label == %@ OR label ENDSWITH %@", mot, ", " + mot) }
 
     private func present(_ mot: String) -> Bool {
         app.descendants(matching: .any).matching(contient(mot)).firstMatch.exists
     }
 
-    /// Le haut de ce qui couvre la page en bas d'une session : le système dit « touchable » ce qui est caché dessous.
-    private func basDeLaPage() -> CGFloat {
-        let bas = ["Horodater", "Ajouter 1"].compactMap { m -> CGFloat? in
-            let e = app.buttons.matching(contient(m)).firstMatch
-            return e.exists && !e.frame.isEmpty ? e.frame.minY : nil
-        }
-        return (bas.min() ?? .infinity) - 12
+    /// Ce qui reste de la page entre la tête de la session (jusqu'au fil) et ses touches : le système dit « touchable »
+    /// ce qui est caché dessous.
+    private func cadreDeLaPage() -> (haut: CGFloat, bas: CGFloat) {
+        let touches = app.buttons.matching(contient("Horodater")).firstMatch
+        let fil = app.buttons.matching(egal("Tout voir")).firstMatch
+        return (fil.exists && !fil.frame.isEmpty ? fil.frame.maxY : 0,
+                touches.exists && !touches.frame.isEmpty ? touches.frame.minY - 12 : .infinity)
     }
 
     private func visible(_ mot: String, exact: Bool = false, dansLaPage: Bool = false) -> XCUIElement? {
-        let bas = dansLaPage ? basDeLaPage() : .infinity
+        let page = dansLaPage ? cadreDeLaPage() : (haut: 0, bas: .infinity)
         // Une seule lecture de l'écran, puis l'ordre de préférence : lire chaque nature à part prenait des minutes.
         let trouves = app.descendants(matching: .any)
             .matching(NSCompoundPredicate(andPredicateWithSubpredicates: [
@@ -531,7 +533,7 @@ final class EssaisTests: XCTestCase {
         guard !trouves.isEmpty else { return nil }
         let rangs = trouves.map { e in Self.natures.firstIndex(of: e.elementType) ?? Self.natures.count }
         for rang in Self.natures.indices {
-            for (e, r) in zip(trouves, rangs).reversed() where r == rang && e.exists && e.frame.midY < bas && e.isHittable { return e }
+            for (e, r) in zip(trouves, rangs).reversed() where r == rang && e.exists && e.frame.midY > page.haut && e.frame.midY < page.bas && e.isHittable { return e }
         }
         return nil
     }
@@ -565,9 +567,9 @@ final class EssaisTests: XCTestCase {
         Thread.sleep(forTimeInterval: 0.6)
     }
 
-    /// Les commandes de la capsule et des feuilles ne sont pas « dans la page ».
+    /// Les commandes de la tête, de la capsule et des feuilles ne sont pas « dans la page ».
     private static func estDansLaPage(_ mot: String) -> Bool {
-        !["Ajouter", "Vu", "Terminer", "Poursuivre", "Remettre", "Retirer", "Plus", "Nouvelle revue", "Garder"].contains { mot.hasPrefix($0) }
+        !["Accueil", "Aide", "Suite", "Tout voir", "Exercice guidé", "Suivant", "Passer", "Quitter", "Vu", "Terminer", "Poursuivre", "Remettre", "Retirer", "Plus", "Nouvelle revue", "Garder"].contains { mot.hasPrefix($0) }
     }
 
     /// Une entrée du menu ouvert. Dans une session, le système la dit « non touchable » bien qu'elle soit devant : on
@@ -605,7 +607,7 @@ final class EssaisTests: XCTestCase {
     }
 
     /// Le haut de l'écran d'une aide : « Tout voir », plus bas, n'existe pas tant qu'on n'a pas défilé.
-    private var aideOuverte: Bool { present("Quand l'utiliser") }
+    private var aideOuverte: Bool { present("Quand l’utiliser") }
 
     private func coche(_ mot: String) -> Bool { app.buttons.matching(contient(mot)).firstMatch.isSelected }
 

@@ -603,32 +603,42 @@ struct NoeudSchema: View {
 struct FilView: View {
     let fil: Fil
     let regarde: Apercu?
+    /// « 3/12 étapes » (`.ovp-n`), à droite du fil.
+    var compte: String = ""
     let apercu: (Apercu) -> Void
     let ici: () -> Void
     let reprendre: () -> Void
     let toutVoir: () -> Void
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             ScrollViewReader { defiler in
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 4) {
                         ForEach(Array(fil.unites.enumerated()), id: \.offset) { k, u in
-                            if k > 0 { Rectangle().fill(.secondary.opacity(0.35)).frame(width: 8, height: 1.5) }
+                            if k > 0 { Rectangle().fill(Color.Contrat.lineStrong).frame(width: 8, height: 2) }
                             unite(u).id(k)
                         }
                     }
-                    .padding(.horizontal, 10)
+                    .padding(.horizontal, 2)
                 }
                 .onAppear { defiler.scrollTo(icite, anchor: .center) }
                 .onChange(of: fil) { _, _ in withAnimation { defiler.scrollTo(icite, anchor: .center) } }
             }
-            Button(action: toutVoir) { Image(systemName: "list.bullet.rectangle").font(.body.weight(.semibold)).frame(width: 40, height: 40) }
-                .buttonStyle(.glass)
-                .accessibilityLabel("Tout voir")
-                .padding(.trailing, 6)
+            if !compte.isEmpty {
+                Text(compte).font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+                    .lineLimit(1).fixedSize()
+                Rectangle().fill(Color.Contrat.line).frame(width: 1, height: 24)
+            }
+            Button(action: toutVoir) {
+                Image(systemName: "doc.text").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.Contrat.ink)
+                    .frame(width: 40, height: 40)
+                    .background(Color.Contrat.amb2, in: .rect(cornerRadius: Mesure.r2))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Tout voir")
         }
-        .frame(minHeight: 48)
+        .frame(minHeight: 44)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Parcours")
     }
@@ -683,31 +693,39 @@ struct FilView: View {
 
     private func nom(_ p: Fil.Pas) -> String { p.numero.map { "Bloc \($0)" } ?? "Complication" }
 
+    /// Une pastille du fil (`.fil-p`) : ICI pleine de bleu (32 pt, rayon 10), une suite en pointillé (36 pt), un bloc
+    /// fait en creux gris avec sa coche ; une décision est ronde, une complication porte l'éclair.
     private func pastille(_ p: Fil.Pas, etat: Etat, badge: String?, action: @escaping () -> Void) -> some View {
         let regardee = regarde?.bloc == p.bloc && regarde?.index == p.index
+        let rayon: CGFloat = p.decision ? 18 : (etat == .ici ? Mesure.r2 : Mesure.r1)
         return Button(action: action) {
             HStack(spacing: 2) {
                 if p.deja && etat == .suite { Image(systemName: "arrow.counterclockwise").font(.system(size: 9, weight: .bold)) }
-                if let n = p.numero { Text("\(n)").font(.subheadline.weight(.bold)).monospacedDigit() }
-                else { Image(systemName: "bolt.fill").font(.caption.weight(.bold)) }
+                if let n = p.numero { Text("\(n)").font(.ui(Mesure.tItem, .bold)).monospacedDigit() }
+                else { Image(systemName: "bolt.fill").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.Contrat.bolt) }
             }
-            .foregroundStyle(etat == .ici ? Color.white : (p.complication ? Color.red : Color.primary))
-            .frame(minWidth: 30, minHeight: 30)
+            .foregroundStyle(etat == .ici ? Color.Contrat.onPrimary : (etat == .suite || etat == .aFaire ? Color.Contrat.ink2 : Color.Contrat.ink))
+            .frame(minWidth: etat == .ici ? 32 : 36, minHeight: etat == .ici ? 32 : 36)
             .padding(.horizontal, 2)
             .background {
-                let forme = RoundedRectangle(cornerRadius: p.decision ? 7 : 15)
+                let forme = RoundedRectangle(cornerRadius: rayon)
                 switch etat {
-                case .ici: forme.fill(Color.blue)
-                case .fait: forme.fill(Color.secondary.opacity(0.14))
-                case .aFaire: forme.strokeBorder(Color.secondary, style: StrokeStyle(lineWidth: 1.5, dash: [3, 2]))
-                case .suite: forme.strokeBorder(Color.secondary.opacity(0.5), lineWidth: 1.2)
+                case .ici: forme.fill(Color.Contrat.act)
+                case .fait: forme.fill(Color.Contrat.amb2)
+                case .aFaire, .suite: forme.strokeBorder(Color.Contrat.lineStrong, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
                 }
             }
             .overlay(alignment: .topTrailing) {
-                if etat == .fait { Image(systemName: "checkmark.circle.fill").font(.system(size: 11)).foregroundStyle(.white, .green).offset(x: 4, y: -4) }
-                if let badge { Text(badge).font(.system(size: 9, weight: .bold)).padding(.horizontal, 3).background(.background, in: .capsule).offset(x: 6, y: -6) }
+                if etat == .fait {
+                    Image(systemName: "checkmark.circle.fill").font(.system(size: 11))
+                        .foregroundStyle(Color.Contrat.onPrimary, Color.Contrat.ok).offset(x: 4, y: -4)
+                }
+                if let badge {
+                    Text(badge).font(.ui(9, .bold)).padding(.horizontal, 3)
+                        .background(Color.Contrat.work, in: .capsule).offset(x: 6, y: -6)
+                }
             }
-            .overlay { if regardee { RoundedRectangle(cornerRadius: p.decision ? 9 : 17).strokeBorder(Color.accentColor, lineWidth: 2).padding(-3) } }
+            .overlay { if regardee { RoundedRectangle(cornerRadius: rayon + 2).strokeBorder(Color.Contrat.act, lineWidth: 2).padding(-3) } }
             .frame(minHeight: 44)
             .contentShape(.rect)
         }

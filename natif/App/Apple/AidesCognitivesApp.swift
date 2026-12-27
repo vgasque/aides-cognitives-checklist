@@ -7,11 +7,15 @@ struct AidesCognitivesApp: App {
     @State private var horloge = Horloge()
     @Environment(\.scenePhase) private var phase
 
+    /// Direction A (A1535) : les polices de la PWA, chargées avant le premier écran.
+    init() { Theme.enregistrerPolices() }
+
     var body: some Scene {
         WindowGroup {
             RacineView()
                 .environment(bibliotheque)
                 .environment(horloge)
+                .tint(Color.Contrat.act)
                 // Une seule horloge pour toutes les sessions vives : elle sonne où que l'on soit dans l'app.
                 .task { horloge.lancer(bibliotheque) }
         }

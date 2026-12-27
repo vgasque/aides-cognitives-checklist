@@ -28,3 +28,10 @@ extension Session {
         return ResteOuvert(critiques: crit, ou: ou, minuteurs: n)
     }
 }
+
+extension Session {
+    /// Le nombre d'heures notées par « Horodater » et non retirées (`tkKey` : « Horodater · n »).
+    public var horodatages: Int {
+        journal.filter { if case .libre = $0.ref { return $0.annuleLe == nil } else { return false } }.count
+    }
+}

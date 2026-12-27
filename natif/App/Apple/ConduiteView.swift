@@ -3,8 +3,9 @@ import AidesBibliotheque
 import AidesModele
 import AidesMoteur
 
-/// LA CONDUITE (A1176-A1182, A1204, A1216) : le cycle, une rangée par geste compté, le journal. Plein écran au
-/// téléphone ; « Cartes » ou « Frise » sur un grand écran, et « Lecture seule » pour un appareil posé.
+/// LA CONDUITE (A1176-A1182, A1204, A1216) : le cycle en grand, un geste par carte, le journal, le quai toujours là.
+/// Plein écran au téléphone ; « Cartes » ou « Frise » sur un grand écran, et « Lecture seule » pour un appareil posé.
+/// Direction A (A1535) : le dessin de la PWA — « ‹ Aide », le titre, « DURÉE », le fil et le métronome.
 ///
 /// Elle ne dit que la règle de l'aide appliquée aux passages et à l'horloge : aucun paramètre du patient, aucune
 /// suggestion. « RACS » se MAINTIENT (0,8 s) ; « Nouvel arrêt » reste un toucher.
@@ -13,6 +14,10 @@ struct ConduiteView: View {
     @Environment(\.dismiss) private var fermer
     @Environment(\.horizontalSizeClass) private var largeur
     let aideId: String
+    /// « Fin » du quai : la Conduite se ferme et l'écran de session demande « Terminer la session ? ».
+    var fin: () -> Void = {}
+    /// « Tout voir » depuis le fil.
+    var toutVoir: () -> Void = {}
     @State private var vue: Vue = .cartes
     @State private var lectureSeule = false
 
@@ -23,62 +28,120 @@ struct ConduiteView: View {
             NavigationStack {
                 TimelineView(.periodic(from: .now, by: 0.5)) { ctx in
                     ScrollView {
-                        VStack(alignment: .leading, spacing: 14) {
+                        VStack(alignment: .leading, spacing: 12) {
                             if vue == .frise {
                                 FriseConduite(aide: aide, session: s, maintenant: ctx.date)
                             } else {
                                 if let cy = Conduite.cycle(aide) {
                                     CarteCycle(aide: aide, session: s, minuteur: cy, maintenant: ctx.date)
                                 }
-                                ForEach(aide.compteurs) { c in
-                                    RangeeGeste(aide: aide, session: s, compteur: c, maintenant: ctx.date)
+                                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
+                                    ForEach(aide.compteurs) { c in
+                                        RangeeGeste(aide: aide, session: s, compteur: c, maintenant: ctx.date)
+                                    }
                                 }
                             }
                             JournalConduite(aide: aide, session: s)
+                            Text("Maintenir un minuteur : réarmer ou remettre à zéro")
+                                .font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+                                .padding(.horizontal, 4)
                         }
-                        .padding()
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 6)
                         .frame(maxWidth: 820)
                         .frame(maxWidth: .infinity)
                         .disabled(lectureSeule)
                     }
-                    .background(.background.secondary)
+                    .background(Color.Contrat.amb)
+                }
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    VStack(spacing: 8) {
+                        tete(aide, s)
+                        HStack(spacing: 8) {
+                            FilView(fil: Fil(session: s, aide: aide), regarde: nil,
+                                    apercu: { _ in fermer() }, ici: { fermer() },
+                                    reprendre: { bibliotheque.modifier(aide) { _ = $0.reprendre(aide: aide, t: .now) } },
+                                    toutVoir: { fermer(); toutVoir() })
+                            if let cy = Conduite.cycle(aide), let bpm = cy.metronome {
+                                BoutonMetronome(minuteur: cy.id, bpm: bpm, actif: s.minuteurs[cy.id]?.enMarche == true)
+                            }
+                        }
+                        .padding(.horizontal, 18)
+                        if largeur == .regular {
+                            HStack {
+                                Picker("Vue", selection: $vue) { ForEach(Vue.allCases, id: \.self) { Text($0.rawValue) } }
+                                    .pickerStyle(.segmented).frame(maxWidth: 260)
+                                Spacer()
+                                Toggle("Lecture seule", systemImage: lectureSeule ? "lock.fill" : "lock.open", isOn: $lectureSeule)
+                                    .toggleStyle(.button)
+                            }
+                            .padding(.horizontal, 18)
+                        }
+                    }
+                    .padding(.bottom, 4)
+                    .background(Color.Contrat.amb)
+                }
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    // Le quai reste là (A1216) : « Bloc n », en vert, ramène au bloc ; « Fin » demande la fin de session.
+                    Quai(aide: aide, session: s, conduite: .constant(false),
+                         confirmerFin: Binding(get: { false }, set: { if $0 { fermer(); fin() } }),
+                         toutVoir: .constant(false),
+                         numero: s.passageCourant.flatMap { Plan(aide).numero($0.bloc) },
+                         retour: { fermer() })
+                        .padding(.horizontal, 14)
+                        .padding(.bottom, 6)
+                        .frame(maxWidth: 560)
+                        .frame(maxWidth: .infinity)
+                        .background {
+                            LinearGradient(colors: [Color.Contrat.amb.opacity(0), Color.Contrat.amb], startPoint: .top, endPoint: .center)
+                                .ignoresSafeArea(edges: .bottom)
+                        }
+                        .disabled(lectureSeule)
                 }
                 .navigationTitle(aide.titre)
                 #if os(iOS)
-                .navigationBarTitleDisplayMode(.inline)
+                .toolbar(.hidden, for: .navigationBar)
                 #endif
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Aide", systemImage: "chevron.left") { fermer() }
-                            .labelStyle(.titleAndIcon)
-                    }
-                    ToolbarItem(placement: .principal) {
-                        TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                            VStack(spacing: 0) {
-                                Text(aide.titre).font(.headline).lineLimit(1)
-                                Text(Duree.chrono(ctx.date.timeIntervalSince(s.debut))).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    if largeur == .regular {
-                        ToolbarItem(placement: .primaryAction) {
-                            Picker("Vue", selection: $vue) { ForEach(Vue.allCases, id: \.self) { Text($0.rawValue) } }
-                                .pickerStyle(.segmented)
-                        }
-                        ToolbarItem(placement: .primaryAction) {
-                            Toggle("Lecture seule", systemImage: lectureSeule ? "lock.fill" : "lock.open", isOn: $lectureSeule)
-                        }
-                    }
-                }
             }
         } else {
             ContentUnavailableView("Session terminée", systemImage: "checkmark.circle").onAppear { fermer() }
         }
     }
+
+    /// « ‹ Aide » · le titre · « DURÉE 00:04 ».
+    private func tete(_ aide: Aide, _ s: Session) -> some View {
+        HStack(spacing: 12) {
+            Button { fermer() } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "chevron.left").font(.system(size: 14, weight: .bold))
+                    Text("Aide").font(.ui(Mesure.tItem, .bold))
+                }
+                .foregroundStyle(Color.Contrat.act)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+                .background(Color.Contrat.work, in: .capsule)
+                .overlay(Capsule().strokeBorder(Color.Contrat.workLine, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            Text(aide.titre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline)).foregroundStyle(Color.Contrat.ink)
+                .lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .trailing, spacing: 0) {
+                Text("Durée").font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
+                    .foregroundStyle(Color.Contrat.ink2)
+                TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                    Text(mmss(ctx.date.timeIntervalSince(s.debut))).font(.mono(Mesure.tVal, .bold, relativeTo: .title2))
+                        .foregroundStyle(Color.Contrat.ink)
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
+        .padding(.horizontal, 18)
+        .padding(.top, 4)
+    }
 }
 
-/// La carte du cycle : ce qui vient (« Analyse du rythme dans » et le temps restant), le bouton qui confirme, Pause,
-/// « RACS » pendant que le cycle tourne, « Nouvel arrêt » quand il est arrêté, le métronome écrit par l'auteur.
+/// La carte du cycle : « CYCLE n · Analyse du rythme dans », le temps restant en grand (60 pt, `--t-d2`), Pause en
+/// rond, la jauge, puis le bouton qui confirme et « RACS » maintenu ; « Nouvel arrêt » quand le cycle est arrêté.
 struct CarteCycle: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide
@@ -90,56 +153,84 @@ struct CarteCycle: View {
         let etat = session.minuteurs[minuteur.id] ?? EtatMinuteur()
         let arrete = session.cycleArrete(minuteur.id, aide: aide)
         let mot = Conduite.motEcheance(minuteur)
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Cycle \(etat.cycles + 1)").font(.headline)
-                if let r = session.derniereReprise(minuteur.id) {
-                    Text("· \(Conduite.mots(minuteur.reprise).premier) à \(Quai.heure(r))").font(.subheadline).foregroundStyle(.secondary)
+        let reste = session.restant(minuteur.id, aide: aide, t: maintenant) ?? Double(minuteur.secondes)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                Text("Cycle \(etat.cycles + 1)").font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
+                    .foregroundStyle(Color.Contrat.ink2)
+                if arrete {
+                    Text("· \(minuteur.arret ?? "Arrêt") · arrêté depuis \(mmss(maintenant.timeIntervalSince(etat.arreteDepuis ?? maintenant)))")
+                        .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
+                } else {
+                    Text("· " + (mot.isEmpty ? "Fin du cycle dans" : "\(mot) dans")).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
                 }
-                Spacer()
-                if let bpm = minuteur.metronome { BoutonMetronome(minuteur: minuteur.id, bpm: bpm, actif: etat.enMarche) }
+                if let r = session.derniereReprise(minuteur.id) {
+                    Text("· \(Conduite.mots(minuteur.reprise).premier) à \(Quai.heure(r))").font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
+                }
             }
+            .lineLimit(1).minimumScaleFactor(0.8)
             if arrete {
-                Text("\(minuteur.arret ?? "Arrêt") · arrêté depuis \(Duree.chrono(maintenant.timeIntervalSince(etat.arreteDepuis ?? maintenant)))")
-                    .font(.title2.weight(.bold))
                 Button {
                     bibliotheque.modifier(aide) { $0.reprendreCycle(minuteur.id, aide: aide, t: .now) }
                 } label: {
                     VStack(spacing: 2) {
-                        Text(Conduite.mots(minuteur.reprise).premier.isEmpty ? "Reprise" : Conduite.mots(minuteur.reprise).premier).font(.title3.weight(.bold))
-                        let reste = Conduite.mots(minuteur.reprise).reste
-                        if !reste.isEmpty { Text(reste).font(.caption) }
+                        Text(Conduite.mots(minuteur.reprise).premier.isEmpty ? "Reprise" : Conduite.mots(minuteur.reprise).premier)
+                            .font(.ui(Mesure.tStep, .heavy))
+                        let suite = Conduite.mots(minuteur.reprise).reste
+                        if !suite.isEmpty { Text(suite).font(.ui(Mesure.tMeta, .semibold)) }
                     }
+                    .foregroundStyle(Color.Contrat.onPrimary)
                     .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.plain)
             } else {
-                Text(mot.isEmpty ? "Fin du cycle dans" : "\(mot) dans").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-                HStack(alignment: .firstTextBaseline) {
-                    Text(Duree.chrono((session.restant(minuteur.id, aide: aide, t: maintenant) ?? 0).rounded(.up)))
-                        .font(.system(size: 60, weight: .bold, design: .rounded).monospacedDigit())
+                HStack(alignment: .center) {
+                    Text(mmss(reste.rounded(.up)))
+                        .font(.mono(Mesure.tD2, .bold, relativeTo: .largeTitle))
+                        .foregroundStyle(Color.Contrat.ink)
                         .contentTransition(.numericText())
+                        .minimumScaleFactor(0.6).lineLimit(1)
                     Spacer()
-                    Button(etat.enMarche ? "Pause" : (etat.premierLancement == nil ? "Démarrer" : "Relancer"),
-                           systemImage: etat.enMarche ? "pause.fill" : "play.fill") {
+                    Button {
                         bibliotheque.modifier(aide) { s in
                             if etat.enMarche { s.pause(minuteur.id, t: .now) } else { s.demarrer(minuteur.id, t: .now) }
                         }
+                    } label: {
+                        Image(systemName: etat.enMarche ? "pause.fill" : "play.fill").font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(Color.Contrat.ink)
+                            .frame(width: 48, height: 48)
+                            .background(Color.Contrat.work, in: .circle)
+                            .overlay(Circle().strokeBorder(Color.Contrat.ctlLine, lineWidth: 1))
                     }
-                    .buttonStyle(.glass)
-                    .frame(minHeight: 44)
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(etat.enMarche ? "Pause" : (etat.premierLancement == nil ? "Démarrer" : "Relancer"))
                 }
+                // La jauge du cycle : ce qui reste.
+                GeometryReader { g in
+                    Capsule().fill(Color.Contrat.amb2)
+                        .overlay(alignment: .leading) {
+                            Capsule().fill(Color.Contrat.act)
+                                .frame(width: g.size.width * (minuteur.secondes > 0 ? max(0, min(1, reste / Double(minuteur.secondes))) : 0))
+                        }
+                }
+                .frame(height: 4)
                 HStack(spacing: 10) {
                     if etat.enMarche {
                         Button {
                             bibliotheque.modifier(aide) { $0.cycleSuivant(minuteur.id, t: .now) }
                         } label: {
-                            Text(mot.isEmpty ? "Cycle suivant" : "✓ \(mot)").font(.title3.weight(.bold)).frame(maxWidth: .infinity, minHeight: 56)
+                            Label(mot.isEmpty ? "Cycle suivant" : mot, systemImage: "checkmark")
+                                .font(.ui(Mesure.tStep, .heavy, relativeTo: .title3))
+                                .foregroundStyle(Color.Contrat.onPrimary)
+                                .lineLimit(1).minimumScaleFactor(0.75)
+                                .frame(maxWidth: .infinity, minHeight: 56)
+                                .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
                         }
-                        .buttonStyle(.glassProminent)
+                        .buttonStyle(.plain)
                         .accessibilityHint("Le cycle repart de zéro, un cycle de plus")
                         if let arret = minuteur.arret {
-                            BoutonMaintenu(titre: arret) {
+                            BoutonMaintenu(titre: arret, plein: true) {
                                 bibliotheque.modifier(aide) { $0.arreterCycle(minuteur.id, aide: aide, t: .now) }
                             }
                         }
@@ -148,7 +239,7 @@ struct CarteCycle: View {
             }
         }
         .padding(16)
-        .background(.background, in: .rect(cornerRadius: 22))
+        .carte()
     }
 }
 
@@ -164,11 +255,23 @@ struct BoutonMetronome: View {
             marche.toggle()
             if marche && actif { Son.partage.battre(minuteur, bpm: bpm) } else { Son.partage.arreterMetronome() }
         } label: {
-            Label("Métronome \(bpm)", systemImage: marche ? "metronome.fill" : "metronome")
-                .font(.subheadline.weight(.semibold))
-                .symbolEffect(.pulse, isActive: marche && actif)
+            HStack(spacing: 8) {
+                Circle().strokeBorder(Color.Contrat.ink, lineWidth: 2)
+                    .background(Circle().fill(marche ? Color.Contrat.ok : Color.clear))
+                    .frame(width: 12, height: 12)
+                    .symbolEffect(.pulse, isActive: marche && actif)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Métronome").font(.ui(Mesure.tMeta, .semibold))
+                    Text("\(bpm)").font(.mono(Mesure.tBody, .bold))
+                }
+                .foregroundStyle(Color.Contrat.ink)
+            }
+            .padding(.horizontal, 12)
+            .frame(minHeight: 44)
+            .carte(rayon: Mesure.r3)
         }
-        .buttonStyle(.glass)
+        .buttonStyle(.plain)
+        .accessibilityLabel("Métronome \(bpm)")
         .accessibilityValue(marche ? "en marche" : "arrêté")
         .onChange(of: actif) { _, a in
             if marche && a { Son.partage.battre(minuteur, bpm: bpm) } else if !a { Son.partage.arreterMetronome() }
@@ -177,8 +280,8 @@ struct BoutonMetronome: View {
     }
 }
 
-/// Une rangée de geste (A1176, A1204) : le compte, le nom, « C'est le moment » / « Pas encore », « il y a mm:ss · 1 fois
-/// sur N », et le bouton qui coche l'étape du bloc qui compte ce geste.
+/// Une carte de geste (A1176, A1204) : le NOM en capitales, le compte en grand (48 pt, `--t-d1`), « il y a mm:ss · 1 fois
+/// sur N » ou le mot du moment, et le bouton qui coche l'étape du bloc qui compte ce geste.
 struct RangeeGeste: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide
@@ -189,51 +292,46 @@ struct RangeeGeste: View {
     var body: some View {
         let parts = Libelle.parties(compteur.libelle)
         let etat = session.etatGeste(compteur.id, aide: aide)
-        HStack(spacing: 14) {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(parts.nom.isEmpty ? "Compteur" : parts.nom)
+                .font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
+                .foregroundStyle(Color.Contrat.ink2).lineLimit(2)
             Text("\(session.compteurs[compteur.id] ?? compteur.depart)")
-                .font(.system(size: 40, weight: .bold, design: .rounded).monospacedDigit())
-                .frame(minWidth: 56)
+                .font(.mono(Mesure.tD1, .bold, relativeTo: .largeTitle))
+                .foregroundStyle(Color.Contrat.ink)
                 .contentTransition(.numericText())
-            VStack(alignment: .leading, spacing: 4) {
-                Text(parts.nom.isEmpty ? "Compteur" : parts.nom).font(.headline)
-                // La pastille et la ligne restent chacune sur une ligne : côte à côte si elles tiennent, sinon l'une sous l'autre.
-                let pastille = etat.map { e in
-                    PastilleMoment(etiquette: Etiquette(mot: e.mot, registre: e.pret ? .moment : .neutre, enAttente: !e.pret)).fixedSize()
-                }
-                let texte = ligne.font(.subheadline.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) { pastille; texte.fixedSize() }
-                    VStack(alignment: .leading, spacing: 4) { pastille; texte.minimumScaleFactor(0.8) }
-                }
+            if let e = etat {
+                PastilleMoment(etiquette: Etiquette(mot: e.mot, registre: e.pret ? .moment : .neutre, enAttente: !e.pret)).fixedSize()
             }
-            Spacer(minLength: 0)
+            ligne.font(.ui(Mesure.tBody, .medium)).monospacedDigit().foregroundStyle(Color.Contrat.ink).lineLimit(1).minimumScaleFactor(0.8)
             Button {
                 bibliotheque.modifier(aide) { $0.noterGeste(compteur.id, aide: aide, t: .now) }
             } label: {
-                Text("＋ \(compteur.pas)\(parts.precision.isEmpty || parts.precision.count > 6 ? "" : " " + parts.precision)")
-                    .font(.title3.weight(.bold))
-                    .frame(minWidth: 72, minHeight: 56)
+                Text("+ \(compteur.pas)\(parts.precision.isEmpty || parts.precision.count > 6 ? "" : " " + parts.precision)")
+                    .font(.ui(Mesure.tItem, .heavy, relativeTo: .headline))
+                    .foregroundStyle(Color.Contrat.act)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
+                    .overlay(RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.act, lineWidth: 2))
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.plain)
             .accessibilityLabel("Noter — \(compteur.libelle)")
         }
-        .padding(14)
-        .background(.background, in: .rect(cornerRadius: 22))
-        .overlay {
-            if etat?.pret == true { RoundedRectangle(cornerRadius: 22).strokeBorder(.green.opacity(0.6), lineWidth: 2) }
-        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .carte(bord: etat?.pret == true ? Color.Contrat.ok : Color.Contrat.workLine, epaisseur: etat?.pret == true ? 2 : 1)
     }
 
     private var ligne: Text {
         var morceaux: [String] = []
         if let p = session.prochain(compteur.id, aide: aide, t: maintenant) {
-            if let d = p.dans { morceaux.append((p.approche ? "vers " : "dans ") + Duree.chrono(d)) }
+            if let d = p.dans { morceaux.append((p.approche ? "vers " : "dans ") + mmss(d)) }
             else if let n = p.passages { morceaux.append(n == 1 ? "au prochain passage" : "dans \(n) passages") }
         } else if let t = session.dernierGeste(compteur.id) {
-            morceaux.append("il y a " + Duree.chrono(maintenant.timeIntervalSince(t)))
+            morceaux.append("il y a " + mmss(maintenant.timeIntervalSince(t)))
         }
         if case .unPassageSur(let n) = Conduite.rythme(compteur, aide: aide) { morceaux.append("1 fois sur \(n)") }
-        return Text(morceaux.joined(separator: " · "))
+        return Text(morceaux.isEmpty ? " " : morceaux.joined(separator: " · "))
     }
 }
 
@@ -249,39 +347,46 @@ struct JournalConduite: View {
         let reperes = session.derniersReperes()
         if !reperes.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Journal").font(.headline)
-                ForEach(reperes) { e in
-                    let cycle: Bool = { switch e.ref { case .arretCycle, .repriseCycle: true; default: false } }()
-                    HStack {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(Quai.heure(e.t)).font(.subheadline.monospacedDigit())
-                            Text("T+" + Duree.chrono(e.t.timeIntervalSince(session.debut))).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                Text("Journal").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2).padding(.horizontal, 4)
+                VStack(spacing: 0) {
+                    ForEach(Array(reperes.enumerated()), id: \.element.id) { k, e in
+                        let cycle: Bool = { switch e.ref { case .arretCycle, .repriseCycle: true; default: false } }()
+                        if k > 0 { Rectangle().fill(Color.Contrat.line).frame(height: 1) }
+                        HStack(spacing: 10) {
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(Quai.heure(e.t)).font(.mono(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
+                                Text("T+" + mmss(e.t.timeIntervalSince(session.debut))).font(.mono(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                            }
+                            .frame(width: 88, alignment: .leading)
+                            // Toucher le libellé le nomme (le nom donné à la main reste sur l'appareil, règle 15).
+                            Button {
+                                nom = e.libelle ?? ""
+                                aNommer = e
+                            } label: {
+                                Text(e.libelle ?? CompteRendu.libelle(e, aide: aide) ?? "Heure notée")
+                                    .font(.ui(Mesure.tItem, cycle ? .heavy : .medium)).foregroundStyle(Color.Contrat.ink)
+                                    .multilineTextAlignment(.leading)
+                                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                                    .contentShape(.rect)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityHint("Touchez pour nommer ce repère")
+                            Button {
+                                bibliotheque.modifier(aide) { $0.annuler(e.id, aide: aide, t: .now) }
+                            } label: {
+                                Text("Retirer").font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink)
+                                    .padding(.horizontal, 14).frame(minHeight: 40)
+                                    .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
+                                    .overlay(RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.ctlLine, lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Retirer — \(Quai.heure(e.t))")
                         }
-                        .frame(width: 84, alignment: .leading)
-                        // Toucher le libellé le nomme (le nom donné à la main reste sur l'appareil, règle 15).
-                        Button {
-                            nom = e.libelle ?? ""
-                            aNommer = e
-                        } label: {
-                            Text(e.libelle ?? CompteRendu.libelle(e, aide: aide) ?? "Heure notée")
-                                .font(.body.weight(cycle ? .bold : .regular))
-                                .multilineTextAlignment(.leading)
-                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                                .contentShape(.rect)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityHint("Touchez pour nommer ce repère")
-                        Button("Retirer", systemImage: "xmark") {
-                            bibliotheque.modifier(aide) { $0.annuler(e.id, aide: aide, t: .now) }
-                        }
-                        .labelStyle(.iconOnly)
-                        .frame(width: 44, height: 44)
-                        .accessibilityLabel("Retirer — \(Quai.heure(e.t))")
+                        .padding(.horizontal, 14).padding(.vertical, 6)
                     }
                 }
+                .carte()
             }
-            .padding(14)
-            .background(.background, in: .rect(cornerRadius: 22))
             .alert("Nommer ce repère", isPresented: Binding(get: { aNommer != nil }, set: { if !$0 { aNommer = nil } })) {
                 TextField("Nom", text: $nom)
                 Button("Enregistrer") {
@@ -320,7 +425,7 @@ struct FriseConduite: View {
                         ctx.stroke(axe, with: .color(.secondary.opacity(0.4)), lineWidth: 1)
                         for t in points {
                             let r = CGRect(x: x(t) - 5, y: taille.height / 2 - 5, width: 10, height: 10)
-                            ctx.fill(Path(ellipseIn: r), with: .color(.accentColor))
+                            ctx.fill(Path(ellipseIn: r), with: .color(Color.Contrat.act))
                         }
                         if let p = session.prochain(c.id, aide: aide, t: maintenant), let d = p.dans {
                             let t = maintenant.addingTimeInterval(d)
@@ -342,7 +447,7 @@ struct FriseConduite: View {
                 .font(.caption).foregroundStyle(.secondary)
         }
         .padding(14)
-        .background(.background, in: .rect(cornerRadius: 22))
+        .carte()
         if let cy = Conduite.cycle(aide) {
             CarteCycle(aide: aide, session: session, minuteur: cy, maintenant: maintenant)
         }

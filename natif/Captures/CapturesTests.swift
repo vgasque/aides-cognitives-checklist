@@ -34,13 +34,13 @@ final class CapturesTests: XCTestCase {
         // En session, le bas de l'écran (instruments et touches) couvre la page : ce qui est dessous se dit pourtant
         // « touchable », et le toucher se perd. Dans la page, un élément ne compte que s'il est au-dessus.
         func basDeLaPage() -> CGFloat {
-            let h = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Horodater'")).firstMatch
-            return h.exists ? h.frame.minY - 90 : .infinity
+            let h = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Horodater'")).firstMatch
+            return h.exists ? h.frame.minY - 12 : .infinity
         }
 
         @discardableResult
         func toucher(_ mot: String, exact: Bool = false, page: Bool = false, attente: TimeInterval = 4) -> Bool {
-            let p = NSPredicate(format: exact ? "label == %@" : "label CONTAINS %@", mot)
+            let p = NSPredicate(format: exact ? "label == %@ OR label ENDSWITH %@" : "label CONTAINS %@ OR label CONTAINS %@", mot, exact ? ", " + mot : mot.uppercased())
             let fin = Date.now.addingTimeInterval(attente)
             var glisses = 0
             let bas = page ? basDeLaPage() : .infinity

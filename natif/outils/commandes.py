@@ -13,7 +13,6 @@ EXEMPTS = {
     'Annuler': "referme une question sans rien faire",
     'Terminé': "referme « Gérer les catégories » en feuille",
     'Nouvelle collection…': "même fenêtre que « Nouvelle collection », essayée",
-    'Ouvrir': "n'existe que lorsqu'un jalon est atteint : aucun dans les aides d'exemple",
     'suites ›': "n'existe qu'au-delà de trois réponses : aucune dans les aides d'exemple",
     'Épingler': "le même geste que « Mettre en accès direct », essayé par le menu",
     'Retirer': "balayage ; le même geste est essayé par le menu",
