@@ -771,7 +771,8 @@ final class EssaisTests: XCTestCase {
 
         try toucher("Quand l’utiliser")
         try constater("les critères écrits sont là") { !self.valeurs("Critère").isEmpty || !self.app.cells.allElementsBoundByIndex.isEmpty }
-        try toucher("Grouper les critères")
+        // L’anaphylaxie a déjà ses groupes : la commande dit alors « Ajouter un groupe « ou » ».
+        try toucher("Ajouter un groupe")
         for regle in ["Un seul suffit", "Au moins … parmi les critères", "Selon la tranche", "Score", "Tous"] {
             let avant = regleDuGroupe()
             guard let r = avant else { throw echec("le groupe ne dit pas sa règle") }
