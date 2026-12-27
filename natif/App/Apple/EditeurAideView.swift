@@ -190,7 +190,7 @@ struct SommaireEditeur: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
                 VStack(alignment: .leading, spacing: 6) {
-                    TextField("Nom de l’aide", text: ed.texte("titre", { $0.commun.titre }, { $0.commun.titre = String($1.prefix(200)) }), axis: .vertical)
+                    TextField("Nom de l’aide", text: ed.texte("titre", { $0.commun.titre }, { $0.commun.titre = String(uneLigne($1).prefix(200)) }), axis: .vertical)
                         .font(.ui(Mesure.tVal, .heavy, relativeTo: .largeTitle))
                         .foregroundStyle(Color.Contrat.ink)
                         .focused($titreActif)

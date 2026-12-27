@@ -7,6 +7,13 @@ import AidesBibliotheque
 // ouvre la suivante, Entrée au milieu coupe (A1269), une liste collée devient une ligne par élément (`stepLignes`).
 
 /// Une feuille ouverte sur un minuteur, un compteur ou une étape, par son identité.
+/// Un champ qui tient en une valeur (nom, titre de groupe, référence, question) : Entrée n'y laisse pas de saut de
+/// ligne, comme dans la PWA. Le champ est vertical pour passer à la ligne à l'affichage, pas pour en garder une.
+func uneLigne(_ v: String) -> String {
+    guard v.contains(where: \.isNewline) else { return v }
+    return v.split(whereSeparator: \.isNewline).joined(separator: " ")
+}
+
 struct IdFeuille: Identifiable, Hashable { let id: String }
 
 // MARK: - Identité
@@ -18,7 +25,7 @@ struct EditeurIdentite: View {
     var body: some View {
         Form {
             Section {
-                TextField("Nom de l’aide", text: ed.texte("titre", { $0.commun.titre }, { $0.commun.titre = String($1.prefix(200)) }), axis: .vertical)
+                TextField("Nom de l’aide", text: ed.texte("titre", { $0.commun.titre }, { $0.commun.titre = String(uneLigne($1).prefix(200)) }), axis: .vertical)
                 TextField("Précision (adulte, enfant…)", text: ed.texte("disc", { $0.commun.discriminant }, { $0.commun.discriminant = String($1.prefix(80)) }))
                 TextField("Code", text: ed.texte("code", { $0.commun.code }, { $0.commun.code = String($1.prefix(24)) }))
                     #if os(iOS)
@@ -137,7 +144,7 @@ struct PageListes: View {
                     let S = ed.brouillon.commun.sources
                     ForEach(S.indices, id: \.self) { i in
                         TextField("Référence (recommandation, article)", text: ed.texte("src\(i)", { $0.commun.sources.indices.contains(i) ? $0.commun.sources[i] : "" },
-                                                                                       { a, v in if a.commun.sources.indices.contains(i) { a.commun.sources[i] = String(v.prefix(500)) } }), axis: .vertical)
+                                                                                       { a, v in if a.commun.sources.indices.contains(i) { a.commun.sources[i] = String(uneLigne(v).prefix(500)) } }), axis: .vertical)
                     }
                     .onMove { de, vers in ed.modifier(nil) { $0.commun.sources.move(fromOffsets: de, toOffset: vers) } }
                     .onDelete { idx in ed.modifier(nil) { $0.commun.sources.remove(atOffsets: idx) } }
@@ -239,7 +246,7 @@ struct TeteGroupe: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            TextField("Titre du groupe (facultatif)", text: ed.item(tete.id, { $0.faire }, defaut: "", { $0.faire = String($1.prefix(200)) }, cle: "g:" + tete.id), axis: .vertical)
+            TextField("Titre du groupe (facultatif)", text: ed.item(tete.id, { $0.faire }, defaut: "", { $0.faire = String(uneLigne($1).prefix(200)) }, cle: "g:" + tete.id), axis: .vertical)
                 .accessibilityLabel("Titre du groupe")
                 .font(.ui(Mesure.tItem, .bold))
             HStack(spacing: 8) {
