@@ -703,7 +703,12 @@ final class EssaisTests: XCTestCase {
         try toucher("Parcours")
         try toucher("Prise en charge")
         try ecrire("Étape", "Appeler le renfort\nPoser une voie")
-        try constater("Entrée ouvre l'étape suivante") { self.champs("Étape").count == 2 && self.valeurs("Étape") == ["Appeler le renfort", "Poser une voie"] }
+        try constater("Entrée ouvre l'étape suivante") {
+            // Un champ rempli ne porte plus son invite : on lit tous les champs, et une étape = un bouton de réglages.
+            let lus = self.tousLesChamps()
+            return self.app.buttons.matching(self.egal("Réglages de l’étape")).count == 2
+                && lus.filter { $0 == "Appeler le renfort" }.count == 1 && lus.filter { $0 == "Poser une voie" }.count == 1
+        }
 
         // Le registre et la feuille de l'étape.
         for (entreeRegistre, dit) in [("Critique — ⚠", "critique"), ("Vigilance — △", "vigilance"), ("Ordinaire", "ordinaire")] {
@@ -780,8 +785,12 @@ final class EssaisTests: XCTestCase {
             try entree(regle)
             try constater("la règle « \(regle) » se lit") { self.regleDuGroupe()?.label != nil && self.present(String(regle.prefix(5))) }
         }
-        let cellule = app.cells.containing(NSPredicate(format: "elementType IN %@", [XCUIElement.ElementType.textField, .textView].map(\.rawValue))).firstMatch
-        cellule.press(forDuration: 1.2)
+        // Un critère, pas le titre d'un groupe : seul le critère se déplace par ce menu.
+        let critere = app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND value CONTAINS 'Hypotension'",
+            [XCUIElement.ElementType.textField, .textView].map(\.rawValue))).firstMatch
+        for _ in 0..<6 where !critere.exists || !critere.isHittable { app.swipeDown() }
+        guard critere.exists, critere.isHittable else { throw echec("critère introuvable : « Hypotension »") }
+        critere.press(forDuration: 1.2)
         try entree("Déplacer vers")
         for m in ["Sans groupe", "Nouveau groupe"] { _ = try entreeDeMenu(m) }
         try entree("Nouveau groupe")
@@ -1130,6 +1139,11 @@ final class EssaisTests: XCTestCase {
             [XCUIElement.ElementType.textField, .textView].map(\.rawValue), attente, attente, attente)).allElementsBoundByIndex.filter(\.exists)
     }
     private func valeurs(_ attente: String) -> [String] { champs(attente).compactMap { $0.value as? String }.filter { $0 != attente } }
+
+    private func tousLesChamps() -> [String] {
+        app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@", [XCUIElement.ElementType.textField, .textView].map(\.rawValue)))
+            .allElementsBoundByIndex.filter(\.exists).compactMap { $0.value as? String }
+    }
 
     private func ecrire(_ attente: String, _ texte: String) throws {
         let fin = Date.now.addingTimeInterval(6)
