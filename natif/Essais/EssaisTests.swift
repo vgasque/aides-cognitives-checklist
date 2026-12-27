@@ -758,6 +758,15 @@ final class EssaisTests: XCTestCase {
         XCUIDevice.shared.orientation = UIDevice.current.userInterfaceIdiom == .pad ? .landscapeLeft : .portrait
         app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
         app.launch()
+        autoriser(attente: Self.dejaLancee ? 0 : 5)
+        Self.dejaLancee = true
+    }
+
+    /// La demande d'autoriser les notifications vient du système, au premier lancement ; dans la langue du simulateur.
+    private static var dejaLancee = false
+    private func autoriser(attente: TimeInterval) {
+        let b = accueilSysteme.buttons.matching(NSPredicate(format: "label IN %@", ["Autoriser", "Allow"])).firstMatch
+        if b.exists || (attente > 0 && b.waitForExistence(timeout: attente)) { b.tap() }
     }
 
     private func aller(_ lieu: String) throws { try toucher(lieu, exact: true) }
@@ -789,8 +798,7 @@ final class EssaisTests: XCTestCase {
             try toucher("Exercice", exact: true)
             try toucher(porte, exact: true)
         }
-        let b = accueilSysteme.buttons["Autoriser"]
-        if b.waitForExistence(timeout: 2) { b.tap() }
+        autoriser(attente: 2)
         guard app.buttons.matching(contient("Horodater")).firstMatch.waitForExistence(timeout: 8) else {
             throw echec("« \(porte) » n'ouvre pas la session")
         }

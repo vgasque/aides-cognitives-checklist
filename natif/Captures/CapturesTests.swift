@@ -104,6 +104,7 @@ final class CapturesTests: XCTestCase {
             toucher("Fermer", exact: true)
         }
 
+        autoriser()   // demandée par le système au premier lancement
         image("accueil")
         toucher("Bibliothèque", exact: true)
         image("bibliotheque")
