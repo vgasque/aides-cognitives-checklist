@@ -23,7 +23,7 @@ struct InstrumentsView: View {
         // place dans l'ordre de `krRang` (A970) et le « +n » le dit — tout reste dans la Conduite, à un toucher du chevron.
         let alarmes = aide.minuteurs.filter { enAlarme($0) }
         HStack(spacing: 6) {
-            ForEach(alarmes) { m in TuileMinuteur(aide: aide, session: session, minuteur: m) }
+            ForEach(alarmes) { m in TuileMinuteur(aide: aide, session: session, minuteur: m, ouvrir: conduite) }
             if seulementSession {
                 SegmentSession(debut: session.debut)
             } else {
@@ -35,15 +35,9 @@ struct InstrumentsView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             }
-            if let conduite {
-                Button(action: conduite) {
-                    Image(systemName: "chevron.right").font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(Color.Contrat.ink2)
-                        .frame(width: 32, height: 52).contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Ouvrir la Conduite")
-            }
+            // Plus de chevron (38 pt) : comme `#cbTimers` (A916), la capsule entière ouvre la Conduite — seul un minuteur
+            // PRÊT se lance d'un toucher. Le chevron et « RACS » chassaient le cycle RCP en marche de la capsule de l'ACR
+            // sur iPhone (essai, 402 pt) ; « RACS » reste dans la Conduite.
         }
         .padding(6)
         .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.cardR))
@@ -79,9 +73,9 @@ struct InstrumentsView: View {
         let ms = minuteursRangés
         let cache = (ms.count - km) + (aide.compteurs.count - kc)
         return HStack(spacing: 6) {
-            if montrerSession { SegmentSession(debut: session.debut) }
-            ForEach(ms.prefix(km)) { m in TuileMinuteur(aide: aide, session: session, minuteur: m) }
-            ForEach(aide.compteurs.prefix(kc)) { c in TuileCompteur(aide: aide, session: session, compteur: c) }
+            if montrerSession { SegmentSession(debut: session.debut, ouvrir: conduite) }
+            ForEach(ms.prefix(km)) { m in TuileMinuteur(aide: aide, session: session, minuteur: m, ouvrir: conduite) }
+            ForEach(aide.compteurs.prefix(kc)) { c in TuileCompteur(aide: aide, session: session, compteur: c, ouvrir: conduite) }
             if cache > 0 { plus(cache) }
         }
         .fixedSize(horizontal: true, vertical: false)
@@ -147,6 +141,8 @@ private struct Borne: Layout {
 /// « ● SESSION 00:01 » : la durée de la session (le vert du système nominal, A1314 — un point ET un mot).
 struct SegmentSession: View {
     let debut: Date
+    /// Dans la capsule du téléphone : un toucher ouvre la Conduite (A916).
+    var ouvrir: (() -> Void)? = nil
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
@@ -162,7 +158,27 @@ struct SegmentSession: View {
         .padding(.leading, 8).padding(.trailing, 12)
         .frame(minHeight: 52)
         .overlay(alignment: .trailing) { Rectangle().fill(Color.Contrat.line).frame(width: 1).padding(.vertical, 6) }
-        .accessibilityElement(children: .combine)
+        .contentShape(.rect)
+        .onTapGesture { ouvrir?() }
+        .modifier(PorteConduite(ouvrir: ouvrir, debut: debut))
+    }
+}
+
+/// Le segment Session, dans la capsule du téléphone, est la porte de la Conduite pour VoiceOver : il garde le libellé
+/// de l'ancien chevron, « Ouvrir la Conduite » (les essais et les captures le retrouvent), la durée en valeur.
+private struct PorteConduite: ViewModifier {
+    let ouvrir: (() -> Void)?
+    let debut: Date
+    func body(content: Content) -> some View {
+        if let ouvrir {
+            content.accessibilityElement(children: .ignore)
+                .accessibilityLabel("Ouvrir la Conduite")
+                .accessibilityValue("Session " + mmss(Date.now.timeIntervalSince(debut)))
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { ouvrir() }
+        } else {
+            content.accessibilityElement(children: .combine)
+        }
     }
 }
 
@@ -171,6 +187,8 @@ struct TuileMinuteur: View {
     let aide: Aide
     let session: Session
     let minuteur: Minuteur
+    /// Dans la capsule (A916) : un minuteur prêt se lance, tout le reste ouvre la Conduite, et « RACS » n'y est pas.
+    var ouvrir: (() -> Void)? = nil
     @State private var menu = false
 
     var body: some View {
@@ -228,7 +246,9 @@ struct TuileMinuteur: View {
         // Maintenir ouvre les actions de la tuile. Pas de `contextMenu` : sur iPad il ne s'ouvrait jamais ici (essai
         // TestFlight) — l'écran de session se redessine plusieurs fois par seconde et l'aperçu du menu était annulé.
         // L'appui long pose un état, la feuille de choix tient d'un rendu à l'autre.
-        .onTapGesture { basculer(etat) }
+        .onTapGesture {
+            if let ouvrir, etat.enMarche || echu { ouvrir() } else { basculer(etat) }
+        }
         .onLongPressGesture(minimumDuration: 0.5) { menu = true }
         .confirmationDialog(minuteur.libelle, isPresented: $menu, titleVisibility: .visible) {
             Button("Remettre à zéro", systemImage: "arrow.counterclockwise") {
@@ -248,7 +268,8 @@ struct TuileMinuteur: View {
         }
         .accessibilityAction(named: "Remettre à zéro") { bibliotheque.modifier(aide) { $0.remettre(minuteur.id) } }
         .accessibilityElement(children: .combine)
-        .accessibilityHint(etat.enMarche ? "Touchez pour mettre en pause" : "Touchez pour démarrer")
+        .accessibilityHint(ouvrir != nil && (etat.enMarche || echu) ? "Touchez pour ouvrir la Conduite"
+                           : (etat.enMarche ? "Touchez pour mettre en pause" : "Touchez pour démarrer"))
         if alarme {
             // Acquitter (`ack`) : l'échéance reste dite sur la tuile, seule l'annonce se tait (doctrine-js.md J48).
             Button {
@@ -263,7 +284,7 @@ struct TuileMinuteur: View {
             .buttonStyle(.plain)
             .accessibilityHint("L’échéance est vue : l’alarme se tait")
         }
-        if let arret = minuteur.arret, etat.enMarche {
+        if let arret = minuteur.arret, etat.enMarche, ouvrir == nil {
             BoutonMaintenu(titre: arret) {
                 bibliotheque.modifier(aide) { $0.arreterCycle(minuteur.id, aide: aide, t: .now) }
             }
@@ -324,6 +345,8 @@ struct TuileCompteur: View {
     let aide: Aide
     let session: Session
     let compteur: Compteur
+    /// Dans la capsule (A916) : un toucher ouvre la Conduite, où le geste se compte — jamais un « +1 » d'effleurement.
+    var ouvrir: (() -> Void)? = nil
     @State private var menu = false
 
     var body: some View {
@@ -346,7 +369,9 @@ struct TuileCompteur: View {
             .contentShape(.rect)
         // Un toucher ajoute un pas ; maintenir ouvre « Retirer » (même raison que la tuile du minuteur : pas de
         // `contextMenu`, annulé par les rendus de la session sur iPad).
-        .onTapGesture { bibliotheque.modifier(aide) { $0.incrementer(compteur.id, aide: aide, t: .now) } }
+        .onTapGesture {
+            if let ouvrir { ouvrir() } else { bibliotheque.modifier(aide) { $0.incrementer(compteur.id, aide: aide, t: .now) } }
+        }
         .onLongPressGesture(minimumDuration: 0.5) { menu = true }
         .confirmationDialog(compteur.libelle, isPresented: $menu, titleVisibility: .visible) {
             Button("Retirer \(compteur.pas)", systemImage: "minus") {
@@ -361,9 +386,12 @@ struct TuileCompteur: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction { bibliotheque.modifier(aide) { $0.incrementer(compteur.id, aide: aide, t: .now) } }
+        .accessibilityAction {
+            if let ouvrir { ouvrir() } else { bibliotheque.modifier(aide) { $0.incrementer(compteur.id, aide: aide, t: .now) } }
+        }
+        .accessibilityAction(named: "Ajouter \(compteur.pas)") { bibliotheque.modifier(aide) { $0.incrementer(compteur.id, aide: aide, t: .now) } }
         .accessibilityAction(named: "Retirer \(compteur.pas)") { bibliotheque.modifier(aide) { $0.decrementer(compteur.id, aide: aide) } }
         .accessibilityLabel("\(compteur.libelle) : \(session.compteurs[compteur.id] ?? compteur.depart)")
-        .accessibilityHint("Touchez pour ajouter \(compteur.pas)")
+        .accessibilityHint(ouvrir == nil ? "Touchez pour ajouter \(compteur.pas)" : "Touchez pour ouvrir la Conduite")
     }
 }
