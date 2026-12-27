@@ -106,7 +106,7 @@ final class EssaisTests: XCTestCase {
         try toucher("Hypoxie")
         try constater("l'hypothèse compte dans la revue") { self.present("1/8") }
         try toucher("Plus", exact: true)
-        try toucher("Nouvelle revue")
+        try entree("Nouvelle revue")
         try constater("la revue repart de zéro") { !self.present("1/8") }
         try amener("Repères de ce bloc")
         let avant = app.staticTexts.count
@@ -123,7 +123,7 @@ final class EssaisTests: XCTestCase {
         try toucher("Poursuivre", exact: true)
         try constater("la session continue") { self.present("Vérifier conscience") }
         try toucher("Plus", exact: true)
-        try toucher("Terminer la session")
+        try entree("Terminer la session")
         try terminerSiDemande()
         try constater("le compte rendu s'affiche") { self.present("Compte rendu") }
         try toucher("Enregistrer…")
@@ -156,18 +156,20 @@ final class EssaisTests: XCTestCase {
 
     func testMinuteurSeLanceSePauseSeRemet() throws {
         try demarrer(Aide.ana)
-        let t = try commande("Réévaluation après adrénaline", quai: true)
-        let depart = t.label
-        t.tap()
-        try constater("le minuteur décompte") { t.label != depart }
-        t.tap()
+        // Le nom ET le temps sont lus sur la tuile combinée : son texte seul (« Réévaluation… ») ne change jamais.
+        let tuile = "Réévaluation après adrénaline, "
+        let lu = { self.app.descendants(matching: .any).matching(self.contient(tuile)).firstMatch.label }
+        let depart = lu()
+        try toucher(tuile, quai: true)
+        try constater("un toucher lance le minuteur") { lu() != depart }
+        try toucher(tuile, quai: true)
         Thread.sleep(forTimeInterval: 1)
-        let pause = t.label
+        let pause = lu()
         Thread.sleep(forTimeInterval: 3)
-        if t.label != pause { throw echec("un toucher ne met pas le minuteur en pause") }
-        t.press(forDuration: 1.2)
+        if lu() != pause { throw echec("un toucher ne met pas le minuteur en pause") }
+        try commande(tuile, quai: true).press(forDuration: 1.2)
         try toucher("Remettre à zéro")
-        try constater("le minuteur est revenu au départ") { t.label == depart }
+        try constater("le minuteur est revenu au départ") { lu() == depart }
     }
 
     func testLAlarmeSAnnonceHorsDeLaSession() throws {
@@ -203,7 +205,7 @@ final class EssaisTests: XCTestCase {
         try toucher("Conduite", quai: true)
         try constater("la dose est au journal") { self.present("n° 1") }
         try toucher("Aide", exact: true)
-        try commande("Ajouter 1").coordinate(withNormalizedOffset: CGVector(dx: -1, dy: 0.5)).press(forDuration: 1.2)
+        try commande("Adrénaline IM (dose)", quai: true).press(forDuration: 1.2)
         try toucher("Retirer 1")
         try toucher("Conduite", quai: true)
         try constater("la dose est retirée") { !self.present("n° 1") }
@@ -282,12 +284,13 @@ final class EssaisTests: XCTestCase {
         try toucher("Page", exact: true)
         _ = try commande("Imprimer ou enregistrer…")
         try toucher("Schéma", exact: true)
-        let zoom = try commande("%").label
+        try constater("l'échelle est dite") { self.echelle() != "" }
+        let zoom = echelle()
         try toucher("Agrandir", exact: true)
-        try constater("« Agrandir » change l'échelle") { self.app.staticTexts.matching(self.contient("%")).firstMatch.label != zoom }
+        try constater("« Agrandir » change l'échelle") { self.echelle() != zoom }
         try toucher("Réduire", exact: true)
         try toucher("Largeur", exact: true)
-        try constater("« Largeur » revient à l'échelle ajustée") { self.app.staticTexts.matching(self.contient("%")).firstMatch.label == zoom }
+        try constater("« Largeur » revient à l'échelle ajustée") { self.echelle() == zoom }
         try toucher("Liste", exact: true)
         try toucher("Reprendre à 2")
         try toucher("Reconnaissance & alerte")
@@ -301,7 +304,7 @@ final class EssaisTests: XCTestCase {
 
     func testPincerOuvreToutVoir() throws {
         try demarrer(Aide.acr)
-        app.scrollViews.firstMatch.pinch(withScale: 0.4, velocity: -1)
+        app.pinch(withScale: 0.4, velocity: -1)
         try constater("rapprocher deux doigts ouvre « Tout voir »") { self.present("Schéma") }
     }
 
@@ -309,7 +312,7 @@ final class EssaisTests: XCTestCase {
         try demarrer(Aide.acr)
         try toucher("Suite : Bloc 2")
         try constater("l'aperçu montre le bloc suivant") { self.present("Rythme choquable") }
-        fermerFeuille()
+        try toucher("Revenir au bloc 1")
         try constater("l'aperçu se ferme, rien n'a avancé") { self.present("Vérifier conscience") && !self.present("Rythme choquable") }
     }
 
@@ -342,8 +345,8 @@ final class EssaisTests: XCTestCase {
         try demarrer(Aide.ana)
         let etat: () throws -> Bool = {
             try self.toucher("Plus", exact: true)
-            let b = try self.commande("Garder l’écran allumé")
-            defer { b.tap() }
+            let b = try self.entreeDeMenu("Garder l’écran allumé")
+            defer { b.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); Thread.sleep(forTimeInterval: 1) }
             return b.isSelected || (b.value as? String) == "1"
         }
         let avant = try etat()
@@ -383,7 +386,7 @@ final class EssaisTests: XCTestCase {
         try aller("Accueil")
         try constater("elle est en tête de l'accueil") { self.present(nom + " 2") }
         try aller("Moi")
-        try retour()
+        try retour(a: "Collections")
         try balayer(nom + " 2", "Supprimer")
         try constater("la collection est supprimée") { !self.present(nom) }
     }
@@ -462,7 +465,7 @@ final class EssaisTests: XCTestCase {
         champ.typeText("cardiaque")
         try constater("la recherche ne garde que l'aide voulue") { self.present("1 résultat") }
         try toucher(Aide.acr)
-        _ = try commande("Démarrer", exact: true)
+        try constater("le résultat s'ouvre") { self.aideOuverte }
     }
 
     // MARK: - Outils
@@ -525,7 +528,7 @@ final class EssaisTests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.3)
         } while Date.now < fin
         if !quai {
-            for (de, a) in [(0.6, 0.3), (0.6, 0.3), (0.6, 0.3), (0.3, 0.6), (0.3, 0.6), (0.3, 0.6), (0.3, 0.6)] {
+            for (de, a) in Array(repeating: (0.7, 0.2), count: 6) + Array(repeating: (0.2, 0.7), count: 7) {
                 app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: de))
                     .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: a)))
                 Thread.sleep(forTimeInterval: 0.6)
@@ -546,6 +549,29 @@ final class EssaisTests: XCTestCase {
     /// Les commandes de la capsule et des feuilles ne sont pas « dans la page ».
     private static func estDansLaPage(_ mot: String) -> Bool {
         !["Ajouter", "Vu", "Terminer", "Poursuivre", "Remettre", "Retirer", "Plus", "Nouvelle revue", "Garder"].contains { mot.hasPrefix($0) }
+    }
+
+    /// Une entrée du menu ouvert. Dans une session, le système la dit « non touchable » bien qu'elle soit devant : on
+    /// vise son milieu, et c'est l'effet, constaté ensuite, qui prouve qu'elle répond.
+    private func entreeDeMenu(_ mot: String) throws -> XCUIElement {
+        let fin = Date.now.addingTimeInterval(6)
+        repeat {
+            let e = app.descendants(matching: .any).matching(contient(mot)).allElementsBoundByIndex.last { $0.exists && !$0.frame.isEmpty && $0.frame.height < 120 }
+            if let e { return e }
+            Thread.sleep(forTimeInterval: 0.3)
+        } while Date.now < fin
+        throw echec("entrée de menu introuvable : « \(mot) »")
+    }
+
+    private func entree(_ mot: String) throws {
+        try entreeDeMenu(mot).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        Thread.sleep(forTimeInterval: 1)
+    }
+
+    /// L'échelle du Schéma, « 43 % ».
+    private func echelle() -> String {
+        app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+\\s%")).firstMatch.exists
+            ? app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+\\s%")).firstMatch.label : ""
     }
 
     private func amener(_ mot: String) throws { try commande(mot, dansLaPage: true) }
@@ -646,10 +672,13 @@ final class EssaisTests: XCTestCase {
         app.alerts.buttons[bouton].tap()
     }
 
-    private func retour() throws {
-        let b = app.navigationBars.buttons.firstMatch
-        guard b.waitForExistence(timeout: 4) else { throw echec("aucun bouton de retour") }
+    /// Le bouton de retour : par son nom, sinon le premier de la barre (sur iPad, c'est celui de la barre latérale).
+    private func retour(a page: String) throws {
+        let nomme = app.navigationBars.buttons[page].firstMatch
+        let b = nomme.waitForExistence(timeout: 3) ? nomme : app.navigationBars.buttons.firstMatch
+        guard b.exists else { throw echec("aucun bouton de retour") }
         b.tap()
+        Thread.sleep(forTimeInterval: 1)
     }
 
     private func fermerFeuille() {
