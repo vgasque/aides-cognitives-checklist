@@ -394,7 +394,7 @@ struct Quai: View {
                 }
                 .buttonStyle(.plain)
             }
-            // Pas de touche « Conduite » : la PWA l'ouvre par la capsule (son chevron), et le mot ne tenait pas sur iPhone.
+            // Pas de touche « Conduite » : comme la PWA (A916), un toucher sur la capsule l’ouvre ; le mot ne tenait pas sur iPhone.
             Button {
                 bibliotheque.modifier(aide) { $0.horodater(t: .now) }
                 note = .now

@@ -191,21 +191,28 @@ final class EssaisTests: XCTestCase {
 
     func testMinuteurSeLanceSePauseSeRemet() throws {
         try demarrer(Aide.ana)
-        if grandEcran { try ouvrirConduite(); try amener("Réévaluation après adrénaline") }
-        // La tuile combinée dit le nom ET le temps ; en marche, elle ajoute « dans ».
-        let tuile = app.descendants(matching: .any).matching(NSPredicate(
-            format: "label MATCHES[c] %@", "(▸ )?Réévaluation après adrénaline( dans)?, [0-9:]+")).firstMatch
-        let temps = { tuile.exists ? String(tuile.label.suffix(5)) : "" }
-        guard tuile.waitForExistence(timeout: 5), tuile.isHittable else { throw echec("la tuile du minuteur n'est pas à l'écran") }
+        if grandEcran { try ouvrirConduite(); _ = try amener("Rééval. adrén.") }
+        // La tuile combinée dit le nom court ET le temps ; en marche, elle ajoute « dans ». Sur iPhone, la capsule lance
+        // un minuteur prêt ; la pause et la remise à zéro se font dans la Conduite, qu'un second toucher ouvre (A916).
+        let tuiles = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label MATCHES[c] %@", "(▸ )?Rééval\\. adrén\\.( dans)?, [0-9:]+"))
+        func tuile() -> XCUIElement? { tuiles.allElementsBoundByIndex.last { $0.exists && $0.isHittable } }
+        func temps() -> String { tuile().map { String($0.label.suffix(5)) } ?? "" }
+        try constater("la tuile du minuteur est à l'écran") { tuile() != nil }
         let depart = temps()
-        tuile.tap()
+        tuile()?.tap()
         try constater("un toucher lance le minuteur") { temps() != depart && temps() != "" }
-        tuile.tap()
+        if !grandEcran {
+            tuile()?.tap()
+            try constater("un second toucher ouvre la Conduite") { self.present("Noter — Adrénaline IM") }
+            _ = try amener("Rééval. adrén.")
+        }
+        tuile()?.tap()
         Thread.sleep(forTimeInterval: 1)
         let pause = temps()
         Thread.sleep(forTimeInterval: 3)
-        if temps() != pause { throw echec("un toucher ne met pas le minuteur en pause") }
-        tuile.press(forDuration: 1.2)
+        if temps() != pause || pause.isEmpty { throw echec("un toucher ne met pas le minuteur en pause") }
+        tuile()?.press(forDuration: 1.2)
         try entree("Remettre à zéro")
         try constater("le minuteur est revenu au départ") { temps() == depart }
     }
@@ -253,14 +260,16 @@ final class EssaisTests: XCTestCase {
         }
         let milieu = tuile.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         milieu.tap()
-        try constater("un toucher ajoute une dose") { tuile.label.hasSuffix(": 1") }
-        try ouvrirConduite()
+        // Comme dans la PWA (A916) : la capsule ouvre la Conduite, un effleurement ne compte jamais une dose.
+        try constater("un toucher ouvre la Conduite") { self.present("Noter — Adrénaline IM") }
+        try constater("rien n'est compté") { !self.present("n° 1") }
+        try toucher("Noter — Adrénaline IM")
         try constater("la dose est au journal") { self.present("n° 1") }
         try fermerConduite()
+        try constater("la capsule dit la dose") { tuile.label.hasSuffix(": 1") }
         milieu.press(forDuration: 1.2)
         try entree("Retirer 1")
-        try ouvrirConduite()
-        try constater("la dose est retirée") { !self.present("n° 1") }
+        try constater("la dose est retirée") { tuile.label.hasSuffix(": 0") }
     }
 
     /// Le cycle qui tourne ne se replie jamais dans le « +n » : c'est le temps de la réanimation.

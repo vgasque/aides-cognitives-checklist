@@ -65,3 +65,12 @@ PWA, l'échéance elle-même est maintenant annoncée : l'horloge garde une anno
 session n'est pas à l'écran (`Horloge.annonces`, « △ Cycle RCP · cycle terminé », ou l'action écrite par l'auteur), et
 la dit au lecteur d'écran (`announce`). Elle part quand la session est rouverte ou terminée. Une seule source pour la
 bande et la tuile : `AlarmesHorsSession.lignes`. `estEchu` n'a pas changé.
+
+### Rectificatif : la capsule du téléphone ouvre la Conduite, sans chevron ni « RACS »
+
+Essai iPhone (402 pt) : dans l'ACR, le cycle RCP en marche n'était plus dans la capsule — sa tuile portait « RACS »
+(≈ 92 pt) et la capsule un chevron (38 pt), si bien qu'aucune rangée avec le cycle ne tenait ; dans l'Anaphylaxie, le
+chevron chassait encore « Adrénaline IM ». Comme `#cbTimers` (A916) : la capsule entière ouvre la Conduite, seul un
+minuteur PRÊT se lance d'un toucher ; un minuteur en marche ou échu, un compteur, la session ouvrent la Conduite (un
+compteur ne prend plus de « +1 » sur un effleurement ; l'action d'accessibilité « Ajouter » reste). « RACS » vit dans
+la tuile de la Conduite seulement. Sans Conduite pour l'aide, la capsule garde ses gestes d'avant.
