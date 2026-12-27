@@ -162,6 +162,8 @@ struct LigneEtape: View {
             VStack(alignment: .leading, spacing: 3) {
                 TextField("Étape", text: texte, axis: .vertical)
                     .focused(focus, equals: item.id)
+                    // Rempli, le champ ne dit plus son invite : VoiceOver lirait le texte sans dire ce qu'il est.
+                    .accessibilityLabel("Étape \(rang + 1)")
                     .font(.ui(Mesure.tItem, item.niveau == .ordinaire ? .medium : .bold))
                 let marques = self.marques
                 if !marques.isEmpty {
