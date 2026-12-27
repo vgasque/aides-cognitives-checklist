@@ -19,7 +19,7 @@ struct EditeurBloc: View {
             List {
                 Section {
                     TextField(b.nature == .decision ? "Titre de la décision" : "Titre du bloc",
-                              text: ed.bloc(blocId, { $0.titre }, defaut: "", { $0.titre = String($1.prefix(200)) }, cle: "bt:" + blocId), axis: .vertical)
+                              text: ed.bloc(blocId, { $0.titre }, defaut: "", { $0.titre = String(uneLigne($1).prefix(200)) }, cle: "bt:" + blocId), axis: .vertical)
                         .font(.ui(Mesure.tStep, .bold))
                     if b.nature == .faire, !a.minuteurs.isEmpty {
                         Picker("Minuteur à chaque entrée", selection: ed.bloc(blocId, { $0.minuteur ?? "" }, defaut: "", { $0.minuteur = $1.isEmpty ? nil : $1 })) {
@@ -84,7 +84,7 @@ struct EditeurBloc: View {
     private func decision(_ a: Aide, _ b: Bloc) -> some View {
         let cibles = a.blocs.filter { $0.nature != .revue && $0.id != blocId }
         Section("Question") {
-            TextField("La question posée (« Rythme choquable ? »)", text: ed.bloc(blocId, { $0.question ?? "" }, defaut: "", { $0.question = String($1.prefix(300)) }, cle: "q:" + blocId), axis: .vertical)
+            TextField("La question posée (« Rythme choquable ? »)", text: ed.bloc(blocId, { $0.question ?? "" }, defaut: "", { $0.question = String(uneLigne($1).prefix(300)) }, cle: "q:" + blocId), axis: .vertical)
         }
         Section {
             ForEach(Array((b.options ?? []).enumerated()), id: \.offset) { i, o in
