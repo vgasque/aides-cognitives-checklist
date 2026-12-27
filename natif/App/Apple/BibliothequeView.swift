@@ -44,6 +44,8 @@ struct BibliothequeView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.Contrat.amb)
             .overlay {
                 if groupes.isEmpty {
                     ContentUnavailableView(filtreActif ? "Rien ne correspond aux filtres" : "La bibliothèque est vide",
@@ -131,7 +133,7 @@ struct BibliothequeView: View {
             }
             .disabled(ids.isEmpty)
             Spacer()
-            Text("\(ids.count) sélectionné\(ids.count > 1 ? "s" : "")").font(.footnote).monospacedDigit()
+            Text("\(ids.count) sélectionné\(ids.count > 1 ? "s" : "")").font(.ui(Mesure.tMeta, .medium, relativeTo: .footnote)).monospacedDigit()
             Spacer()
             Button("Supprimer", systemImage: "trash", role: .destructive) { aSupprimer = true }
                 .disabled(ids.isEmpty)
@@ -170,6 +172,8 @@ struct CategoriesView: View {
                     Text("Supprimer une catégorie ne supprime aucun élément : ils passent « Sans catégorie ».")
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.Contrat.amb)
             .navigationTitle("Catégories")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
             .confirmationDialog("Supprimer « \(aSupprimer?.nom ?? "") » ?",

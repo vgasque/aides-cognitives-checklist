@@ -16,12 +16,12 @@ struct RangeeElement: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 if !element.estAide {
-                    Image(systemName: "doc.text").foregroundStyle(.secondary).accessibilityLabel("Protocole")
+                    Image(systemName: "doc.text").foregroundStyle(Color.Contrat.ink2).accessibilityLabel("Protocole")
                 }
                 Text(element.titre.isEmpty ? "Sans titre" : element.titre)
-                    .font(.body.weight(.semibold)).lineLimit(2)
+                    .font(.ui(Mesure.tItem, .semibold, relativeTo: .body)).lineLimit(2)
                 if bibliotheque.estEpingle(element.id) {
-                    Image(systemName: "star.fill").font(.caption).foregroundStyle(.secondary)
+                    Image(systemName: "star.fill").font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                         .accessibilityLabel("En accès direct")
                 }
             }
@@ -29,10 +29,10 @@ struct RangeeElement: View {
                 ligne(c, categorie: montrerCategorie)
                 ligne(c, categorie: false)
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            .font(.ui(Mesure.tMeta, .medium, relativeTo: .caption))
+            .foregroundStyle(Color.Contrat.ink2)
             if let extrait {
-                Text(Self.attribue(extrait)).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                Text(Self.attribue(extrait)).font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2).lineLimit(2)
             }
         }
         .padding(.vertical, 2)
@@ -78,9 +78,9 @@ struct Etat: View {
     var body: some View {
         let c = element.commun
         if case .aide(let a) = element, bibliotheque.session(pour: a) != nil {
-            Label("Session en cours", systemImage: "circle.fill").labelStyle(.titleAndIcon).foregroundStyle(.green)
+            Label("Session en cours", systemImage: "circle.fill").labelStyle(.titleAndIcon).foregroundStyle(Color.Contrat.ok)
         } else if c.statut == .validee, Revision.aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes) {
-            Label("À revérifier", systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+            Label("À revérifier", systemImage: "exclamationmark.triangle").foregroundStyle(Color.Contrat.warn)
         } else if c.statut != .validee {
             Text(c.statut.mot)
         }

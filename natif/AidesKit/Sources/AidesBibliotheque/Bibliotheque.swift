@@ -228,6 +228,9 @@ public final class Bibliotheque {
     // MARK: - Sessions
 
     public func session(pour aide: Aide) -> Session? { sessions[aide.id] }
+    /// L'aide telle que sa session la voit, minuteurs et compteurs ad hoc compris (`Aide.avec`) : c'est elle que lisent
+    /// l'écran de session, la Conduite, « Tout voir », l'horloge et le compte rendu.
+    public func aideEnSession(_ id: String?) -> Aide? { aide(id).map { $0.avec(sessions[$0.id]) } }
 
     public func demarrer(_ aide: Aide, exercice: Bool = false, t: Date = .now) -> Session {
         if let s = sessions[aide.id] { return s }

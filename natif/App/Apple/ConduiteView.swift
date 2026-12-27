@@ -24,7 +24,7 @@ struct ConduiteView: View {
     enum Vue: String, CaseIterable { case cartes = "Cartes", frise = "Frise" }
 
     var body: some View {
-        if let aide = bibliotheque.aide(aideId), let s = bibliotheque.session(pour: aide) {
+        if let aide = bibliotheque.aideEnSession(aideId), let s = bibliotheque.session(pour: aide) {
             NavigationStack {
                 TimelineView(.periodic(from: .now, by: 0.5)) { ctx in
                     ScrollView {
@@ -42,6 +42,7 @@ struct ConduiteView: View {
                                 }
                             }
                             JournalConduite(aide: aide, session: s)
+                            ConduiteSuite(aide: aide, session: s)
                             Text("Maintenir un minuteur : réarmer ou remettre à zéro")
                                 .font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                                 .padding(.horizontal, 4)
@@ -416,13 +417,13 @@ struct FriseConduite: View {
                 let points = session.journal.filter { $0.annuleLe == nil && $0.ref == .compteur(c.id) }.map(\.t)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text(Libelle.parties(c.libelle).nom).font(.subheadline.weight(.semibold))
-                        Text("· \(points.count)").font(.subheadline).foregroundStyle(.secondary)
+                        Text(Libelle.parties(c.libelle).nom).font(.ui(Mesure.tBody, .semibold, relativeTo: .subheadline))
+                        Text("· \(points.count)").font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
                     }
                     Canvas { ctx, taille in
                         let x: (Date) -> CGFloat = { CGFloat($0.timeIntervalSince(debut) / fin.timeIntervalSince(debut)) * taille.width }
                         var axe = Path(); axe.move(to: CGPoint(x: 0, y: taille.height / 2)); axe.addLine(to: CGPoint(x: taille.width, y: taille.height / 2))
-                        ctx.stroke(axe, with: .color(.secondary.opacity(0.4)), lineWidth: 1)
+                        ctx.stroke(axe, with: .color(Color.Contrat.ink2.opacity(0.4)), lineWidth: 1)
                         for t in points {
                             let r = CGRect(x: x(t) - 5, y: taille.height / 2 - 5, width: 10, height: 10)
                             ctx.fill(Path(ellipseIn: r), with: .color(Color.Contrat.act))
@@ -431,7 +432,7 @@ struct FriseConduite: View {
                             let t = maintenant.addingTimeInterval(d)
                             if t <= fin {
                                 let r = CGRect(x: x(t) - 6, y: taille.height / 2 - 6, width: 12, height: 12)
-                                ctx.stroke(Path(ellipseIn: r), with: .color(.secondary), style: StrokeStyle(lineWidth: 1.5, dash: [3, 2]))
+                                ctx.stroke(Path(ellipseIn: r), with: .color(Color.Contrat.ink2), style: StrokeStyle(lineWidth: 1.5, dash: [3, 2]))
                             }
                         }
                     }
@@ -442,9 +443,9 @@ struct FriseConduite: View {
             HStack {
                 Text("0:00"); Spacer(); Text(Duree.chrono(fin.timeIntervalSince(debut)))
             }
-            .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+            .font(.mono(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
             Text("Chaque point est un repère horodaté ; un cercle tireté, la prochaine fois selon la règle de l’aide.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
         }
         .padding(14)
         .carte()

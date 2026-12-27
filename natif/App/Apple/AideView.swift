@@ -11,9 +11,12 @@ struct AideView: View {
     @State private var enSession = false
     @State private var guide = false
     @State private var toutVoir = false
+    @State private var diagOuverte = false
+    @State private var defiler: ScrollViewProxy?
 
     var body: some View {
         let vive = bibliotheque.session(pour: aide)
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
@@ -49,7 +52,28 @@ struct AideView: View {
                 let criteres = aide.items(role: .critere)
                 if !criteres.isEmpty {
                     CarteSection(titre: "Quand l’utiliser", symbole: "scope", compte: "\(criteres.filter { $0.groupe == nil }.count)", repliable: false) {
-                        Criteres(items: criteres)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Criteres(items: criteres)
+                            let ndiag = aide.items(role: .differentiel).count
+                            if ndiag > 0 {
+                                // « Le tableau ne colle pas ? → n diagnostics différentiels » (A930, `#atypLink`).
+                                Filet()
+                                Button {
+                                    diagOuverte = true
+                                    withAnimation { defiler?.scrollTo("diag", anchor: .top) }
+                                } label: {
+                                    HStack {
+                                        Text("Le tableau ne colle pas ? → \(ndiag) diagnostic\(ndiag > 1 ? "s" : "") différentiel\(ndiag > 1 ? "s" : "")")
+                                            .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act)
+                                            .multilineTextAlignment(.leading)
+                                        Spacer()
+                                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.Contrat.act)
+                                    }
+                                    .frame(minHeight: 44).contentShape(.rect)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
                     }
                 }
                 let memoire = aide.items.filter(\.memoire)
@@ -83,7 +107,13 @@ struct AideView: View {
                     }
                 }
                 liste("À vérifier", "triangle", .surveiller)
-                liste("Diagnostics différentiels", "questionmark", .differentiel)
+                let diags = aide.items(role: .differentiel)
+                if !diags.isEmpty {
+                    CarteSection(titre: "Diagnostics différentiels", symbole: "questionmark", compte: "\(diags.count)", forcer: $diagOuverte) {
+                        Lignes(items: diags)
+                    }
+                    .id("diag")
+                }
                 liste("Repères posologiques", "pills", .repere)
                 if !aide.excursions.isEmpty {
                     CarteSection(titre: "À tout moment", symbole: "bolt.fill", teinte: Color.Contrat.bolt, fond: Color.Contrat.warnSoft,
@@ -106,6 +136,8 @@ struct AideView: View {
             .padding(.vertical, 8)
             .frame(maxWidth: 760)
             .frame(maxWidth: .infinity)
+        }
+        .onAppear { defiler = proxy }
         }
         .background(Color.Contrat.amb)
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -143,7 +175,16 @@ struct AideView: View {
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button { toutVoir = true } label: { Label("Tout voir", systemImage: "doc.text").labelStyle(.titleAndIcon) }
+                // « Tout voir » en mots (`#hdrAll`) : une icône seule se devinait.
+                Button { toutVoir = true } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "doc.text").font(.system(size: 13, weight: .semibold)).accessibilityHidden(true)
+                        Text("Tout voir").font(.ui(Mesure.tBody, .bold))
+                    }
+                    .foregroundStyle(Color.Contrat.ink)
+                    .padding(.horizontal, 12).frame(minHeight: 36)
+                }
+                .accessibilityLabel("Tout voir — Liste, Page, Schéma")
             }
         }
         #if os(iOS)
@@ -172,8 +213,15 @@ struct AideView: View {
     /// « Validation : 01/2025 · à relire ».
     private var ligne2: String {
         let c = aide.commun
-        return [c.valideLe.isEmpty ? "" : "Validation : \(c.valideLe)", c.statut == .validee ? "" : c.statut.mot.lowercased()]
+        return [c.valideLe.isEmpty ? "" : "Validation : \(Self.moisAnnee(c.valideLe))", c.statut == .validee ? "" : c.statut.mot.lowercased()]
             .filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    /// « 2025-01 » → « 01/2025 », comme la PWA ; une autre forme est rendue telle quelle.
+    static func moisAnnee(_ v: String) -> String {
+        let p = v.split(separator: "-")
+        guard p.count >= 2, p[0].count == 4, p[1].count == 2 else { return v }
+        return p.count >= 3 ? "\(p[2].prefix(2))/\(p[1])/\(p[0])" : "\(p[1])/\(p[0])"
     }
 
     @ViewBuilder
@@ -194,14 +242,34 @@ struct CarteSection<Contenu: View>: View {
     var fond: Color = Color.Contrat.primarySoft
     let compte: String
     var repliable = true
+    /// Ouverte de l'extérieur (le lien « → n diagnostics différentiels »).
+    var forcer: Binding<Bool>? = nil
     @ViewBuilder let contenu: Contenu
-    @State private var ouverte = false
+    @State private var ouverteIci = false
+    private var ouverte: Bool { forcer?.wrappedValue ?? ouverteIci }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Button {
-                if repliable { withAnimation(.snappy) { ouverte.toggle() } }
-            } label: {
+            if repliable {
+                Button {
+                    withAnimation(.snappy) { if let forcer { forcer.wrappedValue.toggle() } else { ouverteIci.toggle() } }
+                } label: { tete }
+                .buttonStyle(.plain)
+                .accessibilityValue(ouverte ? "ouverte" : "repliée")
+            } else {
+                // Une carte ouverte d'office n'est pas un bouton désactivé : désactivé, SwiftUI grisait toute la tête
+                // (« Quand l'utiliser » et « Ne pas oublier » paraissaient éteints, essai du 27/12/2026).
+                tete.accessibilityAddTraits(.isHeader)
+            }
+            if !repliable || ouverte {
+                contenu.padding(.bottom, 8)
+            }
+        }
+        .padding(.horizontal, Mesure.cardPad)
+        .carte()
+    }
+
+    private var tete: some View {
                 HStack(spacing: 12) {
                     IconeCarte(symbole: symbole, teinte: teinte, fond: fond)
                     Text(titre).font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
@@ -214,16 +282,6 @@ struct CarteSection<Contenu: View>: View {
                 }
                 .frame(minHeight: 52)
                 .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .disabled(!repliable)
-            .accessibilityAddTraits(repliable ? .isButton : .isHeader)
-            if !repliable || ouverte {
-                contenu.padding(.bottom, 8)
-            }
-        }
-        .padding(.horizontal, Mesure.cardPad)
-        .carte()
     }
 }
 
