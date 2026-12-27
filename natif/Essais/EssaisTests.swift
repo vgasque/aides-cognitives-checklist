@@ -213,6 +213,11 @@ final class EssaisTests: XCTestCase {
         try lancerLeCycle()
         try toucher("Accueil", exact: true)
         try constater("l'alarme du cycle s'annonce hors de la session", delai: 140) { self.present("Analyse du rythme") }
+        // La bande des alarmes est devant tout écran hors session, et ramène à la session d'un toucher.
+        let bande = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Alarme — '")).firstMatch
+        try constater("la bande des alarmes est touchable") { bande.exists && bande.isHittable }
+        bande.tap()
+        try constater("la bande rouvre la session") { self.enSession }
     }
 
     /// Sortir de la session, PUIS de l'app : le système doit tout de même prévenir à l'heure.
