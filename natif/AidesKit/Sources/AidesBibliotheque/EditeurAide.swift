@@ -33,6 +33,8 @@ public final class EditeurAide {
     private var attente: Task<Void, Never>?
     /// L'aide a été supprimée depuis l'éditeur : plus rien n'est écrit (une frappe en attente la ferait revenir).
     private var clos = false
+    /// La dernière coupe de chaque champ : id du champ → (id de la ligne neuve, heure). Voir `ecrireLigne`.
+    @ObservationIgnored private var coupes: [String: (neuf: String, t: Date)] = [:]
 
     public static let pauseFrappe: Duration = .milliseconds(420)
     public static let regroupement: TimeInterval = 1.5
@@ -65,6 +67,42 @@ public final class EditeurAide {
         derniereT = t
         brouillon = d
         planifier(maintenant: cle == nil)
+    }
+
+    /// La frappe d'un champ de ligne (étape, critère, point d'une liste). Sans retour à la ligne : le texte du champ.
+    /// Avec : le champ garde ce qui précède, la suite part dans une ligne neuve (`creer` l'insère et rend son id), un
+    /// collage de plusieurs lignes en fait une par ligne. Rend l'id à focaliser.
+    ///
+    /// UN RETOUR NE COUPE QU'UNE FOIS. Un champ multiligne réécrit sa liaison plusieurs fois pour la même touche, et les
+    /// premières lettres tapées avant que le focus ait changé arrivent encore dans l'ancien champ (« Poser… » + « P » +
+    /// une ligne vide, constaté sur simulateur). Pendant `regroupement` après une coupe, le même champ qui revient avec un
+    /// retour ne crée donc rien : ce qui suit le retour va dans la ligne neuve, si elle n'a pas déjà reçu plus.
+    @discardableResult
+    public func ecrireLigne(_ id: String, _ v: String, cle: String, t: Date = .now, max: Int = 2000,
+                            creer: (inout Aide, [String]) -> String?) -> String? {
+        guard v.contains(where: \.isNewline) else {
+            modifier(cle, t: t) { $0.modifierItem(id) { $0.faire = String(v.prefix(max)) } }
+            return nil
+        }
+        let parts = v.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map(String.init)
+        if let c = coupes[id], t.timeIntervalSince(c.t) < Self.regroupement, let n = brouillon.item(c.neuf) {
+            let suite = String(parts.dropFirst().joined(separator: " ").prefix(max))
+            let deja = n.faire
+            modifier("coupe:" + c.neuf, t: t) { a in
+                a.modifierItem(id) { $0.faire = String(parts[0].prefix(max)) }
+                if !suite.isEmpty && suite.count > deja.count && suite.hasPrefix(deja) { a.modifierItem(c.neuf) { $0.faire = suite } }
+            }
+            coupes[id] = (c.neuf, t)
+            return c.neuf
+        }
+        let reste = parts.count == 2 ? [parts[1]] : Aide.lignesCollees(parts.dropFirst().joined(separator: "\n"))
+        var neuf: String?
+        modifier(nil, t: t) { a in
+            a.modifierItem(id) { $0.faire = String(parts[0].prefix(max)) }
+            neuf = creer(&a, reste.isEmpty ? [""] : reste)
+        }
+        if let neuf { coupes[id] = (neuf, t) }
+        return neuf
     }
 
     /// ↶ : le brouillon revient d'un geste ; ↷ le refait.

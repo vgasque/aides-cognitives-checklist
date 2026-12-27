@@ -197,22 +197,13 @@ struct LigneEtape: View {
     private var texte: Binding<String> {
         let id = item.id, bloc = blocId, i = rang
         return Binding(get: { ed.brouillon.item(id)?.faire ?? "" }, set: { v in
-            guard v.contains(where: \.isNewline) else {
-                ed.modifier("e:" + id) { $0.modifierItem(id) { $0.faire = String(v.prefix(2000)) } }
-                return
+            // `ecrireLigne` : un retour ne coupe qu'une fois, la frappe arrivée en retard dans ce champ suit la coupe.
+            let neuf = ed.ecrireLigne(id, v, cle: "e:" + id) { a, lignes in
+                var r = i, dernier: String?
+                for l in lignes { r += 1; if let n = a.ajouterEtape(bloc, r, l) { dernier = n } }
+                return dernier
             }
-            let parts = v.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map(String.init)
-            let reste = parts.count == 2 ? [parts[1]] : Aide.lignesCollees(parts.dropFirst().joined(separator: "\n"))
-            var dernier: String?
-            ed.modifier(nil) { a in
-                a.modifierItem(id) { $0.faire = parts[0] }
-                var r = i
-                for l in (reste.isEmpty ? [""] : reste) {
-                    r += 1
-                    if let n = a.ajouterEtape(bloc, r, l) { dernier = n }
-                }
-            }
-            if let dernier { focus.wrappedValue = dernier }
+            if let neuf, focus.wrappedValue != neuf { focus.wrappedValue = neuf }
         })
     }
 }
