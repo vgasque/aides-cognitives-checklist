@@ -1,6 +1,7 @@
 import SwiftUI
 import AidesModele
 import AidesBibliotheque
+import AidesMoteur
 
 /// MOI, en racine et en pages (A880, A886) : pour ce lot, le rangement personnel (collections,
 /// catégories) et les données (corbeille). Le compte, la veille, l'IA et les réglages viennent
@@ -36,6 +37,8 @@ struct MoiView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.Contrat.amb)
             .navigationTitle("Moi")
         }
     }
@@ -66,6 +69,8 @@ struct CollectionsView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.Contrat.amb)
         .overlay {
             if bibliotheque.collections.isEmpty {
                 ContentUnavailableView("Aucune collection", systemImage: "folder",
@@ -104,9 +109,11 @@ struct CollectionView: View {
                 let absents = c.ids.count - els.count
                 if absents > 0 {
                     Text("\(absents) élément\(absents > 1 ? "s" : "") indisponible\(absents > 1 ? "s" : "") (supprimé ou retiré).")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.ui(Mesure.tMeta, .medium, relativeTo: .footnote)).foregroundStyle(Color.Contrat.ink2)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.Contrat.amb)
             .overlay {
                 if c.ids.isEmpty {
                     ContentUnavailableView("Collection vide", systemImage: "folder",
@@ -144,8 +151,8 @@ struct CorbeilleView: View {
             Section {
                 ForEach(els) { e in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(e.titre.isEmpty ? "Sans titre" : e.titre).font(.body.weight(.semibold))
-                        Text(bibliotheque.quand(e)).font(.caption).foregroundStyle(.secondary)
+                        Text(e.titre.isEmpty ? "Sans titre" : e.titre).font(.ui(Mesure.tItem, .semibold, relativeTo: .body))
+                        Text(bibliotheque.quand(e)).font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                     }
                     .swipeActions(edge: .leading) {
                         Button("Restaurer", systemImage: "arrow.uturn.backward") { bibliotheque.restaurer(e.id) }.tint(.accentColor)
@@ -162,6 +169,8 @@ struct CorbeilleView: View {
                 Text("Gardé \(bibliotheque.joursCorbeille) jours, puis effacé")
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.Contrat.amb)
         .overlay {
             if els.isEmpty { ContentUnavailableView("La corbeille est vide", systemImage: "trash") }
         }
@@ -193,12 +202,12 @@ struct SessionsView: View {
                 Section(j.formatted(date: .complete, time: .omitted)) {
                     ForEach(jours[j] ?? []) { s in
                         NavigationLink {
-                            CompteRenduView(session: s, aide: bibliotheque.aide(s.aideId))
+                            CompteRenduView(session: s, aide: bibliotheque.aide(s.aideId)?.avec(s))
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(bibliotheque.aide(s.aideId)?.titre ?? s.aideTitre).font(.headline)
+                                Text(bibliotheque.aide(s.aideId)?.titre ?? s.aideTitre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline))
                                 Text("\(s.debut.formatted(date: .omitted, time: .shortened))\(s.exercice ? " · exercice" : "")\(s.nom.isEmpty ? "" : " · " + s.nom)")
-                                    .font(.subheadline).foregroundStyle(.secondary)
+                                    .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
                             }
                         }
                         .swipeActions {
@@ -208,6 +217,8 @@ struct SessionsView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.Contrat.amb)
         .navigationTitle("Sessions")
     }
 }

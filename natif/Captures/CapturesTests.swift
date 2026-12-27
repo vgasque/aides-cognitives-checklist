@@ -163,7 +163,7 @@ final class CapturesTests: XCTestCase {
         segment("Liste")
         toucher("Revenir au bloc", attente: 2)
         toucher("Choc immédiat", page: true)
-        toucher("Conduite")
+        toucher("Ouvrir la Conduite")   // sur iPhone ; en trois colonnes, elle est déjà là
         image("acr-conduite")
         toucher("Démarrer", exact: true, attente: 2)
         toucher("Noter — Adrénaline", attente: 2)

@@ -571,3 +571,17 @@ extension Aide {
         return d
     }
 }
+
+extension Minuteur {
+    /// Un minuteur AD HOC de la session (« ＋ Minuteur », SPEC § 7) : un compte à rebours nommé par sa durée.
+    public init(adHoc id: String, libelle: String, secondes: Int) {
+        self.init(id: id, libelle: libelle, nature: .cycle, secondes: secondes, boucle: false, aEcheance: "")
+    }
+}
+
+extension Compteur {
+    /// Un compteur AD HOC de la session (« ＋ Compteur ») : pas de 1, départ à 0.
+    public init(adHoc id: String, libelle: String) {
+        self.init(id: id, libelle: libelle, pas: 1, depart: 0, relance: "")
+    }
+}

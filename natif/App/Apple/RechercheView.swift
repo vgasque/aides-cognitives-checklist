@@ -21,7 +21,7 @@ struct RechercheView: View {
                 if let correction, !resultats.isEmpty {
                     Section {
                         Text("Aucun résultat pour « \(requete) » · affiché : « \(correction) »")
-                            .font(.callout).foregroundStyle(.secondary)
+                            .font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).foregroundStyle(Color.Contrat.ink2)
                     }
                 }
                 if !requete.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -35,6 +35,8 @@ struct RechercheView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.Contrat.amb)
             .overlay {
                 if requete.trimmingCharacters(in: .whitespaces).isEmpty {
                     ContentUnavailableView("Rechercher", systemImage: "magnifyingglass",

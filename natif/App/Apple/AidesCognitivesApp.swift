@@ -16,6 +16,9 @@ struct AidesCognitivesApp: App {
                 .environment(bibliotheque)
                 .environment(horloge)
                 .tint(Color.Contrat.act)
+                // Direction A : tout texte sans police dite est en Manrope (le corps des rangées, des listes, des menus
+                // de l'app) — sans ceci, ce qui n'avait pas de `.font(.ui…)` restait en SF.
+                .font(.ui(Mesure.tItem, .medium))
                 // Une seule horloge pour toutes les sessions vives : elle sonne où que l'on soit dans l'app.
                 .task { horloge.lancer(bibliotheque) }
         }

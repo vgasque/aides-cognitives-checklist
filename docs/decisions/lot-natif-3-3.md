@@ -1,0 +1,48 @@
+# Lot natif 3.3 — Les écarts relevés sur les captures, corrigés
+
+## A1536 — L'app native rejoint la PWA écran par écran : polices chargées, dessous du bloc, Conduite complète, trois colonnes
+
+**Contexte.** Les captures du nouveau dessin (A1535), posées à côté de la PWA sur les mêmes écrans
+(`/mnt/project-files/natif-captures/2026-12-27/3-nouveau-dessin/`), montraient la bonne disposition mais huit
+écarts. L'auteur : « Ok oui corrige poursuis ».
+
+**Décision.**
+
+1. **Les polices sont appelées par leur nom PostScript, une instance statique par graisse.** Les woff2 de la PWA
+   se nomment « Manrope ExtraLight » (l'instance par défaut de la variable) et « IBM Plex Mono SemiBold » :
+   `Font.custom("Manrope")` ne trouvait rien et tout s'affichait en police de secours. `natif/outils/polices.py`
+   écrit `Manrope-Regular` à `-ExtraBold` (400 à 800), `IBMPlexMono-SemiBold`/`-Bold`, `SourceSerif4-SemiBold`,
+   famille et nom posés à la main ; `Theme.swift` (`enum Police`) choisit le fichier d'après la graisse. Tout texte
+   sans police dite hérite de Manrope (racine de l'app).
+2. **Le quai dit « Tout voir »** dans le bloc (`allBtnSync`) ; « Bloc n » n'est que le retour vert. **Plus de
+   touche « Conduite »** : la PWA l'ouvre par le chevron de la capsule, et le mot ne tenait pas sur iPhone.
+3. **La capsule ne défile plus** : quand tout ne tient pas, les compteurs cèdent leur place en partant de la fin
+   (`krRang`, A970) ; ce qui sonne passe toujours en tête.
+4. **Sous le bloc**, comme `.conf-block.fold-card` : « Ne pas oublier », chaque revue avec son compte (« 0/8 »),
+   « À vérifier · diagnostics · repères », le contexte local ; replié d'office. **« Relire à voix haute »** (Do-Verify,
+   v4.11.0 de la PWA) dans le pied du bloc : la passe étape par étape, « Constaté ✓ » coche la même clé sans effet
+   de lien (A711), « △ Écart » passe sans cocher et ne décoche jamais ; la trace (`verifiees`, `ecarts`) est gardée
+   dans la session.
+5. **L'écran d'entrée** : une carte ouverte d'office n'est plus un bouton désactivé (SwiftUI grisait sa tête) ;
+   la validation s'écrit « 01/2025 » ; « Tout voir » en mots ; « Le tableau ne colle pas ? → n diagnostics
+   différentiels » (A930) ouvre la carte des diagnostics.
+6. **« Tout voir », la Bibliothèque, Moi, le compte rendu et « Terminer la session ? »** quittent le style d'iOS :
+   couleurs du contrat, polices de la PWA, boutons `BoutonPWA` (plein, contour) au lieu du verre ; la fin de session
+   au dessin de `#endSessModal` (« CRITIQUE » en mot dans sa boîte, « Poursuivre » en contour, « Terminer » à
+   maintenir 1,2 s).
+7. **La Conduite complète** : les autres minuteurs, « ＋ Minuteur » (durée au choix) et « ＋ Compteur » (créé à 1)
+   ajoutés à la SESSION, jamais à l'aide (`AdHoc`, `Aide.avec(_:)`, `Bibliotheque.aideEnSession`), et les jalons
+   avec où l'on en est (`jalonsSuivis` — un compte recopié, aucune déduction, § 2).
+8. **Trois colonnes à partir de 1 000 pt de large** (iPad couché, Mac) : le parcours à gauche (la Liste de « Tout
+   voir », toucher ouvre l'aperçu), le bloc au centre, la Conduite à droite ; la capsule ne dit alors que la session
+   et ce qui sonne.
+
+**Ce qui n'est pas fait ici.** L'écran d'entrée en trois colonnes de la tablette (« Prêts pour la session ») ; la
+recherche du téléphone dans un onglet alors que la PWA la met en tête de l'accueil ; Suivi. Ce sont les écrans
+suivants.
+
+**Rectificatif (essai sur iPhone, Anaphylaxie).** La capsule qui ne défile plus cachait encore un compteur : la tuile
+« Réévaluation après adrénaline », son nom sur une seule ligne, prenait toute la largeur et « Adrénaline IM » partait
+sans rien qui le dise. Comme `#cbTimers` : le nom d'une tuile est borné (140 pt pour un minuteur, 110 pour un compteur,
+`BorneLargeur`) et passe sur deux lignes ; un compteur qui ne tient pas laisse un « +n » qui n'est jamais sacrifié et
+ouvre la Conduite.

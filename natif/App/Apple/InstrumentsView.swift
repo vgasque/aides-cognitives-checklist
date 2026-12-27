@@ -10,17 +10,39 @@ import AidesMoteur
 struct InstrumentsView: View {
     let aide: Aide
     let session: Session
+    /// Le chevron au bout de la capsule ouvre la Conduite (la PWA n'a pas de touche « Conduite » au quai).
+    var conduite: (() -> Void)? = nil
+    /// Trois colonnes : minuteurs et compteurs vivent dans la colonne de la Conduite ; la capsule ne dit que la session
+    /// et ce qui sonne.
+    var seulementSession = false
 
     var body: some View {
-        // Un minuteur échu et pas encore « Vu » sort de la rangée qui défile et passe en tête, toujours à l'écran : sur
-        // iPhone, la rangée ne tient pas et défile, et l'alarme d'adrénaline partait hors de l'écran à droite (essai
-        // TestFlight). Une alarme s'annonce sur place (règle 11), jamais dans une partie cachée de la capsule.
+        // Un minuteur échu et pas encore « Vu » passe en tête, toujours à l'écran : sur iPhone, l'alarme d'adrénaline
+        // partait hors de l'écran à droite (essai TestFlight). Une alarme s'annonce sur place (règle 11).
+        // Puis la capsule NE DÉFILE PAS (comme `#cbTimers`) : quand tout ne tient pas, les compteurs cèdent leur place
+        // en partant de la fin (`krRang`, A970) — ils restent dans la Conduite, à un toucher du chevron.
         let alarmes = aide.minuteurs.filter { enAlarme($0) }
+        let n = aide.compteurs.count
         HStack(spacing: 6) {
             ForEach(alarmes) { m in TuileMinuteur(aide: aide, session: session, minuteur: m) }
+            if seulementSession {
+                SegmentSession(debut: session.debut).frame(maxWidth: .infinity, alignment: .leading)
+            } else {
             ViewThatFits(in: .horizontal) {
-                rangee
-                ScrollView(.horizontal, showsIndicators: false) { rangee }
+                ForEach(Array(stride(from: n, through: 0, by: -1)), id: \.self) { k in rangee(compteurs: k, session: true) }
+                rangee(compteurs: 0, session: false)
+                ScrollView(.horizontal, showsIndicators: false) { rangee(compteurs: n, session: true) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if let conduite {
+                Button(action: conduite) {
+                    Image(systemName: "chevron.right").font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(Color.Contrat.ink2)
+                        .frame(width: 32, height: 52).contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Ouvrir la Conduite")
             }
         }
         .padding(6)
@@ -29,11 +51,27 @@ struct InstrumentsView: View {
         .shadow(color: Color.Contrat.ombre, radius: 8, y: 6)
     }
 
-    private var rangee: some View {
+    private func rangee(compteurs k: Int, session montrerSession: Bool) -> some View {
         HStack(spacing: 6) {
-            SegmentSession(debut: session.debut)
+            if montrerSession { SegmentSession(debut: session.debut) }
             ForEach(aide.minuteurs.filter { !enAlarme($0) }) { m in TuileMinuteur(aide: aide, session: session, minuteur: m) }
-            ForEach(aide.compteurs) { c in TuileCompteur(aide: aide, session: session, compteur: c) }
+            ForEach(aide.compteurs.prefix(k)) { c in TuileCompteur(aide: aide, session: session, compteur: c) }
+            if k < aide.compteurs.count { plus(aide.compteurs.count - k) }
+        }
+        .fixedSize(horizontal: true, vertical: false)
+    }
+
+    /// Le « +n » des compteurs qui n'ont pas trouvé place : jamais sacrifié (l'annonce ECAM de `#cbTimers`). Rien ne
+    /// quitte la capsule sans le dire ; un toucher ouvre la Conduite, où ils sont tous.
+    @ViewBuilder private func plus(_ n: Int) -> some View {
+        let t = Text("+\(n)").font(.mono(Mesure.tStepL, .bold, relativeTo: .title3)).foregroundStyle(Color.Contrat.ink)
+            .padding(.horizontal, 10).frame(minWidth: 44, minHeight: 52)
+            .background(Color.Contrat.ink.opacity(0.06), in: .rect(cornerRadius: Mesure.r1))
+        let dit = n == 1 ? "1 compteur de plus, dans la Conduite" : "\(n) compteurs de plus, dans la Conduite"
+        if let conduite {
+            Button(action: conduite) { t }.buttonStyle(.plain).accessibilityLabel(dit)
+        } else {
+            t.accessibilityLabel(dit)
         }
     }
 
@@ -52,7 +90,32 @@ func mmss(_ s: TimeInterval) -> String {
 /// L'étiquette d'un segment : capitales 12/800, interlettrage .07 em.
 private func etiquetteSeg(_ t: String, _ couleur: Color) -> some View {
     Text(t).font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
-        .foregroundStyle(couleur).lineLimit(1)
+        .foregroundStyle(couleur).lineLimit(2).multilineTextAlignment(.leading)
+        .modifier(BorneLargeur(max: 140))
+}
+
+/// Un nom de tuile ne prend jamais plus que `max` : au-delà il passe sur deux lignes (`#cbTimers .seg-l`, max-width
+/// 96-150 px et `line-clamp:2`). Sans cette borne, la capsule — qui ne défile pas — donnait à « Réévaluation après
+/// adrénaline », sur une seule ligne, toute la largeur de l'iPhone, et le compteur « Adrénaline IM » partait hors de
+/// l'écran sans rien qui le dise (essai sur iPhone, Anaphylaxie). Un `frame(maxWidth:)` ne suffit pas : sous
+/// `fixedSize`, il reçoit une proposition vide et laisse le texte déborder sur sa ligne unique.
+struct BorneLargeur: ViewModifier {
+    let max: CGFloat
+    func body(content: Content) -> some View { Borne(max: max) { content } }
+}
+
+private struct Borne: Layout {
+    let max: CGFloat
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let v = subviews.first else { return .zero }
+        let ideal = v.sizeThatFits(.unspecified)
+        let w = min(ideal.width, max, proposal.width ?? .infinity)
+        return CGSize(width: w, height: v.sizeThatFits(ProposedViewSize(width: w, height: nil)).height)
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading,
+                              proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
+    }
 }
 
 /// « ● SESSION 00:01 » : la durée de la session (le vert du système nominal, A1314 — un point ET un mot).
@@ -96,7 +159,8 @@ struct TuileMinuteur: View {
                 etiquetteSeg("△ " + (minuteur.aEcheance.isEmpty ? nom : minuteur.aEcheance), Color.Contrat.crit)
             } else if etat.enMarche {
                 Text((etat.cycles > 0 ? "\(etat.cycles + 1) · " : "") + nom + (minuteur.nature == .cycle ? " dans" : ""))
-                    .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink).lineLimit(1)
+                    .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink)
+                    .lineLimit(2).multilineTextAlignment(.leading).modifier(BorneLargeur(max: 140))
             } else {
                 etiquetteSeg("▸ " + nom, Color.Contrat.ink)
             }
@@ -144,6 +208,11 @@ struct TuileMinuteur: View {
             if let reprise = minuteur.reprise, !etat.enMarche, etat.arreteDepuis != nil {
                 Button(reprise, systemImage: "play.fill") {
                     bibliotheque.modifier(aide) { $0.reprendreCycle(minuteur.id, aide: aide, t: .now) }
+                }
+            }
+            if session.adHoc.minuteurs.contains(where: { $0.id == minuteur.id }) {
+                Button("Retirer ce minuteur", systemImage: "xmark", role: .destructive) {
+                    bibliotheque.modifier(aide) { $0.retirerAdHoc(minuteur.id, t: .now) }
                 }
             }
             Button("Annuler", role: .cancel) {}
@@ -238,6 +307,7 @@ struct TuileCompteur: View {
                     .font(.ui(Mesure.tBody, .semibold, relativeTo: .subheadline))
                     .foregroundStyle(Color.Contrat.ink)
                     .lineLimit(2).multilineTextAlignment(.leading)
+                    .modifier(BorneLargeur(max: 110))
             }
             .padding(.horizontal, 10)
             .frame(minWidth: 96, maxWidth: .infinity, minHeight: 52, alignment: .leading)
@@ -250,6 +320,11 @@ struct TuileCompteur: View {
         .confirmationDialog(compteur.libelle, isPresented: $menu, titleVisibility: .visible) {
             Button("Retirer \(compteur.pas)", systemImage: "minus") {
                 bibliotheque.modifier(aide) { $0.decrementer(compteur.id, aide: aide) }
+            }
+            if session.adHoc.compteurs.contains(where: { $0.id == compteur.id }) {
+                Button("Retirer ce compteur", systemImage: "xmark", role: .destructive) {
+                    bibliotheque.modifier(aide) { $0.retirerAdHoc(compteur.id, t: .now) }
+                }
             }
             Button("Annuler", role: .cancel) {}
         }

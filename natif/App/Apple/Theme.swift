@@ -12,11 +12,29 @@ import AppKit
 enum Theme {
     /// Charge les polices de la PWA (`Polices/`) une fois, au lancement.
     static func enregistrerPolices() {
-        for nom in ["Manrope-Variable", "IBMPlexMono-SemiBold", "IBMPlexMono-Bold", "SourceSerif4-SemiBold"] {
+        for nom in Police.fichiers {
             guard let url = Bundle.main.url(forResource: nom, withExtension: "ttf") else { continue }
             CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
         }
     }
+}
+
+/// Les fichiers de `Polices/`, écrits par `natif/outils/polices.py` : une instance STATIQUE par graisse, appelée par
+/// son nom PostScript. `Font.custom("Manrope")` ne trouvait rien — la police variable se nommait « Manrope ExtraLight » —
+/// et `.weight()` sur une famille absente ne fait rien : tout s'affichait en police de secours (essai iPhone, 27/12/2026).
+enum Police {
+    static let fichiers = ["Manrope-Regular", "Manrope-Medium", "Manrope-SemiBold", "Manrope-Bold", "Manrope-ExtraBold",
+                           "IBMPlexMono-SemiBold", "IBMPlexMono-Bold", "SourceSerif4-SemiBold"]
+    static func manrope(_ g: Font.Weight) -> String {
+        switch g {
+        case .ultraLight, .thin, .light, .regular: "Manrope-Regular"
+        case .medium: "Manrope-Medium"
+        case .semibold: "Manrope-SemiBold"
+        case .bold: "Manrope-Bold"
+        default: "Manrope-ExtraBold"
+        }
+    }
+    static func plex(_ g: Font.Weight) -> String { g == .bold || g == .heavy || g == .black ? "IBMPlexMono-Bold" : "IBMPlexMono-SemiBold" }
 }
 
 /// Une couleur en composantes (0…1), alpha compris.
@@ -49,15 +67,15 @@ extension Color {
 extension Font {
     /// Manrope — l'interface (graisses 500 à 800).
     static func ui(_ taille: CGFloat, _ graisse: Font.Weight = .semibold, relativeTo style: Font.TextStyle = .body) -> Font {
-        .custom("Manrope", size: taille, relativeTo: style).weight(graisse)
+        .custom(Police.manrope(graisse), size: taille, relativeTo: style)
     }
     /// IBM Plex Mono — les valeurs : temps, comptes, codes (600 ou 700).
     static func mono(_ taille: CGFloat, _ graisse: Font.Weight = .semibold, relativeTo style: Font.TextStyle = .body) -> Font {
-        .custom("IBM Plex Mono", size: taille, relativeTo: style).weight(graisse == .bold || graisse == .heavy ? .bold : .semibold)
+        .custom(Police.plex(graisse), size: taille, relativeTo: style)
     }
     /// Source Serif 4 — la marque et le document (600).
     static func titre(_ taille: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
-        .custom("Source Serif 4", size: taille, relativeTo: style)
+        .custom("SourceSerif4-SemiBold", size: taille, relativeTo: style)
     }
 }
 
@@ -84,4 +102,30 @@ extension View {
 extension Color.Contrat {
     /// L'ombre posée de la PWA (`0 1px 2px rgba(20,24,29,.05)`), éteinte la nuit (la nuit ne projette pas : elle borde).
     static let ombre = Color.contrat(clair: RVB(20 / 255, 24 / 255, 29 / 255, 0.08), sombre: RVB(0, 0, 0, 0))
+}
+
+/// Les boutons de la PWA, en styles : PLEIN (`.btn.primary`, bleu d'action, texte blanc) et CONTOUR (`.btn`, matière de
+/// travail, filet de contrôle) — à la place du verre d'iOS (`.glass`, `.glassProminent`) dans les vues de l'app.
+struct BoutonPWA: ButtonStyle {
+    var plein: Bool
+    @Environment(\.controlSize) private var taille
+    @Environment(\.isEnabled) private var actif
+
+    func makeBody(configuration: Configuration) -> some View {
+        let petit = taille == .small || taille == .mini
+        configuration.label
+            .font(.ui(petit ? Mesure.tMeta : Mesure.tBody, .bold, relativeTo: .subheadline))
+            .foregroundStyle(plein ? Color.Contrat.onPrimary : Color.Contrat.ink)
+            .padding(.horizontal, petit ? 10 : 14)
+            .frame(minHeight: petit ? 32 : 40)
+            .background(plein ? Color.Contrat.act : Color.Contrat.work, in: .capsule)
+            .overlay { if !plein { Capsule().strokeBorder(Color.Contrat.ctlLine, lineWidth: 1) } }
+            .opacity(actif ? (configuration.isPressed ? 0.75 : 1) : 0.45)
+            .contentShape(.capsule)
+    }
+}
+
+extension ButtonStyle where Self == BoutonPWA {
+    static var pwaPlein: BoutonPWA { BoutonPWA(plein: true) }
+    static var pwaContour: BoutonPWA { BoutonPWA(plein: false) }
 }

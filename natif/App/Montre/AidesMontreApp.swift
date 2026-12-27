@@ -37,7 +37,7 @@ struct MontreSessionView: View {
     @State private var alarme = 0
 
     var body: some View {
-        if let aide = bibliotheque.aide(aideId), let s = bibliotheque.session(pour: aide) {
+        if let aide = bibliotheque.aideEnSession(aideId), let s = bibliotheque.session(pour: aide) {
             TabView {
                 bloc(aide, s)
                 instruments(aide, s)

@@ -232,13 +232,13 @@ struct ProtocoleView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                Text(protocole.titre.isEmpty ? "Sans titre" : protocole.titre).font(.largeTitle.bold())
+                Text(protocole.titre.isEmpty ? "Sans titre" : protocole.titre).font(.ui(Mesure.tVal, .bold, relativeTo: .largeTitle))
                 HStack(spacing: 8) {
                     if !protocole.commun.code.isEmpty { Text(protocole.commun.code).monospaced() }
                     Text(protocole.commun.statut.mot)
                     if !protocole.commun.valideLe.isEmpty { Text("· \(protocole.commun.valideLe)") }
                 }
-                .font(.subheadline).foregroundStyle(.secondary)
+                .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
                 ForEach(Array(paragraphes.enumerated()), id: \.offset) { _, p in
                     Text(Markdown.attribue(p)).textSelection(.enabled)
                 }

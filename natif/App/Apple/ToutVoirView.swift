@@ -31,7 +31,7 @@ struct ToutVoirView: View {
 
     var body: some View {
         NavigationStack {
-            if let aide = bibliotheque.aide(aideId) {
+            if let aide = bibliotheque.aideEnSession(aideId) {
                 let session = bibliotheque.session(pour: aide)
                 let plan = Plan(aide)
                 Group {
@@ -115,6 +115,8 @@ struct ListeAide: View {
             #if os(iOS)
             .listStyle(.insetGrouped)
             #endif
+            .scrollContentBackground(.hidden)
+            .background(Color.Contrat.amb)
             .onAppear {
                 if let p = session?.passageCourant { defiler.scrollTo("b-" + p.bloc, anchor: .center) }
             }
@@ -128,11 +130,11 @@ struct ListeAide: View {
             if let b = aide.bloc(id) { blocRangee(b, numero: plan.numero(id), profondeur: p) }
         case .branche(_, _, let libelle, _, let p):
             Label {
-                Text("Si « \(libelle) »").font(.subheadline.weight(.semibold))
+                Text("Si « \(libelle) »").font(.ui(Mesure.tBody, .semibold, relativeTo: .subheadline))
             } icon: {
                 Image(systemName: "arrow.turn.down.right")
             }
-            .foregroundStyle(.orange)
+            .foregroundStyle(Color.Contrat.warn)
             .padding(.leading, retrait(p - 1))
         case .lien(let vers, _, let p, let r):
             Button {
@@ -142,11 +144,11 @@ struct ListeAide: View {
                 let n = plan.numero(vers).map(String.init) ?? "⚡"
                 Label("\(r ? "Reprendre à" : "Aller à") \(n) · \(aide.bloc(vers)?.titre ?? "")",
                       systemImage: r ? "arrow.counterclockwise" : "arrow.right")
-                    .font(.subheadline)
+                    .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline))
             }
             .padding(.leading, retrait(p))
         case .fin(let p):
-            Label("Fin", systemImage: "stop.fill").font(.subheadline).foregroundStyle(.secondary)
+            Label("Fin", systemImage: "stop.fill").font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
                 .padding(.leading, retrait(p))
         case .finBranche:
             EmptyView()
@@ -164,17 +166,17 @@ struct ListeAide: View {
                 NumeroBloc(numero: numero, decision: b.nature == .decision, ici: ici)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
-                        Text(b.titre.isEmpty ? (b.nature == .decision ? "Décision" : "Étapes") : b.titre).font(.headline)
-                        if ici { EtatPastille(mot: "Ici", symbole: "location.fill", couleur: .blue) }
-                        else if fait { EtatPastille(mot: "Fait", symbole: "checkmark", couleur: .green) }
+                        Text(b.titre.isEmpty ? (b.nature == .decision ? "Décision" : "Étapes") : b.titre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline))
+                        if ici { EtatPastille(mot: "Ici", symbole: "location.fill", couleur: Color.Contrat.act) }
+                        else if fait { EtatPastille(mot: "Fait", symbole: "checkmark", couleur: Color.Contrat.ok) }
                     }
                     if b.nature == .decision {
-                        if let q = b.question, !q.isEmpty { Text(Markdown.attribue(q)).font(.subheadline).foregroundStyle(.secondary) }
+                        if let q = b.question, !q.isEmpty { Text(Markdown.attribue(q)).font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2) }
                     } else {
                         ForEach(aide.items(du: b).filter { $0.revue == nil }) { it in
                             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                if it.niveau != .ordinaire { Text(it.niveau == .critique ? "CRITIQUE" : "VIGILANCE").font(.caption2.weight(.heavy)).foregroundStyle(it.niveau.couleur) }
-                                Text(Markdown.attribue(it.faire)).font(.subheadline)
+                                if it.niveau != .ordinaire { Text(it.niveau == .critique ? "CRITIQUE" : "VIGILANCE").font(.ui(Mesure.tCap, .heavy, relativeTo: .caption2)).foregroundStyle(it.niveau.couleur) }
+                                Text(Markdown.attribue(it.faire)).font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline))
                             }
                         }
                     }
@@ -185,7 +187,7 @@ struct ListeAide: View {
         }
         .buttonStyle(.plain)
         .padding(.leading, retrait(profondeur))
-        .listRowBackground(eclaire == b.id ? Color.accentColor.opacity(0.12) : nil)
+        .listRowBackground(eclaire == b.id ? Color.Contrat.act.opacity(0.12) : nil)
         .id("b-" + b.id)
         .task(id: eclaire) {
             guard eclaire == b.id else { return }
@@ -204,12 +206,12 @@ struct NumeroBloc: View {
         ZStack {
             if decision {
                 RoundedRectangle(cornerRadius: 5).rotation(.degrees(45))
-                    .fill(ici ? Color.blue : Color.orange.opacity(0.18)).frame(width: 22, height: 22)
+                    .fill(ici ? Color.Contrat.act : Color.Contrat.warn.opacity(0.18)).frame(width: 22, height: 22)
             } else {
-                Circle().fill(ici ? Color.blue : Color.secondary.opacity(0.15)).frame(width: 28, height: 28)
+                Circle().fill(ici ? Color.Contrat.act : Color.Contrat.ink2.opacity(0.15)).frame(width: 28, height: 28)
             }
-            if let n = numero { Text("\(n)").font(.subheadline.weight(.bold)).foregroundStyle(ici ? .white : .primary) }
-            else { Image(systemName: "bolt.fill").font(.caption.weight(.bold)).foregroundStyle(ici ? .white : .red) }
+            if let n = numero { Text("\(n)").font(.ui(Mesure.tBody, .bold, relativeTo: .subheadline)).foregroundStyle(ici ? Color.Contrat.onPrimary : Color.Contrat.ink) }
+            else { Image(systemName: "bolt.fill").font(.ui(Mesure.tMeta, .bold, relativeTo: .caption)).foregroundStyle(ici ? Color.Contrat.onPrimary : Color.Contrat.crit) }
         }
         .frame(width: 30, height: 30)
         .accessibilityLabel(numero.map { "Bloc \($0)" } ?? "Complication")
@@ -223,7 +225,7 @@ struct EtatPastille: View {
     let couleur: Color
     var body: some View {
         Label(mot, systemImage: symbole)
-            .font(.caption.weight(.bold))
+            .font(.ui(Mesure.tMeta, .bold, relativeTo: .caption))
             .foregroundStyle(couleur)
             .padding(.horizontal, 7).padding(.vertical, 2)
             .background(couleur.opacity(0.12), in: .capsule)
@@ -245,11 +247,11 @@ struct PageAide: View {
                 .padding(24)
                 .frame(maxWidth: 760)
                 .background(.background, in: .rect(cornerRadius: 12))
-                .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
+                .shadow(color: Color.Contrat.ombre, radius: 8, y: 2)
                 .padding()
                 .frame(maxWidth: .infinity)
         }
-        .background(.background.secondary)
+        .background(Color.Contrat.amb)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 if let pdf {
@@ -272,9 +274,9 @@ struct DocumentAide: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text([aide.commun.code, aide.commun.statut.mot, aide.commun.valideLe.isEmpty ? "" : "validée le \(aide.commun.valideLe)"]
                     .filter { !$0.isEmpty }.joined(separator: " · ").uppercased())
-                    .font(.caption.weight(.bold)).foregroundStyle(.secondary)
-                Text(aide.titre).font(.largeTitle.bold())
-                if !aide.commun.discriminant.isEmpty { Text(aide.commun.discriminant).font(.title3).foregroundStyle(.secondary) }
+                    .font(.ui(Mesure.tMeta, .bold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+                Text(aide.titre).font(.ui(Mesure.tVal, .bold, relativeTo: .largeTitle))
+                if !aide.commun.discriminant.isEmpty { Text(aide.commun.discriminant).font(.ui(Mesure.tStep, .semibold, relativeTo: .title3)).foregroundStyle(Color.Contrat.ink2) }
             }
             let criteres = aide.items(role: .critere)
             if !criteres.isEmpty {
@@ -297,14 +299,14 @@ struct DocumentAide: View {
             }
             if !aide.local.isEmpty { section("Contexte local") { Text(aide.local) } }
             Text("Support de contenu rédigé et validé par son auteur ; l’application ne calcule rien.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func section<C: View>(_ titre: String, @ViewBuilder _ c: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(titre).font(.title3.bold())
+            Text(titre).font(.ui(Mesure.tStep, .bold, relativeTo: .title3))
             Divider()
             c()
         }
@@ -314,7 +316,7 @@ struct DocumentAide: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 NumeroBloc(numero: numero, decision: b.nature == .decision)
-                Text(b.titre).font(.headline)
+                Text(b.titre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline))
             }
             if b.nature == .decision {
                 if let q = b.question, !q.isEmpty { Text(Markdown.attribue(q)).italic() }
@@ -322,19 +324,19 @@ struct DocumentAide: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text("\(i + 1). \(o.libelle.isEmpty ? "Option \(i + 1)" : o.libelle)").fontWeight(.semibold)
                         Spacer()
-                        Text(suite(o.cible)).foregroundStyle(.secondary)
+                        Text(suite(o.cible)).foregroundStyle(Color.Contrat.ink2)
                     }
                 }
             } else {
                 ForEach(Array(aide.items(du: b).enumerated()), id: \.element.id) { i, it in
                     if it.revue == nil {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text("\(i + 1).").monospacedDigit().foregroundStyle(.secondary)
+                            Text("\(i + 1).").monospacedDigit().foregroundStyle(Color.Contrat.ink2)
                             LigneItem(item: it)
                         }
                     }
                 }
-                if let s = b.suivant { Text(suite(s)).font(.subheadline).foregroundStyle(.secondary) }
+                if let s = b.suivant { Text(suite(s)).font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2) }
             }
         }
         .padding(.leading, 4)
@@ -385,9 +387,11 @@ struct SchemaAide: View {
                     Button("Largeur", systemImage: "arrow.left.and.right") { zoom = nil }
                 }
                 .labelStyle(.iconOnly)
-                .buttonStyle(.glass)
+                .buttonStyle(.pwaContour)
                 .padding(8)
-                .glassEffect(.regular, in: .capsule)
+                .background(Color.Contrat.work, in: .capsule)
+                .overlay(Capsule().strokeBorder(Color.Contrat.workLine, lineWidth: 1))
+                .shadow(color: Color.Contrat.ombre, radius: 8, y: 6)
             }
         }
     }
@@ -410,10 +414,10 @@ struct SchemaAide: View {
                     Text(a.libelle)
                         .font(.system(size: 9.5, weight: .semibold))
                         .lineLimit(1).truncationMode(.tail)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Color.Contrat.warn)
                         .padding(.horizontal, 6).padding(.vertical, 2)
                         .background(.background, in: .capsule)
-                        .overlay(Capsule().strokeBorder(.orange.opacity(0.7), lineWidth: 1))
+                        .overlay(Capsule().strokeBorder(Color.Contrat.warn.opacity(0.7), lineWidth: 1))
                         .fixedSize(horizontal: a.sorte != .avant, vertical: true)
                         .frame(maxWidth: a.sorte == .avant ? max(40, q.l - 12) : nil)
                         .position(x: pt.x, y: pt.y)
@@ -467,7 +471,7 @@ struct SchemaAide: View {
     }
 
     private func aretes(_ ctx: GraphicsContext, _ s: Schema) {
-        let gris = Color.secondary, ambre = Color.orange
+        let gris = Color.Contrat.ink2, ambre = Color.Contrat.warn
         for a in s.aretes {
             guard let p = s.cadres[a.de], let q = s.cadres[a.vers] else { continue }
             var path = Path()
@@ -520,20 +524,20 @@ struct NoeudSchema: View {
 
     var body: some View {
         let dec = bloc.nature == .decision
-        let bord: Color = complication ? .red : (dec ? .orange.opacity(0.6) : .secondary.opacity(0.4))
+        let bord: Color = complication ? Color.Contrat.crit : (dec ? Color.Contrat.warn.opacity(0.6) : Color.Contrat.ink2.opacity(0.4))
         VStack(alignment: .leading, spacing: 0) {
             VStack(spacing: 2) {
-                if depart { bandeau("DÉPART", nil, .blue, plein: true) }
-                if complication { bandeau("À TOUT MOMENT", "bolt.fill", .red, plein: false) }
+                if depart { bandeau("DÉPART", nil, Color.Contrat.act, plein: true) }
+                if complication { bandeau("À TOUT MOMENT", "bolt.fill", Color.Contrat.crit, plein: false) }
                 Text(contenu.titre.joined(separator: " "))
                     .font(.system(size: 11.5, weight: .bold))
-                    .foregroundStyle(complication ? Color.red : (dec ? Color.orange : Color.primary))
+                    .foregroundStyle(complication ? Color.Contrat.crit : (dec ? Color.Contrat.warn : Color.Contrat.ink))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
             }
             .padding(.vertical, 4)
             .frame(height: contenu.hauteurTete)
-            .background(complication ? Color.red.opacity(0.08) : (dec ? Color.orange.opacity(0.12) : Color.blue.opacity(0.08)))
+            .background(complication ? Color.Contrat.crit.opacity(0.08) : (dec ? Color.Contrat.warn.opacity(0.12) : Color.Contrat.act.opacity(0.08)))
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(contenu.lignes.enumerated()), id: \.offset) { _, l in ligne(l) }
             }
@@ -545,11 +549,11 @@ struct NoeudSchema: View {
         .clipShape(.rect(cornerRadius: 10))
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(bord, lineWidth: 1.5))
         .overlay {
-            if ici { RoundedRectangle(cornerRadius: 13).strokeBorder(Color.blue, lineWidth: 3).padding(-4) }
+            if ici { RoundedRectangle(cornerRadius: 13).strokeBorder(Color.Contrat.act, lineWidth: 3).padding(-4) }
         }
         .overlay(alignment: .topTrailing) {
             if fait {
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(.white, .green).font(.body).offset(x: 6, y: -6)
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.Contrat.onPrimary, Color.Contrat.ok).font(.ui(Mesure.tItem, .medium, relativeTo: .body)).offset(x: 6, y: -6)
                     .accessibilityLabel("Fait")
             }
         }
@@ -565,7 +569,7 @@ struct NoeudSchema: View {
             Text(mot)
         }
         .font(.system(size: 8.5, weight: .bold))
-        .foregroundStyle(plein ? .white : c)
+        .foregroundStyle(plein ? Color.Contrat.onPrimary : c)
         .padding(.horizontal, 8).frame(height: 14)
         .background(plein ? c : Color.clear, in: .capsule)
         .overlay(Capsule().strokeBorder(c, lineWidth: plein ? 0 : 1.1))
@@ -576,16 +580,16 @@ struct NoeudSchema: View {
         Group {
             switch l.sorte {
             case .question:
-                Text(l.texte).italic().foregroundStyle(.orange)
+                Text(l.texte).italic().foregroundStyle(Color.Contrat.warn)
             case .option(let n):
-                Text(l.premiere ? "\(n). \(l.texte)" : l.texte).foregroundStyle(.orange).padding(.leading, l.premiere ? 0 : 10)
+                Text(l.premiere ? "\(n). \(l.texte)" : l.texte).foregroundStyle(Color.Contrat.warn).padding(.leading, l.premiere ? 0 : 10)
             case .etape(let n, let niv):
                 Text(l.premiere ? "\(n). \(l.texte)" : l.texte)
                     .fontWeight(niv == .ordinaire ? .regular : .bold)
-                    .foregroundStyle(niv == .ordinaire ? Color.primary : niv.couleur)
+                    .foregroundStyle(niv == .ordinaire ? Color.Contrat.ink : niv.couleur)
                     .padding(.leading, l.premiere ? 0 : 10)
             case .suite:
-                Text(l.texte).foregroundStyle(.secondary)
+                Text(l.texte).foregroundStyle(Color.Contrat.ink2)
             }
         }
         .font(.system(size: 10.5))
@@ -653,34 +657,34 @@ struct FilView: View {
                 .accessibilityLabel("\(nom(p)), \(p.fait ? "fait" : "pas terminé") — voir l’aperçu")
         case .boucle(let de, let a, let fois, _, _):
             Label("\(de.map(String.init) ?? "⚡")→\(a.map(String.init) ?? "⚡") ×\(fois)", systemImage: "arrow.triangle.2.circlepath")
-                .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                 .accessibilityLabel("Boucle des blocs \(de.map(String.init) ?? "") à \(a.map(String.init) ?? ""), \(fois) fois")
         case .points(let n, _):
             HStack(spacing: 2) {
                 Text(String(repeating: "•", count: min(n, 3)))
-                if n > 3 { Text("\(n)").font(.caption2.weight(.bold)) }
+                if n > 3 { Text("\(n)").font(.ui(Mesure.tCap, .bold, relativeTo: .caption2)) }
             }
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.Contrat.ink2)
             .accessibilityLabel("Historique : \(n) bloc\(n > 1 ? "s" : "") fait\(n > 1 ? "s" : "")")
         case .ici(let p, let rang, let total):
             pastille(p, etat: .ici, badge: total > 1 ? "×\(rang)" : nil, action: ici)
                 .accessibilityLabel("Ici : \(nom(p))\(total > 1 ? ", passage \(rang) sur \(total)" : "") — revenir à sa carte")
         case .reprise(_, let n):
             Button(action: reprendre) {
-                Label("Reprendre\(n.map { " \($0)" } ?? "")", systemImage: "arrow.uturn.backward").font(.caption.weight(.bold))
+                Label("Reprendre\(n.map { " \($0)" } ?? "")", systemImage: "arrow.uturn.backward").font(.ui(Mesure.tMeta, .bold, relativeTo: .caption))
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.pwaPlein)
             .controlSize(.small)
         case .suite(let p):
             pastille(p, etat: .suite, badge: nil) { apercu(Apercu(bloc: p.bloc, index: nil)) }
                 .accessibilityLabel("Suite : \(nom(p))\(p.deja ? ", déjà parcouru" : "") — voir l’aperçu")
         case .choix(let opts):
             if opts.count > 3 {
-                Button("\(opts.count) suites ›", action: toutVoir).font(.caption.weight(.semibold)).buttonStyle(.glass).controlSize(.small)
+                Button("\(opts.count) suites ›", action: toutVoir).font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).buttonStyle(.pwaContour).controlSize(.small)
             } else {
                 HStack(spacing: 4) {
                     ForEach(Array(opts.enumerated()), id: \.offset) { k, o in
-                        if k > 0 { Text("ou").font(.caption2).foregroundStyle(.secondary) }
+                        if k > 0 { Text("ou").font(.ui(Mesure.tCap, .medium, relativeTo: .caption2)).foregroundStyle(Color.Contrat.ink2) }
                         pastille(o, etat: .suite, badge: nil) { apercu(Apercu(bloc: o.bloc, index: nil)) }
                             .accessibilityLabel("Suite possible : \(nom(o))\(o.deja ? ", déjà parcouru" : "") — voir l’aperçu")
                     }
@@ -747,24 +751,24 @@ struct ApercuView: View {
     var apresAller: () -> Void = {}
 
     var body: some View {
-        if let aide = bibliotheque.aide(aideId), let b = aide.bloc(apercu.bloc) {
+        if let aide = bibliotheque.aideEnSession(aideId), let b = aide.bloc(apercu.bloc) {
             let s = bibliotheque.session(pour: aide)
             let plan = Plan(aide)
             let n = plan.numero(b.id)
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 8) {
-                        Text("APERÇU").font(.caption.weight(.heavy)).padding(.horizontal, 7).padding(.vertical, 2)
-                            .background(.secondary.opacity(0.15), in: .capsule)
-                        Text(pourquoi(s, aide, n)).font(.subheadline).foregroundStyle(.secondary)
+                        Text("APERÇU").font(.ui(Mesure.tMeta, .heavy, relativeTo: .caption)).padding(.horizontal, 7).padding(.vertical, 2)
+                            .background(Color.Contrat.ink2.opacity(0.15), in: .capsule)
+                        Text(pourquoi(s, aide, n)).font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
                     }
-                    Text(b.titre.isEmpty ? (b.nature == .decision ? "Décision" : "Étapes") : b.titre).font(.title2.bold())
+                    Text(b.titre.isEmpty ? (b.nature == .decision ? "Décision" : "Étapes") : b.titre).font(.ui(Mesure.tStepL, .bold, relativeTo: .title2))
                     if b.nature == .decision { decision(b, aide, plan, s) } else { etapes(b, aide, s) }
                     VStack(spacing: 10) {
                         Button { fermer() } label: {
                             Label(retour(s, aide, plan), systemImage: "arrow.uturn.backward").frame(maxWidth: .infinity, minHeight: 44)
                         }
-                        .buttonStyle(.glassProminent)
+                        .buttonStyle(.pwaPlein)
                         if let s, s.passageCourant?.bloc != b.id, !s.chemin.contains(where: { $0.bloc == b.id }), b.nature != .revue {
                             Button {
                                 bibliotheque.modifier(aide) { _ = $0.allerA(b.id, aide: aide, t: .now) }
@@ -773,11 +777,11 @@ struct ApercuView: View {
                             } label: {
                                 Text("Aller à ce bloc").frame(maxWidth: .infinity, minHeight: 44)
                             }
-                            .buttonStyle(.glass)
+                            .buttonStyle(.pwaContour)
                         }
                     }
                     .padding(.top, 6)
-                    Text("Regarder ne coche rien et ne change pas le parcours.").font(.footnote).foregroundStyle(.secondary)
+                    Text("Regarder ne coche rien et ne change pas le parcours.").font(.ui(Mesure.tMeta, .medium, relativeTo: .footnote)).foregroundStyle(Color.Contrat.ink2)
                 }
                 .padding()
             }
@@ -814,16 +818,16 @@ struct ApercuView: View {
     private func decision(_ b: Bloc, _ aide: Aide, _ plan: Plan, _ s: Session?) -> some View {
         let pris = prise(b, s)
         return VStack(alignment: .leading, spacing: 8) {
-            if let q = b.question, !q.isEmpty { Text(Markdown.attribue(q)).font(.headline) }
+            if let q = b.question, !q.isEmpty { Text(Markdown.attribue(q)).font(.ui(Mesure.tItem, .bold, relativeTo: .headline)) }
             ForEach(Array((b.options ?? []).enumerated()), id: \.offset) { i, o in
                 HStack(alignment: .firstTextBaseline) {
-                    if pris == i { Image(systemName: "checkmark").foregroundStyle(.green).accessibilityLabel("Réponse donnée") }
+                    if pris == i { Image(systemName: "checkmark").foregroundStyle(Color.Contrat.ok).accessibilityLabel("Réponse donnée") }
                     Text(o.libelle.isEmpty ? "Option \(i + 1)" : o.libelle).fontWeight(pris == i ? .bold : .regular)
                     Spacer()
-                    Text(cible(o.cible, aide, plan)).font(.subheadline).foregroundStyle(.secondary)
+                    Text(cible(o.cible, aide, plan)).font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
                 }
                 .padding(10)
-                .background(.background.secondary, in: .rect(cornerRadius: 12))
+                .background(Color.Contrat.amb, in: .rect(cornerRadius: 12))
             }
         }
     }
@@ -840,7 +844,7 @@ struct ApercuView: View {
                 if it.revue == nil {
                     let ok = p.map { s?.coches.contains(Session.cle($0, i)) ?? false } ?? false
                     HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: ok ? "checkmark.circle.fill" : "circle").foregroundStyle(ok ? Color.green : Color.secondary)
+                        Image(systemName: ok ? "checkmark.circle.fill" : "circle").foregroundStyle(ok ? Color.Contrat.ok : Color.Contrat.ink2)
                             .accessibilityLabel(ok ? "Cochée" : "")
                         LigneItem(item: it)
                     }
@@ -864,20 +868,21 @@ struct CarteGuide: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Label("Exercice guidé · \(guide.rang)/\(guide.etapes.count) · \(etape.nom)", systemImage: "graduationcap.fill")
-                    .font(.caption.weight(.bold)).foregroundStyle(.secondary)
+                    .font(.ui(Mesure.tMeta, .bold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                 Spacer()
                 Button("Quitter le guide", systemImage: "xmark", action: quitter).labelStyle(.iconOnly)
             }
-            Text(consigne.titre).font(.headline)
-            Text(consigne.texte).font(.subheadline)
+            Text(consigne.titre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline))
+            Text(consigne.texte).font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline))
             HStack {
                 Spacer()
-                if consigne.geste { Button("Passer", action: suivant).buttonStyle(.glass) }
-                else { Button("Suivant", action: suivant).buttonStyle(.glassProminent) }
+                if consigne.geste { Button("Passer", action: suivant).buttonStyle(.pwaContour) }
+                else { Button("Suivant", action: suivant).buttonStyle(.pwaPlein) }
             }
         }
         .padding(14)
-        .glassEffect(.regular.tint(.blue.opacity(0.12)), in: .rect(cornerRadius: 20))
+        .background(Color.Contrat.primarySoft, in: .rect(cornerRadius: 20))
+        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(Color.Contrat.act.opacity(0.35), lineWidth: 1))
     }
 }
 

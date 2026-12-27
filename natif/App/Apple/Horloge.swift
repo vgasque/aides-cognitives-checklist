@@ -34,7 +34,7 @@ final class Horloge {
     func phase(_ p: ScenePhase, _ b: Bibliotheque) {
         switch p {
         case .background:
-            for (id, s) in b.sessions { if let a = b.aide(id) { Alarmes.planifier(s, aide: a, maintenant: .now) } }
+            for (id, s) in b.sessions { if let a = b.aide(id)?.avec(s) { Alarmes.planifier(s, aide: a, maintenant: .now) } }
         case .active:
             Alarmes.toutRetirer()
         default: break
@@ -44,7 +44,7 @@ final class Horloge {
     private func battre(_ b: Bibliotheque) {
         let t = Date.now
         for id in b.sessions.keys.sorted() {
-            guard let aide = b.aide(id), let vive = b.session(pour: aide) else { continue }
+            guard let aide = b.aideEnSession(id), let vive = b.session(pour: aide) else { continue }
             // Rien ne tourne : rien à faire avancer, et aucun passage par `modifier` (la boucle bat quatre fois par seconde
             // et l'essai a vu le fil principal saturé sur un simulateur lent).
             guard vive.minuteurs.values.contains(where: { $0.enMarche }) else { continue }

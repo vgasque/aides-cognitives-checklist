@@ -47,6 +47,15 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     /// « Terminer l'algorithme ✓ » (`flowEnded`) : le dernier bloc est fait, la session reste ouverte pour la
     /// surveillance. Retombe dès qu'on entre dans un autre bloc.
     public internal(set) var algorithmeTermine: Bool = false
+    /// « Relire à voix haute » (Do-Verify, v4.11.0 de la PWA) : la trace de la passe, par clé de coche — `verified`
+    /// (« ✓✓ constaté ») et `vgaps` (« △ écart »). Un écart ne décoche jamais : la coche reste la trace de l'exécution.
+    public internal(set) var verifiees: [String: Date] = [:]
+    public internal(set) var ecarts: [String: Date] = [:]
+    /// Les coches posées par « Constaté ✓ » sans effet de lien (`ckNoLink`, A711) : les décocher ne retire rien du
+    /// compteur lié, puisqu'elles n'y ont rien ajouté.
+    var sansLien: Set<String> = []
+    /// Les minuteurs et compteurs ajoutés pendant la session (voir `AdHoc`).
+    public internal(set) var adHoc = AdHoc()
 
     /// Le délai pendant lequel décocher rend le minuteur à son état d'avant (`LINK_GRACE_MS`).
     public static let delaiDeGrace: TimeInterval = 10
@@ -93,6 +102,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     enum CodingKeys: String, CodingKey {
         case id, aideId, aideTitre, nom, debut, enregistreeLe, exercice, revisionAide, finLe, textesEtapes
         case chemin, coches, compteurs, minuteurs, journal, retours, ancres, grace, armes, prochaineVisite, algorithmeTermine
+        case verifiees, ecarts, sansLien, adHoc
     }
 
     /// Une session enregistrée par une version antérieure se relit : tout champ ajouté depuis a sa valeur par défaut.
@@ -119,6 +129,10 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         armes = try c.decodeIfPresent([String: String].self, forKey: .armes) ?? [:]
         prochaineVisite = try c.decodeIfPresent(Int.self, forKey: .prochaineVisite) ?? ((chemin.map(\.visite).max() ?? 0) + 1)
         algorithmeTermine = try c.decodeIfPresent(Bool.self, forKey: .algorithmeTermine) ?? false
+        verifiees = try c.decodeIfPresent([String: Date].self, forKey: .verifiees) ?? [:]
+        ecarts = try c.decodeIfPresent([String: Date].self, forKey: .ecarts) ?? [:]
+        sansLien = try c.decodeIfPresent(Set<String>.self, forKey: .sansLien) ?? []
+        adHoc = try c.decodeIfPresent(AdHoc.self, forKey: .adHoc) ?? AdHoc()
     }
 
     // MARK: - Où l'on est
@@ -174,6 +188,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         if let g = grace.removeValue(forKey: k), t.timeIntervalSince(g.t) < Self.delaiDeGrace, minuteurs[g.minuteur] != nil {
             minuteurs[g.minuteur] = g.avant
         }
+        if sansLien.remove(k) != nil { return }
         guard it.lance == nil, let id = it.compte, let c = aide.compteurs.first(where: { $0.id == id }) else { return }
         let avant = compteurs[id] ?? c.depart
         compteurs[id] = Swift.max(0, avant - c.pas)
@@ -362,6 +377,27 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
             case .compte: return (compteurs[j.compteur] ?? 0) >= j.n
             }
         }
+    }
+
+    /// Les jalons de l'aide, avec où l'on en est (la ligne « Jalons » de la Conduite : « ○○● 1/3 ») — recopie de la
+    /// règle écrite par l'auteur et d'un compte, jamais une déduction (§ 2).
+    public struct JalonSuivi: Sendable, Hashable, Identifiable {
+        public var id: String
+        public var jalon: Jalon
+        public var valeur: Int
+        public var atteint: Bool { valeur >= jalon.n }
+    }
+
+    public func jalonsSuivis(_ aide: Aide) -> [JalonSuivi] {
+        var vus = Set<String>(), out: [JalonSuivi] = []
+        for b in aide.blocs {
+            for (k, j) in b.jalons.enumerated() {
+                let v = j.mesure == .compte ? (compteurs[j.compteur] ?? 0) : passages(sur: b.id)
+                let cle = j.mesure == .compte ? "c:\(j.compteur):\(j.n):\(j.texte)" : "p:\(b.id):\(k)"
+                if vus.insert(cle).inserted { out.append(JalonSuivi(id: cle, jalon: j, valeur: v)) }
+            }
+        }
+        return out
     }
 
     // MARK: - Compteurs

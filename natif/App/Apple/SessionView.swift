@@ -27,10 +27,21 @@ struct SessionView: View {
     @State private var nommer = false
     @State private var nomSession = ""
     @AppStorage("ecranAllume") private var ecranAllume = true
+    @State private var largeurEcran: CGFloat = 0
+
+    /// Le mode crise d'une tablette couchée ou d'un ordinateur, comme la PWA : trois colonnes — le parcours à gauche,
+    /// le bloc au centre, la Conduite à droite (`railOn`, le cockpit). En dessous, une colonne et la Conduite derrière
+    /// le chevron de la capsule.
+    private var troisColonnes: Bool { largeurEcran >= 1000 }
 
     var body: some View {
-        if let aide = bibliotheque.aide(aideId), let s = bibliotheque.session(pour: aide) {
+        if let aide = bibliotheque.aideEnSession(aideId), let s = bibliotheque.session(pour: aide) {
             NavigationStack {
+                HStack(alignment: .top, spacing: 0) {
+                if troisColonnes {
+                    ColonneParcours(aide: aide, session: s) { id in apercu = Apercu(bloc: id, index: nil) }
+                        .frame(width: 280)
+                }
                 ScrollViewReader { defiler in
                     ScrollView {
                         VStack(alignment: .leading, spacing: 12) {
@@ -47,6 +58,7 @@ struct SessionView: View {
                             } else {
                                 ContentUnavailableView("Fin du parcours", systemImage: "flag.checkered")
                             }
+                            SousBloc(aide: aide, session: s)
                         }
                         .padding(.horizontal, 18)
                         .padding(.top, 4)
@@ -65,12 +77,20 @@ struct SessionView: View {
                     }
                     .background(Color.Contrat.amb)
                 }
+                if troisColonnes && Conduite.disponible(aide) {
+                    ColonneConduite(aide: aide, session: s)
+                        .frame(width: 330)
+                }
+                }
+                .background(Color.Contrat.amb)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeurEcran = $0 }
                 .safeAreaInset(edge: .top, spacing: 0) {
                     // Direction A (A1535) : la tête de la PWA — ‹ · titre · ⋯, puis la capsule (durée, minuteurs, compteurs),
                     // puis le fil du parcours et le compte des étapes.
                     VStack(spacing: 8) {
                         enTete(aide, s)
-                        InstrumentsView(aide: aide, session: s)
+                        InstrumentsView(aide: aide, session: s, conduite: Conduite.disponible(aide) && !troisColonnes ? { conduite = true } : nil,
+                                        seulementSession: troisColonnes && Conduite.disponible(aide))
                             .padding(.horizontal, 14)
                         FilView(fil: Fil(session: s, aide: aide), regarde: apercu,
                                 compte: compteEtapes(aide, s),
@@ -119,7 +139,8 @@ struct SessionView: View {
             }
             .sheet(isPresented: $confirmerFin) {
                 FinSession(aide: aide, session: s) { confirmerFin = false; terminer(aide) }
-                    .presentationDetents([.medium])
+                    .presentationDetents([.height(360)])
+                    .presentationDragIndicator(.hidden)
             }
             .sheet(item: $apercu) { a in ApercuView(aideId: aideId, apercu: a).presentationDetents([.medium, .large]) }
             .onAppear { if guide && s.exercice && leGuide == nil { leGuide = Guide(aide); leGuide?.suivre(s, aide: aide) } }
@@ -141,7 +162,7 @@ struct SessionView: View {
             #endif
         } else if let s = compteRendu {
             NavigationStack {
-                CompteRenduView(session: s, aide: bibliotheque.aide(s.aideId))
+                CompteRenduView(session: s, aide: bibliotheque.aide(s.aideId)?.avec(s))
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fermer") { fermer() } } }
             }
         } else {
@@ -302,7 +323,7 @@ struct CarteBloc<Contenu: View>: View {
 }
 
 /// LE QUAI (`#sessionDock`) : les gestes de la session, toujours au même endroit, dans une barre blanche en pilule.
-/// Fin · Tout voir (« Bloc n ») · la complication (l'éclair ambre) · Conduite · Horodater. « Fin » demande confirmation.
+/// Fin · Tout voir · la complication (l'éclair ambre) · Horodater. « Fin » demande confirmation.
 struct Quai: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide
@@ -330,7 +351,8 @@ struct Quai: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Revenir au bloc en cours")
             } else {
-                Button { toutVoir = true } label: { touche(numero.map { "Bloc \($0)" } ?? "Tout voir", "doc.text") }
+                // Dans le bloc, la touche dit « Tout voir » (`allBtnSync`) ; « Bloc n » n'est que le RETOUR, en vert, quand on est loin.
+                Button { toutVoir = true } label: { touche("Tout voir", "doc.text") }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Tout voir — l’aide entière, puis retour au bloc")
             }
@@ -356,10 +378,7 @@ struct Quai: View {
                 }
                 .buttonStyle(.plain)
             }
-            if retour == nil, Conduite.disponible(aide) {
-                Button { conduite = true } label: { touche("Conduite", "waveform.path.ecg") }
-                    .buttonStyle(.plain)
-            }
+            // Pas de touche « Conduite » : la PWA l'ouvre par la capsule (son chevron), et le mot ne tenait pas sur iPhone.
             Button {
                 bibliotheque.modifier(aide) { $0.horodater(t: .now) }
                 note = .now
@@ -416,6 +435,8 @@ struct BlocView: View {
     let session: Session
     let bloc: Bloc
     let montrer: (Int) -> Void
+    /// « Relire à voix haute » : l'étape lue dans la passe, nil hors de la passe (`state.ovVerify`, local à l'écran).
+    @State private var relue: Int?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -444,7 +465,87 @@ struct BlocView: View {
                 .padding(.top, 6)
             }
 
-            if bloc.nature == .decision { decision } else { etapes }
+            if bloc.nature == .decision { decision } else if let relue { verification(relue) } else { etapes }
+        }
+        .onChange(of: bloc.id) { relue = nil }
+    }
+
+    /// La passe « Relire à voix haute » (Do-Verify) : les étapes une à une, la courante désignée ; « Constaté ✓ » coche
+    /// sans effet de lien, « △ Écart » passe sans cocher. Le bilan est vivant, la sortie sur la ligne qui annonce le mode.
+    private func verification(_ vi: Int) -> some View {
+        let items = aide.items(du: bloc)
+        let n = items.count
+        let ok = items.indices.filter { session.constat($0) == .constate }.count
+        let ec = items.indices.filter { session.constat($0) == .ecart }.count
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Vérification — lisez chaque étape à voix haute, l’autre confirme")
+                    .font(.ui(Mesure.tBody, .bold, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
+                Spacer(minLength: 8)
+                Button("Quitter") { relue = nil }
+                    .font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.act)
+                    .frame(minHeight: 44)
+                    .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 6)
+            ForEach(Array(items.enumerated()), id: \.element.id) { i, it in
+                let c = session.constat(i)
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(c == .constate ? "✓✓" : (c == .ecart ? "△" : (i == vi ? "▶" : (i < vi ? "·" : " "))))
+                        .font(.mono(Mesure.tBody, .bold))
+                        .foregroundStyle(c == .constate ? Color.Contrat.ok : (c == .ecart ? Color.Contrat.warn : Color.Contrat.act))
+                        .frame(width: 26, alignment: .leading)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        let cr = Etape.challengeReponse(it.faire)
+                        Text(Markdown.attribue(cr.challenge)).font(.ui(Mesure.tStep, .bold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
+                        let rep = cr.reponse ?? it.attendu
+                        if !rep.isEmpty { Text(rep).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2) }
+                        if let c {
+                            Text(c == .constate ? "✓✓ constaté" : "△ écart").font(.ui(Mesure.tMeta, .heavy))
+                                .foregroundStyle(c == .constate ? Color.Contrat.ok : Color.Contrat.warn)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(10)
+                .background(i == vi ? Color.Contrat.primarySoft : .clear, in: .rect(cornerRadius: Mesure.r1))
+                .opacity(i > vi && c == nil ? 0.55 : 1)
+                .accessibilityElement(children: .combine)
+            }
+            Text("✓✓ \(ok) constaté\(ok > 1 ? "s" : "")" + (ec > 0 ? " · △ \(ec) écart\(ec > 1 ? "s" : "")" : "") + " · \(max(0, n - vi)) restante\(n - vi > 1 ? "s" : "")")
+                .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                .padding(.horizontal, 6)
+            if vi < n {
+                HStack(spacing: 10) {
+                    Button {
+                        bibliotheque.modifier(aide) { $0.constater(vi, aide: aide, t: .now) }
+                        relue = vi + 1
+                    } label: { boutonPlein("Constaté ✓", symbole: nil, fond: Color.Contrat.act) }
+                    .buttonStyle(.plain)
+                    Button {
+                        bibliotheque.modifier(aide) { $0.signalerEcart(vi, aide: aide, t: .now) }
+                        relue = vi + 1
+                    } label: {
+                        Text("△ Écart").font(.ui(Mesure.tItem, .heavy, relativeTo: .headline)).foregroundStyle(Color.Contrat.warn)
+                            .frame(maxWidth: .infinity, minHeight: 56)
+                            .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
+                            .overlay(RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.warnLine, lineWidth: 1.5))
+                    }
+                    .buttonStyle(.plain)
+                }
+                .sensoryFeedback(.selection, trigger: vi)
+            } else {
+                let g = items.indices.filter { !session.estCochee($0) }
+                Text(g.isEmpty ? "\(n)/\(n) vérifiées — bloc confirmé ✓"
+                     : "\(n - g.count)/\(n) vérifiées · \(g.count) écart\(g.count > 1 ? "s" : "") — étape\(g.count > 1 ? "s" : "") \(g.map { String($0 + 1) }.joined(separator: ", ")) non cochée\(g.count > 1 ? "s" : "") (elles restent visibles dans le parcours)")
+                    .font(.ui(Mesure.tBody, .bold)).foregroundStyle(g.isEmpty ? Color.Contrat.ok : Color.Contrat.warn)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(g.isEmpty ? Color.Contrat.okSoft : Color.Contrat.warnSoft, in: .rect(cornerRadius: Mesure.r3))
+                Button { relue = nil } label: { boutonPlein("Revenir au bloc", symbole: nil, fond: Color.Contrat.act) }
+                    .buttonStyle(.plain)
+            }
         }
     }
 
@@ -514,8 +615,24 @@ struct BlocView: View {
                     Rectangle().fill(Color.Contrat.line).frame(height: 1).padding(.leading, 60).padding(.trailing, 12)
                 }
             }
-            pied(reste)
-                .padding(.top, 10)
+            HStack(spacing: 8) {
+                if !items.isEmpty {
+                    // A973 : la seconde passe, à côté de ce qui fait avancer (`.blk-ver`).
+                    Button { relue = 0 } label: {
+                        Text("Relire à voix haute").font(.ui(Mesure.tBody, .heavy, relativeTo: .subheadline))
+                            .foregroundStyle(Color.Contrat.ink).multilineTextAlignment(.center)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 48)
+                            .background(Color.Contrat.amb2, in: .capsule)
+                            .contentShape(.capsule)
+                    }
+                    .buttonStyle(.plain)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 140)
+                }
+                pied(reste)
+            }
+            .padding(.top, 10)
             if session.algorithmeTermine {
                 Label("Algorithme terminé — surveillance en cours", systemImage: "checkmark.seal.fill")
                     .font(.ui(Mesure.tItem, .bold, relativeTo: .headline))
@@ -687,14 +804,15 @@ struct EtapeRangee: View {
 /// une vigilance ; cochée, pleine de vert avec sa coche blanche ; en attente, en pointillé.
 struct CaseRonde: View {
     let cochee: Bool
-    let niveau: Niveau
+    var niveau: Niveau = .ordinaire
     var attente = false
+    var taille: CGFloat = 36
 
     var body: some View {
         ZStack {
             if cochee {
                 Circle().fill(Color.Contrat.ok)
-                Image(systemName: "checkmark").font(.system(size: 16, weight: .heavy)).foregroundStyle(Color.Contrat.onPrimary)
+                Image(systemName: "checkmark").font(.system(size: taille * 0.44, weight: .heavy)).foregroundStyle(Color.Contrat.onPrimary)
             } else if attente {
                 Circle().strokeBorder(Color.Contrat.ctlLine, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
             } else {
@@ -702,7 +820,7 @@ struct CaseRonde: View {
                 Circle().strokeBorder(couleur, lineWidth: niveau == .critique ? 4 : 2)
             }
         }
-        .frame(width: 36, height: 36)
+        .frame(width: taille, height: taille)
         .contentTransition(.symbolEffect(.replace))
         .accessibilityHidden(true)
     }
@@ -737,7 +855,6 @@ struct PastilleMoment: View {
 /// L'étape-revue (A396) : la porte de la revue. Un toucher déplie la grille DANS sa boîte ; la revue est faite quand
 /// toutes ses hypothèses sont cochées (la case se remplit d'elle-même). Elle ne retient jamais « Continuer ».
 struct EtapeRevue: View {
-    @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide
     let session: Session
     let item: Item
@@ -746,55 +863,30 @@ struct EtapeRevue: View {
 
     var body: some View {
         let e = session.etatRevue(revue.id, aide: aide)
-        let hypotheses = aide.items(du: revue)
         VStack(alignment: .leading, spacing: 10) {
             Button { withAnimation(.snappy) { ouverte.toggle() } } label: {
                 HStack(spacing: 14) {
-                    Image(systemName: e.faite ? "checkmark.square.fill" : "square.dashed")
-                        .font(.title2)
-                        .foregroundStyle(e.faite ? Color.Contrat.ok : Color.Contrat.ctlLine)
+                    CaseRonde(cochee: e.faite, attente: !e.faite)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(revue.titre.isEmpty ? item.faire : revue.titre).font(.title3)
+                        Text(revue.titre.isEmpty ? item.faire : revue.titre)
+                            .font(.ui(Mesure.tStep, .bold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
+                            .multilineTextAlignment(.leading)
                         Text(e.faite ? "Revue faite · \(e.cochees)/\(e.total)" : (e.cochees > 0 ? "En cours · \(e.cochees)/\(e.total)" : "À faire · \(e.total)"))
-                            .font(.subheadline).foregroundStyle(.secondary)
+                            .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
                     }
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.down").rotationEffect(.degrees(ouverte ? 180 : 0)).foregroundStyle(.secondary)
+                    Image(systemName: "chevron.down").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.Contrat.ink2)
+                        .rotationEffect(.degrees(ouverte ? 180 : 0))
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            if ouverte {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], spacing: 8) {
-                    ForEach(Array(hypotheses.enumerated()), id: \.element.id) { i, h in
-                        let on = session.estCochee(revue: revue.id, i)
-                        Button {
-                            bibliotheque.modifier(aide) { $0.basculer(revue: revue.id, i, aide: aide, t: .now) }
-                        } label: {
-                            HStack(alignment: .top, spacing: 8) {
-                                Image(systemName: on ? "checkmark.circle.fill" : "circle").foregroundStyle(on ? Color.Contrat.ok : Color.Contrat.ctlLine)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    PastilleNiveau(h.niveau)
-                                    Text(Markdown.attribue(h.faire)).font(.subheadline.weight(.semibold)).multilineTextAlignment(.leading)
-                                    if !h.attendu.isEmpty { Text(h.attendu).font(.caption).foregroundStyle(.secondary) }
-                                }
-                                Spacer(minLength: 0)
-                            }
-                            .padding(10)
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                            .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r1))
-                            .contentShape(.rect)
-                        }
-                        .buttonStyle(.plain)
-                        .sensoryFeedback(.selection, trigger: on)
-                    }
-                }
-            }
+            if ouverte { RevueContenu(aide: aide, session: session, revue: revue) }
         }
-        .padding(14)
+        .padding(12)
         .background(Color.Contrat.amb2, in: .rect(cornerRadius: Mesure.r3))
-        .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(.secondary.opacity(0.4), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])) }
+        .overlay { RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.lineStrong, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])) }
     }
 }
 
@@ -814,15 +906,15 @@ struct BandeReperes: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack {
                                     Image(systemName: "pills")
-                                    Text(r.nom.isEmpty ? "Repère" : r.nom.uppercased()).font(.subheadline.weight(.bold))
+                                    Text(r.nom.isEmpty ? "Repère" : r.nom.uppercased()).font(.ui(Mesure.tBody, .bold, relativeTo: .subheadline))
                                     Spacer()
-                                    Text(r.etat.rawValue).font(.caption.weight(.semibold))
+                                    Text(r.etat.rawValue).font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
                                         .foregroundStyle(r.etat == .fait ? Color.Contrat.ok : (r.etat == .aFaire ? Color.Contrat.warn : Color.Contrat.ink2))
                                     if !r.note.isEmpty { Image(systemName: "chevron.down").rotationEffect(.degrees(detail == r.id ? 180 : 0)) }
                                 }
-                                Text(Markdown.attribue(r.corps)).font(.callout.monospaced())
+                                Text(Markdown.attribue(r.corps)).font(.mono(Mesure.tItem, .semibold, relativeTo: .callout))
                                 if detail == r.id, !r.note.isEmpty {
-                                    Text(Markdown.attribue(r.note)).font(.callout).foregroundStyle(.secondary).padding(.top, 4)
+                                    Text(Markdown.attribue(r.note)).font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).foregroundStyle(Color.Contrat.ink2).padding(.top, 4)
                                 }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -835,8 +927,8 @@ struct BandeReperes: View {
             } label: {
                 let fait = reperes.filter { $0.etat == .fait }.count, aFaire = reperes.filter { $0.etat == .aFaire }.count
                 HStack {
-                    Text("Repères de ce bloc").font(.headline)
-                    if !ouverte { Text("· \(fait) fait · \(aFaire) à faire").font(.subheadline).foregroundStyle(.secondary) }
+                    Text("Repères de ce bloc").font(.ui(Mesure.tItem, .bold, relativeTo: .headline))
+                    if !ouverte { Text("· \(fait) fait · \(aFaire) à faire").font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2) }
                 }
             }
             .padding(14)
@@ -860,45 +952,66 @@ struct FinSession: View {
     let terminer: () -> Void
     @State private var appui = false
 
+    /// « Terminer la session ? » au dessin de la PWA (`#endSessModal`, A1129) : une phrase, ce qui reste ouvert dans
+    /// une boîte (« CRITIQUE » en mot), « Poursuivre » en contour, « Terminer » rouge à maintenir 1,2 s.
     var body: some View {
         let r = session.resteOuvert(aide)
-        VStack(alignment: .leading, spacing: 14) {
-            Text(session.exercice ? "Terminer l’exercice ?" : "Terminer la session ?").font(.title2.bold())
-            Text("\(aide.titre) — durée \(duree(Date.now.timeIntervalSince(session.debut)))")
-                .font(.subheadline).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 12) {
+            Text(session.exercice ? "Terminer l’exercice ?" : "Terminer la session ?")
+                .font(.ui(Mesure.tStep, .heavy, relativeTo: .title2)).foregroundStyle(Color.Contrat.ink)
+            Text("\(aide.titre) — durée \(Text(mmss(Date.now.timeIntervalSince(session.debut))).font(.mono(Mesure.tBody, .bold)))")
+                .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
             if !r.vide {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 8) {
                     if r.critiques > 0 {
-                        Label {
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Text("Critique").font(.ui(Mesure.tCap, .heavy)).textCase(.uppercase).tracking(0.84)
+                                .foregroundStyle(Color.Contrat.crit)
+                                .padding(.horizontal, 8).padding(.vertical, 3)
+                                .background(Color.Contrat.critSoft, in: .rect(cornerRadius: 6))
                             Text("\(r.critiques) étape\(r.critiques > 1 ? "s vitales non cochées" : " vitale non cochée")" + (r.ou.isEmpty ? "" : " — \(r.ou)"))
-                        } icon: { PastilleNiveau(.critique) }
+                                .font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.crit)
+                        }
                     }
                     if r.minuteurs > 0 {
-                        Label("\(r.minuteurs) minuteur\(r.minuteurs > 1 ? "s" : "") en cours", systemImage: "stopwatch")
+                        HStack(spacing: 8) {
+                            Image(systemName: "stopwatch").accessibilityHidden(true)
+                            Text("\(r.minuteurs) minuteur\(r.minuteurs > 1 ? "s" : "") en cours")
+                        }
+                        .font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink)
                     }
                 }
-                .font(.subheadline.weight(.semibold))
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.Contrat.amb2, in: .rect(cornerRadius: Mesure.r3))
             }
             Text("Tout s’arrête ; le compte rendu horodaté reste dans l’historique. Maintenez « Terminer » pour confirmer.")
-                .font(.subheadline)
-            HStack(spacing: 12) {
+                .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
                 Button { fermer() } label: {
-                    Text("Poursuivre").font(.headline).frame(maxWidth: .infinity, minHeight: 52)
+                    Text("Poursuivre").font(.ui(Mesure.tItem, .heavy)).foregroundStyle(Color.Contrat.ink)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
+                        .overlay(RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.act, lineWidth: 2))
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.plain)
                 VStack(spacing: 0) {
-                    Text("Terminer").font(.headline)
-                    Text("maintenir 1,2 s").font(.caption)
+                    Text("Terminer").font(.ui(Mesure.tItem, .heavy))
+                    Text("maintenir 1,2 s").font(.ui(Mesure.tMeta, .semibold))
                 }
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: 52)
+                .foregroundStyle(Color.Contrat.onPrimary)
+                .frame(maxWidth: .infinity, minHeight: 48)
                 .background(appui ? Color.Contrat.critLine.opacity(0.7) : Color.Contrat.critLine, in: .rect(cornerRadius: Mesure.r3))
                 .onLongPressGesture(minimumDuration: 1.2) { terminer() } onPressingChanged: { appui = $0 }
+                .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isButton)
                 .accessibilityHint("Maintenez pour terminer")
                 .accessibilityAction { terminer() }
             }
         }
-        .padding(24)
+        .padding(20)
+        .frame(maxWidth: 420)
+        .presentationBackground(Color.Contrat.work)
     }
 }
