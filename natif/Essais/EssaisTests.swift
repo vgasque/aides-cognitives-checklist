@@ -161,7 +161,7 @@ final class EssaisTests: XCTestCase {
         try terminerSiDemande()
         try constater("le compte rendu s'affiche") { self.present("Compte rendu") }
         try toucher("Enregistrer…")
-        try constater("la feuille de partage s'ouvre") { self.app.otherElements["ActivityListView"].exists || self.present("Copier") }
+        try constater("la feuille de partage s'ouvre") { self.app.otherElements["ActivityListView"].exists || self.present("PDF") }
         fermerFeuille()
         try toucher("Fermer", exact: true)
         _ = try commande("Démarrer", exact: true)
@@ -212,7 +212,7 @@ final class EssaisTests: XCTestCase {
     func testLAlarmeSAnnonceHorsDeLaSession() throws {
         try lancerLeCycle()
         try toucher("Accueil", exact: true)
-        try constater("l'alarme du cycle s'annonce sur l'accueil", delai: 140) { self.present("Analyse du rythme") }
+        try constater("l'alarme du cycle s'annonce hors de la session", delai: 140) { self.present("Analyse du rythme") }
     }
 
     /// Sortir de la session, PUIS de l'app : le système doit tout de même prévenir à l'heure.
@@ -645,7 +645,9 @@ final class EssaisTests: XCTestCase {
     private func cadreDeLaPage() -> CGRect {
         let touches = app.buttons.matching(contient("Horodater")).firstMatch
         // Sans fil (trois colonnes), le compte « n/16 étapes » ferme la tête.
-        let porte = app.buttons.matching(egal("Tout voir")).firstMatch
+        // La Conduite recouvre la session sans l'ôter de l'arbre : le fil de devant est le dernier.
+        let portes = app.buttons.matching(egal("Tout voir")).allElementsBoundByIndex
+        let porte = portes.last { $0.exists && $0.isHittable } ?? app.buttons.matching(egal("Tout voir")).firstMatch
         let fil = porte.exists ? porte : app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+/[0-9]+ étapes?")).firstMatch
         let haut = fil.exists && !fil.frame.isEmpty ? fil.frame.maxY : 0
         let bas = touches.exists && !touches.frame.isEmpty ? touches.frame.minY - 12 : 10_000
