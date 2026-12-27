@@ -162,20 +162,22 @@ final class EssaisTests: XCTestCase {
 
     func testMinuteurSeLanceSePauseSeRemet() throws {
         try demarrer(Aide.ana)
-        // Le nom ET le temps sont lus sur la tuile combinée : son texte seul (« Réévaluation… ») ne change jamais.
-        let tuile = "Réévaluation après adrénaline, "
-        let lu = { self.app.descendants(matching: .any).matching(self.contient(tuile)).firstMatch.label }
-        let depart = lu()
-        try toucher(tuile, quai: true)
-        try constater("un toucher lance le minuteur") { lu() != depart }
-        try toucher(tuile, quai: true)
+        // La tuile combinée dit le nom ET le temps ; en marche, elle ajoute « dans ».
+        let tuile = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label MATCHES[c] %@", "(▸ )?Réévaluation après adrénaline( dans)?, [0-9:]+")).firstMatch
+        let temps = { tuile.exists ? String(tuile.label.suffix(5)) : "" }
+        guard tuile.waitForExistence(timeout: 5), tuile.isHittable else { throw echec("la tuile du minuteur n'est pas à l'écran") }
+        let depart = temps()
+        tuile.tap()
+        try constater("un toucher lance le minuteur") { temps() != depart && temps() != "" }
+        tuile.tap()
         Thread.sleep(forTimeInterval: 1)
-        let pause = lu()
+        let pause = temps()
         Thread.sleep(forTimeInterval: 3)
-        if lu() != pause { throw echec("un toucher ne met pas le minuteur en pause") }
-        try commande(tuile, quai: true).press(forDuration: 1.2)
+        if temps() != pause { throw echec("un toucher ne met pas le minuteur en pause") }
+        tuile.press(forDuration: 1.2)
         try entree("Remettre à zéro")
-        try constater("le minuteur est revenu au départ") { lu() == depart }
+        try constater("le minuteur est revenu au départ") { temps() == depart }
     }
 
     func testLAlarmeSAnnonceHorsDeLaSession() throws {
