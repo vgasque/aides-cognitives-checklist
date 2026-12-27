@@ -224,6 +224,15 @@ final class EssaisTests: XCTestCase {
         // La bande des alarmes est devant tout écran hors session, et ramène à la session d'un toucher.
         let bande = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Alarme — '")).firstMatch
         try constater("la bande des alarmes est touchable") { bande.exists && bande.isHittable }
+        // Elle pousse la page, elle ne la recouvre pas : « Sélectionner » de la Bibliothèque restait à demi caché dessous.
+        try aller("Bibliothèque")
+        let selectionner = try commande("Sélectionner", exact: true)
+        let image = XCTAttachment(screenshot: app.screenshot())
+        image.name = "bande-alarme-bibliotheque"; image.lifetime = .keepAlways
+        add(image)
+        try constater("la bande ne recouvre pas la Bibliothèque") {
+            bande.exists && selectionner.isHittable && selectionner.frame.minY >= bande.frame.maxY
+        }
         bande.tap()
         try constater("la bande rouvre la session") { self.enSession }
     }
