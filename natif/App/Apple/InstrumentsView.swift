@@ -10,7 +10,6 @@ struct InstrumentsView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide
     let session: Session
-    let echus: Set<String>
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var classe
     private var large: Bool { classe == .regular }
@@ -66,7 +65,7 @@ struct TuileMinuteur: View {
             .frame(minWidth: 96, maxWidth: .infinity, minHeight: serre ? 44 : 56, alignment: .leading)
             .padding(serre ? 8 : 12)
             .contentShape(.rect)
-            .glassEffect(echu ? .regular.tint(.red.opacity(0.3)).interactive() : .regular.interactive(), in: .rect(cornerRadius: 20))
+            .glassEffect(echu && !etat.vu ? .regular.tint(.red.opacity(0.3)).interactive() : .regular.interactive(), in: .rect(cornerRadius: 20))
             .onTapGesture { basculer(etat) }
             .contextMenu {
                 Button("Remettre à zéro", systemImage: "arrow.counterclockwise") {
@@ -80,6 +79,18 @@ struct TuileMinuteur: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityHint(etat.enMarche ? "Touchez pour mettre en pause" : "Touchez pour démarrer")
+        }
+        if echu && !etat.vu {
+            // Acquitter (`ack`) : l'échéance reste dite sur la tuile, seule l'annonce se tait (doctrine-js.md J48).
+            Button {
+                bibliotheque.modifier(aide) { $0.acquitter(minuteur.id) }
+            } label: {
+                Label("Vu", systemImage: "checkmark").font(.headline)
+                    .frame(minWidth: 64, minHeight: serre ? 44 : 56)
+            }
+            .buttonStyle(.glassProminent)
+            .tint(.red)
+            .accessibilityHint("L’échéance est vue : l’alarme se tait")
         }
         if let arret = minuteur.arret, etat.enMarche {
             BoutonMaintenu(titre: arret) {

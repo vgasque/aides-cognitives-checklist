@@ -20,6 +20,7 @@
 		471E9906D432AE3D7867BF82 /* AidesCognitivesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51AE51D23E3C947B2CFD784E /* AidesCognitivesApp.swift */; };
 		496DB15E0B8F90204EA3E1E7 /* AidesActivite.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 541C5317422E3A7F1950D6CD /* AidesActivite.appex */; platformFilters = (ios, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6715445B78CB11CB1DCBDBE5 /* AccueilView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0D8D18B900B415673F8BC7F /* AccueilView.swift */; };
+		7529A0114635277E00C592D8 /* Horloge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11B7AC7DAEC3ED3AAF48DB88 /* Horloge.swift */; };
 		77A654EB90C9F6DEAA18DABF /* Alarme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE1BD211850D13CF5014F33 /* Alarme.swift */; };
 		86ADA0DC7ED130DCA284C291 /* AidesMoteur in Frameworks */ = {isa = PBXBuildFile; productRef = BEC152E264F62545054C09C0 /* AidesMoteur */; };
 		8B82758F449D864CB55BE06F /* AidesModele in Frameworks */ = {isa = PBXBuildFile; productRef = A97C7FBFBA84986E27EA4700 /* AidesModele */; };
@@ -89,6 +90,7 @@
 /* Begin PBXFileReference section */
 		0F4A4B5492824BD003BCD68C /* Son.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Son.swift; sourceTree = "<group>"; };
 		113CA86CB83C83D4EB04D88F /* ToutVoirView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToutVoirView.swift; sourceTree = "<group>"; };
+		11B7AC7DAEC3ED3AAF48DB88 /* Horloge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Horloge.swift; sourceTree = "<group>"; };
 		1DEF41CD8E45B5949500BE51 /* CompteRenduView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompteRenduView.swift; sourceTree = "<group>"; };
 		29D491672D18D5FD248397D1 /* RangeeElement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RangeeElement.swift; sourceTree = "<group>"; };
 		38A706DCAB4D8CDA47DB2283 /* AidesKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = AidesKit; path = AidesKit; sourceTree = SOURCE_ROOT; };
@@ -229,6 +231,7 @@
 				FD9C0A3749DB9BE05D4A7A3B /* BibliothequeView.swift */,
 				1DEF41CD8E45B5949500BE51 /* CompteRenduView.swift */,
 				9096745E9BE47E9840CC535B /* ConduiteView.swift */,
+				11B7AC7DAEC3ED3AAF48DB88 /* Horloge.swift */,
 				EFEF715386942C37CF05C70B /* Info.plist */,
 				539731AD0E46C71E091B58BD /* InstrumentsView.swift */,
 				C886DF7364B6B42B34347FE9 /* MoiView.swift */,
@@ -387,6 +390,7 @@
 				8F08A48438C4C4F7AA1F3C1A /* BibliothequeView.swift in Sources */,
 				2ABA871F5F45E9B11C64E774 /* CompteRenduView.swift in Sources */,
 				24CCB34E60AA06DA324EEE1E /* ConduiteView.swift in Sources */,
+				7529A0114635277E00C592D8 /* Horloge.swift in Sources */,
 				9F42566D3FAB23AC71504250 /* InstrumentsView.swift in Sources */,
 				A833246A2C779E6A41B81C45 /* Markdown.swift in Sources */,
 				BCC3E86A737481D52414F276 /* MoiView.swift in Sources */,

@@ -16,6 +16,17 @@ struct AccueilView: View {
             let tete = bibliotheque.collections.filter(\.enTete)
             let recents = cat.recents().filter { !bibliotheque.estEpingle($0.id) }
             List {
+                if !bibliotheque.illisibles.isEmpty {
+                    // Un fichier n'a pas pu être relu : il est gardé à part, jamais remplacé — l'app le dit (seule
+                    // exception au « aucun bandeau » d'A908 : c'est un état du système, pas une annonce).
+                    Section {
+                        Label {
+                            Text("Une partie de vos données n’a pas pu être relue (\(bibliotheque.illisibles.joined(separator: ", "))). Le fichier est gardé à part sur l’appareil, rien n’a été effacé.")
+                        } icon: { Image(systemName: "exclamationmark.triangle.fill") }
+                        .font(.callout)
+                        .foregroundStyle(.orange)
+                    }
+                }
                 if !enCours.isEmpty {
                     Section("Sessions") {
                         ForEach(enCours) { a in lien(.aide(a)) }

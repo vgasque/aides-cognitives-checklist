@@ -46,6 +46,15 @@ enum Alarmes {
         centre.removeDeliveredNotifications(withIdentifiers: ids)
     }
 
+    /// Retire toutes les notifications de l'app, en attente et affichées : au lancement (celles d'une app tuée qui
+    /// sonneraient pour une session close) et à chaque retour au premier plan, où l'horloge reprend.
+    static func toutRetirer() {
+        let centre = UNUserNotificationCenter.current()
+        centre.removeAllPendingNotificationRequests()
+        centre.removeAllDeliveredNotifications()
+        prevus = [:]
+    }
+
     /// Les notifications posées pour chaque session (pour les retirer sans lire la file du système).
     private static var prevus: [String: [String]] = [:]
 

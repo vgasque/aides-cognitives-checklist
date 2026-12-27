@@ -44,6 +44,9 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     /// Les minuteurs de BLOC armés à l'entrée, et leur bloc (`linkArm`) : on les arrête quand on quitte leur boucle.
     private var armes: [String: String]
     private var prochaineVisite: Int
+    /// « Terminer l'algorithme ✓ » (`flowEnded`) : le dernier bloc est fait, la session reste ouverte pour la
+    /// surveillance. Retombe dès qu'on entre dans un autre bloc.
+    public internal(set) var algorithmeTermine: Bool = false
 
     /// Le délai pendant lequel décocher rend le minuteur à son état d'avant (`LINK_GRACE_MS`).
     public static let delaiDeGrace: TimeInterval = 10
@@ -89,7 +92,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
 
     enum CodingKeys: String, CodingKey {
         case id, aideId, aideTitre, nom, debut, enregistreeLe, exercice, revisionAide, finLe, textesEtapes
-        case chemin, coches, compteurs, minuteurs, journal, retours, ancres, grace, armes, prochaineVisite
+        case chemin, coches, compteurs, minuteurs, journal, retours, ancres, grace, armes, prochaineVisite, algorithmeTermine
     }
 
     /// Une session enregistrée par une version antérieure se relit : tout champ ajouté depuis a sa valeur par défaut.
@@ -115,6 +118,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         grace = try c.decodeIfPresent([String: Grace].self, forKey: .grace) ?? [:]
         armes = try c.decodeIfPresent([String: String].self, forKey: .armes) ?? [:]
         prochaineVisite = try c.decodeIfPresent(Int.self, forKey: .prochaineVisite) ?? ((chemin.map(\.visite).max() ?? 0) + 1)
+        algorithmeTermine = try c.decodeIfPresent(Bool.self, forKey: .algorithmeTermine) ?? false
     }
 
     // MARK: - Où l'on est
@@ -199,6 +203,17 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         }
         quitterLesBoucles(vers: s, aide: aide, t: t)
         entrer(s, aide: aide, t: t)
+        return true
+    }
+
+    /// « Terminer l'algorithme ✓ » : sur un bloc final, hors complication, toutes les étapes nécessaires faites
+    /// (`data-ovend`). Rien n'est fermé : minuteurs et compteurs continuent, la session reste à terminer.
+    @discardableResult
+    public mutating func terminerAlgorithme(aide: Aide, t: Date) -> Bool {
+        guard let b = blocCourant(aide), b.nature != .decision, b.suivant == nil, retours.isEmpty,
+              restantes(aide) == 0, !algorithmeTermine else { return false }
+        algorithmeTermine = true
+        enregistreeLe = t
         return true
     }
 
@@ -299,6 +314,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     }
 
     private mutating func entrer(_ bloc: String, aide: Aide, t: Date) {
+        algorithmeTermine = false
         chemin.append(Passage(bloc: bloc, visite: prochaineVisite))
         prochaineVisite += 1
         // Le bloc MINUTE à chaque entrée (A377) : son minuteur repart de zéro.
