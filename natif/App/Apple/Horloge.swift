@@ -54,7 +54,7 @@ final class Horloge {
     /// au premier plan on retire celles déjà affichées.
     func phase(_ p: ScenePhase, _ b: Bibliotheque) {
         switch p {
-        case .background: Alarmes.reconcilier(b)
+        case .background: Alarmes.enArrierePlan(b)
         case .active: Alarmes.retirerAffichees(); Alarmes.reconcilier(b)
         default: break
         }
