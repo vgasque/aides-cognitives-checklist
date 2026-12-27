@@ -139,8 +139,8 @@ final class EssaisTests: XCTestCase {
         _ = try commande("Démarrer", exact: true)
         try aller("Moi")
         try toucher("Sessions")
-        try constater("la session est dans l'historique") { self.present(Aide.acr) }
-        try toucher(Aide.acr)
+        try constater("la session est dans l'historique, avec son nom") { self.present("Essai nommé") }
+        try toucher("Essai nommé")   // d'autres essais ont pu laisser des sessions de la même aide
         try constater("son compte rendu se relit, avec son nom") { self.present("Durée totale") && self.present("Essai nommé") }
     }
 

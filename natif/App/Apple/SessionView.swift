@@ -190,7 +190,7 @@ struct SessionView: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Accueil")
             (Text(aide.titre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline)).foregroundStyle(Color.Contrat.ink)
-             + Text(aide.discriminant.isEmpty ? "" : " · " + aide.discriminant)
+             + Text(aide.commun.discriminant.isEmpty ? "" : " · " + aide.commun.discriminant)
                 .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2))
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
