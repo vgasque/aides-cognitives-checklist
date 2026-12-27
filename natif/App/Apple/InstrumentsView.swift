@@ -21,7 +21,7 @@ struct InstrumentsView: View {
                         ForEach(aide.compteurs) { c in TuileCompteur(aide: aide, session: session, compteur: c) }
                     }
                     .padding(.horizontal)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, 2)
                 }
             }
         }
@@ -33,6 +33,7 @@ struct TuileMinuteur: View {
     let aide: Aide
     let session: Session
     let minuteur: Minuteur
+    @Environment(\.quaiSerre) private var serre
 
     var body: some View {
         let etat = session.minuteurs[minuteur.id] ?? EtatMinuteur()
@@ -44,15 +45,15 @@ struct TuileMinuteur: View {
                     if etat.cycles > 0 { Text("· cycle \(etat.cycles + 1)").font(.caption).foregroundStyle(.secondary) }
                 }
                 Text(affichage(ctx.date))
-                    .font(.title2.monospacedDigit().weight(.bold))
+                    .font((serre ? Font.title3 : .title2).monospacedDigit().weight(.bold))
                     .contentTransition(.numericText())
                 if echu, !minuteur.aEcheance.isEmpty {
                     Label(minuteur.aEcheance, systemImage: "bell.fill").font(.caption.weight(.semibold)).lineLimit(2)
                 }
             }
             .foregroundStyle(echu ? Color.red : Color.primary)
-            .frame(minWidth: 120, minHeight: 56, alignment: .leading)
-            .padding(12)
+            .frame(minWidth: 120, minHeight: serre ? 44 : 56, alignment: .leading)
+            .padding(serre ? 8 : 12)
             .contentShape(.rect)
             .glassEffect(echu ? .regular.tint(.red.opacity(0.3)).interactive() : .regular.interactive(), in: .rect(cornerRadius: 20))
             .onTapGesture { basculer(etat) }
@@ -97,11 +98,12 @@ struct BoutonMaintenu: View {
     let titre: String
     let action: () -> Void
     @State private var appui = false
+    @Environment(\.quaiSerre) private var serre
 
     var body: some View {
         Text(titre)
             .font(.headline)
-            .frame(minWidth: 88, minHeight: 56)
+            .frame(minWidth: 88, minHeight: serre ? 44 : 56)
             .padding(.horizontal, 12)
             .glassEffect(.regular.tint(appui ? .green.opacity(0.5) : .green.opacity(0.2)).interactive(), in: .rect(cornerRadius: 20))
             .onLongPressGesture(minimumDuration: 0.8) {
@@ -118,13 +120,14 @@ struct TuileCompteur: View {
     let aide: Aide
     let session: Session
     let compteur: Compteur
+    @Environment(\.quaiSerre) private var serre
 
     var body: some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(compteur.court ?? compteur.libelle).font(.caption.weight(.semibold)).lineLimit(1)
                 Text("\(session.compteurs[compteur.id] ?? compteur.depart)")
-                    .font(.title2.monospacedDigit().weight(.bold))
+                    .font((serre ? Font.title3 : .title2).monospacedDigit().weight(.bold))
                     .contentTransition(.numericText())
             }
             Button("Ajouter \(compteur.pas)", systemImage: "plus") {
@@ -136,8 +139,8 @@ struct TuileCompteur: View {
             .buttonStyle(.glassProminent)
             .buttonBorderShape(.circle)
         }
-        .frame(minHeight: 56)
-        .padding(12)
+        .frame(minHeight: serre ? 44 : 56)
+        .padding(serre ? 8 : 12)
         .glassEffect(.regular, in: .rect(cornerRadius: 20))
         .contextMenu {
             Button("Retirer \(compteur.pas)", systemImage: "minus") {

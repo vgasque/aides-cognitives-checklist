@@ -94,7 +94,9 @@ struct PageCompteRendu: View {
             } else {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(Array(r.etapes.enumerated()), id: \.offset) { _, e in
-                        Text("\(Text(e.bloc + " — ").foregroundStyle(.secondary))\(Text(Markdown.attribue(e.texte)))").font(.callout)
+                        // « faire :: attendu » se lit « faire → attendu » (stepCR) : jamais le séparateur brut.
+                        let cr = Etape.challengeReponse(e.texte)
+                        Text("\(Text(e.bloc + " — ").foregroundStyle(.secondary))\(Text(Markdown.attribue(cr.challenge)))\(Text(cr.reponse.map { " → " + $0 } ?? "").foregroundStyle(.secondary))").font(.callout)
                     }
                 }
             }

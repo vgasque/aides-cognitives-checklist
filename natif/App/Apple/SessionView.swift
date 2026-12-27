@@ -25,6 +25,9 @@ struct SessionView: View {
     @State private var apercu: Apercu?
     @State private var leGuide: Guide?
     @AppStorage("ecranAllume") private var ecranAllume = true
+    /// La hauteur de la vue : sous 560 pt (téléphone couché, iPad mini en paysage clavier ouvert), instruments
+    /// et quai tiennent sur UNE rangée serrée, pour laisser au bloc la place de « Continuer ».
+    @State private var hauteur: CGFloat = 1000
 
     var body: some View {
         if let aide = bibliotheque.aide(aideId), let s = bibliotheque.session(pour: aide) {
@@ -67,13 +70,32 @@ struct SessionView: View {
                     .background(.bar)
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
-                    VStack(spacing: 8) {
-                        InstrumentsView(aide: aide, session: s, echus: echus)
-                        Quai(aide: aide, session: s, conduite: $conduite, confirmerFin: $confirmerFin, toutVoir: $toutVoir,
-                             numero: s.passageCourant.flatMap { Plan(aide).numero($0.bloc) })
+                    // Le quai de session est OPAQUE (A1314-A1332) : rien du bloc ne se lit à travers les touches.
+                    let quai = Quai(aide: aide, session: s, conduite: $conduite, confirmerFin: $confirmerFin, toutVoir: $toutVoir,
+                                    numero: s.passageCourant.flatMap { Plan(aide).numero($0.bloc) })
+                    Group {
+                        if hauteur < 560 {
+                            HStack(spacing: 8) {
+                                InstrumentsView(aide: aide, session: s, echus: echus)
+                                quai.frame(maxWidth: 420)
+                            }
+                        } else {
+                            VStack(spacing: 6) {
+                                InstrumentsView(aide: aide, session: s, echus: echus)
+                                quai
+                            }
+                        }
                     }
+                    .environment(\.quaiSerre, hauteur < 700)
+                    .padding(.top, 6)
                     .padding(.bottom, 4)
+                    .frame(maxWidth: .infinity)
+                    .background {
+                        Rectangle().fill(.background).ignoresSafeArea(edges: .bottom)
+                            .overlay(alignment: .top) { Divider() }
+                    }
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hauteur = $0 }
                 .navigationTitle(aide.titre)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
@@ -216,6 +238,7 @@ struct BandeauExercice: View {
 /// LE QUAI : les gestes de la session, toujours au même endroit. « Fin » demande confirmation.
 struct Quai: View {
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(\.quaiSerre) private var serre
     let aide: Aide
     let session: Session
     @Binding var conduite: Bool
@@ -263,11 +286,11 @@ struct Quai: View {
     }
 
     private func touche(_ mot: String, _ symbole: String) -> some View {
-        VStack(spacing: 2) {
-            Image(systemName: symbole).font(.title3)
+        VStack(spacing: serre ? 0 : 2) {
+            Image(systemName: symbole).font(serre ? .body : .title3)
             Text(mot).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
         }
-        .frame(maxWidth: .infinity, minHeight: 52)
+        .frame(maxWidth: .infinity, minHeight: serre ? 44 : 52)
         .padding(.horizontal, 4)
         .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 18))
     }
@@ -569,4 +592,9 @@ struct BandeReperes: View {
             .background(.background.secondary, in: .rect(cornerRadius: 16))
         }
     }
+}
+
+extension EnvironmentValues {
+    /// Quai et instruments serrés quand la hauteur manque (paysage) : cibles à 44 pt, jamais moins (règle 9).
+    @Entry var quaiSerre: Bool = false
 }
