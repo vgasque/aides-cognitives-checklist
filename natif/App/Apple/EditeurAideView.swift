@@ -204,14 +204,14 @@ struct SommaireEditeur: View {
                     ForEach(Array(ZoneEditeur.allCases.enumerated()), id: \.element) { i, z in
                         if i > 0 { FiletRangee(retrait: Mesure.cardPad + 36) }
                         NavigationLink(value: z) {
-                            RangeeListe(titre: z.titre, icone: z.icone, valeur: z.resume(a, categorie: bibliotheque.categorie(a.commun.categorie)?.nom))
+                            RangeeListe(titre: z.titre, icone: z.icone, resume: z.resume(a, categorie: bibliotheque.categorie(a.commun.categorie)?.nom))
                         }
                         .buttonStyle(.plain)
                     }
                 }
                 .carte()
 
-                Text("Chaque changement est enregistré sur cet appareil dès que vous vous arrêtez d’écrire. ↶ défait un geste à la fois.")
+                Text("Chaque changement est enregistré sur cet appareil dès que vous vous arrêtez d’écrire. \(Image(systemName: "arrow.uturn.backward")) défait un geste à la fois.")
                     .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                     .padding(.horizontal, Mesure.cardPad)
             }

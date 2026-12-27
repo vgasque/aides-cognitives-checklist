@@ -239,7 +239,7 @@ struct TeteGroupe: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            TextField("Titre du groupe (facultatif)", text: ed.item(tete.id, { $0.faire }, defaut: "", { $0.faire = String($1.prefix(200)) }, cle: "g:" + tete.id))
+            TextField("Titre du groupe (facultatif)", text: ed.item(tete.id, { $0.faire }, defaut: "", { $0.faire = String($1.prefix(200)) }, cle: "g:" + tete.id), axis: .vertical)
                 .accessibilityLabel("Titre du groupe")
                 .font(.ui(Mesure.tItem, .bold))
             HStack(spacing: 8) {

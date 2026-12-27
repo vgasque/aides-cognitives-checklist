@@ -35,7 +35,7 @@ struct EditeurBloc: View {
                         ed.modifier(nil) { $0.supprimerBloc(blocId) }
                         retour()
                     }
-                } footer: { Text("Ce qui menait à ce bloc (suite, réponse, complication) ne mènera plus nulle part. ↶ le rétablit.") }
+                } footer: { Text("Ce qui menait à ce bloc (suite, réponse, complication) ne mènera plus nulle part. \(Image(systemName: "arrow.uturn.backward")) le rétablit.") }
             }
             .scrollContentBackground(.hidden)
             .background(Color.Contrat.amb)
@@ -74,7 +74,7 @@ struct EditeurBloc: View {
             } label: { Label("Ajouter une étape", systemImage: "plus") }
                 .foregroundStyle(Color.Contrat.act)
         } header: { Text(b.nature == .revue ? "Points de la revue" : "Étapes") } footer: {
-            Text("Entrée ouvre l’étape suivante ; une liste collée devient une étape par ligne. « ⚠ » ou « △ » en tête, et « :: » pour la réponse attendue, sont lus aussi.")
+            Text("Entrée ouvre l’étape suivante ; une liste collée devient une étape par ligne. « ⚠\u{FE0E} » ou « △ » en tête, et « :: » pour la réponse attendue, sont lus aussi.")
         }
     }
 
@@ -148,11 +148,11 @@ struct LigneEtape: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Menu {
-                Button("Critique — ⚠") { niveau(.critique) }
+                Button("Critique — ⚠\u{FE0E}") { niveau(.critique) }
                 Button("Vigilance — △") { niveau(.vigilance) }
                 Button("Ordinaire") { niveau(.ordinaire) }
             } label: {
-                Text(item.niveau == .critique ? "⚠" : (item.niveau == .vigilance ? "△" : "·"))
+                Text(item.niveau == .critique ? "⚠\u{FE0E}" : (item.niveau == .vigilance ? "△" : "·"))
                     .font(.ui(Mesure.tItem, .heavy))
                     .foregroundStyle(item.niveau.teinte)
                     .frame(width: 24)
@@ -241,7 +241,7 @@ struct FeuilleEtape: View {
                         Picker("Importance", selection: ed.item(id, { $0.niveau }, defaut: .ordinaire, { $0.niveau = $1 })) {
                             Text("Ordinaire").tag(Niveau.ordinaire)
                             Text("△ Vigilance").tag(Niveau.vigilance)
-                            Text("⚠ Critique").tag(Niveau.critique)
+                            Text("⚠\u{FE0E} Critique").tag(Niveau.critique)
                         }
                         .pickerStyle(.segmented)
                         Toggle("★ Ne pas oublier", isOn: ed.item(id, { $0.memoire }, defaut: false, { $0.memoire = $1 }))
