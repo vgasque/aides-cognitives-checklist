@@ -242,10 +242,14 @@ final class EssaisTests: XCTestCase {
     /// Sortir de la session, PUIS de l'app : le système doit tout de même prévenir à l'heure.
     func testLAlarmeNotifieAppEnArrierePlan() throws {
         try lancerLeCycle()
+        let depart = Date.now
         try toucher("Accueil", exact: true)
         XCUIDevice.shared.press(.home)
         let alerte = accueilSysteme.descendants(matching: .any).matching(contient("Analyse du rythme")).firstMatch
         guard alerte.waitForExistence(timeout: 150) else { throw echec("aucune notification à l'échéance du cycle") }
+        // Le premier signal vient dix secondes avant la fin des deux minutes : plus tôt, c'est l'alarme d'une AUTRE session.
+        let apres = Date.now.timeIntervalSince(depart)
+        if apres < 90 { throw echec("une notification est arrivée au bout de \(Int(apres)) s : elle n'est pas de ce cycle") }
     }
 
     func testUnMinuteurEchuSAcquitte() throws {
