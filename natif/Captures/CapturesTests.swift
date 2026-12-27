@@ -145,8 +145,8 @@ final class CapturesTests: XCTestCase {
         app.terminate()
         app.launch()
         func ecrire(_ attente: String, _ texte: String) {
-            let c = app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND (placeholderValue == %@ OR label == %@ OR value == %@)",
-                [XCUIElement.ElementType.textField, .textView].map(\.rawValue), attente, attente, attente)).firstMatch
+            let c = app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND (placeholderValue == %@ OR label == %@ OR value == %@ OR label BEGINSWITH %@)",
+                [XCUIElement.ElementType.textField, .textView].map(\.rawValue), attente, attente, attente, attente + " ")).firstMatch
             guard c.waitForExistence(timeout: 5) else { print("CAPTURES · champ introuvable : \(attente)"); return }
             c.tap()
             c.typeText(texte)

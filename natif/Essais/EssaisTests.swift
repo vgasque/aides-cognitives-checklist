@@ -1135,8 +1135,8 @@ final class EssaisTests: XCTestCase {
 
     /// Les champs de saisie d'une sorte, par leur texte d'attente ; un champ sur plusieurs lignes est un `textView`.
     private func champs(_ attente: String) -> [XCUIElement] {
-        app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND (placeholderValue == %@ OR label == %@ OR value == %@)",
-            [XCUIElement.ElementType.textField, .textView].map(\.rawValue), attente, attente, attente)).allElementsBoundByIndex.filter(\.exists)
+        app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND (placeholderValue == %@ OR label == %@ OR value == %@ OR label BEGINSWITH %@)",
+            [XCUIElement.ElementType.textField, .textView].map(\.rawValue), attente, attente, attente, attente + " ")).allElementsBoundByIndex.filter(\.exists)
     }
     private func valeurs(_ attente: String) -> [String] { champs(attente).compactMap { $0.value as? String }.filter { $0 != attente } }
 
