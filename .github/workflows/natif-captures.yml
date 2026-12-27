@@ -24,37 +24,48 @@ jobs:
       fail-fast: false
       matrix:
         appareil: [iPhone, iPad]
+        include:
+          - { appareil: iPhone, modele: '^iPhone \d+ Pro$' }
+          - { appareil: iPad, modele: '^iPad Pro 13' }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
       - name: Choisir un simulateur
         run: |
-          xcrun simctl list devices available -j | APPAREIL='${{ matrix.appareil }}' python3 -c '
+          xcrun simctl list devices available -j | MODELE='${{ matrix.modele }}' python3 -c '
           import json, os, re, sys
           d = json.load(sys.stdin)["devices"]
           v = lambda k: tuple(map(int, re.findall(r"\d+", k)))
           tous = [(v(k), e["name"], e["udid"]) for k, l in d.items() if "iOS" in k for e in l
-                  if e["name"].startswith(os.environ["APPAREIL"]) and "Pro" in e["name"]]
+                  if re.search(os.environ["MODELE"], e["name"])]
           x = max(tous); print(x, file=sys.stderr); print("SIM=" + x[2])' >> "$GITHUB_ENV"
       - name: Parcourir l'app
         working-directory: natif
         run: |
           set -o pipefail
-          xcodebuild test -project AidesCognitives.xcodeproj -scheme Captures \
-            -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/r.xcresult" \
-            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
-            | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|\*\* |CAPTURES|Test Case"
+          C=(-project AidesCognitives.xcodeproj -scheme Captures -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd"
+             CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=)
+          xcodebuild build-for-testing "${C[@]}" | grep -E "error:|\*\* "
+          xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM"
+          for t in Clair Sombre; do
+            # `XCUIDevice.appearance` reste sans effet ici : l'apparence se règle sur le simulateur.
+            xcrun simctl ui "$SIM" appearance $([ $t = Sombre ] && echo dark || echo light)
+            xcodebuild test-without-building "${C[@]}" -only-testing:AidesCaptures/CapturesTests/test$t \
+              -resultBundlePath "$RUNNER_TEMP/$t.xcresult" | grep -E "error:|\*\* |CAPTURES|Test Case" || true
+          done
       - name: Sortir les images
         if: always()
         run: |
-          mkdir -p images brut
-          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/r.xcresult" --output-path brut
+          mkdir -p images
+          for t in Clair Sombre; do
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$t.xcresult" --output-path brut-$t || true
+          done
           python3 - <<'PY'
-          import json, re, shutil
-          for t in json.load(open("brut/manifest.json")):
-              for a in t["attachments"]:
-                  nom = a.get("suggestedHumanReadableName", "")
-                  m = re.match(r"(\d\d-[\w-]+?-(clair|sombre))_", nom)
-                  if m: shutil.copy("brut/" + a["exportedFileName"], "images/" + m[1] + ".png")
+          import glob, json, os, re, shutil
+          for f in glob.glob("brut-*/manifest.json"):
+              for t in json.load(open(f)):
+                  for a in t["attachments"]:
+                      m = re.match(r"(\d\d-[\w-]+?-(clair|sombre))_", a.get("suggestedHumanReadableName", ""))
+                      if m: shutil.copy(os.path.join(os.path.dirname(f), a["exportedFileName"]), "images/" + m[1] + ".png")
           PY
           ls images
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2

@@ -4,14 +4,13 @@ import XCTest
 /// introuvable se dit dans le journal et le parcours continue : l'image prise montre où il en était.
 /// Lancé par `.github/workflows/natif-captures.yml` ; les images sortent en artefact.
 final class CapturesTests: XCTestCase {
-    @MainActor func testClair() { parcourir(.light, "clair") }
-    @MainActor func testSombre() { parcourir(.dark, "sombre") }
+    @MainActor func testClair() { parcourir("clair") }
+    @MainActor func testSombre() { parcourir("sombre") }
 
-    @MainActor private func parcourir(_ apparence: XCUIDevice.Appearance, _ suffixe: String) {
+    @MainActor private func parcourir(_ suffixe: String) {
         continueAfterFailure = true
         let tablette = UIDevice.current.userInterfaceIdiom == .pad
         XCUIDevice.shared.orientation = tablette ? .landscapeLeft : .portrait
-        XCUIDevice.shared.appearance = apparence
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
         app.launch()
@@ -26,6 +25,12 @@ final class CapturesTests: XCTestCase {
             add(a)
         }
 
+        // Tirer depuis le milieu : un balayage qui part du bas de l'écran réduit la fenêtre d'un iPad.
+        func defiler() {
+            let a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.65))
+            a.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.3)))
+        }
+
         @discardableResult
         func toucher(_ mot: String, exact: Bool = false, attente: TimeInterval = 4) -> Bool {
             let p = NSPredicate(format: exact ? "label == %@" : "label CONTAINS %@", mot)
@@ -38,7 +43,7 @@ final class CapturesTests: XCTestCase {
                         return true
                     }
                 }
-                if glisses < 3 { app.swipeUp(velocity: .slow); glisses += 1 }
+                if glisses < 3 { defiler(); glisses += 1 }
             } while Date.now < fin
             print("CAPTURES · introuvable : \(mot)")
             return false
@@ -54,7 +59,7 @@ final class CapturesTests: XCTestCase {
             image("\(nom)-terminer")
             toucher("Terminer", exact: true)
             image("\(nom)-compte-rendu")
-            app.swipeUp()
+            defiler()
             image("\(nom)-compte-rendu-suite")
             toucher("Fermer", exact: true)
         }
@@ -74,9 +79,11 @@ final class CapturesTests: XCTestCase {
         app.launch()
         toucher("Anaphylaxie")
         image("anaphylaxie-entree")
-        app.swipeUp()
+        defiler()
         image("anaphylaxie-entree-suite")
-        app.swipeDown(); app.swipeDown()
+        app.terminate()
+        app.launch()
+        toucher("Anaphylaxie")
         toucher("Démarrer")
         autoriser()
         image("anaphylaxie-bloc")
@@ -95,7 +102,6 @@ final class CapturesTests: XCTestCase {
         app.launch()
         toucher("Arrêt cardiaque")
         image("acr-entree")
-        app.swipeDown()
         toucher("Démarrer")
         autoriser()
         image("acr-bloc")
@@ -111,7 +117,7 @@ final class CapturesTests: XCTestCase {
         toucher("Noter — Adrénaline", attente: 2)
         Thread.sleep(forTimeInterval: 5)
         image("acr-conduite-en-cours")
-        app.swipeUp()
+        defiler()
         image("acr-conduite-suite")
         toucher("Aide", exact: true)
         finirSession("acr")
