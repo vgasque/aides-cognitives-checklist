@@ -295,6 +295,17 @@ final class EssaisTests: XCTestCase {
         }
     }
 
+    /// Maintenir le nom d'un geste propose « Retirer 1 ».
+    func testRetirerUnDepuisLeGeste() throws {
+        try demarrer(Aide.ana)
+        try ouvrirConduite()
+        try toucher("Noter — Adrénaline")
+        try constater("la dose est au journal") { self.present("n° 1") }
+        try amener("Adrénaline IM", exact: true).press(forDuration: 1.2)
+        try entree("Retirer 1")
+        try constater("la dose est retirée") { !self.present("n° 1") }
+    }
+
     /// Un minuteur et un compteur ajoutés pour cette session seulement, puis retirés.
     func testMinuteurEtCompteurDeSession() throws {
         try demarrer(Aide.ana)
@@ -395,15 +406,15 @@ final class EssaisTests: XCTestCase {
     }
 
     func testToutVoirHorsSession() throws {
-        try ouvrir(Aide.ana)
-        try toucher("Tout voir : Liste")
+        try ouvrirHorsSession(Aide.ana)
+        try toucher("Tout voir —")
         try constater("l'aide entière s'affiche") { self.present("Schéma") }
         try toucher("Fermer", exact: true)
         _ = try commande("Démarrer", exact: true)
     }
 
     func testLeTableauNeCollePas() throws {
-        try ouvrir(Aide.ana)
+        try ouvrirHorsSession(Aide.ana)
         try toucher("Le tableau ne colle pas")
         try constater("les diagnostics différentiels s'ouvrent") { self.visible("Malaise vagal") != nil }
     }
@@ -573,7 +584,7 @@ final class EssaisTests: XCTestCase {
     /// Un texte mis en capitales par le style peut se dire en capitales : les deux formes sont le même mot.
     private func contient(_ mot: String) -> NSPredicate { NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", mot, mot.uppercased()) }
     /// Une touche faite d'une icône et d'un mot se dit parfois « icône, mot ».
-    private func egal(_ mot: String) -> NSPredicate { NSPredicate(format: "label == %@ OR label ENDSWITH %@", mot, ", " + mot) }
+    private func egal(_ mot: String) -> NSPredicate { NSPredicate(format: "label == %@ OR label == %@ OR label ENDSWITH %@", mot, mot.uppercased(), ", " + mot) }
 
     /// Un iPad couché montre trois colonnes : le parcours, le bloc, la Conduite.
     private var grandEcran: Bool { UIDevice.current.userInterfaceIdiom == .pad }
@@ -649,7 +660,8 @@ final class EssaisTests: XCTestCase {
         } while Date.now < fin
         let x = colonne ? 0.9 : 0.6
         if !quai {
-            for (de, a) in Array(repeating: (0.7, 0.2), count: 6) + Array(repeating: (0.2, 0.7), count: 7) {
+            // Sous la tête de la session (la capsule et le fil descendent au quart de l'écran), sinon la page ne défile pas.
+            for (de, a) in Array(repeating: (0.72, 0.34), count: 8) + Array(repeating: (0.34, 0.72), count: 10) {
                 app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: de))
                     .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: a)))
                 Thread.sleep(forTimeInterval: 0.6)
@@ -668,7 +680,7 @@ final class EssaisTests: XCTestCase {
 
     /// Les commandes de la tête, de la capsule et des feuilles ne sont pas « dans la page ».
     private static func estDansLaPage(_ mot: String) -> Bool {
-        !["Accueil", "Aide", "Suite", "Tout voir", "Exercice guidé", "Suivant", "Passer", "Quitter", "Vu", "Terminer", "Poursuivre", "Remettre", "Retirer", "Plus", "Garder"].contains { mot.hasPrefix($0) }
+        !["Accueil", "Aide", "Ouvrir la Conduite", "Suite", "Tout voir", "Exercice guidé", "Suivant", "Passer", "Quitter", "Vu", "Terminer", "Poursuivre", "Remettre", "Retirer", "Plus", "Garder"].contains { mot.hasPrefix($0) }
     }
 
     /// Une entrée du menu ouvert. Dans une session, le système la dit « non touchable » bien qu'elle soit devant : on
@@ -734,8 +746,8 @@ final class EssaisTests: XCTestCase {
         try constater("toucher « \(aide) » sur l'accueil ouvre l'aide") { self.aideOuverte }
     }
 
-    /// Une session neuve sur cette aide : celle qui serait restée d'un autre essai est d'abord terminée.
-    private func demarrer(_ aide: String, par porte: String = "Démarrer") throws {
+    /// L'aide ouverte, sans session en cours : celle qui serait restée d'un autre essai est d'abord terminée.
+    private func ouvrirHorsSession(_ aide: String) throws {
         try ouvrir(aide)
         if visible("Reprendre la session") != nil || visible("Reprendre l’exercice") != nil {
             try toucher("Reprendre l")
@@ -743,6 +755,11 @@ final class EssaisTests: XCTestCase {
             try terminerSiDemande()
             try toucher("Fermer", exact: true)
         }
+    }
+
+    /// Une session neuve sur cette aide.
+    private func demarrer(_ aide: String, par porte: String = "Démarrer") throws {
+        try ouvrirHorsSession(aide)
         if porte == "Démarrer" {
             try toucher("Démarrer", exact: true)
         } else {
