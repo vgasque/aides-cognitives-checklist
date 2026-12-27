@@ -30,6 +30,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
+      max-parallel: 2   # peu de Mac à la fois : un travail en file plus d’une demi-heure est annulé par GitHub
       matrix:
         appareil: [iPhone, iPad]
         moitie: [1, 2]   # deux machines par appareil : les essais attendent de vraies échéances de minuteur
