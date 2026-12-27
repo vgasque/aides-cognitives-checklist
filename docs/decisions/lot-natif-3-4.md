@@ -47,3 +47,11 @@ Les deux lieux ont été redessinés d'après des captures de la PWA à 390 px.
   Le compte, « Affichage et alarmes », « Veille et IA » et « Prendre en main » arriveront avec leurs lots. On ne
   montre aucune rangée qui ne mène nulle part (A1160).
 - **Suivi.** L'état vide est une carte tiretée au texte centré, comme dans la PWA.
+
+### Rectificatif : le compteur de la capsule de l'Anaphylaxie (iPhone, 402 pt)
+
+L'essai iPhone montrait la capsule sans le compteur « Adrénaline IM » : le minuteur gardait son nom entier
+(« Réévaluation après adrénaline ») sur deux lignes de 96 pt, et le compteur restait sur une ligne de 88 pt. Le nom court
+d'office de la PWA est porté à l'identique (`Libelle.court` = `autoShort`, 14 caractères ; `Libelle.courtTete` =
+`autoShortHead`, 20 caractères, pour les touches de complication du quai), vérifié contre les valeurs relevées sur
+`index.html` (`NomCourtTests`) ; le nom du compteur est borné à 72 pt, donc sur deux lignes comme dans la PWA.

@@ -378,7 +378,7 @@ struct Quai: View {
                     bibliotheque.modifier(aide) { _ = $0.ouvrirComplication(cx.cible, aide: aide, t: .now) }
                 } label: {
                     // A1103, A1259 : le nom de la complication garde son mot ; les autres touches cèdent leur largeur.
-                    touche(nomCourt(cx.court ?? cx.libelle), "bolt.fill", icone: Color.Contrat.bolt, encre: Color.Contrat.warn, large: true)
+                    touche(cx.court ?? Libelle.courtTete(nomCourt(cx.libelle)), "bolt.fill", icone: Color.Contrat.bolt, encre: Color.Contrat.warn, large: true)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Complication — \(cx.libelle)")

@@ -177,7 +177,9 @@ struct TuileMinuteur: View {
         let etat = session.minuteurs[minuteur.id] ?? EtatMinuteur()
         let echu = session.estEchu(minuteur.id, aide: aide)
         let alarme = echu && !etat.vu
-        let nom = minuteur.court ?? Libelle.parties(minuteur.libelle).nom
+        // `tmShort` : le nom court de l'auteur, sinon abrégé d'office (`autoShort`, 14 caractères) — « Réévaluation après
+        // adrénaline » prenait deux lignes de 96 pt et chassait le compteur « Adrénaline IM » (essai iPhone, 402 pt).
+        let nom = minuteur.court ?? Libelle.court(minuteur.libelle)
         // Seul le temps se redessine au rythme de l'horloge : le menu de la tuile (« Remettre à zéro »), posé hors de la
         // `TimelineView`, n'est plus refait quatre fois par seconde — il se fermait aussitôt ouvert (essai sur iPad).
         VStack(alignment: .leading, spacing: 2) {
@@ -330,13 +332,13 @@ struct TuileCompteur: View {
                     .font(.mono(Mesure.tStepL, .bold, relativeTo: .title3))
                     .foregroundStyle(Color.Contrat.ink)
                     .contentTransition(.numericText())
-                // 12/600 sur deux lignes au plus, 88 pt (`#cbTimers .seg.cnt .seg-l`, max-width 96px) : le mot passe à
-                // la ligne avant qu'un minuteur ne parte.
+                // 12/600 sur deux lignes au plus, 72 pt : « Adrénaline IM » passe sur deux lignes comme dans la PWA
+                // (116 px la tuile entière à 402 pt) au lieu de rester sur une et de faire partir le compteur.
                 Text(compteur.court ?? Libelle.parties(compteur.libelle).nom)
                     .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
                     .foregroundStyle(Color.Contrat.ink)
                     .lineLimit(2).multilineTextAlignment(.leading)
-                    .modifier(BorneLargeur(max: 88))
+                    .modifier(BorneLargeur(max: 72))
             }
             .padding(.horizontal, 10)
             .frame(minWidth: 96, maxWidth: .infinity, minHeight: 52, alignment: .leading)
