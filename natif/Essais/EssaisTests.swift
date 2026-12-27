@@ -696,7 +696,8 @@ final class EssaisTests: XCTestCase {
 
     /// Créer une aide, l'écrire, la retrouver, la supprimer : ce que l'éditeur dit enregistré l'est.
     func testCreerUneAide() throws {
-        let nom = "Essai éditeur"
+        // Un nom par passage : une aide laissée par un essai interrompu ne se confond pas avec celle-ci.
+        let nom = "Essai éditeur \(Int(Date.now.timeIntervalSince1970) % 100_000)"
         try lancer()
         try toucher("Créer une aide")
         try entree("Aide cognitive")
@@ -784,8 +785,18 @@ final class EssaisTests: XCTestCase {
         for regle in ["Un seul suffit", "Au moins … parmi les critères", "Selon la tranche", "Score", "Tous"] {
             let avant = regleDuGroupe()
             guard let r = avant else { throw echec("le groupe ne dit pas sa règle") }
+            // Un autre groupe porte peut-être déjà cette règle : l'entrée du menu est celle qui paraît après le toucher.
+            let deja = self.app.buttons.matching(self.contient(regle)).allElementsBoundByIndex.map(\.frame)
             r.tap()
-            try entree(regle)
+            let fin = Date.now.addingTimeInterval(6)
+            var choix: XCUIElement?
+            repeat {
+                Thread.sleep(forTimeInterval: 0.4)
+                choix = self.app.buttons.matching(self.contient(regle)).allElementsBoundByIndex.last { b in b.exists && !b.frame.isEmpty && !deja.contains(b.frame) }
+            } while choix == nil && Date.now < fin
+            guard let choix else { throw echec("la règle « \(regle) » n'est pas au menu") }
+            choix.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            Thread.sleep(forTimeInterval: 1)
             try constater("la règle « \(regle) » se lit") { self.regleDuGroupe()?.label != nil && self.present(String(regle.prefix(5))) }
         }
         // Un critère, pas le titre d'un groupe : seul le critère se déplace par ce menu.
