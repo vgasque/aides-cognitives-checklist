@@ -13850,7 +13850,7 @@ await sec('A875-A876 · l’état personnel synchronisé (réglages de veille, l
   const f=await page.evaluate(async()=>{appr.res[fiches[0].id+'|x1']={r:'ok',at:Date.now()};appr.his.push({el:fiches[0].id,at:Date.now(),n:3,ok:2});apprSave();await Sync._syncEtat();return {marque:JSON.stringify(etatDirtyGet())};});
   const tout=JSON.stringify(vus.filter(x=>x.post));
   t('A875 · les résultats de révision restent sur l’appareil : ils ne marquent rien, et aucun envoi n’en porte',
-    f.marque==='{}'&&!/"res"|"his"|x1/.test(tout)&&vus.filter(x=>x.post).every(x=>x.post.every(k=>k==='veille'||k==='ia')),JSON.stringify(f));
+    f.marque==='{}'&&!/"res"|"his"|\|x1/.test(tout)&&vus.filter(x=>x.post).every(x=>x.post.every(k=>k==='veille'||k==='ia')),JSON.stringify(f));
   // 7. (A876) En mode « Revue par l'IA », le bouton plein de la question ouverte lance la relecture, affichée avant le texte.
   const g=await page.evaluate(async()=>{const o={};Sync.running=false;ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});ia.srv={p:'claude',m:'claude-opus-5-5',h:'WXYZ'};iaSave();appr.mode='ia';apprSave();
     apprOpenView();const el=apprEls().find(x=>apprTirage(x).length);apprStart(el.id);await __acCalme(300);const V=document.querySelector(':is(#apprPage,#apprView),#apprPage');
