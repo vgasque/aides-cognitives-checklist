@@ -267,6 +267,9 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     @discardableResult
     public mutating func allerA(_ bloc: String, aide: Aide, t: Date) -> Bool {
         guard let b = aide.bloc(bloc), b.nature != .revue, passageCourant?.bloc != bloc else { return false }
+        // Une complication rejointe par son aperçu s'ouvre comme par la touche ⚡ : le passage interrompu est gardé
+        // et « Reprendre » y ramène (décision de l'auteur, 27/12/2026 — les deux apps).
+        if aide.excursions.contains(where: { $0.cible == bloc }) { return ouvrirComplication(bloc, aide: aide, t: t) }
         aller(bloc, aide: aide, t: t)
         return true
     }
