@@ -361,7 +361,8 @@ struct SchemaAide: View {
     var body: some View {
         let d = Schema.dessin(aide)
         GeometryReader { geo in
-            let L = CGFloat(d.schema.largeur), H = CGFloat(d.schema.hauteur)
+            // La largeur du dessin compte les couloirs des retours, à droite des blocs : sans eux, leur remontée sortait du cadre.
+            let L = max(CGFloat(d.schema.largeur), bordDroit(d.schema)), H = CGFloat(d.schema.hauteur)
             let ajuste = min(1, max(0.25, (geo.size.width - 16) / max(1, L)))
             let z = min(4, max(0.25, (zoom ?? ajuste) * pince))
             ScrollView([.horizontal, .vertical]) {
@@ -406,13 +407,15 @@ struct SchemaAide: View {
             ForEach(Array(s.aretes.enumerated()), id: \.offset) { _, a in
                 if !a.libelle.isEmpty, let p = s.cadres[a.de], let q = s.cadres[a.vers] {
                     let pt = libellePos(a, p, q, s)
-                    Text(Self.court(a.libelle))
+                    Text(a.libelle)
                         .font(.system(size: 9.5, weight: .semibold))
+                        .lineLimit(1).truncationMode(.tail)
                         .foregroundStyle(.orange)
                         .padding(.horizontal, 6).padding(.vertical, 2)
                         .background(.background, in: .capsule)
                         .overlay(Capsule().strokeBorder(.orange.opacity(0.7), lineWidth: 1))
-                        .fixedSize()
+                        .fixedSize(horizontal: a.sorte != .avant, vertical: true)
+                        .frame(maxWidth: a.sorte == .avant ? max(40, q.l - 12) : nil)
                         .position(x: pt.x, y: pt.y)
                 }
             }
@@ -423,8 +426,6 @@ struct SchemaAide: View {
         guard let s = session, let i = s.chemin.lastIndex(where: { $0.bloc == id }) else { return false }
         return Fil.complet(s, aide: aide, index: i)
     }
-
-    static func court(_ s: String) -> String { s.count > 16 ? String(s.prefix(15)) + "…" : s }
 
     /// Le point de sortie d'une arête vers le bas : les sorties d'une même source réparties sur son bas, dans l'ordre
     /// des cibles de gauche à droite (`flowRoute`).
@@ -444,10 +445,16 @@ struct SchemaAide: View {
 
     private func libellePos(_ a: Schema.Arete, _ p: Schema.Cadre, _ q: Schema.Cadre, _ s: Schema) -> CGPoint {
         switch a.sorte {
-        case .avant: return CGPoint(x: sortie(a, s), y: p.bas + 14)
+        // Sur la descente vers SA cible, pas sous la source : les réponses d'une question ne se chevauchent plus.
+        case .avant: return CGPoint(x: entree(a, s), y: q.y - max(10, (q.y - p.bas) / 4))
         case .retour: return CGPoint(x: couloir(a, s), y: (p.y + p.h / 2 + q.y + q.h / 2) / 2)
         case .laterale: return CGPoint(x: (p.milieuX + q.milieuX) / 2, y: p.y + p.h / 2 - 12)
         }
+    }
+
+    /// Le bord droit utile : le plus lointain couloir de retour, plus la place de son trait et de son étiquette.
+    private func bordDroit(_ s: Schema) -> CGFloat {
+        s.aretes.filter { $0.sorte == .retour }.map { CGFloat(couloir($0, s)) + 14 }.max() ?? 0
     }
 
     /// La remontée d'un retour passe à droite de tout bloc qu'elle longe, un couloir par retour.

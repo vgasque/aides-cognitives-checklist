@@ -71,7 +71,10 @@ struct AideView: View {
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
-                if let derniere = bibliotheque.historique.first(where: { $0.aideId == aide.id }) {
+            }
+            // Sa propre section : dans celle des boutons (rangées sans marge), la carte passait sous « Démarrer ».
+            if let derniere = bibliotheque.historique.first(where: { $0.aideId == aide.id }) {
+                Section {
                     NavigationLink {
                         CompteRenduView(session: derniere, aide: aide)
                     } label: {

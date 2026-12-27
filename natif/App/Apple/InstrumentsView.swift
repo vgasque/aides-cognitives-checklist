@@ -11,18 +11,29 @@ struct InstrumentsView: View {
     let aide: Aide
     let session: Session
     let echus: Set<String>
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var classe
+    private var large: Bool { classe == .regular }
+    #else
+    private let large = true
+    #endif
 
     var body: some View {
         if !aide.minuteurs.isEmpty || !aide.compteurs.isEmpty {
-            ScrollView(.horizontal, showsIndicators: false) {
-                GlassEffectContainer(spacing: 10) {
-                    HStack(spacing: 10) {
-                        ForEach(aide.minuteurs) { m in TuileMinuteur(aide: aide, session: session, minuteur: m) }
-                        ForEach(aide.compteurs) { c in TuileCompteur(aide: aide, session: session, compteur: c) }
-                    }
-                    .padding(.horizontal)
-                    .padding(.vertical, 2)
+            let tuiles = GlassEffectContainer(spacing: 10) {
+                HStack(spacing: 10) {
+                    ForEach(aide.minuteurs) { m in TuileMinuteur(aide: aide, session: session, minuteur: m) }
+                    ForEach(aide.compteurs) { c in TuileCompteur(aide: aide, session: session, compteur: c) }
                 }
+                .padding(.horizontal)
+                .padding(.vertical, 2)
+            }
+            // Deux instruments, ou un écran large : ils tiennent dans la largeur, leurs noms s'abrègent et le « ＋ » d'un
+            // geste reste toujours visible. Au-delà, sur un téléphone, la rangée défile.
+            if aide.minuteurs.count + aide.compteurs.count <= 2 || large {
+                tuiles
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) { tuiles }
             }
         }
     }
@@ -52,7 +63,7 @@ struct TuileMinuteur: View {
                 }
             }
             .foregroundStyle(echu ? Color.red : Color.primary)
-            .frame(minWidth: 120, minHeight: serre ? 44 : 56, alignment: .leading)
+            .frame(minWidth: 96, maxWidth: .infinity, minHeight: serre ? 44 : 56, alignment: .leading)
             .padding(serre ? 8 : 12)
             .contentShape(.rect)
             .glassEffect(echu ? .regular.tint(.red.opacity(0.3)).interactive() : .regular.interactive(), in: .rect(cornerRadius: 20))
@@ -130,6 +141,7 @@ struct TuileCompteur: View {
                     .font((serre ? Font.title3 : .title2).monospacedDigit().weight(.bold))
                     .contentTransition(.numericText())
             }
+            Spacer(minLength: 0)
             Button("Ajouter \(compteur.pas)", systemImage: "plus") {
                 bibliotheque.modifier(aide) { $0.incrementer(compteur.id, aide: aide, t: .now) }
             }
