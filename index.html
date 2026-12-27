@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-gIllyC2A8sxK1Vdg6Hb7nRzaH16bT+bIn28Kw53c27A='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-1tSOIHdkcuQi+YY/DtOua+eve4trgiYIQHMvIcn/leQ='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3009,6 +3009,47 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .att-more:hover{background:var(--amb-2)}
   .att-vide{text-align:center;color:var(--ink-2);font-size:var(--t-body);line-height:1.45;margin:28px 12px}
   @media (min-width:780px){.att-sec{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}.att-sec>.att-more{grid-column:1/-1}}
+  /* A1539-A1541 — « Reprendre » : la carte de l'accueil, la ligne en tête d'une lecture, le bandeau posé sur la page. */
+  .rpr-row{display:flex;align-items:center;min-width:0}
+  .rpr-row+*{border-top:1px solid var(--line)}
+  .rpr-go{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:var(--row-h);margin:0;padding:12px var(--card-pad);border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .rpr-row:hover,.rpr-go:hover,.rpr-tog:hover{background:var(--amb-2)}
+  .rpr-x:hover{background:var(--line);color:var(--ink)}
+  .rpr-go:focus-visible,.rpr-x:focus-visible,.rpr-tog:focus-visible{outline:2px solid var(--act);outline-offset:-2px}
+  .rpr-ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:var(--r-2);background:var(--primary-soft);color:var(--act)}
+  .rpr-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+  .rpr-t{font-size:var(--t-item);font-weight:600;line-height:1.3}
+  .rpr-ou{font-size:var(--t-body);font-weight:600;line-height:1.3;color:var(--act)}
+  .rpr-s{font-size:var(--t-meta);font-weight:500;line-height:1.45;color:var(--ink-2)}
+  .rpr-t,.rpr-ou{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .rpr-mod{color:var(--warn);font-weight:600}
+  .rpr-mod .tic{margin-right:4px;vertical-align:-3px}
+  .rpr-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 4px 0 -8px;border:0;border-radius:var(--r-2);background:none;color:var(--ink-2);cursor:pointer}
+  .rpr-tog{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:0;padding:0 var(--card-pad);border:0;background:none;color:var(--act);font:inherit;font-size:var(--t-body);font-weight:600;cursor:pointer}
+  html.zw360 .rpr-ic{display:none}
+  html.zw360 .rpr-ici{flex-wrap:wrap;gap:0 12px;padding:8px 6px 0 14px}
+  html.zw360 .rpr-ici>span{flex:1 1 100%}
+  .rpr-row+.rpr-tog{border-top:1px solid var(--line)}
+  .rpr .dir-l>.rpr-tog{width:auto;min-height:32px;margin:0 -8px 0 auto;padding:0 8px;border-radius:var(--r-1)}
+  .rpr .dir-book .dir-grid.rpr-desk{display:grid;grid-template-columns:repeat(var(--rpr-n),minmax(0,1fr))}
+  .rpr-desk .rpr-row{align-items:flex-start;position:relative;border-top:0}
+  .rpr-desk .rpr-row+.rpr-row{border-left:1px solid var(--line)}
+  .rpr-desk .rpr-row:nth-child(3):nth-last-child(2){border-left:0}
+  .rpr-desk .rpr-row:nth-child(3):nth-last-child(2),.rpr-desk .rpr-row:nth-child(4){border-top:1px solid var(--line)}
+  .rpr-desk .rpr-go{flex-direction:column;align-items:flex-start;align-self:stretch;gap:10px;padding:var(--card-pad)}
+  .rpr-desk .rpr-tx{flex:none;width:100%}
+  .rpr-desk .rpr-x{position:absolute;top:8px;right:4px;margin:0}
+  .rpr-line{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin:0 0 12px;padding:10px 14px;border:0;border-radius:var(--r-3);background:var(--primary-soft);color:var(--act);font:inherit;font-size:var(--t-body);font-weight:600;line-height:1.3;text-align:left;cursor:pointer}
+  .rpr-line>svg{flex:none}
+  .rpr-line:hover{background:var(--amb-2)}
+  .rpr-line:focus-visible,.rpr-deb:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+  .rpr-pdf{max-width:640px;margin:0 auto 12px}
+  .rpr-perdu{display:flex;align-items:flex-start;gap:8px;margin:0 0 12px;padding:10px 14px;border-radius:var(--r-3);background:var(--warn-soft);color:var(--ink);font-size:var(--t-body);line-height:1.45}
+  .rpr-perdu .tic{flex:none;margin-top:2px;color:var(--warn)}
+  .rpr-ici{position:fixed;z-index:4;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 6px 0 14px;border-radius:var(--r-3);background:var(--primary-soft);color:var(--act);font-size:var(--t-body);font-weight:600;line-height:1.3;box-shadow:var(--shadow-work)}
+  .rpr-deb{flex:none;min-height:44px;margin:0;padding:0 8px;border:0;background:none;color:var(--act);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .rpr-deb:hover{text-decoration-thickness:2px}
+  @media print{.rpr-slot,.rpr-ici{display:none}}
   .lan-vide{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:var(--t-body);line-height:1.45;color:var(--ink-2)}
   .lan-vi{flex:none;display:inline-flex;color:var(--ink-2)}
                                                                                                      
@@ -13741,7 +13782,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.65.1';
+const APP_VERSION='6.66.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -23381,6 +23422,7 @@ function render(){_renderN++;
   if(_lastView==='library'&&state.view!=='library'){_libScrollY=window.scrollY;
     // A491 : dès 780 px la liste défile DANS `.home-main` (et la colonne dans `.hs-scroll`) — window.scrollY y vaut 0.
     const m=main.querySelector('.home-main'),h=main.querySelector('.hs-scroll');_libInner={m:m?m.scrollTop:0,s:h?h.scrollTop:0,k:homePlaceCle()};}
+  reprTransition();   // A1539
   edRetPrendre();   // A1093 : la lecture qu'on quitte pour son éditeur garde sa place
   /* A1237 — LE MÊME PROTOCOLE REDESSINÉ GARDE LA LIGNE LUE. Une synchro qui ramène un changement (n'importe lequel), une
      image reçue qui ne se pose pas sur place, un palier de largeur franchi : tous passent par ici, et la lecture d'un
@@ -23420,7 +23462,7 @@ function render(){_renderN++;
   else if(_pPlace){if(!lectAncreApply(_pPlace.an))window.scrollTo(0,_pPlace.y);}   // A1237
   else if(_edPlace!=null)window.scrollTo(0,_edPlace);   // A1253
   else if(state.view!=='read'||_lastView!=='read'||_fid!==_lastFicheId)window.scrollTo(0,0);
-  const _retF=edRetArrivee();   // A1093 : retour d'un éditeur à sa lecture, ou éditeur ouvert à la section lue
+  const _retF=edRetArrivee()||reprArrivee();   // A1093 : retour d'un éditeur à sa lecture, ou éditeur ouvert à la section lue
   // ARRIVÉE sur un éditeur : le haut de page est RÉ-AFFIRMÉ dans les instants qui suivent
   // (v4.4.7) — Safari iOS peut re-décaler la page juste APRÈS le scrollTo(0,0). Garde-fous :
   // seulement à l'ARRIVÉE, et pour l'échéance tardive seulement si le décalage est PETIT
@@ -23535,7 +23577,8 @@ function ttlLongSync(){const hb=document.querySelector('header.bar'),bt=document
    · L'atterrissage sur le bout d'une session (`landOnBout`) et la ré-affirmation du haut (J69) cèdent la place : une
      session ne survit pas à l'éditeur (`resetRuntime`), et le haut n'est plus l'arrivée voulue. */
 let _edRet=null,_edLu=null;
-function lectAncre(){const h=mdHautLu();
+function lectAncre(h0){const h=h0||mdHautLu();   // `h0` (A1539) : le bas de ce qui couvre le texte, sommaire collé compris
+ 
   for(const b of main.querySelectorAll('.md-body [data-ln]')){const r=b.getBoundingClientRect();if(r.height&&r.bottom>h)return {ln:+b.dataset.ln,y:Math.max(r.top,h),top:r.top};}
   return null;}
 function lectAncreApply(an){if(!an)return false;let el=null;
@@ -23570,6 +23613,131 @@ function edRetArrivee(){const R=_edRet;if(!R)return null;const v=state.view;
   if(!id||id!==R.id||(_lastView!=='edit'&&_lastView!=='protocolEdit'))return null;
   const pose=()=>{if(state.view!==v)return;if(!(v==='protocolRead'&&lectAncreApply(R.an)))window.scrollTo(0,R.y||0);return window.scrollY;};
   return ()=>{let y=pose();requestAnimationFrame(()=>{if(window.scrollY===y)y=pose();});setTimeout(()=>{if(window.scrollY===y)pose();},300);};}
+/* ===== Reprendre où l'on en était (A1539-A1541) =====
+   Demande de l'auteur, sur planches : retrouver la lecture laissée en plan — un protocole à la ligne lue, un PDF à sa page.
+   · CE QUI EST GARDÉ (`ac-repr`, par espace, SUR L'APPAREIL SEULEMENT) : l'identifiant de l'élément, l'endroit (ligne de source,
+     hauteur, titre de section ; ou page), l'heure, et l'empreinte du texte (`protoSig`). Aucun extrait.
+   · CE QUI Y ENTRE : une lecture arrêtée AU MILIEU. Restée en haut ou allée au bout, elle n'a rien à reprendre. Quatre
+     places, sept jours. UNE AIDE N'Y ENTRE JAMAIS : devant un patient, on commence par le début.
+   · QUAND ELLE SE TAIT (`reprTait`) : une session vive, ou un appareil temporaire (rien n'y est écrit non plus).
+   · AUCUN SAUT NON DEMANDÉ : seule la carte de l'accueil ramène à l'endroit ; ouvert autrement, le protocole reste en haut
+     et propose « Reprendre à « … » ». */
+const REPR_K='ac-repr',REPR_MAX=4,REPR_MS=7*864e5;
+/* Les entrées LUES (stockage) : jeu fermé, bornes, une par élément, les plus récentes d'abord — PURE (testée). */
+function reprSan(v,now){const vu=new Set(),out=[];
+  const n=(x,a,b)=>typeof x==='number'&&isFinite(x)?Math.max(a,Math.min(b,Math.round(x))):null;
+  (Array.isArray(v)?v:[]).filter(x=>x&&typeof x==='object'&&(x.k==='p'||x.k==='d')&&typeof x.id==='string'&&SAFE_ID.test(x.id)&&!badKey(x.id)
+      &&typeof x.at==='number'&&isFinite(x.at)&&x.at<=now+864e5&&now-x.at<REPR_MS)
+    .sort((a,b)=>b.at-a.at).forEach(x=>{const c=x.k+':'+x.id;if(vu.has(c)||out.length>=REPR_MAX)return;
+      const o={k:x.k,id:x.id,at:x.at};
+      if(x.k==='p'){o.ln=n(x.ln,0,1e6);if(o.ln==null)return;o.y=n(x.y,-1e5,1e5)||0;o.h=sstr(x.h,160);o.hi=n(x.hi,0,1000)||0;o.pc=n(x.pc,1,99)||1;o.s=sstr(x.s,16);}
+      else{o.p=n(x.p,2,9999);o.n=n(x.n,2,9999);if(o.p==null||o.n==null||x.p<2||o.p>=o.n||typeof x.e!=='string'||!SAFE_ID.test(x.e)||badKey(x.e))return;o.e=x.e;}
+      vu.add(c);out.push(o);});
+  return out;}
+/* « aujourd'hui, 14 h 05 », « hier, 22 h 40 », « mardi », « il y a 7 jours » ; `court` : sans l'heure d'hier — PURE (testée). */
+function reprQuand(at,now,court){const d=new Date(at),j=Math.max(0,trashJc(at,now)),t=d.getHours()+'\u00a0h\u00a0'+String(d.getMinutes()).padStart(2,'0');
+  return j===0?(court?'à ':'aujourd’hui, ')+t:j===1?'hier'+(court?'':', '+t):j<7?['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][d.getDay()]:'il y a '+j+' jours';}
+const reprOu=e=>e.k==='d'?'page\u00a0'+e.p+' sur\u00a0'+e.n:e.h?'à «\u00a0'+e.h+'\u00a0»':'à '+e.pc+'\u00a0% du texte';   // PURE (testée)
+function reprTait(){return !!linkShared()||Object.keys(liveSessions).some(sessionLive);}
+function reprLire(){try{return reprSan(JSON.parse(localStorage.getItem(spaceKey(REPR_K))||'[]'),Date.now());}catch(e){return [];}}
+function reprEcrire(L){try{if(L.length)localStorage.setItem(spaceKey(REPR_K),JSON.stringify(L));else localStorage.removeItem(spaceKey(REPR_K));}catch(e){}}
+const reprDe=(k,id)=>reprLire().find(e=>e.k===k&&e.id===id)||null;
+function reprOte(k,id){const L=reprLire();if(L.some(e=>e.k===k&&e.id===id))reprEcrire(L.filter(e=>!(e.k===k&&e.id===id)));}
+function reprPut(e){e.at=Date.now();reprEcrire(reprSan([e].concat(reprLire().filter(x=>!(x.k===e.k&&x.id===e.id))),e.at));}
+/* Les entrées dont l'élément est là, avec lui. Un élément absent (pas encore reçu, supprimé) se tait ; l'entrée expire seule. */
+function reprVivantes(){if(reprTait())return [];
+  return reprLire().map(e=>{if(e.k==='p'){const p=protocols.find(x=>x.id===e.id&&!x.deletedAt);return p?{e,p,t:p.title||'Sans titre',mod:e.s!==protoSig(p.body)}:null;}
+    const ent=fiches.concat(protocols).find(x=>x.id===e.e&&!x.deletedAt),a=ent&&(ent.docs||[]).find(x=>x&&x.id===e.id);
+    return a?{e,ent,a,t:pdfNom(a.name)}:null;}).filter(Boolean);}
+const reprModTxt=p=>{const u=Auth.signedIn()&&Auth.user(),de=p.updatedBy&&!(u&&u.email===p.updatedBy)?' par '+attAvant(p.updatedBy):'';return 'Modifié'+de+' depuis votre lecture';};
+let _reprOpen=false;
+/* La carte de l'accueil. Au téléphone (et colonne repliée, `zw900`) : la plus récente, « n autres » déplie. Au bureau : trois
+   côte à côte. La croix paraît sur chacune dès qu'il n'y a plus de chevron à montrer — donc aussi sur une entrée seule. */
+function reprPlan(n){const desk=!tabNavOn()&&!document.documentElement.classList.contains('zw900')&&n>1;return {desk,vus:_reprOpen?n:desk?3:1};}
+function reprHtml(L){if(!L.length)return '';const {desk,vus}=reprPlan(L.length),M=L.slice(0,vus),croix=desk||_reprOpen||L.length===1,now=Date.now();
+  const row=x=>{const e=x.e,k=esc(e.k+':'+e.id);
+    return `<div class="rpr-row"><button type="button" class="rpr-go" data-repr="${k}"><span class="rpr-ic" aria-hidden="true">${uiIcon(e.k==='d'?'bookmark':'doc',18)}</span>`
+      +`<span class="rpr-tx"><b class="rpr-t">${esc(x.t)}</b><span class="rpr-ou">${esc(reprOu(e))}</span>`
+      +(x.mod?`<span class="rpr-s rpr-mod">${pic('tri')}${esc(reprModTxt(x.p))}</span>`:`<span class="rpr-s">${e.k==='d'?'PDF':'Protocole'} · ${esc(reprQuand(e.at,now))}</span>`)+`</span>`
+      +(croix?'':`<span class="dir-chev" aria-hidden="true">${uiIcon('chev',14,{sw:2.4})}</span>`)+`</button>`
+      +(croix?`<button type="button" class="rpr-x" data-reprx="${k}" aria-label="Retirer «\u00a0${esc(x.t)}\u00a0» de Reprendre" title="Retirer de Reprendre">${uiIcon('x',14)}</button>`:'')+`</div>`;};
+  const reste=L.length-(desk?3:1),lbl=_reprOpen?(desk?'replier':'Replier'):desk?'tout voir · '+L.length:reste>1?reste+' autres':'1 autre';
+  const tog=reste>0?`<button type="button" class="rpr-tog" data-reprtog aria-expanded="${_reprOpen}">${lbl}${desk?'':uiIcon('chev',14,{sw:2.4,cls:'ti '+(_reprOpen?'up':'dn')})}</button>`:'';
+  return `<div class="qa-sec rpr"><div class="dir-book"><div class="dir-g"><div class="dir-l"><span class="dir-ll">Reprendre</span>${desk?tog:''}</div>`
+    +`<div class="dir-grid${desk?' rpr-desk':''}"${desk?` style="--rpr-n:${M.length===4?2:M.length}"`:''}>${M.map(row).join('')}${desk?'':tog}</div></div></div></div>`;}
+function reprOuvre(cle){const x=reprVivantes().find(v=>v.e.k+':'+v.e.id===cle);if(!x)return;
+  if(x.e.k==='p'){_reprVers=x.e.id;openProtocolRead(x.e.id);}else openPdfViewer(x.a,x.ent,x.e.p,null,true);}
+function reprBind(rerender){const refait=(sel,kb)=>{rerender();const b=kb&&main.querySelector(sel);if(b)b.focus({preventScroll:true});};
+  main.querySelectorAll('[data-repr]').forEach(b=>b.onclick=()=>reprOuvre(b.dataset.repr));
+  main.querySelectorAll('[data-reprtog]').forEach(b=>b.onclick=e=>{_reprOpen=!_reprOpen;refait('[data-reprtog]',e.detail===0);});
+  main.querySelectorAll('[data-reprx]').forEach(b=>b.onclick=e=>{const c=b.dataset.reprx,i=c.indexOf(':');reprOte(c.slice(0,i),c.slice(i+1));refait('[data-reprx],[data-repr]',e.detail===0);});}
+/* — La lecture d'un protocole. `_reprOn` : celui qui est à l'écran ; `_reprVers` : celui que la carte ouvre ;
+   `_reprVue` : ce que CETTE ouverture propose ({e, m:'carte'|'ligne'}), vidé une fois servi. */
+let _reprOn=null,_reprVers=null,_reprVue=null;
+/* Le bas de ce qui couvre le texte : l'en-tête, et la carte du sommaire quand elle est collée dessous (téléphone, A728). */
+function reprHaut(){const h=mdHautLu(),t=main.querySelector('.ref-tocwrap'),r=t&&t.firstChild?t.getBoundingClientRect():null;return r&&r.top<=h+1&&r.bottom>h?r.bottom:h;}
+const reprTitres=()=>[...main.querySelectorAll('.ref-main .md-body :is(.md-h1,.md-h2)')];
+/* Relevé au départ de la lecture (`render`, avant que la vue ne soit réécrite) et quand l'app passe en arrière-plan. */
+function reprRelever(){const id=_reprOn;if(!id||reprTait())return;const p=protocols.find(x=>x.id===id&&!x.deletedAt),bd=main.querySelector('.ref-main .md-body');if(!p||!bd)return;
+  if(bd.getBoundingClientRect().bottom<=innerHeight+8){reprOte('p',id);return;}   // allé au bout
+  if(window.scrollY<innerHeight/2/(zoomF()||1)){if(_reprPar&&!_topModal())reprOte('p',id);return;}   // resté en haut ; revenu en haut depuis la carte : plus rien à reprendre
+  const h=reprHaut(),an=lectAncre(h);if(!an)return;
+  const s=h+(innerHeight-h)/4,T=reprTitres();let cur=null;for(const t of T){if(!t.offsetParent)continue;if(t.getBoundingClientRect().top>s)break;cur=t;}   // le même seuil que le sommaire (A728)
+  const txt=cur?cur.textContent.trim():'',b=bd.getBoundingClientRect();
+  reprPut({k:'p',id,ln:an.ln,y:(an.top-h)/(zoomF()||1),h:txt,hi:cur?T.filter(t=>t.textContent.trim()===txt).indexOf(cur):0,pc:100*(h-b.top)/(b.height||1),s:protoSig(p.body)});}
+let _reprPar=false;   // ce protocole a été ouvert par la carte
+/* Avant le rendu : on quitte une lecture (relever), ou l'on y arrive (que proposer ?). Le détour par l'éditeur n'est pas un
+   départ : on en revient à sa place (A1093). */
+function reprTransition(){const id=state.view==='protocolRead'&&!state.previewFrom&&state.protocol?state.protocol.id:null;
+  if(id&&id===_reprOn&&_lastView==='protocolRead')return;
+  if(_reprOn&&_lastView==='protocolRead'&&state.view!=='protocolEdit')reprRelever();
+  const e=id&&_lastView!=='protocolEdit'&&!reprTait()?reprDe('p',id):null;
+  _reprPar=!!e&&_reprVers===id;_reprVue=e?{e,m:_reprPar?'carte':'ligne'}:null;_reprVers=null;_reprOn=id;}
+const reprTitreDe=e=>e.h?reprTitres().filter(t=>t.textContent.trim().slice(0,160)===e.h)[e.hi]||reprTitres().find(t=>t.textContent.trim().slice(0,160)===e.h)||null:null;
+/* Amener l'endroit sous ce qui couvre le texte (`dy` : la place du bandeau). Texte inchangé : la ligne, à sa hauteur. Texte
+   changé : le titre de la section, retrouvé par son nom. Rend faux si la section n'y est plus. */
+function reprAller(e,dy){const p=state.protocol,z=zoomF()||1,meme=e.s===protoSig(p.body);
+  const el=meme?[...main.querySelectorAll('.ref-main .md-body [data-ln]')].filter(b=>+b.dataset.ln<=e.ln).pop():reprTitreDe(e);
+  if(!el)return false;mdFoldReveal(el,p.id);
+  // Deux passes : la carte du sommaire ne se colle qu'une fois la page défilée.
+  for(let i=0;i<2;i++){const h=reprHaut()+dy*z;if(!meme||!lectAncreApply({ln:e.ln,y:h+e.y*z,exact:true}))scrollBy(0,(el.getBoundingClientRect().top-h-8*z)/z);}
+  return true;}
+/* La ligne proposée en haut (ouvert autrement), ou ce qui manque (la section n'y est plus) ; rappelée à chaque rendu. */
+function reprPeins(){const s=main.querySelector('.rpr-slot'),V=_reprVue;if(!s)return;s.innerHTML='';if(!V)return;
+  const e=V.e,p=state.protocol,mod=e.s!==protoSig(p.body),la=!mod||reprTitreDe(e);
+  if(!la){if(V.m==='carte')s.innerHTML=`<p class="rpr-perdu" role="status">${pic('tri')}<span>${esc(reprModTxt(p))}\u00a0: ${e.h?'la section «\u00a0'+esc(e.h)+'\u00a0» n’y est plus':'l’endroit ne se retrouve plus'}. Vous êtes au début.</span></p>`;return;}
+  if(V.m!=='ligne')return;
+  s.innerHTML=`<button type="button" class="rpr-line"><span class="rpr-tx"><span>Reprendre ${esc(reprOu(e))}</span>${mod?`<span class="rpr-s rpr-mod">${pic('tri')}${esc(reprModTxt(p))}</span>`:''}</span>${uiIcon('down',16,{sw:2.2})}</button>`;
+  s.firstChild.onclick=()=>{_reprVue=null;s.innerHTML='';reprAller(e,0);};}
+/* La pose demandée par la carte (appelée après `syncHdrScroll`, comme `edRetArrivee`), ou null. */
+function reprArrivee(){const V=_reprVue;if(!V||V.m!=='carte'||state.view!=='protocolRead')return null;
+  if(V.e.s!==protoSig(state.protocol.body)&&!reprTitreDe(V.e))return null;   // section disparue : en haut, et `reprPeins` l'a dit
+  return ()=>{_reprVue=null;const id=_reprOn,pose=()=>{if(_reprOn!==id||state.view!=='protocolRead')return;reprBande(V.e);const b=main.querySelector('.rpr-ici');reprAller(V.e,b?b.offsetHeight:0);reprBande(V.e);return window.scrollY;};
+    let y=pose();requestAnimationFrame(()=>{if(window.scrollY===y)y=pose();});setTimeout(()=>{if(window.scrollY===y)pose();},300);};}
+/* « Vous étiez ici hier · Revenir au début » : posé SUR la page, juste au-dessus de la ligne lue — dans le flux, il l'aurait
+   déplacée en paraissant et en partant. Il s'en va dès qu'on reprend la lecture (160 px). */
+function reprBande(e){let b=main.querySelector('.rpr-ici');const hote=main.querySelector('.ref-main');if(!hote)return;
+  if(!b){b=document.createElement('div');b.className='rpr-ici';b.setAttribute('role','status');const p=state.protocol,mod=e.s!==protoSig(p.body);
+    b.innerHTML=(mod?`<span class="rpr-mod">${pic('tri')}${esc(reprModTxt(p))}</span>`:`<span>Vous étiez ici ${esc(reprQuand(e.at,Date.now(),true))}</span>`)+`<button type="button" class="rpr-deb">Revenir au début</button>`;
+    hote.appendChild(b);
+    b.querySelector('button').onclick=()=>{fin();reprOte('p',_reprOn);window.scrollTo(0,0);};
+    const suit=()=>{if(!b.isConnected||Math.abs(window.scrollY-b._y)>160)fin();},fin=()=>{removeEventListener('scroll',suit);b.remove();};
+    addEventListener('scroll',suit,{passive:true});addEventListener('resize',fin,{once:true});}
+  const z=zoomF()||1,r=hote.getBoundingClientRect();b._y=window.scrollY;b.style.top=(reprHaut()/z)+'px';b.style.left=(r.left/z)+'px';b.style.width=(r.width/z)+'px';}
+/* — Un PDF : la page au centre de l'écran, relevée à la fermeture et quand l'app passe en arrière-plan. Ouvert à une page
+   par un résultat ou un lien, et refermé sans l'avoir quittée, il a été CONSULTÉ, pas lu : rien n'est retenu. */
+function reprPdf(){if(!_pv||!_pvAtt||!_pvAtt.ent||reprTait()||!_pv.pages.length)return;
+  const sc=document.getElementById('pdfScroll'),cy=sc.scrollTop+sc.clientHeight/2,n=_pv.pages.length;let i=0;_pv.pages.forEach((s,k)=>{if(s.el.offsetTop<=cy)i=k;});
+  const id=_pvAtt.id;
+  if(i===n-1)reprOte('d',id);
+  else if(i===0){if(_pvAtt.rep)reprOte('d',id);}
+  else if(_pvAtt.rep||i+1!==_pvAtt.p0)reprPut({k:'d',id,e:_pvAtt.ent.id,p:i+1,n});}
+// Ouvert à son début alors qu'une page attend : la même proposition que pour un protocole, au-dessus de la première page.
+function reprPdfLigne(sc){const e=reprTait()?null:reprDe('d',_pvAtt.id),el=e&&sc.querySelector('.pdf-page[data-p="'+e.p+'"]');if(!el)return;
+  const b=document.createElement('button');b.type='button';b.className='rpr-line rpr-pdf';b.innerHTML=`<span class="rpr-tx">Reprendre ${esc(reprOu(e))}</span>${uiIcon('down',16,{sw:2.2})}`;
+  b.onclick=()=>{b.remove();if(!_pv||!_pvAtt)return;_pvAtt.rep=true;sc.scrollTop=Math.max(0,el.offsetTop-8);pdfRenderNear();sc.focus({preventScroll:true});};
+  sc.insertBefore(b,sc.firstChild);}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)reprRelever();});
 /* A1093 — la PLACE d'un lieu de l'accueil : un retour ou un redessin qui revient au même lieu y retrouve sa hauteur. */
 const homePlaceCle=()=>homeTab()+'|'+JSON.stringify(state.cnav||{})+'|'+(state.coll||'');
 // Transition de vue (défilement ci-dessus) : vue du rendu précédent, fiche affichée, position bibliothèque.
@@ -25916,6 +26084,7 @@ function renderHomeList(cfg){
        les largeurs — en large elles précédaient le titre (le titre est dans la liste, A517), au téléphone elles le suivaient. */
     const topH=(dansFiltre?'':attenteHtml())+(state.selOn?'':(cfg.topHtml?cfg.topHtml():''));   // A1015 : ce qui attend une réponse, en tête — LE point d'appel
     const enCours=topH+(live.length?`<div class="qa-sec"><div class="dir-book live-grp${state.homeCompact?' compact':''}"><div class="dir-g"><div class="dir-l"><span class="dir-ll">En cours</span><span class="dir-lr"></span><span class="dir-ln">${live.length}</span></div><div class="dir-grid">${(()=>{_rowCtx={coll:null,tile:false,live:true};try{return live.map(cfg.row).join('');}finally{_rowCtx={coll:null,tile:false,live:false};}})()}</div></div></div></div>`:'');
+    const repr=lanceur&&!state.selOn&&!state.coll&&!chargement?reprVivantes():[];   // A1539
     const gk=homeGroupKey();
     const srt=state.homeSort==='recent'?((a,b)=>String(b.validatedAt||'').localeCompare(String(a.validatedAt||''))||byTitle(a,b)):byTitle;
     const az=gk==='bib'?bibGroups(listR.slice().sort(srt))
@@ -26007,12 +26176,13 @@ function renderHomeList(cfg){
           return [pp?`${pp} aide${pp>1?'s':''}`:'',q?`${q} protocole${q>1?'s':''}`:'',r?`${r} à relire`:''].filter(Boolean).join(' · ')||'Aucune aide';})()}</span>${state.selOn?'':homeRangHtml()}${tabNavOn()?'':selTogHtml()}</div>`)   /* A528 : au téléphone, plus de ligne du compte — « Affichage » est au bout de la ligne du titre (A545) */
       +(state.selOn?'':filtersBarHtml())
       +enCours
+      +reprHtml(repr)   // A1539 : avant l'Accès direct (planche validée)
       +(tiles.length&&(!state.selOn||selR)&&!state.coll?`<div class="qa-sec"><div class="dir-book pinned"><div class="dir-g"><div class="dir-l"><span class="dir-ll">Accès direct${tabNavOn()?' · épinglés':''}</span><span class="dir-lr"></span><span class="dir-ln">${tiles.length}</span></div><div class="dir-grid">${rowsIn(tiles,{tile:true})}</div></div></div></div>`:'')
       /* A911 : un Accès direct VIDE se dit sur le lanceur — c'est la porte de l'urgence, et la seule façon de la remplir
          est l'étoile d'une rangée (« Tout », recherche). Une note grise, pas un bandeau : rien à fermer. */
       +(lanceur&&!tiles.length&&!state.selOn&&!state.coll?`<div class="qa-sec lan-vide"><span class="lan-vi" aria-hidden="true">${pinIcon(false)}</span><span>Épinglez une aide ou un protocole pour l’ouvrir d’ici, en un toucher.</span></div>`:'')
       +collSec+toutHead
-      +(lanceur?lanceurBasHtml(list,listR,rowsIn,new Set(tiles.map(x=>x.id))):
+      +(lanceur?lanceurBasHtml(list,listR,rowsIn,new Set(tiles.map(x=>x.id).concat(repr.slice(0,reprPlan(repr.length).vus).filter(x=>x.p).map(x=>x.p.id)))):
        (!wide&&!state.selOn&&!tabNavOn()?collRailHtml():'')+(state.selOn?'':collHeadHtml())
       +`<div class="dir-book tout${state.homeCompact?' compact':''}${homeGroupKey()==='cat'?' by-cat':''}">`
       +az.map(g=>{const plie=!!g.L&&_homeFold.fold.has(foldKey(g));
@@ -26082,6 +26252,7 @@ function renderHomeList(cfg){
   main.querySelectorAll('[data-hcopen]').forEach(b=>b.onclick=()=>{if(b.classList.contains('hc-ct'))collSeen(b.dataset.hcopen);state.coll=b.dataset.hcopen;state.cat='';state.libLimit=LIB_PAGE;
     cfg.rerender();window.scrollTo(0,0);const m=main.querySelector('.home-main');if(m)m.scrollTop=0;});
   bindGroupTitle();
+  reprBind(cfg.rerender);
   {const sm=document.getElementById('showMore');if(sm)sm.onclick=()=>{state.libLimit+=LIB_PAGE;cfg.rerender();};}
   main.querySelectorAll('[data-emptynew]').forEach(b=>b.onclick=()=>b.dataset.emptynew==='any'?openCreateDlg():openCreateFor(b.dataset.emptynew));
   main.querySelectorAll('[data-emptyseed]').forEach(b=>b.onclick=()=>addSeedFiches());   // A1148
@@ -26760,6 +26931,7 @@ function renderProtocolRead(){
     ${protoEtatHtml(p)}
     <div class="read-meta"><span class="rm-g">${p.library?`<span class="tag libtag" title="Bibliothèque partagée">${uiIcon('book',12)}${esc(libName(p.library)||'Partagée')}</span>`:''}${statusKey(p.status)==='valid'?statusChip(p.status,false,{validatedAt:p.validatedAt}):''}${protoIa(p)?'<span class="status-tag">mis en forme par une IA, à relire</span>':''}${catTag(p)}${p.code?`<span class="card-date rm-code">${esc(p.code)}</span>`:''}</span><span class="rm-g"><span class="card-date${reviewDue(p)?' stale':''}">${reviewDue(p)?'<span title="'+esc(fmtDate(p.validatedAt))+'">△ À revérifier <span class="rv-d">'+esc(fmtDateShort(p.validatedAt))+'</span></span>':esc(fmtDate(p.validatedAt))}</span>${p.library&&p.updatedBy?`<span class="card-date" title="Dernière modification par ${esc(p.updatedBy)}">modifié par ${esc(attAvant(p.updatedBy))}</span>`:''/* A1023 */}</span>${preview?'':suiviPillHtml(p)}</div>
     ${preview?'':`<div class="rx-line" data-rx="${esc(p.id)}" role="status">${rxLineHtml(p)}</div>`}
+    ${preview?'':'<div class="rpr-slot"></div>'}
     <div class="ref-tocwrap"></div>
     ${docs}
     ${body}
@@ -26852,6 +27024,7 @@ function renderProtocolRead(){
    {const fb=document.getElementById('rtFold');if(fb)fb.onclick=()=>mdFoldToggleAll(p.id);}
    mdFoldSyncBtn();
    refTocSpy(hs);}
+  reprPeins();   // A1540 : après le corps et ses titres
   /* A1000 (planche 16) : plus de pastille d'état dans l'en-tête d'un protocole lu — l'état se dit une fois, sous le
      titre (`protoEtatHtml`) ; la date de validation est déjà dans la ligne d'informations. */
   if(preview){
@@ -31138,6 +31311,8 @@ function uiIcon(name,size,opts){opts=opts||{};const P={
   pen:'<path d="M17 3a2.83 2.83 0 014 4L7.5 20.5 2 22l1.5-5.5z"/>',
   palette:'<path d="M12 3a9 9 0 100 18c1.2 0 2-.9 2-2 0-.6-.3-1-.5-1.4-.3-.5-.3-1.2.2-1.6.4-.3.9-.5 1.4-.5H17a4 4 0 004-4c0-4.8-4-8.5-9-8.5z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/>',
   doc:DOC_GLYPH,img:IMG_GLYPH,
+  doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',   // A1539 : un protocole, dans « Reprendre »
+  down:'<path d="M12 5v14M6 13l6 6 6-6"/>',   // A1540 : descendre jusqu'à l'endroit
   book:'<path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/>',
   // Signet (v5.50, A475) : une COLLECTION — le rangement personnel, distinct du livre de la bibliothèque.
   bookmark:'<path d="M6 3.5h12v17l-6-4-6 4z"/>',
@@ -42314,13 +42489,16 @@ let _pv=null;   // état de la visionneuse ouverte {doc, pages[], observer, z, c
 let _pvAtt=null; // métadonnées {id,name} du document affiché — posées dès que le binaire est
                  // confirmé présent (AVANT pdf.js : ⤓ marche même si le rendu échoue)
 function closePdfViewer(){
+  reprPdf();   // A1541
   annClose();   // A1487 : un texte en cours d'écriture est gardé, le mode « Annoter » se ferme
   if(_pv){pdfTileCancel();clearTimeout(_pdfTileT);try{_pv.observer&&_pv.observer.disconnect();}catch(e){}try{_pv.doc.destroy();}catch(e){}_pv=null;}
   _pvAtt=null;
   pdfTocReset();
   const sc=document.getElementById('pdfScroll');if(sc)sc.innerHTML='';
   {const hlEl=document.getElementById('pdfHl');if(hlEl)hlEl.hidden=true;}
-  pdfModal.classList.remove('on');}
+  pdfModal.classList.remove('on');
+  // L'accueil sous le document : sa carte « Reprendre » suit ce qu'on vient de lire.
+  if(state.view==='library'&&homeTab()==='aides'&&!state.q&&!state.selOn)setTimeout(()=>{if(state.view==='library'&&!_topModal())render();},0);}
 bindModalDismiss(pdfModal,closePdfViewer);
 pdfModal.querySelectorAll('[data-pz]').forEach(b=>b.onclick=()=>pdfZoom(b.dataset.pz));
 /* A925 : « Largeur » de la visionneuse prend le signe de la Page (un geste, un mot, un signe — partout). Posé
@@ -42709,7 +42887,7 @@ async function pdfDetail(){
    au moteur de pdf.js s'il est vivant : tué pendant la veille, il ne répondait plus à rien et la page restait figée. Muet
    10 s, le document se rouvre à la même page, au même zoom. */
 let _pdfQuitte=0;
-function pdfPart(){if(!_pv)return;_pdfQuitte=Date.now();
+function pdfPart(){if(!_pv)return;_pdfQuitte=Date.now();reprPdf();
   if(_pa){if(_pa.drag)annCancel({pointerId:_pa.drag.pid});if(_pa.ed)annEdFin(true);
     if(_pa.nt&&_pa.nt.draft&&annNoteVal(document.querySelector('.pdf-annote [data-ntin]')).trim())annNoteQuitte();}
   pdfTileCancel();clearTimeout(_pdfTileT);const sc=document.getElementById('pdfScroll');
@@ -42721,8 +42899,8 @@ async function pdfRevient(){if(!_pv||!_pdfQuitte)return;const dt=Date.now()-_pdf
   if(vif||_pv!==pv||document.hidden||!_pvAtt)return;
   const sc=document.getElementById('pdfScroll'),cy=sc.scrollTop+sc.clientHeight/2,A=_pvAtt,z=pv.z,gauche=sc.scrollLeft,annote=!!(_pa&&_pa.on);
   let i=0;pv.pages.forEach((s,k)=>{if(s.el.offsetTop<=cy)i=k;});const el=pv.pages[i].el,f=(cy-el.offsetTop)/(el.offsetHeight||1);
-  closePdfViewer();await openPdfViewer({id:A.id,name:A.name},A.ent,i+1,A.hl);
-  if(!_pv||!_pvAtt||_pvAtt.id!==A.id)return;
+  closePdfViewer();await openPdfViewer({id:A.id,name:A.name},A.ent,i+1,A.hl,A.rep);
+  if(!_pv||!_pvAtt||_pvAtt.id!==A.id)return;_pvAtt.p0=A.p0;
   if(annote&&annPeut())annMode(true);
   _pv.z=z;pdfApplyScale();{const e=_pv.pages[i].el;sc.scrollTop=e.offsetTop+f*e.offsetHeight-sc.clientHeight/2;sc.scrollLeft=gauche;}pdfRenderNear();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pdfPart();else pdfRevient().catch(()=>{});});
@@ -42730,7 +42908,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pdfPart();e
    NORMALISÉS à surligner — posés par les résultats de recherche (accueil et champ d'entité).
    Sans arguments, comportement inchangé : un document ouvert depuis sa rangée n'a ni saut ni
    surlignage, on vient le LIRE. */
-async function openPdfViewer(att,entity,page,hl){
+async function openPdfViewer(att,entity,page,hl,rep){   // `rep` (A1541) : ouvert par « Reprendre »
   if(!supportsAttachments()){toast('⚠ Cet appareil ne peut pas garder ce PDF. Ouvrez l’application sur un appareil à jour.',9000);return;}
   let rec=null;try{rec=await IDB.getAtt(att.id);}catch(e){}
   if(!attBuf(rec)){
@@ -42746,7 +42924,7 @@ async function openPdfViewer(att,entity,page,hl){
       catch(e){toast('⚠ Document pas encore reçu : l’appareil qui l’a ajouté ne l’a peut-être pas encore envoyé.',9000);return;}
     }else{toast('Document pas encore téléchargé sur cet appareil : connectez-vous avec du réseau pour le récupérer.',9000);return;}
   }
-  _pvAtt={id:att.id,name:att.name,ent:entity,hl};
+  _pvAtt={id:att.id,name:att.name,ent:entity,hl,p0:page>1?page:1,rep:!!rep};
   const sc=document.getElementById('pdfScroll');
   document.getElementById('pdfModalTitle').textContent=att.name||'Document';
   sc.innerHTML='<div class="pdf-msg">Ouverture du document…</div>';
@@ -42802,6 +42980,7 @@ async function openPdfViewer(att,entity,page,hl){
   if(page>1&&page<=doc.numPages){
     const el=sc.querySelector('.pdf-page[data-p="'+page+'"]');
     if(el)sc.scrollTop=Math.max(0,el.offsetTop-8);}
+  if(!(page>1)&&!(hl&&hl.length))reprPdfLigne(sc);   // A1541
   pdfRenderNear();   // premières pages rendues sans attendre l'observer
   pdfTocInit();      // A392 : bouton « Sommaire » si le document en a un
 }
@@ -48314,7 +48493,7 @@ let _authStep={mode:'email',email:'',msg:'',msgcls:''};let _authDelete=false;
    que wipeCurrentSpace la retirait — sa forme nue échappe aussi à la boucle générique, qui exige
    un `@`. Prouvé à la sonde deux moteurs, corrigé par construction (A290, v5.20.3). */
 const TEMP_PENDING_KEY='ac-temp-pending';   // A672
-const WIPE_SPACE_KEYS=['ac-pdf-ann','ac-ann-sig','ac-ann-sync','ac-ia-atraiter','ac-trash-days','ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-veille-ko','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-all-tab','ac-img-up','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
+const WIPE_SPACE_KEYS=['ac-repr','ac-pdf-ann','ac-ann-sig','ac-ann-sync','ac-ia-atraiter','ac-trash-days','ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-veille-ko','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-all-tab','ac-img-up','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
   'ac-tags','ac-sync-sessions','ac-sync-cursor-sess','ac-sync-first-pending','ac-sess-backfilled','ac-accent','ac-read-mode','ac-home-group','ac-wake','ac-fold','ac-boot-log','ac-att-split'];   // A660 : quatre clés lues par `spaceKey`, oubliées ; A671 : dix autres (dont `ac-tags`, du texte saisi)
 async function wipeLocal(){
   // SCELLÉ : la reprise automatique d'IDB (_try) ne doit surtout pas rouvrir — elle recréerait la
@@ -54876,7 +55055,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={reprSan,reprQuand,reprOu,annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdTblLarges,mdTblLargeTxt,mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     iaEchangesTxt,txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatLg,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,protoIaDemande,iaDemandeEcrire,protoRepLire,crtPct,iaEstimTok,iaDoutNorm,aideIaDemande,aideIaProtoMd,aideTexte,sanitizeAtr,protoSig,aideSrcEtat,aideSrcTexte,aideSrcLbl,aideSrvEnvoi,aideValeurs,revueDemande,revueParse,aideIaLire,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,

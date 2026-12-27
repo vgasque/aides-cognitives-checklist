@@ -936,6 +936,16 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
       eq('A1172 : supprimé à 0 h 30, vu à 23 h -> « aujourd’hui », effacé dans 30 jours', A.trashQuand(L(7,0,30),L(7,23)), 'supprimé aujourd’hui · effacé dans 30 jours');
       eq('A1172 : avant-hier à 22 h, vu à 9 h -> « il y a 2 jours »', A.trashQuand(L(5,22),L(7,9)), 'supprimé il y a 2 jours · effacé dans 28 jours');
       eq('A1172 : écart de calendrier, passage à l’heure d’hiver compris', [A.trashJc(L(6,23),L(7,1)),A.trashJc(new Date(2026,9,24,12).getTime(),new Date(2026,9,26,12).getTime()),A.trashJc(L(7,8),L(7,9))], [1,2,0]); }
+    { /* A1539 : « Reprendre » — ce qui se garde, et comment il se dit. */
+      const J=864e5,N=new Date(2026,11,27,15,0).getTime(),P=(id,at,o)=>({k:'p',id,at,ln:12,y:3.4,h:'Antibiothérapie',hi:0,pc:41.6,s:'abc',...o}),D=(id,at,o)=>({k:'d',id,at,e:'f1',p:12,n:48,...o}),ids=l=>l.map(e=>e.id).join(',');
+      eq('A1539 : quatre places, les plus récentes d’abord, une par élément', ids(A.reprSan([P('a',N-5*J),D('b',N-J),P('c',N-2*J),P('b',N-3*J),P('a',N-4*J),D('z',N)],N)), 'z,b,c,b');
+      eq('A1539 : sept jours, puis plus rien', ids(A.reprSan([P('a',N-7*J+1),P('b',N-7*J)],N)), 'a');
+      eq('A1539 : identifiant hérité, nature inconnue, dernière page, page 1, élément hôte illisible -> écartés', A.reprSan([P('__proto__',N),P('toString',N),{k:'f',id:'x',at:N},D('d',N,{p:48}),D('e',N,{p:1}),D('g',N,{e:'<b>'}),P('h',N,{ln:'x'}),null,7],N).length, 0);
+      eq('A1539 : pas une liste -> vide', [A.reprSan({a:1},N).length,A.reprSan(null,N).length], [0,0]);
+      eq('A1539 : une entrée ne garde que ses champs, bornés', A.reprSan([P('a',N,{x:'extrait',pc:140,h:'t'.repeat(500)})],N).map(e=>[Object.keys(e).join(),e.pc,e.h.length,e.y])[0], ['k,id,at,ln,y,h,hi,pc,s',99,160,3]);
+      eq('A1539 : l’heure se dit au calendrier', [new Date(2026,11,27,0,5),new Date(2026,11,26,22,40),new Date(2026,11,22,8,0),new Date(2026,11,20,16,0)].map(d=>A.reprQuand(d.getTime(),N)), ['aujourd’hui, 0\u00a0h\u00a005','hier, 22\u00a0h\u00a040','mardi','il y a 7 jours']);
+      eq('A1539 : dans le bandeau, court', [new Date(2026,11,27,9,5),new Date(2026,11,26,22,40)].map(d=>A.reprQuand(d.getTime(),N,true)), ['à 9\u00a0h\u00a005','hier']);
+      eq('A1539 : l’endroit — section, page, ou part du texte', [A.reprOu(P('a',N)),A.reprOu(D('b',N)),A.reprOu(P('a',N,{h:'',pc:42}))], ['à «\u00a0Antibiothérapie\u00a0»','page\u00a012 sur\u00a048','à 42\u00a0% du texte']); }
     const oui=()=>true, non=()=>false, del={id:'a',updated_at:'2026-01-02T00:00:00Z',deleted_at:'2026-01-02T00:00:00Z'};
     eq('suppression que la corbeille doit garder et n\'a pas -> repêchée', A.pullMissedIds([del],{},oui).join(','), 'a');
     eq('suppression que la corbeille ne garde pas (lecteur, hors fenêtre) -> rien', A.pullMissedIds([del],{},non).length, 0);
