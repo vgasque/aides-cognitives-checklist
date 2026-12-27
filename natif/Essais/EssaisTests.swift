@@ -209,11 +209,18 @@ final class EssaisTests: XCTestCase {
 
     func testCompteurDeLaCapsule() throws {
         try demarrer(Aide.ana)
-        try toucher("Adrénaline IM (dose) : ", quai: true)
+        // Le système dit la tuile « non touchable » même à l'écran : on vise son milieu, et l'effet constaté fait foi.
+        let tuile = app.buttons.matching(contient("Adrénaline IM (dose) : ")).firstMatch
+        guard tuile.waitForExistence(timeout: 5), app.frame.contains(CGPoint(x: tuile.frame.midX, y: tuile.frame.midY)) else {
+            throw echec("le compteur n'est pas visible dans la capsule")
+        }
+        let milieu = tuile.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        milieu.tap()
+        try constater("un toucher ajoute une dose") { tuile.label.hasSuffix(": 1") }
         try toucher("Conduite", quai: true)
         try constater("la dose est au journal") { self.present("n° 1") }
         try toucher("Aide", exact: true)
-        try commande("Adrénaline IM (dose) : ", quai: true).press(forDuration: 1.2)
+        milieu.press(forDuration: 1.2)
         try entree("Retirer 1")
         try toucher("Conduite", quai: true)
         try constater("la dose est retirée") { !self.present("n° 1") }
