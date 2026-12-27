@@ -749,11 +749,7 @@ final class EssaisTests: XCTestCase {
     }
 
     /// Un texte mis en capitales par le style peut se dire en capitales : les deux formes sont le même mot.
-    /// L'apostrophe droite de l'essai vaut aussi la courbe de l'écran.
-    private func contient(_ mot: String) -> NSPredicate {
-        let courbe = mot.replacingOccurrences(of: "'", with: "’")
-        return NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@ OR label CONTAINS %@", mot, mot.uppercased(), courbe)
-    }
+    private func contient(_ mot: String) -> NSPredicate { NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", mot, mot.uppercased()) }
     /// Une touche faite d'une icône et d'un mot se dit parfois « icône, mot ».
     private func egal(_ mot: String) -> NSPredicate { NSPredicate(format: "label == %@ OR label == %@ OR label ENDSWITH %@", mot, mot.uppercased(), ", " + mot) }
 
@@ -998,10 +994,12 @@ final class EssaisTests: XCTestCase {
         app.alerts.buttons[bouton].tap()
     }
 
-    /// Le bouton de retour : par son nom, sinon le premier de la barre (sur iPad, c'est celui de la barre latérale).
+    /// Le bouton de retour : par son nom, sinon « Précédent » (iPad), sinon le premier de la barre.
     private func retour(a page: String) throws {
         let nomme = app.navigationBars.buttons[page].firstMatch
-        let b = nomme.waitForExistence(timeout: 3) ? nomme : app.navigationBars.buttons.firstMatch
+        let b = nomme.waitForExistence(timeout: 3) ? nomme
+            : app.navigationBars.buttons.matching(NSPredicate(format: "identifier == 'BackButton' OR label IN {'Précédent', 'Retour'}")).allElementsBoundByIndex.last { $0.isHittable }
+            ?? app.navigationBars.buttons.firstMatch
         guard b.exists else { throw echec("aucun bouton de retour") }
         b.tap()
         Thread.sleep(forTimeInterval: 1)
