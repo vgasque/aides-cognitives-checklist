@@ -221,9 +221,10 @@ final class EssaisTests: XCTestCase {
     func testLAlarmeSAnnonceHorsDeLaSession() throws {
         try lancerLeCycle()
         try toucher("Accueil", exact: true)
-        try constater("l'alarme du cycle s'annonce hors de la session", delai: 140) { self.present("Analyse du rythme") }
-        // La bande des alarmes est devant tout écran hors session, et ramène à la session d'un toucher.
+        // La bande des alarmes est devant tout écran hors session, et ramène à la session d'un toucher. On l'attend elle :
+        // « Analyse du rythme » seul est aussi un bloc, écrit dans la page de l'aide sur iPad.
         let bande = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Alarme — '")).firstMatch
+        try constater("l'alarme du cycle s'annonce hors de la session", delai: 140) { bande.exists }
         try constater("la bande des alarmes est touchable") { bande.exists && bande.isHittable }
         // Elle pousse la page, elle ne la recouvre pas : « Sélectionner » de la Bibliothèque restait à demi caché dessous.
         try aller("Bibliothèque")
@@ -748,7 +749,11 @@ final class EssaisTests: XCTestCase {
     }
 
     /// Un texte mis en capitales par le style peut se dire en capitales : les deux formes sont le même mot.
-    private func contient(_ mot: String) -> NSPredicate { NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", mot, mot.uppercased()) }
+    /// L'apostrophe droite de l'essai vaut aussi la courbe de l'écran.
+    private func contient(_ mot: String) -> NSPredicate {
+        let courbe = mot.replacingOccurrences(of: "'", with: "’")
+        return NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@ OR label CONTAINS %@", mot, mot.uppercased(), courbe)
+    }
     /// Une touche faite d'une icône et d'un mot se dit parfois « icône, mot ».
     private func egal(_ mot: String) -> NSPredicate { NSPredicate(format: "label == %@ OR label == %@ OR label ENDSWITH %@", mot, mot.uppercased(), ", " + mot) }
 
