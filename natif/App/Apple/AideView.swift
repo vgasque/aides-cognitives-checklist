@@ -1,6 +1,9 @@
 import SwiftUI
 import AidesBibliotheque
 import AidesModele
+#if os(iOS)
+import UIKit
+#endif
 
 /// L'écran d'entrée d'une aide — direction A (A1535), au dessin de la PWA : le titre, sa ligne d'information en mots,
 /// puis des cartes (« Quand l'utiliser », « Ne pas oublier », puis les cartes repliées : Parcours, À vérifier,
@@ -169,6 +172,7 @@ struct AideView: View {
         // Sur iPad, l'entrée d'une aide prend toute la largeur : la barre latérale des lieux se masque, comme la PWA
         // (elle serrait les trois colonnes). Sur iPhone, rien ne change.
         .toolbar(tailleH == .regular ? .hidden : .automatic, for: .tabBar)
+        .background { MasqueBarreLaterale(masquer: tailleH == .regular).frame(width: 0, height: 0).accessibilityHidden(true) }
         #endif
         .background(Color.Contrat.amb)
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -451,3 +455,36 @@ struct LigneItem: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+#if os(iOS)
+/// Masque la barre latérale des lieux pendant que la vue est à l'écran, et la rend telle qu'elle était au départ.
+/// `.toolbar(.hidden, for: .tabBar)` masque la barre d'ONGLETS d'une `TabView` `.sidebarAdaptable`, pas sa barre latérale
+/// (essai iPad debout : elle restait et serrait les trois colonnes). SwiftUI n'a pas de réglage pour elle ; la
+/// `UITabBarController` qui porte la TabView en a un (`sidebar.isHidden`, iOS 18).
+struct MasqueBarreLaterale: UIViewControllerRepresentable {
+    var masquer: Bool
+    func makeUIViewController(context: Context) -> Controleur { Controleur() }
+    func updateUIViewController(_ c: Controleur, context: Context) { c.masquer = masquer; c.appliquer() }
+
+    final class Controleur: UIViewController {
+        var masquer = false
+        private var avant: Bool?
+        override func viewDidAppear(_ animated: Bool) { super.viewDidAppear(animated); appliquer() }
+        override func viewWillDisappear(_ animated: Bool) {
+            super.viewWillDisappear(animated)
+            if let avant, let t = tabBarController { t.sidebar.isHidden = avant }
+            avant = nil
+        }
+        func appliquer() {
+            guard viewIfLoaded?.window != nil, let t = tabBarController else { return }
+            if masquer {
+                if avant == nil { avant = t.sidebar.isHidden }
+                t.sidebar.isHidden = true
+            } else if let avant {
+                t.sidebar.isHidden = avant
+                self.avant = nil
+            }
+        }
+    }
+}
+#endif

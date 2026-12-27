@@ -64,6 +64,7 @@ struct LigneListe: View {
         VStack(alignment: .leading, spacing: 4) {
             TextField(invite, text: texte, axis: .vertical)
                 .focused(focus, equals: id)
+                .accessibilityLabel(invite)
                 .font(.ui(Mesure.tItem, .medium))
             if avecValeur {
                 TextField("Valeur (seuil, points, tranche)", text: ed.item(id, { $0.attendu }, defaut: "", { $0.attendu = String($1.prefix(200)) }, cle: "v:" + id))
@@ -239,6 +240,7 @@ struct TeteGroupe: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             TextField("Titre du groupe (facultatif)", text: ed.item(tete.id, { $0.faire }, defaut: "", { $0.faire = String($1.prefix(200)) }, cle: "g:" + tete.id))
+                .accessibilityLabel("Titre du groupe")
                 .font(.ui(Mesure.tItem, .bold))
             HStack(spacing: 8) {
                 Menu {
