@@ -15,6 +15,7 @@ struct AideView: View {
     @State private var defiler: ScrollViewProxy?
     @Environment(\.dismiss) private var fermer
     @State private var aSupprimer = false
+    @State private var nouvelleTache: ElementSuivi?
     @State private var nouvelleCollection = false
     @State private var nomCollection = ""
     @State private var refus: String?
@@ -221,6 +222,7 @@ struct AideView: View {
                     MenuCollections(ids: [aide.id], nouvelle: $nouvelleCollection)
                     MenuCategories(ids: [aide.id])
                     Divider()
+                    Button("Ajouter une tâche…", systemImage: "checklist") { nouvelleTache = ElementSuivi(ent: aide.id, corps: "") }
                     Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
                 } label: {
                     Image(systemName: "ellipsis").font(.system(size: 15, weight: .bold)).foregroundStyle(Color.Contrat.ink)
@@ -230,6 +232,7 @@ struct AideView: View {
             }
         }
         .modifier(ConfirmationSuppression(ids: [aide.id], presente: $aSupprimer, apres: { fermer() }))
+        .sheet(item: $nouvelleTache) { t in FeuilleTache(tache: t, neuve: true) }
         .alert("Accès direct", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(refus ?? "") }

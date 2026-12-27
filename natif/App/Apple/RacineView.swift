@@ -3,7 +3,7 @@ import AidesModele
 import AidesBibliotheque
 import AidesMoteur
 
-/// Les lieux de l'app, comme la PWA (A985) : Accueil, Bibliothèque, Moi, et la recherche.
+/// Les lieux de l'app, comme la PWA (A985) : Accueil, Bibliothèque, Suivi, Moi — la recherche est en tête de l'accueil (A988).
 /// `sidebarAdaptable` : une barre d'onglets sur iPhone, une barre latérale sur iPad et Mac —
 /// c'est le système qui décide (design natif). Le Suivi arrive avec la synchro (lot 8).
 struct RacineView: View {
@@ -11,17 +11,17 @@ struct RacineView: View {
     @State private var onglet: Onglet = .accueil
     @State private var reprendre: String?
 
-    enum Onglet: Hashable { case accueil, bibliotheque, moi, recherche }
+    enum Onglet: Hashable { case accueil, bibliotheque, suivi, moi }
 
     var body: some View {
         TabView(selection: $onglet) {
             Tab("Accueil", systemImage: "house", value: .accueil) { AccueilView() }
             Tab("Bibliothèque", systemImage: "books.vertical", value: .bibliotheque) { BibliothequeView() }
+            Tab("Suivi", systemImage: "checklist", value: .suivi) { SuiviView() }
             Tab("Moi", systemImage: "person.crop.circle", value: .moi) { MoiView() }
-            Tab(value: .recherche, role: .search) { RechercheView() }
         }
         .tabViewStyle(.sidebarAdaptable)
-        // Hors du mode crise (entrée d'une aide, Bibliothèque, Moi, recherche), une alarme d'une session qui court
+        // Hors du mode crise (entrée d'une aide, Bibliothèque, Suivi, Moi), une alarme d'une session qui court
         // s'annonce sur place, en haut, quel que soit l'écran : seul l'accueil la disait (essai iPhone — le cycle RCP
         // arrivait à échéance sur l'entrée de l'ACR sans un mot). Règle 11 : c'est l'écran de crise qui n'est jamais
         // interrompu ; ici on n'y est pas, et la bande ne bloque rien.

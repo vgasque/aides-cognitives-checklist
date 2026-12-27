@@ -25,6 +25,8 @@ public final class Bibliotheque {
     public private(set) var usages: [String: Rangement.Usage] = [:]
     public var tri: Tri = .alphabetique { didSet { enregistrerPreferences() } }
     public private(set) var joursCorbeille = Corbeille.joursParDefaut
+    /// Le suivi (A613) : les tâches posées sur une aide ou un protocole, pour moi (sans compte).
+    public private(set) var suivi: [ElementSuivi] = []
 
     private let dossier: URL
 
@@ -38,6 +40,52 @@ public final class Bibliotheque {
     }
 
     static var maintenant: Double { Date.now.timeIntervalSince1970 * 1000 }
+
+    // MARK: - Suivi
+
+    /// Un élément qui existe encore (ni absent, ni à la corbeille) : une tâche d'un élément supprimé ne s'affiche pas.
+    public func existe(_ id: String) -> Bool {
+        guard let e = element(id) else { return false }
+        return e.commun.supprimeLe == nil
+    }
+
+    public var aFaire: Suivi.AFaire { Suivi.aFaire(suivi, existe: existe) }
+
+    /// `suiviDueEls` : les éléments VALIDÉS dont la revérification est échue (A698, A1111) — « À revalider ».
+    public var aRevalider: [Element] {
+        catalogue.elements.filter { e in
+            let c = e.commun
+            return c.supprimeLe == nil && c.statut == .validee && Revision.aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes)
+        }
+        .sorted { Texte.compare($0.commun.titre, $1.commun.titre) == .orderedAscending }
+    }
+
+    /// Les tâches ouvertes d'un élément, dans l'ordre de `suiviOrd`.
+    public func taches(de ent: String) -> [ElementSuivi] {
+        let j = Suivi.aujourdhui()
+        return suivi.filter { $0.ent == ent && $0.ouverte }.sorted { Suivi.ordre($0, $1, aujourdhui: j) }
+    }
+
+    public func ajouterTache(_ t: ElementSuivi) {
+        guard existe(t.ent), suivi.count < 5000 else { return }
+        suivi.append(t); enregistrerSuivi()
+    }
+
+    public func modifierTache(_ t: ElementSuivi) {
+        guard let i = suivi.firstIndex(where: { $0.id == t.id }) else { return }
+        suivi[i] = t; enregistrerSuivi()
+    }
+
+    /// Fait / rouverte (`suiviDone`).
+    public func basculerFait(_ id: String, maintenant: Date = .now) {
+        guard let i = suivi.firstIndex(where: { $0.id == id }), suivi[i].k == .tache else { return }
+        suivi[i].fait = suivi[i].fait > 0 ? 0 : maintenant.timeIntervalSince1970 * 1000
+        enregistrerSuivi()
+    }
+
+    public func supprimerSuivi(_ id: String) {
+        suivi.removeAll { $0.id == id }; enregistrerSuivi()
+    }
 
     // MARK: - Lecture
 
@@ -389,6 +437,7 @@ public final class Bibliotheque {
         } else {
             enregistrerPreferences()
         }
+        if let j = lire("suivi.json") { suivi = Suivi.lire(j) }
         if let d = try? Data(contentsOf: fichier("sessions.json")),
            let s = try? JSONDecoder().decode([String: Session].self, from: d) {
             sessions = s.filter { aide($0.key) != nil }
@@ -408,6 +457,8 @@ public final class Bibliotheque {
                 "usage": Rangement.json(usages), "sort": .string(tri.rawValue),
                 "trashDays": .number(Double(joursCorbeille))], "preferences.json")
     }
+
+    private func enregistrerSuivi() { ecrire(.array(suivi.map(\.json)), "suivi.json") }
 
     private func enregistrerHistorique() {
         guard let d = try? JSONEncoder().encode(historique) else { return }

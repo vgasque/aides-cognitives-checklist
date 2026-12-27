@@ -229,6 +229,7 @@ struct TuileElement: View {
 /// images et ses vidéos) : le texte sans balises, le gras gardé.
 struct ProtocoleView: View {
     let protocole: Protocole
+    @State private var nouvelleTache: ElementSuivi?
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
@@ -251,6 +252,14 @@ struct ProtocoleView: View {
         #if !os(macOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Menu("Plus", systemImage: "ellipsis") {
+                    Button("Ajouter une tâche…", systemImage: "checklist") { nouvelleTache = ElementSuivi(ent: protocole.id, corps: "") }
+                }
+            }
+        }
+        .sheet(item: $nouvelleTache) { t in FeuilleTache(tache: t, neuve: true) }
     }
 
     private var paragraphes: [String] {

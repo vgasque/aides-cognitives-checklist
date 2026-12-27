@@ -2,74 +2,90 @@ import SwiftUI
 import AidesModele
 import AidesBibliotheque
 
-/// LA BIBLIOTHÈQUE : tout, rangé par catégorie. Le type et « À traiter » sont des filtres DITS
-/// (jamais un filtre caché) ; le tri A → Z ou les plus récentes ; la sélection multiple pour
-/// épingler, ranger, mettre en collection ou supprimer plusieurs éléments d'un coup (A170).
+/// LA BIBLIOTHÈQUE (A1009, A1072, A1147), au dessin de la PWA : le grand titre et son compte, la recherche, les puces
+/// de filtre (« À traiter », le tri, le type, la catégorie — un filtre est toujours DIT), la liste en une carte, puis
+/// « Gérer les catégories » et « Collections ». « Sélectionner » range, met en collection ou supprime plusieurs
+/// éléments d'un coup (A170). « Créer » viendra avec l'éditeur (lot 4).
 struct BibliothequeView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @State private var filtre = Filtre()
+    @State private var requete = ""
     @State private var selection: Set<String> = []
-    @State private var edition: EditMode = .inactive
+    @State private var enSelection = false
     @State private var gererCategories = false
     @State private var aSupprimer = false
     @State private var nouvelleCollection = false
     @State private var nomCollection = ""
+    @State private var refus: String?
 
     var body: some View {
         @Bindable var b = bibliotheque
         NavigationStack {
             let cat = bibliotheque.catalogue
-            let groupes = cat.parCategorie(cat.liste(filtre, tri: bibliotheque.tri))
-            // La sélection n'est liée qu'en mode « Sélectionner » : liée en permanence, un toucher sélectionnait la
-            // rangée au lieu d'ouvrir l'aide (constaté sur iPhone).
-            List(selection: edition.isEditing ? $selection : nil) {
-                if filtreActif {
-                    Section {
-                        Button("Retirer les filtres", systemImage: "line.3.horizontal.decrease.circle") { filtre = Filtre() }
-                    } footer: { Text(filtreDit) }
-                }
-                ForEach(groupes, id: \.categorie?.id) { g in
-                    Section {
-                        ForEach(g.resultats) { r in
-                            NavigationLink(value: r.id) { RangeeElement(element: r.element, montrerCategorie: false) }
-                                .actionsElement([r.id])
-                                .tag(r.id)
+            let res = cat.liste(filtre, tri: bibliotheque.tri, requete: requete)
+            let total = cat.visibles.count
+            let aRelire = cat.visibles.filter { Revision.aTraiter($0.commun) }.count
+            ScrollView {
+                VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Bibliothèque").font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
+                            .foregroundStyle(Color.Contrat.ink)
+                        Text("\(total) élément\(total > 1 ? "s" : "")" + (aRelire > 0 ? " · \(aRelire) à traiter" : ""))
+                            .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                    }
+                    VStack(alignment: .leading, spacing: 12) {
+                        ChampRecherche(texte: $requete)
+                        puces(b, aRelire: aRelire)
+                    }
+                    if res.isEmpty {
+                        vide(total: total)
+                    } else {
+                        VStack(spacing: 0) {
+                            ForEach(Array(res.enumerated()), id: \.element.id) { i, r in
+                                if i > 0 { FiletRangee(retrait: Mesure.cardPad + (enSelection ? 44 : 20)) }
+                                rangee(r)
+                            }
                         }
-                    } header: {
-                        HStack {
-                            if let c = g.categorie { PastilleCategorie(categorie: c) } else { Text("Sans catégorie") }
-                            Spacer()
-                            Text("\(g.resultats.count)").monospacedDigit()
+                        .carte()
+                    }
+                    if !enSelection {
+                        VStack(spacing: 12) {
+                            Button { gererCategories = true } label: { RangeeListe(titre: "Gérer les catégories", icone: "tag") }
+                                .buttonStyle(.plain).carte()
+                            NavigationLink { CollectionsView() } label: {
+                                RangeeListe(titre: "Collections", icone: "bookmark",
+                                            valeur: bibliotheque.collections.isEmpty ? "" : "\(bibliotheque.collections.count)")
+                            }
+                            .buttonStyle(.plain).carte()
                         }
                     }
                 }
+                .padding(.horizontal, 18)
+                .padding(.top, 8)
+                .padding(.bottom, enSelection ? 96 : 24)
+                .frame(maxWidth: 820)
+                .frame(maxWidth: .infinity)
             }
-            .scrollContentBackground(.hidden)
             .background(Color.Contrat.amb)
-            .overlay {
-                if groupes.isEmpty {
-                    ContentUnavailableView(filtreActif ? "Rien ne correspond aux filtres" : "La bibliothèque est vide",
-                                           systemImage: "books.vertical",
-                                           description: Text(filtreActif ? filtreDit : "Les aides et les protocoles que vous créez ou importez arrivent ici."))
+            .safeAreaInset(edge: .top, spacing: 0) {
+                HStack {
+                    Spacer()
+                    Button(enSelection ? "OK" : "Sélectionner") {
+                        withAnimation(.snappy) { enSelection.toggle(); selection = [] }
+                    }
+                    .buttonStyle(.pwaContour)
                 }
+                .padding(.horizontal, 18).padding(.top, 4)
+                .background(Color.Contrat.amb)
             }
-            .navigationTitle("Bibliothèque")
+            .safeAreaInset(edge: .bottom, spacing: 0) { if enSelection { barreSelection } }
             .navigationDestination(for: String.self) { DetailElement(id: $0) }
-            #if !os(macOS)
-            .environment(\.editMode, $edition)
+            #if os(iOS)
+            .toolbar(.hidden, for: .navigationBar)
             // En sélection, la barre d'onglets cède la place à la barre de sélection (comme Photos) : sur iPhone,
             // elle la recouvrait et la rendait inatteignable.
-            .toolbar(edition.isEditing ? .hidden : .automatic, for: .tabBar)
+            .toolbar(enSelection ? .hidden : .automatic, for: .tabBar)
             #endif
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) { menuAffichage(b) }
-                ToolbarItem(placement: Self.placementSelectionner) {
-                    Button(edition.isEditing ? "OK" : "Sélectionner") {
-                        withAnimation { edition = edition.isEditing ? .inactive : .active; selection = [] }
-                    }
-                }
-                if edition.isEditing { barreSelection }
-            }
             .sheet(isPresented: $gererCategories) { CategoriesView() }
             .modifier(ConfirmationSuppression(ids: Array(selection), presente: $aSupprimer) { selection = [] })
             .alert("Nouvelle collection", isPresented: $nouvelleCollection) {
@@ -77,74 +93,196 @@ struct BibliothequeView: View {
                 Button("Annuler", role: .cancel) { nomCollection = "" }
                 Button("Créer") { bibliotheque.creerCollection(nomCollection, ids: Array(selection)); nomCollection = ""; selection = [] }
             }
+            .alert("Accès direct", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: { Text(refus ?? "") }
         }
     }
 
-    private var filtreActif: Bool { filtre != Filtre() }
+    private var filtreActif: Bool { filtre != Filtre() || !requete.trimmingCharacters(in: .whitespaces).isEmpty }
 
-    /// Ce que les filtres cachent, en mots.
-    private var filtreDit: String {
-        var m: [String] = []
-        switch filtre.type { case .aides: m.append("Aides seulement"); case .protocoles: m.append("Protocoles seulement"); case .tout: break }
-        if filtre.aTraiter { m.append("À traiter : brouillons, à relire, à revérifier") }
-        return m.joined(separator: " · ")
-    }
-
-    private func menuAffichage(_ b: Bibliotheque) -> some View {
+    /// Les puces de filtre de la PWA (`.ctg-f`, 32 pt, 13,5/600, pilule) : choisie, elle est PLEINE (A1469).
+    private func puces(_ b: Bibliotheque, aRelire: Int) -> some View {
         @Bindable var b = b
-        return Menu("Affichage", systemImage: "line.3.horizontal.decrease.circle") {
-            Picker("Type", selection: $filtre.type) {
-                Text("Tout").tag(TypeMontre.tout)
-                Text("Aides").tag(TypeMontre.aides)
-                Text("Protocoles").tag(TypeMontre.protocoles)
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                Button { filtre.aTraiter.toggle() } label: {
+                    HStack(spacing: 6) {
+                        Text("À traiter")
+                        Text("\(aRelire)").monospacedDigit().opacity(0.8)
+                    }
+                    .modifier(Puce(on: filtre.aTraiter))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(filtre.aTraiter ? .isSelected : [])
+                Menu {
+                    Picker("Trier", selection: $b.tri) {
+                        Text("A → Z").tag(Tri.alphabetique)
+                        Text("Plus récentes").tag(Tri.recentes)
+                    }
+                } label: { puceMenu(b.tri == .alphabetique ? "A → Z" : "Plus récentes", on: false) }
+                Menu {
+                    Picker("Type", selection: $filtre.type) {
+                        Text("Aides et protocoles").tag(TypeMontre.tout)
+                        Text("Aides").tag(TypeMontre.aides)
+                        Text("Protocoles").tag(TypeMontre.protocoles)
+                    }
+                } label: {
+                    puceMenu(filtre.type == .aides ? "Aides" : filtre.type == .protocoles ? "Protocoles" : "Aides et protocoles",
+                             on: filtre.type != .tout)
+                }
+                Menu {
+                    Picker("Catégorie", selection: $filtre.categorie) {
+                        Text("Toutes les catégories").tag(String?.none)
+                        ForEach(bibliotheque.catalogue.categories) { c in Text(c.nom).tag(String?.some(c.id)) }
+                        Text("Sans catégorie").tag(String?.some(""))
+                    }
+                } label: {
+                    puceMenu(filtre.categorie.map { $0.isEmpty ? "Sans catégorie" : (bibliotheque.categorie($0)?.nom ?? "Catégorie") } ?? "Catégorie",
+                             on: filtre.categorie != nil)
+                }
             }
-            Toggle("À traiter", systemImage: "exclamationmark.triangle", isOn: $filtre.aTraiter)
-            Picker("Trier", selection: $b.tri) {
-                Text("A → Z").tag(Tri.alphabetique)
-                Text("Plus récentes").tag(Tri.recentes)
-            }
-            Divider()
-            Button("Gérer les catégories…", systemImage: "tag") { gererCategories = true }
+            .padding(.vertical, 1)
         }
+        .scrollClipDisabled()
     }
 
-    #if os(macOS)
-    static let placementSelection = ToolbarItemPlacement.automatic
-    static let placementSelectionner = ToolbarItemPlacement.navigation
-    #else
-    static let placementSelection = ToolbarItemPlacement.bottomBar
-    static let placementSelectionner = ToolbarItemPlacement.topBarLeading
-    #endif
+    private func puceMenu(_ t: String, on: Bool) -> some View {
+        HStack(spacing: 4) {
+            Text(t)
+            Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold))
+        }
+        .modifier(Puce(on: on))
+    }
 
-    @ToolbarContentBuilder private var barreSelection: some ToolbarContent {
+    /// `dirRowHtml` : la pastille de catégorie, le titre, la ligne d'information (catégorie · discriminant · état), l'étoile.
+    private func rangee(_ r: Resultat) -> some View {
+        let e = r.element
+        let c = e.commun
+        let choisi = selection.contains(r.id)
+        return HStack(spacing: 12) {
+            if enSelection {
+                Image(systemName: choisi ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 22)).foregroundStyle(choisi ? Color.Contrat.act : Color.Contrat.ctlLine)
+                    .frame(width: 32).accessibilityHidden(true)
+            }
+            Circle().fill(bibliotheque.categorie(c.categorie).map { Color(hex: $0.couleur) } ?? .clear)
+                .frame(width: 8, height: 8).accessibilityHidden(true)
+            Group {
+                if enSelection {
+                    Button { if choisi { selection.remove(r.id) } else { selection.insert(r.id) } } label: { texteRangee(r) }
+                        .accessibilityAddTraits(choisi ? .isSelected : [])
+                } else {
+                    NavigationLink(value: r.id) { texteRangee(r) }
+                }
+            }
+            .buttonStyle(.plain)
+            if !enSelection {
+                let epingle = bibliotheque.estEpingle(r.id)
+                Button { refus = bibliotheque.basculerEpingle(r.id) } label: {
+                    Image(systemName: epingle ? "star.fill" : "star").font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(epingle ? Color.Contrat.act : Color.Contrat.ink2)
+                        .frame(width: 44, height: 44).contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(epingle ? "Retirer de l’accès direct" : "Épingler en accès direct")
+            }
+        }
+        .padding(.leading, Mesure.cardPad)
+        .padding(.trailing, enSelection ? Mesure.cardPad : 4)
+        .frame(minHeight: Mesure.rowH)
+        .actionsElement([r.id])
+    }
+
+    private func texteRangee(_ r: Resultat) -> some View {
+        let e = r.element
+        let c = e.commun
+        var info: [String] = []
+        if let cat = bibliotheque.categorie(c.categorie) { info.append(cat.nom) }
+        if !c.discriminant.isEmpty { info.append(c.discriminant) }
+        if !e.estAide { info.append("protocole") }
+        // `Etat` ne dit rien d'un élément validé, à jour et sans session : alors pas de « · » qui pend.
+        let sansEtat: Bool = {
+            if case .aide(let a) = e, bibliotheque.session(pour: a) != nil { return false }
+            return c.statut == .validee && !Revision.aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes)
+        }()
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(e.titre.isEmpty ? "Sans titre" : e.titre)
+                .font(.ui(Mesure.tItem, .semibold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
+                .lineLimit(2).multilineTextAlignment(.leading)
+            HStack(spacing: 0) {
+                Text(info.joined(separator: " · ") + (info.isEmpty || sansEtat ? "" : " · ")).lineLimit(1)
+                if !sansEtat { Etat(element: e) }
+            }
+            .font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+            if let x = r.extrait {
+                Text(RangeeElement.attribue(x)).font(.ui(Mesure.tMeta, .medium, relativeTo: .caption))
+                    .foregroundStyle(Color.Contrat.ink2).lineLimit(2)
+            }
+        }
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(.rect)
+    }
+
+    /// Deux états vides séparés (A1107, A1149) : rien ne correspond, ou la bibliothèque est vide.
+    private func vide(total: Int) -> some View {
+        VStack(spacing: 6) {
+            Text(total == 0 ? "La bibliothèque est vide" : "Rien ne correspond")
+                .font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
+            Text(total == 0 ? "Les aides et les protocoles que vous créez ou importez arrivent ici." : "Aucun élément ne passe les filtres choisis.")
+                .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2).multilineTextAlignment(.center)
+            if filtreActif {
+                Button("Retirer les filtres") { filtre = Filtre(); requete = "" }.buttonStyle(.pwaContour).padding(.top, 6)
+            }
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity)
+        .background(Color.Contrat.work.opacity(0.5), in: .rect(cornerRadius: Mesure.cardR))
+        .overlay(RoundedRectangle(cornerRadius: Mesure.cardR).strokeBorder(Color.Contrat.ctlLine, style: StrokeStyle(lineWidth: 1, dash: [4, 4])))
+    }
+
+    /// La barre de sélection, en bas (A540, A619) : Ranger, Collection, le compte, Supprimer.
+    private var barreSelection: some View {
         let ids = Array(selection)
-        ToolbarItemGroup(placement: Self.placementSelection) {
-            Menu("Ranger", systemImage: "tag") {
+        return HStack(spacing: 10) {
+            Menu {
                 ForEach(bibliotheque.catalogue.categories) { c in Button(c.nom) { bibliotheque.ranger(ids, dans: c.id); selection = [] } }
                 Divider()
                 Button("Sans catégorie") { bibliotheque.ranger(ids, dans: ""); selection = [] }
-            }
-            .disabled(ids.isEmpty)
-            Spacer()
-            Menu("Collection", systemImage: "folder") {
+            } label: { Text("Ranger").modifier(Puce(on: false)) }
+            Menu {
                 ForEach(bibliotheque.collections) { c in Button(c.nom) { bibliotheque.basculer(ids, dans: c.id); selection = [] } }
                 Divider()
                 Button("Nouvelle collection…", systemImage: "plus") { nouvelleCollection = true }
-            }
-            .disabled(ids.isEmpty)
-            Spacer()
-            Text("\(ids.count) sélectionné\(ids.count > 1 ? "s" : "")").font(.ui(Mesure.tMeta, .medium, relativeTo: .footnote)).monospacedDigit()
-            Spacer()
-            Button("Supprimer", systemImage: "trash", role: .destructive) { aSupprimer = true }
-                .disabled(ids.isEmpty)
+            } label: { Text("Collection").modifier(Puce(on: false)) }
+            Spacer(minLength: 4)
+            Text("\(ids.count) sélectionné\(ids.count > 1 ? "s" : "")").font(.ui(Mesure.tMeta, .medium)).monospacedDigit()
+                .foregroundStyle(Color.Contrat.ink2)
+            Button("Supprimer", role: .destructive) { aSupprimer = true }.buttonStyle(.pwaContour)
         }
+        .disabled(ids.isEmpty)
+        .padding(.horizontal, 18).padding(.vertical, 10)
+        .background(Color.Contrat.work)
+        .overlay(alignment: .top) { Rectangle().fill(Color.Contrat.line).frame(height: 1) }
     }
 }
 
-#if os(macOS)
-/// macOS n'a pas d'`EditMode` : la sélection multiple y est native (⌘-clic, ⇧-clic).
-enum EditMode { case inactive, active; var isEditing: Bool { self == .active } }
-#endif
+/// Une puce de filtre de la PWA (`.ctg-f`) : 32 pt, 13,5/600, pilule bordée ; choisie, pleine au bleu d'action.
+struct Puce: ViewModifier {
+    var on: Bool
+    func body(content: Content) -> some View {
+        content
+            .font(.ui(Mesure.tBody, .semibold, relativeTo: .subheadline))
+            .foregroundStyle(on ? Color.Contrat.onPrimary : Color.Contrat.ink)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 32)
+            .background(on ? Color.Contrat.act : Color.Contrat.work, in: .capsule)
+            .overlay { if !on { Capsule().strokeBorder(Color.Contrat.ctlLine, lineWidth: 1) } }
+            .contentShape(.capsule)
+    }
+}
+
 
 /// « Gérer les catégories » : renommer, recolorer, ajouter, supprimer (les éléments d'une
 /// catégorie supprimée passent « sans catégorie », rien n'est perdu).

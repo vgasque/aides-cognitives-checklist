@@ -11,7 +11,6 @@ NATIF = Path(__file__).resolve().parent.parent
 # Ce que l'essai ne touche pas, et pourquoi.
 EXEMPTS = {
     'Annuler': "referme une question sans rien faire",
-    'Terminé': "referme « Gérer les catégories » en feuille",
     'Nouvelle collection…': "même fenêtre que « Nouvelle collection », essayée",
     'suites ›': "n'existe qu'au-delà de trois réponses : aucune dans les aides d'exemple",
     'Épingler': "le même geste que « Mettre en accès direct », essayé par le menu",

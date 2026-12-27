@@ -166,7 +166,8 @@ final class EssaisTests: XCTestCase {
         try toucher("Fermer", exact: true)
         _ = try commande("Démarrer", exact: true)
         try aller("Moi")
-        try toucher("Sessions")
+        try toucher("Données")
+        try toucher("Sessions terminées")
         try constater("la session est dans l'historique, avec son nom") { self.present("Essai nommé") }
         try toucher("Essai nommé")   // d'autres essais ont pu laisser des sessions de la même aide
         try constater("son compte rendu se relit, avec son nom") { self.present("Durée totale") && self.present("Essai nommé") }
@@ -493,14 +494,14 @@ final class EssaisTests: XCTestCase {
     func testCollections() throws {
         let nom = "Essai collection"
         try lancer()
-        try aller("Moi")
+        try aller("Bibliothèque")
         try toucher("Collections")
         try toucher("Nouvelle collection")
         try nommer(nom, puis: "Créer")
         try constater("la collection est créée") { self.present(nom) }
-        try aller("Bibliothèque")
+        try retour(a: "Bibliothèque")
         try menu(Aide.ana, "Collection", nom)
-        try aller("Moi")
+        try toucher("Collections")
         try toucher(nom)
         try constater("l'aide est dans la collection") { self.present(Aide.ana) }
         try toucher("Collection", exact: true)
@@ -511,7 +512,7 @@ final class EssaisTests: XCTestCase {
         try constater("la collection est renommée") { self.present(nom + " 2") }
         try aller("Accueil")
         try constater("elle est en tête de l'accueil") { self.present(nom + " 2") }
-        try aller("Moi")
+        try aller("Bibliothèque")
         try retour(a: "Collections")
         try balayer(nom + " 2", "Supprimer")
         try constater("la collection est supprimée") { !self.present(nom) }
@@ -520,26 +521,27 @@ final class EssaisTests: XCTestCase {
     func testCategories() throws {
         let nom = "Essai catégorie"
         try lancer()
-        try aller("Moi")
-        try toucher("Catégories")
+        try aller("Bibliothèque")
+        try toucher("Gérer les catégories")
         let champ = app.textFields["Nouvelle catégorie"]
         guard champ.waitForExistence(timeout: 5) else { throw echec("le champ « Nouvelle catégorie » manque") }
         champ.tap()
         champ.typeText(nom)
         try toucher("Ajouter", exact: true)
-        champ.typeText("\n")   // rend le clavier, qui couvre la barre d'onglets
         try constater("la catégorie est créée") { self.app.textFields.matching(NSPredicate(format: "value == %@", nom)).firstMatch.exists }
-        try aller("Bibliothèque")
+        try toucher("Terminé", exact: true)
         try menu(Aide.ana, "Ranger dans", nom)
         try constater("l'aide est sous sa catégorie") { self.present(nom) }
         try menu(Aide.ana, "Ranger dans", "Sans catégorie")
-        try aller("Moi")
+        try toucher("Gérer les catégories")
         let rangee = app.cells.containing(NSPredicate(format: "value == %@", nom)).firstMatch
         guard rangee.waitForExistence(timeout: 5) else { throw echec("la catégorie créée a disparu") }
         rangee.swipeLeft()
         try toucher("Supprimer", exact: true)
         try toucher("Supprimer la catégorie")
         try constater("la catégorie est supprimée") { !rangee.exists }
+        try toucher("Terminé", exact: true)
+        try constater("« Terminé » referme la fenêtre") { !champ.exists }
     }
 
     func testSelection() throws {
@@ -553,6 +555,18 @@ final class EssaisTests: XCTestCase {
         try constater("la sélection se referme") { !self.present("1 sélectionné") }
     }
 
+    /// L'étoile d'une rangée : le même effet que le menu, d'un toucher.
+    func testEtoileDeLaBibliotheque() throws {
+        try lancer()
+        try aller("Bibliothèque")
+        let vide = app.buttons["Épingler en accès direct"].firstMatch
+        let nAvant = app.buttons.matching(egal("Retirer de l’accès direct")).count
+        try toucher("Retirer de l’accès direct", exact: true)
+        try constater("l'étoile se vide") { vide.exists && self.app.buttons.matching(self.egal("Retirer de l’accès direct")).count == nAvant - 1 }
+        try toucher("Épingler en accès direct", exact: true)
+        try constater("l'étoile se remplit") { self.app.buttons.matching(self.egal("Retirer de l’accès direct")).count == nAvant }
+    }
+
     func testSupprimerPuisRestaurer() throws {
         try lancer()
         try aller("Bibliothèque")
@@ -560,6 +574,7 @@ final class EssaisTests: XCTestCase {
         try toucher("Supprimer", exact: true)
         try constater("l'aide quitte la bibliothèque") { !self.present(Aide.ana) }
         try aller("Moi")
+        try toucher("Données")
         try toucher("Corbeille")
         let e = try commande(Aide.ana)
         _ = try commande("Vider", exact: true)
@@ -571,27 +586,92 @@ final class EssaisTests: XCTestCase {
         try constater("elle est revenue") { self.present(Aide.ana) }
     }
 
+    /// Les puces de la bibliothèque : chacune filtre ou trie, et le dit.
     func testFiltresEtTri() throws {
         try lancer()
         try aller("Bibliothèque")
-        try toucher("Affichage", exact: true)
-        for m in ["À traiter", "A → Z", "Plus récentes", "Gérer les catégories"] { _ = try commande(m) }
+        let aTraiter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'À traiter'")).firstMatch
+        guard aTraiter.waitForExistence(timeout: 5) else { throw echec("la puce « À traiter » manque") }
+        aTraiter.tap()
+        try constater("« À traiter » est choisie") { aTraiter.isSelected }
+        aTraiter.tap()
+        try constater("« À traiter » ne l'est plus") { !aTraiter.isSelected }
+        try toucher("A → Z")
+        try toucher("Plus récentes")
+        try constater("le tri est dit") { self.present("Plus récentes") && !self.present("A → Z") }
+        try toucher("Plus récentes")
+        try toucher("A → Z")
+        try toucher("Aides et protocoles")
         try toucher("Protocoles", exact: true)
-        try constater("le filtre est dit") { self.present("Protocoles seulement") }
+        try constater("le filtre s'applique") { !self.present(Aide.acr) }
+        try toucher("Retirer les filtres")
+        try constater("tout est revenu") { self.present(Aide.acr) }
+        // Les puces défilent de côté : « Catégorie » est la dernière.
+        let type = try commande("Aides et protocoles")
+        type.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
+            .press(forDuration: 0.05, thenDragTo: type.coordinate(withNormalizedOffset: CGVector(dx: -1, dy: 0.5)))
+        try toucher("Catégorie", exact: true)
+        try toucher("Sans catégorie")
+        try constater("la catégorie filtre") { !self.present(Aide.acr) }
         try toucher("Retirer les filtres")
         try constater("tout est revenu") { self.present(Aide.acr) }
     }
 
+    /// La recherche vit en tête de l'accueil (l'onglet a laissé la place à « Suivi »).
     func testRecherche() throws {
         try lancer()
-        try aller("Recherche")
-        let champ = app.searchFields.firstMatch
+        let champ = app.textFields.firstMatch
         guard champ.waitForExistence(timeout: 5) else { throw echec("le champ de recherche manque") }
         champ.tap()
         champ.typeText("cardiaque")
         try constater("la recherche ne garde que l'aide voulue") { self.present("1 résultat") }
+        try toucher("Effacer", exact: true)
+        try constater("« Effacer » rend l'accueil") { !self.present("1 résultat") }
+        champ.tap()
+        champ.typeText("cardiaque")
         try toucher(Aide.acr)
         try constater("le résultat s'ouvre") { self.aideOuverte }
+    }
+
+    // MARK: - Suivi
+
+    /// Une tâche naît d'une aide, se retrouve dans « Suivi », se modifie, se coche, se rouvre, se supprime.
+    func testSuivi() throws {
+        let texte = "Essai tâche", suite = " relue"
+        try ouvrirHorsSession(Aide.ana)
+        try toucher("Plus d'actions")
+        try entree("Ajouter une tâche…")
+        let corps = app.descendants(matching: .any).matching(NSPredicate(
+            format: "elementType IN %@ AND placeholderValue BEGINSWITH 'Ce qu'",
+            [XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue])).firstMatch
+        guard corps.waitForExistence(timeout: 5) else { throw echec("la feuille de la tâche ne s'ouvre pas") }
+        corps.tap()
+        corps.typeText(texte)
+        let echeance = app.switches["Échéance"].firstMatch
+        if !echeance.isHittable { app.swipeUp() }
+        echeance.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        try constater("l'échéance se choisit") { self.present("Avant le") }
+        try toucher("Ajouter", exact: true)
+        try aller("Suivi")
+        try constater("la tâche est dans « Suivi », avec sa date") { self.present(texte) && self.present("avant le") }
+        try toucher("Modifier la tâche", exact: true)
+        guard corps.waitForExistence(timeout: 5) else { throw echec("le crayon n'ouvre pas la tâche") }
+        corps.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        corps.typeText(suite)
+        try toucher("Enregistrer", exact: true)
+        try constater("la tâche est modifiée") { self.present(texte + suite) }
+        try toucher("Marquer comme fait", exact: true)
+        try constater("elle passe dans « Fait », replié") { !self.present(texte) && self.present("Afficher") }
+        try toucher("Afficher")
+        try toucher("Rouvrir", exact: true)
+        try constater("elle est de nouveau à faire") { self.app.buttons["Marquer comme fait"].exists }
+        try toucher(texte)
+        try constater("son texte ouvre l'aide") { self.aideOuverte }
+        try aller("Suivi")
+        try constater("on revient à la liste") { self.present(texte) || self.aideOuverte }
+        if !present(texte) { try retour(a: "Suivi") }
+        try menu(texte, "Supprimer la tâche")
+        try constater("la tâche est supprimée") { !self.present(texte) }
     }
 
     // MARK: - Outils

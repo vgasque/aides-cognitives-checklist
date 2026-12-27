@@ -3,44 +3,75 @@ import AidesModele
 import AidesBibliotheque
 import AidesMoteur
 
-/// MOI, en racine et en pages (A880, A886) : pour ce lot, le rangement personnel (collections,
-/// catégories) et les données (corbeille). Le compte, la veille, l'IA et les réglages viennent
-/// avec leurs lots.
+/// MOI, en racine et en pages (A880, A886, A990), au dessin de la PWA : des cartes de rangées qui ouvrent leur page,
+/// la version en pied. Ce lot a « Données » (sessions terminées, corbeille) ; le rangement (catégories, collections)
+/// est dans la Bibliothèque, comme la PWA (A1147). Le compte, l'affichage et les alarmes, la veille et l'IA, « Prendre
+/// en main » viennent avec leurs lots : aucune rangée qui ne mène nulle part (A1160).
 struct MoiView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
 
     var body: some View {
         NavigationStack {
-            List {
-                Section("Rangement") {
-                    NavigationLink { CollectionsView() } label: {
-                        LabeledContent { Text("\(bibliotheque.collections.count)").monospacedDigit() } label: {
-                            Label("Collections", systemImage: "folder")
-                        }
+            ScrollView {
+                VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
+                    Text("Moi").font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
+                        .foregroundStyle(Color.Contrat.ink)
+                        .padding(.top, 8)
+                    NavigationLink { DonneesView() } label: {
+                        let n = bibliotheque.catalogue.visibles.filter(\.estAide).count
+                        RangeeListe(titre: "Données", valeur: "\(n) aide\(n > 1 ? "s" : "")")
                     }
-                    NavigationLink { CategoriesView() } label: {
-                        LabeledContent { Text("\(bibliotheque.categories.count)").monospacedDigit() } label: {
-                            Label("Catégories", systemImage: "tag")
-                        }
-                    }
+                    .buttonStyle(.plain)
+                    .carte()
+                    Text("v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
+                        .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                        .frame(maxWidth: .infinity)
                 }
-                Section("Données") {
-                    NavigationLink { SessionsView() } label: {
-                        LabeledContent { Text("\(bibliotheque.historique.count)").monospacedDigit() } label: {
-                            Label("Sessions", systemImage: "clock.arrow.circlepath")
-                        }
-                    }
-                    NavigationLink { CorbeilleView() } label: {
-                        LabeledContent { Text("\(bibliotheque.corbeille.count)").monospacedDigit() } label: {
-                            Label("Corbeille", systemImage: "trash")
-                        }
-                    }
-                }
+                .padding(.horizontal, 18)
+                .padding(.bottom, 24)
+                .frame(maxWidth: 820)
+                .frame(maxWidth: .infinity)
             }
-            .scrollContentBackground(.hidden)
             .background(Color.Contrat.amb)
-            .navigationTitle("Moi")
+            #if os(iOS)
+            .toolbar(.hidden, for: .navigationBar)
+            #endif
         }
+    }
+}
+
+/// Moi › Données : ce qui est gardé sur l'appareil — les sessions terminées, la corbeille (A1170).
+struct DonneesView: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
+                VStack(spacing: 0) {
+                    NavigationLink { SessionsView() } label: {
+                        RangeeListe(titre: "Sessions terminées", icone: "clock.arrow.circlepath", valeur: "\(bibliotheque.historique.count)")
+                    }
+                    .buttonStyle(.plain)
+                    FiletRangee(retrait: Mesure.cardPad + 36)
+                    NavigationLink { CorbeilleView() } label: {
+                        RangeeListe(titre: "Corbeille", icone: "trash", valeur: "\(bibliotheque.corbeille.count)")
+                    }
+                    .buttonStyle(.plain)
+                }
+                .carte()
+                Text("Tout est gardé sur cet appareil. Un élément supprimé se reprend depuis la corbeille pendant \(bibliotheque.joursCorbeille) jours.")
+                    .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                    .padding(.horizontal, Mesure.cardPad)
+            }
+            .padding(18)
+            .frame(maxWidth: 820)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Color.Contrat.amb)
+        .navigationTitle("Données")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
     }
 }
 
