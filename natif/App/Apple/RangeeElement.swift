@@ -220,13 +220,23 @@ struct RangeeListe: View {
     let titre: String
     var icone: String? = nil
     var valeur: String = ""
+    /// Un résumé long (sommaire de l'éditeur) : sous le titre, au style du sous-titre de rangée (A1482), jamais coupé
+    /// à droite comme une valeur courte.
+    var resume: String = ""
     var body: some View {
         HStack(spacing: 14) {
             if let icone {
                 Image(systemName: icone).font(.system(size: 17, weight: .medium)).foregroundStyle(Color.Contrat.act)
                     .frame(width: 22).accessibilityHidden(true)
             }
-            Text(titre).font(.ui(Mesure.tItem, .semibold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(titre).font(.ui(Mesure.tItem, .semibold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
+                if !resume.isEmpty {
+                    Text(resume).font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.vertical, resume.isEmpty ? 0 : 8)
             Spacer(minLength: 8)
             if !valeur.isEmpty {
                 Text(valeur).font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2).lineLimit(1)
