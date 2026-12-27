@@ -1,6 +1,7 @@
 import SwiftUI
 import AidesModele
 import AidesBibliotheque
+import AidesMoteur
 
 /// Les lieux de l'app, comme la PWA (A985) : Accueil, Bibliothèque, Moi, et la recherche.
 /// `sidebarAdaptable` : une barre d'onglets sur iPhone, une barre latérale sur iPad et Mac —
