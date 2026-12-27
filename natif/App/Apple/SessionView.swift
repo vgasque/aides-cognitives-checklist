@@ -78,7 +78,7 @@ struct SessionView: View {
                     .background(Color.Contrat.amb)
                 }
                 if troisColonnes && Conduite.disponible(aide) {
-                    ColonneConduite(aide: aide, session: s)
+                    ColonneConduite(aide: aide, session: s, pleinEcran: { conduite = true })
                         .frame(width: 330)
                 }
                 }

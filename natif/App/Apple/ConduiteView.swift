@@ -289,14 +289,40 @@ struct RangeeGeste: View {
     let session: Session
     let compteur: Compteur
     let maintenant: Date
+    @State private var menu = false
+
+    private var adHoc: Bool { session.adHoc.compteurs.contains { $0.id == compteur.id } }
 
     var body: some View {
         let parts = Libelle.parties(compteur.libelle)
         let etat = session.etatGeste(compteur.id, aide: aide)
         VStack(alignment: .leading, spacing: 6) {
+            // Maintenir le nom ouvre « Retirer 1 » et, pour un compteur ajouté en session, « Retirer ce compteur » : la
+            // carte de la Conduite est le seul lieu où il est toujours là (la capsule le fait céder au « +n », celle de
+            // l'iPad en trois colonnes n'a pas de compteurs).
             Text(parts.nom.isEmpty ? "Compteur" : parts.nom)
                 .font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
                 .foregroundStyle(Color.Contrat.ink2).lineLimit(2)
+                .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading).contentShape(.rect)
+                .onLongPressGesture(minimumDuration: 0.5) { menu = true }
+                .confirmationDialog(compteur.libelle, isPresented: $menu, titleVisibility: .visible) {
+                    Button("Retirer \(compteur.pas)", systemImage: "minus") {
+                        bibliotheque.modifier(aide) { $0.decrementer(compteur.id, aide: aide) }
+                    }
+                    if adHoc {
+                        Button("Retirer ce compteur", systemImage: "xmark", role: .destructive) {
+                            bibliotheque.modifier(aide) { $0.retirerAdHoc(compteur.id, t: .now) }
+                        }
+                    }
+                    Button("Annuler", role: .cancel) {}
+                }
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityAction(named: "Retirer \(compteur.pas)") { bibliotheque.modifier(aide) { $0.decrementer(compteur.id, aide: aide) } }
+                .accessibilityActions {
+                    if adHoc {
+                        Button("Retirer ce compteur") { bibliotheque.modifier(aide) { $0.retirerAdHoc(compteur.id, t: .now) } }
+                    }
+                }
             Text("\(session.compteurs[compteur.id] ?? compteur.depart)")
                 .font(.mono(Mesure.tD1, .bold, relativeTo: .largeTitle))
                 .foregroundStyle(Color.Contrat.ink)
