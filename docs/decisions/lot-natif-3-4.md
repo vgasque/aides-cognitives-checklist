@@ -90,3 +90,11 @@ Suite (journal du simulateur iPad) : une pose refusée par le système (« local
 installée) est reprise après 1, 3, 10 puis 30 s ; une seconde réconciliation part 4 s après le lancement (file pas
 encore chargée juste après un redémarrage). Notifications refusées par l'utilisateur, ou poses toujours refusées :
 l'écran de session le dit sur place, en ambre, tant qu'un minuteur tourne (`NoticeAlarmes`) — jamais une fenêtre.
+
+## Rectificatif — une complication rejointe par son aperçu se reprend (27/12/2026)
+
+« Aller à ce bloc », dans l'aperçu d'un bloc qui est la cible d'une complication, ouvrait ce bloc comme une
+réponse : aucun passage interrompu n'était gardé et « Reprendre » manquait. La PWA faisait de même. Sur décision
+de l'auteur (« Corriger les deux apps »), `Session.allerA` passe désormais par `ouvrirComplication` pour une cible
+de complication : le bloc d'où l'on vient est gardé dans `retours`, « Reprendre » y ramène, l'heure est notée comme
+au toucher de la touche ⚡. Test du noyau : `allerAComplicationReprend`.

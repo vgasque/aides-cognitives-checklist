@@ -154,4 +154,19 @@ struct GuideTests {
         let f = Fil(session: s, aide: ana)
         #expect(f.unites.last == .reprise(bloc: "ex-ana-b3", numero: 3))
     }
+
+    /// Une complication rejointe par « Aller à ce bloc » de son aperçu garde le passage interrompu : « Reprendre » y ramène.
+    @Test func allerAComplicationReprend() throws {
+        let ana = try #require(Exemples.aides().first { $0.commun.code == "ANA" })
+        let t0 = Date(timeIntervalSince1970: 1_000_000)
+        var s = Session(aide: ana, debut: t0)
+        let ici = s.passageCourant!.bloc
+        let cx = ana.excursions[0].cible
+        let alle = s.allerA(cx, aide: ana, t: t0)
+        #expect(alle)
+        #expect(s.passageCourant?.bloc == cx)
+        #expect(s.retours.last?.bloc == ici)
+        let repris = s.reprendre(aide: ana, t: t0)
+        #expect(repris && s.passageCourant?.bloc == ici && s.retours.isEmpty)
+    }
 }
