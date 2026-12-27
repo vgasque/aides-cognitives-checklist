@@ -85,10 +85,17 @@ final class CapturesTests: XCTestCase {
             for mot in ["Autoriser", "Allow"] where b[mot].waitForExistence(timeout: 2) { b[mot].tap(); return }
         }
 
+        // « Terminer » se maintient 1,2 s.
+        func maintenirTerminer() {
+            let t = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Terminer'")).allElementsBoundByIndex.last { $0.exists && $0.isHittable }
+            if let t { t.press(forDuration: 2) } else { print("CAPTURES · introuvable : Terminer") }
+        }
+        func terminer() { toucher("Fin", exact: true); maintenirTerminer() }
+
         func finirSession(_ nom: String) {
             toucher("Fin", exact: true)
             image("\(nom)-terminer")
-            toucher("Terminer", exact: true)
+            maintenirTerminer()
             image("\(nom)-compte-rendu")
             defiler()
             image("\(nom)-compte-rendu-suite")
@@ -121,6 +128,8 @@ final class CapturesTests: XCTestCase {
         toucher("Retirer / arrêter", page: true)
         toucher("Appeler à l", page: true)
         image("anaphylaxie-bloc-coche")
+        // « Continuer » n'apparaît qu'une fois toutes les étapes nécessaires cochées.
+        for e in ["Adrénaline IM, face", "Allonger, jambes", "O₂ fort débit"] { toucher(e, page: true) }
         toucher("Continuer — ", page: true)
         image("anaphylaxie-decision")
         complication("Bronchospasme")
@@ -131,11 +140,17 @@ final class CapturesTests: XCTestCase {
         app.terminate()
         app.launch()
         toucher("Arrêt cardiaque")
+        // Une session laissée par le parcours précédent se termine d'abord : l'image attendue est celle d'un départ.
+        if app.buttons.matching(NSPredicate(format: "label CONTAINS 'Reprendre l'")).firstMatch.waitForExistence(timeout: 2) {
+            toucher("Reprendre l")
+            terminer()
+            toucher("Fermer", exact: true)
+        }
         image("acr-entree")
-        toucher("Démarrer")
+        toucher("Démarrer", exact: true)
         autoriser()
         image("acr-bloc")
-        toucher("RCP immédiate", page: true)
+        for e in ["Vérifier conscience", "Alerter, appeler", "Relais du masseur", "RCP immédiate"] { toucher(e, page: true) }
         toucher("Continuer — ", page: true)
         image("acr-decision")
         toucher("Oui — choquable", page: true)
