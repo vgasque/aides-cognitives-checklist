@@ -193,10 +193,10 @@ struct CarteCycle: View {
                         .contentTransition(.numericText())
                         .minimumScaleFactor(0.6).lineLimit(1)
                     Spacer()
-                    Button {
-                        bibliotheque.modifier(aide) { s in
-                            if etat.enMarche { s.pause(minuteur.id, t: .now) } else { s.demarrer(minuteur.id, t: .now) }
-                        }
+                    // La pause n'existe que pendant que le cycle tourne ; prêt ou en pause, c'est « Démarrer » plein, en
+                    // bas de la carte (`.tm-big` de la PWA) — un petit rond ▶ se manquait.
+                    if etat.enMarche { Button {
+                        bibliotheque.modifier(aide) { $0.pause(minuteur.id, t: .now) }
                     } label: {
                         Image(systemName: etat.enMarche ? "pause.fill" : "play.fill").font(.system(size: 15, weight: .bold))
                             .foregroundStyle(Color.Contrat.ink)
@@ -205,7 +205,7 @@ struct CarteCycle: View {
                             .overlay(Circle().strokeBorder(Color.Contrat.ctlLine, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(etat.enMarche ? "Pause" : (etat.premierLancement == nil ? "Démarrer" : "Relancer"))
+                    .accessibilityLabel("Pause") }
                 }
                 // La jauge du cycle : ce qui reste.
                 GeometryReader { g in
@@ -217,7 +217,18 @@ struct CarteCycle: View {
                 }
                 .frame(height: 4)
                 HStack(spacing: 10) {
-                    if etat.enMarche {
+                    if !etat.enMarche {
+                        Button {
+                            bibliotheque.modifier(aide) { $0.demarrer(minuteur.id, t: .now) }
+                        } label: {
+                            Label(etat.premierLancement == nil ? "Démarrer" : "Relancer", systemImage: "play.fill")
+                                .font(.ui(Mesure.tStep, .heavy, relativeTo: .title3))
+                                .foregroundStyle(Color.Contrat.onPrimary)
+                                .frame(maxWidth: .infinity, minHeight: 56)
+                                .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
+                        }
+                        .buttonStyle(.plain)
+                    } else {
                         Button {
                             bibliotheque.modifier(aide) { $0.cycleSuivant(minuteur.id, t: .now) }
                         } label: {
@@ -289,14 +300,78 @@ struct RangeeGeste: View {
     let session: Session
     let compteur: Compteur
     let maintenant: Date
+    /// Dans la colonne de l'iPad (`.rt-dock`) : un geste par ligne, pleine largeur — le compte, le nom, le bouton.
+    var enLigne = false
     @State private var menu = false
 
     private var adHoc: Bool { session.adHoc.compteurs.contains { $0.id == compteur.id } }
 
     var body: some View {
+        if enLigne { ligneCompacte } else { carteGeste }
+    }
+
+    private var ligneCompacte: some View {
         let parts = Libelle.parties(compteur.libelle)
         let etat = session.etatGeste(compteur.id, aide: aide)
-        VStack(alignment: .leading, spacing: 6) {
+        return HStack(spacing: 12) {
+            Text("\(session.compteurs[compteur.id] ?? compteur.depart)")
+                .font(.mono(Mesure.tVal, .bold, relativeTo: .title))
+                .foregroundStyle(Color.Contrat.ink).contentTransition(.numericText())
+                .frame(minWidth: 34, alignment: .leading)
+            VStack(alignment: .leading, spacing: 3) {
+                nomGeste(parts)
+                if let e = etat {
+                    PastilleMoment(etiquette: Etiquette(mot: e.mot, registre: e.pret ? .moment : .neutre, enAttente: !e.pret)).fixedSize()
+                }
+                ligne.font(.ui(Mesure.tMeta, .medium)).monospacedDigit().foregroundStyle(Color.Contrat.ink2).lineLimit(2)
+            }
+            Spacer(minLength: 4)
+            boutonNoter(parts, compact: true)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .carte(bord: etat?.pret == true ? Color.Contrat.ok : Color.Contrat.workLine, epaisseur: etat?.pret == true ? 2 : 1)
+    }
+
+    private var carteGeste: some View {
+        let parts = Libelle.parties(compteur.libelle)
+        let etat = session.etatGeste(compteur.id, aide: aide)
+        return VStack(alignment: .leading, spacing: 6) {
+            nomGeste(parts)
+            Text("\(session.compteurs[compteur.id] ?? compteur.depart)")
+                .font(.mono(Mesure.tD1, .bold, relativeTo: .largeTitle))
+                .foregroundStyle(Color.Contrat.ink)
+                .contentTransition(.numericText())
+            if let e = etat {
+                PastilleMoment(etiquette: Etiquette(mot: e.mot, registre: e.pret ? .moment : .neutre, enAttente: !e.pret)).fixedSize()
+            }
+            ligne.font(.ui(Mesure.tBody, .medium)).monospacedDigit().foregroundStyle(Color.Contrat.ink).lineLimit(1).minimumScaleFactor(0.8)
+            boutonNoter(parts, compact: false)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .carte(bord: etat?.pret == true ? Color.Contrat.ok : Color.Contrat.workLine, epaisseur: etat?.pret == true ? 2 : 1)
+    }
+
+    private func boutonNoter(_ parts: (nom: String, precision: String), compact: Bool) -> some View {
+        Button {
+            bibliotheque.modifier(aide) { $0.noterGeste(compteur.id, aide: aide, t: .now) }
+        } label: {
+            Text("+ \(compteur.pas)\(parts.precision.isEmpty || parts.precision.count > 6 ? "" : " " + parts.precision)")
+                .font(.ui(compact ? Mesure.tBody : Mesure.tItem, .heavy, relativeTo: .headline))
+                .foregroundStyle(Color.Contrat.act)
+                .lineLimit(1).fixedSize()
+                .padding(.horizontal, compact ? 14 : 0)
+                .frame(maxWidth: compact ? nil : .infinity, minHeight: compact ? 44 : 56)
+                .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
+                .overlay(RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.act, lineWidth: 2))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Noter — \(compteur.libelle)")
+    }
+
+    private func nomGeste(_ parts: (nom: String, precision: String)) -> some View {
+        Group {
             // Maintenir le nom ouvre « Retirer 1 » et, pour un compteur ajouté en session, « Retirer ce compteur » : la
             // carte de la Conduite est le seul lieu où il est toujours là (la capsule le fait céder au « +n », celle de
             // l'iPad en trois colonnes n'a pas de compteurs).
@@ -323,30 +398,7 @@ struct RangeeGeste: View {
                         Button("Retirer ce compteur") { bibliotheque.modifier(aide) { $0.retirerAdHoc(compteur.id, t: .now) } }
                     }
                 }
-            Text("\(session.compteurs[compteur.id] ?? compteur.depart)")
-                .font(.mono(Mesure.tD1, .bold, relativeTo: .largeTitle))
-                .foregroundStyle(Color.Contrat.ink)
-                .contentTransition(.numericText())
-            if let e = etat {
-                PastilleMoment(etiquette: Etiquette(mot: e.mot, registre: e.pret ? .moment : .neutre, enAttente: !e.pret)).fixedSize()
-            }
-            ligne.font(.ui(Mesure.tBody, .medium)).monospacedDigit().foregroundStyle(Color.Contrat.ink).lineLimit(1).minimumScaleFactor(0.8)
-            Button {
-                bibliotheque.modifier(aide) { $0.noterGeste(compteur.id, aide: aide, t: .now) }
-            } label: {
-                Text("+ \(compteur.pas)\(parts.precision.isEmpty || parts.precision.count > 6 ? "" : " " + parts.precision)")
-                    .font(.ui(Mesure.tItem, .heavy, relativeTo: .headline))
-                    .foregroundStyle(Color.Contrat.act)
-                    .frame(maxWidth: .infinity, minHeight: 56)
-                    .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
-                    .overlay(RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.act, lineWidth: 2))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Noter — \(compteur.libelle)")
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .carte(bord: etat?.pret == true ? Color.Contrat.ok : Color.Contrat.workLine, epaisseur: etat?.pret == true ? 2 : 1)
     }
 
     private var ligne: Text {

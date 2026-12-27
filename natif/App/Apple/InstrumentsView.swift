@@ -25,7 +25,7 @@ struct InstrumentsView: View {
         HStack(spacing: 6) {
             ForEach(alarmes) { m in TuileMinuteur(aide: aide, session: session, minuteur: m) }
             if seulementSession {
-                SegmentSession(debut: session.debut).frame(maxWidth: .infinity, alignment: .leading)
+                SegmentSession(debut: session.debut)
             } else {
             ViewThatFits(in: .horizontal) {
                 // La session d'abord, avec ce qui tient ; sans elle seulement si rien d'autre ne tient.

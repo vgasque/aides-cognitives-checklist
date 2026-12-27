@@ -59,3 +59,15 @@ lignes ; « Fin », « Tout voir », « Bloc n » et « Horodater » prennent la
 a son menu ⋯ (accès direct, collection, catégorie, supprimer — « Modifier » et « Exporter… » avec l'éditeur, lot 4) et
 ses critères simples n'ont plus de trait à gauche. « à relire » en bas de casse sur les tuiles. « Tout voir › Liste »
 écrit « Critique » et « Vigilance » aux teintes du contrat (`Niveau.teinte`), la montre garde celles du système.
+
+**Rectificatif (captures iPad du nouveau dessin).** Les jalons rendent leur Markdown. La colonne Parcours ne porte que
+les noms des blocs et leurs branches (`ListeAide(compacte:)`). La colonne Conduite met un geste par ligne, pleine
+largeur (`RangeeGeste(enLigne:)`), et « Plein écran » tient sur une ligne. Un cycle prêt ou en pause a « Démarrer » /
+« Relancer » plein sur toute la largeur ; le rond ne sert plus qu'à la pause. En trois colonnes la capsule n'est qu'une
+petite carte SESSION, sans le fil (A1206), avec le compte des étapes. L'aperçu d'un bloc prend sa hauteur sur iPad.
+L'entrée d'une aide en trois colonnes reste à faire.
+
+**L'entrée d'une aide en trois colonnes (dès 1 000 pt).** Comme la PWA : à gauche le Parcours compact (« Aperçu — se
+déroule après le démarrage », un toucher ouvre « Tout voir »), au milieu l'aide sans sa carte Parcours ni ses repères,
+à droite « Prêts pour la session » (le chrono de session au démarrage, chaque minuteur à lancer) puis les repères
+posologiques (`ColonnePrets`).

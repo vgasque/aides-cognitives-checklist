@@ -18,9 +18,18 @@ struct AideView: View {
     @State private var nouvelleCollection = false
     @State private var nomCollection = ""
     @State private var refus: String?
+    @State private var largeur: CGFloat = 0
+    /// Dès 1 000 pt (iPad couché, grand iPad debout), l'entrée a déjà ses trois colonnes, comme la PWA : Parcours,
+    /// l'aide, « Prêts pour la session ». Le Parcours et les repères quittent alors la colonne du milieu.
+    private var troisColonnes: Bool { largeur >= 1000 }
 
     var body: some View {
         let vive = bibliotheque.session(pour: aide)
+        HStack(spacing: 0) {
+        if troisColonnes {
+            ColonneParcours(aide: aide, session: nil) { _ in toutVoir = true }
+                .frame(width: 280)
+        }
         ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
@@ -91,6 +100,7 @@ struct AideView: View {
                 let blocs = aide.blocs.filter { $0.nature != .revue }
                 let nEtapes = blocs.reduce(0) { $0 + ($1.nature == .decision ? 0 : aide.items(du: $1).count) }
                 let nDec = blocs.filter { $0.nature == .decision }.count
+                if !troisColonnes {
                 CarteSection(titre: "Parcours", symbole: "arrow.down",
                              compte: "\(nEtapes) étape\(nEtapes > 1 ? "s" : "")" + (nDec > 0 ? " · \(nDec) décision\(nDec > 1 ? "s" : "")" : "")) {
                     VStack(alignment: .leading, spacing: 0) {
@@ -111,6 +121,7 @@ struct AideView: View {
                         .buttonStyle(.plain)
                     }
                 }
+                }
                 liste("À vérifier", "triangle", .surveiller)
                 let diags = aide.items(role: .differentiel)
                 if !diags.isEmpty {
@@ -119,7 +130,7 @@ struct AideView: View {
                     }
                     .id("diag")
                 }
-                liste("Repères posologiques", "pills", .repere)
+                if !troisColonnes { liste("Repères posologiques", "pills", .repere) }
                 if !aide.excursions.isEmpty {
                     CarteSection(titre: "À tout moment", symbole: "bolt.fill", teinte: Color.Contrat.bolt, fond: Color.Contrat.warnSoft,
                                  compte: "\(aide.excursions.count)") {
@@ -144,6 +155,11 @@ struct AideView: View {
         }
         .onAppear { defiler = proxy }
         }
+        if troisColonnes {
+            ColonnePrets(aide: aide).frame(width: 300)
+        }
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
         .background(Color.Contrat.amb)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             HStack(spacing: 10) {
