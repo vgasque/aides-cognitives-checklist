@@ -141,6 +141,37 @@ final class CapturesTests: XCTestCase {
         image("anaphylaxie-complication")
         finirSession("anaphylaxie")
 
+        // L'éditeur d'aide : créer, écrire deux étapes, régler l'une ; puis les critères de l'anaphylaxie.
+        app.terminate()
+        app.launch()
+        func ecrire(_ attente: String, _ texte: String) {
+            let c = app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND (placeholderValue == %@ OR label == %@ OR value == %@)",
+                [XCUIElement.ElementType.textField, .textView].map(\.rawValue), attente, attente, attente)).firstMatch
+            guard c.waitForExistence(timeout: 5) else { print("CAPTURES · champ introuvable : \(attente)"); return }
+            c.tap()
+            c.typeText(texte)
+        }
+        toucher("Créer une aide")
+        toucher("Aide cognitive")
+        image("editeur-neuve")
+        ecrire("Nom de l’aide", "Essai de l’éditeur")
+        image("editeur-sommaire")
+        toucher("Parcours")
+        image("editeur-parcours")
+        toucher("Prise en charge")
+        ecrire("Étape", "Appeler le renfort\nPoser une voie veineuse")
+        image("editeur-bloc")
+        toucher("Réglages de l’étape", exact: true)
+        image("editeur-etape")
+        app.terminate()
+        app.launch()
+        toucher("Anaphylaxie")
+        toucher("Plus d'actions")
+        toucher("Modifier")
+        image("editeur-anaphylaxie")
+        toucher("Quand l’utiliser")
+        image("editeur-criteres")
+
         // Arrêt cardiaque : la Conduite.
         app.terminate()
         app.launch()

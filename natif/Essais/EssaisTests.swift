@@ -689,6 +689,131 @@ final class EssaisTests: XCTestCase {
         try constater("le résultat s'ouvre") { self.aideOuverte }
     }
 
+    // MARK: - Éditeur d'aide
+
+    /// Créer une aide, l'écrire, la retrouver, la supprimer : ce que l'éditeur dit enregistré l'est.
+    func testCreerUneAide() throws {
+        let nom = "Essai éditeur"
+        try lancer()
+        try toucher("Créer une aide")
+        try entree("Aide cognitive")
+        try constater("l'éditeur s'ouvre et dit qu'il faut un titre") { self.present("donnez-lui un titre") }
+        try ecrire("Nom de l’aide", nom)
+        try constater("la frappe est enregistrée", delai: 10) { self.present("Enregistré sur cet appareil") }
+        try toucher("Parcours")
+        try toucher("Prise en charge")
+        try ecrire("Étape", "Appeler le renfort\nPoser une voie")
+        try constater("Entrée ouvre l'étape suivante") { self.champs("Étape").count == 2 && self.valeurs("Étape") == ["Appeler le renfort", "Poser une voie"] }
+
+        // Le registre et la feuille de l'étape.
+        for (entreeRegistre, dit) in [("Critique — ⚠", "critique"), ("Vigilance — △", "vigilance"), ("Ordinaire", "ordinaire")] {
+            try toucher("Registre :")
+            try entree(entreeRegistre)
+            try constater("le registre devient « \(dit) »") { self.present("Registre : " + dit) }
+        }
+        try toucher("Réglages de l’étape", exact: true)
+        try basculer("×2 Double contrôle")
+        try toucher("Terminé", exact: true)
+        try constater("la ligne dit « double contrôle »") { self.present("×2 double contrôle") }
+        try retour(a: "Parcours")
+
+        // Un second bloc devient le départ.
+        try toucher("Bloc d’étapes", exact: true)
+        let blocs = app.cells.containing(contient("Sans titre"))
+        try constater("un bloc s'ajoute au parcours") { blocs.firstMatch.exists }
+        blocs.firstMatch.press(forDuration: 1.2)
+        try entree("Commencer ici")
+        try constater("le départ change") { self.app.cells.containing(self.contient("Sans titre")).containing(self.contient("Départ")).firstMatch.exists }
+        try retour(a: nom)
+
+        try toucher("Terminé", exact: true)
+        try aller("Bibliothèque")
+        try constater("l'aide créée est dans la bibliothèque") { self.present(nom) }
+        try toucher(nom)
+        try constater("elle porte ce qu'on a écrit") { self.present("Démarrer") }
+        try toucher("Plus d'actions")
+        try entree("Modifier")
+        try toucher("Plus d’actions")
+        try entree("Supprimer…")
+        try toucher("Supprimer", exact: true)
+        try constater("l'éditeur se ferme") { !self.present("Plus d’actions") || !self.present("Quand l’utiliser") }
+        try lancer()
+        try aller("Bibliothèque")
+        try constater("l'aide supprimée n'est plus là") { !self.present(nom) }
+    }
+
+    /// Fermer une aide neuve sans titre demande d'abord ; « Lui donner un titre » y ramène.
+    func testQuitterUneAideSansTitre() throws {
+        try lancer()
+        try toucher("Créer une aide")
+        try entree("Aide cognitive")
+        try toucher("Parcours")
+        try toucher("Prise en charge")
+        try ecrire("Étape", "Sans nom")
+        try retour(a: "Parcours")
+        try retour(a: "Nouvelle aide")
+        try toucher("Terminé", exact: true)
+        try constater("l'app prévient que rien n'est enregistré") { self.present("Cette aide n’a pas de titre") }
+        // Sur iPad, la question est une bulle sans bouton d'annulation : toucher à côté la referme.
+        if visible("Lui donner un titre") != nil { try toucher("Lui donner un titre") } else { fermerFeuille() }
+        try constater("on reste dans l'éditeur") { self.present("Minuteurs et compteurs") }
+        try toucher("Terminé", exact: true)
+        try toucher("Quitter sans la garder")
+        try constater("l'éditeur se ferme") { !self.present("Minuteurs et compteurs") }
+    }
+
+    /// Une copie de l'anaphylaxie : critères en groupes, minuteur, annuler, versions. L'original n'est pas touché.
+    func testModifierUneCopie() throws {
+        try ouvrirHorsSession(Aide.ana)
+        try toucher("Plus d'actions")
+        try entree("Dupliquer")
+        try constater("la copie s'ouvre dans l'éditeur") { self.present("Minuteurs et compteurs") }
+
+        try toucher("Quand l’utiliser")
+        try constater("les critères écrits sont là") { !self.valeurs("Critère").isEmpty || !self.app.cells.allElementsBoundByIndex.isEmpty }
+        try toucher("Grouper les critères")
+        for regle in ["Un seul suffit", "Au moins … parmi les critères", "Selon la tranche", "Score", "Tous"] {
+            let avant = regleDuGroupe()
+            guard let r = avant else { throw echec("le groupe ne dit pas sa règle") }
+            r.tap()
+            try entree(regle)
+            try constater("la règle « \(regle) » se lit") { self.regleDuGroupe()?.label != nil && self.present(String(regle.prefix(5))) }
+        }
+        let cellule = app.cells.containing(NSPredicate(format: "elementType IN %@", [XCUIElement.ElementType.textField, .textView].map(\.rawValue))).firstMatch
+        cellule.press(forDuration: 1.2)
+        try entree("Déplacer vers")
+        for m in ["Sans groupe", "Nouveau groupe"] { _ = try entreeDeMenu(m) }
+        try entree("Nouveau groupe")
+        try toucher("Dégrouper", exact: true)
+        try retour(a: Aide.ana)
+
+        try toucher("Minuteurs et compteurs")
+        try toucher("Ajouter un minuteur")
+        try entree("Minuteur (compte à rebours)")
+        try ecrire("Nom (« Cycle RCP »)", "Essai cycle")
+        try basculer("Se relance à l’échéance (cycle)")
+        try toucher("Terminé", exact: true)
+        try constater("le minuteur dit ses réglages") { self.present("Essai cycle") && self.present("se relance") }
+        try toucher("Ajouter un minuteur")
+        try entree("Chronomètre")
+        try toucher("Terminé", exact: true)
+        try retour(a: Aide.ana)
+
+        try toucher("Annuler le dernier geste", exact: true)
+        try constater("↶ s'applique, ↷ devient possible") { self.app.buttons["Refaire"].firstMatch.isEnabled }
+        try toucher("Refaire", exact: true)
+        try toucher("Plus d’actions")
+        try entree("Versions précédentes…")
+        try constater("les versions s'ouvrent") { self.present("Une version est gardée avant chaque séance") }
+        try toucher("Terminé", exact: true)
+        try toucher("Plus d’actions")
+        try entree("Supprimer…")
+        try toucher("Supprimer", exact: true)
+        try lancer()
+        try aller("Bibliothèque")
+        try constater("l'original est toujours là") { self.present(Aide.ana) }
+    }
+
     // MARK: - Suivi
 
     /// Une tâche naît d'une aide, se retrouve dans « Suivi », se modifie, se coche, se rouvre, se supprime.
@@ -996,6 +1121,35 @@ final class EssaisTests: XCTestCase {
         if let v = champ.value as? String, v != "Nom" { champ.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: v.count)) }
         champ.typeText(nom)
         app.alerts.buttons[bouton].tap()
+    }
+
+    /// Les champs de saisie d'une sorte, par leur texte d'attente ; un champ sur plusieurs lignes est un `textView`.
+    private func champs(_ attente: String) -> [XCUIElement] {
+        app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND (placeholderValue == %@ OR label == %@ OR value == %@)",
+            [XCUIElement.ElementType.textField, .textView].map(\.rawValue), attente, attente, attente)).allElementsBoundByIndex.filter(\.exists)
+    }
+    private func valeurs(_ attente: String) -> [String] { champs(attente).compactMap { $0.value as? String }.filter { $0 != attente } }
+
+    private func ecrire(_ attente: String, _ texte: String) throws {
+        let fin = Date.now.addingTimeInterval(6)
+        while champs(attente).isEmpty, Date.now < fin { Thread.sleep(forTimeInterval: 0.3) }
+        guard let c = champs(attente).last(where: \.isHittable) else { throw echec("champ introuvable : « \(attente) »") }
+        c.tap()
+        c.typeText(texte)
+        Thread.sleep(forTimeInterval: 0.6)
+    }
+
+    /// L'interrupteur, à droite de sa rangée : toucher le mot ne le change pas.
+    private func basculer(_ mot: String) throws {
+        let i = try commande(mot)
+        i.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        Thread.sleep(forTimeInterval: 0.6)
+    }
+
+    /// La règle d'un groupe de critères, dite par sa puce.
+    private func regleDuGroupe() -> XCUIElement? {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Tous' OR label BEGINSWITH 'Un seul' OR label BEGINSWITH 'Au moins' OR label BEGINSWITH 'Selon' OR label BEGINSWITH 'Score'"))
+            .allElementsBoundByIndex.first { $0.exists && $0.isHittable }
     }
 
     /// Le bouton de retour : par son nom, sinon « Précédent » (iPad), sinon le premier de la barre.
