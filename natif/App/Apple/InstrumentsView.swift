@@ -56,8 +56,23 @@ struct InstrumentsView: View {
             if montrerSession { SegmentSession(debut: session.debut) }
             ForEach(aide.minuteurs.filter { !enAlarme($0) }) { m in TuileMinuteur(aide: aide, session: session, minuteur: m) }
             ForEach(aide.compteurs.prefix(k)) { c in TuileCompteur(aide: aide, session: session, compteur: c) }
+            if k < aide.compteurs.count { plus(aide.compteurs.count - k) }
         }
         .fixedSize(horizontal: true, vertical: false)
+    }
+
+    /// Le « +n » des compteurs qui n'ont pas trouvé place : jamais sacrifié (l'annonce ECAM de `#cbTimers`). Rien ne
+    /// quitte la capsule sans le dire ; un toucher ouvre la Conduite, où ils sont tous.
+    @ViewBuilder private func plus(_ n: Int) -> some View {
+        let t = Text("+\(n)").font(.mono(Mesure.tStepL, .bold, relativeTo: .title3)).foregroundStyle(Color.Contrat.ink)
+            .padding(.horizontal, 10).frame(minWidth: 44, minHeight: 52)
+            .background(Color.Contrat.ink.opacity(0.06), in: .rect(cornerRadius: Mesure.r1))
+        let dit = n == 1 ? "1 compteur de plus, dans la Conduite" : "\(n) compteurs de plus, dans la Conduite"
+        if let conduite {
+            Button(action: conduite) { t }.buttonStyle(.plain).accessibilityLabel(dit)
+        } else {
+            t.accessibilityLabel(dit)
+        }
     }
 
     private func enAlarme(_ m: Minuteur) -> Bool {
@@ -75,7 +90,32 @@ func mmss(_ s: TimeInterval) -> String {
 /// L'étiquette d'un segment : capitales 12/800, interlettrage .07 em.
 private func etiquetteSeg(_ t: String, _ couleur: Color) -> some View {
     Text(t).font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
-        .foregroundStyle(couleur).lineLimit(1)
+        .foregroundStyle(couleur).lineLimit(2).multilineTextAlignment(.leading)
+        .modifier(BorneLargeur(max: 140))
+}
+
+/// Un nom de tuile ne prend jamais plus que `max` : au-delà il passe sur deux lignes (`#cbTimers .seg-l`, max-width
+/// 96-150 px et `line-clamp:2`). Sans cette borne, la capsule — qui ne défile pas — donnait à « Réévaluation après
+/// adrénaline », sur une seule ligne, toute la largeur de l'iPhone, et le compteur « Adrénaline IM » partait hors de
+/// l'écran sans rien qui le dise (essai sur iPhone, Anaphylaxie). Un `frame(maxWidth:)` ne suffit pas : sous
+/// `fixedSize`, il reçoit une proposition vide et laisse le texte déborder sur sa ligne unique.
+struct BorneLargeur: ViewModifier {
+    let max: CGFloat
+    func body(content: Content) -> some View { Borne(max: max) { content } }
+}
+
+private struct Borne: Layout {
+    let max: CGFloat
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let v = subviews.first else { return .zero }
+        let ideal = v.sizeThatFits(.unspecified)
+        let w = min(ideal.width, max, proposal.width ?? .infinity)
+        return CGSize(width: w, height: v.sizeThatFits(ProposedViewSize(width: w, height: nil)).height)
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading,
+                              proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
+    }
 }
 
 /// « ● SESSION 00:01 » : la durée de la session (le vert du système nominal, A1314 — un point ET un mot).
@@ -119,7 +159,8 @@ struct TuileMinuteur: View {
                 etiquetteSeg("△ " + (minuteur.aEcheance.isEmpty ? nom : minuteur.aEcheance), Color.Contrat.crit)
             } else if etat.enMarche {
                 Text((etat.cycles > 0 ? "\(etat.cycles + 1) · " : "") + nom + (minuteur.nature == .cycle ? " dans" : ""))
-                    .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink).lineLimit(1)
+                    .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink)
+                    .lineLimit(2).multilineTextAlignment(.leading).modifier(BorneLargeur(max: 140))
             } else {
                 etiquetteSeg("▸ " + nom, Color.Contrat.ink)
             }
@@ -266,6 +307,7 @@ struct TuileCompteur: View {
                     .font(.ui(Mesure.tBody, .semibold, relativeTo: .subheadline))
                     .foregroundStyle(Color.Contrat.ink)
                     .lineLimit(2).multilineTextAlignment(.leading)
+                    .modifier(BorneLargeur(max: 110))
             }
             .padding(.horizontal, 10)
             .frame(minWidth: 96, maxWidth: .infinity, minHeight: 52, alignment: .leading)

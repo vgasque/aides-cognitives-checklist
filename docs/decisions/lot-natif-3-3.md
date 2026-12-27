@@ -40,3 +40,9 @@
 **Ce qui n'est pas fait ici.** L'écran d'entrée en trois colonnes de la tablette (« Prêts pour la session ») ; la
 recherche du téléphone dans un onglet alors que la PWA la met en tête de l'accueil ; Suivi. Ce sont les écrans
 suivants.
+
+**Rectificatif (essai sur iPhone, Anaphylaxie).** La capsule qui ne défile plus cachait encore un compteur : la tuile
+« Réévaluation après adrénaline », son nom sur une seule ligne, prenait toute la largeur et « Adrénaline IM » partait
+sans rien qui le dise. Comme `#cbTimers` : le nom d'une tuile est borné (140 pt pour un minuteur, 110 pour un compteur,
+`BorneLargeur`) et passe sur deux lignes ; un compteur qui ne tient pas laisse un « +n » qui n'est jamais sacrifié et
+ouvre la Conduite.
