@@ -133,4 +133,20 @@ struct SessionTests {
         let d = try JSONEncoder().encode(s)
         #expect(try JSONDecoder().decode(Session.self, from: d) == s)
     }
+
+    /// Le Journal de la Conduite ne compte ni la réponse à une décision ni l'entrée en complication (`annex`).
+    @Test func journalSansDecisionNiComplication() throws {
+        var s = Session(aide: acr, debut: t0)
+        for k in 0..<4 { s.horodater("g\(k)", t: t(Double(k))) }
+        s.basculer(0, aide: acr, t: t(5)); s.continuer(aide: acr, t: t(5)); _ = s.choisir(0, aide: acr, t: t(6))
+        let cx = try #require(acr.excursions.first)
+        _ = s.ouvrirComplication(cx.cible, aide: acr, t: t(7))
+        let r = s.derniersReperes()
+        #expect(r.count == 4)
+        #expect(r.allSatisfy { if case .libre = $0.ref { true } else { false } })
+        var v = Session(aide: acr, debut: t0)
+        v.basculer(0, aide: acr, t: t(1)); v.continuer(aide: acr, t: t(1)); _ = v.choisir(0, aide: acr, t: t(2))
+        _ = v.ouvrirComplication(cx.cible, aide: acr, t: t(3))
+        #expect(v.derniersReperes().allSatisfy { $0.estChronologique })
+    }
 }

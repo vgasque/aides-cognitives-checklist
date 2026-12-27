@@ -534,7 +534,11 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     }
 
     /// Les derniers repères vivants, du plus récent au plus ancien (« Journal » de la Conduite, A1177 : quatre).
-    public func derniersReperes(_ n: Int = 4) -> [Evenement] { Array(journal.filter { $0.annuleLe == nil }.suffix(n).reversed()) }
+    /// Une réponse à une décision ou une entrée en complication n'est pas un geste de l'équipe (`annex` de la PWA, écartés
+    /// aussi du compte rendu) : elle s'affichait « Heure notée » et prenait l'une des quatre places.
+    public func derniersReperes(_ n: Int = 4) -> [Evenement] {
+        Array(journal.filter { $0.annuleLe == nil && $0.estChronologique }.suffix(n).reversed())
+    }
 
     /// « Terminer » : la session est close, ses minuteurs s'arrêtent.
     public mutating func terminer(t: Date) {
