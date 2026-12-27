@@ -715,7 +715,7 @@ final class EssaisTests: XCTestCase {
         }
 
         // Le registre et la feuille de l'étape.
-        for (entreeRegistre, dit) in [("Critique — ⚠", "critique"), ("Vigilance — △", "vigilance"), ("Ordinaire", "ordinaire")] {
+        for (entreeRegistre, dit) in [("Critique —", "critique"), ("Vigilance —", "vigilance"), ("Ordinaire", "ordinaire")] {
             try toucher("Registre :")
             try entree(entreeRegistre)
             try constater("le registre devient « \(dit) »") { self.present("Registre : " + dit) }
