@@ -29,6 +29,7 @@ struct AideView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 }
+                .padding(.bottom, 12)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
 
@@ -41,6 +42,7 @@ struct AideView: View {
                     } label: {
                         Label(vive == nil ? "Démarrer" : (vive!.exercice ? "Reprendre l’exercice" : "Reprendre la session"),
                               systemImage: "play.fill")
+                            .labelStyle(.titleAndIcon)
                             .font(.title3.weight(.semibold))
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
@@ -60,6 +62,7 @@ struct AideView: View {
                             }
                         } label: {
                             Label("Exercice", systemImage: "graduationcap.fill")
+                                .labelStyle(.titleAndIcon)
                                 .font(.title3.weight(.semibold))
                                 .frame(minHeight: 44)
                         }

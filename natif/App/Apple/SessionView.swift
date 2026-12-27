@@ -266,7 +266,9 @@ struct Quai: View {
                             }
                         }
                     } label: {
-                        touche(aide.excursions.count == 1 ? (aide.excursions[0].court ?? aide.excursions[0].libelle) : "Complication", "bolt.fill")
+                        // A1103, A1259 : le nom de la complication garde son mot ; les autres touches cèdent leur largeur.
+                        touche(aide.excursions.count == 1 ? nomCourt(aide.excursions[0].court ?? aide.excursions[0].libelle) : "Complication",
+                               "bolt.fill", large: true)
                     }
                 }
                 if Conduite.disponible(aide) {
@@ -285,12 +287,21 @@ struct Quai: View {
         }
     }
 
-    private func touche(_ mot: String, _ symbole: String) -> some View {
+    /// Le nom sans sa précision entre parenthèses (comme `cnTile`, A1225) : « FV réfractaire », pas « FV réfractaire (… ».
+    private func nomCourt(_ s: String) -> String {
+        let n = Libelle.parties(s).nom
+        return n.isEmpty ? s : n
+    }
+
+    private func touche(_ mot: String, _ symbole: String, large: Bool = false) -> some View {
         VStack(spacing: serre ? 0 : 2) {
             Image(systemName: symbole).font(serre ? .body : .title3)
-            Text(mot).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+            Text(mot).font(.caption.weight(.semibold))
+                .lineLimit(large ? 2 : 1).minimumScaleFactor(large ? 0.75 : 0.8)
+                .multilineTextAlignment(.center)
         }
-        .frame(maxWidth: .infinity, minHeight: serre ? 44 : 52)
+        .frame(minWidth: 44, maxWidth: large ? .infinity : 78, minHeight: serre ? 44 : 52)
+        .layoutPriority(large ? 1 : 0)
         .padding(.horizontal, 4)
         .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 18))
     }
