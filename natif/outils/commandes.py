@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Chaque commande écrite dans l'app iPhone/iPad/Mac est-elle touchée par l'essai (Essais/EssaisTests.swift) ?
+
+Lit les Button, Toggle, Menu, Tab, ShareLink et accessibilityLabel du code, et échoue sur ceux dont l'essai ne cite
+pas le libellé. Une commande sans libellé littéral (son texte vient de l'aide) ne se voit pas ici.
+"""
+import re, sys
+from pathlib import Path
+
+NATIF = Path(__file__).resolve().parent.parent
+# Ce que l'essai ne touche pas, et pourquoi.
+EXEMPTS = {
+    'Annuler': "referme une question sans rien faire",
+    'Terminé': "referme « Gérer les catégories » en feuille",
+    'Nouvelle collection…': "même fenêtre que « Nouvelle collection », essayée",
+    'Ouvrir': "n'existe que lorsqu'un jalon est atteint : aucun dans les aides d'exemple",
+    'suites ›': "n'existe qu'au-delà de trois réponses : aucune dans les aides d'exemple",
+    'Épingler': "le même geste que « Mettre en accès direct », essayé par le menu",
+    'Retirer': "balayage ; le même geste est essayé par le menu",
+    "Retirer de l'accueil": "l'inverse de « Garder en tête », essayé",
+}
+
+
+def libelles(source):
+    for m in re.finditer(r'\b(?:Button|Toggle|Menu|Tab|ShareLink\([^)]*\) \{ Label)\(', source):
+        # Le premier argument, jusqu'à la virgule de même niveau.
+        i, prof, chaine = m.end(), 0, False
+        while i < len(source):
+            c = source[i]
+            if chaine:
+                if c == '\\' and source[i + 1] == '(':
+                    n, i = 1, i + 2
+                    while n:
+                        n += {'(': 1, ')': -1}.get(source[i], 0)
+                        i += 1
+                    continue
+                chaine = c != '"'
+            elif c == '"': chaine = True
+            elif c in '([{': prof += 1
+            elif c in ')]}':
+                if not prof: break
+                prof -= 1
+            elif c == ',' and not prof: break
+            i += 1
+        arg = source[m.end():i]
+        if not re.match(r'\s*(?:"|[\w.\[\]()?! =]+\?\s*")', arg): continue
+        for s in re.findall(r'"((?:[^"\\]|\\\((?:[^()]|\([^()]*\))*\)|\\.)*)"', arg):
+            morceaux = [x.strip() for x in re.split(r'\\\((?:[^()]|\([^()]*\))*\)', s)]
+            long = max(morceaux, key=len)
+            if len(long) > 1: yield long
+
+
+essai = (NATIF / 'Essais/EssaisTests.swift').read_text()
+cites = [c.strip() for c in re.findall(r'"((?:[^"\\]|\\.)*)"', essai) if len(c) > 1]
+manque, vus = [], set()
+for f in sorted((NATIF / 'App/Apple').glob('*.swift')):
+    for l in libelles(f.read_text()):
+        vus.add(l)
+        if l not in EXEMPTS and not any(c == l or (len(c) > 3 and c in l) for c in cites):
+            manque.append(f'{f.name} : « {l} »')
+for l in set(EXEMPTS) - vus: manque.append(f"exempté mais absent du code : « {l} »")
+if not vus: sys.exit("aucune commande trouvée : le motif ne lit plus le code")
+if manque: sys.exit("Commandes que l'essai ne touche pas :\n  " + '\n  '.join(sorted(set(manque))))
+print(f'{len(vus)} commandes, toutes citées par l\'essai ou exemptées ({len(EXEMPTS)}).')

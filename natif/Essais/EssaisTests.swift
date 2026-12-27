@@ -1,0 +1,632 @@
+import XCTest
+
+/// L'ESSAI DES COMMANDES : chaque commande de l'app est cherchée, touchée, et son EFFET est constaté à l'écran.
+/// Une commande absente, cachée ou sans effet fait échouer l'essai, avec une image. À l'inverse des captures
+/// (`natif/Captures`), rien n'est toléré ici.
+///
+/// Les règles de sûreté du mode crise y sont écrites telles que la PWA les tient : un essai rouge est un défaut de
+/// l'app, pas de l'essai. `natif/outils/commandes.py` vérifie qu'aucune commande du code n'est oubliée ici.
+///
+/// Les essais partagent le stockage du simulateur : chacun remet en place ce qu'il a changé, et repart d'une aide
+/// sans session (`demarrer`).
+@MainActor
+final class EssaisTests: XCTestCase {
+    private lazy var app = XCUIApplication()
+    private lazy var accueilSysteme = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
+    private enum Aide {
+        static let acr = "Arrêt cardiaque"
+        static let ana = "Anaphylaxie"
+    }
+
+    // MARK: - Session
+
+    func testUneEtapeSeCocheEtSeDecoche() throws {
+        try demarrer(Aide.acr)
+        let etape = "Vérifier conscience"
+        try toucher(etape)
+        try constater("« \(etape) » est cochée") { self.coche(etape) }
+        try toucher(etape)
+        try constater("« \(etape) » n'est plus cochée") { !self.coche(etape) }
+    }
+
+    /// Tant qu'une étape nécessaire reste à faire, « Continuer » ne doit pas faire avancer.
+    func testContinuerNeLaissePasserAucuneEtape() throws {
+        try demarrer(Aide.acr)
+        try toucher("Vérifier conscience")
+        if let c = visible("Continuer", exact: true), c.isEnabled {
+            throw echec("« Continuer » est proposé alors qu'il reste des étapes critiques")
+        }
+        try cocherPremierBloc()
+        try toucher("Continuer", exact: true)
+        try constater("la décision s'affiche") { self.present("Rythme choquable") }
+    }
+
+    func testVoirLaSuivanteNeCocheRien() throws {
+        try demarrer(Aide.acr)
+        try toucher("Voir la suivante")
+        try constater("la première étape à faire est à l'écran") { self.visible("Vérifier conscience") != nil }
+        for e in Self.premierBloc where coche(e) { throw echec("« Voir la suivante » a coché « \(e) »") }
+    }
+
+    func testChaqueReponseMeneASonBloc() throws {
+        for (reponse, arrivee) in [("Oui — choquable", "Choc immédiat"), ("Non — non choquable", "RCP 2 min sans interruption"),
+                                   ("RACS — pouls repris", "Confirmer le pouls")] {
+            try demarrer(Aide.acr)
+            try cocherPremierBloc()
+            try toucher("Continuer", exact: true)
+            try toucher(reponse)
+            try constater("« \(reponse) » mène à « \(arrivee) »") { self.present(arrivee) }
+        }
+    }
+
+    /// Le dernier bloc a une issue écrite dans la page, pas seulement la touche « Fin ».
+    func testLeDernierBlocATerminer() throws {
+        try demarrer(Aide.acr)
+        try cocherPremierBloc()
+        try toucher("Continuer", exact: true)
+        try toucher("RACS — pouls repris")
+        for e in ["Confirmer le pouls", "Ventilation", "Pression artérielle", "ECG 12"] { try toucher(e) }
+        _ = try commande("Terminer l", dansLaPage: true)
+    }
+
+    /// Une aide qui n'a qu'une complication l'ouvre d'un seul toucher ; « Reprendre » ramène au bloc interrompu.
+    func testComplicationEtReprendre() throws {
+        try demarrer(Aide.acr)
+        try toucher("FV réfractaire", quai: true)
+        try constater("la complication s'ouvre d'un toucher") { self.present("Changer la position des pads") }
+        try toucher("Reprendre")
+        try constater("on revient au bloc interrompu") { self.present("Vérifier conscience") }
+    }
+
+    func testHorodater() throws {
+        try demarrer(Aide.acr)
+        try toucher("Horodater", quai: true)
+        try toucher("Conduite", quai: true)
+        try constater("l'heure est au journal") { self.present("Heure notée") }
+        try toucher("Aide", exact: true)
+        try constater("on revient au bloc") { self.present("Vérifier conscience") }
+    }
+
+    func testRepereEtRevueSeDeplient() throws {
+        try demarrer(Aide.acr)
+        try cocherPremierBloc()
+        try toucher("Continuer", exact: true)
+        try toucher("Oui — choquable")
+        try toucher("causes réversibles")
+        try toucher("Hypoxie")
+        try constater("l'hypothèse compte dans la revue") { self.present("1/8") }
+        try toucher("Plus", exact: true)
+        try toucher("Nouvelle revue")
+        try constater("la revue repart de zéro") { !self.present("1/8") }
+        try amener("Repères de ce bloc")
+        let avant = app.staticTexts.count
+        try toucher("Repères de ce bloc")
+        try constater("la bande des repères se replie") { self.app.staticTexts.count < avant }
+    }
+
+    // MARK: - Fin de session
+
+    func testFinDemandePuisTermine() throws {
+        try demarrer(Aide.acr)
+        try toucher("Fin", exact: true, quai: true)
+        _ = try commande("Terminer", exact: true)
+        try toucher("Poursuivre", exact: true)
+        try constater("la session continue") { self.present("Vérifier conscience") }
+        try toucher("Plus", exact: true)
+        try toucher("Terminer la session")
+        try terminerSiDemande()
+        try constater("le compte rendu s'affiche") { self.present("Compte rendu") }
+        try toucher("Enregistrer…")
+        try constater("la feuille de partage s'ouvre") { self.app.otherElements["ActivityListView"].exists || self.present("Copier") }
+        fermerFeuille()
+        try toucher("Fermer", exact: true)
+        _ = try commande("Démarrer", exact: true)
+        try aller("Moi")
+        try toucher("Sessions")
+        try constater("la session est dans l'historique") { self.present(Aide.acr) }
+        try toucher(Aide.acr)
+        try constater("son compte rendu se relit") { self.present("Durée totale") }
+    }
+
+    /// Quitter l'écran puis tuer l'app : la session et ses coches reviennent.
+    func testLaSessionSurvitALaFermeture() throws {
+        try demarrer(Aide.acr)
+        try toucher("Vérifier conscience")
+        try constater("l'étape est cochée") { self.coche("Vérifier conscience") }
+        try toucher("Accueil", exact: true)
+        Thread.sleep(forTimeInterval: 1)
+        app.terminate()
+        app.launch()
+        try toucher(Aide.acr)
+        try toucher("Reprendre la session")
+        try constater("la coche est toujours là") { self.coche("Vérifier conscience") }
+    }
+
+    // MARK: - Minuteurs et alarmes (deux à quatre minutes chacun)
+
+    func testMinuteurSeLanceSePauseSeRemet() throws {
+        try demarrer(Aide.ana)
+        let t = try commande("Réévaluation après adrénaline", quai: true)
+        let depart = t.label
+        t.tap()
+        try constater("le minuteur décompte") { t.label != depart }
+        t.tap()
+        Thread.sleep(forTimeInterval: 1)
+        let pause = t.label
+        Thread.sleep(forTimeInterval: 3)
+        if t.label != pause { throw echec("un toucher ne met pas le minuteur en pause") }
+        t.press(forDuration: 1.2)
+        try toucher("Remettre à zéro")
+        try constater("le minuteur est revenu au départ") { t.label == depart }
+    }
+
+    func testLAlarmeSAnnonceHorsDeLaSession() throws {
+        try lancerLeCycle()
+        try toucher("Accueil", exact: true)
+        try constater("l'alarme du cycle s'annonce sur l'accueil", delai: 140) { self.present("Analyse du rythme") }
+    }
+
+    /// Sortir de la session, PUIS de l'app : le système doit tout de même prévenir à l'heure.
+    func testLAlarmeNotifieAppEnArrierePlan() throws {
+        try lancerLeCycle()
+        try toucher("Accueil", exact: true)
+        XCUIDevice.shared.press(.home)
+        let alerte = accueilSysteme.descendants(matching: .any).matching(contient("Analyse du rythme")).firstMatch
+        guard alerte.waitForExistence(timeout: 150) else { throw echec("aucune notification à l'échéance du cycle") }
+    }
+
+    func testUnMinuteurEchuSAcquitte() throws {
+        try demarrer(Aide.acr)
+        try toucher("Conduite", quai: true)
+        try toucher("Noter — Adrénaline")
+        try toucher("Aide", exact: true)
+        guard app.buttons.matching(egal("Vu")).firstMatch.waitForExistence(timeout: 260) else {
+            throw echec("un minuteur échu n'a pas de bouton « Vu »")
+        }
+        try toucher("Vu", exact: true)
+        try constater("« Vu » acquitte l'alarme") { !self.app.buttons.matching(self.egal("Vu")).firstMatch.exists }
+    }
+
+    func testCompteurDeLaCapsule() throws {
+        try demarrer(Aide.ana)
+        try toucher("Ajouter 1")
+        try toucher("Conduite", quai: true)
+        try constater("la dose est au journal") { self.present("n° 1") }
+        try toucher("Aide", exact: true)
+        try commande("Ajouter 1").coordinate(withNormalizedOffset: CGVector(dx: -1, dy: 0.5)).press(forDuration: 1.2)
+        try toucher("Retirer 1")
+        try toucher("Conduite", quai: true)
+        try constater("la dose est retirée") { !self.present("n° 1") }
+    }
+
+    // MARK: - Conduite
+
+    func testConduiteCycle() throws {
+        try demarrer(Aide.acr)
+        try toucher("Conduite", quai: true)
+        try toucher("Démarrer", exact: true)
+        let depart = temps()
+        try constater("le cycle décompte") { self.temps() != depart }
+        try toucher("Pause", exact: true)
+        let pause = temps()
+        Thread.sleep(forTimeInterval: 3)
+        if temps() != pause { throw echec("« Pause » n'arrête pas le cycle") }
+        try toucher("Relancer", exact: true)
+        try constater("« Relancer » relance le cycle") { self.temps() != pause }
+        try toucher("✓ Analyse du rythme")
+        try constater("le cycle 2 commence") { self.present("Cycle 2") }
+
+        let racs = try commande("RACS", exact: true)
+        racs.tap()
+        Thread.sleep(forTimeInterval: 1)
+        if present("Nouvel arrêt") { throw echec("« RACS » part sur un simple toucher : il doit se maintenir") }
+        racs.press(forDuration: 1.3)
+        try constater("maintenir « RACS » arrête le cycle") { self.present("Nouvel arrêt") }
+        try toucher("Nouvel arrêt")
+        try constater("« Nouvel arrêt » relance le cycle") { self.app.buttons["Pause"].exists }
+    }
+
+    func testConduiteGesteEtJournal() throws {
+        try demarrer(Aide.acr)
+        try toucher("Conduite", quai: true)
+        for geste in ["Noter — Chocs", "Noter — Adrénaline"] {
+            try toucher(geste)
+            try constater("« \(geste) » s'inscrit au journal") { self.present("n° 1") }
+            try toucher("Retirer — ")
+            try constater("« Retirer » efface « \(geste) »") { !self.present("n° 1") }
+        }
+    }
+
+    /// Le son lui-même ne s'entend pas depuis un essai : seul l'état du bouton est constaté.
+    func testMetronome() throws {
+        try demarrer(Aide.acr)
+        try toucher("Conduite", quai: true)
+        try toucher("Démarrer", exact: true)
+        let m = try commande("Métronome 110")
+        m.tap()
+        try constater("le métronome est en marche") { (m.value as? String) == "en marche" }
+        m.tap()
+        try constater("le métronome est arrêté") { (m.value as? String) == "arrêté" }
+    }
+
+    func testConduiteFriseEtLectureSeule() throws {
+        let grand = UIDevice.current.userInterfaceIdiom == .pad
+        try XCTSkipUnless(grand, "sur grand écran seulement")
+        try demarrer(Aide.acr)
+        try toucher("Conduite", quai: true)
+        try toucher("Frise", exact: true)
+        try constater("la frise s'affiche") { self.present("Chaque point est un repère") }
+        try toucher("Cartes", exact: true)
+        try constater("les cartes reviennent") { self.present("Noter — Chocs") }
+        try toucher("Lecture seule")
+        try constater("les gestes sont inertes") { !self.app.buttons.matching(self.contient("Noter — Chocs")).firstMatch.isEnabled }
+        try toucher("Lecture seule")
+        try constater("les gestes répondent de nouveau") { self.app.buttons.matching(self.contient("Noter — Chocs")).firstMatch.isEnabled }
+    }
+
+    // MARK: - Tout voir
+
+    func testToutVoirSesTroisVues() throws {
+        try demarrer(Aide.acr)
+        try toucher("Tout voir —", quai: true)
+        try toucher("Page", exact: true)
+        _ = try commande("Imprimer ou enregistrer…")
+        try toucher("Schéma", exact: true)
+        let zoom = try commande("%").label
+        try toucher("Agrandir", exact: true)
+        try constater("« Agrandir » change l'échelle") { self.app.staticTexts.matching(self.contient("%")).firstMatch.label != zoom }
+        try toucher("Réduire", exact: true)
+        try toucher("Largeur", exact: true)
+        try constater("« Largeur » revient à l'échelle ajustée") { self.app.staticTexts.matching(self.contient("%")).firstMatch.label == zoom }
+        try toucher("Liste", exact: true)
+        try toucher("Reprendre à 2")
+        try toucher("Reconnaissance & alerte")
+        try constater("toucher un bloc en montre l'aperçu") { self.app.sheets.count > 0 || self.app.buttons.matching(self.contient("Revenir")).count > 1 }
+        fermerFeuille()
+        try toucher("Revenir au bloc 1")
+        try constater("on revient au bloc") { self.app.buttons.matching(self.contient("Horodater")).firstMatch.isHittable }
+        try toucher("Tout voir", exact: true)
+        _ = try commande("Schéma", exact: true)
+    }
+
+    func testPincerOuvreToutVoir() throws {
+        try demarrer(Aide.acr)
+        app.scrollViews.firstMatch.pinch(withScale: 0.4, velocity: -1)
+        try constater("rapprocher deux doigts ouvre « Tout voir »") { self.present("Schéma") }
+    }
+
+    func testLeFilMontreLaSuite() throws {
+        try demarrer(Aide.acr)
+        try toucher("Suite : Bloc 2")
+        try constater("l'aperçu montre le bloc suivant") { self.present("Rythme choquable") }
+        fermerFeuille()
+        try constater("l'aperçu se ferme, rien n'a avancé") { self.present("Vérifier conscience") && !self.present("Rythme choquable") }
+    }
+
+    func testToutVoirHorsSession() throws {
+        try ouvrir(Aide.ana)
+        try toucher("Tout voir : Liste")
+        try constater("l'aide entière s'affiche") { self.present("Schéma") }
+        try toucher("Fermer", exact: true)
+        _ = try commande("Démarrer", exact: true)
+    }
+
+    // MARK: - Exercice
+
+    func testExercice() throws {
+        try demarrer(Aide.ana, par: "Exercice")
+        try constater("la session se dit « exercice »") { self.present("répétition sans patient") }
+    }
+
+    func testExerciceGuide() throws {
+        try demarrer(Aide.ana, par: "Exercice guidé")
+        try constater("la carte du guide s'affiche") { self.present("Exercice guidé ·") }
+        let avant = try commande("Exercice guidé ·").label
+        if visible("Suivant", exact: true) != nil { try toucher("Suivant", exact: true) } else { try toucher("Passer", exact: true) }
+        try constater("le guide avance") { self.app.staticTexts.matching(self.contient("Exercice guidé ·")).firstMatch.label != avant }
+        try toucher("Quitter le guide")
+        try constater("le guide se ferme, l'exercice continue") { !self.present("Exercice guidé ·") && self.present("répétition sans patient") }
+    }
+
+    func testGarderLEcranAllume() throws {
+        try demarrer(Aide.ana)
+        let etat: () throws -> Bool = {
+            try self.toucher("Plus", exact: true)
+            let b = try self.commande("Garder l’écran allumé")
+            defer { b.tap() }
+            return b.isSelected || (b.value as? String) == "1"
+        }
+        let avant = try etat()
+        if try etat() == avant { throw echec("« Garder l'écran allumé » ne change pas d'état") }
+    }
+
+    // MARK: - Rangement
+
+    func testAccesDirect() throws {
+        try lancer()
+        try aller("Bibliothèque")
+        try menu(Aide.ana, "Retirer de l'accès direct")
+        try menu(Aide.ana, "Mettre en accès direct")
+        try aller("Accueil")
+        try constater("l'aide est en accès direct") { self.present(Aide.ana) }
+    }
+
+    func testCollections() throws {
+        let nom = "Essai collection"
+        try lancer()
+        try aller("Moi")
+        try toucher("Collections")
+        try toucher("Nouvelle collection")
+        try nommer(nom, puis: "Créer")
+        try constater("la collection est créée") { self.present(nom) }
+        try aller("Bibliothèque")
+        try menu(Aide.ana, "Collection", nom)
+        try aller("Moi")
+        try toucher(nom)
+        try constater("l'aide est dans la collection") { self.present(Aide.ana) }
+        try toucher("Collection", exact: true)
+        try toucher("Garder en tête")
+        try toucher("Collection", exact: true)
+        try toucher("Renommer")
+        try nommer(nom + " 2", puis: "Renommer")
+        try constater("la collection est renommée") { self.present(nom + " 2") }
+        try aller("Accueil")
+        try constater("elle est en tête de l'accueil") { self.present(nom + " 2") }
+        try aller("Moi")
+        try retour()
+        try balayer(nom + " 2", "Supprimer")
+        try constater("la collection est supprimée") { !self.present(nom) }
+    }
+
+    func testCategories() throws {
+        let nom = "Essai catégorie"
+        try lancer()
+        try aller("Moi")
+        try toucher("Catégories")
+        let champ = app.textFields["Nouvelle catégorie"]
+        guard champ.waitForExistence(timeout: 5) else { throw echec("le champ « Nouvelle catégorie » manque") }
+        champ.tap()
+        champ.typeText(nom)
+        try toucher("Ajouter", exact: true)
+        try constater("la catégorie est créée") { self.app.textFields.matching(NSPredicate(format: "value == %@", nom)).firstMatch.exists }
+        try aller("Bibliothèque")
+        try menu(Aide.ana, "Ranger dans", nom)
+        try constater("l'aide est sous sa catégorie") { self.present(nom) }
+        try menu(Aide.ana, "Ranger dans", "Sans catégorie")
+        try aller("Moi")
+        let rangee = app.cells.containing(NSPredicate(format: "value == %@", nom)).firstMatch
+        guard rangee.waitForExistence(timeout: 5) else { throw echec("la catégorie créée a disparu") }
+        rangee.swipeLeft()
+        try toucher("Supprimer", exact: true)
+        try toucher("Supprimer la catégorie")
+        try constater("la catégorie est supprimée") { !rangee.exists }
+    }
+
+    func testSelection() throws {
+        try lancer()
+        try aller("Bibliothèque")
+        try toucher("Sélectionner", exact: true)
+        try toucher(Aide.ana)
+        try constater("la sélection se compte") { self.present("1 sélectionné") }
+        for m in ["Ranger", "Collection", "Supprimer"] { _ = try commande(m, exact: true) }
+        try toucher("OK", exact: true)
+        try constater("la sélection se referme") { !self.present("1 sélectionné") }
+    }
+
+    func testSupprimerPuisRestaurer() throws {
+        try lancer()
+        try aller("Bibliothèque")
+        try menu(Aide.ana, "Supprimer…")
+        try toucher("Supprimer", exact: true)
+        try constater("l'aide quitte la bibliothèque") { !self.present(Aide.ana) }
+        try aller("Moi")
+        try toucher("Corbeille")
+        let e = try commande(Aide.ana)
+        _ = try commande("Vider", exact: true)
+        e.press(forDuration: 1.2)
+        _ = try commande("Supprimer définitivement")
+        try toucher("Restaurer", exact: true)
+        try constater("elle quitte la corbeille") { !self.present(Aide.ana) }
+        try aller("Bibliothèque")
+        try constater("elle est revenue") { self.present(Aide.ana) }
+    }
+
+    func testFiltresEtTri() throws {
+        try lancer()
+        try aller("Bibliothèque")
+        try toucher("Affichage", exact: true)
+        for m in ["À traiter", "A → Z", "Plus récentes", "Gérer les catégories"] { _ = try commande(m) }
+        try toucher("Protocoles", exact: true)
+        try constater("le filtre est dit") { self.present("Protocoles seulement") }
+        try toucher("Retirer les filtres")
+        try constater("tout est revenu") { self.present(Aide.acr) }
+    }
+
+    func testRecherche() throws {
+        try lancer()
+        try aller("Recherche")
+        let champ = app.searchFields.firstMatch
+        guard champ.waitForExistence(timeout: 5) else { throw echec("le champ de recherche manque") }
+        champ.tap()
+        champ.typeText("cardiaque")
+        try constater("la recherche ne garde que l'aide voulue") { self.present("1 résultat") }
+        try toucher(Aide.acr)
+        _ = try commande("Démarrer", exact: true)
+    }
+
+    // MARK: - Outils
+
+    private static let premierBloc = ["Vérifier conscience", "Alerter, appeler", "Relais du masseur", "RCP immédiate"]
+
+    private struct Echec: Error, CustomStringConvertible { let description: String }
+
+    private func echec(_ quoi: String) -> Echec {
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        a.name = "echec-" + quoi
+        a.lifetime = .keepAlways
+        add(a)
+        return Echec(description: quoi)
+    }
+
+    private func contient(_ mot: String) -> NSPredicate { NSPredicate(format: "label CONTAINS %@", mot) }
+    private func egal(_ mot: String) -> NSPredicate { NSPredicate(format: "label == %@", mot) }
+
+    private func present(_ mot: String) -> Bool {
+        app.descendants(matching: .any).matching(contient(mot)).firstMatch.exists
+    }
+
+    /// Le haut de ce qui couvre la page en bas d'une session : le système dit « touchable » ce qui est caché dessous.
+    private func basDeLaPage() -> CGFloat {
+        let bas = ["Horodater", "Ajouter 1"].compactMap { m -> CGFloat? in
+            let e = app.buttons.matching(contient(m)).firstMatch
+            return e.exists && !e.frame.isEmpty ? e.frame.minY : nil
+        }
+        return (bas.min() ?? .infinity) - 12
+    }
+
+    private func visible(_ mot: String, exact: Bool = false, dansLaPage: Bool = false) -> XCUIElement? {
+        let p = exact ? egal(mot) : contient(mot)
+        let bas = dansLaPage ? basDeLaPage() : .infinity
+        for q in [app.buttons, app.switches, app.menuItems, app.cells, app.staticTexts, app.otherElements] {
+            if let e = q.matching(p).allElementsBoundByIndex.last(where: { $0.exists && $0.isHittable && $0.frame.midY < bas }) { return e }
+        }
+        return nil
+    }
+
+    /// La commande, visible et touchable ; on fait défiler la page pour l'atteindre, dans les deux sens. Sinon : échec.
+    @discardableResult
+    private func commande(_ mot: String, exact: Bool = false, quai: Bool = false, dansLaPage: Bool = false) throws -> XCUIElement {
+        let fin = Date.now.addingTimeInterval(5)
+        repeat {
+            if let e = visible(mot, exact: exact, dansLaPage: dansLaPage) { return e }
+            Thread.sleep(forTimeInterval: 0.3)
+        } while Date.now < fin
+        if !quai {
+            for (de, a) in [(0.6, 0.3), (0.6, 0.3), (0.6, 0.3), (0.3, 0.6), (0.3, 0.6), (0.3, 0.6), (0.3, 0.6)] {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: de))
+                    .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: a)))
+                Thread.sleep(forTimeInterval: 0.6)
+                if let e = visible(mot, exact: exact, dansLaPage: dansLaPage) { return e }
+            }
+        }
+        throw echec("commande introuvable ou cachée : « \(mot) »")
+    }
+
+    private func toucher(_ mot: String, exact: Bool = false, quai: Bool = false) throws {
+        // Dans une session, ce qui n'est pas au quai se touche dans la page, au-dessus de lui.
+        let session = app.buttons.matching(contient("Horodater")).firstMatch.isHittable
+        let page = session && !quai && Self.estDansLaPage(mot)
+        try commande(mot, exact: exact, quai: quai, dansLaPage: page).tap()
+        Thread.sleep(forTimeInterval: 0.6)
+    }
+
+    /// Les commandes de la capsule et des feuilles ne sont pas « dans la page ».
+    private static func estDansLaPage(_ mot: String) -> Bool {
+        !["Ajouter", "Vu", "Terminer", "Poursuivre", "Remettre", "Retirer", "Plus", "Nouvelle revue", "Garder"].contains { mot.hasPrefix($0) }
+    }
+
+    private func amener(_ mot: String) throws { try commande(mot, dansLaPage: true) }
+
+    private func constater(_ quoi: String, delai: TimeInterval = 6, _ condition: () -> Bool) throws {
+        let fin = Date.now.addingTimeInterval(delai)
+        repeat {
+            if condition() { return }
+            Thread.sleep(forTimeInterval: 0.3)
+        } while Date.now < fin
+        throw echec("sans effet : \(quoi)")
+    }
+
+    private func coche(_ mot: String) -> Bool { app.buttons.matching(contient(mot)).firstMatch.isSelected }
+
+    /// Le grand temps de la Conduite : le texte « mm:ss » le plus haut.
+    private func temps() -> String {
+        app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+:[0-9]{2}")).allElementsBoundByIndex
+            .max { $0.frame.height < $1.frame.height }?.label ?? ""
+    }
+
+    private func lancer() throws {
+        XCUIDevice.shared.orientation = UIDevice.current.userInterfaceIdiom == .pad ? .landscapeLeft : .portrait
+        app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
+        app.launch()
+    }
+
+    private func aller(_ lieu: String) throws { try toucher(lieu, exact: true) }
+
+    private func ouvrir(_ aide: String) throws {
+        try lancer()
+        try aller("Bibliothèque")
+        try toucher(aide)
+    }
+
+    /// Une session neuve sur cette aide : celle qui serait restée d'un autre essai est d'abord terminée.
+    private func demarrer(_ aide: String, par porte: String = "Démarrer") throws {
+        try ouvrir(aide)
+        if visible("Reprendre la session") != nil || visible("Reprendre l’exercice") != nil {
+            try toucher("Reprendre l")
+            try toucher("Fin", exact: true, quai: true)
+            try terminerSiDemande()
+            try toucher("Fermer", exact: true)
+        }
+        if porte == "Démarrer" {
+            try toucher("Démarrer", exact: true)
+        } else {
+            try toucher("Exercice", exact: true)
+            try toucher(porte, exact: true)
+        }
+        let b = accueilSysteme.buttons["Autoriser"]
+        if b.waitForExistence(timeout: 2) { b.tap() }
+        guard app.buttons.matching(contient("Horodater")).firstMatch.waitForExistence(timeout: 8) else {
+            throw echec("« \(porte) » n'ouvre pas la session")
+        }
+    }
+
+    /// « Terminer » : un toucher aujourd'hui, un appui maintenu dans la PWA. Les deux passent ici ; c'est l'issue qui compte.
+    private func terminerSiDemande() throws {
+        let t = try commande("Terminer", exact: true)
+        t.press(forDuration: 1.3)
+        try constater("la session se termine") { self.present("Compte rendu") }
+    }
+
+    private func cocherPremierBloc() throws {
+        for e in Self.premierBloc where !coche(e) { try toucher(e) }
+    }
+
+    private func lancerLeCycle() throws {
+        try demarrer(Aide.acr)
+        try toucher("Conduite", quai: true)
+        try toucher("Démarrer", exact: true)
+        try constater("le cycle tourne") { self.app.buttons["Pause"].exists }
+        try toucher("Aide", exact: true)
+    }
+
+    private func menu(_ rangee: String, _ entrees: String...) throws {
+        try commande(rangee).press(forDuration: 1.2)
+        for e in entrees { try toucher(e) }
+    }
+
+    private func balayer(_ rangee: String, _ action: String) throws {
+        try commande(rangee).swipeLeft()
+        try toucher(action, exact: true)
+    }
+
+    private func nommer(_ nom: String, puis bouton: String) throws {
+        let champ = app.alerts.textFields.firstMatch
+        guard champ.waitForExistence(timeout: 5) else { throw echec("la fenêtre du nom ne s'ouvre pas") }
+        champ.tap()
+        if let v = champ.value as? String, v != "Nom" { champ.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: v.count)) }
+        champ.typeText(nom)
+        app.alerts.buttons[bouton].tap()
+    }
+
+    private func retour() throws {
+        let b = app.navigationBars.buttons.firstMatch
+        guard b.waitForExistence(timeout: 4) else { throw echec("aucun bouton de retour") }
+        b.tap()
+    }
+
+    private func fermerFeuille() {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.04)).tap()
+        Thread.sleep(forTimeInterval: 1)
+    }
+}

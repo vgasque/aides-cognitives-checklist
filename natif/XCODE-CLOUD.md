@@ -101,3 +101,10 @@ donc committé, et XcodeGen ne tourne jamais sur Xcode Cloud. Après toute modif
 `natif/Captures/` parcourt l'app dans le simulateur (iPhone et iPad, clair et sombre) et prend une image par écran.
 Le travail GitHub « App native · captures » se lance quand ce parcours change, ou à la main ; les images sortent en
 artefact. Il ne passe jamais par Xcode Cloud et ne coûte rien sur les 25 heures.
+
+## Prouver que les commandes marchent : l'essai
+
+`natif/Essais/` touche les commandes dans le simulateur (iPhone et iPad) et constate leur effet à l'écran ; il échoue quand
+l'une manque, est cachée ou ne fait rien, et quand une règle de sûreté du mode crise n'est pas tenue. Les captures, elles,
+montrent l'app et ne prouvent rien. `natif/outils/commandes.py` signale une commande du code que l'essai a oubliée.
+Un build TestFlight se lance après un essai vert. N'est pas couvert : le son, la montre, le Mac.

@@ -127,7 +127,26 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: fr.aidescognitives.app.captures
         GENERATE_INFOPLIST_FILE: YES
         TARGETED_DEVICE_FAMILY: "1,2"
+  # L'essai des commandes (`natif-essais.yml`) : chacune touchée, son effet constaté ; hors du schéma livré.
+  AidesEssais:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Essais]
+    dependencies:
+      - target: AidesCognitives
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.aidescognitives.app.essais
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
 schemes:
+  Essais:
+    build:
+      targets:
+        AidesCognitives: [test]
+        AidesEssais: [test]
+    test:
+      targets: [AidesEssais]
   Captures:
     build:
       targets:
