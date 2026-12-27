@@ -41,7 +41,7 @@ final class CapturesTests: XCTestCase {
         @discardableResult
         func toucher(_ mot: String, exact: Bool = false, page: Bool = false, attente: TimeInterval = 4) -> Bool {
             let p = NSPredicate(format: exact ? "label == %@ OR label ENDSWITH %@" : "label CONTAINS %@ OR label CONTAINS %@", mot, exact ? ", " + mot : mot.uppercased())
-            let fin = Date.now.addingTimeInterval(attente)
+            let fin = Date.now.addingTimeInterval(page ? max(attente, 15) : attente)   // une étape au bas du bloc demande plusieurs glissés
             var glisses = 0
             let bas = page ? basDeLaPage() : .infinity
             // En trois colonnes, le parcours (280 pt à gauche) cite les mêmes étapes : y toucher ouvre un aperçu.
