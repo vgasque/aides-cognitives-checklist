@@ -19,6 +19,15 @@ final class EssaisTests: XCTestCase {
         static let ana = "Anaphylaxie"
     }
 
+    // MARK: - Ouvrir une aide
+
+    func testUneAideSOuvreDepuisLaBibliotheque() throws {
+        try lancer()
+        try aller("Bibliothèque")
+        try toucher(Aide.ana)
+        try constater("toucher une aide dans la bibliothèque l'ouvre") { self.present("Tout voir : Liste") }
+    }
+
     // MARK: - Session
 
     func testUneEtapeSeCocheEtSeDecoche() throws {
@@ -389,6 +398,7 @@ final class EssaisTests: XCTestCase {
         champ.tap()
         champ.typeText(nom)
         try toucher("Ajouter", exact: true)
+        champ.typeText("\n")   // rend le clavier, qui couvre la barre d'onglets
         try constater("la catégorie est créée") { self.app.textFields.matching(NSPredicate(format: "value == %@", nom)).firstMatch.exists }
         try aller("Bibliothèque")
         try menu(Aide.ana, "Ranger dans", nom)
@@ -466,6 +476,10 @@ final class EssaisTests: XCTestCase {
         a.name = "echec-" + quoi
         a.lifetime = .keepAlways
         add(a)
+        // L'écran en mots dans le journal : le bilan se lit sans ouvrir les images.
+        let vus = app.descendants(matching: .any).matching(NSPredicate(format: "label != '' AND elementType IN %@", Self.natures.map(\.rawValue)))
+            .allElementsBoundByIndex.prefix(60).filter { $0.exists && app.frame.intersects($0.frame) }.map { "« \($0.label.prefix(60)) »" }
+        print("ESSAIS · à l'écran quand « \(quoi) » : \(vus.joined(separator: " "))")
         return Echec(description: quoi)
     }
 
@@ -486,13 +500,21 @@ final class EssaisTests: XCTestCase {
     }
 
     private func visible(_ mot: String, exact: Bool = false, dansLaPage: Bool = false) -> XCUIElement? {
-        let p = exact ? egal(mot) : contient(mot)
         let bas = dansLaPage ? basDeLaPage() : .infinity
-        for q in [app.buttons, app.switches, app.menuItems, app.cells, app.staticTexts, app.otherElements] {
-            if let e = q.matching(p).allElementsBoundByIndex.last(where: { $0.exists && $0.isHittable && $0.frame.midY < bas }) { return e }
+        // Une seule lecture de l'écran, puis l'ordre de préférence : lire chaque nature à part prenait des minutes.
+        let trouves = app.descendants(matching: .any)
+            .matching(NSCompoundPredicate(andPredicateWithSubpredicates: [
+                exact ? egal(mot) : contient(mot), NSPredicate(format: "elementType IN %@", Self.natures.map(\.rawValue))]))
+            .allElementsBoundByIndex
+        guard !trouves.isEmpty else { return nil }
+        let rangs = trouves.map { e in Self.natures.firstIndex(of: e.elementType) ?? Self.natures.count }
+        for rang in Self.natures.indices {
+            for (e, r) in zip(trouves, rangs).reversed() where r == rang && e.exists && e.frame.midY < bas && e.isHittable { return e }
         }
         return nil
     }
+
+    private static let natures: [XCUIElement.ElementType] = [.button, .switch, .menuItem, .cell, .staticText, .other]
 
     /// La commande, visible et touchable ; on fait défiler la page pour l'atteindre, dans les deux sens. Sinon : échec.
     @discardableResult
@@ -553,10 +575,11 @@ final class EssaisTests: XCTestCase {
 
     private func aller(_ lieu: String) throws { try toucher(lieu, exact: true) }
 
+    /// Par l'accueil, où l'app s'ouvre ; l'ouverture depuis la bibliothèque a son propre essai.
     private func ouvrir(_ aide: String) throws {
         try lancer()
-        try aller("Bibliothèque")
         try toucher(aide)
+        try constater("toucher « \(aide) » sur l'accueil ouvre l'aide") { self.present("Tout voir : Liste") }
     }
 
     /// Une session neuve sur cette aide : celle qui serait restée d'un autre essai est d'abord terminée.
@@ -607,7 +630,8 @@ final class EssaisTests: XCTestCase {
 
     private func balayer(_ rangee: String, _ action: String) throws {
         try commande(rangee).swipeLeft()
-        try toucher(action, exact: true)
+        Thread.sleep(forTimeInterval: 1)
+        if present(rangee) { try toucher(action, exact: true) }   // un balayage long a déjà fait l'action
     }
 
     private func nommer(_ nom: String, puis bouton: String) throws {
