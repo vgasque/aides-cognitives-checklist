@@ -21579,6 +21579,8 @@ await sec('A1504 · la relève du document ouvert : demandée à l’ouverture, 
   const g0=srv.gets;
   t('A1504 · à l’ouverture, ce document seul est demandé, et la relève est armée',g0>=1&&r0.tic,JSON.stringify({g0,r0}));
   // Un collègue annote pendant qu'on lit : la relève suivante l'apporte, dessinée, et le dit.
+  // Sous charge, un passage complet de la synchro (celui du démarrage) encore en vol l'apporterait avant elle, sans le mot : on l'attend.
+  await page.waitForFunction(()=>!Sync.running&&!(_pa&&_pa.rel),null,{timeout:15000});
   srv.rows.push({id:'an-c1',att_id:'a1504',library_id:'lib-1',owner:'u2',author:'marie.durand@chu.fr',deleted:false,updated_at:new Date().toISOString(),
     data:{t:'pen',p:0,c:'bleu',w:1,at:1,ps:[[300,300,400,320]]}});
   const r1=await page.evaluate(async()=>{document.querySelectorAll('.toast').forEach(x=>x.remove());annReleve(false);await __acCalme(600);
