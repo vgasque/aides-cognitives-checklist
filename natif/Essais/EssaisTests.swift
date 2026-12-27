@@ -534,7 +534,7 @@ final class EssaisTests: XCTestCase {
         try aller("Bibliothèque")
         try retour(a: "Collections")
         try balayer(nom + " 2", "Supprimer")
-        try constater("la collection est supprimée") { !self.present(nom) }
+        try constater("la collection est supprimée") { !self.present(nom + " 2") }
     }
 
     func testCategories() throws {
@@ -607,6 +607,12 @@ final class EssaisTests: XCTestCase {
 
     /// Les puces de la bibliothèque : chacune filtre ou trie, et le dit.
     func testFiltresEtTri() throws {
+        // Une session laissée par un autre essai peut sonner : sa bande cite l'aide, la liste non.
+        func acrListee() -> Bool {
+            app.descendants(matching: .any).matching(NSPredicate(
+                format: "label CONTAINS %@ AND NOT label BEGINSWITH 'Alarme'", Aide.acr)).allElementsBoundByIndex
+                .contains { $0.exists && $0.isHittable && !self.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Alarme'")).firstMatch.frame.contains($0.frame) }
+        }
         try lancer()
         try aller("Bibliothèque")
         let aTraiter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'À traiter'")).firstMatch
@@ -622,7 +628,7 @@ final class EssaisTests: XCTestCase {
         try toucher("A → Z")
         try toucher("Aides et protocoles")
         try toucher("Protocoles", exact: true)
-        try constater("le filtre s'applique") { !self.present(Aide.acr) }
+        try constater("le filtre s'applique") { !acrListee() }
         try toucher("Retirer les filtres")
         try constater("tout est revenu") { self.present(Aide.acr) }
         // Les puces défilent de côté : « Catégorie » est la dernière.
@@ -631,7 +637,7 @@ final class EssaisTests: XCTestCase {
             .press(forDuration: 0.05, thenDragTo: type.coordinate(withNormalizedOffset: CGVector(dx: -1, dy: 0.5)))
         try toucher("Catégorie", exact: true)
         try toucher("Sans catégorie")
-        try constater("la catégorie filtre") { !self.present(Aide.acr) }
+        try constater("la catégorie filtre") { !acrListee() }
         try constater("l'aide sans catégorie reste") { self.present(Aide.ana) }
         // La liste n'est pas vide : la puce elle-même rend toutes les catégories.
         try toucher("Sans catégorie", exact: true)
