@@ -135,7 +135,11 @@ struct SessionView: View {
                          numero: s.passageCourant.flatMap { Plan(aide).numero($0.bloc) })
                         .padding(.horizontal, 14)
                         .padding(.bottom, 6)
-                        .frame(maxWidth: 560)
+                        // En trois colonnes, le quai est sous la colonne du bloc et en prend la largeur (comme la PWA) ;
+                        // sinon une pilule de 560 pt au plus, centrée.
+                        .frame(maxWidth: troisColonnes ? .infinity : 560)
+                        .padding(.leading, troisColonnes ? 280 : 0)
+                        .padding(.trailing, troisColonnes && Conduite.disponible(aide) ? 330 : 0)
                         .frame(maxWidth: .infinity)
                         .background {
                             LinearGradient(colors: [Color.Contrat.amb.opacity(0), Color.Contrat.amb], startPoint: .top, endPoint: .center)

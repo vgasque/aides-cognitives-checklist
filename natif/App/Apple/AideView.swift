@@ -14,6 +14,9 @@ struct AideView: View {
     @State private var diagOuverte = false
     @State private var defiler: ScrollViewProxy?
     @Environment(\.dismiss) private var fermer
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var tailleH
+    #endif
     @State private var aSupprimer = false
     @State private var nouvelleTache: ElementSuivi?
     @State private var nouvelleCollection = false
@@ -161,6 +164,11 @@ struct AideView: View {
         }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
+        #if os(iOS)
+        // Sur iPad, l'entrée d'une aide prend toute la largeur : la barre latérale des lieux se masque, comme la PWA
+        // (elle serrait les trois colonnes). Sur iPhone, rien ne change.
+        .toolbar(tailleH == .regular ? .hidden : .automatic, for: .tabBar)
+        #endif
         .background(Color.Contrat.amb)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             HStack(spacing: 10) {
