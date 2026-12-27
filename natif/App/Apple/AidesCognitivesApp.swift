@@ -24,7 +24,8 @@ struct AidesCognitivesApp: App {
                 // L'autorisation des notifications se demande au lancement, hors de toute session : demandée au
                 // démarrage d'une aide, sa feuille système tombait par-dessus le mode crise ou le compte rendu (essai
                 // iPad) — règle 11, rien n'interrompt une session. Le système ne la repose plus une fois répondue.
-                .task { await Alarmes.demander() }
+                // Une fois la réponse connue, les notifications d'une session reprise sont posées.
+                .task { await Alarmes.demander(); Alarmes.reconcilier(bibliotheque) }
         }
         .onChange(of: phase) { _, p in horloge.phase(p, bibliotheque) }
         #if os(macOS)

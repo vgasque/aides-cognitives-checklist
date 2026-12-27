@@ -39,7 +39,9 @@ enum Alarmes {
             guard let aide = b.aide(id)?.avec(s0) else { continue }
             let s = s0
             for m in aide.minuteurs where m.nature == .cycle && m.secondes > 0 {
-                guard let e = s.minuteurs[m.id], e.enMarche, let r = s.restant(m.id, aide: aide, t: t), r > 1 else { continue }
+                // Aucun filtre sur le minuteur entier : dans la dernière seconde d'un cycle qui boucle, les échéances
+                // suivantes restent dues (le filtre est par échéance, à la pose).
+                guard let e = s.minuteurs[m.id], e.enMarche, let r = s.restant(m.id, aide: aide, t: t) else { continue }
                 let nom = m.court ?? Libelle.parties(m.libelle).nom
                 let titre = m.aEcheance.isEmpty ? "Fin du minuteur" : Conduite.motEcheance(m)
                 // Un cycle qui boucle : les huit prochaines échéances (le système en garde 64 par app).
@@ -86,10 +88,11 @@ enum Alarmes {
         var aRetirer: [String] = []
         for r in attente {
             // Toute notification de l'app qui n'est pas voulue part — celles d'avant ce format aussi (sans préfixe).
-            guard let v = parId[r.identifier],
-                  let prochaine = (r.trigger as? UNTimeIntervalNotificationTrigger)?.nextTriggerDate(),
-                  abs(prochaine.timeIntervalSince(v.date)) < 1.5 else { aRetirer.append(r.identifier); continue }
-            gardees.insert(r.identifier)
+            guard let v = parId[r.identifier] else { aRetirer.append(r.identifier); continue }
+            // L'heure voulue est écrite dans la notification à la pose : `nextTriggerDate()` d'un déclencheur à
+            // intervalle relu dans la file se compte depuis maintenant, il ne dit pas l'heure posée. Une heure qui a
+            // changé n'est pas retirée : `add` sous le même identifiant la remplace.
+            if let at = r.content.userInfo["at"] as? Double, abs(at - v.date.timeIntervalSince1970) < 1.5 { gardees.insert(r.identifier) }
         }
         if !aRetirer.isEmpty { centre.removePendingNotificationRequests(withIdentifiers: aRetirer) }
         for v in voulues where !gardees.contains(v.id) {
@@ -100,9 +103,12 @@ enum Alarmes {
             c.body = v.corps
             c.sound = .default
             c.interruptionLevel = .timeSensitive
+            c.userInfo = ["at": v.date.timeIntervalSince1970]
             let d = UNNotificationRequest(identifier: v.id, content: c,
                                           trigger: UNTimeIntervalNotificationTrigger(timeInterval: dans, repeats: false))
-            do { try await centre.add(d) } catch { encore = true }
+            // Refusée (pas d'autorisation, file pleine) : jamais de relance immédiate — elle tournerait sans fin. On
+            // retente au prochain changement d'un minuteur ou au retour au premier plan.
+            do { try await centre.add(d) } catch { return }
         }
     }
 
