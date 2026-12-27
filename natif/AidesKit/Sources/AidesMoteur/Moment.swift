@@ -262,4 +262,50 @@ public enum Libelle {
         if let m = t.wholeMatch(of: /(.*\S)\s*\(([^()]{2,})\)/) { return (String(m.1), String(m.2)) }
         return (t, "")
     }
+
+    /// Budgets du nom court d'office (`SHORT_TM`, `SHORT_CX`).
+    public static let budgetMinuteur = 14, budgetComplication = 20
+    private static let mots_vides: Set<String> = ["après", "avant", "de", "du", "des", "la", "le", "les", "en", "pour",
+                                                  "sur", "avec", "et", "au", "aux", "à", "par", "d", "l"]
+
+    /// `shortCut` : « Réévaluation » → « Rééval. » — coupe après la première consonne qui suit la 5ᵉ lettre.
+    static func coupe(_ w: String) -> String {
+        let c = Array(w), voyelles = Set("aeiouyàâäéèêëîïôöùûü")
+        var i = 4
+        while i < c.count - 2, voyelles.contains(Character(c[i].lowercased())) { i += 1 }
+        return String(c.prefix(i + 1)) + "."
+    }
+
+    /// `autoShort` : le nom court d'office d'un MINUTEUR, qui se distingue par son dernier mot (« Réévaluation après
+    /// adrénaline » → « Rééval. adrén. ») — pur, stable d'un rendu à l'autre (la capsule s'y fie).
+    public static func court(_ nom: String, max: Int = budgetMinuteur) -> String {
+        let plein = nom.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        var s = plein.replacing(/\s*\([^()]*\)\s*$/, with: "").trimmingCharacters(in: .whitespaces)
+        if s.isEmpty { s = plein }
+        if s.count <= max { return s }
+        var ws = s.split(separator: " ").map(String.init).enumerated().filter { i, x in
+            if i == 0 { return true }
+            var k = x.lowercased()
+            if let m = k.wholeMatch(of: /([ld])['’].*/) { k = String(m.1) }
+            return !mots_vides.contains(k)
+        }.map(\.element)
+        s = ws.joined(separator: " "); if s.count <= max { return s }
+        if ws.count > 1 {
+            for i in 0..<(ws.count - 1) where ws[i].count > 6 {
+                ws[i] = coupe(ws[i]); s = ws.joined(separator: " "); if s.count <= max { return s }
+            }
+        }
+        let l = ws.count - 1
+        if ws[l].count > 6 { ws[l] = coupe(ws[l]); s = ws.joined(separator: " "); if s.count <= max { return s } }
+        // Au-delà : le premier (la nature) et le dernier (le discriminant).
+        while ws.count > 2, ws.joined(separator: " ").count > max { ws.remove(at: 1) }
+        return ws.joined(separator: " ")
+    }
+
+    /// `autoShortHead` : une COMPLICATION se nomme par son premier mot — on retire les derniers, jamais on ne l'abrège.
+    public static func courtTete(_ nom: String, max: Int = budgetComplication) -> String {
+        var ws = nom.split(whereSeparator: \.isWhitespace).map(String.init)
+        while ws.count > 1, ws.joined(separator: " ").count > max { ws.removeLast() }
+        return ws.joined(separator: " ")
+    }
 }

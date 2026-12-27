@@ -163,8 +163,8 @@ struct SessionView: View {
             .onChange(of: s) { _, n in leGuide?.suivre(n, aide: aide); if apercu != nil && apercu?.index == nil && n.passageCourant?.bloc == apercu?.bloc { apercu = nil } }
             .sensoryFeedback(.warning, trigger: horloge.alarmes)
             .task { ActiviteEnDirect.demarrer(aideId: aide.id, titre: aide.titre) }
-            .onAppear { garderEcran(true) }
-            .onDisappear { garderEcran(false); Son.partage.arreterMetronome() }
+            .onAppear { garderEcran(true); horloge.montrer(aideId) }
+            .onDisappear { garderEcran(false); horloge.cacher(aideId); Son.partage.arreterMetronome() }
             .onChange(of: phase) { _, _ in
                 // Les notifications d'arrière-plan sont posées par l'horloge de l'app, pour toutes les sessions vives.
                 ActiviteEnDirect.mettreAJour(s, aide: aide)
@@ -378,7 +378,7 @@ struct Quai: View {
                     bibliotheque.modifier(aide) { _ = $0.ouvrirComplication(cx.cible, aide: aide, t: .now) }
                 } label: {
                     // A1103, A1259 : le nom de la complication garde son mot ; les autres touches cèdent leur largeur.
-                    touche(nomCourt(cx.court ?? cx.libelle), "bolt.fill", icone: Color.Contrat.bolt, encre: Color.Contrat.warn, large: true)
+                    touche(cx.court ?? Libelle.courtTete(nomCourt(cx.libelle)), "bolt.fill", icone: Color.Contrat.bolt, encre: Color.Contrat.warn, large: true)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Complication — \(cx.libelle)")

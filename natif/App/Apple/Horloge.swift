@@ -14,6 +14,20 @@ import AidesMoteur
 final class Horloge {
     /// Le nombre d'échéances sonnées : le retour haptique de l'écran de session le suit.
     private(set) var alarmes = 0
+
+    /// Une échéance sonnée pendant que sa session n'est pas à l'écran (`onTimerFired` → `showBanner` de la PWA). Un cycle
+    /// qui repart seul (`boucle`) n'est jamais « échu » au sens de `estEchu` (`tmIsDue`, conforme) : sans cette annonce,
+    /// on entendait la fin du cycle RCP sans voir laquelle (essai iPhone, `testLAlarmeSAnnonceHorsDeLaSession`). Un cycle
+    /// simple, lui, reste échu jusqu'à « Vu » et se dit déjà par `estEchu` : il n'est pas annoncé deux fois.
+    struct Annonce: Identifiable, Hashable { let aide: String; let minuteur: String; let t: Date; var id: String { aide + ":" + minuteur } }
+    private(set) var annonces: [Annonce] = []
+    /// Les sessions à l'écran : leurs échéances s'y voient sur place (la tuile clignote), sans annonce.
+    @ObservationIgnored private var aEcran: [String: Int] = [:]
+
+    func montrer(_ aide: String) { aEcran[aide, default: 0] += 1; retirer(aide) }
+    func cacher(_ aide: String) { if let n = aEcran[aide] { aEcran[aide] = n > 1 ? n - 1 : nil } }
+    /// La session est rouverte (« Reprendre », ou son écran paraît) : ses annonces partent.
+    func retirer(_ aide: String) { if annonces.contains(where: { $0.aide == aide }) { annonces.removeAll { $0.aide == aide } } }
     @ObservationIgnored private var prevenus: Set<String> = []
     @ObservationIgnored private var tache: Task<Void, Never>?
 
@@ -61,12 +75,28 @@ final class Horloge {
                 }
             }
             if !nouveaux.isEmpty {
+                if aEcran[aide.id] == nil {
+                    for id in nouveaux {
+                        guard let def = aide.minuteurs.first(where: { $0.id == id }) else { continue }
+                        if def.boucle {
+                            annonces.removeAll { $0.aide == aide.id && $0.minuteur == id }
+                            annonces.append(Annonce(aide: aide.id, minuteur: id, t: t))
+                        }
+                        // `announce()` de la PWA : un lecteur d'écran entend LEQUEL et SUR QUELLE aide, sans rien poser
+                        // par-dessus l'écran.
+                        let nom = def.court ?? Libelle.parties(def.libelle).nom
+                        let mot = def.aEcheance.isEmpty ? nom : nom + " — " + def.aEcheance
+                        AccessibilityNotification.Announcement("Minuteur terminé : \(mot) — \(aide.titre)").post()
+                    }
+                }
                 alarmes += 1
                 Son.partage.fin()
                 Alarme.sonner()
                 ActiviteEnDirect.mettreAJour(s, aide: aide)
             }
         }
+        // Une session terminée emporte ses annonces.
+        if annonces.contains(where: { b.sessions[$0.aide] == nil }) { annonces.removeAll { b.sessions[$0.aide] == nil } }
         // Le métronome ne bat que si son cycle tourne, dans une session encore vive.
         if let m = Son.partage.metronome,
            !b.sessions.values.contains(where: { $0.minuteurs[m.minuteur]?.enMarche == true }) {
