@@ -263,6 +263,16 @@ final class EssaisTests: XCTestCase {
         try constater("la dose est retirée") { !self.present("n° 1") }
     }
 
+    /// Le cycle qui tourne ne se replie jamais dans le « +n » : c'est le temps de la réanimation.
+    func testLeCycleResteDansLaCapsule() throws {
+        try XCTSkipIf(grandEcran, "la capsule ne porte pas de minuteur en trois colonnes")
+        try lancerLeCycle()
+        try constater("le cycle qui tourne est dans la capsule") {
+            self.app.descendants(matching: .any).matching(self.contient("Cycle RCP")).allElementsBoundByIndex
+                .contains { $0.exists && $0.frame.midY < 230 && self.app.frame.contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) }
+        }
+    }
+
     // MARK: - Conduite
 
     func testConduiteCycle() throws {
