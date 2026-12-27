@@ -51,3 +51,11 @@ ouvre la Conduite.
 la colonne Conduite porte donc « Plein écran » (seule porte de « Cartes · Frise » et de « Lecture seule », A1204) et le
 métronome (A1221). Un compteur ajouté en session se retire depuis sa carte de la Conduite (maintenir son nom), seul
 lieu où il est toujours visible.
+
+**Rectificatif (captures iPhone du nouveau dessin).** La capsule garde la session et range le reste dans l'ordre de
+`krRang` (1ᵉʳ compteur, 1ᵉʳ minuteur — celui qui tourne d'abord —, 2ᵉ compteur, 2ᵉ minuteur) ; ce qui ne tient pas, minuteur
+ou compteur, part dans le « +n » (plus de repli qui défile). Au quai, seule la complication s'étire et passe sur deux
+lignes ; « Fin », « Tout voir », « Bloc n » et « Horodater » prennent la largeur de leur mot (A1103). L'entrée d'une aide
+a son menu ⋯ (accès direct, collection, catégorie, supprimer — « Modifier » et « Exporter… » avec l'éditeur, lot 4) et
+ses critères simples n'ont plus de trait à gauche. « à relire » en bas de casse sur les tuiles. « Tout voir › Liste »
+écrit « Critique » et « Vigilance » aux teintes du contrat (`Niveau.teinte`), la montre garde celles du système.

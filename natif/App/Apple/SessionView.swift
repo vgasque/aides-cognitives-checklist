@@ -385,7 +385,7 @@ struct Quai: View {
             } label: {
                 let n = session.horodatages
                 touche(note.map { "✓ " + Self.heure($0) } ?? (n > 0 ? "Horodater · \(n)" : "Horodater"), "stopwatch",
-                       encre: Color.Contrat.ink, fond: Color.Contrat.ink.opacity(0.16), large: true)
+                       encre: Color.Contrat.ink, fond: Color.Contrat.ink.opacity(0.16))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Horodater — noter l’heure")
@@ -410,16 +410,24 @@ struct Quai: View {
     /// Une touche du quai : l'icône au-dessus du mot (12/700), 44 pt de haut au moins (règle 9).
     private func touche(_ mot: String, _ symbole: String, icone: Color? = nil, encre: Color = Color.Contrat.ink2,
                         fond: Color = .clear, large: Bool = false) -> some View {
-        VStack(spacing: 1) {
+        // A1103, A1259 : aucune touche ne coupe son mot. « Fin », « Tout voir », « Bloc n » et « Horodater » prennent la
+        // largeur de leur mot (`fixedSize`), jamais plus ; la complication prend tout le reste et passe au besoin sur
+        // deux lignes. Avant, « Horodater » s'étirait comme elle et « Tout voir » devenait « Tout… » (captures iPhone).
+        let t = VStack(spacing: 1) {
             Image(systemName: symbole).font(.system(size: 15, weight: .semibold)).foregroundStyle(icone ?? encre)
                 .accessibilityHidden(true)
             Text(mot).font(.ui(Mesure.tCap, .bold, relativeTo: .caption))
                 .foregroundStyle(encre)
-                .lineLimit(1).minimumScaleFactor(0.8)
+                .lineLimit(large ? 2 : 1).multilineTextAlignment(.center)
         }
-        .padding(.horizontal, 6)
-        .frame(minWidth: 44, maxWidth: large ? .infinity : 84, minHeight: 44)
-        .layoutPriority(large ? 1 : 0)
+        .padding(.horizontal, large ? 6 : 12)
+        return Group {
+            if large {
+                t.frame(minWidth: 44, maxWidth: .infinity, minHeight: 44)
+            } else {
+                t.fixedSize().frame(minWidth: 44, minHeight: 44)
+            }
+        }
         .background(fond, in: .capsule)
         .contentShape(.capsule)
     }

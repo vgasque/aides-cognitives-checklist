@@ -19,19 +19,19 @@ struct InstrumentsView: View {
     var body: some View {
         // Un minuteur échu et pas encore « Vu » passe en tête, toujours à l'écran : sur iPhone, l'alarme d'adrénaline
         // partait hors de l'écran à droite (essai TestFlight). Une alarme s'annonce sur place (règle 11).
-        // Puis la capsule NE DÉFILE PAS (comme `#cbTimers`) : quand tout ne tient pas, les compteurs cèdent leur place
-        // en partant de la fin (`krRang`, A970) — ils restent dans la Conduite, à un toucher du chevron.
+        // Puis la capsule NE DÉFILE PAS (comme `#cbTimers`) : quand tout ne tient pas, minuteurs et compteurs cèdent leur
+        // place dans l'ordre de `krRang` (A970) et le « +n » le dit — tout reste dans la Conduite, à un toucher du chevron.
         let alarmes = aide.minuteurs.filter { enAlarme($0) }
-        let n = aide.compteurs.count
         HStack(spacing: 6) {
             ForEach(alarmes) { m in TuileMinuteur(aide: aide, session: session, minuteur: m) }
             if seulementSession {
                 SegmentSession(debut: session.debut).frame(maxWidth: .infinity, alignment: .leading)
             } else {
             ViewThatFits(in: .horizontal) {
-                ForEach(Array(stride(from: n, through: 0, by: -1)), id: \.self) { k in rangee(compteurs: k, session: true) }
-                rangee(compteurs: 0, session: false)
-                ScrollView(.horizontal, showsIndicators: false) { rangee(compteurs: n, session: true) }
+                // La session d'abord, avec ce qui tient ; sans elle seulement si rien d'autre ne tient.
+                ForEach(variantes(session: true) + variantes(session: false), id: \.self) { v in
+                    rangee(minuteurs: v.m, compteurs: v.c, session: v.s)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -51,23 +51,47 @@ struct InstrumentsView: View {
         .shadow(color: Color.Contrat.ombre, radius: 8, y: 6)
     }
 
-    private func rangee(compteurs k: Int, session montrerSession: Bool) -> some View {
-        HStack(spacing: 6) {
+    /// Ce que la capsule montre, dans l'ordre où elle le garde (A916, A970, `krRang`) : la session toujours, puis le
+    /// premier compteur, le premier minuteur, le deuxième compteur, le deuxième minuteur… Ce qui ne tient pas part
+    /// dans le « +n ». Avant, tous les minuteurs étaient gardés : dans l'ACR, « Adrénaline — prochaine dose » chassait la
+    /// session et les deux compteurs (captures iPhone).
+    struct Variante: Hashable { let m: Int; let c: Int; let s: Bool }
+
+    private var minuteursRangés: [Minuteur] {
+        let autres = aide.minuteurs.filter { !enAlarme($0) }
+        // Celui qui tourne d'abord, puis l'ordre de l'aide.
+        return autres.filter { session.minuteurs[$0.id]?.enMarche == true } + autres.filter { session.minuteurs[$0.id]?.enMarche != true }
+    }
+
+    private func variantes(session sess: Bool) -> [Variante] {
+        let nm = minuteursRangés.count, nc = aide.compteurs.count
+        var v: [Variante] = []
+        for m in stride(from: nm, through: 0, by: -1) { for c in stride(from: nc, through: 0, by: -1) { v.append(.init(m: m, c: c, s: sess)) } }
+        func rang(_ x: Variante) -> Int {
+            (x.c >= 1 ? 32 : 0) + (x.m >= 1 ? 16 : 0) + (x.c >= 2 ? 8 : 0) + (x.m >= 2 ? 4 : 0) + min(x.c + x.m, 3)
+        }
+        return v.sorted { rang($0) != rang($1) ? rang($0) > rang($1) : ($0.m + $0.c) > ($1.m + $1.c) }
+    }
+
+    private func rangee(minuteurs km: Int, compteurs kc: Int, session montrerSession: Bool) -> some View {
+        let ms = minuteursRangés
+        let cache = (ms.count - km) + (aide.compteurs.count - kc)
+        return HStack(spacing: 6) {
             if montrerSession { SegmentSession(debut: session.debut) }
-            ForEach(aide.minuteurs.filter { !enAlarme($0) }) { m in TuileMinuteur(aide: aide, session: session, minuteur: m) }
-            ForEach(aide.compteurs.prefix(k)) { c in TuileCompteur(aide: aide, session: session, compteur: c) }
-            if k < aide.compteurs.count { plus(aide.compteurs.count - k) }
+            ForEach(ms.prefix(km)) { m in TuileMinuteur(aide: aide, session: session, minuteur: m) }
+            ForEach(aide.compteurs.prefix(kc)) { c in TuileCompteur(aide: aide, session: session, compteur: c) }
+            if cache > 0 { plus(cache) }
         }
         .fixedSize(horizontal: true, vertical: false)
     }
 
-    /// Le « +n » des compteurs qui n'ont pas trouvé place : jamais sacrifié (l'annonce ECAM de `#cbTimers`). Rien ne
-    /// quitte la capsule sans le dire ; un toucher ouvre la Conduite, où ils sont tous.
+    /// Le « +n » de ce qui n'a pas trouvé place : jamais sacrifié (l'annonce ECAM de `#cbTimers`). Rien ne quitte la
+    /// capsule sans le dire ; un toucher ouvre la Conduite, où tout est.
     @ViewBuilder private func plus(_ n: Int) -> some View {
         let t = Text("+\(n)").font(.mono(Mesure.tStepL, .bold, relativeTo: .title3)).foregroundStyle(Color.Contrat.ink)
             .padding(.horizontal, 10).frame(minWidth: 44, minHeight: 52)
             .background(Color.Contrat.ink.opacity(0.06), in: .rect(cornerRadius: Mesure.r1))
-        let dit = n == 1 ? "1 compteur de plus, dans la Conduite" : "\(n) compteurs de plus, dans la Conduite"
+        let dit = n == 1 ? "1 instrument de plus, dans la Conduite" : "\(n) instruments de plus, dans la Conduite"
         if let conduite {
             Button(action: conduite) { t }.buttonStyle(.plain).accessibilityLabel(dit)
         } else {

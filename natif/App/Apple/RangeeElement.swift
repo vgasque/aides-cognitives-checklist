@@ -82,7 +82,8 @@ struct Etat: View {
         } else if c.statut == .validee, Revision.aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes) {
             Label("À revérifier", systemImage: "exclamationmark.triangle").foregroundStyle(Color.Contrat.warn)
         } else if c.statut != .validee {
-            Text(c.statut.mot)
+            // « à relire » en bas de casse sur la tuile, comme la PWA (`dirStateHtml`) ; « Brouillon » garde sa capitale.
+            Text(c.statut == .aRelire ? "à relire" : c.statut.mot)
         }
     }
 }

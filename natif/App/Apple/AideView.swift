@@ -13,6 +13,11 @@ struct AideView: View {
     @State private var toutVoir = false
     @State private var diagOuverte = false
     @State private var defiler: ScrollViewProxy?
+    @Environment(\.dismiss) private var fermer
+    @State private var aSupprimer = false
+    @State private var nouvelleCollection = false
+    @State private var nomCollection = ""
+    @State private var refus: String?
 
     var body: some View {
         let vive = bibliotheque.session(pour: aide)
@@ -186,6 +191,33 @@ struct AideView: View {
                 }
                 .accessibilityLabel("Tout voir — Liste, Page, Schéma")
             }
+            ToolbarItem(placement: .primaryAction) {
+                // Le menu ⋯ d'avant la session (A964, A1120) : ce qu'on fait de l'aide. « Modifier » et « Exporter… »
+                // viendront avec l'éditeur (lot 4) ; « Partager » ne vaut qu'en session.
+                Menu {
+                    Button(bibliotheque.estEpingle(aide.id) ? "Retirer de l'accès direct" : "Mettre en accès direct",
+                           systemImage: bibliotheque.estEpingle(aide.id) ? "star.slash" : "star") {
+                        refus = bibliotheque.basculerEpingle(aide.id)
+                    }
+                    MenuCollections(ids: [aide.id], nouvelle: $nouvelleCollection)
+                    MenuCategories(ids: [aide.id])
+                    Divider()
+                    Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
+                } label: {
+                    Image(systemName: "ellipsis").font(.system(size: 15, weight: .bold)).foregroundStyle(Color.Contrat.ink)
+                        .frame(minWidth: 36, minHeight: 36)
+                }
+                .accessibilityLabel("Plus d'actions")
+            }
+        }
+        .modifier(ConfirmationSuppression(ids: [aide.id], presente: $aSupprimer, apres: { fermer() }))
+        .alert("Accès direct", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(refus ?? "") }
+        .alert("Nouvelle collection", isPresented: $nouvelleCollection) {
+            TextField("Nom", text: $nomCollection)
+            Button("Annuler", role: .cancel) { nomCollection = "" }
+            Button("Créer") { bibliotheque.creerCollection(nomCollection, ids: [aide.id]); nomCollection = "" }
         }
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
@@ -338,10 +370,10 @@ struct Criteres: View {
                     }
                     .padding(.vertical, 6)
                 } else {
-                    if k > 0, items[k - 1].groupe == nil { Filet().padding(.leading, 12) }
+                    if k > 0, items[k - 1].groupe == nil { Filet() }
+                    // Un critère simple est une rangée nue, comme `.crg-*` de la PWA : pas de trait à gauche (captures).
                     LigneItem(item: it)
-                        .padding(.vertical, 10).padding(.leading, 12)
-                        .overlay(alignment: .leading) { Rectangle().fill(Color.Contrat.lineStrong).frame(width: 2) }
+                        .padding(.vertical, 10)
                 }
             }
         }
