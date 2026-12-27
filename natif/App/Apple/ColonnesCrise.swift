@@ -7,7 +7,8 @@ import AidesMoteur
 /// toucher un bloc ouvre son aperçu, sans rien cocher ni déplacer le parcours (A1207).
 struct ColonneParcours: View {
     let aide: Aide
-    let session: Session
+    /// nil avant la session (l'entrée d'une aide en trois colonnes) : le plan seul, « Aperçu — se déroule après le démarrage ».
+    let session: Session?
     let toucher: (String) -> Void
 
     var body: some View {
@@ -17,7 +18,11 @@ struct ColonneParcours: View {
                 Spacer()
                 Text("\(aide.blocs.filter { Plan(aide).numero($0.id) != nil }.count)").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
             }
-            .padding(.horizontal, 18).padding(.vertical, 10)
+            .padding(.horizontal, 18).padding(.top, 10).padding(.bottom, session == nil ? 2 : 10)
+            if session == nil {
+                Text("Aperçu — se déroule après le démarrage").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                    .padding(.horizontal, 18).padding(.bottom, 8)
+            }
             ListeAide(aide: aide, plan: Plan(aide), session: session, toucher: toucher, compacte: true)
         }
         .background(Color.Contrat.amb)
@@ -67,5 +72,65 @@ struct ColonneConduite: View {
         }
         .background(Color.Contrat.amb)
         .overlay(alignment: .leading) { Rectangle().fill(Color.Contrat.line).frame(width: 1) }
+    }
+}
+
+
+/// La colonne de droite de l'entrée d'une aide en trois colonnes (PWA, `.sv-rail` avant la session) : « Prêts pour la
+/// session » — le chrono de session, qui part au démarrage, puis chaque minuteur, à lancer — et les repères posologiques.
+struct ColonnePrets: View {
+    let aide: Aide
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                entete("Prêts pour la session", aide.minuteurs.count + 1)
+                VStack(spacing: 0) {
+                    ligne("Chrono de session", "au démarrage", "00:00")
+                    ForEach(aide.minuteurs) { m in
+                        Filet()
+                        let nom = Libelle.parties(m.libelle).nom
+                        ligne(m.nature == .cycle && m.boucle ? "\(nom.isEmpty ? m.libelle : nom) · cyclique" : (nom.isEmpty ? m.libelle : nom),
+                              "à lancer", m.secondes > 0 ? mmss(Double(m.secondes)) : "00:00")
+                    }
+                }
+                .padding(.horizontal, Mesure.cardPad)
+                .carte()
+                let reperes = aide.items(role: .repere)
+                if !reperes.isEmpty {
+                    entete("Repères posologiques", reperes.count).padding(.top, 8)
+                    Lignes(items: reperes)
+                        .padding(.horizontal, Mesure.cardPad)
+                        .carte()
+                }
+            }
+            .padding(14)
+        }
+        .background(Color.Contrat.amb)
+        .overlay(alignment: .leading) { Rectangle().fill(Color.Contrat.line).frame(width: 1) }
+    }
+
+    private func entete(_ t: String, _ n: Int) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(t).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
+            Spacer()
+            Text("\(n)").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
+        }
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private func ligne(_ nom: String, _ quand: String, _ duree: String) -> some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(nom).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
+                Text(duree).font(.mono(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink2)
+            }
+            Spacer(minLength: 8)
+            Text(quand).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+        }
+        .padding(.vertical, 10)
+        .accessibilityElement(children: .combine)
     }
 }
