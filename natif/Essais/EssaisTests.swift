@@ -615,6 +615,8 @@ final class EssaisTests: XCTestCase {
         }
         try lancer()
         try aller("Bibliothèque")
+        // Sur une app neuve, l'Anaphylaxie est rangée dans « Urgences » : le filtre du bas de l'essai la veut sans catégorie.
+        try menu(Aide.ana, "Ranger dans", "Sans catégorie")
         let aTraiter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'À traiter'")).firstMatch
         guard aTraiter.waitForExistence(timeout: 5) else { throw echec("la puce « À traiter » manque") }
         aTraiter.tap()
