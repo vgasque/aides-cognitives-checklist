@@ -22,7 +22,10 @@ Une modification de la PWA ne lance ni l'un ni l'autre.
 
 ## Le budget
 
-**Hypothèse à corriger après le premier envoi : 30 minutes décomptées par envoi** (15 par archive, deux archives).
+**Mesuré sur le premier envoi réussi (27/12/2026) : environ 8 minutes** (3 min 30 pour l'archive iPhone, iPad et Watch,
+4 min 30 pour l'archive Mac). Ce sont les durées d'action rapportées à GitHub : la page d'usage d'Apple reste à relever.
+Le tableau garde exprès l'hypothèse prudente de départ, **30 minutes par envoi** : à 8 minutes, 25 heures en
+permettraient environ 180.
 
 | Rythme | Envois par mois | Heures |
 |---|---|---|
