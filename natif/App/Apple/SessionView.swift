@@ -14,12 +14,20 @@ struct SessionView: View {
     @Environment(\.dismiss) private var fermer
     @Environment(\.scenePhase) private var phase
     let aideId: String
+    /// L'exercice guidé (A467) : lancé depuis l'écran d'entrée.
+    var guide = false
     @State private var echus: Set<String> = []
     @State private var confirmerFin = false
     @State private var alarme = 0
     @State private var conduite = false
     @State private var compteRendu: Session?
+    @State private var toutVoir = false
+    @State private var apercu: Apercu?
+    @State private var leGuide: Guide?
     @AppStorage("ecranAllume") private var ecranAllume = true
+    /// La hauteur de la vue : sous 560 pt (téléphone couché, iPad mini en paysage clavier ouvert), instruments
+    /// et quai tiennent sur UNE rangée serrée, pour laisser au bloc la place de « Continuer ».
+    @State private var hauteur: CGFloat = 1000
 
     var body: some View {
         if let aide = bibliotheque.aide(aideId), let s = bibliotheque.session(pour: aide) {
@@ -42,13 +50,52 @@ struct SessionView: View {
                         .frame(maxWidth: .infinity)
                     }
                 }
-                .safeAreaInset(edge: .bottom, spacing: 0) {
+                // A1218 : rapprocher deux doigts sur le bloc ouvre « Tout voir ».
+                .simultaneousGesture(MagnifyGesture().onEnded { v in if v.magnification < 0.8 { toutVoir = true } })
+                .safeAreaInset(edge: .top, spacing: 0) {
                     VStack(spacing: 8) {
-                        InstrumentsView(aide: aide, session: s, echus: echus)
-                        Quai(aide: aide, session: s, conduite: $conduite, confirmerFin: $confirmerFin)
+                        FilView(fil: Fil(session: s, aide: aide), regarde: apercu,
+                                apercu: { apercu = $0 },
+                                ici: { apercu = nil },
+                                reprendre: { bibliotheque.modifier(aide) { _ = $0.reprendre(aide: aide, t: .now) } },
+                                toutVoir: { toutVoir = true })
+                        if let g = leGuide, let e = g.courante {
+                            CarteGuide(guide: g, consigne: g.consigne(e, s, aide), etape: e,
+                                       suivant: { leGuide?.suivant(); leGuide?.suivre(s, aide: aide) },
+                                       quitter: { leGuide = nil })
+                                .padding(.horizontal)
+                        }
                     }
-                    .padding(.bottom, 4)
+                    .padding(.bottom, 6)
+                    .background(.bar)
                 }
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    // Le quai de session est OPAQUE (A1314-A1332) : rien du bloc ne se lit à travers les touches.
+                    let quai = Quai(aide: aide, session: s, conduite: $conduite, confirmerFin: $confirmerFin, toutVoir: $toutVoir,
+                                    numero: s.passageCourant.flatMap { Plan(aide).numero($0.bloc) })
+                    Group {
+                        if hauteur < 560 {
+                            HStack(spacing: 8) {
+                                InstrumentsView(aide: aide, session: s, echus: echus)
+                                quai.frame(maxWidth: 420)
+                            }
+                        } else {
+                            VStack(spacing: 6) {
+                                InstrumentsView(aide: aide, session: s, echus: echus)
+                                quai
+                            }
+                        }
+                    }
+                    .environment(\.quaiSerre, hauteur < 700)
+                    .padding(.top, 6)
+                    .padding(.bottom, 4)
+                    .frame(maxWidth: .infinity)
+                    .background {
+                        Rectangle().fill(.background).ignoresSafeArea(edges: .bottom)
+                            .overlay(alignment: .top) { Divider() }
+                    }
+                }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hauteur = $0 }
                 .navigationTitle(aide.titre)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
@@ -61,6 +108,9 @@ struct SessionView: View {
                     Text("Le parcours, les coches et les minuteurs de cette session s’arrêtent ; son compte rendu reste lisible.")
                 }
             }
+            .sheet(item: $apercu) { a in ApercuView(aideId: aideId, apercu: a).presentationDetents([.medium, .large]) }
+            .onAppear { if guide && s.exercice && leGuide == nil { leGuide = Guide(aide); leGuide?.suivre(s, aide: aide) } }
+            .onChange(of: s) { _, n in leGuide?.suivre(n, aide: aide); if apercu != nil && apercu?.index == nil && n.passageCourant?.bloc == apercu?.bloc { apercu = nil } }
             .sensoryFeedback(.warning, trigger: alarme)
             .task { await battre(aide) }
             .onAppear { garderEcran(true) }
@@ -72,7 +122,9 @@ struct SessionView: View {
             }
             #if os(iOS)
             .fullScreenCover(isPresented: $conduite) { ConduiteView(aideId: aideId) }
+            .fullScreenCover(isPresented: $toutVoir) { ToutVoirView(aideId: aideId) }
             #else
+            .sheet(isPresented: $toutVoir) { ToutVoirView(aideId: aideId).frame(minWidth: 760, minHeight: 680) }
             .sheet(isPresented: $conduite) { ConduiteView(aideId: aideId).frame(minWidth: 760, minHeight: 680) }
             #endif
         } else if let s = compteRendu {
@@ -89,6 +141,7 @@ struct SessionView: View {
     private func terminer(_ aide: Aide) {
         let id = bibliotheque.session(pour: aide)?.id
         bibliotheque.terminer(aide)
+        leGuide = nil
         Son.partage.arreterMetronome()
         if let id { Alarmes.annuler(id) }
         ActiviteEnDirect.finir()
@@ -185,10 +238,14 @@ struct BandeauExercice: View {
 /// LE QUAI : les gestes de la session, toujours au même endroit. « Fin » demande confirmation.
 struct Quai: View {
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(\.quaiSerre) private var serre
     let aide: Aide
     let session: Session
     @Binding var conduite: Bool
     @Binding var confirmerFin: Bool
+    @Binding var toutVoir: Bool
+    /// Le numéro du bloc courant (la touche dit « Bloc n », A1208) ; nil hors du parcours.
+    let numero: Int?
     @State private var note: Date?
 
     var body: some View {
@@ -215,6 +272,8 @@ struct Quai: View {
                 if Conduite.disponible(aide) {
                     Button { conduite = true } label: { touche("Conduite", "waveform.path.ecg") }
                 }
+                Button { toutVoir = true } label: { touche(numero.map { "Bloc \($0)" } ?? "Tout voir", "list.bullet.rectangle") }
+                    .accessibilityLabel("Tout voir — l’aide entière, puis retour au bloc")
                 Button(role: .destructive) { confirmerFin = true } label: { touche("Fin", "stop.fill") }
             }
             .padding(.horizontal)
@@ -227,11 +286,11 @@ struct Quai: View {
     }
 
     private func touche(_ mot: String, _ symbole: String) -> some View {
-        VStack(spacing: 2) {
-            Image(systemName: symbole).font(.title3)
+        VStack(spacing: serre ? 0 : 2) {
+            Image(systemName: symbole).font(serre ? .body : .title3)
             Text(mot).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
         }
-        .frame(maxWidth: .infinity, minHeight: 52)
+        .frame(maxWidth: .infinity, minHeight: serre ? 44 : 52)
         .padding(.horizontal, 4)
         .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 18))
     }
@@ -533,4 +592,9 @@ struct BandeReperes: View {
             .background(.background.secondary, in: .rect(cornerRadius: 16))
         }
     }
+}
+
+extension EnvironmentValues {
+    /// Quai et instruments serrés quand la hauteur manque (paysage) : cibles à 44 pt, jamais moins (règle 9).
+    @Entry var quaiSerre: Bool = false
 }

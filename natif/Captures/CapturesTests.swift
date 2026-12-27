@@ -93,7 +93,9 @@ final class CapturesTests: XCTestCase {
         toucher("Continuer", exact: true)
         image("anaphylaxie-decision")
         toucher("Bronchospasme")
-        if !app.staticTexts["Bronchospasme réfractaire"].exists { toucher("Bronchospasme") }
+        // La touche ouvre un menu ; l'entrée du menu ouvre la complication.
+        Thread.sleep(forTimeInterval: 1)
+        toucher("Bronchospasme")
         image("anaphylaxie-complication")
         finirSession("anaphylaxie")
 
@@ -110,6 +112,13 @@ final class CapturesTests: XCTestCase {
         image("acr-decision")
         toucher("Oui — choquable")
         image("acr-choquable")
+        toucher("Tout voir —")
+        for vue in ["Liste", "Page", "Schéma"] {
+            toucher(vue, exact: true)
+            image("acr-tout-voir-\(vue == "Schéma" ? "schema" : vue.lowercased())")
+        }
+        toucher("Liste", exact: true, attente: 2)
+        toucher("Revenir au bloc", attente: 2)
         toucher("Choc immédiat")
         toucher("Conduite")
         image("acr-conduite")

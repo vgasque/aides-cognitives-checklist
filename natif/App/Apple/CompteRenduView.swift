@@ -94,7 +94,9 @@ struct PageCompteRendu: View {
             } else {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(Array(r.etapes.enumerated()), id: \.offset) { _, e in
-                        Text("\(Text(e.bloc + " — ").foregroundStyle(.secondary))\(Text(Markdown.attribue(e.texte)))").font(.callout)
+                        // « faire :: attendu » se lit « faire → attendu » (stepCR) : jamais le séparateur brut.
+                        let cr = Etape.challengeReponse(e.texte)
+                        Text("\(Text(e.bloc + " — ").foregroundStyle(.secondary))\(Text(Markdown.attribue(cr.challenge)))\(Text(cr.reponse.map { " → " + $0 } ?? "").foregroundStyle(.secondary))").font(.callout)
                     }
                 }
             }
@@ -125,28 +127,8 @@ struct PageCompteRendu: View {
 /// Le compte rendu en PDF, page A4 : la même vue, rendue en vectoriel et découpée en pages.
 @MainActor
 enum PDFCompteRendu {
+    @MainActor
     static func ecrire(_ r: CompteRendu) -> URL? {
-        let page = CGSize(width: 595, height: 842), marge: CGFloat = 40
-        let largeur = page.width - 2 * marge, hauteurUtile = page.height - 2 * marge
-        let rendu = ImageRenderer(content: PageCompteRendu(r: r, papier: true).frame(width: largeur).environment(\.colorScheme, .light))
-        let nom = (r.exercice ? "exercice" : "compte-rendu") + "-" + r.debut.formatted(.iso8601.year().month().day())
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(nom + ".pdf")
-        var boite = CGRect(origin: .zero, size: page)
-        guard let ctx = CGContext(url as CFURL, mediaBox: &boite, nil) else { return nil }
-        rendu.render { taille, dessiner in
-            let pages = max(1, Int((taille.height / hauteurUtile).rounded(.up)))
-            for k in 0..<pages {
-                ctx.beginPDFPage(nil)
-                ctx.saveGState()
-                ctx.clip(to: CGRect(x: marge, y: marge, width: largeur, height: hauteurUtile))
-                // Repère PDF : origine en bas à gauche. On place la tranche k de la vue dans la zone utile.
-                ctx.translateBy(x: marge, y: marge + hauteurUtile - taille.height + CGFloat(k) * hauteurUtile)
-                dessiner(ctx)
-                ctx.restoreGState()
-                ctx.endPDFPage()
-            }
-        }
-        ctx.closePDF()
-        return url
+        PDFPapier.ecrire(PageCompteRendu(r: r, papier: true), nom: (r.exercice ? "exercice" : "compte-rendu") + "-" + r.debut.formatted(.iso8601.year().month().day()))
     }
 }

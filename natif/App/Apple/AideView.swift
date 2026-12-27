@@ -7,6 +7,8 @@ struct AideView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide
     @State private var enSession = false
+    @State private var guide = false
+    @State private var toutVoir = false
 
     var body: some View {
         List {
@@ -44,10 +46,18 @@ struct AideView: View {
                     }
                     .buttonStyle(.glassProminent)
                     if vive == nil {
-                        // A963 : une porte « ▲ Exercice » — le choix démarre, aucun état armé.
-                        Button {
-                            _ = bibliotheque.demarrer(aide, exercice: true)
-                            enSession = true
+                        // A963 : une porte « ▲ Exercice » — le choix démarre, aucun état armé ; l'exercice guidé (A467) à côté.
+                        Menu {
+                            Button("Exercice", systemImage: "graduationcap") {
+                                _ = bibliotheque.demarrer(aide, exercice: true)
+                                guide = false
+                                enSession = true
+                            }
+                            Button("Exercice guidé", systemImage: "hand.point.up.left") {
+                                _ = bibliotheque.demarrer(aide, exercice: true)
+                                guide = true
+                                enSession = true
+                            }
                         } label: {
                             Label("Exercice", systemImage: "graduationcap.fill")
                                 .font(.title3.weight(.semibold))
@@ -81,6 +91,9 @@ struct AideView: View {
             liste("Repères posologiques", .repere)
             liste("Diagnostics différentiels", .differentiel)
 
+            Section {
+                Button { toutVoir = true } label: { Label("Tout voir : Liste · Page · Schéma", systemImage: "list.bullet.rectangle") }
+            }
             Section("Prise en charge") {
                 ForEach(aide.blocs.filter { $0.nature != .revue }) { b in
                     Label {
@@ -102,9 +115,11 @@ struct AideView: View {
         #if os(iOS)
         .listStyle(.insetGrouped)
         .navigationBarTitleDisplayMode(.inline)
-        .fullScreenCover(isPresented: $enSession) { SessionView(aideId: aide.id) }
+        .fullScreenCover(isPresented: $enSession) { SessionView(aideId: aide.id, guide: guide) }
+        .fullScreenCover(isPresented: $toutVoir) { ToutVoirView(aideId: aide.id) }
         #else
-        .sheet(isPresented: $enSession) { SessionView(aideId: aide.id).frame(minWidth: 720, minHeight: 640) }
+        .sheet(isPresented: $enSession) { SessionView(aideId: aide.id, guide: guide).frame(minWidth: 720, minHeight: 640) }
+        .sheet(isPresented: $toutVoir) { ToutVoirView(aideId: aide.id).frame(minWidth: 760, minHeight: 680) }
         #endif
     }
 
