@@ -203,6 +203,11 @@ struct TuileMinuteur: View {
         VStack(alignment: .leading, spacing: 2) {
             if echu {
                 etiquetteSeg("△ " + (minuteur.aEcheance.isEmpty ? nom : minuteur.aEcheance), Color.Contrat.crit)
+            } else if etat.enMarche, ouvrir != nil {
+                // Dans la capsule, le nom seul (`#cbTimers` : « CYCLE RCP 01:58 », 96 px) : « 2 · Cycle RCP dans »
+                // chassait le compteur « Chocs délivrés » dans le « +n » (essai iPhone, ACR). Le n° de cycle et « dans »
+                // restent dans la Conduite.
+                etiquetteSeg(nom, Color.Contrat.ink, max: 96)
             } else if etat.enMarche {
                 Text((etat.cycles > 0 ? "\(etat.cycles + 1) · " : "") + nom + (minuteur.nature == .cycle ? " dans" : ""))
                     .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink)
@@ -232,7 +237,7 @@ struct TuileMinuteur: View {
                 }
             }
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 10).padding(.vertical, 5)
         .frame(minWidth: 96, maxWidth: .infinity, minHeight: 52, alignment: .leading)
         .background(fond(etat, echu), in: .rect(cornerRadius: Mesure.r1))
         .overlay {
