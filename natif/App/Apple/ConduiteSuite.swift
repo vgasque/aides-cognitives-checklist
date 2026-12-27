@@ -92,7 +92,7 @@ struct ConduiteSuite: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(nom).font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink)
                 if !j.jalon.texte.isEmpty {
-                    Text("→ " + j.jalon.texte).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                    Text(Markdown.attribue("→ " + j.jalon.texte)).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                 }
             }
             Spacer(minLength: 8)

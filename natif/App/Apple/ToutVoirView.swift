@@ -95,6 +95,9 @@ struct ListeAide: View {
     let plan: Plan
     let session: Session?
     let toucher: (String) -> Void
+    /// La colonne « Parcours » du mode crise large (`#railTk`) : les noms des blocs et leurs branches, sans les étapes
+    /// dépliées ni la pastille « Ici » (le numéro peint en bleu suffit) — dans 280 pt, « Reconnaissance » se coupait.
+    var compacte = false
     @State private var eclaire: String?
 
     var body: some View {
@@ -166,11 +169,16 @@ struct ListeAide: View {
                 NumeroBloc(numero: numero, decision: b.nature == .decision, ici: ici)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
-                        Text(b.titre.isEmpty ? (b.nature == .decision ? "Décision" : "Étapes") : b.titre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline))
-                        if ici { EtatPastille(mot: "Ici", symbole: "location.fill", couleur: Color.Contrat.act) }
+                        Text(b.titre.isEmpty ? (b.nature == .decision ? "Décision" : "Étapes") : b.titre)
+                            .font(.ui(compacte ? Mesure.tBody : Mesure.tItem, .bold, relativeTo: .headline))
+                            .accessibilityValue(ici ? "ici" : "")
+                        if compacte { if fait && !ici { Image(systemName: "checkmark").foregroundStyle(Color.Contrat.ok).accessibilityLabel("Fait") } }
+                        else if ici { EtatPastille(mot: "Ici", symbole: "location.fill", couleur: Color.Contrat.act) }
                         else if fait { EtatPastille(mot: "Fait", symbole: "checkmark", couleur: Color.Contrat.ok) }
                     }
-                    if b.nature == .decision {
+                    if compacte {
+                        EmptyView()
+                    } else if b.nature == .decision {
                         if let q = b.question, !q.isEmpty { Text(Markdown.attribue(q)).font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2) }
                     } else {
                         ForEach(aide.items(du: b).filter { $0.revue == nil }) { it in

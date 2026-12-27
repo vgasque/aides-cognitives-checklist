@@ -89,8 +89,19 @@ struct SessionView: View {
                     // puis le fil du parcours et le compte des étapes.
                     VStack(spacing: 8) {
                         enTete(aide, s)
-                        InstrumentsView(aide: aide, session: s, conduite: Conduite.disponible(aide) && !troisColonnes ? { conduite = true } : nil,
-                                        seulementSession: troisColonnes && Conduite.disponible(aide))
+                        if troisColonnes && Conduite.disponible(aide) {
+                            // En trois colonnes, la capsule n'est qu'une petite carte SESSION (minuteurs et compteurs sont
+                            // dans la colonne) ; le fil n'y est pas, la colonne Parcours le dit déjà (A1206). Reste le compte.
+                            HStack(alignment: .bottom) {
+                                InstrumentsView(aide: aide, session: s, conduite: nil, seulementSession: true)
+                                    .fixedSize()
+                                Spacer()
+                                Text(compteEtapes(aide, s)).font(.ui(Mesure.tMeta, .semibold)).monospacedDigit()
+                                    .foregroundStyle(Color.Contrat.ink2)
+                            }
+                            .padding(.horizontal, 14)
+                        } else {
+                        InstrumentsView(aide: aide, session: s, conduite: Conduite.disponible(aide) ? { conduite = true } : nil)
                             .padding(.horizontal, 14)
                         FilView(fil: Fil(session: s, aide: aide), regarde: apercu,
                                 compte: compteEtapes(aide, s),
@@ -99,6 +110,7 @@ struct SessionView: View {
                                 reprendre: { bibliotheque.modifier(aide) { _ = $0.reprendre(aide: aide, t: .now) } },
                                 toutVoir: { toutVoir = true })
                             .padding(.horizontal, 18)
+                        }
                         if let g = leGuide, let e = g.courante {
                             CarteGuide(guide: g, consigne: g.consigne(e, s, aide), etape: e,
                                        suivant: { leGuide?.suivant(); leGuide?.suivre(s, aide: aide) },
@@ -142,7 +154,11 @@ struct SessionView: View {
                     .presentationDetents([.height(360)])
                     .presentationDragIndicator(.hidden)
             }
-            .sheet(item: $apercu) { a in ApercuView(aideId: aideId, apercu: a).presentationDetents([.medium, .large]) }
+            .sheet(item: $apercu) { a in
+                // Sur iPad, la feuille prend la hauteur de son bloc (`.form` ajusté) : haute et presque vide sinon.
+                ApercuView(aideId: aideId, apercu: a).presentationDetents([.medium, .large])
+                    .presentationSizing(.form.fitted(horizontal: false, vertical: true))
+            }
             .onAppear { if guide && s.exercice && leGuide == nil { leGuide = Guide(aide); leGuide?.suivre(s, aide: aide) } }
             .onChange(of: s) { _, n in leGuide?.suivre(n, aide: aide); if apercu != nil && apercu?.index == nil && n.passageCourant?.bloc == apercu?.bloc { apercu = nil } }
             .sensoryFeedback(.warning, trigger: horloge.alarmes)

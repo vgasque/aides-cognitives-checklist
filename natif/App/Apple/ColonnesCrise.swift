@@ -18,7 +18,7 @@ struct ColonneParcours: View {
                 Text("\(aide.blocs.filter { Plan(aide).numero($0.id) != nil }.count)").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
             }
             .padding(.horizontal, 18).padding(.vertical, 10)
-            ListeAide(aide: aide, plan: Plan(aide), session: session, toucher: toucher)
+            ListeAide(aide: aide, plan: Plan(aide), session: session, toucher: toucher, compacte: true)
         }
         .background(Color.Contrat.amb)
         .overlay(alignment: .trailing) { Rectangle().fill(Color.Contrat.line).frame(width: 1) }
@@ -45,17 +45,19 @@ struct ColonneConduite: View {
                         if let cy = Conduite.cycle(aide), let bpm = cy.metronome {
                             BoutonMetronome(minuteur: cy.id, bpm: bpm, actif: session.minuteurs[cy.id]?.enMarche == true)
                         }
-                        Button("Plein écran", systemImage: "arrow.up.left.and.arrow.down.right", action: pleinEcran)
-                            .buttonStyle(.pwaContour).controlSize(.small)
+                        Button(action: pleinEcran) {
+                            Label("Plein écran", systemImage: "arrow.up.left.and.arrow.down.right")
+                                .lineLimit(1).fixedSize().padding(.horizontal, 4)
+                        }
+                        .buttonStyle(.pwaContour).controlSize(.small)
                     }
                     .padding(.horizontal, 4)
                     if let cy = Conduite.cycle(aide) {
                         CarteCycle(aide: aide, session: session, minuteur: cy, maintenant: ctx.date)
                     }
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 10)], spacing: 10) {
-                        ForEach(aide.compteurs) { c in
-                            RangeeGeste(aide: aide, session: session, compteur: c, maintenant: ctx.date)
-                        }
+                    // Un geste par ligne, pleine largeur (`.gst` de la colonne) : en grille, « CHOCS DÉLIVRÉS » se coupait.
+                    ForEach(aide.compteurs) { c in
+                        RangeeGeste(aide: aide, session: session, compteur: c, maintenant: ctx.date, enLigne: true)
                     }
                     JournalConduite(aide: aide, session: session)
                     ConduiteSuite(aide: aide, session: session)
