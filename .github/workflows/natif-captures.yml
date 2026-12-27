@@ -1,11 +1,11 @@
 name: App native · captures
 
-# Des images de l'app, prises dans le simulateur : iPhone et iPad, en clair et en sombre. Seulement quand le parcours
-# change ou à la main : les Mac de GitHub servent d'abord à compiler (natif.yml).
+# Des images de l'app, prises dans le simulateur : iPhone et iPad, en clair et en sombre. Une fois par
+# version prête, avec les essais : l'étiquette « version prête » posée sur la PR (natif-essais.yml).
 
 on:
   pull_request:
-    paths: ['natif/Captures/**', '.github/workflows/natif-captures.yml']
+    types: [labeled]
   workflow_dispatch:
 
 permissions:
@@ -18,6 +18,7 @@ concurrency:
 jobs:
   captures:
     name: Captures · ${{ matrix.appareil }}
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'version prête'
     runs-on: xcode-27
     timeout-minutes: 60
     strategy:

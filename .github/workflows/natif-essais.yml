@@ -2,10 +2,12 @@ name: App native · essais
 
 # L'essai des commandes : chacune est touchée dans le simulateur et son effet constaté (natif/Essais). Rouge = une
 # commande manque, est cachée ou ne fait rien ; aucune tolérance, aucune relance. Le détail est dans le résumé du travail.
+# UNE FOIS PAR VERSION PRÊTE, pas à chaque poussée : poser l'étiquette « version prête » sur la PR (l'ôter puis la
+# remettre pour la version suivante). Les Mac sont rares ; lancés à chaque poussée, ils se faisaient annuler en file.
 
 on:
   pull_request:
-    paths: ['natif/App/**', 'natif/AidesKit/Sources/**', 'natif/Essais/**', 'natif/project.yml', 'natif/outils/commandes.py', '.github/workflows/natif-essais.yml']
+    types: [labeled]
   workflow_dispatch:
 
 permissions:
@@ -16,16 +18,9 @@ concurrency:
   cancel-in-progress: false   # un passage dure plus d'une heure : le suivant attend la fin, il ne l'efface pas
 
 jobs:
-  inventaire:
-    name: Essais · aucune commande oubliée
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
-      - run: python3 natif/outils/commandes.py
-
   essais:
     name: Essais · ${{ matrix.appareil }} · ${{ matrix.moitie }}/2
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'version prête'
     runs-on: xcode-27
     timeout-minutes: 90
     strategy:

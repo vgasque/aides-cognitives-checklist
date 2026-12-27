@@ -99,7 +99,7 @@ donc committé, et XcodeGen ne tourne jamais sur Xcode Cloud. Après toute modif
 ## Voir l'app sans Mac : les captures
 
 `natif/Captures/` parcourt l'app dans le simulateur (iPhone et iPad, clair et sombre) et prend une image par écran.
-Le travail GitHub « App native · captures » se lance quand ce parcours change, ou à la main ; les images sortent en
+Le travail GitHub « App native · captures » se lance quand on pose l'étiquette « version prête » sur la PR, comme les essais ; les images sortent en
 artefact. Il ne passe jamais par Xcode Cloud et ne coûte rien sur les 25 heures.
 
 ## Prouver que les commandes marchent : l'essai
