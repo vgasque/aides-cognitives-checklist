@@ -14,6 +14,15 @@ struct RacineView: View {
     enum Onglet: Hashable { case accueil, bibliotheque, suivi, moi }
 
     var body: some View {
+        // Hors du mode crise (entrée d'une aide, Bibliothèque, Suivi, Moi), une alarme d'une session qui court
+        // s'annonce sur place, en haut, quel que soit l'écran : seul l'accueil la disait (essai iPhone — le cycle RCP
+        // arrivait à échéance sur l'entrée de l'ACR sans un mot). Règle 11 : c'est l'écran de crise qui n'est jamais
+        // interrompu ; ici on n'y est pas, et la bande ne bloque rien. Elle POUSSE la page, au-dessus des onglets : posée
+        // en `safeAreaInset` sur la TabView, elle recouvrait « Sélectionner » et le titre de la Bibliothèque (essai iPhone).
+        VStack(spacing: 0) {
+        TimelineView(.periodic(from: .now, by: 1)) { ctx in
+            BandeAlarmes(maintenant: ctx.date) { reprendre = $0 }
+        }
         TabView(selection: $onglet) {
             Tab("Accueil", systemImage: "house", value: .accueil) { AccueilView() }
             Tab("Bibliothèque", systemImage: "books.vertical", value: .bibliotheque) { BibliothequeView() }
@@ -21,14 +30,6 @@ struct RacineView: View {
             Tab("Moi", systemImage: "person.crop.circle", value: .moi) { MoiView() }
         }
         .tabViewStyle(.sidebarAdaptable)
-        // Hors du mode crise (entrée d'une aide, Bibliothèque, Suivi, Moi), une alarme d'une session qui court
-        // s'annonce sur place, en haut, quel que soit l'écran : seul l'accueil la disait (essai iPhone — le cycle RCP
-        // arrivait à échéance sur l'entrée de l'ACR sans un mot). Règle 11 : c'est l'écran de crise qui n'est jamais
-        // interrompu ; ici on n'y est pas, et la bande ne bloque rien.
-        .safeAreaInset(edge: .top, spacing: 0) {
-            TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                BandeAlarmes(maintenant: ctx.date) { reprendre = $0 }
-            }
         }
         #if os(iOS)
         .fullScreenCover(item: Binding(get: { reprendre.map(IdAide.init) }, set: { reprendre = $0?.id })) { SessionView(aideId: $0.id) }
@@ -66,7 +67,7 @@ struct BandeAlarmes: View {
                             Text("Reprendre").font(.ui(Mesure.tBody, .heavy))
                         }
                         .foregroundStyle(Color.Contrat.onPrimary)
-                        .padding(.horizontal, 14).frame(minHeight: 52)
+                        .padding(.horizontal, 14).padding(.vertical, 8).frame(minHeight: 52)
                         .background(Color.Contrat.crit, in: .rect(cornerRadius: Mesure.r3))
                     }
                     .buttonStyle(.plain)
