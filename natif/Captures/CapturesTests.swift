@@ -44,9 +44,11 @@ final class CapturesTests: XCTestCase {
             let fin = Date.now.addingTimeInterval(attente)
             var glisses = 0
             let bas = page ? basDeLaPage() : .infinity
+            // En trois colonnes, le parcours (280 pt à gauche) cite les mêmes étapes : y toucher ouvre un aperçu.
+            let gauche: CGFloat = page && tablette ? 280 : 0
             repeat {
                 for q in [app.buttons, app.cells, app.staticTexts] {
-                    if let e = q.matching(p).allElementsBoundByIndex.last(where: { $0.exists && $0.isHittable && $0.frame.midY < bas }) {
+                    if let e = q.matching(p).allElementsBoundByIndex.last(where: { $0.exists && $0.isHittable && $0.frame.midY < bas && $0.frame.midX > gauche }) {
                         e.tap()
                         return true
                     }
