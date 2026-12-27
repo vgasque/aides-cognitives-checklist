@@ -636,7 +636,7 @@ final class EssaisTests: XCTestCase {
     /// « Terminer » : un toucher aujourd'hui, un appui maintenu dans la PWA. Les deux passent ici ; c'est l'issue qui compte.
     private func terminerSiDemande() throws {
         let t = try commande("Terminer", exact: true)
-        t.press(forDuration: 1.3)
+        t.press(forDuration: 2)   // 1,2 s à tenir dans la version réparée
         try constater("la session se termine") { self.present("Compte rendu") }
     }
 
