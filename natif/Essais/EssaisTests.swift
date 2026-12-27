@@ -300,10 +300,11 @@ final class EssaisTests: XCTestCase {
         try demarrer(Aide.ana)
         try ouvrirConduite()
         try toucher("Noter — Adrénaline")
-        try constater("la dose est au journal") { self.present("n° 1") }
+        try constater("la dose est au journal et au compte") { self.present("n° 1") && !self.app.staticTexts["0"].exists }
         try amener("Adrénaline IM", exact: true).press(forDuration: 1.2)
         try entree("Retirer 1")
-        try constater("la dose est retirée") { !self.present("n° 1") }
+        // Comme dans la PWA : le compte redescend, l'heure notée reste au journal.
+        try constater("la dose est retirée du compte") { self.app.staticTexts["0"].exists }
     }
 
     /// Un minuteur et un compteur ajoutés pour cette session seulement, puis retirés.
@@ -356,9 +357,11 @@ final class EssaisTests: XCTestCase {
         try toucher("Cartes", exact: true)
         try constater("les cartes reviennent") { self.present("Noter — Chocs") }
         try toucher("Lecture seule")
-        try constater("les gestes sont inertes") { !self.app.buttons.matching(self.contient("Noter — Chocs")).firstMatch.isEnabled }
+        // La colonne reste dans l'arbre derrière le plein écran : le bouton de devant est le dernier.
+        let noter = { self.app.buttons.matching(self.contient("Noter — Chocs")).allElementsBoundByIndex.last }
+        try constater("les gestes sont inertes") { noter()?.isEnabled == false }
         try toucher("Lecture seule")
-        try constater("les gestes répondent de nouveau") { self.app.buttons.matching(self.contient("Noter — Chocs")).firstMatch.isEnabled }
+        try constater("les gestes répondent de nouveau") { noter()?.isEnabled == true }
     }
 
     // MARK: - Tout voir
@@ -449,12 +452,14 @@ final class EssaisTests: XCTestCase {
 
     func testExerciceGuide() throws {
         try demarrer(Aide.ana, par: "Exercice guidé")
-        try constater("la carte du guide s'affiche") { self.present("Exercice guidé ·") }
+        // La carte traverse les trois colonnes de l'iPad : son titre est à gauche, là où `present` ne regarde pas.
+        let carte = app.descendants(matching: .any).matching(contient("Exercice guidé ·")).firstMatch
+        try constater("la carte du guide s'affiche") { carte.exists }
         let avant = try commande("Exercice guidé ·").label
         if visible("Suivant", exact: true) != nil { try toucher("Suivant", exact: true) } else { try toucher("Passer", exact: true) }
         try constater("le guide avance") { self.app.staticTexts.matching(self.contient("Exercice guidé ·")).firstMatch.label != avant }
         try toucher("Quitter le guide")
-        try constater("le guide se ferme, l'exercice continue") { !self.present("Exercice guidé ·") && self.present("répétition sans patient") }
+        try constater("le guide se ferme, l'exercice continue") { !carte.exists && self.present("répétition sans patient") }
     }
 
     func testGarderLEcranAllume() throws {
