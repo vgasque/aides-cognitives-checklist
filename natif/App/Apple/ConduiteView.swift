@@ -196,11 +196,14 @@ struct RangeeGeste: View {
                 .contentTransition(.numericText())
             VStack(alignment: .leading, spacing: 4) {
                 Text(parts.nom.isEmpty ? "Compteur" : parts.nom).font(.headline)
-                HStack(spacing: 8) {
-                    if let e = etat {
-                        PastilleMoment(etiquette: Etiquette(mot: e.mot, registre: e.pret ? .moment : .neutre, enAttente: !e.pret))
-                    }
-                    ligne.font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                // La pastille et la ligne restent chacune sur une ligne : côte à côte si elles tiennent, sinon l'une sous l'autre.
+                let pastille = etat.map { e in
+                    PastilleMoment(etiquette: Etiquette(mot: e.mot, registre: e.pret ? .moment : .neutre, enAttente: !e.pret)).fixedSize()
+                }
+                let texte = ligne.font(.subheadline.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { pastille; texte.fixedSize() }
+                    VStack(alignment: .leading, spacing: 4) { pastille; texte.minimumScaleFactor(0.8) }
                 }
             }
             Spacer(minLength: 0)
