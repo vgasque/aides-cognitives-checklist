@@ -1,5 +1,6 @@
 import SwiftUI
 import CoreText
+import AidesModele
 #if canImport(UIKit)
 import UIKit
 #elseif canImport(AppKit)
@@ -128,4 +129,17 @@ struct BoutonPWA: ButtonStyle {
 extension ButtonStyle where Self == BoutonPWA {
     static var pwaPlein: BoutonPWA { BoutonPWA(plein: true) }
     static var pwaContour: BoutonPWA { BoutonPWA(plein: false) }
+}
+
+
+extension Niveau {
+    /// La teinte du contrat pour un registre (règle 8) — celle du bloc en session : `--crit`, `--warn`. Le
+    /// `couleur` de `Registre.swift` (rouge et orange du système) ne sert plus qu'à la montre, qui n'a pas le contrat.
+    var teinte: Color {
+        switch self {
+        case .critique: Color.Contrat.crit
+        case .vigilance: Color.Contrat.warn
+        case .ordinaire: Color.Contrat.ink
+        }
+    }
 }

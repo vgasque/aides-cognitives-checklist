@@ -175,7 +175,7 @@ struct ListeAide: View {
                     } else {
                         ForEach(aide.items(du: b).filter { $0.revue == nil }) { it in
                             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                if it.niveau != .ordinaire { Text(it.niveau == .critique ? "CRITIQUE" : "VIGILANCE").font(.ui(Mesure.tCap, .heavy, relativeTo: .caption2)).foregroundStyle(it.niveau.couleur) }
+                                if it.niveau != .ordinaire { Text(it.niveau == .critique ? "CRITIQUE" : "VIGILANCE").font(.ui(Mesure.tCap, .heavy, relativeTo: .caption2)).foregroundStyle(it.niveau.teinte) }
                                 Text(Markdown.attribue(it.faire)).font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline))
                             }
                         }
@@ -586,7 +586,7 @@ struct NoeudSchema: View {
             case .etape(let n, let niv):
                 Text(l.premiere ? "\(n). \(l.texte)" : l.texte)
                     .fontWeight(niv == .ordinaire ? .regular : .bold)
-                    .foregroundStyle(niv == .ordinaire ? Color.Contrat.ink : niv.couleur)
+                    .foregroundStyle(niv == .ordinaire ? Color.Contrat.ink : niv.teinte)
                     .padding(.leading, l.premiere ? 0 : 10)
             case .suite:
                 Text(l.texte).foregroundStyle(Color.Contrat.ink2)
