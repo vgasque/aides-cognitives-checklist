@@ -168,7 +168,7 @@ final class EssaisTests: XCTestCase {
         Thread.sleep(forTimeInterval: 3)
         if lu() != pause { throw echec("un toucher ne met pas le minuteur en pause") }
         try commande(tuile, quai: true).press(forDuration: 1.2)
-        try toucher("Remettre à zéro")
+        try entree("Remettre à zéro")
         try constater("le minuteur est revenu au départ") { lu() == depart }
     }
 
@@ -206,7 +206,7 @@ final class EssaisTests: XCTestCase {
         try constater("la dose est au journal") { self.present("n° 1") }
         try toucher("Aide", exact: true)
         try commande("Adrénaline IM (dose)", quai: true).press(forDuration: 1.2)
-        try toucher("Retirer 1")
+        try entree("Retirer 1")
         try toucher("Conduite", quai: true)
         try constater("la dose est retirée") { !self.present("n° 1") }
     }
@@ -291,6 +291,9 @@ final class EssaisTests: XCTestCase {
         try toucher("Réduire", exact: true)
         try toucher("Largeur", exact: true)
         try constater("« Largeur » revient à l'échelle ajustée") { self.echelle() == zoom }
+        // Le même geste que `testPincerOuvreToutVoir`, là où il ne fait que zoomer : il dit si l'essai sait pincer.
+        app.pinch(withScale: 2, velocity: 1)
+        try constater("écarter deux doigts agrandit le Schéma") { self.echelle() != zoom }
         try toucher("Liste", exact: true)
         try toucher("Reprendre à 2")
         try toucher("Reconnaissance & alerte")
