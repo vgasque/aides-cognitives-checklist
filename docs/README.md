@@ -1080,6 +1080,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1526 | `lot-v6-64-8.md` | L'extrait d'un protocole est la ligne qui répond le mieux ; un média de case ne laisse que sa légende à la recherche |
 | A1527 | `lot-v6-64-8.md` | Un collage ne perd rien : Google Docs, cases fusionnées, listes, exposants, barré, liens |
 | A1528 | `lot-v6-65.md` | Un tableau de plus de 12 colonnes le dit au collage, à l'import, dans la relecture et dans la grille ; la borne reste à 12 |
+| A1538 | `lot-v6-65-1.md` | « Aller à ce bloc » depuis l'aperçu d'une complication entre comme la touche ⚡ : `peekEstCx`, `cxEnter`, donc « Reprendre » ; une suite du bloc en cours reste une avancée |
 | A1231 | `lot-v6-30-1.md` | Le fondu d'entrée du minuteur armé dans la capsule tient à une réécriture de la capsule : `_capFresh` tombe à `animationstart` (mouvement réduit : à la pose) ; le témoin joue la course à chaque passe |
 | A1230 | `lot-v6-29-2.md` | « RACS — pouls repris », réponse de l'analyse du rythme de l'ACR d'exemple, et `haltTo` vers ce bloc ; Page : « Sur RACS · Cycle RCP » au lieu d'« Autre entrée » ; `.options` à trois réponses en une colonne ; `.pf-brief` à trois réponses espacé ; `.gd-tip.serre` |
 | A1229 | `lot-v6-30.md` | « Éléments suivis » : la liste de la veille devient une page de « Veille et IA », rangée par état (À régler en tête, Pas de veille repliée), avec une recherche et « Sélectionner » qui passe plusieurs éléments en Automatique ou en Pas de veille (amende A945) |

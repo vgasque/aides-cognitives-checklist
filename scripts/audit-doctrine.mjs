@@ -19615,6 +19615,29 @@ await sec('A1206-A1209 · le fil, l’aperçu, la touche « Bloc n »', async 
     return o;});
   t('A1209 · en « Tout voir », toucher une cellule d’un bloc jamais atteint le montre sans avancer',c.cell&&c.montre,JSON.stringify(c));
   t('A1209 · … « Aller à ce bloc » le fait entrer dans le parcours et ferme l’aperçu',c.go&&c.avance,JSON.stringify(c));
+  /* A1538 : une complication jointe par son aperçu garde l'ancre, donc « Reprendre », et ramène au passage interrompu —
+     dans les deux vues ; la suite ordinaire ci-dessus n'en pose pas. */
+  const ord=await page.evaluate(()=>!(Runtime.cxBack||{})[state.navSeq[state.navSeq.length-1]]);
+  t('A1538 · une suite ordinaire jointe par son aperçu ne pose aucune ancre de retour',ord,String(ord));
+  for(const vue of ['static','overview']){
+    /* chaque vue sur une page neuve : l'aide d'exemple n'a qu'une complication, et un bloc déjà atteint ne s'« ouvre » plus */
+    const pc=await br.newPage({viewport:{width:390,height:844}});
+    pc.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await pc.goto(`http://localhost:${port}/index.html`);await amorce(pc);
+    await ouvrirFiche(pc,/Arrêt cardiaque/);await demarrerSession(pc);await calme(pc,300);
+    const d=await pc.evaluate(async vue=>{const o={},f=state.fiche;
+      if((state.readMode==='static')!==(vue==='static')){document.getElementById('allBtn').click();await __acCalme(500);}
+      const x=(f.excursions||[]).map(e=>e.target).find(i=>peekPeutAller(i));o.cible=x;if(!x)return o;
+      const de=state.nav[state.nav.length-1];peekOpen(x);await __acCalme(500);
+      const g=document.querySelector('[data-pkgo]');if(g)g.click();await __acCalme(600);
+      const an=(Runtime.cxBack||{})[state.navSeq[state.navSeq.length-1]];
+      o.entre=state.nav[state.nav.length-1]===x&&!state.peek;o.ancre=!!an&&an.id===de;
+      o.bouton=[...document.querySelectorAll('button')].some(b=>/Reprendre/.test(b.textContent+(b.getAttribute('aria-label')||''))&&b.offsetParent);
+      cxResume(f,de);await __acCalme(500);o.retour=state.nav[state.nav.length-1]===de;
+      return o;},vue);
+    t(`A1538 · ${vue==='static'?'« Tout voir »':'« Un bloc »'} : une complication jointe par son aperçu offre « Reprendre » et ramène au bloc interrompu`,
+      d.entre&&d.ancre&&d.bouton&&d.retour,JSON.stringify(d));
+    await pc.close();}
   await page.close();
 });
 /* A1213-A1215 (lot v6.27.2) — la bande du fil sur tablette, les deux gestes de la maquette, la Page au téléphone. */
