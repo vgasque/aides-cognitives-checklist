@@ -45,6 +45,7 @@ struct SessionView: View {
                 ScrollViewReader { defiler in
                     ScrollView {
                         VStack(alignment: .leading, spacing: 12) {
+                            Color.clear.frame(height: 0).id("haut")
                             if s.exercice { BandeauExercice() }
                             if s.dansUneComplication { bandeauComplication(aide) }
                             if let bloc = s.blocCourant(aide) {
@@ -76,6 +77,12 @@ struct SessionView: View {
                             .onEnded { _ in pinceFait = false })
                     }
                     .background(Color.Contrat.amb)
+                    // Un bloc neuf (« Continuer », une complication ouverte, « Reprendre ») s'affiche par son haut : le
+                    // défilement du bloc d'avant restait, et « EN COURS · Bloc 2 » ou le bandeau « Complication » passait
+                    // sous le fil (captures iPhone). Ce n'est pas un défilement pendant le bloc (règle 11) : c'est l'arrivée.
+                    .onChange(of: "\(s.chemin.count)|\(s.passageCourant?.bloc ?? "")|\(s.retours.count)") { _, _ in
+                        defiler.scrollTo("haut", anchor: .top)
+                    }
                 }
                 if troisColonnes && Conduite.disponible(aide) {
                     ColonneConduite(aide: aide, session: s, pleinEcran: { conduite = true })
