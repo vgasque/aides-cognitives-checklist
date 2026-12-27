@@ -21,6 +21,7 @@ struct SessionView: View {
     @State private var conduite = false
     @State private var compteRendu: Session?
     @State private var toutVoir = false
+    @State private var pinceFait = false
     @State private var apercu: Apercu?
     @State private var leGuide: Guide?
     @State private var nommer = false
@@ -52,7 +53,13 @@ struct SessionView: View {
                     }
                 }
                 // A1218 : rapprocher deux doigts sur le bloc ouvre « Tout voir ».
-                .simultaneousGesture(MagnifyGesture().onEnded { v in if v.magnification < 0.8 { toutVoir = true } })
+                // Le seuil se lit PENDANT le geste : dans un ScrollView, le défilement peut annuler le pincer avant sa fin, et
+                // `onEnded` ne venait jamais (essai sur iPhone et iPad). Un pincer ne bascule qu'une fois.
+                .simultaneousGesture(MagnifyGesture()
+                    .onChanged { v in
+                        if v.magnification < 0.8 && !pinceFait { pinceFait = true; toutVoir = true }
+                    }
+                    .onEnded { _ in pinceFait = false })
                 .safeAreaInset(edge: .top, spacing: 0) {
                     VStack(spacing: 8) {
                         FilView(fil: Fil(session: s, aide: aide), regarde: apercu,

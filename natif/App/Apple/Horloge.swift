@@ -44,7 +44,10 @@ final class Horloge {
     private func battre(_ b: Bibliotheque) {
         let t = Date.now
         for id in b.sessions.keys.sorted() {
-            guard let aide = b.aide(id) else { continue }
+            guard let aide = b.aide(id), let vive = b.session(pour: aide) else { continue }
+            // Rien ne tourne : rien à faire avancer, et aucun passage par `modifier` (la boucle bat quatre fois par seconde
+            // et l'essai a vu le fil principal saturé sur un simulateur lent).
+            guard vive.minuteurs.values.contains(where: { $0.enMarche }) else { continue }
             var nouveaux: [String] = []
             b.modifier(aide) { nouveaux = $0.avancer(aide: aide, t: t) }
             guard let s = b.session(pour: aide) else { continue }

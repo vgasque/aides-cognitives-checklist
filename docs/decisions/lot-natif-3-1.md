@@ -40,3 +40,8 @@ ne répare que le second ; aucune mise en page n'est refaite.
 
 **Vérifié.** `swift test` (AidesKit, Linux) : fin d'algorithme, ce qui reste ouvert, fichier illisible gardé,
 exemples rangés, écriture évitée. L'interface (SwiftUI) ne se compile que sur Xcode : à vérifier sur appareil.
+
+**Complément (essai automatisé sur simulateur, 27/12/2026).** Trois réparations de plus :
+- **Le pincer vers « Tout voir »** : son seuil (< 0,8) se lit pendant le geste. Dans un `ScrollView`, le défilement annulait le pincer avant sa fin, si bien que `onEnded` ne venait jamais. Le geste ne bascule qu'une fois par pincer.
+- **Le menu d'une tuile de minuteur** (« Remettre à zéro », reprise) est posé hors de la `TimelineView`. Seul le temps se redessine au rythme de l'horloge ; avant, le menu était refait quatre fois par seconde et se refermait aussitôt ouvert.
+- **L'horloge ne passe plus par `modifier`** pour une session dont aucun minuteur ne tourne. L'essai avait vu le fil principal saturé sur un simulateur lent.
