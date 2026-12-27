@@ -30,12 +30,25 @@ struct ColonneParcours: View {
 struct ColonneConduite: View {
     let aide: Aide
     let session: Session
+    /// « Plein écran » (A1204) : la seule porte des vues « Cartes · Frise » et de « Lecture seule » en trois colonnes,
+    /// où la capsule n'a plus de chevron.
+    let pleinEcran: () -> Void
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.5)) { ctx in
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Conduite").font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink).padding(.horizontal, 4)
+                    // La tête de la colonne porte le métronome (A1221) et « Plein écran » (A1204).
+                    HStack(spacing: 8) {
+                        Text("Conduite").font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink)
+                        Spacer(minLength: 0)
+                        if let cy = Conduite.cycle(aide), let bpm = cy.metronome {
+                            BoutonMetronome(minuteur: cy.id, bpm: bpm, actif: session.minuteurs[cy.id]?.enMarche == true)
+                        }
+                        Button("Plein écran", systemImage: "arrow.up.left.and.arrow.down.right", action: pleinEcran)
+                            .buttonStyle(.pwaContour).controlSize(.small)
+                    }
+                    .padding(.horizontal, 4)
                     if let cy = Conduite.cycle(aide) {
                         CarteCycle(aide: aide, session: session, minuteur: cy, maintenant: ctx.date)
                     }

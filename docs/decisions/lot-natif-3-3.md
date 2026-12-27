@@ -46,3 +46,8 @@ suivants.
 sans rien qui le dise. Comme `#cbTimers` : le nom d'une tuile est borné (140 pt pour un minuteur, 110 pour un compteur,
 `BorneLargeur`) et passe sur deux lignes ; un compteur qui ne tient pas laisse un « +n » qui n'est jamais sacrifié et
 ouvre la Conduite.
+
+**Rectificatif (relecture des essais, trois colonnes).** En trois colonnes la capsule n'a plus de chevron : la tête de
+la colonne Conduite porte donc « Plein écran » (seule porte de « Cartes · Frise » et de « Lecture seule », A1204) et le
+métronome (A1221). Un compteur ajouté en session se retire depuis sa carte de la Conduite (maintenir son nom), seul
+lieu où il est toujours visible.
