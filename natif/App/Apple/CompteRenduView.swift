@@ -18,6 +18,10 @@ struct CompteRenduView: View {
                 .frame(maxWidth: .infinity)
         }
         .navigationTitle(r.exercice ? "Compte rendu d’exercice" : "Compte rendu")
+        #if os(iOS)
+        // Le titre au centre, comme le contenu (en grand titre il restait collé au bord gauche sur iPad).
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 if let pdf {
