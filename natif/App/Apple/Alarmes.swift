@@ -1,6 +1,10 @@
 import Foundation
 import SwiftUI
 import UserNotifications
+import os
+#if os(iOS)
+import UIKit
+#endif
 import AidesBibliotheque
 import AidesModele
 import AidesMoteur
@@ -24,7 +28,10 @@ import AidesMoteur
 @Observable
 final class EtatAlarmes {
     static let partage = EtatAlarmes()
-    enum Probleme: Equatable { case refusees, echec }
+    /// `refusees` : refusées par l'utilisateur. `sansReponse` : la demande d'autorisation est restée sans réponse
+    /// (`.notDetermined`) — rien ne sonnera tant qu'elle ne l'a pas eue. `reessai` : le système a refusé une pose, les
+    /// reprises tournent ; dit DÈS le premier refus (essai : 44 s sans un mot, cycle en marche). `echec` : reprises épuisées.
+    enum Probleme: Equatable { case refusees, sansReponse, reessai, echec }
     var probleme: Probleme?
 }
 
@@ -34,9 +41,7 @@ struct NoticeAlarmes: View {
     let session: Session
     var body: some View {
         if let p = EtatAlarmes.partage.probleme, session.minuteurs.values.contains(where: { $0.enMarche }) {
-            Text(p == .refusees
-                 ? "△ Notifications désactivées : app fermée, les minuteurs ne sonneront pas. Réglages › Notifications."
-                 : "△ Les alarmes n’ont pas pu être posées : app fermée, les minuteurs pourraient ne pas sonner.")
+            Text(Self.mot(p))
                 .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
                 .foregroundStyle(Color.Contrat.warn)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -46,8 +51,21 @@ struct NoticeAlarmes: View {
     }
 }
 
+extension NoticeAlarmes {
+    static func mot(_ p: EtatAlarmes.Probleme) -> String {
+        switch p {
+        case .refusees: "△ Notifications désactivées : app fermée, les minuteurs ne sonneront pas. Réglages › Notifications."
+        case .sansReponse: "△ Notifications pas encore autorisées : app fermée, les minuteurs ne sonneront pas. Répondez à la demande, ou Réglages › Notifications."
+        case .reessai: "△ Alarmes pas encore posées, nouvel essai en cours : app fermée, les minuteurs pourraient ne pas sonner."
+        case .echec: "△ Les alarmes n’ont pas pu être posées : app fermée, les minuteurs pourraient ne pas sonner."
+        }
+    }
+}
+
 @MainActor
 enum Alarmes {
+    /// Chaque refus de pose est écrit au journal du système, avec son message, pour qu'on le lise dans les essais.
+    private static let journal = Logger(subsystem: "fr.aides-cognitives", category: "alarmes")
     /// Préfixe de toute notification de minuteur posée par l'app.
     private static let prefixe = "ac|"
     private static let delegue = Delegue()
@@ -103,6 +121,7 @@ enum Alarmes {
     static func reconcilier(_ b: Bibliotheque) {
         if enCours { encore = true; return }
         enCours = true
+        eveil(true)
         Task { @MainActor in
             var ok = true
             repeat {
@@ -112,6 +131,31 @@ enum Alarmes {
             enCours = false
             apres(ok, b)
         }
+    }
+
+    /// Au passage en arrière-plan : une passe TOUT DE SUITE, même si une reprise attendait — iOS suspend l'app dans les
+    /// secondes qui suivent, et une reprise endormie (`Task.sleep`) ne tournerait plus.
+    static func enArrierePlan(_ b: Bibliotheque) {
+        if repriseTache != nil { repriseTache?.cancel(); repriseTache = nil }
+        reconcilier(b)
+    }
+
+    #if os(iOS)
+    private static var tacheFond: UIBackgroundTaskIdentifier = .invalid
+    #endif
+    /// Tient l'app éveillée tant qu'une passe ou une reprise est en cours : quittée entre-temps, iOS la suspendrait et
+    /// les reprises ne tourneraient plus — c'est justement le cas à couvrir (l'appareil posé juste après le départ).
+    private static func eveil(_ veut: Bool) {
+        #if os(iOS)
+        if veut, tacheFond == .invalid {
+            tacheFond = UIApplication.shared.beginBackgroundTask(withName: "alarmes") {
+                MainActor.assumeIsolated { eveil(false) }
+            }
+        } else if !veut, tacheFond != .invalid {
+            UIApplication.shared.endBackgroundTask(tacheFond)
+            tacheFond = .invalid
+        }
+        #endif
     }
 
     /// Au lancement : une seconde passe quelques secondes plus tard — juste après un redémarrage, le système peut rendre
@@ -127,27 +171,36 @@ enum Alarmes {
     private static func apres(_ ok: Bool, _ b: Bibliotheque) {
         Task { @MainActor in
             let statut = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
-            if statut == .denied {
-                // Refusées par l'utilisateur : aucune reprise n'y changera rien ; l'écran le dit.
-                repriseTache?.cancel(); reprise = 0
-                EtatAlarmes.partage.probleme = voulues(b, t: .now).isEmpty ? nil : .refusees
+            let rienAPoser = voulues(b, t: .now).isEmpty
+            if statut == .denied || statut == .notDetermined {
+                // Refusées, ou demande restée sans réponse : aucune reprise n'y changera rien ; l'écran le dit. Le retour
+                // au premier plan (réponse donnée, Réglages) relance une passe.
+                repriseTache?.cancel(); repriseTache = nil; reprise = 0
+                EtatAlarmes.partage.probleme = rienAPoser ? nil : (statut == .denied ? .refusees : .sansReponse)
+                if statut == .notDetermined && !rienAPoser { journal.notice("alarmes : autorisation sans réponse") }
+                eveil(false)
                 return
             }
             if ok {
-                repriseTache?.cancel(); reprise = 0
+                repriseTache?.cancel(); repriseTache = nil; reprise = 0
                 EtatAlarmes.partage.probleme = nil
+                eveil(false)
                 return
             }
             guard reprise < reprises.count else {
                 EtatAlarmes.partage.probleme = .echec
+                journal.error("alarmes : reprises épuisées")
+                eveil(false)
                 return
             }
+            // L'ambre dès le premier refus, tant que la pose n'a pas réussi.
+            EtatAlarmes.partage.probleme = .reessai
             let attente = reprises[reprise]
             reprise += 1
             repriseTache?.cancel()
             repriseTache = Task { @MainActor in
                 try? await Task.sleep(for: .seconds(attente))
-                if !Task.isCancelled { reconcilier(b) }
+                if !Task.isCancelled { repriseTache = nil; reconcilier(b) }
             }
         }
     }
@@ -183,7 +236,10 @@ enum Alarmes {
                                           trigger: UNTimeIntervalNotificationTrigger(timeInterval: dans, repeats: false))
             // Refusée (pas d'autorisation, file pleine) : jamais de relance immédiate — elle tournerait sans fin. On
             // retente au prochain changement d'un minuteur ou au retour au premier plan.
-            do { try await centre.add(d) } catch { return false }
+            do { try await centre.add(d) } catch {
+                journal.error("alarmes : pose refusée (\(v.id, privacy: .public)) : \(error.localizedDescription, privacy: .public)")
+                return false
+            }
         }
         return true
     }
