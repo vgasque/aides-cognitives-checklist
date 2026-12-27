@@ -25,7 +25,7 @@ final class EssaisTests: XCTestCase {
         try lancer()
         try aller("Bibliothèque")
         try toucher(Aide.ana)
-        try constater("toucher une aide dans la bibliothèque l'ouvre") { self.present("Tout voir : Liste") }
+        try constater("toucher une aide dans la bibliothèque l'ouvre") { self.aideOuverte }
     }
 
     // MARK: - Session
@@ -559,6 +559,9 @@ final class EssaisTests: XCTestCase {
         throw echec("sans effet : \(quoi)")
     }
 
+    /// Le haut de l'écran d'une aide : « Tout voir », plus bas, n'existe pas tant qu'on n'a pas défilé.
+    private var aideOuverte: Bool { present("Quand l'utiliser") }
+
     private func coche(_ mot: String) -> Bool { app.buttons.matching(contient(mot)).firstMatch.isSelected }
 
     /// Le grand temps de la Conduite : le texte « mm:ss » le plus haut.
@@ -579,7 +582,7 @@ final class EssaisTests: XCTestCase {
     private func ouvrir(_ aide: String) throws {
         try lancer()
         try toucher(aide)
-        try constater("toucher « \(aide) » sur l'accueil ouvre l'aide") { self.present("Tout voir : Liste") }
+        try constater("toucher « \(aide) » sur l'accueil ouvre l'aide") { self.aideOuverte }
     }
 
     /// Une session neuve sur cette aide : celle qui serait restée d'un autre essai est d'abord terminée.

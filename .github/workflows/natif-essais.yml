@@ -25,13 +25,14 @@ jobs:
       - run: python3 natif/outils/commandes.py
 
   essais:
-    name: Essais · ${{ matrix.appareil }}
+    name: Essais · ${{ matrix.appareil }} · ${{ matrix.moitie }}/2
     runs-on: xcode-27
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         appareil: [iPhone, iPad]
+        moitie: [1, 2]   # deux machines par appareil : les essais attendent de vraies échéances de minuteur
         include:
           - { appareil: iPhone, modele: '^iPhone \d+ Pro$' }
           - { appareil: iPad, modele: '^iPad Pro 13' }
@@ -50,8 +51,9 @@ jobs:
         working-directory: natif
         run: |
           set -o pipefail
+          LESQUELS=$(grep -oE 'func test[A-Za-z]+' Essais/EssaisTests.swift | awk -v m=${{ matrix.moitie }} 'NR % 2 == m % 2 {print "-only-testing:AidesEssais/EssaisTests/" $2}')
           xcodebuild test -project AidesCognitives.xcodeproj -scheme Essais -destination "id=$SIM" \
-            -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/Essais.xcresult" \
+            -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/Essais.xcresult" $LESQUELS \
             CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
             | tee "$RUNNER_TEMP/essais.log" | grep -E "error:|ESSAIS · |\*\* |Test Case .*(passed|failed|skipped)"
       - name: Le bilan, en clair
@@ -66,4 +68,4 @@ jobs:
           mkdir -p images; xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Essais.xcresult" --output-path images || true
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
         if: failure()
-        with: { name: 'essais-${{ matrix.appareil }}', path: images }
+        with: { name: 'essais-${{ matrix.appareil }}-${{ matrix.moitie }}', path: images }
