@@ -271,7 +271,7 @@ final class EssaisTests: XCTestCase {
         if temps() != pause { throw echec("« Pause » n'arrête pas le cycle") }
         try toucher("Relancer", exact: true)
         try constater("« Relancer » relance le cycle") { self.temps() != pause }
-        try toucher("✓ Analyse du rythme")
+        try toucher("Analyse du rythme", exact: true)
         try constater("le cycle 2 commence") { self.present("Cycle 2") }
 
         let racs = try commande("RACS", exact: true)
