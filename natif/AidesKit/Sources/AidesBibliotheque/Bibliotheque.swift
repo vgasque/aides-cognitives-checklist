@@ -36,6 +36,7 @@ public final class Bibliotheque {
         self.dossier = base
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         charger()
+        chargerVersions()
         purgerCorbeille()
     }
 
@@ -318,6 +319,99 @@ public final class Bibliotheque {
         historique.insert(s, at: 0)
         if historique.count > Self.historiqueMax { historique.removeLast(historique.count - Self.historiqueMax) }
         enregistrerSessions(); enregistrerHistorique()
+    }
+
+    // MARK: - Édition (lot natif 4)
+
+    /// Écrire une aide publiée par l'éditeur (`persist`) : elle remplace celle du même identifiant, ou s'ajoute.
+    public func enregistrer(_ aide: Aide) {
+        if let i = aides.firstIndex(where: { $0.id == aide.id }) { aides[i] = aide } else { aides.append(aide) }
+        enregistrerAides()
+    }
+
+    /// Une version précédente (A661, A1004) : l'état d'une aide gardé sur cet appareil, avec son origine.
+    public struct Version: Sendable, Hashable, Identifiable {
+        public enum Origine: String, Sendable { case edition = "edit", synchro = "sync", restauration = "rest" }
+        public var id: String
+        public var aide: String
+        public var date: Double
+        public var origine: Origine?
+        public var donnees: JSON
+        /// `versOrigine` : d'où vient la ligne, en mots ; rien quand on ne le sait pas (on n'invente pas une origine).
+        public func origineTexte(partagee: Bool) -> String {
+            switch origine {
+            case .edition: "avant modification"
+            case .synchro: partagee ? "remplacée par un coéquipier ou un autre appareil" : "remplacée par un autre appareil"
+            case .restauration: "avant restauration"
+            case nil: ""
+            }
+        }
+    }
+    /// `BACKUP_MAX` : cinq versions par élément, les plus anciennes partent.
+    public static let versionsMax = 5
+    public private(set) var versions: [Version] = []
+
+    /// Les versions d'une aide, la plus récente en tête.
+    public func versions(de id: String) -> [Version] {
+        versions.filter { $0.aide == id }.sorted { $0.date > $1.date }
+    }
+
+    /// `versPoser` : garder l'état d'avant une séance de modification, sauf s'il est déjà la dernière version gardée.
+    public func garderVersion(_ aide: Aide, origine: Version.Origine = .edition) {
+        let j = aide.json
+        if let der = versions(de: aide.id).first, der.donnees == j { return }
+        versions.append(Version(id: Identifiant.nouveau("bk"), aide: aide.id, date: Self.maintenant, origine: origine, donnees: j))
+        let memes = versions.filter { $0.aide == aide.id }.sorted { $0.date < $1.date }
+        if memes.count > Self.versionsMax {
+            let jetees = Set(memes.prefix(memes.count - Self.versionsMax).map(\.id))
+            versions.removeAll { jetees.contains($0.id) }
+        }
+        enregistrerVersions()
+    }
+
+    /// Restaurer une version : l'état actuel est gardé à son tour (« avant restauration »), la version repasse par la
+    /// migration (règle 5) et devient l'aide. Rend l'aide restaurée.
+    @discardableResult
+    public func restaurer(version v: Version) -> Aide? {
+        guard var d = v.donnees.objet else { return nil }
+        d["id"] = .string(v.aide)
+        if let cur = aide(v.aide) { garderVersion(cur, origine: .restauration) }
+        var a = Migration.aide(.object(d))
+        a.commun.modifieLe = Self.maintenant
+        enregistrer(a)
+        return a
+    }
+
+    /// « Dupliquer » (`dupToPerso`) : une copie sous un identifiant neuf, titrée « (copie) », en brouillon, dans Perso
+    /// quand on n'est pas éditeur de sa bibliothèque — sans compte, la bibliothèque est gardée. Rend la copie.
+    @discardableResult
+    public func dupliquer(_ id: String) -> Aide? {
+        guard let src = aide(id) else { return nil }
+        guard var o = src.json.objet else { return nil }
+        o["id"] = .string(Identifiant.nouveau("f"))
+        o["title"] = .string(src.commun.titre + " (copie)")
+        o["status"] = .string(Statut.brouillon.rawValue)
+        o["order"] = .number(Self.maintenant)
+        o["updatedAt"] = .number(Self.maintenant)
+        o["deletedAt"] = .null
+        let a = Migration.aide(.object(o))
+        enregistrer(a)
+        return a
+    }
+
+    private func enregistrerVersions() {
+        ecrire(.array(versions.map { v in
+            var o: [String: JSON] = ["bid": .string(v.id), "ficheId": .string(v.aide), "at": .number(v.date), "data": v.donnees]
+            if let s = v.origine { o["src"] = .string(s.rawValue) }
+            return .object(o)
+        }), "versions.json")
+    }
+
+    private func chargerVersions() {
+        versions = (lire("versions.json")?.tableau ?? []).compactMap { x in
+            guard let id = x["bid"].chaine, let f = x["ficheId"].chaine, GardeFous.idSur(f), x["data"].objet != nil else { return nil }
+            return Version(id: id, aide: f, date: x["at"].nombre ?? 0, origine: x["src"].chaine.flatMap(Version.Origine.init), donnees: x["data"])
+        }
     }
 
     // MARK: - Écriture commune
