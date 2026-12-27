@@ -788,7 +788,10 @@ final class EssaisTests: XCTestCase {
     /// Le quai : la bande de « Horodater ». Le parcours, à gauche, cite les mêmes complications.
     private func cadreDuQuai() -> CGRect {
         let touches = app.buttons.matching(contient("Horodater")).firstMatch
-        return touches.exists && !touches.frame.isEmpty ? touches.frame.insetBy(dx: -10_000, dy: -20) : .infinite
+        guard touches.exists, !touches.frame.isEmpty else { return .infinite }
+        // En trois colonnes, la fin du parcours descend à la hauteur du quai : sa rangée était touchée à la place.
+        let gauche = grandEcran && app.frame.width >= 1000 ? Self.largeurParcours : 0
+        return CGRect(x: gauche, y: touches.frame.minY - 20, width: 10_000, height: touches.frame.height + 40)
     }
 
     private func visible(_ mot: String, exact: Bool = false, quai: Bool = false, dansLaPage: Bool = false) -> XCUIElement? {
