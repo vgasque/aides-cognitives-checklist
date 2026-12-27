@@ -177,6 +177,7 @@ struct ChampRecherche: View {
 /// seule, la pastille porte le nom de la catégorie.
 struct TuileElement: View {
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(Horloge.self) private var horloge
     let element: Element
 
     var body: some View {
@@ -194,9 +195,8 @@ struct TuileElement: View {
             // ce mot on entendait une alarme sur l'accueil sans savoir laquelle (essai TestFlight). Sur la tuile, jamais en
             // bandeau (A908) ; un glyphe et un mot, jamais la couleur seule (règle 8).
             if case .aide(let a) = element, let s = bibliotheque.session(pour: a) {
-                let echus = a.minuteurs.filter { s.estEchu($0.id, aide: a) && !(s.minuteurs[$0.id]?.vu ?? false) }
-                ForEach(echus) { m in
-                    Text("△ " + (m.aEcheance.isEmpty ? (m.court ?? Libelle.parties(m.libelle).nom) + " · échu" : m.aEcheance))
+                ForEach(AlarmesHorsSession.lignes(bibliotheque, horloge, aide: a.id), id: \.id) { l in
+                    Text(l.mot)
                         .font(.ui(Mesure.tBody, .heavy, relativeTo: .subheadline))
                         .foregroundStyle(Color.Contrat.crit)
                         .lineLimit(2).multilineTextAlignment(.leading)

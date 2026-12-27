@@ -44,23 +44,21 @@ private struct IdAide: Identifiable { let id: String }
 /// « Reprendre » qui rouvre la session. Rien quand rien ne sonne.
 struct BandeAlarmes: View {
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(Horloge.self) private var horloge
     let maintenant: Date
     let reprendre: (String) -> Void
 
     var body: some View {
-        let echus: [(Aide, Minuteur)] = bibliotheque.aides.flatMap { a -> [(Aide, Minuteur)] in
-            guard let s = bibliotheque.session(pour: a) else { return [] }
-            let aide = a.avec(s)
-            return aide.minuteurs.filter { s.estEchu($0.id, aide: aide) && !(s.minuteurs[$0.id]?.vu ?? false) }.map { (aide, $0) }
-        }
+        let echus = AlarmesHorsSession.lignes(bibliotheque, horloge)
         if !echus.isEmpty {
             VStack(spacing: 6) {
-                ForEach(echus, id: \.1.id) { a, m in
-                    Button { reprendre(a.id) } label: {
+                ForEach(echus, id: \.id) { l in
+                    let a = l.aide, m = l.minuteur
+                    Button { horloge.retirer(a.id); reprendre(a.id) } label: {
                         HStack(spacing: 10) {
                             Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 1) {
-                                Text("△ " + (m.aEcheance.isEmpty ? (m.court ?? Libelle.parties(m.libelle).nom) + " · échu" : m.aEcheance))
+                                Text(l.mot)
                                     .font(.ui(Mesure.tItem, .heavy, relativeTo: .headline))
                                 Text(a.titre).font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).lineLimit(1)
                             }
@@ -78,6 +76,31 @@ struct BandeAlarmes: View {
             .padding(.horizontal, 14).padding(.vertical, 6)
         }
     }
+}
+
+/// Ce qui sonne hors de l'écran de session : les cycles simples échus et pas encore « Vu » (`estEchu`), puis les
+/// échéances annoncées par l'horloge (cycle qui repart seul, `Horloge.annonces`). Une seule source pour la bande et la
+/// tuile de l'accueil.
+enum AlarmesHorsSession {
+    struct Ligne { let aide: Aide; let minuteur: Minuteur; let mot: String; var id: String { aide.id + ":" + minuteur.id } }
+
+    @MainActor static func lignes(_ b: Bibliotheque, _ h: Horloge, aide seule: String? = nil) -> [Ligne] {
+        var out: [Ligne] = []
+        for a0 in b.aides where seule == nil || a0.id == seule {
+            guard let s = b.session(pour: a0) else { continue }
+            let a = a0.avec(s)
+            for m in a.minuteurs where s.estEchu(m.id, aide: a) && !(s.minuteurs[m.id]?.vu ?? false) {
+                out.append(Ligne(aide: a, minuteur: m, mot: "△ " + (m.aEcheance.isEmpty ? nom(m) + " · échu" : m.aEcheance)))
+            }
+            for n in h.annonces where n.aide == a.id {
+                guard let m = a.minuteurs.first(where: { $0.id == n.minuteur }), !out.contains(where: { $0.id == a.id + ":" + m.id }) else { continue }
+                out.append(Ligne(aide: a, minuteur: m, mot: "△ " + (m.aEcheance.isEmpty ? nom(m) + " · cycle terminé" : m.aEcheance)))
+            }
+        }
+        return out
+    }
+
+    static func nom(_ m: Minuteur) -> String { m.court ?? Libelle.parties(m.libelle).nom }
 }
 
 /// Le détail d'un élément, à droite (iPad, Mac) ou poussé (iPhone).

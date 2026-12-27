@@ -163,8 +163,8 @@ struct SessionView: View {
             .onChange(of: s) { _, n in leGuide?.suivre(n, aide: aide); if apercu != nil && apercu?.index == nil && n.passageCourant?.bloc == apercu?.bloc { apercu = nil } }
             .sensoryFeedback(.warning, trigger: horloge.alarmes)
             .task { ActiviteEnDirect.demarrer(aideId: aide.id, titre: aide.titre) }
-            .onAppear { garderEcran(true) }
-            .onDisappear { garderEcran(false); Son.partage.arreterMetronome() }
+            .onAppear { garderEcran(true); horloge.montrer(aideId) }
+            .onDisappear { garderEcran(false); horloge.cacher(aideId); Son.partage.arreterMetronome() }
             .onChange(of: phase) { _, _ in
                 // Les notifications d'arrière-plan sont posées par l'horloge de l'app, pour toutes les sessions vives.
                 ActiviteEnDirect.mettreAJour(s, aide: aide)

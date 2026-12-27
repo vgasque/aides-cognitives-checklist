@@ -55,3 +55,13 @@ L'essai iPhone montrait la capsule sans le compteur « Adrénaline IM » : le mi
 d'office de la PWA est porté à l'identique (`Libelle.court` = `autoShort`, 14 caractères ; `Libelle.courtTete` =
 `autoShortHead`, 20 caractères, pour les touches de complication du quai), vérifié contre les valeurs relevées sur
 `index.html` (`NomCourtTests`) ; le nom du compteur est borné à 72 pt, donc sur deux lignes comme dans la PWA.
+
+### Rectificatif : l'alarme d'un cycle qui repart seul, hors de la session
+
+L'essai `testLAlarmeSAnnonceHorsDeLaSession` lançait le cycle RCP (2 min, il repart seul), quittait la session : à
+l'échéance on entendait le son, mais aucune bande ne disait lequel. La bande et la tuile de l'accueil ne lisaient que
+`estEchu` (`tmIsDue`, conforme : un cycle qui repart n'est jamais « échu »). Comme `onTimerFired` → `showBanner` de la
+PWA, l'échéance elle-même est maintenant annoncée : l'horloge garde une annonce par minuteur qui repart seul quand sa
+session n'est pas à l'écran (`Horloge.annonces`, « △ Cycle RCP · cycle terminé », ou l'action écrite par l'auteur), et
+la dit au lecteur d'écran (`announce`). Elle part quand la session est rouverte ou terminée. Une seule source pour la
+bande et la tuile : `AlarmesHorsSession.lignes`. `estEchu` n'a pas changé.
