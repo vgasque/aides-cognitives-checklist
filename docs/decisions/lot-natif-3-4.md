@@ -28,3 +28,22 @@ quatre lieux (A985) et sa recherche est un vrai champ en tête de l'accueil (A98
 
 **Vérifié.** Les tests `SuiviTests` passent : la forme et ses garde-fous, l'ordre « À faire » et l'aller-retour
 disque. La syntaxe SwiftUI a été vérifiée. La compilation et les captures se font sur le Mac.
+
+## Bibliothèque et Moi au dessin de la PWA (même décision, deuxième partie)
+
+Les deux lieux ont été redessinés d'après des captures de la PWA à 390 px.
+- **Bibliothèque.** On y trouve le grand titre et son compte (« n éléments · m à traiter »), puis le champ de
+  recherche de l'accueil (`ChampRecherche`). Viennent ensuite les puces de filtre (`Puce`, pleine quand elle est
+  choisie, A1469) : « À traiter n », le tri, le type et la catégorie.
+  La liste tient en une seule carte. Chaque rangée montre la pastille de catégorie, le titre, la ligne d'information
+  et l'étoile « accès direct ». En dessous, deux cartes : « Gérer les catégories » et « Collections »
+  (`RangeeListe`, A1482).
+  « Sélectionner » remplace l'étoile par une case. La barre du bas porte Ranger, Collection, le compte et Supprimer.
+  La `List` d'iOS et son `EditMode` sont retirés, et le geste de glisser part avec eux. L'appui long garde les mêmes
+  actions.
+  « Créer » attend l'éditeur (lot 4). Les deux états vides sont séparés (A1107).
+- **Moi.** La page affiche des cartes de rangées et la version en pied. Ce lot n'a que « Données » (sessions
+  terminées, corbeille). Le rangement est passé dans la Bibliothèque, comme dans la PWA (A1147).
+  Le compte, « Affichage et alarmes », « Veille et IA » et « Prendre en main » arriveront avec leurs lots. On ne
+  montre aucune rangée qui ne mène nulle part (A1160).
+- **Suivi.** L'état vide est une carte tiretée au texte centré, comme dans la PWA.

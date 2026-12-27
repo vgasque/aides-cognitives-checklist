@@ -23,14 +23,18 @@ struct SuiviView: View {
                         .foregroundStyle(Color.Contrat.ink)
                         .padding(.top, 8)
                     if ouvertes == 0 && rev.isEmpty {
-                        VStack(alignment: .leading, spacing: 4) {
+                        // L'état vide de la PWA : une carte tiretée, le texte centré.
+                        VStack(spacing: 6) {
                             Text("Rien à faire").font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
                             Text("Une tâche s’ajoute depuis une aide ou un protocole : menu ⋯ › « Ajouter une tâche… ».")
                                 .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
+                                .multilineTextAlignment(.center)
                         }
-                        .padding(Mesure.cardPad)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .carte()
+                        .padding(.vertical, 40).padding(.horizontal, 24)
+                        .frame(maxWidth: .infinity)
+                        .background(Color.Contrat.work.opacity(0.5), in: .rect(cornerRadius: Mesure.cardR))
+                        .overlay(RoundedRectangle(cornerRadius: Mesure.cardR)
+                            .strokeBorder(Color.Contrat.ctlLine, style: StrokeStyle(lineWidth: 1, dash: [4, 4])))
                     }
                     if !r.enRetard.isEmpty || !rev.isEmpty {
                         groupe("△ En retard ou échu", r.enRetard.count + rev.count, retard: true) {

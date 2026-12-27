@@ -211,3 +211,38 @@ struct ConfirmationSuppression: ViewModifier {
         return "Supprimer \(ids.count) éléments ?"
     }
 }
+
+// MARK: - La rangée de liste du contrat (`rangee-liste`, A1482)
+
+/// Une rangée de page de la PWA : icône 18 à gauche (facultative), le libellé 15/600, une valeur grise à droite, le
+/// chevron 14 `--row-chev-c`. 52 pt de haut (`--row-h`). Posée dans une carte, filet entre deux rangées.
+struct RangeeListe: View {
+    let titre: String
+    var icone: String? = nil
+    var valeur: String = ""
+    var body: some View {
+        HStack(spacing: 14) {
+            if let icone {
+                Image(systemName: icone).font(.system(size: 17, weight: .medium)).foregroundStyle(Color.Contrat.act)
+                    .frame(width: 22).accessibilityHidden(true)
+            }
+            Text(titre).font(.ui(Mesure.tItem, .semibold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
+            Spacer(minLength: 8)
+            if !valeur.isEmpty {
+                Text(valeur).font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2).lineLimit(1)
+            }
+            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.Contrat.rowChevC)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, Mesure.cardPad)
+        .frame(minHeight: Mesure.rowH)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Un filet entre deux rangées d'une carte, au bord du texte.
+struct FiletRangee: View {
+    var retrait: CGFloat = Mesure.cardPad
+    var body: some View { Rectangle().fill(Color.Contrat.line).frame(height: 1).padding(.leading, retrait) }
+}
