@@ -387,7 +387,8 @@ final class EssaisTests: XCTestCase {
         try constater("l'aperçu se ferme") { !self.present("APERÇU") }
         try toucher("Revenir au bloc 1")
         try constater("on revient au bloc") { self.app.buttons.matching(self.contient("Horodater")).firstMatch.isHittable }
-        try toucher("Tout voir", exact: true)
+        // La porte du fil sur iPhone ; en trois colonnes, sans fil, c'est la touche du quai.
+        if grandEcran { try toucher("Tout voir —", quai: true) } else { try toucher("Tout voir", exact: true) }
         _ = try commande("Schéma", exact: true)
     }
 
@@ -399,7 +400,14 @@ final class EssaisTests: XCTestCase {
 
     func testLeFilMontreLaSuite() throws {
         try demarrer(Aide.acr)
-        try toucher("Suite : Bloc 2")
+        if grandEcran {
+            // Sans fil, le même aperçu s'ouvre depuis la colonne du parcours.
+            let bloc = app.buttons.matching(contient("Analyse du rythme")).allElementsBoundByIndex.first { $0.isHittable && $0.frame.midX < Self.largeurParcours }
+            guard let bloc else { throw echec("la colonne du parcours ne montre pas le bloc suivant") }
+            bloc.tap()
+        } else {
+            try toucher("Suite : Bloc 2")
+        }
         try constater("l'aperçu montre le bloc suivant") { self.present("Rythme choquable") }
         try toucher("Revenir au bloc 1")
         try constater("l'aperçu se ferme, rien n'a avancé") { self.present("Vérifier conscience") && !self.present("Rythme choquable") }
@@ -631,7 +639,9 @@ final class EssaisTests: XCTestCase {
     /// ce qui est caché dessous.
     private func cadreDeLaPage() -> CGRect {
         let touches = app.buttons.matching(contient("Horodater")).firstMatch
-        let fil = app.buttons.matching(egal("Tout voir")).firstMatch
+        // Sans fil (trois colonnes), le compte « n/16 étapes » ferme la tête.
+        let porte = app.buttons.matching(egal("Tout voir")).firstMatch
+        let fil = porte.exists ? porte : app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+/[0-9]+ étapes?")).firstMatch
         let haut = fil.exists && !fil.frame.isEmpty ? fil.frame.maxY : 0
         let bas = touches.exists && !touches.frame.isEmpty ? touches.frame.minY - 12 : 10_000
         guard grandEcran, touches.isHittable, app.frame.width >= 1000 else { return CGRect(x: 0, y: haut, width: 10_000, height: bas - haut) }
