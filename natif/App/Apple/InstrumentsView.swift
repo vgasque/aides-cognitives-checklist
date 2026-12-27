@@ -71,6 +71,7 @@ struct TuileMinuteur: View {
     let aide: Aide
     let session: Session
     let minuteur: Minuteur
+    @State private var menu = false
 
     var body: some View {
         let etat = session.minuteurs[minuteur.id] ?? EtatMinuteur()
@@ -120,8 +121,12 @@ struct TuileMinuteur: View {
             }
         }
         .contentShape(.rect)
+        // Maintenir ouvre les actions de la tuile. Pas de `contextMenu` : sur iPad il ne s'ouvrait jamais ici (essai
+        // TestFlight) — l'écran de session se redessine plusieurs fois par seconde et l'aperçu du menu était annulé.
+        // L'appui long pose un état, la feuille de choix tient d'un rendu à l'autre.
         .onTapGesture { basculer(etat) }
-        .contextMenu {
+        .onLongPressGesture(minimumDuration: 0.5) { menu = true }
+        .confirmationDialog(minuteur.libelle, isPresented: $menu, titleVisibility: .visible) {
             Button("Remettre à zéro", systemImage: "arrow.counterclockwise") {
                 bibliotheque.modifier(aide) { $0.remettre(minuteur.id) }
             }
@@ -130,7 +135,9 @@ struct TuileMinuteur: View {
                     bibliotheque.modifier(aide) { $0.reprendreCycle(minuteur.id, aide: aide, t: .now) }
                 }
             }
+            Button("Annuler", role: .cancel) {}
         }
+        .accessibilityAction(named: "Remettre à zéro") { bibliotheque.modifier(aide) { $0.remettre(minuteur.id) } }
         .accessibilityElement(children: .combine)
         .accessibilityHint(etat.enMarche ? "Touchez pour mettre en pause" : "Touchez pour démarrer")
         if alarme {
@@ -208,11 +215,9 @@ struct TuileCompteur: View {
     let aide: Aide
     let session: Session
     let compteur: Compteur
+    @State private var menu = false
 
     var body: some View {
-        Button {
-            bibliotheque.modifier(aide) { $0.incrementer(compteur.id, aide: aide, t: .now) }
-        } label: {
             HStack(spacing: 8) {
                 Text("\(session.compteurs[compteur.id] ?? compteur.depart)")
                     .font(.mono(Mesure.tStepL, .bold, relativeTo: .title3))
@@ -227,14 +232,21 @@ struct TuileCompteur: View {
             .frame(minWidth: 96, maxWidth: .infinity, minHeight: 52, alignment: .leading)
             .background(Color.Contrat.ink.opacity(0.06), in: .rect(cornerRadius: Mesure.r1))
             .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(compteur.libelle) : \(session.compteurs[compteur.id] ?? compteur.depart)")
-        .accessibilityHint("Touchez pour ajouter \(compteur.pas)")
-        .contextMenu {
+        // Un toucher ajoute un pas ; maintenir ouvre « Retirer » (même raison que la tuile du minuteur : pas de
+        // `contextMenu`, annulé par les rendus de la session sur iPad).
+        .onTapGesture { bibliotheque.modifier(aide) { $0.incrementer(compteur.id, aide: aide, t: .now) } }
+        .onLongPressGesture(minimumDuration: 0.5) { menu = true }
+        .confirmationDialog(compteur.libelle, isPresented: $menu, titleVisibility: .visible) {
             Button("Retirer \(compteur.pas)", systemImage: "minus") {
                 bibliotheque.modifier(aide) { $0.decrementer(compteur.id, aide: aide) }
             }
+            Button("Annuler", role: .cancel) {}
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { bibliotheque.modifier(aide) { $0.incrementer(compteur.id, aide: aide, t: .now) } }
+        .accessibilityAction(named: "Retirer \(compteur.pas)") { bibliotheque.modifier(aide) { $0.decrementer(compteur.id, aide: aide) } }
+        .accessibilityLabel("\(compteur.libelle) : \(session.compteurs[compteur.id] ?? compteur.depart)")
+        .accessibilityHint("Touchez pour ajouter \(compteur.pas)")
     }
 }

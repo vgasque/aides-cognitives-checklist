@@ -392,6 +392,7 @@ struct Quai: View {
                         fond: Color = .clear, large: Bool = false) -> some View {
         VStack(spacing: 1) {
             Image(systemName: symbole).font(.system(size: 15, weight: .semibold)).foregroundStyle(icone ?? encre)
+                .accessibilityHidden(true)
             Text(mot).font(.ui(Mesure.tCap, .bold, relativeTo: .caption))
                 .foregroundStyle(encre)
                 .lineLimit(1).minimumScaleFactor(0.8)
