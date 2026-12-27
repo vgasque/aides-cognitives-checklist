@@ -162,7 +162,7 @@ final class EssaisTests: XCTestCase {
         try terminerSiDemande()
         try constater("le compte rendu s'affiche") { self.present("Compte rendu") }
         try toucher("Enregistrer…")
-        try constater("la feuille de partage s'ouvre") { self.app.otherElements["ActivityListView"].exists || self.present("PDF") }
+        try constater("la feuille de partage s'ouvre", delai: 25) { self.app.otherElements["ActivityListView"].exists || self.present("PDF") }
         fermerFeuille()
         try toucher("Fermer", exact: true)
         _ = try commande("Démarrer", exact: true)
@@ -241,6 +241,9 @@ final class EssaisTests: XCTestCase {
 
     /// Sortir de la session, PUIS de l'app : le système doit tout de même prévenir à l'heure.
     func testLAlarmeNotifieAppEnArrierePlan() throws {
+        // Sans l'autorisation, aucune alarme n'est possible : une demande restée sans réponse accusait l'app à tort.
+        try lancer()
+        if !Self.autorisee { autoriser(attente: 90) }
         try lancerLeCycle()
         let depart = Date.now
         try toucher("Accueil", exact: true)
@@ -1047,16 +1050,29 @@ final class EssaisTests: XCTestCase {
     private func lancer() throws {
         XCUIDevice.shared.orientation = UIDevice.current.userInterfaceIdiom == .pad ? .landscapeLeft : .portrait
         app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
+        if surveillance == nil { surveillance = surveillerLaDemande() }
         app.launch()
         autoriser(attente: Self.dejaLancee ? 0 : 5)
         Self.dejaLancee = true
     }
 
     /// La demande d'autoriser les notifications vient du système, au premier lancement ; dans la langue du simulateur.
+    /// Sur une machine lente, elle paraît plus d'une minute après le lancement, et avalait le toucher en cours : elle est
+    /// alors acceptée au passage (`surveillerLaDemande`), et l'essai de l'alarme l'attend.
     private static var dejaLancee = false
+    private static var autorisee = false
+    private var surveillance: NSObjectProtocol?
+    private func surveillerLaDemande() -> NSObjectProtocol {
+        addUIInterruptionMonitor(withDescription: "autoriser les notifications") { alerte in
+            let b = alerte.buttons.matching(NSPredicate(format: "label IN %@", ["Autoriser", "Allow"])).firstMatch
+            guard b.exists else { return false }
+            b.tap(); Self.autorisee = true
+            return true
+        }
+    }
     private func autoriser(attente: TimeInterval) {
         let b = accueilSysteme.buttons.matching(NSPredicate(format: "label IN %@", ["Autoriser", "Allow"])).firstMatch
-        if b.exists || (attente > 0 && b.waitForExistence(timeout: attente)) { b.tap() }
+        if b.exists || (attente > 0 && b.waitForExistence(timeout: attente)) { b.tap(); Self.autorisee = true }
     }
 
     private func aller(_ lieu: String) throws { try toucher(lieu, exact: true) }
