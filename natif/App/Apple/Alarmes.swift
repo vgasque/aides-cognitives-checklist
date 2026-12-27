@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import UserNotifications
 import AidesBibliotheque
 import AidesModele
@@ -17,6 +18,34 @@ import AidesMoteur
 ///
 /// Notification « sensible au temps » : elle passe un mode Concentration. Elle ne passe pas l'interrupteur silencieux
 /// (il faudrait l'autorisation « alertes critiques » d'Apple) — dit dans la décision du lot.
+/// Ce que l'écran de session doit dire quand les alarmes d'arrière-plan ne sont pas assurées : notifications refusées
+/// par l'utilisateur, ou poses refusées par le système malgré les reprises. Dit sur place, sans fenêtre (règle 11).
+@MainActor
+@Observable
+final class EtatAlarmes {
+    static let partage = EtatAlarmes()
+    enum Probleme: Equatable { case refusees, echec }
+    var probleme: Probleme?
+}
+
+/// La ligne de l'écran de session quand un minuteur tourne et que son alarme ne sonnera pas app fermée : sur place, en
+/// ambre (là où l'on risque de se tromper, règle 8), un glyphe et des mots ; jamais une fenêtre (règle 11).
+struct NoticeAlarmes: View {
+    let session: Session
+    var body: some View {
+        if let p = EtatAlarmes.partage.probleme, session.minuteurs.values.contains(where: { $0.enMarche }) {
+            Text(p == .refusees
+                 ? "△ Notifications désactivées : app fermée, les minuteurs ne sonneront pas. Réglages › Notifications."
+                 : "△ Les alarmes n’ont pas pu être posées : app fermée, les minuteurs pourraient ne pas sonner.")
+                .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
+                .foregroundStyle(Color.Contrat.warn)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 10).padding(.vertical, 6)
+                .background(Color.Contrat.warnSoft, in: .rect(cornerRadius: Mesure.r1))
+        }
+    }
+}
+
 @MainActor
 enum Alarmes {
     /// Préfixe de toute notification de minuteur posée par l'app.
@@ -63,6 +92,11 @@ enum Alarmes {
 
     private static var enCours = false
     private static var encore = false
+    /// Reprises après un refus du système (« local client does not exist » sur une app tout juste installée) : 1, 3,
+    /// 10 puis 30 s. Sans elles, rien ne sonnait si l'appareil était posé juste après le départ du cycle.
+    private static let reprises: [Double] = [1, 3, 10, 30]
+    private static var reprise = 0
+    private static var repriseTache: Task<Void, Never>?
 
     /// Aligne la file du système sur les minuteurs en marche. Une seule à la fois ; un appel pendant qu'une tourne en
     /// relance une à la fin (l'état a pu changer entre-temps).
@@ -70,15 +104,56 @@ enum Alarmes {
         if enCours { encore = true; return }
         enCours = true
         Task { @MainActor in
+            var ok = true
             repeat {
                 encore = false
-                await passe(b)
+                ok = await passe(b)
             } while encore
             enCours = false
+            apres(ok, b)
         }
     }
 
-    private static func passe(_ b: Bibliotheque) async {
+    /// Au lancement : une seconde passe quelques secondes plus tard — juste après un redémarrage, le système peut rendre
+    /// une file encore vide (pas chargée) et ignorer un retrait (journal du simulateur iPad).
+    static func auLancement(_ b: Bibliotheque) {
+        reconcilier(b)
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(4))
+            reconcilier(b)
+        }
+    }
+
+    private static func apres(_ ok: Bool, _ b: Bibliotheque) {
+        Task { @MainActor in
+            let statut = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+            if statut == .denied {
+                // Refusées par l'utilisateur : aucune reprise n'y changera rien ; l'écran le dit.
+                repriseTache?.cancel(); reprise = 0
+                EtatAlarmes.partage.probleme = voulues(b, t: .now).isEmpty ? nil : .refusees
+                return
+            }
+            if ok {
+                repriseTache?.cancel(); reprise = 0
+                EtatAlarmes.partage.probleme = nil
+                return
+            }
+            guard reprise < reprises.count else {
+                EtatAlarmes.partage.probleme = .echec
+                return
+            }
+            let attente = reprises[reprise]
+            reprise += 1
+            repriseTache?.cancel()
+            repriseTache = Task { @MainActor in
+                try? await Task.sleep(for: .seconds(attente))
+                if !Task.isCancelled { reconcilier(b) }
+            }
+        }
+    }
+
+    /// Une passe ; rend `false` si le système a refusé une pose.
+    private static func passe(_ b: Bibliotheque) async -> Bool {
         let centre = UNUserNotificationCenter.current()
         let t = Date.now
         let voulues = voulues(b, t: t)
@@ -108,8 +183,9 @@ enum Alarmes {
                                           trigger: UNTimeIntervalNotificationTrigger(timeInterval: dans, repeats: false))
             // Refusée (pas d'autorisation, file pleine) : jamais de relance immédiate — elle tournerait sans fin. On
             // retente au prochain changement d'un minuteur ou au retour au premier plan.
-            do { try await centre.add(d) } catch { return }
+            do { try await centre.add(d) } catch { return false }
         }
+        return true
     }
 
     /// Retire les notifications déjà affichées (au retour au premier plan : l'app dit elle-même ce qui sonne).
