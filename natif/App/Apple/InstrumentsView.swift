@@ -114,10 +114,10 @@ func mmss(_ s: TimeInterval) -> String {
 }
 
 /// L'étiquette d'un segment : capitales 12/800, interlettrage .07 em.
-private func etiquetteSeg(_ t: String, _ couleur: Color) -> some View {
+private func etiquetteSeg(_ t: String, _ couleur: Color, max: CGFloat = 140) -> some View {
     Text(t).font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
         .foregroundStyle(couleur).lineLimit(2).multilineTextAlignment(.leading)
-        .modifier(BorneLargeur(max: 140))
+        .modifier(BorneLargeur(max: max))
 }
 
 /// Un nom de tuile ne prend jamais plus que `max` : au-delà il passe sur deux lignes (`#cbTimers .seg-l`, max-width
@@ -188,7 +188,8 @@ struct TuileMinuteur: View {
                     .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink)
                     .lineLimit(2).multilineTextAlignment(.leading).modifier(BorneLargeur(max: 140))
             } else {
-                etiquetteSeg("▸ " + nom, Color.Contrat.ink)
+                // Le minuteur prêt rétrécit avant qu'un compteur parte (A970, `rdy` 1) : son nom tient sur deux lignes de 96 pt.
+                etiquetteSeg("▸ " + nom, Color.Contrat.ink, max: 96)
             }
             TimelineView(.periodic(from: .now, by: 0.25)) { ctx in
                 VStack(alignment: .leading, spacing: 3) {

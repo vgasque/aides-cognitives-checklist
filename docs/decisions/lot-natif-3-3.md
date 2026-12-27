@@ -78,3 +78,8 @@ que d'être coupé. Dans la colonne de l'iPad, le métronome n'écrit que « ○
 Le compte rendu écrit « Critique · » au lieu de l'emoji ⚠. Le pied de l'entrée s'aligne sur la colonne du milieu.
 L'autorisation des notifications se demande au lancement de l'app, plus au démarrage d'une aide : sa feuille système
 tombait par-dessus la session (règle 11).
+
+**Rectificatif (essais iPhone complets).** Une alarme d'une session qui court s'annonce sur tout écran hors du mode
+crise (entrée d'une aide, Bibliothèque, Moi, recherche) : une bande en haut de la racine, « △ » et son mot, l'aide, et
+« Reprendre » qui rouvre la session (`BandeAlarmes`) — seul l'accueil la disait. Le minuteur prêt borne son nom à 96 pt
+pour qu'un compteur garde sa place (A970). L'heure du journal de la colonne tient sur une ligne.

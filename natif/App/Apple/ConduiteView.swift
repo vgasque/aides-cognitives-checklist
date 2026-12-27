@@ -445,7 +445,8 @@ struct JournalConduite: View {
                                 Text(Quai.heure(e.t)).font(.mono(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
                                 Text("T+" + mmss(e.t.timeIntervalSince(session.debut))).font(.mono(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
                             }
-                            .frame(width: compact ? 64 : 88, alignment: .leading)
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                            .frame(width: compact ? 74 : 88, alignment: .leading)
                             // Toucher le libellé le nomme (le nom donné à la main reste sur l'appareil, règle 15).
                             Button {
                                 nom = e.libelle ?? ""
