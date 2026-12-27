@@ -298,7 +298,8 @@ final class EssaisTests: XCTestCase {
         try toucher("Reprendre à 2")
         try toucher("Reconnaissance & alerte")
         try constater("toucher un bloc en montre l'aperçu") { self.app.sheets.count > 0 || self.app.buttons.matching(self.contient("Revenir")).count > 1 }
-        fermerFeuille()
+        try toucher("Revenir au bloc 1")   // celui de l'aperçu, qui se ferme
+        try constater("l'aperçu se ferme") { !self.present("APERÇU") }
         try toucher("Revenir au bloc 1")
         try constater("on revient au bloc") { self.app.buttons.matching(self.contient("Horodater")).firstMatch.isHittable }
         try toucher("Tout voir", exact: true)
