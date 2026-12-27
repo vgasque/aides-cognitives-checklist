@@ -19,7 +19,7 @@ jobs:
   captures:
     name: Captures · ${{ matrix.appareil }}
     runs-on: xcode-27
-    timeout-minutes: 40
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -50,6 +50,7 @@ jobs:
             # `XCUIDevice.appearance` reste sans effet ici : l'apparence se règle sur le simulateur.
             xcrun simctl ui "$SIM" appearance $([ $t = Sombre ] && echo dark || echo light)
             xcodebuild test-without-building "${C[@]}" -only-testing:AidesCaptures/CapturesTests/test$t \
+              -retry-tests-on-failure -test-iterations 2 \
               -resultBundlePath "$RUNNER_TEMP/$t.xcresult" | grep -E "error:|\*\* |CAPTURES|Test Case" || true
           done
       - name: Sortir les images

@@ -31,14 +31,22 @@ final class CapturesTests: XCTestCase {
             a.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.3)))
         }
 
+        // En session, le bas de l'écran (instruments et touches) couvre la page : ce qui est dessous se dit pourtant
+        // « touchable », et le toucher se perd. Dans la page, un élément ne compte que s'il est au-dessus.
+        func basDeLaPage() -> CGFloat {
+            let h = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Horodater'")).firstMatch
+            return h.exists ? h.frame.minY - 90 : .infinity
+        }
+
         @discardableResult
-        func toucher(_ mot: String, exact: Bool = false, attente: TimeInterval = 4) -> Bool {
+        func toucher(_ mot: String, exact: Bool = false, page: Bool = false, attente: TimeInterval = 4) -> Bool {
             let p = NSPredicate(format: exact ? "label == %@" : "label CONTAINS %@", mot)
             let fin = Date.now.addingTimeInterval(attente)
             var glisses = 0
+            let bas = page ? basDeLaPage() : .infinity
             repeat {
                 for q in [app.buttons, app.cells, app.staticTexts] {
-                    if let e = q.matching(p).allElementsBoundByIndex.last(where: { $0.exists && $0.isHittable }) {
+                    if let e = q.matching(p).allElementsBoundByIndex.last(where: { $0.exists && $0.isHittable && $0.frame.midY < bas }) {
                         e.tap()
                         return true
                     }
@@ -47,6 +55,29 @@ final class CapturesTests: XCTestCase {
             } while Date.now < fin
             print("CAPTURES · introuvable : \(mot)")
             return false
+        }
+
+        // Un segment touché pendant une transition ne change pas la vue : on vérifie, et on recommence.
+        func segment(_ mot: String) {
+            let b = app.segmentedControls.buttons[mot].firstMatch
+            guard b.waitForExistence(timeout: 4) else { print("CAPTURES · introuvable : \(mot)"); return }
+            for _ in 0..<4 where !b.isSelected { b.tap(); Thread.sleep(forTimeInterval: 1) }
+            if !b.isSelected { print("CAPTURES · sans effet : \(mot)") }
+        }
+
+        // La touche ⚡ ouvre un menu, dont l'entrée ne se dit pas toujours « touchable » : on vise alors son milieu.
+        func complication(_ mot: String) {
+            let p = NSPredicate(format: "label CONTAINS %@", mot)
+            let touche = app.buttons.matching(p).allElementsBoundByIndex.last(where: \.isHittable)
+            guard let touche else { print("CAPTURES · introuvable : touche \(mot)"); return }
+            let cadre = touche.frame
+            touche.tap()
+            Thread.sleep(forTimeInterval: 1.5)
+            let entree = app.descendants(matching: .any).matching(p).allElementsBoundByIndex.last {
+                $0.exists && !$0.frame.isEmpty && !$0.frame.intersects(cadre) && $0.frame.height < 120
+            }
+            guard let entree else { print("CAPTURES · introuvable : menu \(mot)"); return }
+            entree.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         }
 
         func autoriser() {
@@ -69,7 +100,7 @@ final class CapturesTests: XCTestCase {
         image("bibliotheque")
         toucher("Moi", exact: true)
         image("moi")
-        if !toucher("Rechercher", exact: true, attente: 1) { toucher("Recherche", exact: true) }
+        toucher("Recherche", exact: true)
         let champ = app.searchFields.firstMatch
         if champ.waitForExistence(timeout: 4) { champ.tap(); champ.typeText("adrénaline") }
         image("recherche")
@@ -87,15 +118,12 @@ final class CapturesTests: XCTestCase {
         toucher("Démarrer")
         autoriser()
         image("anaphylaxie-bloc")
-        toucher("Retirer / arrêter")
-        toucher("Appeler à l")
+        toucher("Retirer / arrêter", page: true)
+        toucher("Appeler à l", page: true)
         image("anaphylaxie-bloc-coche")
-        toucher("Continuer", exact: true)
+        toucher("Continuer", exact: true, page: true)
         image("anaphylaxie-decision")
-        toucher("Bronchospasme")
-        // La touche ouvre un menu ; l'entrée du menu ouvre la complication.
-        Thread.sleep(forTimeInterval: 1)
-        toucher("Bronchospasme")
+        complication("Bronchospasme")
         image("anaphylaxie-complication")
         finirSession("anaphylaxie")
 
@@ -107,19 +135,19 @@ final class CapturesTests: XCTestCase {
         toucher("Démarrer")
         autoriser()
         image("acr-bloc")
-        toucher("RCP immédiate")
-        toucher("Continuer", exact: true)
+        toucher("RCP immédiate", page: true)
+        toucher("Continuer", exact: true, page: true)
         image("acr-decision")
-        toucher("Oui — choquable")
+        toucher("Oui — choquable", page: true)
         image("acr-choquable")
         toucher("Tout voir —")
         for vue in ["Liste", "Page", "Schéma"] {
-            toucher(vue, exact: true)
+            segment(vue)
             image("acr-tout-voir-\(vue == "Schéma" ? "schema" : vue.lowercased())")
         }
-        toucher("Liste", exact: true, attente: 2)
+        segment("Liste")
         toucher("Revenir au bloc", attente: 2)
-        toucher("Choc immédiat")
+        toucher("Choc immédiat", page: true)
         toucher("Conduite")
         image("acr-conduite")
         toucher("Démarrer", exact: true, attente: 2)
