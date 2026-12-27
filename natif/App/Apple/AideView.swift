@@ -2,7 +2,9 @@ import SwiftUI
 import AidesBibliotheque
 import AidesModele
 
-/// L'écran d'entrée d'une aide : ce qu'elle est, quand l'utiliser, et « Démarrer ».
+/// L'écran d'entrée d'une aide — direction A (A1535), au dessin de la PWA : le titre, sa ligne d'information en mots,
+/// puis des cartes (« Quand l'utiliser », « Ne pas oublier », puis les cartes repliées : Parcours, À vérifier,
+/// Diagnostics différentiels, Repères posologiques…), et en pied « ▲ Exercice » et « Démarrer ».
 struct AideView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide
@@ -11,117 +13,140 @@ struct AideView: View {
     @State private var toutVoir = false
 
     var body: some View {
-        List {
-            Section {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(aide.titre).font(.largeTitle.bold())
-                    HStack(spacing: 8) {
-                        if !aide.commun.discriminant.isEmpty {
-                            Text(aide.commun.discriminant)
-                                .font(.subheadline.weight(.semibold))
-                                .padding(.horizontal, 10).padding(.vertical, 4)
-                                .glassEffect(.regular, in: .capsule)
-                        }
-                        if !aide.commun.code.isEmpty { Text(aide.commun.code).monospaced() }
-                        Text(aide.commun.statut.mot)
-                        if !aide.commun.valideLe.isEmpty { Text("· \(aide.commun.valideLe)") }
-                    }
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+        let vive = bibliotheque.session(pour: aide)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(aide.titre).font(.ui(Mesure.tVal, .heavy, relativeTo: .largeTitle)).tracking(-0.24)
+                        .foregroundStyle(Color.Contrat.ink)
+                    Text(ligne1).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
+                    if !ligne2.isEmpty { Text(ligne2).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2) }
                 }
-                .padding(.bottom, 12)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
+                .padding(.horizontal, 8).padding(.bottom, 4)
 
-                let vive = bibliotheque.session(pour: aide)
-                HStack(spacing: 10) {
-                    Button {
-                        _ = bibliotheque.demarrer(aide)
-                        enSession = true
-                        Task { await Alarmes.demander() }
-                    } label: {
-                        Label(vive == nil ? "Démarrer" : (vive!.exercice ? "Reprendre l’exercice" : "Reprendre la session"),
-                              systemImage: "play.fill")
-                            .labelStyle(.titleAndIcon)
-                            .font(.title3.weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.glassProminent)
-                    if vive == nil {
-                        // A963 : une porte « ▲ Exercice » — le choix démarre, aucun état armé ; l'exercice guidé (A467) à côté.
-                        Menu {
-                            Button("Exercice", systemImage: "graduationcap") {
-                                _ = bibliotheque.demarrer(aide, exercice: true)
-                                guide = false
-                                enSession = true
-                                Task { await Alarmes.demander() }
-                            }
-                            Button("Exercice guidé", systemImage: "hand.point.up.left") {
-                                _ = bibliotheque.demarrer(aide, exercice: true)
-                                guide = true
-                                enSession = true
-                                Task { await Alarmes.demander() }
-                            }
-                        } label: {
-                            Label("Exercice", systemImage: "graduationcap.fill")
-                                .labelStyle(.titleAndIcon)
-                                .font(.title3.weight(.semibold))
-                                .frame(minHeight: 44)
-                        }
-                        .buttonStyle(.glass)
-                    }
-                }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-            }
-            // Sa propre section : dans celle des boutons (rangées sans marge), la carte passait sous « Démarrer ».
-            if let derniere = bibliotheque.historique.first(where: { $0.aideId == aide.id }) {
-                Section {
+                // La dernière session, avec son compte rendu.
+                if let derniere = bibliotheque.historique.first(where: { $0.aideId == aide.id }) {
                     NavigationLink {
                         CompteRenduView(session: derniere, aide: aide)
                     } label: {
                         let f = derniere.etapesFaites(aide)
-                        LabeledContent(derniere.exercice ? "Dernier exercice" : "Dernière session",
-                                       value: "\(derniere.debut.formatted(date: .abbreviated, time: .shortened)) · \(f.faites) étape\(f.faites > 1 ? "s" : "") cochée\(f.faites > 1 ? "s" : "") sur \(f.total)")
+                        HStack(spacing: 12) {
+                            IconeCarte(symbole: "clock.arrow.circlepath")
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(derniere.exercice ? "Dernier exercice" : "Dernière session").font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
+                                Text("\(derniere.debut.formatted(date: .abbreviated, time: .shortened)) · \(f.faites) étape\(f.faites > 1 ? "s" : "") cochée\(f.faites > 1 ? "s" : "") sur \(f.total)")
+                                    .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.Contrat.ink3)
+                        }
+                        .padding(Mesure.cardPad)
+                        .carte()
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                let criteres = aide.items(role: .critere)
+                if !criteres.isEmpty {
+                    CarteSection(titre: "Quand l’utiliser", symbole: "scope", compte: "\(criteres.filter { $0.groupe == nil }.count)", repliable: false) {
+                        Criteres(items: criteres)
+                    }
+                }
+                let memoire = aide.items.filter(\.memoire)
+                if !memoire.isEmpty {
+                    CarteSection(titre: "Ne pas oublier", symbole: "exclamationmark", teinte: Color.Contrat.crit, fond: Color.Contrat.critSoft,
+                                 compte: "\(memoire.count)", repliable: false) {
+                        Lignes(items: memoire)
+                    }
+                }
+                let blocs = aide.blocs.filter { $0.nature != .revue }
+                let nEtapes = blocs.reduce(0) { $0 + ($1.nature == .decision ? 0 : aide.items(du: $1).count) }
+                let nDec = blocs.filter { $0.nature == .decision }.count
+                CarteSection(titre: "Parcours", symbole: "arrow.down",
+                             compte: "\(nEtapes) étape\(nEtapes > 1 ? "s" : "")" + (nDec > 0 ? " · \(nDec) décision\(nDec > 1 ? "s" : "")" : "")) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(blocs.enumerated()), id: \.element.id) { k, b in
+                            if k > 0 { Filet() }
+                            Label {
+                                Text(b.nature == .decision ? (b.question ?? b.titre) : b.titre).font(.ui(Mesure.tItem, .medium)).foregroundStyle(Color.Contrat.ink)
+                            } icon: {
+                                Image(systemName: b.nature == .decision ? "arrow.triangle.branch" : "checklist").foregroundStyle(Color.Contrat.ink2)
+                            }
+                            .padding(.vertical, 10)
+                        }
+                        Button { toutVoir = true } label: {
+                            Label("Tout voir : Liste · Page · Schéma", systemImage: "doc.text")
+                                .font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.act)
+                                .frame(minHeight: 44)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                liste("À vérifier", "triangle", .surveiller)
+                liste("Diagnostics différentiels", "questionmark", .differentiel)
+                liste("Repères posologiques", "pills", .repere)
+                if !aide.excursions.isEmpty {
+                    CarteSection(titre: "À tout moment", symbole: "bolt.fill", teinte: Color.Contrat.bolt, fond: Color.Contrat.warnSoft,
+                                 compte: "\(aide.excursions.count)") {
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(Array(aide.excursions.enumerated()), id: \.element.cible) { k, cx in
+                                if k > 0 { Filet() }
+                                Text(cx.libelle).font(.ui(Mesure.tItem, .medium)).foregroundStyle(Color.Contrat.ink).padding(.vertical, 10)
+                            }
+                        }
+                    }
+                }
+                if !aide.local.isEmpty {
+                    CarteSection(titre: "Contexte local", symbole: "mappin", compte: "") {
+                        Text(aide.local).font(.ui(Mesure.tItem, .medium)).foregroundStyle(Color.Contrat.ink).padding(.vertical, 8)
                     }
                 }
             }
-
-            let criteres = aide.items(role: .critere)
-            if !criteres.isEmpty {
-                Section("Quand l'utiliser") { Criteres(items: criteres) }
-            }
-            let memoire = aide.items.filter(\.memoire)
-            if !memoire.isEmpty {
-                Section("Ne pas oublier") { ForEach(memoire) { LigneItem(item: $0) } }
-            }
-            liste("À surveiller", .surveiller)
-            liste("Repères posologiques", .repere)
-            liste("Diagnostics différentiels", .differentiel)
-
-            Section {
-                Button { toutVoir = true } label: { Label("Tout voir : Liste · Page · Schéma", systemImage: "list.bullet.rectangle") }
-            }
-            Section("Prise en charge") {
-                ForEach(aide.blocs.filter { $0.nature != .revue }) { b in
-                    Label {
-                        Text(b.nature == .decision ? (b.question ?? b.titre) : b.titre)
-                    } icon: {
-                        Image(systemName: b.nature == .decision ? "arrow.triangle.branch" : "checklist")
+            .padding(.horizontal, 18)
+            .padding(.vertical, 8)
+            .frame(maxWidth: 760)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Color.Contrat.amb)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            HStack(spacing: 10) {
+                if vive == nil {
+                    // A963 : une porte « ▲ Exercice » — le choix démarre, aucun état armé ; l'exercice guidé (A467) à côté.
+                    Menu {
+                        Button("Exercice", systemImage: "graduationcap") { lancer(exercice: true, guide: false) }
+                        Button("Exercice guidé", systemImage: "hand.point.up.left") { lancer(exercice: true, guide: true) }
+                    } label: {
+                        VStack(spacing: 2) {
+                            Image(systemName: "triangle.fill").font(.system(size: 13))
+                            Text("Exercice").font(.ui(Mesure.tCap, .heavy))
+                        }
+                        .foregroundStyle(Color.Contrat.act)
+                        .frame(width: 76, height: 56)
+                        .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
+                        .overlay(RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.ctlLine, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
                     }
+                    .buttonStyle(.plain)
                 }
-            }
-            if !aide.excursions.isEmpty {
-                Section("À tout moment") {
-                    ForEach(aide.excursions, id: \.cible) { Label($0.libelle, systemImage: "bolt.fill") }
+                Button { lancer(exercice: false, guide: false) } label: {
+                    Text(vive == nil ? "Démarrer" : (vive!.exercice ? "Reprendre l’exercice" : "Reprendre la session"))
+                        .font(.ui(Mesure.tStep, .heavy, relativeTo: .title3))
+                        .foregroundStyle(Color.Contrat.onPrimary)
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
                 }
+                .buttonStyle(.plain)
             }
-            if !aide.local.isEmpty {
-                Section("Contexte local") { Text(aide.local) }
+            .padding(.horizontal, 14).padding(.top, 8).padding(.bottom, 6)
+            .frame(maxWidth: 760)
+            .frame(maxWidth: .infinity)
+            .background(Color.Contrat.amb.ignoresSafeArea(edges: .bottom))
+        }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button { toutVoir = true } label: { Label("Tout voir", systemImage: "doc.text").labelStyle(.titleAndIcon) }
             }
         }
         #if os(iOS)
-        .listStyle(.insetGrouped)
         .navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(isPresented: $enSession) { SessionView(aideId: aide.id, guide: guide) }
         .fullScreenCover(isPresented: $toutVoir) { ToutVoirView(aideId: aide.id) }
@@ -131,11 +156,104 @@ struct AideView: View {
         #endif
     }
 
+    /// « Démarrer », « Exercice », « Exercice guidé » : la session part, l'écran de crise s'ouvre.
+    private func lancer(exercice: Bool, guide g: Bool) {
+        if bibliotheque.session(pour: aide) == nil { _ = bibliotheque.demarrer(aide, exercice: exercice) }
+        guide = g
+        enSession = true
+        Task { await Alarmes.demander() }
+    }
+
+    /// « Urgences · adulte · ANA » (`.read-meta`, première ligne).
+    private var ligne1: String {
+        let c = aide.commun
+        return [bibliotheque.categorie(c.categorie)?.nom ?? "", c.discriminant, c.code].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+    /// « Validation : 01/2025 · à relire ».
+    private var ligne2: String {
+        let c = aide.commun
+        return [c.valideLe.isEmpty ? "" : "Validation : \(c.valideLe)", c.statut == .validee ? "" : c.statut.mot.lowercased()]
+            .filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
     @ViewBuilder
-    private func liste(_ titre: String, _ role: Role) -> some View {
+    private func liste(_ titre: String, _ symbole: String, _ role: Role) -> some View {
         let items = aide.items(role: role)
         if !items.isEmpty {
-            Section(titre) { ForEach(items) { LigneItem(item: $0) } }
+            CarteSection(titre: titre, symbole: symbole, compte: "\(items.count)") { Lignes(items: items) }
+        }
+    }
+}
+
+/// Une carte de section de l'écran d'entrée : l'icône dans sa case, le titre 15/700, le compte à droite ; repliable
+/// (chevron) ou ouverte d'office.
+struct CarteSection<Contenu: View>: View {
+    let titre: String
+    let symbole: String
+    var teinte: Color = Color.Contrat.act
+    var fond: Color = Color.Contrat.primarySoft
+    let compte: String
+    var repliable = true
+    @ViewBuilder let contenu: Contenu
+    @State private var ouverte = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                if repliable { withAnimation(.snappy) { ouverte.toggle() } }
+            } label: {
+                HStack(spacing: 12) {
+                    IconeCarte(symbole: symbole, teinte: teinte, fond: fond)
+                    Text(titre).font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
+                    Spacer()
+                    Text(compte).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                    if repliable {
+                        Image(systemName: "chevron.down").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.Contrat.ink2)
+                            .rotationEffect(.degrees(ouverte ? 180 : 0))
+                    }
+                }
+                .frame(minHeight: 52)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .disabled(!repliable)
+            .accessibilityAddTraits(repliable ? .isButton : .isHeader)
+            if !repliable || ouverte {
+                contenu.padding(.bottom, 8)
+            }
+        }
+        .padding(.horizontal, Mesure.cardPad)
+        .carte()
+    }
+}
+
+/// La case d'icône d'une carte (28 pt, rayon 8).
+struct IconeCarte: View {
+    let symbole: String
+    var teinte: Color = Color.Contrat.act
+    var fond: Color = Color.Contrat.primarySoft
+    var body: some View {
+        Image(systemName: symbole).font(.system(size: 13, weight: .bold)).foregroundStyle(teinte)
+            .frame(width: 28, height: 28)
+            .background(fond, in: .rect(cornerRadius: Mesure.r1))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Le filet entre deux lignes d'une carte.
+struct Filet: View {
+    var body: some View { Rectangle().fill(Color.Contrat.line).frame(height: 1) }
+}
+
+/// Des lignes de contenu, séparées d'un filet.
+struct Lignes: View {
+    let items: [Item]
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { k, it in
+                if k > 0 { Filet() }
+                LigneItem(item: it).padding(.vertical, 10)
+            }
         }
     }
 }
@@ -145,14 +263,28 @@ struct AideView: View {
 struct Criteres: View {
     let items: [Item]
     var body: some View {
-        ForEach(items) { it in
-            if let g = it.groupe {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(it.faire).font(.headline)
-                    Text(regle(g)).font(.caption).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { k, it in
+                if let g = it.groupe {
+                    if k > 0 {
+                        HStack(spacing: 8) {
+                            Filet(); Text("ou").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2); Filet()
+                        }
+                        .padding(.vertical, 8)
+                    }
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(it.faire).font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
+                        Text(regle(g)).font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                            .padding(.horizontal, 8).padding(.vertical, 3)
+                            .overlay(Capsule().strokeBorder(Color.Contrat.ctlLine, lineWidth: 1))
+                    }
+                    .padding(.vertical, 6)
+                } else {
+                    if k > 0, items[k - 1].groupe == nil { Filet().padding(.leading, 12) }
+                    LigneItem(item: it)
+                        .padding(.vertical, 10).padding(.leading, 12)
+                        .overlay(alignment: .leading) { Rectangle().fill(Color.Contrat.lineStrong).frame(width: 2) }
                 }
-            } else {
-                LigneItem(item: it)
             }
         }
     }
@@ -172,20 +304,23 @@ struct Criteres: View {
 struct LigneItem: View {
     let item: Item
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            PastilleNiveau(item.niveau)
-            Text(Markdown.attribue(item.faire))
-                .font(.body.weight(item.niveau == .ordinaire ? .regular : .semibold))
-            if !item.attendu.isEmpty {
-                Text(item.attendu).font(.callout.monospaced()).foregroundStyle(.secondary)
-            }
-            if item.memoire || item.doubleControle {
-                HStack(spacing: 10) {
-                    if item.memoire { Label("De mémoire", systemImage: "star.fill") }
-                    if item.doubleControle { Label("Double contrôle", systemImage: "person.2.fill") }
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(Markdown.attribue(item.faire))
+                    .font(.ui(Mesure.tItem, .medium)).foregroundStyle(Color.Contrat.ink)
+                if !item.attendu.isEmpty {
+                    Text(item.attendu).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
                 }
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
+                if item.doubleControle {
+                    Label("Double contrôle", systemImage: "person.2.fill")
+                        .font(.ui(Mesure.tMeta, .semibold))
+                        .foregroundStyle(Color.Contrat.ink2)
+                }
+            }
+            Spacer(minLength: 0)
+            if let mot = item.niveau.mot {
+                Text(mot).font(.ui(Mesure.tMeta, .heavy)).textCase(.uppercase).tracking(0.84)
+                    .foregroundStyle(item.niveau == .critique ? Color.Contrat.crit : Color.Contrat.warn)
             }
         }
         .accessibilityElement(children: .combine)

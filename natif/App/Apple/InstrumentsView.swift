@@ -3,38 +3,66 @@ import AidesBibliotheque
 import AidesModele
 import AidesMoteur
 
-/// Les instruments de la session, en verre au bas de l'écran : minuteurs et compteurs.
-/// Un toucher lance ou met en pause ; « RACS » se MAINTIENT (A1181) — un geste qui arrête un
-/// cycle de réanimation ne part pas sur un effleurement.
+/// LA CAPSULE DE SESSION (direction A, A1535 — `#cbTimers` de la PWA) : une carte blanche en tête du mode crise, faite
+/// de segments — « ● SESSION » et sa durée, puis chaque minuteur (prêt, en marche, échu), puis chaque compteur.
+/// Un toucher lance ou met en pause un minuteur, ajoute au compteur ; le menu (appui long) remet à zéro ou retire.
+/// « RACS » se MAINTIENT (A1181) — un geste qui arrête un cycle de réanimation ne part pas sur un effleurement.
 struct InstrumentsView: View {
-    @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide
     let session: Session
-    #if os(iOS)
-    @Environment(\.horizontalSizeClass) private var classe
-    private var large: Bool { classe == .regular }
-    #else
-    private let large = true
-    #endif
 
     var body: some View {
-        if !aide.minuteurs.isEmpty || !aide.compteurs.isEmpty {
-            let tuiles = GlassEffectContainer(spacing: 10) {
-                HStack(spacing: 10) {
-                    ForEach(aide.minuteurs) { m in TuileMinuteur(aide: aide, session: session, minuteur: m) }
-                    ForEach(aide.compteurs) { c in TuileCompteur(aide: aide, session: session, compteur: c) }
-                }
-                .padding(.horizontal)
-                .padding(.vertical, 2)
+        ViewThatFits(in: .horizontal) {
+            rangee
+            ScrollView(.horizontal, showsIndicators: false) { rangee }
+        }
+        .padding(6)
+        .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.cardR))
+        .overlay(RoundedRectangle(cornerRadius: Mesure.cardR).strokeBorder(Color.Contrat.workLine, lineWidth: 1))
+        .shadow(color: Color.Contrat.ombre, radius: 8, y: 6)
+    }
+
+    private var rangee: some View {
+        HStack(spacing: 6) {
+            SegmentSession(debut: session.debut)
+            ForEach(aide.minuteurs) { m in TuileMinuteur(aide: aide, session: session, minuteur: m) }
+            ForEach(aide.compteurs) { c in TuileCompteur(aide: aide, session: session, compteur: c) }
+        }
+    }
+}
+
+/// « mm:ss » à deux chiffres (« 00:01 »), comme la capsule de la PWA ; « h:mm:ss » au-delà d'une heure.
+func mmss(_ s: TimeInterval) -> String {
+    let t = max(0, Int(s.rounded(.down)))
+    let h = t / 3600, m = (t % 3600) / 60, sec = t % 60
+    return h > 0 ? String(format: "%d:%02d:%02d", h, m, sec) : String(format: "%02d:%02d", m, sec)
+}
+
+/// L'étiquette d'un segment : capitales 12/800, interlettrage .07 em.
+private func etiquetteSeg(_ t: String, _ couleur: Color) -> some View {
+    Text(t).font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
+        .foregroundStyle(couleur).lineLimit(1)
+}
+
+/// « ● SESSION 00:01 » : la durée de la session (le vert du système nominal, A1314 — un point ET un mot).
+struct SegmentSession: View {
+    let debut: Date
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 4) {
+                Circle().fill(Color.Contrat.ok).frame(width: 6, height: 6)
+                etiquetteSeg("Session", Color.Contrat.ok)
             }
-            // Deux instruments, ou un écran large : ils tiennent dans la largeur, leurs noms s'abrègent et le « ＋ » d'un
-            // geste reste toujours visible. Au-delà, sur un téléphone, la rangée défile.
-            if aide.minuteurs.count + aide.compteurs.count <= 2 || large {
-                tuiles
-            } else {
-                ScrollView(.horizontal, showsIndicators: false) { tuiles }
+            TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                Text(mmss(ctx.date.timeIntervalSince(debut)))
+                    .font(.mono(Mesure.tVal, .bold, relativeTo: .title2))
+                    .foregroundStyle(Color.Contrat.ink)
             }
         }
+        .padding(.leading, 8).padding(.trailing, 12)
+        .frame(minHeight: 52)
+        .overlay(alignment: .trailing) { Rectangle().fill(Color.Contrat.line).frame(width: 1).padding(.vertical, 6) }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -43,32 +71,55 @@ struct TuileMinuteur: View {
     let aide: Aide
     let session: Session
     let minuteur: Minuteur
-    @Environment(\.quaiSerre) private var serre
 
     var body: some View {
         let etat = session.minuteurs[minuteur.id] ?? EtatMinuteur()
         let echu = session.estEchu(minuteur.id, aide: aide)
+        let alarme = echu && !etat.vu
+        let nom = minuteur.court ?? Libelle.parties(minuteur.libelle).nom
         // Seul le temps se redessine au rythme de l'horloge : le menu de la tuile (« Remettre à zéro »), posé hors de la
         // `TimelineView`, n'est plus refait quatre fois par seconde — il se fermait aussitôt ouvert (essai sur iPad).
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
-                Text(minuteur.court ?? minuteur.libelle).font(.caption.weight(.semibold)).lineLimit(1)
-                if etat.cycles > 0 { Text("· cycle \(etat.cycles + 1)").font(.caption).foregroundStyle(.secondary) }
+        VStack(alignment: .leading, spacing: 2) {
+            if echu {
+                etiquetteSeg("△ " + (minuteur.aEcheance.isEmpty ? nom : minuteur.aEcheance), Color.Contrat.crit)
+            } else if etat.enMarche {
+                Text((etat.cycles > 0 ? "\(etat.cycles + 1) · " : "") + nom + (minuteur.nature == .cycle ? " dans" : ""))
+                    .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink).lineLimit(1)
+            } else {
+                etiquetteSeg("▸ " + nom, Color.Contrat.ink)
             }
             TimelineView(.periodic(from: .now, by: 0.25)) { ctx in
-                Text(affichage(ctx.date))
-                    .font((serre ? Font.title3 : .title2).monospacedDigit().weight(.bold))
-                    .contentTransition(.numericText())
-            }
-            if echu, !minuteur.aEcheance.isEmpty {
-                Label(minuteur.aEcheance, systemImage: "bell.fill").font(.caption.weight(.semibold)).lineLimit(2)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(affichage(ctx.date))
+                        .font(.mono(Mesure.tStepL, etat.enMarche || echu ? .bold : .semibold, relativeTo: .title3))
+                        .foregroundStyle(echu ? Color.Contrat.crit : (etat.enMarche ? Color.Contrat.ink : Color.Contrat.ink2))
+                        .contentTransition(.numericText())
+                    if etat.enMarche, minuteur.nature == .cycle, minuteur.secondes > 0,
+                       let r = session.restant(minuteur.id, aide: aide, t: ctx.date) {
+                        // La jauge du cycle : ce qui reste, à la largeur du segment.
+                        GeometryReader { g in
+                            Capsule().fill(Color.Contrat.ink2.opacity(0.25))
+                                .overlay(alignment: .leading) {
+                                    Capsule().fill(Color.Contrat.ink2)
+                                        .frame(width: g.size.width * max(0, min(1, r / Double(minuteur.secondes))))
+                                }
+                        }
+                        .frame(height: 3)
+                    }
+                }
             }
         }
-        .foregroundStyle(echu ? Color.red : Color.primary)
-        .frame(minWidth: 96, maxWidth: .infinity, minHeight: serre ? 44 : 56, alignment: .leading)
-        .padding(serre ? 8 : 12)
+        .padding(.horizontal, 10)
+        .frame(minWidth: 96, maxWidth: .infinity, minHeight: 52, alignment: .leading)
+        .background(fond(etat, echu), in: .rect(cornerRadius: Mesure.r1))
+        .overlay {
+            if alarme {
+                RoundedRectangle(cornerRadius: Mesure.r1).strokeBorder(Color.Contrat.critLine, lineWidth: 2)
+            } else if !etat.enMarche && !echu {
+                RoundedRectangle(cornerRadius: Mesure.r1).strokeBorder(Color.Contrat.lineStrong, lineWidth: 1)
+            }
+        }
         .contentShape(.rect)
-        .glassEffect(echu && !etat.vu ? .regular.tint(.red.opacity(0.3)).interactive() : .regular.interactive(), in: .rect(cornerRadius: 20))
         .onTapGesture { basculer(etat) }
         .contextMenu {
             Button("Remettre à zéro", systemImage: "arrow.counterclockwise") {
@@ -82,16 +133,18 @@ struct TuileMinuteur: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityHint(etat.enMarche ? "Touchez pour mettre en pause" : "Touchez pour démarrer")
-        if echu && !etat.vu {
+        if alarme {
             // Acquitter (`ack`) : l'échéance reste dite sur la tuile, seule l'annonce se tait (doctrine-js.md J48).
             Button {
                 bibliotheque.modifier(aide) { $0.acquitter(minuteur.id) }
             } label: {
-                Label("Vu", systemImage: "checkmark").font(.headline)
-                    .frame(minWidth: 64, minHeight: serre ? 44 : 56)
+                Label("Vu", systemImage: "checkmark")
+                    .font(.ui(Mesure.tItem, .heavy, relativeTo: .headline))
+                    .foregroundStyle(Color.Contrat.onPrimary)
+                    .frame(minWidth: 64, minHeight: 52)
+                    .background(Color.Contrat.critLine, in: .rect(cornerRadius: Mesure.r1))
             }
-            .buttonStyle(.glassProminent)
-            .tint(.red)
+            .buttonStyle(.plain)
             .accessibilityHint("L’échéance est vue : l’alarme se tait")
         }
         if let arret = minuteur.arret, etat.enMarche {
@@ -101,9 +154,14 @@ struct TuileMinuteur: View {
         }
     }
 
+    private func fond(_ etat: EtatMinuteur, _ echu: Bool) -> Color {
+        if echu { return Color.Contrat.critSoft }
+        return etat.enMarche ? Color.Contrat.ink.opacity(0.06) : Color.clear
+    }
+
     private func affichage(_ t: Date) -> String {
-        if minuteur.nature == .cycle, let r = session.restant(minuteur.id, aide: aide, t: t) { return duree(r.rounded(.up)) }
-        return duree(session.ecoule(minuteur.id, t: t))
+        if minuteur.nature == .cycle, let r = session.restant(minuteur.id, aide: aide, t: t) { return mmss(r.rounded(.up)) }
+        return mmss(session.ecoule(minuteur.id, t: t))
     }
 
     private func basculer(_ etat: EtatMinuteur) {
@@ -120,16 +178,21 @@ struct TuileMinuteur: View {
 /// Un bouton qui ne part qu'après 0,8 s d'appui, et le dit.
 struct BoutonMaintenu: View {
     let titre: String
+    /// Dans la carte du cycle : un bouton blanc bordé de 56 pt (« RACS » de la PWA) ; dans la capsule, la tuile verte.
+    var plein = false
     let action: () -> Void
     @State private var appui = false
-    @Environment(\.quaiSerre) private var serre
 
     var body: some View {
         Text(titre)
-            .font(.headline)
-            .frame(minWidth: 88, minHeight: serre ? 44 : 56)
-            .padding(.horizontal, 12)
-            .glassEffect(.regular.tint(appui ? .green.opacity(0.5) : .green.opacity(0.2)).interactive(), in: .rect(cornerRadius: 20))
+            .font(.ui(plein ? Mesure.tStep : Mesure.tBody, .heavy, relativeTo: .headline))
+            .foregroundStyle(plein ? Color.Contrat.ink : Color.Contrat.ok)
+            .frame(minWidth: plein ? 96 : 72, minHeight: plein ? 56 : 52)
+            .padding(.horizontal, 10)
+            .background(appui ? Color.Contrat.doneLine : (plein ? Color.Contrat.work : Color.Contrat.okSoft),
+                        in: .rect(cornerRadius: plein ? Mesure.r3 : Mesure.r1))
+            .overlay(RoundedRectangle(cornerRadius: plein ? Mesure.r3 : Mesure.r1)
+                .strokeBorder(plein ? Color.Contrat.ctlLine : Color.Contrat.doneLine, lineWidth: 1))
             .onLongPressGesture(minimumDuration: 0.8) {
                 action()
             } onPressingChanged: { appui = $0 }
@@ -139,34 +202,35 @@ struct BoutonMaintenu: View {
     }
 }
 
+/// Un compteur : le compte en chiffres, son nom à côté ; un toucher ajoute un pas, le menu en retire un.
 struct TuileCompteur: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide
     let session: Session
     let compteur: Compteur
-    @Environment(\.quaiSerre) private var serre
 
     var body: some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(compteur.court ?? compteur.libelle).font(.caption.weight(.semibold)).lineLimit(1)
+        Button {
+            bibliotheque.modifier(aide) { $0.incrementer(compteur.id, aide: aide, t: .now) }
+        } label: {
+            HStack(spacing: 8) {
                 Text("\(session.compteurs[compteur.id] ?? compteur.depart)")
-                    .font((serre ? Font.title3 : .title2).monospacedDigit().weight(.bold))
+                    .font(.mono(Mesure.tStepL, .bold, relativeTo: .title3))
+                    .foregroundStyle(Color.Contrat.ink)
                     .contentTransition(.numericText())
+                Text(compteur.court ?? Libelle.parties(compteur.libelle).nom)
+                    .font(.ui(Mesure.tBody, .semibold, relativeTo: .subheadline))
+                    .foregroundStyle(Color.Contrat.ink)
+                    .lineLimit(2).multilineTextAlignment(.leading)
             }
-            Spacer(minLength: 0)
-            Button("Ajouter \(compteur.pas)", systemImage: "plus") {
-                bibliotheque.modifier(aide) { $0.incrementer(compteur.id, aide: aide, t: .now) }
-            }
-            .labelStyle(.iconOnly)
-            .font(.title2.weight(.bold))
-            .frame(width: 44, height: 44)
-            .buttonStyle(.glassProminent)
-            .buttonBorderShape(.circle)
+            .padding(.horizontal, 10)
+            .frame(minWidth: 96, maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .background(Color.Contrat.ink.opacity(0.06), in: .rect(cornerRadius: Mesure.r1))
+            .contentShape(.rect)
         }
-        .frame(minHeight: serre ? 44 : 56)
-        .padding(serre ? 8 : 12)
-        .glassEffect(.regular, in: .rect(cornerRadius: 20))
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(compteur.libelle) : \(session.compteurs[compteur.id] ?? compteur.depart)")
+        .accessibilityHint("Touchez pour ajouter \(compteur.pas)")
         .contextMenu {
             Button("Retirer \(compteur.pas)", systemImage: "minus") {
                 bibliotheque.modifier(aide) { $0.decrementer(compteur.id, aide: aide) }
