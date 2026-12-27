@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: natif-captures-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false   # des captures presque finies ne se jettent pas : les suivantes attendent
 
 jobs:
   captures:

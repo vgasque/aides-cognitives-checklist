@@ -12,9 +12,16 @@ struct InstrumentsView: View {
     let session: Session
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            rangee
-            ScrollView(.horizontal, showsIndicators: false) { rangee }
+        // Un minuteur échu et pas encore « Vu » sort de la rangée qui défile et passe en tête, toujours à l'écran : sur
+        // iPhone, la rangée ne tient pas et défile, et l'alarme d'adrénaline partait hors de l'écran à droite (essai
+        // TestFlight). Une alarme s'annonce sur place (règle 11), jamais dans une partie cachée de la capsule.
+        let alarmes = aide.minuteurs.filter { enAlarme($0) }
+        HStack(spacing: 6) {
+            ForEach(alarmes) { m in TuileMinuteur(aide: aide, session: session, minuteur: m) }
+            ViewThatFits(in: .horizontal) {
+                rangee
+                ScrollView(.horizontal, showsIndicators: false) { rangee }
+            }
         }
         .padding(6)
         .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.cardR))
@@ -25,9 +32,13 @@ struct InstrumentsView: View {
     private var rangee: some View {
         HStack(spacing: 6) {
             SegmentSession(debut: session.debut)
-            ForEach(aide.minuteurs) { m in TuileMinuteur(aide: aide, session: session, minuteur: m) }
+            ForEach(aide.minuteurs.filter { !enAlarme($0) }) { m in TuileMinuteur(aide: aide, session: session, minuteur: m) }
             ForEach(aide.compteurs) { c in TuileCompteur(aide: aide, session: session, compteur: c) }
         }
+    }
+
+    private func enAlarme(_ m: Minuteur) -> Bool {
+        session.estEchu(m.id, aide: aide) && !(session.minuteurs[m.id]?.vu ?? false)
     }
 }
 
