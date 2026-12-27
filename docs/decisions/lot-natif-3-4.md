@@ -74,3 +74,14 @@ chevron chassait encore « Adrénaline IM ». Comme `#cbTimers` (A916) : la caps
 minuteur PRÊT se lance d'un toucher ; un minuteur en marche ou échu, un compteur, la session ouvrent la Conduite (un
 compteur ne prend plus de « +1 » sur un effleurement ; l'action d'accessibilité « Ajouter » reste). « RACS » vit dans
 la tuile de la Conduite seulement. Sans Conduite pour l'aide, la capsule garde ses gestes d'avant.
+
+### Rectificatif : les notifications d'arrière-plan réconciliées, plus posées au départ
+
+Essai iPad (`testLAlarmeNotifieAppEnArrierePlan`) : une fois aucune bannière en 2 min 50 d'arrière-plan, une autre fois
+une notification d'une session close 35 s après le départ d'un nouveau cycle. Elles étaient posées au passage en
+arrière-plan, sans attendre le système, juste avant la suspension, et la liste de ce qui était posé vivait en mémoire.
+Désormais (`Alarmes.reconcilier`) : posées dès qu'un minuteur part, s'arrête ou change (`Horloge`, signature des
+minuteurs en marche), et à chaque fois la file du système est relue — ce qui n'appartient à aucun minuteur en marche
+part, ce qui manque est ajouté et attendu ; l'identifiant porte le numéro du cycle, donc une même échéance garde son
+identifiant et son heure. Au premier plan, le délégué les tait (l'app sonne et l'annonce elle-même) ; une app tuée
+prévient encore pour une session qu'elle reprendra.

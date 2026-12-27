@@ -30,12 +30,18 @@ final class Horloge {
     func retirer(_ aide: String) { if annonces.contains(where: { $0.aide == aide }) { annonces.removeAll { $0.aide == aide } } }
     @ObservationIgnored private var prevenus: Set<String> = []
     @ObservationIgnored private var tache: Task<Void, Never>?
+    /// L'état des minuteurs en marche au dernier battement : quand il change (départ, pause, reprise, session close),
+    /// les notifications sont réconciliées (`Alarmes`).
+    @ObservationIgnored private var signature = ""
 
     /// Lance l'horloge une fois ; au lancement de l'app, retire les notifications d'un lancement précédent (une app
     /// tuée ne les retire jamais elle-même : elles sonnaient pour une session déjà close).
     func lancer(_ b: Bibliotheque) {
         guard tache == nil else { return }
-        Alarmes.toutRetirer()
+        // Au lancement, la file du système est relue : ce qui reste d'une app tuée et n'appartient à aucune session vive
+        // part, ce qui manque à une session reprise est posé.
+        Alarmes.retirerAffichees()
+        Alarmes.reconcilier(b)
         tache = Task {
             while !Task.isCancelled {
                 self.battre(b)
@@ -44,19 +50,26 @@ final class Horloge {
         }
     }
 
-    /// L'app change de plan : en arrière-plan, chaque session vive pose ses notifications ; au premier plan, on les retire.
+    /// L'app change de plan : les notifications sont déjà posées (dès le départ d'un minuteur) ; on réconcilie encore, et
+    /// au premier plan on retire celles déjà affichées.
     func phase(_ p: ScenePhase, _ b: Bibliotheque) {
         switch p {
-        case .background:
-            for (id, s) in b.sessions { if let a = b.aide(id)?.avec(s) { Alarmes.planifier(s, aide: a, maintenant: .now) } }
-        case .active:
-            Alarmes.toutRetirer()
+        case .background: Alarmes.reconcilier(b)
+        case .active: Alarmes.retirerAffichees(); Alarmes.reconcilier(b)
         default: break
         }
     }
 
     private func battre(_ b: Bibliotheque) {
         let t = Date.now
+        let sig = b.sessions.keys.sorted().map { id -> String in
+            let s = b.sessions[id]!
+            return id + ":" + s.minuteurs.keys.sorted().compactMap { k -> String? in
+                guard let m = s.minuteurs[k], m.enMarche else { return nil }
+                return "\(k)@\(m.depuis?.timeIntervalSince1970 ?? 0)+\(m.ecouleMs)#\(m.cycles)"
+            }.joined(separator: ",")
+        }.joined(separator: ";")
+        if sig != signature { signature = sig; Alarmes.reconcilier(b) }
         for id in b.sessions.keys.sorted() {
             guard let aide = b.aideEnSession(id), let vive = b.session(pour: aide) else { continue }
             // Rien ne tourne : rien à faire avancer, et aucun passage par `modifier` (la boucle bat quatre fois par seconde
