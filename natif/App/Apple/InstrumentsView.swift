@@ -68,7 +68,9 @@ struct InstrumentsView: View {
         var v: [Variante] = []
         for m in stride(from: nm, through: 0, by: -1) { for c in stride(from: nc, through: 0, by: -1) { v.append(.init(m: m, c: c, s: sess)) } }
         func rang(_ x: Variante) -> Int {
-            (x.c >= 1 ? 32 : 0) + (x.m >= 1 ? 16 : 0) + (x.c >= 2 ? 8 : 0) + (x.m >= 2 ? 4 : 0) + min(x.c + x.m, 3)
+            // Comme `rtsFit` : la boucle extérieure garde d'abord les minuteurs (le cycle de RCP est vital), puis `krRang`
+            // départage les compteurs. Un compteur avant le minuteur faisait partir « Cycle RCP » (captures iPhone).
+            (x.m >= 1 ? 32 : 0) + (x.c >= 1 ? 16 : 0) + (x.c >= 2 ? 8 : 0) + (x.m >= 2 ? 4 : 0) + min(x.c + x.m, 3)
         }
         return v.sorted { rang($0) != rang($1) ? rang($0) > rang($1) : ($0.m + $0.c) > ($1.m + $1.c) }
     }
@@ -327,11 +329,13 @@ struct TuileCompteur: View {
                     .font(.mono(Mesure.tStepL, .bold, relativeTo: .title3))
                     .foregroundStyle(Color.Contrat.ink)
                     .contentTransition(.numericText())
+                // 12/600 sur deux lignes au plus, 88 pt (`#cbTimers .seg.cnt .seg-l`, max-width 96px) : le mot passe à
+                // la ligne avant qu'un minuteur ne parte.
                 Text(compteur.court ?? Libelle.parties(compteur.libelle).nom)
-                    .font(.ui(Mesure.tBody, .semibold, relativeTo: .subheadline))
+                    .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
                     .foregroundStyle(Color.Contrat.ink)
                     .lineLimit(2).multilineTextAlignment(.leading)
-                    .modifier(BorneLargeur(max: 110))
+                    .modifier(BorneLargeur(max: 88))
             }
             .padding(.horizontal, 10)
             .frame(minWidth: 96, maxWidth: .infinity, minHeight: 52, alignment: .leading)
