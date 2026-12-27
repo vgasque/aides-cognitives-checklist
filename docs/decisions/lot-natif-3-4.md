@@ -85,3 +85,8 @@ minuteurs en marche), et à chaque fois la file du système est relue — ce qui
 part, ce qui manque est ajouté et attendu ; l'identifiant porte le numéro du cycle, donc une même échéance garde son
 identifiant et son heure. Au premier plan, le délégué les tait (l'app sonne et l'annonce elle-même) ; une app tuée
 prévient encore pour une session qu'elle reprendra.
+
+Suite (journal du simulateur iPad) : une pose refusée par le système (« local client does not exist », app tout juste
+installée) est reprise après 1, 3, 10 puis 30 s ; une seconde réconciliation part 4 s après le lancement (file pas
+encore chargée juste après un redémarrage). Notifications refusées par l'utilisateur, ou poses toujours refusées :
+l'écran de session le dit sur place, en ambre, tant qu'un minuteur tourne (`NoticeAlarmes`) — jamais une fenêtre.

@@ -41,7 +41,7 @@ final class Horloge {
         // Au lancement, la file du système est relue : ce qui reste d'une app tuée et n'appartient à aucune session vive
         // part, ce qui manque à une session reprise est posé.
         Alarmes.retirerAffichees()
-        Alarmes.reconcilier(b)
+        Alarmes.auLancement(b)
         tache = Task {
             while !Task.isCancelled {
                 self.battre(b)

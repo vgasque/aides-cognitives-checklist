@@ -57,7 +57,6 @@ struct BandeAlarmes: View {
                     let a = l.aide, m = l.minuteur
                     Button { horloge.retirer(a.id); reprendre(a.id) } label: {
                         HStack(spacing: 10) {
-                            Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(l.mot)
                                     .font(.ui(Mesure.tItem, .heavy, relativeTo: .headline))
@@ -75,6 +74,7 @@ struct BandeAlarmes: View {
                 }
             }
             .padding(.horizontal, 14).padding(.vertical, 6)
+            .background(Color.Contrat.amb)
         }
     }
 }

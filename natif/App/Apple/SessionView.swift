@@ -118,6 +118,7 @@ struct SessionView: View {
                                 toutVoir: { toutVoir = true })
                             .padding(.horizontal, 18)
                         }
+                        NoticeAlarmes(session: s).padding(.horizontal, 18)
                         if let g = leGuide, let e = g.courante {
                             CarteGuide(guide: g, consigne: g.consigne(e, s, aide), etape: e,
                                        suivant: { leGuide?.suivant(); leGuide?.suivre(s, aide: aide) },
