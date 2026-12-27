@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## [6.65.1] — 2026-12-27
+Une complication ouverte par son aperçu offre « Reprendre ». Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **« Aller à ce bloc »** depuis l'aperçu d'une complication (dans le fil ou dans « Tout voir ») y entre maintenant comme
+  la touche ⚡ : « Reprendre » est là, le retour se fait au bloc interrompu, et l'heure d'entrée est au compte rendu.
+  Jusqu'ici, on y entrait sans bouton de retour.
+- **Inchangé** : une suite du bloc en cours reste une avancée ordinaire.
+- **Décisions** : A1538 (`docs/decisions/lot-v6-65-1.md`), choix de l'auteur.
+- **Vérifié** : 2 589 tests (Chromium), 36 garde-fous, audit complet ; les nouveaux témoins sont rouges sans le correctif.
+  **Non vérifié** : WebKit (la CI joue les tests).
+
 ## [6.65.0] — 2026-12-25
 Un tableau de plus de 12 colonnes prévient. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -304,12 +315,3 @@ Registre RGPD mis à jour avant le code (`docs/deploiement-et-conformite.md` § 
 - **Témoins** : `tests.html` (groupes « A1496 », « A1497 », « A1498 », 40 contrôles) ; `audit-doctrine`, section
   « A1496-A1498 » au vrai pointeur (vue rouge le redressement et la réponse du lecteur retirés) ;
   `rls-tests.sql` § 8.4quater.
-
-## [6.58.1] — 2026-12-21
-Correctif du lot 2 des annotations (A1495, `docs/decisions/lot-v6-58-1.md`). Rien à faire sur le serveur.
-
-- **Une annotation « Texte » garde sa portée et se synchronise** : son texte s'écrivait dans le champ de la portée.
-  Posée pour la bibliothèque, elle devenait « pour moi » et ne partait jamais ; arrivée du serveur, elle perdait son
-  texte. Le texte s'écrit désormais `tx` ; une annotation « Texte » d'avant se relit en place, pour soi.
-- **Témoins** : `tests.html` (groupe « A1495 », 5 contrôles) ; `audit-doctrine`, section « A1492 » (un texte tapé pour la
-  bibliothèque part avec son texte — vu rouge le correctif retiré).

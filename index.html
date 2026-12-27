@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-AK3I9sQ5CmCXmwUHUDY5BmGhskP4KOq2zhwK/neCuEQ='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-gIllyC2A8sxK1Vdg6Hb7nRzaH16bT+bIn28Kw53c27A='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -13741,7 +13741,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.65.0';
+const APP_VERSION='6.65.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -34984,6 +34984,8 @@ function peekValid(f){const pk=state.peek;f=f||state.fiche;
   return !!(pk&&f&&Runtime.started&&state.view==='read'&&(f.blocks||[]).some(b=>b&&b.id===pk.id));}
 function peekPeutAller(id){if(Share.mode==='guest'&&Share.role!=='lead')return false;
   return id!==state.nav[state.nav.length-1]&&!latestPass(state.nav,state.navSeq,id);}
+function peekEstCx(f,id){const c=blocksById(f.blocks||[])[state.nav[state.nav.length-1]];
+  return (f.excursions||[]).some(e=>e&&e.target===id)&&!(c&&blkSucc(c).includes(id));}
 function peekCardHtml(f){const pk=state.peek,b=(f.blocks||[]).find(x=>x&&x.id===pk.id);if(!b)return '';
   const topo={};flowPlan(f).order.forEach((id,i)=>{topo[id]=i+1;});
   const n=topo[b.id],dec=b.kind==='decision',idx=pk.idx;
@@ -35051,6 +35053,9 @@ function peekClose(how){if(!state.peek)return;const y=state.peek.y,passe=state.p
   if(how==='y'){window.scrollTo(0,Math.max(0,Math.min(y,document.documentElement.scrollHeight-window.innerHeight)));animIn(bc,sens);return;}
   const el=bc;if(el){animIn(el,sens);ovScrollEl(el);el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),900);}}
 function peekGo(id){const f=state.fiche;if(!f||!peekPeutAller(id))return;
+  /* A1538 — UNE COMPLICATION ATTEINTE PAR SON APERÇU EST UNE COMPLICATION : même entrée que la touche ⚡ (`cxEnter`), donc
+     l'ancre `cxBack` et « Reprendre ». Une suite du bloc en cours reste une avancée, même si l'aide la liste en ⚡. */
+  if(peekEstCx(f,id)){cxEnter(f,id);allBtnSync();syncBlkReturn();_histSync();return;}
   state.peek=null;ovDropOpens();navAdvance(id);
   if(readModeOf(f)==='static'){renderSvOnly();const el=main.querySelector('.sv-wrap [data-svgo="'+CSS.escape(id)+'"]');
     if(el){ovScrollEl(el);el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),900);}}
