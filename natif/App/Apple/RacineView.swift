@@ -23,6 +23,9 @@ struct RacineView: View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
             BandeAlarmes(maintenant: ctx.date) { reprendre = $0 }
         }
+        // Hors de la session aussi (entrée d'une aide, accueil : souvent le dernier écran vu avant de quitter l'app),
+        // tant qu'une session a un minuteur en marche dont l'alarme app fermée n'est pas assurée.
+        NoticeAlarmesHorsSession()
         TabView(selection: $onglet) {
             Tab("Accueil", systemImage: "house", value: .accueil) { AccueilView() }
             Tab("Bibliothèque", systemImage: "books.vertical", value: .bibliotheque) { BibliothequeView() }
