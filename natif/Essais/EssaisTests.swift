@@ -49,6 +49,7 @@ final class EssaisTests: XCTestCase {
         try cocherPremierBloc()
         try toucher("Continuer — ")
         try constater("la décision s'affiche") { self.present("Rythme choquable") }
+        try constater("le bloc neuf s'affiche par son haut") { self.hautDuBlocVisible }
     }
 
     func testVoirLaSuivanteNeCocheRien() throws {
@@ -286,9 +287,20 @@ final class EssaisTests: XCTestCase {
         try XCTSkipIf(grandEcran, "la capsule ne porte pas de minuteur en trois colonnes")
         try lancerLeCycle()
         try constater("le cycle qui tourne est dans la capsule") {
-            self.app.descendants(matching: .any).matching(self.contient("Cycle RCP")).allElementsBoundByIndex
-                .contains { $0.exists && $0.frame.midY < 230 && self.app.frame.contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) }
+            self.dansLaCapsule("Cycle RCP")
         }
+        try constater("« Chocs délivrés » tient à côté du cycle, comme dans la PWA") { self.dansLaCapsule("Chocs délivrés") }
+    }
+
+    private func dansLaCapsule(_ mot: String) -> Bool {
+        app.descendants(matching: .any).matching(contient(mot)).allElementsBoundByIndex
+            .contains { $0.exists && $0.frame.midY < 230 && app.frame.contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) }
+    }
+
+    /// « EN COURS » ouvre la carte : caché sous le fil, on lisait le bloc sans son début.
+    private var hautDuBlocVisible: Bool {
+        let haut = cadreDeLaPage().minY
+        return app.staticTexts.matching(contient("En cours")).allElementsBoundByIndex.contains { $0.exists && !$0.frame.isEmpty && $0.frame.minY >= haut }
     }
 
     // MARK: - Conduite
