@@ -207,7 +207,7 @@ struct SessionView: View {
         bibliotheque.terminer(aide)
         leGuide = nil
         Son.partage.arreterMetronome()
-        if let id { Alarmes.annuler(id) }
+        Alarmes.reconcilier(bibliotheque)
         ActiviteEnDirect.finir()
         compteRendu = bibliotheque.historique.first { $0.id == id }
     }

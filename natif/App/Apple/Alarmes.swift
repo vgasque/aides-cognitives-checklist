@@ -1,71 +1,119 @@
 import Foundation
 import UserNotifications
+import AidesBibliotheque
 import AidesModele
 import AidesMoteur
 
-/// LES ALARMES EN ARRIÈRE-PLAN (A1295, porté) : quand l'app passe en arrière-plan pendant une session, chaque minuteur
-/// qui tourne reçoit une notification locale à son échéance (et au signal d'avant écrit par l'auteur) ; au retour,
-/// elles sont retirées et l'app sonne elle-même. Le système tient l'heure : rien ne tourne en arrière-plan.
+/// LES ALARMES EN ARRIÈRE-PLAN (A1295, porté) : chaque minuteur qui tourne a sa notification locale à son échéance (et au
+/// signal d'avant écrit par l'auteur). Le système tient l'heure : rien ne tourne en arrière-plan.
+///
+/// RÉCONCILIÉES, PLUS POSÉES AU DÉPART EN ARRIÈRE-PLAN (essai iPad) : posées au passage en arrière-plan, sans attendre
+/// le système, juste avant la suspension, elles manquaient parfois (aucune bannière en 2 min 50), et la liste de ce qui
+/// était posé vivait en mémoire — après un relancement, une notification d'une session close a sonné 35 s après le
+/// départ d'un nouveau cycle. Désormais elles sont posées DÈS qu'un minuteur part, s'arrête ou change (`Horloge`), et à
+/// chaque fois l'app lit la file du système (`pendingNotificationRequests`) : ce qui n'appartient à aucun minuteur en
+/// marche part, ce qui manque est ajouté et attendu. Au premier plan, le délégué les tait (l'app sonne elle-même) ; une
+/// app tuée prévient encore.
 ///
 /// Notification « sensible au temps » : elle passe un mode Concentration. Elle ne passe pas l'interrupteur silencieux
 /// (il faudrait l'autorisation « alertes critiques » d'Apple) — dit dans la décision du lot.
 @MainActor
 enum Alarmes {
+    /// Préfixe de toute notification de minuteur posée par l'app.
+    private static let prefixe = "ac|"
+    private static let delegue = Delegue()
+
     static func demander() async {
+        UNUserNotificationCenter.current().delegate = delegue
         _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
     }
 
-    static func planifier(_ s: Session, aide: Aide, maintenant t: Date) {
-        let centre = UNUserNotificationCenter.current()
-        annuler(s.id)
-        for m in aide.minuteurs where m.nature == .cycle && m.secondes > 0 && s.minuteurs[m.id]?.enMarche == true {
-            guard let r = s.restant(m.id, aide: aide, t: t), r > 1 else { continue }
-            let nom = m.court ?? Libelle.parties(m.libelle).nom
-            // Un cycle qui boucle : les huit prochaines échéances (le système en garde 64 par app).
-            let n = m.boucle ? 8 : 1
-            for k in 0..<n {
-                let dans = r + Double(k * m.secondes)
-                ajouter(centre, id: "\(s.id):\(m.id):\(k)", dans: dans,
-                        titre: m.aEcheance.isEmpty ? "Fin du minuteur" : Conduite.motEcheance(m),
-                        corps: "\(nom) — \(aide.titre)" + (s.exercice ? " · exercice" : ""))
-                if let pre = m.signalAvant, m.secondes > pre, dans - Double(pre) > 1 {
-                    ajouter(centre, id: "\(s.id):\(m.id):\(k):avant", dans: dans - Double(pre),
-                            titre: "\(m.aEcheance.isEmpty ? "Fin du minuteur" : Conduite.motEcheance(m)) dans \(pre) s",
-                            corps: nom)
+    /// Ce qui doit être en attente chez le système, pour toutes les sessions vives. L'identifiant porte le NUMÉRO DU
+    /// CYCLE (pas un rang relatif) : d'une réconciliation à l'autre, la même échéance garde le même identifiant et la
+    /// même heure.
+    struct Voulue { let id: String; let date: Date; let titre: String; let corps: String }
+
+    static func voulues(_ b: Bibliotheque, t: Date) -> [Voulue] {
+        var out: [Voulue] = []
+        for (id, s0) in b.sessions {
+            guard let aide = b.aide(id)?.avec(s0) else { continue }
+            let s = s0
+            for m in aide.minuteurs where m.nature == .cycle && m.secondes > 0 {
+                guard let e = s.minuteurs[m.id], e.enMarche, let r = s.restant(m.id, aide: aide, t: t), r > 1 else { continue }
+                let nom = m.court ?? Libelle.parties(m.libelle).nom
+                let titre = m.aEcheance.isEmpty ? "Fin du minuteur" : Conduite.motEcheance(m)
+                // Un cycle qui boucle : les huit prochaines échéances (le système en garde 64 par app).
+                let n = m.boucle ? 8 : 1
+                for k in 0..<n {
+                    let dans = r + Double(k * m.secondes)
+                    let cle = prefixe + "\(s.id)|\(m.id)|\(e.cycles + k)"
+                    out.append(Voulue(id: cle, date: t.addingTimeInterval(dans), titre: titre,
+                                      corps: "\(nom) — \(aide.titre)" + (s.exercice ? " · exercice" : "")))
+                    if let pre = m.signalAvant, m.secondes > pre, dans - Double(pre) > 1 {
+                        out.append(Voulue(id: cle + "|avant", date: t.addingTimeInterval(dans - Double(pre)),
+                                          titre: "\(titre) dans \(pre) s", corps: nom))
+                    }
                 }
             }
         }
+        return out
     }
 
-    static func annuler(_ session: String) {
+    private static var enCours = false
+    private static var encore = false
+
+    /// Aligne la file du système sur les minuteurs en marche. Une seule à la fois ; un appel pendant qu'une tourne en
+    /// relance une à la fin (l'état a pu changer entre-temps).
+    static func reconcilier(_ b: Bibliotheque) {
+        if enCours { encore = true; return }
+        enCours = true
+        Task { @MainActor in
+            repeat {
+                encore = false
+                await passe(b)
+            } while encore
+            enCours = false
+        }
+    }
+
+    private static func passe(_ b: Bibliotheque) async {
         let centre = UNUserNotificationCenter.current()
-        // Les identifiants sont connus d'avance : session:minuteur:k[:avant]. On retire large, sans lire la file.
-        let ids = prevus[session] ?? []
-        prevus[session] = nil
-        centre.removePendingNotificationRequests(withIdentifiers: ids)
-        centre.removeDeliveredNotifications(withIdentifiers: ids)
+        let t = Date.now
+        let voulues = voulues(b, t: t)
+        let parId = Dictionary(voulues.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let attente = await centre.pendingNotificationRequests()
+        var gardees = Set<String>()
+        var aRetirer: [String] = []
+        for r in attente {
+            // Toute notification de l'app qui n'est pas voulue part — celles d'avant ce format aussi (sans préfixe).
+            guard let v = parId[r.identifier],
+                  let prochaine = (r.trigger as? UNTimeIntervalNotificationTrigger)?.nextTriggerDate(),
+                  abs(prochaine.timeIntervalSince(v.date)) < 1.5 else { aRetirer.append(r.identifier); continue }
+            gardees.insert(r.identifier)
+        }
+        if !aRetirer.isEmpty { centre.removePendingNotificationRequests(withIdentifiers: aRetirer) }
+        for v in voulues where !gardees.contains(v.id) {
+            let dans = v.date.timeIntervalSinceNow
+            guard dans > 0.5 else { continue }
+            let c = UNMutableNotificationContent()
+            c.title = v.titre
+            c.body = v.corps
+            c.sound = .default
+            c.interruptionLevel = .timeSensitive
+            let d = UNNotificationRequest(identifier: v.id, content: c,
+                                          trigger: UNTimeIntervalNotificationTrigger(timeInterval: dans, repeats: false))
+            do { try await centre.add(d) } catch { encore = true }
+        }
     }
 
-    /// Retire toutes les notifications de l'app, en attente et affichées : au lancement (celles d'une app tuée qui
-    /// sonneraient pour une session close) et à chaque retour au premier plan, où l'horloge reprend.
-    static func toutRetirer() {
-        let centre = UNUserNotificationCenter.current()
-        centre.removeAllPendingNotificationRequests()
-        centre.removeAllDeliveredNotifications()
-        prevus = [:]
+    /// Retire les notifications déjà affichées (au retour au premier plan : l'app dit elle-même ce qui sonne).
+    static func retirerAffichees() {
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
     }
 
-    /// Les notifications posées pour chaque session (pour les retirer sans lire la file du système).
-    private static var prevus: [String: [String]] = [:]
-
-    private static func ajouter(_ centre: UNUserNotificationCenter, id: String, dans: TimeInterval, titre: String, corps: String) {
-        let c = UNMutableNotificationContent()
-        c.title = titre
-        c.body = corps
-        c.sound = .default
-        c.interruptionLevel = .timeSensitive
-        prevus[String(id.split(separator: ":").first ?? ""), default: []].append(id)
-        let d = UNNotificationRequest(identifier: id, content: c, trigger: UNTimeIntervalNotificationTrigger(timeInterval: dans, repeats: false))
-        centre.add(d)
+    /// Au premier plan, une notification de minuteur ne s'affiche pas : l'app sonne et l'annonce sur place (règle 11).
+    final class Delegue: NSObject, UNUserNotificationCenterDelegate, Sendable {
+        nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification)
+            async -> UNNotificationPresentationOptions { [] }
     }
 }
