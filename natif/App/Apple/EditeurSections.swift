@@ -417,7 +417,10 @@ struct EditeurOutils: View {
                 Menu {
                     Button("Minuteur (compte à rebours)", systemImage: "timer") { ouvrirNeuf(.cycle) }
                     Button("Chronomètre", systemImage: "stopwatch") { ouvrirNeuf(.chronometre) }
-                } label: { Label("Ajouter un minuteur", systemImage: "plus") }
+                } label: {
+                    // Un Menu en rangée de List ne répond que sur son libellé : toute la largeur, comme un bouton.
+                    Label("Ajouter un minuteur", systemImage: "plus").frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+                }
                 .foregroundStyle(Color.Contrat.act)
             } header: { Text("Minuteurs") }
             Section {
