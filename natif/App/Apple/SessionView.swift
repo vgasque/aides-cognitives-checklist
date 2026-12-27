@@ -13,17 +13,19 @@ struct SessionView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(\.dismiss) private var fermer
     @Environment(\.scenePhase) private var phase
+    @Environment(Horloge.self) private var horloge
     let aideId: String
     /// L'exercice guidé (A467) : lancé depuis l'écran d'entrée.
     var guide = false
-    @State private var echus: Set<String> = []
     @State private var confirmerFin = false
-    @State private var alarme = 0
     @State private var conduite = false
     @State private var compteRendu: Session?
     @State private var toutVoir = false
+    @State private var pinceFait = false
     @State private var apercu: Apercu?
     @State private var leGuide: Guide?
+    @State private var nommer = false
+    @State private var nomSession = ""
     @AppStorage("ecranAllume") private var ecranAllume = true
     /// La hauteur de la vue : sous 560 pt (téléphone couché, iPad mini en paysage clavier ouvert), instruments
     /// et quai tiennent sur UNE rangée serrée, pour laisser au bloc la place de « Continuer ».
@@ -51,7 +53,13 @@ struct SessionView: View {
                     }
                 }
                 // A1218 : rapprocher deux doigts sur le bloc ouvre « Tout voir ».
-                .simultaneousGesture(MagnifyGesture().onEnded { v in if v.magnification < 0.8 { toutVoir = true } })
+                // Le seuil se lit PENDANT le geste : dans un ScrollView, le défilement peut annuler le pincer avant sa fin, et
+                // `onEnded` ne venait jamais (essai sur iPhone et iPad). Un pincer ne bascule qu'une fois.
+                .simultaneousGesture(MagnifyGesture()
+                    .onChanged { v in
+                        if v.magnification < 0.8 && !pinceFait { pinceFait = true; toutVoir = true }
+                    }
+                    .onEnded { _ in pinceFait = false })
                 .safeAreaInset(edge: .top, spacing: 0) {
                     VStack(spacing: 8) {
                         FilView(fil: Fil(session: s, aide: aide), regarde: apercu,
@@ -76,12 +84,12 @@ struct SessionView: View {
                     Group {
                         if hauteur < 560 {
                             HStack(spacing: 8) {
-                                InstrumentsView(aide: aide, session: s, echus: echus)
+                                InstrumentsView(aide: aide, session: s)
                                 quai.frame(maxWidth: 420)
                             }
                         } else {
                             VStack(spacing: 6) {
-                                InstrumentsView(aide: aide, session: s, echus: echus)
+                                InstrumentsView(aide: aide, session: s)
                                 quai
                             }
                         }
@@ -101,23 +109,30 @@ struct SessionView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar { barre(aide, s) }
-                .confirmationDialog("Terminer la session ?", isPresented: $confirmerFin, titleVisibility: .visible) {
-                    Button("Terminer", role: .destructive) { terminer(aide) }
-                    Button("Poursuivre", role: .cancel) {}
-                } message: {
-                    Text("Le parcours, les coches et les minuteurs de cette session s’arrêtent ; son compte rendu reste lisible.")
+            }
+            .alert("Nommer la session", isPresented: $nommer) {
+                TextField("Nom", text: $nomSession)
+                Button("Enregistrer") {
+                    let n = String(nomSession.trimmingCharacters(in: .whitespacesAndNewlines).prefix(120))
+                    bibliotheque.modifier(aide) { $0.nom = n }
                 }
+                Button("Annuler", role: .cancel) {}
+            } message: {
+                Text("Le nom se lit dans l’historique et le compte rendu. Aucune donnée patient.")
+            }
+            .sheet(isPresented: $confirmerFin) {
+                FinSession(aide: aide, session: s) { confirmerFin = false; terminer(aide) }
+                    .presentationDetents([.medium])
             }
             .sheet(item: $apercu) { a in ApercuView(aideId: aideId, apercu: a).presentationDetents([.medium, .large]) }
             .onAppear { if guide && s.exercice && leGuide == nil { leGuide = Guide(aide); leGuide?.suivre(s, aide: aide) } }
             .onChange(of: s) { _, n in leGuide?.suivre(n, aide: aide); if apercu != nil && apercu?.index == nil && n.passageCourant?.bloc == apercu?.bloc { apercu = nil } }
-            .sensoryFeedback(.warning, trigger: alarme)
-            .task { await battre(aide) }
+            .sensoryFeedback(.warning, trigger: horloge.alarmes)
+            .task { ActiviteEnDirect.demarrer(aideId: aide.id, titre: aide.titre) }
             .onAppear { garderEcran(true) }
             .onDisappear { garderEcran(false); Son.partage.arreterMetronome() }
-            .onChange(of: phase) { _, p in
-                // App en arrière-plan : le système sonne à l'heure (notifications locales) ; au retour, l'app reprend.
-                if p == .background { Alarmes.planifier(s, aide: aide, maintenant: .now) } else if p == .active { Alarmes.annuler(s.id) }
+            .onChange(of: phase) { _, _ in
+                // Les notifications d'arrière-plan sont posées par l'horloge de l'app, pour toutes les sessions vives.
                 ActiviteEnDirect.mettreAJour(s, aide: aide)
             }
             #if os(iOS)
@@ -154,38 +169,6 @@ struct SessionView: View {
         #endif
     }
 
-    /// L'horloge du mode crise : fait avancer les minuteurs, prévient avant l'échéance (signal écrit par l'auteur),
-    /// sonne à l'échéance, tient le métronome.
-    private func battre(_ aide: Aide) async {
-        var prevenus: Set<String> = []
-        ActiviteEnDirect.demarrer(aideId: aide.id, titre: aide.titre)
-        while !Task.isCancelled {
-            var nouveaux: [String] = []
-            bibliotheque.modifier(aide) { nouveaux = $0.avancer(aide: aide, t: .now) }
-            guard let s = bibliotheque.session(pour: aide) else { break }
-            let t = Date.now
-            for m in aide.minuteurs where m.nature == .cycle {
-                guard let pre = m.signalAvant, m.secondes > pre, s.minuteurs[m.id]?.enMarche == true,
-                      let r = s.restant(m.id, aide: aide, t: t) else { continue }
-                let cle = "\(m.id):\(s.minuteurs[m.id]?.cycles ?? 0)"
-                if r > 0 && r <= Double(pre) && !prevenus.contains(cle) {
-                    prevenus.insert(cle)
-                    Son.partage.signalAvant()
-                }
-            }
-            if !nouveaux.isEmpty {
-                echus.formUnion(nouveaux)
-                alarme += 1
-                Son.partage.fin()
-                Alarme.sonner()
-                ActiviteEnDirect.mettreAJour(s, aide: aide)
-            }
-            // Le métronome ne bat que si son cycle tourne.
-            if let m = Son.partage.metronome, s.minuteurs[m.minuteur]?.enMarche != true { Son.partage.arreterMetronome() }
-            try? await Task.sleep(for: .milliseconds(250))
-        }
-    }
-
     @ToolbarContentBuilder
     private func barre(_ aide: Aide, _ s: Session) -> some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
@@ -199,6 +182,10 @@ struct SessionView: View {
                         bibliotheque.modifier(aide) { $0.nouvelleRevue(rv.id, t: .now) }
                     }
                     .disabled(e.cochees == 0)
+                }
+                Button(s.nom.isEmpty ? "Nommer la session…" : "Renommer « \(s.nom) »…", systemImage: "pencil") {
+                    nomSession = s.nom
+                    nommer = true
                 }
                 #if os(iOS)
                 Toggle("Garder l’écran allumé", systemImage: "sun.max", isOn: $ecranAllume)
@@ -258,7 +245,16 @@ struct Quai: View {
                     touche(note.map { "✓ " + Self.heure($0) } ?? "Horodater", "clock.badge.checkmark")
                 }
                 .accessibilityLabel("Horodater — noter l’heure")
-                if !aide.excursions.isEmpty {
+                if aide.excursions.count == 1, let cx = aide.excursions.first {
+                    // Une seule complication : la touche l'ouvre d'un toucher, sans menu à traverser.
+                    Button {
+                        bibliotheque.modifier(aide) { _ = $0.ouvrirComplication(cx.cible, aide: aide, t: .now) }
+                    } label: {
+                        // A1103, A1259 : le nom de la complication garde son mot ; les autres touches cèdent leur largeur.
+                        touche(nomCourt(cx.court ?? cx.libelle), "bolt.fill", large: true)
+                    }
+                    .accessibilityLabel("Complication — \(cx.libelle)")
+                } else if !aide.excursions.isEmpty {
                     Menu {
                         ForEach(aide.excursions, id: \.cible) { cx in
                             Button(cx.libelle, systemImage: "bolt.fill") {
@@ -266,9 +262,7 @@ struct Quai: View {
                             }
                         }
                     } label: {
-                        // A1103, A1259 : le nom de la complication garde son mot ; les autres touches cèdent leur largeur.
-                        touche(aide.excursions.count == 1 ? nomCourt(aide.excursions[0].court ?? aide.excursions[0].libelle) : "Complication",
-                               "bolt.fill", large: true)
+                        touche("Complication", "bolt.fill", large: true)
                     }
                 }
                 if Conduite.disponible(aide) {
@@ -396,9 +390,21 @@ struct BlocView: View {
                 }
                 .id(i)
             }
-            if bloc.suivant != nil || session.dansUneComplication {
+            if session.dansUneComplication && bloc.suivant == nil {
+                // Fin d'une complication : le retour est toujours actif — on reprend quand l'évènement est maîtrisé,
+                // pas quand toutes les cases sont cochées (v4.26.0).
+                Button {
+                    bibliotheque.modifier(aide) { _ = $0.reprendre(aide: aide, t: .now) }
+                } label: {
+                    Label("Reprendre", systemImage: "arrow.uturn.backward")
+                        .font(.title3.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                }
+                .buttonStyle(.glassProminent)
+            } else if bloc.suivant != nil || !session.algorithmeTermine {
                 if reste > 0 {
-                    // A1236 : le bouton gris d'avant « Continuer » montre la première étape à faire, sans rien cocher.
+                    // A1236 : tant qu'une étape nécessaire reste, « Continuer » n'existe pas (`contCtlHtml`) ; le bouton
+                    // gris montre la première étape à faire, sans rien cocher.
                     Button {
                         if let i = session.suivanteARetenir(aide) { montrer(i) }
                     } label: {
@@ -408,15 +414,36 @@ struct BlocView: View {
                     }
                     .buttonStyle(.glass)
                     .padding(.top, 6)
+                } else if let suite = bloc.suivant {
+                    // « Continuer — X → » : X est la destination écrite par l'auteur, sinon le titre du bloc suivant.
+                    let x = bloc.libelleSuivant.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }
+                        ?? aide.bloc(suite).map(\.titre).flatMap { $0.isEmpty ? nil : $0 } ?? "suite"
+                    Button {
+                        bibliotheque.modifier(aide) { _ = $0.continuer(aide: aide, t: .now) }
+                    } label: {
+                        Text("Continuer — \(x) →")
+                            .font(.title3.weight(.semibold))
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                    }
+                    .buttonStyle(.glassProminent)
+                } else {
+                    Button {
+                        bibliotheque.modifier(aide) { _ = $0.terminerAlgorithme(aide: aide, t: .now) }
+                    } label: {
+                        Text("Terminer l’algorithme ✓")
+                            .font(.title3.weight(.semibold))
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                    }
+                    .buttonStyle(.glassProminent)
+                    .tint(.green)
                 }
-                Button {
-                    bibliotheque.modifier(aide) { _ = $0.continuer(aide: aide, t: .now) }
-                } label: {
-                    Text(bloc.libelleSuivant.flatMap { $0.isEmpty ? nil : $0 } ?? "Continuer")
-                        .font(.title3.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                }
-                .buttonStyle(.glassProminent)
+            }
+            if session.algorithmeTermine {
+                Label("Algorithme terminé — surveillance en cours", systemImage: "checkmark.seal.fill")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(14)
+                    .glassEffect(.regular.tint(.green.opacity(0.2)), in: .rect(cornerRadius: 16))
             }
             BandeReperes(reperes: session.reperes(aide))
         }
@@ -608,4 +635,57 @@ struct BandeReperes: View {
 extension EnvironmentValues {
     /// Quai et instruments serrés quand la hauteur manque (paysage) : cibles à 44 pt, jamais moins (règle 9).
     @Entry var quaiSerre: Bool = false
+}
+
+/// « Terminer la session ? » (`confirmEndSession`) : la durée, ce qui reste ouvert (étapes critiques non cochées,
+/// minuteurs qui tournent) — dit, jamais interdit — et « Terminer » qui se MAINTIENT 1,2 s (A346) : « Fin » vit dans
+/// le quai, zone de toucher fréquente. Fermer la feuille vaut « Poursuivre », jamais « Terminer ».
+struct FinSession: View {
+    @Environment(\.dismiss) private var fermer
+    let aide: Aide
+    let session: Session
+    let terminer: () -> Void
+    @State private var appui = false
+
+    var body: some View {
+        let r = session.resteOuvert(aide)
+        VStack(alignment: .leading, spacing: 14) {
+            Text(session.exercice ? "Terminer l’exercice ?" : "Terminer la session ?").font(.title2.bold())
+            Text("\(aide.titre) — durée \(duree(Date.now.timeIntervalSince(session.debut)))")
+                .font(.subheadline).foregroundStyle(.secondary)
+            if !r.vide {
+                VStack(alignment: .leading, spacing: 6) {
+                    if r.critiques > 0 {
+                        Label {
+                            Text("\(r.critiques) étape\(r.critiques > 1 ? "s vitales non cochées" : " vitale non cochée")" + (r.ou.isEmpty ? "" : " — \(r.ou)"))
+                        } icon: { PastilleNiveau(.critique) }
+                    }
+                    if r.minuteurs > 0 {
+                        Label("\(r.minuteurs) minuteur\(r.minuteurs > 1 ? "s" : "") en cours", systemImage: "stopwatch")
+                    }
+                }
+                .font(.subheadline.weight(.semibold))
+            }
+            Text("Tout s’arrête ; le compte rendu horodaté reste dans l’historique. Maintenez « Terminer » pour confirmer.")
+                .font(.subheadline)
+            HStack(spacing: 12) {
+                Button { fermer() } label: {
+                    Text("Poursuivre").font(.headline).frame(maxWidth: .infinity, minHeight: 52)
+                }
+                .buttonStyle(.glass)
+                VStack(spacing: 0) {
+                    Text("Terminer").font(.headline)
+                    Text("maintenir 1,2 s").font(.caption)
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(appui ? Color.red.opacity(0.7) : Color.red, in: .rect(cornerRadius: 18))
+                .onLongPressGesture(minimumDuration: 1.2) { terminer() } onPressingChanged: { appui = $0 }
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHint("Maintenez pour terminer")
+                .accessibilityAction { terminer() }
+            }
+        }
+        .padding(24)
+    }
 }

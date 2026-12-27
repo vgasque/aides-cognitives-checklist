@@ -54,11 +54,13 @@ struct AideView: View {
                                 _ = bibliotheque.demarrer(aide, exercice: true)
                                 guide = false
                                 enSession = true
+                                Task { await Alarmes.demander() }
                             }
                             Button("Exercice guidé", systemImage: "hand.point.up.left") {
                                 _ = bibliotheque.demarrer(aide, exercice: true)
                                 guide = true
                                 enSession = true
+                                Task { await Alarmes.demander() }
                             }
                         } label: {
                             Label("Exercice", systemImage: "graduationcap.fill")

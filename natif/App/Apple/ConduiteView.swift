@@ -242,6 +242,8 @@ struct JournalConduite: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide
     let session: Session
+    @State private var aNommer: Evenement?
+    @State private var nom = ""
 
     var body: some View {
         let reperes = session.derniersReperes()
@@ -256,9 +258,19 @@ struct JournalConduite: View {
                             Text("T+" + Duree.chrono(e.t.timeIntervalSince(session.debut))).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                         }
                         .frame(width: 84, alignment: .leading)
-                        Text(e.libelle ?? CompteRendu.libelle(e, aide: aide) ?? "Heure notée")
-                            .font(.body.weight(cycle ? .bold : .regular))
-                        Spacer()
+                        // Toucher le libellé le nomme (le nom donné à la main reste sur l'appareil, règle 15).
+                        Button {
+                            nom = e.libelle ?? ""
+                            aNommer = e
+                        } label: {
+                            Text(e.libelle ?? CompteRendu.libelle(e, aide: aide) ?? "Heure notée")
+                                .font(.body.weight(cycle ? .bold : .regular))
+                                .multilineTextAlignment(.leading)
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                                .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Touchez pour nommer ce repère")
                         Button("Retirer", systemImage: "xmark") {
                             bibliotheque.modifier(aide) { $0.annuler(e.id, aide: aide, t: .now) }
                         }
@@ -270,6 +282,16 @@ struct JournalConduite: View {
             }
             .padding(14)
             .background(.background, in: .rect(cornerRadius: 22))
+            .alert("Nommer ce repère", isPresented: Binding(get: { aNommer != nil }, set: { if !$0 { aNommer = nil } })) {
+                TextField("Nom", text: $nom)
+                Button("Enregistrer") {
+                    if let e = aNommer { bibliotheque.modifier(aide) { $0.renommer(e.id, nom) } }
+                    aNommer = nil
+                }
+                Button("Annuler", role: .cancel) { aNommer = nil }
+            } message: {
+                if let e = aNommer { Text("Noté à \(Quai.heure(e.t)). Laissez vide pour reprendre le libellé d’origine.") }
+            }
         }
     }
 }

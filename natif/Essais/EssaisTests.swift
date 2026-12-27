@@ -43,11 +43,11 @@ final class EssaisTests: XCTestCase {
     func testContinuerNeLaissePasserAucuneEtape() throws {
         try demarrer(Aide.acr)
         try toucher("Vérifier conscience")
-        if let c = visible("Continuer", exact: true), c.isEnabled {
+        if let c = visible("Continuer — "), c.isEnabled {
             throw echec("« Continuer » est proposé alors qu'il reste des étapes critiques")
         }
         try cocherPremierBloc()
-        try toucher("Continuer", exact: true)
+        try toucher("Continuer — ")
         try constater("la décision s'affiche") { self.present("Rythme choquable") }
     }
 
@@ -63,7 +63,7 @@ final class EssaisTests: XCTestCase {
                                    ("RACS — pouls repris", "Confirmer le pouls")] {
             try demarrer(Aide.acr)
             try cocherPremierBloc()
-            try toucher("Continuer", exact: true)
+            try toucher("Continuer — ")
             try toucher(reponse)
             try constater("« \(reponse) » mène à « \(arrivee) »") { self.present(arrivee) }
         }
@@ -73,10 +73,13 @@ final class EssaisTests: XCTestCase {
     func testLeDernierBlocATerminer() throws {
         try demarrer(Aide.acr)
         try cocherPremierBloc()
-        try toucher("Continuer", exact: true)
+        try toucher("Continuer — ")
         try toucher("RACS — pouls repris")
         for e in ["Confirmer le pouls", "Ventilation", "Pression artérielle", "ECG 12"] { try toucher(e) }
-        _ = try commande("Terminer l", dansLaPage: true)
+        try commande("Terminer l", dansLaPage: true).tap()
+        try constater("l'algorithme est dit terminé, la session continue") {
+            self.present("Algorithme terminé") && self.present("Horodater")
+        }
     }
 
     /// Une aide qui n'a qu'une complication l'ouvre d'un seul toucher ; « Reprendre » ramène au bloc interrompu.
@@ -100,7 +103,7 @@ final class EssaisTests: XCTestCase {
     func testRepereEtRevueSeDeplient() throws {
         try demarrer(Aide.acr)
         try cocherPremierBloc()
-        try toucher("Continuer", exact: true)
+        try toucher("Continuer — ")
         try toucher("Oui — choquable")
         try toucher("causes réversibles")
         try toucher("Hypoxie")
@@ -123,6 +126,9 @@ final class EssaisTests: XCTestCase {
         try toucher("Poursuivre", exact: true)
         try constater("la session continue") { self.present("Vérifier conscience") }
         try toucher("Plus", exact: true)
+        try entree("Nommer la session")
+        try nommer("Essai nommé", puis: "Enregistrer")
+        try toucher("Plus", exact: true)
         try entree("Terminer la session")
         try terminerSiDemande()
         try constater("le compte rendu s'affiche") { self.present("Compte rendu") }
@@ -135,7 +141,7 @@ final class EssaisTests: XCTestCase {
         try toucher("Sessions")
         try constater("la session est dans l'historique") { self.present(Aide.acr) }
         try toucher(Aide.acr)
-        try constater("son compte rendu se relit") { self.present("Durée totale") }
+        try constater("son compte rendu se relit, avec son nom") { self.present("Durée totale") && self.present("Essai nommé") }
     }
 
     /// Quitter l'écran puis tuer l'app : la session et ses coches reviennent.
@@ -247,6 +253,15 @@ final class EssaisTests: XCTestCase {
             try toucher("Retirer — ")
             try constater("« Retirer » efface « \(geste) »") { !self.present("n° 1") }
         }
+    }
+
+    func testNommerUnRepere() throws {
+        try demarrer(Aide.acr)
+        try toucher("Horodater", quai: true)
+        try toucher("Conduite", quai: true)
+        try toucher("Heure notée")
+        try nommer("Intubation", puis: "Enregistrer")
+        try constater("le repère porte son nom") { self.present("Intubation") }
     }
 
     /// Le son lui-même ne s'entend pas depuis un essai : seul l'état du bouton est constaté.
@@ -637,10 +652,10 @@ final class EssaisTests: XCTestCase {
         }
     }
 
-    /// « Terminer » : un toucher aujourd'hui, un appui maintenu dans la PWA. Les deux passent ici ; c'est l'issue qui compte.
+    /// « Terminer » se maintient 1,2 s, comme dans la PWA.
     private func terminerSiDemande() throws {
         let t = try commande("Terminer", exact: true)
-        t.press(forDuration: 2)   // 1,2 s à tenir dans la version réparée
+        t.press(forDuration: 2)
         try constater("la session se termine") { self.present("Compte rendu") }
     }
 

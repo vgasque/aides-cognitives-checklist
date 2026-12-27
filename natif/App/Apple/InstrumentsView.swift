@@ -10,7 +10,6 @@ struct InstrumentsView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide
     let session: Session
-    let echus: Set<String>
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var classe
     private var large: Bool { classe == .regular }
@@ -49,37 +48,51 @@ struct TuileMinuteur: View {
     var body: some View {
         let etat = session.minuteurs[minuteur.id] ?? EtatMinuteur()
         let echu = session.estEchu(minuteur.id, aide: aide)
-        TimelineView(.periodic(from: .now, by: 0.25)) { ctx in
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
-                    Text(minuteur.court ?? minuteur.libelle).font(.caption.weight(.semibold)).lineLimit(1)
-                    if etat.cycles > 0 { Text("· cycle \(etat.cycles + 1)").font(.caption).foregroundStyle(.secondary) }
-                }
+        // Seul le temps se redessine au rythme de l'horloge : le menu de la tuile (« Remettre à zéro »), posé hors de la
+        // `TimelineView`, n'est plus refait quatre fois par seconde — il se fermait aussitôt ouvert (essai sur iPad).
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Text(minuteur.court ?? minuteur.libelle).font(.caption.weight(.semibold)).lineLimit(1)
+                if etat.cycles > 0 { Text("· cycle \(etat.cycles + 1)").font(.caption).foregroundStyle(.secondary) }
+            }
+            TimelineView(.periodic(from: .now, by: 0.25)) { ctx in
                 Text(affichage(ctx.date))
                     .font((serre ? Font.title3 : .title2).monospacedDigit().weight(.bold))
                     .contentTransition(.numericText())
-                if echu, !minuteur.aEcheance.isEmpty {
-                    Label(minuteur.aEcheance, systemImage: "bell.fill").font(.caption.weight(.semibold)).lineLimit(2)
+            }
+            if echu, !minuteur.aEcheance.isEmpty {
+                Label(minuteur.aEcheance, systemImage: "bell.fill").font(.caption.weight(.semibold)).lineLimit(2)
+            }
+        }
+        .foregroundStyle(echu ? Color.red : Color.primary)
+        .frame(minWidth: 96, maxWidth: .infinity, minHeight: serre ? 44 : 56, alignment: .leading)
+        .padding(serre ? 8 : 12)
+        .contentShape(.rect)
+        .glassEffect(echu && !etat.vu ? .regular.tint(.red.opacity(0.3)).interactive() : .regular.interactive(), in: .rect(cornerRadius: 20))
+        .onTapGesture { basculer(etat) }
+        .contextMenu {
+            Button("Remettre à zéro", systemImage: "arrow.counterclockwise") {
+                bibliotheque.modifier(aide) { $0.remettre(minuteur.id) }
+            }
+            if let reprise = minuteur.reprise, !etat.enMarche, etat.arreteDepuis != nil {
+                Button(reprise, systemImage: "play.fill") {
+                    bibliotheque.modifier(aide) { $0.reprendreCycle(minuteur.id, aide: aide, t: .now) }
                 }
             }
-            .foregroundStyle(echu ? Color.red : Color.primary)
-            .frame(minWidth: 96, maxWidth: .infinity, minHeight: serre ? 44 : 56, alignment: .leading)
-            .padding(serre ? 8 : 12)
-            .contentShape(.rect)
-            .glassEffect(echu ? .regular.tint(.red.opacity(0.3)).interactive() : .regular.interactive(), in: .rect(cornerRadius: 20))
-            .onTapGesture { basculer(etat) }
-            .contextMenu {
-                Button("Remettre à zéro", systemImage: "arrow.counterclockwise") {
-                    bibliotheque.modifier(aide) { $0.remettre(minuteur.id) }
-                }
-                if let reprise = minuteur.reprise, !etat.enMarche, etat.arreteDepuis != nil {
-                    Button(reprise, systemImage: "play.fill") {
-                        bibliotheque.modifier(aide) { $0.reprendreCycle(minuteur.id, aide: aide, t: .now) }
-                    }
-                }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(etat.enMarche ? "Touchez pour mettre en pause" : "Touchez pour démarrer")
+        if echu && !etat.vu {
+            // Acquitter (`ack`) : l'échéance reste dite sur la tuile, seule l'annonce se tait (doctrine-js.md J48).
+            Button {
+                bibliotheque.modifier(aide) { $0.acquitter(minuteur.id) }
+            } label: {
+                Label("Vu", systemImage: "checkmark").font(.headline)
+                    .frame(minWidth: 64, minHeight: serre ? 44 : 56)
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityHint(etat.enMarche ? "Touchez pour mettre en pause" : "Touchez pour démarrer")
+            .buttonStyle(.glassProminent)
+            .tint(.red)
+            .accessibilityHint("L’échéance est vue : l’alarme se tait")
         }
         if let arret = minuteur.arret, etat.enMarche {
             BoutonMaintenu(titre: arret) {

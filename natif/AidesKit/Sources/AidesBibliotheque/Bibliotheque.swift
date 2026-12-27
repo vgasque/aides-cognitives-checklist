@@ -238,8 +238,12 @@ public final class Bibliotheque {
     }
 
     public func modifier(_ aide: Aide, _ geste: (inout Session) -> Void) {
-        guard var s = sessions[aide.id] else { return }
+        guard let avant = sessions[aide.id] else { return }
+        var s = avant
         geste(&s)
+        // Le pas de l'horloge (`avancer`, quatre fois par seconde) ne change presque jamais rien :
+        // on n'écrit que ce qui a changé, au lieu de réécrire le fichier à chaque battement.
+        guard s != avant else { return }
         sessions[aide.id] = s
         enregistrerSessions()
     }
@@ -280,24 +284,99 @@ public final class Bibliotheque {
 
     private func fichier(_ nom: String) -> URL { dossier.appendingPathComponent(nom) }
 
+    /// Ce que le disque a rendu pour un fichier : absent (premier lancement), illisible, ou lu.
+    private enum Lecture { case absent, illisible, lu(JSON) }
+
     private func lire(_ nom: String) -> JSON? {
-        (try? Data(contentsOf: fichier(nom))).flatMap(JSON.lire)
+        if case .lu(let j) = lecture(nom) { return j }
+        return nil
+    }
+
+    private func lecture(_ nom: String) -> Lecture {
+        let u = fichier(nom)
+        guard FileManager.default.fileExists(atPath: u.path) else { return .absent }
+        guard let d = try? Data(contentsOf: u), let j = JSON.lire(d) else { return .illisible }
+        return .lu(j)
+    }
+
+    /// Les fichiers qu'on n'a pas pu relire au lancement, mis de côté sous un autre nom.
+    /// Rien n'est jamais écrasé par-dessus : un fichier illisible (disque plein pendant une
+    /// écriture, appareil verrouillé, version future) garde tout ce qu'il contenait.
+    public private(set) var illisibles: [String] = []
+
+    /// Met de côté un fichier illisible (`aides.illisible-<date>.json`) et le note.
+    private func mettreDeCote(_ nom: String) {
+        let f = DateFormatter(); f.dateFormat = "yyyyMMdd-HHmmss"; f.locale = Locale(identifier: "en_US_POSIX")
+        let base = (nom as NSString).deletingPathExtension
+        let dest = fichier("\(base).illisible-\(f.string(from: .now)).json")
+        try? FileManager.default.copyItem(at: fichier(nom), to: dest)
+        illisibles.append(nom)
     }
 
     private func ecrire(_ j: JSON, _ nom: String) {
         try? j.ecrire().write(to: fichier(nom), options: [.atomic, .completeFileProtection])
     }
 
+    /// Les catégories par défaut de la PWA (`defaultCats`), id déterministe `c-<slug>` (`detCatId`).
+    static let categoriesParDefaut: [(String, String)] = [
+        ("Anesthésie", "#226a71"), ("Cardiologie", "#95516c"), ("Pédiatrie", "#116b4c"),
+        ("Réanimation", "#1f6f96"), ("Régulation", "#5156b6"), ("SMUR", "#905a39"),
+        ("SSE", "#6f684a"), ("Urgences", "#7a2f6b")]
+
+    static func slug(_ nom: String) -> String {
+        let plie = nom.folding(options: [.diacriticInsensitive], locale: nil).lowercased()
+        var r = "", tiret = false
+        for c in plie.unicodeScalars {
+            if ("a"..."z").contains(c) || ("0"..."9").contains(c) { r.unicodeScalars.append(c); tiret = false }
+            else if !tiret && !r.isEmpty { r += "-"; tiret = true }
+        }
+        while r.hasSuffix("-") { r.removeLast() }
+        return String(r.prefix(48))
+    }
+
+    /// La catégorie de ce nom, créée avec sa couleur par défaut si elle manque.
+    private func categorieParDefaut(_ nom: String) -> String {
+        if let c = categories.first(where: { Texte.compare($0.nom, nom) == .orderedSame }) { return c.id }
+        let couleur = Self.categoriesParDefaut.first { $0.0 == nom }?.1 ?? Self.palette[0]
+        let c = Categorie(id: "c-" + Self.slug(nom), nom: nom, couleur: couleur)
+        categories.append(c)
+        return c.id
+    }
+
     private func charger() {
-        if let j = lire("aides.json") {
+        switch lecture("categories.json") {
+        case .lu(let j): categories = Migration.categories(j)
+        case .illisible: mettreDeCote("categories.json")
+        case .absent: break
+        }
+        switch lecture("aides.json") {
+        case .lu(let j):
             aides = (j.tableau ?? []).map(Migration.aide)
-        } else {
-            aides = Exemples.aInstaller()   // premier lancement : les deux exemples, épinglés (A911)
+        case .illisible:
+            // Jamais d'exemples par-dessus : le fichier est gardé tel quel, et l'app le dit.
+            mettreDeCote("aides.json")
+        case .absent:
+            // Premier lancement : les deux exemples, épinglés (A911), « à relire » et rangés
+            // comme dans la PWA (`addSeedFichesOnce` : Anaphylaxie → Urgences, ACR → SMUR).
+            if categories.isEmpty && illisibles.isEmpty {
+                for (n, c) in Self.categoriesParDefaut { categories.append(Categorie(id: "c-" + Self.slug(n), nom: n, couleur: c)) }
+            }
+            let rangement = [categorieParDefaut("Urgences"), categorieParDefaut("SMUR")]
+            aides = Exemples.aInstaller().enumerated().map { i, a in
+                var a = a
+                a.commun.statut = .aRelire
+                a.commun.categorie = rangement[min(i, rangement.count - 1)]
+                return a
+            }
             enregistrerAides()
+            enregistrerCategories()
             epingles = aides.map(\.id)
         }
-        protocoles = (lire("protocoles.json")?.tableau ?? []).map(Migration.protocole)
-        if let j = lire("categories.json") { categories = Migration.categories(j) }
+        switch lecture("protocoles.json") {
+        case .lu(let j): protocoles = (j.tableau ?? []).map(Migration.protocole)
+        case .illisible: mettreDeCote("protocoles.json")
+        case .absent: break
+        }
         if let p = lire("preferences.json") {
             epingles = Rangement.epingles(p["pins"])
             collections = Rangement.collections(p["colls"])

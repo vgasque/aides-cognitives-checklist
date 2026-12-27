@@ -10,7 +10,7 @@ import Foundation
     let id = b.aides[0].id
     #expect(b.basculerEpingle(id) == nil)       // retire
     #expect(!b.estEpingle(id))
-    let c = try #require(b.creerCategorie("Urgences"))
+    let c = try #require(b.creerCategorie("Garde de nuit"))
     b.ranger([id], dans: c.id)
     let k = try #require(b.creerCollection("Garde", ids: [id]))
     b.basculerEnTete(k.id)
@@ -31,5 +31,44 @@ import Foundation
     b2.supprimer([id]); b2.viderCorbeille()
     #expect(Bibliotheque(dossier: d).aides.count == 1)
     b2.supprimerCategorie(c.id)
-    #expect(b2.categories.isEmpty)
+    #expect(b2.categorie(c.id) == nil && b2.categories.count == 8)
+}
+
+@MainActor @Test("Premier lancement : les exemples « à relire », rangés dans Urgences et SMUR (addSeedFichesOnce)") func exemplesRanges() throws {
+    let d = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let b = Bibliotheque(dossier: d)
+    #expect(b.aides.allSatisfy { $0.commun.statut == .aRelire })
+    let noms = b.aides.map { b.categorie($0.commun.categorie)?.nom }
+    #expect(noms == ["Urgences", "SMUR"])
+    #expect(b.categories.count == 8)
+    #expect(b.categorie("c-pediatrie")?.couleur == "#116b4c")
+    #expect(Bibliotheque.slug("Réanimation") == "reanimation")
+}
+
+@MainActor @Test("Un fichier d'aides illisible n'est jamais remplacé par les exemples") func illisibleGarde() throws {
+    let d = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+    let abime = Data("[{\"id\":\"f1\",\"title\":\"Mon aide".utf8)
+    try abime.write(to: d.appendingPathComponent("aides.json"))
+    let b = Bibliotheque(dossier: d)
+    #expect(b.aides.isEmpty)
+    #expect(b.illisibles == ["aides.json"])
+    let fichiers = try FileManager.default.contentsOfDirectory(atPath: d.path)
+    let copie = try #require(fichiers.first { $0.hasPrefix("aides.illisible-") })
+    #expect(try Data(contentsOf: d.appendingPathComponent(copie)) == abime)
+    #expect(try Data(contentsOf: d.appendingPathComponent("aides.json")) == abime)
+}
+
+@MainActor @Test("Le pas de l'horloge n'écrit la session que si elle a changé") func sessionSansEcritureInutile() throws {
+    let d = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let b = Bibliotheque(dossier: d)
+    let a = b.aides[0]
+    _ = b.demarrer(a)
+    let u = d.appendingPathComponent("sessions.json")
+    let avant = try FileManager.default.attributesOfItem(atPath: u.path)[.modificationDate] as? Date
+    try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSince1970: 0)], ofItemAtPath: u.path)
+    b.modifier(a) { _ = $0.avancer(aide: a, t: .now) }
+    let apres = try FileManager.default.attributesOfItem(atPath: u.path)[.modificationDate] as? Date
+    #expect(apres == Date(timeIntervalSince1970: 0))
+    #expect(avant != nil)
 }

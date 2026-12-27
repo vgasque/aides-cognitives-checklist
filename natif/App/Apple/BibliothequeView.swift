@@ -20,7 +20,9 @@ struct BibliothequeView: View {
         NavigationStack {
             let cat = bibliotheque.catalogue
             let groupes = cat.parCategorie(cat.liste(filtre, tri: bibliotheque.tri))
-            List(selection: $selection) {
+            // La sélection n'est liée qu'en mode « Sélectionner » : liée en permanence, un toucher sélectionnait la
+            // rangée au lieu d'ouvrir l'aide (constaté sur iPhone).
+            List(selection: edition.isEditing ? $selection : nil) {
                 if filtreActif {
                     Section {
                         Button("Retirer les filtres", systemImage: "line.3.horizontal.decrease.circle") { filtre = Filtre() }
@@ -53,17 +55,18 @@ struct BibliothequeView: View {
             .navigationDestination(for: String.self) { DetailElement(id: $0) }
             #if !os(macOS)
             .environment(\.editMode, $edition)
+            // En sélection, la barre d'onglets cède la place à la barre de sélection (comme Photos) : sur iPhone,
+            // elle la recouvrait et la rendait inatteignable.
+            .toolbar(edition.isEditing ? .hidden : .automatic, for: .tabBar)
             #endif
             .toolbar {
                 ToolbarItem(placement: .primaryAction) { menuAffichage(b) }
-                #if !os(macOS)
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: Self.placementSelectionner) {
                     Button(edition.isEditing ? "OK" : "Sélectionner") {
                         withAnimation { edition = edition.isEditing ? .inactive : .active; selection = [] }
                     }
                 }
-                #endif
-                if !selection.isEmpty { barreSelection }
+                if edition.isEditing { barreSelection }
             }
             .sheet(isPresented: $gererCategories) { CategoriesView() }
             .modifier(ConfirmationSuppression(ids: Array(selection), presente: $aSupprimer) { selection = [] })
@@ -105,8 +108,10 @@ struct BibliothequeView: View {
 
     #if os(macOS)
     static let placementSelection = ToolbarItemPlacement.automatic
+    static let placementSelectionner = ToolbarItemPlacement.navigation
     #else
     static let placementSelection = ToolbarItemPlacement.bottomBar
+    static let placementSelectionner = ToolbarItemPlacement.topBarLeading
     #endif
 
     @ToolbarContentBuilder private var barreSelection: some ToolbarContent {
@@ -117,16 +122,19 @@ struct BibliothequeView: View {
                 Divider()
                 Button("Sans catégorie") { bibliotheque.ranger(ids, dans: ""); selection = [] }
             }
+            .disabled(ids.isEmpty)
             Spacer()
             Menu("Collection", systemImage: "folder") {
                 ForEach(bibliotheque.collections) { c in Button(c.nom) { bibliotheque.basculer(ids, dans: c.id); selection = [] } }
                 Divider()
                 Button("Nouvelle collection…", systemImage: "plus") { nouvelleCollection = true }
             }
+            .disabled(ids.isEmpty)
             Spacer()
             Text("\(ids.count) sélectionné\(ids.count > 1 ? "s" : "")").font(.footnote).monospacedDigit()
             Spacer()
             Button("Supprimer", systemImage: "trash", role: .destructive) { aSupprimer = true }
+                .disabled(ids.isEmpty)
         }
     }
 }

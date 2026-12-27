@@ -110,7 +110,7 @@ struct CollectionView: View {
             .overlay {
                 if c.ids.isEmpty {
                     ContentUnavailableView("Collection vide", systemImage: "folder",
-                                           description: Text("Maintenez une rangée, puis « CollectionPerso »."))
+                                           description: Text("Maintenez une aide ou un protocole, puis « Collection »."))
                 }
             }
             .navigationTitle(c.nom)
