@@ -201,3 +201,65 @@ struct CatalogueTests {
         #expect(g.map { $0.categorie?.nom } == ["Urgences", nil])
     }
 }
+
+@Suite("Séance d'édition")
+@MainActor
+struct EditeurAideTests {
+    func biblio() -> Bibliotheque {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent("ed-" + UUID().uuidString)
+        return Bibliotheque(dossier: d)
+    }
+
+    @Test func neuveSansTitreNeLaisseRien() {
+        let b = biblio(), n = b.aides.count
+        let e = EditeurAide(Aide.vierge(), bibliotheque: b)
+        e.modifier { $0.ajouterBloc() }
+        #expect(e.etat == .sansTitre)
+        #expect(e.fermer())
+        #expect(b.aides.count == n)
+    }
+
+    @Test func titrePuisEnregistreEtVersionGardeeUneFois() {
+        let b = biblio()
+        let a = b.aides[0]
+        let e = EditeurAide(a, bibliotheque: b)
+        e.modifier(nil) { $0.commun.code = "X1" }
+        #expect(e.etat == .enregistre && b.aide(a.id)?.commun.code == "X1")
+        e.modifier(nil) { $0.commun.code = "X2" }
+        #expect(b.versions(de: a.id).count == 1)
+        #expect(b.versions(de: a.id).first?.origineTexte(partagee: false) == "avant modification")
+        let r = b.restaurer(version: b.versions(de: a.id)[0])
+        #expect(r?.commun.code == a.commun.code)
+        #expect(b.versions(de: a.id).count == 2)
+    }
+
+    @Test func frappeRegroupeeEtAnnulation() {
+        let b = biblio()
+        let e = EditeurAide(b.aides[0], bibliotheque: b)
+        let t0 = Date(timeIntervalSince1970: 1000)
+        let titre = e.brouillon.commun.titre
+        e.modifier("titre", t: t0) { $0.commun.titre = titre + "a" }
+        e.modifier("titre", t: t0.addingTimeInterval(0.5)) { $0.commun.titre = titre + "ab" }
+        e.modifier("titre", t: t0.addingTimeInterval(3)) { $0.commun.titre = titre + "abc" }
+        e.annuler()
+        #expect(e.brouillon.commun.titre == titre + "ab")
+        e.annuler()
+        #expect(e.brouillon.commun.titre == titre && !e.peutAnnuler)
+        e.refaire()
+        #expect(e.brouillon.commun.titre == titre + "ab")
+    }
+
+    @Test func versionsBornees() {
+        let b = biblio()
+        var a = b.aides[0]
+        for k in 0..<8 { a.commun.code = "V\(k)"; b.garderVersion(a) }
+        #expect(b.versions(de: a.id).count == Bibliotheque.versionsMax)
+        #expect(b.versions(de: a.id).first?.donnees["code"].chaine == "V7")
+    }
+
+    @Test func dupliquerEnBrouillon() {
+        let b = biblio()
+        let c = b.dupliquer(b.aides[0].id)
+        #expect(c != nil && c!.id != b.aides[0].id && c!.commun.statut == .brouillon && c!.commun.titre.hasSuffix("(copie)"))
+    }
+}

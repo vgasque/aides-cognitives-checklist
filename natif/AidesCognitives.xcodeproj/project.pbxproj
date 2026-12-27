@@ -30,9 +30,12 @@
 		6BA450821AE765D2BF15640E /* SourceSerif4-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5094128540837A016DC7766D /* SourceSerif4-SemiBold.ttf */; };
 		706349FAAAB48BA2A7558BA9 /* Manrope-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0EE0E53EEECD8279C2EC322B /* Manrope-ExtraBold.ttf */; };
 		7281CA5757D8E885CCAB9DDC /* EssaisTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F6307BD94E358DC1D071124 /* EssaisTests.swift */; };
+		73E72AC8843AF8EA26FAA8E4 /* EditeurBloc.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F99FC961F8F70B9C7747665 /* EditeurBloc.swift */; };
 		7529A0114635277E00C592D8 /* Horloge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11B7AC7DAEC3ED3AAF48DB88 /* Horloge.swift */; };
 		77A654EB90C9F6DEAA18DABF /* Alarme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE1BD211850D13CF5014F33 /* Alarme.swift */; };
+		7D264A860E104AA886306F3C /* EditeurSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0DA3788C5F7369F5B2BCF44 /* EditeurSections.swift */; };
 		7D33C2CBB7B0AA85C7EE5254 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E664D7F3D3B5C8A7BA71692A /* Assets.xcassets */; };
+		813747B60FA682F756CB9EE6 /* EditeurAideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9EF5CE0B78F04DA79F5D6F0 /* EditeurAideView.swift */; };
 		86ADA0DC7ED130DCA284C291 /* AidesMoteur in Frameworks */ = {isa = PBXBuildFile; productRef = BEC152E264F62545054C09C0 /* AidesMoteur */; };
 		86CF8B4181DE03C595AB63BB /* CapturesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9EDCA293048A9B385685521 /* CapturesTests.swift */; };
 		87448AD18EC70D51828AB53B /* Manrope-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 2B58ECD09A897AF895BCD076 /* Manrope-Medium.ttf */; };
@@ -129,6 +132,7 @@
 		1DEF41CD8E45B5949500BE51 /* CompteRenduView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompteRenduView.swift; sourceTree = "<group>"; };
 		29D491672D18D5FD248397D1 /* RangeeElement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RangeeElement.swift; sourceTree = "<group>"; };
 		2B58ECD09A897AF895BCD076 /* Manrope-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Manrope-Medium.ttf"; sourceTree = "<group>"; };
+		2F99FC961F8F70B9C7747665 /* EditeurBloc.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditeurBloc.swift; sourceTree = "<group>"; };
 		38A706DCAB4D8CDA47DB2283 /* AidesKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = AidesKit; path = AidesKit; sourceTree = SOURCE_ROOT; };
 		3B86FFB2C27502D79862E7A2 /* AidesMontreApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AidesMontreApp.swift; sourceTree = "<group>"; };
 		3CC2C066FFD8DA9028E505C2 /* SessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionView.swift; sourceTree = "<group>"; };
@@ -162,9 +166,11 @@
 		C9EDCA293048A9B385685521 /* CapturesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturesTests.swift; sourceTree = "<group>"; };
 		D2343A47DA02F450CFC0F4A7 /* AidesCognitives.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AidesCognitives.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D731FAADFE69EA8C73C9435B /* SousBloc.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SousBloc.swift; sourceTree = "<group>"; };
+		E0DA3788C5F7369F5B2BCF44 /* EditeurSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditeurSections.swift; sourceTree = "<group>"; };
 		E13DD27D5CD14D075DF1B498 /* AidesMontre.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AidesMontre.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E664D7F3D3B5C8A7BA71692A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E744AD3C09A23BC5C32A9337 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E9EF5CE0B78F04DA79F5D6F0 /* EditeurAideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditeurAideView.swift; sourceTree = "<group>"; };
 		EAA0DA800DB15C1F428FB909 /* ActiviteWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiviteWidget.swift; sourceTree = "<group>"; };
 		ED8C258CB584C8CB87A0E68D /* Theme+Contrat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Theme+Contrat.swift"; sourceTree = "<group>"; };
 		EFEF715386942C37CF05C70B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -325,6 +331,9 @@
 				1DEF41CD8E45B5949500BE51 /* CompteRenduView.swift */,
 				C193CE66EB814979118BB7D2 /* ConduiteSuite.swift */,
 				9096745E9BE47E9840CC535B /* ConduiteView.swift */,
+				E9EF5CE0B78F04DA79F5D6F0 /* EditeurAideView.swift */,
+				2F99FC961F8F70B9C7747665 /* EditeurBloc.swift */,
+				E0DA3788C5F7369F5B2BCF44 /* EditeurSections.swift */,
 				11B7AC7DAEC3ED3AAF48DB88 /* Horloge.swift */,
 				EFEF715386942C37CF05C70B /* Info.plist */,
 				539731AD0E46C71E091B58BD /* InstrumentsView.swift */,
@@ -587,6 +596,9 @@
 				2ABA871F5F45E9B11C64E774 /* CompteRenduView.swift in Sources */,
 				24BC7679FD133824C23655C3 /* ConduiteSuite.swift in Sources */,
 				24CCB34E60AA06DA324EEE1E /* ConduiteView.swift in Sources */,
+				813747B60FA682F756CB9EE6 /* EditeurAideView.swift in Sources */,
+				73E72AC8843AF8EA26FAA8E4 /* EditeurBloc.swift in Sources */,
+				7D264A860E104AA886306F3C /* EditeurSections.swift in Sources */,
 				7529A0114635277E00C592D8 /* Horloge.swift in Sources */,
 				9F42566D3FAB23AC71504250 /* InstrumentsView.swift in Sources */,
 				A833246A2C779E6A41B81C45 /* Markdown.swift in Sources */,
