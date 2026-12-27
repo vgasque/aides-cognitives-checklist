@@ -117,15 +117,8 @@ struct EditeurAideView: View {
         ToolbarItem(placement: .confirmationAction) {
             Button("Terminé") { terminer() }.font(.ui(Mesure.tBody, .bold))
         }
+        BarreAnnuler(ed: ed)
         ToolbarItemGroup(placement: .primaryAction) {
-            Button { ed.annuler() } label: { Image(systemName: "arrow.uturn.backward") }
-                .disabled(!ed.peutAnnuler)
-                .keyboardShortcut("z", modifiers: .command)
-                .accessibilityLabel("Annuler le dernier geste")
-            Button { ed.refaire() } label: { Image(systemName: "arrow.uturn.forward") }
-                .disabled(!ed.peutRefaire)
-                .keyboardShortcut("z", modifiers: [.command, .shift])
-                .accessibilityLabel("Refaire")
             Menu {
                 Button("Versions précédentes…", systemImage: "clock.arrow.circlepath") { versions = true }
                     .disabled(ed.neuve)
@@ -149,6 +142,24 @@ struct EditeurAideView: View {
             fermer()
         } else {
             titrePerdu = true
+        }
+    }
+}
+
+/// ↶ ↷ de l'éditeur : sur le sommaire ET sur chaque page poussée (section, bloc) — une barre posée
+/// sur la racine d'une `NavigationStack` ne suit pas les pages poussées, et le pied d'un bloc dit « ↶ le rétablit ».
+struct BarreAnnuler: ToolbarContent {
+    let ed: EditeurAide
+    var body: some ToolbarContent {
+        ToolbarItemGroup(placement: .primaryAction) {
+            Button { ed.annuler() } label: { Image(systemName: "arrow.uturn.backward") }
+                .disabled(!ed.peutAnnuler)
+                .keyboardShortcut("z", modifiers: .command)
+                .accessibilityLabel("Annuler le dernier geste")
+            Button { ed.refaire() } label: { Image(systemName: "arrow.uturn.forward") }
+                .disabled(!ed.peutRefaire)
+                .keyboardShortcut("z", modifiers: [.command, .shift])
+                .accessibilityLabel("Refaire")
         }
     }
 }
@@ -238,6 +249,7 @@ struct SectionEditeur: View {
         .scrollContentBackground(.hidden)
         .background(Color.Contrat.amb)
         .font(.ui(Mesure.tItem, .medium))
+        .toolbar { BarreAnnuler(ed: ed) }
         .navigationTitle(zone.titre)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)

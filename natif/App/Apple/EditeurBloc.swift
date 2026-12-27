@@ -41,6 +41,7 @@ struct EditeurBloc: View {
             .background(Color.Contrat.amb)
             .font(.ui(Mesure.tItem, .medium))
             .navigationTitle(nomDeBloc(b))
+            .toolbar { BarreAnnuler(ed: ed) }
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
