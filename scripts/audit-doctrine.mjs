@@ -21129,10 +21129,12 @@ await sec('A1492 · annotations synchronisées : pour moi ou pour la bibliothèq
   await trait(450);
   const r1=await page.evaluate(()=>{const L=annVives(_pa.st).filter(x=>x.id!=='an-u2').sort((a,b)=>a.at-b.at);   // celle du collègue peut déjà être arrivée (synchro du démarrage)
 
-    return {s:L.map(x=>x.s||'moi'),mot:document.querySelector('[data-ansc]').textContent.trim(),sc:_pa.st.sc,sales:Object.keys(_pa.st.d).length};});
+    return {s:L.map(x=>x.s||'moi'),mot:document.querySelector('[data-ansc]').textContent.trim(),sc:_pa.st.sc,sales:Object.keys(_pa.st.d)};});
+  // Sous charge, la première part d'elle-même (3 s, A1504) avant qu'on lise : à envoyer OU déjà partie, les deux y sont.
+  const suivies=new Set([...r1.sales,...srv.posts.map(x=>x.id)]).size;
   t('A1492 · éditeur d’un document de bibliothèque : « Bibliothèque ▾ » dans la barre ; ce qu’on pose va à la bibliothèque, puis « Pour moi » choisi s’y retient',
     r0.vu&&r0.mot==='Bibliothèque'&&/SAMU 31/.test(r0.titre)&&menu.length===2&&/^Pour la bibliothèque/.test(menu[0])&&/SAMU 31/.test(menu[0])&&/^Pour moi/.test(menu[1])
-    &&r1.s.join()==='lib-1,moi'&&r1.mot==='Pour moi'&&r1.sc==='m'&&r1.sales===2,JSON.stringify({r0,menu,r1}));
+    &&r1.s.join()==='lib-1,moi'&&r1.mot==='Pour moi'&&r1.sc==='m'&&suivies===2,JSON.stringify({r0,menu,r1,suivies}));
   const r2=await page.evaluate(async()=>{await Sync._syncAnn();await __acCalme(300);
     const u2=_pa.st.a['an-u2'];_pa.sel='an-u2';annOutil('sel');_pa.sel='an-u2';annBarSync();annRepaint();await __acCalme(100);
     const pop=document.querySelector('.pdf-anpop');
