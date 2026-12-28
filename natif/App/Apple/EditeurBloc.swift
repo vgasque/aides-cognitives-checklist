@@ -18,8 +18,8 @@ struct EditeurBloc: View {
         if let b = a.bloc(blocId) {
             List {
                 Section {
-                    TextField(b.nature == .decision ? "Titre de la décision" : "Titre du bloc",
-                              text: ed.bloc(blocId, { $0.titre }, defaut: "", { $0.titre = String(uneLigne($1).prefix(200)) }, cle: "bt:" + blocId), axis: .vertical)
+                    ChampUneLigne(invite: b.nature == .decision ? "Titre de la décision" : "Titre du bloc",
+                              texte: ed.bloc(blocId, { $0.titre }, defaut: "", { $0.titre = String(uneLigne($1).prefix(200)) }, cle: "bt:" + blocId))
                         .font(.ui(Mesure.tStep, .bold))
                     if b.nature == .faire, !a.minuteurs.isEmpty {
                         Picker("Minuteur à chaque entrée", selection: ed.bloc(blocId, { $0.minuteur ?? "" }, defaut: "", { $0.minuteur = $1.isEmpty ? nil : $1 })) {
@@ -84,7 +84,7 @@ struct EditeurBloc: View {
     private func decision(_ a: Aide, _ b: Bloc) -> some View {
         let cibles = a.blocs.filter { $0.nature != .revue && $0.id != blocId }
         Section("Question") {
-            TextField("La question posée (« Rythme choquable ? »)", text: ed.bloc(blocId, { $0.question ?? "" }, defaut: "", { $0.question = String(uneLigne($1).prefix(300)) }, cle: "q:" + blocId), axis: .vertical)
+            ChampUneLigne(invite: "La question posée (« Rythme choquable ? »)", texte: ed.bloc(blocId, { $0.question ?? "" }, defaut: "", { $0.question = String(uneLigne($1).prefix(300)) }, cle: "q:" + blocId))
         }
         Section {
             ForEach(Array((b.options ?? []).enumerated()), id: \.offset) { i, o in
@@ -152,8 +152,10 @@ struct LigneEtape: View {
                 Button("Vigilance — △") { niveau(.vigilance) }
                 Button("Ordinaire") { niveau(.ordinaire) }
             } label: {
+                // Les deux signes dans la police du système : Manrope n'a pas « ⚠ », et le repli le dessinait plus petit
+                // que « △ » alors qu'il marque le plus grave (essai iPhone).
                 Text(item.niveau == .critique ? "⚠\u{FE0E}" : (item.niveau == .vigilance ? "△" : "·"))
-                    .font(.ui(Mesure.tItem, .heavy))
+                    .font(.system(size: 19, weight: .bold))
                     .foregroundStyle(item.niveau.teinte)
                     .frame(width: 24)
             }
@@ -168,6 +170,7 @@ struct LigneEtape: View {
                 let marques = self.marques
                 if !marques.isEmpty {
                     Text(marques).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                        .fixedSize(horizontal: false, vertical: true)   // entier, sur plusieurs lignes (« compte « Adrénaline IM (… » coupé)
                 }
             }
             Button(action: ouvrirReglages) {
